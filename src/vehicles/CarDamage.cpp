@@ -638,26 +638,9 @@ IsUpwardFlyingComponent(int32 component)
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
-CObject*
-CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
+static void
+SetFlyingComponentModel(CObject *obj, int32 component, uint32 type)
 {
-	RpAtomic *atomic;
-	RwFrame *frame;
-	RwMatrix *matrix;
-	CObject *obj;
-
-	if(CObject::nNoTempObjects >= NUMTEMPOBJECTS)
-		return nil;
-
-	atomic = nil;
-	RwFrameForAllObjects(m_aCarNodes[component], GetCurrentAtomicObjectCB, &atomic);
-	if(atomic == nil)
-		return nil;
-
-	obj = new CObject();
-	if(obj == nil)
-		return nil;
-
 	if(component == CAR_WINDSCREEN){
 		obj->SetModelIndexNoCreate(MI_CAR_BONNET);
 	}else switch(type){
@@ -684,6 +667,29 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 		obj->SetModelIndexNoCreate(MI_CAR_PANEL);
 		break;
 	}
+}
+
+CObject*
+CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
+{
+	RpAtomic *atomic;
+	RwFrame *frame;
+	RwMatrix *matrix;
+	CObject *obj;
+
+	if(CObject::nNoTempObjects >= NUMTEMPOBJECTS)
+		return nil;
+
+	atomic = nil;
+	RwFrameForAllObjects(m_aCarNodes[component], GetCurrentAtomicObjectCB, &atomic);
+	if(atomic == nil)
+		return nil;
+
+	obj = new CObject();
+	if(obj == nil)
+		return nil;
+
+	SetFlyingComponentModel(obj, component, type);
 
 	// object needs base model
 	obj->RefModelInfo(GetModelIndex());
