@@ -71,6 +71,15 @@ IsOffRoadSurface(const CColPoint &colpoint)
 	   colpoint.surfaceB != SURFACE_STEEP_CLIFF;
 }
 
+static float
+FindWeeCarAlphaTarget(void)
+{
+	float AlphaTarget = DEGTORAD(25.0f);
+	if(CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
+		AlphaTarget = DEGTORAD(14.0f);
+	return AlphaTarget;
+}
+
 void
 CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 {
@@ -87,9 +96,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		Alpha = DEGTORAD(25.0f);
 		AlphaSpeed = 0.0f;
 	}
-	float AlphaTarget = DEGTORAD(25.0f);
-	if(CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
-		AlphaTarget = DEGTORAD(14.0f);
+	float AlphaTarget = FindWeeCarAlphaTarget();
 	WellBufferMe(AlphaTarget, &Alpha, &AlphaSpeed, 0.1f, 0.05f, true);
 	Source.z = TargetCoors.z + CA_MAX_DISTANCE*Sin(Alpha);
 
