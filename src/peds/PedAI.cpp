@@ -429,6 +429,21 @@ FightOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 	}
 }
 
+static void
+FaceOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
+{
+	if (ped->m_pedStats->m_fear <= 100 - attackerPed->m_pedStats->m_temper) {
+		if (ped->m_pedStats != attackerPed->m_pedStats) {
+			if (ShouldRegisterThreatWithGang(ped)) {
+				ped->RegisterThreatWithGangPeds(attackerPed);
+			}
+			FightOrFleeAttacker(ped, attacker, attackerPed);
+		}
+	} else {
+		FleeFromAttacker(ped, attackerPed);
+	}
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -466,16 +481,7 @@ CPed::ReactToAttack(CEntity *attacker)
 				return;
 			}
 
-			if (m_pedStats->m_fear <= 100 - attackerPed->m_pedStats->m_temper) {
-				if (m_pedStats != attackerPed->m_pedStats) {
-					if (ShouldRegisterThreatWithGang(this)) {
-						RegisterThreatWithGangPeds(attackerPed);
-					}
-					FightOrFleeAttacker(this, attacker, attackerPed);
-				}
-			} else {
-				FleeFromAttacker(this, attackerPed);
-			}
+			FaceOrFleeAttacker(this, attacker, attackerPed);
 		}
 	}
 }
