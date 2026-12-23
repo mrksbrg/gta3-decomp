@@ -2152,6 +2152,13 @@ IsRandomCarCruising(CVehicle *veh)
 }
 #endif
 
+static bool
+CanReactToAttacker(CPed *ourLeader, CEntity *attacker)
+{
+	return ourLeader != attacker && (!ourLeader || FindPlayerPed() != ourLeader)
+	       && attacker->IsPed();
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -2176,8 +2183,7 @@ CPed::ReactToAttack(CEntity *attacker)
 #endif
 	if (IsPedInControl() && (CharCreatedBy != MISSION_CHAR || bRespondsToThreats)) {
 		CPed *ourLeader = m_leader;
-		if (ourLeader != attacker && (!ourLeader || FindPlayerPed() != ourLeader)
-			&& attacker->IsPed()) {
+		if (CanReactToAttacker(ourLeader, attacker)) {
 
 			CPed *attackerPed = (CPed*)attacker; 
 			if (bNotAllowedToDuck) {
