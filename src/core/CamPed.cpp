@@ -440,6 +440,20 @@ SetOffsetsInTheOpen(float &AngleToGoToSpeed, float &CenterDist, float &LateralDi
 	AngleToGoToSpeed = 0.43254671f;
 }
 
+static void
+FindIdealSource(CCam *cam, const float GroundDist, CVector &IdealSource, CVector &TargetCoors)
+{
+	IdealSource = cam->Source;
+	TargetCoors.z += cam->m_fSyphonModeTargetZOffSet;
+
+	TargetCoors = cam->DoAverageOnVector(TargetCoors);
+	TargetCoors.z += cam->m_fRoadOffSet;
+
+	IdealSource = FindSourceAtGroundDist(IdealSource, TargetCoors, GroundDist);
+
+	FindPedBeta(cam, TargetCoors, GroundDist, IdealSource);
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -497,15 +511,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 
 	TargetCoors = CameraTarget;
-	IdealSource = Source;
-	TargetCoors.z += m_fSyphonModeTargetZOffSet;
-
-	TargetCoors = DoAverageOnVector(TargetCoors);
-	TargetCoors.z += m_fRoadOffSet;
-
-	IdealSource = FindSourceAtGroundDist(IdealSource, TargetCoors, GroundDist);
-
-	FindPedBeta(this, TargetCoors, GroundDist, IdealSource);
+	FindIdealSource(this, GroundDist, IdealSource, TargetCoors);
 
 	StandingInTrain = SetBetaForDirectView(this, TargetOrientation);
 	// And what is this? It's only used for collision and rotation it seems
