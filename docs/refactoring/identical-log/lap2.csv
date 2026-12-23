@@ -640,3 +640,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CMovingThing::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CExplosion::AddExplosion,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CTrain::ProcessControl,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,Menu::update,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,

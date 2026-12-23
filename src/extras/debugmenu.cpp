@@ -618,6 +618,19 @@ GrowValueWidth(MenuEntry *e, int &maxValWidth)
 		maxValWidth = valwidth;
 }
 
+static void
+MeasureEntry(Menu *menu, int i, MenuEntry *e, int onscreen)
+{
+	if(i >= menu->scrollStart && onscreen)
+		menu->numVisible++;
+
+	if(e->type == MENUVAR){
+		GrowValueWidth(e, menu->maxValWidth);
+	}
+	if(e->r.w > menu->maxNameWidth)
+		menu->maxNameWidth = e->r.w;
+}
+
 void
 Menu::update(void)
 {
@@ -658,14 +671,7 @@ Menu::update(void)
 			onscreen = 0;
 		}else
 			bottomy = y;
-		if(i >= this->scrollStart && onscreen)
-			this->numVisible++;
-
-		if(e->type == MENUVAR){
-			GrowValueWidth(e, maxValWidth);
-		}
-		if(e->r.w > maxNameWidth)
-			maxNameWidth = e->r.w;
+		MeasureEntry(this, i, e, onscreen);
 		i++;
 	}
 	if(this->r.w < maxNameWidth + maxValWidth + gap*fontscale)
