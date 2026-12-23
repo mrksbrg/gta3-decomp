@@ -1245,6 +1245,13 @@ FindTraction(cVehicleParams &params, CAutomobile *automobile, cTransmission *tra
 	return traction;
 }
 
+static bool
+IsPullingAway(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission, float traction)
+{
+	return traction == 0.0f && automobile->GetStatus() != STATUS_SIMPLE &&
+	       params.m_fVelocityChange < transmission->Gears[1].fShiftUpVelocity;
+}
+
 static float
 FindEngineModificator(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission, uint8 currentGear, float traction)
 {
@@ -1255,8 +1262,7 @@ FindEngineModificator(cVehicleParams &params, CAutomobile *automobile, cTransmis
 		if (currentGear > 0) {
 			relativeGearChange =
 				Min(1.0f, (params.m_fVelocityChange - transmission->Gears[currentGear].fShiftDownVelocity) / transmission->fMaxVelocity * 2.5f);
-			if (traction == 0.0f && automobile->GetStatus() != STATUS_SIMPLE &&
-				params.m_fVelocityChange < transmission->Gears[1].fShiftUpVelocity) {
+			if (IsPullingAway(params, automobile, transmission, traction)) {
 				traction = 0.7f;
 			}
 			modificator = traction * automobile->m_fGasPedalAudio * 0.95f + (1.0f - traction) * relativeGearChange;
