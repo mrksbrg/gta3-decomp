@@ -28,8 +28,9 @@ commits such a step as "Evidence: identical code, pending"; a Windows computer c
 before the merge. --identical asks for this evidence on a ready function too, as an extra.
 
 With --commit, a step that passes is committed with its measurements as trailers. On a
-machine that cannot replay, or with --defer-replay, the commit says "Replay: pending" and
-must pass gate.py range on Windows before it is merged. Nothing is ever reverted for you.
+computer that does not replay (machine.REPLAYS_HERE), or with --defer-replay, the commit says
+"Replay: pending". It must pass gate.py range or combine before it is merged, and gate.py
+pending lists it until then. Nothing is ever reverted for you.
 
 Exit code 0 = passed, 1 = a check failed, 2 = setup error, 3 = no harness run executes the
 changed code (not committed unless --accept-unprotected).
@@ -135,6 +136,7 @@ def main():
         print("%-7s %s  [%.0fs]" % (check, text, time.time() - t0))
         sys.stdout.flush()
 
+    sensitive = ""  # why the step has to be replayed before anything else
     files = guard.changed_files()
     if not files:
         print("nothing changed under src/")
@@ -153,12 +155,7 @@ def main():
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
         if problem:
             return 1
-        if not machine.CAN_REPLAY:
-            print("A split must be replayed at once and this computer cannot: leave it to a lane that can.")
-            return 1
-        if a.defer_replay:
-            print("  So this step is replayed now, despite --defer-replay.")
-            a.defer_replay = False
+        sensitive = "split"
 
     found = []
     if a.recipe in REPLAYED:
@@ -168,12 +165,7 @@ def main():
         if out or bad:
             print("\n".join(["  %s:%d %s: %s" % (l.file, l.line, l.function, l.why) for l in out[:10]] + ["  " + b for b in bad[:10]]))
             return 1
-        if not machine.CAN_REPLAY:
-            print("This recipe must be replayed at once and this computer cannot: leave it to a lane that can.")
-            return 1
-        if a.defer_replay:
-            print("  So this step is replayed now, despite --defer-replay.")
-            a.defer_replay = False
+        sensitive = "recipe " + a.recipe
 
     low = ready.blocked(files)
     unready = [] if a.recipe == "S" else ready.unready(files)
@@ -194,12 +186,7 @@ def main():
         say("random", "SENSITIVE: %s has an expression with %d random-number calls" % (random[0][0], random[0][2]))
         print("  line %d: %s\n  C++ leaves their order to the compiler, and a change nearby can alter it "
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
-        if not machine.CAN_REPLAY:
-            print("  Such a step must be replayed at once and this computer cannot: revert it, leave the function alone.")
-            return 1
-        if a.defer_replay:
-            print("  So this step is replayed now, despite --defer-replay.")
-            a.defer_replay = False
+        sensitive = "random numbers"
 
     ok, lines = guard.check(files, together=a.recipe == "S", dedup=a.recipe in ("D", "M"))
     say("guard", "ok" if ok else "FAIL")
@@ -271,11 +258,14 @@ def main():
 
     if unready:
         replay, v = "with the batch, identical code", "IDENTICAL"
-    elif a.defer_replay or not machine.CAN_REPLAY:
-        replay, v = "pending", "PENDING"
-        if verdict == "SENSITIVE":
-            print("few faults were noticed here: a sensitive step, replay the batch right after it")
+    elif not machine.REPLAYS_HERE or a.defer_replay and not sensitive:
+        sensitive = sensitive or ("few faults noticed" if verdict == "SENSITIVE" else "")
+        replay, v = "pending" + (", sensitive (%s)" % sensitive if sensitive else ""), "PENDING"
+        if sensitive:
+            print("A sensitive step: push soon, the computer that replays for all lanes should take it first.")
     else:
+        if a.defer_replay:
+            print("  A sensitive step (%s) is replayed now, despite --defer-replay." % sensitive)
         try:
             v, replay, results = gate.step(os.path.join(machine.REPO, machine.EXE), at_most=20 if a.recipe == "S" else 8, must=found)
         except RuntimeError as e:
@@ -306,6 +296,8 @@ def main():
         subprocess.run(["git", "add", "--"] + files + extra, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())
+        if v == "PENDING":
+            print("%d commits of this branch wait for their replay (gate.py pending)" % len(gate.pending("HEAD")))
     return 0
 
 
