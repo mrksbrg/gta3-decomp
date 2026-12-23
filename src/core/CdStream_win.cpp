@@ -427,6 +427,22 @@ WakeWaitingReader(CdReadInfo *pChannel)
 	}
 }
 
+static void
+ReadAndWait(CdReadInfo *pChannel)
+{
+	SetFilePointer(pChannel->hFile, pChannel->nSectorOffset * CDSTREAM_SECTOR_SIZE, nil, FILE_BEGIN);
+
+	DWORD NumberOfBytesRead;
+	if ( ReadFile(pChannel->hFile,
+			pChannel->pBuffer,
+			pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE,
+			&NumberOfBytesRead,
+			NULL) )
+	{
+		pChannel->nStatus = STREAM_NONE;
+	}
+}
+
 DWORD
 WINAPI CdStreamThread(LPVOID lpThreadParameter)
 {
@@ -479,17 +495,7 @@ WINAPI CdStreamThread(LPVOID lpThreadParameter)
 				ASSERT(pChannel->hFile != nil );
 				ASSERT(pChannel->pBuffer != nil );
 				
-				SetFilePointer(pChannel->hFile, pChannel->nSectorOffset * CDSTREAM_SECTOR_SIZE, nil, FILE_BEGIN);
-
-				DWORD NumberOfBytesRead;
-				if ( ReadFile(pChannel->hFile,
-						pChannel->pBuffer,
-						pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE,
-						&NumberOfBytesRead,
-						NULL) )
-				{
-					pChannel->nStatus = STREAM_NONE;
-				}
+				ReadAndWait(pChannel);
 			}
 		}
 		
