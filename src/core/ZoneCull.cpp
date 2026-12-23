@@ -978,25 +978,31 @@ int32 Point1, Point2;
 int32 NewPointX, NewPointY, NewPointZ;
 
 
+static void
+AllocateTestGrid(CCullZone *zone)
+{
+	NumTestPoints = 0;
+	ElementsX = (zone->maxx-zone->minx) < 1.0f ? 2 : (zone->maxx-zone->minx)+1.0f;
+	ElementsY = (zone->maxy-zone->miny) < 1.0f ? 2 : (zone->maxy-zone->miny)+1.0f;
+	ElementsZ = (zone->maxz-zone->minz) < 1.0f ? 2 : (zone->maxz-zone->minz)+1.0f;
+	if(ElementsX > 32) ElementsX = 32;
+	if(ElementsY > 32) ElementsY = 32;
+	if(ElementsZ > 32) ElementsZ = 32;
+	Memsize = ElementsX * ElementsY * ElementsZ;
+	StepX = (zone->maxx-zone->minx)/(ElementsX-1);
+	StepY = (zone->maxy-zone->miny)/(ElementsY-1);
+	StepZ = (zone->maxz-zone->minz)/(ElementsZ-1);
+
+	pMem = new uint8[Memsize];
+	memset(pMem, 0, Memsize);
+}
+
 void
 CCullZone::FindTestPoints()
 {
 	static int CZNumber;
 
-	NumTestPoints = 0;
-	ElementsX = (maxx-minx) < 1.0f ? 2 : (maxx-minx)+1.0f;
-	ElementsY = (maxy-miny) < 1.0f ? 2 : (maxy-miny)+1.0f;
-	ElementsZ = (maxz-minz) < 1.0f ? 2 : (maxz-minz)+1.0f;
-	if(ElementsX > 32) ElementsX = 32;
-	if(ElementsY > 32) ElementsY = 32;
-	if(ElementsZ > 32) ElementsZ = 32;
-	Memsize = ElementsX * ElementsY * ElementsZ;
-	StepX = (maxx-minx)/(ElementsX-1);
-	StepY = (maxy-miny)/(ElementsY-1);
-	StepZ = (maxz-minz)/(ElementsZ-1);
-
-	pMem = new uint8[Memsize];
-	memset(pMem, 0, Memsize);
+	AllocateTestGrid(this);
 
 	// indices of center
 	int x = ElementsX * (position.x-minx)/(maxx-minx);
