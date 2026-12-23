@@ -841,6 +841,15 @@ CPlane::LoadPath(char const *filename, int32 &numNodes, float &totalLength, bool
 	return nodes;
 }
 
+static void
+UpdateDrugRunCesna(uint32 time)
+{
+	PlanePath3Speed = CRUISE_SPEED*TotalDurationOfFlightPath3/0x20000;
+	PlanePath3Position = PlanePath3Speed * ((time - CesnaMissionStartTime) & 0x1FFFF);
+	if(time - CesnaMissionStartTime >= 128072)
+		CesnaMissionStatus = CESNA_STATUS_LANDED;
+}
+
 void
 CPlane::UpdatePlanes(void)
 {
@@ -890,10 +899,7 @@ CPlane::UpdatePlanes(void)
 	PlanePath2Speed[2] = CRUISE_SPEED*t;
 
 	if(CesnaMissionStatus == CESNA_STATUS_FLYING){
-		PlanePath3Speed = CRUISE_SPEED*TotalDurationOfFlightPath3/0x20000;
-		PlanePath3Position = PlanePath3Speed * ((time - CesnaMissionStartTime) & 0x1FFFF);
-		if(time - CesnaMissionStartTime >= 128072)
-			CesnaMissionStatus = CESNA_STATUS_LANDED;
+		UpdateDrugRunCesna(time);
 	}
 
 	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
