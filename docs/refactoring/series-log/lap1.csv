@@ -64,4 +64,4 @@ lap1-062,src/core/ZoneCull.cpp,function CCullZones::DoWeHaveMoreThanXOccurencesO
 lap1-063,src/core/ZoneCull.cpp,function CCullZones::ReplaceSetForAllGroups,2026-12-23 16:56,a746c44722,1.94,1,2026-12-23 16:56,3e5907bd50,1.95,kept
 lap1-064,src/core/ZoneCull.cpp,function CCullZones::PickRandomSetForGroup,2026-12-23 16:56,ab7500bfe8,1.95,1,2026-12-23 16:56,69a5db727f,1.98,kept
 lap1-065,src/core/main.cpp,function Render2dStuff,2026-12-23 16:57,8bb114a9ad,2.66,1,2026-12-23 16:57,7e2e053692,2.72,kept
-lap1-066,src/core/main.cpp,function Idle,2026-12-23 16:57,367421e6a0,2.72,,,,,open
+lap1-066,src/core/main.cpp,function Idle,2026-12-23 16:57,367421e6a0,2.72,3,2026-12-23 16:57,21f2d94bd0,2.92,kept
