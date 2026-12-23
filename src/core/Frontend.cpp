@@ -834,6 +834,21 @@ DeleteMatchingInitiators(int typeOfControl, e_ControllerAction action)
 	}
 }
 
+static void
+SetKeyForAction(int typeOfControl, e_ControllerAction action, eControllerType typeToSave)
+{
+	if (typeOfControl == KEYBOARD) {
+		ControlsManager.SetControllerKeyAssociatedWithAction(action, *pControlEdit, typeToSave);
+
+	} else if (typeOfControl == MOUSE) {
+		ControlsManager.SetControllerKeyAssociatedWithAction(action, MouseButtonJustClicked, typeToSave);
+	} else {
+		if (typeOfControl == JOYSTICK) {
+			ControlsManager.SetControllerKeyAssociatedWithAction(action, JoyButtonJustClicked, typeToSave);
+		}
+	}
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -870,16 +885,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 		ControlsManager.ClearSettingsAssociatedWithAction(action, typeToSave);
 	if (!DisplayComboButtonErrMsg && !escPressed && !invalidKey) {
 		DeleteMatchingInitiators(typeOfControl, action);
-		if (typeOfControl == KEYBOARD) {
-			ControlsManager.SetControllerKeyAssociatedWithAction(action, *pControlEdit, typeToSave);
-
-		} else if (typeOfControl == MOUSE) {
-			ControlsManager.SetControllerKeyAssociatedWithAction(action, MouseButtonJustClicked, typeToSave);
-		} else {
-			if (typeOfControl == JOYSTICK) {
-				ControlsManager.SetControllerKeyAssociatedWithAction(action, JoyButtonJustClicked, typeToSave);
-			}
-		}
+		SetKeyForAction(typeOfControl, action, typeToSave);
 		pControlEdit = nil;
 		m_bWaitingForNewKeyBind = false;
 		m_KeyPressedCode = -1;
