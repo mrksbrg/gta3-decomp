@@ -771,6 +771,30 @@ TurnTurretWithCam(CCam *cam, CVehicle *car)
 	return hi;
 }
 
+static void
+SetFrontAndTurret(CCam *cam, const CVector&CameraTarget, const CVector &TargetCoors, CVehicle *car)
+{
+	KeepCamAboveWater(cam, CameraTarget);
+	cam->Front = TargetCoors - cam->Source;
+
+	// -------- LCS specific part ends
+
+	cam->GetVectorsReadyForRW();
+	// SA
+	// gTargetCoordsForLookingBehind = TargetCoors;
+
+	// SA code from CAutomobile::TankControl/FireTruckControl.
+	if (car->GetModelIndex() == MI_RHINO || car->GetModelIndex() == MI_FIRETRUCK) {
+
+		CVector hi = TurnTurretWithCam(cam, car);
+
+		// Because firetruk turret also has Y movement
+		if (car->GetModelIndex() == MI_FIRETRUCK) {
+			RaiseTurret(car, hi);
+		}
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1123,24 +1147,6 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			Source.z = 24.4f;
 	}
 
-	KeepCamAboveWater(this, CameraTarget);
-	Front = TargetCoors - Source;
-
-	// -------- LCS specific part ends
-
-	GetVectorsReadyForRW();
-	// SA
-	// gTargetCoordsForLookingBehind = TargetCoors;
-
-	// SA code from CAutomobile::TankControl/FireTruckControl.
-	if (car->GetModelIndex() == MI_RHINO || car->GetModelIndex() == MI_FIRETRUCK) {
-
-		CVector hi = TurnTurretWithCam(this, car);
-
-		// Because firetruk turret also has Y movement
-		if (car->GetModelIndex() == MI_FIRETRUCK) {
-			RaiseTurret(car, hi);
-		}
-	}
+	SetFrontAndTurret(this, CameraTarget, TargetCoors, car);
 }
 #endif
