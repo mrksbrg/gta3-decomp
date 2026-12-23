@@ -20,6 +20,25 @@ const float fRedMult = 0.6f;
 const float fGreenMult = 1.0f;
 const float fBlueMult = 1.4f;
 
+static void
+InitWavyVertices(RpMorphTarget *wavyMorphTarget)
+{
+	RwV3d *wavyVert;
+	ASSERT(wavyMorphTarget != nil);
+	wavyVert = RpMorphTargetGetVertices(wavyMorphTarget);	
+	ASSERT(wavyVert != nil);
+	
+	for ( int32 i = 0; i < 9; i++ )
+	{
+		for ( int32 j = 0; j < 9; j++ )
+		{
+			wavyVert[9*i+j].x = (float)i * 4.0f;
+			wavyVert[9*i+j].y = (float)j * 4.0f;
+			wavyVert[9*i+j].z = 0.0f;
+		}
+	}
+}
+
 void
 CWaterLevel::CreateWavyAtomic()
 {
@@ -28,7 +47,6 @@ CWaterLevel::CreateWavyAtomic()
 	RpTriangle *wavyTriangles;
 	RpMorphTarget *wavyMorphTarget;
 	RwSphere boundingSphere;	
-	RwV3d *wavyVert;
 
 	RwFrame *wavyFrame;
 	
@@ -85,19 +103,7 @@ CWaterLevel::CreateWavyAtomic()
 
 	{
 		wavyMorphTarget = RpGeometryGetMorphTarget(wavyGeometry, 0);
-		ASSERT(wavyMorphTarget != nil);
-		wavyVert = RpMorphTargetGetVertices(wavyMorphTarget);	
-		ASSERT(wavyVert != nil);
-		
-		for ( int32 i = 0; i < 9; i++ )
-		{
-			for ( int32 j = 0; j < 9; j++ )
-			{
-				wavyVert[9*i+j].x = (float)i * 4.0f;
-				wavyVert[9*i+j].y = (float)j * 4.0f;
-				wavyVert[9*i+j].z = 0.0f;
-			}
-		}
+		InitWavyVertices(wavyMorphTarget);
 		
 		RpMorphTargetCalcBoundingSphere(wavyMorphTarget, &boundingSphere);
 		RpMorphTargetSetBoundingSphere(wavyMorphTarget, &boundingSphere);
