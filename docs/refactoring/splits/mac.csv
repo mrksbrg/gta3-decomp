@@ -18,3 +18,5 @@ src/audio/AudioLogicWorld.cpp,src/audio/AudioLogic.cpp,fad23e951c
 src/control/Script2Commands400.cpp,src/control/Script2.cpp,84b5d586db
 src/control/Script3Commands600.cpp,src/control/Script3.cpp,e10ed91bcd
 src/control/Script3Commands700.cpp,src/control/Script3.cpp,e10ed91bcd
+src/control/Script4Commands900.cpp,src/control/Script4.cpp,ef383ba174
+src/control/Script4World.cpp,src/control/Script4.cpp,ef383ba174
