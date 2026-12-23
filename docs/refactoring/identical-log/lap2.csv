@@ -661,3 +661,22 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPed::PedAnimStepOutCarCB,src/peds/PedExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPed::RemoveInCarAnims,src/peds/PedExitCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedExitCar.cpp: CPed::RemoveInCarAnims differs; StopAnim is new
 2026-12-23,,E,CPed::MakeTyresMuddySectorList,src/vehicles/CarPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedType::Initialise differs; CPedType::LoadPedData differs; ReadPedFlags is new
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedStats::Initialise differs; CPedType::LoadPedData differs; CPedStats::LoadPedStats differs
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedStats::Initialise differs; CPedStats::Initialise is new; CPedType::LoadPedData differs; CPedType::LoadPedData is new and 2 more
+2026-12-23,,P,CCarGenerator::Process,src/vehicles/CarGen.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::Process differs
+2026-12-23,,P,CObject::ObjectDamage,src/objects/Object.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/Object.cpp: CObject::ObjectDamage differs
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::ServiceCollisions differs; cAudioManager::ServiceCollisions is gone
+2026-12-23,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CPhysical::ApplyTurnForce is new; CBoat::ProcessControl differs
+2026-12-23,,P,CPed::GetLocalPositionToOpenCarDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs; CPed::GetNearestPassengerDoor differs
+2026-12-23,,P,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-23,,P,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,P,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,P,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,P,CHeli::UpdateHelis,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::UpdateHelis differs
+2026-12-23,,P,CMessages::WideStringCompare,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::InsertPlayerControlKeysInString differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,D,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,D,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: InitCutsceneObjects is new; CTempColModels::Initialise differs
