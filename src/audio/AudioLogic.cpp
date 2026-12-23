@@ -1269,6 +1269,32 @@ FindEngineModificator(cVehicleParams &params, CAutomobile *automobile, cTransmis
 	return modificator;
 }
 
+static uint32
+SetVehicleEngineSample(cAudioManager *audio, cVehicleParams &params, CAutomobile *automobile, float modificator, uint32 freq)
+{
+	if (automobile->GetStatus() == STATUS_SIMPLE) {
+		if (modificator < 0.02f) {
+			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
+			freq = modificator * 10000 + 22050;
+			audio->m_sQueueSample.m_nCounter = 52;
+		} else {
+			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
+			audio->m_sQueueSample.m_nCounter = 2;
+		}
+	} else {
+		if (automobile->m_fGasPedal < 0.05f) {
+			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
+			freq = modificator * 10000 + 22050;
+			audio->m_sQueueSample.m_nCounter = 52;
+		} else {
+			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
+			audio->m_sQueueSample.m_nCounter = 2;
+		}
+	}
+
+	return freq;
+}
+
 bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
@@ -1324,25 +1350,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 			}
 			m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
-				if (automobile->GetStatus() == STATUS_SIMPLE) {
-					if (modificator < 0.02f) {
-						m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-						freq = modificator * 10000 + 22050;
-						m_sQueueSample.m_nCounter = 52;
-					} else {
-						m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
-						m_sQueueSample.m_nCounter = 2;
-					}
-				} else {
-					if (automobile->m_fGasPedal < 0.05f) {
-						m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-						freq = modificator * 10000 + 22050;
-						m_sQueueSample.m_nCounter = 52;
-					} else {
-						m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
-						m_sQueueSample.m_nCounter = 2;
-					}
-				}
+				freq = SetVehicleEngineSample(this, params, automobile, modificator, freq);
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_nPriority = 3;
