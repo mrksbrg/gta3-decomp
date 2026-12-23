@@ -236,6 +236,20 @@ IsFlyingDodo(CAutomobile *car)
 	       car->m_vecMoveSpeed.Magnitude() > 0.0f && CTimer::GetTimeStep() > 0.0f;
 }
 
+static bool
+IsRemoteControlledAircraft(CAutomobile *car)
+{
+	return car->GetModelIndex() == MI_MIAMI_RCBARON ||
+	       car->GetModelIndex() == MI_MIAMI_RCRAIDER ||
+	       car->GetModelIndex() == MI_MIAMI_SPARROW;
+}
+
+static bool
+IsControlledAsHelicopter(CAutomobile *car)
+{
+	return car->GetModelIndex() == MI_MIAMI_RCRAIDER || car->GetModelIndex() == MI_MIAMI_SPARROW || bAllCarCheat;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -691,9 +705,7 @@ CAutomobile::ProcessControl(void)
 		acceleration /= m_fForceMultiplier;
 
 		// unused
-		if(GetModelIndex() == MI_MIAMI_RCBARON ||
-		   GetModelIndex() == MI_MIAMI_RCRAIDER ||
-		   GetModelIndex() == MI_MIAMI_SPARROW)
+		if(IsRemoteControlledAircraft(this))
 			acceleration = 0.0f;
 
 		brake = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
@@ -1047,7 +1059,7 @@ CAutomobile::ProcessControl(void)
 				FlyingControl(FLIGHT_MODEL_DODO);
 		}else if(GetModelIndex() == MI_MIAMI_RCBARON){
 			FlyingControl(FLIGHT_MODEL_RCPLANE);
-		}else if(GetModelIndex() == MI_MIAMI_RCRAIDER || GetModelIndex() == MI_MIAMI_SPARROW || bAllCarCheat){
+		}else if(IsControlledAsHelicopter(this)){
 #ifdef ALLCARSHELI_CHEAT
 			if (bAllCarCheat)
 				FlyingControl(FLIGHT_MODEL_HELI);
