@@ -155,14 +155,20 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 }
 
 static void
+RemoveOldTempObject(CObject *obj)
+{
+	if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
+		CWorld::Remove(obj);
+		delete obj;
+	}
+}
+
+static void
 ManageObject(CObject *obj, const CVector &playerPos)
 {
 	if ((obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
 		(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f) {
-		if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
-			CWorld::Remove(obj);
-			delete obj;
-		}
+		RemoveOldTempObject(obj);
 	} else {
 		if (obj->ObjectCreatedBy == TEMP_OBJECT) {
 			CWorld::Remove(obj);
