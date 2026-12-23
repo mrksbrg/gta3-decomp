@@ -8044,14 +8044,20 @@ CPed::CanPedJumpThis(CEntity *unused)
 }
 #endif
 
+static bool
+CanJump(CPed *ped)
+{
+	return !ped->bInVehicle &&
+#if defined VC_PED_PORTS || defined FIX_BUGS
+		ped->m_nPedState != PED_JUMP && !RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_JUMP_LAUNCH) &&
+#endif
+		(ped->m_nSurfaceTouched != SURFACE_STEEP_CLIFF || DotProduct(ped->GetForward(), ped->m_vecDamageNormal) >= 0.0f);
+}
+
 void
 CPed::SetJump(void)
 {
-	if (!bInVehicle &&
-#if defined VC_PED_PORTS || defined FIX_BUGS
-		m_nPedState != PED_JUMP && !RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_JUMP_LAUNCH) &&
-#endif
-		(m_nSurfaceTouched != SURFACE_STEEP_CLIFF || DotProduct(GetForward(), m_vecDamageNormal) >= 0.0f)) {
+	if (CanJump(this)) {
 		SetStoredState();
 		SetPedState(PED_JUMP);
 		CAnimBlendAssociation *jumpAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_JUMP_LAUNCH, 8.0f);
