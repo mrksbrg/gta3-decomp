@@ -142,6 +142,12 @@ CPickup::CanBePickedUp(CPlayerPed *player)
 	return !cannotBePickedUp;
 }
 
+static bool
+IsOutOfReach(CPickup *pickup, float dist)
+{
+	return dist > 100.0f || pickup->m_eType == PICKUP_IN_SHOP && dist > 2.4f;
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -152,7 +158,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 		if (CTimer::GetTimeInMilliseconds() > m_nTimer) {
 			// respawn pickup if we're far enough
 			float dist = (FindPlayerCoors().x - m_vecPos.x) * (FindPlayerCoors().x - m_vecPos.x) + (FindPlayerCoors().y - m_vecPos.y) * (FindPlayerCoors().y - m_vecPos.y);
-			if (dist > 100.0f || m_eType == PICKUP_IN_SHOP && dist > 2.4f) {
+			if (IsOutOfReach(this, dist)) {
 				m_pObject = GiveUsAPickUpObject(-1);
 				if (m_pObject) {
 					CWorld::Add(m_pObject);
