@@ -190,6 +190,13 @@ SwingHookTowards(CCrane *crane, const CVector &vecHook)
 	crane->m_vecHookCurPos.y += crane->m_vecHookVelocity.y * CTimer::GetTimeStep();
 }
 
+static void
+FinishDropoff(CCrane *crane)
+{
+	crane->m_nCraneState = CCrane::IDLE;
+	crane->m_nTimeForNextCheck = CTimer::GetTimeInMilliseconds() + 10000;
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -266,8 +273,7 @@ void CCrane::Update(void)
 		}
 		case DROPPING_TARGET:
 			if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, GetHeightToDropoffHeight(), CRANE_SLOWDOWN_MULTIPLIER)) {
-				m_nCraneState = IDLE;
-				m_nTimeForNextCheck = CTimer::GetTimeInMilliseconds() + 10000;
+				FinishDropoff(this);
 			}
 			break;
 		default:
