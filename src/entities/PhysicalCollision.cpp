@@ -248,6 +248,12 @@ IsStreetLightHit(CPhysical *A, CPhysical *B)
 		(B->IsVehicle() || B->IsPed());
 }
 
+static bool
+IsImmovable(CPhysical *B, bool altcollision)
+{
+	return B->IsBuilding() || B->bIsStuck || B->bInfiniteMass || altcollision;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -371,7 +377,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			if(!A->bUsesCollision || skipCollision){
 				B->m_scanCode = CWorld::GetCurrentScanCode();
 				A->ProcessEntityCollision(B, aColPoints);
-			}else if(B->IsBuilding() || B->bIsStuck || B->bInfiniteMass || altcollision){
+			}else if(IsImmovable(B, altcollision)){
 
 				// This is the case where B doesn't move
 
