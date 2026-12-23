@@ -1,3 +1,5 @@
 date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
 2026-12-23,,E,CCutsceneHead::PlayAnimation,src/objects/CutsceneHead.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::SetExitTrain,src/peds/PedTrain.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedTrain.cpp: CEntity::GetClump is gone; CPed::SetExitTrain differs
+2026-12-23,,P,CDamageManager::ApplyDamage,src/vehicles/DamageManager.cpp,identical,19.44.35230,d06a7ceb3560,

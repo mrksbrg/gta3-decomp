@@ -49,6 +49,14 @@ CDamageManager::FuckCarCompletely(void)
 	SetEngineStatus(250);
 }
 
+static bool
+IsNextToEngine(tComponent component)
+{
+	return component == COMPONENT_PANEL_FRONT_LEFT ||
+		component == COMPONENT_PANEL_FRONT_RIGHT ||
+		component == COMPONENT_PANEL_WINDSCREEN;
+}
+
 bool
 CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 {
@@ -77,9 +85,7 @@ CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 			// fall through
 		case COMPGROUP_BUMPER:
 			if(damage > 220.0f &&
-			   (component == COMPONENT_PANEL_FRONT_LEFT ||
-			    component == COMPONENT_PANEL_FRONT_RIGHT ||
-			    component == COMPONENT_PANEL_WINDSCREEN))
+			   IsNextToEngine(component))
 				ProgressEngineDamage();
 			ProgressPanelDamage(subComp);
 			break;
