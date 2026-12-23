@@ -517,9 +517,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 		if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
 		else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
 
-		TargetCoors.x = 3.0f * Cos(Alpha) * Cos(Beta) + Source.x;
-		TargetCoors.y = 3.0f * Cos(Alpha) * Sin(Beta) + Source.y;
-		TargetCoors.z = 3.0f * Sin(Alpha) + Source.z;
+		FindAimTarget(this, TargetCoors);
 		Front = TargetCoors - Source;
 		Front.Normalise();
 		Source += Front*0.4f;
