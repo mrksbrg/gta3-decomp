@@ -200,43 +200,10 @@ static float
 FindProximityOfCorner(float testedOffsetX, float testedOffsetY, float projectionX, float projectionY, CVector* pForwardA, float widthB, float fullWidthB, float lenB, float backLenB, float fullLenB, float proximity)
 {
 	/* Testing width collision */
-	float baseWidthProximity = 0.0f;
-	float fullWidthProximity = 1.0f;
+	float fullWidthProximity;
 	float widthDistance = testedOffsetX * pForwardA->y - testedOffsetY * pForwardA->x;
 	float widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
-	if (widthDistance > widthB){
-		if (widthProjection < 0.0f){
-			float proximityWidth = -(widthDistance - widthB) / widthProjection;
-			if (proximityWidth < 1.0f){
-				baseWidthProximity = proximityWidth;
-				fullWidthProximity = Min(1.0f, proximityWidth - fullWidthB / widthProjection);
-			}else{
-				baseWidthProximity = 1.0f;
-			}
-		}else{
-			baseWidthProximity = 1.0f;
-			fullWidthProximity = 1.0f;
-		}
-	}else if (widthDistance < -widthB){
-		if (widthProjection > 0.0f) {
-			float proximityWidth = -(widthDistance + widthB) / widthProjection;
-			if (proximityWidth < 1.0f) {
-				baseWidthProximity = proximityWidth;
-				fullWidthProximity = Min(1.0f, proximityWidth + fullWidthB / widthProjection);
-			}
-			else {
-				baseWidthProximity = 1.0f;
-			}
-		}
-		else {
-			baseWidthProximity = 1.0f;
-			fullWidthProximity = 1.0f;
-		}
-	}else if (widthProjection > 0.0f){
-		fullWidthProximity = (widthB - widthDistance) / widthProjection;
-	}else if (widthProjection < 0.0f){
-		fullWidthProximity = -(widthB + widthDistance) / widthProjection;
-	}
+	float baseWidthProximity = FindProximityAlongAxis(widthDistance, widthProjection, widthB, widthB, fullWidthB, fullWidthProximity);
 	/* Testing length collision */
 	float fullLengthProximity;
 	float lenDistance = testedOffsetX * pForwardA->x + testedOffsetY * pForwardA->y;
