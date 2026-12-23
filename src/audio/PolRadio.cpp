@@ -309,6 +309,18 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	}
 }
 
+static void
+ReplaceCrimeForRadio(cAMCrime &crime)
+{
+	switch (crime.type) {
+	case CRIME_PED_BURNED: crime.type = CRIME_HIT_PED; break;
+	case CRIME_COP_BURNED: crime.type = CRIME_HIT_COP; break;
+	case CRIME_VEHICLE_BURNED: crime.type = CRIME_STEAL_CAR; break;
+	case CRIME_DESTROYED_CESSNA: crime.type = CRIME_SHOOT_HELI; break;
+	default: break;
+	}
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -346,13 +358,7 @@ cAudioManager::SetupCrimeReport()
 				m_sPoliceRadioQueue.Add(m_anRandomTable[4] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
 				m_sPoliceRadioQueue.Add(m_anRandomTable[0] % 3 + SFX_WEVE_GOT);
 				m_sPoliceRadioQueue.Add(m_anRandomTable[1] % 2 + SFX_A_10_1);
-				switch (m_aCrimes[i].type) {
-				case CRIME_PED_BURNED: m_aCrimes[i].type = CRIME_HIT_PED; break;
-				case CRIME_COP_BURNED: m_aCrimes[i].type = CRIME_HIT_COP; break;
-				case CRIME_VEHICLE_BURNED: m_aCrimes[i].type = CRIME_STEAL_CAR; break;
-				case CRIME_DESTROYED_CESSNA: m_aCrimes[i].type = CRIME_SHOOT_HELI; break;
-				default: break;
-				}
+				ReplaceCrimeForRadio(m_aCrimes[i]);
 				m_sPoliceRadioQueue.Add(m_aCrimes[i].type + SFX_CRIME_1 - 1);
 				m_sPoliceRadioQueue.Add(SFX_IN);
 				if (sampleIndex == SFX_POLICE_RADIO_SHORESIDE_VALE &&
