@@ -23,6 +23,16 @@ HasMovementInput(CPad *pad)
 	       || pad->NewState.DPadRight;
 }
 
+static bool
+ShouldLeaveDoorOpen(CVehicle *veh, CPad *pad, bool engineIsIntact)
+{
+	return !pad->ArePlayerControlsDisabled() && veh->m_nDoorLock != CARLOCK_FORCE_SHUT_DOORS
+		&& HasMovementInput(pad)
+		|| veh->bIsBus
+		|| veh->m_pCarFire
+		|| engineIsIntact;
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -96,11 +106,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 		}
 		CPad* pad = CPad::GetPad(padNo);
 		bool engineIsIntact = veh->IsCar() && ((CAutomobile*)veh)->Damage.GetEngineStatus() >= 225;
-		if (!pad->ArePlayerControlsDisabled() && veh->m_nDoorLock != CARLOCK_FORCE_SHUT_DOORS
-			&& HasMovementInput(pad)
-			|| veh->bIsBus
-			|| veh->m_pCarFire
-			|| engineIsIntact) {
+		if (ShouldLeaveDoorOpen(veh, pad, engineIsIntact)) {
 			closeDoor = false;
 		}
 	}
