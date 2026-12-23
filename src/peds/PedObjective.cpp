@@ -635,6 +635,13 @@ NeedsGunForSpeedingPlayer(CPed *ped)
 		&& ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED;
 }
 
+static bool
+IsBetterCarToTake(CPed *ped, CVehicle *nearVeh, const CVector &vehDistVec, float closestVehDist)
+{
+	return vehDistVec.Magnitude() < closestVehDist && ped->m_pedInObjective->m_pMyVehicle != nearVeh
+		&& nearVeh->CanPedOpenLocks(ped);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -789,8 +796,7 @@ CPed::ProcessObjective(void)
 								CVector ourSpeed = GetSpeed();
 								*/
 								CVector vehDistVec = nearVeh->GetPosition() - GetPosition();
-								if (vehDistVec.Magnitude() < closestVehDist && m_pedInObjective->m_pMyVehicle != nearVeh
-									&& nearVeh->CanPedOpenLocks(this)) {
+								if (IsBetterCarToTake(this, nearVeh, vehDistVec, closestVehDist)) {
 
 									foundVeh = nearVeh;
 									closestVehDist = vehDistVec.Magnitude();
