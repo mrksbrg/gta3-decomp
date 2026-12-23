@@ -556,13 +556,7 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 			if(size <= 0) continue;
 
 			// check if the set is a subset of the group
-			int n = 0;
-			for(int j = 0; j < size; j++){
-				for(int k = 0; k < 3; k++){
-					if(pTempArrayIndices[start+j] == set[k])
-						n++;
-				}
-			}
+			int n = CountMatches(start, size, set);
 
 			// yes it is, so replace it
 			if(n == 3){
