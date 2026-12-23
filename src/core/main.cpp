@@ -282,6 +282,18 @@ FindBrightness()
 	return brightness;
 }
 
+static void
+DrawFadingSplash(CSprite2d *splash, CRGBA &fadeColor)
+{
+	if(CDraw::FadeValue != 0 && TheCamera.m_FadeTargetIsSplashScreen){
+		fadeColor.r = 255;
+		fadeColor.g = 255;
+		fadeColor.b = 255;
+		fadeColor.a = CDraw::FadeValue;
+		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), fadeColor, fadeColor, fadeColor, fadeColor);
+	}
+}
+
 void
 DoFade(void)
 {
@@ -356,13 +368,7 @@ DoFade(void)
 		}
 		CSprite2d::DrawRect(rect, fadeColor);
 
-		if(CDraw::FadeValue != 0 && TheCamera.m_FadeTargetIsSplashScreen){
-			fadeColor.r = 255;
-			fadeColor.g = 255;
-			fadeColor.b = 255;
-			fadeColor.a = CDraw::FadeValue;
-			splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), fadeColor, fadeColor, fadeColor, fadeColor);
-		}
+		DrawFadingSplash(splash, fadeColor);
 	}
 }
 
