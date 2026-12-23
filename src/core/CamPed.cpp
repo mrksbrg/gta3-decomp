@@ -389,6 +389,30 @@ FinishFollowPed(CCam *cam, bool GoingBehind, CVector &TargetCoors)
 	TheCamera.m_bCamDirectlyInFront = false;
 }
 
+static bool
+SetBetaForDirectView(CCam *cam, float TargetOrientation)
+{
+	bool StandingInTrain;
+	if(TheCamera.m_bCamDirectlyBehind){
+		 cam->m_bCollisionChecksOn = true;
+		 cam->Beta = TargetOrientation + PI;
+	}
+
+	StandingInTrain = IsPlayerInTrain();
+
+	if(TheCamera.m_bCamDirectlyInFront){
+		 cam->m_bCollisionChecksOn = true;
+		 cam->Beta = TargetOrientation;
+	}
+
+	cam->Beta = WrapPedAngle(cam->Beta);
+
+	// BUG? is this ever used?
+	// The values seem to be roughly m_fPedZoomValueSmooth + 1.85
+	ResetRealGroundDist(cam);
+	return StandingInTrain;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -462,23 +486,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	FindPedBeta(this, TargetCoors, GroundDist, IdealSource);
 
-	if(TheCamera.m_bCamDirectlyBehind){
-		 m_bCollisionChecksOn = true;
-		 Beta = TargetOrientation + PI;
-	}
-
-	StandingInTrain = IsPlayerInTrain();
-
-	if(TheCamera.m_bCamDirectlyInFront){
-		 m_bCollisionChecksOn = true;
-		 Beta = TargetOrientation;
-	}
-
-	Beta = WrapPedAngle(Beta);
-
-	// BUG? is this ever used?
-	// The values seem to be roughly m_fPedZoomValueSmooth + 1.85
-	ResetRealGroundDist(this);
+	StandingInTrain = SetBetaForDirectView(this, TargetOrientation);
 	// And what is this? It's only used for collision and rotation it seems
 	float RealGroundDist = FindRealGroundDist(this);
 
