@@ -396,6 +396,15 @@ ReleaseShoulderKeys(RwInt32 c, CPad *pad1)
 	if ( c == 'V' ) pad1->PCTempKeyState.RightShoulder2 = 0;
 }
 
+static void
+ReleaseDPadKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 0;
+	if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 0;
+	if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 0;
+	if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 0;
+}
+
 static RsEventStatus 
 HandleKeyUp(RsKeyStatus *keyStatus)
 {
@@ -704,10 +713,7 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 		{
 			ReleaseStickKeys(c, pad1);
 			ReleaseShoulderKeys(c, pad1);
-			if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 0;
-			if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 0;
-			if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 0;
-			if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 0;
+			ReleaseDPadKeys(c, pad1);
 			if ( c == 'B' ) pad1->PCTempKeyState.Start = 0;
 			if ( c == 'N' ) pad1->PCTempKeyState.Select = 0;
 			if ( c == 'M' ) pad1->PCTempKeyState.Square = 0;
