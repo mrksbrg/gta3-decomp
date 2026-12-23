@@ -143,10 +143,16 @@ CSprite::RenderOneXLUSprite(float x, float y, float z, float w, float h, uint8 r
 }
 
 static bool
+AreAllNegative(const float *coords)
+{
+	return coords[0] < 0.0f && coords[1] < 0.0f && coords[2] < 0.0f && coords[3] < 0.0f;
+}
+
+static bool
 IsSpriteOffScreen(const float *xs, const float *ys)
 {
-	if(xs[0] < 0.0f && xs[1] < 0.0f && xs[2] < 0.0f && xs[3] < 0.0f) return true;
-	if(ys[0] < 0.0f && ys[1] < 0.0f && ys[2] < 0.0f && ys[3] < 0.0f) return true;
+	if(AreAllNegative(xs)) return true;
+	if(AreAllNegative(ys)) return true;
 	if(xs[0] > SCREEN_WIDTH && xs[1] > SCREEN_WIDTH &&
 	   xs[2] > SCREEN_WIDTH && xs[3] > SCREEN_WIDTH) return true;
 	if(ys[0] > SCREEN_HEIGHT && ys[1] > SCREEN_HEIGHT &&
