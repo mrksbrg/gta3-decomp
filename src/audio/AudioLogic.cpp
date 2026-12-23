@@ -4177,6 +4177,12 @@ cAudioManager::GetPlayerTalkSfx(uint16 sound)
 	return sfx;
 }
 
+static bool
+IsArrestedOrDead(PedState pedState)
+{
+	return pedState == PED_ARRESTED || pedState == PED_DEAD || pedState == PED_DIE;
+}
+
 uint32
 cAudioManager::GetCopTalkSfx(uint16 sound)
 {
@@ -4190,7 +4196,7 @@ cAudioManager::GetCopTalkSfx(uint16 sound)
 		break;
 	case SOUND_PED_PURSUIT_COP:
 		pedState = FindPlayerPed()->m_nPedState;
-		if (pedState == PED_ARRESTED || pedState == PED_DEAD || pedState == PED_DIE)
+		if (IsArrestedOrDead(pedState))
 			return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_COP_VOICE_1_CHASE_1, 7);
 		break;
