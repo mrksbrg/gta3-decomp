@@ -761,10 +761,16 @@ cMusicManager::ServiceGameMode()
 	}
 }
 
+static bool
+IsFrontEndTrackActive(cMusicManager *manager)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && manager->m_nMusicMode == MUSICMODE_FRONTEND && manager->m_nNextTrack != NO_TRACK;
+}
+
 void
 cMusicManager::StopFrontEndTrack()
 {
-	if (IsInitialised() && !m_bDisabled && m_nMusicMode == MUSICMODE_FRONTEND && m_nNextTrack != NO_TRACK) {
+	if (IsFrontEndTrackActive(this)) {
 		m_aTracks[m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
 		m_aTracks[m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
 		SampleManager.StopStreamedFile();
