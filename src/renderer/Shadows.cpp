@@ -1007,6 +1007,31 @@ DoesClosingEdgeCross(float cp1, int16 vertType)
 	return cp1 > 0.0f && vertType == 2 || cp1 <= 0.0f && vertType == 1;
 }
 
+static void
+StoreShadowPolyBunch(CPolyBunch **ppPolyBunch, int32 numVerts3, CVector *List, CVector *Texture)
+{
+	if ( CShadows::pEmptyBunchList != NULL )
+	{
+		CPolyBunch *pBunch = CShadows::pEmptyBunchList;
+		ASSERT(pBunch != NULL);
+		CShadows::pEmptyBunchList = CShadows::pEmptyBunchList->m_pNext;
+		pBunch->m_pNext = *ppPolyBunch;
+		*ppPolyBunch = pBunch;
+
+		pBunch->m_nNumVerts = numVerts3;
+
+		for ( int32 j = 0; j < numVerts3; j++ )
+		{
+			int32 in = j + 10;
+
+			pBunch->m_aVerts[j] = List[in];
+
+			pBunch->m_aU[j] = (int32)(Texture[in].x * 200.0f);
+			pBunch->m_aV[j] = (int32)(Texture[in].y * 200.0f);
+		}
+	}
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -1471,26 +1496,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 					
 					if ( ppPolyBunch != NULL )
 					{
-						if ( pEmptyBunchList != NULL )
-						{
-							CPolyBunch *pBunch = pEmptyBunchList;
-							ASSERT(pBunch != NULL);
-							pEmptyBunchList = pEmptyBunchList->m_pNext;
-							pBunch->m_pNext = *ppPolyBunch;
-							*ppPolyBunch = pBunch;
-	
-							pBunch->m_nNumVerts = numVerts3;
-	
-							for ( int32 j = 0; j < numVerts3; j++ )
-							{
-								int32 in = j + 10;
-	
-								pBunch->m_aVerts[j] = List[in];
-	
-								pBunch->m_aU[j] = (int32)(Texture[in].x * 200.0f);
-								pBunch->m_aV[j] = (int32)(Texture[in].y * 200.0f);
-							}
-						}
+						StoreShadowPolyBunch(ppPolyBunch, numVerts3, List, Texture);
 					}
 					else
 					{
