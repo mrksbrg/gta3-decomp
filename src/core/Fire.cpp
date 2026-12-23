@@ -60,23 +60,27 @@ BurnPlayer(CFire *fire)
 }
 
 static void
+BurnOtherPed(CFire *fire)
+{
+	float fDamagePeds = 1.2f * CTimer::GetTimeStep();
+
+	if (((CPlayerPed *)fire->m_pEntity)->InflictDamage(
+		(CPlayerPed *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER,
+		fDamagePeds, PEDPIECE_TORSO, 0)) {
+		fire->m_pEntity->bRenderScorched = true;
+	}
+}
+
+static void
 BurnPed(CFire *fire, CPed *ped)
 {
-	float fDamagePeds;
-
 	if (ped->bInVehicle && ped->m_pMyVehicle) {
 		if (ped->m_pMyVehicle->IsCar())
 			ped->m_pMyVehicle->m_fHealth = 75.0f;
 	} else if (fire->m_pEntity == (CPed *)FindPlayerPed()) {
 		BurnPlayer(fire);
 	} else {
-		fDamagePeds = 1.2f * CTimer::GetTimeStep();
-
-		if (((CPlayerPed *)fire->m_pEntity)->InflictDamage(
-			(CPlayerPed *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER,
-			fDamagePeds, PEDPIECE_TORSO, 0)) {
-			fire->m_pEntity->bRenderScorched = true;
-		}
+		BurnOtherPed(fire);
 	}
 }
 
