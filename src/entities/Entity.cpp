@@ -708,6 +708,15 @@ AddLookFlags(CEntity *entity, uint32 &tmp)
 	if (entity->bRenderDamaged) tmp |= BIT(23);
 }
 
+static void
+AddStateFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bWasPostponed) tmp |= BIT(16);
+	if (entity->bExplosionProof) tmp |= BIT(17);
+	if (entity->bIsVisible)  tmp |= BIT(18);
+	if (entity->bHasCollided) tmp |= BIT(19);
+}
+
 void
 CEntity::SaveEntityFlags(uint8*& buf)
 {
@@ -721,10 +730,7 @@ CEntity::SaveEntityFlags(uint8*& buf)
 	if (bHasContacted) tmp |= BIT(11);
 	AddPhysicsFlags(this, tmp);
 
-	if (bWasPostponed) tmp |= BIT(16);
-	if (bExplosionProof) tmp |= BIT(17);
-	if (bIsVisible)  tmp |= BIT(18);
-	if (bHasCollided) tmp |= BIT(19);
+	AddStateFlags(this, tmp);
 	AddLookFlags(this, tmp);
 
 	AddProofFlags(this, tmp);
