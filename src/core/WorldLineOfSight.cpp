@@ -520,17 +520,17 @@ CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bo
 
 	for(node = list.first; node; node = node->next) {
 		e = (CEntity *)node->item;
-		if(e->m_scanCode != GetCurrentScanCode() && e->bUsesCollision) {
+		if(e->m_scanCode == GetCurrentScanCode() || !e->bUsesCollision)
+			continue;
 
-			e->m_scanCode = GetCurrentScanCode();
+		e->m_scanCode = GetCurrentScanCode();
 
-			if(CanBlockLine(e, ignoreSomeObjects)) {
+		if(CanBlockLine(e, ignoreSomeObjects)) {
 
-				colmodel = CModelInfo::GetColModel(e->GetModelIndex());
+			colmodel = CModelInfo::GetColModel(e->GetModelIndex());
 
-				if(CCollision::TestLineOfSight(line, e->GetMatrix(), *colmodel, ignoreSeeThrough))
-					return false;
-			}
+			if(CCollision::TestLineOfSight(line, e->GetMatrix(), *colmodel, ignoreSeeThrough))
+				return false;
 		}
 	}
 
