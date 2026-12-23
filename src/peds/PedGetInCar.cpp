@@ -155,14 +155,20 @@ WillDriverFlee(CPed *driver, CVehicle *veh)
 }
 
 static void
+ReportJackedCop(CPed *ped, CVehicle *veh)
+{
+	if (veh->pDriver->m_nPedType == PEDTYPE_COP && ped->IsPlayer()) {
+		FindPlayerPed()->SetWantedLevelNoDrop(1);
+	}
+}
+
+static void
 MakeDriverFight(CPed *ped, CVehicle *veh, CPed *driver)
 {
 	driver->bGonnaKillTheCarJacker = true;
 	veh->pDriver->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped);
 
-	if (veh->pDriver->m_nPedType == PEDTYPE_COP && ped->IsPlayer()) {
-		FindPlayerPed()->SetWantedLevelNoDrop(1);
-	}
+	ReportJackedCop(ped, veh);
 }
 
 static void
