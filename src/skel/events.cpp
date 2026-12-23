@@ -364,21 +364,15 @@ ReleaseStickKeys(RwInt32 c, CPad *pad1)
 }
 
 static void
-ReleaseShoulderKeys(RwInt32 c, CPad *pad1)
-{
-	if ( c == 'Z' ) pad1->PCTempKeyState.LeftShoulder1 = 0;
-	if ( c == 'X' ) pad1->PCTempKeyState.LeftShoulder2 = 0;
-	if ( c == 'C' ) pad1->PCTempKeyState.RightShoulder1 = 0;
-	if ( c == 'V' ) pad1->PCTempKeyState.RightShoulder2 = 0;
-}
-
-static void
 ReleasePadTwoKeys(RwInt32 c, CPad *pad1)
 {
 	if ( CPad::m_bMapPadOneToPadTwo )
 	{
 		ReleaseStickKeys(c, pad1);
-		ReleaseShoulderKeys(c, pad1);
+		if ( c == 'Z' ) pad1->PCTempKeyState.LeftShoulder1 = 0;
+		if ( c == 'X' ) pad1->PCTempKeyState.LeftShoulder2 = 0;
+		if ( c == 'C' ) pad1->PCTempKeyState.RightShoulder1 = 0;
+		if ( c == 'V' ) pad1->PCTempKeyState.RightShoulder2 = 0;
 		if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 0;
 		if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 0;
 		if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 0;
