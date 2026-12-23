@@ -229,6 +229,22 @@ IsOnRoughSurface(CEntity *entity)
 	return foo;
 }
 
+static void
+RaisePedCam(CCam *cam, float TargetHeight, float TargetZOffSet)
+{
+	if(TargetZOffSet == cam->m_fPedBetweenCameraHeightOffset && TargetZOffSet > cam->m_fCamBufferedHeight)
+		WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.04f, false);
+	else if(TargetZOffSet == cam->m_fRoadOffSet && TargetZOffSet > cam->m_fCamBufferedHeight){
+		// TODO: figure this out
+		bool foo = IsOnRoughSurface(cam->CamTargetEntity);
+		if(foo)
+			WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.4f, 0.05f, false);
+		else
+			WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.025f, false);
+	}else
+		WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.025f, false);
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -576,17 +592,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	if(TargetHeight > m_fCamBufferedHeight){
 		// Have to go up
-		if(TargetZOffSet == m_fPedBetweenCameraHeightOffset && TargetZOffSet > m_fCamBufferedHeight)
-			WellBufferMe(TargetHeight, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.2f, 0.04f, false);
-		else if(TargetZOffSet == m_fRoadOffSet && TargetZOffSet > m_fCamBufferedHeight){
-			// TODO: figure this out
-			bool foo = IsOnRoughSurface(CamTargetEntity);
-			if(foo)
-				WellBufferMe(TargetHeight, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.4f, 0.05f, false);
-			else
-				WellBufferMe(TargetHeight, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.2f, 0.025f, false);
-		}else
-			WellBufferMe(TargetHeight, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.2f, 0.025f, false);
+		RaisePedCam(this, TargetHeight, TargetZOffSet);
 		StartedCountingForGoDown = false;
 	}else{
 		// Have to go down
