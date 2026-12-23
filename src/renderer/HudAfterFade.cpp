@@ -96,10 +96,16 @@ DrawOddJobMessage(void)
 	}
 }
 
+static bool
+HasOddJobMessageAlone()
+{
+	return !CHud::m_BigMessage[1][0] && CHud::m_BigMessage[4][0];
+}
+
 static void
 DrawOddJobMessage2(void)
 {
-	if (!CHud::m_BigMessage[1][0] && CHud::m_BigMessage[4][0]) {
+	if (HasOddJobMessageAlone()) {
 		CFont::SetJustifyOff();
 		CFont::SetBackgroundOff();
 		CFont::SetScale(SCREEN_SCALE_X_PC(1.2f), SCREEN_SCALE_Y_PC(1.5f));
