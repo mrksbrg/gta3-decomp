@@ -1548,6 +1548,12 @@ CanCamTurnPed(CPed *ped)
 	   (TheCamera.GetFadingDirection() != FADE_OUT || CDraw::FadeValue <= 100);
 }
 
+static bool
+IsPlayerMovingMouse(float MouseX, float MouseY)
+{
+	return (MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled();
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1575,7 +1581,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	float MouseX = CPad::GetPad(0)->GetMouseX();
 	float MouseY = CPad::GetPad(0)->GetMouseY();
 	float LookLeftRight, LookUpDown;
-	if((MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled()){
+	if(IsPlayerMovingMouse(MouseX, MouseY)){
 		UseMouse = true;
 		LookLeftRight = -2.5f*MouseX;
 		LookUpDown = 4.0f*MouseY;
