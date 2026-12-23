@@ -622,6 +622,13 @@ BeDraggedWhenArrested(CPlayerPed *player)
 		player->BeingDraggedFromCar();
 }
 
+static void
+MoveRollingDoor(CPlayerPed *player, CAnimBlendAssociation *rollDoorAssoc)
+{
+	if (rollDoorAssoc)
+		player->m_pMyVehicle->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, rollDoorAssoc->currentTime);
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -653,14 +660,12 @@ CPlayerPed::ProcessControl(void)
 			CAnimBlendAssociation *rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS);
 
 			if (IsDoorBusy(this, rollDoorAssoc) || (rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS))) {
-				if (rollDoorAssoc)
-					m_pMyVehicle->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, rollDoorAssoc->currentTime);
+				MoveRollingDoor(this, rollDoorAssoc);
 
 			} else {
 				// These comparisons are wrong, they return uint16
 				if (IsDrivingAway(padUsed)) {
-					if (rollDoorAssoc)
-						m_pMyVehicle->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, rollDoorAssoc->currentTime);
+					MoveRollingDoor(this, rollDoorAssoc);
 
 				} else {
 					m_pMyVehicle->m_nGettingOutFlags |= CAR_DOOR_FLAG_LF;
