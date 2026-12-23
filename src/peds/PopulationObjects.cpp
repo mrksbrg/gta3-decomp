@@ -179,6 +179,12 @@ ManageObject(CObject *obj, const CVector &playerPos)
 	}
 }
 
+static bool
+IsPedToManage(CPed *ped)
+{
+	return ped && !ped->IsPlayer() && ped->CanBeDeleted() && !ped->bInVehicle;
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -212,7 +218,7 @@ CPopulation::ManagePopulation(void)
 #endif
 		CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
 
-		if (ped && !ped->IsPlayer() && ped->CanBeDeleted() && !ped->bInVehicle) {
+		if (IsPedToManage(ped)) {
 			if (ped->m_nPedState == PED_DEAD && CTimer::GetTimeInMilliseconds() - ped->m_bloodyFootprintCountOrDeathTime > 60000)
 				ped->bFadeOut = true;
 
