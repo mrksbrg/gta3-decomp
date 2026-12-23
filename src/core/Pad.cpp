@@ -3058,6 +3058,52 @@ EditPadDigitKeys(int32 *pRsKeys)
 		*pRsKeys = rsPADINS;
 }
 
+static void
+EditModifierKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetBackspaceJustDown() )
+		*pRsKeys = rsBACKSP;
+
+	if ( CPad::GetPad(0)->GetTabJustDown() )
+		*pRsKeys = rsTAB;
+
+	if ( CPad::GetPad(0)->GetCapsLockJustDown() )
+		*pRsKeys = rsCAPSLK;
+
+	if ( CPad::GetPad(0)->GetReturnJustDown() )
+		*pRsKeys = rsENTER;
+
+	if ( CPad::GetPad(0)->GetLeftShiftJustDown() )
+		*pRsKeys = rsLSHIFT;
+
+	if ( CPad::GetPad(0)->GetShiftJustDown() )
+		*pRsKeys = rsSHIFT;
+
+	if ( CPad::GetPad(0)->GetRightShiftJustDown() )
+		*pRsKeys = rsRSHIFT;
+
+	if ( CPad::GetPad(0)->GetLeftCtrlJustDown() )
+		*pRsKeys = rsLCTRL;
+
+	if ( CPad::GetPad(0)->GetRightCtrlJustDown() )
+		*pRsKeys = rsRCTRL;
+
+	if ( CPad::GetPad(0)->GetLeftAltJustDown() )
+		*pRsKeys = rsLALT;
+
+	if ( CPad::GetPad(0)->GetRightAltJustDown() )
+		*pRsKeys = rsRALT;
+
+	if ( CPad::GetPad(0)->GetLeftWinJustDown() )
+		*pRsKeys = rsLWIN;
+
+	if ( CPad::GetPad(0)->GetRightWinJustDown() )
+		*pRsKeys = rsRWIN;
+
+	if ( CPad::GetPad(0)->GetAppsJustDown() )
+		*pRsKeys = rsAPPS;
+}
+
 int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
 {
 	*pRsKeys = rsNULL;
@@ -3070,47 +3116,7 @@ int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
 
 	EditPadDigitKeys(pRsKeys);
 
-	if ( GetPad(0)->GetBackspaceJustDown() )
-		*pRsKeys = rsBACKSP;
-
-	if ( GetPad(0)->GetTabJustDown() )
-		*pRsKeys = rsTAB;
-
-	if ( GetPad(0)->GetCapsLockJustDown() )
-		*pRsKeys = rsCAPSLK;
-
-	if ( GetPad(0)->GetReturnJustDown() )
-		*pRsKeys = rsENTER;
-
-	if ( GetPad(0)->GetLeftShiftJustDown() )
-		*pRsKeys = rsLSHIFT;
-
-	if ( GetPad(0)->GetShiftJustDown() )
-		*pRsKeys = rsSHIFT;
-
-	if ( GetPad(0)->GetRightShiftJustDown() )
-		*pRsKeys = rsRSHIFT;
-
-	if ( GetPad(0)->GetLeftCtrlJustDown() )
-		*pRsKeys = rsLCTRL;
-
-	if ( GetPad(0)->GetRightCtrlJustDown() )
-		*pRsKeys = rsRCTRL;
-
-	if ( GetPad(0)->GetLeftAltJustDown() )
-		*pRsKeys = rsLALT;
-
-	if ( GetPad(0)->GetRightAltJustDown() )
-		*pRsKeys = rsRALT;
-
-	if ( GetPad(0)->GetLeftWinJustDown() )
-		*pRsKeys = rsLWIN;
-
-	if ( GetPad(0)->GetRightWinJustDown() )
-		*pRsKeys = rsRWIN;
-
-	if ( GetPad(0)->GetAppsJustDown() )
-		*pRsKeys = rsAPPS;
+	EditModifierKeys(pRsKeys);
 
 	return pRsKeys;
 }
