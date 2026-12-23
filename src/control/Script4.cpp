@@ -40,12 +40,6 @@
 #include "Zones.h"
 #include "Wanted.h"
 
-static bool
-IsUnwantedPedType(ePedType pedtype, int attempt)
-{
-	return pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5;
-}
-
 static void
 SetClosestEntityVisibility(float range, int16 total, CEntity **apEntities, const CVector &pos)
 {
@@ -994,7 +988,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		int mi;
 		ePedType pedtype = PEDTYPE_COP;
 		int attempt = 0;
-		while (IsUnwantedPedType(pedtype, attempt)) {
+		while (pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5) {
 			mi = CPopulation::ChooseCivilianOccupation(zoneinfo.pedGroup);
 			if (CModelInfo::GetModelInfo(mi)->GetRwObject())
 				pedtype = ((CPedModelInfo*)(CModelInfo::GetModelInfo(mi)))->m_pedType;
