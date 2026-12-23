@@ -1359,6 +1359,15 @@ cSampleManager::_GetPedCommentSlot(uint32 nComment)
 	return -1;
 }
 
+static void
+StorePedComment(uint32 nComment)
+{
+	nPedSlotSfx[nCurrentPedSlot] = nComment;
+		
+	if ( ++nCurrentPedSlot >= MAX_PEDSFX )
+		nCurrentPedSlot = 0;
+}
+
 bool8
 cSampleManager::LoadPedComment(uint32 nComment)
 {
@@ -1410,10 +1419,7 @@ cSampleManager::LoadPedComment(uint32 nComment)
 		return FALSE;
 
 #endif
-	nPedSlotSfx[nCurrentPedSlot] = nComment;
-		
-	if ( ++nCurrentPedSlot >= MAX_PEDSFX )
-		nCurrentPedSlot = 0;
+	StorePedComment(nComment);
 	
 	return TRUE;
 }
