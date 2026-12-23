@@ -37,6 +37,38 @@ void CBridge::Init()
 	}
 }
 
+static float SetStateAndGetLiftHeight(uint16 timeElapsed)
+{
+	float liftHeight;
+
+	if (timeElapsed < 10000)
+	{
+		CBridge::State = STATE_LIFT_PART_MOVING_DOWN;
+		liftHeight = 25.0f - timeElapsed / 10000.0f * 25.0f;
+	}
+	else if (timeElapsed < 40000)
+	{
+		liftHeight = 0.0f;
+		CBridge::State = STATE_LIFT_PART_IS_DOWN;
+	}
+	else if (timeElapsed < 50000)
+	{
+		liftHeight = 0.0f;
+		CBridge::State = STATE_LIFT_PART_ABOUT_TO_MOVE_UP;
+	}
+	else if (timeElapsed < 60000)
+	{
+		CBridge::State = STATE_LIFT_PART_MOVING_UP;
+		liftHeight = (timeElapsed - 50000) / 10000.0f * 25.0f;
+	}
+	else
+	{
+		liftHeight = 25.0f;
+		CBridge::State = STATE_LIFT_PART_IS_UP;
+	}
+	return liftHeight;
+}
+
 void CBridge::Update()
 {
 	if (!pLiftPart || !pWeight)
@@ -57,31 +89,7 @@ void CBridge::Update()
 		uint16 timeElapsed = CTimer::GetTimeInMilliseconds() - TimeOfBridgeBecomingOperational;
 
 		// Calculate lift part height and bridge state
-		if (timeElapsed < 10000)
-		{
-			State = STATE_LIFT_PART_MOVING_DOWN;
-			liftHeight = 25.0f - timeElapsed / 10000.0f * 25.0f;
-		}
-		else if (timeElapsed < 40000)
-		{
-			liftHeight = 0.0f;
-			State = STATE_LIFT_PART_IS_DOWN;
-		}
-		else if (timeElapsed < 50000)
-		{
-			liftHeight = 0.0f;
-			State = STATE_LIFT_PART_ABOUT_TO_MOVE_UP;
-		}
-		else if (timeElapsed < 60000)
-		{
-			State = STATE_LIFT_PART_MOVING_UP;
-			liftHeight = (timeElapsed - 50000) / 10000.0f * 25.0f;
-		}
-		else
-		{
-			liftHeight = 25.0f;
-			State = STATE_LIFT_PART_IS_UP;
-		}
+		liftHeight = SetStateAndGetLiftHeight(timeElapsed);
 	}
 	else
 	{

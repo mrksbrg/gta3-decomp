@@ -259,6 +259,12 @@ struct tCoors {
 // I guess developer was filling this with actual data before running the game
 tCoors NewCoorsForRecordedCars[7];
 
+static bool
+AreBothShocksJustDown(void)
+{
+	return CPad::GetPad(0)->GetLeftShockJustDown() && CPad::GetPad(0)->GetRightShockJustDown();
+}
+
 void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 {
 	switch (Status) {
@@ -278,7 +284,7 @@ void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 			pChaseCars[CurrentCar]->GetMatrix().UpdateRW();
 			pChaseCars[CurrentCar]->UpdateRwFrame();
 		}
-		if (CPad::GetPad(0)->GetLeftShockJustDown() && CPad::GetPad(0)->GetRightShockJustDown()) {
+		if (AreBothShocksJustDown()) {
 			if (!CPad::GetPad(0)->GetRightShockJustDown()) {
 				pChaseCars[CurrentCar]->SetPosition(NewCoorsForRecordedCars[PositionChanges].pos);
 				pChaseCars[CurrentCar]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
@@ -299,9 +305,7 @@ void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 		TimeMultiplier += CTimer::GetTimeStepNonClippedInSeconds();
 		float EndOfFrameTime = CHASE_SCENE_FRAMES_PER_SECOND * Min(CHASE_SCENE_LENGTH_IN_SECONDS, TimeMultiplier);
 		for (int i = 0; i < NUM_CHASE_CARS; i++) {
-			if (!pBaseMemForCar[i])
-				continue;
-			if (!pChaseCars[i])
+			if (!pBaseMemForCar[i] || !pChaseCars[i])
 				continue;
 			if (EndOfFrameTime < CHASE_SCENE_FRAMES_IN_RECORDING - 1) {
 				int FlooredEOFTime = EndOfFrameTime;

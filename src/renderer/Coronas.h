@@ -45,6 +45,7 @@ VALIDATE_SIZE(CRegisteredCorona, 0x80);
 class CCoronas
 {
 	static CRegisteredCorona aCoronas[NUMCORONAS];
+	static int FindCorona(uint32 id);
 public:
 	enum {
 		SUN_CORE = 1,

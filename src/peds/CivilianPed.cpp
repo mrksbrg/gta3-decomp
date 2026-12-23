@@ -42,11 +42,17 @@ CCivilianPed::CCivilianPed(ePedType pedtype, uint32 mi) : CPed(pedtype)
 	}
 }
 
+static bool
+IsBusy(CPed *ped)
+{
+	return CTimer::GetTimeInMilliseconds() <= ped->m_fleeTimer || ped->m_objective != OBJECTIVE_NONE && !ped->bRespondsToThreats
+		|| !ped->IsPedInControl();
+}
+
 void
 CCivilianPed::CivilianAI(void)
 {
-	if (CTimer::GetTimeInMilliseconds() <= m_fleeTimer || m_objective != OBJECTIVE_NONE && !bRespondsToThreats
-		|| !IsPedInControl())  {
+	if (IsBusy(this))  {
 
 		if (m_objective == OBJECTIVE_GUARD_SPOT)
 			return;

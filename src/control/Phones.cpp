@@ -111,24 +111,24 @@ CPhoneInfo::Update(void)
 					m_aPhones[phoneId].m_pEntity->UpdateRwFrame();
 					if (notInCar && !bPickingUpPhone && player->IsPedInControl()) {
 						CVector2D distToPhone = playerPos - m_aPhones[phoneId].m_vecPos;
-						if (Abs(distToPhone.x) < 1.0f && Abs(distToPhone.y) < 1.0f) {
-							if (DotProduct2D(distToPhone, m_aPhones[phoneId].m_pEntity->GetForward()) / distToPhone.Magnitude() < -0.85f) {
-								CVector2D distToPhoneObj = playerPos - m_aPhones[phoneId].m_pEntity->GetPosition();
-								float angleToFace = CGeneral::GetATanOfXY(distToPhoneObj.x, distToPhoneObj.y) + HALFPI;
-								if (angleToFace > TWOPI)
-									angleToFace = angleToFace - TWOPI;
-								player->m_fRotationCur = angleToFace;
-								player->m_fRotationDest = angleToFace;
-								player->SetHeading(angleToFace);
-								player->SetPedState(PED_MAKE_CALL);
-								CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_PHONE);
-								TheCamera.SetWideScreenOn();
-								playerInfo->MakePlayerSafe(true);
-								CAnimBlendAssociation *phonePickAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_IN, 4.0f);
-								phonePickAssoc->SetFinishCallback(PhonePickUpCB, &m_aPhones[phoneId]);
-								bPickingUpPhone = true;
-								pCallBackPed = player;
-							}
+						if (!(Abs(distToPhone.x) < 1.0f && Abs(distToPhone.y) < 1.0f))
+							break;
+						if (DotProduct2D(distToPhone, m_aPhones[phoneId].m_pEntity->GetForward()) / distToPhone.Magnitude() < -0.85f) {
+							CVector2D distToPhoneObj = playerPos - m_aPhones[phoneId].m_pEntity->GetPosition();
+							float angleToFace = CGeneral::GetATanOfXY(distToPhoneObj.x, distToPhoneObj.y) + HALFPI;
+							if (angleToFace > TWOPI)
+								angleToFace = angleToFace - TWOPI;
+							player->m_fRotationCur = angleToFace;
+							player->m_fRotationDest = angleToFace;
+							player->SetHeading(angleToFace);
+							player->SetPedState(PED_MAKE_CALL);
+							CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_PHONE);
+							TheCamera.SetWideScreenOn();
+							playerInfo->MakePlayerSafe(true);
+							CAnimBlendAssociation *phonePickAssoc = CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_PHONE_IN, 4.0f);
+							phonePickAssoc->SetFinishCallback(PhonePickUpCB, &m_aPhones[phoneId]);
+							bPickingUpPhone = true;
+							pCallBackPed = player;
 						}
 					}
 					break;
