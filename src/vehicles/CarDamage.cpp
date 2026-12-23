@@ -703,6 +703,17 @@ CAutomobile::BlowUpCarsInPath(void)
 				((CVehicle*)m_aCollisionRecords[i])->BlowUpCar(this);
 }
 
+static void
+RemoveDoorsOfDoorlessCar(CAutomobile *car)
+{
+	if(car->pHandling->Flags & HANDLING_NO_DOORS){
+		car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
+	}
+}
+
 void
 CAutomobile::Fix(void)
 {
@@ -710,12 +721,7 @@ CAutomobile::Fix(void)
 
 	Damage.ResetDamageStatus();
 
-	if(pHandling->Flags & HANDLING_NO_DOORS){
-		Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
-	}
+	RemoveDoorsOfDoorlessCar(this);
 
 	bIsDamaged = false;
 	RpClumpForAllAtomics((RpClump*)m_rwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void*)ATOMIC_FLAG_DAM);
