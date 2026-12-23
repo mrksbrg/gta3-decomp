@@ -883,6 +883,12 @@ cAudioManager::ProcessProjectiles()
 	}
 }
 
+static bool
+IsGarageMoving(uint8 state)
+{
+	return state == GS_OPENING || state == GS_CLOSING || state == GS_AFTERDROPOFF;
+}
+
 void
 cAudioManager::ProcessGarages()
 {
@@ -910,7 +916,7 @@ cAudioManager::ProcessGarages()
 		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		if (distSquared < SQR(GARAGES_MAX_DIST)) {
 			state = CGarages::aGarages[i].m_eGarageState;
-			if (state == GS_OPENING || state == GS_CLOSING || state == GS_AFTERDROPOFF) {
+			if (IsGarageMoving(state)) {
 				CalculateDistance(distCalculated, distSquared);
 				m_sQueueSample.m_nVolume = ComputeVolume(GARAGES_VOLUME, GARAGES_MAX_DIST, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
