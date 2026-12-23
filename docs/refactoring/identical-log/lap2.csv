@@ -1196,3 +1196,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CProjectileInfo::Update,src/weapons/ProjectileInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ProjectileInfo.cpp: CProjectileInfo::Update differs
 2026-12-24,,D,CProjectileInfo::IsProjectileInRange,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,HasProjectileHit,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,

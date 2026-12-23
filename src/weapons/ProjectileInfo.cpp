@@ -231,11 +231,17 @@ IsPedGone(CPed *ped)
 }
 
 static bool
+HitsAircraft(CVector &pos)
+{
+	return CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos);
+}
+
+static bool
 HasProjectileHit(CVector &pos, int i)
 {
 	return CProjectileInfo::ms_apProjectile[i]->bHasCollided
 		|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, true, true, true, true, false, false)
-		|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos));
+		|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (HitsAircraft(pos));
 }
 
 void
