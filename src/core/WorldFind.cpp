@@ -57,16 +57,23 @@ CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, floa
 	}
 }
 
+static int
+LimitMinSector(const CVector &centre, float radius, int &minX)
+{
+	if(minX <= 0) minX = 0;
+
+	int minY = CWorld::GetSectorIndexY(centre.y - radius);
+	if(minY <= 0) minY = 0;
+	return minY;
+}
+
 void
 CWorld::FindObjectsInRange(Const CVector &centre, float radius, bool ignoreZ, int16 *numObjects, int16 lastObject,
                            CEntity **objects, bool checkBuildings, bool checkVehicles, bool checkPeds,
                            bool checkObjects, bool checkDummies)
 {
 	int minX = GetSectorIndexX(centre.x - radius);
-	if(minX <= 0) minX = 0;
-
-	int minY = GetSectorIndexY(centre.y - radius);
-	if(minY <= 0) minY = 0;
+	int minY = LimitMinSector(centre, radius, minX);
 
 	int maxX = GetSectorIndexX(centre.x + radius);
 #ifdef FIX_BUGS
@@ -214,10 +221,7 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	CEntity *foundE = nil;
 
 	int minX = GetSectorIndexX(centre.x - radius);
-	if(minX <= 0) minX = 0;
-
-	int minY = GetSectorIndexY(centre.y - radius);
-	if(minY <= 0) minY = 0;
+	int minY = LimitMinSector(centre, radius, minX);
 
 	int maxX = GetSectorIndexX(centre.x + radius);
 #ifdef FIX_BUGS
