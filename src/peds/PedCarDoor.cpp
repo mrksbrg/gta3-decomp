@@ -68,6 +68,23 @@ TurnGraduallyToDest(CPed *ped, CVector &neededPos)
 	ped->m_fRotationCur -= (ped->m_fRotationCur - limitedDest) * (1.0f - timeUntilStateChange);
 }
 
+static void
+FallTowardsGround(CPed *ped, CVector &neededPos, CVector &autoZPos)
+{
+	float nextZSpeed = ped->m_vecMoveSpeed.z - GRAVITY * CTimer::GetTimeStep();
+
+	// If we're not in ground at next step, apply animation
+	if (neededPos.z + nextZSpeed >= autoZPos.z) {
+		ped->m_vecMoveSpeed.z = nextZSpeed;
+		ped->ApplyMoveSpeed();
+		// Removing below line breaks the animation
+		neededPos.z = ped->GetPosition().z;
+	} else {
+		neededPos.z = autoZPos.z;
+		ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -237,18 +254,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 		// Getting out
 		if (ShouldFallToGround(veh, vehIsUpsideDown)) {
-			float nextZSpeed = m_vecMoveSpeed.z - GRAVITY * CTimer::GetTimeStep();
-
-			// If we're not in ground at next step, apply animation
-			if (neededPos.z + nextZSpeed >= autoZPos.z) {
-				m_vecMoveSpeed.z = nextZSpeed;
-				ApplyMoveSpeed();
-				// Removing below line breaks the animation
-				neededPos.z = GetPosition().z;
-			} else {
-				neededPos.z = autoZPos.z;
-				m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			}
+			FallTowardsGround(this, neededPos, autoZPos);
 		}
 	}
 
