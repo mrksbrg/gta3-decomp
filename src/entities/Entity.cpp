@@ -287,20 +287,26 @@ IsMineModel(int32 mi)
 		mi == MI_BRIEFCASE;
 }
 
+static void
+PreRenderBuilding(CEntity *entity)
+{
+	if(entity->GetModelIndex() == MI_RAILTRACKS){
+		CShadows::StoreShadowForPole(entity, 0.0f, -10.949f, 5.0f, 8.0f, 1.0f, 0);
+		CShadows::StoreShadowForPole(entity, 0.0f, 10.949f, 5.0f, 8.0f, 1.0f, 1);
+	}else if(IsTreeModel(entity->GetModelIndex())){
+		CShadows::StoreShadowForTree(entity);
+		entity->ModifyMatrixForTreeInWind();
+	}else if(IsBannerModel(entity->GetModelIndex())){
+		entity->ModifyMatrixForBannerInWind();
+	}
+}
+
 void
 CEntity::PreRender(void)
 {
 	switch(m_type){
 	case ENTITY_TYPE_BUILDING:
-		if(GetModelIndex() == MI_RAILTRACKS){
-			CShadows::StoreShadowForPole(this, 0.0f, -10.949f, 5.0f, 8.0f, 1.0f, 0);
-			CShadows::StoreShadowForPole(this, 0.0f, 10.949f, 5.0f, 8.0f, 1.0f, 1);
-		}else if(IsTreeModel(GetModelIndex())){
-			CShadows::StoreShadowForTree(this);
-			ModifyMatrixForTreeInWind();
-		}else if(IsBannerModel(GetModelIndex())){
-			ModifyMatrixForBannerInWind();
-		}
+		PreRenderBuilding(this);
 		break;
 	case ENTITY_TYPE_OBJECT:
 		if(GetModelIndex() == MI_COLLECTABLE1){
