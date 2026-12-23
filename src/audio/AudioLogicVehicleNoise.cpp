@@ -494,6 +494,12 @@ cAudioManager::ProcessVehicleReverseWarning(cVehicleParams& params)
 	return FALSE;
 }
 
+static bool
+HasDoorHitItsLimit(int8 doorState)
+{
+	return doorState == DOORST_OPEN || doorState == DOORST_CLOSED;
+}
+
 bool8
 cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 {
@@ -512,7 +518,7 @@ cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 			continue;
 
 		doorState = automobile->Doors[i].m_nDoorState;
-		if (!(doorState == DOORST_OPEN || doorState == DOORST_CLOSED))
+		if (!(HasDoorHitItsLimit(doorState)))
 			continue;
 
 		velocity = Min(0.3f, Abs(automobile->Doors[i].m_fAngVel));
