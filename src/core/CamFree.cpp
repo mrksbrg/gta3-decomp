@@ -301,6 +301,47 @@ AddSteeringToCamMovement(CCam *cam, CPad *pad, CVehicle *car, float &yMovement)
 	}
 }
 
+// Our addition
+#define IS_TRAFFIC_LIGHT(ent) (ent->IsObject() && (IsStreetLight(ent->GetModelIndex())))
+
+static void
+MoveCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
+{
+	float ViewPlaneHeight = Tan(DEGTORAD(cam->FOV) / 2.0f);
+	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
+	float Near = RwCameraGetNearClipPlane(Scene.camera);
+	float radius = ViewPlaneWidth*Near;
+	CEntity *entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, true);
+	int i = 0;
+	while(entity){
+
+		if (IS_TRAFFIC_LIGHT(entity))
+			break;
+
+		CVector CamToCol = gaTempSphereColPoints[0].point - cam->Source;
+		float frontDist = DotProduct(CamToCol, cam->Front);
+		float dist = (CamToCol - cam->Front*frontDist).Magnitude() / ViewPlaneWidth;
+
+		// Try to decrease near clip
+		dist = Max(Min(Near, dist), 0.1f);
+		if(dist < Near)
+			RwCameraSetNearClipPlane(Scene.camera, dist);
+
+		// Move forward a bit
+		if(dist == 0.1f)
+			cam->Source += (TargetCoors - cam->Source)*0.3f;
+
+		// Keep testing
+		Near = RwCameraGetNearClipPlane(Scene.camera);
+		radius = ViewPlaneWidth*Near;
+		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, true);
+
+		i++;
+		if(i > 5)
+			entity = nil;
+	}
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -762,9 +803,6 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
 		dontCollideWithCars = (timestepFactor * dontCollideWithCars) + ((1.0f - timestepFactor) * car->m_vecMoveSpeed.Magnitude());
 
-		// Our addition
-#define IS_TRAFFIC_LIGHT(ent) (ent->IsObject() && (IsStreetLight(ent->GetModelIndex())))
-
 		// Clip Source and fix near clip
 		CColPoint colPoint;
 		CEntity* entity;
@@ -794,39 +832,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		// If we're seeing blue hell due to camera intersects some surface, fix it.
 		// SA and LCS have this unrolled.
 
-		float ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
-		float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
-		float Near = RwCameraGetNearClipPlane(Scene.camera);
-		float radius = ViewPlaneWidth*Near;
-		entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, true);
-		int i = 0;
-		while(entity){
-
-			if (IS_TRAFFIC_LIGHT(entity))
-				break;
-
-			CVector CamToCol = gaTempSphereColPoints[0].point - Source;
-			float frontDist = DotProduct(CamToCol, Front);
-			float dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
-
-			// Try to decrease near clip
-			dist = Max(Min(Near, dist), 0.1f);
-			if(dist < Near)
-				RwCameraSetNearClipPlane(Scene.camera, dist);
-
-			// Move forward a bit
-			if(dist == 0.1f)
-				Source += (TargetCoors - Source)*0.3f;
-
-			// Keep testing
-			Near = RwCameraGetNearClipPlane(Scene.camera);
-			radius = ViewPlaneWidth*Near;
-			entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, true);
-
-			i++;
-			if(i > 5)
-				entity = nil;
-		}
+		MoveCamOutOfWalls(this, TargetCoors);
 #undef IS_TRAFFIC_LIGHT
 	}
 	TheCamera.m_bCamDirectlyBehind = false;
