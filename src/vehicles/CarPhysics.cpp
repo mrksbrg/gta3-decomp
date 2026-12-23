@@ -57,6 +57,18 @@ IsWheelTouching(CAutomobile *car, int i, float *prevRatios)
 	return car->m_aSuspensionSpringRatio[i] < 1.0f && car->m_aSuspensionSpringRatio[i] < prevRatios[i];
 }
 
+static void
+RecordCollision(CAutomobile *car, CEntity *ent, int numCollisions)
+{
+	car->AddCollisionRecord(ent);
+	if(!ent->IsBuilding())
+		((CPhysical*)ent)->AddCollisionRecord(car);
+
+	if(numCollisions > 0)
+		if(IsImmovable(ent))
+			car->bHasHitWall = true;
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -115,13 +127,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 	}
 
 	if(numCollisions > 0 || numWheelCollisions > 0){
-		AddCollisionRecord(ent);
-		if(!ent->IsBuilding())
-			((CPhysical*)ent)->AddCollisionRecord(this);
-
-		if(numCollisions > 0)
-			if(IsImmovable(ent))
-				bHasHitWall = true;
+		RecordCollision(this, ent, numCollisions);
 	}
 
 	return numCollisions;
