@@ -210,13 +210,19 @@ CVehicle::CanPedOpenLocks(CPed *ped)
 	return true;
 }
 
+static bool
+IsMovingFast(CVehicle *vehicle)
+{
+	return vehicle->m_vecMoveSpeed.MagnitudeSqr() > sq(0.2f);
+}
+
 bool
 CVehicle::CanPedEnterCar(void)
 {
 	// can't enter when car is on side
 	if(GetUp().z > 0.1f || GetUp().z < -0.1f){
 		// also when car is moving too fast
-		if(m_vecMoveSpeed.MagnitudeSqr() > sq(0.2f))
+		if(IsMovingFast(this))
 			return false;
 		if(m_vecTurnSpeed.MagnitudeSqr() > sq(0.2f))
 			return false;
