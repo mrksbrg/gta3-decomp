@@ -145,19 +145,6 @@ AdvanceParticleAnimation(CParticle *particle, tParticleSystemData *psystem)
 		++particle->m_nAnimationSpeedTimer;
 }
 
-static void
-BounceDebris(tParticleSystemData *psystem, CParticle *particle)
-{
-	if ( psystem->m_Type == PARTICLE_DEBRIS2 )
-	{
-		particle->m_vecVelocity.x *= 0.8f;
-		particle->m_vecVelocity.y *= 0.8f;
-		particle->m_vecVelocity.z *= -0.4f;
-		if ( particle->m_vecVelocity.z < 0.005f )
-			particle->m_vecVelocity.z = 0.0f;
-	}
-}
-
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -350,7 +337,14 @@ void CParticle::Update()
 						if ( moveStep.z <= point.point.z )
 						{
 							moveStep.z = point.point.z;
-							BounceDebris(psystem, particle);
+							if ( psystem->m_Type == PARTICLE_DEBRIS2 )
+							{
+								particle->m_vecVelocity.x *= 0.8f;
+								particle->m_vecVelocity.y *= 0.8f;
+								particle->m_vecVelocity.z *= -0.4f;
+								if ( particle->m_vecVelocity.z < 0.005f )
+									particle->m_vecVelocity.z = 0.0f;
+							}
 						}
 					}
 				}
