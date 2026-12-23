@@ -329,6 +329,15 @@ CTrain::ProcessControl(void)
 	}
 }
 
+static void
+NormaliseLookVector(CVector &lookVector, float camDist)
+{
+	if(camDist != 0.0f)
+		lookVector *= 1.0f/camDist;
+	else
+		lookVector = CVector(1.0f, 0.0f, 0.0f);
+}
+
 void
 CTrain::PreRender(void)
 {
@@ -337,10 +346,7 @@ CTrain::PreRender(void)
 	if(m_bIsFirstWagon){
 		CVector lookVector = GetPosition() - TheCamera.GetPosition();
 		float camDist = lookVector.Magnitude();
-		if(camDist != 0.0f)
-			lookVector *= 1.0f/camDist;
-		else
-			lookVector = CVector(1.0f, 0.0f, 0.0f);
+		NormaliseLookVector(lookVector, camDist);
 		float behindness = DotProduct(lookVector, GetForward());
 
 		if(behindness < 0.0f){
