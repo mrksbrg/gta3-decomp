@@ -185,6 +185,13 @@ FindHeightForSpeedAndTarget(const CVector &CameraTarget, float PedAverageSpeed)
 	return HeightTarget;
 }
 
+static void
+ResetAdjuster(CTopDownAdjuster &Adjuster)
+{
+	Adjuster.Distance = 0.0f;
+	Adjuster.Speed = 0.0f;
+}
+
 void
 CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -217,14 +224,10 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 		NumPedPosCountsSoFar = 0;
 		PedSpeedSoFar = 0.0f;
 		PedAverageSpeed = 0.0f;
-		TargetAdjusterForWest.Distance = 0.0f;
-		TargetAdjusterForWest.Speed = 0.0f;
-		TargetAdjusterForEast.Distance = 0.0f;
-		TargetAdjusterForEast.Speed = 0.0f;
-		TargetAdjusterForNorth.Distance = 0.0f;
-		TargetAdjusterForNorth.Speed = 0.0f;
-		TargetAdjusterForSouth.Distance = 0.0f;
-		TargetAdjusterForSouth.Speed = 0.0f;
+		ResetAdjuster(TargetAdjusterForWest);
+		ResetAdjuster(TargetAdjusterForEast);
+		ResetAdjuster(TargetAdjusterForNorth);
+		ResetAdjuster(TargetAdjusterForSouth);
 	}
 
 	if(RwCameraGetFarClipPlane(Scene.camera) > FarClipDistance)
