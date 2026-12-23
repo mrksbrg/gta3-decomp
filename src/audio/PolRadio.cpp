@@ -730,12 +730,18 @@ CanReportCrime(bool8 isInitialised)
 	return isInitialised && MusicManager.m_nMusicMode != MUSICMODE_CUTSCENE && FindPlayerPed()->m_pWanted->GetWantedLevel() > 0;
 }
 
+static bool
+IsTimeToReportCrime(cAudioManager *manager, eCrimeType type)
+{
+	return CanReportCrime(manager->m_bIsInitialised) &&
+		(type > CRIME_NONE || type < NUM_CRIME_TYPES) && manager->m_FrameCounter >= gMinTimeToNextReport[type];
+}
+
 void
 cAudioManager::ReportCrime(eCrimeType type, const CVector &pos)
 {
 	int32 lastCrime = ARRAY_SIZE(m_aCrimes);
-	if (CanReportCrime(m_bIsInitialised) &&
-		(type > CRIME_NONE || type < NUM_CRIME_TYPES) && m_FrameCounter >= gMinTimeToNextReport[type]) {
+	if (IsTimeToReportCrime(this, type)) {
 		for (int32 i = 0; i < ARRAY_SIZE(m_aCrimes); i++) {
 			if (m_aCrimes[i].type != CRIME_NONE) {
 				if (m_aCrimes[i].type == type) {
