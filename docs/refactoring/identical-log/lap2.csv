@@ -387,3 +387,11 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
 2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
+2026-12-23,,E,CWeaponInfo::LoadWeaponData,src/weapons/WeaponInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInfo.cpp: CWeaponInfo::LoadWeaponData differs; CWeaponInfo::LoadWeaponData is gone
+2026-12-23,,E,cHandlingDataMgr::LoadHandlingData,src/vehicles/HandlingMgr.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HandlingMgr.cpp: cHandlingDataMgr::LoadHandlingData differs; SetHandlingField is new; None is new; None is gone
