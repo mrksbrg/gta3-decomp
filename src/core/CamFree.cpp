@@ -558,6 +558,15 @@ ShortenDistForNearZoom(uint8 camSetArrPos, float minDistForVehType)
 	return minDistForVehType;
 }
 
+static float
+WrapToPositiveAngle(float angle)
+{
+	angle = CGeneral::LimitRadianAngle(angle);
+	if (angle < 0.0f)
+		angle += TWOPI;
+	return angle;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -830,9 +839,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		Beta = invHeading + PI;
 	}
 
-	Beta = CGeneral::LimitRadianAngle(Beta);
-	if (Beta < 0.0f)
-		Beta += TWOPI;
+	Beta = WrapToPositiveAngle(Beta);
 
 	if (ShouldLowerCarCam(camSetArrPos, targetAlpha, Alpha, carPosChange, newDistance)) {
 		if (isCar && ((CAutomobile*)car)->m_nWheelsOnGround > 1)
