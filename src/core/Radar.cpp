@@ -469,6 +469,17 @@ PlacePedMarker(int i)
 	}
 }
 
+static void
+PlaceObjectMarker(int i)
+{
+	CEntity *entity = CPools::GetObjectPool()->GetAt(CRadar::ms_RadarTrace[i].m_nEntityHandle);
+	if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+		CVector pos = entity->GetPosition();
+		pos.z += CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.max.z + 1.0f + 1.0f;
+		C3dMarkers::PlaceMarker(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 1.0f, 0, 128, 255, 255, 1024, 0.2f, 5);
+	}
+}
+
 void CRadar::Draw3dMarkers()
 {
 	for (int i = 0; i < NUMRADARBLIPS; i++) {
@@ -486,12 +497,7 @@ void CRadar::Draw3dMarkers()
 			}
 			case BLIP_OBJECT:
 			{
-				CEntity *entity = CPools::GetObjectPool()->GetAt(ms_RadarTrace[i].m_nEntityHandle);
-				if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
-					CVector pos = entity->GetPosition();
-					pos.z += CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.max.z + 1.0f + 1.0f;
-					C3dMarkers::PlaceMarker(i | (ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 1.0f, 0, 128, 255, 255, 1024, 0.2f, 5);
-				}
+				PlaceObjectMarker(i);
 				break;
 			}
 			case BLIP_COORD:
