@@ -176,6 +176,15 @@ ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 		fired = weapon->FireProjectile(shooter, source, 0.3f);
 }
 
+static void
+FireM16(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON && shooter == FindPlayerPed() )
+		fired = weapon->FireM16_1stPerson(shooter);
+	else
+		fired = weapon->FireInstantHit(shooter, source);
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -241,10 +250,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_M16:
 			{
-				if ( TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON && shooter == FindPlayerPed() )
-					fired = FireM16_1stPerson(shooter);
-				else
-					fired = FireInstantHit(shooter, source);
+				FireM16(this, shooter, source, fired);
 
 				break;
 			}
