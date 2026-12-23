@@ -247,10 +247,16 @@ cMusicManager::ResetTimers(uint32 time)
 	m_nResetTime = time;
 }
 
+static bool
+IsTimeForTrackService(cMusicManager *manager)
+{
+	return manager->m_nTimer > (manager->m_nLastTrackServiceTime + 2000) || manager->m_bIgnoreTimeDelay;
+}
+
 static void
 DecideOnTrackService(cMusicManager *manager)
 {
-	if (manager->m_nTimer > (manager->m_nLastTrackServiceTime + 2000) || manager->m_bIgnoreTimeDelay) {
+	if (IsTimeForTrackService(manager)) {
 		manager->m_bIgnoreTimeDelay = FALSE;
 		manager->m_bDoTrackService = TRUE;
 		manager->m_nLastTrackServiceTime = manager->m_nTimer;
