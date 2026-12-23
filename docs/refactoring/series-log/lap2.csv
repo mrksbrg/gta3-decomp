@@ -11,3 +11,4 @@ lap2-009,src/entities/Physical.cpp,function CPhysical::ProcessShiftSectorList,20
 lap2-010,src/collision/Collision.cpp,function CCollision::DrawColModel,2026-12-23 17:05,165d8084d2,1.51,0,2026-12-23 17:06,8b439b9586,1.51,undone
 lap2-011,src/collision/Collision.cpp,function CCollision::DrawColModel_Coloured,2026-12-23 17:06,4dbf93b970,1.51,1,2026-12-23 17:06,bb9741ebe8,1.57,kept
 lap2-012,src/audio/sampman_oal.cpp,function cSampleManager::Initialise,2026-12-23 17:06,fd7d0c1fc3,3.25,5,2026-12-23 17:07,d3b26ac9a6,3.26,kept
+lap2-013,src/weapons/Weapon.cpp,function CWeapon::FireShotgun,2026-12-23 17:09,19643cfa5a,1.39,,,,,open
