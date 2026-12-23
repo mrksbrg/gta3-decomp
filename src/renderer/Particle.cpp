@@ -887,6 +887,26 @@ VaryParticleColor(CParticle *pParticle, tParticleSystemData *psystem)
 		0, 255);
 }
 
+static void
+AddParticleVelocityError(CParticle *pParticle, tParticleSystemData *psystem)
+{
+	pParticle->m_vecVelocity.x += psystem->m_fVelocityRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+	pParticle->m_vecVelocity.y += psystem->m_fVelocityRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+    
+	if ( psystem->Flags & RAND_VERT_V )
+		pParticle->m_vecVelocity.z += psystem->m_fVelocityRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+}
+
+static void
+AddParticleLifeSpanError(CParticle *pParticle, tParticleSystemData *psystem)
+{
+	float randVal = CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+	if ( randVal > 0.0f )
+		pParticle->m_nTimeWhenWillBeDestroyed += int32(float(psystem->m_nLifeSpan) * randVal * float(psystem->m_nLifeSpanErrorShape));
+	else
+		pParticle->m_nTimeWhenWillBeDestroyed += int32(float(psystem->m_nLifeSpan) * randVal / float(psystem->m_nLifeSpanErrorShape));
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -981,11 +1001,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	if ( psystem->m_fVelocityRandomError != 0.0f )
 	{
-		pParticle->m_vecVelocity.x += psystem->m_fVelocityRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-		pParticle->m_vecVelocity.y += psystem->m_fVelocityRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-    
-		if ( psystem->Flags & RAND_VERT_V )
-			pParticle->m_vecVelocity.z += psystem->m_fVelocityRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
+		AddParticleVelocityError(pParticle, psystem);
 	}
 	
 	if ( psystem->m_fExpansionRateError != 0.0f )
@@ -996,11 +1012,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 
 	if ( psystem->m_nLifeSpanErrorShape != 0 )
 	{
-		float randVal = ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-		if ( randVal > 0.0f )
-			pParticle->m_nTimeWhenWillBeDestroyed += int32(float(psystem->m_nLifeSpan) * randVal * float(psystem->m_nLifeSpanErrorShape));
-		else
-			pParticle->m_nTimeWhenWillBeDestroyed += int32(float(psystem->m_nLifeSpan) * randVal / float(psystem->m_nLifeSpanErrorShape));
+		AddParticleLifeSpanError(pParticle, psystem);
 	}
 	
 	if ( psystem->Flags & ZCHECK_FIRST )
