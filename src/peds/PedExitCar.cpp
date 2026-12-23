@@ -144,6 +144,15 @@ DecideWhetherToCloseDoor(CPed *ped, CVehicle *veh, bool &closeDoor)
 	}
 }
 
+static void
+LeaveDoorSwingingAndGetOut(CPed *ped, CVehicle *veh, eDoors door)
+{
+	if (CanDoorSwing(veh, door)) {
+		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
+	}
+	CPed::PedSetOutCarCB(nil, ped);
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -186,10 +195,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 #endif
 
 	if (!closeDoor) {
-		if (CanDoorSwing(veh, door)) {
-			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
-		}
-		PedSetOutCarCB(nil, ped);
+		LeaveDoorSwingingAndGetOut(ped, veh, door);
 		return;
 	}
 
