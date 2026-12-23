@@ -74,6 +74,17 @@ SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
 	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
 }
 
+static bool
+IsNewCarBadlyPlaced(CVehicle* pVehicle, const CVector& vecTargetPos)
+{
+	if (!pVehicle->GetIsOnScreen())
+		/* Too far away cars that are not visible aren't needed. */
+		return (vecTargetPos - pVehicle->GetPosition()).Magnitude2D() > 50.0f;
+	return (vecTargetPos - pVehicle->GetPosition()).Magnitude2D() > TheCamera.GenerationDistMultiplier * 130.0f ||
+		(vecTargetPos - pVehicle->GetPosition()).Magnitude2D() < TheCamera.GenerationDistMultiplier * 110.0f ||
+		(TheCamera.GetPosition() - pVehicle->GetPosition()).Magnitude2D() < 90.0f * TheCamera.GenerationDistMultiplier;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -490,17 +501,7 @@ CCarCtrl::GenerateOneRandomCar()
 		break;
 	}
 	CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
-	if (!pVehicle->GetIsOnScreen()){
-		if ((vecTargetPos - pVehicle->GetPosition()).Magnitude2D() > 50.0f) {
-			/* Too far away cars that are not visible aren't needed. */
-			delete pVehicle;
-			return;
-		}
-	}else if((vecTargetPos - pVehicle->GetPosition()).Magnitude2D() > TheCamera.GenerationDistMultiplier * 130.0f ||
-		(vecTargetPos - pVehicle->GetPosition()).Magnitude2D() < TheCamera.GenerationDistMultiplier * 110.0f){
-		delete pVehicle;
-		return;
-	}else if((TheCamera.GetPosition() - pVehicle->GetPosition()).Magnitude2D() < 90.0f * TheCamera.GenerationDistMultiplier){
+	if (IsNewCarBadlyPlaced(pVehicle, vecTargetPos)){
 		delete pVehicle;
 		return;
 	}
