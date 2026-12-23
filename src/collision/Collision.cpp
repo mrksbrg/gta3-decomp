@@ -171,6 +171,12 @@ GetCollisionInSector(CSector &sect)
 	return (eLevelName)level;
 }
 
+static bool
+IsBoatBetweenLevels(bool multipleLevels, CVehicle *veh)
+{
+	return multipleLevels && veh && veh->IsBoat();
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -220,7 +226,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 				}
 		}
 
-		if(multipleLevels && veh && veh->IsBoat())
+		if(IsBoatBetweenLevels(multipleLevels, veh))
 			for(ei = veh->m_entryInfoList.first; ei; ei = ei->next){
 				level = GetCollisionInSector(*ei->sector);
 				if(level != LEVEL_GENERIC)
