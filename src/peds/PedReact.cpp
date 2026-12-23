@@ -1,0 +1,262 @@
+#include "common.h"
+#include "harness.h"
+#include "main.h"
+#include "Particle.h"
+#include "RpAnimBlend.h"
+#include "Ped.h"
+#include "Wanted.h"
+#include "AnimBlendAssociation.h"
+#include "DMAudio.h"
+#include "General.h"
+#include "HandlingMgr.h"
+#include "Replay.h"
+#include "Camera.h"
+#include "PedPlacement.h"
+#include "ZoneCull.h"
+#include "Pad.h"
+#include "Pickups.h"
+#include "Train.h"
+#include "PedRoutes.h"
+#include "CopPed.h"
+#include "Script.h"
+#include "CarCtrl.h"
+#include "WaterLevel.h"
+#include "CarAI.h"
+#include "Zones.h"
+#include "Cranes.h"
+
+static bool
+IsWeaponToSelect(eWeaponType weaponType)
+{
+	return weaponType == WEAPONTYPE_BASEBALLBAT || weaponType == WEAPONTYPE_COLT45 || weaponType == WEAPONTYPE_UZI || weaponType == WEAPONTYPE_SHOTGUN ||
+		weaponType == WEAPONTYPE_M16 || weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKETLAUNCHER;
+}
+
+// Only used while deciding which gun ped should switch to, if no ammo left.
+bool
+CPed::SelectGunIfArmed(void)
+{
+	for (int i = 0; i < m_maxWeaponTypeAllowed; i++) {
+		if (GetWeapon(i).m_nAmmoTotal > 0) {
+			eWeaponType weaponType = GetWeapon(i).m_eWeaponType;
+			if (IsWeaponToSelect(weaponType)) {
+				SetCurrentWeapon(i);
+				return true;
+			}
+		}
+	}
+	SetCurrentWeapon(WEAPONTYPE_UNARMED);
+	return false;
+}
+
+static bool
+IsIndifferentToGuns(CPed *ped)
+{
+	return ped->IsPlayer() || !ped->IsPedInControl() || ped->CharCreatedBy == MISSION_CHAR;
+}
+
+static bool
+WillCower(CPed *ped)
+{
+	return ped->m_pedStats->m_flags & STAT_GUN_PANIC
+		&& (ped->m_nPedState != PED_ATTACK || ped->GetWeapon()->IsTypeMelee())
+		&& ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_AIM_GUN;
+}
+
+static bool
+HasReactedOrIsTooFar(CPed *ped, CPed *pedWithGun)
+{
+	return ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSUP || ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSCOWER ||
+		(ped->GetPosition() - pedWithGun->GetPosition()).MagnitudeSqr2D() > 225.0f;
+}
+
+void
+CPed::ReactToPointGun(CEntity *entWithGun)
+{
+	CPed *pedWithGun = (CPed*)entWithGun;
+	int waitTime;
+
+	if (IsIndifferentToGuns(this))
+		return;
+
+	if (m_leader == pedWithGun)
+		return;
+
+	if (HasReactedOrIsTooFar(this, pedWithGun))
+		return;
+
+	if (m_leader) {
+		if (FindPlayerPed() == m_leader)
+			return;
+
+		ClearLeader();
+	}
+	if (WillCower(this)) {
+
+		waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
+		SetWaitState(WAITSTATE_PLAYANIM_HANDSCOWER, &waitTime);
+		Say(SOUND_PED_HANDS_COWER);
+		m_pLookTarget = pedWithGun;
+		m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
+		SetMoveState(PEDMOVE_NONE);
+
+	} else if (m_nPedType != pedWithGun->m_nPedType) {
+		if (IsGangMember() || m_nPedType == PEDTYPE_EMERGENCY || m_nPedType == PEDTYPE_FIREMAN) {
+			RegisterThreatWithGangPeds(pedWithGun);
+		}
+
+		if (m_nPedType == PEDTYPE_COP) {
+			if (pedWithGun->IsPlayer()) {
+				((CPlayerPed*)pedWithGun)->m_pWanted->SetWantedLevelNoDrop(2);
+				if (bCrouchWhenShooting || bKindaStayInSamePlace) {
+					SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
+					return;
+				}
+			}
+		}
+
+		if (m_nPedType != PEDTYPE_COP
+			&& (m_nPedState != PED_ATTACK || GetWeapon()->IsTypeMelee())
+			&& (m_nPedState != PED_FLEE_ENTITY || pedWithGun->IsPlayer() && m_fleeFrom != pedWithGun)
+			&& m_nPedState != PED_AIM_GUN && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+
+			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
+			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
+			Say(SOUND_PED_HANDS_UP);
+			m_pLookTarget = pedWithGun;
+			m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
+			SetMoveState(PEDMOVE_NONE);
+			if (m_nPedState == PED_FLEE_ENTITY) {
+				m_fleeFrom = pedWithGun;
+				m_fleeFrom->RegisterReference((CEntity **) &m_fleeFrom);
+			}
+
+			if (FindPlayerPed() == pedWithGun && bRichFromMugging) {
+				int money = CGeneral::GetRandomNumberInRange(100, 300);
+				int pickupCount = money / 40 + 1;
+				int moneyPerPickup = money / pickupCount;
+
+				for (int i = 0; i < pickupCount; i++) {
+					float pickupX = 1.5f * Sin((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().x;
+					float pickupY = 1.5f * Cos((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().y;
+					bool found = false;
+					float groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, GetPosition().z, &found) + 0.5f;
+					if (found) {
+						CPickups::GenerateNewOne(CVector(pickupX, pickupY, groundZ), MI_MONEY, PICKUP_MONEY, moneyPerPickup + (CGeneral::GetRandomNumber() & 7));
+					}
+				}
+				bRichFromMugging = false;
+			}
+		}
+	}
+}
+
+#ifdef VC_PED_PORTS
+static bool
+IsInCarBeingDriven(CPed *ped)
+{
+	return ped->m_nPedState == PED_DRIVING && ped->InVehicle()
+	       && (ped->m_pMyVehicle->pDriver == ped || ped->m_pMyVehicle->pDriver && ped->m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING && ped->m_pMyVehicle->pDriver->m_objective != OBJECTIVE_LEAVE_CAR_AND_DIE);
+}
+#endif
+
+#ifdef VC_PED_PORTS
+static bool
+IsRandomCarCruising(CVehicle *veh)
+{
+	return veh->VehicleCreatedBy == RANDOM_VEHICLE
+	       && (veh->GetStatus() == STATUS_SIMPLE || veh->GetStatus() == STATUS_PHYSICS)
+	       && veh->AutoPilot.m_nCarMission == MISSION_CRUISE;
+}
+#endif
+
+static bool
+CanReactToAttacker(CPed *ourLeader, CEntity *attacker)
+{
+	return ourLeader != attacker && (!ourLeader || FindPlayerPed() != ourLeader)
+	       && attacker->IsPed();
+}
+
+static bool
+ShouldRegisterThreatWithGang(CPed *ped)
+{
+	return ped->IsGangMember() || ped->m_nPedType == PEDTYPE_EMERGENCY || ped->m_nPedType == PEDTYPE_FIREMAN;
+}
+
+static void
+FleeFromAttacker(CPed *ped, CPed *attackerPed)
+{
+	ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, attackerPed);
+	ped->SetMoveState(PEDMOVE_RUN);
+	if (attackerPed->GetWeapon()->IsTypeMelee())
+		ped->Say(SOUND_PED_FLEE_RUN);
+}
+
+static void
+FightOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
+{
+	if (!attackerPed->GetWeapon()->IsTypeMelee() && ped->GetWeapon()->IsTypeMelee()) {
+		ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, attacker);
+		ped->SetMoveState(PEDMOVE_RUN);
+	} else {
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, attacker);
+		ped->SetObjectiveTimer(20000);
+	}
+}
+
+static void
+FaceOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
+{
+	if (ped->m_pedStats->m_fear <= 100 - attackerPed->m_pedStats->m_temper) {
+		if (ped->m_pedStats != attackerPed->m_pedStats) {
+			if (ShouldRegisterThreatWithGang(ped)) {
+				ped->RegisterThreatWithGangPeds(attackerPed);
+			}
+			FightOrFleeAttacker(ped, attacker, attackerPed);
+		}
+	} else {
+		FleeFromAttacker(ped, attackerPed);
+	}
+}
+
+void
+CPed::ReactToAttack(CEntity *attacker)
+{
+	if (IsPlayer() && attacker->IsPed()) {
+		InformMyGangOfAttack(attacker);
+		SetLookFlag(attacker, true);
+		SetLookTimer(700);
+		return;
+	}
+
+#ifdef VC_PED_PORTS
+	if (IsInCarBeingDriven(this)) {
+
+		if (IsRandomCarCruising(m_pMyVehicle)) {
+
+			CCarCtrl::SwitchVehicleToRealPhysics(m_pMyVehicle);
+			m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+			m_pMyVehicle->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity;
+			m_pMyVehicle->SetStatus(STATUS_PHYSICS);
+		}
+	} else
+#endif
+	if (IsPedInControl() && (CharCreatedBy != MISSION_CHAR || bRespondsToThreats)) {
+		CPed *ourLeader = m_leader;
+		if (CanReactToAttacker(ourLeader, attacker)) {
+
+			CPed *attackerPed = (CPed*)attacker; 
+			if (bNotAllowedToDuck) {
+				if (!attackerPed->GetWeapon()->IsTypeMelee()) {
+					m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds();
+					return;
+				}
+			} else if (bCrouchWhenShooting || bKindaStayInSamePlace) {
+				SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
+				return;
+			}
+
+			FaceOrFleeAttacker(this, attacker, attackerPed);
+		}
+	}
+}

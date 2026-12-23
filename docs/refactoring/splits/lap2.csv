@@ -37,3 +37,7 @@ src/vehicles/VehicleDamage.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
 src/vehicles/VehicleOccupants.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
 src/vehicles/VehiclePhysics.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
 src/peds/PedSetObjective.cpp,src/peds/PedObjective.cpp,361dafcce9
+src/peds/PedCover.cpp,src/peds/PedAI.cpp,cc5fb96fea
+src/peds/PedGang.cpp,src/peds/PedAI.cpp,cc5fb96fea
+src/peds/PedLeader.cpp,src/peds/PedAI.cpp,cc5fb96fea
+src/peds/PedReact.cpp,src/peds/PedAI.cpp,cc5fb96fea
