@@ -50,3 +50,4 @@ src/peds/PlayerTarget.cpp,src/peds/PlayerWeapon.cpp,c08bac2fa7
 src/vehicles/CarPreRender.cpp,src/vehicles/Automobile.cpp,655db6d546
 src/renderer/HudDraw.cpp,src/renderer/Hud.cpp,661e260ec8
 src/collision/CollisionVertical.cpp,src/collision/CollisionLine.cpp,fe6bd92ff9
+src/weapons/WeaponSpread.cpp,src/weapons/WeaponInstantHit.cpp,6adcd07548
