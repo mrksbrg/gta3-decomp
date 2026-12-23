@@ -15,3 +15,8 @@ src/core/CameraProcess.cpp,src/core/Camera.cpp,64687e9b5d
 src/core/CameraTrain.cpp,src/core/Camera.cpp,64687e9b5d
 src/core/CameraTransition.cpp,src/core/Camera.cpp,64687e9b5d
 src/core/CameraView.cpp,src/core/Camera.cpp,64687e9b5d
+src/core/WorldArea.cpp,src/core/World.cpp,1b2efde2b9
+src/core/WorldExplosion.cpp,src/core/World.cpp,1b2efde2b9
+src/core/WorldFind.cpp,src/core/World.cpp,1b2efde2b9
+src/core/WorldLineOfSight.cpp,src/core/World.cpp,1b2efde2b9
+src/core/WorldProcess.cpp,src/core/World.cpp,1b2efde2b9
