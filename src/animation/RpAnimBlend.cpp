@@ -329,23 +329,7 @@ RpAnimBlendClumpGetMainAssociation_N(RpClump *clump, int n)
 CAnimBlendAssociation*
 RpAnimBlendClumpGetMainPartialAssociation_N(RpClump *clump, int n)
 {
-	int i;
-	CAnimBlendClumpData *clumpData = *RPANIMBLENDCLUMPDATA(clump);
-
-	if(clumpData == nil) return nil;
-
-	i = 0;
-	for(CAnimBlendLink *link = clumpData->link.next; link; link = link->next){
-		CAnimBlendAssociation *assoc = CAnimBlendAssociation::FromLink(link);
-
-		if(!assoc->IsPartial())
-			continue;
-
-		if(i == n)
-			return assoc;
-		i++;
-	}
-	return nil;
+	return GetAssociation_N(clump, n, true);
 }
 
 CAnimBlendAssociation*
