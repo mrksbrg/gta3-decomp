@@ -143,6 +143,13 @@ CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bo
 
 static CPathNode *apNodesToBeCleared[4995];
 
+static void
+ClearSearchLists(CPathFind *paths, int &i)
+{
+	for(i = 0; i < ARRAY_SIZE(paths->m_searchNodes); i++)
+		paths->m_searchNodes[i].SetNext(nil);
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -196,8 +203,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 		}
 	}
 
-	for(i = 0; i < ARRAY_SIZE(m_searchNodes); i++)
-		m_searchNodes[i].SetNext(nil);
+	ClearSearchLists(this, i);
 	AddNodeToList(&m_pathNodes[targetNodeId], 0);
 	int numNodesToBeCleared = 0;
 	apNodesToBeCleared[numNodesToBeCleared++] = &m_pathNodes[targetNodeId];
