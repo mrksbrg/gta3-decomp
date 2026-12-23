@@ -129,20 +129,26 @@ CCullZones::LoadTempFile(void)
 	return false;
 }
 
+static void
+WriteTempFile(int fd)
+{
+	CFileMgr::Write(fd, (char*)&CCullZones::NumCullZones, sizeof(CCullZones::NumCullZones));
+	CFileMgr::Write(fd, (char*)CCullZones::aZones, sizeof(CCullZones::aZones));
+	CFileMgr::Write(fd, (char*)&CCullZones::NumAttributeZones, sizeof(CCullZones::NumAttributeZones));
+	CFileMgr::Write(fd, (char*)&CCullZones::aAttributeZones, sizeof(CCullZones::aAttributeZones));
+	CFileMgr::Write(fd, (char*)pTempArrayIndices, NUMTEMPINDICES*sizeof(uint16));
+	CFileMgr::Write(fd, (char*)&TempEntityIndicesUsed, sizeof(TempEntityIndicesUsed));
+	CFileMgr::Write(fd, (char*)&CCullZones::aPointersToBigBuildingsForBuildings, sizeof(CCullZones::aPointersToBigBuildingsForBuildings));
+	CFileMgr::Write(fd, (char*)&CCullZones::aPointersToBigBuildingsForTreadables, sizeof(CCullZones::aPointersToBigBuildingsForTreadables));
+	CFileMgr::CloseFile(fd);
+}
+
 void
 CCullZones::SaveTempFile(void)
 {
 	int fd = CFileMgr::OpenFileForWriting("cullzone.tmp");
 	if (fd != 0) {
-		CFileMgr::Write(fd, (char*)&NumCullZones, sizeof(NumCullZones));
-		CFileMgr::Write(fd, (char*)aZones, sizeof(aZones));
-		CFileMgr::Write(fd, (char*)&NumAttributeZones, sizeof(NumAttributeZones));
-		CFileMgr::Write(fd, (char*)&aAttributeZones, sizeof(aAttributeZones));
-		CFileMgr::Write(fd, (char*)pTempArrayIndices, NUMTEMPINDICES*sizeof(uint16));
-		CFileMgr::Write(fd, (char*)&TempEntityIndicesUsed, sizeof(TempEntityIndicesUsed));
-		CFileMgr::Write(fd, (char*)&aPointersToBigBuildingsForBuildings, sizeof(aPointersToBigBuildingsForBuildings));
-		CFileMgr::Write(fd, (char*)&aPointersToBigBuildingsForTreadables, sizeof(aPointersToBigBuildingsForTreadables));
-		CFileMgr::CloseFile(fd);
+		WriteTempFile(fd);
 	}
 }
 
