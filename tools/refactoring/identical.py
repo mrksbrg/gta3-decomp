@@ -161,9 +161,11 @@ def preprocess(cc, root, rel, source=None):
 
 def without_root(text, root):
     """__FILE__ of the two versions names two folders: no difference in the code."""
-    path = re.compile(rb"(?im)^(?!#line )(.*?)" + re.escape(os.path.abspath(root).replace("\\", "\\\\").encode()))
-    while path.search(text):
-        text = path.sub(rb"\1ROOT", text)
+    path = os.path.abspath(root).replace("\\", "\\\\").lower().encode()
+    marks = [m.start() for m in re.finditer(re.escape(path), text.lower())]
+    for at in reversed(marks):  # not in a #line, which says where the text comes from
+        if not text.startswith(b"#line", text.rfind(b"\n", 0, at) + 1):
+            text = text[:at] + b"ROOT" + text[at + len(path):]
     return text
 
 
