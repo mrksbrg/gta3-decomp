@@ -646,6 +646,15 @@ TurnSniperView(CCam *cam, float LookLeftRight, float LookUpDown)
 	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
+static void
+LimitSniperAngles(CCam *cam)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+	if(cam->Alpha > DEGTORAD(60.0f)) cam->Alpha = DEGTORAD(60.0f);
+	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+}
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -703,10 +712,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	{
 		TurnSniperView(this, LookLeftRight, LookUpDown);
 	}
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
-	if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
-	else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
+	LimitSniperAngles(this);
 
 	FindAimTarget(this, TargetCoors);
 
