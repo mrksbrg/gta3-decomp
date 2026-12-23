@@ -252,6 +252,31 @@ ShiftStreak(CRegisteredCorona *corona)
 	corona->hasValue[0] = false;
 }
 
+static void
+RenderStreakSegment(CRegisteredCorona *corona, int j)
+{
+	int alpha1 = (float)(6 - j) / 6 * 128;
+	int alpha2 = (float)(6 - (j+1)) / 6 * 128;
+
+	RwIm2DVertexSetScreenX(&vertexbufferX[0], corona->prevX[j]);
+	RwIm2DVertexSetScreenY(&vertexbufferX[0], corona->prevY[j]);
+	RwIm2DVertexSetIntRGBA(&vertexbufferX[0], corona->prevRed[j] * alpha1 / 256, corona->prevGreen[j] * alpha1 / 256, corona->prevBlue[j] * alpha1 / 256, 255);
+	RwIm2DVertexSetScreenX(&vertexbufferX[1], corona->prevX[j+1]);
+	RwIm2DVertexSetScreenY(&vertexbufferX[1], corona->prevY[j+1]);
+	RwIm2DVertexSetIntRGBA(&vertexbufferX[1], corona->prevRed[j+1] * alpha2 / 256, corona->prevGreen[j+1] * alpha2 / 256, corona->prevBlue[j+1] * alpha2 / 256, 255);
+
+#ifdef FIX_BUGS
+	RwIm2DVertexSetScreenZ(&vertexbufferX[0], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&vertexbufferX[0], RwCameraGetNearClipPlane(Scene.camera));
+	RwIm2DVertexSetRecipCameraZ(&vertexbufferX[0], 1.0f/RwCameraGetNearClipPlane(Scene.camera));
+	RwIm2DVertexSetScreenZ(&vertexbufferX[1], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&vertexbufferX[1], RwCameraGetNearClipPlane(Scene.camera));
+	RwIm2DVertexSetRecipCameraZ(&vertexbufferX[1], 1.0f/RwCameraGetNearClipPlane(Scene.camera));
+#endif
+
+	RwIm2DRenderLine(vertexbufferX, 2, 0, 1);
+}
+
 void
 CCoronas::Render(void)
 {
@@ -409,26 +434,7 @@ CCoronas::Render(void)
 			if(!aCoronas[i].hasValue[j] || !aCoronas[i].hasValue[j+1])
 				continue;
 
-			int alpha1 = (float)(6 - j) / 6 * 128;
-			int alpha2 = (float)(6 - (j+1)) / 6 * 128;
-
-			RwIm2DVertexSetScreenX(&vertexbufferX[0], aCoronas[i].prevX[j]);
-			RwIm2DVertexSetScreenY(&vertexbufferX[0], aCoronas[i].prevY[j]);
-			RwIm2DVertexSetIntRGBA(&vertexbufferX[0], aCoronas[i].prevRed[j] * alpha1 / 256, aCoronas[i].prevGreen[j] * alpha1 / 256, aCoronas[i].prevBlue[j] * alpha1 / 256, 255);
-			RwIm2DVertexSetScreenX(&vertexbufferX[1], aCoronas[i].prevX[j+1]);
-			RwIm2DVertexSetScreenY(&vertexbufferX[1], aCoronas[i].prevY[j+1]);
-			RwIm2DVertexSetIntRGBA(&vertexbufferX[1], aCoronas[i].prevRed[j+1] * alpha2 / 256, aCoronas[i].prevGreen[j+1] * alpha2 / 256, aCoronas[i].prevBlue[j+1] * alpha2 / 256, 255);
-
-#ifdef FIX_BUGS
-			RwIm2DVertexSetScreenZ(&vertexbufferX[0], RwIm2DGetNearScreenZ());
-			RwIm2DVertexSetCameraZ(&vertexbufferX[0], RwCameraGetNearClipPlane(Scene.camera));
-			RwIm2DVertexSetRecipCameraZ(&vertexbufferX[0], 1.0f/RwCameraGetNearClipPlane(Scene.camera));
-			RwIm2DVertexSetScreenZ(&vertexbufferX[1], RwIm2DGetNearScreenZ());
-			RwIm2DVertexSetCameraZ(&vertexbufferX[1], RwCameraGetNearClipPlane(Scene.camera));
-			RwIm2DVertexSetRecipCameraZ(&vertexbufferX[1], 1.0f/RwCameraGetNearClipPlane(Scene.camera));
-#endif
-
-			RwIm2DRenderLine(vertexbufferX, 2, 0, 1);
+			RenderStreakSegment(&aCoronas[i], j);
 		}
 	}
 
