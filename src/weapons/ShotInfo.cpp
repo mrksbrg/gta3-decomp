@@ -106,18 +106,6 @@ IsSourcePedGone(CShotInfo &shot)
 	return shot.m_sourceEntity && shot.m_sourceEntity->IsPed() && !((CPed*)shot.m_sourceEntity)->IsPointerValid();
 }
 
-static void
-MoveShot(CShotInfo &shot, CWeaponInfo *weaponInfo)
-{
-	if (weaponInfo->IsFlagSet(WEAPONFLAG_SLOWS_DOWN))
-		shot.m_areaAffected *= pow(0.96, CTimer::GetTimeStep()); // FRAMERATE
-
-	if (weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS))
-		shot.m_radius += 0.075f * CTimer::GetTimeStep();
-
-	shot.m_startPos += CTimer::GetTimeStep() * shot.m_areaAffected;
-}
-
 void
 CShotInfo::Update()
 {
@@ -141,7 +129,13 @@ CShotInfo::Update()
 			shot.m_inUse = false;
 		}
 
-		MoveShot(shot, weaponInfo);
+		if (weaponInfo->IsFlagSet(WEAPONFLAG_SLOWS_DOWN))
+			shot.m_areaAffected *= pow(0.96, CTimer::GetTimeStep()); // FRAMERATE
+
+		if (weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS))
+			shot.m_radius += 0.075f * CTimer::GetTimeStep();
+
+		shot.m_startPos += CTimer::GetTimeStep() * shot.m_areaAffected;
 		if (shot.m_sourceEntity) {
 			assert(shot.m_sourceEntity->IsPed());
 			CPed *ped = (CPed*) shot.m_sourceEntity;
