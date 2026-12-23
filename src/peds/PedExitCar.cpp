@@ -311,6 +311,27 @@ GetDoorOnOtherSide(uint32 optedDoorNode)
 	return optedDoorNode;
 }
 
+static void
+ReserveDoorForExit(CPed *ped, CVehicle *veh)
+{
+	switch (ped->m_vehDoor) {
+		case CAR_DOOR_RF:
+			veh->m_nGettingOutFlags |= CAR_DOOR_FLAG_RF;
+			break;
+		case CAR_DOOR_RR:
+			veh->m_nGettingOutFlags |= CAR_DOOR_FLAG_RR;
+			break;
+		case CAR_DOOR_LF:
+			veh->m_nGettingOutFlags |= CAR_DOOR_FLAG_LF;
+			break;
+		case CAR_DOOR_LR:
+			veh->m_nGettingOutFlags |= CAR_DOOR_FLAG_LR;
+			break;
+		default:
+			break;
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -555,22 +576,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 						break;
 				}
 				if (!bBusJacked) {
-					switch (m_vehDoor) {
-						case CAR_DOOR_RF:
-							veh->m_nGettingOutFlags |= CAR_DOOR_FLAG_RF;
-							break;
-						case CAR_DOOR_RR:
-							veh->m_nGettingOutFlags |= CAR_DOOR_FLAG_RR;
-							break;
-						case CAR_DOOR_LF:
-							veh->m_nGettingOutFlags |= CAR_DOOR_FLAG_LF;
-							break;
-						case CAR_DOOR_LR:
-							veh->m_nGettingOutFlags |= CAR_DOOR_FLAG_LR;
-							break;
-						default:
-							break;
-					}
+					ReserveDoorForExit(this, veh);
 				}
 				m_pVehicleAnim->SetFinishCallback(PedAnimStepOutCarCB, this);
 			} else {
