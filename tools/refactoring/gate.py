@@ -39,6 +39,7 @@ sys.path.insert(0, HERE)
 import covmap  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
+import identical  # noqa: E402
 import machine  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
@@ -278,10 +279,17 @@ def range_check(spec, worktree):
         print("no src/ commits in " + spec)
         return 0
     cov = covmap.load()
+    proven = {c for c in commits if identical.rests_on_it(c)}
+    pending = [c for c in commits if identical.PENDING in identical.message(c)]
+    if pending:
+        # their only evidence, so before any replay
+        if identical.check_commits(identical.Compiler(), pending):
+            print("NOT READY TO MERGE: revert the commits that are not the same code, then run this again")
+            return 1
     runs, hit, total, note = plan(changed(base, tip), cov, at_most=57, tip=tip)
     print("%d commits, %d runs, %d/%d regions %s" % (len(commits), len(runs), hit, total, note))
     for c in commits:
-        if not plan(changed(c + "^", c), cov, tip=c)[0]:
+        if c not in proven and not plan(changed(c + "^", c), cov, tip=c)[0]:
             print("  UNPROTECTED " + guard.git("log", "-1", "--format=%h %s", c).strip())
     prepare_worktree(worktree, tip)
 
@@ -294,6 +302,8 @@ def range_check(spec, worktree):
         return verdict(res), [r for r in res if r[1] != "ok"]
 
     v, bad = test(tip, runs)
+    if v == "UNPROTECTED" and proven == set(commits):
+        v = "PASS"  # nothing to replay, and every commit is the same code
     print("%s at %s" % (v, tip[:10]), bad)
     if v in ("PASS", "UNPROTECTED"):
         log(base, tip, len(commits), len(runs), v)

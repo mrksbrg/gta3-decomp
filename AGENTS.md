@@ -34,9 +34,10 @@ grows. The checks of behaviour stay the same, however close a file is. New recip
 - One recipe, one function, one commit, always through `step.py`. Never commit around a
   failed check, edit a check to pass, or use `git stash` (worktrees share it).
 - Change only files your lane owns in `docs/refactoring/backlog.csv`.
-- Only functions in `docs/refactoring/ready-functions.csv` may be refactored for now. A helper
-  extracted during the campaign from a ready function counts as ready itself, unless it is
-  mostly lines the replays do not reach.
+- Functions in `docs/refactoring/ready-functions.csv` are protected by tests: the usual checks
+  decide. Any other function of your files may be changed too, but only if the compiled code
+  stays exactly the same; `step.py` finds that out by itself (playbook, *Identical code*). A
+  helper extracted from a ready function counts as ready if mutants were killed on its lines.
 - Do not read the playbooks of the 3SX, ImageMagick or Jellyfin campaigns.
 - Follow `CODING_STYLE.md` and the style of the file: tabs, return type on its own line.
 - Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/harness.*`) alone.
