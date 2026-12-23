@@ -35,6 +35,14 @@ CanLeaveRightRear(CVehicle *vehicle)
 		vehicle->IsRoomForPedToLeaveCar(CAR_DOOR_RR, nil);
 }
 
+static bool
+CanLeaveRightFront(CVehicle *vehicle)
+{
+	return vehicle->pPassengers[0] &&
+		!(vehicle->m_nGettingInFlags & CAR_DOOR_FLAG_RF) &&
+		vehicle->IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil);
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
@@ -70,9 +78,7 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		}
 		return false;
 	}
-	if (pPassengers[0] &&
-		!(m_nGettingInFlags & CAR_DOOR_FLAG_RF) &&
-		IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil)) {
+	if (CanLeaveRightFront(this)) {
 		if (!pPassengers[1] && !(m_nGettingInFlags & CAR_DOOR_FLAG_LR)) {
 			pPassengers[1] = pPassengers[0];
 			pPassengers[0] = nil;
