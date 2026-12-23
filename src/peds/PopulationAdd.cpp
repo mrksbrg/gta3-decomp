@@ -202,6 +202,15 @@ IsGangPedType(uint32 pedType)
 	return pedType >= PEDTYPE_GANG1 && pedType <= PEDTYPE_GANG9;
 }
 
+static void
+CheckDistanceWhenVisible(bool &farEnoughToAdd, const CVector &generatedCoors, const CVector &playerCentreOfWorld)
+{
+	if (TheCamera.IsSphereVisible(generatedCoors, 2.0f)) {
+		if (CPopulation::PedCreationDistMultiplier() * MIN_CREATION_DIST > (generatedCoors - playerCentreOfWorld).Magnitude2D())
+			farEnoughToAdd = false;
+	}
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -317,10 +326,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 				generatedCoors.z = Max(generatedCoors.z, groundZ);
 			}
 			bool farEnoughToAdd = true;
-			if (TheCamera.IsSphereVisible(generatedCoors, 2.0f)) {
-				if (PedCreationDistMultiplier() * MIN_CREATION_DIST > (generatedCoors - playerCentreOfWorld).Magnitude2D())
-					farEnoughToAdd = false;
-			}
+			CheckDistanceWhenVisible(farEnoughToAdd, generatedCoors, playerCentreOfWorld);
 			if (!farEnoughToAdd)
 				break;
 			CPed *newPed = AddPed((ePedType)pedTypeToAdd, modelToAdd, generatedCoors);
