@@ -585,3 +585,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CWorld::CallOffChaseForAreaSectorListVehicles,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CControllerConfigManager::AffectControllerStateOn_ButtonDown,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CStreaming::DeleteRwObjectsBehindCameraInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CStreaming::DeleteRwObjectsNotInFrustumInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
