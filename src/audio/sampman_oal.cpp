@@ -811,6 +811,18 @@ SetUpChannels()
 		aChannel[MAXCHANNELS+i].Init(MAXCHANNELS+i, true);
 }
 
+static void
+ResetStreams()
+{
+	for ( int32 i = 0; i < MAX_STREAMS; i++ )
+	{
+		aStream[i]->Close();
+
+		nStreamVolume[i] = 100;
+		nStreamPan[i]    = 63;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -994,13 +1006,7 @@ cSampleManager::Initialise(void)
 	}
 	
 	{
-		for ( int32 i = 0; i < MAX_STREAMS; i++ )
-		{
-			aStream[i]->Close();
-
-			nStreamVolume[i] = 100;
-			nStreamPan[i]    = 63;
-		}
+		ResetStreams();
 	}
 
 	{
