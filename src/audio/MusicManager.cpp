@@ -543,6 +543,14 @@ FadeInAfterCutscene(int8 &nFramesSinceCutsceneEnded, uint8 &volume)
 	}
 }
 
+static void
+RetuneRadio()
+{
+	gRetuneCounter = 30;
+	gNumRetunePresses++;
+	AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -557,9 +565,7 @@ cMusicManager::ServiceGameMode()
 		if (CanUseRadio(this)) {
 
 				if (CPad::GetPad(0)->ChangeStationJustDown()) {
-					gRetuneCounter = 30;
-					gNumRetunePresses++;
-					AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
+					RetuneRadio();
 					// This needs loop, and this is not the right place. Now done elsewhere.
 #ifndef FIX_BUGS
 					if (SampleManager.IsMP3RadioChannelAvailable()) {
