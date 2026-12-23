@@ -62,4 +62,4 @@ lap2-060,src/peds/PlayerMove.cpp,smell overall code complexity,2026-12-24 00:35,
 lap2-061,src/peds/PedCarJack.cpp,smell overall code complexity,2026-12-24 00:36,1ae06a74fc,9.09,5,2026-12-24 00:37,9eab838692,9.09,undone
 lap2-062,src/vehicles/VehicleDamage.cpp,smell overall code complexity,2026-12-24 00:37,e7bce61320,8.21,9,2026-12-24 00:38,960561bae3,8.44,kept
 lap2-063,src/vehicles/VehicleOccupants.cpp,smell overall code complexity,2026-12-24 00:39,f6db6b6280,7.45,6,2026-12-24 00:40,554dba0165,7.71,kept
-lap2-064,src/peds/PedCarJack.cpp,smell overall code complexity,2026-12-24 00:40,483cf9a9c7,9.09,,,,,open
+lap2-064,src/peds/PedCarJack.cpp,smell overall code complexity,2026-12-24 00:40,483cf9a9c7,9.09,8,2026-12-24 00:42,439f972e53,9.68,kept
