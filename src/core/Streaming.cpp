@@ -1073,12 +1073,38 @@ CStreaming::UpdateForAnimViewer(void)
 }
 
 
+static void
+PrintLoadedModels(char str[128], wchar wstr[128], int &modelIndex, int &j)
+{
+	uint32 offset;
+	uint32 size;
+	if (modelIndex < NUMSTREAMINFO) {
+		int y = 24;
+		for ( ; j < 34 && modelIndex < NUMSTREAMINFO; modelIndex++) {
+			CStreamingInfo *streamingInfo = &CStreaming::ms_aInfoForModel[modelIndex];
+			CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(modelIndex);
+			if (streamingInfo->m_loadState != STREAMSTATE_LOADED || !streamingInfo->GetCdPosnAndSize(offset, size))
+				continue;
+
+			if (modelIndex >= STREAM_OFFSET_TXD)
+				sprintf(str, "txd %s, refs %d, size %dK, flags 0x%x", CTxdStore::GetTxdName(modelIndex - STREAM_OFFSET_TXD),
+				        CTxdStore::GetNumRefs(modelIndex - STREAM_OFFSET_TXD), 2 * size, streamingInfo->m_flags);
+			else
+				sprintf(str, "model %d,%s, refs%d, size%dK, flags%x", modelIndex, modelInfo->GetModelName(), modelInfo->GetNumRefs(), 2 * size,
+				        streamingInfo->m_flags);
+			AsciiToUnicode(str, wstr);
+			CFont::PrintString(24.0f, y, wstr);
+			y += 12;
+			j++;
+		}
+	}
+}
+
 void
 CStreaming::PrintStreamingBufferState()
 {
 	char str[128];
 	wchar wstr[128];
-	uint32 offset, size;
 
 	CTimer::Stop();
 	int i = 0;
@@ -1103,26 +1129,7 @@ CStreaming::PrintStreamingBufferState()
 			CFont::SetColor(CRGBA(200, 200, 200, 200));
 			CFont::SetBackGroundOnlyTextOff();
 			int modelIndex = i;
-			if (modelIndex < NUMSTREAMINFO) {
-				int y = 24;
-				for ( ; j < 34 && modelIndex < NUMSTREAMINFO; modelIndex++) {
-					CStreamingInfo *streamingInfo = &ms_aInfoForModel[modelIndex];
-					CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(modelIndex);
-					if (streamingInfo->m_loadState != STREAMSTATE_LOADED || !streamingInfo->GetCdPosnAndSize(offset, size))
-						continue;
-
-					if (modelIndex >= STREAM_OFFSET_TXD)
-						sprintf(str, "txd %s, refs %d, size %dK, flags 0x%x", CTxdStore::GetTxdName(modelIndex - STREAM_OFFSET_TXD),
-						        CTxdStore::GetNumRefs(modelIndex - STREAM_OFFSET_TXD), 2 * size, streamingInfo->m_flags);
-					else
-						sprintf(str, "model %d,%s, refs%d, size%dK, flags%x", modelIndex, modelInfo->GetModelName(), modelInfo->GetNumRefs(), 2 * size,
-						        streamingInfo->m_flags);
-					AsciiToUnicode(str, wstr);
-					CFont::PrintString(24.0f, y, wstr);
-					y += 12;
-					j++;
-				}
-			}
+			PrintLoadedModels(str, wstr, modelIndex, j);
 
 			if (CPad::GetPad(1)->GetCrossJustDown())
 				i = modelIndex;
