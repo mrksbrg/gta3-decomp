@@ -88,7 +88,7 @@ cAudioManager::GetSwatTalkSfx(uint16 sound)
 		break;
 	case SOUND_PED_PURSUIT_SWAT:
 		pedState = FindPlayerPed()->m_nPedState;
-		if (pedState == PED_ARRESTED || pedState == PED_DEAD || pedState == PED_DIE)
+		if (IsArrestedOrDead(pedState))
 			return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_SWAT_VOICE_1_CHASE_1, 6);
 		break;
