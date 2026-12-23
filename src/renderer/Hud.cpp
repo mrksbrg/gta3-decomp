@@ -1479,6 +1479,25 @@ FadeInMissionTitle(void)
 		BigMessageAlpha[1] = 255.0f;
 }
 
+static void
+SetScriptTextAlignment(const intro_text_line &line)
+{
+	if (line.m_bJustify)
+		CFont::SetJustifyOn();
+	else
+		CFont::SetJustifyOff();
+
+	if (line.m_bRightJustify)
+		CFont::SetRightJustifyOn();
+	else
+		CFont::SetRightJustifyOff();
+
+	if (line.m_bCentered)
+		CFont::SetCentreOn();
+	else
+		CFont::SetCentreOff();
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -1574,20 +1593,7 @@ void CHud::DrawAfterFade()
 #endif
 				);
 			CFont::SetColor(line.m_sColor);
-			if (line.m_bJustify)
-				CFont::SetJustifyOn();
-			else
-				CFont::SetJustifyOff();
-
-			if (line.m_bRightJustify)
-				CFont::SetRightJustifyOn();
-			else
-				CFont::SetRightJustifyOff();
-
-			if (line.m_bCentered)
-				CFont::SetCentreOn();
-			else
-				CFont::SetCentreOff();
+			SetScriptTextAlignment(line);
 
 			CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
 			CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
