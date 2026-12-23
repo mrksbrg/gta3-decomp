@@ -235,6 +235,22 @@ RequestPedOfGroup(int i)
 		CStreaming::RequestModel(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i], STREAMFLAGS_DONT_REMOVE);
 }
 
+static void
+StreamGangPeds(int i, uint16 gangsToLoad, uint16 bit)
+{
+	if(gangsToLoad & bit && (CStreaming::ms_loadedGangs & bit) == 0){
+		CStreaming::RequestModel(MI_GANG01 + i*2, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(MI_GANG01 + i*2 + 1, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::ms_loadedGangs |= bit;
+	}else if((gangsToLoad & bit) == 0 && CStreaming::ms_loadedGangs & bit){
+		CStreaming::SetModelIsDeletable(MI_GANG01 + i*2);
+		CStreaming::SetModelIsDeletable(MI_GANG01 + i*2 + 1);
+		CStreaming::SetModelTxdIsDeletable(MI_GANG01 + i*2);
+		CStreaming::SetModelTxdIsDeletable(MI_GANG01 + i*2 + 1);
+		CStreaming::ms_loadedGangs &= ~bit;
+	}
+}
+
 void
 CStreaming::StreamZoneModels(const CVector &pos)
 {
@@ -290,17 +306,7 @@ CStreaming::StreamZoneModels(const CVector &pos)
 	for(i = 0; i < NUM_GANGS; i++){
 		bit = 1<<i;
 
-		if(gangsToLoad & bit && (ms_loadedGangs & bit) == 0){
-			RequestModel(MI_GANG01 + i*2, STREAMFLAGS_DONT_REMOVE);
-			RequestModel(MI_GANG01 + i*2 + 1, STREAMFLAGS_DONT_REMOVE);
-			ms_loadedGangs |= bit;
-		}else if((gangsToLoad & bit) == 0 && ms_loadedGangs & bit){
-			SetModelIsDeletable(MI_GANG01 + i*2);
-			SetModelIsDeletable(MI_GANG01 + i*2 + 1);
-			SetModelTxdIsDeletable(MI_GANG01 + i*2);
-			SetModelTxdIsDeletable(MI_GANG01 + i*2 + 1);
-			ms_loadedGangs &= ~bit;
-		}
+		StreamGangPeds(i, gangsToLoad, bit);
 
 		if(gangCarsToLoad & bit && (ms_loadedGangCars & bit) == 0){
 			RequestModel(CGangs::GetGangInfo(i)->m_nVehicleMI, STREAMFLAGS_DONT_REMOVE);
