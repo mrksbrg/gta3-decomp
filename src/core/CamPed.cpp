@@ -464,6 +464,15 @@ StopRotatingWhenMoving(CCam *cam, bool Obscured, bool Shooting)
 	}
 }
 
+static void
+SetOffsetsWithPedClose(float &BetaOffsetAvoidBuildings, float &BetaOffsetGoingBehind, float &CenterDist, float &LateralDist)
+{
+	LateralDist = 0.55f;
+	CenterDist = 1.25f;
+	BetaOffsetAvoidBuildings = 0.9f;	// ~50 deg
+	BetaOffsetGoingBehind = 0.9f;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -497,10 +506,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	float CenterDist, LateralDist;
 	float AngleToGoToSpeed;
 	if(m_fCloseInPedHeightOffset > 0.00001f){
-		LateralDist = 0.55f;
-		CenterDist = 1.25f;
-		BetaOffsetAvoidBuildings = 0.9f;	// ~50 deg
-		BetaOffsetGoingBehind = 0.9f;
+		SetOffsetsWithPedClose(BetaOffsetAvoidBuildings, BetaOffsetGoingBehind, CenterDist, LateralDist);
 		AngleToGoToSpeed = 0.88254666f;
 	}else{
 		SetOffsetsInTheOpen(AngleToGoToSpeed, CenterDist, LateralDist);
