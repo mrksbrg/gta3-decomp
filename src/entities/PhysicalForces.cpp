@@ -646,6 +646,16 @@ MakesSparks(CColPoint &colpoint, float fOtherSpeed)
 		CSurfaceTable::GetAdhesionGroup(colpoint.surfaceA) == ADHESIVE_HARD;
 }
 
+static void
+AddFrictionSparks(CColPoint &colpoint, float fOtherSpeed, const CVector &frictionDir)
+{
+	if(MakesSparks(colpoint, fOtherSpeed)){
+		CVector v = frictionDir * fOtherSpeed * 0.25f;
+		for(int i = 0; i < 4; i++)
+			CParticle::AddParticle(PARTICLE_SPARK_SMALL, colpoint.point, v);
+	}
+}
+
 bool
 CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 {
@@ -698,11 +708,7 @@ CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 			ApplyFrictionMoveForce(frictionDir*fImpulse);
 			ApplyFrictionTurnForce(frictionDir*fImpulse, pointpos);
 
-			if(MakesSparks(colpoint, fOtherSpeed)){
-				CVector v = frictionDir * fOtherSpeed * 0.25f;
-				for(int i = 0; i < 4; i++)
-					CParticle::AddParticle(PARTICLE_SPARK_SMALL, colpoint.point, v);
-			}
+			AddFrictionSparks(colpoint, fOtherSpeed, frictionDir);
 			return true;
 		}
 	}
