@@ -247,6 +247,16 @@ IsParkedTrainHeliOrPlane(CEntity *victim)
 		|| victim->GetStatus() == STATUS_PLANE;
 }
 
+static void
+AimLowerAtDuckingPed(CEntity *victim, float &victimZ)
+{
+	if ( victim->IsPed() )
+	{
+		if ( ((CPed*)victim)->bIsDucking )
+			victimZ -= 0.8f;
+	}
+}
+
 void
 CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 {
@@ -305,11 +315,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 		float distToSource = (victim->GetPosition() - *source).Magnitude2D();
 
 		float victimZ = victim->GetPosition().z + 0.3f;
-		if ( victim->IsPed() )
-		{
-			if ( ((CPed*)victim)->bIsDucking )
-				victimZ -= 0.8f;
-		}
+		AimLowerAtDuckingPed(victim, victimZ);
 
 		(*target).z = (distToTarget / distToSource) * (victimZ - (*source).z) + (*source).z;
 	}
