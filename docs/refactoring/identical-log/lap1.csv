@@ -483,3 +483,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CWorld::ProcessLineOfSightSectorList,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CWorld::GetIsLineOfSightSectorListClear,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CStreaming::SetModelIsDeletable,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CStreaming::SetMissionDoesntRequireModel,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
