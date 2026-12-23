@@ -83,11 +83,26 @@ CPed::PointGunAt(void)
 	}
 }
 
-void
-CPed::ClearPointGunAt(void)
+static void
+FadeOutAimAnim(CPed *ped)
 {
 	CAnimBlendAssociation *animAssoc;
 	CWeaponInfo *weaponInfo;
+
+	weaponInfo = CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), weaponInfo->m_AnimToPlay);
+	if (!animAssoc || animAssoc->blendDelta < 0.0f) {
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), weaponInfo->m_Anim2ToPlay);
+	}
+	if (animAssoc) {
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		animAssoc->blendDelta = -4.0f;
+	}
+}
+
+void
+CPed::ClearPointGunAt(void)
+{
 
 	ClearLookFlag();
 	ClearAimFlag();
@@ -101,15 +116,7 @@ CPed::ClearPointGunAt(void)
 		RestorePreviousState();
 	}
 #endif
-		weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), weaponInfo->m_AnimToPlay);
-		if (!animAssoc || animAssoc->blendDelta < 0.0f) {
-			animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), weaponInfo->m_Anim2ToPlay);
-		}
-		if (animAssoc) {
-			animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			animAssoc->blendDelta = -4.0f;
-		}
+		FadeOutAimAnim(this);
 #ifndef VC_PED_PORTS
 	}
 #endif
