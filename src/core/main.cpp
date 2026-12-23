@@ -1571,6 +1571,13 @@ Render2dStuffAfterFade(void)
 	POP_RENDERGROUP();
 }
 
+static bool
+MustBlurWideScreen(void)
+{
+	return (TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) &&
+	       TheCamera.m_ScreenReductionPercentage > 0.0f;
+}
+
 void
 Idle(void *arg)
 {
@@ -1711,8 +1718,7 @@ Idle(void *arg)
 		RenderDebugShit();
 		RenderEffects();
 
-		if((TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) &&
-		   TheCamera.m_ScreenReductionPercentage > 0.0f)
+		if(MustBlurWideScreen())
 		        TheCamera.SetMotionBlurAlpha(150);
 
 #ifdef SCREEN_DROPLETS
