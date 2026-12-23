@@ -675,6 +675,13 @@ ProcessTrainAnnouncements(void)
 	}
 }
 
+static bool
+IsCameraNearElTrain()
+{
+	return TheCamera.GetPosition().x > 200.0f && TheCamera.GetPosition().x < 1600.0f &&
+		TheCamera.GetPosition().y > -1000.0f && TheCamera.GetPosition().y < 500.0f;
+}
+
 void
 CTrain::UpdateTrains(void)
 {
@@ -682,8 +689,7 @@ CTrain::UpdateTrains(void)
 	uint32 time;
 	float t, deltaT;
 
-	if(TheCamera.GetPosition().x > 200.0f && TheCamera.GetPosition().x < 1600.0f &&
-	   TheCamera.GetPosition().y > -1000.0f && TheCamera.GetPosition().y < 500.0f){
+	if(IsCameraNearElTrain()){
 		// Update El-Train
 
 		time = CTimer::GetTimeInMilliseconds();
