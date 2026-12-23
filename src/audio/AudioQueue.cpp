@@ -390,6 +390,12 @@ ClearPlayedFlags(cAudioManager *manager)
 	}
 }
 
+static bool
+IsSampleToStart(cAudioManager *manager, tSound &sample)
+{
+	return !sample.m_bIsBeingPlayed && !sample.m_bIsPlayingFinished && manager->m_asAudioEntities[sample.m_nEntityIndex].m_bIsUsed && sample.m_nSampleIndex < NO_SAMPLE;
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -512,7 +518,7 @@ cAudioManager::ProcessActiveQueues()
 	StopUnusedChannels(this);
 	for (uint8 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
-		if (!sample.m_bIsBeingPlayed && !sample.m_bIsPlayingFinished && m_asAudioEntities[sample.m_nEntityIndex].m_bIsUsed && sample.m_nSampleIndex < NO_SAMPLE) {
+		if (IsSampleToStart(this, sample)) {
 #ifdef AUDIO_REFLECTIONS
 			if (sample.m_nCounter > 255 && sample.m_nLoopCount > 0 && sample.m_nReflectionDelay > 0) { // check if reflection
 				sample.m_nReflectionDelay--;
