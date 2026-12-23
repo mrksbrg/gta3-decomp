@@ -108,17 +108,22 @@ void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 	}
 }
 
+static float
+WrapAngleBelow(float angle)
+{
+	while (angle < -PI)
+		angle += TWOPI;
+	return angle;
+}
+
 static void
 WidenWeaveAngles(float angleToObstacle, float lengthToEvade, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
 	float diffToLeftAngle = CCarCtrl::LimitRadianAngle(angleToObstacle - *pAngleToWeaveLeft);
 	diffToLeftAngle = ABS(diffToLeftAngle);
 	float angleToWeave = lengthToEvade / 2;
-	if (diffToLeftAngle < angleToWeave){
-		*pAngleToWeaveLeft = angleToObstacle - angleToWeave;
-		while (*pAngleToWeaveLeft < -PI)
-			*pAngleToWeaveLeft += TWOPI;
-	}
+	if (diffToLeftAngle < angleToWeave)
+		*pAngleToWeaveLeft = WrapAngleBelow(angleToObstacle - angleToWeave);
 	float diffToRightAngle = CCarCtrl::LimitRadianAngle(angleToObstacle - *pAngleToWeaveRight);
 	diffToRightAngle = ABS(diffToRightAngle);
 	if (diffToRightAngle < angleToWeave){

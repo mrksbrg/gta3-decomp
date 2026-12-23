@@ -61,6 +61,15 @@ CCarCtrl::UpdateCarOnRails(CVehicle* pVehicle)
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 }
 
+static void
+SlowDownTowards(CVehicle* pVehicle, float maxSpeed, float curSpeed)
+{
+	if (curSpeed < 0.1f)
+		pVehicle->AutoPilot.ModifySpeed(0.0f);
+	else
+		pVehicle->AutoPilot.ModifySpeed(Max(maxSpeed, curSpeed - 0.5f * CTimer::GetTimeStep()));
+}
+
 void
 CCarCtrl::SlowCarOnRailsDownForTrafficAndLights(CVehicle* pVehicle)
 {
@@ -76,10 +85,7 @@ CCarCtrl::SlowCarOnRailsDownForTrafficAndLights(CVehicle* pVehicle)
 		if (maxSpeed > curSpeed)
 			pVehicle->AutoPilot.ModifySpeed(Min(maxSpeed, curSpeed + 0.05f * CTimer::GetTimeStep()));
 	}else if (curSpeed != 0.0f) {
-		if (curSpeed < 0.1f)
-			pVehicle->AutoPilot.ModifySpeed(0.0f);
-		else
-			pVehicle->AutoPilot.ModifySpeed(Max(maxSpeed, curSpeed - 0.5f * CTimer::GetTimeStep()));
+		SlowDownTowards(pVehicle, maxSpeed, curSpeed);
 	}
 }
 

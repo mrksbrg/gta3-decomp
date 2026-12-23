@@ -103,6 +103,22 @@ IsReversing(CVehicle *veh)
 	return veh->bEngineOn && (veh->m_fGasPedal < 0.0f || veh->m_nCurrentGear == 0);
 }
 
+static float
+FindReverseModificator(cVehicleParams& params, CAutomobile *automobile)
+{
+	float modificator;
+
+	if (automobile->m_nWheelsOnGround > 0)
+		modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
+	else {
+		if (automobile->m_nDriveWheelsOnGround > 0)
+			automobile->m_fGasPedalAudio *= 0.4f;
+		modificator = automobile->m_fGasPedalAudio;
+	}
+
+	return modificator;
+}
+
 bool8
 cAudioManager::ProcessReverseGear(cVehicleParams& params)
 {
@@ -118,13 +134,7 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 	if (IsReversing(veh)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		automobile = (CAutomobile *)params.m_pVehicle;
-		if (automobile->m_nWheelsOnGround > 0)
-			modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
-		else {
-			if (automobile->m_nDriveWheelsOnGround > 0)
-				automobile->m_fGasPedalAudio *= 0.4f;
-			modificator = automobile->m_fGasPedalAudio;
-		}
+		modificator = FindReverseModificator(params, automobile);
 		modificator = ABS(modificator);
 		Vol = (REVERSE_GEAR_VOLUME * modificator);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, REVERSE_GEAR_MAX_DIST, m_sQueueSample.m_fDistance);
@@ -155,11 +165,23 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 	return TRUE;
 }
 
+static uint8
+FindModelCarEngineVolume(cVehicleParams &params, float velocityChange)
+{
+	float allowedVelocity;
+	uint8 Vol;
+	allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
+	if (velocityChange < allowedVelocity)
+		Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
+	else
+		Vol = MODEL_CAR_ENGINE_VOLUME;
+	return Vol;
+}
+
 void
 cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	float allowedVelocity;
 	uint8 Vol;
 	float velocityChange;
 
@@ -180,11 +202,7 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 	if (!(velocityChange > 0.001f))
 		return;
 
-	allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
-	if (velocityChange < allowedVelocity)
-		Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
-	else
-		Vol = MODEL_CAR_ENGINE_VOLUME;
+	Vol = FindModelCarEngineVolume(params, velocityChange);
 	if (!(Vol > 0))
 		return;
 

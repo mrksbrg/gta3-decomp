@@ -465,6 +465,21 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	*pHandbrake = false;
 }
 
+static void
+SetPedalsToHeadForTarget(float speedDiff, float *pAccel, float *pBrake, float currentSpeed)
+{
+	if (speedDiff <= 0.0f){
+		*pAccel = 0.0f;
+		*pBrake = Min(0.5f, -speedDiff * 0.05f);
+	}else if (currentSpeed < 25.0f){
+		*pAccel = Min(1.0f, speedDiff * 0.1f);
+		*pBrake = 0.0f;
+	}else{
+		*pAccel = 1.0f;
+		*pBrake = 0.0f;
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pTarget, float targetX, float targetY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	*pHandbrake = false;
@@ -485,16 +500,7 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysic
 	float speedTarget = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
 	float currentSpeed = pVehicle->GetMoveSpeed().Magnitude() * GAME_SPEED_TO_CARAI_SPEED;
 	float speedDiff = speedTarget - currentSpeed;
-	if (speedDiff <= 0.0f){
-		*pAccel = 0.0f;
-		*pBrake = Min(0.5f, -speedDiff * 0.05f);
-	}else if (currentSpeed < 25.0f){
-		*pAccel = Min(1.0f, speedDiff * 0.1f);
-		*pBrake = 0.0f;
-	}else{
-		*pAccel = 1.0f;
-		*pBrake = 0.0f;
-	}
+	SetPedalsToHeadForTarget(speedDiff, pAccel, pBrake, currentSpeed);
 	*pSwerve = steerAngle;
 }
 
@@ -529,6 +535,24 @@ HasPoliceCarStoppedTarget(CVehicle* pVehicle, float targetSpeedX, float targetSp
 		pVehicle->bIsLawEnforcer;
 }
 
+static void
+StopAndLeaveCar(CVehicle* pVehicle)
+{
+	CCarAI::TellOccupantsToLeaveCar(pVehicle);
+	pVehicle->AutoPilot.m_nCruiseSpeed = 0;
+	pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+}
+
+static void
+StopAtBlockedPlayer(CVehicle *pVehicle, float distanceToTargetSqr)
+{
+	if (IsPlayerUnableToDriveAway(pVehicle)){
+		if (pVehicle->bIsLawEnforcer && distanceToTargetSqr < SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
+			StopAndLeaveCar(pVehicle);
+		}
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	*pSwerve = 0.0f;
@@ -543,9 +567,7 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
 		if (HasPoliceCarStoppedTarget(pVehicle, targetSpeedX, targetSpeedY)){
-			CCarAI::TellOccupantsToLeaveCar(pVehicle);
-			pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-			pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+			StopAndLeaveCar(pVehicle);
 		}
 	}else{
 		if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
@@ -556,13 +578,7 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 #endif
 		else
 			pVehicle->m_nTimeBlocked = 0;
-		if (IsPlayerUnableToDriveAway(pVehicle)){
-			if (pVehicle->bIsLawEnforcer && distanceToTargetSqr < SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
-				CCarAI::TellOccupantsToLeaveCar(pVehicle);
-				pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-				pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-			}
-		}
+		StopAtBlockedPlayer(pVehicle, distanceToTargetSqr);
 	}
 }
 

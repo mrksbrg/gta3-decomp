@@ -341,6 +341,51 @@ SetUpPoliceCar(CAutomobile* pVehicle, int carModel)
 	}
 }
 
+static void
+TurnOnIceCreamMusic(CAutomobile *pVehicle)
+{
+	if (pVehicle && pVehicle->GetModelIndex() == MI_MRWHOOP)
+		pVehicle->m_bSirenOrAlarm = true;
+}
+
+static void
+AddCarWithOccupants(CAutomobile *pVehicle, int carClass)
+{
+	CWorld::Add(pVehicle);
+	if (carClass == CCarCtrl::COPS)
+		CCarAI::AddPoliceCarOccupants(pVehicle);
+	else
+		pVehicle->SetUpDriver();
+}
+
+static void
+MakeSomeDriversReckless(CAutomobile *pVehicle)
+{
+	if ((CGeneral::GetRandomNumber() & 0x3F) == 0){ /* 1/64 probability */
+		pVehicle->SetStatus(STATUS_PHYSICS);
+		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+		pVehicle->AutoPilot.m_nCruiseSpeed += 10;
+	}
+}
+
+static bool
+IsGroundTooFar(float groundZ, const CVector &finalPosition)
+{
+	return groundZ == INFINITE_Z || ABS(groundZ - finalPosition.z) > 7.0f;
+}
+
+static bool
+IsCopChasingPlayer(int carClass, CWanted *pWanted)
+{
+	return carClass == CCarCtrl::COPS && pWanted->GetWantedLevel() >= 1;
+}
+
+static bool
+IsClosedToCar(int16 lanesOnCurrentRoad, CVehicleModelInfo *pModelInfo)
+{
+	return lanesOnCurrentRoad == 0 || pModelInfo->m_vehicleType == VEHICLE_TYPE_BIKE;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -375,7 +420,7 @@ CCarCtrl::GenerateOneRandomCar()
 	SpawnArea area = ChooseSpawnArea(pPlayerVehicle);
 	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, area.frontX, area.frontY,
 		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
-		&positionBetweenNodes, carClass == COPS && pWanted->GetWantedLevel() >= 1))
+		&positionBetweenNodes, IsCopChasingPlayer(carClass, pWanted)))
 		return;
 	int16 colliding;
 	CWorld::FindObjectsKindaColliding(spawnPosition, 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
@@ -391,7 +436,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CCarPathLink* pPathLink = &ThePaths.m_carPathLinks[connectionId];
 	int16 lanesOnCurrentRoad = pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
 	CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carModel);
-	if (lanesOnCurrentRoad == 0 || pModelInfo->m_vehicleType == VEHICLE_TYPE_BIKE)
+	if (IsClosedToCar(lanesOnCurrentRoad, pModelInfo))
 		/* Not spawning vehicle if road is one way and intended direction is opposide to that way. */
 		/* Also not spawning bikes but they don't exist in final game. */
 		return;
@@ -425,8 +470,7 @@ CCarCtrl::GenerateOneRandomCar()
 	default:
 		break;
 	}
-	if (pVehicle && pVehicle->GetModelIndex() == MI_MRWHOOP)
-		pVehicle->m_bSirenOrAlarm = true;
+	TurnOnIceCreamMusic(pVehicle);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = connectionId;
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
 	float distanceBetweenNodes = (pCurNode->GetPosition() - pNextNode->GetPosition()).Magnitude2D();
@@ -545,7 +589,7 @@ CCarCtrl::GenerateOneRandomCar()
 	finalPosition.z = positionBetweenNodes * pNextNode->GetZ() +
 		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
 	float groundZ = FindGroundZForCar(finalPosition);
-	if (groundZ == INFINITE_Z || ABS(groundZ - finalPosition.z) > 7.0f) {
+	if (IsGroundTooFar(groundZ, finalPosition)) {
 		/* Failed to find ground or too far from expected position. */
 		delete pVehicle;
 		return;
@@ -597,16 +641,8 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	}
 	pVehicleModel->AvoidSameVehicleColour(&pVehicle->m_currentColour1, &pVehicle->m_currentColour2);
-	CWorld::Add(pVehicle);
-	if (carClass == COPS)
-		CCarAI::AddPoliceCarOccupants(pVehicle);
-	else
-		pVehicle->SetUpDriver();
-	if ((CGeneral::GetRandomNumber() & 0x3F) == 0){ /* 1/64 probability */
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-		pVehicle->AutoPilot.m_nCruiseSpeed += 10;
-	}
+	AddCarWithOccupants(pVehicle, carClass);
+	MakeSomeDriversReckless(pVehicle);
 	if (carClass == COPS)
 		LastTimeLawEnforcerCreated = CTimer::GetTimeInMilliseconds();
 }
