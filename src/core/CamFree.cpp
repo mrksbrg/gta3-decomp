@@ -624,6 +624,21 @@ RaiseCarCamTarget(CVector &TargetCoors, float radiusToStayOutside, float &newDis
 	}
 }
 
+static void
+TurnTurret(float angleToFace, CVehicle *car, float &carGunLR)
+{
+	if (car->GetModelIndex() == MI_RHINO && carGunLR != angleToFace) {
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_TANK_TURRET_ROTATE, Abs(angleToFace - carGunLR));
+	}
+	carGunLR = angleToFace;
+
+	if (carGunLR < -PI) {
+		carGunLR += TWOPI;
+	} else if (carGunLR > PI) {
+		carGunLR -= TWOPI;
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1020,16 +1035,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			angleToFace = turnPerFrame + carGunLR;
 		}
 
-		if (car->GetModelIndex() == MI_RHINO && carGunLR != angleToFace) {
-			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_TANK_TURRET_ROTATE, Abs(angleToFace - carGunLR));
-		}
-		carGunLR = angleToFace;
-
-		if (carGunLR < -PI) {
-			carGunLR += TWOPI;
-		} else if (carGunLR > PI) {
-			carGunLR -= TWOPI;
-		}
+		TurnTurret(angleToFace, car, carGunLR);
 
 		// Because firetruk turret also has Y movement
 		if (car->GetModelIndex() == MI_FIRETRUCK) {
