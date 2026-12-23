@@ -3392,6 +3392,12 @@ CanCarJack(CPed *ped, CVehicle *car)
 	       (car->VehicleCreatedBy != MISSION_VEHICLE && car->GetModelIndex() != MI_DODO));
 }
 
+static bool
+CanBeCarJacked(CPed *pedInSeat)
+{
+	return pedInSeat && !pedInSeat->IsPedDoingDriveByShooting() && pedInSeat->m_nPedState == PED_DRIVING;
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -3436,7 +3442,7 @@ CPed::SetCarJack(CVehicle* car)
 		pedInSeat = car->pDriver;
 
 	if (CanCarJack(this, car))
-		if (pedInSeat && !pedInSeat->IsPedDoingDriveByShooting() && pedInSeat->m_nPedState == PED_DRIVING)
+		if (CanBeCarJacked(pedInSeat))
 			if (m_nPedState != PED_CARJACK && !m_pVehicleAnim)
 				if ((car->IsDoorReady(door) || car->IsDoorFullyOpen(door)))
 					if (!car->bIsBeingCarJacked && !(doorFlag & car->m_nGettingInFlags) && !(doorFlag & car->m_nGettingOutFlags))
