@@ -620,6 +620,12 @@ CanProcessObjective(CPed *ped)
 	return ped->m_objective != OBJECTIVE_NONE && (ped->IsPedInControl() || ped->m_nPedState == PED_DRIVING);
 }
 
+static bool
+CanFleeFromCar(CPed *ped)
+{
+	return !ped->bInVehicle && ped->m_nPedState != PED_FLEE_ENTITY && ped->m_pMyVehicle;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1766,7 +1772,7 @@ CPed::ProcessObjective(void)
 				break;
 			}
 			case OBJECTIVE_FLEE_CAR:
-				if (!bInVehicle && m_nPedState != PED_FLEE_ENTITY && m_pMyVehicle) {
+				if (CanFleeFromCar(this)) {
 					RestorePreviousObjective();
 					SetFlee(m_pMyVehicle, 6000);
 					break;
