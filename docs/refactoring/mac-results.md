@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 21:20 NOT READY: campaign/mac-03 at 3f8c912752f12197bb040fde916b4c8d1adbb31e, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc: 91 of 91 once the five steps of 21:15 below, and the six built on them, are undone; everything else in it passed
 - 2026-12-23 21:15 FAILED: undo 9dd344b4914a225b2785e3195ca6de0e011489e8 (done in campaign/mac-03 already), 16 of 91 runs differ, s21_seed3 first, at frame 127: CParticle::Update has CVector(random, random, random), and the compiler orders those calls differently after this step
 - 2026-12-23 21:15 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
 - 2026-12-23 21:15 FAILED: undo 34e7abc192f1d821b663f6ac23ba28aca50005ae, refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: PreprocessComponent is new; CVehicleModelInfo::PreprocessHierarchy differs; CVehicleModelInfo::PreprocessHierarchy is new

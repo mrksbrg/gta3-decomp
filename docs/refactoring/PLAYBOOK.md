@@ -316,7 +316,8 @@ python tools/refactoring/gate.py range campaign/win-01..HEAD
   or moves, even by naming a condition elsewhere in the function. `step.py` therefore
   calls such a step sensitive. Two such
   blocks with identical text need not behave the same: Recipe D can change the game there.
-  Never rewrite the expression. `randoms.py FILE` lists them.
+  Never rewrite the expression. `randoms.py FILE` lists them. Where no fault protects the
+  function, `step.py` refuses such a step on a Mac: only a Windows computer can compare the order.
 - **FAIL:** the tool names the first bad commit, by halving the range (about 7 builds for 100
   commits). Revert it with `git revert` in a commit of its own and run the range again.
   Never rewrite pushed history.
@@ -437,3 +438,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 | win | Recipe A: a caller outside the ready list may change its call if every fault put into that call was noticed. | Callers of the pilot's functions are in files without mutation results, so the 50% bar can say nothing about them. A value in the wrong place is what can go wrong in a changed call, so that is what is tried. |
 | 2026-12-23 | win | *Replayed lines*: a function that no test is known to protect may also change where runs execute every changed and added line. | Decided by the project owner, 2026-12-23 17:53; passed on to this lane. Weaker than identical code: the replay noticed 65% of the faults planted in executed code. |
 | 2026-12-23 20:35 | win | 13 more runs, one seed each (91 in all): peds with objectives of scripts, groups, gangs, trains, explosions of every kind, aiming, the remote-controlled car. | They execute 3,547 more places in the code (44,592 to 48,139 of 79,873). The 78 runs before them stay identical with the new harness, each new one repeats exactly, and the full set takes about 3 minutes. |
+| 2026-12-23 21:20 | win | Several random numbers in one expression: refused before the commit on a Mac if no fault protects the function. | Extracting the animation frame from `CParticle::Update` (9dd344b4) changed the order of the three calls in `CVector(random, random, random)`, seen in the compiled code; 16 of 91 runs differed. The step waited for the comparison on Windows, and others were built on it. |
