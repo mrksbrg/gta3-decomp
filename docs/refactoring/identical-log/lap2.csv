@@ -378,3 +378,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/extras/debugmenu.cpp: FindMouseOverEntry is new; processInput differs; processInput is gone
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/extras/debugmenu.cpp: ScrollWithKeys is new; processInput differs
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -879,6 +879,21 @@ FindMouseOverMenu(void)
 		}
 }
 
+static void
+ScrollWithMouseWheel(int shift)
+{
+	if(CPad::NewMouseControllerState.WHEELUP){
+		if(mouseOverMenu)
+			activeMenu = mouseOverMenu;
+		activeMenu->scroll(shift ? -5 : -1);
+	}
+	if(CPad::NewMouseControllerState.WHEELDN){
+		if(mouseOverMenu)
+			activeMenu = mouseOverMenu;
+		activeMenu->scroll(shift ? 5 : 1);
+	}
+}
+
 void
 processInput(void)
 {
@@ -965,16 +980,7 @@ processInput(void)
 	if(upjustdown)
 		activeMenu->changeSelection(activeMenu->selection - (shift ? 5 : 1));
 
-	if(CPad::NewMouseControllerState.WHEELUP){
-		if(mouseOverMenu)
-			activeMenu = mouseOverMenu;
-		activeMenu->scroll(shift ? -5 : -1);
-	}
-	if(CPad::NewMouseControllerState.WHEELDN){
-		if(mouseOverMenu)
-			activeMenu = mouseOverMenu;
-		activeMenu->scroll(shift ? 5 : 1);
-	}
+	ScrollWithMouseWheel(shift);
 
 	if(mouseOverEntry == &scrollUpEntry){
 		if(button1justdown){
