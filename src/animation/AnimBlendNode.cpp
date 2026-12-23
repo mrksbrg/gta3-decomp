@@ -28,19 +28,21 @@ CAnimBlendNode::Update(CVector &trans, CQuaternion &rot, float weight)
 	}
 
 	float blend = association->GetBlendAmount(weight);
-	if(blend > 0.0f){
-		KeyFrameTrans *kfA = (KeyFrameTrans*)sequence->GetKeyFrame(frameA);
-		KeyFrameTrans *kfB = (KeyFrameTrans*)sequence->GetKeyFrame(frameB);
-		float t = kfA->deltaTime == 0.0f ? 0.0f : (kfA->deltaTime - remainingTime)/kfA->deltaTime;
-		if(sequence->type & CAnimBlendSequence::KF_TRANS){
-			trans = kfB->translation + t*(kfA->translation - kfB->translation);
-			trans *= blend;
-		}
-		if(sequence->type & CAnimBlendSequence::KF_ROT){
-			rot.Slerp(kfB->rotation, kfA->rotation, theta, invSin, t);
-			rot.Scale(blend);
-		}
+	if (!(blend > 0.0f))
+		return looped;
+
+	KeyFrameTrans *kfA = (KeyFrameTrans*)sequence->GetKeyFrame(frameA);
+	KeyFrameTrans *kfB = (KeyFrameTrans*)sequence->GetKeyFrame(frameB);
+	float t = kfA->deltaTime == 0.0f ? 0.0f : (kfA->deltaTime - remainingTime)/kfA->deltaTime;
+	if(sequence->type & CAnimBlendSequence::KF_TRANS){
+		trans = kfB->translation + t*(kfA->translation - kfB->translation);
+		trans *= blend;
 	}
+	if (!(sequence->type & CAnimBlendSequence::KF_ROT))
+		return looped;
+
+	rot.Slerp(kfB->rotation, kfA->rotation, theta, invSin, t);
+	rot.Scale(blend);
 
 	return looped;
 }
