@@ -1005,6 +1005,12 @@ RepeatLastButton(void)
 	}
 }
 
+static bool
+IsEntryClicked(void)
+{
+	return (button1justdown || button3justdown) && mouseOverEntry;
+}
+
 void
 processInput(void)
 {
@@ -1058,7 +1064,7 @@ processInput(void)
 	ScrollWithArrows(shift);
 
 	// Have to call this before processInput below because menu entry can change
-	if((button1justdown || button3justdown) && mouseOverEntry){
+	if(IsEntryClicked()){
 		activeMenu = mouseOverEntry->menu;
 		activeMenu->changeSelection(mouseOverEntry);
 	}
