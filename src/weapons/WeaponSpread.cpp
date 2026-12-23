@@ -100,14 +100,9 @@ AddShotgunFlashAndSmoke(CVector *fireSource, const CVector2D &rotOffset)
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(rotOffset.x*0.25f, rotOffset.y*0.25f, 0.0f), nil, 0.1f);
 }
 
-bool
-CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
+static void
+ShowShot(CEntity *shooter, CVector *fireSource)
 {
-	ASSERT(shooter!=nil);
-	ASSERT(fireSource!=nil);
-
-	CWeaponInfo *info = GetInfo();
-
 	float heading = RADTODEG(shooter->GetForward().Heading());
 	float angle   = DEGTORAD(heading);
 
@@ -120,6 +115,17 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 	CPointLights::AddLight(CPointLights::LIGHT_POINT, *fireSource, CVector(0.0, 0.0, 0.0), 5.0f,
 							1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
+}
+
+bool
+CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
+{
+	ASSERT(shooter!=nil);
+	ASSERT(fireSource!=nil);
+
+	CWeaponInfo *info = GetInfo();
+
+	ShowShot(shooter, fireSource);
 
 	float shooterAngle;
 
