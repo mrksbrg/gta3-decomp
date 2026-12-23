@@ -363,6 +363,12 @@ EnterClosestCar(CPlayerInfo *info, CVehicle *carBelow, float lastCloseness, bool
 	EnterCar(info, carBelow, weAreOnBoat);
 }
 
+static bool
+IsSurfaceSteady(CEntity *surfaceBelowVeh)
+{
+	return !surfaceBelowVeh || !CBridge::ThisIsABridgeObjectMovingUp(surfaceBelowVeh->GetModelIndex());
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -385,7 +391,7 @@ CPlayerInfo::Process(void)
 		if (m_pPed->bInVehicle) {
 			if (!m_pRemoteVehicle) {
 				CEntity *surfaceBelowVeh = m_pPed->m_pMyVehicle->m_pCurGroundEntity;
-				if (!surfaceBelowVeh || !CBridge::ThisIsABridgeObjectMovingUp(surfaceBelowVeh->GetModelIndex())) {
+				if (IsSurfaceSteady(surfaceBelowVeh)) {
 					CVehicle *veh = m_pPed->m_pMyVehicle;
 					if (!veh->IsBoat() || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
 
