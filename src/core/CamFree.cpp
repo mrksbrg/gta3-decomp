@@ -646,6 +646,19 @@ TurnTurret(float angleToFace, CVehicle *car, float &carGunLR)
 	}
 }
 
+static void
+LimitTurretHeight(float &carGunUD)
+{
+	float turretMinY = -DEGTORAD(20.0f);
+	float turretMaxY = DEGTORAD(20.0f);
+	if (turretMinY <= carGunUD) {
+		if (carGunUD > turretMaxY)
+			carGunUD = turretMaxY;
+	} else {
+		carGunUD = turretMinY;
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1063,14 +1076,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 				}
 			}
 
-			float turretMinY = -DEGTORAD(20.0f);
-			float turretMaxY = DEGTORAD(20.0f);
-			if (turretMinY <= carGunUD) {
-				if (carGunUD > turretMaxY)
-					carGunUD = turretMaxY;
-			} else {
-				carGunUD = turretMinY;
-			}
+			LimitTurretHeight(carGunUD);
 		}
 	}
 }
