@@ -112,6 +112,16 @@ FindDistanceToRemoveCar(CVehicle* pVehicle)
 	return threshold;
 }
 
+static bool
+IsWreckRemovable(CVehicle* pVehicle, const CVector& vecPlayerPos)
+{
+	return pVehicle->GetStatus() == STATUS_WRECKED &&
+		pVehicle->m_nTimeOfDeath != 0 &&
+		IsWreckOldAndOutOfSight(pVehicle) &&
+		(pVehicle->GetPosition() - vecPlayerPos).MagnitudeSqr() > SQR(7.5f) &&
+		!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition());
+}
+
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 {
@@ -139,15 +149,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 		delete pVehicle;
 		return;
 	}
-	if (!(pVehicle->GetStatus() == STATUS_WRECKED))
-		return;
-	if (!(pVehicle->m_nTimeOfDeath != 0))
-		return;
-	if (!IsWreckOldAndOutOfSight(pVehicle))
-		return;
-	if (!((pVehicle->GetPosition() - vecPlayerPos).MagnitudeSqr() > SQR(7.5f)))
-		return;
-	if (CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition()))
+	if (!IsWreckRemovable(pVehicle, vecPlayerPos))
 		return;
 	CWorld::Remove(pVehicle);
 	delete pVehicle;
