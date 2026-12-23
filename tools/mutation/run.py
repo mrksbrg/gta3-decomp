@@ -457,15 +457,23 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
                 shutil.copyfile(exe, game_exe)
                 rec["status"] = "survived"
                 for k, seed in runs:
-                    if os.path.exists(last):
-                        os.remove(last)
                     expect = os.path.join(base_dir, "s%d_seed%d.csv" % (k, seed))
-                    # generous: with several lanes the machine is busy, and a slow run must not
-                    # pass for a hang
-                    timed_out, _ = run_game(game_exe, args.game_dir,
-                                            harness_args(runs_desc[str(k)], seed, args.frames, last, expect, userfiles),
-                                            6 * base_time[(k, seed)] + 60)
-                    outcome = "timeout" if timed_out else trace_outcome(last)
+                    # The unmutated game hangs or stops early now and then (2026-12-23), so once
+                    # is not decided: only twice in a row, or a real difference, is a kill.
+                    for attempt in (1, 2):
+                        if os.path.exists(last):
+                            os.remove(last)
+                        # generous: with several lanes the machine is busy, and a slow run must
+                        # not pass for a hang
+                        timed_out, _ = run_game(game_exe, args.game_dir,
+                                                harness_args(runs_desc[str(k)], seed, args.frames, last, expect, userfiles),
+                                                6 * base_time[(k, seed)] + 60)
+                        outcome = "timeout" if timed_out else trace_outcome(last)
+                        if outcome not in ("timeout", "incomplete"):
+                            break
+                        rec.setdefault("undecided", []).append("s%d seed %d: %s" % (k, seed, outcome))
+                    if outcome in ("timeout", "incomplete"):
+                        outcome += " twice"
                     if outcome != "same":
                         rec["status"] = "killed"
                         rec["by"] = "s%d seed %d: %s" % (k, seed, outcome)

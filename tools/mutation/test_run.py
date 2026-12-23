@@ -81,12 +81,35 @@ class Worker(unittest.TestCase):
 
     def test_held_rows_are_written_once(self):
         self.plan[2]["line"] = 99  # no run executes it
-        rc, st = self.work(lambda mut, n: True, lambda g: None if g == 2 else self.SAME)
+        rc, st = self.work(lambda mut, n: True, lambda g: None if g in (2, 3) else self.SAME)
         self.assertEqual((rc, sorted(st)), (0, ["killed", "no_coverage"] + ["survived"] * 10))
 
-    def test_single_silent_games_are_kills(self):
-        rc, st = self.work(lambda mut, n: True, lambda g: None if g in (2, 12) else self.SAME)
+    def test_silent_twice_is_a_kill(self):
+        rc, st = self.work(lambda mut, n: True, lambda g: None if g in (2, 3, 12, 13) else self.SAME)
         self.assertEqual((rc, sorted(st)), (0, ["killed"] * 2 + ["survived"] * 10))
+
+
+    def test_one_early_end_is_not_a_kill(self):
+        for second, status in ((self.SAME, "survived"), (self.DIFF, "killed"), ("x\n", "killed")):
+            rc, st = self.work(lambda mut, n: True, lambda g: "x\n" if g == 1 else second if g == 2 else self.SAME)
+            self.assertEqual((rc, st), (0, [status] + ["survived"] * 11))
+            os.remove(os.path.join(self.tree, "results.jsonl"))
+
+
+class Retest(unittest.TestCase):
+    def test_collect_keeps_the_other_results(self):
+        import night
+        r = lambda i, f, s: json.dumps({"id": i, "file": f, "status": s})  # noqa: E731
+        old = [r("a", "x.cpp", "survived"), r("b", "x.cpp", "killed"), r("c", "y.cpp", "killed")]
+        got = [json.loads(l) for l in night.with_earlier([r("a", "x.cpp", "killed")], old, ["x.cpp"])]
+        self.assertEqual([(g["id"], g["status"]) for g in got], [("b", "killed"), ("a", "killed")])
+
+    def test_lists(self):
+        import night
+        self.assertEqual(len(night.only_ids("cam")), 522)
+        self.assertEqual(len(night.only_ids("hangs")), 161)
+        self.assertIsNone(night.only_ids("win"))
+        self.assertTrue(night.prepared_zip("win").endswith("prepared.zip"))
 
 
 if __name__ == "__main__":

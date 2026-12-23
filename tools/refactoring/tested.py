@@ -7,7 +7,8 @@ A replay can only be trusted where it notices faults. If the changed lines had t
 mutants and none was killed, the step FAILs: leave that code alone. If fewer than half were
 killed the step is SENSITIVE: replay soon after it. Results are matched to today's lines
 through SOURCE, the version they belong to; a line changed by an earlier step has none.
-Lines that only move or change indentation do not count as changed.
+Lines that only move or change indentation do not count as changed. For a file made by
+Recipe S the results are those of the original (splits.py).
 """
 
 import collections
@@ -21,6 +22,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import guard  # noqa: E402
 import machine  # noqa: E402
+import splits  # noqa: E402
 
 SOURCE = "c00f8a95"
 RESULTS = os.path.join(machine.REPO, "tools", "mutation", "results", "*", "results.jsonl")
@@ -57,7 +59,9 @@ def changed_lines(before, after):
 
 def mapping(source, before):
     """{line of `before`: line of `source`} for unchanged lines."""
-    m = difflib.SequenceMatcher(None, lines_of(source), lines_of(before), autojunk=False)
+    # without indentation, or a guard clause would lose the evidence for all it un-nests
+    a, b = [[l.strip() for l in lines_of(t)] for t in (source, before)]
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
     return {b + k + 1: a + k + 1 for a, b, n in m.get_matching_blocks() for k in range(n)}
 
 
@@ -71,18 +75,32 @@ def judge(killed, survived):
 
 def check(files, base="HEAD", tip=None):
     """-> (verdict, killed, survived, [(file, line, killed, survived)])"""
-    results = load(set(files))
+    for f in files:
+        splits.check_known(f, SOURCE, tip)
+    roots = {f: splits.root(f, tip) for f in files}
+    results = load(set(roots.values()))
     killed = survived = 0
     rows = []
     for f in files:
-        if f not in results:
+        if roots[f] not in results:
             continue
         before, after = guard.before_after(f, base)
         if tip:
-            after = guard.git("show", tip + ":" + f) or ""
-        to_source = mapping(guard.git("show", SOURCE + ":" + f) or "", before)
-        for line in sorted(changed_lines(before, after)):
-            c = results[f].get(to_source.get(line), {})
+            after = splits.text_of(f, tip)
+        source = guard.git("show", SOURCE + ":" + roots[f]) or ""
+        to_source = splits.mapping(f, before, source) if f != roots[f] else mapping(source, before)
+        here = splits.names(after)
+        moved = {}
+        for g in files:  # functions split off since `base`: compared where they are now
+            if splits.load(tip).get(g, {}).get("original") == f and not guard.before_after(g, base)[0]:
+                moved.update((x.name, x.text) for x in splits.functions(splits.text_of(g, tip)) if x.name not in here)
+        kept, changed = before.replace("\r\n", "\n").split("\n"), set()
+        for x in splits.functions(before):
+            if x.name in moved:
+                kept[x.start - 1:x.end] = [""] * (x.end - x.start + 1)
+                changed |= {x.start + n - 1 for n in changed_lines(x.text, moved[x.name])}
+        for line in sorted(changed | changed_lines("\n".join(kept), after)):
+            c = results[roots[f]].get(to_source.get(line), {})
             k, s = c.get("killed", 0), c.get("survived", 0)
             if k + s:
                 killed, survived = killed + k, survived + s

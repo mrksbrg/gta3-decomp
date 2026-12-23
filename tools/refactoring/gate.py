@@ -41,6 +41,8 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 import series  # noqa: E402
+import splits  # noqa: E402
+import tested  # noqa: E402
 
 FRAMES = 3000
 BASE_DIR = os.path.join(machine.STATE, "baseline")
@@ -96,17 +98,20 @@ def outcome(trace):
     return "same" if any(l.startswith("# end frames=") for l in marks) else "incomplete"
 
 
-def play(exe, scenario, seed, trace, expect=None, timeout=300):
+def play(exe, scenario, seed, trace, expect=None, timeout=120):
     """One run. About 2 in 100 starts end before the game writes anything (cause unknown,
     seen 2026-12-23; the same run then works). That says nothing about the code, so it is
-    tried again; a build that never starts still fails."""
+    tried again; a build that never starts still fails. The same goes for a run that hangs (it
+    takes seconds otherwise): seen once, in one of 33 repeats of the same run."""
     for attempt in range(3):
         r = play_once(exe, scenario, seed, trace, expect, timeout)
-        if r == "timeout" or os.path.exists(trace):
+        if r != "timeout" and os.path.exists(trace):
             return r
         with open(os.path.join(machine.STATE, "failed_starts.log"), "a") as f:
             f.write("%s seed %d of %s: %s\n" % (scenario, seed, exe, r))
-    return "does not start (%s)" % r
+        if r == "timeout":
+            print("  not decided, repeated: %s seed %d hung (%s)" % (scenario, seed, os.path.basename(trace)))
+    return "hangs" if r == "timeout" else "does not start (%s)" % r
 
 
 def play_once(exe, scenario, seed, trace, expect, timeout):
@@ -193,41 +198,36 @@ def changed(base="HEAD", tip=None):
     return out
 
 
-def split_entries(cov, rel, names):
-    """Map entries for a file the map does not know: the changed functions if they are
-    known under another file, else every function the file holds."""
-    text = guard.before_after(rel)[1]
-    here = {x.name for x in cppscan.functions(text.replace("\r\n", "\n"))}
-    for wanted in (names, here):
-        found = [e for other in cov["files"] for e in covmap.entries(cov, other, wanted).values()]
-        if found:
-            return found
-    return []
-
-
-def plan(changes, cov=None, at_most=8):
-    """Returns (runs, regions executed, regions, note)."""
+def plan(changes, cov=None, at_most=8, tip=None):
+    """Returns (runs, regions executed, regions, note). The files are read at `tip`."""
     cov = cov or covmap.load()
-    known, notes, everywhere = [], [], set()
+    known, notes, everywhere = {}, [], set()  # keyed, as a split finds a function in two files
+
+    def add(rel, names=None):
+        es = covmap.entries(cov, rel, names)
+        known.update({(rel, k): e for k, e in es.items()})
+        return es
     for f, (names, outside) in changes.items():
-        es = covmap.entries(cov, f, set(names))
-        known += es.values()
-        if f not in cov["files"] and not f.endswith(".h"):
-            # a file made by a split: its functions are in the map under their old file
-            moved = split_entries(cov, f, set(names))
-            known += moved
-            if moved:
-                notes.append("%s: split file, by function name" % f)
+        rel = splits.root(f, tip)
+        if rel != f:  # a file made by a split: its functions are in the map under the original
+            splits.trace(f, tip)
+            if not add(rel, set(names)):
+                add(rel, splits.names(splits.text_of(f, tip)))
+            notes.append("%s: split from %s" % (f, rel))
             continue
+        if f not in cov["files"] and not f.endswith(".h"):
+            splits.check_known(f, tested.SOURCE, tip)
+            continue
+        es = add(f, set(names))
         if (outside or not es) and f in cov["files"]:
             # declarations changed, or only functions the map does not know
-            known += covmap.entries(cov, f).values()
+            add(f)
             notes.append("%s: by file" % f)
         elif f.endswith(".h"):
             notes.append("%s: header, one seed of every scenario" % f)
             everywhere = {r for r in cov["runs"] if r.endswith("_seed1")}
     # in addition to a header's runs, not instead: the other files need their own seeds
-    runs, hit, total = covmap.pick_runs(known, at_most=at_most)
+    runs, hit, total = covmap.pick_runs(list(known.values()), at_most=at_most)
     return sorted(everywhere | set(runs), key=parse), hit, total, "; ".join(notes)
 
 
@@ -268,16 +268,20 @@ def step(exe, base="HEAD", at_most=8):
 
 def range_check(spec, worktree):
     need_replay()
-    base, tip = spec.split("..")
-    commits = guard.git("rev-list", "--reverse", "--no-merges", spec, "--", "src").split()
+    # as commits: a name such as HEAD would mean another commit in the worktree
+    ends = [guard.git("rev-parse", "--verify", "--quiet", r + "^{commit}") for r in spec.split("..")]
+    if len(ends) != 2 or None in ends:
+        raise RuntimeError("not a range of commits: " + spec)
+    base, tip = [e.strip() for e in ends]
+    commits = guard.git("rev-list", "--reverse", "--no-merges", base + ".." + tip, "--", "src").split()
     if not commits:
         print("no src/ commits in " + spec)
         return 0
     cov = covmap.load()
-    runs, hit, total, note = plan(changed(base, tip), cov, at_most=57)
+    runs, hit, total, note = plan(changed(base, tip), cov, at_most=57, tip=tip)
     print("%d commits, %d runs, %d/%d regions %s" % (len(commits), len(runs), hit, total, note))
     for c in commits:
-        if not plan(changed(c + "^", c), cov)[0]:
+        if not plan(changed(c + "^", c), cov, tip=c)[0]:
             print("  UNPROTECTED " + guard.git("log", "-1", "--format=%h %s", c).strip())
     prepare_worktree(worktree, tip)
 
@@ -290,7 +294,7 @@ def range_check(spec, worktree):
         return verdict(res), [r for r in res if r[1] != "ok"]
 
     v, bad = test(tip, runs)
-    print("%s at %s" % (v, tip), bad)
+    print("%s at %s" % (v, tip[:10]), bad)
     if v in ("PASS", "UNPROTECTED"):
         log(base, tip, len(commits), len(runs), v)
         still_open = series.open_at(tip)

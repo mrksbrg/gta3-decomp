@@ -9,6 +9,11 @@ The plan (tools/mutation/plans/<date>/) has one file list per machine, in order 
 priority, and prepared.zip: which harness runs execute which line, and every mutant. They
 were made from the game code of commit SOURCE, so LLVM is not needed here.
 
+Two lists are retests, with their own .zip and .ids. `cam`: the mutants of Cam.cpp that
+survived or were not reached before and that the runs added on 2026-12-23 reach (only those
+runs). `hangs`: the kills that rest on one single hang or early end, which the unmutated game
+can also do. --collect adds the files' earlier results, so that they stay complete.
+
 The run works in its own copy next to this one (<repo>-mutation, a git worktree at the
 commit checked out here, or at campaign/win-01 if src/ is refactored here), so refactoring in this copy can go
 on. Stopping it (Ctrl+C) loses at most the mutants being tested: the same command goes on
@@ -19,6 +24,8 @@ Results: <repo>-mutation/build/mutation/<date>-<list>/results_lane*.jsonl and re
 """
 
 import argparse
+import collections
+import glob
 import json
 import os
 import re
@@ -37,6 +44,17 @@ SOURCE = "c00f8a95"
 PLAN = os.path.join(HERE, "plans", DATE)
 
 
+def prepared_zip(name):
+    own = os.path.join(PLAN, name + ".zip")
+    return own if os.path.exists(own) else os.path.join(PLAN, "prepared.zip")
+
+
+def only_ids(name):
+    """The mutants of a retest list, or None for all."""
+    path = os.path.join(PLAN, name + ".ids")
+    return set(open(path).read().split()) if os.path.exists(path) else None
+
+
 def git(*args, cwd=machine.REPO):
     return subprocess.run(["git"] + list(args), cwd=cwd, stdout=subprocess.PIPE, universal_newlines=True)
 
@@ -53,12 +71,12 @@ def rows(out):
 
 def progress(out, name, lanes):
     done, total = rows(out), 0
-    files = open(os.path.join(PLAN, name + ".txt")).read().split()
-    with zipfile.ZipFile(os.path.join(PLAN, "prepared.zip")) as z:
+    files, ids = open(os.path.join(PLAN, name + ".txt")).read().split(), only_ids(name)
+    with zipfile.ZipFile(prepared_zip(name)) as z:
         cover = json.loads(z.read("coverage_map.json").decode())["files"]
         for f in files:
             mutants = json.loads(z.read("mutants_%s.json" % os.path.basename(f)).decode())
-            total += sum(1 for m in mutants if cover[f].get(str(m["line"])))
+            total += sum(1 for m in mutants if cover[f].get(str(m["line"])) and (ids is None or m["id"] in ids))
     print("%d of %d mutants tested" % (len(done), total))
     if done:
         speed = lanes * 3600 / (sum(r["seconds"] for r in done) / len(done))
@@ -66,14 +84,37 @@ def progress(out, name, lanes):
               % (lanes, speed, (total - len(done)) / speed))
 
 
+def earlier_results():
+    """The newest recorded results of every file, as lines."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(HERE, "results", "*", "results.jsonl")), key=os.path.dirname):
+        here = collections.defaultdict(list)
+        with open(path) as f:
+            for l in f:
+                here[json.loads(l)["file"]].append(l)
+        found.update(here)
+    return [l for ls in found.values() for l in ls]
+
+
+def with_earlier(lines, earlier, files):
+    """The results of a retest, and before them those of its files that it did not repeat."""
+    again = {json.loads(l)["id"] for l in lines}
+    old = [l.strip() for l in earlier if l.strip()]
+    return [l for l in old if json.loads(l)["file"] in files and json.loads(l)["id"] not in again] + lines
+
+
 def collect(out, name):
     """Copies the results to tools/mutation/results/ of this copy, ready to commit."""
     dest = os.path.join(HERE, "results", "%s-%s" % (DATE, name))
     os.makedirs(dest, exist_ok=True)
+    lines = []
+    for n in sorted(os.listdir(out)):
+        if re.match(r"results_lane\d+\.jsonl$", n):
+            lines += open(os.path.join(out, n)).read().splitlines()
+    if only_ids(name) is not None:
+        lines = with_earlier(lines, earlier_results(), open(os.path.join(PLAN, name + ".txt")).read().split())
     with open(os.path.join(dest, "results.jsonl"), "w", newline="\n") as f:
-        for n in sorted(os.listdir(out)):
-            if re.match(r"results_lane\d+\.jsonl$", n):
-                f.write(open(os.path.join(out, n)).read())
+        f.write("".join(l + "\n" for l in lines))
     for n in ("report.md", "baseline_drift.json"):
         if os.path.exists(os.path.join(out, n)):
             shutil.copyfile(os.path.join(out, n), os.path.join(dest, n))
@@ -109,9 +150,10 @@ def main():
             collect(out, a.list)
         progress(out, a.list, a.lanes)
         return 0
-    # a lane branch has refactored files already, and campaign/win-01 will; a copy made before stays
+    # a lane branch has refactored files already, and campaign/win-01 will: then a copy made
+    # before stays as it is. Until then it gets the newest tools; its results and src/ stay.
     own = [git("rev-parse", "HEAD", cwd=tree).stdout.strip()] if os.path.exists(tree) else []
-    for commit in own + ["HEAD", "origin/campaign/win-01"]:
+    for commit in ["HEAD", "origin/campaign/win-01"] + own:
         if git("diff", "--quiet", SOURCE, commit, "--", "src").returncode == 0:
             break
     else:
@@ -120,8 +162,8 @@ def main():
     gate.prepare_worktree(tree, commit)
     if git("status", "--porcelain", "--", "src", "tools", cwd=tree).stdout.strip():
         raise SystemExit("%s has changes in src/ or tools/" % tree)
-    prepared = os.path.join(tree, "build", "mutation", DATE + "-prepared")
-    with zipfile.ZipFile(os.path.join(PLAN, "prepared.zip")) as z:
+    prepared = os.path.join(tree, "build", "mutation", DATE + ("-prepared" if only_ids(a.list) is None else "-" + a.list + "-prepared"))
+    with zipfile.ZipFile(prepared_zip(a.list)) as z:
         z.extractall(prepared)
     files = open(os.path.join(PLAN, a.list + ".txt")).read().split()
     check_positions(tree, prepared, files)
@@ -133,7 +175,10 @@ def main():
         return 0
     cmd = [sys.executable, "-u", os.path.join(tree, "tools", "mutation", "run.py"), "--game-dir", machine.GAME_DIR,
            "--prepared", prepared, "--sample", "0", "--file-by-file", "--lanes", str(max(a.lanes, 2)),
-           "--hours", str(a.minutes / 60), "--out", out, "--files"] + files
+           "--hours", str(a.minutes / 60), "--out", out]
+    if only_ids(a.list) is not None:
+        cmd += ["--only-ids", os.path.join(PLAN, a.list + ".ids")]
+    cmd += ["--files"] + files
     rc = subprocess.run(cmd, cwd=tree).returncode
     print("exit code %d" % rc)
     progress(out, a.list, a.lanes)
