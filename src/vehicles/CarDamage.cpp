@@ -135,6 +135,12 @@ IsUprightOrMoving(CAutomobile *car)
 	return car->GetUp().z > 0.0f || car->m_vecMoveSpeed.MagnitudeSqr() > 0.1f;
 }
 
+static bool
+IsDamagedByImpulse(CAutomobile *car, float impulse)
+{
+	return impulse > 25.0f && car->GetStatus() != STATUS_WRECKED;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -160,7 +166,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		m_fHealth -= 4.0f*CTimer::GetTimeStep();
 	}
 
-	if(impulse > 25.0f && GetStatus() != STATUS_WRECKED){
+	if(IsDamagedByImpulse(this, impulse)){
 		if(IsPoliceCarRammedByPlayer(this))
 			FindPlayerPed()->SetWantedLevelNoDrop(1);
 
