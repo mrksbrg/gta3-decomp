@@ -237,6 +237,21 @@ StoreDistance(float *pDist, float distance)
 		*pDist = distance;
 }
 
+static void
+StepTowardsTarget(CPathFind *paths, CPathNode *&curNode, CPathNode **nodes, int16 *pNumNodes)
+{
+	int i;
+
+	for(i = 0; i < curNode->numLinks; i++){
+		int next = paths->ConnectedNode(curNode->firstLink + i);
+		if(curNode->distance - paths->m_distances[curNode->firstLink + i] == paths->m_pathNodes[next].distance){
+			curNode = &paths->m_pathNodes[next];
+			nodes[(*pNumNodes)++] = curNode;
+			i = 29030;	// could have used a break...
+		}
+	}
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -327,14 +342,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 
 	// Trace back to target and update list of nodes
 	while(*pNumNodes < maxNumNodes && curNode != &m_pathNodes[targetNodeId])
-		for(i = 0; i < curNode->numLinks; i++){
-			int next = ConnectedNode(curNode->firstLink + i);
-			if(curNode->distance - m_distances[curNode->firstLink + i] == m_pathNodes[next].distance){
-				curNode = &m_pathNodes[next];
-				nodes[(*pNumNodes)++] = curNode;
-				i = 29030;	// could have used a break...
-			}
-		}
+		StepTowardsTarget(this, curNode, nodes, pNumNodes);
 
 	ResetDistances(numNodesToBeCleared);
 	return;
