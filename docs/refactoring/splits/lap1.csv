@@ -4,3 +4,8 @@ src/core/WorldExplosion.cpp,src/core/World.cpp,e85a8a23c2
 src/core/WorldFind.cpp,src/core/World.cpp,e85a8a23c2
 src/core/WorldLineOfSight.cpp,src/core/World.cpp,e85a8a23c2
 src/core/WorldProcess.cpp,src/core/World.cpp,e85a8a23c2
+src/core/StreamingConvert.cpp,src/core/Streaming.cpp,f3ac6a7edb
+src/core/StreamingIslands.cpp,src/core/Streaming.cpp,f3ac6a7edb
+src/core/StreamingLoad.cpp,src/core/Streaming.cpp,f3ac6a7edb
+src/core/StreamingSectors.cpp,src/core/Streaming.cpp,f3ac6a7edb
+src/core/StreamingTraffic.cpp,src/core/Streaming.cpp,f3ac6a7edb
