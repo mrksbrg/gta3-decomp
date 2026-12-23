@@ -244,25 +244,25 @@ CPedModelInfo::CreateHitColModel(void)
 			RwFrameForAllChildren(root, FindFrameFromIdCB, &idAssoc);
 			nodeFrame = idAssoc.frame;
 		}
-		if(nodeFrame){
-			float radius = m_pColNodeInfos[i].radius;
-			if(m_pColNodeInfos[i].pieceType == PEDPIECE_HEAD)
-				RwFrameForAllObjects(nodeFrame, FindHeadRadiusCB, &radius);
-			RwMatrixTransform(mat, RwFrameGetMatrix(nodeFrame), rwCOMBINEREPLACE);
-			const char *name = GetFrameNodeName(nodeFrame);
-			for(nodeFrame = RwFrameGetParent(nodeFrame);
-			    nodeFrame; 
-			    nodeFrame = RwFrameGetParent(nodeFrame)){
-				name = GetFrameNodeName(nodeFrame);
-				RwMatrixTransform(mat, RwFrameGetMatrix(nodeFrame), rwCOMBINEPOSTCONCAT);
-				if(RwFrameGetParent(nodeFrame) == root)
-					break;
-			}
-			spheres[i].center = mat->pos + CVector(m_pColNodeInfos[i].x, 0.0f, m_pColNodeInfos[i].z);
-			spheres[i].radius = radius;
-			spheres[i].surface = SURFACE_PED;
-			spheres[i].piece = m_pColNodeInfos[i].pieceType;
+		if (!nodeFrame)
+			continue;
+		float radius = m_pColNodeInfos[i].radius;
+		if(m_pColNodeInfos[i].pieceType == PEDPIECE_HEAD)
+			RwFrameForAllObjects(nodeFrame, FindHeadRadiusCB, &radius);
+		RwMatrixTransform(mat, RwFrameGetMatrix(nodeFrame), rwCOMBINEREPLACE);
+		const char *name = GetFrameNodeName(nodeFrame);
+		for(nodeFrame = RwFrameGetParent(nodeFrame);
+		    nodeFrame; 
+		    nodeFrame = RwFrameGetParent(nodeFrame)){
+			name = GetFrameNodeName(nodeFrame);
+			RwMatrixTransform(mat, RwFrameGetMatrix(nodeFrame), rwCOMBINEPOSTCONCAT);
+			if(RwFrameGetParent(nodeFrame) == root)
+				break;
 		}
+		spheres[i].center = mat->pos + CVector(m_pColNodeInfos[i].x, 0.0f, m_pColNodeInfos[i].z);
+		spheres[i].radius = radius;
+		spheres[i].surface = SURFACE_PED;
+		spheres[i].piece = m_pColNodeInfos[i].pieceType;
 	}
 	RwMatrixDestroy(mat);
 	colmodel->spheres = spheres;
