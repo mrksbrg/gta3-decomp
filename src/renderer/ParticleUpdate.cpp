@@ -126,25 +126,6 @@ UpdateParticleZRadius(CParticle *particle, tParticleSystemData *psystem)
 	}
 }
 
-static void
-AdvanceParticleAnimation(CParticle *particle, tParticleSystemData *psystem)
-{
-	if ( particle->m_nAnimationSpeedTimer > psystem->m_nAnimationSpeed )
-	{
-		particle->m_nAnimationSpeedTimer = 0;
-		
-		if ( ++particle->m_nCurrentFrame > psystem->m_nFinalAnimationFrame )
-		{
-			if ( psystem->Flags & CYCLE_ANIM )
-				particle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
-			else
-				--particle->m_nCurrentFrame;
-		}	
-	}
-	else
-		++particle->m_nAnimationSpeedTimer;
-}
-
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -469,7 +450,20 @@ void CParticle::Update()
 
 			if ( psystem->m_nAnimationSpeed != 0 )
 			{
-				AdvanceParticleAnimation(particle, psystem);
+				if ( particle->m_nAnimationSpeedTimer > psystem->m_nAnimationSpeed )
+				{
+					particle->m_nAnimationSpeedTimer = 0;
+					
+					if ( ++particle->m_nCurrentFrame > psystem->m_nFinalAnimationFrame )
+					{
+						if ( psystem->Flags & CYCLE_ANIM )
+							particle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
+						else
+							--particle->m_nCurrentFrame;
+					}	
+				}
+				else
+					++particle->m_nAnimationSpeedTimer;
 			}
 			
 			if ( particle->m_nRotationStep != 0 )
