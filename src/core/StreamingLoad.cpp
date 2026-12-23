@@ -271,6 +271,14 @@ CStreaming::RequestModelStream(int32 ch)
 	ms_channel[ch].numTries = 0;
 }
 
+static void
+ResetBigModelChannel(void)
+{
+	for(int i = 0; i < 4; i++)
+		CStreaming::ms_channel[1].streamIds[i] = -1;
+	CStreaming::ms_channel[1].state = CHANNELSTATE_IDLE;
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
@@ -332,9 +340,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 	if(ms_bLoadingBigModel && ms_channel[ch].state != CHANNELSTATE_STARTED){
 		ms_bLoadingBigModel = false;
 		// reset channel 1 after loading a big model
-		for(i = 0; i < 4; i++)
-			ms_channel[1].streamIds[i] = -1;
-		ms_channel[1].state = CHANNELSTATE_IDLE;
+		ResetBigModelChannel();
 	}
 
 	return true;
