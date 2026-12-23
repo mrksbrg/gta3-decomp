@@ -600,10 +600,16 @@ LookBehindOrStopLooking(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static bool
+CannotGetCloser(CPlayerPed *player)
+{
+	return player->bVehEnterDoorIsBlocked || player->bKindaStayInSamePlace;
+}
+
 static void
 SetSpeedToVehicle(CPlayerPed *player)
 {
-	if (player->bVehEnterDoorIsBlocked || player->bKindaStayInSamePlace) {
+	if (CannotGetCloser(player)) {
 		player->m_fMoveSpeed = 0.0f;
 	} else {
 		player->m_fMoveSpeed = Min(2.0f, 2.0f * (player->m_vecSeekPos - player->GetPosition()).Magnitude2D());
