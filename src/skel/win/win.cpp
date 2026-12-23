@@ -822,6 +822,24 @@ WaitForAudioCD(void)
 	}
 }
 
+static void
+OnAudioDriveRemoved(const PDEV_BROADCAST_HDR &pDev)
+{
+	if ( DMAudio.IsAudioInitialised() )
+	{
+		PDEV_BROADCAST_VOLUME pVol = (PDEV_BROADCAST_VOLUME)pDev;
+		if ( pVol->dbcv_flags & DBTF_MEDIA )
+		{
+			char c = DMAudio.GetCDAudioDriveLetter();
+			
+			if ( c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A')) )
+			{
+				WaitForAudioCD();
+			}
+		}
+	}
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1142,19 +1160,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 				if (pDev->dbch_devicetype != DBT_DEVTYP_VOLUME)
 					break;
 
-				if ( DMAudio.IsAudioInitialised() )
-				{
-					PDEV_BROADCAST_VOLUME pVol = (PDEV_BROADCAST_VOLUME)pDev;
-					if ( pVol->dbcv_flags & DBTF_MEDIA )
-					{
-						char c = DMAudio.GetCDAudioDriveLetter();
-						
-						if ( c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A')) )
-						{
-							WaitForAudioCD();
-						}
-					}
-				}
+				OnAudioDriveRemoved(pDev);
 			}
 			
 			break;
