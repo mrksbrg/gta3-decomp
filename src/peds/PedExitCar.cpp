@@ -821,6 +821,25 @@ CPed::ExitCar(void)
 	}
 }
 
+static void
+StopRightAndDrivebyAnims(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+}
+
 void
 CPed::RemoveInCarAnims(void)
 {
@@ -843,18 +862,7 @@ CPed::RemoveInCarAnims(void)
 		if (animAssoc)
 			animAssoc->blendDelta = -1000.0f;
 	} else {
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopRightAndDrivebyAnims(this);
 	}
 
 #ifdef VC_PED_PORTS
