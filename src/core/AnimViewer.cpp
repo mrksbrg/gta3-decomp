@@ -318,6 +318,14 @@ UpdateWorld(void)
 		TheCamera.Process();
 }
 
+static void
+StopTarget(void)
+{
+	if (IsPhysical(CAnimViewer::pTarget)) {
+		((CPhysical*)CAnimViewer::pTarget)->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -378,9 +386,7 @@ CAnimViewer::Update(void)
 			CWorld::Add(pTarget);
 			TheCamera.TakeControl(pTarget, CCam::MODE_MODELVIEW, JUMP_CUT, CAMCONTROL_SCRIPT);
 		}
-		if (IsPhysical(pTarget)) {
-			((CPhysical*)pTarget)->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-		}
+		StopTarget();
 #ifdef FIX_BUGS
 		// so we don't end up in the water
 		pTarget->GetMatrix().GetPosition().z = 10.0f;
