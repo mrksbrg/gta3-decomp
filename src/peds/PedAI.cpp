@@ -523,6 +523,12 @@ ChaseWithCar(CVehicle *nearVeh)
 	}
 }
 
+static bool
+IsOtherPedOfSameType(CPed *ped, CPed *nearVehDriver)
+{
+	return nearVehDriver && nearVehDriver != ped && nearVehDriver->m_nPedType == ped->m_nPedType;
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -563,7 +569,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 
 				CPed *nearVehDriver = nearVeh->pDriver;
 
-				if (nearVehDriver && nearVehDriver != this && nearVehDriver->m_nPedType == m_nPedType) {
+				if (IsOtherPedOfSameType(this, nearVehDriver)) {
 
 					ChaseWithCar(nearVeh);
 				}
