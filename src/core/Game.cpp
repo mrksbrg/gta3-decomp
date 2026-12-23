@@ -412,6 +412,21 @@ LoadParticleTextures()
 	CTxdStore::SetCurrentTxd(gameTxdSlot);
 }
 
+static void
+InitCameraAndPaths()
+{
+	CGameLogic::InitAtStartOfGame();
+	CReferences::Init();
+	TheCamera.Init();
+	TheCamera.SetRwCamera(Scene.camera);
+	CDebug::DebugInitTextBuffer();
+	ThePaths.Init();
+	ThePaths.AllocatePathFindInfoMem(4500);
+	CWeather::Init();
+	CCullZones::Init();
+	CCollision::Init();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -458,16 +473,7 @@ bool CGame::Initialise(const char* datFile)
 	CDma::SyncChannel(0, true);
 #endif
 
-	CGameLogic::InitAtStartOfGame();
-	CReferences::Init();
-	TheCamera.Init();
-	TheCamera.SetRwCamera(Scene.camera);
-	CDebug::DebugInitTextBuffer();
-	ThePaths.Init();
-	ThePaths.AllocatePathFindInfoMem(4500);
-	CWeather::Init();
-	CCullZones::Init();
-	CCollision::Init();
+	InitCameraAndPaths();
 #ifdef PS2_MENU	// TODO: is this the right define?
 	TheText.Load();
 #endif
