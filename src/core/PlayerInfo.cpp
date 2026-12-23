@@ -518,20 +518,20 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 {
 	for (CPtrNode* node = carList.first; node; node = node->next) {
 		CVehicle *car = (CVehicle*)node->item;
-		if(car->m_scanCode != CWorld::GetCurrentScanCode()) {
-			if (!car->bUsesCollision || !car->IsVehicle())
-				continue;
+		if(car->m_scanCode == CWorld::GetCurrentScanCode())
+			continue;
+		if (!car->bUsesCollision || !car->IsVehicle())
+			continue;
 
-			car->m_scanCode = CWorld::GetCurrentScanCode();
-			if (CanCarBeEntered(car)) {
-				CVector carCentre = car->GetBoundCentre();
+		car->m_scanCode = CWorld::GetCurrentScanCode();
+		if (!CanCarBeEntered(car))
+			continue;
 
-				if (Abs(ped->GetPosition().z - carCentre.z) < 2.0f) {
-					float dist = (ped->GetPosition() - carCentre).Magnitude2D();
-					if (IsCarInReach(car, dist)) {
-						EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
-					}
-				}
+		CVector carCentre = car->GetBoundCentre();
+		if (Abs(ped->GetPosition().z - carCentre.z) < 2.0f) {
+			float dist = (ped->GetPosition() - carCentre).Magnitude2D();
+			if (IsCarInReach(car, dist)) {
+				EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
 			}
 		}
 	}
