@@ -1151,6 +1151,12 @@ HasBridgeJustOpened()
 	return CBridge::State == STATE_LIFT_PART_IS_UP && CBridge::OldState == STATE_LIFT_PART_MOVING_UP;
 }
 
+static bool
+HasBridgeJustClosed()
+{
+	return CBridge::State == STATE_LIFT_PART_IS_DOWN && CBridge::OldState == STATE_LIFT_PART_MOVING_DOWN;
+}
+
 void
 cAudioManager::ProcessBridgeOneShots()
 {
@@ -1159,7 +1165,7 @@ cAudioManager::ProcessBridgeOneShots()
 	if (HasBridgeJustOpened()) {
 		maxDist = BRIDGE_MOTOR_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_COL_CONTAINER_1;
-	} else if (CBridge::State == STATE_LIFT_PART_IS_DOWN && CBridge::OldState == STATE_LIFT_PART_MOVING_DOWN) {
+	} else if (HasBridgeJustClosed()) {
 		maxDist = BRIDGE_MOTOR_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_COL_CONTAINER_1;
 	} else if (CBridge::State == STATE_LIFT_PART_MOVING_UP && CBridge::OldState == STATE_LIFT_PART_ABOUT_TO_MOVE_UP) {
