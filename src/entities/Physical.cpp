@@ -248,6 +248,13 @@ CPhysical::SetDamagedPieceRecord(uint16 piece, float impulse, CEntity *entity, C
 	m_vecDamageNormal = dir;
 }
 
+static void
+SetOffAlarm(CVehicle *vehicle)
+{
+	if(vehicle->m_nAlarmState == -1)
+		vehicle->m_nAlarmState = 15000;
+}
+
 void
 CPhysical::AddCollisionRecord(CEntity *ent)
 {
@@ -255,10 +262,8 @@ CPhysical::AddCollisionRecord(CEntity *ent)
 	this->bHasCollided = true;
 	ent->bHasCollided = true;
 	if(IsVehicle() && ent->IsVehicle()){
-		if(((CVehicle*)this)->m_nAlarmState == -1)
-			((CVehicle*)this)->m_nAlarmState = 15000;
-		if(((CVehicle*)ent)->m_nAlarmState == -1)
-			((CVehicle*)ent)->m_nAlarmState = 15000;
+		SetOffAlarm((CVehicle*)this);
+		SetOffAlarm((CVehicle*)ent);
 	}
 	if(bUseCollisionRecords){
 		int i;
