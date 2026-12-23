@@ -1364,6 +1364,18 @@ CParticleObject::RemoveAllParticleObjects(void)
 	}
 }
 
+static void
+UnlinkFromMiddleOfList(CParticleObject *obj)
+{
+	if ( obj->m_pNext == NULL )
+		obj->m_pPrev->m_pNext = NULL;
+	else
+	{
+		obj->m_pNext->m_pPrev = obj->m_pPrev;
+		obj->m_pPrev->m_pNext = obj->m_pNext;
+	}
+}
+
 void
 CParticleObject::MoveToList(CParticleObject **from, CParticleObject **to, CParticleObject *obj)
 {
@@ -1379,13 +1391,7 @@ CParticleObject::MoveToList(CParticleObject **from, CParticleObject **to, CParti
 	}
 	else
 	{
-		if ( obj->m_pNext == NULL )
-			obj->m_pPrev->m_pNext = NULL;
-		else
-		{
-			obj->m_pNext->m_pPrev = obj->m_pPrev;
-			obj->m_pPrev->m_pNext = obj->m_pNext;
-		}
+		UnlinkFromMiddleOfList(obj);
 	}
 	
 	obj->m_pNext = *to;
