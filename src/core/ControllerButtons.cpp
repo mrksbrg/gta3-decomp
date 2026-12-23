@@ -218,6 +218,32 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 	}
 }
 
+static void
+PressCarButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, type))
+		state.Cross = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION, type))
+		state.LeftShoulder1 = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, type))
+		state.Square = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, type))
+		state.RightShock = 255;
+	
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_TURRETLEFT, type))
+	{
+		if (state.RightStickX == 128 || self->m_aSimCheckers[SIM_X2][type])
+		{
+			state.RightStickX = 0;
+			self->m_aSimCheckers[SIM_X2][type] = true;
+		}
+		else
+		{
+			state.RightStickX = -128;
+		}
+	}
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 button, eControllerType type, CControllerState &state)
 {
 #ifdef BIND_VEHICLE_FIREWEAPON
@@ -238,27 +264,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 		state.LeftShock = 255;
 	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, type))
 		state.RightShoulder1 = 255;
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, type))
-		state.Cross = 255;
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION, type))
-		state.LeftShoulder1 = 255;
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, type))
-		state.Square = 255;
-	if (button == GetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, type))
-		state.RightShock = 255;
-	
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_TURRETLEFT, type))
-	{
-		if (state.RightStickX == 128 || m_aSimCheckers[SIM_X2][type])
-		{
-			state.RightStickX = 0;
-			m_aSimCheckers[SIM_X2][type] = true;
-		}
-		else
-		{
-			state.RightStickX = -128;
-		}
-	}
+	PressCarButtons(this, button, state, type);
 
 	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, type))
 	{
