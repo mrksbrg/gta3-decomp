@@ -197,12 +197,18 @@ void ALDeviceList::FilterDevicesMinVer(int major, int minor)
 /* 
  * Deselects devices which don't have the specified maximum version
  */
+static bool
+IsNewerVersion(int dMajor, int dMinor, int major, int minor)
+{
+	return (dMajor > major) || ((dMajor == major) && (dMinor > minor));
+}
+
 void ALDeviceList::FilterDevicesMaxVer(int major, int minor)
 {
 	int dMajor, dMinor;
 	for (unsigned int i = 0; i < nNumOfDevices; i++) {
 		GetDeviceVersion(i, &dMajor, &dMinor);
-		if ((dMajor > major) || ((dMajor == major) && (dMinor > minor))) {
+		if (IsNewerVersion(dMajor, dMinor, major, minor)) {
 			aDeviceInfo[i].bSelected = false;
 		}
 	}
