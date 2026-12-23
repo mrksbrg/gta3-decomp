@@ -173,6 +173,19 @@ MoveRight(CHeli *heli, const CVector2D &vTargetDist, CVector2D &targetSpeed)
 	}
 }
 
+static void
+MoveLeft(CHeli *heli, const CVector2D &vTargetDist, CVector2D &targetSpeed)
+{
+	if(heli->m_heliStatus == HELI_STATUS_SHOT_DOWN){
+		heli->m_fTargetOffset -= CTimer::GetTimeStep()*0.05f;
+		targetSpeed.x += -vTargetDist.x*0.15f;
+		targetSpeed.y += vTargetDist.y*0.15f;
+	}else{
+		targetSpeed.x += -vTargetDist.x*0.05f;
+		targetSpeed.y += vTargetDist.y*0.05f;
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -369,14 +382,7 @@ CHeli::ProcessControl(void)
 			}
 		}else{
 			if(force || CWorld::TestSphereAgainstWorld(GetPosition() - 4.0f*GetRight(), 2.0f, this, true, false, false, false, false, false) == nil){
-				if(m_heliStatus == HELI_STATUS_SHOT_DOWN){
-					m_fTargetOffset -= CTimer::GetTimeStep()*0.05f;
-					targetSpeed.x += -vTargetDist.x*0.15f;
-					targetSpeed.y += vTargetDist.y*0.15f;
-				}else{
-					targetSpeed.x += -vTargetDist.x*0.05f;
-					targetSpeed.y += vTargetDist.y*0.05f;
-				}
+				MoveLeft(this, vTargetDist, targetSpeed);
 			}else{
 				m_bTestRight = true;
 				if(m_heliStatus == HELI_STATUS_HOVER2)
