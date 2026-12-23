@@ -1554,6 +1554,13 @@ IsNodeOpenForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle* p
 		!goingAgainstOneWayRoad;
 }
 
+static bool
+IsNodeEnabledForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle* pVehicle)
+{
+	return (!pNextPathNode->bDisabled || pPrevPathNode->bDisabled) &&
+		(!pNextPathNode->bBetweenLevels || pPrevPathNode->bBetweenLevels || !pVehicle->AutoPilot.m_bStayInCurrentLevel);
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -1629,8 +1636,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 			goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
 			if (!goingAgainstOneWayRoad) {
 				pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
-				if ((!pNextPathNode->bDisabled || pPrevPathNode->bDisabled) &&
-					(!pNextPathNode->bBetweenLevels || pPrevPathNode->bBetweenLevels || !pVehicle->AutoPilot.m_bStayInCurrentLevel))
+				if (IsNodeEnabledForCar(pNextPathNode, pPrevPathNode, pVehicle))
 					/* Nice way to exit loop but this will fail because this is used for indexing! */
 					nextLink = 1000;
 			}
