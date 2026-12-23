@@ -546,6 +546,18 @@ CAutomobile::ResetSuspension(void)
 	}
 }
 
+static void
+EnlargeRcBandit(CAutomobile *car, CColModel *colModel)
+{
+	int i;
+
+	if(car->GetModelIndex() == MI_RCBANDIT){
+		colModel->boundingSphere.radius = 2.0f;
+		for(i = 0; i < colModel->numSpheres; i++)
+			colModel->spheres[i].radius = 0.3f;
+	}
+}
+
 void
 CAutomobile::SetupSuspensionLines(void)
 {
@@ -588,11 +600,7 @@ CAutomobile::SetupSuspensionLines(void)
 	if(colModel->boundingSphere.radius < radius)
 		colModel->boundingSphere.radius = radius;
 
-	if(GetModelIndex() == MI_RCBANDIT){
-		colModel->boundingSphere.radius = 2.0f;
-		for(i = 0; i < colModel->numSpheres; i++)
-			colModel->spheres[i].radius = 0.3f;
-	}
+	EnlargeRcBandit(this, colModel);
 }
 
 void
