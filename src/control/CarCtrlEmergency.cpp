@@ -83,6 +83,23 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 	}
 }
 
+static void
+PutOnDutyWithOccupants(CAutomobile* pVehicle, uint32 mi)
+{
+	switch (mi){
+	case MI_FIRETRUCK:
+		pVehicle->bIsFireTruckOnDuty = true;
+		++CCarCtrl::NumFiretrucksOnDuty;
+		CCarAI::AddFiretruckOccupants(pVehicle);
+		break;
+	case MI_AMBULAN:
+		pVehicle->bIsAmbulanceOnDuty = true;
+		++CCarCtrl::NumAmbulancesOnDuty;
+		CCarAI::AddAmbulanceOccupants(pVehicle);
+		break;
+	}
+}
+
 bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 {
 	CVector pPlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
@@ -133,18 +150,7 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	pVehicle->SetPosition(spawnPos);
 	pVehicle->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
 	pVehicle->SetStatus(STATUS_PHYSICS);
-	switch (mi){
-	case MI_FIRETRUCK:
-		pVehicle->bIsFireTruckOnDuty = true;
-		++NumFiretrucksOnDuty;
-		CCarAI::AddFiretruckOccupants(pVehicle);
-		break;
-	case MI_AMBULAN:
-		pVehicle->bIsAmbulanceOnDuty = true;
-		++NumAmbulancesOnDuty;
-		CCarAI::AddAmbulanceOccupants(pVehicle);
-		break;
-	}
+	PutOnDutyWithOccupants(pVehicle, mi);
 	pVehicle->m_bSirenOrAlarm = true;
 	CWorld::Add(pVehicle);
 	printf("CREATED EMERGENCY VEHICLE\n");
