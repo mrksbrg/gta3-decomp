@@ -233,3 +233,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CFileLoader::LoadObjectTypes,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CFileLoader::LoadObject,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CFileLoader::LoadMapZones,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCam::Process_Debug,src/core/CamDebug.cpp,identical,19.44.35230,d06a7ceb3560,
