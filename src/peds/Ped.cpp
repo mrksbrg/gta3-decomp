@@ -970,6 +970,13 @@ FinishFuckUCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->RemoveWeaponModel(0);
 }
 
+static bool
+IsLookingAtCop(CPed *ped)
+{
+	return ped->m_pLookTarget->GetModelIndex() == MI_POLICE
+						|| ped->m_pLookTarget->IsPed() && ((CPed*)ped->m_pLookTarget)->m_nPedType == PEDTYPE_COP;
+}
+
 void
 CPed::MoveHeadToLook(void)
 {
@@ -992,8 +999,7 @@ CPed::MoveHeadToLook(void)
 				if (animTime > 4.0f / 30.0f && animTime - fuckUAssoc->timeStep > 4.0f / 30.0f) {
 
 					bool lookingToCop = false;
-					if (m_pLookTarget->GetModelIndex() == MI_POLICE
-						|| m_pLookTarget->IsPed() && ((CPed*)m_pLookTarget)->m_nPedType == PEDTYPE_COP) {
+					if (IsLookingAtCop(this)) {
 
 						lookingToCop = true;
 					}
