@@ -115,10 +115,10 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 	}
 }
 
-void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocatePlayerCharCommand(int32 command)
 {
-	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_PLAYER_ANY_MEANS_CHAR_3D:
 	case COMMAND_LOCATE_PLAYER_ON_FOOT_CHAR_3D:
@@ -129,6 +129,14 @@ void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocatePlayerCharCommand(command);
 	CollectParameters(pIp, b3D ? 6 : 5);
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
 	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
