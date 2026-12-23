@@ -467,23 +467,25 @@ cAudioManager::ProcessExplosions(int32 id)
 		SetExplosionSample(this, type);
 		m_sQueueSample.m_vecPos = *CExplosion::GetExplosionPosition(i);
 		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
-			m_sQueueSample.m_fDistance = Sqrt(distSquared);
-			m_sQueueSample.m_nVolume = ComputeVolume(MAX_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nCounter = i;
-				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nLoopCount = 1;
-				m_sQueueSample.m_bStatic = TRUE;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_EMITTING_VOLUME(MAX_VOLUME);
-				RESET_LOOP_OFFSETS
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(TRUE);
-				AddSampleToRequestedQueue();
-			}
-		}
+		if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
+			continue;
+
+		m_sQueueSample.m_fDistance = Sqrt(distSquared);
+		m_sQueueSample.m_nVolume = ComputeVolume(MAX_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+		if (!(m_sQueueSample.m_nVolume > 0))
+			continue;
+
+		m_sQueueSample.m_nCounter = i;
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nLoopCount = 1;
+		m_sQueueSample.m_bStatic = TRUE;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_EMITTING_VOLUME(MAX_VOLUME);
+		RESET_LOOP_OFFSETS
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(TRUE);
+		AddSampleToRequestedQueue();
 	}
 }
 
