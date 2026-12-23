@@ -53,4 +53,4 @@ lap1-051,src/core/AnimViewer.cpp,function CAnimViewer::Initialise,2026-12-23 16:
 lap1-052,src/core/AnimViewer.cpp,function NextModelId,2026-12-23 16:48,5a9b3b7bba,6.72,1,2026-12-23 16:48,40608314dd,6.92,kept
 lap1-053,src/core/MenuScreensCustom.cpp,function IslandLoadingAfterChange,2026-12-23 16:48,a95243694b,7.29,1,2026-12-23 16:48,5886c48e74,7.59,kept
 lap1-054,src/core/Placeable.cpp,function CPlaceable::IsWithinArea,2026-12-23 16:51,2627efffb2,9.38,2,2026-12-23 16:51,4cf8150655,9.68,kept
-lap1-055,src/core/Debug.cpp,function CDebug::DebugDisplayTextBuffer,2026-12-23 16:51,fdb9efe62e,9.38,,,,,open
+lap1-055,src/core/Debug.cpp,function CDebug::DebugDisplayTextBuffer,2026-12-23 16:51,fdb9efe62e,9.38,1,2026-12-23 16:51,3463907515,10.0,kept
