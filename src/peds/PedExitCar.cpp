@@ -273,6 +273,12 @@ CannotUseSideSeat(CPed *ped, CPed *pedOnSideSeat)
 	return !pedOnSideSeat || !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR;
 }
 
+static bool
+IsPlayingPartialAnim(CPed *ped)
+{
+	return ped->m_pVehicleAnim && ped->m_pVehicleAnim->flags & ASSOC_PARTIAL;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -443,7 +449,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		m_pSeekTarget->RegisterReference((CEntity**) &m_pSeekTarget);
 		m_vehDoor = optedDoorNode;
 		SetPedState(PED_EXIT_CAR);
-		if (m_pVehicleAnim && m_pVehicleAnim->flags & ASSOC_PARTIAL)
+		if (IsPlayingPartialAnim(this))
 			m_pVehicleAnim->blendDelta = -1000.0f;
 		SetMoveState(PEDMOVE_NONE);
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
