@@ -1308,6 +1308,40 @@ ReplaceUnderscores(char *name)
 		if(*p == '_') *p = ' ';
 }
 
+static void
+SetVehicleClass(uint32 frequency, int id, CVehicleModelInfo *mi, const char *vehclass)
+{
+	if(strcmp(vehclass, "poorfamily") == 0){
+		mi->m_vehicleClass = CCarCtrl::POOR;
+		while(frequency-- > 0)
+			CCarCtrl::AddToCarArray(id, CCarCtrl::POOR);
+	}else if(strcmp(vehclass, "richfamily") == 0){
+		mi->m_vehicleClass = CCarCtrl::RICH;
+		while(frequency-- > 0)
+			CCarCtrl::AddToCarArray(id, CCarCtrl::RICH);
+	}else if(strcmp(vehclass, "executive") == 0){
+		mi->m_vehicleClass = CCarCtrl::EXEC;
+		while(frequency-- > 0)
+			CCarCtrl::AddToCarArray(id, CCarCtrl::EXEC);
+	}else if(strcmp(vehclass, "worker") == 0){
+		mi->m_vehicleClass = CCarCtrl::WORKER;
+		while(frequency-- > 0)
+			CCarCtrl::AddToCarArray(id, CCarCtrl::WORKER);
+	}else if(strcmp(vehclass, "special") == 0){
+		mi->m_vehicleClass = CCarCtrl::SPECIAL;
+		while(frequency-- > 0)
+			CCarCtrl::AddToCarArray(id, CCarCtrl::SPECIAL);
+	}else if(strcmp(vehclass, "big") == 0){
+		mi->m_vehicleClass = CCarCtrl::BIG;
+		while(frequency-- > 0)
+			CCarCtrl::AddToCarArray(id, CCarCtrl::BIG);
+	}else if(strcmp(vehclass, "taxi") == 0){
+		mi->m_vehicleClass = CCarCtrl::TAXI;
+		while(frequency-- > 0)
+			CCarCtrl::AddToCarArray(id, CCarCtrl::TAXI);
+	}
+}
+
 void
 CFileLoader::LoadVehicleObject(const char *line)
 {
@@ -1356,35 +1390,7 @@ CFileLoader::LoadVehicleObject(const char *line)
 	mi->m_handlingId = mod_HandlingManager.GetHandlingId(handlingId);
 
 	// Well this is kinda dumb....
-	if(strcmp(vehclass, "poorfamily") == 0){
-		mi->m_vehicleClass = CCarCtrl::POOR;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::POOR);
-	}else if(strcmp(vehclass, "richfamily") == 0){
-		mi->m_vehicleClass = CCarCtrl::RICH;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::RICH);
-	}else if(strcmp(vehclass, "executive") == 0){
-		mi->m_vehicleClass = CCarCtrl::EXEC;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::EXEC);
-	}else if(strcmp(vehclass, "worker") == 0){
-		mi->m_vehicleClass = CCarCtrl::WORKER;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::WORKER);
-	}else if(strcmp(vehclass, "special") == 0){
-		mi->m_vehicleClass = CCarCtrl::SPECIAL;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::SPECIAL);
-	}else if(strcmp(vehclass, "big") == 0){
-		mi->m_vehicleClass = CCarCtrl::BIG;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::BIG);
-	}else if(strcmp(vehclass, "taxi") == 0){
-		mi->m_vehicleClass = CCarCtrl::TAXI;
-		while(frequency-- > 0)
-			CCarCtrl::AddToCarArray(id, CCarCtrl::TAXI);
-	}
+	SetVehicleClass(frequency, id, mi, vehclass);
 }
 
 void
