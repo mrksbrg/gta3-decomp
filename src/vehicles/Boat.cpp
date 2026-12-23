@@ -727,20 +727,10 @@ CBoat::Render()
 	RenderWaterOutPolys();	// not separate function in III
 }
 
-void
-CBoat::RenderWaterOutPolys(void)
+static void
+SetKeepWaterOutPositions(CBoat *boat)
 {
-	KeepWaterOutIndices[0] = 0;
-	KeepWaterOutIndices[1] = 2;
-	KeepWaterOutIndices[2] = 1;
-	KeepWaterOutIndices[3] = 1;
-	KeepWaterOutIndices[4] = 2;
-	KeepWaterOutIndices[5] = 3;
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
-	switch (GetModelIndex()) {
+	switch (boat->GetModelIndex()) {
 	case MI_SPEEDER:
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[1],  1.15f, 3.61f, 1.03f);
@@ -761,6 +751,22 @@ CBoat::RenderWaterOutPolys(void)
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[3],  1.45f, -3.75f, 0.96f);
 		break;
 	}
+}
+
+void
+CBoat::RenderWaterOutPolys(void)
+{
+	KeepWaterOutIndices[0] = 0;
+	KeepWaterOutIndices[1] = 2;
+	KeepWaterOutIndices[2] = 1;
+	KeepWaterOutIndices[3] = 1;
+	KeepWaterOutIndices[4] = 2;
+	KeepWaterOutIndices[5] = 3;
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
+	SetKeepWaterOutPositions(this);
 	KeepWaterOutVertices[0].u = 0.0f;
 	KeepWaterOutVertices[0].v = 0.0f;
 	KeepWaterOutVertices[1].u = 1.0f;
