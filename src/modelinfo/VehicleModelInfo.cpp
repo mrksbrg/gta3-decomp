@@ -464,6 +464,49 @@ FindPositionInVehicle(RwFrame *frame, RwV3d *rwvec)
 		RwV3dTransformPoints(rwvec, rwvec, 1, RwFrameGetMatrix(f));
 }
 
+static void
+PreprocessComponent(CVehicleModelInfo *info, RwObjectNameIdAssocation *desc, int32 i)
+{
+	RpAtomic *atomic;
+	RwObjectIdAssociation assoc;
+
+	if(desc[i].flags & (VEHICLE_FLAG_COMP|VEHICLE_FLAG_POS))
+		return;
+	assoc.frame = nil;
+	assoc.id = desc[i].hierId;
+	RwFrameForAllChildren(RpClumpGetFrame(info->m_clump),
+		CMloModelInfo::FindFrameFromIdCB, &assoc);
+	if(assoc.frame == nil)
+		return;
+
+	if(desc[i].flags & VEHICLE_FLAG_DOOR)
+		info->m_numDoors++;
+
+	if(desc[i].flags & VEHICLE_FLAG_COLLAPSE){
+		CollapseComponentFrames(assoc.frame);
+	}
+
+	info->SetVehicleComponentFlags(assoc.frame, desc[i].flags);
+
+	if(desc[i].flags & VEHICLE_FLAG_ADD_WHEEL){
+		if(info->m_wheelId == -1)
+			RwFrameDestroy(assoc.frame);
+		else{
+			RwV3d scale;
+			atomic = (RpAtomic*)CModelInfo::GetModelInfo(info->m_wheelId)->CreateInstance();
+			RwFrameDestroy(RpAtomicGetFrame(atomic));
+			RpAtomicSetFrame(atomic, assoc.frame);
+			RpClumpAddAtomic(info->m_clump, atomic);
+			CVisibilityPlugins::SetAtomicRenderCallback(atomic,
+				CVisibilityPlugins::RenderWheelAtomicCB);
+			scale.x = info->m_wheelScale;
+			scale.y = info->m_wheelScale;
+			scale.z = info->m_wheelScale;
+			RwFrameScale(assoc.frame, &scale, rwCOMBINEPRECONCAT);
+		}
+	}
+}
+
 void
 CVehicleModelInfo::PreprocessHierarchy(void)
 {
@@ -503,43 +546,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 	}
 
 	for(i = 0; desc[i].name; i++){
-		RwObjectIdAssociation assoc;
-
-		if(desc[i].flags & (VEHICLE_FLAG_COMP|VEHICLE_FLAG_POS))
-			continue;
-		assoc.frame = nil;
-		assoc.id = desc[i].hierId;
-		RwFrameForAllChildren(RpClumpGetFrame(m_clump),
-			FindFrameFromIdCB, &assoc);
-		if(assoc.frame == nil)
-			continue;
-
-		if(desc[i].flags & VEHICLE_FLAG_DOOR)
-			m_numDoors++;
-
-		if(desc[i].flags & VEHICLE_FLAG_COLLAPSE){
-			CollapseComponentFrames(assoc.frame);
-		}
-
-		SetVehicleComponentFlags(assoc.frame, desc[i].flags);
-
-		if(desc[i].flags & VEHICLE_FLAG_ADD_WHEEL){
-			if(m_wheelId == -1)
-				RwFrameDestroy(assoc.frame);
-			else{
-				RwV3d scale;
-				atomic = (RpAtomic*)CModelInfo::GetModelInfo(m_wheelId)->CreateInstance();
-				RwFrameDestroy(RpAtomicGetFrame(atomic));
-				RpAtomicSetFrame(atomic, assoc.frame);
-				RpClumpAddAtomic(m_clump, atomic);
-				CVisibilityPlugins::SetAtomicRenderCallback(atomic,
-					CVisibilityPlugins::RenderWheelAtomicCB);
-				scale.x = m_wheelScale;
-				scale.y = m_wheelScale;
-				scale.z = m_wheelScale;
-				RwFrameScale(assoc.frame, &scale, rwCOMBINEPRECONCAT);
-			}
-		}
+		PreprocessComponent(this, desc, i);
 	}
 }
 
