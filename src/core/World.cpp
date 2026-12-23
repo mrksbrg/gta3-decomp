@@ -1427,6 +1427,19 @@ CWorld::CallOffChaseForArea(float x1, float y1, float x2, float y2)
 	}
 }
 
+static void
+StopVehicleAtArea(CVehicle *pVehicle, float x1, float y1, float x2, float y2)
+{
+	if(pVehicle->GetPosition().x <= (x1 + x2) * 0.5f)
+		pVehicle->m_vecMoveSpeed.x = Min(pVehicle->m_vecMoveSpeed.x, 0.0f);
+	else
+		pVehicle->m_vecMoveSpeed.x = Max(pVehicle->m_vecMoveSpeed.x, 0.0f);
+	if(pVehicle->GetPosition().y <= (y1 + y2) * 0.5f)
+		pVehicle->m_vecMoveSpeed.y = Min(pVehicle->m_vecMoveSpeed.y, 0.0f);
+	else
+		pVehicle->m_vecMoveSpeed.y = Max(pVehicle->m_vecMoveSpeed.y, 0.0f);
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1, float x2, float y2, float fStartX,
                                               float fStartY, float fEndX, float fEndY)
@@ -1452,16 +1465,8 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 						bInsideSphere = true;
 					// Maybe break the loop when bInsideSphere is set to true?
 				}
-				if(bInsideSphere) {
-					if(pVehicle->GetPosition().x <= (x1 + x2) * 0.5f)
-						pVehicle->m_vecMoveSpeed.x = Min(pVehicle->m_vecMoveSpeed.x, 0.0f);
-					else
-						pVehicle->m_vecMoveSpeed.x = Max(pVehicle->m_vecMoveSpeed.x, 0.0f);
-					if(pVehicle->GetPosition().y <= (y1 + y2) * 0.5f)
-						pVehicle->m_vecMoveSpeed.y = Min(pVehicle->m_vecMoveSpeed.y, 0.0f);
-					else
-						pVehicle->m_vecMoveSpeed.y = Max(pVehicle->m_vecMoveSpeed.y, 0.0f);
-				}
+				if(bInsideSphere)
+					StopVehicleAtArea(pVehicle, x1, y1, x2, y2);
 			}
 		}
 	}
