@@ -907,6 +907,18 @@ PlayFingerOffAccel(cAudioManager *audio, float gasPedalAudio, uint32 soundOffset
 	}
 }
 
+static int16
+FindAccelerateState(CAutomobile *automobile)
+{
+#ifdef FIX_BUGS // fix acceleration sound on exiting the vehicle
+	if (CReplay::IsPlayingBack() || FindPlayerPed()->GetPedState() == PED_EXIT_CAR)
+#else
+	if (CReplay::IsPlayingBack())
+#endif
+		return 255 * Clamp(automobile->m_fGasPedal, 0.0f, 1.0f);
+	return Pads[0].GetAccelerate();
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -950,14 +962,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 		bHandbrakeOnLastFrame = FALSE;
 		CurrentPretendGear = 1;
 	}
-#ifdef FIX_BUGS // fix acceleration sound on exiting the vehicle
-	if (CReplay::IsPlayingBack() || FindPlayerPed()->GetPedState() == PED_EXIT_CAR)
-#else
-	if (CReplay::IsPlayingBack())
-#endif
-		accelerateState = 255 * Clamp(automobile->m_fGasPedal, 0.0f, 1.0f);
-	else
-		accelerateState = Pads[0].GetAccelerate();
+	accelerateState = FindAccelerateState(automobile);
 
 	slowingDown = params.m_fVelocityChange < -0.001f;
 	channelUsed = SampleManager.GetChannelUsedFlag(CHANNEL_PLAYER_VEHICLE_ENGINE);
