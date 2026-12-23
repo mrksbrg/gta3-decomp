@@ -120,8 +120,7 @@ void CGarage::StoreAndRemoveCarsForThisHideout(CStoredCar* aCars, int32 nMax)
 		aCars[i].Clear();
 }
 
-static void
-RestoreStoredCars(CStoredCar *aCars)
+bool CGarage::RestoreCarsForThisHideout(CStoredCar* aCars)
 {
 	for (int i = 0; i < NUM_GARAGE_STORED_CARS; i++) {
 		if (aCars[i].HasCar()) {
@@ -132,11 +131,6 @@ RestoreStoredCars(CStoredCar *aCars)
 			}
 		}
 	}
-}
-
-bool CGarage::RestoreCarsForThisHideout(CStoredCar* aCars)
-{
-	RestoreStoredCars(aCars);
 	for (int i = 0; i < NUM_GARAGE_STORED_CARS; i++) {
 		if (aCars[i].HasCar())
 			return false;
