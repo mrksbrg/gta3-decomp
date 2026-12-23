@@ -611,6 +611,22 @@ InitFlyingPart(CObject *obj)
 	obj->bIsPickup = false;
 }
 
+static void
+KillDriverAndStopBoat(CBoat *boat)
+{
+	if(boat == FindPlayerVehicle())
+		FindPlayerPed()->m_fHealth = 0.0f;	// kill player
+	if(boat->pDriver){
+		CDarkel::RegisterKillByPlayer(boat->pDriver, WEAPONTYPE_EXPLOSION);
+		boat->pDriver->SetDead();
+		boat->pDriver->FlagToDestroyWhenNextProcessed();
+	}
+
+	boat->bEngineOn = false;
+	boat->bLightsOn = false;
+	boat->ChangeLawEnforcerState(false);
+}
+
 void
 CBoat::BlowUpCar(CEntity *culprit)
 {
@@ -631,17 +647,7 @@ CBoat::BlowUpCar(CEntity *culprit)
 	m_nBombTimer = 0;
 	TheCamera.CamShake(0.7f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-	if(this == FindPlayerVehicle())
-		FindPlayerPed()->m_fHealth = 0.0f;	// kill player
-	if(pDriver){
-		CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION);
-		pDriver->SetDead();
-		pDriver->FlagToDestroyWhenNextProcessed();
-	}
-
-	bEngineOn = false;
-	bLightsOn = false;
-	ChangeLawEnforcerState(false);
+	KillDriverAndStopBoat(this);
 
 	CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR, GetPosition(), 0);
 	if(m_aBoatNodes[BOAT_MOVING] == nil)
