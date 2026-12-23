@@ -124,13 +124,19 @@ SetEngineOnFire(CVehicle *veh)
 	}
 }
 
+static bool
+IsCarOnItsRoof(CPlayerInfo *info, CVehicle *veh)
+{
+	return veh && info->m_pPed->bInVehicle && veh->GetUp().z < 0.0f
+		&& veh->m_vecMoveSpeed.Magnitude() < 0.05f && veh->IsCar() && !veh->bIsInWater;
+}
+
 static void
 ProcessUpsideDownCar(CPlayerInfo *info)
 {
 	if (!(CTimer::GetFrameCounter() & 31)) {
 		CVehicle *veh = FindPlayerVehicle();
-		if (veh && info->m_pPed->bInVehicle && veh->GetUp().z < 0.0f
-			&& veh->m_vecMoveSpeed.Magnitude() < 0.05f && veh->IsCar() && !veh->bIsInWater) {
+		if (IsCarOnItsRoof(info, veh)) {
 
 			if (veh->GetUp().z < -0.5f) {
 				info->m_nUpsideDownCounter += 2;
