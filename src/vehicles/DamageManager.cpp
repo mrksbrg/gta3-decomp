@@ -96,6 +96,17 @@ CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 	return false;
 }
 
+static void
+SetDoorGroup(tComponent component, tComponentGroup *componentGroup)
+{
+	if(component == COMPONENT_DOOR_BONNET)
+		*componentGroup = COMPGROUP_BONNET;
+	else if(component == COMPONENT_DOOR_BOOT)
+		*componentGroup = COMPGROUP_BOOT;
+	else
+		*componentGroup = COMPGROUP_DOOR;
+}
+
 bool
 CDamageManager::GetComponentGroup(tComponent component, tComponentGroup *componentGroup, uint8 *subComp)
 {
@@ -110,12 +121,7 @@ CDamageManager::GetComponentGroup(tComponent component, tComponentGroup *compone
 		*subComp = component - COMPONENT_PANEL_FRONT_LEFT;
 		return true;
 	}else if(component >= COMPONENT_DOOR_BONNET){
-		if(component == COMPONENT_DOOR_BONNET)
-			*componentGroup = COMPGROUP_BONNET;
-		else if(component == COMPONENT_DOOR_BOOT)
-			*componentGroup = COMPGROUP_BOOT;
-		else
-			*componentGroup = COMPGROUP_DOOR;
+		SetDoorGroup(component, componentGroup);
 		*subComp = component - COMPONENT_DOOR_BONNET;
 		return true;
 	}else if(component >= COMPONENT_WHEEL_FRONT_LEFT){
