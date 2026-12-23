@@ -222,10 +222,16 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		FindPlayerPed()->SetWantedLevelNoDrop(1);
 }
 
+static bool
+IsGunFired(CVehicle *vehicle)
+{
+	return CPad::GetPad(0)->GetCarGunFired() && !vehicle->bGunSwitchedOff;
+}
+
 void
 CVehicle::DoFixedMachineGuns(void)
 {
-	if(CPad::GetPad(0)->GetCarGunFired() && !bGunSwitchedOff){
+	if(IsGunFired(this)){
 		if(CTimer::GetTimeInMilliseconds() > m_nGunFiringTime + 150){
 			CVector source, target;
 			float dx, dy, len;
