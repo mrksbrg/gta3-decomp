@@ -746,6 +746,21 @@ Menu::~Menu(void)
 	memset(this, 0, sizeof(Menu));
 }
 
+static Menu*
+AddSubmenu(Menu *m, const char *curname)
+{
+	Menu *submenu = new Menu();
+	submenu->parent = m;
+	MenuEntry *me = new MenuEntry_Sub(curname, submenu);
+	// Don't sort submenus outside the toplevel menu
+	if(m == &toplevel)
+		m->insertEntrySorted(me);
+	else
+		m->appendEntry(me);
+
+	return submenu;
+}
+
 Menu*
 findMenu(const char *name)
 {
@@ -777,14 +792,7 @@ findMenu(const char *name)
 			m = ((MenuEntry_Sub*)e)->submenu;
 		}else{
 			// Create submenus that don't exist yet
-			Menu *submenu = new Menu();
-			submenu->parent = m;
-			MenuEntry *me = new MenuEntry_Sub(curname, submenu);
-			// Don't sort submenus outside the toplevel menu
-			if(m == &toplevel)
-				m->insertEntrySorted(me);
-			else
-				m->appendEntry(me);
+			Menu *submenu = AddSubmenu(m, curname);
 			m = submenu;
 		}
 	}
