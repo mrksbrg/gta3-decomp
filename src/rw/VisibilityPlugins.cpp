@@ -303,6 +303,12 @@ HasNoZwrite(CSimpleModelInfo *mi)
 #endif
 }
 
+static bool
+IsHiddenInReflections(CEntity *e)
+{
+	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
+}
+
 void
 CVisibilityPlugins::RenderFadingEntities(void)
 {
@@ -315,7 +321,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 		if(e->m_rwObject == nil)
 			continue;
 #ifdef EXTENDED_PIPELINES
-		if(CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle()))
+		if(IsHiddenInReflections(e))
 			continue;
 #endif
 		mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex());
