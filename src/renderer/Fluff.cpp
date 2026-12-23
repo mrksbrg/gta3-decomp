@@ -443,6 +443,29 @@ PickEntertainmentMessage(const char *previousMessage, const char *&message)
 	}
 }
 
+static void
+PickAirportDoorsMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 4)
+		{
+		case 0:
+			message = "WELCOME TO LIBERTY CITY . . .   ";
+			break;
+		case 1:
+			message = "PLEASE HAVE YOUR PASSPORT READY . . .   ";
+			break;
+		case 2:
+			message = "PLACE KEYS, FIREARMS, CHANGE AND OTHER METAL OBJECTS ON THE TRAY PLEASE . . .  ";
+			break;
+		case 3:
+			message = FindTimeMessage();
+			break;
+		}
+	}
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -506,24 +529,7 @@ void CScrollBar::Update()
 			PickEntertainmentMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_AIRPORT_DOORS:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 4)
-				{
-				case 0:
-					m_pMessage = "WELCOME TO LIBERTY CITY . . .   ";
-					break;
-				case 1:
-					m_pMessage = "PLEASE HAVE YOUR PASSPORT READY . . .   ";
-					break;
-				case 2:
-					m_pMessage = "PLACE KEYS, FIREARMS, CHANGE AND OTHER METAL OBJECTS ON THE TRAY PLEASE . . .  ";
-					break;
-				case 3:
-					m_pMessage = FindTimeMessage();
-					break;
-				}
-			}
+			PickAirportDoorsMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_AIRPORT_FRONT:
 			while (previousMessage == m_pMessage)
