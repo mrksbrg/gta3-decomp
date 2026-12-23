@@ -895,6 +895,19 @@ ReplaceBoatWithShorterWake(CBoat *boat, int16 nNumWakePoints)
 		CBoat::apFrameWakeGeneratingBoats[frameId2] = boat;
 }
 
+static void
+AddBoatToFrameList(CBoat *boat, int16 &frameId)
+{
+	int16 nNumWakePoints = boat->m_nNumWakePoints;
+	if (nNumWakePoints != 0) {
+		if (frameId >= ARRAY_SIZE(CBoat::apFrameWakeGeneratingBoats)) {
+			ReplaceBoatWithShorterWake(boat, nNumWakePoints);
+		} else {
+			CBoat::apFrameWakeGeneratingBoats[frameId++] = boat;
+		}
+	}
+}
+
 void
 CBoat::FillBoatList()
 {
@@ -908,14 +921,7 @@ CBoat::FillBoatList()
 	for (int i = CPools::GetVehiclePool()->GetSize() - 1; i >= 0; i--) {
 		CBoat *boat = (CBoat *)(CPools::GetVehiclePool()->GetSlot(i));
 		if (boat && boat->m_vehType == VEHICLE_TYPE_BOAT) {
-			int16 nNumWakePoints = boat->m_nNumWakePoints;
-			if (nNumWakePoints != 0) {
-				if (frameId >= ARRAY_SIZE(apFrameWakeGeneratingBoats)) {
-					ReplaceBoatWithShorterWake(boat, nNumWakePoints);
-				} else {
-					apFrameWakeGeneratingBoats[frameId++] = boat;
-				}
-			}
+			AddBoatToFrameList(boat, frameId);
 		}
 	}
 }
