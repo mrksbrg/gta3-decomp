@@ -207,32 +207,31 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 	default: break;
 	}
 
-	if (pad != NULL)
+	if(pad == NULL)
+		return;
+	if (playerDriving)
 	{
-		if (playerDriving)
-		{
-			AffectControllerStateOn_ButtonDown_Driving(button, type, *state);
-			AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(button, type, *state);
-		}
+		AffectControllerStateOn_ButtonDown_Driving(button, type, *state);
+		AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(button, type, *state);
+	}
+	else
+	{
+		AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(button, type, *state);
+		if (firstPerson)
+			AffectControllerStateOn_ButtonDown_FirstPersonOnly(button, type, *state);
 		else
 		{
-			AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(button, type, *state);
-			if (firstPerson)
-				AffectControllerStateOn_ButtonDown_FirstPersonOnly(button, type, *state);
-			else
-			{
-				AffectControllerStateOn_ButtonDown_ThirdPersonOnly(button, type, *state);
-				AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(button, type, *state);
-			}
+			AffectControllerStateOn_ButtonDown_ThirdPersonOnly(button, type, *state);
+			AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(button, type, *state);
 		}
+	}
 
-		AffectControllerStateOn_ButtonDown_AllStates(button, type, *state);
+	AffectControllerStateOn_ButtonDown_AllStates(button, type, *state);
 
 #ifdef REGISTER_START_BUTTON
-		if (button == 12)
-			state->Start = 255;
+	if (button == 12)
+		state->Start = 255;
 #endif
-	}
 }
 
 static void
