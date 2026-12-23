@@ -3091,6 +3091,14 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 	return;
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsBus(CVehicle *veh)
+{
+	return veh && veh->IsCar() && veh->bIsBus;
+}
+#endif
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -3204,7 +3212,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 			case ANIM_STD_CAR_GET_IN_RHS:
 			case ANIM_STD_CAR_GET_IN_LHS:
 #ifdef VC_PED_PORTS
-				if (veh && veh->IsCar() && veh->bIsBus) {
+				if (IsBus(veh)) {
 					multExtractedFromAnimBus = true;
 					zBlend = Min(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength, 0.5f) / 0.5f;
 				}
