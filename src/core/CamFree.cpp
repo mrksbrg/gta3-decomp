@@ -745,6 +745,26 @@ ChangeBetaByStep(CCam *cam, float betaSpeedFromStickX, bool mouseChangesBeta)
 	cam->Beta = betaChangePerFrame + cam->Beta;
 }
 
+static CVector
+TurnTurretWithCam(CCam *cam, CVehicle *car)
+{
+	float &carGunLR = ((CAutomobile*)car)->m_fCarGunLR;
+	CVector hi = Multiply3x3(cam->Front, car->GetMatrix());
+
+	// III/VC's firetruck turret angle is reversed
+	float angleToFace = (car->GetModelIndex() == MI_FIRETRUCK ? -hi.Heading() : hi.Heading());
+
+	if (angleToFace <= carGunLR + PI) {
+		if (angleToFace < carGunLR - PI)
+			angleToFace = angleToFace + TWOPI;
+	} else {
+		angleToFace = angleToFace - TWOPI;
+	}
+
+	float neededTurn = TurnTurretTowards(angleToFace, car, carGunLR);
+	return hi;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1109,20 +1129,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	// SA code from CAutomobile::TankControl/FireTruckControl.
 	if (car->GetModelIndex() == MI_RHINO || car->GetModelIndex() == MI_FIRETRUCK) {
 
-		float &carGunLR = ((CAutomobile*)car)->m_fCarGunLR;
-		CVector hi = Multiply3x3(Front, car->GetMatrix());
-
-		// III/VC's firetruck turret angle is reversed
-		float angleToFace = (car->GetModelIndex() == MI_FIRETRUCK ? -hi.Heading() : hi.Heading());
-
-		if (angleToFace <= carGunLR + PI) {
-			if (angleToFace < carGunLR - PI)
-				angleToFace = angleToFace + TWOPI;
-		} else {
-			angleToFace = angleToFace - TWOPI;
-		}
-
-		float neededTurn = TurnTurretTowards(angleToFace, car, carGunLR);
+		CVector hi = TurnTurretWithCam(this, car);
 
 		// Because firetruk turret also has Y movement
 		if (car->GetModelIndex() == MI_FIRETRUCK) {
