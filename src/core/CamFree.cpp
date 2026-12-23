@@ -602,6 +602,16 @@ TurnOutOfGarage(CCam *cam)
 	cam->Beta = invHeading + PI;
 }
 
+static void
+RaiseCarCamTarget(CVector &TargetCoors, float radiusToStayOutside, float &newDistance, float &zoomModeAlphaOffset)
+{
+	if (radiusToStayOutside > 0.0f) {
+		TargetCoors.z += radiusToStayOutside;
+		newDistance += radiusToStayOutside;
+		zoomModeAlphaOffset += 0.3f / newDistance * radiusToStayOutside;
+	}
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -687,11 +697,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	if (!isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE) {
 		float radiusToStayOutside = colMaxZ * CARCAM_SET[camSetArrPos][0] - CARCAM_SET[camSetArrPos][2];
-		if (radiusToStayOutside > 0.0f) {
-			TargetCoors.z += radiusToStayOutside;
-			newDistance += radiusToStayOutside;
-			zoomModeAlphaOffset += 0.3f / newDistance * radiusToStayOutside;
-		}
+		RaiseCarCamTarget(TargetCoors, radiusToStayOutside, newDistance, zoomModeAlphaOffset);
 	} else {
 		// 0.6f = fTestShiftHeliCamTarget
 		TargetCoors += 0.6f * car->GetUp() * colMaxZ;
