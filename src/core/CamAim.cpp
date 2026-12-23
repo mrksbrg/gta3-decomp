@@ -233,9 +233,7 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 	Source.y -= 0.19f * Sin(m_fInitialPlayerOrientation);
 #endif
 
-	TargetCoors.x = 3.0f * Cos(Alpha) * Cos(Beta) + Source.x;
-	TargetCoors.y = 3.0f * Cos(Alpha) * Sin(Beta) + Source.y;
-	TargetCoors.z = 3.0f * Sin(Alpha) + Source.z;
+	FindAimTarget(this, TargetCoors);
 	Front = TargetCoors - Source;
 	Front.Normalise();
 	Source += Front*0.4f;
