@@ -483,6 +483,12 @@ IsAlreadyLeavingCar(CPed *ped)
 	return ped->m_nPedState == PED_EXIT_CAR || ped->m_nPedState == PED_DRAG_FROM_CAR;
 }
 
+static bool
+CanUseExitDoor(CPed *ped, CVehicle *veh, bool someoneExitsFromOurExitDoor)
+{
+	return !someoneExitsFromOurExitDoor || ped->m_nPedType == PEDTYPE_COP && veh->bIsBus;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -559,7 +565,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		RestorePreviousObjective();
 		return;
 	}
-	if (!someoneExitsFromOurExitDoor || m_nPedType == PEDTYPE_COP && veh->bIsBus) {
+	if (CanUseExitDoor(this, veh, someoneExitsFromOurExitDoor)) {
 		// Again, unused...
 		// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
 		bool thereIsRoom = veh->IsRoomForPedToLeaveCar(optedDoorNode, nil);
