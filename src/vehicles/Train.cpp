@@ -690,6 +690,25 @@ IsCameraNearElTrain()
 		TheCamera.GetPosition().y > -1000.0f && TheCamera.GetPosition().y < 500.0f;
 }
 
+static void
+MoveElTrain(int i, int j, float deltaT)
+{
+	switch(aLineBits[j].type){
+	case 0:	// standing still
+		EngineTrackPosition[i] = aLineBits[j].position;
+		EngineTrackSpeed[i] = 0.0f;
+		break;
+	case 1:	// moving with constant speed
+		EngineTrackPosition[i] = aLineBits[j].position + aLineBits[j].speed*deltaT;
+		EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000) * aLineBits[j].speed;
+		break;
+	case 2:	// accelerating/braking
+		EngineTrackPosition[i] = aLineBits[j].position + (aLineBits[j].speed + aLineBits[j].acceleration*deltaT)*deltaT;
+		EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000)*aLineBits[j].speed + 2.0f*aLineBits[j].acceleration*deltaT;
+		break;
+	}
+}
+
 void
 CTrain::UpdateTrains(void)
 {
@@ -707,20 +726,7 @@ CTrain::UpdateTrains(void)
 			for(j = 0; t > aLineBits[j+1].time; j++);
 
 			deltaT = t - aLineBits[j].time;
-			switch(aLineBits[j].type){
-			case 0:	// standing still
-				EngineTrackPosition[i] = aLineBits[j].position;
-				EngineTrackSpeed[i] = 0.0f;
-				break;
-			case 1:	// moving with constant speed
-				EngineTrackPosition[i] = aLineBits[j].position + aLineBits[j].speed*deltaT;
-				EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000) * aLineBits[j].speed;
-				break;
-			case 2:	// accelerating/braking
-				EngineTrackPosition[i] = aLineBits[j].position + (aLineBits[j].speed + aLineBits[j].acceleration*deltaT)*deltaT;
-				EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000)*aLineBits[j].speed + 2.0f*aLineBits[j].acceleration*deltaT;
-				break;
-			}
+			MoveElTrain(i, j, deltaT);
 
 			// time offset for each train
 			time += 0x20000/2;
