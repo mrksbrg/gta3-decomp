@@ -63,14 +63,20 @@ RemoveVehiclesObjectsAndFires(const CVector &pos, float radius)
 	gFireManager.ExtinguishPoint(pos, radius);
 }
 
+static bool
+ShouldRemovePed(CPed *pPed, const CVector &pos, float radius)
+{
+	return pPed && !pPed->IsPlayer() && pPed->CanBeDeleted() &&
+		CVector2D(pPed->GetPosition() - pos).MagnitudeSqr() < SQR(radius);
+}
+
 void
 CWorld::ClearExcitingStuffFromArea(const CVector &pos, float radius, bool bRemoveProjectilesAndTidyUpShadows)
 {
 	CPedPool *pedPool = CPools::GetPedPool();
 	for(int32 i = 0; i < pedPool->GetSize(); i++) {
 		CPed *pPed = pedPool->GetSlot(i);
-		if(pPed && !pPed->IsPlayer() && pPed->CanBeDeleted() &&
-		   CVector2D(pPed->GetPosition() - pos).MagnitudeSqr() < SQR(radius)) {
+		if(ShouldRemovePed(pPed, pos, radius)) {
 			CPopulation::RemovePed(pPed);
 		}
 	}
