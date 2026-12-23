@@ -229,46 +229,41 @@ IsJustBeforeLight(float dist, int8 direction, float range)
 	return false;
 }
 
+static bool
+MustStopForLightAt(int node, int32 routeNode, bool alwaysStop)
+{
+	int type = ThePaths.m_carPathLinks[node].trafficLightType;
+	return type && IsLightOnRoute(node, type, routeNode) && IsStopNeeded(type, alwaysStop);
+}
+
 bool
 CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 {
-	int node, type;
+	int node;
 
 	node = vehicle->AutoPilot.m_nNextPathNodeInfo;
-	type = ThePaths.m_carPathLinks[node].trafficLightType;
-	if(type){
-		if(IsLightOnRoute(node, type, vehicle->AutoPilot.m_nNextRouteNode))
-			if(IsStopNeeded(type, alwaysStop)){
-				float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-						ThePaths.m_carPathLinks[node].GetDirection());
-				if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nNextDirection, 8.0f))
-					return true;
-			}
+	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nNextRouteNode, alwaysStop)){
+		float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
+				ThePaths.m_carPathLinks[node].GetDirection());
+		if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nNextDirection, 8.0f))
+			return true;
 	}
 
 	node = vehicle->AutoPilot.m_nCurrentPathNodeInfo;
-	type = ThePaths.m_carPathLinks[node].trafficLightType;
-	if(type){
-		if(IsLightOnRoute(node, type, vehicle->AutoPilot.m_nCurrentRouteNode))
-			if(IsStopNeeded(type, alwaysStop)){
-				float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-						ThePaths.m_carPathLinks[node].GetDirection());
-				if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nCurrentDirection, 8.0f))
-					return true;
-			}
+	if(MustStopForLightAt(node, vehicle->AutoPilot.m_nCurrentRouteNode, alwaysStop)){
+		float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
+				ThePaths.m_carPathLinks[node].GetDirection());
+		if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nCurrentDirection, 8.0f))
+			return true;
 	}
 
 	if(vehicle->GetStatus() == STATUS_PHYSICS){
 		node = vehicle->AutoPilot.m_nPreviousPathNodeInfo;
-		type = ThePaths.m_carPathLinks[node].trafficLightType;
-		if(type){
-			if(IsLightOnRoute(node, type, vehicle->AutoPilot.m_nPrevRouteNode))
-				if(IsStopNeeded(type, alwaysStop)){
-					float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
-							ThePaths.m_carPathLinks[node].GetDirection());
-					if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nPreviousDirection, 6.0f))
-						return true;
-				}
+		if(MustStopForLightAt(node, vehicle->AutoPilot.m_nPrevRouteNode, alwaysStop)){
+			float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
+					ThePaths.m_carPathLinks[node].GetDirection());
+			if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nPreviousDirection, 6.0f))
+				return true;
 		}
 	}
 
