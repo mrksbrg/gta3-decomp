@@ -37,4 +37,4 @@ lap1-035,src/core/SurfaceTable.cpp,function CSurfaceTable::Initialise,2026-12-23
 lap1-036,src/core/Timer.cpp,function CTimer::Update,2026-12-23 16:35,dfe069a269,8.45,1,2026-12-23 16:35,98afec8e90,9.24,kept
 lap1-037,src/core/CdStream_win.cpp,function CdStreamGetStatus,2026-12-23 16:35,2a02a57b49,8.35,1,2026-12-23 16:36,2776bee09c,8.48,kept
 lap1-038,src/core/CdStream_win.cpp,function CdStreamRead,2026-12-23 16:36,017b8d9c2b,8.48,2,2026-12-23 16:36,affde58aad,8.51,kept
-lap1-039,src/core/Zones.cpp,function CTheZones::SetZonePedInfo,2026-12-23 16:36,48c3e7df56,7.84,,,,,open
+lap1-039,src/core/Zones.cpp,function CTheZones::SetZonePedInfo,2026-12-23 16:36,48c3e7df56,7.84,1,2026-12-23 16:36,91fe24fc1f,8.12,kept
