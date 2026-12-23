@@ -5499,6 +5499,12 @@ IsSeekingInAHurry(CPed *ped)
 	return ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS || ped->m_objective == OBJECTIVE_RUN_TO_AREA || ped->bIsRunning;
 }
 
+static bool
+ShouldStandStill(CPed *ped)
+{
+	return (ped->m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION || ped->m_pedInObjective->m_nMoveState == PEDMOVE_STILL) && ped->m_nMoveState != PEDMOVE_STILL;
+}
+
 bool
 CPed::Seek(void)
 {
@@ -5631,7 +5637,7 @@ CPed::Seek(void)
 		return false;
 	}
 
-	if ((m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION || m_pedInObjective->m_nMoveState == PEDMOVE_STILL) && m_nMoveState != PEDMOVE_STILL) {
+	if (ShouldStandStill(this)) {
 		m_nPedStateTimer = 0;
 		m_actionX = 0;
 		m_actionY = 0;
