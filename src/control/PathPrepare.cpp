@@ -134,6 +134,17 @@ SetEastWestFlag(uint8 &objectFlags, float maxX, float maxY)
 }
 
 static void
+WarnAboutLanes(int i, int j)
+{
+	if(InfoForTileCars[i*12 + j].numLeftLanes < 0)
+		printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
+	if(InfoForTileCars[i*12 + j].numRightLanes < 0)
+		printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
+	if(InfoForTileCars[i*12 + j].numLeftLanes + InfoForTileCars[i*12 + j].numRightLanes <= 0)
+		printf("ILLEGAL BLOCK. NO LANES IN NODE (Obj:%d)\n", i);
+}
+
+static void
 CheckNumberOfLanes(void)
 {
 	int i, j;
@@ -142,12 +153,7 @@ CheckNumberOfLanes(void)
 		for(j = 0; j < 12; j++)
 			if(InfoForTileCars[i*12 + j].type == NodeTypeExtern){
 				// MIAMI has MI:%d here but no argument for it
-				if(InfoForTileCars[i*12 + j].numLeftLanes < 0)
-					printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
-				if(InfoForTileCars[i*12 + j].numRightLanes < 0)
-					printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
-				if(InfoForTileCars[i*12 + j].numLeftLanes + InfoForTileCars[i*12 + j].numRightLanes <= 0)
-					printf("ILLEGAL BLOCK. NO LANES IN NODE (Obj:%d)\n", i);
+				WarnAboutLanes(i, j);
 			}
 }
 
