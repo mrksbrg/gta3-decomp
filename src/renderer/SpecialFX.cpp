@@ -516,6 +516,30 @@ C3dMarkers::Render()
 	}
 }
 
+static void
+SetMarkerSizeAndAlpha(C3dMarker *pMarker, uint16 type, float dist, float size, uint8 a)
+{
+	if (type == MARKERTYPE_ARROW) {
+		if (dist < 25.0f) {
+			if (dist > 5.0f)
+				pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
+			else
+				pMarker->m_fStdSize = size - 0.3f * size;
+		} else {
+			pMarker->m_fStdSize = size;
+		}
+	} else if (type == MARKERTYPE_CYLINDER) {
+		if (dist < size + 12.0f) {
+			if (dist > size + 1.0f)
+				pMarker->m_Color.alpha = (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f) * (float)a;
+			else
+				pMarker->m_Color.alpha = (float)a * 0.3f;
+		} else {
+			pMarker->m_Color.alpha = a;
+		}
+	}
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
@@ -558,25 +582,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 
 	pMarker->m_fCameraRange = dist;
 	if (pMarker->m_nIdentifier == identifier && pMarker->m_nType == type) {
-		if (type == MARKERTYPE_ARROW) {
-			if (dist < 25.0f) {
-				if (dist > 5.0f)
-					pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
-				else
-					pMarker->m_fStdSize = size - 0.3f * size;
-			} else {
-				pMarker->m_fStdSize = size;
-			}
-		} else if (type == MARKERTYPE_CYLINDER) {
-			if (dist < size + 12.0f) {
-				if (dist > size + 1.0f)
-					pMarker->m_Color.alpha = (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f) * (float)a;
-				else
-					pMarker->m_Color.alpha = (float)a * 0.3f;
-			} else {
-				pMarker->m_Color.alpha = a;
-			}
-		}
+		SetMarkerSizeAndAlpha(pMarker, type, dist, size, a);
 		float someSin = Sin(TWOPI * (float)((pMarker->m_nPulsePeriod - 1) & (CTimer::GetTimeInMilliseconds() - pMarker->m_nStartTime)) / (float)pMarker->m_nPulsePeriod);
 		pMarker->m_fSize = pMarker->m_fStdSize - pulseFraction * pMarker->m_fStdSize * someSin;
 
@@ -614,25 +620,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 		pMarker->m_Matrix.GetPosition() = pos;
 	}
 	pMarker->m_Matrix.UpdateRW();
-	if (type == MARKERTYPE_ARROW) {
-		if (dist < 25.0f) {
-			if (dist > 5.0f)
-				pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
-			else
-				pMarker->m_fStdSize = size - 0.3f * size;
-		} else {
-			pMarker->m_fStdSize = size;
-		}
-	} else if (type == MARKERTYPE_CYLINDER) {
-		if (dist < size + 12.0f) {
-			if (dist > size + 1.0f)
-				pMarker->m_Color.alpha = (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f) * (float)a;
-			else
-				pMarker->m_Color.alpha = (float)a * 0.3f;
-		} else {
-			pMarker->m_Color.alpha = a;
-		}
-	}
+	SetMarkerSizeAndAlpha(pMarker, type, dist, size, a);
 	pMarker->m_bIsUsed = true;
 	return pMarker;
 }
