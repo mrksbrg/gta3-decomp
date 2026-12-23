@@ -650,6 +650,17 @@ AreAllBoatViewsClear(float Test1, float Test2, float Test3)
 	return Test2 != 0.0f && Test3 != 0.0f && Test1 != 0.0f;
 }
 
+static void
+PlaceCamBehindBoat(CCam *cam, const CVector &TargetCoors, float WaterLevel)
+{
+	float s = Sin(cam->Beta);
+	float c = Cos(cam->Beta);
+	cam->Source = TheCamera.CarZoomValueSmooth * CVector(-c, -s, 0.0f) +
+		(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
+		TargetCoors;
+	cam->Source.z = WaterLevel + TheCamera.CarZoomValueSmooth;
+}
+
 void
 CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -753,12 +764,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 		// inlined
 		WellBufferMe(TargetWhenChecksWereOn, &Beta, &BetaSpeed, 0.07f, 0.015f, true);
 
-		s = Sin(Beta);
-		c = Cos(Beta);
-		Source = TheCamera.CarZoomValueSmooth * CVector(-c, -s, 0.0f) +
-			(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
-			TargetCoors;
-		Source.z = WaterLevel + TheCamera.CarZoomValueSmooth;
+		PlaceCamBehindBoat(this, TargetCoors, WaterLevel);
 	}
 
 	if(TheCamera.CarZoomValueSmooth < 0.05f){
