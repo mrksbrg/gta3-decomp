@@ -708,6 +708,15 @@ MovesInSteps(CPhysical *physical, CPed *ped, float distSq)
 	return physical->IsPed() && (distSq >= sq(0.2f) || ped->IsPlayer());
 }
 
+static void
+RestoreState(CPhysical *physical, CPed *ped, CMatrix &savedMatrix, float savedTimeStep)
+{
+	if(HasPedJustLanded(physical, ped))
+		savedMatrix.GetPosition().z = physical->GetPosition().z;
+	physical->GetMatrix() = savedMatrix;
+	CTimer::SetTimeStep(savedTimeStep);
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -797,16 +806,10 @@ CPhysical::ProcessCollision(void)
 		ApplyTurnSpeed();
 		// TODO: get rid of copy paste?
 		if(CheckCollision()){
-			if(HasPedJustLanded(this, ped))
-				savedMatrix.GetPosition().z = GetPosition().z;
-			GetMatrix() = savedMatrix;
-			CTimer::SetTimeStep(savedTimeStep);
+			RestoreState(this, ped, savedMatrix, savedTimeStep);
 			return;
 		}
-		if(HasPedJustLanded(this, ped))
-			savedMatrix.GetPosition().z = GetPosition().z;
-		GetMatrix() = savedMatrix;
-		CTimer::SetTimeStep(savedTimeStep);
+		RestoreState(this, ped, savedMatrix, savedTimeStep);
 		ResetSuspension(this);
 	}
 	
