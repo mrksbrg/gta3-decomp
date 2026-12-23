@@ -423,3 +423,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CPlayerPed::PlayerControlSniper,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: FireFromShoulder is new; CPlayerPed::PlayerControlM16 differs; CPlayerPed::PlayerControlSniper differs; CPlayerPed::ProcessControl differs
 2026-12-23,,D,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CanBeTargeted is new; CPlayerPed::FindNextWeaponLockOnTarget differs; CPlayerPed::FindNextWeaponLockOnTarget is gone; CPlayerPed::FindWeaponLockOnTarget differs
 2026-12-23,,E,CPlayerPed::KeepAreaAroundPlayerClear,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPlayerPed::KeepAreaAroundPlayerClear,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,

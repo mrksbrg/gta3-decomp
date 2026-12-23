@@ -780,6 +780,27 @@ MakePedLeaveArea(CPlayerPed *player, CPed *nearPed)
 	}
 }
 
+static void
+MakeVehicleLeaveArea(CVehicle *veh, const CVector &playerPos)
+{
+	if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
+		if (veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != STATUS_PLAYER_DISABLED) {
+			if ((veh->GetPosition() - playerPos).MagnitudeSqr() > 25.0f) {
+				veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+				veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 5000;
+			} else {
+				if (DotProduct2D(playerPos - veh->GetPosition(), veh->GetForward()) > 0.0f)
+					veh->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+				else
+					veh->AutoPilot.m_nTempAction = TEMPACT_GOFORWARD;
+
+				veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+			}
+			CCarCtrl::PossiblyRemoveVehicle(veh);
+		}
+	}
+}
+
 void
 CPlayerPed::KeepAreaAroundPlayerClear(void)
 {
@@ -797,22 +818,7 @@ CPlayerPed::KeepAreaAroundPlayerClear(void)
 
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle *veh = (CVehicle*)vehicles[i];
-		if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
-			if (veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != STATUS_PLAYER_DISABLED) {
-				if ((veh->GetPosition() - playerPos).MagnitudeSqr() > 25.0f) {
-					veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-					veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 5000;
-				} else {
-					if (DotProduct2D(playerPos - veh->GetPosition(), veh->GetForward()) > 0.0f)
-						veh->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-					else
-						veh->AutoPilot.m_nTempAction = TEMPACT_GOFORWARD;
-
-					veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
-				}
-				CCarCtrl::PossiblyRemoveVehicle(veh);
-			}
-		}
+		MakeVehicleLeaveArea(veh, playerPos);
 	}
 }
 
