@@ -318,6 +318,14 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 	return false;
 }
 
+static bool
+IsSlowerThan(CPhysical *body, float minspeed)
+{
+	return Abs(body->m_vecMoveSpeed.x) < minspeed &&
+	          Abs(body->m_vecMoveSpeed.y) < minspeed &&
+	          Abs(body->m_vecMoveSpeed.z) < minspeed*2.0f;
+}
+
 bool
 CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
@@ -345,9 +353,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 			if((IsObject() || IsVehicle() && GetUp().z < -0.3f) &&
 #endif
 			   !bHasContacted &&
-			   Abs(m_vecMoveSpeed.x) < minspeed &&
-			   Abs(m_vecMoveSpeed.y) < minspeed &&
-			   Abs(m_vecMoveSpeed.z) < minspeed*2.0f)
+			   IsSlowerThan(this, minspeed))
 				e = -1.0f;
 			else
 				e = -(m_fElasticity + 1.0f);
