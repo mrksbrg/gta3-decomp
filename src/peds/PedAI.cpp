@@ -715,6 +715,13 @@ ChooseCoverPosition(CPed *ped, CVehicle *foundVeh)
 	return duckPos;
 }
 
+static bool
+CanTakeCoverAt(CPed *ped, CVector &duckPos)
+{
+	return CWorld::TestSphereAgainstWorld(duckPos, 0.5f, nil, true, true, true, false, false, false)
+		&& CWorld::GetIsLineOfSightClear(ped->GetPosition(), duckPos, 1, 0, 0, 1, 0, 0, 0);
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -750,8 +757,7 @@ CPed::DuckAndCover(void)
 		if (foundVeh) {
 			CVector duckPos = ChooseCoverPosition(this, foundVeh);
 
-			if (CWorld::TestSphereAgainstWorld(duckPos, 0.5f, nil, true, true, true, false, false, false)
-				&& CWorld::GetIsLineOfSightClear(GetPosition(), duckPos, 1, 0, 0, 1, 0, 0, 0)) {
+			if (CanTakeCoverAt(this, duckPos)) {
 				SetSeek(duckPos, 1.0f);
 				m_headingRate = 15.0f;
 				bIsRunning = true;
