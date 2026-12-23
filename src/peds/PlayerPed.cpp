@@ -340,12 +340,18 @@ CPlayerPed::KeepAreaAroundPlayerClear(void)
 	}
 }
 
+static bool
+HasNoSmallGun(CPlayerPed *player)
+{
+	return player->GetWeapon()->m_eWeaponType != WEAPONTYPE_COLT45 && player->GetWeapon()->m_eWeaponType != WEAPONTYPE_UZI;
+}
+
 static void
 ChooseAnimGroupOfWeapon(CPlayerPed *player, AssocGroupId &groupToSet)
 {
 	if (player->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT) {
 		groupToSet = ASSOCGRP_PLAYERBBBAT;
-	} else if (player->GetWeapon()->m_eWeaponType != WEAPONTYPE_COLT45 && player->GetWeapon()->m_eWeaponType != WEAPONTYPE_UZI) {
+	} else if (HasNoSmallGun(player)) {
 		if (!player->GetWeapon()->IsType2Handed()) {
 			groupToSet = ASSOCGRP_PLAYER;
 		} else {
