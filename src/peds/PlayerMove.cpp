@@ -143,6 +143,19 @@ StopSprintWhenTired(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc, C
 	}
 }
 
+static void
+DeleteRunStops(CPlayerPed *player, CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *curRunStopRAssoc)
+{
+	if (curRunStopAssoc) {
+		delete curRunStopAssoc;
+		player->RestoreHeadingRate();
+	}
+	if (curRunStopRAssoc) {
+		delete curRunStopRAssoc;
+		player->RestoreHeadingRate();
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -230,14 +243,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				curSprintAssoc = nil;
 				m_nMoveState = PEDMOVE_WALK;
 			}
-			if (curRunStopAssoc) {
-				delete curRunStopAssoc;
-				RestoreHeadingRate();
-			}
-			if (curRunStopRAssoc) {
-				delete curRunStopRAssoc;
-				RestoreHeadingRate();
-			}
+			DeleteRunStops(this, curRunStopAssoc, curRunStopRAssoc);
 			if (!curWalkAssoc) {
 				curWalkAssoc = CAnimManager::AddAnimation(GetClump(), m_animGroup, ANIM_STD_WALK);
 				curWalkAssoc->blendAmount = 0.0f;
