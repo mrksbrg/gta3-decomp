@@ -162,3 +162,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,ALDeviceList::FilterDevicesMaxVer,src/audio/oal/aldlist.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,cAudioManager::SetupCrimeReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: IsNorthEastOfVale is new; cAudioManager::PlaySuspectLastSeen differs; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is new
 2026-12-23,,P,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::ReportCrime,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
