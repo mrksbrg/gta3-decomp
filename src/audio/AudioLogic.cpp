@@ -898,6 +898,21 @@ IsGarageMoving(uint8 state)
 	return state == GS_OPENING || state == GS_CLOSING || state == GS_AFTERDROPOFF;
 }
 
+static void
+SetGarageDoorSample(cAudioManager *audio, uint32 i, uint8 j)
+{
+	if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
+		audio->m_sQueueSample.m_nSampleIndex = SFX_COL_CAR_PANEL_2;
+		audio->m_sQueueSample.m_nFrequency = 6735;
+	} else if (audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[j] == SOUND_GARAGE_DOOR_OPENED) {
+		audio->m_sQueueSample.m_nSampleIndex = SFX_COL_CAR_PANEL_2;
+		audio->m_sQueueSample.m_nFrequency = 22000;
+	} else {
+		audio->m_sQueueSample.m_nSampleIndex = SFX_COL_GARAGE_DOOR_1;
+		audio->m_sQueueSample.m_nFrequency = 18000;
+	}
+}
+
 void
 cAudioManager::ProcessGarages()
 {
@@ -987,16 +1002,7 @@ CheckGarageEvents:
 					CalculateDistance(distCalculated, distSquared);
 					m_sQueueSample.m_nVolume = ComputeVolume(GARAGES_DOOR_VOLUME, GARAGES_MAX_DIST, m_sQueueSample.m_fDistance);
 					if (m_sQueueSample.m_nVolume > 0) {
-						if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
-							m_sQueueSample.m_nSampleIndex = SFX_COL_CAR_PANEL_2;
-							m_sQueueSample.m_nFrequency = 6735;
-						} else if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[j] == SOUND_GARAGE_DOOR_OPENED) {
-							m_sQueueSample.m_nSampleIndex = SFX_COL_CAR_PANEL_2;
-							m_sQueueSample.m_nFrequency = 22000;
-						} else {
-							m_sQueueSample.m_nSampleIndex = SFX_COL_GARAGE_DOOR_1;
-							m_sQueueSample.m_nFrequency = 18000;
-						}
+						SetGarageDoorSample(this, i, j);
 						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 						m_sQueueSample.m_nPriority = 4;
 						SET_EMITTING_VOLUME(GARAGES_DOOR_VOLUME);
