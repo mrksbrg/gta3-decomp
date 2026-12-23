@@ -15,6 +15,17 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-23 22:36 NOT READY: campaign/mac-03 at 7812ee0a21a9b3c35467bde0eed1ecb04815c9a7 passed 91 of 91, but holds the commits to undo above or below this line
+- 2026-12-23 22:32 FAILED: undo 6ca626793a84336dcfc78e19f5089f4bb0881edb, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-23 22:32 FAILED: undo ee24a5c37262dad0e4c001e36e238193f5b9a8e1, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-23 22:32 FAILED: undo decda953d5025d3c0d352d4a27435760c85e5556, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-23 22:32 FAILED: undo 71804a388accb9bb8ba41eb706240d106faae800, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-23 22:32 FAILED: undo 7e2d993eeceef8deef51596a24f455a95a646ab6, refused: not the same code in src/control/Garages.cpp: CGarage::FindDoorsEntities differs
+- 2026-12-23 22:32 FAILED: undo 0b552def84584be62a22db6b6131510820c764f4, refused: not the same code in src/control/Garages.cpp: CGarage::TidyUpGarageClose differs; CGarages::Update differs
+- 2026-12-23 22:32 FAILED: undo fd5413bb7db7beefb2d4599187b89c8b10c164e2, refused: not the same code in src/control/Script.cpp: PassArgumentToNewScript is new; CRunningScript::ProcessCommands0To99 differs; CRunningScript::ProcessCommands0To99 is gone
+- 2026-12-23 22:32 FAILED: undo ec355a6c5f7ee4275788cc92d6e6877cfb2a2ee7, refused: not the same code in src/control/Script.cpp: CRunningScript::Process differs; CTheScripts::Process differs
+- 2026-12-23 22:32 FAILED: undo 5881027305a7c0a5e7354308f5e11d91a62ade82, refused: not the same code in src/control/Script.cpp: CTheScripts::Process differs; UpdateMissionCountersAndTexts is new
+- 2026-12-23 22:32 FAILED: undo baf56a3b09d5f4a90330b949ea4cecb76f5ab92c, refused: not the same code in src/control/Restart.cpp: CRestart::FindClosestPoliceRestartPoint differs; FindClosestPoliceStation is new
 - 2026-12-23 22:24 NOT READY: campaign/mac-03 at 84b5d586db34a2d34c89e3f40cd6947117f56559 passed 91 of 91, but holds the commits to undo above or below this line
 - 2026-12-23 22:20 FAILED: undo 6ca626793a84336dcfc78e19f5089f4bb0881edb, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
 - 2026-12-23 22:20 FAILED: undo ee24a5c37262dad0e4c001e36e238193f5b9a8e1, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
@@ -350,3 +361,7 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `ee24a5c37262dad0e4c001e36e238193f5b9a8e1` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
 | `6ca626793a84336dcfc78e19f5089f4bb0881edb` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..84b5d586db34a2d34c89e3f40cd6947117f56559` | 201 commits | all 91 runs, merged with 3d6b393726 | passed |
+| `e10ed91bcd80419e0a214f710ebead0ae46398d7` | refactor(Script2): split src/control/Script2Commands400.cpp off | identical code | passed |
+| `ef383ba174c3382b3f2ebcea468e44102548222d` | refactor(Script3): split src/control/Script3Commands600.cpp, src/control/Script3Commands700.cpp off | identical code | passed |
+| `7812ee0a21a9b3c35467bde0eed1ecb04815c9a7` | refactor(Script4): split src/control/Script4Commands900.cpp, src/control/Script4World.cpp off | identical code | passed |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..7812ee0a21a9b3c35467bde0eed1ecb04815c9a7` | 204 commits | all 91 runs, merged with master only | passed |
