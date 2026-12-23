@@ -616,14 +616,9 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(int32 button, int
 	}
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eControllerType type)
+static CControllerState *
+FindStateOfPad(int32 button, eControllerType type, bool &process)
 {
-	bool process = true;
-
-	if ((type == KEYBOARD || type == OPTIONAL_EXTRA) && button == rsNULL)
-		process = false;
-	if (type == JOYSTICK && button == 0)
-		process = false;
 	if (type == MOUSE && button == 0)
 		process = false;
 
@@ -643,6 +638,18 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eC
 		break;
 	default: break;
 	}
+	return state;
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eControllerType type)
+{
+	bool process = true;
+
+	if ((type == KEYBOARD || type == OPTIONAL_EXTRA) && button == rsNULL)
+		process = false;
+	if (type == JOYSTICK && button == 0)
+		process = false;
+	CControllerState *state = FindStateOfPad(button, type, process);
 
 	if (process)
 	{
