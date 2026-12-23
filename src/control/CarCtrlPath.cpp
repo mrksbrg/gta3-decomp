@@ -161,6 +161,30 @@ AdvanceToNextLink(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_nCurrentLane = pVehicle->AutoPilot.m_nNextLane;
 }
 
+static int
+PickRandomOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nextLink)
+{
+	CPathNode* pPrevPathNode = &ThePaths.m_pathNodes[prevNode];
+	CPathNode* pCurPathNode = &ThePaths.m_pathNodes[curNode];
+	bool goingAgainstOneWayRoad;
+	int attempt;
+	/* If we failed 15 times, then remove dead end and current lane limitations */
+	for (attempt = 0; attempt < ATTEMPTS_TO_FIND_NEXT_NODE; attempt++) {
+		if (attempt != 0) {
+			if (pVehicle->AutoPilot.m_nNextRouteNode != prevNode) {
+				CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
+				if (IsNodeOpenForCar(pNextPathNode, pPrevPathNode, pVehicle, goingAgainstOneWayRoad))
+					break;
+			}
+		}
+		nextLink = CGeneral::GetRandomNumber() % pCurPathNode->numLinks;
+		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
+		CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
+		goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
+	}
+	return attempt;
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -202,20 +226,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 		goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
 	}
 	if (attempt >= ATTEMPTS_TO_FIND_NEXT_NODE) {
-		/* If we failed 15 times, then remove dead end and current lane limitations */
-		for (attempt = 0; attempt < ATTEMPTS_TO_FIND_NEXT_NODE; attempt++) {
-			if (attempt != 0) {
-				if (pVehicle->AutoPilot.m_nNextRouteNode != prevNode) {
-					pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
-					if (IsNodeOpenForCar(pNextPathNode, pPrevPathNode, pVehicle, goingAgainstOneWayRoad))
-						break;
-				}
-			}
-			nextLink = CGeneral::GetRandomNumber() % totalLinks;
-			pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
-			pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
-			goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
-		}
+		attempt = PickRandomOpenNode(pVehicle, prevNode, curNode, nextLink);
 	}
 	if (attempt >= ATTEMPTS_TO_FIND_NEXT_NODE) {
 		PickFirstOpenNode(pVehicle, prevNode, curNode, nextLink);
