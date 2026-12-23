@@ -635,6 +635,12 @@ IsStayingInCar(CPlayerPed *player)
 	return player->m_nPedState == PED_DRIVING && player->m_objective != OBJECTIVE_LEAVE_CAR;
 }
 
+static bool
+IsDriverDoorOpen(CPlayerPed *player)
+{
+	return player->m_pMyVehicle->IsCar() && ((CAutomobile*)player->m_pMyVehicle)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) == DOOR_STATUS_SWINGING;
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -662,7 +668,7 @@ CPlayerPed::ProcessControl(void)
 		return;
 	}
 	if (IsStayingInCar(this)) {
-		if (m_pMyVehicle->IsCar() && ((CAutomobile*)m_pMyVehicle)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) == DOOR_STATUS_SWINGING) {
+		if (IsDriverDoorOpen(this)) {
 			CAnimBlendAssociation *rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS);
 
 			if (IsDoorBusy(this, rollDoorAssoc) || (rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS))) {
