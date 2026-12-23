@@ -106,3 +106,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CAutomobile::AddDamagedVehicleParticles,src/vehicles/CarDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CAutomobile::VehicleDamage,src/vehicles/CarDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CEntity::Add,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::SelectGunIfArmed,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
