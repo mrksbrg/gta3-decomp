@@ -28,6 +28,17 @@ LimitPedCamDist(CVector &Dist, float MinDist, float MaxDist)
 		Dist *= MaxDist/CamDist;
 }
 
+static void
+RotateBehindPlayer(CCam *cam)
+{
+	WellBufferMe(cam->m_fTargetBeta, &cam->Beta, &cam->BetaSpeed, 0.1f, 0.06f, true);
+	float DeltaBeta = cam->m_fTargetBeta - cam->Beta;
+	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+	if(Abs(DeltaBeta) < 0.06f)
+		cam->Rotating = false;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -140,12 +151,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	}
 
 	if(Rotating){
-		WellBufferMe(m_fTargetBeta, &Beta, &BetaSpeed, 0.1f, 0.06f, true);
-		float DeltaBeta = m_fTargetBeta - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(Abs(DeltaBeta) < 0.06f)
-			Rotating = false;
+		RotateBehindPlayer(this);
 	}
 
 
