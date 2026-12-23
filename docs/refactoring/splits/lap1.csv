@@ -23,3 +23,7 @@ src/core/CameraProcess.cpp,src/core/Camera.cpp,e0301a250d
 src/core/CameraTrain.cpp,src/core/Camera.cpp,e0301a250d
 src/core/CameraTransition.cpp,src/core/Camera.cpp,e0301a250d
 src/core/CameraView.cpp,src/core/Camera.cpp,e0301a250d
+src/core/FrontendController.cpp,src/core/Frontend.cpp,2efa80b0cd
+src/core/FrontendInput.cpp,src/core/Frontend.cpp,2efa80b0cd
+src/core/FrontendSettings.cpp,src/core/Frontend.cpp,2efa80b0cd
+src/core/FrontendStats.cpp,src/core/Frontend.cpp,2efa80b0cd
