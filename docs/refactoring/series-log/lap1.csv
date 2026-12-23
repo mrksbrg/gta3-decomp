@@ -90,3 +90,4 @@ lap1-088,src/skel/win/win.cpp,function CapturePad,2026-12-23 17:16,ec2a317927,1.
 lap1-089,src/core/Frontend.cpp,function CMenuManager::CheckCodesForControls,2026-12-23 17:36,a1470814e9,1.0258466026133053,3,2026-12-23 17:37,6762c93741,1.0308293865170357,kept
 lap1-090,src/core/Frontend.cpp,function CMenuManager::ProcessButtonPresses,2026-12-23 17:39,5ebb66665b,1.0308293865170357,3,2026-12-23 17:41,ca24124c98,1.0330818242013746,kept
 lap1-091,src/core/MenuScreensCustom.cpp,function MultiSamplingButtonPress,2026-12-23 17:45,e1ff46a62d,7.59,1,2026-12-23 17:46,97b26b163b,7.65,kept
+lap1-092,src/core/User.cpp,function CPlaceName::Process,2026-12-23 17:47,a52890129a,9.09,,,,,open
