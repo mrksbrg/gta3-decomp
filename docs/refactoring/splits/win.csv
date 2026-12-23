@@ -1,2 +1,3 @@
 new_file,original,before
 src/peds/PedProcess.cpp,src/peds/Ped.cpp,7dce81d639
+src/peds/PedWait.cpp,src/peds/Ped.cpp,79b0e32f73
