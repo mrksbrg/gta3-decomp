@@ -156,6 +156,13 @@ CRubbish::Render(void)
 	POP_RENDERGROUP();
 }
 
+static bool
+IsSheetBehindCar(bool movingForward, float distFwd, const CVector2D &size)
+{
+	return movingForward && distFwd < -0.5f*size.y && distFwd > -1.5f*size.y ||
+	       !movingForward && distFwd > 0.5f*size.y && distFwd < 1.5f*size.y;
+}
+
 void
 CRubbish::StirUp(CVehicle *veh)
 {
@@ -181,8 +188,7 @@ CRubbish::StirUp(CVehicle *veh)
 		float distFwd = DotProduct2D(carToSheet, veh->GetForward());
 
 		// sheet has to be a bit behind car
-		if(movingForward && distFwd < -0.5f*size.y && distFwd > -1.5f*size.y ||
-		   !movingForward && distFwd > 0.5f*size.y && distFwd < 1.5f*size.y){
+		if(IsSheetBehindCar(movingForward, distFwd, size)){
 			float distSide = Abs(DotProduct2D(carToSheet, veh->GetRight()));
 			if(distSide < 1.5*size.x){
 				// Check with higher speed for sheet directly behind car
