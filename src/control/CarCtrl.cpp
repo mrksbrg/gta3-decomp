@@ -107,6 +107,18 @@ CCarCtrl::GenerateRandomCars()
 		GenerateEmergencyServicesCar();
 }
 
+static bool
+ShouldSpawnPoliceCar(CWanted* pWanted)
+{
+	/* Last pWanted->GetWantedLevel() > 1 is unnecessary but I added it for better readability. */
+	/* Wouldn't be surprised it was there originally but was optimized out. */
+	return pWanted->GetWantedLevel() > 1 && CCarCtrl::NumLawEnforcerCars < pWanted->m_MaximumLawEnforcerVehicles &&
+		pWanted->m_CurrentCops < pWanted->m_MaxCops && (
+			pWanted->GetWantedLevel() > 3 ||
+			pWanted->GetWantedLevel() > 2 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeLawEnforcerCreated + 5000 ||
+			pWanted->GetWantedLevel() > 1 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeLawEnforcerCreated + 8000);
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -124,13 +136,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
 	int carClass;
 	int carModel;
-	if (pWanted->GetWantedLevel() > 1 && NumLawEnforcerCars < pWanted->m_MaximumLawEnforcerVehicles &&
-		pWanted->m_CurrentCops < pWanted->m_MaxCops && (
-			pWanted->GetWantedLevel() > 3 ||
-			pWanted->GetWantedLevel() > 2 && CTimer::GetTimeInMilliseconds() > LastTimeLawEnforcerCreated + 5000 ||
-			pWanted->GetWantedLevel() > 1 && CTimer::GetTimeInMilliseconds() > LastTimeLawEnforcerCreated + 8000)) {
-		/* Last pWanted->GetWantedLevel() > 1 is unnecessary but I added it for better readability. */
-		/* Wouldn't be surprised it was there originally but was optimized out. */
+	if (ShouldSpawnPoliceCar(pWanted)) {
 		carClass = COPS;
 		carModel = ChoosePoliceCarModel();
 	}else{
