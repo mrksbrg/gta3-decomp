@@ -1575,6 +1575,17 @@ CFileLoader::LoadScene(const char *filename)
 	debug("Finished loading IPL\n");
 }
 
+static void
+SetBuildingFlags(CEntity *entity, CSimpleModelInfo *mi)
+{
+	if(mi->IsSimple()){
+		if(mi->m_isBigBuilding)
+			entity->SetupBigBuilding();
+		if(mi->m_isSubway)
+			entity->bIsSubway = true;
+	}
+}
+
 void
 CFileLoader::LoadObjectInstance(const char *line)
 {
@@ -1611,12 +1622,7 @@ CFileLoader::LoadObjectInstance(const char *line)
 		entity->SetModelIndexNoCreate(id);
 		entity->GetMatrix() = CMatrix(xform);
 		entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
-		if(mi->IsSimple()){
-			if(mi->m_isBigBuilding)
-				entity->SetupBigBuilding();
-			if(mi->m_isSubway)
-				entity->bIsSubway = true;
-		}
+		SetBuildingFlags(entity, mi);
 		if(mi->GetLargestLodDistance() < 2.0f)
 			entity->bIsVisible = false;
 		CWorld::Add(entity);
