@@ -179,6 +179,12 @@ CWorld::ProcessLineOfSightSector(CSector &sector, const CColLine &line, CColPoin
 		return false;
 }
 
+static bool
+CanLineHitPed(bool deadPeds, CEntity *e)
+{
+	return e->bUsesCollision || deadPeds && ((CPed *)e)->m_nPedState == PED_DEAD;
+}
+
 bool
 CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist,
                                      CEntity *&entity, bool ignoreSeeThrough, bool ignoreSomeObjects)
@@ -199,7 +205,7 @@ CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColP
 			e->m_scanCode = GetCurrentScanCode();
 
 			if(e->IsPed()) {
-				if(e->bUsesCollision || deadPeds && ((CPed *)e)->m_nPedState == PED_DEAD) {
+				if(CanLineHitPed(deadPeds, e)) {
 #ifdef PED_SKIN
 					if(IsClumpSkinned(e->GetClump()))
 						colmodel = ((CPedModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex()))->AnimatePedColModelSkinned(e->GetClump());
