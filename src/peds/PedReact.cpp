@@ -96,10 +96,16 @@ StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
 }
 
 static bool
+IsNewThreatFromPlayer(CPed *ped, CPed *pedWithGun)
+{
+	return pedWithGun->IsPlayer() && ped->m_fleeFrom != pedWithGun;
+}
+
+static bool
 CanReactToGun(CPed *ped, CPed *pedWithGun)
 {
 	return (ped->m_nPedState != PED_ATTACK || ped->GetWeapon()->IsTypeMelee())
-		&& (ped->m_nPedState != PED_FLEE_ENTITY || pedWithGun->IsPlayer() && ped->m_fleeFrom != pedWithGun);
+		&& (ped->m_nPedState != PED_FLEE_ENTITY || IsNewThreatFromPlayer(ped, pedWithGun));
 }
 
 static bool
