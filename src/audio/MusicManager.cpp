@@ -481,13 +481,19 @@ ChooseFirstStation(cMusicManager *manager)
 }
 
 static void
+KeepStationOfScript(cMusicManager *manager)
+{
+	if (manager->m_bRadioSetByScript) {
+		manager->m_bRadioSetByScript = FALSE;
+		FindPlayerVehicle()->m_nRadioStation = manager->m_nNextTrack;
+	}
+}
+
+static void
 StartRadioInCar(cMusicManager *manager)
 {
 	if (manager->ChangeRadioChannel()) {
-		if (manager->m_bRadioSetByScript) {
-			manager->m_bRadioSetByScript = FALSE;
-			FindPlayerVehicle()->m_nRadioStation = manager->m_nNextTrack;
-		}
+		KeepStationOfScript(manager);
 	} else {
 		manager->m_bPlayerInCar = FALSE;
 		manager->m_nNextTrack = NO_TRACK;
