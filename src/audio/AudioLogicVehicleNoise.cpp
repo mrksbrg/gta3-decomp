@@ -155,47 +155,52 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 	uint8 Vol;
 	float velocityChange;
 
-	if (params.m_fDistance < SQR(MODEL_CAR_ENGINE_MAX_DIST)) {
-		automobile = (CAutomobile *)params.m_pVehicle;
-		if (automobile->bEngineOn) {
-			if (automobile->m_nWheelsOnGround > 0)
-				velocityChange = Abs(params.m_fVelocityChange);
-			else {
-				if (automobile->m_nDriveWheelsOnGround > 0)
-					automobile->m_fGasPedalAudio *= 0.4f;
-				velocityChange = automobile->m_fGasPedalAudio * params.m_pTransmission->fMaxVelocity;
-			}
-			if (velocityChange > 0.001f) {
-				allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
-				if (velocityChange < allowedVelocity)
-					Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
-				else
-					Vol = MODEL_CAR_ENGINE_VOLUME;
-				if (Vol > 0) {
-					CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-					m_sQueueSample.m_nVolume = ComputeVolume(Vol, MODEL_CAR_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-					if (m_sQueueSample.m_nVolume > 0) {
-						m_sQueueSample.m_nCounter = 2;
-						m_sQueueSample.m_nSampleIndex = SFX_REMOTE_CONTROLLED_CAR;
-						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-						m_sQueueSample.m_bIs2D = FALSE;
-						m_sQueueSample.m_nPriority = 1;
-						m_sQueueSample.m_nFrequency = (11025 * velocityChange / params.m_pTransmission->fMaxVelocity + 11025);
-						m_sQueueSample.m_nLoopCount = 0;
-						SET_EMITTING_VOLUME(Vol);
-						SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-						m_sQueueSample.m_fSpeedMultiplier = 3.0f;
-						m_sQueueSample.m_MaxDistance = MODEL_CAR_ENGINE_MAX_DIST;
-						m_sQueueSample.m_bStatic = FALSE;
-						m_sQueueSample.m_nFramesToPlay = 3;
-						m_sQueueSample.m_bReverb = TRUE;
-						SET_SOUND_REFLECTION(FALSE);
-						AddSampleToRequestedQueue();
-					}
-				}
-			}
-		}
+	if (!(params.m_fDistance < SQR(MODEL_CAR_ENGINE_MAX_DIST)))
+		return;
+
+	automobile = (CAutomobile *)params.m_pVehicle;
+	if (!automobile->bEngineOn)
+		return;
+
+	if (automobile->m_nWheelsOnGround > 0)
+		velocityChange = Abs(params.m_fVelocityChange);
+	else {
+		if (automobile->m_nDriveWheelsOnGround > 0)
+			automobile->m_fGasPedalAudio *= 0.4f;
+		velocityChange = automobile->m_fGasPedalAudio * params.m_pTransmission->fMaxVelocity;
 	}
+	if (!(velocityChange > 0.001f))
+		return;
+
+	allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
+	if (velocityChange < allowedVelocity)
+		Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
+	else
+		Vol = MODEL_CAR_ENGINE_VOLUME;
+	if (!(Vol > 0))
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, MODEL_CAR_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = 2;
+	m_sQueueSample.m_nSampleIndex = SFX_REMOTE_CONTROLLED_CAR;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 1;
+	m_sQueueSample.m_nFrequency = (11025 * velocityChange / params.m_pTransmission->fMaxVelocity + 11025);
+	m_sQueueSample.m_nLoopCount = 0;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+	m_sQueueSample.m_MaxDistance = MODEL_CAR_ENGINE_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_nFramesToPlay = 3;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 }
 
 bool8
