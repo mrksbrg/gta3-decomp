@@ -287,38 +287,9 @@ void CParticle::ReloadConfig()
 	}
 }
 
-void CParticle::Initialise()
+static void
+LoadParticleTextureSequences(void)
 {
-	ReloadConfig();
-
-	CParticleObject::Initialise();
-
-	float randVal = -1.0f;
-	for ( int32 i = 0; i < RAND_TABLE_SIZE; i++ )
-	{
-		ms_afRandTable[i] = randVal;
-		randVal += 0.1f;
-	}
-	
-	for ( int32 i = 0; i < SIN_COS_TABLE_SIZE; i++ )
-	{		
-		float angle = DEGTORAD(float(i) * float(360.0f / SIN_COS_TABLE_SIZE));
-
-		m_SinTable[i] = ::Sin(angle);
-		m_CosTable[i] = ::Cos(angle);
-	}
-	
-	int32 slot = CTxdStore::FindTxdSlot("particle");
-
-	CTxdStore::PushCurrentTxd();
-	CTxdStore::SetCurrentTxd(slot);
-	
-	for ( int32 i = 0; i < MAX_SMOKE_FILES; i++ )
-	{
-		gpSmokeTex[i] = RwTextureRead(SmokeFiles[i], nil);
-		gpSmokeRaster[i] = RwTextureGetRaster(gpSmokeTex[i]);
-	}
-	
 	for ( int32 i = 0; i < MAX_SMOKE2_FILES; i++ )
 	{
 		gpSmoke2Tex[i] = RwTextureRead(Smoke2Files[i], nil);
@@ -360,6 +331,41 @@ void CParticle::Initialise()
 		gpRainDropTex[i] = RwTextureRead(RaindropFiles[i], nil);
 		gpRainDropRaster[i] = RwTextureGetRaster(gpRainDropTex[i]);
 	}
+}
+
+void CParticle::Initialise()
+{
+	ReloadConfig();
+
+	CParticleObject::Initialise();
+
+	float randVal = -1.0f;
+	for ( int32 i = 0; i < RAND_TABLE_SIZE; i++ )
+	{
+		ms_afRandTable[i] = randVal;
+		randVal += 0.1f;
+	}
+	
+	for ( int32 i = 0; i < SIN_COS_TABLE_SIZE; i++ )
+	{		
+		float angle = DEGTORAD(float(i) * float(360.0f / SIN_COS_TABLE_SIZE));
+
+		m_SinTable[i] = ::Sin(angle);
+		m_CosTable[i] = ::Cos(angle);
+	}
+	
+	int32 slot = CTxdStore::FindTxdSlot("particle");
+
+	CTxdStore::PushCurrentTxd();
+	CTxdStore::SetCurrentTxd(slot);
+	
+	for ( int32 i = 0; i < MAX_SMOKE_FILES; i++ )
+	{
+		gpSmokeTex[i] = RwTextureRead(SmokeFiles[i], nil);
+		gpSmokeRaster[i] = RwTextureGetRaster(gpSmokeTex[i]);
+	}
+	
+	LoadParticleTextureSequences();
 	
 	for ( int32 i = 0; i < MAX_RAINSPLASHUP_FILES; i++ )
 	{
