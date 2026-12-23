@@ -800,6 +800,12 @@ CanTakeCoverAt(CPed *ped, CVector &duckPos)
 		&& CWorld::GetIsLineOfSightClear(ped->GetPosition(), duckPos, 1, 0, 0, 1, 0, 0, 0);
 }
 
+static bool
+IsSeekingVehicle(CPed *ped)
+{
+	return ped->m_pSeekTarget && ped->m_pSeekTarget->IsVehicle();
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -820,7 +826,7 @@ CPed::DuckAndCover(void)
 			bDuckAndCover = false;
 			m_headingRate = 10.0f;
 			m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(20000,30000);
-			if (m_pSeekTarget && m_pSeekTarget->IsVehicle())
+			if (IsSeekingVehicle(this))
 				((CVehicle*)m_pSeekTarget)->m_numPedsUseItAsCover--;
 		}
 		return false;
@@ -866,7 +872,7 @@ CPed::DuckAndCover(void)
 	bKindaStayInSamePlace = true;
 	bDuckAndCover = false;
 	m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-	if (m_pSeekTarget && m_pSeekTarget->IsVehicle())
+	if (IsSeekingVehicle(this))
 		((CVehicle*)m_pSeekTarget)->m_numPedsUseItAsCover++;
 	
 	SetIdle();
