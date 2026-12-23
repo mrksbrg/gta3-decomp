@@ -193,34 +193,35 @@ cAudioManager::ProcessJumboDecel(CPlane *plane)
 bool8
 cAudioManager::SetupJumboTaxiSound(uint8 vol)
 {
-	if (m_sQueueSample.m_fDistance < JUMBO_ENGINE_SOUND_MAX_DIST) {
-		uint8 Vol = (vol >> 1) + ((vol >> 1) * m_sQueueSample.m_fDistance / JUMBO_ENGINE_SOUND_MAX_DIST);
+	if (!(m_sQueueSample.m_fDistance < JUMBO_ENGINE_SOUND_MAX_DIST))
+		return FALSE;
 
-		if (m_sQueueSample.m_fDistance / JUMBO_ENGINE_SOUND_MAX_DIST < 0.7f)
-			Vol -= Vol * gJumboVolOffsetPercentage / 100;
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, JUMBO_ENGINE_SOUND_MAX_DIST, m_sQueueSample.m_fDistance);
+	uint8 Vol = (vol >> 1) + ((vol >> 1) * m_sQueueSample.m_fDistance / JUMBO_ENGINE_SOUND_MAX_DIST);
 
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nCounter = 1;
-			m_sQueueSample.m_nSampleIndex = SFX_JUMBO_TAXI;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 1;
-			m_sQueueSample.m_nFrequency = GetJumboTaxiFreq();
-			m_sQueueSample.m_nLoopCount = 0;
-			SET_EMITTING_VOLUME(Vol);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-			m_sQueueSample.m_MaxDistance = JUMBO_ENGINE_SOUND_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_nFramesToPlay = 4;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
+	if (m_sQueueSample.m_fDistance / JUMBO_ENGINE_SOUND_MAX_DIST < 0.7f)
+		Vol -= Vol * gJumboVolOffsetPercentage / 100;
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, JUMBO_ENGINE_SOUND_MAX_DIST, m_sQueueSample.m_fDistance);
+
+	if (!(m_sQueueSample.m_nVolume > 0))
 		return TRUE;
-	}
-	return FALSE;
+
+	m_sQueueSample.m_nCounter = 1;
+	m_sQueueSample.m_nSampleIndex = SFX_JUMBO_TAXI;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 1;
+	m_sQueueSample.m_nFrequency = GetJumboTaxiFreq();
+	m_sQueueSample.m_nLoopCount = 0;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+	m_sQueueSample.m_MaxDistance = JUMBO_ENGINE_SOUND_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_nFramesToPlay = 4;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+	return TRUE;
 }
 
 bool8
