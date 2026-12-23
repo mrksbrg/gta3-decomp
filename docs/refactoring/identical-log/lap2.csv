@@ -842,3 +842,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CPathFind::PreparePathData,src/control/PathFind.cpp src/control/PathNodes.cpp src/control/PathPedRoute.cpp src/control/PathPrepare.cpp src/control/PathSwitch.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CPed::InflictDamage,src/peds/PedBodyParts.cpp src/peds/PedCollide.cpp src/peds/PedDamage.cpp src/peds/PedFight.cpp src/peds/PedFightHit.cpp src/peds/PedInvestigate.cpp src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CPhysical::ApplyCollision,src/entities/Physical.cpp src/entities/PhysicalCollision.cpp src/entities/PhysicalForces.cpp src/entities/PhysicalShift.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CWeapon::FireInstantHit,src/weapons/Weapon.cpp src/weapons/WeaponCar.cpp src/weapons/WeaponFirstPerson.cpp src/weapons/WeaponInstantHit.cpp src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,

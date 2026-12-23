@@ -12,3 +12,7 @@ src/peds/PedPointGun.cpp,src/peds/PedFight.cpp,1d9d0aaad6
 src/entities/PhysicalCollision.cpp,src/entities/Physical.cpp,1c5f39ab9a
 src/entities/PhysicalForces.cpp,src/entities/Physical.cpp,1c5f39ab9a
 src/entities/PhysicalShift.cpp,src/entities/Physical.cpp,1c5f39ab9a
+src/weapons/WeaponCar.cpp,src/weapons/Weapon.cpp,06bfea1eec
+src/weapons/WeaponFirstPerson.cpp,src/weapons/Weapon.cpp,06bfea1eec
+src/weapons/WeaponInstantHit.cpp,src/weapons/Weapon.cpp,06bfea1eec
+src/weapons/WeaponMelee.cpp,src/weapons/Weapon.cpp,06bfea1eec
