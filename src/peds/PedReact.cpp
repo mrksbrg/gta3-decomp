@@ -243,10 +243,16 @@ FaceOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 	}
 }
 
+static bool
+IsPlayerHitByPed(CPed *ped, CEntity *attacker)
+{
+	return ped->IsPlayer() && attacker->IsPed();
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
-	if (IsPlayer() && attacker->IsPed()) {
+	if (IsPlayerHitByPed(this, attacker)) {
 		InformMyGangOfAttack(attacker);
 		SetLookFlag(attacker, true);
 		SetLookTimer(700);
