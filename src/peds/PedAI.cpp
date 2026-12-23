@@ -2562,6 +2562,18 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 	return;
 }
 
+static bool
+HasMovementInput(CPad *pad)
+{
+	return pad->GetTarget()
+	       || pad->NewState.LeftStickX
+	       || pad->NewState.LeftStickY
+	       || pad->NewState.DPadUp
+	       || pad->NewState.DPadDown
+	       || pad->NewState.DPadLeft
+	       || pad->NewState.DPadRight;
+}
+
 void
 CPed::PedAnimPullPedOutCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -2608,13 +2620,7 @@ CPed::PedAnimPullPedOutCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 			if (!pad->ArePlayerControlsDisabled()) {
 
-				if (pad->GetTarget()
-					|| pad->NewState.LeftStickX
-					|| pad->NewState.LeftStickY
-					|| pad->NewState.DPadUp
-					|| pad->NewState.DPadDown
-					|| pad->NewState.DPadLeft
-					|| pad->NewState.DPadRight) {
+				if (HasMovementInput(pad)) {
 					ped->QuitEnteringCar();
 					ped->RestorePreviousObjective();
 					return;
