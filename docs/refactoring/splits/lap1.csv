@@ -1,6 +1,0 @@
-new_file,original,before
-src/core/StreamingConvert.cpp,src/core/Streaming.cpp,2c9b56e57b
-src/core/StreamingIslands.cpp,src/core/Streaming.cpp,2c9b56e57b
-src/core/StreamingLoad.cpp,src/core/Streaming.cpp,2c9b56e57b
-src/core/StreamingSectors.cpp,src/core/Streaming.cpp,2c9b56e57b
-src/core/StreamingTraffic.cpp,src/core/Streaming.cpp,2c9b56e57b
