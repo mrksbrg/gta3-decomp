@@ -28,7 +28,7 @@ version. All files were scored again
 `backlog.csv` lists the tasks, worst first within a phase. Its *owner* column says which
 lane may change a file. `python tools/refactoring/backlog.py status` measures progress.
 Files made by Recipe S need no row: `backlog.py` and `step.py` find them through
-`splits.csv` and give them the owner of the original (G005a, G005b, ...).
+`splits/<lane>.csv` and give them the owner of the original (G005a, G005b, ...).
 
 ## Working in parallel
 
@@ -105,7 +105,7 @@ of its flags; every comparison, also a refused one, is a row in `identical-log/<
 | `randoms.py` | functions where the compiler decides the order of random numbers |
 | `identical.py` | compares the compiled code before and after: the evidence for functions without tests |
 | `ready.py` | rewrites `ready-functions.csv` from the mutation results |
-| `splits.py` | files made by Recipe S: where the evidence for moved functions is (`splits.csv`) |
+| `splits.py` | files made by Recipe S: where the evidence for moved functions is (`splits/<lane>.csv`) |
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |
