@@ -317,6 +317,12 @@ IsFrontWheel(uint8 i)
 	return i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT;
 }
 
+static bool
+IsRearWheel(uint8 i)
+{
+	return i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT;
+}
+
 bool8
 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 {
@@ -349,7 +355,7 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
 			break;
 		case 'R':
-			if (i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
+			if (IsRearWheel(i))
 				newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
 			else
 				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
