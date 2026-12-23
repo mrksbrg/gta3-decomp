@@ -1439,6 +1439,16 @@ CFileLoader::LoadCarPathNode(const char *line, int id, int node)
 }
 
 
+static void
+ReadQuotedName(const char *&line, char *name)
+{
+	while(*line++ != '"');
+	char *p = name;
+	while(*line != '"') *p++ = *line++;
+	*p = '\0';
+	line++;
+}
+
 void
 CFileLoader::Load2dEffect(const char *line)
 {
@@ -1448,7 +1458,6 @@ CFileLoader::Load2dEffect(const char *line)
 	int shadowIntens, lightType, roadReflection, flare, flags, probability;
 	CBaseModelInfo *mi;
 	C2dEffect *effect;
-	char *p;
 
 	sscanf(line, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &r, &g, &b, &a, &type);
 
@@ -1464,17 +1473,9 @@ CFileLoader::Load2dEffect(const char *line)
 
 	switch(effect->type){
 	case EFFECT_LIGHT:
-		while(*line++ != '"');
-		p = corona;
-		while(*line != '"') *p++ = *line++;
-		*p = '\0';
-		line++;
+		ReadQuotedName(line, corona);
 
-		while(*line++ != '"');
-		p = shadow;
-		while(*line != '"') *p++ = *line++;
-		*p = '\0';
-		line++;
+		ReadQuotedName(line, shadow);
 
 		sscanf(line, "%f %f %f %f %d %d %d %d %d",
 			&effect->light.dist,

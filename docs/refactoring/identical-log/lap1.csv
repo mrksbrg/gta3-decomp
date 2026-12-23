@@ -229,3 +229,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CFileLoader::LoadCollisionModel,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CFileLoader::LoadCollisionModel,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CFileLoader::LoadCollisionModel,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CFileLoader::Load2dEffect,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
