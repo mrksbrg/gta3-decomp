@@ -93,6 +93,20 @@ IsJustUnderWater(const CVector &posGround, float &waterLevel)
 		&& waterLevel - 6.0f < posGround.z;
 }
 
+static void
+StartFireOnGround(bool found, const CVector &posGround, bool &bDontExplode)
+{
+	if (found) {
+		float waterLevel;
+		if (IsJustUnderWater(posGround, waterLevel)) // some subway/tunnels check?
+			bDontExplode = true;
+		else
+			gFireManager.StartFire(posGround, 1.8f, false);
+	}
+	else
+		bDontExplode = true;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -159,15 +173,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		posGround = pos;
 		bool found;
 		posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, &found);
-		if (found) {
-			float waterLevel;
-			if (IsJustUnderWater(posGround, waterLevel)) // some subway/tunnels check?
-				bDontExplode = true;
-			else
-				gFireManager.StartFire(posGround, 1.8f, false);
-		}
-		else
-			bDontExplode = true;
+		StartFireOnGround(found, posGround, bDontExplode);
 		break;
 	}
 	case EXPLOSION_ROCKET:
