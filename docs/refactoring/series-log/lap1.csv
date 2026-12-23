@@ -31,4 +31,4 @@ lap1-029,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12
 lap1-030,src/core/Accident.cpp,function CAccidentManager::FindNearestAccident,2026-12-23 16:33,091dd8114c,8.34,2,2026-12-23 16:33,c5c2cf3f2b,8.95,kept
 lap1-031,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:34,b5bd510fbc,8.95,4,2026-12-23 16:34,ed26a86650,9.68,kept
 lap1-032,src/core/Zones.cpp,function CTheZones::ZoneIsEntirelyContainedWithinOtherZone,2026-12-23 16:34,a24f1dc400,7.26,1,2026-12-23 16:34,2aaf758a3b,7.84,kept
-lap1-033,src/core/EventList.cpp,function CEventList::ReportCrimeForEvent,2026-12-23 16:34,8f1ab25538,7.87,,,,,open
+lap1-033,src/core/EventList.cpp,function CEventList::ReportCrimeForEvent,2026-12-23 16:34,8f1ab25538,7.87,1,2026-12-23 16:34,3fa4ce0e03,7.96,kept
