@@ -382,17 +382,6 @@ ReleaseDPadKeys(RwInt32 c, CPad *pad1)
 }
 
 static void
-ReleaseButtonKeys(RwInt32 c, CPad *pad1)
-{
-	if ( c == 'B' ) pad1->PCTempKeyState.Start = 0;
-	if ( c == 'N' ) pad1->PCTempKeyState.Select = 0;
-	if ( c == 'M' ) pad1->PCTempKeyState.Square = 0;
-	if ( c == ',' ) pad1->PCTempKeyState.Triangle = 0;
-	if ( c == '.' ) pad1->PCTempKeyState.Cross = 0;
-	if ( c == '/' ) pad1->PCTempKeyState.Circle = 0;
-}
-
-static void
 ReleasePadTwoKeys(RwInt32 c, CPad *pad1)
 {
 	if ( CPad::m_bMapPadOneToPadTwo )
@@ -400,7 +389,12 @@ ReleasePadTwoKeys(RwInt32 c, CPad *pad1)
 		ReleaseStickKeys(c, pad1);
 		ReleaseShoulderKeys(c, pad1);
 		ReleaseDPadKeys(c, pad1);
-		ReleaseButtonKeys(c, pad1);
+		if ( c == 'B' ) pad1->PCTempKeyState.Start = 0;
+		if ( c == 'N' ) pad1->PCTempKeyState.Select = 0;
+		if ( c == 'M' ) pad1->PCTempKeyState.Square = 0;
+		if ( c == ',' ) pad1->PCTempKeyState.Triangle = 0;
+		if ( c == '.' ) pad1->PCTempKeyState.Cross = 0;
+		if ( c == '/' ) pad1->PCTempKeyState.Circle = 0;
 		if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 0;
 		if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 0;
 	}
