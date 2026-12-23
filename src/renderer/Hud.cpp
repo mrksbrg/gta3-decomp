@@ -1397,6 +1397,47 @@ StartHelpMessageFade(void)
 	}
 }
 
+static void
+StepOddJobResult(void)
+{
+	float fStep;
+
+	switch (OddJob2On) {
+		case 0:
+			OddJob2On = 1;
+			OddJob2XOffset = 380.0f;
+			break;
+		case 1:
+			if (OddJob2XOffset <= 2.0f) {
+				OddJob2Timer = 0;
+				OddJob2On = 2;
+			}
+			else {
+				fStep = Min(40.0f, OddJob2XOffset / 6.0f);
+				OddJob2XOffset = OddJob2XOffset - fStep;
+			}
+			break;
+		case 2:
+			OddJob2Timer += CTimer::GetTimeStepInMilliseconds();
+			if (OddJob2Timer > 1500) {
+				OddJob2On = 3;
+			}
+			break;
+		case 3:
+			fStep = Max(30.0f, OddJob2XOffset / 5.0f);
+
+			OddJob2XOffset = OddJob2XOffset - fStep;
+
+			if (OddJob2XOffset < -380.0f) {
+				OddJob2OffTimer = 5000.0f;
+				OddJob2On = 0;
+			}
+			break;
+		default:
+			break;
+	}
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -1561,42 +1602,8 @@ void CHud::DrawAfterFade()
 	if (OddJob2OffTimer > 0)
 		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
 
-	float fStep;
 	if (m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f) {
-		switch (OddJob2On) {
-			case 0:
-				OddJob2On = 1;
-				OddJob2XOffset = 380.0f;
-				break;
-			case 1:
-				if (OddJob2XOffset <= 2.0f) {
-					OddJob2Timer = 0;
-					OddJob2On = 2;
-				}
-				else {
-					fStep = Min(40.0f, OddJob2XOffset / 6.0f);
-					OddJob2XOffset = OddJob2XOffset - fStep;
-				}
-				break;
-			case 2:
-				OddJob2Timer += CTimer::GetTimeStepInMilliseconds();
-				if (OddJob2Timer > 1500) {
-					OddJob2On = 3;
-				}
-				break;
-			case 3:
-				fStep = Max(30.0f, OddJob2XOffset / 5.0f);
-
-				OddJob2XOffset = OddJob2XOffset - fStep;
-
-				if (OddJob2XOffset < -380.0f) {
-					OddJob2OffTimer = 5000.0f;
-					OddJob2On = 0;
-				}
-				break;
-			default:
-				break;
-		}
+		StepOddJobResult();
 
 		if (!m_BigMessage[1][0]) {
 			CFont::SetJustifyOff();
