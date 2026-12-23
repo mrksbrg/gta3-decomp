@@ -95,6 +95,12 @@ IsMedicOrFireman(CPed *ped)
 	return ped->m_nPedType == PEDTYPE_EMERGENCY || ped->m_nPedType == PEDTYPE_FIREMAN;
 }
 
+static bool
+DropsMoneyFor(CPed *ped, CPed *pedWithGun)
+{
+	return FindPlayerPed() == pedWithGun && ped->bRichFromMugging;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -149,7 +155,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 			Say(SOUND_PED_HANDS_UP);
 			StopAndLookAtGunman(this, pedWithGun);
 
-			if (FindPlayerPed() == pedWithGun && bRichFromMugging) {
+			if (DropsMoneyFor(this, pedWithGun)) {
 				int money = CGeneral::GetRandomNumberInRange(100, 300);
 				int pickupCount = money / 40 + 1;
 				int moneyPerPickup = money / pickupCount;
