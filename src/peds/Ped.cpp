@@ -5505,6 +5505,12 @@ ShouldStandStill(CPed *ped)
 	return (ped->m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION || ped->m_pedInObjective->m_nMoveState == PEDMOVE_STILL) && ped->m_nMoveState != PEDMOVE_STILL;
 }
 
+static bool
+IsGoingToArea(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || ped->m_objective == OBJECTIVE_RUN_TO_AREA || ped->m_objective == OBJECTIVE_GOTO_AREA_ANY_MEANS;
+}
+
 bool
 CPed::Seek(void)
 {
@@ -5643,7 +5649,7 @@ CPed::Seek(void)
 		m_actionY = 0;
 	}
 
-	if (m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || m_objective == OBJECTIVE_RUN_TO_AREA || m_objective == OBJECTIVE_GOTO_AREA_ANY_MEANS) {
+	if (IsGoingToArea(this)) {
 		if (m_pNextPathNode)
 			m_pNextPathNode = nil;
 		else
