@@ -7558,6 +7558,53 @@ CPed::SetWaitState(eWaitState state, void *time)
 	m_nWaitState = state;
 }
 
+static void
+ReactToLookTarget(CPed *ped, CPed *pedWeLook)
+{
+	if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_ATTACK) {
+
+		if (ped->m_pedStats->m_fear <= 100 - pedWeLook->m_pedStats->m_temper) {
+
+			if (ped->GetWeapon()->IsTypeMelee()) {
+#ifdef VC_PED_PORTS
+				if(ped->m_pedStats->m_flags & STAT_GUN_PANIC) {
+#endif
+				ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, ped->m_pLookTarget);
+				if (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_FLEE_POS) {
+
+					ped->bUsePedNodeSeek = true;
+					ped->m_pNextPathNode = nil;
+				}
+				if (ped->m_nMoveState != PEDMOVE_RUN)
+					ped->SetMoveState(PEDMOVE_WALK);
+
+				if (ped->m_nPedType != PEDTYPE_COP) {
+					ped->ProcessObjective();
+					ped->SetMoveState(PEDMOVE_WALK);
+				}
+#ifdef VC_PED_PORTS
+				} else {
+					ped->SetObjective(OBJECTIVE_NONE);
+					ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+				}
+#endif
+			} else {
+				ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pLookTarget);
+				ped->SetObjectiveTimer(20000);
+			}
+		} else {
+			ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, ped->m_pLookTarget);
+			if (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_FLEE_POS)
+			{
+				ped->bUsePedNodeSeek = true;
+				ped->m_pNextPathNode = nil;
+			}
+			ped->SetMoveState(PEDMOVE_RUN);
+			ped->Say(SOUND_PED_FLEE_RUN);
+		}
+	}
+}
+
 void
 CPed::Wait(void)
 {
@@ -7749,48 +7796,7 @@ CPed::Wait(void)
 				m_nWaitTimer = 0;
 				if (m_pLookTarget && m_pLookTarget->IsPed()) {
 
-					if (m_nPedState != PED_FLEE_ENTITY && m_nPedState != PED_ATTACK) {
-
-						if (m_pedStats->m_fear <= 100 - pedWeLook->m_pedStats->m_temper) {
-
-							if (GetWeapon()->IsTypeMelee()) {
-#ifdef VC_PED_PORTS
-								if(m_pedStats->m_flags & STAT_GUN_PANIC) {
-#endif
-								SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, m_pLookTarget);
-								if (m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POS) {
-
-									bUsePedNodeSeek = true;
-									m_pNextPathNode = nil;
-								}
-								if (m_nMoveState != PEDMOVE_RUN)
-									SetMoveState(PEDMOVE_WALK);
-
-								if (m_nPedType != PEDTYPE_COP) {
-									ProcessObjective();
-									SetMoveState(PEDMOVE_WALK);
-								}
-#ifdef VC_PED_PORTS
-								} else {
-									SetObjective(OBJECTIVE_NONE);
-									SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
-								}
-#endif
-							} else {
-								SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_pLookTarget);
-								SetObjectiveTimer(20000);
-							}
-						} else {
-							SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, m_pLookTarget);
-							if (m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_FLEE_POS)
-							{
-								bUsePedNodeSeek = true;
-								m_pNextPathNode = nil;
-							}
-							SetMoveState(PEDMOVE_RUN);
-							Say(SOUND_PED_FLEE_RUN);
-						}
-					}
+					ReactToLookTarget(this, pedWeLook);
 				}
 				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), mustHaveAnim);
 				if (animAssoc) {
