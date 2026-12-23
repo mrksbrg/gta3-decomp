@@ -204,6 +204,13 @@ ChooseCloseDoorAnim(eDoors enterDoor, bool isVan, bool isLow)
 }
 
 static void
+HoldCar(CVehicle *veh)
+{
+	veh->bIsHandbrakeOn = true;
+	veh->SetStatus(STATUS_PLAYER_DISABLED);
+}
+
+static void
 GetArrestedInCar(CPed *ped, CVehicle *veh)
 {
 	CPed::PedSetInCarCB(nil, ped);
@@ -213,8 +220,7 @@ GetArrestedInCar(CPed *ped, CVehicle *veh)
 	if (veh) {
 		veh->m_nNumGettingIn = 0;
 		veh->m_nGettingInFlags = 0;	
-		veh->bIsHandbrakeOn = true;
-		veh->SetStatus(STATUS_PLAYER_DISABLED);
+		HoldCar(veh);
 	}
 }
 
@@ -223,8 +229,7 @@ TakeOverBus(CPed *ped, CVehicle *veh, CPed *driver)
 {
 	driver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 	if (driver->IsPlayer()) {
-		veh->bIsHandbrakeOn = true;
-		veh->SetStatus(STATUS_PLAYER_DISABLED);
+		HoldCar(veh);
 	}
 	driver->bBusJacked = true;
 	veh->bIsBeingCarJacked = false;
