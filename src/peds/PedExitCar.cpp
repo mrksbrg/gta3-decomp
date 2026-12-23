@@ -119,13 +119,19 @@ GetPadOfPlayer(CPed *ped)
 }
 
 static void
+OpenDoorUnlessBus(CPed *ped, CVehicle *veh)
+{
+	if (!veh->bIsBus)
+		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_GETOUT_LHS, 1.0f);
+}
+
+static void
 WakeCarAndOpenDoor(CPed *ped, CVehicle *veh)
 {
 	veh->m_nStaticFrames = 0;
 	veh->m_vecMoveSpeed += CVector(0.001f, 0.001f, 0.001f);
 	veh->m_vecTurnSpeed += CVector(0.001f, 0.001f, 0.001f);
-	if (!veh->bIsBus)
-		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_GETOUT_LHS, 1.0f);
+	OpenDoorUnlessBus(ped, veh);
 }
 
 static void
@@ -262,13 +268,13 @@ AddYardieDoorSmoke(CVehicle *veh, uint32 doorNode)
 	}
 }
 
-// Seperate function in VC, more logical. Not sure is it inlined in III.
 static bool
 IsSpeederUpsideDown(CVehicle *boat)
 {
 	return boat->GetModelIndex() == MI_SPEEDER && boat->IsUpsideDown();
 }
 
+// Seperate function in VC, more logical. Not sure is it inlined in III.
 void
 CPed::SetExitBoat(CVehicle *boat)
 {
