@@ -507,6 +507,13 @@ FollowCameraTarget()
 	}
 }
 
+static void
+CrackleWhileRetuning()
+{
+	if (gRetuneCounter)
+		AudioManager.DoPoliceRadioCrackle();
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -596,8 +603,7 @@ cMusicManager::ServiceGameMode()
 			else m_bSetNextStation = TRUE;
 		}
 #endif
-		if (gRetuneCounter)
-			AudioManager.DoPoliceRadioCrackle();
+		CrackleWhileRetuning();
 		SetNextStation(this, bRadioOff);
 		if (m_nNextTrack < RADIO_OFF) {
 			ServiceTrackOrChangeChannel(this);
