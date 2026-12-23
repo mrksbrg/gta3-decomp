@@ -1854,28 +1854,34 @@ CWorld::RemoveStaticObjects()
 	}
 }
 
+static void
+ProcessCutsceneObjects()
+{
+	for(int i = 0; i < NUMCUTSCENEOBJECTS; i++) {
+		CCutsceneObject *csObj = CCutsceneMgr::GetCutsceneObject(i);
+		if(csObj && csObj->m_entryInfoList.first) {
+			if(csObj->m_rwObject && RwObjectGetType(csObj->m_rwObject) == rpCLUMP &&
+			   RpAnimBlendClumpGetFirstAssociation(csObj->GetClump())) {
+				RpAnimBlendClumpUpdateAnimations(csObj->GetClump(),
+				                                 csObj->IsObject()
+				                                              ? CTimer::GetTimeStepNonClippedInSeconds()
+				                                              : CTimer::GetTimeStepInSeconds());
+			}
+			csObj->ProcessControl();
+			csObj->ProcessCollision();
+			csObj->GetMatrix().UpdateRW();
+			csObj->UpdateRwFrame();
+		}
+	}
+}
+
 void
 CWorld::Process(void)
 {
 	if(!(CTimer::GetFrameCounter() & 63)) CReferences::PruneAllReferencesInWorld();
 
 	if(bProcessCutsceneOnly) {
-		for(int i = 0; i < NUMCUTSCENEOBJECTS; i++) {
-			CCutsceneObject *csObj = CCutsceneMgr::GetCutsceneObject(i);
-			if(csObj && csObj->m_entryInfoList.first) {
-				if(csObj->m_rwObject && RwObjectGetType(csObj->m_rwObject) == rpCLUMP &&
-				   RpAnimBlendClumpGetFirstAssociation(csObj->GetClump())) {
-					RpAnimBlendClumpUpdateAnimations(csObj->GetClump(),
-					                                 csObj->IsObject()
-					                                              ? CTimer::GetTimeStepNonClippedInSeconds()
-					                                              : CTimer::GetTimeStepInSeconds());
-				}
-				csObj->ProcessControl();
-				csObj->ProcessCollision();
-				csObj->GetMatrix().UpdateRW();
-				csObj->UpdateRwFrame();
-			}
-		}
+		ProcessCutsceneObjects();
 		CRecordDataForChase::ProcessControlCars();
 		CRecordDataForChase::SaveOrRetrieveCarPositions();
 	} else {
