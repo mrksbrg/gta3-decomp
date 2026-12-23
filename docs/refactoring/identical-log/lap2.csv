@@ -77,3 +77,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CAutomobile::FireTruckControl,src/vehicles/CarInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarInput.cpp: CAutomobile::FireTruckControl differs; CAutomobile::FireTruckControl is new; SprayWater is new
 2026-12-23,,E,CAutomobile::FireTruckControl,src/vehicles/CarInput.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CAutomobile::HydraulicControl,src/vehicles/CarInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CAutomobile::HydraulicControl,src/vehicles/CarInput.cpp,identical,19.44.35230,d06a7ceb3560,
