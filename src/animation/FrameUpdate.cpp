@@ -125,6 +125,14 @@ AddLoopedVelocity(bool looped, float endx, float endy)
 	}
 }
 
+static void
+AddTranslation2d(CAnimBlendNode *node, const CVector &vec, float &transx, float &transy)
+{
+	transy += vec.y;
+	if(node->association->HasXTranslation())
+		transx += vec.x;
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -163,9 +171,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
 				if((*node)->association->HasTranslation()){
-					transy += vec.y;
-					if((*node)->association->HasXTranslation())
-						transx += vec.x;
+					AddTranslation2d(*node, vec, transx, transy);
 					looped |= nodelooped;
 					if(nodelooped){
 						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
@@ -368,9 +374,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 			if((*node)->sequence->HasTranslation()){
 				pos += vec;
 				if((*node)->association->HasTranslation()){
-					transy += vec.y;
-					if((*node)->association->HasXTranslation())
-						transx += vec.x;
+					AddTranslation2d(*node, vec, transx, transy);
 					looped |= nodelooped;
 					if(nodelooped){
 						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
