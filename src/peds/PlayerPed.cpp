@@ -559,6 +559,15 @@ UpdateWeapon(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+RestoreEnergy(CPlayerPed *player)
+{
+	if (player->m_nMoveState != PEDMOVE_RUN && player->m_nMoveState != PEDMOVE_SPRINT)
+		player->RestoreSprintEnergy(1.0f);
+	else if (player->m_nMoveState == PEDMOVE_RUN)
+		player->RestoreSprintEnergy(0.3f);
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -577,10 +586,7 @@ CPlayerPed::ProcessControl(void)
 	m_pWanted->Update();
 	CEntity::PruneReferences();
 
-	if (m_nMoveState != PEDMOVE_RUN && m_nMoveState != PEDMOVE_SPRINT)
-		RestoreSprintEnergy(1.0f);
-	else if (m_nMoveState == PEDMOVE_RUN)
-		RestoreSprintEnergy(0.3f);
+	RestoreEnergy(this);
 
 	if (m_nPedState == PED_DEAD) {
 		ClearWeaponTarget();
