@@ -216,6 +216,19 @@ IsStopNeeded(int type, bool alwaysStop)
 	   (type&~SOME_FLAG) == 2 && CTrafficLights::LightForCars2() != CAR_LIGHTS_GREEN;
 }
 
+static bool
+IsJustBeforeLight(float dist, int8 direction)
+{
+	if(direction == -1){
+		if(dist > 0.0f && dist < 8.0f)
+			return true;
+	}else{
+		if(dist < 0.0f && dist > -8.0f)
+			return true;
+	}
+	return false;
+}
+
 bool
 CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 {
@@ -228,13 +241,8 @@ CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 			if(IsStopNeeded(type, alwaysStop)){
 				float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
 						ThePaths.m_carPathLinks[node].GetDirection());
-				if(vehicle->AutoPilot.m_nNextDirection == -1){
-					if(dist > 0.0f && dist < 8.0f)
-						return true;
-				}else{
-					if(dist < 0.0f && dist > -8.0f)
-						return true;
-				}
+				if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nNextDirection))
+					return true;
 			}
 	}
 
@@ -245,13 +253,8 @@ CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 			if(IsStopNeeded(type, alwaysStop)){
 				float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
 						ThePaths.m_carPathLinks[node].GetDirection());
-				if(vehicle->AutoPilot.m_nCurrentDirection == -1){
-					if(dist > 0.0f && dist < 8.0f)
-						return true;
-				}else{
-					if(dist < 0.0f && dist > -8.0f)
-						return true;
-				}
+				if(IsJustBeforeLight(dist, vehicle->AutoPilot.m_nCurrentDirection))
+					return true;
 			}
 	}
 
