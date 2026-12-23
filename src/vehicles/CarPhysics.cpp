@@ -551,6 +551,29 @@ CPed::DeadPedMakesTyresBloody(void)
 	}
 }
 
+static CVector
+GetWheelOffset(CColModel *vehCol, int wheel)
+{
+	CVector approxWheelOffset;
+	switch (wheel) {
+		case 0:
+			approxWheelOffset = CVector(-vehCol->boundingBox.max.x, vehCol->boundingBox.max.y, 0.0f);
+			break;
+		case 1:
+			approxWheelOffset = CVector(-vehCol->boundingBox.max.x, vehCol->boundingBox.min.y, 0.0f);
+			break;
+		case 2:
+			approxWheelOffset = CVector(vehCol->boundingBox.max.x, vehCol->boundingBox.max.y, 0.0f);
+			break;
+		case 3:
+			approxWheelOffset = CVector(vehCol->boundingBox.max.x, vehCol->boundingBox.min.y, 0.0f);
+			break;
+		default:
+			break;
+	}
+	return approxWheelOffset;
+}
+
 void
 CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
@@ -570,23 +593,7 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 							&& ((CAutomobile*)veh)->m_aSuspensionSpringRatio[wheel] < 1.0f) {
 
 							CColModel *vehCol = veh->GetModelInfo()->GetColModel();
-							CVector approxWheelOffset;
-							switch (wheel) {
-								case 0:
-									approxWheelOffset = CVector(-vehCol->boundingBox.max.x, vehCol->boundingBox.max.y, 0.0f);
-									break;
-								case 1:
-									approxWheelOffset = CVector(-vehCol->boundingBox.max.x, vehCol->boundingBox.min.y, 0.0f);
-									break;
-								case 2:
-									approxWheelOffset = CVector(vehCol->boundingBox.max.x, vehCol->boundingBox.max.y, 0.0f);
-									break;
-								case 3:
-									approxWheelOffset = CVector(vehCol->boundingBox.max.x, vehCol->boundingBox.min.y, 0.0f);
-									break;
-								default:
-									break;
-							}
+							CVector approxWheelOffset = GetWheelOffset(vehCol, wheel);
 
 							// I hope so
 							CVector wheelPos = veh->GetMatrix() * approxWheelOffset;
