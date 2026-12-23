@@ -240,6 +240,15 @@ CannotFire(CWeapon *weapon)
 	return weapon->m_eWeaponState != WEAPONSTATE_READY && weapon->m_eWeaponState != WEAPONSTATE_FIRING;
 }
 
+static void
+MoveSourceSideways(CEntity *shooter, CVector *source)
+{
+	float heading = RADTODEG(shooter->GetForward().Heading());
+	float angle   = DEGTORAD(heading);
+	(*source).x += -Sin(angle) * 0.15f;
+	(*source).y +=  Cos(angle) * 0.15f;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -262,10 +271,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 	}
 	if ( m_bAddRotOffset )
 	{
-		float heading = RADTODEG(shooter->GetForward().Heading());
-		float angle   = DEGTORAD(heading);
-		(*source).x += -Sin(angle) * 0.15f;
-		(*source).y +=  Cos(angle) * 0.15f;
+		MoveSourceSideways(shooter, source);
 	}
 
 	if ( CannotFire(this) )
