@@ -1507,6 +1507,15 @@ HasScope(int weaponType)
 	return weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKETLAUNCHER;
 }
 
+static bool
+IsScopeCamera(int cammode)
+{
+	return cammode == CCam::MODE_SNIPER ||
+		cammode == CCam::MODE_SNIPER_RUNABOUT ||
+		cammode == CCam::MODE_ROCKETLAUNCHER ||
+		cammode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
+}
+
 void
 Render2dStuff(void)
 {
@@ -1535,10 +1544,7 @@ Render2dStuff(void)
 
 	bool firstPersonWeapon = false;
 	int cammode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-	if(cammode == CCam::MODE_SNIPER ||
-	   cammode == CCam::MODE_SNIPER_RUNABOUT ||
-	   cammode == CCam::MODE_ROCKETLAUNCHER ||
-	   cammode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT)
+	if(IsScopeCamera(cammode))
 		firstPersonWeapon = true;
 
 	// Draw black border for sniper and rocket launcher

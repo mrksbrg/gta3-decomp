@@ -355,3 +355,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPools::SaveVehiclePool,src/core/Pools.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Pools.cpp:318 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (pVehicle->IsBoat() && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving)) {"
 2026-12-23,,P,CRadar::StreamRadarSections,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,DebugMenuPopulate,src/core/re3.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,Render2dStuff,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: Render2dStuff differs
