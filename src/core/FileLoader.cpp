@@ -1728,7 +1728,7 @@ CFileLoader::ReloadPaths(const char *filename)
 
 	int fd = CFileMgr::OpenFile(filename, "r");
 	for (line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)) {
-		if (*line == '\0' || *line == '#')
+		if (IsLineSkipped(line))
 			continue;
 
 		if (section == NONE) {
