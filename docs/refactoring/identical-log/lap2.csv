@@ -467,3 +467,9 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CPhysical::ProcessCollision,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPhysical::ProcessCollisionSectorList,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessShiftSectorList differs
+2026-12-23,,D,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; IsHealthShown is new
+2026-12-23,,P,CPed::SetDuck,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::SetDuck differs
+2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::ReactToPointGun is gone; CPed::ReactToPointGun differs
+2026-12-23,,D,CWeapon::DoDoomAiming,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoDoomAiming differs
+2026-12-23,,P,CWeapon::FireMelee,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,

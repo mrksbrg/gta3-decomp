@@ -381,6 +381,12 @@ CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 	return true;
 }
 
+static bool
+CanBeHitByMelee(CPed *victimPed)
+{
+	return victimPed->bUsesCollision || victimPed->Dead() || victimPed->Driving();
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -412,7 +418,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 
 			float victimPedRadius = victimPed->GetBoundRadius() + info->m_fRadius;
-			if ( victimPed->bUsesCollision || victimPed->Dead() || victimPed->Driving() )
+			if ( CanBeHitByMelee(victimPed) )
 			{
 				CVector victimPedPos = victimPed->GetPosition();
 				if ( SQR(victimPedRadius) > (victimPedPos-fireSource).MagnitudeSqr() )
