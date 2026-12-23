@@ -83,8 +83,8 @@ in a row leave no trace. The same command goes on where it stopped. `test_run.py
 
 LIST is `near10` (files at 7 or more, for the desktop), `win`, `lap1`, `lap2` or `all`: files
 in order of priority, those closest to Code Health 10 first, each finished before the
-next. Several lists run one after the other (`near10 cam win hangs`; `cam` and `hangs` are retests). `plans/2026-12-23/` was made from the game code of c00f8a95 and holds 14,251 mutants
-of 85 files; LLVM and the coverage build are not needed. Machine settings come from
+next. Several lists run one after the other (`near10 cam win hangs`; `cam` and `hangs` are retests). `plans/2026-12-23/` was made from the game code of c00f8a95 and holds 15,290 mutants
+of 86 files; LLVM and the coverage build are not needed. Machine settings come from
 `build/refactoring-machine.json`, as for the refactoring tools. Keep the machine on power and awake.
 
 ## Scores

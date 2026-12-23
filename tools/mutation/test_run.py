@@ -48,13 +48,34 @@ class Worker(unittest.TestCase):
                     f.write(text)
             return False, 1.0
         run.msbuild, run.run_game = msbuild, run_game
-        args = argparse.Namespace(game_dir=self.tree, lane=None, hours=0, only_survivors_of=None, frames=1)
+        args = argparse.Namespace(game_dir=self.tree, lane=None, hours=0, until=0, only_survivors_of=None, frames=1)
         rc = run.worker(args, self.tree, ["src/a.cpp"], self.plan, {"src/a.cpp": {1: [(1, 1)]}}, {"1": "newgame"},
                         0, 6, self.tree, {(1, 1): 1.0}, self.tree, "")
         p = os.path.join(self.tree, "results.jsonl")
         rows = [json.loads(l) for l in open(p)] if os.path.exists(p) else []
         self.assertNotIn("-", open(self.path).read())  # always restored
         return rc, [r["status"] for r in rows]
+
+    def test_pause(self):
+        """The run stops between two mutants, says so, and goes on without losing one."""
+        old, run.PAUSE = run.PAUSE, os.path.join(self.tree, "PAUSE")
+        seen = []
+
+        def sleep(s):  # what happens while the lane waits: nothing is built or played
+            seen.append(os.path.exists(run.PAUSE + "D"))
+            if len(seen) == 3:
+                os.remove(run.PAUSE)
+        run.time.sleep = sleep
+        try:
+            open(run.PAUSE, "w").close()
+            rc, statuses = self.work(lambda m, n: True, lambda n: self.SAME)
+            self.assertEqual((rc, statuses, seen), (0, ["survived"] * 12, [True] * 3))
+            self.assertFalse(os.path.exists(run.PAUSE + "D"))
+            open(run.PAUSE, "w").close()
+            self.assertTrue(run.pause_wanted())
+            self.assertFalse(run.pause_wanted(run.time.time() + run.PAUSE_AT_MOST + 1))  # forgotten
+        finally:
+            run.PAUSE = old
 
     SAME = "x\n# end frames=1\n"
     DIFF = "x\n# diverged at frame 3\n"
@@ -117,9 +138,25 @@ class Retest(unittest.TestCase):
         measured = {json.loads(l)["file"] for l in night.earlier_results()}
         lists = [open(os.path.join(night.PLAN, n + ".txt")).read().split() for n in ("near10", "win", "lap1", "lap2", "all")]
         self.assertEqual(sorted(sum(lists[:4], [])), sorted(lists[4]))  # every file once
-        self.assertEqual(len(set(lists[4])), 85)
+        self.assertEqual(len(set(lists[4])), 86)
         for name in ("near10", "win", "lap1", "lap2"):  # these folders sort anywhere: they may not share a file with the others
             self.assertFalse(measured & set(open(os.path.join(night.PLAN, name + ".txt")).read().split()))
+
+    def test_a_begun_list_learns_of_new_files(self):
+        import night
+        with tempfile.TemporaryDirectory() as d:
+            out, new = os.path.join(d, "out"), os.path.join(d, "new")
+            os.makedirs(new)
+            with open(os.path.join(new, "coverage_map.json"), "w") as f:
+                json.dump({"runs": {}, "files": {"a.cpp": {}, "b.cpp": {}}}, f)
+            night.refresh(out, new)  # not begun: nothing to do
+            self.assertFalse(os.path.exists(out))
+            os.makedirs(out)
+            with open(os.path.join(out, "coverage_map.json"), "w") as f:
+                json.dump({"runs": {}, "files": {"a.cpp": {}}}, f)
+            night.refresh(out, new)
+            with open(os.path.join(out, "coverage_map.json")) as f:
+                self.assertIn("b.cpp", json.load(f)["files"])
 
     def test_start_commit_has_the_source(self):
         import night

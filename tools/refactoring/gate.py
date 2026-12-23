@@ -45,7 +45,9 @@ import covmap  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
+import randoms  # noqa: E402
 import machine  # noqa: E402
+import replayed  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
@@ -362,6 +364,8 @@ def range_check(spec, worktree):
             print("NOT READY TO MERGE: revert the commits that are not the same code, then run this again")
             return 1
     runs, hit, total, note = plan(changed(base, tip), cov, at_most=57, tip=tip)
+    if any(replayed.rests_on_it(identical.message(c)) for c in commits):
+        runs, note = sorted(cov["runs"], key=parse), "all runs, as commits rest on every line being executed"
     print("%d commits, %d runs, %d/%d regions %s" % (len(commits), len(runs), hit, total, note))
     for c in commits:
         if c not in proven and not plan(changed(c + "^", c), cov, tip=c)[0]:
@@ -432,6 +436,22 @@ def note(lane, what, kind, by, result):
         f.write(text + "| `%s` | %s | %s | %s |\n" % (what, kind.replace("|", "/"), by, result.replace("|", "/")))
 
 
+ROUNDS = "## Rounds, newest first\n\n"
+
+
+def announce(lane, line):
+    """One plain line for the lane at the top of its results file: "PASSED: branch at commit,
+    merged with master commit, 78 of 78" or "FAILED: undo commit, reason"."""
+    path = os.path.join(machine.REPO, RESULTS % lane)
+    text = open(path, encoding="utf-8").read() if os.path.exists(path) else HEAD % lane
+    if ROUNDS not in text:
+        first, rest = text.split("\n", 1)
+        text = first + "\n\n" + ROUNDS + "\n" + rest.lstrip("\n")
+    text = text.replace(ROUNDS, ROUNDS + "- %s %s\n" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), line), 1)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def logged(refs):
     """(base, tip) of every range that passed, from the replay logs here and at `refs`."""
     folder = "docs/refactoring/replay-log"
@@ -469,13 +489,19 @@ def check_texts(lane, commits):
     """What can be told without playing: [(commit, why)] that must be reverted. What passed is
     noted, so that the next round need not repeat it."""
     before = known(lane)
-    bad = [(c, before[c]) for c in commits if c in before and before[c] != "passed" and "reverted" not in before[c]]
+    bad = [(c, before[c]) for c in commits if c in before and not before[c].startswith("passed") and "reverted" not in before[c]]
     commits = [c for c in commits if c not in before]
     same = [c for c in commits if identical.PENDING in identical.message(c)]
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
+        for c in list(differ):
+            why = by_lines(c)
+            if why:  # as step.py would have decided it with a compiler at hand
+                print("  but %s: %s" % (c[:10], why))
+                note(lane, c, one_line(c).split(" ", 1)[1], "not identical, but " + why, "passed, if its replay does")
+                del differ[c]
         for c in same:
-            if c not in differ:
+            if c not in differ and c not in known(lane):
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
         bad += list(differ.items())
     for c in commits:
@@ -484,6 +510,17 @@ def check_texts(lane, commits):
             if why:
                 bad.append((c, "not a pure move: " + why))
     return bad
+
+
+def by_lines(commit):
+    """The evidence "replayed lines" for a commit whose compiled code changed, or None."""
+    files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+    if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit):
+        return None
+    if any(randoms.in_change(guard.git("show", "%s^:%s" % (commit, f)) or "", guard.git("show", "%s:%s" % (commit, f)) or "") for f in files):
+        return None
+    problems, gone, new = replayed.check(files, commit + "^", commit)
+    return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
 
 
 def merge_in(worktree, commit):
@@ -514,7 +551,7 @@ def merge_in(worktree, commit):
     return []
 
 
-def combine(branches, worktree, shared=SHARED):
+def combine(branches, worktree, shared=SHARED, texts_only=False):
     """Replays the waiting work of several lanes at once: merged with master and the shared branch, one
     build, all runs. Only when that fails, each lane is replayed alone and searched. The merge
     is never pushed. Writes the replay log and <lane>-results.md."""
@@ -527,7 +564,8 @@ def combine(branches, worktree, shared=SHARED):
             raise RuntimeError("not a lane's branch: " + b)
         tip = tip.strip()
         base = guard.git("merge-base", shared, tip).strip()
-        commits = guard.git("rev-list", "--reverse", "--no-merges", base + ".." + tip, "--", "src").split()
+        spec = [base + ".." + tip] + (["^" + MAIN] if guard.git("rev-parse", "--verify", "--quiet", MAIN) else [])
+        commits = guard.git("rev-list", "--reverse", "--no-merges", *(spec + ["--", "src"])).split()  # master's are merged already
         print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))))
         if commits:
             lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits)
@@ -543,7 +581,12 @@ def combine(branches, worktree, shared=SHARED):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
             if c not in known(l["lane"]):
                 note(l["lane"], c, one_line(c).split(" ", 1)[1], "text and compiled code", "refused: " + why)
+            if not texts_only:
+                announce(l["lane"], "FAILED: undo %s, %s" % (c, why))
+            l["refused"] = True
             bad.append(c)
+    if texts_only:
+        return 1 if bad else 0
     everything = sorted(cov["runs"], key=parse)
 
     def start():
@@ -567,6 +610,16 @@ def combine(branches, worktree, shared=SHARED):
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "PASS")
         note(l["lane"], "%s..%s" % (l["base"], l["tip"]), "%d commits" % len(l["commits"]), how, "passed")
         print("PASS %s at %s" % (b, l["tip"][:10]))
+        name, still_open = re.sub("^origin/", "", b), series.open_at(l["tip"])
+        master = (guard.git("rev-parse", "--verify", "--quiet", MAIN) or "?").strip()
+        if l.get("refused"):
+            announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but holds the commits to undo above or below this line" % (
+                name, l["tip"], len(everything), len(everything)))
+        elif still_open:
+            announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
+                name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
+        else:
+            announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d" % (name, l["tip"], master, len(everything), len(everything)))
 
     start()
     together, alone = [], []
@@ -592,6 +645,7 @@ def combine(branches, worktree, shared=SHARED):
         start()
         if merge_in(worktree, l["tip"]):
             print("CONFLICT %s with the shared branch: its lane must merge that first" % b)
+            announce(l["lane"], "NOT TESTED: %s at %s conflicts with master or campaign/win-01, merge them first" % (re.sub("^origin/", "", b), l["tip"]))
             bad.append(b)
             continue
         v, failing = play(everything, [l["tip"]])
@@ -609,11 +663,15 @@ def combine(branches, worktree, shared=SHARED):
         print("%s %s, first bad commit: %s\n    git revert --no-edit %s" % (v, b, one_line(c), c))
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "%s, first bad %s" % (v, c[:10]))
         note(l["lane"], c, one_line(c).split(" ", 1)[1], "replay", "failed")
+        announce(l["lane"], "FAILED: undo %s, %s" % (c, "it does not build" if v == "BUILD" else "%d runs differ, %s first: %s" % (len(failing), failing[0][0], failing[0][2])))
         found = True
         bad.append(c)
     if alone and not found and set(together) & set(alone):
         print("FAIL only together: each lane passes alone, so two of them do not fit together")
         bad.append("together")
+        for b in together:
+            announce(lanes[b]["lane"], "NOT READY: %s at %s passed alone but not merged with %s" % (
+                re.sub("^origin/", "", b), lanes[b]["tip"], ", ".join(re.sub("^origin/", "", o) for o in together if o != b)))
     return 1 if bad else 0
 
 
@@ -677,6 +735,7 @@ def main():
     r.add_argument("--worktree", default=machine.REPO + "-verify-range")
     c = sub.add_parser("combine")
     c.add_argument("branches", nargs="+", help="such as origin/campaign/lap1-01")
+    c.add_argument("--texts-only", action="store_true", help="only what needs no replay; combine does not repeat it")
     c.add_argument("--worktree", default=machine.REPO + "-verify-combine")
     w = sub.add_parser("pending")
     w.add_argument("tip", nargs="?", default="HEAD")
@@ -701,7 +760,7 @@ def main():
         elif a.cmd == "range":
             return range_check(a.spec, a.worktree)
         elif a.cmd == "combine":
-            return combine(a.branches, a.worktree)
+            return combine(a.branches, a.worktree, texts_only=a.texts_only)
         elif a.cmd == "pending":
             left = pending(a.tip)
             for c in left:
