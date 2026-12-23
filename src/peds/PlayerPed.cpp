@@ -272,6 +272,19 @@ FadeOutRunStop(CAnimBlendAssociation *runStopAssoc)
 	runStopAssoc->blendDelta = -8.0f;
 }
 
+static void
+SetMoveAnimSpeeds(CAnimBlendAssociation *walkStart, CAnimBlendAssociation *walk, CAnimBlendAssociation *run, CAnimBlendAssociation *sprint, float speed)
+{
+	if (walkStart)
+		walkStart->speed = speed;
+	if (walk)
+		walk->speed = speed;
+	if (run)
+		run->speed = speed;
+	if (sprint)
+		sprint->speed = speed;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -477,24 +490,10 @@ CPlayerPed::SetRealMoveAnim(void)
 		if (CTimer::GetTimeInMilliseconds() > m_nAdrenalineTime) {
 			m_bAdrenalineActive = false;
 			CTimer::SetTimeScale(1.0f);
-			if (curWalkStartAssoc)
-				curWalkStartAssoc->speed = 1.0f;
-			if (curWalkAssoc)
-				curWalkAssoc->speed = 1.0f;
-			if (curRunAssoc)
-				curRunAssoc->speed = 1.0f;
-			if (curSprintAssoc)
-				curSprintAssoc->speed = 1.0f;
+			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 1.0f);
 		} else {
 			CTimer::SetTimeScale(1.0f / 3);
-			if (curWalkStartAssoc)
-				curWalkStartAssoc->speed = 2.0f;
-			if (curWalkAssoc)
-				curWalkAssoc->speed = 2.0f;
-			if (curRunAssoc)
-				curRunAssoc->speed = 2.0f;
-			if (curSprintAssoc)
-				curSprintAssoc->speed = 2.0f;
+			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 2.0f);
 		}
 	}
 }
