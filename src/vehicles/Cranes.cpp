@@ -49,6 +49,14 @@ uint32 CCranes::CarsCollectedMilitaryCrane;
 int32 CCranes::NumCranes;
 CCrane CCranes::aCranes[NUM_CRANES];
 
+static bool
+IsCrane(CEntity *pEntity)
+{
+	return MODELID_CRANE_1 == pEntity->GetModelIndex() ||
+		MODELID_CRANE_2 == pEntity->GetModelIndex() ||
+		MODELID_CRANE_3 == pEntity->GetModelIndex();
+}
+
 void CCranes::InitCranes(void)
 {
 	CarsCollectedMilitaryCrane = 0;
@@ -57,18 +65,14 @@ void CCranes::InitCranes(void)
 		for (int j = 0; j < NUMSECTORS_Y; j++) {
 			for (CPtrNode* pNode = CWorld::GetSector(i, j)->m_lists[ENTITYLIST_BUILDINGS].first; pNode; pNode = pNode->next) {
 				CEntity* pEntity = (CEntity*)pNode->item;
-				if (MODELID_CRANE_1 == pEntity->GetModelIndex() ||
-					MODELID_CRANE_2 == pEntity->GetModelIndex() ||
-					MODELID_CRANE_3 == pEntity->GetModelIndex())
+				if (IsCrane(pEntity))
 					AddThisOneCrane(pEntity);
 			}
 		}
 	}
 	for (CPtrNode* pNode = CWorld::GetBigBuildingList(LEVEL_INDUSTRIAL).first; pNode; pNode = pNode->next) {
 		CEntity* pEntity = (CEntity*)pNode->item;
-		if (MODELID_CRANE_1 == pEntity->GetModelIndex() ||
-			MODELID_CRANE_2 == pEntity->GetModelIndex() ||
-			MODELID_CRANE_3 == pEntity->GetModelIndex())
+		if (IsCrane(pEntity))
 			AddThisOneCrane(pEntity);
 	}
 }
