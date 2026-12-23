@@ -2,6 +2,12 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 21:15 FAILED: undo 9dd344b4914a225b2785e3195ca6de0e011489e8 (done in campaign/mac-03 already), 16 of 91 runs differ, s21_seed3 first, at frame 127: CParticle::Update has CVector(random, random, random), and the compiler orders those calls differently after this step
+- 2026-12-23 21:15 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
+- 2026-12-23 21:15 FAILED: undo 34e7abc192f1d821b663f6ac23ba28aca50005ae, refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: PreprocessComponent is new; CVehicleModelInfo::PreprocessHierarchy differs; CVehicleModelInfo::PreprocessHierarchy is new
+- 2026-12-23 21:15 FAILED: undo 1b8c7e77c3444c2f885a6828d4e5961dd47412a2, refused: not the same code in src/renderer/SpecialFX.cpp: C3dMarkers::PlaceMarker differs; first undo what builds on it, newest first: 93be08531e3f4ca10aa9ce44cf19fb4c01b35f03
+- 2026-12-23 21:15 FAILED: undo d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40, refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new; first undo what builds on it, newest first: f85de78a1866163aaf58c5ffdaa224aaa67f2ba8, 2fb24f999c7117b9f47398c09df3343eb059c671, b3427ee471febc169186a98cf0e130ed902b88ac, 5fbe7de160afcea6b9db3d605e653cb59cce6194
+- 2026-12-23 21:15 FAILED: undo eaeb2970c9b1945badb84826901f0fba56baf099, refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new; first undo what builds on it, newest first: 0e050c453fbc8ec6178a14b3046f52138fae915e
 - 2026-12-23 21:01 NOT READY: campaign/mac-03 at b18a57cd: undo the 10 steps below; one more step changes the game (16 of 91 runs differ), its search is running
 - 2026-12-23 21:01 FAILED: undo e3e42e00ea93534a7864ca03caae5079619238c8, refused: simplify CShadows::StoreShadowForCar: not the same code in src/renderer/ShadowsEntity.cpp: CShadows::StoreShadowForCar differs; CShadows::StoreShadowForCar is gone; StoreShadowForVisibleCar is new
 - 2026-12-23 21:01 FAILED: undo 0ed1aaab5956fcccfe8dfeb3c37b14ef38f28d37, refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
@@ -226,3 +232,9 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `283e9a2ebfafbbdb3095cd82ba2de55ff1f31d2c` | refactor(ParticleUpdate) | text and compiled code | refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs |
 | `0ed1aaab5956fcccfe8dfeb3c37b14ef38f28d37` | refactor(ParticleUpdate) | text and compiled code | refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs |
 | `e3e42e00ea93534a7864ca03caae5079619238c8` | refactor(ShadowsEntity) | text and compiled code | refused: simplify CShadows::StoreShadowForCar: not the same code in src/renderer/ShadowsEntity.cpp: CShadows::StoreShadowForCar differs; CShadows::StoreShadowForCar is gone; StoreShadowForVisibleCar is new |
+| `eaeb2970c9b1945badb84826901f0fba56baf099` | refactor(Renderer): simplify CRenderer::SetupEntityVisibility | text and compiled code | refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new |
+| `d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40` | refactor(events): simplify HandleKeyUp | text and compiled code | refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new |
+| `1b8c7e77c3444c2f885a6828d4e5961dd47412a2` | refactor(SpecialFX): simplify C3dMarkers::PlaceMarker | text and compiled code | refused: not the same code in src/renderer/SpecialFX.cpp: C3dMarkers::PlaceMarker differs |
+| `34e7abc192f1d821b663f6ac23ba28aca50005ae` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::PreprocessHierarchy | text and compiled code | refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: PreprocessComponent is new; CVehicleModelInfo::PreprocessHierarchy differs; CVehicleModelInfo::PreprocessHierarchy is new |
+| `e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d` | refactor(Pager): simplify CPager::AddMessage | text and compiled code | refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs |
+| `9dd344b4914a225b2785e3195ca6de0e011489e8` | refactor(ParticleUpdate): simplify CParticle::Update | replay | failed |
