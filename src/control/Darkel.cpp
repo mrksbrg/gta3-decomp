@@ -59,6 +59,13 @@ CDarkel::CalcFade(uint32 time, uint32 start, uint32 end)
 		return 0;
 }
 
+static void
+PrintStartMessage(wchar *message)
+{
+	if (message)
+		CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, message);
+}
+
 // Screen positions taken from VC
 void
 CDarkel::DrawMessages()
@@ -90,9 +97,7 @@ CDarkel::DrawMessages()
 					CFont::SetJustifyOff();
 					CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, 3000, 11000)));
 					CFont::SetFontStyle(FONT_BANK);
-					if (pStartMessage) {
-						CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, pStartMessage);
-					}
+					PrintStartMessage(pStartMessage);
 				}
 			} else {
 				if (timePassedSinceStart < 8000) {
@@ -104,9 +109,7 @@ CDarkel::DrawMessages()
 					CFont::SetJustifyOff();
 					CFont::SetColor(CRGBA(255, 255, 128, CalcFade(timePassedSinceStart, 0, 8000)));
 					CFont::SetFontStyle(FONT_BANK);
-					if (pStartMessage) {
-						CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, pStartMessage);
-					}
+					PrintStartMessage(pStartMessage);
 				}
 			}
 #ifdef FIX_BUGS
