@@ -303,6 +303,53 @@ CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesnt
 	UpdateWantedLevel();
 }
 
+static void
+SetLevelForChaos(CWanted *wanted)
+{
+	if (wanted->m_nChaos >= 0 && wanted->m_nChaos < 40) {
+		wanted->m_nWantedLevel = 0;
+		wanted->m_MaximumLawEnforcerVehicles = 0;
+		wanted->m_MaxCops = 0;
+		wanted->m_RoadblockDensity = 0;
+	}
+	else if (wanted->m_nChaos >= 40 && wanted->m_nChaos < 200) {
+		wanted->m_nWantedLevel = 1;
+		wanted->m_MaximumLawEnforcerVehicles = 1;
+		wanted->m_MaxCops = 1;
+		wanted->m_RoadblockDensity = 0;
+	}
+	else if (wanted->m_nChaos >= 200 && wanted->m_nChaos < 400) {
+		wanted->m_nWantedLevel = 2;
+		wanted->m_MaximumLawEnforcerVehicles = 2;
+		wanted->m_MaxCops = 3;
+		wanted->m_RoadblockDensity = 0;
+	}
+	else if (wanted->m_nChaos >= 400 && wanted->m_nChaos < 800) {
+		wanted->m_nWantedLevel = 3;
+		wanted->m_MaximumLawEnforcerVehicles = 2;
+		wanted->m_MaxCops = 4;
+		wanted->m_RoadblockDensity = 4;
+	}
+	else if (wanted->m_nChaos >= 800 && wanted->m_nChaos < 1600) {
+		wanted->m_nWantedLevel = 4;
+		wanted->m_MaximumLawEnforcerVehicles = 2;
+		wanted->m_MaxCops = 6;
+		wanted->m_RoadblockDensity = 8;
+	}
+	else if (wanted->m_nChaos >= 1600 && wanted->m_nChaos < 3200) {
+		wanted->m_nWantedLevel = 5;
+		wanted->m_MaximumLawEnforcerVehicles = 3;
+		wanted->m_MaxCops = 8;
+		wanted->m_RoadblockDensity = 10;
+	}
+	else if (wanted->m_nChaos >= 3200) {
+		wanted->m_nWantedLevel = 6;
+		wanted->m_MaximumLawEnforcerVehicles = 3;
+		wanted->m_MaxCops = 10;
+		wanted->m_RoadblockDensity = 12;
+	}
+}
+
 void
 CWanted::UpdateWantedLevel()
 {
@@ -311,48 +358,7 @@ CWanted::UpdateWantedLevel()
 	if (m_nChaos > nMaximumWantedLevel)
 		m_nChaos = nMaximumWantedLevel;
 
-	if (m_nChaos >= 0 && m_nChaos < 40) {
-		m_nWantedLevel = 0;
-		m_MaximumLawEnforcerVehicles = 0;
-		m_MaxCops = 0;
-		m_RoadblockDensity = 0;
-	}
-	else if (m_nChaos >= 40 && m_nChaos < 200) {
-		m_nWantedLevel = 1;
-		m_MaximumLawEnforcerVehicles = 1;
-		m_MaxCops = 1;
-		m_RoadblockDensity = 0;
-	}
-	else if (m_nChaos >= 200 && m_nChaos < 400) {
-		m_nWantedLevel = 2;
-		m_MaximumLawEnforcerVehicles = 2;
-		m_MaxCops = 3;
-		m_RoadblockDensity = 0;
-	}
-	else if (m_nChaos >= 400 && m_nChaos < 800) {
-		m_nWantedLevel = 3;
-		m_MaximumLawEnforcerVehicles = 2;
-		m_MaxCops = 4;
-		m_RoadblockDensity = 4;
-	}
-	else if (m_nChaos >= 800 && m_nChaos < 1600) {
-		m_nWantedLevel = 4;
-		m_MaximumLawEnforcerVehicles = 2;
-		m_MaxCops = 6;
-		m_RoadblockDensity = 8;
-	}
-	else if (m_nChaos >= 1600 && m_nChaos < 3200) {
-		m_nWantedLevel = 5;
-		m_MaximumLawEnforcerVehicles = 3;
-		m_MaxCops = 8;
-		m_RoadblockDensity = 10;
-	}
-	else if (m_nChaos >= 3200) {
-		m_nWantedLevel = 6;
-		m_MaximumLawEnforcerVehicles = 3;
-		m_MaxCops = 10;
-		m_RoadblockDensity = 12;
-	}
+	SetLevelForChaos(this);
 
 	if (CurrWantedLevel != m_nWantedLevel)
 		m_nLastWantedLevelChange = CTimer::GetTimeInMilliseconds();
