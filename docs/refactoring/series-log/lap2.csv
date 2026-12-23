@@ -71,3 +71,4 @@ lap2-069,src/peds/PlayerPed.cpp,smell overall code complexity,2026-12-24 00:48,a
 lap2-070,src/weapons/BulletInfo.cpp,smell overall code complexity,2026-12-24 00:50,bbd26bac49,7.0,10,2026-12-24 00:51,1d0e8434b2,7.51,kept
 lap2-071,src/vehicles/CarPhysics.cpp,smell overall code complexity,2026-12-24 00:52,7bfa5d8d60,7.03,12,2026-12-24 00:53,3dd9d0ebc7,7.47,kept
 lap2-072,src/renderer/HudAfterFade.cpp,smell overall code complexity,2026-12-24 00:54,6a454ac371,7.59,8,2026-12-24 00:55,95fff372b9,8.12,kept
+lap2-073,src/vehicles/Cranes.cpp,smell overall code complexity,2026-12-24 00:55,26297f544c,7.54,,,,,open
