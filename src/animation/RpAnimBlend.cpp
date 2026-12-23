@@ -298,8 +298,8 @@ RpAnimBlendClumpGetMainPartialAssociation(RpClump *clump)
 	return mainAssoc;
 }
 
-CAnimBlendAssociation*
-RpAnimBlendClumpGetMainAssociation_N(RpClump *clump, int n)
+static CAnimBlendAssociation*
+GetAssociation_N(RpClump *clump, int n, bool partial)
 {
 	int i;
 	CAnimBlendClumpData *clumpData = *RPANIMBLENDCLUMPDATA(clump);
@@ -310,7 +310,7 @@ RpAnimBlendClumpGetMainAssociation_N(RpClump *clump, int n)
 	for(CAnimBlendLink *link = clumpData->link.next; link; link = link->next){
 		CAnimBlendAssociation *assoc = CAnimBlendAssociation::FromLink(link);
 
-		if(assoc->IsPartial())
+		if(assoc->IsPartial() != partial)
 			continue;
 
 		if(i == n)
@@ -318,6 +318,12 @@ RpAnimBlendClumpGetMainAssociation_N(RpClump *clump, int n)
 		i++;
 	}
 	return nil;
+}
+
+CAnimBlendAssociation*
+RpAnimBlendClumpGetMainAssociation_N(RpClump *clump, int n)
+{
+	return GetAssociation_N(clump, n, false);
 }
 
 CAnimBlendAssociation*
