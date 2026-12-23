@@ -127,6 +127,13 @@ BrakeForPedAhead(CVehicle* pVehicle, float distanceUntilHit, float* pSpeed, floa
 	}
 }
 
+static bool
+IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
+{
+	return position.x < x_inf || position.x > x_sup ||
+		position.y < y_inf || position.y > y_sup;
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
@@ -139,9 +146,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector vecPedPos = pPed->GetPosition();
-		if (vecPedPos.x < x_inf || vecPedPos.x > x_sup)
-			continue;
-		if (vecPedPos.y < y_inf || vecPedPos.y > y_sup)
+		if (IsOutsideArea(vecPedPos, x_inf, y_inf, x_sup, y_sup))
 			continue;
 		if (ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
 			continue;
