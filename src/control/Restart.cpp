@@ -118,6 +118,19 @@ CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, f
 	}
 }
 
+static int
+FindClosestPoliceStation(const CVector &pos, float fMinDist, int closestPoint)
+{
+	for (int i = 0; i < CRestart::NumberOfPoliceRestarts; i++) {
+		float dist = (pos - CRestart::PoliceRestartPoints[i]).MagnitudeSqr();
+		if (fMinDist >= dist) {
+			fMinDist = dist;
+			closestPoint = i;
+		}
+	}
+	return closestPoint;
+}
+
 void
 CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, float *outHeading)
 {
@@ -145,13 +158,7 @@ CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, flo
 
 	// if we didn't find anything, find closest point on any level
 	if (closestPoint == NUM_RESTART_POINTS) {
-		for (int i = 0; i < NumberOfPoliceRestarts; i++) {
-			float dist = (pos - PoliceRestartPoints[i]).MagnitudeSqr();
-			if (fMinDist >= dist) {
-				fMinDist = dist;
-				closestPoint = i;
-			}
-		}
+		closestPoint = FindClosestPoliceStation(pos, fMinDist, closestPoint);
 	}
 
 	// if we still didn't find anything, find closest path node
