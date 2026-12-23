@@ -459,17 +459,23 @@ GoToPositionOfScript(cMusicManager *manager)
 }
 
 static void
+RestartStation(cMusicManager *manager)
+{
+	if (FindPlayerVehicle()->m_nRadioStation == manager->m_nNextTrack) {
+		manager->m_nPlayingTrack = NO_TRACK;
+		SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
+		SampleManager.StopStreamedFile();
+	}
+}
+
+static void
 ChooseFirstStation(cMusicManager *manager)
 {
 	if (manager->UsesPoliceRadio(FindPlayerVehicle())) {
 		manager->m_nNextTrack = STREAMED_SOUND_RADIO_POLICE;
 	} else {
 		manager->m_nNextTrack = manager->m_nRadioStationScript;
-		if (FindPlayerVehicle()->m_nRadioStation == manager->m_nNextTrack) {
-			manager->m_nPlayingTrack = NO_TRACK;
-			SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-			SampleManager.StopStreamedFile();
-		}
+		RestartStation(manager);
 		GoToPositionOfScript(manager);
 	}
 }
