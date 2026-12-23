@@ -219,6 +219,12 @@ DamageStaticObject(float fMagnitude, float fRadius, CPhysical *pEntity, CObject 
 	}
 }
 
+static bool
+CanExplosionHit(CPhysical *pEntity, CPed *pPed)
+{
+	return !pEntity->bExplosionProof && (IsNotInVehicle(pEntity, pPed));
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -233,7 +239,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 		CPed *pPed = (CPed *)pEntity;
 		CObject *pObject = (CObject *)pEntity;
 		CVehicle *pVehicle = (CVehicle *)pEntity;
-		if(!pEntity->bExplosionProof && (IsNotInVehicle(pEntity, pPed))) {
+		if(CanExplosionHit(pEntity, pPed)) {
 			if(pEntity->GetIsStatic()) {
 				if(pEntity->IsObject()) {
 					UprootObjectByExplosion(fPower, pEntity, pObject, position);
