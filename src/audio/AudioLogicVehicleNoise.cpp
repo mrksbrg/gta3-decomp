@@ -397,26 +397,27 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 
 	Vol = VEHICLE_SKIDDING_VOLUME * skidVal;
 	m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_SKIDDING_MAX_DIST, m_sQueueSample.m_fDistance);
-	if (m_sQueueSample.m_nVolume > 0) {
-		m_sQueueSample.m_nCounter = 3;
-		SetSkidSampleForSurface(this, params.m_pVehicle->m_nSurfaceTouched, skidVal, Vol);
-		if (m_sQueueSample.m_nVolume == 0)
-			return TRUE;
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return TRUE;
 
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_bIs2D = FALSE;
-		m_sQueueSample.m_nPriority = 8;
-		m_sQueueSample.m_nLoopCount = 0;
-		SET_EMITTING_VOLUME(Vol);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		m_sQueueSample.m_fSpeedMultiplier = 3.0f;
-		m_sQueueSample.m_MaxDistance = VEHICLE_SKIDDING_MAX_DIST;
-		m_sQueueSample.m_bStatic = FALSE;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_bReverb = TRUE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
-	}
+	m_sQueueSample.m_nCounter = 3;
+	SetSkidSampleForSurface(this, params.m_pVehicle->m_nSurfaceTouched, skidVal, Vol);
+	if (m_sQueueSample.m_nVolume == 0)
+		return TRUE;
+
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 8;
+	m_sQueueSample.m_nLoopCount = 0;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+	m_sQueueSample.m_MaxDistance = VEHICLE_SKIDDING_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_nFramesToPlay = 3;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 	return TRUE;
 }
 
