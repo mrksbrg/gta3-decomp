@@ -413,6 +413,21 @@ SetBetaForDirectView(CCam *cam, float TargetOrientation)
 	return StandingInTrain;
 }
 
+static void
+SetSourceForDirectView(CCam *cam, float RotDistance, const CVector &TargetCoors, float TargetOrientation)
+{
+	if(TheCamera.m_bCamDirectlyBehind){
+		cam->Beta = TargetOrientation + PI;
+		cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
+		cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+	}
+	if(TheCamera.m_bCamDirectlyInFront){
+		cam->Beta = TargetOrientation;
+		cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
+		cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -645,16 +660,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 
 	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
-		if(TheCamera.m_bCamDirectlyBehind){
-			Beta = TargetOrientation + PI;
-			Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-			Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-		}
-		if(TheCamera.m_bCamDirectlyInFront){
-			Beta = TargetOrientation;
-			Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-			Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-		}
+		SetSourceForDirectView(this, RotDistance, TargetCoors, TargetOrientation);
 		if(StandingInTrain){
 			PlaceCamInTrain(this, TargetCoors, TargetOrientation, RotDistance);
 		}
