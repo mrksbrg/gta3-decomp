@@ -132,6 +132,15 @@ AimSpawnAreaWithCamera(SpawnArea& area)
 	}
 }
 
+static void
+SetNarrowSpawnAreaAhead(SpawnArea& area)
+{
+	/* Spawn a vehicle in a very narrow gap in front of a player */
+	area.angleLimit = 0.85f; /* approx 30 degrees */
+	area.invertAngleLimitTest = true;
+	area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -191,10 +200,7 @@ CCarCtrl::GenerateOneRandomCar()
 		switch (CTimer::GetFrameCounter() & 3) {
 		case 0:
 		case 1:
-			/* Spawn a vehicle in a very narrow gap in front of a player */
-			area.angleLimit = 0.85f; /* approx 30 degrees */
-			area.invertAngleLimitTest = true;
-			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+			SetNarrowSpawnAreaAhead(area);
 			break;
 		case 2:
 			/* Spawn a vehicle relatively far away from player. */
@@ -219,10 +225,7 @@ CCarCtrl::GenerateOneRandomCar()
 		area.testForCollision = false;
 		switch (CTimer::GetFrameCounter() & 3) {
 		case 0:
-			/* Spawn a vehicle in a very narrow gap in front of a player */
-			area.angleLimit = 0.85f; /* approx 30 degrees */
-			area.invertAngleLimitTest = true;
-			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+			SetNarrowSpawnAreaAhead(area);
 			break;
 		case 1:
 			/* Spawn a vehicle relatively far away from player. */
