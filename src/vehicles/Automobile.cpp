@@ -250,6 +250,13 @@ IsControlledAsHelicopter(CAutomobile *car)
 	return car->GetModelIndex() == MI_MIAMI_RCRAIDER || car->GetModelIndex() == MI_MIAMI_SPARROW || bAllCarCheat;
 }
 
+static bool
+ShouldClearRoadForSiren(CAutomobile *car)
+{
+	return car->m_bSirenOrAlarm && (CTimer::GetFrameCounter()&7) == 5 &&
+	       car->UsesSiren(car->GetModelIndex()) && car->GetModelIndex() != MI_MRWHOOP;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -1140,8 +1147,7 @@ CAutomobile::ProcessControl(void)
 	ProcessDelayedExplosion();
 
 
-	if(m_bSirenOrAlarm && (CTimer::GetFrameCounter()&7) == 5 &&
-	   UsesSiren(GetModelIndex()) && GetModelIndex() != MI_MRWHOOP)
+	if(ShouldClearRoadForSiren(this))
 		CCarAI::MakeWayForCarWithSiren(this);
 
 
