@@ -372,6 +372,21 @@ LoadBindingsOfAction(int32 i, char *value)
 	}
 }
 
+static void
+LoadBindings(void)
+{
+	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++) {
+		char value[128];
+		if (ReadIniIfExists("Bindings", iniControllerActions[i], value, 128)) {
+			for (int32 j = 0; j < MAX_CONTROLLERTYPES; j++){
+				ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)i, (eControllerType)j);
+			}
+
+			LoadBindingsOfAction(i, value);
+		}
+	}
+}
+
 void LoadINIControllerSettings()
 {
 #ifdef DETECT_JOYSTICK_MENU
@@ -414,16 +429,7 @@ void LoadINIControllerSettings()
 		ControlsManager.ms_padButtonsInited = cfg.get("Bindings").size() != 0 ? 16 : 0;
 	}
 
-	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++) {
-		char value[128];
-		if (ReadIniIfExists("Bindings", iniControllerActions[i], value, 128)) {
-			for (int32 j = 0; j < MAX_CONTROLLERTYPES; j++){
-				ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)i, (eControllerType)j);
-			}
-
-			LoadBindingsOfAction(i, value);
-		}
-	}
+	LoadBindings();
 }
 
 static void
