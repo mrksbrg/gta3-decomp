@@ -192,6 +192,16 @@ SkipObjectAtVehicle(CPhysical *A, CPhysical *B, CObject *Bobj, bool &skipCollisi
 	}
 }
 
+static void
+SkipVehicleAtObject(CPhysical *A, CPhysical *B, CObject *Aobj, bool &skipCollision)
+{
+	if(A->GetModelIndex() == MI_CAR_BUMPER || A->GetModelIndex() == MI_FILES)
+		skipCollision = true;
+	else if(IsTouchedObject(Aobj)){
+		SkipObjectUnderOrBehindCar(A, B, Aobj, skipCollision);
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -258,11 +268,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				A->bSkipLineCol = true;
 				Bobj->m_pCollidingEntity = A;
 			}else if(A->IsObject() && B->IsVehicle()){
-				if(A->GetModelIndex() == MI_CAR_BUMPER || A->GetModelIndex() == MI_FILES)
-					skipCollision = true;
-				else if(IsTouchedObject(Aobj)){
-					SkipObjectUnderOrBehindCar(A, B, Aobj, skipCollision);
-				}
+				SkipVehicleAtObject(A, B, Aobj, skipCollision);
 			}else if(B->IsObject() && A->IsVehicle()){
 				SkipObjectAtVehicle(A, B, Bobj, skipCollision);
 			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed()){
