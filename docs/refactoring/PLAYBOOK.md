@@ -1,0 +1,216 @@
+# Refactoring Playbook
+
+The catalogue of changes the GTA III campaign may make. If a change is not one of the
+recipes below, it is not part of the campaign: propose it under *Growing the catalogue*.
+
+It starts from the five recipes the 3SX campaign started from (its commit `fea568087`,
+2026-09-01), restated for C++. Recipes that 3SX, ImageMagick or Jellyfin found later are
+left out on purpose, so that the catalogues' evolution can be compared.
+
+## The three rules
+
+1. **One recipe, one function, one commit.** Never combine two recipes in one commit.
+2. **Measure every step before committing it.** If Code Health did not go up, revert.
+3. **When in doubt, stop and report.** An unfinished task is fine. A silently changed game
+   is not.
+
+## Absolutely forbidden
+
+- Changing a numeric literal (including `1.0f` to `1.0`), string, character or enum value.
+- Changing arithmetic, bit operations or shifts, or the grouping of floating-point terms.
+- Changing a comparison, including `<` to `<=`. `!(a < b)` is not `a >= b` for floats
+  that can be NaN: when Recipe G inverts a float comparison, write `!(a < b)`.
+- Reordering anything with side effects: assignments, I/O, calls. `CGeneral::GetRandom*`
+  and `myrand` advance one shared generator, so their order and number are behaviour.
+- Changing types, signedness or width. A parameter has the exact type of the variable.
+- Moving code into, out of or between `#if` branches, or changing a directive.
+- "Fixing" a bug. **Report it, leave it**, also when `FIX_BUGS` fixes similar ones.
+- Deleting code that looks dead.
+- Touching a data table, or anything saved to disk or read by the original data files.
+- Renaming a function used in another file.
+
+---
+
+## Recipe E - Extract Function
+
+**Use when:** *Bumpy Road Ahead*: a function with several separate blocks of nested logic.
+Each bump is a missing function.
+
+**How:**
+
+1. Find one nested block.
+2. Cut it into a new `static` function directly above the current one. In a member
+   function, pass `this` as a pointer parameter if the members it uses are public. Only
+   if they are not, declare a private member function.
+3. Pass every variable it reads as a parameter. Return the single value it produces.
+4. If the block writes to more than one outer variable, **skip it**. Do not invent an
+   out-parameter struct.
+5. A block that contains `return`, or a `break`, `continue` or `goto` that leaves it, is
+   not a block: skip it. A `static` local stays with the only code that uses it.
+
+```cpp
+// before
+void
+CThing::Update(void)
+{
+	// ... other work ...
+	if(m_nState == STATE_HIT){
+		if(m_nHitTimer > 0){
+			m_nHitTimer--;
+			if(m_nHitTimer == 0)
+				m_nState = STATE_IDLE;
+		}
+	}
+}
+
+// after
+static void
+RecoverFromHit(CThing *thing)
+{
+	if(thing->m_nState == STATE_HIT){
+		if(thing->m_nHitTimer > 0){
+			thing->m_nHitTimer--;
+			if(thing->m_nHitTimer == 0)
+				thing->m_nState = STATE_IDLE;
+		}
+	}
+}
+
+void
+CThing::Update(void)
+{
+	// ... other work ...
+	RecoverFromHit(this);
+}
+```
+
+Name it for **what it does**: `RecoverFromHit`, not `UpdatePart2`.
+
+---
+
+## Recipe G - Guard Clauses
+
+**Use when:** *Deep, Nested Complexity* (nesting depth 4 or more).
+
+**How:** invert the outermost condition and return early (`continue` in a loop body).
+Repeat until the main body sits at one level.
+
+```cpp
+// before                                // after
+if(ped != nil){                          if(ped == nil)
+	if(ped->IsPlayer()){                      return;
+		if(!ped->bInVehicle){             if(!ped->IsPlayer())
+			DoTheRealWork(ped);                return;
+		}                                 if(ped->bInVehicle)
+	}                                         return;
+}                                        DoTheRealWork(ped);
+```
+
+**Careful:** a guard must do exactly what falling through did. If anything follows the
+nested block, or the function returns a value you cannot trace, skip it. Objects with
+destructors must be destroyed at the same point.
+
+---
+
+## Recipe P - Named Predicate
+
+**Use when:** *Complex Conditional*, or *Complex Method* driven by compound conditions.
+
+**How:** move the expression into a `static bool` function whose name states the intent.
+
+```cpp
+// before
+if(veh->GetStatus() == STATUS_PLAYER && veh->m_fHealth < 250.0f && !veh->bIsBus)
+
+// after
+static bool
+IsPlayersBurningCar(CVehicle *veh)
+{
+	return veh->GetStatus() == STATUS_PLAYER && veh->m_fHealth < 250.0f && !veh->bIsBus;
+}
+```
+
+Copy the expression **character for character**. Do not simplify it or reorder operands:
+`&&` and `||` short-circuit, so the order decides which calls run.
+
+---
+
+## Recipe D - Deduplicate
+
+**Use when:** *Code Duplication*.
+
+**How:** only when the blocks are **identical or differ by a single value**. Extract one
+`static` helper and pass that value. If they differ in two or more places, leave them.
+All copies in one file may be replaced in the same commit.
+
+---
+
+## Recipe S - Split File
+
+**Use when:** *Lines of Code in a Single File*, or low cohesion of the whole file.
+
+**The last recipe for a file, never the first.** Reduce the functions first.
+
+**How:**
+
+1. Group functions that share a `static` variable or an obvious theme.
+2. Move the group, unchanged, to a new `.cpp` beside the original
+   (`Ped.cpp` -> `PedWander.cpp`), with the includes it needs. Declarations stay in the
+   existing header.
+3. premake globs the sources; `step.py` regenerates the project for new files.
+
+Do not split if a `static` function or variable would have to lose its `static`.
+
+---
+
+## The verification loop
+
+After **every** step, before committing, one command:
+
+```
+python tools/refactoring/step.py --recipe E --function CThing::Update --commit
+```
+
+It checks scope, guard, score, build and replay, and commits only if all pass.
+
+| Result | Action |
+| --- | --- |
+| `scope` or `guard` fails | Revert: `git checkout -- <file>`. No exceptions. |
+| `score` not better | Revert. Next function. |
+| `build` fails | Fix the step, or revert. |
+| `replay` FAIL | Revert, and report run and frame. Do not work around it. |
+| `replay` UNPROTECTED | See below. |
+| `replay` pending | Committed; Windows must replay it before it is merged. |
+
+The replay proves only what it executes, and mutation testing (2026-11-22) showed it
+notices about two of three faults in the code it does execute. Rereading your diff is not
+optional.
+
+### Unprotected code
+
+No harness run executes about a third of the functions. Leave them until a scenario
+reaches them; list them in your report. Do not pass `--accept-unprotected` unless the
+project owner said so for that file.
+
+---
+
+## Growing the catalogue
+
+A new or changed recipe is a finding of the study, so it needs evidence:
+
+1. **The need.** A file or function where the catalogue has nothing left, with the smell
+   and score that remain.
+2. **A probe.** Try the change on one real function. Record the score before and after,
+   the guard and the replay.
+3. **The recipe.** *Use when*, *How*, an example from this codebase, and when not to use
+   it. Add it as `## Recipe <ID> - <Name>` with an ID not in use.
+4. **A row** in *Catalogue changes*, in the same commit, which changes nothing else.
+
+Work it out from this codebase. Do not consult the catalogues of the other campaigns; if
+you already know a similar recipe from one, say so in the row.
+
+## Catalogue changes
+
+| Date | Machine | Change | Evidence |
+| --- | --- | --- | --- |
+| 2026-12-23 | win | Founded with E, G, P, D, S from 3SX `fea568087`, restated for C++ and re3's style. Changed from the founding text: steps are checked before the commit, not after; the target is 10.00, not 4.00; the guard also covers operators and `#if` context. | none yet |

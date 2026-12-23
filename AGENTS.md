@@ -1,0 +1,44 @@
+# Agent instructions
+
+This is re3, a reverse-engineered GTA III, used here for a refactoring study. Read this
+before changing anything.
+
+> **Behaviour outranks code quality and your own judgement.** A cleaner function that
+> changes one frame of the game is a defect. Code that looks wrong is usually the original
+> game's. Report it, do not fix it.
+
+## Your task
+
+A task is one file, e.g. `G004`. In this order:
+
+1. Read [`docs/refactoring/PLAYBOOK.md`](docs/refactoring/PLAYBOOK.md): the only changes
+   you may make.
+2. `git pull`, and be on your machine's work branch (`campaign/win-<nn>` or
+   `campaign/mac-<nn>`), never on `master` or `refactoring/campaign`.
+3. `python tools/refactoring/backlog.py show G004`: the file's smells, worst function
+   first, and how much of each function the replay executes.
+4. Take one function and one recipe, make the change, reread the diff, then run
+   `python tools/refactoring/step.py --recipe E --function CPed::Wait --commit`.
+5. Repeat until the file is at 10.00 or no recipe applies.
+
+The target is 10.00. If a file stops short of it, say which smell remains and why no
+recipe removes it: that is how the playbook grows.
+
+## Rules
+
+- One recipe, one function, one commit, always through `step.py`. Never commit around a
+  failed check, edit a check to pass, or use `git stash` (worktrees share it).
+- Change only files your machine owns in `docs/refactoring/backlog.csv`.
+- Do not read the playbooks of the 3SX, ImageMagick or Jellyfin campaigns.
+- Follow `CODING_STYLE.md` and the style of the file: tabs, return type on its own line.
+- Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/harness.*`) alone.
+- The replay opens game windows. Run it only when the owner has agreed to that; otherwise
+  use `--defer-replay`.
+- Ask before pushing or opening a pull request unless the owner has said to. Never push to
+  or open anything at the `upstream` remote.
+- Never commit game data (`models/`, `audio/`, `data/` of a GTA III installation).
+
+## Report
+
+Task, score before and after, steps committed and reverted (with reasons), functions left
+unprotected, suspected bugs, and which smell was left without a recipe.
