@@ -1325,6 +1325,16 @@ SetupPedCommentsAboutVehicle(cAudioManager *audio, cVehicleParams &params, uint1
 	audio->SetupPedComments(pedParams, sound);
 }
 
+static void
+SetDoorFrequencyAndRange(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 5);
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_DOOR_MAX_DIST;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1369,11 +1379,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 #else
 			m_sQueueSample.m_nCounter = event + 10;
 #endif
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_DOOR_MAX_DIST;
+			SetDoorFrequencyAndRange(this);
 			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_CAR_DOOR_CLOSE_BONNET:
@@ -1391,11 +1397,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 #else
 			m_sQueueSample.m_nCounter = event + 22;
 #endif
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_DOOR_MAX_DIST;
+			SetDoorFrequencyAndRange(this);
 			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_CAR_ENGINE_START: 
