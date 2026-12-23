@@ -34,6 +34,20 @@ IsDoorUnused(CVehicle *car, uint8 doorFlag)
 	return !car->bIsBeingCarJacked && !(doorFlag & car->m_nGettingInFlags) && !(doorFlag & car->m_nGettingOutFlags);
 }
 
+static CPed*
+GetPedToJackOnRightSide(CPed *ped, CVehicle *car)
+{
+	CPed *pedInSeat = nil;
+
+	if (car->pPassengers[0]) {
+		pedInSeat = car->pPassengers[0];
+	} else if (ped->m_nPedType == PEDTYPE_COP) {
+		pedInSeat = car->pDriver;
+	}
+
+	return pedInSeat;
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -48,11 +62,7 @@ CPed::SetCarJack(CVehicle* car)
 		case CAR_DOOR_RF:
 			doorFlag = CAR_DOOR_FLAG_RF;
 			door = DOOR_FRONT_RIGHT;
-			if (car->pPassengers[0]) {
-				pedInSeat = car->pPassengers[0];
-			} else if (m_nPedType == PEDTYPE_COP) {
-				pedInSeat = car->pDriver;
-			}
+			pedInSeat = GetPedToJackOnRightSide(this, car);
 			break;
 		case CAR_DOOR_RR:
 			doorFlag = CAR_DOOR_FLAG_RR;
