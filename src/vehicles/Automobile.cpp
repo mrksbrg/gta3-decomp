@@ -3246,6 +3246,58 @@ AreDoorsUnlocked(CAutomobile *car)
 	return car->m_nDoorLock == CARLOCK_NOT_USED || car->m_nDoorLock == CARLOCK_UNLOCKED;
 }
 
+static void
+UpdateEngineStatusFromHealth(CAutomobile *car)
+{
+	if(car->m_fHealth < 250.0f){
+		// Car is on fire
+		if(car->Damage.GetEngineStatus() < ENGINE_STATUS_ON_FIRE){
+			// Set engine on fire and remember who did this
+			car->Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE);
+			car->m_fFireBlowUpTimer = 0.0f;
+			car->m_pSetOnFireEntity = car->m_pDamageEntity;
+			if(car->m_pSetOnFireEntity)
+				car->m_pSetOnFireEntity->RegisterReference(&car->m_pSetOnFireEntity);
+		}
+	}else{
+		if(car->GetModelIndex() == MI_BFINJECT){
+			if(car->m_fHealth < 400.0f)
+				car->Damage.SetEngineStatus(200);
+			else if(car->m_fHealth < 600.0f)
+				car->Damage.SetEngineStatus(100);
+		}
+	}
+}
+
+static void
+ReduceHealthByCollision(CAutomobile *car, float damage)
+{
+	if(damage > 0.0f){
+		int oldHealth = car->m_fHealth;
+		if(car == FindPlayerVehicle()){
+			car->m_fHealth -= car->bTakeLessDamage ? damage/6.0f : damage/2.0f;
+		}else{
+			if(damage > 35.0f && car->pDriver)
+				car->pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
+			car->m_fHealth -= car->bTakeLessDamage ? damage/12.0f : damage/4.0f;
+		}
+		if(car->m_fHealth <= 0.0f && oldHealth > 0)
+			car->m_fHealth = 1.0f;
+	}
+}
+
+static void
+PlaySoundIfLightBroke(CAutomobile *car, int *oldLightStatus)
+{
+	int i;
+
+	for(i = 0; i < 4; i++)
+		if(oldLightStatus[i] != 1 && car->Damage.GetLightStatus((eLights)i) == 1){
+			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_LIGHT_BREAK, i);	// BUG? i?
+			break;
+		}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -3443,45 +3495,13 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		if(GetModelIndex() == MI_SECURICA && m_pDamageEntity && m_pDamageEntity->GetStatus() == STATUS_PLAYER)
 			damage *= 7.0f;
 
-		if(damage > 0.0f){
-			int oldHealth = m_fHealth;
-			if(this == FindPlayerVehicle()){
-				m_fHealth -= bTakeLessDamage ? damage/6.0f : damage/2.0f;
-			}else{
-				if(damage > 35.0f && pDriver)
-					pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
-				m_fHealth -= bTakeLessDamage ? damage/12.0f : damage/4.0f;
-			}
-			if(m_fHealth <= 0.0f && oldHealth > 0)
-				m_fHealth = 1.0f;
-		}
+		ReduceHealthByCollision(this, damage);
 
 		// play sound if a light broke
-		for(i = 0; i < 4; i++)
-			if(oldLightStatus[i] != 1 && Damage.GetLightStatus((eLights)i) == 1){
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_LIGHT_BREAK, i);	// BUG? i?
-				break;
-			}
+		PlaySoundIfLightBroke(this, oldLightStatus);
 	}
 
-	if(m_fHealth < 250.0f){
-		// Car is on fire
-		if(Damage.GetEngineStatus() < ENGINE_STATUS_ON_FIRE){
-			// Set engine on fire and remember who did this
-			Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE);
-			m_fFireBlowUpTimer = 0.0f;
-			m_pSetOnFireEntity = m_pDamageEntity;
-			if(m_pSetOnFireEntity)
-				m_pSetOnFireEntity->RegisterReference(&m_pSetOnFireEntity);
-		}
-	}else{
-		if(GetModelIndex() == MI_BFINJECT){
-			if(m_fHealth < 400.0f)
-				Damage.SetEngineStatus(200);
-			else if(m_fHealth < 600.0f)
-				Damage.SetEngineStatus(100);
-		}
-	}
+	UpdateEngineStatusFromHealth(this);
 }
 
 void
