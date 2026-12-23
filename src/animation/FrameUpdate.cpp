@@ -158,6 +158,13 @@ AddXTranslation(CAnimBlendNode *node, const CVector &vec, float &x)
 		x += vec.x;
 }
 
+static void
+AddXYTranslation(CAnimBlendNode *node, const CVector &vec, float &x, float &y)
+{
+	y += vec.y;
+	AddXTranslation(node, vec, x);
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -178,8 +185,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 		if(HasMovingSequence(*node)){
 			if((*node)->association->HasTranslation()){
 				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-				cury += vec.y;
-				AddXTranslation(*node, vec, curx);
+				AddXYTranslation(*node, vec, curx, cury);
 			}
 		}
 
@@ -199,8 +205,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 					looped |= nodelooped;
 					if(nodelooped){
 						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-						endy += vec.y;
-						AddXTranslation(*node, vec, endx);
+						AddXYTranslation(*node, vec, endx, endy);
 					}
 				}
 			}
@@ -386,8 +391,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 		if(HasMovingSequence(*node)){
 			if((*node)->association->HasTranslation()){
 				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-				cury += vec.y;
-				AddXTranslation(*node, vec, curx);
+				AddXYTranslation(*node, vec, curx, cury);
 			}
 		}
 
@@ -407,8 +411,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 					looped |= nodelooped;
 					if(nodelooped){
 						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
-						endy += vec.y;
-						AddXTranslation(*node, vec, endx);
+						AddXYTranslation(*node, vec, endx, endy);
 					}
 				}
 			}
