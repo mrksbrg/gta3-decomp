@@ -1377,6 +1377,15 @@ SetDoorFrequencyAndRange(cAudioManager *audio)
 	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_DOOR_MAX_DIST;
 }
 
+static uint8
+TakeCounterAndAdvance(uint8 &counter, uint8 first, uint8 last)
+{
+	uint8 taken = counter++;
+	if (counter > last)
+		counter = first;
+	return taken;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1578,9 +1587,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			eventRelVol = (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] - 300) / (1200 - 300);
 			m_sQueueSample.m_nSampleIndex = (m_anRandomTable[0] % 2) + SFX_BOAT_SPLASH_1;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = WaveIndex++;
-			if (WaveIndex > 46)
-				WaveIndex = 41;
+			m_sQueueSample.m_nCounter = TakeCounterAndAdvance(WaveIndex, 41, 46);
 			m_sQueueSample.m_nFrequency = (7000 * eventRelVol) + 6000;
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
