@@ -480,6 +480,21 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	*pHandbrake = false;
 }
 
+static void
+SetPedalsToHeadForTarget(float speedDiff, float *pAccel, float *pBrake, float currentSpeed)
+{
+	if (speedDiff <= 0.0f){
+		*pAccel = 0.0f;
+		*pBrake = Min(0.5f, -speedDiff * 0.05f);
+	}else if (currentSpeed < 25.0f){
+		*pAccel = Min(1.0f, speedDiff * 0.1f);
+		*pBrake = 0.0f;
+	}else{
+		*pAccel = 1.0f;
+		*pBrake = 0.0f;
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pTarget, float targetX, float targetY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	*pHandbrake = false;
@@ -500,16 +515,7 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysic
 	float speedTarget = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
 	float currentSpeed = pVehicle->GetMoveSpeed().Magnitude() * GAME_SPEED_TO_CARAI_SPEED;
 	float speedDiff = speedTarget - currentSpeed;
-	if (speedDiff <= 0.0f){
-		*pAccel = 0.0f;
-		*pBrake = Min(0.5f, -speedDiff * 0.05f);
-	}else if (currentSpeed < 25.0f){
-		*pAccel = Min(1.0f, speedDiff * 0.1f);
-		*pBrake = 0.0f;
-	}else{
-		*pAccel = 1.0f;
-		*pBrake = 0.0f;
-	}
+	SetPedalsToHeadForTarget(speedDiff, pAccel, pBrake, currentSpeed);
 	*pSwerve = steerAngle;
 }
 
