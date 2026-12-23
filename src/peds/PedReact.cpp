@@ -216,10 +216,16 @@ FleeFromAttacker(CPed *ped, CPed *attackerPed)
 		ped->Say(SOUND_PED_FLEE_RUN);
 }
 
+static bool
+IsAttackedByGunman(CPed *ped, CPed *attackerPed)
+{
+	return !attackerPed->GetWeapon()->IsTypeMelee() && ped->GetWeapon()->IsTypeMelee();
+}
+
 static void
 FightOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 {
-	if (!attackerPed->GetWeapon()->IsTypeMelee() && ped->GetWeapon()->IsTypeMelee()) {
+	if (IsAttackedByGunman(ped, attackerPed)) {
 		ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, attacker);
 		ped->SetMoveState(PEDMOVE_RUN);
 	} else {
