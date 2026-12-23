@@ -29,4 +29,4 @@ lap2-027,src/peds/Population.cpp,smell Code Duplication,2026-12-23 17:35,85bcb22
 lap2-028,src/control/PathFind.cpp,function CPedPath::CalcPedRoute,2026-12-23 17:35,217a5c3c0e,1.16,1,2026-12-23 17:36,719db2ec84,1.17,kept
 lap2-029,src/control/PathFind.cpp,function CPathFind::PreparePathDataForType,2026-12-23 17:36,4a04fa5362,1.17,0,2026-12-23 17:36,230e9ab54a,1.17,undone
 lap2-030,src/control/PathFind.cpp,function CPathFind::PreparePathData,2026-12-23 17:36,6145b3fb18,1.17,2,2026-12-23 17:37,6437ec5606,1.18,kept
-lap2-031,src/peds/PlayerPed.cpp,function CPlayerPed::SetRealMoveAnim,2026-12-23 17:38,666a9d7beb,1.23,,,,,open
+lap2-031,src/peds/PlayerPed.cpp,function CPlayerPed::SetRealMoveAnim,2026-12-23 17:38,666a9d7beb,1.23,5,2026-12-23 17:39,d68c376c88,1.24,kept
