@@ -127,6 +127,17 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 	*out += TheCamera.m_vecCutSceneOffset;
 }
 
+static void
+LookAtSplineTarget(CCam *cam)
+{
+	cam->m_cvecTargetCoorsForFudgeInter = cam->Front;
+	cam->Front = cam->Front - cam->Source;
+	cam->Front.Normalise();
+	CVector Left = CrossProduct(cam->Up, cam->Front);
+	cam->Up = CrossProduct(cam->Front, Left);
+	cam->Up.Normalise();
+}
+
 void
 CCam::Process_FlyBy(const CVector&, float, float, float)
 {
@@ -181,12 +192,7 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 			ArrayMarkerFOV += 4;
 		FindSplinePathPositionFloat(&PsuedoFOV, TheCamera.m_arrPathArray[0].m_arr_PathData, uiTime, ArrayMarkerFOV);
 
-		m_cvecTargetCoorsForFudgeInter = Front;
-		Front = Front - Source;
-		Front.Normalise();
-		CVector Left = CrossProduct(Up, Front);
-		Up = CrossProduct(Front, Left);
-		Up.Normalise();
+		LookAtSplineTarget(this);
 	}else if(uiTime >= uiFinishTime){
 		// end
 		ArrayMarkerSource = (TheCamera.m_arrPathArray[2].m_arr_PathData[0] - 1)*10 + 1;

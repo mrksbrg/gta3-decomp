@@ -287,3 +287,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,TurnFromBuildingAtSide,src/core/CamPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CCam::Process_ReactionCam,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CCam::Process_ReactionCam,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,FindSplinePathPositionFloat,src/core/CamScene.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamScene.cpp: FindSplinePathPositionFloat differs; FindSplinePathPositionFloat is new
+2026-12-23,,E,CCam::Process_FlyBy,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
