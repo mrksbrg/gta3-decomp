@@ -2016,6 +2016,18 @@ IsCamDirectionRequested(void)
 }
 
 static bool
+ShouldStartFixingBeta(float DeltaBeta, bool MovingForward)
+{
+	return Abs(DeltaBeta) > DEGTORAD(20.0f) && MovingForward && TheCamera.m_uiTransitionState == 0;
+}
+
+static bool
+HasNoReasonToTurn(CCam *cam)
+{
+	return !cam->m_bFixingBeta && !TheCamera.m_bUseTransitionBeta && !TheCamera.m_bCamDirectlyBehind && !TheCamera.m_bCamDirectlyInFront;
+}
+
+static bool
 IsPlayerLookingAround(CPad *pad)
 {
 	return pad->GetLookBehindForCar() || pad->GetLookBehindForPed() || pad->GetLookLeft() || pad->GetLookRight();
@@ -2038,7 +2050,7 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
 
-	if(Abs(DeltaBeta) > DEGTORAD(20.0f) && MovingForward && TheCamera.m_uiTransitionState == 0)
+	if(ShouldStartFixingBeta(DeltaBeta, MovingForward))
 		m_bFixingBeta = true;
 
 	CPad *pad = CPad::GetPad(0);
@@ -2046,7 +2058,7 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 		if(DirectionWasLooking != LOOKING_FORWARD)
 			TheCamera.m_bCamDirectlyBehind = true;
 
-	if(!m_bFixingBeta && !TheCamera.m_bUseTransitionBeta && !TheCamera.m_bCamDirectlyBehind && !TheCamera.m_bCamDirectlyInFront)
+	if(HasNoReasonToTurn(this))
 		return false;
 
 	bool SetBeta = false;
