@@ -178,6 +178,12 @@ cAudioManager::ClearMissionAudio()
 	}
 }
 
+static bool
+HasMissionAudio(cAudioManager *audio)
+{
+	return audio->m_bIsInitialised && audio->m_nMissionAudioSampleIndex != NO_SAMPLE;
+}
+
 void
 cAudioManager::ProcessMissionAudio()
 {
@@ -191,7 +197,7 @@ cAudioManager::ProcessMissionAudio()
 	static uint8 nFramesUntilFailedLoad = 0;
 	static uint8 nFramesForPretendPlaying = 0;
 
-	if (m_bIsInitialised && m_nMissionAudioSampleIndex != NO_SAMPLE) {
+	if (HasMissionAudio(this)) {
 		switch (m_nMissionAudioLoadingStatus) {
 		case LOADING_STATUS_NOT_LOADED:
 #ifdef GTA_PS2
