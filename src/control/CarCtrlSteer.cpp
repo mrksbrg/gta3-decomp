@@ -84,6 +84,15 @@ UseOnlyFullGas(float& accel, float& brake, bool& handbrake)
 	handbrake = false;
 }
 
+static float
+FindSwerveToSideAndBack(CVehicle* pVehicle)
+{
+	float swerve = (pVehicle->AutoPilot.m_nTempAction == TEMPACT_SWERVERIGHT) ? 0.15f : -0.15f;
+	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction - 1000)
+		swerve = -swerve;
+	return swerve;
+}
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
@@ -139,12 +148,10 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		break;
 	case TEMPACT_SWERVELEFT:
 	case TEMPACT_SWERVERIGHT:
-		swerve = (pVehicle->AutoPilot.m_nTempAction == TEMPACT_SWERVERIGHT) ? 0.15f : -0.15f;
+		swerve = FindSwerveToSideAndBack(pVehicle);
 		accel = 0.0f;
 		brake = 0.001f;
 		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction - 1000)
-			swerve = -swerve;
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	default:
