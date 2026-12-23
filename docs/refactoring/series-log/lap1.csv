@@ -84,3 +84,4 @@ lap1-082,src/core/ControllerConfig.cpp,function CControllerConfigManager::Update
 lap1-083,src/core/World.cpp,function CWorld::TriggerExplosionSectorList,2026-12-23 17:13,f105182f26,1.0331916470807887,3,2026-12-23 17:13,b42e12e95d,1.0391766377269356,kept
 lap1-084,src/core/World.cpp,function CWorld::CallOffChaseForAreaSectorListVehicles,2026-12-23 17:13,3f262f338f,1.0391766377269356,2,2026-12-23 17:14,f612484914,1.0413043303685725,kept
 lap1-085,src/core/World.cpp,function CWorld::ClearExcitingStuffFromArea,2026-12-23 17:14,d335dc9e79,1.0413043303685725,1,2026-12-23 17:14,cf76701afb,1.042786609072594,kept
+lap1-086,src/core/World.cpp,function CWorld::Process,2026-12-23 17:14,5d225eaad2,1.042786609072594,,,,,open
