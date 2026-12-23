@@ -394,6 +394,16 @@ LoadBindings(void)
 	}
 }
 
+static void
+LoadPadButtonsAndBindings(void)
+{
+	if (!ReadIniIfExists("Controller", "PadButtonsInited", &ControlsManager.ms_padButtonsInited)) {
+		ControlsManager.ms_padButtonsInited = cfg.get("Bindings").size() != 0 ? 16 : 0;
+	}
+
+	LoadBindings();
+}
+
 void LoadINIControllerSettings()
 {
 #ifdef DETECT_JOYSTICK_MENU
@@ -432,11 +442,7 @@ void LoadINIControllerSettings()
 #endif
 #endif
 	// force to default GTA behaviour (never overwrite bindings on joy change/initialization) if user init'ed/set bindings before we introduced that
-	if (!ReadIniIfExists("Controller", "PadButtonsInited", &ControlsManager.ms_padButtonsInited)) {
-		ControlsManager.ms_padButtonsInited = cfg.get("Bindings").size() != 0 ? 16 : 0;
-	}
-
-	LoadBindings();
+	LoadPadButtonsAndBindings();
 }
 
 static void
