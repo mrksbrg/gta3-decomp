@@ -800,6 +800,17 @@ SetUpStreamSources()
 	}
 }
 
+static void
+SetUpChannels()
+{
+	CChannel::InitChannels();
+
+	for ( int32 i = 0; i < MAXCHANNELS; i++ )
+		aChannel[i].Init(i);
+	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
+		aChannel[MAXCHANNELS+i].Init(MAXCHANNELS+i, true);
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -905,12 +916,7 @@ cSampleManager::Initialise(void)
 
 		SetUpStreamSources();
 		
-		CChannel::InitChannels();
-
-		for ( int32 i = 0; i < MAXCHANNELS; i++ )
-			aChannel[i].Init(i);
-		for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
-			aChannel[MAXCHANNELS+i].Init(MAXCHANNELS+i, true);
+		SetUpChannels();
 		
 		if ( IsFXSupported() )
 		{
