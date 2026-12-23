@@ -612,6 +612,13 @@ IsTextureTransparent(RwTexture *tex)
 	return PLUGINOFFSET(rw::gl3::Gl3Raster, tex->raster, rw::gl3::nativeRasterOffset)->hasAlpha;
 }
 
+static bool
+IsMeshTransparent(rw::gl3::InstanceData *inst, rw::Material *m)
+{
+	return inst->vertexAlpha || m->color.alpha != 255 ||
+	       IsTextureTransparent(m->texture);
+}
+
 // Render all opaque meshes and put atomics that needs blending
 // into the deferred list.
 void
@@ -648,8 +655,7 @@ AtomicFirstPass(RpAtomic *atomic, int pass)
 	for(rw::uint32 i = 0; i < building->instHeader->numMeshes; i++, inst++){
 		Material *m = inst->material;
 
-		if(inst->vertexAlpha || m->color.alpha != 255 ||
-		   IsTextureTransparent(m->texture)){
+		if(IsMeshTransparent(inst, m)){
 			defer = true;
 			continue;
 		}
