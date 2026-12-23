@@ -89,6 +89,15 @@ LetNearestCrossFirst(CPed *ped, CPed *collideWith, float seekPosDist, int &waitT
 	}
 }
 
+static bool
+CanStepAway(CPed *ped, CPed *collideWith, bool heLooksToUs)
+{
+	return heLooksToUs
+		&& collideWith->m_nPedState != PED_STEP_AWAY
+		&& ped->m_nPedState != PED_STEP_AWAY
+		&& CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -290,10 +299,7 @@ CPed::CollideWithPed(CPed *collideWith)
 						SetWaitState(WAITSTATE_PLAYANIM_DUCK, &waitTime);
 					}
 				}
-			} else if (heLooksToUs
-				&& collideWith->m_nPedState != PED_STEP_AWAY
-				&& m_nPedState != PED_STEP_AWAY
-				&& CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
+			} else if (CanStepAway(this, collideWith, heLooksToUs)) {
 
 				SetEvasiveStep(collideWith, 1);
 				m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
