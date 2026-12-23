@@ -4427,6 +4427,12 @@ GetCurrentAtomicObjectCB(RwObject *object, void *data)
 	return object;
 }
 
+static bool
+IsUpwardFlyingComponent(int32 component)
+{
+	return component == COMPGROUP_BONNET || component == COMPGROUP_BOOT || component == CAR_WINDSCREEN;
+}
+
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
 CObject*
@@ -4514,7 +4520,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 	if(obj->m_vecMoveSpeed.z > 0.0f){
 		obj->m_vecMoveSpeed.z *= 1.5f;
 	}else if(GetUp().z > 0.0f &&
-	         (component == COMPGROUP_BONNET || component == COMPGROUP_BOOT || component == CAR_WINDSCREEN)){
+	         IsUpwardFlyingComponent(component)){
 		obj->m_vecMoveSpeed.z *= -1.5f;
 		obj->m_vecMoveSpeed.z += 0.04f;
 	}else{
@@ -4528,7 +4534,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 	// push component away from car
 	CVector dist = obj->GetPosition() - GetPosition();
 	dist.Normalise();
-	if(component == COMPGROUP_BONNET || component == COMPGROUP_BOOT || component == CAR_WINDSCREEN){
+	if(IsUpwardFlyingComponent(component)){
 		// push these up some
 		dist += GetUp();
 		if(GetUp().z > 0.0f){
