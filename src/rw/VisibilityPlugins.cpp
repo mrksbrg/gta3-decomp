@@ -659,7 +659,7 @@ CVisibilityPlugins::RenderTrainHiDetailCB(RpAtomic *atomic)
 		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
 			dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
 				RwFrameGetLTM(clumpframe), flags);
-			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
+			if(IsFacingAway(dot, distsq, flags))
 				return atomic;
 		}
 		RENDERCALLBACK(atomic);
