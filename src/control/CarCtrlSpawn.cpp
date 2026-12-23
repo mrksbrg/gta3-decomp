@@ -368,6 +368,12 @@ MakeSomeDriversReckless(CAutomobile *pVehicle)
 	}
 }
 
+static bool
+IsGroundTooFar(float groundZ, const CVector &finalPosition)
+{
+	return groundZ == INFINITE_Z || ABS(groundZ - finalPosition.z) > 7.0f;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -571,7 +577,7 @@ CCarCtrl::GenerateOneRandomCar()
 	finalPosition.z = positionBetweenNodes * pNextNode->GetZ() +
 		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
 	float groundZ = FindGroundZForCar(finalPosition);
-	if (groundZ == INFINITE_Z || ABS(groundZ - finalPosition.z) > 7.0f) {
+	if (IsGroundTooFar(groundZ, finalPosition)) {
 		/* Failed to find ground or too far from expected position. */
 		delete pVehicle;
 		return;
