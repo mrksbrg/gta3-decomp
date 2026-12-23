@@ -313,12 +313,6 @@ IsWheelSilent(CAutomobile *automobile, uint8 i)
 	return automobile->m_aWheelState[i] == WHEEL_STATE_NORMAL || automobile->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING;
 }
 
-static bool
-IsFrontWheel(uint8 i)
-{
-	return i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT;
-}
-
 static void
 SetSkidSampleForSurface(cAudioManager *audio, uint8 surface, float skidVal, uint8 &Vol)
 {
@@ -352,7 +346,7 @@ FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, c
 	case '4':
 		return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	case 'F':
-		if (IsFrontWheel(wheel))
+		if (wheel == CARWHEEL_FRONT_LEFT || wheel == CARWHEEL_FRONT_RIGHT)
 			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	case 'R':
