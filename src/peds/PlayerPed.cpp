@@ -490,6 +490,14 @@ ControlFirstPersonWeapon(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static bool
+GivesUpGettingIn(CPad *padUsed)
+{
+	return padUsed->GetTarget() || padUsed->GetLeftStickXJustDown() || padUsed->GetLeftStickYJustDown() ||
+		padUsed->GetDPadUpJustDown() || padUsed->GetDPadDownJustDown() || padUsed->GetDPadLeftJustDown() ||
+		padUsed->GetDPadRightJustDown();
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -607,9 +615,7 @@ CPlayerPed::ProcessControl(void)
 				m_fMoveSpeed = Min(2.0f, 2.0f * (m_vecSeekPos - GetPosition()).Magnitude2D());
 			}
 			if (padUsed && !padUsed->ArePlayerControlsDisabled()) {
-				if (padUsed->GetTarget() || padUsed->GetLeftStickXJustDown() || padUsed->GetLeftStickYJustDown() ||
-					padUsed->GetDPadUpJustDown() || padUsed->GetDPadDownJustDown() || padUsed->GetDPadLeftJustDown() ||
-					padUsed->GetDPadRightJustDown()) {
+				if (GivesUpGettingIn(padUsed)) {
 
 					RestorePreviousState();
 					if (m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
