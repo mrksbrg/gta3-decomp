@@ -427,6 +427,13 @@ IsNoUsableCar(CVehicle *pVehicle)
 	return !pVehicle->IsCar() || pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f;
 }
 
+static bool
+IsOutsidePickupArea(CCrane *crane, CVehicle *pVehicle)
+{
+	return pVehicle->GetPosition().x < crane->m_fPickupX1 || pVehicle->GetPosition().x > crane->m_fPickupX2 ||
+		pVehicle->GetPosition().y < crane->m_fPickupY1 || pVehicle->GetPosition().y > crane->m_fPickupY2;
+}
+
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
@@ -435,8 +442,7 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 		if (pVehicle->m_scanCode == CWorld::GetCurrentScanCode())
 			continue;
 		pVehicle->m_scanCode = CWorld::GetCurrentScanCode();
-		if (pVehicle->GetPosition().x < m_fPickupX1 || pVehicle->GetPosition().x > m_fPickupX2 ||
-			pVehicle->GetPosition().y < m_fPickupY1 || pVehicle->GetPosition().y > m_fPickupY2)
+		if (IsOutsidePickupArea(this, pVehicle))
 			continue;
 		if (pVehicle->pDriver)
 			continue;
