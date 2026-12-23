@@ -426,6 +426,22 @@ ScreenDroplets::ProcessCameraMovement(void)
 	ms_camUpAngle = RADTODEG(Acos(Clamp(camUp.z, -1.0f, 1.0f)));
 }
 
+static void
+SprayHydrantDrops(void)
+{
+	int i;
+	for(i = 0; i < MAX_AUDIOHYDRANTS; i++){
+		CAudioHydrant *hyd = CAudioHydrant::Get(i);
+		if (hyd->pParticleObject){
+			CVector dist = hyd->pParticleObject->GetPosition() - ScreenDroplets::ms_prevCamPos;
+			if(dist.MagnitudeSqr() > 40.0f ||
+			   DotProduct(dist, ScreenDroplets::ms_prevCamUp) < 0.0f) continue;
+
+			ScreenDroplets::FillScreenMoving(1.0f);
+		}
+	}
+}
+
 void
 ScreenDroplets::SprayDrops(void)
 {
@@ -437,17 +453,7 @@ ScreenDroplets::SprayDrops(void)
 		FillScreenMoving((angle - 40.0f) / 150.0f * CWeather::Rain * 0.5f);
 	}
 
-	int i;
-	for(i = 0; i < MAX_AUDIOHYDRANTS; i++){
-		CAudioHydrant *hyd = CAudioHydrant::Get(i);
-		if (hyd->pParticleObject){
-			CVector dist = hyd->pParticleObject->GetPosition() - ms_prevCamPos;
-			if(dist.MagnitudeSqr() > 40.0f ||
-			   DotProduct(dist, ms_prevCamUp) < 0.0f) continue;
-
-			FillScreenMoving(1.0f);
-		}
-	}
+	SprayHydrantDrops();
 
 	static int ndrops[] = {
 		125, 250, 500, 1000, 1000,
