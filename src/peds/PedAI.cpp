@@ -962,6 +962,14 @@ CPed::InformMyGangOfAttack(CEntity *attacker)
 	}
 }
 
+static bool
+CanAppearAt(CPed *ped, const CVector &appropriatePos, const CVector &warpToPos)
+{
+	return !TheCamera.IsSphereVisible(appropriatePos, 0.6f)
+		&& CWorld::GetIsLineOfSightClear(appropriatePos, warpToPos, true, true, false, true, false, false, false)
+		&& !CWorld::TestSphereAgainstWorld(appropriatePos, 0.6f, ped, true, true, false, true, false, false);
+}
+
 bool
 CPed::WarpPedToNearLeaderOffScreen(void)
 {
@@ -985,9 +993,7 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		if (!TheCamera.IsSphereVisible(appropriatePos, 0.6f)
-			&& CWorld::GetIsLineOfSightClear(appropriatePos, warpToPos, true, true, false, true, false, false, false)
-			&& !CWorld::TestSphereAgainstWorld(appropriatePos, 0.6f, this, true, true, false, true, false, false)) {
+		if (CanAppearAt(this, appropriatePos, warpToPos)) {
 			teleported = true;
 			Teleport(appropriatePos);
 		}
@@ -1019,9 +1025,7 @@ CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		if (!TheCamera.IsSphereVisible(appropriatePos, 0.6f)
-			&& CWorld::GetIsLineOfSightClear(appropriatePos, warpToPos, true, true, false, true, false, false, false)
-			&& !CWorld::TestSphereAgainstWorld(appropriatePos, 0.6f, this, true, true, false, true, false, false)) {
+		if (CanAppearAt(this, appropriatePos, warpToPos)) {
 			teleported = true;
 			Teleport(appropriatePos);
 		}
