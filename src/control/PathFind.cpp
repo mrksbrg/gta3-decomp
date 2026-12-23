@@ -150,6 +150,15 @@ ClearSearchLists(CPathFind *paths, int &i)
 		paths->m_searchNodes[i].SetNext(nil);
 }
 
+static void
+ResetDistances(int numNodesToBeCleared)
+{
+	int i;
+
+	for(i = 0; i < numNodesToBeCleared; i++)
+		apNodesToBeCleared[i]->distance = MAX_DIST;
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -277,8 +286,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 			}
 		}
 
-	for(i = 0; i < numNodesToBeCleared; i++)
-		apNodesToBeCleared[i]->distance = MAX_DIST;
+	ResetDistances(numNodesToBeCleared);
 	return;
 }
 
