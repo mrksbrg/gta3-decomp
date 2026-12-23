@@ -432,6 +432,21 @@ SetSpeedOfMoveState(CPlayerPed *player)
 	}
 }
 
+static void
+LookForBoatNearby(CPlayerPed *player)
+{
+	if (player->m_pCurrentPhysSurface && player->m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)player->m_pCurrentPhysSurface)->IsBoat()) {
+		player->bTryingToReachDryLand = true;
+	} else if (!(((uint8)CTimer::GetFrameCounter() + player->m_randomSeed) & 0xF)) {
+		CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(player->GetPosition(), 7.0f, nil,
+								false, true, false, false, false, false);
+		if (nearVeh && nearVeh->IsBoat())
+			player->bTryingToReachDryLand = true;
+		else
+			player->bTryingToReachDryLand = false;
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -441,16 +456,7 @@ CPlayerPed::ProcessControl(void)
 	if (m_nEvadeAmount == 0)
 		m_pEvadingFrom = nil;
 
-	if (m_pCurrentPhysSurface && m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)m_pCurrentPhysSurface)->IsBoat()) {
-		bTryingToReachDryLand = true;
-	} else if (!(((uint8)CTimer::GetFrameCounter() + m_randomSeed) & 0xF)) {
-		CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(GetPosition(), 7.0f, nil,
-								false, true, false, false, false, false);
-		if (nearVeh && nearVeh->IsBoat())
-			bTryingToReachDryLand = true;
-		else
-			bTryingToReachDryLand = false;
-	}
+	LookForBoatNearby(this);
 	CPed::ProcessControl();
 	if (bWasPostponed)
 		return;
