@@ -555,13 +555,13 @@ CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, size_t mem)
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(CanDeleteHiddenObject(e)){
-			e->DeleteRwObject();
-			if (CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() == 0) {
-				RemoveModel(e->GetModelIndex());
-				if(ms_memoryUsed < mem)
-					return true;
-			}
+		if(!CanDeleteHiddenObject(e))
+			continue;
+		e->DeleteRwObject();
+		if (CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() == 0) {
+			RemoveModel(e->GetModelIndex());
+			if(ms_memoryUsed < mem)
+				return true;
 		}
 	}
 	return false;
