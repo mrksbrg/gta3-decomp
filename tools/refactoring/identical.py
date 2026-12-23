@@ -628,6 +628,9 @@ def whole_graph(cc, pool, root, units):
     return whole
 
 
+COPIED = "small helpers in several files, the same code and no data of their own, "
+
+
 def check_split(cc, old, new, files, texts, base, tip):
     """The check of a split (Recipe S): one .cpp file against itself and the new ones.
     Compiled without optimisation: only then does the code of a function depend on nothing but
@@ -669,7 +672,7 @@ def check_split(cc, old, new, files, texts, base, tip):
     note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
     if copied:  # pure_move() allows it for a helper that keeps no data
-        note += "; in several files, the same code and no data of its own: " + ", ".join(sorted(copied))
+        note += "; %s%d: %s" % (COPIED, len(copied), ", ".join(sorted(copied)))
     return "%d functions and %d variables of %s are once and unchanged in %d files%s%s" % (
         count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", note)
 

@@ -304,6 +304,8 @@ def main():
             print("no test protects this function: revert, or try the step another way")
             return 1
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S")
+        if evidence and identical.COPIED in detail:
+            evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
 
     if unready and not evidence:  # it rests on the runs that execute every line
         if random:
