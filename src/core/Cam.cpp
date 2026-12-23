@@ -4865,6 +4865,18 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	GetVectorsReadyForRW();
 }
 
+static bool
+ShouldResetCarCam(CCam *cam)
+{
+	return cam->ResetStatics || TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront;
+}
+
+static bool
+IsNearZoomOnRoad(uint8 camSetArrPos)
+{
+	return TheCamera.CarZoomIndicator == CAM_ZOOM_1 && (camSetArrPos < 2 || camSetArrPos == 7);
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -4976,7 +4988,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	float minDistForVehType = CARCAM_SET[camSetArrPos][4];
 
-	if (TheCamera.CarZoomIndicator == CAM_ZOOM_1 && (camSetArrPos < 2 || camSetArrPos == 7)) {
+	if (IsNearZoomOnRoad(camSetArrPos)) {
 		minDistForVehType = minDistForVehType * 0.65f;
 	}
 
@@ -5016,7 +5028,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			TheCamera.m_bCamDirectlyBehind = true;
 
 	// Called when we just entered the car, just started to look behind or returned back from looking left, right or behind
-	if (ResetStatics || TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront) {
+	if (ShouldResetCarCam(this)) {
 		ResetStatics = false;
 		Rotating = false;
 		m_bCollisionChecksOn = true;
