@@ -5,7 +5,7 @@ before changing anything.
 
 > **Behaviour outranks code quality and your own judgement.** A cleaner function that
 > changes one frame of the game is a defect. Code that looks wrong is usually the original
-> game's. Report it, do not fix it.
+> game's. Report it, do not fix it. Known ones: `docs/refactoring/suspected-bugs.md`.
 
 ## Your task
 
@@ -30,7 +30,9 @@ recipe removes it: that is how the playbook grows. New recipes start as a propos
 - One recipe, one function, one commit, always through `step.py`. Never commit around a
   failed check, edit a check to pass, or use `git stash` (worktrees share it).
 - Change only files your lane owns in `docs/refactoring/backlog.csv`.
-- Only functions in `docs/refactoring/ready-functions.csv` may be refactored for now.
+- Only functions in `docs/refactoring/ready-functions.csv` may be refactored for now. A helper
+  extracted during the campaign from a ready function counts as ready itself, unless it is
+  mostly lines the replays do not reach.
 - Do not read the playbooks of the 3SX, ImageMagick or Jellyfin campaigns.
 - Follow `CODING_STYLE.md` and the style of the file: tabs, return type on its own line.
 - Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/harness.*`) alone.

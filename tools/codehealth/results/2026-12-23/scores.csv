@@ -1,0 +1,485 @@
+file,loc,score,note
+src/animation/AnimBlendAssocGroup.cpp,174,8.93,
+src/animation/AnimBlendAssocGroup.h,23,,Could not determine Code Health score.
+src/animation/AnimBlendAssociation.cpp,205,9.68,
+src/animation/AnimBlendAssociation.h,94,10.0,
+src/animation/AnimBlendClumpData.cpp,36,10.0,
+src/animation/AnimBlendClumpData.h,60,10.0,
+src/animation/AnimBlendHierarchy.cpp,94,10.0,
+src/animation/AnimBlendHierarchy.h,36,,Could not determine Code Health score.
+src/animation/AnimBlendList.h,31,10.0,
+src/animation/AnimBlendNode.cpp,160,8.67,
+src/animation/AnimBlendNode.h,34,,Could not determine Code Health score.
+src/animation/AnimBlendSequence.cpp,200,8.95,
+src/animation/AnimBlendSequence.h,71,10.0,
+src/animation/AnimManager.cpp,941,8.07,
+src/animation/AnimManager.h,97,10.0,
+src/animation/AnimationId.h,213,,Could not determine Code Health score.
+src/animation/Bones.cpp,52,9.18,
+src/animation/Bones.h,27,,Could not determine Code Health score.
+src/animation/CutsceneMgr.cpp,427,8.54,
+src/animation/CutsceneMgr.h,54,10.0,
+src/animation/FrameUpdate.cpp,445,4.36,
+src/animation/RpAnimBlend.cpp,469,8.81,
+src/animation/RpAnimBlend.h,45,,Could not determine Code Health score.
+src/audio/AudioCollision.cpp,401,5.49,
+src/audio/AudioCollision.h,60,10.0,
+src/audio/AudioLogic.cpp,9032,1.11,
+src/audio/AudioManager.cpp,1285,2.41,
+src/audio/AudioManager.h,590,10.0,
+src/audio/AudioSamples.h,3276,,Could not determine Code Health score.
+src/audio/AudioScriptObject.cpp,101,10.0,
+src/audio/AudioScriptObject.h,29,,Could not determine Code Health score.
+src/audio/DMAudio.cpp,342,9.68,
+src/audio/DMAudio.h,94,10.0,
+src/audio/MusicManager.cpp,1054,2.39,
+src/audio/MusicManager.h,92,10.0,
+src/audio/PolRadio.cpp,805,3.54,
+src/audio/PolRadio.h,69,10.0,
+src/audio/audio_enums.h,283,,Could not determine Code Health score.
+src/audio/eax/eax-util.cpp,706,7.78,
+src/audio/eax/eax-util.h,765,,Could not determine Code Health score.
+src/audio/eax/eax.h,536,,Could not determine Code Health score.
+src/audio/oal/aldlist.cpp,291,7.41,
+src/audio/oal/aldlist.h,82,10.0,
+src/audio/oal/channel.cpp,295,10.0,
+src/audio/oal/channel.h,58,,Could not determine Code Health score.
+src/audio/oal/oal_utils.cpp,181,10.0,
+src/audio/oal/oal_utils.h,57,,Could not determine Code Health score.
+src/audio/oal/stream.cpp,1759,5.59,
+src/audio/oal/stream.h,195,10.0,
+src/audio/sampman.h,686,,Could not determine Code Health score.
+src/audio/sampman_miles.cpp,2490,2.18,
+src/audio/sampman_null.cpp,385,10.0,
+src/audio/sampman_oal.cpp,2054,3.16,
+src/audio/soundlist.h,306,,Could not determine Code Health score.
+src/buildings/Building.cpp,22,10.0,
+src/buildings/Building.h,24,10.0,
+src/buildings/Solid.h,15,10.0,
+src/buildings/Treadable.cpp,8,10.0,
+src/buildings/Treadable.h,20,10.0,
+src/collision/ColBox.cpp,21,10.0,
+src/collision/ColBox.h,19,10.0,
+src/collision/ColLine.cpp,9,10.0,
+src/collision/ColLine.h,17,10.0,
+src/collision/ColModel.cpp,190,7.76,
+src/collision/ColModel.h,40,,Could not determine Code Health score.
+src/collision/ColPoint.cpp,16,10.0,
+src/collision/ColPoint.h,37,9.68,
+src/collision/ColSphere.cpp,11,10.0,
+src/collision/ColSphere.h,16,,Could not determine Code Health score.
+src/collision/ColTriangle.cpp,41,9.68,
+src/collision/ColTriangle.h,71,10.0,
+src/collision/Collision.cpp,2768,1.47,
+src/collision/Collision.h,76,,Could not determine Code Health score.
+src/collision/CompressedVector.h,39,10.0,
+src/collision/TempColModels.cpp,297,9.02,
+src/collision/TempColModels.h,26,,Could not determine Code Health score.
+src/collision/VuCollision.cpp,282,10.0,
+src/collision/VuCollision.h,35,,Could not determine Code Health score.
+src/control/AutoPilot.cpp,128,10.0,
+src/control/AutoPilot.h,126,10.0,
+src/control/Bridge.cpp,149,9.43,
+src/control/Bridge.h,31,,Could not determine Code Health score.
+src/control/CarAI.cpp,666,2.49,
+src/control/CarAI.h,29,,Could not determine Code Health score.
+src/control/CarCtrl.cpp,2825,1.21,
+src/control/CarCtrl.h,146,10.0,
+src/control/Curves.cpp,31,9.68,
+src/control/Curves.h,12,,Could not determine Code Health score.
+src/control/Darkel.cpp,448,5.62,
+src/control/Darkel.h,56,,Could not determine Code Health score.
+src/control/GameLogic.cpp,320,7.66,
+src/control/GameLogic.h,16,,Could not determine Code Health score.
+src/control/Garages.cpp,2548,1.095978405538938,
+src/control/Garages.h,266,10.0,
+src/control/NameGrid.cpp,87,10.0,
+src/control/NameGrid.h,56,,Could not determine Code Health score.
+src/control/OnscreenTimer.cpp,159,9.38,
+src/control/OnscreenTimer.h,52,,Could not determine Code Health score.
+src/control/PathFind.cpp,1829,1.16,
+src/control/PathFind.h,235,10.0,
+src/control/Phones.cpp,497,6.4,
+src/control/Phones.h,80,10.0,
+src/control/Pickups.cpp,1584,2.8,
+src/control/Pickups.h,149,10.0,
+src/control/PowerPoints.cpp,22,10.0,
+src/control/PowerPoints.h,29,,Could not determine Code Health score.
+src/control/Record.cpp,529,7.48,
+src/control/Record.h,107,10.0,
+src/control/Remote.cpp,58,9.68,
+src/control/Remote.h,14,,Could not determine Code Health score.
+src/control/Replay.cpp,1635,3.18,
+src/control/Replay.h,332,10.0,
+src/control/Restart.cpp,249,8.59,
+src/control/Restart.h,39,,Could not determine Code Health score.
+src/control/RoadBlocks.cpp,197,7.78,
+src/control/RoadBlocks.h,19,,Could not determine Code Health score.
+src/control/SceneEdit.cpp,1127,2.82,
+src/control/SceneEdit.h,99,,Could not determine Code Health score.
+src/control/Script.cpp,3016,2.77,
+src/control/Script.h,634,9.58,
+src/control/Script2.cpp,1555,3.91,
+src/control/Script3.cpp,2367,3.86,
+src/control/Script4.cpp,2178,2.43,
+src/control/Script5.cpp,2606,1.71,
+src/control/Script6.cpp,1356,3.75,
+src/control/ScriptCommands.h,1197,,Could not determine Code Health score.
+src/control/ScriptDebug.cpp,1441,7.39,
+src/control/TrafficLights.cpp,330,3.96,
+src/control/TrafficLights.h,30,,Could not determine Code Health score.
+src/core/Accident.cpp,128,7.72,
+src/core/Accident.h,34,10.0,
+src/core/AnimViewer.cpp,422,5.99,
+src/core/AnimViewer.h,15,,Could not determine Code Health score.
+src/core/Cam.cpp,5449,1.0827387237805444,
+src/core/Camera.cpp,3732,1.0110894157087935,
+src/core/Camera.h,656,10.0,
+src/core/CdStream.h,71,,Could not determine Code Health score.
+src/core/CdStream_ee.c,65,10.0,
+src/core/CdStream_posix.cpp,605,8.99,
+src/core/CdStream_win.cpp,543,8.35,
+src/core/Clock.cpp,117,9.53,
+src/core/Clock.h,34,10.0,
+src/core/ControllerConfig.cpp,2888,2.2,
+src/core/ControllerConfig.h,233,10.0,
+src/core/Crime.h,39,10.0,
+src/core/Debug.cpp,170,9.38,
+src/core/Debug.h,48,,Could not determine Code Health score.
+src/core/Directory.cpp,74,10.0,
+src/core/Directory.h,26,,Could not determine Code Health score.
+src/core/Dma.cpp,80,10.0,
+src/core/Dma.h,39,,Could not determine Code Health score.
+src/core/EventList.cpp,237,7.87,
+src/core/EventList.h,68,,Could not determine Code Health score.
+src/core/FileLoader.cpp,1858,3.13,
+src/core/FileLoader.h,52,,Could not determine Code Health score.
+src/core/FileMgr.cpp,476,8.67,
+src/core/FileMgr.h,38,10.0,
+src/core/Fire.cpp,440,5.41,
+src/core/Fire.h,54,,Could not determine Code Health score.
+src/core/FrontEndControls.cpp,1892,4.64,
+src/core/FrontEndControls.h,753,10.0,
+src/core/Frontend.cpp,6806,1.0258466026133053,
+src/core/Frontend.h,842,9.38,
+src/core/FrontendTriggers.h,1393,4.51,
+src/core/Frontend_PS2.cpp,3066,1.47,
+src/core/Frontend_PS2.h,248,10.0,
+src/core/Game.cpp,1475,4.15,
+src/core/Game.h,52,,Could not determine Code Health score.
+src/core/General.h,160,8.54,
+src/core/IniFile.cpp,28,10.0,
+src/core/IniFile.h,16,,Could not determine Code Health score.
+src/core/Lists.cpp,26,10.0,
+src/core/Lists.h,133,10.0,
+src/core/MenuScreens.cpp,453,,Could not determine Code Health score.
+src/core/MenuScreensCustom.cpp,936,7.29,
+src/core/Pad.cpp,3093,2.26,
+src/core/Pad.h,493,9.44,
+src/core/Placeable.cpp,66,9.38,
+src/core/Placeable.h,40,10.0,
+src/core/PlayerInfo.cpp,662,4.22,
+src/core/PlayerInfo.h,100,,Could not determine Code Health score.
+src/core/Pools.cpp,586,5.18,
+src/core/Pools.h,64,10.0,
+src/core/Profile.cpp,71,10.0,
+src/core/Profile.h,31,,Could not determine Code Health score.
+src/core/Radar.cpp,1568,2.5,
+src/core/Radar.h,204,,Could not determine Code Health score.
+src/core/Range2D.cpp,28,10.0,
+src/core/Range2D.h,14,,Could not determine Code Health score.
+src/core/Range3D.cpp,30,10.0,
+src/core/Range3D.h,14,,Could not determine Code Health score.
+src/core/References.cpp,126,9.68,
+src/core/References.h,23,,Could not determine Code Health score.
+src/core/Stats.cpp,420,8.99,
+src/core/Stats.h,93,10.0,
+src/core/Streaming.cpp,2832,1.21,
+src/core/Streaming.h,200,10.0,
+src/core/SurfaceTable.cpp,143,7.31,
+src/core/SurfaceTable.h,83,10.0,
+src/core/TimeStep.cpp,5,,Could not determine Code Health score.
+src/core/TimeStep.h,13,,Could not determine Code Health score.
+src/core/Timer.cpp,475,8.45,
+src/core/Timer.h,91,10.0,
+src/core/User.cpp,127,9.09,
+src/core/User.h,44,,Could not determine Code Health score.
+src/core/Wanted.cpp,492,5.77,
+src/core/Wanted.h,61,10.0,
+src/core/World.cpp,2162,1.0331916470807887,
+src/core/World.h,158,10.0,
+src/core/ZoneCull.cpp,1589,1.75,
+src/core/ZoneCull.h,137,10.0,
+src/core/Zones.cpp,821,7.26,
+src/core/Zones.h,117,10.0,
+src/core/common.h,404,10.0,
+src/core/config.h,508,,Could not determine Code Health score.
+src/core/main.cpp,2504,2.66,
+src/core/main.h,79,,Could not determine Code Health score.
+src/core/obrstr.cpp,119,9.09,
+src/core/obrstr.h,12,,Could not determine Code Health score.
+src/core/re3.cpp,1242,4.14,
+src/core/skyfs.c,720,6.86,
+src/core/skyfs.h,23,,Could not determine Code Health score.
+src/core/templates.h,272,9.84,
+src/core/timebars.cpp,121,10.0,
+src/core/timebars.h,16,,Could not determine Code Health score.
+src/entities/Dummy.cpp,52,10.0,
+src/entities/Dummy.h,23,10.0,
+src/entities/Entity.cpp,804,6.4,
+src/entities/Entity.h,178,10.0,
+src/entities/Physical.cpp,2002,1.1,
+src/entities/Physical.h,164,10.0,
+src/extras/GitSHA1.h,1,,Could not determine Code Health score.
+src/extras/custompipes.cpp,543,8.54,
+src/extras/custompipes.h,148,10.0,
+src/extras/custompipes_d3d9.cpp,728,7.9,
+src/extras/custompipes_gl.cpp,742,8.81,
+src/extras/debugmenu.cpp,1312,4.62,
+src/extras/debugmenu.h,207,9.09,
+src/extras/frontendoption.cpp,182,9.38,
+src/extras/frontendoption.h,96,,Could not determine Code Health score.
+src/extras/harness.cpp,1285,5.14,
+src/extras/harness.h,87,10.0,
+src/extras/ini.h,761,6.26,
+src/extras/postfx.cpp,476,6.64,
+src/extras/postfx.h,39,10.0,
+src/extras/re3_inttypes.h,216,,Could not determine Code Health score.
+src/extras/screendroplets.cpp,817,7.15,
+src/extras/screendroplets.h,81,,Could not determine Code Health score.
+src/extras/shaders/lighting.h,44,10.0,
+src/extras/shaders/standardConstants.h,28,,Could not determine Code Health score.
+src/fakerw/fake.cpp,1018,7.89,
+src/fakerw/rpanisot.h,9,,Could not determine Code Health score.
+src/fakerw/rphanim.h,75,,Could not determine Code Health score.
+src/fakerw/rpmatfx.h,46,,Could not determine Code Health score.
+src/fakerw/rpskin.h,29,,Could not determine Code Health score.
+src/fakerw/rpworld.h,339,,Could not determine Code Health score.
+src/fakerw/rtbmp.h,7,,Could not determine Code Health score.
+src/fakerw/rtcharse.h,17,,Could not determine Code Health score.
+src/fakerw/rtpng.h,7,,Could not determine Code Health score.
+src/fakerw/rtquat.h,18,,Could not determine Code Health score.
+src/fakerw/rwcore.h,426,,Could not determine Code Health score.
+src/fakerw/rwplcore.h,501,10.0,
+src/math/Matrix.cpp,639,7.9,
+src/math/Matrix.h,138,10.0,
+src/math/Quaternion.cpp,298,8.81,
+src/math/Quaternion.h,72,10.0,
+src/math/Rect.cpp,17,10.0,
+src/math/Rect.h,74,10.0,
+src/math/Vector.cpp,100,10.0,
+src/math/Vector.h,132,10.0,
+src/math/Vector2D.h,112,10.0,
+src/math/VuVector.cpp,136,9.68,
+src/math/VuVector.h,37,10.0,
+src/math/maths.h,35,9.68,
+src/modelinfo/BaseModelInfo.cpp,101,10.0,
+src/modelinfo/BaseModelInfo.h,83,10.0,
+src/modelinfo/ClumpModelInfo.cpp,212,9.24,
+src/modelinfo/ClumpModelInfo.h,57,10.0,
+src/modelinfo/MloModelInfo.cpp,39,10.0,
+src/modelinfo/MloModelInfo.h,17,10.0,
+src/modelinfo/ModelIndices.cpp,34,10.0,
+src/modelinfo/ModelIndices.h,512,8.22,
+src/modelinfo/ModelInfo.cpp,254,9.38,
+src/modelinfo/ModelInfo.h,58,10.0,
+src/modelinfo/PedModelInfo.cpp,380,8.81,
+src/modelinfo/PedModelInfo.h,70,10.0,
+src/modelinfo/SimpleModelInfo.cpp,173,9.68,
+src/modelinfo/SimpleModelInfo.h,68,10.0,
+src/modelinfo/TimeModelInfo.cpp,33,9.68,
+src/modelinfo/TimeModelInfo.h,24,10.0,
+src/modelinfo/VehicleModelInfo.cpp,1124,5.19,
+src/modelinfo/VehicleModelInfo.h,168,10.0,
+src/modelinfo/XtraCompsModelInfo.h,16,10.0,
+src/objects/CutsceneHead.cpp,268,9.24,
+src/objects/CutsceneHead.h,31,,Could not determine Code Health score.
+src/objects/CutsceneObject.cpp,153,10.0,
+src/objects/CutsceneObject.h,36,10.0,
+src/objects/DummyObject.cpp,13,10.0,
+src/objects/DummyObject.h,17,10.0,
+src/objects/Object.cpp,419,6.46,
+src/objects/Object.h,97,,Could not determine Code Health score.
+src/objects/ObjectData.cpp,98,9.58,
+src/objects/ObjectData.h,30,,Could not determine Code Health score.
+src/objects/ParticleObject.cpp,1365,4.14,
+src/objects/ParticleObject.h,111,10.0,
+src/objects/Projectile.cpp,15,10.0,
+src/objects/Projectile.h,12,,Could not determine Code Health score.
+src/peds/CivilianPed.cpp,467,4.34,
+src/peds/CivilianPed.h,19,10.0,
+src/peds/CopPed.cpp,736,2.36,
+src/peds/CopPed.h,44,,Could not determine Code Health score.
+src/peds/DummyPed.h,15,,Could not determine Code Health score.
+src/peds/EmergencyPed.cpp,417,4.81,
+src/peds/EmergencyPed.h,44,10.0,
+src/peds/Gangs.cpp,78,10.0,
+src/peds/Gangs.h,47,10.0,
+src/peds/Ped.cpp,8563,1.0001410193161464,
+src/peds/Ped.h,965,8.3,
+src/peds/PedAI.cpp,5412,1.0013609049762235,
+src/peds/PedChat.cpp,152,7.9,
+src/peds/PedDebug.cpp,310,10.0,
+src/peds/PedFight.cpp,3267,1.0155015582447964,
+src/peds/PedIK.cpp,560,6.67,
+src/peds/PedIK.h,71,,Could not determine Code Health score.
+src/peds/PedPlacement.cpp,51,10.0,
+src/peds/PedPlacement.h,11,,Could not determine Code Health score.
+src/peds/PedRoutes.cpp,79,9.53,
+src/peds/PedRoutes.h,18,,Could not determine Code Health score.
+src/peds/PedType.cpp,317,6.7,
+src/peds/PedType.h,176,10.0,
+src/peds/PlayerPed.cpp,1581,1.21,
+src/peds/PlayerPed.h,101,10.0,
+src/peds/Population.cpp,1174,2.37,
+src/peds/Population.h,92,,Could not determine Code Health score.
+src/renderer/2dEffect.h,96,10.0,
+src/renderer/Antennas.cpp,129,9.38,
+src/renderer/Antennas.h,28,,Could not determine Code Health score.
+src/renderer/Clouds.cpp,466,6.82,
+src/renderer/Clouds.h,24,,Could not determine Code Health score.
+src/renderer/Console.cpp,96,10.0,
+src/renderer/Console.h,30,10.0,
+src/renderer/Coronas.cpp,779,3.82,
+src/renderer/Coronas.h,104,,Could not determine Code Health score.
+src/renderer/Credits.cpp,518,7.09,
+src/renderer/Credits.h,18,,Could not determine Code Health score.
+src/renderer/Draw.cpp,95,9.68,
+src/renderer/Draw.h,76,10.0,
+src/renderer/Fluff.cpp,870,4.79,
+src/renderer/Fluff.h,109,10.0,
+src/renderer/Font.cpp,1628,10.0,
+src/renderer/Font.h,185,10.0,
+src/renderer/Glass.cpp,719,6.03,
+src/renderer/Glass.h,55,10.0,
+src/renderer/Hud.cpp,1713,2.26,
+src/renderer/Hud.h,84,,Could not determine Code Health score.
+src/renderer/Instance.cpp,9,10.0,
+src/renderer/Instance.h,17,10.0,
+src/renderer/Lines.cpp,74,9.68,
+src/renderer/Lines.h,10,,Could not determine Code Health score.
+src/renderer/MBlur.cpp,383,8.77,
+src/renderer/MBlur.h,20,,Could not determine Code Health score.
+src/renderer/Particle.cpp,1902,2.02,
+src/renderer/Particle.h,97,10.0,
+src/renderer/ParticleMgr.cpp,247,8.66,
+src/renderer/ParticleMgr.h,133,10.0,
+src/renderer/ParticleType.h,80,,Could not determine Code Health score.
+src/renderer/PlayerSkin.cpp,166,10.0,
+src/renderer/PlayerSkin.h,18,,Could not determine Code Health score.
+src/renderer/PointLights.cpp,289,6.1,
+src/renderer/PointLights.h,48,,Could not determine Code Health score.
+src/renderer/RenderBuffer.cpp,52,10.0,
+src/renderer/RenderBuffer.h,18,,Could not determine Code Health score.
+src/renderer/Renderer.cpp,1845,2.2,
+src/renderer/Renderer.h,122,,Could not determine Code Health score.
+src/renderer/Rubbish.cpp,436,5.96,
+src/renderer/Rubbish.h,58,,Could not determine Code Health score.
+src/renderer/Shadows.cpp,1785,1.84,
+src/renderer/Shadows.h,183,10.0,
+src/renderer/Skidmarks.cpp,262,7.71,
+src/renderer/Skidmarks.h,35,,Could not determine Code Health score.
+src/renderer/SpecialFX.cpp,1194,4.71,
+src/renderer/SpecialFX.h,227,,Could not determine Code Health score.
+src/renderer/Sprite.cpp,603,3.71,
+src/renderer/Sprite.h,31,,Could not determine Code Health score.
+src/renderer/Sprite2d.cpp,494,8.03,
+src/renderer/Sprite2d.h,56,10.0,
+src/renderer/TexList.cpp,41,10.0,
+src/renderer/TexList.h,17,,Could not determine Code Health score.
+src/renderer/Timecycle.cpp,317,7.97,
+src/renderer/Timecycle.h,155,10.0,
+src/renderer/WaterCannon.cpp,307,7.43,
+src/renderer/WaterCannon.h,42,,Could not determine Code Health score.
+src/renderer/WaterLevel.cpp,1554,2.06,
+src/renderer/WaterLevel.h,106,10.0,
+src/renderer/Weather.cpp,552,6.18,
+src/renderer/Weather.h,71,,Could not determine Code Health score.
+src/rw/ClumpRead.cpp,224,8.81,
+src/rw/Lights.cpp,475,9.38,
+src/rw/Lights.h,34,,Could not determine Code Health score.
+src/rw/MemoryHeap.cpp,499,7.58,
+src/rw/MemoryHeap.h,205,10.0,
+src/rw/MemoryMgr.cpp,138,9.38,
+src/rw/MemoryMgr.h,15,,Could not determine Code Health score.
+src/rw/NodeName.cpp,77,9.68,
+src/rw/NodeName.h,7,,Could not determine Code Health score.
+src/rw/RwHelper.cpp,737,7.69,
+src/rw/RwHelper.h,66,,Could not determine Code Health score.
+src/rw/RwMatFX.cpp,312,8.83,
+src/rw/RwPS2AlphaTest.cpp,247,7.74,
+src/rw/TexRead.cpp,463,8.01,
+src/rw/TexturePools.cpp,221,7.55,
+src/rw/TexturePools.h,45,10.0,
+src/rw/TxdStore.cpp,185,9.68,
+src/rw/TxdStore.h,47,10.0,
+src/rw/VisibilityPlugins.cpp,1077,5.85,
+src/rw/VisibilityPlugins.h,144,,Could not determine Code Health score.
+src/save/Date.cpp,91,8.55,
+src/save/Date.h,21,,Could not determine Code Health score.
+src/save/GenericGameStorage.cpp,1174,5.64,
+src/save/GenericGameStorage.h,66,,Could not determine Code Health score.
+src/save/MemoryCard.cpp,3084,2.21,
+src/save/MemoryCard.h,200,10.0,
+src/save/PCSave.cpp,166,8.52,
+src/save/PCSave.h,43,10.0,
+src/save/SaveBuf.h,76,10.0,
+src/skel/crossplatform.cpp,425,6.08,
+src/skel/crossplatform.h,187,,Could not determine Code Health score.
+src/skel/events.cpp,831,4.68,
+src/skel/events.h,7,,Could not determine Code Health score.
+src/skel/glfw/glfw.cpp,2572,2.36,
+src/skel/platform.h,59,,Could not determine Code Health score.
+src/skel/skeleton.cpp,439,9.44,
+src/skel/skeleton.h,290,,Could not determine Code Health score.
+src/skel/win/resource.h,21,,Could not determine Code Health score.
+src/skel/win/win.cpp,3495,1.87,
+src/skel/win/win.h,91,,Could not determine Code Health score.
+src/text/Messages.cpp,817,3.58,
+src/text/Messages.h,72,,Could not determine Code Health score.
+src/text/Pager.cpp,184,7.32,
+src/text/Pager.h,31,,Could not determine Code Health score.
+src/text/Text.cpp,339,8.1,
+src/text/Text.h,69,10.0,
+src/vehicles/Automobile.cpp,4738,1.0744341044530927,
+src/vehicles/Automobile.h,207,10.0,
+src/vehicles/Bike.h,48,,Could not determine Code Health score.
+src/vehicles/Boat.cpp,952,4.6,
+src/vehicles/Boat.h,84,10.0,
+src/vehicles/CarGen.cpp,271,7.55,
+src/vehicles/CarGen.h,57,10.0,
+src/vehicles/Cranes.cpp,759,3.31,
+src/vehicles/Cranes.h,100,10.0,
+src/vehicles/DamageManager.cpp,229,9.09,
+src/vehicles/DamageManager.h,118,10.0,
+src/vehicles/Door.cpp,170,10.0,
+src/vehicles/Door.h,72,10.0,
+src/vehicles/Floater.cpp,185,9.68,
+src/vehicles/Floater.h,48,,Could not determine Code Health score.
+src/vehicles/HandlingMgr.cpp,275,8.28,
+src/vehicles/HandlingMgr.h,159,10.0,
+src/vehicles/Heli.cpp,1070,3.56,
+src/vehicles/Heli.h,104,,Could not determine Code Health score.
+src/vehicles/Plane.cpp,975,4.43,
+src/vehicles/Plane.h,74,10.0,
+src/vehicles/Train.cpp,738,5.38,
+src/vehicles/Train.h,89,,Could not determine Code Health score.
+src/vehicles/Transmission.cpp,138,7.44,
+src/vehicles/Transmission.h,31,,Could not determine Code Health score.
+src/vehicles/Vehicle.cpp,1385,2.67,
+src/vehicles/Vehicle.h,296,10.0,
+src/weapons/BulletInfo.cpp,306,6.33,
+src/weapons/BulletInfo.h,28,,Could not determine Code Health score.
+src/weapons/Explosion.cpp,465,4.58,
+src/weapons/Explosion.h,52,,Could not determine Code Health score.
+src/weapons/ProjectileInfo.cpp,342,6.11,
+src/weapons/ProjectileInfo.h,36,,Could not determine Code Health score.
+src/weapons/ShotInfo.cpp,149,8.41,
+src/weapons/ShotInfo.h,27,,Could not determine Code Health score.
+src/weapons/Weapon.cpp,2415,1.28,
+src/weapons/Weapon.h,81,10.0,
+src/weapons/WeaponEffects.cpp,104,9.68,
+src/weapons/WeaponEffects.h,29,,Could not determine Code Health score.
+src/weapons/WeaponInfo.cpp,189,9.46,
+src/weapons/WeaponInfo.h,55,10.0,
+src/weapons/WeaponType.h,52,,Could not determine Code Health score.
