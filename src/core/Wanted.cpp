@@ -211,16 +211,25 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 	return false;
 }
 
+static float
+GetCrimeSensitivity(CWanted *wanted)
+{
+	float sensitivity;
+
+	if(CDarkel::FrenzyOnGoing())
+		sensitivity = wanted->m_fCrimeSensitivity*0.3f;
+	else
+		sensitivity = wanted->m_fCrimeSensitivity;
+	return sensitivity;
+}
+
 void
 CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare)
 {
 	float sensitivity, chaos;
 	int wantedLevelDrop;
 
-	if(CDarkel::FrenzyOnGoing())
-		sensitivity = m_fCrimeSensitivity*0.3f;
-	else
-		sensitivity = m_fCrimeSensitivity;
+	sensitivity = GetCrimeSensitivity(this);
 
 	wantedLevelDrop = Min(CCullZones::GetWantedLevelDrop(), 100);
 
