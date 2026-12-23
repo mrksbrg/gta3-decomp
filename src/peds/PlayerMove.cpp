@@ -216,6 +216,12 @@ HasToCatchBreath(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
 		&& !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f, nil, true, false, false, false, false, false);
 }
 
+static bool
+IsNotSprinting(CPlayerPed *player)
+{
+	return player->m_nMoveState != PEDMOVE_SPRINT || player->m_fMoveSpeed < 0.4f;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -308,7 +314,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			EndWalkStart(curWalkAssoc, curRunAssoc, curWalkStartAssoc);
 			StopSprintWhenTired(this, curSprintAssoc, curWalkStartAssoc);
 
-			if (curSprintAssoc && (m_nMoveState != PEDMOVE_SPRINT || m_fMoveSpeed < 0.4f)) {
+			if (curSprintAssoc && IsNotSprinting(this)) {
 				// Stop sprinting in various conditions
 				if (curSprintAssoc->blendAmount == 0.0f) {
 					curSprintAssoc->blendDelta = -1000.0f;
