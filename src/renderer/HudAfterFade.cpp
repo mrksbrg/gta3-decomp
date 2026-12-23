@@ -312,6 +312,17 @@ StartNewHelpMessage()
 	}
 }
 
+static void
+FadeMissionTitle()
+{
+	if (BigMessageX[1] >= SCREEN_WIDTH - SCREEN_SCALE_X_FIX(20.0f))
+	{
+		FadeOutMissionTitle();
+	} else {
+		FadeInMissionTitle();
+	}
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -452,12 +463,7 @@ void CHud::DrawAfterFade()
 			CFont::SetRightJustifyOn();
 			CFont::SetFontStyle(FONT_HEADING);
 			
-			if (BigMessageX[1] >= SCREEN_WIDTH - SCREEN_SCALE_X_FIX(20.0f))
-			{
-				FadeOutMissionTitle();
-			} else {
-				FadeInMissionTitle();
-			}
+			FadeMissionTitle();
 
 			CFont::SetColor(CRGBA(40, 40, 40, BigMessageAlpha[1]));
 #ifdef BETA_SLIDING_TEXT
