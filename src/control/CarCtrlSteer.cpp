@@ -267,6 +267,25 @@ ShouldPickNextNode(CVehicle* pVehicle, float scalarDistanceToNextNode, float dp,
 	  pVehicle->AutoPilot.m_nNextPathNodeInfo == pVehicle->AutoPilot.m_nCurrentPathNodeInfo;
 }
 
+static void
+SetPedalsToReachSpeed(float speed, float currentForwardSpeed, float* pAccel, float* pBrake)
+{
+	float speedDifference = speed - currentForwardSpeed;
+	if (speed < 0.05f && speedDifference < 0.03f){
+		*pBrake = 1.0f;
+		*pAccel = 0.0f;
+	}else if (speedDifference <= 0.0f){
+		*pBrake = Min(0.5f, -speedDifference * 0.05f);
+		*pAccel = 0.0f;
+	}else if (currentForwardSpeed < 2.0f){
+		*pBrake = 0.0f;
+		*pAccel = Min(1.0f, speedDifference * 0.25f);
+	}else{
+		*pBrake = 0.0f;
+		*pAccel = Min(1.0f, speedDifference * 0.125f);
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	CVector2D forward = pVehicle->GetForward();
@@ -383,20 +402,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 			(1.0f - tmpWideMultiplier);
 	float speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
 	float speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
-	float speedDifference = speed - currentForwardSpeed;
-	if (speed < 0.05f && speedDifference < 0.03f){
-		*pBrake = 1.0f;
-		*pAccel = 0.0f;
-	}else if (speedDifference <= 0.0f){
-		*pBrake = Min(0.5f, -speedDifference * 0.05f);
-		*pAccel = 0.0f;
-	}else if (currentForwardSpeed < 2.0f){
-		*pBrake = 0.0f;
-		*pAccel = Min(1.0f, speedDifference * 0.25f);
-	}else{
-		*pBrake = 0.0f;
-		*pAccel = Min(1.0f, speedDifference * 0.125f);
-	}
+	SetPedalsToReachSpeed(speed, currentForwardSpeed, pAccel, pBrake);
 	*pSwerve = steerAngle;
 	*pHandbrake = false;
 }
