@@ -1277,85 +1277,85 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 	float modificator;
 	float traction = 0.0f;
 
-	if (params.m_fDistance < SQR(VEHICLE_ENGINE_MAX_DIST)) {
-		if (FindPlayerVehicle() == params.m_pVehicle && params.m_pVehicle->GetStatus() == STATUS_WRECKED) {
-			SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
-			return TRUE;
-		}
-		if (params.m_pVehicle->bEngineOn) {
-			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			automobile = (CAutomobile *)params.m_pVehicle;
-			if (params.m_nIndex == DODO)
-				ProcessCesna(params);
-			else if (FindPlayerVehicle() == automobile)
-				ProcessPlayersVehicleEngine(params, automobile);
-			else {
-				transmission = params.m_pTransmission;
-				if (transmission != nil) {
-					currentGear = params.m_pVehicle->m_nCurrentGear;
-					if (automobile->m_nWheelsOnGround > 0) {
-						traction = FindTraction(params, automobile, transmission);
-						modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
-					} else {
-						if (automobile->m_nDriveWheelsOnGround > 0)
-							automobile->m_fGasPedalAudio *= 0.4f;
-						modificator = automobile->m_fGasPedalAudio;
-					}
-					if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
-						freq = 13000 * modificator + 14000;
-					else
-						freq = 1200 * currentGear + 18000 * modificator + 14000;
-					if (modificator < 0.75f)
-						Vol = modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME;
-					else
-						Vol = VEHICLE_ENGINE_FULL_VOLUME;
-				} else {
-					modificator = 0.0f;
-					Vol = VEHICLE_ENGINE_BASE_VOLUME;
-				}
-				m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-				if (m_sQueueSample.m_nVolume > 0) {
-					if (automobile->GetStatus() == STATUS_SIMPLE) {
-						if (modificator < 0.02f) {
-							m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-							freq = modificator * 10000 + 22050;
-							m_sQueueSample.m_nCounter = 52;
-						} else {
-							m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
-							m_sQueueSample.m_nCounter = 2;
-						}
-					} else {
-						if (automobile->m_fGasPedal < 0.05f) {
-							m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-							freq = modificator * 10000 + 22050;
-							m_sQueueSample.m_nCounter = 52;
-						} else {
-							m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
-							m_sQueueSample.m_nCounter = 2;
-						}
-					}
-					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-					m_sQueueSample.m_bIs2D = FALSE;
-					m_sQueueSample.m_nPriority = 3;
-					m_sQueueSample.m_nFrequency = freq + 100 * m_sQueueSample.m_nEntityIndex % 1000;
-					if (m_sQueueSample.m_nSampleIndex == SFX_CAR_IDLE_6 || m_sQueueSample.m_nSampleIndex == SFX_CAR_REV_6)
-						m_sQueueSample.m_nFrequency >>= 1;
-					m_sQueueSample.m_nLoopCount = 0;
-					SET_EMITTING_VOLUME(Vol);
-					SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-					m_sQueueSample.m_fSpeedMultiplier = 6.0f;
-					m_sQueueSample.m_MaxDistance = VEHICLE_ENGINE_MAX_DIST;
-					m_sQueueSample.m_bStatic = FALSE;
-					m_sQueueSample.m_nFramesToPlay = 8;
-					m_sQueueSample.m_bReverb = TRUE;
-					SET_SOUND_REFLECTION(FALSE);
-					AddSampleToRequestedQueue();
-				}
-			}
-		}
+	if (!(params.m_fDistance < SQR(VEHICLE_ENGINE_MAX_DIST)))
+		return FALSE;
+
+	if (FindPlayerVehicle() == params.m_pVehicle && params.m_pVehicle->GetStatus() == STATUS_WRECKED) {
+		SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 		return TRUE;
 	}
-	return FALSE;
+	if (params.m_pVehicle->bEngineOn) {
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		automobile = (CAutomobile *)params.m_pVehicle;
+		if (params.m_nIndex == DODO)
+			ProcessCesna(params);
+		else if (FindPlayerVehicle() == automobile)
+			ProcessPlayersVehicleEngine(params, automobile);
+		else {
+			transmission = params.m_pTransmission;
+			if (transmission != nil) {
+				currentGear = params.m_pVehicle->m_nCurrentGear;
+				if (automobile->m_nWheelsOnGround > 0) {
+					traction = FindTraction(params, automobile, transmission);
+					modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
+				} else {
+					if (automobile->m_nDriveWheelsOnGround > 0)
+						automobile->m_fGasPedalAudio *= 0.4f;
+					modificator = automobile->m_fGasPedalAudio;
+				}
+				if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
+					freq = 13000 * modificator + 14000;
+				else
+					freq = 1200 * currentGear + 18000 * modificator + 14000;
+				if (modificator < 0.75f)
+					Vol = modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME;
+				else
+					Vol = VEHICLE_ENGINE_FULL_VOLUME;
+			} else {
+				modificator = 0.0f;
+				Vol = VEHICLE_ENGINE_BASE_VOLUME;
+			}
+			m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
+			if (m_sQueueSample.m_nVolume > 0) {
+				if (automobile->GetStatus() == STATUS_SIMPLE) {
+					if (modificator < 0.02f) {
+						m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
+						freq = modificator * 10000 + 22050;
+						m_sQueueSample.m_nCounter = 52;
+					} else {
+						m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
+						m_sQueueSample.m_nCounter = 2;
+					}
+				} else {
+					if (automobile->m_fGasPedal < 0.05f) {
+						m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
+						freq = modificator * 10000 + 22050;
+						m_sQueueSample.m_nCounter = 52;
+					} else {
+						m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
+						m_sQueueSample.m_nCounter = 2;
+					}
+				}
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 3;
+				m_sQueueSample.m_nFrequency = freq + 100 * m_sQueueSample.m_nEntityIndex % 1000;
+				if (m_sQueueSample.m_nSampleIndex == SFX_CAR_IDLE_6 || m_sQueueSample.m_nSampleIndex == SFX_CAR_REV_6)
+					m_sQueueSample.m_nFrequency >>= 1;
+				m_sQueueSample.m_nLoopCount = 0;
+				SET_EMITTING_VOLUME(Vol);
+				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+				m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+				m_sQueueSample.m_MaxDistance = VEHICLE_ENGINE_MAX_DIST;
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_nFramesToPlay = 8;
+				m_sQueueSample.m_bReverb = TRUE;
+				SET_SOUND_REFLECTION(FALSE);
+				AddSampleToRequestedQueue();
+			}
+		}
+	}
+	return TRUE;
 }
 
 void
