@@ -51,6 +51,31 @@ CPolyBunch      *CShadows::pEmptyBunchList;
 CPermanentShadow CShadows::aPermanentShadows[MAX_PERMAMENTSHADOWS];
 
 
+static void
+InitShadowLists(void)
+{
+	for ( int32 i = 0; i < MAX_STATICSHADOWS; i++ )
+	{
+		CShadows::aStaticShadows[i].m_nId = 0;
+		CShadows::aStaticShadows[i].m_pPolyBunch = NULL;
+	}
+
+	CShadows::pEmptyBunchList = &CShadows::aPolyBunches[0];
+
+	for ( int32 i = 0; i < MAX_POLYBUNCHES; i++ )
+	{
+		if ( i == MAX_POLYBUNCHES - 1 )
+			CShadows::aPolyBunches[i].m_pNext = NULL;
+		else
+			CShadows::aPolyBunches[i].m_pNext = &CShadows::aPolyBunches[i + 1];
+	}
+
+	for ( int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++ )
+	{
+		CShadows::aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
+	}
+}
+
 void
 CShadows::Init(void)
 {
@@ -125,26 +150,7 @@ CShadows::Init(void)
 	ShadowIndexList[23] = 8;
 
 
-	for ( int32 i = 0; i < MAX_STATICSHADOWS; i++ )
-	{
-		aStaticShadows[i].m_nId = 0;
-		aStaticShadows[i].m_pPolyBunch = NULL;
-	}
-
-	pEmptyBunchList = &aPolyBunches[0];
-
-	for ( int32 i = 0; i < MAX_POLYBUNCHES; i++ )
-	{
-		if ( i == MAX_POLYBUNCHES - 1 )
-			aPolyBunches[i].m_pNext = NULL;
-		else
-			aPolyBunches[i].m_pNext = &aPolyBunches[i + 1];
-	}
-
-	for ( int32 i = 0; i < MAX_PERMAMENTSHADOWS; i++ )
-	{
-		aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
-	}
+	InitShadowLists();
 }
 
 void
