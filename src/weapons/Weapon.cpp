@@ -381,15 +381,6 @@ CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 	return true;
 }
 
-static void
-RegisterAssault(CPed *victimPed, CPed *shooterPed)
-{
-	if ( victimPed->m_nPedType == PEDTYPE_COP )
-		CEventList::RegisterEvent(EVENT_ASSAULT_POLICE, EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
-	else
-		CEventList::RegisterEvent(EVENT_ASSAULT,        EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
-}
-
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -529,7 +520,10 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 							m_eWeaponState = WEAPONSTATE_MELEE_MADECONTACT;
 
-							RegisterAssault(victimPed, shooterPed);
+							if ( victimPed->m_nPedType == PEDTYPE_COP )
+								CEventList::RegisterEvent(EVENT_ASSAULT_POLICE, EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
+							else
+								CEventList::RegisterEvent(EVENT_ASSAULT,        EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
 						}
 					}
 				}
