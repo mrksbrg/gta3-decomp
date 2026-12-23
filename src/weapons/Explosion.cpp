@@ -333,6 +333,23 @@ SpreadGrenadeBlast(uint8 iteration, const CVector &position, RwRGBA &color)
 	}
 }
 
+static void
+AddJetFlame(CEntity *victim)
+{
+	CVehicle *veh = (CVehicle*)victim;
+	uint8 component = CAR_WING_LR;
+
+	// miami leftover
+	if (veh->IsBike())
+		component = BIKE_FORKS_REAR;
+
+	if (veh->IsComponentPresent(component)) {
+		CVector componentPos;
+		veh->GetComponentWorldPosition(component, componentPos);
+		CParticle::AddJetExplosion(componentPos, 1.5f, 0.0f);
+	}
+}
+
 void
 CExplosion::Update()
 {
@@ -395,18 +412,7 @@ CExplosion::Update()
 				if (someTime >= 3500) {
 					if (explosion.m_pVictimEntity != nil && !explosion.m_bIsBoat) {
 						if ((CGeneral::GetRandomNumber() & 0xF) == 0) {
-							CVehicle *veh = (CVehicle*)explosion.m_pVictimEntity;
-							uint8 component = CAR_WING_LR;
-
-							// miami leftover
-							if (veh->IsBike())
-								component = BIKE_FORKS_REAR;
-
-							if (veh->IsComponentPresent(component)) {
-								CVector componentPos;
-								veh->GetComponentWorldPosition(component, componentPos);
-								CParticle::AddJetExplosion(componentPos, 1.5f, 0.0f);
-							}
+							AddJetFlame(explosion.m_pVictimEntity);
 						}
 						if (CTimer::GetTimeInMilliseconds() > explosion.m_fStartTime) {
 							explosion.m_fStartTime = CTimer::GetTimeInMilliseconds() + 125 + (CGeneral::GetRandomNumber() & 0x7F);
