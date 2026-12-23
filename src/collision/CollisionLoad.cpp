@@ -145,9 +145,15 @@ GetCollisionInSector(CSector &sect)
 }
 
 static bool
+IsInBoat(CVehicle *veh)
+{
+	return veh && veh->IsBoat();
+}
+
+static bool
 IsBoatBetweenLevels(bool multipleLevels, CVehicle *veh)
 {
-	return multipleLevels && veh && veh->IsBoat();
+	return multipleLevels && IsInBoat(veh);
 }
 
 static void
@@ -196,7 +202,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 
 	// Figure out whose level's collisions we're most likely to be interested in
 	if(!forceChange){
-		if(veh && veh->IsBoat()){
+		if(IsInBoat(veh)){
 			// on water we expect to be between levels
 			multipleLevels = true;
 		}else{
