@@ -127,6 +127,15 @@ static void PushHitObject(CEntity* pHitEntity, const CColPoint& point)
 	}
 }
 
+static void PlayHitByGunAnim(CPed* pPed)
+{
+	if (pPed->IsPedInControl() && !pPed->bIsDucking) {
+		pPed->ClearAttackByRemovingAnim();
+		CAnimBlendAssociation* pAnim = CAnimManager::AddAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HITBYGUN_FRONT);
+		pAnim->SetBlend(0.0f, 8.0f);
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -161,11 +170,7 @@ void CBulletInfo::Update(void)
 				CPed* pPed = (CPed*)pHitEntity;
 				if (!pPed->DyingOrDead() && pPed != pBullet->m_pSource) {
 					if (pPed->DoesLOSBulletHitPed(point)) {
-						if (pPed->IsPedInControl() && !pPed->bIsDucking) {
-							pPed->ClearAttackByRemovingAnim();
-							CAnimBlendAssociation* pAnim = CAnimManager::AddAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HITBYGUN_FRONT);
-							pAnim->SetBlend(0.0f, 8.0f);
-						}
+						PlayHitByGunAnim(pPed);
 						pPed->InflictDamage(pBullet->m_pSource, pBullet->m_eWeaponType, pBullet->m_nDamage, (ePedPieceTypes)point.pieceB, pPed->GetLocalDirection(pPed->GetPosition() - point.point));
 						CEventList::RegisterEvent(pPed->m_nPedType == PEDTYPE_COP ? EVENT_SHOOT_COP : EVENT_SHOOT_PED, EVENT_ENTITY_PED, pPed, (CPed*)pBullet->m_pSource, 1000);
 						pBullet->m_bInUse = false;
