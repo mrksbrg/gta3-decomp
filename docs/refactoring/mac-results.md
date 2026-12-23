@@ -34,3 +34,33 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `a293f9cd951a1a8c61527f133b26bff08e6449ab` | (PedModelInfo): simplify CPedModelInfo::AnimatePedColModel | identical code | passed |
 | `c349d74b4a55cf635e212d3c1ad4fe5deda4be93` | (PedModelInfo): simplify CPedModelInfo::AnimatePedColModel | identical code | passed |
 | `1668071214be72a543d4bf504ea656277c3d1509` | (PedModelInfo): simplify CPedModelInfo::CreateHitColModel | identical code | passed |
+| `adcdf70934fba9d87b45b5950f2ef192806e0c55..1668071214be72a543d4bf504ea656277c3d1509` | 199 commits | all 78 runs, merged with the shared branch only | passed |
+| `26941bfdc84040db71a6b0e6ff101b866d23025f..2675dc2162fc9b66e0c6cd569372293a698472aa` | 174 commits | all 78 runs, merged with the shared branch only | passed |
+| `542a3705bce45c02a59e8a4ff4ca6fa3f0da77b4..97679cdaa32b01cdbc81e9bff8e377fd0fc4a5ab` | 205 commits | build and all 78 runs, merged with master at 542a3705 | passed |
+| `97679cdaa32b01cdbc81e9bff8e377fd0fc4a5ab` | split of CarCtrl.cpp into eleven files | pure move | passed |
+| `b9a7c69323284717f8d2d799d2516688911e7eae` | refactor(CarCtrl): simplify CCarCtrl::SlowCarDownForOtherCar | history of campaign/mac-02 | reverted there |
+| `9c02b5c46b31ad90a7603f862790ff40f62d399c` | refactor(skeleton): simplify RsEventHandler | history of campaign/mac-02 | reverted there |
+| `3e1f94c0193b8bb4f8cc681ea67b1085b8cd5a75` | refactor(ClumpModelInfo): simplify CClumpModelInfo::SetClump | history of campaign/mac-02 | reverted there |
+| `ad9809125be701856efb58504c5f8d2d4ca1c976` | refactor(AnimBlendAssocGroup): simplify GetModelFromName | history of campaign/mac-02 | reverted there |
+
+## How much of the changes in twelve files the replays execute
+
+At `97679cda`, for the files without mutation results whose steps rest on a replay. Counted are
+lines of the original code that were changed or removed inside functions. *All lines run*: every changed line of
+the function is executed by some run. A passed replay says nothing about the other lines.
+
+| File | Changed lines run | Changed functions run | With all lines run | New helpers |
+|---|---|---|---|---|
+| `src/renderer/Shadows.cpp` | 264 of 266 | 8 of 8 | 7 | 17 |
+| `src/renderer/Particle.cpp` | 157 of 211 | 3 of 3 | 0 | 20 |
+| `src/renderer/WaterLevel.cpp` | 98 of 98 | 2 of 2 | 2 | 6 |
+| `src/renderer/Renderer.cpp` | 98 of 106 | 8 of 8 | 4 | 11 |
+| `src/renderer/Rubbish.cpp` | 96 of 96 | 3 of 3 | 3 | 10 |
+| `src/modelinfo/VehicleModelInfo.cpp` | 58 of 63 | 5 of 5 | 3 | 9 |
+| `src/renderer/Weather.cpp` | 80 of 99 | 2 of 2 | 0 | 9 |
+| `src/renderer/SpecialFX.cpp` | 71 of 90 | 3 of 3 | 1 | 6 |
+| `src/renderer/Clouds.cpp` | 28 of 38 | 2 of 2 | 0 | 4 |
+| `src/extras/screendroplets.cpp` | 11 of 15 | 2 of 2 | 1 | 3 |
+| `src/renderer/PointLights.cpp` | 9 of 9 | 2 of 2 | 2 | 1 |
+| `src/renderer/WaterCannon.cpp` | 3 of 12 | 1 of 1 | 0 | 2 |
+| **total** | **973 of 1103 (88%)** | **41 of 41** | **23** | **98** |

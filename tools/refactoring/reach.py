@@ -41,7 +41,7 @@ LOGIC = re.compile(r"\b(if|for|while|do|switch|return|new|delete|virtual)\b")
 JUMPS = re.compile(r"[{}?]|&&|\|\||\b(if|else|for|while|do|switch|case|default|goto|return|break|continue)\b")
 RANDOM = re.compile(r"\b(GetRandom\w*|myrand|rand)\s*\(")
 
-Line = collections.namedtuple("Line", "file line function runs why text")
+Line = collections.namedtuple("Line", "file line function runs why text at")  # at: line in SOURCE
 
 
 def save(regions):
@@ -103,7 +103,7 @@ def look(rel, before, after, source, entries, regions, mapped=None):
     for n, f, text in changed:
         at, runs, why = mapped.get(n), None, ""
         if at is None:
-            out.append(Line(rel, n, f.name, set(), "changed by an earlier step", text))
+            out.append(Line(rel, n, f.name, set(), "changed by an earlier step", text, None))
             continue
         row = cppscan.blank(rows[at - 1], True)
         first = len(row) - len(row.lstrip()) + 1
@@ -122,7 +122,7 @@ def look(rel, before, after, source, entries, regions, mapped=None):
                 runs = a & b
                 break
         why = "" if runs else "no run executes it" if runs is not None else "not in this build"
-        out.append(Line(rel, n, f.name, runs or set(), why, text))
+        out.append(Line(rel, n, f.name, runs or set(), why, text, at))
     return out
 
 

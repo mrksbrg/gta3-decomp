@@ -190,12 +190,12 @@ early split needs its own decision.
    both call may be copied, unchanged, if it holds no `static` data itself.
 5. Commit with `step.py --recipe S --function <a moved function> --commit`. It checks that
    every function and line moved unchanged and under the same `#if` conditions, replays at
-   once, and records the split in `docs/refactoring/splits.csv`.
+   once, and records the split in `docs/refactoring/splits/<lane>.csv`.
 
 Do not split if a `static` function or variable would have to lose its `static`.
 
 Mutants, coverage and ready functions stay recorded under the original file. The tools find
-them through `splits.csv`, by function name and unchanged line text, and refuse a function
+them through these lists, by function name and unchanged line text, and refuse a function
 they cannot trace. Run `ready.py` after a split: it lists the moved functions under their new
 file. A file's 50% bar stays that of the original.
 
@@ -230,7 +230,15 @@ static void RenderOneXLUSprite(const CSpriteQuad &quad, const CSpriteShade &shad
 The compiled code cannot stay the same, not even for a helper that is inlined. So this recipe
 needs more than others: **some harness run executes every changed line**, the function's as well
 as each caller's (`reach.py`), all changed functions are in `ready-functions.csv`, and the step
-is sensitive: replayed at once, or pushed at once as pending where no replay runs. A call that no run reaches, or that this build switches off, means no.
+is sensitive (a caller has an exception, below): replayed at once, or pushed at once as pending where no replay runs. A call that no run reaches, or that this build switches off, means no.
+
+**Callers that no test protects.** Most callers are in files that were never mutation-tested.
+Such a caller may still change if only its call changes and exactly that call was tested:
+`tools/mutation/calls.py` puts every argument in a wrong place (two neighbours of one type
+swapped, others set to 0), the night run replays each fault, and **all** must be noticed.
+`step.py` looks the result up (`callcheck.py`); without one the answer is no. A fault that cannot
+show is excused in `call-exceptions.csv` (id, reason) and reported per function. To have a
+function tested, add it to `TARGETS` in `calls.py`.
 
 ---
 
@@ -248,7 +256,7 @@ is four corners), it calls the other one.
 - A table holds the literals exactly as they were.
 - The four arguments of Recipe A are the limit here too.
 
-Same evidence as Recipe A: every changed line executed, functions ready, a sensitive step.
+Same evidence as Recipe A, without its exception for callers: every changed line executed, functions ready, a sensitive step.
 
 ---
 
@@ -381,3 +389,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 | win | Verification loop: steps in functions with several random-number calls in one expression are replayed at once. | Merging two identical loops of `CWeather::AddRain` (dac5aef8) changed the rain: the compiled code shows that they drew their random numbers in different orders. |
 | 2026-12-23 15:15 | win | Verification loop: functions that no test protects may be changed in all files if the compiled code stays identical (*Identical code*). Before, they were closed. Decided by the project owner, 2026-12-23 15:15; passed on to this lane. | Trial on 319 existing steps: about half were identical, and both steps known to change behaviour (dac5aef8, 34b8b380) were not. |
 | 2026-12-23 15:58 | win | Recipes A (*Argument Structs*) and M (*Merge Near-Duplicates*). Decided by the project owner, 2026-12-23 15:58, only where replays run the function and every changed caller; passed on to this lane. Worked out from this codebase. | Drafts on `Sprite.cpp`: A alone 8.54 to 9.09 (11 functions, 28 calls in 8 other files), with M 9.68, and all 78 runs identical. `Curves.cpp` with A: 9.68 to 10.00, only compiled. The compiled code differed in every trial, also for an inlined helper. |
+| 2026-12-23 | win | Recipe A: a caller outside the ready list may change its call if every fault put into that call was noticed. | Callers of the pilot's functions are in files without mutation results, so the 50% bar can say nothing about them. A value in the wrong place is what can go wrong in a changed call, so that is what is tried. |
