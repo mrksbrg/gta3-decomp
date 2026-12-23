@@ -691,6 +691,12 @@ AreLightsBroken(CEntity *entity)
 	return entity->bRenderDamaged || !entity->bIsVisible || entity->GetUp().z < 0.96f;
 }
 
+static bool
+IsBlack(C2dEffect *effect)
+{
+	return effect->col.r == 0 && effect->col.g == 0 && effect->col.b == 0;
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -835,7 +841,7 @@ CEntity::ProcessLightsForEntity(void)
 				effect->col.r/255.0f, effect->col.g/255.0f, effect->col.b/255.0f,
 				CPointLights::FOG_NORMAL, true);
 		}else if(lightOn && effect->light.range != 0.0f){
-			if(effect->col.r == 0 && effect->col.g == 0 && effect->col.b == 0){
+			if(IsBlack(effect)){
 				CPointLights::AddLight(CPointLights::LIGHT_POINT,
 					pos, CVector(0.0f, 0.0f, 0.0f),
 					effect->light.range,
