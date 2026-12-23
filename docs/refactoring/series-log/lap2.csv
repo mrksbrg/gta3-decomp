@@ -6,4 +6,4 @@ lap2-004,src/weapons/BulletInfo.cpp,function CBulletInfo::Update,2026-12-23 15:5
 lap2-005,src/vehicles/CarInput.cpp,smell Bumpy Road Ahead,2026-12-23 16:01,257f80fb66,5.18,5,2026-12-23 16:02,574f22baa9,5.15,undone
 lap2-006,src/weapons/ShotInfo.cpp,function CShotInfo::Update,2026-12-23 16:04,2871063fae,8.85,1,2026-12-23 16:04,7b2d9ad7fc,8.36,undone
 lap2-007,src/peds/PedEnterCar.cpp,function DragOutOnLeftSide,2026-12-23 16:34,0b6d701ff3,4.72,1,2026-12-23 16:34,6f7a0788ee,4.72,undone
-lap2-008,src/entities/Physical.cpp,function CPhysical::ProcessCollisionSectorList,2026-12-23 17:04,299cae3c7f,1.12,,,,,open
+lap2-008,src/entities/Physical.cpp,function CPhysical::ProcessCollisionSectorList,2026-12-23 17:04,299cae3c7f,1.12,2,2026-12-23 17:05,b5cc992171,1.15,kept
