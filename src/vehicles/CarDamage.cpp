@@ -512,6 +512,15 @@ AddEngineSteam(float fwdSpeed, const CVector &direction, const CVector &damagePo
 		CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
 }
 
+static void
+MoveDamagePosToEngine(CAutomobile *car, CVector &damagePos)
+{
+	MoveDamagePosToBonnet(car, damagePos);
+
+	if(car->GetModelIndex() == MI_BFINJECT)
+		damagePos = CVector(0.3f, -1.5f, -0.1f);
+}
+
 void
 CAutomobile::AddDamagedVehicleParticles(void)
 {
@@ -526,10 +535,7 @@ CAutomobile::AddDamagedVehicleParticles(void)
 	CVector direction = 0.5f*m_vecMoveSpeed;
 	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
 
-	MoveDamagePosToBonnet(this, damagePos);
-
-	if(GetModelIndex() == MI_BFINJECT)
-		damagePos = CVector(0.3f, -1.5f, -0.1f);
+	MoveDamagePosToEngine(this, damagePos);
 
 	damagePos = GetMatrix()*damagePos;
 	damagePos.z += 0.15f;
