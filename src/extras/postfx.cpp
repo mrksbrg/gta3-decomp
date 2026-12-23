@@ -374,6 +374,33 @@ CPostFX::GetBackBuffer(RwCamera *cam)
 	RwRasterPopContext();
 }
 
+static void
+RenderOverlay(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type)
+{
+	if(type == MOTION_BLUR_SNIPER){
+		if(!CPostFX::bJustInitialised)
+			CPostFX::RenderOverlaySniper(cam, red, green, blue, blur);
+	}else switch(CPostFX::EffectSwitch){
+	case CPostFX::POSTFX_OFF:
+		// no actual rendering here
+		break;
+	case CPostFX::POSTFX_SIMPLE:
+		CPostFX::RenderOverlaySimple(cam, red, green, blue, blur);
+		break;
+	case CPostFX::POSTFX_NORMAL:
+		if(CPostFX::MotionBlurOn){
+			if(!CPostFX::bJustInitialised)
+				CPostFX::RenderOverlayBlur(cam, red, green, blue, blur);
+		}else{
+			CPostFX::RenderOverlayShader(cam, red, green, blue, blur);
+		}
+		break;
+	case CPostFX::POSTFX_MOBILE:
+		CPostFX::RenderOverlayShader(cam, red, green, blue, blur);
+		break;
+	}
+}
+
 void
 CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
 {
@@ -427,28 +454,7 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
 	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
 
-	if(type == MOTION_BLUR_SNIPER){
-		if(!bJustInitialised)
-			RenderOverlaySniper(cam, red, green, blue, blur);
-	}else switch(EffectSwitch){
-	case POSTFX_OFF:
-		// no actual rendering here
-		break;
-	case POSTFX_SIMPLE:
-		RenderOverlaySimple(cam, red, green, blue, blur);
-		break;
-	case POSTFX_NORMAL:
-		if(MotionBlurOn){
-			if(!bJustInitialised)
-				RenderOverlayBlur(cam, red, green, blue, blur);
-		}else{
-			RenderOverlayShader(cam, red, green, blue, blur);
-		}
-		break;
-	case POSTFX_MOBILE:
-		RenderOverlayShader(cam, red, green, blue, blur);
-		break;
-	}
+	RenderOverlay(cam, red, green, blue, blur, type);
 
 	// TODO? maybe we want this even without motion blur on sometimes?
 	if(MotionBlurOn)
