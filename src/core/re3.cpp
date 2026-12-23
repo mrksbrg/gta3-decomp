@@ -420,6 +420,25 @@ void LoadINIControllerSettings()
 	}
 }
 
+static void
+PrintBinding(int32 i, int32 k, char *next)
+{
+	if (k == JOYSTICK) {
+		snprintf(next, 32, "%s%d,", iniControllerTypes[k], ControlsManager.m_aSettings[i][k].m_Key);
+
+	} else if (k == KEYBOARD || k == OPTIONAL_EXTRA) {
+		if (ControlsManager.m_aSettings[i][k].m_Key == ' ')
+			snprintf(next, 32, "%sSPC,", iniControllerTypes[k]);
+		else if (ControlsManager.m_aSettings[i][k].m_Key < 256)
+			snprintf(next, 32, "%s%c,", iniControllerTypes[k], ControlsManager.m_aSettings[i][k].m_Key);
+		else
+			snprintf(next, 32, "%s%s,", iniControllerTypes[k], iniKeyboardButtons[ControlsManager.m_aSettings[i][k].m_Key - 1000]);
+
+	} else if (k == MOUSE) {
+		snprintf(next, 32, "%s%s,", iniControllerTypes[k], iniMouseButtons[ControlsManager.m_aSettings[i][k].m_Key - 1]);
+	}
+}
+
 void SaveINIControllerSettings()
 {
 #ifdef REPLAY_HARNESS
@@ -436,20 +455,7 @@ void SaveINIControllerSettings()
 			for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++){
 				if (ControlsManager.m_aSettings[i][k].m_ContSetOrder == j) {
 					char next[32];
-					if (k == JOYSTICK) {
-						snprintf(next, 32, "%s%d,", iniControllerTypes[k], ControlsManager.m_aSettings[i][k].m_Key);
-
-					} else if (k == KEYBOARD || k == OPTIONAL_EXTRA) {
-						if (ControlsManager.m_aSettings[i][k].m_Key == ' ')
-							snprintf(next, 32, "%sSPC,", iniControllerTypes[k]);
-						else if (ControlsManager.m_aSettings[i][k].m_Key < 256)
-							snprintf(next, 32, "%s%c,", iniControllerTypes[k], ControlsManager.m_aSettings[i][k].m_Key);
-						else
-							snprintf(next, 32, "%s%s,", iniControllerTypes[k], iniKeyboardButtons[ControlsManager.m_aSettings[i][k].m_Key - 1000]);
-
-					} else if (k == MOUSE) {
-						snprintf(next, 32, "%s%s,", iniControllerTypes[k], iniMouseButtons[ControlsManager.m_aSettings[i][k].m_Key - 1]);
-					}
+					PrintBinding(i, k, next);
 					strcat(value, next);
 					break;
 				}

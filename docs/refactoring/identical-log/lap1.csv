@@ -320,3 +320,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCullZones::BuildListForBigBuildings,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCullZones::SaveTempFile,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,ObrInt5,src/core/obrstr.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,SaveINIControllerSettings,src/core/re3.cpp,identical,19.44.35230,d06a7ceb3560,
