@@ -1743,10 +1743,7 @@ CFileLoader::ReloadPaths(const char *filename)
 				case PATH:
 					if (pathIndex == -1) {
 						id = LoadPathHeader(line, pathTypeStr);
-						if (strcmp(pathTypeStr, "ped") == 0)
-							pathType = 1;
-						else if (strcmp(pathTypeStr, "car") == 0)
-							pathType = 0;
+						FindPathType(pathTypeStr, pathType);
 						pathIndex = 0;
 					} else {
 						if (pathType == 1)
