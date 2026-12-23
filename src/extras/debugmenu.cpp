@@ -687,6 +687,18 @@ Menu::update(void)
 	}
 }
 
+static int
+GetEntryStyle(Menu *menu, MenuEntry *e, int i)
+{
+	int style = MENUFONT_NORMAL;
+	if(i == menu->selection)
+		style = menu == activeMenu ? MENUFONT_SEL_ACTIVE : MENUFONT_SEL_INACTIVE;
+	if(style != MENUFONT_SEL_ACTIVE && e == mouseOverEntry)
+		style = MENUFONT_MOUSE;
+
+	return style;
+}
+
 void
 Menu::draw(void)
 {
@@ -698,11 +710,7 @@ Menu::draw(void)
 		if(i >= this->scrollStart+this->numVisible)
 			break;
 		if(i >= this->scrollStart){
-			int style = MENUFONT_NORMAL;
-			if(i == this->selection)
-				style = this == activeMenu ? MENUFONT_SEL_ACTIVE : MENUFONT_SEL_INACTIVE;
-			if(style != MENUFONT_SEL_ACTIVE && e == mouseOverEntry)
-				style = MENUFONT_MOUSE;
+			int style = GetEntryStyle(this, e, i);
 			fontPrint(e->name, e->r.x, e->r.y, style);
 			if(e->type == MENUVAR){
 				int valw = fontGetLen(((MenuEntry_Var*)e)->getValWidth());
