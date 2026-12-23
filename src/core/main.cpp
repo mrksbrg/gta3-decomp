@@ -1585,6 +1585,12 @@ IsGameVisible(void)
 	       TheCamera.GetScreenFadeStatus() != FADE_2;
 }
 
+static bool
+IsDemoOver(void)
+{
+	return CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing();
+}
+
 void
 Idle(void *arg)
 {
@@ -1643,7 +1649,7 @@ Idle(void *arg)
 		CHarness::EndFrame();
 #endif
 
-	if(CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing()){
+	if(IsDemoOver()){
 		WANT_TO_LOAD = false;
 		FrontEndMenuManager.m_bWantToRestart = true;
 		return;
