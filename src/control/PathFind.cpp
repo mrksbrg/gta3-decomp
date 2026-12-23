@@ -359,6 +359,34 @@ CPathFind::Load(uint8 *buf, uint32 size)
 			m_pathNodes[i].bBetweenLevels = false;
 }
 
+static void
+DrawCarPathLink(CPathFind *paths, const CVector &n1, const CVector &pn1, int i)
+{
+	CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
+		n1.x, n1.y, n1.z + 1.0f,
+		0xFFFFFFFF, 0xFFFFFFFF);
+	CLines::RenderLineWithClipping(n1.x, n1.y, n1.z + 0.5f,
+		n1.x+paths->m_carPathLinks[i].GetDirX(), n1.y+paths->m_carPathLinks[i].GetDirY(), n1.z + 0.5f,
+		0xFFFFFFFF, 0xFFFFFFFF);
+
+	// Draw connection to car path node
+	CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
+		pn1.x, pn1.y, pn1.z,
+		0xFF0000FF, 0xFFFFFFFF);
+
+	// traffic light type
+	uint32 col = 0xFF;
+	if((paths->m_carPathLinks[i].trafficLightType&0x7F) == 1)
+		col += 0xFF000000;
+	if((paths->m_carPathLinks[i].trafficLightType&0x7F) == 2)
+		col += 0x00FF0000;
+	if(paths->m_carPathLinks[i].trafficLightType & 0x80)
+		col += 0x0000FF00;
+	CLines::RenderLineWithClipping(n1.x+0.2f, n1.y, n1.z,
+		n1.x+0.2f, n1.y, n1.z + 1.0f,
+		col, col);
+}
+
 void
 CPathFind::DisplayPathData(void)
 {
@@ -408,29 +436,7 @@ CPathFind::DisplayPathData(void)
 		n1.z += 0.3f;
 
 		// Draw car node itself
-		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-			n1.x, n1.y, n1.z + 1.0f,
-			0xFFFFFFFF, 0xFFFFFFFF);
-		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z + 0.5f,
-			n1.x+m_carPathLinks[i].GetDirX(), n1.y+m_carPathLinks[i].GetDirY(), n1.z + 0.5f,
-			0xFFFFFFFF, 0xFFFFFFFF);
-
-		// Draw connection to car path node
-		CLines::RenderLineWithClipping(n1.x, n1.y, n1.z,
-			pn1.x, pn1.y, pn1.z,
-			0xFF0000FF, 0xFFFFFFFF);
-
-		// traffic light type
-		uint32 col = 0xFF;
-		if((m_carPathLinks[i].trafficLightType&0x7F) == 1)
-			col += 0xFF000000;
-		if((m_carPathLinks[i].trafficLightType&0x7F) == 2)
-			col += 0x00FF0000;
-		if(m_carPathLinks[i].trafficLightType & 0x80)
-			col += 0x0000FF00;
-		CLines::RenderLineWithClipping(n1.x+0.2f, n1.y, n1.z,
-			n1.x+0.2f, n1.y, n1.z + 1.0f,
-			col, col);
+		DrawCarPathLink(this, n1, pn1, i);
 
 		for(j = 0; j < m_pathNodes[ni].numLinks; j++){
 			k = m_carPathConnections[m_pathNodes[ni].firstLink + j];

@@ -846,3 +846,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CPlayerPed::SetRealMoveAnim,src/peds/PlayerControl.cpp src/peds/PlayerMove.cpp src/peds/PlayerPed.cpp src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPathFind::Save,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPathFind::Load,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPathFind::DisplayPathData,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
