@@ -93,6 +93,23 @@ UpdateTrainStatus(CTrain *train, float speed)
 	}
 }
 
+static void
+UpdateTrainModel(CTrain *train)
+{
+	if(train->m_isFarAway){
+		if(train->m_rwObject)
+			train->DeleteRwObject();
+	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
+		if(train->m_rwObject == nil){
+			train->m_modelIndex = -1;
+			train->SetModelIndex(MI_TRAIN);
+		}
+	}else{
+		if(FindPlayerCoors().z * train->GetPosition().z >= 0.0f)
+			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
+	}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -251,18 +268,7 @@ CTrain::ProcessControl(void)
 	bWasPostponed = false;
 
 	// request/remove model
-	if(m_isFarAway){
-		if(m_rwObject)
-			DeleteRwObject();
-	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
-		if(m_rwObject == nil){
-			m_modelIndex = -1;
-			SetModelIndex(MI_TRAIN);
-		}
-	}else{
-		if(FindPlayerCoors().z * GetPosition().z >= 0.0f)
-			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
-	}
+	UpdateTrainModel(this);
 
 	// Hit stuff
 	if(m_bIsFirstWagon && GetStatus()== STATUS_TRAIN_MOVING){
