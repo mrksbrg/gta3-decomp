@@ -43,6 +43,17 @@ AreDoorsUnlocked(CAutomobile *car)
 }
 
 static void
+UpdateBFInjectionEngineStatus(CAutomobile *car)
+{
+	if(car->GetModelIndex() == MI_BFINJECT){
+		if(car->m_fHealth < 400.0f)
+			car->Damage.SetEngineStatus(200);
+		else if(car->m_fHealth < 600.0f)
+			car->Damage.SetEngineStatus(100);
+	}
+}
+
+static void
 UpdateEngineStatusFromHealth(CAutomobile *car)
 {
 	if(car->m_fHealth < 250.0f){
@@ -56,12 +67,7 @@ UpdateEngineStatusFromHealth(CAutomobile *car)
 				car->m_pSetOnFireEntity->RegisterReference(&car->m_pSetOnFireEntity);
 		}
 	}else{
-		if(car->GetModelIndex() == MI_BFINJECT){
-			if(car->m_fHealth < 400.0f)
-				car->Damage.SetEngineStatus(200);
-			else if(car->m_fHealth < 600.0f)
-				car->Damage.SetEngineStatus(100);
-		}
+		UpdateBFInjectionEngineStatus(car);
 	}
 }
 
