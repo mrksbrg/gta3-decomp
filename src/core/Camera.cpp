@@ -313,6 +313,16 @@ FollowPlayerOutOfCar(CCamera *camera)
 		camera->pTargetEntity = FindPlayerPed();
 }
 
+static bool
+IsCarClosedToPlayer(void)
+{
+	bool cantOpen = true;
+	if(PLAYER &&
+	   CanPlayerOpenCar())
+		cantOpen = false;
+	return cantOpen;
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -338,10 +348,7 @@ CCamera::UpdateTargetEntity(void)
 #endif
 	}
 
-	bool cantOpen = true;
-	if(PLAYER &&
-	   CanPlayerOpenCar())
-		cantOpen = false;
+	bool cantOpen = IsCarClosedToPlayer();
 
 	if(PLAYER->GetPedState() == PED_ENTER_CAR && !cantOpen){
 		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS){
