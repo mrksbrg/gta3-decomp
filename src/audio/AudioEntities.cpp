@@ -140,6 +140,19 @@ AddAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
 	}
 }
 
+static void
+InsertAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
+{
+	if (i < NUM_AUDIOENTITY_EVENTS - 1) {
+		memmove(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(int16));
+		memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(float));
+	}
+	entity.m_awAudioEvent[i] = sound;
+	entity.m_afVolume[i] = vol;
+	if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS)
+		entity.m_AudioEvents++;
+}
+
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
@@ -165,14 +178,7 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 								break;
 							i++;
 						}
-						if (i < NUM_AUDIOENTITY_EVENTS - 1) {
-							memmove(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(int16));
-							memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(float));
-						}
-						entity.m_awAudioEvent[i] = sound;
-						entity.m_afVolume[i] = vol;
-						if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS)
-							entity.m_AudioEvents++;
+						InsertAudioEvent(sound, vol, i, entity);
 					}
 				}
 			}
