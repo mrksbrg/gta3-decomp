@@ -346,6 +346,27 @@ IsScriptInControl(CCamera *camera, int32 controller)
 	return controller == CAMCONTROL_OBBE && camera->WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT;
 }
 
+static void
+FollowTarget(CCamera *camera, int16 mode, CEntity *target)
+{
+	if(target){
+		if(mode == CCam::MODE_NONE){
+			// Why are we checking the old entity?
+			if(camera->pTargetEntity->IsPed())
+				mode = CCam::MODE_FOLLOWPED;
+			else if(camera->pTargetEntity->IsVehicle())
+				mode = CCam::MODE_CAM_ON_A_STRING;
+		}
+	}else if(FindPlayerVehicle())
+		target = FindPlayerVehicle();
+	else
+		target = PLAYER;
+
+	camera->m_bLookingAtVector = false;
+	camera->pTargetEntity = target;
+	camera->m_iModeToGoTo = mode;
+}
+
 void
 CCamera::TakeControl(CEntity *target, int16 mode, int16 typeOfSwitch, int32 controller)
 {
@@ -354,22 +375,7 @@ CCamera::TakeControl(CEntity *target, int16 mode, int16 typeOfSwitch, int32 cont
 		doSwitch = false;
 	if(doSwitch){
 		WhoIsInControlOfTheCamera = controller;
-		if(target){
-			if(mode == CCam::MODE_NONE){
-				// Why are we checking the old entity?
-				if(pTargetEntity->IsPed())
-					mode = CCam::MODE_FOLLOWPED;
-				else if(pTargetEntity->IsVehicle())
-					mode = CCam::MODE_CAM_ON_A_STRING;
-			}
-		}else if(FindPlayerVehicle())
-			target = FindPlayerVehicle();
-		else
-			target = PLAYER;
-
-		m_bLookingAtVector = false;
-		pTargetEntity = target;
-		m_iModeToGoTo = mode;
+		FollowTarget(this, mode, target);
 		m_iTypeOfSwitch = typeOfSwitch;
 		m_bLookingAtPlayer = false;
 		m_bStartInterScript = true;
