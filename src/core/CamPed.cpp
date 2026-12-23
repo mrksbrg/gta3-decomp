@@ -292,6 +292,17 @@ IsPedShooting(CPed *ped)
 	return Shooting;
 }
 
+static void
+ResetRealGroundDist(CCam *cam)
+{
+	if(cam->ResetStatics){
+		if(TheCamera.PedZoomIndicator == CAM_ZOOM_1) cam->m_fRealGroundDist = 2.090556f;
+		if(TheCamera.PedZoomIndicator == CAM_ZOOM_2) cam->m_fRealGroundDist = 3.34973f;
+		if(TheCamera.PedZoomIndicator == CAM_ZOOM_3) cam->m_fRealGroundDist = 4.704914f;
+		if(TheCamera.PedZoomIndicator == CAM_ZOOM_TOPDOWN) cam->m_fRealGroundDist = 2.090556f;
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -381,12 +392,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// BUG? is this ever used?
 	// The values seem to be roughly m_fPedZoomValueSmooth + 1.85
-	if(ResetStatics){
-		if(TheCamera.PedZoomIndicator == CAM_ZOOM_1) m_fRealGroundDist = 2.090556f;
-		if(TheCamera.PedZoomIndicator == CAM_ZOOM_2) m_fRealGroundDist = 3.34973f;
-		if(TheCamera.PedZoomIndicator == CAM_ZOOM_3) m_fRealGroundDist = 4.704914f;
-		if(TheCamera.PedZoomIndicator == CAM_ZOOM_TOPDOWN) m_fRealGroundDist = 2.090556f;
-	}
+	ResetRealGroundDist(this);
 	// And what is this? It's only used for collision and rotation it seems
 	float RealGroundDist = FindRealGroundDist(this);
 
