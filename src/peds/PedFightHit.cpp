@@ -363,6 +363,28 @@ CPed::PlayHitSound(CPed *hitTo)
 		DMAudio.PlayOneShot(m_audioEntityId, soundId, 0.0f);
 }
 
+static void
+PushHitPed(CPed *ped, int damageMult, CVector &attackDistance, CPed *nearPed)
+{
+	attackDistance = nearPed->GetPosition() - ped->GetPosition();
+	attackDistance.Normalise();
+	attackDistance.z = 1.0f;
+	nearPed->bIsStanding = false;
+
+	float moveMult;
+	if (ped->m_curFightMove == FIGHTMOVE_GROUNDKICK) {
+		moveMult = Min(damageMult * 0.6f, 4.0f);
+	} else {
+		if (nearPed->m_nPedState != PED_DIE || damageMult >= 20) {
+			moveMult = damageMult;
+		} else {
+			moveMult = Min(damageMult * 2.0f, 14.0f);
+		}
+	}
+
+	nearPed->ApplyMoveForce(moveMult * 0.6f * attackDistance);
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -498,23 +520,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			}
 		}
 		if (nearPed->m_nPedState == PED_DIE || !nearPed->bIsStanding) {
-			attackDistance = nearPed->GetPosition() - GetPosition();
-			attackDistance.Normalise();
-			attackDistance.z = 1.0f;
-			nearPed->bIsStanding = false;
-
-			float moveMult;
-			if (m_curFightMove == FIGHTMOVE_GROUNDKICK) {
-				moveMult = Min(damageMult * 0.6f, 4.0f);
-			} else {
-				if (nearPed->m_nPedState != PED_DIE || damageMult >= 20) {
-					moveMult = damageMult;
-				} else {
-					moveMult = Min(damageMult * 2.0f, 14.0f);
-				}
-			}
-
-			nearPed->ApplyMoveForce(moveMult * 0.6f * attackDistance);
+			PushHitPed(this, damageMult, attackDistance, nearPed);
 		}
 		CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, this, 2000);
 	}
