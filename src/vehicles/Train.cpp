@@ -554,6 +554,23 @@ CTrain::Shutdown(void)
 	pTrackNodes_S = nil;
 }
 
+static void
+MoveNodesFromCenter(CTrainNode **nodes, int16 *numNodes, float toCenter)
+{
+	CVector fwd;
+	int i;
+
+	for(i = 0; i < *numNodes; i++){
+		if(i == *numNodes-1)
+			fwd = (*nodes)[0].p - (*nodes)[i].p;
+		else
+			fwd = (*nodes)[i+1].p - (*nodes)[i].p;
+		CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+		right.Normalise();
+		(*nodes)[i].p -= right*toCenter;
+	}
+}
+
 void
 CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
 		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
@@ -588,16 +605,7 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 
 		// Coordinates are of one of the rails, but we want the center
 		float toCenter = rightRail ? 0.9f : -0.9f;
-		CVector fwd;
-		for(i = 0; i < *numNodes; i++){
-			if(i == *numNodes-1)
-				fwd = (*nodes)[0].p - (*nodes)[i].p;
-			else
-				fwd = (*nodes)[i+1].p - (*nodes)[i].p;
-			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-			right.Normalise();
-			(*nodes)[i].p -= right*toCenter;
-		}
+		MoveNodesFromCenter(nodes, numNodes, toCenter);
 	}
 
 	// Calculate length of segments and track
