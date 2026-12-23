@@ -2142,6 +2142,16 @@ IsInCarBeingDriven(CPed *ped)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+IsRandomCarCruising(CVehicle *veh)
+{
+	return veh->VehicleCreatedBy == RANDOM_VEHICLE
+	       && (veh->GetStatus() == STATUS_SIMPLE || veh->GetStatus() == STATUS_PHYSICS)
+	       && veh->AutoPilot.m_nCarMission == MISSION_CRUISE;
+}
+#endif
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -2155,9 +2165,7 @@ CPed::ReactToAttack(CEntity *attacker)
 #ifdef VC_PED_PORTS
 	if (IsInCarBeingDriven(this)) {
 
-		if (m_pMyVehicle->VehicleCreatedBy == RANDOM_VEHICLE
-			&& (m_pMyVehicle->GetStatus() == STATUS_SIMPLE || m_pMyVehicle->GetStatus() == STATUS_PHYSICS)
-			&& m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_CRUISE) {
+		if (IsRandomCarCruising(m_pMyVehicle)) {
 
 			CCarCtrl::SwitchVehicleToRealPhysics(m_pMyVehicle);
 			m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
