@@ -73,3 +73,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CPed::RemoveInCarAnims,src/peds/PedExitCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedExitCar.cpp: RemoveAnim is new; CPed::RemoveInCarAnims differs
 2026-12-23,,E,CPed::SetEnterCar_AllClear,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cHandlingDataMgr::LoadHandlingData,src/vehicles/HandlingMgr.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HandlingMgr.cpp: cHandlingDataMgr::LoadHandlingData differs; ReadField is new; None is new; None is gone
+2026-12-23,,E,CShotInfo::Update,src/weapons/ShotInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ShotInfo.cpp: None is gone; None is new; CShotInfo::Update differs
+2026-12-23,,E,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
