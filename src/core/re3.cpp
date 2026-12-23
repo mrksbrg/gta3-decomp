@@ -325,6 +325,17 @@ const char *iniKeyboardButtons[] = {"ESC","F1","F2","F3","F4","F5","F6","F7","F8
 	"PADENTER", "SCROLL","PAUSE","BACKSP","TAB","CAPSLK","ENTER","LSHIFT","RSHIFT","SHIFT","LCTRL","RCTRL","LALT",
 	"RALT", "LWIN", "RWIN", "APPS", "NULL"};
 
+static void
+FindNamedKey(char *binding, int &contKey)
+{
+	for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
+		if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
+			contKey = 1000 + k;
+			break;
+		}
+	}
+}
+
 static int
 FindKey(char *binding, int contType)
 {
@@ -339,12 +350,7 @@ FindKey(char *binding, int contType)
 		} else if(strcmp(binding, "SPC") == 0) {
 			contKey = ' ';
 		} else {
-			for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
-				if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
-					contKey = 1000 + k;
-					break;
-				}
-			}
+			FindNamedKey(binding, contKey);
 		}
 	} else if (contType == MOUSE) {
 		for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
