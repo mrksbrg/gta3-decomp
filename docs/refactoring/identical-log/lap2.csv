@@ -610,3 +610,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCranes::Load,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CStream::Open,src/audio/oal/stream.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/oal/stream.cpp: IDecoder::GetBufferSize is gone; CStream::Open differs; ??_C@_0BB@DKBDPNKO@m_pBuffer?5?$CB?$DN?5nil@ is gone; ??_C@_0O@LMOKEPJM@CStream?3?3Open@ is gone and 2 more
 2026-12-23,,E,CParticleObject::AddObject,src/objects/ParticleObject.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ParticleObject.cpp: CParticleObject::AddObject differs; CParticleObject::AddObject is gone; SetUpForType is new
+2026-12-23,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedEnterCar.cpp:1036 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)"
+2026-12-23,,E,cAudioManager::ServiceSoundEffects,src/audio/AudioManager.cpp,identical,19.44.35230,d06a7ceb3560,

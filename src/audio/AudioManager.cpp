@@ -518,6 +518,20 @@ cAudioManager::IsAudioInitialised()
 
 #endif // GTA_PC
 
+static void
+ClearOtherQueue(cAudioManager *manager)
+{
+	if (manager->m_nActiveQueue) {
+		manager->m_nActiveQueue = 0;
+		manager->ClearRequestedQueue();
+		manager->m_nActiveQueue = 1;
+	} else {
+		manager->m_nActiveQueue = 1;
+		manager->ClearRequestedQueue();
+		manager->m_nActiveQueue = 0;
+	}
+}
+
 void
 cAudioManager::ServiceSoundEffects()
 {
@@ -535,15 +549,7 @@ cAudioManager::ServiceSoundEffects()
 #endif
 
 		ClearRequestedQueue();
-		if (m_nActiveQueue) {
-			m_nActiveQueue = 0;
-			ClearRequestedQueue();
-			m_nActiveQueue = 1;
-		} else {
-			m_nActiveQueue = 1;
-			ClearRequestedQueue();
-			m_nActiveQueue = 0;
-		}
+		ClearOtherQueue(this);
 		ClearActiveSamples();
 	}
 	m_nActiveQueue = m_nActiveQueue == 1 ? 0 : 1;
