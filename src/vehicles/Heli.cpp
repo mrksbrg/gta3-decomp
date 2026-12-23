@@ -950,6 +950,19 @@ RemoveShotDownHeli(int &i)
 		CHeli::CatalinaHasBeenShotDown = true;
 }
 
+static void
+SetExplosionColors(CRGBA *colors)
+{
+	colors[0] = CRGBA(0, 0, 0, 255);
+	colors[1] = CRGBA(224, 230, 238, 255);
+	colors[2] = CRGBA(0, 0, 0, 255);
+	colors[3] = CRGBA(0, 0, 0, 255);
+	colors[4] = CRGBA(66, 162, 252, 255);
+	colors[5] = CRGBA(0, 0, 0, 255);
+	colors[6] = CRGBA(0, 0, 0, 255);
+	colors[7] = CRGBA(0, 0, 0, 255);
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -1020,14 +1033,7 @@ CHeli::UpdateHelis(void)
 
 			TheCamera.CamShake(0.7f, pHelis[i]->GetPosition().x, pHelis[i]->GetPosition().y, pHelis[i]->GetPosition().z);
 
-			colors[0] = CRGBA(0, 0, 0, 255);
-			colors[1] = CRGBA(224, 230, 238, 255);
-			colors[2] = CRGBA(0, 0, 0, 255);
-			colors[3] = CRGBA(0, 0, 0, 255);
-			colors[4] = CRGBA(66, 162, 252, 255);
-			colors[5] = CRGBA(0, 0, 0, 255);
-			colors[6] = CRGBA(0, 0, 0, 255);
-			colors[7] = CRGBA(0, 0, 0, 255);
+			SetExplosionColors(colors);
 
 			CVector pos = pHelis[i]->GetPosition();
 			CVector dir;
