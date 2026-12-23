@@ -93,6 +93,47 @@ IsFireAudible(uint8 i)
 	return gFireManager.m_aFires[i].m_bIsOngoing && gFireManager.m_aFires[i].m_bAudioSet;
 }
 
+static uint8
+SetFireSample(cAudioManager *audio, CEntity *entity, uint8 i)
+{
+	uint8 Vol;
+	if (entity) {
+		switch (entity->GetType()) {
+		case ENTITY_TYPE_BUILDING:
+			audio->m_sQueueSample.m_MaxDistance = FIRE_BUILDING_MAX_DIST;
+			audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
+			Vol = FIRE_BUILDING_VOLUME;
+			audio->m_sQueueSample.m_nFrequency = 8 * SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE) / 10;
+			audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+			audio->m_sQueueSample.m_nPriority = 6;
+			break;
+		case ENTITY_TYPE_PED:
+			audio->m_sQueueSample.m_MaxDistance = FIRE_PED_MAX_DIST;
+			audio->m_sQueueSample.m_nSampleIndex = SFX_PED_ON_FIRE;
+			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PED_ON_FIRE);
+			Vol = FIRE_PED_VOLUME;
+			audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+			audio->m_sQueueSample.m_nPriority = 10;
+			break;
+		default:
+			audio->m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
+			audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
+			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
+			audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+			Vol = FIRE_DEFAULT_VOLUME;
+			audio->m_sQueueSample.m_nPriority = 8;
+		}
+	} else {
+		audio->m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
+		audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+		Vol = FIRE_DEFAULT_VOLUME;
+		audio->m_sQueueSample.m_nPriority = 8;
+	}
+	return Vol;
+}
+
 void
 cAudioManager::ProcessFires(int32 id)
 {
@@ -105,40 +146,7 @@ cAudioManager::ProcessFires(int32 id)
 			continue;
 
 		entity = gFireManager.m_aFires[i].m_pEntity;
-		if (entity) {
-			switch (entity->GetType()) {
-			case ENTITY_TYPE_BUILDING:
-				m_sQueueSample.m_MaxDistance = FIRE_BUILDING_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
-				Vol = FIRE_BUILDING_VOLUME;
-				m_sQueueSample.m_nFrequency = 8 * SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE) / 10;
-				m_sQueueSample.m_nFrequency += i * (m_sQueueSample.m_nFrequency >> 6);
-				m_sQueueSample.m_nPriority = 6;
-				break;
-			case ENTITY_TYPE_PED:
-				m_sQueueSample.m_MaxDistance = FIRE_PED_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_PED_ON_FIRE;
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PED_ON_FIRE);
-				Vol = FIRE_PED_VOLUME;
-				m_sQueueSample.m_nFrequency += i * (m_sQueueSample.m_nFrequency >> 6);
-				m_sQueueSample.m_nPriority = 10;
-				break;
-			default:
-				m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
-				m_sQueueSample.m_nFrequency += i * (m_sQueueSample.m_nFrequency >> 6);
-				Vol = FIRE_DEFAULT_VOLUME;
-				m_sQueueSample.m_nPriority = 8;
-			}
-		} else {
-			m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
-			m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
-			m_sQueueSample.m_nFrequency += i * (m_sQueueSample.m_nFrequency >> 6);
-			Vol = FIRE_DEFAULT_VOLUME;
-			m_sQueueSample.m_nPriority = 8;
-		}
+		Vol = SetFireSample(this, entity, i);
 		m_sQueueSample.m_vecPos = gFireManager.m_aFires[i].m_vecPos;
 		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
