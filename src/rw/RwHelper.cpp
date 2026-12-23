@@ -546,10 +546,23 @@ CameraSize(RwCamera * camera, RwRect * rect,
 	return;
 }
 
+static void
+DestroyRasterAndParent(RwRaster *raster)
+{
+	RwRaster *tmpRaster = RwRasterGetParent(raster);
+
+	RwRasterDestroy(raster);
+
+	if ((tmpRaster != nil) && (tmpRaster != raster))
+	{
+		RwRasterDestroy(tmpRaster);
+	}
+}
+
 void
 CameraDestroy(RwCamera *camera)
 {
-	RwRaster    *raster, *tmpRaster;
+	RwRaster    *raster;
 	RwFrame     *frame;
 
 	if (camera)
@@ -563,27 +576,13 @@ CameraDestroy(RwCamera *camera)
 		raster = RwCameraGetRaster(camera);
 		if (raster)
 		{
-			tmpRaster = RwRasterGetParent(raster);
-
-			RwRasterDestroy(raster);
-
-			if ((tmpRaster != nil) && (tmpRaster != raster))
-			{
-				RwRasterDestroy(tmpRaster);
-			}
+			DestroyRasterAndParent(raster);
 		}
 
 		raster = RwCameraGetZRaster(camera);
 		if (raster)
 		{
-			tmpRaster = RwRasterGetParent(raster);
-
-			RwRasterDestroy(raster);
-
-			if ((tmpRaster != nil) && (tmpRaster != raster))
-			{
-				RwRasterDestroy(tmpRaster);
-			}
+			DestroyRasterAndParent(raster);
 		}
 
 		RwCameraDestroy(camera);
