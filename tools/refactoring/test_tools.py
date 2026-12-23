@@ -279,6 +279,13 @@ class Plan(unittest.TestCase):
             splits.trace = old
             splits.PENDING.clear()
 
+    def test_one_hang_is_not_a_certain_kill(self):
+        import ready
+        r = lambda by, s="killed": {"status": s, "by": by}  # noqa: E731
+        self.assertEqual([ready.uncertain(x) for x in (r("s1 seed 2: timeout"), r("s1 seed 2: incomplete"), r("s1 seed 2: timeout twice"),
+                          r("s1 seed 2: timeout (rerun after baseline drift)"), r("s1 seed 2: diverged:4"), r(None, "survived"))],
+                         [True, True, False, False, False, False])
+
     def test_range_names_become_commits(self):
         seen, old = [], (gate.need_replay, gate.prepare_worktree, gate.plan, gate.changed)
         gate.need_replay = lambda: None

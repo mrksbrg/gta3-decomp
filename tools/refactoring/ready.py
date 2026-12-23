@@ -9,6 +9,10 @@ killed, and at least 5 of the function's are tested and 50% of those killed. ste
 a file that is measured and under the bar. Functions that Recipe S moved are listed under
 their new file, with the original's results; the original's score also stays the bar for the
 new file, so that a split can neither free nor block anything.
+
+A kill that rests on one single hang or early end is not certain, because the unmutated game
+does that too now and then. A function has to pass its bar without those kills; the columns
+show the counts with them. The retest (night.py hangs) settles them.
 """
 
 import collections
@@ -17,6 +21,7 @@ import glob
 import io
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,8 +43,13 @@ def measure():
         with open(path, encoding="utf-8") as f:
             for r in map(json.loads, f):
                 here[r["file"]][r["function"]][r["status"]] += 1
+                here[r["file"]][r["function"]]["uncertain"] += uncertain(r)
         found.update(here)
     return found
+
+
+def uncertain(r):
+    return r["status"] == "killed" and bool(re.search(r"(timeout|incomplete)$", r.get("by") or ""))
 
 
 def score(counters):
@@ -73,7 +83,7 @@ def rows(results):
             continue
         for fn, c in results[f].items():
             n, k, u = score([c])
-            if n >= AT_LEAST and k / n >= FUNCTION_BAR:
+            if n >= AT_LEAST and (k - c["uncertain"]) / n >= FUNCTION_BAR:
                 out.append([now.get((f, fn), f), fn, n, k, "%.2f" % (k / n), u])
     return sorted(out, key=lambda r: (r[0], -r[2], r[1]))
 
