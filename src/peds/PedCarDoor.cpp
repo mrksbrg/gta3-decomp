@@ -359,6 +359,13 @@ CPed::GetPositionToOpenCarDoor(CVehicle *veh, uint32 component)
 	return vehDoorPos;
 }
 
+static bool
+IsPassengerToBeLeftAlone(CPed *ped, CVehicle *veh, CPed *rfPassenger)
+{
+	return rfPassenger && (rfPassenger->m_leader == ped || rfPassenger->bDontDragMeOutCar ||
+		veh->VehicleCreatedBy == MISSION_VEHICLE && ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER);
+}
+
 void
 CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 {
@@ -389,8 +396,7 @@ CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 		if (veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, enterOffset)) {
 
 			CPed *rfPassenger = veh->pPassengers[0];
-			if (rfPassenger && (rfPassenger->m_leader == this || rfPassenger->bDontDragMeOutCar ||
-						veh->VehicleCreatedBy == MISSION_VEHICLE && m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER)
+			if (IsPassengerToBeLeftAlone(this, veh, rfPassenger)
 					&& veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)
 				|| (veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)) {
 
