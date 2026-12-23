@@ -1046,6 +1046,16 @@ UpdateCoronasAndShadows()
 	CShadows::UpdatePermanentShadows();
 }
 
+static void
+InitFrame()
+{
+	CSprite2d::SetRecipNearClip();
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+	CRecordDataForGame::SaveOrRetrieveDataForThisFrame();
+	CRecordDataForChase::SaveOrRetrieveDataForThisFrame();
+}
+
 void CGame::Process(void) 
 {
 	CPad::UpdatePads();
@@ -1073,11 +1083,7 @@ void CGame::Process(void)
 	if (!CTimer::GetIsPaused())
 	{
 		CTheZones::Update();
-		CSprite2d::SetRecipNearClip();
-		CSprite2d::InitPerFrame();
-		CFont::InitPerFrame();
-		CRecordDataForGame::SaveOrRetrieveDataForThisFrame();
-		CRecordDataForChase::SaveOrRetrieveDataForThisFrame();
+		InitFrame();
 		CPad::DoCheats();
 		CClock::Update();
 		CWeather::Update();
