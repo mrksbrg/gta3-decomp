@@ -30,3 +30,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CClock::Update,src/core/Clock.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CEntity::ResolveReferences,src/core/References.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CAccidentManager::ReportAccident,src/core/Accident.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CAccidentManager::ReportAccident,src/core/Accident.cpp,identical,19.44.35230,d06a7ceb3560,

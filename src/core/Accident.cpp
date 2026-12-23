@@ -27,6 +27,18 @@ CanMedicsRevive(CPed *ped)
 	       ped->bAllowMedicsToReviveMe && !ped->bIsInWater;
 }
 
+static bool
+HasGroundBelow(CPed *ped)
+{
+	CVector point = ped->GetPosition();
+	point.z -= 2.0f;
+
+	CColPoint colPoint;
+	CEntity *pEntity; 
+
+	return CWorld::ProcessVerticalLine(point, -100.0f, colPoint, pEntity, true, false, false, false, false, false, nil);
+}
+
 void
 CAccidentManager::ReportAccident(CPed *ped)
 {
@@ -37,13 +49,7 @@ CAccidentManager::ReportAccident(CPed *ped)
 		}
 
 		if (ped->m_pCurrentPhysSurface == nil) {
-			CVector point = ped->GetPosition();
-			point.z -= 2.0f;
-
-			CColPoint colPoint;
-			CEntity *pEntity; 
-
-			if (!CWorld::ProcessVerticalLine(point, -100.0f, colPoint, pEntity, true, false, false, false, false, false, nil)) {
+			if (!HasGroundBelow(ped)) {
 				CAccident *accident = GetNextFreeAccident();
 				if (accident != nil) {
 					accident->m_pVictim = ped;
