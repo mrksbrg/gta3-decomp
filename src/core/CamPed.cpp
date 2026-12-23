@@ -202,6 +202,18 @@ LimitObscuredFraction(CCam *cam)
 	if(cam->m_fAmountFractionObscured > 1.0f) cam->m_fAmountFractionObscured = 1.0f;
 }
 
+static void
+FindPedBeta(CCam *cam, const CVector &TargetCoors, float GroundDist, CVector &IdealSource)
+{
+	if(TheCamera.m_bUseTransitionBeta && cam->ResetStatics){
+		CVector VecDistance;
+		IdealSource.x = TargetCoors.x + GroundDist*Cos(cam->m_fTransitionBeta);
+		IdealSource.y = TargetCoors.y + GroundDist*Sin(cam->m_fTransitionBeta);
+		cam->Beta = CGeneral::GetATanOfXY(IdealSource.x - TargetCoors.x, IdealSource.y - TargetCoors.y);
+	}else
+		cam->Beta = CGeneral::GetATanOfXY(cam->Source.x - TargetCoors.x, cam->Source.y - TargetCoors.y);
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -273,13 +285,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	IdealSource = FindSourceAtGroundDist(IdealSource, TargetCoors, GroundDist);
 
-	if(TheCamera.m_bUseTransitionBeta && ResetStatics){
-		CVector VecDistance;
-		IdealSource.x = TargetCoors.x + GroundDist*Cos(m_fTransitionBeta);
-		IdealSource.y = TargetCoors.y + GroundDist*Sin(m_fTransitionBeta);
-		Beta = CGeneral::GetATanOfXY(IdealSource.x - TargetCoors.x, IdealSource.y - TargetCoors.y);
-	}else
-		Beta = CGeneral::GetATanOfXY(Source.x - TargetCoors.x, Source.y - TargetCoors.y);
+	FindPedBeta(this, TargetCoors, GroundDist, IdealSource);
 
 	if(TheCamera.m_bCamDirectlyBehind){
 		 m_bCollisionChecksOn = true;
