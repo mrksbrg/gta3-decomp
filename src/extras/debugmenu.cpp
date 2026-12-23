@@ -501,11 +501,17 @@ FLOATTYPES
  * *****************************
  */
 
+static bool
+IsTriggered(MenuEntry_Cmd *entry, bool mouseOver, bool selected)
+{
+	return entry->triggerFunc && (selected && (leftjustdown || rightjustdown) || (mouseOver && button1justdown));
+}
+
 void
 MenuEntry_Cmd::processInput(bool mouseOver, bool selected)
 {
 	// Don't execute on button3
-	if(this->triggerFunc && (selected && (leftjustdown || rightjustdown) || (mouseOver && button1justdown)))
+	if(IsTriggered(this, mouseOver, selected))
 		this->triggerFunc();
 }
 

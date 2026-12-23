@@ -487,3 +487,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPopulation::ManagePopulation,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::ManagePopulation differs
 2026-12-23,,D,CPopulation::AddToPopulation,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,MenuEntry_Cmd::processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
