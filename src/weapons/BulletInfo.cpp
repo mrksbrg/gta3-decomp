@@ -124,17 +124,23 @@ CanBeUprooted(CObject *pObject)
 	return pObject->GetIsStatic() && pObject->m_fUprootLimit <= 0.0f;
 }
 
+static void
+PushObject(CObject *pObject, const CColPoint &point)
+{
+	if (CanBeUprooted(pObject)) {
+		pObject->SetIsStatic(false);
+		pObject->AddToMovingList();
+	}
+	if (!pObject->GetIsStatic())
+		pObject->ApplyMoveForce(-BULLET_HIT_FORCE * point.normal);
+}
+
 static void PushHitObject(CEntity* pHitEntity, const CColPoint& point)
 {
 	if (pHitEntity->IsObject()) {
 		CObject* pObject = (CObject*)pHitEntity;
 		if (!pObject->bInfiniteMass) {
-			if (CanBeUprooted(pObject)) {
-				pObject->SetIsStatic(false);
-				pObject->AddToMovingList();
-			}
-			if (!pObject->GetIsStatic())
-				pObject->ApplyMoveForce(-BULLET_HIT_FORCE * point.normal);
+			PushObject(pObject, point);
 		}
 	}
 }
