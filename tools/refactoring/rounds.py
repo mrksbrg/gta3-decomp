@@ -153,8 +153,8 @@ def one_round(tree, mutation_repo):
     finally:
         subprocess.run(night + ["--resume"])
         say("paused for %.0fs" % (time.time() - paused))
-    say("%s after %.0fs" % ({0: "all passed", 1: "FAILED or refused, see the results files"}.get(rc, "ERROR, nothing is proven"), time.time() - start))
-    publish(tree, "Replay round: %d branches, %s" % (len(todo), {0: "passed", 1: "not all passed"}.get(rc, "no result")))
+    say("%s after %.0fs" % ({0: "all passed", 3: "FAILED or refused, see the results files"}.get(rc, "ERROR, nothing is proven"), time.time() - start))
+    publish(tree, "Replay round: %d branches, %s" % (len(todo), {0: "passed", 3: "not all passed"}.get(rc, "no result")))
     say("done after %.0fs" % (time.time() - start))
     return rc
 

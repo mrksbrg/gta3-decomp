@@ -766,7 +766,8 @@ def main():
         elif a.cmd == "range":
             return range_check(a.spec, a.worktree)
         elif a.cmd == "combine":
-            return combine(a.branches, a.worktree, texts_only=a.texts_only)
+            rc = combine(a.branches, a.worktree, texts_only=a.texts_only)
+            return 3 if rc == 1 else rc  # 1 is what a crash gives
         elif a.cmd == "pending":
             left = pending(a.tip)
             for c in left:
