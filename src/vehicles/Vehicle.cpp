@@ -626,6 +626,16 @@ MakeOccupantsFlee(CVehicle *veh)
 	}
 }
 
+static void
+SetEngineOnFire(CVehicle *veh, CEntity *damagedBy)
+{
+	CAutomobile* pThisCar = (CAutomobile*)veh;
+	pThisCar->Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE);
+	pThisCar->m_pSetOnFireEntity = damagedBy;
+	if (damagedBy)
+		damagedBy->RegisterReference((CEntity**)&pThisCar->m_pSetOnFireEntity);
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -700,11 +710,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			}
 			if (oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE) {
 				if (IsCar()) {
-					CAutomobile* pThisCar = (CAutomobile*)this;
-					pThisCar->Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE);
-					pThisCar->m_pSetOnFireEntity = damagedBy;
-					if (damagedBy)
-						damagedBy->RegisterReference((CEntity**)&pThisCar->m_pSetOnFireEntity);
+					SetEngineOnFire(this, damagedBy);
 				}
 			}
 		}
