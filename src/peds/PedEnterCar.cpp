@@ -29,6 +29,12 @@ PlayLockedDoorAnim(CPed *ped, eDoors enterDoor)
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CARDOOR_LOCKED_LHS);
 }
 
+static bool
+WantsSeatOfDriver(CPed *ped, CVehicle *veh)
+{
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && veh->pDriver;
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -130,7 +136,7 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_OPEN_LHS);
 		} else {
 
-			if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && veh->pDriver) {
+			if (WantsSeatOfDriver(ped, veh)) {
 
 				if (CanQuickJackDriver(veh)) {
 
