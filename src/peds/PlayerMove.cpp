@@ -167,6 +167,15 @@ EndWalkStart(CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunA
 	}
 }
 
+static void
+FindOtherIdleAnim(CPlayerPed *player, CAnimBlendAssociation *&curIdleAssoc)
+{
+	if (!curIdleAssoc)
+		curIdleAssoc = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_IDLE_TIRED);
+	if (!curIdleAssoc)
+		curIdleAssoc = RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_FIGHT_IDLE);
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -182,10 +191,7 @@ CPlayerPed::SetRealMoveAnim(void)
 		bResetWalkAnims = false;
 	}
 
-	if (!curIdleAssoc)
-		curIdleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED);
-	if (!curIdleAssoc)
-		curIdleAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FIGHT_IDLE);
+	FindOtherIdleAnim(this, curIdleAssoc);
 
 	if (!((curRunStopAssoc && curRunStopAssoc->IsRunning()) || (curRunStopRAssoc && curRunStopRAssoc->IsRunning()))) {
 
