@@ -2149,6 +2149,13 @@ CAutomobile::Render(void)
 		CEntity::Render();
 }
 
+static bool
+ShouldSkipWheelCollision(CAutomobile *car, CEntity *ent)
+{
+	return car->m_bIsVehicleBeingShifted || car->bSkipLineCol ||
+	       car->GetModelIndex() == MI_DODO && (ent->IsPed() || ent->IsVehicle());
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -2176,8 +2183,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 	// m_aSuspensionSpringRatio are now set to the point where the tyre touches ground.
 	// In ProcessControl these will be re-normalized to ignore the tyre radius.
 
-	if(m_bIsVehicleBeingShifted || bSkipLineCol ||
-	   GetModelIndex() == MI_DODO && (ent->IsPed() || ent->IsVehicle())){
+	if(ShouldSkipWheelCollision(this, ent)){
 		// don't do line collision
 		for(i = 0; i < 4; i++)
 			m_aSuspensionSpringRatio[i] = prevRatios[i];
