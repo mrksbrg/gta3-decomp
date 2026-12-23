@@ -3099,6 +3099,12 @@ IsBus(CVehicle *veh)
 }
 #endif
 
+static bool
+ShouldFallToGround(CVehicle *veh, bool vehIsUpsideDown)
+{
+	return !veh->bIsBus || (veh->bIsBus && vehIsUpsideDown);
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -3267,7 +3273,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		neededPos.z = GetPosition().z;
 
 		// Getting out
-		if (!veh->bIsBus || (veh->bIsBus && vehIsUpsideDown)) {
+		if (ShouldFallToGround(veh, vehIsUpsideDown)) {
 			float nextZSpeed = m_vecMoveSpeed.z - GRAVITY * CTimer::GetTimeStep();
 
 			// If we're not in ground at next step, apply animation
