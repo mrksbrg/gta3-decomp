@@ -78,13 +78,19 @@ RpAnimBlendAllocateData(RpClump *clump)
 }
 
 
+static bool
+MatchesMask(CAnimBlendAssociation *assoc, uint32 mask)
+{
+	return mask == 0 || (assoc->flags & mask);
+}
+
 void
 RpAnimBlendClumpSetBlendDeltas(RpClump *clump, uint32 mask, float delta)
 {
 	CAnimBlendClumpData *clumpData = *RPANIMBLENDCLUMPDATA(clump);
 	for(CAnimBlendLink *link = clumpData->link.next; link; link = link->next){
 		CAnimBlendAssociation *assoc = CAnimBlendAssociation::FromLink(link);
-		if(mask == 0 || (assoc->flags & mask))
+		if(MatchesMask(assoc, mask))
 			assoc->blendDelta = delta;
 	}
 }
