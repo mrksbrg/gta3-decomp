@@ -117,6 +117,12 @@ void CWeather::Init(void)
 		DMAudio.SetEntityStatus(SoundHandle, TRUE);
 }
 
+static bool
+IsRainbowVisible(void)
+{
+	return CWeather::OldWeatherType == WEATHER_RAINY && CWeather::NewWeatherType == WEATHER_SUNNY && CWeather::InterpolationValue < 0.5f && CClock::GetHours() > 6 && CClock::GetHours() < 21;
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
@@ -259,7 +265,7 @@ void CWeather::Update(void)
 		Foggyness = 0.0f;
 	if (NewWeatherType == WEATHER_FOGGY)
 		Foggyness += InterpolationValue;
-	if (OldWeatherType == WEATHER_RAINY && NewWeatherType == WEATHER_SUNNY && InterpolationValue < 0.5f && CClock::GetHours() > 6 && CClock::GetHours() < 21)
+	if (IsRainbowVisible())
 		Rainbow = 1.0f - 4.0f * Abs(InterpolationValue - 0.25f) / 4.0f;
 	else
 		Rainbow = 0.0f;
