@@ -3361,6 +3361,12 @@ IsMostlyWalking(CAnimBlendAssociation *walkRunAssoc, float walkRunAssocBlend, fl
 	return walkRunAssoc && walkRunAssocBlend > 0.5f && idleAssocBlend < 1.0f;
 }
 
+static bool
+IsGroundDry()
+{
+	return CWeather::Rain <= 0.1f || CCullZones::CamNoRain() || CCullZones::PlayerNoRain();
+}
+
 void
 CPed::PlayFootSteps(void)
 {
@@ -3460,7 +3466,7 @@ CPed::PlayFootSteps(void)
 					m_bloodyFootprintCountOrDeathTime -= 20;
 				}
 			}
-			if (CWeather::Rain <= 0.1f || CCullZones::CamNoRain() || CCullZones::PlayerNoRain()) {
+			if (IsGroundDry()) {
 				if(IsPlayer())
 					particleProduceFootDust(this, footPos, 0.0f, 4);
 			}
