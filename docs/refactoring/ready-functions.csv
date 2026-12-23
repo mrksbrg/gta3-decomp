@@ -74,7 +74,6 @@ src/control/TrafficLights.cpp,CTrafficLights::FindTrafficLightType,8,4,0.50,0
 src/control/TrafficLights.cpp,CTrafficLights::LightForCars2,7,6,0.86,0
 src/control/TrafficLights.cpp,CTrafficLights::LightForCars1,5,5,1.00,0
 src/control/TrafficLights.cpp,CTrafficLights::LightForPeds,5,4,0.80,0
-src/core/Cam.cpp,CCam::Process_FollowCar_SA,251,172,0.69,53
 src/core/Cam.cpp,CCam::Process_FollowPed,118,85,0.72,37
 src/core/Cam.cpp,FindSplinePathPositionVector,76,67,0.88,13
 src/core/Cam.cpp,CCam::Process_FollowPedWithMouse,73,46,0.63,1
@@ -99,6 +98,7 @@ src/core/Cam.cpp,CCam::Process_1stPerson,8,8,1.00,34
 src/core/Cam.cpp,CCam::Process_Cam_On_A_String,8,8,1.00,0
 src/core/Cam.cpp,CCam::FixCamWhenObscuredByVehicle,6,5,0.83,0
 src/core/Cam.cpp,CCam::Process_Player_Fallen_Water,6,6,1.00,0
+src/core/CamFree.cpp,CCam::Process_FollowCar_SA,251,172,0.69,53
 src/peds/Ped.cpp,CPed::ProcessControl,325,188,0.58,93
 src/peds/Ped.cpp,CPed::SetDirectionToWalkAroundObject,125,77,0.62,19
 src/peds/Ped.cpp,CPed::Flee,73,60,0.82,2
