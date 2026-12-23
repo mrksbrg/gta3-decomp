@@ -13,4 +13,4 @@ lap2-011,src/collision/Collision.cpp,function CCollision::DrawColModel_Coloured,
 lap2-012,src/audio/sampman_oal.cpp,function cSampleManager::Initialise,2026-12-23 17:06,fd7d0c1fc3,3.25,5,2026-12-23 17:07,d3b26ac9a6,3.26,kept
 lap2-013,src/weapons/Weapon.cpp,function CWeapon::FireShotgun,2026-12-23 17:09,19643cfa5a,1.39,1,2026-12-23 17:09,eaa4ccda71,1.4,kept
 lap2-014,src/weapons/Weapon.cpp,function CWeapon::Fire,2026-12-23 17:09,c569cc0089,1.4,1,2026-12-23 17:11,6a6d0a8dd6,1.4,undone
-lap2-015,src/weapons/Weapon.cpp,function CWeapon::DoBulletImpact,2026-12-23 17:11,07ca982333,1.4,,,,,open
+lap2-015,src/weapons/Weapon.cpp,function CWeapon::DoBulletImpact,2026-12-23 17:11,07ca982333,1.4,1,2026-12-23 17:12,8be9993f65,1.4,undone
