@@ -956,3 +956,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,IsNoNearerHit,src/collision/CollisionLine.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCollision::TestLineBox,src/collision/CollisionTest.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCollision::TestLineBox,src/collision/CollisionTest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CHud::Draw,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,

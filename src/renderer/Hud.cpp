@@ -318,6 +318,12 @@ StepPager(void)
 	}
 }
 
+static bool
+CanDraw3dMarkers()
+{
+	return CHud::m_Wants_To_Draw_3dMarkers && !TheCamera.m_WideScreenOn && !CHud::m_BigMessage[0][0] && !CHud::m_BigMessage[2][0];
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1042,7 +1048,7 @@ void CHud::Draw()
 	/*
 		Draw3dMarkers
 	*/
-	if (m_Wants_To_Draw_3dMarkers && !TheCamera.m_WideScreenOn && !m_BigMessage[0][0] && !m_BigMessage[2][0]) {
+	if (CanDraw3dMarkers()) {
 		CRadar::Draw3dMarkers();
 	}
 
