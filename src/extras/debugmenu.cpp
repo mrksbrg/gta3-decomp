@@ -850,6 +850,24 @@ ProcessActiveEntry(void)
 	}
 }
 
+static void
+RepeatLastKey(void)
+{
+	if(lastkeydown){
+		if(KEYDOWN(lastkeydown)){
+			int curtime = CTimer::GetTimeInMilliseconds();
+			if(curtime - downtime > REPEATDELAY){
+				if(curtime - repeattime > REPEATINTERVAL){
+					repeattime = curtime;
+					*keyptr = 1;
+				}
+			}
+		}else{
+			lastkeydown = 0;
+		}
+	}
+}
+
 void
 processInput(void)
 {
@@ -867,19 +885,7 @@ processInput(void)
 	}
 	MUHKEYS
 #undef X
-	if(lastkeydown){
-		if(KEYDOWN(lastkeydown)){
-			int curtime = CTimer::GetTimeInMilliseconds();
-			if(curtime - downtime > REPEATDELAY){
-				if(curtime - repeattime > REPEATINTERVAL){
-					repeattime = curtime;
-					*keyptr = 1;
-				}
-			}
-		}else{
-			lastkeydown = 0;
-		}
-	}
+	RepeatLastKey();
 
 	// Also for mouse buttons
 #define X(var, num)							  \
