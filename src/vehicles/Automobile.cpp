@@ -313,6 +313,15 @@ IsRollingFreely(CAutomobile *car, bool skipPhysics, float brake)
 	       (car->m_fGasPedal == 0.0f && brake == 0.0f || car->GetStatus() == STATUS_WRECKED);
 }
 
+static bool
+IsAlmostStatic(CAutomobile *car, float moveSpeedLimit, float turnSpeedLimit, float distanceLimit, bool makeStatic)
+{
+	return car->m_vecMoveSpeedAvg.MagnitudeSqr() <= sq(moveSpeedLimit*CTimer::GetTimeStep()) &&
+	       car->m_vecTurnSpeedAvg.MagnitudeSqr() <= sq(turnSpeedLimit*CTimer::GetTimeStep()) &&
+	       car->m_fDistanceTravelled < distanceLimit ||
+	       makeStatic;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -543,10 +552,7 @@ CAutomobile::ProcessControl(void)
 		m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + m_vecMoveSpeed)/2.0f;
 		m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
 
-		if(m_vecMoveSpeedAvg.MagnitudeSqr() <= sq(moveSpeedLimit*CTimer::GetTimeStep()) &&
-		   m_vecTurnSpeedAvg.MagnitudeSqr() <= sq(turnSpeedLimit*CTimer::GetTimeStep()) &&
-		   m_fDistanceTravelled < distanceLimit ||
-		   makeStatic){
+		if(IsAlmostStatic(this, moveSpeedLimit, turnSpeedLimit, distanceLimit, makeStatic)){
 			m_nStaticFrames++;
 
 			if(m_nStaticFrames > 10 || makeStatic)
