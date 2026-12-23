@@ -536,6 +536,12 @@ IsBuilding(CEntity *foundEnt)
 	return foundEnt && foundEnt->IsBuilding();
 }
 
+static bool
+IsJustBelow(float diff)
+{
+	return diff < 0.0f && diff > -3.0f;
+}
+
 bool
 CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 {
@@ -569,7 +575,7 @@ CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 	if (IsBuilding(foundEnt)) {
 		// That was supposed to be Magnitude, according to leftover code in assembly
 		float diff = (foundCol.point.z - source.z);
-		if (diff < 0.0f && diff > -3.0f)
+		if (IsJustBelow(diff))
 			return true;
 	}
 
