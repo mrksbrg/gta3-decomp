@@ -224,6 +224,15 @@ MakeBinaryMode(char *p, const char *mode)
 	*p = '\0';
 }
 
+static void
+OpenInSlot(int fd, const char *filename, const char *mode, char *realmode)
+{
+	myfiles[fd].isText = strchr(mode, 'b') == nil;
+	MakeBinaryMode(realmode, mode);
+	
+	myfiles[fd].file = fcaseopen(filename, realmode);
+}
+
 static int
 myfopen(const char *filename, const char *mode)
 {
@@ -235,10 +244,7 @@ myfopen(const char *filename, const char *mode)
 			goto found;
 	return 0;	// no free fd
 found:
-	myfiles[fd].isText = strchr(mode, 'b') == nil;
-	MakeBinaryMode(realmode, mode);
-	
-	myfiles[fd].file = fcaseopen(filename, realmode);
+	OpenInSlot(fd, filename, mode, realmode);
 	if(myfiles[fd].file == nil)
 		return 0;
 	return fd;

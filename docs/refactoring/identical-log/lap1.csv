@@ -292,3 +292,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CCam::Process_Chris_With_Binding_PlusRotation,src/core/CamScene.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamScene.cpp: FindLeftStickAngle is new; CCam::Process_FollowPed_WithBinding differs; CCam::Process_FollowPed_WithBinding is new; CCam::Process_ReactionCam differs and 1 more
 2026-12-23,,E,CdStreamThread,src/core/CdStream_win.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CdStreamThread,src/core/CdStream_win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,myfopen,src/core/FileMgr.cpp,identical,19.44.35230,d06a7ceb3560,
