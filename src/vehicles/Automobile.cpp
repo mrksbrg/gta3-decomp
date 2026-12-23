@@ -1239,6 +1239,20 @@ CAutomobile::Teleport(CVector pos)
 	CWorld::Add(this);
 }
 
+static bool
+HasActiveStatus(CAutomobile *car)
+{
+	return car->GetStatus() == STATUS_SIMPLE || car->GetStatus() == STATUS_PHYSICS ||
+	       car->GetStatus() == STATUS_PLAYER || car->GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER;
+}
+
+static bool
+HasCarLights(CAutomobile *car)
+{
+	return car->GetModelIndex() != MI_RCBANDIT && car->GetModelIndex() != MI_DODO &&
+	       car->GetModelIndex() != MI_RHINO;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -1302,8 +1316,7 @@ CAutomobile::PreRender(void)
 		}
 
 		int drawParticles = Abs(fwdSpeed) < 90.0f;
-		if(GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS ||
-		   GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER){
+		if(HasActiveStatus(this)){
 			bool rearSkidding = false;
 			if(m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SKIDDING ||
 			   m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SKIDDING)
@@ -1623,8 +1636,7 @@ CAutomobile::PreRender(void)
 		break;
 	}
 
-	if(GetModelIndex() != MI_RCBANDIT && GetModelIndex() != MI_DODO &&
-	   GetModelIndex() != MI_RHINO) {
+	if(HasCarLights(this)) {
 	// Process lights
 
 	// Turn lights on/off
