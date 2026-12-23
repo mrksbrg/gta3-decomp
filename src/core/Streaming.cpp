@@ -131,33 +131,41 @@ RememberIslandLOD(CBuilding *building)
 	if(building->GetModelIndex() == islandLODsubCom) pIslandLODsubComEntity = building;
 }
 
+static void
+InitStreamInfoAndLists(void)
+{
+	int i;
+
+	for(i = 0; i < NUMSTREAMINFO; i++){
+		CStreaming::ms_aInfoForModel[i].m_loadState = STREAMSTATE_NOTLOADED;
+		CStreaming::ms_aInfoForModel[i].m_next = nil;
+		CStreaming::ms_aInfoForModel[i].m_prev = nil;
+		CStreaming::ms_aInfoForModel[i].m_nextID = -1;
+		CStreaming::ms_aInfoForModel[i].m_size = 0;
+		CStreaming::ms_aInfoForModel[i].m_position = 0;
+	}
+
+	CStreaming::ms_channelError = -1;
+
+	// init lists
+
+	CStreaming::ms_startLoadedList.m_next = &CStreaming::ms_endLoadedList;
+	CStreaming::ms_startLoadedList.m_prev = nil;
+	CStreaming::ms_endLoadedList.m_prev = &CStreaming::ms_startLoadedList;
+	CStreaming::ms_endLoadedList.m_next = nil;
+
+	CStreaming::ms_startRequestedList.m_next = &CStreaming::ms_endRequestedList;
+	CStreaming::ms_startRequestedList.m_prev = nil;
+	CStreaming::ms_endRequestedList.m_prev = &CStreaming::ms_startRequestedList;
+	CStreaming::ms_endRequestedList.m_next = nil;
+}
+
 void
 CStreaming::Init2(void)
 {
 	int i;
 
-	for(i = 0; i < NUMSTREAMINFO; i++){
-		ms_aInfoForModel[i].m_loadState = STREAMSTATE_NOTLOADED;
-		ms_aInfoForModel[i].m_next = nil;
-		ms_aInfoForModel[i].m_prev = nil;
-		ms_aInfoForModel[i].m_nextID = -1;
-		ms_aInfoForModel[i].m_size = 0;
-		ms_aInfoForModel[i].m_position = 0;
-	}
-
-	ms_channelError = -1;
-
-	// init lists
-
-	ms_startLoadedList.m_next = &ms_endLoadedList;
-	ms_startLoadedList.m_prev = nil;
-	ms_endLoadedList.m_prev = &ms_startLoadedList;
-	ms_endLoadedList.m_next = nil;
-
-	ms_startRequestedList.m_next = &ms_endRequestedList;
-	ms_startRequestedList.m_prev = nil;
-	ms_endRequestedList.m_prev = &ms_startRequestedList;
-	ms_endRequestedList.m_next = nil;
+	InitStreamInfoAndLists();
 
 	// init misc
 
