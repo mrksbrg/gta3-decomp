@@ -1845,10 +1845,7 @@ SetPlayersBoatEngineSample(cAudioManager *audio, CBoat *boat)
 	} else {
 		Vol = BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * padAccelerate / 255 + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
 		audio->m_sQueueSample.m_nFrequency = 4000 * padAccelerate / 255 + 8000;
-		if (!boat->m_bIsAnchored)
-			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
-		audio->m_sQueueSample.m_nCounter = 40;
-		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
+		SetBoatAccelSample(boat, audio);
 	}
 	LastVol = Vol;
 	LastAccel = padAccelerate;
