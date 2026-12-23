@@ -281,6 +281,19 @@ SwingHook(CCrane *crane)
 	}
 }
 
+static void
+TurnCraneEntity(CCrane *crane)
+{
+	float fCos = Cos(crane->m_fHookAngle);
+	float fSin = Sin(crane->m_fHookAngle);
+	crane->m_pCraneEntity->GetRight().x = fCos;
+	crane->m_pCraneEntity->GetForward().y = fCos;
+	crane->m_pCraneEntity->GetRight().y = fSin;
+	crane->m_pCraneEntity->GetForward().x = -fSin;
+	crane->m_pCraneEntity->GetMatrix().UpdateRW();
+	crane->m_pCraneEntity->UpdateRwFrame();
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -408,14 +421,7 @@ void CCrane::Update(void)
 		CalcHookCoordinates(&m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
 		m_vecHookVelocity.x = m_vecHookVelocity.y = 0.0f;
 	}
-	float fCos = Cos(m_fHookAngle);
-	float fSin = Sin(m_fHookAngle);
-	m_pCraneEntity->GetRight().x = fCos;
-	m_pCraneEntity->GetForward().y = fCos;
-	m_pCraneEntity->GetRight().y = fSin;
-	m_pCraneEntity->GetForward().x = -fSin;
-	m_pCraneEntity->GetMatrix().UpdateRW();
-	m_pCraneEntity->UpdateRwFrame();
+	TurnCraneEntity(this);
 	SetHookMatrix();
 }
 

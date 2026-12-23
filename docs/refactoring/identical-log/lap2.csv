@@ -564,3 +564,8 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: AddBulletBlood is new; CBulletInfo::Update differs
 2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
+2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Cranes.cpp: CCrane::Update differs
+2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
