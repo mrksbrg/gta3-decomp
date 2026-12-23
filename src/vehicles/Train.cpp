@@ -136,6 +136,17 @@ SetModelAgain(CTrain *train)
 	}
 }
 
+static void
+KeepOpeningDoors(CTrain *train)
+{
+	if(CTimer::GetTimeInMilliseconds() < train->m_nDoorTimer){
+		train->OpenTrainDoor(1.0f - (train->m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
+	}else{
+		train->OpenTrainDoor(1.0f);
+		train->m_nDoorState = TRAIN_DOOR_OPEN;
+	}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -258,12 +269,7 @@ CTrain::ProcessControl(void)
 			break;
 
 		case TRAIN_DOOR_OPENING:
-			if(CTimer::GetTimeInMilliseconds() < m_nDoorTimer){
-				OpenTrainDoor(1.0f - (m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
-			}else{
-				OpenTrainDoor(1.0f);
-				m_nDoorState = TRAIN_DOOR_OPEN;
-			}
+			KeepOpeningDoors(this);
 			break;
 
 		case TRAIN_DOOR_OPEN:
