@@ -173,6 +173,27 @@ IsStandingOnBuilding(CAutomobile *car)
 		   DotProduct(car->m_vecDamageNormal, car->GetUp()) > 0.6f;
 }
 
+struct CDamagedWing
+{
+	int32 node;
+	tComponent component;
+	ePanels panel;
+};
+
+static bool
+DamageWing(CAutomobile *car, const CDamagedWing &piece, float impulse, float impulseMult)
+{
+	CVector pos(0.0f, 0.0f, 0.0f);
+
+	car->GetComponentWorldPosition(piece.node, pos);
+	car->dmgDrawCarCollidingParticles(pos, impulse);
+	if(car->Damage.ApplyDamage(piece.component, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		car->SetPanelDamage(piece.node, piece.panel);
+		return true;
+	}
+	return false;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -303,20 +324,10 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 				break;
 
 			case CAR_PIECE_WING_LF:
-				GetComponentWorldPosition(CAR_WING_LF, pos);
-				dmgDrawCarCollidingParticles(pos, impulse);
-				if(Damage.ApplyDamage(COMPONENT_PANEL_FRONT_LEFT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-					SetPanelDamage(CAR_WING_LF, VEHPANEL_FRONT_LEFT);
-					doubleMoney = true;
-				}
+				doubleMoney = DamageWing(this, { CAR_WING_LF, COMPONENT_PANEL_FRONT_LEFT, VEHPANEL_FRONT_LEFT }, impulse, impulseMult);
 				break;
 			case CAR_PIECE_WING_RF:
-				GetComponentWorldPosition(CAR_WING_RF, pos);
-				dmgDrawCarCollidingParticles(pos, impulse);
-				if(Damage.ApplyDamage(COMPONENT_PANEL_FRONT_RIGHT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-					SetPanelDamage(CAR_WING_RF, VEHPANEL_FRONT_RIGHT);
-					doubleMoney = true;
-				}
+				doubleMoney = DamageWing(this, { CAR_WING_RF, COMPONENT_PANEL_FRONT_RIGHT, VEHPANEL_FRONT_RIGHT }, impulse, impulseMult);
 				break;
 			case CAR_PIECE_WING_LR:
 				GetComponentWorldPosition(CAR_WING_LR, pos);
