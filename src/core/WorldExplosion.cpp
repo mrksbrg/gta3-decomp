@@ -208,6 +208,17 @@ PushEntityByExplosion(CPhysical *pEntity, const CVector &position, CVector &vecF
 	}
 }
 
+static void
+DamageStaticObject(float fMagnitude, float fRadius, CPhysical *pEntity, CObject *pObject)
+{
+	if(pEntity->GetIsStatic()) {
+		float fDamageMultiplier =
+		    (fRadius - fMagnitude) * 2.0f / fRadius;
+		float fDamage = 300.0f * Min(fDamageMultiplier, 1.0f);
+		pObject->ObjectDamage(fDamage);
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -226,12 +237,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 			if(pEntity->GetIsStatic()) {
 				if(pEntity->IsObject()) {
 					UprootObjectByExplosion(fPower, pEntity, pObject, position);
-					if(pEntity->GetIsStatic()) {
-						float fDamageMultiplier =
-						    (fRadius - fMagnitude) * 2.0f / fRadius;
-						float fDamage = 300.0f * Min(fDamageMultiplier, 1.0f);
-						pObject->ObjectDamage(fDamage);
-					}
+					DamageStaticObject(fMagnitude, fRadius, pEntity, pObject);
 				} else {
 					pEntity->SetIsStatic(false);
 					pEntity->AddToMovingList();
