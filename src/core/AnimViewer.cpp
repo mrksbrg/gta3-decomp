@@ -276,6 +276,23 @@ ProcessVehicleButtons(CPad *pad, int modelId, int &nextModelId)
 	}
 }
 
+static void
+ChangeModel(CPad *pad, int modelId, int &nextModelId)
+{
+	if (pad->GetDPadLeftJustDown()) {
+		nextModelId = NextModelId(modelId, -1);
+
+		sprintf(gString, "Current model ID: %d", nextModelId);
+		ShowMessage(gString);
+
+	} else if (pad->GetDPadRightJustDown()) {
+		nextModelId = NextModelId(modelId, 1);
+
+		sprintf(gString, "Current model ID: %d", nextModelId);
+		ShowMessage(gString);
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -403,18 +420,7 @@ CAnimViewer::Update(void)
 		}
 	}
 
-	if (pad->GetDPadLeftJustDown()) {
-		nextModelId = NextModelId(modelId, -1);
-
-		sprintf(gString, "Current model ID: %d", nextModelId);
-		ShowMessage(gString);
-
-	} else if (pad->GetDPadRightJustDown()) {
-		nextModelId = NextModelId(modelId, 1);
-
-		sprintf(gString, "Current model ID: %d", nextModelId);
-		ShowMessage(gString);
-	}
+	ChangeModel(pad, modelId, nextModelId);
 	// There were extra codes here to let us change model id by 50, but xbox CPad struct is different, so I couldn't port.
 
 	if (nextModelId != modelId) {
