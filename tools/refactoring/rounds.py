@@ -182,7 +182,7 @@ def main():
         try:
             follow(tree)
             subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "rounds.py"), "--in-copy", machine.REPO], cwd=tree)
-        except RuntimeError as e:  # no network, for example: the next round does it
+        except Exception as e:  # no network, for example: the next round does it
             say("ERROR %s" % e)
         if a.once:
             return 0
@@ -195,7 +195,7 @@ def main():
             if time.time() < following - 60:
                 try:
                     results_so_far(tree, machine.REPO)
-                except (RuntimeError, OSError) as e:
+                except Exception as e:
                     say("ERROR %s" % e)
 
 
