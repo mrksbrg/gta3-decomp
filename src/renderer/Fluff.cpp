@@ -741,6 +741,18 @@ void CScrollBar::Update()
 	}
 }
 
+static void
+SetScrollBarRenderStates()
+{
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RwTextureGetRaster(gpCoronaTexture[0]));
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
+}
+
 void CScrollBar::Render()
 {
 	if (!TheCamera.IsSphereVisible(m_Position, 2.0f * 20.0f * (ABS(m_Size.x) + ABS(m_Size.y))))
@@ -754,13 +766,7 @@ void CScrollBar::Render()
 	uint8 b = m_fIntensity * m_uBlue;
 
 	// Set render states
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RwTextureGetRaster(gpCoronaTexture[0]));
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
+	SetScrollBarRenderStates();
 
 	CVector coronaCoord, screenCoord;
 	float screenW, screenH;
