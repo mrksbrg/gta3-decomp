@@ -4907,6 +4907,20 @@ ShouldLowerCarCam(uint8 camSetArrPos, float targetAlpha, float Alpha, float carP
 	return (camSetArrPos <= 1 || camSetArrPos == 7) && targetAlpha < Alpha && carPosChange >= newDistance;
 }
 
+#ifdef GTA_PC_CONTROLS
+static bool
+IsMouseControllingCarCam(CPad *pad, uint8 nextDirectionIsForward)
+{
+	return /*bFreeMouseCam &&*/ CCamera::m_bUseMouse3rdPerson && !pad->ArePlayerControlsDisabled() && nextDirectionIsForward;
+}
+
+static bool
+IsMouseTurningCarCam(float mouseX, float mouseY)
+{
+	return (mouseX != 0.0 || mouseY != 0.0) && (CVehicle::m_bDisableMouseSteering);
+}
+#endif
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -5231,14 +5245,14 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 #ifdef GTA_PC_CONTROLS
 	// FIX: Disable mouse movement in drive-by, it's buggy. Original SA bug.
-	if (/*bFreeMouseCam &&*/ CCamera::m_bUseMouse3rdPerson && !pad->ArePlayerControlsDisabled() && nextDirectionIsForward) {
+	if (IsMouseControllingCarCam(pad, nextDirectionIsForward)) {
 		float mouseY = pad->GetMouseY() * 2.0f;
 		float mouseX = pad->GetMouseX() * -2.0f;
 
 		// If you want an ability to toggle free cam while steering with mouse, you can add an OR after DisableMouseSteering.
 		// There was a pad->NewState.m_bVehicleMouseLook in SA, which doesn't exists in III.
 
-		if ((mouseX != 0.0 || mouseY != 0.0) && (CVehicle::m_bDisableMouseSteering)) {
+		if (IsMouseTurningCarCam(mouseX, mouseY)) {
 			yMovement = mouseY * FOV / 80.0f * TheCamera.m_fMouseAccelHorzntl; // Same as SA, horizontal sensitivity.
 			BetaSpeed = 0.0;
 			AlphaSpeed = 0.0;
