@@ -443,3 +443,12 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CPopulation::FindClosestZoneForCoors,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::FindClosestZoneForCoors differs
 2026-12-23,,P,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CProjectileInfo::Update,src/weapons/ProjectileInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ProjectileInfo.cpp: HasHitSomething is new; CProjectileInfo::Update differs
+2026-12-23,,P,CProjectileInfo::IsProjectileInRange,src/weapons/ProjectileInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ProjectileInfo.cpp: CProjectileInfo::IsProjectileInRange differs
+2026-12-23,,P,CPed::GetNearestDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs
+2026-12-23,,P,CPed::GetLocalPositionToOpenCarDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs; CPed::GetNearestPassengerDoor differs
+2026-12-23,,D,cSampleManager::SetChannelEmittingVolume,src/audio/sampman_oal.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_oal.cpp: cSampleManager::SetChannelEmittingVolume differs
+2026-12-23,,D,cMusicManager::GetRadioInCar,src/audio/MusicManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/MusicManager.cpp: cMusicManager::GetRadioInCar differs; cMusicManager::GetRadioInCar is gone
+2026-12-23,,D,cAudioManager::SetupCrimeReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: IsNorthEastOfShoresideVale is new; cAudioManager::PlaySuspectLastSeen differs; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is new
+2026-12-23,,P,CPedPath::AddBlockade,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPedPath::AddBlockadeSectorList differs
+2026-12-23,,P,CPedPath::CalcPedRoute,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
