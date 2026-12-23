@@ -1132,6 +1132,33 @@ UpdateParticleZRotation(CParticle *particle, tParticleSystemData *psystem)
 	}
 }
 
+static void
+AddBloodPoolShadow(CParticle *particle)
+{
+	CVector vecPosn = particle->m_vecPosition;
+	vecPosn.z += 1.0f;
+	
+	Randomizer++;
+	int32 randVal = int32(Randomizer & 7);
+	
+	if ( randVal == 5 )
+	{
+		CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecPosn,
+				0.1f, 0.0f, 0.0f, -0.1f,
+				255,
+				255, 0, 0,
+				4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
+	}
+	else if ( randVal == 2 )
+	{
+		CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecPosn,
+				0.2f, 0.0f, 0.0f, -0.2f,
+				255,
+				255, 0, 0,
+				4.0f, (CGeneral::GetRandomNumber() & 4095) + 8000, 1.0f);
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -1305,28 +1332,7 @@ void CParticle::Update()
 								{
 									bRemoveParticle = true;
 									
-									CVector vecPosn = particle->m_vecPosition;
-									vecPosn.z += 1.0f;
-									
-									Randomizer++;
-									int32 randVal = int32(Randomizer & 7);
-									
-									if ( randVal == 5 )
-									{
-										CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecPosn,
-												0.1f, 0.0f, 0.0f, -0.1f,
-												255,
-												255, 0, 0,
-												4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
-									}
-									else if ( randVal == 2 )
-									{
-										CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecPosn,
-												0.2f, 0.0f, 0.0f, -0.2f,
-												255,
-												255, 0, 0,
-												4.0f, (CGeneral::GetRandomNumber() & 4095) + 8000, 1.0f);
-									}
+									AddBloodPoolShadow(particle);
 									continue;
 								}
 								break;
