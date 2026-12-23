@@ -1,0 +1,225 @@
+#include "common.h"
+#include "World.h"
+#include "Timer.h"
+#include "ModelIndices.h"
+#include "Treadable.h"
+#include "Vehicle.h"
+#include "Ped.h"
+#include "Object.h"
+#include "Glass.h"
+#include "ParticleObject.h"
+#include "Particle.h"
+#include "SurfaceTable.h"
+#include "PathFind.h"
+#include "CarCtrl.h"
+#include "DMAudio.h"
+#include "Automobile.h"
+#include "Physical.h"
+#include "Bike.h"
+
+static bool
+IsUntouchedObject(CObject *obj)
+{
+	return obj->ObjectCreatedBy != TEMP_OBJECT &&
+		!obj->bHasBeenDamaged &&
+		obj->GetIsStatic();
+}
+
+bool
+CPhysical::ProcessShiftSectorList(CPtrList *lists)
+{
+	int i, j;
+	CPtrList *list;
+	CPtrNode *node;
+	CPhysical *A, *B;
+	CObject *Bobj;
+	bool canshift;
+	CVUVECTOR center;
+	float radius;
+
+	int numCollisions;
+	int mostColliding;
+	CColPoint colpoints[MAX_COLLISION_POINTS];
+	CVector shift = CVector(0.0f, 0.0f, 0.0f);
+	bool doShift = false;
+	CEntity *boat = nil;
+
+	bool skipShift;
+
+	A = this;
+
+	A->GetBoundCentre(center);
+	radius = A->GetBoundRadius();
+	for(i = 0; i <= ENTITYLIST_PEDS_OVERLAP; i++){
+		list = &lists[i];
+		for(node = list->first; node; node = node->next){
+			B = (CPhysical*)node->item;
+			Bobj = (CObject*)B;
+			skipShift = false;
+
+			if(B->IsBuilding() ||
+			   B->IsObject() && B->bInfiniteMass ||
+			   A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged)
+				canshift = true;
+			else
+				canshift = false;
+
+			if(B == A ||
+			   B->m_scanCode == CWorld::GetCurrentScanCode() ||
+			   !B->bUsesCollision ||
+			   (A->bHasHitWall && !canshift) ||
+			   !B->GetIsTouching(center, radius))
+				continue;
+
+			// This could perhaps be done a bit nicer
+
+			if(B->IsBuilding())
+				skipShift = false;
+			else if(IsStreetLight(A->GetModelIndex()) &&
+			  (B->IsVehicle() || B->IsPed()) &&
+			  A->GetUp().z < 0.66f)
+				skipShift = true;
+			else if((A->IsVehicle() || A->IsPed()) &&
+			  B->GetUp().z < 0.66f &&
+			  IsStreetLight(B->GetModelIndex()))
+				skipShift = true;
+			else if(A->IsObject() && B->IsVehicle()){
+				CObject *Aobj = (CObject*)A;
+				if(IsUntouchedObject(Aobj)){
+					if(Aobj->m_pCollidingEntity == B)
+						Aobj->m_pCollidingEntity = nil;
+				}else if(Aobj->m_pCollidingEntity != B){
+					CMatrix inv;
+					CVector size = CModelInfo::GetColModel(A->GetModelIndex())->boundingBox.GetSize();
+					size = A->GetMatrix() * size;
+					if(size.z < B->GetPosition().z ||
+					   (Invert(B->GetMatrix(), inv) * size).z < 0.0f){
+						skipShift = true;
+						Aobj->m_pCollidingEntity = B;
+					}
+				} else
+					skipShift = true;
+			}else if(B->IsObject() && A->IsVehicle()){
+				CObject *Bobj = (CObject*)B;
+				if(IsUntouchedObject(Bobj)){
+					if(Bobj->m_pCollidingEntity == A)
+						Bobj->m_pCollidingEntity = nil;
+				}else if(Bobj->m_pCollidingEntity != A){
+					CMatrix inv;
+					CVector size = CModelInfo::GetColModel(B->GetModelIndex())->boundingBox.GetSize();
+					size = B->GetMatrix() * size;
+					if(size.z < A->GetPosition().z ||
+					   (Invert(A->GetMatrix(), inv) * size).z < 0.0f)
+						skipShift = true;
+				} else
+					skipShift = true;
+			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed())
+				skipShift = true;
+			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
+				skipShift = true;
+			else if(A->IsPed() && ((CPed*)A)->m_pCollidingEntity == B ||
+			        B->IsPed() && ((CPed*)B)->m_pCollidingEntity == A)
+				skipShift = true;
+			else if(A->GetModelIndex() == MI_RCBANDIT && B->IsVehicle() ||
+			        B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle()))
+				skipShift = true;
+
+			if(skipShift)
+				continue;
+
+			B->m_scanCode = CWorld::GetCurrentScanCode();
+			numCollisions = A->ProcessEntityCollision(B, colpoints);
+			if(numCollisions <= 0)
+				continue;
+
+			mostColliding = 0;
+			for(j = 1; j < numCollisions; j++)
+				if (colpoints[j].GetDepth() > colpoints[mostColliding].GetDepth())
+					mostColliding = j;
+
+			if(CWorld::bSecondShift)
+				for(j = 0; j < numCollisions; j++)
+					shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.5f / numCollisions;
+			else
+				for(j = 0; j < numCollisions; j++)
+					shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.2f / numCollisions;
+
+			if(A->IsVehicle() && B->IsVehicle()){
+				CVector dir = A->GetPosition() - B->GetPosition();
+				dir.Normalise();
+				if(dir.z < 0.0f && dir.z < A->GetForward().z && dir.z < A->GetRight().z)
+					dir.z = Min(0.0f, Min(A->GetForward().z, A->GetRight().z));
+				shift += dir * colpoints[mostColliding].GetDepth() * 0.5f;
+			}else if(A->IsPed() && B->IsVehicle() && ((CVehicle*)B)->IsBoat()){
+				CVector dir = colpoints[mostColliding].GetNormal();
+				float f = Min(Abs(dir.z), 0.9f);
+				dir.z = 0.0f;
+				dir.Normalise();
+				shift += dir * colpoints[mostColliding].GetDepth() / (1.0f - f);
+				boat = B;
+			}else if(B->IsPed() && A->IsVehicle() && ((CVehicle*)A)->IsBoat()){
+				CVector dir = colpoints[mostColliding].GetNormal() * -1.0f;
+				float f = Min(Abs(dir.z), 0.9f);
+				dir.z = 0.0f;
+				dir.Normalise();
+				B->GetMatrix().Translate(dir * colpoints[mostColliding].GetDepth() / (1.0f - f));
+				// BUG? how can that ever happen? A is a Ped
+				if(B->IsVehicle())
+					B->ProcessEntityCollision(A, colpoints);
+			}else{
+				if(CWorld::bSecondShift)
+					shift += colpoints[mostColliding].GetNormal() * colpoints[mostColliding].GetDepth() * 0.4f;
+				else
+					shift += colpoints[mostColliding].GetNormal() * colpoints[mostColliding].GetDepth() * 0.2f;
+			}
+
+			doShift = true;
+		}
+	}
+
+	if(!doShift)
+		return false;
+	GetMatrix().Translate(shift);
+	if(boat)
+		ProcessEntityCollision(boat, colpoints);
+	return true;
+}
+
+void
+CPhysical::ProcessShift(void)
+{
+	m_fDistanceTravelled = 0.0f;
+	if(GetStatus() == STATUS_SIMPLE){
+		bIsStuck = false;
+		bIsInSafePosition = true;
+		RemoveAndAdd();
+	}else{
+		CMatrix matrix(GetMatrix());
+		ApplyMoveSpeed();
+		ApplyTurnSpeed();
+		GetMatrix().Reorthogonalise();
+
+		CWorld::AdvanceCurrentScanCode();
+
+		if(IsVehicle())
+			m_bIsVehicleBeingShifted = true;
+
+		CEntryInfoNode *node;
+		bool hasshifted = false;
+		for(node = m_entryInfoList.first; node; node = node->next)
+			hasshifted |= ProcessShiftSectorList(node->sector->m_lists);
+		m_bIsVehicleBeingShifted = false;
+		if(hasshifted){
+			CWorld::AdvanceCurrentScanCode();
+			for(node = m_entryInfoList.first; node; node = node->next)
+				if(ProcessCollisionSectorList(node->sector->m_lists)){
+					GetMatrix() = matrix;
+					return;
+				}
+		}
+		bIsStuck = false;
+		bIsInSafePosition = true;
+		m_fDistanceTravelled = (GetPosition() - matrix.GetPosition()).Magnitude();
+		RemoveAndAdd();
+	}
+}
