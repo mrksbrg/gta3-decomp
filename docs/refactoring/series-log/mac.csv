@@ -23,3 +23,4 @@ mac-021,src/audio/AudioLogicAircraft.cpp,smell repeated block,2026-12-23 20:34,c
 mac-022,src/audio/AudioLogicScriptObject.cpp,smell repeated block,2026-12-23 20:35,10f0205127,4.31,5,2026-12-23 20:36,8caa01a87a,4.81,kept
 mac-023,src/audio/AudioLogicVehicle.cpp,smell repeated block,2026-12-23 20:36,4edeb7a5de,4.65,2,2026-12-23 20:36,66a5c77abe,4.72,kept
 mac-024,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessPlayersVehicleEngine,2026-12-23 20:36,7828f754dd,4.72,0,2026-12-23 20:37,aec5b6c92f,4.72,undone
+mac-025,src/rw/VisibilityPlugins.cpp,smell repeated block,2026-12-23 20:37,c245f352e3,6.72,,,,,open
