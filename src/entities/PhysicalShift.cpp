@@ -25,6 +25,13 @@ IsUntouchedObject(CObject *obj)
 		obj->GetIsStatic();
 }
 
+static bool
+IsRcBanditInvolved(CPhysical *A, CPhysical *B)
+{
+	return A->GetModelIndex() == MI_RCBANDIT && B->IsVehicle() ||
+		B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle());
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -120,8 +127,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			else if(A->IsPed() && ((CPed*)A)->m_pCollidingEntity == B ||
 			        B->IsPed() && ((CPed*)B)->m_pCollidingEntity == A)
 				skipShift = true;
-			else if(A->GetModelIndex() == MI_RCBANDIT && B->IsVehicle() ||
-			        B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle()))
+			else if(IsRcBanditInvolved(A, B))
 				skipShift = true;
 
 			if(skipShift)
