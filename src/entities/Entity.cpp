@@ -690,6 +690,15 @@ AddProofFlags(CEntity *entity, uint32 &tmp)
 	if (entity->bMeleeProof) tmp |= BIT(27);
 }
 
+static void
+AddPhysicsFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bPedPhysics) tmp |= BIT(12);
+	if (entity->bIsStuck) tmp |= BIT(13);
+	if (entity->bIsInSafePosition) tmp |= BIT(14);
+	if (entity->bUseCollisionRecords) tmp |= BIT(15);
+}
+
 void
 CEntity::SaveEntityFlags(uint8*& buf)
 {
@@ -701,10 +710,7 @@ CEntity::SaveEntityFlags(uint8*& buf)
 	if (bCollisionProcessed) tmp |= BIT(9);
 	if (bIsStatic)  tmp |= BIT(10);
 	if (bHasContacted) tmp |= BIT(11);
-	if (bPedPhysics) tmp |= BIT(12);
-	if (bIsStuck) tmp |= BIT(13);
-	if (bIsInSafePosition) tmp |= BIT(14);
-	if (bUseCollisionRecords) tmp |= BIT(15);
+	AddPhysicsFlags(this, tmp);
 
 	if (bWasPostponed) tmp |= BIT(16);
 	if (bExplosionProof) tmp |= BIT(17);
