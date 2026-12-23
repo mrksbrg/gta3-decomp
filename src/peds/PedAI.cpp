@@ -2670,6 +2670,14 @@ ShouldRemoveDriver(CPed *ped, CPed *driver)
 	return driver && (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK);
 }
 
+static bool
+WillDriverFlee(CPed *driver, CVehicle *veh)
+{
+	return driver->m_pedStats->m_temper <= driver->m_pedStats->m_fear
+	       || driver->CharCreatedBy == MISSION_CHAR
+	       || veh->VehicleCreatedBy == MISSION_VEHICLE;
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -2759,9 +2767,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 			if (!driver->IsPlayer()) {
 				driver->bUsePedNodeSeek = true;
 				driver->m_pLastPathNode = nil;
-				if (driver->m_pedStats->m_temper <= driver->m_pedStats->m_fear
-					|| driver->CharCreatedBy == MISSION_CHAR
-					|| veh->VehicleCreatedBy == MISSION_VEHICLE) {
+				if (WillDriverFlee(driver, veh)) {
 					driver->bFleeAfterExitingCar = true;
 				} else {
 					driver->bGonnaKillTheCarJacker = true;
