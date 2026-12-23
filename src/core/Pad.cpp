@@ -358,14 +358,38 @@ void AltDodoCheat(void)
 }
 #endif
 
+static bool
+IsAnyStickMoved(const CControllerState &state)
+{
+	return !!state.RightStickX || !!state.RightStickY || !!state.LeftStickX || !!state.LeftStickY;
+}
+
+static bool
+IsAnyDPadButtonPressed(const CControllerState &state)
+{
+	return !!state.DPadUp || !!state.DPadDown || !!state.DPadLeft || !!state.DPadRight;
+}
+
+static bool
+IsAnyActionButtonPressed(const CControllerState &state)
+{
+	return !!state.Triangle || !!state.Cross || !!state.Circle || !!state.Square;
+}
+
+static bool
+IsAnyShoulderButtonPressed(const CControllerState &state)
+{
+	return !!state.LeftShoulder1 || !!state.LeftShoulder2 || !!state.RightShoulder1 || !!state.RightShoulder2;
+}
+
 bool
 CControllerState::CheckForInput(void)
 {
-	return !!RightStickX || !!RightStickY || !!LeftStickX || !!LeftStickY
-		|| !!DPadUp || !!DPadDown || !!DPadLeft || !!DPadRight
-		|| !!Triangle || !!Cross || !!Circle || !!Square
+	return IsAnyStickMoved(*this)
+		|| IsAnyDPadButtonPressed(*this)
+		|| IsAnyActionButtonPressed(*this)
 		|| !!Start || !!Select
-		|| !!LeftShoulder1 || !!LeftShoulder2 || !!RightShoulder1 || !!RightShoulder2
+		|| IsAnyShoulderButtonPressed(*this)
 		|| !!LeftShock || !!RightShock;
 }
 
