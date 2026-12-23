@@ -33,6 +33,12 @@ IsTooFarForPedRoute(const CVector &vecDistance)
 	return Abs(vecDistance.x) > MIN_PED_ROUTE_DISTANCE || Abs(vecDistance.y) > MIN_PED_ROUTE_DISTANCE || Abs(vecDistance.z) > MIN_PED_ROUTE_DISTANCE;
 }
 
+static bool
+HasNodeAboveRight(const uint8 nodeIdX, const uint8 nodeIdY)
+{
+	return nodeIdX < 39 && nodeIdY < 39;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -128,7 +134,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 			pPathNode = &pathNodes[nodeIdX - 1][nodeIdY + 1];
 		else if (nodeIdX < 39 && nodeIdY > 0 && pathNodes[nodeIdX + 1][nodeIdY - 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX + 1][nodeIdY - 1];
-		else if (nodeIdX < 39 && nodeIdY < 39 && pathNodes[nodeIdX + 1][nodeIdY + 1].id + 7 == pPathNode->id)
+		else if (HasNodeAboveRight(nodeIdX, nodeIdY) && pathNodes[nodeIdX + 1][nodeIdY + 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX + 1][nodeIdY + 1];
 		pointPoses[*pointsFound] = vecSectorStartPos;
 		pointPoses[*pointsFound].x += pPathNode->nodeIdX * 0.7f;
