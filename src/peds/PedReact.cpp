@@ -86,13 +86,19 @@ LookAtGunman(CPed *ped, CPed *pedWithGun)
 }
 
 static void
-StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
+FleeFromGunman(CPed *ped, CPed *pedWithGun)
 {
-	LookAtGunman(ped, pedWithGun);
 	if (ped->m_nPedState == PED_FLEE_ENTITY) {
 		ped->m_fleeFrom = pedWithGun;
 		ped->m_fleeFrom->RegisterReference((CEntity **) &ped->m_fleeFrom);
 	}
+}
+
+static void
+StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
+{
+	LookAtGunman(ped, pedWithGun);
+	FleeFromGunman(ped, pedWithGun);
 }
 
 static bool
