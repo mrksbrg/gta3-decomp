@@ -931,13 +931,9 @@ UnlinkFromMiddleOfList(CParticleObject *obj)
 	}
 }
 
-void
-CParticleObject::MoveToList(CParticleObject **from, CParticleObject **to, CParticleObject *obj)
+static void
+TakeOutOfList(CParticleObject **from, CParticleObject *obj)
 {
-	ASSERT( from != NULL );
-	ASSERT( to   != NULL );
-	ASSERT( obj  != NULL );
-	
 	if ( obj->m_pPrev == NULL )
 	{
 		*from = obj->m_pNext;
@@ -948,6 +944,16 @@ CParticleObject::MoveToList(CParticleObject **from, CParticleObject **to, CParti
 	{
 		UnlinkFromMiddleOfList(obj);
 	}
+}
+
+void
+CParticleObject::MoveToList(CParticleObject **from, CParticleObject **to, CParticleObject *obj)
+{
+	ASSERT( from != NULL );
+	ASSERT( to   != NULL );
+	ASSERT( obj  != NULL );
+	
+	TakeOutOfList(from, obj);
 	
 	obj->m_pNext = *to;
 	obj->m_pPrev = NULL;
