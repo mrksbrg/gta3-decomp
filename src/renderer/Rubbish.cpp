@@ -149,56 +149,57 @@ CRubbish::StirUp(CVehicle *veh)
 	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
 		return;
 
-	if(Abs(veh->GetPosition().x - TheCamera.GetPosition().x) < 20.0f &&
-	   Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f)
-		if(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f){
-			float speed = veh->GetMoveSpeed().Magnitude2D();
-			if(speed > 0.05f){
-				bool movingForward = DotProduct2D(veh->GetMoveSpeed(), veh->GetForward()) > 0.0f;
-				COneSheet *sheet = StartStaticsList.m_next;
-				CVector2D size = veh->GetColModel()->boundingBox.max;
+	if(!(Abs(veh->GetPosition().x - TheCamera.GetPosition().x) < 20.0f &&
+	   Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f))
+		return;
+	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
+		return;
+	float speed = veh->GetMoveSpeed().Magnitude2D();
+	if(!(speed > 0.05f))
+		return;
+	bool movingForward = DotProduct2D(veh->GetMoveSpeed(), veh->GetForward()) > 0.0f;
+	COneSheet *sheet = StartStaticsList.m_next;
+	CVector2D size = veh->GetColModel()->boundingBox.max;
 
-				// Check all static sheets
-				while(sheet != &EndStaticsList){
-					COneSheet *next = sheet->m_next;
-					CVector2D carToSheet = sheet->m_basePos - veh->GetPosition();
-					float distFwd = DotProduct2D(carToSheet, veh->GetForward());
+	// Check all static sheets
+	while(sheet != &EndStaticsList){
+		COneSheet *next = sheet->m_next;
+		CVector2D carToSheet = sheet->m_basePos - veh->GetPosition();
+		float distFwd = DotProduct2D(carToSheet, veh->GetForward());
 
-					// sheet has to be a bit behind car
-					if(movingForward && distFwd < -0.5f*size.y && distFwd > -1.5f*size.y ||
-					   !movingForward && distFwd > 0.5f*size.y && distFwd < 1.5f*size.y){
-						float distSide = Abs(DotProduct2D(carToSheet, veh->GetRight()));
-						if(distSide < 1.5*size.x){
-							// Check with higher speed for sheet directly behind car
-							float speedToCheck = distSide < size.x ? speed : speed*0.5f;
-							if(speedToCheck > 0.05f){
-								sheet->m_state = 2;
-								if(speedToCheck > 0.15f)
-									sheet->m_animationType = 2;
-								else
-									sheet->m_animationType = 1;
-								sheet->m_moveDuration = 2000;
-								sheet->m_xDist = veh->GetMoveSpeed().x;
-								sheet->m_yDist = veh->GetMoveSpeed().y;
-								float dist = Sqrt(SQR(sheet->m_xDist)+SQR(sheet->m_yDist));
-								sheet->m_xDist *= 25.0f*speed/dist;
-								sheet->m_yDist *= 25.0f*speed/dist;
-								sheet->m_animHeight = 3.0f*speed;
-								sheet->m_moveStart = CTimer::GetTimeInMilliseconds();
-								float tx = sheet->m_basePos.x + sheet->m_xDist;
-								float ty = sheet->m_basePos.y + sheet->m_yDist;
-								float tz = sheet->m_basePos.z + 3.0f;
-								sheet->m_targetZ = CWorld::FindGroundZFor3DCoord(tx, ty, tz, nil) + 0.1f;
-								sheet->RemoveFromList();
-								sheet->AddToList(&StartMoversList);
-							}
-						}
-					}
-
-					sheet = next;
+		// sheet has to be a bit behind car
+		if(movingForward && distFwd < -0.5f*size.y && distFwd > -1.5f*size.y ||
+		   !movingForward && distFwd > 0.5f*size.y && distFwd < 1.5f*size.y){
+			float distSide = Abs(DotProduct2D(carToSheet, veh->GetRight()));
+			if(distSide < 1.5*size.x){
+				// Check with higher speed for sheet directly behind car
+				float speedToCheck = distSide < size.x ? speed : speed*0.5f;
+				if(speedToCheck > 0.05f){
+					sheet->m_state = 2;
+					if(speedToCheck > 0.15f)
+						sheet->m_animationType = 2;
+					else
+						sheet->m_animationType = 1;
+					sheet->m_moveDuration = 2000;
+					sheet->m_xDist = veh->GetMoveSpeed().x;
+					sheet->m_yDist = veh->GetMoveSpeed().y;
+					float dist = Sqrt(SQR(sheet->m_xDist)+SQR(sheet->m_yDist));
+					sheet->m_xDist *= 25.0f*speed/dist;
+					sheet->m_yDist *= 25.0f*speed/dist;
+					sheet->m_animHeight = 3.0f*speed;
+					sheet->m_moveStart = CTimer::GetTimeInMilliseconds();
+					float tx = sheet->m_basePos.x + sheet->m_xDist;
+					float ty = sheet->m_basePos.y + sheet->m_yDist;
+					float tz = sheet->m_basePos.z + 3.0f;
+					sheet->m_targetZ = CWorld::FindGroundZFor3DCoord(tx, ty, tz, nil) + 0.1f;
+					sheet->RemoveFromList();
+					sheet->AddToList(&StartMoversList);
 				}
 			}
 		}
+
+		sheet = next;
+	}
 }
 
 static float aAnimations[3][34] = {
