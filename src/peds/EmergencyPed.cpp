@@ -210,6 +210,13 @@ IsRevivedOrGone(CPed *revivedPed)
 	return !revivedPed || revivedPed->m_fHealth > 0.0f || revivedPed->bFadeOut;
 }
 
+static bool
+IsWaitingInAmbulance(CPed *medic)
+{
+	return medic->m_pMyVehicle->pDriver == medic && medic->m_nPedState == PED_DRIVING
+		&& medic->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE && !(CGeneral::GetRandomNumber() & 31);
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -235,8 +242,7 @@ CEmergencyPed::MedicAI(void)
 				m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
 				Say(SOUND_PED_LEAVE_VEHICLE);
-			} else if (m_pMyVehicle->pDriver == this && m_nPedState == PED_DRIVING
-				&& m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE && !(CGeneral::GetRandomNumber() & 31)) {
+			} else if (IsWaitingInAmbulance(this)) {
 
 				bool waitUntilMedicEntersCar = false;
 				for (int i = 0; i < m_numNearPeds; ++i) {
