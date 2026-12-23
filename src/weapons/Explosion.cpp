@@ -317,6 +317,22 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	return true;
 }
 
+static void
+SpreadGrenadeBlast(uint8 iteration, const CVector &position, RwRGBA &color)
+{
+	float ff = ((float)iteration * 0.65f);
+	for (int i = 0; i < 10 * ff; i++) {
+		uint8 x = CGeneral::GetRandomNumber(), y = CGeneral::GetRandomNumber(), z = CGeneral::GetRandomNumber();
+		CVector pos(x - 128, y - 128, (z % 128) + 1);
+
+		pos.Normalise();
+		pos *= ff / 5.0f;
+		pos += position;
+		pos.z += 0.5f;
+		CParticle::AddParticle(PARTICLE_EXPLOSION_LARGE, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3.0f, 3.0f), CGeneral::GetRandomNumberInRange(-180.0f, 180.0f));
+	}
+}
+
 void
 CExplosion::Update()
 {
@@ -419,17 +435,7 @@ CExplosion::Update()
 			case EXPLOSION_TANK_GRENADE:
 			case EXPLOSION_HELI_BOMB:
 				if (explosion.m_nIteration < 5) {
-					float ff = ((float)explosion.m_nIteration * 0.65f);
-					for (int i = 0; i < 10 * ff; i++) {
-						uint8 x = CGeneral::GetRandomNumber(), y = CGeneral::GetRandomNumber(), z = CGeneral::GetRandomNumber();
-						CVector pos(x - 128, y - 128, (z % 128) + 1);
-
-						pos.Normalise();
-						pos *= ff / 5.0f;
-						pos += explosion.m_vecPosition;
-						pos.z += 0.5f;
-						CParticle::AddParticle(PARTICLE_EXPLOSION_LARGE, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3.0f, 3.0f), CGeneral::GetRandomNumberInRange(-180.0f, 180.0f));
-					}
+					SpreadGrenadeBlast(explosion.m_nIteration, explosion.m_vecPosition, color);
 				}
 				break;
 			}
