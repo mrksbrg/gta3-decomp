@@ -265,10 +265,18 @@ PlayCrackOfWindscreen(CAutomobile *car, uint8 oldStatus, bool &doubleMoney)
 	}
 }
 
+static void
+StoreLightStatus(CAutomobile *car, int *oldLightStatus)
+{
+	int i;
+
+	for(i = 0; i < 4; i++)
+		oldLightStatus[i] = car->Damage.GetLightStatus((eLights)i);
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
-	int i;
 	float damageMultiplier = 0.2f;
 	bool doubleMoney = false;
 
@@ -307,8 +315,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		}
 
 		int oldLightStatus[4];
-		for(i = 0; i < 4; i++)
-			oldLightStatus[i] = Damage.GetLightStatus((eLights)i);
+		StoreLightStatus(this, oldLightStatus);
 
 		if(IsUprightOrMoving(this)){
 			float impulseMult = bMoreResistantToDamage ? 0.5f : 4.0f;
