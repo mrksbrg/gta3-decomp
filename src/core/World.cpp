@@ -166,6 +166,15 @@ CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *found)
 	}
 }
 
+static void
+ReportNoMapBelow(bool *found, float x, float y, float z)
+{
+	if(found == nil)
+		printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", x, y,
+		       z);
+	if(found) *found = false;
+}
+
 float
 CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *found)
 {
@@ -175,10 +184,7 @@ CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *found)
 		if(found) *found = true;
 		return point.point.z;
 	} else {
-		if(found == nil)
-			printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", x, y,
-			       z);
-		if(found) *found = false;
+		ReportNoMapBelow(found, x, y, z);
 		return 20.0f;
 	}
 }
