@@ -228,6 +228,13 @@ ReleasePedOfGroup(int i)
 	}
 }
 
+static void
+RequestPedOfGroup(int i)
+{
+	if(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i] != -1)
+		CStreaming::RequestModel(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i], STREAMFLAGS_DONT_REMOVE);
+}
+
 void
 CStreaming::StreamZoneModels(const CVector &pos)
 {
@@ -248,8 +255,7 @@ CStreaming::StreamZoneModels(const CVector &pos)
 		ms_currentPedGrp = info.pedGroup;
 
 		for(i = 0; i < NUMMODELSPERPEDGROUP; i++){
-			if(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i] != -1)
-				RequestModel(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i], STREAMFLAGS_DONT_REMOVE);
+			RequestPedOfGroup(i);
 		}
 	}
 	RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE);

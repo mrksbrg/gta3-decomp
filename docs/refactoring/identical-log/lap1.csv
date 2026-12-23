@@ -445,3 +445,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCamera::TryToStartNewCamMode,src/core/Camera.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Camera.cpp: CCamera::TryToStartNewCamMode differs
 2026-12-23,,E,CWorld::RemoveReferencesToDeletedObject,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CStreaming::RemoveBuildings,src/core/StreamingIslands.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CStreaming::StreamZoneModels,src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
