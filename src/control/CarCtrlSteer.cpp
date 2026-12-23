@@ -58,6 +58,16 @@ SetPedalsToReverse(CVehicle* pVehicle, float& accel, float& brake)
 	}
 }
 
+static void
+EndWaitingWhenTimeIsOver(CVehicle* pVehicle)
+{
+	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction){
+		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+		pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds();
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
@@ -70,11 +80,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		accel = 0.0f;
 		brake = 0.2f;
 		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction){
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-			pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-			pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds();
-		}
+		EndWaitingWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_REVERSE:
 		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
