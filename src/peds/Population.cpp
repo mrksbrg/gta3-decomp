@@ -880,6 +880,13 @@ MoveVehicleToRegenerationPoint(CVehicle *veh, int movedVehicleCount)
 	CTheScripts::ClearSpaceForMissionEntity(veh->GetPosition(), veh);
 }
 
+static bool
+IsDrivenByRandomPed(CVehicle *veh)
+{
+	return veh->GetStatus() != STATUS_ABANDONED && veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_PLAYER &&
+		veh->GetStatus() != STATUS_PLAYER_REMOTE;
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -894,8 +901,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 			CVehicle* veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
 			if (veh && veh->m_nZoneLevel == LEVEL_GENERIC && veh->IsCar()) {
 
-				if(veh->GetStatus() != STATUS_ABANDONED && veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_PLAYER &&
-					veh->GetStatus() != STATUS_PLAYER_REMOTE) {
+				if(IsDrivenByRandomPed(veh)) {
 
 					CVector vehPos(veh->GetPosition());
 					CPopulation::FindCollisionZoneForCoors(&vehPos, &zone, &level);
