@@ -243,6 +243,16 @@ ChooseSpawnArea(CVehicle* pPlayerVehicle)
 	return area;
 }
 
+static int16
+FindConnection(CPathNode* pCurNode, int32 nextNodeId)
+{
+	int16 idInNode = 0;
+	while (idInNode < pCurNode->numLinks &&
+		ThePaths.ConnectedNode(idInNode + pCurNode->firstLink) != nextNodeId)
+		idInNode++;
+	return ThePaths.m_carPathConnections[idInNode + pCurNode->firstLink];
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -287,13 +297,9 @@ CCarCtrl::GenerateOneRandomCar()
 	if (!ThePaths.TestCoorsCloseness(vecTargetPos, false, spawnPosition))
 		/* Testing if spawn position can reach target position via valid path. */
 		return;
-	int16 idInNode = 0;
 	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNodeId];
 	CPathNode* pNextNode = &ThePaths.m_pathNodes[nextNodeId];
-	while (idInNode < pCurNode->numLinks &&
-		ThePaths.ConnectedNode(idInNode + pCurNode->firstLink) != nextNodeId)
-		idInNode++;
-	int16 connectionId = ThePaths.m_carPathConnections[idInNode + pCurNode->firstLink];
+	int16 connectionId = FindConnection(pCurNode, nextNodeId);
 	CCarPathLink* pPathLink = &ThePaths.m_carPathLinks[connectionId];
 	int16 lanesOnCurrentRoad = pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
 	CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carModel);
