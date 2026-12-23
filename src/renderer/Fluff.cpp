@@ -224,6 +224,15 @@ void CMovingThings::Render()
 	POP_RENDERGROUP();
 }
 
+static void
+ShowMovingThing(CMovingThing *self)
+{
+	if (self->m_nHidden == 1) {
+		self->AddToList(&CMovingThings::StartCloseList);
+		self->m_nHidden = 0;
+	}
+}
+
 // ---------- CMovingThing ----------
 void CMovingThing::Update()
 {
@@ -231,10 +240,7 @@ void CMovingThing::Update()
 	m_pEntity->UpdateRwFrame();
 	
 	if (SQR(m_pEntity->GetPosition().x - TheCamera.GetPosition().x) + SQR(m_pEntity->GetPosition().y - TheCamera.GetPosition().y) < 40000.0f) {
-		if (m_nHidden == 1) {
-			AddToList(&CMovingThings::StartCloseList);
-			m_nHidden = 0;
-		}
+		ShowMovingThing(this);
 	} else {
 		if (m_nHidden == 0) {
 			RemoveFromList();
