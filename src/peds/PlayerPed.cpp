@@ -328,6 +328,22 @@ CPlayerPed::KeepAreaAroundPlayerClear(void)
 	}
 }
 
+static void
+ChooseAnimGroupOfWeapon(CPlayerPed *player, AssocGroupId &groupToSet)
+{
+	if (player->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT) {
+		groupToSet = ASSOCGRP_PLAYERBBBAT;
+	} else if (player->GetWeapon()->m_eWeaponType != WEAPONTYPE_COLT45 && player->GetWeapon()->m_eWeaponType != WEAPONTYPE_UZI) {
+		if (!player->GetWeapon()->IsType2Handed()) {
+			groupToSet = ASSOCGRP_PLAYER;
+		} else {
+			groupToSet = ASSOCGRP_PLAYER2ARMED;
+		}
+	} else {
+		groupToSet = ASSOCGRP_PLAYER1ARMED;
+	}
+}
+
 void
 CPlayerPed::ProcessAnimGroups(void)
 {
@@ -362,17 +378,7 @@ CPlayerPed::ProcessAnimGroups(void)
 		if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
 			groupToSet = ASSOCGRP_PLAYERROCKET;
 		} else {
-			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT) {
-				groupToSet = ASSOCGRP_PLAYERBBBAT;
-			} else if (GetWeapon()->m_eWeaponType != WEAPONTYPE_COLT45 && GetWeapon()->m_eWeaponType != WEAPONTYPE_UZI) {
-				if (!GetWeapon()->IsType2Handed()) {
-					groupToSet = ASSOCGRP_PLAYER;
-				} else {
-					groupToSet = ASSOCGRP_PLAYER2ARMED;
-				}
-			} else {
-				groupToSet = ASSOCGRP_PLAYER1ARMED;
-			}
+			ChooseAnimGroupOfWeapon(this, groupToSet);
 		}
 	}
 
