@@ -3430,6 +3430,12 @@ IsDamagedByPlayersCar(CAutomobile *car, float impulse)
 	return car->m_pDamageEntity && car->m_pDamageEntity == FindPlayerVehicle() && impulse > 10.0f;
 }
 
+static bool
+IsSecuricarHitByPlayer(CAutomobile *car)
+{
+	return car->GetModelIndex() == MI_SECURICA && car->m_pDamageEntity && car->m_pDamageEntity->GetStatus() == STATUS_PLAYER;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -3624,7 +3630,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 
 		float damage = (impulse-25.0f)*pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
 
-		if(GetModelIndex() == MI_SECURICA && m_pDamageEntity && m_pDamageEntity->GetStatus() == STATUS_PLAYER)
+		if(IsSecuricarHitByPlayer(this))
 			damage *= 7.0f;
 
 		ReduceHealthByCollision(this, damage);
