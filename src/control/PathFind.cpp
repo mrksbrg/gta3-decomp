@@ -387,6 +387,15 @@ DrawCarPathLink(CPathFind *paths, const CVector &n1, const CVector &pn1, int i)
 		col, col);
 }
 
+static void
+AddConnectionColour(CPathFind *paths, uint32 &col, int i, int j)
+{
+	if(paths->ConnectionCrossesRoad(paths->m_pathNodes[i].firstLink + j))
+		col += 0x00FF0000;
+	if(paths->ConnectionHasTrafficLight(paths->m_pathNodes[i].firstLink + j))
+		col += 0xFF000000;
+}
+
 void
 CPathFind::DisplayPathData(void)
 {
@@ -480,10 +489,7 @@ CPathFind::DisplayPathData(void)
 			// Draw connection flags
 			CVector mid = (n1+n2)/2.0f;
 			uint32 col = 0xFF;
-			if(ConnectionCrossesRoad(m_pathNodes[i].firstLink + j))
-				col += 0x00FF0000;
-			if(ConnectionHasTrafficLight(m_pathNodes[i].firstLink + j))
-				col += 0xFF000000;
+			AddConnectionColour(this, col, i, j);
 			CLines::RenderLineWithClipping(mid.x, mid.y, mid.z,
 				mid.x, mid.y, mid.z + 1.0f,
 				col, col);
