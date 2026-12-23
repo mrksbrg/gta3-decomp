@@ -266,11 +266,7 @@ cAudioManager::SetupJumboEngineSound(uint8 Vol, uint32 freq)
 		if (m_sQueueSample.m_nVolume > 0) {
 			m_sQueueSample.m_nCounter = 3;
 			m_sQueueSample.m_nSampleIndex = SFX_JUMBO_ENGINE;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 1;
-			m_sQueueSample.m_nFrequency = freq;
-			m_sQueueSample.m_nLoopCount = 0;
+			SetJumboLoopSample(this, freq);
 			SET_EMITTING_VOLUME(FinalVol);
 			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
 			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
