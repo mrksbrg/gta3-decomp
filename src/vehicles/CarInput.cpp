@@ -23,6 +23,53 @@ static float fMouseCentreRange = 0.35f;
 static float fMouseSteerSens = -0.0035f;
 static float fMouseCentreMult = 0.975f;
 
+static void
+SetPedals(CAutomobile *car, float speed, float acceleration)
+{
+	if(Abs(speed) < 0.01f){
+		// standing still, go into direction we want
+		car->m_fGasPedal = acceleration;
+		car->m_fBrakePedal = 0.0f;
+	}else{
+#if 1
+		// simpler than the code below
+		if(speed * acceleration < 0.0f){
+			// if opposite directions, have to brake first
+			car->m_fGasPedal = 0.0f;
+			car->m_fBrakePedal = Abs(acceleration);
+		}else{
+			// accelerating in same direction we were already going
+			car->m_fGasPedal = acceleration;
+			car->m_fBrakePedal = 0.0f;
+		}
+#else
+		if(speed < 0.0f){
+			// moving backwards currently
+			if(acceleration < 0.0f){
+				// still go backwards
+				car->m_fGasPedal = acceleration;
+				car->m_fBrakePedal = 0.0f;
+			}else{
+				// want to go forwards, so brake
+				car->m_fGasPedal = 0.0f;
+				car->m_fBrakePedal = acceleration;
+			}
+		}else{
+			// moving forwards currently
+			if(acceleration < 0.0f){
+				// want to go backwards, so brake
+				car->m_fGasPedal = 0.0f;
+				car->m_fBrakePedal = -acceleration;
+			}else{
+				// still go forwards
+				car->m_fGasPedal = acceleration;
+				car->m_fBrakePedal = 0.0f;
+			}
+		}
+#endif
+	}
+}
+
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
@@ -60,48 +107,7 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 	float acceleration = (CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake())/255.0f;
 	if(GetModelIndex() == MI_DODO && acceleration < 0.0f)
 		acceleration *= 0.3f;
-	if(Abs(speed) < 0.01f){
-		// standing still, go into direction we want
-		m_fGasPedal = acceleration;
-		m_fBrakePedal = 0.0f;
-	}else{
-#if 1
-		// simpler than the code below
-		if(speed * acceleration < 0.0f){
-			// if opposite directions, have to brake first
-			m_fGasPedal = 0.0f;
-			m_fBrakePedal = Abs(acceleration);
-		}else{
-			// accelerating in same direction we were already going
-			m_fGasPedal = acceleration;
-			m_fBrakePedal = 0.0f;
-		}
-#else
-		if(speed < 0.0f){
-			// moving backwards currently
-			if(acceleration < 0.0f){
-				// still go backwards
-				m_fGasPedal = acceleration;
-				m_fBrakePedal = 0.0f;
-			}else{
-				// want to go forwards, so brake
-				m_fGasPedal = 0.0f;
-				m_fBrakePedal = acceleration;
-			}
-		}else{
-			// moving forwards currently
-			if(acceleration < 0.0f){
-				// want to go backwards, so brake
-				m_fGasPedal = 0.0f;
-				m_fBrakePedal = -acceleration;
-			}else{
-				// still go forwards
-				m_fGasPedal = acceleration;
-				m_fBrakePedal = 0.0f;
-			}
-		}
-#endif
-	}
+	SetPedals(this, speed, acceleration);
 
 	// Actually turn wheels
 	static float fValue;	// why static?
