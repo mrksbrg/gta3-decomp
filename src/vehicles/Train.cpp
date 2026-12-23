@@ -724,6 +724,13 @@ PlayAnnouncement(uint8 sound, uint8 station)
 	DMAudio.CreateOneShotScriptObject(obj);
 }
 
+static void
+WrapAtStartOfTrack(float &preDist)
+{
+	if (preDist < 0.0f)
+		preDist += TotalLengthOfTrack;
+}
+
 void
 ProcessTrainAnnouncements(void)
 {
@@ -731,8 +738,7 @@ ProcessTrainAnnouncements(void)
 		for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
 			if (!bTrainArrivalAnnounced[i]) {
 				float preDist = StationDist[i] - 100.0f;
-				if (preDist < 0.0f)
-					preDist += TotalLengthOfTrack;
+				WrapAtStartOfTrack(preDist);
 				if (EngineTrackPosition[j] > preDist && EngineTrackPosition[j] < StationDist[i]) {
 					bTrainArrivalAnnounced[i] = true;
 					PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
