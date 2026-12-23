@@ -652,3 +652,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,set_new_provider,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,identical,19.44.35230,d06a7ceb3560,
