@@ -278,6 +278,20 @@ class Identical(unittest.TestCase):
         self.assertEqual(moved, ["F differs in a.cpp"])
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_lambdas(self):
+        """A declaration before them renames all lambdas. That is no change, another body is one."""
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode())  # noqa: E731
+        text = "struct G { void A();%s }; typedef int (*F)(int); void Menu(F, F); void H() { Menu([](int a) { return a * %d; }, [](int a) { return a - %d; }); }"
+        old = see(text % ("", 5, 7))
+        self.assertNotEqual(old, {})
+        self.assertIsNone(identical.differences(old, see(text % (" void New();", 5, 7))) or None)
+        for a, b in ((6, 7), (5, 8), (7, 5)):
+            self.assertIn("lambda no. ", " ".join(identical.differences(old, see(text % (" void New();", a, b)))))
+        swapped = text.replace("a * %d", "a - %d", 1).replace("[](int a) { return a - %d; })", "[](int a) { return a * %d; })")
+        self.assertTrue(identical.differences(old, see(swapped % ("", 7, 5))))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_split_and_start_up(self):
         cc = compiler()
         see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
@@ -355,7 +369,9 @@ class Deal(unittest.TestCase):
             shutil.copy(os.path.join(os.path.dirname(old), "BASE"), tmp)
             backlog.CSV = os.path.join(tmp, "backlog.csv")
             before = backlog.load()
-            with contextlib.redirect_stdout(io.StringIO()):
+            from unittest import mock
+            # as at the start: files that a lane has begun stay with it, and then nothing is even
+            with mock.patch.object(guard, "git", lambda *a: ""), contextlib.redirect_stdout(io.StringIO()):
                 backlog.deal(["win", "win2", "lap1", "mac"], "2345")
             after = backlog.load()
             self.assertEqual([r["file"] for r in before], [r["file"] for r in after])
@@ -494,9 +510,65 @@ class Splits(unittest.TestCase):
 GCC = r"C:\msys64\mingw64\bin\gcc.exe"
 
 
+class Names(unittest.TestCase):
+    def test_static_functions_are_in_the_map(self):
+        import covmap
+        for raw, name in (("RpAnimBlend.cpp:?MatchesMask@@YA_NPEAVCAnimBlendAssociation@@I@Z", "MatchesMask"), ("a.c:plain", "plain"),
+                          ("?Wait@CPed@@QEAAXXZ", "CPed::Wait"), ("??0CPed@@QEAA@I@Z", "CPed::CPed"), ("x.cpp;?F@@YAXXZ", "F")):
+            self.assertEqual(covmap.short_name(raw), name)
+
+
+class Replayed(unittest.TestCase):
+    """What follows about the lines of a step from what runs executed before it."""
+    OLD = "void\nf(int a)\n{\n\tone(a);\n\tif(a > 1){\n\t\ttwo(a);\n\t\tthree(a);\n\t}\n\tfour(a);\n}\n"
+
+    def go(self, new, state=None, old=None):
+        """{text: runs} of the added lines. By default run r1 executes all of f, r2 not the branch."""
+        import replayed
+        old = old or self.OLD
+        state = state or {n: "r1" if n in (6, 7) else "r1 r2" for n in range(1, 11)}
+        known = {n: replayed.Known(frozenset(r.split()), True) for n, r in state.items()}
+        return {l.text: " ".join(sorted(l.runs)) for l in replayed.carry("a.cpp", old, new, known)[1]}
+
+    def test_helper(self):
+        new = "static void\nh(int a)\n{\n\ttwo(a);\n\tthree(a);\n}\n\n" + self.OLD.replace("\t\ttwo(a);\n\t\tthree(a);\n", "\t\th(a);\n")
+        self.assertEqual(self.go(new), {"static void": "r1", "h(int a)": "r1", "two(a);": "r1", "three(a);": "r1", "h(a);": "r1"})
+        got = self.go(new, {n: "" if n in (6, 7) else "r1" for n in range(1, 11)})
+        self.assertEqual(set(got.values()), {""})
+        # one line of the helper that nothing is known about
+        got = self.go(new.replace("\ttwo(a);\n", "\ttwo(a);\n\tif(a > 5)\n\t\tnever(a);\n"))
+        self.assertEqual((got["if(a > 5)"], got["never(a);"], got["three(a);"]), ("r1", "", "r1"))
+
+    def test_guard_clause(self):
+        new = "void\nf(int a)\n{\n\tone(a);\n\tif(a <= 1)\n\t\treturn;\n\ttwo(a);\n\tthree(a);\n}\n"
+        old = self.OLD.replace("\tfour(a);\n", "")
+        state = {n: "r1" if n in (6, 7) else "r1 r2" for n in range(1, 10)}
+        self.assertEqual(self.go(new, state, old), {"if(a <= 1)": "r1 r2", "return;": "r2"})
+        # every run enters the branch: whether one also takes the new exit is not known
+        self.assertEqual(self.go(new, {n: "r1 r2" for n in range(1, 10)}, old)["return;"], "")
+
+    def test_nothing_from_a_copy(self):
+        """The same line in two branches: no run is certain to execute both."""
+        new = self.OLD.replace("\tone(a);\n\tif(a > 1){\n", "\tif(a > 1){\n\t\tone(a);\n").replace("\t}\n", "\t}else{\n\t\tone(a);\n\t}\n")
+        self.assertEqual(self.go(new, {n: "" if n in (6, 7) else "r1" for n in range(1, 11)}).get("one(a);", ""), "")
+
+    def test_switched_off_and_unreadable_code(self):
+        new = self.OLD.replace("\t\ttwo(a);\n", "#ifdef X\n\t\ttwo(a, 1);\n#endif\n")
+        self.assertEqual(self.go(new)["two(a, 1);"], "")
+
+    def test_parser(self):
+        import replayed
+        tree = replayed.Parser("void\nf(void)\n{\n\tdo x(); while(a);\n\tswitch(b){\n\tcase A::B: y(); break;\n\tdefault: z();\n\t}\n"
+                               "\tfor(;;) if(c) continue; else return;\n\tint t[] = { 1, 2 };\n}", 1).body()
+        self.assertEqual([p.kind for p in tree.parts], ["loop", "switch", "loop", "simple"])
+        self.assertEqual([p.leaves() for p in tree.parts], [False, False, True, False])
+        with self.assertRaises(replayed.Unreadable):
+            replayed.Parser("void\nf(void)\n{\n\tif x;\n}", 1).body()
+
+
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=()):
         from unittest import mock
         import step
         f = "src/a.cpp"
@@ -504,9 +576,11 @@ class Step(unittest.TestCase):
         with mock.patch.multiple(step, check_scope=lambda *a: None, Scorer=mock.MagicMock(), fmt=str), \
                 mock.patch.multiple(step.guard, changed_files=lambda: [f], check=lambda *a, **k: (True, []),
                                     before_after=lambda *a: ("x", "y"), git=lambda *a: ""), \
-                mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: []), \
+                mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: list(unready)), \
                 mock.patch.multiple(step.machine, WINDOWS=windows, REPLAYS_HERE=windows and here, build=lambda **k: (True, [], [])), \
                 mock.patch.object(step.series, "problem", lambda *a: None), \
+                mock.patch.object(step.replayed, "check", lambda f: (list(lines), [], [step.replayed.Line(f, 1, "A::B", {"s1_seed1"}, "", "x")])), \
+                mock.patch.object(step.replayed, "few_noticed", lambda *a: few), \
                 mock.patch.object(step.splits, "check_split", lambda f: (None, "moved")), \
                 mock.patch.object(step, "splits_untested", lambda f: untested), \
                 mock.patch.multiple(step.reach, lines=lambda f: [], limits=lambda f: []), \
@@ -525,6 +599,30 @@ class Step(unittest.TestCase):
     def test_surviving_mutants_need_identical_code(self):
         self.assertEqual(self.go("FAIL"), (0, True, False))
         self.assertEqual(self.go("FAIL", "A::B differs"), (1, True, False))
+
+    def test_replayed_lines(self):
+        import replayed
+        why = [("src/a.cpp", "A::B", "not in ready-functions.csv")]
+        for kw in (dict(verdict="no mutants", unready=why), dict(verdict="FAIL")):
+            verdict = kw.pop("verdict")
+            # identical code is tried first; then runs have to execute every line
+            self.assertEqual(self.go(verdict, "it differs", **kw), (1, True, False))
+            self.assertEqual(self.go(verdict, "it differs", lines=(), **kw), (0, True, True))
+            self.assertIn("all executed by some of 1 runs", self.said)
+            self.assertEqual(self.go(verdict, lines=(), **kw), (0, True, False))
+            self.assertEqual(self.go(verdict, "it differs", lines=(), here=False, **kw), (0, True, False))
+            self.assertIn("pending, sensitive (replayed lines)", self.said)
+            self.assertEqual(self.go(verdict, "it differs", lines=(), random=[("x", 1, 2, "x")], **kw), (1, True, False))
+            self.assertEqual(self.go(verdict, lines=(), windows=False, **kw), (0, False, False))  # a Mac needs no compiler for it
+            self.assertIn("pending, sensitive (replayed lines)", self.said)
+            self.go(verdict, "it differs", lines=(), few="4 of 24 faults noticed in A::B", here=False, **kw)
+            self.assertIn("WARNING: 4 of 24", self.said)
+            self.assertIn("sensitive (replayed lines, 4 of 24 faults noticed in A::B)", self.said)
+            from unittest import mock
+            with mock.patch.object(replayed, "SWITCH", False):
+                self.assertEqual(self.go(verdict, "it differs", lines=(), **kw), (1, True, False))
+        self.assertEqual(self.go("no mutants", recipe="A", unready=[("src/a.cpp", "C::D", "x")], lines=()), (0, False, True))
+        self.assertEqual(self.go("no mutants", recipe="A", unready=[("src/a.cpp", "C::D", "x")]), (1, False, False))
 
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))

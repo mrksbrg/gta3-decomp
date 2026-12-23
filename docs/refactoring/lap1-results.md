@@ -17,6 +17,16 @@ the text it has in the original; an `extern` line with the type of the definitio
 helper in two files, if it keeps no data. It refuses a moved global with a constructor that uses
 other globals, or that other files use before main. The step is still "Replay: pending, sensitive".
 
+**The mutation run planned for this laptop tonight is cancelled** (2026-12-23): it refactors instead,
+and the desktop tests the faults.
+
+**New evidence "replayed lines"** (2026-12-23): where runs execute every line a step changes or adds,
+the compiled code need not stay identical. Merge `origin/campaign/win-01`; `step.py` then finds it out
+by itself and commits as "Replay: pending, sensitive (replayed lines)". Push those commits soon.
+`python tools/refactoring/replayed.py` lists the lines that are not executed. A file under 50% is no
+longer closed by that. PLAYBOOK.md, *Replayed lines*, has the rule and its limit.
+`identical.py` no longer refuses a header or file for its lambdas or file paths (`CarGen.h`, `re3.cpp`).
+
 Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
 
 | Commit or range | What | Checked by | Result |

@@ -33,7 +33,7 @@ MAP = os.path.join(REPO, "docs", "refactoring", "covmap.json.gz")  # shared by a
 
 def short_name(mangled):
     """'?Name@Class@@...' -> 'Class::Name' (MSVC mangling); None for what cannot be read."""
-    s = mangled.split(";")[-1]
+    s = re.sub(r"^[\w.+-]+\.\w+[:;]", "", mangled)  # a static function: "Thing.cpp:?Name@@..."
     m = re.match(r"\?\?([01])((?:\w+@)+)@", s)
     if m:
         scopes = m.group(2)[:-1].split("@")[::-1]

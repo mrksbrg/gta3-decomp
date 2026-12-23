@@ -46,6 +46,7 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import replayed  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
@@ -362,6 +363,8 @@ def range_check(spec, worktree):
             print("NOT READY TO MERGE: revert the commits that are not the same code, then run this again")
             return 1
     runs, hit, total, note = plan(changed(base, tip), cov, at_most=57, tip=tip)
+    if any(replayed.rests_on_it(identical.message(c)) for c in commits):
+        runs, note = sorted(cov["runs"], key=parse), "all runs, as commits rest on every line being executed"
     print("%d commits, %d runs, %d/%d regions %s" % (len(commits), len(runs), hit, total, note))
     for c in commits:
         if c not in proven and not plan(changed(c + "^", c), cov, tip=c)[0]:
@@ -527,7 +530,8 @@ def combine(branches, worktree, shared=SHARED):
             raise RuntimeError("not a lane's branch: " + b)
         tip = tip.strip()
         base = guard.git("merge-base", shared, tip).strip()
-        commits = guard.git("rev-list", "--reverse", "--no-merges", base + ".." + tip, "--", "src").split()
+        spec = [base + ".." + tip] + (["^" + MAIN] if guard.git("rev-parse", "--verify", "--quiet", MAIN) else [])
+        commits = guard.git("rev-list", "--reverse", "--no-merges", *(spec + ["--", "src"])).split()  # master's are merged already
         print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))))
         if commits:
             lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits)
