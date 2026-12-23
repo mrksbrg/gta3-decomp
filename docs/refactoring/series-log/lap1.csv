@@ -27,3 +27,4 @@ lap1-025,src/core/CamScene.cpp,function CCam::Process_ReactionCam,2026-12-23 16:
 lap1-026,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:32,1e3cbb5aa7,9.53,1,2026-12-23 16:32,f2ad7b24d8,9.84,kept
 lap1-027,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:33,3ff4405ab8,9.84,1,2026-12-23 16:33,c56cea42d5,10.0,kept
 lap1-028,src/core/References.cpp,function CEntity::ResolveReferences,2026-12-23 16:33,1ffab03c9f,9.68,1,2026-12-23 16:33,7ce6f06381,9.84,kept
+lap1-029,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:33,aa3718d43c,7.72,,,,,open
