@@ -746,6 +746,12 @@ CanShootAtCar(CPed *ped, CWeaponInfo *wepInfo, float wepRange, float distWithTar
 		&& distWithTargetSc < wepRange && distWithTargetSc > 3.0f;
 }
 
+static bool
+IsCopNextToPlayer(CPed *ped, float distWithTargetSc)
+{
+	return ped->m_nPedType == PEDTYPE_COP && distWithTargetSc < 1.5f && ped->m_pedInObjective->IsPlayer();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1089,7 +1095,7 @@ CPed::ProcessObjective(void)
 					SetLookFlag(m_pedInObjective, false);
 					TurnBody();
 				}
-				if (m_nPedType == PEDTYPE_COP && distWithTargetSc < 1.5f && m_pedInObjective->IsPlayer()) {
+				if (IsCopNextToPlayer(this, distWithTargetSc)) {
 					if (m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds()
 						|| m_pedInObjective->m_nPedState == PED_DRAG_FROM_CAR) {
 
