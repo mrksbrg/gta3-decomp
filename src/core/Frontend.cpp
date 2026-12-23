@@ -812,6 +812,13 @@ CMenuManager::CentreMousePointer()
 	}
 }
 
+static bool
+IsBindableKey(int32 key)
+{
+	return key != rsF1 && key != rsF2 && key != rsF3 && key != rsF9 &&
+	       key != rsLWIN && key != rsRWIN && key != rsRALT;
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -825,8 +832,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 	if (typeOfControl == KEYBOARD) {
 		if (*pControlEdit == rsESC) {
 			escPressed = true;
-		} else if (*pControlEdit != rsF1 && *pControlEdit != rsF2 && *pControlEdit != rsF3 && *pControlEdit != rsF9 &&
-			*pControlEdit != rsLWIN && *pControlEdit != rsRWIN && *pControlEdit != rsRALT) {
+		} else if (IsBindableKey(*pControlEdit)) {
 			typeToSave = KEYBOARD;
 			if (ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
 				*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD)) {
