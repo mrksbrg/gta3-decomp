@@ -200,6 +200,14 @@ PushPed(CPed *ped, const CVector &velocity)
 		fire->Extinguish();
 }
 
+static bool
+IsPedInBox(CPed *ped, float minx, float maxx, float miny, float maxy, float minz, float maxz)
+{
+	return ped->GetPosition().x > minx && ped->GetPosition().x < maxx
+	       && ped->GetPosition().y > miny && ped->GetPosition().y < maxy
+	       && ped->GetPosition().z > minz && ped->GetPosition().z < maxz;
+}
+
 void CWaterCannon::PushPeds(void)
 {
 	float minx = 10000.0f;
@@ -229,9 +237,7 @@ void CWaterCannon::PushPeds(void)
 		CPed *ped = CPools::GetPedPool()->GetSlot(i);
 		if ( ped )
 		{
-			if (   ped->GetPosition().x > minx && ped->GetPosition().x < maxx
-				&& ped->GetPosition().y > miny && ped->GetPosition().y < maxy
-				&& ped->GetPosition().z > minz && ped->GetPosition().z < maxz )
+			if ( IsPedInBox(ped, minx, maxx, miny, maxy, minz, maxz) )
 			{
 				for ( int32 j = 0; j < NUM_SEGMENTPOINTS; j++ )
 				{
