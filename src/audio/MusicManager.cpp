@@ -526,6 +526,23 @@ CrackleWhileRetuning()
 		AudioManager.DoPoliceRadioCrackle();
 }
 
+static void
+FadeInAfterCutscene(int8 &nFramesSinceCutsceneEnded, uint8 &volume)
+{
+	if (nFramesSinceCutsceneEnded == -1) {
+		volume = 100;
+	} else if (nFramesSinceCutsceneEnded < 20) {
+		nFramesSinceCutsceneEnded++;
+		volume = 25;
+	} else if (nFramesSinceCutsceneEnded < 40) {
+		volume = 3 * (nFramesSinceCutsceneEnded - 20) + 25;
+		nFramesSinceCutsceneEnded++;
+	} else {
+		nFramesSinceCutsceneEnded = -1;
+		volume = 100;
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -625,18 +642,7 @@ cMusicManager::ServiceGameMode()
 				SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
 				nFramesSinceCutsceneEnded = 0;
 			} else {
-				if (nFramesSinceCutsceneEnded == -1) {
-					volume = 100;
-				} else if (nFramesSinceCutsceneEnded < 20) {
-					nFramesSinceCutsceneEnded++;
-					volume = 25;
-				} else if (nFramesSinceCutsceneEnded < 40) {
-					volume = 3 * (nFramesSinceCutsceneEnded - 20) + 25;
-					nFramesSinceCutsceneEnded++;
-				} else {
-					nFramesSinceCutsceneEnded = -1;
-					volume = 100;
-				}
+				FadeInAfterCutscene(nFramesSinceCutsceneEnded, volume);
 				LowerVolumeWhileRetuning(volume);
 				SampleManager.SetStreamedVolumeAndPan(volume, 63, FALSE);
 			}
