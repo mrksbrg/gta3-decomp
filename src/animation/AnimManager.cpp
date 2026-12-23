@@ -610,16 +610,17 @@ CAnimManager::UncompressAnimation(CAnimBlendHierarchy *hier)
 			hier->linkPtr->Remove();
 			ms_animCache.head.Insert(hier->linkPtr);
 		}
-	}else{
-		CLink<CAnimBlendHierarchy*> *link = ms_animCache.Insert(hier);
-		if(link == nil){
-			ms_animCache.tail.prev->item->RemoveUncompressedData();
-			ms_animCache.Remove(ms_animCache.tail.prev);
-			link = ms_animCache.Insert(hier);
-		}
-		hier->linkPtr = link;
-		hier->Uncompress();
+		return;
 	}
+
+	CLink<CAnimBlendHierarchy*> *link = ms_animCache.Insert(hier);
+	if(link == nil){
+		ms_animCache.tail.prev->item->RemoveUncompressedData();
+		ms_animCache.Remove(ms_animCache.tail.prev);
+		link = ms_animCache.Insert(hier);
+	}
+	hier->linkPtr = link;
+	hier->Uncompress();
 }
 
 CAnimBlock*
