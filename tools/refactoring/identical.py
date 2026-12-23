@@ -46,6 +46,7 @@ import struct
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -133,6 +134,11 @@ PLACES = [(re.compile(rb"(\bre3_assert\(\s*(?:" + STRING + rb"\s*)+,\s*)" + STRI
           (re.compile(rb"(\bre3_trace\(\s*)" + STRING + rb"\s*,\s*\d+"), rb'\1"",0')]
 
 
+def worker():
+    """Two threads may compile the same text at the same time: each has files of its own."""
+    return "%d_%d" % (os.getpid(), threading.get_ident())
+
+
 def language(rel):
     return "/Tc" if rel.endswith(".c") else "/Tp"
 
@@ -143,7 +149,7 @@ def preprocess(cc, root, rel, source=None):
     os.makedirs(os.path.join(root, "build"), exist_ok=True)
     path = os.path.join(root, rel.replace("/", "\\"))
     tag = hashlib.sha1((source or path).encode()).hexdigest()[:16]
-    out = os.path.join(WORK, "tmp", "%s_%d.i" % (tag, os.getpid()))
+    out = os.path.join(WORK, "tmp", "%s_%s.i" % (tag, worker()))
     # quotes look in the file's own folder first
     beside = '/I"%s" ' % os.path.dirname(path) if source else ""
     cc.run('/P %s%s /Fi"%s" %s"%s"' % (beside, cc.options(rel), out, language(rel), source or path), os.path.join(root, "build"))
@@ -155,9 +161,11 @@ def preprocess(cc, root, rel, source=None):
 
 def without_root(text, root):
     """__FILE__ of the two versions names two folders: no difference in the code."""
-    path = re.compile(rb"(?im)^(?!#line )(.*?)" + re.escape(os.path.abspath(root).replace("\\", "\\\\").encode()))
-    while path.search(text):
-        text = path.sub(rb"\1ROOT", text)
+    path = os.path.abspath(root).replace("\\", "\\\\").lower().encode()
+    marks = [m.start() for m in re.finditer(re.escape(path), text.lower())]
+    for at in reversed(marks):  # not in a #line, which says where the text comes from
+        if not text.startswith(b"#line", text.rfind(b"\n", 0, at) + 1):
+            text = text[:at] + b"ROOT" + text[at + len(path):]
     return text
 
 
@@ -173,7 +181,7 @@ def compile_text(cc, rel, text, read=None, more=""):
     """Canonical contents of the object file of a neutral text; `read`: contents() or pieces(),
     `more`: further compiler flags."""
     key = hashlib.sha1(b"\0".join([rel.encode(), cc.version.encode(), (cc.options(rel) + more).encode(), text])).hexdigest()
-    base = os.path.join(WORK, "tmp", "%s_%d" % (key[:16], os.getpid()))
+    base = os.path.join(WORK, "tmp", "%s_%s" % (key[:16], worker()))
     os.makedirs(os.path.dirname(base), exist_ok=True)
     with open(base + ".ii", "wb") as f:
         f.write(text)
@@ -509,7 +517,7 @@ def snapshot(commit):
     if not os.path.isdir(root):
         data = subprocess.run(["git", "archive", "--format=tar", commit, "src"], cwd=machine.REPO, check=True,
                               stdout=subprocess.PIPE).stdout
-        new = "%s.tmp%d" % (root, os.getpid())
+        new = "%s.tmp%s" % (root, worker())
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
             t.extractall(new)
         for attempt in range(40):
@@ -765,22 +773,31 @@ def rests_on_it(commit):
     return TRAILER in message(commit)
 
 
+AT_ONCE = max(1, machine.JOBS // 3)  # commits; most of the time of one is spent in one compiler
+
+
 def check_commits(cc, commits):
     """[(commit, reason)] of the commits that are not identical."""
-    bad = []
-    for c in commits:
-        text = message(c)
+    def one(c):
         files = guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split()
         try:
             check(cc, files, c + "^", c)
-            reason = ""
+            return files, ""
         except Refused as e:
-            reason = str(e)
-            bad.append((c, reason))
-        prune()
-        log(cc, c[:10], field("Recipe", text), re.sub(r"^.*?: (simplify )?", "", text.split("\n")[0]), files, reason)
-        print("%-9s %s %s%s" % ("NOT SAME" if reason else "identical", c[:10], text.split("\n")[0], reason and "\n          " + reason))
-        sys.stdout.flush()
+            return files, str(e)
+        finally:
+            prune(4 * AT_ONCE)
+    bad = []
+    with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
+        found = pool.map(one, commits)
+        for c in commits:
+            text, (files, reason) = message(c), next(found)
+            if reason:
+                bad.append((c, reason))
+            log(cc, c[:10], field("Recipe", text), re.sub(r"^.*?: (simplify )?", "", text.split("\n")[0]), files, reason)
+            print("%-9s %s %s%s" % ("NOT SAME" if reason else "identical", c[:10], text.split("\n")[0], reason and "\n          " + reason))
+            sys.stdout.flush()
+    prune()
     return bad
 
 

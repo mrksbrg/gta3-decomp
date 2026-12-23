@@ -6,9 +6,9 @@
 
 On the computer that replays for all lanes, also while a mutation run is going. A round
   1. fetches, and takes every campaign/<lane>-NN branch with commits that wait for a replay
-  2. pauses the mutation run, if there is one (night.py --pause)
-  3. runs gate.py combine: text and compiled code of what rests on them, then one build with
-     all branches merged and all runs. If that fails, each lane alone, down to the first bad commit
+  2. checks the text and compiled code of what rests on them, and pauses the mutation run, if there
+     is one (night.py --pause)
+  3. runs gate.py combine: one build with all branches merged, and all runs. If that fails, each lane alone, down to the first bad commit
   4. lets the mutation run go on
   5. commits <lane>-results.md and the replay log and pushes them to campaign/win-01
 Between the rounds, every 20 minutes, the mutation results so far are published the same way, with
@@ -62,7 +62,7 @@ def branches():
         if not waiting:
             continue
         results = gate.known(name.group(1))
-        bad = [c for c in waiting if results.get(c, "passed") != "passed"]
+        bad = [c for c in waiting if not results.get(c, "passed").startswith("passed")]
         if bad:
             left[b] = "waits for the revert of " + ", ".join(c[:10] for c in bad)
         else:
@@ -95,6 +95,15 @@ def publish(tree, message):
     return False
 
 
+def prepare(tree):
+    """identical.py takes compiler and flags from a build of its own copy: made once."""
+    if os.path.exists(os.path.join(tree, machine.EXE)):
+        return
+    ok, errors, _ = machine.build(tree, regenerate=True)
+    if not ok:
+        raise RuntimeError("the build of the copy failed: %s" % errors[:3])
+
+
 LISTS = ("calls", "queue", "cam", "hangs")
 
 
@@ -122,13 +131,19 @@ def one_round(tree, mutation_repo):
         say("nothing to replay")
         return 0
     say("round: " + ", ".join(todo))
+    prepare(tree)
+    combine = [sys.executable, os.path.join(HERE, "gate.py"), "combine"]
+    subprocess.run(combine + ["--texts-only"] + todo)  # compiles only, so nothing has to pause for it
+    say("texts and compiled code checked after %.0fs" % (time.time() - start))
     night = [sys.executable, os.path.join(mutation_repo, "tools", "mutation", "night.py")]
+    paused = time.time()
     try:
         quiet = subprocess.run(night + ["--pause"]).returncode == 0
         say("the mutation run %s after %.0fs" % ("is quiet" if quiet else "is NOT quiet", time.time() - start))
-        rc = subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), "combine"] + todo).returncode
+        rc = subprocess.run(combine + todo).returncode
     finally:
         subprocess.run(night + ["--resume"])
+        say("paused for %.0fs" % (time.time() - paused))
     say("%s after %.0fs" % ({0: "all passed", 1: "FAILED or refused, see the results files"}.get(rc, "ERROR, nothing is proven"), time.time() - start))
     publish(tree, "Replay round: %d branches, %s" % (len(todo), {0: "passed", 1: "not all passed"}.get(rc, "no result")))
     say("done after %.0fs" % (time.time() - start))
@@ -152,6 +167,7 @@ def main():
     tree = machine.REPO + "-rounds"
     if not os.path.exists(tree):
         git(machine.REPO, "worktree", "add", "--detach", tree, "origin/" + SHARED)
+    gate.copy_vendor(tree)
     while True:
         start = time.time()
         try:
