@@ -315,14 +315,6 @@ IsCarOfNoUse(CCrane *crane, CVehicle *pVehicle)
 		crane->m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex());
 }
 
-static void
-PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
-{
-	crane->m_pVehiclePickedUp = pVehicle;
-	pVehicle->RegisterReference((CEntity**)&crane->m_pVehiclePickedUp);
-	crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET;
-}
-
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
@@ -343,7 +335,9 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 			ExplainRefusal(this, pVehicle);
 		}
 		else {
-			PickUpVehicle(this, pVehicle);
+			m_pVehiclePickedUp = pVehicle;
+			pVehicle->RegisterReference((CEntity**)&m_pVehiclePickedUp);
+			m_nCraneState = GOING_TOWARDS_TARGET;
 		}
 	}
 }
