@@ -1421,25 +1421,31 @@ cAudioManager::AddPlayerCarSample(uint8 Vol, uint32 freq, uint32 sample, uint8 b
 	}
 }
 
-void
-cAudioManager::ProcessCesna(cVehicleParams& params)
+static void
+PlayPlayersCesna(cAudioManager *audio)
 {
 	static uint8 nAccel = 0;
 
+	if (Pads[0].GetAccelerate() > 0) {
+		if (nAccel < 60)
+			nAccel++;
+	} else
+		if (nAccel > 0)
+			nAccel--;
+	audio->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * (60 - nAccel) / 60 + 20, 8500 * nAccel / 60 + 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
+	audio->AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * nAccel / 60 + 20, 8500 * nAccel / 60 + 17000, SFX_CESNA_REV, SFX_BANK_0, 2, TRUE);
+}
+
+void
+cAudioManager::ProcessCesna(cVehicleParams& params)
+{
 #ifdef THIS_IS_STUPID
 	((CAutomobile *)params.m_pVehicle)->Damage.GetEngineStatus();
 #endif
 
 	if (FindPlayerVehicle() == params.m_pVehicle) {
 		if (params.m_nIndex == DODO) {
-			if (Pads[0].GetAccelerate() > 0) {
-				if (nAccel < 60)
-					nAccel++;
-			} else
-				if (nAccel > 0)
-					nAccel--;
-			AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * (60 - nAccel) / 60 + 20, 8500 * nAccel / 60 + 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
-			AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME * nAccel / 60 + 20, 8500 * nAccel / 60 + 17000, SFX_CESNA_REV, SFX_BANK_0, 2, TRUE);
+			PlayPlayersCesna(this);
 		}
 	} else if (params.m_nIndex == DODO) {
 		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
