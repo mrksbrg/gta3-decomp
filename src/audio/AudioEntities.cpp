@@ -159,11 +159,17 @@ InsertAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
 		entity.m_AudioEvents++;
 }
 
+static bool
+IsEntityIndex(int32 index)
+{
+	return index >= 0 && index < NUM_AUDIOENTITIES;
+}
+
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
 	if (m_bIsInitialised) {
-		if (index >= 0 && index < NUM_AUDIOENTITIES) {
+		if (IsEntityIndex(index)) {
 			tAudioEntity &entity = m_asAudioEntities[index];
 			if (entity.m_bIsUsed) {
 				if (sound < SOUND_TOTAL_SOUNDS) {
