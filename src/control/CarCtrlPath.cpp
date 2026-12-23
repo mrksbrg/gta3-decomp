@@ -71,6 +71,28 @@ IsNodeEnabledForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle
 		(!pNextPathNode->bBetweenLevels || pPrevPathNode->bBetweenLevels || !pVehicle->AutoPilot.m_bStayInCurrentLevel);
 }
 
+static void
+PickFirstOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nextLink)
+{
+	CPathNode* pPrevPathNode = &ThePaths.m_pathNodes[prevNode];
+	CPathNode* pCurPathNode = &ThePaths.m_pathNodes[curNode];
+	/* If we failed again, remove no U-turn limitation and remove randomness */
+	for (nextLink = 0; nextLink < pCurPathNode->numLinks; nextLink++) {
+		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
+		CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
+		bool goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
+		if (!goingAgainstOneWayRoad) {
+			CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
+			if (IsNodeEnabledForCar(pNextPathNode, pPrevPathNode, pVehicle))
+				/* Nice way to exit loop but this will fail because this is used for indexing! */
+				nextLink = 1000;
+		}
+	}
+	if (nextLink < 999)
+		/* If everything else failed, turn vehicle around */
+		pVehicle->AutoPilot.m_nNextRouteNode = prevNode;
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -139,21 +161,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 		}
 	}
 	if (attempt >= ATTEMPTS_TO_FIND_NEXT_NODE) {
-		/* If we failed again, remove no U-turn limitation and remove randomness */
-		for (nextLink = 0; nextLink < totalLinks; nextLink++) {
-			pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
-			pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
-			goingAgainstOneWayRoad = pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
-			if (!goingAgainstOneWayRoad) {
-				pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
-				if (IsNodeEnabledForCar(pNextPathNode, pPrevPathNode, pVehicle))
-					/* Nice way to exit loop but this will fail because this is used for indexing! */
-					nextLink = 1000;
-			}
-		}
-		if (nextLink < 999)
-			/* If everything else failed, turn vehicle around */
-			pVehicle->AutoPilot.m_nNextRouteNode = prevNode;
+		PickFirstOpenNode(pVehicle, prevNode, curNode, nextLink);
 	}
 	pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
 	pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
