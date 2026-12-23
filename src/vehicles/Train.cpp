@@ -211,11 +211,17 @@ RequestModelOnSameLevel(CTrain *train)
 }
 
 static void
+DeleteModelOfFarWagon(CTrain *train)
+{
+	if(train->m_rwObject)
+		train->DeleteRwObject();
+}
+
+static void
 RequestOrRemoveModel(CTrain *train)
 {
 	if(train->m_isFarAway){
-		if(train->m_rwObject)
-			train->DeleteRwObject();
+		DeleteModelOfFarWagon(train);
 	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
 		SetModelAgain(train);
 	}else{
