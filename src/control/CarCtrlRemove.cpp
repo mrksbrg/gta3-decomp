@@ -41,9 +41,15 @@ CCarCtrl::RemoveDistantCars()
 }
 
 static bool
+IsDrivingCalmly(CVehicle* pVehicle)
+{
+	return pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS;
+}
+
+static bool
 IsStuckCarRemovable(CVehicle* pVehicle, const CVector& vecPlayerPos)
 {
-	return (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS) &&
+	return IsDrivingCalmly(pVehicle) &&
 		CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission > 5000 &&
 		!pVehicle->GetIsOnScreen() &&
 		(pVehicle->GetPosition() - vecPlayerPos).Magnitude2D() > 25.0f &&
