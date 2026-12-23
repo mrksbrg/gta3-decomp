@@ -89,12 +89,6 @@ void CCranes::InitCranes(void)
 	}
 }
 
-static bool
-HasMagnet(CCrane *pCrane, CEntity *pEntity)
-{
-	return pCrane->m_bIsTop || pEntity->GetPosition().y > 0.0f;
-}
-
 void CCranes::AddThisOneCrane(CEntity* pEntity)
 {
 	pEntity->GetMatrix().ResetOrientation();
@@ -117,7 +111,7 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 		DMAudio.SetEntityStatus(pCrane->m_nAudioEntity, TRUE);
 	pCrane->m_bIsTop = (MODELID_CRANE_1 != pEntity->GetModelIndex());
 	// Is this used to avoid military crane?
-	if (HasMagnet(pCrane, pEntity)) {
+	if (pCrane->m_bIsTop || pEntity->GetPosition().y > 0.0f) {
 		CObject* pHook = new CObject(MI_MAGNET, false);
 		pHook->ObjectCreatedBy = MISSION_OBJECT;
 		pHook->bUsesCollision = false;
