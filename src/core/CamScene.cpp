@@ -497,6 +497,18 @@ StopRotatingAtTarget(CCam *cam, float DeltaBeta)
 		cam->Rotating = false;
 }
 
+static void
+KeepDistance(CCam *cam, const CVector &Dist, float Length, const CVector &TargetCoors)
+{
+	if(Length > 2.5f){
+		cam->Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
+		cam->Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
+	}else if(Length < 2.4f){
+		cam->Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
+		cam->Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
+	}
+}
+
 void
 CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -528,13 +540,7 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
 	float Length = Dist.Magnitude2D();
-	if(Length > 2.5f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
-	}else if(Length < 2.4f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
-	}
+	KeepDistance(this, Dist, Length, TargetCoors);
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 	if(CPad::GetPad(0)->GetLeftShoulder1()){
@@ -612,13 +618,7 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
 	float Length = Dist.Magnitude2D();
-	if(Length > 2.5f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
-	}else if(Length < 2.4f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
-	}
+	KeepDistance(this, Dist, Length, TargetCoors);
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 
@@ -692,13 +692,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
 	float Length = Dist.Magnitude2D();
-	if(Length > 2.5f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
-	}else if(Length < 2.4f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
-	}
+	KeepDistance(this, Dist, Length, TargetCoors);
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 
