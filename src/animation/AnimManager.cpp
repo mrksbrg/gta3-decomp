@@ -725,6 +725,14 @@ FadeOutAndDelete(CAnimBlendAssociation *anim, float delta, bool isPartial)
 	anim->flags |= ASSOC_DELETEFADEDOUT;
 }
 
+static void
+FadeInRunningAnimation(CAnimBlendAssociation *anim, float delta)
+{
+	anim->blendDelta = (1.0f - anim->blendAmount)*delta;
+	if(!anim->IsRunning() && anim->currentTime == anim->hierarchy->totalLength)
+		anim->Start(0.0f);
+}
+
 CAnimBlendAssociation*
 CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId animId, float delta)
 {
@@ -749,9 +757,7 @@ CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId a
 		}
 	}
 	if(found){
-		found->blendDelta = (1.0f - found->blendAmount)*delta;
-		if(!found->IsRunning() && found->currentTime == found->hierarchy->totalLength)
-			found->Start(0.0f);
+		FadeInRunningAnimation(found, delta);
 	}else{
 		found = AddAnimationAndSync(clump, movementAnim, groupId, animId);
 		if(!removePrevAnim && !isPartial){
