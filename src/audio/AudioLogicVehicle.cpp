@@ -811,6 +811,26 @@ MustStopCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelera
 		currentGear < params.m_pTransmission->nNumberOfGears - 1;
 }
 
+static int
+FindSlopeFreqModifier(cVehicleParams &params, bool8 slowingDown)
+{
+	float time;
+	int freqModifier;
+
+	if (params.m_fVelocityChange != 0.0f) {
+		time = params.m_pVehicle->m_vecMoveSpeed.z / params.m_fVelocityChange;
+		if (time > 0.0f)
+			freqModifier = -(Min(0.2f, time) * 3000 * 5);
+		else
+			freqModifier = -(Max(-0.2f, time) * 3000 * 5);
+		if (slowingDown)
+			freqModifier = -freqModifier;
+	} else
+		freqModifier = 0;
+
+	return freqModifier;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -819,7 +839,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	cTransmission *transmission;
 	float relativeVelocityChange;
 	float accelerationMultipler;
-	float time;
 	int baseFreq;
 	uint8 vol;
 	int32 freq;
@@ -874,16 +893,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 
 	lostTraction = HasLostTraction(automobile, transmission);
 
-	if (params.m_fVelocityChange != 0.0f) {
-		time = params.m_pVehicle->m_vecMoveSpeed.z / params.m_fVelocityChange;
-		if (time > 0.0f)
-			freqModifier = -(Min(0.2f, time) * 3000 * 5);
-		else
-			freqModifier = -(Max(-0.2f, time) * 3000 * 5);
-		if (slowingDown)
-			freqModifier = -freqModifier;
-	} else
-		freqModifier = 0;
+	freqModifier = FindSlopeFreqModifier(params, slowingDown);
 
 	engineSoundType = aVehicleSettings[params.m_nIndex].m_nBank;
 	soundOffset = 3 * (engineSoundType - CAR_SFX_BANKS_OFFSET);
