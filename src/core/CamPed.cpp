@@ -214,6 +214,21 @@ FindPedBeta(CCam *cam, const CVector &TargetCoors, float GroundDist, CVector &Id
 		cam->Beta = CGeneral::GetATanOfXY(cam->Source.x - TargetCoors.x, cam->Source.y - TargetCoors.y);
 }
 
+static bool
+IsOnRoughSurface(CEntity *entity)
+{
+	bool foo = false;
+	switch(((CPhysical*)entity)->m_nSurfaceTouched)
+	case SURFACE_GRASS:
+	case SURFACE_GRAVEL:
+	case SURFACE_PAVEMENT:
+	case SURFACE_THICK_METAL_PLATE:
+	case SURFACE_RUBBER:
+	case SURFACE_STEEP_CLIFF:
+		foo = true;
+	return foo;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -565,15 +580,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 			WellBufferMe(TargetHeight, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.2f, 0.04f, false);
 		else if(TargetZOffSet == m_fRoadOffSet && TargetZOffSet > m_fCamBufferedHeight){
 			// TODO: figure this out
-			bool foo = false;
-			switch(((CPhysical*)CamTargetEntity)->m_nSurfaceTouched)
-			case SURFACE_GRASS:
-			case SURFACE_GRAVEL:
-			case SURFACE_PAVEMENT:
-			case SURFACE_THICK_METAL_PLATE:
-			case SURFACE_RUBBER:
-			case SURFACE_STEEP_CLIFF:
-				foo = true;
+			bool foo = IsOnRoughSurface(CamTargetEntity);
 			if(foo)
 				WellBufferMe(TargetHeight, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.4f, 0.05f, false);
 			else
