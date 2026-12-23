@@ -285,6 +285,37 @@ RunAwayFromCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+ReactToQuickJack(CPed *ped, CVehicle *veh)
+{
+	if (ped->bFleeAfterExitingCar) {
+		ped->bFleeAfterExitingCar = false;
+		ped->SetFlee(veh->GetPosition(), 14000);
+
+	} else if (ped->bWanderPathAfterExitingCar) {
+		ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+		ped->bWanderPathAfterExitingCar = false;
+
+	} else if (ped->bGonnaKillTheCarJacker) {
+		StandUpToCarJacker(ped, veh);
+	} else if (WillReclaimCarFromPlayer(ped, veh)) {
+
+#ifndef VC_PED_PORTS
+		if (CGeneral::GetRandomNumber() < MYRAND_MAX / 2) {
+			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, veh->pDriver);
+		} else
+#endif
+			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
+
+#ifdef VC_PED_PORTS
+	} else if (WillReclaimDriverlessCar(ped, veh)) {
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
+#endif
+	} else {
+		RunAwayFromCar(ped, veh);
+	}
+}
+
 void
 CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -321,32 +352,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 
 	ped->SetIdle();
 	if (veh) {
-		if (ped->bFleeAfterExitingCar) {
-			ped->bFleeAfterExitingCar = false;
-			ped->SetFlee(veh->GetPosition(), 14000);
-
-		} else if (ped->bWanderPathAfterExitingCar) {
-			ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
-			ped->bWanderPathAfterExitingCar = false;
-
-		} else if (ped->bGonnaKillTheCarJacker) {
-			StandUpToCarJacker(ped, veh);
-		} else if (WillReclaimCarFromPlayer(ped, veh)) {
-
-#ifndef VC_PED_PORTS
-			if (CGeneral::GetRandomNumber() < MYRAND_MAX / 2) {
-				ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, veh->pDriver);
-			} else
-#endif
-				ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
-
-#ifdef VC_PED_PORTS
-		} else if (WillReclaimDriverlessCar(ped, veh)) {
-			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
-#endif
-		} else {
-			RunAwayFromCar(ped, veh);
-		}
+		ReactToQuickJack(ped, veh);
 	}
 	if (ped->m_nLastPedState == PED_IDLE)
 		ped->m_nLastPedState = PED_WANDER_PATH;
