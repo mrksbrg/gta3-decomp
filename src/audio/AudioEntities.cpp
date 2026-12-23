@@ -83,6 +83,14 @@ IsEntityUsed(cAudioManager *manager, int32 id)
 	return manager->m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && manager->m_asAudioEntities[id].m_bIsUsed;
 }
 
+static void
+RemoveFromOrderList(cAudioManager *manager, uint32 i)
+{
+	if (i < NUM_AUDIOENTITIES - 1)
+		memmove(&manager->m_aAudioEntityOrderList[i], &manager->m_aAudioEntityOrderList[i + 1], sizeof(uint32) * (manager->m_nAudioEntitiesCount - (i + 1)));
+	manager->m_aAudioEntityOrderList[--manager->m_nAudioEntitiesCount] = NUM_AUDIOENTITIES;
+}
+
 void
 cAudioManager::DestroyEntity(int32 id)
 {
@@ -90,9 +98,7 @@ cAudioManager::DestroyEntity(int32 id)
 		m_asAudioEntities[id].m_bIsUsed = FALSE;
 		for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
 			if (id == m_aAudioEntityOrderList[i]) {
-				if (i < NUM_AUDIOENTITIES - 1)
-					memmove(&m_aAudioEntityOrderList[i], &m_aAudioEntityOrderList[i + 1], sizeof(uint32) * (m_nAudioEntitiesCount - (i + 1)));
-				m_aAudioEntityOrderList[--m_nAudioEntitiesCount] = NUM_AUDIOENTITIES;
+				RemoveFromOrderList(this, i);
 				return;
 			}
 		}

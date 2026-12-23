@@ -1014,3 +1014,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,cAudioManager::ProcessActiveQueues,src/audio/AudioActive.cpp src/audio/AudioQueue.cpp src/audio/AudioReflections.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerTarget.cpp src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::DestroyEntity,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
