@@ -1,0 +1,4 @@
+date,commit,recipe,function,files,result,compiler,flags,reason
+2026-12-23,,P,CRoadBlocks::GenerateRoadBlocks,src/control/RoadBlocks.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/RoadBlocks.cpp: CRoadBlocks::GenerateRoadBlocks differs
+2026-12-23,,E,CRoadBlocks::GenerateRoadBlocks,src/control/RoadBlocks.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/RoadBlocks.cpp: CRoadBlocks::GenerateRoadBlocks differs
+2026-12-23,,E,CRoadBlocks::GenerateRoadBlocks,src/control/RoadBlocks.cpp,identical,19.44.35215,d06a7ceb3560,

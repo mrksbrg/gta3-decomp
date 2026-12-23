@@ -99,6 +99,21 @@ CRoadBlocks::GenerateRoadBlockCopsForCar(CVehicle* pVehicle, int32 roadBlockType
 	}
 }
 
+static int32
+GetRoadBlockVehicleModel(CWanted *pPlayerWanted)
+{
+	int32 vehicleId = MI_POLICE;
+	if (pPlayerWanted->AreArmyRequired())
+		vehicleId = MI_BARRACKS;
+	else if (pPlayerWanted->AreFbiRequired())
+		vehicleId = MI_FBICAR;
+	else if (pPlayerWanted->AreSwatRequired())
+		vehicleId = MI_ENFORCER;
+	if (!CStreaming::HasModelLoaded(vehicleId))
+		vehicleId = MI_POLICE;
+	return vehicleId;
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -121,15 +136,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 				if (FindPlayerVehicle() && (CGeneral::GetRandomNumber() & 0x7F) < FindPlayerPed()->m_pWanted->m_RoadblockDensity) {
 					CWanted *pPlayerWanted = FindPlayerPed()->m_pWanted;
 					float fMapObjectRadius = 2.0f * mapObject->GetColModel()->boundingBox.max.x;
-					int32 vehicleId = MI_POLICE;
-					if (pPlayerWanted->AreArmyRequired())
-						vehicleId = MI_BARRACKS;
-					else if (pPlayerWanted->AreFbiRequired())
-						vehicleId = MI_FBICAR;
-					else if (pPlayerWanted->AreSwatRequired())
-						vehicleId = MI_ENFORCER;
-					if (!CStreaming::HasModelLoaded(vehicleId))
-						vehicleId = MI_POLICE;
+					int32 vehicleId = GetRoadBlockVehicleModel(pPlayerWanted);
 					CColModel *pVehicleColModel = CModelInfo::GetColModel(vehicleId);
 					float fModelRadius = 2.0f * pVehicleColModel->boundingSphere.radius + 0.25f;
 					int16 radius = (int16)(fMapObjectRadius / fModelRadius);
