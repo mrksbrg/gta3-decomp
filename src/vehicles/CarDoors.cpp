@@ -324,10 +324,16 @@ FinishClosingBusDoors(CAutomobile *car)
 	car->m_nBusDoorTimerEnd = 0;
 }
 
+static bool
+IsTimeToCloseBusDoors(CAutomobile *car)
+{
+	return car->m_nBusDoorTimerEnd != 0 && CTimer::GetTimeInMilliseconds() > car->m_nBusDoorTimerEnd-500;
+}
+
 static void
 CloseBusDoorsAfterTimer(CAutomobile *car)
 {
-	if(car->m_nBusDoorTimerEnd != 0 && CTimer::GetTimeInMilliseconds() > car->m_nBusDoorTimerEnd-500){
+	if(IsTimeToCloseBusDoors(car)){
 		// close door
 		if(!car->IsDoorMissing(DOOR_FRONT_LEFT) && (car->m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0){
 			CloseBusDoor(car, CAR_DOOR_LF, DOOR_FRONT_LEFT);
