@@ -192,6 +192,12 @@ IsChaseMission(uint8 carMission)
 	       carMission == MISSION_BLOCKPLAYER_FARAWAY || carMission == MISSION_BLOCKPLAYER_CLOSE;
 }
 
+static bool
+OverlapsRange(float fRadius, const CVector &pos, float x1, float x2)
+{
+	return pos.x + fRadius > x1 && pos.x - fRadius < x2;
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1, float x2, float y2, float fStartX,
                                               float fStartY, float fEndX, float fEndY)
@@ -211,7 +217,7 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 				for(int32 i = 0; i < pColModel->numSpheres; i++) {
 					CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
 					float fRadius = pColModel->spheres[i].radius;
-					if(pos.x + fRadius > x1 && pos.x - fRadius < x2 && pos.y + fRadius > y1 &&
+					if(OverlapsRange(fRadius, pos, x1, x2) && pos.y + fRadius > y1 &&
 					   pos.y - fRadius < y2)
 						bInsideSphere = true;
 					// Maybe break the loop when bInsideSphere is set to true?
