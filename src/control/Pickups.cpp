@@ -148,6 +148,12 @@ IsOutOfReach(CPickup *pickup, float dist)
 	return dist > 100.0f || pickup->m_eType == PICKUP_IN_SHOP && dist > 2.4f;
 }
 
+static bool
+HasTimedOut(CPickup *pickup)
+{
+	return !pickup->m_bRemoved && (pickup->m_eType == PICKUP_ONCE_TIMEOUT || pickup->m_eType == PICKUP_MONEY) && CTimer::GetTimeInMilliseconds() > pickup->m_nTimer;
+}
+
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -385,7 +391,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 		default: break;
 		}
 	}
-	if (!m_bRemoved && (m_eType == PICKUP_ONCE_TIMEOUT || m_eType == PICKUP_MONEY) && CTimer::GetTimeInMilliseconds() > m_nTimer)
+	if (HasTimedOut(this))
 		Remove();
 	return result;
 }
