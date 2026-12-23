@@ -484,6 +484,17 @@ CCamera::SetCamPositionForFixedMode(const CVector &Source, const CVector &UpOffS
 
 
 
+static void
+SetNearClipNearSource(CCamera *camera, CVector &fwd)
+{
+	fwd = FindPlayerCoors() - camera->m_vecFixedModeSource;
+	fwd.z = 0.0f;
+
+	if(fwd.Magnitude() < 2.0f)
+		// very close, fix near clip
+		camera->SetNearClipScript(Max(fwd.Magnitude()*0.5f, 0.05f));
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -528,12 +539,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
 			return true;
 
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
-
-		if(fwd.Magnitude() < 2.0f)
-			// very close, fix near clip
-			SetNearClipScript(Max(fwd.Magnitude()*0.5f, 0.05f));
+		SetNearClipNearSource(this, fwd);
 		// too far and driving away from cam
 		if(fwd.Magnitude() > 19.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
 			return true;
