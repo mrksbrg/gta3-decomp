@@ -16,3 +16,10 @@ src/core/ControllerText.cpp,src/core/ControllerConfig.cpp,382b1c450a
 src/skel/win/winInput.cpp,src/skel/win/win.cpp,a15aa17ff4
 src/skel/win/winMovie.cpp,src/skel/win/win.cpp,a15aa17ff4
 src/skel/win/winSystem.cpp,src/skel/win/win.cpp,a15aa17ff4
+src/core/CameraControl.cpp,src/core/Camera.cpp,e0301a250d
+src/core/CameraCutscene.cpp,src/core/Camera.cpp,e0301a250d
+src/core/CameraFade.cpp,src/core/Camera.cpp,e0301a250d
+src/core/CameraProcess.cpp,src/core/Camera.cpp,e0301a250d
+src/core/CameraTrain.cpp,src/core/Camera.cpp,e0301a250d
+src/core/CameraTransition.cpp,src/core/Camera.cpp,e0301a250d
+src/core/CameraView.cpp,src/core/Camera.cpp,e0301a250d
