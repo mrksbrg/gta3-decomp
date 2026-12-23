@@ -140,6 +140,15 @@ IsScannedOrWithoutCollision(CPed* pPed)
 	return pPed->m_scanCode == CWorld::GetCurrentScanCode() || !pPed->bUsesCollision;
 }
 
+static float
+FindSideLength(CVehicle* pVehicle)
+{
+	float sideLength = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.x;
+	if (pVehicle->m_vehType == VEHICLE_TYPE_BIKE)
+		sideLength *= 1.6f;
+	return sideLength;
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
@@ -163,9 +172,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			/* If car isn't projected to hit a ped in 4 seconds, don't care */
 			continue;
 		float sidewaysDistance = ABS(DotProduct(pVehicle->GetRight(), vecToPed));
-		float sideLength = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.x;
-		if (pVehicle->m_vehType == VEHICLE_TYPE_BIKE)
-			sideLength *= 1.6f;
+		float sideLength = FindSideLength(pVehicle);
 		if (sideLength + 0.5f < sidewaysDistance)
 			/* If car is far enough taking side into account, don't care */
 			continue;
