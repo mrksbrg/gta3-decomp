@@ -140,10 +140,16 @@ RegisterShot(CWeapon *weapon, CEntity *shooter)
 	weapon->m_eWeaponState = WEAPONSTATE_FIRING;
 }
 
+static bool
+HasSeekTarget(CEntity *shooter)
+{
+	return shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil;
+}
+
 static void
 FireAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 {
-	if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
+	if ( HasSeekTarget(shooter) )
 	{
 		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
 
@@ -165,7 +171,7 @@ ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 		if ( weapon->m_eWeaponType == WEAPONTYPE_GRENADE )
 			CStats::KgsOfExplosivesUsed++;
 	}
-	else if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
+	else if ( HasSeekTarget(shooter) )
 	{
 		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
 		float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
