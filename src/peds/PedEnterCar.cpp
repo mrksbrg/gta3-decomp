@@ -375,6 +375,12 @@ MakeDriverLookAtPed(CPed *ped, CVehicle *veh)
 	}
 }
 
+static bool
+IsAtRightDoor(CPed *ped)
+{
+	return ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR;
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -445,7 +451,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 	if (ped->m_nPedState != PED_CARJACK || isBus) {
 		AnimationId animToPlay;
-		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
+		if (IsAtRightDoor(ped)) {
 
 			ChooseGetInAnimOnRightSide(animToPlay, isVan, isBus, isLow);
 		} else if (isVan) {
