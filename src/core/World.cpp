@@ -372,6 +372,12 @@ CWorld::ShutDown(void)
 #endif
 }
 
+static bool
+IsPlaneVehicle(CVehicle *pVehicle)
+{
+	return pVehicle && pVehicle->IsVehicle() && pVehicle->IsPlane();
+}
+
 void
 CWorld::ClearForRestart(void)
 {
@@ -389,7 +395,7 @@ CWorld::ClearForRestart(void)
 		}
 		for(CPtrNode *pNode = GetBigBuildingList(LEVEL_GENERIC).first; pNode; pNode = pNode->next) {
 			CVehicle *pVehicle = (CVehicle *)pNode->item;
-			if(pVehicle && pVehicle->IsVehicle() && pVehicle->IsPlane()) {
+			if(IsPlaneVehicle(pVehicle)) {
 				Remove(pVehicle);
 				delete pVehicle;
 			}
