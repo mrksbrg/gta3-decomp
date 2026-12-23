@@ -584,6 +584,14 @@ EmitSplashesAround(CParticleObject *pobj)
 	}
 }
 
+static bool
+IsParticleCreated(int8 creationChance, int32 randVal)
+{
+	return creationChance == 0
+		|| randVal == 0 && creationChance < 0
+		|| randVal != 0 && creationChance > 0;
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -604,9 +612,7 @@ void CParticleObject::UpdateClose(void)
 		if ( this->m_nCreationChance != 0 )
 			randVal = CGeneral::GetRandomNumber() % this->m_nCreationChance;
 		
-		if (   this->m_nCreationChance == 0
-			|| randVal == 0 && this->m_nCreationChance < 0
-			|| randVal != 0 && this->m_nCreationChance > 0)
+		if (   IsParticleCreated(this->m_nCreationChance, randVal))
 		{
 			switch ( this->m_Type )
 			{
