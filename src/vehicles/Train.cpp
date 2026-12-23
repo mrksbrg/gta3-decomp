@@ -93,6 +93,18 @@ UpdateTrainStatus(CTrain *train, float speed)
 	}
 }
 
+static void
+CloseDoorsSlowly(CTrain *train)
+{
+	if(CTimer::GetTimeInMilliseconds() < train->m_nDoorTimer){
+		train->OpenTrainDoor((train->m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
+	}else{
+		train->OpenTrainDoor(0.0f);
+		train->m_nDoorState = TRAIN_DOOR_CLOSED;
+		train->m_bProcessDoor = false;
+	}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -232,13 +244,7 @@ CTrain::ProcessControl(void)
 			break;
 
 		case TRAIN_DOOR_CLOSING:
-			if(CTimer::GetTimeInMilliseconds() < m_nDoorTimer){
-				OpenTrainDoor((m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
-			}else{
-				OpenTrainDoor(0.0f);
-				m_nDoorState = TRAIN_DOOR_CLOSED;
-				m_bProcessDoor = false;
-			}
+			CloseDoorsSlowly(this);
 			break;
 		}
 
