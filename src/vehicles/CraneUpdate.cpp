@@ -134,10 +134,16 @@ MoveHook(CCrane *crane, const CVector &vecHook)
 	}
 }
 
+static bool
+LeavesVehicleBehind(CCrane *crane, float fDistanceFromPlayer)
+{
+	return fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !crane->m_bWasMilitaryCrane;
+}
+
 static void
 DropWhenPlayerIsFarAway(CCrane *crane, float fDistanceFromPlayer)
 {
-	if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !crane->m_bWasMilitaryCrane) {
+	if (LeavesVehicleBehind(crane, fDistanceFromPlayer)) {
 		crane->m_nCraneState = CCrane::DROPPING_TARGET;
 		if (crane->m_pVehiclePickedUp) {
 			DeliverVehicle(crane);
