@@ -53,6 +53,19 @@ FadeOutAnim(CAnimBlendAssociation *animAssoc)
 	}
 }
 
+static void
+FinishInvestigating(CPed *ped)
+{
+	if (ped->m_chatTimer) {
+		if (ped->m_eventType < EVENT_ASSAULT_NASTYWEAPON)
+			ped->SetWaitState(WAITSTATE_TURN180, nil);
+
+		ped->m_chatTimer = 0;
+	} else {
+		ped->ClearInvestigateEvent();
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -65,14 +78,7 @@ CPed::InvestigateEvent(void)
 
 	if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
 
-		if (m_chatTimer) {
-			if (m_eventType < EVENT_ASSAULT_NASTYWEAPON)
-				SetWaitState(WAITSTATE_TURN180, nil);
-
-			m_chatTimer = 0;
-		} else {
-			ClearInvestigateEvent();
-		}
+		FinishInvestigating(this);
 		return;
 	}
 
