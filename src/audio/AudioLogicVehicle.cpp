@@ -1406,6 +1406,18 @@ SetLooping(tSound &sample, bool8 bLoop)
 	}
 }
 
+static void
+SetBombTickSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_BOMB_BEEP;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nCounter = 80;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_BOMB_BEEP);
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1584,13 +1596,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			Vol = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
 			break;
 		case SOUND_CAR_BOMB_TICK:
-			m_sQueueSample.m_nSampleIndex = SFX_BOMB_BEEP;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = 80;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_BOMB_BEEP);
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST;
+			SetBombTickSample(this);
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
 			SET_SOUND_REFLECTION(TRUE);
 			Vol = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME;
