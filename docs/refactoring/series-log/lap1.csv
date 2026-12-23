@@ -45,4 +45,4 @@ lap1-043,src/core/Wanted.cpp,function CWanted::AddCrimeToQ,2026-12-23 16:42,2ce3
 lap1-044,src/core/Fire.cpp,function CFireManager::StartScriptFire,2026-12-23 16:42,3cfb77376f,5.41,2,2026-12-23 16:42,be843400b8,5.6,kept
 lap1-045,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 16:42,e845b607f5,5.6,3,2026-12-23 16:42,5eda4f3f9d,6.17,kept
 lap1-046,src/core/Fire.cpp,function CFire::Extinguish,2026-12-23 16:42,ed634b32e8,6.17,1,2026-12-23 16:43,8a97a9d97b,6.26,kept
-lap1-047,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 16:43,f8567606ad,6.26,,,,,open
+lap1-047,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 16:43,f8567606ad,6.26,1,2026-12-23 16:43,0b17069cb8,6.28,kept
