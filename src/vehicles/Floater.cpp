@@ -54,6 +54,24 @@ ScaleBoatLength(cBuoyancy *buoyancy, CPhysical *phys)
 	}
 }
 
+static void
+SetStepRatio(cBuoyancy *buoyancy)
+{
+	if(buoyancy->m_step.z > buoyancy->m_step.x && buoyancy->m_step.z > buoyancy->m_step.y){
+		buoyancy->m_stepRatio.x = buoyancy->m_step.x/buoyancy->m_step.z;
+		buoyancy->m_stepRatio.y = buoyancy->m_step.y/buoyancy->m_step.z;
+		buoyancy->m_stepRatio.z = 1.0f;
+	}else if(buoyancy->m_step.y > buoyancy->m_step.x && buoyancy->m_step.y > buoyancy->m_step.z){
+		buoyancy->m_stepRatio.x = buoyancy->m_step.x/buoyancy->m_step.y;
+		buoyancy->m_stepRatio.y = 1.0f;
+		buoyancy->m_stepRatio.z = buoyancy->m_step.z/buoyancy->m_step.y;
+	}else{
+		buoyancy->m_stepRatio.x = 1.0f;
+		buoyancy->m_stepRatio.y = buoyancy->m_step.y/buoyancy->m_step.x;
+		buoyancy->m_stepRatio.z = buoyancy->m_step.z/buoyancy->m_step.x;
+	}
+}
+
 void
 cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 {
@@ -69,19 +87,7 @@ cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 
 	m_step = (m_dimMax - m_dimMin)/m_numSteps;
 
-	if(m_step.z > m_step.x && m_step.z > m_step.y){
-		m_stepRatio.x = m_step.x/m_step.z;
-		m_stepRatio.y = m_step.y/m_step.z;
-		m_stepRatio.z = 1.0f;
-	}else if(m_step.y > m_step.x && m_step.y > m_step.z){
-		m_stepRatio.x = m_step.x/m_step.y;
-		m_stepRatio.y = 1.0f;
-		m_stepRatio.z = m_step.z/m_step.y;
-	}else{
-		m_stepRatio.x = 1.0f;
-		m_stepRatio.y = m_step.y/m_step.x;
-		m_stepRatio.z = m_step.z/m_step.x;
-	}
+	SetStepRatio(this);
 
 	m_haveVolume = false;
 	m_numPartialVolumes = 1.0f;
