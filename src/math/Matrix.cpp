@@ -149,17 +149,7 @@ CMatrix::SetScale(float s)
 void
 CMatrix::SetTranslate(float x, float y, float z)
 {
-	rx = 1.0f;
-	ry = 0.0f;
-	rz = 0.0f;
-
-	fx = 0.0f;
-	fy = 1.0f;
-	fz = 0.0f;
-
-	ux = 0.0f;
-	uy = 0.0f;
-	uz = 1.0f;
+	ResetOrientation();
 
 	px = x;
 	py = y;
