@@ -700,6 +700,21 @@ MoveCamOffWalls(CCam *cam, const CVector &TargetCoors)
 	return Near;
 }
 
+static float
+FindCamDistForAlpha(float Alpha)
+{
+	float CamDist;
+#ifdef FREE_CAM
+	if(IsCamAngleBeyondLimit(Alpha, fBaseDist))
+#else
+	if(Alpha > fBaseDist)	// comparing an angle against a distance?
+#endif
+		CamDist = fBaseDist + Cos(Min(Alpha*fFalloff, HALFPI))*fAngleDist;
+	else
+		CamDist = fBaseDist + Cos(Alpha)*fAngleDist;
+	return CamDist;
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -758,14 +773,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	TargetCoors = DoAverageOnVector(TargetCoors);
 
 	// SA code
-#ifdef FREE_CAM
-	if(IsCamAngleBeyondLimit(Alpha, fBaseDist))
-#else
-	if(Alpha > fBaseDist)	// comparing an angle against a distance?
-#endif
-		CamDist = fBaseDist + Cos(Min(Alpha*fFalloff, HALFPI))*fAngleDist;
-	else
-		CamDist = fBaseDist + Cos(Alpha)*fAngleDist;
+	CamDist = FindCamDistForAlpha(Alpha);
 
 	if(TheCamera.m_bUseTransitionBeta)
 		Beta = CGeneral::GetATanOfXY(-Cos(m_fTransitionBeta), -Sin(m_fTransitionBeta));
