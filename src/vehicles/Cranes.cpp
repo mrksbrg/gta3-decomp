@@ -120,11 +120,26 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	NumCranes++;
 }
 
+static void
+SetMilitary(bool bIsMilitary, CCrane *pCrane, bool military)
+{
+	if (!bIsMilitary && !pCrane->m_bWasMilitaryCrane)
+		military = false;
+	pCrane->m_bWasMilitaryCrane = military;
+	pCrane->m_nTimeForNextCheck = 0;
+}
+
+static bool
+IsPositionMissing(float X, float Y)
+{
+	return X <= MIN_VALID_POSITION || Y <= MIN_VALID_POSITION;
+}
+
 void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, float fDropOffX, float fDropOffY, float fDropOffZ, float fHeading, bool bIsCrusher, bool bIsMilitary, float fPosX, float fPosY)
 {
 	float fMinDistance = MAX_DISTANCE;
 	float X = fPosX, Y = fPosY;
-	if (X <= MIN_VALID_POSITION || Y <= MIN_VALID_POSITION) {
+	if (IsPositionMissing(X, Y)) {
 		X = fDropOffX;
 		Y = fDropOffY;
 	}
@@ -155,10 +170,7 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	pCrane->m_bIsCrusher = bIsCrusher;
 	pCrane->m_bIsMilitaryCrane = bIsMilitary;
 	bool military = true;
-	if (!bIsMilitary && !pCrane->m_bWasMilitaryCrane)
-		military = false;
-	pCrane->m_bWasMilitaryCrane = military;
-	pCrane->m_nTimeForNextCheck = 0;
+	SetMilitary(bIsMilitary, pCrane, military);
 	pCrane->m_nCraneState = CCrane::IDLE;
 	float Z;
 	if (bIsCrusher)
@@ -204,14 +216,20 @@ bool CCranes::IsThisCarPickedUp(float X, float Y, CVehicle* pVehicle)
 	return result;
 }
 
+static bool
+IsCraneToUpdate(int i)
+{
+	return CCranes::aCranes[i].m_bIsTop || CCranes::aCranes[i].m_bIsCrusher ||
+		(TheCamera.GetPosition().x + CRANE_UPDATE_RADIUS > CCranes::aCranes[i].m_pCraneEntity->GetPosition().x &&
+		TheCamera.GetPosition().x - CRANE_UPDATE_RADIUS < CCranes::aCranes[i].m_pCraneEntity->GetPosition().x &&
+		TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS > CCranes::aCranes[i].m_pCraneEntity->GetPosition().y &&
+		TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS < CCranes::aCranes[i].m_pCraneEntity->GetPosition().y);
+}
+
 void CCranes::UpdateCranes(void)
 {
 	for (int i = 0; i < NumCranes; i++) {
-		if (aCranes[i].m_bIsTop || aCranes[i].m_bIsCrusher ||
-			(TheCamera.GetPosition().x + CRANE_UPDATE_RADIUS > aCranes[i].m_pCraneEntity->GetPosition().x &&
-				TheCamera.GetPosition().x - CRANE_UPDATE_RADIUS < aCranes[i].m_pCraneEntity->GetPosition().x &&
-				TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS > aCranes[i].m_pCraneEntity->GetPosition().y &&
-				TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS < aCranes[i].m_pCraneEntity->GetPosition().y))
+		if (IsCraneToUpdate(i))
 			aCranes[i].Update();
 	}
 }
@@ -270,6 +288,14 @@ CarryVehicle(CCrane *crane, const CVector &vecHook)
 }
 
 static void
+TurnHookForwards(CCrane *crane, float angle)
+{
+	crane->m_fHookAngle += angle;
+	if (crane->m_fHookAngle > TWOPI)
+		crane->m_fHookAngle -= TWOPI;
+}
+
+static void
 SwingHook(CCrane *crane)
 {
 	int16 rnd = (crane->m_pCraneEntity->m_randomSeed + (CTimer::GetTimeInMilliseconds() >> 11)) & 0xF;
@@ -281,9 +307,7 @@ SwingHook(CCrane *crane)
 			crane->m_fHookAngle += TWOPI;
 	}
 	else if (rnd > 5 && rnd < 12) {
-		crane->m_fHookAngle += OSCILLATION_SPEED * CTimer::GetTimeStep();
-		if (crane->m_fHookAngle > TWOPI)
-			crane->m_fHookAngle -= TWOPI;
+		TurnHookForwards(crane, OSCILLATION_SPEED * CTimer::GetTimeStep());
 	}
 }
 
@@ -305,15 +329,27 @@ MoveHook(CCrane *crane, const CVector &vecHook)
 {
 	crane->m_vecHookCurPos.z = vecHook.z;
 	switch (crane->m_nCraneState) {
-	case crane->LIFTING_TARGET:
-	case crane->GOING_TOWARDS_TARGET_ONLY_HEIGHT:
-	case crane->ROTATING_TARGET:
+	case CCrane::LIFTING_TARGET:
+	case CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT:
+	case CCrane::ROTATING_TARGET:
 		if (crane->m_pVehiclePickedUp) {
 			CarryVehicle(crane, vecHook);
 		}
 		break;
 	default:
 		break;
+	}
+}
+
+static void
+DropWhenPlayerIsFarAway(CCrane *crane, float fDistanceFromPlayer)
+{
+	if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !crane->m_bWasMilitaryCrane) {
+		crane->m_nCraneState = CCrane::DROPPING_TARGET;
+		if (crane->m_pVehiclePickedUp) {
+			DeliverVehicle(crane);
+		}
+		crane->m_pVehiclePickedUp = nil;
 	}
 }
 
@@ -401,13 +437,7 @@ void CCrane::Update(void)
 			bool bMovementFinished = GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight, 0.3f);
 			if (bMovementFinished && bRotateFinished) {
 				float fDistanceFromPlayer = m_pVehiclePickedUp ? ((CVector2D)FindPlayerCoors() - (CVector2D)m_pVehiclePickedUp->GetPosition()).Magnitude() : 0.0f;
-				if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !m_bWasMilitaryCrane) {
-					m_nCraneState = DROPPING_TARGET;
-					if (m_pVehiclePickedUp) {
-						DeliverVehicle(this);
-					}
-					m_pVehiclePickedUp = nil;
-				}
+				DropWhenPlayerIsFarAway(this, fDistanceFromPlayer);
 			}
 			break;
 		}
@@ -605,9 +635,7 @@ TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 				crane->m_fHookAngle += TWOPI;
 		}
 		else {
-			crane->m_fHookAngle += fHookAngleChangeThisFrame;
-			if (crane->m_fHookAngle > TWOPI)
-				crane->m_fHookAngle -= TWOPI;
+			TurnHookForwards(crane, fHookAngleChangeThisFrame);
 		}
 		bAngleMovementFinished = false;
 	}

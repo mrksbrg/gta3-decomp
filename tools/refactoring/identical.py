@@ -46,6 +46,7 @@ import struct
 import subprocess
 import sys
 import tarfile
+import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -133,6 +134,11 @@ PLACES = [(re.compile(rb"(\bre3_assert\(\s*(?:" + STRING + rb"\s*)+,\s*)" + STRI
           (re.compile(rb"(\bre3_trace\(\s*)" + STRING + rb"\s*,\s*\d+"), rb'\1"",0')]
 
 
+def worker():
+    """Two threads may compile the same text at the same time: each has files of its own."""
+    return "%d_%d" % (os.getpid(), threading.get_ident())
+
+
 def language(rel):
     return "/Tc" if rel.endswith(".c") else "/Tp"
 
@@ -143,13 +149,23 @@ def preprocess(cc, root, rel, source=None):
     os.makedirs(os.path.join(root, "build"), exist_ok=True)
     path = os.path.join(root, rel.replace("/", "\\"))
     tag = hashlib.sha1((source or path).encode()).hexdigest()[:16]
-    out = os.path.join(WORK, "tmp", "%s_%d.i" % (tag, os.getpid()))
+    out = os.path.join(WORK, "tmp", "%s_%s.i" % (tag, worker()))
     # quotes look in the file's own folder first
     beside = '/I"%s" ' % os.path.dirname(path) if source else ""
     cc.run('/P %s%s /Fi"%s" %s"%s"' % (beside, cc.options(rel), out, language(rel), source or path), os.path.join(root, "build"))
     with open(out, "rb") as f:
         text = f.read()
     os.remove(out)
+    return without_root(text, root)
+
+
+def without_root(text, root):
+    """__FILE__ of the two versions names two folders: no difference in the code."""
+    path = os.path.abspath(root).replace("\\", "\\\\").lower().encode()
+    marks = [m.start() for m in re.finditer(re.escape(path), text.lower())]
+    for at in reversed(marks):  # not in a #line, which says where the text comes from
+        if not text.startswith(b"#line", text.rfind(b"\n", 0, at) + 1):
+            text = text[:at] + b"ROOT" + text[at + len(path):]
     return text
 
 
@@ -165,7 +181,7 @@ def compile_text(cc, rel, text, read=None, more=""):
     """Canonical contents of the object file of a neutral text; `read`: contents() or pieces(),
     `more`: further compiler flags."""
     key = hashlib.sha1(b"\0".join([rel.encode(), cc.version.encode(), (cc.options(rel) + more).encode(), text])).hexdigest()
-    base = os.path.join(WORK, "tmp", "%s_%d" % (key[:16], os.getpid()))
+    base = os.path.join(WORK, "tmp", "%s_%s" % (key[:16], worker()))
     os.makedirs(os.path.dirname(base), exist_ok=True)
     with open(base + ".ii", "wb") as f:
         f.write(text)
@@ -209,6 +225,13 @@ def parse(b):
         value, section = struct.unpack_from("<Ii" if big else "<Ih", r, 8)
         found[i] = Symbol(name, value, section, r[-2], b[table + (i + 1) * size:table + (i + 1 + r[-1]) * size])
         i += 1 + r[-1]
+    # The compiler names a lambda by a number that changes with any declaration before it. Here
+    # they are numbered in their order in the file. Every one keeps a name of its own, so a
+    # lambda with other code, or one used in another's place, still shows.
+    lambdas = {}
+    for i in found:
+        found[i] = found[i]._replace(name=re.sub(r"<lambda_[0-9a-f]{32}>", lambda m: lambdas.setdefault(
+            m.group(0), "<lambda_%d>" % (len(lambdas) + 1)), found[i].name))
     sections = []
     for k in range(count):
         h = b[at + 40 * k:at + 40 * k + 40]
@@ -400,6 +423,9 @@ def readable(key):
         key = next((k for k in key[1:] if isinstance(k, tuple) or isinstance(k, str) and k), key[0])
     if not key.startswith("?"):
         return key
+    m = re.search(r"<lambda_(\d+)>", key)
+    if m:
+        return "lambda no. %s of the file" % m.group(1)
     m = re.match(r"\?(\w+)@\?\w+\?(\?.*)", key)
     if m:  # a static variable of a function
         return "%s in %s" % (m.group(1), covmap.short_name(m.group(2)) or m.group(2))
@@ -491,7 +517,7 @@ def snapshot(commit):
     if not os.path.isdir(root):
         data = subprocess.run(["git", "archive", "--format=tar", commit, "src"], cwd=machine.REPO, check=True,
                               stdout=subprocess.PIPE).stdout
-        new = "%s.tmp%d" % (root, os.getpid())
+        new = "%s.tmp%s" % (root, worker())
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
             t.extractall(new)
         for attempt in range(40):
@@ -602,6 +628,9 @@ def whole_graph(cc, pool, root, units):
     return whole
 
 
+COPIED = "small helpers in several files, the same code and no data of their own, "
+
+
 def check_split(cc, old, new, files, texts, base, tip):
     """The check of a split (Recipe S): one .cpp file against itself and the new ones.
     Compiled without optimisation: only then does the code of a function depend on nothing but
@@ -643,7 +672,7 @@ def check_split(cc, old, new, files, texts, base, tip):
     note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
     if copied:  # pure_move() allows it for a helper that keeps no data
-        note += "; in several files, the same code and no data of its own: " + ", ".join(sorted(copied))
+        note += "; %s%d: %s" % (COPIED, len(copied), ", ".join(sorted(copied)))
     return "%d functions and %d variables of %s are once and unchanged in %d files%s%s" % (
         count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", note)
 
@@ -701,7 +730,7 @@ def probe(cc, root, f, text, function, objects):
     if f not in objects:
         raise Refused("%s: %s is in a header or not compiled alone, so it cannot be checked that the build contains it"
                       % (f, function.name))
-    path = os.path.join(WORK, "tmp", "probe_%d_%s_%d_%s" % (os.getpid(), hashlib.sha1(f.encode()).hexdigest()[:8],
+    path = os.path.join(WORK, "tmp", "probe_%s_%s_%d_%s" % (worker(), hashlib.sha1(f.encode()).hexdigest()[:8],
                                                             function.start, os.path.basename(f)))
     write(path, with_trap(text, function))
     try:
@@ -747,22 +776,31 @@ def rests_on_it(commit):
     return TRAILER in message(commit)
 
 
+AT_ONCE = max(1, machine.JOBS // 3)  # commits; most of the time of one is spent in one compiler
+
+
 def check_commits(cc, commits):
     """[(commit, reason)] of the commits that are not identical."""
-    bad = []
-    for c in commits:
-        text = message(c)
+    def one(c):
         files = guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split()
         try:
             check(cc, files, c + "^", c)
-            reason = ""
+            return files, ""
         except Refused as e:
-            reason = str(e)
-            bad.append((c, reason))
-        prune()
-        log(cc, c[:10], field("Recipe", text), re.sub(r"^.*?: (simplify )?", "", text.split("\n")[0]), files, reason)
-        print("%-9s %s %s%s" % ("NOT SAME" if reason else "identical", c[:10], text.split("\n")[0], reason and "\n          " + reason))
-        sys.stdout.flush()
+            return files, str(e)
+        finally:
+            prune(4 * AT_ONCE)
+    bad = []
+    with concurrent.futures.ThreadPoolExecutor(AT_ONCE) as pool:
+        found = pool.map(one, commits)
+        for c in commits:
+            text, (files, reason) = message(c), next(found)
+            if reason:
+                bad.append((c, reason))
+            log(cc, c[:10], field("Recipe", text), re.sub(r"^.*?: (simplify )?", "", text.split("\n")[0]), files, reason)
+            print("%-9s %s %s%s" % ("NOT SAME" if reason else "identical", c[:10], text.split("\n")[0], reason and "\n          " + reason))
+            sys.stdout.flush()
+    prune()
     return bad
 
 

@@ -153,14 +153,20 @@ LeaveDoorSwingingAndGetOut(CPed *ped, CVehicle *veh, eDoors door)
 	CPed::PedSetOutCarCB(nil, ped);
 }
 
+static void
+StopAnim(CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
 	CPed* ped = (CPed*)arg;
 
 	CVehicle* veh = ped->m_pMyVehicle;
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 
 	if (!veh) {
 		PedSetOutCarCB(nil, ped);
@@ -488,6 +494,18 @@ PlayFrontRightGetOutAnim(CPed *ped, CVehicle *veh, bool isLow, bool addDoorSmoke
 }
 
 static void
+GetOutOnLeftSide(CPed *ped, CVehicle *veh, bool isLow, bool addDoorSmoke)
+{
+	if (isLow)
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LO_LHS);
+	else
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LHS);
+
+	if (addDoorSmoke)
+		AddYardieDoorSmoke(veh, CAR_DOOR_LF);
+}
+
+static void
 PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 {
 	bool addDoorSmoke = false;
@@ -505,13 +523,7 @@ PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 			if (veh->bIsBus) {
 				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_GET_OUT_LHS);
 			} else {
-				if (isLow)
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LO_LHS);
-				else
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LHS);
-
-				if (addDoorSmoke)
-					AddYardieDoorSmoke(veh, CAR_DOOR_LF);
+				GetOutOnLeftSide(ped, veh, isLow, addDoorSmoke);
 			}
 			break;
 		case CAR_DOOR_LR:
@@ -815,6 +827,21 @@ CPed::ExitCar(void)
 	}
 }
 
+static void
+StopRightAndDrivebyAnims(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
+	StopAnim(animAssoc);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
+	StopAnim(animAssoc);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
+	StopAnim(animAssoc);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
+	StopAnim(animAssoc);
+}
+
 void
 CPed::RemoveInCarAnims(void)
 {
@@ -825,30 +852,15 @@ CPed::RemoveInCarAnims(void)
 
 	if (m_pMyVehicle && m_pMyVehicle->bLowVehicle) {
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_LEFT_LO);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopAnim(animAssoc);
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_RIGHT_LO);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopAnim(animAssoc);
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopAnim(animAssoc);
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopAnim(animAssoc);
 	} else {
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopRightAndDrivebyAnims(this);
 	}
 
 #ifdef VC_PED_PORTS
@@ -858,8 +870,7 @@ CPed::RemoveInCarAnims(void)
 #endif
 
 	animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_LOOKBEHIND);
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 }
 
 static bool

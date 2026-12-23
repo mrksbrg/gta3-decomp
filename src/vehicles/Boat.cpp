@@ -120,6 +120,16 @@ SetWhetherInWater(CBoat *boat, const CVector &buoyanceImpulse)
 	}
 }
 
+static void
+ControlDrivenBoat(CBoat *boat)
+{
+	boat->m_bIsAnchored = false;
+	boat->m_fOrientation = INVALID_ORIENTATION;
+	boat->ProcessControlInputs(0);
+	if(boat->GetModelIndex() == MI_PREDATOR)
+		boat->DoFixedMachineGuns();
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -160,11 +170,7 @@ CBoat::ProcessControl(void)
 
 	switch(GetStatus()){
 	case STATUS_PLAYER:
-		m_bIsAnchored = false;
-		m_fOrientation = INVALID_ORIENTATION;
-		ProcessControlInputs(0);
-		if(GetModelIndex() == MI_PREDATOR)
-			DoFixedMachineGuns();
+		ControlDrivenBoat(this);
 		break;
 	case STATUS_SIMPLE:
 		m_bIsAnchored = false;

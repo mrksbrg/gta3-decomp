@@ -121,6 +121,37 @@ SetFireToNearPed(CPed *nearPed, float radius, CShotInfo &shot)
 	}
 }
 
+static void
+SetFireToNearPeds(CShotInfo &shot)
+{
+	CPed *ped = (CPed*) shot.m_sourceEntity;
+	float radius = Max(1.0f, shot.m_radius);
+
+	for (int i = 0; i < ped->m_numNearPeds; ++i) {
+		CPed *nearPed = ped->m_nearPeds[i];
+		SetFireToNearPed(nearPed, radius, shot);
+	}
+}
+
+static void
+MoveAndSpreadShot(CShotInfo &shot, CWeaponInfo *weaponInfo)
+{
+	if (weaponInfo->IsFlagSet(WEAPONFLAG_SLOWS_DOWN))
+		shot.m_areaAffected *= pow(0.96, CTimer::GetTimeStep()); // FRAMERATE
+
+	if (weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS))
+		shot.m_radius += 0.075f * CTimer::GetTimeStep();
+
+	shot.m_startPos += CTimer::GetTimeStep() * shot.m_areaAffected;
+}
+
+static void
+SetFireToNearCars(CShotInfo &shot, int slot)
+{
+	if (!((CTimer::GetFrameCounter() + slot) & 3))
+		CWorld::SetCarsOnFire(shot.m_startPos.x, shot.m_startPos.y, shot.m_startPos.z, 4.0f, shot.m_sourceEntity);
+}
+
 void
 CShotInfo::Update()
 {
@@ -144,24 +175,11 @@ CShotInfo::Update()
 			shot.m_inUse = false;
 		}
 
-		if (weaponInfo->IsFlagSet(WEAPONFLAG_SLOWS_DOWN))
-			shot.m_areaAffected *= pow(0.96, CTimer::GetTimeStep()); // FRAMERATE
-
-		if (weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS))
-			shot.m_radius += 0.075f * CTimer::GetTimeStep();
-
-		shot.m_startPos += CTimer::GetTimeStep() * shot.m_areaAffected;
+		MoveAndSpreadShot(shot, weaponInfo);
 		if (shot.m_sourceEntity) {
 			assert(shot.m_sourceEntity->IsPed());
-			CPed *ped = (CPed*) shot.m_sourceEntity;
-			float radius = Max(1.0f, shot.m_radius);
-
-			for (int i = 0; i < ped->m_numNearPeds; ++i) {
-				CPed *nearPed = ped->m_nearPeds[i];
-				SetFireToNearPed(nearPed, radius, shot);
-			}
+			SetFireToNearPeds(shot);
 		}
-		if (!((CTimer::GetFrameCounter() + slot) & 3))
-			CWorld::SetCarsOnFire(shot.m_startPos.x, shot.m_startPos.y, shot.m_startPos.z, 4.0f, shot.m_sourceEntity);
+		SetFireToNearCars(shot, slot);
 	}
 }

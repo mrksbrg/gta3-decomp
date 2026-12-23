@@ -150,6 +150,156 @@ UpdateHeight(CHeli *heli)
 	heli->GetMatrix().GetPosition().z += heli->m_vecMoveSpeed.z*CTimer::GetTimeStep();
 }
 
+static void
+TargetPathNode(CHeli *heli, CVector &target)
+{
+	target.x = CatalinaTargetX[heli->m_pathState];
+	target.y = CatalinaTargetY[heli->m_pathState];
+	target.z = CatalinaTargetZ[heli->m_pathState];
+	if((target - heli->GetPosition()).Magnitude() < 9.0f)
+		heli->m_pathState++;
+}
+
+static void
+MoveRight(CHeli *heli, const CVector2D &vTargetDist, CVector2D &targetSpeed)
+{
+	if(heli->m_heliStatus == HELI_STATUS_SHOT_DOWN){
+		heli->m_fTargetOffset -= CTimer::GetTimeStep()*0.05f;
+		targetSpeed.x -= -vTargetDist.x*0.15f;
+		targetSpeed.y -= vTargetDist.y*0.15f;
+	}else{
+		targetSpeed.x -= -vTargetDist.x*0.05f;
+		targetSpeed.y -= vTargetDist.y*0.05f;
+	}
+}
+
+static void
+MoveLeft(CHeli *heli, const CVector2D &vTargetDist, CVector2D &targetSpeed)
+{
+	if(heli->m_heliStatus == HELI_STATUS_SHOT_DOWN){
+		heli->m_fTargetOffset -= CTimer::GetTimeStep()*0.05f;
+		targetSpeed.x += -vTargetDist.x*0.15f;
+		targetSpeed.y += vTargetDist.y*0.15f;
+	}else{
+		targetSpeed.x += -vTargetDist.x*0.05f;
+		targetSpeed.y += vTargetDist.y*0.05f;
+	}
+}
+
+static void
+ChooseTargetAngularSpeed(float rotationDiff, float &targetAngularSpeed)
+{
+	while(rotationDiff < -3.14f) rotationDiff += 6.28f;
+	while(rotationDiff > 3.14f) rotationDiff -= 6.28f;
+	if(Abs(rotationDiff) > 0.4f){
+		if(rotationDiff < 0.0f)
+			targetAngularSpeed = -0.2f;
+		else
+			targetAngularSpeed = 0.2f;
+	}else
+		targetAngularSpeed = 0.0f;
+}
+
+static void
+ChooseShootTimeout(int &shootTimeout)
+{
+	switch (FindPlayerPed()->m_pWanted->GetWantedLevel()) {
+	case 0:
+	case 1:
+	case 2: shootTimeout = 999999; break;
+	case 3: shootTimeout = 10000; break;
+	case 4: shootTimeout = 5000; break;
+	case 5: shootTimeout = 3500; break;
+	case 6: shootTimeout = 2000; break;
+	}
+}
+
+static void
+TargetPlayerOrFlyAway(CHeli *heli, CVector2D &vTargetDist)
+{
+	vTargetDist = FindPlayerCoors() - heli->GetPosition();
+	heli->m_fTargetZ = FindPlayerCoors().z;
+
+	// Heli flies away to (0, 0)
+	if(heli->m_heliStatus == HELI_STATUS_FLY_AWAY && heli->GetPosition().z > 20.0f){
+		vTargetDist.x = 0.0f - heli->GetPosition().x;
+		vTargetDist.y = 0.0f - heli->GetPosition().y;
+	}
+}
+
+static void
+SetHeliMatrix(CHeli *heli)
+{
+	CVector up(3.0f*heli->m_vecMoveSpeed.x, 3.0f*heli->m_vecMoveSpeed.y, 1.0f);
+	up.Normalise();
+	CVector fwd(-Cos(heli->m_fRotation), -Sin(heli->m_fRotation), 0.0f);	// not really forward
+	CVector right = CrossProduct(up, fwd);
+	fwd = CrossProduct(up, right);
+	heli->GetRight() = right;
+	heli->GetForward() = fwd;
+	heli->GetUp() = up;
+}
+
+static void
+DropBomb(CHeli *heli, float groundZ, CVector &bombPos)
+{
+	float waterZ;
+	if(!CWaterLevel::GetWaterLevelNoWaves(bombPos.x, bombPos.y, bombPos.z, &waterZ))
+		waterZ = 0.0f;
+	if(groundZ > waterZ){
+		bombPos.z = groundZ + 2.0f;
+		CExplosion::AddExplosion(nil, heli, EXPLOSION_HELI_BOMB, bombPos, 0);
+	}else{
+		bombPos.z = waterZ;
+		AddBombSplash(bombPos);
+	}
+}
+
+static void
+FindShootTimeout(CHeli *heli, int &shootTimeout)
+{
+	if (heli->m_heliType == HELI_TYPE_RANDOM) {
+		ChooseShootTimeout(shootTimeout);
+		if (CCullZones::NoPolice())
+			shootTimeout /= 2;
+	}
+	else
+		shootTimeout = 1500;
+}
+
+static void
+ApproachAngularSpeed(CHeli *heli, float targetAngularSpeed, float angularSpeedDiff, float angularSpeedInc)
+{
+	if(Abs(angularSpeedDiff) < angularSpeedInc)
+		heli->m_fAngularSpeed = targetAngularSpeed;
+	else if(angularSpeedDiff < 0.0f)
+		heli->m_fAngularSpeed -= angularSpeedInc;
+	else
+		heli->m_fAngularSpeed += angularSpeedInc;
+}
+
+static void
+ChooseChaseDistance(CHeli *heli, float &targetHeight)
+{
+	if(heli->m_heliType == HELI_TYPE_CATALINA)
+		targetHeight = 4.0f;
+	else
+		targetHeight = 30.0f - heli->m_nHeliId*7.5f;
+}
+
+static void
+ApproachSpeed(CHeli *heli, const CVector2D &targetSpeed, const CVector2D &speedDir, float speedDiff)
+{
+	float speedInc = CTimer::GetTimeStep()*0.002f;
+	if(speedDiff < speedInc){
+		heli->m_vecMoveSpeed.x = targetSpeed.x;
+		heli->m_vecMoveSpeed.y = targetSpeed.y;
+	}else{
+		heli->m_vecMoveSpeed.x += speedDir.x*speedInc;
+		heli->m_vecMoveSpeed.y += speedDir.y*speedInc;
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -169,11 +319,7 @@ CHeli::ProcessControl(void)
 		case 3:
 		case 4:
 		case 5:
-			target.x = CatalinaTargetX[m_pathState];
-			target.y = CatalinaTargetY[m_pathState];
-			target.z = CatalinaTargetZ[m_pathState];
-			if((target - GetPosition()).Magnitude() < 9.0f)
-				m_pathState++;
+			TargetPathNode(this, target);
 			break;
 		case 6:
 			target.x = CatalinaTargetX[m_pathState];
@@ -256,14 +402,7 @@ CHeli::ProcessControl(void)
 			GetMatrix().GetPosition().y = GetMatrix().GetPosition().y*0.99f + target.y*0.01f;
 		}
 	}else{
-		vTargetDist = FindPlayerCoors() - GetPosition();
-		m_fTargetZ = FindPlayerCoors().z;
-
-		// Heli flies away to (0, 0)
-		if(m_heliStatus == HELI_STATUS_FLY_AWAY && GetPosition().z > 20.0f){
-			vTargetDist.x = 0.0f - GetPosition().x;
-			vTargetDist.y = 0.0f - GetPosition().y;
-		}
+		TargetPlayerOrFlyAway(this, vTargetDist);
 
 		float groundZ;
 		switch(m_heliStatus){
@@ -309,10 +448,7 @@ CHeli::ProcessControl(void)
 #endif
 	case HELI_STATUS_CHASE_PLAYER:{
 		float targetHeight;
-		if(m_heliType == HELI_TYPE_CATALINA)
-			targetHeight = 4.0f;
-		else
-			targetHeight = 30.0f - m_nHeliId*7.5f;
+		ChooseChaseDistance(this, targetHeight);
 		if(fTargetDist < 1.0f ||
 		   fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(GetPosition(), FindPlayerCoors(), true, false, false, false, false, false))
 			m_heliStatus = HELI_STATUS_HOVER;
@@ -340,14 +476,7 @@ CHeli::ProcessControl(void)
 		bool force = !!((CTimer::GetFrameCounter() + m_randomSeed) & 8);
 		if(m_bTestRight){
 			if(force || CWorld::TestSphereAgainstWorld(GetPosition() + 4.0f*GetRight(), 2.0f, this, true, false, false, false, false, false) == nil){
-				if(m_heliStatus == HELI_STATUS_SHOT_DOWN){
-					m_fTargetOffset -= CTimer::GetTimeStep()*0.05f;
-					targetSpeed.x -= -vTargetDist.x*0.15f;
-					targetSpeed.y -= vTargetDist.y*0.15f;
-				}else{
-					targetSpeed.x -= -vTargetDist.x*0.05f;
-					targetSpeed.y -= vTargetDist.y*0.05f;
-				}
+				MoveRight(this, vTargetDist, targetSpeed);
 			}else{
 				m_bTestRight = false;
 				if(m_heliStatus == HELI_STATUS_HOVER2)
@@ -357,14 +486,7 @@ CHeli::ProcessControl(void)
 			}
 		}else{
 			if(force || CWorld::TestSphereAgainstWorld(GetPosition() - 4.0f*GetRight(), 2.0f, this, true, false, false, false, false, false) == nil){
-				if(m_heliStatus == HELI_STATUS_SHOT_DOWN){
-					m_fTargetOffset -= CTimer::GetTimeStep()*0.05f;
-					targetSpeed.x += -vTargetDist.x*0.15f;
-					targetSpeed.y += vTargetDist.y*0.15f;
-				}else{
-					targetSpeed.x += -vTargetDist.x*0.05f;
-					targetSpeed.y += vTargetDist.y*0.05f;
-				}
+				MoveLeft(this, vTargetDist, targetSpeed);
 			}else{
 				m_bTestRight = true;
 				if(m_heliStatus == HELI_STATUS_HOVER2)
@@ -399,14 +521,7 @@ CHeli::ProcessControl(void)
 		speedDir /= speedDiff;
 	else
 		speedDir.x = 1.0f;
-	float speedInc = CTimer::GetTimeStep()*0.002f;
-	if(speedDiff < speedInc){
-		m_vecMoveSpeed.x = targetSpeed.x;
-		m_vecMoveSpeed.y = targetSpeed.y;
-	}else{
-		m_vecMoveSpeed.x += speedDir.x*speedInc;
-		m_vecMoveSpeed.y += speedDir.y*speedInc;
-	}
+	ApproachSpeed(this, targetSpeed, speedDir, speedDiff);
 	GetMatrix().GetPosition().x += m_vecMoveSpeed.x*CTimer::GetTimeStep();
 	GetMatrix().GetPosition().y += m_vecMoveSpeed.y*CTimer::GetTimeStep();
 
@@ -420,35 +535,15 @@ CHeli::ProcessControl(void)
 		targetAngularSpeed = 0.0f;
 	else{
 		float rotationDiff = CGeneral::GetATanOfXY(vTargetDist.x, vTargetDist.y) - m_fRotation;
-		while(rotationDiff < -3.14f) rotationDiff += 6.28f;
-		while(rotationDiff > 3.14f) rotationDiff -= 6.28f;
-		if(Abs(rotationDiff) > 0.4f){
-			if(rotationDiff < 0.0f)
-				targetAngularSpeed = -0.2f;
-			else
-				targetAngularSpeed = 0.2f;
-		}else
-			targetAngularSpeed = 0.0f;
+		ChooseTargetAngularSpeed(rotationDiff, targetAngularSpeed);
 	}
 	float angularSpeedDiff = targetAngularSpeed - m_fAngularSpeed;
 	float angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
-	if(Abs(angularSpeedDiff) < angularSpeedInc)
-		m_fAngularSpeed = targetAngularSpeed;
-	else if(angularSpeedDiff < 0.0f)
-		m_fAngularSpeed -= angularSpeedInc;
-	else
-		m_fAngularSpeed += angularSpeedInc;
+	ApproachAngularSpeed(this, targetAngularSpeed, angularSpeedDiff, angularSpeedInc);
 	m_fRotation += m_fAngularSpeed * CTimer::GetTimeStep();
 
 	// Set matrix
-	CVector up(3.0f*m_vecMoveSpeed.x, 3.0f*m_vecMoveSpeed.y, 1.0f);
-	up.Normalise();
-	CVector fwd(-Cos(m_fRotation), -Sin(m_fRotation), 0.0f);	// not really forward
-	CVector right = CrossProduct(up, fwd);
-	fwd = CrossProduct(up, right);
-	GetRight() = right;
-	GetForward() = fwd;
-	GetUp() = up;
+	SetHeliMatrix(this);
 
 	// Search light and shooting
 	if(m_heliStatus == HELI_STATUS_FLY_AWAY || m_heliType == HELI_TYPE_CATALINA || CCullZones::PlayerNoRain())
@@ -493,21 +588,7 @@ CHeli::ProcessControl(void)
 		{
 			// Shoot
 			int shootTimeout;
-			if (m_heliType == HELI_TYPE_RANDOM) {
-				switch (FindPlayerPed()->m_pWanted->GetWantedLevel()) {
-				case 0:
-				case 1:
-				case 2: shootTimeout = 999999; break;
-				case 3: shootTimeout = 10000; break;
-				case 4: shootTimeout = 5000; break;
-				case 5: shootTimeout = 3500; break;
-				case 6: shootTimeout = 2000; break;
-				}
-				if (CCullZones::NoPolice())
-					shootTimeout /= 2;
-			}
-			else
-				shootTimeout = 1500;
+			FindShootTimeout(this, shootTimeout);
 
 			if (FindPlayerPed()->m_pWanted->IsIgnored())
 				m_nShootTimer = CTimer::GetTimeInMilliseconds();
@@ -552,16 +633,7 @@ CHeli::ProcessControl(void)
 		if(sq(FindPlayerCoors().x-bombPos.x) + sq(FindPlayerCoors().y-bombPos.y) < sq(35.0f)){
 			bool found;
 			float groundZ = CWorld::FindGroundZFor3DCoord(bombPos.x, bombPos.y, bombPos.z, &found);
-			float waterZ;
-			if(!CWaterLevel::GetWaterLevelNoWaves(bombPos.x, bombPos.y, bombPos.z, &waterZ))
-				waterZ = 0.0f;
-			if(groundZ > waterZ){
-				bombPos.z = groundZ + 2.0f;
-				CExplosion::AddExplosion(nil, this, EXPLOSION_HELI_BOMB, bombPos, 0);
-			}else{
-				bombPos.z = waterZ;
-				AddBombSplash(bombPos);
-			}
+			DropBomb(this, groundZ, bombPos);
 		}
 	}
 
@@ -920,6 +992,42 @@ RemoveShotDownHeli(int &i)
 		CHeli::CatalinaHasBeenShotDown = true;
 }
 
+static void
+SetExplosionColors(CRGBA *colors)
+{
+	colors[0] = CRGBA(0, 0, 0, 255);
+	colors[1] = CRGBA(224, 230, 238, 255);
+	colors[2] = CRGBA(0, 0, 0, 255);
+	colors[3] = CRGBA(0, 0, 0, 255);
+	colors[4] = CRGBA(66, 162, 252, 255);
+	colors[5] = CRGBA(0, 0, 0, 255);
+	colors[6] = CRGBA(0, 0, 0, 255);
+	colors[7] = CRGBA(0, 0, 0, 255);
+}
+
+static void
+RewardForDestroyingHeli(CVector &pos, int i)
+{
+	CStats::HelisDestroyed++;
+	CStats::PeopleKilledByPlayer += 2;
+	CStats::PedsKilledOfThisType[PEDTYPE_COP] += 2;
+	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 250;
+	pos = CWorld::Players[CWorld::PlayerInFocus].m_pPed->GetPosition();
+	CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_SHOOT_HELI,
+		pos, i + 19843, false);
+}
+
+static void
+LoseTailAndSpin(int i)
+{
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_BACKROTOR);
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_TAIL);
+	CHeli::pHelis[i]->m_fAngularSpeed *= -2.5f;
+	CHeli::pHelis[i]->bRenderScorched = true;
+
+	TheCamera.CamShake(0.4f, CHeli::pHelis[i]->GetPosition().x, CHeli::pHelis[i]->GetPosition().y, CHeli::pHelis[i]->GetPosition().z);
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -990,14 +1098,7 @@ CHeli::UpdateHelis(void)
 
 			TheCamera.CamShake(0.7f, pHelis[i]->GetPosition().x, pHelis[i]->GetPosition().y, pHelis[i]->GetPosition().z);
 
-			colors[0] = CRGBA(0, 0, 0, 255);
-			colors[1] = CRGBA(224, 230, 238, 255);
-			colors[2] = CRGBA(0, 0, 0, 255);
-			colors[3] = CRGBA(0, 0, 0, 255);
-			colors[4] = CRGBA(66, 162, 252, 255);
-			colors[5] = CRGBA(0, 0, 0, 255);
-			colors[6] = CRGBA(0, 0, 0, 255);
-			colors[7] = CRGBA(0, 0, 0, 255);
+			SetExplosionColors(colors);
 
 			CVector pos = pHelis[i]->GetPosition();
 			CVector dir;
@@ -1018,24 +1119,13 @@ CHeli::UpdateHelis(void)
 
 			RemoveShotDownHeli(i);
 
-			CStats::HelisDestroyed++;
-			CStats::PeopleKilledByPlayer += 2;
-			CStats::PedsKilledOfThisType[PEDTYPE_COP] += 2;
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 250;
-			pos = CWorld::Players[CWorld::PlayerInFocus].m_pPed->GetPosition();
-			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_SHOOT_HELI,
-				pos, i + 19843, false);
+			RewardForDestroyingHeli(pos, i);
 
 			TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 50000;
 		}else if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > pHelis[i]->m_nExplosionTimer){
 			// First part of explosion
 			if(CTimer::GetPreviousTimeInMilliseconds()+7000 < pHelis[i]->m_nExplosionTimer){
-				pHelis[i]->SpawnFlyingComponent(HELI_BACKROTOR);
-				pHelis[i]->SpawnFlyingComponent(HELI_TAIL);
-				pHelis[i]->m_fAngularSpeed *= -2.5f;
-				pHelis[i]->bRenderScorched = true;
-
-				TheCamera.CamShake(0.4f, pHelis[i]->GetPosition().x, pHelis[i]->GetPosition().y, pHelis[i]->GetPosition().z);
+				LoseTailAndSpin(i);
 
 				CVector pos = pHelis[i]->GetPosition() - 2.5f*pHelis[i]->GetForward();
 				CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);

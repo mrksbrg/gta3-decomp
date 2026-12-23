@@ -147,6 +147,12 @@ AddVehicleHitEffects(eWeaponType weaponType, CEntity *pSource, CVehicle *pVehicl
 	}
 }
 
+static bool
+IsPedOrVehicle(CEntity *pHitEntity)
+{
+	return pHitEntity->IsPed() || pHitEntity->IsVehicle();
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -175,7 +181,7 @@ void CBulletInfo::Update(void)
 		CColPoint point;
 		CEntity* pHitEntity;
 		if (CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, point, pHitEntity, true, true, true, true, true, true)) {
-			if (pBullet->m_pSource && (pHitEntity->IsPed() || pHitEntity->IsVehicle()))
+			if (pBullet->m_pSource && IsPedOrVehicle(pHitEntity))
 				CStats::InstantHitsHitByPlayer++;
 			if (pHitEntity->IsPed()) {
 				CPed* pPed = (CPed*)pHitEntity;

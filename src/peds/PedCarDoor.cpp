@@ -398,14 +398,26 @@ IsPassengerToBeLeftAlone(CPed *ped, CVehicle *veh, CPed *rfPassenger)
 		veh->VehicleCreatedBy == MISSION_VEHICLE && ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER);
 }
 
+static bool
+IsPassengerAtDoor(CPed *ped, CVehicle *veh)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]
+		|| ped->m_vehDoor == CAR_DOOR_LR && veh->pPassengers[1]
+		|| ped->m_vehDoor == CAR_DOOR_RR && veh->pPassengers[2];
+}
+
+static bool
+CanUseLeftFrontInstead(CVehicle *veh, CVector *enterOffset)
+{
+	return (veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset);
+}
+
 void
 CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 {
 	CVector *enterOffset = nil;
 	if (m_vehDoor == CAR_DOOR_LF && veh->pDriver
-		|| m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]
-		|| m_vehDoor == CAR_DOOR_LR && veh->pPassengers[1]
-		|| m_vehDoor == CAR_DOOR_RR && veh->pPassengers[2])
+		|| IsPassengerAtDoor(this, veh))
 	{
 		enterOffset = &vecPedQuickDraggedOutCarAnimOffset;
 	}
@@ -430,7 +442,7 @@ CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 			CPed *rfPassenger = veh->pPassengers[0];
 			if (IsPassengerToBeLeftAlone(this, veh, rfPassenger)
 					&& veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)
-				|| (veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)) {
+				|| CanUseLeftFrontInstead(veh, enterOffset)) {
 
 				m_vehDoor = CAR_DOOR_LF;
 				posToOpen = lfPos;
@@ -657,10 +669,16 @@ CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatP
 	return vehDoorPos - vehDoorOffset;
 }
 
+static bool
+CannotSeekBoat(CPed *ped, CVehicle *boat)
+{
+	return ped->m_nPedState == PED_SEEK_IN_BOAT || boat->pDriver;
+}
+
 void
 CPed::SetSeekBoatPosition(CVehicle *boat)
 {
-	if (m_nPedState == PED_SEEK_IN_BOAT || boat->pDriver
+	if (CannotSeekBoat(this, boat)
 #if defined VC_PED_PORTS || defined FIX_BUGS
 		|| !IsPedInControl()
 #endif

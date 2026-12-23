@@ -46,6 +46,20 @@ CWeaponInfo::Initialise(void)
 	debug("CWeaponInfo ready\n");
 }
 
+static void
+SetSecondAnim(int weaponType, char *animToPlay, char *anim2ToPlay, AnimationId &animId)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, animToPlay);
+	animId = static_cast<AnimationId>(animAssoc->animId);
+
+	if (strcmp(anim2ToPlay, "null") != 0) {
+		animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, anim2ToPlay);
+		aWeaponInfo[weaponType].m_Anim2ToPlay = (AnimationId) animAssoc->animId;
+	}
+}
+
 void
 CWeaponInfo::LoadWeaponData(void)
 {
@@ -57,7 +71,6 @@ CWeaponInfo::LoadWeaponData(void)
 	char line[256], weaponName[32], fireType[32];
 	char animToPlay[32], anim2ToPlay[32];
 
-	CAnimBlendAssociation *animAssoc;
 	AnimationId animId;
 
 	size_t bp, buflen;
@@ -128,13 +141,7 @@ CWeaponInfo::LoadWeaponData(void)
 
 		weaponType = FindWeaponType(weaponName);
 
-		animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, animToPlay);
-		animId = static_cast<AnimationId>(animAssoc->animId);
-
-		if (strcmp(anim2ToPlay, "null") != 0) {
-			animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, anim2ToPlay);
-			aWeaponInfo[weaponType].m_Anim2ToPlay = (AnimationId) animAssoc->animId;
-		}
+		SetSecondAnim(weaponType, animToPlay, anim2ToPlay, animId);
 
 		CVector vecFireOffset(fireOffsetX, fireOffsetY, fireOffsetZ);
 

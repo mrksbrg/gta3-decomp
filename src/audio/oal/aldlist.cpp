@@ -41,6 +41,42 @@ ReadEAXVersions(ALDEVICEINFO &ALDeviceInfo)
 		ALDeviceInfo.Extensions |= ADEXT_EAX5;
 }
 
+static void
+ReadDistanceExtensions(ALDEVICEINFO &ALDeviceInfo)
+{
+	if (alIsExtensionPresent("AL_EXT_OFFSET") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_OFFSET;
+
+	if (alIsExtensionPresent("AL_EXT_LINEAR_DISTANCE") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_LINEAR_DISTANCE;
+	if (alIsExtensionPresent("AL_EXT_EXPONENT_DISTANCE") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_EXPONENT_DISTANCE;
+}
+
+static void
+ReadVersionAndContextExtensions(ALDEVICEINFO &ALDeviceInfo, ALCdevice *device)
+{
+	alcGetIntegerv(device, ALC_MAJOR_VERSION, sizeof(int), &ALDeviceInfo.iMajorVersion);
+	alcGetIntegerv(device, ALC_MINOR_VERSION, sizeof(int), &ALDeviceInfo.iMinorVersion);
+
+	// Check for ALC Extensions
+	if (alcIsExtensionPresent(device, "ALC_EXT_CAPTURE") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_CAPTURE;
+	if (alcIsExtensionPresent(device, "ALC_EXT_EFX") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_EFX;
+}
+
+static void
+ReadSoundExtensions(ALDEVICEINFO &ALDeviceInfo)
+{
+	ReadDistanceExtensions(ALDeviceInfo);
+
+	ReadEAXVersions(ALDeviceInfo);
+
+	if (alIsExtensionPresent("EAX-RAM") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EAX_RAM;
+}
+
 ALDeviceList::ALDeviceList()
 {
 	char *devices;
@@ -74,28 +110,10 @@ ALDeviceList::ALDeviceList()
 						ALDEVICEINFO &ALDeviceInfo = aDeviceInfo[nNumOfDevices++];
 						ALDeviceInfo.bSelected = true;
 						ALDeviceInfo.SetName(actualDeviceName);
-						alcGetIntegerv(device, ALC_MAJOR_VERSION, sizeof(int), &ALDeviceInfo.iMajorVersion);
-						alcGetIntegerv(device, ALC_MINOR_VERSION, sizeof(int), &ALDeviceInfo.iMinorVersion);
-
-						// Check for ALC Extensions
-						if (alcIsExtensionPresent(device, "ALC_EXT_CAPTURE") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_CAPTURE;
-						if (alcIsExtensionPresent(device, "ALC_EXT_EFX") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_EFX;
+						ReadVersionAndContextExtensions(ALDeviceInfo, device);
 
 						// Check for AL Extensions
-						if (alIsExtensionPresent("AL_EXT_OFFSET") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_OFFSET;
-
-						if (alIsExtensionPresent("AL_EXT_LINEAR_DISTANCE") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_LINEAR_DISTANCE;
-						if (alIsExtensionPresent("AL_EXT_EXPONENT_DISTANCE") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_EXPONENT_DISTANCE;
-						
-						ReadEAXVersions(ALDeviceInfo);
-
-						if (alIsExtensionPresent("EAX-RAM") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EAX_RAM;
+						ReadSoundExtensions(ALDeviceInfo);
 
 						// Get Source Count
 						ALDeviceInfo.uiSourceCount = GetMaxNumSources();
@@ -251,18 +269,25 @@ void ALDeviceList::ResetFilters()
 	filterIndex = 0;
 }
 
+static int
+FindSelectedDevice(ALDeviceList *list, ALDEVICEINFO *devices, unsigned int first)
+{
+	unsigned int i;
+
+	for (i = first; i < list->GetNumDevices(); i++) {
+		if (devices[i].bSelected == true) {
+			break;
+		}
+	}
+	return i;
+}
+
 /*
  * Gets index of first filtered device
  */
 int ALDeviceList::GetFirstFilteredDevice()
 {
-	unsigned int i;
-
-	for (i = 0; i < GetNumDevices(); i++) {
-		if (aDeviceInfo[i].bSelected == true) {
-			break;
-		}
-	}
+	unsigned int i = FindSelectedDevice(this, aDeviceInfo, 0);
 	filterIndex = i + 1;
 	return i;
 }
@@ -272,13 +297,7 @@ int ALDeviceList::GetFirstFilteredDevice()
  */
 int ALDeviceList::GetNextFilteredDevice()
 {
-	unsigned int i;
-
-	for (i = filterIndex; i < GetNumDevices(); i++) {
-		if (aDeviceInfo[i].bSelected == true) {
-			break;
-		}
-	}
+	unsigned int i = FindSelectedDevice(this, aDeviceInfo, filterIndex);
 	filterIndex = i + 1;
 	return i;
 }

@@ -198,7 +198,8 @@ every function and variable of the original must be in the resulting files exact
 same machine code and initial value. Both sides are compiled without optimisation, because the
 optimiser copies functions of the same file into each other. So a function may be in another file
 than its callers. A moved global with a constructor is refused if the constructor uses other globals
-or if other files use it before main, because the linker decides the order of files. On a Mac this check is left pending
+or if other files use it before main, because the linker decides the order of files. (A call at
+start-up through an address stored in a variable would escape this.) On a Mac this check is left pending
 for the computer that replays. `python tools/refactoring/identical.py range --all COMMIT^..COMMIT`
 does it for any split.
 
@@ -239,7 +240,7 @@ static void RenderOneXLUSprite(const CSpriteQuad &quad, const CSpriteShade &shad
 
 The compiled code cannot stay the same, not even for a helper that is inlined. So this recipe
 needs more than others: **some harness run executes every changed line**, the function's as well
-as each caller's (`reach.py`), all changed functions are in `ready-functions.csv`, and the step
+as each caller's (`reach.py`), all changed functions are in `ready-functions.csv` or fulfil *Replayed lines*, and the step
 is sensitive (a caller has an exception, below): replayed at once, or pushed at once as pending where no replay runs. A call that no run reaches, or that this build switches off, means no.
 
 **Callers that no test protects.** Most callers are in files that were never mutation-tested.
@@ -266,7 +267,7 @@ is four corners), it calls the other one.
 - A table holds the literals exactly as they were.
 - The four arguments of Recipe A are the limit here too.
 
-Same evidence as Recipe A, without its exception for callers: every changed line executed, functions ready, a sensitive step.
+Same evidence as Recipe A, without its exception for callers: every changed line executed, functions ready or *Replayed lines*, a sensitive step.
 
 ---
 
@@ -286,9 +287,9 @@ Without `--defer-replay` it is part of the step.
 | --- | --- |
 | `scope` or `guard` fails | Revert: `git checkout -- <file>`. No exceptions. |
 | `score` not better | Revert. Next function, or try it as a series. |
-| `same` NOT PROVEN IDENTICAL | The function has no tests and the compiled code changed. Revert, or write the step another way. |
+| `same` NOT PROVEN IDENTICAL | The function has no tests and the compiled code changed. If `lines ok` follows, the step goes on as *Replayed lines*. Otherwise revert, or write it another way. |
 | `reach` FAIL | Recipes A and M only: no run executes the changed lines it lists, or a limit of the recipe is broken. Revert. |
-| `mutants` FAIL | Mutants were tested on these lines and none was killed: no test protects them. The step goes on only as *Identical code*. |
+| `mutants` FAIL | Mutants were tested on these lines and none was killed: no test protects them. The step goes on only as *Identical code* or *Replayed lines*. |
 | `mutants` SENSITIVE | Fewer than half were killed. Replay the batch right after this step. |
 | `build` fails | Fix the step, or revert. |
 | `replay` FAIL | Revert, and report run and frame. Do not work around it. |
@@ -355,6 +356,40 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
   `gate.py range` and `identical.py range` on a Windows computer check them and list the ones to
   revert.
 
+### Replayed lines
+
+If the compiled code does not stay identical, such a step is allowed when **runs execute every
+line it changes or adds**, and then passes all of them:
+
+```
+python tools/refactoring/replayed.py                       # only this check: which lines are not executed?
+```
+
+- `step.py` does it by itself, for all recipes but S, after *Identical code* was tried. It needs
+  only the coverage map, so it works on a Mac too, and there comes first.
+- **Every line** means every changed or removed line and every added one: in the function, in new
+  helpers and at the changed calls. One line that no run executes, or of which that is not
+  certain, and the step needs identical code.
+- **Earlier steps:** the coverage map belongs to the code before the campaign. The lines are
+  followed from there through every commit since, so an earlier step in the same function is no
+  obstacle. For an added line it has to follow from the lines around it: a line that only moved,
+  a statement before or after an executed one in the same block, a helper whose call is executed,
+  a guard's `return` that a run must have taken. **A named condition** counts where the same condition
+  stood before and the runs evaluated all its operands: `a || b` where no run gets to `b` needs
+  identical code, and of a condition over several lines each line counts by itself. The rules are in `replayed.py`. When they decide
+  nothing, the answer is no. Compared with a new measurement of the code of 2026-12-23 17:55, on 6,287
+  lines that the campaign had written: 4,043 called executed and right, none that no run executes
+  (one template could not be compared), and 825 executed lines that it could not tell.
+- The commit says `Evidence: replayed lines, N changed or added lines, ...` and `Replay: pending,
+  sensitive (replayed lines)`. `gate.py range` and `combine` then play all runs. It is not done before
+  they passed.
+- **Not covered:** two random-number calls in one expression, code that `#if` switches off, splits.
+- Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
+  and writes the count into the commit. Reread such a diff twice.
+- A file's 50% bar no longer closes it: its functions go by these two kinds of evidence.
+- **Limit:** a run that executes a line need not notice a fault in it. In November 2026 the replay
+  noticed 65% of the faults planted in code that it executes. This is weaker than identical code.
+
 ### Unprotected code
 
 No harness run executes about a third of the functions. Change them only as *Identical code*.
@@ -400,3 +435,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 15:15 | win | Verification loop: functions that no test protects may be changed in all files if the compiled code stays identical (*Identical code*). Before, they were closed. Decided by the project owner, 2026-12-23 15:15; passed on to this lane. | Trial on 319 existing steps: about half were identical, and both steps known to change behaviour (dac5aef8, 34b8b380) were not. |
 | 2026-12-23 15:58 | win | Recipes A (*Argument Structs*) and M (*Merge Near-Duplicates*). Decided by the project owner, 2026-12-23 15:58, only where replays run the function and every changed caller; passed on to this lane. Worked out from this codebase. | Drafts on `Sprite.cpp`: A alone 8.54 to 9.09 (11 functions, 28 calls in 8 other files), with M 9.68, and all 78 runs identical. `Curves.cpp` with A: 9.68 to 10.00, only compiled. The compiled code differed in every trial, also for an inlined helper. |
 | 2026-12-23 | win | Recipe A: a caller outside the ready list may change its call if every fault put into that call was noticed. | Callers of the pilot's functions are in files without mutation results, so the 50% bar can say nothing about them. A value in the wrong place is what can go wrong in a changed call, so that is what is tried. |
+| 2026-12-23 | win | *Replayed lines*: a function that no test is known to protect may also change where runs execute every changed and added line. | Decided by the project owner, 2026-12-23 17:53; passed on to this lane. Weaker than identical code: the replay noticed 65% of the faults planted in executed code. |
+| 2026-12-23 20:35 | win | 13 more runs, one seed each (91 in all): peds with objectives of scripts, groups, gangs, trains, explosions of every kind, aiming, the remote-controlled car. | They execute 3,547 more places in the code (44,592 to 48,139 of 79,873). The 78 runs before them stay identical with the new harness, each new one repeats exactly, and the full set takes about 3 minutes. |

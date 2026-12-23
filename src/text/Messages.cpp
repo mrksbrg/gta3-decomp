@@ -164,6 +164,17 @@ CMessages::Display()
 	CHud::SetMessage(outstr);
 }
 
+static void
+SetNoNumbers(tMessage &message)
+{
+	message.m_nNumber[0] = -1;
+	message.m_nNumber[1] = -1;
+	message.m_nNumber[2] = -1;
+	message.m_nNumber[3] = -1;
+	message.m_nNumber[4] = -1;
+	message.m_nNumber[5] = -1;
+}
+
 void
 CMessages::AddMessage(wchar *msg, uint32 time, uint16 flag)
 {
@@ -212,12 +223,7 @@ CMessages::AddMessageJumpQ(wchar *msg, uint32 time, uint16 flag)
 	BriefMessages[0].m_nFlag = flag;
 	BriefMessages[0].m_nTime = time;
 	BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BriefMessages[0].m_nNumber[0] = -1;
-	BriefMessages[0].m_nNumber[1] = -1;
-	BriefMessages[0].m_nNumber[2] = -1;
-	BriefMessages[0].m_nNumber[3] = -1;
-	BriefMessages[0].m_nNumber[4] = -1;
-	BriefMessages[0].m_nNumber[5] = -1;
+	SetNoNumbers(BriefMessages[0]);
 	BriefMessages[0].m_pString = nil;
 	AddToPreviousBriefArray(msg, -1, -1, -1, -1, -1, -1, 0);
 }
@@ -300,12 +306,7 @@ CMessages::AddBigMessage(wchar *msg, uint32 time, uint16 style)
 	BIGMessages[style].m_Stack[0].m_nFlag = 0;
 	BIGMessages[style].m_Stack[0].m_nTime = time;
 	BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BIGMessages[style].m_Stack[0].m_nNumber[0] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[1] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[2] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[3] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[4] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[5] = -1;
+	SetNoNumbers(BIGMessages[style].m_Stack[0]);
 	BIGMessages[style].m_Stack[0].m_pString = nil;
 }
 void
@@ -347,19 +348,31 @@ MovePreviousBriefs(int32 i)
 	}
 }
 
+static bool
+HasSameFirstNumbers(int32 n1, int32 n2, int32 n3, int32 i)
+{
+	return CMessages::PreviousBriefs[i].m_nNumber[0] == n1
+		&& CMessages::PreviousBriefs[i].m_nNumber[1] == n2
+		&& CMessages::PreviousBriefs[i].m_nNumber[2] == n3;
+}
+
+static bool
+HasSameTextAndLastNumber(wchar *text, int32 n6, wchar *string, int32 i)
+{
+	return CMessages::PreviousBriefs[i].m_nNumber[5] == n6
+		&& CMessages::PreviousBriefs[i].m_pText == text
+		&& CMessages::PreviousBriefs[i].m_pString == string;
+}
+
 void
 CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *string)
 {
 	int32 i = 0;
 	for (i = 0; i < NUMPREVIOUSBRIEFS && PreviousBriefs[i].m_pText != nil; i++) {
-		if (PreviousBriefs[i].m_nNumber[0] == n1
-			&& PreviousBriefs[i].m_nNumber[1] == n2
-			&& PreviousBriefs[i].m_nNumber[2] == n3
+		if (HasSameFirstNumbers(n1, n2, n3, i)
 			&& PreviousBriefs[i].m_nNumber[3] == n4
 			&& PreviousBriefs[i].m_nNumber[4] == n5
-			&& PreviousBriefs[i].m_nNumber[5] == n6
-			&& PreviousBriefs[i].m_pText == text
-			&& PreviousBriefs[i].m_pString == string)
+			&& HasSameTextAndLastNumber(text, n6, string, i))
 			return;
 	}
 
@@ -663,14 +676,20 @@ CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, int32
 	BIGMessages[style].m_Stack[i].m_pString = nil;
 }
 
+static void
+FormatTextWithString(wchar *outstr, wchar *text, wchar *str)
+{
+	CMessages::WideStringCopy(outstr, text, 256);
+	CMessages::InsertStringInString(outstr, str);
+	CMessages::InsertPlayerControlKeysInString(outstr);
+	CMessages::GetWideStringLength(outstr);
+}
+
 void
 CMessages::AddMessageWithString(wchar *text, uint32 time, uint16 flag, wchar *str)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, text, 256);
-	InsertStringInString(outstr, str);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithString(outstr, text, str);
 
 	int32 i = 0;
 	while (i < NUMBRIEFMESSAGES && BriefMessages[i].m_pText != nil)
@@ -705,10 +724,7 @@ void
 CMessages::AddMessageJumpQWithString(wchar *text, uint32 time, uint16 flag, wchar *str)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, text, 256);
-	InsertStringInString(outstr, str);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithString(outstr, text, str);
 
 	BriefMessages[0].m_pText = text;
 	BriefMessages[0].m_nFlag = flag;
