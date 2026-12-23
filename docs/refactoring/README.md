@@ -27,6 +27,8 @@ version. All files were scored again
 
 `backlog.csv` lists the tasks, worst first within a phase. Its *owner* column says which
 lane may change a file. `python tools/refactoring/backlog.py status` measures progress.
+Files made by Recipe S need no row: `backlog.py` and `step.py` find them through
+`splits.csv` and give them the owner of the original (G005a, G005b, ...).
 
 ## Working in parallel
 

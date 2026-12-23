@@ -70,6 +70,28 @@ def load():
         return list(csv.DictReader(f))
 
 
+def with_splits(tasks):
+    """The tasks and one more for every file that Recipe S split off (splits.csv): G005a, G005b,
+    with the owner, phase and baseline of the original, which hands over its lines. They are
+    worked out every time, so that no lane has to write into backlog.csv."""
+    import splits
+    of, out, count = {t["file"]: t for t in tasks}, [], collections.Counter()
+    extra = collections.defaultdict(list)
+    for new in splits.load():
+        t, path = of.get(splits.root(new)), os.path.join(machine.REPO, new)
+        if not t or new in of or not os.path.exists(path):
+            continue
+        with open(path, "rb") as f:
+            loc = sum(1 for _ in f)
+        k = count[t["task"]]
+        count[t["task"]] += 1
+        extra[t["file"]].append(dict(t, task=t["task"] + chr(97 + k), file=new, loc=str(loc)))
+    for t in tasks:
+        moved = sum(int(e["loc"]) for e in extra[t["file"]])
+        out += [dict(t, loc=str(max(1, int(t["loc"]) - moved)))] + extra[t["file"]]
+    return out
+
+
 def deal(lanes, phases):
     """Gives every lane about the same number of lines, in each phase, so that all lanes can
     work on the same phase at once. A file with commits since the base keeps its owner.
@@ -98,7 +120,7 @@ def deal(lanes, phases):
 def show(key):
     import covmap
     from score import Scorer, fmt
-    t = next((r for r in load() if key in (r["task"], r["file"])), None)
+    t = next((r for r in with_splits(load()) if key in (r["task"], r["file"])), None)
     if not t:
         raise SystemExit("no such task: " + key)
     s = Scorer()
@@ -124,7 +146,7 @@ def status():
     from score import Scorer
     s, g = Scorer(), collections.defaultdict(lambda: [0, 0, 0, 0.0, 0.0])
     try:
-        for t in load():
+        for t in with_splits(load()):
             now = s.score_file(t["file"]) if os.path.exists(os.path.join(machine.REPO, t["file"])) else None
             e = g[(t["phase"], t["owner"])]
             loc = int(t["loc"])
