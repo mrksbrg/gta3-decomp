@@ -2048,6 +2048,21 @@ void CGarage::TidyUpGarage()
 	}
 }
 
+static bool
+IsAnyPartOutside(CGarage *garage, CColModel *pColModel, CVehicle *pVehicle, bool bRemove)
+{
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		if (pos.x + radius < garage->m_fX1 || pos.x - radius > garage->m_fX2 ||
+			pos.y + radius < garage->m_fY1 || pos.y - radius > garage->m_fY2 ||
+			pos.z + radius < garage->m_fZ1 || pos.z - radius > garage->m_fZ2) {
+			bRemove = true;
+		}
+	}
+	return bRemove;
+}
+
 void CGarage::TidyUpGarageClose()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -2064,15 +2079,7 @@ void CGarage::TidyUpGarageClose()
 		bool bRemove = false;
 		if (m_eGarageState != GS_FULLYCLOSED) {
 			CColModel* pColModel = pVehicle->GetColModel();
-			for (int i = 0; i < pColModel->numSpheres; i++) {
-				CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-				float radius = pColModel->spheres[i].radius;
-				if (pos.x + radius < m_fX1 || pos.x - radius > m_fX2 ||
-					pos.y + radius < m_fY1 || pos.y - radius > m_fY2 ||
-					pos.z + radius < m_fZ1 || pos.z - radius > m_fZ2) {
-					bRemove = true;
-				}
-			}
+			bRemove = IsAnyPartOutside(this, pColModel, pVehicle, bRemove);
 		}
 		else
 			bRemove = true;
