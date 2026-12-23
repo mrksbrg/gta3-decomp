@@ -492,6 +492,14 @@ TurnBetaBehindPlayer(CCam *cam, CVector &TargetCoors, float TargetOrientation)
 	return OriginalBeta;
 }
 
+static void
+MeasureObscuredFromAngle(CCam *cam, float AngleToGoTo, const CVector &PlayerPos, float RotationDist)
+{
+	CVector RotatedSource = PlayerPos + CVector(Cos(cam->Beta - AngleToGoTo), Sin(cam->Beta - AngleToGoTo), 0.0f) * RotationDist;
+
+	MeasureObscuredFraction(cam, PlayerPos, RotatedSource);
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -630,9 +638,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		CVector PlayerPos = FindPlayerPed()->GetPosition();
 		float RotationDist = (AngleToGoTo == Center ? CenterDist : LateralDist) * RealGroundDist;
 		// What's going on here? - AngleToGoTo?
-		CVector RotatedSource = PlayerPos + CVector(Cos(Beta - AngleToGoTo), Sin(Beta - AngleToGoTo), 0.0f) * RotationDist;
-
-		MeasureObscuredFraction(this, PlayerPos, RotatedSource);
+		MeasureObscuredFromAngle(this, AngleToGoTo, PlayerPos, RotationDist);
 	}
 	LimitObscuredFraction(this);
 
