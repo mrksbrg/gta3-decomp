@@ -372,6 +372,18 @@ FindForwardSpeed(CVehicle *veh)
 	return DotProduct(veh->m_vecMoveSpeed, veh->GetForward());
 }
 
+static void
+ProcessCar(cAudioManager *audio, cVehicleParams &params)
+{
+	audio->UpdateGasPedalAudio((CAutomobile *)params.m_pVehicle);
+	if (params.m_nIndex == RCBANDIT)
+		audio->ProcessModelCarEngine(params);
+	else
+		ProcessFullSizeCar(audio, params);
+	audio->ProcessVehicleOneShots(params);
+	((CAutomobile *)params.m_pVehicle)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
+}
+
 void
 cAudioManager::ProcessVehicle(CVehicle *veh)
 {
@@ -386,13 +398,7 @@ cAudioManager::ProcessVehicle(CVehicle *veh)
 	params.m_fVelocityChange = FindForwardSpeed(veh);
 	switch (params.m_pVehicle->m_vehType) {
 	case VEHICLE_TYPE_CAR:
-		UpdateGasPedalAudio((CAutomobile *)veh);
-		if (params.m_nIndex == RCBANDIT)
-			ProcessModelCarEngine(params);
-		else
-			ProcessFullSizeCar(this, params);
-		ProcessVehicleOneShots(params);
-		((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
+		ProcessCar(this, params);
 		break;
 	case VEHICLE_TYPE_BOAT:
 		ProcessBoatEngine(params);
