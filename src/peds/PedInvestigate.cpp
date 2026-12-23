@@ -44,6 +44,15 @@ CPed::SetInvestigateEvent(eEventType event, CVector2D pos, float distanceToCount
 
 }
 
+static void
+FadeOutAnim(CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc) {
+		animAssoc->blendDelta = -8.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -196,10 +205,7 @@ CPed::InvestigateEvent(void)
 								ClearInvestigateEvent();
 							} else {
 								animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_XPRESS_SCRATCH);
-								if (animAssoc) {
-									animAssoc->blendDelta = -8.0f;
-									animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-								}
+								FadeOutAnim(animAssoc);
 								ClearInvestigateEvent();
 							}
 						}

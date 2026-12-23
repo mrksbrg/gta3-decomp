@@ -866,3 +866,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::FightStrike,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
