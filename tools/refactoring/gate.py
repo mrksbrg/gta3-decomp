@@ -448,6 +448,7 @@ def announce(lane, line):
     if ROUNDS not in text:
         first, rest = text.split("\n", 1)
         text = first + "\n\n" + ROUNDS + "\n" + rest.lstrip("\n")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     text = text.replace(ROUNDS, ROUNDS + "- %s %s\n" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), line), 1)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
@@ -541,7 +542,7 @@ def merge_in(worktree, commit):
     if git("merge", "--no-edit", "--quiet", commit).returncode == 0:
         return []
     files = git("diff", "--name-only", "--diff-filter=U").stdout.split()
-    game = [f for f in files if f.startswith("src/")]
+    game = [f for f in files if f.startswith("src/") and f not in HARNESS]  # play() takes the newest harness
     if game or not files:
         git("merge", "--abort")
         return game or ["(git refused the merge)"]
@@ -561,7 +562,7 @@ def merge_in(worktree, commit):
 
 
 def combine(branches, worktree, shared=SHARED, texts_only=False):
-    """Replays the waiting work of several lanes at once: merged with master and the shared branch, one
+    """Replays the waiting work of several lanes at once: merged with master, with the harness of the shared branch, one
     build, all runs. Only when that fails, each lane is replayed alone and searched. The merge
     is never pushed. Writes the replay log and <lane>-results.md."""
     need_replay()
@@ -602,11 +603,16 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         main = guard.git("rev-parse", "--verify", "--quiet", MAIN)
         if os.path.exists(os.path.join(worktree, ".git")):  # a search leaves the newest harness there; the folder is the tool's own
             subprocess.run(["git", "reset", "--hard", "--quiet"], cwd=worktree, check=True)
+        # the shared branch may hold refactored files of another lane, which are no part of this check
         prepare_worktree(worktree, (main or guard.git("rev-parse", shared)).strip())
-        if main and merge_in(worktree, guard.git("rev-parse", shared).strip()):
-            raise RuntimeError("%s and %s do not merge: a conflict in game code, or files left in %s" % (MAIN, shared, worktree))
+
+    def newest_harness():
+        words = (guard.git("ls-tree", "--name-only", shared, "--", *HARNESS) or "").split()
+        if words:  # the runs may need some that the lane has not merged yet
+            subprocess.run(["git", "checkout", "--quiet", shared, "--"] + words, cwd=worktree, check=True)
 
     def play(runs, changes):
+        newest_harness()
         ok, errors, _ = machine.build(worktree, regenerate=True)
         if not ok:
             return "BUILD", errors[:3]
@@ -645,15 +651,15 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         if v == "ERROR":
             return 2
         if v == "PASS":
-            for b in together:
-                passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
-                    lanes[o]["tip"][:10] for o in together if o != b) or "the shared branch only"))
             if len(together) > 1:
                 master = (guard.git("rev-parse", "--verify", "--quiet", MAIN) or "?").strip()
                 all_of_them = " and ".join("%s at %s" % (re.sub("^origin/", "", b), lanes[b]["tip"][:10]) for b in together)
                 for b in together:
                     announce(lanes[b]["lane"], "PASSED: %s, merged together with master %s, %d of %d" % (
                         all_of_them, master[:10], len(everything), len(everything)))
+            for b in together:
+                passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
+                    lanes[o]["tip"][:10] for o in together if o != b) or "master only"))
         else:
             alone = together + alone
             single = (v, failing) if len(together) == 1 else None  # it was alone already
@@ -662,23 +668,20 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         l = lanes[b]
         start()
         if merge_in(worktree, l["tip"]):
-            print("CONFLICT %s with the shared branch: its lane must merge that first" % b)
-            announce(l["lane"], "NOT TESTED: %s at %s conflicts with master or campaign/win-01, merge them first" % (re.sub("^origin/", "", b), l["tip"]))
+            print("CONFLICT %s with master: its lane must merge that first" % b)
+            announce(l["lane"], "NOT TESTED: %s at %s conflicts with master, merge it first" % (re.sub("^origin/", "", b), l["tip"]))
             bad.append(b)
             continue
         v, failing = single if single and b == together[0] else play(everything, [l["tip"]])
         if v == "ERROR":
             return 2
         if v == "PASS":
-            passed(b, "all %d runs, merged with the shared branch only" % len(everything))
+            passed(b, "all %d runs, merged with master only" % len(everything))
             continue
         runs = [r[0] for r in failing] if v == "FAIL" else []
 
         def good(c):
             subprocess.run(["git", "checkout", "--detach", "--force", "--quiet", c], cwd=worktree, check=True)
-            words = (guard.git("ls-tree", "--name-only", shared, "--", *HARNESS) or "").split()
-            if words:  # the runs may need some that the lane has not merged yet
-                subprocess.run(["git", "checkout", "--quiet", shared, "--"] + words, cwd=worktree, check=True)
             return play(runs, [c])[0] in ("PASS", "UNPROTECTED")
         fresh = not_passed(l["commits"], l["tip"], shared)
         suspects = [x for x in l["commits"] if x in l["refused"]]  # their compiled code differs: look there first
@@ -696,7 +699,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             lanes[b] = dict(l, tip=earlier[-1], commits=earlier)
             start()
             if not merge_in(worktree, earlier[-1]) and play(everything, [earlier[-1]])[0] == "PASS":
-                passed(b, "all %d runs, merged with the shared branch only, without what follows" % len(everything))
+                passed(b, "all %d runs, merged with master only, without what follows" % len(everything))
     if alone and not found and set(together) & set(alone):
         print("FAIL only together: each lane passes alone, so two of them do not fit together")
         bad.append("together")
