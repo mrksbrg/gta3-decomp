@@ -81,7 +81,8 @@ MemoryMgrCalloc(size_t num, size_t size)
 #else
 	void *mem = calloc(num, size);
 #endif
-	RaiseMemoryTop(mem, size);
+	if((uint8*)mem + size  > pMemoryTop)
+		pMemoryTop = (uint8*)mem + size ;
 #ifdef FIX_BUGS
 	memset(mem, 0, num*size);
 #endif
