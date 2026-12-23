@@ -321,6 +321,21 @@ void CHud::SetVehicleName(wchar *name)
 	m_pVehicleName = name;
 }
 
+static void
+SlidePagerIn(void)
+{
+	if (PagerXOffset > 0.0f) {
+		float fStep = PagerXOffset * 0.1f;
+		if (fStep > 10.0f)
+			fStep = 10.0f;
+		PagerXOffset -= fStep * CTimer::GetTimeStep();
+	}
+	if (!PagerSoundPlayed) {
+		DMAudio.PlayFrontEndSound(SOUND_PAGER, 0);
+		PagerSoundPlayed = 1;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1021,16 +1036,7 @@ void CHud::Draw()
 				PagerXOffset = 150.0f;
 			}
 			if (PagerOn == 1) {
-				if (PagerXOffset > 0.0f) {
-					float fStep = PagerXOffset * 0.1f;
-					if (fStep > 10.0f)
-						fStep = 10.0f;
-					PagerXOffset -= fStep * CTimer::GetTimeStep();
-				}
-				if (!PagerSoundPlayed) {
-					DMAudio.PlayFrontEndSound(SOUND_PAGER, 0);
-					PagerSoundPlayed = 1;
-				}
+				SlidePagerIn();
 			}
 			else if (PagerOn == 2) {
 				float fStep = PagerXOffset * 0.1f;
