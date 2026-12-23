@@ -59,6 +59,18 @@ CCam::Process_BehindCar(const CVector &CameraTarget, float TargetOrientation, fl
 	GetVectorsReadyForRW();
 }
 
+static bool
+IsOffRoadSurface(const CColPoint &colpoint)
+{
+	return colpoint.surfaceB != SURFACE_TARMAC &&
+	   colpoint.surfaceB != SURFACE_GRASS &&
+	   colpoint.surfaceB != SURFACE_GRAVEL &&
+	   colpoint.surfaceB != SURFACE_MUD_DRY &&
+	   colpoint.surfaceB != SURFACE_PAVEMENT &&
+	   colpoint.surfaceB != SURFACE_THICK_METAL_PLATE &&
+	   colpoint.surfaceB != SURFACE_STEEP_CLIFF;
+}
+
 void
 CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 {
@@ -129,13 +141,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 	else
 		WellBufferMe(TargetZOffSet, &RoadHeightFix, &RoadHeightFixSpeed, 0.27f, 0.1f, false);
 
-	if(colpoint.surfaceB != SURFACE_TARMAC &&
-	   colpoint.surfaceB != SURFACE_GRASS &&
-	   colpoint.surfaceB != SURFACE_GRAVEL &&
-	   colpoint.surfaceB != SURFACE_MUD_DRY &&
-	   colpoint.surfaceB != SURFACE_PAVEMENT &&
-	   colpoint.surfaceB != SURFACE_THICK_METAL_PLATE &&
-	   colpoint.surfaceB != SURFACE_STEEP_CLIFF &&
+	if(IsOffRoadSurface(colpoint) &&
 	   RoadHeightFix > 1.4f)
 		RoadHeightFix = 1.4f;
 
