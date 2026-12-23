@@ -1702,6 +1702,25 @@ RenderParticle2D(CParticle *particle)
 	}
 }
 
+static void
+SetParticleBlendState(tParticleSystemData *psystem)
+{
+	if ( psystem->Flags & DRAW_OPAQUE )
+	{
+		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+	}
+	else
+	{
+		if ( psystem->Flags & DRAW_DARK )
+			RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+		else
+			RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+
+		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+	}
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -1745,20 +1764,7 @@ void CParticle::Render()
 			{
 				CSprite::FlushSpriteBuffer();
 				
-				if ( psystem->Flags & DRAW_OPAQUE )
-				{
-					RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-					RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-				}
-				else
-				{
-					if ( psystem->Flags & DRAW_DARK )
-						RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-					else
-						RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-	
-					RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-				}
+				SetParticleBlendState(psystem);
 
 				flags = psystem->Flags;
 			}
