@@ -100,6 +100,12 @@ CanCatchFire(CPed *nearPed, CShotInfo &shot, float radius)
 	return nearPed->IsPedInControl() && (nearPed->GetPosition() - shot.m_startPos).MagnitudeSqr() < radius && !nearPed->bFireProof;
 }
 
+static bool
+IsSourcePedGone(CShotInfo &shot)
+{
+	return shot.m_sourceEntity && shot.m_sourceEntity->IsPed() && !((CPed*)shot.m_sourceEntity)->IsPointerValid();
+}
+
 void
 CShotInfo::Update()
 {
@@ -109,7 +115,7 @@ CShotInfo::Update()
 #endif
 	for (int slot = 0; slot < ARRAY_SIZE(gaShotInfo); slot++) {
 		CShotInfo &shot = gaShotInfo[slot];
-		if (shot.m_sourceEntity && shot.m_sourceEntity->IsPed() && !((CPed*)shot.m_sourceEntity)->IsPointerValid())
+		if (IsSourcePedGone(shot))
 			shot.m_sourceEntity = nil;
 
 		if (!shot.m_inUse)

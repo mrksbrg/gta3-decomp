@@ -39,3 +39,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/ColModel.cpp: None differs
 2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
