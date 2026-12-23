@@ -378,6 +378,19 @@ CCutsceneMgr::DeleteCutsceneData(void)
 	CTimer::Update();
 }
 
+static bool
+IsSkipJustPressed(void)
+{
+	return CPad::GetPad(0)->GetCrossJustDown()
+		|| (CGame::playingIntro && CPad::GetPad(0)->GetStartJustDown())
+#ifdef GTA_PC_CONTROLS
+		|| CPad::GetPad(0)->GetLeftMouseJustDown()
+		|| CPad::GetPad(0)->GetEnterJustDown()
+		|| CPad::GetPad(0)->GetCharJustDown(' ')
+#endif
+		;
+}
+
 void
 CCutsceneMgr::Update(void)
 {
@@ -411,14 +424,7 @@ CCutsceneMgr::Update(void)
 
 	ms_cutsceneTimer += CTimer::GetTimeStepNonClippedInSeconds();
 	if (CGeneral::faststricmp(ms_cutsceneName, "end") && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FLYBY && ms_cutsceneLoadStatus == CUTSCENE_LOADING_0) {
-		if (CPad::GetPad(0)->GetCrossJustDown()
-			|| (CGame::playingIntro && CPad::GetPad(0)->GetStartJustDown())
-#ifdef GTA_PC_CONTROLS
-			|| CPad::GetPad(0)->GetLeftMouseJustDown()
-			|| CPad::GetPad(0)->GetEnterJustDown()
-			|| CPad::GetPad(0)->GetCharJustDown(' ')
-#endif
-		)
+		if (IsSkipJustPressed())
 			FinishCutscene();
 	}
 }
