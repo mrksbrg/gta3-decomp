@@ -204,38 +204,38 @@ CPointLights::RenderFogEffect(void)
 					float dot = dx*aLights[i].dir.x + dy*aLights[i].dir.y;
 					float distsq = sq(dx) + sq(dy);
 					float linedistsq = distsq - sq(dot);
-					if(IsInFogBeam(dot, linedistsq)){
-						CVector fogcoors(xi, yi, aLights[i].coors.z + 10.0f);
-						if(CWorld::ProcessVerticalLine(fogcoors, fogcoors.z - 20.0f,
-								point, entity, true, false, false, false, true, false, nil)){
-							// Now same check again in xyz
-							fogcoors.z = point.point.z + 1.3f;
-							// actually we don't have to recalculate x and y, but the game does it that way
-							dx = xi - aLights[i].coors.x;
-							dy = yi - aLights[i].coors.y;
-							float dz = fogcoors.z - aLights[i].coors.z;
-							dot = dx*aLights[i].dir.x + dy*aLights[i].dir.y + dz*aLights[i].dir.z;
-							distsq = sq(dx) + sq(dy) + sq(dz);
-							linedistsq = distsq - sq(dot);
-							if(IsInFogBeam(dot, linedistsq)){
-								float intensity = 158.0f * fogginess;
-								// more intensity the smaller the angle
-								intensity *= dot/Sqrt(distsq);
-								// more intensity the closer to light source
-								intensity *= 1.0f - sq(dot/FOG_AREA_LENGTH);
-								// more intensity the closer to line
-								intensity *= 1.0f - sq(Sqrt(linedistsq) / FOG_AREA_WIDTH);
+					if(!IsInFogBeam(dot, linedistsq))
+						continue;
+					CVector fogcoors(xi, yi, aLights[i].coors.z + 10.0f);
+					if(!CWorld::ProcessVerticalLine(fogcoors, fogcoors.z - 20.0f,
+							point, entity, true, false, false, false, true, false, nil))
+						continue;
+					// Now same check again in xyz
+					fogcoors.z = point.point.z + 1.3f;
+					// actually we don't have to recalculate x and y, but the game does it that way
+					dx = xi - aLights[i].coors.x;
+					dy = yi - aLights[i].coors.y;
+					float dz = fogcoors.z - aLights[i].coors.z;
+					dot = dx*aLights[i].dir.x + dy*aLights[i].dir.y + dz*aLights[i].dir.z;
+					distsq = sq(dx) + sq(dy) + sq(dz);
+					linedistsq = distsq - sq(dot);
+					if(!IsInFogBeam(dot, linedistsq))
+						continue;
+					float intensity = 158.0f * fogginess;
+					// more intensity the smaller the angle
+					intensity *= dot/Sqrt(distsq);
+					// more intensity the closer to light source
+					intensity *= 1.0f - sq(dot/FOG_AREA_LENGTH);
+					// more intensity the closer to line
+					intensity *= 1.0f - sq(Sqrt(linedistsq) / FOG_AREA_WIDTH);
 
-								if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
-									float rotation = (CTimer::GetTimeInMilliseconds()&0x1FFF) * 2*3.14f / 0x2000;
-									float size = FogSizes[r>>1];
-									CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
-										spritew * size, spriteh * size,
-										aLights[i].red * intensity, aLights[i].green * intensity, aLights[i].blue * intensity,
-										intensity, 1/spriteCoors.z, rotation, 255);
-								}
-							}
-						}
+					if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
+						float rotation = (CTimer::GetTimeInMilliseconds()&0x1FFF) * 2*3.14f / 0x2000;
+						float size = FogSizes[r>>1];
+						CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
+							spritew * size, spriteh * size,
+							aLights[i].red * intensity, aLights[i].green * intensity, aLights[i].blue * intensity,
+							intensity, 1/spriteCoors.z, rotation, 255);
 					}
 				}
 			}
@@ -259,31 +259,31 @@ CPointLights::RenderFogEffect(void)
 						float dx = xi - aLights[i].coors.x;
 						float dy = yi - aLights[i].coors.y;
 						float lightdist = Sqrt(sq(dx) + sq(dy));
-						if(lightdist < FOG_AREA_RADIUS){
-							dx = xi - TheCamera.GetPosition().x;
-							dy = yi - TheCamera.GetPosition().y;
-							float camdist = Sqrt(sq(dx) + sq(dy));
-							if(camdist < MAX_DIST){
-								float intensity;
-								// distance fade
-								if(camdist < MAX_DIST/2)
-									intensity = 1.0f;
-								else
-									intensity = 1.0f - (camdist - MAX_DIST/2) / (MAX_DIST/2);
-								intensity *= 132.0f * fogginess;
-								// more intensity the closer to light source
-								intensity *= 1.0f - sq(lightdist / FOG_AREA_RADIUS);
+						if(!(lightdist < FOG_AREA_RADIUS))
+							continue;
+						dx = xi - TheCamera.GetPosition().x;
+						dy = yi - TheCamera.GetPosition().y;
+						float camdist = Sqrt(sq(dx) + sq(dy));
+						if(!(camdist < MAX_DIST))
+							continue;
+						float intensity;
+						// distance fade
+						if(camdist < MAX_DIST/2)
+							intensity = 1.0f;
+						else
+							intensity = 1.0f - (camdist - MAX_DIST/2) / (MAX_DIST/2);
+						intensity *= 132.0f * fogginess;
+						// more intensity the closer to light source
+						intensity *= 1.0f - sq(lightdist / FOG_AREA_RADIUS);
 
-								CVector fogcoors(xi, yi, point.point.z + 1.6f);
-								if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
-									float rotation = (CTimer::GetTimeInMilliseconds()&0x3FFF) * 2*3.14f / 0x4000;
-									float size = FogSizes[r>>1];
-									CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
-										spritew * size, spriteh * size,
-										aLights[i].red * intensity, aLights[i].green * intensity, aLights[i].blue * intensity,
-										intensity, 1/spriteCoors.z, rotation, 255);
-								}
-							}
+						CVector fogcoors(xi, yi, point.point.z + 1.6f);
+						if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
+							float rotation = (CTimer::GetTimeInMilliseconds()&0x3FFF) * 2*3.14f / 0x4000;
+							float size = FogSizes[r>>1];
+							CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
+								spritew * size, spriteh * size,
+								aLights[i].red * intensity, aLights[i].green * intensity, aLights[i].blue * intensity,
+								intensity, 1/spriteCoors.z, rotation, 255);
 						}
 					}
 				}
