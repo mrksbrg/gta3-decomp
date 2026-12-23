@@ -359,6 +359,17 @@ void CScrollBar::Init(CVector position, uint8 type, float sizeX, float sizeY, fl
 }
 
 static void
+PickWeatherMessage(const char *&message)
+{
+	if (CWeather::Foggyness > 0.5f)
+		message = "POOR VISIBILITY !   ";
+	else if (CWeather::WetRoads > 0.5f)
+		message = "ROADS ARE SLIPPERY !   ";
+	else
+		message = "ENJOY YOUR TRIP   ";
+}
+
+static void
 PickTrafficMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
@@ -378,12 +389,7 @@ PickTrafficMessage(const char *previousMessage, const char *&message)
 			message = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
 			break;
 		case 4:
-			if (CWeather::Foggyness > 0.5f)
-				message = "POOR VISIBILITY !   ";
-			else if (CWeather::WetRoads > 0.5f)
-				message = "ROADS ARE SLIPPERY !   ";
-			else
-				message = "ENJOY YOUR TRIP   ";
+			PickWeatherMessage(message);
 			break;
 		case 5:
 			message = FindTunnelMessage();
