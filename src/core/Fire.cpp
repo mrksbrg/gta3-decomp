@@ -359,10 +359,9 @@ CFireManager::ExtinguishPoint(CVector point, float range)
 	}
 }
 
-int32
-CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strength, bool propagation)
+static void
+EndFireOf(CEntity *target)
 {
-	CFire *fire;
 	CPed *ped = (CPed *)target;
 	CVehicle *veh = (CVehicle *)target;
 
@@ -378,6 +377,16 @@ CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strengt
 			}
 		}
 	}
+}
+
+int32
+CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strength, bool propagation)
+{
+	CFire *fire;
+	CPed *ped = (CPed *)target;
+	CVehicle *veh = (CVehicle *)target;
+
+	EndFireOf(target);
 
 	fire = GetNextFreeFire();
 	fire->m_bIsOngoing = true;
