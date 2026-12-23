@@ -257,6 +257,14 @@ ShouldClearRoadForSiren(CAutomobile *car)
 	       car->UsesSiren(car->GetModelIndex()) && car->GetModelIndex() != MI_MRWHOOP;
 }
 
+static bool
+IsNearlyStationary(CAutomobile *car)
+{
+	return Abs(car->m_vecMoveSpeed.x) < 0.005f &&
+	       Abs(car->m_vecMoveSpeed.y) < 0.005f &&
+	       Abs(car->m_vecMoveSpeed.z) < 0.005f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -1243,9 +1251,7 @@ CAutomobile::ProcessControl(void)
 		m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
 	}else if(!skipPhysics &&
 	         (m_fGasPedal == 0.0f && brake == 0.0f || GetStatus() == STATUS_WRECKED)){
-		if(Abs(m_vecMoveSpeed.x) < 0.005f &&
-		   Abs(m_vecMoveSpeed.y) < 0.005f &&
-		   Abs(m_vecMoveSpeed.z) < 0.005f){
+		if(IsNearlyStationary(this)){
 			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 			m_vecTurnSpeed.z = 0.0f;
 		}
