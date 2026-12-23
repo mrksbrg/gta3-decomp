@@ -43,6 +43,13 @@ CanPedCatchFire(CPed *pPed)
 	return pPed && pPed->m_nPedState != PED_DEAD && !pPed->bInVehicle && !pPed->m_pFire && !pPed->bFireProof;
 }
 
+static bool
+IsPedInRange(CPed *pPed, float radius, float x, float y)
+{
+	return Abs(pPed->GetPosition().x - x) < radius &&
+		Abs(pPed->GetPosition().y - y) < radius;
+}
+
 void
 CWorld::SetPedsOnFire(float x, float y, float z, float radius, CEntity *reason)
 {
@@ -50,8 +57,7 @@ CWorld::SetPedsOnFire(float x, float y, float z, float radius, CEntity *reason)
 	for(int32 i = poolSize - 1; i >= 0; i--) {
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
 		if(CanPedCatchFire(pPed)) {
-			if(Abs(pPed->GetPosition().z - z) < 5.0f && Abs(pPed->GetPosition().x - x) < radius &&
-			   Abs(pPed->GetPosition().y - y) < radius)
+			if(Abs(pPed->GetPosition().z - z) < 5.0f && IsPedInRange(pPed, radius, x, y))
 				gFireManager.StartFire(pPed, reason, 0.8f, true);
 		}
 	}
