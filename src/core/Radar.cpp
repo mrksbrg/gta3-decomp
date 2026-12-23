@@ -495,6 +495,17 @@ void CRadar::Draw3dMarkers()
 	}
 }
 
+static void
+SetBlipRenderStates()
+{
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -502,12 +513,7 @@ void CRadar::DrawBlips()
 		|| CMenuManager::bMenuMapActive
 #endif
 		) {
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+		SetBlipRenderStates();
 
 		CVector2D out;
 		CVector2D in = CVector2D(0.0f, 0.0f);
