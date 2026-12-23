@@ -113,6 +113,21 @@ void CGarage::RefreshDoorPointers(bool bCreate)
 		FindDoorsEntities();
 }
 
+static void
+DropDoorOnSameSide(CGarage *garage)
+{
+	CVector2D vecDoor1ToGarage(garage->m_pDoor1->GetPosition().x - garage->GetGarageCenterX(), garage->m_pDoor1->GetPosition().y - garage->GetGarageCenterY());
+	CVector2D vecDoor2ToGarage(garage->m_pDoor2->GetPosition().x - garage->GetGarageCenterX(), garage->m_pDoor2->GetPosition().y - garage->GetGarageCenterY());
+	if (DotProduct2D(vecDoor1ToGarage, vecDoor2ToGarage) > 0.0f) {
+		if (vecDoor1ToGarage.MagnitudeSqr() >= vecDoor2ToGarage.MagnitudeSqr()) {
+			garage->m_pDoor1 = garage->m_pDoor2;
+			garage->m_bDoor1IsDummy = garage->m_bDoor2IsDummy;
+		}
+		garage->m_pDoor2 = nil;
+		garage->m_bDoor2IsDummy = false;
+	}
+}
+
 void CGarage::FindDoorsEntities()
 {
 	m_pDoor1 = nil;
@@ -139,16 +154,7 @@ void CGarage::FindDoorsEntities()
 		return;
 	if (m_pDoor1->GetModelIndex() == MI_CRUSHERBODY || m_pDoor1->GetModelIndex() == MI_CRUSHERLID)
 		return;
-	CVector2D vecDoor1ToGarage(m_pDoor1->GetPosition().x - GetGarageCenterX(), m_pDoor1->GetPosition().y - GetGarageCenterY());
-	CVector2D vecDoor2ToGarage(m_pDoor2->GetPosition().x - GetGarageCenterX(), m_pDoor2->GetPosition().y - GetGarageCenterY());
-	if (DotProduct2D(vecDoor1ToGarage, vecDoor2ToGarage) > 0.0f) {
-		if (vecDoor1ToGarage.MagnitudeSqr() >= vecDoor2ToGarage.MagnitudeSqr()) {
-			m_pDoor1 = m_pDoor2;
-			m_bDoor1IsDummy = m_bDoor2IsDummy;
-		}
-		m_pDoor2 = nil;
-		m_bDoor2IsDummy = false;
-	}
+	DropDoorOnSameSide(this);
 }
 
 void CGarage::FindDoorsEntitiesSectorList(CPtrList& list, bool dummy)
