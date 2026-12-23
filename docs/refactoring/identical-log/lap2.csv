@@ -293,3 +293,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CWeapon::FireInstantHitFromCar,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::FireInstantHitFromCar differs; HitPedFromCar is new; None is gone; None is new
 2026-12-23,,E,CWeapon::FireInstantHitFromCar,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::FireInstantHitFromCar differs
 2026-12-23,,P,CWeapon::FireSniper,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CWeapon::FireM16_1stPerson,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,

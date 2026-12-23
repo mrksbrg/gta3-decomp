@@ -1646,6 +1646,18 @@ CWeapon::FireSniper(CEntity *shooter)
 	return true;
 }
 
+static bool
+IsFirstPersonFireMode(int16 mode)
+{
+	return mode == CCam::MODE_M16_1STPERSON
+		|| mode == CCam::MODE_SNIPER
+		|| mode == CCam::MODE_ROCKETLAUNCHER
+		|| mode == CCam::MODE_M16_1STPERSON_RUNABOUT
+		|| mode == CCam::MODE_SNIPER_RUNABOUT
+		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT
+		|| mode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
 bool
 CWeapon::FireM16_1stPerson(CEntity *shooter)
 {
@@ -1653,13 +1665,7 @@ CWeapon::FireM16_1stPerson(CEntity *shooter)
 
 	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 
-	if (!( mode == CCam::MODE_M16_1STPERSON
-		|| mode == CCam::MODE_SNIPER
-		|| mode == CCam::MODE_ROCKETLAUNCHER
-		|| mode == CCam::MODE_M16_1STPERSON_RUNABOUT
-		|| mode == CCam::MODE_SNIPER_RUNABOUT
-		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT
-		|| mode == CCam::MODE_HELICANNON_1STPERSON) )
+	if (!( IsFirstPersonFireMode(mode)) )
 	{
 		return false;
 	}
