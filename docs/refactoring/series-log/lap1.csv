@@ -57,4 +57,4 @@ lap1-055,src/core/Debug.cpp,function CDebug::DebugDisplayTextBuffer,2026-12-23 1
 lap1-056,src/core/Stats.cpp,function CStats::SaveStats,2026-12-23 16:51,e509400316,8.99,1,2026-12-23 16:51,41c0786a6d,9.58,kept
 lap1-057,src/core/Radar.cpp,function RemoveMapSection,2026-12-23 16:52,0d7c512715,2.5,1,2026-12-23 16:52,7e75877533,2.58,kept
 lap1-058,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-23 16:52,f5afec87de,2.58,1,2026-12-23 16:52,855baf36a5,2.59,kept
-lap1-059,src/core/User.cpp,function CPlaceName::Process,2026-12-23 16:53,09746772e2,9.09,,,,,open
+lap1-059,src/core/User.cpp,function CPlaceName::Process,2026-12-23 16:53,09746772e2,9.09,0,2026-12-23 16:54,1312ed375e,9.09,undone
