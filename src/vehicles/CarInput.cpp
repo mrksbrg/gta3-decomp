@@ -388,6 +388,18 @@ PlayHydraulicResetSound(CAutomobile *car)
 		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 }
 
+static void
+SetPreviousSpringRatios(CAutomobile *car)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		// wheel radius in relation to suspension line
+		float wheelRadius = 1.0f - car->m_aSuspensionSpringLength[i]/car->m_aSuspensionLineLength[i];
+		car->m_aSuspensionSpringRatioPrev[i] = (car->m_aSuspensionSpringRatio[i]-wheelRadius)/(1.0f-wheelRadius);
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -669,11 +681,7 @@ CAutomobile::HydraulicControl(void)
 	}
 
 	if(setPrevRatio)
-		for(i = 0; i < 4; i++){
-			// wheel radius in relation to suspension line
-			float wheelRadius = 1.0f - m_aSuspensionSpringLength[i]/m_aSuspensionLineLength[i];
-			m_aSuspensionSpringRatioPrev[i] = (m_aSuspensionSpringRatio[i]-wheelRadius)/(1.0f-wheelRadius);
-		}
+		SetPreviousSpringRatios(this);
 }
 
 void
