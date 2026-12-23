@@ -524,6 +524,22 @@ StopGettingInOnRequest(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+LookBehindOrStopLooking(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed) {
+		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
+			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
+
+			LookWhereCameraLooks(player);
+		}
+	}
+	if (player->m_nMoveState == PEDMOVE_SPRINT && player->bIsLooking) {
+		player->ClearLookFlag();
+		player->SetLookTimer(250);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -676,17 +692,7 @@ CPlayerPed::ProcessControl(void)
 		GetWeapon()->Update(m_audioEntityId);
 	}
 	ProcessAnimGroups();
-	if (padUsed) {
-		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
-			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
-
-			LookWhereCameraLooks(this);
-		}
-	}
-	if (m_nMoveState == PEDMOVE_SPRINT && bIsLooking) {
-		ClearLookFlag();
-		SetLookTimer(250);
-	}
+	LookBehindOrStopLooking(this, padUsed);
 
 	CheckHowLongPlayerStandsStill(this);
 
