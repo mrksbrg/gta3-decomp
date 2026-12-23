@@ -820,6 +820,16 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	GetVectorsReadyForRW();
 }
 
+static void
+ChooseSyphonSide(CCam *cam, float AimingAngle)
+{
+	if(cam->ResetStatics){
+		if(AimingAngle > 0.0f)
+			cam->m_fPlayerInFrontSyphonAngleOffSet = -cam->m_fPlayerInFrontSyphonAngleOffSet;
+		cam->ResetStatics = false;
+	}
+}
+
 void
 CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, float)
 {
@@ -851,11 +861,7 @@ CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, fl
 	while(AimingAngle >= PI) AimingAngle -= 2*PI;
 	while(AimingAngle < -PI) AimingAngle += 2*PI;
 
-	if(ResetStatics){
-		if(AimingAngle > 0.0f)
-			m_fPlayerInFrontSyphonAngleOffSet = -m_fPlayerInFrontSyphonAngleOffSet;
-		ResetStatics = false;
-	}
+	ChooseSyphonSide(this, AimingAngle);
 
 	if(TheCamera.PlayerWeaponMode.Mode == MODE_SYPHON)
 		Beta = AimingAngle + m_fPlayerInFrontSyphonAngleOffSet;

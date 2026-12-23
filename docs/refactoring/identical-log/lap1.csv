@@ -274,3 +274,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCam::LookBehind,src/core/Cam.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Cam.cpp: CCam::LookBehind differs
 2026-12-23,,D,CCam::LookRight,src/core/Cam.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Cam.cpp: LookAheadFromCar is new; CCam::LookLeft differs; CCam::LookLeft is gone; CCam::LookRight differs and 1 more
 2026-12-23,,E,CCam::Process_Rocket,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_Rocket differs
+2026-12-23,,E,CCam::Process_Syphon_Crim_In_Front,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
