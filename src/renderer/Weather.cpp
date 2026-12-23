@@ -145,6 +145,26 @@ ContinueLightningBurst(void)
 }
 
 static void
+UpdateLightningBurst(void)
+{
+	if (CWeather::LightningBurst) {
+		ContinueLightningBurst();
+	}
+	else {
+		if (CGeneral::GetRandomNumber() >= 200) {
+			// lower probability on PC due to randomness bug
+			CWeather::LightningFlash = false;
+		}
+		else {
+			CWeather::LightningBurst = true;
+			CWeather::LightningStart = CTimer::GetFrameCounter();
+			CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+			CWeather::LightningFlash = true;
+		}
+	}
+}
+
+static void
 UpdateLightning(void)
 {
 	if (CWeather::NewWeatherType != WEATHER_RAINY || CWeather::OldWeatherType != WEATHER_RAINY) {
@@ -152,21 +172,7 @@ UpdateLightning(void)
 		CWeather::LightningBurst = false;
 	}
 	else{
-		if (CWeather::LightningBurst) {
-			ContinueLightningBurst();
-		}
-		else {
-			if (CGeneral::GetRandomNumber() >= 200) {
-				// lower probability on PC due to randomness bug
-				CWeather::LightningFlash = false;
-			}
-			else {
-				CWeather::LightningBurst = true;
-				CWeather::LightningStart = CTimer::GetFrameCounter();
-				CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-				CWeather::LightningFlash = true;
-			}
-		}
+		UpdateLightningBurst();
 	}
 }
 
