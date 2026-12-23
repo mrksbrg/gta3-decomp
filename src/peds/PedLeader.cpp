@@ -86,6 +86,15 @@ AttackThreatToLeader(CPed *ped)
 	}
 }
 
+static void
+EnterCarOfLeader(CPed *ped)
+{
+	if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+		if (ped->m_leader->m_pMyVehicle->m_nNumPassengers < ped->m_leader->m_pMyVehicle->m_nNumMaxPassengers)
+			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, ped->m_leader->m_pMyVehicle);
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -139,10 +148,7 @@ CPed::UpdateFromLeader(void)
 			}
 		}
 		if (IsLeaderDrivingAway(this)) {
-			if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-				if (m_leader->m_pMyVehicle->m_nNumPassengers < m_leader->m_pMyVehicle->m_nNumMaxPassengers)
-					SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_leader->m_pMyVehicle);
-			}
+			EnterCarOfLeader(this);
 		} else if (CanKeepObjective(this)) {
 
 			if (m_leader->m_nPedState == PED_ATTACK) {
