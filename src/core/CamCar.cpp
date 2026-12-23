@@ -671,6 +671,19 @@ IsBoatViewClear(const CVector &TargetCoors, float c, float s, float WaterLevel)
 	return CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
 }
 
+static float
+FindWaterLevelForBoat(const CVector &TargetCoors)
+{
+	static float WaterZAddition = 2.75f;
+	float WaterLevel = 0.0f;
+	CWaterLevel::GetWaterLevelNoWaves(TargetCoors.x, TargetCoors.y, TargetCoors.z, &WaterLevel);
+	WaterLevel += WaterZAddition;
+	static float FixerForGoingBelowGround = 0.4f;
+	if(-FixerForGoingBelowGround < TargetCoors.z-WaterLevel)
+		WaterLevel += TargetCoors.z-WaterLevel - FixerForGoingBelowGround;
+	return WaterLevel;
+}
+
 void
 CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -685,8 +698,6 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 	CEntity *entity;
 	static float TargetWhenChecksWereOn = 0.0f;
 	static float CenterObscuredWhenChecksWereOn = 0.0f;
-	static float WaterZAddition = 2.75f;
-	float WaterLevel = 0.0f;
 	float s, c;
 
 	Beta = CGeneral::GetATanOfXY(TargetCoors.x - Source.x, TargetCoors.y - Source.y);
@@ -698,11 +709,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 		Beta = TargetOrientation + PI;
 	}
 
-	CWaterLevel::GetWaterLevelNoWaves(TargetCoors.x, TargetCoors.y, TargetCoors.z, &WaterLevel);
-	WaterLevel += WaterZAddition;
-	static float FixerForGoingBelowGround = 0.4f;
-	if(-FixerForGoingBelowGround < TargetCoors.z-WaterLevel)
-		WaterLevel += TargetCoors.z-WaterLevel - FixerForGoingBelowGround;
+	float WaterLevel = FindWaterLevelForBoat(TargetCoors);
 
 	bool Obscured;
 	if(m_bCollisionChecksOn || ResetStatics){
