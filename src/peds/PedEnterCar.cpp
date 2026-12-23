@@ -189,6 +189,18 @@ GetPedAtDoor(CPed *ped, CVehicle *veh)
 	return pedToDragOut;
 }
 
+static void
+GetWantedForTryingCopCar(CPed *ped, CVehicle *veh)
+{
+	if (ped->IsPlayer()) {
+		if (veh->pDriver) {
+			if (veh->pDriver->m_nPedType == PEDTYPE_COP) {
+				FindPlayerPed()->SetWantedLevelNoDrop(1);
+			}
+		}
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -231,13 +243,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 	bool isLow = veh->bLowVehicle;
 	bool vehUpsideDown = veh->IsUpsideDown();
 	if (ped->bCancelEnteringCar) {
-		if (ped->IsPlayer()) {
-			if (veh->pDriver) {
-				if (veh->pDriver->m_nPedType == PEDTYPE_COP) {
-					FindPlayerPed()->SetWantedLevelNoDrop(1);
-				}
-			}
-		}
+		GetWantedForTryingCopCar(ped, veh);
 #ifdef CANCELLABLE_CAR_ENTER
 		if (CanLeaveDoorSwinging(ped, veh, door)) {
 			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
