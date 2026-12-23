@@ -106,6 +106,7 @@ of its flags; every comparison, also a refused one, is a row in `identical-log/<
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |
+| `reach.py` | whether runs execute every line that a Recipe A or M step changes |
 | `backlog.py` | a task's smells and protection; progress; sharing out files |
 | `lane.py` | one more lane on this computer |
 | `test_tools.py` | tests of the above, without the game |

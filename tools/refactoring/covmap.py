@@ -6,7 +6,7 @@
 
 `build` exports every run_s<K>_seed<N>.profraw of coverage_run.sh and writes one map:
 file -> function -> number of code regions, and per run a bit mask of the regions it
-executed. Each run's export is cached, so an interrupted build resumes. The map
+executed. It also writes where each region is (covregions.json.gz, for reach.py). Each run's export is cached, so an interrupted build resumes. The map
 belongs to the commit the coverage build was made from; functions extracted later are not
 in it, and gate.py then goes by the function they came from.
 """
@@ -58,7 +58,7 @@ def export_run(job):
     funcs, _ = json.JSONDecoder().raw_decode(text)
     del text
     root = REPO.replace("\\", "/").lower() + "/"
-    result = collections.defaultdict(dict)
+    result, places = collections.defaultdict(dict), collections.defaultdict(dict)
     for f in funcs:
         path = f["filenames"][0].replace("\\", "/")
         name = short_name(f["name"])
@@ -67,7 +67,15 @@ def export_run(job):
         regions = [r for r in f["regions"] if r[5] == 0 and r[7] == 0]
         mask = sum(1 << i for i, r in enumerate(regions) if r[4])
         # overloads and template instances share a name: keep them apart by position
-        result[path[len(root):]]["%s@%d" % (name, f["regions"][0][0])] = [len(regions), "%x" % mask]
+        key = "%s@%d" % (name, f["regions"][0][0])
+        result[path[len(root):]][key] = [len(regions), "%x" % mask]
+        places[path[len(root):]][key] = [[r[:4] for r in regions], [r[:4] for r in f["regions"] if r[5] == 0 and r[7] == 2]]
+    # where the regions are is the same for every run of this build
+    where = os.path.join(os.path.dirname(cache), "regions.json")
+    if not os.path.exists(where) or os.path.getmtime(where) < os.path.getmtime(exe):
+        with open("%s.%d" % (where, os.getpid()), "w") as fh:
+            json.dump(places, fh)
+        os.replace("%s.%d" % (where, os.getpid()), where)
     with open(cache + ".tmp", "w") as fh:
         json.dump(result, fh)
     os.replace(cache + ".tmp", cache)
@@ -98,6 +106,10 @@ def build(cov_dir, exe, workers):
     data = json.dumps({"runs": runs, "files": files}, sort_keys=True, separators=(",", ":")).encode()
     with open(MAP, "wb") as fh:
         fh.write(gzip.compress(data, 9))
+    where = os.path.join(parts, "regions.json")
+    if os.path.exists(where):
+        import reach
+        reach.save(json.load(open(where)))
     n = sum(len(f) for f in files.values())
     hit = sum(1 for f in files.values() for e in f.values() if e["runs"])
     print("%d runs, %d files, %d functions, %d executed by at least one run -> %s" % (len(runs), len(files), n, hit, MAP))
