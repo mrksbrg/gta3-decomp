@@ -92,6 +92,28 @@ RemoveShownBigMessage(int32 style)
 	CMessages::BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
 }
 
+static void
+RemoveShownBriefMessage(void)
+{
+	CMessages::BriefMessages[0].m_pText = nil;
+	int32 i;
+	for (i = 0; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i + 1].m_pText != nil; i++) {
+		CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
+	}
+	CMessages::BriefMessages[i].m_pText = nil;
+	CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+	if (CMessages::BriefMessages[0].m_pText != nil)
+		CMessages::AddToPreviousBriefArray(
+			CMessages::BriefMessages[0].m_pText,
+			CMessages::BriefMessages[0].m_nNumber[0],
+			CMessages::BriefMessages[0].m_nNumber[1],
+			CMessages::BriefMessages[0].m_nNumber[2],
+			CMessages::BriefMessages[0].m_nNumber[3],
+			CMessages::BriefMessages[0].m_nNumber[4],
+			CMessages::BriefMessages[0].m_nNumber[5],
+			CMessages::BriefMessages[0].m_pString);
+}
+
 void
 CMessages::Process()
 {
@@ -102,23 +124,7 @@ CMessages::Process()
 	}
 
 	if (BriefMessages[0].m_pText != nil && CTimer::GetTimeInMilliseconds() > BriefMessages[0].m_nTime + BriefMessages[0].m_nStartTime) {
-		BriefMessages[0].m_pText = nil;
-		int32 i;
-		for (i = 0; i < NUMBRIEFMESSAGES-1 && BriefMessages[i + 1].m_pText != nil; i++) {
-			BriefMessages[i] = BriefMessages[i + 1];
-		}
-		CMessages::BriefMessages[i].m_pText = nil;
-		CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-		if (BriefMessages[0].m_pText != nil)
-			AddToPreviousBriefArray(
-				BriefMessages[0].m_pText,
-				BriefMessages[0].m_nNumber[0],
-				BriefMessages[0].m_nNumber[1],
-				BriefMessages[0].m_nNumber[2],
-				BriefMessages[0].m_nNumber[3],
-				BriefMessages[0].m_nNumber[4],
-				BriefMessages[0].m_nNumber[5],
-				BriefMessages[0].m_pString);
+		RemoveShownBriefMessage();
 	}
 }
 

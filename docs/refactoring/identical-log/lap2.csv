@@ -362,3 +362,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CMessages::ClearThisPrint,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::ClearThisPrint differs
 2026-12-23,,D,CMessages::ClearThisBigPrint,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::ClearThisBigPrint differs; CloseGapInBigMessages is new
 2026-12-23,,E,CMessages::Process,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMessages::Process,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
