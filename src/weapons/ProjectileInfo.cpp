@@ -81,6 +81,15 @@ CreateProjectile(eWeaponType weapon, int i)
 	}
 }
 
+static void
+AimAlongCamera(CMatrix &matrix, const CVector &pos)
+{
+	matrix.GetForward() = TheCamera.Cams[TheCamera.ActiveCam].Front;
+	matrix.GetUp() = TheCamera.Cams[TheCamera.ActiveCam].Up;
+	matrix.GetRight() = CrossProduct(TheCamera.Cams[TheCamera.ActiveCam].Up, TheCamera.Cams[TheCamera.ActiveCam].Front);
+	matrix.GetPosition() = pos;
+}
+
 bool
 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
 {
@@ -99,10 +108,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 		float vy = 1.25f;
 		time = CTimer::GetTimeInMilliseconds() + 1400;
 		if (ped->IsPlayer()) {
-			matrix.GetForward() = TheCamera.Cams[TheCamera.ActiveCam].Front;
-			matrix.GetUp() = TheCamera.Cams[TheCamera.ActiveCam].Up;
-			matrix.GetRight() = CrossProduct(TheCamera.Cams[TheCamera.ActiveCam].Up, TheCamera.Cams[TheCamera.ActiveCam].Front);
-			matrix.GetPosition() = pos;
+			AimAlongCamera(matrix, pos);
 		} else if (ped->m_pSeekTarget != nil) {
 				float ry = CGeneral::GetRadianAngleBetweenPoints(1.0f, ped->m_pSeekTarget->GetPosition().z, 1.0f, pos.z);
 				float rz = Atan2(-ped->GetForward().x, ped->GetForward().y);
