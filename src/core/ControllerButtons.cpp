@@ -165,6 +165,28 @@ IsKeyboard(eControllerType type)
 	return type == KEYBOARD || type == OPTIONAL_EXTRA;
 }
 
+static CControllerState *
+FindStateOfPad(eControllerType type)
+{
+	CControllerState *state;
+
+	switch (type)
+	{
+	case KEYBOARD:
+	case OPTIONAL_EXTRA:
+		state = &CPad::GetPad(PAD1)->PCTempKeyState;
+		break;
+	case MOUSE:
+		state = &CPad::GetPad(PAD1)->PCTempMouseState;
+		break;
+	case JOYSTICK:
+		state = &CPad::GetPad(PAD1)->PCTempJoyState;
+		break;
+	default: break;
+	}
+	return state;
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, eControllerType type)
 {
 	bool process = true;
@@ -190,22 +212,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 		firstPerson = true;
 	}
 
-	CControllerState *state;
-	
-	switch (type)
-	{
-	case KEYBOARD:
-	case OPTIONAL_EXTRA:
-		state = &CPad::GetPad(PAD1)->PCTempKeyState;
-		break;
-	case JOYSTICK:
-		state = &CPad::GetPad(PAD1)->PCTempJoyState;
-		break;
-	case MOUSE:
-		state = &CPad::GetPad(PAD1)->PCTempMouseState;
-		break;
-	default: break;
-	}
+	CControllerState *state = FindStateOfPad(type);
 
 	if(pad == NULL)
 		return;
@@ -640,31 +647,6 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(int32 button, int
 	}
 }
 
-static CControllerState *
-FindStateOfPad(int32 button, eControllerType type, bool &process)
-{
-	if (type == MOUSE && button == 0)
-		process = false;
-
-	CControllerState *state;
-
-	switch (type)
-	{
-	case KEYBOARD:
-	case OPTIONAL_EXTRA:
-		state = &CPad::GetPad(PAD1)->PCTempKeyState;
-		break;
-	case MOUSE:
-		state = &CPad::GetPad(PAD1)->PCTempMouseState;
-		break;
-	case JOYSTICK:
-		state = &CPad::GetPad(PAD1)->PCTempJoyState;
-		break;
-	default: break;
-	}
-	return state;
-}
-
 void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eControllerType type)
 {
 	bool process = true;
@@ -673,7 +655,9 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp(int32 button, eC
 		process = false;
 	if (type == JOYSTICK && button == 0)
 		process = false;
-	CControllerState *state = FindStateOfPad(button, type, process);
+	if (type == MOUSE && button == 0)
+		process = false;
+	CControllerState *state = FindStateOfPad(type);
 
 	if (process)
 	{
