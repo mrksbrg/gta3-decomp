@@ -339,6 +339,64 @@ LookAlongAngles(CCam *cam, CVector &TargetCoors)
 	cam->Source += cam->Front*0.4f;
 }
 
+static void
+LookFromPedHead(CCam *cam, const CVector &CameraTarget, CVector &TargetCoors)
+{
+	static bool FailedTestTwelveFramesAgo = false;
+	RwV3d HeadPos;
+
+	TargetCoors = CameraTarget;
+
+	if(cam->ResetStatics){
+		cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		cam->Alpha = 0.0f;
+		cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		FailedTestTwelveFramesAgo = false;
+		// static DPadVertical unused
+		// static DPadHorizontal unused
+		cam->m_bCollisionChecksOn = true;
+		cam->ResetStatics = false;
+	}
+
+	((CPed*)cam->CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
+	cam->Source = HeadPos;
+	cam->Source.z += 0.1f;
+	cam->Source.x -= 0.19f*Cos(cam->m_fInitialPlayerOrientation);
+	cam->Source.y -= 0.19f*Sin(cam->m_fInitialPlayerOrientation);
+
+	LookAroundFirstPerson(cam);
+
+	LookAlongAngles(cam, TargetCoors);
+
+	if(cam->m_bCollisionChecksOn){
+		if(!CWorld::GetIsLineOfSightClear(TargetCoors, cam->Source, true, true, false, true, false, true, true)){
+			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+			FailedTestTwelveFramesAgo = true;
+		}else{
+			CVector TestPoint;
+			TestPoint.x = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Cos(cam->Beta + DEGTORAD(35.0f)) + cam->Source.x;
+			TestPoint.y = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Sin(cam->Beta + DEGTORAD(35.0f)) + cam->Source.y;
+			TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
+			if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
+				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+				FailedTestTwelveFramesAgo = true;
+			}else{
+				TestPoint.x = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Cos(cam->Beta - DEGTORAD(35.0f)) + cam->Source.x;
+				TestPoint.y = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Sin(cam->Beta - DEGTORAD(35.0f)) + cam->Source.y;
+				TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
+				if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
+					RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+					FailedTestTwelveFramesAgo = true;
+				}else
+					FailedTestTwelveFramesAgo = false;
+			}
+		}
+	}
+
+	if(FailedTestTwelveFramesAgo)
+		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -363,59 +421,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 	}
 
 	if(CamTargetEntity->IsPed()){
-		static bool FailedTestTwelveFramesAgo = false;
-		RwV3d HeadPos;
-
-		TargetCoors = CameraTarget;
-
-		if(ResetStatics){
-			Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-			Alpha = 0.0f;
-			m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-			FailedTestTwelveFramesAgo = false;
-			// static DPadVertical unused
-			// static DPadHorizontal unused
-			m_bCollisionChecksOn = true;
-			ResetStatics = false;
-		}
-
-		((CPed*)CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
-		Source = HeadPos;
-		Source.z += 0.1f;
-		Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
-		Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
-
-		LookAroundFirstPerson(this);
-
-		LookAlongAngles(this, TargetCoors);
-
-		if(m_bCollisionChecksOn){
-			if(!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true)){
-				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-				FailedTestTwelveFramesAgo = true;
-			}else{
-				CVector TestPoint;
-				TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta + DEGTORAD(35.0f)) + Source.x;
-				TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta + DEGTORAD(35.0f)) + Source.y;
-				TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-				if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-					RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-					FailedTestTwelveFramesAgo = true;
-				}else{
-					TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta - DEGTORAD(35.0f)) + Source.x;
-					TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta - DEGTORAD(35.0f)) + Source.y;
-					TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-					if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-						RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-						FailedTestTwelveFramesAgo = true;
-					}else
-						FailedTestTwelveFramesAgo = false;
-				}
-			}
-		}
-
-		if(FailedTestTwelveFramesAgo)
-			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+		LookFromPedHead(this, CameraTarget, TargetCoors);
 		Source -= Front*0.4f;
 
 		GetVectorsReadyForRW();
