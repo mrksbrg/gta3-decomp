@@ -684,6 +684,23 @@ FindWaterLevelForBoat(const CVector &TargetCoors)
 	return WaterLevel;
 }
 
+static bool
+IsBoatObscured(CCam *cam, const CVector &TargetCoors, float WaterLevel, CColPoint &colPoint)
+{
+	CEntity *entity;
+	CVector TestPoint;
+	float c = Cos(cam->Beta);
+	float s = Sin(cam->Beta);
+	TestPoint.x = TheCamera.CarZoomValueSmooth * -c +
+		(TheCamera.CarZoomValueSmooth + 7.0f) * -c +
+		TargetCoors.x;
+	TestPoint.y = TheCamera.CarZoomValueSmooth * -s +
+		(TheCamera.CarZoomValueSmooth + 7.0f) * -s +
+		TargetCoors.y;
+	TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
+	return CWorld::ProcessLineOfSight(TestPoint, TargetCoors, colPoint, entity, true, false, false, true, false, true, true);
+}
+
 void
 CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -713,7 +730,6 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 
 	bool Obscured;
 	if(m_bCollisionChecksOn || ResetStatics){
-		CVector TestPoint;
 		// Weird calculations here, also casting bool to float...
 		c = Cos(TargetOrientation);
 		s = Sin(TargetOrientation);
@@ -743,16 +759,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 			DeltaBeta = TargetOrientation - Beta;
 		}
 
-		c = Cos(Beta);
-		s = Sin(Beta);
-		TestPoint.x = TheCamera.CarZoomValueSmooth * -c +
-			(TheCamera.CarZoomValueSmooth + 7.0f) * -c +
-			TargetCoors.x;
-		TestPoint.y = TheCamera.CarZoomValueSmooth * -s +
-			(TheCamera.CarZoomValueSmooth + 7.0f) * -s +
-			TargetCoors.y;
-		TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
-		Obscured = CWorld::ProcessLineOfSight(TestPoint, TargetCoors, colPoint, entity, true, false, false, true, false, true, true);
+		Obscured = IsBoatObscured(this, TargetCoors, WaterLevel, colPoint);
 		CenterObscuredWhenChecksWereOn = Obscured;
 
 		// now DeltaBeta == TargetWhenChecksWereOn - Beta, which we need for WellBufferMe below
