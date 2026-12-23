@@ -831,6 +831,17 @@ FindSlopeFreqModifier(cVehicleParams &params, bool8 slowingDown)
 	return freqModifier;
 }
 
+static void
+UpdateCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint32 &nCruising)
+{
+	if (accelerateState < 220 || params.m_fVelocityChange + 0.001f < automobile->m_fVelocityChangeForAudio) {
+		if (nCruising > 3)
+			nCruising--;
+	} else
+		if (nCruising < 800)
+			nCruising++;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -904,12 +915,7 @@ PlayCruising:
 			if (MustStopCruising(params, automobile, accelerateState, currentGear, lostTraction)) {
 				nCruising = 0;
 			} else {
-				if (accelerateState < 220 || params.m_fVelocityChange + 0.001f < automobile->m_fVelocityChangeForAudio) {
-					if (nCruising > 3)
-						nCruising--;
-				} else
-					if (nCruising < 800)
-						nCruising++;
+				UpdateCruising(params, automobile, accelerateState, nCruising);
 				freq = 27 * nCruising + freqModifier + 22050;
 				if (engineSoundType == SFX_BANK_TRUCK)
 					freq >>= 1;
