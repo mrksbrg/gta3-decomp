@@ -784,6 +784,22 @@ SetUpListener()
 	alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
 }
 
+static void
+SetUpStreamSources()
+{
+	alGenSources(MAX_STREAMS*2, ALStreamSources[0]);
+	for ( int32 i = 0; i < MAX_STREAMS; i++ )
+	{
+		alGenBuffers(NUM_STREAMBUFFERS, ALStreamBuffers[i]); 
+		alSourcei(ALStreamSources[i][0], AL_SOURCE_RELATIVE, AL_TRUE);
+		alSource3f(ALStreamSources[i][0], AL_POSITION, 0.0f, 0.0f, 0.0f);
+		alSourcef(ALStreamSources[i][0], AL_GAIN, 1.0f);
+		alSourcei(ALStreamSources[i][1], AL_SOURCE_RELATIVE, AL_TRUE);
+		alSource3f(ALStreamSources[i][1], AL_POSITION, 0.0f, 0.0f, 0.0f);
+		alSourcef(ALStreamSources[i][1], AL_GAIN, 1.0f);
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -887,17 +903,7 @@ cSampleManager::Initialise(void)
 			alGenEffects(1, &ALEffect);
 		}
 
-		alGenSources(MAX_STREAMS*2, ALStreamSources[0]);
-		for ( int32 i = 0; i < MAX_STREAMS; i++ )
-		{
-			alGenBuffers(NUM_STREAMBUFFERS, ALStreamBuffers[i]); 
-			alSourcei(ALStreamSources[i][0], AL_SOURCE_RELATIVE, AL_TRUE);
-			alSource3f(ALStreamSources[i][0], AL_POSITION, 0.0f, 0.0f, 0.0f);
-			alSourcef(ALStreamSources[i][0], AL_GAIN, 1.0f);
-			alSourcei(ALStreamSources[i][1], AL_SOURCE_RELATIVE, AL_TRUE);
-			alSource3f(ALStreamSources[i][1], AL_POSITION, 0.0f, 0.0f, 0.0f);
-			alSourcef(ALStreamSources[i][1], AL_GAIN, 1.0f);
-		}
+		SetUpStreamSources();
 		
 		CChannel::InitChannels();
 
