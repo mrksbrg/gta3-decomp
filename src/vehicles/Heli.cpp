@@ -874,6 +874,20 @@ HasFlownAway(CHeli *heli)
 	return heli && heli->m_heliStatus == HELI_STATUS_FLY_AWAY && heli->GetPosition().z > 150.0f;
 }
 
+static void
+SendAwayExtraHelis(int numHelisRequired)
+{
+	int i;
+
+	for(i = 0; i < 2; i++)
+		if(CHeli::pHelis[i] && CHeli::pHelis[i]->m_heliStatus != HELI_STATUS_FLY_AWAY){
+			if(numHelisRequired > 0)
+				numHelisRequired--;
+			else
+				CHeli::pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+		}
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -1010,13 +1024,7 @@ CHeli::UpdateHelis(void)
 	}
 
 	// Find police helis to remove
-	for(i = 0; i < 2; i++)
-		if(pHelis[i] && pHelis[i]->m_heliStatus != HELI_STATUS_FLY_AWAY){
-			if(numHelisRequired > 0)
-				numHelisRequired--;
-			else
-				pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
-		}
+	SendAwayExtraHelis(numHelisRequired);
 
 	// Remove all helis if in a tunnel or under water
 	if(FindPlayerCoors().z < - 2.0f)
