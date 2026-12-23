@@ -569,12 +569,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float betaChangeMult2 = (car->m_vecMoveSpeed - DotProduct(car->m_vecMoveSpeed, Front) * Front).Magnitude();
 
 	float betaChange = Min(1.0f, betaChangeMult1 * betaChangeMult2) * (velocityRightHeading - camRightHeading);
-	if (betaChange <= betaChangeLimit) {
-		if (betaChange < -betaChangeLimit)
-			betaChange = -betaChangeLimit;
-	} else {
-		betaChange = betaChangeLimit;
-	}
+	betaChange = LimitToRange(betaChange, -betaChangeLimit, betaChangeLimit);
 	float targetBeta = camRightHeading + betaChange;
 
 	if (targetBeta < Beta - HALFPI)
