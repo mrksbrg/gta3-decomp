@@ -911,6 +911,12 @@ LoadColoursOfCar(const char *line, int start)
 	}
 }
 
+static bool
+IsColoursHeader(const char *line, int start)
+{
+	return line[start] == 'c' && line[start + 1] == 'o' && line[start + 2] == 'l';
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -954,7 +960,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 			continue;
 
 		if(section == NONE){
-			if(line[start] == 'c' && line[start + 1] == 'o' && line[start + 2] == 'l')
+			if(IsColoursHeader(line, start))
 				section = COLOURS;
 			else if(line[start] == 'c' && line[start + 1] == 'a' && line[start + 2] == 'r')
 				section = CARS;
