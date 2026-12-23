@@ -55,6 +55,25 @@ ShouldSpawnPoliceCar(CWanted* pWanted)
 			pWanted->GetWantedLevel() > 1 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeLawEnforcerCreated + 8000);
 }
 
+static void
+SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
+{
+	pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(9, 14);
+	if (carClass == CCarCtrl::EXEC)
+		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 18);
+	else if (carClass == CCarCtrl::POOR || carClass == CCarCtrl::SPECIAL)
+		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(7, 10);
+	CVehicleModelInfo* pVehicleInfo = pVehicle->GetModelInfo();
+	if (pVehicleInfo->GetColModel()->boundingBox.max.y - pVehicle->GetModelInfo()->GetColModel()->boundingBox.min.y > 10.0f || carClass == CCarCtrl::BIG) {
+		pVehicle->AutoPilot.m_nCruiseSpeed *= 3;
+		pVehicle->AutoPilot.m_nCruiseSpeed /= 4;
+	}
+	pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
+	pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -255,20 +274,7 @@ CCarCtrl::GenerateOneRandomCar()
 	case GANG8:
 	case GANG9:
 	{
-		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(9, 14);
-		if (carClass == EXEC)
-			pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 18);
-		else if (carClass == POOR || carClass == SPECIAL)
-			pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(7, 10);
-		CVehicleModelInfo* pVehicleInfo = pVehicle->GetModelInfo();
-		if (pVehicleInfo->GetColModel()->boundingBox.max.y - pVehicle->GetModelInfo()->GetColModel()->boundingBox.min.y > 10.0f || carClass == BIG) {
-			pVehicle->AutoPilot.m_nCruiseSpeed *= 3;
-			pVehicle->AutoPilot.m_nCruiseSpeed /= 4;
-		}
-		pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
-		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+		SetUpCruisingCar(pVehicle, carClass);
 		break;
 	}
 	case COPS:
