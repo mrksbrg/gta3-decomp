@@ -358,6 +358,24 @@ SetEastWestFlag(uint8 &objectFlags, float maxX, float maxY)
 		objectFlags &= ~ObjectEastWest;
 }
 
+static void
+CheckNumberOfLanes(void)
+{
+	int i, j;
+
+	for(i = 0; i < PATHNODESIZE; i++)
+		for(j = 0; j < 12; j++)
+			if(InfoForTileCars[i*12 + j].type == NodeTypeExtern){
+				// MIAMI has MI:%d here but no argument for it
+				if(InfoForTileCars[i*12 + j].numLeftLanes < 0)
+					printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
+				if(InfoForTileCars[i*12 + j].numRightLanes < 0)
+					printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
+				if(InfoForTileCars[i*12 + j].numLeftLanes + InfoForTileCars[i*12 + j].numRightLanes <= 0)
+					printf("ILLEGAL BLOCK. NO LANES IN NODE (Obj:%d)\n", i);
+			}
+}
+
 void
 CPathFind::PreparePathData(void)
 {
@@ -391,17 +409,7 @@ CPathFind::PreparePathData(void)
 				printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
 		}
 
-		for(i = 0; i < PATHNODESIZE; i++)
-			for(j = 0; j < 12; j++)
-				if(InfoForTileCars[i*12 + j].type == NodeTypeExtern){
-					// MIAMI has MI:%d here but no argument for it
-					if(InfoForTileCars[i*12 + j].numLeftLanes < 0)
-						printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
-					if(InfoForTileCars[i*12 + j].numRightLanes < 0)
-						printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
-					if(InfoForTileCars[i*12 + j].numLeftLanes + InfoForTileCars[i*12 + j].numRightLanes <= 0)
-						printf("ILLEGAL BLOCK. NO LANES IN NODE (Obj:%d)\n", i);
-				}
+		CheckNumberOfLanes();
 
 		m_numPathNodes = 0;
 		PreparePathDataForType(PATH_CAR, tempNodes, InfoForTileCars, 1.0f, DetachedNodesCars, NUMDETACHED_CARS);
