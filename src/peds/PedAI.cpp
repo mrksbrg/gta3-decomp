@@ -4484,6 +4484,17 @@ WillReclaimCarFromPlayer(CPed *ped, CVehicle *veh)
 	       && !CTheScripts::IsPlayerOnAMission();
 }
 
+#ifdef VC_PED_PORTS
+static bool
+WillReclaimDriverlessCar(CPed *ped, CVehicle *veh)
+{
+	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear
+	       && ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE
+	       && !veh->pDriver && FindPlayerPed()->m_carInObjective == veh
+	       && !CTheScripts::IsPlayerOnAMission();
+}
+#endif
+
 void
 CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -4556,10 +4567,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 				ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
 
 #ifdef VC_PED_PORTS
-		} else if (ped->m_pedStats->m_temper > ped->m_pedStats->m_fear
-			&& ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE
-			&& !veh->pDriver && FindPlayerPed()->m_carInObjective == veh
-			&& !CTheScripts::IsPlayerOnAMission()) {
+		} else if (WillReclaimDriverlessCar(ped, veh)) {
 			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
 #endif
 		} else {
