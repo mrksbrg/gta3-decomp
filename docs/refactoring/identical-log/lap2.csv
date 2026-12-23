@@ -511,3 +511,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CStream::Update,src/audio/oal/stream.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,cAudioManager::ServicePoliceRadio,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
