@@ -336,6 +336,18 @@ FindNamedKey(char *binding, int &contKey)
 	}
 }
 
+static void
+FindKeyboardKey(char *binding, int &contKey)
+{
+	if (strlen(binding) == 1) {
+		contKey = binding[0];
+	} else if(strcmp(binding, "SPC") == 0) {
+		contKey = ' ';
+	} else {
+		FindNamedKey(binding, contKey);
+	}
+}
+
 static int
 FindKey(char *binding, int contType)
 {
@@ -345,13 +357,7 @@ FindKey(char *binding, int contType)
 		contKey = strtol(binding, &temp, 0);
 
 	} else if (contType == KEYBOARD || contType == OPTIONAL_EXTRA) {
-		if (strlen(binding) == 1) {
-			contKey = binding[0];
-		} else if(strcmp(binding, "SPC") == 0) {
-			contKey = ' ';
-		} else {
-			FindNamedKey(binding, contKey);
-		}
+		FindKeyboardKey(binding, contKey);
 	} else if (contType == MOUSE) {
 		for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
 			if(strcmp(binding, iniMouseButtons[k]) == 0) {
