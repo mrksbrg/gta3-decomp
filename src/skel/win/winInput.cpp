@@ -465,6 +465,15 @@ BOOL CALLBACK _InputEnumDevicesCallback( const DIDEVICEINSTANCE* pdidInstance, V
 	return DIENUM_CONTINUE;
 }
 
+static void
+SetKeyOrPadKey(RsKeyCodes *rs, UINT flag, RsKeyCodes extended, RsKeyCodes other)
+{
+	if ( _InputIsExtended(flag) )
+		*rs = extended;
+	else
+		*rs = other;
+}
+
 BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 {
 	*rs = rsNULL;
@@ -480,28 +489,19 @@ BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 		
 		case VK_RETURN:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsPADENTER;
-			else
-				*rs = rsENTER;
+			SetKeyOrPadKey(rs, flag, rsPADENTER, rsENTER);
 			break;
 		}
 		
 		case VK_CONTROL:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsRCTRL;
-			else
-				*rs = rsLCTRL;
+			SetKeyOrPadKey(rs, flag, rsRCTRL, rsLCTRL);
 			break;
 		}
 		
 		case VK_MENU:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsRALT;
-			else
-				*rs = rsLALT;
+			SetKeyOrPadKey(rs, flag, rsRALT, rsLALT);
 			break;
 		}
 		
@@ -531,91 +531,61 @@ BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 		
 		case VK_PRIOR:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsPGUP;
-			else
-				*rs = rsPADPGUP;
+			SetKeyOrPadKey(rs, flag, rsPGUP, rsPADPGUP);
 			break;
 		}
 		
 		case VK_NEXT:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsPGDN;
-			else
-				*rs = rsPADPGDN;
+			SetKeyOrPadKey(rs, flag, rsPGDN, rsPADPGDN);
 			break;
 		}
 		
 		case VK_END:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsEND;
-			else
-				*rs = rsPADEND;
+			SetKeyOrPadKey(rs, flag, rsEND, rsPADEND);
 			break;
 		}
 		
 		case VK_HOME:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsHOME;
-			else
-				*rs = rsPADHOME;
+			SetKeyOrPadKey(rs, flag, rsHOME, rsPADHOME);
 			break;
 		}
 		
 		case VK_LEFT:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsLEFT;
-			else
-				*rs = rsPADLEFT;
+			SetKeyOrPadKey(rs, flag, rsLEFT, rsPADLEFT);
 			break;
 		}
 		
 		case VK_UP:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsUP;
-			else
-				*rs = rsPADUP;
+			SetKeyOrPadKey(rs, flag, rsUP, rsPADUP);
 			break;
 		}
 		
 		case VK_RIGHT:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsRIGHT;
-			else
-				*rs = rsPADRIGHT;
+			SetKeyOrPadKey(rs, flag, rsRIGHT, rsPADRIGHT);
 			break;
 		}
 		
 		case VK_DOWN:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsDOWN;
-			else
-				*rs = rsPADDOWN;
+			SetKeyOrPadKey(rs, flag, rsDOWN, rsPADDOWN);
 			break;
 		}
 		
 		case VK_INSERT:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsINS;
-			else
-				*rs = rsPADINS;
+			SetKeyOrPadKey(rs, flag, rsINS, rsPADINS);
 			break;
 		}
 		
 		case VK_DELETE:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsDEL;
-			else
-				*rs = rsPADDEL;
+			SetKeyOrPadKey(rs, flag, rsDEL, rsPADDEL);
 			break;
 		}
 		
