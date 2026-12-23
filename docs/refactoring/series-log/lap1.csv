@@ -87,3 +87,4 @@ lap1-085,src/core/World.cpp,function CWorld::ClearExcitingStuffFromArea,2026-12-
 lap1-086,src/core/World.cpp,function CWorld::Process,2026-12-23 17:14,5d225eaad2,1.042786609072594,3,2026-12-23 17:14,6a76602cf1,1.043394309530128,kept
 lap1-087,src/skel/win/win.cpp,function InitialiseLanguage,2026-12-23 17:16,908ad9bda4,1.87,1,2026-12-23 17:16,735078f50a,1.94,kept
 lap1-088,src/skel/win/win.cpp,function CapturePad,2026-12-23 17:16,ec2a317927,1.94,2,2026-12-23 17:17,a918126509,1.95,kept
+lap1-089,src/core/Frontend.cpp,function CMenuManager::CheckCodesForControls,2026-12-23 17:36,a1470814e9,1.0258466026133053,,,,,open
