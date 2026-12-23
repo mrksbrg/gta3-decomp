@@ -387,6 +387,18 @@ FindDirectionToTarget(CPed *ped, const CVector &ourHead, CVector &target)
 	target -= ourHead;
 }
 
+static void
+SeekRoutePointOverPathNodes(CPed *ped, CVector &bestCoords)
+{
+	ped->m_vecSeekPos = ped->m_nextRoutePointPos;
+
+	if (!ped->m_pNextPathNode)
+		ped->FindBestCoordsFromNodes(ped->m_vecSeekPos, &bestCoords);
+
+	if (ped->m_pNextPathNode)
+		ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1186,13 +1198,7 @@ CPed::ProcessObjective(void)
 					} else if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer || m_nPedState != PED_SEEK_POS) {
 						if (bUsePedNodeSeek) {
 							CVector bestCoords(0.0f, 0.0f, 0.0f);
-							m_vecSeekPos = m_nextRoutePointPos;
-
-							if (!m_pNextPathNode)
-								FindBestCoordsFromNodes(m_vecSeekPos, &bestCoords);
-
-							if (m_pNextPathNode)
-								m_vecSeekPos = m_pNextPathNode->GetPosition();
+							SeekRoutePointOverPathNodes(this, bestCoords);
 						}
 						SetSeek(m_vecSeekPos, m_distanceToCountSeekDone);
 					}
