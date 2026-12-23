@@ -123,6 +123,47 @@ IsRainbowVisible(void)
 	return CWeather::OldWeatherType == WEATHER_RAINY && CWeather::NewWeatherType == WEATHER_SUNNY && CWeather::InterpolationValue < 0.5f && CClock::GetHours() > 6 && CClock::GetHours() < 21;
 }
 
+static void
+UpdateLightning(void)
+{
+	if (CWeather::NewWeatherType != WEATHER_RAINY || CWeather::OldWeatherType != WEATHER_RAINY) {
+		CWeather::LightningFlash = false;
+		CWeather::LightningBurst = false;
+	}
+	else{
+		if (CWeather::LightningBurst) {
+			if ((CGeneral::GetRandomNumber() & 255) >= 32) {
+				// 0.875 probability
+				if (CTimer::GetTimeInMilliseconds() - CWeather::LightningFlashLastChange > MIN_TIME_BETWEEN_LIGHTNING_FLASH_CHANGES) {
+					bool bOldLightningFlash = CWeather::LightningFlash;
+					CWeather::LightningFlash = CGeneral::GetRandomTrueFalse();
+					if (CWeather::LightningFlash != bOldLightningFlash)
+						CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+				}
+			}
+			else {
+				// 0.125 probability
+				CWeather::LightningBurst = false;
+				CWeather::LightningDuration = Min(CTimer::GetFrameCounter() - CWeather::LightningStart, 20);
+				CWeather::LightningFlash = false;
+				CWeather::WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + 150 * (20 - CWeather::LightningDuration);
+			}
+		}
+		else {
+			if (CGeneral::GetRandomNumber() >= 200) {
+				// lower probability on PC due to randomness bug
+				CWeather::LightningFlash = false;
+			}
+			else {
+				CWeather::LightningBurst = true;
+				CWeather::LightningStart = CTimer::GetFrameCounter();
+				CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+				CWeather::LightningFlash = true;
+			}
+		}
+	}
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
@@ -151,42 +192,7 @@ void CWeather::Update(void)
 	}
 
 	// Lightning
-	if (NewWeatherType != WEATHER_RAINY || OldWeatherType != WEATHER_RAINY) {
-		LightningFlash = false;
-		LightningBurst = false;
-	}
-	else{
-		if (LightningBurst) {
-			if ((CGeneral::GetRandomNumber() & 255) >= 32) {
-				// 0.875 probability
-				if (CTimer::GetTimeInMilliseconds() - LightningFlashLastChange > MIN_TIME_BETWEEN_LIGHTNING_FLASH_CHANGES) {
-					bool bOldLightningFlash = LightningFlash;
-					LightningFlash = CGeneral::GetRandomTrueFalse();
-					if (LightningFlash != bOldLightningFlash)
-						LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-				}
-			}
-			else {
-				// 0.125 probability
-				LightningBurst = false;
-				LightningDuration = Min(CTimer::GetFrameCounter() - LightningStart, 20);
-				LightningFlash = false;
-				WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + 150 * (20 - LightningDuration);
-			}
-		}
-		else {
-			if (CGeneral::GetRandomNumber() >= 200) {
-				// lower probability on PC due to randomness bug
-				LightningFlash = false;
-			}
-			else {
-				LightningBurst = true;
-				LightningStart = CTimer::GetFrameCounter();
-				LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-				LightningFlash = true;
-			}
-		}
-	}
+	UpdateLightning();
 	if (WhenToPlayLightningSound && CTimer::GetTimeInMilliseconds() > WhenToPlayLightningSound) {
 		DMAudio.PlayOneShot(SoundHandle, SOUND_LIGHTNING, LightningDuration);
 		CPad::GetPad(0)->StartShake(40 * LightningDuration + 100, 2 * LightningDuration + 80);
