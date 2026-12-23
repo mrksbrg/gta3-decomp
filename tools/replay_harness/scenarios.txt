@@ -32,3 +32,19 @@ freeroam,at=staunton,controls=classic,armed,weapon=uzi,wanted=2
 # Left out: firing with the mouse camera uses an aim point that is never set
 # (`target` in CWeapon::FireInstantHit), so these runs differ from one start to the next.
 # leave out: s20_seed2 s20_seed3
+# From here added 2026-12-23, one seed each: peds, groups, explosions, trains, aiming.
+freeroam,blasts,acts=walk
+freeroam,armed,weapon=shotgun,controls=classic,peds,input=aim
+freeroam,gang,acts=car
+freeroam,car=taxi,remote=back
+freeroam,at=shoreside,train
+freeroam,blasts,acts=crime
+freeroam,armed,weapon=shotgun,controls=classic,peds,input=aim,acts=crime
+freeroam,armed,weapon=uzi,freecam,peds,input=aim
+freeroam,boat=predator,escort,input=look,blasts
+freeroam,armed,weapon=sniper,input=aim
+freeroam,controls=classic,car=taxi,input=stick
+freeroam,followers,acts=walk
+freeroam,armed,weapon=m16,input=aim,acts=crime
+# leave out: s27_seed2 s27_seed3 s28_seed2 s28_seed3 s29_seed2 s29_seed3 s30_seed2 s30_seed3 s31_seed2 s31_seed3 s32_seed2 s32_seed3 s33_seed2 s33_seed3
+# leave out: s34_seed2 s34_seed3 s35_seed2 s35_seed3 s36_seed2 s36_seed3 s37_seed2 s37_seed3 s38_seed2 s38_seed3 s39_seed2 s39_seed3
