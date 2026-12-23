@@ -875,6 +875,20 @@ cMusicManager::UsesPoliceRadio(CVehicle *veh)
 	return FALSE;
 }
 
+static void
+StartAmbience(cMusicManager *manager)
+{
+	uint8 volume;
+	uint32 pos = manager->GetTrackStartPos(manager->m_nNextTrack);
+	SampleManager.SetStreamedVolumeAndPan(0, 63, TRUE);
+	if (SampleManager.StartStreamedFile(manager->m_nNextTrack, pos)) {
+		manager->ComputeAmbienceVol(TRUE, volume);
+		SampleManager.SetStreamedVolumeAndPan(volume, 63, TRUE);
+		manager->m_bVerifyAmbienceTrackStartedToPlay = TRUE;
+	} else
+		manager->m_nNextTrack = NO_TRACK;
+}
+
 void
 cMusicManager::ServiceAmbience()
 {
@@ -915,14 +929,7 @@ cMusicManager::ServiceAmbience()
 			m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
 			SampleManager.StopStreamedFile();
 		}
-		uint32 pos = GetTrackStartPos(m_nNextTrack);
-		SampleManager.SetStreamedVolumeAndPan(0, 63, TRUE);
-		if (SampleManager.StartStreamedFile(m_nNextTrack, pos)) {
-			ComputeAmbienceVol(TRUE, volume);
-			SampleManager.SetStreamedVolumeAndPan(volume, 63, TRUE);
-			m_bVerifyAmbienceTrackStartedToPlay = TRUE;
-		} else
-			m_nNextTrack = NO_TRACK;
+		StartAmbience(this);
 	}
 }
 
