@@ -421,6 +421,12 @@ IsMoving(CVehicle *pVehicle)
 		Abs(pVehicle->GetMoveSpeed().z) >= CAR_MOVING_SPEED_THRESHOLD;
 }
 
+static bool
+IsNoUsableCar(CVehicle *pVehicle)
+{
+	return !pVehicle->IsCar() || pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f;
+}
+
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
@@ -436,7 +442,7 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 			continue;
 		if (IsMoving(pVehicle))
 			continue;
-		if (!pVehicle->IsCar() || pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f)
+		if (IsNoUsableCar(pVehicle))
 			continue;
 		if (!DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
 			m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex())) {
