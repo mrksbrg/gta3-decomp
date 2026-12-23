@@ -2862,9 +2862,15 @@ void CPad::ResetAverageWeapon(void)
 	AverageEntries = 1;
 }
 
+static bool
+ShouldShowNoController(void)
+{
+	return CPad::bDisplayNoControllerMessage && !CGame::playingIntro && !FrontEndMenuManager.m_bMenuActive;
+}
+
 void CPad::PrintErrorMessage(void)
 {
-	if ( bDisplayNoControllerMessage && !CGame::playingIntro && !FrontEndMenuManager.m_bMenuActive )
+	if (ShouldShowNoController())
 	{
 #ifdef FIX_BUGS
 		CFont::SetScale(SCREEN_SCALE_X(0.85f), SCREEN_SCALE_Y(1.0f));
