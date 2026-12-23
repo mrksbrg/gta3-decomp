@@ -57,18 +57,24 @@ IsWeaponCamActive(CCamera *camera)
 		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON;
 }
 
+static bool
+IsRunaboutOrHelicannonCamActive(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT;
+}
+
 static void
 TurnPedWithCamera(CCamera *camera)
 {
 	camera->m_bUseTransitionBeta = false;
 
 	if((IsWeaponCamActive(camera) ||
-	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT) &&
+	    IsRunaboutOrHelicannonCamActive(camera)) &&
 	   camera->pTargetEntity->IsPed()){
 		float angle = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) - HALFPI;
 		((CPed*)camera->pTargetEntity)->m_fRotationCur = angle;
