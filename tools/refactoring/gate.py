@@ -45,6 +45,7 @@ import covmap  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
+import randoms  # noqa: E402
 import machine  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
@@ -488,13 +489,19 @@ def check_texts(lane, commits):
     """What can be told without playing: [(commit, why)] that must be reverted. What passed is
     noted, so that the next round need not repeat it."""
     before = known(lane)
-    bad = [(c, before[c]) for c in commits if c in before and before[c] != "passed" and "reverted" not in before[c]]
+    bad = [(c, before[c]) for c in commits if c in before and not before[c].startswith("passed") and "reverted" not in before[c]]
     commits = [c for c in commits if c not in before]
     same = [c for c in commits if identical.PENDING in identical.message(c)]
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
+        for c in list(differ):
+            why = by_lines(c)
+            if why:  # as step.py would have decided it with a compiler at hand
+                print("  but %s: %s" % (c[:10], why))
+                note(lane, c, one_line(c).split(" ", 1)[1], "not identical, but " + why, "passed, if its replay does")
+                del differ[c]
         for c in same:
-            if c not in differ:
+            if c not in differ and c not in known(lane):
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
         bad += list(differ.items())
     for c in commits:
@@ -503,6 +510,17 @@ def check_texts(lane, commits):
             if why:
                 bad.append((c, "not a pure move: " + why))
     return bad
+
+
+def by_lines(commit):
+    """The evidence "replayed lines" for a commit whose compiled code changed, or None."""
+    files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+    if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit):
+        return None
+    if any(randoms.in_change(guard.git("show", "%s^:%s" % (commit, f)) or "", guard.git("show", "%s:%s" % (commit, f)) or "") for f in files):
+        return None
+    problems, gone, new = replayed.check(files, commit + "^", commit)
+    return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
 
 
 def merge_in(worktree, commit):
@@ -533,7 +551,7 @@ def merge_in(worktree, commit):
     return []
 
 
-def combine(branches, worktree, shared=SHARED):
+def combine(branches, worktree, shared=SHARED, texts_only=False):
     """Replays the waiting work of several lanes at once: merged with master and the shared branch, one
     build, all runs. Only when that fails, each lane is replayed alone and searched. The merge
     is never pushed. Writes the replay log and <lane>-results.md."""
@@ -563,9 +581,12 @@ def combine(branches, worktree, shared=SHARED):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
             if c not in known(l["lane"]):
                 note(l["lane"], c, one_line(c).split(" ", 1)[1], "text and compiled code", "refused: " + why)
-            announce(l["lane"], "FAILED: undo %s, %s" % (c, why))
+            if not texts_only:
+                announce(l["lane"], "FAILED: undo %s, %s" % (c, why))
             l["refused"] = True
             bad.append(c)
+    if texts_only:
+        return 1 if bad else 0
     everything = sorted(cov["runs"], key=parse)
 
     def start():
@@ -714,6 +735,7 @@ def main():
     r.add_argument("--worktree", default=machine.REPO + "-verify-range")
     c = sub.add_parser("combine")
     c.add_argument("branches", nargs="+", help="such as origin/campaign/lap1-01")
+    c.add_argument("--texts-only", action="store_true", help="only what needs no replay; combine does not repeat it")
     c.add_argument("--worktree", default=machine.REPO + "-verify-combine")
     w = sub.add_parser("pending")
     w.add_argument("tip", nargs="?", default="HEAD")
@@ -738,7 +760,7 @@ def main():
         elif a.cmd == "range":
             return range_check(a.spec, a.worktree)
         elif a.cmd == "combine":
-            return combine(a.branches, a.worktree)
+            return combine(a.branches, a.worktree, texts_only=a.texts_only)
         elif a.cmd == "pending":
             left = pending(a.tip)
             for c in left:
