@@ -109,6 +109,20 @@ CopySpheres(CColModel *model, const CColModel &other)
 	}
 }
 
+static void
+CopyVertices(CColModel *model, const CColModel &other, int numVerts)
+{
+	int i;
+
+	if(model->vertices)
+		RwFree(model->vertices);
+	if(numVerts){
+		model->vertices = (CompressedVector*)RwMalloc(numVerts*sizeof(CompressedVector));
+		for(i = 0; i < numVerts; i++)
+			model->vertices[i] = other.vertices[i];
+	}
+}
+
 CColModel&
 CColModel::operator=(const CColModel &other)
 {
@@ -168,13 +182,7 @@ CColModel::operator=(const CColModel &other)
 				numVerts = other.triangles[i].c;
 		}
 		numVerts++;
-		if(vertices)
-			RwFree(vertices);
-		if(numVerts){
-			vertices = (CompressedVector*)RwMalloc(numVerts*sizeof(CompressedVector));
-			for(i = 0; i < numVerts; i++)
-				vertices[i] = other.vertices[i];
-		}
+		CopyVertices(this, other, numVerts);
 
 		// copy triangles
 		if(numTriangles != other.numTriangles){
