@@ -752,6 +752,12 @@ IsCopNextToPlayer(CPed *ped, float distWithTargetSc)
 	return ped->m_nPedType == PEDTYPE_COP && distWithTargetSc < 1.5f && ped->m_pedInObjective->IsPlayer();
 }
 
+static bool
+CanFollowTarget(CPed *ped, bool killPlayerInNoPoliceZone)
+{
+	return !ped->bKindaStayInSamePlace && !ped->bStopAndShoot && ped->m_nPedState != PED_ATTACK && !killPlayerInNoPoliceZone;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1103,7 +1109,7 @@ CPed::ProcessObjective(void)
 						return;
 					}
 				}
-				if (!bKindaStayInSamePlace && !bStopAndShoot && m_nPedState != PED_ATTACK && !killPlayerInNoPoliceZone) {
+				if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
 					if (distWithTargetSc > wepRange
 						|| m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds()
 						|| m_pedInObjective->m_nPedState == PED_ARRESTED
