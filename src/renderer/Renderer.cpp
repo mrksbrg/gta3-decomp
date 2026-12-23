@@ -1754,15 +1754,10 @@ CRenderer::ShouldModelBeStreamed(CEntity *ent)
 		return dist - FADE_DISTANCE - STREAM_DISTANCE < mi->GetLargestLodDistance();
 }
 
-bool
-CRenderer::IsEntityCullZoneVisible(CEntity *ent)
-{
-	CPed *ped;
-	CObject *obj;
-
-	if(gbDisableZoneCull) return true;
-
 #ifndef MASTER
+static void
+CountTestedEntity(CEntity *ent)
+{
 	switch(ent->GetType()){
 	case ENTITY_TYPE_BUILDING:
 		if(ent->bIsBIGBuilding)
@@ -1783,6 +1778,19 @@ CRenderer::IsEntityCullZoneVisible(CEntity *ent)
 		TestedDummies++;
 		break;
 	}
+}
+#endif
+
+bool
+CRenderer::IsEntityCullZoneVisible(CEntity *ent)
+{
+	CPed *ped;
+	CObject *obj;
+
+	if(gbDisableZoneCull) return true;
+
+#ifndef MASTER
+	CountTestedEntity(ent);
 #endif
 	if(ent->bZoneCulled)
 		return false;
