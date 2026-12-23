@@ -404,6 +404,12 @@ MaybeDiveFromShot(CPed *ped, CPhysical *shooter)
 		ped->SetEvasiveDive(shooter, 1);
 }
 
+static bool
+IsAtShotHeight(CPed *ped, float minz, float maxz)
+{
+	return ped->GetPosition().z > minz && ped->GetPosition().z < maxz;
+}
+
 void
 CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target)
 {
@@ -426,7 +432,7 @@ CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target
 		{
 			if (   ped->GetPosition().x > minx && ped->GetPosition().x < maxx
 				&& ped->GetPosition().y > miny && ped->GetPosition().y < maxy
-				&& ped->GetPosition().z > minz && ped->GetPosition().z < maxz )
+				&& IsAtShotHeight(ped, minz, maxz) )
 			{
 				MaybeDiveFromShot(ped, shooter);
 			}
