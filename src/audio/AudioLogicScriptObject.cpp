@@ -1321,50 +1321,53 @@ cAudioManager::ProcessAirportScriptObject(uint8 sound)
 	static uint8 iSound = 0;
 
 	uint32 time = CTimer::GetTimeInMilliseconds();
-	if (time > gAirportNextTime) {
-		switch (sound) {
-		case SCRIPT_SOUND_AIRPORT_LOOP_S:
-			maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-			break;
-		case SCRIPT_SOUND_AIRPORT_LOOP_L:
-			maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-			break;
-		default:
+	if (!(time > gAirportNextTime))
+		return;
+
+	switch (sound) {
+	case SCRIPT_SOUND_AIRPORT_LOOP_S:
+		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
+		break;
+	case SCRIPT_SOUND_AIRPORT_LOOP_L:
+		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
+		break;
+	default:
 #ifdef FIX_BUGS
-			return;
+		return;
 #else
-			break;
+		break;
 #endif
-		}
-		float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if (distSquared < maxDistSquared) {
-#ifdef GTA_PS2
-			if (!LoadBankIfNecessary(SFX_BANK_BUILDING_AIRPORT))
-				return;
-#endif
-			m_sQueueSample.m_fDistance = Sqrt(distSquared);
-			m_sQueueSample.m_nVolume = ComputeVolume(AIRPORT_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nSampleIndex = (m_anRandomTable[1] & 3) + SFX_AIRPORT_ANNOUNCEMENT_1;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_AIRPORT;
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-				m_sQueueSample.m_nCounter = iSound++;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nLoopCount = 1;
-				m_sQueueSample.m_bStatic = TRUE;
-				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-				SET_EMITTING_VOLUME(AIRPORT_VOLUME);
-				RESET_LOOP_OFFSETS
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-				gAirportNextTime = time + 10000 + m_anRandomTable[3] % 20000;
-			}
-		}
 	}
+	float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	if (!(distSquared < maxDistSquared))
+		return;
+
+#ifdef GTA_PS2
+	if (!LoadBankIfNecessary(SFX_BANK_BUILDING_AIRPORT))
+		return;
+#endif
+	m_sQueueSample.m_fDistance = Sqrt(distSquared);
+	m_sQueueSample.m_nVolume = ComputeVolume(AIRPORT_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nSampleIndex = (m_anRandomTable[1] & 3) + SFX_AIRPORT_ANNOUNCEMENT_1;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_AIRPORT;
+	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+	m_sQueueSample.m_nCounter = iSound++;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nLoopCount = 1;
+	m_sQueueSample.m_bStatic = TRUE;
+	m_sQueueSample.m_nPriority = 3;
+	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	SET_EMITTING_VOLUME(AIRPORT_VOLUME);
+	RESET_LOOP_OFFSETS
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+	gAirportNextTime = time + 10000 + m_anRandomTable[3] % 20000;
 }
 
 void
