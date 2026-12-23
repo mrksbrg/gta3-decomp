@@ -748,6 +748,23 @@ LoadOtherFlightPaths()
 	}
 }
 
+static void
+FindLandingAndTakeOffPoints()
+{
+	int i;
+
+	LandingPoint = -1.0f;
+	TakeOffPoint = -1.0f;
+	bool lastOnGround = pPathNodes[NumPathNodes-1].bOnGround;
+	for(i = 0; i < NumPathNodes; i++){
+		if(pPathNodes[i].bOnGround && !lastOnGround)
+			LandingPoint = pPathNodes[i].t;
+		else if(!pPathNodes[i].bOnGround && lastOnGround)
+			TakeOffPoint = pPathNodes[i].t;
+		lastOnGround = pPathNodes[i].bOnGround;
+	}
+}
+
 void
 CPlane::InitPlanes(void)
 {
@@ -771,16 +788,7 @@ CPlane::InitPlanes(void)
 		}
 
 		// Find lading and takeoff points
-		LandingPoint = -1.0f;
-		TakeOffPoint = -1.0f;
-		bool lastOnGround = pPathNodes[NumPathNodes-1].bOnGround;
-		for(i = 0; i < NumPathNodes; i++){
-			if(pPathNodes[i].bOnGround && !lastOnGround)
-				LandingPoint = pPathNodes[i].t;
-			else if(!pPathNodes[i].bOnGround && lastOnGround)
-				TakeOffPoint = pPathNodes[i].t;
-			lastOnGround = pPathNodes[i].bOnGround;
-		}
+		FindLandingAndTakeOffPoints();
 
 		// Animation
 		PlanFlight();
