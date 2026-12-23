@@ -121,6 +121,15 @@ SetNextDirectionAndCountLanes(CVehicle* pVehicle, CCarPathLink* pNextLink, int32
 	return pNextLink->numRightLanes;
 }
 
+static void
+SwitchToRandomLane(CVehicle* pVehicle)
+{
+	if (CGeneral::GetRandomTrueFalse())
+		pVehicle->AutoPilot.m_nNextLane += 1;
+	else
+		pVehicle->AutoPilot.m_nNextLane -= 1;
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -206,10 +215,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 			/* 25% chance vehicle will try to switch lane */
 			CVector2D dist = pNextPathNode->GetPosition() - pCurPathNode->GetPosition();
 			if (dist.MagnitudeSqr() >= SQR(14.0f)){
-				if (CGeneral::GetRandomTrueFalse())
-					pVehicle->AutoPilot.m_nNextLane += 1;
-				else
-					pVehicle->AutoPilot.m_nNextLane -= 1;
+				SwitchToRandomLane(pVehicle);
 			}
 		}
 		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
