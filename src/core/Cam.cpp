@@ -1992,6 +1992,12 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 }
 
 static bool
+IsCamDirectionRequested(void)
+{
+	return TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront || TheCamera.m_bUseTransitionBeta;
+}
+
+static bool
 IsPlayerLookingAround(CPad *pad)
 {
 	return pad->GetLookBehindForCar() || pad->GetLookBehindForPed() || pad->GetLookLeft() || pad->GetLookRight();
@@ -2026,7 +2032,7 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 		return false;
 
 	bool SetBeta = false;
-	if(TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront || TheCamera.m_bUseTransitionBeta)
+	if(IsCamDirectionRequested())
 		if(&TheCamera.Cams[TheCamera.ActiveCam] == this)
 			SetBeta = true;
 
