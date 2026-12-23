@@ -445,6 +445,17 @@ LoadVehicleColoursAndMaps()
 	CTheZones::PostZoneCreation();
 }
 
+static void
+InitStreaming()
+{
+	LoadingScreen("Loading the Game", "Setup streaming", nil);
+	CStreaming::Init();
+	CStreaming::LoadInitialVehicles();
+	CStreaming::LoadInitialPeds();
+	CStreaming::RequestBigBuildings(LEVEL_GENERIC);
+	CStreaming::LoadAllRequestedModels(false);
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -576,12 +587,7 @@ bool CGame::Initialise(const char* datFile)
 	CDraw::SetFOV(120.0f);
 	CDraw::ms_fLODDistance = 500.0f;
 
-	LoadingScreen("Loading the Game", "Setup streaming", nil);
-	CStreaming::Init();
-	CStreaming::LoadInitialVehicles();
-	CStreaming::LoadInitialPeds();
-	CStreaming::RequestBigBuildings(LEVEL_GENERIC);
-	CStreaming::LoadAllRequestedModels(false);
+	InitStreaming();
 #if GTA_VERSION > GTA3_PS2_160
 	printf("Streaming uses %zuK of its memory", CStreaming::ms_memoryUsed / 1024); // original modifier was %d
 #endif
