@@ -163,6 +163,19 @@ SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
 	}
 }
 
+static void
+TurnTowardsCar(CPed *ped, bool stillGettingInOut, CVehicle *veh, CVector &neededPos)
+{
+	if (CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer)
+		stillGettingInOut = veh->m_vehType != VEHICLE_TYPE_BOAT || ped->bOnBoat;
+
+	if (!stillGettingInOut) {
+		ped->m_fRotationCur = ped->m_fRotationDest;
+	} else {
+		TurnGraduallyToDest(ped, neededPos);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -335,14 +348,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		}
 	}
 
-	if (CTimer::GetTimeInMilliseconds() < m_nPedStateTimer)
-		stillGettingInOut = veh->m_vehType != VEHICLE_TYPE_BOAT || bOnBoat;
-
-	if (!stillGettingInOut) {
-		m_fRotationCur = m_fRotationDest;
-	} else {
-		TurnGraduallyToDest(this, neededPos);
-	}
+	TurnTowardsCar(this, stillGettingInOut, veh, neededPos);
 
 	if (seatPosMult > 0.2f || vehIsUpsideDown) {
 		SetPosition(neededPos);
