@@ -146,6 +146,17 @@ DropWhenPlayerIsFarAway(CCrane *crane, float fDistanceFromPlayer)
 	}
 }
 
+static void
+BringCarToDropoff(CCrane *crane)
+{
+	bool bRotateFinished = crane->RotateCarriedCarProperly();
+	bool bMovementFinished = crane->GoTowardsTarget(crane->m_fDropoffAngle, crane->m_fDropoffDistance, crane->m_fDropoffHeight, 0.3f);
+	if (bMovementFinished && bRotateFinished) {
+		float fDistanceFromPlayer = crane->m_pVehiclePickedUp ? ((CVector2D)FindPlayerCoors() - (CVector2D)crane->m_pVehiclePickedUp->GetPosition()).Magnitude() : 0.0f;
+		DropWhenPlayerIsFarAway(crane, fDistanceFromPlayer);
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -226,12 +237,7 @@ void CCrane::Update(void)
 			break;
 		case ROTATING_TARGET:
 		{
-			bool bRotateFinished = RotateCarriedCarProperly();
-			bool bMovementFinished = GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight, 0.3f);
-			if (bMovementFinished && bRotateFinished) {
-				float fDistanceFromPlayer = m_pVehiclePickedUp ? ((CVector2D)FindPlayerCoors() - (CVector2D)m_pVehiclePickedUp->GetPosition()).Magnitude() : 0.0f;
-				DropWhenPlayerIsFarAway(this, fDistanceFromPlayer);
-			}
+			BringCarToDropoff(this);
 			break;
 		}
 		case DROPPING_TARGET:
