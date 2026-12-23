@@ -269,18 +269,25 @@ void ALDeviceList::ResetFilters()
 	filterIndex = 0;
 }
 
+static int
+FindSelectedDevice(ALDeviceList *list, ALDEVICEINFO *devices, unsigned int first)
+{
+	unsigned int i;
+
+	for (i = first; i < list->GetNumDevices(); i++) {
+		if (devices[i].bSelected == true) {
+			break;
+		}
+	}
+	return i;
+}
+
 /*
  * Gets index of first filtered device
  */
 int ALDeviceList::GetFirstFilteredDevice()
 {
-	unsigned int i;
-
-	for (i = 0; i < GetNumDevices(); i++) {
-		if (aDeviceInfo[i].bSelected == true) {
-			break;
-		}
-	}
+	unsigned int i = FindSelectedDevice(this, aDeviceInfo, 0);
 	filterIndex = i + 1;
 	return i;
 }
@@ -290,13 +297,7 @@ int ALDeviceList::GetFirstFilteredDevice()
  */
 int ALDeviceList::GetNextFilteredDevice()
 {
-	unsigned int i;
-
-	for (i = filterIndex; i < GetNumDevices(); i++) {
-		if (aDeviceInfo[i].bSelected == true) {
-			break;
-		}
-	}
+	unsigned int i = FindSelectedDevice(this, aDeviceInfo, filterIndex);
 	filterIndex = i + 1;
 	return i;
 }
