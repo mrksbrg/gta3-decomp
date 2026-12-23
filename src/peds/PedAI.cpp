@@ -4905,6 +4905,12 @@ CPed::PedSetOutTrainCB(CAnimBlendAssociation *animAssoc, void *arg)
 	veh->RemovePassenger(ped);
 }
 
+static bool
+IsPlayerOrGangMember(CPed *attackerPed)
+{
+	return attackerPed && (attackerPed->IsPlayer() || attackerPed->IsGangMember());
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -4922,7 +4928,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 					return;
 			}
 
-			if (attackerPed && (attackerPed->IsPlayer() || attackerPed->IsGangMember())) {
+			if (IsPlayerOrGangMember(attackerPed)) {
 				for (int i = 0; i < m_numNearPeds; ++i) {
 					CPed *nearPed = m_nearPeds[i];
 					if (nearPed->IsPointerValid()) {
