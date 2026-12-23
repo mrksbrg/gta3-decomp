@@ -626,6 +626,15 @@ CanFleeFromCar(CPed *ped)
 	return !ped->bInVehicle && ped->m_nPedState != PED_FLEE_ENTITY && ped->m_pMyVehicle;
 }
 
+static bool
+NeedsGunForSpeedingPlayer(CPed *ped)
+{
+	return ped->m_pedInObjective->IsPlayer()
+		&& FindPlayerPed()->m_bSpeedTimerFlag
+		&& (ped->IsGangMember() || ped->m_nPedType == PEDTYPE_COP)
+		&& ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1000,10 +1009,7 @@ CPed::ProcessObjective(void)
 						bCrouchWhenShooting = false;
 						if (m_pedInObjective->m_pCurrentPhysSurface && distWithTargetSc < 5.0f) {
 							if (wepRange <= 5.0f) {
-								if (m_pedInObjective->IsPlayer()
-									&& FindPlayerPed()->m_bSpeedTimerFlag
-									&& (IsGangMember() || m_nPedType == PEDTYPE_COP)
-									&& GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
+								if (NeedsGunForSpeedingPlayer(this)) {
 									GiveWeapon(WEAPONTYPE_COLT45, 1000);
 									SetCurrentWeapon(WEAPONTYPE_COLT45);
 								}
