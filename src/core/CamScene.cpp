@@ -153,6 +153,15 @@ StartFlyBy(CCam *cam)
 	TheCamera.m_bStartingSpline = true;
 }
 
+static float
+TiltUpVector(CCam *cam, float UpAngle)
+{
+	UpAngle = DEGTORAD(UpAngle) + HALFPI;
+	cam->Up.x = Cos(UpAngle);
+	cam->Up.z = Sin(UpAngle);
+	return UpAngle;
+}
+
 void
 CCam::Process_FlyBy(const CVector&, float, float, float)
 {
@@ -197,9 +206,7 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 		while(uiTime >= (TheCamera.m_arrPathArray[1].m_arr_PathData[ArrayMarkerUp] - TheCamera.m_arrPathArray[1].m_arr_PathData[1])*1000.0f)
 			ArrayMarkerUp += 4;
 		FindSplinePathPositionFloat(&UpAngle, TheCamera.m_arrPathArray[1].m_arr_PathData, uiTime, ArrayMarkerUp);
-		UpAngle = DEGTORAD(UpAngle) + HALFPI;
-		Up.x = Cos(UpAngle);
-		Up.z = Sin(UpAngle);
+		UpAngle = TiltUpVector(this, UpAngle);
 
 		while(uiTime >= (TheCamera.m_arrPathArray[0].m_arr_PathData[ArrayMarkerFOV] - TheCamera.m_arrPathArray[0].m_arr_PathData[1])*1000.0f)
 			ArrayMarkerFOV += 4;
