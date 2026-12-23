@@ -54,10 +54,16 @@ enum
 	BOAT_MOVING_OVER_WATER_VOLUME = 30,
 };
 
+static bool
+IsRainOnVehicleAudible(cVehicleParams& params)
+{
+	return params.m_fDistance < SQR(RAIN_ON_VEHICLE_MAX_DIST) && CWeather::Rain > 0.01f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain());
+}
+
 void
 cAudioManager::ProcessRainOnVehicle(cVehicleParams& params)
 {
-	if (params.m_fDistance < SQR(RAIN_ON_VEHICLE_MAX_DIST) && CWeather::Rain > 0.01f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain())) {
+	if (IsRainOnVehicleAudible(params)) {
 		CVehicle *veh = params.m_pVehicle;
 		veh->m_bRainAudioCounter++;
 		if (!(veh->m_bRainAudioCounter >= 2))
