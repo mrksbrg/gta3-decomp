@@ -1003,6 +1003,12 @@ cAudioManager::ProcessRainOnVehicle(cVehicleParams& params)
 	}
 }
 
+static bool
+IsReversing(CVehicle *veh)
+{
+	return veh->bEngineOn && (veh->m_fGasPedal < 0.0f || veh->m_nCurrentGear == 0);
+}
+
 bool8
 cAudioManager::ProcessReverseGear(cVehicleParams& params)
 {
@@ -1015,7 +1021,7 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 		return FALSE;
 
 	veh = params.m_pVehicle;
-	if (veh->bEngineOn && (veh->m_fGasPedal < 0.0f || veh->m_nCurrentGear == 0)) {
+	if (IsReversing(veh)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		automobile = (CAutomobile *)params.m_pVehicle;
 		if (automobile->m_nWheelsOnGround > 0)
