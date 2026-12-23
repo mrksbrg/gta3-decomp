@@ -302,3 +302,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,TidyUpModelInfo,src/core/Game.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Game.cpp:1433 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool"
 2026-12-23,,E,CGame::Initialise,src/core/Game.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,ReadXinputButtons,src/core/Pad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPad::EditString,src/core/Pad.cpp,identical,19.44.35230,d06a7ceb3560,

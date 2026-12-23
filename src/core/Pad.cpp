@@ -2955,6 +2955,22 @@ DeleteLastChar(char *pStr, int32 pos)
 	}
 }
 
+static void
+TypeLetter(int32 i, int32 nSize, char *&pStr, int32 &pos)
+{
+	if ( CPad::GetPad(0)->GetCharJustDown(i + 'A') && pos < nSize - 1 )
+	{
+		pStr[pos++] = i + 'A';
+		pStr[pos] = '\0';
+	}
+
+	if ( CPad::GetPad(0)->GetCharJustDown(i + 'a') && pos < nSize - 1 )
+	{
+		pStr[pos++] = i + 'a';
+		pStr[pos] = '\0';
+	}
+}
+
 char *CPad::EditString(char *pStr, int32 nSize)
 {
 	int32 pos = (int32)strlen(pStr);
@@ -2962,17 +2978,7 @@ char *CPad::EditString(char *pStr, int32 nSize)
 	// letters
 	for ( int32 i = 0; i < ('Z' - 'A' + 1); i++ )
 	{
-		if ( GetPad(0)->GetCharJustDown(i + 'A') && pos < nSize - 1 )
-		{
-			pStr[pos++] = i + 'A';
-			pStr[pos] = '\0';
-		}
-
-		if ( GetPad(0)->GetCharJustDown(i + 'a') && pos < nSize - 1 )
-		{
-			pStr[pos++] = i + 'a';
-			pStr[pos] = '\0';
-		}
+		TypeLetter(i, nSize, pStr, pos);
 	}
 
 	// numbers
