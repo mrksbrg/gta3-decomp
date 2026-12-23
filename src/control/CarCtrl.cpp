@@ -2251,7 +2251,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 }
 
 static CVector2D
-AimAtPlayerAndStartRamTurn(CVehicle* pVehicle, CVector2D targetPos)
+FindPositionToRamPlayer(CVehicle* pVehicle, CVector2D targetPos)
 {
 	if (FindPlayerVehicle()){
 		if (pVehicle->m_randomSeed & 1 && DotProduct(FindPlayerVehicle()->GetForward(), pVehicle->GetForward()) > 0.5f){
@@ -2296,7 +2296,7 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, float* pSwe
 	case MISSION_RAMPLAYER_CLOSE:
 	{
 		CVector2D targetPos = FindPlayerCoors();
-		targetPos = AimAtPlayerAndStartRamTurn(pVehicle, targetPos);
+		targetPos = FindPositionToRamPlayer(pVehicle, targetPos);
 		SteerAICarWithPhysicsHeadingForTarget(pVehicle, FindPlayerVehicle(), targetPos.x, targetPos.y, pSwerve, pAccel, pBrake, pHandbrake);
 		return;
 	}
