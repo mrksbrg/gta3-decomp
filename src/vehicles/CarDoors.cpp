@@ -210,6 +210,12 @@ GetSeatPosition(CVehicleModelInfo *mi, uint32 component)
 	return seatPos;
 }
 
+static bool
+IsDoorOnRightSide(uint32 component)
+{
+	return component == CAR_DOOR_RF || component == CAR_DOOR_RR;
+}
+
 bool
 CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 {
@@ -224,7 +230,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	CVector doorPos = CPed::GetPositionToOpenCarDoor(this, component);
 	if(doorOffset){
 		CVector off = *doorOffset;
-		if(component == CAR_DOOR_RF || component == CAR_DOOR_RR)
+		if(IsDoorOnRightSide(component))
 			off.x = -off.x;
 		doorPos += Multiply3x3(GetMatrix(), off);
 	}
