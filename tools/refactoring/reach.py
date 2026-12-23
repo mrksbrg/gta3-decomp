@@ -7,7 +7,7 @@ Those recipes change the compiled code, and more than one function at once. They
 only where runs execute all of it. Every changed or removed line inside a function is traced
 to the version the coverage map belongs to (tested.SOURCE) and has to lie in a region that a
 run executes. A line in code that this build switches off, or that cannot be traced because an
-earlier step changed it, counts as not reached. That covers the changed call sites too.
+earlier step changed it (other than one statement for one), counts as not reached. That covers the changed call sites too.
 
 It also checks what can be checked of the recipes' limits:
 
@@ -19,6 +19,7 @@ It also checks what can be checked of the recipes' limits:
 """
 
 import collections
+import difflib
 import glob
 import gzip
 import json
@@ -37,6 +38,7 @@ import tested  # noqa: E402
 REGIONS = os.path.join(machine.REPO, "docs", "refactoring", "covregions.json.gz")
 MOST = 4
 LOGIC = re.compile(r"\b(if|for|while|do|switch|return|new|delete|virtual)\b")
+JUMPS = re.compile(r"[{}?]|&&|\|\||\b(if|else|for|while|do|switch|case|default|goto|return|break|continue)\b")
 RANDOM = re.compile(r"\b(GetRandom\w*|myrand|rand)\s*\(")
 
 Line = collections.namedtuple("Line", "file line function runs why text")
@@ -80,12 +82,25 @@ def changed_in_functions(before, after):
     return out
 
 
+def in_place(source, before):
+    """{line of `before`: line of `source`} for statements that an earlier step replaced one for
+    one in straight code: they are executed exactly when the old ones were."""
+    a, b = [[l.strip() for l in t.replace("\r\n", "\n").split("\n")] for t in (source, before)]
+    out = {}
+    for op, i, i2, j, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "replace" and i2 - i == j2 - j and all(l.endswith(";") and not JUMPS.search(l) for l in a[i:i2] + b[j:j2]):
+            out.update((j + k + 1, i + k + 1) for k in range(j2 - j))
+    return out
+
+
 def look(rel, before, after, source, entries, regions, mapped=None):
     """[Line] for the changed lines of one file."""
     mapped = tested.mapping(source, before) if mapped is None else mapped
     rows = source.replace("\r\n", "\n").split("\n")
-    out = []
-    for n, f, text in changed_in_functions(before, after):
+    out, changed = [], changed_in_functions(before, after)
+    if any(n not in mapped for n, _, _ in changed):
+        mapped = {**in_place(source, before), **mapped}
+    for n, f, text in changed:
         at, runs, why = mapped.get(n), None, ""
         if at is None:
             out.append(Line(rel, n, f.name, set(), "changed by an earlier step", text))

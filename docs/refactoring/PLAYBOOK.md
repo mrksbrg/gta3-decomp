@@ -230,7 +230,7 @@ static void RenderOneXLUSprite(const CSpriteQuad &quad, const CSpriteShade &shad
 The compiled code cannot stay the same, not even for a helper that is inlined. So this recipe
 needs more than others: **some harness run executes every changed line**, the function's as well
 as each caller's (`reach.py`), all changed functions are in `ready-functions.csv`, and the step
-is replayed at once. A call that no run reaches, or that this build switches off, means no.
+is sensitive: replayed at once, or pushed at once as pending where no replay runs. A call that no run reaches, or that this build switches off, means no.
 
 ---
 
@@ -248,7 +248,7 @@ is four corners), it calls the other one.
 - A table holds the literals exactly as they were.
 - The four arguments of Recipe A are the limit here too.
 
-Same evidence as Recipe A: every changed line executed, functions ready, replayed at once.
+Same evidence as Recipe A: every changed line executed, functions ready, a sensitive step.
 
 ---
 
@@ -275,7 +275,8 @@ Without `--defer-replay` it is part of the step.
 | `build` fails | Fix the step, or revert. |
 | `replay` FAIL | Revert, and report run and frame. Do not work around it. |
 | `replay` UNPROTECTED | See below. |
-| `replay` pending | Committed; its batch must pass on a Windows computer before it is merged. |
+| `replay` pending | Committed; it must pass on the desktop before it is merged (`gate.py pending`). |
+| `replay` pending, sensitive | The same, but push now: the desktop replays this one first. |
 
 The replay proves only what it executes, and mutation testing (2026-11-22) showed it
 notices about two of three faults in the code it does execute. Rereading your diff is not
@@ -293,8 +294,8 @@ python tools/refactoring/gate.py range campaign/win-01..HEAD
 - **Random numbers:** C++ does not say which of two calls in one expression runs first, as in
   `(GetRandomNumberInRange(a, b) + x) * GetRandomNumberInRange(c, d)`, nor which argument of a
   call. The compiler decides, and can decide otherwise when code around the expression changes
-  or moves, even by naming a condition elsewhere in the function. `step.py` therefore replays
-  a step in such a function at once and refuses it on a computer that cannot replay. Two such
+  or moves, even by naming a condition elsewhere in the function. `step.py` therefore
+  calls such a step sensitive. Two such
   blocks with identical text need not behave the same: Recipe D can change the game there.
   Never rewrite the expression. `randoms.py FILE` lists them.
 - **FAIL:** the tool names the first bad commit, by halving the range (about 7 builds for 100

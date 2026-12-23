@@ -34,6 +34,9 @@ STATE = setting("state_dir", os.path.join(GAME_DIR, "harness_refactoring").repla
 GAMES = setting("parallel_games", 4)  # four at once is what the mutation runs used
 JOBS = setting("jobs", max(2, (os.cpu_count() or 4) - 4))
 CAN_REPLAY = setting("can_replay", WINDOWS)  # the harness compiles on Windows/D3D9/OpenAL only
+# One computer, the desktop with the lane win, replays for all lanes. Elsewhere every step that
+# needs a replay is committed as pending, also a sensitive one (gate.py pending, combine).
+REPLAYS_HERE = CAN_REPLAY and setting("replays_here", LANE.startswith("win"))
 
 MSBUILD = setting("msbuild", r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild"
                              r"\Current\Bin\amd64\MSBuild.exe")
