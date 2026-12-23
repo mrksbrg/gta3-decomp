@@ -140,6 +140,22 @@ RegisterShot(CWeapon *weapon, CEntity *shooter)
 	weapon->m_eWeaponState = WEAPONSTATE_FIRING;
 }
 
+static void
+FireAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
+	{
+		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+
+		if ( distToTarget > 8.0f || ((CPed*)shooter)->IsPlayer() )
+			fired = weapon->FireProjectile(shooter, source, 0.0f);
+		else
+			fired = false;
+	}
+	else
+		fired = weapon->FireProjectile(shooter, source, 0.0f);
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -215,17 +231,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_ROCKETLAUNCHER:
 			{
-				if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
-				{
-					float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
-
-					if ( distToTarget > 8.0f || ((CPed*)shooter)->IsPlayer() )
-						fired = FireProjectile(shooter, source, 0.0f);
-					else
-						fired = false;
-				}
-				else
-					fired = FireProjectile(shooter, source, 0.0f);
+				FireAtSeekTarget(this, shooter, source, fired);
 
 				break;
 			}
