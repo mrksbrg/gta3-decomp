@@ -636,6 +636,12 @@ SetEngineOnFire(CVehicle *veh, CEntity *damagedBy)
 		damagedBy->RegisterReference((CEntity**)&pThisCar->m_pSetOnFireEntity);
 }
 
+static bool
+IsPoliceCarHitByPlayer(CVehicle *vehicle, CEntity *damagedBy)
+{
+	return vehicle->GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed() && damagedBy != nil && !vehicle->bHasBeenOwnedByPlayer;
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -728,7 +734,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		}
 	}
 #ifdef FIX_BUGS // removing dumb case when shooting police car in player's own garage gives wanted level
-	if (GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed() && damagedBy != nil && !bHasBeenOwnedByPlayer)
+	if (IsPoliceCarHitByPlayer(this, damagedBy))
 #else
 	if (GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed())
 #endif
