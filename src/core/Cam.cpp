@@ -368,6 +368,16 @@ MakeAngleLessThan180(float &Angle)
 	while(Angle < -PI) Angle += 2*PI;
 }
 
+static bool
+IsOffRoadSurface(const CColPoint &colPoint)
+{
+	return colPoint.surfaceB != SURFACE_TARMAC &&
+		colPoint.surfaceB != SURFACE_GRASS &&
+		colPoint.surfaceB != SURFACE_GRAVEL &&
+		colPoint.surfaceB != SURFACE_MUD_DRY &&
+		colPoint.surfaceB != SURFACE_STEEP_CLIFF;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -582,11 +592,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 		}
 
 		if(PreviouslyFailedRoadHeightCheck && m_fCloseInPedHeightOffset < 0.0001f){
-			if(colPoint.surfaceB != SURFACE_TARMAC &&
-			   colPoint.surfaceB != SURFACE_GRASS &&
-			   colPoint.surfaceB != SURFACE_GRAVEL &&
-			   colPoint.surfaceB != SURFACE_MUD_DRY &&
-			   colPoint.surfaceB != SURFACE_STEEP_CLIFF){
+			if(IsOffRoadSurface(colPoint)){
 				if(m_fRoadOffSet > 1.4f)
 					m_fRoadOffSet = 1.4f;
 			}else{
