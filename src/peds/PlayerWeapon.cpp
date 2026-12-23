@@ -205,6 +205,21 @@ StopAimingWithoutTarget(CPlayerPed *player)
 	}
 }
 
+static void
+CountAttackButton(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->m_nPedState == PED_ATTACK) {
+		if (padUsed->WeaponJustDown()) {
+			player->m_bHaveTargetSelected = true;
+		} else if (!player->m_bHaveTargetSelected) {
+			player->m_fAttackButtonCounter += CTimer::GetTimeStepNonClipped();
+		}
+	} else {
+		player->m_fAttackButtonCounter = 0.0f;
+		player->m_bHaveTargetSelected = false;
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -248,16 +263,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #endif
 					SetAttack(m_pPointGunAt);
 			} else if (m_currentWeapon != WEAPONTYPE_UNARMED) {
-				if (m_nPedState == PED_ATTACK) {
-					if (padUsed->WeaponJustDown()) {
-						m_bHaveTargetSelected = true;
-					} else if (!m_bHaveTargetSelected) {
-						m_fAttackButtonCounter += CTimer::GetTimeStepNonClipped();
-					}
-				} else {
-					m_fAttackButtonCounter = 0.0f;
-					m_bHaveTargetSelected = false;
-				}
+				CountAttackButton(this, padUsed);
 				SetAttack(nil);
 			} else if (padUsed->WeaponJustDown()) {
 				if (m_fMoveSpeed < 1.0f)
