@@ -365,6 +365,19 @@ UpdateCameraRoll(void)
 		CClouds::ms_cameraRoll = -CClouds::ms_cameraRoll;
 }
 
+static void
+DrawHorizonStripe(int16 topred, int16 topgreen, int16 topblue, int16 botred, int16 botgreen, int16 botblue)
+{
+	if(CClouds::ms_horizonZ > -SMALLSTRIPHEIGHT && CClouds::ms_horizonZ < SCREEN_HEIGHT){
+		// Same colour as fog
+		CClouds::ms_colourTop.r = (topred + 2 * botred) / 3;
+		CClouds::ms_colourTop.g = (topgreen + 2 * botgreen) / 3;
+		CClouds::ms_colourTop.b = (topblue + 2 * botblue) / 3;
+		CSprite2d::DrawRect(CRect(0, CClouds::ms_horizonZ, SCREEN_WIDTH, CClouds::ms_horizonZ+SMALLSTRIPHEIGHT),
+			CClouds::ms_colourTop, CClouds::ms_colourTop, CClouds::ms_colourTop, CClouds::ms_colourTop);
+	}
+}
+
 void
 CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 	int16 botred, int16 botgreen, int16 botblue, int16 alpha)
@@ -415,14 +428,7 @@ CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 		}
 
 		// draw the small stripe (whatever it's supposed to be)
-		if(ms_horizonZ > -SMALLSTRIPHEIGHT && ms_horizonZ < SCREEN_HEIGHT){
-			// Same colour as fog
-			ms_colourTop.r = (topred + 2 * botred) / 3;
-			ms_colourTop.g = (topgreen + 2 * botgreen) / 3;
-			ms_colourTop.b = (topblue + 2 * botblue) / 3;
-			CSprite2d::DrawRect(CRect(0, ms_horizonZ, SCREEN_WIDTH, ms_horizonZ+SMALLSTRIPHEIGHT),
-				ms_colourTop, ms_colourTop, ms_colourTop, ms_colourTop);
-		}
+		DrawHorizonStripe(topred, topgreen, topblue, botred, botgreen, botblue);
 
 		// Only top
 		if(topedge > 0.0f){
