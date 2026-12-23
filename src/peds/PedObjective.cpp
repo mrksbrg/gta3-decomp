@@ -668,6 +668,13 @@ IsReloadAlmostDone(CAnimBlendAssociation *reloadAssoc)
 		(!reloadAssoc->IsRunning() || reloadAssoc->currentTime / reloadAssoc->hierarchy->totalLength > 0.8f);
 }
 
+static bool
+CanFireAtTarget(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc, float wepRange)
+{
+	return ped->m_attackTimer < CTimer::GetTimeInMilliseconds() && wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE
+		&& distWithTargetSc < wepRange;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1462,8 +1469,7 @@ CPed::ProcessObjective(void)
 					break;
 				}
 
-				if (m_attackTimer < CTimer::GetTimeInMilliseconds() && wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE
-					&& distWithTargetSc < wepRange) {
+				if (CanFireAtTarget(this, wepInfo, distWithTargetSc, wepRange)) {
 
 					// I hope so
 					CVector ourHead = GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
