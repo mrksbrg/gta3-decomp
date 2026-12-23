@@ -414,6 +414,14 @@ TreatFrontDoorOfVanAsCar(CPed *ped, bool &isVan)
 		isVan = false;
 }
 
+static void
+CancelEntering(CPed *ped)
+{
+	ped->QuitEnteringCar();
+	ped->RestorePreviousObjective();
+	ped->bCancelEnteringCar = false;
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -461,9 +469,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
 		}
 #endif
-		ped->QuitEnteringCar();
-		ped->RestorePreviousObjective();
-		ped->bCancelEnteringCar = false;
+		CancelEntering(ped);
 		return;
 	}
 	LeaveDoorOpen(veh, door);
