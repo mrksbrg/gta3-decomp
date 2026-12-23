@@ -151,6 +151,16 @@ SetSpawnAreaAhead(SpawnArea& area)
 	area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
 }
 
+static void
+SetSpawnAreaAside(SpawnArea& area)
+{
+	/* Spawn a vehicle close to player to his side. */
+	/* Kinda not within camera angle. */
+	area.angleLimit = 0.707f; /* 45 degrees */
+	area.invertAngleLimitTest = false;
+	area.preferredDistance = 40.0f;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -216,11 +226,7 @@ CCarCtrl::GenerateOneRandomCar()
 			SetSpawnAreaAhead(area);
 			break;
 		case 3:
-			/* Spawn a vehicle close to player to his side. */
-			/* Kinda not within camera angle. */
-			area.angleLimit = 0.707f; /* 45 degrees */
-			area.invertAngleLimitTest = false;
-			area.preferredDistance = 40.0f;
+			SetSpawnAreaAside(area);
 			break;
 		}
 	}else if (fPlayerVehicleSpeed > 0.1f){ /* 18 km/h */
@@ -238,11 +244,7 @@ CCarCtrl::GenerateOneRandomCar()
 			break;
 		case 2:
 		case 3:
-			/* Spawn a vehicle close to player to his side. */
-			/* Kinda not within camera angle. */
-			area.angleLimit = 0.707f; /* 45 degrees */
-			area.invertAngleLimitTest = false;
-			area.preferredDistance = 40.0f;
+			SetSpawnAreaAside(area);
 			break;
 		}
 	}else{
