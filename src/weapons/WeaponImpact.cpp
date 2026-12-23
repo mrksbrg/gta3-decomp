@@ -79,6 +79,24 @@ CountHitOfPlayer(CEntity *shooter, CEntity *victim)
 	}
 }
 
+static void
+LeaveCoverSpot(CEntity *shooter, CEntity *victim)
+{
+	if ( shooter->IsPed() )
+	{
+		CPed *shooterPed = (CPed *)shooter;
+
+		if ( shooterPed->bNotAllowedToDuck )
+		{
+			if ( shooterPed->bKindaStayInSamePlace && victim != shooterPed->m_pPointGunAt )
+			{
+				shooterPed->bKindaStayInSamePlace = false;
+				shooterPed->m_duckAndCoverTimer   = CTimer::GetTimeInMilliseconds() + 15000;
+			}
+		}
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -260,19 +278,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
 
-					if ( shooter->IsPed() )
-					{
-						CPed *shooterPed = (CPed *)shooter;
-
-						if ( shooterPed->bNotAllowedToDuck )
-						{
-							if ( shooterPed->bKindaStayInSamePlace && victim != shooterPed->m_pPointGunAt )
-							{
-								shooterPed->bKindaStayInSamePlace = false;
-								shooterPed->m_duckAndCoverTimer   = CTimer::GetTimeInMilliseconds() + 15000;
-							}
-						}
-					}
+					LeaveCoverSpot(shooter, victim);
 
 					break;
 				}
