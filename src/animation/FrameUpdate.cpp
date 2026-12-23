@@ -343,6 +343,17 @@ FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 	ApplyTranslation(frame, pos, xform);
 }
 
+static void
+RaiseToResetPos(RpHAnimStdInterpFrame *xform, AnimBlendFrameData *frame)
+{
+	if(xform->t.z >= -0.8f) {
+		if(xform->t.z < -0.4f)
+			xform->t.z += (2.5f * xform->t.z + 2.0f) * frame->resetPos.z;
+		else
+			xform->t.z += frame->resetPos.z;
+	}
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -404,12 +415,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 		xform->t.x = pos.x - transx;
 		xform->t.y = pos.y - transy;
 		xform->t.z = pos.z;
-		if(xform->t.z >= -0.8f) {
-			if(xform->t.z < -0.4f)
-				xform->t.z += (2.5f * xform->t.z + 2.0f) * frame->resetPos.z;
-			else
-				xform->t.z += frame->resetPos.z;
-		}
+		RaiseToResetPos(xform, frame);
 		xform->t.x += frame->resetPos.x;
 		xform->t.y += frame->resetPos.y;
 	}
