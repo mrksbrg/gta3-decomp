@@ -16,6 +16,18 @@ extern int nPreviousMode;
 extern float fStickSens;
 extern float fTweakFOV;
 
+static void
+LimitPedCamDist(CVector &Dist, float MinDist, float MaxDist)
+{
+	float CamDist = Dist.Magnitude();
+	if(CamDist == 0.0f)
+		Dist = CVector(1.0f, 1.0f, 0.0f);
+	else if(CamDist < MinDist)
+		Dist *= MinDist/CamDist;
+	else if(CamDist > MaxDist)
+		Dist *= MaxDist/CamDist;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -57,14 +69,8 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	}
 
 	// Drag the camera along at the look-down offset
+	LimitPedCamDist(Dist, MinDist, MaxDist);
 	float CamDist = Dist.Magnitude();
-	if(CamDist == 0.0f)
-		Dist = CVector(1.0f, 1.0f, 0.0f);
-	else if(CamDist < MinDist)
-		Dist *= MinDist/CamDist;
-	else if(CamDist > MaxDist)
-		Dist *= MaxDist/CamDist;
-	CamDist = Dist.Magnitude();
 
 	// Beta = 0 is looking east, HALFPI is north, &c.
 	// Alpha positive is looking up
