@@ -2656,6 +2656,14 @@ IsPlayerBeingArrested(CPed *ped)
 	return ped->IsPlayer() && ped->bGonnaKillTheCarJacker && ((CPlayerPed*)ped)->m_pArrestingCop;
 }
 
+static bool
+IsPlayerDrivingOffAtOnce(CPed *ped, CVehicle *veh)
+{
+	return ped->IsPlayer() && ped->m_vehDoor == CAR_DOOR_LF
+	       && (Pads[0].GetAccelerate() >= 255.0f || Pads[0].GetBrake() >= 255.0f)
+	       && veh->IsCar();
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -2689,9 +2697,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 		return;
 	}
-	if (ped->IsPlayer() && ped->m_vehDoor == CAR_DOOR_LF
-		&& (Pads[0].GetAccelerate() >= 255.0f || Pads[0].GetBrake() >= 255.0f)
-		&& veh->IsCar()) {
+	if (IsPlayerDrivingOffAtOnce(ped, veh)) {
 		if (((CAutomobile*)veh)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) != DOOR_STATUS_MISSING)
 			((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
 
