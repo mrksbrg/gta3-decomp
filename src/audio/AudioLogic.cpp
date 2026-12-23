@@ -611,6 +611,15 @@ SetFrontEndFrequency(cAudioManager *audio, uint32 i)
 		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
 }
 
+static bool8
+StartWaitIfOver(uint32 frame, uint32 &nextFrame)
+{
+	if (frame <= nextFrame)
+		return FALSE;
+	nextFrame = frame + 5;
+	return TRUE;
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -757,15 +766,10 @@ cAudioManager::ProcessFrontEnd()
 			continue;
 		}
 
-		if (processedPickup) {
-			if (m_FrameCounter <= cPickupNextFrame)
-				continue;
-			cPickupNextFrame = m_FrameCounter + 5;
-		} else if (processedMission) {
-			if (m_FrameCounter <= cPartMisComNextFrame)
-				continue;
-			cPartMisComNextFrame = m_FrameCounter + 5;
-		}
+		if (processedPickup && !StartWaitIfOver(m_FrameCounter, cPickupNextFrame))
+			continue;
+		if (!processedPickup && processedMission && !StartWaitIfOver(m_FrameCounter, cPartMisComNextFrame))
+			continue;
 
 		SetFrontEndFrequency(this, i);
 		m_sQueueSample.m_nVolume = FRONTEND_VOLUME;
