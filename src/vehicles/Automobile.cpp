@@ -996,6 +996,13 @@ CAutomobile::RemoveRefsToVehicle(CEntity *ent)
 			m_aGroundPhysical[i] = nil;
 }
 
+static void
+LetDriverComplain(CAutomobile *car)
+{
+	if(car->pDriver)
+		car->pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
+}
+
 void
 CAutomobile::PlayCarHorn(void)
 {
@@ -1008,12 +1015,10 @@ CAutomobile::PlayCarHorn(void)
 	if(r < 2){
 		m_nCarHornTimer = 45;
 	}else if(r < 4){
-		if(pDriver)
-			pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
+		LetDriverComplain(this);
 		m_nCarHornTimer = 45;
 	}else{
-		if(pDriver)
-			pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
+		LetDriverComplain(this);
 	}
 }
 
