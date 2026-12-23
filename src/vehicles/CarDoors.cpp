@@ -229,6 +229,17 @@ IsJustAboveDoor(const CColPoint &colpoint, const CVector &doorPos)
 	return colpoint.point.z > doorPos.z && colpoint.point.z < doorPos.z + 0.6f;
 }
 
+static void
+AddDoorOffset(CAutomobile *car, uint32 component, CVector *doorOffset, CVector &doorPos)
+{
+	if(doorOffset){
+		CVector off = *doorOffset;
+		if(IsDoorOnRightSide(component))
+			off.x = -off.x;
+		doorPos += Multiply3x3(car->GetMatrix(), off);
+	}
+}
+
 bool
 CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 {
@@ -241,12 +252,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	seatPos = GetMatrix() * seatPos;
 
 	CVector doorPos = CPed::GetPositionToOpenCarDoor(this, component);
-	if(doorOffset){
-		CVector off = *doorOffset;
-		if(IsDoorOnRightSide(component))
-			off.x = -off.x;
-		doorPos += Multiply3x3(GetMatrix(), off);
-	}
+	AddDoorOffset(this, component, doorOffset, doorPos);
 
 	if(GetUp().z < 0.0f){
 		seatPos.z += 0.5f;
