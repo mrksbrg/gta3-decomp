@@ -342,12 +342,6 @@ DealWithTxdWriteError(uint32 num, uint32 count, const char *text)
 #define STREAMTELL(str) filesys->rwftell((str)->Type.file.fpFile)
 #endif
 
-static bool
-IsWindowsNT()
-{
-	return _dwOperatingSystemVersion == OS_WINNT || _dwOperatingSystemVersion == OS_WIN2000 || _dwOperatingSystemVersion == OS_WINXP;
-}
-
 bool
 CreateTxdImageForVideoCard()
 {
@@ -367,7 +361,7 @@ CreateTxdImageForVideoCard()
 		delete []buf;
 		delete pDir;
 
-		if (IsWindowsNT())
+		if (_dwOperatingSystemVersion == OS_WINNT || _dwOperatingSystemVersion == OS_WIN2000 || _dwOperatingSystemVersion == OS_WINXP)
 			DealWithTxdWriteError(0, TXDSTORESIZE, "CVT_CRT");
 
 		return false;
