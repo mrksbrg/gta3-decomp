@@ -294,16 +294,6 @@ CVisibilityPlugins::RenderAlphaAtomics(void)
 }
 
 static bool
-HasNoZwrite(CSimpleModelInfo *mi)
-{
-#ifdef FIX_BUGS
-	return mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite;
-#else
-	return mi->m_noZwrite;
-#endif
-}
-
-static bool
 IsHiddenInReflections(CEntity *e)
 {
 	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
@@ -326,7 +316,11 @@ CVisibilityPlugins::RenderFadingEntities(void)
 #endif
 		mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex());
 
-		if(HasNoZwrite(mi))
+#ifdef FIX_BUGS
+		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
+#else
+		if(mi->m_noZwrite)
+#endif
 			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
 #ifdef EXTRA_MODEL_FLAGS
 		else if(mi->m_bIsTree)
@@ -351,7 +345,11 @@ CVisibilityPlugins::RenderFadingEntities(void)
 			SetAlphaRef(2);
 		BACKFACE_CULLING_ON;
 #endif
-		if(HasNoZwrite(mi))
+#ifdef FIX_BUGS
+		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
+#else
+		if(mi->m_noZwrite)
+#endif
 			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
 	}
 }
