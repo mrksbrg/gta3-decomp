@@ -938,17 +938,21 @@ FindMouseOverMenu(void)
 }
 
 static void
+ScrollMenuUnderMouse(int lines)
+{
+	if(mouseOverMenu)
+		activeMenu = mouseOverMenu;
+	activeMenu->scroll(lines);
+}
+
+static void
 ScrollWithMouseWheel(int shift)
 {
 	if(CPad::NewMouseControllerState.WHEELUP){
-		if(mouseOverMenu)
-			activeMenu = mouseOverMenu;
-		activeMenu->scroll(shift ? -5 : -1);
+		ScrollMenuUnderMouse(shift ? -5 : -1);
 	}
 	if(CPad::NewMouseControllerState.WHEELDN){
-		if(mouseOverMenu)
-			activeMenu = mouseOverMenu;
-		activeMenu->scroll(shift ? 5 : 1);
+		ScrollMenuUnderMouse(shift ? 5 : 1);
 	}
 }
 
