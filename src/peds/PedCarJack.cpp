@@ -350,6 +350,14 @@ WillReturnToDriverlessCar(CPed *ped, CPed *driver)
 }
 #endif
 
+static bool
+WillTakeCarBackFromPlayer(CPed *ped, CPed *driver)
+{
+	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && ped->CharCreatedBy != MISSION_CHAR
+		&& ped->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE && driver
+		&& driver->IsPlayer() && !CTheScripts::IsPlayerOnAMission();
+}
+
 void
 CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -413,9 +421,7 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 			}
 		}
 
-	} else if (ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && ped->CharCreatedBy != MISSION_CHAR
-		&& ped->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE && driver
-		&& driver->IsPlayer() && !CTheScripts::IsPlayerOnAMission()) {
+	} else if (WillTakeCarBackFromPlayer(ped, driver)) {
 
 #ifndef VC_PED_PORTS
 		if (CGeneral::GetRandomNumber() & 1)
