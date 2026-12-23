@@ -268,10 +268,16 @@ SendPedAway(CPlayerPed *player, CPed *nearPed)
 	}
 }
 
+static bool
+IsRandomAndAlive(CPed *ped)
+{
+	return ped->CharCreatedBy == RANDOM_CHAR && !ped->DyingOrDead();
+}
+
 static void
 MakePedLeaveArea(CPlayerPed *player, CPed *nearPed)
 {
-	if (nearPed->CharCreatedBy == RANDOM_CHAR && !nearPed->DyingOrDead()) {
+	if (IsRandomAndAlive(nearPed)) {
 		if (nearPed->GetIsOnScreen()) {
 			SendPedAway(player, nearPed);
 		} else {
