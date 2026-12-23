@@ -528,13 +528,13 @@ CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(CanDeleteObject(e)){
-			e->DeleteRwObject();
-			if (CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() == 0) {
-				RemoveModel(e->GetModelIndex());
-				if(ms_memoryUsed < mem)
-					return true;
-			}
+		if(!CanDeleteObject(e))
+			continue;
+		e->DeleteRwObject();
+		if (CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() == 0) {
+			RemoveModel(e->GetModelIndex());
+			if(ms_memoryUsed < mem)
+				return true;
 		}
 	}
 	return false;

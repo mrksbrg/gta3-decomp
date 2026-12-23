@@ -522,3 +522,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCamera::TryToStartNewCamMode,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CWorld::GetIsLineOfSightSectorClear,src/core/WorldLineOfSight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,G,CCamera::UpdateTargetEntity,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,G,CStreaming::DeleteRwObjectsBehindCameraInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
