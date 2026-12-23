@@ -318,6 +318,18 @@ StartToRamPlayer(CPed *ped)
 	}
 }
 
+static void
+SeekPedOverPathNodes(CPed *ped, CVector &bestCoords)
+{
+	ped->m_vecSeekPos = ped->m_pedInObjective->GetPosition();
+
+	if (!ped->m_pNextPathNode)
+		ped->FindBestCoordsFromNodes(ped->m_vecSeekPos, &bestCoords);
+
+	if (ped->m_pNextPathNode)
+		ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -650,13 +662,7 @@ CPed::ProcessObjective(void)
 
 						if (bUsePedNodeSeek) {
 							CVector bestCoords(0.0f, 0.0f, 0.0f);
-							m_vecSeekPos = m_pedInObjective->GetPosition();
-
-							if (!m_pNextPathNode)
-								FindBestCoordsFromNodes(m_vecSeekPos, &bestCoords);
-
-							if (m_pNextPathNode)
-								m_vecSeekPos = m_pNextPathNode->GetPosition();
+							SeekPedOverPathNodes(this, bestCoords);
 
 							SetSeek(m_vecSeekPos, m_distanceToCountSeekDone);
 						} else {
