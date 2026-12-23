@@ -789,3 +789,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,add_providers,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,cSampleManager::SetChannelVolume,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CObject::DeleteAllTempObjectsInArea,src/objects/Object.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::GetNearestDoor,src/peds/PedCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,

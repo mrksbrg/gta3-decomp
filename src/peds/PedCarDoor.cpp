@@ -398,14 +398,20 @@ IsPassengerToBeLeftAlone(CPed *ped, CVehicle *veh, CPed *rfPassenger)
 		veh->VehicleCreatedBy == MISSION_VEHICLE && ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER);
 }
 
+static bool
+IsPassengerAtDoor(CPed *ped, CVehicle *veh)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]
+		|| ped->m_vehDoor == CAR_DOOR_LR && veh->pPassengers[1]
+		|| ped->m_vehDoor == CAR_DOOR_RR && veh->pPassengers[2];
+}
+
 void
 CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 {
 	CVector *enterOffset = nil;
 	if (m_vehDoor == CAR_DOOR_LF && veh->pDriver
-		|| m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]
-		|| m_vehDoor == CAR_DOOR_LR && veh->pPassengers[1]
-		|| m_vehDoor == CAR_DOOR_RR && veh->pPassengers[2])
+		|| IsPassengerAtDoor(this, veh))
 	{
 		enterOffset = &vecPedQuickDraggedOutCarAnimOffset;
 	}
