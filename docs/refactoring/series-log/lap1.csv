@@ -7,3 +7,4 @@ lap1-005,src/core/CamCar.cpp,function CCam::FixCamIfObscured,2026-12-23 15:03,74
 lap1-006,src/core/CamPed.cpp,function CCam::Process_FollowPedWithMouse,2026-12-23 15:18,3536f468f1,4.82,9,2026-12-23 15:22,81f3baeac5,5.43,kept
 lap1-007,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 15:22,e7a46a7c9f,5.43,15,2026-12-23 15:30,82cb5ef150,6.51,kept
 lap1-008,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 15:30,22ebfd5c1f,4.86,9,2026-12-23 15:36,e2cf9f24a2,5.12,kept
+lap1-009,src/core/CamCar.cpp,function CCam::Process_BehindBoat,2026-12-23 15:43,801efb714e,6.14,,,,,open
