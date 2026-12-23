@@ -227,6 +227,21 @@ RemoveTarget()
 	CAnimViewer::pTarget = nil;
 }
 
+static void
+ReloadAnimations(bool &reloadIFP)
+{
+	if (reloadIFP) {
+		RemoveTarget();
+		
+		// These calls were inside of LoadIFP function.
+		CAnimManager::Shutdown();
+		CAnimManager::Initialise();
+		CAnimManager::LoadAnimFiles();
+
+		reloadIFP = false;
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -244,16 +259,7 @@ CAnimViewer::Update(void)
 		if (animId > ANIM_STD_IDLE)
 			animGroup = ASSOCGRP_STD;
 
-		if (reloadIFP) {
-			RemoveTarget();
-			
-			// These calls were inside of LoadIFP function.
-			CAnimManager::Shutdown();
-			CAnimManager::Initialise();
-			CAnimManager::LoadAnimFiles();
-
-			reloadIFP = false;
-		}
+		ReloadAnimations(reloadIFP);
 	} else {
 		animGroup = ASSOCGRP_STD;
 	}
