@@ -98,17 +98,20 @@ def outcome(trace):
     return "same" if any(l.startswith("# end frames=") for l in marks) else "incomplete"
 
 
-def play(exe, scenario, seed, trace, expect=None, timeout=300):
+def play(exe, scenario, seed, trace, expect=None, timeout=120):
     """One run. About 2 in 100 starts end before the game writes anything (cause unknown,
     seen 2026-12-23; the same run then works). That says nothing about the code, so it is
-    tried again; a build that never starts still fails."""
+    tried again; a build that never starts still fails. The same goes for a run that hangs (it
+    takes seconds otherwise): seen once, in one of 33 repeats of the same run."""
     for attempt in range(3):
         r = play_once(exe, scenario, seed, trace, expect, timeout)
-        if r == "timeout" or os.path.exists(trace):
+        if r != "timeout" and os.path.exists(trace):
             return r
         with open(os.path.join(machine.STATE, "failed_starts.log"), "a") as f:
             f.write("%s seed %d of %s: %s\n" % (scenario, seed, exe, r))
-    return "does not start (%s)" % r
+        if r == "timeout":
+            print("  not decided, repeated: %s seed %d hung (%s)" % (scenario, seed, os.path.basename(trace)))
+    return "hangs" if r == "timeout" else "does not start (%s)" % r
 
 
 def play_once(exe, scenario, seed, trace, expect, timeout):
