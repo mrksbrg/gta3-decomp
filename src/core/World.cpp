@@ -1913,6 +1913,17 @@ ProcessPedsInVehicles(CPtrList &movingList)
 	}
 }
 
+static void
+ProcessControlOfEntity(CPhysical *movingEnt)
+{
+	if(movingEnt->bRemoveFromWorld) {
+		CWorld::RemoveEntityInsteadOfProcessingIt(movingEnt);
+	} else {
+		movingEnt->ProcessControl();
+		if(movingEnt->GetIsStatic()) { movingEnt->RemoveFromMovingList(); }
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -1939,23 +1950,13 @@ CWorld::Process(void)
 		}
 		for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
 			CPhysical *movingEnt = (CPhysical *)node->item;
-			if(movingEnt->bRemoveFromWorld) {
-				RemoveEntityInsteadOfProcessingIt(movingEnt);
-			} else {
-				movingEnt->ProcessControl();
-				if(movingEnt->GetIsStatic()) { movingEnt->RemoveFromMovingList(); }
-			}
+			ProcessControlOfEntity(movingEnt);
 		}
 		bForceProcessControl = true;
 		for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
 			CPhysical *movingEnt = (CPhysical *)node->item;
 			if(movingEnt->bWasPostponed) {
-				if(movingEnt->bRemoveFromWorld) {
-					RemoveEntityInsteadOfProcessingIt(movingEnt);
-				} else {
-					movingEnt->ProcessControl();
-					if(movingEnt->GetIsStatic()) { movingEnt->RemoveFromMovingList(); }
-				}
+				ProcessControlOfEntity(movingEnt);
 			}
 		}
 		bForceProcessControl = false;
