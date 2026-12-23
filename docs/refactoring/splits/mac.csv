@@ -14,3 +14,4 @@ src/audio/AudioLogicPedTalkDistrict.cpp,src/audio/AudioLogicPedTalk.cpp,10c22853
 src/audio/AudioLogicPedTalkGang.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
 src/audio/AudioLogicPedTalkSpecial.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
 src/audio/AudioLogicPedTalkWorker.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
+src/audio/AudioLogicWorld.cpp,src/audio/AudioLogic.cpp,fad23e951c
