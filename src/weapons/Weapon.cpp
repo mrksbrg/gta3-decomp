@@ -101,6 +101,13 @@ CWeapon::Initialise(eWeaponType type, int32 ammo)
 	m_nTimer = 0;
 }
 
+static bool
+IsPlayerInFirstPerson(CEntity *shooter)
+{
+	return (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON )
+		&& shooter == FindPlayerPed();
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -232,8 +239,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_HELICANNON:
 			{
-				if ( (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON )
-						&& shooter == FindPlayerPed() )
+				if ( IsPlayerInFirstPerson(shooter) )
 				{
 					fired = FireM16_1stPerson(shooter);
 				}
