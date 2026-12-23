@@ -487,6 +487,20 @@ _ResolveLink(char const *path, char *out)
 }
 
 static void
+SetLinkPath(tMP3Entry *e, bool8 bShortcut, WIN32_FIND_DATA fd, char *filepath)
+{
+	if ( bShortcut )
+	{
+		e->pLinkPath = new char [MAX_PATH + sizeof(fd.cFileName)];
+		strcpy(e->pLinkPath, filepath);
+	}
+	else
+	{
+		e->pLinkPath = NULL;
+	}
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -638,15 +652,7 @@ _FindMP3s(void)
 					e->nTrackLength = total_ms;
 					e->pNext = NULL;
 					
-					if ( bShortcut )
-					{
-						e->pLinkPath = new char [MAX_PATH + sizeof(fd.cFileName)];
-						strcpy(e->pLinkPath, filepath);
-					}
-					else
-					{
-						e->pLinkPath = NULL;
-					}
+					SetLinkPath(e, bShortcut, fd, filepath);
 					
 					nNumMP3s++;
 					
