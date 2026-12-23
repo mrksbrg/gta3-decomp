@@ -816,6 +816,12 @@ CPed::SetEnterCar(CVehicle *car, uint32 unused)
 	}
 }
 
+static bool
+WillPullDriverOut(CPed *ped, CVehicle *car)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF && ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && car->m_vehType != VEHICLE_TYPE_BIKE;
+}
+
 void
 CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 {
@@ -830,7 +836,7 @@ CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 	m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
 	m_vehDoor = doorNode;
 	SetPedState(PED_ENTER_CAR);
-	if (m_vehDoor == CAR_DOOR_RF && m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && car->m_vehType != VEHICLE_TYPE_BIKE) {
+	if (WillPullDriverOut(this, car)) {
 		car->bIsBeingCarJacked = true;
 	}
 
