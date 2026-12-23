@@ -785,10 +785,16 @@ cMusicManager::StopFrontEndTrack()
 	}
 }
 
+static bool
+CanPlayAnnouncement(cMusicManager *manager)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && !manager->m_bAnnouncementInProgress;
+}
+
 void
 cMusicManager::PlayAnnouncement(uint8 announcement)
 {
-	if (IsInitialised() && !m_bDisabled && !m_bAnnouncementInProgress)
+	if (CanPlayAnnouncement(this))
 		m_nAnnouncement = announcement;
 }
 
