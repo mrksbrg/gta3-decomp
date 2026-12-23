@@ -897,6 +897,23 @@ SendAwayHelisWhenUnderGround(int i)
 				CHeli::pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
 }
 
+static void
+RemoveShotDownHeli(int &i)
+{
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_SKID_LEFT);
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_SKID_RIGHT);
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_TOPROTOR);
+
+	CDarkel::RegisterCarBlownUpByPlayer(CHeli::pHelis[i]);
+	CWorld::Remove(CHeli::pHelis[i]);
+	delete CHeli::pHelis[i];
+	CHeli::pHelis[i] = nil;
+	if(i != HELI_SCRIPT && i != HELI_CATALINA)
+		CHeli::NumRandomHelis--;
+	if(i == HELI_CATALINA)
+		CHeli::CatalinaHasBeenShotDown = true;
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -993,18 +1010,7 @@ CHeli::UpdateHelis(void)
 
 			CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
 
-			pHelis[i]->SpawnFlyingComponent(HELI_SKID_LEFT);
-			pHelis[i]->SpawnFlyingComponent(HELI_SKID_RIGHT);
-			pHelis[i]->SpawnFlyingComponent(HELI_TOPROTOR);
-
-			CDarkel::RegisterCarBlownUpByPlayer(pHelis[i]);
-			CWorld::Remove(pHelis[i]);
-			delete pHelis[i];
-			pHelis[i] = nil;
-			if(i != HELI_SCRIPT && i != HELI_CATALINA)
-				NumRandomHelis--;
-			if(i == HELI_CATALINA)
-				CatalinaHasBeenShotDown = true;
+			RemoveShotDownHeli(i);
 
 			CStats::HelisDestroyed++;
 			CStats::PeopleKilledByPlayer += 2;
