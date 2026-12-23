@@ -1343,6 +1343,12 @@ HasCarLights(CAutomobile *car)
 	       car->GetModelIndex() != MI_RHINO;
 }
 
+static bool
+IsRearWheelOrRearSkidding(int32 wheel, bool rearSkidding)
+{
+	return wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT || rearSkidding;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -1436,7 +1442,7 @@ CAutomobile::PreRender(void)
 					break;
 
 				case WHEEL_STATE_SKIDDING:
-					if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding){
+					if(IsRearWheelOrRearSkidding(i, rearSkidding)){
 						// same as below
 
 						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
