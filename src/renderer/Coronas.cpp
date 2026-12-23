@@ -431,6 +431,14 @@ CCoronas::Render(void)
 	POP_RENDERGROUP();
 }
 
+static bool
+HasNoReflection(CRegisteredCorona *corona)
+{
+	return corona->id == 0 ||
+	   corona->fadeAlpha == 0 && corona->alpha == 0 ||
+	   corona->reflection == 0;
+}
+
 void
 CCoronas::RenderReflections(void)
 {
@@ -459,9 +467,7 @@ CCoronas::RenderReflections(void)
 	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[3]));
 
 	for(i = 0; i < NUMCORONAS; i++){
-		if(aCoronas[i].id == 0 ||
-		   aCoronas[i].fadeAlpha == 0 && aCoronas[i].alpha == 0 ||
-		   aCoronas[i].reflection == 0)
+		if(HasNoReflection(&aCoronas[i]))
 			continue;
 
 		// check if we want a reflection on this corona
