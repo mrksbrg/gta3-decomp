@@ -114,6 +114,17 @@ GetRoadBlockVehicleModel(CWanted *pPlayerWanted)
 	return vehicleId;
 }
 
+static void
+StopAutoPilot(CAutomobile *pVehicle)
+{
+	pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	pVehicle->AutoPilot.m_nCurrentLane = 0;
+	pVehicle->AutoPilot.m_nNextLane = 0;
+	pVehicle->AutoPilot.m_fMaxTrafficSpeed = 0.0f;
+	pVehicle->AutoPilot.m_nCruiseSpeed = 0.0f;
+}
+
 void 
 CRoadBlocks::GenerateRoadBlocks(void) 
 { 
@@ -180,12 +191,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 			pVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
 			CCarCtrl::JoinCarWithRoadSystem(pVehicle);
 			pVehicle->bIsLocked = false;
-			pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-			pVehicle->AutoPilot.m_nCurrentLane = 0;
-			pVehicle->AutoPilot.m_nNextLane = 0;
-			pVehicle->AutoPilot.m_fMaxTrafficSpeed = 0.0f;
-			pVehicle->AutoPilot.m_nCruiseSpeed = 0.0f;
+			StopAutoPilot(pVehicle);
 			pVehicle->bExtendedRange = true;
 			if (pVehicle->UsesSiren(pVehicle->GetModelIndex()) && CGeneral::GetRandomNumber() & 1)
 				pVehicle->m_bSirenOrAlarm = true;
