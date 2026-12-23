@@ -1084,3 +1084,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPed::PedAnimGetInCB,src/peds/PedGetInCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CParticleObject::MoveToList,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCrane::Update,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CWeapon::DoDoomAiming,src/weapons/WeaponAiming.cpp src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/weapons/WeaponCar.cpp:118: CWeapon::FireInstantHitFromCar draws several random numbers in one expression, the optimised code does not show that their order stays the same after the split, and no replay executes it: leave the function where it is"
