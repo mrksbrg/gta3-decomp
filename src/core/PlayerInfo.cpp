@@ -626,14 +626,23 @@ CPlayerInfo::IsRestartingAfterArrest()
 	return m_WBState == WBSTATE_BUSTED;
 }
 
+static bool
+EndPlaying(CPlayerInfo *info, int8 state)
+{
+	if (info->m_WBState != WBSTATE_PLAYING)
+		return false;
+
+	info->m_WBState = state;
+	info->m_nWBTime = CTimer::GetTimeInMilliseconds();
+	CDarkel::ResetOnPlayerDeath();
+	return true;
+}
+
 void
 CPlayerInfo::KillPlayer()
 {
-	if (m_WBState != WBSTATE_PLAYING) return;
+	if (!EndPlaying(this, WBSTATE_WASTED)) return;
 
-	m_WBState = WBSTATE_WASTED;
-	m_nWBTime = CTimer::GetTimeInMilliseconds();
-	CDarkel::ResetOnPlayerDeath();
 	CMessages::AddBigMessage(TheText.Get("DEAD"), 4000, 2);
 	CStats::TimesDied++;
 }
@@ -641,11 +650,8 @@ CPlayerInfo::KillPlayer()
 void
 CPlayerInfo::ArrestPlayer()
 {
-	if (m_WBState != WBSTATE_PLAYING) return;
+	if (!EndPlaying(this, WBSTATE_BUSTED)) return;
 
-	m_WBState = WBSTATE_BUSTED;
-	m_nWBTime = CTimer::GetTimeInMilliseconds();
-	CDarkel::ResetOnPlayerDeath();
 	CMessages::AddBigMessage(TheText.Get("BUSTED"), 5000, 2);
 	CStats::TimesArrested++;
 }
@@ -653,11 +659,7 @@ CPlayerInfo::ArrestPlayer()
 void
 CPlayerInfo::PlayerFailedCriticalMission()
 {
-	if (m_WBState != WBSTATE_PLAYING)
-		return;
-	m_WBState = WBSTATE_FAILED_CRITICAL_MISSION;
-	m_nWBTime = CTimer::GetTimeInMilliseconds();
-	CDarkel::ResetOnPlayerDeath();
+	EndPlaying(this, WBSTATE_FAILED_CRITICAL_MISSION);
 }
 
 void
