@@ -681,6 +681,15 @@ CEntity::PreRenderForGlassWindow(void)
 }
 
 #ifdef COMPATIBLE_SAVES
+static void
+AddProofFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bBulletProof) tmp |= BIT(24);
+	if (entity->bFireProof) tmp |= BIT(25);
+	if (entity->bCollisionProof)  tmp |= BIT(26);
+	if (entity->bMeleeProof) tmp |= BIT(27);
+}
+
 void
 CEntity::SaveEntityFlags(uint8*& buf)
 {
@@ -706,10 +715,7 @@ CEntity::SaveEntityFlags(uint8*& buf)
 	if (bIsBIGBuilding) tmp |= BIT(22);
 	if (bRenderDamaged) tmp |= BIT(23);
 
-	if (bBulletProof) tmp |= BIT(24);
-	if (bFireProof) tmp |= BIT(25);
-	if (bCollisionProof)  tmp |= BIT(26);
-	if (bMeleeProof) tmp |= BIT(27);
+	AddProofFlags(this, tmp);
 	if (bOnlyDamagedByPlayer) tmp |= BIT(28);
 	if (bStreamingDontDelete) tmp |= BIT(29);
 	if (bZoneCulled) tmp |= BIT(30);
