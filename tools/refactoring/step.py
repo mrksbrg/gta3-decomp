@@ -185,6 +185,7 @@ def main():
 
     low = ready.blocked(files)
     # a file whose tests say little or nothing: the compiler has to confirm that its split is one
+    log = None  # only the comparison of compiled code writes one
     untested = a.recipe == "S" and splits_untested(files)
     if untested:
         say("tests", untested + ", so every function has to compile to the same code after the split")
@@ -304,6 +305,8 @@ def main():
             print("no test protects this function: revert, or try the step another way")
             return 1
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S")
+        if evidence and identical.COPIED in detail:
+            evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
 
     if unready and not evidence:  # it rests on the runs that execute every line
         if random:
@@ -350,7 +353,7 @@ def main():
         what = "split %s off" % ", ".join(sorted(splits.PENDING)) if a.recipe == "S" else "simplify " + a.function
         extra = [splits.save()] if a.recipe == "S" else []
         if evidence and evidence != identical.PENDING:
-            extra.append(log)
+            extra += [log] if log else []
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
                 "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,

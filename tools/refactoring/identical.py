@@ -161,9 +161,11 @@ def preprocess(cc, root, rel, source=None):
 
 def without_root(text, root):
     """__FILE__ of the two versions names two folders: no difference in the code."""
-    path = re.compile(rb"(?im)^(?!#line )(.*?)" + re.escape(os.path.abspath(root).replace("\\", "\\\\").encode()))
-    while path.search(text):
-        text = path.sub(rb"\1ROOT", text)
+    path = os.path.abspath(root).replace("\\", "\\\\").lower().encode()
+    marks = [m.start() for m in re.finditer(re.escape(path), text.lower())]
+    for at in reversed(marks):  # not in a #line, which says where the text comes from
+        if not text.startswith(b"#line", text.rfind(b"\n", 0, at) + 1):
+            text = text[:at] + b"ROOT" + text[at + len(path):]
     return text
 
 
@@ -626,6 +628,9 @@ def whole_graph(cc, pool, root, units):
     return whole
 
 
+COPIED = "small helpers in several files, the same code and no data of their own, "
+
+
 def check_split(cc, old, new, files, texts, base, tip):
     """The check of a split (Recipe S): one .cpp file against itself and the new ones.
     Compiled without optimisation: only then does the code of a function depend on nothing but
@@ -667,7 +672,7 @@ def check_split(cc, old, new, files, texts, base, tip):
     note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
     if copied:  # pure_move() allows it for a helper that keeps no data
-        note += "; in several files, the same code and no data of its own: " + ", ".join(sorted(copied))
+        note += "; %s%d: %s" % (COPIED, len(copied), ", ".join(sorted(copied)))
     return "%d functions and %d variables of %s are once and unchanged in %d files%s%s" % (
         count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", note)
 
@@ -725,7 +730,7 @@ def probe(cc, root, f, text, function, objects):
     if f not in objects:
         raise Refused("%s: %s is in a header or not compiled alone, so it cannot be checked that the build contains it"
                       % (f, function.name))
-    path = os.path.join(WORK, "tmp", "probe_%d_%s_%d_%s" % (os.getpid(), hashlib.sha1(f.encode()).hexdigest()[:8],
+    path = os.path.join(WORK, "tmp", "probe_%s_%s_%d_%s" % (worker(), hashlib.sha1(f.encode()).hexdigest()[:8],
                                                             function.start, os.path.basename(f)))
     write(path, with_trap(text, function))
     try:

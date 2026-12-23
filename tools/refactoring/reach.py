@@ -41,7 +41,8 @@ LOGIC = re.compile(r"\b(if|for|while|do|switch|return|new|delete|virtual)\b")
 JUMPS = re.compile(r"[{}?]|&&|\|\||\b(if|else|for|while|do|switch|case|default|goto|return|break|continue)\b")
 RANDOM = re.compile(r"\b(GetRandom\w*|myrand|rand)\s*\(")
 
-Line = collections.namedtuple("Line", "file line function runs why text at")  # at: line in SOURCE
+Line = collections.namedtuple("Line", "file line function runs why text at every")
+Line.__new__.__defaults__ = (None, frozenset())  # at: line in SOURCE; every: runs that execute each part of it
 
 
 def save(regions):
@@ -101,7 +102,7 @@ def look(rel, before, after, source, entries, regions, mapped=None):
     if any(n not in mapped for n, _, _ in changed):
         mapped = {**in_place(source, before), **mapped}
     for n, f, text in changed:
-        at, runs, why = mapped.get(n), None, ""
+        at, runs, why, every = mapped.get(n), None, "", set()
         if at is None:
             out.append(Line(rel, n, f.name, set(), "changed by an earlier step", text, None))
             continue
@@ -120,9 +121,11 @@ def look(rel, before, after, source, entries, regions, mapped=None):
             a, b = (runs_at(e, regions[k], at, c) for c in (first, last))
             if a is not None and b is not None:
                 runs = a & b
+                parts = [runs_at(e, regions[k], at, r[1]) for r in regions[k][0] if r[0] == at]
+                every = runs.intersection(*[p for p in parts if p is not None])  # what is behind || on the line, too
                 break
         why = "" if runs else "no run executes it" if runs is not None else "not in this build"
-        out.append(Line(rel, n, f.name, runs or set(), why, text, at))
+        out.append(Line(rel, n, f.name, runs or set(), why, text, at, frozenset(every)))
     return out
 
 

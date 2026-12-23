@@ -417,6 +417,7 @@ def one_line(commit):
 # several lanes at once
 
 SHARED = "origin/campaign/win-01"
+HARNESS = "src/extras/harness.cpp", "src/extras/harness.h"
 MAIN = "origin/master"  # where the pull requests go
 RESULTS = "docs/refactoring/%s-results.md"
 HEAD = """# Results of the checks of lane %s
@@ -476,6 +477,14 @@ def pending(tip="HEAD", base=SHARED):
         for b, t in logged([base, tip]):
             passed.update((guard.git("rev-list", b + ".." + t) or "").split())
     return [c for c in waiting if c not in passed and "This reverts commit " + c not in gone]
+
+
+def not_passed(commits, tip, base=SHARED):
+    """Those of `commits` that are in no range that passed."""
+    passed = set()
+    for b, t in logged([base, tip]):
+        passed.update((guard.git("rev-list", b + ".." + t) or "").split())
+    return [c for c in commits if c not in passed]
 
 
 def known(lane):
@@ -575,7 +584,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         del lanes[b]
     for b, l in lanes.items():
         gone = guard.git("log", "--format=%B", l["base"] + ".." + l["tip"]) or ""
-        waiting = set(pending(l["tip"], shared))
+        waiting = l["waiting"] = set(pending(l["tip"], shared))
         for c, why in check_texts(l["lane"], [c for c in l["commits"] if "This reverts commit " + c not in gone and
                                               (c in waiting or identical.PENDING in identical.message(c))]):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
@@ -622,7 +631,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d" % (name, l["tip"], master, len(everything), len(everything)))
 
     start()
-    together, alone = [], []
+    together, alone, single = [], [], None
     for b, l in lanes.items():
         clash = merge_in(worktree, l["tip"])
         if clash:
@@ -639,6 +648,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
                     lanes[o]["tip"][:10] for o in together if o != b) or "the shared branch only"))
         else:
             alone = together + alone
+            single = (v, failing) if len(together) == 1 else None  # it was alone already
     found = False
     for b in alone:
         l = lanes[b]
@@ -648,7 +658,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             announce(l["lane"], "NOT TESTED: %s at %s conflicts with master or campaign/win-01, merge them first" % (re.sub("^origin/", "", b), l["tip"]))
             bad.append(b)
             continue
-        v, failing = play(everything, [l["tip"]])
+        v, failing = single if single and b == together[0] else play(everything, [l["tip"]])
         if v == "ERROR":
             return 2
         if v == "PASS":
@@ -658,14 +668,24 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
 
         def good(c):
             subprocess.run(["git", "checkout", "--detach", "--force", "--quiet", c], cwd=worktree, check=True)
+            words = (guard.git("ls-tree", "--name-only", shared, "--", *HARNESS) or "").split()
+            if words:  # the runs may need some that the lane has not merged yet
+                subprocess.run(["git", "checkout", "--quiet", shared, "--"] + words, cwd=worktree, check=True)
             return play(runs, [c])[0] in ("PASS", "UNPROTECTED")
-        c = bisect(l["commits"], good)
+        fresh = not_passed(l["commits"], l["tip"], shared)
+        c = bisect(fresh or l["commits"], good)
         print("%s %s, first bad commit: %s\n    git revert --no-edit %s" % (v, b, one_line(c), c))
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "%s, first bad %s" % (v, c[:10]))
         note(l["lane"], c, one_line(c).split(" ", 1)[1], "replay", "failed")
         announce(l["lane"], "FAILED: undo %s, %s" % (c, "it does not build" if v == "BUILD" else "%d runs differ, %s first: %s" % (len(failing), failing[0][0], failing[0][2])))
         found = True
         bad.append(c)
+        earlier = l["commits"][:l["commits"].index(c)]
+        if earlier and any(x in l["waiting"] for x in earlier):  # what came before the bad one need not wait for it
+            lanes[b] = dict(l, tip=earlier[-1], commits=earlier)
+            start()
+            if not merge_in(worktree, earlier[-1]) and play(everything, [earlier[-1]])[0] == "PASS":
+                passed(b, "all %d runs, merged with the shared branch only, without what follows" % len(everything))
     if alone and not found and set(together) & set(alone):
         print("FAIL only together: each lane passes alone, so two of them do not fit together")
         bad.append("together")
@@ -760,7 +780,8 @@ def main():
         elif a.cmd == "range":
             return range_check(a.spec, a.worktree)
         elif a.cmd == "combine":
-            return combine(a.branches, a.worktree, texts_only=a.texts_only)
+            rc = combine(a.branches, a.worktree, texts_only=a.texts_only)
+            return 3 if rc == 1 else rc  # 1 is what a crash gives
         elif a.cmd == "pending":
             left = pending(a.tip)
             for c in left:

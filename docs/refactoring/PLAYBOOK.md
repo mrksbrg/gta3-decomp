@@ -374,10 +374,12 @@ python tools/refactoring/replayed.py                       # only this check: wh
   followed from there through every commit since, so an earlier step in the same function is no
   obstacle. For an added line it has to follow from the lines around it: a line that only moved,
   a statement before or after an executed one in the same block, a helper whose call is executed,
-  a guard's `return` that a run must have taken. The rules are in `replayed.py`. When they decide
+  a guard's `return` that a run must have taken. **A named condition** counts where the same condition
+  stood before and the runs evaluated all its operands: `a || b` where no run gets to `b` needs
+  identical code, and of a condition over several lines each line counts by itself. The rules are in `replayed.py`. When they decide
   nothing, the answer is no. Compared with a new measurement of the code of 2026-12-23 17:55, on 6,287
-  lines that the campaign had written: 3,787 called executed and right, none that no run executes
-  (one template could not be compared), and 1,081 executed lines that it could not tell.
+  lines that the campaign had written: 4,043 called executed and right, none that no run executes
+  (one template could not be compared), and 825 executed lines that it could not tell.
 - The commit says `Evidence: replayed lines, N changed or added lines, ...` and `Replay: pending,
   sensitive (replayed lines)`. `gate.py range` and `combine` then play all runs. It is not done before
   they passed.
@@ -434,3 +436,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 15:58 | win | Recipes A (*Argument Structs*) and M (*Merge Near-Duplicates*). Decided by the project owner, 2026-12-23 15:58, only where replays run the function and every changed caller; passed on to this lane. Worked out from this codebase. | Drafts on `Sprite.cpp`: A alone 8.54 to 9.09 (11 functions, 28 calls in 8 other files), with M 9.68, and all 78 runs identical. `Curves.cpp` with A: 9.68 to 10.00, only compiled. The compiled code differed in every trial, also for an inlined helper. |
 | 2026-12-23 | win | Recipe A: a caller outside the ready list may change its call if every fault put into that call was noticed. | Callers of the pilot's functions are in files without mutation results, so the 50% bar can say nothing about them. A value in the wrong place is what can go wrong in a changed call, so that is what is tried. |
 | 2026-12-23 | win | *Replayed lines*: a function that no test is known to protect may also change where runs execute every changed and added line. | Decided by the project owner, 2026-12-23 17:53; passed on to this lane. Weaker than identical code: the replay noticed 65% of the faults planted in executed code. |
+| 2026-12-23 20:35 | win | 13 more runs, one seed each (91 in all): peds with objectives of scripts, groups, gangs, trains, explosions of every kind, aiming, the remote-controlled car. | They execute 3,547 more places in the code (44,592 to 48,139 of 79,873). The 78 runs before them stay identical with the new harness, each new one repeats exactly, and the full set takes about 3 minutes. |
