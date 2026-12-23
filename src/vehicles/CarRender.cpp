@@ -43,6 +43,17 @@ RotatePropeller(CAutomobile *car, CMatrix &mat, CVector &pos)
 		car->m_fPropellerRotation -= TWOPI;
 }
 
+static void
+TurnRudder(CAutomobile *car, CMatrix &mat, CVector &pos)
+{
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_BOOT]));
+	pos = mat.GetPosition();
+	mat.SetRotate(0.0f, 0.0f, -car->m_fSteerAngle);
+	mat.Rotate(0.0f, Sin(car->m_fSteerAngle)*DEGTORAD(22.0f), 0.0f);
+	mat.Translate(pos);
+	mat.UpdateRW();
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -153,12 +164,7 @@ CAutomobile::Render(void)
 
 		// Rudder
 		if(Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING && m_aCarNodes[CAR_BOOT]){
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_BOOT]));
-			pos = mat.GetPosition();
-			mat.SetRotate(0.0f, 0.0f, -m_fSteerAngle);
-			mat.Rotate(0.0f, Sin(m_fSteerAngle)*DEGTORAD(22.0f), 0.0f);
-			mat.Translate(pos);
-			mat.UpdateRW();
+			TurnRudder(this, mat, pos);
 		}
 
 		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
