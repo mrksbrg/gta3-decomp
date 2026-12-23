@@ -850,6 +850,15 @@ UpdateDrugRunCesna(uint32 time)
 		CesnaMissionStatus = CESNA_STATUS_LANDED;
 }
 
+static void
+UpdateDropOffCesna(uint32 time)
+{
+	PlanePath4Speed = CRUISE_SPEED*TotalDurationOfFlightPath4/0x80000;
+	PlanePath4Position = PlanePath4Speed * ((time - DropOffCesnaMissionStartTime) & 0x7FFFF);
+	if(time - DropOffCesnaMissionStartTime >= 521288)
+		DropOffCesnaMissionStatus = CESNA_STATUS_LANDED;
+}
+
 void
 CPlane::UpdatePlanes(void)
 {
@@ -903,10 +912,7 @@ CPlane::UpdatePlanes(void)
 	}
 
 	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
-		PlanePath4Speed = CRUISE_SPEED*TotalDurationOfFlightPath4/0x80000;
-		PlanePath4Position = PlanePath4Speed * ((time - DropOffCesnaMissionStartTime) & 0x7FFFF);
-		if(time - DropOffCesnaMissionStartTime >= 521288)
-			DropOffCesnaMissionStatus = CESNA_STATUS_LANDED;
+		UpdateDropOffCesna(time);
 	}
 }
 

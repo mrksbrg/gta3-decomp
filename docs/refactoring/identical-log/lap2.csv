@@ -254,3 +254,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPlane::InitPlanes,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: FindLandingAndTakeOffPoints is new; CPlane::InitPlanes differs; __real@bf800000 is gone
 2026-12-23,,E,CPlane::InitPlanes,src/vehicles/Plane.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPlane::UpdatePlanes,src/vehicles/Plane.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPlane::UpdatePlanes,src/vehicles/Plane.cpp,identical,19.44.35230,d06a7ceb3560,
