@@ -136,6 +136,12 @@ CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 	}
 }
 
+static bool
+CanClearPed(CPed *pPed)
+{
+	return !pPed->IsPlayer() && pPed->CanBeDeleted();
+}
+
 void
 CWorld::ClearPedsFromArea(float x1, float y1, float z1, float x2, float y2, float z2)
 {
@@ -144,7 +150,7 @@ CWorld::ClearPedsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
 		if(pPed) {
 			const CVector &position = pPed->GetPosition();
-			if(!pPed->IsPlayer() && pPed->CanBeDeleted() && IsInRange(position.x, x1, x2) &&
+			if(CanClearPed(pPed) && IsInRange(position.x, x1, x2) &&
 			   IsInRange(position.y, y1, y2) && IsInRange(position.z, z1, z2)) {
 				CPopulation::RemovePed(pPed);
 			}
