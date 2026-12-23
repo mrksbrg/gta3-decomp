@@ -1547,6 +1547,13 @@ HasJustLostGrip(CAutomobile *automobile, bool8 lostTraction, bool8 bLostTraction
 	       (automobile->bIsHandbrakeOn && !bHandbrakeOnLastFrame || lostTraction && !bLostTractionLastFrame) && automobile->m_nWheelsOnGround > 0;
 }
 
+static bool
+IsLosingLoad(cVehicleParams &params, CAutomobile *automobile, bool8 lostTraction)
+{
+	return automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+	       params.m_fVelocityChange < 0.01f && automobile->m_fGasPedalAudio > 0.2f;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -1743,8 +1750,7 @@ PlayCruising:
 				bAccelSampleStopped = TRUE;
 			}
 			nCruising = 0;
-			if (automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
-			    params.m_fVelocityChange < 0.01f && automobile->m_fGasPedalAudio > 0.2f) {
+			if (IsLosingLoad(params, automobile, lostTraction)) {
 				automobile->m_fGasPedalAudio *= 0.6f;
 				gasPedalAudio = automobile->m_fGasPedalAudio;
 			}
