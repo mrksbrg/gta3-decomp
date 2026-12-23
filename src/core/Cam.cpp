@@ -82,13 +82,6 @@ CCam::Init(void)
 	m_fRoadOffSet = 0.0f;
 }
 
-static bool
-IsFirstPersonWeaponCam(CCam *cam)
-{
-	return cam->Mode == CCam::MODE_SNIPER || cam->Mode == CCam::MODE_ROCKETLAUNCHER || cam->Mode == CCam::MODE_M16_1STPERSON ||
-	   cam->Mode == CCam::MODE_1STPERSON || cam->Mode == CCam::MODE_HELICANNON_1STPERSON || cam->GetWeaponFirstPersonOn();
-}
-
 void
 CCam::Process(void)
 {
@@ -333,7 +326,8 @@ CCam::Process(void)
 		}
 	}
 
-	if(IsFirstPersonWeaponCam(this))
+	if(Mode == MODE_SNIPER || Mode == MODE_ROCKETLAUNCHER || Mode == MODE_M16_1STPERSON ||
+	   Mode == MODE_1STPERSON || Mode == MODE_HELICANNON_1STPERSON || GetWeaponFirstPersonOn())
 		ClipIfPedInFrontOfPlayer();
 }
 
