@@ -1641,6 +1641,12 @@ HasLoopRunOut(int32 loopCount, bool active, ALint numBuffers)
 	return loopCount != 1 && active && numBuffers == 0;
 }
 
+static bool
+HasBuffersToStart(bool buffersQueuedAndStarted, bool buffersQueuedButNotStarted, ALint *totalBuffers, ALint *buffersProcessed)
+{
+	return !buffersQueuedAndStarted && (buffersQueuedButNotStarted || (totalBuffers[1] - buffersProcessed[1] != 0));
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -1741,7 +1747,7 @@ void CStream::Update()
 		}
 
 		// Source may be starved to audio and stopped itself
-		if (m_bActive && !buffersQueuedAndStarted && (buffersQueuedButNotStarted || (totalBuffers[1] - buffersProcessed[1] != 0)))
+		if (m_bActive && HasBuffersToStart(buffersQueuedAndStarted, buffersQueuedButNotStarted, totalBuffers, buffersProcessed))
 			SetPlay(true);
 	}
 }
