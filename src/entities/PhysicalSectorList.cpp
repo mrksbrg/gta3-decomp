@@ -202,6 +202,16 @@ SkipVehicleAtObject(CPhysical *A, CPhysical *B, CObject *Aobj, bool &skipCollisi
 	}
 }
 
+static void
+SlowFastPlayerCar(CPhysical *A, const CVector &moveSpeed, const CVector &turnSpeed, int numCollisions)
+{
+	if(IsFastPlayerCar(A)){
+		A->m_vecMoveFriction.x += moveSpeed.x * -0.3f / numCollisions;
+		A->m_vecMoveFriction.y += moveSpeed.y * -0.3f / numCollisions;
+		A->m_vecTurnFriction += turnSpeed * -0.3f / numCollisions;
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -354,11 +364,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				if(numResponses){
 					m_vecMoveSpeed += moveSpeed / numResponses;
 					m_vecTurnSpeed += turnSpeed / numResponses;
-					if(IsFastPlayerCar(A)){
-						A->m_vecMoveFriction.x += moveSpeed.x * -0.3f / numCollisions;
-						A->m_vecMoveFriction.y += moveSpeed.y * -0.3f / numCollisions;
-						A->m_vecTurnFriction += turnSpeed * -0.3f / numCollisions;
-					}
+					SlowFastPlayerCar(A, moveSpeed, turnSpeed, numCollisions);
 					return true;
 				}
 			}else{
