@@ -973,6 +973,18 @@ IsLineSkipped(const char *line)
 	return *line == '\0' || *line == '#';
 }
 
+static void
+SetupBigBuildings()
+{
+	int id;
+
+	for(id = 0; id < MODELINFOSIZE; id++){
+		CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(id);
+		if(mi && mi->IsSimple())
+			mi->SetupBigBuilding();
+	}
+}
+
 void
 CFileLoader::LoadObjectTypes(const char *filename)
 {
@@ -1062,11 +1074,7 @@ CFileLoader::LoadObjectTypes(const char *filename)
 	}
 	CFileMgr::CloseFile(fd);
 
-	for(id = 0; id < MODELINFOSIZE; id++){
-		CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(id);
-		if(mi && mi->IsSimple())
-			mi->SetupBigBuilding();
-	}
+	SetupBigBuildings();
 }
 
 void
