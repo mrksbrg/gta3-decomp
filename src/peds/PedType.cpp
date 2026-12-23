@@ -40,6 +40,12 @@ CPedType::Shutdown(void)
 	debug("CPedType shut down\n");
 }
 
+static bool
+IsReturnOrComma(char *buf, ssize_t bp)
+{
+	return buf[bp] == '\r' || buf[bp] == ',';
+}
+
 void
 CPedType::LoadPedData(void)
 {
@@ -62,7 +68,7 @@ CPedType::LoadPedData(void)
 	for(bp = 0; bp < buflen; ){
 		// read file line by line
 		for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
-			if(buf[bp] == '\r' || buf[bp] == ',' || buf[bp] == '\t')
+			if(IsReturnOrComma(buf, bp) || buf[bp] == '\t')
 				line[linelen++] = ' ';
 			else
 				line[linelen++] = buf[bp];
