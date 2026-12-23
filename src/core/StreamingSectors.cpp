@@ -121,6 +121,15 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 	}
 }
 
+static void
+RequestVisibleEntity(CEntity *e)
+{
+	CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
+	if (mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff()))
+		if(CRenderer::IsEntityCullZoneVisible(e))
+			CStreaming::RequestModel(e->GetModelIndex(), 0);
+}
+
 void
 CStreaming::ProcessEntitiesInSectorList(CPtrList &list)
 {
@@ -136,10 +145,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list)
 		e->m_scanCode = CWorld::GetCurrentScanCode();
 		if(!e->bStreamingDontDelete && !e->bIsSubway &&
 		   (!e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT)){
-			CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
-			if (mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff()))
-				if(CRenderer::IsEntityCullZoneVisible(e))
-					RequestModel(e->GetModelIndex(), 0);
+			RequestVisibleEntity(e);
 		}
 	}
 }

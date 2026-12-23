@@ -417,3 +417,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CStreaming::LoadAllRequestedModels,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CStreaming::RetryLoadFile,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,LoadModelAtOnce,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CStreaming::ProcessEntitiesInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
