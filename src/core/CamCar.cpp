@@ -194,12 +194,10 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		// this shouldn't be necessary....
 		CarAlpha = WrapAngle(CarAlpha);
 
-		while(Beta >= PI) Beta -= 2*PI;
-		while(Beta < -PI) Beta += 2*PI;
+		Beta = WrapAngle(Beta);
 
 		float DeltaBeta = Beta - TargetOrientation;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+		DeltaBeta = WrapAngle(DeltaBeta);
 
 		float BehindCarNess = Cos(DeltaBeta);	// 1 if behind car, 0 if side, -1 if in front
 		CarAlpha = -CarAlpha * BehindCarNess;
@@ -207,8 +205,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 			CarAlpha = -0.01f;
 
 		float DeltaAlpha = CarAlpha - Alpha;
-		while(DeltaAlpha >= PI) DeltaAlpha -= 2*PI;
-		while(DeltaAlpha < -PI) DeltaAlpha += 2*PI;
+		DeltaAlpha = WrapAngle(DeltaAlpha);
 		// What's this?? wouldn't it make more sense to clamp?
 		float AngleLimit = DEGTORAD(1.8f);
 		if(DeltaAlpha > AngleLimit)
@@ -266,8 +263,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 			TargetAlpha = CGeneral::GetATanOfXY(CA_MAX_DISTANCE, roof - CamTargetZ - 1.5f);
 			CamClear = false;
 		}
-		while(TargetAlpha >= PI) TargetAlpha -= 2*PI;
-		while(TargetAlpha < -PI) TargetAlpha += 2*PI;
+		TargetAlpha = WrapAngle(TargetAlpha);
 		if(TargetAlpha < DEGTORAD(-7.0f))
 			TargetAlpha = DEGTORAD(-7.0f);
 
@@ -281,8 +277,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 			RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 
 			DeltaAlpha = TargetAlpha - (Alpha + AlphaOffset);
-			while(DeltaAlpha >= PI) DeltaAlpha -= 2*PI;
-			while(DeltaAlpha < -PI) DeltaAlpha += 2*PI;
+			DeltaAlpha = WrapAngle(DeltaAlpha);
 
 			TopAlphaSpeed = 0.3f;
 			AlphaSpeedStep = 0.03f;
