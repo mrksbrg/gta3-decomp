@@ -112,3 +112,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CFileLoader::ReloadPaths,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CFileLoader::LoadVehicleObject,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CFileLoader::LoadObjectInstance,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CStreaming::DeleteAllRwObjects,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
