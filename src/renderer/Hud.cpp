@@ -1371,6 +1371,32 @@ DrawOddJobMessage2(void)
 	}
 }
 
+static void
+StartHelpMessageFade(void)
+{
+	switch (CHud::m_HelpMessageState) {
+	case 0:
+		CHud::m_HelpMessageFadeTimer = 0;
+		CHud::m_HelpMessageState = 2;
+		CHud::m_HelpMessageTimer = 0;
+		CMessages::WideStringCopy(CHud::m_HelpMessageToPrint, CHud::m_HelpMessage, HELP_MSG_LENGTH);
+		CHud::m_HelpMessageDisplayTime = CMessages::GetWideStringLength(CHud::m_HelpMessage) / 20.0f + 3.0f;
+
+		if (TheCamera.m_ScreenReductionPercentage == 0.0f)
+			DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
+		break;
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+		CHud::m_HelpMessageTimer = 5;
+		CHud::m_HelpMessageState = 4;
+		break;
+	default:
+		break;
+	}
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -1378,27 +1404,7 @@ void CHud::DrawAfterFade()
 
 	if (m_HelpMessage[0]) {
 		if (!CMessages::WideStringCompare(m_HelpMessage, m_LastHelpMessage, HELP_MSG_LENGTH)) {
-			switch (m_HelpMessageState) {
-			case 0:
-				m_HelpMessageFadeTimer = 0;
-				m_HelpMessageState = 2;
-				m_HelpMessageTimer = 0;
-				CMessages::WideStringCopy(m_HelpMessageToPrint, m_HelpMessage, HELP_MSG_LENGTH);
-				m_HelpMessageDisplayTime = CMessages::GetWideStringLength(m_HelpMessage) / 20.0f + 3.0f;
-
-				if (TheCamera.m_ScreenReductionPercentage == 0.0f)
-					DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
-				break;
-			case 1:
-			case 2:
-			case 3:
-			case 4:
-				m_HelpMessageTimer = 5;
-				m_HelpMessageState = 4;
-				break;
-			default:
-				break;
-			}
+			StartHelpMessageFade();
 			CMessages::WideStringCopy(m_LastHelpMessage, m_HelpMessage, HELP_MSG_LENGTH);
 		}
 
