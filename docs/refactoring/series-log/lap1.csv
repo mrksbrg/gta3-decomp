@@ -15,3 +15,4 @@ lap1-013,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 15:46,4
 lap1-014,src/core/CamAim.cpp,function CCam::Process_Rocket,2026-12-23 16:25,55e230c6b0,3.77,3,2026-12-23 16:27,b351883af1,3.98,kept
 lap1-015,src/core/CamAim.cpp,function CCam::Process_M16_1stPerson,2026-12-23 16:27,3e17981ee3,3.98,2,2026-12-23 16:27,8f4e316bf2,3.99,kept
 lap1-016,src/core/CamAim.cpp,function CCam::Process_Sniper,2026-12-23 16:27,1dba9e735a,3.99,3,2026-12-23 16:30,bbdeb17f3d,4.17,kept
+lap1-017,src/core/CamAim.cpp,function CCam::Process_1rstPersonPedOnPC,2026-12-23 16:30,b54b5751e2,4.17,,,,,open
