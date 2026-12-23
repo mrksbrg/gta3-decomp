@@ -961,6 +961,27 @@ AnnoyPlayerPedInFrontOfCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, f
 	}
 }
 
+static void
+MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanceUntilHit, float sideLength, float sidewaysDistance)
+{
+	if (pVehicle->GetModelIndex() == MI_RCBANDIT){
+		if (dotVelocity * GAME_SPEED_TO_METERS_PER_SECOND / 2 > distanceUntilHit)
+			pPed->SetEvasiveStep(pVehicle, 0);
+	}
+	else if (dotVelocity > 0.3f) {
+		if (sideLength + 0.1f < sidewaysDistance)
+			pPed->SetEvasiveStep(pVehicle, 0);
+		else
+			pPed->SetEvasiveDive(pVehicle, 0);
+	}
+	else if (dotVelocity > 0.1f) {
+		if (sideLength - 0.5f < sidewaysDistance)
+			pPed->SetEvasiveStep(pVehicle, 0);
+		else
+			pPed->SetEvasiveDive(pVehicle, 0);
+	}
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
@@ -1000,22 +1021,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			if (pPed->GetPedState() != PED_STEP_AWAY && pPed->GetPedState() != PED_DIVE_AWAY){
 				if (distanceUntilHit < movementTowardsPedPerSecond){
 					/* Very close. Time to evade. */
-					if (pVehicle->GetModelIndex() == MI_RCBANDIT){
-						if (dotVelocity * GAME_SPEED_TO_METERS_PER_SECOND / 2 > distanceUntilHit)
-							pPed->SetEvasiveStep(pVehicle, 0);
-					}
-					else if (dotVelocity > 0.3f) {
-						if (sideLength + 0.1f < sidewaysDistance)
-							pPed->SetEvasiveStep(pVehicle, 0);
-						else
-							pPed->SetEvasiveDive(pVehicle, 0);
-					}
-					else if (dotVelocity > 0.1f) {
-						if (sideLength - 0.5f < sidewaysDistance)
-							pPed->SetEvasiveStep(pVehicle, 0);
-						else
-							pPed->SetEvasiveDive(pVehicle, 0);
-					}
+					MakePedEvadeCar(pPed, pVehicle, dotVelocity, distanceUntilHit, sideLength, sidewaysDistance);
 				}else{
 					/* Relatively safe but annoying. */
 					if (pVehicle->GetStatus() == STATUS_PLAYER &&
