@@ -731,6 +731,26 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 }
 
+static float
+KeepSyphonDistance(CCam *cam, const CVector &TargetCoors)
+{
+	CVector2D vDist;
+	float fDist;
+	vDist = cam->Source - TargetCoors;
+	fDist = vDist.Magnitude();
+	if(fDist == 0.0f)
+		cam->Source = TargetCoors + CVector(1.0f, 1.0f, 0.0f);
+	else
+		cam->Source = TargetCoors + CVector(vDist.x/fDist * 1.7f, vDist.y/fDist * 1.7f, 0.0f);
+	if(fDist > 1.7f)
+		fDist = 1.7f;
+
+	cam->Beta = CGeneral::GetATanOfXY(cam->Source.x - TargetCoors.x, cam->Source.y - TargetCoors.y);
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+	return fDist;
+}
+
 void
 CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 {
@@ -748,7 +768,6 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	static float HeightDown = -0.5f;
 	static float PreviousDistForInter;
 	CVector TargetCoors;
-	CVector2D vDist;
 	float fDist, fAimingDist;
 	float TargetAlpha;
 	CColPoint colPoint;
@@ -759,18 +778,7 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	if(TheCamera.Cams[TheCamera.ActiveCam].Mode != MODE_SYPHON)
 		return;
 
-	vDist = Source - TargetCoors;
-	fDist = vDist.Magnitude();
-	if(fDist == 0.0f)
-		Source = TargetCoors + CVector(1.0f, 1.0f, 0.0f);
-	else
-		Source = TargetCoors + CVector(vDist.x/fDist * 1.7f, vDist.y/fDist * 1.7f, 0.0f);
-	if(fDist > 1.7f)
-		fDist = 1.7f;
-
-	Beta = CGeneral::GetATanOfXY(Source.x - TargetCoors.x, Source.y - TargetCoors.y);
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
+	fDist = KeepSyphonDistance(this, TargetCoors);
 
 	float NewBeta = CGeneral::GetATanOfXY(TheCamera.m_cvecAimingTargetCoors.x - TargetCoors.x, TheCamera.m_cvecAimingTargetCoors.y - TargetCoors.y) + PI;
 	if(ResetStatics){
