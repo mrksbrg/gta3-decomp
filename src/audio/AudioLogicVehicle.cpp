@@ -894,6 +894,19 @@ FindRevvingFreqWithoutGrip(CAutomobile *automobile, bool8 justLostGrip, uint8 &v
 	return (15000 * automobile->m_fGasPedalAudio) + 14000;
 }
 
+static void
+PlayFingerOffAccel(cAudioManager *audio, float gasPedalAudio, uint32 soundOffset, uint8 engineSoundType)
+{
+	int32 freq;
+
+	if (gasPedalAudio > 0.05f) {
+		freq = (5000 * (gasPedalAudio - 0.05f) / 0.95f) + 19000;
+		freq = LowerFreqForTruck(freq, engineSoundType);
+		audio->AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
+		                   FALSE);
+	}
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -1069,12 +1082,7 @@ PlayCruising:
 				automobile->m_fGasPedalAudio *= 0.6f;
 				gasPedalAudio = automobile->m_fGasPedalAudio;
 			}
-			if (gasPedalAudio > 0.05f) {
-				freq = (5000 * (gasPedalAudio - 0.05f) / 0.95f) + 19000;
-				freq = LowerFreqForTruck(freq, engineSoundType);
-				AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
-				                   FALSE);
-			}
+			PlayFingerOffAccel(this, gasPedalAudio, soundOffset, engineSoundType);
 		}
 		freq = (10000 * gasPedalAudio) + 22050;
 		freq = LowerFreqForTruck(freq, engineSoundType);
