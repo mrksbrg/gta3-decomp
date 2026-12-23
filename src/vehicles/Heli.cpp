@@ -214,6 +214,19 @@ ChooseShootTimeout(int &shootTimeout)
 	}
 }
 
+static void
+TargetPlayerOrFlyAway(CHeli *heli, CVector2D &vTargetDist)
+{
+	vTargetDist = FindPlayerCoors() - heli->GetPosition();
+	heli->m_fTargetZ = FindPlayerCoors().z;
+
+	// Heli flies away to (0, 0)
+	if(heli->m_heliStatus == HELI_STATUS_FLY_AWAY && heli->GetPosition().z > 20.0f){
+		vTargetDist.x = 0.0f - heli->GetPosition().x;
+		vTargetDist.y = 0.0f - heli->GetPosition().y;
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -316,14 +329,7 @@ CHeli::ProcessControl(void)
 			GetMatrix().GetPosition().y = GetMatrix().GetPosition().y*0.99f + target.y*0.01f;
 		}
 	}else{
-		vTargetDist = FindPlayerCoors() - GetPosition();
-		m_fTargetZ = FindPlayerCoors().z;
-
-		// Heli flies away to (0, 0)
-		if(m_heliStatus == HELI_STATUS_FLY_AWAY && GetPosition().z > 20.0f){
-			vTargetDist.x = 0.0f - GetPosition().x;
-			vTargetDist.y = 0.0f - GetPosition().y;
-		}
+		TargetPlayerOrFlyAway(this, vTargetDist);
 
 		float groundZ;
 		switch(m_heliStatus){
