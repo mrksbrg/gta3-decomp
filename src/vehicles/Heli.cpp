@@ -126,6 +126,30 @@ AddBombSplash(const CVector &bombPos)
 	}
 }
 
+static void
+UpdateHeight(CHeli *heli)
+{
+	if(heli->m_heliStatus == HELI_STATUS_FLY_AWAY)
+		heli->m_fTargetZ = 1000.0f;
+	if((CTimer::GetTimeInMilliseconds() + 800*heli->m_nHeliId) & 0x800)
+		heli->m_fTargetZ += 2.0f;
+	heli->m_fTargetZ += heli->m_nHeliId*5.0f;
+
+	// Find z speed
+	float targetSpeedZ = (heli->m_fTargetZ - heli->GetPosition().z)*0.01f;
+	float speedDiffZ = targetSpeedZ - heli->m_vecMoveSpeed.z;
+	float speedIncZ = CTimer::GetTimeStep()*0.001f;
+	if(heli->m_heliStatus == HELI_STATUS_FLY_AWAY)
+		speedIncZ *= 1.5f;
+	if(Abs(speedDiffZ) < speedIncZ)
+		heli->m_vecMoveSpeed.z = targetSpeedZ;
+	else if(speedDiffZ < 0.0f)
+		heli->m_vecMoveSpeed.z -= speedIncZ;
+	else
+		heli->m_vecMoveSpeed.z += speedIncZ*1.5f;
+	heli->GetMatrix().GetPosition().z += heli->m_vecMoveSpeed.z*CTimer::GetTimeStep();
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -387,25 +411,7 @@ CHeli::ProcessControl(void)
 	GetMatrix().GetPosition().y += m_vecMoveSpeed.y*CTimer::GetTimeStep();
 
 	// Find z target
-	if(m_heliStatus == HELI_STATUS_FLY_AWAY)
-		m_fTargetZ = 1000.0f;
-	if((CTimer::GetTimeInMilliseconds() + 800*m_nHeliId) & 0x800)
-		m_fTargetZ += 2.0f;
-	m_fTargetZ += m_nHeliId*5.0f;
-
-	// Find z speed
-	float targetSpeedZ = (m_fTargetZ - GetPosition().z)*0.01f;
-	float speedDiffZ = targetSpeedZ - m_vecMoveSpeed.z;
-	float speedIncZ = CTimer::GetTimeStep()*0.001f;
-	if(m_heliStatus == HELI_STATUS_FLY_AWAY)
-		speedIncZ *= 1.5f;
-	if(Abs(speedDiffZ) < speedIncZ)
-		m_vecMoveSpeed.z = targetSpeedZ;
-	else if(speedDiffZ < 0.0f)
-		m_vecMoveSpeed.z -= speedIncZ;
-	else
-		m_vecMoveSpeed.z += speedIncZ*1.5f;
-	GetMatrix().GetPosition().z += m_vecMoveSpeed.z*CTimer::GetTimeStep();
+	UpdateHeight(this);
 
 	// Find angular speed
 	float targetAngularSpeed;
