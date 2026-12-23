@@ -498,6 +498,12 @@ CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, bool 
 	return true;
 }
 
+static bool
+CanBlockLine(CEntity *e, bool ignoreSomeObjects)
+{
+	return e != CWorld::pIgnoreEntity && !(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
+}
+
 bool
 CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool ignoreSeeThrough,
                                         bool ignoreSomeObjects)
@@ -512,7 +518,7 @@ CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bo
 
 			e->m_scanCode = GetCurrentScanCode();
 
-			if(e != pIgnoreEntity && !(ignoreSomeObjects && CameraToIgnoreThisObject(e))) {
+			if(CanBlockLine(e, ignoreSomeObjects)) {
 
 				colmodel = CModelInfo::GetColModel(e->GetModelIndex());
 
