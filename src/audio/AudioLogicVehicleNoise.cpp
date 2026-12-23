@@ -370,14 +370,30 @@ FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, c
 	}
 }
 
+static float
+FindSkidValue(cAudioManager *audio, cVehicleParams &params, CAutomobile *automobile)
+{
+	cTransmission *transmission;
+	float newSkidVal = 0.0f;
+	float skidVal = 0.0f;
+
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (IsWheelSilent(automobile, i))
+			continue;
+		transmission = params.m_pTransmission;
+		newSkidVal = FindWheelSkidValue(audio, i, automobile, transmission, params.m_fVelocityChange);
+		skidVal = Max(skidVal, newSkidVal);
+	}
+
+	return skidVal;
+}
+
 bool8
 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	cTransmission *transmission;
 	uint8 Vol;
-	float newSkidVal = 0.0f;
-	float skidVal = 0.0f;
+	float skidVal;
 
 	if (!(params.m_fDistance < SQR(VEHICLE_SKIDDING_MAX_DIST)))
 		return FALSE;
@@ -387,13 +403,7 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 		return TRUE;
 
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-		if (IsWheelSilent(automobile, i))
-			continue;
-		transmission = params.m_pTransmission;
-		newSkidVal = FindWheelSkidValue(this, i, automobile, transmission, params.m_fVelocityChange);
-		skidVal = Max(skidVal, newSkidVal);
-	}
+	skidVal = FindSkidValue(this, params, automobile);
 
 	if (!(skidVal > 0.0f))
 		return TRUE;
