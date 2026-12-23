@@ -159,6 +159,13 @@ ResetDistances(int numNodesToBeCleared)
 		apNodesToBeCleared[i]->distance = MAX_DIST;
 }
 
+static void
+SetNoPathFound(int16 *pNumNodes, float *pDist)
+{
+	*pNumNodes = 0;
+	if(pDist) *pDist = 100000.0f;
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -168,8 +175,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 	if(targetNodeId < 0)
 		targetNodeId = FindNodeClosestToCoors(target, type, distLimit);
 	if(targetNodeId < 0) {
-		*pNumNodes = 0;
-		if(pDist) *pDist = 100000.0f;
+		SetNoPathFound(pNumNodes, pDist);
 		return;
 	}
 
@@ -191,8 +197,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 		startObj = m_mapObjects[m_pathNodes[startNodeId].objectIndex];
 	}
 	if(numPathsToTry == 0) {
-		*pNumNodes = 0;
-		if(pDist) *pDist = 100000.0f;
+		SetNoPathFound(pNumNodes, pDist);
 		return;
 	}
 
@@ -200,14 +205,12 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 		// why only check node 0?
 		if(m_pathNodes[startObj->m_nodeIndices[type][0]].group !=
 		   m_pathNodes[targetNodeId].group) {
-			*pNumNodes = 0;
-			if(pDist) *pDist = 100000.0f;
+			SetNoPathFound(pNumNodes, pDist);
 			return;
 		}
 	}else{
 		if(m_pathNodes[startNodeId].group != m_pathNodes[targetNodeId].group) {
-			*pNumNodes = 0;
-			if(pDist) *pDist = 100000.0f;
+			SetNoPathFound(pNumNodes, pDist);
 			return;
 		}
 	}
