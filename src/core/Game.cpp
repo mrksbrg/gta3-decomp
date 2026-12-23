@@ -393,6 +393,15 @@ CGame::FinalShutdown(void)
 	CdStreamShutdown();
 }
 
+static void
+InitGenericTextures()
+{
+	LoadingScreen("Loading the Game", "Loading generic textures", GetRandomSplashScreen());
+	gameTxdSlot = CTxdStore::AddTxdSlot("generic");
+	CTxdStore::Create(gameTxdSlot);
+	CTxdStore::AddRef(gameTxdSlot);
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -424,10 +433,7 @@ bool CGame::Initialise(const char* datFile)
 	currLevel = LEVEL_INDUSTRIAL;
 
 	PUSH_MEMID(MEMID_TEXTURES);
-	LoadingScreen("Loading the Game", "Loading generic textures", GetRandomSplashScreen());
-	gameTxdSlot = CTxdStore::AddTxdSlot("generic");
-	CTxdStore::Create(gameTxdSlot);
-	CTxdStore::AddRef(gameTxdSlot);
+	InitGenericTextures();
 
 #ifdef EXTENDED_PIPELINES
 	// for generic fallback
