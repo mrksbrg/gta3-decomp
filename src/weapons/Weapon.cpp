@@ -481,10 +481,16 @@ CWeapon::IsType2Handed(void)
 	return m_eWeaponType >= WEAPONTYPE_SHOTGUN && m_eWeaponType <= WEAPONTYPE_FLAMETHROWER && m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER;
 }
 
+static bool
+DivesFromShot(CPed *ped)
+{
+	return ped != FindPlayerPed() && !((uint8)(ped->m_randomSeed ^ CGeneral::GetRandomNumber()) & 31);
+}
+
 static void
 MaybeDiveFromShot(CPed *ped, CPhysical *shooter)
 {
-	if ( ped != FindPlayerPed() && !((uint8)(ped->m_randomSeed ^ CGeneral::GetRandomNumber()) & 31) )
+	if ( DivesFromShot(ped) )
 		ped->SetEvasiveDive(shooter, 1);
 }
 
