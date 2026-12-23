@@ -59,6 +59,17 @@ CAnimViewer::Render(void) {
 	}
 }
 
+static int
+FindAnimGroup(const char *animGroup)
+{
+	int groupId;
+	for (groupId = 0; groupId < NUM_ANIM_ASSOC_GROUPS; groupId++) {
+		if (!strcmp(animGroup, CAnimManager::GetAnimGroupName((AssocGroupId)groupId)))
+			break;
+	}
+	return groupId;
+}
+
 void
 CAnimViewer::Initialise(void) {
 	// we need messages, messages needs hud, hud needs this
@@ -126,10 +137,7 @@ CAnimViewer::Initialise(void) {
 
 			sscanf(gString, "%s %s", modelName, animGroup);
 			int groupId;
-			for (groupId = 0; groupId < NUM_ANIM_ASSOC_GROUPS; groupId++) {
-				if (!strcmp(animGroup, CAnimManager::GetAnimGroupName((AssocGroupId)groupId)))
-					break;
-			}
+			groupId = FindAnimGroup(animGroup);
 
 			if (groupId != NUM_ANIM_ASSOC_GROUPS)
 				((CPedModelInfo*)CModelInfo::GetModelInfo(MI_SPECIAL01 + lineId))->m_animGroup = groupId;
