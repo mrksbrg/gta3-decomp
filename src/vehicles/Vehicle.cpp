@@ -901,10 +901,16 @@ CVehicle::UsesSiren(uint32 id)
 	}
 }
 
+static bool
+HasNoLoneDriver(CVehicle *vehicle)
+{
+	return !vehicle->pDriver || vehicle->m_nNumPassengers != 0 || vehicle->GetStatus() == STATUS_WRECKED;
+}
+
 bool
 CVehicle::IsVehicleNormal(void)
 {
-	if (!pDriver || m_nNumPassengers != 0 || GetStatus() == STATUS_WRECKED)
+	if (HasNoLoneDriver(this))
 		return false;
 	switch (GetModelIndex()){
 	case MI_FIRETRUCK:
