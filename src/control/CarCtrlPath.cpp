@@ -320,15 +320,6 @@ IsNotChasingFromFarAway(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nCarMission != MISSION_BLOCKCAR_FARAWAY;
 }
 
-static bool
-IsOnRoadWithCarNodes(CVehicle* pTarget)
-{
-	return pTarget && pTarget->m_pCurGroundEntity &&
-		pTarget->m_pCurGroundEntity->IsBuilding() &&
-		((CBuilding*)pTarget->m_pCurGroundEntity)->GetIsATreadable() &&
-		((CTreadable*)pTarget->m_pCurGroundEntity)->m_nodeIndices[0][0] >= 0;
-}
-
 static int
 FindClosestNodeOnRoad(CVehicle* pTarget)
 {
@@ -361,7 +352,10 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	CPathNode* pTargetNode;
 	int16 numNodes;
 	float distanceToTargetNode;
-	if (IsOnRoadWithCarNodes(pTarget)){
+	if (pTarget && pTarget->m_pCurGroundEntity &&
+	  pTarget->m_pCurGroundEntity->IsBuilding() &&
+	  ((CBuilding*)pTarget->m_pCurGroundEntity)->GetIsATreadable() &&
+	  ((CTreadable*)pTarget->m_pCurGroundEntity)->m_nodeIndices[0][0] >= 0){
 		int closestNode = FindClosestNodeOnRoad(pTarget);
 		ThePaths.DoPathSearch(0, pCurNode->GetPosition(), curNode,
 #ifdef FIX_PATHFIND_BUG
