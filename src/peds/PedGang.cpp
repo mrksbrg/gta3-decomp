@@ -104,6 +104,16 @@ ChaseWithNearbyCars(CPed *ped)
 	}
 }
 
+static void
+ChaseCarOfPlayer(CPed *ped, CPed *attackerPed)
+{
+	if (IsPlayerWithCar(attackerPed)) {
+		if (IsNotInToyzVan(attackerPed)) {
+			ChaseWithNearbyCars(ped);
+		}
+	}
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -127,11 +137,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 		}
 	}
 
-	if (IsPlayerWithCar(attackerPed)) {
-		if (IsNotInToyzVan(attackerPed)) {
-			ChaseWithNearbyCars(this);
-		}
-	}
+	ChaseCarOfPlayer(this, attackerPed);
 }
 
 static bool
