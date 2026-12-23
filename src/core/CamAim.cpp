@@ -51,6 +51,14 @@ FindAimTarget(CCam *cam, CVector &TargetCoors)
 	TargetCoors.z = 3.0f * Sin(cam->Alpha) + cam->Source.z;
 }
 
+static void
+TurnPedWithAim(const CVector &Front)
+{
+	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
+	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
+	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -145,9 +153,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	Source -= Front*0.4f;
 
 	GetVectorsReadyForRW();
-	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
-	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
-	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
+	TurnPedWithAim(Front);
 }
 
 static void
@@ -268,9 +274,7 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 	Source -= Front*0.4f;
 
 	GetVectorsReadyForRW();
-	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
-	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
-	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
+	TurnPedWithAim(Front);
 }
 
 void
