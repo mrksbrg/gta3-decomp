@@ -150,6 +150,16 @@ UpdateHeight(CHeli *heli)
 	heli->GetMatrix().GetPosition().z += heli->m_vecMoveSpeed.z*CTimer::GetTimeStep();
 }
 
+static void
+TargetPathNode(CHeli *heli, CVector &target)
+{
+	target.x = CatalinaTargetX[heli->m_pathState];
+	target.y = CatalinaTargetY[heli->m_pathState];
+	target.z = CatalinaTargetZ[heli->m_pathState];
+	if((target - heli->GetPosition()).Magnitude() < 9.0f)
+		heli->m_pathState++;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -169,11 +179,7 @@ CHeli::ProcessControl(void)
 		case 3:
 		case 4:
 		case 5:
-			target.x = CatalinaTargetX[m_pathState];
-			target.y = CatalinaTargetY[m_pathState];
-			target.z = CatalinaTargetZ[m_pathState];
-			if((target - GetPosition()).Magnitude() < 9.0f)
-				m_pathState++;
+			TargetPathNode(this, target);
 			break;
 		case 6:
 			target.x = CatalinaTargetX[m_pathState];
