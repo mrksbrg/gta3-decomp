@@ -292,6 +292,13 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 	return foundE;
 }
 
+static bool
+CanSphereHit(CEntity *e, CEntity *entityToIgnore, bool ignoreSomeObjects)
+{
+	return e != entityToIgnore && e->bUsesCollision &&
+		!(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
+}
+
 CEntity *
 CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float radius, CEntity *entityToIgnore,
                                     bool ignoreSomeObjects)
@@ -324,8 +331,7 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float rad
 		if(e->m_scanCode != GetCurrentScanCode()) {
 			e->m_scanCode = GetCurrentScanCode();
 
-			if(e != entityToIgnore && e->bUsesCollision &&
-			   !(ignoreSomeObjects && CameraToIgnoreThisObject(e))) {
+			if(CanSphereHit(e, entityToIgnore, ignoreSomeObjects)) {
 #ifdef FIX_BUGS
 				CVector diff = spherePos - e->GetBoundCentre();
 #else
