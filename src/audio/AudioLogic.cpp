@@ -3875,6 +3875,28 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 	}
 }
 
+static uint8
+FindPedCommentVolume(cAudioManager *audio, uint16 sound)
+{
+	uint8 Vol;
+
+	switch (sound) {
+	case SOUND_AMMUNATION_WELCOME_1:
+	case SOUND_AMMUNATION_WELCOME_2:
+	case SOUND_AMMUNATION_WELCOME_3:
+		Vol = PED_COMMENT_VOLUME;
+		break;
+	default:
+		if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), audio->m_sQueueSample.m_vecPos, true, false, false, false, false, false))
+			Vol = PED_COMMENT_VOLUME;
+		else
+			Vol = PED_COMMENT_VOLUME_BEHIND_WALL;
+		break;
+	}
+
+	return Vol;
+}
+
 void
 cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 {
@@ -3938,19 +3960,7 @@ cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 	if (params.m_fDistance < SQR(maxDist)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		if (sound != SOUND_PAGER) {
-			switch (sound) {
-			case SOUND_AMMUNATION_WELCOME_1:
-			case SOUND_AMMUNATION_WELCOME_2:
-			case SOUND_AMMUNATION_WELCOME_3:
-				Vol = PED_COMMENT_VOLUME;
-				break;
-			default:
-				if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), m_sQueueSample.m_vecPos, true, false, false, false, false, false))
-					Vol = PED_COMMENT_VOLUME;
-				else
-					Vol = PED_COMMENT_VOLUME_BEHIND_WALL;
-				break;
-			}
+			Vol = FindPedCommentVolume(this, sound);
 			m_sQueueSample.m_nVolume = ComputeVolume(Vol, maxDist, m_sQueueSample.m_fDistance);
 			pedComment.m_nLoadingTimeout = 10;
 			if (m_sQueueSample.m_nVolume > 0) {
