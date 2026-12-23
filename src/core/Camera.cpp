@@ -81,6 +81,68 @@ CCamera::CCamera(float)
 {
 }
 
+static void
+InitCams(CCamera *camera)
+{
+	camera->m_1rstPersonRunCloseToAWall = false;
+	camera->m_fPositionAlongSpline = 0.0f;
+	camera->m_bCameraJustRestored = false;
+	camera->Cams[0].Init();
+	camera->Cams[1].Init();
+	camera->Cams[2].Init();
+	camera->Cams[0].Mode = CCam::MODE_FOLLOWPED;
+	camera->Cams[1].Mode = CCam::MODE_FOLLOWPED;
+	camera->unknown = 0;
+	camera->m_bUnknown = false;
+	camera->ClearPlayerWeaponMode();
+	camera->m_bInATunnelAndABigVehicle = false;
+	camera->m_iModeObbeCamIsInForCar = OBBE_INVALID;
+	camera->Cams[0].CamTargetEntity = nil;
+	camera->Cams[1].CamTargetEntity = nil;
+	camera->Cams[2].CamTargetEntity = nil;
+	camera->Cams[0].m_fCamBufferedHeight = 0.0f;
+	camera->Cams[0].m_fCamBufferedHeightSpeed = 0.0f;
+	camera->Cams[1].m_fCamBufferedHeight = 0.0f;
+	camera->Cams[1].m_fCamBufferedHeightSpeed = 0.0f;
+	camera->Cams[0].m_bCamLookingAtVector = false;
+	camera->Cams[1].m_bCamLookingAtVector = false;
+	camera->Cams[2].m_bCamLookingAtVector = false;
+	camera->Cams[0].m_fPlayerVelocity = 0.0f;
+	camera->Cams[1].m_fPlayerVelocity = 0.0f;
+	camera->Cams[2].m_fPlayerVelocity = 0.0f;
+	camera->m_bHeadBob = false;
+	camera->m_fFractionInterToStopMoving = 0.25f;
+	camera->m_fFractionInterToStopCatchUp = 0.75f;
+	camera->m_fGaitSwayBuffer = 0.85f;
+	camera->m_bScriptParametersSetForInterPol = false;
+	camera->m_uiCamShakeStart = 0;
+	camera->m_fCamShakeForce = 0.0f;
+	camera->m_iModeObbeCamIsInForCar = OBBE_INVALID;
+	camera->m_bIgnoreFadingStuffForMusic = false;
+	camera->m_bWaitForInterpolToFinish = false;
+	camera->pToGarageWeAreIn = nil;
+	camera->pToGarageWeAreInForHackAvoidFirstPerson = nil;
+	camera->m_bPlayerIsInGarage = false;
+	camera->m_bJustCameOutOfGarage = false;
+	camera->m_fNearClipScript = DEFAULT_NEAR;
+	camera->m_bUseNearClipScript = false;
+	camera->m_vecDoingSpecialInterPolation = false;
+	camera->m_bAboveGroundTrainNodesLoaded = false;
+	camera->m_bBelowGroundTrainNodesLoaded = false;
+	camera->m_WideScreenOn = false;
+	camera->m_fFOV_Wide_Screen = 0.0f;
+	camera->m_bRestoreByJumpCut = false;
+	camera->CarZoomIndicator = CAM_ZOOM_2;
+	camera->PedZoomIndicator = CAM_ZOOM_2;
+	camera->CarZoomValueSmooth = 0.0f;
+	camera->m_fPedZoomValueSmooth = 0.0f;
+	camera->pTargetEntity = nil;
+	if(FindPlayerVehicle())
+		camera->pTargetEntity = FindPlayerVehicle();
+	else
+		camera->pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
+}
+
 void
 CCamera::Init(void)
 {
@@ -108,63 +170,7 @@ CCamera::Init(void)
 	
 	}
 	
-	m_1rstPersonRunCloseToAWall = false;
-	m_fPositionAlongSpline = 0.0f;
-	m_bCameraJustRestored = false;
-	Cams[0].Init();
-	Cams[1].Init();
-	Cams[2].Init();
-	Cams[0].Mode = CCam::MODE_FOLLOWPED;
-	Cams[1].Mode = CCam::MODE_FOLLOWPED;
-	unknown = 0;
-	m_bUnknown = false;
-	ClearPlayerWeaponMode();
-	m_bInATunnelAndABigVehicle = false;
-	m_iModeObbeCamIsInForCar = OBBE_INVALID;
-	Cams[0].CamTargetEntity = nil;
-	Cams[1].CamTargetEntity = nil;
-	Cams[2].CamTargetEntity = nil;
-	Cams[0].m_fCamBufferedHeight = 0.0f;
-	Cams[0].m_fCamBufferedHeightSpeed = 0.0f;
-	Cams[1].m_fCamBufferedHeight = 0.0f;
-	Cams[1].m_fCamBufferedHeightSpeed = 0.0f;
-	Cams[0].m_bCamLookingAtVector = false;
-	Cams[1].m_bCamLookingAtVector = false;
-	Cams[2].m_bCamLookingAtVector = false;
-	Cams[0].m_fPlayerVelocity = 0.0f;
-	Cams[1].m_fPlayerVelocity = 0.0f;
-	Cams[2].m_fPlayerVelocity = 0.0f;
-	m_bHeadBob = false;
-	m_fFractionInterToStopMoving = 0.25f;
-	m_fFractionInterToStopCatchUp = 0.75f;
-	m_fGaitSwayBuffer = 0.85f;
-	m_bScriptParametersSetForInterPol = false;
-	m_uiCamShakeStart = 0;
-	m_fCamShakeForce = 0.0f;
-	m_iModeObbeCamIsInForCar = OBBE_INVALID;
-	m_bIgnoreFadingStuffForMusic = false;
-	m_bWaitForInterpolToFinish = false;
-	pToGarageWeAreIn = nil;
-	pToGarageWeAreInForHackAvoidFirstPerson = nil;
-	m_bPlayerIsInGarage = false;
-	m_bJustCameOutOfGarage = false;
-	m_fNearClipScript = DEFAULT_NEAR;
-	m_bUseNearClipScript = false;
-	m_vecDoingSpecialInterPolation = false;
-	m_bAboveGroundTrainNodesLoaded = false;
-	m_bBelowGroundTrainNodesLoaded = false;
-	m_WideScreenOn = false;
-	m_fFOV_Wide_Screen = 0.0f;
-	m_bRestoreByJumpCut = false;
-	CarZoomIndicator = CAM_ZOOM_2;
-	PedZoomIndicator = CAM_ZOOM_2;
-	CarZoomValueSmooth = 0.0f;
-	m_fPedZoomValueSmooth = 0.0f;
-	pTargetEntity = nil;
-	if(FindPlayerVehicle())
-		pTargetEntity = FindPlayerVehicle();
-	else
-		pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
+	InitCams(this);
 	m_bInitialNodeFound = false;
 	m_ScreenReductionPercentage = 0.0f;
 	m_ScreenReductionSpeed = 0.0f;
