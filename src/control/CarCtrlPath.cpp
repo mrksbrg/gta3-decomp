@@ -388,6 +388,15 @@ SetTimeToSpendOnNextCurve(CVehicle* pVehicle, CCarPathLink* pCurLink, CCarPathLi
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = Max(10, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 }
 
+static bool
+IsOnTreadableWithNodes(CVehicle *pTarget)
+{
+	return pTarget && pTarget->m_pCurGroundEntity &&
+		pTarget->m_pCurGroundEntity->IsBuilding() &&
+		((CBuilding*)pTarget->m_pCurGroundEntity)->GetIsATreadable() &&
+		((CTreadable*)pTarget->m_pCurGroundEntity)->m_nodeIndices[0][0] >= 0;
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -401,10 +410,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	CPathNode* pTargetNode;
 	int16 numNodes;
 	float distanceToTargetNode;
-	if (pTarget && pTarget->m_pCurGroundEntity &&
-	  pTarget->m_pCurGroundEntity->IsBuilding() &&
-	  ((CBuilding*)pTarget->m_pCurGroundEntity)->GetIsATreadable() &&
-	  ((CTreadable*)pTarget->m_pCurGroundEntity)->m_nodeIndices[0][0] >= 0){
+	if (IsOnTreadableWithNodes(pTarget)){
 		int closestNode = FindClosestNodeOnRoad(pTarget);
 		ThePaths.DoPathSearch(0, pCurNode->GetPosition(), curNode,
 #ifdef FIX_PATHFIND_BUG
