@@ -648,22 +648,28 @@ CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 	}
 }
 
+static void
+OpenDoorAndLineUp(CPed *ped)
+{
+	CVehicle *veh = (CVehicle*)ped->m_pSeekTarget;
+
+	// Not used.
+	// CVector posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor);
+
+	if (veh->CanPedOpenLocks(ped)) {
+		if (ped->m_vehDoor && ped->m_pVehicleAnim) {
+			veh->ProcessOpenDoor(ped->m_vehDoor, ped->m_pVehicleAnim->animId, ped->m_pVehicleAnim->currentTime);
+		}
+	}
+	ped->bIsInTheAir = false;
+	ped->LineUpPedWithCar(LINE_UP_TO_CAR_START);
+}
+
 void
 CPed::EnterCar(void)
 {
 	if (IsNotInWreckedVehicle() && m_fHealth > 0.0f) {
-		CVehicle *veh = (CVehicle*)m_pSeekTarget;
-
-		// Not used.
-		// CVector posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor);
-
-		if (veh->CanPedOpenLocks(this)) {
-			if (m_vehDoor && m_pVehicleAnim) {
-				veh->ProcessOpenDoor(m_vehDoor, m_pVehicleAnim->animId, m_pVehicleAnim->currentTime);
-			}
-		}
-		bIsInTheAir = false;
-		LineUpPedWithCar(LINE_UP_TO_CAR_START);
+		OpenDoorAndLineUp(this);
 	} else {
 		QuitEnteringCar();
 		SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
