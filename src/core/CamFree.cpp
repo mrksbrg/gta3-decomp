@@ -154,6 +154,13 @@ ResetFromTopDown(CCam *cam, CVector &Dist, const float MaxDist, const CVector &T
 	}
 }
 
+static bool
+HasDetonatorOrBat(CCam *cam)
+{
+	return ((CPed*)cam->CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
+		((CPed*)cam->CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -174,8 +181,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	CVector ToCam;
 
 	bool Shooting = IsFollowedPedShooting(this);
-	if(((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
-	   ((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
+	if(HasDetonatorOrBat(this))
 		Shooting = false;
 
 
