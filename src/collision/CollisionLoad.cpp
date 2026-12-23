@@ -69,6 +69,12 @@ LoadCollisionOfLevel(eLevelName level, bool forceLevelChange)
 	CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
 }
 
+static bool
+IsTooEarlyToLoad()
+{
+	return CTimer::GetTimeInMilliseconds() < 2000 || CCutsceneMgr::IsCutsceneProcessing();
+}
+
 void
 CCollision::Update(void)
 {
@@ -77,7 +83,7 @@ CCollision::Update(void)
 	eLevelName level = CTheZones::m_CurrLevel;
 	bool forceLevelChange = false;
 
-	if(CTimer::GetTimeInMilliseconds() < 2000 || CCutsceneMgr::IsCutsceneProcessing())
+	if(IsTooEarlyToLoad())
 		return;
 
 	// hardcode a level if there are no zones
