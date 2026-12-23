@@ -213,6 +213,15 @@ CStreaming::StreamVehiclesAndPeds(void)
 	}
 }
 
+static void
+ReleasePedOfGroup(int i)
+{
+	if(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i] != -1){
+		CStreaming::SetModelIsDeletable(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i]);
+		CStreaming::SetModelTxdIsDeletable(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i]);
+	}
+}
+
 void
 CStreaming::StreamZoneModels(const CVector &pos)
 {
@@ -227,10 +236,7 @@ CStreaming::StreamZoneModels(const CVector &pos)
 		// unload pevious group
 		if(ms_currentPedGrp != -1)
 			for(i = 0; i < NUMMODELSPERPEDGROUP; i++){
-				if(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i] != -1){
-					SetModelIsDeletable(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i]);
-					SetModelTxdIsDeletable(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i]);
-				}
+				ReleasePedOfGroup(i);
 			}
 
 		ms_currentPedGrp = info.pedGroup;
