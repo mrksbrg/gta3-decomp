@@ -18,6 +18,7 @@ sys.path.insert(0, HERE)
 import backlog  # noqa: E402
 import covmap  # noqa: E402
 import cppscan  # noqa: E402
+import find_blocks  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
@@ -324,6 +325,88 @@ class Identical(unittest.TestCase):
             self.assertIn("40.0%", step.splits_untested(["a.cpp", "new.cpp", "a.h"]))
             self.assertIsNone(step.splits_untested(["b.cpp", "new.cpp"]))
             self.assertIn("no mutation score", step.splits_untested(["c.cpp", "new.cpp"]))
+
+
+BLOCKS = """void
+CFoo::Tick(CPed *ped)
+{
+	int i;
+	float far;
+
+	m_n = 0;
+
+	// all near ones
+	for(i = 0; i < 4; i++){
+		if(ped->m_near[i])
+			m_n++;
+		Look("i", ped);
+	}
+
+	far = 1.0f;
+	while(m_n > 2){
+		if(far > 5.0f)
+			break;
+		far += 1.0f;
+		m_n--;
+	}
+	if(far > 3.0f){
+		Look("far", ped);
+		if(m_n == 0)
+			return;
+		m_n = 0;
+	}
+#ifdef FIX_BUGS
+	if(m_n == 1){
+		m_n = 0;
+		Look("one", ped);
+	}
+#endif
+}
+"""
+
+
+class FindBlocks(unittest.TestCase):
+    def setUp(self):
+        self.function, = cppscan.functions(BLOCKS)
+        self.found = {(b.first, b.last): b for b in find_blocks.blocks(BLOCKS, self.function)}
+
+    def test_what_is_tried(self):
+        self.assertIn((10, 14), self.found)  # the for
+        self.assertIn((17, 22), self.found)  # its break stays inside
+        for first, last in self.found:
+            self.assertFalse(first <= 26 <= last, "a return would leave another function")
+            self.assertLess(last, 29, "it is inside an #ifdef")
+
+    def test_extract(self):
+        block = self.found[10, 14]
+        block.members = {"m_n", "Look"}  # what the compiler would miss
+        out = find_blocks.extract(BLOCKS, block, "CountNear")
+        self.assertTrue(out.startswith("""static void
+CountNear(CFoo *foo, CPed *ped)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		if(ped->m_near[i])
+			foo->m_n++;
+		foo->Look("i", ped);
+	}
+}
+
+void
+CFoo::Tick(CPed *ped)
+{
+	float far;
+"""), out)
+        self.assertIn("	// all near ones\n	CountNear(this, ped);\n\n	far = 1.0f;\n", out)
+
+    def test_changed_value_comes_back(self):
+        block = self.found[17, 22]
+        block.members = {"m_n"}
+        out = find_blocks.extract(BLOCKS, block, "Shrink")
+        self.assertIn("Shrink(CFoo *foo, float &far)\n", out)
+        self.assertIn("	Shrink(this, far);\n", out)
+        self.assertIn("	float far;\n", out[out.index("CFoo::Tick"):])
 
 
 class Series(unittest.TestCase):
