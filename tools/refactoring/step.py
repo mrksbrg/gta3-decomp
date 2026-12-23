@@ -8,8 +8,10 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
 
   1. scope    the recipe is in the playbook, the files are this lane's, and for
               one-function recipes no other existing function changed
+              a function with two random-number calls in one expression is replayed at
+              once, and refused where that is impossible (randoms.py)
   2. guard    no literal, operator or #if line removed (guard.py)
-  3. score    the file's Code Health went up (score.py)
+  3. score    the file's Code Health went up (score.py); with --series, only recorded
   4. mutants  where mutants were tested on the changed lines, some were killed (tested.py)
   5. build    it compiles, with no warning that was not there before
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
@@ -36,6 +38,9 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import randoms  # noqa: E402
+import ready  # noqa: E402
+import series  # noqa: E402
 import tested  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
 
@@ -84,6 +89,7 @@ def main():
     p.add_argument("--commit", action="store_true")
     p.add_argument("--defer-replay", action="store_true", help="leave the replay to gate.py range")
     p.add_argument("--accept-unprotected", action="store_true")
+    p.add_argument("--series", help="the open series this step belongs to; the score is judged when it closes")
     p.add_argument("--note", default="", help="one sentence for the commit body")
     a = p.parse_args()
     t0 = time.time()
@@ -101,10 +107,30 @@ def main():
         print("other files are staged, commit or unstage them first: " + ", ".join(staged))
         return 2
 
-    problem = check_scope(a.recipe, a.function, files)
+    problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files)
     say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
     if problem:
         return 1
+
+    low = ready.blocked(files)
+    if low:
+        say("tests", "FAIL: the replay notices only %.1f%% of the tested faults in %s, the bar is %.0f%%"
+            % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
+        return 1
+
+    random = []
+    for f in files:
+        random += randoms.in_change(*guard.before_after(f))
+    if random:
+        say("random", "SENSITIVE: %s has an expression with %d random-number calls" % (random[0][0], random[0][2]))
+        print("  line %d: %s\n  C++ leaves their order to the compiler, and a change nearby can alter it "
+              "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
+        if not machine.CAN_REPLAY:
+            print("  Such a step must be replayed at once and this computer cannot: revert it, leave the function alone.")
+            return 1
+        if a.defer_replay:
+            print("  So this step is replayed now, despite --defer-replay.")
+            a.defer_replay = False
 
     ok, lines = guard.check(files, together=a.recipe == "S", dedup=a.recipe == "D")
     say("guard", "ok" if ok else "FAIL")
@@ -121,8 +147,9 @@ def main():
                      if b is not None or n is not None)
     old = [(b, n) for b, n in scores.values() if b is not None and n is not None]
     up = any(n > b for b, n in old) and not any(n < b for b, n in old)
-    say("score", ("UP " if up else "FAIL (not better: revert, rule 2) ") + text)
-    if not up:
+    say("score", ("UP " if up else "judged with series %s: " % a.series if a.series
+                  else "FAIL (not better: revert, rule 2, or open a series) ") + text)
+    if not up and not a.series:
         return 1
 
     verdict, killed, survived, rows = tested.check(files)
@@ -158,6 +185,8 @@ def main():
             if r[1] != "ok" or r[2]:
                 print("  %s %s %s" % r)
     say("replay", replay)
+    if v == "FAIL":
+        print("the replay covers all steps since the last batch: if this one looks innocent, run gate.py range without it")
     if v in ("FAIL", "ERROR"):
         return 1 if v == "FAIL" else 2
     if v == "UNPROTECTED" and not a.accept_unprotected:
@@ -167,9 +196,9 @@ def main():
     if a.commit:
         stem = os.path.splitext(os.path.basename(next((f for f in files if f in scores and scores[f][0]), files[0])))[0]
         body = ("refactor(%s): simplify %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
-                "Replay: %s\nLane: %s\n%s\n") % (
+                "Replay: %s\nLane: %s\n%s%s\n") % (
             stem, a.function, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,
-            replay, machine.LANE, COAUTHOR)
+            replay, machine.LANE, "Series: %s\n" % a.series if a.series else "", COAUTHOR)
         subprocess.run(["git", "add", "--"] + files, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())

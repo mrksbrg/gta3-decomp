@@ -1,0 +1,94 @@
+#!/usr/bin/env python
+"""Which functions may be refactored, by the mutation results of all files.
+
+    python tools/refactoring/ready.py            # rewrite docs/refactoring/ready-functions.csv
+    python tools/refactoring/ready.py --check    # only show what would change
+
+Two bars, both on the mutants that some harness run reaches: at least 50% of the file's are
+killed, and at least 5 of the function's are tested and 50% of those killed. step.py refuses
+a file that is measured and under the bar.
+"""
+
+import collections
+import csv
+import glob
+import io
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import machine  # noqa: E402
+import tested  # noqa: E402
+
+FILE_BAR = FUNCTION_BAR = 0.5
+AT_LEAST = 5
+LIST = os.path.join(machine.REPO, "docs", "refactoring", "ready-functions.csv")
+HEAD = ["file", "function", "tested", "killed", "covered_score", "unreached"]
+
+
+def measure():
+    """{file: {function: Counter(status)}}; the newest results folder of a file wins."""
+    found = {}
+    for path in sorted(glob.glob(tested.RESULTS), key=os.path.dirname):
+        here = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+        with open(path, encoding="utf-8") as f:
+            for r in map(json.loads, f):
+                here[r["file"]][r["function"]][r["status"]] += 1
+        found.update(here)
+    return found
+
+
+def score(counters):
+    """(tested, killed, unreached) of some counters together."""
+    c = sum(counters, collections.Counter())
+    return c["killed"] + c["survived"], c["killed"], c["no_coverage"]
+
+
+def file_scores(results):
+    """{file: covered score} of the files with at least one tested mutant."""
+    s = {f: score(fs.values()) for f, fs in results.items()}
+    return {f: k / n for f, (n, k, _) in s.items() if n}
+
+
+def blocked(files, results=None):
+    """[(file, score)] of the files that are measured and under the bar."""
+    scores = file_scores(measure() if results is None else results)
+    return [(f, scores[f]) for f in files if scores.get(f, 1) < FILE_BAR]
+
+
+def rows(results):
+    scores = file_scores(results)
+    out = []
+    for f in sorted(results):
+        if scores.get(f, 0) < FILE_BAR:
+            continue
+        for fn, c in results[f].items():
+            n, k, u = score([c])
+            if n >= AT_LEAST and k / n >= FUNCTION_BAR:
+                out.append([f, fn, n, k, "%.2f" % (k / n), u])
+    return sorted(out, key=lambda r: (r[0], -r[2], r[1]))
+
+
+def main():
+    results = measure()
+    with open(LIST, newline="") as f:
+        old = {tuple(r[:2]) for r in list(csv.reader(f))[1:]}
+    new = rows(results)
+    for f, s in blocked(sorted(results), results):
+        print("blocked: %s, %.1f%% of its tested mutants are killed" % (f, 100 * s))
+    names = {tuple(r[:2]) for r in new}
+    for mark, some in (("-", old - names), ("+", names - old)):
+        for r in sorted(some):
+            print("%s %s %s" % ((mark,) + r))
+    print("%d functions in %d files" % (len(new), len({r[0] for r in new})))
+    if "--check" not in sys.argv:
+        text = io.StringIO()
+        csv.writer(text, lineterminator="\n").writerows([HEAD] + new)
+        with open(LIST, "w", newline="\n") as f:
+            f.write(text.getvalue())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

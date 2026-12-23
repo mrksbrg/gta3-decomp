@@ -20,6 +20,9 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import randoms  # noqa: E402
+import ready  # noqa: E402
+import series  # noqa: E402
 import tested  # noqa: E402
 
 SRC = """#include "common.h"
@@ -141,6 +144,58 @@ class Tested(unittest.TestCase):
                          ["no mutants", "FAIL", "SENSITIVE", "ok"])
 
 
+class Randoms(unittest.TestCase):
+    def count(self, statement, extra=""):
+        return [x[:3] for x in randoms.find(extra + "void\nf(void)\n{\n\tint i;\n\t%s\n}\n" % statement)]
+
+    def test_two_in_one_expression(self):
+        self.assertEqual(self.count("x = (CGeneral::GetRandomNumberInRange(0, 1) + b) *\n\t\tCGeneral::GetRandomNumber();"),
+                         [("f", 5, 2)])
+        self.assertEqual(self.count("g(myrand(), h(myrand()));"), [("f", 5, 2)])
+
+    def test_order_is_fixed(self):
+        for s in ("a = myrand();\n\tb = myrand();", "if(myrand() & 1)\n\t\ta = myrand();", "a = myrand(); // + myrand()"):
+            self.assertEqual(self.count(s), [], s)
+
+    def test_through_a_function_of_the_file(self):
+        self.assertEqual(self.count("a = pick() + pick();", "static int\npick(void)\n{\n\treturn myrand();\n}\n"), [("f", 10, 2)])
+
+    def test_argument_before_its_function(self):
+        self.assertEqual(self.count("pick(myrand());", "static void\npick(int a)\n{\n\tb = myrand();\n}\n"), [])
+
+    def test_change(self):
+        b = "void\nf(void)\n{\n\tif(a && b)\n\t\tg(myrand(), myrand());\n}\nvoid\nh(void)\n{\n\tc();\n}\n"
+        self.assertTrue(randoms.in_change(b, b.replace("a && b", "both(a, b)")))
+        self.assertFalse(randoms.in_change(b, b.replace("c()", "d()")))
+
+
+class Ready(unittest.TestCase):
+    def test_bars(self):
+        from collections import Counter as C
+        r = {"good.cpp": {"f": C(killed=5, survived=1), "few": C(killed=4), "weak": C(killed=2, survived=4)},
+             "low.cpp": {"f": C(killed=5, survived=1), "g": C(survived=5)}, "none.cpp": {"f": C(no_coverage=9)}}
+        self.assertEqual([x[:4] for x in ready.rows(r)], [["good.cpp", "f", 6, 5]])
+        self.assertEqual([f for f, _ in ready.blocked(["good.cpp", "low.cpp", "none.cpp", "new.cpp"], r)], ["low.cpp"])
+
+
+class Series(unittest.TestCase):
+    ROW = {"id": "win-001", "file": "src/peds/Ped.cpp", "goal": "function CPed::Wait", "start": "c00f8a95", "result": "open"}
+
+    def ask(self, sid, function, files, rows=None, count=0):
+        return series.problem(sid, function, files, [self.ROW] if rows is None else rows, count)
+
+    def test_allowed(self):
+        self.assertIsNone(self.ask("win-001", "CPed::Wait", ["src/peds/Ped.cpp", "src/peds/Ped.h"]))
+        self.assertIsNone(self.ask("win-001", "AHelperMadeSince", ["src/peds/Ped.cpp"]))
+        self.assertIsNone(self.ask(None, "X", ["src/core/Cam.cpp"]))
+
+    def test_refused(self):
+        for args in (("win-001", "CPed::Flee", ["src/peds/Ped.cpp"]), ("win-001", "CPed::Wait", ["src/core/Cam.cpp"]),
+                     ("win-002", "CPed::Wait", ["src/peds/Ped.cpp"]), (None, "CPed::Wait", ["src/peds/Ped.cpp"]),
+                     ("win-001", "CPed::Wait", ["src/peds/Ped.cpp"], []), ("win-001", "CPed::Wait", ["src/peds/Ped.cpp"], None, 20)):
+            self.assertIsNotNone(self.ask(*args), args)
+
+
 class PickRuns(unittest.TestCase):
     def test_greedy(self):
         e = {"regions": 4, "runs": {"s1_seed1": "3", "s1_seed2": "3", "s2_seed1": "c", "s3_seed1": "1"}}
@@ -204,6 +259,12 @@ class Plan(unittest.TestCase):
 
     def test_helper_extracted_earlier(self):
         self.assertEqual(len(gate.plan({"src/a.cpp": (["Bump"], False)}, self.COV)[0]), 2)
+
+    def test_header_adds_runs_to_those_of_the_files(self):
+        cov = {"runs": {"s1_seed1": "newgame", "s1_seed2": "newgame"}, "files": {
+            "src/a.cpp": {"CFoo::Tick@5": {"regions": 2, "runs": {"s1_seed2": "3"}}}}}
+        changes = {"src/a.cpp": (["CFoo::Tick"], False), "src/b.h": ([], True)}
+        self.assertEqual(gate.plan(changes, cov)[0], ["s1_seed1", "s1_seed2"])
 
     def test_split_file(self):
         self.assertEqual(gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)[0], ["s1_seed1"])

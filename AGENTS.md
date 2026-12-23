@@ -19,6 +19,8 @@ A task is one file, e.g. `G004`. In this order:
    first, and how much of each function the replay executes.
 4. Take one function and one recipe, make the change, reread the diff, then run
    `python tools/refactoring/step.py --recipe E --function CPed::Wait --commit`.
+   If it pays off only after several steps, open a *series* (playbook) and pass
+   `--series <id>`: its steps are judged on Code Health together, when it is closed.
 5. Repeat until the file is at 10.00 or no recipe applies.
 
 The target is 10.00. If a file stops short of it, say which smell remains and why no
