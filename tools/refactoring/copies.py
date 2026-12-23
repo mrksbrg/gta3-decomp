@@ -214,7 +214,7 @@ def is_local(text, name):
     if not re.match(r"\w+$", name):
         return False
     return bool(re.search(r"(?:[\w>]\s*[*]*\s+[*]*|[*]\s*|,\s*)%s\s*(?:[=;,)\[]|\()" % name, text)) \
-        and not re.search(r"&\s*%s\s*[,)=]" % name, text.split("{")[0]) and not re.search(r"\bstatic\b[^;]*\b%s\b" % name, text)
+        and not re.search(r"&\s*%s\s*[,)=]" % name, text.split("{")[0]) and not re.search(r"\bstatic\b[^;]*\b%s\b" % name, text[text.find("{"):])
 
 
 def lost(before, after):
@@ -252,6 +252,8 @@ def lost(before, after):
                     continue
                 if re.search(use(v).pattern + r"\s*=(?!=)[^;]*$", text[begin:m.start()]):
                     continue  # v = Helper(v)
+                if re.search(r"\breturn\b[^;]*$", text[begin:m.start()]) and is_local(text, v):
+                    continue  # return Helper(v)
                 paths = [onwards(text, end, len(text))]
                 for head, start, stop in loops(text, m.start()):
                     first = text[head:start]

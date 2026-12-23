@@ -449,8 +449,12 @@ class Copies(unittest.TestCase):
                 ([], "do {\n for(n = 0; n < 3; n++)\n  Look(n);\n n++;\n Look(n);\n} while(ped);", "int n", "n++; Look(n);",
                  "do {\n for(n = 0; n < 3; n++)\n  Look(n);\n Step(ped, n);\n} while(ped);"),  # set again in every turn
                 ([], "*ped = 0;\n++ped->m_n;\nLook(&ped->m_n);\nLook(ped);", "int n", "*ped = 0; ++ped->m_n; Look(&ped->m_n);",
-                 "Step(ped, n);\nLook(ped);")):  # what a pointer points to
+                 "Step(ped, n);\nLook(ped);"),  # what a pointer points to
+                ([], "if(ped){\n n++;\n Look(ped);\n return n;\n}\nLook(n);", "int n", "n++; Look(ped); return n;",
+                 "if(ped)\n return Step(ped, n);\nLook(n);")):
             self.assertEqual(self.lost(*case), want, case)
+        self.OLD, self.NEW = ("static " + x.replace("static ", "") for x in (self.OLD, self.NEW))  # says nothing about n
+        self.assertEqual(self.lost("n++;\nLook(n);", "int n", "n++;\nLook(n);", "Step(ped, n);"), [])
 
 
 
