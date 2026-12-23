@@ -2,6 +2,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 23:52 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347, merged with master 85b9ed0b, 91 of 91
+- 2026-12-23 23:52 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347 and campaign/lap1-02 at 5973128d, merged together with master 85b9ed0b (tree 5d0be756), 91 of 91
 - 2026-12-23 22:24 PASSED: campaign/lap2-03 at 3d6b393726779d1f11876f61906febd228cfb6a7, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
 - 2026-12-23 21:47 PASSED: campaign/lap1-02 at 5973128d, campaign/lap2-02 at c9d081a6 and campaign/mac-03 at 7c40afd1, merged together with master d3956e22, 91 of 91
 - 2026-12-23 22:12 PASSED: campaign/lap2-03 at 8839c8b0e69d38453d85d9137f4bb1dcb687f26e, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
