@@ -185,6 +185,16 @@ FreeBoxes(CColModel *model)
 	model->boxes = nil;
 }
 
+static void
+CopyBoxes(CColModel *model, const CColModel &other)
+{
+	if(other.numBoxes){
+		CopyUsedBoxes(model, other);
+	}else{
+		FreeBoxes(model);
+	}
+}
+
 CColModel&
 CColModel::operator=(const CColModel &other)
 {
@@ -212,11 +222,7 @@ CColModel::operator=(const CColModel &other)
 	}
 
 	// copy boxes
-	if(other.numBoxes){
-		CopyUsedBoxes(this, other);
-	}else{
-		FreeBoxes(this);
-	}
+	CopyBoxes(this, other);
 
 	// copy mesh
 	if(other.numTriangles){
