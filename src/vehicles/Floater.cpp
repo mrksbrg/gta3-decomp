@@ -37,6 +37,23 @@ cBuoyancy::ProcessBuoyancy(CPhysical *phys, float buoyancy, CVector *point, CVec
 	return f != 0.0f;
 }
 
+static void
+ScaleBoatLength(cBuoyancy *buoyancy, CPhysical *phys)
+{
+	if(phys->GetModelIndex() == MI_PREDATOR){
+		buoyancy->m_dimMax.y *= 0.9f;
+		buoyancy->m_dimMin.y *= 0.9f;
+	}else if(phys->GetModelIndex() == MI_SPEEDER){
+		buoyancy->m_dimMax.y *= 1.1f;
+		buoyancy->m_dimMin.y *= 0.9f;
+	}else if(phys->GetModelIndex() == MI_REEFER){
+		buoyancy->m_dimMin.y *= 0.9f;
+	}else{
+		buoyancy->m_dimMax.y *= 0.9f;
+		buoyancy->m_dimMin.y *= 0.9f;
+	}
+}
+
 void
 cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 {
@@ -47,20 +64,8 @@ cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 	m_dimMin = colModel->boundingBox.min;
 	m_dimMax = colModel->boundingBox.max;
 
-	if(m_isBoat){
-		if(phys->GetModelIndex() == MI_PREDATOR){
-			m_dimMax.y *= 0.9f;
-			m_dimMin.y *= 0.9f;
-		}else if(phys->GetModelIndex() == MI_SPEEDER){
-			m_dimMax.y *= 1.1f;
-			m_dimMin.y *= 0.9f;
-		}else if(phys->GetModelIndex() == MI_REEFER){
-			m_dimMin.y *= 0.9f;
-		}else{
-			m_dimMax.y *= 0.9f;
-			m_dimMin.y *= 0.9f;
-		}
-	}
+	if(m_isBoat)
+		ScaleBoatLength(this, phys);
 
 	m_step = (m_dimMax - m_dimMin)/m_numSteps;
 
