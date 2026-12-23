@@ -965,14 +965,20 @@ CCarCtrl::SlowCarOnRailsDownForTrafficAndLights(CVehicle* pVehicle)
 	}
 }
 
+static bool
+ShouldPlayerPedNoticeCar(CPlayerPed* pPlayerPed, float dotDirection, float frontSafe)
+{
+	return pPlayerPed->IsPlayer() && dotDirection < frontSafe &&
+		pPlayerPed->IsPedInControl() &&
+		pPlayerPed->m_fMoveSpeed < 1.0f && !pPlayerPed->bIsLooking &&
+		CTimer::GetTimeInMilliseconds() > pPlayerPed->m_lookTimer;
+}
+
 static void
 AnnoyPlayerPedInFrontOfCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float frontSafe)
 {
 	CPlayerPed* pPlayerPed = (CPlayerPed*)pPed;
-	if (pPlayerPed->IsPlayer() && dotDirection < frontSafe &&
-	  pPlayerPed->IsPedInControl() &&
-	  pPlayerPed->m_fMoveSpeed < 1.0f && !pPlayerPed->bIsLooking &&
-	  CTimer::GetTimeInMilliseconds() > pPlayerPed->m_lookTimer) {
+	if (ShouldPlayerPedNoticeCar(pPlayerPed, dotDirection, frontSafe)) {
 		pPlayerPed->AnnoyPlayerPed(false);
 		pPlayerPed->SetLookFlag(pVehicle, true);
 		pPlayerPed->SetLookTimer(1500);
