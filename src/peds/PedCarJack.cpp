@@ -251,6 +251,28 @@ CannotTakeCarBack(CPed *ped, CPed *driver)
 	return !driver || driver == ped || driver->IsPlayer() && CTheScripts::IsPlayerOnAMission();
 }
 
+static void
+StandUpToCarJacker(CPed *ped, CVehicle *veh)
+{
+	ped->bGonnaKillTheCarJacker = false;
+	if (ped->m_pedInObjective && CGeneral::GetRandomNumber() & 1) {
+		if (ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT)
+			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pedInObjective);
+
+	} else {
+		CPed *driver = veh->pDriver;
+		if (CannotTakeCarBack(ped, driver)) {
+			ped->SetFlee(veh->GetPosition(), 14000);
+		} else {
+			ped->ClearObjective();
+			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
+		}
+		ped->bUsePedNodeSeek = true;
+		ped->m_pNextPathNode = nil;
+		ped->Say(SOUND_PED_FLEE_RUN);
+	}
+}
+
 void
 CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -296,23 +318,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 			ped->bWanderPathAfterExitingCar = false;
 
 		} else if (ped->bGonnaKillTheCarJacker) {
-			ped->bGonnaKillTheCarJacker = false;
-			if (ped->m_pedInObjective && CGeneral::GetRandomNumber() & 1) {
-				if (ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT)
-					ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pedInObjective);
-
-			} else {
-				CPed *driver = veh->pDriver;
-				if (CannotTakeCarBack(ped, driver)) {
-					ped->SetFlee(veh->GetPosition(), 14000);
-				} else {
-					ped->ClearObjective();
-					ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
-				}
-				ped->bUsePedNodeSeek = true;
-				ped->m_pNextPathNode = nil;
-				ped->Say(SOUND_PED_FLEE_RUN);
-			}
+			StandUpToCarJacker(ped, veh);
 		} else if (WillReclaimCarFromPlayer(ped, veh)) {
 
 #ifndef VC_PED_PORTS
