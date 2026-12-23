@@ -1349,6 +1349,13 @@ IsRearWheelOrRearSkidding(int32 wheel, bool rearSkidding)
 	return wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT || rearSkidding;
 }
 
+static bool
+ShouldAddRainOnCar(float fwdSpeed)
+{
+	return !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() &&
+	       Abs(fwdSpeed) < 20.0f && CWeather::Rain > 0.02f;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -1526,8 +1533,7 @@ CAutomobile::PreRender(void)
 
 
 	// Rain on roof
-	if(!CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() &&
-	   Abs(fwdSpeed) < 20.0f && CWeather::Rain > 0.02f){
+	if(ShouldAddRainOnCar(fwdSpeed)){
 		CColModel *colModel = GetColModel();
 
 		for(i = 0; i < colModel->numTriangles; i++){
