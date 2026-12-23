@@ -39,3 +39,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPickup::Update,src/control/Pickups.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CPickup::Update,src/control/Pickups.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CPickups::DoPickUpEffects,src/control/Pickups.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-23,,P,CPed::CreateDeadPedMoney,src/control/Pickups.cpp,identical,19.44.35215,d06a7ceb3560,

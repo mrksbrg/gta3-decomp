@@ -1519,6 +1519,12 @@ CPacManPickups::ResetPowerPillsCarriedByPlayer()
 	}
 }
 
+static bool
+HasNoMoney(CPed *ped, int mi)
+{
+	return (mi >= MI_COP && mi <= MI_FIREMAN) || ped->CharCreatedBy == MISSION_CHAR || ped->bInVehicle;
+}
+
 void
 CPed::CreateDeadPedMoney(void)
 {
@@ -1527,7 +1533,7 @@ CPed::CreateDeadPedMoney(void)
 
 	int mi = GetModelIndex();
 
-	if ((mi >= MI_COP && mi <= MI_FIREMAN) || CharCreatedBy == MISSION_CHAR || bInVehicle)
+	if (HasNoMoney(this, mi))
 		return;
 
 	int money = CGeneral::GetRandomNumber() % 60;
