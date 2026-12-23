@@ -496,6 +496,15 @@ AddLightSteam(float fwdSpeed, CVector &direction, const CVector &damagePos)
 	}
 }
 
+static void
+AddSteamAndSmoke(float fwdSpeed, const CVector &direction, const CVector &damagePos)
+{
+	if(fwdSpeed < 90.0f){
+		CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
+		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, damagePos, 0.3f*direction, nil, 0.0f);
+	}
+}
+
 void
 CAutomobile::AddDamagedVehicleParticles(void)
 {
@@ -524,10 +533,7 @@ CAutomobile::AddDamagedVehicleParticles(void)
 		if(fwdSpeed < 90.0f)
 			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
 	}else if(engineStatus < ENGINE_STATUS_ON_FIRE){
-		if(fwdSpeed < 90.0f){
-			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
-			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, damagePos, 0.3f*direction, nil, 0.0f);
-		}
+		AddSteamAndSmoke(fwdSpeed, direction, damagePos);
 	}else if(m_fHealth > 250.0f){
 		if(fwdSpeed < 90.0f)
 			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, 0.2f*direction, nil, 0.0f);
