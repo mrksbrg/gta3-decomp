@@ -293,6 +293,14 @@ CDarkel::ResetModelsKilledByPlayer()
 		RegisteredKills[i] = 0;
 }
 
+static eWeaponType
+GetFixedWeapon(int32 weaponType)
+{
+	if (weaponType == WEAPONTYPE_UZI_DRIVEBY)
+		return WEAPONTYPE_UZI;
+	return (eWeaponType)weaponType;
+}
+
 void
 CDarkel::ResetOnPlayerDeath()
 {
@@ -303,11 +311,7 @@ CDarkel::ResetOnPlayerDeath()
 	Status = KILLFRENZY_FAILED;
 	TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
-	eWeaponType fixedWeapon;
-	if (WeaponType == WEAPONTYPE_UZI_DRIVEBY)
-		fixedWeapon = WEAPONTYPE_UZI;
-	else
-		fixedWeapon = (eWeaponType)WeaponType;
+	eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
 
 	CPlayerPed *player = FindPlayerPed();
 	if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
@@ -404,11 +408,7 @@ CDarkel::Update()
 		Status = KILLFRENZY_FAILED;
 		TimeOfFrenzyStart = CTimer::GetTimeInMilliseconds();
 
-		eWeaponType fixedWeapon;
-		if (WeaponType == WEAPONTYPE_UZI_DRIVEBY)
-			fixedWeapon = WEAPONTYPE_UZI;
-		else
-			fixedWeapon = (eWeaponType)WeaponType;
+		eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
 
 		CPlayerPed *player = FindPlayerPed();
 		if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
@@ -437,11 +437,7 @@ CDarkel::Update()
 
 		FindPlayerPed()->m_pWanted->SetWantedLevel(0);
 
-		eWeaponType fixedWeapon;
-		if (WeaponType == WEAPONTYPE_UZI_DRIVEBY)
-			fixedWeapon = WEAPONTYPE_UZI;
-		else
-			fixedWeapon = (eWeaponType)WeaponType;
+		eWeaponType fixedWeapon = GetFixedWeapon(WeaponType);
 
 		CPlayerPed* player = FindPlayerPed();
 		if (fixedWeapon < WEAPONTYPE_TOTALWEAPONS) {
