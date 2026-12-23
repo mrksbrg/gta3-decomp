@@ -351,18 +351,24 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 
 
 static void
+ReleaseStickKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 0;
+	if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = 0;
+	if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 0;
+	if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = 0;
+	if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 0;
+	if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = 0;
+	if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 0;
+	if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = 0;
+}
+
+static void
 ReleasePadTwoKeys(RwInt32 c, CPad *pad1)
 {
 	if ( CPad::m_bMapPadOneToPadTwo )
 	{
-		if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 0;
-		if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = 0;
-		if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 0;
-		if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = 0;
-		if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 0;
-		if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = 0;
-		if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 0;
-		if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = 0;
+		ReleaseStickKeys(c, pad1);
 		if ( c == 'Z' ) pad1->PCTempKeyState.LeftShoulder1 = 0;
 		if ( c == 'X' ) pad1->PCTempKeyState.LeftShoulder2 = 0;
 		if ( c == 'C' ) pad1->PCTempKeyState.RightShoulder1 = 0;
