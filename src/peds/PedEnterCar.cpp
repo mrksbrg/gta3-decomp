@@ -304,6 +304,26 @@ SitDownFromRightSide(CPed *ped, bool isLow)
 	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
 }
 
+static CPed*
+DragOutOnRightSide(CPed *ped, CVehicle *veh, CPed *pedToDragOut, bool isLow)
+{
+	if (pedToDragOut && !pedToDragOut->bDontDragMeOutCar) {
+		if (pedToDragOut->m_nPedState != PED_DRIVING) {
+			ped->QuitEnteringCar();
+			pedToDragOut = nil;
+		} else {
+			PullPedOutOnRightSide(ped, isLow);
+		}
+	} else if (ped->m_nPedType == PEDTYPE_COP) {
+		ped->QuitEnteringCar();
+		ArrestPedInCar(ped, veh);
+	} else {
+		SitDownFromRightSide(ped, isLow);
+	}
+
+	return pedToDragOut;
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -402,19 +422,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		GiveUpOnUpsideDownCar(ped, vehUpsideDown);
 
 		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
-			if (pedToDragOut && !pedToDragOut->bDontDragMeOutCar) {
-				if (pedToDragOut->m_nPedState != PED_DRIVING) {
-					ped->QuitEnteringCar();
-					pedToDragOut = nil;
-				} else {
-					PullPedOutOnRightSide(ped, isLow);
-				}
-			} else if (ped->m_nPedType == PEDTYPE_COP) {
-				ped->QuitEnteringCar();
-				ArrestPedInCar(ped, veh);
-			} else {
-				SitDownFromRightSide(ped, isLow);
-			}
+			pedToDragOut = DragOutOnRightSide(ped, veh, pedToDragOut, isLow);
 		} else {
 			pedToDragOut = DragOutOnLeftSide(ped, pedToDragOut, isLow);
 		}
