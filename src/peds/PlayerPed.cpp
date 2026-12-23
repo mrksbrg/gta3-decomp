@@ -264,6 +264,14 @@ CPlayerPed::SetInitialState(void)
 	m_fWalkAngle = 0.0f;
 }
 
+static void
+FadeOutRunStop(CAnimBlendAssociation *runStopAssoc)
+{
+	runStopAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	runStopAssoc->blendAmount = 1.0f;
+	runStopAssoc->blendDelta = -8.0f;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -293,13 +301,9 @@ CPlayerPed::SetRealMoveAnim(void)
 
 		if (curRunStopAssoc && curRunStopAssoc->blendDelta >= 0.0f || curRunStopRAssoc && curRunStopRAssoc->blendDelta >= 0.0f) {
 			if (curRunStopAssoc) {
-				curRunStopAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				curRunStopAssoc->blendAmount = 1.0f;
-				curRunStopAssoc->blendDelta = -8.0f;
+				FadeOutRunStop(curRunStopAssoc);
 			} else if (curRunStopRAssoc) {
-				curRunStopRAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				curRunStopRAssoc->blendAmount = 1.0f;
-				curRunStopRAssoc->blendDelta = -8.0f;
+				FadeOutRunStop(curRunStopRAssoc);
 			}
 			
 			RestoreHeadingRate();
