@@ -496,6 +496,15 @@ ResetFirstPersonView(CCam *cam, const CVector &HeadPos, float TargetOrientation)
 	cam->m_vecBufferedPlayerBodyOffset = HeadPos;
 }
 
+static void
+TurnFirstPersonView(CCam *cam, float LookLeftRight, float LookUpDown)
+{
+	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+}
+
 void
 CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
 {
@@ -575,12 +584,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 			Alpha += TheCamera.m_fMouseAccelVertical * LookUpDown * FOV/80.0f;
 		}else
 #endif
-		{
-			float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-			float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-			Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-			Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		}
+		TurnFirstPersonView(this, LookLeftRight, LookUpDown);
 		while(Beta >= PI) Beta -= 2*PI;
 		while(Beta < -PI) Beta += 2*PI;
 	LookWithFirstPersonPed(this);
