@@ -357,3 +357,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,DebugMenuPopulate,src/core/re3.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,Render2dStuff,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: Render2dStuff differs
 2026-12-23,,P,CPad::PrintErrorMessage,src/core/Pad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPad::EditString,src/core/Pad.cpp,identical,19.44.35230,d06a7ceb3560,

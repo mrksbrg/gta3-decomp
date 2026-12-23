@@ -2977,6 +2977,12 @@ TypeLetter(int32 i, int32 nSize, char *&pStr, int32 &pos)
 	}
 }
 
+static bool
+IsEditFinished(void)
+{
+	return CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetUpJustDown() || CPad::GetPad(0)->GetDownJustDown();
+}
+
 char *CPad::EditString(char *pStr, int32 nSize)
 {
 	int32 pos = (int32)strlen(pStr);
@@ -3009,7 +3015,7 @@ char *CPad::EditString(char *pStr, int32 nSize)
 	DeleteLastChar(pStr, pos);
 
 	// extenter/up/down
-	if ( GetPad(0)->GetReturnJustDown() || GetPad(0)->GetUpJustDown() || GetPad(0)->GetDownJustDown() )
+	if (IsEditFinished())
 		return nil;
 
 	return pStr;
