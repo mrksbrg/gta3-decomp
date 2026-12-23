@@ -282,10 +282,16 @@ CPed::BeingDraggedFromCar(void)
 }
 
 static bool
+AreNotOfMission(CPed *ped, CVehicle *veh)
+{
+	return ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE;
+}
+
+static bool
 WillReclaimCarFromPlayer(CPed *ped, CVehicle *veh)
 {
 	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear
-	       && ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE
+	       && AreNotOfMission(ped, veh)
 	       && veh->pDriver && veh->pDriver->IsPlayer()
 	       && !CTheScripts::IsPlayerOnAMission();
 }
@@ -295,7 +301,7 @@ static bool
 WillReclaimDriverlessCar(CPed *ped, CVehicle *veh)
 {
 	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear
-	       && ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE
+	       && AreNotOfMission(ped, veh)
 	       && !veh->pDriver && FindPlayerPed()->m_carInObjective == veh
 	       && !CTheScripts::IsPlayerOnAMission();
 }
@@ -424,8 +430,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 static bool
 WillReturnToDriverlessCar(CPed *ped, CPed *driver)
 {
-	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && ped->CharCreatedBy != MISSION_CHAR
-	       && ped->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE && !driver
+	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && AreNotOfMission(ped, ped->m_pMyVehicle) && !driver
 	       && FindPlayerPed()->m_carInObjective == ped->m_pMyVehicle && !CTheScripts::IsPlayerOnAMission();
 }
 #endif
@@ -433,8 +438,7 @@ WillReturnToDriverlessCar(CPed *ped, CPed *driver)
 static bool
 WillTakeCarBackFromPlayer(CPed *ped, CPed *driver)
 {
-	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && ped->CharCreatedBy != MISSION_CHAR
-		&& ped->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE && driver
+	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && AreNotOfMission(ped, ped->m_pMyVehicle) && driver
 		&& driver->IsPlayer() && !CTheScripts::IsPlayerOnAMission();
 }
 
