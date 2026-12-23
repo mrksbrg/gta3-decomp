@@ -438,92 +438,96 @@ CCoronas::RenderReflections(void)
 	CColPoint point;
 	CEntity *entity;
 
-	if(CWeather::WetRoads > 0.0f){
-		PUSH_RENDERGROUP("CCoronas::RenderReflections");
-
-#ifdef FIX_BUGS
-		CSprite::InitSpriteBuffer();
-#endif
-
-		RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[3]));
-
-		for(i = 0; i < NUMCORONAS; i++){
-			if(aCoronas[i].id == 0 ||
-			   aCoronas[i].fadeAlpha == 0 && aCoronas[i].alpha == 0 ||
-			   aCoronas[i].reflection == 0)
-				continue;
-
-			// check if we want a reflection on this corona
-			if(aCoronas[i].renderReflection){
-				if(((CTimer::GetFrameCounter() + i) & 0xF) == 0 &&
-				   CWorld::ProcessVerticalLine(aCoronas[i].coors, -1000.0f, point, entity, true, false, false, false, true, false, nil))
-					aCoronas[i].heightAboveRoad = aCoronas[i].coors.z - point.point.z;
-			}else{
-				if(CWorld::ProcessVerticalLine(aCoronas[i].coors, -1000.0f, point, entity, true, false, false, false, true, false, nil)){
-					aCoronas[i].heightAboveRoad = aCoronas[i].coors.z - point.point.z;
-					aCoronas[i].renderReflection = true;
-				}
-			}
-
-			// Don't draw if reflection is too high
-			if(aCoronas[i].renderReflection && aCoronas[i].heightAboveRoad < 20.0f){
-				// don't draw if camera is below road
-				if(CCoronas::aCoronas[i].coors.z - aCoronas[i].heightAboveRoad > TheCamera.GetPosition().z)
-					continue;
-
-				CVector coors = aCoronas[i].coors;
-				coors.z -= 2.0f*aCoronas[i].heightAboveRoad;
-
-				CVector spriteCoors;
-				float spritew, spriteh;
-				if(CSprite::CalcScreenCoors(coors, &spriteCoors, &spritew, &spriteh, true)){
-					float drawDist = 0.75f * aCoronas[i].drawDist;
-					drawDist = Min(drawDist, 55.0f);
-					if(spriteCoors.z < drawDist){
-						float fadeDistance = drawDist / 2.0f;
-						float distanceFade = spriteCoors.z < fadeDistance ? 1.0f : 1.0f - (spriteCoors.z - fadeDistance)/fadeDistance;
-						distanceFade = Clamp(distanceFade, 0.0f, 1.0f);
-						float recipz = 1.0f/RwCameraGetNearClipPlane(Scene.camera);
-						float heightFade = (20.0f - aCoronas[i].heightAboveRoad)/20.0f;
-						int intensity = distanceFade*heightFade * 230.0 * CWeather::WetRoads;
-
-						CSprite::RenderBufferedOneXLUSprite(
-#ifdef FIX_BUGS
-							spriteCoors.x, spriteCoors.y, spriteCoors.z,
-#else
-							spriteCoors.x, spriteCoors.y, RwIm2DGetNearScreenZ(),
-#endif
-							spritew * aCoronas[i].size * 0.75f,
-							spriteh * aCoronas[i].size * 2.0f,
-							(intensity * CCoronas::aCoronas[i].red)>>8,
-							(intensity * CCoronas::aCoronas[i].green)>>8,
-							(intensity * CCoronas::aCoronas[i].blue)>>8,
-							255,
-							recipz,
-							255);
-					}
-				}
-			}
-		}
-		CSprite::FlushSpriteBuffer();
-
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-
-		POP_RENDERGROUP();
-	}else{
+	if(!(CWeather::WetRoads > 0.0f)){
 		for(i = 0; i < NUMCORONAS; i++)
 			aCoronas[i].renderReflection = false;
+		return;
 	}
+
+	PUSH_RENDERGROUP("CCoronas::RenderReflections");
+
+#ifdef FIX_BUGS
+	CSprite::InitSpriteBuffer();
+#endif
+
+	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[3]));
+
+	for(i = 0; i < NUMCORONAS; i++){
+		if(aCoronas[i].id == 0 ||
+		   aCoronas[i].fadeAlpha == 0 && aCoronas[i].alpha == 0 ||
+		   aCoronas[i].reflection == 0)
+			continue;
+
+		// check if we want a reflection on this corona
+		if(aCoronas[i].renderReflection){
+			if(((CTimer::GetFrameCounter() + i) & 0xF) == 0 &&
+			   CWorld::ProcessVerticalLine(aCoronas[i].coors, -1000.0f, point, entity, true, false, false, false, true, false, nil))
+				aCoronas[i].heightAboveRoad = aCoronas[i].coors.z - point.point.z;
+		}else{
+			if(CWorld::ProcessVerticalLine(aCoronas[i].coors, -1000.0f, point, entity, true, false, false, false, true, false, nil)){
+				aCoronas[i].heightAboveRoad = aCoronas[i].coors.z - point.point.z;
+				aCoronas[i].renderReflection = true;
+			}
+		}
+
+		// Don't draw if reflection is too high
+		if(!(aCoronas[i].renderReflection && aCoronas[i].heightAboveRoad < 20.0f))
+			continue;
+
+		// don't draw if camera is below road
+		if(CCoronas::aCoronas[i].coors.z - aCoronas[i].heightAboveRoad > TheCamera.GetPosition().z)
+			continue;
+
+		CVector coors = aCoronas[i].coors;
+		coors.z -= 2.0f*aCoronas[i].heightAboveRoad;
+
+		CVector spriteCoors;
+		float spritew, spriteh;
+		if(!CSprite::CalcScreenCoors(coors, &spriteCoors, &spritew, &spriteh, true))
+			continue;
+
+		float drawDist = 0.75f * aCoronas[i].drawDist;
+		drawDist = Min(drawDist, 55.0f);
+		if(!(spriteCoors.z < drawDist))
+			continue;
+
+		float fadeDistance = drawDist / 2.0f;
+		float distanceFade = spriteCoors.z < fadeDistance ? 1.0f : 1.0f - (spriteCoors.z - fadeDistance)/fadeDistance;
+		distanceFade = Clamp(distanceFade, 0.0f, 1.0f);
+		float recipz = 1.0f/RwCameraGetNearClipPlane(Scene.camera);
+		float heightFade = (20.0f - aCoronas[i].heightAboveRoad)/20.0f;
+		int intensity = distanceFade*heightFade * 230.0 * CWeather::WetRoads;
+
+		CSprite::RenderBufferedOneXLUSprite(
+#ifdef FIX_BUGS
+			spriteCoors.x, spriteCoors.y, spriteCoors.z,
+#else
+			spriteCoors.x, spriteCoors.y, RwIm2DGetNearScreenZ(),
+#endif
+			spritew * aCoronas[i].size * 0.75f,
+			spriteh * aCoronas[i].size * 2.0f,
+			(intensity * CCoronas::aCoronas[i].red)>>8,
+			(intensity * CCoronas::aCoronas[i].green)>>8,
+			(intensity * CCoronas::aCoronas[i].blue)>>8,
+			255,
+			recipz,
+			255);
+	}
+	CSprite::FlushSpriteBuffer();
+
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+
+	POP_RENDERGROUP();
 }
 
 void 
