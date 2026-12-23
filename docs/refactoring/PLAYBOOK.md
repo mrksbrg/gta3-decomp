@@ -11,6 +11,9 @@ left out on purpose, so that the catalogues' evolution can be compared.
 
 1. **One recipe, one function, one commit.** Never combine two recipes in one commit.
 2. **Measure every step before committing it.** If Code Health did not go up, revert.
+   From about 1.1 up, a score has at most two decimals, so a small gain may not show. Then
+   one commit may apply the same recipe several times in the same function, but only until
+   the score visibly rises.
 3. **When in doubt, stop and report.** An unfinished task is fine. A silently changed game
    is not.
 
@@ -224,3 +227,4 @@ you already know a similar recipe from one, say so in the row.
 | Date | Lane | Change | Evidence |
 | --- | --- | --- | --- |
 | 2026-12-23 | win | Founded with E, G, P, D, S from 3SX `fea568087`, restated for C++ and re3's style. Changed from the founding text: steps are checked before the commit, not after; the target is 10.00, not 4.00; the guard also covers operators and `#if` context. | none yet |
+| 2026-12-23 | win | Rule 2: the same recipe may be applied several times in one function in one commit, until the score visibly rises. | Scores from about 1.1 up are given with two decimals. |
