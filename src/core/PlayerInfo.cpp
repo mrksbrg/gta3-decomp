@@ -306,6 +306,21 @@ IsNotAiming(CPed *ped)
 	return ped->m_nPedState != PED_SNIPER_MODE && ped->m_nPedState != PED_ROCKET_MODE;
 }
 
+static CVector
+GetOutBesideCar(CPlayerInfo *info, CVehicle *veh)
+{
+	CVector sth = 0.7f * veh->GetRight() + veh->GetPosition();
+	bool found = false;
+	float groundZ = CWorld::FindGroundZFor3DCoord(sth.x, sth.y, 2.0f + sth.z, &found);
+
+	if (found)
+		sth.z = 1.0f + groundZ;
+	info->m_pPed->SetPedState(PED_IDLE);
+	info->m_pPed->SetMoveState(PEDMOVE_STILL);
+	CPed::PedSetOutCarCB(0, info->m_pPed);
+	return sth;
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -336,15 +351,7 @@ CPlayerInfo::Process(void)
 						if (veh->m_vehType != VEHICLE_TYPE_BIKE || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
 							LeaveCar(m_pPed, veh);
 						} else {
-							CVector sth = 0.7f * veh->GetRight() + veh->GetPosition();
-							bool found = false;
-							float groundZ = CWorld::FindGroundZFor3DCoord(sth.x, sth.y, 2.0f + sth.z, &found);
-
-							if (found)
-								sth.z = 1.0f + groundZ;
-							m_pPed->SetPedState(PED_IDLE);
-							m_pPed->SetMoveState(PEDMOVE_STILL);
-							CPed::PedSetOutCarCB(0, m_pPed);
+							CVector sth = GetOutBesideCar(this, veh);
 							CAnimManager::BlendAnimation(m_pPed->GetClump(), m_pPed->m_animGroup, ANIM_STD_IDLE, 100.0f);
 							CAnimManager::BlendAnimation(m_pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_FALL_LAND, 100.0f);
 							m_pPed->SetPosition(sth);
