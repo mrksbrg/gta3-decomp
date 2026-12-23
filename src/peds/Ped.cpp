@@ -5493,6 +5493,12 @@ IsSeekingOnFoot(CPed *ped)
 			ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_SOLICIT_VEHICLE && !ped->bDuckAndCover;
 }
 
+static bool
+IsSeekingInAHurry(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS || ped->m_objective == OBJECTIVE_RUN_TO_AREA || ped->bIsRunning;
+}
+
 bool
 CPed::Seek(void)
 {
@@ -5538,7 +5544,7 @@ CPed::Seek(void)
 
 	} else if (m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION) {
 
-		if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS || m_objective == OBJECTIVE_RUN_TO_AREA || bIsRunning)
+		if (IsSeekingInAHurry(this))
 			nextMove = PEDMOVE_RUN;
 		else
 			nextMove = PEDMOVE_WALK;
