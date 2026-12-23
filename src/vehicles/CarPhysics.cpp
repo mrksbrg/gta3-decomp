@@ -353,6 +353,13 @@ IsOtherCarToScan(CAutomobile *rcBandit, CAutomobile *car)
 	return rcBandit != car && car->IsCar() && car->m_scanCode != CWorld::GetCurrentScanCode();
 }
 
+static bool
+IsCarNearby(CAutomobile *rcBandit, CAutomobile *car)
+{
+	return Abs(rcBandit->GetPosition().x - car->GetPosition().x) < 10.0f &&
+		Abs(rcBandit->GetPosition().y - car->GetPosition().y) < 10.0f;
+}
+
 int32
 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 {
@@ -368,8 +375,7 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 		if(IsOtherCarToScan(this, car)){
 			car->m_scanCode = CWorld::GetCurrentScanCode();
 
-			if(Abs(this->GetPosition().x - car->GetPosition().x) < 10.0f &&
-			   Abs(this->GetPosition().y - car->GetPosition().y) < 10.0f){
+			if(IsCarNearby(this, car)){
 				mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
 
 				for(i = 0; i < 4; i++){
