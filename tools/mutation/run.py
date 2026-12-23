@@ -58,6 +58,7 @@ import mutants as mutgen  # noqa: E402
 # game time, so a real sound device only adds machine dependence (and the Windows default
 # device can take a minute to open). It must be in the environment at process start.
 GAME_ENV = dict(os.environ, ALSOFT_DRIVERS="null")
+MAX_SILENT = 5  # so many mutants in a row whose game writes no trace mean that no game starts
 
 PLATFORM = "win-amd64-librw_d3d9-oal"
 COV_EXE = os.path.join(REPO, "bin", "coverage", "re3.exe")
@@ -76,7 +77,27 @@ def msbuild(tree):
                           cwd=tree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True,
                           errors="replace")
     errors = [l for l in proc.stdout.splitlines() if " error " in l]
-    return proc.returncode == 0 and not errors, errors
+    ok = proc.returncode == 0 and not errors
+    if not ok:
+        with open(os.path.join(tree, "build", "msbuild_failed.log"), "w", errors="replace") as f:
+            f.write("%s exit code %d\n%s" % (time.strftime("%Y-%m-%d %H:%M:%S"), proc.returncode, proc.stdout))
+    return ok, errors
+
+
+class RunnerBroken(Exception):
+    """The machine, not a mutant, is at fault: nothing measured from here on would be true."""
+
+
+def check_clean_build(tree, wait=30, attempts=3):
+    """After a mutant did not build: does the unmutated source still build? On 2026-12-23
+    every build began to fail at once and 656 mutants were recorded as compile errors."""
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(wait)
+        if msbuild(tree)[0]:
+            return
+    raise RunnerBroken("the unmutated source does not build in %s, %d attempts; output in build/msbuild_failed.log"
+                       % (tree, attempts))
 
 
 # ---------------------------------------------------------------------------
@@ -323,7 +344,9 @@ def build_plan(args, out, files):
             print("%s: %d mutants, %d sampled" % (f, len(ms), len(sample)))
         plan += sample
     # interleave the files by rank, so a time budget leaves every file with the same count
-    plan.sort(key=lambda m: (m["rank"], files.index(m["file"])))
+    # (or, with --file-by-file, whole files in the given order)
+    plan.sort(key=lambda m: (files.index(m["file"]), m["rank"]) if args.file_by_file else
+              (m["rank"], files.index(m["file"])))
     if args.only_survivors_of:
         keep = {json.loads(l)["id"] for l in open(args.only_survivors_of) if json.loads(l)["status"] == "survived"}
         plan = [m for m in plan if m["id"] in keep]
@@ -400,6 +423,7 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
         print("lane%s: clean build reproduces baseline s%d seed %d" % (tag, k, seed))
 
     start = time.time()
+    held = []  # results of games that wrote no trace: written once a later game runs normally
     todo = [m for m in plan if m["id"] not in done]
     print("%s%d mutants to run" % ("lane%s: " % tag if tag else "", len(todo)))
     for i, m in enumerate(todo, 1):
@@ -422,6 +446,11 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
             finally:
                 restore(path, original, pending)
             if not ok:
+                try:
+                    check_clean_build(tree)
+                except RunnerBroken as e:
+                    print("STOPPED at %s, which is not recorded: %s" % (m["id"], e))
+                    return 4
                 rec["status"] = "compile_error"
                 rec["by"] = errors[0][:200] if errors else "build failed"
             else:
@@ -442,11 +471,23 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
                         rec["by"] = "s%d seed %d: %s" % (k, seed, outcome)
                         break
         rec["seconds"] = round(time.time() - t0, 1)
-        with open(results_path, "a") as f:
-            f.write(json.dumps(rec) + "\n")
+        if rec["status"] == "killed" and not os.path.exists(last):
+            held.append(rec)
+            if len(held) >= MAX_SILENT:
+                print("STOPPED: the last %d mutants' games wrote no trace; they are not recorded: %s"
+                      % (len(held), ", ".join(r["id"] for r in held)))
+                return 4
+        else:
+            ran = rec["status"] in ("killed", "survived") and bool(runs)
+            with open(results_path, "a") as f:
+                f.write("".join(json.dumps(r) + "\n" for r in (held if ran else []) + [rec]))
+            if ran:
+                held = []
         print("%s[%d/%d] %s %s:%d %s -> %s (%.0fs)" % ("lane%s " % tag if tag else "", i, len(todo), rec["status"],
                                                        m["file"], m["line"], m["op"], rec["by"] or "", rec["seconds"]))
         sys.stdout.flush()
+    with open(results_path, "a") as f:
+        f.write("".join(json.dumps(r) + "\n" for r in held))
     msbuild(tree)  # leave a clean, unmutated build behind
     return 0
 
@@ -456,6 +497,8 @@ def main():
     p.add_argument("--game-dir")
     p.add_argument("--cov-dir", help="coverage_run.sh output with run_s<K>_seed<N>.profraw and scenarios.list")
     p.add_argument("--files", nargs="+", default=[])
+    p.add_argument("--prepared", help="a folder with coverage_map.json and mutants_*.json made on another machine")
+    p.add_argument("--file-by-file", action="store_true", help="finish each file before the next, in the given order")
     p.add_argument("--sample", type=int, default=150, help="mutants per file (0 = all)")
     p.add_argument("--seed", type=int, default=1, help="sampling seed")
     p.add_argument("--frames", type=int, default=3000, help="must match the coverage runs")
@@ -479,6 +522,11 @@ def main():
         return 0
 
     files = [f.replace("\\", "/") for f in args.files]
+    if args.prepared:
+        for name in os.listdir(args.prepared):
+            if name == "coverage_map.json" or name.startswith("mutants_"):
+                if not os.path.exists(os.path.join(out, name)):
+                    shutil.copyfile(os.path.join(args.prepared, name), os.path.join(out, name))
     plan = build_plan(args, out, files)
     lo, hi = args.run_offset, args.run_offset + args.max_runs
     runs_desc, cover = line_coverage(args.cov_dir, files, os.path.join(out, "coverage_map.json"))
@@ -495,6 +543,10 @@ def main():
         print("baseline build failed:\n" + "\n".join(errors))
         return 2
     base_dir, base_time = baselines(args, out, plan, cover, runs_desc, lo, hi, exe_of(REPO))
+    needed = {r for m in plan for r in cover[m["file"]].get(m["line"], [])[lo:hi]}
+    if needed - set(base_time):  # their mutants would pass for "no_coverage"
+        print("STOPPED: %d baseline runs are missing: %s" % (len(needed - set(base_time)), sorted(needed - set(base_time))))
+        return 4
     print("%d baseline runs ready" % len(base_time))
 
     if args.lanes <= 1:

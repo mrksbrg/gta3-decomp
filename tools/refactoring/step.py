@@ -10,8 +10,9 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
               one-function recipes no other existing function changed
   2. guard    no literal, operator or #if line removed (guard.py)
   3. score    the file's Code Health went up (score.py)
-  4. build    it compiles, with no warning that was not there before
-  5. replay   the runs that execute the changed functions match the baseline (gate.py)
+  4. mutants  where mutants were tested on the changed lines, some were killed (tested.py)
+  5. build    it compiles, with no warning that was not there before
+  6. replay   the runs that execute the changed functions match the baseline (gate.py)
 
 With --commit, a step that passes is committed with its measurements as trailers. On a
 machine that cannot replay, or with --defer-replay, the commit says "Replay: pending" and
@@ -35,6 +36,7 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import tested  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
 
 DOCS = os.path.join(machine.REPO, "docs", "refactoring")
@@ -123,6 +125,12 @@ def main():
     if not up:
         return 1
 
+    verdict, killed, survived, rows = tested.check(files)
+    say("mutants", "%s, %d of %d killed on the changed lines" % (verdict, killed, killed + survived))
+    if verdict == "FAIL":
+        print("\n".join("  %s:%d" % r[:2] for r in rows) + "\nno fault was noticed here: leave this code alone")
+        return 1
+
     new_files = [f for f in files if guard.git("cat-file", "-e", "HEAD:" + f) is None]
     ok, errors, warnings = machine.build(regenerate=bool(new_files))
     if not ok:
@@ -138,6 +146,8 @@ def main():
 
     if a.defer_replay or not machine.CAN_REPLAY:
         replay, v = "pending", "PENDING"
+        if verdict == "SENSITIVE":
+            print("few faults were noticed here: a sensitive step, replay the batch right after it")
     else:
         try:
             v, replay, results = gate.step(os.path.join(machine.REPO, machine.EXE))
@@ -156,8 +166,10 @@ def main():
 
     if a.commit:
         stem = os.path.splitext(os.path.basename(next((f for f in files if f in scores and scores[f][0]), files[0])))[0]
-        body = "refactor(%s): simplify %s\n\n%sRecipe: %s\nCode-Health: %s\nReplay: %s\nLane: %s\n%s\n" % (
-            stem, a.function, a.note + "\n\n" if a.note else "", a.recipe, text, replay, machine.LANE, COAUTHOR)
+        body = ("refactor(%s): simplify %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
+                "Replay: %s\nLane: %s\n%s\n") % (
+            stem, a.function, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,
+            replay, machine.LANE, COAUTHOR)
         subprocess.run(["git", "add", "--"] + files, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())

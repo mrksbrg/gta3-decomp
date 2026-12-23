@@ -11,6 +11,9 @@ left out on purpose, so that the catalogues' evolution can be compared.
 
 1. **One recipe, one function, one commit.** Never combine two recipes in one commit.
 2. **Measure every step before committing it.** If Code Health did not go up, revert.
+   From about 1.1 up, a score has at most two decimals, so a small gain may not show. Then
+   one commit may apply the same recipe several times in the same function, but only until
+   the score visibly rises.
 3. **When in doubt, stop and report.** An unfinished task is fine. A silently changed game
    is not.
 
@@ -168,23 +171,43 @@ Do not split if a `static` function or variable would have to lose its `static`.
 After **every** step, before committing, one command:
 
 ```
-python tools/refactoring/step.py --recipe E --function CThing::Update --commit
+python tools/refactoring/step.py --recipe E --function CThing::Update --defer-replay --commit
 ```
 
-It checks scope, guard, score, build and replay, and commits only if all pass.
+It checks scope, guard, score, the mutants tested on the changed lines, and the build, and
+commits only if all pass. The replay comes later, for many steps at once (*Batches*).
+Without `--defer-replay` it is part of the step.
 
 | Result | Action |
 | --- | --- |
 | `scope` or `guard` fails | Revert: `git checkout -- <file>`. No exceptions. |
 | `score` not better | Revert. Next function. |
+| `mutants` FAIL | Mutants were tested on these lines and none was killed. Revert, leave the code alone. |
+| `mutants` SENSITIVE | Fewer than half were killed. Replay the batch right after this step. |
 | `build` fails | Fix the step, or revert. |
 | `replay` FAIL | Revert, and report run and frame. Do not work around it. |
 | `replay` UNPROTECTED | See below. |
-| `replay` pending | Committed; a Windows computer must replay it before it is merged. |
+| `replay` pending | Committed; its batch must pass on a Windows computer before it is merged. |
 
 The replay proves only what it executes, and mutation testing (2026-11-22) showed it
 notices about two of three faults in the code it does execute. Rereading your diff is not
 optional.
+
+### Batches
+
+```
+python tools/refactoring/gate.py range campaign/win-01..HEAD
+```
+
+- **When:** after about 100 commits, and right after a sensitive step: one that touches the
+  order of calls, random numbers or how floating-point terms are grouped (mostly forbidden
+  anyway), or that `step.py` calls SENSITIVE. Always before `campaign/win-01` or a pull request.
+- **FAIL:** the tool names the first bad commit, by halving the range (about 7 builds for 100
+  commits). Revert it with `git revert` in a commit of its own and run the range again.
+  Never rewrite pushed history.
+- **UNPROTECTED** commits it lists are reverted, or reported to the owner.
+- **ERROR** proves nothing: run it again.
+- Commit the row it adds to `replay-log/<lane>.csv`.
 
 ### Unprotected code
 
@@ -224,3 +247,5 @@ you already know a similar recipe from one, say so in the row.
 | Date | Lane | Change | Evidence |
 | --- | --- | --- | --- |
 | 2026-12-23 | win | Founded with E, G, P, D, S from 3SX `fea568087`, restated for C++ and re3's style. Changed from the founding text: steps are checked before the commit, not after; the target is 10.00, not 4.00; the guard also covers operators and `#if` context. | none yet |
+| 2026-12-23 | win | Rule 2: the same recipe may be applied several times in one function in one commit, until the score visibly rises. | Scores from about 1.1 up are given with two decimals. |
+| 2026-12-23 | win | Verification loop: replays in batches of about 100 steps; a check of the mutants on the changed lines at every step. | Replays took most of the time. |
