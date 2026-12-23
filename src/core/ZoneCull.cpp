@@ -558,12 +558,12 @@ CCullZones::DoWeHaveMoreThanXOccurencesOfSet(int32 count, uint16 *set)
 			// check if the set is a subset of the group
 			int n = CountMatches(start, size, set);
 			// yes it is
-			if(n == 3){
-				curCount++;
-				// check if we have seen this set often enough
-				if(curCount >= count)
-					return true;
-			}
+			if(n != 3)
+				continue;
+			curCount++;
+			// check if we have seen this set often enough
+			if(curCount >= count)
+				return true;
 		}
 	}
 	return false;
