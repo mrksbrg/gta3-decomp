@@ -684,13 +684,10 @@ CVisibilityPlugins::RenderTrainHiDetailAlphaCB(RpAtomic *atomic)
 			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
 				return atomic;
 
-		if(flags & ATOMIC_FLAG_DRAWLAST){
-			if(!InsertAtomicIntoSortedList(atomic, distsq))
-				RENDERCALLBACK(atomic);
-		}else{
-			if(!InsertAtomicIntoSortedList(atomic, distsq + dot))
-				RENDERCALLBACK(atomic);
-		}
+		if(flags & ATOMIC_FLAG_DRAWLAST)
+			SortOrRender(atomic, distsq);
+		else
+			SortOrRender(atomic, distsq + dot);
 	}
 	return atomic;
 }
