@@ -206,6 +206,12 @@ IsDrawnSorted(CEntity *e)
 	       e->IsPed() && CVisibilityPlugins::GetClumpAlpha((RpClump*)e->m_rwObject) != 255;
 }
 
+static bool
+IsHiddenInEnvMap(CEntity *e)
+{
+	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
+}
+
 void
 CRenderer::RenderEverythingBarRoads(void)
 {
@@ -225,7 +231,7 @@ CRenderer::RenderEverythingBarRoads(void)
 			continue;
 
 #ifdef EXTENDED_PIPELINES
-		if(CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle()))
+		if(IsHiddenInEnvMap(e))
 			continue;
 #endif
 
