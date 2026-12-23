@@ -1007,6 +1007,15 @@ StopUnusedChannels(cAudioManager *manager)
 	}
 }
 
+static void
+MarkAsFinished(tSound &sample, tSound &active)
+{
+	sample.m_bIsPlayingFinished = TRUE;
+	active.m_bIsPlayingFinished = TRUE;
+	active.m_nSampleIndex = NO_SAMPLE;
+	active.m_nEntityIndex = AEHANDLE_NONE;
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -1062,10 +1071,7 @@ cAudioManager::ProcessActiveQueues()
 							m_asActiveSamples[j].unk = m_nTimeSpent * SampleManager.GetSampleLength(m_asActiveSamples[j].m_nSampleIndex) / m_asActiveSamples[j].m_nFrequency;
 						else {
 #endif
-							sample.m_bIsPlayingFinished = TRUE;
-							m_asActiveSamples[j].m_bIsPlayingFinished = TRUE;
-							m_asActiveSamples[j].m_nSampleIndex = NO_SAMPLE;
-							m_asActiveSamples[j].m_nEntityIndex = AEHANDLE_NONE;
+							MarkAsFinished(sample, m_asActiveSamples[j]);
 							continue;
 						}
 					}
