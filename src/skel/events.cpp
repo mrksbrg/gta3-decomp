@@ -9,6 +9,19 @@
 #include "events.h"
 
 
+static void
+PressStickKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 128;
+	if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = -128;
+	if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 128;
+	if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = -128;
+	if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 128;
+	if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = -128;
+	if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 128;
+	if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = -128;
+}
+
 /*
  *****************************************************************************
  */
@@ -319,14 +332,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 		
 		if ( CPad::m_bMapPadOneToPadTwo )
 		{
-			if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 128;
-			if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = -128;
-			if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 128;
-			if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = -128;
-			if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 128;
-			if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = -128;
-			if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 128;
-			if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = -128;
+			PressStickKeys(c, pad1);
 			if ( c == 'Z' ) pad1->PCTempKeyState.LeftShoulder1 = 255;
 			if ( c == 'X' ) pad1->PCTempKeyState.LeftShoulder2 = 255;
 			if ( c == 'C' ) pad1->PCTempKeyState.RightShoulder1 = 255;
