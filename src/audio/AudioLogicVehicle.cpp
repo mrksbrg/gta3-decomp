@@ -802,21 +802,26 @@ HasLostFrontAndRearGrip(CAutomobile *automobile)
 	       (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL);
 }
 
+static uint8
+CountSlippingWheels(CAutomobile *automobile)
+{
+	uint8 wheelInUseCounter = 0;
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (automobile->m_aWheelState[i] != WHEEL_STATE_NORMAL)
+			wheelInUseCounter++;
+	}
+	return wheelInUseCounter;
+}
+
 static bool8
 HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 {
-	uint8 wheelInUseCounter;
 	bool8 lostTraction = FALSE;
 
 	switch (transmission->nDriveType)
 	{
 	case '4':
-		wheelInUseCounter = 0;
-		for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-			if (automobile->m_aWheelState[i] != WHEEL_STATE_NORMAL)
-				wheelInUseCounter++;
-		}
-		if (wheelInUseCounter > 2)
+		if (CountSlippingWheels(automobile) > 2)
 			lostTraction = TRUE;
 		break;
 	case 'F':
