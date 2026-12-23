@@ -699,6 +699,15 @@ GetEntryStyle(Menu *menu, MenuEntry *e, int i)
 	return style;
 }
 
+static void
+DrawScrollArrows(Menu *menu)
+{
+	if(menu->isScrollingUp)
+		drawArrow(menu->scrollUpR, -1, isMouseInRect(menu->scrollUpR));
+	if(menu->isScrollingDown)
+		drawArrow(menu->scrollDownR, 1, isMouseInRect(menu->scrollDownR));
+}
+
 void
 Menu::draw(void)
 {
@@ -721,10 +730,7 @@ Menu::draw(void)
 		i++;
 	}
 
-	if(this->isScrollingUp)
-		drawArrow(this->scrollUpR, -1, isMouseInRect(this->scrollUpR));
-	if(this->isScrollingDown)
-		drawArrow(this->scrollDownR, 1, isMouseInRect(this->scrollDownR));
+	DrawScrollArrows(this);
 
 	if(this->selectedEntry && this->selectedEntry->type == MENUSUB)
 		((MenuEntry_Sub*)this->selectedEntry)->submenu->draw();
