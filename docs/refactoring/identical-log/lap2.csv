@@ -828,3 +828,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CObject::ObjectDamage,src/objects/Object.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,ALDeviceList::GetFirstFilteredDevice,src/audio/oal/aldlist.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,

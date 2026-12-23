@@ -672,6 +672,13 @@ EmitBigFire(CParticleObject *pobj)
 	AddFlameAndSmoke(pos, vel, size, flamevel);
 }
 
+static void
+PickRandomValue(CParticleObject *self, int32 &randVal)
+{
+	if ( self->m_nCreationChance != 0 )
+		randVal = CGeneral::GetRandomNumber() % self->m_nCreationChance;
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -689,8 +696,7 @@ void CParticleObject::UpdateClose(void)
 		this->m_nFrameCounter = 0;
 		
 		int32 randVal;
-		if ( this->m_nCreationChance != 0 )
-			randVal = CGeneral::GetRandomNumber() % this->m_nCreationChance;
+		PickRandomValue(this, randVal);
 		
 		if (   IsParticleCreated(this->m_nCreationChance, randVal))
 		{
