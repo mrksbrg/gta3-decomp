@@ -284,6 +284,34 @@ IsOutsideScreen(const CVector &spriteCoors, int screenw, int screenh)
 	   spriteCoors.x > screenw || spriteCoors.y > screenh;
 }
 
+static void
+UpdateSightAndStreak(CRegisteredCorona *corona, const CVector &spriteCoors)
+{
+	if(CTimer::GetTimeInMilliseconds() > corona->lastLOScheck + 2000){
+		corona->lastLOScheck = CTimer::GetTimeInMilliseconds();
+		corona->sightClear = CWorld::GetIsLineOfSightClear(
+			corona->coors, TheCamera.Cams[TheCamera.ActiveCam].Source,
+			true, true, false, false, false, true, false);
+	}
+
+	// add new streak point
+	if(corona->sightClear){
+		corona->prevX[0] = spriteCoors.x;
+		corona->prevY[0] = spriteCoors.y;
+		corona->prevRed[0] = corona->red;
+		corona->prevGreen[0] = corona->green;
+		corona->prevBlue[0] = corona->blue;
+		corona->hasValue[0] = true;
+	}
+
+	// if distance too big, break streak
+	if(corona->hasValue[1]){
+		if(Abs(corona->prevX[0] - corona->prevX[1]) > 50.0f ||
+		   Abs(corona->prevY[0] - corona->prevY[1]) > 50.0f)
+			corona->hasValue[0] = false;
+	}
+}
+
 void
 CCoronas::Render(void)
 {
@@ -319,29 +347,7 @@ CCoronas::Render(void)
 				aCoronas[i].offScreen = true;
 				aCoronas[i].sightClear = false;
 			}else{
-				if(CTimer::GetTimeInMilliseconds() > aCoronas[i].lastLOScheck + 2000){
-					aCoronas[i].lastLOScheck = CTimer::GetTimeInMilliseconds();
-					aCoronas[i].sightClear = CWorld::GetIsLineOfSightClear(
-						aCoronas[i].coors, TheCamera.Cams[TheCamera.ActiveCam].Source,
-						true, true, false, false, false, true, false);
-				}
-			
-				// add new streak point
-				if(aCoronas[i].sightClear){
-					aCoronas[i].prevX[0] = spriteCoors.x;
-					aCoronas[i].prevY[0] = spriteCoors.y;
-					aCoronas[i].prevRed[0] = aCoronas[i].red;
-					aCoronas[i].prevGreen[0] = aCoronas[i].green;
-					aCoronas[i].prevBlue[0] = aCoronas[i].blue;
-					aCoronas[i].hasValue[0] = true;
-				}
-			
-				// if distance too big, break streak
-				if(aCoronas[i].hasValue[1]){
-					if(Abs(aCoronas[i].prevX[0] - aCoronas[i].prevX[1]) > 50.0f ||
-					   Abs(aCoronas[i].prevY[0] - aCoronas[i].prevY[1]) > 50.0f)
-						aCoronas[i].hasValue[0] = false;
-				}
+				UpdateSightAndStreak(&aCoronas[i], spriteCoors);
 			}
 
 
