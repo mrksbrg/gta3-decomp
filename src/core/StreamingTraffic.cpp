@@ -306,6 +306,15 @@ CStreaming::StreamZoneModels(const CVector &pos)
 	ms_loadedGangCars = gangCarsToLoad;
 }
 
+static void
+ReleaseGang(int i)
+{
+	CStreaming::SetModelIsDeletable(MI_GANG01 + i*2);
+	CStreaming::SetModelIsDeletable(MI_GANG01 + i*2 + 1);
+	if(CGangs::GetGangInfo(i)->m_nVehicleMI != -1)
+		CStreaming::SetModelIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
+}
+
 void
 CStreaming::RemoveCurrentZonesModels(void)
 {
@@ -320,10 +329,7 @@ CStreaming::RemoveCurrentZonesModels(void)
 		}
 
 	for(i = 0; i < NUM_GANGS; i++){
-		SetModelIsDeletable(MI_GANG01 + i*2);
-		SetModelIsDeletable(MI_GANG01 + i*2 + 1);
-		if(CGangs::GetGangInfo(i)->m_nVehicleMI != -1)
-			SetModelIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
+		ReleaseGang(i);
 	}
 
 	ms_currentPedGrp = -1;
