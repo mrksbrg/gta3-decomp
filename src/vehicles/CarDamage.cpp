@@ -714,11 +714,23 @@ RemoveDoorsOfDoorlessCar(CAutomobile *car)
 	}
 }
 
-void
-CAutomobile::Fix(void)
+static void
+StraightenComponents(CAutomobile *car)
 {
 	int component;
 
+	for(component = CAR_BUMP_FRONT; component < NUM_CAR_NODES; component++){
+		if(car->m_aCarNodes[component]){
+			CMatrix mat(RwFrameGetMatrix(car->m_aCarNodes[component]));
+			mat.SetTranslate(mat.GetPosition());
+			mat.UpdateRW();
+		}
+	}
+}
+
+void
+CAutomobile::Fix(void)
+{
 	Damage.ResetDamageStatus();
 
 	RemoveDoorsOfDoorlessCar(this);
@@ -726,13 +738,7 @@ CAutomobile::Fix(void)
 	bIsDamaged = false;
 	RpClumpForAllAtomics((RpClump*)m_rwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void*)ATOMIC_FLAG_DAM);
 
-	for(component = CAR_BUMP_FRONT; component < NUM_CAR_NODES; component++){
-		if(m_aCarNodes[component]){
-			CMatrix mat(RwFrameGetMatrix(m_aCarNodes[component]));
-			mat.SetTranslate(mat.GetPosition());
-			mat.UpdateRW();
-		}
-	}
+	StraightenComponents(this);
 }
 
 static void
