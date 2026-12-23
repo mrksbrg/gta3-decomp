@@ -271,20 +271,23 @@ CPhysical::AddCollisionRecord(CEntity *ent)
 	}
 }
 
+static bool
+HasPathNode(CTreadable *t, int type)
+{
+	return t->m_nodeIndices[type][0] >= 0 ||
+		t->m_nodeIndices[type][1] >= 0 ||
+		t->m_nodeIndices[type][2] >= 0 ||
+		t->m_nodeIndices[type][3] >= 0;
+}
+
 void
 CPhysical::AddCollisionRecord_Treadable(CEntity *ent)
 {
 	if(ent->IsBuilding() && ((CBuilding*)ent)->GetIsATreadable()){
 		CTreadable *t = (CTreadable*)ent;
-		if(t->m_nodeIndices[PATH_PED][0] >= 0 ||
-		   t->m_nodeIndices[PATH_PED][1] >= 0 ||
-		   t->m_nodeIndices[PATH_PED][2] >= 0 ||
-		   t->m_nodeIndices[PATH_PED][3] >= 0)
+		if(HasPathNode(t, PATH_PED))
 			m_treadable[PATH_PED] = t;
-		if(t->m_nodeIndices[PATH_CAR][0] >= 0 ||
-		   t->m_nodeIndices[PATH_CAR][1] >= 0 ||
-		   t->m_nodeIndices[PATH_CAR][2] >= 0 ||
-		   t->m_nodeIndices[PATH_CAR][3] >= 0)
+		if(HasPathNode(t, PATH_CAR))
 			m_treadable[PATH_CAR] = t;
 	}
 }
