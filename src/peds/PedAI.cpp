@@ -366,6 +366,15 @@ ShouldRegisterThreatWithGang(CPed *ped)
 	return ped->IsGangMember() || ped->m_nPedType == PEDTYPE_EMERGENCY || ped->m_nPedType == PEDTYPE_FIREMAN;
 }
 
+static void
+FleeFromAttacker(CPed *ped, CPed *attackerPed)
+{
+	ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, attackerPed);
+	ped->SetMoveState(PEDMOVE_RUN);
+	if (attackerPed->GetWeapon()->IsTypeMelee())
+		ped->Say(SOUND_PED_FLEE_RUN);
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -417,10 +426,7 @@ CPed::ReactToAttack(CEntity *attacker)
 					}
 				}
 			} else {
-				SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, attackerPed);
-				SetMoveState(PEDMOVE_RUN);
-				if (attackerPed->GetWeapon()->IsTypeMelee())
-					Say(SOUND_PED_FLEE_RUN);
+				FleeFromAttacker(this, attackerPed);
 			}
 		}
 	}
