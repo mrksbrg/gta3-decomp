@@ -233,6 +233,12 @@ LeaveCar(CPlayerPed *ped, CVehicle *veh)
 	}
 }
 
+static bool
+IsTaxiWithPassenger(CPlayerInfo *info, CVehicle *veh)
+{
+	return IsTaxi(veh) && veh->pDriver == info->m_pPed && veh->m_nNumPassengers != 0;
+}
+
 static void
 ProcessUnusedTaxi(CPlayerInfo *info)
 {
@@ -240,8 +246,7 @@ ProcessUnusedTaxi(CPlayerInfo *info)
 	bool startTaxiTimer = true;
 	if (info->m_bUnusedTaxiThing && info->m_pPed->bInVehicle) {
 		CVehicle *veh = info->m_pPed->m_pMyVehicle;
-		if (IsTaxi(veh)
-			&& veh->pDriver == info->m_pPed && veh->m_nNumPassengers != 0) {
+		if (IsTaxiWithPassenger(info, veh)) {
 			for (uint32 timePassed = CTimer::GetTimeInMilliseconds() - info->m_nUnusedTaxiTimer; timePassed >= 1000; info->m_nUnusedTaxiTimer += 1000) {
 				timePassed -= 1000;
 				++info->m_nMoney;
