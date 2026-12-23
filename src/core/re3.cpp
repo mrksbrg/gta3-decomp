@@ -552,19 +552,20 @@ bool LoadINISettings()
 				break;
 				
 			// CFO check
-			if (option.m_Action < MENUACTION_NOTHING && option.m_CFO->save) {
-				// Migrate from old .ini to new .ini
-				// Old values can only be int8, new ones can contain float if it is slider
-				if (migrate && ReadIniIfExists("FrontendOptions", option.m_CFO->save, (int8*)option.m_CFO->value))
-					cfg["FrontendOptions"].remove(option.m_CFO->save);
-				else if (option.m_Action == MENUACTION_CFO_SLIDER)
-					ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (float*)option.m_CFO->value);
-				else
-					ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (int8*)option.m_CFO->value);
+			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
+				continue;
 
-				if (option.m_Action == MENUACTION_CFO_SELECT) {
-					option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value;
-				}
+			// Migrate from old .ini to new .ini
+			// Old values can only be int8, new ones can contain float if it is slider
+			if (migrate && ReadIniIfExists("FrontendOptions", option.m_CFO->save, (int8*)option.m_CFO->value))
+				cfg["FrontendOptions"].remove(option.m_CFO->save);
+			else if (option.m_Action == MENUACTION_CFO_SLIDER)
+				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (float*)option.m_CFO->value);
+			else
+				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (int8*)option.m_CFO->value);
+
+			if (option.m_Action == MENUACTION_CFO_SELECT) {
+				option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value;
 			}
 		}
 	}

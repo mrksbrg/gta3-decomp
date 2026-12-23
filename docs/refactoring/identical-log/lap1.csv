@@ -255,3 +255,9 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CCam::Process_Rocket,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_1stPerson differs; CCam::Process_M16_1stPerson differs; CCam::Process_Rocket differs; CCam::Process_Sniper differs
 2026-12-23,,P,CSurfaceTable::Initialise,src/core/SurfaceTable.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/SurfaceTable.cpp: CSurfaceTable::Initialise differs
 2026-12-23,,D,CSurfaceTable::Initialise,src/core/SurfaceTable.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/SurfaceTable.cpp: CSurfaceTable::Initialise differs
+2026-12-23,,P,CPlayerInfo::FindClosestCarSectorList,src/core/PlayerInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PlayerInfo.cpp: CPlayerInfo::FindClosestCarSectorList differs
+2026-12-23,,P,CWanted::WorkOutPolicePresence,src/core/Wanted.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Wanted.cpp: CWanted::WorkOutPolicePresence differs
+2026-12-23,,P,CWanted::UpdateWantedLevel,src/core/Wanted.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Wanted.cpp: CWanted::UpdateWantedLevel differs
+2026-12-23,,P,CCullZones::FindCullZoneForCoors,src/core/ZoneCull.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCull.cpp: CCullZones::ForceCullZoneCoors differs
+2026-12-23,,P,Render2dStuff,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: Render2dStuff differs
+2026-12-23,,G,LoadINISettings,src/core/re3.cpp,identical,19.44.35230,d06a7ceb3560,
