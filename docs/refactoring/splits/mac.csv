@@ -10,3 +10,7 @@ src/renderer/WaterLevelRender.cpp,src/renderer/WaterLevel.cpp,5f4aaad4f1
 src/renderer/WaterLevelWaves.cpp,src/renderer/WaterLevel.cpp,5f4aaad4f1
 src/renderer/RendererEntity.cpp,src/renderer/Renderer.cpp,b08e4fabc3
 src/renderer/RendererSector.cpp,src/renderer/Renderer.cpp,b08e4fabc3
+src/audio/AudioLogicPedTalkDistrict.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
+src/audio/AudioLogicPedTalkGang.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
+src/audio/AudioLogicPedTalkSpecial.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
+src/audio/AudioLogicPedTalkWorker.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
