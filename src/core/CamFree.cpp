@@ -766,13 +766,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	if (alphaSpeedFromStickY > 0.0f)
 		maxAlphaSpeed = maxAlphaSpeed * 0.5;
 
-	if (AlphaSpeed <= maxAlphaSpeed) {
-		float minAlphaSpeed = -maxAlphaSpeed;
-		if (AlphaSpeed < minAlphaSpeed)
-			AlphaSpeed = minAlphaSpeed;
-	} else {
-		AlphaSpeed = maxAlphaSpeed;
-	}
+	AlphaSpeed = LimitToRange(AlphaSpeed, -maxAlphaSpeed, maxAlphaSpeed);
 
 	if (Abs(AlphaSpeed) < 0.0001f)
 		AlphaSpeed = 0.0f;
