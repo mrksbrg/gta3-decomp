@@ -495,6 +495,17 @@ MoveCamToObstacle(CCam *cam, const CVector &Target, const CColPoint &colPoint, f
 		cam->Source = colPoint.point;
 }
 
+static void
+ResetObscuredCam(CCam *cam, const CVector &Target, const CColPoint &colPoint)
+{
+	if(cam->ResetStatics){
+		cam->m_fDistanceBeforeChanges = (cam->Source - Target).Magnitude2D();
+		cam->DistanceSpeed = 0.0f;
+		cam->Source.x = colPoint.point.x;
+		cam->Source.y = colPoint.point.y;
+	}
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
@@ -554,12 +565,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 		Source.y = Target.y - Sin(Beta)*m_fDistanceBeforeChanges;
 	}
 
-	if(ResetStatics){
-		m_fDistanceBeforeChanges = (Source - Target).Magnitude2D();
-		DistanceSpeed = 0.0f;
-		Source.x = colPoint.point.x;
-		Source.y = colPoint.point.y;
-	}
+	ResetObscuredCam(this, Target, colPoint);
 	return true;
 }
 
