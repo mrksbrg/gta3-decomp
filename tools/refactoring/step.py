@@ -47,6 +47,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import copies  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import callcheck  # noqa: E402
@@ -311,6 +312,13 @@ def main():
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S")
         if evidence and identical.COPIED in detail:
             evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
+
+    if evidence in ("", identical.PENDING):  # the compiled code does not show that it is harmless
+        gone = copies.in_files(files)
+        if gone:
+            say("copies", "FAIL: a new function changes its own copy of a variable")
+            print("\n".join("  " + copies.say(*g) for g in gone) + "\n  pass a reference (int &n), or return the new value")
+            return 1
 
     if unready and not evidence:  # it rests on the runs that execute every line
         if random:
