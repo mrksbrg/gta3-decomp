@@ -442,6 +442,19 @@ IsAnnouncementServiced(cMusicManager *manager)
 		&& manager->ServiceAnnouncement();
 }
 
+static void
+ServiceTrackOrChangeChannel(cMusicManager *manager)
+{
+	if (manager->ChangeRadioChannel()) {
+		manager->ServiceTrack();
+	} else {
+		manager->m_bPlayerInCar = FALSE;
+		if (FindPlayerVehicle())
+			FindPlayerVehicle()->m_nRadioStation = manager->m_nNextTrack;
+		manager->m_nNextTrack = NO_TRACK;
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -538,14 +551,7 @@ cMusicManager::ServiceGameMode()
 			AudioManager.DoPoliceRadioCrackle();
 		SetNextStation(this, bRadioOff);
 		if (m_nNextTrack < RADIO_OFF) {
-			if (ChangeRadioChannel()) {
-				ServiceTrack();
-			} else {
-				m_bPlayerInCar = FALSE;
-				if (FindPlayerVehicle())
-					FindPlayerVehicle()->m_nRadioStation = m_nNextTrack;
-				m_nNextTrack = NO_TRACK;
-			}
+			ServiceTrackOrChangeChannel(this);
 			if (CTimer::GetIsSlowMotionActive()) {
 				if (TheCamera.pTargetEntity != nil) {
 					SetSlowMotionVolume();
