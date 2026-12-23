@@ -336,30 +336,6 @@ FindClosestNodeOnRoad(CVehicle* pTarget)
 }
 
 static void
-ChooseLaneToChaseCar(CVehicle* pVehicle, int8 lanesOnNextNode, CPathNode* pCurNode, CPathNode* pNextPathNode)
-{
-	if (lanesOnNextNode >= 0) {
-		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
-		if (dist.MagnitudeSqr() >= SQR(7.0f)){
-			/* 25% chance vehicle will try to switch lane */
-			/* No lane switching if following car from far away */
-			/* ...although it's always one of those. */
-			if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
-			  IsNotChasingFromFarAway(pVehicle)){
-				SwitchToRandomLane(pVehicle);
-			}
-		}
-		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
-		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
-	}
-	else {
-		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
-	}
-	if (pVehicle->AutoPilot.m_bStayInFastLane)
-		pVehicle->AutoPilot.m_nNextLane = 0;
-}
-
-static void
 SetTimeToSpendOnNextCurve(CVehicle* pVehicle, CCarPathLink* pCurLink, CCarPathLink* pNextLink)
 {
 	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirX();
@@ -468,7 +444,25 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	AdvanceToNextLink(pVehicle);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = ThePaths.m_carPathConnections[nextLink + pCurNode->firstLink];
 	int8 lanesOnNextNode = SetNextDirectionAndCountLanes(pVehicle, pNextLink, curNode);
-	ChooseLaneToChaseCar(pVehicle, lanesOnNextNode, pCurNode, pNextPathNode);
+	if (lanesOnNextNode >= 0) {
+		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
+		if (dist.MagnitudeSqr() >= SQR(7.0f)){
+			/* 25% chance vehicle will try to switch lane */
+			/* No lane switching if following car from far away */
+			/* ...although it's always one of those. */
+			if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
+			  IsNotChasingFromFarAway(pVehicle)){
+				SwitchToRandomLane(pVehicle);
+			}
+		}
+		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
+		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
+	}
+	else {
+		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
+	}
+	if (pVehicle->AutoPilot.m_bStayInFastLane)
+		pVehicle->AutoPilot.m_nNextLane = 0;
 	SetTimeToSpendOnNextCurve(pVehicle, pCurLink, pNextLink);
 }
 
