@@ -663,6 +663,13 @@ CPed::RemoveInCarAnims(void)
 		animAssoc->blendDelta = -1000.0f;
 }
 
+static bool
+IsFreePlaceNearVehicle(CPed *ped, CVector &vehPos, CVector &potentialPos, CVector &adjustedPotentialPos)
+{
+	return CWorld::GetIsLineOfSightClear(vehPos, adjustedPotentialPos, true, false, false, true, false, false, false)
+		&& !CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, ped, true, false, false, true, false, false);
+}
+
 bool
 CPed::PositionPedOutOfCollision(void)
 {
@@ -693,8 +700,7 @@ CPed::PositionPedOutOfCollision(void)
 			// Makes close distances bigger for some reason.
 			float mult = (0.6f + dist) / dist;
 			CVector adjustedPotentialPos = distVec * mult + vehPos;
-			if (CWorld::GetIsLineOfSightClear(vehPos, adjustedPotentialPos, true, false, false, true, false, false, false)
-				&& !CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, true, false, false, true, false, false)) {
+			if (IsFreePlaceNearVehicle(this, vehPos, potentialPos, adjustedPotentialPos)) {
 
 				float potentialChangeSqr = (potentialPos - GetPosition()).MagnitudeSqr();
 				veh = (CVehicle*)CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, false, true, false, false, false, false);
