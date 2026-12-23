@@ -845,6 +845,12 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 	return false;
 }
 
+static bool
+IsBombTicking(CVehicle *vehicle, int prev)
+{
+	return vehicle->IsCar() && ((CAutomobile*)vehicle)->m_bombType == CARBOMB_TIMEDACTIVE && (vehicle->m_nBombTimer & 0xFE00) != (prev & 0xFE00);
+}
+
 void
 CVehicle::ProcessDelayedExplosion(void)
 {
@@ -858,7 +864,7 @@ CVehicle::ProcessDelayedExplosion(void)
 	else
 		m_nBombTimer -= tick;
 
-	if(IsCar() && ((CAutomobile*)this)->m_bombType == CARBOMB_TIMEDACTIVE && (m_nBombTimer & 0xFE00) != (prev & 0xFE00))
+	if(IsBombTicking(this, prev))
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_BOMB_TICK, 0.0f);
 
 	if (m_nBombTimer == 0){
