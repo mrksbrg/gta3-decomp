@@ -71,6 +71,12 @@ ChooseDriverOfBus(CVehicle *car, CPed *&pedInSeat)
 		pedInSeat = car->pDriver;
 }
 
+static bool
+IsDoorUsable(CVehicle *car, eDoors door)
+{
+	return car->IsDoorReady(door) || car->IsDoorFullyOpen(door);
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -111,7 +117,7 @@ CPed::SetCarJack(CVehicle* car)
 
 	if (!CanStartCarJack(this, car, pedInSeat))
 		return;
-	if (!((car->IsDoorReady(door) || car->IsDoorFullyOpen(door))))
+	if (!((IsDoorUsable(car, door))))
 		return;
 	if (!IsDoorUnused(car, doorFlag))
 		return;
