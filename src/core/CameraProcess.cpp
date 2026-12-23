@@ -42,6 +42,12 @@
 #define CTRLDOWN(key) ((KEYDOWN(rsLCTRL) || KEYDOWN(rsRCTRL)) && KEYDOWN((RsKeyCodes)key))
 #endif
 
+static bool
+IsFreeToLookAtPlayer(CCamera *camera)
+{
+	return !camera->m_bLookingAtVector && camera->m_bLookingAtPlayer && !CCullZones::CamStairsForPlayer() && !camera->m_bPlayerIsInGarage;
+}
+
 void
 CCamera::Process(void)
 {
@@ -440,7 +446,7 @@ CCamera::Process(void)
 	}
 
 	if(m_uiTransitionState != 0)
-		if(!m_bLookingAtVector && m_bLookingAtPlayer && !CCullZones::CamStairsForPlayer() && !m_bPlayerIsInGarage){
+		if(IsFreeToLookAtPlayer(this)){
 			CEntity *entity = nil;
 			CColPoint colPoint;
 			if(CWorld::ProcessLineOfSight(pTargetEntity->GetPosition(), CamSource, colPoint, entity, true, false, false, true, false, true, true)){
