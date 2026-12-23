@@ -514,15 +514,21 @@ StoreElTrainStationCoors()
 }
 
 static void
-StoreStationCoors()
+StoreSubwayStationCoors()
 {
 	int i, j;
 
-	StoreElTrainStationCoors();
 	for(i = 0; i < 4; i++){
 		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
 		CTrain::aStationCoors_S[i] = pTrackNodes_S[j].p;
 	}
+}
+
+static void
+StoreStationCoors()
+{
+	StoreElTrainStationCoors();
+	StoreSubwayStationCoors();
 }
 
 void
