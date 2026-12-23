@@ -1047,6 +1047,34 @@ CopyShadowVertex(CVector *List, CVector *Texture, int32 out, int32 in)
 	List[out].y    = List[in].y;
 }
 
+static void
+PlaceShadowPolyOnTriangle(CEntity *pEntity, CColTrianglePlane *pColTriPlanes, int32 i, const CVector &PointA, int32 numVerts3, CVector *List)
+{
+	CVector norm;
+
+	pColTriPlanes[i].GetNormal(norm);
+
+	float dot = DotProduct(norm, PointA);
+
+	for ( int32 j = 0; j < numVerts3; j++ )
+	{
+		int32 idx = j + 10;
+
+		List[idx].z = -(DotProduct2D(norm, List[idx]) - dot) / norm.z;
+	}
+
+	for ( int32 j = 0; j < numVerts3; j++ )
+	{
+		int32 idx = j + 10;
+
+		CVector p = List[idx];
+		
+		List[idx].x = p.y * pEntity->GetForward().x + p.x * pEntity->GetRight().x + pEntity->GetPosition().x;
+		List[idx].y = p.y * pEntity->GetForward().y + p.x * pEntity->GetRight().y + pEntity->GetPosition().y;
+		List[idx].z = p.z + pEntity->GetPosition().z;
+	}
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -1457,29 +1485,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 					
 				if ( numVerts3 >= 3 )
 				{
-					CVector norm;
-
-					pColTriPlanes[i].GetNormal(norm);
-
-					float dot = DotProduct(norm, PointA);
-
-					for ( int32 j = 0; j < numVerts3; j++ )
-					{
-						int32 idx = j + 10;
-
-						List[idx].z = -(DotProduct2D(norm, List[idx]) - dot) / norm.z;
-					}
-
-					for ( int32 j = 0; j < numVerts3; j++ )
-					{
-						int32 idx = j + 10;
-
-						CVector p = List[idx];
-						
-						List[idx].x = p.y * pEntity->GetForward().x + p.x * pEntity->GetRight().x + pEntity->GetPosition().x;
-						List[idx].y = p.y * pEntity->GetForward().y + p.x * pEntity->GetRight().y + pEntity->GetPosition().y;
-						List[idx].z = p.z + pEntity->GetPosition().z;
-					}
+					PlaceShadowPolyOnTriangle(pEntity, pColTriPlanes, i, PointA, numVerts3, List);
 
 					
 					if ( ppPolyBunch != NULL )
