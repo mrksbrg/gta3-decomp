@@ -474,3 +474,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CWeapon::DoDoomAiming,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoDoomAiming differs
 2026-12-23,,P,CWeapon::FireMelee,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CFallingGlassPane::Render,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CFallingGlassPane::Render,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
