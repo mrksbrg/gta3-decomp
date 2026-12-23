@@ -266,6 +266,13 @@ CanUseSelectedWeapon(CPlayerPed *player)
 	return player->m_nSelectedWepSlot == player->m_currentWeapon && player->m_nMoveState != PEDMOVE_SPRINT;
 }
 
+static bool
+IsAimingInFirstPerson(CPlayerPed *player)
+{
+	return player->GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER || player->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE
+		|| TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -288,8 +295,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				m_fMoveSpeed = 0.0f;
 				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
 			}
-			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER || GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE
-				|| TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON)
+			if (IsAimingInFirstPerson(this))
 				return;
 		}
 	}
