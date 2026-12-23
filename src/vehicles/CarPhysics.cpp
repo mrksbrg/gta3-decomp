@@ -108,6 +108,12 @@ ProcessWheelCollisions(CAutomobile *car, CEntity *ent, float *prevRatios)
 	return numWheelCollisions;
 }
 
+static bool
+HasHitAnything(int numCollisions, int numWheelCollisions)
+{
+	return numCollisions > 0 || numWheelCollisions > 0;
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -143,7 +149,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 		numWheelCollisions = ProcessWheelCollisions(this, ent, prevRatios);
 	}
 
-	if(numCollisions > 0 || numWheelCollisions > 0){
+	if(HasHitAnything(numCollisions, numWheelCollisions)){
 		RecordCollision(this, ent, numCollisions);
 	}
 
