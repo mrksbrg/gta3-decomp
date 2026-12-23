@@ -1060,3 +1060,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerControl.cpp src/peds/PlayerFirstPerson.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CBoat::AddWakePoint,src/vehicles/Boat.cpp src/vehicles/BoatWake.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/Boat.cpp:381: CBoat::ProcessControl draws several random numbers in one expression, the optimised code does not show that their order stays the same after the split, and no replay executes it: leave the function where it is"
 2026-12-23,,S,CBoat::AddWakePoint,src/vehicles/Boat.cpp src/vehicles/BoatWake.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,

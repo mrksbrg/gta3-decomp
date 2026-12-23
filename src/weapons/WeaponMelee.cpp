@@ -58,6 +58,29 @@ AddSprayedBlood(const CVector &bloodPos, CVector &dir)
 	CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
 }
 
+static void
+AddBloodOfHit(const CVector &bloodPos, bool isBat, const CVector &collisionDist, CPed *victimPed)
+{
+	if ( CGame::nastyGame )
+	{
+		if ( victimPed->GetIsOnScreen() )
+		{
+			CVector dir = collisionDist * RecipSqrt(1.0f, 10.0f*collisionDist.MagnitudeSqr());
+
+			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+
+			if ( isBat )
+			{
+				AddSprayedBlood(bloodPos, dir);
+
+				AddSprayedBlood(bloodPos, dir);
+			}
+		}
+	}
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -147,24 +170,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 								}
 							}
 
-							if ( CGame::nastyGame )
-							{
-								if ( victimPed->GetIsOnScreen() )
-								{
-									CVector dir = collisionDist * RecipSqrt(1.0f, 10.0f*collisionDist.MagnitudeSqr());
-
-									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
-									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
-									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
-
-									if ( isBat )
-									{
-										AddSprayedBlood(bloodPos, dir);
-
-										AddSprayedBlood(bloodPos, dir);
-									}
-								}
-							}
+							AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
 
 							if ( !victimPed->OnGround() )
 							{
