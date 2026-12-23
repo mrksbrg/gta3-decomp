@@ -544,6 +544,26 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
 #undef SETACTIONNAME
 }
 
+static void
+PressGicButton(CPad *pad, int32 button)
+{
+	switch (button)
+	{
+	case 4:
+		pad->PCTempJoyState.Square = 255;
+		break;
+	case 3:
+		pad->PCTempJoyState.Cross = 255;
+		break;
+	case 2:
+		pad->PCTempJoyState.Circle = 255;
+		break;
+	case 1:
+		pad->PCTempJoyState.Triangle = 255;
+		break;
+	}
+}
+
 void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 button, int32 padnumber)
 {
 	if (button != 0)
@@ -603,21 +623,7 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 button, i
 			{
 				//GIC USB Joystick, PS2 Gamepad ?
 
-				switch (button)
-				{
-				case 4:
-					pad->PCTempJoyState.Square = 255;
-					break;
-				case 3:
-					pad->PCTempJoyState.Cross = 255;
-					break;
-				case 2:
-					pad->PCTempJoyState.Circle = 255;
-					break;
-				case 1:
-					pad->PCTempJoyState.Triangle = 255;
-					break;
-				}
+				PressGicButton(pad, button);
 			}
 			else
 			{
