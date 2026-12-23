@@ -323,6 +323,29 @@ UseDarkBackground(void)
 	return TheCamera.GetForward().z < -0.9f || gbShowCollisionPolys;
 }
 
+static void
+DrawDarkBackground(void)
+{
+	CClouds::ms_colourTop.r = 50;
+	CClouds::ms_colourTop.g = 50;
+	CClouds::ms_colourTop.b = 50;
+	CClouds::ms_colourTop.a = 255;
+	if(gbShowCollisionPolys){
+		if(CTimer::GetFrameCounter() & 1){
+			CClouds::ms_colourTop.r = 0;
+			CClouds::ms_colourTop.g = 0;
+			CClouds::ms_colourTop.b = 0;
+		}else{
+			CClouds::ms_colourTop.r = 255;
+			CClouds::ms_colourTop.g = 255;
+			CClouds::ms_colourTop.b = 255;
+		}
+	}
+	CClouds::ms_colourBottom = CClouds::ms_colourTop;
+	CRect r(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+	CSprite2d::DrawRect(r, CClouds::ms_colourBottom, CClouds::ms_colourBottom, CClouds::ms_colourTop, CClouds::ms_colourTop);
+}
+
 void
 CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 	int16 botred, int16 botgreen, int16 botblue, int16 alpha)
@@ -338,24 +361,7 @@ CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 		ms_cameraRoll = -ms_cameraRoll;
 
 	if(UseDarkBackground()){
-		ms_colourTop.r = 50;
-		ms_colourTop.g = 50;
-		ms_colourTop.b = 50;
-		ms_colourTop.a = 255;
-		if(gbShowCollisionPolys){
-			if(CTimer::GetFrameCounter() & 1){
-				ms_colourTop.r = 0;
-				ms_colourTop.g = 0;
-				ms_colourTop.b = 0;
-			}else{
-				ms_colourTop.r = 255;
-				ms_colourTop.g = 255;
-				ms_colourTop.b = 255;
-			}
-		}
-		ms_colourBottom = ms_colourTop;
-		CRect r(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-		CSprite2d::DrawRect(r, ms_colourBottom, ms_colourBottom, ms_colourTop, ms_colourTop);
+		DrawDarkBackground();
 	}else{
 		ms_horizonZ = CSprite::CalcHorizonCoors();
 
