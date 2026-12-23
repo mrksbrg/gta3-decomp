@@ -37,10 +37,16 @@ bool CGarage::IsStaticPlayerCarEntirelyInside()
 	return IsEntityEntirelyInside3D(pVehicle, 0.0f);
 }
 
+static bool
+IsEntityCentreOutsideFloor(CGarage *garage, CEntity *pEntity)
+{
+	return pEntity->GetPosition().x < garage->m_fX1 || pEntity->GetPosition().x > garage->m_fX2 ||
+		pEntity->GetPosition().y < garage->m_fY1 || pEntity->GetPosition().y > garage->m_fY2;
+}
+
 bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
 {
-	if (pEntity->GetPosition().x < m_fX1 || pEntity->GetPosition().x > m_fX2 ||
-		pEntity->GetPosition().y < m_fY1 || pEntity->GetPosition().y > m_fY2)
+	if (IsEntityCentreOutsideFloor(this, pEntity))
 		return false;
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
