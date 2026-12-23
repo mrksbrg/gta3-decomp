@@ -58,15 +58,21 @@ IsCrane(CEntity *pEntity)
 }
 
 static void
+AddCranesOfSector(int i, int j)
+{
+	for (CPtrNode* pNode = CWorld::GetSector(i, j)->m_lists[ENTITYLIST_BUILDINGS].first; pNode; pNode = pNode->next) {
+		CEntity* pEntity = (CEntity*)pNode->item;
+		if (IsCrane(pEntity))
+			CCranes::AddThisOneCrane(pEntity);
+	}
+}
+
+static void
 AddCranesOfMap()
 {
 	for (int i = 0; i < NUMSECTORS_X; i++) {
 		for (int j = 0; j < NUMSECTORS_Y; j++) {
-			for (CPtrNode* pNode = CWorld::GetSector(i, j)->m_lists[ENTITYLIST_BUILDINGS].first; pNode; pNode = pNode->next) {
-				CEntity* pEntity = (CEntity*)pNode->item;
-				if (IsCrane(pEntity))
-					CCranes::AddThisOneCrane(pEntity);
-			}
+			AddCranesOfSector(i, j);
 		}
 	}
 }
