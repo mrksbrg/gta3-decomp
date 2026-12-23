@@ -137,3 +137,4 @@ lap1-135,src/core/ZoneCull.cpp,function CCullZones::TidyUpAndMergeLists,2026-12-
 lap1-136,src/core/FileLoader.cpp,function CFileLoader::LoadCollisionModel,2026-12-23 18:38,d62365cca1,3.44,3,2026-12-23 18:38,2ebb029f95,3.84,kept
 lap1-137,src/core/FileLoader.cpp,function CFileLoader::Load2dEffect,2026-12-23 18:38,4cb714da7c,3.84,1,2026-12-23 18:38,0966033e82,3.98,kept
 lap1-138,src/core/FileLoader.cpp,function CFileLoader::LoadObjectTypes,2026-12-23 18:38,d1ea5f2ff5,3.98,1,2026-12-23 18:38,b7a4532dad,4.01,kept
+lap1-139,src/core/FileLoader.cpp,function CFileLoader::LoadObject,2026-12-23 18:38,e1a6e83310,4.01,,,,,open
