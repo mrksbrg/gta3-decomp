@@ -148,6 +148,14 @@ KeepOpeningDoors(CTrain *train)
 }
 
 static void
+ShakePadInTrain(CTrain *train)
+{
+	if(train->m_fWagonPosition == 20.0f && train->m_fSpeed > 0.0001f)
+		if(Abs(TheCamera.GetPosition().z - train->GetPosition().z) < 15.0f)
+			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
+}
+
+static void
 PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, const CVector &posFront)
 {
 	train->SetPosition((posRear + posFront)/2.0f);
@@ -169,9 +177,7 @@ PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, con
 
 	train->m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
 
-	if(train->m_fWagonPosition == 20.0f && train->m_fSpeed > 0.0001f)
-		if(Abs(TheCamera.GetPosition().z - train->GetPosition().z) < 15.0f)
-			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
+	ShakePadInTrain(train);
 }
 
 static void
