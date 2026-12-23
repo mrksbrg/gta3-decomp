@@ -66,6 +66,14 @@ UpdateEngineStatusFromHealth(CAutomobile *car)
 }
 
 static void
+ReduceHealthOfOtherCar(CAutomobile *car, float damage)
+{
+	if(damage > 35.0f && car->pDriver)
+		car->pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
+	car->m_fHealth -= car->bTakeLessDamage ? damage/12.0f : damage/4.0f;
+}
+
+static void
 ReduceHealthByCollision(CAutomobile *car, float damage)
 {
 	if(damage > 0.0f){
@@ -73,9 +81,7 @@ ReduceHealthByCollision(CAutomobile *car, float damage)
 		if(car == FindPlayerVehicle()){
 			car->m_fHealth -= car->bTakeLessDamage ? damage/6.0f : damage/2.0f;
 		}else{
-			if(damage > 35.0f && car->pDriver)
-				car->pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
-			car->m_fHealth -= car->bTakeLessDamage ? damage/12.0f : damage/4.0f;
+			ReduceHealthOfOtherCar(car, damage);
 		}
 		if(car->m_fHealth <= 0.0f && oldHealth > 0)
 			car->m_fHealth = 1.0f;
