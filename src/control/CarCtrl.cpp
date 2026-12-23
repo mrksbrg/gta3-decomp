@@ -734,6 +734,13 @@ IsStuckCarRemovable(CVehicle* pVehicle, const CVector& vecPlayerPos)
 		!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition());
 }
 
+static bool
+IsCarRemovable(CVehicle* pVehicle)
+{
+	return !CCarCtrl::IsThisVehicleInteresting(pVehicle) && !pVehicle->bIsLocked &&
+		pVehicle->CanBeDeleted() && !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle);
+}
+
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 {
@@ -743,8 +750,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 #endif
 	CVector vecPlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 	/* BUG: this variable is initialized only in if-block below but can be used outside of it. */
-	if (!IsThisVehicleInteresting(pVehicle) && !pVehicle->bIsLocked &&
-		pVehicle->CanBeDeleted() && !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle)){
+	if (IsCarRemovable(pVehicle)){
 		if (pVehicle->bFadeOut && CVisibilityPlugins::GetClumpAlpha(pVehicle->GetClump()) == 0){
 			CWorld::Remove(pVehicle);
 			delete pVehicle;
