@@ -210,6 +210,13 @@ OverlapsRange(float fRadius, const CVector &pos, float x1, float x2)
 	return pos.x + fRadius > x1 && pos.x - fRadius < x2;
 }
 
+static bool
+IsPoliceCarInChase(uint8 carMission, CVehicle *pVehicle)
+{
+	return pVehicle->bIsLawEnforcer &&
+		IsChaseMission(carMission);
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1, float x2, float y2, float fStartX,
                                               float fStartY, float fEndX, float fEndY)
@@ -221,8 +228,7 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 			const CVector &vehiclePos = pVehicle->GetPosition();
 			uint8 carMission = pVehicle->AutoPilot.m_nCarMission;
 			if(pVehicle != FindPlayerVehicle() && vehiclePos.x > fStartX && vehiclePos.x < fEndX &&
-			   vehiclePos.y > fStartY && vehiclePos.y < fEndY && pVehicle->bIsLawEnforcer &&
-			   IsChaseMission(carMission)) {
+			   vehiclePos.y > fStartY && vehiclePos.y < fEndY && IsPoliceCarInChase(carMission, pVehicle)) {
 				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
 				CColModel *pColModel = pVehicle->GetColModel();
 				bool bInsideSphere = false;
