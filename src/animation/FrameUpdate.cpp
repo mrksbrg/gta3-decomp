@@ -116,6 +116,15 @@ AddRestHeight(RwV3d &pos, AnimBlendFrameData *frame)
 	}
 }
 
+static void
+AddLoopedVelocity(bool looped, float endx, float endy)
+{
+	if(looped){
+		gpAnimBlendClump->velocity2d->x += endx;
+		gpAnimBlendClump->velocity2d->y += endy;
+	}
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -177,10 +186,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
 		gpAnimBlendClump->velocity2d->x = transx - curx;
 		gpAnimBlendClump->velocity2d->y = transy - cury;
-		if(looped){
-			gpAnimBlendClump->velocity2d->x += endx;
-			gpAnimBlendClump->velocity2d->y += endy;
-		}
+		AddLoopedVelocity(looped, endx, endy);
 		mat->pos.x = pos.x - transx;
 		mat->pos.y = pos.y - transy;
 		mat->pos.z = pos.z;
@@ -385,10 +391,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
 		gpAnimBlendClump->velocity2d->x = transx - curx;
 		gpAnimBlendClump->velocity2d->y = transy - cury;
-		if(looped){
-			gpAnimBlendClump->velocity2d->x += endx;
-			gpAnimBlendClump->velocity2d->y += endy;
-		}
+		AddLoopedVelocity(looped, endx, endy);
 		xform->t.x = pos.x - transx;
 		xform->t.y = pos.y - transy;
 		xform->t.z = pos.z;
