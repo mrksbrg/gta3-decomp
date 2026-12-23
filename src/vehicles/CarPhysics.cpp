@@ -593,6 +593,13 @@ SplashWheel(CPed *ped, CVehicle *veh, int wheel, const CVector &wheelPos)
 	}
 }
 
+static bool
+CanWheelGetBloody(CVehicle *veh, int wheel)
+{
+	return !((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel]
+		&& ((CAutomobile*)veh)->m_aSuspensionSpringRatio[wheel] < 1.0f;
+}
+
 void
 CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
@@ -608,8 +615,7 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 
 					for(int wheel = 0; wheel < 4; wheel++) {
 
-						if (!((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel]
-							&& ((CAutomobile*)veh)->m_aSuspensionSpringRatio[wheel] < 1.0f) {
+						if (CanWheelGetBloody(veh, wheel)) {
 
 							CColModel *vehCol = veh->GetModelInfo()->GetColModel();
 							CVector approxWheelOffset = GetWheelOffset(vehCol, wheel);
