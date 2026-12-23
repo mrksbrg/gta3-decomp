@@ -1046,6 +1046,13 @@ class Lanes(unittest.TestCase):
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
         self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
+    def test_a_revert_that_takes_work_out(self):
+        old = {"R": "W"}
+        for held, undone, want in ((("t R", "m W"), "", "R"), (("t R",), "", None), (("m W",), "", None), (("t R", "m W"), "abc", None)):
+            git = lambda *a: undone if a[0] == "log" else "" if "%s %s" % (a[3], a[2]) in held else None  # noqa: E731
+            with mock.patch.object(gate, "TAKEN_OUT", old), mock.patch.object(gate.guard, "git", git):
+                self.assertEqual(gate.takes_out("t", "m"), want, (held, undone))
+
     def test_bad_commit_is_found_in_its_lane(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
         bad = self.lane("campaign/lap2-01", "one\n\n\n\n\nfine\n", "one\n\n\n\n\nBAD\n", "one\n\n\n\n\nBAD 2\n")[1]
