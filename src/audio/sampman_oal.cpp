@@ -1111,6 +1111,16 @@ DeleteEffects()
 	}
 }
 
+static void
+FreeSampleBank(int32 nBank)
+{
+	if ( nSampleBankMemoryStartAddress[nBank] != 0 )
+	{
+		free((void *)nSampleBankMemoryStartAddress[nBank]);
+		nSampleBankMemoryStartAddress[nBank] = 0;
+	}
+}
+
 void
 cSampleManager::Terminate(void)
 {
@@ -1156,17 +1166,9 @@ cSampleManager::Terminate(void)
 	for(int32 i = 0; i < MAX_STREAMS; i++)
 		delete aStream[i];
 
-	if ( nSampleBankMemoryStartAddress[SFX_BANK_0] != 0 )
-	{
-		free((void *)nSampleBankMemoryStartAddress[SFX_BANK_0]);
-		nSampleBankMemoryStartAddress[SFX_BANK_0] = 0;
-	}
+	FreeSampleBank(SFX_BANK_0);
 
-	if ( nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] != 0 )
-	{
-		free((void *)nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS]);
-		nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] = 0;
-	}
+	FreeSampleBank(SFX_BANK_PED_COMMENTS);
 	
 	_bSampmanInitialised = FALSE;
 }
