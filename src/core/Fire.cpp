@@ -37,6 +37,18 @@ CFire::CFire()
 
 CFire::~CFire() {}
 
+static void
+MoveFlamesToHeadlights(CVehicle *veh, CEntity *entity, CVector &firePos)
+{
+	CVehicleModelInfo *mi = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->GetModelIndex()));
+	CVector ModelInfo = mi->m_positions[CAR_POS_HEADLIGHTS];
+	ModelInfo = entity->GetMatrix() * ModelInfo;
+
+	firePos.x = ModelInfo.x;
+	firePos.y = ModelInfo.y;
+	firePos.z = ModelInfo.z + 0.15f;
+}
+
 void
 CFire::ProcessFire(void)
 {
@@ -104,13 +116,7 @@ CFire::ProcessFire(void)
 		firePos = m_vecPos;
 
 		if (veh && veh->IsVehicle() && veh->IsCar()) {
-			CVehicleModelInfo *mi = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->GetModelIndex()));
-			CVector ModelInfo = mi->m_positions[CAR_POS_HEADLIGHTS];
-			ModelInfo = m_pEntity->GetMatrix() * ModelInfo;
-
-			firePos.x = ModelInfo.x;
-			firePos.y = ModelInfo.y;
-			firePos.z = ModelInfo.z + 0.15f;
+			MoveFlamesToHeadlights(veh, m_pEntity, firePos);
 		}
 
 		CParticle::AddParticle(PARTICLE_CARFLAME, firePos,
