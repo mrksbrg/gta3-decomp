@@ -389,6 +389,12 @@ IsCarNearby(CAutomobile *rcBandit, CAutomobile *car)
 		Abs(rcBandit->GetPosition().y - car->GetPosition().y) < 10.0f;
 }
 
+static bool
+HasWheelOnGround(CAutomobile *car, int i)
+{
+	return car->m_aSuspensionSpringRatioPrev[i] < 1.0f || car->GetStatus() == STATUS_SIMPLE;
+}
+
 int32
 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 {
@@ -408,7 +414,7 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 				mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
 
 				for(i = 0; i < 4; i++){
-					if(car->m_aSuspensionSpringRatioPrev[i] < 1.0f || car->GetStatus() == STATUS_SIMPLE){
+					if(HasWheelOnGround(car, i)){
 						CVector wheelPos;
 						CColSphere sph;
 						mi->GetWheelPosn(i, wheelPos);
