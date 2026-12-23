@@ -309,6 +309,15 @@ ChangeModel(CPad *pad, int modelId, int &nextModelId)
 	}
 }
 
+static void
+UpdateWorld(void)
+{
+	CTimeCycle::Update();
+	CWorld::Process();
+	if (CAnimViewer::pTarget)
+		TheCamera.Process();
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -445,10 +454,7 @@ CAnimViewer::Update(void)
 		return;
 	}
 
-	CTimeCycle::Update();
-	CWorld::Process();
-	if (pTarget)
-		TheCamera.Process();
+	UpdateWorld();
 }
 
 void
