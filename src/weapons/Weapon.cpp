@@ -2133,6 +2133,17 @@ CWeapon::Update(int32 audioEntity)
 	}
 }
 
+static void
+SplashRoundOnWater(CVector *target, const CColPoint &point)
+{
+	float waterLevel;
+	if ( CWaterLevel::GetWaterLevel((*target).x, (*target).y, (*target).z + 10.0f, &waterLevel, false) )
+	{
+		CParticle::AddParticle(PARTICLE_BOAT_SPLASH, CVector((*target).x, (*target).y, waterLevel), CVector(0.0f, 0.0f, 0.01f));
+		PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_WATER, point.point); // no sound(empty)
+	}
+}
+
 void
 FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 {
@@ -2229,12 +2240,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 	}
 	else
 	{
-		float waterLevel;
-		if ( CWaterLevel::GetWaterLevel((*target).x, (*target).y, (*target).z + 10.0f, &waterLevel, false) )
-		{
-			CParticle::AddParticle(PARTICLE_BOAT_SPLASH, CVector((*target).x, (*target).y, waterLevel), CVector(0.0f, 0.0f, 0.01f));
-			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_WATER, point.point); // no sound(empty)
-		}
+		SplashRoundOnWater(target, point);
 	}
 }
 
