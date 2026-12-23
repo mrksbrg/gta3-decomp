@@ -330,15 +330,21 @@ ShowTemperature()
 	String_DigitalClock[4] = 'C';
 }
 
+static void
+ShowTime()
+{
+	String_DigitalClock[0] = '0' + CClock::GetHours() / 10;
+	String_DigitalClock[1] = '0' + CClock::GetHours() % 10;
+	String_DigitalClock[2] = CTimer::GetTimeInMilliseconds() & 0x200 ? ':' : ' ';
+	String_DigitalClock[3] = '0' + CClock::GetMinutes() / 10;
+	String_DigitalClock[4] = '0' + CClock::GetMinutes() % 10;
+}
+
 const char* FindDigitalClockMessage()
 {
 	if (((CTimer::GetTimeInMilliseconds() >> 10) & 7) < 6)
 	{
-		String_DigitalClock[0] = '0' + CClock::GetHours() / 10;
-		String_DigitalClock[1] = '0' + CClock::GetHours() % 10;
-		String_DigitalClock[2] = CTimer::GetTimeInMilliseconds() & 0x200 ? ':' : ' ';
-		String_DigitalClock[3] = '0' + CClock::GetMinutes() / 10;
-		String_DigitalClock[4] = '0' + CClock::GetMinutes() % 10;
+		ShowTime();
 	}
 	else
 	{
