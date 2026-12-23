@@ -187,6 +187,15 @@ IsShootingWithAim(CCam *cam)
 	return Shooting;
 }
 
+static void
+LimitFreeCamAngles(CCam *cam)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2.0f*PI;
+	while(cam->Beta < -PI) cam->Beta += 2.0f*PI;
+	if(cam->Alpha > DEGTORAD(45.0f)) cam->Alpha = DEGTORAD(45.0f);
+	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -219,10 +228,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	// Alpha positive is looking up
 	float GroundDist = Dist.Magnitude2D();
 	LookAroundPed(this, Dist, GroundDist);
-	while(Beta >= PI) Beta -= 2.0f*PI;
-	while(Beta < -PI) Beta += 2.0f*PI;
-	if(Alpha > DEGTORAD(45.0f)) Alpha = DEGTORAD(45.0f);
-	else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
+	LimitFreeCamAngles(this);
 
 
 	float BetaDiff = TargetOrientation+PI - Beta;
