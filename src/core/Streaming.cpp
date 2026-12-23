@@ -677,6 +677,15 @@ RemoveFromQueueOrChannels(int32 id)
 	}
 }
 
+static void
+DeleteModelOrTxd(int32 id)
+{
+	if(id < STREAM_OFFSET_TXD)
+		CModelInfo::GetModelInfo(id)->DeleteRwObject();
+	else
+		CTxdStore::RemoveTxd(id - STREAM_OFFSET_TXD);
+}
+
 void
 CStreaming::RemoveModel(int32 id)
 {
@@ -685,10 +694,7 @@ CStreaming::RemoveModel(int32 id)
 		return;
 
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED){
-		if(id < STREAM_OFFSET_TXD)
-			CModelInfo::GetModelInfo(id)->DeleteRwObject();
-		else
-			CTxdStore::RemoveTxd(id - STREAM_OFFSET_TXD);
+		DeleteModelOrTxd(id);
 #ifdef USE_CUSTOM_ALLOCATOR
 		UpdateMemoryUsed();
 #else
