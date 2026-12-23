@@ -388,6 +388,31 @@ CPlayerPed::ProcessAnimGroups(void)
 	}
 }
 
+static void
+LookWhereCameraLooks(CPlayerPed *player)
+{
+	player->m_lookTimer = 0;
+	float camAngle = CGeneral::LimitRadianAngle(TheCamera.Cams[TheCamera.ActiveCam].Front.Heading());
+	float angleBetweenPlayerAndCam = Abs(camAngle - player->m_fRotationCur);
+	if (player->m_nPedState != PED_ATTACK && angleBetweenPlayerAndCam > DEGTORAD(30.0f) && angleBetweenPlayerAndCam < DEGTORAD(330.0f)) {
+
+		if (angleBetweenPlayerAndCam > DEGTORAD(150.0f) && angleBetweenPlayerAndCam < DEGTORAD(210.0f)) {
+			float rightTurnAngle = CGeneral::LimitRadianAngle(player->m_fRotationCur - DEGTORAD(150.0f));
+			float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + player->m_fRotationCur);
+			if (player->m_fLookDirection == 999999.0f)
+				camAngle = rightTurnAngle;
+			else if (Abs(rightTurnAngle - player->m_fLookDirection) < Abs(leftTurnAngle - player->m_fLookDirection))
+				camAngle = rightTurnAngle;
+			else
+				camAngle = leftTurnAngle;
+		}
+		player->SetLookFlag(camAngle, true);
+		player->SetLookTimer(CTimer::GetTimeStepInMilliseconds() * 5.0f);
+	} else {
+		player->ClearLookFlag();
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -591,26 +616,7 @@ CPlayerPed::ProcessControl(void)
 		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
 			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
 
-			m_lookTimer = 0;
-			float camAngle = CGeneral::LimitRadianAngle(TheCamera.Cams[TheCamera.ActiveCam].Front.Heading());
-			float angleBetweenPlayerAndCam = Abs(camAngle - m_fRotationCur);
-			if (m_nPedState != PED_ATTACK && angleBetweenPlayerAndCam > DEGTORAD(30.0f) && angleBetweenPlayerAndCam < DEGTORAD(330.0f)) {
-
-				if (angleBetweenPlayerAndCam > DEGTORAD(150.0f) && angleBetweenPlayerAndCam < DEGTORAD(210.0f)) {
-					float rightTurnAngle = CGeneral::LimitRadianAngle(m_fRotationCur - DEGTORAD(150.0f));
-					float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + m_fRotationCur);
-					if (m_fLookDirection == 999999.0f)
-						camAngle = rightTurnAngle;
-					else if (Abs(rightTurnAngle - m_fLookDirection) < Abs(leftTurnAngle - m_fLookDirection))
-						camAngle = rightTurnAngle;
-					else
-						camAngle = leftTurnAngle;
-				}
-				SetLookFlag(camAngle, true);
-				SetLookTimer(CTimer::GetTimeStepInMilliseconds() * 5.0f);
-			} else {
-				ClearLookFlag();
-			}
+			LookWhereCameraLooks(this);
 		}
 	}
 	if (m_nMoveState == PEDMOVE_SPRINT && bIsLooking) {
