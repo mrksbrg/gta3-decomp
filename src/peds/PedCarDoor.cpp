@@ -669,10 +669,16 @@ CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatP
 	return vehDoorPos - vehDoorOffset;
 }
 
+static bool
+CannotSeekBoat(CPed *ped, CVehicle *boat)
+{
+	return ped->m_nPedState == PED_SEEK_IN_BOAT || boat->pDriver;
+}
+
 void
 CPed::SetSeekBoatPosition(CVehicle *boat)
 {
-	if (m_nPedState == PED_SEEK_IN_BOAT || boat->pDriver
+	if (CannotSeekBoat(this, boat)
 #if defined VC_PED_PORTS || defined FIX_BUGS
 		|| !IsPedInControl()
 #endif
