@@ -97,16 +97,6 @@ IsPlayerLookingAround(void)
 		TheCamera.Cams[TheCamera.ActiveCam].LookingBehind;
 }
 
-static bool
-IsParkedOrEmergencyCar(CVehicle* pVehicle)
-{
-	return pVehicle->VehicleCreatedBy == PARKED_VEHICLE ||
-		pVehicle->GetModelIndex() == MI_AMBULAN ||
-		pVehicle->GetModelIndex() == MI_FIRETRUCK ||
-		pVehicle->bIsLawEnforcer ||
-		pVehicle->bIsCarParkVehicle;
-}
-
 static float
 FindDistanceToRemoveCar(CVehicle* pVehicle)
 {
@@ -115,7 +105,11 @@ FindDistanceToRemoveCar(CVehicle* pVehicle)
 	if (pVehicle->GetIsOnScreen() ||
 		IsPlayerLookingAround() ||
 		TheCamera.GetLookDirection() == 0 ||
-		IsParkedOrEmergencyCar(pVehicle)
+		pVehicle->VehicleCreatedBy == PARKED_VEHICLE ||
+		pVehicle->GetModelIndex() == MI_AMBULAN ||
+		pVehicle->GetModelIndex() == MI_FIRETRUCK ||
+		pVehicle->bIsLawEnforcer ||
+		pVehicle->bIsCarParkVehicle
 		)
 #endif
 	{
