@@ -666,6 +666,13 @@ HasPedJustLanded(CPhysical *phys, CPed *ped)
 		ped->bIsStanding;
 }
 
+static bool
+IsPlayer(CPhysical *physical, CPed *ped)
+{
+	return physical->GetStatus() == STATUS_PLAYER ||
+		physical->IsPed() && ped->IsPlayer();
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -778,8 +785,7 @@ CPhysical::ProcessCollision(void)
 #ifdef GTA_TRAIN
 	   bHitByTrain ||
 #endif
-	   GetStatus() == STATUS_PLAYER ||
-	   IsPed() && ped->IsPlayer()){
+	   IsPlayer(this, ped)){
 		if(IsVehicle())
 			((CVehicle*)this)->bVehicleColProcessed = true;
 		if(CheckCollision()){
