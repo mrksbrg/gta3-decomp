@@ -856,6 +856,37 @@ StayInCover(CPed *ped)
 	}
 }
 
+static bool
+GoToCover(CPed *ped)
+{
+	bool justDucked = false;
+	CVehicle *foundVeh = FindCarForCover(ped);
+	if (foundVeh) {
+		CVector duckPos = ChooseCoverPosition(ped, foundVeh);
+
+		if (CanTakeCoverAt(ped, duckPos)) {
+			ped->SetSeek(duckPos, 1.0f);
+			ped->m_headingRate = 15.0f;
+			ped->bIsRunning = true;
+			ped->bDuckAndCover = true;
+			justDucked = true;
+			ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 500;
+			if (foundVeh->bIsLawEnforcer)
+				ped->m_carInObjective = foundVeh;
+
+			// BUG? Shouldn't we register the reference?
+			ped->m_pSeekTarget = foundVeh;
+			ped->ClearPointGunAt();
+		} else {
+			ped->m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(10000, 15000);
+			ped->bDuckAndCover = false;
+		}
+	} else {
+		ped->bDuckAndCover = false;
+	}
+	return justDucked;
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -869,34 +900,10 @@ CPed::DuckAndCover(void)
 	}
 
 	bool justDucked = false;
-	CVehicle *foundVeh = nil;
 	bIsDucking = false;
 	bCrouchWhenShooting = false;
 	if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
-		foundVeh = FindCarForCover(this);
-		if (foundVeh) {
-			CVector duckPos = ChooseCoverPosition(this, foundVeh);
-
-			if (CanTakeCoverAt(this, duckPos)) {
-				SetSeek(duckPos, 1.0f);
-				m_headingRate = 15.0f;
-				bIsRunning = true;
-				bDuckAndCover = true;
-				justDucked = true;
-				m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 500;
-				if (foundVeh->bIsLawEnforcer)
-					m_carInObjective = foundVeh;
-
-				// BUG? Shouldn't we register the reference?
-				m_pSeekTarget = foundVeh;
-				ClearPointGunAt();
-			} else {
-				m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(10000, 15000);
-				bDuckAndCover = false;
-			}
-		} else {
-			bDuckAndCover = false;
-		}
+		justDucked = GoToCover(this);
 	}
 
 	if (!justDucked && !bDuckAndCover)
