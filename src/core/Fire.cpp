@@ -194,23 +194,34 @@ CFireManager::StartFire(CVector pos, float size, bool propagation)
 	}
 }
 
-CFire *
-CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
+static bool
+CanCatchFire(CEntity *entityOnFire)
 {
 	CPed *ped = (CPed *)entityOnFire;
 	CVehicle *veh = (CVehicle *)entityOnFire;
 
 	if (entityOnFire->IsPed()) {
 		if (ped->m_pFire)
-			return nil;
+			return false;
 		if (!ped->IsPedInControl())
-			return nil;
+			return false;
 	} else if (entityOnFire->IsVehicle()) {
 		if (veh->m_pCarFire)
-			return nil;
+			return false;
 		if (veh->IsCar() &&  ((CAutomobile *)veh)->Damage.GetEngineStatus() >= 225)
-			return nil;
+			return false;
 	}
+	return true;
+}
+
+CFire *
+CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
+{
+	CPed *ped = (CPed *)entityOnFire;
+	CVehicle *veh = (CVehicle *)entityOnFire;
+
+	if (!CanCatchFire(entityOnFire))
+		return nil;
 	CFire *fire = GetNextFreeFire();
 
 	if (fire) {
