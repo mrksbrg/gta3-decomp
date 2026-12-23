@@ -1271,6 +1271,15 @@ CFileLoader::LoadClumpObject(const char *line)
 	}
 }
 
+static void
+ReplaceUnderscores(char *name)
+{
+	char *p;
+
+	for(p = name; *p; p++)
+		if(*p == '_') *p = ' ';
+}
+
 void
 CFileLoader::LoadVehicleObject(const char *line)
 {
@@ -1281,7 +1290,6 @@ CFileLoader::LoadVehicleObject(const char *line)
 	int32 level, misc;
 	float wheelScale;
 	CVehicleModelInfo *mi;
-	char *p;
 
 	sscanf(line, "%d %s %s %s %s %s %s %d %d %x %d %f",
 		&id, model, txd,
@@ -1291,8 +1299,7 @@ CFileLoader::LoadVehicleObject(const char *line)
 	mi = CModelInfo::AddVehicleModel(id);
 	mi->SetModelName(model);
 	mi->SetTexDictionary(txd);
-	for(p = gamename; *p; p++)
-		if(*p == '_') *p = ' ';
+	ReplaceUnderscores(gamename);
 	strcpy(mi->m_gameName, gamename);
 	mi->m_level = level;
 	mi->m_compRules = comprules;
