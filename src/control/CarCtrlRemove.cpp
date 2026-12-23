@@ -68,7 +68,8 @@ IsStuckCarRemovable(CVehicle* pVehicle, const CVector& vecPlayerPos)
 static bool
 IsCarRemovable(CVehicle* pVehicle)
 {
-	return IsUnneededCar(pVehicle) && !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle);
+	return !CCarCtrl::IsThisVehicleInteresting(pVehicle) && !pVehicle->bIsLocked &&
+		pVehicle->CanBeDeleted() && !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle);
 }
 
 static bool
