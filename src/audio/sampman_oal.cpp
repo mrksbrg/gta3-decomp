@@ -195,6 +195,16 @@ AddProvider(ALDeviceList *pDeviceList, int i, int &n)
 	}
 }
 
+static bool
+HasEaxExtension(int i, ALDeviceList *pDeviceList)
+{
+	return alGetEnumValue("AL_EFFECT_EAXREVERB") != 0
+		|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX2)
+		|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX3) 
+		|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX4)
+		|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX5);
+}
+
 static void
 add_providers()
 {
@@ -213,11 +223,7 @@ add_providers()
 		{
 			AddProvider(pDeviceList, i, n);
 
-			if ( alGetEnumValue("AL_EFFECT_EAXREVERB") != 0
-				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX2)
-				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX3) 
-				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX4)
-				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX5) )
+			if ( HasEaxExtension(i, pDeviceList) )
 			{
 				providers[n - 1].bSupportsFx = true;
 				if ( n < MAXPROVIDERS )
