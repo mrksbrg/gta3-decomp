@@ -269,6 +269,15 @@ RegisterPedOnFire(CPed *ped, CEntity *entityOnFire, CEntity *fleeFrom)
 	}
 }
 
+static void
+RegisterCarOnFire(CEntity *entityOnFire, CEntity *fleeFrom)
+{
+	if (fleeFrom) {
+		CEventList::RegisterEvent(EVENT_CAR_SET_ON_FIRE, EVENT_ENTITY_VEHICLE,
+			entityOnFire, (CPed *)fleeFrom, 10000);
+	}
+}
+
 CFire *
 CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
 {
@@ -287,10 +296,7 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 		} else {
 			if (entityOnFire->IsVehicle()) {
 				veh->m_pCarFire = fire;
-				if (fleeFrom) {
-					CEventList::RegisterEvent(EVENT_CAR_SET_ON_FIRE, EVENT_ENTITY_VEHICLE,
-						entityOnFire, (CPed *)fleeFrom, 10000);
-				}
+				RegisterCarOnFire(entityOnFire, fleeFrom);
 			}
 		}
 
