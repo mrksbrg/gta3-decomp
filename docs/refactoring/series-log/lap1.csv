@@ -22,3 +22,4 @@ lap1-020,src/core/CamDebug.cpp,function CCam::Process_Debug,2026-12-23 16:31,476
 lap1-021,src/core/Cam.cpp,function CCam::LookRight,2026-12-23 16:31,9048e7b32f,2.82,1,2026-12-23 16:31,2166eaf519,2.88,kept
 lap1-022,src/core/Cam.cpp,function CCam::ClipIfPedInFrontOfPlayer,2026-12-23 16:31,cbda88dda7,2.88,2,2026-12-23 16:31,390d13b7a0,3.18,kept
 lap1-023,src/core/Cam.cpp,function CCam::Process_Fight_Cam,2026-12-23 16:31,ec3a0bd334,3.18,4,2026-12-23 16:32,ad0885b663,3.26,kept
+lap1-024,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 16:32,05c2fd3f12,6.54,,,,,open
