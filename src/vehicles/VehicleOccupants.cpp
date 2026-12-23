@@ -181,11 +181,17 @@ IsLockedForPeds(CVehicle *vehicle)
 		vehicle->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE;
 }
 
+static bool
+IsLockedForAll(CVehicle *vehicle)
+{
+	return vehicle->m_nDoorLock == CARLOCK_LOCKED ||
+	   IsLockedForPeds(vehicle);
+}
+
 bool
 CVehicle::CanPedOpenLocks(CPed *ped)
 {
-	if(m_nDoorLock == CARLOCK_LOCKED ||
-	   IsLockedForPeds(this))
+	if(IsLockedForAll(this))
 		return false;
 	if(ped->IsPlayer() && m_nDoorLock == CARLOCK_LOCKOUT_PLAYER_ONLY)
 		return false;
