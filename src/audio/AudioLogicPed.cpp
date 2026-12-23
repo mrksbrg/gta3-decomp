@@ -84,6 +84,12 @@ cAudioManager::ProcessPed(CPhysical *ped)
 	ProcessPedOneShots(params);
 }
 
+static bool
+IsDoorOpenOrMissing(CAutomobile *veh, int32 i)
+{
+	return !veh->IsDoorClosed((eDoors)i) || veh->IsDoorMissing((eDoors)i);
+}
+
 void
 cAudioManager::ProcessPedHeadphones(cPedParams &params)
 {
@@ -104,7 +110,7 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 		veh = (CAutomobile *)ped->m_pMyVehicle;
 		if (veh && veh->IsCar()) {
 			for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
-				if (!(!veh->IsDoorClosed((eDoors)i) || veh->IsDoorMissing((eDoors)i)))
+				if (!(IsDoorOpenOrMissing(veh, i)))
 					continue;
 
 				Vol = PED_HEADPHONES_VOLUME;
