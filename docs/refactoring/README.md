@@ -97,6 +97,7 @@ covered it, when, on which lane and with what result is in `replay-log/<lane>.cs
 | `series.py` | opens and closes a series: steps judged on Code Health together |
 | `randoms.py` | functions where the compiler decides the order of random numbers |
 | `ready.py` | rewrites `ready-functions.csv` from the mutation results |
+| `splits.py` | files made by Recipe S: where the evidence for moved functions is (`splits.csv`) |
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |
