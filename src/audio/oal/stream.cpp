@@ -1024,6 +1024,28 @@ CStream::FlagAsToBeProcessed(bool close)
 	gAudioThreadCv.notify_one();
 }
 
+static void
+CloseStream(const std::pair<IDecoder*, void*> &streamToClose)
+{
+	if (streamToClose.first) { // pSoundFile
+		delete streamToClose.first;
+	}
+
+	if (streamToClose.second) { // pBuffer
+		free(streamToClose.second);
+	}
+}
+
+static void
+CloseNextStream()
+{
+	if (!gStreamsToClose.empty()) {
+		auto streamToClose = gStreamsToClose.front();
+		gStreamsToClose.pop();
+		CloseStream(streamToClose);
+	}
+}
+
 void audioFileOpsThread()
 {
 	do
@@ -1036,17 +1058,7 @@ void audioFileOpsThread()
 			if (gAudioThreadTerm)
 				return;
 
-			if (!gStreamsToClose.empty()) {
-				auto streamToClose = gStreamsToClose.front();
-				gStreamsToClose.pop();
-				if (streamToClose.first) { // pSoundFile
-					delete streamToClose.first;
-				}
-
-				if (streamToClose.second) { // pBuffer
-					free(streamToClose.second);
-				}
-			}
+			CloseNextStream();
 
 			if (!gStreamsToProcess.empty()) {
 				stream = gStreamsToProcess.front();
@@ -1435,6 +1447,15 @@ uint32 CStream::GetLengthMS()
 	return m_pSoundFile->GetLength();
 }
 
+static void
+FillSecondBuffer(CStream *stream, ALuint *alBuffer, uint32 channelSize)
+{
+	if (stream->m_pSoundFile->GetChannels() == 1)
+		alBufferData(alBuffer[1], AL_FORMAT_MONO16, stream->m_pBuffer, channelSize, stream->m_pSoundFile->GetSampleRate());
+	else
+		alBufferData(alBuffer[1], AL_FORMAT_MONO16, (uint8*)stream->m_pBuffer + channelSize, channelSize, stream->m_pSoundFile->GetSampleRate());
+}
+
 bool CStream::FillBuffer(ALuint *alBuffer)
 {
 #ifndef MULTITHREADED_AUDIO
@@ -1456,10 +1477,7 @@ bool CStream::FillBuffer(ALuint *alBuffer)
 	
 	alBufferData(alBuffer[0], AL_FORMAT_MONO16, m_pBuffer, channelSize, m_pSoundFile->GetSampleRate());
 	// TODO: use just one buffer if we play mono
-	if (m_pSoundFile->GetChannels() == 1)
-		alBufferData(alBuffer[1], AL_FORMAT_MONO16, m_pBuffer, channelSize, m_pSoundFile->GetSampleRate());
-	else
-		alBufferData(alBuffer[1], AL_FORMAT_MONO16, (uint8*)m_pBuffer + channelSize, channelSize, m_pSoundFile->GetSampleRate());
+	FillSecondBuffer(this, alBuffer, channelSize);
 	return true;
 }
 
@@ -1605,6 +1623,12 @@ void CStream::Stop()
 	SetPlay(false);
 }
 
+static bool
+HasLoopRunOut(int32 loopCount, bool active, ALint numBuffers)
+{
+	return loopCount != 1 && active && numBuffers == 0;
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -1655,7 +1679,7 @@ void CStream::Update()
 		// which means: totalBuffers[0] - buffersProcessed[0] = pending buffers
 		
 		// We should wait queue to be cleared to loop track, because position calculation relies on queue.
-		if (m_nLoopCount != 1 && m_bActive && totalBuffers[0] == 0)
+		if (HasLoopRunOut(m_nLoopCount, m_bActive, totalBuffers[0]))
 		{
 #ifdef MULTITHREADED_AUDIO
 			std::lock_guard<std::mutex> lock(m_mutex);

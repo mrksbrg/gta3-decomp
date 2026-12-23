@@ -34,12 +34,36 @@ CPathInfoForObject *InfoForTilePeds;
 CTempDetachedNode *DetachedNodesCars;
 CTempDetachedNode *DetachedNodesPeds;
 
+static void
+AddBlockades(CPedPathNode (*pathNodes)[40], CVector &vecSectorStartPos, const CVector2D &vecSectorEndPos)
+{
+	const int32 nStartX = Max(CWorld::GetSectorIndexX(vecSectorStartPos.x), 0);
+	const int32 nStartY = Max(CWorld::GetSectorIndexY(vecSectorStartPos.y), 0);
+	const int32 nEndX = Min(CWorld::GetSectorIndexX(vecSectorEndPos.x), NUMSECTORS_X - 1);
+	const int32 nEndY = Min(CWorld::GetSectorIndexY(vecSectorEndPos.y), NUMSECTORS_Y - 1);
+	for (int32 y = nStartY; y <= nEndY; y++) {
+		for (int32 x = nStartX; x <= nEndX; x++) {
+			CSector *pSector = CWorld::GetSector(x, y);
+			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], pathNodes, &vecSectorStartPos);
+			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pathNodes, &vecSectorStartPos);
+			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], pathNodes, &vecSectorStartPos);
+			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], pathNodes, &vecSectorStartPos);
+		}
+	}
+}
+
+static bool
+IsTooFarForPedRoute(const CVector &vecDistance)
+{
+	return Abs(vecDistance.x) > MIN_PED_ROUTE_DISTANCE || Abs(vecDistance.y) > MIN_PED_ROUTE_DISTANCE || Abs(vecDistance.z) > MIN_PED_ROUTE_DISTANCE;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
 	*pointsFound = 0;
 	CVector vecDistance = destination - position;
-	if (Abs(vecDistance.x) > MIN_PED_ROUTE_DISTANCE || Abs(vecDistance.y) > MIN_PED_ROUTE_DISTANCE || Abs(vecDistance.z) > MIN_PED_ROUTE_DISTANCE)
+	if (IsTooFarForPedRoute(vecDistance))
 		return false;
 	CVector vecPos = (position + destination) * 0.5f;
 	CVector vecSectorStartPos (vecPos.x - 14.0f, vecPos.y - 14.0f, vecPos.z);
@@ -62,19 +86,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	}
 	CWorld::AdvanceCurrentScanCode();
 	if (pathType != ROUTE_NO_BLOCKADE) {
-		const int32 nStartX = Max(CWorld::GetSectorIndexX(vecSectorStartPos.x), 0);
-		const int32 nStartY = Max(CWorld::GetSectorIndexY(vecSectorStartPos.y), 0);
-		const int32 nEndX = Min(CWorld::GetSectorIndexX(vecSectorEndPos.x), NUMSECTORS_X - 1);
-		const int32 nEndY = Min(CWorld::GetSectorIndexY(vecSectorEndPos.y), NUMSECTORS_Y - 1);
-		for (int32 y = nStartY; y <= nEndY; y++) {
-			for (int32 x = nStartX; x <= nEndX; x++) {
-				CSector *pSector = CWorld::GetSector(x, y);
-				AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], pathNodes, &vecSectorStartPos);
-				AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pathNodes, &vecSectorStartPos);
-				AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], pathNodes, &vecSectorStartPos);
-				AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], pathNodes, &vecSectorStartPos);
-			}
-		}
+		AddBlockades(pathNodes, vecSectorStartPos, vecSectorEndPos);
 	}
 	for (int32 i = 0; i < 416; i++) {
 		pathNodesList[i].prev = nil;
@@ -343,6 +355,33 @@ CPathFind::LoadPathFindData(void)
 	return false;
 }
 
+static void
+SetEastWestFlag(uint8 &objectFlags, float maxX, float maxY)
+{
+	if(maxX > maxY)
+		objectFlags |= ObjectEastWest;
+	else
+		objectFlags &= ~ObjectEastWest;
+}
+
+static void
+CheckNumberOfLanes(void)
+{
+	int i, j;
+
+	for(i = 0; i < PATHNODESIZE; i++)
+		for(j = 0; j < 12; j++)
+			if(InfoForTileCars[i*12 + j].type == NodeTypeExtern){
+				// MIAMI has MI:%d here but no argument for it
+				if(InfoForTileCars[i*12 + j].numLeftLanes < 0)
+					printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
+				if(InfoForTileCars[i*12 + j].numRightLanes < 0)
+					printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
+				if(InfoForTileCars[i*12 + j].numLeftLanes + InfoForTileCars[i*12 + j].numRightLanes <= 0)
+					printf("ILLEGAL BLOCK. NO LANES IN NODE (Obj:%d)\n", i);
+			}
+}
+
 void
 CPathFind::PreparePathData(void)
 {
@@ -376,17 +415,7 @@ CPathFind::PreparePathData(void)
 				printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
 		}
 
-		for(i = 0; i < PATHNODESIZE; i++)
-			for(j = 0; j < 12; j++)
-				if(InfoForTileCars[i*12 + j].type == NodeTypeExtern){
-					// MIAMI has MI:%d here but no argument for it
-					if(InfoForTileCars[i*12 + j].numLeftLanes < 0)
-						printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
-					if(InfoForTileCars[i*12 + j].numRightLanes < 0)
-						printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
-					if(InfoForTileCars[i*12 + j].numLeftLanes + InfoForTileCars[i*12 + j].numRightLanes <= 0)
-						printf("ILLEGAL BLOCK. NO LANES IN NODE (Obj:%d)\n", i);
-				}
+		CheckNumberOfLanes();
 
 		m_numPathNodes = 0;
 		PreparePathDataForType(PATH_CAR, tempNodes, InfoForTileCars, 1.0f, DetachedNodesCars, NUMDETACHED_CARS);
@@ -417,17 +446,11 @@ CPathFind::PreparePathData(void)
 				if(numLanes < 4){
 					if((i & 7) == 4){		// 1/8 probability
 						m_objectFlags[i] |= UseInRoadBlock;
-						if(maxX > maxY)
-							m_objectFlags[i] |= ObjectEastWest;
-						else
-							m_objectFlags[i] &= ~ObjectEastWest;
+						SetEastWestFlag(m_objectFlags[i], maxX, maxY);
 					}
 				}else{
 					m_objectFlags[i] |= UseInRoadBlock;
-					if(maxX > maxY)
-						m_objectFlags[i] |= ObjectEastWest;
-					else
-						m_objectFlags[i] &= ~ObjectEastWest;
+					SetEastWestFlag(m_objectFlags[i], maxX, maxY);
 				}
 			}
 		}
@@ -905,6 +928,14 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		}
 }
 
+static bool
+IsLinkedNodeNear(CPathNode &node, float x, float y)
+{
+	return Abs(node.GetX() - x) < 80.0f &&
+		Abs(node.GetY() - y) < 80.0f &&
+		node.numLinks > 0;
+}
+
 float
 CPathFind::CalcRoadDensity(float x, float y)
 {
@@ -912,9 +943,7 @@ CPathFind::CalcRoadDensity(float x, float y)
 	float density = 0.0f;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		if(Abs(m_pathNodes[i].GetX() - x) < 80.0f &&
-		   Abs(m_pathNodes[i].GetY() - y) < 80.0f &&
-		   m_pathNodes[i].numLinks > 0){
+		if(IsLinkedNodeNear(m_pathNodes[i], x, y)){
 			for(j = 0; j < m_pathNodes[i].numLinks; j++){
 				int next = ConnectedNode(m_pathNodes[i].firstLink + j);
 				float dist = (m_pathNodes[i].GetPosition() - m_pathNodes[next].GetPosition()).Magnitude2D();
@@ -989,14 +1018,20 @@ CPathFind::RemoveBadStartNode(CVector pos, CPathNode **nodes, int16 *n)
 	}
 }
 
+static bool
+IsBetween(float x, float min, float max)
+{
+	return min < x && x < max;
+}
+
 void
 CPathFind::SetLinksBridgeLights(float x1, float x2, float y1, float y2, bool enable)
 {
 	int i;
 	for(i = 0; i < m_numCarPathLinks; i++){
 		CVector2D pos = m_carPathLinks[i].GetPosition();
-		if(x1 < pos.x && pos.x < x2 &&
-		   y1 < pos.y && pos.y < y2)
+		if(IsBetween(pos.x, x1, x2) &&
+		   IsBetween(pos.y, y1, y2))
 			m_carPathLinks[i].bBridgeLights = enable;
 	}
 }
@@ -1016,6 +1051,12 @@ CPathFind::SwitchOffNodeAndNeighbours(int32 nodeId, bool disable)
 		}
 }
 
+static bool
+IsInRange(float x, float min, float max)
+{
+	return min <= x && x <= max;
+}
+
 void
 CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
 {
@@ -1023,9 +1064,9 @@ CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1
 
 	for(i = 0; i < m_numCarPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(x1 <= pos.x && pos.x <= x2 &&
-		   y1 <= pos.y && pos.y <= y2 &&
-		   z1 <= pos.z && pos.z <= z2 &&
+		if(IsInRange(pos.x, x1, x2) &&
+		   IsInRange(pos.y, y1, y2) &&
+		   IsInRange(pos.z, z1, z2) &&
 			disable != m_pathNodes[i].bDisabled)
 			SwitchOffNodeAndNeighbours(i, disable);
 	}
@@ -1038,9 +1079,9 @@ CPathFind::SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(x1 <= pos.x && pos.x <= x2 &&
-		   y1 <= pos.y && pos.y <= y2 &&
-		   z1 <= pos.z && pos.z <= z2 &&
+		if(IsInRange(pos.x, x1, x2) &&
+		   IsInRange(pos.y, y1, y2) &&
+		   IsInRange(pos.z, z1, z2) &&
 			disable != m_pathNodes[i].bDisabled)
 			SwitchOffNodeAndNeighbours(i, disable);
 	}
@@ -1119,9 +1160,9 @@ CPathFind::MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, 
 
 	for(i = 0; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(x1 < pos.x && pos.x < x2 &&
-		   y1 < pos.y && pos.y < y2 &&
-		   z1 < pos.z && pos.z < z2)
+		if(IsBetween(pos.x, x1, x2) &&
+		   IsBetween(pos.y, y1, y2) &&
+		   IsBetween(pos.z, z1, z2))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }
@@ -1133,9 +1174,9 @@ CPathFind::PedMarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(x1 < pos.x && pos.x < x2 &&
-		   y1 < pos.y && pos.y < y2 &&
-		   z1 < pos.z && pos.z < z2)
+		if(IsBetween(pos.x, x1, x2) &&
+		   IsBetween(pos.y, y1, y2) &&
+		   IsBetween(pos.z, z1, z2))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }

@@ -97,8 +97,13 @@ class Scan(unittest.TestCase):
         self.assertEqual(cppscan.functions("#ifdef A\nclass ALIGN(16) C\n#else\nclass C\n#endif\n{\n\tint a;\n};\n"), [])
 
     def test_header_of_a_real_function(self):
-        with open(os.path.join(machine.REPO, "src", "control", "CarCtrl.cpp"), encoding="utf-8", errors="replace") as f:
-            self.assertIn("CCarCtrl::PickNextNodeToChaseCar", [x.name for x in cppscan.functions(f.read())])
+        found = []  # a split may have moved it
+        for rel in ["src/control/CarCtrl.cpp"] + [r for r in splits.load() if splits.root(r) == "src/control/CarCtrl.cpp"]:
+            path = os.path.join(machine.REPO, rel)
+            if os.path.exists(path):
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    found += [x.name for x in cppscan.functions(f.read())]
+        self.assertEqual(found.count("CCarCtrl::PickNextNodeToChaseCar"), 1)
 
     def test_numbers(self):
         self.assertEqual(cppscan.number("0x10"), cppscan.number("16"))
@@ -237,6 +242,74 @@ class Identical(unittest.TestCase):
         data = "float t[] = { 1.0f, 2.0f }; float h(int i) { return t[i] * 3.0f; }\n"
         self.assertTrue(differ(data, data.replace("2.0f", "2.5f")))
         self.assertTrue(differ(data, data.replace("3.0f", "3.5f")))
+
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split(self):
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        types = "struct T { int a, b; }; extern int count; int G(T *t); int F(T *t); "
+        f, g = "int F(T *t) { return Small(t->b) + count; } ", "int G(T *t) { static int calls = 5; return F(t) + calls++; } "
+        small, data = "static int Small(int a) { return a * 2; } ", "int count = 7; float zeros[4]; "
+        old = see(types + small + data + f + g)
+
+        def ask(a, b):
+            return identical.split_differences(old, {"a.cpp": see(types + a), "b.cpp": see(types + b)}, {"F", "G", "Small"})
+        self.assertEqual(ask(small + data + f, g), [])
+        self.assertEqual(ask(g, data + small + f), [])  # another order, other places in .data
+        self.assertEqual(ask(small + data + f, small + "int (*use)(int) = Small; " + g), ["use is new in b.cpp"])  # the copy is fine
+        self.assertEqual(ask(small + data + f, g.replace("+ calls", "- calls")), ["G differs in b.cpp"])
+        self.assertEqual(ask(small + data + f.replace("t->b", "t->a"), g), ["F differs in a.cpp"])
+        self.assertEqual(ask(small + data + f, ""), ["G is gone", "calls in G is gone"])
+        self.assertEqual(ask(small + data + f, small + f + g), ["F is there 2 times: a.cpp, b.cpp"])
+        self.assertEqual(ask(small + data + f, data + g), ["count is there 2 times: a.cpp, b.cpp", "zeros is there 2 times: a.cpp, b.cpp"])
+        self.assertEqual(ask(small + data.replace("7", "8") + f, g), ["count differs in a.cpp"])
+        self.assertEqual(ask(small + data + f, g.replace("= 5", "= 6")), ["calls in G differs in b.cpp"])
+        # an extern line: the type is part of the compiled name
+        old = see("int far = 1; " + types + "int H() { return far; }")
+        for line, want in (("extern int far; ", []), ("extern float far; ", ["H differs in b.cpp"])):
+            self.assertEqual(identical.split_differences(old, {"a.cpp": see("int far = 1; "), "b.cpp": see(line + types + "int H() { return far; }")}), want)
+        old = see(types + small + data + f + g)
+        # the same text means something else in a file with another type or macro
+        moved = identical.split_differences(old, {"a.cpp": see(types + small + data + f), "b.cpp": see(
+            types.replace("int a, b", "int b, a") + g)}, ())
+        self.assertEqual(moved, [])  # G does not look into T
+        moved = identical.split_differences(old, {"a.cpp": see(types.replace("int a, b", "int b, a") + small + data + f), "b.cpp": see(types + g)}, ())
+        self.assertEqual(moved, ["F differs in a.cpp"])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split_and_start_up(self):
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        v = "struct V { float x; V(float a) { x = a; } }; float Far(); extern float other; "
+        own = see(v + "V one(2.0f);")
+        objects, problems = identical.early_objects(own)
+        self.assertEqual((len(objects), problems), (1, []))
+        for bad in ("V one(Far());", "V one(other);", "float here = 3; V one(here++);"):
+            self.assertTrue(identical.early_objects(see(v + bad))[1], bad)
+        graph = lambda *ps: {n: identical.runs(n, p, {"?Use@@YAMXZ"}) for q in ps for n, p in q.items()}  # noqa: E731
+        early = see(v + "extern V one; float Use() { return one.x; } float now = Use();")
+        late = see(v + "extern V one; float Use() { return one.x; }")
+        self.assertEqual(len(identical.early_use(graph(own, early), objects)), 1)
+        self.assertEqual(identical.early_use(graph(own, late), objects), [])
+        stored = see(v + "extern V one; float Use() { return one.x; } float (*Pick())() { return Use; } float (*use)() = Pick();")
+        self.assertEqual(identical.early_use(graph(own, stored), objects), [])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_static_variable_of_a_copied_function(self):
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        n, f, g = "static int Next() { static int n; return ++n; } ", "int F() { return Next(); } ", "int G() { return Next(); } "
+        self.assertEqual(identical.split_differences(see(n + f + g), {"a.cpp": see(n + f), "b.cpp": see(n + g)}), ["n in Next is there 2 times: a.cpp, b.cpp"])
+
+    def test_untested_splits(self):
+        from unittest import mock
+        import step
+        with mock.patch.object(ready, "measure", lambda: {}), mock.patch.object(ready, "file_scores", lambda r: {"a.cpp": 0.4, "b.cpp": 0.6}), \
+                mock.patch.object(guard, "git", lambda *a: None if "new" in a[-1] else ""), mock.patch.object(splits, "load", lambda tip=None: {}):
+            self.assertIn("40.0%", step.splits_untested(["a.cpp", "new.cpp", "a.h"]))
+            self.assertIsNone(step.splits_untested(["b.cpp", "new.cpp"]))
+            self.assertIn("no mutation score", step.splits_untested(["c.cpp", "new.cpp"]))
 
 
 class Series(unittest.TestCase):
@@ -402,6 +475,11 @@ class Splits(unittest.TestCase):
                          (good + "int b;\n", "new"), (good + self.B, "2 times")):
             self.assertIn(why, splits.pure_move(self.OLD, [rest, bad]) or "", bad)
         self.assertIsNone(splits.pure_move(self.OLD, [rest + "#ifdef X\n" + self.A + "#endif\n", good]))  # a copied helper
+        old, macro = "#define N 3\n#define ADD(a, b) \\\n\t((a) + \\\n\t (b))\n" + self.OLD, "#define ADD(a, b) \\\n\t((a) + \\\n\t (b))\n"
+        self.assertIsNone(splits.pure_move(old, ["#define N 3\n" + macro + rest, "#define N 3\n" + macro + good]))
+        self.assertIn("only as it is", splits.pure_move(old, ["#define N 3\n" + macro + rest, "#define N 4\n" + good]))
+        self.assertIn("only as it is", splits.pure_move(old, ["#define N 3\n" + macro + rest, macro.replace("+", "-") + good]))
+        self.assertIsNone(splits.pure_move(self.OLD, [rest, "extern float b;\n" + good]))
         self.assertIn("twice", splits.pure_move(self.OLD, ["static int a;\n" + rest, good]))
 
     def test_mapping(self):
@@ -418,7 +496,7 @@ GCC = r"C:\msys64\mingw64\bin\gcc.exe"
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=()):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None):
         from unittest import mock
         import step
         f = "src/a.cpp"
@@ -430,6 +508,7 @@ class Step(unittest.TestCase):
                 mock.patch.multiple(step.machine, WINDOWS=windows, REPLAYS_HERE=windows and here, build=lambda **k: (True, [], [])), \
                 mock.patch.object(step.series, "problem", lambda *a: None), \
                 mock.patch.object(step.splits, "check_split", lambda f: (None, "moved")), \
+                mock.patch.object(step, "splits_untested", lambda f: untested), \
                 mock.patch.multiple(step.reach, lines=lambda f: [], limits=lambda f: []), \
                 mock.patch.object(step.randoms, "in_change", lambda *a: list(random)), \
                 mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
@@ -462,6 +541,12 @@ class Step(unittest.TestCase):
             self.assertEqual(self.go("ok", args=["--defer-replay"], **kw), (0, False, True))
         self.assertEqual(self.go("ok", here=False), (0, False, False))
         self.assertNotIn("sensitive", self.said)
+
+    def test_untested_split_needs_the_compiler_too(self):
+        self.assertEqual(self.go("ok", recipe="S", untested="no score"), (0, True, True))
+        self.assertEqual(self.go("ok", "f is gone", recipe="S", untested="no score"), (1, True, False))
+        self.assertEqual(self.go("ok", recipe="S", untested="no score", windows=False), (0, False, False))
+        self.assertIn("pending: a Windows computer", self.said)
 
     def test_split_stays_refused(self):
         self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))

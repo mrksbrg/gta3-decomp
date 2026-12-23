@@ -91,6 +91,13 @@ CCollision::Shutdown(void)
 	ms_colModelCache.Shutdown();
 }
 
+static bool
+HasLeftSuburbs(const CVector &playerCoors)
+{
+	return CGame::currLevel == LEVEL_SUBURBAN &&
+		playerCoors.x > -450.0f && playerCoors.y < -1400.0f;
+}
+
 void
 CCollision::Update(void)
 {
@@ -108,8 +115,7 @@ CCollision::Update(void)
 		   playerCoors.x < 400.0f){
 			level = LEVEL_COMMERCIAL;
 			forceLevelChange = true;
-		}else if(CGame::currLevel == LEVEL_SUBURBAN &&
-		         playerCoors.x > -450.0f && playerCoors.y < -1400.0f){
+		}else if(HasLeftSuburbs(playerCoors)){
 			level = LEVEL_COMMERCIAL;
 			forceLevelChange = true;
 		}else{
@@ -165,6 +171,12 @@ GetCollisionInSector(CSector &sect)
 	return (eLevelName)level;
 }
 
+static bool
+IsBoatBetweenLevels(bool multipleLevels, CVehicle *veh)
+{
+	return multipleLevels && veh && veh->IsBoat();
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -214,7 +226,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 				}
 		}
 
-		if(multipleLevels && veh && veh->IsBoat())
+		if(IsBoatBetweenLevels(multipleLevels, veh))
 			for(ei = veh->m_entryInfoList.first; ei; ei = ei->next){
 				level = GetCollisionInSector(*ei->sector);
 				if(level != LEVEL_GENERIC)
@@ -1020,6 +1032,12 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	return true;
 }
 
+static bool
+IsNoNearerHit(float t, float mindist)
+{
+	return t < 0.0f || t > 1.0f || t >= mindist;
+}
+
 // If line.p0 lies inside sphere, no collision is registered.
 bool
 CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &sphere, CColPoint &point, float &mindist)
@@ -1039,7 +1057,7 @@ CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &sphere, CC
 	// point of first intersection, in range [0,1] between p0 and p1
 	float t = (projline - Sqrt(diffsq)) / linesq;
 	// if not on line or beyond mindist, no intersection
-	if(t < 0.0f || t > 1.0f || t >= mindist)
+	if(IsNoNearerHit(t, mindist))
 		return false;
 	point.point = line.p0 + v01*t;
 	point.normal = point.point - sphere.center;
@@ -2555,6 +2573,13 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
 
+static bool
+IsSeeThroughSurface(int s)
+{
+	return s == SURFACE_TRANSPARENT_CLOTH || s == SURFACE_METAL_CHAIN_FENCE ||
+		s == SURFACE_TRANSPARENT_STONE || s == SURFACE_SCAFFOLD_POLE;
+}
+
 void
 CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel, int32 id)
 {
@@ -2622,8 +2647,7 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 			b *= f;
 		}
 
-		if(s == SURFACE_TRANSPARENT_CLOTH || s == SURFACE_METAL_CHAIN_FENCE ||
-		   s == SURFACE_TRANSPARENT_STONE || s == SURFACE_SCAFFOLD_POLE)
+		if(IsSeeThroughSurface(s))
 			if(CTimer::GetFrameCounter() & 1){
 				r = 0;
 				g = 0;
@@ -2703,8 +2727,7 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 			b *= f;
 		}
 
-		if(s == SURFACE_TRANSPARENT_CLOTH || s == SURFACE_METAL_CHAIN_FENCE ||
-		   s == SURFACE_TRANSPARENT_STONE || s == SURFACE_SCAFFOLD_POLE)
+		if(IsSeeThroughSurface(s))
 			if(CTimer::GetFrameCounter() & 1){
 				r = 0;
 				g = 0;

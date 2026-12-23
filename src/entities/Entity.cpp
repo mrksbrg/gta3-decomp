@@ -464,6 +464,47 @@ CEntity::GetIsOnScreenComplex(void)
 	return TheCamera.IsBoxVisible(boundBox, &TheCamera.GetCameraMatrix());
 }
 
+static CPtrList*
+GetSectorList(CSector *s, uint32 type, bool isMiddle)
+{
+	CPtrList *list;
+
+	if(isMiddle) switch(type){
+	case ENTITY_TYPE_BUILDING:
+		list = &s->m_lists[ENTITYLIST_BUILDINGS];
+		break;
+	case ENTITY_TYPE_VEHICLE:
+		list = &s->m_lists[ENTITYLIST_VEHICLES];
+		break;
+	case ENTITY_TYPE_PED:
+		list = &s->m_lists[ENTITYLIST_PEDS];
+		break;
+	case ENTITY_TYPE_OBJECT:
+		list = &s->m_lists[ENTITYLIST_OBJECTS];
+		break;
+	case ENTITY_TYPE_DUMMY:
+		list = &s->m_lists[ENTITYLIST_DUMMIES];
+		break;
+	}else switch(type){
+	case ENTITY_TYPE_BUILDING:
+		list = &s->m_lists[ENTITYLIST_BUILDINGS_OVERLAP];
+		break;
+	case ENTITY_TYPE_VEHICLE:
+		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
+		break;
+	case ENTITY_TYPE_PED:
+		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
+		break;
+	case ENTITY_TYPE_OBJECT:
+		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
+		break;
+	case ENTITY_TYPE_DUMMY:
+		list = &s->m_lists[ENTITYLIST_DUMMIES_OVERLAP];
+		break;
+	}
+	return list;
+}
+
 void
 CEntity::Add(void)
 {
@@ -487,39 +528,7 @@ CEntity::Add(void)
 	for(y = ystart; y <= yend; y++)
 		for(x = xstart; x <= xend; x++){
 			s = CWorld::GetSector(x, y);
-			if(x == xmid && y == ymid) switch(m_type){
-			case ENTITY_TYPE_BUILDING:
-				list = &s->m_lists[ENTITYLIST_BUILDINGS];
-				break;
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS];
-				break;
-			case ENTITY_TYPE_DUMMY:
-				list = &s->m_lists[ENTITYLIST_DUMMIES];
-				break;
-			}else switch(m_type){
-			case ENTITY_TYPE_BUILDING:
-				list = &s->m_lists[ENTITYLIST_BUILDINGS_OVERLAP];
-				break;
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-				break;
-			case ENTITY_TYPE_DUMMY:
-				list = &s->m_lists[ENTITYLIST_DUMMIES_OVERLAP];
-				break;
-			}
+			list = GetSectorList(s, m_type, x == xmid && y == ymid);
 			list->InsertItem(this);
 		}
 }
@@ -547,39 +556,7 @@ CEntity::Remove(void)
 	for(y = ystart; y <= yend; y++)
 		for(x = xstart; x <= xend; x++){
 			s = CWorld::GetSector(x, y);
-			if(x == xmid && y == ymid) switch(m_type){
-			case ENTITY_TYPE_BUILDING:
-				list = &s->m_lists[ENTITYLIST_BUILDINGS];
-				break;
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS];
-				break;
-			case ENTITY_TYPE_DUMMY:
-				list = &s->m_lists[ENTITYLIST_DUMMIES];
-				break;
-			}else switch(m_type){
-			case ENTITY_TYPE_BUILDING:
-				list = &s->m_lists[ENTITYLIST_BUILDINGS_OVERLAP];
-				break;
-			case ENTITY_TYPE_VEHICLE:
-				list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-				break;
-			case ENTITY_TYPE_PED:
-				list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-				break;
-			case ENTITY_TYPE_OBJECT:
-				list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-				break;
-			case ENTITY_TYPE_DUMMY:
-				list = &s->m_lists[ENTITYLIST_DUMMIES_OVERLAP];
-				break;
-			}
+			list = GetSectorList(s, m_type, x == xmid && y == ymid);
 			list->RemoveItem(this);
 		}
 }

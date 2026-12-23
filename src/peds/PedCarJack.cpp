@@ -54,6 +54,16 @@ IsFreeToCarJack(CPed *ped)
 	return ped->m_nPedState != PED_CARJACK && !ped->m_pVehicleAnim;
 }
 
+static bool
+CanStartCarJack(CPed *ped, CVehicle *car, CPed *pedInSeat)
+{
+	if (!CanCarJack(ped, car))
+		return false;
+	if (!CanBeCarJacked(pedInSeat))
+		return false;
+	return IsFreeToCarJack(ped);
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -93,11 +103,7 @@ CPed::SetCarJack(CVehicle* car)
 	if(car->bIsBus)
 		pedInSeat = car->pDriver;
 
-	if (!CanCarJack(this, car))
-		return;
-	if (!CanBeCarJacked(pedInSeat))
-		return;
-	if (!(IsFreeToCarJack(this)))
+	if (!CanStartCarJack(this, car, pedInSeat))
 		return;
 	if (!((car->IsDoorReady(door) || car->IsDoorFullyOpen(door))))
 		return;
@@ -439,6 +445,17 @@ ConfrontCarJacker(CPed *ped, CPed *driver)
 }
 
 static void
+TakeCarBackFromPlayer(CPed *ped, CPed *driver)
+{
+#ifndef VC_PED_PORTS
+	if (CGeneral::GetRandomNumber() & 1)
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
+	else
+#endif
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+}
+
+static void
 ReactToBeingDraggedOut(CPed *ped, CPed *driver)
 {
 	if (ped->IsPlayer()) {
@@ -456,13 +473,7 @@ ReactToBeingDraggedOut(CPed *ped, CPed *driver)
 		ConfrontCarJacker(ped, driver);
 
 	} else if (WillTakeCarBackFromPlayer(ped, driver)) {
-
-#ifndef VC_PED_PORTS
-		if (CGeneral::GetRandomNumber() & 1)
-			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
-		else
-#endif
-			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+		TakeCarBackFromPlayer(ped, driver);
 
 	} else {
 #ifdef VC_PED_PORTS

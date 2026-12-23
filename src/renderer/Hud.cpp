@@ -321,6 +321,64 @@ void CHud::SetVehicleName(wchar *name)
 	m_pVehicleName = name;
 }
 
+static void
+SlidePagerIn(void)
+{
+	if (PagerXOffset > 0.0f) {
+		float fStep = PagerXOffset * 0.1f;
+		if (fStep > 10.0f)
+			fStep = 10.0f;
+		PagerXOffset -= fStep * CTimer::GetTimeStep();
+	}
+	if (!PagerSoundPlayed) {
+		DMAudio.PlayFrontEndSound(SOUND_PAGER, 0);
+		PagerSoundPlayed = 1;
+	}
+}
+
+static void
+PrintCounterNumber(wchar *sTimer)
+{
+	AsciiToUnicode(CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterBuffer, sTimer);
+	CFont::SetPropOn();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOn();
+	CFont::SetRightJustifyWrap(0.0f);
+	CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
+	CFont::SetColor(CRGBA(244, 20, 20, 255));
+	CFont::SetWrapx(SCREEN_STRETCH_X(DEFAULT_SCREEN_WIDTH));
+	CFont::SetPropOff();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y_FIX(2.0f), sTimer);
+	CFont::SetColor(COUNTER_COLOR);
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET), SCREEN_SCALE_Y(132.0f), sTimer);
+}
+
+static void
+StepPager(void)
+{
+	if (!PagerOn) {
+		PagerOn = 1;
+		PagerXOffset = 150.0f;
+	}
+	if (PagerOn == 1) {
+		SlidePagerIn();
+	}
+	else if (PagerOn == 2) {
+		float fStep = PagerXOffset * 0.1f;
+		if (fStep < 2.0f)
+			fStep = 2.0f;
+		PagerXOffset += fStep;
+		if (PagerXOffset > 150.0f) {
+			PagerXOffset = 150.0f;
+			PagerOn = 0;
+		}
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -949,22 +1007,7 @@ void CHud::Draw()
 
 				if (FRAMECOUNTER & 4 || !CounterFlashTimer) {
 					if (CUserDisplay::OnscnTimer.m_sEntries[0].m_nType == COUNTER_DISPLAY_NUMBER) {
-						AsciiToUnicode(CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterBuffer, sTimer);
-						CFont::SetPropOn();
-						CFont::SetBackgroundOff();
-						CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-						CFont::SetCentreOff();
-						CFont::SetRightJustifyOn();
-						CFont::SetRightJustifyWrap(0.0f);
-						CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-						CFont::SetColor(CRGBA(244, 20, 20, 255));
-						CFont::SetWrapx(SCREEN_STRETCH_X(DEFAULT_SCREEN_WIDTH));
-						CFont::SetPropOff();
-						CFont::SetBackGroundOnlyTextOn();
-						CFont::SetColor(CRGBA(0, 0, 0, 255));
-						CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y_FIX(2.0f), sTimer);
-						CFont::SetColor(COUNTER_COLOR);
-						CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET), SCREEN_SCALE_Y(132.0f), sTimer);
+						PrintCounterNumber(sTimer);
 					} else {
 						int counter = atoi(CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterBuffer);
 #ifdef FIX_BUGS
@@ -1016,32 +1059,7 @@ void CHud::Draw()
 			PagerOn = 2;
 		}
 		if (m_PagerMessage[0] || PagerOn == 2) {
-			if (!PagerOn) {
-				PagerOn = 1;
-				PagerXOffset = 150.0f;
-			}
-			if (PagerOn == 1) {
-				if (PagerXOffset > 0.0f) {
-					float fStep = PagerXOffset * 0.1f;
-					if (fStep > 10.0f)
-						fStep = 10.0f;
-					PagerXOffset -= fStep * CTimer::GetTimeStep();
-				}
-				if (!PagerSoundPlayed) {
-					DMAudio.PlayFrontEndSound(SOUND_PAGER, 0);
-					PagerSoundPlayed = 1;
-				}
-			}
-			else if (PagerOn == 2) {
-				float fStep = PagerXOffset * 0.1f;
-				if (fStep < 2.0f)
-					fStep = 2.0f;
-				PagerXOffset += fStep;
-				if (PagerXOffset > 150.0f) {
-					PagerXOffset = 150.0f;
-					PagerOn = 0;
-				}
-			}
+			StepPager();
 			Sprites[HUD_PAGER].Draw(CRect(SCREEN_SCALE_X(26.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(27.0f), SCREEN_SCALE_X(160.0f) + SCREEN_SCALE_X(26.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(80.0f) + SCREEN_SCALE_Y(27.0f)), CRGBA(255, 255, 255, 255));		
 			CFont::SetBackgroundOff();
 			CFont::SetScale(SCREEN_SCALE_X(0.84f), SCREEN_SCALE_Y(1.0f));
@@ -1317,6 +1335,189 @@ void CHud::Draw()
 	}
 }
 
+static void
+DrawOddJobMessage(void)
+{
+	if (CHud::m_BigMessage[3][0]) {
+		CFont::SetJustifyOff();
+		CFont::SetBackgroundOff();
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.2f), SCREEN_SCALE_Y_PC(1.5f));
+		CFont::SetCentreOn();
+		CFont::SetPropOn();
+		CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 40));
+		CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+		CFont::SetColor(CRGBA(0, 0, 0, 255));
+		CFont::PrintString((SCREEN_WIDTH / 2) + SCREEN_SCALE_X_FIX(2.0f), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y) + SCREEN_SCALE_Y_FIX(2.0f), CHud::m_BigMessage[3]);
+		CFont::SetColor(ODDJOB_COLOR);
+		CFont::PrintString((SCREEN_WIDTH / 2), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y), CHud::m_BigMessage[3]);
+	}
+}
+
+static void
+DrawOddJobMessage2(void)
+{
+	if (!CHud::m_BigMessage[1][0] && CHud::m_BigMessage[4][0]) {
+		CFont::SetJustifyOff();
+		CFont::SetBackgroundOff();
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.2f), SCREEN_SCALE_Y_PC(1.5f));
+		CFont::SetCentreOn();
+		CFont::SetPropOn();
+		CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 20));
+		CFont::SetColor(CRGBA(0, 0, 0, 255));
+		CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+		CFont::PrintString((SCREEN_WIDTH / 2) - SCREEN_SCALE_X_FIX(2.0f), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y) - SCREEN_SCALE_Y_FIX(2.0f), CHud::m_BigMessage[4]);
+		CFont::SetColor(ODDJOB_COLOR);
+		CFont::PrintString((SCREEN_WIDTH / 2), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y), CHud::m_BigMessage[4]);
+	}
+}
+
+static void
+StartHelpMessageFade(void)
+{
+	switch (CHud::m_HelpMessageState) {
+	case 0:
+		CHud::m_HelpMessageFadeTimer = 0;
+		CHud::m_HelpMessageState = 2;
+		CHud::m_HelpMessageTimer = 0;
+		CMessages::WideStringCopy(CHud::m_HelpMessageToPrint, CHud::m_HelpMessage, HELP_MSG_LENGTH);
+		CHud::m_HelpMessageDisplayTime = CMessages::GetWideStringLength(CHud::m_HelpMessage) / 20.0f + 3.0f;
+
+		if (TheCamera.m_ScreenReductionPercentage == 0.0f)
+			DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
+		break;
+	case 1:
+	case 2:
+	case 3:
+	case 4:
+		CHud::m_HelpMessageTimer = 5;
+		CHud::m_HelpMessageState = 4;
+		break;
+	default:
+		break;
+	}
+}
+
+static void
+StepOddJobResult(void)
+{
+	float fStep;
+
+	switch (OddJob2On) {
+		case 0:
+			OddJob2On = 1;
+			OddJob2XOffset = 380.0f;
+			break;
+		case 1:
+			if (OddJob2XOffset <= 2.0f) {
+				OddJob2Timer = 0;
+				OddJob2On = 2;
+			}
+			else {
+				fStep = Min(40.0f, OddJob2XOffset / 6.0f);
+				OddJob2XOffset = OddJob2XOffset - fStep;
+			}
+			break;
+		case 2:
+			OddJob2Timer += CTimer::GetTimeStepInMilliseconds();
+			if (OddJob2Timer > 1500) {
+				OddJob2On = 3;
+			}
+			break;
+		case 3:
+			fStep = Max(30.0f, OddJob2XOffset / 5.0f);
+
+			OddJob2XOffset = OddJob2XOffset - fStep;
+
+			if (OddJob2XOffset < -380.0f) {
+				OddJob2OffTimer = 5000.0f;
+				OddJob2On = 0;
+			}
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+DrawScriptRectangle(const intro_script_rectangle &rectangle)
+{
+	if (rectangle.m_bIsUsed && !rectangle.m_bBeforeFade) {
+
+		// Yeah, top and bottom changed place. R* vision
+		if (rectangle.m_nTextureId >= 0) {
+			CTheScripts::ScriptSprites[rectangle.m_nTextureId].Draw(CRect(rectangle.m_sRect.left, rectangle.m_sRect.bottom,
+				rectangle.m_sRect.right, rectangle.m_sRect.top), rectangle.m_sColor);
+		} else {
+			CSprite2d::DrawRect(CRect(rectangle.m_sRect.left, rectangle.m_sRect.bottom,
+				rectangle.m_sRect.right, rectangle.m_sRect.top), rectangle.m_sColor);
+		}
+	}
+}
+
+static void
+FadeOutMissionTitle(void)
+{
+	BigMessageInUse[1] += CTimer::GetTimeStep();
+
+	if (BigMessageInUse[1] >= 120.0f) {
+		BigMessageInUse[1] = 120.0f;
+		BigMessageAlpha[1] -= (CTimer::GetTimeStepInMilliseconds() * 0.3f);
+	}
+	if (BigMessageAlpha[1] <= 0) {
+		CHud::m_BigMessage[1][0] = 0;
+		BigMessageAlpha[1] = 0.0f;
+	}
+}
+
+static void
+FadeInMissionTitle(void)
+{
+	BigMessageX[1] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
+	BigMessageAlpha[1] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
+
+	if (BigMessageAlpha[1] > 255.0f)
+		BigMessageAlpha[1] = 255.0f;
+}
+
+static void
+SetScriptTextAlignment(const intro_text_line &line)
+{
+	if (line.m_bJustify)
+		CFont::SetJustifyOn();
+	else
+		CFont::SetJustifyOff();
+
+	if (line.m_bRightJustify)
+		CFont::SetRightJustifyOn();
+	else
+		CFont::SetRightJustifyOff();
+
+	if (line.m_bCentered)
+		CFont::SetCentreOn();
+	else
+		CFont::SetCentreOff();
+}
+
+static void
+SetScriptTextBackground(intro_text_line &line)
+{
+	if (line.m_bBackground)
+		CFont::SetBackgroundOn();
+	else
+		CFont::SetBackgroundOff();
+
+	CFont::SetBackgroundColor(line.m_sBackgroundColor);
+	if (line.m_bBackgroundOnly)
+		CFont::SetBackGroundOnlyTextOn();
+	else
+		CFont::SetBackGroundOnlyTextOff();
+
+	if (line.m_bTextProportional)
+		CFont::SetPropOn();
+	else
+		CFont::SetPropOff();
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -1324,27 +1525,7 @@ void CHud::DrawAfterFade()
 
 	if (m_HelpMessage[0]) {
 		if (!CMessages::WideStringCompare(m_HelpMessage, m_LastHelpMessage, HELP_MSG_LENGTH)) {
-			switch (m_HelpMessageState) {
-			case 0:
-				m_HelpMessageFadeTimer = 0;
-				m_HelpMessageState = 2;
-				m_HelpMessageTimer = 0;
-				CMessages::WideStringCopy(m_HelpMessageToPrint, m_HelpMessage, HELP_MSG_LENGTH);
-				m_HelpMessageDisplayTime = CMessages::GetWideStringLength(m_HelpMessage) / 20.0f + 3.0f;
-
-				if (TheCamera.m_ScreenReductionPercentage == 0.0f)
-					DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
-				break;
-			case 1:
-			case 2:
-			case 3:
-			case 4:
-				m_HelpMessageTimer = 5;
-				m_HelpMessageState = 4;
-				break;
-			default:
-				break;
-			}
+			StartHelpMessageFade();
 			CMessages::WideStringCopy(m_LastHelpMessage, m_HelpMessage, HELP_MSG_LENGTH);
 		}
 
@@ -1432,39 +1613,12 @@ void CHud::DrawAfterFade()
 #endif
 				);
 			CFont::SetColor(line.m_sColor);
-			if (line.m_bJustify)
-				CFont::SetJustifyOn();
-			else
-				CFont::SetJustifyOff();
-
-			if (line.m_bRightJustify)
-				CFont::SetRightJustifyOn();
-			else
-				CFont::SetRightJustifyOff();
-
-			if (line.m_bCentered)
-				CFont::SetCentreOn();
-			else
-				CFont::SetCentreOff();
+			SetScriptTextAlignment(line);
 
 			CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
 			CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
 			
-			if (line.m_bBackground)
-				CFont::SetBackgroundOn();
-			else
-				CFont::SetBackgroundOff();
-
-			CFont::SetBackgroundColor(line.m_sBackgroundColor);
-			if (line.m_bBackgroundOnly)
-				CFont::SetBackGroundOnlyTextOn();
-			else
-				CFont::SetBackGroundOnlyTextOff();
-
-			if (line.m_bTextProportional)
-				CFont::SetPropOn();
-			else
-				CFont::SetPropOff();
+			SetScriptTextBackground(line);
 
 			CFont::SetFontStyle(line.m_nFont);
 #if defined(PS2_HUD) && !defined(FIX_BUGS)
@@ -1476,91 +1630,23 @@ void CHud::DrawAfterFade()
 	}
 	for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroRectangles); i++) {
 		intro_script_rectangle &rectangle = CTheScripts::IntroRectangles[i];
-		if (rectangle.m_bIsUsed && !rectangle.m_bBeforeFade) {
-
-			// Yeah, top and bottom changed place. R* vision
-			if (rectangle.m_nTextureId >= 0) {
-				CTheScripts::ScriptSprites[rectangle.m_nTextureId].Draw(CRect(rectangle.m_sRect.left, rectangle.m_sRect.bottom,
-					rectangle.m_sRect.right, rectangle.m_sRect.top), rectangle.m_sColor);
-			} else {
-				CSprite2d::DrawRect(CRect(rectangle.m_sRect.left, rectangle.m_sRect.bottom,
-					rectangle.m_sRect.right, rectangle.m_sRect.top), rectangle.m_sColor);
-			}
-		}
+		DrawScriptRectangle(rectangle);
 	}
 
 	/*
 		DrawBigMessage2
 	*/
 	// Oddjob
-	if (m_BigMessage[3][0]) {
-		CFont::SetJustifyOff();
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X_PC(1.2f), SCREEN_SCALE_Y_PC(1.5f));
-		CFont::SetCentreOn();
-		CFont::SetPropOn();
-		CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 40));
-		CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-		CFont::PrintString((SCREEN_WIDTH / 2) + SCREEN_SCALE_X_FIX(2.0f), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y) + SCREEN_SCALE_Y_FIX(2.0f), m_BigMessage[3]);
-		CFont::SetColor(ODDJOB_COLOR);
-		CFont::PrintString((SCREEN_WIDTH / 2), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y), m_BigMessage[3]);
-	}
+	DrawOddJobMessage();
 
-	if (!m_BigMessage[1][0] && m_BigMessage[4][0]) {
-		CFont::SetJustifyOff();
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X_PC(1.2f), SCREEN_SCALE_Y_PC(1.5f));
-		CFont::SetCentreOn();
-		CFont::SetPropOn();
-		CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 20));
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-		CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-		CFont::PrintString((SCREEN_WIDTH / 2) - SCREEN_SCALE_X_FIX(2.0f), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y) - SCREEN_SCALE_Y_FIX(2.0f), m_BigMessage[4]);
-		CFont::SetColor(ODDJOB_COLOR);
-		CFont::PrintString((SCREEN_WIDTH / 2), (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(BIGMESSAGE_Y), m_BigMessage[4]);
-	}
+	DrawOddJobMessage2();
 
 	// Oddjob result
 	if (OddJob2OffTimer > 0)
 		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
 
-	float fStep;
 	if (m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f) {
-		switch (OddJob2On) {
-			case 0:
-				OddJob2On = 1;
-				OddJob2XOffset = 380.0f;
-				break;
-			case 1:
-				if (OddJob2XOffset <= 2.0f) {
-					OddJob2Timer = 0;
-					OddJob2On = 2;
-				}
-				else {
-					fStep = Min(40.0f, OddJob2XOffset / 6.0f);
-					OddJob2XOffset = OddJob2XOffset - fStep;
-				}
-				break;
-			case 2:
-				OddJob2Timer += CTimer::GetTimeStepInMilliseconds();
-				if (OddJob2Timer > 1500) {
-					OddJob2On = 3;
-				}
-				break;
-			case 3:
-				fStep = Max(30.0f, OddJob2XOffset / 5.0f);
-
-				OddJob2XOffset = OddJob2XOffset - fStep;
-
-				if (OddJob2XOffset < -380.0f) {
-					OddJob2OffTimer = 5000.0f;
-					OddJob2On = 0;
-				}
-				break;
-			default:
-				break;
-		}
+		StepOddJobResult();
 
 		if (!m_BigMessage[1][0]) {
 			CFont::SetJustifyOff();
@@ -1613,22 +1699,9 @@ void CHud::DrawAfterFade()
 			
 			if (BigMessageX[1] >= SCREEN_WIDTH - SCREEN_SCALE_X_FIX(20.0f))
 			{
-				BigMessageInUse[1] += CTimer::GetTimeStep();
-
-				if (BigMessageInUse[1] >= 120.0f) {
-					BigMessageInUse[1] = 120.0f;
-					BigMessageAlpha[1] -= (CTimer::GetTimeStepInMilliseconds() * 0.3f);
-				}
-				if (BigMessageAlpha[1] <= 0) {
-					m_BigMessage[1][0] = 0;
-					BigMessageAlpha[1] = 0.0f;
-				}
+				FadeOutMissionTitle();
 			} else {
-				BigMessageX[1] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
-				BigMessageAlpha[1] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
-
-				if (BigMessageAlpha[1] > 255.0f)
-					BigMessageAlpha[1] = 255.0f;
+				FadeInMissionTitle();
 			}
 
 			CFont::SetColor(CRGBA(40, 40, 40, BigMessageAlpha[1]));

@@ -60,6 +60,99 @@ IsInHurryToLeave(CPed *ped)
 	return ped->bFleeAfterExitingCar || ped->bGonnaKillTheCarJacker;
 }
 
+static bool
+HasHighEngineStatus(CVehicle *veh)
+{
+	return veh->IsCar() && ((CAutomobile*)veh)->Damage.GetEngineStatus() >= 225;
+}
+
+static bool
+CanDoorSwing(CVehicle *veh, eDoors door)
+{
+	return !veh->IsDoorMissing(door) && !veh->bIsBus;
+}
+
+static eDoors
+GetDoorOfPed(CPed *ped)
+{
+	eDoors door;
+	switch (ped->m_vehDoor) {
+		case CAR_DOOR_RF:
+			door = DOOR_FRONT_RIGHT;
+			break;
+		case CAR_DOOR_RR:
+			door = DOOR_REAR_RIGHT;
+			break;
+		case CAR_DOOR_LF:
+			door = DOOR_FRONT_LEFT;
+			break;
+		case CAR_DOOR_LR:
+			door = DOOR_REAR_LEFT;
+			break;
+		default:
+			break;
+	}
+
+	return door;
+}
+
+static int
+GetPadOfPlayer(CPed *ped)
+{
+	int padNo;
+	switch (ped->m_nPedType) {
+		case PEDTYPE_PLAYER1:
+			padNo = 0;
+			break;
+		case PEDTYPE_PLAYER2:
+			padNo = 1;
+			break;
+		case PEDTYPE_PLAYER3:
+			padNo = 2;
+			break;
+		case PEDTYPE_PLAYER4:
+			padNo = 3;
+			break;
+	}
+
+	return padNo;
+}
+
+static void
+WakeCarAndOpenDoor(CPed *ped, CVehicle *veh)
+{
+	veh->m_nStaticFrames = 0;
+	veh->m_vecMoveSpeed += CVector(0.001f, 0.001f, 0.001f);
+	veh->m_vecTurnSpeed += CVector(0.001f, 0.001f, 0.001f);
+	if (!veh->bIsBus)
+		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_GETOUT_LHS, 1.0f);
+}
+
+static void
+DecideWhetherToCloseDoor(CPed *ped, CVehicle *veh, bool &closeDoor)
+{
+	int padNo;
+	if (ped->IsPlayer()) {
+
+		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
+		padNo = GetPadOfPlayer(ped);
+		CPad* pad = CPad::GetPad(padNo);
+		bool engineIsIntact = HasHighEngineStatus(veh);
+		if (ShouldLeaveDoorOpen(veh, pad, engineIsIntact)) {
+			closeDoor = false;
+		}
+	}
+}
+
+static void
+LeaveDoorSwingingAndGetOut(CPed *ped, CVehicle *veh, eDoors door)
+{
+	if (CanDoorSwing(veh, door)) {
+		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
+	}
+	CPed::PedSetOutCarCB(nil, ped);
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -81,11 +174,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 		return;
 	}
 #endif
-	veh->m_nStaticFrames = 0;
-	veh->m_vecMoveSpeed += CVector(0.001f, 0.001f, 0.001f);
-	veh->m_vecTurnSpeed += CVector(0.001f, 0.001f, 0.001f);
-	if (!veh->bIsBus)
-		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_GETOUT_LHS, 1.0f);
+	WakeCarAndOpenDoor(ped, veh);
 
 	/* 
 	// Duplicate and only in PC for some reason
@@ -95,48 +184,10 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 	}
 	*/
 	eDoors door;
-	switch (ped->m_vehDoor) {
-		case CAR_DOOR_RF:
-			door = DOOR_FRONT_RIGHT;
-			break;
-		case CAR_DOOR_RR:
-			door = DOOR_REAR_RIGHT;
-			break;
-		case CAR_DOOR_LF:
-			door = DOOR_FRONT_LEFT;
-			break;
-		case CAR_DOOR_LR:
-			door = DOOR_REAR_LEFT;
-			break;
-		default:
-			break;
-	}
+	door = GetDoorOfPed(ped);
 	bool closeDoor = !veh->IsDoorMissing(door);
 
-	int padNo;
-	if (ped->IsPlayer()) {
-
-		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
-		switch (ped->m_nPedType) {
-			case PEDTYPE_PLAYER1:
-				padNo = 0;
-				break;
-			case PEDTYPE_PLAYER2:
-				padNo = 1;
-				break;
-			case PEDTYPE_PLAYER3:
-				padNo = 2;
-				break;
-			case PEDTYPE_PLAYER4:
-				padNo = 3;
-				break;
-		}
-		CPad* pad = CPad::GetPad(padNo);
-		bool engineIsIntact = veh->IsCar() && ((CAutomobile*)veh)->Damage.GetEngineStatus() >= 225;
-		if (ShouldLeaveDoorOpen(veh, pad, engineIsIntact)) {
-			closeDoor = false;
-		}
-	}
+	DecideWhetherToCloseDoor(ped, veh, closeDoor);
 
 #ifdef VC_PED_PORTS
 	if (ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE)
@@ -144,10 +195,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 #endif
 
 	if (!closeDoor) {
-		if (!veh->IsDoorMissing(door) && !veh->bIsBus) {
-			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
-		}
-		PedSetOutCarCB(nil, ped);
+		LeaveDoorSwingingAndGetOut(ped, veh, door);
 		return;
 	}
 
@@ -424,6 +472,22 @@ PlayRearLeftGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 }
 
 static void
+PlayFrontRightGetOutAnim(CPed *ped, CVehicle *veh, bool isLow, bool addDoorSmoke)
+{
+	if (veh->bIsBus) {
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_GET_OUT_LHS);
+	} else {
+		if (isLow)
+			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LO_RHS);
+		else
+			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_RHS);
+
+		if (addDoorSmoke)
+			AddYardieDoorSmoke(veh, CAR_DOOR_RF);
+	}
+}
+
+static void
 PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 {
 	bool addDoorSmoke = false;
@@ -432,17 +496,7 @@ PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 
 	switch (ped->m_vehDoor) {
 		case CAR_DOOR_RF:
-			if (veh->bIsBus) {
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_GET_OUT_LHS);
-			} else {
-				if (isLow)
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LO_RHS);
-				else
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_RHS);
-
-				if (addDoorSmoke)
-					AddYardieDoorSmoke(veh, CAR_DOOR_RF);
-			}
+			PlayFrontRightGetOutAnim(ped, veh, isLow, addDoorSmoke);
 			break;
 		case CAR_DOOR_RR:
 			PlayRearRightGetOutAnim(ped, veh, isLow);
@@ -483,6 +537,99 @@ IsAlreadyLeavingCar(CPed *ped)
 	return ped->m_nPedState == PED_EXIT_CAR || ped->m_nPedState == PED_DRAG_FROM_CAR;
 }
 
+static bool
+CanUseExitDoor(CPed *ped, CVehicle *veh, bool someoneExitsFromOurExitDoor)
+{
+	return !someoneExitsFromOurExitDoor || ped->m_nPedType == PEDTYPE_COP && veh->bIsBus;
+}
+
+static void
+PlayExitAnim(CPed *ped, CVehicle *veh, bool isLow)
+{
+	if (veh->GetUp().z > -0.8f) {
+		PlayGetOutAnim(ped, veh, isLow);
+		if (!ped->bBusJacked) {
+			ReserveDoorForExit(ped, veh);
+		}
+		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimStepOutCarCB, ped);
+	} else {
+		PlayCrawlOutAnim(ped);
+		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedSetOutCarCB, ped);
+	}
+}
+
+static uint32
+ChooseDoorForExtraSeat(CPed *ped, CVehicle *veh, uint32 optedDoorNode)
+{
+	for (int i = 3; i < veh->m_nNumMaxPassengers; ++i) {
+		if (veh->pPassengers[i] == ped) {
+			if (i & 1)
+				optedDoorNode = CAR_DOOR_RR;
+			else
+				optedDoorNode = CAR_DOOR_LR;
+
+			break;
+		}
+	}
+
+	return optedDoorNode;
+}
+
+static void
+LeaveCar(CPed *ped, CVehicle *veh, bool teleportNeeded, bool isLow)
+{
+	if (teleportNeeded) {
+		CPed::PedSetOutCarCB(nil, ped);
+
+		PlaceOnGroundOrVehicle(ped);
+	} else {
+		PlayExitAnim(ped, veh, isLow);
+	}
+}
+
+static uint32
+ChooseExitDoor(CPed *ped, CVehicle *veh)
+{
+	uint32 optedDoorNode;
+
+	optedDoorNode = CAR_DOOR_LF;
+	if (!veh->bIsBus) {
+		if (veh->pDriver == ped) {
+			optedDoorNode = CAR_DOOR_LF;
+		} else if (veh->pPassengers[0] == ped) {
+			optedDoorNode = CAR_DOOR_RF;
+		} else if (veh->pPassengers[1] == ped) {
+			optedDoorNode = CAR_DOOR_LR;
+		} else if (veh->pPassengers[2] == ped) {
+			optedDoorNode = CAR_DOOR_RR;
+		} else {
+			optedDoorNode = ChooseDoorForExtraSeat(ped, veh, optedDoorNode);
+		}
+	}
+
+	return optedDoorNode;
+}
+
+static void
+StartExitingCar(CPed *ped, uint32 optedDoorNode)
+{
+	ped->m_pSeekTarget->RegisterReference((CEntity**) &ped->m_pSeekTarget);
+	ped->m_vehDoor = optedDoorNode;
+	ped->SetPedState(PED_EXIT_CAR);
+	if (IsPlayingPartialAnim(ped))
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+}
+
+static void
+StopAndChooseExitDoor(CPed *ped, CVehicle *veh, uint32 wantedDoorNode, uint32 &optedDoorNode)
+{
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+	if (wantedDoorNode == 0) {
+		optedDoorNode = ChooseExitDoor(ped, veh);
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -498,33 +645,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 	if (IsAlreadyLeavingCar(this))
 		return;
 
-	m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-	m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-	if (wantedDoorNode == 0) {
-		optedDoorNode = CAR_DOOR_LF;
-		if (!veh->bIsBus) {
-			if (veh->pDriver == this) {
-				optedDoorNode = CAR_DOOR_LF;
-			} else if (veh->pPassengers[0] == this) {
-				optedDoorNode = CAR_DOOR_RF;
-			} else if (veh->pPassengers[1] == this) {
-				optedDoorNode = CAR_DOOR_LR;
-			} else if (veh->pPassengers[2] == this) {
-				optedDoorNode = CAR_DOOR_RR;
-			} else {
-				for (int i = 3; i < veh->m_nNumMaxPassengers; ++i) {
-					if (veh->pPassengers[i] == this) {
-						if (i & 1)
-							optedDoorNode = CAR_DOOR_RR;
-						else
-							optedDoorNode = CAR_DOOR_LR;
-
-						break;
-					}
-				}
-			}
-		}
-	}
+	StopAndChooseExitDoor(this, veh, wantedDoorNode, optedDoorNode);
 	bool someoneExitsFromOurExitDoor = false;
 	bool someoneEntersFromOurExitDoor = false;
 	switch (optedDoorNode) {
@@ -559,7 +680,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		RestorePreviousObjective();
 		return;
 	}
-	if (!someoneExitsFromOurExitDoor || m_nPedType == PEDTYPE_COP && veh->bIsBus) {
+	if (CanUseExitDoor(this, veh, someoneExitsFromOurExitDoor)) {
 		// Again, unused...
 		// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
 		bool thereIsRoom = veh->IsRoomForPedToLeaveCar(optedDoorNode, nil);
@@ -624,31 +745,12 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		ReplaceWeaponWhenExitingVehicle();
 		bUsesCollision = false;
 		m_pSeekTarget = veh;
-		m_pSeekTarget->RegisterReference((CEntity**) &m_pSeekTarget);
-		m_vehDoor = optedDoorNode;
-		SetPedState(PED_EXIT_CAR);
-		if (IsPlayingPartialAnim(this))
-			m_pVehicleAnim->blendDelta = -1000.0f;
+		StartExitingCar(this, optedDoorNode);
 		SetMoveState(PEDMOVE_NONE);
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
 		RemoveInCarAnims();
 		veh->AutoPilot.m_nCruiseSpeed = 0;
-		if (teleportNeeded) {
-			PedSetOutCarCB(nil, this);
-
-			PlaceOnGroundOrVehicle(this);
-		} else {
-			if (veh->GetUp().z > -0.8f) {
-				PlayGetOutAnim(this, veh, isLow);
-				if (!bBusJacked) {
-					ReserveDoorForExit(this, veh);
-				}
-				m_pVehicleAnim->SetFinishCallback(PedAnimStepOutCarCB, this);
-			} else {
-				PlayCrawlOutAnim(this);
-				m_pVehicleAnim->SetFinishCallback(PedSetOutCarCB, this);
-			}
-		}
+		LeaveCar(this, veh, teleportNeeded, isLow);
 		bChangedSeat = false;
 		if (veh->bIsBus)
 			bRenderPedInCar = true;
@@ -678,6 +780,12 @@ LineUpWhileExiting(CPed *ped, AnimationId exitAnim, float animTime)
 	}
 }
 
+static bool
+ShouldKnockOver(CPed *foundPed, float animTime)
+{
+	return foundPed && animTime > 0.4f && foundPed->IsPedInControl();
+}
+
 void
 CPed::ExitCar(void)
 {
@@ -702,7 +810,7 @@ CPed::ExitCar(void)
 				break;
 			}
 		}
-		if (foundPed && animTime > 0.4f && foundPed->IsPedInControl())
+		if (ShouldKnockOver(foundPed, animTime))
 			foundPed->SetFall(1000, ANIM_STD_HIGHIMPACT_FRONT, 1);
 	}
 }

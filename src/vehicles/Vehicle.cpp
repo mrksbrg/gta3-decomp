@@ -610,12 +610,88 @@ CVehicle::ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVec
 	return angularVelocity * CTimer::GetTimeStep();
 }
 
+static void
+MakeOccupantsFlee(CVehicle *veh)
+{
+	if (veh->pDriver) {
+		veh->SetStatus(STATUS_ABANDONED);
+		veh->pDriver->bFleeAfterExitingCar = true;
+		veh->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+	}
+	for (int i = 0; i < veh->m_nNumMaxPassengers; i++) {
+		if (veh->pPassengers[i]) {
+			veh->pPassengers[i]->bFleeAfterExitingCar = true;
+			veh->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+		}
+	}
+}
+
+static void
+SetEngineOnFire(CVehicle *veh, CEntity *damagedBy)
+{
+	CAutomobile* pThisCar = (CAutomobile*)veh;
+	pThisCar->Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE);
+	pThisCar->m_pSetOnFireEntity = damagedBy;
+	if (damagedBy)
+		damagedBy->RegisterReference((CEntity**)&pThisCar->m_pSetOnFireEntity);
+}
+
+static bool
+IsPoliceCarHitByPlayer(CVehicle *vehicle, CEntity *damagedBy)
+{
+	return vehicle->GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed() && damagedBy != nil && !vehicle->bHasBeenOwnedByPlayer;
+}
+
+static bool
+DoesDriverFlee(CVehicle *vehicle, bool bFrightensDriver)
+{
+	return vehicle->m_fHealth < DAMAGE_HEALTH_TO_FLEE_ALWAYS ||
+		bFrightensDriver && vehicle->m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE;
+}
+
+static bool
+IsProtectedFrom(CVehicle *vehicle, CEntity *damagedBy)
+{
+	return vehicle->bOnlyDamagedByPlayer && (damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle());
+}
+
+static void
+FleeIfDriving(CVehicle *vehicle)
+{
+	switch (vehicle->GetStatus()) {
+	case STATUS_SIMPLE:
+	case STATUS_PHYSICS:
+		MakeOccupantsFlee(vehicle);
+		break;
+	default:
+		break;
+	}
+}
+
+static void
+FleeInCar(CVehicle *vehicle)
+{
+	CCarCtrl::SwitchVehicleToRealPhysics(vehicle);
+	vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	vehicle->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * vehicle->pHandling->Transmission.fMaxCruiseVelocity;
+	vehicle->SetStatus(STATUS_PHYSICS);
+}
+
+static void
+BlowUpLater(CVehicle *vehicle, CEntity *damagedBy)
+{
+	vehicle->m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
+	vehicle->m_pBlowUpEntity = damagedBy;
+	if (damagedBy)
+		damagedBy->RegisterReference((CEntity**)&vehicle->m_pBlowUpEntity);
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
 	if (!bCanBeDamaged)
 		return;
-	if (bOnlyDamagedByPlayer && (damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle()))
+	if (IsProtectedFrom(this, damagedBy))
 		return;
 	bool bFrightensDriver = false;
 	switch (weaponType) {
@@ -660,10 +736,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			(GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS) &&
 			AutoPilot.m_nCarMission == MISSION_CRUISE) {
 			if (m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
-				CCarCtrl::SwitchVehicleToRealPhysics(this);
-				AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-				AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * pHandling->Transmission.fMaxCruiseVelocity;
-				SetStatus(STATUS_PHYSICS);
+				FleeInCar(this);
 			}
 		}
 		m_nLastWeaponDamage = weaponType;
@@ -671,34 +744,12 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		if (m_fHealth > damage) {
 			m_fHealth -= damage;
 			if (VehicleCreatedBy == RANDOM_VEHICLE &&
-				(m_fHealth < DAMAGE_HEALTH_TO_FLEE_ALWAYS ||
-					bFrightensDriver && m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE)) {
-				switch (GetStatus()) {
-				case STATUS_SIMPLE:
-				case STATUS_PHYSICS:
-					if (pDriver) {
-						SetStatus(STATUS_ABANDONED);
-						pDriver->bFleeAfterExitingCar = true;
-						pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, this);
-					}
-					for (int i = 0; i < m_nNumMaxPassengers; i++) {
-						if (pPassengers[i]) {
-							pPassengers[i]->bFleeAfterExitingCar = true;
-							pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, this);
-						}
-					}
-					break;
-				default:
-					break;
-				}
+				(DoesDriverFlee(this, bFrightensDriver))) {
+				FleeIfDriving(this);
 			}
 			if (oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE) {
 				if (IsCar()) {
-					CAutomobile* pThisCar = (CAutomobile*)this;
-					pThisCar->Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE);
-					pThisCar->m_pSetOnFireEntity = damagedBy;
-					if (damagedBy)
-						damagedBy->RegisterReference((CEntity**)&pThisCar->m_pSetOnFireEntity);
+					SetEngineOnFire(this, damagedBy);
 				}
 			}
 		}
@@ -706,17 +757,14 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			m_fHealth = 0.0f;
 			if (weaponType == WEAPONTYPE_EXPLOSION) {
 				// between 1000 and 3047. Also not very nice: can't be saved by respray or cheat
-				m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
-				m_pBlowUpEntity = damagedBy;
-				if (damagedBy)
-					damagedBy->RegisterReference((CEntity**)&m_pBlowUpEntity);
+				BlowUpLater(this, damagedBy);
 			}
 			else
 				BlowUpCar(damagedBy);
 		}
 	}
 #ifdef FIX_BUGS // removing dumb case when shooting police car in player's own garage gives wanted level
-	if (GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed() && damagedBy != nil && !bHasBeenOwnedByPlayer)
+	if (IsPoliceCarHitByPlayer(this, damagedBy))
 #else
 	if (GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed())
 #endif
@@ -845,6 +893,12 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 	return false;
 }
 
+static bool
+IsBombTicking(CVehicle *vehicle, int prev)
+{
+	return vehicle->IsCar() && ((CAutomobile*)vehicle)->m_bombType == CARBOMB_TIMEDACTIVE && (vehicle->m_nBombTimer & 0xFE00) != (prev & 0xFE00);
+}
+
 void
 CVehicle::ProcessDelayedExplosion(void)
 {
@@ -858,7 +912,7 @@ CVehicle::ProcessDelayedExplosion(void)
 	else
 		m_nBombTimer -= tick;
 
-	if(IsCar() && ((CAutomobile*)this)->m_bombType == CARBOMB_TIMEDACTIVE && (m_nBombTimer & 0xFE00) != (prev & 0xFE00))
+	if(IsBombTicking(this, prev))
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_BOMB_TICK, 0.0f);
 
 	if (m_nBombTimer == 0){
@@ -901,10 +955,16 @@ CVehicle::UsesSiren(uint32 id)
 	}
 }
 
+static bool
+HasNoLoneDriver(CVehicle *vehicle)
+{
+	return !vehicle->pDriver || vehicle->m_nNumPassengers != 0 || vehicle->GetStatus() == STATUS_WRECKED;
+}
+
 bool
 CVehicle::IsVehicleNormal(void)
 {
-	if (!pDriver || m_nNumPassengers != 0 || GetStatus() == STATUS_WRECKED)
+	if (HasNoLoneDriver(this))
 		return false;
 	switch (GetModelIndex()){
 	case MI_FIRETRUCK:
@@ -952,6 +1012,13 @@ CVehicle::IsOnItsSide(void)
 	return true;
 }
 
+static bool
+IsNotDrivingOrDead(CPed *ped)
+{
+	return ped->GetPedState() != PED_DRIVING &&
+		ped->GetPedState() != PED_DEAD;
+}
+
 bool
 CVehicle::CanBeDeleted(void)
 {
@@ -964,8 +1031,7 @@ CVehicle::CanBeDeleted(void)
 		// This looks like it was inlined
 		if(pDriver->CharCreatedBy == MISSION_CHAR)
 			return false;
-		if(pDriver->GetPedState() != PED_DRIVING &&
-		   pDriver->GetPedState() != PED_DEAD)
+		if(IsNotDrivingOrDead(pDriver))
 			return false;
 	}
 
@@ -974,14 +1040,12 @@ CVehicle::CanBeDeleted(void)
 		if(pPassengers[i]){
 			if(pPassengers[i]->CharCreatedBy == MISSION_CHAR)
 				return false;
-			if(pPassengers[i]->GetPedState() != PED_DRIVING &&
-			   pPassengers[i]->GetPedState() != PED_DEAD)
+			if(IsNotDrivingOrDead(pPassengers[i]))
 				return false;
 		}
 		// and then again... probably because something was inlined
 		if(pPassengers[i]){
-			if(pPassengers[i]->GetPedState() != PED_DRIVING &&
-			   pPassengers[i]->GetPedState() != PED_DEAD)
+			if(IsNotDrivingOrDead(pPassengers[i]))
 				return false;
 		}
 	}
@@ -1022,6 +1086,14 @@ CVehicle::CanPedEnterCar(void)
 	return false;
 }
 
+static bool
+IsTurningAtAll(CVehicle *vehicle)
+{
+	return Abs(vehicle->m_vecTurnSpeed.x) >= 0.01f ||
+		Abs(vehicle->m_vecTurnSpeed.y) >= 0.01f ||
+		Abs(vehicle->m_vecTurnSpeed.z) >= 0.01f;
+}
+
 bool
 CVehicle::CanPedExitCar(void)
 {
@@ -1047,9 +1119,7 @@ CVehicle::CanPedExitCar(void)
 		if(m_vecMoveSpeed.MagnitudeSqr() >= 0.005f)
 			return false;
 		// if car is slow enough, check turn speed
-		if(Abs(m_vecTurnSpeed.x) >= 0.01f ||
-		   Abs(m_vecTurnSpeed.y) >= 0.01f ||
-		   Abs(m_vecTurnSpeed.z) >= 0.01f)
+		if(IsTurningAtAll(this))
 			return false;
 		return true;
 	}
@@ -1106,6 +1176,21 @@ CVehicle::SetupPassenger(int n)
 	return pPassengers[n];
 }
 
+static void
+GiveFreebie(CVehicle *veh, CPed *driver)
+{
+	if(veh->GetModelIndex() == MI_AMBULAN)
+		FindPlayerPed()->m_fHealth = Min(FindPlayerPed()->m_fHealth + 20.0f, 100.0f);
+	else if(veh->GetModelIndex() == MI_TAXI)
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
+	else if(veh->GetModelIndex() == MI_POLICE)
+		driver->GiveWeapon(WEAPONTYPE_SHOTGUN, 5);
+	else if(veh->GetModelIndex() == MI_ENFORCER)
+		driver->m_fArmour = Max(driver->m_fArmour, 100.0f);
+	else if(veh->GetModelIndex() == MI_CABBIE || veh->GetModelIndex() == MI_BORGNINE)
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
+}
+
 void
 CVehicle::SetDriver(CPed *driver)
 {
@@ -1113,16 +1198,7 @@ CVehicle::SetDriver(CPed *driver)
 	pDriver->RegisterReference((CEntity**)&pDriver);
 
 	if(bFreebies && driver == FindPlayerPed()){
-		if(GetModelIndex() == MI_AMBULAN)
-			FindPlayerPed()->m_fHealth = Min(FindPlayerPed()->m_fHealth + 20.0f, 100.0f);
-		else if(GetModelIndex() == MI_TAXI)
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
-		else if(GetModelIndex() == MI_POLICE)
-			driver->GiveWeapon(WEAPONTYPE_SHOTGUN, 5);
-		else if(GetModelIndex() == MI_ENFORCER)
-			driver->m_fArmour = Max(driver->m_fArmour, 100.0f);
-		else if(GetModelIndex() == MI_CABBIE || GetModelIndex() == MI_BORGNINE)
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
+		GiveFreebie(this, driver);
 		bFreebies = false;
 	}
 

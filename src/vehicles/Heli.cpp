@@ -112,6 +112,44 @@ static float LongPathZ[7] = { 57.0, 90.0, 105.0, 100.0, 81.0, 79.0, 70.0 };
 
 static int PathPoint;
 
+static void
+AddBombSplash(const CVector &bombPos)
+{
+	int i;
+
+	CVector dir;
+	for(i = 0; i < 16; i++){
+		dir.x = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
+		dir.y = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
+		dir.z = 0.5f;
+		CParticle::AddParticle(PARTICLE_BOAT_SPLASH, bombPos, dir, nil, 0.2f);
+	}
+}
+
+static void
+UpdateHeight(CHeli *heli)
+{
+	if(heli->m_heliStatus == HELI_STATUS_FLY_AWAY)
+		heli->m_fTargetZ = 1000.0f;
+	if((CTimer::GetTimeInMilliseconds() + 800*heli->m_nHeliId) & 0x800)
+		heli->m_fTargetZ += 2.0f;
+	heli->m_fTargetZ += heli->m_nHeliId*5.0f;
+
+	// Find z speed
+	float targetSpeedZ = (heli->m_fTargetZ - heli->GetPosition().z)*0.01f;
+	float speedDiffZ = targetSpeedZ - heli->m_vecMoveSpeed.z;
+	float speedIncZ = CTimer::GetTimeStep()*0.001f;
+	if(heli->m_heliStatus == HELI_STATUS_FLY_AWAY)
+		speedIncZ *= 1.5f;
+	if(Abs(speedDiffZ) < speedIncZ)
+		heli->m_vecMoveSpeed.z = targetSpeedZ;
+	else if(speedDiffZ < 0.0f)
+		heli->m_vecMoveSpeed.z -= speedIncZ;
+	else
+		heli->m_vecMoveSpeed.z += speedIncZ*1.5f;
+	heli->GetMatrix().GetPosition().z += heli->m_vecMoveSpeed.z*CTimer::GetTimeStep();
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -373,25 +411,7 @@ CHeli::ProcessControl(void)
 	GetMatrix().GetPosition().y += m_vecMoveSpeed.y*CTimer::GetTimeStep();
 
 	// Find z target
-	if(m_heliStatus == HELI_STATUS_FLY_AWAY)
-		m_fTargetZ = 1000.0f;
-	if((CTimer::GetTimeInMilliseconds() + 800*m_nHeliId) & 0x800)
-		m_fTargetZ += 2.0f;
-	m_fTargetZ += m_nHeliId*5.0f;
-
-	// Find z speed
-	float targetSpeedZ = (m_fTargetZ - GetPosition().z)*0.01f;
-	float speedDiffZ = targetSpeedZ - m_vecMoveSpeed.z;
-	float speedIncZ = CTimer::GetTimeStep()*0.001f;
-	if(m_heliStatus == HELI_STATUS_FLY_AWAY)
-		speedIncZ *= 1.5f;
-	if(Abs(speedDiffZ) < speedIncZ)
-		m_vecMoveSpeed.z = targetSpeedZ;
-	else if(speedDiffZ < 0.0f)
-		m_vecMoveSpeed.z -= speedIncZ;
-	else
-		m_vecMoveSpeed.z += speedIncZ*1.5f;
-	GetMatrix().GetPosition().z += m_vecMoveSpeed.z*CTimer::GetTimeStep();
+	UpdateHeight(this);
 
 	// Find angular speed
 	float targetAngularSpeed;
@@ -540,13 +560,7 @@ CHeli::ProcessControl(void)
 				CExplosion::AddExplosion(nil, this, EXPLOSION_HELI_BOMB, bombPos, 0);
 			}else{
 				bombPos.z = waterZ;
-				CVector dir;
-				for(i = 0; i < 16; i++){
-					dir.x = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
-					dir.y = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
-					dir.z = 0.5f;
-					CParticle::AddParticle(PARTICLE_BOAT_SPLASH, bombPos, dir, nil, 0.2f);
-				}
+				AddBombSplash(bombPos);
 			}
 		}
 	}
@@ -686,6 +700,17 @@ GetHeliAtomicObjectCB(RwObject *object, void *data)
 	return object;
 }
 
+static void
+SpinFlyingComponent(CObject *obj, int32 component)
+{
+	if(component == HELI_BACKROTOR)
+		obj->m_vecTurnSpeed.x = 0.5f;
+	else if(component == HELI_TOPROTOR || component == HELI_TOPKNOT)
+		obj->m_vecTurnSpeed.z = 0.5f;
+	else
+		obj->m_vecTurnSpeed.y = 0.5f;
+}
+
 CObject*
 CHeli::SpawnFlyingComponent(int32 component)
 {
@@ -744,12 +769,7 @@ CHeli::SpawnFlyingComponent(int32 component)
 
 	obj->m_vecTurnSpeed = m_vecTurnSpeed*2.0f;
 
-	if(component == HELI_BACKROTOR)
-		obj->m_vecTurnSpeed.x = 0.5f;
-	else if(component == HELI_TOPROTOR || component == HELI_TOPKNOT)
-		obj->m_vecTurnSpeed.z = 0.5f;
-	else
-		obj->m_vecTurnSpeed.y = 0.5f;
+	SpinFlyingComponent(obj, component);
 
 	obj->bRenderScorched = true;
 
@@ -784,12 +804,34 @@ CHeli::InitHelis(void)
 #endif
 }
 
+static bool
+IsOutsideMap(const CVector &heliPos)
+{
+	return heliPos.x < -2000.0f || heliPos.x > 2000.0f || heliPos.y < -2000.0f || heliPos.y > 2000.0f;
+}
+
+static int
+FindFreeHeliId()
+{
+	int i;
+	int id = -1;
+	bool found = false;
+	while(!found){
+		id++;
+		found = true;
+		for(i = 0; i < 4; i++)
+			if(CHeli::pHelis[i] && CHeli::pHelis[i]->m_nHeliId == id)
+				found = false;
+	}
+
+	return id;
+}
+
 CHeli*
 CHeli::GenerateHeli(bool catalina)
 {
 	CHeli *heli;
 	CVector heliPos;
-	int i;
 
 #if GTA_VERSION < GTA3_PS2_160
 	if(catalina)
@@ -810,7 +852,7 @@ CHeli::GenerateHeli(bool catalina)
 		float angle = (float)(CGeneral::GetRandomNumber() & 0xFF)/0x100 * 6.28f;
 		heliPos.x += 250.0f*Sin(angle);
 		heliPos.y += 250.0f*Cos(angle);
-		if(heliPos.x < -2000.0f || heliPos.x > 2000.0f || heliPos.y < -2000.0f || heliPos.y > 2000.0f){
+		if(IsOutsideMap(heliPos)){
 			heliPos = FindPlayerCoors();
 			heliPos.x -= 250.0f*Sin(angle);
 			heliPos.y -= 250.0f*Cos(angle);
@@ -824,20 +866,58 @@ CHeli::GenerateHeli(bool catalina)
 	heli->SetStatus(STATUS_ABANDONED);
 	heli->bIsLocked = true;
 
-	int id = -1;
-	bool found = false;
-	while(!found){
-		id++;
-		found = true;
-		for(i = 0; i < 4; i++)
-			if(pHelis[i] && pHelis[i]->m_nHeliId == id)
-				found = false;
-	}
+	int id = FindFreeHeliId();
 	heli->m_nHeliId = id;
 
 	CWorld::Add(heli);
 
 	return heli;
+}
+
+static bool
+HasFlownAway(CHeli *heli)
+{
+	return heli && heli->m_heliStatus == HELI_STATUS_FLY_AWAY && heli->GetPosition().z > 150.0f;
+}
+
+static void
+SendAwayExtraHelis(int numHelisRequired)
+{
+	int i;
+
+	for(i = 0; i < 2; i++)
+		if(CHeli::pHelis[i] && CHeli::pHelis[i]->m_heliStatus != HELI_STATUS_FLY_AWAY){
+			if(numHelisRequired > 0)
+				numHelisRequired--;
+			else
+				CHeli::pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+		}
+}
+
+static void
+SendAwayHelisWhenUnderGround(int i)
+{
+	if(FindPlayerCoors().z < - 2.0f)
+		for(i = 0; i < NUM_HELIS; i++)
+			if(CHeli::pHelis[i] && CHeli::pHelis[i]->m_heliStatus != HELI_STATUS_SHOT_DOWN)
+				CHeli::pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+}
+
+static void
+RemoveShotDownHeli(int &i)
+{
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_SKID_LEFT);
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_SKID_RIGHT);
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_TOPROTOR);
+
+	CDarkel::RegisterCarBlownUpByPlayer(CHeli::pHelis[i]);
+	CWorld::Remove(CHeli::pHelis[i]);
+	delete CHeli::pHelis[i];
+	CHeli::pHelis[i] = nil;
+	if(i != HELI_SCRIPT && i != HELI_CATALINA)
+		CHeli::NumRandomHelis--;
+	if(i == HELI_CATALINA)
+		CHeli::CatalinaHasBeenShotDown = true;
 }
 
 void
@@ -893,7 +973,7 @@ CHeli::UpdateHelis(void)
 
 	// Delete helis that we no longer need
 	for(i = 0; i < NUM_HELIS; i++)
-		if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_FLY_AWAY && pHelis[i]->GetPosition().z > 150.0f){
+		if(HasFlownAway(pHelis[i])){
 			CWorld::Remove(pHelis[i]);
 			delete pHelis[i];
 			pHelis[i] = nil;
@@ -936,18 +1016,7 @@ CHeli::UpdateHelis(void)
 
 			CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
 
-			pHelis[i]->SpawnFlyingComponent(HELI_SKID_LEFT);
-			pHelis[i]->SpawnFlyingComponent(HELI_SKID_RIGHT);
-			pHelis[i]->SpawnFlyingComponent(HELI_TOPROTOR);
-
-			CDarkel::RegisterCarBlownUpByPlayer(pHelis[i]);
-			CWorld::Remove(pHelis[i]);
-			delete pHelis[i];
-			pHelis[i] = nil;
-			if(i != HELI_SCRIPT && i != HELI_CATALINA)
-				NumRandomHelis--;
-			if(i == HELI_CATALINA)
-				CatalinaHasBeenShotDown = true;
+			RemoveShotDownHeli(i);
 
 			CStats::HelisDestroyed++;
 			CStats::PeopleKilledByPlayer += 2;
@@ -976,19 +1045,10 @@ CHeli::UpdateHelis(void)
 	}
 
 	// Find police helis to remove
-	for(i = 0; i < 2; i++)
-		if(pHelis[i] && pHelis[i]->m_heliStatus != HELI_STATUS_FLY_AWAY){
-			if(numHelisRequired > 0)
-				numHelisRequired--;
-			else
-				pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
-		}
+	SendAwayExtraHelis(numHelisRequired);
 
 	// Remove all helis if in a tunnel or under water
-	if(FindPlayerCoors().z < - 2.0f)
-		for(i = 0; i < NUM_HELIS; i++)
-			if(pHelis[i] && pHelis[i]->m_heliStatus != HELI_STATUS_SHOT_DOWN)
-				pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+	SendAwayHelisWhenUnderGround(i);
 }
 
 void
@@ -1000,6 +1060,12 @@ CHeli::SpecialHeliPreRender(void)
 			pHelis[i]->PreRenderAlways();
 }
 
+static bool
+IsHitByRocket(CHeli *heli, CVector *rocketPos)
+{
+	return heli && !heli->bExplosionProof && (*rocketPos - heli->GetPosition()).MagnitudeSqr() < sq(8.0f);
+}
+
 bool
 CHeli::TestRocketCollision(CVector *rocketPos)
 {
@@ -1007,7 +1073,7 @@ CHeli::TestRocketCollision(CVector *rocketPos)
 	bool hit = false;
 
 	for(i = 0; i < NUM_HELIS; i++){
-		if(pHelis[i] && !pHelis[i]->bExplosionProof && (*rocketPos - pHelis[i]->GetPosition()).MagnitudeSqr() < sq(8.0f)){
+		if(IsHitByRocket(pHelis[i], rocketPos)){
 			pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? 0.05f : -0.05f;
 			pHelis[i]->m_heliStatus = HELI_STATUS_SHOT_DOWN;
 			pHelis[i]->m_nExplosionTimer = CTimer::GetTimeInMilliseconds() + 10000;
@@ -1017,6 +1083,19 @@ CHeli::TestRocketCollision(CVector *rocketPos)
 	return hit;
 }
 
+static bool
+IsHitByBullet(CHeli *heli, CVector *line0, CVector *line1)
+{
+	return heli && !heli->bBulletProof && CCollision::DistToLine(line0, line1, &heli->GetPosition()) < 5.0f;
+}
+
+static bool
+IsShotDown(CHeli *heli)
+{
+	return heli->m_heliType == HELI_CATALINA && heli->m_nBulletDamage > 400 ||
+		heli->m_heliType != HELI_CATALINA && heli->m_nBulletDamage > 700;
+}
+
 bool
 CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, int32 damage)
 {
@@ -1024,7 +1103,7 @@ CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, i
 	bool hit = false;
 
 	for(i = 0; i < NUM_HELIS; i++)
-		if(pHelis[i] && !pHelis[i]->bBulletProof && CCollision::DistToLine(line0, line1, &pHelis[i]->GetPosition()) < 5.0f){
+		if(IsHitByBullet(pHelis[i], line0, line1)){
 			// Find bullet position
 			float distToHeli = (pHelis[i]->GetPosition() - *line0).Magnitude();
 			CVector line = (*line1 - *line0);
@@ -1033,8 +1112,7 @@ CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, i
 
 			pHelis[i]->m_nBulletDamage += damage;
 
-			if(pHelis[i]->m_heliType == HELI_CATALINA && pHelis[i]->m_nBulletDamage > 400 ||
-			   pHelis[i]->m_heliType != HELI_CATALINA && pHelis[i]->m_nBulletDamage > 700){
+			if(IsShotDown(pHelis[i])){
 				pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? 0.05f : -0.05f;
 				pHelis[i]->m_heliStatus = HELI_STATUS_SHOT_DOWN;
 				pHelis[i]->m_nExplosionTimer = CTimer::GetTimeInMilliseconds() + 10000;

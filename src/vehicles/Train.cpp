@@ -80,6 +80,31 @@ CTrain::SetModelIndex(uint32 id)
 	CClumpModelInfo::FillFrameArray(GetClump(), m_aTrainNodes);
 }
 
+static void
+UpdateTrainStatus(CTrain *train, float speed)
+{
+	if(speed > 0.001f){
+		train->SetStatus(STATUS_TRAIN_MOVING);
+		train->m_bTrainStopping = false;
+		train->m_bProcessDoor = true;
+	}else{
+		train->SetStatus(STATUS_TRAIN_NOT_MOVING);
+		train->m_bTrainStopping = true;
+	}
+}
+
+static void
+CloseDoorsSlowly(CTrain *train)
+{
+	if(CTimer::GetTimeInMilliseconds() < train->m_nDoorTimer){
+		train->OpenTrainDoor((train->m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
+	}else{
+		train->OpenTrainDoor(0.0f);
+		train->m_nDoorState = TRAIN_DOOR_CLOSED;
+		train->m_bProcessDoor = false;
+	}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -183,14 +208,7 @@ CTrain::ProcessControl(void)
 	m_fSpeed = engineTrackSpeed[m_nWagonGroup]/60.0f;
 	m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 
-	if(engineTrackSpeed[m_nWagonGroup] > 0.001f){
-		SetStatus(STATUS_TRAIN_MOVING);
-		m_bTrainStopping = false;
-		m_bProcessDoor = true;
-	}else{
-		SetStatus(STATUS_TRAIN_NOT_MOVING);
-		m_bTrainStopping = true;
-	}
+	UpdateTrainStatus(this, engineTrackSpeed[m_nWagonGroup]);
 
 	m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
 
@@ -226,13 +244,7 @@ CTrain::ProcessControl(void)
 			break;
 
 		case TRAIN_DOOR_CLOSING:
-			if(CTimer::GetTimeInMilliseconds() < m_nDoorTimer){
-				OpenTrainDoor((m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
-			}else{
-				OpenTrainDoor(0.0f);
-				m_nDoorState = TRAIN_DOOR_CLOSED;
-				m_bProcessDoor = false;
-			}
+			CloseDoorsSlowly(this);
 			break;
 		}
 
@@ -370,11 +382,17 @@ CTrain::TrainHitStuff(CPtrList &list)
 	}
 }
 
+static bool
+IsFreeEntryPosition(CTrain *train, int i)
+{
+	return (i == TRAIN_POS_LEFT_ENTRY || i == TRAIN_POS_MID_ENTRY || i == TRAIN_POS_RIGHT_ENTRY) && train->pPassengers[i] == nil;
+}
+
 void
 CTrain::AddPassenger(CPed *ped)
 {
 	int i = ped->m_vehDoor;
-	if((i == TRAIN_POS_LEFT_ENTRY || i == TRAIN_POS_MID_ENTRY || i == TRAIN_POS_RIGHT_ENTRY) && pPassengers[i] == nil){
+	if(IsFreeEntryPosition(this, i)){
 		pPassengers[i] = ped;
 		m_nNumPassengers++;
 	}else{
@@ -418,10 +436,25 @@ CTrain::OpenTrainDoor(float ratio)
 
 
 
+static void
+StoreStationCoors()
+{
+	int i, j;
+
+	for(i = 0; i < 3; i++){
+		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
+		CTrain::aStationCoors[i] = pTrackNodes[j].p;
+	}
+	for(i = 0; i < 4; i++){
+		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
+		CTrain::aStationCoors_S[i] = pTrackNodes_S[j].p;
+	}
+}
+
 void
 CTrain::InitTrains(void)
 {
-	int i, j;
+	int i;
 	CTrain *train;
 
 	// El train
@@ -479,14 +512,7 @@ CTrain::InitTrains(void)
 	}
 
 	// This code is actually useless, it seems it was used for announcements once
-	for(i = 0; i < 3; i++){
-		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
-		aStationCoors[i] = pTrackNodes[j].p;
-	}
-	for(i = 0; i < 4; i++){
-		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
-		aStationCoors_S[i] = pTrackNodes_S[j].p;
-	}
+	StoreStationCoors();
 }
 
 void
@@ -669,6 +695,32 @@ ProcessTrainAnnouncements(void)
 	}
 }
 
+static bool
+IsCameraNearElTrain()
+{
+	return TheCamera.GetPosition().x > 200.0f && TheCamera.GetPosition().x < 1600.0f &&
+		TheCamera.GetPosition().y > -1000.0f && TheCamera.GetPosition().y < 500.0f;
+}
+
+static void
+MoveElTrain(int i, int j, float deltaT)
+{
+	switch(aLineBits[j].type){
+	case 0:	// standing still
+		EngineTrackPosition[i] = aLineBits[j].position;
+		EngineTrackSpeed[i] = 0.0f;
+		break;
+	case 1:	// moving with constant speed
+		EngineTrackPosition[i] = aLineBits[j].position + aLineBits[j].speed*deltaT;
+		EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000) * aLineBits[j].speed;
+		break;
+	case 2:	// accelerating/braking
+		EngineTrackPosition[i] = aLineBits[j].position + (aLineBits[j].speed + aLineBits[j].acceleration*deltaT)*deltaT;
+		EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000)*aLineBits[j].speed + 2.0f*aLineBits[j].acceleration*deltaT;
+		break;
+	}
+}
+
 void
 CTrain::UpdateTrains(void)
 {
@@ -676,8 +728,7 @@ CTrain::UpdateTrains(void)
 	uint32 time;
 	float t, deltaT;
 
-	if(TheCamera.GetPosition().x > 200.0f && TheCamera.GetPosition().x < 1600.0f &&
-	   TheCamera.GetPosition().y > -1000.0f && TheCamera.GetPosition().y < 500.0f){
+	if(IsCameraNearElTrain()){
 		// Update El-Train
 
 		time = CTimer::GetTimeInMilliseconds();
@@ -687,20 +738,7 @@ CTrain::UpdateTrains(void)
 			for(j = 0; t > aLineBits[j+1].time; j++);
 
 			deltaT = t - aLineBits[j].time;
-			switch(aLineBits[j].type){
-			case 0:	// standing still
-				EngineTrackPosition[i] = aLineBits[j].position;
-				EngineTrackSpeed[i] = 0.0f;
-				break;
-			case 1:	// moving with constant speed
-				EngineTrackPosition[i] = aLineBits[j].position + aLineBits[j].speed*deltaT;
-				EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000) * aLineBits[j].speed;
-				break;
-			case 2:	// accelerating/braking
-				EngineTrackPosition[i] = aLineBits[j].position + (aLineBits[j].speed + aLineBits[j].acceleration*deltaT)*deltaT;
-				EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000)*aLineBits[j].speed + 2.0f*aLineBits[j].acceleration*deltaT;
-				break;
-			}
+			MoveElTrain(i, j, deltaT);
 
 			// time offset for each train
 			time += 0x20000/2;

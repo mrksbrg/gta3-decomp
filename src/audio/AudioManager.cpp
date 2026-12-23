@@ -196,10 +196,16 @@ cAudioManager::CreateEntity(eAudioType type, void *entity)
 	return AEHANDLE_ERROR_NOFREESLOT;
 }
 
+static bool8
+IsEntityUsed(cAudioManager *manager, int32 id)
+{
+	return manager->m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && manager->m_asAudioEntities[id].m_bIsUsed;
+}
+
 void
 cAudioManager::DestroyEntity(int32 id)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed) {
+	if (IsEntityUsed(this, id)) {
 		m_asAudioEntities[id].m_bIsUsed = FALSE;
 		for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
 			if (id == m_aAudioEntityOrderList[i]) {
@@ -215,7 +221,7 @@ cAudioManager::DestroyEntity(int32 id)
 bool8
 cAudioManager::GetEntityStatus(int32 id)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+	if (IsEntityUsed(this, id))
 		return m_asAudioEntities[id].m_bStatus;
 	return FALSE;
 }
@@ -223,7 +229,7 @@ cAudioManager::GetEntityStatus(int32 id)
 void
 cAudioManager::SetEntityStatus(int32 id, bool8 status)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+	if (IsEntityUsed(this, id))
 		m_asAudioEntities[id].m_bStatus = status;
 }
 
@@ -512,6 +518,20 @@ cAudioManager::IsAudioInitialised()
 
 #endif // GTA_PC
 
+static void
+ClearOtherQueue(cAudioManager *manager)
+{
+	if (manager->m_nActiveQueue) {
+		manager->m_nActiveQueue = 0;
+		manager->ClearRequestedQueue();
+		manager->m_nActiveQueue = 1;
+	} else {
+		manager->m_nActiveQueue = 1;
+		manager->ClearRequestedQueue();
+		manager->m_nActiveQueue = 0;
+	}
+}
+
 void
 cAudioManager::ServiceSoundEffects()
 {
@@ -529,15 +549,7 @@ cAudioManager::ServiceSoundEffects()
 #endif
 
 		ClearRequestedQueue();
-		if (m_nActiveQueue) {
-			m_nActiveQueue = 0;
-			ClearRequestedQueue();
-			m_nActiveQueue = 1;
-		} else {
-			m_nActiveQueue = 1;
-			ClearRequestedQueue();
-			m_nActiveQueue = 0;
-		}
+		ClearOtherQueue(this);
 		ClearActiveSamples();
 	}
 	m_nActiveQueue = m_nActiveQueue == 1 ? 0 : 1;
@@ -758,17 +770,34 @@ cAudioManager::AddDetailsToRequestedOrderList(uint8 sample)
 }
 
 #ifdef AUDIO_REFLECTIONS
+static bool
+IsReflectionHeard(float reflectionDistance, float maxDistance)
+{
+	return reflectionDistance > 0.0f && reflectionDistance < 100.0f && reflectionDistance < maxDistance;
+}
+
+static void
+LowerFrequency(cAudioManager *manager)
+{
+	int32 noise;
+
+	noise = manager->RandomDisplacement(manager->m_sQueueSample.m_nFrequency >> 5);
+	if (noise > 0)
+		manager->m_sQueueSample.m_nFrequency -= noise;
+	else
+		manager->m_sQueueSample.m_nFrequency += noise;
+}
+
 void
 cAudioManager::AddReflectionsToRequestedQueue()
 {
 	float reflectionDistance;
-	int32 noise;
 	uint32 oldCounter = m_sQueueSample.m_nCounter;
 	uint8 emittingVolume = (m_sQueueSample.m_nVolume >> 1) + (m_sQueueSample.m_nVolume >> 3);
 
 	for (uint32 i = 0; i < ARRAY_SIZE(m_afReflectionsDistances); i++) {
 		reflectionDistance = m_afReflectionsDistances[i];
-		if (reflectionDistance > 0.0f && reflectionDistance < 100.0f && reflectionDistance < m_sQueueSample.m_MaxDistance) {
+		if (IsReflectionHeard(reflectionDistance, m_sQueueSample.m_MaxDistance)) {
 			m_sQueueSample.m_nReflectionDelay = (reflectionDistance * 500.0f / 1029.0f);
 			if (m_sQueueSample.m_nReflectionDelay > 5) {
 				m_sQueueSample.m_fDistance = m_afReflectionsDistances[i];
@@ -777,11 +806,7 @@ cAudioManager::AddReflectionsToRequestedQueue()
 				if (m_sQueueSample.m_nVolume > emittingVolume >> 4) {
 					m_sQueueSample.m_nCounter = oldCounter + ((i + 1) << 8);
 					if (m_sQueueSample.m_nLoopCount > 0) {
-						noise = RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-						if (noise > 0)
-							m_sQueueSample.m_nFrequency -= noise;
-						else
-							m_sQueueSample.m_nFrequency += noise;
+						LowerFrequency(this);
 					}
 					m_sQueueSample.m_nPriority += 20;
 					m_sQueueSample.m_vecPos = m_avecReflectionsPos[i];
@@ -969,6 +994,43 @@ cAudioManager::AddReleasingSounds()
 	}
 }
 
+static bool
+IsSameSample(const tSound &sample, const tSound &active)
+{
+	return sample.m_nEntityIndex == active.m_nEntityIndex && sample.m_nCounter == active.m_nCounter &&
+		sample.m_nSampleIndex == active.m_nSampleIndex;
+}
+
+static void
+StopUnusedChannels(cAudioManager *manager)
+{
+	for (uint8 i = 0; i < manager->m_nActiveSamples; i++) {
+		if (manager->m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && !manager->m_asActiveSamples[i].m_bIsBeingPlayed) {
+			SampleManager.StopChannel(i);
+			manager->m_asActiveSamples[i].m_nSampleIndex = NO_SAMPLE;
+			manager->m_asActiveSamples[i].m_nEntityIndex = AEHANDLE_NONE;
+		}
+	}
+}
+
+static void
+MarkAsFinished(tSound &sample, tSound &active)
+{
+	sample.m_bIsPlayingFinished = TRUE;
+	active.m_bIsPlayingFinished = TRUE;
+	active.m_nSampleIndex = NO_SAMPLE;
+	active.m_nEntityIndex = AEHANDLE_NONE;
+}
+
+static void
+ClearPlayedFlags(cAudioManager *manager)
+{
+	for (uint8 i = 0; i < manager->m_nActiveSamples; i++) {
+		manager->m_aRequestedQueue[manager->m_nActiveQueue][i].m_bIsBeingPlayed = FALSE;
+		manager->m_asActiveSamples[i].m_bIsBeingPlayed = FALSE;
+	}
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -1000,17 +1062,13 @@ cAudioManager::ProcessActiveQueues()
 	float timeScale = m_bIsPaused ? 1.0f : CTimer::GetTimeScale();
 #endif
 
-	for (uint8 i = 0; i < m_nActiveSamples; i++) {
-		m_aRequestedQueue[m_nActiveQueue][i].m_bIsBeingPlayed = FALSE;
-		m_asActiveSamples[i].m_bIsBeingPlayed = FALSE;
-	}
+	ClearPlayedFlags(this);
 
 	for (uint8 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
 		if (sample.m_nSampleIndex != NO_SAMPLE) {
 			for (uint8 j = 0; j < m_nActiveSamples; j++) {
-				if (sample.m_nEntityIndex == m_asActiveSamples[j].m_nEntityIndex && sample.m_nCounter == m_asActiveSamples[j].m_nCounter &&
-				    sample.m_nSampleIndex == m_asActiveSamples[j].m_nSampleIndex) {
+				if (IsSameSample(sample, m_asActiveSamples[j])) {
 					if (sample.m_nLoopCount > 0) {
 #if GTA_VERSION >= GTA3_PC_10
 						if (m_FrameCounter & 1)
@@ -1025,10 +1083,7 @@ cAudioManager::ProcessActiveQueues()
 							m_asActiveSamples[j].unk = m_nTimeSpent * SampleManager.GetSampleLength(m_asActiveSamples[j].m_nSampleIndex) / m_asActiveSamples[j].m_nFrequency;
 						else {
 #endif
-							sample.m_bIsPlayingFinished = TRUE;
-							m_asActiveSamples[j].m_bIsPlayingFinished = TRUE;
-							m_asActiveSamples[j].m_nSampleIndex = NO_SAMPLE;
-							m_asActiveSamples[j].m_nEntityIndex = AEHANDLE_NONE;
+							MarkAsFinished(sample, m_asActiveSamples[j]);
 							continue;
 						}
 					}
@@ -1095,13 +1150,7 @@ cAudioManager::ProcessActiveQueues()
 			}
 		}
 	}
-	for (uint8 i = 0; i < m_nActiveSamples; i++) {
-		if (m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && !m_asActiveSamples[i].m_bIsBeingPlayed) {
-			SampleManager.StopChannel(i);
-			m_asActiveSamples[i].m_nSampleIndex = NO_SAMPLE;
-			m_asActiveSamples[i].m_nEntityIndex = AEHANDLE_NONE;
-		}
-	}
+	StopUnusedChannels(this);
 	for (uint8 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
 		if (!sample.m_bIsBeingPlayed && !sample.m_bIsPlayingFinished && m_asAudioEntities[sample.m_nEntityIndex].m_bIsUsed && sample.m_nSampleIndex < NO_SAMPLE) {
