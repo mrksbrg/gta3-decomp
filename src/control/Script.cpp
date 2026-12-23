@@ -293,6 +293,16 @@ ClearBuildingSwapsAndInvisibilitySettings(void)
 		CTheScripts::InvisibilitySettingArray[i] = nil;
 }
 
+static void
+ClearUsedObjects(void)
+{
+	for (int i = 0; i < MAX_NUM_USED_OBJECTS; i++){
+		memset(&CTheScripts::UsedObjectArray[i].name, 0, sizeof(CTheScripts::UsedObjectArray[i].name));
+		CTheScripts::UsedObjectArray[i].index = 0;
+	}
+	CTheScripts::NumberOfUsedObjects = 0;
+}
+
 void CTheScripts::Init()
 {
 	for (int i = 0; i < SIZE_SCRIPT_SPACE; i++)
@@ -325,11 +335,7 @@ void CTheScripts::Init()
 	OnAMissionFlag = 0;
 	ClearContactsAndCollectives();
 	LastRandomPedId = -1;
-	for (int i = 0; i < MAX_NUM_USED_OBJECTS; i++){
-		memset(&UsedObjectArray[i].name, 0, sizeof(UsedObjectArray[i].name));
-		UsedObjectArray[i].index = 0;
-	}
-	NumberOfUsedObjects = 0;
+	ClearUsedObjects();
 	ReadObjectNamesFromScript();
 	UpdateObjectIndices();
 	bAlreadyRunningAMissionScript = false;
