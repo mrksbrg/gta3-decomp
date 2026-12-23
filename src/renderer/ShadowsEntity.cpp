@@ -394,6 +394,20 @@ StorePlayerPedShadows(void)
 	}
 }
 
+static void
+StorePlayerCarShadows(CVehicle *pCar)
+{
+	for ( int32 i = 0; i < CPointLights::NumLights; i++ )
+	{
+		if (  CPointLights::aLights[i].type == CPointLights::LIGHT_POINT
+			&& CPointLights::aLights[i].castExtraShadows
+			&& IsPointLightLit(i) )
+		{
+			StorePlayerCarShadowFromLight(pCar, i);
+		}
+	}
+}
+
 void
 CShadows::RenderExtraPlayerShadows(void)
 {
@@ -414,15 +428,7 @@ CShadows::RenderExtraPlayerShadows(void)
 	{
 		if ( pCar->GetModelIndex() != MI_RCBANDIT )
 		{
-			for ( int32 i = 0; i < CPointLights::NumLights; i++ )
-			{
-				if (  CPointLights::aLights[i].type == CPointLights::LIGHT_POINT
-					&& CPointLights::aLights[i].castExtraShadows
-					&& IsPointLightLit(i) )
-				{
-					StorePlayerCarShadowFromLight(pCar, i);
-				}
-			}
+			StorePlayerCarShadows(pCar);
 		}
 	}
 }
