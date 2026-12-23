@@ -388,14 +388,20 @@ IsPoliceCarNear(CVehicle *vehicle, const CVector &posn, float radius)
 	       (posn - vehicle->GetPosition()).Magnitude() < radius;
 }
 
+static bool
+IsCopNear(CPed *ped, const CVector &posn, float radius)
+{
+	return ped &&
+		IsPolicePedModel(ped->GetModelIndex()) &&
+		(posn - ped->GetPosition()).Magnitude() < radius;
+}
+
 static int
 AddIfCopNear(int i, const CVector &posn, float radius, int numPolice)
 {
 	CPed *ped;
 	ped = CPools::GetPedPool()->GetSlot(i);
-	if(ped &&
-	   IsPolicePedModel(ped->GetModelIndex()) &&
-	   (posn - ped->GetPosition()).Magnitude() < radius)
+	if(IsCopNear(ped, posn, radius))
 		numPolice++;
 	return numPolice;
 }
