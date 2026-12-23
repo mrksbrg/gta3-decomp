@@ -128,6 +128,21 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 	return AddObject(type, pos, target, size, 0, color, remove);
 }
 
+static void
+SetLifeTime(uint32 lifeTime, uint8 remove, CParticleObject *pobj)
+{
+	pobj->m_nFrameCounter    = 0;
+
+	pobj->m_bRemove          = remove;
+
+	pobj->m_pParticle        = NULL;
+
+	if ( lifeTime != 0 )
+		pobj->m_nRemoveTimer = CTimer::GetTimeInMilliseconds() + lifeTime;
+	else
+		pobj->m_nRemoveTimer = 0;
+}
+
 CParticleObject *
 CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
 {
@@ -152,16 +167,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 	pobj->m_nNumEffectCycles = 1;
 	pobj->m_nSkipFrames      = 1;
 	pobj->m_nCreationChance  = 0;
-	pobj->m_nFrameCounter    = 0;
-	
-	pobj->m_bRemove          = remove;
-	
-	pobj->m_pParticle        = NULL;
-	
-	if ( lifeTime != 0 )
-		pobj->m_nRemoveTimer = CTimer::GetTimeInMilliseconds() + lifeTime;
-	else
-		pobj->m_nRemoveTimer = 0;
+	SetLifeTime(lifeTime, remove, pobj);
 	
 	if ( color.alpha != 0 )
 		pobj->m_Color = color;
