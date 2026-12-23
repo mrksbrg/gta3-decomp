@@ -7075,17 +7075,18 @@ CPed::LookForSexyPeds(void)
 		return;
 
 	for (int i = 0; i < m_numNearPeds; i++) {
-		if (CanSeeEntity(m_nearPeds[i])) {
-			if ((GetPosition() - m_nearPeds[i]->GetPosition()).Magnitude() < 10.0f) {
-				CPed *nearPed = m_nearPeds[i];
-				if (IsSexierFemale(this, nearPed)) {
+		if (!CanSeeEntity(m_nearPeds[i]))
+			continue;
+		if (!((GetPosition() - m_nearPeds[i]->GetPosition()).Magnitude() < 10.0f))
+			continue;
 
-					SetLookFlag(nearPed, true);
-					m_lookTimer = CTimer::GetTimeInMilliseconds() + 4000;
-					Say(SOUND_PED_CHAT_SEXY);
-					return;
-				}
-			}
+		CPed *nearPed = m_nearPeds[i];
+		if (IsSexierFemale(this, nearPed)) {
+
+			SetLookFlag(nearPed, true);
+			m_lookTimer = CTimer::GetTimeInMilliseconds() + 4000;
+			Say(SOUND_PED_CHAT_SEXY);
+			return;
 		}
 	}
 	m_lookTimer = CTimer::GetTimeInMilliseconds() + 10000;
