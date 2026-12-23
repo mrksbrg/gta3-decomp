@@ -110,6 +110,12 @@ IsInRange(float value, float min, float max)
 	return value >= min && value <= max;
 }
 
+static bool
+CanClearCar(CVehicle *pVehicle)
+{
+	return !pVehicle->bIsLocked && pVehicle->CanBeDeleted();
+}
+
 void
 CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, float z2)
 {
@@ -119,7 +125,7 @@ CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		if(pVehicle) {
 			const CVector &position = pVehicle->GetPosition();
 			if(IsInRange(position.x, x1, x2) && IsInRange(position.y, y1, y2) &&
-			   IsInRange(position.z, z1, z2) && !pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
+			   IsInRange(position.z, z1, z2) && CanClearCar(pVehicle)) {
 				if(pVehicle->pDriver) {
 					CPopulation::RemovePed(pVehicle->pDriver);
 					pVehicle->pDriver = nil;
