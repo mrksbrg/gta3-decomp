@@ -31,6 +31,21 @@
 #include "Zones.h"
 #include "Wanted.h"
 
+static CEntity *
+FindClosestEntity(float radius, int16 total, CEntity **apEntities, const CVector &pos)
+{
+	CEntity* pClosestEntity = nil;
+	float min_dist = 2.0f * radius;
+	for (int i = 0; i < total; i++) {
+		float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
+		if (dist < min_dist) {
+			min_dist = dist;
+			pClosestEntity = apEntities[i];
+		}
+	}
+	return pClosestEntity;
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -466,15 +481,7 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 			CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, radius, true, &total, 16, apEntities);
 		if (total == 0)
 			CWorld::FindObjectsOfTypeInRangeSectorList(mi1, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, radius, true, &total, 16, apEntities);
-		CEntity* pClosestEntity = nil;
-		float min_dist = 2.0f * radius;
-		for (int i = 0; i < total; i++) {
-			float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
-			if (dist < min_dist) {
-				min_dist = dist;
-				pClosestEntity = apEntities[i];
-			}
-		}
+		CEntity *pClosestEntity = FindClosestEntity(radius, total, apEntities, pos);
 		if (!pClosestEntity) {
 			printf("Failed to find building\n");
 			return 0;
