@@ -715,6 +715,20 @@ FindCamDistForAlpha(float Alpha)
 	return CamDist;
 }
 
+static void
+TurnToRequestedBeta(CCam *cam, float TargetOrientation, bool OnTrain)
+{
+	if(TheCamera.m_bUseTransitionBeta)
+		cam->Beta = CGeneral::GetATanOfXY(-Cos(cam->m_fTransitionBeta), -Sin(cam->m_fTransitionBeta));
+
+	if(TheCamera.m_bCamDirectlyBehind)
+		cam->Beta = TheCamera.m_PedOrientForBehindOrInFront;
+	if(TheCamera.m_bCamDirectlyInFront)
+		cam->Beta = TheCamera.m_PedOrientForBehindOrInFront + PI;
+	if(OnTrain)
+		cam->Beta = TargetOrientation;
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -775,15 +789,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	// SA code
 	CamDist = FindCamDistForAlpha(Alpha);
 
-	if(TheCamera.m_bUseTransitionBeta)
-		Beta = CGeneral::GetATanOfXY(-Cos(m_fTransitionBeta), -Sin(m_fTransitionBeta));
-
-	if(TheCamera.m_bCamDirectlyBehind)
-		Beta = TheCamera.m_PedOrientForBehindOrInFront;
-	if(TheCamera.m_bCamDirectlyInFront)
-		Beta = TheCamera.m_PedOrientForBehindOrInFront + PI;
-	if(OnTrain)
-		Beta = TargetOrientation;
+	TurnToRequestedBeta(this, TargetOrientation, OnTrain);
 
 	Front.x = Cos(Alpha) * Cos(Beta);
 	Front.y = Cos(Alpha) * Sin(Beta);
