@@ -158,13 +158,19 @@ IsPlayerInTrain(void)
 	return StandingInTrain;
 }
 
+static void
+KeepNearClipFromWall(CCam *cam)
+{
+	if(cam->m_fCloseInPedHeightOffset > 0.0f)
+		RwCameraSetNearClipPlane(Scene.camera, 0.7f);
+}
+
 static float
 TurnFromBuildingAtSide(CCam *cam, float AngleToGoTo, float LateralLeft, float LateralRight)
 {
 	if(LateralLeft == 0.0f && LateralRight != 0.0f){
 		AngleToGoTo += LateralRight;
-		if(cam->m_fCloseInPedHeightOffset > 0.0f)
-			RwCameraSetNearClipPlane(Scene.camera, 0.7f);
+		KeepNearClipFromWall(cam);
 	}else if(LateralLeft != 0.0f && LateralRight == 0.0f){
 		AngleToGoTo += LateralLeft;
 		if(cam->m_fCloseInPedHeightOffset > 0.0f)
@@ -303,6 +309,197 @@ ResetRealGroundDist(CCam *cam)
 	}
 }
 
+static void
+PlaceCamInTrain(CCam *cam, const CVector &TargetCoors, float TargetOrientation, float RotDistance)
+{
+	cam->Beta = TargetOrientation + PI;
+	cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
+	cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+	cam->m_fDimensionOfHighestNearCar = 0.0f;
+	cam->m_fCamBufferedHeight = 0.0f;
+	cam->m_fCamBufferedHeightSpeed = 0.0f;
+}
+
+static void
+ApplyPedZoom(CCam *cam, const CVector &TargetCoors)
+{
+	// Apply zoom now
+	// m_fPedZoomValueSmooth makes the cam go down the further out it is
+	//  0.25 ->  0.20 for nearest dist
+	//  1.50 -> -0.05 for mid dist
+	//  2.90 -> -0.33 for far dist
+	cam->Source.z += (2.5f - TheCamera.m_fPedZoomValueSmooth)*0.2f - 0.25f;
+	// Zoom out camera
+	cam->Front = TargetCoors - cam->Source;
+	cam->Front.Normalise();
+	cam->Source -= cam->Front * TheCamera.m_fPedZoomValueSmooth;
+	// and then we move up again
+	//  -0.375
+	//   0.25
+	//   0.95
+	cam->Source.z += (TheCamera.m_fPedZoomValueSmooth - 1.0f)*0.5f + cam->m_fCloseInPedHeightOffset;
+}
+
+static void
+TurnFurther(float &AngleToGoTo, float AngleToGoToSpeed)
+{
+	if(AngleToGoTo < 0.0f)
+		AngleToGoTo -= AngleToGoToSpeed;
+	else
+		AngleToGoTo += AngleToGoToSpeed;
+}
+
+static void
+TurnToClearSide(float &AngleToGoTo, float LateralLeft, float LateralRight)
+{
+	if(LateralLeft == 0.0f && LateralRight != 0.0f)
+		AngleToGoTo += LateralRight;
+	else if(LateralLeft != 0.0f && LateralRight == 0.0f)
+		AngleToGoTo += LateralLeft;
+}
+
+static void
+FinishFollowPed(CCam *cam, bool GoingBehind, CVector &TargetCoors)
+{
+	cam->Source.z += cam->m_fCamBufferedHeight;
+
+
+	// Clip Source if necessary
+
+	bool ClipSource = cam->m_fCloseInPedHeightOffset > 0.00001f && cam->m_fCamBufferedHeight > 0.001f;
+	if(ShouldClipSource(cam, GoingBehind, ClipSource)){
+		CColPoint colpoint;
+		CEntity *entity;
+		if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colpoint, entity, true, false, false, true, false, true, true)){
+			cam->Source = colpoint.point;
+			if((TargetCoors - cam->Source).Magnitude2D() < 1.0f)
+				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+		}
+	}
+
+	TargetCoors.z += Min(1.0f, cam->m_fCamBufferedHeight/2.0f);
+	cam->m_cvecTargetCoorsForFudgeInter = TargetCoors;
+
+	cam->Front = TargetCoors - cam->Source;
+	cam->m_fRealGroundDist = cam->Front.Magnitude2D();
+	cam->m_fMinDistAwayFromCamWhenInterPolating = cam->m_fRealGroundDist;	
+	cam->Front.Normalise();
+	cam->GetVectorsReadyForRW();
+	TheCamera.m_bCamDirectlyBehind = false;
+	TheCamera.m_bCamDirectlyInFront = false;
+}
+
+static bool
+SetBetaForDirectView(CCam *cam, float TargetOrientation)
+{
+	bool StandingInTrain;
+	if(TheCamera.m_bCamDirectlyBehind){
+		 cam->m_bCollisionChecksOn = true;
+		 cam->Beta = TargetOrientation + PI;
+	}
+
+	StandingInTrain = IsPlayerInTrain();
+
+	if(TheCamera.m_bCamDirectlyInFront){
+		 cam->m_bCollisionChecksOn = true;
+		 cam->Beta = TargetOrientation;
+	}
+
+	cam->Beta = WrapPedAngle(cam->Beta);
+
+	// BUG? is this ever used?
+	// The values seem to be roughly m_fPedZoomValueSmooth + 1.85
+	ResetRealGroundDist(cam);
+	return StandingInTrain;
+}
+
+static void
+SetSourceForDirectView(CCam *cam, float RotDistance, const CVector &TargetCoors, float TargetOrientation)
+{
+	if(TheCamera.m_bCamDirectlyBehind){
+		cam->Beta = TargetOrientation + PI;
+		cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
+		cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+	}
+	if(TheCamera.m_bCamDirectlyInFront){
+		cam->Beta = TargetOrientation;
+		cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
+		cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+	}
+}
+
+static void
+SetOffsetsInTheOpen(float &AngleToGoToSpeed, float &CenterDist, float &LateralDist)
+{
+	LateralDist = 0.8f;
+	CenterDist = 1.35f;
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_1 || TheCamera.PedZoomIndicator == CAM_ZOOM_TOPDOWN){
+		LateralDist = 1.25f;
+		CenterDist = 1.6f;
+	}
+	AngleToGoToSpeed = 0.43254671f;
+}
+
+static void
+FindIdealSource(CCam *cam, const float GroundDist, CVector &IdealSource, CVector &TargetCoors)
+{
+	IdealSource = cam->Source;
+	TargetCoors.z += cam->m_fSyphonModeTargetZOffSet;
+
+	TargetCoors = cam->DoAverageOnVector(TargetCoors);
+	TargetCoors.z += cam->m_fRoadOffSet;
+
+	IdealSource = FindSourceAtGroundDist(IdealSource, TargetCoors, GroundDist);
+
+	FindPedBeta(cam, TargetCoors, GroundDist, IdealSource);
+}
+
+static void
+StopRotatingWhenMoving(CCam *cam, bool Obscured, bool Shooting)
+{
+	int MoveState = ((CPed*)cam->CamTargetEntity)->m_nMoveState;
+	if(IsPedMovingFreely(MoveState, Obscured, Shooting)){
+		cam->Rotating = false;
+		cam->BetaSpeed = 0.0f;
+	}
+}
+
+static void
+SetOffsetsWithPedClose(float &BetaOffsetAvoidBuildings, float &BetaOffsetGoingBehind, float &CenterDist, float &LateralDist)
+{
+	LateralDist = 0.55f;
+	CenterDist = 1.25f;
+	BetaOffsetAvoidBuildings = 0.9f;	// ~50 deg
+	BetaOffsetGoingBehind = 0.9f;
+}
+
+static void
+ClearBetaFlags(CCam *cam)
+{
+	cam->m_bFixingBeta = false;
+	cam->bBelowMinDist = false;
+	cam->bBehindPlayerDesired = false;
+}
+
+static float
+TurnBetaBehindPlayer(CCam *cam, CVector &TargetCoors, float TargetOrientation)
+{
+	cam->m_bCollisionChecksOn = true;
+	float OriginalBeta = cam->Beta;
+	// Set Beta behind player
+	cam->Beta = TargetOrientation + PI;
+	TargetCoors.z -= 0.1f;
+	return OriginalBeta;
+}
+
+static void
+MeasureObscuredFromAngle(CCam *cam, float AngleToGoTo, const CVector &PlayerPos, float RotationDist)
+{
+	CVector RotatedSource = PlayerPos + CVector(Cos(cam->Beta - AngleToGoTo), Sin(cam->Beta - AngleToGoTo), 0.0f) * RotationDist;
+
+	MeasureObscuredFraction(cam, PlayerPos, RotatedSource);
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -328,27 +525,16 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	static int TimeIndicatedWantedToGoDown = 0;
 	static bool StartedCountingForGoDown = false;
 
-	m_bFixingBeta = false;
-	bBelowMinDist = false;
-	bBehindPlayerDesired = false;
+	ClearBetaFlags(this);
 
 	// CenterDist should be > LateralDist because we don't have an angle for safety in this case
 	float CenterDist, LateralDist;
 	float AngleToGoToSpeed;
 	if(m_fCloseInPedHeightOffset > 0.00001f){
-		LateralDist = 0.55f;
-		CenterDist = 1.25f;
-		BetaOffsetAvoidBuildings = 0.9f;	// ~50 deg
-		BetaOffsetGoingBehind = 0.9f;
+		SetOffsetsWithPedClose(BetaOffsetAvoidBuildings, BetaOffsetGoingBehind, CenterDist, LateralDist);
 		AngleToGoToSpeed = 0.88254666f;
 	}else{
-		LateralDist = 0.8f;
-		CenterDist = 1.35f;
-		if(TheCamera.PedZoomIndicator == CAM_ZOOM_1 || TheCamera.PedZoomIndicator == CAM_ZOOM_TOPDOWN){
-			LateralDist = 1.25f;
-			CenterDist = 1.6f;
-		}
-		AngleToGoToSpeed = 0.43254671f;
+		SetOffsetsInTheOpen(AngleToGoToSpeed, CenterDist, LateralDist);
 	}
 
 	FOV = DefaultFOV;
@@ -366,33 +552,9 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 
 	TargetCoors = CameraTarget;
-	IdealSource = Source;
-	TargetCoors.z += m_fSyphonModeTargetZOffSet;
+	FindIdealSource(this, GroundDist, IdealSource, TargetCoors);
 
-	TargetCoors = DoAverageOnVector(TargetCoors);
-	TargetCoors.z += m_fRoadOffSet;
-
-	IdealSource = FindSourceAtGroundDist(IdealSource, TargetCoors, GroundDist);
-
-	FindPedBeta(this, TargetCoors, GroundDist, IdealSource);
-
-	if(TheCamera.m_bCamDirectlyBehind){
-		 m_bCollisionChecksOn = true;
-		 Beta = TargetOrientation + PI;
-	}
-
-	StandingInTrain = IsPlayerInTrain();
-
-	if(TheCamera.m_bCamDirectlyInFront){
-		 m_bCollisionChecksOn = true;
-		 Beta = TargetOrientation;
-	}
-
-	Beta = WrapPedAngle(Beta);
-
-	// BUG? is this ever used?
-	// The values seem to be roughly m_fPedZoomValueSmooth + 1.85
-	ResetRealGroundDist(this);
+	StandingInTrain = SetBetaForDirectView(this, TargetOrientation);
 	// And what is this? It's only used for collision and rotation it seems
 	float RealGroundDist = FindRealGroundDist(this);
 
@@ -410,25 +572,15 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		// Center cam behind player
 
 		GoingBehind = true;
-		m_bCollisionChecksOn = true;
-		float OriginalBeta = Beta;
-		// Set Beta behind player
-		Beta = TargetOrientation + PI;
-		TargetCoors.z -= 0.1f;
+		float OriginalBeta = TurnBetaBehindPlayer(this, TargetCoors, TargetOrientation);
 
 		AngleToGoTo = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, true, false, false, true, false);
 		if(AngleToGoTo != 0.0f){
-			if(AngleToGoTo < 0.0f)
-				AngleToGoTo -= AngleToGoToSpeed;
-			else
-				AngleToGoTo += AngleToGoToSpeed;
+			TurnFurther(AngleToGoTo, AngleToGoToSpeed);
 		}else{
 			float LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetGoingBehind, true, false, false, true, false);
 			float LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetGoingBehind, true, false, false, true, false);
-			if(LateralLeft == 0.0f && LateralRight != 0.0f)
-				AngleToGoTo += LateralRight;
-			else if(LateralLeft != 0.0f && LateralRight == 0.0f)
-				AngleToGoTo += LateralLeft;
+			TurnToClearSide(AngleToGoTo, LateralLeft, LateralRight);
 		}
 
 		TargetCoors.z += 0.1f;
@@ -486,9 +638,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		CVector PlayerPos = FindPlayerPed()->GetPosition();
 		float RotationDist = (AngleToGoTo == Center ? CenterDist : LateralDist) * RealGroundDist;
 		// What's going on here? - AngleToGoTo?
-		CVector RotatedSource = PlayerPos + CVector(Cos(Beta - AngleToGoTo), Sin(Beta - AngleToGoTo), 0.0f) * RotationDist;
-
-		MeasureObscuredFraction(this, PlayerPos, RotatedSource);
+		MeasureObscuredFromAngle(this, AngleToGoTo, PlayerPos, RotationDist);
 	}
 	LimitObscuredFraction(this);
 
@@ -500,11 +650,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	FindRotationSpeed(this, AngleToGoTo, Shooting, Acceleration, MaxSpeed);
 
 
-	int MoveState = ((CPed*)CamTargetEntity)->m_nMoveState;
-	if(IsPedMovingFreely(MoveState, Obscured, Shooting)){
-		Rotating = false;
-		BetaSpeed = 0.0f;
-	}
+	StopRotatingWhenMoving(this, Obscured, Shooting);
 
 	// Now do the Beta rotation
 
@@ -557,23 +703,9 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 
 	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
-		if(TheCamera.m_bCamDirectlyBehind){
-			Beta = TargetOrientation + PI;
-			Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-			Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-		}
-		if(TheCamera.m_bCamDirectlyInFront){
-			Beta = TargetOrientation;
-			Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-			Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-		}
+		SetSourceForDirectView(this, RotDistance, TargetCoors, TargetOrientation);
 		if(StandingInTrain){
-			Beta = TargetOrientation + PI;
-			Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-			Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-			m_fDimensionOfHighestNearCar = 0.0f;
-			m_fCamBufferedHeight = 0.0f;
-			m_fCamBufferedHeightSpeed = 0.0f;
+			PlaceCamInTrain(this, TargetCoors, TargetOrientation, RotDistance);
 		}
 		// Beta and Source already set in the rotation code
 	}else{
@@ -585,21 +717,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	TargetCoors.z -= m_fRoadOffSet;
 	Source.z = IdealSource.z - m_fRoadOffSet;
 
-	// Apply zoom now
-	// m_fPedZoomValueSmooth makes the cam go down the further out it is
-	//  0.25 ->  0.20 for nearest dist
-	//  1.50 -> -0.05 for mid dist
-	//  2.90 -> -0.33 for far dist
-	Source.z += (2.5f - TheCamera.m_fPedZoomValueSmooth)*0.2f - 0.25f;
-	// Zoom out camera
-	Front = TargetCoors - Source;
-	Front.Normalise();
-	Source -= Front * TheCamera.m_fPedZoomValueSmooth;
-	// and then we move up again
-	//  -0.375
-	//   0.25
-	//   0.95
-	Source.z += (TheCamera.m_fPedZoomValueSmooth - 1.0f)*0.5f + m_fCloseInPedHeightOffset;
+	ApplyPedZoom(this, TargetCoors);
 
 
 	// Process height offset to avoid peds and cars
@@ -617,32 +735,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		LowerPedCam(this, TargetHeight, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
 	}
 
-	Source.z += m_fCamBufferedHeight;
-
-
-	// Clip Source if necessary
-
-	bool ClipSource = m_fCloseInPedHeightOffset > 0.00001f && m_fCamBufferedHeight > 0.001f;
-	if(ShouldClipSource(this, GoingBehind, ClipSource)){
-		CColPoint colpoint;
-		CEntity *entity;
-		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colpoint, entity, true, false, false, true, false, true, true)){
-			Source = colpoint.point;
-			if((TargetCoors - Source).Magnitude2D() < 1.0f)
-				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
-		}
-	}
-
-	TargetCoors.z += Min(1.0f, m_fCamBufferedHeight/2.0f);
-	m_cvecTargetCoorsForFudgeInter = TargetCoors;
-
-	Front = TargetCoors - Source;
-	m_fRealGroundDist = Front.Magnitude2D();
-	m_fMinDistAwayFromCamWhenInterPolating = m_fRealGroundDist;	
-	Front.Normalise();
-	GetVectorsReadyForRW();
-	TheCamera.m_bCamDirectlyBehind = false;
-	TheCamera.m_bCamDirectlyInFront = false;
+	FinishFollowPed(this, GoingBehind, TargetCoors);
 	PreviouslyObscured = BuildingCheckObscured;
 
 	ResetStatics = false;
@@ -865,6 +958,17 @@ FindLookOffsets(float FOV, float &AlphaOffset, float &BetaOffset)
 	}
 }
 
+static void
+StartFollowingWithMouse(CCam *cam)
+{
+	if(cam->ResetStatics){
+		cam->Rotating = false;
+		cam->m_bCollisionChecksOn = true;
+		CPad::GetPad(0)->ClearMouseHistory();
+		cam->ResetStatics = false;
+	}
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -876,12 +980,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	CVector TargetCoors;
 	float CamDist;
 
-	if(ResetStatics){
-		Rotating = false;
-		m_bCollisionChecksOn = true;
-		CPad::GetPad(0)->ClearMouseHistory();
-		ResetStatics = false;
-	}
+	StartFollowingWithMouse(this);
 
 	bool OnTrain = FindPlayerVehicle() && FindPlayerVehicle()->IsTrain();
 

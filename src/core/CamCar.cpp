@@ -304,6 +304,23 @@ FindTargetAlphaUnderRoof(CCam *cam, const CVector &TargetCoors, float TargetHeig
 	return TargetAlpha;
 }
 
+static float
+FindDeltaAlphaUnderRoof(CCam *cam, float CamRoof2, const CVector &TargetCoors, float Length)
+{
+	if(CamRoof2 > TargetCoors.z + 3.5f)
+		CamRoof2 = TargetCoors.z + 3.5f;
+
+	float dz = CamRoof2 + 1.5f - TargetCoors.z;
+	float a;
+	if(Length == 0.0f || dz == 0.0f)
+		a = cam->Alpha;
+	else
+		a = CGeneral::GetATanOfXY(Length, dz);
+	while(a > PI) a -= 2*PI;
+	while(a < -PI) a += 2*PI;
+	return a - cam->Alpha;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -368,18 +385,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 				PreviousNearCheckNearClipSmall = true;
 				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 
-				if(CamRoof2 > TargetCoors.z + 3.5f)
-					CamRoof2 = TargetCoors.z + 3.5f;
-
-				float dz = CamRoof2 + 1.5f - TargetCoors.z;
-				float a;
-				if(Length == 0.0f || dz == 0.0f)
-					a = Alpha;
-				else
-					a = CGeneral::GetATanOfXY(Length, dz);
-				while(a > PI) a -= 2*PI;
-				while(a < -PI) a += 2*PI;
-				DeltaAlpha = a - Alpha;
+				DeltaAlpha = FindDeltaAlphaUnderRoof(this, CamRoof2, TargetCoors, Length);
 			}
 		}
 
@@ -537,6 +543,13 @@ ResetObscuredCam(CCam *cam, const CVector &Target, const CColPoint &colPoint)
 	}
 }
 
+static void
+RaiseTargetBehindCar(CCam *cam, CVector &Target, float TargetHeight)
+{
+	if(cam->Mode == CCam::MODE_BEHINDCAR)
+		Target.z += TargetHeight/2.0f;
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
@@ -547,8 +560,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 	static CColPoint colPoint;
 	static bool LastObscured = false;
 
-	if(Mode == MODE_BEHINDCAR)
-		Target.z += TargetHeight/2.0f;
+	RaiseTargetBehindCar(this, Target, TargetHeight);
 	if(Mode == MODE_CAM_ON_A_STRING){
 		UseEntityPos = true;
 		Target.z += TargetHeight/2.0f;

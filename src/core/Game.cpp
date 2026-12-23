@@ -182,6 +182,24 @@ void ReplaceAtomicPipeCallback();
 #endif // PS2_ALPHA_TEST
 #endif // !LIBRW
 
+static void
+CreateWorld(void)
+{
+	RwCameraSetFarClipPlane(Scene.camera, 2000.0f);	// 250.0f on PS2 but who cares
+	RwCameraSetNearClipPlane(Scene.camera, 0.9f);
+	
+	CameraSize(Scene.camera, nil, DEFAULT_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
+	
+	/* Create a world */
+	RwBBox  bbox;
+	
+	bbox.sup.x = bbox.sup.y = bbox.sup.z = 10000.0f;
+	bbox.inf.x = bbox.inf.y = bbox.inf.z = -10000.0f;
+
+	Scene.world = RpWorldCreate(&bbox);
+	ASSERT(Scene.world != nil);
+}
+
 bool
 CGame::InitialiseRenderWare(void)
 {
@@ -214,19 +232,7 @@ CGame::InitialiseRenderWare(void)
 		return (false);
 	}
 	
-	RwCameraSetFarClipPlane(Scene.camera, 2000.0f);	// 250.0f on PS2 but who cares
-	RwCameraSetNearClipPlane(Scene.camera, 0.9f);
-	
-	CameraSize(Scene.camera, nil, DEFAULT_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
-	
-	/* Create a world */
-	RwBBox  bbox;
-	
-	bbox.sup.x = bbox.sup.y = bbox.sup.z = 10000.0f;
-	bbox.inf.x = bbox.inf.y = bbox.inf.z = -10000.0f;
-
-	Scene.world = RpWorldCreate(&bbox);
-	ASSERT(Scene.world != nil);
+	CreateWorld();
 	if (!Scene.world)
 	{
 		CameraDestroy(Scene.camera);
@@ -393,6 +399,139 @@ CGame::FinalShutdown(void)
 	CdStreamShutdown();
 }
 
+static void
+InitGenericTextures()
+{
+	LoadingScreen("Loading the Game", "Loading generic textures", GetRandomSplashScreen());
+	gameTxdSlot = CTxdStore::AddTxdSlot("generic");
+	CTxdStore::Create(gameTxdSlot);
+	CTxdStore::AddRef(gameTxdSlot);
+}
+
+static void
+LoadParticleTextures()
+{
+	LoadingScreen("Loading the Game", "Loading particles", nil);
+	int particleTxdSlot = CTxdStore::AddTxdSlot("particle");
+	CTxdStore::LoadTxd(particleTxdSlot, "MODELS/PARTICLE.TXD");
+	CTxdStore::AddRef(particleTxdSlot);
+	CTxdStore::SetCurrentTxd(gameTxdSlot);
+}
+
+static void
+InitCameraAndPaths()
+{
+	CGameLogic::InitAtStartOfGame();
+	CReferences::Init();
+	TheCamera.Init();
+	TheCamera.SetRwCamera(Scene.camera);
+	CDebug::DebugInitTextBuffer();
+	ThePaths.Init();
+	ThePaths.AllocatePathFindInfoMem(4500);
+	CWeather::Init();
+	CCullZones::Init();
+	CCollision::Init();
+}
+
+static void
+InitAnimations()
+{
+	PUSH_MEMID(MEMID_ANIMATION);
+	CAnimManager::Initialise();
+	CCutsceneMgr::Initialise();
+	POP_MEMID();
+}
+
+static void
+LoadVehicleColoursAndMaps()
+{
+	CWorld::AddParticles();
+	CVehicleModelInfo::LoadVehicleColours();
+	CVehicleModelInfo::LoadEnvironmentMaps();
+	CTheZones::PostZoneCreation();
+}
+
+static void
+InitStreaming()
+{
+	LoadingScreen("Loading the Game", "Setup streaming", nil);
+	CStreaming::Init();
+	CStreaming::LoadInitialVehicles();
+	CStreaming::LoadInitialPeds();
+	CStreaming::RequestBigBuildings(LEVEL_GENERIC);
+	CStreaming::LoadAllRequestedModels(false);
+}
+
+static void
+LoadAnimations()
+{
+	LoadingScreen("Loading the Game", "Load animations", GetRandomSplashScreen());
+	PUSH_MEMID(MEMID_ANIMATION);
+	CAnimManager::LoadAnimFiles();
+	POP_MEMID();
+}
+
+static void
+InitRadarWeaponsAndPopulation()
+{
+	LoadingScreen("Loading the Game", "Find big buildings", nil);
+	CRenderer::Init();
+
+	LoadingScreen("Loading the Game", "Setup game variables", nil);
+	CRadar::Initialise();
+	CRadar::LoadTextures();
+	CWeapon::InitialiseWeapons();
+
+	LoadingScreen("Loading the Game", "Setup traffic lights", nil);
+	CTrafficLights::ScanForLightsOnMap();
+	CRoadBlocks::Init();
+
+	LoadingScreen("Loading the Game", "Setup game variables", nil);
+	CPopulation::Initialise();
+}
+
+static void
+InitEffects()
+{
+	CCoronas::Init();
+	CShadows::Init();
+	CWeaponEffects::Init();
+	CSkidmarks::Init();
+	CAntennas::Init();
+	CGlass::Init();
+	gPhoneInfo.Initialise();
+}
+
+static void
+InitScripts()
+{
+	LoadingScreen("Loading the Game", "Load scripts", nil);
+	PUSH_MEMID(MEMID_SCRIPT);
+	CTheScripts::Init();
+	CGangs::Initialise();
+	POP_MEMID();
+}
+
+static void
+InitTrainsPlanesAndReplays()
+{
+	CTrain::InitTrains();
+	CPlane::InitPlanes();
+	CCredits::Init();
+	CRecordDataForChase::Init();
+	CReplay::Init();
+}
+
+static void
+InitAnimationsAndCars(void)
+{
+	InitAnimations();
+
+	PUSH_MEMID(MEMID_CARS);
+	CCarCtrl::Init();
+	POP_MEMID();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -424,21 +563,14 @@ bool CGame::Initialise(const char* datFile)
 	currLevel = LEVEL_INDUSTRIAL;
 
 	PUSH_MEMID(MEMID_TEXTURES);
-	LoadingScreen("Loading the Game", "Loading generic textures", GetRandomSplashScreen());
-	gameTxdSlot = CTxdStore::AddTxdSlot("generic");
-	CTxdStore::Create(gameTxdSlot);
-	CTxdStore::AddRef(gameTxdSlot);
+	InitGenericTextures();
 
 #ifdef EXTENDED_PIPELINES
 	// for generic fallback
 	CustomPipes::SetTxdFindCallback();
 #endif
 
-	LoadingScreen("Loading the Game", "Loading particles", nil);
-	int particleTxdSlot = CTxdStore::AddTxdSlot("particle");
-	CTxdStore::LoadTxd(particleTxdSlot, "MODELS/PARTICLE.TXD");
-	CTxdStore::AddRef(particleTxdSlot);
-	CTxdStore::SetCurrentTxd(gameTxdSlot);
+	LoadParticleTextures();
 	LoadingScreen("Loading the Game", "Setup game variables", nil);
 	POP_MEMID();
 
@@ -446,16 +578,7 @@ bool CGame::Initialise(const char* datFile)
 	CDma::SyncChannel(0, true);
 #endif
 
-	CGameLogic::InitAtStartOfGame();
-	CReferences::Init();
-	TheCamera.Init();
-	TheCamera.SetRwCamera(Scene.camera);
-	CDebug::DebugInitTextBuffer();
-	ThePaths.Init();
-	ThePaths.AllocatePathFindInfoMem(4500);
-	CWeather::Init();
-	CCullZones::Init();
-	CCollision::Init();
+	InitCameraAndPaths();
 #ifdef PS2_MENU	// TODO: is this the right define?
 	TheText.Load();
 #endif
@@ -488,14 +611,7 @@ bool CGame::Initialise(const char* datFile)
 	gStartZ = 14.0f;
 #endif
 
-	PUSH_MEMID(MEMID_ANIMATION);
-	CAnimManager::Initialise();
-	CCutsceneMgr::Initialise();
-	POP_MEMID();
-
-	PUSH_MEMID(MEMID_CARS);
-	CCarCtrl::Init();
-	POP_MEMID();
+	InitAnimationsAndCars();
 
 	PUSH_MEMID(MEMID_DEF_MODELS);
 #if GTA_VERSION > GTA3_PS2_160
@@ -518,10 +634,7 @@ bool CGame::Initialise(const char* datFile)
 	CFileLoader::LoadLevel("GTA3.DAT");
 #endif
 
-	CWorld::AddParticles();
-	CVehicleModelInfo::LoadVehicleColours();
-	CVehicleModelInfo::LoadEnvironmentMaps();
-	CTheZones::PostZoneCreation();
+	LoadVehicleColoursAndMaps();
 	POP_MEMID();
 
 #if GTA_VERSION <= GTA3_PS2_160
@@ -546,20 +659,12 @@ bool CGame::Initialise(const char* datFile)
 	CDraw::SetFOV(120.0f);
 	CDraw::ms_fLODDistance = 500.0f;
 
-	LoadingScreen("Loading the Game", "Setup streaming", nil);
-	CStreaming::Init();
-	CStreaming::LoadInitialVehicles();
-	CStreaming::LoadInitialPeds();
-	CStreaming::RequestBigBuildings(LEVEL_GENERIC);
-	CStreaming::LoadAllRequestedModels(false);
+	InitStreaming();
 #if GTA_VERSION > GTA3_PS2_160
 	printf("Streaming uses %zuK of its memory", CStreaming::ms_memoryUsed / 1024); // original modifier was %d
 #endif
 
-	LoadingScreen("Loading the Game", "Load animations", GetRandomSplashScreen());
-	PUSH_MEMID(MEMID_ANIMATION);
-	CAnimManager::LoadAnimFiles();
-	POP_MEMID();
+	LoadAnimations();
 
 	CPed::Initialise();
 	CRouteNode::Initialise();
@@ -567,42 +672,19 @@ bool CGame::Initialise(const char* datFile)
 #ifdef SCREEN_DROPLETS
 	ScreenDroplets::Initialise();
 #endif
-	LoadingScreen("Loading the Game", "Find big buildings", nil);
-	CRenderer::Init();
-
-	LoadingScreen("Loading the Game", "Setup game variables", nil);
-	CRadar::Initialise();
-	CRadar::LoadTextures();
-	CWeapon::InitialiseWeapons();
-
-	LoadingScreen("Loading the Game", "Setup traffic lights", nil);
-	CTrafficLights::ScanForLightsOnMap();
-	CRoadBlocks::Init();
-
-	LoadingScreen("Loading the Game", "Setup game variables", nil);
-	CPopulation::Initialise();
+	InitRadarWeaponsAndPopulation();
 #if GTA_VERSION <= GTA3_PS2_160
 	for (int i = 0; i < NUMPLAYERS; i++)
 		CWorld::Players[i].Clear();
 //	CWorld::Players[0].LoadPlayerSkin();	// TODO: use a define for this
 #endif
 	CWorld::PlayerInFocus = 0;
-	CCoronas::Init();
-	CShadows::Init();
-	CWeaponEffects::Init();
-	CSkidmarks::Init();
-	CAntennas::Init();
-	CGlass::Init();
-	gPhoneInfo.Initialise();
+	InitEffects();
 #ifdef GTA_SCENE_EDIT
 	CSceneEdit::Initialise();
 #endif
 
-	LoadingScreen("Loading the Game", "Load scripts", nil);
-	PUSH_MEMID(MEMID_SCRIPT);
-	CTheScripts::Init();
-	CGangs::Initialise();
-	POP_MEMID();
+	InitScripts();
 
 	LoadingScreen("Loading the Game", "Setup game variables", nil);
 #if GTA_VERSION <= GTA3_PS2_160
@@ -646,11 +728,7 @@ bool CGame::Initialise(const char* datFile)
 #if GTA_VERSION > GTA3_PS2_160
 	CCullZones::ResolveVisibilities();
 #endif
-	CTrain::InitTrains();
-	CPlane::InitPlanes();
-	CCredits::Init();
-	CRecordDataForChase::Init();
-	CReplay::Init();
+	InitTrainsPlanesAndReplays();
 
 	LoadingScreen("Loading the Game", "Start script", nil);
 #ifdef PS2_MENU
@@ -725,6 +803,39 @@ bool CGame::ShutDown(void)
 	return true;
 }
 
+static void
+ClearPlayers()
+{
+	for (int i = 0; i < NUMPLAYERS; i++)
+		CWorld::Players[i].Clear();
+}
+
+static void
+InitScriptObjects()
+{
+	CTimer::Initialise();
+	CClock::Initialise(1000);
+	CTheCarGenerators::Init();
+	CHeli::InitHelis();
+	CMovingThings::Init();
+	CDarkel::Init();
+	CStats::Init();
+	CPickups::Init();
+	CPacManPickups::Init();
+	CGarages::Init();
+}
+
+static void
+StartScript()
+{
+	CCranes::InitCranes();
+	CTheScripts::StartTestScript();
+	CTheScripts::Process();
+	TheCamera.Process();
+	CTrain::InitTrains();
+	CPlane::InitPlanes();
+}
+
 void CGame::ReInitGameObjectVariables(void)
 {
 	CGameLogic::InitAtStartOfGame();
@@ -762,8 +873,7 @@ void CGame::ReInitGameObjectVariables(void)
 	CWeapon::InitialiseWeapons();
 	CPopulation::Initialise();
 	
-	for (int i = 0; i < NUMPLAYERS; i++)
-		CWorld::Players[i].Clear();
+	ClearPlayers();
 	
 	CWorld::PlayerInFocus = 0;
 #if GTA_VERSION <= GTA3_PS2_160
@@ -779,16 +889,7 @@ void CGame::ReInitGameObjectVariables(void)
 	CGangs::Initialise();
 	POP_MEMID();
 
-	CTimer::Initialise();
-	CClock::Initialise(1000);
-	CTheCarGenerators::Init();
-	CHeli::InitHelis();
-	CMovingThings::Init();
-	CDarkel::Init();
-	CStats::Init();
-	CPickups::Init();
-	CPacManPickups::Init();
-	CGarages::Init();
+	InitScriptObjects();
 #if GTA_VERSION <= GTA3_PS2_160
 	CClouds::Init();
 	CRemote::Init();
@@ -804,12 +905,7 @@ void CGame::ReInitGameObjectVariables(void)
 	if ( !FrontEndMenuManager.m_bWantToLoad )
 #endif
 	{
-		CCranes::InitCranes();
-		CTheScripts::StartTestScript();
-		CTheScripts::Process();
-		TheCamera.Process();
-		CTrain::InitTrains();
-		CPlane::InitPlanes();
+		StartScript();
 	}
 	
 	for (int32 i = 0; i < MAX_PADS; i++)
@@ -1014,6 +1110,102 @@ void CGame::InitialiseWhenRestarting(void)
 	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
 }
 
+static void
+UpdatePickupsAndGarages()
+{
+	CPacManPickups::Update();
+	CPickups::Update();
+	CGarages::Update();
+	CRubbish::Update();
+	CSpecialFX::Update();
+	CTimeCycle::Update();
+}
+
+static void
+UpdateVehiclesAndEffects()
+{
+	CTrain::UpdateTrains();
+	CPlane::UpdatePlanes();
+	CHeli::UpdateHelis();
+	CDarkel::Update();
+	CSkidmarks::Update();
+	CAntennas::Update();
+	CGlass::Update();
+}
+
+static void
+UpdateCoronasAndShadows()
+{
+	CCoronas::DoSunAndMoon();
+	CCoronas::Update();
+	CShadows::UpdateStaticShadows();
+	CShadows::UpdatePermanentShadows();
+}
+
+static void
+InitFrame()
+{
+	CSprite2d::SetRecipNearClip();
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+	CRecordDataForGame::SaveOrRetrieveDataForThisFrame();
+	CRecordDataForChase::SaveOrRetrieveDataForThisFrame();
+}
+
+static void
+UpdateRandomCars()
+{
+	PUSH_MEMID(MEMID_CARS);
+	CCarCtrl::GenerateRandomCars();
+	CRoadBlocks::GenerateRoadBlocks();
+	CCarCtrl::RemoveDistantCars();
+	POP_MEMID();
+}
+
+static bool
+IsBlurToReset()
+{
+	return TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_SNIPER || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE;
+}
+
+static void
+UpdateGame(void)
+{
+	CEventList::Update();
+	CParticle::Update();
+	gFireManager.Update();
+	CPopulation::Update();
+	CWeapon::UpdateWeapons();
+	if (!CCutsceneMgr::IsRunning())
+		CTheCarGenerators::Process();
+	if (!CReplay::IsPlayingBack())
+		CCranes::UpdateCranes();
+	CClouds::Update();
+	CMovingThings::Update();
+	CWaterCannons::Update();
+	CUserDisplay::Process();
+	CReplay::Update();
+
+	PUSH_MEMID(MEMID_WORLD);
+	CWorld::Process();
+	POP_MEMID();
+
+	gAccidentManager.Update();
+	UpdatePickupsAndGarages();
+	if (CReplay::ShouldStandardCameraBeProcessed())
+		TheCamera.Process();
+	CCullZones::Update();
+	if (!CReplay::IsPlayingBack())
+		CGameLogic::Update();
+	CBridge::Update();
+	UpdateCoronasAndShadows();
+	gPhoneInfo.Update();
+	if (!CReplay::IsPlayingBack())
+	{
+		UpdateRandomCars();
+	}
+}
+
 void CGame::Process(void) 
 {
 	CPad::UpdatePads();
@@ -1021,7 +1213,7 @@ void CGame::Process(void)
 	ProcessTidyUpMemory();
 #endif
 	TheCamera.SetMotionBlurAlpha(0);
-	if (TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_SNIPER || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE)
+	if (IsBlurToReset())
 		TheCamera.SetMotionBlur(0, 0, 0, 0, MOTION_BLUR_NONE);
 #ifdef DEBUGMENU
 	DebugMenuProcess();
@@ -1041,11 +1233,7 @@ void CGame::Process(void)
 	if (!CTimer::GetIsPaused())
 	{
 		CTheZones::Update();
-		CSprite2d::SetRecipNearClip();
-		CSprite2d::InitPerFrame();
-		CFont::InitPerFrame();
-		CRecordDataForGame::SaveOrRetrieveDataForThisFrame();
-		CRecordDataForChase::SaveOrRetrieveDataForThisFrame();
+		InitFrame();
 		CPad::DoCheats();
 		CClock::Update();
 		CWeather::Update();
@@ -1055,61 +1243,11 @@ void CGame::Process(void)
 		POP_MEMID();
 
 		CCollision::Update();
-		CTrain::UpdateTrains();
-		CPlane::UpdatePlanes();
-		CHeli::UpdateHelis();
-		CDarkel::Update();
-		CSkidmarks::Update();
-		CAntennas::Update();
-		CGlass::Update();
+		UpdateVehiclesAndEffects();
 #ifdef GTA_SCENE_EDIT
 		CSceneEdit::Update();
 #endif
-		CEventList::Update();
-		CParticle::Update();
-		gFireManager.Update();
-		CPopulation::Update();
-		CWeapon::UpdateWeapons();
-		if (!CCutsceneMgr::IsRunning())
-			CTheCarGenerators::Process();
-		if (!CReplay::IsPlayingBack())
-			CCranes::UpdateCranes();
-		CClouds::Update();
-		CMovingThings::Update();
-		CWaterCannons::Update();
-		CUserDisplay::Process();
-		CReplay::Update();
-
-		PUSH_MEMID(MEMID_WORLD);
-		CWorld::Process();
-		POP_MEMID();
-
-		gAccidentManager.Update();
-		CPacManPickups::Update();
-		CPickups::Update();
-		CGarages::Update();
-		CRubbish::Update();
-		CSpecialFX::Update();
-		CTimeCycle::Update();
-		if (CReplay::ShouldStandardCameraBeProcessed())
-			TheCamera.Process();
-		CCullZones::Update();
-		if (!CReplay::IsPlayingBack())
-			CGameLogic::Update();
-		CBridge::Update();
-		CCoronas::DoSunAndMoon();
-		CCoronas::Update();
-		CShadows::UpdateStaticShadows();
-		CShadows::UpdatePermanentShadows();
-		gPhoneInfo.Update();
-		if (!CReplay::IsPlayingBack())
-		{
-			PUSH_MEMID(MEMID_CARS);
-			CCarCtrl::GenerateRandomCars();
-			CRoadBlocks::GenerateRoadBlocks();
-			CCarCtrl::RemoveDistantCars();
-			POP_MEMID();
-		}
+		UpdateGame();
 	}
 #ifdef GTA_PS2
 	CMemCheck::DoTest();

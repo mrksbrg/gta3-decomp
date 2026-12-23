@@ -251,6 +251,49 @@ DoRWRenderHorizon(void)
 	CClouds::RenderHorizon();
 }
 
+static void
+FindFadeColor(int fadeValue, float brightness, CRGBA &fadeColor)
+{
+	float fade = fadeValue + 256 - brightness;
+	if(fade == 0){
+		fadeColor.r = 0;
+		fadeColor.g = 0;
+		fadeColor.b = 0;
+		fadeColor.a = 0;
+	}else{
+		fadeColor.r = fadeValue * CDraw::FadeRed / fade;
+		fadeColor.g = fadeValue * CDraw::FadeGreen / fade;
+		fadeColor.b = fadeValue * CDraw::FadeBlue / fade;
+		int alpha = 255 - brightness*(256 - fadeValue)/256;
+		if(alpha < 0)
+			alpha = 0;
+		fadeColor.a = alpha;
+	}
+}
+
+static float
+FindBrightness()
+{
+	float brightness = Min(CMenuManager::m_PrefsBrightness, 256);
+	if(brightness <= 50)
+		brightness = 50;
+	if(FrontEndMenuManager.m_bMenuActive)
+		brightness = 256;
+	return brightness;
+}
+
+static void
+DrawFadingSplash(CSprite2d *splash, CRGBA &fadeColor)
+{
+	if(CDraw::FadeValue != 0 && TheCamera.m_FadeTargetIsSplashScreen){
+		fadeColor.r = 255;
+		fadeColor.g = 255;
+		fadeColor.b = 255;
+		fadeColor.a = CDraw::FadeValue;
+		splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), fadeColor, fadeColor, fadeColor, fadeColor);
+	}
+}
+
 void
 DoFade(void)
 {
@@ -294,30 +337,12 @@ DoFade(void)
 		CRGBA fadeColor;
 		CRect rect;
 		int fadeValue = CDraw::FadeValue;
-		float brightness = Min(CMenuManager::m_PrefsBrightness, 256);
-		if(brightness <= 50)
-			brightness = 50;
-		if(FrontEndMenuManager.m_bMenuActive)
-			brightness = 256;
+		float brightness = FindBrightness();
 
 		if(TheCamera.m_FadeTargetIsSplashScreen)
 			fadeValue = 0;
 
-		float fade = fadeValue + 256 - brightness;
-		if(fade == 0){
-			fadeColor.r = 0;
-			fadeColor.g = 0;
-			fadeColor.b = 0;
-			fadeColor.a = 0;
-		}else{
-			fadeColor.r = fadeValue * CDraw::FadeRed / fade;
-			fadeColor.g = fadeValue * CDraw::FadeGreen / fade;
-			fadeColor.b = fadeValue * CDraw::FadeBlue / fade;
-			int alpha = 255 - brightness*(256 - fadeValue)/256;
-			if(alpha < 0)
-				alpha = 0;
-			fadeColor.a = alpha;
-		}
+		FindFadeColor(fadeValue, brightness, fadeColor);
 
 		if(TheCamera.m_WideScreenOn
 #ifdef CUTSCENE_BORDERS_SWITCH
@@ -343,13 +368,7 @@ DoFade(void)
 		}
 		CSprite2d::DrawRect(rect, fadeColor);
 
-		if(CDraw::FadeValue != 0 && TheCamera.m_FadeTargetIsSplashScreen){
-			fadeColor.r = 255;
-			fadeColor.g = 255;
-			fadeColor.b = 255;
-			fadeColor.a = CDraw::FadeValue;
-			splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), fadeColor, fadeColor, fadeColor, fadeColor);
-		}
+		DrawFadingSplash(splash, fadeColor);
 	}
 }
 
@@ -933,15 +952,18 @@ tZonePrint ZonePrint[] =
 	{ "no zone",  CRect( 0.0f,     0.0f,     0.0f,    0.0f)     }
 };
 
-void
-PrintMemoryUsage(void)
+static float
+PrintPoolUsage(float y)
 {
-// little hack
-if(CPools::GetPtrNodePool() == nil)
-return;
+	AsciiToUnicode(gString, gUString);
+	CFont::PrintString(400.0f, y, gUString);
+	y += 12.0f;
+	return y;
+}
 
-	// Style taken from LCS, modified for III
-//	CFont::SetFontStyle(FONT_PAGER);
+static void
+SetMemoryUsageFont(void)
+{
 	CFont::SetFontStyle(FONT_BANK);
 	CFont::SetBackgroundOff();
 	CFont::SetWrapx(640.0f);
@@ -954,6 +976,18 @@ return;
 	CFont::SetColor(CRGBA(200, 200, 200, 200));
 	CFont::SetBackGroundOnlyTextOff();
 	CFont::SetDropShadowPosition(0);
+}
+
+void
+PrintMemoryUsage(void)
+{
+// little hack
+if(CPools::GetPtrNodePool() == nil)
+return;
+
+	// Style taken from LCS, modified for III
+//	CFont::SetFontStyle(FONT_PAGER);
+	SetMemoryUsageFont();
 
 	float y;
 
@@ -1051,49 +1085,58 @@ return;
 	y += 12.0f;
 
 	sprintf(gString, "PtrNode: %d/%d", CPools::GetPtrNodePool()->GetNoOfUsedSpaces(), CPools::GetPtrNodePool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "EntryInfoNode: %d/%d", CPools::GetEntryInfoNodePool()->GetNoOfUsedSpaces(), CPools::GetEntryInfoNodePool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Ped: %d/%d", CPools::GetPedPool()->GetNoOfUsedSpaces(), CPools::GetPedPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Vehicle: %d/%d", CPools::GetVehiclePool()->GetNoOfUsedSpaces(), CPools::GetVehiclePool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Building: %d/%d", CPools::GetBuildingPool()->GetNoOfUsedSpaces(), CPools::GetBuildingPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Treadable: %d/%d", CPools::GetTreadablePool()->GetNoOfUsedSpaces(), CPools::GetTreadablePool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Object: %d/%d", CPools::GetObjectPool()->GetNoOfUsedSpaces(), CPools::GetObjectPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Dummy: %d/%d", CPools::GetDummyPool()->GetNoOfUsedSpaces(), CPools::GetDummyPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "AudioScriptObjects: %d/%d", CPools::GetAudioScriptObjectPool()->GetNoOfUsedSpaces(), CPools::GetAudioScriptObjectPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
+}
+
+static bool
+IsPositionToggled()
+{
+	return !TheCamera.WorldViewerBeingUsed 
+		&& CPad::GetPad(1)->GetSquare() 
+		&& CPad::GetPad(1)->GetTriangle()
+		&& CPad::GetPad(1)->GetLeftShoulder2JustDown();
+}
+
+static bool
+IsRateToggled()
+{
+	return CPad::GetPad(1)->GetSquare()
+		&& CPad::GetPad(1)->GetTriangle()
+		&& CPad::GetPad(1)->GetRightShoulder2JustDown();
+}
+
+static void
+ResetFrameCounter()
+{
+	if ( FrameSamples > 30 )
+	{
+		FramesPerSecondCounter = 0.0f;
+		FrameSamples = 0;
+	}
 }
 
 void
@@ -1193,23 +1236,14 @@ DisplayGameDebugText()
 	FramesPerSecond = FramesPerSecondCounter / FrameSamples;
 #endif
 	
-	if ( FrameSamples > 30 )
-	{
-		FramesPerSecondCounter = 0.0f;
-		FrameSamples = 0;
-	}
+	ResetFrameCounter();
   
-	if ( !TheCamera.WorldViewerBeingUsed 
-		&& CPad::GetPad(1)->GetSquare() 
-		&& CPad::GetPad(1)->GetTriangle()
-		&& CPad::GetPad(1)->GetLeftShoulder2JustDown() )
+	if ( IsPositionToggled() )
 	{
 		bDisplayPosn = !bDisplayPosn;
 	}
 
-	if ( CPad::GetPad(1)->GetSquare()
-		&& CPad::GetPad(1)->GetTriangle()
-		&& CPad::GetPad(1)->GetRightShoulder2JustDown() )
+	if ( IsRateToggled() )
 	{
 		bDisplayRate = !bDisplayRate;
 	}
@@ -1467,6 +1501,21 @@ RenderEffects(void)
 	POP_RENDERGROUP();
 }
 
+static bool
+HasScope(int weaponType)
+{
+	return weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKETLAUNCHER;
+}
+
+static bool
+IsScopeCamera(int cammode)
+{
+	return cammode == CCam::MODE_SNIPER ||
+		cammode == CCam::MODE_SNIPER_RUNABOUT ||
+		cammode == CCam::MODE_ROCKETLAUNCHER ||
+		cammode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
+}
+
 void
 Render2dStuff(void)
 {
@@ -1495,14 +1544,11 @@ Render2dStuff(void)
 
 	bool firstPersonWeapon = false;
 	int cammode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-	if(cammode == CCam::MODE_SNIPER ||
-	   cammode == CCam::MODE_SNIPER_RUNABOUT ||
-	   cammode == CCam::MODE_ROCKETLAUNCHER ||
-	   cammode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT)
+	if(IsScopeCamera(cammode))
 		firstPersonWeapon = true;
 
 	// Draw black border for sniper and rocket launcher
-	if((weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKETLAUNCHER) && firstPersonWeapon){
+	if(HasScope(weaponType) && firstPersonWeapon){
 		CRGBA black(0, 0, 0, 255);
 
 		// top and bottom strips
@@ -1565,6 +1611,26 @@ Render2dStuffAfterFade(void)
 	POP_RENDERGROUP();
 }
 
+static bool
+MustBlurWideScreen(void)
+{
+	return (TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) &&
+	       TheCamera.m_ScreenReductionPercentage > 0.0f;
+}
+
+static bool
+IsGameVisible(void)
+{
+	return (!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu) &&
+	       TheCamera.GetScreenFadeStatus() != FADE_2;
+}
+
+static bool
+IsDemoOver(void)
+{
+	return CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing();
+}
+
 void
 Idle(void *arg)
 {
@@ -1623,7 +1689,7 @@ Idle(void *arg)
 		CHarness::EndFrame();
 #endif
 
-	if(CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing()){
+	if(IsDemoOver()){
 		WANT_TO_LOAD = false;
 		FrontEndMenuManager.m_bWantToRestart = true;
 		return;
@@ -1641,8 +1707,7 @@ Idle(void *arg)
 
 	PUSH_MEMID(MEMID_RENDER);
 
-	if((!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu) &&
-	   TheCamera.GetScreenFadeStatus() != FADE_2)
+	if(IsGameVisible())
 	{
 #if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
 		// This is from SA, but it's nice for windowed mode
@@ -1705,8 +1770,7 @@ Idle(void *arg)
 		RenderDebugShit();
 		RenderEffects();
 
-		if((TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE) &&
-		   TheCamera.m_ScreenReductionPercentage > 0.0f)
+		if(MustBlurWideScreen())
 		        TheCamera.SetMotionBlurAlpha(150);
 
 #ifdef SCREEN_DROPLETS

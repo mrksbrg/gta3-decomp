@@ -45,6 +45,17 @@ struct Spline
 
 #define MS(t) (uint32)((t)*1000.0f)
 
+static bool
+KeepMarkerInPath(uint32 &marker, uint32 numFrames)
+{
+	bool canAdvance = true;
+	if((marker-1)/4 > numFrames){
+		canAdvance = false;
+		marker = 4*(numFrames-1) + 1;
+	}
+	return canAdvance;
+}
+
 void
 FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &marker)
 {
@@ -53,11 +64,7 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 	uint32 timeDelta = MS(spline[marker] - spline[marker-4]);
 	uint32 endTime = MS(spline[4*(numFrames-1) + 1]);
 	if(time < endTime){
-		bool canAdvance = true;
-		if((marker-1)/4 > numFrames){
-			canAdvance = false;
-			marker = 4*(numFrames-1) + 1;
-		}
+		bool canAdvance = KeepMarkerInPath(marker, numFrames);
 		// skipping over small time deltas apparently?
 		while(timeDelta <= 75 && canAdvance){
 			marker += 4;
@@ -127,6 +134,34 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 	*out += TheCamera.m_vecCutSceneOffset;
 }
 
+static void
+LookAtSplineTarget(CCam *cam)
+{
+	cam->m_cvecTargetCoorsForFudgeInter = cam->Front;
+	cam->Front = cam->Front - cam->Source;
+	cam->Front.Normalise();
+	CVector Left = CrossProduct(cam->Up, cam->Front);
+	cam->Up = CrossProduct(cam->Front, Left);
+	cam->Up.Normalise();
+}
+
+static void
+StartFlyBy(CCam *cam)
+{
+	cam->m_fTimeElapsedFloat = 0.0f;
+	cam->m_uiFinishTime = MS(TheCamera.m_arrPathArray[2].m_arr_PathData[10*((int)TheCamera.m_arrPathArray[2].m_arr_PathData[0]-1) + 1]);
+	TheCamera.m_bStartingSpline = true;
+}
+
+static float
+TiltUpVector(CCam *cam, float UpAngle)
+{
+	UpAngle = DEGTORAD(UpAngle) + HALFPI;
+	cam->Up.x = Cos(UpAngle);
+	cam->Up.z = Sin(UpAngle);
+	return UpAngle;
+}
+
 void
 CCam::Process_FlyBy(const CVector&, float, float, float)
 {
@@ -145,9 +180,7 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 	if(TheCamera.m_bStartingSpline)
 		m_fTimeElapsedFloat += CTimer::GetTimeStepNonClippedInMilliseconds();
 	else{
-		m_fTimeElapsedFloat = 0.0f;
-		m_uiFinishTime = MS(TheCamera.m_arrPathArray[2].m_arr_PathData[10*((int)TheCamera.m_arrPathArray[2].m_arr_PathData[0]-1) + 1]);
-		TheCamera.m_bStartingSpline = true;
+		StartFlyBy(this);
 		FirstFOVValue = TheCamera.m_arrPathArray[0].m_arr_PathData[2];
 		PsuedoFOV = TheCamera.m_arrPathArray[0].m_arr_PathData[2];
 		ArrayMarkerFOV = 5;
@@ -173,20 +206,13 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 		while(uiTime >= (TheCamera.m_arrPathArray[1].m_arr_PathData[ArrayMarkerUp] - TheCamera.m_arrPathArray[1].m_arr_PathData[1])*1000.0f)
 			ArrayMarkerUp += 4;
 		FindSplinePathPositionFloat(&UpAngle, TheCamera.m_arrPathArray[1].m_arr_PathData, uiTime, ArrayMarkerUp);
-		UpAngle = DEGTORAD(UpAngle) + HALFPI;
-		Up.x = Cos(UpAngle);
-		Up.z = Sin(UpAngle);
+		UpAngle = TiltUpVector(this, UpAngle);
 
 		while(uiTime >= (TheCamera.m_arrPathArray[0].m_arr_PathData[ArrayMarkerFOV] - TheCamera.m_arrPathArray[0].m_arr_PathData[1])*1000.0f)
 			ArrayMarkerFOV += 4;
 		FindSplinePathPositionFloat(&PsuedoFOV, TheCamera.m_arrPathArray[0].m_arr_PathData, uiTime, ArrayMarkerFOV);
 
-		m_cvecTargetCoorsForFudgeInter = Front;
-		Front = Front - Source;
-		Front.Normalise();
-		CVector Left = CrossProduct(Up, Front);
-		Up = CrossProduct(Front, Left);
-		Up.Normalise();
+		LookAtSplineTarget(this);
 	}else if(uiTime >= uiFinishTime){
 		// end
 		ArrayMarkerSource = (TheCamera.m_arrPathArray[2].m_arr_PathData[0] - 1)*10 + 1;
@@ -386,6 +412,12 @@ CCam::ProcessPedsDeadBaby(void)
 	GetVectorsReadyForRW();
 }
 
+static bool
+HasNoArrestingCop(CCam *cam)
+{
+	return !cam->CamTargetEntity->IsPed() || ((CPlayerPed*)TheCamera.pTargetEntity)->m_pArrestingCop == nil;
+}
+
 bool
 CCam::ProcessArrestCamOne(void)
 {
@@ -394,7 +426,7 @@ CCam::ProcessArrestCamOne(void)
 		return true;
 
 #ifdef FIX_BUGS
-	if(!CamTargetEntity->IsPed() || ((CPlayerPed*)TheCamera.pTargetEntity)->m_pArrestingCop == nil)
+	if(HasNoArrestingCop(this))
 		return true;
 #endif
 
@@ -488,6 +520,27 @@ CCam::ProcessArrestCamTwo(void)
  * Unused PS2 cams
  */
 
+static void
+StopRotatingAtTarget(CCam *cam, float DeltaBeta)
+{
+	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+	if(Abs(DeltaBeta) < 0.06f)
+		cam->Rotating = false;
+}
+
+static void
+KeepDistance(CCam *cam, const CVector &Dist, float Length, const CVector &TargetCoors)
+{
+	if(Length > 2.5f){
+		cam->Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
+		cam->Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
+	}else if(Length < 2.4f){
+		cam->Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
+		cam->Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
+	}
+}
+
 void
 CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -519,13 +572,7 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
 	float Length = Dist.Magnitude2D();
-	if(Length > 2.5f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
-	}else if(Length < 2.4f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
-	}
+	KeepDistance(this, Dist, Length, TargetCoors);
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 	if(CPad::GetPad(0)->GetLeftShoulder1()){
@@ -548,10 +595,7 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
 		float DeltaBeta = FixedTargetOrientation+PI - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(Abs(DeltaBeta) < 0.06f)
-			Rotating = false;
+		StopRotatingAtTarget(this, DeltaBeta);
 	}
 
 	Front = TargetCoors - Source;
@@ -606,13 +650,7 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
 	float Length = Dist.Magnitude2D();
-	if(Length > 2.5f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
-	}else if(Length < 2.4f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
-	}
+	KeepDistance(this, Dist, Length, TargetCoors);
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 
@@ -647,10 +685,7 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
 		float DeltaBeta = FixedTargetOrientation+PI - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(Abs(DeltaBeta) < 0.06f)
-			Rotating = false;
+		StopRotatingAtTarget(this, DeltaBeta);
 	}
 
 	Front = TargetCoors - Source;
@@ -689,13 +724,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
 	float Length = Dist.Magnitude2D();
-	if(Length > 2.5f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
-	}else if(Length < 2.4f){
-		Source.x = TargetCoors.x + Dist.x/Length * 2.4f;
-		Source.y = TargetCoors.y + Dist.y/Length * 2.4f;
-	}
+	KeepDistance(this, Dist, Length, TargetCoors);
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 
@@ -744,10 +773,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
 		float DeltaBeta = FixedTargetOrientation+PI - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(Abs(DeltaBeta) < 0.06f)
-			Rotating = false;
+		StopRotatingAtTarget(this, DeltaBeta);
 	}
 
 	Front = TargetCoors - Source;

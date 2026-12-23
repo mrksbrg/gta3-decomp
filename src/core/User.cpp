@@ -28,6 +28,12 @@ CPlaceName::Init()
 	m_nAdditionalTimer = 0;
 }
 
+static bool
+IsDefaultZoneUpToDate(CZone *zone, CZone *shownZone, CZone *shownNavigZone)
+{
+	return zone == shownZone || shownNavigZone != nil;
+}
+
 void
 CPlaceName::Process()
 {
@@ -38,22 +44,20 @@ CPlaceName::Process()
 	if (navigZone == nil) m_pZone = nil;
 	if (defaultZone == nil) m_pZone2 = nil;
 
-	if (navigZone == m_pZone) {
-		if (defaultZone == m_pZone2 || m_pZone != nil) {
-			if (navigZone != nil || defaultZone != nil) {
-				if (m_nAdditionalTimer != 0)
-					m_nAdditionalTimer--;
-			} else {
-				m_nAdditionalTimer = 0;
-				m_pZone = nil;
-				m_pZone2 = nil;
-			}
+	if (navigZone != m_pZone) {
+		m_pZone = navigZone;
+		m_nAdditionalTimer = 250;
+	} else if (IsDefaultZoneUpToDate(defaultZone, m_pZone2, m_pZone)) {
+		if (navigZone != nil || defaultZone != nil) {
+			if (m_nAdditionalTimer != 0)
+				m_nAdditionalTimer--;
 		} else {
-			m_pZone2 = defaultZone;
-			m_nAdditionalTimer = 250;
+			m_nAdditionalTimer = 0;
+			m_pZone = nil;
+			m_pZone2 = nil;
 		}
 	} else {
-		m_pZone = navigZone;
+		m_pZone2 = defaultZone;
 		m_nAdditionalTimer = 250;
 	}
 	Display();

@@ -74,8 +74,7 @@ CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, floa
 	TestTarget = TestSource;
 	TestTarget.z = Target.z;
 	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
-		if(Source.z < colPoint.point.z+3.0f)
-			HeightTarget = colPoint.point.z+3.0f - Source.z;
+		RaiseAboveObstacle(Source, colPoint, HeightTarget);
 	}else{
 		TestSource = Source;
 		TestTarget = TestSource;
@@ -100,7 +99,7 @@ CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, floa
 }
 
 void
-CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, float *Adjuster, float *AdjusterSpeed, float yDistLimit)
+CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, CTopDownAdjuster *Adjuster, float yDistLimit)
 {
 	float Target = 0.0f;
 	float MaxSpeed = 0.13f;
@@ -126,7 +125,7 @@ CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, fl
 		MaxSpeed += SpeedMult*0.3f;
 		Acceleration += SpeedMult*0.03f;
 	}
-	WellBufferMe(Target, Adjuster, AdjusterSpeed, MaxSpeed, Acceleration, false);
+	WellBufferMe(Target, &Adjuster->Distance, &Adjuster->Speed, MaxSpeed, Acceleration, false);
 }
 
 static float
@@ -145,6 +144,14 @@ FindHeightForPedSpeed(float PedAverageSpeed)
 }
 
 static float
+RaiseAboveRoof(const CVector &TargetCoors, const CColPoint &colPoint, float HeightTarget)
+{
+	if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
+		HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
+	return HeightTarget;
+}
+
+static float
 FindPedHeightAboveRoof(const CVector &TargetCoors, float HeightTarget)
 {
 	CVector TestSource, TestTarget;
@@ -156,8 +163,7 @@ FindPedHeightAboveRoof(const CVector &TargetCoors, float HeightTarget)
 	TestTarget = TestSource;
 	TestTarget.z = TargetCoors.z;
 	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
-		if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
-			HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
+		HeightTarget = RaiseAboveRoof(TargetCoors, colPoint, HeightTarget);
 	}else{
 		TestSource = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
 		TestTarget = TestSource;
@@ -171,13 +177,46 @@ FindPedHeightAboveRoof(const CVector &TargetCoors, float HeightTarget)
 	return HeightTarget;
 }
 
+static float
+FindHeightForSpeedAndTarget(const CVector &CameraTarget, float PedAverageSpeed)
+{
+	// Zoom out depending on speed
+	float HeightTarget = FindHeightForPedSpeed(PedAverageSpeed);
+
+	// Zoom out if locked on target is far away
+	if(FindPlayerPed()->m_pPointGunAt){
+		float Dist = (FindPlayerPed()->m_pPointGunAt->GetPosition() - CameraTarget).Magnitude2D();
+		if(Dist > 6.0f)
+			HeightTarget = Max(HeightTarget, Dist/22.0f*37.0f);
+	}
+	return HeightTarget;
+}
+
+static void
+ResetAdjuster(CTopDownAdjuster &Adjuster)
+{
+	Adjuster.Distance = 0.0f;
+	Adjuster.Speed = 0.0f;
+}
+
+static void
+UpdateAverageSpeed(const CVector &MoveSpeed, int &Count, float &Sum, float &Average)
+{
+	Count++;
+	Sum += MoveSpeed.Magnitude();
+	if(Count == 5){
+		Average = 0.4f*Average + 0.6*(Sum/5.0f);
+		Count = 0;
+		Sum = 0.0f;
+	}
+}
+
 void
 CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
 	if(!CamTargetEntity->IsPed())
 		return;
 
-	float Dist;
 	float HeightTarget;
 	static int NumPedPosCountsSoFar = 0;
 	static float PedAverageSpeed = 0.0f;
@@ -186,14 +225,10 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	static float PedSpeedSoFar = 0.0f;
 	static float FarClipDistance = 200.0f;
 	static float NearClipDistance = 1.5f;
-	static float TargetAdjusterForSouth = 0.0f;
-	static float TargetAdjusterSpeedForSouth = 0.0f;
-	static float TargetAdjusterForNorth = 0.0f;
-	static float TargetAdjusterSpeedForNorth = 0.0f;
-	static float TargetAdjusterForEast = 0.0f;
-	static float TargetAdjusterSpeedForEast = 0.0f;
-	static float TargetAdjusterForWest = 0.0f;
-	static float TargetAdjusterSpeedForWest = 0.0f;
+	static CTopDownAdjuster TargetAdjusterForSouth = { 0.0f, 0.0f };
+	static CTopDownAdjuster TargetAdjusterForNorth = { 0.0f, 0.0f };
+	static CTopDownAdjuster TargetAdjusterForEast = { 0.0f, 0.0f };
+	static CTopDownAdjuster TargetAdjusterForWest = { 0.0f, 0.0f };
 	static CVector PreviousPlayerMoveSpeedVec;
 	CVector TargetCoors, PlayerMoveSpeed;
 
@@ -208,14 +243,10 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 		NumPedPosCountsSoFar = 0;
 		PedSpeedSoFar = 0.0f;
 		PedAverageSpeed = 0.0f;
-		TargetAdjusterForWest = 0.0f;
-		TargetAdjusterSpeedForWest = 0.0f;
-		TargetAdjusterForEast = 0.0f;
-		TargetAdjusterSpeedForEast = 0.0f;
-		TargetAdjusterForNorth = 0.0f;
-		TargetAdjusterSpeedForNorth = 0.0f;
-		TargetAdjusterForSouth = 0.0f;
-		TargetAdjusterSpeedForSouth = 0.0f;
+		ResetAdjuster(TargetAdjusterForWest);
+		ResetAdjuster(TargetAdjusterForEast);
+		ResetAdjuster(TargetAdjusterForNorth);
+		ResetAdjuster(TargetAdjusterForSouth);
 	}
 
 	if(RwCameraGetFarClipPlane(Scene.camera) > FarClipDistance)
@@ -223,24 +254,10 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	RwCameraSetNearClipPlane(Scene.camera, NearClipDistance);
 
 	// Average ped speed
-	NumPedPosCountsSoFar++;
-	PedSpeedSoFar += PlayerMoveSpeed.Magnitude();
-	if(NumPedPosCountsSoFar == 5){
-		PedAverageSpeed = 0.4f*PedAverageSpeed + 0.6*(PedSpeedSoFar/5.0f);
-		NumPedPosCountsSoFar = 0;
-		PedSpeedSoFar = 0.0f;
-	}
+	UpdateAverageSpeed(PlayerMoveSpeed, NumPedPosCountsSoFar, PedSpeedSoFar, PedAverageSpeed);
 	PreviousPlayerMoveSpeedVec = PlayerMoveSpeed;
 
-	// Zoom out depending on speed
-	HeightTarget = FindHeightForPedSpeed(PedAverageSpeed);
-
-	// Zoom out if locked on target is far away
-	if(FindPlayerPed()->m_pPointGunAt){
-		Dist = (FindPlayerPed()->m_pPointGunAt->GetPosition() - CameraTarget).Magnitude2D();
-		if(Dist > 6.0f)
-			HeightTarget = Max(HeightTarget, Dist/22.0f*37.0f);
-	}
+	HeightTarget = FindHeightForSpeedAndTarget(CameraTarget, PedAverageSpeed);
 
 	Source = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
 
@@ -251,20 +268,20 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	Source.z += AdjustHeightTargetMoveBuffer;
 
 	// Wall checks
-	AvoidWallsTopDownPed(TargetCoors, CVector(0.0f, -3.0f, 3.0f), &TargetAdjusterForSouth, &TargetAdjusterSpeedForSouth, 1.0f);
-	Source.y += TargetAdjusterForSouth;
-	AvoidWallsTopDownPed(TargetCoors, CVector(0.0f, 3.0f, 3.0f), &TargetAdjusterForNorth, &TargetAdjusterSpeedForNorth, 1.0f);
-	Source.y -= TargetAdjusterForNorth;
+	AvoidWallsTopDownPed(TargetCoors, CVector(0.0f, -3.0f, 3.0f), &TargetAdjusterForSouth, 1.0f);
+	Source.y += TargetAdjusterForSouth.Distance;
+	AvoidWallsTopDownPed(TargetCoors, CVector(0.0f, 3.0f, 3.0f), &TargetAdjusterForNorth, 1.0f);
+	Source.y -= TargetAdjusterForNorth.Distance;
 	// BUG: east and west flipped
-	AvoidWallsTopDownPed(TargetCoors, CVector(3.0f, 0.0f, 3.0f), &TargetAdjusterForWest, &TargetAdjusterSpeedForWest, 1.0f);
-	Source.x -= TargetAdjusterForWest;
-	AvoidWallsTopDownPed(TargetCoors, CVector(-3.0f, 0.0f, 3.0f), &TargetAdjusterForEast, &TargetAdjusterSpeedForEast, 1.0f);
-	Source.x += TargetAdjusterForEast;
+	AvoidWallsTopDownPed(TargetCoors, CVector(3.0f, 0.0f, 3.0f), &TargetAdjusterForWest, 1.0f);
+	Source.x -= TargetAdjusterForWest.Distance;
+	AvoidWallsTopDownPed(TargetCoors, CVector(-3.0f, 0.0f, 3.0f), &TargetAdjusterForEast, 1.0f);
+	Source.x += TargetAdjusterForEast.Distance;
 
 	TargetCoors.y = Source.y + 1.0f;
-	TargetCoors.y += TargetAdjusterForSouth;
-	TargetCoors.x += TargetAdjusterForEast;
-	TargetCoors.x -= TargetAdjusterForWest;
+	TargetCoors.y += TargetAdjusterForSouth.Distance;
+	TargetCoors.x += TargetAdjusterForEast.Distance;
+	TargetCoors.x -= TargetAdjusterForWest.Distance;
 
 	Front = TargetCoors - Source;
 	Front.Normalise();
