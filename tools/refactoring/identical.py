@@ -730,7 +730,7 @@ def probe(cc, root, f, text, function, objects):
     if f not in objects:
         raise Refused("%s: %s is in a header or not compiled alone, so it cannot be checked that the build contains it"
                       % (f, function.name))
-    path = os.path.join(WORK, "tmp", "probe_%d_%s_%d_%s" % (os.getpid(), hashlib.sha1(f.encode()).hexdigest()[:8],
+    path = os.path.join(WORK, "tmp", "probe_%s_%s_%d_%s" % (worker(), hashlib.sha1(f.encode()).hexdigest()[:8],
                                                             function.start, os.path.basename(f)))
     write(path, with_trap(text, function))
     try:
