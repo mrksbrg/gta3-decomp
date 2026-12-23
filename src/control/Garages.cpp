@@ -1204,11 +1204,17 @@ bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
 	return true;
 }
 
+static bool
+IsCentreOutside(CGarage *garage, CEntity *pEntity, float fMargin)
+{
+	return pEntity->GetPosition().x < garage->m_fX1 - fMargin || pEntity->GetPosition().x > garage->m_fX2 + fMargin ||
+		pEntity->GetPosition().y < garage->m_fY1 - fMargin || pEntity->GetPosition().y > garage->m_fY2 + fMargin ||
+		pEntity->GetPosition().z < garage->m_fZ1 - fMargin || pEntity->GetPosition().z > garage->m_fZ2 + fMargin;
+}
+
 bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
 {
-	if (pEntity->GetPosition().x < m_fX1 - fMargin || pEntity->GetPosition().x > m_fX2 + fMargin ||
-		pEntity->GetPosition().y < m_fY1 - fMargin || pEntity->GetPosition().y > m_fY2 + fMargin ||
-		pEntity->GetPosition().z < m_fZ1 - fMargin || pEntity->GetPosition().z > m_fZ2 + fMargin)
+	if (IsCentreOutside(this, pEntity, fMargin))
 		return false;
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
