@@ -741,6 +741,13 @@ IsCarRemovable(CVehicle* pVehicle)
 		pVehicle->CanBeDeleted() && !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle);
 }
 
+static bool
+IsWreckOldAndOutOfSight(CVehicle* pVehicle)
+{
+	return CTimer::GetTimeInMilliseconds() > pVehicle->m_nTimeOfDeath + 60000 &&
+		!(pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle));
+}
+
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 {
@@ -795,8 +802,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 		return;
 	if (!(pVehicle->m_nTimeOfDeath != 0))
 		return;
-	if (!(CTimer::GetTimeInMilliseconds() > pVehicle->m_nTimeOfDeath + 60000 &&
-		!(pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle))))
+	if (!IsWreckOldAndOutOfSight(pVehicle))
 		return;
 	if (!((pVehicle->GetPosition() - vecPlayerPos).MagnitudeSqr() > SQR(7.5f)))
 		return;
