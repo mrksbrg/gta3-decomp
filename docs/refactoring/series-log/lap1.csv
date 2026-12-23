@@ -78,4 +78,4 @@ lap1-076,src/core/Streaming.cpp,function CStreaming::DeleteRwObjectsBehindCamera
 lap1-077,src/core/Streaming.cpp,function CStreaming::RemoveBuildings,2026-12-23 17:08,87f49d6e4f,1.27,1,2026-12-23 17:08,bb3969320c,1.29,kept
 lap1-078,src/core/Streaming.cpp,function CStreaming::IsTxdUsedByRequestedModels,2026-12-23 17:08,37e86148bf,1.29,1,2026-12-23 17:08,cfc4210475,1.31,kept
 lap1-079,src/core/Streaming.cpp,function CStreaming::RequestModel,2026-12-23 17:08,a3123d522f,1.31,3,2026-12-23 17:09,757a623418,1.32,kept
-lap1-080,src/core/Pad.cpp,function CPad::EditCodesForControls,2026-12-23 17:09,72c3708d95,2.26,,,,,open
+lap1-080,src/core/Pad.cpp,function CPad::EditCodesForControls,2026-12-23 17:09,72c3708d95,2.26,5,2026-12-23 17:10,ecce7bff10,2.3,kept
