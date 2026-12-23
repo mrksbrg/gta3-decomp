@@ -2276,6 +2276,13 @@ ShouldSkipWheelCollision(CAutomobile *car, CEntity *ent)
 	       car->GetModelIndex() == MI_DODO && (ent->IsPed() || ent->IsVehicle());
 }
 
+static bool
+IsImmovable(CEntity *ent)
+{
+	return ent->IsBuilding() ||
+	       ent->IsObject() && ((CPhysical*)ent)->bInfiniteMass;
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -2350,8 +2357,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 			((CPhysical*)ent)->AddCollisionRecord(this);
 
 		if(numCollisions > 0)
-			if(ent->IsBuilding() ||
-			   ent->IsObject() && ((CPhysical*)ent)->bInfiniteMass)
+			if(IsImmovable(ent))
 				bHasHitWall = true;
 	}
 
