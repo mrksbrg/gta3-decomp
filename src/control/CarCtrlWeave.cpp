@@ -17,6 +17,22 @@
 #define OBJECT_WIDTH_TO_WEAVE 0.3f
 #define PED_WIDTH_TO_WEAVE 0.8f
 
+static float
+ChooseWeavingAngle(float angleToTarget, float angleForward, float angleToWeaveLeft, float angleToWeaveRight)
+{
+	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angleForward - angleToTarget);
+	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
+	float angleDiffLeft = CCarCtrl::LimitRadianAngle(angleToWeaveLeft - angleToBisectActualToTarget);
+	angleDiffLeft = ABS(angleDiffLeft);
+	float angleDiffRight = CCarCtrl::LimitRadianAngle(angleToWeaveRight - angleToBisectActualToTarget);
+	angleDiffRight = ABS(angleDiffRight);
+	if (angleDiffLeft > HALFPI && angleDiffRight > HALFPI)
+		return angleToBisectActualToTarget;
+	if (ABS(angleDiffLeft - angleDiffRight) < 0.08f)
+		return angleToWeaveRight;
+	return angleDiffLeft < angleDiffRight ? angleToWeaveLeft : angleToWeaveRight;
+}
+
 float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pTarget, float angleToTarget, float angleForward)
 {
 	float distanceToTest = Min(2.0f, pVehicle->GetMoveSpeed().Magnitude2D() * 2.5f + 1.0f) * 12.0f;
@@ -61,17 +77,7 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pT
 			}
 		}
 	}
-	float angleDiffFromActualToTarget = LimitRadianAngle(angleForward - angleToTarget);
-	float angleToBisectActualToTarget = LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
-	float angleDiffLeft = LimitRadianAngle(angleToWeaveLeft - angleToBisectActualToTarget);
-	angleDiffLeft = ABS(angleDiffLeft);
-	float angleDiffRight = LimitRadianAngle(angleToWeaveRight - angleToBisectActualToTarget);
-	angleDiffRight = ABS(angleDiffRight);
-	if (angleDiffLeft > HALFPI && angleDiffRight > HALFPI)
-		return angleToBisectActualToTarget;
-	if (ABS(angleDiffLeft - angleDiffRight) < 0.08f)
-		return angleToWeaveRight;
-	return angleDiffLeft < angleDiffRight ? angleToWeaveLeft : angleToWeaveRight;
+	return ChooseWeavingAngle(angleToTarget, angleForward, angleToWeaveLeft, angleToWeaveRight);
 }
 
 void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
