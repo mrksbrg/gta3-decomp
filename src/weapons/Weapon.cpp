@@ -197,6 +197,14 @@ StartMelee(CWeapon *weapon, CEntity *shooter, CVector *source)
 	weapon->FireMelee(shooter, *source);
 }
 
+static void
+CountShotOfPlayer(CWeapon *weapon, CEntity *shooter)
+{
+	weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
+	if (shooter == FindPlayerPed())
+		CStats::RoundsFiredByPlayer++;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -339,9 +347,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 				return true;
 			}
 
-			m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
-			if (shooter == FindPlayerPed())
-				CStats::RoundsFiredByPlayer++;
+			CountShotOfPlayer(this, shooter);
 		}
 	}
 	else
