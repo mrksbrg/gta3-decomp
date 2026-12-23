@@ -114,6 +114,17 @@ UpdateVisibleMoney(CPlayerInfo *info)
 }
 
 static void
+SetEngineOnFire(CVehicle *veh)
+{
+	veh->m_fHealth = 249.0f < veh->m_fHealth ? 249.0f : veh->m_fHealth;
+	if (veh->IsCar()) {
+		CAutomobile* car = (CAutomobile*)veh;
+		car->Damage.SetEngineStatus(225);
+		car->m_pSetOnFireEntity = nil;
+	}
+}
+
+static void
 ProcessUpsideDownCar(CPlayerInfo *info)
 {
 	if (!(CTimer::GetFrameCounter() & 31)) {
@@ -132,12 +143,7 @@ ProcessUpsideDownCar(CPlayerInfo *info)
 		}
 
 		if (info->m_nUpsideDownCounter > 6 && veh->bCanBeDamaged) {
-			veh->m_fHealth = 249.0f < veh->m_fHealth ? 249.0f : veh->m_fHealth;
-			if (veh->IsCar()) {
-				CAutomobile* car = (CAutomobile*)veh;
-				car->Damage.SetEngineStatus(225);
-				car->m_pSetOnFireEntity = nil;
-			}
+			SetEngineOnFire(veh);
 		}
 	}
 }
