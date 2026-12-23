@@ -4971,18 +4971,19 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 			for (int j = 0; j < lastVehicle; ++j) {
 				CVehicle *nearVeh = (CVehicle*) vehicles[j];
 
-				if (nearVeh->VehicleCreatedBy != MISSION_VEHICLE) {
-					CPed *nearVehDriver = nearVeh->pDriver;
+				if (!(nearVeh->VehicleCreatedBy != MISSION_VEHICLE))
+					continue;
 
-					if (nearVehDriver && nearVehDriver != this && nearVehDriver->m_nPedType == m_nPedType) {
+				CPed *nearVehDriver = nearVeh->pDriver;
 
-						if (nearVeh->IsVehicleNormal() && nearVeh->IsCar()) {
-							nearVeh->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * nearVeh->pHandling->Transmission.fMaxCruiseVelocity * 0.8f;
-							nearVeh->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
-							nearVeh->SetStatus(STATUS_PHYSICS);
-							nearVeh->AutoPilot.m_nTempAction = TEMPACT_NONE;
-							nearVeh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-						}
+				if (nearVehDriver && nearVehDriver != this && nearVehDriver->m_nPedType == m_nPedType) {
+
+					if (nearVeh->IsVehicleNormal() && nearVeh->IsCar()) {
+						nearVeh->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * nearVeh->pHandling->Transmission.fMaxCruiseVelocity * 0.8f;
+						nearVeh->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
+						nearVeh->SetStatus(STATUS_PHYSICS);
+						nearVeh->AutoPilot.m_nTempAction = TEMPACT_NONE;
+						nearVeh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
 					}
 				}
 			}
