@@ -880,6 +880,16 @@ PushComponentAway(CAutomobile *car, CObject *obj, int32 component)
 	obj->ApplyMoveForce(dist);
 }
 
+static void
+SpinFlyingWheel(CObject *obj, uint32 type)
+{
+	if(type == COMPGROUP_WHEEL){
+		obj->m_fTurnMass = 5.0f;
+		obj->m_vecTurnSpeed.x = 0.5f;
+		obj->m_fAirResistance = 0.99f;
+	}
+}
+
 CObject*
 CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 {
@@ -940,11 +950,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 
 	PushComponentAway(this, obj, component);
 
-	if(type == COMPGROUP_WHEEL){
-		obj->m_fTurnMass = 5.0f;
-		obj->m_vecTurnSpeed.x = 0.5f;
-		obj->m_fAirResistance = 0.99f;
-	}
+	SpinFlyingWheel(obj, type);
 
 	if(CCollision::ProcessColModels(obj->GetMatrix(), *obj->GetColModel(),
 			this->GetMatrix(), *this->GetColModel(),
