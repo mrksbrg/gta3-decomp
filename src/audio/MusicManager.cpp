@@ -369,6 +369,21 @@ CanUseRadio(cMusicManager *manager)
 		&& !manager->UsesPoliceRadio(FindPlayerVehicle());
 }
 
+static void
+SetNextStation(cMusicManager *manager, bool8 &bRadioOff)
+{
+	if (manager->m_bSetNextStation) {
+		manager->m_bSetNextStation = FALSE;
+		manager->m_nPlayingTrack = manager->m_nNextTrack;
+		manager->m_nNextTrack = manager->GetNextCarTuning();
+		if (manager->m_nNextTrack == STREAMED_SOUND_CITY_AMBIENT || manager->m_nNextTrack == STREAMED_SOUND_WATER_AMBIENT)
+			bRadioOff = TRUE;
+
+		if (manager->m_nPlayingTrack == STREAMED_SOUND_CITY_AMBIENT || manager->m_nPlayingTrack == STREAMED_SOUND_WATER_AMBIENT)
+			AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 0.0f);
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -465,16 +480,7 @@ cMusicManager::ServiceGameMode()
 #endif
 		if (gRetuneCounter)
 			AudioManager.DoPoliceRadioCrackle();
-		if (m_bSetNextStation) {
-			m_bSetNextStation = FALSE;
-			m_nPlayingTrack = m_nNextTrack;
-			m_nNextTrack = GetNextCarTuning();
-			if (m_nNextTrack == STREAMED_SOUND_CITY_AMBIENT || m_nNextTrack == STREAMED_SOUND_WATER_AMBIENT)
-				bRadioOff = TRUE;
-
-			if (m_nPlayingTrack == STREAMED_SOUND_CITY_AMBIENT || m_nPlayingTrack == STREAMED_SOUND_WATER_AMBIENT)
-				AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 0.0f);
-		}
+		SetNextStation(this, bRadioOff);
 		if (m_nNextTrack < RADIO_OFF) {
 			if (ChangeRadioChannel()) {
 				ServiceTrack();
