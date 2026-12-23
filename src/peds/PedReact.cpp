@@ -89,6 +89,12 @@ CanReactToGun(CPed *ped, CPed *pedWithGun)
 		&& (ped->m_nPedState != PED_FLEE_ENTITY || pedWithGun->IsPlayer() && ped->m_fleeFrom != pedWithGun);
 }
 
+static bool
+IsMedicOrFireman(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_EMERGENCY || ped->m_nPedType == PEDTYPE_FIREMAN;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -120,7 +126,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		SetMoveState(PEDMOVE_NONE);
 
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
-		if (IsGangMember() || m_nPedType == PEDTYPE_EMERGENCY || m_nPedType == PEDTYPE_FIREMAN) {
+		if (IsGangMember() || IsMedicOrFireman(this)) {
 			RegisterThreatWithGangPeds(pedWithGun);
 		}
 
