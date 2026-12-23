@@ -205,3 +205,8 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
 2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
 2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
+2026-12-23,,D,CPlane::CreateIncomingCesna,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::CreateDropOffCesna differs; CPlane::CreateIncomingCesna differs
+2026-12-23,,E,CPlane::InitPlanes,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: FindLandingAndTakeOffPoints is new; CPlane::InitPlanes differs; __real@bf800000 is gone
+2026-12-23,,E,CPlane::InitPlanes,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::InitPlanes differs
+2026-12-23,,E,CBoat::FillBoatList,src/vehicles/Boat.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -862,6 +862,21 @@ CBoat::SetupModelNodes()
 	CClumpModelInfo::FillFrameArray(GetClump(), m_aBoatNodes);
 }
 
+static void
+ReplaceBoatWithShorterWake(CBoat *boat, int16 nNumWakePoints)
+{
+	int16 frameId2 = -1;
+	for (int16 j = 0; j < ARRAY_SIZE(CBoat::apFrameWakeGeneratingBoats); j++) {
+		if (CBoat::apFrameWakeGeneratingBoats[j]->m_nNumWakePoints < nNumWakePoints) {
+			frameId2 = j;
+			nNumWakePoints = CBoat::apFrameWakeGeneratingBoats[j]->m_nNumWakePoints;
+		}
+	}
+
+	if (frameId2 != -1)
+		CBoat::apFrameWakeGeneratingBoats[frameId2] = boat;
+}
+
 void
 CBoat::FillBoatList()
 {
@@ -878,16 +893,7 @@ CBoat::FillBoatList()
 			int16 nNumWakePoints = boat->m_nNumWakePoints;
 			if (nNumWakePoints != 0) {
 				if (frameId >= ARRAY_SIZE(apFrameWakeGeneratingBoats)) {
-					int16 frameId2 = -1;
-					for (int16 j = 0; j < ARRAY_SIZE(apFrameWakeGeneratingBoats); j++) {
-						if (apFrameWakeGeneratingBoats[j]->m_nNumWakePoints < nNumWakePoints) {
-							frameId2 = j;
-							nNumWakePoints = apFrameWakeGeneratingBoats[j]->m_nNumWakePoints;
-						}
-					}
-
-					if (frameId2 != -1)
-						apFrameWakeGeneratingBoats[frameId2] = boat;
+					ReplaceBoatWithShorterWake(boat, nNumWakePoints);
 				} else {
 					apFrameWakeGeneratingBoats[frameId++] = boat;
 				}
