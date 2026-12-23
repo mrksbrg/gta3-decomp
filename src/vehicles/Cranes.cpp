@@ -251,6 +251,18 @@ DeliverVehicle(CCrane *crane)
 	}
 }
 
+static void
+CarryVehicle(CCrane *crane, const CVector &vecHook)
+{
+	crane->m_pVehiclePickedUp->SetPosition(crane->m_vecHookCurPos.x, crane->m_vecHookCurPos.y, crane->m_vecHookCurPos.z - crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z);
+	crane->m_pVehiclePickedUp->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	CVector up(vecHook.x - crane->m_vecHookCurPos.x, vecHook.y - crane->m_vecHookCurPos.y, 20.0f);
+	up.Normalise();
+	crane->m_pVehiclePickedUp->GetRight() = CrossProduct(crane->m_pVehiclePickedUp->GetForward(), up);
+	crane->m_pVehiclePickedUp->GetForward() = CrossProduct(up, crane->m_pVehiclePickedUp->GetRight());
+	crane->m_pVehiclePickedUp->GetUp() = up;
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -366,13 +378,7 @@ void CCrane::Update(void)
 		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
 		case ROTATING_TARGET:
 			if (m_pVehiclePickedUp) {
-				m_pVehiclePickedUp->SetPosition(m_vecHookCurPos.x, m_vecHookCurPos.y, m_vecHookCurPos.z - m_pVehiclePickedUp->GetColModel()->boundingBox.max.z);
-				m_pVehiclePickedUp->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-				CVector up(vecHook.x - m_vecHookCurPos.x, vecHook.y - m_vecHookCurPos.y, 20.0f);
-				up.Normalise();
-				m_pVehiclePickedUp->GetRight() = CrossProduct(m_pVehiclePickedUp->GetForward(), up);
-				m_pVehiclePickedUp->GetForward() = CrossProduct(up, m_pVehiclePickedUp->GetRight());
-				m_pVehiclePickedUp->GetUp() = up;
+				CarryVehicle(this, vecHook);
 			}
 			break;
 		default:
