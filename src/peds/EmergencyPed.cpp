@@ -176,6 +176,13 @@ IsThreatenedByPlayer(CPed *medic)
 	return medic->m_threatEntity && medic->m_threatEntity->IsPed() && ((CPed*)medic->m_threatEntity)->IsPlayer();
 }
 
+static bool
+IsEnteringVehicle(CPed *ped, CVehicle *vehicle)
+{
+	return (ped->m_nPedState == PED_SEEK_CAR || ped->m_nPedState == PED_ENTER_CAR)
+		&& ped->m_pMyVehicle == vehicle;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -208,8 +215,7 @@ CEmergencyPed::MedicAI(void)
 				for (int i = 0; i < m_numNearPeds; ++i) {
 					CPed *nearPed = m_nearPeds[i];
 					if (nearPed->m_nPedType == PEDTYPE_EMERGENCY) {
-						if ((nearPed->m_nPedState == PED_SEEK_CAR || nearPed->m_nPedState == PED_ENTER_CAR)
-							&& nearPed->m_pMyVehicle == m_pMyVehicle) {
+						if (IsEnteringVehicle(nearPed, m_pMyVehicle)) {
 							waitUntilMedicEntersCar = true;
 							break;
 						}

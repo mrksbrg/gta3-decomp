@@ -46,3 +46,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CCopPed::SetArrestPlayer,src/peds/CopPed.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CCopPed::ArrestPlayer,src/peds/CopPed.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CCopPed::ProcessControl,src/peds/CopPed.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/CopPed.cpp: CCopPed::ProcessControl differs
+2026-12-23,,P,CEmergencyPed::MedicAI,src/peds/EmergencyPed.cpp,identical,19.44.35215,d06a7ceb3560,
