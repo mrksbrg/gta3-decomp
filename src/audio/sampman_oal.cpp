@@ -2088,16 +2088,22 @@ cSampleManager::IsStreamPlaying(uint8 nStream)
 	return FALSE;
 }
 
-void
-cSampleManager::Service(void)
+static void
+UpdateStreams()
 {
 	for ( int32 i = 0; i < MAX_STREAMS; i++ )
 	{
 		CStream *stream = aStream[i];
-		
+	
 		if ( stream->IsOpened() )
 			stream->Update();
 	}
+}
+
+void
+cSampleManager::Service(void)
+{
+	UpdateStreams();
 	int refCount = CChannel::channelsThatNeedService;
 	for ( int32 i = 0; refCount && i < NUM_CHANNELS; i++ )
 	{
