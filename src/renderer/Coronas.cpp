@@ -360,44 +360,8 @@ RenderStreak(CRegisteredCorona *corona)
 }
 
 static void
-RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
+RenderCoronaItself(CRegisteredCorona *corona, CVector &spriteCoors, float spritew, float spriteh, int totalFade, float recipz)
 {
-	ShiftStreak(corona);
-
-	if(IsInvisible(corona))
-		return;
-
-	CVector spriteCoors;
-	float spritew, spriteh;
-	if(!CSprite::CalcScreenCoors(corona->coors, &spriteCoors, &spritew, &spriteh, true)){
-		corona->offScreen = true;
-		corona->sightClear = false;
-		return;
-	}
-
-	corona->offScreen = false;
-
-	if(IsOutsideScreen(spriteCoors, screenw, screenh)){
-		corona->offScreen = true;
-		corona->sightClear = false;
-	}else{
-		UpdateSightAndStreak(corona, spriteCoors);
-	}
-
-
-	if(!(corona->fadeAlpha && spriteCoors.z < corona->drawDist))
-		return;
-
-	float recipz = 1.0f/spriteCoors.z;
-	float fadeDistance = corona->drawDist / 2.0f;
-	float distanceFade = spriteCoors.z < fadeDistance ? 1.0f : 1.0f - (spriteCoors.z - fadeDistance)/fadeDistance;
-	int totalFade = corona->fadeAlpha * distanceFade;
-
-	if(corona->LOScheck)
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-	else
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-
 	// render corona itself
 	if(corona->texture){
 		float fogscale = CWeather::Foggyness*Min(spriteCoors.z, 40.0f)/40.0f + 1.0f;
@@ -436,6 +400,48 @@ RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
 				255);
 		}
 	}
+}
+
+static void
+RenderCorona(CRegisteredCorona *corona, int screenw, int screenh)
+{
+	ShiftStreak(corona);
+
+	if(IsInvisible(corona))
+		return;
+
+	CVector spriteCoors;
+	float spritew, spriteh;
+	if(!CSprite::CalcScreenCoors(corona->coors, &spriteCoors, &spritew, &spriteh, true)){
+		corona->offScreen = true;
+		corona->sightClear = false;
+		return;
+	}
+
+	corona->offScreen = false;
+
+	if(IsOutsideScreen(spriteCoors, screenw, screenh)){
+		corona->offScreen = true;
+		corona->sightClear = false;
+	}else{
+		UpdateSightAndStreak(corona, spriteCoors);
+	}
+
+
+	if(!(corona->fadeAlpha && spriteCoors.z < corona->drawDist))
+		return;
+
+	float recipz = 1.0f/spriteCoors.z;
+	float fadeDistance = corona->drawDist / 2.0f;
+	float distanceFade = spriteCoors.z < fadeDistance ? 1.0f : 1.0f - (spriteCoors.z - fadeDistance)/fadeDistance;
+	int totalFade = corona->fadeAlpha * distanceFade;
+
+	if(corona->LOScheck)
+		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	else
+		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+
+	RenderCoronaItself(corona, spriteCoors, spritew, spriteh, totalFade, recipz);
 
 	// render flares
 	if(corona->flareType != CCoronas::FLARE_NONE){
