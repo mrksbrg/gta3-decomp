@@ -1375,6 +1375,26 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 	}
 }
 
+static void
+AddSubwayEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
+{
+	float dx;
+	float dy;
+	switch(CRenderer::SetupEntityVisibility(ent)){
+	case VIS_VISIBLE:
+		CRenderer::InsertEntityIntoList(ent);
+		break;
+	case VIS_OFFSCREEN:
+		dx = ms_vecCameraPosition.x - ent->GetPosition().x;
+		dy = ms_vecCameraPosition.y - ent->GetPosition().y;
+		if(dx > -65.0f && dx < 65.0f &&
+		   dy > -65.0f && dy < 65.0f &&
+		   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
+			ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
+		break;
+	}
+}
+
 void
 CRenderer::ScanSectorList_Subway(CPtrList *lists)
 {
@@ -1382,7 +1402,6 @@ CRenderer::ScanSectorList_Subway(CPtrList *lists)
 	CPtrList *list;
 	CEntity *ent;
 	int i;
-	float dx, dy;
 
 	for(i = 0; i < NUMSECTORENTITYLISTS; i++){
 		list = &lists[i];
@@ -1391,19 +1410,7 @@ CRenderer::ScanSectorList_Subway(CPtrList *lists)
 			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
 				continue;	// already seen
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
-			switch(SetupEntityVisibility(ent)){
-			case VIS_VISIBLE:
-				InsertEntityIntoList(ent);
-				break;
-			case VIS_OFFSCREEN:
-				dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-				dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-				if(dx > -65.0f && dx < 65.0f &&
-				   dy > -65.0f && dy < 65.0f &&
-				   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
-					ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
-				break;
-			}
+			AddSubwayEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 		}
 	}
 }
