@@ -165,11 +165,23 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 	return TRUE;
 }
 
+static uint8
+FindModelCarEngineVolume(cVehicleParams &params, float velocityChange)
+{
+	float allowedVelocity;
+	uint8 Vol;
+	allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
+	if (velocityChange < allowedVelocity)
+		Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
+	else
+		Vol = MODEL_CAR_ENGINE_VOLUME;
+	return Vol;
+}
+
 void
 cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	float allowedVelocity;
 	uint8 Vol;
 	float velocityChange;
 
@@ -190,11 +202,7 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 	if (!(velocityChange > 0.001f))
 		return;
 
-	allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
-	if (velocityChange < allowedVelocity)
-		Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
-	else
-		Vol = MODEL_CAR_ENGINE_VOLUME;
+	Vol = FindModelCarEngineVolume(params, velocityChange);
 	if (!(Vol > 0))
 		return;
 
