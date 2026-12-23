@@ -90,6 +90,12 @@ SetStationNameStyle()
 	CFont::SetColor(CRGBA(0, 0, 0, 255));
 }
 
+static bool
+CanShowStationName(cMusicManager *manager)
+{
+	return !CTimer::GetIsPaused() && !TheCamera.m_WideScreenOn && manager->PlayerInCar();
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -99,7 +105,7 @@ cMusicManager::DisplayRadioStationName()
 	static wchar *pCurrentStation = nil;
 	static uint8 cDisplay = 0;
 
-	if(!CTimer::GetIsPaused() && !TheCamera.m_WideScreenOn && PlayerInCar() &&
+	if(CanShowStationName(this) &&
 	   !CReplay::IsPlayingBack()) {
 		if(m_bPlayerInCar && !m_bPreviousPlayerInCar)
 			pCurrentStation = nil;
