@@ -273,6 +273,12 @@ IsSlowBelowSeaLevel(CAutomobile *car)
 	       Abs(car->m_vecMoveSpeed.y) < 0.05f;
 }
 
+static bool
+IsAbandonedOrWreckedAndNotStuck(CAutomobile *car)
+{
+	return !car->bIsStuck && (car->GetStatus() == STATUS_ABANDONED || car->GetStatus() == STATUS_WRECKED);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -483,7 +489,7 @@ CAutomobile::ProcessControl(void)
 
 	// Skip physics if object is found to have been static recently
 	bool skipPhysics = false;
-	if(!bIsStuck && (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED)){
+	if(IsAbandonedOrWreckedAndNotStuck(this)){
 		bool makeStatic = false;
 		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
 
