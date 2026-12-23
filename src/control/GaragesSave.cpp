@@ -170,6 +170,12 @@ void CGarage::TidyUpGarage()
 	}
 }
 
+static bool
+IsNotWreckInGarage(CGarage *garage, CVehicle *pVehicle)
+{
+	return !pVehicle->IsCar() || pVehicle->GetStatus() != STATUS_WRECKED || !garage->IsEntityTouching3D(pVehicle);
+}
+
 void CGarage::TidyUpGarageClose()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -181,7 +187,7 @@ void CGarage::TidyUpGarageClose()
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (!pVehicle || !pVehicle->IsCar())
 			continue;
-		if (!pVehicle->IsCar() || pVehicle->GetStatus() != STATUS_WRECKED || !IsEntityTouching3D(pVehicle))
+		if (IsNotWreckInGarage(this, pVehicle))
 			continue;
 		bool bRemove = false;
 		if (m_eGarageState != GS_FULLYCLOSED) {
