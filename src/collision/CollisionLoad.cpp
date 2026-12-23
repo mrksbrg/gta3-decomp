@@ -151,6 +151,12 @@ FindLevelOfSectors(eLevelName &level, bool multipleLevels, CVehicle *veh)
 		}
 }
 
+static bool
+IsInTrain(CVehicle *veh)
+{
+	return veh && veh->IsTrain();
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -170,7 +176,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 	multipleLevels = false;
 
 	veh = FindPlayerVehicle();
-	if(veh && veh->IsTrain()){
+	if(IsInTrain(veh)){
 		if(((CTrain*)veh)->m_nDoorState != TRAIN_DOOR_OPEN)
 			return;
 	}else if(playerCoors.z < -4.0f && !CCullZones::DoINeedToLoadCollision())
