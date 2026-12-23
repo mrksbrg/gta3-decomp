@@ -108,6 +108,30 @@ struct SpawnArea
 	bool testForCollision;
 };
 
+static void
+AimSpawnAreaWithCamera(SpawnArea& area)
+{
+	area.testForCollision = true;
+	area.frontX = TheCamera.CamFrontXNorm;
+	area.frontY = TheCamera.CamFrontYNorm;
+	switch (CTimer::GetFrameCounter() & 1) {
+	case 0:
+		/* Spawn a vehicle relatively far away from player. */
+		/* Forward to his current direction (camera direction). */
+		area.angleLimit = 0.707f; /* 45 degrees */
+		area.invertAngleLimitTest = true;
+		area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+		break;
+	case 1:
+		/* Spawn a vehicle close to player to his side. */
+		/* Kinda not within camera angle. */
+		area.angleLimit = 0.707f; /* 45 degrees */
+		area.invertAngleLimitTest = false;
+		area.preferredDistance = 40.0f;
+		break;
+	}
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -157,25 +181,7 @@ CCarCtrl::GenerateOneRandomCar()
 		area.testForCollision = false;
 	}else if (!pPlayerVehicle){
 		/* Player is not in vehicle. */
-		area.testForCollision = true;
-		area.frontX = TheCamera.CamFrontXNorm;
-		area.frontY = TheCamera.CamFrontYNorm;
-		switch (CTimer::GetFrameCounter() & 1) {
-		case 0:
-			/* Spawn a vehicle relatively far away from player. */
-			/* Forward to his current direction (camera direction). */
-			area.angleLimit = 0.707f; /* 45 degrees */
-			area.invertAngleLimitTest = true;
-			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
-			break;
-		case 1:
-			/* Spawn a vehicle close to player to his side. */
-			/* Kinda not within camera angle. */
-			area.angleLimit = 0.707f; /* 45 degrees */
-			area.invertAngleLimitTest = false;
-			area.preferredDistance = 40.0f;
-			break;
-		}
+		AimSpawnAreaWithCamera(area);
 	}else if (fPlayerVehicleSpeed > 0.4f){ /* 72 km/h */
 		/* Player is moving fast in vehicle */
 		/* Prefer spawning vehicles very far away from him. */
@@ -237,25 +243,7 @@ CCarCtrl::GenerateOneRandomCar()
 	}else{
 		/* Player is in vehicle but moving very slow. */
 		/* Then use camera direction instead of vehicle direction. */
-		area.testForCollision = true;
-		area.frontX = TheCamera.CamFrontXNorm;
-		area.frontY = TheCamera.CamFrontYNorm;
-		switch (CTimer::GetFrameCounter() & 1) {
-		case 0:
-			/* Spawn a vehicle relatively far away from player. */
-			/* Forward to his current direction (camera direction). */
-			area.angleLimit = 0.707f; /* 45 degrees */
-			area.invertAngleLimitTest = true;
-			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
-			break;
-		case 1:
-			/* Spawn a vehicle close to player to his side. */
-			/* Kinda not within camera angle. */
-			area.angleLimit = 0.707f; /* 45 degrees */
-			area.invertAngleLimitTest = false;
-			area.preferredDistance = 40.0f;
-			break;
-		}
+		AimSpawnAreaWithCamera(area);
 	}
 	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, area.frontX, area.frontY,
 		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
