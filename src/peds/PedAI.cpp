@@ -4176,6 +4176,12 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 	}
 }
 
+static bool
+ShouldLineUpAtEnd(AnimationId exitAnim, float animTime)
+{
+	return exitAnim == ANIM_STD_CAR_CLOSE_RHS || exitAnim == ANIM_STD_CAR_CLOSE_LHS || animTime > 0.3f;
+}
+
 void
 CPed::ExitCar(void)
 {
@@ -4190,7 +4196,7 @@ CPed::ExitCar(void)
 	if (m_pSeekTarget) {
 		// Car is upside down
 		if (m_pMyVehicle->GetUp().z > -0.8f) {
-			if (exitAnim == ANIM_STD_CAR_CLOSE_RHS || exitAnim == ANIM_STD_CAR_CLOSE_LHS || animTime > 0.3f)
+			if (ShouldLineUpAtEnd(exitAnim, animTime))
 				LineUpPedWithCar(LINE_UP_TO_CAR_END);
 			else
 				LineUpPedWithCar((m_pMyVehicle->GetModelIndex() == MI_DODO ? LINE_UP_TO_CAR_END : LINE_UP_TO_CAR_START));
