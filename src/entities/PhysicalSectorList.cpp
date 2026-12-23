@@ -156,6 +156,16 @@ WeakenOnRoof(CPhysical *physical, float &impulse)
 		impulse *= 0.1f;
 }
 
+static void
+LeaveSimplePhysics(CPhysical *B)
+{
+	if(B->GetStatus() == STATUS_SIMPLE){
+		B->SetStatus(STATUS_PHYSICS);
+		if(B->IsVehicle())
+			CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)B);
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -472,11 +482,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					DamageObjectHitHard(Aobj, maxImpulseB);
 				}
 
-				if(B->GetStatus() == STATUS_SIMPLE){
-					B->SetStatus(STATUS_PHYSICS);
-					if(B->IsVehicle())
-						CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)B);
-				}
+				LeaveSimplePhysics(B);
 
 				return true;
 			}

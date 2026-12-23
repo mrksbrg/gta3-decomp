@@ -1078,3 +1078,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CMessages::ClearThisBigPrint,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,AddCranesOfMap,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
