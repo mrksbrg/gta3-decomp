@@ -1071,14 +1071,14 @@ void CPad::AddToPCCheatString(char c)
 }
 #endif
 
-#ifdef XINPUT
-int CPad::XInputJoy1 = 0;
 static bool
 IsJustDown(int16 now, int16 before)
 {
 	return !!(now && !before);
 }
 
+#ifdef XINPUT
+int CPad::XInputJoy1 = 0;
 int CPad::XInputJoy2 = 1;
 static void
 ReadXinputPadAndShoulders(CControllerState &joyState, const XINPUT_STATE &xstate)
