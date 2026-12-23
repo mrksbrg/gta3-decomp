@@ -124,6 +124,30 @@ CWeapon::Initialise(eWeaponType type, int32 ammo)
 	m_nTimer = 0;
 }
 
+static bool
+ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source)
+{
+	bool fired;
+
+	if ( shooter == FindPlayerPed() )
+	{
+		fired = weapon->FireProjectile(shooter, source, ((CPlayerPed*)shooter)->m_fAttackButtonCounter*0.0375f);
+		if ( weapon->m_eWeaponType == WEAPONTYPE_GRENADE )
+			CStats::KgsOfExplosivesUsed++;
+	}
+	else if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
+	{
+		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+		float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
+
+		fired = weapon->FireProjectile(shooter, source, power);
+	}
+	else
+		fired = weapon->FireProjectile(shooter, source, 0.3f);
+
+	return fired;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -217,21 +241,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 			case WEAPONTYPE_MOLOTOV:
 			case WEAPONTYPE_GRENADE:
 			{
-				if ( shooter == FindPlayerPed() )
-				{
-					fired = FireProjectile(shooter, source, ((CPlayerPed*)shooter)->m_fAttackButtonCounter*0.0375f);
-					if ( m_eWeaponType == WEAPONTYPE_GRENADE )
-						CStats::KgsOfExplosivesUsed++;
-				}
-				else if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
-				{
-					float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
-					float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
-
-					fired = FireProjectile(shooter, source, power);
-				}
-				else
-					fired = FireProjectile(shooter, source, 0.3f);
+				fired = ThrowProjectile(this, shooter, source);
 
 				break;
 			}
