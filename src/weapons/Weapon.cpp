@@ -387,13 +387,19 @@ CWeapon::Reload(void)
 		m_nAmmoInClip = m_nAmmoTotal;
 }
 
+static bool
+HasJustPassed(uint32 timePassed)
+{
+	return CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed;
+}
+
 static void
 PlayShotgunReload(CWeapon *weapon, int32 audioEntity)
 {
 	if ( weapon->m_eWeaponType == WEAPONTYPE_SHOTGUN && AEHANDLE_IS_OK(audioEntity) )
 	{
 		uint32 timePassed = weapon->m_nTimer - gReloadSampleTime[WEAPONTYPE_SHOTGUN];
-		if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
+		if ( HasJustPassed(timePassed) )
 			DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
 	}
 }
@@ -404,7 +410,7 @@ UpdateReloading(CWeapon *weapon, int32 audioEntity)
 	if  ( AEHANDLE_IS_OK(audioEntity) && weapon->m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE )
 	{
 		uint32 timePassed = weapon->m_nTimer - gReloadSampleTime[weapon->m_eWeaponType];
-		if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
+		if ( HasJustPassed(timePassed) )
 			DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
 	}
 
