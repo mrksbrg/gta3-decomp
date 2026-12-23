@@ -905,6 +905,22 @@ MarkOverlapWithCar(CAutomobile *car, CObject *obj)
 		obj->m_pCollidingEntity = car;
 }
 
+static void
+InitFlyingComponent(CAutomobile *car, CObject *obj)
+{
+	obj->m_fMass = 10.0f;
+	obj->m_fTurnMass = 25.0f;
+	obj->m_fAirResistance = 0.97f;
+	obj->m_fElasticity = 0.1f;
+	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
+	obj->ObjectCreatedBy = TEMP_OBJECT;
+	obj->SetIsStatic(false);
+	obj->bIsPickup = false;
+	obj->bUseVehicleColours = true;
+	obj->m_colour1 = car->m_currentColour1;
+	obj->m_colour2 = car->m_currentColour2;
+}
+
 CObject*
 CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 {
@@ -940,17 +956,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 	obj->AttachToRwObject((RwObject*)atomic);
 
 	// init object
-	obj->m_fMass = 10.0f;
-	obj->m_fTurnMass = 25.0f;
-	obj->m_fAirResistance = 0.97f;
-	obj->m_fElasticity = 0.1f;
-	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
-	obj->ObjectCreatedBy = TEMP_OBJECT;
-	obj->SetIsStatic(false);
-	obj->bIsPickup = false;
-	obj->bUseVehicleColours = true;
-	obj->m_colour1 = m_currentColour1;
-	obj->m_colour2 = m_currentColour2;
+	InitFlyingComponent(this, obj);
 
 	// life time - the more objects the are, the shorter this one will live
 	CObject::nNoTempObjects++;
