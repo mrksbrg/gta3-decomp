@@ -147,6 +147,15 @@ DropWhenPlayerIsFarAway(CCrane *crane, float fDistanceFromPlayer)
 }
 
 static void
+LetGoOfDrivenVehicle(CCrane *crane)
+{
+	if (!crane->m_pVehiclePickedUp || crane->m_pVehiclePickedUp->pDriver) {
+		crane->m_pVehiclePickedUp = nil;
+		crane->m_nCraneState = CCrane::IDLE;
+	}
+}
+
+static void
 BringCarToDropoff(CCrane *crane)
 {
 	bool bRotateFinished = crane->RotateCarriedCarProperly();
@@ -220,20 +229,14 @@ void CCrane::Update(void)
 			RotateCarriedCarProperly();
 			if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, GetHeightToDropoff(), CRANE_SLOWDOWN_MULTIPLIER))
 				m_nCraneState = ROTATING_TARGET;
-			if (!m_pVehiclePickedUp || m_pVehiclePickedUp->pDriver) {
-				m_pVehiclePickedUp = nil;
-				m_nCraneState = IDLE;
-			}
+			LetGoOfDrivenVehicle(this);
 			break;
 		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
 			RotateCarriedCarProperly();
 			if (GoTowardsHeightTarget(GetHeightToPickupHeight(), CRANE_SLOWDOWN_MULTIPLIER))
 				m_nCraneState = LIFTING_TARGET;
 			TimerForCamInterpolation = CTimer::GetTimeInMilliseconds();
-			if (!m_pVehiclePickedUp || m_pVehiclePickedUp->pDriver) {
-				m_pVehiclePickedUp = nil;
-				m_nCraneState = IDLE;
-			}
+			LetGoOfDrivenVehicle(this);
 			break;
 		case ROTATING_TARGET:
 		{
