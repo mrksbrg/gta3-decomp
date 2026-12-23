@@ -311,9 +311,9 @@ MoveHook(CCrane *crane, const CVector &vecHook)
 {
 	crane->m_vecHookCurPos.z = vecHook.z;
 	switch (crane->m_nCraneState) {
-	case crane->LIFTING_TARGET:
-	case crane->GOING_TOWARDS_TARGET_ONLY_HEIGHT:
-	case crane->ROTATING_TARGET:
+	case CCrane::LIFTING_TARGET:
+	case CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT:
+	case CCrane::ROTATING_TARGET:
 		if (crane->m_pVehiclePickedUp) {
 			CarryVehicle(crane, vecHook);
 		}
@@ -327,7 +327,7 @@ static void
 DropWhenPlayerIsFarAway(CCrane *crane, float fDistanceFromPlayer)
 {
 	if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !crane->m_bWasMilitaryCrane) {
-		crane->m_nCraneState = crane->DROPPING_TARGET;
+		crane->m_nCraneState = CCrane::DROPPING_TARGET;
 		if (crane->m_pVehiclePickedUp) {
 			DeliverVehicle(crane);
 		}
