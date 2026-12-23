@@ -178,6 +178,15 @@ PlaceCamBehindPed(CCam *cam, const float BaseOffset, float CamDist, CVector &Tar
 	cam->Front.Normalise();
 }
 
+static bool
+IsShootingWithAim(CCam *cam)
+{
+	bool Shooting = IsFollowedPedShooting(cam);
+	if(HasDetonatorOrBat(cam))
+		Shooting = false;
+	return Shooting;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -197,9 +206,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	CVector Dist = Source - TargetCoors;
 	CVector ToCam;
 
-	bool Shooting = IsFollowedPedShooting(this);
-	if(HasDetonatorOrBat(this))
-		Shooting = false;
+	bool Shooting = IsShootingWithAim(this);
 
 
 	ResetFromTopDown(this, Dist, MaxDist, TargetCoors);
