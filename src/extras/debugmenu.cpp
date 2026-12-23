@@ -865,11 +865,17 @@ IsVarSelectedAwayFromMouse(void)
 		mouseOverEntry != activeMenu->selectedEntry;
 }
 
+static bool
+IsSubmenuSelected(void)
+{
+	return activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUSUB;
+}
+
 static void
 ProcessActiveEntry(void)
 {
 	if(KEYJUSTDOWN(rsENTER)){
-		if(activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUSUB)
+		if(IsSubmenuSelected())
 			activeMenu = ((MenuEntry_Sub*)activeMenu->selectedEntry)->submenu;
 	}else if(KEYJUSTDOWN(rsBACKSP)){
 		if(activeMenu->parent)
