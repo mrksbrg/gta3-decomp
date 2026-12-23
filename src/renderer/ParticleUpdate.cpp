@@ -158,24 +158,6 @@ BounceDebris(tParticleSystemData *psystem, CParticle *particle)
 	}
 }
 
-static void
-UpdateParticleLook(CParticle *particle, tParticleSystemData *psystem)
-{
-	UpdateParticleZRadius(particle, psystem);
-
-	if ( psystem->m_nAnimationSpeed != 0 )
-	{
-		AdvanceParticleAnimation(particle, psystem);
-	}
-	
-	if ( particle->m_nRotationStep != 0 )
-	{
-		particle->m_nRotation += particle->m_nRotationStep;
-		
-		WrapParticleRotation(particle);
-	}
-}
-
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -489,7 +471,19 @@ void CParticle::Update()
 			
 			UpdateParticleZRotation(particle, psystem);
 			
-			UpdateParticleLook(particle, psystem);
+			UpdateParticleZRadius(particle, psystem);
+
+			if ( psystem->m_nAnimationSpeed != 0 )
+			{
+				AdvanceParticleAnimation(particle, psystem);
+			}
+			
+			if ( particle->m_nRotationStep != 0 )
+			{
+				particle->m_nRotation += particle->m_nRotationStep;
+				
+				WrapParticleRotation(particle);
+			}
 			
 			if ( particle->m_fCurrentZRadius != 0.0f )
 			{
