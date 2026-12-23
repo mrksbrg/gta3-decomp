@@ -273,6 +273,18 @@ StandUpToCarJacker(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+RunAwayFromCar(CPed *ped, CVehicle *veh)
+{
+	ped->SetFindPathAndFlee(veh->GetPosition(), 10000);
+	if (CGeneral::GetRandomNumber() & 1 || ped->m_pedStats->m_fear > 70) {
+		ped->SetMoveState(PEDMOVE_SPRINT);
+		ped->Say(SOUND_PED_FLEE_SPRINT);
+	} else {
+		ped->Say(SOUND_PED_FLEE_RUN);
+	}
+}
+
 void
 CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -333,13 +345,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
 #endif
 		} else {
-			ped->SetFindPathAndFlee(veh->GetPosition(), 10000);
-			if (CGeneral::GetRandomNumber() & 1 || ped->m_pedStats->m_fear > 70) {
-				ped->SetMoveState(PEDMOVE_SPRINT);
-				ped->Say(SOUND_PED_FLEE_SPRINT);
-			} else {
-				ped->Say(SOUND_PED_FLEE_RUN);
-			}
+			RunAwayFromCar(ped, veh);
 		}
 	}
 	if (ped->m_nLastPedState == PED_IDLE)
