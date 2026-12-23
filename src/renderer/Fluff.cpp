@@ -843,23 +843,23 @@ void CDigitalClock::Render()
 			{
 				for (int j = 0; j < 5; ++j) // for each row of coronas
 				{
-					if (ScrollCharSet[clockMessage[c] - ' '][i] & (1 << j))
-					{
-						coronaCoord.x = m_Position.x + (8 * c + i) * m_Size.x * m_fScale / 8.0f;
-						coronaCoord.y = m_Position.y + (8 * c + i) * m_Size.y * m_fScale / 8.0f;
-						coronaCoord.z = m_Position.z + j * m_fScale / 8.0f;
+					if (!(ScrollCharSet[clockMessage[c] - ' '][i] & (1 << j)))
+						continue;
 
-						if (CSprite::CalcScreenCoors(coronaCoord, &screenCoord, &screenW, &screenH, true))
-						{
-							CSprite::RenderBufferedOneXLUSprite(
-								screenCoord.x, screenCoord.y, screenCoord.z,
-								screenW * m_fScale * 0.12f,
-								screenW * m_fScale * 0.12f,
-								r, g, b,
-								255,
-								1.0f / screenCoord.z,
-								255);
-						}
+					coronaCoord.x = m_Position.x + (8 * c + i) * m_Size.x * m_fScale / 8.0f;
+					coronaCoord.y = m_Position.y + (8 * c + i) * m_Size.y * m_fScale / 8.0f;
+					coronaCoord.z = m_Position.z + j * m_fScale / 8.0f;
+
+					if (CSprite::CalcScreenCoors(coronaCoord, &screenCoord, &screenW, &screenH, true))
+					{
+						CSprite::RenderBufferedOneXLUSprite(
+							screenCoord.x, screenCoord.y, screenCoord.z,
+							screenW * m_fScale * 0.12f,
+							screenW * m_fScale * 0.12f,
+							r, g, b,
+							255,
+							1.0f / screenCoord.z,
+							255);
 					}
 				}
 			}
