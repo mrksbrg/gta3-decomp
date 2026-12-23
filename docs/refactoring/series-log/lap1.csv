@@ -85,3 +85,4 @@ lap1-083,src/core/World.cpp,function CWorld::TriggerExplosionSectorList,2026-12-
 lap1-084,src/core/World.cpp,function CWorld::CallOffChaseForAreaSectorListVehicles,2026-12-23 17:13,3f262f338f,1.0391766377269356,2,2026-12-23 17:14,f612484914,1.0413043303685725,kept
 lap1-085,src/core/World.cpp,function CWorld::ClearExcitingStuffFromArea,2026-12-23 17:14,d335dc9e79,1.0413043303685725,1,2026-12-23 17:14,cf76701afb,1.042786609072594,kept
 lap1-086,src/core/World.cpp,function CWorld::Process,2026-12-23 17:14,5d225eaad2,1.042786609072594,3,2026-12-23 17:14,6a76602cf1,1.043394309530128,kept
+lap1-087,src/skel/win/win.cpp,function InitialiseLanguage,2026-12-23 17:16,908ad9bda4,1.87,,,,,open
