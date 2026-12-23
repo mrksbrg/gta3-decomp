@@ -893,49 +893,56 @@ SETTWEAKPATH("TEST");
 TWEAKSWITCH(CWeather::NewWeatherType, 0, 3, wt, NULL);
 */
 
+static void
+AddWeatherAndCheatMenus(void)
+{
+	static const char *weathers[] = {
+		"Sunny", "Cloudy", "Rainy", "Foggy"
+	};
+	DebugMenuEntry *e;
+	e = DebugMenuAddVar("Time & Weather", "Current Hour", &CClock::GetHoursRef(), nil, 1, 0, 23, nil);
+	DebugMenuEntrySetWrap(e, true);
+	e = DebugMenuAddVar("Time & Weather", "Current Minute", &CClock::GetMinutesRef(),
+		[](){ CWeather::InterpolationValue = CClock::GetMinutes()/60.0f; }, 1, 0, 59, nil);
+		DebugMenuEntrySetWrap(e, true);
+	e = DebugMenuAddVar("Time & Weather", "Old Weather", (int16*)&CWeather::OldWeatherType, nil, 1, 0, 3, weathers);
+	DebugMenuEntrySetWrap(e, true);
+	e = DebugMenuAddVar("Time & Weather", "New Weather", (int16*)&CWeather::NewWeatherType, nil, 1, 0, 3, weathers);
+	DebugMenuEntrySetWrap(e, true);
+	DebugMenuAddVar("Time & Weather", "Wind", (float*)&CWeather::Wind, nil, 0.1f, 0.0f, 1.0f);
+	DebugMenuAddVar("Time & Weather", "Time scale", (float*)&CTimer::GetTimeScale(), nil, 0.1f, 0.0f, 10.0f);
+
+	DebugMenuAddCmd("Cheats", "Weapons", WeaponCheat);
+	DebugMenuAddCmd("Cheats", "Money", MoneyCheat);
+	DebugMenuAddCmd("Cheats", "Health", HealthCheat);
+	DebugMenuAddCmd("Cheats", "Wanted level up", WantedLevelUpCheat);
+	DebugMenuAddCmd("Cheats", "Wanted level down", WantedLevelDownCheat);
+	DebugMenuAddCmd("Cheats", "Tank", TankCheat);
+	DebugMenuAddCmd("Cheats", "Blow up cars", BlowUpCarsCheat);
+	DebugMenuAddCmd("Cheats", "Change player", ChangePlayerCheat);
+	DebugMenuAddCmd("Cheats", "Mayhem", MayhemCheat);
+	DebugMenuAddCmd("Cheats", "Everybody attacks player", EverybodyAttacksPlayerCheat);
+	DebugMenuAddCmd("Cheats", "Weapons for all", WeaponsForAllCheat);
+	DebugMenuAddCmd("Cheats", "Fast time", FastTimeCheat);
+	DebugMenuAddCmd("Cheats", "Slow time", SlowTimeCheat);
+	DebugMenuAddCmd("Cheats", "Armour", ArmourCheat);
+	DebugMenuAddCmd("Cheats", "Sunny weather", SunnyWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Cloudy weather", CloudyWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Rainy weather", RainyWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Foggy weather", FoggyWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Fast weather", FastWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Only render wheels", OnlyRenderWheelsCheat);
+	DebugMenuAddCmd("Cheats", "Chitty chitty bang bang", ChittyChittyBangBangCheat);
+	DebugMenuAddCmd("Cheats", "Strong grip", StrongGripCheat);
+	DebugMenuAddCmd("Cheats", "Nasty limbs", NastyLimbsCheat);
+}
+
 void
 DebugMenuPopulate(void)
 {
 	if(1){
-		static const char *weathers[] = {
-			"Sunny", "Cloudy", "Rainy", "Foggy"
-		};
 		DebugMenuEntry *e;
-		e = DebugMenuAddVar("Time & Weather", "Current Hour", &CClock::GetHoursRef(), nil, 1, 0, 23, nil);
-		DebugMenuEntrySetWrap(e, true);
-		e = DebugMenuAddVar("Time & Weather", "Current Minute", &CClock::GetMinutesRef(),
-			[](){ CWeather::InterpolationValue = CClock::GetMinutes()/60.0f; }, 1, 0, 59, nil);
-			DebugMenuEntrySetWrap(e, true);
-		e = DebugMenuAddVar("Time & Weather", "Old Weather", (int16*)&CWeather::OldWeatherType, nil, 1, 0, 3, weathers);
-		DebugMenuEntrySetWrap(e, true);
-		e = DebugMenuAddVar("Time & Weather", "New Weather", (int16*)&CWeather::NewWeatherType, nil, 1, 0, 3, weathers);
-		DebugMenuEntrySetWrap(e, true);
-		DebugMenuAddVar("Time & Weather", "Wind", (float*)&CWeather::Wind, nil, 0.1f, 0.0f, 1.0f);
-		DebugMenuAddVar("Time & Weather", "Time scale", (float*)&CTimer::GetTimeScale(), nil, 0.1f, 0.0f, 10.0f);
-
-		DebugMenuAddCmd("Cheats", "Weapons", WeaponCheat);
-		DebugMenuAddCmd("Cheats", "Money", MoneyCheat);
-		DebugMenuAddCmd("Cheats", "Health", HealthCheat);
-		DebugMenuAddCmd("Cheats", "Wanted level up", WantedLevelUpCheat);
-		DebugMenuAddCmd("Cheats", "Wanted level down", WantedLevelDownCheat);
-		DebugMenuAddCmd("Cheats", "Tank", TankCheat);
-		DebugMenuAddCmd("Cheats", "Blow up cars", BlowUpCarsCheat);
-		DebugMenuAddCmd("Cheats", "Change player", ChangePlayerCheat);
-		DebugMenuAddCmd("Cheats", "Mayhem", MayhemCheat);
-		DebugMenuAddCmd("Cheats", "Everybody attacks player", EverybodyAttacksPlayerCheat);
-		DebugMenuAddCmd("Cheats", "Weapons for all", WeaponsForAllCheat);
-		DebugMenuAddCmd("Cheats", "Fast time", FastTimeCheat);
-		DebugMenuAddCmd("Cheats", "Slow time", SlowTimeCheat);
-		DebugMenuAddCmd("Cheats", "Armour", ArmourCheat);
-		DebugMenuAddCmd("Cheats", "Sunny weather", SunnyWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Cloudy weather", CloudyWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Rainy weather", RainyWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Foggy weather", FoggyWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Fast weather", FastWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Only render wheels", OnlyRenderWheelsCheat);
-		DebugMenuAddCmd("Cheats", "Chitty chitty bang bang", ChittyChittyBangBangCheat);
-		DebugMenuAddCmd("Cheats", "Strong grip", StrongGripCheat);
-		DebugMenuAddCmd("Cheats", "Nasty limbs", NastyLimbsCheat);
+		AddWeatherAndCheatMenus();
 
 		static int spawnCarId = MI_LANDSTAL;
 		e = DebugMenuAddVar("Spawn", "Spawn Car ID", &spawnCarId, nil, 1, MI_LANDSTAL, MI_GHOST, carnames);
