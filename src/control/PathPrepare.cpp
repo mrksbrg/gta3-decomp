@@ -47,6 +47,17 @@ CPathFind::RegisterMapObject(CTreadable *mapObject)
 	m_mapObjects[m_numMapObjects++] = mapObject;
 }
 
+static void
+WarnAboutSamePedNodes(int16 id, int16 x, int16 y, int j)
+{
+	if(x == InfoForTilePeds[j].x && y == InfoForTilePeds[j].y){
+		printf("^^^^^^^^^^^^^ AARON IS TOO CHICKEN TO EAT MEAT!\n");
+		printf("Several ped nodes on one road segment have identical coordinates (%d==%d && %d==%d)\n",
+			x, InfoForTilePeds[j].x, y, InfoForTilePeds[j].y);
+		printf("Modelindex of cullprit: %d\n\n", id);
+	}
+}
+
 void
 CPathFind::StoreNodeInfoPed(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, bool crossing)
 {
@@ -65,12 +76,7 @@ CPathFind::StoreNodeInfoPed(int16 id, int16 node, int8 type, int8 next, int16 x,
 	if(type)
 		for(i = 0; i < node; i++){
 			j = id*12 + i;
-			if(x == InfoForTilePeds[j].x && y == InfoForTilePeds[j].y){
-				printf("^^^^^^^^^^^^^ AARON IS TOO CHICKEN TO EAT MEAT!\n");
-				printf("Several ped nodes on one road segment have identical coordinates (%d==%d && %d==%d)\n",
-					x, InfoForTilePeds[j].x, y, InfoForTilePeds[j].y);
-				printf("Modelindex of cullprit: %d\n\n", id);
-			}
+			WarnAboutSamePedNodes(id, x, y, j);
 		}
 }
 

@@ -848,3 +848,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPathFind::Load,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPathFind::DisplayPathData,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPathFind::DisplayPathData,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPathFind::StoreNodeInfoPed,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
