@@ -519,6 +519,20 @@ TurnCamBehindCar(CCam *cam, CVehicle *car)
 	cam->Front.z = Sin(cam->Alpha);
 }
 
+static void
+UpdateCarFOV(CCam *cam, CVehicle *car, bool isCarOrBike)
+{
+	if (cam->ResetStatics) {
+		cam->FOV = DefaultFOV;
+
+		// GTA 3 has this in veh. camera
+		if (TheCamera.m_bIdleOn)
+			TheCamera.m_uiTimeWeEnteredIdle = CTimer::GetTimeInMilliseconds();
+	} else {
+		WidenCarFOVWithSpeed(cam, car, isCarOrBike);
+	}
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -626,15 +640,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	CA_MAX_DISTANCE = newDistance;
 	CA_MIN_DISTANCE = 3.5f;
 
-	if (ResetStatics) {
-		FOV = DefaultFOV;
-
-		// GTA 3 has this in veh. camera
-		if (TheCamera.m_bIdleOn)
-			TheCamera.m_uiTimeWeEnteredIdle = CTimer::GetTimeInMilliseconds();
-	} else {
-		WidenCarFOVWithSpeed(this, car, isCar || isBike);
-	}
+	UpdateCarFOV(this, car, isCar || isBike);
 
 	// WORKAROUND: I still don't know how looking behind works (m_bCamDirectlyInFront is unused in III, they seem to use m_bUseTransitionBeta)
 	if (pad->GetLookBehindForCar())
