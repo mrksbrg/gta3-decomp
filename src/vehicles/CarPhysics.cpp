@@ -135,6 +135,18 @@ RestoreSpringRatios(CAutomobile *car, float *prevRatios)
 		car->m_aSuspensionSpringRatio[i] = prevRatios[i];
 }
 
+static CColModel*
+GetColModelToTest(CAutomobile *car)
+{
+	CColModel *colModel;
+
+	if(car->bUsingSpecialColModel)
+		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
+	else
+		colModel = car->GetColModel();
+	return colModel;
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -144,10 +156,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 	if(GetStatus() != STATUS_SIMPLE)
 		bVehicleColProcessed = true;
 
-	if(bUsingSpecialColModel)
-		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
-	else
-		colModel = GetColModel();
+	colModel = GetColModelToTest(this);
 
 	int numWheelCollisions = 0;
 	float prevRatios[4] = { 0.0f, 0.0f, 0.0f, 0.0f};
