@@ -510,6 +510,20 @@ IsDoorBusy(CPlayerPed *player, CAnimBlendAssociation *rollDoorAssoc)
 	return player->m_pMyVehicle->m_nGettingOutFlags & CAR_DOOR_FLAG_LF || rollDoorAssoc;
 }
 
+static void
+StopGettingInOnRequest(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed && !padUsed->ArePlayerControlsDisabled()) {
+		if (GivesUpGettingIn(padUsed)) {
+
+			player->RestorePreviousState();
+			if (player->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || player->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+				player->RestorePreviousObjective();
+			}
+		}
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -626,15 +640,7 @@ CPlayerPed::ProcessControl(void)
 			} else {
 				m_fMoveSpeed = Min(2.0f, 2.0f * (m_vecSeekPos - GetPosition()).Magnitude2D());
 			}
-			if (padUsed && !padUsed->ArePlayerControlsDisabled()) {
-				if (GivesUpGettingIn(padUsed)) {
-
-					RestorePreviousState();
-					if (m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-						RestorePreviousObjective();
-					}
-				}
-			}
+			StopGettingInOnRequest(this, padUsed);
 			if (padUsed && padUsed->GetSprint())
 				m_nMoveState = PEDMOVE_SPRINT;
 			SetRealMoveAnim();
