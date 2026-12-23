@@ -742,7 +742,7 @@ class Lanes(unittest.TestCase):
                 self.git("worktree", "add", "-q", "--detach", where, commit)
             subprocess.run(["git", "checkout", "-q", "--detach", "--force", commit], cwd=where, check=True)
         machine.REPO, gate.LOG = self.dir, os.path.join(self.dir, "docs", "refactoring", "replay-log", "win.csv")
-        with mock.patch.multiple(gate, need_replay=lambda: None, run_all=run_all, prepare_worktree=prepare), \
+        with mock.patch.multiple(gate, need_replay=lambda: None, run_all=run_all, by_lines=lambda c: kw.get("lines"), prepare_worktree=prepare), \
                 mock.patch.object(gate.covmap, "load", lambda: {"runs": {"s1_seed1": "x", "s2_seed1": "x"}}), \
                 mock.patch.object(gate.guard, "git", self.quiet), \
                 mock.patch.multiple(gate.identical, Compiler=mock.MagicMock(), check_commits=same), \
@@ -802,6 +802,14 @@ class Lanes(unittest.TestCase):
         self.assertNotIn("PASSED", self.results("mac"))  # the runs pass, but a pull request must wait
         self.assertEqual(self.combine(*both)[0], 1)  # still refused, without comparing again
         self.assertFalse(self.compared.called)
+
+    def test_not_identical_but_every_line_replayed(self):
+        self.git("checkout", "-q", "-B", "campaign/mac-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: with the batch\nEvidence: identical code, pending")
+        self.assertEqual(self.combine("campaign/mac-01", differ=[(c, "f differs")], lines="runs execute all its 3 lines")[0], 0)
+        self.assertIn("not identical, but runs execute all its 3 lines | passed", self.results("mac"))
+        self.assertIn(" PASSED: campaign/mac-01", self.results("mac"))
 
     def test_split_lists_of_two_lanes_merge(self):
         from unittest import mock
