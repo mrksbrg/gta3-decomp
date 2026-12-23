@@ -725,6 +725,13 @@ bool CGame::ShutDown(void)
 	return true;
 }
 
+static void
+ClearPlayers()
+{
+	for (int i = 0; i < NUMPLAYERS; i++)
+		CWorld::Players[i].Clear();
+}
+
 void CGame::ReInitGameObjectVariables(void)
 {
 	CGameLogic::InitAtStartOfGame();
@@ -762,8 +769,7 @@ void CGame::ReInitGameObjectVariables(void)
 	CWeapon::InitialiseWeapons();
 	CPopulation::Initialise();
 	
-	for (int i = 0; i < NUMPLAYERS; i++)
-		CWorld::Players[i].Clear();
+	ClearPlayers();
 	
 	CWorld::PlayerInFocus = 0;
 #if GTA_VERSION <= GTA3_PS2_160
