@@ -144,6 +144,33 @@ FindHeightForPedSpeed(float PedAverageSpeed)
 	return HeightTarget;
 }
 
+static float
+FindPedHeightAboveRoof(const CVector &TargetCoors, float HeightTarget)
+{
+	CVector TestSource, TestTarget;
+	CColPoint colPoint;
+	CEntity *entity;
+
+	entity = nil;
+	TestSource = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
+	TestTarget = TestSource;
+	TestTarget.z = TargetCoors.z;
+	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
+		if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
+			HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
+	}else{
+		TestSource = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
+		TestTarget = TestSource;
+		TestSource.z += HeightTarget;
+		TestTarget.z = TestSource.z + 10.0f;
+		if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
+			if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
+				HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
+		}
+	}
+	return HeightTarget;
+}
+
 void
 CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -169,9 +196,6 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	static float TargetAdjusterSpeedForWest = 0.0f;
 	static CVector PreviousPlayerMoveSpeedVec;
 	CVector TargetCoors, PlayerMoveSpeed;
-	CVector TestSource, TestTarget;
-	CColPoint colPoint;
-	CEntity *entity;
 
 	FOV = DefaultFOV;
 	TargetCoors = CameraTarget;
@@ -221,23 +245,7 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	Source = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
 
 	// Collision checks
-	entity = nil;
-	TestSource = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
-	TestTarget = TestSource;
-	TestTarget.z = TargetCoors.z;
-	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
-		if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
-			HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
-	}else{
-		TestSource = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
-		TestTarget = TestSource;
-		TestSource.z += HeightTarget;
-		TestTarget.z = TestSource.z + 10.0f;
-		if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
-			if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
-				HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
-		}
-	}
+	HeightTarget = FindPedHeightAboveRoof(TargetCoors, HeightTarget);
 
 	WellBufferMe(HeightTarget, &AdjustHeightTargetMoveBuffer, &AdjustHeightTargetMoveSpeed, 0.3f, 0.03f, false);
 	Source.z += AdjustHeightTargetMoveBuffer;
