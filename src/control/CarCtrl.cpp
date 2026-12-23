@@ -974,6 +974,15 @@ ShouldPlayerPedNoticeCar(CPlayerPed* pPlayerPed, float dotDirection, float front
 		CTimer::GetTimeInMilliseconds() > pPlayerPed->m_lookTimer;
 }
 
+static bool
+CanPlayerPedShakeFist(CPlayerPed* pPlayerPed)
+{
+	return pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED ||
+		pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT ||
+		pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_COLT45 ||
+		pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI;
+}
+
 static void
 AnnoyPlayerPedInFrontOfCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float frontSafe)
 {
@@ -982,10 +991,7 @@ AnnoyPlayerPedInFrontOfCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, f
 		pPlayerPed->AnnoyPlayerPed(false);
 		pPlayerPed->SetLookFlag(pVehicle, true);
 		pPlayerPed->SetLookTimer(1500);
-		if (pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED ||
-			pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT ||
-			pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_COLT45 ||
-			pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI) {
+		if (CanPlayerPedShakeFist(pPlayerPed)) {
 			pPlayerPed->bShakeFist = true;
 		}
 	}
