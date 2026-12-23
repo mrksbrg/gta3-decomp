@@ -775,6 +775,13 @@ CanAttackTarget(CPed *ped, float wepRange, float distWithTargetSc)
 		&& distWithTargetSc < wepRange && ped->m_pedInObjective->m_nPedState != PED_GETUP && ped->m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR;
 }
 
+static bool
+CanStartSeekingTarget(CPed *ped, bool killPlayerInNoPoliceZone)
+{
+	return ped->m_nPedState != PED_SEEK_ENTITY && ped->m_nPedState != PED_SEEK_POS
+		&& !ped->bStopAndShoot && !killPlayerInNoPoliceZone && !ped->bKindaStayInSamePlace;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1288,8 +1295,7 @@ CPed::ProcessObjective(void)
 								SetIdle();
 							}
 						} else {
-							if (m_nPedState != PED_SEEK_ENTITY && m_nPedState != PED_SEEK_POS
-								&& !bStopAndShoot && !killPlayerInNoPoliceZone && !bKindaStayInSamePlace) {
+							if (CanStartSeekingTarget(this, killPlayerInNoPoliceZone)) {
 								Say(SOUND_PED_ATTACK);
 								SetSeek(m_pedInObjective, maxDistToKeep);
 								bIsRunning = true;
