@@ -496,6 +496,16 @@ InitEffects()
 	gPhoneInfo.Initialise();
 }
 
+static void
+InitScripts()
+{
+	LoadingScreen("Loading the Game", "Load scripts", nil);
+	PUSH_MEMID(MEMID_SCRIPT);
+	CTheScripts::Init();
+	CGangs::Initialise();
+	POP_MEMID();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -652,11 +662,7 @@ bool CGame::Initialise(const char* datFile)
 	CSceneEdit::Initialise();
 #endif
 
-	LoadingScreen("Loading the Game", "Load scripts", nil);
-	PUSH_MEMID(MEMID_SCRIPT);
-	CTheScripts::Init();
-	CGangs::Initialise();
-	POP_MEMID();
+	InitScripts();
 
 	LoadingScreen("Loading the Game", "Setup game variables", nil);
 #if GTA_VERSION <= GTA3_PS2_160
