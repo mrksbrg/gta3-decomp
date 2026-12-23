@@ -435,6 +435,27 @@ ChooseCommandWithPad(void)
 	}
 }
 
+static void
+ProcessGetOutCommand(void)
+{
+	if (CSceneEdit::m_bActorSelected) {
+		if (CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle) {
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_LEAVE_CAR);
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_GET_OUT_CAR;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActorId = CSceneEdit::m_nActor;
+		}
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+	if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
+		CSceneEdit::m_nVehicle = -1;
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -701,22 +722,7 @@ void CSceneEdit::ProcessCommand(void)
 		break;
 	case MOVIE_GET_OUT_CAR:
 		SelectActor();
-		if (m_bActorSelected) {
-			if (pActors[m_nActor]->bInVehicle) {
-				pActors[m_nActor]->SetObjective(OBJECTIVE_LEAVE_CAR);
-				Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_GET_OUT_CAR;
-				Movie[m_nNumMovieCommands++].m_nActorId = m_nActor;
-			}
-			m_nActor = -1;
-			m_bCommandActive = false;
-		}
-		if (CPad::GetPad(1)->GetCircleJustDown()) {
-			pVehicles[m_nVehicle] = nil;
-			m_nVehicle = -1;
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-			m_bCommandActive = false;
-		}
+		ProcessGetOutCommand();
 		break;
 	case MOVIE_KILL:
 		if (!m_bActorSelected) {
