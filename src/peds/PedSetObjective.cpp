@@ -173,6 +173,20 @@ ReplaceObjective(CPed *ped, eObjective newObj)
 	}
 }
 
+static void
+WaitForTurnToLeaveBus(CPed *ped)
+{
+	ped->m_carInObjective->RegisterReference((CEntity **)&ped->m_carInObjective);
+	if (ped->m_carInObjective->bIsBus && ped->m_leaveCarTimer == 0) {
+		for (int i = 0; i < ped->m_carInObjective->m_nNumMaxPassengers; i++) {
+			if (ped->m_carInObjective->pPassengers[i] == ped) {
+				ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 1200 * i;
+				break;
+			}
+		}
+	}
+}
+
 void
 CPed::SetObjective(eObjective newObj, void *entity)
 {
@@ -274,15 +288,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 #endif
 		case OBJECTIVE_FLEE_CAR:
 			m_carInObjective = (CVehicle*)entity;
-			m_carInObjective->RegisterReference((CEntity **)&m_carInObjective);
-			if (m_carInObjective->bIsBus && m_leaveCarTimer == 0) {
-				for (int i = 0; i < m_carInObjective->m_nNumMaxPassengers; i++) {
-					if (m_carInObjective->pPassengers[i] == this) {
-						m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 1200 * i;
-						break;
-					}
-				}
-			}
+			WaitForTurnToLeaveBus(this);
 
 			break;
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
