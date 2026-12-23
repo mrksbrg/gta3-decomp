@@ -6960,6 +6960,23 @@ CPed::IsPointerValid(void)
 	return false;
 }
 
+static bool
+IsChangingSeat(CPed *ped)
+{
+	return RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_GET_IN_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_GET_IN_LO_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_CLOSE_DOOR_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_CLOSE_DOOR_LO_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SHUFFLE_RHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SHUFFLE_LO_RHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_GET_IN_REAR_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_VAN_GET_IN_REAR_RHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_COACH_GET_IN_LHS)
+		|| RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_COACH_GET_IN_RHS);
+}
+
 void
 CPed::SetPedPositionInCar(void)
 {
@@ -6967,22 +6984,7 @@ CPed::SetPedPositionInCar(void)
 		return;
 
 	if (bChangedSeat) {
-		bool notYet = false;
-		if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_GET_IN_LHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_GET_IN_LO_LHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_LHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_LO_LHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SHUFFLE_RHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SHUFFLE_LO_RHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_VAN_GET_IN_REAR_LHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_VAN_GET_IN_REAR_RHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_COACH_GET_IN_LHS)
-			|| RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_COACH_GET_IN_RHS)) {
-			notYet = true;
-		}
-		if (notYet) {
+		if (IsChangingSeat(this)) {
 			LineUpPedWithCar(LINE_UP_TO_CAR_START);
 			bChangedSeat = false;
 			return;
