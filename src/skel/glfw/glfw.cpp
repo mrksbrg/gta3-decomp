@@ -2457,6 +2457,20 @@ MoveSticks(CPad *pad)
 		pad->PCTempJoyState.RightStickY = (int32)(rightStickPos.y * 128.0f);
 }
 
+static void
+CaptureTriggers(const GLFWgamepadstate &gamepadState)
+{
+	float lt = gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER], rt = gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER];
+
+	// glfw returns 0.0 for non-existent axises(which is bullocks) so we treat it as deadzone, and keep value of previous frame.
+	// otherwise if this axis is present, -1 = released, 1 = pressed
+	if (lt != 0.0f)
+		ControlsManager.m_NewState.mappedButtons[15] = lt > -0.8f;
+
+	if (rt != 0.0f)
+		ControlsManager.m_NewState.mappedButtons[16] = rt > -0.8f;
+}
+
 void CapturePad(RwInt32 padID)
 {
 	int8 glfwPad = -1;
@@ -2489,15 +2503,7 @@ void CapturePad(RwInt32 padID)
 	ControlsManager.m_NewState.isGamepad = glfwGetGamepadState(glfwPad, &gamepadState);
 	if (ControlsManager.m_NewState.isGamepad) {
 		memcpy(&ControlsManager.m_NewState.mappedButtons, gamepadState.buttons, sizeof(gamepadState.buttons));
-		float lt = gamepadState.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER], rt = gamepadState.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER];
-
-		// glfw returns 0.0 for non-existent axises(which is bullocks) so we treat it as deadzone, and keep value of previous frame.
-		// otherwise if this axis is present, -1 = released, 1 = pressed
-		if (lt != 0.0f)
-			ControlsManager.m_NewState.mappedButtons[15] = lt > -0.8f;
-
-		if (rt != 0.0f)
-			ControlsManager.m_NewState.mappedButtons[16] = rt > -0.8f;
+		CaptureTriggers(gamepadState);
 	}
 	// TODO? L2-R2 axes(not buttons-that's fine) on joysticks that don't have SDL gamepad mapping AREN'T handled, and I think it's impossible to do without mapping.
 
