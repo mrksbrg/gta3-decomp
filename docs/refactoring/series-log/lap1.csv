@@ -48,3 +48,4 @@ lap1-046,src/core/Fire.cpp,function CFire::Extinguish,2026-12-23 16:42,ed634b32e
 lap1-047,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 16:43,f8567606ad,6.26,1,2026-12-23 16:43,0b17069cb8,6.28,kept
 lap1-048,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 16:44,ce6e4a15e0,4.22,9,2026-12-23 16:45,9cc4124a2c,4.74,kept
 lap1-049,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 16:45,8580d1e4ff,5.18,2,2026-12-23 16:46,85dc09ef17,5.27,kept
+lap1-050,src/core/AnimViewer.cpp,function CAnimViewer::Update,2026-12-23 16:47,7a430d6342,5.99,,,,,open
