@@ -1208,6 +1208,37 @@ cAudioManager::ProcessWetRoadNoise(cVehicleParams& params)
 }
 
 static float
+FindSpinningWheelTraction(CAutomobile *automobile, cTransmission *transmission)
+{
+	float traction = 0.0f;
+
+	switch (transmission->nDriveType) {
+	case '4':
+		for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+			if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
+				traction += 0.05f;
+		}
+		break;
+	case 'F':
+		if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
+			traction += 0.1f;
+		if (automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] == WHEEL_STATE_SPINNING)
+			traction += 0.1f;
+		break;
+	case 'R':
+		if (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SPINNING)
+			traction += 0.1f;
+		if (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SPINNING)
+			traction += 0.1f;
+		break;
+	default:
+		break;
+	}
+
+	return traction;
+}
+
+static float
 FindTraction(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission)
 {
 	float traction = 0.0f;
@@ -1218,28 +1249,7 @@ FindTraction(cVehicleParams &params, CAutomobile *automobile, cTransmission *tra
 	} else if (params.m_pVehicle->GetStatus() == STATUS_SIMPLE) {
 		traction = 0.0f;
 	} else {
-		switch (transmission->nDriveType) {
-		case '4':
-			for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-				if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
-					traction += 0.05f;
-			}
-			break;
-		case 'F':
-			if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
-				traction += 0.1f;
-			if (automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] == WHEEL_STATE_SPINNING)
-				traction += 0.1f;
-			break;
-		case 'R':
-			if (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SPINNING)
-				traction += 0.1f;
-			if (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SPINNING)
-				traction += 0.1f;
-			break;
-		default:
-			break;
-		}
+		traction = FindSpinningWheelTraction(automobile, transmission);
 	}
 
 	return traction;
