@@ -1,0 +1,21 @@
+# desktop, commit b826b3a6, SDK 10.0.26100.0: seed 1, 1000 frames, jitter 3; sha256 of the trace without its first line, with LF line ends
+scenario_no,scenario,sha256
+1,newgame,8a1c334d65fc092adf6ad80c183fd59b4b90537c9b1c49e4207813c433ff203f
+2,"freeroam,armed,wanted=3",e6f0830f6b57983614c206ab2d1528054c352bf66a45db2701eb4782883bbd5b
+3,"freeroam,car=taxi",51fcc8a83c7ce53bb256cd7c86fb6909eea57a459c47a9f08d574da6478a6f0a
+4,"freeroam,at=staunton,armed,wanted=5",17dc80a625a6462906d32f7a5616abc45571a9b98c37bcdcd58c78785e44c7ab
+5,"freeroam,at=shoreside,car=police,hour=22,weather=rain",0046a08af23f196b6705917fb0e35abfa62f716550cdc5dbe51462345922a5e7
+6,"freeroam,at=staunton,car=rhino,wanted=6",9f40387937cc66a9b6bcc25696778cd12b23ad6a970228372cae6b5774395a3b
+7,"freeroam,at=portland,armed,hour=2,weather=fog",2dc843b65204730b55cfcb72eca6f221fca29e07de9c23bbb7e2a9be23227947
+8,"freeroam,menu",74ee8cf92daa1375068da449a39d50bd0bbec08ea285e860da2aac7ed5df9d60
+9,menu,a3525e339a1d57ae22755029e3c06d8d5d62d0385e04a859b94204fc80ebbb2d
+10,"freeroam,boat=predator",8079792f001c1dfcfe120db774814ba49208c84d9e0525f1b747af503f68ee6e
+11,"freeroam,at=staunton,boat=reefer,hour=20",55db8c282267ad5d7608bbb5cd704d65394b6cb66029c6c419cf458b48272b50
+12,"freeroam,at=shoreside,car=dodo",3a5be0a2af32e55bf940b1f0bfe13463cc742771127d56658344d235467986e1
+13,"freeroam,car=firetruk,wanted=2",58ec1cbfa2a4b8cfe3f8f1ff5f03d454ed4ce10e37bd9fe918845954e925a069
+14,"freeroam,armed,weapon=sniper",edc3541555afeba3f13c98c5c3645e928f02ad4a212de3f9f2c935ca3ec876ce
+15,"freeroam,armed,weapon=rocket,wanted=2",e8a1eeb06cc42ae7e638c465d019c71e472beead72725a19ae9f4193bcbdad8e
+16,"freeroam,controls=classic,car=taxi",9808ea997ed0a2e37b7995ac68e92b166f5dd0bcd42eb47bab12359328d767fa
+17,"freeroam,freecam,car=police",9aaed7afde0d5b2896596bebd0b433b246cd5413c3738d0da2917c9d610c991b
+18,"freeroam,car=taxi,inwater",7ca063cdf84c1f92284608936848bb778574472b8572f2e97f0d17c7e40879db
+19,"freeroam,car=police,flip",02e4fa874ff5fbb95a341f663e500d93635e8dcefbecfe04448ae9205d4af599

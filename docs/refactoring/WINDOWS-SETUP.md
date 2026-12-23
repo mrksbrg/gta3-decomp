@@ -3,8 +3,11 @@
 Written on 2026-12-23 and **not yet tried on a second computer**. Correct it there.
 
 1. Install Git, Python 3, Node.js, and Visual Studio 2022 Build Tools with *Desktop
-   development with C++* and a Windows 10 or 11 SDK. Keep the computer plugged in and turn
-   sleep off.
+   development with C++* and **Windows SDK 10.0.26100.0**, the same on every computer: a
+   build with SDK 10.0.22621.0 differed in the last bit of a 2D drawing value, and
+   rebuilding with 10.0.26100.0 removed the difference (2026-12-23). The build takes the
+   newest SDK installed, so have no newer one. Keep the computer plugged in and turn sleep
+   off.
 2. Get the code: `git clone --recursive <the campaign's repository> gta3`, then
    `git switch campaign/win-01`.
 3. Prepare the game folder as `tools/replay_harness/README.md` says (*Comparing two
@@ -25,3 +28,6 @@ Written on 2026-12-23 and **not yet tried on a second computer**. Correct it the
    ```
 
    with `F_BASE` = `<game folder>/harness_refactoring/baseline/re3_baseline.exe`.
+
+Reference hashes of the baseline's 19 scenarios on the desktop are in `reference-traces.csv`.
+A computer may differ from them and still be fit for its own work (rule 7 of the README).

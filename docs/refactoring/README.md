@@ -10,8 +10,9 @@ It follows the 3SX, ImageMagick and Jellyfin campaigns and is meant for a journa
 lines is 4.0. Data: `tools/codehealth/results/2026-12-11/`.
 
 From 2026-12-23 all scores of the campaign use cs-mcp **1.5.28**; the tools refuse another
-version. The *baseline* column of `backlog.csv` is still from 1.5.24 until every file has been
-scored again.
+version. All files were scored again
+(`tools/codehealth/results/2026-12-23/`): 3 of 355 scores changed, and those are updated in the
+*baseline* column of `backlog.csv`.
 
 ## Phases
 
@@ -70,7 +71,7 @@ files, so lanes never edit the same code.
   there, without a pull request.
 - Until more files have been mutation tested, only the functions in `ready-functions.csv`
   may be refactored: at least 5 tested mutants and at least 50% of them killed (November
-  2026 results). `step.py` does not check this.
+  2026 results; the three pilot files 2026-12-23). `step.py` does not check this.
 
 Setting up: [MAC-SETUP.md](MAC-SETUP.md), [WINDOWS-SETUP.md](WINDOWS-SETUP.md).
 
