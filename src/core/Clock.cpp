@@ -31,6 +31,18 @@ CClock::Initialise(uint32 scale)
 	debug("CClock ready\n");
 }
 
+static void
+StartNewHour(void)
+{
+	if(CClock::ms_nGameClockMinutes >= 60)
+	{
+		CClock::ms_nGameClockHours++;
+		CClock::ms_nGameClockMinutes = 0;
+		if(CClock::ms_nGameClockHours >= 24)
+			CClock::ms_nGameClockHours = 0;
+	}
+}
+
 void
 CClock::Update(void)
 {
@@ -39,13 +51,7 @@ CClock::Update(void)
 		ms_nGameClockMinutes += 8;
 		ms_nLastClockTick = CTimer::GetTimeInMilliseconds();
 		
-		if(ms_nGameClockMinutes >= 60)
-		{
-			ms_nGameClockHours++;
-			ms_nGameClockMinutes = 0;
-			if(ms_nGameClockHours >= 24)
-				ms_nGameClockHours = 0;
-		}
+		StartNewHour();
 		
 	}
 	else if(CTimer::GetTimeInMilliseconds() - ms_nLastClockTick > ms_nMillisecondsPerGameMinute || gbFastTime)
