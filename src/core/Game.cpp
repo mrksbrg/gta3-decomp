@@ -465,6 +465,25 @@ LoadAnimations()
 	POP_MEMID();
 }
 
+static void
+InitRadarWeaponsAndPopulation()
+{
+	LoadingScreen("Loading the Game", "Find big buildings", nil);
+	CRenderer::Init();
+
+	LoadingScreen("Loading the Game", "Setup game variables", nil);
+	CRadar::Initialise();
+	CRadar::LoadTextures();
+	CWeapon::InitialiseWeapons();
+
+	LoadingScreen("Loading the Game", "Setup traffic lights", nil);
+	CTrafficLights::ScanForLightsOnMap();
+	CRoadBlocks::Init();
+
+	LoadingScreen("Loading the Game", "Setup game variables", nil);
+	CPopulation::Initialise();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -609,20 +628,7 @@ bool CGame::Initialise(const char* datFile)
 #ifdef SCREEN_DROPLETS
 	ScreenDroplets::Initialise();
 #endif
-	LoadingScreen("Loading the Game", "Find big buildings", nil);
-	CRenderer::Init();
-
-	LoadingScreen("Loading the Game", "Setup game variables", nil);
-	CRadar::Initialise();
-	CRadar::LoadTextures();
-	CWeapon::InitialiseWeapons();
-
-	LoadingScreen("Loading the Game", "Setup traffic lights", nil);
-	CTrafficLights::ScanForLightsOnMap();
-	CRoadBlocks::Init();
-
-	LoadingScreen("Loading the Game", "Setup game variables", nil);
-	CPopulation::Initialise();
+	InitRadarWeaponsAndPopulation();
 #if GTA_VERSION <= GTA3_PS2_160
 	for (int i = 0; i < NUMPLAYERS; i++)
 		CWorld::Players[i].Clear();
