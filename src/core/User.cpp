@@ -28,6 +28,12 @@ CPlaceName::Init()
 	m_nAdditionalTimer = 0;
 }
 
+static bool
+IsDefaultZoneUpToDate(CZone *zone, CZone *shownZone, CZone *shownNavigZone)
+{
+	return zone == shownZone || shownNavigZone != nil;
+}
+
 void
 CPlaceName::Process()
 {
@@ -39,7 +45,7 @@ CPlaceName::Process()
 	if (defaultZone == nil) m_pZone2 = nil;
 
 	if (navigZone == m_pZone) {
-		if (defaultZone == m_pZone2 || m_pZone != nil) {
+		if (IsDefaultZoneUpToDate(defaultZone, m_pZone2, m_pZone)) {
 			if (navigZone != nil || defaultZone != nil) {
 				if (m_nAdditionalTimer != 0)
 					m_nAdditionalTimer--;
