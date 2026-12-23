@@ -431,6 +431,20 @@ PressLookUpAndDownButtons(CControllerConfigManager *self, int32 button, CControl
 	}
 }
 
+static void
+LookLeft(CControllerConfigManager *self, CControllerState &state, eControllerType type)
+{
+	if (state.RightStickX == 128 || self->m_aSimCheckers[SIM_X2][type])
+	{
+		state.RightStickX = 0;
+		self->m_aSimCheckers[SIM_X2][type] = true;
+	}
+	else
+	{
+		state.RightStickX = -128;
+	}
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int32 button, eControllerType type, CControllerState &state)
 {
 	CPad *pad = CPad::GetPad(PAD1);
@@ -443,15 +457,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
 
 	if (button == GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, type))
 	{
-		if (state.RightStickX == 128 || m_aSimCheckers[SIM_X2][type])
-		{
-			state.RightStickX = 0;
-			m_aSimCheckers[SIM_X2][type] = true;
-		}
-		else
-		{
-			state.RightStickX = -128;
-		}
+		LookLeft(this, state, type);
 	}
 
 	if (button == GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_RIGHT, type))
