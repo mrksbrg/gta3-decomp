@@ -520,6 +520,23 @@ ResolveShortcut(bool8 &bShortcut, char *filepath)
 }
 
 static void
+FillNewEntry(bool8 bShortcut, int total_ms, WIN32_FIND_DATA fd, char *filepath)
+{
+	_pMP3List->nTrackLength = total_ms;
+	_pMP3List->pNext = NULL;
+
+	if (bShortcut)
+	{
+		_pMP3List->pLinkPath = new char[MAX_PATH + sizeof(fd.cFileName)];
+		strcpy(_pMP3List->pLinkPath, filepath);
+	}
+	else
+	{
+		_pMP3List->pLinkPath = NULL;
+	}
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -612,18 +629,7 @@ _FindMP3s(void)
 
 					strcpy(_pMP3List->aFilename, fd.cFileName);
 
-					_pMP3List->nTrackLength = total_ms;
-					_pMP3List->pNext = NULL;
-
-					if (bShortcut)
-					{
-						_pMP3List->pLinkPath = new char[MAX_PATH + sizeof(fd.cFileName)];
-						strcpy(_pMP3List->pLinkPath, filepath);
-					}
-					else
-					{
-						_pMP3List->pLinkPath = NULL;
-					}
+					FillNewEntry(bShortcut, total_ms, fd, filepath);
 
 					pList = _pMP3List;
 
