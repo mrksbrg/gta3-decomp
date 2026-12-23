@@ -186,11 +186,17 @@ MakeDriverFleeOrFight(CPed *ped, CVehicle *veh, CPed *driver)
 }
 
 static bool
+IsTryingToKill(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT
+	       || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
+static bool
 ShouldLeaveBusAgain(CPed *ped)
 {
 	return ped->m_nPedType == PEDTYPE_COP
-		|| ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT
-		|| ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
+		|| IsTryingToKill(ped);
 }
 
 static AnimationId
