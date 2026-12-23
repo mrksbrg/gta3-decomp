@@ -2019,6 +2019,15 @@ bool CGarage::RestoreCarsForThisHideout(CStoredCar* aCars)
 	return true;
 }
 
+static bool
+IsInCollectCarsCameraZone(int i, const CVector &point)
+{
+	return CGarages::aGarages[i].m_fX1 - MARGIN_FOR_CAMERA_COLLECTCARS <= point.x &&
+		CGarages::aGarages[i].m_fX2 + MARGIN_FOR_CAMERA_COLLECTCARS >= point.x &&
+		CGarages::aGarages[i].m_fY1 - MARGIN_FOR_CAMERA_COLLECTCARS <= point.y &&
+		CGarages::aGarages[i].m_fY2 + MARGIN_FOR_CAMERA_COLLECTCARS >= point.y;
+}
+
 bool CGarages::IsPointInAGarageCameraZone(CVector point)
 {
 	for (int i = 0; i < NUM_GARAGES; i++) {
@@ -2028,10 +2037,7 @@ bool CGarages::IsPointInAGarageCameraZone(CVector point)
 		case GARAGE_COLLECTCARS_1:
 		case GARAGE_COLLECTCARS_2:
 		case GARAGE_COLLECTCARS_3:
-			if (aGarages[i].m_fX1 - MARGIN_FOR_CAMERA_COLLECTCARS <= point.x &&
-				aGarages[i].m_fX2 + MARGIN_FOR_CAMERA_COLLECTCARS >= point.x &&
-				aGarages[i].m_fY1 - MARGIN_FOR_CAMERA_COLLECTCARS <= point.y &&
-				aGarages[i].m_fY2 + MARGIN_FOR_CAMERA_COLLECTCARS >= point.y)
+			if (IsInCollectCarsCameraZone(i, point))
 				return true;
 			break;
 		default:
