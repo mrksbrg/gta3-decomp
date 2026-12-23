@@ -8,10 +8,3 @@ src/core/ControllerButtons.cpp,src/core/ControllerConfig.cpp,cde7e18679
 src/core/ControllerDefaults.cpp,src/core/ControllerConfig.cpp,cde7e18679
 src/core/ControllerKeys.cpp,src/core/ControllerConfig.cpp,cde7e18679
 src/core/ControllerText.cpp,src/core/ControllerConfig.cpp,cde7e18679
-src/core/CameraControl.cpp,src/core/Camera.cpp,64687e9b5d
-src/core/CameraCutscene.cpp,src/core/Camera.cpp,64687e9b5d
-src/core/CameraFade.cpp,src/core/Camera.cpp,64687e9b5d
-src/core/CameraProcess.cpp,src/core/Camera.cpp,64687e9b5d
-src/core/CameraTrain.cpp,src/core/Camera.cpp,64687e9b5d
-src/core/CameraTransition.cpp,src/core/Camera.cpp,64687e9b5d
-src/core/CameraView.cpp,src/core/Camera.cpp,64687e9b5d
