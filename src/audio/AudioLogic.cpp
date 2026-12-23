@@ -2097,6 +2097,13 @@ cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 	return TRUE;
 }
 
+static bool
+HasJustBraked(cVehicleParams &params, CAutomobile *automobile)
+{
+	return automobile->bEngineOn && (automobile->m_fVelocityChangeForAudio >= 0.025f && params.m_fVelocityChange < 0.025f ||
+	       automobile->m_fVelocityChangeForAudio <= -0.025f && params.m_fVelocityChange > 0.025f);
+}
+
 bool8
 cAudioManager::ProcessAirBrakes(cVehicleParams& params)
 {
@@ -2105,8 +2112,7 @@ cAudioManager::ProcessAirBrakes(cVehicleParams& params)
 
 	if (params.m_fDistance < SQR(AIR_BRAKES_MAX_DIST)) {
 		automobile = (CAutomobile *)params.m_pVehicle;
-		if (automobile->bEngineOn && (automobile->m_fVelocityChangeForAudio >= 0.025f && params.m_fVelocityChange < 0.025f ||
-			automobile->m_fVelocityChangeForAudio <= -0.025f && params.m_fVelocityChange > 0.025f)) {
+		if (HasJustBraked(params, automobile)) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			Vol = m_anRandomTable[0] % 10 + AIR_BRAKES_VOLUME;
 			m_sQueueSample.m_nVolume = ComputeVolume(Vol, AIR_BRAKES_MAX_DIST, m_sQueueSample.m_fDistance);
