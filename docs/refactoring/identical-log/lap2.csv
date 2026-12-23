@@ -461,3 +461,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPlayerPed::RunningLand,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::ProcessControl differs; CPlayerPed::RunningLand differs
 2026-12-23,,P,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPlayerPed::UseSprintEnergy,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPlayerPed::PlayerControlZelda,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::PlayerControlZelda differs
+2026-12-23,,D,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessCollisionSectorList differs; CPhysical::ProcessShiftSectorList differs
+2026-12-23,,D,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessShiftSectorList differs; CPhysical::ProcessCollisionSectorList differs
+2026-12-23,,D,CPhysical::ProcessCollision,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,

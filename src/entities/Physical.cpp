@@ -1893,6 +1893,14 @@ ResetSuspension(CPhysical *physical)
 	}
 }
 
+static bool
+HasPedJustLanded(CPhysical *phys, CPed *ped)
+{
+	return phys->IsPed() && phys->m_vecMoveSpeed.z == 0.0f &&
+		!ped->bWasStanding &&
+		ped->bIsStanding;
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -1982,17 +1990,13 @@ CPhysical::ProcessCollision(void)
 		ApplyTurnSpeed();
 		// TODO: get rid of copy paste?
 		if(CheckCollision()){
-			if(IsPed() && m_vecMoveSpeed.z == 0.0f &&
-			   !ped->bWasStanding &&
-			   ped->bIsStanding)
+			if(HasPedJustLanded(this, ped))
 				savedMatrix.GetPosition().z = GetPosition().z;
 			GetMatrix() = savedMatrix;
 			CTimer::SetTimeStep(savedTimeStep);
 			return;
 		}
-		if(IsPed() && m_vecMoveSpeed.z == 0.0f &&
-		   !ped->bWasStanding &&
-		   ped->bIsStanding)
+		if(HasPedJustLanded(this, ped))
 			savedMatrix.GetPosition().z = GetPosition().z;
 		GetMatrix() = savedMatrix;
 		CTimer::SetTimeStep(savedTimeStep);
