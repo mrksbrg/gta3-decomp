@@ -185,6 +185,15 @@ RestartWalkAndRun(CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *cu
 		curRunAssoc->SetCurrentTime(0.0f);
 }
 
+static void
+StopWalkAndRun(CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc)
+{
+	curWalkAssoc->flags &= ~ASSOC_RUNNING;
+	curRunAssoc->flags &= ~ASSOC_RUNNING;
+	curWalkAssoc->blendAmount = 0.0f;
+	curRunAssoc->blendAmount = 0.0f;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -314,10 +323,7 @@ CPlayerPed::SetRealMoveAnim(void)
 
 			} else if (curWalkStartAssoc) {
 				// Walk start and walk/run shouldn't run at the same time
-				curWalkAssoc->flags &= ~ASSOC_RUNNING;
-				curRunAssoc->flags &= ~ASSOC_RUNNING;
-				curWalkAssoc->blendAmount = 0.0f;
-				curRunAssoc->blendAmount = 0.0f;
+				StopWalkAndRun(curWalkAssoc, curRunAssoc);
 
 			} else if (m_nMoveState == PEDMOVE_SPRINT) {
 				if (curSprintAssoc) {
