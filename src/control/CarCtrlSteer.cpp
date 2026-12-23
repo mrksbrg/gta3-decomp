@@ -343,6 +343,41 @@ FindPositionOnLink(CCarPathLink* pLink, int8 lane, const CVector2D& linkForward)
 		pLink->GetY() - ((lane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * linkForward.x);
 }
 
+static float
+FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
+{
+	float speedStyleMultiplier;
+	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
+	case DRIVINGSTYLE_STOP_FOR_CARS:
+	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
+		speedStyleMultiplier = CCarCtrl::FindMaximumSpeedForThisCarInTraffic(pVehicle);
+#ifdef FIX_BUGS
+		if (pVehicle->AutoPilot.m_nCruiseSpeed != 0)
+#endif
+			speedStyleMultiplier /= pVehicle->AutoPilot.m_nCruiseSpeed;
+		break;
+	default:
+		speedStyleMultiplier = 1.0f;
+		break;
+	}
+	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
+	case DRIVINGSTYLE_STOP_FOR_CARS:
+	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
+		if (CTrafficLights::ShouldCarStopForLight(pVehicle, false)){
+			CCarAI::CarHasReasonToStop(pVehicle);
+			speedStyleMultiplier = 0.0f;
+		}
+		break;
+	default:
+		break;
+	}
+	if (CTrafficLights::ShouldCarStopForBridge(pVehicle)){
+		CCarAI::CarHasReasonToStop(pVehicle);
+		speedStyleMultiplier = 0.0f;
+	}
+	return speedStyleMultiplier;
+}
+
 void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	CVector2D forward = pVehicle->GetForward();
@@ -393,35 +428,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	if (pVehicle->GetMoveSpeed().Magnitude() > MIN_SPEED_TO_START_LIMITING_STEER)
 		steerAngle = Min(MAX_ANGLE_TO_STEER_AT_HIGH_SPEED, Max(-MAX_ANGLE_TO_STEER_AT_HIGH_SPEED, steerAngle));
 	float currentForwardSpeed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) * GAME_SPEED_TO_CARAI_SPEED;
-	float speedStyleMultiplier;
-	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
-	case DRIVINGSTYLE_STOP_FOR_CARS:
-	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
-		speedStyleMultiplier = FindMaximumSpeedForThisCarInTraffic(pVehicle);
-#ifdef FIX_BUGS
-		if (pVehicle->AutoPilot.m_nCruiseSpeed != 0)
-#endif
-			speedStyleMultiplier /= pVehicle->AutoPilot.m_nCruiseSpeed;
-		break;
-	default:
-		speedStyleMultiplier = 1.0f;
-		break;
-	}
-	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
-	case DRIVINGSTYLE_STOP_FOR_CARS:
-	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
-		if (CTrafficLights::ShouldCarStopForLight(pVehicle, false)){
-			CCarAI::CarHasReasonToStop(pVehicle);
-			speedStyleMultiplier = 0.0f;
-		}
-		break;
-	default:
-		break;
-	}
-	if (CTrafficLights::ShouldCarStopForBridge(pVehicle)){
-		CCarAI::CarHasReasonToStop(pVehicle);
-		speedStyleMultiplier = 0.0f;
-	}
+	float speedStyleMultiplier = FindSpeedMultiplierForDrivingStyle(pVehicle);
 	CVector2D trajectory = FindPositionOnLink(pCurrentLink, pVehicle->AutoPilot.m_nCurrentLane, currentPathLinkForward);
 	trajectory -= pVehicle->GetPosition();
 	float speedAngleMultiplier = FindSpeedMultiplier(
