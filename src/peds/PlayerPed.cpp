@@ -615,6 +615,13 @@ UseWeaponIfInControl(CPlayerPed *player, CPad *padUsed)
 		player->ProcessPlayerWeapon(padUsed);
 }
 
+static void
+BeDraggedWhenArrested(CPlayerPed *player)
+{
+	if (player->m_nLastPedState == PED_DRAG_FROM_CAR && player->m_pVehicleAnim)
+		player->BeingDraggedFromCar();
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -732,8 +739,7 @@ CPlayerPed::ProcessControl(void)
 			ClearWeaponTarget();
 			break;
 		case PED_ARRESTED:
-			if (m_nLastPedState == PED_DRAG_FROM_CAR && m_pVehicleAnim)
-				BeingDraggedFromCar();
+			BeDraggedWhenArrested(this);
 			break;
 		default:
 			break;
