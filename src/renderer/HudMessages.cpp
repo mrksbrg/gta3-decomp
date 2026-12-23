@@ -104,23 +104,29 @@ void CHud::SetMessage(wchar *message)
 	m_Message[i] = 0;
 }
 
+static void
+CopyOddJobMessage(wchar *message, int &i)
+{
+	for (i = 0; i < 128; i++) {
+		if (message[i] == 0)
+			break;
+
+		if (message[i] != LastBigMessage[5][i]) {
+			OddJob2On = 0;
+			OddJob2OffTimer = 0.0f;
+		}
+
+		CHud::m_BigMessage[5][i] = message[i];
+		LastBigMessage[5][i] = message[i];
+	}
+}
+
 void CHud::SetBigMessage(wchar *message, uint16 style)
 {
 	int i = 0;
 
 	if (style == 5) {
-		for (i = 0; i < 128; i++) {
-			if (message[i] == 0)
-				break;
-
-			if (message[i] != LastBigMessage[5][i]) {
-				OddJob2On = 0;
-				OddJob2OffTimer = 0.0f;
-			}
-
-			m_BigMessage[5][i] = message[i];
-			LastBigMessage[5][i] = message[i];
-		}
+		CopyOddJobMessage(message, i);
 	} else {
 		for (i = 0; i < 128; i++) {
 			if (message[i] == 0)
