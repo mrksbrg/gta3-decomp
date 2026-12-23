@@ -69,6 +69,22 @@ RecordCollision(CAutomobile *car, CEntity *ent, int numCollisions)
 			car->bHasHitWall = true;
 }
 
+static void
+SetGroundPhysical(CAutomobile *car, CEntity *ent, int i)
+{
+	if(ent->IsVehicle() || ent->IsObject()){
+		CPhysical *phys = (CPhysical*)ent;
+
+		car->m_aGroundPhysical[i] = phys;
+		phys->RegisterReference((CEntity**)&car->m_aGroundPhysical[i]);
+		car->m_aGroundOffset[i] = car->m_aWheelColPoints[i].point - phys->GetPosition();
+
+		if(phys->GetModelIndex() == MI_BODYCAST && car->GetStatus() == STATUS_PLAYER){
+			HitBodyCast(car, phys);
+		}
+	}
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -108,17 +124,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 			numWheelCollisions++;
 
 			// wheel is touching a physical
-			if(ent->IsVehicle() || ent->IsObject()){
-				CPhysical *phys = (CPhysical*)ent;
-
-				m_aGroundPhysical[i] = phys;
-				phys->RegisterReference((CEntity**)&m_aGroundPhysical[i]);
-				m_aGroundOffset[i] = m_aWheelColPoints[i].point - phys->GetPosition();
-
-				if(phys->GetModelIndex() == MI_BODYCAST && GetStatus() == STATUS_PLAYER){
-					HitBodyCast(this, phys);
-				}
-			}
+			SetGroundPhysical(this, ent, i);
 
 			m_nSurfaceTouched = m_aWheelColPoints[i].surfaceB;
 			if(ent->IsBuilding())
