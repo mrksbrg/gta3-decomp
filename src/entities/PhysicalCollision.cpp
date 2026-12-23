@@ -254,6 +254,14 @@ IsImmovable(CPhysical *B, bool altcollision)
 	return B->IsBuilding() || B->bIsStuck || B->bInfiniteMass || altcollision;
 }
 
+static bool
+CannotCollide(CPhysical *A, CPhysical *B)
+{
+	return B == A ||
+		B->m_scanCode == CWorld::GetCurrentScanCode() ||
+		!B->bUsesCollision;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -288,9 +296,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			Bped = (CPed*)B;
 
 			bool isTouching = true;
-			if(B == A ||
-			   B->m_scanCode == CWorld::GetCurrentScanCode() ||
-			   !B->bUsesCollision)
+			if(CannotCollide(A, B))
 				continue;
 			if(!B->GetIsTouching(center, radius)){
 				if(A->IsObject() && Aobj->m_pCollidingEntity == B)
