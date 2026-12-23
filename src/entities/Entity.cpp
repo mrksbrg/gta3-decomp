@@ -735,6 +735,15 @@ AddContactFlags(CEntity *entity, uint32 &tmp)
 	if (entity->bTouchingWater) tmp |= BIT(3);
 }
 
+static void
+AddDrawingFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bIsSubway) tmp |= BIT(4);
+	if (entity->bDrawLast) tmp |= BIT(5);
+	if (entity->bNoBrightHeadLights) tmp |= BIT(6);
+	if (entity->bDoNotRender) tmp |= BIT(7);
+}
+
 void
 CEntity::SaveEntityFlags(uint8*& buf)
 {
@@ -759,10 +768,7 @@ CEntity::SaveEntityFlags(uint8*& buf)
 	tmp = 0;
 
 	AddContactFlags(this, tmp);
-	if (bIsSubway) tmp |= BIT(4);
-	if (bDrawLast) tmp |= BIT(5);
-	if (bNoBrightHeadLights) tmp |= BIT(6);
-	if (bDoNotRender) tmp |= BIT(7);
+	AddDrawingFlags(this, tmp);
 
 	if (bDistanceFade) tmp |= BIT(8);
 	if (m_flagE2) tmp |= BIT(9);
