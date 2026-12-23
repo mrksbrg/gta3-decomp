@@ -39,6 +39,16 @@ HasGroundBelow(CPed *ped)
 	return CWorld::ProcessVerticalLine(point, -100.0f, colPoint, pEntity, true, false, false, false, false, false, nil);
 }
 
+static void
+SetUpAccident(CAccident *accident, CPed *ped)
+{
+	accident->m_pVictim = ped;
+	ped->RegisterReference((CEntity**)&accident->m_pVictim);
+	accident->m_nMedicsPerformingCPR = 0;
+	accident->m_nMedicsAttending = 0;
+	ped->m_lastAccident = accident;
+}
+
 void
 CAccidentManager::ReportAccident(CPed *ped)
 {
@@ -52,11 +62,7 @@ CAccidentManager::ReportAccident(CPed *ped)
 			if (!HasGroundBelow(ped)) {
 				CAccident *accident = GetNextFreeAccident();
 				if (accident != nil) {
-					accident->m_pVictim = ped;
-					ped->RegisterReference((CEntity**)&accident->m_pVictim);
-					accident->m_nMedicsPerformingCPR = 0;
-					accident->m_nMedicsAttending = 0;
-					ped->m_lastAccident = accident;
+					SetUpAccident(accident, ped);
 					WorkToDoForMedics();
 				}
 			}
