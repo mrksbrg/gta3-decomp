@@ -610,6 +610,16 @@ ChooseExitDoor(CPed *ped, CVehicle *veh)
 	return optedDoorNode;
 }
 
+static void
+StartExitingCar(CPed *ped, uint32 optedDoorNode)
+{
+	ped->m_pSeekTarget->RegisterReference((CEntity**) &ped->m_pSeekTarget);
+	ped->m_vehDoor = optedDoorNode;
+	ped->SetPedState(PED_EXIT_CAR);
+	if (IsPlayingPartialAnim(ped))
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -729,11 +739,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		ReplaceWeaponWhenExitingVehicle();
 		bUsesCollision = false;
 		m_pSeekTarget = veh;
-		m_pSeekTarget->RegisterReference((CEntity**) &m_pSeekTarget);
-		m_vehDoor = optedDoorNode;
-		SetPedState(PED_EXIT_CAR);
-		if (IsPlayingPartialAnim(this))
-			m_pVehicleAnim->blendDelta = -1000.0f;
+		StartExitingCar(this, optedDoorNode);
 		SetMoveState(PEDMOVE_NONE);
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
 		RemoveInCarAnims();
