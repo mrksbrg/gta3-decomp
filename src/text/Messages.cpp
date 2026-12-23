@@ -114,6 +114,14 @@ RemoveShownBriefMessage(void)
 			CMessages::BriefMessages[0].m_pString);
 }
 
+static void
+FormatText(wchar *outstr, wchar *text)
+{
+	CMessages::WideStringCopy(outstr, text, 256);
+	CMessages::InsertPlayerControlKeysInString(outstr);
+	CMessages::GetWideStringLength(outstr);
+}
+
 void
 CMessages::Process()
 {
@@ -168,9 +176,7 @@ void
 CMessages::AddMessage(wchar *msg, uint32 time, uint16 flag)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, msg, 256);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatText(outstr, msg);
 
 	int32 i = 0;
 	while (i < NUMBRIEFMESSAGES && BriefMessages[i].m_pText != nil)
@@ -204,9 +210,7 @@ void
 CMessages::AddMessageJumpQ(wchar *msg, uint32 time, uint16 flag)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, msg, 256);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatText(outstr, msg);
 
 	BriefMessages[0].m_pText = msg;
 	BriefMessages[0].m_nFlag = flag;
@@ -226,9 +230,7 @@ void
 CMessages::AddMessageSoon(wchar *msg, uint32 time, uint16 flag)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, msg, 256);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatText(outstr, msg);
 
 	if (BriefMessages[0].m_pText != nil) {
 		for (int i = NUMBRIEFMESSAGES-1; i > 1; i--)
@@ -286,9 +288,7 @@ void
 CMessages::AddBigMessage(wchar *msg, uint32 time, uint16 style)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, msg, 256);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatText(outstr, msg);
 
 	BIGMessages[style].m_Stack[0].m_pText = msg;
 	BIGMessages[style].m_Stack[0].m_nFlag = 0;
@@ -306,9 +306,7 @@ void
 CMessages::AddBigMessageQ(wchar *msg, uint32 time, uint16 style)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, msg, 256);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatText(outstr, msg);
 
 	int32 i = 0;
 	while (i < 4 && BIGMessages[style].m_Stack[i].m_pText != nil)
