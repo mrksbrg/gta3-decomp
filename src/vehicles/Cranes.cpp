@@ -574,18 +574,7 @@ bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, floa
 			m_fHookOffset += fHookOffsetChangeThisFrame;
 		bOffsetMovementFinished = false;
 	}
-	float fHookHeightDelta = fTargetHeight - m_fHookHeight;
-	float fHookHeightChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_HEIGHT_MOVEMENT_SPEED;
-	if (Abs(fHookHeightDelta) < fHookHeightChangeThisFrame) {
-		m_fHookHeight = fTargetHeight;
-		bHeightMovementFinished = true;
-	} else {
-		if (fHookHeightDelta < 0.0f)
-			m_fHookHeight -= fHookHeightChangeThisFrame;
-		else
-			m_fHookHeight += fHookHeightChangeThisFrame;
-		bHeightMovementFinished = false;
-	}
+	bHeightMovementFinished = GoTowardsHeightTarget(fTargetHeight, fSpeedMultiplier);
 	return bAngleMovementFinished && bOffsetMovementFinished && bHeightMovementFinished;
 }
 
