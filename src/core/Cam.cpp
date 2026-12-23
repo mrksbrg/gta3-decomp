@@ -1859,6 +1859,12 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 	Source.z += RoadHeightFix;
 }
 
+static bool
+IsOnlyCarUnderRoof(bool FoundRoofCenter, bool FoundCamRoof, bool FoundRoofSide1, bool FoundRoofSide2)
+{
+	return FoundRoofCenter && !FoundCamRoof && (FoundRoofSide1 || FoundRoofSide2);
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -1957,7 +1963,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 			CamTargetZ = TargetCoors.z;
 		}
 
-		if(FoundRoofCenter && !FoundCamRoof && (FoundRoofSide1 || FoundRoofSide2)){
+		if(IsOnlyCarUnderRoof(FoundRoofCenter, FoundCamRoof, FoundRoofSide1, FoundRoofSide2)){
 			// Car is under something but camera isn't
 			// This seems weird...
 			TargetAlpha = CGeneral::GetATanOfXY(CA_MAX_DISTANCE, CarRoof - CamTargetZ - 1.5f);
