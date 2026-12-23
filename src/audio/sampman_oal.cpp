@@ -891,6 +891,24 @@ InitialiseMP3s(void)
 	_bIsMp3Active = FALSE;
 }
 
+static void
+ResetProviders(void)
+{
+	curprovider = -1;
+	prevprovider = -1;
+		
+	_usingEFX = false;
+	usingEAX =0;
+	usingEAX3=0;
+		
+	_fEffectsLevel = 0.0f;
+		
+	_maxSamples = 0;
+	
+	ALDevice = NULL;
+	ALContext = NULL;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -923,19 +941,7 @@ cSampleManager::Initialise(void)
 	}
 	
 	{
-		curprovider = -1;
-		prevprovider = -1;
-			
-		_usingEFX = false;
-		usingEAX =0;
-		usingEAX3=0;
-			
-		_fEffectsLevel = 0.0f;
-			
-		_maxSamples = 0;
-		
-		ALDevice = NULL;
-		ALContext = NULL;
+		ResetProviders();
 	}
 	
 	{
