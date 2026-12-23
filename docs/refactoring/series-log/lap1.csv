@@ -88,4 +88,4 @@ lap1-086,src/core/World.cpp,function CWorld::Process,2026-12-23 17:14,5d225eaad2
 lap1-087,src/skel/win/win.cpp,function InitialiseLanguage,2026-12-23 17:16,908ad9bda4,1.87,1,2026-12-23 17:16,735078f50a,1.94,kept
 lap1-088,src/skel/win/win.cpp,function CapturePad,2026-12-23 17:16,ec2a317927,1.94,2,2026-12-23 17:17,a918126509,1.95,kept
 lap1-089,src/core/Frontend.cpp,function CMenuManager::CheckCodesForControls,2026-12-23 17:36,a1470814e9,1.0258466026133053,3,2026-12-23 17:37,6762c93741,1.0308293865170357,kept
-lap1-090,src/core/Frontend.cpp,function CMenuManager::ProcessButtonPresses,2026-12-23 17:39,5ebb66665b,1.0308293865170357,,,,,open
+lap1-090,src/core/Frontend.cpp,function CMenuManager::ProcessButtonPresses,2026-12-23 17:39,5ebb66665b,1.0308293865170357,3,2026-12-23 17:41,ca24124c98,1.0330818242013746,kept
