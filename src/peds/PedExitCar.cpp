@@ -54,6 +54,12 @@ PlayCloseDoorAnim(CPed *ped, eDoors door)
 	}
 }
 
+static bool
+IsInHurryToLeave(CPed *ped)
+{
+	return ped->bFleeAfterExitingCar || ped->bGonnaKillTheCarJacker;
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -145,7 +151,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 		return;
 	}
 
-	if (ped->bFleeAfterExitingCar || ped->bGonnaKillTheCarJacker) {
+	if (IsInHurryToLeave(ped)) {
 #ifdef FIX_BUGS
 		if (!veh->IsDoorMissing(door))
 			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
