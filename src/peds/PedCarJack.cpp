@@ -245,6 +245,12 @@ WillReclaimDriverlessCar(CPed *ped, CVehicle *veh)
 }
 #endif
 
+static bool
+CannotTakeCarBack(CPed *ped, CPed *driver)
+{
+	return !driver || driver == ped || driver->IsPlayer() && CTheScripts::IsPlayerOnAMission();
+}
+
 void
 CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -297,7 +303,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 
 			} else {
 				CPed *driver = veh->pDriver;
-				if (!driver || driver == ped || driver->IsPlayer() && CTheScripts::IsPlayerOnAMission()) {
+				if (CannotTakeCarBack(ped, driver)) {
 					ped->SetFlee(veh->GetPosition(), 14000);
 				} else {
 					ped->ClearObjective();
@@ -397,7 +403,7 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 		ped->bGonnaKillTheCarJacker = false;
 		if (!ped->m_pedInObjective || !(CGeneral::GetRandomNumber() & 1)) {
-			if (!driver || driver == ped || driver->IsPlayer() && CTheScripts::IsPlayerOnAMission()) {
+			if (CannotTakeCarBack(ped, driver)) {
 				ped->SetPedState(PED_NONE);
 				ped->m_nLastPedState = PED_NONE;
 				ped->SetFlee(ped->m_pMyVehicle->GetPosition(), 4000);
