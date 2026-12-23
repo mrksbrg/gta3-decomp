@@ -255,6 +255,12 @@ IsPedChasingPlayer(CPed *pPed)
 		pPed->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS);
 }
 
+static bool
+IsNotWithPlayer(CPed *pPed)
+{
+	return pPed != FindPlayerPed() && pPed->m_leader != FindPlayerPed();
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, float x2, float y2)
 {
@@ -263,7 +269,7 @@ CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, fl
 		const CVector &pedPos = pPed->GetPosition();
 		if(pPed->m_scanCode != GetCurrentScanCode()) {
 			pPed->m_scanCode = GetCurrentScanCode();
-			if(pPed != FindPlayerPed() && pPed->m_leader != FindPlayerPed() && pedPos.x > x1 &&
+			if(IsNotWithPlayer(pPed) && pedPos.x > x1 &&
 			   pedPos.x < x2 && pedPos.y > y1 && pedPos.y < y2 &&
 			   IsPedChasingPlayer(pPed)) {
 				StopChaseOfPed(pPed);
