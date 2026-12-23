@@ -70,3 +70,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CPed::SetAnimOffsetForEnterOrExitVehicle,src/peds/PedCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPed::SetEnterCar_AllClear,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPed::RemoveInCarAnims,src/peds/PedExitCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedExitCar.cpp: RemoveAnim is new; CPed::RemoveInCarAnims differs
+2026-12-23,,E,CPed::SetEnterCar_AllClear,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
