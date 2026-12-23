@@ -963,6 +963,18 @@ SetExplosionColors(CRGBA *colors)
 	colors[7] = CRGBA(0, 0, 0, 255);
 }
 
+static void
+RewardForDestroyingHeli(CVector &pos, int i)
+{
+	CStats::HelisDestroyed++;
+	CStats::PeopleKilledByPlayer += 2;
+	CStats::PedsKilledOfThisType[PEDTYPE_COP] += 2;
+	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 250;
+	pos = CWorld::Players[CWorld::PlayerInFocus].m_pPed->GetPosition();
+	CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_SHOOT_HELI,
+		pos, i + 19843, false);
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -1054,13 +1066,7 @@ CHeli::UpdateHelis(void)
 
 			RemoveShotDownHeli(i);
 
-			CStats::HelisDestroyed++;
-			CStats::PeopleKilledByPlayer += 2;
-			CStats::PedsKilledOfThisType[PEDTYPE_COP] += 2;
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 250;
-			pos = CWorld::Players[CWorld::PlayerInFocus].m_pPed->GetPosition();
-			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_SHOOT_HELI,
-				pos, i + 19843, false);
+			RewardForDestroyingHeli(pos, i);
 
 			TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 50000;
 		}else if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > pHelis[i]->m_nExplosionTimer){
