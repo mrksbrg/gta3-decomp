@@ -59,6 +59,46 @@ CAnimViewer::Render(void) {
 	}
 }
 
+static int
+FindAnimGroup(const char *animGroup)
+{
+	int groupId;
+	for (groupId = 0; groupId < NUM_ANIM_ASSOC_GROUPS; groupId++) {
+		if (!strcmp(animGroup, CAnimManager::GetAnimGroupName((AssocGroupId)groupId)))
+			break;
+	}
+	return groupId;
+}
+
+static void
+LoadSpecialChars()
+{
+	int fd = CFileMgr::OpenFile("DATA\\SPECIAL.TXT", "r");
+	char animGroup[32], modelName[32];
+	if (fd) {
+		for (int lineId = 0; lineId < NUM_OF_SPECIAL_CHARS; lineId++) {
+			if (!CFileMgr::ReadLine(fd, gString, 255))
+				break;
+
+			sscanf(gString, "%s %s", modelName, animGroup);
+			int groupId;
+			groupId = FindAnimGroup(animGroup);
+
+			if (groupId != NUM_ANIM_ASSOC_GROUPS)
+				((CPedModelInfo*)CModelInfo::GetModelInfo(MI_SPECIAL01 + lineId))->m_animGroup = groupId;
+
+			CStreaming::RequestSpecialChar(lineId, modelName, STREAMFLAGS_DONT_REMOVE);
+		}
+		CFileMgr::CloseFile(fd);
+	} else {
+		// From xbox
+		CStreaming::RequestSpecialChar(0, "luigi", STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestSpecialChar(1, "joey", STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestSpecialChar(2, "tony", STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestSpecialChar(3, "curly", STREAMFLAGS_DONT_REMOVE);
+	}
+}
+
 void
 CAnimViewer::Initialise(void) {
 	// we need messages, messages needs hud, hud needs this
@@ -117,33 +157,7 @@ CAnimViewer::Initialise(void) {
 	CDraw::SetFOV(120.0f);
 	CDraw::ms_fLODDistance = 500.0f;
 
-	int fd = CFileMgr::OpenFile("DATA\\SPECIAL.TXT", "r");
-	char animGroup[32], modelName[32];
-	if (fd) {
-		for (int lineId = 0; lineId < NUM_OF_SPECIAL_CHARS; lineId++) {
-			if (!CFileMgr::ReadLine(fd, gString, 255))
-				break;
-
-			sscanf(gString, "%s %s", modelName, animGroup);
-			int groupId;
-			for (groupId = 0; groupId < NUM_ANIM_ASSOC_GROUPS; groupId++) {
-				if (!strcmp(animGroup, CAnimManager::GetAnimGroupName((AssocGroupId)groupId)))
-					break;
-			}
-
-			if (groupId != NUM_ANIM_ASSOC_GROUPS)
-				((CPedModelInfo*)CModelInfo::GetModelInfo(MI_SPECIAL01 + lineId))->m_animGroup = groupId;
-
-			CStreaming::RequestSpecialChar(lineId, modelName, STREAMFLAGS_DONT_REMOVE);
-		}
-		CFileMgr::CloseFile(fd);
-	} else {
-		// From xbox
-		CStreaming::RequestSpecialChar(0, "luigi", STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestSpecialChar(1, "joey", STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestSpecialChar(2, "tony", STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestSpecialChar(3, "curly", STREAMFLAGS_DONT_REMOVE);
-	}
+	LoadSpecialChars();
 }
 
 int
@@ -175,6 +189,12 @@ FirstCarModelId(int modelId)
 }
 
 
+static bool
+CanModelBeShown(int modelId)
+{
+	return modelId != 5 && modelId != 6 && modelId != 405;
+}
+
 int
 NextModelId(int modelId, int wantedChange)
 {
@@ -188,13 +208,9 @@ NextModelId(int modelId, int wantedChange)
 		if (modelId < 0 || modelId >= MODELINFOSIZE) {
 			tryCount--;
 			wantedChange = -wantedChange;
-		} else if (modelId != 5 && modelId != 6 && modelId != 405) {
-			CBaseModelInfo *model = CModelInfo::GetModelInfo(modelId);
-			if (model)
-			{
-				//int type = model->m_type;
-				return modelId;
-			}
+		} else if (CanModelBeShown(modelId) && CModelInfo::GetModelInfo(modelId)) {
+			//int type = model->m_type;
+			return modelId;
 		}
 	}
 	return ogModelId;
@@ -216,6 +232,110 @@ PlayAnimation(RpClump *clump, AssocGroupId animGroup, AnimationId anim)
 	animAssoc->SetRun();
 }
 
+static void
+RemoveTarget()
+{
+	if (CAnimViewer::pTarget) {
+		CWorld::Remove(CAnimViewer::pTarget);
+		if (CAnimViewer::pTarget)
+			delete CAnimViewer::pTarget;
+	}
+	CAnimViewer::pTarget = nil;
+}
+
+static void
+ReloadAnimations(bool &reloadIFP)
+{
+	if (reloadIFP) {
+		RemoveTarget();
+		
+		// These calls were inside of LoadIFP function.
+		CAnimManager::Shutdown();
+		CAnimManager::Initialise();
+		CAnimManager::LoadAnimFiles();
+
+		reloadIFP = false;
+	}
+}
+
+static void
+ShowMessage(const char *text)
+{
+	AsciiToUnicode(text, gUString);
+	CMessages::AddMessage(gUString, 1000, 0);
+}
+
+static void
+SetDefaultColModel(CBaseModelInfo *modelInfo)
+{
+	if (!modelInfo->GetColModel()) {
+		modelInfo->SetColModel(&CTempColModels::ms_colModelWheel1);
+	}
+}
+
+static bool
+IsPhysical(CEntity *entity)
+{
+	return entity->IsVehicle() || entity->IsPed() || entity->IsObject();
+}
+
+static void
+ProcessVehicleButtons(CPad *pad, int modelId, int &nextModelId)
+{
+	if (pad->GetLeftShoulder1JustDown()) {
+		nextModelId = LastPedModelId(modelId);
+		ShowMessage("Switched to peds");
+		// Start in mobile
+	} else if (pad->GetSquareJustDown()) {
+		CVehicleModelInfo::LoadVehicleColours();
+		ShowMessage("Carcols.dat reloaded");
+	}
+}
+
+static void
+ChangeModel(CPad *pad, int modelId, int &nextModelId)
+{
+	if (pad->GetDPadLeftJustDown()) {
+		nextModelId = NextModelId(modelId, -1);
+
+		sprintf(gString, "Current model ID: %d", nextModelId);
+		ShowMessage(gString);
+
+	} else if (pad->GetDPadRightJustDown()) {
+		nextModelId = NextModelId(modelId, 1);
+
+		sprintf(gString, "Current model ID: %d", nextModelId);
+		ShowMessage(gString);
+	}
+}
+
+static void
+UpdateWorld(void)
+{
+	CTimeCycle::Update();
+	CWorld::Process();
+	if (CAnimViewer::pTarget)
+		TheCamera.Process();
+}
+
+static void
+StopTarget(void)
+{
+	if (IsPhysical(CAnimViewer::pTarget)) {
+		((CPhysical*)CAnimViewer::pTarget)->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	}
+}
+
+static void
+PrepareObject(CBaseModelInfo *modelInfo)
+{
+	if (!modelInfo->GetColModel())
+	{
+		modelInfo->SetColModel(&CTempColModels::ms_colModelWheel1);
+	}
+	CAnimViewer::pTarget->SetStatus(STATUS_ABANDONED);
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -233,21 +353,7 @@ CAnimViewer::Update(void)
 		if (animId > ANIM_STD_IDLE)
 			animGroup = ASSOCGRP_STD;
 
-		if (reloadIFP) {
-			if (pTarget) {
-				CWorld::Remove(pTarget);
-				if (pTarget)
-					delete pTarget;
-			}
-			pTarget = nil;
-			
-			// These calls were inside of LoadIFP function.
-			CAnimManager::Shutdown();
-			CAnimManager::Initialise();
-			CAnimManager::LoadAnimFiles();
-
-			reloadIFP = false;
-		}
+		ReloadAnimations(reloadIFP);
 	} else {
 		animGroup = ASSOCGRP_STD;
 	}
@@ -272,9 +378,7 @@ CAnimViewer::Update(void)
 					pTarget = new CBoat(modelId, RANDOM_VEHICLE);
 				} else {
 					pTarget = new CObject(modelId, true);
-					if (!modelInfo->GetColModel()) {
-						modelInfo->SetColModel(&CTempColModels::ms_colModelWheel1);
-					}
+					SetDefaultColModel(modelInfo);
 				}
 				pTarget->SetStatus(STATUS_ABANDONED);
 			} else if (modelInfo->GetModelType() == MITYPE_PED) {
@@ -282,19 +386,13 @@ CAnimViewer::Update(void)
 				pTarget->SetModelIndex(modelId);
 			} else {
 				pTarget = new CObject(modelId, true);
-				if (!modelInfo->GetColModel())
-				{
-					modelInfo->SetColModel(&CTempColModels::ms_colModelWheel1);
-				}
-				pTarget->SetStatus(STATUS_ABANDONED);
+				PrepareObject(modelInfo);
 			}
 			pTarget->SetPosition(0.0f, 0.0f, 0.0f);
 			CWorld::Add(pTarget);
 			TheCamera.TakeControl(pTarget, CCam::MODE_MODELVIEW, JUMP_CUT, CAMCONTROL_SCRIPT);
 		}
-		if (pTarget->IsVehicle() || pTarget->IsPed() || pTarget->IsObject()) {
-			((CPhysical*)pTarget)->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-		}
+		StopTarget();
 #ifdef FIX_BUGS
 		// so we don't end up in the water
 		pTarget->GetMatrix().GetPosition().z = 10.0f;
@@ -309,18 +407,15 @@ CAnimViewer::Update(void)
 			// Triangle in mobile
 			if (pad->GetSquareJustDown()) {
 				reloadIFP = true;
-				AsciiToUnicode("IFP reloaded", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("IFP reloaded");
 
 			} else if (pad->GetCrossJustDown()) {
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
-				AsciiToUnicode("Animation restarted", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("Animation restarted");
 
 			} else if (pad->GetCircleJustDown()) {
 				PlayAnimation(pTarget->GetClump(), animGroup, ANIM_STD_IDLE);
-				AsciiToUnicode("Idle animation playing", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("Idle animation playing");
 
 			} else if (pad->GetDPadUpJustDown()) {
 				animId--;
@@ -330,23 +425,20 @@ CAnimViewer::Update(void)
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
 
 				sprintf(gString, "Current anim: %d", animId);
-				AsciiToUnicode(gString, gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage(gString);
 
 			} else if (pad->GetDPadDownJustDown()) {
 				animId = (animId == (ANIM_STD_NUM - 1) ? 0 : animId + 1);
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
 
 				sprintf(gString, "Current anim: %d", animId);
-				AsciiToUnicode(gString, gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage(gString);
 
 			} else if (pad->GetStartJustDown()) {
 
 			} else if (pad->GetLeftShoulder1JustDown()) {
 				nextModelId = FirstCarModelId(modelId);
-				AsciiToUnicode("Switched to vehicles", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("Switched to vehicles");
 				// Originally it was GetPad(1)->LeftShoulder2
 			} else if (pad->NewState.Triangle) {
 #ifdef PED_SKIN
@@ -361,50 +453,20 @@ CAnimViewer::Update(void)
 			}
 		} else if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
 
-			if (pad->GetLeftShoulder1JustDown()) {
-				nextModelId = LastPedModelId(modelId);
-				AsciiToUnicode("Switched to peds", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
-				// Start in mobile
-			} else if (pad->GetSquareJustDown()) {
-				CVehicleModelInfo::LoadVehicleColours();
-				AsciiToUnicode("Carcols.dat reloaded", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
-			}
+			ProcessVehicleButtons(pad, modelId, nextModelId);
 		}
 	}
 
-	if (pad->GetDPadLeftJustDown()) {
-		nextModelId = NextModelId(modelId, -1);
-
-		sprintf(gString, "Current model ID: %d", nextModelId);
-		AsciiToUnicode(gString, gUString);
-		CMessages::AddMessage(gUString, 1000, 0);
-
-	} else if (pad->GetDPadRightJustDown()) {
-		nextModelId = NextModelId(modelId, 1);
-
-		sprintf(gString, "Current model ID: %d", nextModelId);
-		AsciiToUnicode(gString, gUString);
-		CMessages::AddMessage(gUString, 1000, 0);
-	}
+	ChangeModel(pad, modelId, nextModelId);
 	// There were extra codes here to let us change model id by 50, but xbox CPad struct is different, so I couldn't port.
 
 	if (nextModelId != modelId) {
 		modelId = nextModelId;
-		if (pTarget) {
-			CWorld::Remove(pTarget);
-			if (pTarget)
-				delete pTarget;
-		}
-		pTarget = nil;
+		RemoveTarget();
 		return;
 	}
 
-	CTimeCycle::Update();
-	CWorld::Process();
-	if (pTarget)
-		TheCamera.Process();
+	UpdateWorld();
 }
 
 void

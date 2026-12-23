@@ -75,21 +75,28 @@ CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_bSlowedDownBecauseOfPeds = storedSlowDownFlag;
 }
 
+static bool
+IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
+{
+	return position.x < x_inf || position.x > x_sup ||
+		position.y < y_inf || position.y > y_sup;
+}
+
+static bool
+IsScannedOrWithoutCollision(CEntity* pEntity)
+{
+	return pEntity->m_scanCode == CWorld::GetCurrentScanCode() || !pEntity->bUsesCollision;
+}
+
 void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
-		if (pVehicle == pTestVehicle)
-			continue;
-		if (pTestVehicle->m_scanCode == CWorld::GetCurrentScanCode())
-			continue;
-		if (!pTestVehicle->bUsesCollision)
+		if (pVehicle == pTestVehicle || IsScannedOrWithoutCollision(pTestVehicle))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector boundCenter = pTestVehicle->GetBoundCentre();
-		if (boundCenter.x < x_inf || boundCenter.x > x_sup)
-			continue;
-		if (boundCenter.y < y_inf || boundCenter.y > y_sup)
+		if (IsOutsideArea(boundCenter, x_inf, y_inf, x_sup, y_sup))
 			continue;
 		if (Abs(boundCenter.z - pVehicle->GetPosition().z) < 5.0f)
 			SlowCarDownForOtherCar(pTestVehicle, pVehicle, pSpeed, curSpeed);
@@ -102,6 +109,14 @@ HaveCarsBlockedEachOther(CEntity* pOtherEntity, CVehicle* pOtherVehicle, CVehicl
 	return minProximity >= 0.0f && minProximity < 0.5f && pOtherEntity->IsVehicle() &&
 		CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission > 15000 &&
 		CTimer::GetTimeInMilliseconds() - pOtherVehicle->AutoPilot.m_nTimeToStartMission > 15000;
+}
+
+static bool
+MustGiveWayToOncomingCar(CEntity *pOtherEntity, CVehicle *pVehicle, CVehicle *pOtherVehicle)
+{
+	return pOtherEntity != FindPlayerVehicle() &&
+		DotProduct2D(pVehicle->GetForward(), pOtherVehicle->GetForward()) < -0.5f &&
+		pVehicle < pOtherVehicle;
 }
 
 void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pSpeed, float curSpeed)
@@ -129,9 +144,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 	}
 	if (HaveCarsBlockedEachOther(pOtherEntity, pOtherVehicle, pVehicle, minProximity)){
 		/* If cars are standing for 15 seconds, annoy one of them and make avoid cars. */
-		if (pOtherEntity != FindPlayerVehicle() &&
-		  DotProduct2D(pVehicle->GetForward(), pOtherVehicle->GetForward()) < -0.5f &&
-		  pVehicle < pOtherVehicle){ /* that comparasion though... */
+		if (MustGiveWayToOncomingCar(pOtherEntity, pVehicle, pOtherVehicle)){ /* that comparasion though... */
 			*pSpeed = Max(curSpeed / 5, *pSpeed);
 			if (pVehicle->GetStatus() == STATUS_SIMPLE){
 				pVehicle->SetStatus(STATUS_PHYSICS);
@@ -144,89 +157,64 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 }
 
 static float
+FindProximityAlongAxis(float distance, float projection, float front, float back, float fullSize, float& fullProximity)
+{
+	float baseProximity = 0.0f;
+	fullProximity = 1.0f;
+	if (distance > front) {
+		if (projection < 0.0f) {
+			float proximityToEdge = -(distance - front) / projection;
+			if (proximityToEdge < 1.0f) {
+				baseProximity = proximityToEdge;
+				fullProximity = Min(1.0f, proximityToEdge - fullSize / projection);
+			}
+			else {
+				baseProximity = 1.0f;
+			}
+		}
+		else {
+			baseProximity = 1.0f;
+			fullProximity = 1.0f;
+		}
+	}
+	else if (distance < -back) {
+		if (projection > 0.0f) {
+			float proximityToEdge = -(distance + back) / projection;
+			if (proximityToEdge < 1.0f) {
+				baseProximity = proximityToEdge;
+				fullProximity = Min(1.0f, proximityToEdge + fullSize / projection);
+			}
+			else {
+				baseProximity = 1.0f;
+			}
+		}
+		else {
+			baseProximity = 1.0f;
+			fullProximity = 1.0f;
+		}
+	}
+	else if (projection > 0.0f) {
+		fullProximity = (front - distance) / projection;
+	}
+	else if (projection < 0.0f) {
+		fullProximity = -(back + distance) / projection;
+	}
+	return baseProximity;
+}
+
+static float
 FindProximityOfCorner(float testedOffsetX, float testedOffsetY, float projectionX, float projectionY, CVector* pForwardA, float widthB, float fullWidthB, float lenB, float backLenB, float fullLenB, float proximity)
 {
 	/* Testing width collision */
-	float baseWidthProximity = 0.0f;
-	float fullWidthProximity = 1.0f;
+	float fullWidthProximity;
 	float widthDistance = testedOffsetX * pForwardA->y - testedOffsetY * pForwardA->x;
 	float widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
-	if (widthDistance > widthB){
-		if (widthProjection < 0.0f){
-			float proximityWidth = -(widthDistance - widthB) / widthProjection;
-			if (proximityWidth < 1.0f){
-				baseWidthProximity = proximityWidth;
-				fullWidthProximity = Min(1.0f, proximityWidth - fullWidthB / widthProjection);
-			}else{
-				baseWidthProximity = 1.0f;
-			}
-		}else{
-			baseWidthProximity = 1.0f;
-			fullWidthProximity = 1.0f;
-		}
-	}else if (widthDistance < -widthB){
-		if (widthProjection > 0.0f) {
-			float proximityWidth = -(widthDistance + widthB) / widthProjection;
-			if (proximityWidth < 1.0f) {
-				baseWidthProximity = proximityWidth;
-				fullWidthProximity = Min(1.0f, proximityWidth + fullWidthB / widthProjection);
-			}
-			else {
-				baseWidthProximity = 1.0f;
-			}
-		}
-		else {
-			baseWidthProximity = 1.0f;
-			fullWidthProximity = 1.0f;
-		}
-	}else if (widthProjection > 0.0f){
-		fullWidthProximity = (widthB - widthDistance) / widthProjection;
-	}else if (widthProjection < 0.0f){
-		fullWidthProximity = -(widthB + widthDistance) / widthProjection;
-	}
+	float baseWidthProximity = FindProximityAlongAxis(widthDistance, widthProjection, widthB, widthB, fullWidthB, fullWidthProximity);
 	/* Testing length collision */
-	float baseLengthProximity = 0.0f;
-	float fullLengthProximity = 1.0f;
+	float fullLengthProximity;
 	float lenDistance = testedOffsetX * pForwardA->x + testedOffsetY * pForwardA->y;
 	float lenProjection = projectionX * pForwardA->x + projectionY * pForwardA->y;
-	if (lenDistance > lenB) {
-		if (lenProjection < 0.0f) {
-			float proximityLength = -(lenDistance - lenB) / lenProjection;
-			if (proximityLength < 1.0f) {
-				baseLengthProximity = proximityLength;
-				fullLengthProximity = Min(1.0f, proximityLength - fullLenB / lenProjection);
-			}
-			else {
-				baseLengthProximity = 1.0f;
-			}
-		}
-		else {
-			baseLengthProximity = 1.0f;
-			fullLengthProximity = 1.0f;
-		}
-	}
-	else if (lenDistance < -backLenB) {
-		if (lenProjection > 0.0f) {
-			float proximityLength = -(lenDistance + backLenB) / lenProjection;
-			if (proximityLength < 1.0f) {
-				baseLengthProximity = proximityLength;
-				fullLengthProximity = Min(1.0f, proximityLength + fullLenB / lenProjection);
-			}
-			else {
-				baseLengthProximity = 1.0f;
-			}
-		}
-		else {
-			baseLengthProximity = 1.0f;
-			fullLengthProximity = 1.0f;
-		}
-	}
-	else if (lenProjection > 0.0f) {
-		fullLengthProximity = (lenB - lenDistance) / lenProjection;
-	}
-	else if (lenProjection < 0.0f) {
-		fullLengthProximity = -(backLenB + lenDistance) / lenProjection;
-	}
+	float baseLengthProximity = FindProximityAlongAxis(lenDistance, lenProjection, lenB, backLenB, fullLenB, fullLengthProximity);
 	float baseProximity = Max(baseWidthProximity, baseLengthProximity);
 	if (baseProximity < fullWidthProximity && baseProximity < fullLengthProximity)
 		proximity = Min(proximity, baseProximity);

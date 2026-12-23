@@ -293,6 +293,12 @@ CVisibilityPlugins::RenderAlphaAtomics(void)
 		RENDERCALLBACK(node->item.atomic);
 }
 
+static bool
+IsHiddenInReflections(CEntity *e)
+{
+	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
+}
+
 void
 CVisibilityPlugins::RenderFadingEntities(void)
 {
@@ -305,7 +311,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 		if(e->m_rwObject == nil)
 			continue;
 #ifdef EXTENDED_PIPELINES
-		if(CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle()))
+		if(IsHiddenInReflections(e))
 			continue;
 #endif
 		mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex());
@@ -407,6 +413,24 @@ CVisibilityPlugins::RenderAlphaAtomic(RpAtomic *atomic, int alpha)
 	return atomic;
 }
 
+static void
+RenderAtomicWithAlpha(uint32 alpha, RpAtomic *atomic, RpAtomic *lodatm)
+{
+	if(alpha == 255)
+		RENDERCALLBACK(atomic);
+	else{
+		RpGeometry *geo = RpAtomicGetGeometry(lodatm);
+		uint32 flags = RpGeometryGetFlags(geo);
+		RpGeometrySetFlags(geo, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
+		RpGeometryForAllMaterials(geo, SetAlphaCB, (void*)alpha);
+		if(geo != RpAtomicGetGeometry(atomic))
+			RpAtomicSetGeometry(atomic, geo, rpATOMICSAMEBOUNDINGSPHERE); // originally 5 (mistake?)
+		RENDERCALLBACK(atomic);
+		RpGeometryForAllMaterials(geo, SetAlphaCB, (void*)255);
+		RpGeometrySetFlags(geo, flags);
+	}
+}
+
 RpAtomic*
 CVisibilityPlugins::RenderFadingAtomic(RpAtomic *atomic, float camdist)
 {
@@ -426,24 +450,18 @@ CVisibilityPlugins::RenderFadingAtomic(RpAtomic *atomic, float camdist)
 		if(fadefactor > 1.0f)
 			fadefactor = 1.0f;
 		alpha = mi->m_alpha * fadefactor;
-		if(alpha == 255)
-			RENDERCALLBACK(atomic);
-		else{
-			RpGeometry *geo = RpAtomicGetGeometry(lodatm);
-			uint32 flags = RpGeometryGetFlags(geo);
-			RpGeometrySetFlags(geo, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
-			RpGeometryForAllMaterials(geo, SetAlphaCB, (void*)alpha);
-			if(geo != RpAtomicGetGeometry(atomic))
-				RpAtomicSetGeometry(atomic, geo, rpATOMICSAMEBOUNDINGSPHERE); // originally 5 (mistake?)
-			RENDERCALLBACK(atomic);
-			RpGeometryForAllMaterials(geo, SetAlphaCB, (void*)255);
-			RpGeometrySetFlags(geo, flags);
-		}
+		RenderAtomicWithAlpha(alpha, atomic, lodatm);
 	}
 	return atomic;
 }
 
 
+
+static bool
+IsFacingAway(float dot, float distsq, uint32 flags)
+{
+	return dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot);
+}
 
 RpAtomic*
 CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *atomic)
@@ -459,12 +477,19 @@ CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *atomic)
 		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
 			dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
 				RwFrameGetLTM(clumpframe), flags);
-			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
+			if(IsFacingAway(dot, distsq, flags))
 				return atomic;
 		}
 		RENDERCALLBACK(atomic);
 	}
 	return atomic;
+}
+
+static void
+SortOrRender(RpAtomic *atomic, float dist)
+{
+	if(!CVisibilityPlugins::InsertAtomicIntoSortedList(atomic, dist))
+		RENDERCALLBACK(atomic);
 }
 
 RpAtomic*
@@ -481,17 +506,13 @@ CVisibilityPlugins::RenderVehicleHiDetailAlphaCB(RpAtomic *atomic)
 		dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
 			RwFrameGetLTM(clumpframe), flags);
 		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0)
-			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
+			if(IsFacingAway(dot, distsq, flags))
 				return atomic;
 
-		if(flags & ATOMIC_FLAG_DRAWLAST){
-			// sort before clump
-			if(!InsertAtomicIntoSortedList(atomic, distsq - 0.0001f))
-				RENDERCALLBACK(atomic);
-		}else{
-			if(!InsertAtomicIntoSortedList(atomic, distsq + dot))
-				RENDERCALLBACK(atomic);
-		}
+		if(flags & ATOMIC_FLAG_DRAWLAST)
+			SortOrRender(atomic, distsq - 0.0001f);	// sort before clump
+		else
+			SortOrRender(atomic, distsq + dot);
 	}
 	return atomic;
 }
@@ -541,14 +562,21 @@ CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic *atomic)
 	return atomic;
 }
 
-RpAtomic*
-CVisibilityPlugins::RenderVehicleHiDetailCB_Boat(RpAtomic *atomic)
+static float
+GetClumpDistanceSquared(RpAtomic *atomic)
 {
 	RwFrame *clumpframe;
 	float distsq;
 
 	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
+	distsq = CVisibilityPlugins::GetDistanceSquaredFromCamera(clumpframe);
+	return distsq;
+}
+
+RpAtomic*
+CVisibilityPlugins::RenderVehicleHiDetailCB_Boat(RpAtomic *atomic)
+{
+	float distsq = GetClumpDistanceSquared(atomic);
 	if(distsq < ms_bigVehicleLod1Dist)
 		RENDERCALLBACK(atomic);
 	return atomic;
@@ -601,21 +629,26 @@ CVisibilityPlugins::RenderVehicleLowDetailAlphaCB_BigVehicle(RpAtomic *atomic)
 	return atomic;
 }
 
+static void
+RenderByClumpAlpha(RpAtomic *atomic, RpClump *clump)
+{
+	int32 alpha = CVisibilityPlugins::GetClumpAlpha(clump);
+	if(alpha == 255)
+		RENDERCALLBACK(atomic);
+	else
+		CVisibilityPlugins::RenderAlphaAtomic(atomic, alpha);
+}
+
 RpAtomic*
 CVisibilityPlugins::RenderVehicleReallyLowDetailCB(RpAtomic *atomic)
 {
 	RpClump *clump;
 	float dist;
-	int32 alpha;
 
 	clump = RpAtomicGetClump(atomic);
 	dist = GetDistanceSquaredFromCamera(RpClumpGetFrame(clump));
 	if(dist >= ms_vehicleLod0Dist){
-		alpha = GetClumpAlpha(clump);
-		if(alpha == 255)
-			RENDERCALLBACK(atomic);
-		else
-			RenderAlphaAtomic(atomic, alpha);
+		RenderByClumpAlpha(atomic, clump);
 	}
 	return atomic;
 
@@ -624,11 +657,7 @@ CVisibilityPlugins::RenderVehicleReallyLowDetailCB(RpAtomic *atomic)
 RpAtomic*
 CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle(RpAtomic *atomic)
 {
-	RwFrame *clumpframe;
-	float distsq;
-
-	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
+	float distsq = GetClumpDistanceSquared(atomic);
 	if(distsq >= ms_bigVehicleLod1Dist)
 		RENDERCALLBACK(atomic);
 	return atomic;
@@ -648,7 +677,7 @@ CVisibilityPlugins::RenderTrainHiDetailCB(RpAtomic *atomic)
 		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
 			dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
 				RwFrameGetLTM(clumpframe), flags);
-			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
+			if(IsFacingAway(dot, distsq, flags))
 				return atomic;
 		}
 		RENDERCALLBACK(atomic);
@@ -670,16 +699,13 @@ CVisibilityPlugins::RenderTrainHiDetailAlphaCB(RpAtomic *atomic)
 		dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
 			RwFrameGetLTM(clumpframe), flags);
 		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0)
-			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
+			if(IsFacingAway(dot, distsq, flags))
 				return atomic;
 
-		if(flags & ATOMIC_FLAG_DRAWLAST){
-			if(!InsertAtomicIntoSortedList(atomic, distsq))
-				RENDERCALLBACK(atomic);
-		}else{
-			if(!InsertAtomicIntoSortedList(atomic, distsq + dot))
-				RENDERCALLBACK(atomic);
-		}
+		if(flags & ATOMIC_FLAG_DRAWLAST)
+			SortOrRender(atomic, distsq);
+		else
+			SortOrRender(atomic, distsq + dot);
 	}
 	return atomic;
 }
@@ -1028,6 +1054,14 @@ CVisibilityPlugins::ClumpCopyConstructor(void *dst, const void *src, int32, int3
 	return dst;
 }
 
+static bool
+IsBigVehicle(CVehicleModelInfo *vmi)
+{
+	return vmi->m_vehicleType == VEHICLE_TYPE_TRAIN ||
+		vmi->m_vehicleType == VEHICLE_TYPE_HELI ||
+		vmi->m_vehicleType == VEHICLE_TYPE_PLANE;
+}
+
 void
 CVisibilityPlugins::SetClumpModelInfo(RpClump *clump, CClumpModelInfo *modelInfo)
 {
@@ -1041,9 +1075,7 @@ CVisibilityPlugins::SetClumpModelInfo(RpClump *clump, CClumpModelInfo *modelInfo
 		break;
 	case MITYPE_VEHICLE:
 		vmi = (CVehicleModelInfo*)modelInfo;
-		if(vmi->m_vehicleType == VEHICLE_TYPE_TRAIN ||
-		   vmi->m_vehicleType == VEHICLE_TYPE_HELI ||
-		   vmi->m_vehicleType == VEHICLE_TYPE_PLANE)
+		if(IsBigVehicle(vmi))
 			CLUMPEXT(clump)->visibilityCB = VehicleVisibilityCB_BigVehicle;
 		else
 			CLUMPEXT(clump)->visibilityCB = VehicleVisibilityCB;

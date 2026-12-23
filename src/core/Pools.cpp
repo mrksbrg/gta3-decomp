@@ -220,6 +220,32 @@ INITSAVEBUF
 VALIDATESAVEBUF(size)
 }
 
+static bool
+HasPassenger(CVehicle *pVehicle)
+{
+	bool bHasPassenger = false;
+	for (int j = 0; j < ARRAY_SIZE(pVehicle->pPassengers); j++) {
+		if (pVehicle->pPassengers[j])
+			bHasPassenger = true;
+	}
+	return bHasPassenger;
+}
+
+static bool
+IsCarOrBoat(CVehicle *pVehicle)
+{
+	return pVehicle->IsCar() || pVehicle->IsBoat();
+}
+
+static void
+SaveVehicle(uint8 *&buf, CVehicle *pVehicle)
+{
+	WriteSaveBuf(buf, pVehicle->m_vehType);
+	WriteSaveBuf(buf, pVehicle->GetModelIndex());
+	WriteSaveBuf(buf, CPools::GetVehicleRef(pVehicle));
+	pVehicle->Save(buf);
+}
+
 void CPools::SaveVehiclePool(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -230,11 +256,7 @@ INITSAVEBUF
 		CVehicle* pVehicle = GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		bool bHasPassenger = false;
-		for (int j = 0; j < ARRAY_SIZE(pVehicle->pPassengers); j++) {
-			if (pVehicle->pPassengers[j])
-				bHasPassenger = true;
-		}
+		bool bHasPassenger = HasPassenger(pVehicle);
 #ifdef MISSION_REPLAY
 		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
 #ifdef FIX_BUGS
@@ -263,11 +285,7 @@ INITSAVEBUF
 		CVehicle* pVehicle = GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		bool bHasPassenger = false;
-		for (int j = 0; j < ARRAY_SIZE(pVehicle->pPassengers); j++) {
-			if (pVehicle->pPassengers[j])
-				bHasPassenger = true;
-		}
+		bool bHasPassenger = HasPassenger(pVehicle);
 #ifdef MISSION_REPLAY
 		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
 #endif
@@ -278,14 +296,11 @@ INITSAVEBUF
 #endif
 #ifdef COMPATIBLE_SAVES
 #ifdef MISSION_REPLAY
-			if ((pVehicle->IsCar() || pVehicle->IsBoat()) && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving)) {
+			if (IsCarOrBoat(pVehicle) && (pVehicle->VehicleCreatedBy == MISSION_VEHICLE || bForceSaving)) {
 #else
 			if ((pVehicle->IsCar() || pVehicle->IsBoat()) && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
 #endif
-				WriteSaveBuf(buf, pVehicle->m_vehType);
-				WriteSaveBuf(buf, pVehicle->GetModelIndex());
-				WriteSaveBuf(buf, GetVehicleRef(pVehicle));
-				pVehicle->Save(buf);
+				SaveVehicle(buf, pVehicle);
 			}
 #else
 #ifdef MISSION_REPLAY
@@ -316,20 +331,27 @@ INITSAVEBUF
 VALIDATESAVEBUF(*size)
 }
 
-void CPools::SaveObjectPool(uint8* buf, uint32* size)
+static int
+CountMissionObjects(int nPoolSize)
 {
-INITSAVEBUF
-	CProjectileInfo::RemoveAllProjectiles();
-	CObject::DeleteAllTempObjects();
 	int nObjects = 0;
-	int nPoolSize = GetObjectPool()->GetSize();
 	for (int i = 0; i < nPoolSize; i++) {
-		CObject* pObject = GetObjectPool()->GetSlot(i);
+		CObject* pObject = CPools::GetObjectPool()->GetSlot(i);
 		if (!pObject)
 			continue;
 		if (pObject->ObjectCreatedBy == MISSION_OBJECT)
 			++nObjects;
 	}
+	return nObjects;
+}
+
+void CPools::SaveObjectPool(uint8* buf, uint32* size)
+{
+INITSAVEBUF
+	CProjectileInfo::RemoveAllProjectiles();
+	CObject::DeleteAllTempObjects();
+	int nPoolSize = GetObjectPool()->GetSize();
+	int nObjects = CountMissionObjects(nPoolSize);
 	*size = nObjects * (sizeof(int16) + sizeof(int) + sizeof(CCompressedMatrix) +
 		sizeof(float) + sizeof(CCompressedMatrix) + sizeof(int8) + 7 * sizeof(bool) + sizeof(float) +
 		sizeof(int8) + sizeof(int8) + sizeof(uint32) + 2 * sizeof(uint32)) + sizeof(int);
@@ -376,6 +398,25 @@ INITSAVEBUF
 		}
 	}
 VALIDATESAVEBUF(*size)
+}
+
+static void
+CopyLoadedObject(CObject *pObject, CObject *pBufferObject)
+{
+	pObject->m_fUprootLimit = pBufferObject->m_fUprootLimit;
+	pObject->m_objectMatrix = pBufferObject->m_objectMatrix;
+	pObject->ObjectCreatedBy = pBufferObject->ObjectCreatedBy;
+	pObject->bIsPickup = pBufferObject->bIsPickup;
+	pObject->bPickupObjWithMessage = pBufferObject->bPickupObjWithMessage;
+	pObject->bOutOfStock = pBufferObject->bOutOfStock;
+	pObject->bGlassCracked = pBufferObject->bGlassCracked;
+	pObject->bGlassBroken = pBufferObject->bGlassBroken;
+	pObject->bHasBeenDamaged = pBufferObject->bHasBeenDamaged;
+	pObject->bUseVehicleColours = pBufferObject->bUseVehicleColours;
+	pObject->m_fCollisionDamageMultiplier = pBufferObject->m_fCollisionDamageMultiplier;
+	pObject->m_nCollisionDamageEffect = pBufferObject->m_nCollisionDamageEffect;
+	pObject->m_nSpecialCollisionResponseCases = pBufferObject->m_nSpecialCollisionResponseCases;
+	pObject->m_nEndOfLifeTime = pBufferObject->m_nEndOfLifeTime;
 }
 
 void CPools::LoadObjectPool(uint8* buf, uint32 size)
@@ -427,20 +468,7 @@ INITSAVEBUF
 #ifdef COMPATIBLE_SAVES
 		pObject->LoadEntityFlags(buf);
 #endif
-		pObject->m_fUprootLimit = pBufferObject->m_fUprootLimit;
-		pObject->m_objectMatrix = pBufferObject->m_objectMatrix;
-		pObject->ObjectCreatedBy = pBufferObject->ObjectCreatedBy;
-		pObject->bIsPickup = pBufferObject->bIsPickup;
-		pObject->bPickupObjWithMessage = pBufferObject->bPickupObjWithMessage;
-		pObject->bOutOfStock = pBufferObject->bOutOfStock;
-		pObject->bGlassCracked = pBufferObject->bGlassCracked;
-		pObject->bGlassBroken = pBufferObject->bGlassBroken;
-		pObject->bHasBeenDamaged = pBufferObject->bHasBeenDamaged;
-		pObject->bUseVehicleColours = pBufferObject->bUseVehicleColours;
-		pObject->m_fCollisionDamageMultiplier = pBufferObject->m_fCollisionDamageMultiplier;
-		pObject->m_nCollisionDamageEffect = pBufferObject->m_nCollisionDamageEffect;
-		pObject->m_nSpecialCollisionResponseCases = pBufferObject->m_nSpecialCollisionResponseCases;
-		pObject->m_nEndOfLifeTime = pBufferObject->m_nEndOfLifeTime;
+		CopyLoadedObject(pObject, pBufferObject);
 #ifndef COMPATIBLE_SAVES
 		(pObject->GetAddressOfEntityProperties())[0] = (pBufferObject->GetAddressOfEntityProperties())[0];
 		(pObject->GetAddressOfEntityProperties())[1] = (pBufferObject->GetAddressOfEntityProperties())[1];

@@ -1115,11 +1115,12 @@ FixSave(int32 slot, uint8 save_type)
 		size = align4bytes(SIZE_OF_ONE_GAME_IN_BYTES - totalSize - 4);
 		if (size > sizeof(work_buff))
 			size = sizeof(work_buff);
-		if (size > 4) {
-			if (!PcSaveHelper.PcClassSaveRoutine(file_out, work_buff, size))
-				goto fail;
-			totalSize += size;
-		}
+		if (!(size > 4))
+			continue;
+
+		if (!PcSaveHelper.PcClassSaveRoutine(file_out, work_buff, size))
+			goto fail;
+		totalSize += size;
 	}
 
 	if (!CFileMgr::Write(file_out, (const char *)&CheckSum, sizeof(CheckSum)))

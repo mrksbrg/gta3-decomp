@@ -54,6 +54,22 @@ CCarCtrl::ChooseModel(CZoneInfo* pZone, CVector* pPos, int* pClass) {
 	return model;
 }
 
+static int32
+TakeNextCarOfRating(int32 vehclass)
+{
+	int32 model;
+	if (CCarCtrl::TotalNumOfCarsOfRating[vehclass] == 0)
+		debug("ChooseCarModel : No cars of type %d have been declared\n", vehclass);
+	model = CCarCtrl::CarArrays[vehclass][CCarCtrl::NextCarOfRating[vehclass]];
+	int32 total = CCarCtrl::TotalNumOfCarsOfRating[vehclass];
+	CCarCtrl::NextCarOfRating[vehclass] += CGeneral::GetRandomNumberInRange(1, total);
+	while (CCarCtrl::NextCarOfRating[vehclass] >= total)
+		CCarCtrl::NextCarOfRating[vehclass] -= total;
+	//NextCarOfRating[vehclass] %= total;
+	CCarCtrl::TotalNumOfCarsOfRating[vehclass] = total; /* why... */
+	return model;
+}
+
 int32
 CCarCtrl::ChooseCarModel(int32 vehclass)
 {
@@ -67,15 +83,7 @@ CCarCtrl::ChooseCarModel(int32 vehclass)
 	case BIG:
 	case TAXI:
 	{
-		if (TotalNumOfCarsOfRating[vehclass] == 0)
-			debug("ChooseCarModel : No cars of type %d have been declared\n", vehclass);
-		model = CarArrays[vehclass][NextCarOfRating[vehclass]];
-		int32 total = TotalNumOfCarsOfRating[vehclass];
-		NextCarOfRating[vehclass] += CGeneral::GetRandomNumberInRange(1, total);
-		while (NextCarOfRating[vehclass] >= total)
-			NextCarOfRating[vehclass] -= total;
-		//NextCarOfRating[vehclass] %= total;
-		TotalNumOfCarsOfRating[vehclass] = total; /* why... */
+		model = TakeNextCarOfRating(vehclass);
 	}
 	default:
 		break;

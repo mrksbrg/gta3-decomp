@@ -45,6 +45,19 @@ TeleportPlayerTo(const CVector &Source)
 		CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetPosition(Source);
 }
 
+static void
+UpdateSpeed(float &Speed)
+{
+	if(CPad::GetPad(1)->GetSquare() || KEYDOWN('W'))
+		Speed += 0.1f;
+	else if(CPad::GetPad(1)->GetCross() || KEYDOWN('S'))
+		Speed -= 0.1f;
+	else
+		Speed = 0.0f;
+	if(Speed > 70.0f) Speed = 70.0f;
+	if(Speed < -70.0f) Speed = -70.0f;
+}
+
 void
 CCam::Process_Debug(const CVector&, float, float, float)
 {
@@ -69,14 +82,7 @@ CCam::Process_Debug(const CVector&, float, float, float)
 	if(Alpha > DEGTORAD(89.5f)) Alpha = DEGTORAD(89.5f);
 	else if(Alpha < DEGTORAD(-89.5f)) Alpha = DEGTORAD(-89.5f);
 
-	if(CPad::GetPad(1)->GetSquare() || KEYDOWN('W'))
-		Speed += 0.1f;
-	else if(CPad::GetPad(1)->GetCross() || KEYDOWN('S'))
-		Speed -= 0.1f;
-	else
-		Speed = 0.0f;
-	if(Speed > 70.0f) Speed = 70.0f;
-	if(Speed < -70.0f) Speed = -70.0f;
+	UpdateSpeed(Speed);
 
 
 	if(KEYDOWN(rsRIGHT) || KEYDOWN('D'))

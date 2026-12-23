@@ -104,30 +104,24 @@ CReferences::RemoveReferencesToPlayer(void)
 #endif
 }
 
-void
-CReferences::PruneAllReferencesInWorld(void)
+template<typename T> static void
+PruneReferencesInPool(T *pool)
 {
 	int i;
 	CEntity *e;
 
-	i = CPools::GetPedPool()->GetSize();
+	i = pool->GetSize();
 	while(--i >= 0){
-		e = CPools::GetPedPool()->GetSlot(i);
+		e = pool->GetSlot(i);
 		if(e)
 			e->PruneReferences();
 	}
+}
 
-	i = CPools::GetVehiclePool()->GetSize();
-	while(--i >= 0){
-		e = CPools::GetVehiclePool()->GetSlot(i);
-		if(e)
-			e->PruneReferences();
-	}
-
-	i = CPools::GetObjectPool()->GetSize();
-	while(--i >= 0){
-		e = CPools::GetObjectPool()->GetSlot(i);
-		if(e)
-			e->PruneReferences();
-	}
+void
+CReferences::PruneAllReferencesInWorld(void)
+{
+	PruneReferencesInPool(CPools::GetPedPool());
+	PruneReferencesInPool(CPools::GetVehiclePool());
+	PruneReferencesInPool(CPools::GetObjectPool());
 }

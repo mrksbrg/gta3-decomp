@@ -71,10 +71,16 @@ CDate::operator<(const CDate &right)
 	return m_nSecond < right.m_nSecond;
 }
 
+static bool
+IsInAnotherMinute(const CDate &left, const CDate &right)
+{
+	return left.m_nYear != right.m_nYear || left.m_nMonth != right.m_nMonth || left.m_nDay != right.m_nDay || left.m_nHour != right.m_nHour || left.m_nMinute != right.m_nMinute;
+}
+
 bool
 CDate::operator==(const CDate &right)
 {
-	if (m_nYear != right.m_nYear || m_nMonth != right.m_nMonth || m_nDay != right.m_nDay || m_nHour != right.m_nHour || m_nMinute != right.m_nMinute)
+	if (IsInAnotherMinute(*this, right))
 		return false;
 	return m_nSecond == right.m_nSecond;
 }

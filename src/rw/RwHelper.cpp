@@ -384,6 +384,38 @@ RenderSkeleton(RpHAnimHierarchy *hier)
 }
 #endif
 
+static void
+DestroyRasters(RwRaster *raster, RwRaster *zRaster)
+{
+	if( raster )
+	{
+		RwRasterDestroy(raster);
+	}
+
+	if( zRaster )
+	{
+		RwRasterDestroy(zRaster);
+	}
+}
+
+static void
+DestroyCameraRasters(RwCamera *camera)
+{
+	RwRaster *raster = RwCameraGetRaster(camera);
+	if( raster )
+	{
+		RwRasterDestroy(raster);
+		camera->frameBuffer = nil;
+	}
+
+	RwRaster *zRaster = RwCameraGetZRaster(camera);
+	if( zRaster )
+	{
+		RwRasterDestroy(zRaster);
+		camera->zBuffer = nil;
+	}
+}
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -437,19 +469,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 			 * Destroy rasters...
 			 */
 
-			raster = RwCameraGetRaster(camera);
-			if( raster )
-			{
-				RwRasterDestroy(raster);
-				camera->frameBuffer = nil;
-			}
-
-			zRaster = RwCameraGetZRaster(camera);
-			if( zRaster )
-			{
-				RwRasterDestroy(zRaster);
-				camera->zBuffer = nil;
-			}
+			DestroyCameraRasters(camera);
 
 			/*
 			 * Create new rasters...
@@ -465,15 +485,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 			}
 			else
 			{
-				if( raster )
-				{
-					RwRasterDestroy(raster);
-				}
-
-				if( zRaster )
-				{
-					RwRasterDestroy(zRaster);
-				}
+				DestroyRasters(raster, zRaster);
 
 				rect->x = origSize.x;
 				rect->y = origSize.y;
@@ -540,10 +552,23 @@ CameraSize(RwCamera * camera, RwRect * rect,
 	return;
 }
 
+static void
+DestroyRasterAndParent(RwRaster *raster)
+{
+	RwRaster *tmpRaster = RwRasterGetParent(raster);
+
+	RwRasterDestroy(raster);
+
+	if ((tmpRaster != nil) && (tmpRaster != raster))
+	{
+		RwRasterDestroy(tmpRaster);
+	}
+}
+
 void
 CameraDestroy(RwCamera *camera)
 {
-	RwRaster    *raster, *tmpRaster;
+	RwRaster    *raster;
 	RwFrame     *frame;
 
 	if (camera)
@@ -557,27 +582,13 @@ CameraDestroy(RwCamera *camera)
 		raster = RwCameraGetRaster(camera);
 		if (raster)
 		{
-			tmpRaster = RwRasterGetParent(raster);
-
-			RwRasterDestroy(raster);
-
-			if ((tmpRaster != nil) && (tmpRaster != raster))
-			{
-				RwRasterDestroy(tmpRaster);
-			}
+			DestroyRasterAndParent(raster);
 		}
 
 		raster = RwCameraGetZRaster(camera);
 		if (raster)
 		{
-			tmpRaster = RwRasterGetParent(raster);
-
-			RwRasterDestroy(raster);
-
-			if ((tmpRaster != nil) && (tmpRaster != raster))
-			{
-				RwRasterDestroy(tmpRaster);
-			}
+			DestroyRasterAndParent(raster);
 		}
 
 		RwCameraDestroy(camera);

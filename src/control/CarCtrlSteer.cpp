@@ -39,6 +39,68 @@ float CCarCtrl::FindSpeedMultiplier(float angleChange, float minAngle, float max
 	return mult;
 }
 
+static void
+EndTempActionWhenTimeIsOver(CVehicle* pVehicle)
+{
+	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
+		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+}
+
+static void
+SetPedalsToReverse(CVehicle* pVehicle, float& accel, float& brake)
+{
+	if (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) > 0.04f){
+		accel = 0.0f;
+		brake = 0.5f;
+	}else{
+		accel = -0.5f;
+		brake = 0.0f;
+	}
+}
+
+static void
+EndWaitingWhenTimeIsOver(CVehicle* pVehicle)
+{
+	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction){
+		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+		pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds();
+	}
+}
+
+static void
+UseOnlyHandbrake(float& accel, float& brake, bool& handbrake)
+{
+	accel = 0.0f;
+	brake = 0.0f;
+	handbrake = true;
+}
+
+static void
+UseOnlyFullGas(float& accel, float& brake, bool& handbrake)
+{
+	accel = 1.0f;
+	brake = 0.0f;
+	handbrake = false;
+}
+
+static float
+FindSwerveToSideAndBack(CVehicle* pVehicle)
+{
+	float swerve = (pVehicle->AutoPilot.m_nTempAction == TEMPACT_SWERVERIGHT) ? 0.15f : -0.15f;
+	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction - 1000)
+		swerve = -swerve;
+	return swerve;
+}
+
+static void
+ApplyPedalsAndHandbrake(CVehicle* pVehicle, float accel, float brake, bool handbrake)
+{
+	pVehicle->bIsHandbrakeOn = handbrake;
+	pVehicle->m_fGasPedal = accel;
+	pVehicle->m_fBrakePedal = brake;
+}
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
@@ -51,93 +113,61 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		accel = 0.0f;
 		brake = 0.2f;
 		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction){
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-			pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-			pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds();
-		}
+		EndWaitingWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_REVERSE:
 		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
 		handbrake = false;
 		swerve = -swerve;
-		if (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) > 0.04f){
-			accel = 0.0f;
-			brake = 0.5f;
-		}else{
-			accel = -0.5f;
-			brake = 0.0f;
-		}
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		SetPedalsToReverse(pVehicle, accel, brake);
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKETURNLEFT:
 		swerve = -1.0f; // It seems like this should be swerve = 1.0f (fixed in VC)
-		accel = 0.0f;
-		brake = 0.0f;
-		handbrake = true;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		UseOnlyHandbrake(accel, brake, handbrake);
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKETURNRIGHT:
 		swerve = 1.0f; // It seems like this should be swerve = -1.0f (fixed in VC)
-		accel = 0.0f;
-		brake = 0.0f;
-		handbrake = true;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		UseOnlyHandbrake(accel, brake, handbrake);
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKESTRAIGHT:
 		swerve = 0.0f;
-		accel = 0.0f;
-		brake = 0.0f;
-		handbrake = true;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		UseOnlyHandbrake(accel, brake, handbrake);
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_TURNLEFT:
 		swerve = 1.0f;
-		accel = 1.0f;
-		brake = 0.0f;
-		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		UseOnlyFullGas(accel, brake, handbrake);
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_TURNRIGHT:
 		swerve = -1.0f;
-		accel = 1.0f;
-		brake = 0.0f;
-		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		UseOnlyFullGas(accel, brake, handbrake);
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_GOFORWARD:
 		swerve = 0.0f;
 		accel = 0.5f;
 		brake = 0.0f;
 		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_SWERVELEFT:
 	case TEMPACT_SWERVERIGHT:
-		swerve = (pVehicle->AutoPilot.m_nTempAction == TEMPACT_SWERVERIGHT) ? 0.15f : -0.15f;
+		swerve = FindSwerveToSideAndBack(pVehicle);
 		accel = 0.0f;
 		brake = 0.001f;
 		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction - 1000)
-			swerve = -swerve;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	default:
 		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
 		break;
 	}
 	pVehicle->m_fSteerAngle = swerve;
-	pVehicle->bIsHandbrakeOn = handbrake;
-	pVehicle->m_fGasPedal = accel;
-	pVehicle->m_fBrakePedal = brake;
+	ApplyPedalsAndHandbrake(pVehicle, accel, brake, handbrake);
 }
 
 static CVector2D
@@ -268,79 +298,78 @@ ShouldPickNextNode(CVehicle* pVehicle, float scalarDistanceToNextNode, float dp,
 	  pVehicle->AutoPilot.m_nNextPathNodeInfo == pVehicle->AutoPilot.m_nCurrentPathNodeInfo;
 }
 
-void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+static void
+SetPedalsToReachSpeed(float speed, float currentForwardSpeed, float* pAccel, float* pBrake)
 {
-	CVector2D forward = pVehicle->GetForward();
-	forward.NormaliseSafe();
-	CCarPathLink* pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
-	CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
-	CVector2D currentPathLinkForward(pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection,
-		pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection);
-	float nextPathLinkForwardX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-	float nextPathLinkForwardY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
-	CVector2D positionOnCurrentLinkIncludingLane(
-		pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.y,
-		pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.x);
-	CVector2D positionOnNextLinkIncludingLane(
-		pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
-		pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX);
-	CVector2D distanceToNextNode = (CVector2D)pVehicle->GetPosition() - positionOnCurrentLinkIncludingLane;
-	float scalarDistanceToNextNode = distanceToNextNode.Magnitude();
-	CVector2D distanceBetweenNodes = positionOnNextLinkIncludingLane - positionOnCurrentLinkIncludingLane;
-	float dp = DotProduct2D(distanceBetweenNodes, distanceToNextNode);
-	if (ShouldPickNextNode(pVehicle, scalarDistanceToNextNode, dp, distanceBetweenNodes)){
-		if (PickNextNodeAccordingStrategy(pVehicle)) {
-			switch (pVehicle->AutoPilot.m_nCarMission){
-			case MISSION_GOTOCOORDS:
-				pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
-				*pSwerve = 0.0f;
-				*pAccel = 0.0f;
-				*pBrake = 0.0f;
-				*pHandbrake = false;
-				return;
-			case MISSION_GOTOCOORDS_ACCURATE:
-				pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
-				*pSwerve = 0.0f;
-				*pAccel = 0.0f;
-				*pBrake = 0.0f;
-				*pHandbrake = false;
-				return;
-			default: break;
-			}
-		}
-		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
-		scalarDistanceToNextNode = CVector2D(
-			pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.y - pVehicle->GetPosition().x,
-			pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.x - pVehicle->GetPosition().y).Magnitude();		
-		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
-		currentPathLinkForward.x = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-		currentPathLinkForward.y = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-		nextPathLinkForwardX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-		nextPathLinkForwardY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	float speedDifference = speed - currentForwardSpeed;
+	if (speed < 0.05f && speedDifference < 0.03f){
+		*pBrake = 1.0f;
+		*pAccel = 0.0f;
+	}else if (speedDifference <= 0.0f){
+		*pBrake = Min(0.5f, -speedDifference * 0.05f);
+		*pAccel = 0.0f;
+	}else if (currentForwardSpeed < 2.0f){
+		*pBrake = 0.0f;
+		*pAccel = Min(1.0f, speedDifference * 0.25f);
+	}else{
+		*pBrake = 0.0f;
+		*pAccel = Min(1.0f, speedDifference * 0.125f);
 	}
-	positionOnCurrentLinkIncludingLane.x = pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.y;
-	positionOnCurrentLinkIncludingLane.y = pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.x;
-	CVector2D projectedPosition = positionOnCurrentLinkIncludingLane - currentPathLinkForward * scalarDistanceToNextNode * 0.4f;
-	if (scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN){
-		projectedPosition.x = positionOnCurrentLinkIncludingLane.x;
-		projectedPosition.y = positionOnCurrentLinkIncludingLane.y;
+}
+
+static void
+ReleaseControls(float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+{
+	*pSwerve = 0.0f;
+	*pAccel = 0.0f;
+	*pBrake = 0.0f;
+	*pHandbrake = false;
+}
+
+static float
+FindSpeedMultiplierForNextNode(CVehicle* pVehicle, float scalarDistanceToNextNode, float tmpWideMultiplier)
+{
+	float speedNodesMultiplier;
+	if (scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN || pVehicle->AutoPilot.m_nCruiseSpeed < 12)
+		speedNodesMultiplier = 1.0f;
+	else
+		speedNodesMultiplier = 1.0f -
+			(1.0f - scalarDistanceToNextNode / DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN) *
+			(1.0f - tmpWideMultiplier);
+	return speedNodesMultiplier;
+}
+
+static bool
+GoStraightAtEndOfPath(CVehicle* pVehicle)
+{
+	switch (pVehicle->AutoPilot.m_nCarMission){
+	case MISSION_GOTOCOORDS:
+		pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
+		return true;
+	case MISSION_GOTOCOORDS_ACCURATE:
+		pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
+		return true;
+	default:
+		return false;
 	}
-	CVector2D distanceToProjectedPosition = projectedPosition - pVehicle->GetPosition();
-	float angleCurrentLink = CGeneral::GetATanOfXY(distanceToProjectedPosition.x, distanceToProjectedPosition.y);
-	float angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
-	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS)
-		angleCurrentLink = FindAngleToWeaveThroughTraffic(pVehicle, nil, angleCurrentLink, angleForward);
-	float steerAngle = LimitRadianAngle(angleCurrentLink - angleForward);
-	float maxAngle = FindMaxSteerAngle(pVehicle);
-	steerAngle = Min(maxAngle, Max(-maxAngle, steerAngle));
-	if (pVehicle->GetMoveSpeed().Magnitude() > MIN_SPEED_TO_START_LIMITING_STEER)
-		steerAngle = Min(MAX_ANGLE_TO_STEER_AT_HIGH_SPEED, Max(-MAX_ANGLE_TO_STEER_AT_HIGH_SPEED, steerAngle));
-	float currentForwardSpeed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) * GAME_SPEED_TO_CARAI_SPEED;
+}
+
+static CVector2D
+FindPositionOnLink(CCarPathLink* pLink, int8 lane, const CVector2D& linkForward)
+{
+	return CVector2D(
+		pLink->GetX() + ((lane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * linkForward.y,
+		pLink->GetY() - ((lane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * linkForward.x);
+}
+
+static float
+FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
+{
 	float speedStyleMultiplier;
 	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
 	case DRIVINGSTYLE_STOP_FOR_CARS:
 	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
-		speedStyleMultiplier = FindMaximumSpeedForThisCarInTraffic(pVehicle);
+		speedStyleMultiplier = CCarCtrl::FindMaximumSpeedForThisCarInTraffic(pVehicle);
 #ifdef FIX_BUGS
 		if (pVehicle->AutoPilot.m_nCruiseSpeed != 0)
 #endif
@@ -365,8 +394,61 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 		CCarAI::CarHasReasonToStop(pVehicle);
 		speedStyleMultiplier = 0.0f;
 	}
-	CVector2D trajectory(pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.y,
-		pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.x);
+	return speedStyleMultiplier;
+}
+
+void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+{
+	CVector2D forward = pVehicle->GetForward();
+	forward.NormaliseSafe();
+	CCarPathLink* pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
+	CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
+	CVector2D currentPathLinkForward(pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection,
+		pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection);
+	float nextPathLinkForwardX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
+	float nextPathLinkForwardY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	CVector2D positionOnCurrentLinkIncludingLane = FindPositionOnLink(pCurrentLink, pVehicle->AutoPilot.m_nCurrentLane, currentPathLinkForward);
+	CVector2D positionOnNextLinkIncludingLane = FindPositionOnLink(pNextLink, pVehicle->AutoPilot.m_nNextLane, CVector2D(nextPathLinkForwardX, nextPathLinkForwardY));
+	CVector2D distanceToNextNode = (CVector2D)pVehicle->GetPosition() - positionOnCurrentLinkIncludingLane;
+	float scalarDistanceToNextNode = distanceToNextNode.Magnitude();
+	CVector2D distanceBetweenNodes = positionOnNextLinkIncludingLane - positionOnCurrentLinkIncludingLane;
+	float dp = DotProduct2D(distanceBetweenNodes, distanceToNextNode);
+	if (ShouldPickNextNode(pVehicle, scalarDistanceToNextNode, dp, distanceBetweenNodes)){
+		if (PickNextNodeAccordingStrategy(pVehicle)) {
+			if (GoStraightAtEndOfPath(pVehicle)){
+				ReleaseControls(pSwerve, pAccel, pBrake, pHandbrake);
+				return;
+			}
+		}
+		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
+		scalarDistanceToNextNode = CVector2D(
+			pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.y - pVehicle->GetPosition().x,
+			pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.x - pVehicle->GetPosition().y).Magnitude();		
+		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
+		currentPathLinkForward.x = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
+		currentPathLinkForward.y = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
+		nextPathLinkForwardX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
+		nextPathLinkForwardY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	}
+	positionOnCurrentLinkIncludingLane = FindPositionOnLink(pCurrentLink, pVehicle->AutoPilot.m_nCurrentLane, currentPathLinkForward);
+	CVector2D projectedPosition = positionOnCurrentLinkIncludingLane - currentPathLinkForward * scalarDistanceToNextNode * 0.4f;
+	if (scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN){
+		projectedPosition.x = positionOnCurrentLinkIncludingLane.x;
+		projectedPosition.y = positionOnCurrentLinkIncludingLane.y;
+	}
+	CVector2D distanceToProjectedPosition = projectedPosition - pVehicle->GetPosition();
+	float angleCurrentLink = CGeneral::GetATanOfXY(distanceToProjectedPosition.x, distanceToProjectedPosition.y);
+	float angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
+	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS)
+		angleCurrentLink = FindAngleToWeaveThroughTraffic(pVehicle, nil, angleCurrentLink, angleForward);
+	float steerAngle = LimitRadianAngle(angleCurrentLink - angleForward);
+	float maxAngle = FindMaxSteerAngle(pVehicle);
+	steerAngle = Min(maxAngle, Max(-maxAngle, steerAngle));
+	if (pVehicle->GetMoveSpeed().Magnitude() > MIN_SPEED_TO_START_LIMITING_STEER)
+		steerAngle = Min(MAX_ANGLE_TO_STEER_AT_HIGH_SPEED, Max(-MAX_ANGLE_TO_STEER_AT_HIGH_SPEED, steerAngle));
+	float currentForwardSpeed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) * GAME_SPEED_TO_CARAI_SPEED;
+	float speedStyleMultiplier = FindSpeedMultiplierForDrivingStyle(pVehicle);
+	CVector2D trajectory = FindPositionOnLink(pCurrentLink, pVehicle->AutoPilot.m_nCurrentLane, currentPathLinkForward);
 	trajectory -= pVehicle->GetPosition();
 	float speedAngleMultiplier = FindSpeedMultiplier(
 		CGeneral::GetATanOfXY(trajectory.x, trajectory.y) - angleForward,
@@ -375,31 +457,27 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 		CGeneral::GetATanOfXY(currentPathLinkForward.x, currentPathLinkForward.y) -
 		CGeneral::GetATanOfXY(nextPathLinkForwardX, nextPathLinkForwardY),
 		MIN_ANGLE_FOR_SPEED_LIMITING_BETWEEN_NODES, MAX_ANGLE_FOR_SPEED_LIMITING, MIN_LOWERING_SPEED_COEFFICIENT);
-	float speedNodesMultiplier;
-	if (scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN || pVehicle->AutoPilot.m_nCruiseSpeed < 12)
-		speedNodesMultiplier = 1.0f;
-	else
-		speedNodesMultiplier = 1.0f -
-			(1.0f - scalarDistanceToNextNode / DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN) *
-			(1.0f - tmpWideMultiplier);
+	float speedNodesMultiplier = FindSpeedMultiplierForNextNode(pVehicle, scalarDistanceToNextNode, tmpWideMultiplier);
 	float speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
 	float speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
-	float speedDifference = speed - currentForwardSpeed;
-	if (speed < 0.05f && speedDifference < 0.03f){
-		*pBrake = 1.0f;
-		*pAccel = 0.0f;
-	}else if (speedDifference <= 0.0f){
-		*pBrake = Min(0.5f, -speedDifference * 0.05f);
-		*pAccel = 0.0f;
-	}else if (currentForwardSpeed < 2.0f){
-		*pBrake = 0.0f;
-		*pAccel = Min(1.0f, speedDifference * 0.25f);
-	}else{
-		*pBrake = 0.0f;
-		*pAccel = Min(1.0f, speedDifference * 0.125f);
-	}
+	SetPedalsToReachSpeed(speed, currentForwardSpeed, pAccel, pBrake);
 	*pSwerve = steerAngle;
 	*pHandbrake = false;
+}
+
+static void
+SetPedalsToHeadForTarget(float speedDiff, float *pAccel, float *pBrake, float currentSpeed)
+{
+	if (speedDiff <= 0.0f){
+		*pAccel = 0.0f;
+		*pBrake = Min(0.5f, -speedDiff * 0.05f);
+	}else if (currentSpeed < 25.0f){
+		*pAccel = Min(1.0f, speedDiff * 0.1f);
+		*pBrake = 0.0f;
+	}else{
+		*pAccel = 1.0f;
+		*pBrake = 0.0f;
+	}
 }
 
 void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pTarget, float targetX, float targetY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
@@ -422,16 +500,7 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysic
 	float speedTarget = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
 	float currentSpeed = pVehicle->GetMoveSpeed().Magnitude() * GAME_SPEED_TO_CARAI_SPEED;
 	float speedDiff = speedTarget - currentSpeed;
-	if (speedDiff <= 0.0f){
-		*pAccel = 0.0f;
-		*pBrake = Min(0.5f, -speedDiff * 0.05f);
-	}else if (currentSpeed < 25.0f){
-		*pAccel = Min(1.0f, speedDiff * 0.1f);
-		*pBrake = 0.0f;
-	}else{
-		*pAccel = 1.0f;
-		*pBrake = 0.0f;
-	}
+	SetPedalsToHeadForTarget(speedDiff, pAccel, pBrake, currentSpeed);
 	*pSwerve = steerAngle;
 }
 
@@ -466,6 +535,24 @@ HasPoliceCarStoppedTarget(CVehicle* pVehicle, float targetSpeedX, float targetSp
 		pVehicle->bIsLawEnforcer;
 }
 
+static void
+StopAndLeaveCar(CVehicle* pVehicle)
+{
+	CCarAI::TellOccupantsToLeaveCar(pVehicle);
+	pVehicle->AutoPilot.m_nCruiseSpeed = 0;
+	pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+}
+
+static void
+StopAtBlockedPlayer(CVehicle *pVehicle, float distanceToTargetSqr)
+{
+	if (IsPlayerUnableToDriveAway(pVehicle)){
+		if (pVehicle->bIsLawEnforcer && distanceToTargetSqr < SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
+			StopAndLeaveCar(pVehicle);
+		}
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	*pSwerve = 0.0f;
@@ -480,9 +567,7 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
 		if (HasPoliceCarStoppedTarget(pVehicle, targetSpeedX, targetSpeedY)){
-			CCarAI::TellOccupantsToLeaveCar(pVehicle);
-			pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-			pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+			StopAndLeaveCar(pVehicle);
 		}
 	}else{
 		if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
@@ -493,13 +578,7 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 #endif
 		else
 			pVehicle->m_nTimeBlocked = 0;
-		if (IsPlayerUnableToDriveAway(pVehicle)){
-			if (pVehicle->bIsLawEnforcer && distanceToTargetSqr < SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
-				CCarAI::TellOccupantsToLeaveCar(pVehicle);
-				pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-				pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-			}
-		}
+		StopAtBlockedPlayer(pVehicle, distanceToTargetSqr);
 	}
 }
 

@@ -47,12 +47,9 @@ void ObrInt4(int32 n1, int32 n2, int32 n3, int32 n4)
 	CDebug::DebugAddText(obrstr);
 }
 
-void ObrInt5(int32 n1, int32 n2, int32 n3, int32 n4, int32 n5)
+static void
+AppendThreeInts(int32 n3, int32 n4, int32 n5)
 {
-	IntToStr(n1, obrstr);
-	strcat(obrstr, "  ");
-	IntToStr(n2, obrstr2);
-	strcat(obrstr, obrstr2);
 	strcat(obrstr, "  ");
 	IntToStr(n3, obrstr2);
 	strcat(obrstr, obrstr2);
@@ -62,6 +59,15 @@ void ObrInt5(int32 n1, int32 n2, int32 n3, int32 n4, int32 n5)
 	strcat(obrstr, "  ");
 	IntToStr(n5, obrstr2);
 	strcat(obrstr, obrstr2);
+}
+
+void ObrInt5(int32 n1, int32 n2, int32 n3, int32 n4, int32 n5)
+{
+	IntToStr(n1, obrstr);
+	strcat(obrstr, "  ");
+	IntToStr(n2, obrstr2);
+	strcat(obrstr, obrstr2);
+	AppendThreeInts(n3, n4, n5);
 	CDebug::DebugAddText(obrstr);
 }
 
