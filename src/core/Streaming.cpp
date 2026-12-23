@@ -176,7 +176,7 @@ InitChannels(void)
 }
 
 static void
-MarkLoadedModels(void)
+MarkLoadedModelInfos(void)
 {
 	int i;
 
@@ -189,6 +189,14 @@ MarkLoadedModels(void)
 				((CSimpleModelInfo*)mi)->m_alpha = 255;
 		}
 	}
+}
+
+static void
+MarkLoadedModels(void)
+{
+	int i;
+
+	MarkLoadedModelInfos();
 
 	for(i = 0; i < TXDSTORESIZE; i++)
 		if(CTxdStore::GetSlot(i) && CTxdStore::GetSlot(i)->texDict)
