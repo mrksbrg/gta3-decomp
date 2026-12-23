@@ -104,3 +104,4 @@ lap1-102,src/core/CamTopDown.cpp,function CCam::Process_TopDown,2026-12-23 18:12
 lap1-103,src/core/CamTopDown.cpp,function CCam::Process_TopDownPed,2026-12-23 18:12,e51181c3a0,9.37,3,2026-12-23 18:12,faf3d32069,9.53,kept
 lap1-104,src/core/MenuScreensCustom.cpp,function MultiSamplingButtonPress,2026-12-23 18:14,f10713e84c,7.65,3,2026-12-23 18:14,efef70eebf,7.96,kept
 lap1-105,src/core/MenuScreensCustom.cpp,function MultiSamplingDraw,2026-12-23 18:14,03fd93922f,7.96,1,2026-12-23 18:14,d4c92c6df6,8.61,kept
+lap1-106,src/core/AnimViewer.cpp,function NextModelId,2026-12-23 18:15,e36785710a,6.92,,,,,open
