@@ -155,7 +155,7 @@ CStreaming::LoadInitialVehicles(void)
 }
 
 static void
-StreamLawEnforcement(void)
+StreamSwat(void)
 {
 	if(FindPlayerPed()->m_pWanted->AreSwatRequired()){
 		CStreaming::RequestModel(MI_ENFORCER, STREAMFLAGS_DONT_REMOVE);
@@ -165,6 +165,12 @@ StreamLawEnforcement(void)
 		if(!CStreaming::HasModelLoaded(MI_ENFORCER))
 			CStreaming::SetModelIsDeletable(MI_SWAT);
 	}
+}
+
+static void
+StreamLawEnforcement(void)
+{
+	StreamSwat();
 
 	if(FindPlayerPed()->m_pWanted->AreFbiRequired()){
 		CStreaming::RequestModel(MI_FBICAR, STREAMFLAGS_DONT_REMOVE);
