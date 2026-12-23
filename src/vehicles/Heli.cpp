@@ -186,6 +186,20 @@ MoveLeft(CHeli *heli, const CVector2D &vTargetDist, CVector2D &targetSpeed)
 	}
 }
 
+static void
+ChooseTargetAngularSpeed(float rotationDiff, float &targetAngularSpeed)
+{
+	while(rotationDiff < -3.14f) rotationDiff += 6.28f;
+	while(rotationDiff > 3.14f) rotationDiff -= 6.28f;
+	if(Abs(rotationDiff) > 0.4f){
+		if(rotationDiff < 0.0f)
+			targetAngularSpeed = -0.2f;
+		else
+			targetAngularSpeed = 0.2f;
+	}else
+		targetAngularSpeed = 0.0f;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -438,15 +452,7 @@ CHeli::ProcessControl(void)
 		targetAngularSpeed = 0.0f;
 	else{
 		float rotationDiff = CGeneral::GetATanOfXY(vTargetDist.x, vTargetDist.y) - m_fRotation;
-		while(rotationDiff < -3.14f) rotationDiff += 6.28f;
-		while(rotationDiff > 3.14f) rotationDiff -= 6.28f;
-		if(Abs(rotationDiff) > 0.4f){
-			if(rotationDiff < 0.0f)
-				targetAngularSpeed = -0.2f;
-			else
-				targetAngularSpeed = 0.2f;
-		}else
-			targetAngularSpeed = 0.0f;
+		ChooseTargetAngularSpeed(rotationDiff, targetAngularSpeed);
 	}
 	float angularSpeedDiff = targetAngularSpeed - m_fAngularSpeed;
 	float angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
