@@ -795,6 +795,21 @@ SetFrontAndTurret(CCam *cam, const CVector&CameraTarget, const CVector &TargetCo
 	}
 }
 
+static bool
+ShouldCorrectAlpha(CVehicle *car, bool isCar, float &xMovement, float &yMovement)
+{
+	bool correctAlpha = true;
+	//	if (SA checks if we aren't in work car, why?) {
+	if (!isCar || car->GetModelIndex() != MI_YARDIE) {
+		correctAlpha = false;
+	}
+	else {
+		xMovement = 0.0f;
+		yMovement = 0.0f;
+	}
+	return correctAlpha;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -971,15 +986,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float xMovement = Abs(stickX) * (FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
 	float yMovement = Abs(stickY) * (FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
 
-	bool correctAlpha = true;
-	//	if (SA checks if we aren't in work car, why?) {
-	if (!isCar || car->GetModelIndex() != MI_YARDIE) {
-		correctAlpha = false;
-	}
-	else {
-		xMovement = 0.0f;
-		yMovement = 0.0f;
-	}
+	bool correctAlpha = ShouldCorrectAlpha(car, isCar, xMovement, yMovement);
 	//	} else
 	//		yMovement = 0.0;
 
