@@ -355,6 +355,14 @@ HasSameFirstNumbers(int32 n1, int32 n2, int32 n3, int32 i)
 		&& CMessages::PreviousBriefs[i].m_nNumber[2] == n3;
 }
 
+static bool
+HasSameTextAndLastNumber(wchar *text, int32 n6, wchar *string, int32 i)
+{
+	return CMessages::PreviousBriefs[i].m_nNumber[5] == n6
+		&& CMessages::PreviousBriefs[i].m_pText == text
+		&& CMessages::PreviousBriefs[i].m_pString == string;
+}
+
 void
 CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *string)
 {
@@ -363,9 +371,7 @@ CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, in
 		if (HasSameFirstNumbers(n1, n2, n3, i)
 			&& PreviousBriefs[i].m_nNumber[3] == n4
 			&& PreviousBriefs[i].m_nNumber[4] == n5
-			&& PreviousBriefs[i].m_nNumber[5] == n6
-			&& PreviousBriefs[i].m_pText == text
-			&& PreviousBriefs[i].m_pString == string)
+			&& HasSameTextAndLastNumber(text, n6, string, i))
 			return;
 	}
 
