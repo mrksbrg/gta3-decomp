@@ -716,6 +716,17 @@ SetFrontAndDirections(CCam *cam)
 	TheCamera.m_bCamDirectlyInFront = false;
 }
 
+static void
+ChangeBetaByStep(CCam *cam, float betaSpeedFromStickX, bool mouseChangesBeta)
+{
+	float betaChangePerFrame;
+	if (mouseChangesBeta)
+		betaChangePerFrame = betaSpeedFromStickX;
+	else
+		betaChangePerFrame = CTimer::GetTimeStep() * cam->BetaSpeed;
+	cam->Beta = betaChangePerFrame + cam->Beta;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -962,12 +973,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	UpdateCarBetaSpeed(this, targetBetaWithStickBlendAmount, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
-	float betaChangePerFrame;
-	if (mouseChangesBeta)
-		betaChangePerFrame = betaSpeedFromStickX;
-	else
-		betaChangePerFrame = CTimer::GetTimeStep() * BetaSpeed;
-	Beta = betaChangePerFrame + Beta;
+	ChangeBetaByStep(this, betaSpeedFromStickX, mouseChangesBeta);
 
 	if (TheCamera.m_bJustCameOutOfGarage) {
 		TurnOutOfGarage(this);
