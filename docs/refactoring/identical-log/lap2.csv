@@ -1090,3 +1090,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs; CEntity::PreRender is new; PreRenderBuilding is new; CEntity::PreRender is gone
 2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPopulation::LoadPedGroups,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
