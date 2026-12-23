@@ -107,6 +107,16 @@ LookAroundPed(CCam *cam, const CVector &Dist, float GroundDist)
 	cam->Alpha += AlphaOffset;
 }
 
+static bool
+IsFollowedPedShooting(CCam *cam)
+{
+	bool Shooting = false;
+	if(((CPed*)cam->CamTargetEntity)->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
+		if(CPad::GetPad(0)->GetWeapon())
+			Shooting = true;
+	return Shooting;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -126,10 +136,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	CVector Dist = Source - TargetCoors;
 	CVector ToCam;
 
-	bool Shooting = false;
-	if(((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
-		if(CPad::GetPad(0)->GetWeapon())
-			Shooting = true;
+	bool Shooting = IsFollowedPedShooting(this);
 	if(((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
 	   ((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
 		Shooting = false;
