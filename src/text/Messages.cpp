@@ -329,6 +329,18 @@ CMessages::AddBigMessageQ(wchar *msg, uint32 time, uint16 style)
 	BIGMessages[style].m_Stack[i].m_pString = nil;
 }
 
+static void
+MovePreviousBriefs(int32 i)
+{
+	if (i == NUMPREVIOUSBRIEFS) i -= 2;
+	else i--;
+
+	while (i >= 0) {
+		CMessages::PreviousBriefs[i + 1] = CMessages::PreviousBriefs[i];
+		i--;
+	}
+}
+
 void
 CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *string)
 {
@@ -346,13 +358,7 @@ CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, in
 	}
 
 	if (i != 0) {
-		if (i == NUMPREVIOUSBRIEFS) i -= 2;
-		else i--;
-
-		while (i >= 0) {
-			PreviousBriefs[i + 1] = PreviousBriefs[i];
-			i--;
-		}
+		MovePreviousBriefs(i);
 	}
 	PreviousBriefs[0].m_pText = text;
 	PreviousBriefs[0].m_nNumber[0] = n1;
