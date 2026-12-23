@@ -95,4 +95,4 @@ lap1-093,src/core/EventList.cpp,function CEventList::RegisterEvent,2026-12-23 17
 lap1-094,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 17:49,2c8711de40,4.74,2,2026-12-23 17:49,446d9e2f4f,4.77,kept
 lap1-095,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 17:49,00df8a7d94,6.28,1,2026-12-23 17:50,da6fad977e,6.53,kept
 lap1-096,src/core/Wanted.cpp,function CWanted::Update,2026-12-23 17:50,a47b8ab96c,6.46,2,2026-12-23 17:50,7d91a000ce,6.71,kept
-lap1-097,src/core/Wanted.cpp,function CWanted::ReportCrimeNow,2026-12-23 17:50,2b86782ca6,6.71,,,,,open
+lap1-097,src/core/Wanted.cpp,function CWanted::ReportCrimeNow,2026-12-23 17:50,2b86782ca6,6.71,1,2026-12-23 17:51,e4d84b4989,6.72,kept
