@@ -8,3 +8,4 @@ mac-006,src/text/Pager.cpp,smell nested and complex functions,2026-12-23 17:16,d
 mac-007,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:36,4b9a6ab25c,3.51,3,2026-12-23 17:37,306d9e1d16,3.53,kept
 mac-008,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:38,1b0afec3a2,3.6,2,2026-12-23 17:38,b7db2ad3dc,3.61,kept
 mac-009,src/rw/MemoryMgr.cpp,smell duplicated code,2026-12-23 17:42,ac999125a6,9.38,3,2026-12-23 17:42,d21e37229e,9.38,undone
+mac-010,src/audio/AudioLogicVehicleNoise.cpp,function cAudioManager::ProcessVehicleSkidding,2026-12-23 17:45,2254ddca07,8.5,,,,,open
