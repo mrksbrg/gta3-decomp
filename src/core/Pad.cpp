@@ -149,6 +149,20 @@ void BlowUpCarsCheat()
 	}
 }
 
+static int
+ChooseRandomPlayerModel()
+{
+	int modelId;
+
+	do
+	{
+		do
+			modelId = CGeneral::GetRandomNumberInRange(0, MI_CAS_WOM+1);
+		while (!CModelInfo::GetModelInfo(modelId));
+	} while (modelId >= MI_SPECIAL01 && modelId <= MI_SPECIAL04 || modelId == MI_TAXI_D);
+	return modelId;
+}
+
 void ChangePlayerCheat()
 {
 	int modelId;
@@ -157,12 +171,7 @@ void ChangePlayerCheat()
 		CHud::SetHelpMessage(TheText.Get("CHEAT1"), true);
 		CPlayerPed *ped = FindPlayerPed();
 		AssocGroupId AnimGrp = ped->m_animGroup;
-		do
-		{
-			do
-				modelId = CGeneral::GetRandomNumberInRange(0, MI_CAS_WOM+1);
-			while (!CModelInfo::GetModelInfo(modelId));
-		} while (modelId >= MI_SPECIAL01 && modelId <= MI_SPECIAL04 || modelId == MI_TAXI_D);
+		modelId = ChooseRandomPlayerModel();
 
 		uint8 flags = CStreaming::ms_aInfoForModel[modelId].m_flags;
 		ped->DeleteRwObject();
