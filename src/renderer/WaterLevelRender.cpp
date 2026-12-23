@@ -41,25 +41,31 @@ _GetWavyDrawDist()
 		return 70.0f;
 }
 
+static void
+ChooseSidesInView(bool *bUseCamStartX, bool *bUseCamEndX, bool *bUseCamStartY, bool *bUseCamEndY)
+{
+	if ( Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y) )
+	{
+		if ( TheCamera.GetForward().x > 0.0f )
+			*bUseCamStartX = true;
+		else
+			*bUseCamEndX = true;
+	}
+	else
+	{
+		if ( TheCamera.GetForward().y > 0.0f )
+			*bUseCamStartY = true;
+		else
+			*bUseCamEndY = true;
+	}
+}
+
 inline void
 _GetCamBounds(bool *bUseCamStartY, bool *bUseCamEndY, bool *bUseCamStartX, bool *bUseCamEndX)
 {
 	if ( TheCamera.GetForward().z > -0.8f )
 	{
-		if ( Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y) )
-		{
-			if ( TheCamera.GetForward().x > 0.0f )
-				*bUseCamStartX = true;
-			else
-				*bUseCamEndX = true;
-		}
-		else
-		{
-			if ( TheCamera.GetForward().y > 0.0f )
-				*bUseCamStartY = true;
-			else
-				*bUseCamEndY = true;
-		}
+		ChooseSidesInView(bUseCamStartX, bUseCamEndX, bUseCamStartY, bUseCamEndY);
 	}
 }
 
