@@ -1046,6 +1046,16 @@ CloseNextStream()
 	}
 }
 
+static void
+DropLastBuffer(bool filled, CStream *stream, std::pair<ALuint, ALuint> *lastBufAddr, bool &insertBufsAfterCheck)
+{
+	if (!stream->m_fillBuffers.empty() && lastBufAddr == &stream->m_fillBuffers.front()) {
+		stream->m_fillBuffers.pop();
+		if (filled)
+			insertBufsAfterCheck = true; // Also make sure stream's properties aren't changed. So make one more pass, and push it to m_queueBuffers only if it pass checks again.
+	}
+}
+
 void audioFileOpsThread()
 {
 	do
@@ -1117,11 +1127,7 @@ void audioFileOpsThread()
 				lock.lock();
 			
 				// Make sure queue isn't touched after we released mutex
-				if (!stream->m_fillBuffers.empty() && lastBufAddr == &stream->m_fillBuffers.front()) {
-					stream->m_fillBuffers.pop();
-					if (filled)
-						insertBufsAfterCheck = true; // Also make sure stream's properties aren't changed. So make one more pass, and push it to m_queueBuffers only if it pass checks again.
-				}
+				DropLastBuffer(filled, stream, lastBufAddr, insertBufsAfterCheck);
 			} else
 				break;
 
