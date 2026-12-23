@@ -883,6 +883,34 @@ CreateCarColourTexture(uint8 r, uint8 g, uint8 b)
 	return tex;
 }
 
+static void
+LoadColoursOfCar(const char *line, int start)
+{
+	int i;
+	char name[64];
+	int colors[16];
+	int n;
+
+	n = sscanf(&line[start],	// BUG: games doesn't add start
+		"%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
+		name,
+		&colors[0], &colors[1],
+		&colors[2], &colors[3],
+		&colors[4], &colors[5],
+		&colors[6], &colors[7],
+		&colors[8], &colors[9],
+		&colors[10], &colors[11],
+		&colors[12], &colors[13],
+		&colors[14], &colors[15]);
+	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(name, nil);
+	assert(mi);
+	mi->m_numColours = (n-1)/2;
+	for(i = 0; i < mi->m_numColours; i++){
+		mi->m_colours1[i] = colors[i*2 + 0];
+		mi->m_colours2[i] = colors[i*2 + 1];
+	}
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -897,9 +925,6 @@ CVehicleModelInfo::LoadVehicleColours(void)
 		CARS
 	};
 	int r, g, b;
-	char name[64];
-	int colors[16];
-	int n;
 
 	CFileMgr::ChangeDir("\\DATA\\");
 	fd = CFileMgr::OpenFile("CARCOLS.DAT", "r");
@@ -945,24 +970,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 			ms_colourTextureTable[numCols] = CreateCarColourTexture(r, g, b);
 			numCols++;
 		}else if(section == CARS){
-			n = sscanf(&line[start],	// BUG: games doesn't add start
-				"%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
-				name,
-				&colors[0], &colors[1],
-				&colors[2], &colors[3],
-				&colors[4], &colors[5],
-				&colors[6], &colors[7],
-				&colors[8], &colors[9],
-				&colors[10], &colors[11],
-				&colors[12], &colors[13],
-				&colors[14], &colors[15]);
-			CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(name, nil);
-			assert(mi);
-			mi->m_numColours = (n-1)/2;
-			for(i = 0; i < mi->m_numColours; i++){
-				mi->m_colours1[i] = colors[i*2 + 0];
-				mi->m_colours2[i] = colors[i*2 + 1];
-			}
+			LoadColoursOfCar(line, start);
 		}
 	}
 
