@@ -453,6 +453,22 @@ SetReflectionTexCoords(float u, float v)
 	RwIm3DVertexSetV    (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 3], v+0.2f);
 }
 
+static void
+StartShatteredPolys(float distToCamera)
+{
+	uint8 color = 255;
+	if ( distToCamera > 30.0f )
+		color = int32((1.0f - (distToCamera - 30.0f) * 4.0f / 40.0f) * 255);
+
+	if ( TempBufferIndicesStoredShattered >= TEMPBUFFERINDEXSHATTEREDSIZE-13 || TempBufferVerticesStoredShattered >= TEMPBUFFERVERTSHATTEREDSIZE-5 )
+		CGlass::RenderShatteredPolys();
+
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 0], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 1], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 2], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 3], color, color, color, color);
+}
+
 void
 CGlass::RenderEntityInGlass(CEntity *entity)
 {
@@ -482,17 +498,7 @@ CGlass::RenderEntityInGlass(CEntity *entity)
 
 		if ( object->bGlassCracked )
 		{
-			uint8 color = 255;
-			if ( distToCamera > 30.0f )
-				color = int32((1.0f - (distToCamera - 30.0f) * 4.0f / 40.0f) * 255);
-
-			if ( TempBufferIndicesStoredShattered >= TEMPBUFFERINDEXSHATTEREDSIZE-13 || TempBufferVerticesStoredShattered >= TEMPBUFFERVERTSHATTEREDSIZE-5 )
-				RenderShatteredPolys();
-
-			RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 0], color, color, color, color);
-			RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 1], color, color, color, color);
-			RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 2], color, color, color, color);
-			RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 3], color, color, color, color);
+			StartShatteredPolys(distToCamera);
 
 			RwIm3DVertexSetU    (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 0], 0.0f);
 			RwIm3DVertexSetV    (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 0], 0.0f);
