@@ -577,6 +577,12 @@ IsOtherPedOfSameType(CPed *ped, CPed *nearVehDriver)
 	return nearVehDriver && nearVehDriver != ped && nearVehDriver->m_nPedType == ped->m_nPedType;
 }
 
+static bool
+IsPlayerWithCar(CPed *attackerPed)
+{
+	return attackerPed && attackerPed->IsPlayer() && (attackerPed->m_nPedState == PED_CARJACK || attackerPed->bInVehicle);
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -600,7 +606,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 		}
 	}
 
-	if (attackerPed && attackerPed->IsPlayer() && (attackerPed->m_nPedState == PED_CARJACK || attackerPed->bInVehicle)) {
+	if (IsPlayerWithCar(attackerPed)) {
 		if (!attackerPed->m_pMyVehicle || attackerPed->m_pMyVehicle->GetModelIndex() != MI_TOYZ) {
 			int16 lastVehicle;
 			CEntity *vehicles[8];
