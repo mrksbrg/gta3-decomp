@@ -604,6 +604,15 @@ StartMoving(CObject *object)
 	}
 }
 
+static void
+ThrowUpwards(CObject *object, int32 mi)
+{
+	if ( MI_EXPLODINGBARREL == mi )
+		object->m_vecMoveSpeed.z += 0.75f;
+	else
+		object->m_vecMoveSpeed.z += 0.45f;
+}
+
 void
 CWeapon::BlowUpExplosiveThings(CEntity *thing)
 {
@@ -621,10 +630,7 @@ CWeapon::BlowUpExplosiveThings(CEntity *thing)
 
 			CExplosion::AddExplosion(object, FindPlayerPed(), EXPLOSION_BARREL, object->GetPosition()+CVector(0.0f,0.0f,0.5f), 100);
 
-			if ( MI_EXPLODINGBARREL == mi )
-				object->m_vecMoveSpeed.z += 0.75f;
-			else
-				object->m_vecMoveSpeed.z += 0.45f;
+			ThrowUpwards(object, mi);
 
 			object->m_vecMoveSpeed.x += float((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
 			object->m_vecMoveSpeed.y += float((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
