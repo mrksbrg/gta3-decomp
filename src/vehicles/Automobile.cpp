@@ -3298,6 +3298,12 @@ PlaySoundIfLightBroke(CAutomobile *car, int *oldLightStatus)
 		}
 }
 
+static bool
+IsProtectedFromUpsideDownDamage(CAutomobile *car)
+{
+	return car->bNotDamagedUpsideDown || car->GetStatus() == STATUS_PLAYER_REMOTE || car->bIsInWater;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -3318,7 +3324,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 
 	// damage flipped over car
 	if(GetUp().z < 0.0f && this != FindPlayerVehicle()){
-		if(bNotDamagedUpsideDown || GetStatus() == STATUS_PLAYER_REMOTE || bIsInWater)
+		if(IsProtectedFromUpsideDownDamage(this))
 			return;
 		m_fHealth -= 4.0f*CTimer::GetTimeStep();
 	}
