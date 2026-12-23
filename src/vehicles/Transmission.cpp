@@ -83,6 +83,12 @@ GetCheatFactor(bool cheat)
 		return 1.0f;
 }
 
+static bool
+CanShiftUp(uint8 gear, float gasPedal)
+{
+	return gear != 0 || gasPedal > 0.0f;
+}
+
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, float &time, const float &velocity, bool cheat)
 {
@@ -106,7 +112,7 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 
 	pGearRatio = &Gears[gear];
 	if(fVelocity > pGearRatio->fShiftUpVelocity){
-		if(gear != 0 || gasPedal > 0.0f){
+		if(CanShiftUp(gear, gasPedal)){
 			gear++;
 			time = 0.0f;
 			return CalculateDriveAcceleration(gasPedal, gear, time, fVelocity, false);
