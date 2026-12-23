@@ -339,12 +339,18 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 		model.triangles = nil;
 }
 
+static bool
+IsLODSuffix(char *s)
+{
+	return s[0] == '_' && (s[1] == 'l' || s[1] == 'L');
+}
+
 static void
 GetNameAndLOD(char *nodename, char *name, int *n)
 {
 	char *underscore = nil;
 	for(char *s = nodename; *s != '\0'; s++){
-		if(s[0] == '_' && (s[1] == 'l' || s[1] == 'L'))
+		if(IsLODSuffix(s))
 			underscore = s;
 	}
 	if(underscore){
