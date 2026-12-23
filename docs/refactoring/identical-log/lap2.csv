@@ -833,3 +833,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,SwingHook,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPed::PedAnimStepOutCarCB,src/peds/PedExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,FrameUpdateCallBackWithVelocityExtractionNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CMessages::AddMessageWithString,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,

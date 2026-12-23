@@ -676,14 +676,20 @@ CMessages::AddBigMessageWithNumberQ(wchar *str, uint32 time, uint16 style, int32
 	BIGMessages[style].m_Stack[i].m_pString = nil;
 }
 
+static void
+FormatTextWithString(wchar *outstr, wchar *text, wchar *str)
+{
+	CMessages::WideStringCopy(outstr, text, 256);
+	CMessages::InsertStringInString(outstr, str);
+	CMessages::InsertPlayerControlKeysInString(outstr);
+	CMessages::GetWideStringLength(outstr);
+}
+
 void
 CMessages::AddMessageWithString(wchar *text, uint32 time, uint16 flag, wchar *str)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, text, 256);
-	InsertStringInString(outstr, str);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithString(outstr, text, str);
 
 	int32 i = 0;
 	while (i < NUMBRIEFMESSAGES && BriefMessages[i].m_pText != nil)
@@ -718,10 +724,7 @@ void
 CMessages::AddMessageJumpQWithString(wchar *text, uint32 time, uint16 flag, wchar *str)
 {
 	wchar outstr[512]; // unused
-	WideStringCopy(outstr, text, 256);
-	InsertStringInString(outstr, str);
-	InsertPlayerControlKeysInString(outstr);
-	GetWideStringLength(outstr);
+	FormatTextWithString(outstr, text, str);
 
 	BriefMessages[0].m_pText = text;
 	BriefMessages[0].m_nFlag = flag;
