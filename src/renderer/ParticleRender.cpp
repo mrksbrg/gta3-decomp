@@ -256,6 +256,31 @@ SetParticleBlendState(tParticleSystemData *psystem)
 	}
 }
 
+static void
+SwitchBlendStateAndTexture(tParticleSystemData *psystem, RwRaster **frames, uint32 &flags, RwRaster *&prevFrame)
+{
+	if ( (flags & DRAW_OPAQUE) != (psystem->Flags & DRAW_OPAQUE)
+		|| (flags & DRAW_DARK) != (psystem->Flags & DRAW_DARK) )
+	{
+		CSprite::FlushSpriteBuffer();
+		
+		SetParticleBlendState(psystem);
+
+		flags = psystem->Flags;
+	}
+	
+	if ( frames != nil )
+	{
+		RwRaster *curFrame = *frames;
+		if ( curFrame != prevFrame )
+		{
+			CSprite::FlushSpriteBuffer();
+			RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)curFrame);
+			prevFrame = curFrame;
+		}
+	}
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -294,26 +319,7 @@ void CParticle::Render()
 
 		if ( particle )
 		{
-			if ( (flags & DRAW_OPAQUE) != (psystem->Flags & DRAW_OPAQUE)
-				|| (flags & DRAW_DARK) != (psystem->Flags & DRAW_DARK) )
-			{
-				CSprite::FlushSpriteBuffer();
-				
-				SetParticleBlendState(psystem);
-
-				flags = psystem->Flags;
-			}
-			
-			if ( frames != nil )
-			{
-				RwRaster *curFrame = *frames;
-				if ( curFrame != prevFrame )
-				{
-					CSprite::FlushSpriteBuffer();
-					RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)curFrame);
-					prevFrame = curFrame;
-				}
-			}
+			SwitchBlendStateAndTexture(psystem, frames, flags, prevFrame);
 		}
 		
 		while ( particle != nil )
