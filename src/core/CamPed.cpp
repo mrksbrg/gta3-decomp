@@ -158,6 +158,21 @@ IsPlayerInTrain(void)
 	return StandingInTrain;
 }
 
+static float
+TurnFromBuildingAtSide(CCam *cam, float AngleToGoTo, float LateralLeft, float LateralRight)
+{
+	if(LateralLeft == 0.0f && LateralRight != 0.0f){
+		AngleToGoTo += LateralRight;
+		if(cam->m_fCloseInPedHeightOffset > 0.0f)
+			RwCameraSetNearClipPlane(Scene.camera, 0.7f);
+	}else if(LateralLeft != 0.0f && LateralRight == 0.0f){
+		AngleToGoTo += LateralLeft;
+		if(cam->m_fCloseInPedHeightOffset > 0.0f)
+			RwCameraSetNearClipPlane(Scene.camera, 0.7f);
+	}
+	return AngleToGoTo;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -330,15 +345,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 			}else{
 				LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetAvoidBuildings, true, false, false, true, false);
 				LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetAvoidBuildings, true, false, false, true, false);
-				if(LateralLeft == 0.0f && LateralRight != 0.0f){
-					AngleToGoTo += LateralRight;
-					if(m_fCloseInPedHeightOffset > 0.0f)
-						RwCameraSetNearClipPlane(Scene.camera, 0.7f);
-				}else if(LateralLeft != 0.0f && LateralRight == 0.0f){
-					AngleToGoTo += LateralLeft;
-					if(m_fCloseInPedHeightOffset > 0.0f)
-						RwCameraSetNearClipPlane(Scene.camera, 0.7f);
-				}
+				AngleToGoTo = TurnFromBuildingAtSide(this, AngleToGoTo, LateralLeft, LateralRight);
 			}
 			if(IsAnyDirectionBlocked(LateralLeft, LateralRight, Center))
 				BuildingCheckObscured = true;
