@@ -84,6 +84,21 @@ cAudioCollisionManager::AddCollisionToRequestedQueue()
 	m_bIndicesTable[i] = collisionsIndex;
 }
 
+static void
+AddToNewCollisions(cAudioManager *manager, int index, int &j, bool8 *abRepeatedCollision2)
+{
+	for (j = 0; j < NUMAUDIOCOLLISIONS; j++) {
+		if (!abRepeatedCollision2[j]) {
+			manager->m_sCollisionManager.m_asCollisions2[j].m_nBaseVolume = 1;
+			manager->m_sCollisionManager.m_asCollisions2[j].m_pEntity1 = manager->m_sCollisionManager.m_asCollisions1[index].m_pEntity1;
+			manager->m_sCollisionManager.m_asCollisions2[j].m_pEntity2 = manager->m_sCollisionManager.m_asCollisions1[index].m_pEntity2;
+			manager->m_sCollisionManager.m_asCollisions2[j].m_bSurface1 = manager->m_sCollisionManager.m_asCollisions1[index].m_bSurface1;
+			manager->m_sCollisionManager.m_asCollisions2[j].m_bSurface2 = manager->m_sCollisionManager.m_asCollisions1[index].m_bSurface2;
+			break;
+		}
+	}
+}
+
 void
 cAudioManager::ServiceCollisions()
 {
@@ -129,16 +144,7 @@ cAudioManager::ServiceCollisions()
 	for (i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++) {
 		int index = m_sCollisionManager.m_bIndicesTable[i];
 		if (!abRepeatedCollision1[index]) {
-			for (j = 0; j < NUMAUDIOCOLLISIONS; j++) {
-				if (!abRepeatedCollision2[j]) {
-					m_sCollisionManager.m_asCollisions2[j].m_nBaseVolume = 1;
-					m_sCollisionManager.m_asCollisions2[j].m_pEntity1 = m_sCollisionManager.m_asCollisions1[index].m_pEntity1;
-					m_sCollisionManager.m_asCollisions2[j].m_pEntity2 = m_sCollisionManager.m_asCollisions1[index].m_pEntity2;
-					m_sCollisionManager.m_asCollisions2[j].m_bSurface1 = m_sCollisionManager.m_asCollisions1[index].m_bSurface1;
-					m_sCollisionManager.m_asCollisions2[j].m_bSurface2 = m_sCollisionManager.m_asCollisions1[index].m_bSurface2;
-					break;
-				}
-			}
+			AddToNewCollisions(this, index, j, abRepeatedCollision2);
 			SetUpOneShotCollisionSound(m_sCollisionManager.m_asCollisions1[index]);
 			SetUpLoopingCollisionSound(m_sCollisionManager.m_asCollisions1[index], j);
 		}
