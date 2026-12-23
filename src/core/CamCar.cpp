@@ -701,6 +701,43 @@ IsBoatObscured(CCam *cam, const CVector &TargetCoors, float WaterLevel, CColPoin
 	return CWorld::ProcessLineOfSight(TestPoint, TargetCoors, colPoint, entity, true, false, false, true, false, true, true);
 }
 
+static float
+FindDeltaBetaBehindBoat(CCam *cam, const CVector &TargetCoors, float TargetOrientation, float WaterLevel)
+{
+	float DeltaBeta = 0.0f;
+	float s, c;
+
+	// Weird calculations here, also casting bool to float...
+	c = Cos(TargetOrientation);
+	s = Sin(TargetOrientation);
+	float Test1 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
+
+	c = Cos(TargetOrientation + 0.8f);
+	s = Sin(TargetOrientation + DEGTORAD(40.0f));
+	float Test2 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
+
+	c = Cos(TargetOrientation - 0.8);
+	s = Sin(TargetOrientation - DEGTORAD(40.0f));
+	float Test3 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
+
+	if(Test2 == 0.0f){
+		DeltaBeta = TargetOrientation - cam->Beta - DEGTORAD(40.0f);
+		if(cam->ResetStatics)
+			cam->Beta = TargetOrientation - DEGTORAD(40.0f);
+	}else if(Test3 == 0.0f){
+		DeltaBeta = TargetOrientation - cam->Beta + DEGTORAD(40.0f);
+		if(cam->ResetStatics)
+			cam->Beta = TargetOrientation + DEGTORAD(40.0f);
+	}else if(Test1 == 0.0f){
+		DeltaBeta = 0.0f;
+	}else if(AreAllBoatViewsClear(Test1, Test2, Test3)){
+		if(cam->ResetStatics)
+			cam->Beta = TargetOrientation;
+		DeltaBeta = TargetOrientation - cam->Beta;
+	}
+	return DeltaBeta;
+}
+
 void
 CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -715,7 +752,6 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 	CEntity *entity;
 	static float TargetWhenChecksWereOn = 0.0f;
 	static float CenterObscuredWhenChecksWereOn = 0.0f;
-	float s, c;
 
 	Beta = CGeneral::GetATanOfXY(TargetCoors.x - Source.x, TargetCoors.y - Source.y);
 	FOV = DefaultFOV;
@@ -730,34 +766,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 
 	bool Obscured;
 	if(m_bCollisionChecksOn || ResetStatics){
-		// Weird calculations here, also casting bool to float...
-		c = Cos(TargetOrientation);
-		s = Sin(TargetOrientation);
-		float Test1 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
-
-		c = Cos(TargetOrientation + 0.8f);
-		s = Sin(TargetOrientation + DEGTORAD(40.0f));
-		float Test2 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
-
-		c = Cos(TargetOrientation - 0.8);
-		s = Sin(TargetOrientation - DEGTORAD(40.0f));
-		float Test3 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
-
-		if(Test2 == 0.0f){
-			DeltaBeta = TargetOrientation - Beta - DEGTORAD(40.0f);
-			if(ResetStatics)
-				Beta = TargetOrientation - DEGTORAD(40.0f);
-		}else if(Test3 == 0.0f){
-			DeltaBeta = TargetOrientation - Beta + DEGTORAD(40.0f);
-			if(ResetStatics)
-				Beta = TargetOrientation + DEGTORAD(40.0f);
-		}else if(Test1 == 0.0f){
-			DeltaBeta = 0.0f;
-		}else if(AreAllBoatViewsClear(Test1, Test2, Test3)){
-			if(ResetStatics)
-				Beta = TargetOrientation;
-			DeltaBeta = TargetOrientation - Beta;
-		}
+		DeltaBeta = FindDeltaBetaBehindBoat(this, TargetCoors, TargetOrientation, WaterLevel);
 
 		Obscured = IsBoatObscured(this, TargetCoors, WaterLevel, colPoint);
 		CenterObscuredWhenChecksWereOn = Obscured;
