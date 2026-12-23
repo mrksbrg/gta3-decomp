@@ -1173,3 +1173,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPhysical::ApplyCollisionAlt,src/entities/PhysicalImpact.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPhysical::ProcessShiftSectorList,src/entities/PhysicalShift.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalShift.cpp: CPhysical::ProcessShiftSectorList differs
 2026-12-24,,P,CPathFind::FindNodeClosestToCoors,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPathFind::DoPathSearch,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,

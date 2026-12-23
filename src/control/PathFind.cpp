@@ -214,6 +214,22 @@ IsStartNode(CPathFind *paths, CPathNode *node, CTreadable *startObj, int32 start
 	          (startNodeId < 0 || node == &paths->m_pathNodes[startNodeId]);
 }
 
+static int
+CountPathsToTry(CPathFind *paths, CTreadable *startObj, uint8 type, int32 targetNodeId)
+{
+	int i;
+	int numPathsToTry;
+
+	numPathsToTry = 0;
+	for(i = 0; i < 12; i++){
+		if(startObj->m_nodeIndices[type][i] < 0)
+			break;
+		if(paths->m_pathNodes[startObj->m_nodeIndices[type][i]].group == paths->m_pathNodes[targetNodeId].group)
+			numPathsToTry++;
+	}
+	return numPathsToTry;
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -233,13 +249,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 	if(startNodeId < 0){
 		if(vehicle == nil || (startObj = vehicle->m_treadable[type]) == nil)
 			startObj = FindRoadObjectClosestToCoors(start, type);
-		numPathsToTry = 0;
-		for(i = 0; i < 12; i++){
-			if(startObj->m_nodeIndices[type][i] < 0)
-				break;
-			if(m_pathNodes[startObj->m_nodeIndices[type][i]].group == m_pathNodes[targetNodeId].group)
-				numPathsToTry++;
-		}
+		numPathsToTry = CountPathsToTry(this, startObj, type, targetNodeId);
 	}else{
 		numPathsToTry = 1;
 		startObj = m_mapObjects[m_pathNodes[startNodeId].objectIndex];
