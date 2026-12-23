@@ -369,6 +369,12 @@ IsSurfaceSteady(CEntity *surfaceBelowVeh)
 	return !surfaceBelowVeh || !CBridge::ThisIsABridgeObjectMovingUp(surfaceBelowVeh->GetModelIndex());
 }
 
+static bool
+IsVehicleSurface(CEntity *surfaceBelow)
+{
+	return surfaceBelow && surfaceBelow->IsVehicle();
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -420,7 +426,7 @@ CPlayerInfo::Process(void)
 				float lastCloseness = 0.0f;
 				CVehicle *carBelow = nil;
 				CEntity *surfaceBelow = m_pPed->m_pCurrentPhysSurface;
-				if (surfaceBelow && surfaceBelow->IsVehicle()) {
+				if (IsVehicleSurface(surfaceBelow)) {
 					carBelow = (CVehicle*)surfaceBelow;
 					if (carBelow->IsBoat()) {
 						weAreOnBoat = true;
