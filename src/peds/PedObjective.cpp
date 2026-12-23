@@ -355,6 +355,27 @@ WalkAlongside(CPed *ped, const CVector &posToGo, const CVector &distWithTarget)
 	}
 }
 
+static void
+FindFreePassengerDoor(CPed *ped, bool &foundSeat)
+{
+	if (ped->m_carInObjective->pPassengers[0] || ped->m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_RF) {
+		if (ped->m_carInObjective->pPassengers[1] || ped->m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_LR) {
+			if (ped->m_carInObjective->pPassengers[2] || ped->m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_RR) {
+				foundSeat = false;
+			} else {
+				ped->m_vehDoor = CAR_DOOR_RR;
+				foundSeat = true;
+			}
+		} else {
+			ped->m_vehDoor = CAR_DOOR_LR;
+			foundSeat = true;
+		}
+	} else {
+		ped->m_vehDoor = CAR_DOOR_RF;
+		foundSeat = true;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -927,22 +948,7 @@ CPed::ProcessObjective(void)
 					if (m_objectiveTimer && m_objectiveTimer < CTimer::GetTimeInMilliseconds()) {
 						if (!EnteringCar()) {
 							bool foundSeat = false;
-							if (m_carInObjective->pPassengers[0] || m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_RF) {
-								if (m_carInObjective->pPassengers[1] || m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_LR) {
-									if (m_carInObjective->pPassengers[2] || m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_RR) {
-										foundSeat = false;
-									} else {
-										m_vehDoor = CAR_DOOR_RR;
-										foundSeat = true;
-									}
-								} else {
-									m_vehDoor = CAR_DOOR_LR;
-									foundSeat = true;
-								}
-							} else {
-								m_vehDoor = CAR_DOOR_RF;
-								foundSeat = true;
-							}
+							FindFreePassengerDoor(this, foundSeat);
 							for (int i = 2; i < m_carInObjective->m_nNumMaxPassengers; ++i) {
 								if (!m_carInObjective->pPassengers[i] && !(m_carInObjective->m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
 									m_vehDoor = CAR_DOOR_RF;
