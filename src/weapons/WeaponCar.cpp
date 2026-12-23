@@ -470,6 +470,17 @@ AddFlashOfRound(CVector *source)
 		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
 }
 
+static void
+SprayBlood(const CVector &pos)
+{
+	CVector dir;
+	dir.x = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+	dir.y = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+	dir.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+
+	CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
+}
+
 void
 FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 {
@@ -513,12 +524,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 					{
 						for ( int32 i = 0; i < 4; i++ )
 						{
-							CVector dir;
-							dir.x = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-							dir.y = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-							dir.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-
-							CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
+							SprayBlood(pos);
 						}
 					}
 				}
