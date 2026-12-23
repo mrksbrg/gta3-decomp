@@ -818,6 +818,19 @@ IsSeekingVehicle(CPed *ped)
 	return ped->m_pSeekTarget && ped->m_pSeekTarget->IsVehicle();
 }
 
+static void
+LeaveCover(CPed *ped)
+{
+	ped->bCrouchWhenShooting = false;
+	ped->bKindaStayInSamePlace = false;
+	ped->bIsDucking = false;
+	ped->bDuckAndCover = false;
+	ped->m_headingRate = 10.0f;
+	ped->m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(20000,30000);
+	if (IsSeekingVehicle(ped))
+		((CVehicle*)ped->m_pSeekTarget)->m_numPedsUseItAsCover--;
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -832,14 +845,7 @@ CPed::DuckAndCover(void)
 				SetAimFlag(m_pedInObjective);
 
 		} else {
-			bCrouchWhenShooting = false;
-			bKindaStayInSamePlace = false;
-			bIsDucking = false;
-			bDuckAndCover = false;
-			m_headingRate = 10.0f;
-			m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(20000,30000);
-			if (IsSeekingVehicle(this))
-				((CVehicle*)m_pSeekTarget)->m_numPedsUseItAsCover--;
+			LeaveCover(this);
 		}
 		return false;
 	}
