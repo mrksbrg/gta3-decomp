@@ -157,3 +157,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CWanted::Update,src/core/Wanted.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CWanted::ReportCrimeNow,src/core/Wanted.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CWanted::ReportCrimeNow,src/core/Wanted.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Wanted.cpp:242 is a preprocessor line or switched off in this build, so the comparison cannot see the change: m_nChaos += 5.0f*chaos;"
+2026-12-23,,E,CPlayerInfo::Process,src/core/PlayerInfo.cpp,identical,19.44.35230,d06a7ceb3560,

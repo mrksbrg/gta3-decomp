@@ -260,6 +260,17 @@ UpdateRoadDensity(CPlayerInfo *info)
 	info->m_fRoadDensity = Clamp(info->m_fRoadDensity, 0.4f, 1.45f);
 }
 
+static bool
+WantsToEnterOrExitVehicle(CPed *ped)
+{
+	bool enterOrExitVeh;
+	if (ped->bVehExitWillBeInstant && ped->bInVehicle)
+		enterOrExitVeh = CPad::GetPad(0)->ExitVehicleJustDown();
+	else
+		enterOrExitVeh = CPad::GetPad(0)->GetExitVehicle();
+	return enterOrExitVeh;
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -276,10 +287,7 @@ CPlayerInfo::Process(void)
 
 	// Because vehicle enter/exit use same key binding.
 	bool enterOrExitVeh;
-	if (m_pPed->bVehExitWillBeInstant && m_pPed->bInVehicle)
-		enterOrExitVeh = CPad::GetPad(0)->ExitVehicleJustDown();
-	else
-		enterOrExitVeh = CPad::GetPad(0)->GetExitVehicle();
+	enterOrExitVeh = WantsToEnterOrExitVehicle(m_pPed);
 
 	if (enterOrExitVeh && m_pPed->m_nPedState != PED_SNIPER_MODE && m_pPed->m_nPedState != PED_ROCKET_MODE) {
 		if (m_pPed->bInVehicle) {
