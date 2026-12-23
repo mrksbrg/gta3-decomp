@@ -314,6 +314,12 @@ cPedComments::Add(tPedComment *com)
 	m_aPedCommentOrderList[m_nActiveQueue][i] = index;
 }
 
+static bool
+IsAmmunationSample(uint32 sampleIndex)
+{
+	return sampleIndex >= SFX_AMMU_D && sampleIndex <= SFX_AMMU_F;
+}
+
 void
 cPedComments::Process()
 {
@@ -399,7 +405,7 @@ cPedComments::Process()
 			AudioManager.m_sQueueSample.m_bStatic = TRUE;
 			AudioManager.m_sQueueSample.m_vecPos = m_aPedCommentQueue[m_nActiveQueue][m_aPedCommentOrderList[m_nActiveQueue][0]].m_vecPos;
 
-			if (sampleIndex >= SFX_AMMU_D && sampleIndex <= SFX_AMMU_F) {
+			if (IsAmmunationSample(sampleIndex)) {
 				AudioManager.m_sQueueSample.m_bReverb = FALSE;
 #ifdef AUDIO_REFLECTIONS
 				AudioManager.m_sQueueSample.m_bReflections = FALSE;
