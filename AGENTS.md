@@ -36,8 +36,10 @@ recipe removes it: that is how the playbook grows. New recipes start as a propos
 - Do not read the playbooks of the 3SX, ImageMagick or Jellyfin campaigns.
 - Follow `CODING_STYLE.md` and the style of the file: tabs, return type on its own line.
 - Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/harness.*`) alone.
-- The replay opens game windows. Run it only when the owner has agreed to that; otherwise
-  use `--defer-replay`.
+- Replay in batches, not per step (it is the bottleneck, and it opens game windows): commit
+  with `--defer-replay`, then `gate.py range` after about 100 commits or right after a
+  sensitive one. See the playbook, *Batches*. Nothing goes into `campaign/win-01`, and no
+  pull request is opened, before its range has passed.
 - Few, large pull requests: one long-lived branch per lane, a pull request at roughly 200 to
   300 commits or when the lane's files are finished, to `campaign/win-01` on the fork.
 - Ask before pushing or opening a pull request unless the owner has said to. Never push to

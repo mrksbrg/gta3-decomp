@@ -45,7 +45,8 @@ FRAMES = 3000
 BASE_DIR = os.path.join(machine.STATE, "baseline")
 BASE_EXE = os.path.join(BASE_DIR, "re3_baseline.exe")
 BASE_COMMIT = os.path.join(machine.REPO, "docs", "refactoring", "BASE")
-LOG = os.path.join(machine.REPO, "docs", "refactoring", "replay-log.csv")
+# one file per lane, so that lanes never change the same lines
+LOG = os.path.join(machine.REPO, "docs", "refactoring", "replay-log", machine.LANE + ".csv")
 # must be set before the process starts: no sound device (see replay_harness/compare.py)
 GAME_ENV = dict(os.environ, ALSOFT_DRIVERS="null")
 
@@ -305,6 +306,7 @@ def range_check(spec, worktree):
 
 
 def log(base, tip, commits, runs, result):
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
     new = not os.path.exists(LOG)
     with open(LOG, "a", newline="\n") as f:
         if new:
