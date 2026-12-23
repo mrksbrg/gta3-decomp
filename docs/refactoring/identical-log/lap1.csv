@@ -271,3 +271,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CAnimViewer::Update,src/core/AnimViewer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CAnimViewer::Update,src/core/AnimViewer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CAnimViewer::Update,src/core/AnimViewer.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCam::LookBehind,src/core/Cam.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Cam.cpp: CCam::LookBehind differs
