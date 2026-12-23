@@ -5461,6 +5461,13 @@ CPed::ClearSeek(void)
 	bRunningToPhone = false;
 }
 
+static bool
+CanChangeMoveState(CPed *ped, eMoveState nextMove)
+{
+	return ((ped->m_nPedState == PED_FLEE_POS || ped->m_nPedState == PED_FLEE_ENTITY) && ped->m_nMoveState < nextMove)
+			|| (ped->m_nPedState != PED_FLEE_POS && ped->m_nPedState != PED_FLEE_ENTITY && ped->m_objective != OBJECTIVE_GOTO_CHAR_ON_FOOT && ped->m_nWaitState == WAITSTATE_FALSE);
+}
+
 bool
 CPed::Seek(void)
 {
@@ -5585,8 +5592,7 @@ CPed::Seek(void)
 			}
 		}
 
-		if (((m_nPedState == PED_FLEE_POS || m_nPedState == PED_FLEE_ENTITY) && m_nMoveState < nextMove)
-			|| (m_nPedState != PED_FLEE_POS && m_nPedState != PED_FLEE_ENTITY && m_objective != OBJECTIVE_GOTO_CHAR_ON_FOOT && m_nWaitState == WAITSTATE_FALSE)) {
+		if (CanChangeMoveState(this, nextMove)) {
 
 			SetMoveState(nextMove);
 		}
