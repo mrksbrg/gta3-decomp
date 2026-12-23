@@ -1587,18 +1587,20 @@ bool CCarCtrl::PickNextNodeAccordingStrategy(CVehicle* pVehicle)
 }
 
 static bool
-IsNodeOpenForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle* pVehicle, bool goingAgainstOneWayRoad)
+IsNodeUsableForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle* pVehicle, bool goingAgainstOneWayRoad)
 {
-	return (!pNextPathNode->bDisabled || pPrevPathNode->bDisabled) &&
+	return (!pNextPathNode->bDeadEnd || pPrevPathNode->bDeadEnd) &&
+		(!pNextPathNode->bDisabled || pPrevPathNode->bDisabled) &&
 		(!pNextPathNode->bBetweenLevels || pPrevPathNode->bBetweenLevels || !pVehicle->AutoPilot.m_bStayInCurrentLevel) &&
 		!goingAgainstOneWayRoad;
 }
 
 static bool
-IsNodeUsableForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle* pVehicle, bool goingAgainstOneWayRoad)
+IsNodeOpenForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle* pVehicle, bool goingAgainstOneWayRoad)
 {
-	return (!pNextPathNode->bDeadEnd || pPrevPathNode->bDeadEnd) &&
-		IsNodeOpenForCar(pNextPathNode, pPrevPathNode, pVehicle, goingAgainstOneWayRoad);
+	return (!pNextPathNode->bDisabled || pPrevPathNode->bDisabled) &&
+		(!pNextPathNode->bBetweenLevels || pPrevPathNode->bBetweenLevels || !pVehicle->AutoPilot.m_bStayInCurrentLevel) &&
+		!goingAgainstOneWayRoad;
 }
 
 static bool
