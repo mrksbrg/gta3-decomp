@@ -1113,6 +1113,16 @@ cAudioManager::ProcessWorkShopScriptObject(uint8 sound)
 	}
 }
 
+static void
+SetPedCommentSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_bIs2D = FALSE;
+	audio->m_sQueueSample.m_nLoopCount = 1;
+	audio->m_sQueueSample.m_bStatic = TRUE;
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+}
+
 void
 cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 {
@@ -1171,11 +1181,7 @@ cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;
 	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
 	m_sQueueSample.m_nCounter = 1;
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_nLoopCount = 1;
-	m_sQueueSample.m_bStatic = TRUE;
-	m_sQueueSample.m_nPriority = 3;
-	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	SetPedCommentSample(this);
 #ifdef FIX_BUGS
 	SET_EMITTING_VOLUME(SAWMILL_CUT_WOOD_VOLUME);
 #endif
