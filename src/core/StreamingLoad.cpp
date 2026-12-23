@@ -322,6 +322,27 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 	return true;
 }
 
+static void
+ContinueRetry(int32 ch)
+{
+	switch(CStreaming::ms_channel[ch].state){
+	case CHANNELSTATE_ERROR:
+		CStreaming::ms_channel[ch].numTries++;
+		if (CdStreamGetStatus(ch) == STREAM_READING || CdStreamGetStatus(ch) == STREAM_WAITING) break;
+	case CHANNELSTATE_IDLE:
+		CdStreamRead(ch, CStreaming::ms_pStreamingBuffer[ch], CStreaming::ms_channel[ch].position, CStreaming::ms_channel[ch].size);
+		CStreaming::ms_channel[ch].state = CHANNELSTATE_READING;
+		CStreaming::ms_channel[ch].field24 = -600;
+		break;
+	case CHANNELSTATE_READING:
+		if(CStreaming::ProcessLoadingChannel(ch)){
+			CStreaming::ms_channelError = -1;
+			CTimer::SetCodePause(false);
+		}
+		break;
+	}
+}
+
 void
 CStreaming::RetryLoadFile(int32 ch)
 {
@@ -340,22 +361,7 @@ CStreaming::RetryLoadFile(int32 ch)
 		CTimer::SetCodePause(true);
 	}
 
-	switch(ms_channel[ch].state){
-	case CHANNELSTATE_ERROR:
-		ms_channel[ch].numTries++;
-		if (CdStreamGetStatus(ch) == STREAM_READING || CdStreamGetStatus(ch) == STREAM_WAITING) break;
-	case CHANNELSTATE_IDLE:
-		CdStreamRead(ch, ms_pStreamingBuffer[ch], ms_channel[ch].position, ms_channel[ch].size);
-		ms_channel[ch].state = CHANNELSTATE_READING;
-		ms_channel[ch].field24 = -600;
-		break;
-	case CHANNELSTATE_READING:
-		if(ProcessLoadingChannel(ch)){
-			ms_channelError = -1;
-			CTimer::SetCodePause(false);
-		}
-		break;
-	}
+	ContinueRetry(ch);
 }
 
 void
