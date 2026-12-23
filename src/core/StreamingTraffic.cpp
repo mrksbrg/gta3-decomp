@@ -85,6 +85,20 @@ IsVehicleUnused(int id)
 		(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0;
 }
 
+static int
+FindFreeVehicleSlot(void)
+{
+	int i;
+	for(i = 0; i < MAXVEHICLESLOADED; i++){
+		if(CStreaming::ms_vehiclesLoaded[CStreaming::ms_lastVehicleDeleted] == -1)
+			break;
+		CStreaming::ms_lastVehicleDeleted++;
+		if(CStreaming::ms_lastVehicleDeleted == MAXVEHICLESLOADED)
+			CStreaming::ms_lastVehicleDeleted = 0;
+	}
+	return i;
+}
+
 bool
 CStreaming::AddToLoadedVehiclesList(int32 modelId)
 {
@@ -93,13 +107,7 @@ CStreaming::AddToLoadedVehiclesList(int32 modelId)
 
 	if(ms_numVehiclesLoaded < desiredNumVehiclesLoaded){
 		// still room for vehicles
-		for(i = 0; i < MAXVEHICLESLOADED; i++){
-			if(ms_vehiclesLoaded[ms_lastVehicleDeleted] == -1)
-				break;
-			ms_lastVehicleDeleted++;
-			if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
-				ms_lastVehicleDeleted = 0;
-		}
+		i = FindFreeVehicleSlot();
 		assert(ms_vehiclesLoaded[ms_lastVehicleDeleted] == -1);
 		ms_numVehiclesLoaded++;
 	}else{
