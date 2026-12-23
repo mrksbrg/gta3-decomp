@@ -186,6 +186,23 @@ CanDrawStaticShadowsTogether(int32 i, int32 j)
 	       && CShadows::aStaticShadows[i].m_pTexture == CShadows::aStaticShadows[j].m_pTexture;
 }
 
+static void
+RenderStaticShadowsLike(int32 i)
+{
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(CShadows::aStaticShadows[i].m_pTexture));
+
+	// optimization trick, render all shadows with same renderstate and texture
+	for ( int32 j = i; j < MAX_STATICSHADOWS; j++ )
+	{
+		if ( CanDrawStaticShadowsTogether(i, j) )
+		{
+			DrawAndMarkStaticShadow(j);
+		}
+	}
+
+	RenderBuffer::RenderStuffInBuffer();
+}
+
 void
 CShadows::RenderStaticShadows(void)
 {
@@ -209,18 +226,7 @@ CShadows::RenderStaticShadows(void)
 			continue;
 
 		SetRenderModeForShadowType(aStaticShadows[i].m_nType);
-		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[i].m_pTexture));
-
-		// optimization trick, render all shadows with same renderstate and texture
-		for ( int32 j = i; j < MAX_STATICSHADOWS; j++ )
-		{
-			if ( CanDrawStaticShadowsTogether(i, j) )
-			{
-				DrawAndMarkStaticShadow(j);
-			}
-		}
-
-		RenderBuffer::RenderStuffInBuffer();
+		RenderStaticShadowsLike(i);
 	}
 	RestoreAlphaTest();
 
