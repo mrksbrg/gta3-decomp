@@ -371,6 +371,16 @@ CDarkel::StartFrenzy(eWeaponType weaponType, int32 time, uint16 kill, int32 mode
 		DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_START, 0);
 }
 
+static void
+TickClock(int32 PrevTime, int32 &previousTime)
+{
+	if (PrevTime != previousTime) {
+		if (previousTime < 12)
+			DMAudio.PlayFrontEndSound(SOUND_CLOCK_TICK, PrevTime);
+		previousTime = PrevTime;
+	}
+}
+
 void
 CDarkel::Update()
 {
@@ -387,13 +397,7 @@ CDarkel::Update()
 
 		DMAudio.PlayFrontEndSound(SOUND_RAMPAGE_ONGOING, FrameTime);
 
-		int32 PrevTime = FrameTime / 1000;
-
-		if (PrevTime != PreviousTime) {
-			if (PreviousTime < 12)
-				DMAudio.PlayFrontEndSound(SOUND_CLOCK_TICK, PrevTime);
-			PreviousTime = PrevTime;
-		}
+		TickClock(FrameTime / 1000, PreviousTime);
 
 	} else {
 		CPopulation::m_AllRandomPedsThisType = -1;
