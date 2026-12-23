@@ -62,6 +62,18 @@ RemoveSomeBodyParts(CPed *ped, uint8 direction, bool &willLinger, int random)
 		willLinger = true;
 }
 
+static void
+TakeDamageFromArmour(CPed *ped, float &healthImpact)
+{
+	if (healthImpact < ped->m_fArmour) {
+		ped->m_fArmour = ped->m_fArmour - healthImpact;
+		healthImpact = 0.0f;
+	} else {
+		healthImpact = healthImpact - ped->m_fArmour;
+		ped->m_fArmour = 0.0f;
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -388,13 +400,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		if (player == this)
 			CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss = CTimer::GetTimeInMilliseconds();
 
-		if (healthImpact < m_fArmour) {
-			m_fArmour = m_fArmour - healthImpact;
-			healthImpact = 0.0f;
-		} else {
-			healthImpact = healthImpact - m_fArmour;
-			m_fArmour = 0.0f;
-		}
+		TakeDamageFromArmour(this, healthImpact);
 	}
 
 	if (healthImpact != 0.0f) {
