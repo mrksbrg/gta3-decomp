@@ -655,14 +655,21 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_State
 		state.NetworkTalk = 0;
 }
 
+static bool
+ShouldProcessKeyDown(void)
+{
+	bool processdown = false;
+	if (!CPad::m_bMapPadOneToPadTwo && !FrontEndMenuManager.GetIsMenuActive())
+		processdown = true;
+	return processdown;
+}
+
 void CControllerConfigManager::AffectPadFromKeyBoard()
 {
 	RsKeyCodes kc;
 	_InputTranslateShiftKeyUpDown(&kc);
 
-	bool processdown = false;
-	if (!CPad::m_bMapPadOneToPadTwo && !FrontEndMenuManager.GetIsMenuActive())
-		processdown = true;
+	bool processdown = ShouldProcessKeyDown();
 	
 	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++)
 	{
