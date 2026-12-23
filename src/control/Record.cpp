@@ -305,9 +305,7 @@ void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 		TimeMultiplier += CTimer::GetTimeStepNonClippedInSeconds();
 		float EndOfFrameTime = CHASE_SCENE_FRAMES_PER_SECOND * Min(CHASE_SCENE_LENGTH_IN_SECONDS, TimeMultiplier);
 		for (int i = 0; i < NUM_CHASE_CARS; i++) {
-			if (!pBaseMemForCar[i])
-				continue;
-			if (!pChaseCars[i])
+			if (!pBaseMemForCar[i] || !pChaseCars[i])
 				continue;
 			if (EndOfFrameTime < CHASE_SCENE_FRAMES_IN_RECORDING - 1) {
 				int FlooredEOFTime = EndOfFrameTime;
