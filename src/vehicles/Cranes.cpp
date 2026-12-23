@@ -129,11 +129,17 @@ SetMilitary(bool bIsMilitary, CCrane *pCrane, bool military)
 	pCrane->m_nTimeForNextCheck = 0;
 }
 
+static bool
+IsPositionMissing(float X, float Y)
+{
+	return X <= MIN_VALID_POSITION || Y <= MIN_VALID_POSITION;
+}
+
 void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, float fDropOffX, float fDropOffY, float fDropOffZ, float fHeading, bool bIsCrusher, bool bIsMilitary, float fPosX, float fPosY)
 {
 	float fMinDistance = MAX_DISTANCE;
 	float X = fPosX, Y = fPosY;
-	if (X <= MIN_VALID_POSITION || Y <= MIN_VALID_POSITION) {
+	if (IsPositionMissing(X, Y)) {
 		X = fDropOffX;
 		Y = fDropOffY;
 	}
