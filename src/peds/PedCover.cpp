@@ -176,6 +176,21 @@ GoToCover(CPed *ped)
 	return justDucked;
 }
 
+static void
+StopInCover(CPed *ped)
+{
+	ped->bKindaStayInSamePlace = true;
+	ped->bDuckAndCover = false;
+	ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
+	if (IsSeekingVehicle(ped))
+		((CVehicle*)ped->m_pSeekTarget)->m_numPedsUseItAsCover++;
+
+	ped->SetIdle();
+	ped->SetMoveState(PEDMOVE_STILL);
+	ped->SetMoveAnim();
+	LookAtPedInObjective(ped);
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -201,16 +216,7 @@ CPed::DuckAndCover(void)
 	if (!Seek())
 		return true;
 
-	bKindaStayInSamePlace = true;
-	bDuckAndCover = false;
-	m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-	if (IsSeekingVehicle(this))
-		((CVehicle*)m_pSeekTarget)->m_numPedsUseItAsCover++;
-	
-	SetIdle();
-	SetMoveState(PEDMOVE_STILL);
-	SetMoveAnim();
-	LookAtPedInObjective(this);
+	StopInCover(this);
 
 	m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(3000, 6000);
 	return false;
