@@ -238,6 +238,17 @@ CDarkel::RegisterCarBlownUpByPlayer(CVehicle *vehicle)
 	CStats::CarsExploded++;
 }
 
+static bool
+IsFrenzyWeapon(eWeaponType weapon, int32 frenzyWeapon)
+{
+	return weapon == frenzyWeapon
+		|| weapon == WEAPONTYPE_EXPLOSION
+		|| weapon == WEAPONTYPE_UZI_DRIVEBY && frenzyWeapon == WEAPONTYPE_UZI
+		|| weapon == WEAPONTYPE_RAMMEDBYCAR && frenzyWeapon == WEAPONTYPE_RUNOVERBYCAR
+		|| weapon == WEAPONTYPE_RUNOVERBYCAR && frenzyWeapon == WEAPONTYPE_RAMMEDBYCAR
+		|| weapon == WEAPONTYPE_FLAMETHROWER && frenzyWeapon == WEAPONTYPE_MOLOTOV;
+}
+
 void
 CDarkel::RegisterKillByPlayer(CPed *victim, eWeaponType weapon, bool headshot)
 {
@@ -245,12 +256,7 @@ CDarkel::RegisterKillByPlayer(CPed *victim, eWeaponType weapon, bool headshot)
 	if (CReplay::IsPlayingBack())
 		return;
 #endif
-	if (FrenzyOnGoing() && (weapon == WeaponType
-			|| weapon == WEAPONTYPE_EXPLOSION
-			|| weapon == WEAPONTYPE_UZI_DRIVEBY && WeaponType == WEAPONTYPE_UZI
-			|| weapon == WEAPONTYPE_RAMMEDBYCAR && WeaponType == WEAPONTYPE_RUNOVERBYCAR
-			|| weapon == WEAPONTYPE_RUNOVERBYCAR && WeaponType == WEAPONTYPE_RAMMEDBYCAR
-			|| weapon == WEAPONTYPE_FLAMETHROWER && WeaponType == WEAPONTYPE_MOLOTOV)) {
+	if (FrenzyOnGoing() && IsFrenzyWeapon(weapon, WeaponType)) {
 		int32 model = victim->GetModelIndex();
 		if (ModelToKill == FRENZY_ANY_PED || ModelToKill == model || ModelToKill2 == model || ModelToKill3 == model || ModelToKill4 == model) {
 			if (!bNeedHeadShot || headshot) {
