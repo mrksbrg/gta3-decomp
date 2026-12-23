@@ -181,6 +181,25 @@ void CWaterCannon::Render(void)
 	RwRenderStateSet(rwRENDERSTATEFOGENABLE,         (void *)FALSE);
 }
 
+static void
+PushPed(CPed *ped, const CVector &velocity)
+{
+	int32 localDir = ped->GetLocalDirection(CVector2D(1.0f, 0.0f));
+	
+	ped->bIsStanding = false;
+	
+	ped->ApplyMoveForce(0.0f, 0.0f, 2.0f * CTimer::GetTimeStep());
+	
+	ped->m_vecMoveSpeed.x = (0.6f * velocity.x + ped->m_vecMoveSpeed.x) * 0.5f;
+	ped->m_vecMoveSpeed.y = (0.6f * velocity.y + ped->m_vecMoveSpeed.y) * 0.5f;
+	
+	ped->SetFall(2000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), 0);
+	
+	CFire *fire = ped->m_pFire;
+	if ( fire )
+		fire->Extinguish();
+}
+
 void CWaterCannon::PushPeds(void)
 {
 	float minx = 10000.0f;
@@ -222,20 +241,7 @@ void CWaterCannon::PushPeds(void)
 						
 						if ( dist.MagnitudeSqr() < 5.0f )
 						{
-							int32 localDir = ped->GetLocalDirection(CVector2D(1.0f, 0.0f));
-							
-							ped->bIsStanding = false;
-							
-							ped->ApplyMoveForce(0.0f, 0.0f, 2.0f * CTimer::GetTimeStep());
-							
-							ped->m_vecMoveSpeed.x = (0.6f * m_avecVelocity[j].x + ped->m_vecMoveSpeed.x) * 0.5f;
-							ped->m_vecMoveSpeed.y = (0.6f * m_avecVelocity[j].y + ped->m_vecMoveSpeed.y) * 0.5f;
-							
-							ped->SetFall(2000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), 0);
-							
-							CFire *fire = ped->m_pFire;
-							if ( fire )
-								fire->Extinguish();
+							PushPed(ped, m_avecVelocity[j]);
 							
 							j = NUM_SEGMENTPOINTS;
 						}
