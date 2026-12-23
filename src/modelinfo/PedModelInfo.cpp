@@ -273,6 +273,16 @@ CPedModelInfo::CreateHitColModel(void)
 	m_hitColModel = colmodel;
 }
 
+static void
+CombineParentMatrices(RwMatrix *mat, RwFrame *f, RwFrame *frame)
+{
+	for (f = RwFrameGetParent(f); f; f = RwFrameGetParent(f)) {
+		RwMatrixTransform(mat, RwFrameGetMatrix(f), rwCOMBINEPOSTCONCAT);
+		if (RwFrameGetParent(f) == frame)
+			break;
+	}
+}
+
 CColModel*
 CPedModelInfo::AnimatePedColModel(CColModel* colmodel, RwFrame* frame)
 {
@@ -299,11 +309,7 @@ CPedModelInfo::AnimatePedColModel(CColModel* colmodel, RwFrame* frame)
 			continue;
 		RwMatrixCopy(mat, RwFrameGetMatrix(f));
 
-		for (f = RwFrameGetParent(f); f; f = RwFrameGetParent(f)) {
-			RwMatrixTransform(mat, RwFrameGetMatrix(f), rwCOMBINEPOSTCONCAT);
-			if (RwFrameGetParent(f) == frame)
-				break;
-		}
+		CombineParentMatrices(mat, f, frame);
 
 		spheres[i].center = mat->pos + CVector(m_pColNodeInfos[i].x, 0.0f, m_pColNodeInfos[i].z);
 	}
