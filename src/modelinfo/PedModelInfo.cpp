@@ -295,17 +295,17 @@ CPedModelInfo::AnimatePedColModel(CColModel* colmodel, RwFrame* frame)
 			RwFrameForAllChildren(frame, FindFrameFromIdCB, &idAssoc);
 			f = idAssoc.frame;
 		}
-		if (f) {
-			RwMatrixCopy(mat, RwFrameGetMatrix(f));
+		if (!f)
+			continue;
+		RwMatrixCopy(mat, RwFrameGetMatrix(f));
 
-			for (f = RwFrameGetParent(f); f; f = RwFrameGetParent(f)) {
-				RwMatrixTransform(mat, RwFrameGetMatrix(f), rwCOMBINEPOSTCONCAT);
-				if (RwFrameGetParent(f) == frame)
-					break;
-			}
-
-			spheres[i].center = mat->pos + CVector(m_pColNodeInfos[i].x, 0.0f, m_pColNodeInfos[i].z);
+		for (f = RwFrameGetParent(f); f; f = RwFrameGetParent(f)) {
+			RwMatrixTransform(mat, RwFrameGetMatrix(f), rwCOMBINEPOSTCONCAT);
+			if (RwFrameGetParent(f) == frame)
+				break;
 		}
+
+		spheres[i].center = mat->pos + CVector(m_pColNodeInfos[i].x, 0.0f, m_pColNodeInfos[i].z);
 	}
 
 	return colmodel;
