@@ -1754,10 +1754,27 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 }
 
 static uint8
+SetReeferEngineFreqFromGas(CBoat *boat, cAudioManager *audio)
+{
+	float gasPedal;
+	uint8 Vol;
+	gasPedal = Abs(boat->m_fGasPedal);
+	if (gasPedal > 0.0f) {
+		Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
+		audio->m_sQueueSample.m_nFrequency = (3000 * gasPedal) + 6000;
+		if (!boat->bPropellerInWater)
+			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+	} else {
+		audio->m_sQueueSample.m_nFrequency = 6000;
+		Vol = BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
+	}
+	return Vol;
+}
+
+static uint8
 SetReeferEngineFreq(cAudioManager *audio, cVehicleParams &params, CBoat *boat)
 {
 	float padRelativeAccerate;
-	float gasPedal;
 	float padAccelerate;
 	uint8 Vol;
 
@@ -1769,16 +1786,7 @@ SetReeferEngineFreq(cAudioManager *audio, cVehicleParams &params, CBoat *boat)
 		if (!boat->bPropellerInWater)
 			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
 	} else {
-		gasPedal = Abs(boat->m_fGasPedal);
-		if (gasPedal > 0.0f) {
-			Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-			audio->m_sQueueSample.m_nFrequency = (3000 * gasPedal) + 6000;
-			if (!boat->bPropellerInWater)
-				audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
-		} else {
-			audio->m_sQueueSample.m_nFrequency = 6000;
-			Vol = BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-		}
+		Vol = SetReeferEngineFreqFromGas(boat, audio);
 	}
 
 	return Vol;
