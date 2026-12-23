@@ -774,30 +774,11 @@ CVisibilityPlugins::GetDistanceSquaredFromCamera(RwFrame *frame)
 	return RwV3dDotProduct(&dist, &dist);
 }
 
-static float
-AddDoorDotProduct(float dot, RwV3d &dist, RwMatrix *clumpMat, uint32 flags)
-{
-	float dotdoor;
-
-	if(flags & ATOMIC_FLAG_REARDOOR)
-		dotdoor = -RwV3dDotProduct(&dist, RwMatrixGetUp(clumpMat));
-	else if(flags & ATOMIC_FLAG_FRONTDOOR)
-		dotdoor = RwV3dDotProduct(&dist, RwMatrixGetUp(clumpMat));
-	else
-		dotdoor = 0.0f;
-
-	if(dot < 0.0f && dotdoor < 0.0f)
-		dot += dotdoor;
-	if(dot > 0.0f && dotdoor > 0.0f)
-		dot += dotdoor;
-	return dot;
-}
-
 float
 CVisibilityPlugins::GetDotProductWithCameraVector(RwMatrix *atomicMat, RwMatrix *clumpMat, uint32 flags)
 {
 	RwV3d dist;
-	float dot;
+	float dot, dotdoor;
 
 	// Vehicle forward is the y axis (RwMatrix.up)
 	// Vehicle right is the x axis (RwMatrix.right)
@@ -815,7 +796,17 @@ CVisibilityPlugins::GetDotProductWithCameraVector(RwMatrix *atomicMat, RwMatrix 
 		dot = -dot;
 
 	if(flags & (ATOMIC_FLAG_REARDOOR | ATOMIC_FLAG_FRONTDOOR)){
-		dot = AddDoorDotProduct(dot, dist, clumpMat, flags);
+		if(flags & ATOMIC_FLAG_REARDOOR)
+			dotdoor = -RwV3dDotProduct(&dist, RwMatrixGetUp(clumpMat));
+		else if(flags & ATOMIC_FLAG_FRONTDOOR)
+			dotdoor = RwV3dDotProduct(&dist, RwMatrixGetUp(clumpMat));
+		else
+			dotdoor = 0.0f;
+
+		if(dot < 0.0f && dotdoor < 0.0f)
+			dot += dotdoor;
+		if(dot > 0.0f && dotdoor > 0.0f)
+			dot += dotdoor;
 	}
 
 	return dot;
