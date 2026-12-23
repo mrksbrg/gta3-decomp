@@ -444,6 +444,29 @@ ZoomSniperRunabout(float &FOV)
 		FOV = 15.0f;
 }
 
+static void
+LookWithFirstPersonPed(CCam *cam)
+{
+	CVector TargetCoors;
+	if(cam->Alpha > DEGTORAD(60.0f)) cam->Alpha = DEGTORAD(60.0f);
+	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+
+	FindAimTarget(cam, TargetCoors);
+	cam->Front = TargetCoors - cam->Source;
+	cam->Front.Normalise();
+	cam->Source += cam->Front*0.4f;
+
+	TheCamera.m_AlphaForPlayerAnim1rstPerson = cam->Alpha;
+
+	cam->GetVectorsReadyForRW();
+
+	float Heading = cam->Front.Heading();
+	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
+	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
+	TheCamera.pTargetEntity->SetHeading(Heading);
+	TheCamera.pTargetEntity->GetMatrix().UpdateRW();
+}
+
 void
 CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
 {
@@ -459,7 +482,6 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 	if(CamTargetEntity->IsPed()){
 		// static bool FailedTestTwelveFramesAgo = false;	// unused
 		CVector HeadPos = vecHeadCamOffset;
-		CVector TargetCoors;
 
 		((CPed*)CamTargetEntity)->TransformToNode(HeadPos, PED_HEAD);
 		// This is done on PC, but checking for the clump frame is not necessary apparently
@@ -543,23 +565,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 		}
 		while(Beta >= PI) Beta -= 2*PI;
 		while(Beta < -PI) Beta += 2*PI;
-		if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
-		else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
-
-		FindAimTarget(this, TargetCoors);
-		Front = TargetCoors - Source;
-		Front.Normalise();
-		Source += Front*0.4f;
-
-		TheCamera.m_AlphaForPlayerAnim1rstPerson = Alpha;
-
-		GetVectorsReadyForRW();
-
-		float Heading = Front.Heading();
-		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
-		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
-		TheCamera.pTargetEntity->SetHeading(Heading);
-		TheCamera.pTargetEntity->GetMatrix().UpdateRW();
+	LookWithFirstPersonPed(this);
 
 		if(Mode == MODE_SNIPER_RUNABOUT){
 			ZoomSniperRunabout(FOV);
