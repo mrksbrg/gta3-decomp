@@ -928,6 +928,14 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		}
 }
 
+static bool
+IsLinkedNodeNear(CPathNode &node, float x, float y)
+{
+	return Abs(node.GetX() - x) < 80.0f &&
+		Abs(node.GetY() - y) < 80.0f &&
+		node.numLinks > 0;
+}
+
 float
 CPathFind::CalcRoadDensity(float x, float y)
 {
@@ -935,9 +943,7 @@ CPathFind::CalcRoadDensity(float x, float y)
 	float density = 0.0f;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
-		if(Abs(m_pathNodes[i].GetX() - x) < 80.0f &&
-		   Abs(m_pathNodes[i].GetY() - y) < 80.0f &&
-		   m_pathNodes[i].numLinks > 0){
+		if(IsLinkedNodeNear(m_pathNodes[i], x, y)){
 			for(j = 0; j < m_pathNodes[i].numLinks; j++){
 				int next = ConnectedNode(m_pathNodes[i].firstLink + j);
 				float dist = (m_pathNodes[i].GetPosition() - m_pathNodes[next].GetPosition()).Magnitude2D();
