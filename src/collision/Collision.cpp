@@ -91,6 +91,13 @@ CCollision::Shutdown(void)
 	ms_colModelCache.Shutdown();
 }
 
+static bool
+HasLeftSuburbs(const CVector &playerCoors)
+{
+	return CGame::currLevel == LEVEL_SUBURBAN &&
+		playerCoors.x > -450.0f && playerCoors.y < -1400.0f;
+}
+
 void
 CCollision::Update(void)
 {
@@ -108,8 +115,7 @@ CCollision::Update(void)
 		   playerCoors.x < 400.0f){
 			level = LEVEL_COMMERCIAL;
 			forceLevelChange = true;
-		}else if(CGame::currLevel == LEVEL_SUBURBAN &&
-		         playerCoors.x > -450.0f && playerCoors.y < -1400.0f){
+		}else if(HasLeftSuburbs(playerCoors)){
 			level = LEVEL_COMMERCIAL;
 			forceLevelChange = true;
 		}else{
