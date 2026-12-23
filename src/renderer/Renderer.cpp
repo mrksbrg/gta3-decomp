@@ -396,6 +396,27 @@ CRenderer::RenderOneBuilding(CEntity *ent, float camdist)
 	ent->bImBeingRendered = false;	// TODO: this seems wrong, but do we even need it?
 }
 
+static void
+RenderBuildingsWithoutRoads(void)
+{
+	CEntity *e;
+	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
+	for(CLink<EntityInfo> *node = gSortedBuildings.tail.prev;
+	    node != &gSortedBuildings.head;
+	    node = node->prev){
+		e = node->item.ent;
+		if(!(e->bIsBIGBuilding || IsRoad(e)))
+			CRenderer::RenderOneBuilding(e);
+	}
+	for(node = CVisibilityPlugins::m_alphaBuildingList.tail.prev;
+	    node != &CVisibilityPlugins::m_alphaBuildingList.head;
+	    node = node->prev){
+		e = node->item.entity;
+		if(!(e->bIsBIGBuilding || IsRoad(e)))
+			CRenderer::RenderOneBuilding(e, node->item.sort);
+	}
+}
+
 void
 CRenderer::RenderWorld(int pass)
 {
@@ -455,20 +476,7 @@ CRenderer::RenderWorld(int pass)
 				RenderOneBuilding(e);
 		}
 */
-		for(CLink<EntityInfo> *node = gSortedBuildings.tail.prev;
-		    node != &gSortedBuildings.head;
-		    node = node->prev){
-			e = node->item.ent;
-			if(!(e->bIsBIGBuilding || IsRoad(e)))
-				RenderOneBuilding(e);
-		}
-		for(node = CVisibilityPlugins::m_alphaBuildingList.tail.prev;
-		    node != &CVisibilityPlugins::m_alphaBuildingList.head;
-		    node = node->prev){
-			e = node->item.entity;
-			if(!(e->bIsBIGBuilding || IsRoad(e)))
-				RenderOneBuilding(e, node->item.sort);
-		}
+		RenderBuildingsWithoutRoads();
 		// Now we have iterated through all visible buildings (unsorted and sorted)
 		// and the transparency list is done.
 
