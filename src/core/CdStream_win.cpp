@@ -413,6 +413,20 @@ RemoveFirstInQueue(Queue *queue)
 	queue->head = (queue->head + 1) % queue->size;
 }
 
+static void
+WakeWaitingReader(CdReadInfo *pChannel)
+{
+	if ( pChannel->bLocked )
+	{
+		ASSERT( pChannel->pDoneSemaphore != nil );
+		// Deadlock fix 2
+#ifdef FIX_BUGS
+		pChannel->bLocked = 0;
+#endif
+		ReleaseSemaphore(pChannel->pDoneSemaphore, 1, NULL);
+	}
+}
+
 DWORD
 WINAPI CdStreamThread(LPVOID lpThreadParameter)
 {
@@ -483,15 +497,7 @@ WINAPI CdStreamThread(LPVOID lpThreadParameter)
 		
 		pChannel->nSectorsToRead = 0;
 		
-		if ( pChannel->bLocked )
-		{
-			ASSERT( pChannel->pDoneSemaphore != nil );
-			// Deadlock fix 2
-#ifdef FIX_BUGS
-			pChannel->bLocked = 0;
-#endif
-			ReleaseSemaphore(pChannel->pDoneSemaphore, 1, NULL);
-		}
+		WakeWaitingReader(pChannel);
 		
 		pChannel->bReading = false;
 	}

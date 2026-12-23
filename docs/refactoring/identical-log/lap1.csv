@@ -248,3 +248,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPlaceName::Process,src/core/User.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/User.cpp: CPlaceName::Process differs
 2026-12-23,,D,CTheZones::SetZoneCarInfo,src/core/Zones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Zones.cpp: CTheZones::SetZoneCarInfo differs
 2026-12-23,,E,CTheZones::InsertZoneIntoZoneHierRecursive,src/core/Zones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Zones.cpp: CountChildrenInside is new; CTheZones::InsertZoneIntoZoneHierRecursive differs; CTheZones::InsertZoneIntoZoneHierRecursive is gone
+2026-12-23,,E,CdStreamThread,src/core/CdStream_win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CdStream_win.cpp: ??_C@_0M@GEJODDHH@ReadRequest@ is new; CdStreamThread differs
+2026-12-23,,E,CdStreamThread,src/core/CdStream_win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CdStream_win.cpp: ??_C@_0BC@KNCKFEJA@WakeWaitingReader@ is new; CdStreamThread differs
