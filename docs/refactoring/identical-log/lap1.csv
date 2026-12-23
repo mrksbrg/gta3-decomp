@@ -548,3 +548,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CWorld::CallOffChaseForAreaSectorListPeds,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCamera::TryToStartNewCamMode,src/core/Camera.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Camera.cpp: CCamera::TryToStartNewCamMode differs
 2026-12-23,,P,CCamera::UpdateTargetEntity,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CCamera::UpdateTargetEntity,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,

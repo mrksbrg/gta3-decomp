@@ -275,6 +275,12 @@ CanPlayerOpenCar(void)
 		PLAYER->m_pMyVehicle->CanPedOpenLocks(PLAYER);
 }
 
+static bool
+IsPlayerAtCarDoor(void)
+{
+	return PLAYER->GetPedState() == PED_CARJACK || PLAYER->GetPedState() == PED_OPEN_DOOR;
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -323,7 +329,7 @@ CCamera::UpdateTargetEntity(void)
 		}
 	}
 
-	if((PLAYER->GetPedState() == PED_CARJACK || PLAYER->GetPedState() == PED_OPEN_DOOR) && !cantOpen){
+	if((IsPlayerAtCarDoor()) && !cantOpen){
 		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS)
 #ifdef GTA_PS2_STUFF
 // dunno if this has any amazing effects
