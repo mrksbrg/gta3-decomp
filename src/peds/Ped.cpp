@@ -7048,6 +7048,18 @@ CPed::SetPedPositionInCar(void)
 	SetMatrix(newMat);
 }
 
+static bool
+IsSexierFemale(CPed *ped, CPed *nearPed)
+{
+	return (nearPed->m_pedStats->m_sexiness > ped->m_pedStats->m_sexiness)
+#ifdef FIX_BUGS
+		// react to prostitutes as well
+		&& ((nearPed->m_nPedType == PEDTYPE_CIVFEMALE) || (nearPed->m_nPedType == PEDTYPE_PROSTITUTE));
+#else
+		&& nearPed->m_nPedType == PEDTYPE_CIVFEMALE;
+#endif
+}
+
 void
 CPed::LookForSexyPeds(void)
 {
@@ -7066,13 +7078,7 @@ CPed::LookForSexyPeds(void)
 		if (CanSeeEntity(m_nearPeds[i])) {
 			if ((GetPosition() - m_nearPeds[i]->GetPosition()).Magnitude() < 10.0f) {
 				CPed *nearPed = m_nearPeds[i];
-				if ((nearPed->m_pedStats->m_sexiness > m_pedStats->m_sexiness)
-#ifdef FIX_BUGS
-					// react to prostitutes as well
-					&& ((nearPed->m_nPedType == PEDTYPE_CIVFEMALE) || (nearPed->m_nPedType == PEDTYPE_PROSTITUTE))) {
-#else
-					&& nearPed->m_nPedType == PEDTYPE_CIVFEMALE) {
-#endif
+				if (IsSexierFemale(this, nearPed)) {
 
 					SetLookFlag(nearPed, true);
 					m_lookTimer = CTimer::GetTimeInMilliseconds() + 4000;
