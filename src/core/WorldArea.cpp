@@ -232,6 +232,17 @@ StopChaseOfPed(CPed *pPed)
 	}
 }
 
+static bool
+IsPedChasingPlayer(CPed *pPed)
+{
+	return (pPed->m_pedInObjective == FindPlayerPed() ||
+		pPed->m_carInObjective && pPed->m_carInObjective == FindPlayerVehicle()) &&
+		pPed->m_nPedState != PED_DEAD && pPed->m_nPedState != PED_DIE &&
+		(pPed->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT ||
+		pPed->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER ||
+		pPed->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS);
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, float x2, float y2)
 {
@@ -242,12 +253,7 @@ CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, fl
 			pPed->m_scanCode = GetCurrentScanCode();
 			if(pPed != FindPlayerPed() && pPed->m_leader != FindPlayerPed() && pedPos.x > x1 &&
 			   pedPos.x < x2 && pedPos.y > y1 && pedPos.y < y2 &&
-			   (pPed->m_pedInObjective == FindPlayerPed() ||
-			    pPed->m_carInObjective && pPed->m_carInObjective == FindPlayerVehicle()) &&
-			   pPed->m_nPedState != PED_DEAD && pPed->m_nPedState != PED_DIE &&
-			   (pPed->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT ||
-			    pPed->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER ||
-			    pPed->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS)) {
+			   IsPedChasingPlayer(pPed)) {
 				StopChaseOfPed(pPed);
 			}
 		}

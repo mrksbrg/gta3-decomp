@@ -545,3 +545,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CWorld::CallOffChaseForAreaSectorListPeds,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
