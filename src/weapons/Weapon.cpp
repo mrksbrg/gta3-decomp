@@ -185,6 +185,18 @@ FireM16(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 		fired = weapon->FireInstantHit(shooter, source);
 }
 
+static void
+StartMelee(CWeapon *weapon, CEntity *shooter, CVector *source)
+{
+	if ( weapon->m_eWeaponState != WEAPONSTATE_FIRING )
+	{
+		weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + weapon->GetInfo()->m_nReload;
+		weapon->m_eWeaponState = WEAPONSTATE_FIRING;
+	}
+
+	weapon->FireMelee(shooter, *source);
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -334,13 +346,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 	}
 	else
 	{
-		if ( m_eWeaponState != WEAPONSTATE_FIRING )
-		{
-			m_nTimer = CTimer::GetTimeInMilliseconds() + GetInfo()->m_nReload;
-			m_eWeaponState = WEAPONSTATE_FIRING;
-		}
-
-		FireMelee(shooter, *source);
+		StartMelee(this, shooter, source);
 	}
 
 	if ( m_eWeaponType == WEAPONTYPE_UNARMED || m_eWeaponType == WEAPONTYPE_BASEBALLBAT )
