@@ -379,6 +379,26 @@ CWanted::WorkOutPolicePresence(CVector posn, float radius)
 	return numPolice;
 }
 
+static void
+SortCops(CWanted *wanted)
+{
+	bool fixed = true;
+	for (int i = 0; i < ARRAY_SIZE(wanted->m_pCops); i++) {
+		if (!wanted->m_pCops[i]) {
+			for (int j = i; j < ARRAY_SIZE(wanted->m_pCops); j++) {
+				if (wanted->m_pCops[j]) {
+					wanted->m_pCops[i] = wanted->m_pCops[j];
+					wanted->m_pCops[j] = nil;
+					fixed = false;
+					break;
+				}
+			}
+			if (fixed)
+				break;
+		}
+	}
+}
+
 void
 CWanted::Update(void)
 {
@@ -413,21 +433,7 @@ CWanted::Update(void)
 		}
 		if (orderMessedUp) {
 			printf("CopPursuit pointer list messed up: re-sorting\n");
-			bool fixed = true;
-			for (int i = 0; i < ARRAY_SIZE(m_pCops); i++) {
-				if (!m_pCops[i]) {
-					for (int j = i; j < ARRAY_SIZE(m_pCops); j++) {
-						if (m_pCops[j]) {
-							m_pCops[i] = m_pCops[j];
-							m_pCops[j] = nil;
-							fixed = false;
-							break;
-						}
-					}
-					if (fixed)
-						break;
-				}
-			}
+			SortCops(this);
 		}
 	}
 }
