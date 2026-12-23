@@ -40,3 +40,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CAccidentManager::ReportAccident,src/core/Accident.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CTheZones::ZoneIsEntirelyContainedWithinOtherZone,src/core/Zones.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CEventList::ReportCrimeForEvent,src/core/EventList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CEventList::RegisterEvent,src/core/EventList.cpp,identical,19.44.35230,d06a7ceb3560,

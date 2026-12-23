@@ -57,6 +57,14 @@ CEventList::Update(void)
 	}
 }
 
+static bool
+IsSameEvent(int i, eEventType type, eEventEntity entityType, int ref)
+{
+	return gaEvent[i].type == type &&
+	       gaEvent[i].entityType == entityType &&
+	       gaEvent[i].entityRef == ref;
+}
+
 void
 CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
 {
@@ -92,9 +100,7 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 
 	// only update time if event exists already
 	for(i = 0; i < NUMEVENTS; i++)
-		if(gaEvent[i].type == type &&
-		   gaEvent[i].entityType == entityType &&
-		   gaEvent[i].entityRef == ref){
+		if(IsSameEvent(i, type, entityType, ref)){
 			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
 			return;
 		}
