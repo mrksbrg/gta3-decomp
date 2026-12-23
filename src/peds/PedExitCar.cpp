@@ -424,6 +424,22 @@ PlayRearLeftGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 }
 
 static void
+PlayFrontRightGetOutAnim(CPed *ped, CVehicle *veh, bool isLow, bool addDoorSmoke)
+{
+	if (veh->bIsBus) {
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_GET_OUT_LHS);
+	} else {
+		if (isLow)
+			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LO_RHS);
+		else
+			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_RHS);
+
+		if (addDoorSmoke)
+			AddYardieDoorSmoke(veh, CAR_DOOR_RF);
+	}
+}
+
+static void
 PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 {
 	bool addDoorSmoke = false;
@@ -432,17 +448,7 @@ PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 
 	switch (ped->m_vehDoor) {
 		case CAR_DOOR_RF:
-			if (veh->bIsBus) {
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_GET_OUT_LHS);
-			} else {
-				if (isLow)
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LO_RHS);
-				else
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_RHS);
-
-				if (addDoorSmoke)
-					AddYardieDoorSmoke(veh, CAR_DOOR_RF);
-			}
+			PlayFrontRightGetOutAnim(ped, veh, isLow, addDoorSmoke);
 			break;
 		case CAR_DOOR_RR:
 			PlayRearRightGetOutAnim(ped, veh, isLow);
