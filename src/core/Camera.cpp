@@ -143,6 +143,24 @@ InitCams(CCamera *camera)
 		camera->pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
 }
 
+static void
+InitChecksAndSpeed(CCamera *camera)
+{
+	camera->m_bCullZoneChecksOn = false;
+	camera->m_bFailedCullZoneTestPreviously = false;
+	camera->m_iCheckCullZoneThisNumFrames = 6;
+	camera->m_iZoneCullFrameNumWereAt = 0;
+	camera->m_CameraAverageSpeed = 0.0f;
+	camera->m_CameraSpeedSoFar = 0.0f;
+	camera->m_PreviousCameraPosition = CVector(0.0f, 0.0f, 0.0f);
+	camera->m_iWorkOutSpeedThisNumFrames = 4;
+	camera->m_iNumFramesSoFar = 0;
+	camera->m_bJustInitalised = true;
+	camera->m_uiTransitionState = 0;
+	camera->m_uiTimeTransitionStart = 0;
+	camera->m_bLookingAtPlayer = true;
+}
+
 void
 CCamera::Init(void)
 {
@@ -224,19 +242,7 @@ CCamera::Init(void)
 	m_motionBlur = 0;
 	m_bGarageFixedCamPositionSet = false;
 	SetMotionBlur(255, 255, 255, 0, 0);
-	m_bCullZoneChecksOn = false;
-	m_bFailedCullZoneTestPreviously = false;
-	m_iCheckCullZoneThisNumFrames = 6;
-	m_iZoneCullFrameNumWereAt = 0;
-	m_CameraAverageSpeed = 0.0f;
-	m_CameraSpeedSoFar = 0.0f;
-	m_PreviousCameraPosition = CVector(0.0f, 0.0f, 0.0f);
-	m_iWorkOutSpeedThisNumFrames = 4;
-	m_iNumFramesSoFar = 0;
-	m_bJustInitalised = true;
-	m_uiTransitionState = 0;
-	m_uiTimeTransitionStart = 0;
-	m_bLookingAtPlayer = true;
+	InitChecksAndSpeed(this);
 #if GTA_VERSION < GTA3_PC_11 && !defined(FIX_BUGS)
 	m_fMouseAccelHorzntl = 0.0025f;
 	m_fMouseAccelVertical = 0.003f;
