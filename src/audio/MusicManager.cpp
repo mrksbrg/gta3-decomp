@@ -486,6 +486,23 @@ cMusicManager::Service()
 		}
 }
 
+static void
+ReturnToGameMusic(cMusicManager *manager)
+{
+	switch (manager->m_nNextTrack)
+	{
+	case STREAMED_SOUND_MISSION_COMPLETED:
+		if (!AudioManager.m_bIsPaused)
+			manager->ChangeMusicMode(MUSICMODE_GAME);
+		break;
+	case STREAMED_SOUND_GAME_COMPLETED:
+		manager->ChangeMusicMode(MUSICMODE_GAME);
+		break;
+	default:
+		break;
+	}
+}
+
 void
 cMusicManager::ServiceFrontEndMode()
 {
@@ -498,18 +515,7 @@ cMusicManager::ServiceFrontEndMode()
 	if (m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
 		if (m_bFrontendTrackFinished) {
 			if (!SampleManager.IsStreamPlaying()) {
-				switch (m_nNextTrack)
-				{
-				case STREAMED_SOUND_MISSION_COMPLETED:
-					if (!AudioManager.m_bIsPaused)
-						ChangeMusicMode(MUSICMODE_GAME);
-					break;
-				case STREAMED_SOUND_GAME_COMPLETED:
-					ChangeMusicMode(MUSICMODE_GAME);
-					break;
-				default:
-					break;
-				}
+				ReturnToGameMusic(this);
 				m_nNextTrack = NO_TRACK;
 				m_nPlayingTrack = NO_TRACK;
 			}
