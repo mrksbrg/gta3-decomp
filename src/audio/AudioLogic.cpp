@@ -2026,41 +2026,43 @@ cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 	uint8 Vol;
 	float velocity;
 
-	if (params.m_fDistance < SQR(VEHICLE_DOORS_MAX_DIST)) {
-		automobile = (CAutomobile *)params.m_pVehicle;
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		for (uint8 i = 0; i < ARRAY_SIZE(automobile->Doors); i++) {
-			if (automobile->Damage.GetDoorStatus(i) == DOOR_STATUS_SWINGING) {
-				doorState = automobile->Doors[i].m_nDoorState;
-				if (doorState == DOORST_OPEN || doorState == DOORST_CLOSED) {
-					velocity = Min(0.3f, Abs(automobile->Doors[i].m_fAngVel));
-					if (velocity > 0.0035f) {
-						Vol = (VEHICLE_DOORS_VOLUME * velocity / 0.3f);
-						m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_DOORS_MAX_DIST, m_sQueueSample.m_fDistance);
-						if (m_sQueueSample.m_nVolume > 0) {
-							m_sQueueSample.m_nCounter = i + 6;
-							m_sQueueSample.m_nSampleIndex = m_anRandomTable[1] % 6 + SFX_COL_CAR_PANEL_1;
-							m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) + RandomDisplacement(1000);
-							m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-							m_sQueueSample.m_bIs2D = FALSE;
-							m_sQueueSample.m_nPriority = 10;
-							m_sQueueSample.m_nLoopCount = 1;
-							SET_EMITTING_VOLUME(Vol);
-							RESET_LOOP_OFFSETS
-							m_sQueueSample.m_fSpeedMultiplier = 1.0f;
-							m_sQueueSample.m_MaxDistance = VEHICLE_DOORS_MAX_DIST;
-							m_sQueueSample.m_bStatic = TRUE;
-							m_sQueueSample.m_bReverb = TRUE;
-							SET_SOUND_REFLECTION(TRUE);
-							AddSampleToRequestedQueue();
-						}
-					}
-				}
+	if (!(params.m_fDistance < SQR(VEHICLE_DOORS_MAX_DIST)))
+		return FALSE;
+
+	automobile = (CAutomobile *)params.m_pVehicle;
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->Doors); i++) {
+		if (!(automobile->Damage.GetDoorStatus(i) == DOOR_STATUS_SWINGING))
+			continue;
+
+		doorState = automobile->Doors[i].m_nDoorState;
+		if (!(doorState == DOORST_OPEN || doorState == DOORST_CLOSED))
+			continue;
+
+		velocity = Min(0.3f, Abs(automobile->Doors[i].m_fAngVel));
+		if (velocity > 0.0035f) {
+			Vol = (VEHICLE_DOORS_VOLUME * velocity / 0.3f);
+			m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_DOORS_MAX_DIST, m_sQueueSample.m_fDistance);
+			if (m_sQueueSample.m_nVolume > 0) {
+				m_sQueueSample.m_nCounter = i + 6;
+				m_sQueueSample.m_nSampleIndex = m_anRandomTable[1] % 6 + SFX_COL_CAR_PANEL_1;
+				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) + RandomDisplacement(1000);
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nPriority = 10;
+				m_sQueueSample.m_nLoopCount = 1;
+				SET_EMITTING_VOLUME(Vol);
+				RESET_LOOP_OFFSETS
+				m_sQueueSample.m_fSpeedMultiplier = 1.0f;
+				m_sQueueSample.m_MaxDistance = VEHICLE_DOORS_MAX_DIST;
+				m_sQueueSample.m_bStatic = TRUE;
+				m_sQueueSample.m_bReverb = TRUE;
+				SET_SOUND_REFLECTION(TRUE);
+				AddSampleToRequestedQueue();
 			}
 		}
-		return TRUE;
 	}
-	return FALSE;
+	return TRUE;
 }
 
 bool8
