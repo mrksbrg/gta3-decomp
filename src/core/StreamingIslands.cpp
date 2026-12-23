@@ -267,6 +267,13 @@ CStreaming::RemoveBigBuildings(eLevelName level)
 	}
 }
 
+static bool
+IsBigBuildingMissing(CEntity *e, eLevelName level)
+{
+	return e && e->bIsBIGBuilding && e->m_level == level &&
+		CStreaming::ms_aInfoForModel[e->GetModelIndex()].m_loadState != STREAMSTATE_LOADED;
+}
+
 void
 CStreaming::HaveAllBigBuildingsLoaded(eLevelName level)
 {
@@ -293,8 +300,7 @@ CStreaming::HaveAllBigBuildingsLoaded(eLevelName level)
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetBuildingPool()->GetSlot(i);
-		if(e && e->bIsBIGBuilding && e->m_level == level &&
-		   ms_aInfoForModel[e->GetModelIndex()].m_loadState != STREAMSTATE_LOADED)
+		if(IsBigBuildingMissing(e, level))
 			return;
 	}
 
