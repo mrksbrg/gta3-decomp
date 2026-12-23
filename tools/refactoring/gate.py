@@ -13,7 +13,8 @@ small differences cannot add up over thousands of steps. Baseline traces are rec
 when first needed and reused. A run stops at the first frame that differs
 (-harness-expect).
 
-If a run differs, the baseline build itself is replayed first: when it no longer
+A difference has to come back: confirm() repeats it 20 times on both builds. Do not compile or
+test anything while games run. If a run differs, the baseline build itself is replayed first: when it no longer
 reproduces its own trace, the environment drifted (seen on 2026-11-22), the trace is
 recorded again and the candidate gets a second try. Only a difference from a
 reproducible baseline is a failure.
@@ -27,6 +28,7 @@ Exit code 0, 1, 3; 2 for a build or setup error.
 
 import argparse
 import concurrent.futures
+import csv
 import datetime
 import hashlib
 import json
@@ -49,6 +51,8 @@ import splits  # noqa: E402
 import tested  # noqa: E402
 
 FRAMES = 3000
+REPEATS = 20  # of a difference, on both builds: see confirm()
+ODD = os.path.join(machine.REPO, "docs", "refactoring", "odd-runs.csv")
 BASE_DIR = os.path.join(machine.STATE, "baseline")
 BASE_EXE = os.path.join(BASE_DIR, "re3_baseline.exe")
 BASE_COMMIT = os.path.join(machine.REPO, "docs", "refactoring", "BASE")
@@ -235,11 +239,75 @@ def plan(changes, cov=None, at_most=8, tip=None):
     return sorted(everywhere | set(runs), key=parse), hit, total, "; ".join(notes)
 
 
-def run_all(exe, runs, cov, tag="step"):
+def run_all(exe, runs, cov, tag="step", changes=("HEAD",)):
+    """Plays the runs. `changes`: the commits under test, for the record of odd runs."""
     out = os.path.join(machine.REPO, "build", "gate_out", tag)
     os.makedirs(out, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(machine.GAMES) as pool:
-        return list(pool.map(lambda r: check_run(r, cov["runs"][r], exe, out), runs))
+        res = list(pool.map(lambda r: check_run(r, cov["runs"][r], exe, out), runs))
+    differ = [r for r in res if r[1] == "FAIL"]
+    if differ:  # one that comes back is enough to fail, so the first few decide
+        checked = {}
+        for r in differ[:3]:
+            checked[r[0]] = confirm(exe, r, cov["runs"][r[0]], out, changes)
+            if checked[r[0]][1] == "FAIL":
+                break
+        else:
+            checked.update((r[0], confirm(exe, r, cov["runs"][r[0]], out, changes)) for r in differ[3:])
+        res = [checked.get(r[0], r) for r in res]
+    return res
+
+
+def confirm(exe, result, scenario, out, changes):
+    """Judges a run that differed once, when all others are done. A build that reads unset memory
+    may differ in one run of many, so it is not enough that the next one is the same: both builds
+    play it REPEATS times. Again on the changed build and never on the base: a failure. Never
+    again: it passes, but is recorded in odd-runs.csv, and the next difference in the same
+    scenario of the same changes is a failure. Three equal differences in a row need no more."""
+    run, _, first = result
+    scenario_no, seed = parse(run)
+    base = os.path.join(BASE_DIR, "%s_%s_f%d.csv" % (run, hashlib.sha1(scenario.encode()).hexdigest()[:8], FRAMES))
+
+    def repeat(build, times, name):
+        with concurrent.futures.ThreadPoolExecutor(machine.GAMES) as pool:
+            return [r for r in pool.map(lambda i: play(build, scenario, seed, os.path.join(out, "%s_%s%d.csv" % (run, name, i)), base),
+                                        range(times)) if r != "same"]
+    again = repeat(exe, 3, "again")
+    if again == [first] * 3:
+        return run, "FAIL", first
+    again += repeat(exe, REPEATS - 3, "again")
+    on_base = repeat(BASE_EXE, REPEATS, "base")
+    counts = "%s; again %d of %d, base %d of %d" % (first, len(again), REPEATS, len(on_base), REPEATS)
+    if again and not on_base:
+        return run, "FAIL", counts
+    before = odd_before(scenario_no, changes)
+    note_odd(scenario_no, seed, first, len(again), len(on_base), changes)
+    if before and not on_base:
+        return run, "FAIL", "%s; the second one in this scenario of these changes (%s)" % (counts, before)
+    return run, "ok", "differed once: " + counts
+
+
+def odd_before(scenario_no, changes):
+    """The date and frame of an earlier odd run in this scenario that these changes contain."""
+    if not os.path.exists(ODD):
+        return None
+    with open(ODD, newline="") as f:
+        for r in csv.DictReader(f):
+            if r["scenario"] == str(scenario_no) and any(
+                    guard.git("merge-base", "--is-ancestor", old, new) is not None for old in r["changes"].split() for new in changes):
+                return "%s, %s" % (r["date"], r["difference"])
+    return None
+
+
+def note_odd(scenario_no, seed, first, again, on_base, changes):
+    new = not os.path.exists(ODD)
+    os.makedirs(os.path.dirname(ODD), exist_ok=True)
+    tips = [(guard.git("rev-parse", "--short=10", c) or c).strip() for c in changes]
+    with open(ODD, "a", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        if new:
+            w.writerow(["date", "scenario", "seed", "difference", "again", "again_base", "repeats", "changes"])
+        w.writerow([datetime.date.today(), scenario_no, seed, first, again, on_base, REPEATS, " ".join(tips)])
 
 
 def verdict(results):
@@ -305,10 +373,11 @@ def range_check(spec, worktree):
         ok, errors, _ = machine.build(worktree, regenerate=True)
         if not ok:
             return "BUILD", errors[:3]
-        res = run_all(os.path.join(worktree, machine.EXE), which, cov, "range")
+        res = run_all(os.path.join(worktree, machine.EXE), which, cov, "range", [commit])
+        print("".join("  %s: %s\n" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2]), end="")
         return verdict(res), [r for r in res if r[1] != "ok"]
 
-    v, bad = test(tip, runs)
+    v, bad = test(tip, runs)  # a run that differed only once is printed by test()
     if v == "UNPROTECTED" and proven == set(commits):
         v = "PASS"  # nothing to replay, and every commit is the same code
     print("%s at %s" % (v, tip[:10]), bad)
@@ -344,6 +413,7 @@ def one_line(commit):
 # several lanes at once
 
 SHARED = "origin/campaign/win-01"
+MAIN = "origin/master"  # where the pull requests go
 RESULTS = "docs/refactoring/%s-results.md"
 HEAD = """# Results of the checks of lane %s
 
@@ -357,6 +427,7 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 def note(lane, what, kind, by, result):
     path = os.path.join(machine.REPO, RESULTS % lane)
     text = open(path, encoding="utf-8").read() if os.path.exists(path) else HEAD % lane
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text + "| `%s` | %s | %s | %s |\n" % (what, kind.replace("|", "/"), by, result.replace("|", "/")))
 
@@ -387,11 +458,26 @@ def pending(tip="HEAD", base=SHARED):
     return [c for c in waiting if c not in passed and "This reverts commit " + c not in gone]
 
 
-def check_texts(commits):
-    """What can be told without playing: [(commit, why)] that must be reverted."""
-    bad, same = [], [c for c in commits if identical.PENDING in identical.message(c)]
+def known(lane):
+    """{commit: result} of the single commits that were checked before (<lane>-results.md)."""
+    path = os.path.join(machine.REPO, RESULTS % lane)
+    rows = re.findall(r"^\| `([0-9a-f]{40})` \|.*\| (.*) \|$", open(path, encoding="utf-8").read(), re.M) if os.path.exists(path) else []
+    return dict(rows)
+
+
+def check_texts(lane, commits):
+    """What can be told without playing: [(commit, why)] that must be reverted. What passed is
+    noted, so that the next round need not repeat it."""
+    before = known(lane)
+    bad = [(c, before[c]) for c in commits if c in before and before[c] != "passed" and "reverted" not in before[c]]
+    commits = [c for c in commits if c not in before]
+    same = [c for c in commits if identical.PENDING in identical.message(c)]
     if same:
-        bad += [(c, "not the same code") for c in identical.check_commits(identical.Compiler(), same)]
+        differ = dict(identical.check_commits(identical.Compiler(), same))
+        for c in same:
+            if c not in differ:
+                note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
+        bad += list(differ.items())
     for c in commits:
         if "\nRecipe: S\n" in identical.message(c):
             why = splits.recheck(c)
@@ -414,7 +500,12 @@ def merge_in(worktree, commit):
         git("merge", "--abort")
         return game or ["(git refused the merge)"]
     for f in files:
-        if git("checkout", "--ours", "--", f).returncode:
+        if f.endswith("/splits.csv"):  # the build needs none of it, but the evidence does
+            sides = [git("show", ":%d:%s" % (k, f)).stdout.splitlines() for k in (2, 3)]
+            with open(os.path.join(worktree, f), "w", newline="\n") as fh:
+                fh.write("".join(l + "\n" for l in sides[0] + [l for l in sides[1] if l not in sides[0]]))
+            git("add", "--", f)
+        elif git("checkout", "--ours", "--", f).returncode:
             git("rm", "--quiet", "--force", "--", f)
         else:
             git("add", "--", f)
@@ -424,11 +515,11 @@ def merge_in(worktree, commit):
 
 
 def combine(branches, worktree, shared=SHARED):
-    """Replays the waiting work of several lanes at once: merged with the shared branch, one
+    """Replays the waiting work of several lanes at once: merged with master and the shared branch, one
     build, all runs. Only when that fails, each lane is replayed alone and searched. The merge
     is never pushed. Writes the replay log and <lane>-results.md."""
     need_replay()
-    cov, lanes, bad = covmap.load(), {}, []
+    cov, lanes, bad, odd = covmap.load(), {}, [], []  # odd: runs that differed once
     for b in branches:
         tip = guard.git("rev-parse", "--verify", "--quiet", b + "^{commit}")
         name = re.search(r"([a-z]+\d*)(-split)?-\d+$", b)
@@ -440,25 +531,38 @@ def combine(branches, worktree, shared=SHARED):
         print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))))
         if commits:
             lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits)
+    for b in [b for b in lanes if any(o != b and lanes[o]["tip"] != lanes[b]["tip"] and guard.git(
+            "merge-base", "--is-ancestor", lanes[b]["tip"], lanes[o]["tip"]) is not None for o in lanes)]:
+        print("%s is part of another branch" % b)
+        del lanes[b]
     for b, l in lanes.items():
-        for c, why in check_texts([c for c in l["commits"] if c in set(pending(l["tip"], shared)) or
-                                   identical.PENDING in identical.message(c)]):
+        gone = guard.git("log", "--format=%B", l["base"] + ".." + l["tip"]) or ""
+        waiting = set(pending(l["tip"], shared))
+        for c, why in check_texts(l["lane"], [c for c in l["commits"] if "This reverts commit " + c not in gone and
+                                              (c in waiting or identical.PENDING in identical.message(c))]):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
-            note(l["lane"], c, one_line(c).split(" ", 1)[1], "text and compiled code", "refused: " + why)
+            if c not in known(l["lane"]):
+                note(l["lane"], c, one_line(c).split(" ", 1)[1], "text and compiled code", "refused: " + why)
             bad.append(c)
     everything = sorted(cov["runs"], key=parse)
 
     def start():
-        prepare_worktree(worktree, guard.git("rev-parse", shared).strip())
+        main = guard.git("rev-parse", "--verify", "--quiet", MAIN)
+        prepare_worktree(worktree, (main or guard.git("rev-parse", shared)).strip())
+        if main and merge_in(worktree, guard.git("rev-parse", shared).strip()):
+            raise RuntimeError("%s and %s conflict in game code: merge them first" % (MAIN, shared))
 
-    def play(runs):
+    def play(runs, changes):
         ok, errors, _ = machine.build(worktree, regenerate=True)
         if not ok:
             return "BUILD", errors[:3]
-        res = run_all(os.path.join(worktree, machine.EXE), runs, cov, "combine")
+        res = run_all(os.path.join(worktree, machine.EXE), runs, cov, "combine", changes)
+        odd.extend("%s %s" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2])
+        print("".join("  %s: %s\n" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2]), end="")
         return verdict(res), [r for r in res if r[1] != "ok"]
 
     def passed(b, how):
+        how += "; " + "; ".join(odd) if odd else ""
         l = lanes[b]
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "PASS")
         note(l["lane"], "%s..%s" % (l["base"], l["tip"]), "%d commits" % len(l["commits"]), how, "passed")
@@ -472,7 +576,7 @@ def combine(branches, worktree, shared=SHARED):
             print("CONFLICT %s: %s" % (b, ", ".join(clash)))
         (alone if clash else together).append(b)
     if together:
-        v, failing = play(everything)
+        v, failing = play(everything, [lanes[b]["tip"] for b in together])
         print("%s together: %s" % (v, ", ".join(together)), failing)
         if v == "ERROR":
             return 2
@@ -490,7 +594,7 @@ def combine(branches, worktree, shared=SHARED):
             print("CONFLICT %s with the shared branch: its lane must merge that first" % b)
             bad.append(b)
             continue
-        v, failing = play(everything)
+        v, failing = play(everything, [l["tip"]])
         if v == "ERROR":
             return 2
         if v == "PASS":
@@ -500,7 +604,7 @@ def combine(branches, worktree, shared=SHARED):
 
         def good(c):
             subprocess.run(["git", "checkout", "--detach", "--force", "--quiet", c], cwd=worktree, check=True)
-            return play(runs)[0] in ("PASS", "UNPROTECTED")
+            return play(runs, [c])[0] in ("PASS", "UNPROTECTED")
         c = bisect(l["commits"], good)
         print("%s %s, first bad commit: %s\n    git revert --no-edit %s" % (v, b, one_line(c), c))
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "%s, first bad %s" % (v, c[:10]))
@@ -578,6 +682,8 @@ def main():
     w.add_argument("tip", nargs="?", default="HEAD")
     q = sub.add_parser("plan")
     q.add_argument("files", nargs="*")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)  # progress shows in a file too
     a = p.parse_args()
     try:
         if a.cmd == "init":
