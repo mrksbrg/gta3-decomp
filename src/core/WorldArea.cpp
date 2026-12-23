@@ -104,6 +104,12 @@ RemoveCarWithPassengers(CVehicle *pVehicle)
 	delete pVehicle;
 }
 
+static bool
+IsInRange(float value, float min, float max)
+{
+	return value >= min && value <= max;
+}
+
 void
 CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, float z2)
 {
@@ -112,8 +118,8 @@ CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		CVehicle *pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if(pVehicle) {
 			const CVector &position = pVehicle->GetPosition();
-			if(position.x >= x1 && position.x <= x2 && position.y >= y1 && position.y <= y2 &&
-			   position.z >= z1 && position.z <= z2 && !pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
+			if(IsInRange(position.x, x1, x2) && IsInRange(position.y, y1, y2) &&
+			   IsInRange(position.z, z1, z2) && !pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
 				if(pVehicle->pDriver) {
 					CPopulation::RemovePed(pVehicle->pDriver);
 					pVehicle->pDriver = nil;
@@ -132,8 +138,8 @@ CWorld::ClearPedsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
 		if(pPed) {
 			const CVector &position = pPed->GetPosition();
-			if(!pPed->IsPlayer() && pPed->CanBeDeleted() && position.x >= x1 && position.x <= x2 &&
-			   position.y >= y1 && position.y <= y2 && position.z >= z1 && position.z <= z2) {
+			if(!pPed->IsPlayer() && pPed->CanBeDeleted() && IsInRange(position.x, x1, x2) &&
+			   IsInRange(position.y, y1, y2) && IsInRange(position.z, z1, z2)) {
 				CPopulation::RemovePed(pPed);
 			}
 		}
