@@ -498,8 +498,7 @@ CCamera::RestoreWithJumpCut(void)
 		pTargetEntity = PLAYER;
 	}
 
-	if(PLAYER->GetPedState() == PED_ENTER_CAR ||
-	   PLAYER->GetPedState() == PED_CARJACK ||
+	if(IsPlayerTakingCar() ||
 	   PLAYER->GetPedState() == PED_OPEN_DOOR){
 		m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
 		pTargetEntity = PLAYER->m_pSeekTarget;
