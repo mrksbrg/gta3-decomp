@@ -112,6 +112,17 @@ IsSecuricarHitByPlayer(CAutomobile *car)
 	return car->GetModelIndex() == MI_SECURICA && car->m_pDamageEntity && car->m_pDamageEntity->GetStatus() == STATUS_PLAYER;
 }
 
+static void
+RewardPlayerForDamage(CAutomobile *car, bool doubleMoney, float impulse)
+{
+	int money = (doubleMoney ? 2 : 1) * impulse*car->pHandling->nMonetaryValue/1000000.0f;
+	money = Min(money, 40);
+	if(money > 2){
+		sprintf(gString, "$%d", money);
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += money;
+	}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -295,12 +306,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			}
 
 			if(IsDamagedByPlayersCar(this, impulse)){
-				int money = (doubleMoney ? 2 : 1) * impulse*pHandling->nMonetaryValue/1000000.0f;
-				money = Min(money, 40);
-				if(money > 2){
-					sprintf(gString, "$%d", money);
-					CWorld::Players[CWorld::PlayerInFocus].m_nMoney += money;
-				}
+				RewardPlayerForDamage(this, doubleMoney, impulse);
 			}
 		}
 
