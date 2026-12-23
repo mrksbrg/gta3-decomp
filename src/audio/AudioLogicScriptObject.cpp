@@ -87,6 +87,12 @@ enum
 	POLICE_CELL_BEATING_VOLUME = 55,
 };
 
+static bool
+IsFireAudible(uint8 i)
+{
+	return gFireManager.m_aFires[i].m_bIsOngoing && gFireManager.m_aFires[i].m_bAudioSet;
+}
+
 void
 cAudioManager::ProcessFires(int32 id)
 {
@@ -95,7 +101,7 @@ cAudioManager::ProcessFires(int32 id)
 	float distSquared;
 
 	for (uint8 i = 0; i < NUM_FIRES; i++) {
-		if (!(gFireManager.m_aFires[i].m_bIsOngoing && gFireManager.m_aFires[i].m_bAudioSet))
+		if (!(IsFireAudible(i)))
 			continue;
 
 		entity = gFireManager.m_aFires[i].m_pEntity;
