@@ -622,6 +622,19 @@ ChooseComponent(int32 rule, int32 comps)
 	return -1;
 }
 
+static void
+MarkComponentsUsedByRule(uint32 comprules, int32 *unused)
+{
+	int32 i, n;
+
+	if(COMPRULE_RULE(comprules) && IsValidCompRule(COMPRULE_RULE(comprules)))
+		for(i = 0; i < 3; i++){
+			n = COMPRULE_COMPN(comprules, i);
+			if(n != 0xF)
+				unused[n] = 0xF;
+		}
+}
+
 int32
 GetListOfComponentsNotUsedByRules(uint32 comprules, int32 numComps, int32 *comps)
 {
@@ -629,20 +642,10 @@ GetListOfComponentsNotUsedByRules(uint32 comprules, int32 numComps, int32 *comps
 	int32 unused[6] = { 0, 1, 2, 3, 4, 5 };
 
 	// first comprule
-	if(COMPRULE_RULE(comprules) && IsValidCompRule(COMPRULE_RULE(comprules)))
-		for(i = 0; i < 3; i++){
-			n = COMPRULE_COMPN(comprules, i);
-			if(n != 0xF)
-				unused[n] = 0xF;
-		}
+	MarkComponentsUsedByRule(comprules, unused);
 	// second comprule
 	comprules >>= 16;
-	if(COMPRULE_RULE(comprules) && IsValidCompRule(COMPRULE_RULE(comprules)))
-		for(i = 0; i < 3; i++){
-			n = COMPRULE_COMPN(comprules, i);
-			if(n != 0xF)
-				unused[n] = 0xF;
-		}
+	MarkComponentsUsedByRule(comprules, unused);
 
 	n = 0;
 	for(i = 0; i < numComps; i++)
