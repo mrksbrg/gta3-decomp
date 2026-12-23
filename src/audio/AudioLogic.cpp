@@ -865,21 +865,23 @@ cAudioManager::ProcessProjectiles()
 		m_sQueueSample.m_nFramesToPlay = 3;
 		m_sQueueSample.m_vecPos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
 		float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
-			m_sQueueSample.m_fDistance = Sqrt(distSquared);
-			m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nCounter = i;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nLoopCount = 0;
-				SET_EMITTING_VOLUME(Vol);
-				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-				m_sQueueSample.m_bStatic = FALSE;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-			}
-		}
+		if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
+			continue;
+
+		m_sQueueSample.m_fDistance = Sqrt(distSquared);
+		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+		if (!(m_sQueueSample.m_nVolume > 0))
+			continue;
+
+		m_sQueueSample.m_nCounter = i;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nLoopCount = 0;
+		SET_EMITTING_VOLUME(Vol);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
 	}
 }
 
