@@ -49,16 +49,24 @@ SetUpAccident(CAccident *accident, CPed *ped)
 	ped->m_lastAccident = accident;
 }
 
+static bool
+IsKnownVictim(CAccident *accidents, CPed *ped)
+{
+	for (int i = 0; i < NUM_ACCIDENTS; i++) {
+		if (accidents[i].m_pVictim != nil && accidents[i].m_pVictim == ped)
+			return true;
+	}
+	return false;
+}
+
 void
 CAccidentManager::ReportAccident(CPed *ped)
 {
 	if (!CanMedicsRevive(ped))
 		return;
 
-	for (int i = 0; i < NUM_ACCIDENTS; i++) {
-		if (m_aAccidents[i].m_pVictim != nil && m_aAccidents[i].m_pVictim == ped)
-			return;
-	}
+	if (IsKnownVictim(m_aAccidents, ped))
+		return;
 
 	if (ped->m_pCurrentPhysSurface != nil)
 		return;
