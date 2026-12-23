@@ -3355,6 +3355,12 @@ particleProduceFootDust(CPed *ped, CVector const &pos, float size, int times)
 	}
 }
 
+static bool
+IsMostlyWalking(CAnimBlendAssociation *walkRunAssoc, float walkRunAssocBlend, float idleAssocBlend)
+{
+	return walkRunAssoc && walkRunAssocBlend > 0.5f && idleAssocBlend < 1.0f;
+}
+
 void
 CPed::PlayFootSteps(void)
 {
@@ -3417,7 +3423,7 @@ CPed::PlayFootSteps(void)
 #endif
 	
 
-	if (walkRunAssoc && walkRunAssocBlend > 0.5f && idleAssocBlend < 1.0f) {
+	if (IsMostlyWalking(walkRunAssoc, walkRunAssocBlend, idleAssocBlend)) {
 		float stepStart = 1 / 15.0f;
 		float stepEnd = walkRunAssoc->hierarchy->totalLength / 2.0f + stepStart;
 		float currentTime = walkRunAssoc->currentTime;
