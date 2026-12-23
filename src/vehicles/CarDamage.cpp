@@ -579,6 +579,19 @@ KillOccupantInExplosion(CPed *occupant)
 	}
 }
 
+static void
+EndDuty(CAutomobile *car)
+{
+	if(car->bIsAmbulanceOnDuty){
+		car->bIsAmbulanceOnDuty = false;
+		CCarCtrl::NumAmbulancesOnDuty--;
+	}
+	if(car->bIsFireTruckOnDuty){
+		car->bIsFireTruckOnDuty = false;
+		CCarCtrl::NumFiretrucksOnDuty--;
+	}
+}
+
 void
 CAutomobile::BlowUpCar(CEntity *culprit)
 {
@@ -626,14 +639,7 @@ CAutomobile::BlowUpCar(CEntity *culprit)
 	bLightsOn = false;
 	m_bSirenOrAlarm = false;
 	bTaxiLight = false;
-	if(bIsAmbulanceOnDuty){
-		bIsAmbulanceOnDuty = false;
-		CCarCtrl::NumAmbulancesOnDuty--;
-	}
-	if(bIsFireTruckOnDuty){
-		bIsFireTruckOnDuty = false;
-		CCarCtrl::NumFiretrucksOnDuty--;
-	}
+	EndDuty(this);
 	ChangeLawEnforcerState(false);
 
 	gFireManager.StartFire(this, culprit, 0.8f, true);
