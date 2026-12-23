@@ -504,6 +504,19 @@ CCullZones::PickRandomSetForGroup(int32 zone, int32 group, uint16 *set)
 	return true;
 }
 
+static int
+CountMatches(int32 start, int32 size, uint16 *set)
+{
+	int n = 0;
+	for (int j = 0; j < size; j++) {
+		for (int k = 0; k < 3; k++) {
+			if (pTempArrayIndices[start+j] == set[k])
+				n++;
+		}
+	}
+	return n;
+}
+
 bool
 CCullZones::DoWeHaveMoreThanXOccurencesOfSet(int32 count, uint16 *set)
 {
@@ -518,13 +531,7 @@ CCullZones::DoWeHaveMoreThanXOccurencesOfSet(int32 count, uint16 *set)
 			if(size <= 0) continue;
 
 			// check if the set is a subset of the group
-			int n = 0;
-			for (int j = 0; j < size; j++) {
-				for (int k = 0; k < 3; k++) {
-					if (pTempArrayIndices[start+j] == set[k])
-						n++;
-				}
-			}
+			int n = CountMatches(start, size, set);
 			// yes it is
 			if(n == 3){
 				curCount++;
