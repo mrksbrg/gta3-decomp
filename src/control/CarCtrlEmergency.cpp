@@ -45,6 +45,13 @@ GenerateFireTruckFor(CFire* pNearestFire)
 	}
 }
 
+static void
+AllowRemovingModel(int32 vehicleModel, int32 occupantModel)
+{
+	if (CStreaming::HasModelLoaded(vehicleModel))
+		CStreaming::SetModelIsDeletable(occupantModel);
+}
+
 void CCarCtrl::GenerateEmergencyServicesCar(void)
 {
 	if (FindPlayerPed()->m_pWanted->GetWantedLevel() > 3)
@@ -54,8 +61,7 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 		return;
 	if (NumAmbulancesOnDuty == 0){
 		if (gAccidentManager.CountActiveAccidents() < 2){
-			if (CStreaming::HasModelLoaded(MI_AMBULAN))
-				CStreaming::SetModelIsDeletable(MI_MEDIC);
+			AllowRemovingModel(MI_AMBULAN, MI_MEDIC);
 		}else{
 			float distance = 30.0f;
 			CAccident* pNearestAccident = gAccidentManager.FindNearestAccident(FindPlayerCoors(), &distance);
