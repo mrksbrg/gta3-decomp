@@ -85,6 +85,22 @@ bool CBulletInfo::AddBullet(CEntity* pSource, eWeaponType type, CVector vecPosit
 	return true;
 }
 
+static void PlayDeadPedHitAnim(CPed* pPed)
+{
+	if (pPed->GetPedState() == PED_DEAD) {
+		CAnimBlendAssociation* pAnim;
+		if (RpAnimBlendClumpGetFirstAssociation(pPed->GetClump(), ASSOC_FRONTAL))
+			pAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+		else
+			pAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
+		if (pAnim) {
+			pAnim->SetCurrentTime(0.0f);
+			pAnim->flags |= ASSOC_RUNNING;
+			pAnim->flags &= ~ASSOC_FADEOUTWHENDONE;
+		}
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -143,18 +159,7 @@ void CBulletInfo::Update(void)
 						for (int j = 0; j < NUM_PED_BLOOD_PARTICLES; j++)
 							CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point + BLOOD_PARTICLE_OFFSET, vecParticleDirection);
 					}
-					if (pPed->GetPedState() == PED_DEAD) {
-						CAnimBlendAssociation* pAnim;
-						if (RpAnimBlendClumpGetFirstAssociation(pPed->GetClump(), ASSOC_FRONTAL))
-							pAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
-						else
-							pAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
-						if (pAnim) {
-							pAnim->SetCurrentTime(0.0f);
-							pAnim->flags |= ASSOC_RUNNING;
-							pAnim->flags &= ~ASSOC_FADEOUTWHENDONE;
-						}
-					}
+					PlayDeadPedHitAnim(pPed);
 					pBullet->m_bInUse = false;
 #ifdef SQUEEZE_PERFORMANCE
 					bulletInfoInUse--;
