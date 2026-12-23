@@ -34,3 +34,4 @@ mac-032,src/control/Script.cpp,smell nested and complex functions,2026-12-23 22:
 mac-033,src/control/Garages.cpp,smell nested and complex functions,2026-12-23 22:12,8155a748c2,1.095978405538938,3,2026-12-23 22:12,6d8171ef92,1.11,kept
 mac-034,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-23 22:13,ee24a5c372,3.31,3,2026-12-23 22:14,833e36befa,3.41,kept
 mac-035,src/control/Script5.cpp,smell nested and complex functions,2026-12-23 22:14,40108d8ec4,1.73,4,2026-12-23 22:14,a80d6137be,1.73,undone
+mac-036,src/skel/events.cpp,function HandleKeyUp,2026-12-24 00:02,77562b2795,5.27,,,,,open
