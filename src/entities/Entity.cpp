@@ -279,6 +279,14 @@ CEntity::UpdateRpHAnim(void)
 }
 #endif
 
+static bool
+IsMineModel(int32 mi)
+{
+	return mi == MI_NAUTICALMINE ||
+		mi == MI_CARMINE ||
+		mi == MI_BRIEFCASE;
+}
+
 void
 CEntity::PreRender(void)
 {
@@ -303,9 +311,7 @@ CEntity::PreRender(void)
 			CPickups::DoMoneyEffects(this);
 			GetMatrix().UpdateRW();
 			UpdateRwFrame();
-		}else if(GetModelIndex() == MI_NAUTICALMINE ||
-		         GetModelIndex() == MI_CARMINE ||
-		         GetModelIndex() == MI_BRIEFCASE){
+		}else if(IsMineModel(GetModelIndex())){
 			if(((CObject*)this)->bIsPickup){
 				CPickups::DoMineEffects(this);
 				GetMatrix().UpdateRW();

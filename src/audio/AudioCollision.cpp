@@ -8,6 +8,12 @@
 #include "SurfaceTable.h"
 #include "sampman.h"
 
+static bool
+IsTooWeakToHear(float collisionPower, float velocity)
+{
+	return velocity < 0.0016f && collisionPower < 0.01f;
+}
+
 void
 cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower,
                                float velocity)
@@ -17,7 +23,7 @@ cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface
 	CVector v2;
 
 	if(!m_bIsInitialised || m_nCollisionEntity < 0 || m_bIsPaused ||
-	   (velocity < 0.0016f && collisionPower < 0.01f))
+	   IsTooWeakToHear(collisionPower, velocity))
 		return;
 
 	if(entity1->IsBuilding()) {
@@ -171,6 +177,25 @@ static const uint32 gOneShotCol[] = {SFX_COL_TARMAC_1,
                                     SFX_COL_TARMAC_1,
                                     SFX_COL_GATE};
 
+static void
+SetCollisionFrequency(tSound &sample, uint16 surface)
+{
+	switch(surface) {
+	case SURFACE_GLASS: sample.m_nFrequency = 13500; break;
+	case SURFACE_GIRDER: sample.m_nFrequency = 8819; break;
+	case SURFACE_WATER:
+		sample.m_nFrequency =
+		    2 * SampleManager.GetSampleBaseFrequency(sample.m_nSampleIndex);
+		break;
+	case SURFACE_RUBBER: sample.m_nFrequency = 6000; break;
+	case SURFACE_PLASTIC: sample.m_nFrequency = 8000; break;
+	default:
+		sample.m_nFrequency =
+		    SampleManager.GetSampleBaseFrequency(sample.m_nSampleIndex);
+		break;
+	}
+}
+
 void
 cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 {
@@ -239,20 +264,7 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 					break;
 				default: break;
 				}
-				switch(s1) {
-				case SURFACE_GLASS: m_sQueueSample.m_nFrequency = 13500; break;
-				case SURFACE_GIRDER: m_sQueueSample.m_nFrequency = 8819; break;
-				case SURFACE_WATER:
-					m_sQueueSample.m_nFrequency =
-					    2 * SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-					break;
-				case SURFACE_RUBBER: m_sQueueSample.m_nFrequency = 6000; break;
-				case SURFACE_PLASTIC: m_sQueueSample.m_nFrequency = 8000; break;
-				default:
-					m_sQueueSample.m_nFrequency =
-					    SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-					break;
-				}
+				SetCollisionFrequency(m_sQueueSample, s1);
 				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 16);
 				m_sQueueSample.m_nCounter = counter++;
 				if(counter >= 255) counter = 28;
