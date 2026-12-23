@@ -1516,6 +1516,14 @@ IsNodeUsableForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle*
 		!goingAgainstOneWayRoad;
 }
 
+static bool
+IsNodeOpenForCar(CPathNode* pNextPathNode, CPathNode* pPrevPathNode, CVehicle* pVehicle, bool goingAgainstOneWayRoad)
+{
+	return (!pNextPathNode->bDisabled || pPrevPathNode->bDisabled) &&
+		(!pNextPathNode->bBetweenLevels || pPrevPathNode->bBetweenLevels || !pVehicle->AutoPilot.m_bStayInCurrentLevel) &&
+		!goingAgainstOneWayRoad;
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -1573,9 +1581,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 			if (attempt != 0) {
 				if (pVehicle->AutoPilot.m_nNextRouteNode != prevNode) {
 					pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
-					if ((!pNextPathNode->bDisabled || pPrevPathNode->bDisabled) &&
-						(!pNextPathNode->bBetweenLevels || pPrevPathNode->bBetweenLevels || !pVehicle->AutoPilot.m_bStayInCurrentLevel) &&
-						!goingAgainstOneWayRoad)
+					if (IsNodeOpenForCar(pNextPathNode, pPrevPathNode, pVehicle, goingAgainstOneWayRoad))
 						break;
 				}
 			}
