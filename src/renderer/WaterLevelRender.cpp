@@ -194,6 +194,17 @@ WrapTextureOffsets(void)
 		TEXTURE_ADDV = 0.0f;
 }
 
+static void
+AddBirdsInGoodWeather(bool wavesCalculatedThisFrame)
+{
+	CVector cur_pos = TheCamera.GetPosition();
+	
+	if ( IsBirdWeather() && wavesCalculatedThisFrame )
+	{
+		AddBirdsOverWater(cur_pos);
+	}
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -472,12 +483,7 @@ CWaterLevel::RenderWater()
 
 	RenderAndEmptyRenderBuffer();
 	
-	CVector cur_pos = TheCamera.GetPosition();
-	
-	if ( IsBirdWeather() && WavesCalculatedThisFrame )
-	{
-		AddBirdsOverWater(cur_pos);
-	}
+	AddBirdsInGoodWeather(WavesCalculatedThisFrame);
 	
 	DefinedState();
 
