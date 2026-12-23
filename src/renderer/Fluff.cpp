@@ -234,6 +234,15 @@ ShowMovingThing(CMovingThing *self)
 }
 
 // ---------- CMovingThing ----------
+static void
+HideMovingThing(CMovingThing *self)
+{
+	if (self->m_nHidden == 0) {
+		self->RemoveFromList();
+		self->m_nHidden = 1;
+	}
+}
+
 void CMovingThing::Update()
 {
 	m_pEntity->GetMatrix().UpdateRW();
@@ -242,10 +251,7 @@ void CMovingThing::Update()
 	if (SQR(m_pEntity->GetPosition().x - TheCamera.GetPosition().x) + SQR(m_pEntity->GetPosition().y - TheCamera.GetPosition().y) < 40000.0f) {
 		ShowMovingThing(this);
 	} else {
-		if (m_nHidden == 0) {
-			RemoveFromList();
-			m_nHidden = 1;
-		}
+		HideMovingThing(this);
 	}
 }
 
