@@ -456,6 +456,15 @@ InitStreaming()
 	CStreaming::LoadAllRequestedModels(false);
 }
 
+static void
+LoadAnimations()
+{
+	LoadingScreen("Loading the Game", "Load animations", GetRandomSplashScreen());
+	PUSH_MEMID(MEMID_ANIMATION);
+	CAnimManager::LoadAnimFiles();
+	POP_MEMID();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -592,10 +601,7 @@ bool CGame::Initialise(const char* datFile)
 	printf("Streaming uses %zuK of its memory", CStreaming::ms_memoryUsed / 1024); // original modifier was %d
 #endif
 
-	LoadingScreen("Loading the Game", "Load animations", GetRandomSplashScreen());
-	PUSH_MEMID(MEMID_ANIMATION);
-	CAnimManager::LoadAnimFiles();
-	POP_MEMID();
+	LoadAnimations();
 
 	CPed::Initialise();
 	CRouteNode::Initialise();
