@@ -580,6 +580,16 @@ IsSwitchingToMP3Player(cMusicManager *manager)
 		&& ControlsManager.GetIsKeyboardKeyJustDown(rsF9);
 }
 
+static bool
+CanUseRadio(cMusicManager *manager)
+{
+	return FindPlayerPed() != nil
+		&& !FindPlayerPed()->DyingOrDead()
+		&& !CReplay::IsPlayingBack()
+		&& FindPlayerVehicle() != nil
+		&& !manager->UsesPoliceRadio(FindPlayerVehicle());
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -591,11 +601,7 @@ cMusicManager::ServiceGameMode()
 	m_bPlayerInCar = PlayerInCar();
 	m_nPlayingTrack = m_nNextTrack;
 	if (m_bPlayerInCar) {
-		if (FindPlayerPed() != nil
-			&& !FindPlayerPed()->DyingOrDead()
-			&& !CReplay::IsPlayingBack()
-			&& FindPlayerVehicle() != nil
-			&& !UsesPoliceRadio(FindPlayerVehicle())) {
+		if (CanUseRadio(this)) {
 
 				if (CPad::GetPad(0)->ChangeStationJustDown()) {
 					gRetuneCounter = 30;
