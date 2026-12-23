@@ -217,6 +217,13 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 	}
 }
 
+static bool
+IsSprayWeapon(CPlayerPed *player)
+{
+	return player->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || player->GetWeapon()->m_eWeaponType == WEAPONTYPE_COLT45
+		|| player->GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI;
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -245,8 +252,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 		float padHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown);
 		float neededTurn = CGeneral::LimitRadianAngle(padHeading - camOrientation);
 		if (doSmoothSpray) {
-			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || GetWeapon()->m_eWeaponType == WEAPONTYPE_COLT45
-				|| GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI)
+			if (IsSprayWeapon(this))
 				m_fRotationDest = m_fRotationCur - leftRight / 128.0f * (PI / 80.0f) * CTimer::GetTimeStep();
 			else
 				m_fRotationDest = m_fRotationCur - leftRight / 128.0f * (PI / 128.0f) * CTimer::GetTimeStep();
