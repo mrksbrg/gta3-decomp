@@ -259,6 +259,12 @@ struct tCoors {
 // I guess developer was filling this with actual data before running the game
 tCoors NewCoorsForRecordedCars[7];
 
+static bool
+AreBothShocksJustDown(void)
+{
+	return CPad::GetPad(0)->GetLeftShockJustDown() && CPad::GetPad(0)->GetRightShockJustDown();
+}
+
 void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 {
 	switch (Status) {
@@ -278,7 +284,7 @@ void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 			pChaseCars[CurrentCar]->GetMatrix().UpdateRW();
 			pChaseCars[CurrentCar]->UpdateRwFrame();
 		}
-		if (CPad::GetPad(0)->GetLeftShockJustDown() && CPad::GetPad(0)->GetRightShockJustDown()) {
+		if (AreBothShocksJustDown()) {
 			if (!CPad::GetPad(0)->GetRightShockJustDown()) {
 				pChaseCars[CurrentCar]->SetPosition(NewCoorsForRecordedCars[PositionChanges].pos);
 				pChaseCars[CurrentCar]->SetMoveSpeed(0.0f, 0.0f, 0.0f);
