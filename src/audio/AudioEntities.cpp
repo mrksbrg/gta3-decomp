@@ -142,10 +142,16 @@ static Const uint8 OneShotPriority[] = {
 										1, 1, 1, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 										};
 
+static bool
+CanAddEvent(tAudioEntity &entity)
+{
+	return entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS;
+}
+
 static void
 AddAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
 {
-	if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS) {
+	if (CanAddEvent(entity)) {
 		entity.m_awAudioEvent[i] = sound;
 		entity.m_afVolume[i] = vol;
 		entity.m_AudioEvents++;
@@ -161,7 +167,7 @@ InsertAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
 	}
 	entity.m_awAudioEvent[i] = sound;
 	entity.m_afVolume[i] = vol;
-	if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS)
+	if (CanAddEvent(entity))
 		entity.m_AudioEvents++;
 }
 
