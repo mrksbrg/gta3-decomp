@@ -256,6 +256,15 @@ DamageRearBumper(CAutomobile *car, float impulse, float impulseMult, bool &doubl
 	}
 }
 
+static void
+PlayCrackOfWindscreen(CAutomobile *car, uint8 oldStatus, bool &doubleMoney)
+{
+	if(oldStatus != car->Damage.GetPanelStatus(VEHPANEL_WINDSCREEN)){
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_WINDSHIELD_CRACK, 0.0f);
+		doubleMoney = true;
+	}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -403,10 +412,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 				if(Damage.ApplyDamage(COMPONENT_PANEL_WINDSCREEN, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
 					uint8 oldStatus = Damage.GetPanelStatus(VEHPANEL_WINDSCREEN);
 					SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN);
-					if(oldStatus != Damage.GetPanelStatus(VEHPANEL_WINDSCREEN)){
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_WINDSHIELD_CRACK, 0.0f);
-						doubleMoney = true;
-					}
+					PlayCrackOfWindscreen(this, oldStatus, doubleMoney);
 				}
 				break;
 			}
