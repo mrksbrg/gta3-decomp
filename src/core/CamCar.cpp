@@ -476,6 +476,16 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 	return true;
 }
 
+static bool
+IsEntityObscured(bool UseEntityPos, const CVector &EntityPos, const CVector &TempSource, CColPoint &colPoint)
+{
+	CEntity *ent;
+	bool Obscured = true;
+	if(UseEntityPos)
+		Obscured = CWorld::ProcessLineOfSight(EntityPos, TempSource, colPoint, ent, true, false, false, true, false, true, true);
+	return Obscured;
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
@@ -507,8 +517,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 		if(Obscured1){
 			Dist1 = (Target - colPoint.point).Magnitude2D();
 			Fix1 = true;
-			if(UseEntityPos)
-				Obscured1 = CWorld::ProcessLineOfSight(EntityPos, TempSource, colPoint, ent, true, false, false, true, false, true, true);
+			Obscured1 = IsEntityObscured(UseEntityPos, EntityPos, TempSource, colPoint);
 		}else if(m_bFixingBeta){
 			float d = (TempSource - Target).Magnitude();
 			TempSource.x = Target.x - d*Cos(TargetOrientation);
