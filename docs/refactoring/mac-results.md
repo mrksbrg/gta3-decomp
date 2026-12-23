@@ -15,6 +15,9 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 00:00 NOT READY: campaign/mac-04 at 94b2f59c19989022ec245093d71c0bd1f1920a0f passed 91 of 91, but holds the commits to undo above or below this line
+- 2026-12-24 00:00 PASSED: campaign/lap2-04 at d5358aced9 and campaign/mac-04 at 94b2f59c19, merged together with master b8e6ab6d70, 91 of 91
+- 2026-12-23 23:54 FAILED: undo bd9b0431102b7f50022f12903fd61b52f0451a46, refused: not the same code in src/control/Script4.cpp: CRunningScript::ProcessCommands800To899 differs
 - 2026-12-23 22:36 NOT READY: campaign/mac-03 at 7812ee0a21a9b3c35467bde0eed1ecb04815c9a7 passed 91 of 91, but holds the commits to undo above or below this line
 - 2026-12-23 22:32 FAILED: undo 6ca626793a84336dcfc78e19f5089f4bb0881edb, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
 - 2026-12-23 22:32 FAILED: undo ee24a5c37262dad0e4c001e36e238193f5b9a8e1, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
@@ -365,3 +368,8 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `ef383ba174c3382b3f2ebcea468e44102548222d` | refactor(Script3): split src/control/Script3Commands600.cpp, src/control/Script3Commands700.cpp off | identical code | passed |
 | `7812ee0a21a9b3c35467bde0eed1ecb04815c9a7` | refactor(Script4): split src/control/Script4Commands900.cpp, src/control/Script4World.cpp off | identical code | passed |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..7812ee0a21a9b3c35467bde0eed1ecb04815c9a7` | 204 commits | all 91 runs, merged with master only | passed |
+| `bbce179ca147a3293f32390fc49f396f59e15ea2` | refactor(Script5): split src/control/Script5Area.cpp, src/control/Script5Collective.cpp, src/control/Script5Debug.cpp, src/control/Script5Locate.cpp off | identical code | passed |
+| `fec22fad59dc6e126dbc9320a8bf704781b01805` | refactor(Script): split src/control/ScriptCleanup.cpp, src/control/ScriptCommands100.cpp, src/control/ScriptCommands200.cpp off | identical code | passed |
+| `94b2f59c19989022ec245093d71c0bd1f1920a0f` | refactor(Garages): split src/control/GaragesDoors.cpp, src/control/GaragesSave.cpp, src/control/GaragesTest.cpp off | identical code | passed |
+| `bd9b0431102b7f50022f12903fd61b52f0451a46` | refactor(Script4): simplify CRunningScript::ProcessCommands800To899 | text and compiled code | refused: not the same code in src/control/Script4.cpp: CRunningScript::ProcessCommands800To899 differs |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..94b2f59c19989022ec245093d71c0bd1f1920a0f` | 58 commits | all 91 runs, merged with d5358aced9 | passed |
