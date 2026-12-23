@@ -821,6 +821,14 @@ IsSmokeOrDustParticle(tParticleType type)
 }
 #endif
 
+static bool
+IsAtLastTestCoors(CVector const &vecPos, CVector const &LastTestCoors)
+{
+	return vecPos.x == LastTestCoors.x
+	       && vecPos.y == LastTestCoors.y
+	       && vecPos.z == LastTestCoors.z;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -959,10 +967,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		static CVector LastTestCoors;
 		static float LastTestGroundZ;
 		
-		if ( bValidGroundFound 
-			&& vecPos.x == LastTestCoors.x 
-			&& vecPos.y == LastTestCoors.y 
-			&& vecPos.z == LastTestCoors.z )
+		if ( bValidGroundFound && IsAtLastTestCoors(vecPos, LastTestCoors) )
 		{
 			pParticle->m_fZGround = LastTestGroundZ;
 		}
