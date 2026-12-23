@@ -234,6 +234,22 @@ void GraphicsGoBack() {
 	FrontEndMenuManager.m_nDisplayMSAALevel = FrontEndMenuManager.m_nPrefsMSAALevel;
 }
 
+static void
+WrapMSAALevel(void)
+{
+	int i = 0;
+	int maxAA = RwD3D8EngineGetMaxMultiSamplingLevels();
+	while (maxAA != 1) {
+		i++;
+		maxAA >>= 1;
+	}
+
+	if (FrontEndMenuManager.m_nDisplayMSAALevel < 0)
+		FrontEndMenuManager.m_nDisplayMSAALevel = i;
+	else if (FrontEndMenuManager.m_nDisplayMSAALevel > i)
+		FrontEndMenuManager.m_nDisplayMSAALevel = 0;
+}
+
 void MultiSamplingButtonPress(int8 action) {
 	if (action == FEOPTION_ACTION_SELECT) {
 		if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
@@ -246,17 +262,7 @@ void MultiSamplingButtonPress(int8 action) {
 		if (FrontEndMenuManager.m_bGameNotLoaded) {
 			FrontEndMenuManager.m_nDisplayMSAALevel += (action == FEOPTION_ACTION_RIGHT ? 1 : -1);
 
-			int i = 0;
-			int maxAA = RwD3D8EngineGetMaxMultiSamplingLevels();
-			while (maxAA != 1) {
-				i++;
-				maxAA >>= 1;
-			}
-
-			if (FrontEndMenuManager.m_nDisplayMSAALevel < 0)
-				FrontEndMenuManager.m_nDisplayMSAALevel = i;
-			else if (FrontEndMenuManager.m_nDisplayMSAALevel > i)
-				FrontEndMenuManager.m_nDisplayMSAALevel = 0;
+			WrapMSAALevel();
 		}
 	} else if (action == FEOPTION_ACTION_FOCUSLOSS) {
 		if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
