@@ -29,3 +29,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::ReactToPointGun differs
 2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,G,CPed::SetExitTrain,src/peds/PedTrain.cpp,identical,19.44.35230,d06a7ceb3560,
