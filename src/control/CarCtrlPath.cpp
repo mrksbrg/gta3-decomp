@@ -420,10 +420,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 			/* ...although it's always one of those. */
 			if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
 			  IsNotChasingFromFarAway(pVehicle)){
-				if (CGeneral::GetRandomTrueFalse())
-					pVehicle->AutoPilot.m_nNextLane += 1;
-				else
-					pVehicle->AutoPilot.m_nNextLane -= 1;
+				SwitchToRandomLane(pVehicle);
 			}
 		}
 		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
