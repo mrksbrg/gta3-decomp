@@ -210,6 +210,16 @@ FallAwayFromCar(CPed *ped)
 		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_RIGHT, false);
 }
 
+static void
+StartDraggingOut(CPed *ped, CVehicle *veh, CPed *pedToDragOut)
+{
+	if (pedToDragOut) {
+		pedToDragOut->SetBeingDraggedFromCar(veh, ped->m_vehDoor, false);
+		if (pedToDragOut->IsGangMember())
+			pedToDragOut->RegisterThreatWithGangPeds(ped);
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -366,11 +376,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 			}
 		}
 
-		if (pedToDragOut) {
-			pedToDragOut->SetBeingDraggedFromCar(veh, ped->m_vehDoor, false);
-			if (pedToDragOut->IsGangMember())
-				pedToDragOut->RegisterThreatWithGangPeds(ped);
-		}
+		StartDraggingOut(ped, veh, pedToDragOut);
 	}
 
 	if (veh->pDriver && ped) {
