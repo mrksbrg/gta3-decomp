@@ -477,6 +477,39 @@ LeaveCloseList(CParticleObject *pobj)
 	}
 }
 
+static void
+EmitFireballAndSmoke(CParticleObject *pobj)
+{
+	if ( pobj->m_pParticle == NULL )
+	{
+		CVector pos = pobj->GetPosition();
+		CVector vel = pobj->m_vecTarget;
+		float size  = pobj->m_fSize;
+		
+		CVector expvel = 1.2f*vel;
+		float expsize  = 1.2f*size;
+		pobj->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, expvel, NULL, expsize);
+	}
+	else
+	{
+		CVector pos = pobj->GetPosition(); // pobj->m_pParticle->m_vecPosition ?
+		CVector vel = pobj->m_vecTarget;
+		float size  = pobj->m_fSize;
+		
+		CVector veloffset   = 0.35f*vel;
+		CVector fireballvel = vel;
+		
+		for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+		{
+			fireballvel.x += CGeneral::GetRandomNumberInRange(-veloffset.x, veloffset.x);
+			fireballvel.y += CGeneral::GetRandomNumberInRange(-veloffset.y, veloffset.y);
+			fireballvel.z += CGeneral::GetRandomNumberInRange(-veloffset.z, veloffset.z);
+
+			CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, size);
+		}
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -565,35 +598,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_FIREBALL_AND_SMOKE:
 				{
-					if ( this->m_pParticle == NULL )
-					{
-						CVector pos = this->GetPosition();
-						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
-						
-						CVector expvel = 1.2f*vel;
-						float expsize  = 1.2f*size;
-						this->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, expvel, NULL, expsize);
-					}
-					else
-					{
-						CVector pos = this->GetPosition(); // this->m_pParticle->m_vecPosition ?
-						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
-						
-						CVector veloffset   = 0.35f*vel;
-						CVector fireballvel = vel;
-						
-						for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-						{
-							fireballvel.x += CGeneral::GetRandomNumberInRange(-veloffset.x, veloffset.x);
-							fireballvel.y += CGeneral::GetRandomNumberInRange(-veloffset.y, veloffset.y);
-							fireballvel.z += CGeneral::GetRandomNumberInRange(-veloffset.z, veloffset.z);
-
-							CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, size);
-						}
-					}
-					
+					EmitFireballAndSmoke(this);
 					break;
 				}
 				
