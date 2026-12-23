@@ -736,6 +736,24 @@ AddHexagonIndices(void)
 	TempBufferIndicesStored += 4*3;
 }
 
+static int
+FindBrightLightAlpha(int i, CBrightLight *brightLights)
+{
+	int a;
+	if(brightLights[i].m_camDist < BRIGHTLIGHTS_FADE_DIST)
+		a = 255;
+	else
+		a = 255*(1.0f - (brightLights[i].m_camDist-BRIGHTLIGHTS_FADE_DIST)/(BRIGHTLIGHTS_MAX_DIST-BRIGHTLIGHTS_FADE_DIST));
+	// fade car lights down to 31 as they come near
+	if(brightLights[i].m_type >= BRIGHTLIGHT_FRONT_LONG && brightLights[i].m_type <= BRIGHTLIGHT_REAR_TALL){
+		if(brightLights[i].m_camDist < CARLIGHTS_FADE_DIST)
+			a = 31;
+		else if(brightLights[i].m_camDist < CARLIGHTS_MAX_DIST)
+			a = 31 + (255-31)*((brightLights[i].m_camDist-CARLIGHTS_FADE_DIST)/(CARLIGHTS_MAX_DIST-CARLIGHTS_FADE_DIST));
+	}
+	return a;
+}
+
 void
 CBrightLights::Render(void)
 {
@@ -792,17 +810,7 @@ CBrightLights::Render(void)
 			break;
 		}
 
-		if(aBrightLights[i].m_camDist < BRIGHTLIGHTS_FADE_DIST)
-			a = 255;
-		else
-			a = 255*(1.0f - (aBrightLights[i].m_camDist-BRIGHTLIGHTS_FADE_DIST)/(BRIGHTLIGHTS_MAX_DIST-BRIGHTLIGHTS_FADE_DIST));
-		// fade car lights down to 31 as they come near
-		if(aBrightLights[i].m_type >= BRIGHTLIGHT_FRONT_LONG && aBrightLights[i].m_type <= BRIGHTLIGHT_REAR_TALL){
-			if(aBrightLights[i].m_camDist < CARLIGHTS_FADE_DIST)
-				a = 31;
-			else if(aBrightLights[i].m_camDist < CARLIGHTS_MAX_DIST)
-				a = 31 + (255-31)*((aBrightLights[i].m_camDist-CARLIGHTS_FADE_DIST)/(CARLIGHTS_MAX_DIST-CARLIGHTS_FADE_DIST));
-		}
+		a = FindBrightLightAlpha(i, aBrightLights);
 
 		switch(aBrightLights[i].m_type){
 		case BRIGHTLIGHT_TRAFFIC_GREEN:
