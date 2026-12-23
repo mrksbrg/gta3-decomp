@@ -894,6 +894,23 @@ ScrollWithMouseWheel(int shift)
 	}
 }
 
+static void
+ScrollWithArrows(int shift)
+{
+	if(mouseOverEntry == &scrollUpEntry){
+		if(button1justdown){
+			activeMenu = mouseOverEntry->menu;
+			activeMenu->scroll(shift ? -5 : -1);
+		}
+	}
+	if(mouseOverEntry == &scrollDownEntry){
+		if(button1justdown){
+			activeMenu = mouseOverEntry->menu;
+			activeMenu->scroll(shift ? 5 : 1);
+		}
+	}
+}
+
 void
 processInput(void)
 {
@@ -982,18 +999,7 @@ processInput(void)
 
 	ScrollWithMouseWheel(shift);
 
-	if(mouseOverEntry == &scrollUpEntry){
-		if(button1justdown){
-			activeMenu = mouseOverEntry->menu;
-			activeMenu->scroll(shift ? -5 : -1);
-		}
-	}
-	if(mouseOverEntry == &scrollDownEntry){
-		if(button1justdown){
-			activeMenu = mouseOverEntry->menu;
-			activeMenu->scroll(shift ? 5 : 1);
-		}
-	}
+	ScrollWithArrows(shift);
 
 	// Have to call this before processInput below because menu entry can change
 	if((button1justdown || button3justdown) && mouseOverEntry){
