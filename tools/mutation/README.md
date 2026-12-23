@@ -82,7 +82,7 @@ in a row leave no trace. The same command goes on where it stopped. `test_run.py
     python tools/mutation/night.py LIST --collect        # results to tools/mutation/results/
 
 LIST is `win`, `lap1`, `lap2` or `all`: files in order of priority, each finished before the
-next. `plans/2026-12-23/` was made from the game code of c00f8a95 and holds 14,251 mutants
+next. Several lists run one after the other (`cam win hangs`; `cam` and `hangs` are retests). `plans/2026-12-23/` was made from the game code of c00f8a95 and holds 14,251 mutants
 of 85 files; LLVM and the coverage build are not needed. Machine settings come from
 `build/refactoring-machine.json`, as for the refactoring tools. Keep the machine on power and awake.
 
