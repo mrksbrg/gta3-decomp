@@ -111,6 +111,14 @@ HaveCarsBlockedEachOther(CEntity* pOtherEntity, CVehicle* pOtherVehicle, CVehicl
 		CTimer::GetTimeInMilliseconds() - pOtherVehicle->AutoPilot.m_nTimeToStartMission > 15000;
 }
 
+static bool
+MustGiveWayToOncomingCar(CEntity *pOtherEntity, CVehicle *pVehicle, CVehicle *pOtherVehicle)
+{
+	return pOtherEntity != FindPlayerVehicle() &&
+		DotProduct2D(pVehicle->GetForward(), pOtherVehicle->GetForward()) < -0.5f &&
+		pVehicle < pOtherVehicle;
+}
+
 void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pSpeed, float curSpeed)
 {
 	CVector forwardA = pVehicle->GetForward();
@@ -136,9 +144,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 	}
 	if (HaveCarsBlockedEachOther(pOtherEntity, pOtherVehicle, pVehicle, minProximity)){
 		/* If cars are standing for 15 seconds, annoy one of them and make avoid cars. */
-		if (pOtherEntity != FindPlayerVehicle() &&
-		  DotProduct2D(pVehicle->GetForward(), pOtherVehicle->GetForward()) < -0.5f &&
-		  pVehicle < pOtherVehicle){ /* that comparasion though... */
+		if (MustGiveWayToOncomingCar(pOtherEntity, pVehicle, pOtherVehicle)){ /* that comparasion though... */
 			*pSpeed = Max(curSpeed / 5, *pSpeed);
 			if (pVehicle->GetStatus() == STATUS_SIMPLE){
 				pVehicle->SetStatus(STATUS_PHYSICS);
