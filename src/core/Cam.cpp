@@ -722,6 +722,22 @@ CCam::LookBehind(void)
 		LookBehindPed(this, TargetCoors);
 }
 
+static void
+LookLeftFromCar(CCam *cam)
+{
+	cam->LookingLeft = true;
+	RwCameraSetNearClipPlane(Scene.camera, 0.25f);
+	if(((CVehicle*)cam->CamTargetEntity)->IsBoat())
+		cam->Source.z -= 0.5f;
+
+	cam->Up = cam->CamTargetEntity->GetUp();
+	cam->Up.Normalise();
+	cam->Front = cam->CamTargetEntity->GetForward();
+	cam->Front.Normalise();
+	cam->Front = -CrossProduct(cam->Front, cam->Up);
+	cam->Front.Normalise();
+}
+
 void
 CCam::LookLeft(void)
 {
@@ -753,17 +769,7 @@ CCam::LookLeft(void)
 		GetVectorsReadyForRW();
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookingLeft = true;
-		RwCameraSetNearClipPlane(Scene.camera, 0.25f);
-		if(((CVehicle*)CamTargetEntity)->IsBoat())
-			Source.z -= 0.5f;
-
-		Up = CamTargetEntity->GetUp();
-		Up.Normalise();
-		Front = CamTargetEntity->GetForward();
-		Front.Normalise();
-		Front = -CrossProduct(Front, Up);
-		Front.Normalise();
+		LookLeftFromCar(this);
 #ifdef FIX_BUGS
 		// not sure if this is a bug...
 		GetVectorsReadyForRW();
