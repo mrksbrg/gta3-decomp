@@ -53,6 +53,13 @@ PlaceBoat(CBoat *pBoat, CVector &pos)
 	pBoat->SetPosition(pos);
 }
 
+static void
+PlaceOnGroundIfFound(CVector &pos, const CColPoint &cp, bool groundFound)
+{
+	if (groundFound)
+		pos.z = cp.point.z;
+}
+
 void CCarGenerator::DoInternalProcessing()
 {
 	if (CheckForBlockage()) {
@@ -96,8 +103,7 @@ void CCarGenerator::DoInternalProcessing()
 			CEntity* pEntity;
 			groundFound = CWorld::ProcessVerticalLine(CVector(pos.x, pos.y, 1000.0f), -1000.0f,
 				cp, pEntity, true, false, false, false, false, false, nil);
-			if (groundFound)
-				pos.z = cp.point.z;
+			PlaceOnGroundIfFound(pos, cp, groundFound);
 		}
 		if (!groundFound) {
 			debug("CCarGenerator::DoInternalProcessing - can't find ground z for new car x = %f y = %f \n", m_vecPos.x, m_vecPos.y);
