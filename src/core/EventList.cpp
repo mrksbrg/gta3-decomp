@@ -168,10 +168,7 @@ CEventList::RegisterEvent(eEventType type, CVector posn, int32 timeout)
 		gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
 		gaEvent[i].posn = posn;
 		gaEvent[i].entityRef = 0;
-		if(type == EVENT_GUNSHOT)
-			gaEvent[i].state = EVENT_STATE_CLEAR;
-		else
-			gaEvent[i].state = EVENT_STATE_0;
+		SetFirstState(i, type);
 	}
 }
 
