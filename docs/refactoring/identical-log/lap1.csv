@@ -539,3 +539,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,RenderEffects_new,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp: RenderEffectsOfFirstPerson leaves nothing in the object file, so the comparison says nothing about it"
 2026-12-23,,E,LoadingIslandScreen,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,StreamLawEnforcement,src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,StreamLawEnforcement,src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
