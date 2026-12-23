@@ -1468,6 +1468,12 @@ IsOnlyRevving(cVehicleParams &params, CAutomobile *automobile, int16 accelerateS
 	       currentGear < 2 && params.m_fVelocityChange - automobile->m_fVelocityChangeForAudio < 0.01f;
 }
 
+static bool
+HasNoGrip(CAutomobile *automobile, bool8 lostTraction)
+{
+	return automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -1588,7 +1594,7 @@ PlayCruising:
 			}
 		} else {
 			if (IsOnlyRevving(params, automobile, accelerateState, currentGear, lostTraction)) { // here could be used abs
-				if (automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction) {
+				if (HasNoGrip(automobile, lostTraction)) {
 					if (automobile->m_nWheelsOnGround == 0 && automobile->m_nDriveWheelsOnGround > 0 ||
 						(automobile->bIsHandbrakeOn && !bHandbrakeOnLastFrame || lostTraction && !bLostTractionLastFrame) && automobile->m_nWheelsOnGround > 0)
 						automobile->m_fGasPedalAudio *= 0.6f;
@@ -1675,7 +1681,7 @@ PlayCruising:
 				SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 				bAccelSampleStopped = TRUE;
 			}
-			if (automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction)
+			if (HasNoGrip(automobile, lostTraction))
 				gasPedalAudio = automobile->m_fGasPedalAudio;
 			else
 				gasPedalAudio = Min(1.0f, params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity);
