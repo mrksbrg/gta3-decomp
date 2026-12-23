@@ -379,15 +379,6 @@ RaiseWheels(CAutomobile *car)
 	}
 }
 
-static void
-PlayHydraulicResetSound(CAutomobile *car)
-{
-	if(car->m_hydraulicState == 0)
-		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
-	else if(car->m_hydraulicState >= 100)
-		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
-}
-
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -415,7 +406,10 @@ CAutomobile::HydraulicControl(void)
 				m_aSuspensionSpringRatio[i] = 1.0f;
 		}
 
-		PlayHydraulicResetSound(this);
+		if(m_hydraulicState == 0)
+			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
+		else if(m_hydraulicState >= 100)
+			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 
 		if(playerInfo->m_pVehicleEx == this)
 			playerInfo->m_pVehicleEx = nil;
