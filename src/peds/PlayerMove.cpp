@@ -286,6 +286,17 @@ DeleteIdleAnims(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc, CAnimBl
 	delete curSprintAssoc;
 }
 
+static CAnimBlendAssociation*
+StartRunFromSprint(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc)
+{
+	CAnimBlendAssociation *curSprintAssoc;
+
+	curWalkAssoc->blendAmount = 0.0f;
+	curRunAssoc->blendAmount = 1.0f;
+	curSprintAssoc = CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_RUNFAST, 2.0f);
+	return curSprintAssoc;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -388,9 +399,7 @@ CPlayerPed::SetRealMoveAnim(void)
 					BlendRunIntoSprint(curRunAssoc, curSprintAssoc);
 				} else {
 					// Transition between run-sprint
-					curWalkAssoc->blendAmount = 0.0f;
-					curRunAssoc->blendAmount = 1.0f;
-					curSprintAssoc = CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_RUNFAST, 2.0f);
+					curSprintAssoc = StartRunFromSprint(this, curWalkAssoc, curRunAssoc);
 				}
 				UseSprintEnergy();
 			} else {
