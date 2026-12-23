@@ -381,6 +381,23 @@ CAutomobile::dmgDrawCarCollidingParticles(const CVector &pos, float amount)
 			CGeneral::GetRandomNumberInRange(0, 4));
 }
 
+static void
+MoveDamagePosToBonnet(CAutomobile *car, CVector &damagePos)
+{
+	switch(car->Damage.GetDoorStatus(DOOR_BONNET)){
+	case DOOR_STATUS_OK:
+	case DOOR_STATUS_SMASHED:
+		// Bonnet is still there, smoke comes out at the edge
+		damagePos += vecDAMAGE_ENGINE_POS_SMALL;
+		break;
+	case DOOR_STATUS_SWINGING:
+	case DOOR_STATUS_MISSING:
+		// Bonnet is gone, smoke comes out at the engine
+		damagePos += vecDAMAGE_ENGINE_POS_BIG;
+		break;
+	}
+}
+
 void
 CAutomobile::AddDamagedVehicleParticles(void)
 {
@@ -395,18 +412,7 @@ CAutomobile::AddDamagedVehicleParticles(void)
 	CVector direction = 0.5f*m_vecMoveSpeed;
 	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
 
-	switch(Damage.GetDoorStatus(DOOR_BONNET)){
-	case DOOR_STATUS_OK:
-	case DOOR_STATUS_SMASHED:
-		// Bonnet is still there, smoke comes out at the edge
-		damagePos += vecDAMAGE_ENGINE_POS_SMALL;
-		break;
-	case DOOR_STATUS_SWINGING:
-	case DOOR_STATUS_MISSING:
-		// Bonnet is gone, smoke comes out at the engine
-		damagePos += vecDAMAGE_ENGINE_POS_BIG;
-		break;
-	}
+	MoveDamagePosToBonnet(this, damagePos);
 
 	if(GetModelIndex() == MI_BFINJECT)
 		damagePos = CVector(0.3f, -1.5f, -0.1f);
