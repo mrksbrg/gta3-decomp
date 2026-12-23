@@ -399,6 +399,18 @@ SeekRoutePointOverPathNodes(CPed *ped, CVector &bestCoords)
 		ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
 }
 
+static void
+LookAtObjective(CPed *ped, CVector &distWithTarget)
+{
+	distWithTarget = ped->m_vecSeekPosEx - ped->GetPosition();
+	if (ped->m_pedInObjective) {
+		ped->SetLookFlag(ped->m_pedInObjective, true);
+		ped->m_pLookTarget = ped->m_pedInObjective;
+		ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+		ped->TurnBody();
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -452,13 +464,7 @@ CPed::ProcessObjective(void)
 				break;
 			case OBJECTIVE_GUARD_SPOT:
 			{
-				distWithTarget = m_vecSeekPosEx - GetPosition();
-				if (m_pedInObjective) {
-					SetLookFlag(m_pedInObjective, true);
-					m_pLookTarget = m_pedInObjective;
-					m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-					TurnBody();
-				}
+				LookAtObjective(this, distWithTarget);
 				float distWithTargetSc = distWithTarget.Magnitude();
 				if (2.0f * m_distanceToCountSeekDoneEx >= distWithTargetSc) {
 					if (m_pedInObjective) {
