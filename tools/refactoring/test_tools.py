@@ -687,6 +687,19 @@ class Step(unittest.TestCase):
         self.assertEqual(self.go("no mutants", recipe="A", unready=[("src/a.cpp", "C::D", "x")], lines=()), (0, False, True))
         self.assertEqual(self.go("no mutants", recipe="A", unready=[("src/a.cpp", "C::D", "x")]), (1, False, False))
 
+    def test_commit_of_replayed_lines_on_a_mac(self):
+        """No compiler, so no log of a comparison to commit with it."""
+        from unittest import mock
+        import step
+        why = [("src/a.cpp", "A::B", "not in ready-functions.csv")]
+        with mock.patch.object(step.subprocess, "run") as run, mock.patch.object(step.gate, "pending", lambda *a: []):
+            self.assertEqual(self.go("no mutants", unready=why, lines=(), windows=False, args=["--commit"]), (0, False, False))
+            (add, commit) = [c[0][0] for c in run.call_args_list if c[0][0][0] == "git"]
+            self.assertEqual(add[:4], ["git", "add", "--", "src/a.cpp"])
+            self.assertNotIn(None, add)
+            self.assertIn("Evidence: replayed lines", commit[-1])
+            self.assertIn("Replay: pending, sensitive (replayed lines)", commit[-1])
+
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
 
