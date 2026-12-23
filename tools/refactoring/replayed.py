@@ -22,6 +22,8 @@ follow from the lines around them, run by run:
     that both name count
   - the part of a condition behind `&&`, `||` or `?` counts only if it stood on a line of its own
     before, or if it has only `&&` and what depends on it is executed
+  - it also counts, in a helper or a caller, where the same condition stood before the step and
+    the run evaluated all of it, each operand, not just the first; and it is reached now
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
   - a helper is executed when its call is, and the other way around
@@ -50,7 +52,9 @@ OFF = "\x01"
 FEW = 0.25  # of the planted faults noticed: such a function gets a closer look
 
 Line = collections.namedtuple("Line", "file line function runs why text")
-Known = collections.namedtuple("Known", "runs exact")  # exact: no other run executes the line
+# exact: no other run executes the line; every: runs that evaluate all of it, also behind || and &&
+Known = collections.namedtuple("Known", "runs exact every")
+Known.__new__.__defaults__ = (frozenset(),)
 NOTHING = Known(frozenset(), False)
 
 
@@ -243,6 +247,151 @@ def says_nothing(line):
     return bool(DECLARATION.match(line) or re.match(r"(return|break|continue|goto|case|default|else|if|for|while|switch|do|[&|?:})])", line.lstrip("}{ ")))
 
 
+def condition(text):
+    """The condition in a statement (`if(...)`, `return ...;`, `x = ...;`), without spaces and
+    without the objects that members belong to, or "" if it has none that can be compared."""
+    text = re.sub(r"\b\w+(?:\[\w+\])?(?:->|\.)(?=[A-Za-z_])", "", re.sub(r"\bthis\b", "self", text))
+    text = re.sub(r"\s+", " ", text).strip()
+    m = re.match(r"(?:else )?(?:if|while) ?\((.*)\)$|return\b(.*);$|[^=<>!&|?]*[^=<>!&|?+*/%^-]=(?!=)([^;]*);$", text)
+    text = next((g for g in m.groups() if g), "") if m else ""
+    text = re.sub(r" ?([^\w ]) ?", r"\1", text).strip()
+    return canon(text) if SHORT.search(text) and "?" not in text and "\x01" not in text else ""
+
+
+def canon(text):
+    """The condition with only the brackets that matter: `(a||(b||c))&&(d==1)` is `(a||b||c)&&d==1`."""
+    while text.startswith("(") and closes(text, 0) == len(text) - 1:
+        text = text[1:-1]
+    for op in ("||", "&&"):
+        parts, depth, last = [], 0, 0
+        for i, c in enumerate(text):
+            depth += (c in "([{") - (c in ")]}")
+            if not depth and text[i:i + 2] == op:
+                parts.append(text[last:i])
+                last = i + 2
+        if parts:
+            parts = [canon(p) for p in parts + [text[last:]]]
+            return op.join("(%s)" % p if op == "&&" and "||" in level(p) else p for p in parts)
+    if text.startswith("!(") and closes(text, 1) == len(text) - 1:
+        return "!(%s)" % canon(text[2:-1]) if SHORT.search(text) else text
+    return text
+
+
+def closes(text, i):
+    depth = 0
+    for k in range(i, len(text)):
+        depth += (text[k] in "([{") - (text[k] in ")]}")
+        if not depth:
+            return k
+    return -1
+
+
+def level(text):
+    """The operators && and || outside brackets."""
+    out, depth = set(), 0
+    for i, c in enumerate(text):
+        depth += (c in "([{") - (c in ")]}")
+        if not depth and text[i:i + 2] in ("&&", "||"):
+            out.add(text[i:i + 2])
+    return out
+
+
+def part_of(part, whole):
+    """Where the condition `part` stands in `whole`: the number of operands before it, for each
+    place. `b||c` is no condition within `a&&b||c`."""
+    out, i = [], whole.find(part)
+    while i >= 0:
+        left, right = whole[:i], whole[i + len(part):]
+        inside = left.endswith("(") and not re.search(r"\w\($", left) and right.startswith(")")
+        if (not left or left.endswith(("&&", "||")) or inside) and (not right or right.startswith(("&&", "||")) or inside):
+            if inside or "||" not in level(part) or not (left.endswith("&&") or right.startswith("&&")):
+                out.append(len(re.findall(r"&&|\|\|", left)))
+        i = whole.find(part, i + 1)
+    return out
+
+
+def operands(node):
+    """[(first line, last line)] of the operands of && and || in a statement, or None if its
+    condition cannot be compared."""
+    text = condition(node.text)
+    pieces, line, out = re.split(r"&&|\|\|", node.text), node.first, []
+    if not text or len(pieces) != len(re.split(r"&&|\|\|", text)):
+        return None
+    for p in pieces:
+        out.append((line + p[:len(p) - len(p.lstrip())].count("\n"), line + p.rstrip().count("\n")))
+        line += p.count("\n")
+    return out
+
+
+def conditions(functions, state):
+    """[(condition, [runs that evaluated its operand and all else on the operand's lines])]"""
+    out = []
+    for f in functions:
+        try:
+            nodes = list(Parser(f.text, f.start).body().walk())
+        except (Unreadable, ValueError, StopIteration, IndexError):
+            continue
+        for n in nodes:
+            places = operands(n) if n.kind in ("simple", "if", "loop") else None
+            if places:
+                out.append((condition(n.text), [frozenset.intersection(*[frozenset(state.get(l, NOTHING).every) for l in range(a, b + 1)])
+                                                for a, b in places]))
+    return out
+
+
+def filled_in(node, trees, helpers):
+    """The condition of a statement with the conditions of the new helpers in it instead of their
+    calls. -> (text, {operand of `node`: (its first operand in the text, helper or None)})"""
+    text, at, extra = condition(node.text), {}, 0
+    pieces, whole = re.split(r"(&&|\|\|)", re.sub(r"\s+", " ", node.text)), ""
+    for i, p in enumerate(pieces):
+        if i % 2 == 0:
+            at[i // 2] = i // 2 + extra, None
+            for h in helpers:
+                m = re.search(r"(?:\b\w+(?:->|\.|::))*\b%s ?\(" % re.escape(h.split("::")[-1]), p)
+                end = closes(p, m.end() - 1) if m else -1
+                inner = trees[h].parts[0] if h in trees and len(trees[h].parts) == 1 else None
+                inner = condition(inner.text) if inner and inner.kind == "simple" and inner.text.startswith("return") else ""
+                if end > 0 and inner:
+                    p = p[:m.start()] + "(" + inner + ")" + p[end + 1:]
+                    at[i // 2] = i // 2 + extra, h
+                    extra += len(re.findall(r"&&|\|\|", inner))
+                    break
+        whole += p
+    return (condition(whole), at) if extra else (text, at)
+
+
+def entered(node, before, trees, helpers):
+    """({line: runs}, {helper: runs}) for a condition that calls helpers which hold a part of an
+    old condition: what evaluated that part enters the helper."""
+    lines, into, places = {}, {}, operands(node) or [(node.first, node.last)]
+    text, at = filled_in(node, trees, helpers)
+    if not any(h for _, h in at.values()):
+        return {}, {}
+    if len(at) != len(places):
+        return {}, {}
+    size = len(re.split(r"&&|\|\|", text))
+    found = [runs[k:k + size] for whole, runs in before for k in part_of(text, whole)] if text else []
+    for i, (k, h) in at.items() if found else ():
+        runs = frozenset.intersection(*[f[k] for f in found])
+        if h:
+            into[h] = into[h] & runs if h in into else runs
+        for l in range(places[i][0], places[i][1] + 1):
+            lines[l] = lines.get(l, runs) & runs
+    return lines, into
+
+
+def evaluated(node, before):
+    """{line: runs that evaluated every operand on it}, from where the same condition stood before."""
+    places, text, out = operands(node), condition(node.text), {}
+    found = [runs[k:k + len(places)] for whole, runs in before for k in part_of(text, whole)] if places else []
+    for i, (a, b) in enumerate(places if found else ()):
+        runs = frozenset.intersection(*[f[i] for f in found])
+        for l in range(a, b + 1):
+            out[l] = out.get(l, runs) & runs
+    return out
+
+
 def match(old, new, state):
     """{line of `new`: Known}. `old`, `new`: {line: text}; `state`: {line of `old`: Known}. A line
     that stands more often than before says nothing by itself: it may be a copy in another branch."""
@@ -360,10 +509,10 @@ def carry(rel, before, after, state):
     if not changed:
         return out, []
     now = {g.name for g in gs}
-    was = {}
-    for f in fs:
-        if f.name not in now or any(g.name == f.name for g in changed):
-            was.update(code_lines(f))
+    theirs = [f for f in fs if f.name not in now or any(g.name == f.name for g in changed)]
+    was, asked = {}, conditions(theirs, state)
+    for f in theirs:
+        was.update(code_lines(f))
     known, trees, problems, kept, mine = {}, {}, {}, set(), {}
     for g in changed:
         mine.update(code_lines(g))
@@ -393,16 +542,28 @@ def carry(rel, before, after, state):
                 m = re.search(r"\b%s\s*\(" % re.escape(h.split("::")[-1]), n.text)
                 if m:
                     calls[h].append((n, not re.search(r"&&|\|\||\?", n.text[:m.start()]) and n.kind != "loop"))
+    behind = {}  # what is known of conditions that call the helpers
+    for tree in trees.values():
+        for n in tree.walk():
+            if n.kind in ("simple", "if") and helpers:
+                lines, into = entered(n, asked, trees, helpers)
+                behind.update({(id(n), l): r for l, r in lines.items()})
+                for h, r in into.items():
+                    trees[h].runs |= r
     settle(trees, known, calls)
-    by_line = {}
+    by_line, every = {}, {}
     for tree in trees.values():
         for n in tree.walk():
             if n.kind not in ("block", "off"):
-                whole = n.runs
+                whole, full = n.runs, {}
                 if SHORT.search(n.text):  # the head is reached, but is all of it evaluated?
                     whole = n.parts[0].runs if n.kind == "if" and not re.search(r"\|\||\?|!\s*\(", n.text) else set()
+                    if n.kind in ("simple", "if"):
+                        full = {l: n.runs & r for l, r in evaluated(n, asked).items()}
+                        full.update({l: n.runs & behind[id(n), l] for l in range(n.first, n.last + 1) if (id(n), l) in behind})
+                        every.update({l: full.get(l, ()) for l in range(n.first, n.last + 1)})
                 for l in range(n.first, n.last + 1):
-                    here = whole | (known[l].runs if whole is not n.runs and l in known else set())
+                    here = whole | full.get(l, set()) | (known[l].runs if SHORT.search(n.text) and l in known else set())
                     by_line[l] = by_line[l] & here if l in by_line else set(here)
     new = []
     for g in changed:
@@ -412,7 +573,8 @@ def carry(rel, before, after, state):
             else:
                 r = by_line[n] if n in by_line else known.get(n, NOTHING).runs
             r, t = frozenset(r), t.lstrip(OFF)
-            out[n] = Known(r, n in known and known[n].exact and known[n].runs == r)
+            out[n] = Known(r, n in known and known[n].exact and known[n].runs == r,
+                           frozenset(every.get(n, ())) & r if SHORT.search(t) or n in every else r)
             if n not in kept:
                 new.append(Line(rel, n, g.name, r, "" if r else problems.get(g.name, "it is not certain that a run executes it"), t))
     return out, new
@@ -445,7 +607,7 @@ def measured(rel):
     cov, regions = coverage()
     here = {n: n for n in range(1, len(rows) + 1)}
     found = reach.look(rel, source, "\n".join(rows), source, cov.get(rel, {}), regions.get(rel, {}), here)
-    return {l.line: Known(frozenset(l.runs), l.why != "not in this build") for l in found}
+    return {l.line: Known(frozenset(l.runs), l.why != "not in this build", l.every) for l in found}
 
 
 @functools.lru_cache(None)

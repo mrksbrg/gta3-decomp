@@ -552,6 +552,69 @@ class Replayed(unittest.TestCase):
         new = self.OLD.replace("\tone(a);\n\tif(a > 1){\n", "\tif(a > 1){\n\t\tone(a);\n").replace("\t}\n", "\t}else{\n\t\tone(a);\n\t}\n")
         self.assertEqual(self.go(new, {n: "" if n in (6, 7) else "r1" for n in range(1, 11)}).get("one(a);", ""), "")
 
+    COND = "void\nf(CCar *c)\n{\n\tone(c);\n\tif(c->a > 1 || c->b){\n\t\ttwo(c);\n\t}\n}\n"
+    NAMED = ("static bool\nh(CCar *c)\n{\n\treturn c->a > 1 || c->b;\n}\n\n" + COND).replace("if(c->a > 1 || c->b)", "if(h(c))")
+
+    def named(self, every, new=None, old=None, lines=None):
+        import replayed
+        from unittest import mock
+        old = old or self.COND
+        reached = {n: "r1 r2" for n in range(1, old.count("\n") + 1)}
+        reached.update(lines or {})
+        known = {n: replayed.Known(frozenset(r.split()), True, frozenset(every.get(n, r).split())) for n, r in reached.items()}
+        out, new = replayed.carry("a.cpp", old, new or self.NAMED, known)
+        self.out = {n: k for n, k in out.items()}
+        return {l.text: " ".join(sorted(l.runs)) for l in new}
+
+    def test_named_condition(self):
+        """A helper that only returns a condition: executed where the runs evaluated every operand."""
+        self.assertEqual(self.named({5: "r1"})["return c->a > 1 || c->b;"], "r1")
+        self.assertEqual(self.named({5: "r1"})["if(h(c)){"], "r1 r2")
+        # the first operand does not stand for the second, which no run evaluates
+        self.assertEqual(self.named({5: ""})["return c->a > 1 || c->b;"], "")
+        # nor does a condition that no run reaches
+        self.assertEqual(self.named({}, lines={n: "" for n in range(1, 9)})["return c->a > 1 || c->b;"], "")
+        # another condition than before
+        self.assertEqual(self.named({}, self.NAMED.replace("return c->a > 1 || c->b;", "return c->a > 1 || c->x;"))["return c->a > 1 || c->x;"], "")
+        # the next step knows it too
+        self.named({5: "r1"})
+        self.assertEqual(self.out[4].every, {"r1"})
+
+    def test_named_condition_of_several_lines(self):
+        old = self.COND.replace(" || c->b){", " ||\n\t   c->b){")
+        new = self.NAMED.replace(" || c->b;", " ||\n\t       c->b;")
+        got = self.named({}, new, old, {6: "", 7: "r1"})  # no run gets to the second line
+        self.assertEqual((got["return c->a > 1 ||"], got["c->b;"]), ("r1 r2", ""))
+        got = self.named({}, new, old, {6: "r2", 7: "r1"})
+        self.assertEqual((got["return c->a > 1 ||"], got["c->b;"]), ("r1 r2", "r2"))
+        self.assertEqual(self.named({}, None, old, {6: "", 7: "r1"})["return c->a > 1 || c->b;"], "")  # joined into one line
+
+    def test_part_of_a_condition(self):
+        from replayed import condition, part_of
+        self.assertEqual(condition("return (veh->a  > 1 ||\n\t this->b );"), condition("if( a > 1 || b )"))
+        self.assertEqual(condition("x = y;") + condition("return a ? b || c : d;") + condition("for(;a && b;)"), "")
+        for part, whole, yes in (("b||c", "a&&(b||c)", 1), ("b||c", "a&&b||c", 0), ("b&&c", "a||b&&c", 1), ("b||c", "a||b||c", 1),
+                                 ("a||b", "!(a||b)", 1), ("a||b", "f(a||b)", 0), ("a||b", "xa||b", 0), ("a||b", "a||b&&c", 0), ("a||b", "a||b.c", 0)):
+            self.assertEqual(bool(part_of(part, whole)), bool(yes), (part, whole))
+
+    def test_end_of_a_long_condition(self):
+        """The helper holds the end of it: its own lines count, not the first one's."""
+        old = self.COND.replace("if(c->a > 1 || c->b){", "if(c->x &&\n\t   (c->a > 1 || c->b) &&\n\t   c->y){")
+        new = self.NAMED.replace("if(h(c))", "if(c->x &&\n\t   h(c) &&\n\t   c->y)")
+        got = self.named({}, new, old, {6: "r1", 7: "", 8: ""})
+        self.assertEqual((got["return c->a > 1 || c->b;"], got["h(c) &&"]), ("r1", "r1"))
+        got = self.named({}, new, old, {6: "", 7: "", 8: ""})  # no run gets past the first line
+        self.assertEqual((got["return c->a > 1 || c->b;"], got["h(c) &&"], got["static bool"]), ("", "", ""))
+        # not the condition it was: nothing follows for the helper
+        got = self.named({}, new.replace("c->x &&", "c->z &&"), old, {6: "r1", 7: "", 8: ""})
+        self.assertEqual(got["return c->a > 1 || c->b;"], "")
+
+    def test_brackets_that_matter(self):
+        from replayed import canon
+        self.assertEqual(canon("((a||(b||c))&&(d==1))"), "(a||b||c)&&d==1")
+        self.assertEqual(canon("(a&&b)||c"), "a&&b||c")
+        self.assertEqual(canon("!((a)||(b&&(c)))"), "!(a||b&&c)")
+
     def test_switched_off_and_unreadable_code(self):
         new = self.OLD.replace("\t\ttwo(a);\n", "#ifdef X\n\t\ttwo(a, 1);\n#endif\n")
         self.assertEqual(self.go(new)["two(a, 1);"], "")
