@@ -2315,40 +2315,42 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 		for(i = 0; i < 4; i++)
 			m_aSuspensionSpringRatio[i] = prevRatios[i];
 	}else{
-		for(i = 0; i < 4; i++)
-			if(m_aSuspensionSpringRatio[i] < 1.0f && m_aSuspensionSpringRatio[i] < prevRatios[i]){
-				numWheelCollisions++;
+		for(i = 0; i < 4; i++){
+			if(!(m_aSuspensionSpringRatio[i] < 1.0f && m_aSuspensionSpringRatio[i] < prevRatios[i]))
+				continue;
 
-				// wheel is touching a physical
-				if(ent->IsVehicle() || ent->IsObject()){
-					CPhysical *phys = (CPhysical*)ent;
+			numWheelCollisions++;
 
-					m_aGroundPhysical[i] = phys;
-					phys->RegisterReference((CEntity**)&m_aGroundPhysical[i]);
-					m_aGroundOffset[i] = m_aWheelColPoints[i].point - phys->GetPosition();
+			// wheel is touching a physical
+			if(ent->IsVehicle() || ent->IsObject()){
+				CPhysical *phys = (CPhysical*)ent;
 
-					if(phys->GetModelIndex() == MI_BODYCAST && GetStatus() == STATUS_PLAYER){
-						// damage body cast
-						float speed = m_vecMoveSpeed.MagnitudeSqr();
-						if(speed > 0.1f){
-							CObject::nBodyCastHealth -= 0.1f*m_fMass*speed;
-							DMAudio.PlayOneShot(m_audioEntityId, SOUND_PED_BODYCAST_HIT, 0.0f);
-						}
+				m_aGroundPhysical[i] = phys;
+				phys->RegisterReference((CEntity**)&m_aGroundPhysical[i]);
+				m_aGroundOffset[i] = m_aWheelColPoints[i].point - phys->GetPosition();
 
-						// move body cast
-						if(phys->GetIsStatic()){
-							phys->SetIsStatic(false);
-							phys->m_nStaticFrames = 0;
-							phys->ApplyMoveForce(m_vecMoveSpeed / Sqrt(speed));
-							phys->AddToMovingList();
-						}
+				if(phys->GetModelIndex() == MI_BODYCAST && GetStatus() == STATUS_PLAYER){
+					// damage body cast
+					float speed = m_vecMoveSpeed.MagnitudeSqr();
+					if(speed > 0.1f){
+						CObject::nBodyCastHealth -= 0.1f*m_fMass*speed;
+						DMAudio.PlayOneShot(m_audioEntityId, SOUND_PED_BODYCAST_HIT, 0.0f);
+					}
+
+					// move body cast
+					if(phys->GetIsStatic()){
+						phys->SetIsStatic(false);
+						phys->m_nStaticFrames = 0;
+						phys->ApplyMoveForce(m_vecMoveSpeed / Sqrt(speed));
+						phys->AddToMovingList();
 					}
 				}
-
-				m_nSurfaceTouched = m_aWheelColPoints[i].surfaceB;
-				if(ent->IsBuilding())
-					m_pCurGroundEntity = ent;
 			}
+
+			m_nSurfaceTouched = m_aWheelColPoints[i].surfaceB;
+			if(ent->IsBuilding())
+				m_pCurGroundEntity = ent;
+		}
 	}
 
 	if(numCollisions > 0 || numWheelCollisions > 0){
