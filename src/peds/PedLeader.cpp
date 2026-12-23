@@ -108,6 +108,17 @@ AttackTargetOfLeader(CPed *ped)
 	}
 }
 
+static void
+LeaveLeader(CPed *ped)
+{
+	if (ped->IsPedInControl()) {
+		ped->SetObjective(OBJECTIVE_NONE);
+		ped->SetIdle();
+		ped->SetMoveState(PEDMOVE_STILL);
+	}
+	ped->SetLeader(nil);
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -124,12 +135,7 @@ CPed::UpdateFromLeader(void)
 		leaderDist = m_leader->GetPosition() - GetPosition();
 
 	if (leaderDist.Magnitude() > 30.0f) {
-		if (IsPedInControl()) {
-			SetObjective(OBJECTIVE_NONE);
-			SetIdle();
-			SetMoveState(PEDMOVE_STILL);
-		}
-		SetLeader(nil);
+		LeaveLeader(this);
 		return;
 	}
 
