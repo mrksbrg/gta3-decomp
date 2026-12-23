@@ -128,6 +128,18 @@ SetRotationAtRightDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 	}
 }
 
+static void
+SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	if (vehIsUpsideDown) {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	} else if (veh->bIsBus) {
+		ped->m_fRotationDest = -0.5f * PI + veh->GetForward().Heading();
+	} else {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -160,13 +172,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	if (m_vehDoor == CAR_DOOR_RF || m_vehDoor == CAR_DOOR_RR) {
 		SetRotationAtRightDoor(this, veh, vehIsUpsideDown);
 	} else if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR) {
-		if (vehIsUpsideDown) {
-			m_fRotationDest = veh->GetForward().Heading();
-		} else if (veh->bIsBus) {
-			m_fRotationDest = -0.5f * PI + veh->GetForward().Heading();
-		} else {
-			m_fRotationDest = veh->GetForward().Heading();
-		}
+		SetRotationAtLeftDoor(this, veh, vehIsUpsideDown);
 	} else {
 		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
 
