@@ -914,6 +914,9 @@ class Lanes(unittest.TestCase):
 
         def run_all(exe, runs, cov, tag, changes):
             text = open(os.path.join(tree, "src", "a.cpp")).read()
+            words = os.path.join(tree, "src", "extras", "harness.cpp")
+            if kw.get("words") and not (os.path.exists(words) and "new word" in open(words).read()):
+                text = "BAD"  # the game does not know a word of these runs
             played.append(list(runs))
             return [(r, "FAIL" if "BAD" in text or "L1" in text and "L2" in text and kw.get("together") else "ok", "") for r in runs]
 
@@ -961,6 +964,15 @@ class Lanes(unittest.TestCase):
         self.assertIn(" PASSED: campaign/lap2-01 at %s, " % self.git("rev-parse", bad + "^"), self.results("lap2"))
         self.assertNotIn(self.git("rev-parse", "campaign/lap2-01"), self.results("lap2"))
         self.assertIn("PASSED", self.results("lap1"))
+
+    def test_search_with_runs_newer_than_the_lane(self):
+        """The commits of the lane do not know the new scenario words: they get them for the search."""
+        bad = self.lane("campaign/lap2-01", "one\n\n\n\n\nfine\n", "one\n\n\n\n\nfine too\n", "one\n\n\n\n\nBAD\n", "one\n\n\n\n\nBAD 2\n")[2]
+        self.git("checkout", "-q", "shared")
+        self.write("src/extras/harness.cpp", "new word\n")
+        self.commit("a new word")
+        self.assertEqual(self.combine("campaign/lap2-01", words=True)[0], 1)
+        self.assertIn(" FAILED: undo %s, " % bad, self.results("lap2"))
 
     def test_lanes_that_only_fail_together(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
