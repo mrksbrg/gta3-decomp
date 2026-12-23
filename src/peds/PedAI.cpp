@@ -716,6 +716,15 @@ CPed::RestorePreviousObjective(void)
 	bObjectiveCompleted = false;
 }
 
+static bool
+ShouldLeavePlayerAlone(CPed *ped, CPlayerPed *player)
+{
+	return ped->m_nPedType == PEDTYPE_COP && player->m_pWanted->m_bIgnoredByCops
+		|| player->m_pWanted->m_bIgnoredByEveryone
+		|| ped->m_pedInObjective->bIsInWater
+		|| ped->m_pedInObjective->m_nPedState == PED_ARRESTED;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -958,10 +967,7 @@ CPed::ProcessObjective(void)
 				}
 				if (m_pedInObjective->IsPlayer()) {
 					CPlayerPed *player = FindPlayerPed();
-					if (m_nPedType == PEDTYPE_COP && player->m_pWanted->m_bIgnoredByCops
-						|| player->m_pWanted->m_bIgnoredByEveryone
-						|| m_pedInObjective->bIsInWater
-						|| m_pedInObjective->m_nPedState == PED_ARRESTED) {
+					if (ShouldLeavePlayerAlone(this, player)) {
 
 						if (m_nPedState != PED_ARREST_PLAYER)
 							SetIdle();
