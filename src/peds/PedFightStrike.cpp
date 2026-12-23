@@ -121,6 +121,16 @@ KnockDownWeakPed(CPed *ped, float oldVictimHealth, int direction, CPed *nearPed)
 	}
 }
 
+static void
+TurnDirection(int &direction)
+{
+	if (CGeneral::GetRandomNumber() & 1) {
+		direction++;
+		if (direction > 3)
+			direction -= 4;
+	}
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -208,11 +218,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 
 		// Change direction if we used kick.
 		if (m_curFightMove == FIGHTMOVE_KICK) {
-			if (CGeneral::GetRandomNumber() & 1) {
-				direction++;
-				if (direction > 3)
-					direction -= 4;
-			}
+			TurnDirection(direction);
 		}
 		nearPed->ReactToAttack(this);
 
