@@ -267,6 +267,27 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 		return STREAM_SUCCESS;
 }
 
+static int32
+GetAsyncStatus(CdReadInfo *pChannel)
+{
+	if ( pChannel->bReading )
+		return STREAM_READING;
+	
+	if ( pChannel->nSectorsToRead != 0 )
+		return STREAM_WAITING;
+	
+	if ( pChannel->nStatus != STREAM_NONE )
+	{
+		int32 status = pChannel->nStatus;
+		
+		pChannel->nStatus = STREAM_NONE;
+		
+		return status;
+	}
+	
+	return STREAM_NONE;
+}
+
 int32
 CdStreamGetStatus(int32 channel)
 {
@@ -275,24 +296,7 @@ CdStreamGetStatus(int32 channel)
 	ASSERT( pChannel != nil );
 	
 	if ( _gbCdStreamAsync )
-	{
-		if ( pChannel->bReading )
-			return STREAM_READING;
-		
-		if ( pChannel->nSectorsToRead != 0 )
-			return STREAM_WAITING;
-		
-		if ( pChannel->nStatus != STREAM_NONE )
-		{
-			int32 status = pChannel->nStatus;
-			
-			pChannel->nStatus = STREAM_NONE;
-			
-			return status;
-		}
-		
-		return STREAM_NONE;
-	}
+		return GetAsyncStatus(pChannel);
 	
 	if ( _gbCdStreamOverlapped )
 	{
