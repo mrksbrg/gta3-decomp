@@ -260,6 +260,12 @@ StopAttacking(CPlayerPed *player)
 	}
 }
 
+static bool
+CanUseSelectedWeapon(CPlayerPed *player)
+{
+	return player->m_nSelectedWepSlot == player->m_currentWeapon && player->m_nMoveState != PEDMOVE_SPRINT;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -319,7 +325,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 
 	// Rotate player/arm when shooting. We don't have auto-rotation anymore
 	if (CCamera::m_bUseMouse3rdPerson && CCamera::bFreeCam &&
-		m_nSelectedWepSlot == m_currentWeapon && m_nMoveState != PEDMOVE_SPRINT) {
+		CanUseSelectedWeapon(this)) {
 
 		// Weapons except throwable and melee ones
 		if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) || weaponInfo->IsFlagSet(WEAPONFLAG_1ST_PERSON) || weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS)) {
@@ -386,7 +392,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	}
 #endif
 
-	if (padUsed->GetTarget() && m_nSelectedWepSlot == m_currentWeapon && m_nMoveState != PEDMOVE_SPRINT) {
+	if (padUsed->GetTarget() && CanUseSelectedWeapon(this)) {
 		if (m_pPointGunAt) {
 			// what??
 			if (!m_pPointGunAt
