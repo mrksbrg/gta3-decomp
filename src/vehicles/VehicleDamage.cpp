@@ -107,6 +107,20 @@ BlowUpLater(CVehicle *vehicle, CEntity *damagedBy)
 		damagedBy->RegisterReference((CEntity**)&vehicle->m_pBlowUpEntity);
 }
 
+static void
+ReactToDamage(CVehicle *vehicle, CEntity *damagedBy, float oldHealth, bool bFrightensDriver)
+{
+	if (vehicle->VehicleCreatedBy == RANDOM_VEHICLE &&
+		(DoesDriverFlee(vehicle, bFrightensDriver))) {
+		FleeIfDriving(vehicle);
+	}
+	if (oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && vehicle->m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE) {
+		if (vehicle->IsCar()) {
+			SetEngineOnFire(vehicle, damagedBy);
+		}
+	}
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -164,15 +178,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		float oldHealth = m_fHealth;
 		if (m_fHealth > damage) {
 			m_fHealth -= damage;
-			if (VehicleCreatedBy == RANDOM_VEHICLE &&
-				(DoesDriverFlee(this, bFrightensDriver))) {
-				FleeIfDriving(this);
-			}
-			if (oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE) {
-				if (IsCar()) {
-					SetEngineOnFire(this, damagedBy);
-				}
-			}
+			ReactToDamage(this, damagedBy, oldHealth, bFrightensDriver);
 		}
 		else {
 			m_fHealth = 0.0f;
