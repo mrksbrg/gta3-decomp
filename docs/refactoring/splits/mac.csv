@@ -1,0 +1,5 @@
+new_file,original,before
+src/renderer/ShadowsCast.cpp,src/renderer/Shadows.cpp,2d458a4be3
+src/renderer/ShadowsEntity.cpp,src/renderer/Shadows.cpp,2d458a4be3
+src/renderer/ShadowsPermanent.cpp,src/renderer/Shadows.cpp,2d458a4be3
+src/renderer/ShadowsStatic.cpp,src/renderer/Shadows.cpp,2d458a4be3
