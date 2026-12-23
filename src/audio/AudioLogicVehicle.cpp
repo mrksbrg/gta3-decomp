@@ -337,6 +337,33 @@ Const static bool8 HornPattern[8][44] = {
      FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE,  TRUE,  TRUE, TRUE, TRUE, TRUE, TRUE, TRUE,  TRUE,  TRUE,  TRUE, FALSE, FALSE, FALSE, FALSE, FALSE},
 };
 
+static void
+ProcessFullSizeCar(cAudioManager *audio, cVehicleParams &params)
+{
+	if (!audio->ProcessVehicleRoadNoise(params))
+		return;
+	if (params.m_nIndex == DODO) {
+		if (CWeather::WetRoads > 0.0f)
+			audio->ProcessWetRoadNoise(params);
+		audio->ProcessVehicleSkidding(params);
+	} else {
+		audio->ProcessReverseGear(params);
+		if (CWeather::WetRoads > 0.0f)
+			audio->ProcessWetRoadNoise(params);
+		audio->ProcessVehicleSkidding(params);
+		audio->ProcessVehicleHorn(params);
+		audio->ProcessVehicleSirenOrAlarm(params);
+		if (audio->UsesReverseWarning(params.m_nIndex))
+			audio->ProcessVehicleReverseWarning(params);
+		if (audio->HasAirBrakes(params.m_nIndex))
+			audio->ProcessAirBrakes(params);
+	}
+	audio->ProcessCarBombTick(params);
+	audio->ProcessVehicleEngine(params);
+	audio->ProcessEngineDamage(params);
+	audio->ProcessVehicleDoors(params);
+}
+
 void
 cAudioManager::ProcessVehicle(CVehicle *veh)
 {
@@ -355,43 +382,10 @@ cAudioManager::ProcessVehicle(CVehicle *veh)
 	switch (params.m_pVehicle->m_vehType) {
 	case VEHICLE_TYPE_CAR:
 		UpdateGasPedalAudio((CAutomobile *)veh);
-		if (params.m_nIndex == RCBANDIT) {
+		if (params.m_nIndex == RCBANDIT)
 			ProcessModelCarEngine(params);
-			ProcessVehicleOneShots(params);
-			((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
-			break;
-		}
-		if (params.m_nIndex == DODO) {
-			if (!ProcessVehicleRoadNoise(params)) {
-				ProcessVehicleOneShots(params);
-				((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
-				break;
-			}
-			if (CWeather::WetRoads > 0.0f)
-				ProcessWetRoadNoise(params);
-			ProcessVehicleSkidding(params);
-		} else {
-			if (!ProcessVehicleRoadNoise(params)) {
-				ProcessVehicleOneShots(params);
-				((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
-				break;
-			}
-			ProcessReverseGear(params);
-			if (CWeather::WetRoads > 0.0f)
-				ProcessWetRoadNoise(params);
-			ProcessVehicleSkidding(params);
-			ProcessVehicleHorn(params);
-			ProcessVehicleSirenOrAlarm(params);
-			if (UsesReverseWarning(params.m_nIndex))
-				ProcessVehicleReverseWarning(params);
-			if (HasAirBrakes(params.m_nIndex))
-				ProcessAirBrakes(params);
-		}
-		ProcessCarBombTick(params);
-		ProcessVehicleEngine(params);
-		ProcessEngineDamage(params);
-		ProcessVehicleDoors(params);
-
+		else
+			ProcessFullSizeCar(this, params);
 		ProcessVehicleOneShots(params);
 		((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
 		break;
