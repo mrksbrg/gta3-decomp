@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 19:53 PASSED: campaign/mac-02 at 3a2e6e0eaf852afb136976fb834b74defda8cac2, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
 - 2026-12-23 19:48 PASSED: campaign/mac-03 at a5239741b23b71c92005b3f25c35f8569eb3e0b4, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
 - 2026-12-23 19:18 NOT READY: campaign/mac-02 at df99d89b9e1b349ac7d8a8cac9b4600fae31120a passed 78 of 78, but holds the commits to undo above or below this line
 - 2026-12-23 19:15 FAILED: undo 2838af2e0a0f6dc2350fb2fd52dd8dcdbd9146a4, refused: not the same code in src/extras/postfx.cpp: CPostFX::Render differs; CPostFX::Render is gone; RenderOverlay is new
@@ -203,3 +204,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `b08e4fabc34d94efb89a5c9aa92ad548e58f15bc` | refactor(WaterLevel): split src/renderer/WaterLevelRender.cpp, src/renderer/WaterLevelWaves.cpp off | identical code | passed |
 | `a5239741b23b71c92005b3f25c35f8569eb3e0b4` | refactor(Renderer): split src/renderer/RendererEntity.cpp, src/renderer/RendererSector.cpp off | identical code | passed |
 | `c0761f5546c6c6e2206903ef2f505bfcad49765f..a5239741b23b71c92005b3f25c35f8569eb3e0b4` | 243 commits | all 78 runs, merged with 4cebad262a | passed |
+| `879289ce76111240fb71919ebe0537feaccb8375..3a2e6e0eaf852afb136976fb834b74defda8cac2` | 239 commits | all 78 runs, merged with e048a2887a | passed |
