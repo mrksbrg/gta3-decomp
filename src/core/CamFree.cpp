@@ -161,6 +161,23 @@ HasDetonatorOrBat(CCam *cam)
 		((CPed*)cam->CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT;
 }
 
+static void
+PlaceCamBehindPed(CCam *cam, const float BaseOffset, float CamDist, CVector &TargetCoors)
+{
+	if(TheCamera.m_bUseTransitionBeta)
+		cam->Beta = CGeneral::GetATanOfXY(-Cos(cam->m_fTransitionBeta), -Sin(cam->m_fTransitionBeta));
+
+	cam->Front = CVector(Cos(cam->Alpha) * Cos(cam->Beta), Cos(cam->Alpha) * Sin(cam->Beta), Sin(cam->Alpha));
+	cam->Source = TargetCoors - cam->Front*CamDist;
+	TargetCoors.z -= BaseOffset;	// now get back to the real target coors again
+
+	cam->m_cvecTargetCoorsForFudgeInter = TargetCoors;
+
+
+	cam->Front = TargetCoors - cam->Source;
+	cam->Front.Normalise();
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -207,18 +224,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	UpdateAlphaAndRotation(this, BetaDiff, Shooting, TargetOrientation);
 
 
-	if(TheCamera.m_bUseTransitionBeta)
-		Beta = CGeneral::GetATanOfXY(-Cos(m_fTransitionBeta), -Sin(m_fTransitionBeta));
-
-	Front = CVector(Cos(Alpha) * Cos(Beta), Cos(Alpha) * Sin(Beta), Sin(Alpha));
-	Source = TargetCoors - Front*CamDist;
-	TargetCoors.z -= BaseOffset;	// now get back to the real target coors again
-
-	m_cvecTargetCoorsForFudgeInter = TargetCoors;
-
-
-	Front = TargetCoors - Source;
-	Front.Normalise();
+	PlaceCamBehindPed(this, BaseOffset, CamDist, TargetCoors);
 
 
 

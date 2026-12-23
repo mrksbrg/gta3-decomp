@@ -381,3 +381,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,G,CCullZones::DoWeHaveMoreThanXOccurencesOfSet,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,G,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,G,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCam::Process_FollowPed_Rotation,src/core/CamFree.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamFree.cpp: CCam::Process_FollowPed_Rotation differs
