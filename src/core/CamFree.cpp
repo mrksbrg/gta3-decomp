@@ -259,6 +259,38 @@ IsCarDrivingSteadily(CVehicle *car, bool isCar)
 	return isCar && ((CAutomobile*)car)->m_nWheelsOnGround > 1 && Abs(DotProduct(car->m_vecTurnSpeed, car->GetForward())) < 0.05f;
 }
 
+static bool
+IsCamAboveCar(CCam *cam, CVehicle *car)
+{
+	CVector left = CrossProduct(car->GetForward(), CVector(0.0f, 0.0f, 1.0f));
+	left.Normalise();
+	CVector up = CrossProduct(left, car->GetForward());
+	up.Normalise();
+	float lookingUp = DotProduct(up, cam->Front);
+	return lookingUp > 0.0f;
+}
+
+static float
+FindMaxAlphaAboveCar(CCam *cam, CVehicle *car, const CVector &TargetCoors, bool isCar)
+{
+	CColModel* carCol = (CColModel*)car->GetColModel();
+	float v88 = Asin(Abs(Sin(cam->Beta - (car->GetForward().Heading() - HALFPI))));
+	float v200;
+	if (v88 <= Atan2(carCol->boundingBox.max.x, -carCol->boundingBox.min.y)) {
+		v200 = (1.5f - carCol->boundingBox.min.y) / Cos(v88);
+	} else {
+		float a6g = 1.2f + carCol->boundingBox.max.x;
+		v200 = a6g / Cos(Max(0.0f, HALFPI - v88));
+	}
+	float maxAlphaAllowed = Cos(cam->Beta - (car->GetForward().Heading() - HALFPI)) * Atan2(car->GetForward().z, car->GetForward().Magnitude2D())
+		+ Atan2(TargetCoors.z - car->GetPosition().z + car->GetHeightAboveRoad(), v200 * 1.2f);
+
+	if (IsCarDrivingSteadily(car, isCar)) {
+		maxAlphaAllowed += Cos(cam->Beta - (car->GetForward().Heading() - HALFPI) + HALFPI) * Atan2(car->GetRight().z, car->GetRight().Magnitude2D());
+	}
+	return maxAlphaAllowed;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -495,26 +527,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			// if (!isBike || GetMysteriousWheelRelatedThingBike(car) > 3)
 				// if (!isHeli && (!isPlane || car->GetWheelsOnGround())) {
 
-					CVector left = CrossProduct(car->GetForward(), CVector(0.0f, 0.0f, 1.0f));
-					left.Normalise();
-					CVector up = CrossProduct(left, car->GetForward());
-					up.Normalise();
-					float lookingUp = DotProduct(up, Front);
-					if (lookingUp > 0.0f) {
-						float v88 = Asin(Abs(Sin(Beta - (car->GetForward().Heading() - HALFPI))));
-						float v200;
-						if (v88 <= Atan2(carCol->boundingBox.max.x, -carCol->boundingBox.min.y)) {
-							v200 = (1.5f - carCol->boundingBox.min.y) / Cos(v88);
-						} else {
-							float a6g = 1.2f + carCol->boundingBox.max.x;
-							v200 = a6g / Cos(Max(0.0f, HALFPI - v88));
-						}
-						maxAlphaAllowed = Cos(Beta - (car->GetForward().Heading() - HALFPI)) * Atan2(car->GetForward().z, car->GetForward().Magnitude2D())
-							+ Atan2(TargetCoors.z - car->GetPosition().z + car->GetHeightAboveRoad(), v200 * 1.2f);
-
-						if (IsCarDrivingSteadily(car, isCar)) {
-							maxAlphaAllowed += Cos(Beta - (car->GetForward().Heading() - HALFPI) + HALFPI) * Atan2(car->GetRight().z, car->GetRight().Magnitude2D());
-						}
+					if (IsCamAboveCar(this, car)) {
+						maxAlphaAllowed = FindMaxAlphaAboveCar(this, car, TargetCoors, isCar);
 					}
 				}
 
