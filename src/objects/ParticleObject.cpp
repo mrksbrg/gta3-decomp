@@ -611,6 +611,22 @@ FreeWhenTimeIsUp(CParticleObject *self)
 	}
 }
 
+static void
+AddParticleWithRandomVelocity(CParticleObject *self, CVector &vel)
+{
+	if ( vel.x != 0.0f )
+		vel.x += CGeneral::GetRandomNumberInRange(-self->m_fRandVal, self->m_fRandVal);
+
+	if ( vel.y != 0.0f )
+		vel.y += CGeneral::GetRandomNumberInRange(-self->m_fRandVal, self->m_fRandVal);
+
+	if ( vel.z != 0.0f )
+		vel.z += CGeneral::GetRandomNumberInRange(-self->m_fRandVal, self->m_fRandVal);
+
+	CParticle::AddParticle(self->m_ParticleType, self->GetPosition(), vel, NULL,
+		self->m_fSize, self->m_Color);
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -1110,17 +1126,7 @@ void CParticleObject::UpdateClose(void)
 						{
 							CVector vel = this->m_vecTarget;
 							
-							if ( vel.x != 0.0f )
-								vel.x += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-							
-							if ( vel.y != 0.0f )
-								vel.y += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-							
-							if ( vel.z != 0.0f )
-								vel.z += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-							
-							CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), vel, NULL,
-								this->m_fSize, this->m_Color);
+							AddParticleWithRandomVelocity(this, vel);
 						}
 					}
 					else
