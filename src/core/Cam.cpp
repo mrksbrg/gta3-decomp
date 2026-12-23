@@ -1489,6 +1489,15 @@ int16 nFadeControlThreshhold = 45;
 float fDefaultAlphaOrient = -0.22f;
 
 #ifdef GTA_PC_CONTROLS
+static bool
+IsPlayingPumpOrThrowAnim(CEntity *entity)
+{
+	return RpAnimBlendClumpGetAssociation(entity->GetClump(), ANIM_STD_WEAPON_PUMP) ||
+	   RpAnimBlendClumpGetAssociation(entity->GetClump(), ANIM_STD_WEAPON_THROW) ||
+	   RpAnimBlendClumpGetAssociation(entity->GetClump(), ANIM_STD_THROW_UNDER) ||
+	   RpAnimBlendClumpGetAssociation(entity->GetClump(), ANIM_STD_START_THROW);
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1645,10 +1654,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 
 	if(CamTargetEntity->m_rwObject){
 		// what's going on here?
-		if(RpAnimBlendClumpGetAssociation(CamTargetEntity->GetClump(), ANIM_STD_WEAPON_PUMP) ||
-		   RpAnimBlendClumpGetAssociation(CamTargetEntity->GetClump(), ANIM_STD_WEAPON_THROW) ||
-		   RpAnimBlendClumpGetAssociation(CamTargetEntity->GetClump(), ANIM_STD_THROW_UNDER) ||
-		   RpAnimBlendClumpGetAssociation(CamTargetEntity->GetClump(), ANIM_STD_START_THROW)){
+		if(IsPlayingPumpOrThrowAnim(CamTargetEntity)){
 			CPed *player = FindPlayerPed();
 			float PlayerDist = (Source - player->GetPosition()).Magnitude();
 			if(PlayerDist < 2.75f)
