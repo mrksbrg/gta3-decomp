@@ -23,8 +23,10 @@ A task is one file, e.g. `G004`. In this order:
    `--series <id>`: its steps are judged on Code Health together, when it is closed.
 5. Repeat until the file is at 10.00 or no recipe applies.
 
-The target is 10.00. If a file stops short of it, say which smell remains and why no
-recipe removes it: that is how the playbook grows. New recipes start as a proposal
+The target is 10.00 for every file. Below it a file is never finished, only paused: say for
+each function that still has a smell which one it is and why it is closed (too little tested,
+several random numbers in one expression, or no recipe removes it). That is how the playbook
+grows. The checks of behaviour stay the same, however close a file is. New recipes start as a proposal
 (`docs/refactoring/README.md`, *Working in parallel*).
 
 ## Rules
@@ -32,9 +34,10 @@ recipe removes it: that is how the playbook grows. New recipes start as a propos
 - One recipe, one function, one commit, always through `step.py`. Never commit around a
   failed check, edit a check to pass, or use `git stash` (worktrees share it).
 - Change only files your lane owns in `docs/refactoring/backlog.csv`.
-- Only functions in `docs/refactoring/ready-functions.csv` may be refactored for now. A helper
-  extracted during the campaign from a ready function counts as ready itself, unless it is
-  mostly lines the replays do not reach.
+- Functions in `docs/refactoring/ready-functions.csv` are protected by tests: the usual checks
+  decide. Any other function of your files may be changed too, but only if the compiled code
+  stays exactly the same; `step.py` finds that out by itself (playbook, *Identical code*). A
+  helper extracted from a ready function counts as ready if mutants were killed on its lines.
 - Do not read the playbooks of the 3SX, ImageMagick or Jellyfin campaigns.
 - Follow `CODING_STYLE.md` and the style of the file: tabs, return type on its own line.
 - Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/harness.*`) alone.
