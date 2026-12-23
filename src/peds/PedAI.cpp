@@ -725,6 +725,13 @@ ShouldLeavePlayerAlone(CPed *ped, CPlayerPed *player)
 		|| ped->m_pedInObjective->m_nPedState == PED_ARRESTED;
 }
 
+static bool
+ShouldFleeFromPlayersCops(CPed *ped)
+{
+	return ped->m_pedInObjective->IsPlayer() && ped->m_nPedType != PEDTYPE_COP
+		&& ped->CharCreatedBy != MISSION_CHAR && FindPlayerPed()->m_pWanted->m_CurrentCops;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -992,8 +999,7 @@ CPed::ProcessObjective(void)
 				if (m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds() && maxDistToKeep < 2.5f) {
 					maxDistToKeep = 2.5f;
 				}
-				if (m_pedInObjective->IsPlayer() && m_nPedType != PEDTYPE_COP
-					&& CharCreatedBy != MISSION_CHAR && FindPlayerPed()->m_pWanted->m_CurrentCops) {
+				if (ShouldFleeFromPlayersCops(this)) {
 					SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
 					break;
 				}
