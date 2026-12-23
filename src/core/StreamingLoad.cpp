@@ -86,6 +86,12 @@ ModelNotLoaded(int32 modelId)
 inline bool TxdNotLoaded(int32 txdId) { return ModelNotLoaded(txdId + STREAM_OFFSET_TXD); }
 
 // Find stream id of next requested file in cdimage
+static bool
+ShouldSkipModel(bool priority, CStreamingInfo *si)
+{
+	return priority && CStreaming::ms_numPriorityRequests != 0 && !si->IsPriority();
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
@@ -105,7 +111,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 		streamId = si - ms_aInfoForModel;
 
 		// only priority requests if there are any
-		if(priority && ms_numPriorityRequests != 0 && !si->IsPriority())
+		if(ShouldSkipModel(priority, si))
 			continue;
 
 		// request Txd if necessary
