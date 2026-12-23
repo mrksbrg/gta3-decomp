@@ -48,6 +48,23 @@ AddPartialBlendAmounts(AnimBlendFrameUpdateData *updateData, float &totalBlendAm
 				totalBlendAmount += (*node)->association->blendAmount;
 }
 
+static void
+ApplyRotationAndTranslation(AnimBlendFrameData *frame, CVector &pos, CQuaternion &rot, RwMatrix *mat)
+{
+	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
+		SetRotation(mat, rot);
+	}
+
+	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
+		mat->pos.x = pos.x;
+		mat->pos.y = pos.y;
+		mat->pos.z = pos.z;
+		mat->pos.x += frame->resetPos.x;
+		mat->pos.y += frame->resetPos.y;
+		mat->pos.z += frame->resetPos.z;
+	}
+}
+
 void
 FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -84,18 +101,7 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 		++*node;
 	}
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		SetRotation(mat, rot);
-	}
-
-	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
-		mat->pos.x = pos.x;
-		mat->pos.y = pos.y;
-		mat->pos.z = pos.z;
-		mat->pos.x += frame->resetPos.x;
-		mat->pos.y += frame->resetPos.y;
-		mat->pos.z += frame->resetPos.z;
-	}
+	ApplyRotationAndTranslation(frame, pos, rot, mat);
 	RwMatrixUpdate(mat);
 }
 
