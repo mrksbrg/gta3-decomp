@@ -337,7 +337,14 @@ char*
 UnicodeToAsciiForMemoryCard(wchar *src)
 {
 	static char aStr[256];
-	return CopyAsOneByteText(aStr, src);
+	int len;
+	for(len = 0; *src != '\0' && len < 256; len++, src++)
+		if(*src < 256)
+			aStr[len] = *src;
+		else
+			aStr[len] = '#';
+	aStr[len] = '\0';
+	return aStr;
 }
 
 void
