@@ -425,22 +425,28 @@ CountCops(CWanted *wanted, bool &orderMessedUp)
 	return currCopNum;
 }
 
+static void
+UpdateLevelOfChaos(CWanted *wanted)
+{
+	if (wanted->m_nWantedLevel > 1) {
+		wanted->m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
+	} else {
+		float radius = 18.0f;
+		CVector playerPos = FindPlayerCoors();
+		if (CWanted::WorkOutPolicePresence(playerPos, radius) == 0) {
+			wanted->m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
+			wanted->m_nChaos = Max(0, wanted->m_nChaos - 1);
+			wanted->UpdateWantedLevel();
+		}
+	}
+	wanted->UpdateCrimesQ();
+}
+
 void
 CWanted::Update(void)
 {
 	if (CTimer::GetTimeInMilliseconds() - m_nLastUpdateTime > 1000) {
-		if (m_nWantedLevel > 1) {
-			m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
-		} else {
-			float radius = 18.0f;
-			CVector playerPos = FindPlayerCoors();
-			if (WorkOutPolicePresence(playerPos, radius) == 0) {
-				m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
-				m_nChaos = Max(0, m_nChaos - 1);
-				UpdateWantedLevel();
-			}
-		}
-		UpdateCrimesQ();
+		UpdateLevelOfChaos(this);
 		bool orderMessedUp = false;
 		int currCopNum = CountCops(this, orderMessedUp);
 		if (currCopNum != m_CurrentCops) {
