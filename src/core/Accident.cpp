@@ -87,6 +87,18 @@ CAccidentManager::Update()
 	}
 }
 
+static bool
+CanHelpVictim(CPed *pVictim)
+{
+	if (!pVictim)
+		return false;
+	if (pVictim->CharCreatedBy == MISSION_CHAR)
+		return false;
+	if (pVictim->m_fHealth != 0.0f)
+		return false;
+	return true;
+}
+
 CAccident*
 CAccidentManager::FindNearestAccident(CVector vecPos, float *pDistance)
 {
@@ -95,11 +107,7 @@ CAccidentManager::FindNearestAccident(CVector vecPos, float *pDistance)
 		float minDistance = 999999;
 		for (int j = 0; j < NUM_ACCIDENTS; j++){
 			CPed* pVictim = m_aAccidents[j].m_pVictim;
-			if (!pVictim)
-				continue;
-			if (pVictim->CharCreatedBy == MISSION_CHAR)
-				continue;
-			if (pVictim->m_fHealth != 0.0f)
+			if (!CanHelpVictim(pVictim))
 				continue;
 			if (m_aAccidents[j].m_nMedicsPerformingCPR != i)
 				continue;
