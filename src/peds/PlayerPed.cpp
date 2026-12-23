@@ -589,6 +589,15 @@ UpdateEvading(CPlayerPed *player)
 		player->m_pEvadingFrom = nil;
 }
 
+static void
+StandStillOrLand(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->m_objective == OBJECTIVE_NONE)
+		player->m_nMoveState = PEDMOVE_STILL;
+	if (player->bIsLanding)
+		player->RunningLand(padUsed);
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -642,10 +651,7 @@ CPlayerPed::ProcessControl(void)
 		}
 		return;
 	}
-	if (m_objective == OBJECTIVE_NONE)
-		m_nMoveState = PEDMOVE_STILL;
-	if (bIsLanding)
-		RunningLand(padUsed);
+	StandStillOrLand(this, padUsed);
 	PlaySoundOfWeaponWithoutZoom(this, padUsed);
 
 	switch (m_nPedState) {
