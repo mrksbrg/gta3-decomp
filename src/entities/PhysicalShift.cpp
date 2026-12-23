@@ -32,6 +32,13 @@ IsRcBanditInvolved(CPhysical *A, CPhysical *B)
 		B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle());
 }
 
+static bool
+CollidesAlready(CPhysical *A, CPhysical *B)
+{
+	return A->IsPed() && ((CPed*)A)->m_pCollidingEntity == B ||
+	               B->IsPed() && ((CPed*)B)->m_pCollidingEntity == A;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -124,8 +131,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				skipShift = true;
 			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
 				skipShift = true;
-			else if(A->IsPed() && ((CPed*)A)->m_pCollidingEntity == B ||
-			        B->IsPed() && ((CPed*)B)->m_pCollidingEntity == A)
+			else if(CollidesAlready(A, B))
 				skipShift = true;
 			else if(IsRcBanditInvolved(A, B))
 				skipShift = true;
