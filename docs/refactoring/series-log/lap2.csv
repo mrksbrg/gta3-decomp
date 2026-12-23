@@ -23,3 +23,4 @@ lap2-021,src/text/Messages.cpp,smell Code Duplication,2026-12-23 17:29,e14b04dca
 lap2-022,src/renderer/Fluff.cpp,function CScrollBar::Update,2026-12-23 17:30,708278dd03,5.18,6,2026-12-23 17:31,8a5d094990,5.41,kept
 lap2-023,src/renderer/Fluff.cpp,function CMovingThings::Update,2026-12-23 17:31,0e4f110be5,5.41,1,2026-12-23 17:31,fd62974e0a,5.41,undone
 lap2-024,src/renderer/Fluff.cpp,function CMovingThings::Render,2026-12-23 17:31,9ae45a509b,5.41,2,2026-12-23 17:31,641df806ad,5.33,undone
+lap2-025,src/extras/debugmenu.cpp,function processInput,2026-12-23 17:32,3454e4caa3,4.93,,,,,open
