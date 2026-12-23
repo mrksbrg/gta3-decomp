@@ -961,36 +961,42 @@ void CSceneEdit::ClearForNewCommand(void)
 	m_bVehicleSelected = false;
 	m_bDrawGotoArrow = false;
 }
+static void
+ChooseActorWithPad(void)
+{
+	if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
+		CPed* pPed;
+		do {
+			if (--CSceneEdit::m_nActor < 0)
+				CSceneEdit::m_nActor = CSceneEdit::NUM_ACTORS_IN_MOVIE - 1;
+			pPed = CSceneEdit::pActors[CSceneEdit::m_nActor];
+		} while (pPed == nil);
+		TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - CSceneEdit::m_vecCamHeading;
+	}
+	else if (CPad::GetPad(1)->GetRightShoulder1JustDown()) {
+		CPed* pPed;
+		do {
+			if (++CSceneEdit::m_nActor == CSceneEdit::NUM_ACTORS_IN_MOVIE)
+				CSceneEdit::m_nActor = 0;
+			pPed = CSceneEdit::pActors[CSceneEdit::m_nActor];
+		} while (pPed == nil);
+		TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - CSceneEdit::m_vecCamHeading;
+	}
+	CSceneEdit::m_vecCurrentPosition = CSceneEdit::pActors[CSceneEdit::m_nActor]->GetPosition();
+	if (CPad::GetPad(1)->GetTriangleJustDown()) {
+		CSceneEdit::m_bActorSelected = true;
+		CSceneEdit::m_bCommandActive = false;
+	}
+	else if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::m_nActor = -1;
+	}
+}
+
 void CSceneEdit::SelectActor(void)
 {
 	m_bActorSelected = false;
 	if (m_nActor != -1) {
-		if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
-			CPed* pPed;
-			do {
-				if (--m_nActor < 0)
-					m_nActor = NUM_ACTORS_IN_MOVIE - 1;
-				pPed = pActors[m_nActor];
-			} while (pPed == nil);
-			TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - m_vecCamHeading;
-		}
-		else if (CPad::GetPad(1)->GetRightShoulder1JustDown()) {
-			CPed* pPed;
-			do {
-				if (++m_nActor == NUM_ACTORS_IN_MOVIE)
-					m_nActor = 0;
-				pPed = pActors[m_nActor];
-			} while (pPed == nil);
-			TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - m_vecCamHeading;
-		}
-		m_vecCurrentPosition = pActors[m_nActor]->GetPosition();
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_bActorSelected = true;
-			m_bCommandActive = false;
-		}
-		else if (CPad::GetPad(1)->GetCircleJustDown()) {
-			m_nActor = -1;
-		}
+		ChooseActorWithPad();
 	}
 	else if (m_nNumActors != 0) {
 		for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
