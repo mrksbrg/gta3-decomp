@@ -1356,6 +1356,13 @@ CPed::WillChat(CPed *stranger)
 	return true;
 }
 
+static bool
+IsNotStrafingPlayer(CPed *ped)
+{
+	return (!TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn() && !TheCamera.Cams[0].Using3rdPersonMouseCam())
+		|| FindPlayerPed() != ped || !ped->CanStrafeOrMouseControl();
+}
+
 void
 CPed::CalculateNewVelocity(void)
 {
@@ -1398,8 +1405,7 @@ CPed::CalculateNewVelocity(void)
 		m_moved = m_moved * (1 / 100.0f);
 	}
 
-	if ((!TheCamera.Cams[TheCamera.ActiveCam].GetWeaponFirstPersonOn() && !TheCamera.Cams[0].Using3rdPersonMouseCam())
-		|| FindPlayerPed() != this || !CanStrafeOrMouseControl())
+	if (IsNotStrafingPlayer(this))
 		return;
 
 	float walkAngle = WorkOutHeadingForMovingFirstPerson(m_fRotationCur);
