@@ -939,10 +939,43 @@ CShinyTexts::RegisterOne(CVector p0, CVector p1, CVector p2, CVector p3,
 	NumShinyTexts++;
 }
 
+static void
+AddShinyTextQuad(const CShinyText &text, uint8 r, uint8 g, uint8 b)
+{
+	int ix, v;
+
+	v = TempBufferVerticesStored;
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+0], r, g, b, 255);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+0], text.m_verts[0].x, text.m_verts[0].y, text.m_verts[0].z);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+0], text.m_texCoords[0].x);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+0], text.m_texCoords[0].y);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+1], r, g, b, 255);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+1], text.m_verts[1].x, text.m_verts[1].y, text.m_verts[1].z);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+1], text.m_texCoords[1].x);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+1], text.m_texCoords[1].y);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+2], r, g, b, 255);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+2], text.m_verts[2].x, text.m_verts[2].y, text.m_verts[2].z);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+2], text.m_texCoords[2].x);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+2], text.m_texCoords[2].y);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+3], r, g, b, 255);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+3], text.m_verts[3].x, text.m_verts[3].y, text.m_verts[3].z);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+3], text.m_texCoords[3].x);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+3], text.m_texCoords[3].y);
+	ix = TempBufferIndicesStored;
+	TempBufferRenderIndexList[ix+0] = 0 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+1] = 1 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+2] = 2 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+3] = 2 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+4] = 1 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+5] = 3 + TempBufferVerticesStored;
+	TempBufferVerticesStored += 4;
+	TempBufferIndicesStored += 6;
+}
+
 void
 CShinyTexts::Render(void)
 {
-	int i, ix, v;
+	int i;
 	RwTexture *lastTex = nil;
 
 	if(NumShinyTexts == 0)
@@ -972,32 +1005,7 @@ CShinyTexts::Render(void)
 				lastTex = gpWalkDontTex;
 			}
 	quad:
-			v = TempBufferVerticesStored;
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+0], r, g, b, 255);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[v+0], aShinyTexts[i].m_verts[0].x, aShinyTexts[i].m_verts[0].y, aShinyTexts[i].m_verts[0].z);
-			RwIm3DVertexSetU(&TempBufferRenderVertices[v+0], aShinyTexts[i].m_texCoords[0].x);
-			RwIm3DVertexSetV(&TempBufferRenderVertices[v+0], aShinyTexts[i].m_texCoords[0].y);
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+1], r, g, b, 255);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[v+1], aShinyTexts[i].m_verts[1].x, aShinyTexts[i].m_verts[1].y, aShinyTexts[i].m_verts[1].z);
-			RwIm3DVertexSetU(&TempBufferRenderVertices[v+1], aShinyTexts[i].m_texCoords[1].x);
-			RwIm3DVertexSetV(&TempBufferRenderVertices[v+1], aShinyTexts[i].m_texCoords[1].y);
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+2], r, g, b, 255);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[v+2], aShinyTexts[i].m_verts[2].x, aShinyTexts[i].m_verts[2].y, aShinyTexts[i].m_verts[2].z);
-			RwIm3DVertexSetU(&TempBufferRenderVertices[v+2], aShinyTexts[i].m_texCoords[2].x);
-			RwIm3DVertexSetV(&TempBufferRenderVertices[v+2], aShinyTexts[i].m_texCoords[2].y);
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+3], r, g, b, 255);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[v+3], aShinyTexts[i].m_verts[3].x, aShinyTexts[i].m_verts[3].y, aShinyTexts[i].m_verts[3].z);
-			RwIm3DVertexSetU(&TempBufferRenderVertices[v+3], aShinyTexts[i].m_texCoords[3].x);
-			RwIm3DVertexSetV(&TempBufferRenderVertices[v+3], aShinyTexts[i].m_texCoords[3].y);
-			ix = TempBufferIndicesStored;
-			TempBufferRenderIndexList[ix+0] = 0 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+1] = 1 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+2] = 2 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+3] = 2 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+4] = 1 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+5] = 3 + TempBufferVerticesStored;
-			TempBufferVerticesStored += 4;
-			TempBufferIndicesStored += 6;
+			AddShinyTextQuad(aShinyTexts[i], r, g, b);
 			break;
 
 		case SHINYTEXT_FLAT:
