@@ -711,10 +711,10 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 }
 
 #if GTA_VERSION > GTA3_PS2_160
-void CRunningScript::LocateSniperBulletCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateSniperBulletCommand(int32 command)
 {
-	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_SNIPER_BULLET_3D:
 		b3D = true;
@@ -723,6 +723,14 @@ void CRunningScript::LocateSniperBulletCommand(int32 command, uint32* pIp)
 		b3D = false;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateSniperBulletCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateSniperBulletCommand(command);
 	CollectParameters(pIp, b3D ? 7 : 5);
 	X = *(float*)&ScriptParams[0];
 	Y = *(float*)&ScriptParams[1];
