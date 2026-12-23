@@ -116,6 +116,16 @@ IsCloserVictim(CPed *pVictim, const CVector &vecPos, float distance, float minDi
 	return distance / 2 > pVictim->GetPosition().z - vecPos.z && distance < minDistance;
 }
 
+static bool
+CanAttend(const CAccident &accident, int medics)
+{
+	if (!CanHelpVictim(accident.m_pVictim))
+		return false;
+	if (accident.m_nMedicsPerformingCPR != medics)
+		return false;
+	return true;
+}
+
 CAccident*
 CAccidentManager::FindNearestAccident(CVector vecPos, float *pDistance)
 {
@@ -124,9 +134,7 @@ CAccidentManager::FindNearestAccident(CVector vecPos, float *pDistance)
 		float minDistance = 999999;
 		for (int j = 0; j < NUM_ACCIDENTS; j++){
 			CPed* pVictim = m_aAccidents[j].m_pVictim;
-			if (!CanHelpVictim(pVictim))
-				continue;
-			if (m_aAccidents[j].m_nMedicsPerformingCPR != i)
+			if (!CanAttend(m_aAccidents[j], i))
 				continue;
 			float distance = (pVictim->GetPosition() - vecPos).Magnitude2D();
 			if (IsCloserVictim(pVictim, vecPos, distance, minDistance)){
