@@ -249,6 +249,24 @@ int CTheScripts::OpenScript()
 }
 #endif
 
+static void
+ClearIntroTextsAndRectangles(void)
+{
+	for (int i = 0; i < MAX_NUM_INTRO_TEXT_LINES; i++){
+		CTheScripts::IntroTextLines[i].Reset();
+	}
+	CTheScripts::NumberOfIntroTextLinesThisFrame = 0;
+	CTheScripts::UseTextCommands = 0;
+	for (int i = 0; i < MAX_NUM_INTRO_RECTANGLES; i++){
+		CTheScripts::IntroRectangles[i].m_bIsUsed = false;
+		CTheScripts::IntroRectangles[i].m_bBeforeFade = false;
+		CTheScripts::IntroRectangles[i].m_nTextureId = -1;
+		CTheScripts::IntroRectangles[i].m_sRect = CRect(0.0f, 0.0f, 0.0f, 0.0f);
+		CTheScripts::IntroRectangles[i].m_sColor = CRGBA(255, 255, 255, 255);
+	}
+	CTheScripts::NumberOfIntroRectanglesThisFrame = 0;
+}
+
 void CTheScripts::Init()
 {
 	for (int i = 0; i < SIZE_SCRIPT_SPACE; i++)
@@ -316,19 +334,7 @@ void CTheScripts::Init()
 		ScriptSphereArray[i].m_vecCenter = CVector(0.0f, 0.0f, 0.0f);
 		ScriptSphereArray[i].m_fRadius = 0.0f;
 	}
-	for (int i = 0; i < MAX_NUM_INTRO_TEXT_LINES; i++){
-		IntroTextLines[i].Reset();
-	}
-	NumberOfIntroTextLinesThisFrame = 0;
-	UseTextCommands = 0;
-	for (int i = 0; i < MAX_NUM_INTRO_RECTANGLES; i++){
-		IntroRectangles[i].m_bIsUsed = false;
-		IntroRectangles[i].m_bBeforeFade = false;
-		IntroRectangles[i].m_nTextureId = -1;
-		IntroRectangles[i].m_sRect = CRect(0.0f, 0.0f, 0.0f, 0.0f);
-		IntroRectangles[i].m_sColor = CRGBA(255, 255, 255, 255);
-	}
-	NumberOfIntroRectanglesThisFrame = 0;
+	ClearIntroTextsAndRectangles();
 	for (int i = 0; i < MAX_NUM_BUILDING_SWAPS; i++){
 		BuildingSwapArray[i].m_pBuilding = nil;
 		BuildingSwapArray[i].m_nNewModel = -1;
