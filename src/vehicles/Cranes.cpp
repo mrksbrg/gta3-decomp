@@ -300,6 +300,23 @@ TurnCraneEntity(CCrane *crane)
 	crane->m_pCraneEntity->UpdateRwFrame();
 }
 
+static void
+MoveHook(CCrane *crane, const CVector &vecHook)
+{
+	crane->m_vecHookCurPos.z = vecHook.z;
+	switch (crane->m_nCraneState) {
+	case crane->LIFTING_TARGET:
+	case crane->GOING_TOWARDS_TARGET_ONLY_HEIGHT:
+	case crane->ROTATING_TARGET:
+		if (crane->m_pVehiclePickedUp) {
+			CarryVehicle(crane, vecHook);
+		}
+		break;
+	default:
+		break;
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -409,18 +426,7 @@ void CCrane::Update(void)
 		m_vecHookVelocity *= Pow(0.98f, CTimer::GetTimeStep());
 		m_vecHookCurPos.x += m_vecHookVelocity.x * CTimer::GetTimeStep();
 		m_vecHookCurPos.y += m_vecHookVelocity.y * CTimer::GetTimeStep();
-		m_vecHookCurPos.z = vecHook.z;
-		switch (m_nCraneState) {
-		case LIFTING_TARGET:
-		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
-		case ROTATING_TARGET:
-			if (m_pVehiclePickedUp) {
-				CarryVehicle(this, vecHook);
-			}
-			break;
-		default:
-			break;
-		}
+		MoveHook(this, vecHook);
 	}
 	else {
 		SwingHook(this);
