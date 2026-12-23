@@ -1454,6 +1454,21 @@ DrawScriptRectangle(const intro_script_rectangle &rectangle)
 	}
 }
 
+static void
+FadeOutMissionTitle(void)
+{
+	BigMessageInUse[1] += CTimer::GetTimeStep();
+
+	if (BigMessageInUse[1] >= 120.0f) {
+		BigMessageInUse[1] = 120.0f;
+		BigMessageAlpha[1] -= (CTimer::GetTimeStepInMilliseconds() * 0.3f);
+	}
+	if (BigMessageAlpha[1] <= 0) {
+		CHud::m_BigMessage[1][0] = 0;
+		BigMessageAlpha[1] = 0.0f;
+	}
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -1662,16 +1677,7 @@ void CHud::DrawAfterFade()
 			
 			if (BigMessageX[1] >= SCREEN_WIDTH - SCREEN_SCALE_X_FIX(20.0f))
 			{
-				BigMessageInUse[1] += CTimer::GetTimeStep();
-
-				if (BigMessageInUse[1] >= 120.0f) {
-					BigMessageInUse[1] = 120.0f;
-					BigMessageAlpha[1] -= (CTimer::GetTimeStepInMilliseconds() * 0.3f);
-				}
-				if (BigMessageAlpha[1] <= 0) {
-					m_BigMessage[1][0] = 0;
-					BigMessageAlpha[1] = 0.0f;
-				}
+				FadeOutMissionTitle();
 			} else {
 				BigMessageX[1] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
 				BigMessageAlpha[1] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
