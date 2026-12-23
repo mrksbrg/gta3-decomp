@@ -556,6 +556,15 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 	RwCameraSetNearClipPlane(Scene.camera, 0.05f);
 }
 
+static void
+LimitSniperZoom(float &FOV)
+{
+	if(FOV > DefaultFOV)
+		FOV = DefaultFOV;
+	if(FOV < 15.0f)
+		FOV = 15.0f;
+}
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -661,10 +670,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 
 	TheCamera.SetMotionBlur(180, 255, 180, 120, MOTION_BLUR_SNIPER);
 
-	if(FOV > DefaultFOV)
-		FOV = DefaultFOV;
-	if(FOV < 15.0f)
-		FOV = 15.0f;
+	LimitSniperZoom(FOV);
 
 	Front = TargetCoors - Source;
 	Front.Normalise();
