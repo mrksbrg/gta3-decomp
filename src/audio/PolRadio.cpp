@@ -174,6 +174,12 @@ cAudioManager::ServicePoliceRadio()
 	ServicePoliceRadioChannel(wantedLevel);
 }
 
+static bool
+IsNoiseOrNothing(uint32 sample)
+{
+	return ((sample >= SFX_POLICE_RADIO_MESSAGE_NOISE_1) && (sample <= SFX_POLICE_RADIO_MESSAGE_NOISE_3)) || sample == TOTAL_AUDIO_SAMPLES;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -266,7 +272,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 			if (wantedLevel == 0) {
 				if (gSpecialSuspectLastSeenReport) {
 					gSpecialSuspectLastSeenReport = FALSE;
-				} else if (((sample >= SFX_POLICE_RADIO_MESSAGE_NOISE_1) && (sample <= SFX_POLICE_RADIO_MESSAGE_NOISE_3)) || sample == TOTAL_AUDIO_SAMPLES) {
+				} else if (IsNoiseOrNothing(sample)) {
 					bChannelOpen = FALSE;
 					processed = TRUE;
 				}
