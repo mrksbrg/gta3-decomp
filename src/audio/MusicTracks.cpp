@@ -66,18 +66,24 @@ CanPlayFrontEndTrack(cMusicManager *manager, uint32 track)
 	return IsMusicEnabled(manager) && track < TOTAL_STREAMED_SOUNDS;
 }
 
+static void
+CancelAnnouncement(cMusicManager *manager)
+{
+	if (manager->m_bAnnouncementInProgress) {
+		manager->m_nAnnouncement = NO_TRACK;
+		manager->m_bAnnouncementInProgress = FALSE;
+	}
+	manager->m_aTracks[manager->m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+	manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+}
+
 void
 cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 {
 	if (CanPlayFrontEndTrack(this, track)) {
 		if (m_nMusicMode == MUSICMODE_GAME) {
 			if (m_nNextTrack != NO_TRACK) {
-				if (m_bAnnouncementInProgress) {
-					m_nAnnouncement = NO_TRACK;
-					m_bAnnouncementInProgress = FALSE;
-				}
-				m_aTracks[m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-				m_aTracks[m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+				CancelAnnouncement(this);
 			}
 			SampleManager.StopStreamedFile();
 		} else if (m_nMusicMode == MUSICMODE_FRONTEND) {
