@@ -356,6 +356,23 @@ PlayShotgunReload(CWeapon *weapon, int32 audioEntity)
 	}
 }
 
+static void
+UpdateReloading(CWeapon *weapon, int32 audioEntity)
+{
+	if  ( AEHANDLE_IS_OK(audioEntity) && weapon->m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE )
+	{
+		uint32 timePassed = weapon->m_nTimer - gReloadSampleTime[weapon->m_eWeaponType];
+		if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
+			DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
+	}
+
+	if ( CTimer::GetTimeInMilliseconds() > weapon->m_nTimer )
+	{
+		weapon->Reload();
+		weapon->m_eWeaponState = WEAPONSTATE_READY;
+	}
+}
+
 void
 CWeapon::Update(int32 audioEntity)
 {
@@ -384,18 +401,7 @@ CWeapon::Update(int32 audioEntity)
 
 		case WEAPONSTATE_RELOADING:
 		{
-			if  ( AEHANDLE_IS_OK(audioEntity) && m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE )
-			{
-				uint32 timePassed = m_nTimer - gReloadSampleTime[m_eWeaponType];
-				if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
-					DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
-			}
-
-			if ( CTimer::GetTimeInMilliseconds() > m_nTimer )
-			{
-				Reload();
-				m_eWeaponState = WEAPONSTATE_READY;
-			}
+			UpdateReloading(this, audioEntity);
 
 			break;
 		}
