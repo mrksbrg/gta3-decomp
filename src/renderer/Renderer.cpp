@@ -639,6 +639,17 @@ SetupFadingEntity(CSimpleModelInfo *mi, float dist, bool request, CEntity *ent)
 	}
 }
 
+static float
+FindLodDistance(CSimpleModelInfo *mi, CEntity *ent, float dist)
+{
+	if(LOD_DISTANCE + STREAM_DISTANCE < dist && dist < mi->GetLargestLodDistance())
+		dist = mi->GetLargestLodDistance();
+
+	if(ent->IsObject() && ent->bRenderDamaged)
+		mi->m_isDamaged = true;
+	return dist;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -703,11 +714,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 
 	// This can only happen with multi-atomic models (e.g. railtracks)
 	// but why do we bump up the distance? can only be fading...
-	if(LOD_DISTANCE + STREAM_DISTANCE < dist && dist < mi->GetLargestLodDistance())
-		dist = mi->GetLargestLodDistance();
-
-	if(ent->IsObject() && ent->bRenderDamaged)
-		mi->m_isDamaged = true;
+	dist = FindLodDistance(mi, ent, dist);
 
 	RpAtomic *a = mi->GetAtomicFromDistance(dist);
 	if(a){
