@@ -1185,6 +1185,27 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 	BlowUpExplosiveThings(victim);
 }
 
+static void
+PushObjectWithShot(CEntity *victim, CColPoint &point)
+{
+	CObject *victimObject = (CObject *)victim;
+
+	if ( !victimObject->bInfiniteMass )
+	{
+		if ( victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f )
+		{
+			victimObject->SetIsStatic(false);
+			victimObject->AddToMovingList();
+		}
+
+		if ( !victimObject->GetIsStatic())
+		{
+			CVector moveForce = point.normal*-5.0f;
+			victimObject->ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
+		}
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -1393,22 +1414,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 						if ( victim->IsObject() )
 						{
-							CObject *victimObject = (CObject *)victim;
-
-							if ( !victimObject->bInfiniteMass )
-							{
-								if ( victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f )
-								{
-									victimObject->SetIsStatic(false);
-									victimObject->AddToMovingList();
-								}
-
-								if ( !victimObject->GetIsStatic())
-								{
-									CVector moveForce = point.normal*-5.0f;
-									victimObject->ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
-								}
-							}
+							PushObjectWithShot(victim, point);
 						}
 
 						break;

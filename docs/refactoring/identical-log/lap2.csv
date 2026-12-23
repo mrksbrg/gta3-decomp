@@ -297,3 +297,8 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CWeapon::FireM16_1stPerson,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CWeapon::FireFromCar,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CWeapon::DoDoomAiming,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: None is new; CWeapon::DoDoomAiming differs
+2026-12-23,,E,CWeapon::FireShotgun,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: AddShotgunFlash is new; CWeapon::FireShotgun differs
+2026-12-23,,E,CWeapon::FireShotgun,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::FireShotgun differs
+2026-12-23,,E,CWeapon::FireShotgun,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::FireShotgun differs
+2026-12-23,,E,CWeapon::FireShotgun,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::FireShotgun differs
+2026-12-23,,E,CWeapon::FireShotgun,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
