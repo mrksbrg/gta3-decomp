@@ -237,6 +237,7 @@ IsCarOrBoat(CVehicle *pVehicle)
 	return pVehicle->IsCar() || pVehicle->IsBoat();
 }
 
+#ifdef COMPATIBLE_SAVES
 static void
 SaveVehicle(uint8 *&buf, CVehicle *pVehicle)
 {
@@ -245,6 +246,7 @@ SaveVehicle(uint8 *&buf, CVehicle *pVehicle)
 	WriteSaveBuf(buf, CPools::GetVehicleRef(pVehicle));
 	pVehicle->Save(buf);
 }
+#endif
 
 void CPools::SaveVehiclePool(uint8* buf, uint32* size)
 {
