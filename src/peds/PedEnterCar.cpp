@@ -758,6 +758,12 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 }
 
+static bool
+IsDoorInUse(CVehicle *car, uint8 doorFlag)
+{
+	return doorFlag & car->m_nGettingInFlags || doorFlag & car->m_nGettingOutFlags;
+}
+
 void
 CPed::SetEnterCar(CVehicle *car, uint32 unused)
 {
@@ -789,7 +795,7 @@ CPed::SetEnterCar(CVehicle *car, uint32 unused)
 				break;
 		}
 		if (!IsPedInControl() || m_fHealth <= 0.0f
-			|| doorFlag & car->m_nGettingInFlags || doorFlag & car->m_nGettingOutFlags
+			|| IsDoorInUse(car, doorFlag)
 			|| car->bIsBeingCarJacked || m_pVehicleAnim
 			|| doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door))
 			SetMoveState(PEDMOVE_STILL);
