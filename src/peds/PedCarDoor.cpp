@@ -215,14 +215,20 @@ CPed::GoToNearestDoor(CVehicle *veh)
 }
 
 static void
+SetOffsetFromKeyFrame(CAnimBlendSequence *seq, CVector &offset)
+{
+	KeyFrameTrans *lastFrame = (KeyFrameTrans*)seq->GetKeyFrame(seq->numFrames - 1);
+	offset = lastFrame->translation;
+}
+
+static void
 SetOffsetFromLastFrame(CAnimBlendSequence *seq, CVector &offset)
 {
 	if (seq->numFrames > 0) {
 		if (!seq->HasTranslation())
 			offset = CVector(0.0f, 0.0f, 0.0f);
 		else {
-			KeyFrameTrans *lastFrame = (KeyFrameTrans*)seq->GetKeyFrame(seq->numFrames - 1);
-			offset = lastFrame->translation;
+			SetOffsetFromKeyFrame(seq, offset);
 		}
 	}
 }
