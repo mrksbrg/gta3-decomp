@@ -406,6 +406,29 @@ FindMovementHeading(CVehicle *car, float camRightHeading)
 	return velocityRightHeading;
 }
 
+static float
+FindCarTargetBeta(CCam *cam, CVehicle *car, float betaChangeMult1, float betaChangeLimit)
+{
+	// Code that makes cam rotate around the car
+	float camRightHeading = cam->Front.Heading() - HALFPI;
+	if (camRightHeading < -PI)
+		camRightHeading = camRightHeading + TWOPI;
+
+	float velocityRightHeading = FindMovementHeading(car, camRightHeading);
+
+	float betaChangeMult2 = (car->m_vecMoveSpeed - DotProduct(car->m_vecMoveSpeed, cam->Front) * cam->Front).Magnitude();
+
+	float betaChange = Min(1.0f, betaChangeMult1 * betaChangeMult2) * (velocityRightHeading - camRightHeading);
+	betaChange = LimitToRange(betaChange, -betaChangeLimit, betaChangeLimit);
+	float targetBeta = camRightHeading + betaChange;
+
+	if (targetBeta < cam->Beta - HALFPI)
+		targetBeta += TWOPI;
+	else if (targetBeta > cam->Beta + PI)
+		targetBeta -= TWOPI;
+	return targetBeta;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -570,26 +593,10 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	Front = TargetCoors - m_aTargetHistoryPosOne;
 	Front.Normalise();
 
-	// Code that makes cam rotate around the car
-	float camRightHeading = Front.Heading() - HALFPI;
-	if (camRightHeading < -PI)
-		camRightHeading = camRightHeading + TWOPI;
-
-	float velocityRightHeading = FindMovementHeading(car, camRightHeading);
-
 	float betaChangeMult1 = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][10];
 	float betaChangeLimit = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][11];
 
-	float betaChangeMult2 = (car->m_vecMoveSpeed - DotProduct(car->m_vecMoveSpeed, Front) * Front).Magnitude();
-
-	float betaChange = Min(1.0f, betaChangeMult1 * betaChangeMult2) * (velocityRightHeading - camRightHeading);
-	betaChange = LimitToRange(betaChange, -betaChangeLimit, betaChangeLimit);
-	float targetBeta = camRightHeading + betaChange;
-
-	if (targetBeta < Beta - HALFPI)
-		targetBeta += TWOPI;
-	else if (targetBeta > Beta + PI)
-		targetBeta -= TWOPI;
+	float targetBeta = FindCarTargetBeta(this, car, betaChangeMult1, betaChangeLimit);
 
 	float carPosChange = (TargetCoors - m_aTargetHistoryPosTwo).Magnitude();
 	if (carPosChange < newDistance && newDistance > minDistForThisCar) {
