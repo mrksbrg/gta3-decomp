@@ -246,6 +246,17 @@ CollideIfNotSafe(CEntity *movingEnt)
 	}
 }
 
+static void
+PlaceEntitiesOfReplay(CPtrList &list)
+{
+	for(CPtrNode *node = list.first; node; node = node->next) {
+		CEntity *movingEnt = (CEntity *)node->item;
+		movingEnt->bIsInSafePosition = true;
+		movingEnt->GetMatrix().UpdateRW();
+		movingEnt->UpdateRwFrame();
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -283,12 +294,7 @@ CWorld::Process(void)
 		}
 		bForceProcessControl = false;
 		if(CReplay::IsPlayingBack()) {
-			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-				CEntity *movingEnt = (CEntity *)node->item;
-				movingEnt->bIsInSafePosition = true;
-				movingEnt->GetMatrix().UpdateRW();
-				movingEnt->UpdateRwFrame();
-			}
+			PlaceEntitiesOfReplay(ms_listMovingEntityPtrs);
 		} else {
 			bNoMoreCollisionTorque = false;
 			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
