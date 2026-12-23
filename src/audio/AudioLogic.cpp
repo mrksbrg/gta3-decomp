@@ -8423,45 +8423,46 @@ cAudioManager::ProcessProjectiles()
 	uint8 Vol;
 
 	for (uint8 i = 0; i < NUM_PROJECTILES; i++) {
-		if (CProjectileInfo::GetProjectileInfo(i)->m_bInUse) {
-			switch (CProjectileInfo::GetProjectileInfo(i)->m_eWeaponType) {
-			case WEAPONTYPE_ROCKETLAUNCHER:
-				Vol = PROJECTILE_ROCKET_VOLUME;
-				m_sQueueSample.m_MaxDistance = PROJECTILE_ROCKET_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_ROCKET_FLY;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ROCKET_FLY);
-				m_sQueueSample.m_nPriority = 3;
-				break;
-			case WEAPONTYPE_MOLOTOV:
-				Vol = PROJECTILE_MOLOTOV_VOLUME;
-				m_sQueueSample.m_MaxDistance = PROJECTILE_MOLOTOV_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_PED_ON_FIRE;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_nFrequency = 32 * SampleManager.GetSampleBaseFrequency(SFX_PED_ON_FIRE) / 25;
-				m_sQueueSample.m_nPriority = 7;
-				break;
-			default:
-				continue;
-			}
-			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-			m_sQueueSample.m_nFramesToPlay = 3;
-			m_sQueueSample.m_vecPos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
-			float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-			if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
-				m_sQueueSample.m_fDistance = Sqrt(distSquared);
-				m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-				if (m_sQueueSample.m_nVolume > 0) {
-					m_sQueueSample.m_nCounter = i;
-					m_sQueueSample.m_bIs2D = FALSE;
-					m_sQueueSample.m_nLoopCount = 0;
-					SET_EMITTING_VOLUME(Vol);
-					SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-					m_sQueueSample.m_bStatic = FALSE;
-					m_sQueueSample.m_bReverb = TRUE;
-					SET_SOUND_REFLECTION(FALSE);
-					AddSampleToRequestedQueue();
-				}
+		if (!CProjectileInfo::GetProjectileInfo(i)->m_bInUse)
+			continue;
+
+		switch (CProjectileInfo::GetProjectileInfo(i)->m_eWeaponType) {
+		case WEAPONTYPE_ROCKETLAUNCHER:
+			Vol = PROJECTILE_ROCKET_VOLUME;
+			m_sQueueSample.m_MaxDistance = PROJECTILE_ROCKET_MAX_DIST;
+			m_sQueueSample.m_nSampleIndex = SFX_ROCKET_FLY;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ROCKET_FLY);
+			m_sQueueSample.m_nPriority = 3;
+			break;
+		case WEAPONTYPE_MOLOTOV:
+			Vol = PROJECTILE_MOLOTOV_VOLUME;
+			m_sQueueSample.m_MaxDistance = PROJECTILE_MOLOTOV_MAX_DIST;
+			m_sQueueSample.m_nSampleIndex = SFX_PED_ON_FIRE;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_nFrequency = 32 * SampleManager.GetSampleBaseFrequency(SFX_PED_ON_FIRE) / 25;
+			m_sQueueSample.m_nPriority = 7;
+			break;
+		default:
+			continue;
+		}
+		m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+		m_sQueueSample.m_nFramesToPlay = 3;
+		m_sQueueSample.m_vecPos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+		float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+		if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
+			m_sQueueSample.m_fDistance = Sqrt(distSquared);
+			m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+			if (m_sQueueSample.m_nVolume > 0) {
+				m_sQueueSample.m_nCounter = i;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nLoopCount = 0;
+				SET_EMITTING_VOLUME(Vol);
+				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+				m_sQueueSample.m_bStatic = FALSE;
+				m_sQueueSample.m_bReverb = TRUE;
+				SET_SOUND_REFLECTION(FALSE);
+				AddSampleToRequestedQueue();
 			}
 		}
 	}
