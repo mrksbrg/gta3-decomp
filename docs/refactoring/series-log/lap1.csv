@@ -70,3 +70,4 @@ lap1-068,src/core/FrontEndControls.cpp,function CMenuMultiChoice::Draw,2026-12-2
 lap1-069,src/core/FrontEndControls.cpp,function CMenuMultiChoiceTwoLines::Draw,2026-12-23 16:59,0c6d3bf7da,4.65,1,2026-12-23 16:59,4d97d38106,4.67,kept
 lap1-070,src/core/FileLoader.cpp,function CFileLoader::LoadObjectTypes,2026-12-23 17:00,097a5fd661,3.13,3,2026-12-23 17:00,8c1628df90,3.33,kept
 lap1-071,src/core/FileLoader.cpp,function CFileLoader::LoadMapZones,2026-12-23 17:00,a7972294e1,3.33,1,2026-12-23 17:00,e605059fe5,3.33,undone
+lap1-072,src/core/FileLoader.cpp,function CFileLoader::ReloadPaths,2026-12-23 17:01,1926bc63ab,3.33,,,,,open
