@@ -625,6 +625,37 @@ SetNearClipForWeaponAnim(CCam *cam, float Near)
 	}
 }
 
+static void
+ClipCamBehindPed(CCam *cam, const CVector &TargetCoors, float CamDist)
+{
+	CColPoint colPoint;
+	CEntity *entity;
+
+	// Clip Source and fix near clip
+	CWorld::pIgnoreEntity = cam->CamTargetEntity;
+	entity = nil;
+	if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colPoint, entity, true, true, true, true, false, false, true)){
+		float PedColDist = (TargetCoors - colPoint.point).Magnitude();
+		float ColCamDist = CamDist - PedColDist;
+		if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
+			// Ped in the way but not clipping through
+			if(CWorld::ProcessLineOfSight(colPoint.point, cam->Source, colPoint, entity, true, true, true, true, false, false, true)){
+				PedColDist = (TargetCoors - colPoint.point).Magnitude();
+				cam->Source = colPoint.point;
+				if(PedColDist < DEFAULT_NEAR + 0.3f)
+					RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+			}else{
+				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
+			}
+		}else{
+			cam->Source = colPoint.point;
+			if(PedColDist < DEFAULT_NEAR + 0.3f)
+				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+		}
+	}
+	CWorld::pIgnoreEntity = nil;
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -635,7 +666,6 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 
 	CVector TargetCoors;
 	float CamDist;
-	CColPoint colPoint;
 	CEntity *entity;
 
 	if(ResetStatics){
@@ -710,29 +740,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	Source = TargetCoors - Front*CamDist;
 	m_cvecTargetCoorsForFudgeInter = TargetCoors;
 
-	// Clip Source and fix near clip
-	CWorld::pIgnoreEntity = CamTargetEntity;
-	entity = nil;
-	if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, true, true, true, false, false, true)){
-		float PedColDist = (TargetCoors - colPoint.point).Magnitude();
-		float ColCamDist = CamDist - PedColDist;
-		if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
-			// Ped in the way but not clipping through
-			if(CWorld::ProcessLineOfSight(colPoint.point, Source, colPoint, entity, true, true, true, true, false, false, true)){
-				PedColDist = (TargetCoors - colPoint.point).Magnitude();
-				Source = colPoint.point;
-				if(PedColDist < DEFAULT_NEAR + 0.3f)
-					RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
-			}else{
-				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
-			}
-		}else{
-			Source = colPoint.point;
-			if(PedColDist < DEFAULT_NEAR + 0.3f)
-				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
-		}
-	}
-	CWorld::pIgnoreEntity = nil;
+	ClipCamBehindPed(this, TargetCoors, CamDist);
 
 	float ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
 	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
