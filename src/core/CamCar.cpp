@@ -527,8 +527,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 			Obscured2 = CWorld::ProcessLineOfSight(Target, TempSource, colPoint, ent, true, false, false, true, false, true, true);
 			if(Obscured2){
 				Dist2 = (Target - colPoint.point).Magnitude2D();
-				if(UseEntityPos)
-					Obscured2 = CWorld::ProcessLineOfSight(EntityPos, TempSource, colPoint, ent, true, false, false, true, false, true, true);
+				Obscured2 = IsEntityObscured(UseEntityPos, EntityPos, TempSource, colPoint);
 			}
 		}
 		LastObscured = Obscured1 || Obscured2;
