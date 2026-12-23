@@ -122,6 +122,12 @@ IsLightThing(int responsecase)
 	return responsecase == COLLRESPONSE_SMALLBOX || responsecase == COLLRESPONSE_FENCEPART;
 }
 
+static bool
+IsFastVehicle(CPhysical *physical, float distSq)
+{
+	return physical->IsVehicle() && distSq >= sq(0.4f);
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -157,7 +163,7 @@ CPhysical::ProcessCollision(void)
 		else
 			n = NUMSTEPS(0.3f);
 		step = savedTimeStep / n;
-	}else if(IsVehicle() && distSq >= sq(0.4f)){
+	}else if(IsFastVehicle(this, distSq)){
 		if(GetStatus() == STATUS_PLAYER)
 			n = NUMSTEPS(0.2f);
 		else
