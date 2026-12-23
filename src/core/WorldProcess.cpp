@@ -108,6 +108,24 @@ ProcessCutsceneObjects()
 }
 
 static void
+ProcessPedInVehicle(CPed *movingPed)
+{
+	switch(movingPed->m_nPedState) {
+	case PED_ENTER_CAR:
+	case PED_CARJACK: movingPed->EnterCar(); break;
+	case PED_DRAG_FROM_CAR: movingPed->BeingDraggedFromCar(); break;
+	case PED_EXIT_CAR: movingPed->ExitCar(); break;
+	case PED_ARRESTED:
+		if(movingPed->m_nLastPedState == PED_DRAG_FROM_CAR) {
+			movingPed->BeingDraggedFromCar();
+			break;
+		}
+		// fall through
+	default: movingPed->SetPedPositionInCar(); break;
+	}
+}
+
+static void
 ProcessPedsInVehicles(CPtrList &movingList)
 {
 	for(CPtrNode *node = movingList.first; node; node = node->next) {
@@ -120,19 +138,7 @@ ProcessPedsInVehicles(CPtrList &movingList)
 					if(movingCar->IsTrain()) {
 						movingPed->SetPedPositionInTrain();
 					} else {
-						switch(movingPed->m_nPedState) {
-						case PED_ENTER_CAR:
-						case PED_CARJACK: movingPed->EnterCar(); break;
-						case PED_DRAG_FROM_CAR: movingPed->BeingDraggedFromCar(); break;
-						case PED_EXIT_CAR: movingPed->ExitCar(); break;
-						case PED_ARRESTED:
-							if(movingPed->m_nLastPedState == PED_DRAG_FROM_CAR) {
-								movingPed->BeingDraggedFromCar();
-								break;
-							}
-							// fall through
-						default: movingPed->SetPedPositionInCar(); break;
-						}
+						ProcessPedInVehicle(movingPed);
 					}
 					movingPed->GetMatrix().UpdateRW();
 					movingPed->UpdateRwFrame();
