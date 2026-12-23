@@ -400,6 +400,13 @@ CFoo::Tick(CPed *ped)
 """), out)
         self.assertIn("	// all near ones\n	CountNear(this, ped);\n\n	far = 1.0f;\n", out)
 
+    def test_enum_values_are_constants(self):
+        headers = "class CFoo {\n\tenum State {\n\t\tIDLE = 0, // or BUSY\n\t\tLIFTING\n\t};\n\tint m_n;\n};\n"
+        self.assertEqual(find_blocks.constants({"LIFTING", "BUSY", "m_n"}, headers), {"LIFTING"})
+        block = self.found[10, 14]
+        block.members, block.statics = {"m_n"}, {"Look"}  # so a constant is written like a static
+        self.assertIn("\tCFoo::Look(\"i\", ped);\n", find_blocks.extract(BLOCKS, block, "CountNear"))
+
     def test_changed_value_comes_back(self):
         block = self.found[17, 22]
         block.members = {"m_n"}

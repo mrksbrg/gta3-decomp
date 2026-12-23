@@ -298,6 +298,13 @@ def blocks(text, function, dark=()):
 # ---------------------------------------------------------------------------
 # moving one
 
+def constants(names, headers):
+    """The names that are values of an enum. They need Class::NAME: MSVC also takes object->NAME
+    as a case label or an array size, but clang does not."""
+    values = " ".join(re.findall(r"\benum\b[^{};()]*\{([^{}]*)\}", mask(headers)))
+    return names & set(re.findall(r"\w+", values))
+
+
 def rename(text, names, new):
     """The names, where they are no members of something else, outside comments and strings."""
     if not names:
@@ -363,6 +370,7 @@ class File:
             self.text = f.read()
         self.newline = "\r\n" if "\r\n" in self.text else "\n"
         self.text = self.text.replace("\r\n", "\n")
+        self.every = None
         self.compiler = identical.Compiler()
         if not self.compiler.compiles(self.rel):
             raise RuntimeError("%s is not compiled in this build" % self.rel)
@@ -399,11 +407,22 @@ class File:
                 continue
             return None if identical.differences(self.parts, parts) else text
 
+    def all_headers(self):
+        """Every header of the game: an enum may come from a base class."""
+        if self.every is None:
+            texts = []
+            for rel in guard.git("ls-files", "src/*.h").splitlines():
+                with open(os.path.join(machine.REPO, rel), encoding="latin-1") as f:
+                    texts.append(f.read())
+            self.every = "\n".join(texts)
+        return self.every
+
     def learn(self, block, errors):
         """Did the compiler's errors tell something new?"""
         missing = set(re.findall(r"error C(?:2065|3861): '(\w+)'", errors)) - block.members - block.statics
         if missing and "::" in block.function.name:
             statics = {n for n in missing if re.search(r"\bstatic\b[^;()]*\b%s\b" % n, self.headers)}
+            statics |= constants(missing, self.all_headers())
             block.statics |= statics
             block.members |= missing - statics
             return True
