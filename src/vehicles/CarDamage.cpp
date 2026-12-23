@@ -592,6 +592,15 @@ EndDuty(CAutomobile *car)
 	}
 }
 
+static void
+AddExplosionOfCar(CAutomobile *car, CEntity *culprit)
+{
+	if(car->GetModelIndex() == MI_RCBANDIT)
+		CExplosion::AddExplosion(car, culprit, EXPLOSION_CAR_QUICK, car->GetPosition(), 0);
+	else
+		CExplosion::AddExplosion(car, culprit, EXPLOSION_CAR, car->GetPosition(), 0);
+}
+
 void
 CAutomobile::BlowUpCar(CEntity *culprit)
 {
@@ -644,10 +653,7 @@ CAutomobile::BlowUpCar(CEntity *culprit)
 
 	gFireManager.StartFire(this, culprit, 0.8f, true);
 	CDarkel::RegisterCarBlownUpByPlayer(this);
-	if(GetModelIndex() == MI_RCBANDIT)
-		CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR_QUICK, GetPosition(), 0);
-	else
-		CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR, GetPosition(), 0);
+	AddExplosionOfCar(this, culprit);
 }
 
 float fBurstForceMult = 0.03f;
