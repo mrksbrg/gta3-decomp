@@ -241,6 +241,13 @@ IsPedHitByTrain(CPhysical *A, CPhysical *B, CPed *Aped)
 		(!Aped->IsPlayer() || A->bHasHitWall);
 }
 
+static bool
+IsStreetLightHit(CPhysical *A, CPhysical *B)
+{
+	return IsStreetLight(A->GetModelIndex()) &&
+		(B->IsVehicle() || B->IsPed());
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -297,8 +304,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 			if(B->IsBuilding())
 				skipCollision = false;
-			else if(IsStreetLight(A->GetModelIndex()) &&
-			  (B->IsVehicle() || B->IsPed()) &&
+			else if(IsStreetLightHit(A, B) &&
 			  A->GetUp().z < 0.66f){
 				skipCollision = true;
 				A->bSkipLineCol = true;
