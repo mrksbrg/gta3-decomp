@@ -106,6 +106,13 @@ FindEntityRef(CEntity *ent, eEventEntity entityType, bool &copsDontCare)
 	return ref;
 }
 
+static void
+RegisterCriminal(int i)
+{
+	if(gaEvent[i].criminal)
+		gaEvent[i].criminal->RegisterReference((CEntity**)&gaEvent[i].criminal);
+}
+
 void
 CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
 {
@@ -141,8 +148,7 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 		gaEvent[i].entityRef = ref;
 		gaEvent[i].posn = ent->GetPosition();
 		gaEvent[i].criminal = criminal;
-		if(gaEvent[i].criminal)
-			gaEvent[i].criminal->RegisterReference((CEntity**)&gaEvent[i].criminal);
+		RegisterCriminal(i);
 		SetFirstState(i, type);
 	}
 
