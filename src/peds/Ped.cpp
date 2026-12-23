@@ -3580,6 +3580,13 @@ IsNotStreetPole(CEntity *obj)
 	return obj->GetModelIndex() != MI_TRAFFICLIGHTS && obj->GetModelIndex() != MI_SINGLESTREETLIGHTS1 && obj->GetModelIndex() != MI_SINGLESTREETLIGHTS2;
 }
 
+static bool
+IsHeadingForCar(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER
+			|| ped->m_objective == OBJECTIVE_SOLICIT_VEHICLE;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -3670,8 +3677,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 		}
 	}
 	if (m_pSeekTarget == obj && obj->IsVehicle()) {
-		if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER
-			|| m_objective == OBJECTIVE_SOLICIT_VEHICLE) {
+		if (IsHeadingForCar(this)) {
 			goingToEnterCar = true;
 			if (IsPlayer())
 				checkIntervalInTime = 0.0f;
