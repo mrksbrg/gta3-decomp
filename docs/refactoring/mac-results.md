@@ -1,7 +1,22 @@
 # Results of the Windows checks of lane mac
 
+## New files for this lane (2026-12-23 21:35)
+
+These files in `src/control` are yours now (`backlog.csv`): Curves, Restart, OnscreenTimer, Garages,
+Remote, SceneEdit, Script, Script2 to Script6, ScriptDebug (all `.cpp`). Not yours: GameLogic, Bridge,
+Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in them that are not pushed.
+
+- The replays run few lines of most of them (Garages 26%, Script5 18%, SceneEdit 3%, Remote none in the old
+  measure). Begin where they run most: Curves, Restart, OnscreenTimer, Script.
+- Where a line is never run, keep to small steps that are likely to compile to identical code, and
+  build no further step on one that waits for the comparison on Windows.
+- Change no function in which one expression draws several random numbers. `step.py` refuses it.
+- Merge `campaign/win-01` first, for the newest rules and the coverage of 91 runs.
+
 ## Rounds, newest first
 
+- 2026-12-23 21:33 PASSED: split 93f17f4b9acc586e2eccae7a4024d2c49f80e4e8 (AudioLogic.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
+- 2026-12-23 21:33 PASSED: split a32a145aaadd321b1168a393f6a52b0a7336fec4 (AudioLogicPedTalk.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
 - 2026-12-23 21:25 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
 - 2026-12-23 21:25 FAILED: undo eaeb2970c9b1945badb84826901f0fba56baf099, refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new
 - 2026-12-23 21:25 FAILED: undo d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40, refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new
@@ -281,3 +296,5 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `b3427ee471febc169186a98cf0e130ed902b88ac` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
 | `2fb24f999c7117b9f47398c09df3343eb059c671` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
 | `f85de78a1866163aaf58c5ffdaa224aaa67f2ba8` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
+| `a32a145aaadd321b1168a393f6a52b0a7336fec4` | refactor(AudioLogicPedTalk): split src/audio/AudioLogicPedTalkDistrict.cpp, src/audio/AudioLogicPedTalkGang.cpp, src/audio/AudioLogicPedTalkSpecial.cpp, src/audio/AudioLogicPedTalkWorker.cpp off | compiled code of all files, and 91 runs | passed |
+| `93f17f4b9acc586e2eccae7a4024d2c49f80e4e8` | refactor(AudioLogic): split src/audio/AudioLogicWorld.cpp off | compiled code of all files, and 91 runs | passed |
