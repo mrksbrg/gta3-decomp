@@ -103,6 +103,22 @@ IsReversing(CVehicle *veh)
 	return veh->bEngineOn && (veh->m_fGasPedal < 0.0f || veh->m_nCurrentGear == 0);
 }
 
+static float
+FindReverseModificator(cVehicleParams& params, CAutomobile *automobile)
+{
+	float modificator;
+
+	if (automobile->m_nWheelsOnGround > 0)
+		modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
+	else {
+		if (automobile->m_nDriveWheelsOnGround > 0)
+			automobile->m_fGasPedalAudio *= 0.4f;
+		modificator = automobile->m_fGasPedalAudio;
+	}
+
+	return modificator;
+}
+
 bool8
 cAudioManager::ProcessReverseGear(cVehicleParams& params)
 {
@@ -118,13 +134,7 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 	if (IsReversing(veh)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		automobile = (CAutomobile *)params.m_pVehicle;
-		if (automobile->m_nWheelsOnGround > 0)
-			modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
-		else {
-			if (automobile->m_nDriveWheelsOnGround > 0)
-				automobile->m_fGasPedalAudio *= 0.4f;
-			modificator = automobile->m_fGasPedalAudio;
-		}
+		modificator = FindReverseModificator(params, automobile);
 		modificator = ABS(modificator);
 		Vol = (REVERSE_GEAR_VOLUME * modificator);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, REVERSE_GEAR_MAX_DIST, m_sQueueSample.m_fDistance);
