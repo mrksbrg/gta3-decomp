@@ -235,6 +235,20 @@ ProcessUnusedTaxi(CPlayerInfo *info)
 		info->m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
 }
 
+static void
+ShowPlayerAgain(void)
+{
+	TheCamera.RestoreWithJumpCut();
+	TheCamera.SetFadeColour(0, 0, 0);
+	TheCamera.Fade(1.0f, FADE_IN);
+	TheCamera.Process();
+	CTimer::Stop();
+	CCullZones::ForceCullZoneCoors(TheCamera.GetPosition());
+	CRenderer::RequestObjectsInFrustum();
+	CStreaming::LoadAllRequestedModels(false);
+	CTimer::Update();
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -332,15 +346,7 @@ CPlayerInfo::Process(void)
 		}
 		if (timeWithoutRemoteCar > 2000) {
 			if (m_WBState == WBSTATE_PLAYING) {
-				TheCamera.RestoreWithJumpCut();
-				TheCamera.SetFadeColour(0, 0, 0);
-				TheCamera.Fade(1.0f, FADE_IN);
-				TheCamera.Process();
-				CTimer::Stop();
-				CCullZones::ForceCullZoneCoors(TheCamera.GetPosition());
-				CRenderer::RequestObjectsInFrustum();
-				CStreaming::LoadAllRequestedModels(false);
-				CTimer::Update();
+				ShowPlayerAgain();
 			}
 			m_bInRemoteMode = false;
 			CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle = nil;
