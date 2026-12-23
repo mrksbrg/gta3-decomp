@@ -379,6 +379,21 @@ StorePlayerPedShadowFromLight(int32 i)
 	}
 }
 
+static void
+StorePlayerPedShadows(void)
+{
+	for ( int32 i = 0; i < CPointLights::NumLights; i++ )
+	{
+		if ( IsPointLightLit(i) )
+		{
+			if ( CPointLights::aLights[i].castExtraShadows )
+			{
+				StorePlayerPedShadowFromLight(i);
+			}
+		}
+	}
+}
+
 void
 CShadows::RenderExtraPlayerShadows(void)
 {
@@ -393,16 +408,7 @@ CShadows::RenderExtraPlayerShadows(void)
 
 	if ( pCar == NULL )
 	{
-		for ( int32 i = 0; i < CPointLights::NumLights; i++ )
-		{
-			if ( IsPointLightLit(i) )
-			{
-				if ( CPointLights::aLights[i].castExtraShadows )
-				{
-					StorePlayerPedShadowFromLight(i);
-				}
-			}
-		}
+		StorePlayerPedShadows();
 	}
 	else
 	{
