@@ -764,6 +764,12 @@ IsDoorInUse(CVehicle *car, uint8 doorFlag)
 	return doorFlag & car->m_nGettingInFlags || doorFlag & car->m_nGettingOutFlags;
 }
 
+static bool
+IsUnableToEnterCar(CPed *ped)
+{
+	return !ped->IsPedInControl() || ped->m_fHealth <= 0.0f;
+}
+
 void
 CPed::SetEnterCar(CVehicle *car, uint32 unused)
 {
@@ -794,7 +800,7 @@ CPed::SetEnterCar(CVehicle *car, uint32 unused)
 				doorFlag = CAR_DOOR_FLAG_UNKNOWN;
 				break;
 		}
-		if (!IsPedInControl() || m_fHealth <= 0.0f
+		if (IsUnableToEnterCar(this)
 			|| IsDoorInUse(car, doorFlag)
 			|| car->bIsBeingCarJacked || m_pVehicleAnim
 			|| doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door))
