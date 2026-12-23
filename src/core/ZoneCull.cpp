@@ -590,13 +590,13 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 			for(int j = 0; j < size; j++){
 				for(int k = 0; k < 3; k++){
 					// replace first element by set, invalidate others
-					if(pTempArrayIndices[start+j] == set[k]){
-						if(!insertedSet)
-							pTempArrayIndices[start+j] = setid;
-						else
-							pTempArrayIndices[start+j] = 0xFFFF;
-						insertedSet = true;
-					}
+					if(pTempArrayIndices[start+j] != set[k])
+						continue;
+					if(!insertedSet)
+						pTempArrayIndices[start+j] = setid;
+					else
+						pTempArrayIndices[start+j] = 0xFFFF;
+					insertedSet = true;
 				}
 			}
 		}
