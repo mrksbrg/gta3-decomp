@@ -380,6 +380,12 @@ IsCopChasingPlayer(int carClass, CWanted *pWanted)
 	return carClass == CCarCtrl::COPS && pWanted->GetWantedLevel() >= 1;
 }
 
+static bool
+IsClosedToCar(int16 lanesOnCurrentRoad, CVehicleModelInfo *pModelInfo)
+{
+	return lanesOnCurrentRoad == 0 || pModelInfo->m_vehicleType == VEHICLE_TYPE_BIKE;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -430,7 +436,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CCarPathLink* pPathLink = &ThePaths.m_carPathLinks[connectionId];
 	int16 lanesOnCurrentRoad = pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
 	CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carModel);
-	if (lanesOnCurrentRoad == 0 || pModelInfo->m_vehicleType == VEHICLE_TYPE_BIKE)
+	if (IsClosedToCar(lanesOnCurrentRoad, pModelInfo))
 		/* Not spawning vehicle if road is one way and intended direction is opposide to that way. */
 		/* Also not spawning bikes but they don't exist in final game. */
 		return;
