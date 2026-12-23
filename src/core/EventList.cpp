@@ -197,8 +197,8 @@ CEventList::FindClosestEvent(eEventType type, CVector posn, int32 *event)
 	return found;
 }
 
-void
-CEventList::ReportCrimeForEvent(eEventType type, intptr crimeId, bool copsDontCare)
+static eCrimeType
+GetCrimeForEvent(eEventType type)
 {
 	eCrimeType crime;
 	switch(type){
@@ -216,6 +216,13 @@ CEventList::ReportCrimeForEvent(eEventType type, intptr crimeId, bool copsDontCa
 	case EVENT_CAR_SET_ON_FIRE: crime = CRIME_VEHICLE_BURNED; break;
 	default: crime = CRIME_NONE; break;
 	}
+	return crime;
+}
+
+void
+CEventList::ReportCrimeForEvent(eEventType type, intptr crimeId, bool copsDontCare)
+{
+	eCrimeType crime = GetCrimeForEvent(type);
 	
 	if(crime == CRIME_NONE)
 		return;
