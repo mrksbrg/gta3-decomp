@@ -1,0 +1,6 @@
+new_file,original,before
+src/core/WorldArea.cpp,src/core/World.cpp,e85a8a23c2
+src/core/WorldExplosion.cpp,src/core/World.cpp,e85a8a23c2
+src/core/WorldFind.cpp,src/core/World.cpp,e85a8a23c2
+src/core/WorldLineOfSight.cpp,src/core/World.cpp,e85a8a23c2
+src/core/WorldProcess.cpp,src/core/World.cpp,e85a8a23c2
