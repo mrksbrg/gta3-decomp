@@ -472,6 +472,13 @@ ExplainRefusal(CCrane *crane, CVehicle *pVehicle)
 	}
 }
 
+static bool
+IsCarOfNoUse(CCrane *crane, CVehicle *pVehicle)
+{
+	return !crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
+		crane->m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex());
+}
+
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
@@ -488,8 +495,7 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 			continue;
 		if (IsNoUsableCar(pVehicle))
 			continue;
-		if (!DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
-			m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex())) {
+		if (IsCarOfNoUse(this, pVehicle)) {
 			ExplainRefusal(this, pVehicle);
 		}
 		else {
