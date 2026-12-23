@@ -1041,6 +1041,13 @@ IsHitByBullet(CHeli *heli, CVector *line0, CVector *line1)
 	return heli && !heli->bBulletProof && CCollision::DistToLine(line0, line1, &heli->GetPosition()) < 5.0f;
 }
 
+static bool
+IsShotDown(CHeli *heli)
+{
+	return heli->m_heliType == HELI_CATALINA && heli->m_nBulletDamage > 400 ||
+		heli->m_heliType != HELI_CATALINA && heli->m_nBulletDamage > 700;
+}
+
 bool
 CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, int32 damage)
 {
@@ -1057,8 +1064,7 @@ CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, i
 
 			pHelis[i]->m_nBulletDamage += damage;
 
-			if(pHelis[i]->m_heliType == HELI_CATALINA && pHelis[i]->m_nBulletDamage > 400 ||
-			   pHelis[i]->m_heliType != HELI_CATALINA && pHelis[i]->m_nBulletDamage > 700){
+			if(IsShotDown(pHelis[i])){
 				pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? 0.05f : -0.05f;
 				pHelis[i]->m_heliStatus = HELI_STATUS_SHOT_DOWN;
 				pHelis[i]->m_nExplosionTimer = CTimer::GetTimeInMilliseconds() + 10000;
