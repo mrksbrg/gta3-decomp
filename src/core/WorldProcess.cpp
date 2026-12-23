@@ -162,6 +162,26 @@ ProcessControlOfEntity(CPhysical *movingEnt)
 	}
 }
 
+static void
+ShiftOrStopEntity(CPtrNode *node)
+{
+	CPhysical *movingEnt = (CPhysical *)node->item;
+	if(!movingEnt->bIsInSafePosition) {
+		movingEnt->ProcessShift();
+		movingEnt->GetMatrix().UpdateRW();
+		movingEnt->UpdateRwFrame();
+		if(!movingEnt->bIsInSafePosition) {
+			movingEnt->bIsStuck = true;
+			if(movingEnt->GetStatus() == STATUS_PLAYER) {
+				printf("STUCK: Final Step: Player Entity %d Is Stuck\n", movingEnt->GetModelIndex());
+				movingEnt->m_vecMoveSpeed *= 0.3f;
+				movingEnt->ApplyMoveSpeed();
+				movingEnt->ApplyTurnSpeed();
+			}
+		}
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -248,21 +268,7 @@ CWorld::Process(void)
 			}
 			bSecondShift = true;
 			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-				CPhysical *movingEnt = (CPhysical *)node->item;
-				if(!movingEnt->bIsInSafePosition) {
-					movingEnt->ProcessShift();
-					movingEnt->GetMatrix().UpdateRW();
-					movingEnt->UpdateRwFrame();
-					if(!movingEnt->bIsInSafePosition) {
-						movingEnt->bIsStuck = true;
-						if(movingEnt->GetStatus() == STATUS_PLAYER) {
-							printf("STUCK: Final Step: Player Entity %d Is Stuck\n", movingEnt->GetModelIndex());
-							movingEnt->m_vecMoveSpeed *= 0.3f;
-							movingEnt->ApplyMoveSpeed();
-							movingEnt->ApplyTurnSpeed();
-						}
-					}
-				}
+				ShiftOrStopEntity(node);
 			}
 		}
 		ProcessPedsInVehicles(ms_listMovingEntityPtrs);
