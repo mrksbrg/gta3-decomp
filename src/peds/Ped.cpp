@@ -3574,6 +3574,12 @@ CanWeSeeTheCorner(CVector2D dist, CVector2D fwdOffset)
 #endif
 
 // This function looks completely same on VC.
+static bool
+IsNotStreetPole(CEntity *obj)
+{
+	return obj->GetModelIndex() != MI_TRAFFICLIGHTS && obj->GetModelIndex() != MI_SINGLESTREETLIGHTS1 && obj->GetModelIndex() != MI_SINGLESTREETLIGHTS2;
+}
+
 void
 CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 {
@@ -3612,7 +3618,7 @@ CPed::SetDirectionToWalkAroundObject(CEntity *obj)
 	if (objMat.GetUp().z < 0.0f)
 		objUpsideDown = true;
 
-	if (obj->GetModelIndex() != MI_TRAFFICLIGHTS && obj->GetModelIndex() != MI_SINGLESTREETLIGHTS1 && obj->GetModelIndex() != MI_SINGLESTREETLIGHTS2) {
+	if (IsNotStreetPole(obj)) {
 		objColCenter = obj->GetMatrix() * objColCenter;
 	} else {
 		checkIntervalInDist = 0.4f;
