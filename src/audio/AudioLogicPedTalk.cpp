@@ -1784,6 +1784,17 @@ cAudioManager::GetBlackConstructionWorkerTalkSfx(uint16 sound)
 	return sfx;
 }
 
+static uint32
+AddShopperVoice(uint32 model, uint32 sfx)
+{
+	if (model == MI_SHOPPER2) {
+		sfx += (SFX_SHOPPER_VOICE_2_DRIVER_ABUSE_1 - SFX_SHOPPER_VOICE_1_DRIVER_ABUSE_1);
+	} else if (model == MI_SHOPPER3) {
+		sfx += (SFX_SHOPPER_VOICE_3_DRIVER_ABUSE_1 - SFX_SHOPPER_VOICE_1_DRIVER_ABUSE_1);
+	}
+	return sfx;
+}
+
 uint32
 cAudioManager::GetShopperFemaleTalkSfx(uint16 sound, uint32 model)
 {
@@ -1813,11 +1824,7 @@ cAudioManager::GetShopperFemaleTalkSfx(uint16 sound, uint32 model)
 		return GetGenericFemaleTalkSfx(sound);
 	}
 
-	if (model == MI_SHOPPER2) {
-		sfx += (SFX_SHOPPER_VOICE_2_DRIVER_ABUSE_1 - SFX_SHOPPER_VOICE_1_DRIVER_ABUSE_1);
-	} else if (model == MI_SHOPPER3) {
-		sfx += (SFX_SHOPPER_VOICE_3_DRIVER_ABUSE_1 - SFX_SHOPPER_VOICE_1_DRIVER_ABUSE_1);
-	}
+	sfx = AddShopperVoice(model, sfx);
 	return sfx;
 }
 
