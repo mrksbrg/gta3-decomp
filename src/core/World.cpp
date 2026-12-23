@@ -2032,6 +2032,27 @@ CWorld::TriggerExplosion(const CVector &position, float fRadius, float fPower, C
 	}
 }
 
+static void
+AffectPedByExplosion(CPed *pPed, CEntity *pCreator, const CVector &vecForceDir, float fDamageMultiplier)
+{
+	int8 direction = pPed->GetLocalDirection(-vecForceDir);
+	pPed->bIsStanding = false;
+	pPed->ApplyMoveForce(0.0, 0.0, 2.0f);
+	float fDamage = 250.0f * fDamageMultiplier;
+	pPed->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION, fDamage,
+	                    PEDPIECE_TORSO, direction);
+	if(pPed->m_nPedState != PED_DIE)
+		pPed->SetFall(2000,
+		              (AnimationId)(direction + ANIM_STD_HIGHIMPACT_FRONT), 0);
+	if(pCreator && pCreator->IsPed()) {
+		eEventType eventType = EVENT_SHOOT_PED;
+		if(pPed->m_nPedType == PEDTYPE_COP) eventType = EVENT_SHOOT_COP;
+		CEventList::RegisterEvent(eventType, EVENT_ENTITY_PED, pPed,
+		                          (CPed *)pCreator, 10000);
+		pPed->RegisterThreatWithGangPeds(pCreator);
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -2114,25 +2135,9 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 							if(pVehicle->m_nBombTimer) pVehicle->m_nBombTimer /= 10;
 						}
 						break;
-					case ENTITY_TYPE_PED: {
-						int8 direction = pPed->GetLocalDirection(-vecForceDir);
-						pPed->bIsStanding = false;
-						pPed->ApplyMoveForce(0.0, 0.0, 2.0f);
-						float fDamage = 250.0f * fDamageMultiplier;
-						pPed->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION, fDamage,
-						                    PEDPIECE_TORSO, direction);
-						if(pPed->m_nPedState != PED_DIE)
-							pPed->SetFall(2000,
-							              (AnimationId)(direction + ANIM_STD_HIGHIMPACT_FRONT), 0);
-						if(pCreator && pCreator->IsPed()) {
-							eEventType eventType = EVENT_SHOOT_PED;
-							if(pPed->m_nPedType == PEDTYPE_COP) eventType = EVENT_SHOOT_COP;
-							CEventList::RegisterEvent(eventType, EVENT_ENTITY_PED, pEntity,
-							                          (CPed *)pCreator, 10000);
-							pPed->RegisterThreatWithGangPeds(pCreator);
-						}
+					case ENTITY_TYPE_PED:
+						AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
 						break;
-					}
 					case ENTITY_TYPE_OBJECT:
 						pObject->ObjectDamage(300.0f * fDamageMultiplier);
 						break;
