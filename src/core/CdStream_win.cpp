@@ -190,6 +190,16 @@ CdStreamShutdown(void)
 
 
 
+static void
+SetUpRequest(CdReadInfo *pChannel, void *buffer, uint32 offset, uint32 size)
+{
+	pChannel->nStatus = STREAM_NONE;
+	pChannel->nSectorOffset = _GET_OFFSET(offset);
+	pChannel->nSectorsToRead = size;
+	pChannel->pBuffer = buffer;
+	pChannel->bLocked = 0;
+}
+
 int32
 CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 {
@@ -215,11 +225,7 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 		if ( pChannel->nSectorsToRead != 0 || pChannel->bReading )
 			return STREAM_NONE;
 		
-		pChannel->nStatus = STREAM_NONE;
-		pChannel->nSectorOffset = _GET_OFFSET(offset);
-		pChannel->nSectorsToRead = size;
-		pChannel->pBuffer = buffer;
-		pChannel->bLocked = 0;
+		SetUpRequest(pChannel, buffer, offset, size);
 		
 		AddToQueue(&gChannelRequestQ, channel);
 
