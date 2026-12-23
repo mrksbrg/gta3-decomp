@@ -384,6 +384,14 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 	return result;
 }
 
+static LimbMoveStatus
+MoveLowerArm(CPedIK *ik, float laYaw)
+{
+		if (laYaw > 0.0f)
+		return ik->MoveLimb(ik->m_lowerArmOrient, laYaw, -DEGTORAD(45.0f), CPedIK::ms_lowerArmInfo);
+	return ik->MoveLimb(ik->m_lowerArmOrient, laYaw, 0.0f, CPedIK::ms_lowerArmInfo);
+}
+
 bool
 CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 {
@@ -441,11 +449,7 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 	if (uaStatus == ANGLES_SET_TO_MAX) {
 		float laYaw = uaYaw - m_upperArmOrient.yaw;
 
-		LimbMoveStatus laStatus;
-		if (laYaw > 0.0f)
-			laStatus = MoveLimb(m_lowerArmOrient, laYaw, -DEGTORAD(45.0f), ms_lowerArmInfo);
-		else
-			laStatus = MoveLimb(m_lowerArmOrient, laYaw, 0.0f, ms_lowerArmInfo);
+		LimbMoveStatus laStatus = MoveLowerArm(this, laYaw);
 
 		if (laStatus == ANGLES_SET_EXACTLY) {
 			m_flags |= GUN_POINTED_SUCCESSFULLY;
