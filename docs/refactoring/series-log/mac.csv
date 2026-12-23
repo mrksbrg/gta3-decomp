@@ -25,4 +25,4 @@ mac-023,src/audio/AudioLogicVehicle.cpp,smell repeated block,2026-12-23 20:36,4e
 mac-024,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessPlayersVehicleEngine,2026-12-23 20:36,7828f754dd,4.72,0,2026-12-23 20:37,aec5b6c92f,4.72,undone
 mac-025,src/rw/VisibilityPlugins.cpp,smell repeated block,2026-12-23 20:37,c245f352e3,6.72,2,2026-12-23 20:37,26a1cf7eac,6.92,kept
 mac-026,src/skel/events.cpp,smell repeated block,2026-12-23 20:37,ee67226bae,5.15,2,2026-12-23 20:38,7eeaa893ef,5.3,kept
-mac-027,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessVehicleOneShots,2026-12-23 20:38,58e0e4c4d0,4.72,,,,,open
+mac-027,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessVehicleOneShots,2026-12-23 20:38,58e0e4c4d0,4.72,2,2026-12-23 20:38,3467e3f445,4.73,kept
