@@ -668,6 +668,15 @@ CCarCtrl::ChooseCarModel(int32 vehclass)
 	return model;
 }
 
+static bool
+CanSendArmy(void)
+{
+	return FindPlayerPed()->m_pWanted->AreArmyRequired() &&
+		CStreaming::HasModelLoaded(MI_RHINO) &&
+		CStreaming::HasModelLoaded(MI_BARRACKS) &&
+		CStreaming::HasModelLoaded(MI_ARMY);
+}
+
 int32
 CCarCtrl::ChoosePoliceCarModel(void)
 {
@@ -679,10 +688,7 @@ CCarCtrl::ChoosePoliceCarModel(void)
 		CStreaming::HasModelLoaded(MI_FBICAR) &&
 		CStreaming::HasModelLoaded(MI_FBI))
 		return MI_FBICAR;
-	if (FindPlayerPed()->m_pWanted->AreArmyRequired() &&
-		CStreaming::HasModelLoaded(MI_RHINO) &&
-		CStreaming::HasModelLoaded(MI_BARRACKS) &&
-		CStreaming::HasModelLoaded(MI_ARMY))
+	if (CanSendArmy())
 		return CGeneral::GetRandomTrueFalse() ? MI_BARRACKS : MI_RHINO;
 	return MI_POLICE;
 }
