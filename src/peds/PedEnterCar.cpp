@@ -536,6 +536,28 @@ ShouldLeaveBusAgain(CPed *ped)
 		|| ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
 }
 
+static AnimationId
+ChooseCloseDoorAnim(eDoors enterDoor, bool isVan, bool isLow)
+{
+	AnimationId animToPlay;
+	if (enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT) {
+		if (isVan) {
+			animToPlay = ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS;
+		} else if (isLow) {
+			animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LO_RHS;
+		} else {
+			animToPlay = ANIM_STD_CAR_CLOSE_DOOR_RHS;
+		}
+	} else if (isVan) {
+		animToPlay = ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS;
+	} else if (isLow) {
+		animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LO_LHS;
+	} else {
+		animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LHS;
+	}
+	return animToPlay;
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -637,21 +659,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 		PedAnimDoorCloseCB(nil, ped);
 	} else {
 		AnimationId animToPlay;
-		if (enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT) {
-			if (isVan) {
-				animToPlay = ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS;
-			} else if (isLow) {
-				animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LO_RHS;
-			} else {
-				animToPlay = ANIM_STD_CAR_CLOSE_DOOR_RHS;
-			}
-		} else if (isVan) {
-			animToPlay = ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS;
-		} else if (isLow) {
-			animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LO_LHS;
-		} else {
-			animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LHS;
-		}
+		animToPlay = ChooseCloseDoorAnim(enterDoor, isVan, isLow);
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
 		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorCloseCB, ped);
 	}
