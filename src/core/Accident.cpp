@@ -52,19 +52,20 @@ SetUpAccident(CAccident *accident, CPed *ped)
 void
 CAccidentManager::ReportAccident(CPed *ped)
 {
-	if (CanMedicsRevive(ped)) {
-		for (int i = 0; i < NUM_ACCIDENTS; i++) {
-			if (m_aAccidents[i].m_pVictim != nil && m_aAccidents[i].m_pVictim == ped)
-				return;
-		}
+	if (!CanMedicsRevive(ped))
+		return;
 
-		if (ped->m_pCurrentPhysSurface == nil) {
-			if (!HasGroundBelow(ped)) {
-				CAccident *accident = GetNextFreeAccident();
-				if (accident != nil) {
-					SetUpAccident(accident, ped);
-					WorkToDoForMedics();
-				}
+	for (int i = 0; i < NUM_ACCIDENTS; i++) {
+		if (m_aAccidents[i].m_pVictim != nil && m_aAccidents[i].m_pVictim == ped)
+			return;
+	}
+
+	if (ped->m_pCurrentPhysSurface == nil) {
+		if (!HasGroundBelow(ped)) {
+			CAccident *accident = GetNextFreeAccident();
+			if (accident != nil) {
+				SetUpAccident(accident, ped);
+				WorkToDoForMedics();
 			}
 		}
 	}
