@@ -660,6 +660,46 @@ ClipCamBehindPed(CCam *cam, const CVector &TargetCoors, float CamDist)
 	CWorld::pIgnoreEntity = nil;
 }
 
+static float
+MoveCamOffWalls(CCam *cam, const CVector &TargetCoors)
+{
+	float ViewPlaneHeight = Tan(DEGTORAD(cam->FOV) / 2.0f);
+	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
+	float Near = RwCameraGetNearClipPlane(Scene.camera);
+	float radius = ViewPlaneWidth*Near;
+	CEntity *entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+	int i = 0;
+	while(entity){
+		CVector CamToCol = gaTempSphereColPoints[0].point - cam->Source;
+		float frontDist = DotProduct(CamToCol, cam->Front);
+		float dist = (CamToCol - cam->Front*frontDist).Magnitude() / ViewPlaneWidth;
+
+		// Try to decrease near clip
+		dist = Max(Min(Near, dist), 0.1f);
+		if(dist < Near)
+			RwCameraSetNearClipPlane(Scene.camera, dist);
+
+		// Move forward a bit
+		if(dist == 0.1f)
+			cam->Source += (TargetCoors - cam->Source)*0.3f;
+
+		Near = RwCameraGetNearClipPlane(Scene.camera);
+#ifndef FIX_BUGS
+		// this is totally wrong...
+		radius = Tan(cam->FOV / 2.0f) * Near;
+#else
+		radius = ViewPlaneWidth*Near;
+#endif
+		// Keep testing
+		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+
+		i++;
+		if(i > 5)
+			entity = nil;
+	}
+	return Near;
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -670,7 +710,6 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 
 	CVector TargetCoors;
 	float CamDist;
-	CEntity *entity;
 
 	if(ResetStatics){
 		Rotating = false;
@@ -746,40 +785,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 
 	ClipCamBehindPed(this, TargetCoors, CamDist);
 
-	float ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
-	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
-	float Near = RwCameraGetNearClipPlane(Scene.camera);
-	float radius = ViewPlaneWidth*Near;
-	entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
-	int i = 0;
-	while(entity){
-		CVector CamToCol = gaTempSphereColPoints[0].point - Source;
-		float frontDist = DotProduct(CamToCol, Front);
-		float dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
-
-		// Try to decrease near clip
-		dist = Max(Min(Near, dist), 0.1f);
-		if(dist < Near)
-			RwCameraSetNearClipPlane(Scene.camera, dist);
-
-		// Move forward a bit
-		if(dist == 0.1f)
-			Source += (TargetCoors - Source)*0.3f;
-
-		Near = RwCameraGetNearClipPlane(Scene.camera);
-#ifndef FIX_BUGS
-		// this is totally wrong...
-		radius = Tan(FOV / 2.0f) * Near;
-#else
-		radius = ViewPlaneWidth*Near;
-#endif
-		// Keep testing
-		entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
-
-		i++;
-		if(i > 5)
-			entity = nil;
-	}
+	float Near = MoveCamOffWalls(this, TargetCoors);
 
 	SetNearClipForWeaponAnim(this, Near);
 
