@@ -161,6 +161,17 @@ InitChecksAndSpeed(CCamera *camera)
 	camera->m_bLookingAtPlayer = true;
 }
 
+static void
+ResetFade(CCamera *camera)
+{
+	camera->m_bFading = false;
+	CDraw::FadeValue = 0;
+	camera->m_fFLOATingFade = 0.0f;
+	camera->m_bMusicFading = false;
+	camera->m_fTimeToFadeMusic = 0.0f;
+	camera->m_fFLOATingFadeMusic = 0.0f;
+}
+
 void
 CCamera::Init(void)
 {
@@ -203,14 +214,7 @@ CCamera::Init(void)
 #else
 	if(!FrontEndMenuManager.m_bWantToRestart)
 #endif
-	{
-		m_bFading = false;
-		CDraw::FadeValue = 0;
-		m_fFLOATingFade = 0.0f;
-		m_bMusicFading = false;
-		m_fTimeToFadeMusic = 0.0f;
-		m_fFLOATingFadeMusic = 0.0f;
-	}
+		ResetFade(this);
 	m_bMoveCamToAvoidGeom = false;
 #ifdef PS2_MENU
 	if ( TheMemoryCard.m_bWantToLoad || FrontEndMenuManager.m_bWantToRestart )
