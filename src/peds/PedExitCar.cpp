@@ -462,6 +462,15 @@ PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 	}
 }
 
+static void
+StopCarWithoutPlayer(CVehicle *veh)
+{
+	if (veh->pDriver && !veh->pDriver->IsPlayer()) {
+		veh->AutoPilot.m_nCruiseSpeed = 0;
+		veh->AutoPilot.m_nCarMission = MISSION_NONE;
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -470,10 +479,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 	bool teleportNeeded = false;
 	bool isLow = !!veh->bLowVehicle;
 	if (!veh->CanPedExitCar()) {
-		if (veh->pDriver && !veh->pDriver->IsPlayer()) {
-			veh->AutoPilot.m_nCruiseSpeed = 0;
-			veh->AutoPilot.m_nCarMission = MISSION_NONE;
-		}
+		StopCarWithoutPlayer(veh);
 		return;
 	}
 
