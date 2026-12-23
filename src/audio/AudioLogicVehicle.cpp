@@ -1276,6 +1276,15 @@ FindDoorCloseSample(uint8 doorType)
 	}
 }
 
+static void
+SetupPedCommentsAboutVehicle(cAudioManager *audio, cVehicleParams &params, uint16 sound)
+{
+	cPedParams pedParams;
+	pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
+	pedParams.m_fDistance = params.m_fDistance;
+	audio->SetupPedComments(pedParams, sound);
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1587,21 +1596,11 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
 			break;
 		case SOUND_PED_HELI_PLAYER_FOUND:
-		{
-			cPedParams pedParams;
-			pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
-			pedParams.m_fDistance = params.m_fDistance;
-			SetupPedComments(pedParams, SOUND_PED_HELI_PLAYER_FOUND);
+			SetupPedCommentsAboutVehicle(this, params, SOUND_PED_HELI_PLAYER_FOUND);
 			continue;
-		}
 		case SOUND_PED_BODYCAST_HIT:
-		{
-			cPedParams pedParams;
-			pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
-			pedParams.m_fDistance = params.m_fDistance;
-			SetupPedComments(pedParams, SOUND_PED_BODYCAST_HIT);
+			SetupPedCommentsAboutVehicle(this, params, SOUND_PED_BODYCAST_HIT);
 			continue;
-		}
 		case SOUND_CAR_TANK_TURRET_ROTATE:
 			eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
 			if (eventVol > 96.0f / 2500.0f)
