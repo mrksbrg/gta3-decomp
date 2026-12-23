@@ -613,6 +613,26 @@ class Lanes(unittest.TestCase):
         self.assertEqual(self.combine(*both)[0], 1)  # still refused, without comparing again
         self.assertFalse(self.compared.called)
 
+    def test_split_lists_of_two_lanes_merge(self):
+        from unittest import mock
+        self.write("docs/refactoring/splits.csv", "new_file,original,before\nsrc/old.cpp,src/a.cpp,1\n")
+        self.commit("an old list")
+        with mock.patch.object(guard, "REPO", self.dir), mock.patch.object(guard, "git", self.quiet), \
+                mock.patch.object(splits, "PENDING", {}):
+            for lane in ("lap1", "lap2"):
+                self.git("checkout", "-q", "-B", lane, "shared")
+                splits.PENDING.clear()
+                splits.PENDING["src/%s.cpp" % lane] = dict(new_file="src/%s.cpp" % lane, original="src/a.cpp", before="1")
+                with mock.patch.object(machine, "LANE", lane):
+                    splits.save()
+                splits.PENDING.clear()
+                self.commit(lane)
+            self.git("merge", "-q", "--no-edit", "lap1")  # fails on a conflict
+            every = ["src/lap1.cpp", "src/lap2.cpp", "src/old.cpp"]
+            self.assertEqual(sorted(splits.load()), every)
+            self.git("checkout", "-q", "shared")
+            self.assertEqual(sorted(splits.load("lap2")), every)
+
     def test_conflict_is_replayed_alone(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
         self.lane("campaign/lap2-01", "L2\n\n\n\n\ntwo\n")

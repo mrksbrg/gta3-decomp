@@ -3,7 +3,7 @@
 
     python tools/refactoring/splits.py                      # list the splits and check them
 
-docs/refactoring/splits.csv has a row per new file: new_file, original, before, where
+docs/refactoring/splits/<lane>.csv (before 2026-12-23 splits.csv) has a row per new file: new_file, original, before, where
 `before` is the commit the split started from (the split commit itself is the one that adds
 new_file). Coverage, mutants and ready functions were recorded under the original's name.
 The tools find them through this file: by function name, and within a function by unchanged
@@ -13,6 +13,7 @@ line text. A function they cannot trace is an error, never "nothing known".
 import collections
 import csv
 import difflib
+import glob
 import io
 import os
 import re
@@ -21,9 +22,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import guard  # noqa: E402
+import machine  # noqa: E402
 
 REL = "docs/refactoring/splits.csv"
-LIST = os.path.join(guard.REPO, REL)
+FOLDER = "docs/refactoring/splits"  # since 2026-12-23 one file per lane: two lanes never add to the same one
 HEAD = ["new_file", "original", "before"]
 PENDING = {}  # the split step.py is checking, before its commit
 
@@ -40,14 +42,20 @@ def names(text):
     return {f.name for f in functions(text)}
 
 
+def rows_at(commit):
+    names = (guard.git("ls-tree", "-r", "--name-only", commit, "--", REL, FOLDER) or "").split()
+    return [r for n in names for r in csv.DictReader(io.StringIO((guard.git("show", commit + ":" + n) or "").replace("\r\n", "\n")))]
+
+
 def load(tip=None):
     """{new file: {original, before}} of this copy, the pending split and those of `tip`."""
     rows = []
-    if os.path.exists(LIST):
-        with open(LIST, newline="") as f:
-            rows += csv.DictReader(f)
+    for path in [os.path.join(guard.REPO, REL)] + sorted(glob.glob(os.path.join(guard.REPO, FOLDER, "*.csv"))):
+        if os.path.exists(path):
+            with open(path, newline="") as f:
+                rows += csv.DictReader(f)
     if tip:
-        rows += csv.DictReader(io.StringIO(guard.git("show", "%s:%s" % (tip, REL)) or ""))
+        rows += rows_at(tip)
     out = {r["new_file"]: r for r in rows}
     out.update(PENDING)
     return out
@@ -196,11 +204,11 @@ def check_split(files):
 def recheck(commit):
     """The pure-move check of a committed split: the problem, or None."""
     show = lambda ref, f: (guard.git("show", ref + ":" + f) or "").replace("\r\n", "\n")  # noqa: E731
-    rows = lambda ref: {r["new_file"]: r["original"] for r in csv.DictReader(io.StringIO(show(ref, REL)))}  # noqa: E731
+    rows = lambda ref: {r["new_file"]: r["original"] for r in rows_at(ref)}  # noqa: E731
     before, after = rows(commit + "^"), rows(commit)
     new = {f: o for f, o in after.items() if f not in before}
     if not new:
-        return "it lists no new file in " + REL
+        return "it lists no new file in " + FOLDER
     for o in sorted(set(new.values())):
         problem = pure_move(show(commit + "^", o), [show(commit, o)] + [show(commit, f) for f in new if new[f] == o])
         if problem:
@@ -210,11 +218,13 @@ def recheck(commit):
 
 def save():
     """Writes the pending split into the list and returns the list's path."""
-    exists = os.path.exists(LIST)
-    with open(LIST, "a", newline="\n") as f:
+    path = os.path.join(guard.REPO, FOLDER, machine.LANE + ".csv")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    exists = os.path.exists(path)
+    with open(path, "a", newline="\n") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerows(([] if exists else [HEAD]) + [[r[h] for h in HEAD] for r in PENDING.values()])
-    return LIST
+    return path
 
 
 def main():

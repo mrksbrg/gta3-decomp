@@ -190,12 +190,12 @@ early split needs its own decision.
    both call may be copied, unchanged, if it holds no `static` data itself.
 5. Commit with `step.py --recipe S --function <a moved function> --commit`. It checks that
    every function and line moved unchanged and under the same `#if` conditions, replays at
-   once, and records the split in `docs/refactoring/splits.csv`.
+   once, and records the split in `docs/refactoring/splits/<lane>.csv`.
 
 Do not split if a `static` function or variable would have to lose its `static`.
 
 Mutants, coverage and ready functions stay recorded under the original file. The tools find
-them through `splits.csv`, by function name and unchanged line text, and refuse a function
+them through these lists, by function name and unchanged line text, and refuse a function
 they cannot trace. Run `ready.py` after a split: it lists the moved functions under their new
 file. A file's 50% bar stays that of the original.
 
