@@ -186,6 +186,23 @@ SetSpawnAreaForFastVehicle(SpawnArea& area)
 	}
 }
 
+static void
+SetSpawnAreaForSlowVehicle(SpawnArea& area)
+{
+	switch (CTimer::GetFrameCounter() & 3) {
+	case 0:
+		SetNarrowSpawnAreaAhead(area);
+		break;
+	case 1:
+		SetSpawnAreaAhead(area);
+		break;
+	case 2:
+	case 3:
+		SetSpawnAreaAside(area);
+		break;
+	}
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -245,18 +262,7 @@ CCarCtrl::GenerateOneRandomCar()
 		/* Player is moving moderately fast in vehicle */
 		/* Spawn more vehicles to player's side. */
 		AimSpawnAreaWithVehicle(area, vecPlayerVehicleSpeed, fPlayerVehicleSpeed);
-		switch (CTimer::GetFrameCounter() & 3) {
-		case 0:
-			SetNarrowSpawnAreaAhead(area);
-			break;
-		case 1:
-			SetSpawnAreaAhead(area);
-			break;
-		case 2:
-		case 3:
-			SetSpawnAreaAside(area);
-			break;
-		}
+		SetSpawnAreaForSlowVehicle(area);
 	}else{
 		/* Player is in vehicle but moving very slow. */
 		/* Then use camera direction instead of vehicle direction. */
