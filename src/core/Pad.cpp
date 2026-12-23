@@ -2992,6 +2992,16 @@ char *CPad::EditString(char *pStr, int32 nSize)
 }
 
 static void
+EditFunctionKeys(int32 *pRsKeys)
+{
+	for ( int32 i = 0; i < 12; i++ )
+	{
+		if ( CPad::GetPad(0)->GetFJustDown(i) )
+			*pRsKeys = i + rsF1;
+	}
+}
+
+static void
 EditCharAndFunctionKeys(int32 *pRsKeys)
 {
 	for ( int32 i = 0; i < 255; i++ )
@@ -3000,11 +3010,7 @@ EditCharAndFunctionKeys(int32 *pRsKeys)
 			*pRsKeys = i;
 	}
 
-	for ( int32 i = 0; i < 12; i++ )
-	{
-		if ( CPad::GetPad(0)->GetFJustDown(i) )
-			*pRsKeys = i + rsF1;
-	}
+	EditFunctionKeys(pRsKeys);
 }
 
 static void
