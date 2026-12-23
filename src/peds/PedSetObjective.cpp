@@ -520,13 +520,19 @@ CPed::ClearObjective(void)
 	}
 }
 
+static bool
+IsNotUsingCar(CPed *ped)
+{
+	return ped->m_objective != OBJECTIVE_LEAVE_CAR && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 void
 CPed::RestorePreviousObjective(void)
 {
 	if (m_objective == OBJECTIVE_NONE)
 		return;
 
-	if (m_objective != OBJECTIVE_LEAVE_CAR && m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
+	if (IsNotUsingCar(this)
 #if defined VC_PED_PORTS || defined FIX_BUGS
 		&& m_nPedState != PED_CARJACK
 #endif
