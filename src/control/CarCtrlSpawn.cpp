@@ -358,6 +358,16 @@ AddCarWithOccupants(CAutomobile *pVehicle, int carClass)
 		pVehicle->SetUpDriver();
 }
 
+static void
+MakeSomeDriversReckless(CAutomobile *pVehicle)
+{
+	if ((CGeneral::GetRandomNumber() & 0x3F) == 0){ /* 1/64 probability */
+		pVehicle->SetStatus(STATUS_PHYSICS);
+		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+		pVehicle->AutoPilot.m_nCruiseSpeed += 10;
+	}
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -614,11 +624,7 @@ CCarCtrl::GenerateOneRandomCar()
 	}
 	pVehicleModel->AvoidSameVehicleColour(&pVehicle->m_currentColour1, &pVehicle->m_currentColour2);
 	AddCarWithOccupants(pVehicle, carClass);
-	if ((CGeneral::GetRandomNumber() & 0x3F) == 0){ /* 1/64 probability */
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-		pVehicle->AutoPilot.m_nCruiseSpeed += 10;
-	}
+	MakeSomeDriversReckless(pVehicle);
 	if (carClass == COPS)
 		LastTimeLawEnforcerCreated = CTimer::GetTimeInMilliseconds();
 }
