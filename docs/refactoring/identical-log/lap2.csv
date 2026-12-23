@@ -796,3 +796,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPed::PedAnimDoorOpenCB,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPed::PedAnimDoorOpenCB,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPedType::LoadPedData,src/peds/PedType.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CMessages::AddToPreviousBriefArray,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
