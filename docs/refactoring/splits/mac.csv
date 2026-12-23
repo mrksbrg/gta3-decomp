@@ -24,3 +24,6 @@ src/control/Script5Area.cpp,src/control/Script5.cpp,e2f6999c5c
 src/control/Script5Collective.cpp,src/control/Script5.cpp,e2f6999c5c
 src/control/Script5Debug.cpp,src/control/Script5.cpp,e2f6999c5c
 src/control/Script5Locate.cpp,src/control/Script5.cpp,e2f6999c5c
+src/control/ScriptCleanup.cpp,src/control/Script.cpp,bbce179ca1
+src/control/ScriptCommands100.cpp,src/control/Script.cpp,bbce179ca1
+src/control/ScriptCommands200.cpp,src/control/Script.cpp,bbce179ca1
