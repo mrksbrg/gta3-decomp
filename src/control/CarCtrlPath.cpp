@@ -591,6 +591,23 @@ bool CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, CVector vecTar
 	return false;
 }
 
+static int
+PickRandomLinkToComeFrom(CPathNode* pCurNode, int nextConnection, int& curConnection)
+{
+	if (pCurNode->numLinks == 1) {
+		curConnection = ThePaths.m_carPathConnections[pCurNode->firstLink];
+		return 0;
+	}
+
+	int curLink;
+	curConnection = nextConnection;
+	while (curConnection == nextConnection){
+		curLink = CGeneral::GetRandomNumber() % pCurNode->numLinks;
+		curConnection = ThePaths.m_carPathConnections[curLink + pCurNode->firstLink];
+	}
+	return curLink;
+}
+
 void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle* pVehicle)
 {
 	int nextLink;
@@ -600,18 +617,8 @@ void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle* pVehicle)
 			break;
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = ThePaths.m_carPathConnections[nextLink + pCurNode->firstLink];
 	pVehicle->AutoPilot.m_nNextDirection = (pVehicle->AutoPilot.m_nCurrentRouteNode >= pVehicle->AutoPilot.m_nNextRouteNode) ? 1 : -1;
-	int curLink;
 	int curConnection;
-	if (pCurNode->numLinks == 1) {
-		curLink = 0;
-		curConnection = ThePaths.m_carPathConnections[pCurNode->firstLink];
-	}else{
-		curConnection = pVehicle->AutoPilot.m_nNextPathNodeInfo;
-		while (curConnection == pVehicle->AutoPilot.m_nNextPathNodeInfo){
-			curLink = CGeneral::GetRandomNumber() % pCurNode->numLinks;
-			curConnection = ThePaths.m_carPathConnections[curLink + pCurNode->firstLink];
-		}
-	}
+	int curLink = PickRandomLinkToComeFrom(pCurNode, pVehicle->AutoPilot.m_nNextPathNodeInfo, curConnection);
 	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = curConnection;
 	pVehicle->AutoPilot.m_nCurrentDirection = (ThePaths.ConnectedNode(curLink + pCurNode->firstLink) >= pVehicle->AutoPilot.m_nCurrentRouteNode) ? 1 : -1;
 }
