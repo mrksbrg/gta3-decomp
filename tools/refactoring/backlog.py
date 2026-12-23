@@ -103,7 +103,7 @@ def show(key):
         raise SystemExit("no such task: " + key)
     s = Scorer()
     try:
-        now, smells = s.score_path(os.path.join(machine.REPO, t["file"])), s.review(t["file"])
+        now, smells = s.score_file(t["file"]), s.review(t["file"])
     finally:
         s.close()
     print("%(task)s %(file)s  owner %(owner)s, phase %(phase)s, baseline %(baseline)s" % t + ", now " + fmt(now))
@@ -125,8 +125,7 @@ def status():
     s, g = Scorer(), collections.defaultdict(lambda: [0, 0, 0, 0.0, 0.0])
     try:
         for t in load():
-            path = os.path.join(machine.REPO, t["file"])
-            now = s.score_path(path) if os.path.exists(path) else None
+            now = s.score_file(t["file"]) if os.path.exists(os.path.join(machine.REPO, t["file"])) else None
             e = g[(t["phase"], t["owner"])]
             loc = int(t["loc"])
             e[0] += 1

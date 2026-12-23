@@ -156,7 +156,7 @@ def score_of(file):
     from score import Scorer
     s = Scorer()
     try:
-        score = s.score_path(os.path.join(machine.REPO, file))
+        score = s.score_file(file)
         if score is None:
             raise SystemExit("%s has no functions to score" % file)
         return score
