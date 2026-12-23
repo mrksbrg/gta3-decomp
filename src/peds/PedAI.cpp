@@ -4475,6 +4475,15 @@ CPed::SetAnimOffsetForEnterOrExitVehicle(void)
 	}
 }
 
+static bool
+WillReclaimCarFromPlayer(CPed *ped, CVehicle *veh)
+{
+	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear
+	       && ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE
+	       && veh->pDriver && veh->pDriver->IsPlayer()
+	       && !CTheScripts::IsPlayerOnAMission();
+}
+
 void
 CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -4537,10 +4546,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 				ped->m_pNextPathNode = nil;
 				ped->Say(SOUND_PED_FLEE_RUN);
 			}
-		} else if (ped->m_pedStats->m_temper > ped->m_pedStats->m_fear
-			&& ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE
-			&& veh->pDriver && veh->pDriver->IsPlayer()
-			&& !CTheScripts::IsPlayerOnAMission()) {
+		} else if (WillReclaimCarFromPlayer(ped, veh)) {
 
 #ifndef VC_PED_PORTS
 			if (CGeneral::GetRandomNumber() < MYRAND_MAX / 2) {
