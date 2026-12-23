@@ -37,6 +37,13 @@ CanBeHitByMelee(CPed *victimPed)
 	return victimPed->bUsesCollision || victimPed->Dead() || victimPed->Driving();
 }
 
+static bool
+IsKnockedDown(float victimPedHealth, bool isBat, CPed *victimPed)
+{
+	return victimPed->m_fHealth > 0.0f
+		&& (victimPed->m_fHealth < 20.0f && victimPedHealth > 20.0f || isBat && !victimPed->IsPlayer());
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -151,8 +158,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 							if ( !victimPed->OnGround() )
 							{
-								if ( victimPed->m_fHealth > 0.0f
-									&& (victimPed->m_fHealth < 20.0f && victimPedHealth > 20.0f || isBat && !victimPed->IsPlayer()) )
+								if ( IsKnockedDown(victimPedHealth, isBat, victimPed) )
 								{
 									posOffset.Normalise();
 									victimPed->bIsStanding = false;

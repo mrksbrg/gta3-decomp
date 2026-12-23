@@ -890,3 +890,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CWeapon::DoDoomAiming,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CWeapon::FireInstantHit,src/weapons/WeaponInstantHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CWeapon::FireShotgun,src/weapons/WeaponInstantHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
