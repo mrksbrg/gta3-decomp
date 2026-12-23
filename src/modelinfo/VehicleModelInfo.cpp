@@ -442,6 +442,17 @@ GetOkAndDamagedAtomicCB(RwObject *object, void *data)
 	return object;
 }
 
+static void
+CollapseComponentFrames(RwFrame *frame)
+{
+	RpAtomic *okdam[2] = { nil, nil };
+	RwFrameForAllChildren(frame, CVehicleModelInfo::CollapseFramesCB, frame);
+	RwFrameUpdateObjects(frame);
+	RwFrameForAllObjects(frame, GetOkAndDamagedAtomicCB, okdam);
+	if(okdam[0] && okdam[1])
+		RpAtomicSetRenderCallBack(okdam[1], RpAtomicGetRenderCallBack(okdam[0]));
+}
+
 void
 CVehicleModelInfo::PreprocessHierarchy(void)
 {
@@ -502,12 +513,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 			m_numDoors++;
 
 		if(desc[i].flags & VEHICLE_FLAG_COLLAPSE){
-			RpAtomic *okdam[2] = { nil, nil };
-			RwFrameForAllChildren(assoc.frame, CollapseFramesCB, assoc.frame);
-			RwFrameUpdateObjects(assoc.frame);
-			RwFrameForAllObjects(assoc.frame, GetOkAndDamagedAtomicCB, okdam);
-			if(okdam[0] && okdam[1])
-				RpAtomicSetRenderCallBack(okdam[1], RpAtomicGetRenderCallBack(okdam[0]));
+			CollapseComponentFrames(assoc.frame);
 		}
 
 		SetVehicleComponentFlags(assoc.frame, desc[i].flags);
