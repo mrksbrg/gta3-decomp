@@ -1356,6 +1356,12 @@ ShouldAddRainOnCar(float fwdSpeed)
 	       Abs(fwdSpeed) < 20.0f && CWeather::Rain > 0.02f;
 }
 
+static bool
+AreLightsVisible(CAutomobile *car, bool alarmOn, bool alarmOff)
+{
+	return car->bEngineOn && car->bLightsOn || alarmOn || alarmOff;
+}
+
 void
 CAutomobile::PreRender(void)
 {
@@ -1768,7 +1774,7 @@ CAutomobile::PreRender(void)
 		else
 			alarmOff = true;
 	}
-	if(bEngineOn && bLightsOn || alarmOn || alarmOff){
+	if(AreLightsVisible(this, alarmOn, alarmOff)){
 		CVector lookVector = GetPosition() - TheCamera.GetPosition();
 		float camDist = lookVector.Magnitude();
 		if(camDist != 0.0f)
