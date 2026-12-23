@@ -164,6 +164,36 @@ void CMissionCleanup::RemoveEntityFromList(int32 id, uint8 type)
 	}
 }
 
+static void
+CleanUpMissionEntity(CMissionCleanup *missionCleanup, int i)
+{
+	switch (missionCleanup->m_sEntities[i].type) {
+	case CLEANUP_CAR:
+	{
+		CVehicle* v = CPools::GetVehiclePool()->GetAt(missionCleanup->m_sEntities[i].id);
+		if (v)
+			CTheScripts::CleanUpThisVehicle(v);
+		break;
+	}
+	case CLEANUP_CHAR:
+	{
+		CPed* p = CPools::GetPedPool()->GetAt(missionCleanup->m_sEntities[i].id);
+		if (p)
+			CTheScripts::CleanUpThisPed(p);
+		break;
+	}
+	case CLEANUP_OBJECT:
+	{
+		CObject* o = CPools::GetObjectPool()->GetAt(missionCleanup->m_sEntities[i].id);
+		if (o)
+			CTheScripts::CleanUpThisObject(o);
+		break;
+	}
+	default:
+		break;
+	}
+}
+
 void CMissionCleanup::Process()
 {
 	CPopulation::m_AllRandomPedsThisType = -1;
@@ -192,31 +222,7 @@ void CMissionCleanup::Process()
 	for (int i = 0; i < MAX_CLEANUP; i++){
 		if (m_sEntities[i].type == CLEANUP_UNUSED)
 			continue;
-		switch (m_sEntities[i].type) {
-		case CLEANUP_CAR:
-		{
-			CVehicle* v = CPools::GetVehiclePool()->GetAt(m_sEntities[i].id);
-			if (v)
-				CTheScripts::CleanUpThisVehicle(v);
-			break;
-		}
-		case CLEANUP_CHAR:
-		{
-			CPed* p = CPools::GetPedPool()->GetAt(m_sEntities[i].id);
-			if (p)
-				CTheScripts::CleanUpThisPed(p);
-			break;
-		}
-		case CLEANUP_OBJECT:
-		{
-			CObject* o = CPools::GetObjectPool()->GetAt(m_sEntities[i].id);
-			if (o)
-				CTheScripts::CleanUpThisObject(o);
-			break;
-		}
-		default:
-			break;
-		}
+		CleanUpMissionEntity(this, i);
 		m_sEntities[i].id = 0;
 		m_sEntities[i].type = CLEANUP_UNUSED;
 		m_nCount--;
