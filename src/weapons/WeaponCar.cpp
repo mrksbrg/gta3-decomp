@@ -309,6 +309,15 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 	}
 }
 
+static bool
+IsTrainHeliOrPlane(CEntity *victim)
+{
+	return victim->GetStatus() == STATUS_TRAIN_MOVING
+		|| victim->GetStatus() == STATUS_TRAIN_NOT_MOVING
+		|| victim->GetStatus() == STATUS_HELI
+		|| victim->GetStatus() == STATUS_PLANE;
+}
+
 void
 CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CVector *target)
 {
@@ -338,10 +347,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 
 		if ( shooter != victim && driver != victim )
 		{
-			if ( !(victim->GetStatus() == STATUS_TRAIN_MOVING
-				|| victim->GetStatus() == STATUS_TRAIN_NOT_MOVING
-				|| victim->GetStatus() == STATUS_HELI
-				|| victim->GetStatus() == STATUS_PLANE) )
+			if ( !IsTrainHeliOrPlane(victim) )
 			{
 				if ( !(victim->IsVehicle() && victim->bRenderScorched) )
 				{
