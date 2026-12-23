@@ -476,6 +476,16 @@ RememberRadioOfCar(cMusicManager *manager)
 	}
 }
 
+static void
+ChooseStationOnEntry(cMusicManager *manager)
+{
+	if (manager->m_bRadioSetByScript) {
+		ChooseFirstStation(manager);
+	} else {
+		manager->m_nNextTrack = manager->GetCarTuning();
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -600,11 +610,7 @@ cMusicManager::ServiceGameMode()
 		ServiceAmbience();
 		return;
 	}
-	if (m_bRadioSetByScript) {
-		ChooseFirstStation(this);
-	} else {
-		m_nNextTrack = GetCarTuning();
-	}
+	ChooseStationOnEntry(this);
 	if (m_nNextTrack >= RADIO_OFF) {
 		ServiceAmbience();
 		return;
