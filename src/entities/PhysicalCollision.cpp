@@ -297,6 +297,13 @@ SkipObjectUnderOrBehindCar(CPhysical *A, CPhysical *B, CObject *Aobj, bool &skip
 	}
 }
 
+static void
+DamageObjectHitHard(CObject *object, float maxImpulse)
+{
+	if(object->m_nCollisionDamageEffect && maxImpulse > 20.0f)
+		object->ObjectDamage(maxImpulse);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -610,11 +617,9 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					Aped->KillPedWithCar((CVehicle*)B, maxImpulseA*2.0f);
 				else if(IsObjectHitByVehicle(A, B)){
 					// BUG? not impulseA?
-					if(Bobj->m_nCollisionDamageEffect && maxImpulseB > 20.0f)
-						Bobj->ObjectDamage(maxImpulseB);
+					DamageObjectHitHard(Bobj, maxImpulseB);
 				}else if(A->IsObject() && A->bUsesCollision && B->IsVehicle()){
-					if(Aobj->m_nCollisionDamageEffect && maxImpulseB > 20.0f)
-						Aobj->ObjectDamage(maxImpulseB);
+					DamageObjectHitHard(Aobj, maxImpulseB);
 				}
 
 				if(B->GetStatus() == STATUS_SIMPLE){
