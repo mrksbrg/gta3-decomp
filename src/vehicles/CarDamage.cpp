@@ -147,6 +147,12 @@ IsPlayerHitHard(CAutomobile *car, float impulse)
 	return car->GetStatus() == STATUS_PLAYER && impulse > 50.0f;
 }
 
+static bool
+IsBootExposed(CAutomobile *car)
+{
+	return car->m_aCarNodes[CAR_BOOT] && car->Damage.GetPanelStatus(VEHBUMPER_REAR) == PANEL_STATUS_MISSING;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -230,7 +236,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 					SetBumperDamage(CAR_BUMP_REAR, VEHBUMPER_REAR);
 					doubleMoney = true;
 				}
-				if(m_aCarNodes[CAR_BOOT] && Damage.GetPanelStatus(VEHBUMPER_REAR) == PANEL_STATUS_MISSING){
+				if(IsBootExposed(this)){
 			case CAR_PIECE_BOOT:
 					GetComponentWorldPosition(CAR_BOOT, pos);
 					dmgDrawCarCollidingParticles(pos, impulse);
