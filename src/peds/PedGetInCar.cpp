@@ -362,6 +362,13 @@ CanSitDownAtOnce(CPed *ped, CAutomobile *veh, eDoors door)
 	return door == DOOR_FRONT_LEFT || ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || veh->bIsBus;
 }
 
+static void
+CloseSwingingDoor(CAutomobile *veh, eDoors door)
+{
+	if (veh->Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING)
+		veh->Damage.SetDoorStatus(door, DOOR_STATUS_OK);
+}
+
 void
 CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -387,8 +394,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 			default: assert(0);
 		}
 
-		if (veh->Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING)
-			veh->Damage.SetDoorStatus(door, DOOR_STATUS_OK);
+		CloseSwingingDoor(veh, door);
 
 		if (CanSitDownAtOnce(ped, veh, door)) {
 			PedSetInCarCB(nil, ped);
