@@ -86,15 +86,21 @@ void CHud::SetVehicleName(wchar *name)
 	m_pVehicleName = name;
 }
 
-void CHud::SetMessage(wchar *message)
+static void
+CopyMessage(wchar *message, int &i)
 {
-	int i = 0;
-	for (i = 0; i < ARRAY_SIZE(m_Message); i++) {
+	for (i = 0; i < ARRAY_SIZE(CHud::m_Message); i++) {
 		if (message[i] == 0)
 			break;
 
-		m_Message[i] = message[i];
+		CHud::m_Message[i] = message[i];
 	}
+}
+
+void CHud::SetMessage(wchar *message)
+{
+	int i = 0;
+	CopyMessage(message, i);
 	m_Message[i] = 0;
 }
 
