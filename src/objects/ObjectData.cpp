@@ -8,6 +8,12 @@
 
 CObjectInfo CObjectData::ms_aObjectInfo[NUMOBJECTINFO];
 
+static char
+ReplaceComma(char c)
+{
+	return c == ',' ? ' ' : c;
+}
+
 // Another ugly file reader
 void
 CObjectData::Initialise(const char *filename)
@@ -39,7 +45,7 @@ CObjectData::Initialise(const char *filename)
 		// read one line
 		lp = line;
 		while(*p != '\n' && *p != '*'){
-			*lp++ = *p == ',' ? ' ' : *p;
+			*lp++ = ReplaceComma(*p);
 			p++;
 		}
 		if(*p == '\n')
