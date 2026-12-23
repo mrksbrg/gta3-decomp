@@ -179,6 +179,17 @@ collision:
 	return true;
 }
 
+static void
+ScaleVehicleAdhesion(CPhysical *A, float impulseA, float &adhesion)
+{
+	if(A->GetStatus() == STATUS_WRECKED)
+		adhesion *= 3.0f;
+	else if(A->GetUp().z > 0.3f)
+		adhesion = 0.0f;
+	else
+		adhesion *= Min(5.0f, 0.03f*impulseA + 1.0f);
+}
+
 static float
 ScaleAdhesion(CPhysical *A, CColPoint &colpoint, float impulseA, float adhesion)
 {
@@ -191,12 +202,7 @@ ScaleAdhesion(CPhysical *A, CColPoint &colpoint, float impulseA, float adhesion)
 		}else
 			adhesion = 0.0f;
 	}else if(A->IsVehicle()){
-		if(A->GetStatus() == STATUS_WRECKED)
-			adhesion *= 3.0f;
-		else if(A->GetUp().z > 0.3f)
-			adhesion = 0.0f;
-		else
-			adhesion *= Min(5.0f, 0.03f*impulseA + 1.0f);
+		ScaleVehicleAdhesion(A, impulseA, adhesion);
 	}
 
 	return adhesion;

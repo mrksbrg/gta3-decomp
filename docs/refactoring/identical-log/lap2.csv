@@ -996,3 +996,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
 2026-12-23,,P,CPed::CollideWithPed,src/peds/PedCollide.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCollide.cpp: CPed::CollideWithPed differs
 2026-12-23,,E,CPhysical::ApplyFriction,src/entities/PhysicalForces.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,ScaleAdhesion,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
