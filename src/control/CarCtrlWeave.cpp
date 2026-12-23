@@ -164,9 +164,7 @@ void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 		if (pPed == pTarget)
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
-		if (pPed->GetPosition().x < x_inf || pPed->GetPosition().x > x_sup)
-			continue;
-		if (pPed->GetPosition().y < y_inf || pPed->GetPosition().y > y_sup)
+		if (IsOutsideArea(pPed->GetPosition(), x_inf, y_inf, x_sup, y_sup))
 			continue;
 		if (Abs(pPed->GetPosition().z - pVehicle->GetPosition().z) >= PED_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
