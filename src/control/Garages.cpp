@@ -2028,6 +2028,15 @@ IsInCollectCarsCameraZone(int i, const CVector &point)
 		CGarages::aGarages[i].m_fY2 + MARGIN_FOR_CAMERA_COLLECTCARS >= point.y;
 }
 
+static bool
+IsInDefaultCameraZone(int i, const CVector &point)
+{
+	return CGarages::aGarages[i].m_fX1 - MARGIN_FOR_CAMERA_DEFAULT <= point.x &&
+		CGarages::aGarages[i].m_fX2 + MARGIN_FOR_CAMERA_DEFAULT >= point.x &&
+		CGarages::aGarages[i].m_fY1 - MARGIN_FOR_CAMERA_DEFAULT <= point.y &&
+		CGarages::aGarages[i].m_fY2 + MARGIN_FOR_CAMERA_DEFAULT >= point.y;
+}
+
 bool CGarages::IsPointInAGarageCameraZone(CVector point)
 {
 	for (int i = 0; i < NUM_GARAGES; i++) {
@@ -2041,10 +2050,7 @@ bool CGarages::IsPointInAGarageCameraZone(CVector point)
 				return true;
 			break;
 		default:
-			if (aGarages[i].m_fX1 - MARGIN_FOR_CAMERA_DEFAULT <= point.x &&
-				aGarages[i].m_fX2 + MARGIN_FOR_CAMERA_DEFAULT >= point.x &&
-				aGarages[i].m_fY1 - MARGIN_FOR_CAMERA_DEFAULT <= point.y &&
-				aGarages[i].m_fY2 + MARGIN_FOR_CAMERA_DEFAULT >= point.y)
+			if (IsInDefaultCameraZone(i, point))
 				return true;
 			break;
 		}
