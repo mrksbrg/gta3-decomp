@@ -543,6 +543,13 @@ ResetObscuredCam(CCam *cam, const CVector &Target, const CColPoint &colPoint)
 	}
 }
 
+static void
+RaiseTargetBehindCar(CCam *cam, CVector &Target, float TargetHeight)
+{
+	if(cam->Mode == CCam::MODE_BEHINDCAR)
+		Target.z += TargetHeight/2.0f;
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
@@ -553,8 +560,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 	static CColPoint colPoint;
 	static bool LastObscured = false;
 
-	if(Mode == MODE_BEHINDCAR)
-		Target.z += TargetHeight/2.0f;
+	RaiseTargetBehindCar(this, Target, TargetHeight);
 	if(Mode == MODE_CAM_ON_A_STRING){
 		UseEntityPos = true;
 		Target.z += TargetHeight/2.0f;
