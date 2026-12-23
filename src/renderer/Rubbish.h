@@ -46,6 +46,7 @@ class CRubbish
 	static COneSheet EndStaticsList;
 	static COneSheet StartMoversList;
 	static COneSheet EndMoversList;
+	static void RemoveSheetsFarAway(void);
 	static void PlaceSheetOnGround(COneSheet *sheet);
 public:
 	static void Render(void);

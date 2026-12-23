@@ -230,6 +230,21 @@ CRubbish::PlaceSheetOnGround(COneSheet *sheet)
 }
 
 void
+CRubbish::RemoveSheetsFarAway(void)
+{
+	int i = (CTimer::GetFrameCounter()%(NUM_RUBBISH_SHEETS/4))*4;
+	int last = ((CTimer::GetFrameCounter()%(NUM_RUBBISH_SHEETS/4)) + 1)*4;
+	for(; i < last; i++){
+		if(aSheets[i].m_state == 1 &&
+		   (aSheets[i].m_basePos - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(RUBBISH_MAX_DIST+1.0f)){
+			aSheets[i].m_state = 0;
+			aSheets[i].RemoveFromList();
+			aSheets[i].AddToList(&StartEmptyList);
+		}
+	}
+}
+
+void
 CRubbish::Update(void)
 {
 	bool foundGround;
@@ -335,16 +350,7 @@ CRubbish::Update(void)
 	}
 
 	// Remove sheets that are too far away
-	int i = (CTimer::GetFrameCounter()%(NUM_RUBBISH_SHEETS/4))*4;
-	int last = ((CTimer::GetFrameCounter()%(NUM_RUBBISH_SHEETS/4)) + 1)*4;
-	for(; i < last; i++){
-		if(aSheets[i].m_state == 1 &&
-		   (aSheets[i].m_basePos - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(RUBBISH_MAX_DIST+1.0f)){
-			aSheets[i].m_state = 0;
-			aSheets[i].RemoveFromList();
-			aSheets[i].AddToList(&StartEmptyList);
-		}
-	}
+	RemoveSheetsFarAway();
 }
 
 void
