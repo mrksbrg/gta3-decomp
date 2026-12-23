@@ -342,6 +342,13 @@ NoteFrontEndTrackStarted(cMusicManager *manager)
 	else manager->m_bFrontendTrackFinished = TRUE;
 }
 
+static void
+RestartFrontEndTrack(cMusicManager *manager)
+{
+	if (!SampleManager.IsStreamPlaying())
+		SampleManager.StartStreamedFile(manager->m_nNextTrack, 0);
+}
+
 void
 cMusicManager::ServiceFrontEndMode()
 {
@@ -355,8 +362,7 @@ cMusicManager::ServiceFrontEndMode()
 		if (m_bFrontendTrackFinished) {
 			StopFrontEndTrackWhenDone(this);
 		} else if (bHasStarted) {
-			if (!SampleManager.IsStreamPlaying())
-				SampleManager.StartStreamedFile(m_nNextTrack, 0);
+			RestartFrontEndTrack(this);
 		} else {
 			SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
 			if (!SampleManager.StartStreamedFile(m_nNextTrack, m_nNextTrack < NUM_RADIOS ? GetTrackStartPos(m_nNextTrack) : 0))
