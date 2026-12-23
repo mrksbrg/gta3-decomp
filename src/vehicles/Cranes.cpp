@@ -307,16 +307,22 @@ IsOutsidePickupArea(CCrane *crane, CVehicle *pVehicle)
 }
 
 static void
+ExplainModelRefusal(CCrane *crane, CVehicle *pVehicle)
+{
+	if (!crane->m_bIsMilitaryCrane)
+		CGarages::TriggerMessage("CR_1", -1, MESSAGE_SHOW_DURATION, -1); // Crane cannot lift this vehicle.
+	else if (crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()))
+		CGarages::TriggerMessage("GA_20", -1, MESSAGE_SHOW_DURATION, -1); // We got more of these than we can shift. Sorry man, no deal.
+	else
+		CGarages::TriggerMessage("GA_19", -1, MESSAGE_SHOW_DURATION, -1); // We're not interested in that model.
+}
+
+static void
 ExplainRefusal(CCrane *crane, CVehicle *pVehicle)
 {
 	if (!pVehicle->bCraneMessageDone) {
 		pVehicle->bCraneMessageDone = true;
-		if (!crane->m_bIsMilitaryCrane)
-			CGarages::TriggerMessage("CR_1", -1, MESSAGE_SHOW_DURATION, -1); // Crane cannot lift this vehicle.
-		else if (crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()))
-			CGarages::TriggerMessage("GA_20", -1, MESSAGE_SHOW_DURATION, -1); // We got more of these than we can shift. Sorry man, no deal.
-		else
-			CGarages::TriggerMessage("GA_19", -1, MESSAGE_SHOW_DURATION, -1); // We're not interested in that model.
+		ExplainModelRefusal(crane, pVehicle);
 	}
 }
 
