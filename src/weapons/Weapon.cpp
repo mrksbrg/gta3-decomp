@@ -619,6 +619,12 @@ ThrowUpwards(CObject *object, int32 mi)
 		object->m_vecMoveSpeed.z += 0.45f;
 }
 
+static bool
+ExplodesNow(CObject *object, int32 mi)
+{
+	return IsExplosiveThingModel(mi) && !object->bHasBeenDamaged;
+}
+
 void
 CWeapon::BlowUpExplosiveThings(CEntity *thing)
 {
@@ -630,7 +636,7 @@ CWeapon::BlowUpExplosiveThings(CEntity *thing)
 	{
 		CObject *object = (CObject*)thing;
 		int32 mi = object->GetModelIndex();
-		if ( IsExplosiveThingModel(mi) && !object->bHasBeenDamaged )
+		if ( ExplodesNow(object, mi) )
 		{
 			object->bHasBeenDamaged = true;
 
