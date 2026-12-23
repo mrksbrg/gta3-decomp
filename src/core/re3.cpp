@@ -980,6 +980,16 @@ AddDebugRenderMenu(void)
 	DebugMenuAddVarBool8("Debug Render", "Don't Render Water", &gbDontRenderWater, nil);
 }
 
+static bool
+IsUnspawnableCar(int spawnCarId)
+{
+	return spawnCarId == MI_TRAIN ||
+		spawnCarId == MI_CHOPPER ||
+		spawnCarId == MI_AIRTRAIN ||
+		spawnCarId == MI_DEADDODO ||
+		spawnCarId == MI_ESCAPE;
+}
+
 void
 DebugMenuPopulate(void)
 {
@@ -991,11 +1001,7 @@ DebugMenuPopulate(void)
 		e = DebugMenuAddVar("Spawn", "Spawn Car ID", &spawnCarId, nil, 1, MI_LANDSTAL, MI_GHOST, carnames);
 		DebugMenuEntrySetWrap(e, true);
 		DebugMenuAddCmd("Spawn", "Spawn Car", [](){
-			if(spawnCarId == MI_TRAIN ||
-			   spawnCarId == MI_CHOPPER ||
-			   spawnCarId == MI_AIRTRAIN ||
-			   spawnCarId == MI_DEADDODO ||
-			   spawnCarId == MI_ESCAPE)
+			if(IsUnspawnableCar(spawnCarId))
 				return;
 			SpawnCar(spawnCarId);
 		});
