@@ -333,6 +333,26 @@ HasJustLostRemoteCar(CPlayerInfo *info, uint32 timeWithoutRemoteCar)
 	return CTimer::GetPreviousTimeInMilliseconds() - info->m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && info->m_WBState == WBSTATE_PLAYING;
 }
 
+static void
+ProcessRemoteMode(CPlayerInfo *info)
+{
+	uint32 timeWithoutRemoteCar = CTimer::GetTimeInMilliseconds() - info->m_nTimeLostRemoteCar;
+	if (HasJustLostRemoteCar(info, timeWithoutRemoteCar)) {
+		TheCamera.SetFadeColour(0, 0, 0);
+		TheCamera.Fade(1.0f, FADE_OUT);
+	}
+	if (timeWithoutRemoteCar > 2000) {
+		if (info->m_WBState == WBSTATE_PLAYING) {
+			ShowPlayerAgain();
+		}
+		info->m_bInRemoteMode = false;
+		CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle = nil;
+		if (FindPlayerVehicle()) {
+			FindPlayerVehicle()->SetStatus(STATUS_PLAYER);
+		}
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -407,21 +427,7 @@ CPlayerInfo::Process(void)
 		}
 	}
 	if (m_bInRemoteMode) {
-		uint32 timeWithoutRemoteCar = CTimer::GetTimeInMilliseconds() - m_nTimeLostRemoteCar;
-		if (HasJustLostRemoteCar(this, timeWithoutRemoteCar)) {
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(1.0f, FADE_OUT);
-		}
-		if (timeWithoutRemoteCar > 2000) {
-			if (m_WBState == WBSTATE_PLAYING) {
-				ShowPlayerAgain();
-			}
-			m_bInRemoteMode = false;
-			CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle = nil;
-			if (FindPlayerVehicle()) {
-				FindPlayerVehicle()->SetStatus(STATUS_PLAYER);
-			}
-		}
+		ProcessRemoteMode(this);
 	}
 	ProcessUpsideDownCar(this);
 	UpdateDistanceTravelled();
