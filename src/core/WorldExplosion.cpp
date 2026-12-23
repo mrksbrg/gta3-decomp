@@ -197,6 +197,17 @@ ShortenBombTimer(bool bProcessVehicleBombTimer, CVehicle *pVehicle)
 	}
 }
 
+static void
+PushEntityByExplosion(CPhysical *pEntity, const CVector &position, CVector &vecForceDir)
+{
+	vecForceDir.z = Max(vecForceDir.z, 0.0f);
+	if(pEntity == FindPlayerPed()) vecForceDir.z = Min(vecForceDir.z, 1.0f);
+	pEntity->ApplyMoveForce(vecForceDir);
+	if(!pEntity->bPedPhysics) {
+		TurnEntityByExplosion(pEntity, position, vecForceDir);
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -231,12 +242,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 				CVector vecForceDir =
 				    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
 				                   Max(fMagnitude, 0.01f));
-				vecForceDir.z = Max(vecForceDir.z, 0.0f);
-				if(pEntity == FindPlayerPed()) vecForceDir.z = Min(vecForceDir.z, 1.0f);
-				pEntity->ApplyMoveForce(vecForceDir);
-				if(!pEntity->bPedPhysics) {
-					TurnEntityByExplosion(pEntity, position, vecForceDir);
-				}
+				PushEntityByExplosion(pEntity, position, vecForceDir);
 				switch(pEntity->GetType()) {
 				case ENTITY_TYPE_VEHICLE:
 					SwitchToPhysics(pEntity, pVehicle);
