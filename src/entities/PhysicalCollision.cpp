@@ -234,6 +234,13 @@ IsPedHitByVehicle(CPhysical *A, CPhysical *B, CPed *Bped)
 		(!Bped->IsPlayer() || B->bHasHitWall && A->m_vecMoveSpeed.MagnitudeSqr() > SQR(0.05f));
 }
 
+static bool
+IsPedHitByTrain(CPhysical *A, CPhysical *B, CPed *Aped)
+{
+	return B->GetModelIndex() == MI_TRAIN && A->IsPed() &&
+		(!Aped->IsPlayer() || A->bHasHitWall);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -557,8 +564,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 				if(IsPedHitByVehicle(A, B, Bped))
 					Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
-				else if(B->GetModelIndex() == MI_TRAIN && A->IsPed() &&
-				  (!Aped->IsPlayer() || A->bHasHitWall))
+				else if(IsPedHitByTrain(A, B, Aped))
 					Aped->KillPedWithCar((CVehicle*)B, maxImpulseA*2.0f);
 				else if(B->IsObject() && B->bUsesCollision && A->IsVehicle()){
 					// BUG? not impulseA?
