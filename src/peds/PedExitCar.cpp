@@ -160,6 +160,13 @@ StopAnim(CAnimBlendAssociation *animAssoc)
 		animAssoc->blendDelta = -1000.0f;
 }
 
+static void
+GetOutAfterAnim(CPed *ped)
+{
+	if (ped->m_pVehicleAnim)
+		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedSetOutCarCB, ped);
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -219,8 +226,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 		PlayCloseDoorAnim(ped, door);
 	}
 
-	if (ped->m_pVehicleAnim)
-		ped->m_pVehicleAnim->SetFinishCallback(PedSetOutCarCB, ped);
+	GetOutAfterAnim(ped);
 	return;
 }
 
