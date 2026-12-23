@@ -418,6 +418,17 @@ CWorld::FindObjectsKindaColliding(const CVector &position, float radius, bool bC
 	}
 }
 
+static float
+FindDistance(bool bCheck2DOnly, CEntity *pEntity, const CVector &position)
+{
+	float fMagnitude = 0.0f;
+	if(bCheck2DOnly)
+		fMagnitude = (position - pEntity->GetPosition()).Magnitude2D();
+	else
+		fMagnitude = (position - pEntity->GetPosition()).Magnitude();
+	return fMagnitude;
+}
+
 void
 CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &position, float radius, bool bCheck2DOnly,
                                             int16 *nCollidingEntities, int16 maxEntitiesToFind, CEntity **aEntities)
@@ -426,11 +437,7 @@ CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &posit
 		CEntity *pEntity = (CEntity *)pNode->item;
 		if(pEntity->m_scanCode != GetCurrentScanCode()) {
 			pEntity->m_scanCode = GetCurrentScanCode();
-			float fMagnitude = 0.0f;
-			if(bCheck2DOnly)
-				fMagnitude = (position - pEntity->GetPosition()).Magnitude2D();
-			else
-				fMagnitude = (position - pEntity->GetPosition()).Magnitude();
+			float fMagnitude = FindDistance(bCheck2DOnly, pEntity, position);
 			if(pEntity->GetBoundRadius() + radius > fMagnitude && *nCollidingEntities < maxEntitiesToFind) {
 				if(aEntities) aEntities[*nCollidingEntities] = pEntity;
 				++*nCollidingEntities;
