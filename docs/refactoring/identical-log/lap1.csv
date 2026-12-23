@@ -143,3 +143,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CMenuManager::CheckCodesForControls,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CMenuManager::CheckCodesForControls,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CMenuManager::CheckCodesForControls,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CMenuManager::ProcessButtonPresses,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Frontend.cpp:4332 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef CUSTOM_FRONTEND_OPTIONS"
