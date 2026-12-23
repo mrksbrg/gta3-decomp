@@ -1714,16 +1714,45 @@ SetOtherBoatEngineSample(cAudioManager *audio, CBoat *boat)
 	return Vol;
 }
 
-bool8
-cAudioManager::ProcessBoatEngine(cVehicleParams& params)
+static uint8
+SetPlayersBoatEngineSample(cAudioManager *audio, CBoat *boat)
 {
-	CBoat *boat;
 	float padAccelerate;
 	uint8 Vol;
 	float oneShotVol;
 
 	static uint16 LastAccel = 0;
 	static uint8 LastVol = 0;
+
+	padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
+	if (padAccelerate <= 20) {
+		Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME - BOAT_ENGINE_LOW_ACCEL_VOLUME * padAccelerate / 40;
+		audio->m_sQueueSample.m_nFrequency = 100 * padAccelerate + 11025;
+		audio->m_sQueueSample.m_nCounter = 39;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
+		if (LastAccel > 20) {
+			oneShotVol = LastVol;
+			audio->PlayOneShot(audio->m_sQueueSample.m_nEntityIndex, SOUND_BOAT_SLOWDOWN, oneShotVol);
+		}
+	} else {
+		Vol = BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * padAccelerate / 255 + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
+		audio->m_sQueueSample.m_nFrequency = 4000 * padAccelerate / 255 + 8000;
+		if (!boat->m_bIsAnchored)
+			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+		audio->m_sQueueSample.m_nCounter = 40;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
+	}
+	LastVol = Vol;
+	LastAccel = padAccelerate;
+
+	return Vol;
+}
+
+bool8
+cAudioManager::ProcessBoatEngine(cVehicleParams& params)
+{
+	CBoat *boat;
+	uint8 Vol;
 
 	if (!(params.m_fDistance < SQR(BOAT_ENGINE_MAX_DIST)))
 		return FALSE;
@@ -1773,26 +1802,7 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 		}
 	} else {
 		if (FindPlayerVehicle() == params.m_pVehicle) {
-			padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
-			if (padAccelerate <= 20) {
-				Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME - BOAT_ENGINE_LOW_ACCEL_VOLUME * padAccelerate / 40;
-				m_sQueueSample.m_nFrequency = 100 * padAccelerate + 11025;
-				m_sQueueSample.m_nCounter = 39;
-				m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
-				if (LastAccel > 20) {
-					oneShotVol = LastVol;
-					PlayOneShot(m_sQueueSample.m_nEntityIndex, SOUND_BOAT_SLOWDOWN, oneShotVol);
-				}
-			} else {
-				Vol = BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * padAccelerate / 255 + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
-				m_sQueueSample.m_nFrequency = 4000 * padAccelerate / 255 + 8000;
-				if (!boat->m_bIsAnchored)
-					m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
-				m_sQueueSample.m_nCounter = 40;
-				m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
-			}
-			LastVol = Vol;
-			LastAccel = padAccelerate;
+			Vol = SetPlayersBoatEngineSample(this, boat);
 		} else {
 			Vol = SetOtherBoatEngineSample(this, boat);
 		}
