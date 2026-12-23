@@ -141,6 +141,12 @@ cAudioManager::DoPoliceRadioCrackle()
 	AddSampleToRequestedQueue();
 }
 
+static bool
+IsPoliceRadioOff(void)
+{
+	return CReplay::IsPlayingBack() || !FindPlayerPed() || !FindPlayerPed()->m_pWanted;
+}
+
 void
 cAudioManager::ServicePoliceRadio()
 {
@@ -152,7 +158,7 @@ cAudioManager::ServicePoliceRadio()
 	if(!m_bIsPaused) {
 		bool8 crimeReport = SetupCrimeReport();
 #ifdef FIX_BUGS // Crash at 0x5fe6ef
-		if(CReplay::IsPlayingBack() || !FindPlayerPed() || !FindPlayerPed()->m_pWanted)
+		if(IsPoliceRadioOff())
 			return;
 #endif
 		wantedLevel = FindPlayerPed()->m_pWanted->GetWantedLevel();
