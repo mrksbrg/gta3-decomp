@@ -421,6 +421,14 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	}
 }
 
+static void
+SetVelocity3d(const CVector &trans, const CVector &cur, const CVector &end, bool looped)
+{
+	*gpAnimBlendClump->velocity3d = trans - cur;
+	if(looped)
+		*gpAnimBlendClump->velocity3d += end;
+}
+
 void
 FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -469,9 +477,7 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
-		*gpAnimBlendClump->velocity3d = trans - cur;
-		if(looped)
-			*gpAnimBlendClump->velocity3d += end;
+		SetVelocity3d(trans, cur, end, looped);
 		xform->t.x = (pos - trans).x + frame->resetPos.x;
 		xform->t.y = (pos - trans).y + frame->resetPos.y;
 		xform->t.z = (pos - trans).z + frame->resetPos.z;
