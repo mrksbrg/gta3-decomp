@@ -654,6 +654,23 @@ LookBehindPed(CCam *cam, const CVector &TargetCoors)
 	cam->GetVectorsReadyForRW();
 }
 
+static void
+LookBehindFromCar(CCam *cam)
+{
+	cam->LookingBehind = true;
+	RwCameraSetNearClipPlane(Scene.camera, 0.25f);
+	cam->Front = cam->CamTargetEntity->GetForward();
+	cam->Front.Normalise();
+	if(((CVehicle*)cam->CamTargetEntity)->IsBoat())
+		cam->Source.z -= 0.5f;
+	cam->Source += 0.25f*cam->Front;
+	cam->Front = -cam->Front;
+#ifdef FIX_BUGS
+	// not sure if this is a bug...
+	cam->GetVectorsReadyForRW();
+#endif
+}
+
 void
 CCam::LookBehind(void)
 {
@@ -689,20 +706,8 @@ CCam::LookBehind(void)
 		Front = CamTargetEntity->GetPosition() - Source;
 		GetVectorsReadyForRW();
 	}
-	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookingBehind = true;
-		RwCameraSetNearClipPlane(Scene.camera, 0.25f);
-		Front = CamTargetEntity->GetForward();
-		Front.Normalise();
-		if(((CVehicle*)CamTargetEntity)->IsBoat())
-			Source.z -= 0.5f;
-		Source += 0.25f*Front;
-		Front = -Front;
-#ifdef FIX_BUGS
-		// not sure if this is a bug...
-		GetVectorsReadyForRW();
-#endif
-	}
+	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle())
+		LookBehindFromCar(this);
 	if(CamTargetEntity->IsPed())
 		LookBehindPed(this, TargetCoors);
 }
