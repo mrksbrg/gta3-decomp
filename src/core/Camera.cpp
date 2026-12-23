@@ -268,6 +268,13 @@ IsArrestedInFirstPerson(CCamera *camera)
 	return camera->pTargetEntity->IsVehicle() && camera->CarZoomIndicator == CAM_ZOOM_1STPRS && FindPlayerPed()->GetPedState() == PED_ARRESTED;
 }
 
+static bool
+CanPlayerOpenCar(void)
+{
+	return PLAYER->m_pMyVehicle &&
+		PLAYER->m_pMyVehicle->CanPedOpenLocks(PLAYER);
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -305,8 +312,7 @@ CCamera::UpdateTargetEntity(void)
 
 	bool cantOpen = true;
 	if(PLAYER &&
-	   PLAYER->m_pMyVehicle &&
-	   PLAYER->m_pMyVehicle->CanPedOpenLocks(PLAYER))
+	   CanPlayerOpenCar())
 		cantOpen = false;
 
 	if(PLAYER->GetPedState() == PED_ENTER_CAR && !cantOpen){
