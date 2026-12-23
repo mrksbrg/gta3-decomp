@@ -173,6 +173,19 @@ TurnFromBuildingAtSide(CCam *cam, float AngleToGoTo, float LateralLeft, float La
 	return AngleToGoTo;
 }
 
+static void
+StopRotationAtTarget(CCam *cam, float FixedTargetOrientation, bool &PickedASide)
+{
+	float DeltaBeta = FixedTargetOrientation - cam->Beta;
+	DeltaBeta = WrapPedAngle(DeltaBeta);
+	if(Abs(DeltaBeta) < DEGTORAD(1.0f) && !cam->bBehindPlayerDesired){
+		// Stop rotation
+		PickedASide = false;
+		cam->Rotating = false;
+		cam->BetaSpeed = 0.0f;
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -197,7 +210,6 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	bool StandingInTrain = false;
 	static int TimeIndicatedWantedToGoDown = 0;
 	static bool StartedCountingForGoDown = false;
-	float DeltaBeta;
 
 	m_bFixingBeta = false;
 	bBelowMinDist = false;
@@ -473,14 +485,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		Source.y = TargetCoors.y + RotDistance * Sin(Beta);
 
 		// Check if we can stop rotating
-		DeltaBeta = FixedTargetOrientation - Beta;
-		DeltaBeta = WrapPedAngle(DeltaBeta);
-		if(Abs(DeltaBeta) < DEGTORAD(1.0f) && !bBehindPlayerDesired){
-			// Stop rotation
-			PickedASide = false;
-			Rotating = false;
-			BetaSpeed = 0.0f;
-		}
+		StopRotationAtTarget(this, FixedTargetOrientation, PickedASide);
 	}
 
 
