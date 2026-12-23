@@ -267,6 +267,25 @@ FitCarBetweenNodes(CAutomobile* pVehicle, float distanceBetweenNodes, float posi
 	return positionBetweenNodes;
 }
 
+static void
+TurnCarTowardsNode(CAutomobile* pVehicle, const CVector2D& vecBetweenNodes, float distanceBetweenNodes)
+{
+	float forwardX, forwardY;
+	float distBetweenNodes = vecBetweenNodes.Magnitude();
+	if (distanceBetweenNodes == 0.0f){
+		forwardX = 1.0f;
+		forwardY = 0.0f;
+	}else{
+		forwardX = vecBetweenNodes.x / distBetweenNodes;
+		forwardY = vecBetweenNodes.y / distBetweenNodes;
+	}
+	/* I think the following might be some form of SetRotateZOnly. */
+	/* Setting up direction between two car nodes. */
+	pVehicle->GetForward() = CVector(forwardX, forwardY, 0.0f);
+	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
+	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -388,20 +407,7 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = nextConnection;
 	pVehicle->AutoPilot.m_nCurrentDirection = (ThePaths.ConnectedNode(newLink + pCurNode->firstLink) >= curNodeId) ? 1 : -1;
 	CVector2D vecBetweenNodes = pNextNode->GetPosition() - pCurNode->GetPosition();
-	float forwardX, forwardY;
-	float distBetweenNodes = vecBetweenNodes.Magnitude();
-	if (distanceBetweenNodes == 0.0f){
-		forwardX = 1.0f;
-		forwardY = 0.0f;
-	}else{
-		forwardX = vecBetweenNodes.x / distBetweenNodes;
-		forwardY = vecBetweenNodes.y / distBetweenNodes;
-	}
-	/* I think the following might be some form of SetRotateZOnly. */
-	/* Setting up direction between two car nodes. */
-	pVehicle->GetForward() = CVector(forwardX, forwardY, 0.0f);
-	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
-	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+	TurnCarTowardsNode(pVehicle, vecBetweenNodes, distanceBetweenNodes);
 
 	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirX();
 	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirY();
