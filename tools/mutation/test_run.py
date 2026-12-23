@@ -104,10 +104,33 @@ class Retest(unittest.TestCase):
         got = [json.loads(l) for l in night.with_earlier([r("a", "x.cpp", "killed")], old, ["x.cpp"])]
         self.assertEqual([(g["id"], g["status"]) for g in got], [("b", "killed"), ("a", "killed")])
 
+    def test_collect_knows_moved_mutants(self):
+        import night
+        r = lambda i, s: json.dumps({"id": i, "file": "x.cpp", "status": s})  # noqa: E731
+        got = night.with_earlier([r("new", "survived")], [r("old", "killed"), r("b", "killed")], ["x.cpp"], {"new": "old"})
+        self.assertEqual([json.loads(g)["id"] for g in got], ["b", "new"])
+
+    def test_retests_rank_last(self):
+        import night
+        folders = sorted(["2026-11-22-full", "2026-12-23-pilot", "2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
+        self.assertEqual(folders[2:], ["2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
+        measured = {json.loads(l)["file"] for l in night.earlier_results()}
+        lists = [open(os.path.join(night.PLAN, n + ".txt")).read().split() for n in ("near10", "win", "lap1", "lap2", "all")]
+        self.assertEqual(sorted(sum(lists[:4], [])), sorted(lists[4]))  # every file once
+        self.assertEqual(len(set(lists[4])), 85)
+        for name in ("near10", "win", "lap1", "lap2"):  # these folders sort anywhere: they may not share a file with the others
+            self.assertFalse(measured & set(open(os.path.join(night.PLAN, name + ".txt")).read().split()))
+
+    def test_start_commit_has_the_source(self):
+        import night
+        c = night.start_commit()
+        self.assertEqual(night.git("rev-parse", c + ":src").stdout, night.git("rev-parse", night.SOURCE + ":src").stdout)
+
     def test_lists(self):
         import night
         self.assertEqual(len(night.only_ids("cam")), 522)
-        self.assertEqual(len(night.only_ids("hangs")), 161)
+        self.assertEqual(len(night.only_ids("hangs")), 175)
+        self.assertEqual(len(night.earlier_ids("hangs")), 14)
         self.assertIsNone(night.only_ids("win"))
         self.assertTrue(night.prepared_zip("win").endswith("prepared.zip"))
 

@@ -19,6 +19,7 @@ import covmap  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
+import identical  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
 import ready  # noqa: E402
@@ -179,6 +180,52 @@ class Ready(unittest.TestCase):
         self.assertEqual([f for f, _ in ready.blocked(["good.cpp", "low.cpp", "none.cpp", "new.cpp"], r)], ["low.cpp"])
 
 
+def compiler():
+    try:
+        return identical.Compiler() if machine.WINDOWS else None
+    except RuntimeError:
+        return None
+
+
+class Identical(unittest.TestCase):
+    OLD = "#ifdef A\nint\nF(int a)\n{\n\treturn a;\n}\n#else\nint x;\n#endif\n"
+
+    def test_switched_off_code(self):
+        a, seen = self.OLD, {2, 3, 4, 5, 6}
+        self.assertIsNone(identical.first_change(identical.unseen(a, seen), identical.unseen(a.replace("return a", "return +a"), seen)))
+        self.assertEqual(identical.first_change(identical.unseen(a, seen), identical.unseen(a.replace("int x", "int y"), seen)), (8, "int x;"))
+        self.assertEqual(identical.first_change(identical.unseen(a, seen), identical.unseen(a.replace("ifdef A", "ifdef B"), seen))[0], 1)
+
+    def test_outside_functions(self):
+        old = identical.outside("static int F(int a);\nint table[] = { 1, 2 };\n")
+        self.assertEqual([n for n, _ in old], [2])
+
+    def test_asserts_keep_their_text(self):
+        text = b'#line 5 "x.cpp"\nre3_assert("a == \\"b\\"", "f:\\\\x.cpp", 5, __FUNCTION__), n = 5;\n'
+        self.assertEqual(identical.neutral(text), b're3_assert("a == \\"b\\"", "",0, __FUNCTION__), n = 5;\n')
+
+    def test_visible_lines(self):
+        text = b'#line 3 "C:\\\\t\\\\src\\\\a.h"\nint a;\n\nint b;\n#line 1 "C:\\\\other.h"\nint c;\n'
+        self.assertEqual(dict(identical.visible(text, "C:\\t")), {"SRC/A.H": {3, 5}})
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_object_files(self):
+        cc = compiler()
+
+        def differ(a, b):
+            a, b = [identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode()) for t in (a, b)]
+            return identical.differences(a, b)
+        old = "extern int g(const char*); int f(int a) { if(a > 3 && a < 9) return g(\"%s one\"); return 0; }\n" % ("x" * 60)
+        helper = "static bool In(int a) { return a > 3 && a < 9; }\n" + old.replace("a > 3 && a < 9", "In(a)")
+        self.assertEqual(differ(old, helper), [])
+        self.assertTrue(differ(old, old.replace("a < 9", "a < 8")))
+        self.assertTrue(differ(old, helper.replace("static bool", "bool")))
+        self.assertTrue(differ(old, old.replace("one", "two")), "strings with the same beginning")
+        data = "float t[] = { 1.0f, 2.0f }; float h(int i) { return t[i] * 3.0f; }\n"
+        self.assertTrue(differ(data, data.replace("2.0f", "2.5f")))
+        self.assertTrue(differ(data, data.replace("3.0f", "3.5f")))
+
+
 class Series(unittest.TestCase):
     ROW = {"id": "win-001", "file": "src/peds/Ped.cpp", "goal": "function CPed::Wait", "start": "c00f8a95", "result": "open"}
 
@@ -278,6 +325,13 @@ class Plan(unittest.TestCase):
         finally:
             splits.trace = old
             splits.PENDING.clear()
+
+    def test_one_hang_is_not_a_certain_kill(self):
+        import ready
+        r = lambda by, s="killed": {"status": s, "by": by}  # noqa: E731
+        self.assertEqual([ready.uncertain(x) for x in (r("s1 seed 2: timeout"), r("s1 seed 2: incomplete"), r("s1 seed 2: timeout twice"),
+                          r("s1 seed 2: timeout (rerun after baseline drift)"), r("s1 seed 2: diverged:4"), r(None, "survived"))],
+                         [True, True, False, False, False, False])
 
     def test_range_names_become_commits(self):
         seen, old = [], (gate.need_replay, gate.prepare_worktree, gate.plan, gate.changed)

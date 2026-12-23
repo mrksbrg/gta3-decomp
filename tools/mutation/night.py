@@ -4,19 +4,23 @@
     python tools/mutation/night.py lap1 --minutes 10     # trial: how fast is this machine?
     python tools/mutation/night.py lap1                  # until its list is done
     python tools/mutation/night.py all                   # one machine does every list
+    python tools/mutation/night.py near10 cam win hangs  # several lists, one after the other
 
 The plan (tools/mutation/plans/<date>/) has one file list per machine, in order of
-priority, and prepared.zip: which harness runs execute which line, and every mutant. They
+priority: the files closest to Code Health 10 first (`near10`: those at 7 or more, for the
+desktop), and prepared.zip: which harness runs execute which line, and every mutant. They
 were made from the game code of commit SOURCE, so LLVM is not needed here.
 
 Two lists are retests, with their own .zip and .ids. `cam`: the mutants of Cam.cpp that
 survived or were not reached before and that the runs added on 2026-12-23 reach (only those
 runs). `hangs`: the kills that rest on one single hang or early end, which the unmutated game
-can also do. --collect adds the files' earlier results, so that they stay complete.
+can also do; hangs.moved gives the earlier IDs of those counted with other line endings.
+--collect adds the files' earlier results, so that they stay complete.
 
 The run works in its own copy next to this one (<repo>-mutation, a git worktree at the
-commit checked out here, or at campaign/win-01 if src/ is refactored here), so refactoring in this copy can go
-on. Stopping it (Ctrl+C) loses at most the mutants being tested: the same command goes on
+newest commit of this branch or campaign/win-01 whose src/ is still that of SOURCE), and
+everything it needs is put there before the first list starts. So refactoring, merging and
+fetching here can go on, also after campaign/win-01 has refactored files. Stopping it (Ctrl+C) loses at most the mutants being tested: the same command goes on
 where it stopped. Each file is finished before the next is begun. The runner stops itself
 when the unmutated source no longer builds or no game starts.
 
@@ -53,6 +57,12 @@ def only_ids(name):
     """The mutants of a retest list, or None for all."""
     path = os.path.join(PLAN, name + ".ids")
     return set(open(path).read().split()) if os.path.exists(path) else None
+
+
+def earlier_ids(name):
+    """{ID in a retest list: the ID its mutant had in the earlier results}, where they differ."""
+    path = os.path.join(PLAN, name + ".moved")
+    return json.load(open(path)) if os.path.exists(path) else {}
 
 
 def git(*args, cwd=machine.REPO):
@@ -96,23 +106,25 @@ def earlier_results():
     return [l for ls in found.values() for l in ls]
 
 
-def with_earlier(lines, earlier, files):
+def with_earlier(lines, earlier, files, moved=None):
     """The results of a retest, and before them those of its files that it did not repeat."""
-    again = {json.loads(l)["id"] for l in lines}
+    again = {(moved or {}).get(i, i) for i in (json.loads(l)["id"] for l in lines)}
     old = [l.strip() for l in earlier if l.strip()]
     return [l for l in old if json.loads(l)["file"] in files and json.loads(l)["id"] not in again] + lines
 
 
 def collect(out, name):
     """Copies the results to tools/mutation/results/ of this copy, ready to commit."""
-    dest = os.path.join(HERE, "results", "%s-%s" % (DATE, name))
+    # the last folder by name counts for a file: a retest after the results it completes
+    dest = os.path.join(HERE, "results", "%s-%s%s" % (DATE, "" if only_ids(name) is None else "retest-", name))
     os.makedirs(dest, exist_ok=True)
     lines = []
     for n in sorted(os.listdir(out)):
         if re.match(r"results_lane\d+\.jsonl$", n):
             lines += open(os.path.join(out, n)).read().splitlines()
     if only_ids(name) is not None:
-        lines = with_earlier(lines, earlier_results(), open(os.path.join(PLAN, name + ".txt")).read().split())
+        lines = with_earlier(lines, earlier_results(), open(os.path.join(PLAN, name + ".txt")).read().split(),
+                             earlier_ids(name))
     with open(os.path.join(dest, "results.jsonl"), "w", newline="\n") as f:
         f.write("".join(l + "\n" for l in lines))
     for n in ("report.md", "baseline_drift.json"):
@@ -133,10 +145,35 @@ def check_positions(tree, prepared, files):
                                      "(git config core.autocrlf true, then check out again)" % (f, m["id"]))
 
 
+def start_commit():
+    """The newest commit whose src/ the mutants fit. It stays an ancestor of campaign/win-01
+    when that gets refactored files, so a run can be started or resumed at any time."""
+    src = git("rev-parse", SOURCE + ":src").stdout
+    refs = [r for r in ("HEAD", "origin/campaign/win-01") if git("rev-parse", "--verify", "--quiet", r).returncode == 0]
+    for commit in git("rev-list", "--date-order", *refs).stdout.split():
+        if git("rev-parse", commit + ":src").stdout == src:
+            return commit
+    raise SystemExit("no commit of HEAD or origin/campaign/win-01 (git fetch origin) has the src/ of %s" % SOURCE)
+
+
+def unpack(tree, name):
+    """Puts a list and its mutants in the copy: from then on this copy may change."""
+    prepared = os.path.join(tree, "build", "mutation", DATE + ("-prepared" if only_ids(name) is None else "-" + name + "-prepared"))
+    with zipfile.ZipFile(prepared_zip(name)) as z:
+        z.extractall(prepared)
+    files = open(os.path.join(PLAN, name + ".txt")).read().split()
+    check_positions(tree, prepared, files)
+    ids = None
+    if only_ids(name) is not None:
+        ids = os.path.join(prepared, name + ".ids")
+        shutil.copyfile(os.path.join(PLAN, name + ".ids"), ids)
+    return prepared, files, ids
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("list", choices=sorted(n[:-4] for n in os.listdir(PLAN) if n.endswith(".txt")))
-    p.add_argument("--minutes", type=float, default=0, help="stop after this time (0 = when the list is done)")
+    p.add_argument("lists", nargs="+", metavar="list", choices=sorted(n[:-4] for n in os.listdir(PLAN) if n.endswith(".txt")))
+    p.add_argument("--minutes", type=float, default=0, help="stop each list after this time (0 = when it is done)")
     p.add_argument("--lanes", type=int, default=machine.GAMES, help="builds and games at once (default: parallel_games)")
     p.add_argument("--prepare-only", action="store_true", help="make the copy and check it, start nothing")
     p.add_argument("--status", action="store_true", help="progress and speed, also while it runs")
@@ -144,46 +181,37 @@ def main():
     a = p.parse_args()
 
     tree = machine.REPO + "-mutation"
-    out = os.path.join(tree, "build", "mutation", "%s-%s" % (DATE, a.list))
+    out = {n: os.path.join(tree, "build", "mutation", "%s-%s" % (DATE, n)) for n in a.lists}
     if a.status or a.collect:
-        if a.collect:
-            collect(out, a.list)
-        progress(out, a.list, a.lanes)
+        for n in a.lists:
+            if a.collect:
+                collect(out[n], n)
+            print(n, end=": ")
+            progress(out[n], n, a.lanes)
         return 0
-    # a lane branch has refactored files already, and campaign/win-01 will: then a copy made
-    # before stays as it is. Until then it gets the newest tools; its results and src/ stay.
-    own = [git("rev-parse", "HEAD", cwd=tree).stdout.strip()] if os.path.exists(tree) else []
-    for commit in ["HEAD", "origin/campaign/win-01"] + own:
-        if git("diff", "--quiet", SOURCE, commit, "--", "src").returncode == 0:
-            break
-    else:
-        raise SystemExit("neither HEAD nor origin/campaign/win-01 (git fetch origin) has the src/ of %s" % SOURCE)
-    commit = git("rev-parse", commit).stdout.strip()
-    gate.prepare_worktree(tree, commit)
+    gate.prepare_worktree(tree, start_commit())
     if git("status", "--porcelain", "--", "src", "tools", cwd=tree).stdout.strip():
         raise SystemExit("%s has changes in src/ or tools/" % tree)
-    prepared = os.path.join(tree, "build", "mutation", DATE + ("-prepared" if only_ids(a.list) is None else "-" + a.list + "-prepared"))
-    with zipfile.ZipFile(prepared_zip(a.list)) as z:
-        z.extractall(prepared)
-    files = open(os.path.join(PLAN, a.list + ".txt")).read().split()
-    check_positions(tree, prepared, files)
+    ready = {n: unpack(tree, n) for n in a.lists}
     ok, errors, _ = machine.build(tree, regenerate=True)
     if not ok:
         raise SystemExit("the build failed: %s" % errors[:3])
-    print("%s: %d files, %d lanes, results in %s" % (a.list, len(files), a.lanes, out))
+    for n in a.lists:
+        print("%s: %d files, %d lanes, results in %s" % (n, len(ready[n][1]), a.lanes, out[n]))
     if a.prepare_only:
         return 0
-    cmd = [sys.executable, "-u", os.path.join(tree, "tools", "mutation", "run.py"), "--game-dir", machine.GAME_DIR,
-           "--prepared", prepared, "--sample", "0", "--file-by-file", "--lanes", str(max(a.lanes, 2)),
-           "--hours", str(a.minutes / 60), "--out", out]
-    if only_ids(a.list) is not None:
-        cmd += ["--only-ids", os.path.join(PLAN, a.list + ".ids")]
-    cmd += ["--files"] + files
-    rc = subprocess.run(cmd, cwd=tree).returncode
-    print("exit code %d" % rc)
-    progress(out, a.list, a.lanes)
-    return rc
-
+    worst = 0
+    for n in a.lists:
+        prepared, files, ids = ready[n]
+        cmd = [sys.executable, "-u", os.path.join(tree, "tools", "mutation", "run.py"), "--game-dir", machine.GAME_DIR,
+               "--prepared", prepared, "--sample", "0", "--file-by-file", "--lanes", str(max(a.lanes, 2)),
+               "--hours", str(a.minutes / 60), "--out", out[n]] + (["--only-ids", ids] if ids else []) + ["--files"] + files
+        # a list that stops early does not stop the next: each starts with a check of the clean build
+        rc = subprocess.run(cmd, cwd=tree).returncode
+        print("%s: exit code %d" % (n, rc), flush=True)
+        progress(out[n], n, a.lanes)
+        worst = worst or rc
+    return worst
 
 if __name__ == "__main__":
     sys.exit(main())
