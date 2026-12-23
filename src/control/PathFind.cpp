@@ -102,6 +102,14 @@ CPathFind::RemoveBadStartNode(CVector pos, CPathNode **nodes, int16 *n)
 	}
 }
 
+static float
+GetWeightedDistance(CPathNode &node, const CVector &coors)
+{
+	return Abs(node.GetX() - coors.x) +
+	       Abs(node.GetY() - coors.y) +
+	       3.0f*Abs(node.GetZ() - coors.z);
+}
+
 int32
 CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled, bool ignoreBetweenLevels)
 {
@@ -128,9 +136,7 @@ CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bo
 		switch(m_pathNodes[i].unkBits){
 		case 1:
 		case 2:
-			dist = Abs(m_pathNodes[i].GetX() - coors.x) +
-			       Abs(m_pathNodes[i].GetY() - coors.y) +
-			       3.0f*Abs(m_pathNodes[i].GetZ() - coors.z);
+			dist = GetWeightedDistance(m_pathNodes[i], coors);
 			if(dist < closestDist){
 				closestDist = dist;
 				closestNode = i;
