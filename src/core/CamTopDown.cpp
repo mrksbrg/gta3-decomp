@@ -192,6 +192,18 @@ ResetAdjuster(CTopDownAdjuster &Adjuster)
 	Adjuster.Speed = 0.0f;
 }
 
+static void
+UpdateAverageSpeed(const CVector &MoveSpeed, int &Count, float &Sum, float &Average)
+{
+	Count++;
+	Sum += MoveSpeed.Magnitude();
+	if(Count == 5){
+		Average = 0.4f*Average + 0.6*(Sum/5.0f);
+		Count = 0;
+		Sum = 0.0f;
+	}
+}
+
 void
 CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -235,13 +247,7 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	RwCameraSetNearClipPlane(Scene.camera, NearClipDistance);
 
 	// Average ped speed
-	NumPedPosCountsSoFar++;
-	PedSpeedSoFar += PlayerMoveSpeed.Magnitude();
-	if(NumPedPosCountsSoFar == 5){
-		PedAverageSpeed = 0.4f*PedAverageSpeed + 0.6*(PedSpeedSoFar/5.0f);
-		NumPedPosCountsSoFar = 0;
-		PedSpeedSoFar = 0.0f;
-	}
+	UpdateAverageSpeed(PlayerMoveSpeed, NumPedPosCountsSoFar, PedSpeedSoFar, PedAverageSpeed);
 	PreviousPlayerMoveSpeedVec = PlayerMoveSpeed;
 
 	HeightTarget = FindHeightForSpeedAndTarget(CameraTarget, PedAverageSpeed);
