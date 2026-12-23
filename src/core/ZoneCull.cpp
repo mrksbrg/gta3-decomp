@@ -584,6 +584,24 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 		}
 }
 
+static void
+CountIndicesOfZone(int i, int &j)
+{
+	CCullZones::aZones[i].m_numBuildings = 0;
+	CCullZones::aZones[i].m_numTreadablesPlus10m = 0;
+	CCullZones::aZones[i].m_numTreadables = 0;
+
+	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[0]; k++)
+		if(pTempArrayIndices[j++] != 0xFFFF)
+			CCullZones::aZones[i].m_numBuildings++;
+	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[1]; k++)
+		if(pTempArrayIndices[j++] != 0xFFFF)
+			CCullZones::aZones[i].m_numTreadablesPlus10m++;
+	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[2]; k++)
+		if(pTempArrayIndices[j++] != 0xFFFF)
+			CCullZones::aZones[i].m_numTreadables++;
+}
+
 void
 CCullZones::TidyUpAndMergeLists(uint16 *extraIndices, int32 numExtraIndices)
 {
@@ -601,19 +619,7 @@ CCullZones::TidyUpAndMergeLists(uint16 *extraIndices, int32 numExtraIndices)
 				start++;
 
 		aZones[i].m_indexStart = start;
-		aZones[i].m_numBuildings = 0;
-		aZones[i].m_numTreadablesPlus10m = 0;
-		aZones[i].m_numTreadables = 0;
-
-		for(int k = 0; k < aZones[i].m_groupIndexCount[0]; k++)
-			if(pTempArrayIndices[j++] != 0xFFFF)
-				aZones[i].m_numBuildings++;
-		for(int k = 0; k < aZones[i].m_groupIndexCount[1]; k++)
-			if(pTempArrayIndices[j++] != 0xFFFF)
-				aZones[i].m_numTreadablesPlus10m++;
-		for(int k = 0; k < aZones[i].m_groupIndexCount[2]; k++)
-			if(pTempArrayIndices[j++] != 0xFFFF)
-				aZones[i].m_numTreadables++;
+		CountIndicesOfZone(i, j);
 	}
 
 	// Now copy the actually used indices
