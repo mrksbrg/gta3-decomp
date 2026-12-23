@@ -124,6 +124,22 @@ FindRealGroundDist(CCam *cam)
 	return RealGroundDist;
 }
 
+static void
+LowerPedCam(CCam *cam, float TargetHeight, bool &StartedCountingForGoDown, int &TimeIndicatedWantedToGoDown)
+{
+	if(StartedCountingForGoDown){
+		if(CTimer::GetTimeInMilliseconds() != TimeIndicatedWantedToGoDown){
+			if(TargetHeight > 0.0f)
+				WellBufferMe(TargetHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.01f, false);
+			else
+				WellBufferMe(0.0f, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.2f, 0.01f, false);
+		}
+	}else{
+		StartedCountingForGoDown = true;
+		TimeIndicatedWantedToGoDown = CTimer::GetTimeInMilliseconds();
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -525,17 +541,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		StartedCountingForGoDown = false;
 	}else{
 		// Have to go down
-		if(StartedCountingForGoDown){
-			if(CTimer::GetTimeInMilliseconds() != TimeIndicatedWantedToGoDown){
-				if(TargetHeight > 0.0f)
-					WellBufferMe(TargetHeight, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.2f, 0.01f, false);
-				else
-					WellBufferMe(0.0f, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.2f, 0.01f, false);
-			}
-		}else{
-			StartedCountingForGoDown = true;
-			TimeIndicatedWantedToGoDown = CTimer::GetTimeInMilliseconds();
-		}
+		LowerPedCam(this, TargetHeight, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
 	}
 
 	Source.z += m_fCamBufferedHeight;
