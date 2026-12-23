@@ -1747,6 +1747,51 @@ StorePlayerCarShadowFromLight(CVehicle *pCar, int32 i)
 	}
 }
 
+static void
+StorePlayerPedShadowFromLight(int32 i)
+{
+	CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
+	float fLightDist = vecLight.Magnitude();
+	float fRadius = CPointLights::aLights[i].radius;
+
+	if ( fLightDist < fRadius )
+	{
+		// fLightDist == fRadius -> 2.0f
+		// fLightDist == 0       -> 0.0f
+		float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
+
+		int32 nColorStrength;
+		if ( fLightDist < fRadius*0.5f )
+			nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
+		else
+			nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
+
+		float fInv = 1.0f / fLightDist;
+		vecLight.x *= fInv;
+		vecLight.y *= fInv;
+		vecLight.z *= fInv;
+
+		float fFrontX, fFrontY, fSideX, fSideY, fDisplacementX, fDisplacementY;
+
+		CShadows::CalcPedShadowValues(vecLight,
+							&fFrontX, &fFrontY,
+							&fSideX, &fSideY,
+							&fDisplacementX, &fDisplacementY);
+
+		CVector shadowPos = FindPlayerCoors();
+
+		shadowPos.x += fDisplacementX;
+		shadowPos.y += fDisplacementY;
+
+
+		CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &shadowPos,
+				fFrontX, fFrontY,
+				fSideX, fSideY,
+				nColorStrength, 0, 0, 0,
+				4.0f, false, 1.0f);
+	}
+}
+
 void
 CShadows::RenderExtraPlayerShadows(void)
 {
@@ -1767,46 +1812,7 @@ CShadows::RenderExtraPlayerShadows(void)
 			{
 				if ( CPointLights::aLights[i].castExtraShadows )
 				{
-					CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
-					float fLightDist = vecLight.Magnitude();
-					float fRadius = CPointLights::aLights[i].radius;
-
-					if ( fLightDist < fRadius )
-					{
-						// fLightDist == fRadius -> 2.0f
-						// fLightDist == 0       -> 0.0f
-						float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
-
-						int32 nColorStrength;
-						if ( fLightDist < fRadius*0.5f )
-							nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
-						else
-							nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
-
-						float fInv = 1.0f / fLightDist;
-						vecLight.x *= fInv;
-						vecLight.y *= fInv;
-						vecLight.z *= fInv;
-
-						float fFrontX, fFrontY, fSideX, fSideY, fDisplacementX, fDisplacementY;
-
-						CalcPedShadowValues(vecLight,
-											&fFrontX, &fFrontY,
-											&fSideX, &fSideY,
-											&fDisplacementX, &fDisplacementY);
-
-						CVector shadowPos = FindPlayerCoors();
-
-						shadowPos.x += fDisplacementX;
-						shadowPos.y += fDisplacementY;
-
-
-						StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &shadowPos,
-								fFrontX, fFrontY,
-								fSideX, fSideY,
-								nColorStrength, 0, 0, 0,
-								4.0f, false, 1.0f);
-					}
+					StorePlayerPedShadowFromLight(i);
 				}
 			}
 		}
