@@ -297,6 +297,14 @@ IsOfExplosiveKind(int i)
 	       gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_GRENADE;
 }
 
+static void
+DeleteProjectile(int i)
+{
+	gaProjectileInfo[i].m_bInUse = false;
+	CWorld::Remove(CProjectileInfo::ms_apProjectile[i]);
+	delete CProjectileInfo::ms_apProjectile[i];
+}
+
 bool
 CProjectileInfo::IsProjectileInRange(float x1, float x2, float y1, float y2, float z1, float z2, bool remove)
 {
@@ -312,9 +320,7 @@ CProjectileInfo::IsProjectileInRange(float x1, float x2, float y1, float y2, flo
 						projectileInUse--;
 #endif
 
-						gaProjectileInfo[i].m_bInUse = false;
-						CWorld::Remove(ms_apProjectile[i]);
-						delete ms_apProjectile[i];
+						DeleteProjectile(i);
 					}
 				}
 			}
@@ -337,9 +343,7 @@ CProjectileInfo::RemoveAllProjectiles()
 			projectileInUse--;
 #endif
 
-			gaProjectileInfo[i].m_bInUse = false;
-			CWorld::Remove(ms_apProjectile[i]);
-			delete ms_apProjectile[i];
+			DeleteProjectile(i);
 		}
 	}
 }
@@ -362,9 +366,7 @@ CProjectileInfo::RemoveIfThisIsAProjectile(CObject *object)
 	projectileInUse--;
 #endif
 
-	gaProjectileInfo[i].m_bInUse = false;
-	CWorld::Remove(ms_apProjectile[i]);
-	delete ms_apProjectile[i];
+	DeleteProjectile(i);
 	ms_apProjectile[i] = nil;
 	return true;
 }
