@@ -32,6 +32,19 @@ GenerateAmbulanceFor(CAccident* pNearestAccident)
 	}
 }
 
+static void
+GenerateFireTruckFor(CFire* pNearestFire)
+{
+	if (CCarCtrl::CountCarsOfType(MI_FIRETRUCK) < 2 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeFireTruckCreated + 35000){
+		CStreaming::RequestModel(MI_FIRETRUCK, STREAMFLAGS_DEPENDENCY);
+		CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE);
+		if (CStreaming::HasModelLoaded(MI_FIRETRUCK) && CStreaming::HasModelLoaded(MI_FIREMAN)){
+			if (CCarCtrl::GenerateOneEmergencyServicesCar(MI_FIRETRUCK, pNearestFire->m_vecPos))
+				CCarCtrl::LastTimeFireTruckCreated = CTimer::GetTimeInMilliseconds();
+		}
+	}
+}
+
 void CCarCtrl::GenerateEmergencyServicesCar(void)
 {
 	if (FindPlayerPed()->m_pWanted->GetWantedLevel() > 3)
@@ -59,14 +72,7 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 			float distance = 30.0f;
 			CFire* pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance);
 			if (pNearestFire) {
-				if (CountCarsOfType(MI_FIRETRUCK) < 2 && CTimer::GetTimeInMilliseconds() > LastTimeFireTruckCreated + 35000){
-					CStreaming::RequestModel(MI_FIRETRUCK, STREAMFLAGS_DEPENDENCY);
-					CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE);
-					if (CStreaming::HasModelLoaded(MI_FIRETRUCK) && CStreaming::HasModelLoaded(MI_FIREMAN)){
-						if (GenerateOneEmergencyServicesCar(MI_FIRETRUCK, pNearestFire->m_vecPos))
-							LastTimeFireTruckCreated = CTimer::GetTimeInMilliseconds();
-					}
-				}
+				GenerateFireTruckFor(pNearestFire);
 			}
 		}
 	}
