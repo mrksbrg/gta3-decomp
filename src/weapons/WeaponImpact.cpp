@@ -97,6 +97,25 @@ LeaveCoverSpot(CEntity *shooter, CEntity *victim)
 	}
 }
 
+static void
+PushHitObject(CColPoint *point, CObject *victimObject)
+{
+	if ( !victimObject->bInfiniteMass )
+	{
+		if ( victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f )
+		{
+			victimObject->SetIsStatic(false);
+			victimObject->AddToMovingList();
+		}
+
+		if ( !victimObject->GetIsStatic())
+		{
+			CVector moveForce = point->normal*-4.0f;
+			victimObject->ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
+		}
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -289,20 +308,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 					CObject *victimObject = (CObject *)victim;
 
-					if ( !victimObject->bInfiniteMass )
-					{
-						if ( victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f )
-						{
-							victimObject->SetIsStatic(false);
-							victimObject->AddToMovingList();
-						}
-
-						if ( !victimObject->GetIsStatic())
-						{
-							CVector moveForce = point->normal*-4.0f;
-							victimObject->ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
-						}
-					}
+					PushHitObject(point, victimObject);
 
 					break;
 				}
