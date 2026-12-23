@@ -1,4 +1,4 @@
 id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
 win-001,src/renderer/Coronas.cpp,function CCoronas::Render,2026-12-23 14:31,1e9c8a8e2b,5.39,3,2026-12-23 14:32,7cc967d561,5.45,kept
 win-002,src/renderer/Sprite.cpp,smell Code Duplication,2026-12-23 16:15,a4738c182b,8.54,2,2026-12-23 16:21,c5cea46749,9.09,kept
-win-003,src/peds/EmergencyPed.cpp,function CEmergencyPed::MedicAI,2026-12-23 16:23,a836d32e30,4.94,,,,,open
+win-003,src/peds/EmergencyPed.cpp,function CEmergencyPed::MedicAI,2026-12-23 16:23,a836d32e30,4.94,6,2026-12-23 16:24,ec8bc39282,5.64,kept
