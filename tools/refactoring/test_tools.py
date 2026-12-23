@@ -621,6 +621,19 @@ class Order(unittest.TestCase):
         self.assertFalse(order.same_order(old, moved, 2), "a group that is not seen shows nothing")
         self.assertFalse(order.same_order(["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, ["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, 1))
 
+    def test_follows_the_numbers(self):
+        draw, end = "call ?myrand@@YAHXZ", "call ?F@@YAXXZ"
+        old = [draw, "mov ebx,eax", draw, "and eax,7Fh", "movd xmm0,ebx", "movd xmm2,eax", "addss xmm0,dword ptr [rdi+38h]", "addss xmm2,dword ptr [rdi+3Ch]",
+               "movss dword ptr [rbp-70h],xmm0", "movss dword ptr [rbp-6Ch],xmm2", end]
+        other = [draw, "and eax,7Fh", "movd xmm7,eax", draw, "addss xmm7,dword ptr [rsi+38h]", "movss dword ptr [rbp-60h],xmm7", "movd xmm0,eax",
+                 "addss xmm0,dword ptr [rsi+3Ch]", "movss dword ptr [rbp-5Ch],xmm0", end]
+        swapped = [l.replace("38h", "?").replace("3Ch", "38h").replace("?", "3Ch").replace("-60h", "?").replace("-5Ch", "-60h").replace("?", "-5Ch") for l in other]
+        self.assertTrue(order.same_order(old, other, 1))
+        self.assertFalse(order.same_order(old, swapped, 1))
+        self.assertFalse(order.same_order(old, other[:3] + ["pxor xmm7,xmm3"] + other[3:], 1), "an instruction it does not know")
+        self.assertFalse(order.same_order(old, other[:3] + ["jne @9"] + other[3:], 1))
+        self.assertTrue(order.same_order(old, other[:3] + ["jmp @5", "mov rax,1"] + other[3:], 1), "code of another path is skipped")
+
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_reads_past_the_labels_of_a_switch(self):
         cases = "".join("case %d: g(%d); break; " % (i, i * i) for i in range(9))
@@ -1031,6 +1044,7 @@ class Lanes(unittest.TestCase):
         self.assertIn("passed", self.results("lap1"))
         tip = self.git("rev-parse", "campaign/lap1-01")
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
+        self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
     def test_bad_commit_is_found_in_its_lane(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
