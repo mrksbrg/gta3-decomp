@@ -143,6 +143,23 @@ CCamera::LoadTrainCamNodes(char const *name)
 	CFileMgr::SetDir("");
 }
 
+static void
+CheckTrainCamNode(CCamera *camera, CTrain *target, bool &found, uint32 &node)
+{
+	if(target->IsWithinArea(camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.x,
+	                        camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.y,
+	                        camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.z,
+	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.x,
+	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.y,
+	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.z)){
+		camera->m_iCurrentTrainCamNode = node;
+		found = true;
+	}
+	node++;
+	if(node >= camera->m_uiNumberOfTrainCamNodes)
+		node = 0;
+}
+
 void
 CCamera::Process_Train_Camera_Control(void)
 {
@@ -172,18 +189,7 @@ CCamera::Process_Train_Camera_Control(void)
 	m_bTargetJustBeenOnTrain = true;
 	uint32 node = m_iCurrentTrainCamNode;
 	for(i = 0; i < m_uiNumberOfTrainCamNodes && !found; i++){
-		if(target->IsWithinArea(m_arrTrainCamNode[node].m_cvecMinPointInRange.x,
-		                        m_arrTrainCamNode[node].m_cvecMinPointInRange.y,
-		                        m_arrTrainCamNode[node].m_cvecMinPointInRange.z,
-		                        m_arrTrainCamNode[node].m_cvecMaxPointInRange.x,
-		                        m_arrTrainCamNode[node].m_cvecMaxPointInRange.y,
-		                        m_arrTrainCamNode[node].m_cvecMaxPointInRange.z)){
-			m_iCurrentTrainCamNode = node;
-			found = true;
-		}
-		node++;
-		if(node >= m_uiNumberOfTrainCamNodes)
-			node = 0;
+		CheckTrainCamNode(this, target, found, node);
 	}
 #ifdef FIX_BUGS
 	// Not really a bug but be nice and respect the debug mode

@@ -437,3 +437,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCamera::ProcessFade,src/core/CameraFade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,UpdateFade,src/core/CameraFade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCamera::ProcessMusicFade,src/core/CameraFade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCamera::Process_Train_Camera_Control,src/core/CameraTrain.cpp,identical,19.44.35230,d06a7ceb3560,
