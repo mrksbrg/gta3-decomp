@@ -1075,6 +1075,25 @@ ReadXinputButtons(CControllerState &joyState, const XINPUT_STATE &xstate)
 	joyState.RightShoulder2 = xstate.Gamepad.bRightTrigger;
 }
 
+static void
+ReadXinputSticks(CControllerState &joyState, const XINPUT_STATE &xstate)
+{
+	float lx = (float)xstate.Gamepad.sThumbLX / (float)0x7FFF;
+	float ly = (float)xstate.Gamepad.sThumbLY / (float)0x7FFF;
+	float rx = (float)xstate.Gamepad.sThumbRX / (float)0x7FFF;
+	float ry = (float)xstate.Gamepad.sThumbRY / (float)0x7FFF;
+
+	if (Abs(lx) > 0.3f || Abs(ly) > 0.3f) {
+		joyState.LeftStickX = (int32)(lx * 128.0f);
+		joyState.LeftStickY = (int32)(-ly * 128.0f);
+	}
+
+	if (Abs(rx) > 0.3f || Abs(ry) > 0.3f) {
+		joyState.RightStickX = (int32)(rx * 128.0f);
+		joyState.RightStickY = (int32)(-ry * 128.0f);
+	}
+}
+
 void CPad::AffectFromXinput(uint32 pad)
 {
 	pad = pad == 0 ? XInputJoy1 : XInputJoy2;
@@ -1091,20 +1110,7 @@ void CPad::AffectFromXinput(uint32 pad)
 #ifdef REGISTER_START_BUTTON
 		PCTempJoyState.Start = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_START) ? 255 : 0;
 #endif
-		float lx = (float)xstate.Gamepad.sThumbLX / (float)0x7FFF;
-		float ly = (float)xstate.Gamepad.sThumbLY / (float)0x7FFF;
-		float rx = (float)xstate.Gamepad.sThumbRX / (float)0x7FFF;
-		float ry = (float)xstate.Gamepad.sThumbRY / (float)0x7FFF;
-
-		if (Abs(lx) > 0.3f || Abs(ly) > 0.3f) {
-			PCTempJoyState.LeftStickX = (int32)(lx * 128.0f);
-			PCTempJoyState.LeftStickY = (int32)(-ly * 128.0f);
-		}
-
-		if (Abs(rx) > 0.3f || Abs(ry) > 0.3f) {
-			PCTempJoyState.RightStickX = (int32)(rx * 128.0f);
-			PCTempJoyState.RightStickY = (int32)(-ry * 128.0f);
-		}
+		ReadXinputSticks(PCTempJoyState, xstate);
 
 		XINPUT_VIBRATION VibrationState;
 
