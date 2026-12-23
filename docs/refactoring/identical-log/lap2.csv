@@ -105,3 +105,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CAutomobile::SetDoorDamage,src/vehicles/CarDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarDamage.cpp: CAutomobile::VehicleDamage differs; CAutomobile::VehicleDamage is gone; CAutomobile::BlowUpCar differs; CAutomobile::SetDoorDamage differs and 1 more
 2026-12-23,,P,CAutomobile::AddDamagedVehicleParticles,src/vehicles/CarDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CAutomobile::VehicleDamage,src/vehicles/CarDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CEntity::Add,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
