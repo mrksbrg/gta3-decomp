@@ -428,6 +428,12 @@ CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target
 	}
 }
 
+static bool
+IsBuilding(CEntity *foundEnt)
+{
+	return foundEnt && foundEnt->IsBuilding();
+}
+
 bool
 CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 {
@@ -458,7 +464,7 @@ CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 	target.z += 0.6f;
 
 	CWorld::ProcessLineOfSight(source, target, foundCol, foundEnt, true, false, false, false, false, false, false);
-	if (foundEnt && foundEnt->IsBuilding()) {
+	if (IsBuilding(foundEnt)) {
 		// That was supposed to be Magnitude, according to leftover code in assembly
 		float diff = (foundCol.point.z - source.z);
 		if (diff < 0.0f && diff > -3.0f)
