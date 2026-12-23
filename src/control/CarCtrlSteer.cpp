@@ -571,17 +571,6 @@ StopAndLeaveCar(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 }
 
-static void
-StopForBlockedPlayer(CVehicle *pVehicle, float distanceToTargetSqr)
-{
-	UpdateTimeBlocked(pVehicle);
-	if (IsPlayerUnableToDriveAway(pVehicle)){
-		if (pVehicle->bIsLawEnforcer && distanceToTargetSqr < SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
-			StopAndLeaveCar(pVehicle);
-		}
-	}
-}
-
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	*pSwerve = 0.0f;
@@ -599,7 +588,12 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 			StopAndLeaveCar(pVehicle);
 		}
 	}else{
-		StopForBlockedPlayer(pVehicle, distanceToTargetSqr);
+		UpdateTimeBlocked(pVehicle);
+		if (IsPlayerUnableToDriveAway(pVehicle)){
+			if (pVehicle->bIsLawEnforcer && distanceToTargetSqr < SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
+				StopAndLeaveCar(pVehicle);
+			}
+		}
 	}
 }
 
