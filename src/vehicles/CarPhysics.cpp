@@ -347,6 +347,12 @@ CAutomobile::RcbanditCheckHitWheels(void)
 	return 0;
 }
 
+static bool
+IsOtherCarToScan(CAutomobile *rcBandit, CAutomobile *car)
+{
+	return rcBandit != car && car->IsCar() && car->m_scanCode != CWorld::GetCurrentScanCode();
+}
+
 int32
 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 {
@@ -359,7 +365,7 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 
 	for(node = list.first; node; node = node->next){
 		car = (CAutomobile*)node->item;
-		if(this != car && car->IsCar() && car->m_scanCode != CWorld::GetCurrentScanCode()){
+		if(IsOtherCarToScan(this, car)){
 			car->m_scanCode = CWorld::GetCurrentScanCode();
 
 			if(Abs(this->GetPosition().x - car->GetPosition().x) < 10.0f &&
