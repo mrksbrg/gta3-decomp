@@ -310,3 +310,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CExplosion::AddExplosion,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::AddExplosion differs; CExplosion::AddExplosion is gone; AddHeliExplosionParticles is new
 2026-12-23,,E,CExplosion::AddExplosion,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: AddBarrelExplosionParticles is new; CExplosion::AddExplosion differs
 2026-12-23,,G,CExplosion::TestForExplosionInArea,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::SetupCrimeReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: ReportPartOfZone is new; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is gone
+2026-12-23,,D,cAudioManager::SetupSuspectLastSeenReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: cAudioManager::SetupSuspectLastSeenReport differs; AddToRadioIfKnown is new
+2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoBulletImpact differs
+2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoBulletImpact differs; CWeapon::DoBulletImpact is new; None is new
