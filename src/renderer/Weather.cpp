@@ -185,6 +185,52 @@ UpdateCloudCoverage(void)
 		CWeather::CloudCoverage += CWeather::InterpolationValue;
 }
 
+static void
+UpdateRain(void)
+{
+#ifndef VC_RAIN_NERF
+	float fNewRain;
+	if (CWeather::NewWeatherType == WEATHER_RAINY) {
+		// if raining for >1 hour, values: 0, 0.33, 0.66, 0.99, switching every ~16.5s
+		fNewRain = ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.33f;
+		if (CWeather::OldWeatherType != WEATHER_RAINY) {
+			if (CWeather::InterpolationValue < 0.4f)
+				// if rain has just started (<24 minutes), always 0.5
+				fNewRain = 0.5f;
+			else
+				// if rain is ongoing for >24 minutes, values: 0.25, 0.5, 0.75, 1.0, switching every ~16.5s
+				fNewRain = 0.25f + ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.25f;
+		}
+	}
+	else
+		fNewRain = 0.0f;
+	if (CWeather::Rain != fNewRain) { // ok to use comparasion
+		if (CWeather::Rain < fNewRain)
+			CWeather::Rain = Min(fNewRain, CWeather::Rain + RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
+		else
+			CWeather::Rain = Max(fNewRain, CWeather::Rain - RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
+	}
+#else
+	float fNewRain;
+	if (CWeather::NewWeatherType == WEATHER_RAINY) {
+		// if raining for >1 hour, values: 0, 0.33, switching every ~16.5s
+		fNewRain = (((uint16)CTimer::GetTimeInMilliseconds() >> 14) & 1) * 0.33f;
+		if (CWeather::OldWeatherType != WEATHER_RAINY) {
+			if (CWeather::InterpolationValue < 0.4f)
+				// if rain has just started (<24 minutes), always 0.5
+				fNewRain = 0.5f;
+			else
+				// if rain is ongoing for >24 minutes, values: 0.25, 0.5, switching every ~16.5s
+				fNewRain = 0.25f + (((uint16)CTimer::GetTimeInMilliseconds() >> 14) & 1) * 0.25f;
+		}
+		fNewRain = Max(fNewRain, 0.5f);
+	}
+	else
+		fNewRain = 0.0f;
+	CWeather::Rain = fNewRain;
+#endif
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
@@ -231,47 +277,7 @@ void CWeather::Update(void)
 	}
 
 	// Rain
-#ifndef VC_RAIN_NERF
-	float fNewRain;
-	if (NewWeatherType == WEATHER_RAINY) {
-		// if raining for >1 hour, values: 0, 0.33, 0.66, 0.99, switching every ~16.5s
-		fNewRain = ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.33f;
-		if (OldWeatherType != WEATHER_RAINY) {
-			if (InterpolationValue < 0.4f)
-				// if rain has just started (<24 minutes), always 0.5
-				fNewRain = 0.5f;
-			else
-				// if rain is ongoing for >24 minutes, values: 0.25, 0.5, 0.75, 1.0, switching every ~16.5s
-				fNewRain = 0.25f + ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.25f;
-		}
-	}
-	else
-		fNewRain = 0.0f;
-	if (Rain != fNewRain) { // ok to use comparasion
-		if (Rain < fNewRain)
-			Rain = Min(fNewRain, Rain + RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
-		else
-			Rain = Max(fNewRain, Rain - RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
-	}
-#else
-	float fNewRain;
-	if (NewWeatherType == WEATHER_RAINY) {
-		// if raining for >1 hour, values: 0, 0.33, switching every ~16.5s
-		fNewRain = (((uint16)CTimer::GetTimeInMilliseconds() >> 14) & 1) * 0.33f;
-		if (OldWeatherType != WEATHER_RAINY) {
-			if (InterpolationValue < 0.4f)
-				// if rain has just started (<24 minutes), always 0.5
-				fNewRain = 0.5f;
-			else
-				// if rain is ongoing for >24 minutes, values: 0.25, 0.5, switching every ~16.5s
-				fNewRain = 0.25f + (((uint16)CTimer::GetTimeInMilliseconds() >> 14) & 1) * 0.25f;
-		}
-		fNewRain = Max(fNewRain, 0.5f);
-	}
-	else
-		fNewRain = 0.0f;
-	Rain = fNewRain;
-#endif
+	UpdateRain();
 
 	// Clouds
 	UpdateCloudCoverage();
