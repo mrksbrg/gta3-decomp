@@ -717,6 +717,12 @@ PickupPhase(CEntity *entity)
 #define PICKUP_PHASE(e) ((uintptr)(e))
 #endif
 
+static bool
+HasMessageOrBonus(CObject *object)
+{
+	return object->bPickupObjWithMessage || object->bOutOfStock || object->m_nBonusValue;
+}
+
 void
 CPickups::DoPickUpEffects(CEntity *entity)
 {
@@ -759,7 +765,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 			size, 65.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 
 		CObject *object = (CObject*)entity;
-		if (object->bPickupObjWithMessage || object->bOutOfStock || object->m_nBonusValue) {
+		if (HasMessageOrBonus(object)) {
 			float dist = Distance2D(pos, TheCamera.GetPosition());
 			const float MAXDIST = 12.0f;
 
