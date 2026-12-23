@@ -2216,6 +2216,13 @@ void CGarage::CenterCarInGarage(CVehicle* pVehicle)
 		pVehicle->SetPosition(pos);
 }
 
+static bool
+IsHideOutToClose(int i)
+{
+	return CGarages::aGarages[i].m_eGarageState != GS_FULLYCLOSED &&
+		(CGarages::aGarages[i].m_eGarageType != GARAGE_HIDEOUT_ONE || !CGarages::aGarages[i].IsAnyCarBlockingDoor());
+}
+
 void CGarages::CloseHideOutGaragesBeforeSave()
 {
 	for (int i = 0; i < NUM_GARAGES; i++) {
@@ -2223,8 +2230,7 @@ void CGarages::CloseHideOutGaragesBeforeSave()
 			aGarages[i].m_eGarageType != GARAGE_HIDEOUT_TWO &&
 			aGarages[i].m_eGarageType != GARAGE_HIDEOUT_THREE)
 			continue;
-		if (aGarages[i].m_eGarageState != GS_FULLYCLOSED &&
-			(aGarages[i].m_eGarageType != GARAGE_HIDEOUT_ONE || !aGarages[i].IsAnyCarBlockingDoor())) {
+		if (IsHideOutToClose(i)) {
 			aGarages[i].m_eGarageState = GS_FULLYCLOSED;
 			switch (aGarages[i].m_eGarageType) {
 			case GARAGE_HIDEOUT_ONE:
