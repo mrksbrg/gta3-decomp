@@ -19,10 +19,18 @@ CAccidentManager::GetNextFreeAccident()
 	return nil;
 }
 
+static bool
+CanMedicsRevive(CPed *ped)
+{
+	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR &&
+	       !ped->bRenderScorched && !ped->bBodyPartJustCameOff &&
+	       ped->bAllowMedicsToReviveMe && !ped->bIsInWater;
+}
+
 void
 CAccidentManager::ReportAccident(CPed *ped)
 {
-	if (!ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR && !ped->bRenderScorched && !ped->bBodyPartJustCameOff && ped->bAllowMedicsToReviveMe && !ped->bIsInWater) {
+	if (CanMedicsRevive(ped)) {
 		for (int i = 0; i < NUM_ACCIDENTS; i++) {
 			if (m_aAccidents[i].m_pVictim != nil && m_aAccidents[i].m_pVictim == ped)
 				return;
