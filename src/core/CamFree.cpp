@@ -206,6 +206,35 @@ MoveCloserToPed(CCam *cam, float Near, float ViewPlaneWidth, const CVector &Targ
 		cam->Source += (TargetCoors - cam->Source)*0.3f;
 }
 
+static CEntity *
+MovePedCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
+{
+	CEntity *entity;
+	CWorld::pIgnoreEntity = nil;
+
+	float ViewPlaneHeight = Tan(DEGTORAD(cam->FOV) / 2.0f);
+	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
+	float Near = RwCameraGetNearClipPlane(Scene.camera);
+	float radius = ViewPlaneWidth*Near;
+	entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+	int i = 0;
+	while(entity){
+		MoveCloserToPed(cam, Near, ViewPlaneWidth, TargetCoors);
+
+		// Keep testing
+		Near = RwCameraGetNearClipPlane(Scene.camera);
+		radius = ViewPlaneWidth*Near;
+		entity = CWorld::TestSphereAgainstWorld(cam->Source + cam->Front*Near, radius, nil, true, true, false, true, false, false);
+
+		i++;
+		if(i > 5)
+			entity = nil;
+	}
+
+	cam->GetVectorsReadyForRW();
+	return entity;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -278,28 +307,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
 		}
 	}
-	CWorld::pIgnoreEntity = nil;
-
-	float ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
-	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
-	float Near = RwCameraGetNearClipPlane(Scene.camera);
-	float radius = ViewPlaneWidth*Near;
-	entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
-	int i = 0;
-	while(entity){
-		MoveCloserToPed(this, Near, ViewPlaneWidth, TargetCoors);
-
-		// Keep testing
-		Near = RwCameraGetNearClipPlane(Scene.camera);
-		radius = ViewPlaneWidth*Near;
-		entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
-
-		i++;
-		if(i > 5)
-			entity = nil;
-	}
-
-	GetVectorsReadyForRW();
+	entity = MovePedCamOutOfWalls(this, TargetCoors);
 }
 
 static bool
