@@ -60,13 +60,14 @@ CAccidentManager::ReportAccident(CPed *ped)
 			return;
 	}
 
-	if (ped->m_pCurrentPhysSurface == nil) {
-		if (!HasGroundBelow(ped)) {
-			CAccident *accident = GetNextFreeAccident();
-			if (accident != nil) {
-				SetUpAccident(accident, ped);
-				WorkToDoForMedics();
-			}
+	if (ped->m_pCurrentPhysSurface != nil)
+		return;
+
+	if (!HasGroundBelow(ped)) {
+		CAccident *accident = GetNextFreeAccident();
+		if (accident != nil) {
+			SetUpAccident(accident, ped);
+			WorkToDoForMedics();
 		}
 	}
 }
