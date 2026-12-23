@@ -3338,6 +3338,19 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 	}
 }
 
+static bool8
+SetReflectionsOrStereo(cAudioManager *audio, bool8 stereo)
+{
+#ifdef AUDIO_REFLECTIONS
+	if (audio->m_bDynamicAcousticModelingStatus)
+		audio->m_sQueueSample.m_bReflections = TRUE;
+	else
+#endif
+		stereo = TRUE;
+
+	return stereo;
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -3487,12 +3500,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			SET_EMITTING_VOLUME(Vol);
 			m_sQueueSample.m_bIs2D = FALSE;
 			m_sQueueSample.m_bStatic = TRUE;
-#ifdef AUDIO_REFLECTIONS
-			if (m_bDynamicAcousticModelingStatus)
-				m_sQueueSample.m_bReflections = TRUE;
-			else
-#endif
-				stereo = TRUE;
+			stereo = SetReflectionsOrStereo(this, stereo);
 			break;
 		case SOUND_WEAPON_FLAMETHROWER_FIRE:
 			m_sQueueSample.m_nSampleIndex = SFX_FLAMETHROWER_START_LEFT;
@@ -3531,12 +3539,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				SET_EMITTING_VOLUME(Vol);
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_bStatic = TRUE;
-#ifdef AUDIO_REFLECTIONS
-				if (m_bDynamicAcousticModelingStatus)
-					m_sQueueSample.m_bReflections = TRUE;
-				else
-#endif
-					stereo = TRUE;
+				stereo = SetReflectionsOrStereo(this, stereo);
 				break;
 			case WEAPONTYPE_ROCKETLAUNCHER:
 				m_sQueueSample.m_nSampleIndex = SFX_ROCKET_LEFT;
@@ -3555,12 +3558,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				SET_EMITTING_VOLUME(Vol);
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_bStatic = TRUE;
-#ifdef AUDIO_REFLECTIONS
-				if (m_bDynamicAcousticModelingStatus)
-					m_sQueueSample.m_bReflections = TRUE;
-				else
-#endif
-					stereo = TRUE;
+				stereo = SetReflectionsOrStereo(this, stereo);
 				break;
 			case WEAPONTYPE_FLAMETHROWER:
 				m_sQueueSample.m_nSampleIndex = SFX_FLAMETHROWER_LEFT;
@@ -3578,12 +3576,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_bStatic = FALSE;
 				m_sQueueSample.m_nFramesToPlay = 6;
-#ifdef AUDIO_REFLECTIONS
-				if (m_bDynamicAcousticModelingStatus)
-					m_sQueueSample.m_bReflections = TRUE;
-				else
-#endif
-					stereo = TRUE;
+				stereo = SetReflectionsOrStereo(this, stereo);
 				break;
 			case WEAPONTYPE_AK47:
 				m_sQueueSample.m_nSampleIndex = SFX_AK47_LEFT;
@@ -3638,12 +3631,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				SET_EMITTING_VOLUME(Vol);
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_bStatic = TRUE;
-#ifdef AUDIO_REFLECTIONS
-				if (m_bDynamicAcousticModelingStatus)
-					m_sQueueSample.m_bReflections = TRUE;
-				else
-#endif
-					stereo = TRUE;
+				stereo = SetReflectionsOrStereo(this, stereo);
 				break;
 			case WEAPONTYPE_SHOTGUN:
 				m_sQueueSample.m_nSampleIndex = SFX_SHOTGUN_LEFT;
@@ -3662,12 +3650,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				SET_EMITTING_VOLUME(Vol);
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_bStatic = TRUE;
-#ifdef AUDIO_REFLECTIONS
-				if (m_bDynamicAcousticModelingStatus)
-					m_sQueueSample.m_bReflections = TRUE;
-				else
-#endif
-					stereo = TRUE;
+				stereo = SetReflectionsOrStereo(this, stereo);
 				break;
 			case WEAPONTYPE_M16:
 				m_sQueueSample.m_nSampleIndex = SFX_M16_LEFT;
@@ -3776,12 +3759,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			SET_EMITTING_VOLUME(Vol);
 			m_sQueueSample.m_bIs2D = FALSE;
 			m_sQueueSample.m_bStatic = TRUE;
-#ifdef AUDIO_REFLECTIONS
-			if (m_bDynamicAcousticModelingStatus)
-				m_sQueueSample.m_bReflections = TRUE;
-			else
-#endif
-				stereo = TRUE;
+			stereo = SetReflectionsOrStereo(this, stereo);
 			break;
 		case SOUND_FIGHT_PUNCH_33:
 			m_sQueueSample.m_nSampleIndex = SFX_FIGHT_1;
