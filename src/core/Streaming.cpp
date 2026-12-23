@@ -175,6 +175,27 @@ InitChannels(void)
 	}
 }
 
+static void
+MarkLoadedModels(void)
+{
+	int i;
+
+	for(i = 0; i < MODELINFOSIZE; i++){
+		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
+		if(mi && mi->GetRwObject()){
+			CStreaming::ms_aInfoForModel[i].m_loadState = STREAMSTATE_LOADED;
+			CStreaming::ms_aInfoForModel[i].m_flags = STREAMFLAGS_DONT_REMOVE;
+			if(mi->IsSimple())
+				((CSimpleModelInfo*)mi)->m_alpha = 255;
+		}
+	}
+
+	for(i = 0; i < TXDSTORESIZE; i++)
+		if(CTxdStore::GetSlot(i) && CTxdStore::GetSlot(i)->texDict)
+			CStreaming::ms_aInfoForModel[i + STREAM_OFFSET_TXD].m_loadState = STREAMSTATE_LOADED;
+
+}
+
 void
 CStreaming::Init2(void)
 {
@@ -197,20 +218,7 @@ CStreaming::Init2(void)
 
 	// init stream info, mark things that are already loaded
 
-	for(i = 0; i < MODELINFOSIZE; i++){
-		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
-		if(mi && mi->GetRwObject()){
-			ms_aInfoForModel[i].m_loadState = STREAMSTATE_LOADED;
-			ms_aInfoForModel[i].m_flags = STREAMFLAGS_DONT_REMOVE;
-			if(mi->IsSimple())
-				((CSimpleModelInfo*)mi)->m_alpha = 255;
-		}
-	}
-
-	for(i = 0; i < TXDSTORESIZE; i++)
-		if(CTxdStore::GetSlot(i) && CTxdStore::GetSlot(i)->texDict)
-			ms_aInfoForModel[i + STREAM_OFFSET_TXD].m_loadState = STREAMSTATE_LOADED;
-
+	MarkLoadedModels();
 
 	for(i = 0; i < MAXVEHICLESLOADED; i++)
 		ms_vehiclesLoaded[i] = -1;
