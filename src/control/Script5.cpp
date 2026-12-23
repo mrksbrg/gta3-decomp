@@ -892,6 +892,16 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 	}
 }
 
+static float
+WrapAngle(float initAngle)
+{
+	while (initAngle < 0.0f)
+		initAngle += TWOPI;
+	while (initAngle > TWOPI)
+		initAngle -= TWOPI;
+	return initAngle;
+}
+
 void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -947,10 +957,7 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 		debug = ScriptParams[6];
 	}
 	float initAngle = CGeneral::GetRadianAngleBetweenPoints(infX, infY, supX, supY) + HALFPI;
-	while (initAngle < 0.0f)
-		initAngle += TWOPI;
-	while (initAngle > TWOPI)
-		initAngle -= TWOPI;
+	initAngle = WrapAngle(initAngle);
 	// it looks like the idea is to use a rectangle using the diagonal of the rectangle as
 	// the side of new rectangle, with "length" being the length of second side
 	float rotatedSupX = supX + side2length * Sin(initAngle);
