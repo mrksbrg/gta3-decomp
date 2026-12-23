@@ -3,3 +3,6 @@ src/renderer/ShadowsCast.cpp,src/renderer/Shadows.cpp,2d458a4be3
 src/renderer/ShadowsEntity.cpp,src/renderer/Shadows.cpp,2d458a4be3
 src/renderer/ShadowsPermanent.cpp,src/renderer/Shadows.cpp,2d458a4be3
 src/renderer/ShadowsStatic.cpp,src/renderer/Shadows.cpp,2d458a4be3
+src/renderer/ParticleAdd.cpp,src/renderer/Particle.cpp,d396ef5bbc
+src/renderer/ParticleRender.cpp,src/renderer/Particle.cpp,d396ef5bbc
+src/renderer/ParticleUpdate.cpp,src/renderer/Particle.cpp,d396ef5bbc
