@@ -219,14 +219,9 @@ IsStopNeeded(int type, bool alwaysStop)
 static bool
 IsJustBeforeLight(float dist, int8 direction, float range)
 {
-	if(direction == -1){
-		if(dist > 0.0f && dist < range)
-			return true;
-	}else{
-		if(dist < 0.0f && dist > -range)
-			return true;
-	}
-	return false;
+	if(direction == -1)
+		return dist > 0.0f && dist < range;
+	return dist < 0.0f && dist > -range;
 }
 
 static bool
