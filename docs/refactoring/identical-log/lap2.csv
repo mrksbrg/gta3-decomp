@@ -412,3 +412,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CPathFind::PreparePathDataForType,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPathFind::PreparePathDataForType differs
 2026-12-23,,E,CPathFind::PreparePathDataForType,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: FindNearestTempNode is new; CPathFind::PreparePathDataForType differs; CPathFind::PreparePathDataForType is new
 2026-12-23,,E,CPathFind::PreparePathDataForType,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPathFind::PreparePathDataForType differs
+2026-12-23,,D,CPathFind::PreparePathData,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,

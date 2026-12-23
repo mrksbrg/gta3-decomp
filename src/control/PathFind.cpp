@@ -349,6 +349,15 @@ CPathFind::LoadPathFindData(void)
 	return false;
 }
 
+static void
+SetEastWestFlag(uint8 &objectFlags, float maxX, float maxY)
+{
+	if(maxX > maxY)
+		objectFlags |= ObjectEastWest;
+	else
+		objectFlags &= ~ObjectEastWest;
+}
+
 void
 CPathFind::PreparePathData(void)
 {
@@ -423,17 +432,11 @@ CPathFind::PreparePathData(void)
 				if(numLanes < 4){
 					if((i & 7) == 4){		// 1/8 probability
 						m_objectFlags[i] |= UseInRoadBlock;
-						if(maxX > maxY)
-							m_objectFlags[i] |= ObjectEastWest;
-						else
-							m_objectFlags[i] &= ~ObjectEastWest;
+						SetEastWestFlag(m_objectFlags[i], maxX, maxY);
 					}
 				}else{
 					m_objectFlags[i] |= UseInRoadBlock;
-					if(maxX > maxY)
-						m_objectFlags[i] |= ObjectEastWest;
-					else
-						m_objectFlags[i] &= ~ObjectEastWest;
+					SetEastWestFlag(m_objectFlags[i], maxX, maxY);
 				}
 			}
 		}
