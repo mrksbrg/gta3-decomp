@@ -432,3 +432,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
 2026-12-23,,D,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
 2026-12-23,,P,CObjectData::Initialise,src/objects/ObjectData.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
