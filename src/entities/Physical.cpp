@@ -1450,6 +1450,14 @@ IsVehicleLyingOnRoof(CPhysical *A)
 		Abs(A->m_vecMoveSpeed.y) < 0.05f;
 }
 
+static bool
+IsTouchedObject(CObject *obj)
+{
+	return obj->ObjectCreatedBy == TEMP_OBJECT ||
+		obj->bHasBeenDamaged ||
+		!obj->GetIsStatic();
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -1521,9 +1529,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(A->IsObject() && B->IsVehicle()){
 				if(A->GetModelIndex() == MI_CAR_BUMPER || A->GetModelIndex() == MI_FILES)
 					skipCollision = true;
-				else if(Aobj->ObjectCreatedBy == TEMP_OBJECT ||
-				   Aobj->bHasBeenDamaged ||
-				   !Aobj->GetIsStatic()){
+				else if(IsTouchedObject(Aobj)){
 					if(Aobj->m_pCollidingEntity == B)
 						skipCollision = true;
 					else{
@@ -1540,9 +1546,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(B->IsObject() && A->IsVehicle()){
 				if(B->GetModelIndex() == MI_CAR_BUMPER || B->GetModelIndex() == MI_FILES)
 					skipCollision = true;
-				else if(Bobj->ObjectCreatedBy == TEMP_OBJECT ||
-				   Bobj->bHasBeenDamaged ||
-				   !Bobj->GetIsStatic()){
+				else if(IsTouchedObject(Bobj)){
 					if(Bobj->m_pCollidingEntity == A)
 						skipCollision = true;
 					else{
