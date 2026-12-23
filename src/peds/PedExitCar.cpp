@@ -539,6 +539,18 @@ ChooseDoorForExtraSeat(CPed *ped, CVehicle *veh, uint32 optedDoorNode)
 	return optedDoorNode;
 }
 
+static void
+LeaveCar(CPed *ped, CVehicle *veh, bool teleportNeeded, bool isLow)
+{
+	if (teleportNeeded) {
+		CPed::PedSetOutCarCB(nil, ped);
+
+		PlaceOnGroundOrVehicle(ped);
+	} else {
+		PlayExitAnim(ped, veh, isLow);
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -680,13 +692,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
 		RemoveInCarAnims();
 		veh->AutoPilot.m_nCruiseSpeed = 0;
-		if (teleportNeeded) {
-			PedSetOutCarCB(nil, this);
-
-			PlaceOnGroundOrVehicle(this);
-		} else {
-			PlayExitAnim(this, veh, isLow);
-		}
+		LeaveCar(this, veh, teleportNeeded, isLow);
 		bChangedSeat = false;
 		if (veh->bIsBus)
 			bRenderPedInCar = true;
