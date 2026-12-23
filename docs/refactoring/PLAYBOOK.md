@@ -218,7 +218,7 @@ Without `--defer-replay` it is part of the step.
 | `scope` or `guard` fails | Revert: `git checkout -- <file>`. No exceptions. |
 | `score` not better | Revert. Next function, or try it as a series. |
 | `same` NOT PROVEN IDENTICAL | The function has no tests and the compiled code changed. Revert, or write the step another way. |
-| `mutants` FAIL | Mutants were tested on these lines and none was killed. Revert, leave the code alone. |
+| `mutants` FAIL | Mutants were tested on these lines and none was killed: no test protects them. The step goes on only as *Identical code*. |
 | `mutants` SENSITIVE | Fewer than half were killed. Replay the batch right after this step. |
 | `build` fails | Fix the step, or revert. |
 | `replay` FAIL | Revert, and report run and frame. Do not work around it. |
@@ -255,7 +255,8 @@ python tools/refactoring/gate.py range campaign/win-01..HEAD
 ### Identical code
 
 A function that is not in `ready-functions.csv` has no test that protects it: no run reaches
-it, too few of its faults were noticed, or its file was never tested. It may be changed if the
+it, too few of its faults were noticed, or its file was never tested. The same goes for lines of
+a ready function whose mutants all survived. Such code may be changed if the
 compiler makes exactly the same code of it before and after:
 
 ```

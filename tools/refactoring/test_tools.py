@@ -398,6 +398,61 @@ GCC = r"C:\msys64\mingw64\bin\gcc.exe"
 
 
 @unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")
+class Step(unittest.TestCase):
+    """step.py from outside, with every tool it calls replaced."""
+    def go(self, verdict, reason="", recipe="G", windows=True):
+        from unittest import mock
+        import step
+        f = "src/a.cpp"
+        same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
+        with mock.patch.multiple(step, check_scope=lambda *a: None, Scorer=mock.MagicMock(), fmt=str), \
+                mock.patch.multiple(step.guard, changed_files=lambda: [f], check=lambda *a, **k: (True, []),
+                                    before_after=lambda *a: ("x", "y"), git=lambda *a: ""), \
+                mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: []), \
+                mock.patch.multiple(step.machine, WINDOWS=windows, CAN_REPLAY=windows, build=lambda **k: (True, [], [])), \
+                mock.patch.object(step.series, "problem", lambda *a: None), \
+                mock.patch.object(step.splits, "check_split", lambda f: (None, "moved")), \
+                mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
+                mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
+                                    check=same), \
+                mock.patch.object(step.gate, "step", return_value=("PASS", "PASS", [])) as replay, \
+                mock.patch.object(sys, "argv", ["step.py", "--recipe", recipe, "--function", "A::B"]):
+            step.Scorer.return_value.before_after.return_value = (5.0, 6.0)
+            with mock.patch("builtins.print"):
+                code = step.main()
+            return code, same.called, replay.called
+
+    def test_surviving_mutants_need_identical_code(self):
+        self.assertEqual(self.go("FAIL"), (0, True, False))
+        self.assertEqual(self.go("FAIL", "A::B differs"), (1, True, False))
+
+    def test_pending_without_the_compiler(self):
+        self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
+
+    def test_killed_mutants_need_a_replay(self):
+        self.assertEqual(self.go("ok"), (0, False, True))
+
+    def test_split_stays_refused(self):
+        self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))
+
+
+class Score(unittest.TestCase):
+    def test_line_endings_do_not_count(self):
+        import guard as g
+        import score
+        try:
+            s = score.Scorer()
+        except Exception as e:
+            self.skipTest("no cs-mcp here: %s" % e)
+        try:
+            rel = "src/objects/Object.cpp"
+            text = g.git("show", "c00f8a95:" + rel).replace("\r\n", "\n")
+            unix = s.score_text(rel, text)
+            self.assertEqual(unix, s.score_text(rel, text.replace("\n", "\r\n")))
+        finally:
+            s.close()
+
+
 class Gate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
