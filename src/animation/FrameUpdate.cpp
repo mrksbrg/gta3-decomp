@@ -37,6 +37,17 @@ SetRotation(RwMatrix *mat, CQuaternion &rot)
 	rot.Get(mat);
 }
 
+static void
+AddPartialBlendAmounts(AnimBlendFrameUpdateData *updateData, float &totalBlendAmount)
+{
+	CAnimBlendNode **node;
+
+	if(updateData->foobar)
+		for(node = updateData->nodes; *node; node++)
+			if((*node)->sequence && (*node)->association->IsPartial())
+				totalBlendAmount += (*node)->association->blendAmount;
+}
+
 void
 FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -56,10 +67,7 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 		return;
 	}
 
-	if(updateData->foobar)
-		for(node = updateData->nodes; *node; node++)
-			if((*node)->sequence && (*node)->association->IsPartial())
-				totalBlendAmount += (*node)->association->blendAmount;
+	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
@@ -116,10 +124,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
 
-	if(updateData->foobar)
-		for(node = updateData->nodes; *node; node++)
-			if((*node)->sequence && (*node)->association->IsPartial())
-				totalBlendAmount += (*node)->association->blendAmount;
+	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
 		if((*node)->sequence && (*node)->sequence->HasTranslation()){
@@ -195,10 +200,7 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
 
-	if(updateData->foobar)
-		for(node = updateData->nodes; *node; node++)
-			if((*node)->sequence && (*node)->association->IsPartial())
-				totalBlendAmount += (*node)->association->blendAmount;
+	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
 		AddCurrentTranslation(*node, totalBlendAmount, vec, cur);
@@ -273,10 +275,7 @@ FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 		return;
 	}
 
-	if(updateData->foobar)
-		for(node = updateData->nodes; *node; node++)
-			if((*node)->sequence && (*node)->association->IsPartial())
-				totalBlendAmount += (*node)->association->blendAmount;
+	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
@@ -321,10 +320,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
 
-	if(updateData->foobar)
-		for(node = updateData->nodes; *node; node++)
-			if((*node)->sequence && (*node)->association->IsPartial())
-				totalBlendAmount += (*node)->association->blendAmount;
+	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
 		if((*node)->sequence && (*node)->sequence->HasTranslation()){
@@ -403,10 +399,7 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 	CAnimBlendNode **node;
 	AnimBlendFrameUpdateData *updateData = (AnimBlendFrameUpdateData*)arg;
 
-	if(updateData->foobar)
-		for(node = updateData->nodes; *node; node++)
-			if((*node)->sequence && (*node)->association->IsPartial())
-				totalBlendAmount += (*node)->association->blendAmount;
+	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
 		AddCurrentTranslation(*node, totalBlendAmount, vec, cur);
