@@ -342,6 +342,12 @@ IsHidden()
 	return CTimer::GetIsUserPaused() || CReplay::IsPlayingBack();
 }
 
+static bool
+HasOddJobResult()
+{
+	return CHud::m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f;
+}
+
 void CHud::DrawAfterFade()
 {
 	if (IsHidden())
@@ -430,7 +436,7 @@ void CHud::DrawAfterFade()
 	if (OddJob2OffTimer > 0)
 		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
 
-	if (m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f) {
+	if (HasOddJobResult()) {
 		StepOddJobResult();
 
 		if (!m_BigMessage[1][0]) {
