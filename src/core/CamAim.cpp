@@ -43,6 +43,14 @@ TurnAimWithStick(CCam *cam, float LookLeftRight, float LookUpDown)
 	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
+static void
+FindAimTarget(CCam *cam, CVector &TargetCoors)
+{
+	TargetCoors.x = 3.0f * Cos(cam->Alpha) * Cos(cam->Beta) + cam->Source.x;
+	TargetCoors.y = 3.0f * Cos(cam->Alpha) * Sin(cam->Beta) + cam->Source.y;
+	TargetCoors.z = 3.0f * Sin(cam->Alpha) + cam->Source.z;
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -104,9 +112,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
 	if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
 
-	TargetCoors.x = 3.0f * Cos(Alpha) * Cos(Beta) + Source.x;
-	TargetCoors.y = 3.0f * Cos(Alpha) * Sin(Beta) + Source.y;
-	TargetCoors.z = 3.0f * Sin(Alpha) + Source.z;
+	FindAimTarget(this, TargetCoors);
 	Front = TargetCoors - Source;
 	Front.Normalise();
 	Source += Front*0.4f;
