@@ -403,6 +403,55 @@ enum
 	BRIDGE_WARNING_VOLUME = 100,
 };
 
+static void
+SetExplosionSample(cAudioManager *audio, uint8 type)
+{
+	switch (type) {
+	case EXPLOSION_GRENADE:
+	case EXPLOSION_ROCKET:
+	case EXPLOSION_BARREL:
+	case EXPLOSION_TANK_GRENADE:
+		audio->m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_2;
+#ifdef GTA_PS2
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 19000;
+#else
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(2000) + 38000;
+#endif
+		audio->m_sQueueSample.m_nPriority = 0;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		break;
+	case EXPLOSION_MINE:
+	case EXPLOSION_HELI_BOMB:
+		audio->m_sQueueSample.m_MaxDistance = EXPLOSION_MINE_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_ROCKET_LEFT;
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 12347;
+		audio->m_sQueueSample.m_nPriority = 0;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		break;
+	case EXPLOSION_MOLOTOV:
+		audio->m_sQueueSample.m_MaxDistance = EXPLOSION_MOLOTOV_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_3;
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 19000;
+		audio->m_sQueueSample.m_nPriority = 0;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		break;
+	default:
+		audio->m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_1;
+#ifdef GTA_PS2
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(1000) + 19000;
+#else
+		audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(2000) + 38000;
+#endif
+		if (type == EXPLOSION_HELI)
+			audio->m_sQueueSample.m_nFrequency = 8 * audio->m_sQueueSample.m_nFrequency / 10;
+		audio->m_sQueueSample.m_nPriority = 0;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_GENERIC_EXTRA;
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessExplosions(int32 id)
 {
@@ -415,50 +464,7 @@ cAudioManager::ProcessExplosions(int32 id)
 
 		CExplosion::ResetExplosionActiveCounter(i);
 		type = CExplosion::GetExplosionType(i);
-		switch (type) {
-		case EXPLOSION_GRENADE:
-		case EXPLOSION_ROCKET:
-		case EXPLOSION_BARREL:
-		case EXPLOSION_TANK_GRENADE:
-			m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
-			m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_2;
-#ifdef GTA_PS2
-			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
-#else
-			m_sQueueSample.m_nFrequency = RandomDisplacement(2000) + 38000;
-#endif
-			m_sQueueSample.m_nPriority = 0;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			break;
-		case EXPLOSION_MINE:
-		case EXPLOSION_HELI_BOMB:
-			m_sQueueSample.m_MaxDistance = EXPLOSION_MINE_MAX_DIST;
-			m_sQueueSample.m_nSampleIndex = SFX_ROCKET_LEFT;
-			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 12347;
-			m_sQueueSample.m_nPriority = 0;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			break;
-		case EXPLOSION_MOLOTOV:
-			m_sQueueSample.m_MaxDistance = EXPLOSION_MOLOTOV_MAX_DIST;
-			m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_3;
-			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
-			m_sQueueSample.m_nPriority = 0;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			break;
-		default:
-			m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
-			m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_1;
-#ifdef GTA_PS2
-			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
-#else
-			m_sQueueSample.m_nFrequency = RandomDisplacement(2000) + 38000;
-#endif
-			if (type == EXPLOSION_HELI)
-				m_sQueueSample.m_nFrequency = 8 * m_sQueueSample.m_nFrequency / 10;
-			m_sQueueSample.m_nPriority = 0;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_GENERIC_EXTRA;
-			break;
-		}
+		SetExplosionSample(this, type);
 		m_sQueueSample.m_vecPos = *CExplosion::GetExplosionPosition(i);
 		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
