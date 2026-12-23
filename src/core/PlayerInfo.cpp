@@ -165,16 +165,22 @@ UpdateDistanceTravelled()
 }
 
 static void
+EnterBoat(CPlayerInfo *info, CVehicle *carBelow)
+{
+	if (!carBelow->pDriver) {
+		info->m_pPed->m_vehDoor = 0;
+		info->m_pPed->SetEnterCar(carBelow, info->m_pPed->m_vehDoor);
+	}
+}
+
+static void
 EnterCar(CPlayerInfo *info, CVehicle *carBelow, bool weAreOnBoat)
 {
 	if (carBelow && !weAreOnBoat) {
 		if (carBelow->GetStatus() == STATUS_TRAIN_NOT_MOVING) {
 			info->m_pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, carBelow);
 		} else if (carBelow->IsBoat()) {
-			if (!carBelow->pDriver) {
-				info->m_pPed->m_vehDoor = 0;
-				info->m_pPed->SetEnterCar(carBelow, info->m_pPed->m_vehDoor);
-			}
+			EnterBoat(info, carBelow);
 		} else {
 			info->m_pPed->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, carBelow);
 		}
