@@ -210,3 +210,12 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPlane::InitPlanes,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: FindLandingAndTakeOffPoints is new; CPlane::InitPlanes differs; __real@bf800000 is gone
 2026-12-23,,E,CPlane::InitPlanes,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::InitPlanes differs
 2026-12-23,,E,CBoat::FillBoatList,src/vehicles/Boat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CGeneral::GetRandomNumberInRange is gone; CBoat::ProcessControl differs; CBoat::ProcessControl is gone; __real@3da147ae is new and 5 more
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: None is new; None is gone; CPlane::ProcessControl differs; ScatterCesnaDebris is new
+2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
