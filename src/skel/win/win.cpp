@@ -1801,6 +1801,12 @@ CommandLineToArgv(RwChar *cmdLine, RwInt32 *argCount)
 /*
  *****************************************************************************
  */
+static bool
+IsLanguageUsed(WORD language, WORD user, WORD system, WORD layout)
+{
+	return user == language || system == language || layout == language;
+}
+
 void InitialiseLanguage()
 {
 	WORD primUserLCID	= PRIMARYLANGID(GetSystemDefaultLCID());
@@ -1811,18 +1817,14 @@ void InitialiseLanguage()
 	WORD subSystemLCID	= SUBLANGID(GetUserDefaultLCID());
 	WORD subLayout		= SUBLANGID((DWORD_PTR)GetKeyboardLayout(0));
 	
-	if (   primUserLCID	  == LANG_GERMAN
-		|| primSystemLCID == LANG_GERMAN
-		|| primLayout	  == LANG_GERMAN )
+	if ( IsLanguageUsed(LANG_GERMAN, primUserLCID, primSystemLCID, primLayout) )
 	{
 		CGame::nastyGame = false;
 		CMenuManager::m_PrefsAllowNastyGame = false;
 		CGame::germanGame = true;
 	}
 	
-	if (   primUserLCID	  == LANG_FRENCH
-		|| primSystemLCID == LANG_FRENCH
-		|| primLayout	  == LANG_FRENCH )
+	if ( IsLanguageUsed(LANG_FRENCH, primUserLCID, primSystemLCID, primLayout) )
 	{
 		CGame::nastyGame = false;
 		CMenuManager::m_PrefsAllowNastyGame = false;
