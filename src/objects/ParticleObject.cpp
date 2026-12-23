@@ -537,6 +537,27 @@ EmitRocketTrail(CParticleObject *pobj)
 	}
 }
 
+static void
+EmitFireTrail(CParticleObject *pobj)
+{
+	for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+	{
+		CVector vel = pobj->m_vecTarget;
+
+		if ( vel.x != 0.0f )
+			vel.x += CGeneral::GetRandomNumberInRange(-pobj->m_fRandVal, pobj->m_fRandVal);
+		
+		if ( vel.y != 0.0f )
+			vel.y += CGeneral::GetRandomNumberInRange(-pobj->m_fRandVal, pobj->m_fRandVal);
+		
+		if ( vel.z != 0.0f )
+			vel.z += CGeneral::GetRandomNumberInRange(-pobj->m_fRandVal, pobj->m_fRandVal);
+		
+		CParticle::AddParticle(pobj->m_ParticleType, pobj->GetPosition(), vel, NULL, pobj->m_fSize,
+			CGeneral::GetRandomNumberInRange(-6.0f, 6.0f));
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -637,23 +658,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_FIRE_TRAIL:
 				{
-					for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-					{
-						CVector vel = this->m_vecTarget;
-
-						if ( vel.x != 0.0f )
-							vel.x += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-						
-						if ( vel.y != 0.0f )
-							vel.y += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-						
-						if ( vel.z != 0.0f )
-							vel.z += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-						
-						CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), vel, NULL, this->m_fSize,
-							CGeneral::GetRandomNumberInRange(-6.0f, 6.0f));
-					}
-					
+					EmitFireTrail(this);
 					break;
 				}
 				
