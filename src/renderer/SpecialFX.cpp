@@ -577,6 +577,23 @@ TakeMarkerOfFarArrow(uint16 type, float dist, C3dMarker *pMarker)
 	return pMarker;
 }
 
+static C3dMarker *
+FindOrChooseFreeMarker(uint32 identifier)
+{
+	C3dMarker *pMarker;
+	pMarker = FindMarkerByIdentifier(identifier);
+
+	if (pMarker == nil) {
+		for (int i = 0; i < NUM3DMARKERS; i++) {
+			if (C3dMarkers::m_aMarkerArray[i].m_nType == MARKERTYPE_INVALID) {
+				pMarker = &C3dMarkers::m_aMarkerArray[i];
+				break;
+			}
+		}
+	}
+	return pMarker;
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
@@ -586,16 +603,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 
 	if (type != MARKERTYPE_ARROW && type != MARKERTYPE_CYLINDER) return nil;
 
-	pMarker = FindMarkerByIdentifier(identifier);
-
-	if (pMarker == nil) {
-		for (int i = 0; i < NUM3DMARKERS; i++) {
-			if (m_aMarkerArray[i].m_nType == MARKERTYPE_INVALID) {
-				pMarker = &m_aMarkerArray[i];
-				break;
-			}
-		}
-	}
+	pMarker = FindOrChooseFreeMarker(identifier);
 
 	pMarker = TakeMarkerOfFarArrow(type, dist, pMarker);
 
