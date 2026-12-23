@@ -323,6 +323,18 @@ MoveHook(CCrane *crane, const CVector &vecHook)
 	}
 }
 
+static void
+DropWhenPlayerIsFarAway(CCrane *crane, float fDistanceFromPlayer)
+{
+	if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !crane->m_bWasMilitaryCrane) {
+		crane->m_nCraneState = crane->DROPPING_TARGET;
+		if (crane->m_pVehiclePickedUp) {
+			DeliverVehicle(crane);
+		}
+		crane->m_pVehiclePickedUp = nil;
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -407,13 +419,7 @@ void CCrane::Update(void)
 			bool bMovementFinished = GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight, 0.3f);
 			if (bMovementFinished && bRotateFinished) {
 				float fDistanceFromPlayer = m_pVehiclePickedUp ? ((CVector2D)FindPlayerCoors() - (CVector2D)m_pVehiclePickedUp->GetPosition()).Magnitude() : 0.0f;
-				if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !m_bWasMilitaryCrane) {
-					m_nCraneState = DROPPING_TARGET;
-					if (m_pVehiclePickedUp) {
-						DeliverVehicle(this);
-					}
-					m_pVehiclePickedUp = nil;
-				}
+				DropWhenPlayerIsFarAway(this, fDistanceFromPlayer);
 			}
 			break;
 		}
