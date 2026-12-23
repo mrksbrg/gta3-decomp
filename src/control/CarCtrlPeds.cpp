@@ -134,15 +134,19 @@ IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, fl
 		position.y < y_inf || position.y > y_sup;
 }
 
+static bool
+IsScannedOrWithoutCollision(CPed* pPed)
+{
+	return pPed->m_scanCode == CWorld::GetCurrentScanCode() || !pPed->bUsesCollision;
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
 	float frontSafe = frontOffset + SAFE_DISTANCE_TO_PED;
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CPed* pPed = (CPed*)pNode->item;
-		if (pPed->m_scanCode == CWorld::GetCurrentScanCode())
-			continue;
-		if (!pPed->bUsesCollision)
+		if (IsScannedOrWithoutCollision(pPed))
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector vecPedPos = pPed->GetPosition();
