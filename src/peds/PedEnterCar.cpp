@@ -399,6 +399,14 @@ IsCarWithDoor(CVehicle *veh, eDoors door)
 	return !veh->IsDoorMissing(door) && veh->IsCar();
 }
 
+static void
+LeaveDoorOpen(CVehicle *veh, eDoors door)
+{
+	if (IsCarWithDoor(veh, door)) {
+		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -451,9 +459,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		ped->bCancelEnteringCar = false;
 		return;
 	}
-	if (IsCarWithDoor(veh, door)) {
-		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
-	}
+	LeaveDoorOpen(veh, door);
 
 	if (veh->m_vecMoveSpeed.Magnitude() > 0.2f) {
 		ped->QuitEnteringCar();
