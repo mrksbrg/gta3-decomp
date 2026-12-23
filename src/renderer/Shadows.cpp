@@ -855,24 +855,24 @@ CShadows::RenderStaticShadows(void)
 
 	for ( int32 i = 0; i < MAX_STATICSHADOWS; i++ )
 	{
-		if ( aStaticShadows[i].m_pPolyBunch && !aStaticShadows[i].m_bRendered )
+		if ( !(aStaticShadows[i].m_pPolyBunch && !aStaticShadows[i].m_bRendered) )
+			continue;
+
+		SetRenderModeForShadowType(aStaticShadows[i].m_nType);
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[i].m_pTexture));
+
+		// optimization trick, render all shadows with same renderstate and texture
+		for ( int32 j = i; j < MAX_STATICSHADOWS; j++ )
 		{
-			SetRenderModeForShadowType(aStaticShadows[i].m_nType);
-			RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[i].m_pTexture));
-
-			// optimization trick, render all shadows with same renderstate and texture
-			for ( int32 j = i; j < MAX_STATICSHADOWS; j++ )
+			if ( aStaticShadows[j].m_pPolyBunch != NULL
+					&& aStaticShadows[i].m_nType    == aStaticShadows[j].m_nType
+					&& aStaticShadows[i].m_pTexture == aStaticShadows[j].m_pTexture )
 			{
-				if ( aStaticShadows[j].m_pPolyBunch != NULL
-						&& aStaticShadows[i].m_nType    == aStaticShadows[j].m_nType
-						&& aStaticShadows[i].m_pTexture == aStaticShadows[j].m_pTexture )
-				{
-					DrawAndMarkStaticShadow(j);
-				}
+				DrawAndMarkStaticShadow(j);
 			}
-
-			RenderBuffer::RenderStuffInBuffer();
 		}
+
+		RenderBuffer::RenderStuffInBuffer();
 	}
 	RestoreAlphaTest();
 
