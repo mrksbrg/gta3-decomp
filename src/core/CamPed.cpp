@@ -626,6 +626,14 @@ SetNearClipForWeaponAnim(CCam *cam, float Near)
 }
 
 static void
+MoveCamToColPoint(CCam *cam, const CColPoint &colPoint, float PedColDist)
+{
+	cam->Source = colPoint.point;
+	if(PedColDist < DEFAULT_NEAR + 0.3f)
+		RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+}
+
+static void
 ClipCamBehindPed(CCam *cam, const CVector &TargetCoors, float CamDist)
 {
 	CColPoint colPoint;
@@ -641,9 +649,7 @@ ClipCamBehindPed(CCam *cam, const CVector &TargetCoors, float CamDist)
 			// Ped in the way but not clipping through
 			if(CWorld::ProcessLineOfSight(colPoint.point, cam->Source, colPoint, entity, true, true, true, true, false, false, true)){
 				PedColDist = (TargetCoors - colPoint.point).Magnitude();
-				cam->Source = colPoint.point;
-				if(PedColDist < DEFAULT_NEAR + 0.3f)
-					RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+				MoveCamToColPoint(cam, colPoint, PedColDist);
 			}else{
 				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
 			}
