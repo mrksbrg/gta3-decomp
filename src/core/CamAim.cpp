@@ -34,6 +34,15 @@ FindAimTestPoint(CCam *cam, CVector &TestPoint)
 	TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
 }
 
+static void
+TurnAimWithStick(CCam *cam, float LookLeftRight, float LookUpDown)
+{
+	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -88,10 +97,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	}else
 #endif
 	{
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
+		TurnAimWithStick(this, LookLeftRight, LookUpDown);
 	}
 	while(Beta >= PI) Beta -= 2*PI;
 	while(Beta < -PI) Beta += 2*PI;

@@ -8,3 +8,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCam::WorkOutCamHeightWeeCar,src/core/CamCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCam::Process_FollowPed_Rotation,src/core/CamFree.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCam::Process_Rocket,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCam::Process_Rocket,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
