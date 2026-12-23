@@ -767,6 +767,12 @@ void _psSelectScreenVM(RwInt32 videoMode)
  *****************************************************************************
  */
  
+static bool
+CanDrawInWindow(const RwRect &r)
+{
+	return RwInitialised && r.h > 0 && r.w > 0;
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -798,7 +804,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 			r.w = LOWORD(lParam);
 			r.h = HIWORD(lParam);
 
-			if (RwInitialised && r.h > 0 && r.w > 0)
+			if (CanDrawInWindow(r))
 			{
 				RsEventHandler(rsCAMERASIZE, &r);
 
