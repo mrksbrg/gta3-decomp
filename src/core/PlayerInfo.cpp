@@ -211,10 +211,16 @@ FindClosestCar(CPlayerInfo *info, float &lastCloseness, CVehicle *&carBelow)
 	}
 }
 
+static bool
+CanVehicleBeLeft(CVehicle *veh)
+{
+	return veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_TRAIN_MOVING && veh->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE;
+}
+
 static void
 LeaveCar(CPlayerPed *ped, CVehicle *veh)
 {
-	if (veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_TRAIN_MOVING && veh->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE) {
+	if (CanVehicleBeLeft(veh)) {
 		if (veh->m_vecMoveSpeed.Magnitude() < 0.17f && CTimer::GetTimeScale() >= 0.5f && !veh->bIsInWater) {
 			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 		}
