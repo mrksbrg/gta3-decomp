@@ -39,6 +39,24 @@ RemoveVehicleOccupants(CVehicle *pVehicle)
 	}
 }
 
+static void
+RemoveVehiclesObjectsAndFires(const CVector &pos, float radius)
+{
+	CVehiclePool *VehiclePool = CPools::GetVehiclePool();
+	for(int32 i = 0; i < VehiclePool->GetSize(); i++) {
+		CVehicle *pVehicle = VehiclePool->GetSlot(i);
+		if(pVehicle && CVector2D(pVehicle->GetPosition() - pos).MagnitudeSqr() < SQR(radius) &&
+		   !pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
+			RemoveVehicleOccupants(pVehicle);
+			CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+			CWorld::Remove(pVehicle);
+			delete pVehicle;
+		}
+	}
+	CObject::DeleteAllTempObjectsInArea(pos, radius);
+	gFireManager.ExtinguishPoint(pos, radius);
+}
+
 void
 CWorld::ClearExcitingStuffFromArea(const CVector &pos, float radius, bool bRemoveProjectilesAndTidyUpShadows)
 {
@@ -50,19 +68,7 @@ CWorld::ClearExcitingStuffFromArea(const CVector &pos, float radius, bool bRemov
 			CPopulation::RemovePed(pPed);
 		}
 	}
-	CVehiclePool *VehiclePool = CPools::GetVehiclePool();
-	for(int32 i = 0; i < VehiclePool->GetSize(); i++) {
-		CVehicle *pVehicle = VehiclePool->GetSlot(i);
-		if(pVehicle && CVector2D(pVehicle->GetPosition() - pos).MagnitudeSqr() < SQR(radius) &&
-		   !pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
-			RemoveVehicleOccupants(pVehicle);
-			CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-			Remove(pVehicle);
-			delete pVehicle;
-		}
-	}
-	CObject::DeleteAllTempObjectsInArea(pos, radius);
-	gFireManager.ExtinguishPoint(pos, radius);
+	RemoveVehiclesObjectsAndFires(pos, radius);
 	ExtinguishAllCarFiresInArea(pos, radius);
 	CExplosion::RemoveAllExplosionsInArea(pos, radius);
 	if(bRemoveProjectilesAndTidyUpShadows) {
