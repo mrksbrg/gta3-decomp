@@ -18,6 +18,12 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   5. build    it compiles, with no warning that was not there before
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
 
+A function that is not in ready-functions.csv has no test that protects it. Its step passes
+only if the compiled code stays exactly the same (identical.py), which takes the place of
+checks 4 and 6 and is found out by itself. A computer without the campaign's Windows compiler
+commits such a step as "Evidence: identical code, pending"; a Windows computer checks it
+before the merge. --identical asks for this evidence on a ready function too, as an extra.
+
 With --commit, a step that passes is committed with its measurements as trailers. On a
 machine that cannot replay, or with --defer-replay, the commit says "Replay: pending" and
 must pass gate.py range on Windows before it is merged. Nothing is ever reverted for you.
@@ -39,6 +45,7 @@ sys.path.insert(0, HERE)
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
+import identical  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
 import ready  # noqa: E402
@@ -93,6 +100,7 @@ def main():
     p.add_argument("--commit", action="store_true")
     p.add_argument("--defer-replay", action="store_true", help="leave the replay to gate.py range")
     p.add_argument("--accept-unprotected", action="store_true")
+    p.add_argument("--identical", action="store_true", help="also compare the compiled code of a ready function")
     p.add_argument("--series", help="the open series this step belongs to; the score is judged when it closes")
     p.add_argument("--note", default="", help="one sentence for the commit body")
     a = p.parse_args()
@@ -128,7 +136,10 @@ def main():
             a.defer_replay = False
 
     low = ready.blocked(files)
-    if low:
+    unready = [] if a.recipe == "S" else ready.unready(files)
+    if unready:  # only identical code allows this step
+        say("tests", "%s: %s, so the compiled code has to stay identical" % (", ".join(u[1] for u in unready[:3]), unready[0][2]))
+    elif low:
         say("tests", "FAIL: the replay notices only %.1f%% of the tested faults in %s, the bar is %.0f%%"
             % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
         return 1
@@ -136,7 +147,7 @@ def main():
     random = []
     for f in files:
         random += randoms.in_change(*guard.before_after(f))
-    if random:
+    if random and not unready:
         say("random", "SENSITIVE: %s has an expression with %d random-number calls" % (random[0][0], random[0][2]))
         print("  line %d: %s\n  C++ leaves their order to the compiler, and a change nearby can alter it "
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
@@ -173,7 +184,7 @@ def main():
         say("mutants", "FAIL: %s" % e)
         return 1
     say("mutants", "%s, %d of %d killed on the changed lines" % (verdict, killed, killed + survived))
-    if verdict == "FAIL":
+    if verdict == "FAIL" and not unready:
         print("\n".join("  %s:%d" % r[:2] for r in rows) + "\nno fault was noticed here: leave this code alone")
         return 1
 
@@ -190,7 +201,30 @@ def main():
         print("\n".join(fresh[:10]))
         return 1
 
-    if a.defer_replay or not machine.CAN_REPLAY:
+    evidence = ""
+    if (unready or a.identical) and not machine.WINDOWS:
+        evidence = identical.PENDING
+        say("same", "pending: a Windows computer compares the compiled code later")
+    elif unready or a.identical:
+        try:
+            cc = identical.Compiler()
+            reason, detail = "", identical.check(cc, files)
+        except identical.Refused as e:
+            reason = str(e)
+        except RuntimeError as e:
+            say("same", "ERROR: %s" % e)
+            return 2
+        identical.prune()
+        log = identical.log(cc, "", a.recipe, a.function, files, reason)
+        say("same", "NOT PROVEN IDENTICAL: " + reason if reason else "identical code, " + detail)
+        if reason and unready:
+            print("no test protects this function: revert, or try the step another way")
+            return 1
+        evidence = "" if reason else identical.trailer(cc)
+
+    if unready:
+        replay, v = "with the batch, identical code", "IDENTICAL"
+    elif a.defer_replay or not machine.CAN_REPLAY:
         replay, v = "pending", "PENDING"
         if verdict == "SENSITIVE":
             print("few faults were noticed here: a sensitive step, replay the batch right after it")
@@ -216,10 +250,12 @@ def main():
         stem = os.path.splitext(os.path.basename(next((f for f in files if f in scores and scores[f][0]), files[0])))[0]
         what = "split %s off" % ", ".join(sorted(splits.PENDING)) if a.recipe == "S" else "simplify " + a.function
         extra = [splits.save()] if a.recipe == "S" else []
+        if evidence and evidence != identical.PENDING:
+            extra.append(log)
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
-                "Replay: %s\nLane: %s\n%s%s\n") % (
+                "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,
-            replay, machine.LANE, "Series: %s\n" % a.series if a.series else "", COAUTHOR)
+            replay, evidence + "\n" if evidence else "", machine.LANE, "Series: %s\n" % a.series if a.series else "", COAUTHOR)
         subprocess.run(["git", "add", "--"] + files + extra, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())

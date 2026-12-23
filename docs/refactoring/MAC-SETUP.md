@@ -22,7 +22,9 @@ Written on Windows on 2026-12-23 and **not yet tried on the Mac**. Correct it th
 
    Commit `warnings-mac.txt`. On an Intel Mac, or if premake writes other names, put
    `{"mac_config": "..."}` in `build/refactoring-machine.json`.
-6. `git switch -c campaign/mac-01`, and start with `src/control/CarCtrl.cpp`: only
-   functions in `ready-functions.csv` may be refactored for now.
+6. `git switch -c campaign/mac-01`, and start with `src/control/CarCtrl.cpp`: functions
+   in `ready-functions.csv` by the usual checks, the others only as identical code. The Mac lacks
+   the compiler for that: `step.py` commits such a step as `Evidence: identical code, pending`,
+   and a Windows computer lists those to revert.
 
 The game's data files are not needed on the Mac: it does not replay. Never commit them.

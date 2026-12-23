@@ -193,7 +193,7 @@ early end once: a kill needs two in a row or a real difference, and the first is
 result as `undecided`. Results before that rule count one hang as a kill: 175 of 5,645 kills. If
 all were wrong, the score of tested mutants would be 64.4% instead of 66.5% (AudioLogic.cpp 65.4%
 instead of 73.4%, any other file at most 2 points less), and no further file would fall under 50%.
-`night.py hangs` tests 161 of them again.
+`night.py hangs` tests them all again.
 
 ## Coverage
 

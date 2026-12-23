@@ -217,6 +217,7 @@ Without `--defer-replay` it is part of the step.
 | --- | --- |
 | `scope` or `guard` fails | Revert: `git checkout -- <file>`. No exceptions. |
 | `score` not better | Revert. Next function, or try it as a series. |
+| `same` NOT PROVEN IDENTICAL | The function has no tests and the compiled code changed. Revert, or write the step another way. |
 | `mutants` FAIL | Mutants were tested on these lines and none was killed. Revert, leave the code alone. |
 | `mutants` SENSITIVE | Fewer than half were killed. Replay the batch right after this step. |
 | `build` fails | Fix the step, or revert. |
@@ -251,11 +252,41 @@ python tools/refactoring/gate.py range campaign/win-01..HEAD
 - **ERROR** proves nothing: run it again.
 - Commit the row it adds to `replay-log/<lane>.csv`.
 
+### Identical code
+
+A function that is not in `ready-functions.csv` has no test that protects it: no run reaches
+it, too few of its faults were noticed, or its file was never tested. It may be changed if the
+compiler makes exactly the same code of it before and after:
+
+```
+python tools/refactoring/step.py --recipe P --function CMenuManager::DrawFrontEnd --commit
+python tools/refactoring/identical.py                      # only this check, without a commit
+python tools/refactoring/identical.py range BASE..TIP      # the commits of a range that rest on it
+```
+
+- `step.py` sees by itself which functions need it. All other checks stay, except mutants and
+  replay. The step needs no replay of its own but stays in the batch.
+- **What is compared:** everything in the object file, that is code, constants, strings, tables
+  and what each address refers to. Left out are addresses, debug information, and the file and
+  line inside asserts. For a changed header all files of the project are compared.
+- **What works:** in a trial on 319 steps 63% of the guard clauses, 56% of the named predicates,
+  42% of the extractions and 27% of the deduplications were identical. A helper must disappear
+  into its caller by itself. Do not add `inline` or `__forceinline` for it, and no other tricks:
+  readability comes first. If it does not come out identical, revert.
+- **Refused as well**, since the comparison cannot see it: a change in code that `#if` switches
+  off in this build, in a preprocessor line, or in a function that leaves nothing in the object
+  file.
+- **Limit:** the proof holds for this compiler and this build only. Another compiler, or the
+  other platforms of the project, may treat the two texts differently. A branch that the compiler
+  drops inside a living function (`if(false)`) is not seen either: reread your diff.
+- **A computer without the compiler** commits such steps as `Evidence: identical code, pending`.
+  `gate.py range` and `identical.py range` on a Windows computer check them and list the ones to
+  revert.
+
 ### Unprotected code
 
-No harness run executes about a third of the functions. Leave them until a scenario
-reaches them; list them in your report. Do not pass `--accept-unprotected` unless the
-project owner said so for that file.
+No harness run executes about a third of the functions. Change them only as *Identical code*.
+Do not pass `--accept-unprotected` unless the project owner said so for that file.
 
 ---
 
@@ -294,3 +325,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 13:49 | win | *Series*: steps may be judged on Code Health together instead of one by one. Decided by the project owner. Every step without a `Series` trailer, so every step made before this, was judged alone. | From 1.1 up the score shows only two decimals, and splitting a large function pays off only after several extractions. |
 | 2026-12-23 14:07 | win, lap1 | Recipe S: early split of `Cam.cpp` only; splits are checked, replayed at once and recorded in `splits.csv`. | The owner's decision, reported by lane lap1. 35 drafted extractions gave no visible gain in a file of 5,600 lines, and emptying its largest function would give 1.30. |
 | 2026-12-23 | win | Verification loop: steps in functions with several random-number calls in one expression are replayed at once. | Merging two identical loops of `CWeather::AddRain` (dac5aef8) changed the rain: the compiled code shows that they drew their random numbers in different orders. |
+| 2026-12-23 15:15 | win | Verification loop: functions that no test protects may be changed in all files if the compiled code stays identical (*Identical code*). Before, they were closed. Decided by the project owner, 2026-12-23 15:15; passed on to this lane. | Trial on 319 existing steps: about half were identical, and both steps known to change behaviour (dac5aef8, 34b8b380) were not. |
