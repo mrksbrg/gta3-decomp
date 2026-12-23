@@ -742,7 +742,7 @@ class Lanes(unittest.TestCase):
                 self.git("worktree", "add", "-q", "--detach", where, commit)
             subprocess.run(["git", "checkout", "-q", "--detach", "--force", commit], cwd=where, check=True)
         machine.REPO, gate.LOG = self.dir, os.path.join(self.dir, "docs", "refactoring", "replay-log", "win.csv")
-        with mock.patch.multiple(gate, need_replay=lambda: None, run_all=run_all, prepare_worktree=prepare), \
+        with mock.patch.multiple(gate, need_replay=lambda: None, run_all=run_all, by_lines=lambda c: kw.get("lines"), prepare_worktree=prepare), \
                 mock.patch.object(gate.covmap, "load", lambda: {"runs": {"s1_seed1": "x", "s2_seed1": "x"}}), \
                 mock.patch.object(gate.guard, "git", self.quiet), \
                 mock.patch.multiple(gate.identical, Compiler=mock.MagicMock(), check_commits=same), \
@@ -768,6 +768,8 @@ class Lanes(unittest.TestCase):
         self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01"),
                          (0, {"campaign/lap1-01": 0, "campaign/lap2-01": 0}, 1))  # docs conflict, src does not
         self.assertIn("passed", self.results("lap1"))
+        tip = self.git("rev-parse", "campaign/lap1-01")
+        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
 
     def test_bad_commit_is_found_in_its_lane(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
@@ -775,6 +777,9 @@ class Lanes(unittest.TestCase):
         code, left, _ = self.combine("campaign/lap1-01", "campaign/lap2-01")
         self.assertEqual((code, left), (1, {"campaign/lap1-01": 0, "campaign/lap2-01": 3}))
         self.assertIn("`%s` | (a): campaign/lap2-01 | replay | failed" % bad, self.results("lap2").replace("refactor", ""))
+        self.assertIn(" FAILED: undo %s, 2 runs differ" % bad, self.results("lap2"))
+        self.assertNotIn("PASSED", self.results("lap2"))
+        self.assertIn("PASSED", self.results("lap1"))
 
     def test_lanes_that_only_fail_together(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
@@ -793,8 +798,18 @@ class Lanes(unittest.TestCase):
         self.assertEqual((code, played, self.compared.call_args[0][1]), (1, 1, made))
         self.assertIn("`%s` | refactor(a): x | identical code | passed" % made[0], self.results("mac"))
         self.assertIn("refused: f differs", self.results("mac"))
+        self.assertIn(" FAILED: undo %s, f differs" % made[1], self.results("mac"))
+        self.assertNotIn("PASSED", self.results("mac"))  # the runs pass, but a pull request must wait
         self.assertEqual(self.combine(*both)[0], 1)  # still refused, without comparing again
         self.assertFalse(self.compared.called)
+
+    def test_not_identical_but_every_line_replayed(self):
+        self.git("checkout", "-q", "-B", "campaign/mac-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: with the batch\nEvidence: identical code, pending")
+        self.assertEqual(self.combine("campaign/mac-01", differ=[(c, "f differs")], lines="runs execute all its 3 lines")[0], 0)
+        self.assertIn("not identical, but runs execute all its 3 lines | passed", self.results("mac"))
+        self.assertIn(" PASSED: campaign/mac-01", self.results("mac"))
 
     def test_split_lists_of_two_lanes_merge(self):
         from unittest import mock
