@@ -116,6 +116,18 @@ IsPlayingSitAnim(CPed *ped)
 	return false;
 }
 
+static void
+SetRotationAtRightDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	if (vehIsUpsideDown) {
+		ped->m_fRotationDest = -PI + veh->GetForward().Heading();
+	} else if (veh->bIsBus) {
+		ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
+	} else {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -146,13 +158,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		vehIsUpsideDown = true;
 
 	if (m_vehDoor == CAR_DOOR_RF || m_vehDoor == CAR_DOOR_RR) {
-		if (vehIsUpsideDown) {
-			m_fRotationDest = -PI + veh->GetForward().Heading();
-		} else if (veh->bIsBus) {
-			m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
-		} else {
-			m_fRotationDest = veh->GetForward().Heading();
-		}
+		SetRotationAtRightDoor(this, veh, vehIsUpsideDown);
 	} else if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR) {
 		if (vehIsUpsideDown) {
 			m_fRotationDest = veh->GetForward().Heading();
