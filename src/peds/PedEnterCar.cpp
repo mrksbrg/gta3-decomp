@@ -387,6 +387,12 @@ IsAtFrontDoor(CPed *ped)
 	return ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_RF;
 }
 
+static bool
+IsCarWithDoor(CVehicle *veh, eDoors door)
+{
+	return !veh->IsDoorMissing(door) && veh->IsCar();
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -440,7 +446,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		ped->bCancelEnteringCar = false;
 		return;
 	}
-	if (!veh->IsDoorMissing(door) && veh->IsCar()) {
+	if (IsCarWithDoor(veh, door)) {
 		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
 	}
 
