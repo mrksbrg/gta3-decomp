@@ -362,6 +362,17 @@ PlaceOnGroundOrVehicle(CPed *ped)
 		ped->GetMatrix().GetPosition().z = FEET_OFFSET + zForPed;
 }
 
+static void
+AbandonCarAsDriver(CPed *ped, CVehicle *veh)
+{
+	if (veh->pDriver == ped) {
+		if (ped->IsPlayer())
+			veh->SetStatus(STATUS_PLAYER_DISABLED);
+		else
+			veh->SetStatus(STATUS_ABANDONED);
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -595,12 +606,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 			bRenderPedInCar = true;
 
 		SetRadioStation();
-		if (veh->pDriver == this) {
-			if (IsPlayer())
-				veh->SetStatus(STATUS_PLAYER_DISABLED);
-			else
-				veh->SetStatus(STATUS_ABANDONED);
-		}
+		AbandonCarAsDriver(this, veh);
 	}
 }
 
