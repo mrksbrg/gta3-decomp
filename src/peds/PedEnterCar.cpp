@@ -642,6 +642,21 @@ AreFromDifferentServices(CPed *ped, CVehicle *veh)
 		&& (ped->m_nPedType != PEDTYPE_COP || veh->pDriver->m_nPedType != PEDTYPE_COP);
 }
 
+static void
+ClearDriverSeat(CPed *ped, CVehicle *veh, CPed *driver)
+{
+	MakeDriverFleeOrFight(ped, veh, driver);
+	if (AreFromDifferentServices(ped, veh)) {
+		veh->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+		veh->pDriver->Say(SOUND_PED_CAR_JACKED);
+#ifdef VC_PED_PORTS
+		veh->pDriver->SetRadioStation();
+#endif
+	} else {
+		ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
+	}
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -706,16 +721,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 			return;
 		}
 		if (driver != ped && ped->m_vehDoor != CAR_DOOR_LF) {
-			MakeDriverFleeOrFight(ped, veh, driver);
-			if (AreFromDifferentServices(ped, veh)) {
-				veh->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-				veh->pDriver->Say(SOUND_PED_CAR_JACKED);
-#ifdef VC_PED_PORTS
-				veh->pDriver->SetRadioStation();
-#endif
-			} else {
-				ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
-			}
+			ClearDriverSeat(ped, veh, driver);
 		}
 	}
 	if (veh->IsDoorMissing(enterDoor) || isBus) {
