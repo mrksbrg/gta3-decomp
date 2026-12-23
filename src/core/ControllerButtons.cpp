@@ -341,28 +341,34 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnl
 		state.Cross = 255;
 }
 
+static void
+PressWeaponAndTargetButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, type))
+		state.LeftShoulder2 = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, type))
+		state.RightShoulder2 = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(PED_SPRINT, type))
+		state.Cross = 255;
+	
+	if (CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
+	{
+		if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_LEFT, type))
+			state.LeftShoulder2 = 255;
+		if (button == self->GetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_RIGHT, type))
+			state.RightShoulder2 = 255;
+		if (button == self->GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, type))
+			state.LeftShoulder1 = 255;
+	}
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(int32 button, eControllerType type, CControllerState &state)
 {
 	if (button == GetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, type))
 		state.RightShock = 255;
 	if (button == GetControllerKeyAssociatedWithAction(PED_JUMPING, type))
 		state.Square = 255;
-	if (button == GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, type))
-		state.LeftShoulder2 = 255;
-	if (button == GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, type))
-		state.RightShoulder2 = 255;
-	if (button == GetControllerKeyAssociatedWithAction(PED_SPRINT, type))
-		state.Cross = 255;
-	
-	if (CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
-	{
-		if (button == GetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_LEFT, type))
-			state.LeftShoulder2 = 255;
-		if (button == GetControllerKeyAssociatedWithAction(PED_CYCLE_TARGET_RIGHT, type))
-			state.RightShoulder2 = 255;
-		if (button == GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, type))
-			state.LeftShoulder1 = 255;
-	}
+	PressWeaponAndTargetButtons(this, button, state, type);
 }
 
 static void
