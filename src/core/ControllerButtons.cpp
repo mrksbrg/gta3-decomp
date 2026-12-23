@@ -20,21 +20,21 @@
 #ifdef GTA_PC_CONTROLS
 
 static void
-PressGicButton(CPad *pad, int32 button)
+SetGicButton(CPad *pad, int32 button, int16 value)
 {
 	switch (button)
 	{
 	case 4:
-		pad->PCTempJoyState.Square = 255;
+		pad->PCTempJoyState.Square = value;
 		break;
 	case 3:
-		pad->PCTempJoyState.Cross = 255;
+		pad->PCTempJoyState.Cross = value;
 		break;
 	case 2:
-		pad->PCTempJoyState.Circle = 255;
+		pad->PCTempJoyState.Circle = value;
 		break;
 	case 1:
-		pad->PCTempJoyState.Triangle = 255;
+		pad->PCTempJoyState.Triangle = value;
 		break;
 	}
 }
@@ -124,7 +124,7 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 button, i
 			{
 				//GIC USB Joystick, PS2 Gamepad ?
 
-				PressGicButton(pad, button);
+				SetGicButton(pad, button, 255);
 			}
 			else
 			{
@@ -620,21 +620,7 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(int32 button, int
 			{
 				//GIC USB Joystick, PS2 Gamepad ?
 
-				switch (button)
-				{
-				case 4:
-					pad->PCTempJoyState.Square = 0;
-					break;
-				case 3:
-					pad->PCTempJoyState.Cross = 0;
-					break;
-				case 2:
-					pad->PCTempJoyState.Circle = 0;
-					break;
-				case 1:
-					pad->PCTempJoyState.Triangle = 0;
-					break;
-				}
+				SetGicButton(pad, button, 0);
 			}
 			else
 			{
