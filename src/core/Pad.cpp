@@ -2940,21 +2940,27 @@ char *CPad::EditString(char *pStr, int32 nSize)
 	return pStr;
 }
 
-int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
+static void
+EditCharAndFunctionKeys(int32 *pRsKeys)
 {
-	*pRsKeys = rsNULL;
-
 	for ( int32 i = 0; i < 255; i++ )
 	{
-		if ( GetPad(0)->GetCharJustDown(i) )
+		if ( CPad::GetPad(0)->GetCharJustDown(i) )
 			*pRsKeys = i;
 	}
 
 	for ( int32 i = 0; i < 12; i++ )
 	{
-		if ( GetPad(0)->GetFJustDown(i) )
+		if ( CPad::GetPad(0)->GetFJustDown(i) )
 			*pRsKeys = i + rsF1;
 	}
+}
+
+int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
+{
+	*pRsKeys = rsNULL;
+
+	EditCharAndFunctionKeys(pRsKeys);
 
 	if ( GetPad(0)->GetEscapeJustDown() )
 		*pRsKeys = rsESC;
