@@ -242,6 +242,13 @@ ReloadAnimations(bool &reloadIFP)
 	}
 }
 
+static void
+ShowMessage(const char *text)
+{
+	AsciiToUnicode(text, gUString);
+	CMessages::AddMessage(gUString, 1000, 0);
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -321,18 +328,15 @@ CAnimViewer::Update(void)
 			// Triangle in mobile
 			if (pad->GetSquareJustDown()) {
 				reloadIFP = true;
-				AsciiToUnicode("IFP reloaded", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("IFP reloaded");
 
 			} else if (pad->GetCrossJustDown()) {
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
-				AsciiToUnicode("Animation restarted", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("Animation restarted");
 
 			} else if (pad->GetCircleJustDown()) {
 				PlayAnimation(pTarget->GetClump(), animGroup, ANIM_STD_IDLE);
-				AsciiToUnicode("Idle animation playing", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("Idle animation playing");
 
 			} else if (pad->GetDPadUpJustDown()) {
 				animId--;
@@ -342,23 +346,20 @@ CAnimViewer::Update(void)
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
 
 				sprintf(gString, "Current anim: %d", animId);
-				AsciiToUnicode(gString, gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage(gString);
 
 			} else if (pad->GetDPadDownJustDown()) {
 				animId = (animId == (ANIM_STD_NUM - 1) ? 0 : animId + 1);
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
 
 				sprintf(gString, "Current anim: %d", animId);
-				AsciiToUnicode(gString, gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage(gString);
 
 			} else if (pad->GetStartJustDown()) {
 
 			} else if (pad->GetLeftShoulder1JustDown()) {
 				nextModelId = FirstCarModelId(modelId);
-				AsciiToUnicode("Switched to vehicles", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("Switched to vehicles");
 				// Originally it was GetPad(1)->LeftShoulder2
 			} else if (pad->NewState.Triangle) {
 #ifdef PED_SKIN
@@ -375,13 +376,11 @@ CAnimViewer::Update(void)
 
 			if (pad->GetLeftShoulder1JustDown()) {
 				nextModelId = LastPedModelId(modelId);
-				AsciiToUnicode("Switched to peds", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("Switched to peds");
 				// Start in mobile
 			} else if (pad->GetSquareJustDown()) {
 				CVehicleModelInfo::LoadVehicleColours();
-				AsciiToUnicode("Carcols.dat reloaded", gUString);
-				CMessages::AddMessage(gUString, 1000, 0);
+				ShowMessage("Carcols.dat reloaded");
 			}
 		}
 	}
@@ -390,15 +389,13 @@ CAnimViewer::Update(void)
 		nextModelId = NextModelId(modelId, -1);
 
 		sprintf(gString, "Current model ID: %d", nextModelId);
-		AsciiToUnicode(gString, gUString);
-		CMessages::AddMessage(gUString, 1000, 0);
+		ShowMessage(gString);
 
 	} else if (pad->GetDPadRightJustDown()) {
 		nextModelId = NextModelId(modelId, 1);
 
 		sprintf(gString, "Current model ID: %d", nextModelId);
-		AsciiToUnicode(gString, gUString);
-		CMessages::AddMessage(gUString, 1000, 0);
+		ShowMessage(gString);
 	}
 	// There were extra codes here to let us change model id by 50, but xbox CPad struct is different, so I couldn't port.
 
