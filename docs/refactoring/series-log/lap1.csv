@@ -1,3 +1,4 @@
 id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
 lap1-001,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 14:20,591216a419,4.12,16,2026-12-23 14:23,b76b710942,4.86,kept
 lap1-002,src/core/CamCar.cpp,function CCam::WorkOutCamHeight,2026-12-23 14:51,aa85d82b89,4.66,6,2026-12-23 14:52,76a0c7187a,5.21,kept
+lap1-003,src/core/CamCar.cpp,function CCam::RotCamIfInFrontCar,2026-12-23 14:52,7e0a13b85f,5.21,,,,,open
