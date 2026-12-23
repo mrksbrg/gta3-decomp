@@ -25,3 +25,6 @@ src/collision/CollisionLoad.cpp,src/collision/Collision.cpp,d9e2b39fdf
 src/collision/CollisionTest.cpp,src/collision/Collision.cpp,d9e2b39fdf
 src/renderer/HudAfterFade.cpp,src/renderer/Hud.cpp,9cc3f28ee2
 src/renderer/HudMessages.cpp,src/renderer/Hud.cpp,9cc3f28ee2
+src/peds/PopulationAdd.cpp,src/peds/Population.cpp,d437f19749
+src/peds/PopulationObjects.cpp,src/peds/Population.cpp,d437f19749
+src/peds/PopulationZones.cpp,src/peds/Population.cpp,d437f19749
