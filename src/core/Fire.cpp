@@ -154,22 +154,23 @@ CFire::ReportThisFire(void)
 void
 CFire::Extinguish(void)
 {
-	if (m_bIsOngoing) {
-		if (!m_bIsScriptFire)
-			gFireManager.m_nTotalFires--;
+	if (!m_bIsOngoing)
+		return;
 
-		m_nExtinguishTime = 0;
-		m_bIsOngoing = false;
+	if (!m_bIsScriptFire)
+		gFireManager.m_nTotalFires--;
 
-		if (m_pEntity) {
-			if (m_pEntity->IsPed()) {
-				((CPed *)m_pEntity)->RestorePreviousState();
-				((CPed *)m_pEntity)->m_pFire = nil;
-			} else if (m_pEntity->IsVehicle()) {
-				((CVehicle *)m_pEntity)->m_pCarFire = nil;
-			}
-			m_pEntity = nil;
+	m_nExtinguishTime = 0;
+	m_bIsOngoing = false;
+
+	if (m_pEntity) {
+		if (m_pEntity->IsPed()) {
+			((CPed *)m_pEntity)->RestorePreviousState();
+			((CPed *)m_pEntity)->m_pFire = nil;
+		} else if (m_pEntity->IsVehicle()) {
+			((CVehicle *)m_pEntity)->m_pCarFire = nil;
 		}
+		m_pEntity = nil;
 	}
 }
 
