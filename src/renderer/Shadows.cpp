@@ -388,6 +388,27 @@ CastAndMarkStoredShadow(int32 j)
 	CShadows::asShadowsStored[j].m_nFlags.bRendered = true;
 }
 
+static void
+RenderStoredShadowsLike(int32 i)
+{
+	CShadows::SetRenderModeForShadowType(CShadows::asShadowsStored[i].m_ShadowType);
+
+	ASSERT(CShadows::asShadowsStored[i].m_pTexture != NULL);
+
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(CShadows::asShadowsStored[i].m_pTexture));
+
+	for ( int32 j = i; j < CShadows::ShadowsStoredToBeRendered; j++ )
+	{
+		if ( CShadows::asShadowsStored[i].m_ShadowType   == CShadows::asShadowsStored[j].m_ShadowType
+			&& CShadows::asShadowsStored[i].m_pTexture == CShadows::asShadowsStored[j].m_pTexture )
+		{
+			CastAndMarkStoredShadow(j);
+		}
+	}
+
+	RenderBuffer::RenderStuffInBuffer();
+}
+
 void
 CShadows::RenderStoredShadows(void)
 {
@@ -407,22 +428,7 @@ CShadows::RenderStoredShadows(void)
 		if ( asShadowsStored[i].m_nFlags.bRendered )
 			continue;
 
-		SetRenderModeForShadowType(asShadowsStored[i].m_ShadowType);
-
-		ASSERT(asShadowsStored[i].m_pTexture != NULL);
-
-		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(asShadowsStored[i].m_pTexture));
-
-		for ( int32 j = i; j < ShadowsStoredToBeRendered; j++ )
-		{
-			if ( asShadowsStored[i].m_ShadowType   == asShadowsStored[j].m_ShadowType
-				&& asShadowsStored[i].m_pTexture == asShadowsStored[j].m_pTexture )
-			{
-				CastAndMarkStoredShadow(j);
-			}
-		}
-
-		RenderBuffer::RenderStuffInBuffer();
+		RenderStoredShadowsLike(i);
 
 	}
 
