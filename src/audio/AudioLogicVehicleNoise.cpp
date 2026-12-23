@@ -510,11 +510,22 @@ HasDoorHitItsLimit(int8 doorState)
 	return doorState == DOORST_OPEN || doorState == DOORST_CLOSED;
 }
 
+static float
+FindDoorHitVelocity(CAutomobile *automobile, uint8 door)
+{
+	if (!(automobile->Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING))
+		return 0.0f;
+
+	if (!(HasDoorHitItsLimit(automobile->Doors[door].m_nDoorState)))
+		return 0.0f;
+
+	return Min(0.3f, Abs(automobile->Doors[door].m_fAngVel));
+}
+
 bool8
 cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	int8 doorState;
 	uint8 Vol;
 	float velocity;
 
@@ -524,14 +535,7 @@ cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 	automobile = (CAutomobile *)params.m_pVehicle;
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 	for (uint8 i = 0; i < ARRAY_SIZE(automobile->Doors); i++) {
-		if (!(automobile->Damage.GetDoorStatus(i) == DOOR_STATUS_SWINGING))
-			continue;
-
-		doorState = automobile->Doors[i].m_nDoorState;
-		if (!(HasDoorHitItsLimit(doorState)))
-			continue;
-
-		velocity = Min(0.3f, Abs(automobile->Doors[i].m_fAngVel));
+		velocity = FindDoorHitVelocity(automobile, i);
 		if (!(velocity > 0.0035f))
 			continue;
 
