@@ -272,6 +272,15 @@ AddDoorOffset(CAutomobile *car, uint32 component, CVector *doorOffset, CVector &
 	}
 }
 
+static void
+RaiseForUpsideDownCar(CAutomobile *car, CVector &seatPos, CVector &doorPos)
+{
+	if(car->GetUp().z < 0.0f){
+		seatPos.z += 0.5f;
+		doorPos.z += 0.5f;
+	}
+}
+
 bool
 CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 {
@@ -286,10 +295,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	CVector doorPos = CPed::GetPositionToOpenCarDoor(this, component);
 	AddDoorOffset(this, component, doorOffset, doorPos);
 
-	if(GetUp().z < 0.0f){
-		seatPos.z += 0.5f;
-		doorPos.z += 0.5f;
-	}
+	RaiseForUpsideDownCar(this, seatPos, doorPos);
 
 	CVector dist = doorPos - seatPos;
 
