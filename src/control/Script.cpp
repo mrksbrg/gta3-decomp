@@ -831,35 +831,6 @@ int8 CRunningScript::ProcessOneCommand()
 	return retval;
 }
 
-static void
-PassArgumentToNewScript(CRunningScript *runningScript, int8 type, CRunningScript *pNew, int i)
-{
-	float tmp;
-	switch (type) {
-	case ARGUMENT_INT32:
-		pNew->m_anLocalVariables[i] = CTheScripts::Read4BytesFromScript(&runningScript->m_nIp);
-		break;
-	case ARGUMENT_GLOBALVAR:
-		pNew->m_anLocalVariables[i] = *(int32*)&CTheScripts::ScriptSpace[(uint16)CTheScripts::Read2BytesFromScript(&runningScript->m_nIp)];
-		break;
-	case ARGUMENT_LOCALVAR:
-		pNew->m_anLocalVariables[i] = runningScript->m_anLocalVariables[CTheScripts::Read2BytesFromScript(&runningScript->m_nIp)];
-		break;
-	case ARGUMENT_INT8:
-		pNew->m_anLocalVariables[i] = CTheScripts::Read1ByteFromScript(&runningScript->m_nIp);
-		break;
-	case ARGUMENT_INT16:
-		pNew->m_anLocalVariables[i] = CTheScripts::Read2BytesFromScript(&runningScript->m_nIp);
-		break;
-	case ARGUMENT_FLOAT:
-		tmp = CTheScripts::ReadFloatFromScript(&runningScript->m_nIp);
-		pNew->m_anLocalVariables[i] = *(int32*)&tmp;
-		break;
-	default:
-		break;
-	}
-}
-
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -1370,8 +1341,31 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		script_assert(ScriptParams[0] >= 0);
 		CRunningScript* pNew = CTheScripts::StartNewScript(ScriptParams[0]);
 		int8 type = CTheScripts::Read1ByteFromScript(&m_nIp);
+		float tmp;
 		for (int i = 0; type != ARGUMENT_END; type = CTheScripts::Read1ByteFromScript(&m_nIp), i++) {
-			PassArgumentToNewScript(this, type, pNew, i);
+			switch (type) {
+			case ARGUMENT_INT32:
+				pNew->m_anLocalVariables[i] = CTheScripts::Read4BytesFromScript(&m_nIp);
+				break;
+			case ARGUMENT_GLOBALVAR:
+				pNew->m_anLocalVariables[i] = *(int32*)&CTheScripts::ScriptSpace[(uint16)CTheScripts::Read2BytesFromScript(&m_nIp)];
+				break;
+			case ARGUMENT_LOCALVAR:
+				pNew->m_anLocalVariables[i] = m_anLocalVariables[CTheScripts::Read2BytesFromScript(&m_nIp)];
+				break;
+			case ARGUMENT_INT8:
+				pNew->m_anLocalVariables[i] = CTheScripts::Read1ByteFromScript(&m_nIp);
+				break;
+			case ARGUMENT_INT16:
+				pNew->m_anLocalVariables[i] = CTheScripts::Read2BytesFromScript(&m_nIp);
+				break;
+			case ARGUMENT_FLOAT:
+				tmp = CTheScripts::ReadFloatFromScript(&m_nIp);
+				pNew->m_anLocalVariables[i] = *(int32*)&tmp;
+				break;
+			default:
+				break;
+			}
 		}
 		return 0;
 	}
