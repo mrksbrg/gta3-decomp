@@ -450,6 +450,15 @@ TurnRadioOff(cMusicManager *manager, bool8 bRadioOff)
 }
 
 static void
+GoToPositionOfScript(cMusicManager *manager)
+{
+	if (manager->m_nRadioPosition != -1) {
+		manager->m_aTracks[manager->m_nNextTrack].m_nPosition = manager->m_nRadioPosition;
+		manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+}
+
+static void
 ChooseFirstStation(cMusicManager *manager)
 {
 	if (manager->UsesPoliceRadio(FindPlayerVehicle())) {
@@ -461,10 +470,7 @@ ChooseFirstStation(cMusicManager *manager)
 			SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
 			SampleManager.StopStreamedFile();
 		}
-		if (manager->m_nRadioPosition != -1) {
-			manager->m_aTracks[manager->m_nNextTrack].m_nPosition = manager->m_nRadioPosition;
-			manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-		}
+		GoToPositionOfScript(manager);
 	}
 }
 
