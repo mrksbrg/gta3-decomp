@@ -114,6 +114,15 @@ HasHitAnything(int numCollisions, int numWheelCollisions)
 	return numCollisions > 0 || numWheelCollisions > 0;
 }
 
+static void
+RestoreSpringRatios(CAutomobile *car, float *prevRatios)
+{
+	int i;
+
+	for(i = 0; i < 4; i++)
+		car->m_aSuspensionSpringRatio[i] = prevRatios[i];
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -143,8 +152,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 
 	if(ShouldSkipWheelCollision(this, ent)){
 		// don't do line collision
-		for(i = 0; i < 4; i++)
-			m_aSuspensionSpringRatio[i] = prevRatios[i];
+		RestoreSpringRatios(this, prevRatios);
 	}else{
 		numWheelCollisions = ProcessWheelCollisions(this, ent, prevRatios);
 	}
