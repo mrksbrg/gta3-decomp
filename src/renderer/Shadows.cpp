@@ -1518,13 +1518,19 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 	}
 }
 
+static bool
+IsStaticShadowUnused(int32 i)
+{
+	return CShadows::aStaticShadows[i].m_pPolyBunch != NULL && !CShadows::aStaticShadows[i].m_bJustCreated
+	       && (!CShadows::aStaticShadows[i].m_bTemp || CTimer::GetTimeInMilliseconds() > CShadows::aStaticShadows[i].m_nTimeCreated + 5000);
+}
+
 void
 CShadows::UpdateStaticShadows(void)
 {
 	for ( int32 i = 0; i < MAX_STATICSHADOWS; i++ )
 	{
-		if ( aStaticShadows[i].m_pPolyBunch != NULL && !aStaticShadows[i].m_bJustCreated
-			&& (!aStaticShadows[i].m_bTemp || CTimer::GetTimeInMilliseconds() > aStaticShadows[i].m_nTimeCreated + 5000) )
+		if ( IsStaticShadowUnused(i) )
 		{
 			aStaticShadows[i].Free();
 		}
