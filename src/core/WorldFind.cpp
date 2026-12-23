@@ -25,6 +25,13 @@
 
 CColPoint gaTempSphereColPoints[MAX_COLLISION_POINTS];
 
+static void
+AddFoundEntity(CEntity **entities, int16 *count, CEntity *entity)
+{
+	if(entities) entities[*count] = entity;
+	++*count;
+}
+
 void
 CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, float radius, bool ignoreZ, int16 *numObjects,
                                      int16 lastObject, CEntity **objects)
@@ -44,8 +51,7 @@ CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, floa
 				objDistSqr = diff.MagnitudeSqr();
 
 			if(objDistSqr < radiusSqr && *numObjects < lastObject) {
-				if(objects) { objects[*numObjects] = object; }
-				(*numObjects)++;
+				AddFoundEntity(objects, numObjects, object);
 			}
 		}
 	}
@@ -495,8 +501,7 @@ CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &vec
 			   fRadius + entityPos.y >= vecStartPos.y && entityPos.y - fRadius <= vecEndPos.y &&
 			   fRadius + entityPos.z >= vecStartPos.z && entityPos.z - fRadius <= vecEndPos.z &&
 			   *nIntersecting < maxEntitiesToFind) {
-				if(aEntities) aEntities[*nIntersecting] = pEntity;
-				++*nIntersecting;
+				AddFoundEntity(aEntities, nIntersecting, pEntity);
 			}
 		}
 	}
@@ -577,8 +582,7 @@ CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList &list, cons
 			sphere.radius = pEntity->GetBoundRadius();
 			sphere.center = Multiply3x3(vecDistance, matrix);
 			if(CCollision::TestSphereBox(sphere, boundingBox) && *nEntitiesFound < maxEntitiesToFind) {
-				if(aEntities) aEntities[*nEntitiesFound] = pEntity;
-				++*nEntitiesFound;
+				AddFoundEntity(aEntities, nEntitiesFound, pEntity);
 			}
 		}
 	}
@@ -649,8 +653,7 @@ CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVec
 			   entityPos.x - fRadius <= vecEndPos.x && fRadius + entityPos.y >= vecStartPos.y &&
 			   entityPos.y - fRadius <= vecEndPos.y && fRadius + entityPos.z >= vecStartPos.z &&
 			   entityPos.z - fRadius <= vecEndPos.z && *nIntersecting < maxEntitiesToFind) {
-				if(aEntities) aEntities[*nIntersecting] = pEntity;
-				++*nIntersecting;
+				AddFoundEntity(aEntities, nIntersecting, pEntity);
 			}
 		}
 	}

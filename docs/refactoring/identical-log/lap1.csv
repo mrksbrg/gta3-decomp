@@ -470,3 +470,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,InitialiseLanguage,src/skel/win/winSystem.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,InitialiseLanguage,src/skel/win/winSystem.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,_InputTranslateKey,src/skel/win/winInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CWorld::FindObjectsInRangeSectorList,src/core/WorldFind.cpp,identical,19.44.35230,d06a7ceb3560,
