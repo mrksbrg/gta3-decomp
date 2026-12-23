@@ -138,6 +138,15 @@ bool CGarage::RestoreCarsForThisHideout(CStoredCar* aCars)
 	return true;
 }
 
+static void
+DeleteWreckedCar(CVehicle *pVehicle)
+{
+	if (pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->GetUp().z < 0.5f) {
+		CWorld::Remove(pVehicle);
+		delete pVehicle;
+	}
+}
+
 void CGarage::TidyUpGarage()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -150,10 +159,7 @@ void CGarage::TidyUpGarage()
 		if (!pVehicle || !pVehicle->IsCar())
 			continue;
 		if (IsVehicleInside(this, pVehicle)) {
-			if (pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->GetUp().z < 0.5f) {
-				CWorld::Remove(pVehicle);
-				delete pVehicle;
-			}
+			DeleteWreckedCar(pVehicle);
 		}
 	}
 }
