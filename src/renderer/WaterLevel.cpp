@@ -635,6 +635,23 @@ SectorRadius(float fSize)
 	return Sqrt(Pow(fSize, 2) + Pow(fSize, 2));
 }
 
+static void
+RenderSmallSector(const CVector2D &camPos, float fSmallX, float fSmallY, float fZ, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
+{
+	CVector2D vecSmallSectorCentre
+	(
+		fSmallX + SMALL_SECTOR_SIZE/2,
+		fSmallY + SMALL_SECTOR_SIZE/2
+	);
+
+	float fSmallSectorDistToCamSqr = (camPos - vecSmallSectorCentre).MagnitudeSqr();
+
+	if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
+		CWaterLevel::RenderOneWavySector(fSmallX, fSmallY, fZ, color);
+	else
+		CWaterLevel::RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -805,19 +822,8 @@ CWaterLevel::RenderWater()
 														float fSmallX = fLargeX;
 														float fSmallY = fLargeY;
 														
-														CVector2D vecSmallSectorCentre
-														(
-															fSmallX + SMALL_SECTOR_SIZE/2,
-															fSmallY + SMALL_SECTOR_SIZE/2
-														);
-														
-														float fSmallSectorDistToCamSqr = (camPos - vecSmallSectorCentre).MagnitudeSqr();
 														fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+0][2*y2+0] ];
-														
-														if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
-															RenderOneWavySector(fSmallX, fSmallY, fZ, color);
-														else
-															RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
+														RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
 													}
 													
 													// SE
@@ -826,19 +832,8 @@ CWaterLevel::RenderWater()
 														float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
 														float fSmallY = fLargeY;
 														
-														CVector2D vecSmallSectorCentre
-														(
-															fSmallX + SMALL_SECTOR_SIZE/2,
-															fSmallY + SMALL_SECTOR_SIZE/2
-														);
-														
-														float fSmallSectorDistToCamSqr = (camPos - vecSmallSectorCentre).MagnitudeSqr();
 														fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+1][2*y2+0] ];
-														
-														if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
-															RenderOneWavySector(fSmallX, fSmallY, fZ, color);
-														else
-															RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
+														RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
 													}
 													
 													// WN
@@ -847,19 +842,8 @@ CWaterLevel::RenderWater()
 														float fSmallX = fLargeX;
 														float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
 														
-														CVector2D vecSmallSectorCentre
-														(
-															fSmallX + SMALL_SECTOR_SIZE/2,
-															fSmallY + SMALL_SECTOR_SIZE/2
-														);
-														
-														float fSmallSectorDistToCamSqr = (camPos - vecSmallSectorCentre).MagnitudeSqr();
 														fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+0][2*y2+1] ];
-														
-														if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
-															RenderOneWavySector(fSmallX, fSmallY, fZ, color);
-														else
-															RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
+														RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
 													}
 													
 													//NE
@@ -868,19 +852,8 @@ CWaterLevel::RenderWater()
 														float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
 														float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
 														
-														CVector2D vecSmallSectorCentre
-														(
-															fSmallX + SMALL_SECTOR_SIZE/2,
-															fSmallY + SMALL_SECTOR_SIZE/2
-														);
-														
-														float fSmallSectorDistToCamSqr = (camPos - vecSmallSectorCentre).MagnitudeSqr();
 														fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+1][2*y2+1] ];
-														
-														if ( fSmallSectorDistToCamSqr < fWavySectorMaxRenderDistSqr )
-															RenderOneWavySector(fSmallX, fSmallY, fZ, color);
-														else
-															RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
+														RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
 													}
 												}
 												else
