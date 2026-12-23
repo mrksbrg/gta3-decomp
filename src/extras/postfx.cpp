@@ -401,6 +401,18 @@ RenderOverlay(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur,
 	}
 }
 
+static void
+KeepPictureForNextFrame(RwCamera *cam, int32 type)
+{
+	if(CPostFX::NeedFrontBuffer(type)){
+		RwRasterPushContext(CPostFX::pFrontBuffer);
+		RwRasterRenderFast(RwCameraGetRaster(cam), 0, 0);
+		RwRasterPopContext();
+		CPostFX::bJustInitialised = false;
+	}else
+		CPostFX::bJustInitialised = true;
+}
+
 void
 CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
 {
@@ -468,13 +480,7 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
-	if(NeedFrontBuffer(type)){
-		RwRasterPushContext(pFrontBuffer);
-		RwRasterRenderFast(RwCameraGetRaster(cam), 0, 0);
-		RwRasterPopContext();
-		bJustInitialised = false;
-	}else
-		bJustInitialised = true;
+	KeepPictureForNextFrame(cam, type);
 
 	POP_RENDERGROUP();
 }
