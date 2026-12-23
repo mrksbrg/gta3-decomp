@@ -383,16 +383,6 @@ FindSpeedMultiplierInTraffic(CVehicle *pVehicle)
 }
 
 static float
-StopForLight(CVehicle *pVehicle, float speedStyleMultiplier)
-{
-	if (CTrafficLights::ShouldCarStopForLight(pVehicle, false)){
-		CCarAI::CarHasReasonToStop(pVehicle);
-		speedStyleMultiplier = 0.0f;
-	}
-	return speedStyleMultiplier;
-}
-
-static float
 FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 {
 	float speedStyleMultiplier;
@@ -400,7 +390,10 @@ FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
 	case DRIVINGSTYLE_STOP_FOR_CARS:
 	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
-		speedStyleMultiplier = StopForLight(pVehicle, speedStyleMultiplier);
+		if (CTrafficLights::ShouldCarStopForLight(pVehicle, false)){
+			CCarAI::CarHasReasonToStop(pVehicle);
+			speedStyleMultiplier = 0.0f;
+		}
 		break;
 	default:
 		break;
