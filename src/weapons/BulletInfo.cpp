@@ -159,6 +159,12 @@ IsHitByPlayer(CEntity *pSource, CEntity *pHitEntity)
 	return pSource && IsPedOrVehicle(pHitEntity);
 }
 
+static bool
+CanHurt(CPed *pPed, CEntity *pSource)
+{
+	return !pPed->DyingOrDead() && pPed != pSource;
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -191,7 +197,7 @@ void CBulletInfo::Update(void)
 				CStats::InstantHitsHitByPlayer++;
 			if (pHitEntity->IsPed()) {
 				CPed* pPed = (CPed*)pHitEntity;
-				if (!pPed->DyingOrDead() && pPed != pBullet->m_pSource) {
+				if (CanHurt(pPed, pBullet->m_pSource)) {
 					if (pPed->DoesLOSBulletHitPed(point)) {
 						PlayHitByGunAnim(pPed);
 						pPed->InflictDamage(pBullet->m_pSource, pBullet->m_eWeaponType, pBullet->m_nDamage, (ePedPieceTypes)point.pieceB, pPed->GetLocalDirection(pPed->GetPosition() - point.point));
