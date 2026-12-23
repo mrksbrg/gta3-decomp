@@ -71,16 +71,6 @@ CClumpModelInfo::SetAtomicRendererCB(RpAtomic *atomic, void *data)
 	return atomic;
 }
 
-#ifdef PED_SKIN
-static void
-SetHeadRendererOnUnskinnedBody(RpClump *clump)
-{
-	CPedModelInfo *body = (CPedModelInfo*)CModelInfo::GetModelInfo(MI_PLAYER);
-	if(!(body->m_clump && IsClumpSkinned(body->m_clump)))
-		RpClumpForAllAtomics(clump, CClumpModelInfo::SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderPlayerCB);
-}
-#endif
-
 void
 CClumpModelInfo::SetClump(RpClump *clump)
 {
@@ -125,7 +115,9 @@ CClumpModelInfo::SetClump(RpClump *clump)
 	if(strcmp(GetModelName(), "playerh") == 0){
 		// playerh is incompatible with the xbox player skin
 		// so check if player model is skinned and only apply skin to head if it isn't
-		SetHeadRendererOnUnskinnedBody(clump);
+		CPedModelInfo *body = (CPedModelInfo*)CModelInfo::GetModelInfo(MI_PLAYER);
+		if(!(body->m_clump && IsClumpSkinned(body->m_clump)))
+			RpClumpForAllAtomics(clump, SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderPlayerCB);
 	}
 #else
 #ifdef GTA_PC
