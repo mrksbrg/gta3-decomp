@@ -121,6 +121,16 @@ CStreamingInfo::RemoveFromList(void)
 	m_prev = nil;
 }
 
+static void
+RememberIslandLOD(CBuilding *building)
+{
+	if(building->GetModelIndex() == islandLODindust) pIslandLODindustEntity = building;
+	if(building->GetModelIndex() == islandLODcomInd) pIslandLODcomIndEntity = building;
+	if(building->GetModelIndex() == islandLODcomSub) pIslandLODcomSubEntity = building;
+	if(building->GetModelIndex() == islandLODsubInd) pIslandLODsubIndEntity = building;
+	if(building->GetModelIndex() == islandLODsubCom) pIslandLODsubComEntity = building;
+}
+
 void
 CStreaming::Init2(void)
 {
@@ -252,11 +262,7 @@ CStreaming::Init2(void)
 		CBuilding *building = CPools::GetBuildingPool()->GetSlot(i);
 		if(building == nil)
 			continue;
-		if(building->GetModelIndex() == islandLODindust) pIslandLODindustEntity = building;
-		if(building->GetModelIndex() == islandLODcomInd) pIslandLODcomIndEntity = building;
-		if(building->GetModelIndex() == islandLODcomSub) pIslandLODcomSubEntity = building;
-		if(building->GetModelIndex() == islandLODsubInd) pIslandLODsubIndEntity = building;
-		if(building->GetModelIndex() == islandLODsubCom) pIslandLODsubComEntity = building;
+		RememberIslandLOD(building);
 	}
 }
 
