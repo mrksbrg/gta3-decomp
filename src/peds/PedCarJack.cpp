@@ -334,17 +334,11 @@ TakeCarBackOrFlee(CPed *ped, CVehicle *veh)
 	ped->Say(SOUND_PED_FLEE_RUN);
 }
 
-static bool
-WantsToFightBack(CPed *ped)
-{
-	return ped->m_pedInObjective && CGeneral::GetRandomNumber() & 1;
-}
-
 static void
 StandUpToCarJacker(CPed *ped, CVehicle *veh)
 {
 	ped->bGonnaKillTheCarJacker = false;
-	if (WantsToFightBack(ped)) {
+	if (ped->m_pedInObjective && CGeneral::GetRandomNumber() & 1) {
 		if (ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT)
 			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pedInObjective);
 
