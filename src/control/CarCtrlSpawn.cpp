@@ -348,6 +348,16 @@ TurnOnIceCreamMusic(CAutomobile *pVehicle)
 		pVehicle->m_bSirenOrAlarm = true;
 }
 
+static void
+AddCarWithOccupants(CAutomobile *pVehicle, int carClass)
+{
+	CWorld::Add(pVehicle);
+	if (carClass == CCarCtrl::COPS)
+		CCarAI::AddPoliceCarOccupants(pVehicle);
+	else
+		pVehicle->SetUpDriver();
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -603,11 +613,7 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	}
 	pVehicleModel->AvoidSameVehicleColour(&pVehicle->m_currentColour1, &pVehicle->m_currentColour2);
-	CWorld::Add(pVehicle);
-	if (carClass == COPS)
-		CCarAI::AddPoliceCarOccupants(pVehicle);
-	else
-		pVehicle->SetUpDriver();
+	AddCarWithOccupants(pVehicle, carClass);
 	if ((CGeneral::GetRandomNumber() & 0x3F) == 0){ /* 1/64 probability */
 		pVehicle->SetStatus(STATUS_PHYSICS);
 		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
