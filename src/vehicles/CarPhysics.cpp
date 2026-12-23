@@ -32,6 +32,25 @@ IsImmovable(CEntity *ent)
 	       ent->IsObject() && ((CPhysical*)ent)->bInfiniteMass;
 }
 
+static void
+HitBodyCast(CAutomobile *car, CPhysical *phys)
+{
+	// damage body cast
+	float speed = car->m_vecMoveSpeed.MagnitudeSqr();
+	if(speed > 0.1f){
+		CObject::nBodyCastHealth -= 0.1f*car->m_fMass*speed;
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_PED_BODYCAST_HIT, 0.0f);
+	}
+
+	// move body cast
+	if(phys->GetIsStatic()){
+		phys->SetIsStatic(false);
+		phys->m_nStaticFrames = 0;
+		phys->ApplyMoveForce(car->m_vecMoveSpeed / Sqrt(speed));
+		phys->AddToMovingList();
+	}
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -79,20 +98,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 				m_aGroundOffset[i] = m_aWheelColPoints[i].point - phys->GetPosition();
 
 				if(phys->GetModelIndex() == MI_BODYCAST && GetStatus() == STATUS_PLAYER){
-					// damage body cast
-					float speed = m_vecMoveSpeed.MagnitudeSqr();
-					if(speed > 0.1f){
-						CObject::nBodyCastHealth -= 0.1f*m_fMass*speed;
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_PED_BODYCAST_HIT, 0.0f);
-					}
-
-					// move body cast
-					if(phys->GetIsStatic()){
-						phys->SetIsStatic(false);
-						phys->m_nStaticFrames = 0;
-						phys->ApplyMoveForce(m_vecMoveSpeed / Sqrt(speed));
-						phys->AddToMovingList();
-					}
+					HitBodyCast(this, phys);
 				}
 			}
 
