@@ -301,6 +301,17 @@ CloseBusDoor(CAutomobile *car, int32 component, eDoors door)
 	}
 }
 
+static void
+FinishClosingBusDoors(CAutomobile *car)
+{
+	if(!car->IsDoorMissing(DOOR_FRONT_LEFT) && (car->m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0)
+		car->OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
+	if(!car->IsDoorMissing(DOOR_FRONT_RIGHT) && (car->m_nGettingInFlags & CAR_DOOR_FLAG_RF) == 0)
+		car->OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
+	car->m_nBusDoorTimerStart = 0;
+	car->m_nBusDoorTimerEnd = 0;
+}
+
 void
 CAutomobile::ProcessAutoBusDoors(void)
 {
@@ -318,12 +329,7 @@ CAutomobile::ProcessAutoBusDoors(void)
 	}else{
 		// ended
 		if(m_nBusDoorTimerStart){
-			if(!IsDoorMissing(DOOR_FRONT_LEFT) && (m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0)
-				OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
-			if(!IsDoorMissing(DOOR_FRONT_RIGHT) && (m_nGettingInFlags & CAR_DOOR_FLAG_RF) == 0)
-				OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
-			m_nBusDoorTimerStart = 0;
-			m_nBusDoorTimerEnd = 0;
+			FinishClosingBusDoors(this);
 		}
 	}
 }
