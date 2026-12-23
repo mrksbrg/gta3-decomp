@@ -4,6 +4,13 @@
 #include "ModelInfo.h"
 #include "General.h"
 
+static bool
+IsTimeModelNamed(CBaseModelInfo *mi, const char *name)
+{
+	return mi && mi->GetModelType() == MITYPE_TIME &&
+		!CGeneral::faststrncmp(name, mi->GetModelName(), MAX_MODEL_NAME);
+}
+
 CTimeModelInfo*
 CTimeModelInfo::FindOtherTimeModel(void)
 {
@@ -23,8 +30,7 @@ CTimeModelInfo::FindOtherTimeModel(void)
 
 	for(i = 0; i < MODELINFOSIZE; i++){
 		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
-		if (mi && mi->GetModelType() == MITYPE_TIME &&
-		   !CGeneral::faststrncmp(name, mi->GetModelName(), MAX_MODEL_NAME)){
+		if (IsTimeModelNamed(mi, name)){
 			m_otherTimeModelID = i;
 			return (CTimeModelInfo*)mi;
 		}
