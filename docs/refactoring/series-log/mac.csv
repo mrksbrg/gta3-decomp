@@ -29,4 +29,4 @@ mac-027,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessVehicleOn
 mac-028,src/audio/AudioLogicVehicle.cpp,function ProcessFullSizeCar,2026-12-23 20:38,ef706eeaaf,4.73,2,2026-12-23 20:38,f5bf26edba,4.8,kept
 mac-029,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,2026-12-23 20:48,93f17f4b9a,5.96,2,2026-12-23 20:48,4d7fd351e9,6.01,kept
 mac-030,src/skel/events.cpp,function ReleasePadTwoKeys,2026-12-23 20:49,4791cc7855,5.3,4,2026-12-23 20:49,f85de78a18,5.71,kept
-mac-031,src/control/Script.cpp,smell nested and complex functions,2026-12-23 22:11,baf56a3b09,2.77,,,,,open
+mac-031,src/control/Script.cpp,smell nested and complex functions,2026-12-23 22:11,baf56a3b09,2.77,2,2026-12-23 22:11,ec355a6c5f,2.8,kept
