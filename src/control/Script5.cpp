@@ -374,6 +374,22 @@ void CRunningScript::Load(uint8*& buf)
 }
 
 static void
+RemoveOccupants(CVehicle *pVehicle)
+{
+	if (pVehicle->pDriver) {
+		CPopulation::RemovePed(pVehicle->pDriver);
+		pVehicle->pDriver = nil;
+	}
+	for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
+		if (pVehicle->pPassengers[i]) {
+			CPopulation::RemovePed(pVehicle->pPassengers[i]);
+			pVehicle->pPassengers[i] = 0;
+			pVehicle->m_nNumPassengers--;
+		}
+	}
+}
+
+static void
 DeleteEntityInTheWay(CEntity *pFound)
 {
 	switch (pFound->GetType()) {
@@ -383,17 +399,7 @@ DeleteEntityInTheWay(CEntity *pFound)
 		CVehicle* pVehicle = (CVehicle*)pFound;
 		if (pVehicle->bIsLocked || !pVehicle->CanBeDeleted())
 			break;
-		if (pVehicle->pDriver) {
-			CPopulation::RemovePed(pVehicle->pDriver);
-			pVehicle->pDriver = nil;
-		}
-		for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
-			if (pVehicle->pPassengers[i]) {
-				CPopulation::RemovePed(pVehicle->pPassengers[i]);
-				pVehicle->pPassengers[i] = 0;
-				pVehicle->m_nNumPassengers--;
-			}
-		}
+		RemoveOccupants(pVehicle);
 		CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
 		CWorld::Remove(pVehicle);
 		delete pVehicle;
