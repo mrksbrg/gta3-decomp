@@ -572,6 +572,14 @@ SetSlowMotionVolume()
 	}
 }
 
+static bool
+IsSwitchingToMP3Player(cMusicManager *manager)
+{
+	return SampleManager.IsMP3RadioChannelAvailable()
+		&& manager->m_nNextTrack != STREAMED_SOUND_RADIO_MP3_PLAYER
+		&& ControlsManager.GetIsKeyboardKeyJustDown(rsF9);
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -642,9 +650,7 @@ cMusicManager::ServiceGameMode()
 			m_nNextTrack = GetCarTuning();
 		}
 #ifdef GTA_PC
-		if (SampleManager.IsMP3RadioChannelAvailable()
-			&& m_nNextTrack != STREAMED_SOUND_RADIO_MP3_PLAYER
-			&& ControlsManager.GetIsKeyboardKeyJustDown(rsF9))
+		if (IsSwitchingToMP3Player(this))
 		{
 			m_nPlayingTrack = m_nNextTrack;
 			m_nNextTrack = STREAMED_SOUND_RADIO_MP3_PLAYER;
