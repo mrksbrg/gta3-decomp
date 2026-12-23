@@ -584,18 +584,18 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 			int n = CountMatches(start, size, set);
 
 			// yes it is, so replace it
-			if(n == 3){
-				bool insertedSet = false;
-				for(int j = 0; j < size; j++){
-					for(int k = 0; k < 3; k++){
-						// replace first element by set, invalidate others
-						if(pTempArrayIndices[start+j] == set[k]){
-							if(!insertedSet)
-								pTempArrayIndices[start+j] = setid;
-							else
-								pTempArrayIndices[start+j] = 0xFFFF;
-							insertedSet = true;
-						}
+			if(n != 3)
+				continue;
+			bool insertedSet = false;
+			for(int j = 0; j < size; j++){
+				for(int k = 0; k < 3; k++){
+					// replace first element by set, invalidate others
+					if(pTempArrayIndices[start+j] == set[k]){
+						if(!insertedSet)
+							pTempArrayIndices[start+j] = setid;
+						else
+							pTempArrayIndices[start+j] = 0xFFFF;
+						insertedSet = true;
 					}
 				}
 			}
