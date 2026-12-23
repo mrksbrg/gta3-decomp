@@ -8439,6 +8439,12 @@ CPed::GetPedRadioCategory(uint32 modelIndex)
 	}
 }
 
+static bool
+IsNotAICarDriver(CPed *ped)
+{
+	return ped->IsPlayer() || !ped->m_pMyVehicle || ped->m_pMyVehicle->pDriver != ped;
+}
+
 void
 CPed::SetRadioStation(void)
 {
@@ -8456,7 +8462,7 @@ CPed::SetRadioStation(void)
 	};
 	uint8 orderInCat = 0; // BUG: this wasn't initialized
 
-	if (IsPlayer() || !m_pMyVehicle || m_pMyVehicle->pDriver != this)
+	if (IsNotAICarDriver(this))
 		return;
 
 	uint8 category = GetPedRadioCategory(GetModelIndex());
