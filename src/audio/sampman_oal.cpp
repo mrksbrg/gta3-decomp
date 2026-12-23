@@ -1187,6 +1187,14 @@ cSampleManager::SetMonoMode(uint8 nMode)
 	m_nMonoMode = nMode;
 }
 
+static bool
+IsBankSkippedInCutscene(uint8 nBank)
+{
+	return MusicManager.IsInitialised()
+		&& MusicManager.GetMusicMode() == MUSICMODE_CUTSCENE
+		&& nBank != SFX_BANK_0;
+}
+
 bool8
 cSampleManager::LoadSampleBank(uint8 nBank)
 {
@@ -1195,9 +1203,7 @@ cSampleManager::LoadSampleBank(uint8 nBank)
 	if ( CTimer::GetIsCodePaused() )
 		return FALSE;
 	
-	if ( MusicManager.IsInitialised()
-		&& MusicManager.GetMusicMode() == MUSICMODE_CUTSCENE
-		&& nBank != SFX_BANK_0 )
+	if ( IsBankSkippedInCutscene(nBank) )
 	{
 		return FALSE;
 	}
