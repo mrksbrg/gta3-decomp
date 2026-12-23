@@ -330,6 +330,17 @@ SeekPedOverPathNodes(CPed *ped, CVector &bestCoords)
 		ped->m_vecSeekPos = ped->m_pNextPathNode->GetPosition();
 }
 
+static void
+SetRangeOfUnarmedAttack(CPed *ped, float &wepRange)
+{
+	if (ped->m_nPedState == PED_FIGHT) {
+		if (!ped->IsPlayer() && !(ped->m_pedStats->m_flags & STAT_CAN_KICK))
+			wepRange = 2.0f;
+	} else {
+		wepRange = 1.3f;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -559,12 +570,7 @@ CPed::ProcessObjective(void)
 				if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
 					maxDistToKeep = wepRange / 3.0f;
 				} else {
-					if (m_nPedState == PED_FIGHT) {
-						if (!IsPlayer() && !(m_pedStats->m_flags & STAT_CAN_KICK))
-							wepRange = 2.0f;
-					} else {
-						wepRange = 1.3f;
-					}
+					SetRangeOfUnarmedAttack(this, wepRange);
 					maxDistToKeep = wepRange;
 				}
 				if (m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds() && maxDistToKeep < 2.5f) {
