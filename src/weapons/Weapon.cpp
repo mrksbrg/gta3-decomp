@@ -108,6 +108,12 @@ IsPlayerInFirstPerson(CEntity *shooter)
 		&& shooter == FindPlayerPed();
 }
 
+static bool
+UsesUpAmmo(CWeapon *weapon, bool isPlayer)
+{
+	return weapon->m_nAmmoTotal > 0 && (weapon->m_nAmmoTotal < 25000 || isPlayer);
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -273,7 +279,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 			}
 
 			if (m_nAmmoInClip > 0) m_nAmmoInClip--;
-			if (m_nAmmoTotal > 0 && (m_nAmmoTotal < 25000 || isPlayer)) m_nAmmoTotal--;
+			if (UsesUpAmmo(this, isPlayer)) m_nAmmoTotal--;
 
 			if (m_eWeaponState == WEAPONSTATE_READY && m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
 				DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
