@@ -2133,6 +2133,15 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 	}
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsInCarBeingDriven(CPed *ped)
+{
+	return ped->m_nPedState == PED_DRIVING && ped->InVehicle()
+	       && (ped->m_pMyVehicle->pDriver == ped || ped->m_pMyVehicle->pDriver && ped->m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING && ped->m_pMyVehicle->pDriver->m_objective != OBJECTIVE_LEAVE_CAR_AND_DIE);
+}
+#endif
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -2144,8 +2153,7 @@ CPed::ReactToAttack(CEntity *attacker)
 	}
 
 #ifdef VC_PED_PORTS
-	if (m_nPedState == PED_DRIVING && InVehicle()
-		&& (m_pMyVehicle->pDriver == this || m_pMyVehicle->pDriver && m_pMyVehicle->pDriver->m_nPedState == PED_DRIVING && m_pMyVehicle->pDriver->m_objective != OBJECTIVE_LEAVE_CAR_AND_DIE)) {
+	if (IsInCarBeingDriven(this)) {
 
 		if (m_pMyVehicle->VehicleCreatedBy == RANDOM_VEHICLE
 			&& (m_pMyVehicle->GetStatus() == STATUS_SIMPLE || m_pMyVehicle->GetStatus() == STATUS_PHYSICS)
