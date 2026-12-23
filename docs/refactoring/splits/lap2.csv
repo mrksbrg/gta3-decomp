@@ -3,3 +3,9 @@ src/control/PathNodes.cpp,src/control/PathFind.cpp,fc3b479861
 src/control/PathPedRoute.cpp,src/control/PathFind.cpp,fc3b479861
 src/control/PathPrepare.cpp,src/control/PathFind.cpp,fc3b479861
 src/control/PathSwitch.cpp,src/control/PathFind.cpp,fc3b479861
+src/peds/PedBodyParts.cpp,src/peds/PedFight.cpp,1d9d0aaad6
+src/peds/PedCollide.cpp,src/peds/PedFight.cpp,1d9d0aaad6
+src/peds/PedDamage.cpp,src/peds/PedFight.cpp,1d9d0aaad6
+src/peds/PedFightHit.cpp,src/peds/PedFight.cpp,1d9d0aaad6
+src/peds/PedInvestigate.cpp,src/peds/PedFight.cpp,1d9d0aaad6
+src/peds/PedPointGun.cpp,src/peds/PedFight.cpp,1d9d0aaad6
