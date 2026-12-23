@@ -1159,6 +1159,21 @@ AddBloodPoolShadow(CParticle *particle)
 	}
 }
 
+static void
+UpdateParticleZRadius(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( psystem->m_fZRadiusChangeAmount != 0.0f )
+	{
+		if ( particle->m_nZRadiusTimer >= psystem->m_nZRadiusChangeTime )
+		{
+			particle->m_nZRadiusTimer = 0;
+			particle->m_fCurrentZRadius += psystem->m_fZRadiusChangeAmount;
+		}
+		else
+			++particle->m_nZRadiusTimer;
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -1479,16 +1494,7 @@ void CParticle::Update()
 			
 			UpdateParticleZRotation(particle, psystem);
 			
-			if ( psystem->m_fZRadiusChangeAmount != 0.0f )
-			{
-				if ( particle->m_nZRadiusTimer >= psystem->m_nZRadiusChangeTime )
-				{
-					particle->m_nZRadiusTimer = 0;
-					particle->m_fCurrentZRadius += psystem->m_fZRadiusChangeAmount;
-				}
-				else
-					++particle->m_nZRadiusTimer;
-			}
+			UpdateParticleZRadius(particle, psystem);
 
 			if ( psystem->m_nAnimationSpeed != 0 )
 			{
