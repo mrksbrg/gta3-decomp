@@ -124,6 +124,12 @@ CShadows::StoreCarLightShadow(CAutomobile *pCar, int32 nID, RwTexture *pTexture,
 	}
 }
 
+static bool
+IsPedOutsideVehicle(CPed *pPed)
+{
+	return  !(pPed->bInVehicle && pPed->m_nPedState != PED_DRAG_FROM_CAR && pPed->m_nPedState != PED_EXIT_CAR) ;
+}
+
 void
 CShadows::StoreShadowForPed(CPed *pPed, float fDisplacementX, float fDisplacementY,
 							float fFrontX, float fFrontY, float fSideX, float fSideY)
@@ -132,7 +138,7 @@ CShadows::StoreShadowForPed(CPed *pPed, float fDisplacementX, float fDisplacemen
 
 	if ( pPed->bIsVisible )
 	{
-		if ( !(pPed->bInVehicle && pPed->m_nPedState != PED_DRAG_FROM_CAR && pPed->m_nPedState != PED_EXIT_CAR) )
+		if (IsPedOutsideVehicle(pPed))
 		{
 			if ( CTimeCycle::GetShadowStrength() != 0 )
 				StoreShadowForPedObject(pPed,
