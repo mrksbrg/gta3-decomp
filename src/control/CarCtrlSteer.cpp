@@ -93,6 +93,14 @@ FindSwerveToSideAndBack(CVehicle* pVehicle)
 	return swerve;
 }
 
+static void
+ApplyPedalsAndHandbrake(CVehicle* pVehicle, float accel, float brake, bool handbrake)
+{
+	pVehicle->bIsHandbrakeOn = handbrake;
+	pVehicle->m_fGasPedal = accel;
+	pVehicle->m_fBrakePedal = brake;
+}
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
@@ -159,9 +167,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		break;
 	}
 	pVehicle->m_fSteerAngle = swerve;
-	pVehicle->bIsHandbrakeOn = handbrake;
-	pVehicle->m_fGasPedal = accel;
-	pVehicle->m_fBrakePedal = brake;
+	ApplyPedalsAndHandbrake(pVehicle, accel, brake, handbrake);
 }
 
 static CVector2D
