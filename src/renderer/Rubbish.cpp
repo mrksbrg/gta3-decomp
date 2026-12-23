@@ -106,6 +106,41 @@ AddSheetToBuffer(COneSheet *sheet, const CVector &pos, uint32 alpha)
 	TempBufferIndicesStored += 6;
 }
 
+static void
+RenderSheetsOfType(int type, COneSheet *sheets, int rubbishVisibility)
+{
+	COneSheet *sheet;
+	for(sheet = &sheets[type*NUM_RUBBISH_SHEETS / 4];
+	    sheet < &sheets[(type+1)*NUM_RUBBISH_SHEETS / 4];
+	    sheet++){
+		if(sheet->m_state == 0)
+			continue;
+
+		uint32 alpha = 128;
+		CVector pos;
+		if(sheet->m_state == 1){
+			pos = sheet->m_basePos;
+			if(!sheet->m_isVisible)
+				alpha = 0;
+		}else{
+			pos = sheet->m_animatedPos;
+			// Not fully visible during animation, calculate current alpha
+			alpha = FindAlphaOfMovingSheet(sheet, alpha);
+		}
+
+		float camDist = (pos - TheCamera.GetPosition()).Magnitude2D();
+		if(camDist < RUBBISH_MAX_DIST){
+			if(camDist >= RUBBISH_FADE_DIST)
+				alpha -= alpha*(camDist-RUBBISH_FADE_DIST)/(RUBBISH_MAX_DIST-RUBBISH_FADE_DIST);
+			alpha = (rubbishVisibility*alpha)/256;
+
+			AddSheetToBuffer(sheet, pos, alpha);
+		}
+	}
+
+	DrawBufferedSheets();
+}
+
 void
 CRubbish::Render(void)
 {
@@ -123,36 +158,7 @@ CRubbish::Render(void)
 		TempBufferIndicesStored = 0;
 		TempBufferVerticesStored = 0;
 
-		COneSheet *sheet;
-		for(sheet = &aSheets[type*NUM_RUBBISH_SHEETS / 4];
-		    sheet < &aSheets[(type+1)*NUM_RUBBISH_SHEETS / 4];
-		    sheet++){
-			if(sheet->m_state == 0)
-				continue;
-
-			uint32 alpha = 128;
-			CVector pos;
-			if(sheet->m_state == 1){
-				pos = sheet->m_basePos;
-				if(!sheet->m_isVisible)
-					alpha = 0;
-			}else{
-				pos = sheet->m_animatedPos;
-				// Not fully visible during animation, calculate current alpha
-				alpha = FindAlphaOfMovingSheet(sheet, alpha);
-			}
-
-			float camDist = (pos - TheCamera.GetPosition()).Magnitude2D();
-			if(camDist < RUBBISH_MAX_DIST){
-				if(camDist >= RUBBISH_FADE_DIST)
-					alpha -= alpha*(camDist-RUBBISH_FADE_DIST)/(RUBBISH_MAX_DIST-RUBBISH_FADE_DIST);
-				alpha = (RubbishVisibility*alpha)/256;
-
-				AddSheetToBuffer(sheet, pos, alpha);
-			}
-		}
-
-		DrawBufferedSheets();
+		RenderSheetsOfType(type, aSheets, RubbishVisibility);
 	}
 
 	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
