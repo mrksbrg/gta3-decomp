@@ -170,6 +170,32 @@ IsSheetBehindCar(bool movingForward, float distFwd, const CVector2D &size)
 }
 
 void
+CRubbish::BlowSheetBehindCar(COneSheet *sheet, CVehicle *veh, float speed, float speedToCheck)
+{
+	if(speedToCheck > 0.05f){
+		sheet->m_state = 2;
+		if(speedToCheck > 0.15f)
+			sheet->m_animationType = 2;
+		else
+			sheet->m_animationType = 1;
+		sheet->m_moveDuration = 2000;
+		sheet->m_xDist = veh->GetMoveSpeed().x;
+		sheet->m_yDist = veh->GetMoveSpeed().y;
+		float dist = Sqrt(SQR(sheet->m_xDist)+SQR(sheet->m_yDist));
+		sheet->m_xDist *= 25.0f*speed/dist;
+		sheet->m_yDist *= 25.0f*speed/dist;
+		sheet->m_animHeight = 3.0f*speed;
+		sheet->m_moveStart = CTimer::GetTimeInMilliseconds();
+		float tx = sheet->m_basePos.x + sheet->m_xDist;
+		float ty = sheet->m_basePos.y + sheet->m_yDist;
+		float tz = sheet->m_basePos.z + 3.0f;
+		sheet->m_targetZ = CWorld::FindGroundZFor3DCoord(tx, ty, tz, nil) + 0.1f;
+		sheet->RemoveFromList();
+		sheet->AddToList(&StartMoversList);
+	}
+}
+
+void
 CRubbish::StirUp(CVehicle *veh)
 {
 	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
@@ -199,27 +225,7 @@ CRubbish::StirUp(CVehicle *veh)
 			if(distSide < 1.5*size.x){
 				// Check with higher speed for sheet directly behind car
 				float speedToCheck = distSide < size.x ? speed : speed*0.5f;
-				if(speedToCheck > 0.05f){
-					sheet->m_state = 2;
-					if(speedToCheck > 0.15f)
-						sheet->m_animationType = 2;
-					else
-						sheet->m_animationType = 1;
-					sheet->m_moveDuration = 2000;
-					sheet->m_xDist = veh->GetMoveSpeed().x;
-					sheet->m_yDist = veh->GetMoveSpeed().y;
-					float dist = Sqrt(SQR(sheet->m_xDist)+SQR(sheet->m_yDist));
-					sheet->m_xDist *= 25.0f*speed/dist;
-					sheet->m_yDist *= 25.0f*speed/dist;
-					sheet->m_animHeight = 3.0f*speed;
-					sheet->m_moveStart = CTimer::GetTimeInMilliseconds();
-					float tx = sheet->m_basePos.x + sheet->m_xDist;
-					float ty = sheet->m_basePos.y + sheet->m_yDist;
-					float tz = sheet->m_basePos.z + 3.0f;
-					sheet->m_targetZ = CWorld::FindGroundZFor3DCoord(tx, ty, tz, nil) + 0.1f;
-					sheet->RemoveFromList();
-					sheet->AddToList(&StartMoversList);
-				}
+				BlowSheetBehindCar(sheet, veh, speed, speedToCheck);
 			}
 		}
 
