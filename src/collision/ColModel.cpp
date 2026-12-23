@@ -167,6 +167,15 @@ CopyUsedBoxes(CColModel *model, const CColModel &other)
 		model->boxes[i] = other.boxes[i];
 }
 
+static void
+FreeLines(CColModel *model)
+{
+	model->numLines = 0;
+	if(model->lines)
+		RwFree(model->lines);
+	model->lines = nil;
+}
+
 CColModel&
 CColModel::operator=(const CColModel &other)
 {
@@ -190,10 +199,7 @@ CColModel::operator=(const CColModel &other)
 		for(i = 0; i < numLines; i++)
 			lines[i] = other.lines[i];
 	}else{
-		numLines = 0;
-		if(lines)
-			RwFree(lines);
-		lines = nil;
+		FreeLines(this);
 	}
 
 	// copy boxes
