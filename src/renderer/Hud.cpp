@@ -1438,6 +1438,22 @@ StepOddJobResult(void)
 	}
 }
 
+static void
+DrawScriptRectangle(const intro_script_rectangle &rectangle)
+{
+	if (rectangle.m_bIsUsed && !rectangle.m_bBeforeFade) {
+
+		// Yeah, top and bottom changed place. R* vision
+		if (rectangle.m_nTextureId >= 0) {
+			CTheScripts::ScriptSprites[rectangle.m_nTextureId].Draw(CRect(rectangle.m_sRect.left, rectangle.m_sRect.bottom,
+				rectangle.m_sRect.right, rectangle.m_sRect.top), rectangle.m_sColor);
+		} else {
+			CSprite2d::DrawRect(CRect(rectangle.m_sRect.left, rectangle.m_sRect.bottom,
+				rectangle.m_sRect.right, rectangle.m_sRect.top), rectangle.m_sColor);
+		}
+	}
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -1577,17 +1593,7 @@ void CHud::DrawAfterFade()
 	}
 	for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroRectangles); i++) {
 		intro_script_rectangle &rectangle = CTheScripts::IntroRectangles[i];
-		if (rectangle.m_bIsUsed && !rectangle.m_bBeforeFade) {
-
-			// Yeah, top and bottom changed place. R* vision
-			if (rectangle.m_nTextureId >= 0) {
-				CTheScripts::ScriptSprites[rectangle.m_nTextureId].Draw(CRect(rectangle.m_sRect.left, rectangle.m_sRect.bottom,
-					rectangle.m_sRect.right, rectangle.m_sRect.top), rectangle.m_sColor);
-			} else {
-				CSprite2d::DrawRect(CRect(rectangle.m_sRect.left, rectangle.m_sRect.bottom,
-					rectangle.m_sRect.right, rectangle.m_sRect.top), rectangle.m_sColor);
-			}
-		}
+		DrawScriptRectangle(rectangle);
 	}
 
 	/*
