@@ -71,3 +71,4 @@ lap1-069,src/core/FrontEndControls.cpp,function CMenuMultiChoiceTwoLines::Draw,2
 lap1-070,src/core/FileLoader.cpp,function CFileLoader::LoadObjectTypes,2026-12-23 17:00,097a5fd661,3.13,3,2026-12-23 17:00,8c1628df90,3.33,kept
 lap1-071,src/core/FileLoader.cpp,function CFileLoader::LoadMapZones,2026-12-23 17:00,a7972294e1,3.33,1,2026-12-23 17:00,e605059fe5,3.33,undone
 lap1-072,src/core/FileLoader.cpp,function CFileLoader::ReloadPaths,2026-12-23 17:01,1926bc63ab,3.33,2,2026-12-23 17:01,f7bc6194ad,3.35,kept
+lap1-073,src/core/FileLoader.cpp,function CFileLoader::LoadVehicleObject,2026-12-23 17:01,107ee7d350,3.35,,,,,open
