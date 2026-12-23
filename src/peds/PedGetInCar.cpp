@@ -273,6 +273,14 @@ LeaveDoorSwinging(CVehicle *veh, eDoors enterDoor)
 	}
 }
 
+static void
+ClearSeatFromOtherSide(CPed *ped, CVehicle *veh, CPed *driver)
+{
+	if (driver != ped && ped->m_vehDoor != CAR_DOOR_LF) {
+		ClearDriverSeat(ped, veh, driver);
+	}
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -331,9 +339,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 			TakeOverBus(ped, veh, driver);
 			return;
 		}
-		if (driver != ped && ped->m_vehDoor != CAR_DOOR_LF) {
-			ClearDriverSeat(ped, veh, driver);
-		}
+		ClearSeatFromOtherSide(ped, veh, driver);
 	}
 	if (veh->IsDoorMissing(enterDoor) || isBus) {
 		PedAnimDoorCloseCB(nil, ped);
