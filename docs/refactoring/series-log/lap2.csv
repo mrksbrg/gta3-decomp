@@ -1,2 +1,2 @@
 id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
-lap2-001,src/peds/PedAI.cpp,function CPed::RegisterThreatWithGangPeds,2026-12-23 14:10,03317cc510,1.00963073716524,,,,,open
+lap2-001,src/peds/PedAI.cpp,function CPed::RegisterThreatWithGangPeds,2026-12-23 14:10,03317cc510,1.00963073716524,2,2026-12-23 14:10,2527372e8d,1.0099763531448886,kept
