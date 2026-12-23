@@ -323,9 +323,15 @@ FadeMissionTitle()
 	}
 }
 
+static bool
+IsHidden()
+{
+	return CTimer::GetIsUserPaused() || CReplay::IsPlayingBack();
+}
+
 void CHud::DrawAfterFade()
 {
-	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
+	if (IsHidden())
 		return;
 
 	if (m_HelpMessage[0]) {
