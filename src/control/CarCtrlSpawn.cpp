@@ -23,20 +23,26 @@
 
 #define INFINITE_Z 1000000000.0f
 
+static void
+GenerateCarsForThisFrame(void)
+{
+	if (CCarCtrl::CountDownToCarsAtStart == 0){
+		CCarCtrl::GenerateOneRandomCar();
+	}
+	else if (--CCarCtrl::CountDownToCarsAtStart == 0) {
+		for (int i = 0; i < 50; i++)
+			CCarCtrl::GenerateOneRandomCar();
+		CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter = 20;
+	}
+}
+
 void
 CCarCtrl::GenerateRandomCars()
 {
 	if (CCutsceneMgr::IsRunning())
 		return;
 	if (NumRandomCars < 30){
-		if (CountDownToCarsAtStart == 0){
-			GenerateOneRandomCar();
-		}
-		else if (--CountDownToCarsAtStart == 0) {
-			for (int i = 0; i < 50; i++)
-				GenerateOneRandomCar();
-			CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter = 20;
-		}
+		GenerateCarsForThisFrame();
 	}
 	/* Approximately once per 4 seconds. */
 	if ((CTimer::GetTimeInMilliseconds() & 0xFFFFF000) != (CTimer::GetPreviousTimeInMilliseconds() & 0xFFFFF000))
