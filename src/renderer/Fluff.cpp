@@ -626,6 +626,13 @@ SetScrollBarIntensity(float distanceFromCamera, float &intensity)
 		intensity = 1.0f - 4.0f * (distanceFromCamera - 75.0f) / 100.0f;
 }
 
+static void
+ScrollMessageBar(uint8 *messageBar, int size)
+{
+	for (int i = 0; i < size-1; i++)
+		messageBar[i] = messageBar[i + 1];
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -704,8 +711,7 @@ void CScrollBar::Update()
 	}
 
 	// Scroll
-	for (int i = 0; i < ARRAY_SIZE(m_MessageBar)-1; i++)
-		m_MessageBar[i] = m_MessageBar[i + 1];
+	ScrollMessageBar(m_MessageBar, ARRAY_SIZE(m_MessageBar));
 	m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = m_Counter < 5 ? ScrollCharSet[m_pMessage[m_MessageCurrentChar] - ' '][m_Counter] : 0;
 
 	// Introduce some random displaying glitches; signs aren't supposed to be perfect :P
