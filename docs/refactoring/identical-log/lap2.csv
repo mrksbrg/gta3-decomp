@@ -782,3 +782,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,cAudioManager::ReportCollision,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,cAudioManager::ReportCrime,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,

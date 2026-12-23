@@ -192,6 +192,13 @@ IsNoMissionAudioPlaying(void)
 	return g_nMissionAudioSfx == TOTAL_AUDIO_SAMPLES || g_nMissionAudioPlayingStatus != PLAY_STATUS_PLAYING;
 }
 
+static bool
+IsPoliceRadioSilent()
+{
+	return (IsNoMissionAudioPlaying()) &&
+		!SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO);
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -278,8 +285,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 			}
 		}
 		if (bChannelOpen) DoPoliceRadioCrackle();
-		if ((IsNoMissionAudioPlaying()) &&
-			!SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO) && m_sPoliceRadioQueue.m_nSamplesInQueue != 0) {
+		if (IsPoliceRadioSilent() && m_sPoliceRadioQueue.m_nSamplesInQueue != 0) {
 			sample = m_sPoliceRadioQueue.Remove();
 			if (wantedLevel == 0) {
 				if (gSpecialSuspectLastSeenReport) {
