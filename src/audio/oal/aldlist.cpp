@@ -147,6 +147,14 @@ void ALDeviceList::GetDeviceVersion(unsigned int index, int *major, int *minor)
 	return;
 }
 
+static void DeleteSourcesOneByOne(ALuint *uiSources)
+{
+	for (unsigned int i = 0; i < 256; i++)
+	{
+		alDeleteSources(1, &uiSources[i]);
+	}
+}
+
 /*
  * Returns the maximum number of Sources that can be generate on the given device
  */
@@ -177,12 +185,18 @@ int ALDeviceList::GetDefaultDevice()
 /* 
  * Deselects devices which don't have the specified minimum version
  */
+static bool
+IsOlderVersion(int dMajor, int dMinor, int major, int minor)
+{
+	return (dMajor < major) || ((dMajor == major) && (dMinor < minor));
+}
+
 void ALDeviceList::FilterDevicesMinVer(int major, int minor)
 {
 	int dMajor, dMinor;
 	for (unsigned int i = 0; i < nNumOfDevices; i++) {
 		GetDeviceVersion(i, &dMajor, &dMinor);
-		if ((dMajor < major) || ((dMajor == major) && (dMinor < minor))) {
+		if (IsOlderVersion(dMajor, dMinor, major, minor)) {
 			aDeviceInfo[i].bSelected = false;
 		}
 	}
@@ -191,12 +205,18 @@ void ALDeviceList::FilterDevicesMinVer(int major, int minor)
 /* 
  * Deselects devices which don't have the specified maximum version
  */
+static bool
+IsNewerVersion(int dMajor, int dMinor, int major, int minor)
+{
+	return (dMajor > major) || ((dMajor == major) && (dMinor > minor));
+}
+
 void ALDeviceList::FilterDevicesMaxVer(int major, int minor)
 {
 	int dMajor, dMinor;
 	for (unsigned int i = 0; i < nNumOfDevices; i++) {
 		GetDeviceVersion(i, &dMajor, &dMinor);
-		if ((dMajor > major) || ((dMajor == major) && (dMinor > minor))) {
+		if (IsNewerVersion(dMajor, dMinor, major, minor)) {
 			aDeviceInfo[i].bSelected = false;
 		}
 	}
@@ -280,10 +300,7 @@ unsigned int ALDeviceList::GetMaxNumSources()
 	alDeleteSources(iSourceCount, uiSources);
 	if (alGetError() != AL_NO_ERROR)
 	{
-		for (unsigned int i = 0; i < 256; i++)
-		{
-			alDeleteSources(1, &uiSources[i]);
-		}
+		DeleteSourcesOneByOne(uiSources);
 	}
 
 	return iSourceCount;

@@ -649,6 +649,62 @@ CPlane::Render(void)
 #define CRUISE_SPEED (50.0f)
 #define TAXI_SPEED (5.0f)
 
+static void
+PlanFlight()
+{
+	float time = 0.0f;
+	float position = 0.0f;
+	// Start on ground with slow speed
+	aPlaneLineBits[0].type = 1;
+	aPlaneLineBits[0].time = time;
+	aPlaneLineBits[0].position = position;
+	aPlaneLineBits[0].speed = TAXI_SPEED;
+	aPlaneLineBits[0].acceleration = 0.0f;
+	float dist = (TakeOffPoint-600.0f) - position;
+	time += dist/TAXI_SPEED;
+	position += dist;
+
+	// Accelerate to take off
+	aPlaneLineBits[1].type = 2;
+	aPlaneLineBits[1].time = time;
+	aPlaneLineBits[1].position = position;
+	aPlaneLineBits[1].speed = TAXI_SPEED;
+	aPlaneLineBits[1].acceleration = 618.75f/600.0f;
+	time += 600.0f/((CRUISE_SPEED+TAXI_SPEED)/2.0f);
+	position += 600.0f;
+
+	// Fly at cruise speed
+	aPlaneLineBits[2].type = 1;
+	aPlaneLineBits[2].time = time;
+	aPlaneLineBits[2].position = position;
+	aPlaneLineBits[2].speed = CRUISE_SPEED;
+	aPlaneLineBits[2].acceleration = 0.0f;
+	dist = LandingPoint - TakeOffPoint;
+	time += dist/CRUISE_SPEED;
+	position += dist;
+
+	// Brake after landing
+	aPlaneLineBits[3].type = 2;
+	aPlaneLineBits[3].time = time;
+	aPlaneLineBits[3].position = position;
+	aPlaneLineBits[3].speed = CRUISE_SPEED;
+	aPlaneLineBits[3].acceleration = -618.75f/600.0f;
+	time += 600.0f/((CRUISE_SPEED+TAXI_SPEED)/2.0f);
+	position += 600.0f;
+
+	// Taxi
+	aPlaneLineBits[4].type = 1;
+	aPlaneLineBits[4].time = time;
+	aPlaneLineBits[4].position = position;
+	aPlaneLineBits[4].speed = TAXI_SPEED;
+	aPlaneLineBits[4].acceleration = 0.0f;
+	time += (TotalLengthOfFlightPath - position)/TAXI_SPEED;
+
+	// end
+	aPlaneLineBits[5].time = time;
+	TotalDurationOfFlightPath = time;
+}
+
 void
 CPlane::InitPlanes(void)
 {
@@ -684,57 +740,7 @@ CPlane::InitPlanes(void)
 		}
 
 		// Animation
-		float time = 0.0f;
-		float position = 0.0f;
-		// Start on ground with slow speed
-		aPlaneLineBits[0].type = 1;
-		aPlaneLineBits[0].time = time;
-		aPlaneLineBits[0].position = position;
-		aPlaneLineBits[0].speed = TAXI_SPEED;
-		aPlaneLineBits[0].acceleration = 0.0f;
-		float dist = (TakeOffPoint-600.0f) - position;
-		time += dist/TAXI_SPEED;
-		position += dist;
-
-		// Accelerate to take off
-		aPlaneLineBits[1].type = 2;
-		aPlaneLineBits[1].time = time;
-		aPlaneLineBits[1].position = position;
-		aPlaneLineBits[1].speed = TAXI_SPEED;
-		aPlaneLineBits[1].acceleration = 618.75f/600.0f;
-		time += 600.0f/((CRUISE_SPEED+TAXI_SPEED)/2.0f);
-		position += 600.0f;
-
-		// Fly at cruise speed
-		aPlaneLineBits[2].type = 1;
-		aPlaneLineBits[2].time = time;
-		aPlaneLineBits[2].position = position;
-		aPlaneLineBits[2].speed = CRUISE_SPEED;
-		aPlaneLineBits[2].acceleration = 0.0f;
-		dist = LandingPoint - TakeOffPoint;
-		time += dist/CRUISE_SPEED;
-		position += dist;
-
-		// Brake after landing
-		aPlaneLineBits[3].type = 2;
-		aPlaneLineBits[3].time = time;
-		aPlaneLineBits[3].position = position;
-		aPlaneLineBits[3].speed = CRUISE_SPEED;
-		aPlaneLineBits[3].acceleration = -618.75f/600.0f;
-		time += 600.0f/((CRUISE_SPEED+TAXI_SPEED)/2.0f);
-		position += 600.0f;
-
-		// Taxi
-		aPlaneLineBits[4].type = 1;
-		aPlaneLineBits[4].time = time;
-		aPlaneLineBits[4].position = position;
-		aPlaneLineBits[4].speed = TAXI_SPEED;
-		aPlaneLineBits[4].acceleration = 0.0f;
-		time += (TotalLengthOfFlightPath - position)/TAXI_SPEED;
-
-		// end
-		aPlaneLineBits[5].time = time;
-		TotalDurationOfFlightPath = time;
+		PlanFlight();
 	}
 
 	// Dodo
@@ -835,6 +841,24 @@ CPlane::LoadPath(char const *filename, int32 &numNodes, float &totalLength, bool
 	return nodes;
 }
 
+static void
+UpdateDrugRunCesna(uint32 time)
+{
+	PlanePath3Speed = CRUISE_SPEED*TotalDurationOfFlightPath3/0x20000;
+	PlanePath3Position = PlanePath3Speed * ((time - CesnaMissionStartTime) & 0x1FFFF);
+	if(time - CesnaMissionStartTime >= 128072)
+		CesnaMissionStatus = CESNA_STATUS_LANDED;
+}
+
+static void
+UpdateDropOffCesna(uint32 time)
+{
+	PlanePath4Speed = CRUISE_SPEED*TotalDurationOfFlightPath4/0x80000;
+	PlanePath4Position = PlanePath4Speed * ((time - DropOffCesnaMissionStartTime) & 0x7FFFF);
+	if(time - DropOffCesnaMissionStartTime >= 521288)
+		DropOffCesnaMissionStatus = CESNA_STATUS_LANDED;
+}
+
 void
 CPlane::UpdatePlanes(void)
 {
@@ -884,17 +908,11 @@ CPlane::UpdatePlanes(void)
 	PlanePath2Speed[2] = CRUISE_SPEED*t;
 
 	if(CesnaMissionStatus == CESNA_STATUS_FLYING){
-		PlanePath3Speed = CRUISE_SPEED*TotalDurationOfFlightPath3/0x20000;
-		PlanePath3Position = PlanePath3Speed * ((time - CesnaMissionStartTime) & 0x1FFFF);
-		if(time - CesnaMissionStartTime >= 128072)
-			CesnaMissionStatus = CESNA_STATUS_LANDED;
+		UpdateDrugRunCesna(time);
 	}
 
 	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
-		PlanePath4Speed = CRUISE_SPEED*TotalDurationOfFlightPath4/0x80000;
-		PlanePath4Position = PlanePath4Speed * ((time - DropOffCesnaMissionStartTime) & 0x7FFFF);
-		if(time - DropOffCesnaMissionStartTime >= 521288)
-			DropOffCesnaMissionStatus = CESNA_STATUS_LANDED;
+		UpdateDropOffCesna(time);
 	}
 }
 

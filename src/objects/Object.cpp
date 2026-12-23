@@ -104,6 +104,12 @@ CObject::~CObject(void)
 		nNoTempObjects--;
 }
 
+static bool
+IsDamagedExplosive(CObject *object)
+{
+	return (object->GetModelIndex() == MI_EXPLODINGBARREL || object->GetModelIndex() == MI_PETROLPUMP) && object->bHasBeenDamaged && object->bIsVisible;
+}
+
 void 
 CObject::ProcessControl(void) 
 { 
@@ -120,7 +126,7 @@ CObject::ProcessControl(void)
 		m_vecMoveSpeed *= fTimeStep;
 		m_vecTurnSpeed *= fTimeStep;
 	}
-	if ((GetModelIndex() == MI_EXPLODINGBARREL || GetModelIndex() == MI_PETROLPUMP) && bHasBeenDamaged && bIsVisible
+	if (IsDamagedExplosive(this)
 		&& (CGeneral::GetRandomNumber() & 0x1F) == 10) {
 		bExplosionProof = true;
 		bIsVisible = false;

@@ -196,10 +196,16 @@ cAudioManager::CreateEntity(eAudioType type, void *entity)
 	return AEHANDLE_ERROR_NOFREESLOT;
 }
 
+static bool8
+IsEntityUsed(cAudioManager *manager, int32 id)
+{
+	return manager->m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && manager->m_asAudioEntities[id].m_bIsUsed;
+}
+
 void
 cAudioManager::DestroyEntity(int32 id)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed) {
+	if (IsEntityUsed(this, id)) {
 		m_asAudioEntities[id].m_bIsUsed = FALSE;
 		for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
 			if (id == m_aAudioEntityOrderList[i]) {
@@ -215,7 +221,7 @@ cAudioManager::DestroyEntity(int32 id)
 bool8
 cAudioManager::GetEntityStatus(int32 id)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+	if (IsEntityUsed(this, id))
 		return m_asAudioEntities[id].m_bStatus;
 	return FALSE;
 }
@@ -223,7 +229,7 @@ cAudioManager::GetEntityStatus(int32 id)
 void
 cAudioManager::SetEntityStatus(int32 id, bool8 status)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+	if (IsEntityUsed(this, id))
 		m_asAudioEntities[id].m_bStatus = status;
 }
 
@@ -758,17 +764,34 @@ cAudioManager::AddDetailsToRequestedOrderList(uint8 sample)
 }
 
 #ifdef AUDIO_REFLECTIONS
+static bool
+IsReflectionHeard(float reflectionDistance, float maxDistance)
+{
+	return reflectionDistance > 0.0f && reflectionDistance < 100.0f && reflectionDistance < maxDistance;
+}
+
+static void
+LowerFrequency(cAudioManager *manager)
+{
+	int32 noise;
+
+	noise = manager->RandomDisplacement(manager->m_sQueueSample.m_nFrequency >> 5);
+	if (noise > 0)
+		manager->m_sQueueSample.m_nFrequency -= noise;
+	else
+		manager->m_sQueueSample.m_nFrequency += noise;
+}
+
 void
 cAudioManager::AddReflectionsToRequestedQueue()
 {
 	float reflectionDistance;
-	int32 noise;
 	uint32 oldCounter = m_sQueueSample.m_nCounter;
 	uint8 emittingVolume = (m_sQueueSample.m_nVolume >> 1) + (m_sQueueSample.m_nVolume >> 3);
 
 	for (uint32 i = 0; i < ARRAY_SIZE(m_afReflectionsDistances); i++) {
 		reflectionDistance = m_afReflectionsDistances[i];
-		if (reflectionDistance > 0.0f && reflectionDistance < 100.0f && reflectionDistance < m_sQueueSample.m_MaxDistance) {
+		if (IsReflectionHeard(reflectionDistance, m_sQueueSample.m_MaxDistance)) {
 			m_sQueueSample.m_nReflectionDelay = (reflectionDistance * 500.0f / 1029.0f);
 			if (m_sQueueSample.m_nReflectionDelay > 5) {
 				m_sQueueSample.m_fDistance = m_afReflectionsDistances[i];
@@ -777,11 +800,7 @@ cAudioManager::AddReflectionsToRequestedQueue()
 				if (m_sQueueSample.m_nVolume > emittingVolume >> 4) {
 					m_sQueueSample.m_nCounter = oldCounter + ((i + 1) << 8);
 					if (m_sQueueSample.m_nLoopCount > 0) {
-						noise = RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-						if (noise > 0)
-							m_sQueueSample.m_nFrequency -= noise;
-						else
-							m_sQueueSample.m_nFrequency += noise;
+						LowerFrequency(this);
 					}
 					m_sQueueSample.m_nPriority += 20;
 					m_sQueueSample.m_vecPos = m_avecReflectionsPos[i];

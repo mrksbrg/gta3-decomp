@@ -784,12 +784,34 @@ CHeli::InitHelis(void)
 #endif
 }
 
+static bool
+IsOutsideMap(const CVector &heliPos)
+{
+	return heliPos.x < -2000.0f || heliPos.x > 2000.0f || heliPos.y < -2000.0f || heliPos.y > 2000.0f;
+}
+
+static int
+FindFreeHeliId()
+{
+	int i;
+	int id = -1;
+	bool found = false;
+	while(!found){
+		id++;
+		found = true;
+		for(i = 0; i < 4; i++)
+			if(CHeli::pHelis[i] && CHeli::pHelis[i]->m_nHeliId == id)
+				found = false;
+	}
+
+	return id;
+}
+
 CHeli*
 CHeli::GenerateHeli(bool catalina)
 {
 	CHeli *heli;
 	CVector heliPos;
-	int i;
 
 #if GTA_VERSION < GTA3_PS2_160
 	if(catalina)
@@ -810,7 +832,7 @@ CHeli::GenerateHeli(bool catalina)
 		float angle = (float)(CGeneral::GetRandomNumber() & 0xFF)/0x100 * 6.28f;
 		heliPos.x += 250.0f*Sin(angle);
 		heliPos.y += 250.0f*Cos(angle);
-		if(heliPos.x < -2000.0f || heliPos.x > 2000.0f || heliPos.y < -2000.0f || heliPos.y > 2000.0f){
+		if(IsOutsideMap(heliPos)){
 			heliPos = FindPlayerCoors();
 			heliPos.x -= 250.0f*Sin(angle);
 			heliPos.y -= 250.0f*Cos(angle);
@@ -824,20 +846,18 @@ CHeli::GenerateHeli(bool catalina)
 	heli->SetStatus(STATUS_ABANDONED);
 	heli->bIsLocked = true;
 
-	int id = -1;
-	bool found = false;
-	while(!found){
-		id++;
-		found = true;
-		for(i = 0; i < 4; i++)
-			if(pHelis[i] && pHelis[i]->m_nHeliId == id)
-				found = false;
-	}
+	int id = FindFreeHeliId();
 	heli->m_nHeliId = id;
 
 	CWorld::Add(heli);
 
 	return heli;
+}
+
+static bool
+HasFlownAway(CHeli *heli)
+{
+	return heli && heli->m_heliStatus == HELI_STATUS_FLY_AWAY && heli->GetPosition().z > 150.0f;
 }
 
 void
@@ -893,7 +913,7 @@ CHeli::UpdateHelis(void)
 
 	// Delete helis that we no longer need
 	for(i = 0; i < NUM_HELIS; i++)
-		if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_FLY_AWAY && pHelis[i]->GetPosition().z > 150.0f){
+		if(HasFlownAway(pHelis[i])){
 			CWorld::Remove(pHelis[i]);
 			delete pHelis[i];
 			pHelis[i] = nil;
@@ -1000,6 +1020,12 @@ CHeli::SpecialHeliPreRender(void)
 			pHelis[i]->PreRenderAlways();
 }
 
+static bool
+IsHitByRocket(CHeli *heli, CVector *rocketPos)
+{
+	return heli && !heli->bExplosionProof && (*rocketPos - heli->GetPosition()).MagnitudeSqr() < sq(8.0f);
+}
+
 bool
 CHeli::TestRocketCollision(CVector *rocketPos)
 {
@@ -1007,7 +1033,7 @@ CHeli::TestRocketCollision(CVector *rocketPos)
 	bool hit = false;
 
 	for(i = 0; i < NUM_HELIS; i++){
-		if(pHelis[i] && !pHelis[i]->bExplosionProof && (*rocketPos - pHelis[i]->GetPosition()).MagnitudeSqr() < sq(8.0f)){
+		if(IsHitByRocket(pHelis[i], rocketPos)){
 			pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? 0.05f : -0.05f;
 			pHelis[i]->m_heliStatus = HELI_STATUS_SHOT_DOWN;
 			pHelis[i]->m_nExplosionTimer = CTimer::GetTimeInMilliseconds() + 10000;
@@ -1017,6 +1043,19 @@ CHeli::TestRocketCollision(CVector *rocketPos)
 	return hit;
 }
 
+static bool
+IsHitByBullet(CHeli *heli, CVector *line0, CVector *line1)
+{
+	return heli && !heli->bBulletProof && CCollision::DistToLine(line0, line1, &heli->GetPosition()) < 5.0f;
+}
+
+static bool
+IsShotDown(CHeli *heli)
+{
+	return heli->m_heliType == HELI_CATALINA && heli->m_nBulletDamage > 400 ||
+		heli->m_heliType != HELI_CATALINA && heli->m_nBulletDamage > 700;
+}
+
 bool
 CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, int32 damage)
 {
@@ -1024,7 +1063,7 @@ CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, i
 	bool hit = false;
 
 	for(i = 0; i < NUM_HELIS; i++)
-		if(pHelis[i] && !pHelis[i]->bBulletProof && CCollision::DistToLine(line0, line1, &pHelis[i]->GetPosition()) < 5.0f){
+		if(IsHitByBullet(pHelis[i], line0, line1)){
 			// Find bullet position
 			float distToHeli = (pHelis[i]->GetPosition() - *line0).Magnitude();
 			CVector line = (*line1 - *line0);
@@ -1033,8 +1072,7 @@ CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, i
 
 			pHelis[i]->m_nBulletDamage += damage;
 
-			if(pHelis[i]->m_heliType == HELI_CATALINA && pHelis[i]->m_nBulletDamage > 400 ||
-			   pHelis[i]->m_heliType != HELI_CATALINA && pHelis[i]->m_nBulletDamage > 700){
+			if(IsShotDown(pHelis[i])){
 				pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? 0.05f : -0.05f;
 				pHelis[i]->m_heliStatus = HELI_STATUS_SHOT_DOWN;
 				pHelis[i]->m_nExplosionTimer = CTimer::GetTimeInMilliseconds() + 10000;

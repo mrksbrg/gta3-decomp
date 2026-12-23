@@ -598,6 +598,19 @@ GetBoatAtomicObjectCB(RwObject *object, void *data)
 	
 }
 
+static void
+InitFlyingPart(CObject *obj)
+{
+	obj->m_fMass = 10.0f;
+	obj->m_fTurnMass = 25.0f;
+	obj->m_fAirResistance = 0.99f;
+	obj->m_fElasticity = 0.1f;
+	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
+	obj->ObjectCreatedBy = TEMP_OBJECT;
+	obj->SetIsStatic(false);
+	obj->bIsPickup = false;
+}
+
 void
 CBoat::BlowUpCar(CEntity *culprit)
 {
@@ -660,14 +673,7 @@ CBoat::BlowUpCar(CEntity *culprit)
 	obj->AttachToRwObject((RwObject*)atomic);
 
 	// init object
-	obj->m_fMass = 10.0f;
-	obj->m_fTurnMass = 25.0f;
-	obj->m_fAirResistance = 0.99f;
-	obj->m_fElasticity = 0.1f;
-	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
-	obj->ObjectCreatedBy = TEMP_OBJECT;
-	obj->SetIsStatic(false);
-	obj->bIsPickup = false;
+	InitFlyingPart(obj);
 
 	// life time
 	CObject::nNoTempObjects++;
@@ -727,20 +733,10 @@ CBoat::Render()
 	RenderWaterOutPolys();	// not separate function in III
 }
 
-void
-CBoat::RenderWaterOutPolys(void)
+static void
+SetKeepWaterOutPositions(CBoat *boat)
 {
-	KeepWaterOutIndices[0] = 0;
-	KeepWaterOutIndices[1] = 2;
-	KeepWaterOutIndices[2] = 1;
-	KeepWaterOutIndices[3] = 1;
-	KeepWaterOutIndices[4] = 2;
-	KeepWaterOutIndices[5] = 3;
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
-	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
-	switch (GetModelIndex()) {
+	switch (boat->GetModelIndex()) {
 	case MI_SPEEDER:
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[1],  1.15f, 3.61f, 1.03f);
@@ -761,6 +757,22 @@ CBoat::RenderWaterOutPolys(void)
 		RwIm3DVertexSetPos(&KeepWaterOutVertices[3],  1.45f, -3.75f, 0.96f);
 		break;
 	}
+}
+
+void
+CBoat::RenderWaterOutPolys(void)
+{
+	KeepWaterOutIndices[0] = 0;
+	KeepWaterOutIndices[1] = 2;
+	KeepWaterOutIndices[2] = 1;
+	KeepWaterOutIndices[3] = 1;
+	KeepWaterOutIndices[4] = 2;
+	KeepWaterOutIndices[5] = 3;
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[0], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[1], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[2], 255, 255, 255, 255);
+	RwIm3DVertexSetRGBA(&KeepWaterOutVertices[3], 255, 255, 255, 255);
+	SetKeepWaterOutPositions(this);
 	KeepWaterOutVertices[0].u = 0.0f;
 	KeepWaterOutVertices[0].v = 0.0f;
 	KeepWaterOutVertices[1].u = 1.0f;
@@ -862,6 +874,21 @@ CBoat::SetupModelNodes()
 	CClumpModelInfo::FillFrameArray(GetClump(), m_aBoatNodes);
 }
 
+static void
+ReplaceBoatWithShorterWake(CBoat *boat, int16 nNumWakePoints)
+{
+	int16 frameId2 = -1;
+	for (int16 j = 0; j < ARRAY_SIZE(CBoat::apFrameWakeGeneratingBoats); j++) {
+		if (CBoat::apFrameWakeGeneratingBoats[j]->m_nNumWakePoints < nNumWakePoints) {
+			frameId2 = j;
+			nNumWakePoints = CBoat::apFrameWakeGeneratingBoats[j]->m_nNumWakePoints;
+		}
+	}
+
+	if (frameId2 != -1)
+		CBoat::apFrameWakeGeneratingBoats[frameId2] = boat;
+}
+
 void
 CBoat::FillBoatList()
 {
@@ -878,16 +905,7 @@ CBoat::FillBoatList()
 			int16 nNumWakePoints = boat->m_nNumWakePoints;
 			if (nNumWakePoints != 0) {
 				if (frameId >= ARRAY_SIZE(apFrameWakeGeneratingBoats)) {
-					int16 frameId2 = -1;
-					for (int16 j = 0; j < ARRAY_SIZE(apFrameWakeGeneratingBoats); j++) {
-						if (apFrameWakeGeneratingBoats[j]->m_nNumWakePoints < nNumWakePoints) {
-							frameId2 = j;
-							nNumWakePoints = apFrameWakeGeneratingBoats[j]->m_nNumWakePoints;
-						}
-					}
-
-					if (frameId2 != -1)
-						apFrameWakeGeneratingBoats[frameId2] = boat;
+					ReplaceBoatWithShorterWake(boat, nNumWakePoints);
 				} else {
 					apFrameWakeGeneratingBoats[frameId++] = boat;
 				}

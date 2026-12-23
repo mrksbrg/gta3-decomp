@@ -3,3 +3,16 @@ lap2-001,src/peds/PedAI.cpp,function CPed::RegisterThreatWithGangPeds,2026-12-23
 lap2-002,src/peds/PedCarJack.cpp,function CPed::BeingDraggedFromCar,2026-12-23 15:45,5a206309df,8.3,1,2026-12-23 15:45,4d853e6e29,8.39,kept
 lap2-003,src/vehicles/Floater.cpp,function cBuoyancy::PreCalcSetup,2026-12-23 15:46,ae394bf049,9.68,2,2026-12-23 15:46,f9f46e9be2,10.0,kept
 lap2-004,src/weapons/BulletInfo.cpp,function CBulletInfo::Update,2026-12-23 15:50,6ce924a042,6.66,4,2026-12-23 15:50,38294df91a,6.81,kept
+lap2-005,src/vehicles/CarInput.cpp,smell Bumpy Road Ahead,2026-12-23 16:01,257f80fb66,5.18,5,2026-12-23 16:02,574f22baa9,5.15,undone
+lap2-006,src/weapons/ShotInfo.cpp,function CShotInfo::Update,2026-12-23 16:04,2871063fae,8.85,1,2026-12-23 16:04,7b2d9ad7fc,8.36,undone
+lap2-007,src/peds/PedEnterCar.cpp,function DragOutOnLeftSide,2026-12-23 16:34,0b6d701ff3,4.72,1,2026-12-23 16:34,6f7a0788ee,4.72,undone
+lap2-008,src/entities/Physical.cpp,function CPhysical::ProcessCollisionSectorList,2026-12-23 17:04,299cae3c7f,1.12,2,2026-12-23 17:05,b5cc992171,1.15,kept
+lap2-009,src/entities/Physical.cpp,function CPhysical::ProcessShiftSectorList,2026-12-23 17:05,1123373878,1.15,0,2026-12-23 17:05,3745e22701,1.15,undone
+lap2-010,src/collision/Collision.cpp,function CCollision::DrawColModel,2026-12-23 17:05,165d8084d2,1.51,0,2026-12-23 17:06,8b439b9586,1.51,undone
+lap2-011,src/collision/Collision.cpp,function CCollision::DrawColModel_Coloured,2026-12-23 17:06,4dbf93b970,1.51,1,2026-12-23 17:06,bb9741ebe8,1.57,kept
+lap2-012,src/audio/sampman_oal.cpp,function cSampleManager::Initialise,2026-12-23 17:06,fd7d0c1fc3,3.25,5,2026-12-23 17:07,d3b26ac9a6,3.26,kept
+lap2-013,src/weapons/Weapon.cpp,function CWeapon::FireShotgun,2026-12-23 17:09,19643cfa5a,1.39,1,2026-12-23 17:09,eaa4ccda71,1.4,kept
+lap2-014,src/weapons/Weapon.cpp,function CWeapon::Fire,2026-12-23 17:09,c569cc0089,1.4,1,2026-12-23 17:11,6a6d0a8dd6,1.4,undone
+lap2-015,src/weapons/Weapon.cpp,function CWeapon::DoBulletImpact,2026-12-23 17:11,07ca982333,1.4,1,2026-12-23 17:12,8be9993f65,1.4,undone
+lap2-016,src/weapons/Weapon.cpp,function CWeapon::FireInstantHit,2026-12-23 17:13,0a5e0cfc0e,1.4,0,2026-12-23 17:13,a2ee12d2cf,1.4,undone
+lap2-017,src/weapons/Weapon.cpp,function CWeapon::FireMelee,2026-12-23 17:14,dd92bdf0f3,1.4,1,2026-12-23 17:14,bcf01a8554,1.4,undone

@@ -174,6 +174,12 @@ cAudioManager::ServicePoliceRadio()
 	ServicePoliceRadioChannel(wantedLevel);
 }
 
+static bool
+IsNoiseOrNothing(uint32 sample)
+{
+	return ((sample >= SFX_POLICE_RADIO_MESSAGE_NOISE_1) && (sample <= SFX_POLICE_RADIO_MESSAGE_NOISE_3)) || sample == TOTAL_AUDIO_SAMPLES;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -266,7 +272,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 			if (wantedLevel == 0) {
 				if (gSpecialSuspectLastSeenReport) {
 					gSpecialSuspectLastSeenReport = FALSE;
-				} else if (((sample >= SFX_POLICE_RADIO_MESSAGE_NOISE_1) && (sample <= SFX_POLICE_RADIO_MESSAGE_NOISE_3)) || sample == TOTAL_AUDIO_SAMPLES) {
+				} else if (IsNoiseOrNothing(sample)) {
 					bChannelOpen = FALSE;
 					processed = TRUE;
 				}
@@ -300,6 +306,18 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 			}
 			if (processed) ResetPoliceRadio();
 		}
+	}
+}
+
+static void
+ReplaceCrimeForRadio(cAMCrime &crime)
+{
+	switch (crime.type) {
+	case CRIME_PED_BURNED: crime.type = CRIME_HIT_PED; break;
+	case CRIME_COP_BURNED: crime.type = CRIME_HIT_COP; break;
+	case CRIME_VEHICLE_BURNED: crime.type = CRIME_STEAL_CAR; break;
+	case CRIME_DESTROYED_CESSNA: crime.type = CRIME_SHOOT_HELI; break;
+	default: break;
 	}
 }
 
@@ -340,13 +358,7 @@ cAudioManager::SetupCrimeReport()
 				m_sPoliceRadioQueue.Add(m_anRandomTable[4] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
 				m_sPoliceRadioQueue.Add(m_anRandomTable[0] % 3 + SFX_WEVE_GOT);
 				m_sPoliceRadioQueue.Add(m_anRandomTable[1] % 2 + SFX_A_10_1);
-				switch (m_aCrimes[i].type) {
-				case CRIME_PED_BURNED: m_aCrimes[i].type = CRIME_HIT_PED; break;
-				case CRIME_COP_BURNED: m_aCrimes[i].type = CRIME_HIT_COP; break;
-				case CRIME_VEHICLE_BURNED: m_aCrimes[i].type = CRIME_STEAL_CAR; break;
-				case CRIME_DESTROYED_CESSNA: m_aCrimes[i].type = CRIME_SHOOT_HELI; break;
-				default: break;
-				}
+				ReplaceCrimeForRadio(m_aCrimes[i]);
 				m_sPoliceRadioQueue.Add(m_aCrimes[i].type + SFX_CRIME_1 - 1);
 				m_sPoliceRadioQueue.Add(SFX_IN);
 				if (sampleIndex == SFX_POLICE_RADIO_SHORESIDE_VALE &&
@@ -700,11 +712,17 @@ cAudioManager::SetupSuspectLastSeenReport()
 	}
 }
 
+static bool
+CanReportCrime(bool8 isInitialised)
+{
+	return isInitialised && MusicManager.m_nMusicMode != MUSICMODE_CUTSCENE && FindPlayerPed()->m_pWanted->GetWantedLevel() > 0;
+}
+
 void
 cAudioManager::ReportCrime(eCrimeType type, const CVector &pos)
 {
 	int32 lastCrime = ARRAY_SIZE(m_aCrimes);
-	if (m_bIsInitialised && MusicManager.m_nMusicMode != MUSICMODE_CUTSCENE && FindPlayerPed()->m_pWanted->GetWantedLevel() > 0 &&
+	if (CanReportCrime(m_bIsInitialised) &&
 		(type > CRIME_NONE || type < NUM_CRIME_TYPES) && m_FrameCounter >= gMinTimeToNextReport[type]) {
 		for (int32 i = 0; i < ARRAY_SIZE(m_aCrimes); i++) {
 			if (m_aCrimes[i].type != CRIME_NONE) {

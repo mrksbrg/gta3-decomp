@@ -336,6 +336,13 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 		return fired;
 }
 
+static void
+UseRoundFromCar(CWeapon *weapon)
+{
+	if ( weapon->m_nAmmoInClip > 0 ) weapon->m_nAmmoInClip--;
+	if ( weapon->m_nAmmoTotal < 25000 && weapon->m_nAmmoTotal > 0 ) weapon->m_nAmmoTotal--;
+}
+
 bool
 CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 {
@@ -351,8 +358,7 @@ CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 	{
 		DMAudio.PlayOneShot(shooter->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
 
-		if ( m_nAmmoInClip > 0 ) m_nAmmoInClip--;
-		if ( m_nAmmoTotal < 25000 && m_nAmmoTotal > 0 ) m_nAmmoTotal--;
+		UseRoundFromCar(this);
 
 		m_eWeaponState = WEAPONSTATE_FIRING;
 
@@ -1179,6 +1185,27 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 	BlowUpExplosiveThings(victim);
 }
 
+static void
+PushObjectWithShot(CEntity *victim, CColPoint &point)
+{
+	CObject *victimObject = (CObject *)victim;
+
+	if ( !victimObject->bInfiniteMass )
+	{
+		if ( victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f )
+		{
+			victimObject->SetIsStatic(false);
+			victimObject->AddToMovingList();
+		}
+
+		if ( !victimObject->GetIsStatic())
+		{
+			CVector moveForce = point.normal*-5.0f;
+			victimObject->ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
+		}
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -1387,22 +1414,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 						if ( victim->IsObject() )
 						{
-							CObject *victimObject = (CObject *)victim;
-
-							if ( !victimObject->bInfiniteMass )
-							{
-								if ( victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f )
-								{
-									victimObject->SetIsStatic(false);
-									victimObject->AddToMovingList();
-								}
-
-								if ( !victimObject->GetIsStatic())
-								{
-									CVector moveForce = point.normal*-5.0f;
-									victimObject->ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
-								}
-							}
+							PushObjectWithShot(victim, point);
 						}
 
 						break;
@@ -1590,18 +1602,24 @@ CWeapon::FireAreaEffect(CEntity *shooter, CVector *fireSource)
 	return true;
 }
 
+static bool
+IsFirstPersonAimMode(int16 mode)
+{
+	return mode == CCam::MODE_M16_1STPERSON
+		|| mode == CCam::MODE_SNIPER
+		|| mode == CCam::MODE_ROCKETLAUNCHER
+		|| mode == CCam::MODE_M16_1STPERSON_RUNABOUT
+		|| mode == CCam::MODE_SNIPER_RUNABOUT
+		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
+}
+
 bool
 CWeapon::FireSniper(CEntity *shooter)
 {
 	ASSERT(shooter!=nil);
 
 	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-	if (!( mode == CCam::MODE_M16_1STPERSON
-		|| mode == CCam::MODE_SNIPER
-		|| mode == CCam::MODE_ROCKETLAUNCHER
-		|| mode == CCam::MODE_M16_1STPERSON_RUNABOUT
-		|| mode == CCam::MODE_SNIPER_RUNABOUT
-		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT) )
+	if (!( IsFirstPersonAimMode(mode)) )
 	{
 		return false;
 	}
@@ -1640,6 +1658,33 @@ CWeapon::FireSniper(CEntity *shooter)
 	return true;
 }
 
+static bool
+IsFirstPersonFireMode(int16 mode)
+{
+	return mode == CCam::MODE_M16_1STPERSON
+		|| mode == CCam::MODE_SNIPER
+		|| mode == CCam::MODE_ROCKETLAUNCHER
+		|| mode == CCam::MODE_M16_1STPERSON_RUNABOUT
+		|| mode == CCam::MODE_SNIPER_RUNABOUT
+		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT
+		|| mode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
+static void
+ShakeAim(eWeaponType weaponType)
+{
+	if ( weaponType == WEAPONTYPE_M16 )
+	{
+		TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
+		TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
+	}
+	else if ( weaponType == WEAPONTYPE_HELICANNON )
+	{
+		TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
+		TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
+	}
+}
+
 bool
 CWeapon::FireM16_1stPerson(CEntity *shooter)
 {
@@ -1647,13 +1692,7 @@ CWeapon::FireM16_1stPerson(CEntity *shooter)
 
 	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 
-	if (!( mode == CCam::MODE_M16_1STPERSON
-		|| mode == CCam::MODE_SNIPER
-		|| mode == CCam::MODE_ROCKETLAUNCHER
-		|| mode == CCam::MODE_M16_1STPERSON_RUNABOUT
-		|| mode == CCam::MODE_SNIPER_RUNABOUT
-		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT
-		|| mode == CCam::MODE_HELICANNON_1STPERSON) )
+	if (!( IsFirstPersonFireMode(mode)) )
 	{
 		return false;
 	}
@@ -1697,16 +1736,7 @@ CWeapon::FireM16_1stPerson(CEntity *shooter)
 #endif
 		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 
-		if ( m_eWeaponType == WEAPONTYPE_M16 )
-		{
-			TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
-			TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
-		}
-		else if ( m_eWeaponType == WEAPONTYPE_HELICANNON )
-		{
-			TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
-			TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
-		}
+		ShakeAim(m_eWeaponType);
 	}
 
 	return true;
@@ -2133,6 +2163,17 @@ CWeapon::Update(int32 audioEntity)
 	}
 }
 
+static void
+SplashRoundOnWater(CVector *target, const CColPoint &point)
+{
+	float waterLevel;
+	if ( CWaterLevel::GetWaterLevel((*target).x, (*target).y, (*target).z + 10.0f, &waterLevel, false) )
+	{
+		CParticle::AddParticle(PARTICLE_BOAT_SPLASH, CVector((*target).x, (*target).y, waterLevel), CVector(0.0f, 0.0f, 0.01f));
+		PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_WATER, point.point); // no sound(empty)
+	}
+}
+
 void
 FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 {
@@ -2229,12 +2270,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 	}
 	else
 	{
-		float waterLevel;
-		if ( CWaterLevel::GetWaterLevel((*target).x, (*target).y, (*target).z + 10.0f, &waterLevel, false) )
-		{
-			CParticle::AddParticle(PARTICLE_BOAT_SPLASH, CVector((*target).x, (*target).y, waterLevel), CVector(0.0f, 0.0f, 0.01f));
-			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_WATER, point.point); // no sound(empty)
-		}
+		SplashRoundOnWater(target, point);
 	}
 }
 
@@ -2248,6 +2284,13 @@ bool
 CWeapon::IsType2Handed(void)
 {
 	return m_eWeaponType >= WEAPONTYPE_SHOTGUN && m_eWeaponType <= WEAPONTYPE_FLAMETHROWER && m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER;
+}
+
+static void
+MaybeDiveFromShot(CPed *ped, CPhysical *shooter)
+{
+	if ( ped != FindPlayerPed() && !((uint8)(ped->m_randomSeed ^ CGeneral::GetRandomNumber()) & 31) )
+		ped->SetEvasiveDive(shooter, 1);
 }
 
 void
@@ -2274,8 +2317,7 @@ CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target
 				&& ped->GetPosition().y > miny && ped->GetPosition().y < maxy
 				&& ped->GetPosition().z > minz && ped->GetPosition().z < maxz )
 			{
-				if ( ped != FindPlayerPed() && !((uint8)(ped->m_randomSeed ^ CGeneral::GetRandomNumber()) & 31) )
-					ped->SetEvasiveDive(shooter, 1);
+				MaybeDiveFromShot(ped, shooter);
 			}
 		}
 	}

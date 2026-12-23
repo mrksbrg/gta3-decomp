@@ -757,6 +757,121 @@ void cSampleManager::ReacquireDigitalHandle(void)
 	// TODO? alcProcessContext
 }
 
+static void
+ResetSampleBanks()
+{
+	fpSampleDescHandle = NULL;
+	fpSampleDataHandle = NULL;
+	
+	for ( int32 i = 0; i < MAX_SFX_BANKS; i++ )
+	{
+		gBankLoaded[i]                   = LOADING_STATUS_NOT_LOADED;
+		nSampleBankDiscStartOffset[i]    = 0;
+		nSampleBankSize[i]               = 0;
+		nSampleBankMemoryStartAddress[i] = 0;
+	}
+}
+
+static void
+SetUpListener()
+{
+	alListenerf (AL_GAIN,     1.0f);
+	alListener3f(AL_POSITION, 0.0f, 0.0f, 0.0f);
+	alListener3f(AL_VELOCITY, 0.0f, 0.0f, 0.0f);
+	ALfloat orientation[6] = { 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+	alListenerfv(AL_ORIENTATION, orientation);
+	
+	alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
+}
+
+static void
+SetUpStreamSources()
+{
+	alGenSources(MAX_STREAMS*2, ALStreamSources[0]);
+	for ( int32 i = 0; i < MAX_STREAMS; i++ )
+	{
+		alGenBuffers(NUM_STREAMBUFFERS, ALStreamBuffers[i]); 
+		alSourcei(ALStreamSources[i][0], AL_SOURCE_RELATIVE, AL_TRUE);
+		alSource3f(ALStreamSources[i][0], AL_POSITION, 0.0f, 0.0f, 0.0f);
+		alSourcef(ALStreamSources[i][0], AL_GAIN, 1.0f);
+		alSourcei(ALStreamSources[i][1], AL_SOURCE_RELATIVE, AL_TRUE);
+		alSource3f(ALStreamSources[i][1], AL_POSITION, 0.0f, 0.0f, 0.0f);
+		alSourcef(ALStreamSources[i][1], AL_GAIN, 1.0f);
+	}
+}
+
+static void
+SetUpChannels()
+{
+	CChannel::InitChannels();
+
+	for ( int32 i = 0; i < MAXCHANNELS; i++ )
+		aChannel[i].Init(i);
+	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
+		aChannel[MAXCHANNELS+i].Init(MAXCHANNELS+i, true);
+}
+
+static void
+ResetStreams()
+{
+	for ( int32 i = 0; i < MAX_STREAMS; i++ )
+	{
+		aStream[i]->Close();
+
+		nStreamVolume[i] = 100;
+		nStreamPan[i]    = 63;
+	}
+}
+
+static void
+ChooseFirstMP3()
+{
+	nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] = 0;
+	
+	for ( tMP3Entry *e = _pMP3List; e != NULL; e = e->pNext )
+	{
+		e->nTrackStreamPos = nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER];
+		nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] += e->nTrackLength;
+	}
+	
+	time_t t = time(NULL);
+	tm *localtm;
+	bool8 bUseRandomTable;
+	
+	if ( t == -1 )
+		bUseRandomTable = TRUE;
+	else
+	{
+		bUseRandomTable = FALSE;
+		localtm = localtime(&t);
+	}
+	
+	int32 randval;
+	if ( bUseRandomTable )
+		randval = AudioManager.m_anRandomTable[1];
+	else
+		randval = localtm->tm_sec * localtm->tm_min;
+	
+	_CurMP3Index = randval % nNumMP3s;
+	
+	tMP3Entry *randmp3 = _pMP3List;
+	for ( int32 i = randval % nNumMP3s; i > 0; --i)
+		randmp3 = randmp3->pNext;
+	
+	if ( bUseRandomTable )
+		_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
+	else
+	{
+		if ( localtm->tm_sec > 0 )
+		{
+			int32 s = localtm->tm_sec;
+			_CurMP3Pos = s*s*s*s*s*s*s*s                 % randmp3->nTrackLength;
+		}
+		else
+			_CurMP3Pos = AudioManager.m_anRandomTable[0] % randmp3->nTrackLength;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -805,16 +920,7 @@ cSampleManager::Initialise(void)
 	}
 	
 	{
-		fpSampleDescHandle = NULL;
-		fpSampleDataHandle = NULL;
-		
-		for ( int32 i = 0; i < MAX_SFX_BANKS; i++ )
-		{
-			gBankLoaded[i]                   = LOADING_STATUS_NOT_LOADED;
-			nSampleBankDiscStartOffset[i]    = 0;
-			nSampleBankSize[i]               = 0;
-			nSampleBankMemoryStartAddress[i] = 0;
-		}
+		ResetSampleBanks();
 	}
 	
 	{
@@ -860,13 +966,7 @@ cSampleManager::Initialise(void)
 			return FALSE;
 		}
 		
-		alListenerf (AL_GAIN,     1.0f);
-		alListener3f(AL_POSITION, 0.0f, 0.0f, 0.0f);
-		alListener3f(AL_VELOCITY, 0.0f, 0.0f, 0.0f);
-		ALfloat orientation[6] = { 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
-		alListenerfv(AL_ORIENTATION, orientation);
-		
-		alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
+		SetUpListener();
 		
 		if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
 		{
@@ -875,24 +975,9 @@ cSampleManager::Initialise(void)
 			alGenEffects(1, &ALEffect);
 		}
 
-		alGenSources(MAX_STREAMS*2, ALStreamSources[0]);
-		for ( int32 i = 0; i < MAX_STREAMS; i++ )
-		{
-			alGenBuffers(NUM_STREAMBUFFERS, ALStreamBuffers[i]); 
-			alSourcei(ALStreamSources[i][0], AL_SOURCE_RELATIVE, AL_TRUE);
-			alSource3f(ALStreamSources[i][0], AL_POSITION, 0.0f, 0.0f, 0.0f);
-			alSourcef(ALStreamSources[i][0], AL_GAIN, 1.0f);
-			alSourcei(ALStreamSources[i][1], AL_SOURCE_RELATIVE, AL_TRUE);
-			alSource3f(ALStreamSources[i][1], AL_POSITION, 0.0f, 0.0f, 0.0f);
-			alSourcef(ALStreamSources[i][1], AL_GAIN, 1.0f);
-		}
+		SetUpStreamSources();
 		
-		CChannel::InitChannels();
-
-		for ( int32 i = 0; i < MAXCHANNELS; i++ )
-			aChannel[i].Init(i);
-		for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
-			aChannel[MAXCHANNELS+i].Init(MAXCHANNELS+i, true);
+		SetUpChannels();
 		
 		if ( IsFXSupported() )
 		{
@@ -970,13 +1055,7 @@ cSampleManager::Initialise(void)
 	}
 	
 	{
-		for ( int32 i = 0; i < MAX_STREAMS; i++ )
-		{
-			aStream[i]->Close();
-
-			nStreamVolume[i] = 100;
-			nStreamPan[i]    = 63;
-		}
+		ResetStreams();
 	}
 
 	{
@@ -1002,50 +1081,7 @@ cSampleManager::Initialise(void)
 		
 		if ( nNumMP3s != 0 )
 		{
-			nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] = 0;
-			
-			for ( tMP3Entry *e = _pMP3List; e != NULL; e = e->pNext )
-			{
-				e->nTrackStreamPos = nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER];
-				nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] += e->nTrackLength;
-			}
-			
-			time_t t = time(NULL);
-			tm *localtm;
-			bool8 bUseRandomTable;
-			
-			if ( t == -1 )
-				bUseRandomTable = TRUE;
-			else
-			{
-				bUseRandomTable = FALSE;
-				localtm = localtime(&t);
-			}
-			
-			int32 randval;
-			if ( bUseRandomTable )
-				randval = AudioManager.m_anRandomTable[1];
-			else
-				randval = localtm->tm_sec * localtm->tm_min;
-			
-			_CurMP3Index = randval % nNumMP3s;
-			
-			tMP3Entry *randmp3 = _pMP3List;
-			for ( int32 i = randval % nNumMP3s; i > 0; --i)
-				randmp3 = randmp3->pNext;
-			
-			if ( bUseRandomTable )
-				_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
-			else
-			{
-				if ( localtm->tm_sec > 0 )
-				{
-					int32 s = localtm->tm_sec;
-					_CurMP3Pos = s*s*s*s*s*s*s*s                 % randmp3->nTrackLength;
-				}
-				else
-					_CurMP3Pos = AudioManager.m_anRandomTable[0] % randmp3->nTrackLength;
-			}
+			ChooseFirstMP3();
 		}
 		else
 			_CurMP3Pos = 0;
@@ -1054,6 +1090,35 @@ cSampleManager::Initialise(void)
 	}
 	
 	return TRUE;
+}
+
+static void
+DeleteEffects()
+{
+	if ( alIsEffect(ALEffect) )
+	{
+		alEffecti(ALEffect, AL_EFFECT_TYPE, AL_EFFECT_NULL);
+		alDeleteEffects(1, &ALEffect);
+		ALEffect = AL_EFFECT_NULL;
+	}
+	
+	if (alIsAuxiliaryEffectSlot(ALEffectSlot))
+	{
+		alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, AL_EFFECT_NULL);
+		
+		alDeleteAuxiliaryEffectSlots(1, &ALEffectSlot);
+		ALEffectSlot = AL_EFFECTSLOT_NULL;
+	}
+}
+
+static void
+FreeSampleBank(int32 nBank)
+{
+	if ( nSampleBankMemoryStartAddress[nBank] != 0 )
+	{
+		free((void *)nSampleBankMemoryStartAddress[nBank]);
+		nSampleBankMemoryStartAddress[nBank] = 0;
+	}
 }
 
 void
@@ -1067,20 +1132,7 @@ cSampleManager::Terminate(void)
 	
 	if ( IsFXSupported() )
 	{
-		if ( alIsEffect(ALEffect) )
-		{
-			alEffecti(ALEffect, AL_EFFECT_TYPE, AL_EFFECT_NULL);
-			alDeleteEffects(1, &ALEffect);
-			ALEffect = AL_EFFECT_NULL;
-		}
-		
-		if (alIsAuxiliaryEffectSlot(ALEffectSlot))
-		{
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, AL_EFFECT_NULL);
-			
-			alDeleteAuxiliaryEffectSlots(1, &ALEffectSlot);
-			ALEffectSlot = AL_EFFECTSLOT_NULL;
-		}
+		DeleteEffects();
 	}
 	
 	for ( int32 i = 0; i < MAX_STREAMS; i++ )
@@ -1114,17 +1166,9 @@ cSampleManager::Terminate(void)
 	for(int32 i = 0; i < MAX_STREAMS; i++)
 		delete aStream[i];
 
-	if ( nSampleBankMemoryStartAddress[SFX_BANK_0] != 0 )
-	{
-		free((void *)nSampleBankMemoryStartAddress[SFX_BANK_0]);
-		nSampleBankMemoryStartAddress[SFX_BANK_0] = 0;
-	}
+	FreeSampleBank(SFX_BANK_0);
 
-	if ( nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] != 0 )
-	{
-		free((void *)nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS]);
-		nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] = 0;
-	}
+	FreeSampleBank(SFX_BANK_PED_COMMENTS);
 	
 	_bSampmanInitialised = FALSE;
 }
@@ -1187,6 +1231,14 @@ cSampleManager::SetMonoMode(uint8 nMode)
 	m_nMonoMode = nMode;
 }
 
+static bool
+IsBankSkippedInCutscene(uint8 nBank)
+{
+	return MusicManager.IsInitialised()
+		&& MusicManager.GetMusicMode() == MUSICMODE_CUTSCENE
+		&& nBank != SFX_BANK_0;
+}
+
 bool8
 cSampleManager::LoadSampleBank(uint8 nBank)
 {
@@ -1195,9 +1247,7 @@ cSampleManager::LoadSampleBank(uint8 nBank)
 	if ( CTimer::GetIsCodePaused() )
 		return FALSE;
 	
-	if ( MusicManager.IsInitialised()
-		&& MusicManager.GetMusicMode() == MUSICMODE_CUTSCENE
-		&& nBank != SFX_BANK_0 )
+	if ( IsBankSkippedInCutscene(nBank) )
 	{
 		return FALSE;
 	}

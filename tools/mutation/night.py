@@ -4,12 +4,15 @@
     python tools/mutation/night.py lap1 --minutes 10     # trial: how fast is this machine?
     python tools/mutation/night.py lap1                  # until its list is done
     python tools/mutation/night.py all                   # one machine does every list
-    python tools/mutation/night.py near10 cam win hangs  # several lists, one after the other
+    python tools/mutation/night.py calls near10 cam win hangs  # several lists, one after the other
 
 The plan (tools/mutation/plans/<date>/) has one file list per machine, in order of
 priority: the files closest to Code Health 10 first (`near10`: those at 7 or more, for the
 desktop), and prepared.zip: which harness runs execute which line, and every mutant. They
 were made from the game code of commit SOURCE, so LLVM is not needed here.
+
+`calls` (calls.py) puts arguments in the wrong place at the calls that Recipe A would change.
+Its results are kept apart, in calls.jsonl.
 
 Two lists are retests, with their own .zip and .ids. `cam`: the mutants of Cam.cpp that
 survived or were not reached before and that the runs added on 2026-12-23 reach (only those
@@ -118,6 +121,8 @@ def collect(out, name):
     # the last folder by name counts for a file: a retest after the results it completes
     dest = os.path.join(HERE, "results", "%s-%s%s" % (DATE, "" if only_ids(name) is None else "retest-", name))
     os.makedirs(dest, exist_ok=True)
+    # faulty calls say nothing about the rest of their files: another name, read by callcheck.py
+    target = "calls.jsonl" if name == "calls" else "results.jsonl"
     lines = []
     for n in sorted(os.listdir(out)):
         if re.match(r"results_lane\d+\.jsonl$", n):
@@ -125,7 +130,7 @@ def collect(out, name):
     if only_ids(name) is not None:
         lines = with_earlier(lines, earlier_results(), open(os.path.join(PLAN, name + ".txt")).read().split(),
                              earlier_ids(name))
-    with open(os.path.join(dest, "results.jsonl"), "w", newline="\n") as f:
+    with open(os.path.join(dest, target), "w", newline="\n") as f:
         f.write("".join(l + "\n" for l in lines))
     for n in ("report.md", "baseline_drift.json"):
         if os.path.exists(os.path.join(out, n)):
@@ -158,7 +163,7 @@ def start_commit():
 
 def unpack(tree, name):
     """Puts a list and its mutants in the copy: from then on this copy may change."""
-    prepared = os.path.join(tree, "build", "mutation", DATE + ("-prepared" if only_ids(name) is None else "-" + name + "-prepared"))
+    prepared = os.path.join(tree, "build", "mutation", DATE + ("-prepared" if prepared_zip(name).endswith("prepared.zip") else "-" + name + "-prepared"))
     with zipfile.ZipFile(prepared_zip(name)) as z:
         z.extractall(prepared)
     files = open(os.path.join(PLAN, name + ".txt")).read().split()

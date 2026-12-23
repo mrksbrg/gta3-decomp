@@ -43,6 +43,17 @@ AreDoorsUnlocked(CAutomobile *car)
 }
 
 static void
+UpdateBFInjectionEngineStatus(CAutomobile *car)
+{
+	if(car->GetModelIndex() == MI_BFINJECT){
+		if(car->m_fHealth < 400.0f)
+			car->Damage.SetEngineStatus(200);
+		else if(car->m_fHealth < 600.0f)
+			car->Damage.SetEngineStatus(100);
+	}
+}
+
+static void
 UpdateEngineStatusFromHealth(CAutomobile *car)
 {
 	if(car->m_fHealth < 250.0f){
@@ -56,13 +67,16 @@ UpdateEngineStatusFromHealth(CAutomobile *car)
 				car->m_pSetOnFireEntity->RegisterReference(&car->m_pSetOnFireEntity);
 		}
 	}else{
-		if(car->GetModelIndex() == MI_BFINJECT){
-			if(car->m_fHealth < 400.0f)
-				car->Damage.SetEngineStatus(200);
-			else if(car->m_fHealth < 600.0f)
-				car->Damage.SetEngineStatus(100);
-		}
+		UpdateBFInjectionEngineStatus(car);
 	}
+}
+
+static void
+ReduceHealthOfOtherCar(CAutomobile *car, float damage)
+{
+	if(damage > 35.0f && car->pDriver)
+		car->pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
+	car->m_fHealth -= car->bTakeLessDamage ? damage/12.0f : damage/4.0f;
 }
 
 static void
@@ -73,9 +87,7 @@ ReduceHealthByCollision(CAutomobile *car, float damage)
 		if(car == FindPlayerVehicle()){
 			car->m_fHealth -= car->bTakeLessDamage ? damage/6.0f : damage/2.0f;
 		}else{
-			if(damage > 35.0f && car->pDriver)
-				car->pDriver->Say(SOUND_PED_ANNOYED_DRIVER);
-			car->m_fHealth -= car->bTakeLessDamage ? damage/12.0f : damage/4.0f;
+			ReduceHealthOfOtherCar(car, damage);
 		}
 		if(car->m_fHealth <= 0.0f && oldHealth > 0)
 			car->m_fHealth = 1.0f;
@@ -141,6 +153,59 @@ IsDamagedByImpulse(CAutomobile *car, float impulse)
 	return impulse > 25.0f && car->GetStatus() != STATUS_WRECKED;
 }
 
+static bool
+IsPlayerHitHard(CAutomobile *car, float impulse)
+{
+	return car->GetStatus() == STATUS_PLAYER && impulse > 50.0f;
+}
+
+static bool
+IsBootExposed(CAutomobile *car)
+{
+	return car->m_aCarNodes[CAR_BOOT] && car->Damage.GetPanelStatus(VEHBUMPER_REAR) == PANEL_STATUS_MISSING;
+}
+
+static bool
+IsNotHitByPlayer(CAutomobile *car)
+{
+	return car->m_pDamageEntity != FindPlayerPed() &&
+		   car->m_pDamageEntity != FindPlayerVehicle();
+}
+
+static bool
+IsBonnetExposed(CAutomobile *car)
+{
+	return car->m_aCarNodes[CAR_BONNET] && car->Damage.GetPanelStatus(VEHBUMPER_FRONT) == PANEL_STATUS_MISSING;
+}
+
+static bool
+IsStandingOnBuilding(CAutomobile *car)
+{
+	return car->m_pDamageEntity->IsBuilding() &&
+		   DotProduct(car->m_vecDamageNormal, car->GetUp()) > 0.6f;
+}
+
+struct CDamagedWing
+{
+	int32 node;
+	tComponent component;
+	ePanels panel;
+};
+
+static bool
+DamageWing(CAutomobile *car, const CDamagedWing &piece, float impulse, float impulseMult)
+{
+	CVector pos(0.0f, 0.0f, 0.0f);
+
+	car->GetComponentWorldPosition(piece.node, pos);
+	car->dmgDrawCarCollidingParticles(pos, impulse);
+	if(car->Damage.ApplyDamage(piece.component, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		car->SetPanelDamage(piece.node, piece.panel);
+		return true;
+	}
+	return false;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -170,14 +235,13 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		if(IsPoliceCarRammedByPlayer(this))
 			FindPlayerPed()->SetWantedLevelNoDrop(1);
 
-		if(GetStatus() == STATUS_PLAYER && impulse > 50.0f){
+		if(IsPlayerHitHard(this, impulse)){
 			uint8 freq = Min(0.4f*impulse*2000.0f/m_fMass + 100.0f, 250.0f);
 			CPad::GetPad(0)->StartShake(40000/freq, freq);
 		}
 
 		if(bOnlyDamagedByPlayer){
-			if(m_pDamageEntity != FindPlayerPed() &&
-			   m_pDamageEntity != FindPlayerVehicle())
+			if(IsNotHitByPlayer(this))
 				return;
 		}
 
@@ -185,8 +249,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			return;
 
 		if(m_pDamageEntity){
-			if(m_pDamageEntity->IsBuilding() &&
-			   DotProduct(m_vecDamageNormal, GetUp()) > 0.6f)
+			if(IsStandingOnBuilding(this))
 				return;
 		}
 
@@ -205,7 +268,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 					SetBumperDamage(CAR_BUMP_FRONT, VEHBUMPER_FRONT);
 					doubleMoney = true;
 				}
-				if(m_aCarNodes[CAR_BONNET] && Damage.GetPanelStatus(VEHBUMPER_FRONT) == PANEL_STATUS_MISSING){
+				if(IsBonnetExposed(this)){
 			case CAR_PIECE_BONNET:
 					GetComponentWorldPosition(CAR_BONNET, pos);
 					dmgDrawCarCollidingParticles(pos, impulse);
@@ -224,7 +287,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 					SetBumperDamage(CAR_BUMP_REAR, VEHBUMPER_REAR);
 					doubleMoney = true;
 				}
-				if(m_aCarNodes[CAR_BOOT] && Damage.GetPanelStatus(VEHBUMPER_REAR) == PANEL_STATUS_MISSING){
+				if(IsBootExposed(this)){
 			case CAR_PIECE_BOOT:
 					GetComponentWorldPosition(CAR_BOOT, pos);
 					dmgDrawCarCollidingParticles(pos, impulse);
@@ -273,20 +336,10 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 				break;
 
 			case CAR_PIECE_WING_LF:
-				GetComponentWorldPosition(CAR_WING_LF, pos);
-				dmgDrawCarCollidingParticles(pos, impulse);
-				if(Damage.ApplyDamage(COMPONENT_PANEL_FRONT_LEFT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-					SetPanelDamage(CAR_WING_LF, VEHPANEL_FRONT_LEFT);
-					doubleMoney = true;
-				}
+				doubleMoney = DamageWing(this, { CAR_WING_LF, COMPONENT_PANEL_FRONT_LEFT, VEHPANEL_FRONT_LEFT }, impulse, impulseMult);
 				break;
 			case CAR_PIECE_WING_RF:
-				GetComponentWorldPosition(CAR_WING_RF, pos);
-				dmgDrawCarCollidingParticles(pos, impulse);
-				if(Damage.ApplyDamage(COMPONENT_PANEL_FRONT_RIGHT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-					SetPanelDamage(CAR_WING_RF, VEHPANEL_FRONT_RIGHT);
-					doubleMoney = true;
-				}
+				doubleMoney = DamageWing(this, { CAR_WING_RF, COMPONENT_PANEL_FRONT_RIGHT, VEHPANEL_FRONT_RIGHT }, impulse, impulseMult);
 				break;
 			case CAR_PIECE_WING_LR:
 				GetComponentWorldPosition(CAR_WING_LR, pos);
@@ -398,10 +451,16 @@ MoveDamagePosToBonnet(CAutomobile *car, CVector &damagePos)
 	}
 }
 
+static bool
+IsSeenFromInside(CAutomobile *car)
+{
+	return car == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson();
+}
+
 void
 CAutomobile::AddDamagedVehicleParticles(void)
 {
-	if(this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
+	if(IsSeenFromInside(this))
 		return;
 
 	uint8 engineStatus = Damage.GetEngineStatus();
