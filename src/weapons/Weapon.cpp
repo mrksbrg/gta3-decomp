@@ -234,6 +234,12 @@ FireHeliCannon(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 		fired = weapon->FireInstantHit(shooter, source);
 }
 
+static bool
+CannotFire(CWeapon *weapon)
+{
+	return weapon->m_eWeaponState != WEAPONSTATE_READY && weapon->m_eWeaponState != WEAPONSTATE_FIRING;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -262,7 +268,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 		(*source).y +=  Cos(angle) * 0.15f;
 	}
 
-	if ( m_eWeaponState != WEAPONSTATE_READY && m_eWeaponState != WEAPONSTATE_FIRING )
+	if ( CannotFire(this) )
 		return false;
 
 	bool fired;
