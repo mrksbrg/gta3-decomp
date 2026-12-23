@@ -51,4 +51,4 @@ lap1-049,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 16:45,85
 lap1-050,src/core/AnimViewer.cpp,function CAnimViewer::Update,2026-12-23 16:47,7a430d6342,5.99,7,2026-12-23 16:47,134c382d67,6.54,kept
 lap1-051,src/core/AnimViewer.cpp,function CAnimViewer::Initialise,2026-12-23 16:47,34e267af11,6.54,2,2026-12-23 16:48,3a9fefce8e,6.72,kept
 lap1-052,src/core/AnimViewer.cpp,function NextModelId,2026-12-23 16:48,5a9b3b7bba,6.72,1,2026-12-23 16:48,40608314dd,6.92,kept
-lap1-053,src/core/MenuScreensCustom.cpp,function IslandLoadingAfterChange,2026-12-23 16:48,a95243694b,7.29,,,,,open
+lap1-053,src/core/MenuScreensCustom.cpp,function IslandLoadingAfterChange,2026-12-23 16:48,a95243694b,7.29,1,2026-12-23 16:48,5886c48e74,7.59,kept
