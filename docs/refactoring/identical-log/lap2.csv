@@ -85,3 +85,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPed::GetLocalPositionToOpenCarDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs; CPed::GetNearestPassengerDoor differs
 2026-12-23,,E,CAutomobile::IsRoomForPedToLeaveCar,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CAutomobile::IsRoomForPedToLeaveCar,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CAutomobile::IsRoomForPedToLeaveCar,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
