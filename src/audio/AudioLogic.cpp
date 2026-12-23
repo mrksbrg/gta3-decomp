@@ -845,6 +845,32 @@ cAudioManager::ProcessCrane()
 	AddSampleToRequestedQueue();
 }
 
+static bool8
+SetProjectileSample(cAudioManager *audio, eWeaponType weaponType, uint8 &Vol)
+{
+	switch (weaponType) {
+	case WEAPONTYPE_ROCKETLAUNCHER:
+		Vol = PROJECTILE_ROCKET_VOLUME;
+		audio->m_sQueueSample.m_MaxDistance = PROJECTILE_ROCKET_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_ROCKET_FLY;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ROCKET_FLY);
+		audio->m_sQueueSample.m_nPriority = 3;
+		break;
+	case WEAPONTYPE_MOLOTOV:
+		Vol = PROJECTILE_MOLOTOV_VOLUME;
+		audio->m_sQueueSample.m_MaxDistance = PROJECTILE_MOLOTOV_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_PED_ON_FIRE;
+		audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		audio->m_sQueueSample.m_nFrequency = 32 * SampleManager.GetSampleBaseFrequency(SFX_PED_ON_FIRE) / 25;
+		audio->m_sQueueSample.m_nPriority = 7;
+		break;
+	default:
+		return FALSE;
+	}
+	return TRUE;
+}
+
 void
 cAudioManager::ProcessProjectiles()
 {
@@ -854,26 +880,9 @@ cAudioManager::ProcessProjectiles()
 		if (!CProjectileInfo::GetProjectileInfo(i)->m_bInUse)
 			continue;
 
-		switch (CProjectileInfo::GetProjectileInfo(i)->m_eWeaponType) {
-		case WEAPONTYPE_ROCKETLAUNCHER:
-			Vol = PROJECTILE_ROCKET_VOLUME;
-			m_sQueueSample.m_MaxDistance = PROJECTILE_ROCKET_MAX_DIST;
-			m_sQueueSample.m_nSampleIndex = SFX_ROCKET_FLY;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_ROCKET_FLY);
-			m_sQueueSample.m_nPriority = 3;
-			break;
-		case WEAPONTYPE_MOLOTOV:
-			Vol = PROJECTILE_MOLOTOV_VOLUME;
-			m_sQueueSample.m_MaxDistance = PROJECTILE_MOLOTOV_MAX_DIST;
-			m_sQueueSample.m_nSampleIndex = SFX_PED_ON_FIRE;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nFrequency = 32 * SampleManager.GetSampleBaseFrequency(SFX_PED_ON_FIRE) / 25;
-			m_sQueueSample.m_nPriority = 7;
-			break;
-		default:
+		if (!SetProjectileSample(this, CProjectileInfo::GetProjectileInfo(i)->m_eWeaponType, Vol))
 			continue;
-		}
+
 		m_sQueueSample.m_fSpeedMultiplier = 4.0f;
 		m_sQueueSample.m_nFramesToPlay = 3;
 		m_sQueueSample.m_vecPos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
