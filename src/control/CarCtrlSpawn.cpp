@@ -341,6 +341,13 @@ SetUpPoliceCar(CAutomobile* pVehicle, int carModel)
 	}
 }
 
+static void
+TurnOnIceCreamMusic(CAutomobile *pVehicle)
+{
+	if (pVehicle && pVehicle->GetModelIndex() == MI_MRWHOOP)
+		pVehicle->m_bSirenOrAlarm = true;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -425,8 +432,7 @@ CCarCtrl::GenerateOneRandomCar()
 	default:
 		break;
 	}
-	if (pVehicle && pVehicle->GetModelIndex() == MI_MRWHOOP)
-		pVehicle->m_bSirenOrAlarm = true;
+	TurnOnIceCreamMusic(pVehicle);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = connectionId;
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
 	float distanceBetweenNodes = (pCurNode->GetPosition() - pNextNode->GetPosition()).Magnitude2D();
