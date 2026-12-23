@@ -545,6 +545,36 @@ FindVehicleEngineVolume(float modificator)
 	return Vol;
 }
 
+static uint8
+FindOtherVehicleEngineVolume(cVehicleParams &params, CAutomobile *automobile, float &modificator, uint32 &freq)
+{
+	cTransmission *transmission;
+	uint8 currentGear;
+	uint8 Vol;
+	float traction = 0.0f;
+
+	transmission = params.m_pTransmission;
+	if (transmission != nil) {
+		currentGear = params.m_pVehicle->m_nCurrentGear;
+		if (automobile->m_nWheelsOnGround > 0) {
+			traction = FindTraction(params, automobile, transmission);
+			modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
+		} else {
+			modificator = UpdateGasPedalAudioInAir(automobile);
+		}
+		if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
+			freq = 13000 * modificator + 14000;
+		else
+			freq = 1200 * currentGear + 18000 * modificator + 14000;
+		Vol = FindVehicleEngineVolume(modificator);
+	} else {
+		modificator = 0.0f;
+		Vol = VEHICLE_ENGINE_BASE_VOLUME;
+	}
+
+	return Vol;
+}
+
 bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
@@ -555,10 +585,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 	uint32 freq;
 #endif
 	uint8 Vol;
-	cTransmission *transmission;
-	uint8 currentGear;
 	float modificator;
-	float traction = 0.0f;
 
 	if (!(params.m_fDistance < SQR(VEHICLE_ENGINE_MAX_DIST)))
 		return FALSE;
@@ -577,24 +604,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 	else if (FindPlayerVehicle() == automobile)
 		ProcessPlayersVehicleEngine(params, automobile);
 	else {
-		transmission = params.m_pTransmission;
-		if (transmission != nil) {
-			currentGear = params.m_pVehicle->m_nCurrentGear;
-			if (automobile->m_nWheelsOnGround > 0) {
-				traction = FindTraction(params, automobile, transmission);
-				modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
-			} else {
-				modificator = UpdateGasPedalAudioInAir(automobile);
-			}
-			if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
-				freq = 13000 * modificator + 14000;
-			else
-				freq = 1200 * currentGear + 18000 * modificator + 14000;
-			Vol = FindVehicleEngineVolume(modificator);
-		} else {
-			modificator = 0.0f;
-			Vol = VEHICLE_ENGINE_BASE_VOLUME;
-		}
+		Vol = FindOtherVehicleEngineVolume(params, automobile, modificator, freq);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
 			freq = SetVehicleEngineSample(this, params, automobile, modificator, freq);
