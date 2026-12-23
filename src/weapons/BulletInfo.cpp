@@ -101,6 +101,11 @@ static void PlayDeadPedHitAnim(CPed* pPed)
 	}
 }
 
+static bool IsPedGone(CEntity* pSource)
+{
+	return pSource && pSource->IsPed() && !((CPed*)pSource)->IsPointerValid();
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -111,7 +116,7 @@ void CBulletInfo::Update(void)
 	bPlayerSniperBullet = false;
 	for (int i = 0; i < NUM_BULLETS; i++) {
 		CBulletInfo* pBullet = &gaBulletInfo[i];
-		if (pBullet->m_pSource && pBullet->m_pSource->IsPed() && !((CPed*)pBullet->m_pSource)->IsPointerValid())
+		if (IsPedGone(pBullet->m_pSource))
 			pBullet->m_pSource = nil;
 		if (!pBullet->m_bInUse)
 			continue;
