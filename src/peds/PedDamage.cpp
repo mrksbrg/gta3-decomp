@@ -22,6 +22,29 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static void
+DecideWhetherLimbStays(CPed *ped, eWeaponType method, bool &dontRemoveLimb)
+{
+	if (ped->IsPlayer() || ped->bNoCriticalHits)
+		dontRemoveLimb = true;
+	else {
+		switch (method) {
+			case WEAPONTYPE_SNIPERRIFLE:
+				dontRemoveLimb = false;
+				break;
+			case WEAPONTYPE_M16:
+				dontRemoveLimb = false;
+				break;
+			case WEAPONTYPE_SHOTGUN:
+				dontRemoveLimb = CGeneral::GetRandomNumber() & 7;
+				break;
+			default:
+				dontRemoveLimb = CGeneral::GetRandomNumber() & 15;
+				break;
+		}
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -151,24 +174,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					return false;
 
 				bool dontRemoveLimb;
-				if (IsPlayer() || bNoCriticalHits)
-					dontRemoveLimb = true;
-				else {
-					switch (method) {
-						case WEAPONTYPE_SNIPERRIFLE:
-							dontRemoveLimb = false;
-							break;
-						case WEAPONTYPE_M16:
-							dontRemoveLimb = false;
-							break;
-						case WEAPONTYPE_SHOTGUN:
-							dontRemoveLimb = CGeneral::GetRandomNumber() & 7;
-							break;
-						default:
-							dontRemoveLimb = CGeneral::GetRandomNumber() & 15;
-							break;
-					}
-				}
+				DecideWhetherLimbStays(this, method, dontRemoveLimb);
 
 				if (dontRemoveLimb) {
 					if (method == WEAPONTYPE_SHOTGUN) {
