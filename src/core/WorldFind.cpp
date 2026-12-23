@@ -278,15 +278,15 @@ CWorld::TestSphereAgainstWorld(CVector centre, float radius, CEntity *entityToIg
 				                                     centre, radius, entityToIgnore, ignoreSomeObjects);
 				if(foundE) return foundE;
 			}
-			if(checkDummies) {
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], centre,
-				                                     radius, entityToIgnore, false);
-				if(foundE) return foundE;
+			if(!checkDummies)
+				continue;
+			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES], centre,
+			                                     radius, entityToIgnore, false);
+			if(foundE) return foundE;
 
-				foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP],
-				                                     centre, radius, entityToIgnore, false);
-				if(foundE) return foundE;
-			}
+			foundE = TestSphereAgainstSectorList(sector->m_lists[ENTITYLIST_DUMMIES_OVERLAP],
+			                                     centre, radius, entityToIgnore, false);
+			if(foundE) return foundE;
 		}
 	}
 	return foundE;
