@@ -176,63 +176,62 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 	if (type == MOUSE && button == 0)
 		process = false;
 
-	if (process)
+	if(!process)
+		return;
+	CPad *pad = CPad::GetPad(PAD1);
+
+	bool firstPerson = false;
+	bool playerDriving = IsPlayerDriving();
+
+	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+	if (   mode == CCam::MODE_1STPERSON
+		|| IsScopeMode(mode))
 	{
-		CPad *pad = CPad::GetPad(PAD1);
+		firstPerson = true;
+	}
 
-		bool firstPerson = false;
-		bool playerDriving = IsPlayerDriving();
+	CControllerState *state;
+	
+	switch (type)
+	{
+	case KEYBOARD:
+	case OPTIONAL_EXTRA:
+		state = &CPad::GetPad(PAD1)->PCTempKeyState;
+		break;
+	case JOYSTICK:
+		state = &CPad::GetPad(PAD1)->PCTempJoyState;
+		break;
+	case MOUSE:
+		state = &CPad::GetPad(PAD1)->PCTempMouseState;
+		break;
+	default: break;
+	}
 
-		int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-		if (   mode == CCam::MODE_1STPERSON
-			|| IsScopeMode(mode))
+	if (pad != NULL)
+	{
+		if (playerDriving)
 		{
-			firstPerson = true;
+			AffectControllerStateOn_ButtonDown_Driving(button, type, *state);
+			AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(button, type, *state);
 		}
-
-		CControllerState *state;
-		
-		switch (type)
+		else
 		{
-		case KEYBOARD:
-		case OPTIONAL_EXTRA:
-			state = &CPad::GetPad(PAD1)->PCTempKeyState;
-			break;
-		case JOYSTICK:
-			state = &CPad::GetPad(PAD1)->PCTempJoyState;
-			break;
-		case MOUSE:
-			state = &CPad::GetPad(PAD1)->PCTempMouseState;
-			break;
-		default: break;
-		}
-
-		if (pad != NULL)
-		{
-			if (playerDriving)
-			{
-				AffectControllerStateOn_ButtonDown_Driving(button, type, *state);
-				AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(button, type, *state);
-			}
+			AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(button, type, *state);
+			if (firstPerson)
+				AffectControllerStateOn_ButtonDown_FirstPersonOnly(button, type, *state);
 			else
 			{
-				AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(button, type, *state);
-				if (firstPerson)
-					AffectControllerStateOn_ButtonDown_FirstPersonOnly(button, type, *state);
-				else
-				{
-					AffectControllerStateOn_ButtonDown_ThirdPersonOnly(button, type, *state);
-					AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(button, type, *state);
-				}
+				AffectControllerStateOn_ButtonDown_ThirdPersonOnly(button, type, *state);
+				AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(button, type, *state);
 			}
+		}
 
-			AffectControllerStateOn_ButtonDown_AllStates(button, type, *state);
+		AffectControllerStateOn_ButtonDown_AllStates(button, type, *state);
 
 #ifdef REGISTER_START_BUTTON
-			if (button == 12)
-				state->Start = 255;
+		if (button == 12)
+			state->Start = 255;
 #endif
-		}
 	}
 }
 
