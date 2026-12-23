@@ -2,6 +2,12 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 21:35 NOT READY: campaign/mac-03 at 3f8c912752f12197bb040fde916b4c8d1adbb31e passed 91 of 91, but holds the commits to undo above or below this line
+- 2026-12-23 21:28 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
+- 2026-12-23 21:28 FAILED: undo eaeb2970c9b1945badb84826901f0fba56baf099, refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new
+- 2026-12-23 21:28 FAILED: undo d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40, refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new
+- 2026-12-23 21:28 FAILED: undo 1b8c7e77c3444c2f885a6828d4e5961dd47412a2, refused: not the same code in src/renderer/SpecialFX.cpp: C3dMarkers::PlaceMarker differs
+- 2026-12-23 21:28 FAILED: undo 34e7abc192f1d821b663f6ac23ba28aca50005ae, refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: PreprocessComponent is new; CVehicleModelInfo::PreprocessHierarchy differs; CVehicleModelInfo::PreprocessHierarchy is new
 - 2026-12-23 21:25 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
 - 2026-12-23 21:25 FAILED: undo eaeb2970c9b1945badb84826901f0fba56baf099, refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new
 - 2026-12-23 21:25 FAILED: undo d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40, refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new
@@ -281,3 +287,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `b3427ee471febc169186a98cf0e130ed902b88ac` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
 | `2fb24f999c7117b9f47398c09df3343eb059c671` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
 | `f85de78a1866163aaf58c5ffdaa224aaa67f2ba8` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
+| `ce46a3215fae3f66f3239e5dbbec140fce49cff6..3f8c912752f12197bb040fde916b4c8d1adbb31e` | 152 commits | all 91 runs, merged with c9d081a66f; s21_seed3 differed once: diverged at frame 1832; again 0 of 20, base 0 of 20 | passed |
