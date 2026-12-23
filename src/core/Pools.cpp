@@ -482,11 +482,13 @@ INITSAVEBUF
 VALIDATESAVEBUF(size)
 }
 
+#ifdef MISSION_REPLAY
 static bool
 ShouldSavePed(CPed *pPed)
 {
 	return !pPed->bInVehicle || (pPed == CWorld::Players[CWorld::PlayerInFocus].m_pPed && IsQuickSave);
 }
+#endif
 
 void CPools::SavePedPool(uint8* buf, uint32* size)
 {
