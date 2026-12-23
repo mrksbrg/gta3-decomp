@@ -568,6 +568,25 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 	}
 }
 
+static int
+GetGangSize(int randVal)
+{
+	int pedAmount;
+
+	if (randVal < 57) {
+		pedAmount = 1;
+	} else if (randVal >= 74) {
+		if (randVal >= 85)
+			pedAmount = 4;
+		else
+			pedAmount = 3;
+	} else {
+		pedAmount = 2;
+	}
+
+	return pedAmount;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -628,16 +647,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			if (randVal < 50)
 				return;
 
-			if (randVal < 57) {
-				pedAmount = 1;
-			} else if (randVal >= 74) {
-				if (randVal >= 85)
-					pedAmount = 4;
-				else
-					pedAmount = 3;
-			} else {
-				pedAmount = 2;
-			}
+			pedAmount = GetGangSize(randVal);
 		} else
 			pedAmount = 1;
 
