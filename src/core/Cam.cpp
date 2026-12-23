@@ -1005,6 +1005,18 @@ FindSmallerAngle(float DeltaBetaLeft, float DeltaBetaRight)
 	return DeltaBetaRight;
 }
 
+static float
+FindFightCamBetaFix(CCam *cam, const CVector &CameraTarget, float Dist)
+{
+	float BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.25f, 0.0f, true, false, false, true, false);
+	if(BetaFix == 0.0f){
+		BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.5f, DEGTORAD(24.0f), true, false, false, true, false);
+		if(BetaFix == 0.0f)
+			BetaFix = cam->GetPedBetaAngleForClearView(CameraTarget, Dist+0.5f, -DEGTORAD(24.0f), true, false, false, true, false);
+	}
+	return BetaFix;
+}
+
 void
 CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1053,12 +1065,7 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 	BetaFix = 0.0f;
 	Dist = Front.Magnitude2D();
 	if(m_bCollisionChecksOn || PreviouslyFailedBuildingChecks){
-		BetaFix = GetPedBetaAngleForClearView(CameraTarget, Dist+0.25f, 0.0f, true, false, false, true, false);
-		if(BetaFix == 0.0f){
-			BetaFix = GetPedBetaAngleForClearView(CameraTarget, Dist+0.5f, DEGTORAD(24.0f), true, false, false, true, false);
-			if(BetaFix == 0.0f)
-				BetaFix = GetPedBetaAngleForClearView(CameraTarget, Dist+0.5f, -DEGTORAD(24.0f), true, false, false, true, false);
-		}
+		BetaFix = FindFightCamBetaFix(this, CameraTarget, Dist);
 	}
 	if(BetaFix != 0.0f){
 		BetaMaxSpeed = 0.1f;
