@@ -790,12 +790,28 @@ IsOutsideMap(const CVector &heliPos)
 	return heliPos.x < -2000.0f || heliPos.x > 2000.0f || heliPos.y < -2000.0f || heliPos.y > 2000.0f;
 }
 
+static int
+FindFreeHeliId()
+{
+	int i;
+	int id = -1;
+	bool found = false;
+	while(!found){
+		id++;
+		found = true;
+		for(i = 0; i < 4; i++)
+			if(CHeli::pHelis[i] && CHeli::pHelis[i]->m_nHeliId == id)
+				found = false;
+	}
+
+	return id;
+}
+
 CHeli*
 CHeli::GenerateHeli(bool catalina)
 {
 	CHeli *heli;
 	CVector heliPos;
-	int i;
 
 #if GTA_VERSION < GTA3_PS2_160
 	if(catalina)
@@ -830,15 +846,7 @@ CHeli::GenerateHeli(bool catalina)
 	heli->SetStatus(STATUS_ABANDONED);
 	heli->bIsLocked = true;
 
-	int id = -1;
-	bool found = false;
-	while(!found){
-		id++;
-		found = true;
-		for(i = 0; i < 4; i++)
-			if(pHelis[i] && pHelis[i]->m_nHeliId == id)
-				found = false;
-	}
+	int id = FindFreeHeliId();
 	heli->m_nHeliId = id;
 
 	CWorld::Add(heli);

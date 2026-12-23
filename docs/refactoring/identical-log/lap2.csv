@@ -233,3 +233,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CTrain::ReadAndInterpretTrackFile,src/vehicles/Train.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Train.cpp: CTrain::ReadAndInterpretTrackFile differs
 2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs
 2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: AddBloodParticles is new; CBulletInfo::Update differs
+2026-12-23,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::UpdateHelis differs
+2026-12-23,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: None is new; None is gone; CHeli::UpdateHelis differs
+2026-12-23,,E,CHeli::GenerateHeli,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
