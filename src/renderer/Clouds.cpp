@@ -116,6 +116,21 @@ uint8 BowRed[6] = { 30, 30, 30, 10, 0, 15 };
 uint8 BowGreen[6] = { 0, 15, 30, 30, 0, 0 };
 uint8 BowBlue[6] = { 0, 0, 0, 10, 30, 30 };
 
+static int
+FindStarIntensity(void)
+{
+	int starintens = 0;
+	if(CClock::GetHours() < 22 && CClock::GetHours() > 5)
+		starintens = 0;
+	else if(CClock::GetHours() > 22 || CClock::GetHours() < 5)
+		starintens = 255;
+	else if(CClock::GetHours() == 22)
+		starintens = 255 * CClock::GetMinutes()/60.0f;
+	else if(CClock::GetHours() == 5)
+		starintens = 255 * (60 - CClock::GetMinutes())/60.0f;
+	return starintens;
+}
+
 void
 CClouds::Render(void)
 {
@@ -160,15 +175,7 @@ CClouds::Render(void)
 	}
 
 	// The R* logo
-	int starintens = 0;
-	if(CClock::GetHours() < 22 && CClock::GetHours() > 5)
-		starintens = 0;
-	else if(CClock::GetHours() > 22 || CClock::GetHours() < 5)
-		starintens = 255;
-	else if(CClock::GetHours() == 22)
-		starintens = 255 * CClock::GetMinutes()/60.0f;
-	else if(CClock::GetHours() == 5)
-		starintens = 255 * (60 - CClock::GetMinutes())/60.0f;
+	int starintens = FindStarIntensity();
 	if(starintens != 0){
 		float coverage = Max(CWeather::Foggyness, CWeather::CloudCoverage);
 		int brightness = (1.0f - coverage) * starintens;
@@ -323,39 +330,64 @@ UseDarkBackground(void)
 	return TheCamera.GetForward().z < -0.9f || gbShowCollisionPolys;
 }
 
+static void
+DrawDarkBackground(void)
+{
+	CClouds::ms_colourTop.r = 50;
+	CClouds::ms_colourTop.g = 50;
+	CClouds::ms_colourTop.b = 50;
+	CClouds::ms_colourTop.a = 255;
+	if(gbShowCollisionPolys){
+		if(CTimer::GetFrameCounter() & 1){
+			CClouds::ms_colourTop.r = 0;
+			CClouds::ms_colourTop.g = 0;
+			CClouds::ms_colourTop.b = 0;
+		}else{
+			CClouds::ms_colourTop.r = 255;
+			CClouds::ms_colourTop.g = 255;
+			CClouds::ms_colourTop.b = 255;
+		}
+	}
+	CClouds::ms_colourBottom = CClouds::ms_colourTop;
+	CRect r(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+	CSprite2d::DrawRect(r, CClouds::ms_colourBottom, CClouds::ms_colourBottom, CClouds::ms_colourTop, CClouds::ms_colourTop);
+}
+
+static void
+UpdateCameraRoll(void)
+{
+	CVector left = TheCamera.GetRight();
+	float c = left.Magnitude2D();
+	if(c > 1.0f)
+		c = 1.0f;
+	CClouds::ms_cameraRoll = Acos(c);
+	if(left.z < 0.0f)
+		CClouds::ms_cameraRoll = -CClouds::ms_cameraRoll;
+}
+
+static void
+DrawHorizonStripe(int16 topred, int16 topgreen, int16 topblue, int16 botred, int16 botgreen, int16 botblue)
+{
+	if(CClouds::ms_horizonZ > -SMALLSTRIPHEIGHT && CClouds::ms_horizonZ < SCREEN_HEIGHT){
+		// Same colour as fog
+		CClouds::ms_colourTop.r = (topred + 2 * botred) / 3;
+		CClouds::ms_colourTop.g = (topgreen + 2 * botgreen) / 3;
+		CClouds::ms_colourTop.b = (topblue + 2 * botblue) / 3;
+		CSprite2d::DrawRect(CRect(0, CClouds::ms_horizonZ, SCREEN_WIDTH, CClouds::ms_horizonZ+SMALLSTRIPHEIGHT),
+			CClouds::ms_colourTop, CClouds::ms_colourTop, CClouds::ms_colourTop, CClouds::ms_colourTop);
+	}
+}
+
 void
 CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 	int16 botred, int16 botgreen, int16 botblue, int16 alpha)
 {
 	PUSH_RENDERGROUP("CClouds::RenderBackground");
 
-	CVector left = TheCamera.GetRight();
-	float c = left.Magnitude2D();
-	if(c > 1.0f)
-		c = 1.0f;
-	ms_cameraRoll = Acos(c);
-	if(left.z < 0.0f)
-		ms_cameraRoll = -ms_cameraRoll;
+	UpdateCameraRoll();
 
 	if(UseDarkBackground()){
-		ms_colourTop.r = 50;
-		ms_colourTop.g = 50;
-		ms_colourTop.b = 50;
-		ms_colourTop.a = 255;
-		if(gbShowCollisionPolys){
-			if(CTimer::GetFrameCounter() & 1){
-				ms_colourTop.r = 0;
-				ms_colourTop.g = 0;
-				ms_colourTop.b = 0;
-			}else{
-				ms_colourTop.r = 255;
-				ms_colourTop.g = 255;
-				ms_colourTop.b = 255;
-			}
-		}
-		ms_colourBottom = ms_colourTop;
-		CRect r(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-		CSprite2d::DrawRect(r, ms_colourBottom, ms_colourBottom, ms_colourTop, ms_colourTop);
+		DrawDarkBackground();
 	}else{
 		ms_horizonZ = CSprite::CalcHorizonCoors();
 
@@ -396,14 +428,7 @@ CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 		}
 
 		// draw the small stripe (whatever it's supposed to be)
-		if(ms_horizonZ > -SMALLSTRIPHEIGHT && ms_horizonZ < SCREEN_HEIGHT){
-			// Same colour as fog
-			ms_colourTop.r = (topred + 2 * botred) / 3;
-			ms_colourTop.g = (topgreen + 2 * botgreen) / 3;
-			ms_colourTop.b = (topblue + 2 * botblue) / 3;
-			CSprite2d::DrawRect(CRect(0, ms_horizonZ, SCREEN_WIDTH, ms_horizonZ+SMALLSTRIPHEIGHT),
-				ms_colourTop, ms_colourTop, ms_colourTop, ms_colourTop);
-		}
+		DrawHorizonStripe(topred, topgreen, topblue, botred, botgreen, botblue);
 
 		// Only top
 		if(topedge > 0.0f){

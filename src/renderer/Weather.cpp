@@ -117,6 +117,148 @@ void CWeather::Init(void)
 		DMAudio.SetEntityStatus(SoundHandle, TRUE);
 }
 
+static bool
+IsRainbowVisible(void)
+{
+	return CWeather::OldWeatherType == WEATHER_RAINY && CWeather::NewWeatherType == WEATHER_SUNNY && CWeather::InterpolationValue < 0.5f && CClock::GetHours() > 6 && CClock::GetHours() < 21;
+}
+
+static void
+UpdateLightning(void)
+{
+	if (CWeather::NewWeatherType != WEATHER_RAINY || CWeather::OldWeatherType != WEATHER_RAINY) {
+		CWeather::LightningFlash = false;
+		CWeather::LightningBurst = false;
+	}
+	else{
+		if (CWeather::LightningBurst) {
+			if ((CGeneral::GetRandomNumber() & 255) >= 32) {
+				// 0.875 probability
+				if (CTimer::GetTimeInMilliseconds() - CWeather::LightningFlashLastChange > MIN_TIME_BETWEEN_LIGHTNING_FLASH_CHANGES) {
+					bool bOldLightningFlash = CWeather::LightningFlash;
+					CWeather::LightningFlash = CGeneral::GetRandomTrueFalse();
+					if (CWeather::LightningFlash != bOldLightningFlash)
+						CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+				}
+			}
+			else {
+				// 0.125 probability
+				CWeather::LightningBurst = false;
+				CWeather::LightningDuration = Min(CTimer::GetFrameCounter() - CWeather::LightningStart, 20);
+				CWeather::LightningFlash = false;
+				CWeather::WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + 150 * (20 - CWeather::LightningDuration);
+			}
+		}
+		else {
+			if (CGeneral::GetRandomNumber() >= 200) {
+				// lower probability on PC due to randomness bug
+				CWeather::LightningFlash = false;
+			}
+			else {
+				CWeather::LightningBurst = true;
+				CWeather::LightningStart = CTimer::GetFrameCounter();
+				CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+				CWeather::LightningFlash = true;
+			}
+		}
+	}
+}
+
+static void
+PlayThunder(void)
+{
+	if (CWeather::WhenToPlayLightningSound && CTimer::GetTimeInMilliseconds() > CWeather::WhenToPlayLightningSound) {
+		DMAudio.PlayOneShot(CWeather::SoundHandle, SOUND_LIGHTNING, CWeather::LightningDuration);
+		CPad::GetPad(0)->StartShake(40 * CWeather::LightningDuration + 100, 2 * CWeather::LightningDuration + 80);
+		CWeather::WhenToPlayLightningSound = 0;
+	}
+}
+
+static void
+UpdateCloudCoverage(void)
+{
+	if (CWeather::OldWeatherType != WEATHER_SUNNY)
+		CWeather::CloudCoverage = 1.0f - CWeather::InterpolationValue;
+	else
+		CWeather::CloudCoverage = 0.0f;
+	if (CWeather::NewWeatherType != WEATHER_SUNNY)
+		CWeather::CloudCoverage += CWeather::InterpolationValue;
+}
+
+static void
+UpdateRain(void)
+{
+#ifndef VC_RAIN_NERF
+	float fNewRain;
+	if (CWeather::NewWeatherType == WEATHER_RAINY) {
+		// if raining for >1 hour, values: 0, 0.33, 0.66, 0.99, switching every ~16.5s
+		fNewRain = ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.33f;
+		if (CWeather::OldWeatherType != WEATHER_RAINY) {
+			if (CWeather::InterpolationValue < 0.4f)
+				// if rain has just started (<24 minutes), always 0.5
+				fNewRain = 0.5f;
+			else
+				// if rain is ongoing for >24 minutes, values: 0.25, 0.5, 0.75, 1.0, switching every ~16.5s
+				fNewRain = 0.25f + ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.25f;
+		}
+	}
+	else
+		fNewRain = 0.0f;
+	if (CWeather::Rain != fNewRain) { // ok to use comparasion
+		if (CWeather::Rain < fNewRain)
+			CWeather::Rain = Min(fNewRain, CWeather::Rain + RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
+		else
+			CWeather::Rain = Max(fNewRain, CWeather::Rain - RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
+	}
+#else
+	float fNewRain;
+	if (CWeather::NewWeatherType == WEATHER_RAINY) {
+		// if raining for >1 hour, values: 0, 0.33, switching every ~16.5s
+		fNewRain = (((uint16)CTimer::GetTimeInMilliseconds() >> 14) & 1) * 0.33f;
+		if (CWeather::OldWeatherType != WEATHER_RAINY) {
+			if (CWeather::InterpolationValue < 0.4f)
+				// if rain has just started (<24 minutes), always 0.5
+				fNewRain = 0.5f;
+			else
+				// if rain is ongoing for >24 minutes, values: 0.25, 0.5, switching every ~16.5s
+				fNewRain = 0.25f + (((uint16)CTimer::GetTimeInMilliseconds() >> 14) & 1) * 0.25f;
+		}
+		fNewRain = Max(fNewRain, 0.5f);
+	}
+	else
+		fNewRain = 0.0f;
+	CWeather::Rain = fNewRain;
+#endif
+}
+
+static void
+UpdateWetRoads(void)
+{
+	if (CWeather::OldWeatherType == WEATHER_RAINY) {
+		if (CWeather::NewWeatherType == WEATHER_RAINY)
+			CWeather::WetRoads = 1.0f;
+		else
+			CWeather::WetRoads = 1.0f - CWeather::InterpolationValue;
+	}
+	else {
+		if (CWeather::NewWeatherType == WEATHER_RAINY)
+			CWeather::WetRoads = CWeather::InterpolationValue;
+		else
+			CWeather::WetRoads = 0.0f;
+	}
+}
+
+static void
+UpdateFoggyness(void)
+{
+	if (CWeather::OldWeatherType == WEATHER_FOGGY)
+		CWeather::Foggyness = 1.0f - CWeather::InterpolationValue;
+	else
+		CWeather::Foggyness = 0.0f;
+	if (CWeather::NewWeatherType == WEATHER_FOGGY)
+		CWeather::Foggyness += CWeather::InterpolationValue;
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
@@ -145,121 +287,21 @@ void CWeather::Update(void)
 	}
 
 	// Lightning
-	if (NewWeatherType != WEATHER_RAINY || OldWeatherType != WEATHER_RAINY) {
-		LightningFlash = false;
-		LightningBurst = false;
-	}
-	else{
-		if (LightningBurst) {
-			if ((CGeneral::GetRandomNumber() & 255) >= 32) {
-				// 0.875 probability
-				if (CTimer::GetTimeInMilliseconds() - LightningFlashLastChange > MIN_TIME_BETWEEN_LIGHTNING_FLASH_CHANGES) {
-					bool bOldLightningFlash = LightningFlash;
-					LightningFlash = CGeneral::GetRandomTrueFalse();
-					if (LightningFlash != bOldLightningFlash)
-						LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-				}
-			}
-			else {
-				// 0.125 probability
-				LightningBurst = false;
-				LightningDuration = Min(CTimer::GetFrameCounter() - LightningStart, 20);
-				LightningFlash = false;
-				WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + 150 * (20 - LightningDuration);
-			}
-		}
-		else {
-			if (CGeneral::GetRandomNumber() >= 200) {
-				// lower probability on PC due to randomness bug
-				LightningFlash = false;
-			}
-			else {
-				LightningBurst = true;
-				LightningStart = CTimer::GetFrameCounter();
-				LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-				LightningFlash = true;
-			}
-		}
-	}
-	if (WhenToPlayLightningSound && CTimer::GetTimeInMilliseconds() > WhenToPlayLightningSound) {
-		DMAudio.PlayOneShot(SoundHandle, SOUND_LIGHTNING, LightningDuration);
-		CPad::GetPad(0)->StartShake(40 * LightningDuration + 100, 2 * LightningDuration + 80);
-		WhenToPlayLightningSound = 0;
-	}
+	UpdateLightning();
+	PlayThunder();
 
 	// Wet roads
-	if (OldWeatherType == WEATHER_RAINY) {
-		if (NewWeatherType == WEATHER_RAINY)
-			WetRoads = 1.0f;
-		else
-			WetRoads = 1.0f - InterpolationValue;
-	}
-	else {
-		if (NewWeatherType == WEATHER_RAINY)
-			WetRoads = InterpolationValue;
-		else
-			WetRoads = 0.0f;
-	}
+	UpdateWetRoads();
 
 	// Rain
-#ifndef VC_RAIN_NERF
-	float fNewRain;
-	if (NewWeatherType == WEATHER_RAINY) {
-		// if raining for >1 hour, values: 0, 0.33, 0.66, 0.99, switching every ~16.5s
-		fNewRain = ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.33f;
-		if (OldWeatherType != WEATHER_RAINY) {
-			if (InterpolationValue < 0.4f)
-				// if rain has just started (<24 minutes), always 0.5
-				fNewRain = 0.5f;
-			else
-				// if rain is ongoing for >24 minutes, values: 0.25, 0.5, 0.75, 1.0, switching every ~16.5s
-				fNewRain = 0.25f + ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.25f;
-		}
-	}
-	else
-		fNewRain = 0.0f;
-	if (Rain != fNewRain) { // ok to use comparasion
-		if (Rain < fNewRain)
-			Rain = Min(fNewRain, Rain + RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
-		else
-			Rain = Max(fNewRain, Rain - RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
-	}
-#else
-	float fNewRain;
-	if (NewWeatherType == WEATHER_RAINY) {
-		// if raining for >1 hour, values: 0, 0.33, switching every ~16.5s
-		fNewRain = (((uint16)CTimer::GetTimeInMilliseconds() >> 14) & 1) * 0.33f;
-		if (OldWeatherType != WEATHER_RAINY) {
-			if (InterpolationValue < 0.4f)
-				// if rain has just started (<24 minutes), always 0.5
-				fNewRain = 0.5f;
-			else
-				// if rain is ongoing for >24 minutes, values: 0.25, 0.5, switching every ~16.5s
-				fNewRain = 0.25f + (((uint16)CTimer::GetTimeInMilliseconds() >> 14) & 1) * 0.25f;
-		}
-		fNewRain = Max(fNewRain, 0.5f);
-	}
-	else
-		fNewRain = 0.0f;
-	Rain = fNewRain;
-#endif
+	UpdateRain();
 
 	// Clouds
-	if (OldWeatherType != WEATHER_SUNNY)
-		CloudCoverage = 1.0f - InterpolationValue;
-	else
-		CloudCoverage = 0.0f;
-	if (NewWeatherType != WEATHER_SUNNY)
-		CloudCoverage += InterpolationValue;
+	UpdateCloudCoverage();
 	
 	// Fog
-	if (OldWeatherType == WEATHER_FOGGY)
-		Foggyness = 1.0f - InterpolationValue;
-	else
-		Foggyness = 0.0f;
-	if (NewWeatherType == WEATHER_FOGGY)
-		Foggyness += InterpolationValue;
-	if (OldWeatherType == WEATHER_RAINY && NewWeatherType == WEATHER_SUNNY && InterpolationValue < 0.5f && CClock::GetHours() > 6 && CClock::GetHours() < 21)
+	UpdateFoggyness();
+	if (IsRainbowVisible())
 		Rainbow = 1.0f - 4.0f * Abs(InterpolationValue - 0.25f) / 4.0f;
 	else
 		Rainbow = 0.0f;
@@ -458,6 +500,48 @@ void RenderOneRainStreak(CVector pos, CVector unused, int intensity, bool scale,
 	TempBufferVerticesStored += 5;
 }
 
+static void
+DrawBufferedRainStreaks(void)
+{
+	if (TempBufferIndicesStored){
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+		RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+		RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)rwFOGTYPELINEAR);
+		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpRainDropTex[3]));
+		if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, nil, 1))
+		{
+			RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+			RwIm3DEnd();
+		}
+		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+		RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+	}
+}
+
+static void
+StartRainStreak(int i)
+{
+	Streaks[i].direction = CVector(4.0f, 4.0f, -4.0f);
+	Streaks[i].position = 6.0f * TheCamera.GetForward() + TheCamera.GetPosition() + CVector(-1.8f * Streaks[i].direction.x, -1.8f * Streaks[i].direction.y, 8.0f);
+	if (!CCutsceneMgr::IsRunning()) {
+		Streaks[i].position.x += 2.0f * FindPlayerSpeed().x * 60.0f;
+		Streaks[i].position.y += 2.0f * FindPlayerSpeed().y * 60.0f;
+	}
+	else
+		Streaks[i].position += (TheCamera.GetPosition() - TheCamera.m_RealPreviousCameraPosition) * 20.0f;
+	Streaks[i].position.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.08f;
+	Streaks[i].position.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.08f;
+	Streaks[i].timer = CTimer::GetTimeInMilliseconds();
+}
+
 void CWeather::RenderRainStreaks(void)
 {
 	if (CTimer::GetIsCodePaused())
@@ -493,40 +577,10 @@ void CWeather::RenderRainStreaks(void)
 		}
 		else if ((CGeneral::GetRandomNumber() & 0xF00) == 0){
 			// 1/16 probability
-			Streaks[i].direction = CVector(4.0f, 4.0f, -4.0f);
-			Streaks[i].position = 6.0f * TheCamera.GetForward() + TheCamera.GetPosition() + CVector(-1.8f * Streaks[i].direction.x, -1.8f * Streaks[i].direction.y, 8.0f);
-			if (!CCutsceneMgr::IsRunning()) {
-				Streaks[i].position.x += 2.0f * FindPlayerSpeed().x * 60.0f;
-				Streaks[i].position.y += 2.0f * FindPlayerSpeed().y * 60.0f;
-			}
-			else
-				Streaks[i].position += (TheCamera.GetPosition() - TheCamera.m_RealPreviousCameraPosition) * 20.0f;
-			Streaks[i].position.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.08f;
-			Streaks[i].position.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.08f;
-			Streaks[i].timer = CTimer::GetTimeInMilliseconds();
+			StartRainStreak(i);
 		}
 	}
-	if (TempBufferIndicesStored){
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)rwFOGTYPELINEAR);
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpRainDropTex[3]));
-		if (RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, nil, 1))
-		{
-			RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-			RwIm3DEnd();
-		}
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-	}
+	DrawBufferedRainStreaks();
 	TempBufferVerticesStored = 0;
 	TempBufferIndicesStored = 0;
 }

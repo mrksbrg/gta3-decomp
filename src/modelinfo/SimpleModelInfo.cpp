@@ -134,6 +134,13 @@ CSimpleModelInfo::GetAtomicFromDistance(float dist)
 	return nil;
 }
 
+static bool
+IsRelatedModel(CSimpleModelInfo *self, CBaseModelInfo *mi)
+{
+	return mi && mi != self &&
+		!CGeneral::faststrcmp(self->GetModelName()+3, mi->GetModelName()+3);
+}
+
 void
 CSimpleModelInfo::FindRelatedModel(void)
 {
@@ -141,8 +148,7 @@ CSimpleModelInfo::FindRelatedModel(void)
 	CBaseModelInfo *mi;
 	for(i = 0; i < MODELINFOSIZE; i++){
 		mi = CModelInfo::GetModelInfo(i);
-		if(mi && mi != this &&
-		   !CGeneral::faststrcmp(GetModelName()+3, mi->GetModelName()+3)){
+		if(IsRelatedModel(this, mi)){
 			assert(mi->IsSimple());
 			this->SetRelatedModel((CSimpleModelInfo*)mi);
 			return;

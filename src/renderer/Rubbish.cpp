@@ -47,6 +47,65 @@ COneSheet::RemoveFromList(void)
 }
 
 
+static uint32
+FindAlphaOfMovingSheet(COneSheet *sheet, uint32 alpha)
+{
+	if(!sheet->m_isVisible || !sheet->m_targetIsVisible){
+		float t = (float)(CTimer::GetTimeInMilliseconds() - sheet->m_moveStart)/sheet->m_moveDuration;
+		float f1 = sheet->m_isVisible ? 1.0f-t : 0.0f;
+		float f2 = sheet->m_targetIsVisible ? t : 0.0f;
+		alpha = 128 * (f1+f2);
+	}
+	return alpha;
+}
+
+static void
+DrawBufferedSheets(void)
+{
+	if(TempBufferIndicesStored != 0){
+		LittleTest();
+		if(RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, nil, rwIM3D_VERTEXUV)){
+			RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+			RwIm3DEnd();
+		}
+	}
+}
+
+static void
+AddSheetToBuffer(COneSheet *sheet, const CVector &pos, uint32 alpha)
+{
+	float vx = Sin(sheet->m_angle) * 0.4f;
+	float vy = Cos(sheet->m_angle) * 0.4f;
+
+	int v = TempBufferVerticesStored;
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+0], pos.x + vx, pos.y + vy, pos.z);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+0], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+1], pos.x - vy, pos.y + vx, pos.z);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+1], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+2], pos.x + vy, pos.y - vx, pos.z);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+2], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+3], pos.x - vx, pos.y - vy, pos.z);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+3], 255, 255, 255, alpha);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+0], 0.0f);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+0], 0.0f);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+1], 1.0f);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+1], 0.0f);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+2], 0.0f);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+2], 1.0f);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+3], 1.0f);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+3], 1.0f);
+
+	int i = TempBufferIndicesStored;
+	TempBufferRenderIndexList[i+0] = RubbishIndexList[0] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+1] = RubbishIndexList[1] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+2] = RubbishIndexList[2] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+3] = RubbishIndexList[3] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+4] = RubbishIndexList[4] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+5] = RubbishIndexList[5] + TempBufferVerticesStored;
+	TempBufferVerticesStored += 4;
+	TempBufferIndicesStored += 6;
+}
+
 void
 CRubbish::Render(void)
 {
@@ -80,12 +139,7 @@ CRubbish::Render(void)
 			}else{
 				pos = sheet->m_animatedPos;
 				// Not fully visible during animation, calculate current alpha
-				if(!sheet->m_isVisible || !sheet->m_targetIsVisible){
-					float t = (float)(CTimer::GetTimeInMilliseconds() - sheet->m_moveStart)/sheet->m_moveDuration;
-					float f1 = sheet->m_isVisible ? 1.0f-t : 0.0f;
-					float f2 = sheet->m_targetIsVisible ? t : 0.0f;
-					alpha = 128 * (f1+f2);
-				}
+				alpha = FindAlphaOfMovingSheet(sheet, alpha);
 			}
 
 			float camDist = (pos - TheCamera.GetPosition()).Magnitude2D();
@@ -94,46 +148,11 @@ CRubbish::Render(void)
 					alpha -= alpha*(camDist-RUBBISH_FADE_DIST)/(RUBBISH_MAX_DIST-RUBBISH_FADE_DIST);
 				alpha = (RubbishVisibility*alpha)/256;
 
-				float vx = Sin(sheet->m_angle) * 0.4f;
-				float vy = Cos(sheet->m_angle) * 0.4f;
-
-				int v = TempBufferVerticesStored;
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[v+0], pos.x + vx, pos.y + vy, pos.z);
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+0], 255, 255, 255, alpha);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[v+1], pos.x - vy, pos.y + vx, pos.z);
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+1], 255, 255, 255, alpha);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[v+2], pos.x + vy, pos.y - vx, pos.z);
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+2], 255, 255, 255, alpha);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[v+3], pos.x - vx, pos.y - vy, pos.z);
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+3], 255, 255, 255, alpha);
-				RwIm3DVertexSetU(&TempBufferRenderVertices[v+0], 0.0f);
-				RwIm3DVertexSetV(&TempBufferRenderVertices[v+0], 0.0f);
-				RwIm3DVertexSetU(&TempBufferRenderVertices[v+1], 1.0f);
-				RwIm3DVertexSetV(&TempBufferRenderVertices[v+1], 0.0f);
-				RwIm3DVertexSetU(&TempBufferRenderVertices[v+2], 0.0f);
-				RwIm3DVertexSetV(&TempBufferRenderVertices[v+2], 1.0f);
-				RwIm3DVertexSetU(&TempBufferRenderVertices[v+3], 1.0f);
-				RwIm3DVertexSetV(&TempBufferRenderVertices[v+3], 1.0f);
-
-				int i = TempBufferIndicesStored;
-				TempBufferRenderIndexList[i+0] = RubbishIndexList[0] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+1] = RubbishIndexList[1] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+2] = RubbishIndexList[2] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+3] = RubbishIndexList[3] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+4] = RubbishIndexList[4] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+5] = RubbishIndexList[5] + TempBufferVerticesStored;
-				TempBufferVerticesStored += 4;
-				TempBufferIndicesStored += 6;
+				AddSheetToBuffer(sheet, pos, alpha);
 			}
 		}
 
-		if(TempBufferIndicesStored != 0){
-			LittleTest();
-			if(RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, nil, rwIM3D_VERTEXUV)){
-				RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-				RwIm3DEnd();
-			}
-		}
+		DrawBufferedSheets();
 	}
 
 	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -143,62 +162,75 @@ CRubbish::Render(void)
 	POP_RENDERGROUP();
 }
 
+static bool
+IsSheetBehindCar(bool movingForward, float distFwd, const CVector2D &size)
+{
+	return movingForward && distFwd < -0.5f*size.y && distFwd > -1.5f*size.y ||
+	       !movingForward && distFwd > 0.5f*size.y && distFwd < 1.5f*size.y;
+}
+
+void
+CRubbish::BlowSheetBehindCar(COneSheet *sheet, CVehicle *veh, float speed, float speedToCheck)
+{
+	if(speedToCheck > 0.05f){
+		sheet->m_state = 2;
+		if(speedToCheck > 0.15f)
+			sheet->m_animationType = 2;
+		else
+			sheet->m_animationType = 1;
+		sheet->m_moveDuration = 2000;
+		sheet->m_xDist = veh->GetMoveSpeed().x;
+		sheet->m_yDist = veh->GetMoveSpeed().y;
+		float dist = Sqrt(SQR(sheet->m_xDist)+SQR(sheet->m_yDist));
+		sheet->m_xDist *= 25.0f*speed/dist;
+		sheet->m_yDist *= 25.0f*speed/dist;
+		sheet->m_animHeight = 3.0f*speed;
+		sheet->m_moveStart = CTimer::GetTimeInMilliseconds();
+		float tx = sheet->m_basePos.x + sheet->m_xDist;
+		float ty = sheet->m_basePos.y + sheet->m_yDist;
+		float tz = sheet->m_basePos.z + 3.0f;
+		sheet->m_targetZ = CWorld::FindGroundZFor3DCoord(tx, ty, tz, nil) + 0.1f;
+		sheet->RemoveFromList();
+		sheet->AddToList(&StartMoversList);
+	}
+}
+
 void
 CRubbish::StirUp(CVehicle *veh)
 {
 	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
 		return;
 
-	if(Abs(veh->GetPosition().x - TheCamera.GetPosition().x) < 20.0f &&
-	   Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f)
-		if(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f){
-			float speed = veh->GetMoveSpeed().Magnitude2D();
-			if(speed > 0.05f){
-				bool movingForward = DotProduct2D(veh->GetMoveSpeed(), veh->GetForward()) > 0.0f;
-				COneSheet *sheet = StartStaticsList.m_next;
-				CVector2D size = veh->GetColModel()->boundingBox.max;
+	if(!(Abs(veh->GetPosition().x - TheCamera.GetPosition().x) < 20.0f &&
+	   Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f))
+		return;
+	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
+		return;
+	float speed = veh->GetMoveSpeed().Magnitude2D();
+	if(!(speed > 0.05f))
+		return;
+	bool movingForward = DotProduct2D(veh->GetMoveSpeed(), veh->GetForward()) > 0.0f;
+	COneSheet *sheet = StartStaticsList.m_next;
+	CVector2D size = veh->GetColModel()->boundingBox.max;
 
-				// Check all static sheets
-				while(sheet != &EndStaticsList){
-					COneSheet *next = sheet->m_next;
-					CVector2D carToSheet = sheet->m_basePos - veh->GetPosition();
-					float distFwd = DotProduct2D(carToSheet, veh->GetForward());
+	// Check all static sheets
+	while(sheet != &EndStaticsList){
+		COneSheet *next = sheet->m_next;
+		CVector2D carToSheet = sheet->m_basePos - veh->GetPosition();
+		float distFwd = DotProduct2D(carToSheet, veh->GetForward());
 
-					// sheet has to be a bit behind car
-					if(movingForward && distFwd < -0.5f*size.y && distFwd > -1.5f*size.y ||
-					   !movingForward && distFwd > 0.5f*size.y && distFwd < 1.5f*size.y){
-						float distSide = Abs(DotProduct2D(carToSheet, veh->GetRight()));
-						if(distSide < 1.5*size.x){
-							// Check with higher speed for sheet directly behind car
-							float speedToCheck = distSide < size.x ? speed : speed*0.5f;
-							if(speedToCheck > 0.05f){
-								sheet->m_state = 2;
-								if(speedToCheck > 0.15f)
-									sheet->m_animationType = 2;
-								else
-									sheet->m_animationType = 1;
-								sheet->m_moveDuration = 2000;
-								sheet->m_xDist = veh->GetMoveSpeed().x;
-								sheet->m_yDist = veh->GetMoveSpeed().y;
-								float dist = Sqrt(SQR(sheet->m_xDist)+SQR(sheet->m_yDist));
-								sheet->m_xDist *= 25.0f*speed/dist;
-								sheet->m_yDist *= 25.0f*speed/dist;
-								sheet->m_animHeight = 3.0f*speed;
-								sheet->m_moveStart = CTimer::GetTimeInMilliseconds();
-								float tx = sheet->m_basePos.x + sheet->m_xDist;
-								float ty = sheet->m_basePos.y + sheet->m_yDist;
-								float tz = sheet->m_basePos.z + 3.0f;
-								sheet->m_targetZ = CWorld::FindGroundZFor3DCoord(tx, ty, tz, nil) + 0.1f;
-								sheet->RemoveFromList();
-								sheet->AddToList(&StartMoversList);
-							}
-						}
-					}
-
-					sheet = next;
-				}
+		// sheet has to be a bit behind car
+		if(IsSheetBehindCar(movingForward, distFwd, size)){
+			float distSide = Abs(DotProduct2D(carToSheet, veh->GetRight()));
+			if(distSide < 1.5*size.x){
+				// Check with higher speed for sheet directly behind car
+				float speedToCheck = distSide < size.x ? speed : speed*0.5f;
+				BlowSheetBehindCar(sheet, veh, speed, speedToCheck);
 			}
 		}
+
+		sheet = next;
+	}
 }
 
 static float aAnimations[3][34] = {
@@ -213,6 +245,80 @@ static float aAnimations[3][34] = {
 	{ 0.0f, 0.05f, 0.12f, 0.25f, 0.42f, 0.57f, 0.68f, 0.8f, 0.95f, 1.1f, 1.15f, 1.18f, 1.15f, 1.1f, 1.05f, 1.03f, 1.0f,
 	  0.15f, 0.35f, 0.6f, 0.9f, 1.2f, 1.25f, 1.3f, 1.2f, 1.1f, 0.95f, 0.8f, 0.6f, 0.45f, 0.3f, 0.2f, 0.1f, 0 }
 };
+
+void
+CRubbish::PlaceSheetOnGround(COneSheet *sheet)
+{
+	// Found ground, so add to statics list
+	sheet->m_angle = (CGeneral::GetRandomNumber()&0xFF)/256.0f * 6.28f;
+	sheet->m_state = 1;
+	if(CCullZones::FindAttributesForCoors(sheet->m_basePos, nil) & ATTRZONE_NORAIN)
+		sheet->m_isVisible = false;
+	else
+		sheet->m_isVisible = true;
+	sheet->RemoveFromList();
+	sheet->AddToList(&StartStaticsList);
+}
+
+void
+CRubbish::RemoveSheetsFarAway(void)
+{
+	int i = (CTimer::GetFrameCounter()%(NUM_RUBBISH_SHEETS/4))*4;
+	int last = ((CTimer::GetFrameCounter()%(NUM_RUBBISH_SHEETS/4)) + 1)*4;
+	for(; i < last; i++){
+		if(aSheets[i].m_state == 1 &&
+		   (aSheets[i].m_basePos - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(RUBBISH_MAX_DIST+1.0f)){
+			aSheets[i].m_state = 0;
+			aSheets[i].RemoveFromList();
+			aSheets[i].AddToList(&StartEmptyList);
+		}
+	}
+}
+
+static float
+FindSpawnAngle(uint8 r)
+{
+	float spawnAngle;
+	if(r&1)
+		spawnAngle = (CGeneral::GetRandomNumber()&0xFF)/256.0f * 6.28f;
+	else
+		spawnAngle = (r-128)/160.0f + TheCamera.Orientation;
+	return spawnAngle;
+}
+
+static void
+AnimateSheet(COneSheet *sheet, uint32 currentTime)
+{
+	// Animation
+	int step = 16 * currentTime / sheet->m_moveDuration;	// 16 steps in animation
+	int stepTime = sheet->m_moveDuration/16;	// time in each step
+	float s = (float)(currentTime - stepTime*step) / stepTime;	// position on step
+	float t = (float)currentTime / sheet->m_moveDuration;	// position on total animation
+	// factors for xy and z-movment
+	float fxy = aAnimations[sheet->m_animationType][step]*(1.0f-s) + aAnimations[sheet->m_animationType][step+1]*s;
+	float fz = aAnimations[sheet->m_animationType][step+17]*(1.0f-s) + aAnimations[sheet->m_animationType][step+1+17]*s;
+	sheet->m_animatedPos.x = sheet->m_basePos.x + fxy*sheet->m_xDist;
+	sheet->m_animatedPos.y = sheet->m_basePos.y + fxy*sheet->m_yDist;
+	sheet->m_animatedPos.z = (1.0f-t)*sheet->m_basePos.z + t*sheet->m_targetZ + fz*sheet->m_animHeight;
+	sheet->m_angle += CTimer::GetTimeStep()*0.04f;
+	if(sheet->m_angle > 6.28f)
+		sheet->m_angle -= 6.28f;
+}
+
+static int
+FindWindFrequencyMask(void)
+{
+	int freq;
+	if(CWeather::Wind < 0.1f)
+		freq = 31;
+	else if(CWeather::Wind < 0.4f)
+		freq = 7;
+	else if(CWeather::Wind < 0.7f)
+		freq = 1;
+	else
+		freq = 0;
+	return freq;
+}
 
 void
 CRubbish::Update(void)
@@ -233,23 +339,12 @@ CRubbish::Update(void)
 
 		spawnDist = (CGeneral::GetRandomNumber()&0xFF)/256.0f + RUBBISH_MAX_DIST;
 		uint8 r = CGeneral::GetRandomNumber();
-		if(r&1)
-			spawnAngle = (CGeneral::GetRandomNumber()&0xFF)/256.0f * 6.28f;
-		else
-			spawnAngle = (r-128)/160.0f + TheCamera.Orientation;
+		spawnAngle = FindSpawnAngle(r);
 		sheet->m_basePos.x = TheCamera.GetPosition().x + spawnDist*Sin(spawnAngle);
 		sheet->m_basePos.y = TheCamera.GetPosition().y + spawnDist*Cos(spawnAngle);
 		sheet->m_basePos.z = CWorld::FindGroundZFor3DCoord(sheet->m_basePos.x, sheet->m_basePos.y, TheCamera.GetPosition().z, &foundGround) + 0.1f;
 		if(foundGround){
-			// Found ground, so add to statics list
-			sheet->m_angle = (CGeneral::GetRandomNumber()&0xFF)/256.0f * 6.28f;
-			sheet->m_state = 1;
-			if(CCullZones::FindAttributesForCoors(sheet->m_basePos, nil) & ATTRZONE_NORAIN)
-				sheet->m_isVisible = false;
-			else
-				sheet->m_isVisible = true;
-			sheet->RemoveFromList();
-			sheet->AddToList(&StartStaticsList);
+			PlaceSheetOnGround(sheet);
 		}
 	}
 
@@ -258,20 +353,7 @@ CRubbish::Update(void)
 	while(sheet != &EndMoversList){
 		uint32 currentTime = CTimer::GetTimeInMilliseconds() - sheet->m_moveStart;
 		if(currentTime < sheet->m_moveDuration){
-			// Animation
-			int step = 16 * currentTime / sheet->m_moveDuration;	// 16 steps in animation
-			int stepTime = sheet->m_moveDuration/16;	// time in each step
-			float s = (float)(currentTime - stepTime*step) / stepTime;	// position on step
-			float t = (float)currentTime / sheet->m_moveDuration;	// position on total animation
-			// factors for xy and z-movment
-			float fxy = aAnimations[sheet->m_animationType][step]*(1.0f-s) + aAnimations[sheet->m_animationType][step+1]*s;
-			float fz = aAnimations[sheet->m_animationType][step+17]*(1.0f-s) + aAnimations[sheet->m_animationType][step+1+17]*s;
-			sheet->m_animatedPos.x = sheet->m_basePos.x + fxy*sheet->m_xDist;
-			sheet->m_animatedPos.y = sheet->m_basePos.y + fxy*sheet->m_yDist;
-			sheet->m_animatedPos.z = (1.0f-t)*sheet->m_basePos.z + t*sheet->m_targetZ + fz*sheet->m_animHeight;
-			sheet->m_angle += CTimer::GetTimeStep()*0.04f;
-			if(sheet->m_angle > 6.28f)
-				sheet->m_angle -= 6.28f;
+			AnimateSheet(sheet, currentTime);
 			sheet = sheet->m_next;
 		}else{
 			// End of animation, back into statics list
@@ -290,15 +372,7 @@ CRubbish::Update(void)
 
 	// Stir up a sheet by wind
 	// FRAMETIME
-	int freq;
-	if(CWeather::Wind < 0.1f)
-		freq = 31;
-	else if(CWeather::Wind < 0.4f)
-		freq = 7;
-	else if(CWeather::Wind < 0.7f)
-		freq = 1;
-	else
-		freq = 0;
+	int freq = FindWindFrequencyMask();
 	if((CTimer::GetFrameCounter() & freq) == 0){
 		// Pick a random sheet and set animation state if static
 		int i = CGeneral::GetRandomNumber() % NUM_RUBBISH_SHEETS;
@@ -328,16 +402,7 @@ CRubbish::Update(void)
 	}
 
 	// Remove sheets that are too far away
-	int i = (CTimer::GetFrameCounter()%(NUM_RUBBISH_SHEETS/4))*4;
-	int last = ((CTimer::GetFrameCounter()%(NUM_RUBBISH_SHEETS/4)) + 1)*4;
-	for(; i < last; i++){
-		if(aSheets[i].m_state == 1 &&
-		   (aSheets[i].m_basePos - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(RUBBISH_MAX_DIST+1.0f)){
-			aSheets[i].m_state = 0;
-			aSheets[i].RemoveFromList();
-			aSheets[i].AddToList(&StartEmptyList);
-		}
-	}
+	RemoveSheetsFarAway();
 }
 
 void
