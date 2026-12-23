@@ -473,6 +473,14 @@ SetOffsetsWithPedClose(float &BetaOffsetAvoidBuildings, float &BetaOffsetGoingBe
 	BetaOffsetGoingBehind = 0.9f;
 }
 
+static void
+ClearBetaFlags(CCam *cam)
+{
+	cam->m_bFixingBeta = false;
+	cam->bBelowMinDist = false;
+	cam->bBehindPlayerDesired = false;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -498,9 +506,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	static int TimeIndicatedWantedToGoDown = 0;
 	static bool StartedCountingForGoDown = false;
 
-	m_bFixingBeta = false;
-	bBelowMinDist = false;
-	bBehindPlayerDesired = false;
+	ClearBetaFlags(this);
 
 	// CenterDist should be > LateralDist because we don't have an angle for safety in this case
 	float CenterDist, LateralDist;
