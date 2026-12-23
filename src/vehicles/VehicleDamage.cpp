@@ -289,6 +289,14 @@ CVehicle::DoFixedMachineGuns(void)
 	}
 }
 
+static void
+CoolEngine(CAutomobile *car)
+{
+	if(car->Damage.GetEngineStatus() >= ENGINE_STATUS_ON_FIRE)
+		car->Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE-10);
+	car->m_fFireBlowUpTimer = 0.0f;
+}
+
 void
 CVehicle::ExtinguishCarFire(void)
 {
@@ -297,9 +305,7 @@ CVehicle::ExtinguishCarFire(void)
 		m_pCarFire->Extinguish();
 	if(IsCar()){
 		CAutomobile *car = (CAutomobile*)this;
-		if(car->Damage.GetEngineStatus() >= ENGINE_STATUS_ON_FIRE)
-			car->Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE-10);
-		car->m_fFireBlowUpTimer = 0.0f;
+		CoolEngine(car);
 	}
 }
 
