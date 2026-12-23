@@ -1498,6 +1498,26 @@ SetScriptTextAlignment(const intro_text_line &line)
 		CFont::SetCentreOff();
 }
 
+static void
+SetScriptTextBackground(intro_text_line &line)
+{
+	if (line.m_bBackground)
+		CFont::SetBackgroundOn();
+	else
+		CFont::SetBackgroundOff();
+
+	CFont::SetBackgroundColor(line.m_sBackgroundColor);
+	if (line.m_bBackgroundOnly)
+		CFont::SetBackGroundOnlyTextOn();
+	else
+		CFont::SetBackGroundOnlyTextOff();
+
+	if (line.m_bTextProportional)
+		CFont::SetPropOn();
+	else
+		CFont::SetPropOff();
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -1598,21 +1618,7 @@ void CHud::DrawAfterFade()
 			CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
 			CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
 			
-			if (line.m_bBackground)
-				CFont::SetBackgroundOn();
-			else
-				CFont::SetBackgroundOff();
-
-			CFont::SetBackgroundColor(line.m_sBackgroundColor);
-			if (line.m_bBackgroundOnly)
-				CFont::SetBackGroundOnlyTextOn();
-			else
-				CFont::SetBackGroundOnlyTextOff();
-
-			if (line.m_bTextProportional)
-				CFont::SetPropOn();
-			else
-				CFont::SetPropOff();
+			SetScriptTextBackground(line);
 
 			CFont::SetFontStyle(line.m_nFont);
 #if defined(PS2_HUD) && !defined(FIX_BUGS)
