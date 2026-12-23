@@ -501,6 +501,24 @@ UpdateCarAlphaSpeed(CCam *cam, float alphaSpeedFromStickY, float newAngleSpeedMa
 		cam->AlphaSpeed = 0.0f;
 }
 
+static void
+TurnCamBehindCar(CCam *cam, CVehicle *car)
+{
+	cam->Alpha = 0.0f;
+	cam->Beta = car->GetForward().Heading() - HALFPI;
+	if (TheCamera.m_bCamDirectlyInFront) {
+		cam->Beta += PI;
+	}
+
+	cam->BetaSpeed = 0.0;
+	cam->AlphaSpeed = 0.0;
+	cam->Distance = 1000.0;
+
+	cam->Front.x = -(Cos(cam->Beta) * Cos(cam->Alpha));
+	cam->Front.y = -(Sin(cam->Beta) * Cos(cam->Alpha));
+	cam->Front.z = Sin(cam->Alpha);
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -638,20 +656,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		// Garage exit cam is not working well in III...
 		// if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
 		// {
-		Alpha = 0.0f;
-		Beta = car->GetForward().Heading() - HALFPI;
-		if (TheCamera.m_bCamDirectlyInFront) {
-			Beta += PI;
-		}
+		TurnCamBehindCar(this, car);
 		// }
-
-		BetaSpeed = 0.0;
-		AlphaSpeed = 0.0;
-		Distance = 1000.0;
-
-		Front.x = -(Cos(Beta) * Cos(Alpha));
-		Front.y = -(Sin(Beta) * Cos(Alpha));
-		Front.z = Sin(Alpha);
 
 		m_aTargetHistoryPosOne = TargetCoors - nextDistance * Front;
 
