@@ -108,6 +108,18 @@ CBoat::GetComponentWorldPosition(int32 component, CVector &pos)
 	pos = *RwMatrixGetPos(RwFrameGetLTM(m_aBoatNodes[component]));
 }
 
+static void
+SetWhetherInWater(CBoat *boat, const CVector &buoyanceImpulse)
+{
+	if(0.1f * boat->m_fMass * GRAVITY*CTimer::GetTimeStep() < buoyanceImpulse.z){
+		boat->bBoatInWater = true;
+		boat->bIsInWater = true;
+	}else{
+		boat->bBoatInWater = false;
+		boat->bIsInWater = false;
+	}
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -266,13 +278,7 @@ CBoat::ProcessControl(void)
 	CVector buoyancePoint(0.0f, 0.0f, 0.0f);
 	if(mod_Buoyancy.ProcessBuoyancy(this, pHandling->fBuoyancy, &buoyancePoint, &buoyanceImpulse)){
 		// Process boat in water
-		if(0.1f * m_fMass * GRAVITY*CTimer::GetTimeStep() < buoyanceImpulse.z){
-			bBoatInWater = true;
-			bIsInWater = true;
-		}else{
-			bBoatInWater = false;
-			bIsInWater = false;
-		}
+		SetWhetherInWater(this, buoyanceImpulse);
 
 		m_fVolumeUnderWater = mod_Buoyancy.m_volumeUnderWater;
 		m_vecBuoyancePoint = buoyancePoint;
