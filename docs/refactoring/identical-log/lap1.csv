@@ -363,3 +363,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,ProcessSlowMode,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,RenderEffects_new,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp: RenderTransparentParts leaves nothing in the object file, so the comparison says nothing about it"
 2026-12-23,,E,CCam::Process_1rstPersonPedOnPC,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CdStreamRead,src/core/CdStream_win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CdStream_win.cpp: CdStreamRead differs
+2026-12-23,,E,CdStreamSync,src/core/CdStream_win.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CdStream_win.cpp: CdStreamSync differs; ??_C@_0BF@NFPFABGD@FinishOverlappedRead@ is new
+2026-12-23,,E,CCam::Process_Sniper,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,

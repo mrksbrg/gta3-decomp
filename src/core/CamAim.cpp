@@ -631,6 +631,15 @@ IsWheelButton(int ZoomInButton, int ZoomOutButton)
 	return ZoomInButton == rsMOUSEWHEELUPBUTTON || ZoomInButton == rsMOUSEWHEELDOWNBUTTON || ZoomOutButton == rsMOUSEWHEELUPBUTTON || ZoomOutButton == rsMOUSEWHEELDOWNBUTTON;
 }
 
+static void
+TurnSniperView(CCam *cam, float LookLeftRight, float LookUpDown)
+{
+	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+}
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -686,10 +695,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	}else
 #endif
 	{
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
+		TurnSniperView(this, LookLeftRight, LookUpDown);
 	}
 	while(Beta >= PI) Beta -= 2*PI;
 	while(Beta < -PI) Beta += 2*PI;
