@@ -454,6 +454,16 @@ FindIdealSource(CCam *cam, const float GroundDist, CVector &IdealSource, CVector
 	FindPedBeta(cam, TargetCoors, GroundDist, IdealSource);
 }
 
+static void
+StopRotatingWhenMoving(CCam *cam, bool Obscured, bool Shooting)
+{
+	int MoveState = ((CPed*)cam->CamTargetEntity)->m_nMoveState;
+	if(IsPedMovingFreely(MoveState, Obscured, Shooting)){
+		cam->Rotating = false;
+		cam->BetaSpeed = 0.0f;
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -615,11 +625,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	FindRotationSpeed(this, AngleToGoTo, Shooting, Acceleration, MaxSpeed);
 
 
-	int MoveState = ((CPed*)CamTargetEntity)->m_nMoveState;
-	if(IsPedMovingFreely(MoveState, Obscured, Shooting)){
-		Rotating = false;
-		BetaSpeed = 0.0f;
-	}
+	StopRotatingWhenMoving(this, Obscured, Shooting);
 
 	// Now do the Beta rotation
 
