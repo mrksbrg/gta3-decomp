@@ -1197,6 +1197,12 @@ SetFastSirenSample(cAudioManager *audio, cVehicleParams &params)
 	audio->m_sQueueSample.m_nCounter = 60;
 }
 
+static bool8
+IsSirenFast(cAudioManager *audio, cVehicleParams &params)
+{
+	return audio->UsesSiren(params.m_nIndex) && params.m_pVehicle->m_nCarHornTimer > 0 && params.m_nIndex != FIRETRUK;
+}
+
 bool8
 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params)
 {
@@ -1213,15 +1219,11 @@ cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params)
 		return TRUE;
 
 	m_sQueueSample.m_nCounter = 5;
-	if (UsesSiren(params.m_nIndex)) {
-		if (params.m_pVehicle->GetStatus() == STATUS_ABANDONED)
-			return TRUE;
-		if (veh->m_nCarHornTimer > 0 && params.m_nIndex != FIRETRUK) {
-			SetFastSirenSample(this, params);
-		} else {
-			m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmSample;
-			m_sQueueSample.m_nFrequency = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmFrequency;
-		}
+	if (UsesSiren(params.m_nIndex) && params.m_pVehicle->GetStatus() == STATUS_ABANDONED)
+		return TRUE;
+
+	if (IsSirenFast(this, params)) {
+		SetFastSirenSample(this, params);
 	} else {
 		m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmSample;
 		m_sQueueSample.m_nFrequency = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmFrequency;
