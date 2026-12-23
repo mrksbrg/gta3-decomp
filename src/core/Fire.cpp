@@ -232,6 +232,20 @@ ReactToFire(CPed *ped, CEntity *entityOnFire, CEntity *fleeFrom)
 	}
 }
 
+static void
+RegisterPedOnFire(CPed *ped, CEntity *entityOnFire, CEntity *fleeFrom)
+{
+	if (fleeFrom) {
+		if (ped->m_nPedType == PEDTYPE_COP) {
+			CEventList::RegisterEvent(EVENT_COP_SET_ON_FIRE, EVENT_ENTITY_PED,
+				entityOnFire, (CPed *)fleeFrom, 10000);
+		} else {
+			CEventList::RegisterEvent(EVENT_PED_SET_ON_FIRE, EVENT_ENTITY_PED,
+				entityOnFire, (CPed *)fleeFrom, 10000);
+		}
+	}
+}
+
 CFire *
 CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
 {
@@ -246,15 +260,7 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 		if (entityOnFire->IsPed()) {
 			ped->m_pFire = fire;
 			ReactToFire(ped, entityOnFire, fleeFrom);
-			if (fleeFrom) {
-				if (ped->m_nPedType == PEDTYPE_COP) {
-					CEventList::RegisterEvent(EVENT_COP_SET_ON_FIRE, EVENT_ENTITY_PED,
-						entityOnFire, (CPed *)fleeFrom, 10000);
-				} else {
-					CEventList::RegisterEvent(EVENT_PED_SET_ON_FIRE, EVENT_ENTITY_PED,
-						entityOnFire, (CPed *)fleeFrom, 10000);
-				}
-			}
+			RegisterPedOnFire(ped, entityOnFire, fleeFrom);
 		} else {
 			if (entityOnFire->IsVehicle()) {
 				veh->m_pCarFire = fire;
