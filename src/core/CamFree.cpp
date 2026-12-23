@@ -196,6 +196,16 @@ LimitFreeCamAngles(CCam *cam)
 	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
 }
 
+static void
+MoveCloserToPed(CCam *cam, float Near, float ViewPlaneWidth, const CVector &TargetCoors)
+{
+	float dist = MoveNearClipToCollision(cam, Near, ViewPlaneWidth);
+
+	// Move forward a bit
+	if(dist == 0.1f)
+		cam->Source += (TargetCoors - cam->Source)*0.3f;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -277,11 +287,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
 	int i = 0;
 	while(entity){
-		float dist = MoveNearClipToCollision(this, Near, ViewPlaneWidth);
-
-		// Move forward a bit
-		if(dist == 0.1f)
-			Source += (TargetCoors - Source)*0.3f;
+		MoveCloserToPed(this, Near, ViewPlaneWidth, TargetCoors);
 
 		// Keep testing
 		Near = RwCameraGetNearClipPlane(Scene.camera);
