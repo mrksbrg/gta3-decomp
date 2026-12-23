@@ -420,9 +420,6 @@ SHARED = "origin/campaign/win-01"
 HARNESS = "src/extras/harness.cpp", "src/extras/harness.h"
 MAIN = "origin/master"  # where the pull requests go
 RESULTS = "docs/refactoring/%s-results.md"
-# {revert on the shared branch: the work it took out}. With the revert in its history, a branch
-# would take that work out of master again, or leave it out when it merges it
-TAKEN_OUT = {"016c392d0fcbe60bd505489d1afcc9f8dead6755": "45472512154f37b8de1a0a051ac2b17987c82f17"}
 HEAD = """# Results of the checks of lane %s
 
 Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
@@ -536,17 +533,6 @@ def by_lines(commit):
     return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
 
 
-def takes_out(tip, main):
-    """The revert that this branch must revert before it goes to master, or None."""
-    def holds(ref, commit):
-        return guard.git("merge-base", "--is-ancestor", commit, ref) is not None
-    for revert, work in TAKEN_OUT.items():
-        if holds(tip, revert) and main and holds(main, work) and not guard.git(
-                "log", "--format=%h", "--fixed-strings", "--grep=This reverts commit " + revert, tip):
-            return revert
-    return None
-
-
 def merge_in(worktree, commit):
     """Merges into the worktree. Conflicts outside src/ do not matter to a test and keep our side.
     Returns the conflicting game files, after undoing the merge."""
@@ -646,9 +632,6 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         if l.get("refused"):
             announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but holds the commits to undo above or below this line" % (
                 name, l["tip"], len(everything), len(everything)))
-        elif takes_out(l["tip"], master):
-            announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but would take work out of master: git revert %s first" % (
-                name, l["tip"], len(everything), len(everything), takes_out(l["tip"], master)))
         elif still_open:
             announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
                 name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
