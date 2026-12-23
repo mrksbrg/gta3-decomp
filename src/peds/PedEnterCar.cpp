@@ -64,14 +64,20 @@ QuickJackDriver(CPed *ped, CVehicle *veh)
 		veh->pDriver->RegisterThreatWithGangPeds(ped);
 }
 
+static void
+StopAnim(CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
 	CPed *ped = (CPed*)arg;
 
 	CVehicle *veh = ped->m_pMyVehicle;
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 
 	if (!ped->IsNotInWreckedVehicle())
 		return;
@@ -400,8 +406,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 	CVehicle* veh = ped->m_pMyVehicle;
 
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 
 	if (!ped->IsNotInWreckedVehicle())
 		return;
@@ -539,8 +544,7 @@ CPed::PedAnimPullPedOutCB(CAnimBlendAssociation* animAssoc, void* arg)
 	CPed* ped = (CPed*)arg;
 
 	CVehicle* veh = ped->m_pMyVehicle;
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 
 	if (!ped->EnteringCar()) {
 		ped->QuitEnteringCar();
@@ -747,8 +751,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 	CPed *ped = (CPed*) arg;
 
 	CVehicle *veh = ped->m_pMyVehicle;
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 
 	if (!ped->IsNotInWreckedVehicle() || ped->DyingOrDead())
 		return;
@@ -877,8 +880,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->m_pNextPathNode = nil;
 
 		} else {
-			if (animAssoc)
-				animAssoc->blendDelta = -1000.0f;
+			StopAnim(animAssoc);
 
 			if (isLow)
 				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_LO_RHS);
@@ -1140,8 +1142,7 @@ CPed::PedAnimDoorCloseRollingCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 	CAutomobile* veh = (CAutomobile*)(ped->m_pMyVehicle);
 
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 
 	if (veh->bLowVehicle) {
 		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS, 1.0f);
