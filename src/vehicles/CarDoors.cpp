@@ -44,9 +44,15 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 	mat.UpdateRW();
 }
 
+static bool
+IsBetween(float time, float start, float end)
+{
+	return time > start && time < end;
+}
+
 inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
-	if(time > start && time < end){
+	if(IsBetween(time, start, end)){
 		float ratio = (time - start)/(end - start);
 		if(car->Doors[door].GetAngleOpenRatio() < ratio)
 			car->OpenDoor(component, door, ratio);
@@ -57,7 +63,7 @@ inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors 
 
 inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
-	if(time > start && time < end){
+	if(IsBetween(time, start, end)){
 		float ratio = 1.0f - (time - start)/(end - start);
 		if(car->Doors[door].GetAngleOpenRatio() > ratio)
 			car->OpenDoor(component, door, ratio);
@@ -68,12 +74,12 @@ inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors
 
 inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float mid, float end)
 {
-	if(time > start && time < mid){
+	if(IsBetween(time, start, mid)){
 		// open
 		float ratio = (time - start)/(mid - start);
 		if(car->Doors[door].GetAngleOpenRatio() < ratio)
 			car->OpenDoor(component, door, ratio);
-	}else if(time > mid && time < end){
+	}else if(IsBetween(time, mid, end)){
 		// close
 		float ratio = 1.0f - (time - mid)/(end - mid);
 		if(car->Doors[door].GetAngleOpenRatio() > ratio)
