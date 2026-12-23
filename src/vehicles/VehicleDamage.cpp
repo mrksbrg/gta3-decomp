@@ -132,6 +132,14 @@ Explode(CVehicle *vehicle, CEntity *damagedBy, eWeaponType weaponType)
 		vehicle->BlowUpCar(damagedBy);
 }
 
+static bool
+IsCruisingRandomly(CVehicle *vehicle)
+{
+	return vehicle->VehicleCreatedBy == RANDOM_VEHICLE && vehicle->pDriver &&
+		(vehicle->GetStatus() == STATUS_SIMPLE || vehicle->GetStatus() == STATUS_PHYSICS) &&
+		vehicle->AutoPilot.m_nCarMission == MISSION_CRUISE;
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -178,9 +186,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		break;
 	}
 	if (m_fHealth > 0.0f) {
-		if (VehicleCreatedBy == RANDOM_VEHICLE && pDriver &&
-			(GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS) &&
-			AutoPilot.m_nCarMission == MISSION_CRUISE) {
+		if (IsCruisingRandomly(this)) {
 			if (m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
 				FleeInCar(this);
 			}
