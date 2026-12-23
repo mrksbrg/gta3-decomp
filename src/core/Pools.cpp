@@ -393,6 +393,25 @@ INITSAVEBUF
 VALIDATESAVEBUF(*size)
 }
 
+static void
+CopyLoadedObject(CObject *pObject, CObject *pBufferObject)
+{
+	pObject->m_fUprootLimit = pBufferObject->m_fUprootLimit;
+	pObject->m_objectMatrix = pBufferObject->m_objectMatrix;
+	pObject->ObjectCreatedBy = pBufferObject->ObjectCreatedBy;
+	pObject->bIsPickup = pBufferObject->bIsPickup;
+	pObject->bPickupObjWithMessage = pBufferObject->bPickupObjWithMessage;
+	pObject->bOutOfStock = pBufferObject->bOutOfStock;
+	pObject->bGlassCracked = pBufferObject->bGlassCracked;
+	pObject->bGlassBroken = pBufferObject->bGlassBroken;
+	pObject->bHasBeenDamaged = pBufferObject->bHasBeenDamaged;
+	pObject->bUseVehicleColours = pBufferObject->bUseVehicleColours;
+	pObject->m_fCollisionDamageMultiplier = pBufferObject->m_fCollisionDamageMultiplier;
+	pObject->m_nCollisionDamageEffect = pBufferObject->m_nCollisionDamageEffect;
+	pObject->m_nSpecialCollisionResponseCases = pBufferObject->m_nSpecialCollisionResponseCases;
+	pObject->m_nEndOfLifeTime = pBufferObject->m_nEndOfLifeTime;
+}
+
 void CPools::LoadObjectPool(uint8* buf, uint32 size)
 {
 INITSAVEBUF
@@ -442,20 +461,7 @@ INITSAVEBUF
 #ifdef COMPATIBLE_SAVES
 		pObject->LoadEntityFlags(buf);
 #endif
-		pObject->m_fUprootLimit = pBufferObject->m_fUprootLimit;
-		pObject->m_objectMatrix = pBufferObject->m_objectMatrix;
-		pObject->ObjectCreatedBy = pBufferObject->ObjectCreatedBy;
-		pObject->bIsPickup = pBufferObject->bIsPickup;
-		pObject->bPickupObjWithMessage = pBufferObject->bPickupObjWithMessage;
-		pObject->bOutOfStock = pBufferObject->bOutOfStock;
-		pObject->bGlassCracked = pBufferObject->bGlassCracked;
-		pObject->bGlassBroken = pBufferObject->bGlassBroken;
-		pObject->bHasBeenDamaged = pBufferObject->bHasBeenDamaged;
-		pObject->bUseVehicleColours = pBufferObject->bUseVehicleColours;
-		pObject->m_fCollisionDamageMultiplier = pBufferObject->m_fCollisionDamageMultiplier;
-		pObject->m_nCollisionDamageEffect = pBufferObject->m_nCollisionDamageEffect;
-		pObject->m_nSpecialCollisionResponseCases = pBufferObject->m_nSpecialCollisionResponseCases;
-		pObject->m_nEndOfLifeTime = pBufferObject->m_nEndOfLifeTime;
+		CopyLoadedObject(pObject, pBufferObject);
 #ifndef COMPATIBLE_SAVES
 		(pObject->GetAddressOfEntityProperties())[0] = (pBufferObject->GetAddressOfEntityProperties())[0];
 		(pObject->GetAddressOfEntityProperties())[1] = (pBufferObject->GetAddressOfEntityProperties())[1];
