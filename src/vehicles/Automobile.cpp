@@ -60,6 +60,13 @@ const uint32 CAutomobile::nSaveStructSize =
 	sizeof(CAutomobile);
 #endif
 
+static bool
+ShouldBeLockedInitially(CAutomobile *car, int32 id)
+{
+	return car->m_nDoorLock == CARLOCK_UNLOCKED &&
+	       (id == MI_POLICE || id == MI_ENFORCER || id == MI_RHINO);
+}
+
 CAutomobile::CAutomobile(int32 id, uint8 CreatedBy)
  : CVehicle(CreatedBy)
 {
@@ -179,8 +186,7 @@ CAutomobile::CAutomobile(int32 id, uint8 CreatedBy)
 	bDriverLastFrame = false;
 	m_pBombRigger = nil;
 
-	if(m_nDoorLock == CARLOCK_UNLOCKED &&
-	   (id == MI_POLICE || id == MI_ENFORCER || id == MI_RHINO))
+	if(ShouldBeLockedInitially(this, id))
 		m_nDoorLock = CARLOCK_LOCKED_INITIALLY;
 
 	m_fCarGunLR = 0.0f;
