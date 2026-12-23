@@ -627,6 +627,26 @@ AddParticleWithRandomVelocity(CParticleObject *self, CVector &vel)
 		self->m_fSize, self->m_Color);
 }
 
+static void
+AddFlameAndSmoke(const CVector &pos, const CVector &vel, float size, const CVector &flamevel)
+{
+	float flamesize = 0.8f*size;
+
+	CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, flamesize);
+
+
+	for ( int32 i = 0; i < 4; i++ )
+	{
+		CVector smokepos = pos;
+	
+		smokepos.x += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
+		smokepos.y += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
+		smokepos.z += CGeneral::GetRandomNumberInRange(0.625f* size, 3.5f  *size);
+	
+		CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, smokepos, vel);
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -692,21 +712,7 @@ void CParticleObject::UpdateClose(void)
 					flamevel.y = vel.y;
 					flamevel.z = CGeneral::GetRandomNumberInRange(0.0125f*s, 0.1f*s);
 					
-					float flamesize = 0.8f*size;
-					
-					CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, flamesize);
-					
-					
-					for ( int32 i = 0; i < 4; i++ )
-					{
-						CVector smokepos = pos;
-						
-						smokepos.x += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
-						smokepos.y += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
-						smokepos.z += CGeneral::GetRandomNumberInRange(0.625f* size, 3.5f  *size);
-						
-						CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, smokepos, vel);
-					}
+					AddFlameAndSmoke(pos, vel, size, flamevel);
 
 					break;
 				}
