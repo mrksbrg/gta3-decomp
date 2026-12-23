@@ -17,6 +17,12 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 - 2026-12-23 21:33 PASSED: split 93f17f4b9acc586e2eccae7a4024d2c49f80e4e8 (AudioLogic.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
 - 2026-12-23 21:33 PASSED: split a32a145aaadd321b1168a393f6a52b0a7336fec4 (AudioLogicPedTalk.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
+- 2026-12-23 21:35 NOT READY: campaign/mac-03 at 3f8c912752f12197bb040fde916b4c8d1adbb31e passed 91 of 91, but holds the commits to undo above or below this line
+- 2026-12-23 21:28 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
+- 2026-12-23 21:28 FAILED: undo eaeb2970c9b1945badb84826901f0fba56baf099, refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new
+- 2026-12-23 21:28 FAILED: undo d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40, refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new
+- 2026-12-23 21:28 FAILED: undo 1b8c7e77c3444c2f885a6828d4e5961dd47412a2, refused: not the same code in src/renderer/SpecialFX.cpp: C3dMarkers::PlaceMarker differs
+- 2026-12-23 21:28 FAILED: undo 34e7abc192f1d821b663f6ac23ba28aca50005ae, refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: PreprocessComponent is new; CVehicleModelInfo::PreprocessHierarchy differs; CVehicleModelInfo::PreprocessHierarchy is new
 - 2026-12-23 21:25 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
 - 2026-12-23 21:25 FAILED: undo eaeb2970c9b1945badb84826901f0fba56baf099, refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new
 - 2026-12-23 21:25 FAILED: undo d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40, refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new
@@ -298,3 +304,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `f85de78a1866163aaf58c5ffdaa224aaa67f2ba8` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
 | `a32a145aaadd321b1168a393f6a52b0a7336fec4` | refactor(AudioLogicPedTalk): split src/audio/AudioLogicPedTalkDistrict.cpp, src/audio/AudioLogicPedTalkGang.cpp, src/audio/AudioLogicPedTalkSpecial.cpp, src/audio/AudioLogicPedTalkWorker.cpp off | compiled code of all files, and 91 runs | passed |
 | `93f17f4b9acc586e2eccae7a4024d2c49f80e4e8` | refactor(AudioLogic): split src/audio/AudioLogicWorld.cpp off | compiled code of all files, and 91 runs | passed |
+| `ce46a3215fae3f66f3239e5dbbec140fce49cff6..3f8c912752f12197bb040fde916b4c8d1adbb31e` | 152 commits | all 91 runs, merged with c9d081a66f; s21_seed3 differed once: diverged at frame 1832; again 0 of 20, base 0 of 20 | passed |
