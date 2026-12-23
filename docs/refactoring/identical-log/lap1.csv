@@ -513,3 +513,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,MainWndProc,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,GetBestRefreshRate,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,RemoveReferencesOfPedsAndVehicles,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CCamera::UpdateTargetEntity,src/core/Camera.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Camera.cpp:288 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if(PLAYER->GetPedState() == PED_ENTER_CAR ||"
+2026-12-23,,E,CapturePad,src/skel/win/winInput.cpp,identical,19.44.35230,d06a7ceb3560,

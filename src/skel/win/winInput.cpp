@@ -162,10 +162,9 @@ ReadSticks(const DIJOYSTATE2 &js, RwInt32 padID)
 	}
 }
 
-HRESULT CapturePad(RwInt32 padID)
+static LPDIRECTINPUTDEVICE8 *
+FindPadDevice(RwInt32 padID)
 {
-	HRESULT		hr;
-	DIJOYSTATE2 js; 
 	LPDIRECTINPUTDEVICE8 *pPad = nil;
 
 	if( padID == 0 )
@@ -174,6 +173,14 @@ HRESULT CapturePad(RwInt32 padID)
 		pPad = &PSGLOBAL(joy2);
 	else
 		assert("invalid padID");
+	return pPad;
+}
+
+HRESULT CapturePad(RwInt32 padID)
+{
+	HRESULT		hr;
+	DIJOYSTATE2 js; 
+	LPDIRECTINPUTDEVICE8 *pPad = FindPadDevice(padID);
 	
 	if ( nil == (*pPad) )
 		return S_OK;
