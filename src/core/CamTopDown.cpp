@@ -129,6 +129,21 @@ CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, fl
 	WellBufferMe(Target, Adjuster, AdjusterSpeed, MaxSpeed, Acceleration, false);
 }
 
+static float
+FindHeightForPedSpeed(float PedAverageSpeed)
+{
+	float HeightTarget;
+	if(PedAverageSpeed > 0.01f && PedAverageSpeed <= 0.04f)
+		HeightTarget = 2.5f;
+	else if(PedAverageSpeed > 0.04f && PedAverageSpeed <= 0.145f)
+		HeightTarget = 4.5f;
+	else if(PedAverageSpeed > 0.145f)
+		HeightTarget = 7.0f;
+	else
+		HeightTarget = 0.0f;
+	return HeightTarget;
+}
+
 void
 CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -194,14 +209,7 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	PreviousPlayerMoveSpeedVec = PlayerMoveSpeed;
 
 	// Zoom out depending on speed
-	if(PedAverageSpeed > 0.01f && PedAverageSpeed <= 0.04f)
-		HeightTarget = 2.5f;
-	else if(PedAverageSpeed > 0.04f && PedAverageSpeed <= 0.145f)
-		HeightTarget = 4.5f;
-	else if(PedAverageSpeed > 0.145f)
-		HeightTarget = 7.0f;
-	else
-		HeightTarget = 0.0f;
+	HeightTarget = FindHeightForPedSpeed(PedAverageSpeed);
 
 	// Zoom out if locked on target is far away
 	if(FindPlayerPed()->m_pPointGunAt){
