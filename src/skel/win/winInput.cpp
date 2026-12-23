@@ -296,6 +296,34 @@ void _InputInitialiseJoys()
 	}
 }
 
+static void
+SetRangesOfRightStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num, DIDEVICEOBJECTINSTANCE &objInst, DIPROPRANGE &range)
+{
+	range.diph.dwObj = DIJOFS_Z;
+	if ( lpDevice != nil )
+	{
+		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_Z, DIPH_BYOFFSET ) ) )
+		{
+			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
+				return;
+			else
+				AllValidWinJoys.m_aJoys[num].m_bHasAxisZ = true; // z rightStickPos.x
+		}
+	}
+	
+	range.diph.dwObj = DIJOFS_RZ;
+	if ( lpDevice != nil )
+	{
+		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_RZ, DIPH_BYOFFSET ) ) )
+		{
+			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
+				return;
+			else
+				AllValidWinJoys.m_aJoys[num].m_bHasAxisR = true; // r rightStickPos.y
+		}
+	}
+}
+
 void _InputAddJoyStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num)
 {
 	DIDEVICEOBJECTINSTANCE objInst;
@@ -335,29 +363,7 @@ void _InputAddJoyStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num)
 		}
 	}
 	
-	range.diph.dwObj = DIJOFS_Z;
-	if ( lpDevice != nil )
-	{
-		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_Z, DIPH_BYOFFSET ) ) )
-		{
-			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
-				return;
-			else
-				AllValidWinJoys.m_aJoys[num].m_bHasAxisZ = true; // z rightStickPos.x
-		}
-	}
-	
-	range.diph.dwObj = DIJOFS_RZ;
-	if ( lpDevice != nil )
-	{
-		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_RZ, DIPH_BYOFFSET ) ) )
-		{
-			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
-				return;
-			else
-				AllValidWinJoys.m_aJoys[num].m_bHasAxisR = true; // r rightStickPos.y
-		}
-	}
+	SetRangesOfRightStick(lpDevice, num, objInst, range);
 }
 
 HRESULT _InputAddJoys()
