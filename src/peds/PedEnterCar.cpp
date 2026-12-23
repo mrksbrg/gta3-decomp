@@ -292,6 +292,18 @@ PullPedOutOnRightSide(CPed *ped, bool isLow)
 	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 }
 
+static void
+SitDownFromRightSide(CPed *ped, bool isLow)
+{
+	// BUG: Probably we will sit on top of the passenger if his m_ped_flagF4 is true.
+	if (isLow)
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
+	else
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
+
+	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -401,13 +413,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 				ped->QuitEnteringCar();
 				ArrestPedInCar(ped, veh);
 			} else {
-				// BUG: Probably we will sit on top of the passenger if his m_ped_flagF4 is true.
-				if (isLow)
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
-				else
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
-
-				ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
+				SitDownFromRightSide(ped, isLow);
 			}
 		} else {
 			pedToDragOut = DragOutOnLeftSide(ped, pedToDragOut, isLow);
