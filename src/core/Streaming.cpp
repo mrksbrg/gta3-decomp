@@ -652,10 +652,28 @@ CStreaming::DecrementRef(int32 id)
 	}
 }
 
+static void
+RemoveFromQueueOrChannels(int32 id)
+{
+	int i;
+	if(CStreaming::ms_aInfoForModel[id].m_next){
+		// Remove from list, model is neither loaded nor requested
+		if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_INQUEUE)
+			CStreaming::DecrementRef(id);
+		CStreaming::ms_aInfoForModel[id].RemoveFromList();
+	}else if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_READING){
+		for(i = 0; i < 4; i++){
+			if(CStreaming::ms_channel[0].streamIds[i] == id)
+				CStreaming::ms_channel[0].streamIds[i] = -1;
+			if(CStreaming::ms_channel[1].streamIds[i] == id)
+				CStreaming::ms_channel[1].streamIds[i] = -1;
+		}
+	}
+}
+
 void
 CStreaming::RemoveModel(int32 id)
 {
-	int i;
 
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_NOTLOADED)
 		return;
@@ -672,19 +690,7 @@ CStreaming::RemoveModel(int32 id)
 #endif
 	}
 
-	if(ms_aInfoForModel[id].m_next){
-		// Remove from list, model is neither loaded nor requested
-		if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_INQUEUE)
-			DecrementRef(id);
-		ms_aInfoForModel[id].RemoveFromList();
-	}else if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_READING){
-		for(i = 0; i < 4; i++){
-			if(ms_channel[0].streamIds[i] == id)
-				ms_channel[0].streamIds[i] = -1;
-			if(ms_channel[1].streamIds[i] == id)
-				ms_channel[1].streamIds[i] = -1;
-		}
-	}
+	RemoveFromQueueOrChannels(id);
 
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_STARTED){
 		if(id < STREAM_OFFSET_TXD)
