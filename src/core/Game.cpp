@@ -506,6 +506,16 @@ InitScripts()
 	POP_MEMID();
 }
 
+static void
+InitTrainsPlanesAndReplays()
+{
+	CTrain::InitTrains();
+	CPlane::InitPlanes();
+	CCredits::Init();
+	CRecordDataForChase::Init();
+	CReplay::Init();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -706,11 +716,7 @@ bool CGame::Initialise(const char* datFile)
 #if GTA_VERSION > GTA3_PS2_160
 	CCullZones::ResolveVisibilities();
 #endif
-	CTrain::InitTrains();
-	CPlane::InitPlanes();
-	CCredits::Init();
-	CRecordDataForChase::Init();
-	CReplay::Init();
+	InitTrainsPlanesAndReplays();
 
 	LoadingScreen("Loading the Game", "Start script", nil);
 #ifdef PS2_MENU
