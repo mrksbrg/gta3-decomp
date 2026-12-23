@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -23,6 +24,7 @@ import find_blocks  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
+import order  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
 import reach  # noqa: E402
@@ -319,7 +321,6 @@ class Identical(unittest.TestCase):
         self.assertEqual(identical.split_differences(see(n + f + g), {"a.cpp": see(n + f), "b.cpp": see(n + g)}), ["n in Next is there 2 times: a.cpp, b.cpp"])
 
     def test_untested_splits(self):
-        from unittest import mock
         import step
         with mock.patch.object(ready, "measure", lambda: {}), mock.patch.object(ready, "file_scores", lambda r: {"a.cpp": 0.4, "b.cpp": 0.6}), \
                 mock.patch.object(guard, "git", lambda *a: None if "new" in a[-1] else ""), mock.patch.object(splits, "load", lambda tip=None: {}):
@@ -549,7 +550,6 @@ class Deal(unittest.TestCase):
             shutil.copy(os.path.join(os.path.dirname(old), "BASE"), tmp)
             backlog.CSV = os.path.join(tmp, "backlog.csv")
             before = backlog.load()
-            from unittest import mock
             # as at the start: files that a lane has begun stay with it, and then nothing is even
             with mock.patch.object(guard, "git", lambda *a: ""), contextlib.redirect_stdout(io.StringIO()):
                 backlog.deal(["win", "win2", "lap1", "mac"], "2345")
@@ -570,7 +570,6 @@ class Deal(unittest.TestCase):
 
 class BacklogSplits(unittest.TestCase):
     def test_split_files_get_a_row(self):
-        from unittest import mock
         t = {"task": "G005", "file": "src/vehicles/Automobile.cpp", "owner": "lap2", "phase": "2", "baseline": "1.00",
              "loc": "4000", "line_coverage": "0.7"}
         new = "src/vehicles/Door.cpp"  # stands for a split-off file: it exists
@@ -652,6 +651,34 @@ class Plan(unittest.TestCase):
     def test_new_file_without_a_split_is_refused(self):
         with self.assertRaises(splits.Unmatched):
             gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)
+
+
+class Order(unittest.TestCase):
+    def test_what_the_language_fixes(self):
+        call = order.re.compile(r"\b%s\s*\(" % order.randoms.CALL)
+        for text, n in (("f(rand(), rand())", 2), ("rand() + x * rand()", 2), ("(a || rand() & 3) && rand() & 7", 0), ("rand() ? rand() : rand()", 0),
+                        ("a && rand() + rand()", 2), ("f(a && rand(), rand())", 2), ("(a && rand()) + rand()", 2), ("rand() + (a && rand())", 2)):
+            self.assertEqual(order.free(text, call), n, text)
+
+    def test_same_order(self):
+        old = ["mov rcx,1", "call ?myrand@@YAHXZ", "mov edi,eax", "call ?myrand@@YAHXZ", "mov dword ptr [rbp-60h],eax", "mov dword ptr [rbp-5Ch],edi", "call ?F@@YAXXZ"]
+        moved = [l.replace("-60h", "-50h").replace("-5Ch", "-4Ch") for l in old[1:]] + ["ret"]
+        swapped = [l.replace("-60h", "-0h").replace("-5Ch", "-60h").replace("-0h", "-5Ch") for l in old]
+        self.assertTrue(order.same_order(old, moved, 1))
+        self.assertFalse(order.same_order(old, swapped, 1))
+        self.assertFalse(order.same_order(old, moved, 2), "a group that is not seen shows nothing")
+        self.assertFalse(order.same_order(["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, ["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, 1))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_refused_only_if_nothing_plays_it(self):
+        text = "void F()\n{\n\tG(rand(), rand());\n}\n"
+        piece = identical.Piece("code", 1, False, False)
+        see = iter([({"?F@@YAXXZ": piece}, {}), ({"?F@@YAXXZ": piece._replace(value=2)}, {})] * 2)
+        with mock.patch.object(order.identical, "preprocess", lambda *a: b""), mock.patch.object(order.identical, "compile_text", lambda *a: next(see)):
+            with mock.patch.object(order, "runs_at", lambda *a: 3):
+                self.assertIn("left to the replays: F", order.check(None, "", "", "a.cpp", text, ["b.cpp"], "HEAD"))
+            with mock.patch.object(order, "runs_at", lambda *a: 0), self.assertRaises(identical.Refused):
+                order.check(None, "", "", "a.cpp", text, ["b.cpp"], "HEAD")
 
 
 class Splits(unittest.TestCase):
@@ -737,7 +764,6 @@ class Replayed(unittest.TestCase):
 
     def named(self, every, new=None, old=None, lines=None):
         import replayed
-        from unittest import mock
         old = old or self.COND
         reached = {n: "r1 r2" for n in range(1, old.count("\n") + 1)}
         reached.update(lines or {})
@@ -826,7 +852,6 @@ class Replayed(unittest.TestCase):
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
     def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0):
-        from unittest import mock
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
@@ -876,7 +901,6 @@ class Step(unittest.TestCase):
             self.go(verdict, "it differs", lines=(), few="4 of 24 faults noticed in A::B", here=False, **kw)
             self.assertIn("WARNING: 4 of 24", self.said)
             self.assertIn("sensitive (replayed lines, 4 of 24 faults noticed in A::B)", self.said)
-            from unittest import mock
             with mock.patch.object(replayed, "SWITCH", False):
                 self.assertEqual(self.go(verdict, "it differs", lines=(), **kw), (1, True, False))
         self.assertEqual(self.go("no mutants", recipe="A", unready=[("src/a.cpp", "C::D", "x")], lines=()), (0, False, True))
@@ -884,7 +908,6 @@ class Step(unittest.TestCase):
 
     def test_commit_of_replayed_lines_on_a_mac(self):
         """No compiler, so no log of a comparison to commit with it."""
-        from unittest import mock
         import step
         why = [("src/a.cpp", "A::B", "not in ready-functions.csv")]
         with mock.patch.object(step.subprocess, "run") as run, mock.patch.object(step.gate, "pending", lambda *a: []):
@@ -1001,7 +1024,6 @@ class Lanes(unittest.TestCase):
         return out
 
     def combine(self, *branches, **kw):
-        from unittest import mock
         same = mock.MagicMock(return_value=kw.get("differ", []))
         self.compared = same
         tree = os.path.join(self.dir, "wt")
@@ -1103,7 +1125,6 @@ class Lanes(unittest.TestCase):
         self.assertIn(" PASSED: campaign/mac-01", self.results("mac"))
 
     def test_split_lists_of_two_lanes_merge(self):
-        from unittest import mock
         self.write("docs/refactoring/splits.csv", "new_file,original,before\nsrc/old.cpp,src/a.cpp,1\n")
         self.commit("an old list")
         with mock.patch.object(guard, "REPO", self.dir), mock.patch.object(guard, "git", self.quiet), \
