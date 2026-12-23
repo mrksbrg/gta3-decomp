@@ -1808,25 +1808,8 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 			AddSampleToRequestedQueue();
 		}
 		Vol = SetReeferEngineFreq(this, params, boat);
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nCounter = 40;
-			m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
-			m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_nLoopCount = 0;
-			SET_EMITTING_VOLUME(Vol);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-			m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_nFramesToPlay = 7;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
+		m_sQueueSample.m_nCounter = 40;
+		m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
 	} else {
 		if (FindPlayerVehicle() == params.m_pVehicle) {
 			Vol = SetPlayersBoatEngineSample(this, boat);
@@ -1834,23 +1817,23 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 			Vol = SetOtherBoatEngineSample(this, boat);
 		}
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_nLoopCount = 0;
-			SET_EMITTING_VOLUME(Vol);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-			m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_nFramesToPlay = 7;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
+	}
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 3;
+		m_sQueueSample.m_nLoopCount = 0;
+		SET_EMITTING_VOLUME(Vol);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_nFramesToPlay = 7;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
 	}
 	return TRUE;
 }
