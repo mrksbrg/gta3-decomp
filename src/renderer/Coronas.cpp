@@ -487,13 +487,10 @@ HasNoReflection(CRegisteredCorona *corona)
 }
 
 static void
-RenderReflection(CRegisteredCorona *corona, int i)
+UpdateHeightAboveRoad(CRegisteredCorona *corona, int i)
 {
 	CColPoint point;
 	CEntity *entity;
-
-	if(HasNoReflection(corona))
-		return;
 
 	// check if we want a reflection on this corona
 	if(corona->renderReflection){
@@ -506,6 +503,15 @@ RenderReflection(CRegisteredCorona *corona, int i)
 			corona->renderReflection = true;
 		}
 	}
+}
+
+static void
+RenderReflection(CRegisteredCorona *corona, int i)
+{
+	if(HasNoReflection(corona))
+		return;
+
+	UpdateHeightAboveRoad(corona, i);
 
 	// Don't draw if reflection is too high
 	if(!(corona->renderReflection && corona->heightAboveRoad < 20.0f))
