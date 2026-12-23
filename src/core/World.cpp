@@ -60,6 +60,14 @@ CWorld::Initialise()
 	bIncludeCarTyres = false;
 }
 
+static void
+AddToMovingListIfMoving(CEntity *ent)
+{
+	if(ent->IsBuilding() || ent->IsDummy()) return;
+
+	if(!ent->GetIsStatic()) ((CPhysical *)ent)->AddToMovingList();
+}
+
 void
 CWorld::Add(CEntity *ent)
 {
@@ -70,9 +78,7 @@ CWorld::Add(CEntity *ent)
 	else
 		ent->Add();
 
-	if(ent->IsBuilding() || ent->IsDummy()) return;
-
-	if(!ent->GetIsStatic()) ((CPhysical *)ent)->AddToMovingList();
+	AddToMovingListIfMoving(ent);
 }
 
 void
