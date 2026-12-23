@@ -175,6 +175,15 @@ HasLeftPickupArea(CCrane *crane)
 		crane->m_pVehiclePickedUp->GetPosition().y > crane->m_fPickupY2;
 }
 
+static void
+SwingHookTowards(CCrane *crane, const CVector &vecHook)
+{
+	crane->m_vecHookVelocity += ((CVector2D)vecHook - (CVector2D)crane->m_vecHookCurPos) * CTimer::GetTimeStep() * CRANE_MOVEMENT_SPEED;
+	crane->m_vecHookVelocity *= Pow(0.98f, CTimer::GetTimeStep());
+	crane->m_vecHookCurPos.x += crane->m_vecHookVelocity.x * CTimer::GetTimeStep();
+	crane->m_vecHookCurPos.y += crane->m_vecHookVelocity.y * CTimer::GetTimeStep();
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -260,10 +269,7 @@ void CCrane::Update(void)
 		}
 		CVector vecHook;
 		CalcHookCoordinates(&vecHook.x, &vecHook.y, &vecHook.z);
-		m_vecHookVelocity += ((CVector2D)vecHook - (CVector2D)m_vecHookCurPos) * CTimer::GetTimeStep() * CRANE_MOVEMENT_SPEED;
-		m_vecHookVelocity *= Pow(0.98f, CTimer::GetTimeStep());
-		m_vecHookCurPos.x += m_vecHookVelocity.x * CTimer::GetTimeStep();
-		m_vecHookCurPos.y += m_vecHookVelocity.y * CTimer::GetTimeStep();
+		SwingHookTowards(this, vecHook);
 		MoveHook(this, vecHook);
 	}
 	else {
