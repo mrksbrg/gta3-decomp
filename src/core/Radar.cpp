@@ -120,9 +120,15 @@ void RequestMapSection(int32 x, int32 y)
 	CStreaming::RequestTxd(gRadarTxdIds[x + RADAR_NUM_TILES * y], STREAMFLAGS_DONT_REMOVE | STREAMFLAGS_DEPENDENCY);
 }
 
+static bool
+IsOnMap(int32 x, int32 y)
+{
+	return x >= 0 && x <= RADAR_NUM_TILES - 1 && y >= 0 && y <= RADAR_NUM_TILES - 1;
+}
+
 void RemoveMapSection(int32 x, int32 y)
 {
-	if (x >= 0 && x <= RADAR_NUM_TILES - 1 && y >= 0 && y <= RADAR_NUM_TILES - 1)
+	if (IsOnMap(x, y))
 		CStreaming::RemoveTxd(gRadarTxdIds[x + RADAR_NUM_TILES * y]);
 }
 
