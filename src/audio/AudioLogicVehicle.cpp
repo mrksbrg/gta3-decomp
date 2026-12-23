@@ -705,51 +705,58 @@ cAudioManager::ProcessCesna(cVehicleParams& params)
 		if (params.m_nIndex == DODO) {
 			PlayPlayersCesna(this);
 		}
-	} else if (params.m_nIndex == DODO) {
-		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
-	} else if (params.m_fDistance < SQR(CESNA_IDLE_MAX_DIST)) {
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_IDLE_MAX_DIST, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nCounter = 52;
-			m_sQueueSample.m_nSampleIndex = SFX_CESNA_IDLE;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 0;
-			m_sQueueSample.m_nFrequency = 12500;
-			m_sQueueSample.m_nLoopCount = 0;
-			m_sQueueSample.m_nFramesToPlay = 8;
-			SET_EMITTING_VOLUME(CESNA_VOLUME);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 8.0f;
-			m_sQueueSample.m_MaxDistance = CESNA_IDLE_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
-		if (params.m_fDistance < SQR(CESNA_REV_MAX_DIST)) {
-			m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_REV_MAX_DIST, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nCounter = 2;
-				m_sQueueSample.m_nSampleIndex = SFX_CESNA_REV;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nPriority = 0;
-				m_sQueueSample.m_nFrequency = 25000;
-				m_sQueueSample.m_nLoopCount = 0;
-				m_sQueueSample.m_nFramesToPlay = 4;
-				SET_EMITTING_VOLUME(CESNA_VOLUME);
-				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-				m_sQueueSample.m_fSpeedMultiplier = 8.0f;
-				m_sQueueSample.m_MaxDistance = CESNA_REV_MAX_DIST;
-				m_sQueueSample.m_bStatic = FALSE;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-			}
-		}
+		return;
 	}
+	if (params.m_nIndex == DODO) {
+		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
+		return;
+	}
+	if (!(params.m_fDistance < SQR(CESNA_IDLE_MAX_DIST)))
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_IDLE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nCounter = 52;
+		m_sQueueSample.m_nSampleIndex = SFX_CESNA_IDLE;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 0;
+		m_sQueueSample.m_nFrequency = 12500;
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_nFramesToPlay = 8;
+		SET_EMITTING_VOLUME(CESNA_VOLUME);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 8.0f;
+		m_sQueueSample.m_MaxDistance = CESNA_IDLE_MAX_DIST;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
+	if (!(params.m_fDistance < SQR(CESNA_REV_MAX_DIST)))
+		return;
+
+	m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_REV_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = 2;
+	m_sQueueSample.m_nSampleIndex = SFX_CESNA_REV;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 0;
+	m_sQueueSample.m_nFrequency = 25000;
+	m_sQueueSample.m_nLoopCount = 0;
+	m_sQueueSample.m_nFramesToPlay = 4;
+	SET_EMITTING_VOLUME(CESNA_VOLUME);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 8.0f;
+	m_sQueueSample.m_MaxDistance = CESNA_REV_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 }
 
 static bool
