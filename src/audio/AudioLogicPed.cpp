@@ -156,6 +156,26 @@ SetReflectionsOrStereo(cAudioManager *audio, bool8 stereo)
 	return stereo;
 }
 
+static void
+AdjustFootstepToMoveState(cAudioManager *audio, int32 moveState, uint8 &Vol)
+{
+	switch (moveState) {
+	case PEDMOVE_WALK:
+		Vol >>= 2;
+		audio->m_sQueueSample.m_nFrequency = 9 * audio->m_sQueueSample.m_nFrequency / 10;
+		break;
+	case PEDMOVE_RUN:
+		Vol >>= 1;
+		audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+		break;
+	case PEDMOVE_SPRINT:
+		audio->m_sQueueSample.m_nFrequency = 12 * audio->m_sQueueSample.m_nFrequency / 10;
+		break;
+	default:
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -261,21 +281,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] - SOUND_STEP_START + 1;
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
 			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 17);
-			switch (params.m_pPed->m_nMoveState) {
-			case PEDMOVE_WALK:
-				Vol >>= 2;
-				m_sQueueSample.m_nFrequency = 9 * m_sQueueSample.m_nFrequency / 10;
-				break;
-			case PEDMOVE_RUN:
-				Vol >>= 1;
-				m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
-				break;
-			case PEDMOVE_SPRINT:
-				m_sQueueSample.m_nFrequency = 12 * m_sQueueSample.m_nFrequency / 10;
-				break;
-			default:
-				break;
-			}
+			AdjustFootstepToMoveState(this, params.m_pPed->m_nMoveState, Vol);
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_STEP_MAX_DIST;
