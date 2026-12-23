@@ -117,6 +117,20 @@ CPlane::DeleteRwObject(void)
 	CEntity::DeleteRwObject();
 }
 
+static void
+DestroyCesna(CPlane *plane)
+{
+	if(plane->m_bIsDrugRunCesna){
+		CesnaMissionStatus = CESNA_STATUS_DESTROYED;
+		pDrugRunCesna = nil;
+	}
+	if(plane->m_bIsDropOffCesna){
+		DropOffCesnaMissionStatus = CESNA_STATUS_DESTROYED;
+		pDropOffCesna = nil;
+	}
+	plane->FlagToDestroyWhenNextProcessed();
+}
+
 // There's a LOT of copy and paste in here. Maybe this could be refactored somehow
 void
 CPlane::ProcessControl(void)
@@ -233,15 +247,7 @@ CPlane::ProcessControl(void)
 				TheCamera.Fade(0.0f, FADE_OUT);
 				TheCamera.ProcessFade();
 				TheCamera.Fade(1.0f, FADE_IN);
-				if(m_bIsDrugRunCesna){
-					CesnaMissionStatus = CESNA_STATUS_DESTROYED;
-					pDrugRunCesna = nil;
-				}
-				if(m_bIsDropOffCesna){
-					DropOffCesnaMissionStatus = CESNA_STATUS_DESTROYED;
-					pDropOffCesna = nil;
-				}
-				FlagToDestroyWhenNextProcessed();
+				DestroyCesna(this);
 			}
 		}
 	}
