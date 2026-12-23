@@ -43,6 +43,31 @@ CRoadBlocks::Init(void)
 	}
 }
 
+static eCopType
+GetCopTypeForCar(CVehicle* pVehicle)
+{
+	int32 modelInfoId = MI_COP;
+	eCopType copType = COP_STREET;
+	switch (pVehicle->GetModelIndex())
+	{
+	case MI_FBICAR:
+		modelInfoId = MI_FBI;
+		copType = COP_FBI;
+		break;
+	case MI_ENFORCER:
+		modelInfoId = MI_SWAT;
+		copType = COP_SWAT;
+		break;
+	case MI_BARRACKS:
+		modelInfoId = MI_ARMY;
+		copType = COP_ARMY;
+		break;
+	}
+	if (!CStreaming::HasModelLoaded(modelInfoId))
+		copType = COP_STREET;
+	return copType;
+}
+
 void
 CRoadBlocks::GenerateRoadBlockCopsForCar(CVehicle* pVehicle, int32 roadBlockType, int16 roadBlockNode)
 {
@@ -56,25 +81,7 @@ CRoadBlocks::GenerateRoadBlockCopsForCar(CVehicle* pVehicle, int32 roadBlockType
 	for (int32 i = 0; i < 2; i++) {
 		const int32 roadBlockIndex = i + 2 * roadBlockType;
 		CVector posForZ = pVehicle->GetMatrix() * (fRadius * vecRoadBlockOffets[roadBlockIndex]);
-		int32 modelInfoId = MI_COP;
-		eCopType copType = COP_STREET;
-		switch (pVehicle->GetModelIndex())
-		{
-		case MI_FBICAR:
-			modelInfoId = MI_FBI;
-			copType = COP_FBI;
-			break;
-		case MI_ENFORCER:
-			modelInfoId = MI_SWAT;
-			copType = COP_SWAT;
-			break;
-		case MI_BARRACKS:
-			modelInfoId = MI_ARMY;
-			copType = COP_ARMY;
-			break;
-		}
-		if (!CStreaming::HasModelLoaded(modelInfoId))
-			copType = COP_STREET;
+		eCopType copType = GetCopTypeForCar(pVehicle);
 		CCopPed* pCopPed = new CCopPed(copType);
 		if (copType == COP_STREET)
 			pCopPed->SetCurrentWeapon(WEAPONTYPE_COLT45);
