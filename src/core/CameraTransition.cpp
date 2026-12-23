@@ -39,6 +39,16 @@
  * On PS2 the transition happens between Cams[0] and Cams[1].
  * On PC the whole system has been changed.
  */
+static float
+FindBetaOffsetOfDoor(int door, float betaOffset)
+{
+	if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+		betaOffset = -DEGTORAD(55.0f);
+	else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+		betaOffset = DEGTORAD(95.0f);
+	return betaOffset;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -225,10 +235,7 @@ CCamera::StartTransition(int16 newMode)
 					else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
 						betaOffset = DEGTORAD(95.0f);
 				}else{
-					if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-						betaOffset = -DEGTORAD(55.0f);
-					else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-						betaOffset = DEGTORAD(95.0f);
+					betaOffset = FindBetaOffsetOfDoor(door, betaOffset);
 				}
 			}
 			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
