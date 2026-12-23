@@ -222,6 +222,42 @@ IsNotSprinting(CPlayerPed *player)
 	return player->m_nMoveState != PEDMOVE_SPRINT || player->m_fMoveSpeed < 0.4f;
 }
 
+static void
+StopSprinting(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	if (curSprintAssoc->blendAmount == 0.0f) {
+		curSprintAssoc->blendDelta = -1000.0f;
+		curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
+
+	} else if (curSprintAssoc->blendDelta >= 0.0f || curSprintAssoc->blendAmount >= 0.8f) {
+		if (player->m_fMoveSpeed < 0.4f) {
+			AnimationId runStopAnim;
+			runStopAnim = GetRunStopAnim(curSprintAssoc);
+			CAnimBlendAssociation* newRunStopAssoc = CAnimManager::AddAnimation(player->GetClump(), ASSOCGRP_STD, runStopAnim);
+			newRunStopAssoc->blendAmount = 1.0f;
+			newRunStopAssoc->SetDeleteCallback(player->RestoreHeadingRateCB, player);
+			player->m_headingRate = 0.0f;
+			curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
+			curSprintAssoc->blendDelta = -1000.0f;
+			curWalkAssoc->flags &= ~ASSOC_RUNNING;
+			curWalkAssoc->blendAmount = 0.0f;
+			curWalkAssoc->blendDelta = 0.0f;
+			curRunAssoc->flags &= ~ASSOC_RUNNING;
+			curRunAssoc->blendAmount = 0.0f;
+			curRunAssoc->blendDelta = 0.0f;
+
+		} else if (curSprintAssoc->blendDelta >= 0.0f) {
+			// Stop sprinting when tired
+			curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
+			curSprintAssoc->blendDelta = -1.0f;
+			curRunAssoc->blendDelta = 1.0f;
+		}
+	} else if (player->m_fMoveSpeed < 1.0f) {
+		curSprintAssoc->blendDelta = -8.0f;
+		curRunAssoc->blendDelta = 8.0f;
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -316,37 +352,7 @@ CPlayerPed::SetRealMoveAnim(void)
 
 			if (curSprintAssoc && IsNotSprinting(this)) {
 				// Stop sprinting in various conditions
-				if (curSprintAssoc->blendAmount == 0.0f) {
-					curSprintAssoc->blendDelta = -1000.0f;
-					curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
-
-				} else if (curSprintAssoc->blendDelta >= 0.0f || curSprintAssoc->blendAmount >= 0.8f) {
-					if (m_fMoveSpeed < 0.4f) {
-						AnimationId runStopAnim;
-						runStopAnim = GetRunStopAnim(curSprintAssoc);
-						CAnimBlendAssociation* newRunStopAssoc = CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, runStopAnim);
-						newRunStopAssoc->blendAmount = 1.0f;
-						newRunStopAssoc->SetDeleteCallback(RestoreHeadingRateCB, this);
-						m_headingRate = 0.0f;
-						curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
-						curSprintAssoc->blendDelta = -1000.0f;
-						curWalkAssoc->flags &= ~ASSOC_RUNNING;
-						curWalkAssoc->blendAmount = 0.0f;
-						curWalkAssoc->blendDelta = 0.0f;
-						curRunAssoc->flags &= ~ASSOC_RUNNING;
-						curRunAssoc->blendAmount = 0.0f;
-						curRunAssoc->blendDelta = 0.0f;
-
-					} else if (curSprintAssoc->blendDelta >= 0.0f) {
-						// Stop sprinting when tired
-						curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
-						curSprintAssoc->blendDelta = -1.0f;
-						curRunAssoc->blendDelta = 1.0f;
-					}
-				} else if (m_fMoveSpeed < 1.0f) {
-					curSprintAssoc->blendDelta = -8.0f;
-					curRunAssoc->blendDelta = 8.0f;
-				}
+				StopSprinting(this, curWalkAssoc, curRunAssoc, curSprintAssoc);
 
 			} else if (curWalkStartAssoc) {
 				// Walk start and walk/run shouldn't run at the same time
