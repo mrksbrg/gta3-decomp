@@ -699,6 +699,15 @@ AddPhysicsFlags(CEntity *entity, uint32 &tmp)
 	if (entity->bUseCollisionRecords) tmp |= BIT(15);
 }
 
+static void
+AddLookFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bRenderScorched) tmp |= BIT(20);
+	if (entity->bHasBlip) tmp |= BIT(21);
+	if (entity->bIsBIGBuilding) tmp |= BIT(22);
+	if (entity->bRenderDamaged) tmp |= BIT(23);
+}
+
 void
 CEntity::SaveEntityFlags(uint8*& buf)
 {
@@ -716,10 +725,7 @@ CEntity::SaveEntityFlags(uint8*& buf)
 	if (bExplosionProof) tmp |= BIT(17);
 	if (bIsVisible)  tmp |= BIT(18);
 	if (bHasCollided) tmp |= BIT(19);
-	if (bRenderScorched) tmp |= BIT(20);
-	if (bHasBlip) tmp |= BIT(21);
-	if (bIsBIGBuilding) tmp |= BIT(22);
-	if (bRenderDamaged) tmp |= BIT(23);
+	AddLookFlags(this, tmp);
 
 	AddProofFlags(this, tmp);
 	if (bOnlyDamagedByPlayer) tmp |= BIT(28);
