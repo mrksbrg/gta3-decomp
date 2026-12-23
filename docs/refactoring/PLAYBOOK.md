@@ -201,6 +201,57 @@ file. A file's 50% bar stays that of the original.
 
 ---
 
+## Recipe A - Argument Structs
+
+**Use when:** *Excess Number of Function Arguments*: five or more.
+
+**How:** values that every caller already passes side by side become one small struct: place and
+size, colour and intensity. An existing type (`CVector2D`, `CRGBA`) is better than a new one.
+
+```cpp
+// before
+static void RenderOneXLUSprite(float x, float y, float z, float w, float h,
+	uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a);
+
+// after
+static void RenderOneXLUSprite(const CSpriteQuad &quad, const CSpriteShade &shade);
+```
+
+- At most four arguments afterwards, in the struct's own constructor too. Otherwise the smell
+  only moves.
+- The struct only stores: no logic, no defaults. Its fields keep the exact types of the old
+  arguments, so that every conversion happens where it did.
+- The function's body changes in names only.
+- Every caller changes in the same commit, in whose file ever it is. `step.py` allows another
+  lane's file if only calls change there; tell that lane.
+- C++ leaves the order of arguments open. None may change a variable, or draw a random number or
+  call something with side effects that another argument depends on.
+
+The compiled code cannot stay the same, not even for a helper that is inlined. So this recipe
+needs more than others: **some harness run executes every changed line**, the function's as well
+as each caller's (`reach.py`), all changed functions are in `ready-functions.csv`, and the step
+is sensitive: replayed at once, or pushed at once as pending where no replay runs. A call that no run reaches, or that this build switches off, means no.
+
+---
+
+## Recipe M - Merge Near-Duplicates
+
+**Use when:** *Code Duplication* that Recipe D must leave, as the copies differ in two or three
+values.
+
+**How:** keep the shared code once. The differing values become arguments, or one table when each
+copy is a list of the same kind of pair. If one copy is a special case of the other (a rectangle
+is four corners), it calls the other one.
+
+- At most three differing values, or one table.
+- Not when the copies differ in an operator, a call, a type or the order of two statements.
+- A table holds the literals exactly as they were.
+- The four arguments of Recipe A are the limit here too.
+
+Same evidence as Recipe A: every changed line executed, functions ready, a sensitive step.
+
+---
+
 ## The verification loop
 
 After **every** step, before committing, one command:
@@ -218,12 +269,14 @@ Without `--defer-replay` it is part of the step.
 | `scope` or `guard` fails | Revert: `git checkout -- <file>`. No exceptions. |
 | `score` not better | Revert. Next function, or try it as a series. |
 | `same` NOT PROVEN IDENTICAL | The function has no tests and the compiled code changed. Revert, or write the step another way. |
+| `reach` FAIL | Recipes A and M only: no run executes the changed lines it lists, or a limit of the recipe is broken. Revert. |
 | `mutants` FAIL | Mutants were tested on these lines and none was killed: no test protects them. The step goes on only as *Identical code*. |
 | `mutants` SENSITIVE | Fewer than half were killed. Replay the batch right after this step. |
 | `build` fails | Fix the step, or revert. |
 | `replay` FAIL | Revert, and report run and frame. Do not work around it. |
 | `replay` UNPROTECTED | See below. |
-| `replay` pending | Committed; its batch must pass on a Windows computer before it is merged. |
+| `replay` pending | Committed; it must pass on the desktop before it is merged (`gate.py pending`). |
+| `replay` pending, sensitive | The same, but push now: the desktop replays this one first. |
 
 The replay proves only what it executes, and mutation testing (2026-11-22) showed it
 notices about two of three faults in the code it does execute. Rereading your diff is not
@@ -241,8 +294,8 @@ python tools/refactoring/gate.py range campaign/win-01..HEAD
 - **Random numbers:** C++ does not say which of two calls in one expression runs first, as in
   `(GetRandomNumberInRange(a, b) + x) * GetRandomNumberInRange(c, d)`, nor which argument of a
   call. The compiler decides, and can decide otherwise when code around the expression changes
-  or moves, even by naming a condition elsewhere in the function. `step.py` therefore replays
-  a step in such a function at once and refuses it on a computer that cannot replay. Two such
+  or moves, even by naming a condition elsewhere in the function. `step.py` therefore
+  calls such a step sensitive. Two such
   blocks with identical text need not behave the same: Recipe D can change the game there.
   Never rewrite the expression. `randoms.py FILE` lists them.
 - **FAIL:** the tool names the first bad commit, by halving the range (about 7 builds for 100
@@ -327,3 +380,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 14:07 | win, lap1 | Recipe S: early split of `Cam.cpp` only; splits are checked, replayed at once and recorded in `splits.csv`. | The owner's decision, reported by lane lap1. 35 drafted extractions gave no visible gain in a file of 5,600 lines, and emptying its largest function would give 1.30. |
 | 2026-12-23 | win | Verification loop: steps in functions with several random-number calls in one expression are replayed at once. | Merging two identical loops of `CWeather::AddRain` (dac5aef8) changed the rain: the compiled code shows that they drew their random numbers in different orders. |
 | 2026-12-23 15:15 | win | Verification loop: functions that no test protects may be changed in all files if the compiled code stays identical (*Identical code*). Before, they were closed. Decided by the project owner, 2026-12-23 15:15; passed on to this lane. | Trial on 319 existing steps: about half were identical, and both steps known to change behaviour (dac5aef8, 34b8b380) were not. |
+| 2026-12-23 15:58 | win | Recipes A (*Argument Structs*) and M (*Merge Near-Duplicates*). Decided by the project owner, 2026-12-23 15:58, only where replays run the function and every changed caller; passed on to this lane. Worked out from this codebase. | Drafts on `Sprite.cpp`: A alone 8.54 to 9.09 (11 functions, 28 calls in 8 other files), with M 9.68, and all 78 runs identical. `Curves.cpp` with A: 9.68 to 10.00, only compiled. The compiled code differed in every trial, also for an inlined helper. |

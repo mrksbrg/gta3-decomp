@@ -12,6 +12,8 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
               once, and refused where that is impossible (randoms.py)
               a split (Recipe S) moves functions and lines unchanged, keeps every static
               and #if condition, and is replayed at once (splits.py)
+              grouped arguments and merged near-duplicates (Recipes A and M) only where runs
+              execute every changed line, and are replayed at once (reach.py)
   2. guard    no literal, operator or #if line removed (guard.py)
   3. score    the file's Code Health went up (score.py); with --series, only recorded
   4. mutants  where mutants were tested on the changed lines, some were killed (tested.py)
@@ -26,8 +28,9 @@ commits such a step as "Evidence: identical code, pending"; a Windows computer c
 before the merge. --identical asks for this evidence on a ready function too, as an extra.
 
 With --commit, a step that passes is committed with its measurements as trailers. On a
-machine that cannot replay, or with --defer-replay, the commit says "Replay: pending" and
-must pass gate.py range on Windows before it is merged. Nothing is ever reverted for you.
+computer that does not replay (machine.REPLAYS_HERE), or with --defer-replay, the commit says
+"Replay: pending". It must pass gate.py range or combine before it is merged, and gate.py
+pending lists it until then. Nothing is ever reverted for you.
 
 Exit code 0 = passed, 1 = a check failed, 2 = setup error, 3 = no harness run executes the
 changed code (not committed unless --accept-unprotected).
@@ -49,6 +52,7 @@ import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
+import reach  # noqa: E402
 import ready  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
@@ -57,7 +61,8 @@ from score import Scorer, fmt  # noqa: E402
 
 DOCS = os.path.join(machine.REPO, "docs", "refactoring")
 WARNINGS = os.path.join(DOCS, "warnings-%s.txt" % machine.PLATFORM)
-MANY_FUNCTIONS = {"D", "S"}  # founding recipes that touch several functions by nature
+MANY_FUNCTIONS = {"D", "S", "A", "M"}  # recipes that touch several functions by nature
+REPLAYED = {"A", "M"}  # change the compiled code of several functions: only where runs execute all of it
 COAUTHOR = os.environ.get("GTA3_COAUTHOR", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
 
 
@@ -71,6 +76,17 @@ def owners():
         return {r["file"]: r["owner"] for r in csv.DictReader(f)}
 
 
+def home(function, files):
+    """The changed file that defines the function, before the change."""
+    return next((f for f in files if function in splits.names(guard.before_after(f)[0])), None)
+
+
+def only_calls(f):
+    """No function of this file changes its own arguments, and none is new or gone."""
+    before, after = guard.before_after(f)
+    return splits.names(before) == splits.names(after) and not reach.changed_signatures(before, after)
+
+
 def check_scope(recipe, function, files):
     known = recipes()
     if recipe not in known:
@@ -78,6 +94,9 @@ def check_scope(recipe, function, files):
     own = owners()
     own_of = {f: own.get(f, own.get(splits.root(f), machine.LANE)) for f in files}
     foreign = [f for f in files if own_of[f] != machine.LANE]
+    if recipe == "A" and own_of.get(home(function, files)) == machine.LANE:
+        # callers must change with the function, in whose file ever they are
+        foreign = [f for f in foreign if not only_calls(f)]
     if foreign:
         return "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own_of[f]) for f in foreign)
     if recipe in MANY_FUNCTIONS:
@@ -117,6 +136,7 @@ def main():
         print("%-7s %s  [%.0fs]" % (check, text, time.time() - t0))
         sys.stdout.flush()
 
+    sensitive = ""  # why the step has to be replayed before anything else
     files = guard.changed_files()
     if not files:
         print("nothing changed under src/")
@@ -135,15 +155,23 @@ def main():
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
         if problem:
             return 1
-        if not machine.CAN_REPLAY:
-            print("A split must be replayed at once and this computer cannot: leave it to a lane that can.")
+        sensitive = "split"
+
+    found = []
+    if a.recipe in REPLAYED:
+        found = reach.lines(files)
+        out, bad = [l for l in found if not l.runs], reach.limits(files)
+        say("reach", "FAIL" if out or bad else "ok, runs execute all %d changed lines: a sensitive step" % len(found))
+        if out or bad:
+            print("\n".join(["  %s:%d %s: %s" % (l.file, l.line, l.function, l.why) for l in out[:10]] + ["  " + b for b in bad[:10]]))
             return 1
-        if a.defer_replay:
-            print("  So this step is replayed now, despite --defer-replay.")
-            a.defer_replay = False
+        sensitive = "recipe " + a.recipe
 
     low = ready.blocked(files)
     unready = [] if a.recipe == "S" else ready.unready(files)
+    if unready and a.recipe in REPLAYED:
+        say("tests", "FAIL: " + "; ".join("%s: %s" % u[1:] for u in unready[:5]))
+        return 1
     if unready:  # only identical code allows this step
         say("tests", "%s: %s, so the compiled code has to stay identical" % (", ".join(u[1] for u in unready[:3]), unready[0][2]))
     elif low:
@@ -158,14 +186,9 @@ def main():
         say("random", "SENSITIVE: %s has an expression with %d random-number calls" % (random[0][0], random[0][2]))
         print("  line %d: %s\n  C++ leaves their order to the compiler, and a change nearby can alter it "
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
-        if not machine.CAN_REPLAY:
-            print("  Such a step must be replayed at once and this computer cannot: revert it, leave the function alone.")
-            return 1
-        if a.defer_replay:
-            print("  So this step is replayed now, despite --defer-replay.")
-            a.defer_replay = False
+        sensitive = "random numbers"
 
-    ok, lines = guard.check(files, together=a.recipe == "S", dedup=a.recipe == "D")
+    ok, lines = guard.check(files, together=a.recipe == "S", dedup=a.recipe in ("D", "M"))
     say("guard", "ok" if ok else "FAIL")
     if not ok:
         print("\n".join(l for l in lines if "removed" in l or "FAIL" in l))
@@ -193,7 +216,7 @@ def main():
     say("mutants", "%s, %d of %d killed on the changed lines" % (verdict, killed, killed + survived))
     if verdict == "FAIL" and not unready:
         print("\n".join("  %s:%d" % r[:2] for r in rows))
-        unready = unprotected_lines(a.recipe, a.function, files)
+        unready = [] if a.recipe in REPLAYED else unprotected_lines(a.recipe, a.function, files)
         print("no fault was noticed here" + (", so the compiled code has to stay identical" if unready
                                              else ": leave this code alone"))
         if not unready:
@@ -235,13 +258,16 @@ def main():
 
     if unready:
         replay, v = "with the batch, identical code", "IDENTICAL"
-    elif a.defer_replay or not machine.CAN_REPLAY:
-        replay, v = "pending", "PENDING"
-        if verdict == "SENSITIVE":
-            print("few faults were noticed here: a sensitive step, replay the batch right after it")
+    elif not machine.REPLAYS_HERE or a.defer_replay and not sensitive:
+        sensitive = sensitive or ("few faults noticed" if verdict == "SENSITIVE" else "")
+        replay, v = "pending" + (", sensitive (%s)" % sensitive if sensitive else ""), "PENDING"
+        if sensitive:
+            print("A sensitive step: push soon, the computer that replays for all lanes should take it first.")
     else:
+        if a.defer_replay:
+            print("  A sensitive step (%s) is replayed now, despite --defer-replay." % sensitive)
         try:
-            v, replay, results = gate.step(os.path.join(machine.REPO, machine.EXE), at_most=20 if a.recipe == "S" else 8)
+            v, replay, results = gate.step(os.path.join(machine.REPO, machine.EXE), at_most=20 if a.recipe == "S" else 8, must=found)
         except RuntimeError as e:
             say("replay", "ERROR: %s" % e)
             return 2
@@ -270,6 +296,8 @@ def main():
         subprocess.run(["git", "add", "--"] + files + extra, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())
+        if v == "PENDING":
+            print("%d commits of this branch wait for their replay (gate.py pending)" % len(gate.pending("HEAD")))
     return 0
 
 

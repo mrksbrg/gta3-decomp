@@ -161,6 +161,7 @@ def compile_text(cc, rel, text):
     """Canonical contents of the object file of a neutral text."""
     key = hashlib.sha1(b"\0".join([rel.encode(), cc.version.encode(), cc.options(rel).encode(), text])).hexdigest()
     base = os.path.join(WORK, "tmp", "%s_%d" % (key[:16], os.getpid()))
+    os.makedirs(os.path.dirname(base), exist_ok=True)
     with open(base + ".ii", "wb") as f:
         f.write(text)
     try:

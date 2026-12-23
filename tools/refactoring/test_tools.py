@@ -22,6 +22,7 @@ import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
+import reach  # noqa: E402
 import ready  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
@@ -414,7 +415,7 @@ GCC = r"C:\msys64\mingw64\bin\gcc.exe"
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=()):
         from unittest import mock
         import step
         f = "src/a.cpp"
@@ -423,17 +424,20 @@ class Step(unittest.TestCase):
                 mock.patch.multiple(step.guard, changed_files=lambda: [f], check=lambda *a, **k: (True, []),
                                     before_after=lambda *a: ("x", "y"), git=lambda *a: ""), \
                 mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: []), \
-                mock.patch.multiple(step.machine, WINDOWS=windows, CAN_REPLAY=windows, build=lambda **k: (True, [], [])), \
+                mock.patch.multiple(step.machine, WINDOWS=windows, REPLAYS_HERE=windows and here, build=lambda **k: (True, [], [])), \
                 mock.patch.object(step.series, "problem", lambda *a: None), \
                 mock.patch.object(step.splits, "check_split", lambda f: (None, "moved")), \
+                mock.patch.multiple(step.reach, lines=lambda f: [], limits=lambda f: []), \
+                mock.patch.object(step.randoms, "in_change", lambda *a: list(random)), \
                 mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
                 mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
                                     check=same), \
                 mock.patch.object(step.gate, "step", return_value=("PASS", "PASS", [])) as replay, \
-                mock.patch.object(sys, "argv", ["step.py", "--recipe", recipe, "--function", "A::B"]):
+                mock.patch.object(sys, "argv", ["step.py", "--recipe", recipe, "--function", "A::B"] + list(args)):
             step.Scorer.return_value.before_after.return_value = (5.0, 6.0)
-            with mock.patch("builtins.print"):
+            with mock.patch("builtins.print") as out:
                 code = step.main()
+            self.said = " ".join(str(c[0][0]) for c in out.call_args_list if c[0])
             return code, same.called, replay.called
 
     def test_surviving_mutants_need_identical_code(self):
@@ -446,8 +450,177 @@ class Step(unittest.TestCase):
     def test_killed_mutants_need_a_replay(self):
         self.assertEqual(self.go("ok"), (0, False, True))
 
+    def test_sensitive_steps_wait_where_no_replay_runs(self):
+        for kw, why in ((dict(recipe="S"), "split"), (dict(recipe="A"), "recipe A"), (dict(recipe="M"), "recipe M"),
+                        (dict(random=[("x", 1, 2, "x")]), "random numbers")):
+            self.assertEqual(self.go("ok", here=False, **kw), (0, False, False))
+            self.assertIn("pending, sensitive (%s)" % why, self.said)
+            # the computer that replays does it at once, whatever the options say
+            self.assertEqual(self.go("ok", args=["--defer-replay"], **kw), (0, False, True))
+        self.assertEqual(self.go("ok", here=False), (0, False, False))
+        self.assertNotIn("sensitive", self.said)
+
     def test_split_stays_refused(self):
         self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))
+
+
+class Lanes(unittest.TestCase):
+    """gate.py pending and combine on a small repository of its own, without the game."""
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="gta3lanes_")
+        self.old = machine.REPO, gate.LOG
+        self.git("init", "-q")
+        self.git("config", "user.email", "t@example.com")
+        self.git("config", "user.name", "t")
+        self.write("src/a.cpp", "one\n\n\n\n\ntwo\n")
+        self.write("docs/x.md", "x\n")
+        self.commit("base")
+        self.git("branch", "-M", "shared")
+
+    def tearDown(self):
+        machine.REPO, gate.LOG = self.old
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def git(self, *a):
+        return subprocess.run(["git"] + list(a), cwd=self.dir, check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              universal_newlines=True).stdout.strip()
+
+    def write(self, name, text):
+        os.makedirs(os.path.dirname(os.path.join(self.dir, name)), exist_ok=True)
+        with open(os.path.join(self.dir, name), "w", newline="\n") as f:
+            f.write(text)
+
+    def commit(self, text):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", text)
+        return self.git("rev-parse", "HEAD")
+
+    def lane(self, name, *versions):
+        self.git("checkout", "-q", "-B", name, "shared")
+        out = []
+        for text in versions:
+            self.write("src/a.cpp", text)
+            self.write("docs/x.md", name + "\n")
+            out.append(self.commit("refactor(a): %s\n\nReplay: pending" % name))
+        return out
+
+    def combine(self, *branches, **kw):
+        from unittest import mock
+        tree = os.path.join(self.dir, "wt")
+        self.git("checkout", "-q", "shared")
+        played = []
+
+        def run_all(exe, runs, cov, tag):
+            text = open(os.path.join(tree, "src", "a.cpp")).read()
+            played.append(list(runs))
+            return [(r, "FAIL" if "BAD" in text or "L1" in text and "L2" in text and kw.get("together") else "ok", "") for r in runs]
+
+        def prepare(where, commit):
+            if not os.path.exists(where):
+                self.git("worktree", "add", "-q", "--detach", where, commit)
+            subprocess.run(["git", "checkout", "-q", "--detach", "--force", commit], cwd=where, check=True)
+        machine.REPO, gate.LOG = self.dir, os.path.join(self.dir, "docs", "refactoring", "replay-log", "win.csv")
+        with mock.patch.multiple(gate, need_replay=lambda: None, run_all=run_all, prepare_worktree=prepare), \
+                mock.patch.object(gate.covmap, "load", lambda: {"runs": {"s1_seed1": "x", "s2_seed1": "x"}}), \
+                mock.patch.object(gate.guard, "git", self.quiet), \
+                mock.patch.object(gate.identical, "message", lambda c: self.git("log", "-1", "--format=%B", c)), \
+                mock.patch.object(machine, "build", lambda *a, **k: (True, [], [])), mock.patch("builtins.print"):
+            code = gate.combine(list(branches), tree, "shared")
+            left = {b: len(gate.pending(b, "shared")) for b in branches}
+        return code, left, len(played)
+
+    def quiet(self, *a):
+        try:
+            return self.git(*a)
+        except subprocess.CalledProcessError:
+            return None
+
+    def results(self, lane):
+        with open(os.path.join(self.dir, "docs", "refactoring", lane + "-results.md")) as f:
+            return f.read()
+
+    def test_all_pass_in_one_round(self):
+        self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01"),
+                         (0, {"campaign/lap1-01": 0, "campaign/lap2-01": 0}, 1))  # docs conflict, src does not
+        self.assertIn("passed", self.results("lap1"))
+
+    def test_bad_commit_is_found_in_its_lane(self):
+        self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
+        bad = self.lane("campaign/lap2-01", "one\n\n\n\n\nfine\n", "one\n\n\n\n\nBAD\n", "one\n\n\n\n\nBAD 2\n")[1]
+        code, left, _ = self.combine("campaign/lap1-01", "campaign/lap2-01")
+        self.assertEqual((code, left), (1, {"campaign/lap1-01": 0, "campaign/lap2-01": 3}))
+        self.assertIn("`%s` | (a): campaign/lap2-01 | replay | failed" % bad, self.results("lap2").replace("refactor", ""))
+
+    def test_lanes_that_only_fail_together(self):
+        self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01", together=True)[::2], (1, 3))
+
+    def test_conflict_is_replayed_alone(self):
+        self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
+        self.lane("campaign/lap2-01", "L2\n\n\n\n\ntwo\n")
+        self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01"),
+                         (0, {"campaign/lap1-01": 0, "campaign/lap2-01": 0}, 2))
+
+
+class Reach(unittest.TestCase):
+    SRC = ("void\nC::Draw(int a, int b, int c, int d, int e)\n{\n\tif(a)\n\t\tone(b);\n\telse\n\t\ttwo(c);\n#ifdef X\n\tthree(d);\n#endif\n}\n"
+           "void\nC::Call(void)\n{\n\tDraw(1, 2, 3, 4, 5);\n}\n")
+    REGIONS = {"C::Draw@3": [[[3, 1, 11, 2], [5, 3, 5, 10], [7, 3, 7, 10]], [[8, 1, 10, 7]]], "C::Call@14": [[[14, 1, 16, 2]], []]}
+    ENTRIES = {"C::Draw@3": {"regions": 3, "runs": {"r1": "3", "r2": "1"}}, "C::Call@14": {"regions": 1, "runs": {"r2": "1"}}}
+
+    def look(self, *changes, **kw):
+        after = self.SRC
+        for a, b in changes:
+            self.assertIn(a, after)
+            after = after.replace(a, b)
+        return reach.look("a.cpp", kw.get("before", self.SRC), after, self.SRC, self.ENTRIES, self.REGIONS)
+
+    def test_lines(self):
+        def runs(*c):
+            return [(l.line, sorted(l.runs)) for l in self.look(*c)]
+        self.assertEqual(runs(("one(b)", "one(s.b)")), [(5, ["r1"])])
+        self.assertEqual(runs(("two(c)", "two(s.c)")), [(7, [])])  # never executed
+        self.assertEqual(runs(("three(d)", "three(s.d)")), [(9, [])])  # switched off, although its function runs
+        self.assertEqual(runs(("int a, int b", "S &s")), [(2, ["r1", "r2"])])  # the header
+        self.assertEqual(runs(("Draw(1, 2, 3, 4, 5)", "Draw(s)")), [(15, ["r2"])])
+
+    def test_earlier_step(self):
+        before = self.SRC.replace("one(b);", "b++;\n\t\tuno(b);")
+        after = before.replace("uno(b)", "uno(s.b)")
+        line, = reach.look("a.cpp", before, after, self.SRC, self.ENTRIES, self.REGIONS)
+        self.assertEqual((line.runs, line.why), (set(), "changed by an earlier step"))
+
+        # one statement for one in straight code: executed as before
+        before = self.SRC.replace("Draw(1, 2, 3, 4, 5)", "Draw(1, 2, 3, 4, 6)")
+        line, = reach.look("a.cpp", before, before.replace("4, 6", "4, 7"), self.SRC, self.ENTRIES, self.REGIONS)
+        self.assertEqual(line.runs, {"r2"})
+        self.assertEqual(reach.in_place("a = 1;\nb;\n", "if(x) a = 1;\nb;\n"), {})
+        self.assertEqual(reach.in_place("a;\nb;\n", "c;\nd;\nb;\n"), {})
+
+    def test_enough(self):
+        found = self.look(("one(b)", "one(s.b)"), ("Draw(1, 2, 3, 4, 5)", "Draw(s)"))
+        self.assertEqual(sorted(reach.enough([], found)), ["r1", "r2"])
+        self.assertEqual(reach.enough(["r9", "r1", "r2"], found), ["r9", "r1", "r2"])
+
+    def limits(self, *changes):
+        after = self.SRC
+        for a, b in changes:
+            after = after.replace(a, b)
+        return reach.limits([], texts={"a.cpp": (self.SRC, after)})
+
+    def test_limits(self):
+        head, call, five = "int a, int b, int c, int d, int e", "Draw(1, 2, 3, 4, 5)", "struct S { int a, b, c, d, e; };\n"
+        self.assertEqual(self.limits((head, "const S &s"), (call, "Draw(s)"), ("void\nC::Draw", five + "void\nC::Draw")), [])
+        for change, why in ((((head, "S s, int b, int c, int d, int e"), (call, "Draw(s, 2, 3, 4, 5)")), "still has 5"),
+                            (((head, "S s"),), "still called with 5"),
+                            (((head, "S s, int e"), (call, "Draw(s, i++)")), "changes a variable"),
+                            (((head, "S s, int e"), (call, "Draw(S(myrand()), myrand())")), "several random"),
+                            (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { S(int a, int b, int c, int d, int e) {} };\nvoid\nC::Draw")), "constructor"),
+                            (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { int a; void f() { if(a) a = 1; } };\nvoid\nC::Draw")), "only store")):
+            self.assertIn(why, " ".join(self.limits(*change)), change)
 
 
 class Score(unittest.TestCase):
