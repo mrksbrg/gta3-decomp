@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 19:48 PASSED: campaign/mac-03 at a5239741b23b71c92005b3f25c35f8569eb3e0b4, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
 - 2026-12-23 19:18 NOT READY: campaign/mac-02 at df99d89b9e1b349ac7d8a8cac9b4600fae31120a passed 78 of 78, but holds the commits to undo above or below this line
 - 2026-12-23 19:15 FAILED: undo 2838af2e0a0f6dc2350fb2fd52dd8dcdbd9146a4, refused: not the same code in src/extras/postfx.cpp: CPostFX::Render differs; CPostFX::Render is gone; RenderOverlay is new
 - 2026-12-23 19:15 FAILED: undo 3b60561ff76c5a379aa88ecdaac9c32e07dcf435, refused: src/extras/custompipes_gl.cpp:615 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool
@@ -197,3 +198,8 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `3b60561ff76c5a379aa88ecdaac9c32e07dcf435` | refactor(custompipes_gl): simplify AtomicFirstPass | text and compiled code | refused: src/extras/custompipes_gl.cpp:615 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool |
 | `2838af2e0a0f6dc2350fb2fd52dd8dcdbd9146a4` | refactor(postfx): simplify CPostFX::Render | text and compiled code | refused: not the same code in src/extras/postfx.cpp: CPostFX::Render differs; CPostFX::Render is gone; RenderOverlay is new |
 | `879289ce76111240fb71919ebe0537feaccb8375..df99d89b9e1b349ac7d8a8cac9b4600fae31120a` | 212 commits | all 78 runs, merged with 8835c8a69d | passed |
+| `d396ef5bbc8384bb51c43c429851e9144d9f5969` | refactor(Shadows): split src/renderer/ShadowsCast.cpp, src/renderer/ShadowsEntity.cpp, src/renderer/ShadowsPermanent.cpp, src/renderer/ShadowsStatic.cpp off | identical code | passed |
+| `5f4aaad4f1ac9a3ec0744e9a81f344027ec9b0ef` | refactor(Particle): split src/renderer/ParticleAdd.cpp, src/renderer/ParticleRender.cpp, src/renderer/ParticleUpdate.cpp off | identical code | passed |
+| `b08e4fabc34d94efb89a5c9aa92ad548e58f15bc` | refactor(WaterLevel): split src/renderer/WaterLevelRender.cpp, src/renderer/WaterLevelWaves.cpp off | identical code | passed |
+| `a5239741b23b71c92005b3f25c35f8569eb3e0b4` | refactor(Renderer): split src/renderer/RendererEntity.cpp, src/renderer/RendererSector.cpp off | identical code | passed |
+| `c0761f5546c6c6e2206903ef2f505bfcad49765f..a5239741b23b71c92005b3f25c35f8569eb3e0b4` | 243 commits | all 78 runs, merged with 4cebad262a | passed |

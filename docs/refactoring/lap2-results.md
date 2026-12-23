@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 19:48 PASSED: campaign/lap2-02 at 4cebad262ac9e73505c43a5d02c9cbad7f0ccf95, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
 - 2026-12-23 19:18 PASSED: campaign/lap2-02 at 8835c8a69d91d7cef84202e0d119935441ddb53a, merged with master 48df617ff22229f9df8b1474925865ed1607bdec, 78 of 78
 
 **Splits of files without a mutation score, or with one below 50%, are possible now** (2026-12-23).
@@ -34,3 +35,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `257f80fb6640fecef7c109dc3f264049893527f3..6ff0616ec11ff4c6f381106c64f6ce46f5971079` | 122 of the 126 steps that rest on it | identical code (MSVC 19.44.35215) | passed |
 | `bcf7d10df947e0a812d235751cad99293c08ae3f^..9f77a7012892eb17d9920c8bc20045fcac0e3b54` | the four steps in CCrane::Update | identical code (MSVC 19.44.35215) | passed: identical for the four together; one by one the order of additions in an unchanged line (x*x + y*y or y*y + x*x) goes back and forth |
 | `0fa2ff1e1e35fee1dfc8f6cfc323c20d8073cc0b..8835c8a69d91d7cef84202e0d119935441ddb53a` | 199 commits | all 78 runs, merged with df99d89b9e | passed |
+| `c0761f5546c6c6e2206903ef2f505bfcad49765f..4cebad262ac9e73505c43a5d02c9cbad7f0ccf95` | 67 commits | all 78 runs, merged with a5239741b2 | passed |
