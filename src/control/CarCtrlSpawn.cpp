@@ -100,6 +100,14 @@ FindGroundZForCar(const CVector& finalPosition)
 	return groundZ;
 }
 
+struct SpawnArea
+{
+	float frontX, frontY;
+	float preferredDistance, angleLimit;
+	bool invertAngleLimitTest;
+	bool testForCollision;
+};
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -127,13 +135,10 @@ CCarCtrl::GenerateOneRandomCar()
 			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
 			return;
 	}
-	float frontX, frontY;
-	float preferredDistance, angleLimit;
-	bool invertAngleLimitTest;
+	SpawnArea area;
 	CVector spawnPosition;
 	int32 curNodeId, nextNodeId;
 	float positionBetweenNodes;
-	bool testForCollision;
 	CVehicle* pPlayerVehicle = FindPlayerVehicle();
 	CVector2D vecPlayerVehicleSpeed;
 	float fPlayerVehicleSpeed;
@@ -144,116 +149,116 @@ CCarCtrl::GenerateOneRandomCar()
 	if (TheCamera.GetForward().z < -0.9f){
 		/* Player uses topdown camera. */
 		/* Spawn essentially anywhere. */
-		frontX = frontY = 0.707f; /* 45 degrees */
-		angleLimit = -1.0f;
-		invertAngleLimitTest = true;
-		preferredDistance = 40.0f;
+		area.frontX = area.frontY = 0.707f; /* 45 degrees */
+		area.angleLimit = -1.0f;
+		area.invertAngleLimitTest = true;
+		area.preferredDistance = 40.0f;
 		/* BUG: testForCollision not initialized in original game. */
-		testForCollision = false;
+		area.testForCollision = false;
 	}else if (!pPlayerVehicle){
 		/* Player is not in vehicle. */
-		testForCollision = true;
-		frontX = TheCamera.CamFrontXNorm;
-		frontY = TheCamera.CamFrontYNorm;
+		area.testForCollision = true;
+		area.frontX = TheCamera.CamFrontXNorm;
+		area.frontY = TheCamera.CamFrontYNorm;
 		switch (CTimer::GetFrameCounter() & 1) {
 		case 0:
 			/* Spawn a vehicle relatively far away from player. */
 			/* Forward to his current direction (camera direction). */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+			area.angleLimit = 0.707f; /* 45 degrees */
+			area.invertAngleLimitTest = true;
+			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
 			break;
 		case 1:
 			/* Spawn a vehicle close to player to his side. */
 			/* Kinda not within camera angle. */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = false;
-			preferredDistance = 40.0f;
+			area.angleLimit = 0.707f; /* 45 degrees */
+			area.invertAngleLimitTest = false;
+			area.preferredDistance = 40.0f;
 			break;
 		}
 	}else if (fPlayerVehicleSpeed > 0.4f){ /* 72 km/h */
 		/* Player is moving fast in vehicle */
 		/* Prefer spawning vehicles very far away from him. */
-		frontX = vecPlayerVehicleSpeed.x / fPlayerVehicleSpeed;
-		frontY = vecPlayerVehicleSpeed.y / fPlayerVehicleSpeed;
-		testForCollision = false;
+		area.frontX = vecPlayerVehicleSpeed.x / fPlayerVehicleSpeed;
+		area.frontY = vecPlayerVehicleSpeed.y / fPlayerVehicleSpeed;
+		area.testForCollision = false;
 		switch (CTimer::GetFrameCounter() & 3) {
 		case 0:
 		case 1:
 			/* Spawn a vehicle in a very narrow gap in front of a player */
-			angleLimit = 0.85f; /* approx 30 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+			area.angleLimit = 0.85f; /* approx 30 degrees */
+			area.invertAngleLimitTest = true;
+			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
 			break;
 		case 2:
 			/* Spawn a vehicle relatively far away from player. */
 			/* Forward to his current direction (camera direction). */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+			area.angleLimit = 0.707f; /* 45 degrees */
+			area.invertAngleLimitTest = true;
+			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
 			break;
 		case 3:
 			/* Spawn a vehicle close to player to his side. */
 			/* Kinda not within camera angle. */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = false;
-			preferredDistance = 40.0f;
+			area.angleLimit = 0.707f; /* 45 degrees */
+			area.invertAngleLimitTest = false;
+			area.preferredDistance = 40.0f;
 			break;
 		}
 	}else if (fPlayerVehicleSpeed > 0.1f){ /* 18 km/h */
 		/* Player is moving moderately fast in vehicle */
 		/* Spawn more vehicles to player's side. */
-		frontX = vecPlayerVehicleSpeed.x / fPlayerVehicleSpeed;
-		frontY = vecPlayerVehicleSpeed.y / fPlayerVehicleSpeed;
-		testForCollision = false;
+		area.frontX = vecPlayerVehicleSpeed.x / fPlayerVehicleSpeed;
+		area.frontY = vecPlayerVehicleSpeed.y / fPlayerVehicleSpeed;
+		area.testForCollision = false;
 		switch (CTimer::GetFrameCounter() & 3) {
 		case 0:
 			/* Spawn a vehicle in a very narrow gap in front of a player */
-			angleLimit = 0.85f; /* approx 30 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+			area.angleLimit = 0.85f; /* approx 30 degrees */
+			area.invertAngleLimitTest = true;
+			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
 			break;
 		case 1:
 			/* Spawn a vehicle relatively far away from player. */
 			/* Forward to his current direction (camera direction). */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+			area.angleLimit = 0.707f; /* 45 degrees */
+			area.invertAngleLimitTest = true;
+			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
 			break;
 		case 2:
 		case 3:
 			/* Spawn a vehicle close to player to his side. */
 			/* Kinda not within camera angle. */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = false;
-			preferredDistance = 40.0f;
+			area.angleLimit = 0.707f; /* 45 degrees */
+			area.invertAngleLimitTest = false;
+			area.preferredDistance = 40.0f;
 			break;
 		}
 	}else{
 		/* Player is in vehicle but moving very slow. */
 		/* Then use camera direction instead of vehicle direction. */
-		testForCollision = true;
-		frontX = TheCamera.CamFrontXNorm;
-		frontY = TheCamera.CamFrontYNorm;
+		area.testForCollision = true;
+		area.frontX = TheCamera.CamFrontXNorm;
+		area.frontY = TheCamera.CamFrontYNorm;
 		switch (CTimer::GetFrameCounter() & 1) {
 		case 0:
 			/* Spawn a vehicle relatively far away from player. */
 			/* Forward to his current direction (camera direction). */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+			area.angleLimit = 0.707f; /* 45 degrees */
+			area.invertAngleLimitTest = true;
+			area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
 			break;
 		case 1:
 			/* Spawn a vehicle close to player to his side. */
 			/* Kinda not within camera angle. */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = false;
-			preferredDistance = 40.0f;
+			area.angleLimit = 0.707f; /* 45 degrees */
+			area.invertAngleLimitTest = false;
+			area.preferredDistance = 40.0f;
 			break;
 		}
 	}
-	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, frontX, frontY,
-		preferredDistance, angleLimit, invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
+	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, area.frontX, area.frontY,
+		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
 		&positionBetweenNodes, carClass == COPS && pWanted->GetWantedLevel() >= 1))
 		return;
 	int16 colliding;
@@ -514,7 +519,7 @@ CCarCtrl::GenerateOneRandomCar()
 	}
 	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
 	float radiusToTest = pVehicleModel->GetColModel()->boundingSphere.radius;
-	if (testForCollision){
+	if (area.testForCollision){
 		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest + 20.0f, true, &colliding, 2, nil, false, true, false, false, false);
 		if (colliding){
 			delete pVehicle;
