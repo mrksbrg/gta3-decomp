@@ -132,6 +132,19 @@ IsBoatBetweenLevels(bool multipleLevels, CVehicle *veh)
 	return multipleLevels && veh && veh->IsBoat();
 }
 
+static void
+FindLevelOfSectors(eLevelName &level, bool multipleLevels, CVehicle *veh)
+{
+	CEntryInfoNode *ei;
+
+	if(IsBoatBetweenLevels(multipleLevels, veh))
+		for(ei = veh->m_entryInfoList.first; ei; ei = ei->next){
+			level = GetCollisionInSector(*ei->sector);
+			if(level != LEVEL_GENERIC)
+				break;
+		}
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -139,7 +152,6 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 	bool multipleLevels;
 	CVector playerCoors;
 	CVehicle *veh;
-	CEntryInfoNode *ei;
 	int sx, sy;
 	int xmin, xmax, ymin, ymax;
 	int x, y;
@@ -181,12 +193,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 				}
 		}
 
-		if(IsBoatBetweenLevels(multipleLevels, veh))
-			for(ei = veh->m_entryInfoList.first; ei; ei = ei->next){
-				level = GetCollisionInSector(*ei->sector);
-				if(level != LEVEL_GENERIC)
-					break;
-			}
+		FindLevelOfSectors(level, multipleLevels, veh);
 	}
 
 	if (level == CGame::currLevel || forceChange) {
