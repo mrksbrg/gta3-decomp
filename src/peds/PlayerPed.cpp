@@ -636,6 +636,12 @@ IsNotInFirstPersonWeaponMode(void)
 		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
 }
 
+static bool
+IsNotFighting(PedState state)
+{
+	return state != PED_ATTACK && state != PED_AIM_GUN && state != PED_FIGHT;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -696,7 +702,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 
 switchDetectDone:
 	if (m_nSelectedWepSlot != m_currentWeapon) {
-		if (m_nPedState != PED_ATTACK && m_nPedState != PED_AIM_GUN && m_nPedState != PED_FIGHT)
+		if (IsNotFighting(m_nPedState))
 			MakeChangesForNewWeapon(m_nSelectedWepSlot);
 	}
 }
