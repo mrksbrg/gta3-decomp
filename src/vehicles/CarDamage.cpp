@@ -160,6 +160,12 @@ IsNotHitByPlayer(CAutomobile *car)
 		   car->m_pDamageEntity != FindPlayerVehicle();
 }
 
+static bool
+IsBonnetExposed(CAutomobile *car)
+{
+	return car->m_aCarNodes[CAR_BONNET] && car->Damage.GetPanelStatus(VEHBUMPER_FRONT) == PANEL_STATUS_MISSING;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -223,7 +229,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 					SetBumperDamage(CAR_BUMP_FRONT, VEHBUMPER_FRONT);
 					doubleMoney = true;
 				}
-				if(m_aCarNodes[CAR_BONNET] && Damage.GetPanelStatus(VEHBUMPER_FRONT) == PANEL_STATUS_MISSING){
+				if(IsBonnetExposed(this)){
 			case CAR_PIECE_BONNET:
 					GetComponentWorldPosition(CAR_BONNET, pos);
 					dmgDrawCarCollidingParticles(pos, impulse);
