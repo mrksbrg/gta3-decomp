@@ -384,6 +384,29 @@ IsPlaneVehicle(CVehicle *pVehicle)
 	return pVehicle && pVehicle->IsVehicle() && pVehicle->IsPlane();
 }
 
+static void
+RemoveMovingEntitiesOfSector(int i)
+{
+	CSector *pSector = CWorld::GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_PEDS].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+	for(CPtrNode *pNode = CWorld::GetBigBuildingList(LEVEL_GENERIC).first; pNode; pNode = pNode->next) {
+		CVehicle *pVehicle = (CVehicle *)pNode->item;
+		if(IsPlaneVehicle(pVehicle)) {
+			CWorld::Remove(pVehicle);
+			delete pVehicle;
+		}
+	}
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_VEHICLES].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+}
+
 void
 CWorld::ClearForRestart(void)
 {
@@ -393,24 +416,7 @@ CWorld::ClearForRestart(void)
 	CObject::DeleteAllMissionObjects();
 	CPopulation::ConvertAllObjectsToDummyObjects();
 	for(int i = 0; i < NUMSECTORS_X * NUMSECTORS_Y; i++) {
-		CSector *pSector = GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_PEDS].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
-		for(CPtrNode *pNode = GetBigBuildingList(LEVEL_GENERIC).first; pNode; pNode = pNode->next) {
-			CVehicle *pVehicle = (CVehicle *)pNode->item;
-			if(IsPlaneVehicle(pVehicle)) {
-				Remove(pVehicle);
-				delete pVehicle;
-			}
-		}
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_VEHICLES].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
+		RemoveMovingEntitiesOfSector(i);
 	}
 	CPools::CheckPoolsEmpty();
 }
