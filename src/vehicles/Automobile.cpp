@@ -322,6 +322,15 @@ IsAlmostStatic(CAutomobile *car, float moveSpeedLimit, float turnSpeedLimit, flo
 	       makeStatic;
 }
 
+static bool
+ShouldMakeStatic(CAutomobile *car)
+{
+	return !car->bVehicleColProcessed &&
+	       car->m_vecMoveSpeed.IsZero() &&
+	       // BUG? m_aSuspensionSpringRatioPrev[3] is checked twice in the game. also, why 3?
+	       car->m_aSuspensionSpringRatioPrev[3] != 1.0f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -533,10 +542,7 @@ CAutomobile::ProcessControl(void)
 		bool makeStatic = false;
 		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
 
-		if(!bVehicleColProcessed &&
-		   m_vecMoveSpeed.IsZero() &&
-		// BUG? m_aSuspensionSpringRatioPrev[3] is checked twice in the game. also, why 3?
-		   m_aSuspensionSpringRatioPrev[3] != 1.0f)
+		if(ShouldMakeStatic(this))
 			makeStatic = true;
 
 		if(GetStatus() == STATUS_WRECKED){
