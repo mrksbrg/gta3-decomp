@@ -732,6 +732,21 @@ ClearPlayers()
 		CWorld::Players[i].Clear();
 }
 
+static void
+InitScriptObjects()
+{
+	CTimer::Initialise();
+	CClock::Initialise(1000);
+	CTheCarGenerators::Init();
+	CHeli::InitHelis();
+	CMovingThings::Init();
+	CDarkel::Init();
+	CStats::Init();
+	CPickups::Init();
+	CPacManPickups::Init();
+	CGarages::Init();
+}
+
 void CGame::ReInitGameObjectVariables(void)
 {
 	CGameLogic::InitAtStartOfGame();
@@ -785,16 +800,7 @@ void CGame::ReInitGameObjectVariables(void)
 	CGangs::Initialise();
 	POP_MEMID();
 
-	CTimer::Initialise();
-	CClock::Initialise(1000);
-	CTheCarGenerators::Init();
-	CHeli::InitHelis();
-	CMovingThings::Init();
-	CDarkel::Init();
-	CStats::Init();
-	CPickups::Init();
-	CPacManPickups::Init();
-	CGarages::Init();
+	InitScriptObjects();
 #if GTA_VERSION <= GTA3_PS2_160
 	CClouds::Init();
 	CRemote::Init();
