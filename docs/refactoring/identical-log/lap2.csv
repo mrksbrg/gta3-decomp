@@ -1011,3 +1011,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPlayerPed::ProcessControl,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CPed::KillPedWithCar,src/peds/PedCollide.cpp src/peds/PedHitByCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp src/weapons/WeaponInstantHit.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,

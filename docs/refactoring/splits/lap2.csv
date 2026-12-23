@@ -43,3 +43,4 @@ src/peds/PedLeader.cpp,src/peds/PedAI.cpp,cc5fb96fea
 src/peds/PedReact.cpp,src/peds/PedAI.cpp,cc5fb96fea
 src/peds/PedHitByCar.cpp,src/peds/PedCollide.cpp,bc2ef01cb2
 src/weapons/WeaponImpact.cpp,src/weapons/WeaponInstantHit.cpp,ea468d237b
+src/control/PathLinks.cpp,src/control/PathPrepare.cpp,8c38b3bcae
