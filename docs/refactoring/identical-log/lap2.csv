@@ -154,3 +154,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CCollision::Update,src/collision/Collision.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCollision::ProcessLineSphere,src/collision/Collision.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPhysical::AddCollisionRecord_Treadable,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPhysical::ProcessControl,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessControl differs
+2026-12-23,,D,CWeapon::DoDoomAiming,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoDoomAiming differs
