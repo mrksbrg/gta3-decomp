@@ -661,6 +661,16 @@ PlaceCamBehindBoat(CCam *cam, const CVector &TargetCoors, float WaterLevel)
 	cam->Source.z = WaterLevel + TheCamera.CarZoomValueSmooth;
 }
 
+static bool
+IsBoatViewClear(const CVector &TargetCoors, float c, float s, float WaterLevel)
+{
+	CVector TestPoint = TheCamera.CarZoomValueSmooth * CVector(-c, -s, 0.0f) +
+		(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
+		TargetCoors;
+	TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
+	return CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
+}
+
 void
 CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -700,11 +710,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 		// Weird calculations here, also casting bool to float...
 		c = Cos(TargetOrientation);
 		s = Sin(TargetOrientation);
-		TestPoint = TheCamera.CarZoomValueSmooth * CVector(-c, -s, 0.0f) +
-			(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
-			TargetCoors;
-		TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
-		float Test1 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
+		float Test1 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
 
 		c = Cos(TargetOrientation + 0.8f);
 		s = Sin(TargetOrientation + DEGTORAD(40.0f));
