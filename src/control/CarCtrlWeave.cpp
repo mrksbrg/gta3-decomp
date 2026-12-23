@@ -188,9 +188,7 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, 
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CObject* pObject = (CObject*)pNode->item;
-		if (pObject->m_scanCode == CWorld::GetCurrentScanCode())
-			continue;
-		if (!pObject->bUsesCollision)
+		if (IsSkippedWhenWeaving(pObject, nil))
 			continue;
 		pObject->m_scanCode = CWorld::GetCurrentScanCode();
 		if (IsOutsideArea(pObject->GetPosition(), x_inf, y_inf, x_sup, y_sup))
