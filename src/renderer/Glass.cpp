@@ -478,6 +478,15 @@ SetShatteredPositions(const CVector &a, const CVector &b, const CVector &c, cons
 	RwIm3DVertexSetPos  (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 3], d.x, d.y, d.z);
 }
 
+static void
+SetReflectionColour(uint8 color)
+{
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 0], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 1], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 2], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 3], color, color, color, color);
+}
+
 void
 CGlass::RenderEntityInGlass(CEntity *entity)
 {
@@ -544,10 +553,7 @@ CGlass::RenderEntityInGlass(CEntity *entity)
 		if ( distToCamera > 30.0f )
 			color = int32((1.0f - (distToCamera - 30.0f) * 4.0f / 40.0f) * 100);
 
-		RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 0], color, color, color, color);
-		RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 1], color, color, color, color);
-		RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 2], color, color, color, color);
-		RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 3], color, color, color, color);
+		SetReflectionColour(color);
 
 		float FwdAngle = CGeneral::GetATanOfXY(TheCamera.GetForward().x, TheCamera.GetForward().y);
 		float v = 2.0f * TheCamera.GetForward().z * 0.2f;
