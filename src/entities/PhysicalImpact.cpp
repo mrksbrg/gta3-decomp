@@ -17,6 +17,23 @@
 #include "Physical.h"
 #include "Bike.h"
 
+static void
+PushBackPed(CPhysical *B, CVector &fB, float speedA, bool ispedcontactA)
+{
+	if(!B->bInfiniteMass){
+		if(fB.z < 0.0f){
+			fB.z = 0.0f;
+			if(Abs(speedA) < 0.01f)
+				fB *= 0.5f;
+		}
+		if(ispedcontactA){
+			fB.x *= 2.0f;
+			fB.y *= 2.0f;
+		}
+		B->ApplyMoveForce(fB);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -220,18 +237,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 				A->ApplyMoveForce(fA);
 				A->ApplyTurnForce(fA, pointposA);
 			}
-			if(!B->bInfiniteMass){
-				if(fB.z < 0.0f){
-					fB.z = 0.0f;
-					if(Abs(speedA) < 0.01f)
-						fB *= 0.5f;
-				}
-				if(ispedcontactA){
-					fB.x *= 2.0f;
-					fB.y *= 2.0f;
-				}
-				B->ApplyMoveForce(fB);
-			}
+			PushBackPed(B, fB, speedA, ispedcontactA);
 			return true;
 		}
 	}else{
