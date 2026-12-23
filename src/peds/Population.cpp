@@ -102,6 +102,13 @@ CPopulation::RemovePed(CPed *ent)
 	delete ent;
 }
 
+static void
+SkipBlanks(const char *line, int &cursor)
+{
+	while (line[cursor] <= ' ' && line[cursor] != '\0')
+		++cursor;
+}
+
 void
 CPopulation::LoadPedGroups()
 {
@@ -127,8 +134,7 @@ CPopulation::LoadPedGroups()
 		int cursor = 0;
 		int i;
 		for (i = 0; i < NUMMODELSPERPEDGROUP; i++) {
-			while (line[cursor] <= ' ' && line[cursor] != '\0')
-				++cursor;
+			SkipBlanks(line, cursor);
 
 			if (line[cursor] == '#')
 				break;
