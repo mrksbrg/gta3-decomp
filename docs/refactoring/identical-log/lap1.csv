@@ -296,3 +296,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CFileLoader::LoadVehicleObject,src/core/FileLoader.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FileLoader.cpp: CFileLoader::LoadVehicleObject differs; SetVehicleClass is new
 2026-12-23,,D,SetVehicleClass,src/core/FileLoader.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FileLoader.cpp: AddToCarArrays is new; CFileLoader::LoadVehicleObject differs; SetVehicleClass is gone
 2026-12-23,,E,CFire::ProcessFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CFire::ProcessFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,

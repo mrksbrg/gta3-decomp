@@ -97,6 +97,17 @@ AddCarFlame(CFire *fire, const CVector &firePos)
 		CVector(0.0f, 0.0f, 0.0f), 0, 0.0f, 0, 0, 0, 0);
 }
 
+static int16
+RestartFlame(CFire *fire)
+{
+	int16 nRandNumber;
+	if (CTimer::GetTimeInMilliseconds() > fire->m_nStartTime)
+		fire->m_nStartTime = CTimer::GetTimeInMilliseconds() + 400;
+
+	nRandNumber = CGeneral::GetRandomNumber() & 127;
+	return nRandNumber;
+}
+
 void
 CFire::ProcessFire(void)
 {
@@ -151,10 +162,7 @@ CFire::ProcessFire(void)
 		AddCarFlame(this, firePos);
 	}
 	if (CTimer::GetTimeInMilliseconds() < m_nExtinguishTime || m_bIsScriptFire) {
-		if (CTimer::GetTimeInMilliseconds() > m_nStartTime)
-			m_nStartTime = CTimer::GetTimeInMilliseconds() + 400;
-
-		nRandNumber = CGeneral::GetRandomNumber() & 127;
+		nRandNumber = RestartFlame(this);
 		lightpos.x = m_vecPos.x;
 		lightpos.y = m_vecPos.y;
 		lightpos.z = m_vecPos.z + 5.0f;
