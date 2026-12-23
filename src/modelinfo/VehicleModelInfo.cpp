@@ -543,6 +543,12 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 	}
 }
 
+static bool
+IsRearComponent(uint32 flags, tHandlingData *handling)
+{
+	return flags & VEHICLE_FLAG_REAR && (handling->Flags & HANDLING_IS_VAN || (flags & (VEHICLE_FLAG_LEFT|VEHICLE_FLAG_RIGHT)) == 0);
+}
+
 void
 CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *frame, uint32 flags)
 {
@@ -563,7 +569,7 @@ CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *frame, uint32 flags)
 
 	if(flags & VEHICLE_FLAG_FRONT)
 		SETFLAGS(ATOMIC_FLAG_FRONT);
-	else if(flags & VEHICLE_FLAG_REAR && (handling->Flags & HANDLING_IS_VAN || (flags & (VEHICLE_FLAG_LEFT|VEHICLE_FLAG_RIGHT)) == 0))
+	else if(IsRearComponent(flags, handling))
 		SETFLAGS(ATOMIC_FLAG_REAR);
 	else if(flags & VEHICLE_FLAG_LEFT)
 		SETFLAGS(ATOMIC_FLAG_LEFT);
