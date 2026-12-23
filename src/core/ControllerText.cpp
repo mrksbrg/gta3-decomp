@@ -42,6 +42,13 @@ wchar *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_Contr
 	return NULL;
 }
 
+static bool
+IsKeyACharacter(CControllerConfigManager *self, const e_ControllerAction &action, eControllerType type)
+{
+	return self->GetControllerKeyAssociatedWithAction(action, type) >= 0
+		&& self->GetControllerKeyAssociatedWithAction(action, type) <= 255;
+}
+
 wchar *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction action, eControllerType type)
 {
 	static wchar ActionText[50];
@@ -52,8 +59,7 @@ wchar *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAc
 
 	if (GetControllerKeyAssociatedWithAction(action, type) != rsNULL)
 	{
-		if (   GetControllerKeyAssociatedWithAction(action, type) >= 0
-			&& GetControllerKeyAssociatedWithAction(action, type) <= 255)
+		if (IsKeyACharacter(this, action, type))
 		{
 			char c = GetControllerKeyAssociatedWithAction(action, type);
 			if (c == ' ')
