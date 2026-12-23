@@ -327,23 +327,28 @@ myfread(void *buf, size_t elt, size_t n, int fd)
 }
 
 static size_t
+WriteText(void *buf, size_t elt, size_t n, int fd)
+{
+	unsigned char *p;
+	size_t i;
+	int c;
+
+	n *= elt;
+	p = (unsigned char*)buf;
+	for(i = 0; i < n; i++){
+		c = *p++;
+		myfputc(c, fd);
+		if(feof(myfiles[fd].file))	// is this right?
+			break;
+	}
+	return i / elt;
+}
+
+static size_t
 myfwrite(void *buf, size_t elt, size_t n, int fd)
 {
-	if(myfiles[fd].isText){
-		unsigned char *p;
-		size_t i;
-		int c;
-
-		n *= elt;
-		p = (unsigned char*)buf;
-		for(i = 0; i < n; i++){
-			c = *p++;
-			myfputc(c, fd);
-			if(feof(myfiles[fd].file))	// is this right?
-				break;
-		}
-		return i / elt;
-	}
+	if(myfiles[fd].isText)
+		return WriteText(buf, elt, n, fd);
 	return fwrite(buf, elt, n, myfiles[fd].file);
 }
 
