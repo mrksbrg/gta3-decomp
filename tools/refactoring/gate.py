@@ -600,9 +600,11 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
 
     def start():
         main = guard.git("rev-parse", "--verify", "--quiet", MAIN)
+        if os.path.exists(os.path.join(worktree, ".git")):  # a search leaves the newest harness there; the folder is the tool's own
+            subprocess.run(["git", "reset", "--hard", "--quiet"], cwd=worktree, check=True)
         prepare_worktree(worktree, (main or guard.git("rev-parse", shared)).strip())
         if main and merge_in(worktree, guard.git("rev-parse", shared).strip()):
-            raise RuntimeError("%s and %s conflict in game code: merge them first" % (MAIN, shared))
+            raise RuntimeError("%s and %s do not merge: a conflict in game code, or files left in %s" % (MAIN, shared, worktree))
 
     def play(runs, changes):
         ok, errors, _ = machine.build(worktree, regenerate=True)

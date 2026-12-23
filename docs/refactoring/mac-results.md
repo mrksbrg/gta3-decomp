@@ -1,7 +1,34 @@
 # Results of the Windows checks of lane mac
 
+## New files for this lane (2026-12-23 21:35)
+
+These files in `src/control` are yours now (`backlog.csv`): Curves, Restart, OnscreenTimer, Garages,
+Remote, SceneEdit, Script, Script2 to Script6, ScriptDebug (all `.cpp`). Not yours: GameLogic, Bridge,
+Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in them that are not pushed.
+
+- The replays run few lines of most of them (Garages 26%, Script5 18%, SceneEdit 3%, Remote none in the old
+  measure). Begin where they run most: Curves, Restart, OnscreenTimer, Script.
+- Where a line is never run, keep to small steps that are likely to compile to identical code, and
+  build no further step on one that waits for the comparison on Windows.
+- Change no function in which one expression draws several random numbers. `step.py` refuses it.
+- Merge `campaign/win-01` first, for the newest rules and the coverage of 91 runs.
+
 ## Rounds, newest first
 
+- 2026-12-23 21:42 PASSED: campaign/mac-03 at 7c40afd162e5e6078a7011e52515949a078b6729, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
+- 2026-12-23 21:33 PASSED: split 93f17f4b9acc586e2eccae7a4024d2c49f80e4e8 (AudioLogic.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
+- 2026-12-23 21:33 PASSED: split a32a145aaadd321b1168a393f6a52b0a7336fec4 (AudioLogicPedTalk.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
+- 2026-12-23 21:35 NOT READY: campaign/mac-03 at 3f8c912752f12197bb040fde916b4c8d1adbb31e passed 91 of 91, but holds the commits to undo above or below this line
+- 2026-12-23 21:28 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
+- 2026-12-23 21:28 FAILED: undo eaeb2970c9b1945badb84826901f0fba56baf099, refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new
+- 2026-12-23 21:28 FAILED: undo d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40, refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new
+- 2026-12-23 21:28 FAILED: undo 1b8c7e77c3444c2f885a6828d4e5961dd47412a2, refused: not the same code in src/renderer/SpecialFX.cpp: C3dMarkers::PlaceMarker differs
+- 2026-12-23 21:28 FAILED: undo 34e7abc192f1d821b663f6ac23ba28aca50005ae, refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: PreprocessComponent is new; CVehicleModelInfo::PreprocessHierarchy differs; CVehicleModelInfo::PreprocessHierarchy is new
+- 2026-12-23 21:25 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
+- 2026-12-23 21:25 FAILED: undo eaeb2970c9b1945badb84826901f0fba56baf099, refused: not the same code in src/renderer/Renderer.cpp: CRenderer::SetupEntityVisibility differs; CRenderer::SetupEntityVisibility is new
+- 2026-12-23 21:25 FAILED: undo d2aa2392d3c50cb2eaad471dad395c5ce7e6ef40, refused: not the same code in src/skel/events.cpp: HandleKeyUp differs; ReleasePadTwoKeys is new
+- 2026-12-23 21:25 FAILED: undo 1b8c7e77c3444c2f885a6828d4e5961dd47412a2, refused: not the same code in src/renderer/SpecialFX.cpp: C3dMarkers::PlaceMarker differs
+- 2026-12-23 21:25 FAILED: undo 34e7abc192f1d821b663f6ac23ba28aca50005ae, refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: PreprocessComponent is new; CVehicleModelInfo::PreprocessHierarchy differs; CVehicleModelInfo::PreprocessHierarchy is new
 - 2026-12-23 21:20 NOT READY: campaign/mac-03 at 3f8c912752f12197bb040fde916b4c8d1adbb31e, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc: 91 of 91 once the five steps of 21:15 below, and the six built on them, are undone; everything else in it passed
 - 2026-12-23 21:15 FAILED: undo 9dd344b4914a225b2785e3195ca6de0e011489e8 (done in campaign/mac-03 already), 16 of 91 runs differ, s21_seed3 first, at frame 127: CParticle::Update has CVector(random, random, random), and the compiler orders those calls differently after this step
 - 2026-12-23 21:15 FAILED: undo e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d, refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs
@@ -239,3 +266,44 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `34e7abc192f1d821b663f6ac23ba28aca50005ae` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::PreprocessHierarchy | text and compiled code | refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: PreprocessComponent is new; CVehicleModelInfo::PreprocessHierarchy differs; CVehicleModelInfo::PreprocessHierarchy is new |
 | `e46a47dd4eff31e3fe3a40bfcf5e4d7d0299f00d` | refactor(Pager): simplify CPager::AddMessage | text and compiled code | refused: not the same code in src/text/Pager.cpp: AddToBriefs is new; CPager::Process differs |
 | `9dd344b4914a225b2785e3195ca6de0e011489e8` | refactor(ParticleUpdate): simplify CParticle::Update | replay | failed |
+| `b0ac35a1197affa69ea90ae809b310c9451c1c38` | refactor(CarCtrlRemove): simplify CCarCtrl::RemoveDistantCars | identical code | passed |
+| `b6f76bfd1c19d208bab56d648ebcdc3d00a1f64b` | refactor(CarCtrlRemove): simplify IsStuckCarRemovable | identical code | passed |
+| `f862d6792af2ad61a476f1adf551e14bef599578` | refactor(CarCtrlRemove): simplify IsStuckCarRemovable | identical code | passed |
+| `3ec8f648bd595302f4382a2e6e1eebc53135d51e` | refactor(CarCtrlEmergency): simplify CCarCtrl::GenerateEmergencyServicesCar | identical code | passed |
+| `e8dc586a906d6575db57b79deee61c97421baf12` | refactor(CarCtrlEmergency): simplify CCarCtrl::GenerateEmergencyServicesCar | identical code | passed |
+| `941fad84e432ff24626efeab0430e5edc525edbf` | refactor(CarCtrlEmergency): simplify CCarCtrl::GenerateEmergencyServicesCar | identical code | passed |
+| `3dc0126f402094cd6c7bf3507143aba13cff458c` | refactor(CarCtrlEmergency): simplify CCarCtrl::GenerateEmergencyServicesCar | identical code | passed |
+| `c1541f2d1895d8e5f756e5d4d7779ffcabdde124` | refactor(CarCtrlEmergency): simplify CCarCtrl::GenerateOneEmergencyServicesCar | identical code | passed |
+| `21d8e9c0017c1e5a13963ef5069d913ec9403029` | refactor(CarCtrlEmergency): simplify CCarCtrl::GenerateOneEmergencyServicesCar | identical code | passed |
+| `d9df6ae8fb0e58f7eb97a54a2841ecc1fb8145ff` | refactor(CarCtrlPeds): simplify MakePedReactToCar | identical code | passed |
+| `d7788fcc9ce3ffb69a0d2ef1de936ba14a19cf73` | refactor(CarCtrlSteer): simplify CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop | identical code | passed |
+| `039c6616b4a9b650e800bb9a5611333c83b47eb8` | refactor(AudioLogicVehicleNoise): simplify cAudioManager::ProcessModelCarEngine | identical code | passed |
+| `d3079459b8054799e4fae00f9f3860046d3d9b8e` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessFires | identical code | passed |
+| `37e4b1c7f5c9fb7d19fff19803290844b3bbdb8d` | refactor(AudioLogicPedTalk): simplify cAudioManager::GetShopperFemaleTalkSfx | identical code | passed |
+| `90f8692f3c2e83ef38e3746ed95bd01952d819bf` | refactor(screendroplets): simplify ScreenDroplets::SprayDrops | identical code | passed |
+| `1cdea505b8d54af74904b548760a0efcda2e7cc8` | refactor(RendererSector): simplify CRenderer::ScanSectorList_RequestModels | identical code | passed |
+| `9e1b9a055329d3c1524aa8615022ef28131da022` | refactor(VisibilityPlugins): simplify CVisibilityPlugins::RenderFadingAtomic | identical code | passed |
+| `1afb5a9e74f5beeb56f14b35c7526889789f8df9` | refactor(CarCtrlSteer): simplify CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop | identical code | passed |
+| `ee9d851da9d468f9355a9d0164115c359aaca1c5` | refactor(WaterLevel): simplify CWaterLevel::TestVisibilityForFineWaterBlocks | identical code | passed |
+| `81dd9880685041cf50e7d80bdc9c718e3e6619e7` | refactor(WaterLevel): simplify CWaterLevel::WaterLevelAccordingToRectangles | identical code | passed |
+| `b2e9cac93aa07b9544b54751417798f285fe14c4` | refactor(Renderer): simplify CRenderer::PreRender | identical code | passed |
+| `839e9247417552e11b253138d656d1c62439a4ee` | refactor(Renderer): simplify CRenderer::RenderOneBuilding | identical code | passed |
+| `846af6a7dfdd00235c6b6837b73127eb0b943fb8` | refactor(Renderer): simplify CRenderer::RenderEverythingBarRoads | identical code | passed |
+| `6c22c418789ce80f75f1429623f7b6a344415b60` | refactor(AudioLogicAircraft): simplify cAudioManager::SetupJumboWhineSound | identical code | passed |
+| `68d45d6c51af95659a83fbde923583c27d549417` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessSawMillScriptObject | identical code | passed |
+| `6462280f317bd219f726a8a451b9101bf0d6d566` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessShopScriptObject | identical code | passed |
+| `bcc54a1e013ab5de9e28ce29e15615ccec9d04ec` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessAirportScriptObject | identical code | passed |
+| `2aaab48f035deb7e49866548ec8ca358a5fe6ae1` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessCinemaScriptObject | identical code | passed |
+| `8caa01a87adba64eb7425feff4ef0353e30eb557` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessDocksScriptObject | identical code | passed |
+| `358d0c17f1f0323207b986b366f8f50d186472c7` | refactor(events): simplify HandlePadButtonDown | identical code | passed |
+| `7eeaa893ef7c160b6807196fb901ee14889bbe85` | refactor(events): simplify HandlePadButtonUp | identical code | passed |
+| `0742c80355661b1c37ad1606a6be866aacb6ac48` | refactor(AudioLogicVehicle): simplify ProcessFullSizeCar | identical code | passed |
+| `f5bf26edbaa06a80f28c55523d27d15eaf249973` | refactor(AudioLogicVehicle): simplify ProcessFullSizeCar | identical code | passed |
+| `5fbe7de160afcea6b9db3d605e653cb59cce6194` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
+| `b3427ee471febc169186a98cf0e130ed902b88ac` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
+| `2fb24f999c7117b9f47398c09df3343eb059c671` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
+| `f85de78a1866163aaf58c5ffdaa224aaa67f2ba8` | refactor(events): simplify ReleasePadTwoKeys | identical code | passed |
+| `a32a145aaadd321b1168a393f6a52b0a7336fec4` | refactor(AudioLogicPedTalk): split src/audio/AudioLogicPedTalkDistrict.cpp, src/audio/AudioLogicPedTalkGang.cpp, src/audio/AudioLogicPedTalkSpecial.cpp, src/audio/AudioLogicPedTalkWorker.cpp off | compiled code of all files, and 91 runs | passed |
+| `93f17f4b9acc586e2eccae7a4024d2c49f80e4e8` | refactor(AudioLogic): split src/audio/AudioLogicWorld.cpp off | compiled code of all files, and 91 runs | passed |
+| `ce46a3215fae3f66f3239e5dbbec140fce49cff6..3f8c912752f12197bb040fde916b4c8d1adbb31e` | 152 commits | all 91 runs, merged with c9d081a66f; s21_seed3 differed once: diverged at frame 1832; again 0 of 20, base 0 of 20 | passed |
+| `b95aa5e449a6d4c937de478749d437a6a91b1d28..7c40afd162e5e6078a7011e52515949a078b6729` | 163 commits | all 91 runs, merged with 5973128dad | passed |

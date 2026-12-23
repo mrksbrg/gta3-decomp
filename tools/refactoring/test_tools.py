@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import backlog  # noqa: E402
 import covmap  # noqa: E402
+import copies  # noqa: E402
 import cppscan  # noqa: E402
 import find_blocks  # noqa: E402
 import gate  # noqa: E402
@@ -464,6 +465,47 @@ CFoo::Count(CPed *ped)
             self.assertEqual("int &n" in header, reference is not None, header)
 
 
+class Copies(unittest.TestCase):
+    """A new function that changes its own copy of a variable, while the caller reads the old one."""
+    OLD = "void\nCFoo::Count(CPed *ped)\n{\n\tint n = 0;\n\t%s\n}\n"
+    NEW = "static void\nStep(CPed *ped, %s)\n{\n\t%s\n}\n\n"
+
+    def lost(self, old, parameter, inside, new):
+        return [x.argument for x in copies.lost(self.OLD % old, self.NEW % (parameter, inside) + self.OLD % new)]
+
+    def test_lost(self):
+        for want, *case in (
+                (["n"], "if(ped){\n n++;\n Look(ped);\n}\nLook(n);","int n","n++; Look(ped);","if(ped)\n Step(ped, n);\nLook(n);"),  # lost
+                ([], "if(ped){\n n++;\n Look(ped);\n}\nLook(n);","int &n","n++; Look(ped);","if(ped)\n Step(ped, n);\nLook(n);"),  # ref
+                ([], "if(ped){\n n++;\n Look(n);\n}\nLook(ped);","int n","n++; Look(n);","if(ped)\n Step(ped, n);\nLook(ped);"),  # not read
+                ([], "n++;\n Look(n);\nn = 3;\nLook(n);","int n","n++; Look(n);","Step(ped, n);\nn = 3;\nLook(n);"),  # set again
+                (["n"], "while(ped->Next()){\n Look(n);\n n++;\n Look(n);\n}","int n","Look(n); n++; Look(n);","while(ped->Next()){\n Step(ped, n);\n}"),  # loop
+                (["n"], "while(ped->Next())\n Look(n++);","int n","Look(n++);","while(ped->Next())\n Step(ped, n);"),  # loop bare
+                ([], "for(n = 0; n < 3; n++)\n Look(n);\nfor(n = 0; n < 3; n++)\n Look(n);","int n","for(n = 0; n < 3; n++)\n Look(n);","Step(ped, n);\nfor(n = 0; n < 3; n++)\n Look(n);"),  # for again
+                ([], "if(ped){\n n++;\n Look(n);\n}else{\n Look(n);\n}","int n","n++; Look(n);","if(ped){\n Step(ped, n);\n}else{\n Look(n);\n}"),  # else
+                ([], "if(ped){\n n++;\n Look(n);\n return;\n}\nLook(n);","int n","n++; Look(n);","if(ped){\n Step(ped, n);\n return;\n}\nLook(n);"),  # return
+                (['ped->m_n'], "ped->m_n++;\nLook(ped);","int m","m++; Look(ped);","Step(ped, ped->m_n);"),  # member
+                ([], "int m = ped->m_n;\nm++;\nLook(m);","int m","m++; Look(m);","Step(ped, ped->m_n);"),  # local cpy
+                (['v'], "CVector v;\nv.z += 1.0f;\nLook(v);","CVector v","v.z += 1.0f;","CVector v;\nStep(ped, v);\nLook(v);"),  # vector
+                (['v'], "CVector v;\nv.Normalise();\nLook(v);","CVector v","v.Normalise();","CVector v;\nStep(ped, v);\nLook(v);"),  # normalise
+                ([], "n++;\nLook(ped);\nLook(n);","int n","n++; Look(ped); return n;","n = Step(ped, n);\nLook(n);"),  # assigned
+                (['ped'], "ped = ped->Next();\nLook(ped);\nLook(n);","int n","ped = ped->Next(); Look(ped);","Step(ped, n);\nLook(ped);"),  # pointer
+                ([], "ped->m_n++;\nLook(ped);","int n","ped->m_n++;","Step(ped, n);\nLook(ped);"),  # ptr memb
+                (['e'], "CColPoint p;\nCEntity *e;\nCWorld::ProcessLineOfSight(a, b, p, e, true);\nLook(e);","CEntity *e","CColPoint p; CWorld::ProcessLineOfSight(a, b, p, e, true);","CColPoint p;\nCEntity *e;\nStep(ped, e);\nLook(e);"),  # out ref
+                (["n"], "n++;\nLook(ped);\nn = n + 1;","int n","n++; Look(ped);","Step(ped, n);\nn = n + 1;"),  # self set
+                ([], "Look(n);\nLook(n);","int n","Look(n);","Step(ped, n);\nLook(n);"),  # reads
+                ([], "do {\n for(n = 0; n < 3; n++)\n  Look(n);\n n++;\n Look(n);\n} while(ped);", "int n", "n++; Look(n);",
+                 "do {\n for(n = 0; n < 3; n++)\n  Look(n);\n Step(ped, n);\n} while(ped);"),  # set again in every turn
+                ([], "*ped = 0;\n++ped->m_n;\nLook(&ped->m_n);\nLook(ped);", "int n", "*ped = 0; ++ped->m_n; Look(&ped->m_n);",
+                 "Step(ped, n);\nLook(ped);"),  # what a pointer points to
+                ([], "if(ped){\n n++;\n Look(ped);\n return n;\n}\nLook(n);", "int n", "n++; Look(ped); return n;",
+                 "if(ped)\n return Step(ped, n);\nLook(n);")):
+            self.assertEqual(self.lost(*case), want, case)
+        self.OLD, self.NEW = ("static " + x.replace("static ", "") for x in (self.OLD, self.NEW))  # says nothing about n
+        self.assertEqual(self.lost("n++;\nLook(n);", "int n", "n++;\nLook(n);", "Step(ped, n);"), [])
+
+
+
 class Series(unittest.TestCase):
     ROW = {"id": "win-001", "file": "src/peds/Ped.cpp", "goal": "function CPed::Wait", "start": "c00f8a95", "result": "open"}
 
@@ -783,7 +825,7 @@ class Replayed(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=()):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0):
         from unittest import mock
         import step
         f = "src/a.cpp"
@@ -800,6 +842,7 @@ class Step(unittest.TestCase):
                 mock.patch.object(step, "splits_untested", lambda f: untested), \
                 mock.patch.multiple(step.reach, lines=lambda f: [], limits=lambda f: []), \
                 mock.patch.object(step.randoms, "in_change", lambda *a: list(random)), \
+                mock.patch.object(step.copies, "in_files", lambda f: [(f[0], step.copies.Lost("A::B", 3, "Step", "n", "n"))] * lost), \
                 mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
                 mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
                                     check=same), \
@@ -854,6 +897,9 @@ class Step(unittest.TestCase):
 
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
+        self.assertEqual(self.go("FAIL", windows=False, lost=1), (1, False, False))
+        self.assertEqual(self.go("ok", lost=1), (1, False, False))
+        self.assertEqual(self.go("FAIL", lost=1), (0, True, False))  # identical code: it is not read
         # the order of random numbers changed in a step that waited for the comparison, and others built on it
         self.assertEqual(self.go("FAIL", windows=False, random=[("x", 1, 3, "x")]), (1, False, False))
 
@@ -1023,6 +1069,8 @@ class Lanes(unittest.TestCase):
         self.commit("a new word")
         self.assertEqual(self.combine("campaign/lap2-01", words=True)[0], 1)
         self.assertIn(" FAILED: undo %s, " % bad, self.results("lap2"))
+        good = self.git("rev-parse", bad + "^").strip()
+        self.assertIn("PASSED: campaign/lap2-01 at %s" % good, self.results("lap2"))  # what came before it, in the same folder
 
     def test_lanes_that_only_fail_together(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
