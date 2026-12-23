@@ -267,6 +267,20 @@ ClearIntroTextsAndRectangles(void)
 	CTheScripts::NumberOfIntroRectanglesThisFrame = 0;
 }
 
+static void
+ClearContactsAndCollectives(void)
+{
+	for (int i = 0; i < MAX_NUM_CONTACTS; i++){
+		CTheScripts::BaseBriefIdForContact[i] = 0;
+		CTheScripts::OnAMissionForContactFlag[i] = 0;
+	}
+	for (int i = 0; i < MAX_NUM_COLLECTIVES; i++){
+		CTheScripts::CollectiveArray[i].colIndex = -1;
+		CTheScripts::CollectiveArray[i].pedIndex = 0;
+	}
+	CTheScripts::NextFreeCollectiveIndex = 0;
+}
+
 void CTheScripts::Init()
 {
 	for (int i = 0; i < SIZE_SCRIPT_SPACE; i++)
@@ -297,15 +311,7 @@ void CTheScripts::Init()
 	StoreVehicleIndex = -1;
 	StoreVehicleWasRandom = true;
 	OnAMissionFlag = 0;
-	for (int i = 0; i < MAX_NUM_CONTACTS; i++){
-		BaseBriefIdForContact[i] = 0;
-		OnAMissionForContactFlag[i] = 0;
-	}
-	for (int i = 0; i < MAX_NUM_COLLECTIVES; i++){
-		CollectiveArray[i].colIndex = -1;
-		CollectiveArray[i].pedIndex = 0;
-	}
-	NextFreeCollectiveIndex = 0;
+	ClearContactsAndCollectives();
 	LastRandomPedId = -1;
 	for (int i = 0; i < MAX_NUM_USED_OBJECTS; i++){
 		memset(&UsedObjectArray[i].name, 0, sizeof(UsedObjectArray[i].name));
