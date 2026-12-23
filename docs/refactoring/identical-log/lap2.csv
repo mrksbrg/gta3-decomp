@@ -1045,3 +1045,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CPhysical::ApplyCollision,src/entities/PhysicalForces.cpp src/entities/PhysicalImpact.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cMusicManager::ServiceAnnouncement,src/audio/MusicTracks.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::ClearDuck,src/peds/PedCover.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPathFind::FindNextNodeWandering,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::FindNextNodeWandering differs; FindNodeOfClosestObject is new

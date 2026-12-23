@@ -253,6 +253,24 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 	return closestMapObj;
 }
 
+static void
+FindNodeOfClosestObject(CPathFind *paths, uint8 type, const CVector &coors, CPathNode *&node)
+{
+	int i;
+
+	CTreadable *obj = paths->FindRoadObjectClosestToCoors(coors, type);
+	float nodeDist = 1000000000.0f;
+	for(i = 0; i < 12; i++){
+		if(obj->m_nodeIndices[type][i] < 0)
+			break;
+		float dist = (coors - paths->m_pathNodes[obj->m_nodeIndices[type][i]].GetPosition()).MagnitudeSqr();
+		if(dist < nodeDist){
+			nodeDist = dist;
+			node = &paths->m_pathNodes[obj->m_nodeIndices[type][i]];
+		}
+	}
+}
+
 void
 CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
 {
@@ -262,17 +280,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 	if(lastNode == nil || (node = *lastNode) == nil || (coors - (*lastNode)->GetPosition()).MagnitudeSqr() > 7.0f){
 		// need to find the node we're coming from
 		node = nil;
-		CTreadable *obj = FindRoadObjectClosestToCoors(coors, type);
-		float nodeDist = 1000000000.0f;
-		for(i = 0; i < 12; i++){
-			if(obj->m_nodeIndices[type][i] < 0)
-				break;
-			float dist = (coors - m_pathNodes[obj->m_nodeIndices[type][i]].GetPosition()).MagnitudeSqr();
-			if(dist < nodeDist){
-				nodeDist = dist;
-				node = &m_pathNodes[obj->m_nodeIndices[type][i]];
-			}
-		}
+		FindNodeOfClosestObject(this, type, coors, node);
 	}
 
 	CVector2D vCurDir(Sin(curDir*PI/4.0f), Cos(curDir * PI / 4.0f));
