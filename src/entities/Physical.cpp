@@ -1415,6 +1415,29 @@ collision:
 	return true;
 }
 
+static float
+ScaleAdhesion(CPhysical *A, CColPoint &colpoint, float impulseA, float adhesion)
+{
+	if(A->GetModelIndex() == MI_RCBANDIT)
+		adhesion *= 0.2f;
+	else if(IsBoatModel(A->GetModelIndex())){
+		if(colpoint.normal.z > 0.6f){
+			if(CSurfaceTable::GetAdhesionGroup(colpoint.surfaceB) == ADHESIVE_LOOSE)
+				adhesion *= 3.0f;
+		}else
+			adhesion = 0.0f;
+	}else if(A->IsVehicle()){
+		if(A->GetStatus() == STATUS_WRECKED)
+			adhesion *= 3.0f;
+		else if(A->GetUp().z > 0.3f)
+			adhesion = 0.0f;
+		else
+			adhesion *= Min(5.0f, 0.03f*impulseA + 1.0f);
+	}
+
+	return adhesion;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -1599,22 +1622,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						float adhesion = CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / numCollisions;
 
-						if(A->GetModelIndex() == MI_RCBANDIT)
-							adhesion *= 0.2f;
-						else if(IsBoatModel(A->GetModelIndex())){
-							if(aColPoints[i].normal.z > 0.6f){
-								if(CSurfaceTable::GetAdhesionGroup(aColPoints[i].surfaceB) == ADHESIVE_LOOSE)
-									adhesion *= 3.0f;
-							}else
-								adhesion = 0.0f;
-						}else if(A->IsVehicle()){
-							if(A->GetStatus() == STATUS_WRECKED)
-								adhesion *= 3.0f;
-							else if(A->GetUp().z > 0.3f)
-								adhesion = 0.0f;
-							else
-								adhesion *= Min(5.0f, 0.03f*impulseA + 1.0f);
-						}
+						adhesion = ScaleAdhesion(A, aColPoints[i], impulseA, adhesion);
 
 						if(A->ApplyFriction(adhesion, aColPoints[i]))
 							A->bHasContacted = true;
