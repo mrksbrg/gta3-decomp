@@ -332,17 +332,25 @@ CPathFind::Save(uint8 *buf, uint32 *size)
 			buf[i/8 + n] &= ~(1 << i%8);
 }
 
+static void
+LoadDisabledNodes(CPathFind *paths, uint8 *buf)
+{
+	int i;
+
+	for(i = 0; i < paths->m_numPathNodes; i++)
+		if(buf[i/8] & (1 << i%8))
+			paths->m_pathNodes[i].bDisabled = true;
+		else
+			paths->m_pathNodes[i].bDisabled = false;
+}
+
 void
 CPathFind::Load(uint8 *buf, uint32 size)
 {
 	int i;
 	int n = m_numPathNodes/8 + 1;
 
-	for(i = 0; i < m_numPathNodes; i++)
-		if(buf[i/8] & (1 << i%8))
-			m_pathNodes[i].bDisabled = true;
-		else
-			m_pathNodes[i].bDisabled = false;
+	LoadDisabledNodes(this, buf);
 
 	for(i = 0; i < m_numPathNodes; i++)
 		if(buf[i/8 + n] & (1 << i%8))
