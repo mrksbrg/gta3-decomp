@@ -1759,84 +1759,86 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 	float newSkidVal = 0.0f;
 	float skidVal = 0.0f;
 
-	if (params.m_fDistance < SQR(VEHICLE_SKIDDING_MAX_DIST)) {
-		automobile = (CAutomobile *)params.m_pVehicle;
-		if (automobile->m_nWheelsOnGround > 0) {
-			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-				if (automobile->m_aWheelState[i] == WHEEL_STATE_NORMAL || automobile->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING)
-					continue;
-				transmission = params.m_pTransmission;
-				switch (transmission->nDriveType) {
-				case '4':
-					newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-					break;
-				case 'F':
-					if (i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
-						newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-					else
-						newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-					break;
-				case 'R':
-					if (i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
-						newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-					else
-						newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-					break;
-				default:
-					break;
-				}
-				skidVal = Max(skidVal, newSkidVal);
-			}
+	if (!(params.m_fDistance < SQR(VEHICLE_SKIDDING_MAX_DIST)))
+		return FALSE;
 
-			if (skidVal > 0.0f) {
-				Vol = VEHICLE_SKIDDING_VOLUME * skidVal;
-				m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_SKIDDING_MAX_DIST, m_sQueueSample.m_fDistance);
-				if (m_sQueueSample.m_nVolume > 0) {
-					m_sQueueSample.m_nCounter = 3;
-					switch (params.m_pVehicle->m_nSurfaceTouched) {
-					case SURFACE_GRASS:
-					case SURFACE_HEDGE:
-						m_sQueueSample.m_nSampleIndex = SFX_RAIN;
-						Vol >>= 2;
-						m_sQueueSample.m_nFrequency = 13000 * skidVal + 35000;
-						m_sQueueSample.m_nVolume >>= 2;
-						if (m_sQueueSample.m_nVolume == 0)
-							return TRUE;
-						break;
-					case SURFACE_GRAVEL:
-					case SURFACE_MUD_DRY:
-					case SURFACE_SAND:
-					case SURFACE_WATER:
-						m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
-						m_sQueueSample.m_nFrequency = 6000 * skidVal + 10000;
-						break;
-
-					default:
-						m_sQueueSample.m_nSampleIndex = SFX_SKID;
-						m_sQueueSample.m_nFrequency = 5000 * skidVal + 11000;
-						break;
-					}
-
-					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-					m_sQueueSample.m_bIs2D = FALSE;
-					m_sQueueSample.m_nPriority = 8;
-					m_sQueueSample.m_nLoopCount = 0;
-					SET_EMITTING_VOLUME(Vol);
-					SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-					m_sQueueSample.m_fSpeedMultiplier = 3.0f;
-					m_sQueueSample.m_MaxDistance = VEHICLE_SKIDDING_MAX_DIST;
-					m_sQueueSample.m_bStatic = FALSE;
-					m_sQueueSample.m_nFramesToPlay = 3;
-					m_sQueueSample.m_bReverb = TRUE;
-					SET_SOUND_REFLECTION(FALSE);
-					AddSampleToRequestedQueue();
-				}
-			}
-		}
+	automobile = (CAutomobile *)params.m_pVehicle;
+	if (!(automobile->m_nWheelsOnGround > 0))
 		return TRUE;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (automobile->m_aWheelState[i] == WHEEL_STATE_NORMAL || automobile->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING)
+			continue;
+		transmission = params.m_pTransmission;
+		switch (transmission->nDriveType) {
+		case '4':
+			newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
+			break;
+		case 'F':
+			if (i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
+				newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
+			else
+				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
+			break;
+		case 'R':
+			if (i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
+				newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
+			else
+				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
+			break;
+		default:
+			break;
+		}
+		skidVal = Max(skidVal, newSkidVal);
 	}
-	return FALSE;
+
+	if (!(skidVal > 0.0f))
+		return TRUE;
+
+	Vol = VEHICLE_SKIDDING_VOLUME * skidVal;
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_SKIDDING_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nCounter = 3;
+		switch (params.m_pVehicle->m_nSurfaceTouched) {
+		case SURFACE_GRASS:
+		case SURFACE_HEDGE:
+			m_sQueueSample.m_nSampleIndex = SFX_RAIN;
+			Vol >>= 2;
+			m_sQueueSample.m_nFrequency = 13000 * skidVal + 35000;
+			m_sQueueSample.m_nVolume >>= 2;
+			if (m_sQueueSample.m_nVolume == 0)
+				return TRUE;
+			break;
+		case SURFACE_GRAVEL:
+		case SURFACE_MUD_DRY:
+		case SURFACE_SAND:
+		case SURFACE_WATER:
+			m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
+			m_sQueueSample.m_nFrequency = 6000 * skidVal + 10000;
+			break;
+
+		default:
+			m_sQueueSample.m_nSampleIndex = SFX_SKID;
+			m_sQueueSample.m_nFrequency = 5000 * skidVal + 11000;
+			break;
+		}
+
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 8;
+		m_sQueueSample.m_nLoopCount = 0;
+		SET_EMITTING_VOLUME(Vol);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+		m_sQueueSample.m_MaxDistance = VEHICLE_SKIDDING_MAX_DIST;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_nFramesToPlay = 3;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
+	return TRUE;
 }
 
 float
