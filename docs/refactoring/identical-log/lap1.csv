@@ -244,3 +244,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,ec7cfb7574,E,CCam::Process_FollowPed,src/core/CamPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,1c0ab62fd2,E,CCam::Process_FollowPed,src/core/CamPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,8fa57dc908,E,CCam::Process_FollowPed,src/core/CamPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CReferences::PruneAllReferencesInWorld,src/core/References.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/References.cpp: CReferences::PruneAllReferencesInWorld differs
