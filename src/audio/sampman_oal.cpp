@@ -183,6 +183,19 @@ void EAX_SetAll(const EAXLISTENERPROPERTIES *allparameters)
 }
 
 static void
+AddProvider(ALDeviceList *pDeviceList, int i, int &n)
+{
+	if ( n < MAXPROVIDERS )
+	{
+		providers[n].id = pDeviceList->GetDeviceName(i);
+		strcpy(providers[n].name, "OPENAL SOFT");
+		providers[n].sources = pDeviceList->GetMaxNumSources(i);
+		SampleManager.Set3DProviderName(n, providers[n].name);
+		n++;
+	}
+}
+
+static void
 add_providers()
 {
 	SampleManager.SetNum3DProvidersAvailable(0);
@@ -198,14 +211,7 @@ add_providers()
 		//for (int i = 0; i < devNumber; i++) 
 		int i = pDeviceList->GetDefaultDevice();
 		{
-			if ( n < MAXPROVIDERS )
-			{
-				providers[n].id = pDeviceList->GetDeviceName(i);
-				strcpy(providers[n].name, "OPENAL SOFT");
-				providers[n].sources = pDeviceList->GetMaxNumSources(i);
-				SampleManager.Set3DProviderName(n, providers[n].name);
-				n++;
-			}
+			AddProvider(pDeviceList, i, n);
 
 			if ( alGetEnumValue("AL_EFFECT_EAXREVERB") != 0
 				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX2)

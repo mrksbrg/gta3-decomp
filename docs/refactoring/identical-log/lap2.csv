@@ -603,3 +603,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,FrameUpdateCallBackWithVelocityExtractionNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarDoors.cpp: CloseBusDoor is new; CAutomobile::ProcessAutoBusDoors differs; CAutomobile::ProcessAutoBusDoors is gone
 2026-12-23,,E,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,add_providers,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
