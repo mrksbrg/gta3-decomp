@@ -71,6 +71,21 @@ CWorld::ClearExcitingStuffFromArea(const CVector &pos, float radius, bool bRemov
 	}
 }
 
+static void
+RemoveCarWithPassengers(CVehicle *pVehicle)
+{
+	for(int32 j = 0; j < pVehicle->m_nNumMaxPassengers; ++j) {
+		if(pVehicle->pPassengers[j]) {
+			CPopulation::RemovePed(pVehicle->pPassengers[j]);
+			pVehicle->pPassengers[j] = nil;
+			--pVehicle->m_nNumPassengers;
+		}
+	}
+	CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+	CWorld::Remove(pVehicle);
+	delete pVehicle;
+}
+
 void
 CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, float z2)
 {
@@ -85,16 +100,7 @@ CWorld::ClearCarsFromArea(float x1, float y1, float z1, float x2, float y2, floa
 					CPopulation::RemovePed(pVehicle->pDriver);
 					pVehicle->pDriver = nil;
 				}
-				for(int32 j = 0; j < pVehicle->m_nNumMaxPassengers; ++j) {
-					if(pVehicle->pPassengers[j]) {
-						CPopulation::RemovePed(pVehicle->pPassengers[j]);
-						pVehicle->pPassengers[j] = nil;
-						--pVehicle->m_nNumPassengers;
-					}
-				}
-				CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-				Remove(pVehicle);
-				delete pVehicle;
+				RemoveCarWithPassengers(pVehicle);
 			}
 		}
 	}
