@@ -60,3 +60,4 @@ lap1-058,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-23 16:52,f5afec87
 lap1-059,src/core/User.cpp,function CPlaceName::Process,2026-12-23 16:53,09746772e2,9.09,0,2026-12-23 16:54,1312ed375e,9.09,undone
 lap1-060,src/core/ZoneCull.cpp,function CCullZones::FindAttributesForCoors,2026-12-23 16:55,1e1da49b9c,1.75,1,2026-12-23 16:56,267b17cd81,1.82,kept
 lap1-061,src/core/ZoneCull.cpp,function CCullZones::FindZoneWithStairsAttributeForPlayer,2026-12-23 16:56,a2b0c90143,1.82,1,2026-12-23 16:56,7dee5cc007,1.91,kept
+lap1-062,src/core/ZoneCull.cpp,function CCullZones::DoWeHaveMoreThanXOccurencesOfSet,2026-12-23 16:56,c3f8105806,1.91,,,,,open
