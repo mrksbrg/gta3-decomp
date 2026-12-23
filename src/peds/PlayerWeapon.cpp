@@ -195,15 +195,21 @@ CPlayerPed::FindWeaponLockOnTarget(void)
 	return true;
 }
 
+static void
+StopAimingWithoutTarget(CPlayerPed *player)
+{
+	if (player->m_bHasLockOnTarget && !player->m_pPointGunAt) {
+		TheCamera.ClearPlayerWeaponMode();
+		CWeaponEffects::ClearCrossHair();
+		player->ClearPointGunAt();
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
 	CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-	if (m_bHasLockOnTarget && !m_pPointGunAt) {
-		TheCamera.ClearPlayerWeaponMode();
-		CWeaponEffects::ClearCrossHair();
-		ClearPointGunAt();
-	}
+	StopAimingWithoutTarget(this);
 	if (!m_pFire) {
 		if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER ||
 			GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE || GetWeapon()->m_eWeaponType == WEAPONTYPE_M16) {
