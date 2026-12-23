@@ -558,6 +558,21 @@ ChooseCloseDoorAnim(eDoors enterDoor, bool isVan, bool isLow)
 	return animToPlay;
 }
 
+static void
+GetArrestedInCar(CPed *ped, CVehicle *veh)
+{
+	CPed::PedSetInCarCB(nil, ped);
+	ped->m_nLastPedState = ped->m_nPedState;
+	ped->SetPedState(PED_ARRESTED);
+	ped->bGonnaKillTheCarJacker = false;
+	if (veh) {
+		veh->m_nNumGettingIn = 0;
+		veh->m_nGettingInFlags = 0;	
+		veh->bIsHandbrakeOn = true;
+		veh->SetStatus(STATUS_PLAYER_DISABLED);
+	}
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -579,16 +594,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 
 	if (IsPlayerBeingArrested(ped)) {
-		PedSetInCarCB(nil, ped);
-		ped->m_nLastPedState = ped->m_nPedState;
-		ped->SetPedState(PED_ARRESTED);
-		ped->bGonnaKillTheCarJacker = false;
-		if (veh) {
-			veh->m_nNumGettingIn = 0;
-			veh->m_nGettingInFlags = 0;	
-			veh->bIsHandbrakeOn = true;
-			veh->SetStatus(STATUS_PLAYER_DISABLED);
-		}
+		GetArrestedInCar(ped, veh);
 		return;
 	}
 	if (IsPlayerDrivingOffAtOnce(ped, veh)) {
