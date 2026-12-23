@@ -118,4 +118,4 @@ lap1-116,src/core/Pad.cpp,function EditNavigationKeys,2026-12-23 18:23,549b6b460
 lap1-117,src/core/Pad.cpp,function EditPadDigitKeys,2026-12-23 18:24,1e711266ef,2.74,1,2026-12-23 18:24,a983fd986c,2.82,kept
 lap1-118,src/core/Pad.cpp,function EditCharAndFunctionKeys,2026-12-23 18:24,eb9e6b1344,2.82,1,2026-12-23 18:24,40d8eda649,2.85,kept
 lap1-119,src/core/Pad.cpp,function CPad::EditString,2026-12-23 18:24,a55f97153a,2.85,1,2026-12-23 18:24,37cfbdc0aa,2.87,kept
-lap1-120,src/core/PlayerInfo.cpp,function ProcessUpsideDownCar,2026-12-23 18:26,e8c71c222b,4.91,,,,,open
+lap1-120,src/core/PlayerInfo.cpp,function ProcessUpsideDownCar,2026-12-23 18:26,e8c71c222b,4.91,1,2026-12-23 18:26,eb4015cfb7,4.98,kept
