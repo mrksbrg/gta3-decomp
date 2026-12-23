@@ -354,9 +354,7 @@ ProcessFullSizeCar(cAudioManager *audio, cVehicleParams &params)
 		ProcessWetRoadAndSkidding(audio, params);
 	} else {
 		audio->ProcessReverseGear(params);
-		if (CWeather::WetRoads > 0.0f)
-			audio->ProcessWetRoadNoise(params);
-		audio->ProcessVehicleSkidding(params);
+		ProcessWetRoadAndSkidding(audio, params);
 		audio->ProcessVehicleHorn(params);
 		audio->ProcessVehicleSirenOrAlarm(params);
 		if (audio->UsesReverseWarning(params.m_nIndex))
