@@ -120,14 +120,22 @@ CAnimBlendAssociation::SetDeleteCallback(void (*cb)(CAnimBlendAssociation*, void
 	callbackArg = arg;
 }
 
+static bool
+SetWrappedTime(CAnimBlendAssociation *assoc, float time)
+{
+	for(assoc->currentTime = time; assoc->currentTime >= assoc->hierarchy->totalLength; assoc->currentTime -= assoc->hierarchy->totalLength)
+		if(!assoc->IsRepeating())
+			return false;
+	return true;
+}
+
 void
 CAnimBlendAssociation::SetCurrentTime(float time)
 {
 	int i;
 
-	for(currentTime = time; currentTime >= hierarchy->totalLength; currentTime -= hierarchy->totalLength)
-		if(!IsRepeating())
-			return;
+	if(!SetWrappedTime(this, time))
+		return;
 	CAnimManager::UncompressAnimation(hierarchy);
 	for(i = 0; i < numNodes; i++)
 		if(nodes[i].sequence)
