@@ -312,6 +312,33 @@ UpdateSightAndStreak(CRegisteredCorona *corona, const CVector &spriteCoors)
 	}
 }
 
+static void
+RenderFlares(CRegisteredCorona *corona, const CVector &spriteCoors, float spritew, float spriteh, int screenw, int screenh, int totalFade, float recipz)
+{
+	FlareDef *flare;
+
+	switch(corona->flareType){
+	case CCoronas::FLARE_SUN: flare = SunFlareDef; break;
+	case CCoronas::FLARE_HEADLIGHTS: flare = HeadLightsFlareDef; break;
+	default: assert(0);
+	}
+
+	for(; flare->texture; flare++){
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[flare->texture + 4]));
+		CSprite::RenderOneXLUSprite(
+			(spriteCoors.x - (screenw/2)) * flare->position + (screenw/2),
+			(spriteCoors.y - (screenh/2)) * flare->position + (screenh/2),
+			spriteCoors.z,
+			4.0f*flare->size * spritew/spriteh,
+			4.0f*flare->size,
+			(flare->red * corona->red)>>8,
+			(flare->green * corona->green)>>8,
+			(flare->blue * corona->blue)>>8,
+			(totalFade * flare->alpha)>>8,
+			recipz, 255);
+	}
+}
+
 void
 CCoronas::Render(void)
 {
@@ -403,28 +430,7 @@ CCoronas::Render(void)
 
 				// render flares
 				if(aCoronas[i].flareType != FLARE_NONE){
-					FlareDef *flare;
-
-					switch(aCoronas[i].flareType){
-					case FLARE_SUN: flare = SunFlareDef; break;
-					case FLARE_HEADLIGHTS: flare = HeadLightsFlareDef; break;
-					default: assert(0);
-					}
-
-					for(; flare->texture; flare++){
-						RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[flare->texture + 4]));
-						CSprite::RenderOneXLUSprite(
-							(spriteCoors.x - (screenw/2)) * flare->position + (screenw/2),
-							(spriteCoors.y - (screenh/2)) * flare->position + (screenh/2),
-							spriteCoors.z,
-							4.0f*flare->size * spritew/spriteh,
-							4.0f*flare->size,
-							(flare->red * aCoronas[i].red)>>8,
-							(flare->green * aCoronas[i].green)>>8,
-							(flare->blue * aCoronas[i].blue)>>8,
-							(totalFade * flare->alpha)>>8,
-							recipz, 255);
-					}
+					RenderFlares(&aCoronas[i], spriteCoors, spritew, spriteh, screenw, screenh, totalFade, recipz);
 				}
 			}
 		}
