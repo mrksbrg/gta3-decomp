@@ -523,3 +523,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CMessages::InsertPlayerControlKeysInString,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,src/text/Messages.cpp:456 is outside functions and no plain declaration: #ifdef GTA_PC_CONTROLS
 2026-12-23,,P,CMessages::InsertStringInString,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,src/text/Messages.cpp:418 is outside functions and no plain declaration: #ifdef MORE_LANGUAGES
 2026-12-23,,P,cMusicManager::ServiceGameMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::SetupSuspectLastSeenReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: cAudioManager::SetupSuspectLastSeenReport differs
