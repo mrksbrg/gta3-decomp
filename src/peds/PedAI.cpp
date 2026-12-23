@@ -3105,6 +3105,12 @@ ShouldFallToGround(CVehicle *veh, bool vehIsUpsideDown)
 	return !veh->bIsBus || (veh->bIsBus && vehIsUpsideDown);
 }
 
+static bool
+ShouldSnapToGround(CPed *ped, int vehAnim)
+{
+	return ped->m_pVehicleAnim && vehAnim != ANIM_STD_VAN_GET_IN_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS && vehAnim != ANIM_STD_VAN_GET_IN_REAR_RHS;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -3296,7 +3302,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		} else {
 #endif
 			currentZ = GetPosition().z;
-			if (m_pVehicleAnim && vehAnim != ANIM_STD_VAN_GET_IN_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS && vehAnim != ANIM_STD_VAN_GET_IN_REAR_RHS) {
+			if (ShouldSnapToGround(this, vehAnim)) {
 				neededPos.z = autoZPos.z;
 				m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 			} else if (neededPos.z < currentZ && m_pVehicleAnim && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS) {
