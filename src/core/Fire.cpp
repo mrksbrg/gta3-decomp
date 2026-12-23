@@ -108,6 +108,12 @@ RestartFlame(CFire *fire)
 	return nRandNumber;
 }
 
+static bool
+IsCar(CVehicle *veh)
+{
+	return veh && veh->IsVehicle() && veh->IsCar();
+}
+
 void
 CFire::ProcessFire(void)
 {
@@ -155,7 +161,7 @@ CFire::ProcessFire(void)
 		m_nNextTimeToAddFlames = CTimer::GetTimeInMilliseconds() + 80;
 		firePos = m_vecPos;
 
-		if (veh && veh->IsVehicle() && veh->IsCar()) {
+		if (IsCar(veh)) {
 			MoveFlamesToHeadlights(veh, m_pEntity, firePos);
 		}
 
