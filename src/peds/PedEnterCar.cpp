@@ -175,6 +175,20 @@ CanLeaveDoorSwinging(CPed *ped, CVehicle *veh, eDoors door)
 }
 #endif
 
+static CPed*
+GetPedAtDoor(CPed *ped, CVehicle *veh)
+{
+	CPed *pedToDragOut = nil;
+	switch (ped->m_vehDoor) {
+		case CAR_DOOR_RF: pedToDragOut = veh->pPassengers[0]; break;
+		case CAR_DOOR_RR: pedToDragOut = veh->pPassengers[2]; break;
+		case CAR_DOOR_LF: pedToDragOut = veh->pDriver; break;
+		case CAR_DOOR_LR: pedToDragOut = veh->pPassengers[1]; break;
+		default: assert(0);
+	}
+	return pedToDragOut;
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -277,14 +291,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
 		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
 	} else {
-		CPed *pedToDragOut = nil;
-		switch (ped->m_vehDoor) {
-			case CAR_DOOR_RF: pedToDragOut = veh->pPassengers[0]; break;
-			case CAR_DOOR_RR: pedToDragOut = veh->pPassengers[2]; break;
-			case CAR_DOOR_LF: pedToDragOut = veh->pDriver; break;
-			case CAR_DOOR_LR: pedToDragOut = veh->pPassengers[1]; break;
-			default: assert(0);
-		}
+		CPed *pedToDragOut = GetPedAtDoor(ped, veh);
 
 		if (vehUpsideDown) {
 			ped->QuitEnteringCar();
