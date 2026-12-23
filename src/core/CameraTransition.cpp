@@ -70,6 +70,20 @@ TurnPedWithCamera(CCamera *camera)
 	}
 }
 
+static bool
+IsFirstPersonMode(int16 newMode)
+{
+	return newMode == CCam::MODE_SNIPER ||
+		newMode == CCam::MODE_ROCKETLAUNCHER ||
+		newMode == CCam::MODE_M16_1STPERSON ||
+		newMode == CCam::MODE_SNIPER_RUNABOUT ||
+		newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+		newMode == CCam::MODE_1STPERSON_RUNABOUT ||
+		newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+		newMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+		newMode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
 static void
 SetFixedModeOfCam(CCamera *camera, int16 newMode)
 {
@@ -79,15 +93,7 @@ SetFixedModeOfCam(CCamera *camera, int16 newMode)
 	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeUpOffSet = camera->m_vecFixedModeUpOffSet;
 	camera->Cams[camera->ActiveCam].m_bCamLookingAtVector = camera->m_bLookingAtVector;
 
-	if(newMode == CCam::MODE_SNIPER ||
-	   newMode == CCam::MODE_ROCKETLAUNCHER ||
-	   newMode == CCam::MODE_M16_1STPERSON ||
-	   newMode == CCam::MODE_SNIPER_RUNABOUT ||
-	   newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	   newMode == CCam::MODE_1STPERSON_RUNABOUT ||
-	   newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	   newMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	   newMode == CCam::MODE_HELICANNON_1STPERSON)
+	if(IsFirstPersonMode(newMode))
 		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
 }
 
