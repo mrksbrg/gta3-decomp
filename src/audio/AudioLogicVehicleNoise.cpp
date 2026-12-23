@@ -319,12 +319,6 @@ IsFrontWheel(uint8 i)
 	return i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT;
 }
 
-static bool
-IsRearWheel(uint8 i)
-{
-	return i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT;
-}
-
 static void
 SetSkidSampleForSurface(cAudioManager *audio, uint8 surface, float skidVal, uint8 &Vol)
 {
@@ -362,7 +356,7 @@ FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, c
 			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	case 'R':
-		if (IsRearWheel(wheel))
+		if (wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT)
 			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	default:
