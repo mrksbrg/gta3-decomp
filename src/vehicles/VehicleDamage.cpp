@@ -32,6 +32,13 @@
 #define DAMAGE_HEALTH_TO_CATCH_FIRE (250.0f)
 
 static void
+FleeAfterLeaving(CPed *ped, CVehicle *veh)
+{
+	ped->bFleeAfterExitingCar = true;
+	ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+}
+
+static void
 MakeOccupantsFlee(CVehicle *veh)
 {
 	if (veh->pDriver) {
@@ -41,8 +48,7 @@ MakeOccupantsFlee(CVehicle *veh)
 	}
 	for (int i = 0; i < veh->m_nNumMaxPassengers; i++) {
 		if (veh->pPassengers[i]) {
-			veh->pPassengers[i]->bFleeAfterExitingCar = true;
-			veh->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+			FleeAfterLeaving(veh->pPassengers[i], veh);
 		}
 	}
 }
