@@ -23,6 +23,13 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static bool
+IsCarInRange(float radius, CVehicle *veh, float x, float y)
+{
+	return Abs(veh->GetPosition().x - x) < radius &&
+		Abs(veh->GetPosition().y - y) < radius;
+}
+
 void
 CWorld::SetCarsOnFire(float x, float y, float z, float radius, CEntity *reason)
 {
@@ -30,8 +37,7 @@ CWorld::SetCarsOnFire(float x, float y, float z, float radius, CEntity *reason)
 	for(int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
 		if(veh && veh->GetStatus() != STATUS_WRECKED && !veh->m_pCarFire && !veh->bFireProof) {
-			if(Abs(veh->GetPosition().z - z) < 5.0f && Abs(veh->GetPosition().x - x) < radius &&
-			   Abs(veh->GetPosition().y - y) < radius)
+			if(Abs(veh->GetPosition().z - z) < 5.0f && IsCarInRange(radius, veh, x, y))
 				gFireManager.StartFire(veh, reason, 0.8f, true);
 		}
 	}
