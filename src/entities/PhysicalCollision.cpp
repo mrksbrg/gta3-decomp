@@ -84,10 +84,16 @@ RestoreState(CPhysical *physical, CPed *ped, CMatrix &savedMatrix, float savedTi
 	CTimer::SetTimeStep(savedTimeStep);
 }
 
+static bool
+IsInSimplePhysics(CPhysical *physical)
+{
+	return physical->CheckCollision_SimpleCar() && physical->GetStatus() == STATUS_SIMPLE;
+}
+
 static void
 LeaveSimplePhysicsOnCollision(CPhysical *physical)
 {
-	if(physical->CheckCollision_SimpleCar() && physical->GetStatus() == STATUS_SIMPLE){
+	if(IsInSimplePhysics(physical)){
 		physical->SetStatus(STATUS_PHYSICS);
 		if(physical->IsVehicle())
 			CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)physical);
