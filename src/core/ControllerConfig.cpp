@@ -628,8 +628,8 @@ void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAc
 	m_aSettings[action][MOUSE].m_ContSetOrder = numOfSettings + 1;
 }
 
-static int32
-FillSettingOrder(CControllerConfigManager *self, const e_ControllerAction &action, int32 i, int32 conttype)
+static bool
+IsOrderUsed(const e_ControllerAction &action, int32 i, CControllerConfigManager *self)
 {
 	bool isexist = false;
 	for (int32 j = 0; j < MAX_CONTROLLERTYPES; j++)
@@ -637,6 +637,13 @@ FillSettingOrder(CControllerConfigManager *self, const e_ControllerAction &actio
 		if (self->m_aSettings[action][j].m_ContSetOrder == i)
 			isexist = true;
 	}
+	return isexist;
+}
+
+static int32
+FillSettingOrder(CControllerConfigManager *self, const e_ControllerAction &action, int32 i, int32 conttype)
+{
+	bool isexist = IsOrderUsed(action, i, self);
 
 	bool init = false;
 
