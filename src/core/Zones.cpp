@@ -238,11 +238,37 @@ CountChildrenInside(CZone *inner, CZone *outer)
 	return n;
 }
 
-bool
-CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
+static void
+InsertAsChild(CZone *inner, CZone *outer)
 {
 	int n;
 	CZone *child, *next, *insert;
+
+	// count number of outer's children contained within inner
+	n = CountChildrenInside(inner, outer);
+	inner->next = outer->child;
+	inner->parent = outer;
+	outer->child = inner;
+	// move children from outer to inner
+	if(n){
+		insert = inner;
+		for(child = inner->next; child; child = next){
+			next = child->next;
+			if(CTheZones::ZoneIsEntirelyContainedWithinOtherZone(child,inner)){
+				insert->next = child->next;
+				child->parent = inner;
+				child->next = inner->child;
+				inner->child = child;
+			}else
+				insert = child;
+		}
+	}
+}
+
+bool
+CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
+{
+	CZone *child;
 
 	// return false if inner was not inserted into outer
 	if(outer == nil ||
@@ -255,25 +281,7 @@ CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
 			return true;
 
 	// insert inner as child of outer
-	// count number of outer's children contained within inner
-	n = CountChildrenInside(inner, outer);
-	inner->next = outer->child;
-	inner->parent = outer;
-	outer->child = inner;
-	// move children from outer to inner
-	if(n){
-		insert = inner;
-		for(child = inner->next; child; child = next){
-			next = child->next;
-			if(ZoneIsEntirelyContainedWithinOtherZone(child,inner)){
-				insert->next = child->next;
-				child->parent = inner;
-				child->next = inner->child;
-				inner->child = child;
-			}else
-				insert = child;
-		}
-	}
+	InsertAsChild(inner, outer);
 
 	return true;
 }
