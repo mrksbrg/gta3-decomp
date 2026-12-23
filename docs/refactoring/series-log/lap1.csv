@@ -55,4 +55,4 @@ lap1-053,src/core/MenuScreensCustom.cpp,function IslandLoadingAfterChange,2026-1
 lap1-054,src/core/Placeable.cpp,function CPlaceable::IsWithinArea,2026-12-23 16:51,2627efffb2,9.38,2,2026-12-23 16:51,4cf8150655,9.68,kept
 lap1-055,src/core/Debug.cpp,function CDebug::DebugDisplayTextBuffer,2026-12-23 16:51,fdb9efe62e,9.38,1,2026-12-23 16:51,3463907515,10.0,kept
 lap1-056,src/core/Stats.cpp,function CStats::SaveStats,2026-12-23 16:51,e509400316,8.99,1,2026-12-23 16:51,41c0786a6d,9.58,kept
-lap1-057,src/core/Radar.cpp,function RemoveMapSection,2026-12-23 16:52,0d7c512715,2.5,,,,,open
+lap1-057,src/core/Radar.cpp,function RemoveMapSection,2026-12-23 16:52,0d7c512715,2.5,1,2026-12-23 16:52,7e75877533,2.58,kept
