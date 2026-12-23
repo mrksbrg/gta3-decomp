@@ -6,7 +6,9 @@
 
 Two bars, both on the mutants that some harness run reaches: at least 50% of the file's are
 killed, and at least 5 of the function's are tested and 50% of those killed. step.py refuses
-a file that is measured and under the bar.
+a file that is measured and under the bar. Functions that Recipe S moved are listed under
+their new file, with the original's results; the original's score also stays the bar for the
+new file, so that a split can neither free nor block anything.
 """
 
 import collections
@@ -19,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import machine  # noqa: E402
+import splits  # noqa: E402
 import tested  # noqa: E402
 
 FILE_BAR = FUNCTION_BAR = 0.5
@@ -54,11 +57,16 @@ def file_scores(results):
 def blocked(files, results=None):
     """[(file, score)] of the files that are measured and under the bar."""
     scores = file_scores(measure() if results is None else results)
-    return [(f, scores[f]) for f in files if scores.get(f, 1) < FILE_BAR]
+    return [(f, scores[splits.root(f)]) for f in files if scores.get(splits.root(f), 1) < FILE_BAR]
 
 
 def rows(results):
     scores = file_scores(results)
+    now = {}  # where split-off functions are; the last split of a function wins
+    for new in splits.load():
+        splits.trace(new)
+        for name in splits.names(splits.text_of(new)) - splits.names(splits.text_of(splits.root(new))):
+            now[(splits.root(new), name)] = new
     out = []
     for f in sorted(results):
         if scores.get(f, 0) < FILE_BAR:
@@ -66,7 +74,7 @@ def rows(results):
         for fn, c in results[f].items():
             n, k, u = score([c])
             if n >= AT_LEAST and k / n >= FUNCTION_BAR:
-                out.append([f, fn, n, k, "%.2f" % (k / n), u])
+                out.append([now.get((f, fn), f), fn, n, k, "%.2f" % (k / n), u])
     return sorted(out, key=lambda r: (r[0], -r[2], r[1]))
 
 

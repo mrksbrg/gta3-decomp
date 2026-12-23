@@ -172,6 +172,29 @@ Sources of run-to-run variation found and removed in harness mode:
 6. Pickup glows pulse with a phase taken from the entity's memory address: harness mode
    uses the pool slot.
 
+### Scenarios added 2026-12-23
+
+Scenarios 20 to 26 and seed 168 of 3 and 10, mostly for the camera: `new_runs.py` records each
+run, repeats it with jitter and measures its coverage. 21 of 23 runs are kept; the two left out
+read an unset variable of the game (`docs/refactoring/suspected-bugs.md`). Lines executed:
+53.3% to 54.4%. The earlier 57 runs, their baselines and their map entries are unchanged.
+
+### Hangs
+
+Now and then a game stops responding, with every thread waiting and no processor use. Seen on
+2026-12-23: scenario 11 seed 1 at frame 2397 of a refactored build (then 32 of 32 repeats
+fine, 16 of them on the baseline build), and once before the first frame. The cause is unknown,
+and the baseline build has not been seen to hang, in few repeats. About 2 in 100 starts also
+end before the first frame, with an access violation.
+
+A hang decides nothing. `gate.py` repeats the run up to twice and logs it in
+`<state>/failed_starts.log`; three hangs are a FAIL. The mutation runner repeats a hang or an
+early end once: a kill needs two in a row or a real difference, and the first is kept in the
+result as `undecided`. Results before that rule count one hang as a kill: 175 of 5,645 kills. If
+all were wrong, the score of tested mutants would be 64.4% instead of 66.5% (AudioLogic.cpp 65.4%
+instead of 73.4%, any other file at most 2 points less), and no further file would fall under 50%.
+`night.py hangs` tests 161 of them again.
+
 ## Coverage
 
 `coverage_build.sh` builds an LLVM source-coverage instrumented copy into `bin/coverage/`

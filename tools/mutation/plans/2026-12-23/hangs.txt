@@ -1,0 +1,8 @@
+src/audio/AudioLogic.cpp
+src/control/CarCtrl.cpp
+src/control/TrafficLights.cpp
+src/core/Cam.cpp
+src/peds/Ped.cpp
+src/renderer/Coronas.cpp
+src/renderer/Sprite.cpp
+src/vehicles/Automobile.cpp
