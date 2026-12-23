@@ -984,6 +984,12 @@ IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVecto
 	       && (PointA.z > MinZ || PointB.z > MinZ || PointC.z > MinZ);
 }
 
+static bool
+DoesClosingEdgeCross(float cp1, int16 vertType)
+{
+	return cp1 > 0.0f && vertType == 2 || cp1 <= 0.0f && vertType == 1;
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -1183,7 +1189,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 					}
 
 					float cp1 = CrossProduct2D(CVector2D(List[0]) - start, dist);
-					if ( cp1 > 0.0f && vertType1 == 2 || cp1 <= 0.0f && vertType1 == 1 )
+					if ( DoesClosingEdgeCross(cp1, vertType1) )
 					{
 						float cp2 = CrossProduct2D(CVector2D(List[3]) - start, dist);
 
@@ -1291,7 +1297,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 					}
 
 					float cp1 = CrossProduct2D(CVector2D(List[10]) - start, dist);
-					if ( cp1 > 0.0f && vertType2 == 2 || cp1 <= 0.0f && vertType2 == 1 )
+					if ( DoesClosingEdgeCross(cp1, vertType2) )
 					{
 						int32 in = numVerts1 + 10;
 
@@ -1401,7 +1407,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 					}
 
 					float cp1 = CrossProduct2D(CVector2D(List[0]) - start, dist);
-					if ( cp1 > 0.0f && vertType3 == 2 || cp1 <= 0.0f && vertType3 == 1 )
+					if ( DoesClosingEdgeCross(cp1, vertType3) )
 					{
 						int32 in = numVerts2;
 
