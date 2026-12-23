@@ -1041,6 +1041,15 @@ IsEntryClicked(void)
 	return (button1justdown || button3justdown) && mouseOverEntry;
 }
 
+static void
+ScrollWithPageKeys(int shift)
+{
+	if(pgupjustdown)
+		activeMenu->scroll(shift ? -5 : -1);
+	if(pgdnjustdown)
+		activeMenu->scroll(shift ? 5 : 1);
+}
+
 void
 processInput(void)
 {
@@ -1080,10 +1089,7 @@ processInput(void)
 		FindMouseOverScrollArrow();
 	}
 
-	if(pgupjustdown)
-		activeMenu->scroll(shift ? -5 : -1);
-	if(pgdnjustdown)
-		activeMenu->scroll(shift ? 5 : 1);
+	ScrollWithPageKeys(shift);
 	if(downjustdown)
 		activeMenu->changeSelection(activeMenu->selection + (shift ? 5 : 1));
 	if(upjustdown)
