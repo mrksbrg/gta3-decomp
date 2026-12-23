@@ -789,6 +789,12 @@ IsTooCloseForGun(CWeaponInfo *wepInfo, float wepRange, float distWithTargetSc)
 		&& wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE;
 }
 
+static bool
+IsCopInGunfight(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_COP && !ped->m_pedInObjective->GetWeapon()->IsTypeMelee() && !ped->GetWeapon()->IsTypeMelee();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1010,7 +1016,7 @@ CPed::ProcessObjective(void)
 					killPlayerInNoPoliceZone = true;
 
 				if (!bNotAllowedToDuck || killPlayerInNoPoliceZone) {
-					if (m_nPedType == PEDTYPE_COP && !m_pedInObjective->GetWeapon()->IsTypeMelee() && !GetWeapon()->IsTypeMelee())
+					if (IsCopInGunfight(this))
 						bNotAllowedToDuck = true;
 				} else {
 					if (!m_pedInObjective->bInVehicle) {
