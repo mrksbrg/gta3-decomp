@@ -1266,3 +1266,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,TurnRadioOff,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,DecideOnTrackService,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CPlayerPed::ProcessControl,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessControl,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
