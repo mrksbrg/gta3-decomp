@@ -31,6 +31,15 @@ PressShoulderKeys(RwInt32 c, CPad *pad1)
 	if ( c == 'V' ) pad1->PCTempKeyState.RightShoulder2 = 255;
 }
 
+static void
+PressDPadKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 255;
+	if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 255;
+	if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 255;
+	if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 255;
+}
+
 /*
  *****************************************************************************
  */
@@ -343,10 +352,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 		{
 			PressStickKeys(c, pad1);
 			PressShoulderKeys(c, pad1);
-			if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 255;
-			if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 255;
-			if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 255;
-			if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 255;
+			PressDPadKeys(c, pad1);
 			if ( c == 'B' ) pad1->PCTempKeyState.Start = 255;
 			if ( c == 'N' ) pad1->PCTempKeyState.Select = 255;
 			if ( c == 'M' ) pad1->PCTempKeyState.Square = 255;
