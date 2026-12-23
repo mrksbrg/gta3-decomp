@@ -244,6 +244,31 @@ PressCarButtons(CControllerConfigManager *self, int32 button, CControllerState &
 	}
 }
 
+static void
+TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &state, eControllerType type)
+{
+	if (isDodo == true)
+	{
+		if (state.LeftStickY == -128 || self->m_aSimCheckers[SIM_Y1][type]) // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
+		{
+			state.LeftStickY = 0;
+			self->m_aSimCheckers[SIM_Y2][type] = true;
+		}
+		else
+			state.LeftStickY = 128;
+	}
+
+	else if (state.RightStickY == -128 || self->m_aSimCheckers[SIM_Y2][type])
+	{
+		state.RightStickY = 0;
+		self->m_aSimCheckers[SIM_Y2][type] = true;
+	}
+	else
+	{
+		state.RightStickY = 128;
+	}
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 button, eControllerType type, CControllerState &state)
 {
 #ifdef BIND_VEHICLE_FIREWEAPON
@@ -294,26 +319,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 	
 	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_TURRETUP, type))
 	{
-		if (isDodo == true)
-		{
-			if (state.LeftStickY == -128 || m_aSimCheckers[SIM_Y1][type]) // BUG: should be SIM_Y2. SIM_Y1 it's DPAD
-			{
-				state.LeftStickY = 0;
-				m_aSimCheckers[SIM_Y2][type] = true;
-			}
-			else
-				state.LeftStickY = 128;
-		}
-
-		else if (state.RightStickY == -128 || m_aSimCheckers[SIM_Y2][type])
-		{
-			state.RightStickY = 0;
-			m_aSimCheckers[SIM_Y2][type] = true;
-		}
-		else
-		{
-			state.RightStickY = 128;
-		}
+		TurnTurretDown(this, isDodo, state, type);
 	}
 	
 	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_TURRETDOWN, type))
