@@ -94,6 +94,23 @@ MeasureObscuredFraction(CCam *cam, const CVector &PlayerPos, const CVector &Rota
 	}
 }
 
+static CVector
+FindSourceAtGroundDist(CVector IdealSource, const CVector &TargetCoors, float GroundDist)
+{
+	CVector Dist;
+	float Length = 0.0f;
+	Dist.x = IdealSource.x - TargetCoors.x;
+	Dist.y = IdealSource.y - TargetCoors.y;
+	Length = Dist.Magnitude2D();
+
+	// Cam on a string. With a fixed distance. Zoom in/out is done later.
+	if(Length != 0.0f)
+		IdealSource = TargetCoors + CVector(Dist.x, Dist.y, 0.0f)/Length * GroundDist;
+	else
+		IdealSource = TargetCoors + CVector(1.0f, 1.0f, 0.0f);
+	return IdealSource;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -102,8 +119,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	const float GroundDist = 1.85f;
 
-	CVector TargetCoors, Dist, IdealSource;
-	float Length = 0.0f;
+	CVector TargetCoors, IdealSource;
 	float LateralLeft = 0.0f;
 	float LateralRight = 0.0f;
 	float Center = 0.0f;
@@ -165,15 +181,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	TargetCoors = DoAverageOnVector(TargetCoors);
 	TargetCoors.z += m_fRoadOffSet;
 
-	Dist.x = IdealSource.x - TargetCoors.x;
-	Dist.y = IdealSource.y - TargetCoors.y;
-	Length = Dist.Magnitude2D();
-
-	// Cam on a string. With a fixed distance. Zoom in/out is done later.
-	if(Length != 0.0f)
-		IdealSource = TargetCoors + CVector(Dist.x, Dist.y, 0.0f)/Length * GroundDist;
-	else
-		IdealSource = TargetCoors + CVector(1.0f, 1.0f, 0.0f);
+	IdealSource = FindSourceAtGroundDist(IdealSource, TargetCoors, GroundDist);
 
 	if(TheCamera.m_bUseTransitionBeta && ResetStatics){
 		CVector VecDistance;
