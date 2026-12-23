@@ -269,6 +269,14 @@ LoadColLines(uint8 *&buf, CColModel &model)
 		model.lines = nil;
 }
 
+static bool
+IsVertexTooFar(uint8 *buf)
+{
+	return Abs(*(float*)buf) >= 256.0f ||
+	       Abs(*(float*)(buf+4)) >= 256.0f ||
+	       Abs(*(float*)(buf+8)) >= 256.0f;
+}
+
 void
 CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 {
@@ -311,9 +319,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 		REGISTER_MEMPTR(&model.vertices);
 		for(i = 0; i < numVertices; i++){
 			model.vertices[i].Set(*(float*)buf, *(float*)(buf+4), *(float*)(buf+8));
-			if(Abs(*(float*)buf) >= 256.0f ||
-			   Abs(*(float*)(buf+4)) >= 256.0f ||
-			   Abs(*(float*)(buf+8)) >= 256.0f)
+			if(IsVertexTooFar(buf))
 				printf("%s:Collision volume too big\n", modelname);
 			buf += 12;
 		}
