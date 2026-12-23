@@ -804,6 +804,13 @@ IsLosingLoad(cVehicleParams &params, CAutomobile *automobile, bool8 lostTraction
 	       params.m_fVelocityChange < 0.01f && automobile->m_fGasPedalAudio > 0.2f;
 }
 
+static bool
+MustStopCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint8 currentGear, bool8 lostTraction)
+{
+	return accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+		currentGear < params.m_pTransmission->nNumberOfGears - 1;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -884,8 +891,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 		if (nCruising > 0) {
 PlayCruising:
 			bAccelSampleStopped = TRUE;
-			if (accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
-				currentGear < params.m_pTransmission->nNumberOfGears - 1) {
+			if (MustStopCruising(params, automobile, accelerateState, currentGear, lostTraction)) {
 				nCruising = 0;
 			} else {
 				if (accelerateState < 220 || params.m_fVelocityChange + 0.001f < automobile->m_fVelocityChangeForAudio) {
