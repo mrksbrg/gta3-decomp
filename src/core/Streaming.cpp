@@ -747,6 +747,19 @@ ReinsertIntoLoadedList(int32 id)
 	}
 }
 
+static void
+AddToRequestedList(int32 id, int32 flags)
+{
+	if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_NOTLOADED){
+		if(id < STREAM_OFFSET_TXD)
+			CStreaming::RequestTxd(CModelInfo::GetModelInfo(id)->GetTxdSlot(), flags);
+		CStreaming::ms_aInfoForModel[id].AddToList(&CStreaming::ms_startRequestedList);
+		CStreaming::ms_numModelsRequested++;
+		if(flags & STREAMFLAGS_PRIORITY)
+			CStreaming::ms_numPriorityRequests++;
+	}
+}
+
 void
 CStreaming::RequestModel(int32 id, int32 flags)
 {
@@ -771,14 +784,7 @@ CStreaming::RequestModel(int32 id, int32 flags)
 	}else if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_NOTLOADED ||
 	         ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED){	// how can this be true again?
 
-		if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_NOTLOADED){
-			if(id < STREAM_OFFSET_TXD)
-				RequestTxd(CModelInfo::GetModelInfo(id)->GetTxdSlot(), flags);
-			ms_aInfoForModel[id].AddToList(&ms_startRequestedList);
-			ms_numModelsRequested++;
-			if(flags & STREAMFLAGS_PRIORITY)
-				ms_numPriorityRequests++;
-		}
+		AddToRequestedList(id, flags);
 
 		ms_aInfoForModel[id].m_loadState = STREAMSTATE_INQUEUE;
 		ms_aInfoForModel[id].m_flags = flags;
