@@ -272,6 +272,38 @@ release_existing()
 	DEV("release_existing()\n");
 }
 
+static void
+ChooseReverb(int index)
+{
+	if ( !strcmp(&providers[index].name[strlen(providers[index].name) - strlen(" EAX3")], " EAX3") 
+			&& alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
+	{
+	
+		usingEAX = 1;
+		usingEAX3 = 1;
+		alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
+		EAX_SetAll(&FinishEAX3);
+
+		DEV("EAX3\n");
+	}
+	else if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
+	{
+	
+		if ( !strcmp(&providers[index].name[strlen(providers[index].name) - strlen(" EAX")], " EAX"))
+		{
+			usingEAX = 1;
+			DEV("EAX1\n");
+		}
+		else
+		{
+			_usingEFX = true;
+			DEV("EFX\n");
+		}
+		alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
+		EAX_SetAll(&EAX30_ORIGINAL_PRESETS[EAX_ENVIRONMENT_CAVE]);
+	}
+}
+
 static bool8
 set_new_provider(int index)
 {
@@ -290,33 +322,7 @@ set_new_provider(int index)
 		usingEAX3 = 0;
 		_usingEFX = false;
 		
-		if ( !strcmp(&providers[index].name[strlen(providers[index].name) - strlen(" EAX3")], " EAX3") 
-				&& alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
-		{
-			
-			usingEAX = 1;
-			usingEAX3 = 1;
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			EAX_SetAll(&FinishEAX3);
-
-			DEV("EAX3\n");
-		}
-		else if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
-		{
-			
-			if ( !strcmp(&providers[index].name[strlen(providers[index].name) - strlen(" EAX")], " EAX"))
-			{
-				usingEAX = 1;
-				DEV("EAX1\n");
-			}
-			else
-			{
-				_usingEFX = true;
-				DEV("EFX\n");
-			}
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			EAX_SetAll(&EAX30_ORIGINAL_PRESETS[EAX_ENVIRONMENT_CAVE]);
-		}
+		ChooseReverb(index);
 		
 		//SampleManager.SetSpeakerConfig(speaker_type);
 
