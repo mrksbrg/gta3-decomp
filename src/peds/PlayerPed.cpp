@@ -285,6 +285,17 @@ SetMoveAnimSpeeds(CAnimBlendAssociation *walkStart, CAnimBlendAssociation *walk,
 		sprint->speed = speed;
 }
 
+static void
+RestartMoveAnims(CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	if (curWalkAssoc)
+		curWalkAssoc->SetCurrentTime(0.0f);
+	if (curRunAssoc)
+		curRunAssoc->SetCurrentTime(0.0f);
+	if (curSprintAssoc)
+		curSprintAssoc->SetCurrentTime(0.0f);
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -296,12 +307,7 @@ CPlayerPed::SetRealMoveAnim(void)
 	CAnimBlendAssociation *curRunStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
 	CAnimBlendAssociation *curRunStopRAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
 	if (bResetWalkAnims) {
-		if (curWalkAssoc)
-			curWalkAssoc->SetCurrentTime(0.0f);
-		if (curRunAssoc)
-			curRunAssoc->SetCurrentTime(0.0f);
-		if (curSprintAssoc)
-			curSprintAssoc->SetCurrentTime(0.0f);
+		RestartMoveAnims(curWalkAssoc, curRunAssoc, curSprintAssoc);
 		bResetWalkAnims = false;
 	}
 
