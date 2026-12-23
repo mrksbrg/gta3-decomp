@@ -64,9 +64,16 @@ WillCower(CPed *ped)
 }
 
 static bool
+HasHandsUp(CPed *ped)
+{
+	return ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSUP ||
+	       ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSCOWER;
+}
+
+static bool
 HasReactedOrIsTooFar(CPed *ped, CPed *pedWithGun)
 {
-	return ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSUP || ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSCOWER ||
+	return HasHandsUp(ped) ||
 		(ped->GetPosition() - pedWithGun->GetPosition()).MagnitudeSqr2D() > 225.0f;
 }
 
