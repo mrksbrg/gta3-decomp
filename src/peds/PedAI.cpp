@@ -51,6 +51,13 @@ IsLeaderDrivingAway(CPed *ped)
 	return !ped->bInVehicle && ped->m_leader->bInVehicle && ped->m_leader->m_nPedState == PED_DRIVING;
 }
 
+static bool
+CanKeepObjective(CPed *ped)
+{
+	return ped->m_leader->m_objective == OBJECTIVE_NONE || (ped->m_leader->IsPlayer() && ped->m_leader->m_objective == OBJECTIVE_WAIT_ON_FOOT)
+		|| ped->m_objective == ped->m_leader->m_objective;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -108,8 +115,7 @@ CPed::UpdateFromLeader(void)
 				if (m_leader->m_pMyVehicle->m_nNumPassengers < m_leader->m_pMyVehicle->m_nNumMaxPassengers)
 					SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_leader->m_pMyVehicle);
 			}
-		} else if (m_leader->m_objective == OBJECTIVE_NONE || (m_leader->IsPlayer() && m_leader->m_objective == OBJECTIVE_WAIT_ON_FOOT)
-			|| m_objective == m_leader->m_objective) {
+		} else if (CanKeepObjective(this)) {
 
 			if (m_leader->m_nPedState == PED_ATTACK) {
 				CEntity *lookTargetOfLeader = m_leader->m_pLookTarget;
