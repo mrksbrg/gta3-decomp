@@ -98,6 +98,8 @@ class Compiler:
         banner = subprocess.run([self.exe], env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.version = re.search(rb"\d+\.\d+\.\d+(\.\d+)?", banner.stderr).group(0).decode()
         same = {f.upper().replace(top, "") for f in self.flags.values()}
+        usual = {f for rel, f in self.flags.items() if rel.endswith(".CPP")}
+        self.usual = usual.pop() if len(usual) == 1 else None
         self.hash = hashlib.sha256("\n".join(sorted(same)).encode()).hexdigest()[:12]
 
     def run(self, args, cwd):
@@ -106,10 +108,15 @@ class Compiler:
         if p.returncode:
             raise RuntimeError("the compiler failed: " + p.stdout.decode("mbcs", "replace")[-600:])
 
+    def compiles(self, rel):
+        """Is it a source file of the build? One that is newer than the last build counts too,
+        for example after a split, if all .cpp files have the same flags."""
+        return rel.upper() in self.flags or bool(self.usual) and rel.endswith(".cpp")
+
     def options(self, rel):
-        f = self.flags[rel.upper()]
+        f = self.flags.get(rel.upper(), self.usual)
         f = re.sub(r'/F[od]"[^"]*"', "", f)
-        f = re.sub(r"(^|\s)/(c|Zi|ZI|Z7|TP|nologo)(?=\s|$)", " ", f)
+        f = re.sub(r"(^|\s)/(c|Zi|ZI|Z7|TP|TC|nologo)(?=\s|$)", " ", f)
         return re.sub(r"\.\.\\VENDOR", lambda m: os.path.join(machine.REPO, "vendor"), f, flags=re.I)
 
 
@@ -122,6 +129,10 @@ PLACES = [(re.compile(rb"(\bre3_assert\(\s*(?:" + STRING + rb"\s*)+,\s*)" + STRI
           (re.compile(rb"(\bre3_trace\(\s*)" + STRING + rb"\s*,\s*\d+"), rb'\1"",0')]
 
 
+def language(rel):
+    return "/Tc" if rel.endswith(".c") else "/Tp"
+
+
 def preprocess(cc, root, rel, source=None):
     """The preprocessed text of root/rel; `source` is another file to read in its place."""
     os.makedirs(os.path.join(WORK, "tmp"), exist_ok=True)
@@ -131,7 +142,7 @@ def preprocess(cc, root, rel, source=None):
     out = os.path.join(WORK, "tmp", "%s_%d.i" % (tag, os.getpid()))
     # quotes look in the file's own folder first
     beside = '/I"%s" ' % os.path.dirname(path) if source else ""
-    cc.run('/P %s%s /Fi"%s" /Tp"%s"' % (beside, cc.options(rel), out, source or path), os.path.join(root, "build"))
+    cc.run('/P %s%s /Fi"%s" %s"%s"' % (beside, cc.options(rel), out, language(rel), source or path), os.path.join(root, "build"))
     with open(out, "rb") as f:
         text = f.read()
     os.remove(out)
@@ -150,10 +161,11 @@ def compile_text(cc, rel, text):
     """Canonical contents of the object file of a neutral text."""
     key = hashlib.sha1(b"\0".join([rel.encode(), cc.version.encode(), cc.options(rel).encode(), text])).hexdigest()
     base = os.path.join(WORK, "tmp", "%s_%d" % (key[:16], os.getpid()))
+    os.makedirs(os.path.dirname(base), exist_ok=True)
     with open(base + ".ii", "wb") as f:
         f.write(text)
     try:
-        cc.run('/c %s /Fo"%s.obj" /Tp"%s.ii"' % (cc.options(rel), base, base), WORK)
+        cc.run('/c %s /Fo"%s.obj" %s"%s.ii"' % (cc.options(rel), base, language(rel), base), WORK)
         with open(base + ".obj", "rb") as f:
             return contents(f.read())
     finally:
@@ -346,10 +358,15 @@ def snapshot(commit):
     if not os.path.isdir(root):
         data = subprocess.run(["git", "archive", "--format=tar", commit, "src"], cwd=machine.REPO, check=True,
                               stdout=subprocess.PIPE).stdout
-        shutil.rmtree(root + ".tmp", ignore_errors=True)
+        new = "%s.tmp%d" % (root, os.getpid())
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
-            t.extractall(root + ".tmp")
-        os.replace(root + ".tmp", root)
+            t.extractall(new)
+        try:
+            os.replace(new, root)
+        except OSError:  # another session on this folder was faster
+            shutil.rmtree(new, ignore_errors=True)
+            if not os.path.isdir(root):
+                raise
     os.utime(root)
     return root
 
@@ -387,13 +404,13 @@ def check(cc, files, base="HEAD", tip=None):
         if odd:
             raise Refused("%s:%d is outside functions and no plain declaration: %s" % ((f,) + odd))
     headers = [f for f in files if f.endswith(".h")]
-    units = [f for f in files if f.upper() in cc.flags]
+    units = [f for f in files if cc.compiles(f)]
     idle = [f for f in files if f not in units and f not in headers]
     if idle:
         raise Refused("not compiled in this build: " + ", ".join(idle))
     if headers:
         names = (guard.git("ls-files", "src") if tip is None else guard.git("ls-tree", "-r", "--name-only", tip, "src"))
-        units = [f for f in names.split() if f.upper() in cc.flags]
+        units = [f for f in names.split() if cc.compiles(f)]
     with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
         raw = {side: dict(zip(units, pool.map(lambda f, r=root: preprocess(cc, r, f), units)))
                for side, root in enumerate((old, new))}

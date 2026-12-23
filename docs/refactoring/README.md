@@ -27,6 +27,8 @@ version. All files were scored again
 
 `backlog.csv` lists the tasks, worst first within a phase. Its *owner* column says which
 lane may change a file. `python tools/refactoring/backlog.py status` measures progress.
+Files made by Recipe S need no row: `backlog.py` and `step.py` find them through
+`splits.csv` and give them the owner of the original (G005a, G005b, ...).
 
 ## Working in parallel
 
@@ -36,8 +38,8 @@ files, so lanes never edit the same code.
 
 | Computer | Lanes | Guard, score, build | Replay |
 | --- | --- | --- | --- |
-| Windows desktop | `win` (integrator) | yes (Direct3D 9) | yes |
-| Windows laptops | `lap1`, `lap2` | yes | yes, against a baseline built there |
+| Windows desktop | `win` (integrator) | yes (Direct3D 9) | yes, for all lanes |
+| Windows laptops | `lap1`, `lap2` | yes | no, commits say `Replay: pending` |
 | MacBook | `mac` | yes (OpenGL) | no, commits say `Replay: pending` |
 
 1. **A file has one owner**, the lane in `backlog.csv`; `step.py` refuses other files.
@@ -45,9 +47,12 @@ files, so lanes never edit the same code.
    on `campaign/win-01`, commit it alone, and let every lane pull before going on.
 2. **`campaign/win-01` is the shared branch and holds only replayed work.** Lane branches may
    be pushed with pending commits. One lane, the integrator, merges
-   the others. Pending commits are first checked on a computer that can replay:
-   `gate.py range campaign/win-01..<lane branch>`. On FAIL it names the first bad commit, which
-   its own lane fixes. UNPROTECTED commits are listed for the owner, not merged silently.
+   the others. Pending commits are first replayed by the desktop, all waiting lanes at once:
+   `gate.py combine <lane branch>...` merges them with this branch in a test folder, builds once
+   and plays every run. If that fails it replays each lane alone and names the first bad commit,
+   which its own lane fixes. The results are in `<lane>-results.md` and `replay-log/`, and
+   `gate.py pending` lists what still waits. A lane pushes every 30 to 50 commits, and at once
+   after a split or another sensitive step. A pull request's last commit gets a check of its own.
 3. **Few, large pull requests.** A lane works on one long-lived branch and pushes it
    regularly. It opens a pull request at roughly 200 to 300 commits, or when its files are
    finished; never one per file or function. Pull requests go to `campaign/win-01` on the
@@ -104,6 +109,7 @@ of its flags; every comparison, also a refused one, is a row in `identical-log/<
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |
+| `reach.py` | whether runs execute every line that a Recipe A or M step changes |
 | `backlog.py` | a task's smells and protection; progress; sharing out files |
 | `lane.py` | one more lane on this computer |
 | `test_tools.py` | tests of the above, without the game |

@@ -37,6 +37,41 @@ cBuoyancy::ProcessBuoyancy(CPhysical *phys, float buoyancy, CVector *point, CVec
 	return f != 0.0f;
 }
 
+static void
+ScaleBoatLength(cBuoyancy *buoyancy, CPhysical *phys)
+{
+	if(phys->GetModelIndex() == MI_PREDATOR){
+		buoyancy->m_dimMax.y *= 0.9f;
+		buoyancy->m_dimMin.y *= 0.9f;
+	}else if(phys->GetModelIndex() == MI_SPEEDER){
+		buoyancy->m_dimMax.y *= 1.1f;
+		buoyancy->m_dimMin.y *= 0.9f;
+	}else if(phys->GetModelIndex() == MI_REEFER){
+		buoyancy->m_dimMin.y *= 0.9f;
+	}else{
+		buoyancy->m_dimMax.y *= 0.9f;
+		buoyancy->m_dimMin.y *= 0.9f;
+	}
+}
+
+static void
+SetStepRatio(cBuoyancy *buoyancy)
+{
+	if(buoyancy->m_step.z > buoyancy->m_step.x && buoyancy->m_step.z > buoyancy->m_step.y){
+		buoyancy->m_stepRatio.x = buoyancy->m_step.x/buoyancy->m_step.z;
+		buoyancy->m_stepRatio.y = buoyancy->m_step.y/buoyancy->m_step.z;
+		buoyancy->m_stepRatio.z = 1.0f;
+	}else if(buoyancy->m_step.y > buoyancy->m_step.x && buoyancy->m_step.y > buoyancy->m_step.z){
+		buoyancy->m_stepRatio.x = buoyancy->m_step.x/buoyancy->m_step.y;
+		buoyancy->m_stepRatio.y = 1.0f;
+		buoyancy->m_stepRatio.z = buoyancy->m_step.z/buoyancy->m_step.y;
+	}else{
+		buoyancy->m_stepRatio.x = 1.0f;
+		buoyancy->m_stepRatio.y = buoyancy->m_step.y/buoyancy->m_step.x;
+		buoyancy->m_stepRatio.z = buoyancy->m_step.z/buoyancy->m_step.x;
+	}
+}
+
 void
 cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 {
@@ -47,36 +82,12 @@ cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 	m_dimMin = colModel->boundingBox.min;
 	m_dimMax = colModel->boundingBox.max;
 
-	if(m_isBoat){
-		if(phys->GetModelIndex() == MI_PREDATOR){
-			m_dimMax.y *= 0.9f;
-			m_dimMin.y *= 0.9f;
-		}else if(phys->GetModelIndex() == MI_SPEEDER){
-			m_dimMax.y *= 1.1f;
-			m_dimMin.y *= 0.9f;
-		}else if(phys->GetModelIndex() == MI_REEFER){
-			m_dimMin.y *= 0.9f;
-		}else{
-			m_dimMax.y *= 0.9f;
-			m_dimMin.y *= 0.9f;
-		}
-	}
+	if(m_isBoat)
+		ScaleBoatLength(this, phys);
 
 	m_step = (m_dimMax - m_dimMin)/m_numSteps;
 
-	if(m_step.z > m_step.x && m_step.z > m_step.y){
-		m_stepRatio.x = m_step.x/m_step.z;
-		m_stepRatio.y = m_step.y/m_step.z;
-		m_stepRatio.z = 1.0f;
-	}else if(m_step.y > m_step.x && m_step.y > m_step.z){
-		m_stepRatio.x = m_step.x/m_step.y;
-		m_stepRatio.y = 1.0f;
-		m_stepRatio.z = m_step.z/m_step.y;
-	}else{
-		m_stepRatio.x = 1.0f;
-		m_stepRatio.y = m_step.y/m_step.x;
-		m_stepRatio.z = m_step.z/m_step.x;
-	}
+	SetStepRatio(this);
 
 	m_haveVolume = false;
 	m_numPartialVolumes = 1.0f;

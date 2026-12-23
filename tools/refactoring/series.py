@@ -156,7 +156,7 @@ def score_of(file):
     from score import Scorer
     s = Scorer()
     try:
-        score = s.score_path(os.path.join(machine.REPO, file))
+        score = s.score_file(file)
         if score is None:
             raise SystemExit("%s has no functions to score" % file)
         return score
@@ -199,6 +199,10 @@ def main():
         raise SystemExit("no open series")
     row = do_close(score_of(row["file"]))
     print("%(id)s %(result)s: %(steps)s steps, %(start_score)s -> %(end_score)s" % row)
+    import gate
+    waiting = set(gate.pending("HEAD")) & set(steps(row))
+    if waiting:
+        print("%d of its steps still wait for their replay (gate.py pending)" % len(waiting))
     return 0 if row["result"] == "kept" else 1
 
 
