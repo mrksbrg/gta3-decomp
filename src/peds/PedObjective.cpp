@@ -702,6 +702,13 @@ IsLeaderMoving(CPed *ped)
 		&& ped->m_leader->m_nMoveState != PEDMOVE_NONE;
 }
 
+static bool
+MustLeaveCarToWalk(CPed *ped)
+{
+	return (ped->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || ped->m_objective == OBJECTIVE_RUN_TO_AREA)
+		&& ped->InVehicle();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1585,8 +1592,7 @@ CPed::ProcessObjective(void)
 			case OBJECTIVE_GOTO_AREA_ON_FOOT:
 			case OBJECTIVE_RUN_TO_AREA:
 			{
-				if ((m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || m_objective == OBJECTIVE_RUN_TO_AREA)
-					&& InVehicle()) {
+				if (MustLeaveCarToWalk(this)) {
 					SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
 				} else {
 					distWithTarget = m_nextRoutePointPos - GetPosition();
