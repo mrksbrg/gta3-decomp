@@ -89,6 +89,14 @@ UpdateRoadHeightFix(float TargetZOffSet, float &RoadHeightFix, float &RoadHeight
 		WellBufferMe(TargetZOffSet, &RoadHeightFix, &RoadHeightFixSpeed, 0.27f, 0.1f, false);
 }
 
+static void
+LimitRoadHeightFix(const CColPoint &colpoint, float &RoadHeightFix)
+{
+	if(IsOffRoadSurface(colpoint) &&
+	   RoadHeightFix > 1.4f)
+		RoadHeightFix = 1.4f;
+}
+
 void
 CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 {
@@ -154,9 +162,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 
 	UpdateRoadHeightFix(TargetZOffSet, RoadHeightFix, RoadHeightFixSpeed);
 
-	if(IsOffRoadSurface(colpoint) &&
-	   RoadHeightFix > 1.4f)
-		RoadHeightFix = 1.4f;
+	LimitRoadHeightFix(colpoint, RoadHeightFix);
 
 	Source.z += RoadHeightFix;
 }
