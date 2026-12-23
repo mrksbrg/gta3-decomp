@@ -185,6 +185,12 @@ IsPedToManage(CPed *ped)
 	return ped && !ped->IsPlayer() && ped->CanBeDeleted() && !ped->bInVehicle;
 }
 
+static bool
+IsTooFarAway(float dist, CPed *ped)
+{
+	return !ped->bCullExtraFarAway && CPopulation::PedCreationDistMultiplier() * PED_REMOVE_DIST * TheCamera.GenerationDistMultiplier < dist;
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -231,7 +237,7 @@ CPopulation::ManagePopulation(void)
 
 			bool pedIsFarAway = false;
 			if (PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
-				|| (!ped->bCullExtraFarAway && PedCreationDistMultiplier() * PED_REMOVE_DIST * TheCamera.GenerationDistMultiplier < dist)
+				|| IsTooFarAway(dist, ped)
 #ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
 				|| (PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT < dist
 				&& !ped->GetIsOnScreen()
