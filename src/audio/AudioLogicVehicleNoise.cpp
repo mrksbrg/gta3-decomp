@@ -323,6 +323,32 @@ IsRearWheel(uint8 i)
 	return i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT;
 }
 
+static void
+SetSkidSampleForSurface(cAudioManager *audio, uint8 surface, float skidVal, uint8 &Vol)
+{
+	switch (surface) {
+	case SURFACE_GRASS:
+	case SURFACE_HEDGE:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_RAIN;
+		Vol >>= 2;
+		audio->m_sQueueSample.m_nFrequency = 13000 * skidVal + 35000;
+		audio->m_sQueueSample.m_nVolume >>= 2;
+		break;
+	case SURFACE_GRAVEL:
+	case SURFACE_MUD_DRY:
+	case SURFACE_SAND:
+	case SURFACE_WATER:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
+		audio->m_sQueueSample.m_nFrequency = 6000 * skidVal + 10000;
+		break;
+
+	default:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_SKID;
+		audio->m_sQueueSample.m_nFrequency = 5000 * skidVal + 11000;
+		break;
+	}
+}
+
 bool8
 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 {
@@ -373,29 +399,9 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 	m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_SKIDDING_MAX_DIST, m_sQueueSample.m_fDistance);
 	if (m_sQueueSample.m_nVolume > 0) {
 		m_sQueueSample.m_nCounter = 3;
-		switch (params.m_pVehicle->m_nSurfaceTouched) {
-		case SURFACE_GRASS:
-		case SURFACE_HEDGE:
-			m_sQueueSample.m_nSampleIndex = SFX_RAIN;
-			Vol >>= 2;
-			m_sQueueSample.m_nFrequency = 13000 * skidVal + 35000;
-			m_sQueueSample.m_nVolume >>= 2;
-			if (m_sQueueSample.m_nVolume == 0)
-				return TRUE;
-			break;
-		case SURFACE_GRAVEL:
-		case SURFACE_MUD_DRY:
-		case SURFACE_SAND:
-		case SURFACE_WATER:
-			m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
-			m_sQueueSample.m_nFrequency = 6000 * skidVal + 10000;
-			break;
-
-		default:
-			m_sQueueSample.m_nSampleIndex = SFX_SKID;
-			m_sQueueSample.m_nFrequency = 5000 * skidVal + 11000;
-			break;
-		}
+		SetSkidSampleForSurface(this, params.m_pVehicle->m_nSurfaceTouched, skidVal, Vol);
+		if (m_sQueueSample.m_nVolume == 0)
+			return TRUE;
 
 		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 		m_sQueueSample.m_bIs2D = FALSE;
