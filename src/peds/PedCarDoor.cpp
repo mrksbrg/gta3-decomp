@@ -102,6 +102,20 @@ ShouldSinkSmoothly(CPed *ped, CVector &neededPos, float currentZ, int vehAnim)
 	return neededPos.z < currentZ && ped->m_pVehicleAnim && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS;
 }
 
+static bool
+IsPlayingSitAnim(CPed *ped)
+{
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT))
+		return true;
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_LO))
+		return true;
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_P))
+		return true;
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_P_LO))
+		return true;
+	return false;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -116,19 +130,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		return;
 
 	if (!bChangedSeat && phase != LINE_UP_TO_CAR_2) {
-		if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SIT)) {
-			SetPedPositionInCar();
-			return;
-		}
-		if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SIT_LO)) {
-			SetPedPositionInCar();
-			return;
-		}
-		if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SIT_P)) {
-			SetPedPositionInCar();
-			return;
-		}
-		if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SIT_P_LO)) {
+		if (IsPlayingSitAnim(this)) {
 			SetPedPositionInCar();
 			return;
 		}
