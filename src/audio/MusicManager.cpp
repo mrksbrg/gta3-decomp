@@ -434,6 +434,14 @@ StartRadioInCar(cMusicManager *manager)
 	}
 }
 
+static bool
+IsAnnouncementServiced(cMusicManager *manager)
+{
+	return manager->m_nAnnouncement < TOTAL_STREAMED_SOUNDS
+		&& (manager->m_nNextTrack < RADIO_OFF || manager->m_bAnnouncementInProgress)
+		&& manager->ServiceAnnouncement();
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -488,9 +496,7 @@ cMusicManager::ServiceGameMode()
 	}
 
 	if (m_bPreviousPlayerInCar) {
-		if (m_nAnnouncement < TOTAL_STREAMED_SOUNDS
-			&& (m_nNextTrack < RADIO_OFF || m_bAnnouncementInProgress)
-			&& ServiceAnnouncement())
+		if (IsAnnouncementServiced(this))
 		{
 			if (m_bAnnouncementInProgress) {
 				m_bSetNextStation = FALSE;
