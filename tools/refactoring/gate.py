@@ -3,7 +3,7 @@
 
     python tools/refactoring/gate.py init                    # once: store the baseline build
     python tools/refactoring/gate.py step                    # working tree vs the baseline
-    python tools/refactoring/gate.py range BASE..TIP         # commits made without a replay (the Mac's)
+    python tools/refactoring/gate.py range BASE..TIP         # commits made without a replay (on a lane that cannot replay)
     python tools/refactoring/gate.py plan src/renderer/Sprite.cpp   # which runs, without playing
 
 Every check compares with ONE fixed baseline, the build of the campaign's first commit, so
@@ -44,6 +44,7 @@ import machine  # noqa: E402
 FRAMES = 3000
 BASE_DIR = os.path.join(machine.STATE, "baseline")
 BASE_EXE = os.path.join(BASE_DIR, "re3_baseline.exe")
+BASE_COMMIT = os.path.join(machine.REPO, "docs", "refactoring", "BASE")
 LOG = os.path.join(machine.REPO, "docs", "refactoring", "replay-log.csv")
 # must be set before the process starts: no sound device (see replay_harness/compare.py)
 GAME_ENV = dict(os.environ, ALSOFT_DRIVERS="null")
@@ -262,13 +263,7 @@ def range_check(spec, worktree):
     for c in commits:
         if not plan(changed(c + "^", c), cov)[0]:
             print("  UNPROTECTED " + guard.git("log", "-1", "--format=%h %s", c).strip())
-    if not os.path.exists(worktree):
-        subprocess.run(["git", "worktree", "add", "--detach", worktree, tip], cwd=machine.REPO, check=True,
-                       stdout=subprocess.DEVNULL)
-    if not os.path.isdir(os.path.join(worktree, "vendor", "librw", "src")):
-        shutil.rmtree(os.path.join(worktree, "vendor"), ignore_errors=True)
-        shutil.copytree(os.path.join(machine.REPO, "vendor"), os.path.join(worktree, "vendor"),
-                        ignore=shutil.ignore_patterns(".git"))
+    prepare_worktree(worktree, tip)
 
     def test(commit, which):
         subprocess.run(["git", "checkout", "--detach", "--quiet", commit], cwd=worktree, check=True)
@@ -300,24 +295,43 @@ def log(base, tip, commits, runs, result):
     new = not os.path.exists(LOG)
     with open(LOG, "a", newline="\n") as f:
         if new:
-            f.write("date,machine,base,tip,commits,runs,result\n")
+            f.write("date,lane,base,tip,commits,runs,result\n")
         full = [(guard.git("rev-parse", "--short=10", r) or r).strip() for r in (base, tip)]
-        f.write("%s,%s,%s,%s,%d,%d,%s\n" % (datetime.date.today(), machine.NAME, full[0], full[1], commits, runs,
+        f.write("%s,%s,%s,%s,%d,%d,%s\n" % (datetime.date.today(), machine.LANE, full[0], full[1], commits, runs,
                                             result.replace(",", ";")))
 
 
-def init():
-    if guard.changed_files("HEAD"):
-        raise RuntimeError("src/ has uncommitted changes; the baseline must be a commit")
+def copy_vendor(worktree):
+    """The submodules, copied instead of cloned again."""
+    if not os.path.isdir(os.path.join(worktree, "vendor", "librw", "src")):
+        shutil.rmtree(os.path.join(worktree, "vendor"), ignore_errors=True)
+        shutil.copytree(os.path.join(machine.REPO, "vendor"), os.path.join(worktree, "vendor"),
+                        ignore=shutil.ignore_patterns(".git"))
+
+
+def prepare_worktree(worktree, commit):
+    if not os.path.exists(worktree):
+        subprocess.run(["git", "worktree", "add", "--detach", worktree, commit], cwd=machine.REPO, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    copy_vendor(worktree)
+    subprocess.run(["git", "checkout", "--detach", "--quiet", commit], cwd=worktree, check=True)
+
+
+def init(worktree):
+    """Builds the campaign's base commit, whatever is checked out here, so that a machine
+    joining later gets the same baseline as the others."""
     if os.path.exists(BASE_EXE):
         raise RuntimeError("a baseline exists already: %s. It stays fixed for the whole campaign." % BASE_EXE)
-    ok, errors, _ = machine.build(regenerate=True)
+    with open(BASE_COMMIT) as f:
+        commit = f.read().split()[0]
+    prepare_worktree(worktree, commit)
+    ok, errors, _ = machine.build(worktree, regenerate=True)
     if not ok:
         raise RuntimeError("build failed: %s" % errors[:3])
     os.makedirs(BASE_DIR, exist_ok=True)
-    shutil.copyfile(os.path.join(machine.REPO, machine.EXE), BASE_EXE)
-    info = {"commit": guard.git("rev-parse", "HEAD").strip(), "src_tree": guard.git("rev-parse", "HEAD:src").strip(),
-            "date": str(datetime.date.today())}
+    shutil.copyfile(os.path.join(worktree, machine.EXE), BASE_EXE)
+    info = {"commit": guard.git("rev-parse", commit).strip(), "date": str(datetime.date.today()),
+            "src_tree": guard.git("rev-parse", commit + ":src").strip()}
     with open(os.path.join(BASE_DIR, "baseline.json"), "w") as f:
         json.dump(info, f, indent=1)
     print("baseline: %(commit)s, src tree %(src_tree)s" % info)
@@ -326,7 +340,8 @@ def init():
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd")
-    sub.add_parser("init")
+    n = sub.add_parser("init")
+    n.add_argument("--worktree", default=machine.REPO + "-verify-range")
     s = sub.add_parser("step")
     s.add_argument("--base", default="HEAD")
     s.add_argument("--max-runs", type=int, default=8)
@@ -338,7 +353,7 @@ def main():
     a = p.parse_args()
     try:
         if a.cmd == "init":
-            init()
+            init(a.worktree)
         elif a.cmd == "step":
             ok, errors, _ = machine.build()
             if not ok:

@@ -1,7 +1,9 @@
-"""What differs between the campaign's machines: paths, the build command, who may replay.
+"""What differs between the campaign's working copies: lane, paths, build command, replay.
 
-Defaults suit the Windows desktop and the MacBook. To override one, put it in
-build/refactoring-machine.json (git-ignored), e.g. {"game_dir": "D:/gta3", "jobs": 6}.
+A lane is one working copy with one session in it. A computer may have several (git
+worktrees). Settings go in build/refactoring-machine.json of that copy (git-ignored), e.g.
+{"lane": "lap1", "game_dir": "D:/gta3", "jobs": 6, "parallel_games": 2}. Without one, the
+lane is "win" or "mac".
 """
 
 import glob
@@ -15,7 +17,7 @@ import sys
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 WINDOWS = sys.platform == "win32"
 MAC = sys.platform == "darwin"
-NAME = "win" if WINDOWS else "mac" if MAC else "linux"
+PLATFORM = "win" if WINDOWS else "mac" if MAC else "linux"
 CS_MCP_VERSION = "1.5.24"  # every score of the campaign comes from this version
 
 _file = os.path.join(REPO, "build", "refactoring-machine.json")
@@ -26,6 +28,7 @@ def setting(name, default):
     return _cfg.get(name, default)
 
 
+LANE = setting("lane", PLATFORM)
 GAME_DIR = setting("game_dir", "F:/gta3" if WINDOWS else os.path.expanduser("~/gta3"))
 STATE = setting("state_dir", os.path.join(GAME_DIR, "harness_refactoring").replace("\\", "/"))
 GAMES = setting("parallel_games", 4)  # four at once is what the mutation runs used

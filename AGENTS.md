@@ -13,8 +13,7 @@ A task is one file, e.g. `G004`. In this order:
 
 1. Read [`docs/refactoring/PLAYBOOK.md`](docs/refactoring/PLAYBOOK.md): the only changes
    you may make.
-2. `git pull`, and be on your machine's work branch (`campaign/win-<nn>` or
-   `campaign/mac-<nn>`), never on `master` or `refactoring/campaign`.
+2. `git pull`, and be on your lane's branch (`campaign/<lane>-<nn>`), never on `master` or `refactoring/campaign`.
 3. `python tools/refactoring/backlog.py show G004`: the file's smells, worst function
    first, and how much of each function the replay executes.
 4. Take one function and one recipe, make the change, reread the diff, then run
@@ -22,13 +21,14 @@ A task is one file, e.g. `G004`. In this order:
 5. Repeat until the file is at 10.00 or no recipe applies.
 
 The target is 10.00. If a file stops short of it, say which smell remains and why no
-recipe removes it: that is how the playbook grows.
+recipe removes it: that is how the playbook grows. New recipes start as a proposal
+(`docs/refactoring/README.md`, *Working in parallel*).
 
 ## Rules
 
 - One recipe, one function, one commit, always through `step.py`. Never commit around a
   failed check, edit a check to pass, or use `git stash` (worktrees share it).
-- Change only files your machine owns in `docs/refactoring/backlog.csv`.
+- Change only files your lane owns in `docs/refactoring/backlog.csv`.
 - Do not read the playbooks of the 3SX, ImageMagick or Jellyfin campaigns.
 - Follow `CODING_STYLE.md` and the style of the file: tabs, return type on its own line.
 - Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/harness.*`) alone.

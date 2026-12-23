@@ -2,11 +2,12 @@
 """The campaign's task list: one task per file below Code Health 10.
 
     python tools/refactoring/backlog.py show G004      # smells and replay protection, as of now
-    python tools/refactoring/backlog.py status         # progress per phase and machine
+    python tools/refactoring/backlog.py status         # progress per phase and lane
+    python tools/refactoring/backlog.py deal win win2 lap1 mac   # share out the open files
     python tools/refactoring/backlog.py create         # founding only: writes backlog.csv
 
 backlog.csv holds only what does not change while working (task, owner, phase, baseline),
-so two machines never edit the same line. The current score is always measured.
+so two lanes never edit the same line. The current score is always measured.
 """
 
 import argparse
@@ -69,6 +70,31 @@ def load():
         return list(csv.DictReader(f))
 
 
+def deal(lanes, phases):
+    """Gives every lane about the same number of lines, in each phase, so that all lanes can
+    work on the same phase at once. A file with commits since the base keeps its owner.
+    Lanes named mac* get what only the Mac compiles, the others what only Windows does."""
+    import guard
+    with open(os.path.join(os.path.dirname(CSV), "BASE")) as f:
+        base = f.read().split()[0]
+    begun = set((guard.git("diff", "--name-only", base, "HEAD", "--", "src") or "").split())
+    rows, load_of = load(), collections.Counter()
+    for ph in phases:
+        for t in sorted((r for r in rows if r["phase"] == ph and r["owner"] != "none"), key=lambda r: -int(r["loc"])):
+            able = [l for l in lanes if not (t["file"] in MAC_ONLY and not l.startswith("mac"))
+                    and not (t["file"] in WIN_ONLY and l.startswith("mac"))]
+            if t["file"] not in begun and able:
+                t["owner"] = min(able, key=lambda l: (load_of[(ph, l)], load_of[l], lanes.index(l)))
+            load_of[(ph, t["owner"])] += int(t["loc"])
+            load_of[t["owner"]] += int(t["loc"])
+    with open(CSV, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, FIELDS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    for l in lanes:
+        print("%-6s %6d lines  %s" % (l, load_of[l], "  ".join("phase %s: %d" % (p, load_of[(p, l)]) for p in phases)))
+
+
 def show(key):
     import covmap
     from score import Scorer, fmt
@@ -84,11 +110,10 @@ def show(key):
     fns = collections.defaultdict(list)
     for smell, fn, details, line in smells:
         fns[fn.split(":%d" % line)[0]].append("%s (%s)" % (smell, details) if details else smell)
-    have = os.path.exists(covmap.MAP)
-    cov = covmap.load() if have else None
+    cov = covmap.load()
     for fn, what in sorted(fns.items(), key=lambda x: -len(x[1])):
         prot = ""
-        if have and fn != "(file)":
+        if fn != "(file)":
             _, hit, total = covmap.pick_runs(covmap.entries(cov, t["file"], {fn}).values())
             prot = "  [replay %d/%d regions]" % (hit, total) if total else "  [not in the coverage map]"
         count = collections.Counter(what)
@@ -118,10 +143,16 @@ def status():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["show", "status", "create"])
-    p.add_argument("key", nargs="?")
+    p.add_argument("cmd", choices=["show", "status", "create", "deal"])
+    p.add_argument("key", nargs="*", help="show: a task or file; deal: the lanes")
+    p.add_argument("--phases", default="2345", help="deal: phases to share out")
     a = p.parse_args()
-    create() if a.cmd == "create" else status() if a.cmd == "status" else show(a.key or "")
+    if a.cmd == "show":
+        show(a.key[0] if a.key else "")
+    elif a.cmd == "deal":
+        deal(a.key, a.phases)
+    else:
+        {"create": create, "status": status}[a.cmd]()
 
 
 if __name__ == "__main__":

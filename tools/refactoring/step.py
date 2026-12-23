@@ -6,7 +6,7 @@
 
 Checks the uncommitted changes under src/, cheapest first, and stops at the first failure:
 
-  1. scope    the recipe is in the playbook, the files are this machine's, and for
+  1. scope    the recipe is in the playbook, the files are this lane's, and for
               one-function recipes no other existing function changed
   2. guard    no literal, operator or #if line removed (guard.py)
   3. score    the file's Code Health went up (score.py)
@@ -38,7 +38,7 @@ import machine  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
 
 DOCS = os.path.join(machine.REPO, "docs", "refactoring")
-WARNINGS = os.path.join(DOCS, "warnings-%s.txt" % machine.NAME)
+WARNINGS = os.path.join(DOCS, "warnings-%s.txt" % machine.PLATFORM)
 MANY_FUNCTIONS = {"D", "S"}  # founding recipes that touch several functions by nature
 COAUTHOR = os.environ.get("GTA3_COAUTHOR", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
 
@@ -58,9 +58,9 @@ def check_scope(recipe, function, files):
     if recipe not in known:
         return "recipe %s is not in PLAYBOOK.md (%s)" % (recipe, ", ".join(sorted(known)))
     own = owners()
-    foreign = [f for f in files if own.get(f, machine.NAME) != machine.NAME]
+    foreign = [f for f in files if own.get(f, machine.LANE) != machine.LANE]
     if foreign:
-        return "not this machine's files (backlog.csv): " + ", ".join("%s is %s's" % (f, own[f]) for f in foreign)
+        return "not lane %s's files (backlog.csv): " % machine.LANE + ", ".join("%s is %s's" % (f, own[f]) for f in foreign)
     if recipe in MANY_FUNCTIONS:
         return None
     touched = set()
@@ -156,8 +156,8 @@ def main():
 
     if a.commit:
         stem = os.path.splitext(os.path.basename(next((f for f in files if f in scores and scores[f][0]), files[0])))[0]
-        body = "refactor(%s): simplify %s\n\n%sRecipe: %s\nCode-Health: %s\nReplay: %s\nMachine: %s\n%s\n" % (
-            stem, a.function, a.note + "\n\n" if a.note else "", a.recipe, text, replay, machine.NAME, COAUTHOR)
+        body = "refactor(%s): simplify %s\n\n%sRecipe: %s\nCode-Health: %s\nReplay: %s\nLane: %s\n%s\n" % (
+            stem, a.function, a.note + "\n\n" if a.note else "", a.recipe, text, replay, machine.LANE, COAUTHOR)
         subprocess.run(["git", "add", "--"] + files, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())

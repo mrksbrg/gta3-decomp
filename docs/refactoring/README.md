@@ -22,39 +22,48 @@ cs-mcp **1.5.24**; the tools refuse another version.
 | - | 8 | Compiled by no configuration we can build (PS2, RenderWare): left out |
 
 `backlog.csv` lists the tasks, worst first within a phase. Its *owner* column says which
-machine may change a file. `python tools/refactoring/backlog.py status` measures progress.
+lane may change a file. `python tools/refactoring/backlog.py status` measures progress.
 
-## Two machines
+## Working in parallel
 
-| | Windows desktop (`win`) | MacBook (`mac`) |
-| --- | --- | --- |
-| Compiles | Direct3D 9 + OpenAL, and the Vanilla configuration | OpenGL + GLFW + OpenAL |
-| Guard, score, build | yes | yes |
-| Replay | yes | no, commits say `Replay: pending` |
-| Work branches | `campaign/win-<nn>` | `campaign/mac-<nn>` |
+A **lane** is one working copy with one session in it, on its own branch
+`campaign/<lane>-<nn>`. A computer can hold several (`lane.py`); each lane has its own
+files, so lanes never edit the same code.
 
-Rules that keep them apart:
+| Computer | Lanes | Guard, score, build | Replay |
+| --- | --- | --- | --- |
+| Windows desktop | `win`, `win2`, ... | yes (Direct3D 9) | yes |
+| Windows laptops | `lap1`, `lap2`, ... | yes | yes, against a baseline built there |
+| MacBook | `mac` | yes (OpenGL) | no, commits say `Replay: pending` |
 
-1. **A file has one owner.** `step.py` refuses the other machine's files. To move a file,
-   change its row on `refactoring/campaign`, in its own commit, and pull on both sides.
-2. **`refactoring/campaign` holds only replayed work.** Windows checks a Mac branch with
-   `python tools/refactoring/gate.py range origin/refactoring/campaign..origin/campaign/mac-<nn>`
-   and merges it only on PASS. On FAIL it names the first bad commit; the Mac fixes that.
-   UNPROTECTED commits in a range are listed for the owner, not merged silently.
+1. **A file has one owner**, the lane in `backlog.csv`; `step.py` refuses other files.
+   `backlog.py deal win lap1 lap2 mac` shares out the files nobody has started. Deal only
+   on `refactoring/campaign`, commit it alone, and let every lane pull before going on.
+2. **`refactoring/campaign` holds only replayed work.** One lane, the integrator, merges
+   the others. Pending commits are first checked on a computer that can replay:
+   `gate.py range <campaign>..<lane branch>`. On FAIL it names the first bad commit, which
+   its own lane fixes. UNPROTECTED commits are listed for the owner, not merged silently.
 3. **Merge with merge commits**, never squash: the single steps are the study's data.
-4. **Shared headers** belong to the owner of the `.cpp` with the same name. A step that
-   needs the other machine's header waits, and is reported.
-5. **The playbook is shared.** Pull before adding a recipe and push soon after. If both
-   sides added a row, keep both; if both took the same ID, the later one gets a new one.
-6. **Start and end of a session:** pull `refactoring/campaign` into the work branch at the
-   start, push the work branch at the end. Never leave unpushed commits on a machine you
-   walk away from.
+4. **A shared header** belongs to the owner of the `.cpp` with the same name. A step that
+   needs another lane's header waits, and is reported.
+5. **Recipes are proposed by lanes and admitted by the integrator.** A lane writes
+   `docs/refactoring/proposals/<lane>-<nn>-<name>.md` with the evidence the playbook asks
+   for, commits it, and may go on with other functions. The integrator admits it to the
+   playbook, merges it with an equivalent one, or declines it, and says so in *Catalogue
+   changes*. Lanes do not read each other's open proposals: two lanes finding the same
+   recipe independently is a result.
+6. **Every session** pulls `refactoring/campaign` at the start and pushes its branch at the
+   end. No unpushed commits on a computer you walk away from.
+7. **Replays compare builds on one computer only.** Every computer builds the commit in
+   `BASE` itself (`gate.py init`) and records its own traces.
 
-Setting up the Mac: [MAC-SETUP.md](MAC-SETUP.md).
+The pilot (phase 1) runs in one lane. Parallel lanes start after it.
+
+Setting up: [MAC-SETUP.md](MAC-SETUP.md), [WINDOWS-SETUP.md](WINDOWS-SETUP.md).
 
 ## Data for the paper
 
-Every step is one commit with trailers (`Recipe`, `Code-Health`, `Replay`, `Machine`), so
+Every step is one commit with trailers (`Recipe`, `Code-Health`, `Replay`, `Lane`), so
 the campaign can be analysed from `git log`. *Catalogue changes* in the playbook records
 the recipes' evolution, and `replay-log.csv` the range checks.
 
@@ -67,5 +76,6 @@ the recipes' evolution, and `replay-log.csv` the range checks.
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |
-| `backlog.py` | a task's smells and protection; progress |
+| `backlog.py` | a task's smells and protection; progress; sharing out files |
+| `lane.py` | one more lane on this computer |
 | `test_tools.py` | tests of the above, without the game |

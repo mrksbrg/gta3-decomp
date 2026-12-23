@@ -14,6 +14,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import backlog  # noqa: E402
 import covmap  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
@@ -131,6 +132,34 @@ class PickRuns(unittest.TestCase):
         self.assertEqual(covmap.short_name("??1CSprite2d@@QEAA@XZ"), "CSprite2d::~CSprite2d")
 
 
+class Deal(unittest.TestCase):
+    def test_deal(self):
+        import io
+        import contextlib
+        old = backlog.CSV
+        tmp = tempfile.mkdtemp(prefix="gta3deal_")
+        try:
+            shutil.copy(old, os.path.join(tmp, "backlog.csv"))
+            shutil.copy(os.path.join(os.path.dirname(old), "BASE"), tmp)
+            backlog.CSV = os.path.join(tmp, "backlog.csv")
+            before = backlog.load()
+            with contextlib.redirect_stdout(io.StringIO()):
+                backlog.deal(["win", "win2", "lap1", "mac"], "2345")
+            after = backlog.load()
+            self.assertEqual([r["file"] for r in before], [r["file"] for r in after])
+            own = {r["file"]: r["owner"] for r in after}
+            self.assertEqual(own["src/skel/glfw/glfw.cpp"], "mac")
+            self.assertNotEqual(own["src/skel/win/win.cpp"], "mac")
+            self.assertEqual(own["src/core/skyfs.c"], "none")
+            self.assertEqual(own["src/renderer/Sprite.cpp"], "win")  # phase 1 was not dealt
+            lines = {l: sum(int(r["loc"]) for r in after if r["owner"] == l and r["phase"] == "2")
+                     for l in ("win", "win2", "lap1", "mac")}
+            self.assertLess(max(lines.values()) - min(lines.values()), 2000)
+        finally:
+            backlog.CSV = old
+            shutil.rmtree(tmp)
+
+
 class Plan(unittest.TestCase):
     COV = {"runs": {"s1_seed1": "newgame", "s2_seed1": "menu"}, "files": {
         "src/a.cpp": {"CFoo::Tick@5": {"regions": 2, "runs": {"s1_seed1": "3"}},
@@ -158,7 +187,10 @@ class Plan(unittest.TestCase):
         self.assertEqual(gate.plan({"src/a_tick.cpp": (["Bump"], False)}, self.COV)[0], ["s1_seed1"])
 
 
-@unittest.skipUnless(machine.WINDOWS, "the gate plays on Windows only")
+GCC = r"C:\msys64\mingw64\bin\gcc.exe"
+
+
+@unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")
 class Gate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -167,7 +199,7 @@ class Gate(unittest.TestCase):
             f.write(STUB)
         env = dict(os.environ, PATH=r"C:\msys64\mingw64\bin;" + os.environ["PATH"])
         for name, bug, crash in (("good", 0, 0), ("bad", 1, 0), ("crash", 0, 1)):
-            subprocess.run([r"C:\msys64\mingw64\bin\gcc.exe", "-w", "-static", "-DBUG=%d" % bug, "-DCRASH=%d" % crash,
+            subprocess.run([GCC, "-w", "-static", "-DBUG=%d" % bug, "-DCRASH=%d" % crash,
                             os.path.join(cls.tmp, "stub.c"), "-o", os.path.join(cls.tmp, name + ".exe")], check=True, env=env)
 
     @classmethod

@@ -14,6 +14,7 @@ in it, and gate.py then goes by the function they came from.
 import argparse
 import collections
 import concurrent.futures
+import gzip
 import json
 import os
 import re
@@ -22,9 +23,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import machine  # noqa: E402
+
 LLVM = r"C:\msys64\mingw64\bin"
-STATE = os.environ.get("GTA3_REFACTORING_STATE", "F:/gta3/harness_refactoring")
-MAP = os.path.join(STATE, "covmap.json")
+STATE = machine.STATE
+MAP = os.path.join(REPO, "docs", "refactoring", "covmap.json.gz")  # shared by all lanes
 
 
 def short_name(mangled):
@@ -91,15 +95,16 @@ def build(cov_dir, exe, workers):
                 if mask != "0":
                     e["runs"][key] = mask
     runs = {k: scenarios[int(re.match(r"s(\d+)", k).group(1)) - 1] for k in jobs}
-    with open(MAP, "w") as fh:
-        json.dump({"cov_dir": cov_dir, "runs": runs, "files": files}, fh)
+    data = json.dumps({"runs": runs, "files": files}, sort_keys=True, separators=(",", ":")).encode()
+    with open(MAP, "wb") as fh:
+        fh.write(gzip.compress(data, 9))
     n = sum(len(f) for f in files.values())
     hit = sum(1 for f in files.values() for e in f.values() if e["runs"])
     print("%d runs, %d files, %d functions, %d executed by at least one run -> %s" % (len(runs), len(files), n, hit, MAP))
 
 
 def load():
-    with open(MAP) as fh:
+    with gzip.open(MAP, "rt", encoding="utf-8") as fh:
         return json.load(fh)
 
 

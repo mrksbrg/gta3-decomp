@@ -180,7 +180,7 @@ It checks scope, guard, score, build and replay, and commits only if all pass.
 | `build` fails | Fix the step, or revert. |
 | `replay` FAIL | Revert, and report run and frame. Do not work around it. |
 | `replay` UNPROTECTED | See below. |
-| `replay` pending | Committed; Windows must replay it before it is merged. |
+| `replay` pending | Committed; a Windows computer must replay it before it is merged. |
 
 The replay proves only what it executes, and mutation testing (2026-11-22) showed it
 notices about two of three faults in the code it does execute. Rereading your diff is not
@@ -206,11 +206,14 @@ A new or changed recipe is a finding of the study, so it needs evidence:
    it. Add it as `## Recipe <ID> - <Name>` with an ID not in use.
 4. **A row** in *Catalogue changes*, in the same commit, which changes nothing else.
 
+While several lanes work in parallel, a lane writes points 1-3 as a proposal and the
+integrator adds it here (README, *Working in parallel*).
+
 Work it out from this codebase. Do not consult the catalogues of the other campaigns; if
 you already know a similar recipe from one, say so in the row.
 
 ## Catalogue changes
 
-| Date | Machine | Change | Evidence |
+| Date | Lane | Change | Evidence |
 | --- | --- | --- | --- |
 | 2026-12-23 | win | Founded with E, G, P, D, S from 3SX `fea568087`, restated for C++ and re3's style. Changed from the founding text: steps are checked before the commit, not after; the target is 10.00, not 4.00; the guard also covers operators and `#if` context. | none yet |
