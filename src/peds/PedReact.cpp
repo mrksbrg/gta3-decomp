@@ -71,11 +71,17 @@ HasReactedOrIsTooFar(CPed *ped, CPed *pedWithGun)
 }
 
 static void
-StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
+LookAtGunman(CPed *ped, CPed *pedWithGun)
 {
 	ped->m_pLookTarget = pedWithGun;
 	ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
 	ped->SetMoveState(PEDMOVE_NONE);
+}
+
+static void
+StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
+{
+	LookAtGunman(ped, pedWithGun);
 	if (ped->m_nPedState == PED_FLEE_ENTITY) {
 		ped->m_fleeFrom = pedWithGun;
 		ped->m_fleeFrom->RegisterReference((CEntity **) &ped->m_fleeFrom);
@@ -143,9 +149,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 		SetWaitState(WAITSTATE_PLAYANIM_HANDSCOWER, &waitTime);
 		Say(SOUND_PED_HANDS_COWER);
-		m_pLookTarget = pedWithGun;
-		m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-		SetMoveState(PEDMOVE_NONE);
+		LookAtGunman(this, pedWithGun);
 
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
 		if (IsGangMember() || IsMedicOrFireman(this)) {

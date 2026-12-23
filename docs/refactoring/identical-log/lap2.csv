@@ -1244,3 +1244,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPed::ReactToPointGun,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::ReactToAttack,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::ReactToPointGun,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,StopAndLookAtGunman,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
