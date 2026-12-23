@@ -741,12 +741,6 @@ bool CTheScripts::IsPlayerOnAMission()
 	return OnAMissionFlag && *(int32*)&ScriptSpace[OnAMissionFlag] == 1;
 }
 
-static bool
-IsFailedMissionScript(CRunningScript *runningScript)
-{
-	return runningScript->m_bMissionFlag && CTheScripts::FailCurrentMission == 1 && runningScript->m_nStackPointer == 1;
-}
-
 static void
 ExpireBigMessages(void)
 {
@@ -763,7 +757,7 @@ void CRunningScript::Process()
 #endif
 	if (m_bIsMissionScript)
 		DoDeatharrestCheck();
-	if (IsFailedMissionScript(this))
+	if (m_bMissionFlag && CTheScripts::FailCurrentMission == 1 && m_nStackPointer == 1)
 		SetIP(m_anStack[--m_nStackPointer]);
 	if (CTimer::GetTimeInMilliseconds() >= m_nWakeTime){
 		while (!ProcessOneCommand())
