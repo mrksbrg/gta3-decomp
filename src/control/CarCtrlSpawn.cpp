@@ -313,6 +313,28 @@ IsNearOtherObjects(CAutomobile* pVehicle, bool testForCollision)
 	return colliding != 0;
 }
 
+static void
+SetUpPoliceCar(CAutomobile* pVehicle, int carModel)
+{
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() != 0){
+		pVehicle->AutoPilot.m_nCruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pVehicle);
+		pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed / 2;
+		pVehicle->AutoPilot.m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel();
+		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	}else{
+		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 16);
+		pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
+		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	}
+	if (carModel == MI_FBICAR){
+		pVehicle->m_currentColour1 = 0;
+		pVehicle->m_currentColour2 = 0;
+		/* FBI cars are gray in carcols, but we want them black if they going after player. */
+	}
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -393,23 +415,7 @@ CCarCtrl::GenerateOneRandomCar()
 		break;
 	}
 	case COPS:
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-		if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() != 0){
-			pVehicle->AutoPilot.m_nCruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pVehicle);
-			pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed / 2;
-			pVehicle->AutoPilot.m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel();
-			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-		}else{
-			pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 16);
-			pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
-			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-			pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-		}
-		if (carModel == MI_FBICAR){
-			pVehicle->m_currentColour1 = 0;
-			pVehicle->m_currentColour2 = 0;
-			/* FBI cars are gray in carcols, but we want them black if they going after player. */
-		}
+		SetUpPoliceCar(pVehicle, carModel);
 	default:
 		break;
 	}
