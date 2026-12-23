@@ -49,14 +49,20 @@ FindBetaOffsetOfDoor(int door, float betaOffset)
 	return betaOffset;
 }
 
+static bool
+IsWeaponCamActive(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON;
+}
+
 static void
 TurnPedWithCamera(CCamera *camera)
 {
 	camera->m_bUseTransitionBeta = false;
 
-	if((camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER ||
-	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+	if((IsWeaponCamActive(camera) ||
 	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
 	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
 	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
