@@ -209,6 +209,13 @@ IsStoppingRun(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *cur
 	return curRunStopAssoc && curRunStopAssoc->blendDelta >= 0.0f || curRunStopRAssoc && curRunStopRAssoc->blendDelta >= 0.0f;
 }
 
+static bool
+HasToCatchBreath(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
+{
+	return player->m_fCurrentStamina < 0.0f && curIdleAssoc->animId != ANIM_STD_IDLE_TIRED
+		&& !CWorld::TestSphereAgainstWorld(player->GetPosition(), 0.5f, nil, true, false, false, false, false, false);
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -262,8 +269,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
 
 			} else if (m_nPedState != PED_FIGHT) {
-				if (m_fCurrentStamina < 0.0f && curIdleAssoc->animId != ANIM_STD_IDLE_TIRED
-					&& !CWorld::TestSphereAgainstWorld(GetPosition(), 0.5f, nil, true, false, false, false, false, false)) {
+				if (HasToCatchBreath(this, curIdleAssoc)) {
 					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE_TIRED, 4.0f);
 
 				} else if (curIdleAssoc->animId != ANIM_STD_IDLE) {
