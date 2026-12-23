@@ -435,13 +435,13 @@ CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &posit
 {
 	for(CPtrNode *pNode = list.first; pNode; pNode = pNode->next) {
 		CEntity *pEntity = (CEntity *)pNode->item;
-		if(pEntity->m_scanCode != GetCurrentScanCode()) {
-			pEntity->m_scanCode = GetCurrentScanCode();
-			float fMagnitude = FindDistance(bCheck2DOnly, pEntity, position);
-			if(pEntity->GetBoundRadius() + radius > fMagnitude && *nCollidingEntities < maxEntitiesToFind) {
-				if(aEntities) aEntities[*nCollidingEntities] = pEntity;
-				++*nCollidingEntities;
-			}
+		if(pEntity->m_scanCode == GetCurrentScanCode())
+			continue;
+		pEntity->m_scanCode = GetCurrentScanCode();
+		float fMagnitude = FindDistance(bCheck2DOnly, pEntity, position);
+		if(pEntity->GetBoundRadius() + radius > fMagnitude && *nCollidingEntities < maxEntitiesToFind) {
+			if(aEntities) aEntities[*nCollidingEntities] = pEntity;
+			++*nCollidingEntities;
 		}
 	}
 }
