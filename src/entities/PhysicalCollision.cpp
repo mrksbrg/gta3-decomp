@@ -268,6 +268,12 @@ IsPedAtUprootableObject(CPhysical *A, CPhysical *B, CObject *Bobj)
 	return A->IsPed() && B->IsObject() && Bobj->m_fUprootLimit > 0.0f;
 }
 
+static bool
+IsObjectHitByVehicle(CPhysical *A, CPhysical *B)
+{
+	return B->IsObject() && B->bUsesCollision && A->IsVehicle();
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -590,7 +596,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
 				else if(IsPedHitByTrain(A, B, Aped))
 					Aped->KillPedWithCar((CVehicle*)B, maxImpulseA*2.0f);
-				else if(B->IsObject() && B->bUsesCollision && A->IsVehicle()){
+				else if(IsObjectHitByVehicle(A, B)){
 					// BUG? not impulseA?
 					if(Bobj->m_nCollisionDamageEffect && maxImpulseB > 20.0f)
 						Bobj->ObjectDamage(maxImpulseB);
