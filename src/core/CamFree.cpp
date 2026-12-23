@@ -486,6 +486,21 @@ IsPlayerLookingAway(CPad *pad)
 	return pad->GetLookBehindForCar() || pad->GetLookBehindForPed() || pad->GetLookLeft() || pad->GetLookRight();
 }
 
+static void
+UpdateCarAlphaSpeed(CCam *cam, float alphaSpeedFromStickY, float newAngleSpeedMaxBlendAmount, float angleChangeStep)
+{
+	float angleChangeStepLeft = 1.0f - angleChangeStep;
+	cam->AlphaSpeed = angleChangeStepLeft * alphaSpeedFromStickY + angleChangeStep * cam->AlphaSpeed;
+	float maxAlphaSpeed = newAngleSpeedMaxBlendAmount;
+	if (alphaSpeedFromStickY > 0.0f)
+		maxAlphaSpeed = maxAlphaSpeed * 0.5;
+
+	cam->AlphaSpeed = LimitToRange(cam->AlphaSpeed, -maxAlphaSpeed, maxAlphaSpeed);
+
+	if (Abs(cam->AlphaSpeed) < 0.0001f)
+		cam->AlphaSpeed = 0.0f;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -769,7 +784,6 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float angleChangeStep = Pow(CARCAM_SET[camSetArrPos][8], CTimer::GetTimeStep());
 	float targetBetaWithStickBlendAmount = betaSpeedFromStickX + (targetBeta - Beta) / Max(CTimer::GetTimeStep(), 1.0f);
 
-	float angleChangeStepLeft = 1.0f - angleChangeStep;
 	UpdateCarBetaSpeed(this, targetBetaWithStickBlendAmount, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
 	float betaChangePerFrame;
@@ -797,15 +811,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			alphaSpeedFromStickY += (targetAlpha - Alpha) * 0.075f;
 	}
 
-	AlphaSpeed = angleChangeStepLeft * alphaSpeedFromStickY + angleChangeStep * AlphaSpeed;
-	float maxAlphaSpeed = newAngleSpeedMaxBlendAmount;
-	if (alphaSpeedFromStickY > 0.0f)
-		maxAlphaSpeed = maxAlphaSpeed * 0.5;
-
-	AlphaSpeed = LimitToRange(AlphaSpeed, -maxAlphaSpeed, maxAlphaSpeed);
-
-	if (Abs(AlphaSpeed) < 0.0001f)
-		AlphaSpeed = 0.0f;
+	UpdateCarAlphaSpeed(this, alphaSpeedFromStickY, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
 		float alphaWithSpeedAccounted;
 		if (mouseChangesBeta) {
