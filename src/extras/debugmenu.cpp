@@ -957,7 +957,7 @@ ScrollWithMouseWheel(int shift)
 }
 
 static void
-ScrollWithArrows(int shift)
+ScrollWithUpArrow(int shift)
 {
 	if(mouseOverEntry == &scrollUpEntry){
 		if(button1justdown){
@@ -965,6 +965,12 @@ ScrollWithArrows(int shift)
 			activeMenu->scroll(shift ? -5 : -1);
 		}
 	}
+}
+
+static void
+ScrollWithArrows(int shift)
+{
+	ScrollWithUpArrow(shift);
 	if(mouseOverEntry == &scrollDownEntry){
 		if(button1justdown){
 			activeMenu = mouseOverEntry->menu;
