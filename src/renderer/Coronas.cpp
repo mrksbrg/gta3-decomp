@@ -339,6 +339,13 @@ RenderFlares(CRegisteredCorona *corona, const CVector &spriteCoors, float sprite
 	}
 }
 
+static bool
+IsInvisible(CRegisteredCorona *corona)
+{
+	return corona->id == 0 ||
+	   corona->fadeAlpha == 0 && corona->alpha == 0;
+}
+
 void
 CCoronas::Render(void)
 {
@@ -358,8 +365,7 @@ CCoronas::Render(void)
 	for(i = 0; i < NUMCORONAS; i++){
 		ShiftStreak(&aCoronas[i]);
 
-		if(aCoronas[i].id == 0 ||
-		   aCoronas[i].fadeAlpha == 0 && aCoronas[i].alpha == 0)
+		if(IsInvisible(&aCoronas[i]))
 			continue;
 
 		CVector spriteCoors;
