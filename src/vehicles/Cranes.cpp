@@ -434,6 +434,20 @@ IsOutsidePickupArea(CCrane *crane, CVehicle *pVehicle)
 		pVehicle->GetPosition().y < crane->m_fPickupY1 || pVehicle->GetPosition().y > crane->m_fPickupY2;
 }
 
+static void
+ExplainRefusal(CCrane *crane, CVehicle *pVehicle)
+{
+	if (!pVehicle->bCraneMessageDone) {
+		pVehicle->bCraneMessageDone = true;
+		if (!crane->m_bIsMilitaryCrane)
+			CGarages::TriggerMessage("CR_1", -1, MESSAGE_SHOW_DURATION, -1); // Crane cannot lift this vehicle.
+		else if (crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()))
+			CGarages::TriggerMessage("GA_20", -1, MESSAGE_SHOW_DURATION, -1); // We got more of these than we can shift. Sorry man, no deal.
+		else
+			CGarages::TriggerMessage("GA_19", -1, MESSAGE_SHOW_DURATION, -1); // We're not interested in that model.
+	}
+}
+
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
@@ -452,15 +466,7 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 			continue;
 		if (!DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
 			m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex())) {
-			if (!pVehicle->bCraneMessageDone) {
-				pVehicle->bCraneMessageDone = true;
-				if (!m_bIsMilitaryCrane)
-					CGarages::TriggerMessage("CR_1", -1, MESSAGE_SHOW_DURATION, -1); // Crane cannot lift this vehicle.
-				else if (DoesCranePickUpThisCarType(pVehicle->GetModelIndex()))
-					CGarages::TriggerMessage("GA_20", -1, MESSAGE_SHOW_DURATION, -1); // We got more of these than we can shift. Sorry man, no deal.
-				else
-					CGarages::TriggerMessage("GA_19", -1, MESSAGE_SHOW_DURATION, -1); // We're not interested in that model.
-			}
+			ExplainRefusal(this, pVehicle);
 		}
 		else {
 			m_pVehiclePickedUp = pVehicle;
