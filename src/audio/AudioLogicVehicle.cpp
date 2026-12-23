@@ -532,6 +532,19 @@ UpdateGasPedalAudioInAir(CAutomobile *automobile)
 	return automobile->m_fGasPedalAudio;
 }
 
+static uint8
+FindVehicleEngineVolume(float modificator)
+{
+	uint8 Vol;
+
+	if (modificator < 0.75f)
+		Vol = modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME;
+	else
+		Vol = VEHICLE_ENGINE_FULL_VOLUME;
+
+	return Vol;
+}
+
 bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
@@ -577,10 +590,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 				freq = 13000 * modificator + 14000;
 			else
 				freq = 1200 * currentGear + 18000 * modificator + 14000;
-			if (modificator < 0.75f)
-				Vol = modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME;
-			else
-				Vol = VEHICLE_ENGINE_FULL_VOLUME;
+			Vol = FindVehicleEngineVolume(modificator);
 		} else {
 			modificator = 0.0f;
 			Vol = VEHICLE_ENGINE_BASE_VOLUME;
