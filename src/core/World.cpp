@@ -189,8 +189,8 @@ CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *found)
 	}
 }
 
-void
-CWorld::RemoveReferencesToDeletedObject(CEntity *pDeletedObject)
+static void
+RemoveReferencesOfPedsAndVehicles(CEntity *pDeletedObject)
 {
 	int32 i = CPools::GetPedPool()->GetSize();
 	while(--i >= 0) {
@@ -208,7 +208,13 @@ CWorld::RemoveReferencesToDeletedObject(CEntity *pDeletedObject)
 			pVehicle->RemoveRefsToVehicle(pDeletedObject);
 		}
 	}
-	i = CPools::GetObjectPool()->GetSize();
+}
+
+void
+CWorld::RemoveReferencesToDeletedObject(CEntity *pDeletedObject)
+{
+	RemoveReferencesOfPedsAndVehicles(pDeletedObject);
+	int32 i = CPools::GetObjectPool()->GetSize();
 	while(--i >= 0) {
 		CObject *pObject = CPools::GetObjectPool()->GetSlot(i);
 		if(pObject && pObject != pDeletedObject) { pObject->RemoveRefsToEntity(pDeletedObject); }
