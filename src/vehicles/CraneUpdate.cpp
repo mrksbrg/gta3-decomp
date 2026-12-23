@@ -166,6 +166,15 @@ BringCarToDropoff(CCrane *crane)
 	}
 }
 
+static bool
+HasLeftPickupArea(CCrane *crane)
+{
+	return crane->m_pVehiclePickedUp->GetPosition().x < crane->m_fPickupX1 ||
+		crane->m_pVehiclePickedUp->GetPosition().x > crane->m_fPickupX2 ||
+		crane->m_pVehiclePickedUp->GetPosition().y < crane->m_fPickupY1 ||
+		crane->m_pVehiclePickedUp->GetPosition().y > crane->m_fPickupY2;
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -202,10 +211,7 @@ void CCrane::Update(void)
 			break;
 		case GOING_TOWARDS_TARGET:
 			if (m_pVehiclePickedUp){
-				if (m_pVehiclePickedUp->GetPosition().x < m_fPickupX1 ||
-					m_pVehiclePickedUp->GetPosition().x > m_fPickupX2 ||
-					m_pVehiclePickedUp->GetPosition().y < m_fPickupY1 ||
-					m_pVehiclePickedUp->GetPosition().y > m_fPickupY2 ||
+				if (HasLeftPickupArea(this) ||
 					m_pVehiclePickedUp->pDriver ||
 					Abs(m_pVehiclePickedUp->GetMoveSpeed().x) > CAR_MOVING_SPEED_THRESHOLD ||
 					Abs(m_pVehiclePickedUp->GetMoveSpeed().y) > CAR_MOVING_SPEED_THRESHOLD ||
