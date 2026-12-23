@@ -19,14 +19,20 @@
 #include "Darkel.h"
 #include "SaveBuf.h"
 
+static bool
+CanLeaveLeftRear(CVehicle *vehicle)
+{
+	return vehicle->pPassengers[1] &&
+		!(vehicle->m_nGettingInFlags & CAR_DOOR_FLAG_LR) &&
+		vehicle->IsRoomForPedToLeaveCar(CAR_DOOR_LR, nil);
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
 	if (m_nNumPassengers >= m_nNumMaxPassengers)
 		return false;
-	if (pPassengers[1] &&
-		!(m_nGettingInFlags & CAR_DOOR_FLAG_LR) &&
-		IsRoomForPedToLeaveCar(CAR_DOOR_LR, nil)) {
+	if (CanLeaveLeftRear(this)) {
 		if (!pPassengers[2] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RR)) {
 			pPassengers[2] = pPassengers[1];
 			pPassengers[1] = nil;
