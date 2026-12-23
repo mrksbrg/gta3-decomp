@@ -1685,7 +1685,7 @@ CFileLoader::LoadMapZones(const char *filename)
 
 	fd = CFileMgr::OpenFile(filename, "rb");
 	for(line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)){
-		if(IsLineSkipped(line))
+		if(*line == '\0' || *line == '#')
 			continue;
 
 		if(section == NONE){
