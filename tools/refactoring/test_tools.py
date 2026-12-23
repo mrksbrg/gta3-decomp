@@ -57,6 +57,7 @@ int main(int c, char **v) {
 	}
 	FILE *env = fopen("environment.txt", "r"); int shift = 0;
 	if (env) { fscanf(env, "%d", &shift); fclose(env); }
+	if (NOSTART) { FILE *n = fopen("starts.txt", "a+"); int k = 0; fseek(n, 0, 0); while (fgetc(n) != EOF) k++; fputc('x', n); fclose(n); if (k < NOSTART) return 1; }
 	FILE *t = fopen(trace, "w"), *e = expect ? fopen(expect, "r") : 0;
 	for (i = 0; i < 10; i++) {
 		char line[64], want[64];
@@ -198,8 +199,9 @@ class Gate(unittest.TestCase):
         with open(os.path.join(cls.tmp, "stub.c"), "w") as f:
             f.write(STUB)
         env = dict(os.environ, PATH=r"C:\msys64\mingw64\bin;" + os.environ["PATH"])
-        for name, bug, crash in (("good", 0, 0), ("bad", 1, 0), ("crash", 0, 1)):
-            subprocess.run([GCC, "-w", "-static", "-DBUG=%d" % bug, "-DCRASH=%d" % crash,
+        for name, bug, crash, nostart in (("good", 0, 0, 0), ("bad", 1, 0, 0), ("crash", 0, 1, 0), ("flaky", 0, 0, 2),
+                                          ("dead", 0, 0, 99)):
+            subprocess.run([GCC, "-w", "-static", "-DBUG=%d" % bug, "-DCRASH=%d" % crash, "-DNOSTART=%d" % nostart,
                             os.path.join(cls.tmp, "stub.c"), "-o", os.path.join(cls.tmp, name + ".exe")], check=True, env=env)
 
     @classmethod
@@ -238,6 +240,15 @@ class Gate(unittest.TestCase):
 
     def test_crash(self):
         self.assertEqual(self.go("crash")[0], "FAIL")
+
+    def test_failed_start_is_tried_again(self):
+        self.cov = {"runs": {"s1_seed1": "newgame"}}
+        self.assertEqual(self.go("flaky")[0], "PASS")
+        self.cov = {"runs": {"s1_seed1": "newgame"}}
+        os.remove(os.path.join(self.dir, "starts.txt"))
+        v, res = self.go("dead")
+        self.assertEqual(v, "FAIL")
+        self.assertIn("does not start", res[0][2])
 
     def test_drift(self):
         self.assertEqual(self.go("good")[0], "PASS")

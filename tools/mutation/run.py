@@ -134,6 +134,17 @@ def harness_args(scenario, seed, frames, trace, expect=None, userfiles="mutation
 
 
 def run_game(exe, game_dir, args, timeout):
+    """Returns (timed out, seconds). A start that writes no trace at all (about 2 in 100,
+    cause unknown, seen 2026-12-23) is tried again: it says nothing about the mutant."""
+    trace = next(a[len("-harness-trace="):] for a in args if a.startswith("-harness-trace="))
+    for attempt in range(3):
+        timed_out, seconds = run_game_once(exe, game_dir, args, timeout)
+        if timed_out or os.path.exists(trace):
+            break
+    return timed_out, seconds
+
+
+def run_game_once(exe, game_dir, args, timeout):
     start = time.time()
     try:
         subprocess.run([exe] + args, cwd=game_dir, timeout=timeout, env=GAME_ENV,

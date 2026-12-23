@@ -95,6 +95,19 @@ def outcome(trace):
 
 
 def play(exe, scenario, seed, trace, expect=None, timeout=300):
+    """One run. About 2 in 100 starts end before the game writes anything (cause unknown,
+    seen 2026-12-23; the same run then works). That says nothing about the code, so it is
+    tried again; a build that never starts still fails."""
+    for attempt in range(3):
+        r = play_once(exe, scenario, seed, trace, expect, timeout)
+        if r == "timeout" or os.path.exists(trace):
+            return r
+        with open(os.path.join(machine.STATE, "failed_starts.log"), "a") as f:
+            f.write("%s seed %d of %s: %s\n" % (scenario, seed, exe, r))
+    return "does not start (%s)" % r
+
+
+def play_once(exe, scenario, seed, trace, expect, timeout):
     if os.path.exists(trace):
         os.remove(trace)
     with Slot() as k:
@@ -116,11 +129,11 @@ def play(exe, scenario, seed, trace, expect=None, timeout=300):
         if expect:
             cmd.append("-harness-expect=" + expect)
         try:
-            subprocess.run(cmd, cwd=machine.GAME_DIR, env=GAME_ENV, timeout=timeout, stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL)
+            code = subprocess.run(cmd, cwd=machine.GAME_DIR, env=GAME_ENV, timeout=timeout, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL).returncode
         except subprocess.TimeoutExpired:  # run() has ended the process
             return "timeout"
-    return outcome(trace)
+    return outcome(trace) if os.path.exists(trace) else "no trace, exit code %s" % code
 
 
 def parse(run):
