@@ -723,6 +723,35 @@ FastWideStringComparison(wchar *str1, wchar *str2)
 	return false;
 }
 
+static void
+RemoveBriefMessage(uint16 i)
+{
+	if (i != 0) {
+		CMessages::BriefMessages[i].m_pText = nil;
+		for (; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i+1].m_pText != nil; i++) {
+			CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
+		}
+		CMessages::BriefMessages[i].m_pText = nil;
+	} else {
+		CMessages::BriefMessages[0].m_pText = nil;
+		for (; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i+1].m_pText != nil; i++) {
+			CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
+		}
+		CMessages::BriefMessages[i].m_pText = nil;
+		CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+		if (CMessages::BriefMessages[0].m_pText != nil)
+			CMessages::AddToPreviousBriefArray(
+				CMessages::BriefMessages[0].m_pText,
+				CMessages::BriefMessages[0].m_nNumber[0],
+				CMessages::BriefMessages[0].m_nNumber[1],
+				CMessages::BriefMessages[0].m_nNumber[2],
+				CMessages::BriefMessages[0].m_nNumber[3],
+				CMessages::BriefMessages[0].m_nNumber[4],
+				CMessages::BriefMessages[0].m_nNumber[5],
+				CMessages::BriefMessages[0].m_pString);
+	}
+}
+
 void
 CMessages::ClearThisPrint(wchar *str)
 {
@@ -738,30 +767,7 @@ CMessages::ClearThisPrint(wchar *str)
 		}
 
 		if (equal) {
-			if (i != 0) {
-				BriefMessages[i].m_pText = nil;
-				for (; i < NUMBRIEFMESSAGES-1 && BriefMessages[i+1].m_pText != nil; i++) {
-					BriefMessages[i] = BriefMessages[i + 1];
-				}
-				BriefMessages[i].m_pText = nil;
-			} else {
-				BriefMessages[0].m_pText = nil;
-				for (; i < NUMBRIEFMESSAGES-1 && BriefMessages[i+1].m_pText != nil; i++) {
-					BriefMessages[i] = BriefMessages[i + 1];
-				}
-				BriefMessages[i].m_pText = nil;
-				BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-				if (BriefMessages[0].m_pText != nil)
-					AddToPreviousBriefArray(
-						BriefMessages[0].m_pText,
-						BriefMessages[0].m_nNumber[0],
-						BriefMessages[0].m_nNumber[1],
-						BriefMessages[0].m_nNumber[2],
-						BriefMessages[0].m_nNumber[3],
-						BriefMessages[0].m_nNumber[4],
-						BriefMessages[0].m_nNumber[5],
-						BriefMessages[0].m_pString);
-			}
+			RemoveBriefMessage(i);
 		}
 	} while (equal);
 }
