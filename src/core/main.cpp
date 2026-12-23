@@ -1115,6 +1115,15 @@ return;
 	y += 12.0f;
 }
 
+static bool
+IsPositionToggled()
+{
+	return !TheCamera.WorldViewerBeingUsed 
+		&& CPad::GetPad(1)->GetSquare() 
+		&& CPad::GetPad(1)->GetTriangle()
+		&& CPad::GetPad(1)->GetLeftShoulder2JustDown();
+}
+
 void
 DisplayGameDebugText()
 {
@@ -1218,10 +1227,7 @@ DisplayGameDebugText()
 		FrameSamples = 0;
 	}
   
-	if ( !TheCamera.WorldViewerBeingUsed 
-		&& CPad::GetPad(1)->GetSquare() 
-		&& CPad::GetPad(1)->GetTriangle()
-		&& CPad::GetPad(1)->GetLeftShoulder2JustDown() )
+	if ( IsPositionToggled() )
 	{
 		bDisplayPosn = !bDisplayPosn;
 	}
