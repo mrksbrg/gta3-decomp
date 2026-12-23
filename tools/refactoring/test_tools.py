@@ -622,6 +622,14 @@ class Order(unittest.TestCase):
         self.assertFalse(order.same_order(["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, ["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, 1))
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_reads_past_the_labels_of_a_switch(self):
+        cases = "".join("case %d: g(%d); break; " % (i, i * i) for i in range(9))
+        text = "int g(int); int rand(); int f(int a) { switch(a) { %s} return g(rand() + g(rand())); }" % cases
+        code = identical.compile_text(compiler(), "src/renderer/Sprite.cpp", text.encode(), lambda b: order.instructions(compiler(), b))
+        f = next(v for k, v in code.items() if "?f@@" in k)
+        self.assertEqual(sum(bool(order.RANDOM.match(l)) for l in f), 2)
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_refused_only_if_nothing_plays_it(self):
         text = "void F()\n{\n\tG(rand(), rand());\n}\n"
         piece = identical.Piece("code", 1, False, False)

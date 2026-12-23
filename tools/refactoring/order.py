@@ -75,7 +75,7 @@ def instructions(cc, b):
         raise RuntimeError("dumpbin failed: " + p.stdout.decode("mbcs", "replace")[-300:])
     out, now = {}, None
     for line in p.stdout.decode("mbcs", "replace").replace("\r", "").split("\n"):
-        m = re.match(r"([^\s:].*):$", line)
+        m = re.match(r"([^\s:$].*):$", line)  # $LN5: is a place inside a function
         if m:
             now = out.setdefault(m.group(1).split(" ")[0], [])
         m = re.match(r"\s+[0-9A-F]{8,16}: +(.*)$", line)

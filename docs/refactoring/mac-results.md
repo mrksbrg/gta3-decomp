@@ -15,6 +15,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-23 21:47 PASSED: campaign/lap1-02 at 5973128d, campaign/lap2-02 at c9d081a6 and campaign/mac-03 at 7c40afd1, merged together with master d3956e22, 91 of 91
 - 2026-12-23 21:42 PASSED: campaign/mac-03 at 7c40afd162e5e6078a7011e52515949a078b6729, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
 - 2026-12-23 21:33 PASSED: split 93f17f4b9acc586e2eccae7a4024d2c49f80e4e8 (AudioLogic.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
 - 2026-12-23 21:33 PASSED: split a32a145aaadd321b1168a393f6a52b0a7336fec4 (AudioLogicPedTalk.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
