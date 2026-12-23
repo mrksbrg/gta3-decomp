@@ -41,3 +41,4 @@ src/peds/PedCover.cpp,src/peds/PedAI.cpp,cc5fb96fea
 src/peds/PedGang.cpp,src/peds/PedAI.cpp,cc5fb96fea
 src/peds/PedLeader.cpp,src/peds/PedAI.cpp,cc5fb96fea
 src/peds/PedReact.cpp,src/peds/PedAI.cpp,cc5fb96fea
+src/peds/PedHitByCar.cpp,src/peds/PedCollide.cpp,bc2ef01cb2
