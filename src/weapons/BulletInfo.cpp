@@ -190,6 +190,16 @@ AddSparks(const CColPoint &point)
 		CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal / 20);
 }
 
+static void
+RememberSniperBullet(eWeaponType weaponType, const CVector &vecStart, const CVector &vecEnd)
+{
+	if (weaponType == WEAPONTYPE_SNIPERRIFLE) {
+		bPlayerSniperBullet = true;
+		PlayerSniperBulletStart = vecStart;
+		PlayerSniperBulletEnd = vecEnd;
+	}
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -315,11 +325,7 @@ void CBulletInfo::Update(void)
 		CWorld::pIgnoreEntity = nil;
 		CWorld::bIncludeDeadPeds = false;
 		CWorld::bIncludeCarTyres = false;
-		if (pBullet->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE) {
-			bPlayerSniperBullet = true;
-			PlayerSniperBulletStart = pBullet->m_vecPosition;
-			PlayerSniperBulletEnd = vecNewPos;
-		}
+		RememberSniperBullet(pBullet->m_eWeaponType, pBullet->m_vecPosition, vecNewPos);
 		pBullet->m_vecPosition = vecNewPos;
 		if (IsOutsideMap(pBullet->m_vecPosition)) {
 			pBullet->m_bInUse = false;
