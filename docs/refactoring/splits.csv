@@ -19,3 +19,13 @@ src/vehicles/CarInput.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
 src/vehicles/CarPhysics.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
 src/vehicles/CarRender.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
 src/vehicles/CarUpdate.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
+src/control/CarCtrlEmergency.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlModels.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlPath.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlPeds.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlRails.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlRemove.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlSpawn.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlSteer.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlTraffic.cpp,src/control/CarCtrl.cpp,fc2b6011d8
+src/control/CarCtrlWeave.cpp,src/control/CarCtrl.cpp,fc2b6011d8
