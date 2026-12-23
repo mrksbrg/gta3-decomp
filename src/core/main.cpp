@@ -961,15 +961,9 @@ PrintPoolUsage(float y)
 	return y;
 }
 
-void
-PrintMemoryUsage(void)
+static void
+SetMemoryUsageFont(void)
 {
-// little hack
-if(CPools::GetPtrNodePool() == nil)
-return;
-
-	// Style taken from LCS, modified for III
-//	CFont::SetFontStyle(FONT_PAGER);
 	CFont::SetFontStyle(FONT_BANK);
 	CFont::SetBackgroundOff();
 	CFont::SetWrapx(640.0f);
@@ -982,6 +976,18 @@ return;
 	CFont::SetColor(CRGBA(200, 200, 200, 200));
 	CFont::SetBackGroundOnlyTextOff();
 	CFont::SetDropShadowPosition(0);
+}
+
+void
+PrintMemoryUsage(void)
+{
+// little hack
+if(CPools::GetPtrNodePool() == nil)
+return;
+
+	// Style taken from LCS, modified for III
+//	CFont::SetFontStyle(FONT_PAGER);
+	SetMemoryUsageFont();
 
 	float y;
 
