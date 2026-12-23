@@ -2159,6 +2159,12 @@ CanReactToAttacker(CPed *ourLeader, CEntity *attacker)
 	       && attacker->IsPed();
 }
 
+static bool
+ShouldRegisterThreatWithGang(CPed *ped)
+{
+	return ped->IsGangMember() || ped->m_nPedType == PEDTYPE_EMERGENCY || ped->m_nPedType == PEDTYPE_FIREMAN;
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -2198,7 +2204,7 @@ CPed::ReactToAttack(CEntity *attacker)
 
 			if (m_pedStats->m_fear <= 100 - attackerPed->m_pedStats->m_temper) {
 				if (m_pedStats != attackerPed->m_pedStats) {
-					if (IsGangMember() || m_nPedType == PEDTYPE_EMERGENCY || m_nPedType == PEDTYPE_FIREMAN) {
+					if (ShouldRegisterThreatWithGang(this)) {
 						RegisterThreatWithGangPeds(attackerPed);
 					}
 					if (!attackerPed->GetWeapon()->IsTypeMelee() && GetWeapon()->IsTypeMelee()) {
