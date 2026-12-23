@@ -166,6 +166,18 @@ LeaveSimplePhysics(CPhysical *B)
 	}
 }
 
+static void
+SkipOtherObjectUnderOrBehindCar(CPhysical *A, CPhysical *B, bool &skipCollision)
+{
+	CMatrix inv;
+	CVector size = CModelInfo::GetColModel(B->GetModelIndex())->boundingBox.GetSize();
+	size = B->GetMatrix() * size;
+	if(size.z < A->GetPosition().z ||
+	   (Invert(A->GetMatrix(), inv) * size).z < 0.0f){
+		skipCollision = true;
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -244,13 +256,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					if(Bobj->m_pCollidingEntity == A)
 						skipCollision = true;
 					else{
-						CMatrix inv;
-						CVector size = CModelInfo::GetColModel(B->GetModelIndex())->boundingBox.GetSize();
-						size = B->GetMatrix() * size;
-						if(size.z < A->GetPosition().z ||
-						   (Invert(A->GetMatrix(), inv) * size).z < 0.0f){
-							skipCollision = true;
-						}
+						SkipOtherObjectUnderOrBehindCar(A, B, skipCollision);
 					}
 				}
 			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed()){
