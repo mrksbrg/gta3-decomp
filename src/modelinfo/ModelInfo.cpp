@@ -215,6 +215,12 @@ CModelInfo::IsBikeModel(int32 id)
 		((CVehicleModelInfo*)GetModelInfo(id))->m_vehicleType == VEHICLE_TYPE_BIKE;
 }
 
+static bool
+BelongsToOtherLevel(CColModel *colmodel, eLevelName level)
+{
+	return colmodel && colmodel->level != LEVEL_GENERIC && colmodel->level != level;
+}
+
 void
 CModelInfo::RemoveColModelsFromOtherLevels(eLevelName level)
 {
@@ -228,7 +234,7 @@ CModelInfo::RemoveColModelsFromOtherLevels(eLevelName level)
 			mi = GetModelInfo(i);
 			if (mi) {
 				colmodel = mi->GetColModel();
-				if (colmodel && colmodel->level != LEVEL_GENERIC && colmodel->level != level)
+				if (BelongsToOtherLevel(colmodel, level))
 					colmodel->RemoveCollisionVolumes();
 			}
 		}
