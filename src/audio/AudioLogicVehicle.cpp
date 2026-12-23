@@ -1106,6 +1106,17 @@ cAudioManager::UsesSirenSwitching(uint32 model)
 	}
 }
 
+static void
+SetFastSirenSample(cAudioManager *audio, cVehicleParams &params)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_SIREN_FAST;
+	if (params.m_nIndex == FBICAR)
+		audio->m_sQueueSample.m_nFrequency = 16113;
+	else
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SIREN_FAST);
+	audio->m_sQueueSample.m_nCounter = 60;
+}
+
 bool8
 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params)
 {
@@ -1126,12 +1137,7 @@ cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params)
 		if (params.m_pVehicle->GetStatus() == STATUS_ABANDONED)
 			return TRUE;
 		if (veh->m_nCarHornTimer > 0 && params.m_nIndex != FIRETRUK) {
-			m_sQueueSample.m_nSampleIndex = SFX_SIREN_FAST;
-			if (params.m_nIndex == FBICAR)
-				m_sQueueSample.m_nFrequency = 16113;
-			else
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SIREN_FAST);
-			m_sQueueSample.m_nCounter = 60;
+			SetFastSirenSample(this, params);
 		} else {
 			m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmSample;
 			m_sQueueSample.m_nFrequency = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmFrequency;
