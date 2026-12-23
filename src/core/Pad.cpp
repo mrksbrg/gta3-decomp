@@ -1081,13 +1081,8 @@ IsJustDown(int16 now, int16 before)
 
 int CPad::XInputJoy2 = 1;
 static void
-ReadXinputButtons(CControllerState &joyState, const XINPUT_STATE &xstate)
+ReadXinputPadAndShoulders(CControllerState &joyState, const XINPUT_STATE &xstate)
 {
-	joyState.Circle = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_B) ? 255 : 0;
-	joyState.Cross = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_A) ? 255 : 0;
-	joyState.Square = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_X) ? 255 : 0;
-	joyState.Triangle = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_Y) ? 255 : 0;
-	joyState.DPadDown = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_DOWN) ? 255 : 0;
 	joyState.DPadLeft = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) ? 255 : 0;
 	joyState.DPadRight = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) ? 255 : 0;
 	joyState.DPadUp = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_UP) ? 255 : 0;
@@ -1097,6 +1092,17 @@ ReadXinputButtons(CControllerState &joyState, const XINPUT_STATE &xstate)
 	joyState.RightShock = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB) ? 255 : 0;
 	joyState.RightShoulder1 = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER) ? 255 : 0;
 	joyState.RightShoulder2 = xstate.Gamepad.bRightTrigger;
+}
+
+static void
+ReadXinputButtons(CControllerState &joyState, const XINPUT_STATE &xstate)
+{
+	joyState.Circle = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_B) ? 255 : 0;
+	joyState.Cross = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_A) ? 255 : 0;
+	joyState.Square = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_X) ? 255 : 0;
+	joyState.Triangle = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_Y) ? 255 : 0;
+	joyState.DPadDown = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_DOWN) ? 255 : 0;
+	ReadXinputPadAndShoulders(joyState, xstate);
 }
 
 static void
