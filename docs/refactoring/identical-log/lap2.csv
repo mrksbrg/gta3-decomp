@@ -1305,3 +1305,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,DrawScriptRectangle,src/renderer/HudAfterFade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,StepHelpMessageFade,src/renderer/HudAfterFade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CHud::DrawAfterFade,src/renderer/HudAfterFade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHud::DrawAfterFade,src/renderer/HudAfterFade.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -348,6 +348,13 @@ HasOddJobResult()
 	return CHud::m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f;
 }
 
+static void
+CountDownOddJobPause()
+{
+	if (OddJob2OffTimer > 0)
+		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
+}
+
 void CHud::DrawAfterFade()
 {
 	if (IsHidden())
@@ -433,8 +440,7 @@ void CHud::DrawAfterFade()
 	DrawOddJobMessage2();
 
 	// Oddjob result
-	if (OddJob2OffTimer > 0)
-		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
+	CountDownOddJobPause();
 
 	if (HasOddJobResult()) {
 		StepOddJobResult();
