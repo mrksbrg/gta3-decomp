@@ -380,17 +380,21 @@ CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool f
 	}
 }
 
+static bool
+IsInSafeZone(CVector *coors, int i)
+{
+	return coors->x > aSafeZones[i].x1 && coors->x < aSafeZones[i].x2
+		&& coors->y > aSafeZones[i].y1 && coors->y < aSafeZones[i].y2
+		&& coors->z > aSafeZones[i].z1 && coors->z < aSafeZones[i].z2;
+}
+
 void
 CPopulation::FindCollisionZoneForCoors(CVector *coors, int *safeZoneOut, eLevelName *levelOut)
 {
 	*safeZoneOut = -1;
 	for (int i = 0; i < ARRAY_SIZE(aSafeZones); i++) {
-		if (coors->x > aSafeZones[i].x1 && coors->x < aSafeZones[i].x2) {
-			if (coors->y > aSafeZones[i].y1 && coors->y < aSafeZones[i].y2) {
-				if (coors->z > aSafeZones[i].z1 && coors->z < aSafeZones[i].z2)
-					*safeZoneOut = i;
-			}
-		}
+		if (IsInSafeZone(coors, i))
+			*safeZoneOut = i;
 	}
 	// Then it's transition area
 	if (*safeZoneOut >= 0)
@@ -465,12 +469,8 @@ bool
 CPopulation::IsPointInSafeZone(CVector *coors)
 {
 	for (int i = 0; i < ARRAY_SIZE(aSafeZones); i++) {
-		if (coors->x > aSafeZones[i].x1 && coors->x < aSafeZones[i].x2) {
-			if (coors->y > aSafeZones[i].y1 && coors->y < aSafeZones[i].y2) {
-				if (coors->z > aSafeZones[i].z1 && coors->z < aSafeZones[i].z2)
-					return true;
-			}
-		}
+		if (IsInSafeZone(coors, i))
+			return true;
 	}
 	return false;
 }
