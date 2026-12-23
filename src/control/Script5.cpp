@@ -476,15 +476,9 @@ bool CTheScripts::IsVehicleStopped(CVehicle* pVehicle)
 	return 0.01f * CTimer::GetTimeStep() >= pVehicle->m_fDistanceTravelled;
 }
 
-void CTheScripts::CleanUpThisPed(CPed* pPed)
+static void
+SendPedInCarOnTheirWay(CPed *pPed)
 {
-	if (!pPed)
-		return;
-	if (pPed->CharCreatedBy != MISSION_CHAR)
-		return;
-	pPed->CharCreatedBy = RANDOM_CHAR;
-	if (pPed->m_nPedType == PEDTYPE_PROSTITUTE)
-		pPed->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 30000;
 	if (pPed->bInVehicle) {
 		if (pPed->m_pMyVehicle->pDriver == pPed) {
 			if (pPed->m_pMyVehicle->m_vehType == VEHICLE_TYPE_CAR) {
@@ -499,6 +493,18 @@ void CTheScripts::CleanUpThisPed(CPed* pPed)
 			}
 		}
 	}
+}
+
+void CTheScripts::CleanUpThisPed(CPed* pPed)
+{
+	if (!pPed)
+		return;
+	if (pPed->CharCreatedBy != MISSION_CHAR)
+		return;
+	pPed->CharCreatedBy = RANDOM_CHAR;
+	if (pPed->m_nPedType == PEDTYPE_PROSTITUTE)
+		pPed->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 30000;
+	SendPedInCarOnTheirWay(pPed);
 	bool flees = false;
 	PedState state;
 	eMoveState ms;
