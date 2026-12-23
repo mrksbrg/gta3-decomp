@@ -948,3 +948,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,cMusicManager::ServiceGameMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cMusicManager::ServiceFrontEndMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,cMusicManager::ServiceGameMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cMusicManager::DisplayRadioStationName,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,

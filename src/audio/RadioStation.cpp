@@ -52,6 +52,29 @@ cMusicManager::PlayerInCar()
 	}
 }
 
+static void
+CountStationsForward(const int curRadio, int8 &pRetune, int8 gStreamedSound)
+{
+	int8 gRetuneCounter;
+
+	gRetuneCounter = gNumRetunePresses;
+	pRetune = curRadio;
+
+	if(gStreamedSound == STREAMED_SOUND_WATER_AMBIENT)
+		pRetune = STREAMED_SOUND_CITY_AMBIENT; // which is RADIO_OFF
+
+	while(gRetuneCounter) {
+		if(pRetune == RADIO_OFF) {
+			pRetune = HEAD_RADIO;
+		} else if(pRetune < USERTRACK) {
+			pRetune = pRetune + 1;
+		}
+		if(pRetune == USERTRACK) pRetune = RADIO_OFF;
+
+		--gRetuneCounter;
+	}
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -119,22 +142,7 @@ cMusicManager::DisplayRadioStationName()
 			pRetune = gNumRetunePresses + gStreamedSound;
 
 			if(pRetune >= USERTRACK) {
-				gRetuneCounter = gNumRetunePresses;
-				pRetune = curRadio;
-
-				if(gStreamedSound == STREAMED_SOUND_WATER_AMBIENT)
-					pRetune = STREAMED_SOUND_CITY_AMBIENT; // which is RADIO_OFF
-
-				while(gRetuneCounter) {
-					if(pRetune == RADIO_OFF) {
-						pRetune = HEAD_RADIO;
-					} else if(pRetune < USERTRACK) {
-						pRetune = pRetune + 1;
-					}
-					if(pRetune == USERTRACK) pRetune = RADIO_OFF;
-
-					--gRetuneCounter;
-				}
+				CountStationsForward(curRadio, pRetune, gStreamedSound);
 			}
 		}
 
