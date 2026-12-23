@@ -46,6 +46,16 @@ cMusicManager::cMusicManager()
 	bHasStarted = FALSE;
 }
 
+static void
+InitialiseTracks(cMusicManager *manager, int pos)
+{
+	for (int i = 0; i < TOTAL_STREAMED_SOUNDS; i++) {
+		manager->m_aTracks[i].m_nLength = SampleManager.GetStreamedFileLength(i);
+		manager->m_aTracks[i].m_nPosition = pos * AudioManager.m_anRandomTable[i % 5] % manager->m_aTracks[i].m_nLength;
+		manager->m_aTracks[i].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+}
+
 bool8
 cMusicManager::Initialise()
 {
@@ -103,11 +113,7 @@ cMusicManager::Initialise()
 		}
 #endif
 
-		for (int i = 0; i < TOTAL_STREAMED_SOUNDS; i++) {
-			m_aTracks[i].m_nLength = SampleManager.GetStreamedFileLength(i);
-			m_aTracks[i].m_nPosition = pos * AudioManager.m_anRandomTable[i % 5] % m_aTracks[i].m_nLength;
-			m_aTracks[i].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-		}
+		InitialiseTracks(this, pos);
 
 		m_bResetTimers = FALSE;
 		m_nResetTime = 0;
