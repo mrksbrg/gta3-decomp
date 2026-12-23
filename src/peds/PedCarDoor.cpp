@@ -140,6 +140,29 @@ SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 	}
 }
 
+static void
+SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
+{
+	if (veh->GetUp().z <= -0.8f)
+		vehIsUpsideDown = true;
+
+	if (ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR) {
+		SetRotationAtRightDoor(ped, veh, vehIsUpsideDown);
+	} else if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
+		SetRotationAtLeftDoor(ped, veh, vehIsUpsideDown);
+	} else {
+		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
+
+		if (vehIsUpsideDown) {
+			ped->m_fRotationDest = veh->GetForward().Heading();
+		} else if (veh->bIsBus) {
+			ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
+		} else {
+			ped->m_fRotationDest = veh->GetForward().Heading();
+		}
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -166,24 +189,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	CVehicle *veh = m_pMyVehicle;
 
 	// Not quite right, IsUpsideDown func. checks for <= -0.9f.
-	if (veh->GetUp().z <= -0.8f)
-		vehIsUpsideDown = true;
-
-	if (m_vehDoor == CAR_DOOR_RF || m_vehDoor == CAR_DOOR_RR) {
-		SetRotationAtRightDoor(this, veh, vehIsUpsideDown);
-	} else if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR) {
-		SetRotationAtLeftDoor(this, veh, vehIsUpsideDown);
-	} else {
-		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
-
-		if (vehIsUpsideDown) {
-			m_fRotationDest = veh->GetForward().Heading();
-		} else if (veh->bIsBus) {
-			m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
-		} else {
-			m_fRotationDest = veh->GetForward().Heading();
-		}
-	}
+	SetRotationAtDoor(this, vehIsUpsideDown, veh);
 
 	if (!bInVehicle)
 		seatPosMult = 1.0f;
