@@ -541,6 +541,14 @@ RequestLookingBehind(CCam *cam, CPad *pad)
 			TheCamera.m_bCamDirectlyInFront = true;
 }
 
+static void
+RequestLookingForward(CCam *cam, CPad *pad)
+{
+	if (!IsPlayerLookingAway(pad))
+		if (cam->DirectionWasLooking != LOOKING_FORWARD)
+			TheCamera.m_bCamDirectlyBehind = true;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -654,9 +662,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	RequestLookingBehind(this, pad);
 
 	// Taken from RotCamIfInFrontCar, because we don't call it anymore
-	if (!IsPlayerLookingAway(pad))
-		if (DirectionWasLooking != LOOKING_FORWARD)
-			TheCamera.m_bCamDirectlyBehind = true;
+	RequestLookingForward(this, pad);
 
 	// Called when we just entered the car, just started to look behind or returned back from looking left, right or behind
 	if (ShouldResetCarCam(this)) {
