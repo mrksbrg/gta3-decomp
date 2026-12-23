@@ -382,6 +382,20 @@ SwingDoorWhileClosing(CPed *ped, CAutomobile *veh)
 		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_CLOSE_DOOR_LHS, 1.0f);
 }
 
+static void
+SitDownAndLeaveAgain(CPed *ped, CVehicle *veh)
+{
+	ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
+	CPed::PedSetInCarCB(nil, ped);
+
+	ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+	if (!ped->IsPlayer())
+		ped->bFleeAfterExitingCar = true;
+
+	ped->bUsePedNodeSeek = true;
+	ped->m_pNextPathNode = nil;
+}
+
 void
 CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -426,15 +440,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 				)
 				veh->bIsBeingCarJacked = false;
 
-			ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
-			PedSetInCarCB(nil, ped);
-
-			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-			if (!ped->IsPlayer())
-				ped->bFleeAfterExitingCar = true;
-
-			ped->bUsePedNodeSeek = true;
-			ped->m_pNextPathNode = nil;
+			SitDownAndLeaveAgain(ped, veh);
 
 		} else {
 			StopAnim(animAssoc);
