@@ -8131,6 +8131,12 @@ cAudioManager::ProcessPoliceCellBeatingScriptObject(uint8 sound)
 }
 #pragma endregion All the code for script object audio on the map
 
+static bool
+CanHearRain(void)
+{
+	return CWeather::Rain > 0.0f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain());
+}
+
 void
 cAudioManager::ProcessWeather(int32 id)
 {
@@ -8168,7 +8174,7 @@ cAudioManager::ProcessWeather(int32 id)
 		SET_SOUND_REFLECTION(FALSE);
 		AddSampleToRequestedQueue();
 	}
-	if (CWeather::Rain > 0.0f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain())) {
+	if (CanHearRain()) {
 		m_sQueueSample.m_nSampleIndex = SFX_RAIN;
 		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_RAIN);
 		m_sQueueSample.m_nVolume = (uint8)(25.0f * CWeather::Rain);
