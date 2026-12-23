@@ -717,6 +717,15 @@ AddStateFlags(CEntity *entity, uint32 &tmp)
 	if (entity->bHasCollided) tmp |= BIT(19);
 }
 
+static void
+AddStreamingFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bOnlyDamagedByPlayer) tmp |= BIT(28);
+	if (entity->bStreamingDontDelete) tmp |= BIT(29);
+	if (entity->bZoneCulled) tmp |= BIT(30);
+	if (entity->bZoneCulled2) tmp |= BIT(31);
+}
+
 void
 CEntity::SaveEntityFlags(uint8*& buf)
 {
@@ -734,10 +743,7 @@ CEntity::SaveEntityFlags(uint8*& buf)
 	AddLookFlags(this, tmp);
 
 	AddProofFlags(this, tmp);
-	if (bOnlyDamagedByPlayer) tmp |= BIT(28);
-	if (bStreamingDontDelete) tmp |= BIT(29);
-	if (bZoneCulled) tmp |= BIT(30);
-	if (bZoneCulled2) tmp |= BIT(31);
+	AddStreamingFlags(this, tmp);
 
 	WriteSaveBuf(buf, tmp);
 
