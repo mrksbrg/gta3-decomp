@@ -732,6 +732,13 @@ ShouldFleeFromPlayersCops(CPed *ped)
 		&& ped->CharCreatedBy != MISSION_CHAR && FindPlayerPed()->m_pWanted->m_CurrentCops;
 }
 
+static bool
+IsCarOfTargetOutOfReach(CPed *ped, CVehicle *vehOfTarget)
+{
+	return vehOfTarget->bIsInWater || vehOfTarget->GetStatus() == STATUS_PLAYER_DISABLED
+		|| ped->m_pedInObjective->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1012,8 +1019,7 @@ CPed::ProcessObjective(void)
 				float distWithTargetSc = distWithTarget.Magnitude();
 				if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
 					CVehicle *vehOfTarget = m_pedInObjective->m_pMyVehicle;
-					if (vehOfTarget->bIsInWater || vehOfTarget->GetStatus() == STATUS_PLAYER_DISABLED
-						|| m_pedInObjective->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled()) {
+					if (IsCarOfTargetOutOfReach(this, vehOfTarget)) {
 						SetIdle();
 						return;
 					}
