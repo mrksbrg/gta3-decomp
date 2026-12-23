@@ -46,3 +46,4 @@ lap2-044,src/entities/Physical.cpp,smell overall code complexity,2026-12-23 22:3
 lap2-045,src/peds/PedCarDoor.cpp,smell overall code complexity,2026-12-23 22:40,c047d60614,7.9,2,2026-12-23 22:40,788764ebf8,8.41,kept
 lap2-046,src/entities/Physical.cpp,smell overall code complexity,2026-12-23 22:40,b12f0b4063,7.47,0,2026-12-23 22:40,105341365e,7.47,undone
 lap2-047,src/entities/Physical.cpp,smell overall code complexity,2026-12-23 22:44,4afb84b6d8,7.47,2,2026-12-23 22:45,f4114e2f96,7.94,kept
+lap2-048,src/peds/PedEnterCar.cpp,smell overall code complexity,2026-12-23 22:54,0f60b6ce4d,6.95,,,,,open
