@@ -721,6 +721,13 @@ IsBoatObscured(CCam *cam, const CVector &TargetCoors, float WaterLevel, CColPoin
 	return CWorld::ProcessLineOfSight(TestPoint, TargetCoors, colPoint, entity, true, false, false, true, false, true, true);
 }
 
+static void
+SetBetaOnReset(CCam *cam, float Beta)
+{
+	if(cam->ResetStatics)
+		cam->Beta = Beta;
+}
+
 static float
 FindDeltaBetaBehindBoat(CCam *cam, const CVector &TargetCoors, float TargetOrientation, float WaterLevel)
 {
@@ -751,8 +758,7 @@ FindDeltaBetaBehindBoat(CCam *cam, const CVector &TargetCoors, float TargetOrien
 	}else if(Test1 == 0.0f){
 		DeltaBeta = 0.0f;
 	}else if(AreAllBoatViewsClear(Test1, Test2, Test3)){
-		if(cam->ResetStatics)
-			cam->Beta = TargetOrientation;
+		SetBetaOnReset(cam, TargetOrientation);
 		DeltaBeta = TargetOrientation - cam->Beta;
 	}
 	return DeltaBeta;
