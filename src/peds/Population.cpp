@@ -909,6 +909,12 @@ IsInAbandonedZone(eLevelName level, const CVector &pos)
 	return level != LEVEL_GENERIC && level != CCollision::ms_collisionInMemory && pos.z > -4.0f;
 }
 
+static bool
+IsCarOutsideZones(CVehicle *veh)
+{
+	return veh && veh->m_nZoneLevel == LEVEL_GENERIC && veh->IsCar();
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -921,7 +927,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 
 			CVehicle* veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
-			if (veh && veh->m_nZoneLevel == LEVEL_GENERIC && veh->IsCar()) {
+			if (IsCarOutsideZones(veh)) {
 
 				if(IsDrivenByRandomPed(veh)) {
 

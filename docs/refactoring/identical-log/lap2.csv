@@ -439,3 +439,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
 2026-12-23,,P,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::ServiceCollisions differs; cAudioManager::ServiceCollisions is gone
 2026-12-23,,D,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPopulation::ManagePopulation,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::ManagePopulation differs
+2026-12-23,,D,CPopulation::FindClosestZoneForCoors,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::FindClosestZoneForCoors differs
+2026-12-23,,P,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
