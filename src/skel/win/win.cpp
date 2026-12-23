@@ -859,6 +859,30 @@ ResumeMovie(const LONG &state, const HWND &window)
 	}
 }
 
+static void
+PauseOrResumeMovie(const WPARAM &wParam, const HWND &window)
+{
+	LONG state;
+	pMC->GetState(10, &state);
+	
+	if ( !(BOOL)wParam ) // losing activation
+	{
+		if ( state == State_Running && pMC != nil )
+		{
+			HRESULT hr = pMC->Pause();
+
+			if (hr == S_FALSE)
+				OutputDebugString("Failed to pause the MPEG");
+			else
+				WaitForState(State_Paused);
+		}
+	}
+	else
+	{
+		ResumeMovie(state, window);
+	}
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1091,25 +1115,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 				{
 					ASSERT(pMC != nil);
 					
-					LONG state;
-					pMC->GetState(10, &state);
-					
-					if ( !(BOOL)wParam ) // losing activation
-					{
-						if ( state == State_Running && pMC != nil )
-						{
-							HRESULT hr = pMC->Pause();
-
-							if (hr == S_FALSE)
-								OutputDebugString("Failed to pause the MPEG");
-							else
-								WaitForState(State_Paused);
-						}
-					}
-					else
-					{
-						ResumeMovie(state, window);
-					}
+					PauseOrResumeMovie(wParam, window);
 					
 					break;
 				}
