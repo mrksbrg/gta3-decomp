@@ -48,6 +48,12 @@ GetPedToJackOnRightSide(CPed *ped, CVehicle *car)
 	return pedInSeat;
 }
 
+static bool
+IsFreeToCarJack(CPed *ped)
+{
+	return ped->m_nPedState != PED_CARJACK && !ped->m_pVehicleAnim;
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -91,7 +97,7 @@ CPed::SetCarJack(CVehicle* car)
 		return;
 	if (!CanBeCarJacked(pedInSeat))
 		return;
-	if (!(m_nPedState != PED_CARJACK && !m_pVehicleAnim))
+	if (!(IsFreeToCarJack(this)))
 		return;
 	if (!((car->IsDoorReady(door) || car->IsDoorFullyOpen(door))))
 		return;
