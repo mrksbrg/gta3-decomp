@@ -3424,6 +3424,12 @@ IsProtectedFromUpsideDownDamage(CAutomobile *car)
 	return car->bNotDamagedUpsideDown || car->GetStatus() == STATUS_PLAYER_REMOTE || car->bIsInWater;
 }
 
+static bool
+IsDamagedByPlayersCar(CAutomobile *car, float impulse)
+{
+	return car->m_pDamageEntity && car->m_pDamageEntity == FindPlayerVehicle() && impulse > 10.0f;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -3606,7 +3612,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 				break;
 			}
 
-			if(m_pDamageEntity && m_pDamageEntity == FindPlayerVehicle() && impulse > 10.0f){
+			if(IsDamagedByPlayersCar(this, impulse)){
 				int money = (doubleMoney ? 2 : 1) * impulse*pHandling->nMonetaryValue/1000000.0f;
 				money = Min(money, 40);
 				if(money > 2){
