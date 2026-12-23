@@ -15,6 +15,17 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-23 22:24 NOT READY: campaign/mac-03 at 84b5d586db34a2d34c89e3f40cd6947117f56559 passed 91 of 91, but holds the commits to undo above or below this line
+- 2026-12-23 22:20 FAILED: undo 6ca626793a84336dcfc78e19f5089f4bb0881edb, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-23 22:20 FAILED: undo ee24a5c37262dad0e4c001e36e238193f5b9a8e1, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-23 22:20 FAILED: undo decda953d5025d3c0d352d4a27435760c85e5556, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-23 22:20 FAILED: undo 71804a388accb9bb8ba41eb706240d106faae800, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-23 22:20 FAILED: undo 7e2d993eeceef8deef51596a24f455a95a646ab6, refused: not the same code in src/control/Garages.cpp: CGarage::FindDoorsEntities differs
+- 2026-12-23 22:20 FAILED: undo 0b552def84584be62a22db6b6131510820c764f4, refused: not the same code in src/control/Garages.cpp: CGarage::TidyUpGarageClose differs; CGarages::Update differs
+- 2026-12-23 22:20 FAILED: undo fd5413bb7db7beefb2d4599187b89c8b10c164e2, refused: not the same code in src/control/Script.cpp: PassArgumentToNewScript is new; CRunningScript::ProcessCommands0To99 differs; CRunningScript::ProcessCommands0To99 is gone
+- 2026-12-23 22:20 FAILED: undo ec355a6c5f7ee4275788cc92d6e6877cfb2a2ee7, refused: not the same code in src/control/Script.cpp: CRunningScript::Process differs; CTheScripts::Process differs
+- 2026-12-23 22:20 FAILED: undo 5881027305a7c0a5e7354308f5e11d91a62ade82, refused: not the same code in src/control/Script.cpp: CTheScripts::Process differs; UpdateMissionCountersAndTexts is new
+- 2026-12-23 22:20 FAILED: undo baf56a3b09d5f4a90330b949ea4cecb76f5ab92c, refused: not the same code in src/control/Restart.cpp: CRestart::FindClosestPoliceRestartPoint differs; FindClosestPoliceStation is new
 - 2026-12-23 21:47 PASSED: campaign/lap1-02 at 5973128d, campaign/lap2-02 at c9d081a6 and campaign/mac-03 at 7c40afd1, merged together with master d3956e22, 91 of 91
 - 2026-12-23 21:42 PASSED: campaign/mac-03 at 7c40afd162e5e6078a7011e52515949a078b6729, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
 - 2026-12-23 21:33 PASSED: split 93f17f4b9acc586e2eccae7a4024d2c49f80e4e8 (AudioLogic.cpp), identical code, and part of 3f8c9127 that passed 91 of 91 with the steps to undo undone
@@ -308,3 +319,34 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `93f17f4b9acc586e2eccae7a4024d2c49f80e4e8` | refactor(AudioLogic): split src/audio/AudioLogicWorld.cpp off | compiled code of all files, and 91 runs | passed |
 | `ce46a3215fae3f66f3239e5dbbec140fce49cff6..3f8c912752f12197bb040fde916b4c8d1adbb31e` | 152 commits | all 91 runs, merged with c9d081a66f; s21_seed3 differed once: diverged at frame 1832; again 0 of 20, base 0 of 20 | passed |
 | `b95aa5e449a6d4c937de478749d437a6a91b1d28..7c40afd162e5e6078a7011e52515949a078b6729` | 163 commits | all 91 runs, merged with 5973128dad | passed |
+| `3a0549485089935079d1219267befefe4a595efa` | refactor(Script): simplify CRunningScript::Process | identical code | passed |
+| `8b0fe229debafb2029c7c34cdbdcd1215bff7273` | refactor(Script): simplify CMissionCleanup::Process | identical code | passed |
+| `6d8171ef9250c9e36f104f8e63d642b626f55dd0` | refactor(Garages): simplify CGarage::StoreAndRemoveCarsForThisHideout | identical code | passed |
+| `4be394347099bec011cda51ba7feb13389132f2f` | refactor(Garages): simplify CGarage::TidyUpGarage | identical code | passed |
+| `9792737db8af98b3cfdc96166d93cb36d5865aa3` | refactor(Garages): simplify CGarage::IsEntityEntirelyInside3D | identical code | passed |
+| `9395a58930e13c7c584fe9cb0cfdbaaf1a01fd49` | refactor(Garages): simplify CGarage::IsEntityTouching3D | identical code | passed |
+| `cc8e13c81cc2cddeae62908b5d4453ca37d9ca5e` | refactor(Garages): simplify CGarage::RemoveCarsBlockingDoorNotInside | identical code | passed |
+| `0be6892d9bf885270123fe2bbe95e0d2e436e8a8` | refactor(Garages): simplify CGarage::IsStaticPlayerCarEntirelyInside | identical code | passed |
+| `631617b4ca6e8a19450e9782abad19e5e85fbce6` | refactor(Garages): simplify CGarages::IsPointInAGarageCameraZone | identical code | passed |
+| `3f2b37bd009677e099513f51b9dfb666308049c9` | refactor(Garages): simplify CGarages::SetAllDoorsBackToOriginalHeight | identical code | passed |
+| `a1f30c115de029eea56067268aa61180e3c9688b` | refactor(Garages): simplify CGarages::IsPointWithinHideOutGarage | identical code | passed |
+| `476b9e0b222b27de5581bf9a43b4911d3c340632` | refactor(Garages): simplify CGarages::CloseHideOutGaragesBeforeSave | identical code | passed |
+| `67e781843dcea2021a19125fbbb3e79ba121ace8` | refactor(Garages): simplify CGarages::IsPointInAGarageCameraZone | identical code | passed |
+| `b4622d94f52dfd0df570cd9e3de550efb8122787` | refactor(SceneEdit): simplify CSceneEdit::SelectActor | identical code | passed |
+| `18b7fc3a741809c4ae060e1e3d794154e8ffabad` | refactor(SceneEdit): simplify CSceneEdit::SelectVehicle | identical code | passed |
+| `71af0923486b168e6d396e42df403ffa2ef347aa` | refactor(SceneEdit): simplify CSceneEdit::SelectActor2 | identical code | passed |
+| `833e36befa686d50aceb2deac55578f9cd95a93c` | refactor(SceneEdit): simplify CSceneEdit::SelectActor2 | identical code | passed |
+| `5b0c13988095c43f643a405ff749e6982385f362` | refactor(SceneEdit): simplify CSceneEdit::SelectActor2 | identical code | passed |
+| `f140f8e15abcb0f21d7250952316503023147340` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | identical code | passed |
+| `40108d8ec4549c44515e969d766ab8fe4bc1f326` | refactor(Script5): simplify CTheScripts::ClearSpaceForMissionEntity | identical code | passed |
+| `baf56a3b09d5f4a90330b949ea4cecb76f5ab92c` | refactor(Restart): simplify CRestart::FindClosestPoliceRestartPoint | text and compiled code | refused: not the same code in src/control/Restart.cpp: CRestart::FindClosestPoliceRestartPoint differs; FindClosestPoliceStation is new |
+| `5881027305a7c0a5e7354308f5e11d91a62ade82` | refactor(Script): simplify CTheScripts::Process | text and compiled code | refused: not the same code in src/control/Script.cpp: CTheScripts::Process differs; UpdateMissionCountersAndTexts is new |
+| `ec355a6c5f7ee4275788cc92d6e6877cfb2a2ee7` | refactor(Script): simplify CRunningScript::Process | text and compiled code | refused: not the same code in src/control/Script.cpp: CRunningScript::Process differs; CTheScripts::Process differs |
+| `fd5413bb7db7beefb2d4599187b89c8b10c164e2` | refactor(Script): simplify CRunningScript::ProcessCommands0To99 | text and compiled code | refused: not the same code in src/control/Script.cpp: PassArgumentToNewScript is new; CRunningScript::ProcessCommands0To99 differs; CRunningScript::ProcessCommands0To99 is gone |
+| `0b552def84584be62a22db6b6131510820c764f4` | refactor(Garages): simplify CGarage::TidyUpGarageClose | text and compiled code | refused: not the same code in src/control/Garages.cpp: CGarage::TidyUpGarageClose differs; CGarages::Update differs |
+| `7e2d993eeceef8deef51596a24f455a95a646ab6` | refactor(Garages): simplify CGarage::FindDoorsEntitiesSectorList | text and compiled code | refused: not the same code in src/control/Garages.cpp: CGarage::FindDoorsEntities differs |
+| `71804a388accb9bb8ba41eb706240d106faae800` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
+| `decda953d5025d3c0d352d4a27435760c85e5556` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
+| `ee24a5c37262dad0e4c001e36e238193f5b9a8e1` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
+| `6ca626793a84336dcfc78e19f5089f4bb0881edb` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..84b5d586db34a2d34c89e3f40cd6947117f56559` | 201 commits | all 91 runs, merged with 3d6b393726 | passed |
