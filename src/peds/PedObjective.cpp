@@ -233,6 +233,24 @@ FindDistanceToTarget(CPed *ped, const CVector &carOrOurPos, CVector &distWithTar
 	}
 }
 
+static void
+ChooseDistanceBehindObstacle(CPed *ped, float &maxDistToKeep)
+{
+	if (ped->bObstacleShowedUpDuringKillObjective) {
+		if (ped->m_nPedType == PEDTYPE_COP) {
+			if (MustKeepLongDistance(ped)) {
+				maxDistToKeep = 6.0f;
+			} else if (ped->m_fleeFrom && ped->m_fleeFrom->IsVehicle()) {
+				maxDistToKeep = 4.0f;
+			} else {
+				maxDistToKeep = 2.0f;
+			}
+		} else {
+			maxDistToKeep = 2.0f;
+		}
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -706,19 +724,7 @@ CPed::ProcessObjective(void)
 								}
 							}
 						}
-						if (bObstacleShowedUpDuringKillObjective) {
-							if (m_nPedType == PEDTYPE_COP) {
-								if (MustKeepLongDistance(this)) {
-									maxDistToKeep = 6.0f;
-								} else if (m_fleeFrom && m_fleeFrom->IsVehicle()) {
-									maxDistToKeep = 4.0f;
-								} else {
-									maxDistToKeep = 2.0f;
-								}
-							} else {
-								maxDistToKeep = 2.0f;
-							}
-						}
+						ChooseDistanceBehindObstacle(this, maxDistToKeep);
 						if (distWithTargetSc <= maxDistToKeep) {
 							SetMoveState(PEDMOVE_STILL);
 							bIsPointingGunAt = true;
