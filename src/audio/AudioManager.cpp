@@ -995,6 +995,18 @@ IsSameSample(const tSound &sample, const tSound &active)
 		sample.m_nSampleIndex == active.m_nSampleIndex;
 }
 
+static void
+StopUnusedChannels(cAudioManager *manager)
+{
+	for (uint8 i = 0; i < manager->m_nActiveSamples; i++) {
+		if (manager->m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && !manager->m_asActiveSamples[i].m_bIsBeingPlayed) {
+			SampleManager.StopChannel(i);
+			manager->m_asActiveSamples[i].m_nSampleIndex = NO_SAMPLE;
+			manager->m_asActiveSamples[i].m_nEntityIndex = AEHANDLE_NONE;
+		}
+	}
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -1120,13 +1132,7 @@ cAudioManager::ProcessActiveQueues()
 			}
 		}
 	}
-	for (uint8 i = 0; i < m_nActiveSamples; i++) {
-		if (m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && !m_asActiveSamples[i].m_bIsBeingPlayed) {
-			SampleManager.StopChannel(i);
-			m_asActiveSamples[i].m_nSampleIndex = NO_SAMPLE;
-			m_asActiveSamples[i].m_nEntityIndex = AEHANDLE_NONE;
-		}
-	}
+	StopUnusedChannels(this);
 	for (uint8 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
 		if (!sample.m_bIsBeingPlayed && !sample.m_bIsPlayingFinished && m_asAudioEntities[sample.m_nEntityIndex].m_bIsUsed && sample.m_nSampleIndex < NO_SAMPLE) {
