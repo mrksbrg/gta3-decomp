@@ -215,6 +215,24 @@ LeavesPlayerToCops(CPed *ped)
 		&& !ped->bKindaStayInSamePlace;
 }
 
+static void
+FindDistanceToTarget(CPed *ped, const CVector &carOrOurPos, CVector &distWithTarget)
+{
+	CVector targetCarOrHisPos;
+
+	if (ped->m_pedInObjective) {
+		if (ped->m_pedInObjective->InVehicle() && ped->m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
+			targetCarOrHisPos = ped->m_pedInObjective->m_pMyVehicle->GetPosition();
+		} else {
+			targetCarOrHisPos = ped->m_pedInObjective->GetPosition();
+		}
+		distWithTarget = targetCarOrHisPos - carOrOurPos;
+	} else if (ped->m_carInObjective) {
+		targetCarOrHisPos = ped->m_carInObjective->GetPosition();
+		distWithTarget = targetCarOrHisPos - carOrOurPos;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -225,7 +243,6 @@ CPed::ProcessObjective(void)
 	UpdateFromLeader();
 
 	CVector carOrOurPos;
-	CVector targetCarOrHisPos;
 	CVector distWithTarget;
 
 	if (CanProcessObjective(this)) {
@@ -239,17 +256,7 @@ CPed::ProcessObjective(void)
 			carOrOurPos = GetPosition();
 		}
 
-		if (m_pedInObjective) {
-			if (m_pedInObjective->InVehicle() && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
-				targetCarOrHisPos = m_pedInObjective->m_pMyVehicle->GetPosition();
-			} else {
-				targetCarOrHisPos = m_pedInObjective->GetPosition();
-			}
-			distWithTarget = targetCarOrHisPos - carOrOurPos;
-		} else if (m_carInObjective) {
-			targetCarOrHisPos = m_carInObjective->GetPosition();
-			distWithTarget = targetCarOrHisPos - carOrOurPos;
-		}
+		FindDistanceToTarget(this, carOrOurPos, distWithTarget);
 
 		switch (m_objective) {
 			case OBJECTIVE_NONE:
