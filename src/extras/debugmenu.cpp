@@ -981,6 +981,24 @@ FindMouseOverScrollArrow(void)
 	}
 }
 
+static void
+RepeatLastButton(void)
+{
+	if(lastbuttondown){
+		if(buttondown[lastbuttondown-1]){
+			int curtime = CTimer::GetTimeInMilliseconds();
+			if(curtime - downtime > REPEATDELAY){
+				if(curtime - repeattime > REPEATINTERVAL){
+					repeattime = curtime;
+					*buttonptr = 1;
+				}
+			}
+		}else{
+			lastbuttondown = 0;
+		}
+	}
+}
+
 void
 processInput(void)
 {
@@ -1009,19 +1027,7 @@ processInput(void)
 	}
 	MUHBUTTONS
 #undef X
-	if(lastbuttondown){
-		if(buttondown[lastbuttondown-1]){
-			int curtime = CTimer::GetTimeInMilliseconds();
-			if(curtime - downtime > REPEATDELAY){
-				if(curtime - repeattime > REPEATINTERVAL){
-					repeattime = curtime;
-					*buttonptr = 1;
-				}
-			}
-		}else{
-			lastbuttondown = 0;
-		}
-	}
+	RepeatLastButton();
 
 	// Walk through all visible menus and figure out which one the mouse is over
 	mouseOverMenu = nil;
