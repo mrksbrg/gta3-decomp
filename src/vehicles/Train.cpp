@@ -174,6 +174,35 @@ PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, con
 			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
 }
 
+static void
+PlaceOnTrackAndMoveDoors(CTrain *train, float *engineTrackSpeed, const CVector &posRear, const CVector &posFront)
+{
+	PlaceOnTrack(train, engineTrackSpeed, posRear, posFront);
+
+	if(train->m_bProcessDoor)
+		switch(train->m_nDoorState){
+		case TRAIN_DOOR_CLOSED:
+			if(train->m_bTrainStopping){
+				train->m_nDoorTimer = CTimer::GetTimeInMilliseconds() + 1000;
+				train->m_nDoorState = TRAIN_DOOR_OPENING;
+				DMAudio.PlayOneShot(train->m_audioEntityId, SOUND_TRAIN_DOOR_CLOSE, 0.0f);
+			}
+			break;
+
+		case TRAIN_DOOR_OPENING:
+			KeepOpeningDoors(train);
+			break;
+
+		case TRAIN_DOOR_OPEN:
+			StartClosingDoors(train);
+			break;
+
+		case TRAIN_DOOR_CLOSING:
+			CloseDoorsSlowly(train);
+			break;
+		}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -262,30 +291,7 @@ CTrain::ProcessControl(void)
 	CVector posFront = (1.0f - f)*trackNodes[curTrackNodeFront].p + f*trackNodes[nextTrackNodeFront].p;
 
 	// Now set matrix
-	PlaceOnTrack(this, engineTrackSpeed, posRear, posFront);
-
-	if(m_bProcessDoor)
-		switch(m_nDoorState){
-		case TRAIN_DOOR_CLOSED:
-			if(m_bTrainStopping){
-				m_nDoorTimer = CTimer::GetTimeInMilliseconds() + 1000;
-				m_nDoorState = TRAIN_DOOR_OPENING;
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_TRAIN_DOOR_CLOSE, 0.0f);
-			}
-			break;
-
-		case TRAIN_DOOR_OPENING:
-			KeepOpeningDoors(this);
-			break;
-
-		case TRAIN_DOOR_OPEN:
-			StartClosingDoors(this);
-			break;
-
-		case TRAIN_DOOR_CLOSING:
-			CloseDoorsSlowly(this);
-			break;
-		}
+	PlaceOnTrackAndMoveDoors(this, engineTrackSpeed, posRear, posFront);
 
 	UpdatePositionInWorld(this);
 
