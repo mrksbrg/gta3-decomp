@@ -101,3 +101,4 @@ lap1-099,src/core/Radar.cpp,function CRadar::Draw3dMarkers,2026-12-23 17:53,49bf
 lap1-100,src/core/FileMgr.cpp,function myfopen,2026-12-23 18:09,f9d393aa66,8.67,1,2026-12-23 18:09,7af83e10c7,8.81,kept
 lap1-101,src/core/FileMgr.cpp,function myfwrite,2026-12-23 18:09,6f70275f64,8.81,1,2026-12-23 18:10,d1969de68e,9.09,kept
 lap1-102,src/core/CamTopDown.cpp,function CCam::Process_TopDown,2026-12-23 18:12,767c8078a2,9.0,1,2026-12-23 18:12,35246d00b2,9.37,kept
+lap1-103,src/core/CamTopDown.cpp,function CCam::Process_TopDownPed,2026-12-23 18:12,e51181c3a0,9.37,,,,,open
