@@ -2225,6 +2225,14 @@ CPed::ReactToAttack(CEntity *attacker)
 	}
 }
 
+static bool
+CanQuickJackDriver(CVehicle *veh)
+{
+	return !veh->bLowVehicle
+	       && veh->pDriver->CharCreatedBy != MISSION_CHAR
+	       && veh->pDriver->m_nPedState == PED_DRIVING;
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -2328,9 +2336,7 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 			if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && veh->pDriver) {
 
-				if (!veh->bLowVehicle
-					&& veh->pDriver->CharCreatedBy != MISSION_CHAR
-					&& veh->pDriver->m_nPedState == PED_DRIVING) {
+				if (CanQuickJackDriver(veh)) {
 
 					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_QUICKJACK);
 					ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
