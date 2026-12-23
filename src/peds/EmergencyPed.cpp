@@ -170,60 +170,13 @@ CEmergencyPed::FiremanAI(void)
 	}
 }
 
-static bool
-IsThreatenedByPlayer(CPed *medic)
-{
-	return medic->m_threatEntity && medic->m_threatEntity->IsPed() && ((CPed*)medic->m_threatEntity)->IsPlayer();
-}
-
-static bool
-IsEnteringVehicle(CPed *ped, CVehicle *vehicle)
-{
-	return (ped->m_nPedState == PED_SEEK_CAR || ped->m_nPedState == PED_ENTER_CAR)
-		&& ped->m_pMyVehicle == vehicle;
-}
-
-static bool
-IsDriverSeatTaken(CPed *medic)
-{
-	return medic->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || medic->m_pMyVehicle->pDriver || medic->m_pMyVehicle->m_nGettingInFlags;
-}
-
-static bool
-IsIdleOutsideAmbulance(CPed *medic)
-{
-	return medic->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
-		&& medic->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER
-		&& medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT;
-}
-
-static bool
-IsNextToAccident(float distToEmergency, CAccident *accident)
-{
-	return distToEmergency < 1.0f
-		|| distToEmergency < 4.5f && accident->m_nMedicsPerformingCPR;
-}
-
-static bool
-IsRevivedOrGone(CPed *revivedPed)
-{
-	return !revivedPed || revivedPed->m_fHealth > 0.0f || revivedPed->bFadeOut;
-}
-
-static bool
-IsWaitingInAmbulance(CPed *medic)
-{
-	return medic->m_pMyVehicle->pDriver == medic && medic->m_nPedState == PED_DRIVING
-		&& medic->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE && !(CGeneral::GetRandomNumber() & 31);
-}
-
 void
 CEmergencyPed::MedicAI(void)
 {
 	float distToEmergency;
 	if (!bInVehicle && IsPedInControl()) {
 		ScanForThreats();
-		if (IsThreatenedByPlayer(this)) {
+		if (m_threatEntity && m_threatEntity->IsPed() && ((CPed*)m_threatEntity)->IsPlayer()) {
 			if (((CPed*)m_threatEntity)->GetWeapon()->IsTypeMelee()) {
 				SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
 			} else {
@@ -242,13 +195,15 @@ CEmergencyPed::MedicAI(void)
 				m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
 				Say(SOUND_PED_LEAVE_VEHICLE);
-			} else if (IsWaitingInAmbulance(this)) {
+			} else if (m_pMyVehicle->pDriver == this && m_nPedState == PED_DRIVING
+				&& m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE && !(CGeneral::GetRandomNumber() & 31)) {
 
 				bool waitUntilMedicEntersCar = false;
 				for (int i = 0; i < m_numNearPeds; ++i) {
 					CPed *nearPed = m_nearPeds[i];
 					if (nearPed->m_nPedType == PEDTYPE_EMERGENCY) {
-						if (IsEnteringVehicle(nearPed, m_pMyVehicle)) {
+						if ((nearPed->m_nPedState == PED_SEEK_CAR || nearPed->m_nPedState == PED_ENTER_CAR)
+							&& nearPed->m_pMyVehicle == m_pMyVehicle) {
 							waitUntilMedicEntersCar = true;
 							break;
 						}
@@ -290,12 +245,14 @@ CEmergencyPed::MedicAI(void)
 				} else {
 					if (m_pMyVehicle) {
 						if (!bInVehicle) {
-							if (IsDriverSeatTaken(this)) {
+							if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_pMyVehicle->pDriver || m_pMyVehicle->m_nGettingInFlags) {
 
 								CPed* driver = m_pMyVehicle->pDriver;
 								if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 									SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
-								} else if (IsIdleOutsideAmbulance(this)) {
+								} else if (m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
+									&& m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER
+									&& m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 									SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_pMyVehicle);
 								}
 							} else {
@@ -337,14 +294,15 @@ CEmergencyPed::MedicAI(void)
 					} else if (distToEmergency < 4.5f) {
 						bIsRunning = false;
 						SetMoveState(PEDMOVE_WALK);
-						if (IsNextToAccident(distToEmergency, m_pAttendedAccident)) {
+						if (distToEmergency < 1.0f
+							|| distToEmergency < 4.5f && m_pAttendedAccident->m_nMedicsPerformingCPR) {
 							m_nEmergencyPedState = EMERGENCY_PED_START_CPR;
 						}
 					}
 				}
 				break;
 			case EMERGENCY_PED_START_CPR:
-				if (IsRevivedOrGone(m_pRevivedPed)) {
+				if (!m_pRevivedPed || m_pRevivedPed->m_fHealth > 0.0f || m_pRevivedPed->bFadeOut) {
 					m_nEmergencyPedState = EMERGENCY_PED_DETERMINE_NEXT_STATE;
 				} else {
 					m_pRevivedPed->m_bloodyFootprintCountOrDeathTime = CTimer::GetTimeInMilliseconds();

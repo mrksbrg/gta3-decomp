@@ -53,22 +53,14 @@ CRouteNode::AddRoutePoint(int16 route, CVector pos)
 	gaRoutes[point].m_pos = pos;
 }
 
-static uint16
-FindFirstPoint(int16 route)
-{
-	uint16 first_point;
-	for (first_point = 0; first_point < NUMPEDROUTES; first_point++) {
-		if (gaRoutes[first_point].m_route == route)
-			break;
-	}
-	return first_point;
-}
-
 void
 CRouteNode::RemoveRoute(int16 route)
 {
 	uint16 first_point, last_point, i;
-	first_point = FindFirstPoint(route);
+	for (first_point = 0; first_point < NUMPEDROUTES; first_point++) {
+		if (gaRoutes[first_point].m_route == route)
+			break;
+	}
 	if (first_point == NUMPEDROUTES)
 		return;
 	for (last_point = first_point; last_point < NUMPEDROUTES; last_point++)

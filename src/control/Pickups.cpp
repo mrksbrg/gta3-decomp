@@ -142,18 +142,6 @@ CPickup::CanBePickedUp(CPlayerPed *player)
 	return !cannotBePickedUp;
 }
 
-static bool
-IsOutOfReach(CPickup *pickup, float dist)
-{
-	return dist > 100.0f || pickup->m_eType == PICKUP_IN_SHOP && dist > 2.4f;
-}
-
-static bool
-HasTimedOut(CPickup *pickup)
-{
-	return !pickup->m_bRemoved && (pickup->m_eType == PICKUP_ONCE_TIMEOUT || pickup->m_eType == PICKUP_MONEY) && CTimer::GetTimeInMilliseconds() > pickup->m_nTimer;
-}
-
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
@@ -164,7 +152,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 		if (CTimer::GetTimeInMilliseconds() > m_nTimer) {
 			// respawn pickup if we're far enough
 			float dist = (FindPlayerCoors().x - m_vecPos.x) * (FindPlayerCoors().x - m_vecPos.x) + (FindPlayerCoors().y - m_vecPos.y) * (FindPlayerCoors().y - m_vecPos.y);
-			if (IsOutOfReach(this, dist)) {
+			if (dist > 100.0f || m_eType == PICKUP_IN_SHOP && dist > 2.4f) {
 				m_pObject = GiveUsAPickUpObject(-1);
 				if (m_pObject) {
 					CWorld::Add(m_pObject);
@@ -391,7 +379,7 @@ CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 		default: break;
 		}
 	}
-	if (HasTimedOut(this))
+	if (!m_bRemoved && (m_eType == PICKUP_ONCE_TIMEOUT || m_eType == PICKUP_MONEY) && CTimer::GetTimeInMilliseconds() > m_nTimer)
 		Remove();
 	return result;
 }
@@ -717,12 +705,6 @@ PickupPhase(CEntity *entity)
 #define PICKUP_PHASE(e) ((uintptr)(e))
 #endif
 
-static bool
-HasMessageOrBonus(CObject *object)
-{
-	return object->bPickupObjWithMessage || object->bOutOfStock || object->m_nBonusValue;
-}
-
 void
 CPickups::DoPickUpEffects(CEntity *entity)
 {
@@ -765,7 +747,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 			size, 65.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 
 		CObject *object = (CObject*)entity;
-		if (HasMessageOrBonus(object)) {
+		if (object->bPickupObjWithMessage || object->bOutOfStock || object->m_nBonusValue) {
 			float dist = Distance2D(pos, TheCamera.GetPosition());
 			const float MAXDIST = 12.0f;
 
@@ -1519,12 +1501,6 @@ CPacManPickups::ResetPowerPillsCarriedByPlayer()
 	}
 }
 
-static bool
-HasNoMoney(CPed *ped, int mi)
-{
-	return (mi >= MI_COP && mi <= MI_FIREMAN) || ped->CharCreatedBy == MISSION_CHAR || ped->bInVehicle;
-}
-
 void
 CPed::CreateDeadPedMoney(void)
 {
@@ -1533,7 +1509,7 @@ CPed::CreateDeadPedMoney(void)
 
 	int mi = GetModelIndex();
 
-	if (HasNoMoney(this, mi))
+	if ((mi >= MI_COP && mi <= MI_FIREMAN) || CharCreatedBy == MISSION_CHAR || bInVehicle)
 		return;
 
 	int money = CGeneral::GetRandomNumber() % 60;
@@ -1558,12 +1534,6 @@ CPed::CreateDeadPedMoney(void)
 	}
 }
 
-static bool
-IsNoWeaponToDrop(eWeaponType weapon, int weaponAmmo)
-{
-	return weapon == WEAPONTYPE_UNARMED || weapon == WEAPONTYPE_DETONATOR || weaponAmmo == 0;
-}
-
 void
 CPed::CreateDeadPedWeaponPickups(void)
 {
@@ -1578,7 +1548,7 @@ CPed::CreateDeadPedWeaponPickups(void)
 
 		eWeaponType weapon = GetWeapon(i).m_eWeaponType;
 		int weaponAmmo = GetWeapon(i).m_nAmmoTotal;
-		if (IsNoWeaponToDrop(weapon, weaponAmmo))
+		if (weapon == WEAPONTYPE_UNARMED || weapon == WEAPONTYPE_DETONATOR || weaponAmmo == 0)
 			continue;
 
 		angleToPed = i * 1.75f;

@@ -63,35 +63,6 @@ CGameLogic::SortOutStreamingAndMemory(const CVector &pos)
 	CTimer::Update();
 }
 
-static int
-GetBustedFine(int wantedLevel)
-{
-	int takeMoney;
-
-	switch (wantedLevel) {
-	case 0:
-	case 1:
-		takeMoney = 100;
-		break;
-	case 2:
-		takeMoney = 200;
-		break;
-	case 3:
-		takeMoney = 400;
-		break;
-	case 4:
-		takeMoney = 600;
-		break;
-	case 5:
-		takeMoney = 900;
-		break;
-	case 6:
-		takeMoney = 1500;
-		break;
-	}
-	return takeMoney;
-}
-
 void
 CGameLogic::Update()
 {
@@ -186,7 +157,29 @@ CGameLogic::Update()
 		if (CTimer::GetTimeInMilliseconds() - pPlayerInfo.m_nWBTime >= 0x1000) {
 #endif
 			pPlayerInfo.m_WBState = WBSTATE_PLAYING;
-			int takeMoney = GetBustedFine(pPlayerInfo.m_pPed->m_pWanted->GetWantedLevel());
+			int takeMoney;
+
+			switch (pPlayerInfo.m_pPed->m_pWanted->GetWantedLevel()) {
+			case 0:
+			case 1:
+				takeMoney = 100;
+				break;
+			case 2:
+				takeMoney = 200;
+				break;
+			case 3:
+				takeMoney = 400;
+				break;
+			case 4:
+				takeMoney = 600;
+				break;
+			case 5:
+				takeMoney = 900;
+				break;
+			case 6:
+				takeMoney = 1500;
+				break;
+			}
 			if (pPlayerInfo.m_bGetOutOfJailFree) {
 				pPlayerInfo.m_bGetOutOfJailFree = false;
 			} else {

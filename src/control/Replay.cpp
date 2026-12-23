@@ -266,12 +266,6 @@ void CReplay::Update(void)
 	}
 }
 
-static bool
-IsVehicleToRecord(CVehicle *v)
-{
-	return v && v->m_rwObject && v->GetModelIndex() != MI_AIRTRAIN && v->GetModelIndex() != MI_TRAIN;
-}
-
 void CReplay::RecordThisFrame(void)
 {
 #ifdef FIX_REPLAY_BUGS
@@ -279,7 +273,7 @@ void CReplay::RecordThisFrame(void)
 	CVehiclePool* vehiclesT = CPools::GetVehiclePool();
 	for (int i = 0; i < vehiclesT->GetSize(); i++) {
 		CVehicle* v = vehiclesT->GetSlot(i);
-		if (IsVehicleToRecord(v))
+		if (v && v->m_rwObject && v->GetModelIndex() != MI_AIRTRAIN && v->GetModelIndex() != MI_TRAIN)
 			memory_required += sizeof(tVehicleUpdatePacket);
 	}
 	CPedPool* pedsT = CPools::GetPedPool();
@@ -333,7 +327,7 @@ void CReplay::RecordThisFrame(void)
 	CVehiclePool* vehicles = CPools::GetVehiclePool();
 	for (int i = 0; i < vehicles->GetSize(); i++){
 		CVehicle* v = vehicles->GetSlot(i);
-		if (IsVehicleToRecord(v))
+		if (v && v->m_rwObject && v->GetModelIndex() != MI_AIRTRAIN && v->GetModelIndex() != MI_TRAIN)
 			StoreCarUpdate(v, i);
 	}
 	CPedPool* peds = CPools::GetPedPool();

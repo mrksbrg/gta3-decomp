@@ -82,12 +82,6 @@ CCopPed::~CCopPed()
 	ClearPursuit();
 }
 
-static bool
-CanBeArrested(CPed *player)
-{
-	return player->m_nPedState != PED_DIE && player->m_nPedState != PED_DEAD && player->m_nPedState != PED_ARRESTED;
-}
-
 // Parameter should always be CPlayerPed, but it seems they considered making civilians arrestable at some point
 void
 CCopPed::SetArrestPlayer(CPed *player)
@@ -118,7 +112,7 @@ CCopPed::SetArrestPlayer(CPed *player)
 		((CPlayerPed*)player)->m_pArrestingCop = this;
 		this->RegisterReference((CEntity**) &((CPlayerPed*)player)->m_pArrestingCop);
 
-	} else if (CanBeArrested(player)) {
+	} else if (player->m_nPedState != PED_DIE && player->m_nPedState != PED_DEAD && player->m_nPedState != PED_ARRESTED) {
 		player->m_nLastPedState = player->m_nPedState;
 		player->SetPedState(PED_ARRESTED);
 
@@ -228,18 +222,6 @@ CCopPed::SetPursuit(bool ignoreCopLimit)
 	}
 }
 
-static bool
-HasSuspectGivenUp(CPed *suspect)
-{
-	return suspect && (suspect->m_nPedState == PED_ARRESTED || suspect->DyingOrDead() || suspect->EnteringCar());
-}
-
-static bool
-IsInSameVehicle(CPed *suspect, CPed *cop)
-{
-	return suspect->bInVehicle && cop->m_pMyVehicle && suspect->m_pMyVehicle == cop->m_pMyVehicle;
-}
-
 void
 CCopPed::ArrestPlayer(void)
 {
@@ -249,13 +231,13 @@ CCopPed::ArrestPlayer(void)
 		if (suspect->CanSetPedState())
 			suspect->SetPedState(PED_ARRESTED);
 
-		if (IsInSameVehicle(suspect, this)) {
+		if (suspect->bInVehicle && m_pMyVehicle && suspect->m_pMyVehicle == m_pMyVehicle) {
 
 			// BUG? I will never understand why they used LINE_UP_TO_CAR_2...
 			LineUpPedWithCar(LINE_UP_TO_CAR_2);
 		}
 
-		if (HasSuspectGivenUp(suspect)) {
+		if (suspect && (suspect->m_nPedState == PED_ARRESTED || suspect->DyingOrDead() || suspect->EnteringCar())) {
 
 			CAnimBlendAssociation *arrestAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ARREST);
 			if (!arrestAssoc || arrestAssoc->blendDelta < 0.0f)

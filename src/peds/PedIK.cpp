@@ -175,12 +175,6 @@ CPedIK::GetWorldMatrix(RwFrame *source, RwMatrix *destination)
 	return destination;
 }
 
-static bool
-IsOutOfRange(float angle, float min, float max)
-{
-	return angle > max || angle < min;
-}
-
 LimbMoveStatus
 CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, LimbMovementInfo &moveInfo)
 {
@@ -199,7 +193,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 		result = ANGLES_SET_EXACTLY;
 	}
 
-	if (IsOutOfRange(limb.yaw, moveInfo.minYaw, moveInfo.maxYaw)) {
+	if (limb.yaw > moveInfo.maxYaw || limb.yaw < moveInfo.minYaw) {
 		limb.yaw = Clamp(limb.yaw, moveInfo.minYaw, moveInfo.maxYaw);
 		result = ANGLES_SET_TO_MAX;
 	}
@@ -217,7 +211,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 	else
 		result = ONE_ANGLE_COULDNT_BE_SET_EXACTLY;
 
-	if (IsOutOfRange(limb.pitch, moveInfo.minPitch, moveInfo.maxPitch)) {
+	if (limb.pitch > moveInfo.maxPitch || limb.pitch < moveInfo.minPitch) {
 		limb.pitch = Clamp(limb.pitch, moveInfo.minPitch, moveInfo.maxPitch);
 		result = ANGLES_SET_TO_MAX;
 	}
@@ -337,15 +331,6 @@ CPedIK::LookAtPosition(CVector const &pos)
 	return LookInDirection(yawToFace, pitchToFace);
 }
 
-static void
-RotateTorsoToAim(CPedIK *ik)
-{
-	if (TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() && ik->m_flags & CPedIK::AIMS_WITH_ARM)
-		ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, true);
-	else
-		ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, false);
-}
-
 bool
 CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 {
@@ -386,16 +371,11 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 		else if (status == ANGLES_SET_EXACTLY)
 			m_flags |= GUN_POINTED_SUCCESSFULLY;
 	}
-	RotateTorsoToAim(this);
+	if (TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() && m_flags & AIMS_WITH_ARM)
+		RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, true);
+	else
+		RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, false);
 	return result;
-}
-
-static LimbMoveStatus
-MoveLowerArm(CPedIK *ik, float laYaw)
-{
-	if (laYaw > 0.0f)
-		return ik->MoveLimb(ik->m_lowerArmOrient, laYaw, -DEGTORAD(45.0f), CPedIK::ms_lowerArmInfo);
-	return ik->MoveLimb(ik->m_lowerArmOrient, laYaw, 0.0f, CPedIK::ms_lowerArmInfo);
 }
 
 bool
@@ -455,7 +435,11 @@ CPedIK::PointGunInDirectionUsingArm(float targetYaw, float targetPitch)
 	if (uaStatus == ANGLES_SET_TO_MAX) {
 		float laYaw = uaYaw - m_upperArmOrient.yaw;
 
-		LimbMoveStatus laStatus = MoveLowerArm(this, laYaw);
+		LimbMoveStatus laStatus;
+		if (laYaw > 0.0f)
+			laStatus = MoveLimb(m_lowerArmOrient, laYaw, -DEGTORAD(45.0f), ms_lowerArmInfo);
+		else
+			laStatus = MoveLimb(m_lowerArmOrient, laYaw, 0.0f, ms_lowerArmInfo);
 
 		if (laStatus == ANGLES_SET_EXACTLY) {
 			m_flags |= GUN_POINTED_SUCCESSFULLY;
