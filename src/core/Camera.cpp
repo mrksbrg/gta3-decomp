@@ -256,6 +256,12 @@ ShouldFindTarget(CCamera *camera, bool obbeCam)
 		camera->m_bTargetJustBeenOnTrain;
 }
 
+static bool
+IsArrestedInFirstPerson(CCamera *camera)
+{
+	return camera->pTargetEntity->IsVehicle() && camera->CarZoomIndicator == CAM_ZOOM_1STPRS && FindPlayerPed()->GetPedState() == PED_ARRESTED;
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -322,7 +328,7 @@ CCamera::UpdateTargetEntity(void)
 			pTargetEntity = FindPlayerPed();
 		if(PLAYER->GetPedState() == PED_DRAG_FROM_CAR)
 			pTargetEntity = FindPlayerPed();
-		if(pTargetEntity->IsVehicle() && CarZoomIndicator == CAM_ZOOM_1STPRS && FindPlayerPed()->GetPedState() == PED_ARRESTED)
+		if(IsArrestedInFirstPerson(this))
 			pTargetEntity = FindPlayerPed();
 	}
 }
