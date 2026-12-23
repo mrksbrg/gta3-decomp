@@ -158,3 +158,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CWeapon::DoDoomAiming,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoDoomAiming differs
 2026-12-23,,D,cSampleManager::SetChannelEmittingVolume,src/audio/sampman_oal.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_oal.cpp: cSampleManager::SetChannelEmittingVolume differs
 2026-12-23,,P,cSampleManager::LoadSampleBank,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,ALDeviceList::FilterDevicesMinVer,src/audio/oal/aldlist.cpp,identical,19.44.35230,d06a7ceb3560,

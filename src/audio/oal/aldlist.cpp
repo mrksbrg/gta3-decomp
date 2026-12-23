@@ -177,12 +177,18 @@ int ALDeviceList::GetDefaultDevice()
 /* 
  * Deselects devices which don't have the specified minimum version
  */
+static bool
+IsOlderVersion(int dMajor, int dMinor, int major, int minor)
+{
+	return (dMajor < major) || ((dMajor == major) && (dMinor < minor));
+}
+
 void ALDeviceList::FilterDevicesMinVer(int major, int minor)
 {
 	int dMajor, dMinor;
 	for (unsigned int i = 0; i < nNumOfDevices; i++) {
 		GetDeviceVersion(i, &dMajor, &dMinor);
-		if ((dMajor < major) || ((dMajor == major) && (dMinor < minor))) {
+		if (IsOlderVersion(dMajor, dMinor, major, minor)) {
 			aDeviceInfo[i].bSelected = false;
 		}
 	}
