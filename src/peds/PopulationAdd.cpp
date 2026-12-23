@@ -352,6 +352,23 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	}
 }
 
+static void
+ChooseCivilianForCar(CVehicleModelInfo *carModelInfo, int defaultModel, const CZoneInfo &zoneInfo, int &preferredModel)
+{
+	int i = 15;
+	for(; i >= 0; i--) {
+		// Should return random model each time
+		preferredModel = CPopulation::ChooseCivilianOccupation(zoneInfo.pedGroup);
+		if (preferredModel == -1)
+			preferredModel = defaultModel;
+
+		if (((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_carsCanDrive & (1 << carModelInfo->m_vehicleClass))
+			break;
+	}
+	if (i == -1)
+		preferredModel = defaultModel;
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -414,18 +431,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 				preferredModel = ChooseGangOccupation(gangOfPed);
 			} else if (gangOfPed == NUM_GANGS) {
 			    CVehicleModelInfo *carModelInfo = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex()));
-				int i = 15;
-				for(; i >= 0; i--) {
-					// Should return random model each time
-					preferredModel = ChooseCivilianOccupation(zoneInfo.pedGroup);
-					if (preferredModel == -1)
-						preferredModel = defaultModel;
-
-					if (((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_carsCanDrive & (1 << carModelInfo->m_vehicleClass))
-						break;
-				}
-				if (i == -1)
-					preferredModel = defaultModel;
+				ChooseCivilianForCar(carModelInfo, defaultModel, zoneInfo, preferredModel);
 
 				pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->m_pedType;
 			}
