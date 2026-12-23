@@ -587,6 +587,22 @@ GetGangSize(int randVal)
 	return pedAmount;
 }
 
+static void
+PlaceNearGangLeader(CPed *gangLeader, int i, CVector &generatedCoors)
+{
+	// Align gang members in formation. (btw i can't be 0 in here)
+	float offsetMin = i * 0.75f;
+	float offsetMax = (i + 1.0f) * 0.75f - offsetMin;
+	float xOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
+	float yOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
+	if (CGeneral::GetRandomNumber() & 1)
+		xOffset = -xOffset;
+	if (CGeneral::GetRandomNumber() & 1)
+		yOffset = -yOffset;
+	generatedCoors.x = xOffset + gangLeader->GetPosition().x;
+	generatedCoors.y = yOffset + gangLeader->GetPosition().y;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -690,17 +706,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			if (i < pedAmount) {
 				//rand()
 				if (gangLeader) {
-					// Align gang members in formation. (btw i can't be 0 in here)
-					float offsetMin = i * 0.75f;
-					float offsetMax = (i + 1.0f) * 0.75f - offsetMin;
-					float xOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
-					float yOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
-					if (CGeneral::GetRandomNumber() & 1)
-						xOffset = -xOffset;
-					if (CGeneral::GetRandomNumber() & 1)
-						yOffset = -yOffset;
-					generatedCoors.x = xOffset + gangLeader->GetPosition().x;
-					generatedCoors.y = yOffset + gangLeader->GetPosition().y;
+					PlaceNearGangLeader(gangLeader, i, generatedCoors);
 				}
 			}
 			if (!CPedPlacement::IsPositionClearForPed(&generatedCoors))
