@@ -1067,6 +1067,15 @@ PlayCruising:
 	bLostTractionLastFrame = lostTraction;
 }
 
+static bool8
+AdvanceHornPattern(cAudioManager *audio, CVehicle *veh)
+{
+	veh->m_nCarHornTimer = Min(44, veh->m_nCarHornTimer);
+	if (veh->m_nCarHornTimer == 44)
+		veh->m_nCarHornPattern = (audio->m_FrameCounter + audio->m_sQueueSample.m_nEntityIndex) & 7;
+	return HornPattern[veh->m_nCarHornPattern][44 - veh->m_nCarHornTimer];
+}
+
 bool8
 cAudioManager::ProcessVehicleHorn(cVehicleParams& params)
 {
@@ -1081,10 +1090,7 @@ cAudioManager::ProcessVehicleHorn(cVehicleParams& params)
 
 	if (params.m_pVehicle->m_nCarHornTimer > 0) {
 		if (params.m_pVehicle->GetStatus() != STATUS_PLAYER) {
-			params.m_pVehicle->m_nCarHornTimer = Min(44, params.m_pVehicle->m_nCarHornTimer);
-			if (params.m_pVehicle->m_nCarHornTimer == 44)
-				params.m_pVehicle->m_nCarHornPattern = (m_FrameCounter + m_sQueueSample.m_nEntityIndex) & 7;
-			if (!HornPattern[params.m_pVehicle->m_nCarHornPattern][44 - params.m_pVehicle->m_nCarHornTimer])
+			if (!AdvanceHornPattern(this, params.m_pVehicle))
 				return TRUE;
 		}
 
