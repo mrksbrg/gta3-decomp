@@ -699,6 +699,20 @@ class Replayed(unittest.TestCase):
         got = self.named({}, new.replace("c->x &&", "c->z &&"), old, {6: "r1", 7: "", 8: ""})
         self.assertEqual(got["return c->a > 1 || c->b;"], "")
 
+    def test_this_becomes_a_parameter(self):
+        old = "void\nCCar::f(CPed *p)\n{\n\tone();\n\tif(p->car == this || m_health < 1 && IsMine(this)){\n\t\ttwo();\n\t}\n}\n"
+        new = ("static bool\nh(CCar *car, CPed *p)\n{\n\treturn p->car == car || car->m_health < 1 && IsMine(car);\n}\n\n" + old).replace(
+            "if(p->car == this || m_health < 1 && IsMine(this))", "if(h(this, p))")
+        line = "return p->car == car || car->m_health < 1 && IsMine(car);"
+        self.assertEqual(self.named({5: "r1"}, new, old)[line], "r1")
+        self.assertEqual(self.named({5: ""}, new, old)[line], "")
+        # another object is no `this`, nor is a parameter that is changed or hidden
+        self.assertEqual(self.named({5: "r1"}, new.replace("h(this, p)", "h(p->car, p)"), old)[line], "")
+        self.assertEqual(self.named({5: "r1"}, new.replace("\treturn", "\tcar = other();\n\treturn"), old)[line], "")
+        self.assertEqual(self.named({5: "r1"}, new.replace("\treturn", "\tCCar *car = other();\n\treturn"), old)[line], "")
+        # one of two calls gives something else
+        self.assertEqual(self.named({5: "r1"}, new.replace("two();", "two(h(other, p));"), old)[line], "")
+
     def test_brackets_that_matter(self):
         from replayed import canon
         self.assertEqual(canon("((a||(b||c))&&(d==1))"), "(a||b||c)&&d==1")
