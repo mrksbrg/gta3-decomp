@@ -420,6 +420,7 @@ SHARED = "origin/campaign/win-01"
 HARNESS = "src/extras/harness.cpp", "src/extras/harness.h"
 MAIN = "origin/master"  # where the pull requests go
 RESULTS = "docs/refactoring/%s-results.md"
+TREES = "docs/refactoring/replay-log/trees.csv"  # the merged game code that passed all runs
 HEAD = """# Results of the checks of lane %s
 
 Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
@@ -533,6 +534,50 @@ def by_lines(commit):
     return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
 
 
+def tree_passed(src, note=None):
+    """Did all runs pass with this src/ (a git tree)? With `note`: they just did."""
+    path = os.path.join(machine.REPO, TREES)
+    known = open(path, encoding="utf-8").read().splitlines() if os.path.exists(path) else ["src,when,what"]
+    if note is None:
+        return any(l.startswith(src + ",") for l in known)
+    if not tree_passed(src):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(known + ["%s,%s,%s" % (src, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), note.replace(",", ";"))]) + "\n")
+    return True
+
+
+def check_master(worktree):
+    """Plays the main branch, unless its game code is the merge of a round that passed."""
+    need_replay()
+    tip, src = guard.git("rev-parse", MAIN).strip(), guard.git("rev-parse", MAIN + ":src").strip()
+    if tree_passed(src):
+        print("master %s: this game code has passed" % tip[:10])
+        return 0
+    if os.path.exists(os.path.join(worktree, ".git")):
+        subprocess.run(["git", "reset", "--hard", "--quiet"], cwd=worktree, check=True)
+    prepare_worktree(worktree, tip)
+    words = (guard.git("ls-tree", "--name-only", SHARED, "--", *HARNESS) or "").split()
+    if words:
+        subprocess.run(["git", "checkout", "--quiet", SHARED, "--"] + words, cwd=worktree, check=True)
+    cov = covmap.load()
+    runs = sorted(cov["runs"], key=parse)
+    ok, errors, _ = machine.build(worktree, regenerate=True)
+    if not ok:
+        announce("win", "FAILED: master at %s does not build: %s" % (tip, "; ".join(map(str, errors[:2]))))
+        return 1
+    res = run_all(os.path.join(worktree, machine.EXE), runs, cov, "combine", [tip])
+    v, failing = verdict(res), [r for r in res if r[1] != "ok"]
+    if v == "PASS":
+        tree_passed(src, "master at " + tip[:10])
+        announce("win", "PASSED: master at %s, %d of %d" % (tip, len(runs), len(runs)))
+        return 0
+    if v == "ERROR":
+        return 2
+    announce("win", "FAILED: master at %s, %d runs differ, %s first: %s" % (tip, len(failing), failing[0][0], failing[0][2]))
+    return 1
+
+
 def merge_in(worktree, commit):
     """Merges into the worktree. Conflicts outside src/ do not matter to a test and keep our side.
     Returns the conflicting game files, after undoing the merge."""
@@ -619,6 +664,9 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         res = run_all(os.path.join(worktree, machine.EXE), runs, cov, "combine", changes)
         odd.extend("%s %s" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2])
         print("".join("  %s: %s\n" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2]), end="")
+        if verdict(res) == "PASS" and runs == everything:
+            tree_passed(subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, check=True,
+                                       universal_newlines=True).stdout.strip(), " and ".join(c[:10] for c in changes))
         return verdict(res), [r for r in res if r[1] != "ok"]
 
     def passed(b, how):
@@ -771,6 +819,8 @@ def main():
     c.add_argument("branches", nargs="+", help="such as origin/campaign/lap1-01")
     c.add_argument("--texts-only", action="store_true", help="only what needs no replay; combine does not repeat it")
     c.add_argument("--worktree", default=machine.REPO + "-verify-combine")
+    m = sub.add_parser("master")
+    m.add_argument("--worktree", default=machine.REPO + "-verify-combine")
     w = sub.add_parser("pending")
     w.add_argument("tip", nargs="?", default="HEAD")
     q = sub.add_parser("plan")
@@ -796,6 +846,8 @@ def main():
         elif a.cmd == "combine":
             rc = combine(a.branches, a.worktree, texts_only=a.texts_only)
             return 3 if rc == 1 else rc  # 1 is what a crash gives
+        elif a.cmd == "master":
+            rc = check_master(a.worktree)
         elif a.cmd == "pending":
             left = pending(a.tip)
             for c in left:

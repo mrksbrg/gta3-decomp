@@ -134,22 +134,30 @@ def results_so_far(tree, mutation_repo):
 def one_round(tree, mutation_repo):
     start = time.time()
     todo, left = branches()
+    main = (guard.git("rev-parse", "--verify", "--quiet", gate.MAIN + ":src") or "").strip()
+    new_main = bool(main) and not gate.tree_passed(main)  # merged in another way than it was tested
     for b, why in left.items():
         say("left out: %s %s" % (b, why))
-    if not todo:
+    if not todo and not new_main:
         say("nothing to replay")
         return 0
-    say("round: " + ", ".join(todo))
+    say("round: " + ", ".join((["master"] if new_main else []) + todo))
     prepare(tree)
     combine = [sys.executable, "-u", os.path.join(HERE, "gate.py"), "combine"]
-    subprocess.run(combine + ["--texts-only"] + todo)  # compiles only, so nothing has to pause for it
+    if todo:
+        subprocess.run(combine + ["--texts-only"] + todo)  # compiles only, so nothing has to pause for it
     say("texts and compiled code checked after %.0fs" % (time.time() - start))
     night = [sys.executable, os.path.join(mutation_repo, "tools", "mutation", "night.py")]
     paused = time.time()
     try:
         quiet = subprocess.run(night + ["--pause"]).returncode == 0
         say("the mutation run %s after %.0fs" % ("is quiet" if quiet else "is NOT quiet", time.time() - start))
-        rc = subprocess.run(combine + todo).returncode
+        rc = subprocess.run(combine[:-1] + ["master"]).returncode if new_main else 0
+        if rc:
+            say("master itself does not pass, so the lanes wait: see win-results.md")
+            rc = 3 if rc == 1 else rc
+        elif todo:
+            rc = subprocess.run(combine + todo).returncode
     finally:
         subprocess.run(night + ["--resume"])
         say("paused for %.0fs" % (time.time() - paused))

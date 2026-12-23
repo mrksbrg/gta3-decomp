@@ -1046,6 +1046,15 @@ class Lanes(unittest.TestCase):
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
         self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
+    def test_the_merged_code_is_remembered(self):
+        self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.combine("campaign/lap1-01", "campaign/lap2-01")
+        self.git("checkout", "-q", "--detach", "campaign/lap1-01")
+        self.git("merge", "-q", "--no-edit", "-s", "ort", "-X", "ours", "campaign/lap2-01")
+        self.assertTrue(gate.tree_passed(self.git("rev-parse", "HEAD:src")))
+        self.assertFalse(gate.tree_passed(self.git("rev-parse", "campaign/lap1-01:src")))
+
     def test_bad_commit_is_found_in_its_lane(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
         bad = self.lane("campaign/lap2-01", "one\n\n\n\n\nfine\n", "one\n\n\n\n\nBAD\n", "one\n\n\n\n\nBAD 2\n")[1]
