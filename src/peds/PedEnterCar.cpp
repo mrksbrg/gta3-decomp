@@ -770,6 +770,12 @@ IsUnableToEnterCar(CPed *ped)
 	return !ped->IsPedInControl() || ped->m_fHealth <= 0.0f;
 }
 
+static bool
+IsCarJackedOrPedAnimated(CPed *ped, CVehicle *car)
+{
+	return car->bIsBeingCarJacked || ped->m_pVehicleAnim;
+}
+
 void
 CPed::SetEnterCar(CVehicle *car, uint32 unused)
 {
@@ -802,7 +808,7 @@ CPed::SetEnterCar(CVehicle *car, uint32 unused)
 		}
 		if (IsUnableToEnterCar(this)
 			|| IsDoorInUse(car, doorFlag)
-			|| car->bIsBeingCarJacked || m_pVehicleAnim
+			|| IsCarJackedOrPedAnimated(this, car)
 			|| doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door))
 			SetMoveState(PEDMOVE_STILL);
 		else
