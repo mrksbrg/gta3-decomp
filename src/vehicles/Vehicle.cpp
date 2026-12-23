@@ -245,14 +245,20 @@ CVehicle::IsOnItsSide(void)
 	return true;
 }
 
+static void
+StartEnforcingLaw(CVehicle *vehicle)
+{
+	if (!vehicle->bIsLawEnforcer) {
+		vehicle->bIsLawEnforcer = true;
+		CCarCtrl::NumLawEnforcerCars++;
+	}
+}
+
 void
 CVehicle::ChangeLawEnforcerState(uint8 enable)
 {
 	if (enable) {
-		if (!bIsLawEnforcer) {
-			bIsLawEnforcer = true;
-			CCarCtrl::NumLawEnforcerCars++;
-		}
+		StartEnforcingLaw(this);
 	} else {
 		if (bIsLawEnforcer) {
 			bIsLawEnforcer = false;
