@@ -988,6 +988,13 @@ cAudioManager::AddReleasingSounds()
 	}
 }
 
+static bool
+IsSameSample(const tSound &sample, const tSound &active)
+{
+	return sample.m_nEntityIndex == active.m_nEntityIndex && sample.m_nCounter == active.m_nCounter &&
+		sample.m_nSampleIndex == active.m_nSampleIndex;
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -1028,8 +1035,7 @@ cAudioManager::ProcessActiveQueues()
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
 		if (sample.m_nSampleIndex != NO_SAMPLE) {
 			for (uint8 j = 0; j < m_nActiveSamples; j++) {
-				if (sample.m_nEntityIndex == m_asActiveSamples[j].m_nEntityIndex && sample.m_nCounter == m_asActiveSamples[j].m_nCounter &&
-				    sample.m_nSampleIndex == m_asActiveSamples[j].m_nSampleIndex) {
+				if (IsSameSample(sample, m_asActiveSamples[j])) {
 					if (sample.m_nLoopCount > 0) {
 #if GTA_VERSION >= GTA3_PC_10
 						if (m_FrameCounter & 1)
