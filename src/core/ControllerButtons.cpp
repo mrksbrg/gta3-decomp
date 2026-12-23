@@ -59,6 +59,52 @@ PressFaceButton(CPad *pad, int32 button)
 	}
 }
 
+static void
+PressPadButton(CPad *pad, int32 button)
+{
+	switch (button)
+	{
+	case 16:
+		pad->PCTempJoyState.DPadLeft = 255;
+		break;
+	case 15:
+		pad->PCTempJoyState.DPadDown = 255;
+		break;
+	case 14:
+		pad->PCTempJoyState.DPadRight = 255;
+		break;
+	case 13:
+		pad->PCTempJoyState.DPadUp = 255;
+		break;
+#ifdef REGISTER_START_BUTTON
+	case 12:
+		pad->PCTempJoyState.Start = 255;
+		break;
+#endif
+	case 11:
+		pad->PCTempJoyState.RightShock = 255;
+		break;
+	case 10:
+		pad->PCTempJoyState.LeftShock = 255;
+		break;
+	case 9:
+		pad->PCTempJoyState.Select = 255;
+		break;
+	case 8:
+		pad->PCTempJoyState.RightShoulder1 = 255;
+		break;
+	case 7:
+		pad->PCTempJoyState.LeftShoulder1 = 255;
+		break;
+	case 6:
+		pad->PCTempJoyState.RightShoulder2 = 255;
+		break;
+	case 5:
+		pad->PCTempJoyState.LeftShoulder2 = 255;
+		break;
+	}
+}
+
 void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 button, int32 padnumber)
 {
 	if (button != 0)
@@ -66,47 +112,7 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 button, i
 		CPad *pad = CPad::GetPad(padnumber);
 		if (pad != NULL)
 		{
-			switch (button)
-			{
-			case 16:
-				pad->PCTempJoyState.DPadLeft = 255;
-				break;
-			case 15:
-				pad->PCTempJoyState.DPadDown = 255;
-				break;
-			case 14:
-				pad->PCTempJoyState.DPadRight = 255;
-				break;
-			case 13:
-				pad->PCTempJoyState.DPadUp = 255;
-				break;
-#ifdef REGISTER_START_BUTTON
-			case 12:
-				pad->PCTempJoyState.Start = 255;
-				break;
-#endif
-			case 11:
-				pad->PCTempJoyState.RightShock = 255;
-				break;
-			case 10:
-				pad->PCTempJoyState.LeftShock = 255;
-				break;
-			case 9:
-				pad->PCTempJoyState.Select = 255;
-				break;
-			case 8:
-				pad->PCTempJoyState.RightShoulder1 = 255;
-				break;
-			case 7:
-				pad->PCTempJoyState.LeftShoulder1 = 255;
-				break;
-			case 6:
-				pad->PCTempJoyState.RightShoulder2 = 255;
-				break;
-			case 5:
-				pad->PCTempJoyState.LeftShoulder2 = 255;
-				break;
-			}
+			PressPadButton(pad, button);
 
 			// Now we use SDL Game Controller DB
 #if defined RW_D3D9 || defined RWLIBS
