@@ -305,6 +305,12 @@ cAudioManager::ProcessWetRoadNoise(cVehicleParams& params)
 	return TRUE;
 }
 
+static bool
+IsWheelSilent(CAutomobile *automobile, uint8 i)
+{
+	return automobile->m_aWheelState[i] == WHEEL_STATE_NORMAL || automobile->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING;
+}
+
 bool8
 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 {
@@ -323,7 +329,7 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-		if (automobile->m_aWheelState[i] == WHEEL_STATE_NORMAL || automobile->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING)
+		if (IsWheelSilent(automobile, i))
 			continue;
 		transmission = params.m_pTransmission;
 		switch (transmission->nDriveType) {
