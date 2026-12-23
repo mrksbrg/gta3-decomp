@@ -216,13 +216,19 @@ CPed::DuckAndCover(void)
 	return false;
 }
 
+static bool
+IsAttackingOrAiming(CPed *ped)
+{
+	return ped->m_nPedState == PED_ATTACK || ped->m_nPedState == PED_AIM_GUN;
+}
+
 void
 CPed::SetDuck(uint32 time)
 {
 	if (bIsDucking || CTimer::GetTimeInMilliseconds() <= m_duckTimer)
 		return;
 
-	if (bCrouchWhenShooting && (m_nPedState == PED_ATTACK || m_nPedState == PED_AIM_GUN)) {
+	if (bCrouchWhenShooting && IsAttackingOrAiming(this)) {
 		CAnimBlendAssociation *duckAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_LOW);
 		if (!duckAssoc || duckAssoc->blendDelta < 0.0f) {
 			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_LOW, 4.0f);
