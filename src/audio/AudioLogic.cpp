@@ -2674,11 +2674,41 @@ cAudioManager::ProcessTrainNoise(cVehicleParams& params)
 	return FALSE;
 }
 
+static uint8
+SetReeferEngineFreq(cAudioManager *audio, cVehicleParams &params, CBoat *boat)
+{
+	float padRelativeAccerate;
+	float gasPedal;
+	float padAccelerate;
+	uint8 Vol;
+
+	if (FindPlayerVehicle() == params.m_pVehicle) {
+		padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
+		padRelativeAccerate = padAccelerate / 255.0f;
+		Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * padRelativeAccerate) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
+		audio->m_sQueueSample.m_nFrequency = (3000 * padRelativeAccerate) + 6000;
+		if (!boat->bPropellerInWater)
+			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+	} else {
+		gasPedal = Abs(boat->m_fGasPedal);
+		if (gasPedal > 0.0f) {
+			Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
+			audio->m_sQueueSample.m_nFrequency = (3000 * gasPedal) + 6000;
+			if (!boat->bPropellerInWater)
+				audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+		} else {
+			audio->m_sQueueSample.m_nFrequency = 6000;
+			Vol = BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
+		}
+	}
+
+	return Vol;
+}
+
 bool8
 cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 {
 	CBoat *boat;
-	float padRelativeAccerate;
 	float gasPedal;
 	float padAccelerate;
 	uint8 Vol;
@@ -2711,25 +2741,7 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 				SET_SOUND_REFLECTION(FALSE);
 				AddSampleToRequestedQueue();
 			}
-			if (FindPlayerVehicle() == params.m_pVehicle) {
-				padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
-				padRelativeAccerate = padAccelerate / 255.0f;
-				Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * padRelativeAccerate) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-				m_sQueueSample.m_nFrequency = (3000 * padRelativeAccerate) + 6000;
-				if (!boat->bPropellerInWater)
-					m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
-			} else {
-				gasPedal = Abs(boat->m_fGasPedal);
-				if (gasPedal > 0.0f) {
-					Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-					m_sQueueSample.m_nFrequency = (3000 * gasPedal) + 6000;
-					if (!boat->bPropellerInWater)
-						m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
-				} else {
-					m_sQueueSample.m_nFrequency = 6000;
-					Vol = BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-				}
-			}
+			Vol = SetReeferEngineFreq(this, params, boat);
 			m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = 40;
