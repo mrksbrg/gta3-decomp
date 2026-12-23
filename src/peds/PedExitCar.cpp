@@ -60,6 +60,12 @@ IsInHurryToLeave(CPed *ped)
 	return ped->bFleeAfterExitingCar || ped->bGonnaKillTheCarJacker;
 }
 
+static bool
+HasHighEngineStatus(CVehicle *veh)
+{
+	return veh->IsCar() && ((CAutomobile*)veh)->Damage.GetEngineStatus() >= 225;
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -132,7 +138,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 				break;
 		}
 		CPad* pad = CPad::GetPad(padNo);
-		bool engineIsIntact = veh->IsCar() && ((CAutomobile*)veh)->Damage.GetEngineStatus() >= 225;
+		bool engineIsIntact = HasHighEngineStatus(veh);
 		if (ShouldLeaveDoorOpen(veh, pad, engineIsIntact)) {
 			closeDoor = false;
 		}
