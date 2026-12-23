@@ -40,4 +40,4 @@ lap1-038,src/core/CdStream_win.cpp,function CdStreamRead,2026-12-23 16:36,017b8d
 lap1-039,src/core/Zones.cpp,function CTheZones::SetZonePedInfo,2026-12-23 16:36,48c3e7df56,7.84,1,2026-12-23 16:36,91fe24fc1f,8.12,kept
 lap1-040,src/core/Accident.cpp,function CAccidentManager::FindNearestAccident,2026-12-23 16:38,d3db4ec59a,9.68,1,2026-12-23 16:38,e78a88e2bb,10.0,kept
 lap1-041,src/core/Cam.cpp,function CCam::LookBehind,2026-12-23 16:38,454852034c,3.26,3,2026-12-23 16:38,1e5f888b4c,3.34,kept
-lap1-042,src/core/Wanted.cpp,function CWanted::WorkOutPolicePresence,2026-12-23 16:41,db315bef1a,5.77,,,,,open
+lap1-042,src/core/Wanted.cpp,function CWanted::WorkOutPolicePresence,2026-12-23 16:41,db315bef1a,5.77,1,2026-12-23 16:42,47371ffdbe,6.3,kept
