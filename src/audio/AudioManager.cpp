@@ -758,6 +758,12 @@ cAudioManager::AddDetailsToRequestedOrderList(uint8 sample)
 }
 
 #ifdef AUDIO_REFLECTIONS
+static bool
+IsReflectionHeard(float reflectionDistance, float maxDistance)
+{
+	return reflectionDistance > 0.0f && reflectionDistance < 100.0f && reflectionDistance < maxDistance;
+}
+
 void
 cAudioManager::AddReflectionsToRequestedQueue()
 {
@@ -768,7 +774,7 @@ cAudioManager::AddReflectionsToRequestedQueue()
 
 	for (uint32 i = 0; i < ARRAY_SIZE(m_afReflectionsDistances); i++) {
 		reflectionDistance = m_afReflectionsDistances[i];
-		if (reflectionDistance > 0.0f && reflectionDistance < 100.0f && reflectionDistance < m_sQueueSample.m_MaxDistance) {
+		if (IsReflectionHeard(reflectionDistance, m_sQueueSample.m_MaxDistance)) {
 			m_sQueueSample.m_nReflectionDelay = (reflectionDistance * 500.0f / 1029.0f);
 			if (m_sQueueSample.m_nReflectionDelay > 5) {
 				m_sQueueSample.m_fDistance = m_afReflectionsDistances[i];
