@@ -114,6 +114,12 @@ UsesUpAmmo(CWeapon *weapon, bool isPlayer)
 	return weapon->m_nAmmoTotal > 0 && (weapon->m_nAmmoTotal < 25000 || isPlayer);
 }
 
+static bool
+IsReadyFlamethrower(CWeapon *weapon)
+{
+	return weapon->m_eWeaponState == WEAPONSTATE_READY && weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER;
+}
+
 static void
 RegisterShot(CWeapon *weapon, CEntity *shooter)
 {
@@ -134,7 +140,7 @@ RegisterShot(CWeapon *weapon, CEntity *shooter)
 	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
 	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
 
-	if (weapon->m_eWeaponState == WEAPONSTATE_READY && weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+	if (IsReadyFlamethrower(weapon))
 		DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
 
 	weapon->m_eWeaponState = WEAPONSTATE_FIRING;
