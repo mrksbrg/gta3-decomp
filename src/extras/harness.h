@@ -31,6 +31,16 @@
 //                            remote           steer a remote-controlled car near the player; a new one
 //                                             is given some time after the last is gone
 //                            remote=back      the same, and it is taken back every 250 frames
+//                            peds             three peds of different kinds in front of the player
+//                                             every 200 frames, and when aiming begins
+//                            followers        the player leads three gang peds
+//                            gang             a gang ped leads three others, with changing objectives
+//                            acts=crime|walk|car   every 150 frames a new ped steals a car or mugs
+//                                             someone; flees, guards, goes or follows; or uses a car
+//                            blasts           every 40 frames an explosion of the next kind near the player
+//                            escort           a police boat follows the player's boat
+//                            cesna|cesna=drop the drug plane comes in, or the one that drops packages
+//                            train            ride trains: in at one stop, out at the next
 //                            input=look       more looking left, right and behind, also on foot
 //                            input=aim        often aim while turning, zooming and firing single shots
 //                            input=stick      often the right stick far out while standing

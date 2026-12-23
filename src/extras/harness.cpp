@@ -35,6 +35,13 @@
 #include "WaterLevel.h"
 #include "Remote.h"
 #include "ModelIndices.h"
+#include "Population.h"
+#include "PedPlacement.h"
+#include "Gangs.h"
+#include "Train.h"
+#include "PedRoutes.h"
+#include "Plane.h"
+#include "Explosion.h"
 
 #include <vector>
 #include <string>
@@ -669,7 +676,9 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 		pad.RightShock = 255;
 		break;
 	case ACT_AIM:
-		pad.RightShoulder1 = 255;
+		pad.RightShoulder1 = gGen.age % 48 < 44 ? 255 : 0; // the game looks for a target when it is pressed
+		pad.LeftShoulder2 = gGen.age % 48 == 20 ? 255 : 0; // next target to the left, right
+		pad.RightShoulder2 = gGen.age % 48 == 36 ? 255 : 0;
 		mouse.x = gGen.mouseX / 2.0f;
 		mouse.y = gGen.mouseY;
 		pad.Square = (gGen.age / 16) % 4 == 1 ? 255 : 0; // zoom in
@@ -911,6 +920,373 @@ UpdateRemote(void)
 	}
 }
 
+// One ped of the given kind at this place, with its model and weapons loaded.
+static CPed*
+SpawnPed(ePedType type, int32 model, CVector pos)
+{
+	CStreaming::RequestModel(model, STREAMFLAGS_DONT_REMOVE);
+	if(type >= PEDTYPE_GANG1 && type <= PEDTYPE_GANG9){
+		CGangInfo *gang = CGangs::GetGangInfo(type - PEDTYPE_GANG1);
+		int32 weapons[] = { gang->m_Weapon1, gang->m_Weapon2 };
+		for(int32 i = 0; i < ARRAY_SIZE(weapons); i++){
+			int32 weaponModel = CWeaponInfo::GetWeaponInfo((eWeaponType)weapons[i])->m_nModelId;
+			if(weaponModel >= 0)
+				CStreaming::RequestModel(weaponModel, STREAMFLAGS_DONT_REMOVE);
+		}
+	}
+	CStreaming::LoadAllRequestedModels(false);
+	if(!CStreaming::HasModelLoaded(model) || CPools::GetPedPool()->GetNoOfUsedSpaces() > CPools::GetPedPool()->GetSize() - 10)
+		return nil;
+	bool found;
+	float ground = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 2.0f, &found);
+	if(!found)
+		return nil;
+	pos.z = ground + 1.0f;
+	if(!CPedPlacement::IsPositionClearForPed(&pos))
+		return nil;
+	return CPopulation::AddPed(type, type == PEDTYPE_COP ? COP_STREET : model, pos);
+}
+
+// A place at this distance and angle (radians) from where the ped looks.
+static CVector
+PlaceAround(CPed *ped, float dist, float angle)
+{
+	const CVector &fwd = ped->GetForward();
+	return ped->GetPosition() + CVector(dist*(fwd.x*Cos(angle) - fwd.y*Sin(angle)), dist*(fwd.x*Sin(angle) + fwd.y*Cos(angle)), 0.0f);
+}
+
+// "peds": every 200 frames, and with "input=aim" also when aiming begins, three peds of
+// different kinds in front of the player on foot.
+static bool gPeds;
+
+static void
+AddPedsInFront(void)
+{
+	static const struct { ePedType type; int32 model; } kinds[] = {
+		{ PEDTYPE_CIVMALE, MI_MALE01 }, { PEDTYPE_GANG1, MI_GANG01 }, { PEDTYPE_COP, MI_COP },
+		{ PEDTYPE_CRIMINAL, MI_CRIMINAL01 }, { PEDTYPE_EMERGENCY, MI_MEDIC }
+	};
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	for(int32 i = 0; i < 3; i++){
+		int32 k = (gFrame / 100 + i) % ARRAY_SIZE(kinds);
+		CPed *ped = SpawnPed(kinds[k].type, kinds[k].model, PlaceAround(player, 5.0f + i, (i - 1)*0.5f));
+		if(ped && kinds[k].type == PEDTYPE_CIVMALE)
+			ped->bRichFromMugging = true;
+	}
+}
+
+// "followers": the player leads three gang peds. "gang": a gang ped leads three others and
+// gets another objective every 250 frames. Missing ones are replaced.
+static bool gFollowers, gGang;
+static CPed *gGroup[4]; // 0 is the gang's leader
+
+static void
+UpdateGroup(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || gFrame % 50 != 0)
+		return;
+	CPed *leader = player;
+	if(gGang){
+		if(gGroup[0] == nil && !player->bInVehicle){
+			gGroup[0] = SpawnPed(PEDTYPE_GANG1, MI_GANG01, PlaceAround(player, 8.0f, 0.0f));
+			if(gGroup[0])
+				gGroup[0]->RegisterReference((CEntity**)&gGroup[0]);
+		}
+		leader = gGroup[0];
+		if(leader == nil)
+			return;
+	}
+	for(int32 i = 1; i < 4; i++){
+		if(gGroup[i] && gGroup[i]->m_leader == leader || leader->bInVehicle || leader->DyingOrDead())
+			continue;
+		CPed *ped = SpawnPed(PEDTYPE_GANG1, MI_GANG01, PlaceAround(leader, 3.0f, PI + (i - 2)*0.7f));
+		if(ped == nil)
+			continue;
+		gGroup[i] = ped;
+		ped->RegisterReference((CEntity**)&gGroup[i]);
+		ped->SetObjective(OBJECTIVE_SET_LEADER, leader);
+	}
+	if(!gGang || gFrame % 250 != 0 || !leader->IsPedInControl() && !leader->bInVehicle)
+		return;
+	CVehicle *car = nil;
+	float best = 30.0f;
+	CVehiclePool *pool = CPools::GetVehiclePool();
+	for(int32 i = 0; i < pool->GetSize(); i++){
+		CVehicle *veh = pool->GetSlot(i);
+		if(veh == nil || !veh->IsCar() || veh->GetStatus() == STATUS_WRECKED)
+			continue;
+		float dist = (veh->GetPosition() - leader->GetPosition()).Magnitude();
+		if(dist < best){
+			best = dist;
+			car = veh;
+		}
+	}
+	switch(gFrame / 250 % 8){
+	case 0: leader->SetObjective(OBJECTIVE_WAIT_ON_FOOT); break;
+	case 1: leader->SetObjective(OBJECTIVE_GUARD_SPOT, leader->GetPosition()); break;
+	case 2: leader->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, player); break;
+	case 3: if(car) leader->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, car); break;
+	case 4: if(leader->bInVehicle) leader->SetObjective(OBJECTIVE_LEAVE_CAR, leader->m_pMyVehicle); break;
+	case 5: leader->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, player); break;
+	case 6: leader->SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE); break;
+	case 7: leader->SetObjective(OBJECTIVE_HAIL_TAXI); break;
+	}
+}
+
+// "train": brings the player to a train that stands in a station, lets him get in when its
+// doors are open, and out again at the next stop.
+static bool gTrain;
+static bool gTrainMoved;
+static int32 gTrainSince;
+
+static CTrain*
+FindStandingTrain(float maxDist)
+{
+	CVehiclePool *pool = CPools::GetVehiclePool();
+	for(int32 i = 0; i < pool->GetSize(); i++){
+		CVehicle *veh = pool->GetSlot(i);
+		if(veh == nil || !veh->IsTrain() || veh->GetStatus() != STATUS_TRAIN_NOT_MOVING)
+			continue;
+		if((veh->GetPosition() - FindPlayerCoors()).Magnitude() < maxDist)
+			return (CTrain*)veh;
+	}
+	return nil;
+}
+
+static void
+UpdateTrain(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->DyingOrDead())
+		return;
+	if(player->bInVehicle){
+		CVehicle *veh = player->m_pMyVehicle;
+		if(!veh->IsTrain())
+			return;
+		gTrainSince = gFrame;
+		if(veh->GetStatus() == STATUS_TRAIN_MOVING)
+			gTrainMoved = true;
+		else if(gTrainMoved && ((CTrain*)veh)->Doors[0].IsFullyOpen() && player->m_objective != OBJECTIVE_LEAVE_CAR)
+			player->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+		return;
+	}
+	if(!player->IsPedInControl() || gFrame - gTrainSince < 100)
+		return;
+	CTrain *train = FindStandingTrain(30.0f);
+	bool isNear = train != nil;
+	if(!isNear)
+		train = FindStandingTrain(100000.0f);
+	if(train == nil)
+		return;
+	CVector door;
+	if(isNear){
+		if(!train->Doors[0].IsFullyOpen())
+			return;
+	}else{
+		CGame::currLevel = CTheZones::GetLevelFromPosition(&train->GetPosition());
+		CCollision::SortOutCollisionAfterLoad();
+		CStreaming::LoadScene(train->GetPosition());
+	}
+	player->GetNearestTrainDoor(train, door);
+	door.z += 0.5f;
+	player->Teleport(door);
+	gTrainSince = gFrame - (isNear ? 0 : 80); // look again soon after the first move
+	if(isNear){
+		gTrainMoved = false;
+		player->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, train);
+	}
+}
+
+// "acts=crime|walk|car": every 150 frames a new ped near the player gets the next objective of
+// the list, as the SET_CHAR_OBJ_... script commands give them.
+static const eObjective aCrimeActs[] = { OBJECTIVE_STEAL_ANY_CAR, OBJECTIVE_MUG_CHAR };
+static const eObjective aWalkActs[] = {
+	OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, OBJECTIVE_GUARD_SPOT, OBJECTIVE_GOTO_AREA_ON_FOOT,
+	OBJECTIVE_FOLLOW_CHAR_IN_FORMATION, OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, OBJECTIVE_RUN_TO_AREA,
+	OBJECTIVE_KILL_CHAR_ANY_MEANS, OBJECTIVE_GOTO_AREA_ANY_MEANS, OBJECTIVE_FOLLOW_ROUTE,
+	OBJECTIVE_GUARD_ATTACK
+};
+static const eObjective aCarActs[] = {
+	OBJECTIVE_ENTER_CAR_AS_DRIVER, OBJECTIVE_ENTER_CAR_AS_PASSENGER, OBJECTIVE_HAIL_TAXI,
+	OBJECTIVE_BUY_ICE_CREAM, OBJECTIVE_SOLICIT_VEHICLE, OBJECTIVE_DESTROY_CAR, OBJECTIVE_FLEE_CAR
+}; // not OBJECTIVE_CATCH_TRAIN: it reads m_pedInObjective, which is nil
+static const eObjective *gActs;
+static int32 gNumActs;
+static int32 gActNo;
+
+// A parked car that belongs to nobody, on the road next to this place.
+static CVehicle*
+SpawnParkedCar(int32 model, CVector pos)
+{
+	CStreaming::RequestModel(model, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+	if(!CStreaming::HasModelLoaded(model) || CPools::GetVehiclePool()->GetNoOfUsedSpaces() > CPools::GetVehiclePool()->GetSize() - 10)
+		return nil;
+	bool found;
+	float ground = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 2.0f, &found);
+	if(!found)
+		return nil;
+	pos.z = ground + 1.0f;
+	int16 colliding;
+	CWorld::FindObjectsKindaColliding(pos, 3.0f, true, &colliding, 2, nil, false, true, true, false, false);
+	if(colliding > 0)
+		return nil;
+	CVehicle *car = new CAutomobile(model, RANDOM_VEHICLE);
+	car->SetPosition(pos);
+	car->SetOrientation(0.0f, 0.0f, 0.0f);
+	car->SetStatus(STATUS_ABANDONED);
+	car->m_nDoorLock = CARLOCK_UNLOCKED;
+	CWorld::Add(car);
+	return car;
+}
+
+static void
+AddRoute(int16 route, CVector pos)
+{
+	static bool added;
+	if(added)
+		return;
+	added = true;
+	for(int32 i = 0; i < 4; i++)
+		CRouteNode::AddRoutePoint(route, pos + CVector(i & 1 ? 8.0f : 0.0f, i & 2 ? 8.0f : 0.0f, 0.0f));
+}
+
+static void
+NextAct(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	eObjective act = gActs[gActNo % gNumActs];
+	bool criminal = act == OBJECTIVE_STEAL_ANY_CAR || act == OBJECTIVE_MUG_CHAR;
+	CPed *ped = SpawnPed(criminal ? PEDTYPE_CRIMINAL : PEDTYPE_CIVMALE, criminal ? MI_CRIMINAL01 : MI_MALE01,
+		PlaceAround(player, 6.0f, (gActNo % 3 - 1)*0.6f));
+	if(ped == nil)
+		return; // no room: the same one again next time
+	gActNo++;
+	CVector there = PlaceAround(player, 15.0f, 0.3f);
+	switch(act){
+	case OBJECTIVE_STEAL_ANY_CAR:
+	case OBJECTIVE_HAIL_TAXI:
+		SpawnParkedCar(act == OBJECTIVE_HAIL_TAXI ? MI_TAXI : MI_IDAHO, PlaceAround(player, 12.0f, -0.3f));
+		ped->SetObjective(act);
+		break;
+	case OBJECTIVE_MUG_CHAR: {
+		CPed *victim = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 10.0f, 0.0f));
+		if(victim){
+			ped->SetObjective(act, victim);
+		}
+		break;
+	}
+	case OBJECTIVE_GUARD_SPOT:
+		ped->SetObjective(act, ped->GetPosition(), 5.0f);
+		break;
+	case OBJECTIVE_GOTO_AREA_ON_FOOT:
+	case OBJECTIVE_RUN_TO_AREA:
+	case OBJECTIVE_GOTO_AREA_ANY_MEANS:
+		ped->SetObjective(act, there, 2.0f);
+		break;
+	case OBJECTIVE_FOLLOW_ROUTE:
+		AddRoute(1, player->GetPosition());
+		ped->SetObjective(act, 1, PEDROUTE_GO_TO_START_WHEN_DONE);
+		break;
+	case OBJECTIVE_ENTER_CAR_AS_DRIVER:
+	case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
+	case OBJECTIVE_BUY_ICE_CREAM:
+	case OBJECTIVE_SOLICIT_VEHICLE:
+	case OBJECTIVE_DESTROY_CAR:
+	case OBJECTIVE_FLEE_CAR: {
+		CVehicle *car = SpawnParkedCar(act == OBJECTIVE_BUY_ICE_CREAM ? MI_MRWHOOP : MI_IDAHO, PlaceAround(player, 12.0f, 0.3f));
+		if(car){
+			if(act == OBJECTIVE_BUY_ICE_CREAM || act == OBJECTIVE_SOLICIT_VEHICLE)
+				car->SetUpDriver();
+			ped->SetObjective(act, car);
+		}
+		break;
+	}
+	default:
+		ped->SetObjective(act, player);
+		break;
+	}
+}
+
+// "blasts": every 40 frames an explosion of the next kind, 25 m from the player, as scripts and
+// weapons make them. The last kind fills all places for explosions at once.
+static bool gBlasts;
+static int32 gBlastNo;
+
+static CBoat*
+FindAnyBoat(void)
+{
+	CVehiclePool *pool = CPools::GetVehiclePool();
+	for(int32 i = 0; i < pool->GetSize(); i++){
+		CVehicle *veh = pool->GetSlot(i);
+		if(veh && veh->IsBoat())
+			return (CBoat*)veh;
+	}
+	return nil;
+}
+
+static void
+NextBlast(void)
+{
+	static const eExplosionType kinds[] = {
+		EXPLOSION_MOLOTOV, EXPLOSION_HELI, EXPLOSION_MINE, EXPLOSION_BARREL, EXPLOSION_HELI_BOMB,
+		EXPLOSION_CAR, EXPLOSION_CAR_QUICK, EXPLOSION_MOLOTOV
+	};
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil)
+		return;
+	int32 k = gBlastNo++ % (ARRAY_SIZE(kinds) + 1);
+	CVector pos = PlaceAround(player, 25.0f, (gBlastNo % 5 - 2)*0.4f);
+	if(k == ARRAY_SIZE(kinds)){
+		while(CExplosion::AddExplosion(nil, player, EXPLOSION_GRENADE, pos, 0))
+			;
+		return;
+	}
+	CEntity *victim = kinds[k] == EXPLOSION_CAR_QUICK ? FindAnyBoat() : nil;
+	if(victim)
+		pos = victim->GetPosition();
+	if(k == ARRAY_SIZE(kinds) - 1)
+		pos.z = -90.0f; // no ground there: this one goes out again
+	CExplosion::AddExplosion(victim, player, kinds[k], pos, 0);
+}
+
+// "escort": a boat with a driver follows the player's boat, as BOAT_GOTO_COORDS makes it.
+static bool gEscort;
+static CBoat *gEscortBoat;
+
+static void
+UpdateEscort(void)
+{
+	CVehicle *own = FindPlayerVehicle();
+	if(own == nil || !own->IsBoat())
+		return;
+	if(gEscortBoat == nil){
+		CStreaming::RequestModel(MI_PREDATOR, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::LoadAllRequestedModels(false);
+		CVector spot;
+		if(!CStreaming::HasModelLoaded(MI_PREDATOR) || !FindDeepWater(own->GetPosition() + CVector(40.0f, 0.0f, 0.0f), spot))
+			return;
+		CBoat *boat = new CBoat(MI_PREDATOR, MISSION_VEHICLE);
+		boat->SetPosition(spot + CVector(0.0f, 0.0f, 1.0f));
+		boat->SetOrientation(0.0f, 0.0f, 0.0f);
+		boat->SetStatus(STATUS_PHYSICS);
+		CWorld::Add(boat);
+		boat->SetUpDriver();
+		boat->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_ASTHECROWSWIMS;
+		boat->AutoPilot.m_nCruiseSpeed = 20;
+		boat->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
+		boat->bEngineOn = true;
+		gEscortBoat = boat;
+		boat->RegisterReference((CEntity**)&gEscortBoat);
+	}
+	gEscortBoat->AutoPilot.m_vecDestinationCoors = own->GetPosition();
+}
+
 static bool
 ApplyModifier(const char *tok)
 {
@@ -949,6 +1325,53 @@ ApplyModifier(const char *tok)
 		gRemoteBack = tok[6] ? 250 : 0;
 		gRemoteSince = gFrame;
 		return GiveRemoteCar();
+	}
+	if(strcmp(tok, "peds") == 0){
+		gPeds = true;
+		return true;
+	}
+	if(strcmp(tok, "followers") == 0){
+		gFollowers = true;
+		return true;
+	}
+	if(strcmp(tok, "gang") == 0){
+		gGang = true;
+		return true;
+	}
+	if(strcmp(tok, "acts=crime") == 0){
+		gActs = aCrimeActs;
+		gNumActs = ARRAY_SIZE(aCrimeActs);
+		return true;
+	}
+	if(strcmp(tok, "acts=walk") == 0){
+		gActs = aWalkActs;
+		gNumActs = ARRAY_SIZE(aWalkActs);
+		return true;
+	}
+	if(strcmp(tok, "acts=car") == 0){
+		gActs = aCarActs;
+		gNumActs = ARRAY_SIZE(aCarActs);
+		return true;
+	}
+	if(strcmp(tok, "blasts") == 0){
+		gBlasts = true;
+		return true;
+	}
+	if(strcmp(tok, "escort") == 0){
+		gEscort = true;
+		return true;
+	}
+	if(strcmp(tok, "cesna") == 0){ // the plane of the script command START_DRUG_RUN
+		CPlane::CreateIncomingCesna();
+		return true;
+	}
+	if(strcmp(tok, "cesna=drop") == 0){ // and of START_DRUG_DROP_OFF
+		CPlane::CreateDropOffCesna();
+		return true;
+	}
+	if(strcmp(tok, "train") == 0){
+		gTrain = true;
+		return true;
 	}
 	if(strcmp(tok, "input=look") == 0){
 		aActionWeights[ACT_LOOK] = 6;
@@ -1292,8 +1715,22 @@ CHarness::EndFrame(void)
 	Jitter();
 	if(gScenario[0] && gFrame == gScenarioFrame)
 		ApplyScenario();
-	else if(gRemote)
-		UpdateRemote();
+	else{
+		if(gRemote)
+			UpdateRemote();
+		if(gPeds && (gFrame % 200 == 0 || gGen.action == ACT_AIM && gGen.age == 40))
+			AddPedsInFront();
+		if(gFollowers || gGang)
+			UpdateGroup();
+		if(gTrain)
+			UpdateTrain();
+		if(gEscort)
+			UpdateEscort();
+		if(gBlasts && gFrame % 40 == 0)
+			NextBlast();
+		if(gActs && gFrame % 150 == 0)
+			NextAct();
+	}
 
 	int32 nPeds, nVehicles, nObjects;
 	uint64 peds = HashPeds(nPeds);
