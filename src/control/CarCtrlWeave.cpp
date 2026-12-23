@@ -195,9 +195,7 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, 
 		if (!pObject->bUsesCollision)
 			continue;
 		pObject->m_scanCode = CWorld::GetCurrentScanCode();
-		if (pObject->GetPosition().x < x_inf || pObject->GetPosition().x > x_sup)
-			continue;
-		if (pObject->GetPosition().y < y_inf || pObject->GetPosition().y > y_sup)
+		if (IsOutsideArea(pObject->GetPosition(), x_inf, y_inf, x_sup, y_sup))
 			continue;
 		if (Abs(pObject->GetPosition().z - pVehicle->GetPosition().z) >= OBJECT_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
