@@ -228,6 +228,15 @@ IsGunFired(CVehicle *vehicle)
 	return CPad::GetPad(0)->GetCarGunFired() && !vehicle->bGunSwitchedOff;
 }
 
+static void
+ReloadWhenEmpty(CVehicle *vehicle)
+{
+	if(vehicle->m_nAmmoInClip == 0){
+		vehicle->m_nAmmoInClip = 20;
+		vehicle->m_nGunFiringTime = CTimer::GetTimeInMilliseconds() + 1400;
+	}
+}
+
 void
 CVehicle::DoFixedMachineGuns(void)
 {
@@ -266,10 +275,7 @@ CVehicle::DoFixedMachineGuns(void)
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
 
 			m_nAmmoInClip--;
-			if(m_nAmmoInClip == 0){
-				m_nAmmoInClip = 20;
-				m_nGunFiringTime = CTimer::GetTimeInMilliseconds() + 1400;
-			}
+			ReloadWhenEmpty(this);
 		}
 	}else{
 		if(CTimer::GetTimeInMilliseconds() > m_nGunFiringTime + 1400)

@@ -1212,3 +1212,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,ReactToDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,ReactToDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CVehicle::DoFixedMachineGuns,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::DoFixedMachineGuns,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
