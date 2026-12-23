@@ -679,6 +679,48 @@ RenderExtraHugeSector(const CVector2D &vecExtraHugeSectorCentre, const CVector2D
 	}
 }
 
+static void
+AddBirdsOverWater(const CVector &cur_pos)
+{
+	static CVector prev_pos(0.0f, 0.0f, 0.0f);
+	static CVector prev_front(0.0f, 0.0f, 0.0f);
+	static int32 timecounter;
+
+	if ( Abs(prev_pos.x - cur_pos.x) + Abs(prev_pos.y - cur_pos.y) + Abs(prev_pos.z - cur_pos.z) > 1.5f )
+	{
+		prev_pos = cur_pos;
+		timecounter = CTimer::GetTimeInMilliseconds();
+	}
+	else if ( CTimer::GetTimeInMilliseconds() - timecounter > 5000 )
+	{
+		static int32 birdgenTime = 0;
+		
+		if ( CTimer::GetTimeInMilliseconds() - birdgenTime > 1000 )
+		{
+			birdgenTime = CTimer::GetTimeInMilliseconds();
+			
+			CVector vecPos = cur_pos;
+			
+			float fAngle = CGeneral::GetRandomNumberInRange(90.0f, 150.0f);
+			
+			int32 nRot = CGeneral::GetRandomNumber() % CParticle::SIN_COS_TABLE_SIZE-1;
+			
+			float fCos = CParticle::Cos(nRot);
+			float fSin = CParticle::Sin(nRot);
+
+			vecPos.x += (fCos - fSin) * fAngle;
+			vecPos.y += (fSin + fCos) * fAngle;
+			vecPos.z += CGeneral::GetRandomNumberInRange(10.0f, 30.0f);
+			
+			CVector vecDir(CGeneral::GetRandomNumberInRange(-1.0f, 1.0f),
+							CGeneral::GetRandomNumberInRange(-1.0f, 1.0f),
+							0.0f);
+			
+			CParticle::AddParticle(PARTICLE_BIRD_FRONT, vecPos, vecDir);
+		}
+	}
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -982,43 +1024,7 @@ CWaterLevel::RenderWater()
 	
 	if ( IsBirdWeather() && WavesCalculatedThisFrame )
 	{
-		static CVector prev_pos(0.0f, 0.0f, 0.0f);
-		static CVector prev_front(0.0f, 0.0f, 0.0f);
-		static int32 timecounter;
-
-		if ( Abs(prev_pos.x - cur_pos.x) + Abs(prev_pos.y - cur_pos.y) + Abs(prev_pos.z - cur_pos.z) > 1.5f )
-		{
-			prev_pos = cur_pos;
-			timecounter = CTimer::GetTimeInMilliseconds();
-		}
-		else if ( CTimer::GetTimeInMilliseconds() - timecounter > 5000 )
-		{
-			static int32 birdgenTime = 0;
-			
-			if ( CTimer::GetTimeInMilliseconds() - birdgenTime > 1000 )
-			{
-				birdgenTime = CTimer::GetTimeInMilliseconds();
-				
-				CVector vecPos = cur_pos;
-				
-				float fAngle = CGeneral::GetRandomNumberInRange(90.0f, 150.0f);
-				
-				int32 nRot = CGeneral::GetRandomNumber() % CParticle::SIN_COS_TABLE_SIZE-1;
-				
-				float fCos = CParticle::Cos(nRot);
-				float fSin = CParticle::Sin(nRot);
-
-				vecPos.x += (fCos - fSin) * fAngle;
-				vecPos.y += (fSin + fCos) * fAngle;
-				vecPos.z += CGeneral::GetRandomNumberInRange(10.0f, 30.0f);
-				
-				CVector vecDir(CGeneral::GetRandomNumberInRange(-1.0f, 1.0f),
-								CGeneral::GetRandomNumberInRange(-1.0f, 1.0f),
-								0.0f);
-				
-				CParticle::AddParticle(PARTICLE_BIRD_FRONT, vecPos, vecDir);
-			}
-		}
+		AddBirdsOverWater(cur_pos);
 	}
 	
 	DefinedState();
