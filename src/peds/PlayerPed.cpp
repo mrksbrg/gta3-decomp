@@ -540,6 +540,16 @@ LookBehindOrStopLooking(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+SetSpeedToVehicle(CPlayerPed *player)
+{
+	if (player->bVehEnterDoorIsBlocked || player->bKindaStayInSamePlace) {
+		player->m_fMoveSpeed = 0.0f;
+	} else {
+		player->m_fMoveSpeed = Min(2.0f, 2.0f * (player->m_vecSeekPos - player->GetPosition()).Magnitude2D());
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -651,11 +661,7 @@ CPlayerPed::ProcessControl(void)
 			break;
 		case PED_SEEK_CAR:
 		case PED_SEEK_IN_BOAT:
-			if (bVehEnterDoorIsBlocked || bKindaStayInSamePlace) {
-				m_fMoveSpeed = 0.0f;
-			} else {
-				m_fMoveSpeed = Min(2.0f, 2.0f * (m_vecSeekPos - GetPosition()).Magnitude2D());
-			}
+			SetSpeedToVehicle(this);
 			StopGettingInOnRequest(this, padUsed);
 			if (padUsed && padUsed->GetSprint())
 				m_nMoveState = PEDMOVE_SPRINT;
