@@ -384,6 +384,17 @@ SetNextStation(cMusicManager *manager, bool8 &bRadioOff)
 	}
 }
 
+static void
+TurnRadioOff(cMusicManager *manager, bool8 bRadioOff)
+{
+	if (bRadioOff) {
+		manager->m_nNextTrack = manager->m_nPlayingTrack;
+		if (FindPlayerVehicle() != nil)
+			FindPlayerVehicle()->m_nRadioStation = RADIO_OFF;
+		AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_TURN_OFF, 0.0f);
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -516,12 +527,7 @@ cMusicManager::ServiceGameMode()
 			}
 			return;
 		}
-		if (bRadioOff) {
-			m_nNextTrack = m_nPlayingTrack;
-			if (FindPlayerVehicle() != nil)
-				FindPlayerVehicle()->m_nRadioStation = RADIO_OFF;
-			AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_TURN_OFF, 0.0f);
-		}
+		TurnRadioOff(this, bRadioOff);
 		ServiceAmbience();
 		return;
 	}
