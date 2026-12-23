@@ -277,7 +277,6 @@ CKeyArray::Search(const char *key)
 void
 CData::Load(size_t length, uint8 *data, ssize_t *offset)
 {
-	size_t i;
 	uint8 *rawbytes;
 
 	// You can make numChars size_t if you want to exceed 32-bit boundaries, everything else should be ready.
@@ -285,8 +284,7 @@ CData::Load(size_t length, uint8 *data, ssize_t *offset)
 	chars = new wchar[numChars];
 	rawbytes = (uint8*)chars;
 
-	for(i = 0; i < length; i++)
-		rawbytes[i] = data[(*offset)++];
+	ReadBytes(rawbytes, length, data, offset);
 }
 
 void
