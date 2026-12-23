@@ -130,6 +130,15 @@ DamageUprootedObject(CPhysical *pEntity, CObject *pObject)
 	}
 }
 
+static void
+SwitchToPhysics(CPhysical *pEntity, CVehicle *pVehicle)
+{
+	if(pEntity->GetStatus() == STATUS_SIMPLE) {
+		pEntity->SetStatus(STATUS_PHYSICS);
+		CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -179,10 +188,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 					}
 					switch(pEntity->GetType()) {
 					case ENTITY_TYPE_VEHICLE:
-						if(pEntity->GetStatus() == STATUS_SIMPLE) {
-							pEntity->SetStatus(STATUS_PHYSICS);
-							CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
-						}
+						SwitchToPhysics(pEntity, pVehicle);
 						pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
 						                        1100.0f * fDamageMultiplier);
 						if(bProcessVehicleBombTimer) {
