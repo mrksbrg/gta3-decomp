@@ -1545,6 +1545,49 @@ CShadows::UpdateStaticShadows(void)
 	}
 }
 
+static void
+StorePermanentShadow(int32 i, uint32 timePassed)
+{
+	if ( timePassed >= (CShadows::aPermanentShadows[i].m_nLifeTime * 3 / 4) )
+	{
+		// timePassed == 0                                -> 4
+		// timePassed == CShadows::aPermanentShadows[i].m_nLifeTime -> 0
+		float fMult = 1.0f - float(timePassed - (CShadows::aPermanentShadows[i].m_nLifeTime * 3 / 4)) / (CShadows::aPermanentShadows[i].m_nLifeTime / 4);
+
+		CShadows::StoreStaticShadow((uintptr)&CShadows::aPermanentShadows[i],
+			CShadows::aPermanentShadows[i].m_nType,
+			CShadows::aPermanentShadows[i].m_pTexture,
+			&CShadows::aPermanentShadows[i].m_vecPos,
+			CShadows::aPermanentShadows[i].m_vecFront.x,
+			CShadows::aPermanentShadows[i].m_vecFront.y,
+			CShadows::aPermanentShadows[i].m_vecSide.x,
+			CShadows::aPermanentShadows[i].m_vecSide.y,
+			(int32)(CShadows::aPermanentShadows[i].m_nIntensity * fMult),
+			(int32)(CShadows::aPermanentShadows[i].m_nRed       * fMult),
+			(int32)(CShadows::aPermanentShadows[i].m_nGreen     * fMult),
+			(int32)(CShadows::aPermanentShadows[i].m_nBlue      * fMult),
+			CShadows::aPermanentShadows[i].m_fZDistance,
+			1.0f, 40.0f, false, 0.0f);
+	}
+	else
+	{
+		CShadows::StoreStaticShadow((uintptr)&CShadows::aPermanentShadows[i],
+			CShadows::aPermanentShadows[i].m_nType,
+			CShadows::aPermanentShadows[i].m_pTexture,
+			&CShadows::aPermanentShadows[i].m_vecPos,
+			CShadows::aPermanentShadows[i].m_vecFront.x,
+			CShadows::aPermanentShadows[i].m_vecFront.y,
+			CShadows::aPermanentShadows[i].m_vecSide.x,
+			CShadows::aPermanentShadows[i].m_vecSide.y,
+			CShadows::aPermanentShadows[i].m_nIntensity,
+			CShadows::aPermanentShadows[i].m_nRed,
+			CShadows::aPermanentShadows[i].m_nGreen,
+			CShadows::aPermanentShadows[i].m_nBlue,
+			CShadows::aPermanentShadows[i].m_fZDistance,
+			1.0f, 40.0f, false, 0.0f);
+	}
+}
+
 void
 CShadows::UpdatePermanentShadows(void)
 {
@@ -1558,44 +1601,7 @@ CShadows::UpdatePermanentShadows(void)
 				aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
 			else
 			{
-				if ( timePassed >= (aPermanentShadows[i].m_nLifeTime * 3 / 4) )
-				{
-					// timePassed == 0                                -> 4
-					// timePassed == aPermanentShadows[i].m_nLifeTime -> 0
-					float fMult = 1.0f - float(timePassed - (aPermanentShadows[i].m_nLifeTime * 3 / 4)) / (aPermanentShadows[i].m_nLifeTime / 4);
-
-					StoreStaticShadow((uintptr)&aPermanentShadows[i],
-						aPermanentShadows[i].m_nType,
-						aPermanentShadows[i].m_pTexture,
-						&aPermanentShadows[i].m_vecPos,
-						aPermanentShadows[i].m_vecFront.x,
-						aPermanentShadows[i].m_vecFront.y,
-						aPermanentShadows[i].m_vecSide.x,
-						aPermanentShadows[i].m_vecSide.y,
-						(int32)(aPermanentShadows[i].m_nIntensity * fMult),
-						(int32)(aPermanentShadows[i].m_nRed       * fMult),
-						(int32)(aPermanentShadows[i].m_nGreen     * fMult),
-						(int32)(aPermanentShadows[i].m_nBlue      * fMult),
-						aPermanentShadows[i].m_fZDistance,
-						1.0f, 40.0f, false, 0.0f);
-				}
-				else
-				{
-					StoreStaticShadow((uintptr)&aPermanentShadows[i],
-						aPermanentShadows[i].m_nType,
-						aPermanentShadows[i].m_pTexture,
-						&aPermanentShadows[i].m_vecPos,
-						aPermanentShadows[i].m_vecFront.x,
-						aPermanentShadows[i].m_vecFront.y,
-						aPermanentShadows[i].m_vecSide.x,
-						aPermanentShadows[i].m_vecSide.y,
-						aPermanentShadows[i].m_nIntensity,
-						aPermanentShadows[i].m_nRed,
-						aPermanentShadows[i].m_nGreen,
-						aPermanentShadows[i].m_nBlue,
-						aPermanentShadows[i].m_fZDistance,
-						1.0f, 40.0f, false, 0.0f);
-				}
+				StorePermanentShadow(i, timePassed);
 			}
 		}
 	}
