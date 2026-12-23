@@ -40,21 +40,21 @@ PressGicButton(CPad *pad, int32 button)
 }
 
 static void
-PressFaceButton(CPad *pad, int32 button)
+SetFaceButton(CPad *pad, int32 button, int16 value)
 {
 	switch (button)
 	{
 	case 4:
-		pad->PCTempJoyState.Triangle = 255;
+		pad->PCTempJoyState.Triangle = value;
 		break;
 	case 3:
-		pad->PCTempJoyState.Square = 255;
+		pad->PCTempJoyState.Square = value;
 		break;
 	case 2:
-		pad->PCTempJoyState.Cross = 255;
+		pad->PCTempJoyState.Cross = value;
 		break;
 	case 1:
-		pad->PCTempJoyState.Circle = 255;
+		pad->PCTempJoyState.Circle = value;
 		break;
 	}
 }
@@ -128,7 +128,7 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 button, i
 			}
 			else
 			{
-				PressFaceButton(pad, button);
+				SetFaceButton(pad, button, 255);
 			}
 		}
 	}
@@ -638,21 +638,7 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(int32 button, int
 			}
 			else
 			{
-				switch (button)
-				{
-				case 4:
-					pad->PCTempJoyState.Triangle = 0;
-					break;
-				case 3:
-					pad->PCTempJoyState.Square = 0;
-					break;
-				case 2:
-					pad->PCTempJoyState.Cross = 0;
-					break;
-				case 1:
-					pad->PCTempJoyState.Circle = 0;
-					break;
-				}
+				SetFaceButton(pad, button, 0);
 			}
 		}
 	}
