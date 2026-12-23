@@ -370,6 +370,26 @@ LimitToRange(float value, float min, float max)
 	return value;
 }
 
+static uint8
+FindCarCamSet(CVehicle *car, bool isBike, bool isPlane, bool isHeli)
+{
+	uint8 camSetArrPos = 0;
+	if (car->GetModelIndex() == MI_FIRETRUCK) {
+		camSetArrPos = 7;
+	} else if (car->GetModelIndex() == MI_RCBANDIT) {
+		camSetArrPos = 5;
+	} else if (car->IsBoat()) {
+		camSetArrPos = 4;
+	} else if (isBike) {
+		camSetArrPos = 1;
+	} else if (isPlane) {
+		camSetArrPos = 3;
+	} else if (isHeli) {
+		camSetArrPos = 2;
+	}
+	return camSetArrPos;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -391,7 +411,6 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	CVehicle* car = (CVehicle*)CamTargetEntity;
 	CVector TargetCoors = CameraTarget;
-	uint8 camSetArrPos = 0;
 
 	// We may need those later
 	bool isPlane = car->GetModelIndex() == MI_DODO;
@@ -405,19 +424,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	uint8 nextDirectionIsForward = !(pad->GetLookBehindForCar() || pad->GetLookBehindForPed() || pad->GetLookLeft() || pad->GetLookRight()) &&
 		DirectionWasLooking == LOOKING_FORWARD;
 
-	if (car->GetModelIndex() == MI_FIRETRUCK) {
-		camSetArrPos = 7;
-	} else if (car->GetModelIndex() == MI_RCBANDIT) {
-		camSetArrPos = 5;
-	} else if (car->IsBoat()) {
-		camSetArrPos = 4;
-	} else if (isBike) {
-		camSetArrPos = 1;
-	} else if (isPlane) {
-		camSetArrPos = 3;
-	} else if (isHeli) {
-		camSetArrPos = 2;
-	}
+	uint8 camSetArrPos = FindCarCamSet(car, isBike, isPlane, isHeli);
 
 	// LCS one but index 1(firetruck) moved to last
 	float CARCAM_SET[][15] = {
