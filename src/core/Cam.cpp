@@ -723,9 +723,8 @@ CCam::LookBehind(void)
 }
 
 static void
-LookLeftFromCar(CCam *cam)
+LookAheadFromCar(CCam *cam)
 {
-	cam->LookingLeft = true;
 	RwCameraSetNearClipPlane(Scene.camera, 0.25f);
 	if(((CVehicle*)cam->CamTargetEntity)->IsBoat())
 		cam->Source.z -= 0.5f;
@@ -734,6 +733,13 @@ LookLeftFromCar(CCam *cam)
 	cam->Up.Normalise();
 	cam->Front = cam->CamTargetEntity->GetForward();
 	cam->Front.Normalise();
+}
+
+static void
+LookLeftFromCar(CCam *cam)
+{
+	cam->LookingLeft = true;
+	LookAheadFromCar(cam);
 	cam->Front = -CrossProduct(cam->Front, cam->Up);
 	cam->Front.Normalise();
 }
@@ -809,14 +815,7 @@ CCam::LookRight(void)
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
 		LookingRight = true;
-		RwCameraSetNearClipPlane(Scene.camera, 0.25f);
-		if(((CVehicle*)CamTargetEntity)->IsBoat())
-			Source.z -= 0.5f;
-
-		Up = CamTargetEntity->GetUp();
-		Up.Normalise();
-		Front = CamTargetEntity->GetForward();
-		Front.Normalise();
+		LookAheadFromCar(this);
 		Front = CrossProduct(Front, Up);
 		Front.Normalise();
 #ifdef FIX_BUGS
