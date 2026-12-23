@@ -279,6 +279,14 @@ IsAbandonedOrWreckedAndNotStuck(CAutomobile *car)
 	return !car->bIsStuck && (car->GetStatus() == STATUS_ABANDONED || car->GetStatus() == STATUS_WRECKED);
 }
 
+static bool
+ShouldDriverLeaveUpsideDownCar(CAutomobile *car)
+{
+	return !car->pDriver->IsPlayer() &&
+	       !(car->pDriver->m_leader && car->pDriver->m_leader->bInVehicle) &&
+	       car->pDriver->CharCreatedBy != MISSION_CHAR;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -341,9 +349,7 @@ CAutomobile::ProcessControl(void)
 		bDriverLastFrame = true;
 
 		if(IsUpsideDown() && CanPedEnterCar()){
-			if(!pDriver->IsPlayer() &&
-			   !(pDriver->m_leader && pDriver->m_leader->bInVehicle) &&
-			   pDriver->CharCreatedBy != MISSION_CHAR)
+			if(ShouldDriverLeaveUpsideDownCar(this))
 				pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, this);
 		}
 	}else
