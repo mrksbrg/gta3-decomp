@@ -2362,6 +2362,12 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 	}
 }
 
+static bool
+CanNoLongerEnterCar(CPed *ped, CPed *pedInSeat)
+{
+	return ped->m_fHealth == 0.0f || CPad::GetPad(0)->ArePlayerControlsDisabled() && pedInSeat && pedInSeat->IsPlayer();
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -2394,7 +2400,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		default: assert(0);
 	}
 
-	if (ped->m_fHealth == 0.0f || CPad::GetPad(0)->ArePlayerControlsDisabled() && pedInSeat && pedInSeat->IsPlayer()) {
+	if (CanNoLongerEnterCar(ped, pedInSeat)) {
 		ped->QuitEnteringCar();
 		return;
 	}
