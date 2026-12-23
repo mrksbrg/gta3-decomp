@@ -287,12 +287,18 @@ CTrafficLights::ShouldCarStopForBridge(CVehicle *vehicle)
 		!ThePaths.m_carPathLinks[vehicle->AutoPilot.m_nCurrentPathNodeInfo].bBridgeLights;
 }
 
+static bool
+IsFacingNorthOrSouth(float orientation)
+{
+	return (orientation > 60.0f && orientation < 60.0f + 90.0f) ||
+	   (orientation > 240.0f && orientation < 240.0f + 90.0f);
+}
+
 int
 CTrafficLights::FindTrafficLightType(CEntity *light)
 {
 	float orientation = RADTODEG(CGeneral::GetATanOfXY(light->GetForward().x, light->GetForward().y));
-	if((orientation > 60.0f && orientation < 60.0f + 90.0f) ||
-	   (orientation > 240.0f && orientation < 240.0f + 90.0f))
+	if(IsFacingNorthOrSouth(orientation))
 		return 1;
 	return 2;
 }
