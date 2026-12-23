@@ -4,4 +4,4 @@ mac-002,src/animation/RpAnimBlend.cpp,smell duplicated search for the n-th anima
 mac-003,src/modelinfo/PedModelInfo.cpp,smell nested handling of nodes with a frame,2026-12-23 15:46,2d723eedd8,9.09,2,2026-12-23 15:46,a293f9cd95,9.68,kept
 mac-004,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:10,740dc1389a,3.26,0,2026-12-23 17:10,c567de9a59,3.26,undone
 mac-005,src/audio/AudioLogicScriptObject.cpp,smell nested and complex functions,2026-12-23 17:10,343d9f5997,3.72,9,2026-12-23 17:11,92c2d484aa,4.07,kept
-mac-006,src/text/Pager.cpp,smell nested and complex functions,2026-12-23 17:16,df748f2a79,7.66,,,,,open
+mac-006,src/text/Pager.cpp,smell nested and complex functions,2026-12-23 17:16,df748f2a79,7.66,2,2026-12-23 17:16,f130178261,8.15,kept
