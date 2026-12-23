@@ -18,10 +18,16 @@ void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame,
 void FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, void *arg);
 
 
+static bool
+HasMovingSequence(CAnimBlendNode *node)
+{
+	return node->sequence && node->sequence->HasTranslation();
+}
+
 static void
 AddCurrentTranslation(CAnimBlendNode *node, float totalBlendAmount, CVector &vec, CVector &cur)
 {
-	if(node->sequence && node->sequence->HasTranslation()){
+	if(HasMovingSequence(node)){
 		if(node->association->HasTranslation()){
 			node->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
 			cur += vec;
@@ -163,7 +169,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
-		if((*node)->sequence && (*node)->sequence->HasTranslation()){
+		if(HasMovingSequence(*node)){
 			if((*node)->association->HasTranslation()){
 				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
 				cury += vec.y;
@@ -371,7 +377,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	AddPartialBlendAmounts(updateData, totalBlendAmount);
 
 	for(node = updateData->nodes; *node; node++)
-		if((*node)->sequence && (*node)->sequence->HasTranslation()){
+		if(HasMovingSequence(*node)){
 			if((*node)->association->HasTranslation()){
 				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
 				cury += vec.y;
