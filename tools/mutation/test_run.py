@@ -115,7 +115,10 @@ class Retest(unittest.TestCase):
         folders = sorted(["2026-11-22-full", "2026-12-23-pilot", "2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
         self.assertEqual(folders[2:], ["2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
         measured = {json.loads(l)["file"] for l in night.earlier_results()}
-        for name in ("win", "lap1", "lap2"):  # these folders sort anywhere: they may not share a file with the others
+        lists = [open(os.path.join(night.PLAN, n + ".txt")).read().split() for n in ("near10", "win", "lap1", "lap2", "all")]
+        self.assertEqual(sorted(sum(lists[:4], [])), sorted(lists[4]))  # every file once
+        self.assertEqual(len(set(lists[4])), 85)
+        for name in ("near10", "win", "lap1", "lap2"):  # these folders sort anywhere: they may not share a file with the others
             self.assertFalse(measured & set(open(os.path.join(night.PLAN, name + ".txt")).read().split()))
 
     def test_start_commit_has_the_source(self):

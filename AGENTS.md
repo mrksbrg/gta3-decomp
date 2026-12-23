@@ -23,8 +23,10 @@ A task is one file, e.g. `G004`. In this order:
    `--series <id>`: its steps are judged on Code Health together, when it is closed.
 5. Repeat until the file is at 10.00 or no recipe applies.
 
-The target is 10.00. If a file stops short of it, say which smell remains and why no
-recipe removes it: that is how the playbook grows. New recipes start as a proposal
+The target is 10.00 for every file. Below it a file is never finished, only paused: say for
+each function that still has a smell which one it is and why it is closed (too little tested,
+several random numbers in one expression, or no recipe removes it). That is how the playbook
+grows. The checks of behaviour stay the same, however close a file is. New recipes start as a proposal
 (`docs/refactoring/README.md`, *Working in parallel*).
 
 ## Rules

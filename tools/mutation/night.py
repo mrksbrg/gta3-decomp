@@ -4,10 +4,11 @@
     python tools/mutation/night.py lap1 --minutes 10     # trial: how fast is this machine?
     python tools/mutation/night.py lap1                  # until its list is done
     python tools/mutation/night.py all                   # one machine does every list
-    python tools/mutation/night.py cam win hangs         # several lists, one after the other
+    python tools/mutation/night.py near10 cam win hangs  # several lists, one after the other
 
 The plan (tools/mutation/plans/<date>/) has one file list per machine, in order of
-priority, and prepared.zip: which harness runs execute which line, and every mutant. They
+priority: the files closest to Code Health 10 first (`near10`: those at 7 or more, for the
+desktop), and prepared.zip: which harness runs execute which line, and every mutant. They
 were made from the game code of commit SOURCE, so LLVM is not needed here.
 
 Two lists are retests, with their own .zip and .ids. `cam`: the mutants of Cam.cpp that
