@@ -71,8 +71,10 @@ files, so lanes never edit the same code.
 - A lane stops after its first five or so steps, pushes its branch and has them checked
   there, without a pull request.
 - Until more files have been mutation tested, only the functions in `ready-functions.csv`
-  may be refactored: at least 5 tested mutants and at least 50% of them killed (November
-  2026 results; the three pilot files 2026-12-23). `step.py` does not check this.
+  may be refactored: at least 5 tested mutants and at least 50% of them killed, in a file
+  where at least 50% of all tested mutants are killed (November 2026 results; the three
+  pilot files 2026-12-23). `ready.py` makes the list from the results; `step.py` refuses
+  a measured file under the bar, but does not check the function.
 
 Setting up: [MAC-SETUP.md](MAC-SETUP.md), [WINDOWS-SETUP.md](WINDOWS-SETUP.md).
 
@@ -93,6 +95,8 @@ covered it, when, on which lane and with what result is in `replay-log/<lane>.cs
 | `guard.py` | literals, operators and `#if` context before and after |
 | `tested.py` | how many mutants were killed on the lines a step changes |
 | `series.py` | opens and closes a series: steps judged on Code Health together |
+| `randoms.py` | functions where the compiler decides the order of random numbers |
+| `ready.py` | rewrites `ready-functions.csv` from the mutation results |
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |
