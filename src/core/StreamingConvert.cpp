@@ -71,6 +71,17 @@ RegisterAtomicMemPtrsCB(RpAtomic *atomic, void *data)
 }
 
 #endif
+static void
+FinishModel(CBaseModelInfo *mi, int32 streamId)
+{
+	POP_MEMID();
+	CStreaming::UpdateMemoryUsed();
+
+	// Txd no longer needed unless we only read part of the file
+	if(CStreaming::ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED)
+		CTxdStore::RemoveRefWithoutDelete(mi->GetTxdSlot());
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -133,12 +144,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 				RpClumpForAllAtomics((RpClump*)mi->GetRwObject(), RegisterAtomicMemPtrsCB, nil);
 #endif
 		}
-		POP_MEMID();
-		UpdateMemoryUsed();
-
-		// Txd no longer needed unless we only read part of the file
-		if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED)
-			CTxdStore::RemoveRefWithoutDelete(mi->GetTxdSlot());
+		FinishModel(mi, streamId);
 
 		if(!success){
 			debug("Failed to load %s\n", CModelInfo::GetModelInfo(streamId)->GetModelName());
