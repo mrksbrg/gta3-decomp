@@ -1028,3 +1028,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCollision::DrawColModel,src/collision/CollisionDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CHud::Draw,src/renderer/Hud.cpp src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
