@@ -304,6 +304,13 @@ StopFrontEndTrackWhenDone(cMusicManager *manager)
 	}
 }
 
+static void
+SetFrontEndVolume()
+{
+	if (SampleManager.IsStreamPlaying())
+		SampleManager.SetStreamedVolumeAndPan((CPad::GetPad(0)->bDisplayNoControllerMessage || CPad::GetPad(0)->bObsoleteControllerMessage) ? 0 : 100, 63, FALSE);
+}
+
 void
 cMusicManager::ServiceFrontEndMode()
 {
@@ -328,8 +335,7 @@ cMusicManager::ServiceFrontEndMode()
 			else m_bFrontendTrackFinished = TRUE;
 		}
 	}
-	if (SampleManager.IsStreamPlaying())
-		SampleManager.SetStreamedVolumeAndPan((CPad::GetPad(0)->bDisplayNoControllerMessage || CPad::GetPad(0)->bObsoleteControllerMessage) ? 0 : 100, 63, FALSE);
+	SetFrontEndVolume();
 }
 
 static void
