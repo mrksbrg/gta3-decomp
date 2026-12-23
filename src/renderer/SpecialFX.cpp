@@ -717,6 +717,17 @@ AddCubeIndices(void)
 	TempBufferIndicesStored += 12*3;
 }
 
+static void
+AddHexagonIndices(void)
+{
+	int j;
+
+	for(j = 0; j < 4*3; j++)
+		TempBufferRenderIndexList[TempBufferIndicesStored+j] = TrafficLightIndices[j] + TempBufferVerticesStored;
+	TempBufferVerticesStored += 6;
+	TempBufferIndicesStored += 4*3;
+}
+
 void
 CBrightLights::Render(void)
 {
@@ -796,10 +807,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 4*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = TrafficLightIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 6;
-			TempBufferIndicesStored += 4*3;
+			AddHexagonIndices();
 			break;
 
 		case BRIGHTLIGHT_FRONT_LONG:
@@ -862,10 +870,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 4*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = TrafficLightIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 6;
-			TempBufferIndicesStored += 4*3;
+			AddHexagonIndices();
 			break;
 
 		}
