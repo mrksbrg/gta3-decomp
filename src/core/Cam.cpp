@@ -1017,6 +1017,16 @@ FindFightCamBetaFix(CCam *cam, const CVector &CameraTarget, float Dist)
 	return BetaFix;
 }
 
+static void
+BufferFightCamHeight(CCam *cam, const CVector &CameraTarget)
+{
+	float TargetCamHeight = CameraTarget.z - cam->Source.z + Max(cam->m_fPedBetweenCameraHeightOffset, cam->m_fRoadOffSet + cam->m_fDimensionOfHighestNearCar) - 0.5f;
+	if(TargetCamHeight > cam->m_fCamBufferedHeight)
+		WellBufferMe(TargetCamHeight, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.15f, 0.04f, false);
+	else
+		WellBufferMe(0.0f, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.08f, 0.0175f, false);
+}
+
 void
 CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1030,7 +1040,6 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 	float BetaMaxSpeed = 0.015f;
 	float BetaAcceleration = 0.007f;
 	static bool PreviouslyFailedBuildingChecks = false;
-	float TargetCamHeight;
 	CVector TargetCoors;
 
 	m_fMinDistAwayFromCamWhenInterPolating = 4.0f;
@@ -1081,11 +1090,7 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 	WellBufferMe(TargetOrientation, &m_fBufferedTargetOrientation, &m_fBufferedTargetOrientationSpeed, 0.07f, 0.004f, true);
 	TargetCoors = CameraTarget + 0.5f*CVector(Cos(m_fBufferedTargetOrientation), Sin(m_fBufferedTargetOrientation), 0.0f);
 
-	TargetCamHeight = CameraTarget.z - Source.z + Max(m_fPedBetweenCameraHeightOffset, m_fRoadOffSet + m_fDimensionOfHighestNearCar) - 0.5f;
-	if(TargetCamHeight > m_fCamBufferedHeight)
-		WellBufferMe(TargetCamHeight, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.15f, 0.04f, false);
-	else
-		WellBufferMe(0.0f, &m_fCamBufferedHeight, &m_fCamBufferedHeightSpeed, 0.08f, 0.0175f, false);
+	BufferFightCamHeight(this, CameraTarget);
 	Source.z += m_fCamBufferedHeight;
 
 	m_cvecTargetCoorsForFudgeInter = TargetCoors;
