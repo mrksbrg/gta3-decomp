@@ -630,11 +630,35 @@ IsStringOrBoatCam(CCam *cam)
 	return (cam->Mode == CCam::MODE_CAM_ON_A_STRING || cam->Mode == CCam::MODE_BEHINDBOAT) && cam->CamTargetEntity->IsVehicle();
 }
 
+static void
+LookBehindPed(CCam *cam, const CVector &TargetCoors)
+{
+	float Angle;
+	CVector TestCoors;
+	CColPoint colPoint;
+	CEntity *entity;
+
+	Angle = CGeneral::GetATanOfXY(cam->Source.x - TargetCoors.x, cam->Source.y - TargetCoors.y) + PI;
+	cam->Source.x = 4.5f*Cos(Angle) + TargetCoors.x;
+	cam->Source.y = 4.5f*Sin(Angle) + TargetCoors.y;
+	cam->Source.z = 1.15f + TargetCoors.z;
+	TestCoors = TargetCoors;
+	TestCoors.z = cam->Source.z;
+	if(CWorld::ProcessLineOfSight(TestCoors, cam->Source, colPoint, entity, true, true, false, true, false, true, true)){
+		cam->Source.x = colPoint.point.x;
+		cam->Source.y = colPoint.point.y;
+		if((TargetCoors - cam->Source).Magnitude2D() < 1.15f)
+			RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+	}
+	cam->Front = TargetCoors - cam->Source;
+	cam->GetVectorsReadyForRW();
+}
+
 void
 CCam::LookBehind(void)
 {
-	float Dist, DeltaBeta, TargetOrientation, Angle;
-	CVector TargetCoors, TargetFwd, TestCoors;
+	float Dist, DeltaBeta, TargetOrientation;
+	CVector TargetCoors, TargetFwd;
 	CColPoint colPoint;
 	CEntity *entity;
 
@@ -679,22 +703,8 @@ CCam::LookBehind(void)
 		GetVectorsReadyForRW();
 #endif
 	}
-	if(CamTargetEntity->IsPed()){
-		Angle = CGeneral::GetATanOfXY(Source.x - TargetCoors.x, Source.y - TargetCoors.y) + PI;
-		Source.x = 4.5f*Cos(Angle) + TargetCoors.x;
-		Source.y = 4.5f*Sin(Angle) + TargetCoors.y;
-		Source.z = 1.15f + TargetCoors.z;
-		TestCoors = TargetCoors;
-		TestCoors.z = Source.z;
-		if(CWorld::ProcessLineOfSight(TestCoors, Source, colPoint, entity, true, true, false, true, false, true, true)){
-			Source.x = colPoint.point.x;
-			Source.y = colPoint.point.y;
-			if((TargetCoors - Source).Magnitude2D() < 1.15f)
-				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
-		}
-		Front = TargetCoors - Source;
-		GetVectorsReadyForRW();
-	}
+	if(CamTargetEntity->IsPed())
+		LookBehindPed(this, TargetCoors);
 }
 
 void
