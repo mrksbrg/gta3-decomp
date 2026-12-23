@@ -4990,10 +4990,16 @@ CPed::CheckAroundForPossibleCollisions(void)
 	}
 }
 
+static bool
+CanBecomeIdle(CPed *ped)
+{
+	return ped->m_nPedState != PED_IDLE && ped->m_nPedState != PED_MUG && ped->m_nPedState != PED_FLEE_ENTITY;
+}
+
 void
 CPed::SetIdle(void)
 {
-	if (m_nPedState != PED_IDLE && m_nPedState != PED_MUG && m_nPedState != PED_FLEE_ENTITY) {
+	if (CanBecomeIdle(this)) {
 #ifdef VC_PED_PORTS
 		if (m_nPedState == PED_AIM_GUN)
 			ClearPointGunAt();
