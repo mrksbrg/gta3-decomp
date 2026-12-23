@@ -127,10 +127,16 @@ IsPlayerBeingArrested(CPed *ped)
 }
 
 static bool
+IsPlayerPressingPedal()
+{
+	return Pads[0].GetAccelerate() >= 255.0f || Pads[0].GetBrake() >= 255.0f;
+}
+
+static bool
 IsPlayerDrivingOffAtOnce(CPed *ped, CVehicle *veh)
 {
 	return ped->IsPlayer() && ped->m_vehDoor == CAR_DOOR_LF
-	       && (Pads[0].GetAccelerate() >= 255.0f || Pads[0].GetBrake() >= 255.0f)
+	       && (IsPlayerPressingPedal())
 	       && veh->IsCar();
 }
 
