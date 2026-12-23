@@ -1546,6 +1546,13 @@ RequestModelUnlessPriority(CEntity *ent)
 		CStreaming::RequestModel(ent->GetModelIndex(), 0);
 }
 
+static bool
+IsNearCamera(float dx, float dy)
+{
+	return dx > -65.0f && dx < 65.0f &&
+	       dy > -65.0f && dy < 65.0f;
+}
+
 void
 CRenderer::ScanSectorList(CPtrList *lists)
 {
@@ -1575,8 +1582,7 @@ CRenderer::ScanSectorList(CPtrList *lists)
 				case VIS_OFFSCREEN:
 					dx = ms_vecCameraPosition.x - ent->GetPosition().x;
 					dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-					if(dx > -65.0f && dx < 65.0f &&
-					   dy > -65.0f && dy < 65.0f &&
+					if(IsNearCamera(dx, dy) &&
 					   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
 						ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
 					break;
@@ -1630,8 +1636,7 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 				case VIS_OFFSCREEN:
 					dx = ms_vecCameraPosition.x - ent->GetPosition().x;
 					dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-					if(dx > -65.0f && dx < 65.0f &&
-					   dy > -65.0f && dy < 65.0f &&
+					if(IsNearCamera(dx, dy) &&
 					   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
 						ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
 					break;
