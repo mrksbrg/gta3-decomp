@@ -409,14 +409,20 @@ CVehicle::RemoveDriver(void)
 	pDriver = nil;
 }
 
+static void
+ForgetPassenger(CVehicle *vehicle, int i)
+{
+	vehicle->pPassengers[i] = nil;
+	vehicle->m_nNumPassengers--;
+}
+
 void
 CVehicle::RemovePassenger(CPed *p)
 {
 	if (IsTrain()){
 		for (int i = 0; i < ARRAY_SIZE(pPassengers); i++){
 			if (pPassengers[i] == p) {
-				pPassengers[i] = nil;
-				m_nNumPassengers--;
+				ForgetPassenger(this, i);
 				return;
 			}
 		}
@@ -424,8 +430,7 @@ CVehicle::RemovePassenger(CPed *p)
 	}
 	for (int i = 0; i < m_nNumMaxPassengers; i++){
 		if (pPassengers[i] == p){
-			pPassengers[i] = nil;
-			m_nNumPassengers--;
+			ForgetPassenger(this, i);
 			return;
 		}
 	}
