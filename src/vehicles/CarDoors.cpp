@@ -187,14 +187,9 @@ CAutomobile::IsDoorMissing(eDoors door)
 	return Damage.GetDoorStatus(door) == DOOR_STATUS_MISSING;
 }
 
-bool
-CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
+static CVector
+GetSeatPosition(CVehicleModelInfo *mi, uint32 component)
 {
-	CColPoint colpoint;
-	CEntity *ent;
-	colpoint.point = CVector(0.0f, 0.0f, 0.0f);
-	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-
 	CVector seatPos;
 	switch(component){
 	case CAR_DOOR_RF:
@@ -212,12 +207,36 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 		seatPos.x = -seatPos.x;
 		break;
 	}
+	return seatPos;
+}
+
+static bool
+IsDoorOnRightSide(uint32 component)
+{
+	return component == CAR_DOOR_RF || component == CAR_DOOR_RR;
+}
+
+static bool
+IsJustAboveDoor(const CColPoint &colpoint, const CVector &doorPos)
+{
+	return colpoint.point.z > doorPos.z && colpoint.point.z < doorPos.z + 0.6f;
+}
+
+bool
+CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
+{
+	CColPoint colpoint;
+	CEntity *ent;
+	colpoint.point = CVector(0.0f, 0.0f, 0.0f);
+	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+
+	CVector seatPos = GetSeatPosition(mi, component);
 	seatPos = GetMatrix() * seatPos;
 
 	CVector doorPos = CPed::GetPositionToOpenCarDoor(this, component);
 	if(doorOffset){
 		CVector off = *doorOffset;
-		if(component == CAR_DOOR_RF || component == CAR_DOOR_RR)
+		if(IsDoorOnRightSide(component))
 			off.x = -off.x;
 		doorPos += Multiply3x3(GetMatrix(), off);
 	}
@@ -239,7 +258,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	if(CWorld::TestSphereAgainstWorld(doorPos, 0.6f, this, true, true, false, true, false, false))
 		return false;
 	if(CWorld::ProcessVerticalLine(doorPos, 1000.0f, colpoint, ent, true, false, false, true, false, false, nil))
-		if(colpoint.point.z > doorPos.z && colpoint.point.z < doorPos.z + 0.6f)
+		if(IsJustAboveDoor(colpoint, doorPos))
 			return false;
 	float upperZ = colpoint.point.z;
 	if(!CWorld::ProcessVerticalLine(doorPos, -1000.0f, colpoint, ent, true, false, false, true, false, false, nil))

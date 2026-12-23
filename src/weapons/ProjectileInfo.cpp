@@ -53,6 +53,14 @@ CProjectileInfo::GetProjectileInfo(int32 id)
 	return &gaProjectileInfo[id];
 }
 
+static void
+PlaceThrownProjectile(CMatrix &matrix, float angle, const CVector &pos)
+{
+	matrix.SetTranslate(0.0f, 0.0f, 0.0f);
+	matrix.RotateZ(angle);
+	matrix.GetPosition() += pos;
+}
+
 bool
 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
 {
@@ -99,9 +107,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 		if (scale < 0.2f)
 			scale = 0.2f;
 		float angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
-		matrix.SetTranslate(0.0f, 0.0f, 0.0f);
-		matrix.RotateZ(angle);
-		matrix.GetPosition() += pos;
+		PlaceThrownProjectile(matrix, angle, pos);
 		velocity.x = -1.0f * scale * Sin(angle);
 		velocity.y = scale * Cos(angle);
 		velocity.z = (0.2f * speed + 0.4f) * scale;
@@ -114,9 +120,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 		if (speed != 0.0f)
 			scale = 0.22f * speed + 0.15f;
 		float angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
-		matrix.SetTranslate(0.0f, 0.0f, 0.0f);
-		matrix.RotateZ(angle);
-		matrix.GetPosition() += pos;
+		PlaceThrownProjectile(matrix, angle, pos);
 		SpecialCollisionResponseCase = COLLRESPONSE_UNKNOWN5;
 		velocity.x = -1.0f * scale * Sin(angle);
 		velocity.y = scale * Cos(angle);

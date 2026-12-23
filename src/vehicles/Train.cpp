@@ -370,11 +370,17 @@ CTrain::TrainHitStuff(CPtrList &list)
 	}
 }
 
+static bool
+IsFreeEntryPosition(CTrain *train, int i)
+{
+	return (i == TRAIN_POS_LEFT_ENTRY || i == TRAIN_POS_MID_ENTRY || i == TRAIN_POS_RIGHT_ENTRY) && train->pPassengers[i] == nil;
+}
+
 void
 CTrain::AddPassenger(CPed *ped)
 {
 	int i = ped->m_vehDoor;
-	if((i == TRAIN_POS_LEFT_ENTRY || i == TRAIN_POS_MID_ENTRY || i == TRAIN_POS_RIGHT_ENTRY) && pPassengers[i] == nil){
+	if(IsFreeEntryPosition(this, i)){
 		pPassengers[i] = ped;
 		m_nNumPassengers++;
 	}else{
@@ -418,10 +424,25 @@ CTrain::OpenTrainDoor(float ratio)
 
 
 
+static void
+StoreStationCoors()
+{
+	int i, j;
+
+	for(i = 0; i < 3; i++){
+		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
+		CTrain::aStationCoors[i] = pTrackNodes[j].p;
+	}
+	for(i = 0; i < 4; i++){
+		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
+		CTrain::aStationCoors_S[i] = pTrackNodes_S[j].p;
+	}
+}
+
 void
 CTrain::InitTrains(void)
 {
-	int i, j;
+	int i;
 	CTrain *train;
 
 	// El train
@@ -479,14 +500,7 @@ CTrain::InitTrains(void)
 	}
 
 	// This code is actually useless, it seems it was used for announcements once
-	for(i = 0; i < 3; i++){
-		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
-		aStationCoors[i] = pTrackNodes[j].p;
-	}
-	for(i = 0; i < 4; i++){
-		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
-		aStationCoors_S[i] = pTrackNodes_S[j].p;
-	}
+	StoreStationCoors();
 }
 
 void
@@ -669,6 +683,13 @@ ProcessTrainAnnouncements(void)
 	}
 }
 
+static bool
+IsCameraNearElTrain()
+{
+	return TheCamera.GetPosition().x > 200.0f && TheCamera.GetPosition().x < 1600.0f &&
+		TheCamera.GetPosition().y > -1000.0f && TheCamera.GetPosition().y < 500.0f;
+}
+
 void
 CTrain::UpdateTrains(void)
 {
@@ -676,8 +697,7 @@ CTrain::UpdateTrains(void)
 	uint32 time;
 	float t, deltaT;
 
-	if(TheCamera.GetPosition().x > 200.0f && TheCamera.GetPosition().x < 1600.0f &&
-	   TheCamera.GetPosition().y > -1000.0f && TheCamera.GetPosition().y < 500.0f){
+	if(IsCameraNearElTrain()){
 		// Update El-Train
 
 		time = CTimer::GetTimeInMilliseconds();

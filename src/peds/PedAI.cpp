@@ -250,6 +250,13 @@ CPed::CanSeeEntity(CEntity *entity, float threshold)
 	return neededTurn < threshold || TWOPI - threshold < neededTurn;
 }
 
+static bool
+IsWeaponToSelect(eWeaponType weaponType)
+{
+	return weaponType == WEAPONTYPE_BASEBALLBAT || weaponType == WEAPONTYPE_COLT45 || weaponType == WEAPONTYPE_UZI || weaponType == WEAPONTYPE_SHOTGUN ||
+		weaponType == WEAPONTYPE_M16 || weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKETLAUNCHER;
+}
+
 // Only used while deciding which gun ped should switch to, if no ammo left.
 bool
 CPed::SelectGunIfArmed(void)
@@ -257,8 +264,7 @@ CPed::SelectGunIfArmed(void)
 	for (int i = 0; i < m_maxWeaponTypeAllowed; i++) {
 		if (GetWeapon(i).m_nAmmoTotal > 0) {
 			eWeaponType weaponType = GetWeapon(i).m_eWeaponType;
-			if (weaponType == WEAPONTYPE_BASEBALLBAT || weaponType == WEAPONTYPE_COLT45 || weaponType == WEAPONTYPE_UZI || weaponType == WEAPONTYPE_SHOTGUN ||
-				weaponType == WEAPONTYPE_M16 || weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKETLAUNCHER) {
+			if (IsWeaponToSelect(weaponType)) {
 				SetCurrentWeapon(i);
 				return true;
 			}
@@ -423,6 +429,21 @@ FightOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 	}
 }
 
+static void
+FaceOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
+{
+	if (ped->m_pedStats->m_fear <= 100 - attackerPed->m_pedStats->m_temper) {
+		if (ped->m_pedStats != attackerPed->m_pedStats) {
+			if (ShouldRegisterThreatWithGang(ped)) {
+				ped->RegisterThreatWithGangPeds(attackerPed);
+			}
+			FightOrFleeAttacker(ped, attacker, attackerPed);
+		}
+	} else {
+		FleeFromAttacker(ped, attackerPed);
+	}
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -460,16 +481,7 @@ CPed::ReactToAttack(CEntity *attacker)
 				return;
 			}
 
-			if (m_pedStats->m_fear <= 100 - attackerPed->m_pedStats->m_temper) {
-				if (m_pedStats != attackerPed->m_pedStats) {
-					if (ShouldRegisterThreatWithGang(this)) {
-						RegisterThreatWithGangPeds(attackerPed);
-					}
-					FightOrFleeAttacker(this, attacker, attackerPed);
-				}
-			} else {
-				FleeFromAttacker(this, attackerPed);
-			}
+			FaceOrFleeAttacker(this, attacker, attackerPed);
 		}
 	}
 }
@@ -577,12 +589,55 @@ IsOtherPedOfSameType(CPed *ped, CPed *nearVehDriver)
 	return nearVehDriver && nearVehDriver != ped && nearVehDriver->m_nPedType == ped->m_nPedType;
 }
 
+static bool
+IsPlayerWithCar(CPed *attackerPed)
+{
+	return attackerPed && attackerPed->IsPlayer() && (attackerPed->m_nPedState == PED_CARJACK || attackerPed->bInVehicle);
+}
+
+static bool
+IsNotKillingAnyone(CPed *ped)
+{
+	return ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && ped->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
+static bool
+IsNotInToyzVan(CPed *attackerPed)
+{
+	return !attackerPed->m_pMyVehicle || attackerPed->m_pMyVehicle->GetModelIndex() != MI_TOYZ;
+}
+
+static void
+ChaseWithNearbyCars(CPed *ped)
+{
+	int16 lastVehicle;
+	CEntity *vehicles[8];
+	CWorld::FindObjectsInRange(ped->GetPosition(), ENTER_CAR_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+	if (lastVehicle > 8)
+		lastVehicle = 8;
+
+	for (int j = 0; j < lastVehicle; ++j) {
+		CVehicle *nearVeh = (CVehicle*) vehicles[j];
+
+		if (!(nearVeh->VehicleCreatedBy != MISSION_VEHICLE))
+			continue;
+
+		CPed *nearVehDriver = nearVeh->pDriver;
+
+		if (IsOtherPedOfSameType(ped, nearVehDriver)) {
+
+			ChaseWithCar(nearVeh);
+		}
+	}
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
 	CPed *attackerPed = nil;
 	if (attacker) {
-		if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+		if (IsNotKillingAnyone(this)) {
 			if (attacker->IsPed()) {
 				attackerPed = (CPed*)attacker;
 			} else {
@@ -600,30 +655,17 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 		}
 	}
 
-	if (attackerPed && attackerPed->IsPlayer() && (attackerPed->m_nPedState == PED_CARJACK || attackerPed->bInVehicle)) {
-		if (!attackerPed->m_pMyVehicle || attackerPed->m_pMyVehicle->GetModelIndex() != MI_TOYZ) {
-			int16 lastVehicle;
-			CEntity *vehicles[8];
-			CWorld::FindObjectsInRange(GetPosition(), ENTER_CAR_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-			if (lastVehicle > 8)
-				lastVehicle = 8;
-
-			for (int j = 0; j < lastVehicle; ++j) {
-				CVehicle *nearVeh = (CVehicle*) vehicles[j];
-
-				if (!(nearVeh->VehicleCreatedBy != MISSION_VEHICLE))
-					continue;
-
-				CPed *nearVehDriver = nearVeh->pDriver;
-
-				if (IsOtherPedOfSameType(this, nearVehDriver)) {
-
-					ChaseWithCar(nearVeh);
-				}
-			}
+	if (IsPlayerWithCar(attackerPed)) {
+		if (IsNotInToyzVan(attackerPed)) {
+			ChaseWithNearbyCars(this);
 		}
 	}
+}
+
+static bool
+IsNewNode(CPathNode *testNode, CPathNode *closeNode, CPathNode *closeNode2)
+{
+	return testNode && testNode != closeNode && testNode != closeNode2;
 }
 
 // Some helper function which doesn't exist in og game.
@@ -634,7 +676,7 @@ SelectClosestNodeForSeek(CPed *ped, CPathNode *node, CVector2D closeDist, CVecto
 
 		CPathNode *testNode = &ThePaths.m_pathNodes[ThePaths.ConnectedNode(i + node->firstLink)];
 
-		if (testNode && testNode != closeNode && testNode != closeNode2) {
+		if (IsNewNode(testNode, closeNode, closeNode2)) {
 			CVector2D posDiff(ped->m_vecSeekPos - testNode->GetPosition());
 			float dist = posDiff.MagnitudeSqr();
 
@@ -782,6 +824,69 @@ CanTakeCoverAt(CPed *ped, CVector &duckPos)
 		&& CWorld::GetIsLineOfSightClear(ped->GetPosition(), duckPos, 1, 0, 0, 1, 0, 0, 0);
 }
 
+static bool
+IsSeekingVehicle(CPed *ped)
+{
+	return ped->m_pSeekTarget && ped->m_pSeekTarget->IsVehicle();
+}
+
+static void
+LeaveCover(CPed *ped)
+{
+	ped->bCrouchWhenShooting = false;
+	ped->bKindaStayInSamePlace = false;
+	ped->bIsDucking = false;
+	ped->bDuckAndCover = false;
+	ped->m_headingRate = 10.0f;
+	ped->m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(20000,30000);
+	if (IsSeekingVehicle(ped))
+		((CVehicle*)ped->m_pSeekTarget)->m_numPedsUseItAsCover--;
+}
+
+static void
+StayInCover(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() <= ped->m_leaveCarTimer) {
+		LookAtPedInObjective(ped);
+		if (!ped->bIsAimingGun)
+			ped->SetAimFlag(ped->m_pedInObjective);
+
+	} else {
+		LeaveCover(ped);
+	}
+}
+
+static bool
+GoToCover(CPed *ped)
+{
+	bool justDucked = false;
+	CVehicle *foundVeh = FindCarForCover(ped);
+	if (foundVeh) {
+		CVector duckPos = ChooseCoverPosition(ped, foundVeh);
+
+		if (CanTakeCoverAt(ped, duckPos)) {
+			ped->SetSeek(duckPos, 1.0f);
+			ped->m_headingRate = 15.0f;
+			ped->bIsRunning = true;
+			ped->bDuckAndCover = true;
+			justDucked = true;
+			ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 500;
+			if (foundVeh->bIsLawEnforcer)
+				ped->m_carInObjective = foundVeh;
+
+			// BUG? Shouldn't we register the reference?
+			ped->m_pSeekTarget = foundVeh;
+			ped->ClearPointGunAt();
+		} else {
+			ped->m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(10000, 15000);
+			ped->bDuckAndCover = false;
+		}
+	} else {
+		ped->bDuckAndCover = false;
+	}
+	return justDucked;
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -790,53 +895,15 @@ CPed::DuckAndCover(void)
 
 	if (bKindaStayInSamePlace){
 
-		if (CTimer::GetTimeInMilliseconds() <= m_leaveCarTimer) {
-			LookAtPedInObjective(this);
-			if (!bIsAimingGun)
-				SetAimFlag(m_pedInObjective);
-
-		} else {
-			bCrouchWhenShooting = false;
-			bKindaStayInSamePlace = false;
-			bIsDucking = false;
-			bDuckAndCover = false;
-			m_headingRate = 10.0f;
-			m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(20000,30000);
-			if (m_pSeekTarget && m_pSeekTarget->IsVehicle())
-				((CVehicle*)m_pSeekTarget)->m_numPedsUseItAsCover--;
-		}
+		StayInCover(this);
 		return false;
 	}
 
 	bool justDucked = false;
-	CVehicle *foundVeh = nil;
 	bIsDucking = false;
 	bCrouchWhenShooting = false;
 	if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
-		foundVeh = FindCarForCover(this);
-		if (foundVeh) {
-			CVector duckPos = ChooseCoverPosition(this, foundVeh);
-
-			if (CanTakeCoverAt(this, duckPos)) {
-				SetSeek(duckPos, 1.0f);
-				m_headingRate = 15.0f;
-				bIsRunning = true;
-				bDuckAndCover = true;
-				justDucked = true;
-				m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 500;
-				if (foundVeh->bIsLawEnforcer)
-					m_carInObjective = foundVeh;
-
-				// BUG? Shouldn't we register the reference?
-				m_pSeekTarget = foundVeh;
-				ClearPointGunAt();
-			} else {
-				m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(10000, 15000);
-				bDuckAndCover = false;
-			}
-		} else {
-			bDuckAndCover = false;
-		}
+		justDucked = GoToCover(this);
 	}
 
 	if (!justDucked && !bDuckAndCover)
@@ -848,7 +915,7 @@ CPed::DuckAndCover(void)
 	bKindaStayInSamePlace = true;
 	bDuckAndCover = false;
 	m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-	if (m_pSeekTarget && m_pSeekTarget->IsVehicle())
+	if (IsSeekingVehicle(this))
 		((CVehicle*)m_pSeekTarget)->m_numPedsUseItAsCover++;
 	
 	SetIdle();
@@ -915,12 +982,35 @@ CPed::ClearDuck(void)
 	}
 }
 
+static bool
+IsKillingSomeone(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
+static bool
+WillHelpLeader(CPed *nearPed, CPed *leader, CPed *attacked)
+{
+	return leader && leader == attacked && nearPed->m_pedStats->m_fear < nearPed->m_pedStats->m_temper;
+}
+
+static void
+AskToHelpAgainst(CPed *nearPed, CPed *ped, CPed *attackerPed)
+{
+	CPed *leader = nearPed->m_leader;
+	if (WillHelpLeader(nearPed, leader, ped))
+	{
+		nearPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, attackerPed);
+		nearPed->SetObjectiveTimer(30000);
+	}
+}
+
 void
 CPed::InformMyGangOfAttack(CEntity *attacker)
 {
 	CPed *attackerPed;
 
-	if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS)
+	if (IsKillingSomeone(this))
 		return;
 
 	if (attacker->IsPed()) {
@@ -940,14 +1030,17 @@ CPed::InformMyGangOfAttack(CEntity *attacker)
 	for (int i = 0; i < m_numNearPeds; i++)	{
 		CPed *nearPed = m_nearPeds[i];
 		if (nearPed && nearPed != this) {
-			CPed *leader = nearPed->m_leader;
-			if (leader && leader == this && nearPed->m_pedStats->m_fear < nearPed->m_pedStats->m_temper)
-			{
-				nearPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, attackerPed);
-				nearPed->SetObjectiveTimer(30000);
-			}
+			AskToHelpAgainst(nearPed, this, attackerPed);
 		}
 	}
+}
+
+static bool
+CanAppearAt(CPed *ped, const CVector &appropriatePos, const CVector &warpToPos)
+{
+	return !TheCamera.IsSphereVisible(appropriatePos, 0.6f)
+		&& CWorld::GetIsLineOfSightClear(appropriatePos, warpToPos, true, true, false, true, false, false, false)
+		&& !CWorld::TestSphereAgainstWorld(appropriatePos, 0.6f, ped, true, true, false, true, false, false);
 }
 
 bool
@@ -973,9 +1066,7 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		if (!TheCamera.IsSphereVisible(appropriatePos, 0.6f)
-			&& CWorld::GetIsLineOfSightClear(appropriatePos, warpToPos, true, true, false, true, false, false, false)
-			&& !CWorld::TestSphereAgainstWorld(appropriatePos, 0.6f, this, true, true, false, true, false, false)) {
+		if (CanAppearAt(this, appropriatePos, warpToPos)) {
 			teleported = true;
 			Teleport(appropriatePos);
 		}
@@ -1007,9 +1098,7 @@ CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		if (!TheCamera.IsSphereVisible(appropriatePos, 0.6f)
-			&& CWorld::GetIsLineOfSightClear(appropriatePos, warpToPos, true, true, false, true, false, false, false)
-			&& !CWorld::TestSphereAgainstWorld(appropriatePos, 0.6f, this, true, true, false, true, false, false)) {
+		if (CanAppearAt(this, appropriatePos, warpToPos)) {
 			teleported = true;
 			Teleport(appropriatePos);
 		}

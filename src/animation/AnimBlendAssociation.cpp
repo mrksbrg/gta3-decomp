@@ -120,14 +120,22 @@ CAnimBlendAssociation::SetDeleteCallback(void (*cb)(CAnimBlendAssociation*, void
 	callbackArg = arg;
 }
 
+static bool
+SetWrappedTime(CAnimBlendAssociation *assoc, float time)
+{
+	for(assoc->currentTime = time; assoc->currentTime >= assoc->hierarchy->totalLength; assoc->currentTime -= assoc->hierarchy->totalLength)
+		if(!assoc->IsRepeating())
+			return false;
+	return true;
+}
+
 void
 CAnimBlendAssociation::SetCurrentTime(float time)
 {
 	int i;
 
-	for(currentTime = time; currentTime >= hierarchy->totalLength; currentTime -= hierarchy->totalLength)
-		if(!IsRepeating())
-			return;
+	if(!SetWrappedTime(this, time))
+		return;
 	CAnimManager::UncompressAnimation(hierarchy);
 	for(i = 0; i < numNodes; i++)
 		if(nodes[i].sequence)
@@ -156,22 +164,22 @@ CAnimBlendAssociation::UpdateTime(float timeDelta, float relSpeed)
 	timeStep = (flags & ASSOC_MOVEMENT ? relSpeed*hierarchy->totalLength : speed) * timeDelta;
 	currentTime += timeStep;
 
-	if(currentTime >= hierarchy->totalLength){
-		// Ran past end
+	if (!(currentTime >= hierarchy->totalLength))
+		return true;
+	// Ran past end
 
-		if(IsRepeating())
-			currentTime -= hierarchy->totalLength;
-		else{
-			currentTime = hierarchy->totalLength;
-			flags &= ~ASSOC_RUNNING;
-			if(flags & ASSOC_FADEOUTWHENDONE){
-				flags |= ASSOC_DELETEFADEDOUT;
-				blendDelta = -4.0f;
-			}
-			if(callbackType == CB_FINISH){
-				callbackType = CB_NONE;
-				callback(this, callbackArg);
-			}
+	if(IsRepeating())
+		currentTime -= hierarchy->totalLength;
+	else{
+		currentTime = hierarchy->totalLength;
+		flags &= ~ASSOC_RUNNING;
+		if(flags & ASSOC_FADEOUTWHENDONE){
+			flags |= ASSOC_DELETEFADEDOUT;
+			blendDelta = -4.0f;
+		}
+		if(callbackType == CB_FINISH){
+			callbackType = CB_NONE;
+			callback(this, callbackArg);
 		}
 	}
 	return true;

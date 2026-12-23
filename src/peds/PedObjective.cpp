@@ -620,6 +620,95 @@ CanProcessObjective(CPed *ped)
 	return ped->m_objective != OBJECTIVE_NONE && (ped->IsPedInControl() || ped->m_nPedState == PED_DRIVING);
 }
 
+static bool
+CanFleeFromCar(CPed *ped)
+{
+	return !ped->bInVehicle && ped->m_nPedState != PED_FLEE_ENTITY && ped->m_pMyVehicle;
+}
+
+static bool
+NeedsGunForSpeedingPlayer(CPed *ped)
+{
+	return ped->m_pedInObjective->IsPlayer()
+		&& FindPlayerPed()->m_bSpeedTimerFlag
+		&& (ped->IsGangMember() || ped->m_nPedType == PEDTYPE_COP)
+		&& ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED;
+}
+
+static bool
+IsBetterCarToTake(CPed *ped, CVehicle *nearVeh, const CVector &vehDistVec, float closestVehDist)
+{
+	return vehDistVec.Magnitude() < closestVehDist && ped->m_pedInObjective->m_pMyVehicle != nearVeh
+		&& nearVeh->CanPedOpenLocks(ped);
+}
+
+static bool
+IsThreat(CPed *ped, uint32 threatType)
+{
+	return threatType == PED_FLAG_GUN || (threatType == PED_FLAG_EXPLOSION && ped->m_threatEntity) || ped->m_threatEntity;
+}
+
+static bool
+IsVictimOutOfReach(CPed *ped)
+{
+	return ped->m_pedInObjective->IsPlayer() || ped->m_pedInObjective->bInVehicle || ped->m_pedInObjective->m_fHealth <= 0.0f;
+}
+
+static bool
+IsVictimFleeing(CPed *ped)
+{
+	return ped->m_pedInObjective->m_nPedState == PED_FLEE_ENTITY && ped->m_fleeFrom == ped
+		|| ped->m_pedInObjective->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE && ped->m_pedInObjective->m_pedInObjective == ped;
+}
+
+static bool
+IsReloadAlmostDone(CAnimBlendAssociation *reloadAssoc)
+{
+	return reloadAssoc &&
+		(!reloadAssoc->IsRunning() || reloadAssoc->currentTime / reloadAssoc->hierarchy->totalLength > 0.8f);
+}
+
+static bool
+CanFireAtTarget(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc, float wepRange)
+{
+	return ped->m_attackTimer < CTimer::GetTimeInMilliseconds() && wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE
+		&& distWithTargetSc < wepRange;
+}
+
+static bool
+MustKeepLongDistance(CPed *ped)
+{
+	return ped->GetWeapon()->m_eWeaponType > WEAPONTYPE_COLT45
+		|| ped->m_fleeFrom && ped->m_fleeFrom->IsObject();
+}
+
+static bool
+IsEmptyCarOffScreen(CPed *ped)
+{
+	return !ped->m_carInObjective->pDriver && !ped->m_carInObjective->GetIsOnScreen() && !ped->GetIsOnScreen();
+}
+
+static bool
+CanReachTargetOnFoot(CPed *ped, bool targetHasVeh)
+{
+	return !targetHasVeh
+		|| targetHasVeh && ped->m_pedInObjective->m_pMyVehicle->CanPedExitCar();
+}
+
+static bool
+IsLeaderMoving(CPed *ped)
+{
+	return ped->m_leader && ped->m_leader->m_nMoveState != PEDMOVE_STILL
+		&& ped->m_leader->m_nMoveState != PEDMOVE_NONE;
+}
+
+static bool
+MustLeaveCarToWalk(CPed *ped)
+{
+	return (ped->m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || ped->m_objective == OBJECTIVE_RUN_TO_AREA)
+		&& ped->InVehicle();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -703,7 +792,7 @@ CPed::ProcessObjective(void)
 						SetLookTimer(CGeneral::GetRandomNumberInRange(500, 1500));
 
 						// Second condition is pointless and isn't there in Mobile.
-						if (threatType == PED_FLAG_GUN || (threatType == PED_FLAG_EXPLOSION && m_threatEntity) || m_threatEntity) {
+						if (IsThreat(this, threatType)) {
 							if (m_threatEntity->IsPed())
 								SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
 						}
@@ -747,8 +836,7 @@ CPed::ProcessObjective(void)
 							}
 						} else {
 							bool targetHasVeh = m_pedInObjective->bInVehicle;
-							if (!targetHasVeh
-								|| targetHasVeh && m_pedInObjective->m_pMyVehicle->CanPedExitCar()) {
+							if (CanReachTargetOnFoot(this, targetHasVeh)) {
 								m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 								m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 								SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
@@ -774,8 +862,7 @@ CPed::ProcessObjective(void)
 								CVector ourSpeed = GetSpeed();
 								*/
 								CVector vehDistVec = nearVeh->GetPosition() - GetPosition();
-								if (vehDistVec.Magnitude() < closestVehDist && m_pedInObjective->m_pMyVehicle != nearVeh
-									&& nearVeh->CanPedOpenLocks(this)) {
+								if (IsBetterCarToTake(this, nearVeh, vehDistVec, closestVehDist)) {
 
 									foundVeh = nearVeh;
 									closestVehDist = vehDistVec.Magnitude();
@@ -994,10 +1081,7 @@ CPed::ProcessObjective(void)
 						bCrouchWhenShooting = false;
 						if (m_pedInObjective->m_pCurrentPhysSurface && distWithTargetSc < 5.0f) {
 							if (wepRange <= 5.0f) {
-								if (m_pedInObjective->IsPlayer()
-									&& FindPlayerPed()->m_bSpeedTimerFlag
-									&& (IsGangMember() || m_nPedType == PEDTYPE_COP)
-									&& GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
+								if (NeedsGunForSpeedingPlayer(this)) {
 									GiveWeapon(WEAPONTYPE_COLT45, 1000);
 									SetCurrentWeapon(WEAPONTYPE_COLT45);
 								}
@@ -1113,8 +1197,7 @@ CPed::ProcessObjective(void)
 						}
 						if (bObstacleShowedUpDuringKillObjective) {
 							if (m_nPedType == PEDTYPE_COP) {
-								if (GetWeapon()->m_eWeaponType > WEAPONTYPE_COLT45
-									|| m_fleeFrom && m_fleeFrom->IsObject()) {
+								if (MustKeepLongDistance(this)) {
 									maxDistToKeep = 6.0f;
 								} else if (m_fleeFrom && m_fleeFrom->IsVehicle()) {
 									maxDistToKeep = 4.0f;
@@ -1204,8 +1287,7 @@ CPed::ProcessObjective(void)
 								else
 									SetMoveState(PEDMOVE_RUN);
 							} else {
-								if (m_leader && m_leader->m_nMoveState != PEDMOVE_STILL
-									&& m_leader->m_nMoveState != PEDMOVE_NONE) {
+								if (IsLeaderMoving(this)) {
 									if (m_leader->IsPlayer()) {
 										if (distWithTargetSc >= 3.0f && FindPlayerPed()->m_fMoveSpeed >= 1.3f)
 											SetMoveState(PEDMOVE_RUN);
@@ -1367,7 +1449,7 @@ CPed::ProcessObjective(void)
 							distWithTarget = m_carInObjective->GetPosition() - GetPosition();
 							if (!bInVehicle) {
 								if (nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
-									if (!m_carInObjective->pDriver && !m_carInObjective->GetIsOnScreen() && !GetIsOnScreen())
+									if (IsEmptyCarOffScreen(this))
 										WarpPedToNearEntityOffScreen(m_carInObjective);
 
 									if (CharCreatedBy != MISSION_CHAR || m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS
@@ -1418,8 +1500,7 @@ CPed::ProcessObjective(void)
 					break;
 				}
 
-				if (m_attackTimer < CTimer::GetTimeInMilliseconds() && wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE
-					&& distWithTargetSc < wepRange) {
+				if (CanFireAtTarget(this, wepInfo, distWithTargetSc, wepRange)) {
 
 					// I hope so
 					CVector ourHead = GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
@@ -1511,8 +1592,7 @@ CPed::ProcessObjective(void)
 			case OBJECTIVE_GOTO_AREA_ON_FOOT:
 			case OBJECTIVE_RUN_TO_AREA:
 			{
-				if ((m_objective == OBJECTIVE_GOTO_AREA_ON_FOOT || m_objective == OBJECTIVE_RUN_TO_AREA)
-					&& InVehicle()) {
+				if (MustLeaveCarToWalk(this)) {
 					SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
 				} else {
 					distWithTarget = m_nextRoutePointPos - GetPosition();
@@ -1683,7 +1763,7 @@ CPed::ProcessObjective(void)
 			case OBJECTIVE_MUG_CHAR:
 			{
 				if (m_pedInObjective) {
-					if (m_pedInObjective->IsPlayer() || m_pedInObjective->bInVehicle || m_pedInObjective->m_fHealth <= 0.0f) {
+					if (IsVictimOutOfReach(this)) {
 						ClearObjective();
 						return;
 					}
@@ -1696,8 +1776,7 @@ CPed::ProcessObjective(void)
 						SetMoveState(PEDMOVE_SPRINT);
 						return;
 					}
-					if (m_pedInObjective->m_nPedState == PED_FLEE_ENTITY && m_fleeFrom == this
-						|| m_pedInObjective->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE && m_pedInObjective->m_pedInObjective == this) {
+					if (IsVictimFleeing(this)) {
 						ClearObjective();
 						SetFindPathAndFlee(m_pedInObjective, 15000, true);
 						return;
@@ -1711,8 +1790,7 @@ CPed::ProcessObjective(void)
 								GetPosition().x, GetPosition().y);
 
 							if (reloadAssoc || !m_pedInObjective->IsPedShootable()) {
-								if (reloadAssoc &&
-									(!reloadAssoc->IsRunning() || reloadAssoc->currentTime / reloadAssoc->hierarchy->totalLength > 0.8f)) {
+								if (IsReloadAlmostDone(reloadAssoc)) {
 									CAnimBlendAssociation *punchAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_PARTIAL_PUNCH, 8.0f);
 									punchAssoc->flags |= ASSOC_DELETEFADEDOUT;
 									punchAssoc->flags |= ASSOC_FADEOUTWHENDONE;
@@ -1766,7 +1844,7 @@ CPed::ProcessObjective(void)
 				break;
 			}
 			case OBJECTIVE_FLEE_CAR:
-				if (!bInVehicle && m_nPedState != PED_FLEE_ENTITY && m_pMyVehicle) {
+				if (CanFleeFromCar(this)) {
 					RestorePreviousObjective();
 					SetFlee(m_pMyVehicle, 6000);
 					break;

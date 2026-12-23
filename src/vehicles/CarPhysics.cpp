@@ -69,6 +69,45 @@ RecordCollision(CAutomobile *car, CEntity *ent, int numCollisions)
 			car->bHasHitWall = true;
 }
 
+static void
+SetGroundPhysical(CAutomobile *car, CEntity *ent, int i)
+{
+	if(ent->IsVehicle() || ent->IsObject()){
+		CPhysical *phys = (CPhysical*)ent;
+
+		car->m_aGroundPhysical[i] = phys;
+		phys->RegisterReference((CEntity**)&car->m_aGroundPhysical[i]);
+		car->m_aGroundOffset[i] = car->m_aWheelColPoints[i].point - phys->GetPosition();
+
+		if(phys->GetModelIndex() == MI_BODYCAST && car->GetStatus() == STATUS_PLAYER){
+			HitBodyCast(car, phys);
+		}
+	}
+}
+
+static int
+ProcessWheelCollisions(CAutomobile *car, CEntity *ent, float *prevRatios)
+{
+	int i;
+	int numWheelCollisions = 0;
+
+	for(i = 0; i < 4; i++){
+		if(!(IsWheelTouching(car, i, prevRatios)))
+			continue;
+
+		numWheelCollisions++;
+
+		// wheel is touching a physical
+		SetGroundPhysical(car, ent, i);
+
+		car->m_nSurfaceTouched = car->m_aWheelColPoints[i].surfaceB;
+		if(ent->IsBuilding())
+			car->m_pCurGroundEntity = ent;
+	}
+
+	return numWheelCollisions;
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -101,29 +140,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 		for(i = 0; i < 4; i++)
 			m_aSuspensionSpringRatio[i] = prevRatios[i];
 	}else{
-		for(i = 0; i < 4; i++){
-			if(!(IsWheelTouching(this, i, prevRatios)))
-				continue;
-
-			numWheelCollisions++;
-
-			// wheel is touching a physical
-			if(ent->IsVehicle() || ent->IsObject()){
-				CPhysical *phys = (CPhysical*)ent;
-
-				m_aGroundPhysical[i] = phys;
-				phys->RegisterReference((CEntity**)&m_aGroundPhysical[i]);
-				m_aGroundOffset[i] = m_aWheelColPoints[i].point - phys->GetPosition();
-
-				if(phys->GetModelIndex() == MI_BODYCAST && GetStatus() == STATUS_PLAYER){
-					HitBodyCast(this, phys);
-				}
-			}
-
-			m_nSurfaceTouched = m_aWheelColPoints[i].surfaceB;
-			if(ent->IsBuilding())
-				m_pCurGroundEntity = ent;
-		}
+		numWheelCollisions = ProcessWheelCollisions(this, ent, prevRatios);
 	}
 
 	if(numCollisions > 0 || numWheelCollisions > 0){
@@ -347,6 +364,19 @@ CAutomobile::RcbanditCheckHitWheels(void)
 	return 0;
 }
 
+static bool
+IsOtherCarToScan(CAutomobile *rcBandit, CAutomobile *car)
+{
+	return rcBandit != car && car->IsCar() && car->m_scanCode != CWorld::GetCurrentScanCode();
+}
+
+static bool
+IsCarNearby(CAutomobile *rcBandit, CAutomobile *car)
+{
+	return Abs(rcBandit->GetPosition().x - car->GetPosition().x) < 10.0f &&
+		Abs(rcBandit->GetPosition().y - car->GetPosition().y) < 10.0f;
+}
+
 int32
 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 {
@@ -359,11 +389,10 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 
 	for(node = list.first; node; node = node->next){
 		car = (CAutomobile*)node->item;
-		if(this != car && car->IsCar() && car->m_scanCode != CWorld::GetCurrentScanCode()){
+		if(IsOtherCarToScan(this, car)){
 			car->m_scanCode = CWorld::GetCurrentScanCode();
 
-			if(Abs(this->GetPosition().x - car->GetPosition().x) < 10.0f &&
-			   Abs(this->GetPosition().y - car->GetPosition().y) < 10.0f){
+			if(IsCarNearby(this, car)){
 				mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
 
 				for(i = 0; i < 4; i++){
@@ -551,62 +580,81 @@ CPed::DeadPedMakesTyresBloody(void)
 	}
 }
 
+static CVector
+GetWheelOffset(CColModel *vehCol, int wheel)
+{
+	CVector approxWheelOffset;
+	switch (wheel) {
+		case 0:
+			approxWheelOffset = CVector(-vehCol->boundingBox.max.x, vehCol->boundingBox.max.y, 0.0f);
+			break;
+		case 1:
+			approxWheelOffset = CVector(-vehCol->boundingBox.max.x, vehCol->boundingBox.min.y, 0.0f);
+			break;
+		case 2:
+			approxWheelOffset = CVector(vehCol->boundingBox.max.x, vehCol->boundingBox.max.y, 0.0f);
+			break;
+		case 3:
+			approxWheelOffset = CVector(vehCol->boundingBox.max.x, vehCol->boundingBox.min.y, 0.0f);
+			break;
+		default:
+			break;
+	}
+	return approxWheelOffset;
+}
+
+static void
+SplashWheel(CPed *ped, CVehicle *veh, int wheel, const CVector &wheelPos)
+{
+	if ((wheelPos - ped->GetPosition()).MagnitudeSqr2D() < 1.0f) {
+		if (CGame::nastyGame) {
+			((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel] = true;
+			DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_SPLATTER, 0.0f);
+		}
+		veh->ApplyMoveForce(CVector(0.0f, 0.0f, 50.0f));
+		
+		CVector vehAndWheelDist = wheelPos - veh->GetPosition();
+		veh->ApplyTurnForce(CVector(0.0f, 0.0f, 50.0f), vehAndWheelDist);
+
+		if (veh == FindPlayerVehicle()) {
+			CPad::GetPad(0)->StartShake(300, 70);
+		}
+	}
+}
+
+static bool
+CanWheelGetBloody(CVehicle *veh, int wheel)
+{
+	return !((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel]
+		&& ((CAutomobile*)veh)->m_aSuspensionSpringRatio[wheel] < 1.0f;
+}
+
 void
 CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
 	for (CPtrNode *node = list.first; node; node = node->next) {
 		CVehicle *veh = (CVehicle*)node->item;
-		if (veh->IsCar() && veh->m_scanCode != CWorld::GetCurrentScanCode()) {
-			veh->m_scanCode = CWorld::GetCurrentScanCode();
+		if (!veh->IsCar() || veh->m_scanCode == CWorld::GetCurrentScanCode())
+			continue;
+		veh->m_scanCode = CWorld::GetCurrentScanCode();
 
-			if (Abs(GetPosition().x - veh->GetPosition().x) < 10.0f) {
+		if (Abs(GetPosition().x - veh->GetPosition().x) < 10.0f) {
 
-				if (Abs(GetPosition().y - veh->GetPosition().y) < 10.0f
-					&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
+			if (Abs(GetPosition().y - veh->GetPosition().y) < 10.0f
+				&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
 
-					for(int wheel = 0; wheel < 4; wheel++) {
+				for(int wheel = 0; wheel < 4; wheel++) {
 
-						if (!((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel]
-							&& ((CAutomobile*)veh)->m_aSuspensionSpringRatio[wheel] < 1.0f) {
+					if (CanWheelGetBloody(veh, wheel)) {
 
-							CColModel *vehCol = veh->GetModelInfo()->GetColModel();
-							CVector approxWheelOffset;
-							switch (wheel) {
-								case 0:
-									approxWheelOffset = CVector(-vehCol->boundingBox.max.x, vehCol->boundingBox.max.y, 0.0f);
-									break;
-								case 1:
-									approxWheelOffset = CVector(-vehCol->boundingBox.max.x, vehCol->boundingBox.min.y, 0.0f);
-									break;
-								case 2:
-									approxWheelOffset = CVector(vehCol->boundingBox.max.x, vehCol->boundingBox.max.y, 0.0f);
-									break;
-								case 3:
-									approxWheelOffset = CVector(vehCol->boundingBox.max.x, vehCol->boundingBox.min.y, 0.0f);
-									break;
-								default:
-									break;
-							}
+						CColModel *vehCol = veh->GetModelInfo()->GetColModel();
+						CVector approxWheelOffset = GetWheelOffset(vehCol, wheel);
 
-							// I hope so
-							CVector wheelPos = veh->GetMatrix() * approxWheelOffset;
-							if (Abs(wheelPos.z - GetPosition().z) < 2.0f) {
+						// I hope so
+						CVector wheelPos = veh->GetMatrix() * approxWheelOffset;
+						if (Abs(wheelPos.z - GetPosition().z) < 2.0f) {
 
-								if ((wheelPos - GetPosition()).MagnitudeSqr2D() < 1.0f) {
-									if (CGame::nastyGame) {
-										((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel] = true;
-										DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_SPLATTER, 0.0f);
-									}
-									veh->ApplyMoveForce(CVector(0.0f, 0.0f, 50.0f));
-									
-									CVector vehAndWheelDist = wheelPos - veh->GetPosition();
-									veh->ApplyTurnForce(CVector(0.0f, 0.0f, 50.0f), vehAndWheelDist);
-
-									if (veh == FindPlayerVehicle()) {
-										CPad::GetPad(0)->StartShake(300, 70);
-									}
-								}
-							}
+							SplashWheel(this, veh, wheel, wheelPos);
 						}
 					}
 				}

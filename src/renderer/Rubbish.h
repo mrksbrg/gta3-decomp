@@ -46,6 +46,9 @@ class CRubbish
 	static COneSheet EndStaticsList;
 	static COneSheet StartMoversList;
 	static COneSheet EndMoversList;
+	static void BlowSheetBehindCar(COneSheet *sheet, CVehicle *veh, float speed, float speedToCheck);
+	static void RemoveSheetsFarAway(void);
+	static void PlaceSheetOnGround(COneSheet *sheet);
 public:
 	static void Render(void);
 	static void StirUp(CVehicle *veh);	// CAutomobile on PS2

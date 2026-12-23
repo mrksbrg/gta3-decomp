@@ -49,6 +49,14 @@ uint32 CCranes::CarsCollectedMilitaryCrane;
 int32 CCranes::NumCranes;
 CCrane CCranes::aCranes[NUM_CRANES];
 
+static bool
+IsCrane(CEntity *pEntity)
+{
+	return MODELID_CRANE_1 == pEntity->GetModelIndex() ||
+		MODELID_CRANE_2 == pEntity->GetModelIndex() ||
+		MODELID_CRANE_3 == pEntity->GetModelIndex();
+}
+
 void CCranes::InitCranes(void)
 {
 	CarsCollectedMilitaryCrane = 0;
@@ -57,18 +65,14 @@ void CCranes::InitCranes(void)
 		for (int j = 0; j < NUMSECTORS_Y; j++) {
 			for (CPtrNode* pNode = CWorld::GetSector(i, j)->m_lists[ENTITYLIST_BUILDINGS].first; pNode; pNode = pNode->next) {
 				CEntity* pEntity = (CEntity*)pNode->item;
-				if (MODELID_CRANE_1 == pEntity->GetModelIndex() ||
-					MODELID_CRANE_2 == pEntity->GetModelIndex() ||
-					MODELID_CRANE_3 == pEntity->GetModelIndex())
+				if (IsCrane(pEntity))
 					AddThisOneCrane(pEntity);
 			}
 		}
 	}
 	for (CPtrNode* pNode = CWorld::GetBigBuildingList(LEVEL_INDUSTRIAL).first; pNode; pNode = pNode->next) {
 		CEntity* pEntity = (CEntity*)pNode->item;
-		if (MODELID_CRANE_1 == pEntity->GetModelIndex() ||
-			MODELID_CRANE_2 == pEntity->GetModelIndex() ||
-			MODELID_CRANE_3 == pEntity->GetModelIndex())
+		if (IsCrane(pEntity))
 			AddThisOneCrane(pEntity);
 	}
 }
@@ -206,6 +210,77 @@ void CCranes::UpdateCranes(void)
 	}
 }
 
+static void
+ReachForVehicle(CCrane *crane)
+{
+	float fAngle, fOffset, fHeight;
+	crane->FindParametersForTarget(
+		crane->m_pVehiclePickedUp->GetPosition().x,
+		crane->m_pVehiclePickedUp->GetPosition().y,
+		crane->m_pVehiclePickedUp->GetPosition().z + crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z,
+		&fAngle, &fOffset, &fHeight);
+	if (crane->GoTowardsTarget(fAngle, fOffset, fHeight)) {
+		CVector distance = crane->m_pVehiclePickedUp->GetPosition() - crane->m_vecHookCurPos;
+		distance.z += crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;
+		if (distance.MagnitudeSqr() < SQR(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
+			crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT;
+			crane->m_vecHookVelocity *= 0.4f;
+			crane->m_pVehiclePickedUp->bLightsOn = false;
+			crane->m_pVehiclePickedUp->bUsesCollision = false;
+			if (crane->m_bIsCrusher)
+				crane->m_pVehiclePickedUp->bCollisionProof = true;
+			DMAudio.PlayOneShot(crane->m_nAudioEntity, SOUND_CRANE_PICKUP, 0.0f);
+		}
+	}
+}
+
+static void
+DeliverVehicle(CCrane *crane)
+{
+	crane->m_pVehiclePickedUp->bUsesCollision = true;
+	crane->m_pVehiclePickedUp->m_nStaticFrames = 0;
+	++crane->m_nVehiclesCollected;
+	if (crane->m_bIsMilitaryCrane) {
+		CCranes::RegisterCarForMilitaryCrane(crane->m_pVehiclePickedUp->GetModelIndex());
+		if (!CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()) {
+			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += CAR_REWARD_MILITARY_CRANE;
+			CGarages::TriggerMessage("GA_10", CAR_REWARD_MILITARY_CRANE, MESSAGE_SHOW_DURATION, -1);
+		}
+		CWorld::Remove(crane->m_pVehiclePickedUp);
+		delete crane->m_pVehiclePickedUp;
+	}
+}
+
+static void
+CarryVehicle(CCrane *crane, const CVector &vecHook)
+{
+	crane->m_pVehiclePickedUp->SetPosition(crane->m_vecHookCurPos.x, crane->m_vecHookCurPos.y, crane->m_vecHookCurPos.z - crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z);
+	crane->m_pVehiclePickedUp->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+	CVector up(vecHook.x - crane->m_vecHookCurPos.x, vecHook.y - crane->m_vecHookCurPos.y, 20.0f);
+	up.Normalise();
+	crane->m_pVehiclePickedUp->GetRight() = CrossProduct(crane->m_pVehiclePickedUp->GetForward(), up);
+	crane->m_pVehiclePickedUp->GetForward() = CrossProduct(up, crane->m_pVehiclePickedUp->GetRight());
+	crane->m_pVehiclePickedUp->GetUp() = up;
+}
+
+static void
+SwingHook(CCrane *crane)
+{
+	int16 rnd = (crane->m_pCraneEntity->m_randomSeed + (CTimer::GetTimeInMilliseconds() >> 11)) & 0xF;
+	// 16 options, lasting 2048 ms each
+	// a bit awkward: why there are 4 periods for -= and 6 for +=? is it a bug?
+	if (rnd < 4) {
+		crane->m_fHookAngle -= OSCILLATION_SPEED * CTimer::GetTimeStep();
+		if (crane->m_fHookAngle < 0.0f)
+			crane->m_fHookAngle += TWOPI;
+	}
+	else if (rnd > 5 && rnd < 12) {
+		crane->m_fHookAngle += OSCILLATION_SPEED * CTimer::GetTimeStep();
+		if (crane->m_fHookAngle > TWOPI)
+			crane->m_fHookAngle -= TWOPI;
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -259,25 +334,7 @@ void CCrane::Update(void)
 					m_nCraneState = IDLE;
 				}
 				else {
-					float fAngle, fOffset, fHeight;
-					FindParametersForTarget(
-						m_pVehiclePickedUp->GetPosition().x,
-						m_pVehiclePickedUp->GetPosition().y,
-						m_pVehiclePickedUp->GetPosition().z + m_pVehiclePickedUp->GetColModel()->boundingBox.max.z,
-						&fAngle, &fOffset, &fHeight);
-					if (GoTowardsTarget(fAngle, fOffset, fHeight)) {
-						CVector distance = m_pVehiclePickedUp->GetPosition() - m_vecHookCurPos;
-						distance.z += m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;
-						if (distance.MagnitudeSqr() < SQR(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
-							m_nCraneState = GOING_TOWARDS_TARGET_ONLY_HEIGHT;
-							m_vecHookVelocity *= 0.4f;
-							m_pVehiclePickedUp->bLightsOn = false;
-							m_pVehiclePickedUp->bUsesCollision = false;
-							if (m_bIsCrusher)
-								m_pVehiclePickedUp->bCollisionProof = true;
-							DMAudio.PlayOneShot(m_nAudioEntity, SOUND_CRANE_PICKUP, 0.0f);
-						}
-					}
+					ReachForVehicle(this);
 				}
 			}
 			else
@@ -311,18 +368,7 @@ void CCrane::Update(void)
 				if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !m_bWasMilitaryCrane) {
 					m_nCraneState = DROPPING_TARGET;
 					if (m_pVehiclePickedUp) {
-						m_pVehiclePickedUp->bUsesCollision = true;
-						m_pVehiclePickedUp->m_nStaticFrames = 0;
-						++m_nVehiclesCollected;
-						if (m_bIsMilitaryCrane) {
-							CCranes::RegisterCarForMilitaryCrane(m_pVehiclePickedUp->GetModelIndex());
-							if (!CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()) {
-								CWorld::Players[CWorld::PlayerInFocus].m_nMoney += CAR_REWARD_MILITARY_CRANE;
-								CGarages::TriggerMessage("GA_10", CAR_REWARD_MILITARY_CRANE, MESSAGE_SHOW_DURATION, -1);
-							}
-							CWorld::Remove(m_pVehiclePickedUp);
-							delete m_pVehiclePickedUp;
-						}
+						DeliverVehicle(this);
 					}
 					m_pVehiclePickedUp = nil;
 				}
@@ -350,13 +396,7 @@ void CCrane::Update(void)
 		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
 		case ROTATING_TARGET:
 			if (m_pVehiclePickedUp) {
-				m_pVehiclePickedUp->SetPosition(m_vecHookCurPos.x, m_vecHookCurPos.y, m_vecHookCurPos.z - m_pVehiclePickedUp->GetColModel()->boundingBox.max.z);
-				m_pVehiclePickedUp->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-				CVector up(vecHook.x - m_vecHookCurPos.x, vecHook.y - m_vecHookCurPos.y, 20.0f);
-				up.Normalise();
-				m_pVehiclePickedUp->GetRight() = CrossProduct(m_pVehiclePickedUp->GetForward(), up);
-				m_pVehiclePickedUp->GetForward() = CrossProduct(up, m_pVehiclePickedUp->GetRight());
-				m_pVehiclePickedUp->GetUp() = up;
+				CarryVehicle(this, vecHook);
 			}
 			break;
 		default:
@@ -364,19 +404,7 @@ void CCrane::Update(void)
 		}
 	}
 	else {
-		int16 rnd = (m_pCraneEntity->m_randomSeed + (CTimer::GetTimeInMilliseconds() >> 11)) & 0xF;
-		// 16 options, lasting 2048 ms each
-		// a bit awkward: why there are 4 periods for -= and 6 for +=? is it a bug?
-		if (rnd < 4) {
-			m_fHookAngle -= OSCILLATION_SPEED * CTimer::GetTimeStep();
-			if (m_fHookAngle < 0.0f)
-				m_fHookAngle += TWOPI;
-		}
-		else if (rnd > 5 && rnd < 12) {
-			m_fHookAngle += OSCILLATION_SPEED * CTimer::GetTimeStep();
-			if (m_fHookAngle > TWOPI)
-				m_fHookAngle -= TWOPI;
-		}
+		SwingHook(this);
 		CalcHookCoordinates(&m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
 		m_vecHookVelocity.x = m_vecHookVelocity.y = 0.0f;
 	}
@@ -409,6 +437,41 @@ bool CCrane::RotateCarriedCarProperly()
 	return false;
 }
 
+static bool
+IsMoving(CVehicle *pVehicle)
+{
+	return Abs(pVehicle->GetMoveSpeed().x) >= CAR_MOVING_SPEED_THRESHOLD ||
+		Abs(pVehicle->GetMoveSpeed().y) >= CAR_MOVING_SPEED_THRESHOLD ||
+		Abs(pVehicle->GetMoveSpeed().z) >= CAR_MOVING_SPEED_THRESHOLD;
+}
+
+static bool
+IsNoUsableCar(CVehicle *pVehicle)
+{
+	return !pVehicle->IsCar() || pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f;
+}
+
+static bool
+IsOutsidePickupArea(CCrane *crane, CVehicle *pVehicle)
+{
+	return pVehicle->GetPosition().x < crane->m_fPickupX1 || pVehicle->GetPosition().x > crane->m_fPickupX2 ||
+		pVehicle->GetPosition().y < crane->m_fPickupY1 || pVehicle->GetPosition().y > crane->m_fPickupY2;
+}
+
+static void
+ExplainRefusal(CCrane *crane, CVehicle *pVehicle)
+{
+	if (!pVehicle->bCraneMessageDone) {
+		pVehicle->bCraneMessageDone = true;
+		if (!crane->m_bIsMilitaryCrane)
+			CGarages::TriggerMessage("CR_1", -1, MESSAGE_SHOW_DURATION, -1); // Crane cannot lift this vehicle.
+		else if (crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()))
+			CGarages::TriggerMessage("GA_20", -1, MESSAGE_SHOW_DURATION, -1); // We got more of these than we can shift. Sorry man, no deal.
+		else
+			CGarages::TriggerMessage("GA_19", -1, MESSAGE_SHOW_DURATION, -1); // We're not interested in that model.
+	}
+}
+
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
@@ -417,28 +480,17 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 		if (pVehicle->m_scanCode == CWorld::GetCurrentScanCode())
 			continue;
 		pVehicle->m_scanCode = CWorld::GetCurrentScanCode();
-		if (pVehicle->GetPosition().x < m_fPickupX1 || pVehicle->GetPosition().x > m_fPickupX2 ||
-			pVehicle->GetPosition().y < m_fPickupY1 || pVehicle->GetPosition().y > m_fPickupY2)
+		if (IsOutsidePickupArea(this, pVehicle))
 			continue;
 		if (pVehicle->pDriver)
 			continue;
-		if (Abs(pVehicle->GetMoveSpeed().x) >= CAR_MOVING_SPEED_THRESHOLD ||
-			Abs(pVehicle->GetMoveSpeed().y) >= CAR_MOVING_SPEED_THRESHOLD ||
-			Abs(pVehicle->GetMoveSpeed().z) >= CAR_MOVING_SPEED_THRESHOLD)
+		if (IsMoving(pVehicle))
 			continue;
-		if (!pVehicle->IsCar() || pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f)
+		if (IsNoUsableCar(pVehicle))
 			continue;
 		if (!DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
 			m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex())) {
-			if (!pVehicle->bCraneMessageDone) {
-				pVehicle->bCraneMessageDone = true;
-				if (!m_bIsMilitaryCrane)
-					CGarages::TriggerMessage("CR_1", -1, MESSAGE_SHOW_DURATION, -1); // Crane cannot lift this vehicle.
-				else if (DoesCranePickUpThisCarType(pVehicle->GetModelIndex()))
-					CGarages::TriggerMessage("GA_20", -1, MESSAGE_SHOW_DURATION, -1); // We got more of these than we can shift. Sorry man, no deal.
-				else
-					CGarages::TriggerMessage("GA_19", -1, MESSAGE_SHOW_DURATION, -1); // We're not interested in that model.
-			}
+			ExplainRefusal(this, pVehicle);
 		}
 		else {
 			m_pVehiclePickedUp = pVehicle;
@@ -509,31 +561,40 @@ bool CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()
 	return (CarsCollectedMilitaryCrane & 0x7F) == 0x7F;
 }
 
-bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier)
+static bool
+TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 {
-	bool bAngleMovementFinished, bOffsetMovementFinished, bHeightMovementFinished;
-	float fHookAngleDelta = fAngleToTarget - m_fHookAngle;
+	bool bAngleMovementFinished;
+	float fHookAngleDelta = fAngleToTarget - crane->m_fHookAngle;
 	while (fHookAngleDelta > PI)
 		fHookAngleDelta -= TWOPI;
 	while (fHookAngleDelta < -PI)
 		fHookAngleDelta += TWOPI;
 	float fHookAngleChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_ANGLE_MOVEMENT_SPEED;
 	if (Abs(fHookAngleDelta) < fHookAngleChangeThisFrame) {
-		m_fHookAngle = fAngleToTarget;
+		crane->m_fHookAngle = fAngleToTarget;
 		bAngleMovementFinished = true;
 	} else {
 		if (fHookAngleDelta < 0.0f) {
-			m_fHookAngle -= fHookAngleChangeThisFrame;
-			if (m_fHookAngle < 0.0f)
-				m_fHookAngle += TWOPI;
+			crane->m_fHookAngle -= fHookAngleChangeThisFrame;
+			if (crane->m_fHookAngle < 0.0f)
+				crane->m_fHookAngle += TWOPI;
 		}
 		else {
-			m_fHookAngle += fHookAngleChangeThisFrame;
-			if (m_fHookAngle > TWOPI)
-				m_fHookAngle -= TWOPI;
+			crane->m_fHookAngle += fHookAngleChangeThisFrame;
+			if (crane->m_fHookAngle > TWOPI)
+				crane->m_fHookAngle -= TWOPI;
 		}
 		bAngleMovementFinished = false;
 	}
+
+	return bAngleMovementFinished;
+}
+
+bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier)
+{
+	bool bAngleMovementFinished, bOffsetMovementFinished, bHeightMovementFinished;
+	bAngleMovementFinished = TurnHook(this, fAngleToTarget, fSpeedMultiplier);
 	float fHookOffsetDelta = fDistanceToTarget - m_fHookOffset;
 	float fHookOffsetChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_OFFSET_MOVEMENT_SPEED;
 	if (Abs(fHookOffsetDelta) < fHookOffsetChangeThisFrame) {
@@ -546,18 +607,7 @@ bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, floa
 			m_fHookOffset += fHookOffsetChangeThisFrame;
 		bOffsetMovementFinished = false;
 	}
-	float fHookHeightDelta = fTargetHeight - m_fHookHeight;
-	float fHookHeightChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_HEIGHT_MOVEMENT_SPEED;
-	if (Abs(fHookHeightDelta) < fHookHeightChangeThisFrame) {
-		m_fHookHeight = fTargetHeight;
-		bHeightMovementFinished = true;
-	} else {
-		if (fHookHeightDelta < 0.0f)
-			m_fHookHeight -= fHookHeightChangeThisFrame;
-		else
-			m_fHookHeight += fHookHeightChangeThisFrame;
-		bHeightMovementFinished = false;
-	}
+	bHeightMovementFinished = GoTowardsHeightTarget(fTargetHeight, fSpeedMultiplier);
 	return bAngleMovementFinished && bOffsetMovementFinished && bHeightMovementFinished;
 }
 

@@ -459,25 +459,138 @@ CParticleObject::UpdateAll(void)
 	}
 }
 
+static void
+LeaveCloseList(CParticleObject *pobj)
+{
+	if ( pobj->m_bRemove )
+	{
+		if ( pobj->m_Type == POBJECT_FIRE_HYDRANT )
+			CAudioHydrant::Remove(pobj);
+		
+		CParticleObject::MoveToList(&CParticleObject::pCloseListHead, &CParticleObject::pUnusedListHead, pobj);
+		pobj->m_nState = POBJECTSTATE_FREE;
+	}
+	else
+	{
+		CParticleObject::MoveToList(&CParticleObject::pCloseListHead, &CParticleObject::pFarListHead, pobj);
+		pobj->m_nState = POBJECTSTATE_UPDATE_FAR;
+	}
+}
+
+static void
+EmitFireballAndSmoke(CParticleObject *pobj)
+{
+	if ( pobj->m_pParticle == NULL )
+	{
+		CVector pos = pobj->GetPosition();
+		CVector vel = pobj->m_vecTarget;
+		float size  = pobj->m_fSize;
+		
+		CVector expvel = 1.2f*vel;
+		float expsize  = 1.2f*size;
+		pobj->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, expvel, NULL, expsize);
+	}
+	else
+	{
+		CVector pos = pobj->GetPosition(); // pobj->m_pParticle->m_vecPosition ?
+		CVector vel = pobj->m_vecTarget;
+		float size  = pobj->m_fSize;
+		
+		CVector veloffset   = 0.35f*vel;
+		CVector fireballvel = vel;
+		
+		for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+		{
+			fireballvel.x += CGeneral::GetRandomNumberInRange(-veloffset.x, veloffset.x);
+			fireballvel.y += CGeneral::GetRandomNumberInRange(-veloffset.y, veloffset.y);
+			fireballvel.z += CGeneral::GetRandomNumberInRange(-veloffset.z, veloffset.z);
+
+			CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, size);
+		}
+	}
+}
+
+static void
+EmitRocketTrail(CParticleObject *pobj)
+{
+	if ( pobj->m_pParticle == NULL )
+	{
+		CVector pos = pobj->GetPosition();
+		CVector vel = pobj->m_vecTarget;
+		float size  = pobj->m_fSize;
+		
+		pobj->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, vel, NULL, size);
+	}
+	else
+	{
+		CVector pos = pobj->m_pParticle->m_vecPosition;
+		CVector vel = pobj->m_vecTarget;
+		float size  = pobj->m_fSize;
+		
+		float fireballsize  = size * 1.5f;
+		CVector fireballvel = vel * -0.8f;
+		
+		for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+		{
+			CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, fireballsize);
+		}
+	}
+}
+
+static void
+EmitFireTrail(CParticleObject *pobj)
+{
+	for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+	{
+		CVector vel = pobj->m_vecTarget;
+
+		if ( vel.x != 0.0f )
+			vel.x += CGeneral::GetRandomNumberInRange(-pobj->m_fRandVal, pobj->m_fRandVal);
+		
+		if ( vel.y != 0.0f )
+			vel.y += CGeneral::GetRandomNumberInRange(-pobj->m_fRandVal, pobj->m_fRandVal);
+		
+		if ( vel.z != 0.0f )
+			vel.z += CGeneral::GetRandomNumberInRange(-pobj->m_fRandVal, pobj->m_fRandVal);
+		
+		CParticle::AddParticle(pobj->m_ParticleType, pobj->GetPosition(), vel, NULL, pobj->m_fSize,
+			CGeneral::GetRandomNumberInRange(-6.0f, 6.0f));
+	}
+}
+
+static void
+EmitSplashesAround(CParticleObject *pobj)
+{
+	CVector pos = pobj->GetPosition();
+	float size  = pobj->m_fSize;
+	
+	for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+	{
+		CVector splashpos = pos;
+		
+		splashpos.x += CGeneral::GetRandomNumberInRange(-size, size);
+		splashpos.y += CGeneral::GetRandomNumberInRange(-size, size);
+
+		if ( CGeneral::GetRandomNumber() & 1 )
+		{
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASH,   splashpos, CVector(0.0f, 0.0f, 0.0f),
+				NULL, 0.1f,  pobj->m_Color);
+		}
+		else
+		{
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashpos, CVector(0.0f, 0.0f, 0.0f),
+				NULL, 0.12f, pobj->m_Color);
+		}
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
 	{
 		if ( (this->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(100.0f) )
 		{
-			if ( this->m_bRemove )
-			{
-				if ( this->m_Type == POBJECT_FIRE_HYDRANT )
-					CAudioHydrant::Remove(this);
-				
-				MoveToList(&pCloseListHead, &pUnusedListHead, this);
-				this->m_nState = POBJECTSTATE_FREE;
-			}
-			else
-			{
-				MoveToList(&pCloseListHead, &pFarListHead, this);
-				this->m_nState = POBJECTSTATE_UPDATE_FAR;
-			}
+			LeaveCloseList(this);
 			
 			return;
 		}
@@ -559,85 +672,19 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_FIREBALL_AND_SMOKE:
 				{
-					if ( this->m_pParticle == NULL )
-					{
-						CVector pos = this->GetPosition();
-						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
-						
-						CVector expvel = 1.2f*vel;
-						float expsize  = 1.2f*size;
-						this->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, expvel, NULL, expsize);
-					}
-					else
-					{
-						CVector pos = this->GetPosition(); // this->m_pParticle->m_vecPosition ?
-						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
-						
-						CVector veloffset   = 0.35f*vel;
-						CVector fireballvel = vel;
-						
-						for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-						{
-							fireballvel.x += CGeneral::GetRandomNumberInRange(-veloffset.x, veloffset.x);
-							fireballvel.y += CGeneral::GetRandomNumberInRange(-veloffset.y, veloffset.y);
-							fireballvel.z += CGeneral::GetRandomNumberInRange(-veloffset.z, veloffset.z);
-
-							CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, size);
-						}
-					}
-					
+					EmitFireballAndSmoke(this);
 					break;
 				}
 				
 				case POBJECT_ROCKET_TRAIL:
 				{
-					if ( this->m_pParticle == NULL )
-					{
-						CVector pos = this->GetPosition();
-						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
-						
-						this->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, vel, NULL, size);
-					}
-					else
-					{
-						CVector pos = this->m_pParticle->m_vecPosition;
-						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
-						
-						float fireballsize  = size * 1.5f;
-						CVector fireballvel = vel * -0.8f;
-						
-						for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-						{
-							CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, fireballsize);
-						}
-					}
-					
+					EmitRocketTrail(this);
 					break;
 				}
 				
 				case POBJECT_FIRE_TRAIL:
 				{
-					for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-					{
-						CVector vel = this->m_vecTarget;
-
-						if ( vel.x != 0.0f )
-							vel.x += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-						
-						if ( vel.y != 0.0f )
-							vel.y += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-						
-						if ( vel.z != 0.0f )
-							vel.z += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-						
-						CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), vel, NULL, this->m_fSize,
-							CGeneral::GetRandomNumberInRange(-6.0f, 6.0f));
-					}
-					
+					EmitFireTrail(this);
 					break;
 				}
 				
@@ -966,28 +1013,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_SPLASHES_AROUND:
 				{
-					CVector pos = this->GetPosition();
-					float size  = this->m_fSize;
-					
-					for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-					{
-						CVector splashpos = pos;
-						
-						splashpos.x += CGeneral::GetRandomNumberInRange(-size, size);
-						splashpos.y += CGeneral::GetRandomNumberInRange(-size, size);
-
-						if ( CGeneral::GetRandomNumber() & 1 )
-						{
-							CParticle::AddParticle(PARTICLE_RAIN_SPLASH,   splashpos, CVector(0.0f, 0.0f, 0.0f),
-								NULL, 0.1f,  this->m_Color);
-						}
-						else
-						{
-							CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashpos, CVector(0.0f, 0.0f, 0.0f),
-								NULL, 0.12f, this->m_Color);
-						}
-					}
-			
+					EmitSplashesAround(this);
 					break;
 				}
 				

@@ -1024,6 +1024,18 @@ CStream::FlagAsToBeProcessed(bool close)
 	gAudioThreadCv.notify_one();
 }
 
+static void
+CloseStream(const std::pair<IDecoder*, void*> &streamToClose)
+{
+	if (streamToClose.first) { // pSoundFile
+		delete streamToClose.first;
+	}
+
+	if (streamToClose.second) { // pBuffer
+		free(streamToClose.second);
+	}
+}
+
 void audioFileOpsThread()
 {
 	do
@@ -1039,13 +1051,7 @@ void audioFileOpsThread()
 			if (!gStreamsToClose.empty()) {
 				auto streamToClose = gStreamsToClose.front();
 				gStreamsToClose.pop();
-				if (streamToClose.first) { // pSoundFile
-					delete streamToClose.first;
-				}
-
-				if (streamToClose.second) { // pBuffer
-					free(streamToClose.second);
-				}
+				CloseStream(streamToClose);
 			}
 
 			if (!gStreamsToProcess.empty()) {

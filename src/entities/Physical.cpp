@@ -248,6 +248,13 @@ CPhysical::SetDamagedPieceRecord(uint16 piece, float impulse, CEntity *entity, C
 	m_vecDamageNormal = dir;
 }
 
+static void
+SetOffAlarm(CVehicle *vehicle)
+{
+	if(vehicle->m_nAlarmState == -1)
+		vehicle->m_nAlarmState = 15000;
+}
+
 void
 CPhysical::AddCollisionRecord(CEntity *ent)
 {
@@ -255,10 +262,8 @@ CPhysical::AddCollisionRecord(CEntity *ent)
 	this->bHasCollided = true;
 	ent->bHasCollided = true;
 	if(IsVehicle() && ent->IsVehicle()){
-		if(((CVehicle*)this)->m_nAlarmState == -1)
-			((CVehicle*)this)->m_nAlarmState = 15000;
-		if(((CVehicle*)ent)->m_nAlarmState == -1)
-			((CVehicle*)ent)->m_nAlarmState = 15000;
+		SetOffAlarm((CVehicle*)this);
+		SetOffAlarm((CVehicle*)ent);
 	}
 	if(bUseCollisionRecords){
 		int i;
@@ -271,20 +276,23 @@ CPhysical::AddCollisionRecord(CEntity *ent)
 	}
 }
 
+static bool
+HasPathNode(CTreadable *t, int type)
+{
+	return t->m_nodeIndices[type][0] >= 0 ||
+		t->m_nodeIndices[type][1] >= 0 ||
+		t->m_nodeIndices[type][2] >= 0 ||
+		t->m_nodeIndices[type][3] >= 0;
+}
+
 void
 CPhysical::AddCollisionRecord_Treadable(CEntity *ent)
 {
 	if(ent->IsBuilding() && ((CBuilding*)ent)->GetIsATreadable()){
 		CTreadable *t = (CTreadable*)ent;
-		if(t->m_nodeIndices[PATH_PED][0] >= 0 ||
-		   t->m_nodeIndices[PATH_PED][1] >= 0 ||
-		   t->m_nodeIndices[PATH_PED][2] >= 0 ||
-		   t->m_nodeIndices[PATH_PED][3] >= 0)
+		if(HasPathNode(t, PATH_PED))
 			m_treadable[PATH_PED] = t;
-		if(t->m_nodeIndices[PATH_CAR][0] >= 0 ||
-		   t->m_nodeIndices[PATH_CAR][1] >= 0 ||
-		   t->m_nodeIndices[PATH_CAR][2] >= 0 ||
-		   t->m_nodeIndices[PATH_CAR][3] >= 0)
+		if(HasPathNode(t, PATH_CAR))
 			m_treadable[PATH_CAR] = t;
 	}
 }
@@ -1407,6 +1415,37 @@ collision:
 	return true;
 }
 
+static float
+ScaleAdhesion(CPhysical *A, CColPoint &colpoint, float impulseA, float adhesion)
+{
+	if(A->GetModelIndex() == MI_RCBANDIT)
+		adhesion *= 0.2f;
+	else if(IsBoatModel(A->GetModelIndex())){
+		if(colpoint.normal.z > 0.6f){
+			if(CSurfaceTable::GetAdhesionGroup(colpoint.surfaceB) == ADHESIVE_LOOSE)
+				adhesion *= 3.0f;
+		}else
+			adhesion = 0.0f;
+	}else if(A->IsVehicle()){
+		if(A->GetStatus() == STATUS_WRECKED)
+			adhesion *= 3.0f;
+		else if(A->GetUp().z > 0.3f)
+			adhesion = 0.0f;
+		else
+			adhesion *= Min(5.0f, 0.03f*impulseA + 1.0f);
+	}
+
+	return adhesion;
+}
+
+static bool
+IsVehicleLyingOnRoof(CPhysical *A)
+{
+	return A->IsVehicle() && A->GetUp().z < -0.6f &&
+		Abs(A->m_vecMoveSpeed.x) < 0.05f &&
+		Abs(A->m_vecMoveSpeed.y) < 0.05f;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -1558,9 +1597,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
 
 						float imp = impulseA;
-						if(A->IsVehicle() && A->GetUp().z < -0.6f &&
-						   Abs(A->m_vecMoveSpeed.x) < 0.05f &&
-						   Abs(A->m_vecMoveSpeed.y) < 0.05f)
+						if(IsVehicleLyingOnRoof(A))
 							imp *= 0.1f;
 
 						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
@@ -1579,9 +1616,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
 
 						float imp = impulseA;
-						if(A->IsVehicle() && A->GetUp().z < -0.6f &&
-						   Abs(A->m_vecMoveSpeed.x) < 0.05f &&
-						   Abs(A->m_vecMoveSpeed.y) < 0.05f)
+						if(IsVehicleLyingOnRoof(A))
 							imp *= 0.1f;
 
 						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
@@ -1591,22 +1626,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						float adhesion = CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / numCollisions;
 
-						if(A->GetModelIndex() == MI_RCBANDIT)
-							adhesion *= 0.2f;
-						else if(IsBoatModel(A->GetModelIndex())){
-							if(aColPoints[i].normal.z > 0.6f){
-								if(CSurfaceTable::GetAdhesionGroup(aColPoints[i].surfaceB) == ADHESIVE_LOOSE)
-									adhesion *= 3.0f;
-							}else
-								adhesion = 0.0f;
-						}else if(A->IsVehicle()){
-							if(A->GetStatus() == STATUS_WRECKED)
-								adhesion *= 3.0f;
-							else if(A->GetUp().z > 0.3f)
-								adhesion = 0.0f;
-							else
-								adhesion *= Min(5.0f, 0.03f*impulseA + 1.0f);
-						}
+						adhesion = ScaleAdhesion(A, aColPoints[i], impulseA, adhesion);
 
 						if(A->ApplyFriction(adhesion, aColPoints[i]))
 							A->bHasContacted = true;
@@ -1852,6 +1872,27 @@ CPhysical::ProcessShift(void)
 // x is the number of units (m) we would like to step
 #define NUMSTEPS(x) Ceil(Sqrt(distSq) * (1.0f/(x)))
 
+static void
+ResetSuspension(CPhysical *physical)
+{
+	if(physical->IsVehicle()){
+		CVehicle *veh = (CVehicle*)physical;
+		if(veh->m_vehType == VEHICLE_TYPE_CAR){
+			CAutomobile *car = (CAutomobile*)physical;
+			car->m_aSuspensionSpringRatio[0] = 1.0f;
+			car->m_aSuspensionSpringRatio[1] = 1.0f;
+			car->m_aSuspensionSpringRatio[2] = 1.0f;
+			car->m_aSuspensionSpringRatio[3] = 1.0f;
+		}else if(veh->m_vehType == VEHICLE_TYPE_BIKE){
+			CBike* bike = (CBike*)physical;
+			bike->m_aSuspensionSpringRatio[0] = 1.0f;
+			bike->m_aSuspensionSpringRatio[1] = 1.0f;
+			bike->m_aSuspensionSpringRatio[2] = 1.0f;
+			bike->m_aSuspensionSpringRatio[3] = 1.0f;
+		}
+	}
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -1955,22 +1996,7 @@ CPhysical::ProcessCollision(void)
 			savedMatrix.GetPosition().z = GetPosition().z;
 		GetMatrix() = savedMatrix;
 		CTimer::SetTimeStep(savedTimeStep);
-		if(IsVehicle()){
-			CVehicle *veh = (CVehicle*)this;
-			if(veh->m_vehType == VEHICLE_TYPE_CAR){
-				CAutomobile *car = (CAutomobile*)this;
-				car->m_aSuspensionSpringRatio[0] = 1.0f;
-				car->m_aSuspensionSpringRatio[1] = 1.0f;
-				car->m_aSuspensionSpringRatio[2] = 1.0f;
-				car->m_aSuspensionSpringRatio[3] = 1.0f;
-			}else if(veh->m_vehType == VEHICLE_TYPE_BIKE){
-				CBike* bike = (CBike*)this;
-				bike->m_aSuspensionSpringRatio[0] = 1.0f;
-				bike->m_aSuspensionSpringRatio[1] = 1.0f;
-				bike->m_aSuspensionSpringRatio[2] = 1.0f;
-				bike->m_aSuspensionSpringRatio[3] = 1.0f;
-			}
-		}
+		ResetSuspension(this);
 	}
 	
 	ApplyMoveSpeed();
