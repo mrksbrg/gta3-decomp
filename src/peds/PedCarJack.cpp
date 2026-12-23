@@ -390,17 +390,6 @@ ReactToQuickJack(CPed *ped, CVehicle *veh)
 	}
 }
 
-static void
-TurnFromCar(CPed *ped, CVehicle *veh)
-{
-	ped->m_fRotationDest = veh->GetForward().Heading() - HALFPI;
-	ped->m_fRotationCur = ped->m_fRotationDest;
-	ped->CalculateNewOrientation();
-
-	if (!veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, &vecPedQuickDraggedOutCarAnimOffset))
-		ped->PositionPedOutOfCollision();
-}
-
 void
 CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -424,7 +413,12 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 	ped->SetPosition(finalPos);
 
 	if (veh) {
-		TurnFromCar(ped, veh);
+		ped->m_fRotationDest = veh->GetForward().Heading() - HALFPI;
+		ped->m_fRotationCur = ped->m_fRotationDest;
+		ped->CalculateNewOrientation();
+
+		if (!veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, &vecPedQuickDraggedOutCarAnimOffset))
+			ped->PositionPedOutOfCollision();
 	}
 
 	if (!ped->CanSetPedState())
