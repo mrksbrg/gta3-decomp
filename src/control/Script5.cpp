@@ -2164,6 +2164,45 @@ void CRunningScript::Load(uint8*& buf)
 #endif
 }
 
+static void
+DeleteEntityInTheWay(CEntity *pFound)
+{
+	switch (pFound->GetType()) {
+	case ENTITY_TYPE_VEHICLE:
+	{
+		printf("Will try to delete a vehicle where a mission entity should be\n");
+		CVehicle* pVehicle = (CVehicle*)pFound;
+		if (pVehicle->bIsLocked || !pVehicle->CanBeDeleted())
+			break;
+		if (pVehicle->pDriver) {
+			CPopulation::RemovePed(pVehicle->pDriver);
+			pVehicle->pDriver = nil;
+		}
+		for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
+			if (pVehicle->pPassengers[i]) {
+				CPopulation::RemovePed(pVehicle->pPassengers[i]);
+				pVehicle->pPassengers[i] = 0;
+				pVehicle->m_nNumPassengers--;
+			}
+		}
+		CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+		CWorld::Remove(pVehicle);
+		delete pVehicle;
+		break;
+	}
+	case ENTITY_TYPE_PED:
+	{
+		CPed* pPed = (CPed*)pFound;
+		if (pPed->IsPlayer() || !pPed->CanBeDeleted())
+			break;
+		CPopulation::RemovePed(pPed);
+		printf("Deleted a ped where a mission entity should be\n");
+		break;
+	}
+	default: break;
+	}
+}
+
 void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntity)
 {
 	static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
@@ -2193,40 +2232,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 		}
 		if (cols <= 0)
 			continue;
-		switch (pFound->GetType()) {
-		case ENTITY_TYPE_VEHICLE:
-		{
-			printf("Will try to delete a vehicle where a mission entity should be\n");
-			CVehicle* pVehicle = (CVehicle*)pFound;
-			if (pVehicle->bIsLocked || !pVehicle->CanBeDeleted())
-				break;
-			if (pVehicle->pDriver) {
-				CPopulation::RemovePed(pVehicle->pDriver);
-				pVehicle->pDriver = nil;
-			}
-			for (int i = 0; i < pVehicle->m_nNumMaxPassengers; i++) {
-				if (pVehicle->pPassengers[i]) {
-					CPopulation::RemovePed(pVehicle->pPassengers[i]);
-					pVehicle->pPassengers[i] = 0;
-					pVehicle->m_nNumPassengers--;
-				}
-			}
-			CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
-			CWorld::Remove(pVehicle);
-			delete pVehicle;
-			break;
-		}
-		case ENTITY_TYPE_PED:
-		{
-			CPed* pPed = (CPed*)pFound;
-			if (pPed->IsPlayer() || !pPed->CanBeDeleted())
-				break;
-			CPopulation::RemovePed(pPed);
-			printf("Deleted a ped where a mission entity should be\n");
-			break;
-		}
-		default: break;
-		}
+		DeleteEntityInTheWay(pFound);
 	}
 }
 
