@@ -258,6 +258,12 @@ StopSprinting(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlen
 	}
 }
 
+static bool
+HasStopped(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc)
+{
+	return player->m_fMoveSpeed == 0.0f && !curSprintAssoc;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -294,7 +300,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			curIdleAssoc->blendAmount = 0.0f;
 			curIdleAssoc->blendDelta = 8.0f;
 
-		} else if (m_fMoveSpeed == 0.0f && !curSprintAssoc) {
+		} else if (HasStopped(this, curSprintAssoc)) {
 			if (!curIdleAssoc) {
 				if (m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(GetPosition(), 0.5f,
 						nil, true, false, false, false, false, false)) {
