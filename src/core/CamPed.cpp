@@ -195,6 +195,13 @@ LimitRotationSpeed(float &Acceleration, float &MaxSpeed)
 	if(MaxSpeed > MaxSpeedLimit) MaxSpeed = MaxSpeedLimit;
 }
 
+static void
+LimitObscuredFraction(CCam *cam)
+{
+	if(cam->m_fAmountFractionObscured < 0.0f) cam->m_fAmountFractionObscured = 0.0f;
+	if(cam->m_fAmountFractionObscured > 1.0f) cam->m_fAmountFractionObscured = 1.0f;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -400,8 +407,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 		MeasureObscuredFraction(this, PlayerPos, RotatedSource);
 	}
-	if(m_fAmountFractionObscured < 0.0f) m_fAmountFractionObscured = 0.0f;
-	if(m_fAmountFractionObscured > 1.0f) m_fAmountFractionObscured = 1.0f;
+	LimitObscuredFraction(this);
 
 
 
