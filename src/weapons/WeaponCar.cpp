@@ -239,6 +239,14 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 	return true;
 }
 
+static bool
+IsParkedTrainHeliOrPlane(CEntity *victim)
+{
+	return victim->GetStatus() == STATUS_TRAIN_NOT_MOVING
+		|| victim->GetStatus() == STATUS_HELI
+		|| victim->GetStatus() == STATUS_PLANE;
+}
+
 void
 CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 {
@@ -269,9 +277,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 		if ( (CEntity*)shooterPed != victim && shooterPed->CanSeeEntity(victim, DEGTORAD(22.5f)) )
 		{
 			if ( !(victim->GetStatus() == STATUS_TRAIN_MOVING
-				|| victim->GetStatus() == STATUS_TRAIN_NOT_MOVING
-				|| victim->GetStatus() == STATUS_HELI
-				|| victim->GetStatus() == STATUS_PLANE) )
+				|| IsParkedTrainHeliOrPlane(victim)) )
 			{
 				float distToVictim   = (shooterPed->GetPosition()-victim->GetPosition()).Magnitude2D();
 				float distToVictimZ  = Abs(shooterPed->GetPosition().z-victim->GetPosition().z);
