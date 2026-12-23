@@ -1703,6 +1703,14 @@ cSampleManager::SetChannel3DDistances(uint32 nChannel, float fMax, float fMin)
 	aChannel[nChannel].SetDistances(fMax, fMin);
 }
 
+static bool
+IsQuietCutscene()
+{
+	return MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
+		&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
+		&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD;
+}
+
 void
 cSampleManager::SetChannelVolume(uint32 nChannel, uint32 nVolume)
 {
@@ -1717,9 +1725,7 @@ cSampleManager::SetChannelVolume(uint32 nChannel, uint32 nVolume)
 		nChannelVolume[nChannel] = vol;
 		
 		// reduce the volume for JB.MP3 and S4_BDBD.MP3
-		if (   MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
-			&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
-			&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD )
+		if ( IsQuietCutscene() )
 		{
 			nChannelVolume[nChannel] = vol / 4;
 		}
