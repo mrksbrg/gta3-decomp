@@ -449,6 +449,25 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
 	}
 }
 
+static void
+PressRightAndTalkButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	if (button == self->GetControllerKeyAssociatedWithAction(GO_RIGHT, type))
+	{
+		if (state.DPadLeft || self->m_aSimCheckers[SIM_X1][type])
+		{
+			self->m_aSimCheckers[SIM_X1][type] = true;
+			state.DPadLeft = 0;
+			state.DPadRight = 0;
+		}
+		else
+			state.DPadRight = 255;
+	}
+
+	if (button == self->GetControllerKeyAssociatedWithAction(NETWORK_TALK, type))
+		state.NetworkTalk = 255;
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(int32 button, eControllerType type, CControllerState &state)
 {
 	if (button == GetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, type))
@@ -471,20 +490,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(int3
 			state.DPadLeft = 255;
 	}
 
-	if (button == GetControllerKeyAssociatedWithAction(GO_RIGHT, type))
-	{
-		if (state.DPadLeft || m_aSimCheckers[SIM_X1][type])
-		{
-			m_aSimCheckers[SIM_X1][type] = true;
-			state.DPadLeft = 0;
-			state.DPadRight = 0;
-		}
-		else
-			state.DPadRight = 255;
-	}
-
-	if (button == GetControllerKeyAssociatedWithAction(NETWORK_TALK, type))
-		state.NetworkTalk = 255;
+	PressRightAndTalkButtons(this, button, state, type);
 }
 
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(int32 button, eControllerType type, CControllerState &state)
