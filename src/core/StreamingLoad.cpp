@@ -508,13 +508,43 @@ CStreaming::LoadAllRequestedModels(bool priority)
 }
 
 #else
+static void
+LoadModelAtOnce(int imgOffset, int streamId)
+{
+	uint32 posn;
+	uint32 size;
+	int status;
+	CStreaming::ms_aInfoForModel[streamId].RemoveFromList();
+	CStreaming::DecrementRef(streamId);
+
+	if(CStreaming::ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
+		do
+			status = CdStreamRead(0, CStreaming::ms_pStreamingBuffer[0], imgOffset+posn, size);
+		while(CdStreamSync(0) || status == STREAM_NONE);
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
+
+		CStreaming::MakeSpaceFor(size * CDSTREAM_SECTOR_SIZE);
+		CStreaming::ConvertBufferToObject(CStreaming::ms_pStreamingBuffer[0], streamId);
+		if(CStreaming::ms_aInfoForModel[streamId].m_loadState == STREAMSTATE_STARTED)
+			CStreaming::FinishLoadingLargeFile(CStreaming::ms_pStreamingBuffer[0], streamId);
+
+		if(streamId < STREAM_OFFSET_TXD){
+			CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(streamId);
+			if(mi->IsSimple())
+				mi->m_alpha = 255;
+		}
+	}else{
+		// empty
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
+	}
+}
+
 void
 CStreaming::LoadAllRequestedModels(bool priority)
 {
 	static bool bInsideLoadAll = false;
-	int imgOffset, streamId, status;
+	int imgOffset, streamId;
 	int i;
-	uint32 posn, size;
 
 	if(bInsideLoadAll)
 		return;
@@ -527,29 +557,7 @@ CStreaming::LoadAllRequestedModels(bool priority)
 		if(streamId == -1)
 			break;
 
-		ms_aInfoForModel[streamId].RemoveFromList();
-		DecrementRef(streamId);
-
-		if(ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
-			do
-				status = CdStreamRead(0, ms_pStreamingBuffer[0], imgOffset+posn, size);
-			while(CdStreamSync(0) || status == STREAM_NONE);
-			ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
-
-			MakeSpaceFor(size * CDSTREAM_SECTOR_SIZE);
-			ConvertBufferToObject(ms_pStreamingBuffer[0], streamId);
-			if(ms_aInfoForModel[streamId].m_loadState == STREAMSTATE_STARTED)
-				FinishLoadingLargeFile(ms_pStreamingBuffer[0], streamId);
-
-			if(streamId < STREAM_OFFSET_TXD){
-				CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(streamId);
-				if(mi->IsSimple())
-					mi->m_alpha = 255;
-			}
-		}else{
-			// empty
-			ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
-		}
+		LoadModelAtOnce(imgOffset, streamId);
 	}
 
 	ms_bLoadingBigModel = false;
