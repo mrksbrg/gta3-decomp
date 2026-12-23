@@ -1,3 +1,3 @@
 id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
 mac-001,src/audio/AudioLogic.cpp,function cAudioManager::ProcessVehicleEngine,2026-12-23 14:11,296dcd2b7f,1.62,2,2026-12-23 14:11,e7e748385b,1.65,kept
-mac-002,src/animation/RpAnimBlend.cpp,smell duplicated search for the n-th animation,2026-12-23 15:46,33bed469c7,9.38,,,,,open
+mac-002,src/animation/RpAnimBlend.cpp,smell duplicated search for the n-th animation,2026-12-23 15:46,33bed469c7,9.38,2,2026-12-23 15:46,f200578a8e,10.0,kept
