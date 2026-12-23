@@ -528,11 +528,11 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 			continue;
 
 		CVector carCentre = car->GetBoundCentre();
-		if (Abs(ped->GetPosition().z - carCentre.z) < 2.0f) {
-			float dist = (ped->GetPosition() - carCentre).Magnitude2D();
-			if (IsCarInReach(car, dist)) {
-				EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
-			}
+		if(!(Abs(ped->GetPosition().z - carCentre.z) < 2.0f))
+			continue;
+		float dist = (ped->GetPosition() - carCentre).Magnitude2D();
+		if (IsCarInReach(car, dist)) {
+			EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
 		}
 	}
 }
