@@ -648,6 +648,12 @@ IsThreat(CPed *ped, uint32 threatType)
 	return threatType == PED_FLAG_GUN || (threatType == PED_FLAG_EXPLOSION && ped->m_threatEntity) || ped->m_threatEntity;
 }
 
+static bool
+IsVictimOutOfReach(CPed *ped)
+{
+	return ped->m_pedInObjective->IsPlayer() || ped->m_pedInObjective->bInVehicle || ped->m_pedInObjective->m_fHealth <= 0.0f;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1707,7 +1713,7 @@ CPed::ProcessObjective(void)
 			case OBJECTIVE_MUG_CHAR:
 			{
 				if (m_pedInObjective) {
-					if (m_pedInObjective->IsPlayer() || m_pedInObjective->bInVehicle || m_pedInObjective->m_fHealth <= 0.0f) {
+					if (IsVictimOutOfReach(this)) {
 						ClearObjective();
 						return;
 					}
