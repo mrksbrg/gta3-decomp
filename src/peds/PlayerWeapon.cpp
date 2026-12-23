@@ -244,6 +244,16 @@ FollowTarget(CPlayerPed *player, CPad *padUsed)
 	TheCamera.UpdateAimingCoors(player->m_pPointGunAt->GetPosition());
 }
 
+static void
+StopAttacking(CPlayerPed *player)
+{
+	player->m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
+	if (player->m_nPedState == PED_ATTACK) {
+		player->m_bHaveTargetSelected = true;
+		player->bIsAttacking = false;
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -292,11 +302,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			}
 		}
 	} else {
-		m_pedIK.m_flags &= ~CPedIK::LOOKAROUND_HEAD_ONLY;
-		if (m_nPedState == PED_ATTACK) {
-			m_bHaveTargetSelected = true;
-			bIsAttacking = false;
-		}
+		StopAttacking(this);
 	}
 
 #ifdef FREE_CAM
