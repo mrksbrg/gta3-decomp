@@ -906,3 +906,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPlayerPed::PlayerControlZelda,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,MakePedLeaveArea,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,

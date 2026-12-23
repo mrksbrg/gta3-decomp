@@ -256,18 +256,24 @@ CPlayerPed::IsThisPedAttackingPlayer(CPed *suspect)
 }
 
 static void
+SendPedAway(CPlayerPed *player, CPed *nearPed)
+{
+	if (nearPed->m_objective == OBJECTIVE_NONE) {
+		nearPed->SetFindPathAndFlee(player, 5000, true);
+	} else {
+		if (nearPed->EnteringCar())
+			nearPed->QuitEnteringCar();
+
+		nearPed->ClearObjective();
+	}
+}
+
+static void
 MakePedLeaveArea(CPlayerPed *player, CPed *nearPed)
 {
 	if (nearPed->CharCreatedBy == RANDOM_CHAR && !nearPed->DyingOrDead()) {
 		if (nearPed->GetIsOnScreen()) {
-			if (nearPed->m_objective == OBJECTIVE_NONE) {
-				nearPed->SetFindPathAndFlee(player, 5000, true);
-			} else {
-				if (nearPed->EnteringCar())
-					nearPed->QuitEnteringCar();
-
-				nearPed->ClearObjective();
-			}
+			SendPedAway(player, nearPed);
 		} else {
 			nearPed->FlagToDestroyWhenNextProcessed();
 		}
