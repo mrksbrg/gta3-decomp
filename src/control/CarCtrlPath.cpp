@@ -291,6 +291,25 @@ IsOnRoadWithCarNodes(CVehicle* pTarget)
 		((CTreadable*)pTarget->m_pCurGroundEntity)->m_nodeIndices[0][0] >= 0;
 }
 
+static int
+FindClosestNodeOnRoad(CVehicle* pTarget)
+{
+	CTreadable* pCurrentMapObject = (CTreadable*)pTarget->m_pCurGroundEntity;
+	int closestNode = -1;
+	float minDist = 100000.0f;
+	for (int i = 0; i < 12; i++){
+		int node = pCurrentMapObject->m_nodeIndices[0][i];
+		if (node < 0)
+			break;
+		float dist = (ThePaths.m_pathNodes[node].GetPosition() - pTarget->GetPosition()).Magnitude();
+		if (dist < minDist){
+			minDist = dist;
+			closestNode = node;
+		}
+	}
+	return closestNode;
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -305,19 +324,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	int16 numNodes;
 	float distanceToTargetNode;
 	if (IsOnRoadWithCarNodes(pTarget)){
-		CTreadable* pCurrentMapObject = (CTreadable*)pTarget->m_pCurGroundEntity;
-		int closestNode = -1;
-		float minDist = 100000.0f;
-		for (int i = 0; i < 12; i++){
-			int node = pCurrentMapObject->m_nodeIndices[0][i];
-			if (node < 0)
-				break;
-			float dist = (ThePaths.m_pathNodes[node].GetPosition() - pTarget->GetPosition()).Magnitude();
-			if (dist < minDist){
-				minDist = dist;
-				closestNode = node;
-			}
-		}
+		int closestNode = FindClosestNodeOnRoad(pTarget);
 		ThePaths.DoPathSearch(0, pCurNode->GetPosition(), curNode,
 #ifdef FIX_PATHFIND_BUG
 			CVector(targetX, targetY, targetZ),
