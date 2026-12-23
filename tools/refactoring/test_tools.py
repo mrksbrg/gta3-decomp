@@ -20,7 +20,10 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import randoms  # noqa: E402
+import ready  # noqa: E402
 import series  # noqa: E402
+import splits  # noqa: E402
 import tested  # noqa: E402
 
 SRC = """#include "common.h"
@@ -142,6 +145,40 @@ class Tested(unittest.TestCase):
                          ["no mutants", "FAIL", "SENSITIVE", "ok"])
 
 
+class Randoms(unittest.TestCase):
+    def count(self, statement, extra=""):
+        return [x[:3] for x in randoms.find(extra + "void\nf(void)\n{\n\tint i;\n\t%s\n}\n" % statement)]
+
+    def test_two_in_one_expression(self):
+        self.assertEqual(self.count("x = (CGeneral::GetRandomNumberInRange(0, 1) + b) *\n\t\tCGeneral::GetRandomNumber();"),
+                         [("f", 5, 2)])
+        self.assertEqual(self.count("g(myrand(), h(myrand()));"), [("f", 5, 2)])
+
+    def test_order_is_fixed(self):
+        for s in ("a = myrand();\n\tb = myrand();", "if(myrand() & 1)\n\t\ta = myrand();", "a = myrand(); // + myrand()"):
+            self.assertEqual(self.count(s), [], s)
+
+    def test_through_a_function_of_the_file(self):
+        self.assertEqual(self.count("a = pick() + pick();", "static int\npick(void)\n{\n\treturn myrand();\n}\n"), [("f", 10, 2)])
+
+    def test_argument_before_its_function(self):
+        self.assertEqual(self.count("pick(myrand());", "static void\npick(int a)\n{\n\tb = myrand();\n}\n"), [])
+
+    def test_change(self):
+        b = "void\nf(void)\n{\n\tif(a && b)\n\t\tg(myrand(), myrand());\n}\nvoid\nh(void)\n{\n\tc();\n}\n"
+        self.assertTrue(randoms.in_change(b, b.replace("a && b", "both(a, b)")))
+        self.assertFalse(randoms.in_change(b, b.replace("c()", "d()")))
+
+
+class Ready(unittest.TestCase):
+    def test_bars(self):
+        from collections import Counter as C
+        r = {"good.cpp": {"f": C(killed=5, survived=1), "few": C(killed=4), "weak": C(killed=2, survived=4)},
+             "low.cpp": {"f": C(killed=5, survived=1), "g": C(survived=5)}, "none.cpp": {"f": C(no_coverage=9)}}
+        self.assertEqual([x[:4] for x in ready.rows(r)], [["good.cpp", "f", 6, 5]])
+        self.assertEqual([f for f, _ in ready.blocked(["good.cpp", "low.cpp", "none.cpp", "new.cpp"], r)], ["low.cpp"])
+
+
 class Series(unittest.TestCase):
     ROW = {"id": "win-001", "file": "src/peds/Ped.cpp", "goal": "function CPed::Wait", "start": "c00f8a95", "result": "open"}
 
@@ -231,8 +268,48 @@ class Plan(unittest.TestCase):
         self.assertEqual(gate.plan(changes, cov)[0], ["s1_seed1", "s1_seed2"])
 
     def test_split_file(self):
-        self.assertEqual(gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)[0], ["s1_seed1"])
-        self.assertEqual(gate.plan({"src/a_tick.cpp": (["Bump"], False)}, self.COV)[0], ["s1_seed1"])
+        old = splits.trace
+        splits.trace = lambda *a: None
+        splits.PENDING["src/a_tick.cpp"] = {"new_file": "src/a_tick.cpp", "original": "src/a.cpp", "before": "x"}
+        try:
+            self.assertEqual(gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)[0], ["s1_seed1"])
+            self.assertEqual(gate.plan({"src/a_tick.cpp": (["Bump"], False)}, self.COV)[0], ["s1_seed1"])
+            self.assertEqual(splits.root("src/a_tick.cpp"), "src/a.cpp")
+        finally:
+            splits.trace = old
+            splits.PENDING.clear()
+
+    def test_new_file_without_a_split_is_refused(self):
+        with self.assertRaises(splits.Unmatched):
+            gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)
+
+
+class Splits(unittest.TestCase):
+    A = "static void\nf(void)\n{\n\ta = 1;\n}\n"
+    B = "void\ng(void)\n{\n\tf();\n}\n"
+    OLD = '#include "x.h"\nstatic int a;\n#ifdef X\n' + A + "#endif\n" + B
+
+    def test_pure_move(self):
+        rest = '#include "x.h"\n' + self.B
+        good = '#include "x.h"\nstatic int a;\n#ifdef X\n' + self.A + "#endif\n"
+        self.assertIsNone(splits.pure_move(self.OLD, [rest, good]))
+        for bad, why in ((good.replace("a = 1", "a = 2"), "not moved unchanged"),
+                         (good.replace("static void", "void"), "not moved unchanged"),
+                         (good.replace("#ifdef X\n", "").replace("#endif\n", ""), "other #if"),
+                         (good.replace("static int a;\n", ""), "a static"),
+                         (good.replace("static int a", "int a"), "a static"),
+                         (good + "int b;\n", "new"), (good + self.B, "2 times")):
+            self.assertIn(why, splits.pure_move(self.OLD, [rest, bad]) or "", bad)
+        self.assertIsNone(splits.pure_move(self.OLD, [rest + "#ifdef X\n" + self.A + "#endif\n", good]))  # a copied helper
+        self.assertIn("twice", splits.pure_move(self.OLD, ["static int a;\n" + rest, good]))
+
+    def test_mapping(self):
+        source = "int z;\n" + self.A + self.B + "void\nh(void)\n{\n\tone();\n\ttwo();\n}\n"
+        moved = "void\nh(void)\n{\n\tnew1();\n\ttwo();\n}\n" + self.A
+        m = splits.mapping("n.cpp", moved, source)
+        self.assertEqual((m[5], m.get(4), m[10]), (16, None, 5))
+        with self.assertRaises(splits.Unmatched):
+            splits.mapping("n.cpp", "int\nh(int a)\n{ // x\n\tthree();\n} //\n", source)
 
 
 GCC = r"C:\msys64\mingw64\bin\gcc.exe"

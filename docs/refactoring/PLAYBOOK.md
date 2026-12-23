@@ -175,7 +175,9 @@ All copies in one file may be replaced in the same commit.
 
 **Use when:** *Lines of Code in a Single File*, or low cohesion of the whole file.
 
-**The last recipe for a file, never the first.** Reduce the functions first.
+**The last recipe for a file, never the first.** Reduce the functions first. Exception by the
+owner's decision: `Cam.cpp`, whose car camera is split off early (2026-12-23). Any other
+early split needs its own decision.
 
 **How:**
 
@@ -184,8 +186,18 @@ All copies in one file may be replaced in the same commit.
    (`Ped.cpp` -> `PedWander.cpp`), with the includes it needs. Declarations stay in the
    existing header.
 3. premake globs the sources; `step.py` regenerates the project for new files.
+4. Declare a global that both files use with `extern` in the new file. A `static` function that
+   both call may be copied, unchanged, if it holds no `static` data itself.
+5. Commit with `step.py --recipe S --function <a moved function> --commit`. It checks that
+   every function and line moved unchanged and under the same `#if` conditions, replays at
+   once, and records the split in `docs/refactoring/splits.csv`.
 
 Do not split if a `static` function or variable would have to lose its `static`.
+
+Mutants, coverage and ready functions stay recorded under the original file. The tools find
+them through `splits.csv`, by function name and unchanged line text, and refuse a function
+they cannot trace. Run `ready.py` after a split: it lists the moved functions under their new
+file. A file's 50% bar stays that of the original.
 
 ---
 
@@ -225,6 +237,13 @@ python tools/refactoring/gate.py range campaign/win-01..HEAD
 - **When:** after about 100 commits, and right after a sensitive step: one that touches the
   order of calls, random numbers or how floating-point terms are grouped (mostly forbidden
   anyway), or that `step.py` calls SENSITIVE. Always before `campaign/win-01` or a pull request.
+- **Random numbers:** C++ does not say which of two calls in one expression runs first, as in
+  `(GetRandomNumberInRange(a, b) + x) * GetRandomNumberInRange(c, d)`, nor which argument of a
+  call. The compiler decides, and can decide otherwise when code around the expression changes
+  or moves, even by naming a condition elsewhere in the function. `step.py` therefore replays
+  a step in such a function at once and refuses it on a computer that cannot replay. Two such
+  blocks with identical text need not behave the same: Recipe D can change the game there.
+  Never rewrite the expression. `randoms.py FILE` lists them.
 - **FAIL:** the tool names the first bad commit, by halving the range (about 7 builds for 100
   commits). Revert it with `git revert` in a commit of its own and run the range again.
   Never rewrite pushed history.
@@ -273,3 +292,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 | win | Rule 2: the same recipe may be applied several times in one function in one commit, until the score visibly rises. | Scores from about 1.1 up are given with two decimals. |
 | 2026-12-23 | win | Verification loop: replays in batches of about 100 steps; a check of the mutants on the changed lines at every step. | Replays took most of the time. |
 | 2026-12-23 13:49 | win | *Series*: steps may be judged on Code Health together instead of one by one. Decided by the project owner. Every step without a `Series` trailer, so every step made before this, was judged alone. | From 1.1 up the score shows only two decimals, and splitting a large function pays off only after several extractions. |
+| 2026-12-23 14:07 | win, lap1 | Recipe S: early split of `Cam.cpp` only; splits are checked, replayed at once and recorded in `splits.csv`. | The owner's decision, reported by lane lap1. 35 drafted extractions gave no visible gain in a file of 5,600 lines, and emptying its largest function would give 1.30. |
+| 2026-12-23 | win | Verification loop: steps in functions with several random-number calls in one expression are replayed at once. | Merging two identical loops of `CWeather::AddRain` (dac5aef8) changed the rain: the compiled code shows that they drew their random numbers in different orders. |
