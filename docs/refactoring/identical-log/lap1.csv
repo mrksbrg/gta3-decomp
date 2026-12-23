@@ -172,3 +172,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,myfopen,src/core/FileMgr.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,myfwrite,src/core/FileMgr.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CCam::Process_TopDown,src/core/CamTopDown.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,MultiSamplingButtonPress,src/core/MenuScreensCustom.cpp,identical,19.44.35230,d06a7ceb3560,
