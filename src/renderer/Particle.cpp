@@ -1671,6 +1671,34 @@ RenderParticle(int32 i, CParticle *particle, tParticleSystemData *psystem, CVect
 	}
 }
 
+static void
+RenderParticle2D(CParticle *particle)
+{
+	if ( particle->m_nRotation != 0 )
+	{
+		 CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension(
+				particle->m_vecPosition.x,
+				particle->m_vecPosition.y,
+				particle->m_fSize * 63.0f,
+				particle->m_fSize * 63.0f,
+				particle->m_Color,
+				particle->m_nColorIntensity,
+				(float)particle->m_nRotation, //DEGTORAD((float)particle->m_nRotation) ps2
+				particle->m_nAlpha);
+	}
+	else
+	{
+		CSprite::RenderBufferedOneXLUSprite2D(
+				particle->m_vecPosition.x,
+				particle->m_vecPosition.y,
+				particle->m_fSize * 63.0f,
+				particle->m_fSize * 63.0f,
+				particle->m_Color,
+				particle->m_nColorIntensity,
+				particle->m_nAlpha);
+	}
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -1765,29 +1793,7 @@ void CParticle::Render()
 			
 			if ( canDraw && psystem->Flags & DRAWTOP2D )
 			{
-				if ( particle->m_nRotation != 0 )
-				{
-					 CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension(
-							particle->m_vecPosition.x,
-							particle->m_vecPosition.y,
-							particle->m_fSize * 63.0f,
-							particle->m_fSize * 63.0f,
-							particle->m_Color,
-							particle->m_nColorIntensity,
-							(float)particle->m_nRotation, //DEGTORAD((float)particle->m_nRotation) ps2
-							particle->m_nAlpha);
-				}
-				else
-				{
-					CSprite::RenderBufferedOneXLUSprite2D(
-							particle->m_vecPosition.x,
-							particle->m_vecPosition.y,
-							particle->m_fSize * 63.0f,
-							particle->m_fSize * 63.0f,
-							particle->m_Color,
-							particle->m_nColorIntensity,
-							particle->m_nAlpha);
-				}
+				RenderParticle2D(particle);
 				
 				canDraw = false;
 			}
