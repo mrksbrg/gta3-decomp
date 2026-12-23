@@ -189,6 +189,14 @@ IsDriverSeatTaken(CPed *medic)
 	return medic->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || medic->m_pMyVehicle->pDriver || medic->m_pMyVehicle->m_nGettingInFlags;
 }
 
+static bool
+IsIdleOutsideAmbulance(CPed *medic)
+{
+	return medic->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
+		&& medic->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER
+		&& medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -268,9 +276,7 @@ CEmergencyPed::MedicAI(void)
 								CPed* driver = m_pMyVehicle->pDriver;
 								if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 									SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
-								} else if (m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
-									&& m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER
-									&& m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+								} else if (IsIdleOutsideAmbulance(this)) {
 									SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_pMyVehicle);
 								}
 							} else {
