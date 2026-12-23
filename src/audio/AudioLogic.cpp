@@ -6653,35 +6653,36 @@ cAudioManager::ProcessWaterCannon(int32 id)
 		if (CWaterCannons::aCannons[i].m_nId) {
 			m_sQueueSample.m_vecPos = CWaterCannons::aCannons[0].m_avecPos[CWaterCannons::aCannons[i].m_nCur];
 			float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-			if (distSquared < SQR(WATER_CANNON_MAX_DIST)) {
-				m_sQueueSample.m_fDistance = Sqrt(distSquared);
+			if (!(distSquared < SQR(WATER_CANNON_MAX_DIST)))
+				continue;
+
+			m_sQueueSample.m_fDistance = Sqrt(distSquared);
 #ifdef FIX_BUGS
-				m_sQueueSample.m_nVolume = ComputeVolume(WATER_CANNON_VOLUME, WATER_CANNON_MAX_DIST, m_sQueueSample.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(WATER_CANNON_VOLUME, WATER_CANNON_MAX_DIST, m_sQueueSample.m_fDistance);
 #else
-				m_sQueueSample.m_nVolume = ComputeVolume(WATER_CANNON_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+			m_sQueueSample.m_nVolume = ComputeVolume(WATER_CANNON_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
 #endif
-				if (m_sQueueSample.m_nVolume > 0) {
+			if (m_sQueueSample.m_nVolume > 0) {
 #ifdef FIX_BUGS
-					m_sQueueSample.m_MaxDistance = WATER_CANNON_MAX_DIST;
+				m_sQueueSample.m_MaxDistance = WATER_CANNON_MAX_DIST;
 #else
-					m_sQueueSample.m_MaxDistance = SQR(WATER_CANNON_MAX_DIST);
+				m_sQueueSample.m_MaxDistance = SQR(WATER_CANNON_MAX_DIST);
 #endif
-					m_sQueueSample.m_nSampleIndex = SFX_JUMBO_TAXI;
-					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-					m_sQueueSample.m_nFrequency = 15591;
-					m_sQueueSample.m_nPriority = 5;
-					m_sQueueSample.m_nCounter = i;
-					m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-					m_sQueueSample.m_nFramesToPlay = 8;
-					m_sQueueSample.m_bIs2D = FALSE;
-					m_sQueueSample.m_nLoopCount = 0;
-					m_sQueueSample.m_bStatic = FALSE;
-					SET_EMITTING_VOLUME(WATER_CANNON_VOLUME);
-					SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-					m_sQueueSample.m_bReverb = TRUE;
-					SET_SOUND_REFLECTION(FALSE);
-					AddSampleToRequestedQueue();
-				}
+				m_sQueueSample.m_nSampleIndex = SFX_JUMBO_TAXI;
+				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+				m_sQueueSample.m_nFrequency = 15591;
+				m_sQueueSample.m_nPriority = 5;
+				m_sQueueSample.m_nCounter = i;
+				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+				m_sQueueSample.m_nFramesToPlay = 8;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nLoopCount = 0;
+				m_sQueueSample.m_bStatic = FALSE;
+				SET_EMITTING_VOLUME(WATER_CANNON_VOLUME);
+				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+				m_sQueueSample.m_bReverb = TRUE;
+				SET_SOUND_REFLECTION(FALSE);
+				AddSampleToRequestedQueue();
 			}
 		}
 	}
