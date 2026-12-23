@@ -357,10 +357,15 @@ def snapshot(commit):
     if not os.path.isdir(root):
         data = subprocess.run(["git", "archive", "--format=tar", commit, "src"], cwd=machine.REPO, check=True,
                               stdout=subprocess.PIPE).stdout
-        shutil.rmtree(root + ".tmp", ignore_errors=True)
+        new = "%s.tmp%d" % (root, os.getpid())
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
-            t.extractall(root + ".tmp")
-        os.replace(root + ".tmp", root)
+            t.extractall(new)
+        try:
+            os.replace(new, root)
+        except OSError:  # another session on this folder was faster
+            shutil.rmtree(new, ignore_errors=True)
+            if not os.path.isdir(root):
+                raise
     os.utime(root)
     return root
 
