@@ -476,6 +476,13 @@ SetCarThreshold(CZoneInfo *info, int i, int16 num, int16 oldNum)
 	else          info->carThreshold[i] = info->carThreshold[i-1] + oldNum;
 }
 
+static void
+SetGangThreshold(CZoneInfo *info, int i, int16 num, int16 oldNum)
+{
+	if(num != -1) info->gangThreshold[i] = info->gangThreshold[i-1] + num;
+	else          info->gangThreshold[i] = info->gangThreshold[i-1] + oldNum;
+}
+
 void
 CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	int16 gang0Num, int16 gang1Num, int16 gang2Num,
@@ -519,22 +526,14 @@ CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	else             info->copThreshold = info->carThreshold[5] + oldCopNum;
 	if(gang0Num != -1) info->gangThreshold[0] = info->copThreshold + gang0Num;
 	else               info->gangThreshold[0] = info->copThreshold + oldGang0Num;
-	if(gang1Num != -1) info->gangThreshold[1] = info->gangThreshold[0] + gang1Num;
-	else               info->gangThreshold[1] = info->gangThreshold[0] + oldGang1Num;
-	if(gang2Num != -1) info->gangThreshold[2] = info->gangThreshold[1] + gang2Num;
-	else               info->gangThreshold[2] = info->gangThreshold[1] + oldGang2Num;
-	if(gang3Num != -1) info->gangThreshold[3] = info->gangThreshold[2] + gang3Num;
-	else               info->gangThreshold[3] = info->gangThreshold[2] + oldGang3Num;
-	if(gang4Num != -1) info->gangThreshold[4] = info->gangThreshold[3] + gang4Num;
-	else               info->gangThreshold[4] = info->gangThreshold[3] + oldGang4Num;
-	if(gang5Num != -1) info->gangThreshold[5] = info->gangThreshold[4] + gang5Num;
-	else               info->gangThreshold[5] = info->gangThreshold[4] + oldGang5Num;
-	if(gang6Num != -1) info->gangThreshold[6] = info->gangThreshold[5] + gang6Num;
-	else               info->gangThreshold[6] = info->gangThreshold[5] + oldGang6Num;
-	if(gang7Num != -1) info->gangThreshold[7] = info->gangThreshold[6] + gang7Num;
-	else               info->gangThreshold[7] = info->gangThreshold[6] + oldGang7Num;
-	if(gang8Num != -1) info->gangThreshold[8] = info->gangThreshold[7] + gang8Num;
-	else               info->gangThreshold[8] = info->gangThreshold[7] + oldGang8Num;
+	SetGangThreshold(info, 1, gang1Num, oldGang1Num);
+	SetGangThreshold(info, 2, gang2Num, oldGang2Num);
+	SetGangThreshold(info, 3, gang3Num, oldGang3Num);
+	SetGangThreshold(info, 4, gang4Num, oldGang4Num);
+	SetGangThreshold(info, 5, gang5Num, oldGang5Num);
+	SetGangThreshold(info, 6, gang6Num, oldGang6Num);
+	SetGangThreshold(info, 7, gang7Num, oldGang7Num);
+	SetGangThreshold(info, 8, gang8Num, oldGang8Num);
 
 	CheckZoneInfo(info);
 }
