@@ -453,14 +453,23 @@ CollapseComponentFrames(RwFrame *frame)
 		RpAtomicSetRenderCallBack(okdam[1], RpAtomicGetRenderCallBack(okdam[0]));
 }
 
+static void
+FindPositionInVehicle(RwFrame *frame, RwV3d *rwvec)
+{
+	RwFrame *f;
+
+	f = frame;
+	*rwvec = *RwMatrixGetPos(RwFrameGetMatrix(f));
+	for(f = RwFrameGetParent(f); f; f = RwFrameGetParent(f))
+		RwV3dTransformPoints(rwvec, rwvec, 1, RwFrameGetMatrix(f));
+}
+
 void
 CVehicleModelInfo::PreprocessHierarchy(void)
 {
 	int32 i;
 	RwObjectNameIdAssocation *desc;
-	RwFrame *f;
 	RpAtomic *atomic;
-	RwV3d *rwvec;
 
 	desc = ms_vehicleDescs[m_vehicleType];
 	m_numDoors = 0;
@@ -482,11 +491,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 			m_numDoors++;
 
 		if(desc[i].flags & VEHICLE_FLAG_POS){
-			f = assoc.frame;
-			rwvec = &m_positions[desc[i].hierId];
-			*rwvec = *RwMatrixGetPos(RwFrameGetMatrix(f));
-			for(f = RwFrameGetParent(f); f; f = RwFrameGetParent(f))
-				RwV3dTransformPoints(rwvec, rwvec, 1, RwFrameGetMatrix(f));
+			FindPositionInVehicle(assoc.frame, &m_positions[desc[i].hierId]);
 			RwFrameDestroy(assoc.frame);
 		}else{
 			atomic = (RpAtomic*)GetFirstObject(assoc.frame);
