@@ -1016,6 +1016,15 @@ MarkAsFinished(tSound &sample, tSound &active)
 	active.m_nEntityIndex = AEHANDLE_NONE;
 }
 
+static void
+ClearPlayedFlags(cAudioManager *manager)
+{
+	for (uint8 i = 0; i < manager->m_nActiveSamples; i++) {
+		manager->m_aRequestedQueue[manager->m_nActiveQueue][i].m_bIsBeingPlayed = FALSE;
+		manager->m_asActiveSamples[i].m_bIsBeingPlayed = FALSE;
+	}
+}
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -1047,10 +1056,7 @@ cAudioManager::ProcessActiveQueues()
 	float timeScale = m_bIsPaused ? 1.0f : CTimer::GetTimeScale();
 #endif
 
-	for (uint8 i = 0; i < m_nActiveSamples; i++) {
-		m_aRequestedQueue[m_nActiveQueue][i].m_bIsBeingPlayed = FALSE;
-		m_asActiveSamples[i].m_bIsBeingPlayed = FALSE;
-	}
+	ClearPlayedFlags(this);
 
 	for (uint8 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
