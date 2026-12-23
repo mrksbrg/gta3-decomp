@@ -281,6 +281,18 @@ ClearContactsAndCollectives(void)
 	CTheScripts::NextFreeCollectiveIndex = 0;
 }
 
+static void
+ClearBuildingSwapsAndInvisibilitySettings(void)
+{
+	for (int i = 0; i < MAX_NUM_BUILDING_SWAPS; i++){
+		CTheScripts::BuildingSwapArray[i].m_pBuilding = nil;
+		CTheScripts::BuildingSwapArray[i].m_nNewModel = -1;
+		CTheScripts::BuildingSwapArray[i].m_nOldModel = -1;
+	}
+	for (int i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++)
+		CTheScripts::InvisibilitySettingArray[i] = nil;
+}
+
 void CTheScripts::Init()
 {
 	for (int i = 0; i < SIZE_SCRIPT_SPACE; i++)
@@ -341,13 +353,7 @@ void CTheScripts::Init()
 		ScriptSphereArray[i].m_fRadius = 0.0f;
 	}
 	ClearIntroTextsAndRectangles();
-	for (int i = 0; i < MAX_NUM_BUILDING_SWAPS; i++){
-		BuildingSwapArray[i].m_pBuilding = nil;
-		BuildingSwapArray[i].m_nNewModel = -1;
-		BuildingSwapArray[i].m_nOldModel = -1;
-	}
-	for (int i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++)
-		InvisibilitySettingArray[i] = nil;
+	ClearBuildingSwapsAndInvisibilitySettings();
 
 #ifdef USE_ADVANCED_SCRIPT_DEBUG_OUTPUT
 	LogAfterScriptInitializing();
