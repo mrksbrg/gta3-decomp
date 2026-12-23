@@ -128,6 +128,23 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(int32 button, i
 	}
 }
 
+static bool
+IsPlayerDriving(void)
+{
+	bool playerDriving = false;
+
+	if (FindPlayerVehicle() != NULL)
+	{
+		CPlayerPed *plr = FindPlayerPed();
+		if (plr != NULL)
+		{
+			if (plr->m_nPedState == PED_DRIVING)
+				playerDriving = true;
+		}
+	}
+	return playerDriving;
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, eControllerType type)
 {
 	bool process = true;
@@ -144,17 +161,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 		CPad *pad = CPad::GetPad(PAD1);
 
 		bool firstPerson = false;
-		bool playerDriving = false;
-
-		if (FindPlayerVehicle() != NULL)
-		{
-			CPlayerPed *plr = FindPlayerPed();
-			if (plr != NULL)
-			{
-				if (plr->m_nPedState == PED_DRIVING)
-					playerDriving = true;
-			}
-		}
+		bool playerDriving = IsPlayerDriving();
 
 		int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 		if (   mode == CCam::MODE_1STPERSON
