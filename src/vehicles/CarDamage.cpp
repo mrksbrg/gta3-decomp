@@ -680,6 +680,20 @@ SetFlyingComponentLifeTime(CObject *obj)
 		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000;
 }
 
+static void
+SetFlyingComponentUpSpeed(CAutomobile *car, CObject *obj, int32 component)
+{
+	if(obj->m_vecMoveSpeed.z > 0.0f){
+		obj->m_vecMoveSpeed.z *= 1.5f;
+	}else if(car->GetUp().z > 0.0f &&
+	         IsUpwardFlyingComponent(component)){
+		obj->m_vecMoveSpeed.z *= -1.5f;
+		obj->m_vecMoveSpeed.z += 0.04f;
+	}else{
+		obj->m_vecMoveSpeed.z *= 0.25f;
+	}
+}
+
 CObject*
 CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 {
@@ -732,15 +746,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 	SetFlyingComponentLifeTime(obj);
 
 	obj->m_vecMoveSpeed = m_vecMoveSpeed;
-	if(obj->m_vecMoveSpeed.z > 0.0f){
-		obj->m_vecMoveSpeed.z *= 1.5f;
-	}else if(GetUp().z > 0.0f &&
-	         IsUpwardFlyingComponent(component)){
-		obj->m_vecMoveSpeed.z *= -1.5f;
-		obj->m_vecMoveSpeed.z += 0.04f;
-	}else{
-		obj->m_vecMoveSpeed.z *= 0.25f;
-	}
+	SetFlyingComponentUpSpeed(this, obj, component);
 	obj->m_vecMoveSpeed.x *= 0.75f;
 	obj->m_vecMoveSpeed.y *= 0.75f;
 
