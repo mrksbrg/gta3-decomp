@@ -324,6 +324,22 @@ DragOutOnRightSide(CPed *ped, CVehicle *veh, CPed *pedToDragOut, bool isLow)
 	return pedToDragOut;
 }
 
+static void
+DragOutOrSitDown(CPed *ped, CVehicle *veh, bool isLow, bool vehUpsideDown)
+{
+	CPed *pedToDragOut = GetPedAtDoor(ped, veh);
+
+	GiveUpOnUpsideDownCar(ped, vehUpsideDown);
+
+	if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
+		pedToDragOut = DragOutOnRightSide(ped, veh, pedToDragOut, isLow);
+	} else {
+		pedToDragOut = DragOutOnLeftSide(ped, pedToDragOut, isLow);
+	}
+
+	StartDraggingOut(ped, veh, pedToDragOut);
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -417,17 +433,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
 		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
 	} else {
-		CPed *pedToDragOut = GetPedAtDoor(ped, veh);
-
-		GiveUpOnUpsideDownCar(ped, vehUpsideDown);
-
-		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
-			pedToDragOut = DragOutOnRightSide(ped, veh, pedToDragOut, isLow);
-		} else {
-			pedToDragOut = DragOutOnLeftSide(ped, pedToDragOut, isLow);
-		}
-
-		StartDraggingOut(ped, veh, pedToDragOut);
+		DragOutOrSitDown(ped, veh, isLow, vehUpsideDown);
 	}
 
 	if (veh->pDriver && ped) {
