@@ -141,6 +141,16 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 		ReportCrimeForEvent(type, (intptr)ent, copsDontCare);
 }
 
+static bool
+IsSameEventAt(int i, eEventType type, const CVector &posn)
+{
+	return gaEvent[i].type == type &&
+	       gaEvent[i].posn.x == posn.x &&
+	       gaEvent[i].posn.y == posn.y &&
+	       gaEvent[i].posn.z == posn.z &&
+	       gaEvent[i].entityType == EVENT_ENTITY_NONE;
+}
+
 void
 CEventList::RegisterEvent(eEventType type, CVector posn, int32 timeout)
 {
@@ -148,11 +158,7 @@ CEventList::RegisterEvent(eEventType type, CVector posn, int32 timeout)
 
 	// only update time if event exists already
 	for(i = 0; i < NUMEVENTS; i++)
-		if(gaEvent[i].type == type &&
-		   gaEvent[i].posn.x == posn.x &&
-		   gaEvent[i].posn.y == posn.y &&
-		   gaEvent[i].posn.z == posn.z &&
-		   gaEvent[i].entityType == EVENT_ENTITY_NONE){
+		if(IsSameEventAt(i, type, posn)){
 			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
 			return;
 		}
