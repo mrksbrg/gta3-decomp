@@ -773,6 +773,31 @@ CanDrawInWindow(const RwRect &r)
 	return RwInitialised && r.h > 0 && r.w > 0;
 }
 
+static void
+WaitForAudioCD(void)
+{
+	OutputDebugString("About to check CD drive...");
+	
+	while ( true )
+	{
+		FrontEndMenuManager.WaitForUserCD();
+		
+		if ( !FrontEndMenuManager.m_bQuitGameNoCD )
+		{
+			if ( DMAudio.CheckForAnAudioFileOnCD() )
+			{
+				OutputDebugString("GTA3 Audio CD has been inserted");
+				break;
+			}
+		}
+		else
+		{
+			OutputDebugString("Exiting game as Audio CD was not inserted");
+			break;
+		}
+	}
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1102,26 +1127,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 						
 						if ( c >= 'A' && pVol->dbcv_unitmask & (1 << (c - 'A')) )
 						{
-							OutputDebugString("About to check CD drive...");
-							
-							while ( true )
-							{
-								FrontEndMenuManager.WaitForUserCD();
-								
-								if ( !FrontEndMenuManager.m_bQuitGameNoCD )
-								{
-									if ( DMAudio.CheckForAnAudioFileOnCD() )
-									{
-										OutputDebugString("GTA3 Audio CD has been inserted");
-										break;
-									}
-								}
-								else
-								{
-									OutputDebugString("Exiting game as Audio CD was not inserted");
-									break;
-								}
-							}
+							WaitForAudioCD();
 						}
 					}
 				}
