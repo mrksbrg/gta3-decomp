@@ -45,6 +45,23 @@ DecideWhetherLimbStays(CPed *ped, eWeaponType method, bool &dontRemoveLimb)
 	}
 }
 
+static void
+RemoveSomeBodyParts(CPed *ped, uint8 direction, bool &willLinger, int random)
+{
+	if (random & 1)
+		ped->RemoveBodyPart(PED_UPPERARML, direction);
+	if (random & 2)
+		ped->RemoveBodyPart(PED_UPPERLEGR, direction);
+	if (random & 4)
+		ped->RemoveBodyPart(PED_HEAD, direction);
+	if (random & 8)
+		ped->RemoveBodyPart(PED_UPPERARMR, direction);
+	if (random & 0x10)
+		ped->RemoveBodyPart(PED_UPPERLEGL, direction);
+	if (ped->bBodyPartJustCameOff)
+		willLinger = true;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -249,18 +266,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					1.0f + healthImpact > m_fArmour + m_fHealth) {
 
 					random = CGeneral::GetRandomNumber();
-					if (random & 1)
-						RemoveBodyPart(PED_UPPERARML, direction);
-					if (random & 2)
-						RemoveBodyPart(PED_UPPERLEGR, direction);
-					if (random & 4)
-						RemoveBodyPart(PED_HEAD, direction);
-					if (random & 8)
-						RemoveBodyPart(PED_UPPERARMR, direction);
-					if (random & 0x10)
-						RemoveBodyPart(PED_UPPERLEGL, direction);
-					if (bBodyPartJustCameOff)
-						willLinger = true;
+					RemoveSomeBodyParts(this, direction, willLinger, random);
 				}
 				// fall through
 			case WEAPONTYPE_MOLOTOV:
