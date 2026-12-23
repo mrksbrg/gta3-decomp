@@ -764,11 +764,22 @@ IsReflectionHeard(float reflectionDistance, float maxDistance)
 	return reflectionDistance > 0.0f && reflectionDistance < 100.0f && reflectionDistance < maxDistance;
 }
 
+static void
+LowerFrequency(cAudioManager *manager)
+{
+	int32 noise;
+
+	noise = manager->RandomDisplacement(manager->m_sQueueSample.m_nFrequency >> 5);
+	if (noise > 0)
+		manager->m_sQueueSample.m_nFrequency -= noise;
+	else
+		manager->m_sQueueSample.m_nFrequency += noise;
+}
+
 void
 cAudioManager::AddReflectionsToRequestedQueue()
 {
 	float reflectionDistance;
-	int32 noise;
 	uint32 oldCounter = m_sQueueSample.m_nCounter;
 	uint8 emittingVolume = (m_sQueueSample.m_nVolume >> 1) + (m_sQueueSample.m_nVolume >> 3);
 
@@ -783,11 +794,7 @@ cAudioManager::AddReflectionsToRequestedQueue()
 				if (m_sQueueSample.m_nVolume > emittingVolume >> 4) {
 					m_sQueueSample.m_nCounter = oldCounter + ((i + 1) << 8);
 					if (m_sQueueSample.m_nLoopCount > 0) {
-						noise = RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-						if (noise > 0)
-							m_sQueueSample.m_nFrequency -= noise;
-						else
-							m_sQueueSample.m_nFrequency += noise;
+						LowerFrequency(this);
 					}
 					m_sQueueSample.m_nPriority += 20;
 					m_sQueueSample.m_vecPos = m_avecReflectionsPos[i];
