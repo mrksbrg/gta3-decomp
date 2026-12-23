@@ -533,6 +533,14 @@ UpdateCarFOV(CCam *cam, CVehicle *car, bool isCarOrBike)
 	}
 }
 
+static void
+RequestLookingBehind(CCam *cam, CPad *pad)
+{
+	if (pad->GetLookBehindForCar())
+		if (cam->DirectionWasLooking == LOOKING_FORWARD || !cam->LookingBehind)
+			TheCamera.m_bCamDirectlyInFront = true;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -643,9 +651,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	UpdateCarFOV(this, car, isCar || isBike);
 
 	// WORKAROUND: I still don't know how looking behind works (m_bCamDirectlyInFront is unused in III, they seem to use m_bUseTransitionBeta)
-	if (pad->GetLookBehindForCar())
-		if (DirectionWasLooking == LOOKING_FORWARD || !LookingBehind)
-			TheCamera.m_bCamDirectlyInFront = true;
+	RequestLookingBehind(this, pad);
 
 	// Taken from RotCamIfInFrontCar, because we don't call it anymore
 	if (!IsPlayerLookingAway(pad))
