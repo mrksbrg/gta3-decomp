@@ -274,6 +274,12 @@ StreamGangCar(int i, uint16 gangCarsToLoad, uint16 bit)
 	}
 }
 
+static bool
+AreGangsLoaded(uint16 gangCarsToLoad, uint16 gangsToLoad)
+{
+	return gangsToLoad == CStreaming::ms_loadedGangs && gangCarsToLoad == CStreaming::ms_loadedGangCars;
+}
+
 void
 CStreaming::StreamZoneModels(const CVector &pos)
 {
@@ -320,7 +326,7 @@ CStreaming::StreamZoneModels(const CVector &pos)
 	if(info.gangThreshold[7] != info.gangThreshold[6]) gangCarsToLoad |= 1<<7;
 	if(info.gangThreshold[8] != info.gangThreshold[7]) gangCarsToLoad |= 1<<8;
 
-	if(gangsToLoad == ms_loadedGangs && gangCarsToLoad == ms_loadedGangCars)
+	if(AreGangsLoaded(gangCarsToLoad, gangsToLoad))
 		return;
 
 	// This makes things simpler than the game does it
