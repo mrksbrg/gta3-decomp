@@ -653,21 +653,27 @@ CStreaming::DecrementRef(int32 id)
 }
 
 static void
-RemoveFromQueueOrChannels(int32 id)
+RemoveFromChannels(int32 id)
 {
 	int i;
+	for(i = 0; i < 4; i++){
+		if(CStreaming::ms_channel[0].streamIds[i] == id)
+			CStreaming::ms_channel[0].streamIds[i] = -1;
+		if(CStreaming::ms_channel[1].streamIds[i] == id)
+			CStreaming::ms_channel[1].streamIds[i] = -1;
+	}
+}
+
+static void
+RemoveFromQueueOrChannels(int32 id)
+{
 	if(CStreaming::ms_aInfoForModel[id].m_next){
 		// Remove from list, model is neither loaded nor requested
 		if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_INQUEUE)
 			CStreaming::DecrementRef(id);
 		CStreaming::ms_aInfoForModel[id].RemoveFromList();
 	}else if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_READING){
-		for(i = 0; i < 4; i++){
-			if(CStreaming::ms_channel[0].streamIds[i] == id)
-				CStreaming::ms_channel[0].streamIds[i] = -1;
-			if(CStreaming::ms_channel[1].streamIds[i] == id)
-				CStreaming::ms_channel[1].streamIds[i] = -1;
-		}
+		RemoveFromChannels(id);
 	}
 }
 
