@@ -66,6 +66,12 @@ HasHighEngineStatus(CVehicle *veh)
 	return veh->IsCar() && ((CAutomobile*)veh)->Damage.GetEngineStatus() >= 225;
 }
 
+static bool
+CanDoorSwing(CVehicle *veh, eDoors door)
+{
+	return !veh->IsDoorMissing(door) && !veh->bIsBus;
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -150,7 +156,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 #endif
 
 	if (!closeDoor) {
-		if (!veh->IsDoorMissing(door) && !veh->bIsBus) {
+		if (CanDoorSwing(veh, door)) {
 			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
 		}
 		PedSetOutCarCB(nil, ped);
