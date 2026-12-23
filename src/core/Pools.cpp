@@ -480,6 +480,12 @@ INITSAVEBUF
 VALIDATESAVEBUF(size)
 }
 
+static bool
+ShouldSavePed(CPed *pPed)
+{
+	return !pPed->bInVehicle || (pPed == CWorld::Players[CWorld::PlayerInFocus].m_pPed && IsQuickSave);
+}
+
 void CPools::SavePedPool(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -490,7 +496,7 @@ INITSAVEBUF
 		if (!pPed)
 			continue;
 #ifdef MISSION_REPLAY
-		if ((!pPed->bInVehicle || (pPed == CWorld::Players[CWorld::PlayerInFocus].m_pPed && IsQuickSave)) && pPed->m_nPedType == PEDTYPE_PLAYER1)
+		if ((ShouldSavePed(pPed)) && pPed->m_nPedType == PEDTYPE_PLAYER1)
 #else
 		if (!pPed->bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1)
 #endif
@@ -504,7 +510,7 @@ INITSAVEBUF
 		if (!pPed)
 			continue;
 #ifdef MISSION_REPLAY
-		if ((!pPed->bInVehicle || (pPed == CWorld::Players[CWorld::PlayerInFocus].m_pPed && IsQuickSave)) && pPed->m_nPedType == PEDTYPE_PLAYER1) {
+		if ((ShouldSavePed(pPed)) && pPed->m_nPedType == PEDTYPE_PLAYER1) {
 #else
 		if (!pPed->bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1) {
 #endif
