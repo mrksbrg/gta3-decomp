@@ -510,6 +510,33 @@ EmitFireballAndSmoke(CParticleObject *pobj)
 	}
 }
 
+static void
+EmitRocketTrail(CParticleObject *pobj)
+{
+	if ( pobj->m_pParticle == NULL )
+	{
+		CVector pos = pobj->GetPosition();
+		CVector vel = pobj->m_vecTarget;
+		float size  = pobj->m_fSize;
+		
+		pobj->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, vel, NULL, size);
+	}
+	else
+	{
+		CVector pos = pobj->m_pParticle->m_vecPosition;
+		CVector vel = pobj->m_vecTarget;
+		float size  = pobj->m_fSize;
+		
+		float fireballsize  = size * 1.5f;
+		CVector fireballvel = vel * -0.8f;
+		
+		for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+		{
+			CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, fireballsize);
+		}
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -604,29 +631,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_ROCKET_TRAIL:
 				{
-					if ( this->m_pParticle == NULL )
-					{
-						CVector pos = this->GetPosition();
-						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
-						
-						this->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, vel, NULL, size);
-					}
-					else
-					{
-						CVector pos = this->m_pParticle->m_vecPosition;
-						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
-						
-						float fireballsize  = size * 1.5f;
-						CVector fireballvel = vel * -0.8f;
-						
-						for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-						{
-							CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, fireballsize);
-						}
-					}
-					
+					EmitRocketTrail(this);
 					break;
 				}
 				
