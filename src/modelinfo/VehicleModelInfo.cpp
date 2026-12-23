@@ -765,40 +765,40 @@ CVehicleModelInfo::FindEditableMaterialList(void)
 	m_currentColour2 = -1;
 }
 
+static void
+SetMaterialColours(RpMaterial **materials, const RwRGBA &col, RwTexture *coltex)
+{
+	RwRGBA *colp;
+	RpMaterial **matp;
+
+	for(matp = materials; *matp; matp++){
+		if(RpMaterialGetTexture(*matp) && RwTextureGetName(RpMaterialGetTexture(*matp))[0] != '@'){
+			colp = (RwRGBA*)RpMaterialGetColor(*matp);	// get rid of const
+			colp->red = col.red;
+			colp->green = col.green;
+			colp->blue = col.blue;
+		}else
+			RpMaterialSetTexture(*matp, coltex);
+	}
+}
+
 void
 CVehicleModelInfo::SetVehicleColour(uint8 c1, uint8 c2)
 {
-	RwRGBA col, *colp;
+	RwRGBA col;
 	RwTexture *coltex;
-	RpMaterial **matp;
 
 	if(c1 != m_currentColour1){
 		col = ms_vehicleColourTable[c1];
 		coltex = ms_colourTextureTable[c1];
-		for(matp = m_materials1; *matp; matp++){
-			if(RpMaterialGetTexture(*matp) && RwTextureGetName(RpMaterialGetTexture(*matp))[0] != '@'){
-				colp = (RwRGBA*)RpMaterialGetColor(*matp);	// get rid of const
-				colp->red = col.red;
-				colp->green = col.green;
-				colp->blue = col.blue;
-			}else
-				RpMaterialSetTexture(*matp, coltex);
-		}
+		SetMaterialColours(m_materials1, col, coltex);
 		m_currentColour1 = c1;
 	}
 
 	if(c2 != m_currentColour2){
 		col = ms_vehicleColourTable[c2];
 		coltex = ms_colourTextureTable[c2];
-		for(matp = m_materials2; *matp; matp++){
-			if(RpMaterialGetTexture(*matp) && RwTextureGetName(RpMaterialGetTexture(*matp))[0] != '@'){
-				colp = (RwRGBA*)RpMaterialGetColor(*matp);	// get rid of const
-				colp->red = col.red;
-				colp->green = col.green;
-				colp->blue = col.blue;
-			}else
-				RpMaterialSetTexture(*matp, coltex);
-		}
+		SetMaterialColours(m_materials2, col, coltex);
 		m_currentColour2 = c2;
 	}
 }
