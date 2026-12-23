@@ -236,6 +236,22 @@ CCoronas::UpdateCoronaCoors(uint32 id, const CVector &coors, float drawDist, flo
 
 static RwIm2DVertex vertexbufferX[2];
 
+static void
+ShiftStreak(CRegisteredCorona *corona)
+{
+	int j;
+
+	for(j = 5; j > 0; j--){
+		corona->prevX[j] = corona->prevX[j-1];
+		corona->prevY[j] = corona->prevY[j-1];
+		corona->prevRed[j] = corona->prevRed[j-1];
+		corona->prevGreen[j] = corona->prevGreen[j-1];
+		corona->prevBlue[j] = corona->prevBlue[j-1];
+		corona->hasValue[j] = corona->hasValue[j-1];
+	}
+	corona->hasValue[0] = false;
+}
+
 void
 CCoronas::Render(void)
 {
@@ -253,15 +269,7 @@ CCoronas::Render(void)
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
 	for(i = 0; i < NUMCORONAS; i++){
-		for(j = 5; j > 0; j--){
-			aCoronas[i].prevX[j] = aCoronas[i].prevX[j-1];
-			aCoronas[i].prevY[j] = aCoronas[i].prevY[j-1];
-			aCoronas[i].prevRed[j] = aCoronas[i].prevRed[j-1];
-			aCoronas[i].prevGreen[j] = aCoronas[i].prevGreen[j-1];
-			aCoronas[i].prevBlue[j] = aCoronas[i].prevBlue[j-1];
-			aCoronas[i].hasValue[j] = aCoronas[i].hasValue[j-1];
-		}
-		aCoronas[i].hasValue[0] = false;
+		ShiftStreak(&aCoronas[i]);
 
 		if(aCoronas[i].id == 0 ||
 		   aCoronas[i].fadeAlpha == 0 && aCoronas[i].alpha == 0)
