@@ -457,6 +457,15 @@ UpdateCarBetaSpeed(CCam *cam, float targetBetaWithStickBlendAmount, float newAng
 		cam->BetaSpeed = 0.0f;
 }
 
+static void
+IgnoreTinyAngleChange(float &angle, float &lastAngle)
+{
+	if (Abs(lastAngle - angle) < 0.0001f)
+		angle = lastAngle;
+
+	lastAngle = angle;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -790,10 +799,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	LimitCarCamAlpha(this, -CARCAM_SET[camSetArrPos][14], maxAlphaAllowed);
 
 	// Prevent unsignificant angle changes
-	if (Abs(lastAlpha - Alpha) < 0.0001f)
-		Alpha = lastAlpha;
-
-	lastAlpha = Alpha;
+	IgnoreTinyAngleChange(Alpha, lastAlpha);
 
 	if (Abs(lastBeta - Beta) < 0.0001f)
 		Beta = lastBeta;
