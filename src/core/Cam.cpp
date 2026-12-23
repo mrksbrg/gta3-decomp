@@ -3344,6 +3344,12 @@ CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, fl
 	GetVectorsReadyForRW();
 }
 
+static bool
+AreAllBoatViewsClear(float Test1, float Test2, float Test3)
+{
+	return Test2 != 0.0f && Test3 != 0.0f && Test1 != 0.0f;
+}
+
 void
 CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -3415,7 +3421,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 				Beta = TargetOrientation + DEGTORAD(40.0f);
 		}else if(Test1 == 0.0f){
 			DeltaBeta = 0.0f;
-		}else if(Test2 != 0.0f && Test3 != 0.0f && Test1 != 0.0f){
+		}else if(AreAllBoatViewsClear(Test1, Test2, Test3)){
 			if(ResetStatics)
 				Beta = TargetOrientation;
 			DeltaBeta = TargetOrientation - Beta;
