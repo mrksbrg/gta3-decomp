@@ -19,6 +19,39 @@
 
 #define INFINITE_Z 1000000000.0f
 
+static void
+GenerateAmbulanceFor(CAccident* pNearestAccident)
+{
+	if (CCarCtrl::CountCarsOfType(MI_AMBULAN) < 2 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeAmbulanceCreated + 30000){
+		CStreaming::RequestModel(MI_AMBULAN, STREAMFLAGS_DEPENDENCY);
+		CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE);
+		if (CStreaming::HasModelLoaded(MI_AMBULAN) && CStreaming::HasModelLoaded(MI_MEDIC)){
+			if (CCarCtrl::GenerateOneEmergencyServicesCar(MI_AMBULAN, pNearestAccident->m_pVictim->GetPosition()))
+				CCarCtrl::LastTimeAmbulanceCreated = CTimer::GetTimeInMilliseconds();
+		}
+	}
+}
+
+static void
+GenerateFireTruckFor(CFire* pNearestFire)
+{
+	if (CCarCtrl::CountCarsOfType(MI_FIRETRUCK) < 2 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeFireTruckCreated + 35000){
+		CStreaming::RequestModel(MI_FIRETRUCK, STREAMFLAGS_DEPENDENCY);
+		CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE);
+		if (CStreaming::HasModelLoaded(MI_FIRETRUCK) && CStreaming::HasModelLoaded(MI_FIREMAN)){
+			if (CCarCtrl::GenerateOneEmergencyServicesCar(MI_FIRETRUCK, pNearestFire->m_vecPos))
+				CCarCtrl::LastTimeFireTruckCreated = CTimer::GetTimeInMilliseconds();
+		}
+	}
+}
+
+static void
+AllowRemovingModel(int32 vehicleModel, int32 occupantModel)
+{
+	if (CStreaming::HasModelLoaded(vehicleModel))
+		CStreaming::SetModelIsDeletable(occupantModel);
+}
+
 void CCarCtrl::GenerateEmergencyServicesCar(void)
 {
 	if (FindPlayerPed()->m_pWanted->GetWantedLevel() > 3)
@@ -28,41 +61,42 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 		return;
 	if (NumAmbulancesOnDuty == 0){
 		if (gAccidentManager.CountActiveAccidents() < 2){
-			if (CStreaming::HasModelLoaded(MI_AMBULAN))
-				CStreaming::SetModelIsDeletable(MI_MEDIC);
+			AllowRemovingModel(MI_AMBULAN, MI_MEDIC);
 		}else{
 			float distance = 30.0f;
 			CAccident* pNearestAccident = gAccidentManager.FindNearestAccident(FindPlayerCoors(), &distance);
 			if (pNearestAccident){
-				if (CountCarsOfType(MI_AMBULAN) < 2 && CTimer::GetTimeInMilliseconds() > LastTimeAmbulanceCreated + 30000){
-					CStreaming::RequestModel(MI_AMBULAN, STREAMFLAGS_DEPENDENCY);
-					CStreaming::RequestModel(MI_MEDIC, STREAMFLAGS_DONT_REMOVE);
-					if (CStreaming::HasModelLoaded(MI_AMBULAN) && CStreaming::HasModelLoaded(MI_MEDIC)){
-						if (GenerateOneEmergencyServicesCar(MI_AMBULAN, pNearestAccident->m_pVictim->GetPosition()))
-							LastTimeAmbulanceCreated = CTimer::GetTimeInMilliseconds();
-					}
-				}
+				GenerateAmbulanceFor(pNearestAccident);
 			}
 		}
 	}
 	if (NumFiretrucksOnDuty == 0){
 		if (gFireManager.GetTotalActiveFires() < 3){
-			if (CStreaming::HasModelLoaded(MI_FIRETRUCK))
-				CStreaming::SetModelIsDeletable(MI_FIREMAN);
+			AllowRemovingModel(MI_FIRETRUCK, MI_FIREMAN);
 		}else{
 			float distance = 30.0f;
 			CFire* pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance);
 			if (pNearestFire) {
-				if (CountCarsOfType(MI_FIRETRUCK) < 2 && CTimer::GetTimeInMilliseconds() > LastTimeFireTruckCreated + 35000){
-					CStreaming::RequestModel(MI_FIRETRUCK, STREAMFLAGS_DEPENDENCY);
-					CStreaming::RequestModel(MI_FIREMAN, STREAMFLAGS_DONT_REMOVE);
-					if (CStreaming::HasModelLoaded(MI_FIRETRUCK) && CStreaming::HasModelLoaded(MI_FIREMAN)){
-						if (GenerateOneEmergencyServicesCar(MI_FIRETRUCK, pNearestFire->m_vecPos))
-							LastTimeFireTruckCreated = CTimer::GetTimeInMilliseconds();
-					}
-				}
+				GenerateFireTruckFor(pNearestFire);
 			}
 		}
+	}
+}
+
+static void
+PutOnDutyWithOccupants(CAutomobile* pVehicle, uint32 mi)
+{
+	switch (mi){
+	case MI_FIRETRUCK:
+		pVehicle->bIsFireTruckOnDuty = true;
+		++CCarCtrl::NumFiretrucksOnDuty;
+		CCarAI::AddFiretruckOccupants(pVehicle);
+		break;
+	case MI_AMBULAN:
+		pVehicle->bIsAmbulanceOnDuty = true;
+		++CCarCtrl::NumAmbulancesOnDuty;
+		CCarAI::AddAmbulanceOccupants(pVehicle);
+		break;
 	}
 }
 
@@ -104,10 +138,9 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	CEntity* pEntity;
 	if (CWorld::ProcessVerticalLine(spawnPos, 1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil))
 		groundZ = colPoint.point.z;
-	if (CWorld::ProcessVerticalLine(spawnPos, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil)) {
-		if (ABS(colPoint.point.z - spawnPos.z) < ABS(groundZ - spawnPos.z))
-			groundZ = colPoint.point.z;
-	}
+	if (CWorld::ProcessVerticalLine(spawnPos, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil) &&
+	  ABS(colPoint.point.z - spawnPos.z) < ABS(groundZ - spawnPos.z))
+		groundZ = colPoint.point.z;
 	if (groundZ == INFINITE_Z) {
 		delete pVehicle;
 		return false;
@@ -116,18 +149,7 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	pVehicle->SetPosition(spawnPos);
 	pVehicle->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
 	pVehicle->SetStatus(STATUS_PHYSICS);
-	switch (mi){
-	case MI_FIRETRUCK:
-		pVehicle->bIsFireTruckOnDuty = true;
-		++NumFiretrucksOnDuty;
-		CCarAI::AddFiretruckOccupants(pVehicle);
-		break;
-	case MI_AMBULAN:
-		pVehicle->bIsAmbulanceOnDuty = true;
-		++NumAmbulancesOnDuty;
-		CCarAI::AddAmbulanceOccupants(pVehicle);
-		break;
-	}
+	PutOnDutyWithOccupants(pVehicle, mi);
 	pVehicle->m_bSirenOrAlarm = true;
 	CWorld::Add(pVehicle);
 	printf("CREATED EMERGENCY VEHICLE\n");

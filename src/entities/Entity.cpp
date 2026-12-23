@@ -681,6 +681,69 @@ CEntity::PreRenderForGlassWindow(void)
 }
 
 #ifdef COMPATIBLE_SAVES
+static void
+AddProofFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bBulletProof) tmp |= BIT(24);
+	if (entity->bFireProof) tmp |= BIT(25);
+	if (entity->bCollisionProof)  tmp |= BIT(26);
+	if (entity->bMeleeProof) tmp |= BIT(27);
+}
+
+static void
+AddPhysicsFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bPedPhysics) tmp |= BIT(12);
+	if (entity->bIsStuck) tmp |= BIT(13);
+	if (entity->bIsInSafePosition) tmp |= BIT(14);
+	if (entity->bUseCollisionRecords) tmp |= BIT(15);
+}
+
+static void
+AddLookFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bRenderScorched) tmp |= BIT(20);
+	if (entity->bHasBlip) tmp |= BIT(21);
+	if (entity->bIsBIGBuilding) tmp |= BIT(22);
+	if (entity->bRenderDamaged) tmp |= BIT(23);
+}
+
+static void
+AddStateFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bWasPostponed) tmp |= BIT(16);
+	if (entity->bExplosionProof) tmp |= BIT(17);
+	if (entity->bIsVisible)  tmp |= BIT(18);
+	if (entity->bHasCollided) tmp |= BIT(19);
+}
+
+static void
+AddStreamingFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bOnlyDamagedByPlayer) tmp |= BIT(28);
+	if (entity->bStreamingDontDelete) tmp |= BIT(29);
+	if (entity->bZoneCulled) tmp |= BIT(30);
+	if (entity->bZoneCulled2) tmp |= BIT(31);
+}
+
+static void
+AddContactFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bRemoveFromWorld) tmp |= BIT(0);
+	if (entity->bHasHitWall) tmp |= BIT(1);
+	if (entity->bImBeingRendered)  tmp |= BIT(2);
+	if (entity->bTouchingWater) tmp |= BIT(3);
+}
+
+static void
+AddDrawingFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bIsSubway) tmp |= BIT(4);
+	if (entity->bDrawLast) tmp |= BIT(5);
+	if (entity->bNoBrightHeadLights) tmp |= BIT(6);
+	if (entity->bDoNotRender) tmp |= BIT(7);
+}
+
 void
 CEntity::SaveEntityFlags(uint8*& buf)
 {
@@ -692,41 +755,20 @@ CEntity::SaveEntityFlags(uint8*& buf)
 	if (bCollisionProcessed) tmp |= BIT(9);
 	if (bIsStatic)  tmp |= BIT(10);
 	if (bHasContacted) tmp |= BIT(11);
-	if (bPedPhysics) tmp |= BIT(12);
-	if (bIsStuck) tmp |= BIT(13);
-	if (bIsInSafePosition) tmp |= BIT(14);
-	if (bUseCollisionRecords) tmp |= BIT(15);
+	AddPhysicsFlags(this, tmp);
 
-	if (bWasPostponed) tmp |= BIT(16);
-	if (bExplosionProof) tmp |= BIT(17);
-	if (bIsVisible)  tmp |= BIT(18);
-	if (bHasCollided) tmp |= BIT(19);
-	if (bRenderScorched) tmp |= BIT(20);
-	if (bHasBlip) tmp |= BIT(21);
-	if (bIsBIGBuilding) tmp |= BIT(22);
-	if (bRenderDamaged) tmp |= BIT(23);
+	AddStateFlags(this, tmp);
+	AddLookFlags(this, tmp);
 
-	if (bBulletProof) tmp |= BIT(24);
-	if (bFireProof) tmp |= BIT(25);
-	if (bCollisionProof)  tmp |= BIT(26);
-	if (bMeleeProof) tmp |= BIT(27);
-	if (bOnlyDamagedByPlayer) tmp |= BIT(28);
-	if (bStreamingDontDelete) tmp |= BIT(29);
-	if (bZoneCulled) tmp |= BIT(30);
-	if (bZoneCulled2) tmp |= BIT(31);
+	AddProofFlags(this, tmp);
+	AddStreamingFlags(this, tmp);
 
 	WriteSaveBuf(buf, tmp);
 
 	tmp = 0;
 
-	if (bRemoveFromWorld) tmp |= BIT(0);
-	if (bHasHitWall) tmp |= BIT(1);
-	if (bImBeingRendered)  tmp |= BIT(2);
-	if (bTouchingWater) tmp |= BIT(3);
-	if (bIsSubway) tmp |= BIT(4);
-	if (bDrawLast) tmp |= BIT(5);
-	if (bNoBrightHeadLights) tmp |= BIT(6);
-	if (bDoNotRender) tmp |= BIT(7);
+	AddContactFlags(this, tmp);
+	AddDrawingFlags(this, tmp);
 
 	if (bDistanceFade) tmp |= BIT(8);
 	if (m_flagE2) tmp |= BIT(9);

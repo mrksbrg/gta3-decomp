@@ -34,6 +34,18 @@ CColSphere s_aWheelSpheres[2];
 CColSphere s_aBodyPartSpheres1[2];
 CColSphere s_aBodyPartSpheres2[2];
 
+static void
+InitCutsceneObjects(void)
+{
+	int i;
+
+	for (i = 0; i < ARRAY_SIZE(CTempColModels::ms_colModelCutObj); i++) {
+		CTempColModels::ms_colModelCutObj[i].boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+		CTempColModels::ms_colModelCutObj[i].boundingBox.Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+		CTempColModels::ms_colModelCutObj[i].level = LEVEL_GENERIC;
+	}
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -49,11 +61,7 @@ CTempColModels::Initialise(void)
 	ms_colModelBBox.boundingBox.Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
 	ms_colModelBBox.level = LEVEL_GENERIC;
 
-	for (i = 0; i < ARRAY_SIZE(ms_colModelCutObj); i++) {
-		ms_colModelCutObj[i].boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
-		ms_colModelCutObj[i].boundingBox.Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
-		ms_colModelCutObj[i].level = LEVEL_GENERIC;
-	}
+	InitCutsceneObjects();
 
 	// Ped Spheres
 

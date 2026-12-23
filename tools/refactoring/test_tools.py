@@ -415,6 +415,54 @@ CFoo::Tick(CPed *ped)
         self.assertIn("	Shrink(this, far);\n", out)
         self.assertIn("	float far;\n", out[out.index("CFoo::Tick"):])
 
+    LOST = """void
+CFoo::Count(CPed *ped)
+{
+	int n = 0;
+	int k = 0;
+
+	if(ped->m_near){
+		Look("k", ped);
+		Look("k", ped);
+		Next(k);
+	}
+
+	n = n + k;
+	Look("n", n);
+}
+"""
+
+    def lost(self, text, lines):
+        function, = cppscan.functions(text)
+        block, = [b for b in find_blocks.blocks(text, function) if (b.first, b.last) == lines]
+        file = find_blocks.File.__new__(find_blocks.File)
+        file.text, compiled = text, []
+
+        def compile(new):  # like the compiler: Next takes a reference, which a const cannot be
+            compiled.append(new)
+            if "int const k" in new:
+                raise RuntimeError("error C2664")
+        file.compile = compile
+        return file.loses_a_change(block), compiled
+
+    def test_lost_change_is_refused(self):
+        lost, compiled = self.lost(self.LOST, (7, 11))
+        self.assertTrue(lost)
+        self.assertIn("(CPed *ped, int const k)", compiled[0])
+        lost, compiled = self.lost(self.LOST.replace("n + k", "n"), (7, 11))  # nobody reads it
+        self.assertFalse(lost)
+        self.assertEqual(compiled, [])
+
+    def test_set_from_itself_is_a_use(self):
+        for after, reference in (("n = n + 1;", "int &n"), ("n = 1;", None)):
+            text = self.LOST.replace("Next(k);", "n++;").replace("n = n + k;", after)
+            function, = cppscan.functions(text)
+            block, = [b for b in find_blocks.blocks(text, function) if (b.first, b.last) == (7, 11)]
+            block.statics = {"Look"}
+            out = find_blocks.extract(text, block, "Step")
+            header = out[:out.index("{")]
+            self.assertEqual("int &n" in header, reference is not None, header)
+
 
 class Series(unittest.TestCase):
     ROW = {"id": "win-001", "file": "src/peds/Ped.cpp", "goal": "function CPed::Wait", "start": "c00f8a95", "result": "open"}
@@ -806,6 +854,8 @@ class Step(unittest.TestCase):
 
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
+        # the order of random numbers changed in a step that waited for the comparison, and others built on it
+        self.assertEqual(self.go("FAIL", windows=False, random=[("x", 1, 3, "x")]), (1, False, False))
 
     def test_killed_mutants_need_a_replay(self):
         self.assertEqual(self.go("ok"), (0, False, True))
@@ -973,6 +1023,8 @@ class Lanes(unittest.TestCase):
         self.commit("a new word")
         self.assertEqual(self.combine("campaign/lap2-01", words=True)[0], 1)
         self.assertIn(" FAILED: undo %s, " % bad, self.results("lap2"))
+        good = self.git("rev-parse", bad + "^").strip()
+        self.assertIn("PASSED: campaign/lap2-01 at %s" % good, self.results("lap2"))  # what came before it, in the same folder
 
     def test_lanes_that_only_fail_together(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")

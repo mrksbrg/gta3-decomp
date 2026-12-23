@@ -72,40 +72,9 @@ CanDoorSwing(CVehicle *veh, eDoors door)
 	return !veh->IsDoorMissing(door) && !veh->bIsBus;
 }
 
-void
-CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
+static eDoors
+GetDoorOfPed(CPed *ped)
 {
-	CPed* ped = (CPed*)arg;
-
-	CVehicle* veh = ped->m_pMyVehicle;
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
-
-	if (!veh) {
-		PedSetOutCarCB(nil, ped);
-		return;
-	}
-#ifdef VC_PED_PORTS
-	CVector posForZ = ped->GetPosition();
-	CPedPlacement::FindZCoorForPed(&posForZ);
-	if (ped->GetPosition().z - 0.5f > posForZ.z) {
-		PedSetOutCarCB(nil, ped);
-		return;
-	}
-#endif
-	veh->m_nStaticFrames = 0;
-	veh->m_vecMoveSpeed += CVector(0.001f, 0.001f, 0.001f);
-	veh->m_vecTurnSpeed += CVector(0.001f, 0.001f, 0.001f);
-	if (!veh->bIsBus)
-		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_GETOUT_LHS, 1.0f);
-
-	/* 
-	// Duplicate and only in PC for some reason
-	if (!veh) {
-		PedSetOutCarCB(nil, ped);
-		return;
-	}
-	*/
 	eDoors door;
 	switch (ped->m_vehDoor) {
 		case CAR_DOOR_RF:
@@ -123,32 +92,108 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 		default:
 			break;
 	}
-	bool closeDoor = !veh->IsDoorMissing(door);
 
+	return door;
+}
+
+static int
+GetPadOfPlayer(CPed *ped)
+{
+	int padNo;
+	switch (ped->m_nPedType) {
+		case PEDTYPE_PLAYER1:
+			padNo = 0;
+			break;
+		case PEDTYPE_PLAYER2:
+			padNo = 1;
+			break;
+		case PEDTYPE_PLAYER3:
+			padNo = 2;
+			break;
+		case PEDTYPE_PLAYER4:
+			padNo = 3;
+			break;
+	}
+
+	return padNo;
+}
+
+static void
+WakeCarAndOpenDoor(CPed *ped, CVehicle *veh)
+{
+	veh->m_nStaticFrames = 0;
+	veh->m_vecMoveSpeed += CVector(0.001f, 0.001f, 0.001f);
+	veh->m_vecTurnSpeed += CVector(0.001f, 0.001f, 0.001f);
+	if (!veh->bIsBus)
+		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_GETOUT_LHS, 1.0f);
+}
+
+static void
+DecideWhetherToCloseDoor(CPed *ped, CVehicle *veh, bool &closeDoor)
+{
 	int padNo;
 	if (ped->IsPlayer()) {
 
 		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
-		switch (ped->m_nPedType) {
-			case PEDTYPE_PLAYER1:
-				padNo = 0;
-				break;
-			case PEDTYPE_PLAYER2:
-				padNo = 1;
-				break;
-			case PEDTYPE_PLAYER3:
-				padNo = 2;
-				break;
-			case PEDTYPE_PLAYER4:
-				padNo = 3;
-				break;
-		}
+		padNo = GetPadOfPlayer(ped);
 		CPad* pad = CPad::GetPad(padNo);
 		bool engineIsIntact = HasHighEngineStatus(veh);
 		if (ShouldLeaveDoorOpen(veh, pad, engineIsIntact)) {
 			closeDoor = false;
 		}
 	}
+}
+
+static void
+LeaveDoorSwingingAndGetOut(CPed *ped, CVehicle *veh, eDoors door)
+{
+	if (CanDoorSwing(veh, door)) {
+		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
+	}
+	CPed::PedSetOutCarCB(nil, ped);
+}
+
+static void
+StopAnim(CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+}
+
+void
+CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
+{
+	CPed* ped = (CPed*)arg;
+
+	CVehicle* veh = ped->m_pMyVehicle;
+	StopAnim(animAssoc);
+
+	if (!veh) {
+		PedSetOutCarCB(nil, ped);
+		return;
+	}
+#ifdef VC_PED_PORTS
+	CVector posForZ = ped->GetPosition();
+	CPedPlacement::FindZCoorForPed(&posForZ);
+	if (ped->GetPosition().z - 0.5f > posForZ.z) {
+		PedSetOutCarCB(nil, ped);
+		return;
+	}
+#endif
+	WakeCarAndOpenDoor(ped, veh);
+
+	/* 
+	// Duplicate and only in PC for some reason
+	if (!veh) {
+		PedSetOutCarCB(nil, ped);
+		return;
+	}
+	*/
+	eDoors door;
+	door = GetDoorOfPed(ped);
+	bool closeDoor = !veh->IsDoorMissing(door);
+
+	DecideWhetherToCloseDoor(ped, veh, closeDoor);
 
 #ifdef VC_PED_PORTS
 	if (ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE)
@@ -156,10 +201,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 #endif
 
 	if (!closeDoor) {
-		if (CanDoorSwing(veh, door)) {
-			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
-		}
-		PedSetOutCarCB(nil, ped);
+		LeaveDoorSwingingAndGetOut(ped, veh, door);
 		return;
 	}
 
@@ -452,6 +494,18 @@ PlayFrontRightGetOutAnim(CPed *ped, CVehicle *veh, bool isLow, bool addDoorSmoke
 }
 
 static void
+GetOutOnLeftSide(CPed *ped, CVehicle *veh, bool isLow, bool addDoorSmoke)
+{
+	if (isLow)
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LO_LHS);
+	else
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LHS);
+
+	if (addDoorSmoke)
+		AddYardieDoorSmoke(veh, CAR_DOOR_LF);
+}
+
+static void
 PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 {
 	bool addDoorSmoke = false;
@@ -469,13 +523,7 @@ PlayGetOutAnim(CPed *ped, CVehicle *veh, bool isLow)
 			if (veh->bIsBus) {
 				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_GET_OUT_LHS);
 			} else {
-				if (isLow)
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LO_LHS);
-				else
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_GETOUT_LHS);
-
-				if (addDoorSmoke)
-					AddYardieDoorSmoke(veh, CAR_DOOR_LF);
+				GetOutOnLeftSide(ped, veh, isLow, addDoorSmoke);
 			}
 			break;
 		case CAR_DOOR_LR:
@@ -574,6 +622,26 @@ ChooseExitDoor(CPed *ped, CVehicle *veh)
 	return optedDoorNode;
 }
 
+static void
+StartExitingCar(CPed *ped, uint32 optedDoorNode)
+{
+	ped->m_pSeekTarget->RegisterReference((CEntity**) &ped->m_pSeekTarget);
+	ped->m_vehDoor = optedDoorNode;
+	ped->SetPedState(PED_EXIT_CAR);
+	if (IsPlayingPartialAnim(ped))
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+}
+
+static void
+StopAndChooseExitDoor(CPed *ped, CVehicle *veh, uint32 wantedDoorNode, uint32 &optedDoorNode)
+{
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+	if (wantedDoorNode == 0) {
+		optedDoorNode = ChooseExitDoor(ped, veh);
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -589,11 +657,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 	if (IsAlreadyLeavingCar(this))
 		return;
 
-	m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-	m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-	if (wantedDoorNode == 0) {
-		optedDoorNode = ChooseExitDoor(this, veh);
-	}
+	StopAndChooseExitDoor(this, veh, wantedDoorNode, optedDoorNode);
 	bool someoneExitsFromOurExitDoor = false;
 	bool someoneEntersFromOurExitDoor = false;
 	switch (optedDoorNode) {
@@ -693,11 +757,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		ReplaceWeaponWhenExitingVehicle();
 		bUsesCollision = false;
 		m_pSeekTarget = veh;
-		m_pSeekTarget->RegisterReference((CEntity**) &m_pSeekTarget);
-		m_vehDoor = optedDoorNode;
-		SetPedState(PED_EXIT_CAR);
-		if (IsPlayingPartialAnim(this))
-			m_pVehicleAnim->blendDelta = -1000.0f;
+		StartExitingCar(this, optedDoorNode);
 		SetMoveState(PEDMOVE_NONE);
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
 		RemoveInCarAnims();
@@ -767,6 +827,21 @@ CPed::ExitCar(void)
 	}
 }
 
+static void
+StopRightAndDrivebyAnims(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
+	StopAnim(animAssoc);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
+	StopAnim(animAssoc);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
+	StopAnim(animAssoc);
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
+	StopAnim(animAssoc);
+}
+
 void
 CPed::RemoveInCarAnims(void)
 {
@@ -777,30 +852,15 @@ CPed::RemoveInCarAnims(void)
 
 	if (m_pMyVehicle && m_pMyVehicle->bLowVehicle) {
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_LEFT_LO);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopAnim(animAssoc);
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_RIGHT_LO);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopAnim(animAssoc);
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopAnim(animAssoc);
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopAnim(animAssoc);
 	} else {
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_LEFT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVE_RIGHT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopRightAndDrivebyAnims(this);
 	}
 
 #ifdef VC_PED_PORTS
@@ -810,8 +870,7 @@ CPed::RemoveInCarAnims(void)
 #endif
 
 	animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_LOOKBEHIND);
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 }
 
 static bool

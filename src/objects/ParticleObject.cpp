@@ -128,6 +128,21 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 	return AddObject(type, pos, target, size, 0, color, remove);
 }
 
+static void
+SetLifeTime(uint32 lifeTime, uint8 remove, CParticleObject *pobj)
+{
+	pobj->m_nFrameCounter    = 0;
+
+	pobj->m_bRemove          = remove;
+
+	pobj->m_pParticle        = NULL;
+
+	if ( lifeTime != 0 )
+		pobj->m_nRemoveTimer = CTimer::GetTimeInMilliseconds() + lifeTime;
+	else
+		pobj->m_nRemoveTimer = 0;
+}
+
 CParticleObject *
 CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
 {
@@ -152,16 +167,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &targe
 	pobj->m_nNumEffectCycles = 1;
 	pobj->m_nSkipFrames      = 1;
 	pobj->m_nCreationChance  = 0;
-	pobj->m_nFrameCounter    = 0;
-	
-	pobj->m_bRemove          = remove;
-	
-	pobj->m_pParticle        = NULL;
-	
-	if ( lifeTime != 0 )
-		pobj->m_nRemoveTimer = CTimer::GetTimeInMilliseconds() + lifeTime;
-	else
-		pobj->m_nRemoveTimer = 0;
+	SetLifeTime(lifeTime, remove, pobj);
 	
 	if ( color.alpha != 0 )
 		pobj->m_Color = color;
@@ -414,11 +420,11 @@ CParticleObject::RemoveObject(void)
 	}
 }
 
-void
-CParticleObject::UpdateAll(void)
+static void
+UpdateAllClose()
 {
 	{
-		CParticleObject *pobj = pCloseListHead;
+		CParticleObject *pobj = CParticleObject::pCloseListHead;
 		CParticleObject *nextpobj;
 		if ( pobj != NULL )
 		{
@@ -431,6 +437,12 @@ CParticleObject::UpdateAll(void)
 			while ( nextpobj != NULL );
 		}
 	}
+}
+
+void
+CParticleObject::UpdateAll(void)
+{
+	UpdateAllClose();
 
 	{
 		int32 frame = CTimer::GetFrameCounter() & 31;
@@ -584,6 +596,89 @@ EmitSplashesAround(CParticleObject *pobj)
 	}
 }
 
+static bool
+IsParticleCreated(int8 creationChance, int32 randVal)
+{
+	return creationChance == 0
+		|| randVal == 0 && creationChance < 0
+		|| randVal != 0 && creationChance > 0;
+}
+
+static void
+FreeWhenTimeIsUp(CParticleObject *self)
+{
+	if ( self->m_nRemoveTimer != 0 && self->m_nRemoveTimer < CTimer::GetTimeInMilliseconds() )
+	{
+		CParticleObject::MoveToList(&CParticleObject::pCloseListHead, &CParticleObject::pUnusedListHead, self);
+		self->m_nState = POBJECTSTATE_FREE;
+
+		if ( self->m_Type == POBJECT_FIRE_HYDRANT )
+			CAudioHydrant::Remove(self);
+	}
+}
+
+static void
+AddParticleWithRandomVelocity(CParticleObject *self, CVector &vel)
+{
+	if ( vel.x != 0.0f )
+		vel.x += CGeneral::GetRandomNumberInRange(-self->m_fRandVal, self->m_fRandVal);
+
+	if ( vel.y != 0.0f )
+		vel.y += CGeneral::GetRandomNumberInRange(-self->m_fRandVal, self->m_fRandVal);
+
+	if ( vel.z != 0.0f )
+		vel.z += CGeneral::GetRandomNumberInRange(-self->m_fRandVal, self->m_fRandVal);
+
+	CParticle::AddParticle(self->m_ParticleType, self->GetPosition(), vel, NULL,
+		self->m_fSize, self->m_Color);
+}
+
+static void
+AddFlameAndSmoke(const CVector &pos, const CVector &vel, float size, const CVector &flamevel)
+{
+	float flamesize = 0.8f*size;
+
+	CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, flamesize);
+
+
+	for ( int32 i = 0; i < 4; i++ )
+	{
+		CVector smokepos = pos;
+	
+		smokepos.x += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
+		smokepos.y += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
+		smokepos.z += CGeneral::GetRandomNumberInRange(0.625f* size, 3.5f  *size);
+	
+		CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, smokepos, vel);
+	}
+}
+
+static void
+EmitBigFire(CParticleObject *pobj)
+{
+	CVector pos = pobj->GetPosition();
+	CVector vel = pobj->m_vecTarget;
+	float size  = pobj->m_fSize;
+	
+	
+	float s = 0.7f*size;
+	
+	CVector flamevel;
+	
+	flamevel.x = vel.x;
+	flamevel.y = vel.y;
+	flamevel.z = CGeneral::GetRandomNumberInRange(0.0125f*s, 0.1f*s);
+	
+	AddFlameAndSmoke(pos, vel, size, flamevel);
+}
+
+static void
+PickRandomValue(CParticleObject *self, int32 &randVal)
+{
+	if ( self->m_nCreationChance != 0 )
+		randVal = CGeneral::GetRandomNumber() % self->m_nCreationChance;
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -601,12 +696,9 @@ void CParticleObject::UpdateClose(void)
 		this->m_nFrameCounter = 0;
 		
 		int32 randVal;
-		if ( this->m_nCreationChance != 0 )
-			randVal = CGeneral::GetRandomNumber() % this->m_nCreationChance;
+		PickRandomValue(this, randVal);
 		
-		if (   this->m_nCreationChance == 0
-			|| randVal == 0 && this->m_nCreationChance < 0
-			|| randVal != 0 && this->m_nCreationChance > 0)
+		if (   IsParticleCreated(this->m_nCreationChance, randVal))
 		{
 			switch ( this->m_Type )
 			{
@@ -638,35 +730,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_BIG_FIRE:
 				{
-					CVector pos = this->GetPosition();
-					CVector vel = this->m_vecTarget;
-					float size  = this->m_fSize;
-					
-					
-					float s = 0.7f*size;
-					
-					CVector flamevel;
-					
-					flamevel.x = vel.x;
-					flamevel.y = vel.y;
-					flamevel.z = CGeneral::GetRandomNumberInRange(0.0125f*s, 0.1f*s);
-					
-					float flamesize = 0.8f*size;
-					
-					CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, flamesize);
-					
-					
-					for ( int32 i = 0; i < 4; i++ )
-					{
-						CVector smokepos = pos;
-						
-						smokepos.x += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
-						smokepos.y += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
-						smokepos.z += CGeneral::GetRandomNumberInRange(0.625f* size, 3.5f  *size);
-						
-						CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, smokepos, vel);
-					}
-
+					EmitBigFire(this);
 					break;
 				}
 				
@@ -1085,17 +1149,7 @@ void CParticleObject::UpdateClose(void)
 						{
 							CVector vel = this->m_vecTarget;
 							
-							if ( vel.x != 0.0f )
-								vel.x += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-							
-							if ( vel.y != 0.0f )
-								vel.y += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-							
-							if ( vel.z != 0.0f )
-								vel.z += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
-							
-							CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), vel, NULL,
-								this->m_fSize, this->m_Color);
+							AddParticleWithRandomVelocity(this, vel);
 						}
 					}
 					else
@@ -1113,14 +1167,7 @@ void CParticleObject::UpdateClose(void)
 		}
 	}
 	
-	if ( this->m_nRemoveTimer != 0 && this->m_nRemoveTimer < CTimer::GetTimeInMilliseconds() )
-	{
-		MoveToList(&pCloseListHead, &pUnusedListHead, this);
-		this->m_nState = POBJECTSTATE_FREE;
-
-		if ( this->m_Type == POBJECT_FIRE_HYDRANT )
-			CAudioHydrant::Remove(this);
-	}
+	FreeWhenTimeIsUp(this);
 }
 
 void
@@ -1358,6 +1405,18 @@ CParticleObject::RemoveAllParticleObjects(void)
 	}
 }
 
+static void
+UnlinkFromMiddleOfList(CParticleObject *obj)
+{
+	if ( obj->m_pNext == NULL )
+		obj->m_pPrev->m_pNext = NULL;
+	else
+	{
+		obj->m_pNext->m_pPrev = obj->m_pPrev;
+		obj->m_pPrev->m_pNext = obj->m_pNext;
+	}
+}
+
 void
 CParticleObject::MoveToList(CParticleObject **from, CParticleObject **to, CParticleObject *obj)
 {
@@ -1373,13 +1432,7 @@ CParticleObject::MoveToList(CParticleObject **from, CParticleObject **to, CParti
 	}
 	else
 	{
-		if ( obj->m_pNext == NULL )
-			obj->m_pPrev->m_pNext = NULL;
-		else
-		{
-			obj->m_pNext->m_pPrev = obj->m_pPrev;
-			obj->m_pPrev->m_pNext = obj->m_pNext;
-		}
+		UnlinkFromMiddleOfList(obj);
 	}
 	
 	obj->m_pNext = *to;

@@ -140,6 +140,42 @@ SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 	}
 }
 
+static void
+SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
+{
+	if (veh->GetUp().z <= -0.8f)
+		vehIsUpsideDown = true;
+
+	if (ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR) {
+		SetRotationAtRightDoor(ped, veh, vehIsUpsideDown);
+	} else if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
+		SetRotationAtLeftDoor(ped, veh, vehIsUpsideDown);
+	} else {
+		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
+
+		if (vehIsUpsideDown) {
+			ped->m_fRotationDest = veh->GetForward().Heading();
+		} else if (veh->bIsBus) {
+			ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
+		} else {
+			ped->m_fRotationDest = veh->GetForward().Heading();
+		}
+	}
+}
+
+static void
+TurnTowardsCar(CPed *ped, bool stillGettingInOut, CVehicle *veh, CVector &neededPos)
+{
+	if (CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer)
+		stillGettingInOut = veh->m_vehType != VEHICLE_TYPE_BOAT || ped->bOnBoat;
+
+	if (!stillGettingInOut) {
+		ped->m_fRotationCur = ped->m_fRotationDest;
+	} else {
+		TurnGraduallyToDest(ped, neededPos);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -166,24 +202,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	CVehicle *veh = m_pMyVehicle;
 
 	// Not quite right, IsUpsideDown func. checks for <= -0.9f.
-	if (veh->GetUp().z <= -0.8f)
-		vehIsUpsideDown = true;
-
-	if (m_vehDoor == CAR_DOOR_RF || m_vehDoor == CAR_DOOR_RR) {
-		SetRotationAtRightDoor(this, veh, vehIsUpsideDown);
-	} else if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR) {
-		SetRotationAtLeftDoor(this, veh, vehIsUpsideDown);
-	} else {
-		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
-
-		if (vehIsUpsideDown) {
-			m_fRotationDest = veh->GetForward().Heading();
-		} else if (veh->bIsBus) {
-			m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
-		} else {
-			m_fRotationDest = veh->GetForward().Heading();
-		}
-	}
+	SetRotationAtDoor(this, vehIsUpsideDown, veh);
 
 	if (!bInVehicle)
 		seatPosMult = 1.0f;
@@ -329,14 +348,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		}
 	}
 
-	if (CTimer::GetTimeInMilliseconds() < m_nPedStateTimer)
-		stillGettingInOut = veh->m_vehType != VEHICLE_TYPE_BOAT || bOnBoat;
-
-	if (!stillGettingInOut) {
-		m_fRotationCur = m_fRotationDest;
-	} else {
-		TurnGraduallyToDest(this, neededPos);
-	}
+	TurnTowardsCar(this, stillGettingInOut, veh, neededPos);
 
 	if (seatPosMult > 0.2f || vehIsUpsideDown) {
 		SetPosition(neededPos);
@@ -386,14 +398,26 @@ IsPassengerToBeLeftAlone(CPed *ped, CVehicle *veh, CPed *rfPassenger)
 		veh->VehicleCreatedBy == MISSION_VEHICLE && ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER);
 }
 
+static bool
+IsPassengerAtDoor(CPed *ped, CVehicle *veh)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]
+		|| ped->m_vehDoor == CAR_DOOR_LR && veh->pPassengers[1]
+		|| ped->m_vehDoor == CAR_DOOR_RR && veh->pPassengers[2];
+}
+
+static bool
+CanUseLeftFrontInstead(CVehicle *veh, CVector *enterOffset)
+{
+	return (veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset);
+}
+
 void
 CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 {
 	CVector *enterOffset = nil;
 	if (m_vehDoor == CAR_DOOR_LF && veh->pDriver
-		|| m_vehDoor == CAR_DOOR_RF && veh->pPassengers[0]
-		|| m_vehDoor == CAR_DOOR_LR && veh->pPassengers[1]
-		|| m_vehDoor == CAR_DOOR_RR && veh->pPassengers[2])
+		|| IsPassengerAtDoor(this, veh))
 	{
 		enterOffset = &vecPedQuickDraggedOutCarAnimOffset;
 	}
@@ -418,7 +442,7 @@ CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 			CPed *rfPassenger = veh->pPassengers[0];
 			if (IsPassengerToBeLeftAlone(this, veh, rfPassenger)
 					&& veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)
-				|| (veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) && veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, enterOffset)) {
+				|| CanUseLeftFrontInstead(veh, enterOffset)) {
 
 				m_vehDoor = CAR_DOOR_LF;
 				posToOpen = lfPos;
@@ -645,10 +669,16 @@ CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatP
 	return vehDoorPos - vehDoorOffset;
 }
 
+static bool
+CannotSeekBoat(CPed *ped, CVehicle *boat)
+{
+	return ped->m_nPedState == PED_SEEK_IN_BOAT || boat->pDriver;
+}
+
 void
 CPed::SetSeekBoatPosition(CVehicle *boat)
 {
-	if (m_nPedState == PED_SEEK_IN_BOAT || boat->pDriver
+	if (CannotSeekBoat(this, boat)
 #if defined VC_PED_PORTS || defined FIX_BUGS
 		|| !IsPedInControl()
 #endif

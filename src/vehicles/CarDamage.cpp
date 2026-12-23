@@ -206,6 +206,56 @@ DamageWing(CAutomobile *car, const CDamagedWing &piece, float impulse, float imp
 	return false;
 }
 
+static void
+ReactToHitByPlayer(CAutomobile *car, float impulse)
+{
+	if(IsPoliceCarRammedByPlayer(car))
+		FindPlayerPed()->SetWantedLevelNoDrop(1);
+
+	if(IsPlayerHitHard(car, impulse)){
+		uint8 freq = Min(0.4f*impulse*2000.0f/car->m_fMass + 100.0f, 250.0f);
+		CPad::GetPad(0)->StartShake(40000/freq, freq);
+	}
+}
+
+static void
+LoseHealthInCollision(CAutomobile *car, float impulse, float damageMultiplier)
+{
+	float damage = (impulse-25.0f)*car->pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
+
+	if(IsSecuricarHitByPlayer(car))
+		damage *= 7.0f;
+
+	ReduceHealthByCollision(car, damage);
+}
+
+static void
+DamageFrontBumper(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+{
+	if(car->Damage.ApplyDamage(COMPONENT_BUMPER_FRONT, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		car->SetBumperDamage(CAR_BUMP_FRONT, VEHBUMPER_FRONT);
+		doubleMoney = true;
+	}
+}
+
+static void
+DamageBonnet(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+{
+	if(car->Damage.ApplyDamage(COMPONENT_DOOR_BONNET, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		car->SetDoorDamage(CAR_BONNET, DOOR_BONNET);
+		doubleMoney = true;
+	}
+}
+
+static void
+DamageRearBumper(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+{
+	if(car->Damage.ApplyDamage(COMPONENT_BUMPER_REAR, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		car->SetBumperDamage(CAR_BUMP_REAR, VEHBUMPER_REAR);
+		doubleMoney = true;
+	}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -232,13 +282,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 	}
 
 	if(IsDamagedByImpulse(this, impulse)){
-		if(IsPoliceCarRammedByPlayer(this))
-			FindPlayerPed()->SetWantedLevelNoDrop(1);
-
-		if(IsPlayerHitHard(this, impulse)){
-			uint8 freq = Min(0.4f*impulse*2000.0f/m_fMass + 100.0f, 250.0f);
-			CPad::GetPad(0)->StartShake(40000/freq, freq);
-		}
+		ReactToHitByPlayer(this, impulse);
 
 		if(bOnlyDamagedByPlayer){
 			if(IsNotHitByPlayer(this))
@@ -264,29 +308,20 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			case CAR_PIECE_BUMP_FRONT:
 				GetComponentWorldPosition(CAR_BUMP_FRONT, pos);
 				dmgDrawCarCollidingParticles(pos, impulse);
-				if(Damage.ApplyDamage(COMPONENT_BUMPER_FRONT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-					SetBumperDamage(CAR_BUMP_FRONT, VEHBUMPER_FRONT);
-					doubleMoney = true;
-				}
+				DamageFrontBumper(this, impulse, impulseMult, doubleMoney);
 				if(IsBonnetExposed(this)){
 			case CAR_PIECE_BONNET:
 					GetComponentWorldPosition(CAR_BONNET, pos);
 					dmgDrawCarCollidingParticles(pos, impulse);
 					if(GetModelIndex() != MI_DODO)
-					if(Damage.ApplyDamage(COMPONENT_DOOR_BONNET, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-						SetDoorDamage(CAR_BONNET, DOOR_BONNET);
-						doubleMoney = true;
-					}
+					DamageBonnet(this, impulse, impulseMult, doubleMoney);
 				}
 				break;
 
 			case CAR_PIECE_BUMP_REAR:
 				GetComponentWorldPosition(CAR_BUMP_REAR, pos);
 				dmgDrawCarCollidingParticles(pos, impulse);
-				if(Damage.ApplyDamage(COMPONENT_BUMPER_REAR, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-					SetBumperDamage(CAR_BUMP_REAR, VEHBUMPER_REAR);
-					doubleMoney = true;
-				}
+				DamageRearBumper(this, impulse, impulseMult, doubleMoney);
 				if(IsBootExposed(this)){
 			case CAR_PIECE_BOOT:
 					GetComponentWorldPosition(CAR_BOOT, pos);
@@ -381,12 +416,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			}
 		}
 
-		float damage = (impulse-25.0f)*pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
-
-		if(IsSecuricarHitByPlayer(this))
-			damage *= 7.0f;
-
-		ReduceHealthByCollision(this, damage);
+		LoseHealthInCollision(this, impulse, damageMultiplier);
 
 		// play sound if a light broke
 		PlaySoundIfLightBroke(this, oldLightStatus);
@@ -457,6 +487,31 @@ IsSeenFromInside(CAutomobile *car)
 	return car == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson();
 }
 
+static void
+AddLightSteam(float fwdSpeed, CVector &direction, const CVector &damagePos)
+{
+	if(fwdSpeed < 90.0f){
+		direction.z += 0.05f;
+		CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.1f);
+	}
+}
+
+static void
+AddSteamAndSmoke(float fwdSpeed, const CVector &direction, const CVector &damagePos)
+{
+	if(fwdSpeed < 90.0f){
+		CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
+		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, damagePos, 0.3f*direction, nil, 0.0f);
+	}
+}
+
+static void
+AddEngineSteam(float fwdSpeed, const CVector &direction, const CVector &damagePos)
+{
+	if(fwdSpeed < 90.0f)
+		CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
+}
+
 void
 CAutomobile::AddDamagedVehicleParticles(void)
 {
@@ -480,18 +535,11 @@ CAutomobile::AddDamagedVehicleParticles(void)
 	damagePos.z += 0.15f;
 
 	if(engineStatus < ENGINE_STATUS_STEAM2){
-		if(fwdSpeed < 90.0f){
-			direction.z += 0.05f;
-			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.1f);
-		}
+		AddLightSteam(fwdSpeed, direction, damagePos);
 	}else if(engineStatus < ENGINE_STATUS_SMOKE){
-		if(fwdSpeed < 90.0f)
-			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
+		AddEngineSteam(fwdSpeed, direction, damagePos);
 	}else if(engineStatus < ENGINE_STATUS_ON_FIRE){
-		if(fwdSpeed < 90.0f){
-			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
-			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE, damagePos, 0.3f*direction, nil, 0.0f);
-		}
+		AddSteamAndSmoke(fwdSpeed, direction, damagePos);
 	}else if(m_fHealth > 250.0f){
 		if(fwdSpeed < 90.0f)
 			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, 0.2f*direction, nil, 0.0f);
@@ -650,6 +698,33 @@ CAutomobile::Fix(void)
 	}
 }
 
+static void
+SetupFrontWingDamage(CAutomobile *car)
+{
+	if(car->m_aCarNodes[CAR_WING_LF])
+		car->SetPanelDamage(CAR_WING_LF, VEHPANEL_FRONT_LEFT);
+	if(car->m_aCarNodes[CAR_WING_RF])
+		car->SetPanelDamage(CAR_WING_RF, VEHPANEL_FRONT_RIGHT);
+}
+
+static void
+SetupRearWingDamage(CAutomobile *car)
+{
+	if(car->m_aCarNodes[CAR_WING_LR])
+		car->SetPanelDamage(CAR_WING_LR, VEHPANEL_REAR_LEFT);
+	if(car->m_aCarNodes[CAR_WING_RR])
+		car->SetPanelDamage(CAR_WING_RR, VEHPANEL_REAR_RIGHT);
+}
+
+static void
+SetupFrontDoorDamage(CAutomobile *car)
+{
+	if(car->m_aCarNodes[CAR_DOOR_LF])
+		car->SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT);
+	if(car->m_aCarNodes[CAR_DOOR_RF])
+		car->SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
+}
+
 void
 CAutomobile::SetupDamageAfterLoad(void)
 {
@@ -661,22 +736,13 @@ CAutomobile::SetupDamageAfterLoad(void)
 		SetBumperDamage(CAR_BUMP_REAR, VEHBUMPER_REAR);
 	if(m_aCarNodes[CAR_BOOT])
 		SetDoorDamage(CAR_BOOT, DOOR_BOOT);
-	if(m_aCarNodes[CAR_DOOR_LF])
-		SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT);
-	if(m_aCarNodes[CAR_DOOR_RF])
-		SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
+	SetupFrontDoorDamage(this);
 	if(m_aCarNodes[CAR_DOOR_LR])
 		SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT);
 	if(m_aCarNodes[CAR_DOOR_RR])
 		SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT);
-	if(m_aCarNodes[CAR_WING_LF])
-		SetPanelDamage(CAR_WING_LF, VEHPANEL_FRONT_LEFT);
-	if(m_aCarNodes[CAR_WING_RF])
-		SetPanelDamage(CAR_WING_RF, VEHPANEL_FRONT_RIGHT);
-	if(m_aCarNodes[CAR_WING_LR])
-		SetPanelDamage(CAR_WING_LR, VEHPANEL_REAR_LEFT);
-	if(m_aCarNodes[CAR_WING_RR])
-		SetPanelDamage(CAR_WING_RR, VEHPANEL_REAR_RIGHT);
+	SetupFrontWingDamage(this);
+	SetupRearWingDamage(this);
 }
 
 RwObject*

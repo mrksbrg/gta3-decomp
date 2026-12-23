@@ -577,7 +577,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         commits = guard.git("rev-list", "--reverse", "--no-merges", *(spec + ["--", "src"])).split()  # master's are merged already
         print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))))
         if commits:
-            lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits)
+            lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits, refused=set())
     for b in [b for b in lanes if any(o != b and lanes[o]["tip"] != lanes[b]["tip"] and guard.git(
             "merge-base", "--is-ancestor", lanes[b]["tip"], lanes[o]["tip"]) is not None for o in lanes)]:
         print("%s is part of another branch" % b)
@@ -592,7 +592,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
                 note(l["lane"], c, one_line(c).split(" ", 1)[1], "text and compiled code", "refused: " + why)
             if not texts_only:
                 announce(l["lane"], "FAILED: undo %s, %s" % (c, why))
-            l["refused"] = True
+            l["refused"].add(c)
             bad.append(c)
     if texts_only:
         return 1 if bad else 0
@@ -600,9 +600,11 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
 
     def start():
         main = guard.git("rev-parse", "--verify", "--quiet", MAIN)
+        if os.path.exists(os.path.join(worktree, ".git")):  # a search leaves the newest harness there; the folder is the tool's own
+            subprocess.run(["git", "reset", "--hard", "--quiet"], cwd=worktree, check=True)
         prepare_worktree(worktree, (main or guard.git("rev-parse", shared)).strip())
         if main and merge_in(worktree, guard.git("rev-parse", shared).strip()):
-            raise RuntimeError("%s and %s conflict in game code: merge them first" % (MAIN, shared))
+            raise RuntimeError("%s and %s do not merge: a conflict in game code, or files left in %s" % (MAIN, shared, worktree))
 
     def play(runs, changes):
         ok, errors, _ = machine.build(worktree, regenerate=True)
@@ -673,7 +675,10 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
                 subprocess.run(["git", "checkout", "--quiet", shared, "--"] + words, cwd=worktree, check=True)
             return play(runs, [c])[0] in ("PASS", "UNPROTECTED")
         fresh = not_passed(l["commits"], l["tip"], shared)
-        c = bisect(fresh or l["commits"], good)
+        suspects = [x for x in l["commits"] if x in l["refused"]]  # their compiled code differs: look there first
+        c = bisect(suspects, good) if suspects and not good(suspects[-1]) else None
+        if not c or not good(guard.git("rev-parse", c + "^").strip()):
+            c = bisect(fresh or l["commits"], good)
         print("%s %s, first bad commit: %s\n    git revert --no-edit %s" % (v, b, one_line(c), c))
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "%s, first bad %s" % (v, c[:10]))
         note(l["lane"], c, one_line(c).split(" ", 1)[1], "replay", "failed")

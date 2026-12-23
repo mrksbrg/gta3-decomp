@@ -117,6 +117,35 @@ CPlane::DeleteRwObject(void)
 	CEntity::DeleteRwObject();
 }
 
+static void
+DestroyCesna(CPlane *plane)
+{
+	if(plane->m_bIsDrugRunCesna){
+		CesnaMissionStatus = CESNA_STATUS_DESTROYED;
+		pDrugRunCesna = nil;
+	}
+	if(plane->m_bIsDropOffCesna){
+		DropOffCesnaMissionStatus = CESNA_STATUS_DESTROYED;
+		pDropOffCesna = nil;
+	}
+	plane->FlagToDestroyWhenNextProcessed();
+}
+
+static void
+SwitchToLODModel(CPlane *plane, CVehicleModelInfo *mi)
+{
+	if(plane->m_rwObject && RwObjectGetType(plane->m_rwObject) == rpCLUMP){
+		plane->DeleteRwObject();
+		if(mi->m_planeLodId != -1){
+			PUSH_MEMID(MEMID_WORLD);
+			plane->m_rwObject = CModelInfo::GetModelInfo(mi->m_planeLodId)->CreateInstance();
+			POP_MEMID();
+			if(plane->m_rwObject)
+				plane->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)plane->m_rwObject)));
+		}
+	}
+}
+
 // There's a LOT of copy and paste in here. Maybe this could be refactored somehow
 void
 CPlane::ProcessControl(void)
@@ -233,15 +262,7 @@ CPlane::ProcessControl(void)
 				TheCamera.Fade(0.0f, FADE_OUT);
 				TheCamera.ProcessFade();
 				TheCamera.Fade(1.0f, FADE_IN);
-				if(m_bIsDrugRunCesna){
-					CesnaMissionStatus = CESNA_STATUS_DESTROYED;
-					pDrugRunCesna = nil;
-				}
-				if(m_bIsDropOffCesna){
-					DropOffCesnaMissionStatus = CESNA_STATUS_DESTROYED;
-					pDropOffCesna = nil;
-				}
-				FlagToDestroyWhenNextProcessed();
+				DestroyCesna(this);
 			}
 		}
 	}
@@ -549,16 +570,7 @@ CPlane::ProcessControl(void)
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 	if(m_isFarAway){
 		// Switch to LOD model
-		if(m_rwObject && RwObjectGetType(m_rwObject) == rpCLUMP){
-			DeleteRwObject();
-			if(mi->m_planeLodId != -1){
-				PUSH_MEMID(MEMID_WORLD);
-				m_rwObject = CModelInfo::GetModelInfo(mi->m_planeLodId)->CreateInstance();
-				POP_MEMID();
-				if(m_rwObject)
-					GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)m_rwObject)));
-			}
-		}
+		SwitchToLODModel(this, mi);
 	}else if(CStreaming::HasModelLoaded(GetModelIndex())){
 		if(m_rwObject && RwObjectGetType(m_rwObject) == rpATOMIC){
 			// Get rid of LOD model
@@ -705,6 +717,60 @@ PlanFlight()
 	TotalDurationOfFlightPath = time;
 }
 
+static void
+SpawnPlanes(int32 model)
+{
+	int i;
+
+	for(i = 0; i < 3; i++){
+		CPlane *plane = new CPlane(model, PERMANENT_VEHICLE);
+		plane->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
+		plane->SetStatus(STATUS_ABANDONED);
+		plane->bIsLocked = true;
+		plane->m_nPlaneId = i;
+		plane->m_nCurPathNode = 0;
+		CWorld::Add(plane);
+	}
+}
+
+static void
+LoadOtherFlightPaths()
+{
+	if(pPath2Nodes == nil){
+		pPath2Nodes = CPlane::LoadPath("data\\paths\\flight2.dat", NumPath2Nodes, TotalLengthOfFlightPath2, true);
+		TotalDurationOfFlightPath2 = TotalLengthOfFlightPath2/CRUISE_SPEED;
+	}
+
+	// Mission Cesna
+	if(pPath3Nodes == nil){
+		pPath3Nodes = CPlane::LoadPath("data\\paths\\flight3.dat", NumPath3Nodes, TotalLengthOfFlightPath3, false);
+		TotalDurationOfFlightPath3 = TotalLengthOfFlightPath3/CRUISE_SPEED;
+	}
+
+	// Mission Cesna
+	if(pPath4Nodes == nil){
+		pPath4Nodes = CPlane::LoadPath("data\\paths\\flight4.dat", NumPath4Nodes, TotalLengthOfFlightPath4, false);
+		TotalDurationOfFlightPath4 = TotalLengthOfFlightPath4/CRUISE_SPEED;
+	}
+}
+
+static void
+FindLandingAndTakeOffPoints()
+{
+	int i;
+
+	LandingPoint = -1.0f;
+	TakeOffPoint = -1.0f;
+	bool lastOnGround = pPathNodes[NumPathNodes-1].bOnGround;
+	for(i = 0; i < NumPathNodes; i++){
+		if(pPathNodes[i].bOnGround && !lastOnGround)
+			LandingPoint = pPathNodes[i].t;
+		else if(!pPathNodes[i].bOnGround && lastOnGround)
+			TakeOffPoint = pPathNodes[i].t;
+		lastOnGround = pPathNodes[i].bOnGround;
+	}
+}
+
 void
 CPlane::InitPlanes(void)
 {
@@ -728,66 +794,26 @@ CPlane::InitPlanes(void)
 		}
 
 		// Find lading and takeoff points
-		LandingPoint = -1.0f;
-		TakeOffPoint = -1.0f;
-		bool lastOnGround = pPathNodes[NumPathNodes-1].bOnGround;
-		for(i = 0; i < NumPathNodes; i++){
-			if(pPathNodes[i].bOnGround && !lastOnGround)
-				LandingPoint = pPathNodes[i].t;
-			else if(!pPathNodes[i].bOnGround && lastOnGround)
-				TakeOffPoint = pPathNodes[i].t;
-			lastOnGround = pPathNodes[i].bOnGround;
-		}
+		FindLandingAndTakeOffPoints();
 
 		// Animation
 		PlanFlight();
 	}
 
 	// Dodo
-	if(pPath2Nodes == nil){
-		pPath2Nodes = LoadPath("data\\paths\\flight2.dat", NumPath2Nodes, TotalLengthOfFlightPath2, true);
-		TotalDurationOfFlightPath2 = TotalLengthOfFlightPath2/CRUISE_SPEED;
-	}
-
-	// Mission Cesna
-	if(pPath3Nodes == nil){
-		pPath3Nodes = LoadPath("data\\paths\\flight3.dat", NumPath3Nodes, TotalLengthOfFlightPath3, false);
-		TotalDurationOfFlightPath3 = TotalLengthOfFlightPath3/CRUISE_SPEED;
-	}
-
-	// Mission Cesna
-	if(pPath4Nodes == nil){
-		pPath4Nodes = LoadPath("data\\paths\\flight4.dat", NumPath4Nodes, TotalLengthOfFlightPath4, false);
-		TotalDurationOfFlightPath4 = TotalLengthOfFlightPath4/CRUISE_SPEED;
-	}
+	LoadOtherFlightPaths();
 
 	CStreaming::LoadAllRequestedModels(false);
 	CStreaming::RequestModel(MI_AIRTRAIN, 0);
 	CStreaming::LoadAllRequestedModels(false);
 
-	for(i = 0; i < 3; i++){
-		CPlane *plane = new CPlane(MI_AIRTRAIN, PERMANENT_VEHICLE);
-		plane->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
-		plane->SetStatus(STATUS_ABANDONED);
-		plane->bIsLocked = true;
-		plane->m_nPlaneId = i;
-		plane->m_nCurPathNode = 0;
-		CWorld::Add(plane);
-	}
+	SpawnPlanes(MI_AIRTRAIN);
 
 
 	CStreaming::RequestModel(MI_DEADDODO, 0);
 	CStreaming::LoadAllRequestedModels(false);
 
-	for(i = 0; i < 3; i++){
-		CPlane *plane = new CPlane(MI_DEADDODO, PERMANENT_VEHICLE);
-		plane->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
-		plane->SetStatus(STATUS_ABANDONED);
-		plane->bIsLocked = true;
-		plane->m_nPlaneId = i;
-		plane->m_nCurPathNode = 0;
-		CWorld::Add(plane);
-	}
+	SpawnPlanes(MI_DEADDODO);
 }
 
 void
@@ -859,6 +885,18 @@ UpdateDropOffCesna(uint32 time)
 		DropOffCesnaMissionStatus = CESNA_STATUS_LANDED;
 }
 
+static void
+UpdateCesnas(uint32 time)
+{
+	if(CesnaMissionStatus == CESNA_STATUS_FLYING){
+		UpdateDrugRunCesna(time);
+	}
+
+	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
+		UpdateDropOffCesna(time);
+	}
+}
+
 void
 CPlane::UpdatePlanes(void)
 {
@@ -907,13 +945,13 @@ CPlane::UpdatePlanes(void)
 	PlanePath2Speed[1] = CRUISE_SPEED*t;
 	PlanePath2Speed[2] = CRUISE_SPEED*t;
 
-	if(CesnaMissionStatus == CESNA_STATUS_FLYING){
-		UpdateDrugRunCesna(time);
-	}
+	UpdateCesnas(time);
+}
 
-	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
-		UpdateDropOffCesna(time);
-	}
+static bool
+DoesRocketHitPlane(CVector *rocketPos, CPlane *plane)
+{
+	return !plane->m_bHasBeenHit && (*rocketPos - plane->GetPosition()).Magnitude() < 25.0f;
 }
 
 bool
@@ -930,7 +968,7 @@ CPlane::TestRocketCollision(CVector *rocketPos)
 #else
 		   plane->GetModelIndex() != MI_AIRTRAIN && plane->GetModelIndex() == MI_DEADDODO &&	// strange check
 #endif
-		   !plane->m_bHasBeenHit && (*rocketPos - plane->GetPosition()).Magnitude() < 25.0f){
+		   DoesRocketHitPlane(rocketPos, plane)){
 			plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
 			plane->m_bHasBeenHit = true;
 			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_DESTROYED_CESSNA,

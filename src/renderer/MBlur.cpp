@@ -291,18 +291,9 @@ CMBlur::MotionBlurRender(RwCamera *cam, uint32 red, uint32 green, uint32 blue, u
 #endif
 }
 
-void
-CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, RwRGBA color, int32 type, int32 bluralpha)
+static void
+ChooseBlurColor(int32 type, int &r, int &g, int &b, int &a)
 {
-	int r, g, b, a;
-
-	r = color.red;
-	g = color.green;
-	b = color.blue;
-	a = color.alpha;
-
-	DefinedState();
-
 	switch(type)
 	{
 	case MOTION_BLUR_SECURITY_CAM:
@@ -336,6 +327,21 @@ CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, RwRGBA color, int32 type,
 		a = 128;
 		break;
 	}
+}
+
+void
+CMBlur::OverlayRender(RwCamera *cam, RwRaster *raster, RwRGBA color, int32 type, int32 bluralpha)
+{
+	int r, g, b, a;
+
+	r = color.red;
+	g = color.green;
+	b = color.blue;
+	a = color.alpha;
+
+	DefinedState();
+
+	ChooseBlurColor(type, r, g, b, a);
 
 	if(!BlurOn){
 		r = Min(r*0.6f, 255.0f);

@@ -13,6 +13,26 @@ CPager::Init()
 	m_nNumDisplayLetters = 8;
 }
 
+static bool
+IsPagerHidden()
+{
+	return TheCamera.m_WideScreenOn || !CHud::m_Wants_To_Draw_Hud || CHud::m_BigMessage[0][0] || CHud::m_BigMessage[2][0];
+}
+
+static void
+AddToBriefs(PagerMessage &message)
+{
+	CMessages::AddToPreviousBriefArray(
+		message.m_pText,
+		message.m_nNumber[0],
+		message.m_nNumber[1],
+		message.m_nNumber[2],
+		message.m_nNumber[3],
+		message.m_nNumber[4],
+		message.m_nNumber[5],
+		0);
+}
+
 void
 CPager::Process()
 {
@@ -26,19 +46,11 @@ CPager::Process()
 		}
 		m_messages[i].m_pText = nil;
 		if (m_messages[0].m_pText != nil)
-			CMessages::AddToPreviousBriefArray(
-				m_messages[0].m_pText,
-				m_messages[0].m_nNumber[0],
-				m_messages[0].m_nNumber[1],
-				m_messages[0].m_nNumber[2],
-				m_messages[0].m_nNumber[3],
-				m_messages[0].m_nNumber[4],
-				m_messages[0].m_nNumber[5],
-				0);
+			AddToBriefs(m_messages[0]);
 	}
 	Display();
 	if (m_messages[0].m_pText != nil) {
-		if (TheCamera.m_WideScreenOn || !CHud::m_Wants_To_Draw_Hud || CHud::m_BigMessage[0][0] || CHud::m_BigMessage[2][0]) {
+		if (IsPagerHidden()) {
 			RestartCurrentMessage();
 		} else {
 			if (CTimer::GetTimeInMilliseconds() > m_messages[0].m_nTimeToChangePosition) {

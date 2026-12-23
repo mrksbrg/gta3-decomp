@@ -107,11 +107,33 @@ float CTimeCycle::m_fShadowDisplacementX[16];
 float CTimeCycle::m_fShadowDisplacementY[16];
 
 
+static int
+SkipCommentLines(int bi)
+{
+	while(work_buff[bi] == '/'){
+		while(work_buff[bi] != '\n')
+			bi++;
+		bi++;
+	}
+	return bi;
+}
+
+static void
+ReadNextLine(char *line, int &bi)
+{
+	int li = 0;
+	bi = SkipCommentLines(bi);
+	while(work_buff[bi] != '\n')
+		line[li++] = work_buff[bi++];
+	line[li] = '\0';
+	bi++;
+}
+
 void
 CTimeCycle::Initialise(void)
 {
 	int w, h;
-	int li, bi;
+	int bi;
 	char line[1040];
 
 	int ambR, ambG, ambB;
@@ -138,16 +160,7 @@ CTimeCycle::Initialise(void)
 	bi = 0;
 	for(w = 0; w < NUMWEATHERS; w++)
 		for(h = 0; h < NUMHOURS; h++){
-			li = 0;
-			while(work_buff[bi] == '/'){
-				while(work_buff[bi] != '\n')
-					bi++;
-				bi++;
-			}
-			while(work_buff[bi] != '\n')
-				line[li++] = work_buff[bi++];
-			line[li] = '\0';
-			bi++;
+			ReadNextLine(line, bi);
 
 			sscanf(line, "%d %d %d  %d %d %d  %d %d %d  %d %d %d "
 			             "%d %d %d  %d %d %d  %f %f %f %d %d %d %f %f %f "
@@ -211,6 +224,13 @@ CTimeCycle::Initialise(void)
 	m_FogReduction = 0;
 
 	debug("CTimeCycle ready\n");
+}
+
+static bool
+IsFogReduced(void)
+{
+	return TheCamera.GetForward().z < -0.9f ||
+		!CWeather::bScriptsForceRain && (CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CCutsceneMgr::IsRunning());
 }
 
 void
@@ -309,8 +329,7 @@ CTimeCycle::Update(void)
 		&m_fShadowSideX[m_CurrentStoredValue], &m_fShadowSideY[m_CurrentStoredValue],
 		&m_fShadowDisplacementX[m_CurrentStoredValue], &m_fShadowDisplacementY[m_CurrentStoredValue]);
 
-	if(TheCamera.GetForward().z < -0.9f ||
-	   !CWeather::bScriptsForceRain && (CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CCutsceneMgr::IsRunning()))
+	if(IsFogReduced())
 		m_FogReduction = Min(m_FogReduction+1, 64);
 	else
 		m_FogReduction = Max(m_FogReduction-1, 0);
