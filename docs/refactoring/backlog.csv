@@ -99,10 +99,10 @@ G097,src/rw/NodeName.cpp,mac,2,9.68,77,0.78
 G098,src/rw/TxdStore.cpp,mac,2,9.68,185,0.93
 G099,src/vehicles/Floater.cpp,lap2,2,9.68,185,0.95
 G100,src/core/templates.h,lap1,2,9.84,272,0.79
-G101,src/peds/PedAI.cpp,win,3,1.00,5412,0.52
+G101,src/peds/PedAI.cpp,lap2,3,1.00,5412,0.52
 G102,src/core/Camera.cpp,lap1,3,1.01,3732,0.58
 G103,src/core/Cam.cpp,lap1,3,1.08,5449,0.55
-G104,src/audio/AudioLogic.cpp,lap2,3,1.11,9032,0.44
+G104,src/audio/AudioLogic.cpp,mac,3,1.11,9032,0.44
 G105,src/weapons/Weapon.cpp,lap2,3,1.28,2415,0.39
 G106,src/skel/win/win.cpp,lap1,3,1.87,3495,0.34
 G107,src/core/ControllerConfig.cpp,lap1,3,2.20,2888,0.35
