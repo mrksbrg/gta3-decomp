@@ -574,3 +574,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CControllerConfigManager::AffectControllerStateOn_ButtonDown,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CControllerConfigManager::AffectControllerStateOn_ButtonDown,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCam::Process_FollowPed_Rotation,src/core/CamFree.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamFree.cpp: MovePedCamOutOfWalls is new; CCam::Process_FollowPed_Rotation differs
+2026-12-23,,E,CCam::Process_FollowPed_Rotation,src/core/CamFree.cpp,identical,19.44.35230,d06a7ceb3560,

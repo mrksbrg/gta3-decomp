@@ -235,6 +235,14 @@ MovePedCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
 	return entity;
 }
 
+static void
+MovePedCamToCollision(CCam *cam, float PedColDist, const CColPoint &colPoint)
+{
+	cam->Source = colPoint.point;
+	if(PedColDist < DEFAULT_NEAR + 0.3f)
+		RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -302,9 +310,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
 			}
 		}else{
-			Source = colPoint.point;
-			if(PedColDist < DEFAULT_NEAR + 0.3f)
-				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+			MovePedCamToCollision(this, PedColDist, colPoint);
 		}
 	}
 	entity = MovePedCamOutOfWalls(this, TargetCoors);
