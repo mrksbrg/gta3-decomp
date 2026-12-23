@@ -493,6 +493,14 @@ LowerVolumeWhileRetuning(uint8 &volume)
 		volume /= 4;
 }
 
+static void
+FollowCameraTarget()
+{
+	if (TheCamera.pTargetEntity != nil) {
+		SetSlowMotionVolume();
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -588,9 +596,7 @@ cMusicManager::ServiceGameMode()
 		if (m_nNextTrack < RADIO_OFF) {
 			ServiceTrackOrChangeChannel(this);
 			if (CTimer::GetIsSlowMotionActive()) {
-				if (TheCamera.pTargetEntity != nil) {
-					SetSlowMotionVolume();
-				}
+				FollowCameraTarget();
 			} else if (AudioManager.ShouldDuckMissionAudio()) {
 				SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
 				nFramesSinceCutsceneEnded = 0;
