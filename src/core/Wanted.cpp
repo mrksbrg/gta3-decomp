@@ -237,19 +237,26 @@ GetCrimeSensitivity(CWanted *wanted)
 	return sensitivity;
 }
 
-void
-CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare)
+static float
+GetChaosOfCrime(CWanted *wanted, bool policeDoesntCare)
 {
 	float sensitivity, chaos;
 	int wantedLevelDrop;
 
-	sensitivity = GetCrimeSensitivity(this);
+	sensitivity = GetCrimeSensitivity(wanted);
 
 	wantedLevelDrop = Min(CCullZones::GetWantedLevelDrop(), 100);
 
 	chaos = (1.0f - wantedLevelDrop/100.0f) * sensitivity;
 	if (policeDoesntCare)
 		chaos *= 0.333f;
+	return chaos;
+}
+
+void
+CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare)
+{
+	float chaos = GetChaosOfCrime(this, policeDoesntCare);
 	switch(type){
 	case CRIME_POSSESSION_GUN:
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
