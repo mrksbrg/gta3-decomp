@@ -19,21 +19,23 @@ CPlaceable::SetHeading(float angle)
 	GetMatrix().Translate(pos);
 }
 
-bool
-CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2)
+static void
+SortPair(float &low, float &high)
 {
 	float tmp;
 
-	if(x1 > x2){
-		tmp = x1;
-		x1 = x2;
-		x2 = tmp;
+	if(low > high){
+		tmp = low;
+		low = high;
+		high = tmp;
 	}
-	if(y1 > y2){
-		tmp = y1;
-		y1 = y2;
-		y2 = tmp;
-	}
+}
+
+bool
+CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2)
+{
+	SortPair(x1, x2);
+	SortPair(y1, y2);
 
 	return x1 <= GetPosition().x && GetPosition().x <= x2 &&
 	       y1 <= GetPosition().y && GetPosition().y <= y2;
