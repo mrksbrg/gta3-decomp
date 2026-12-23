@@ -782,6 +782,13 @@ CanStartSeekingTarget(CPed *ped, bool killPlayerInNoPoliceZone)
 		&& !ped->bStopAndShoot && !killPlayerInNoPoliceZone && !ped->bKindaStayInSamePlace;
 }
 
+static bool
+IsTooCloseForGun(CWeaponInfo *wepInfo, float wepRange, float distWithTargetSc)
+{
+	return distWithTargetSc < 2.5f && wepRange > 5.0f
+		&& wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1304,8 +1311,7 @@ CPed::ProcessObjective(void)
 					}
 				}
 
-				if (distWithTargetSc < 2.5f && wepRange > 5.0f
-					&& wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE) {
+				if (IsTooCloseForGun(wepInfo, wepRange, distWithTargetSc)) {
 
 					SetAttack(m_pedInObjective);
 					if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
