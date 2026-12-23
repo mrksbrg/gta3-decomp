@@ -499,3 +499,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,findMenu,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,cMusicManager::ServiceGameMode,src/audio/MusicManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/MusicManager.cpp: cMusicManager::ServiceGameMode differs
 2026-12-23,,P,cMusicManager::StopFrontEndTrack,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cMusicManager::PreloadCutSceneMusic,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,

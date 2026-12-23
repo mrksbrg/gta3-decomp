@@ -821,10 +821,16 @@ cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 	}
 }
 
+static bool
+CanPreloadCutSceneTrack(cMusicManager *manager, uint8 track)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && track < TOTAL_STREAMED_SOUNDS && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
+}
+
 void
 cMusicManager::PreloadCutSceneMusic(uint8 track)
 {
-	if (IsInitialised() && !m_bDisabled && track < TOTAL_STREAMED_SOUNDS && m_nMusicMode == MUSICMODE_CUTSCENE) {
+	if (CanPreloadCutSceneTrack(this, track)) {
 		AudioManager.ResetPoliceRadio();
 		while (SampleManager.IsStreamPlaying())
 			SampleManager.StopStreamedFile();
