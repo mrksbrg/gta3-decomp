@@ -325,6 +325,53 @@ const char *iniKeyboardButtons[] = {"ESC","F1","F2","F3","F4","F5","F6","F7","F8
 	"PADENTER", "SCROLL","PAUSE","BACKSP","TAB","CAPSLK","ENTER","LSHIFT","RSHIFT","SHIFT","LCTRL","RCTRL","LALT",
 	"RALT", "LWIN", "RWIN", "APPS", "NULL"};
 
+static void
+LoadBindingsOfAction(int32 i, char *value)
+{
+	for (char *binding = strtok(value,", "); binding != nil; binding = strtok(nil, ", ")) {
+		int contType = -1;
+		for (int32 k = 0; k < ARRAY_SIZE(iniControllerTypes); k++) {
+			int len = strlen(iniControllerTypes[k]);
+			if (strncmp(binding, iniControllerTypes[k], len) == 0) {
+				contType = k;
+				binding += len;
+				break;
+			}
+		}
+		if (contType == -1)
+			continue;
+
+		int contKey;
+		if (contType == JOYSTICK) {
+			char *temp;
+			contKey = strtol(binding, &temp, 0);
+
+		} else if (contType == KEYBOARD || contType == OPTIONAL_EXTRA) {
+			if (strlen(binding) == 1) {
+				contKey = binding[0];
+			} else if(strcmp(binding, "SPC") == 0) {
+				contKey = ' ';
+			} else {
+				for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
+					if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
+						contKey = 1000 + k;
+						break;
+					}
+				}
+			}
+		} else if (contType == MOUSE) {
+			for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
+				if(strcmp(binding, iniMouseButtons[k]) == 0) {
+					contKey = 1 + k;
+					break;
+				}
+			}
+		}
+		
+		ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)i, contKey, (eControllerType)contType);
+	}
+}
+
 void LoadINIControllerSettings()
 {
 #ifdef DETECT_JOYSTICK_MENU
@@ -374,48 +421,7 @@ void LoadINIControllerSettings()
 				ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)i, (eControllerType)j);
 			}
 
-			for (char *binding = strtok(value,", "); binding != nil; binding = strtok(nil, ", ")) {
-				int contType = -1;
-				for (int32 k = 0; k < ARRAY_SIZE(iniControllerTypes); k++) {
-					int len = strlen(iniControllerTypes[k]);
-					if (strncmp(binding, iniControllerTypes[k], len) == 0) {
-						contType = k;
-						binding += len;
-						break;
-					}
-				}
-				if (contType == -1)
-					continue;
-
-				int contKey;
-				if (contType == JOYSTICK) {
-					char *temp;
-					contKey = strtol(binding, &temp, 0);
-
-				} else if (contType == KEYBOARD || contType == OPTIONAL_EXTRA) {
-					if (strlen(binding) == 1) {
-						contKey = binding[0];
-					} else if(strcmp(binding, "SPC") == 0) {
-						contKey = ' ';
-					} else {
-						for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
-							if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
-								contKey = 1000 + k;
-								break;
-							}
-						}
-					}
-				} else if (contType == MOUSE) {
-					for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
-						if(strcmp(binding, iniMouseButtons[k]) == 0) {
-							contKey = 1 + k;
-							break;
-						}
-					}
-				}
-				
-				ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)i, contKey, (eControllerType)contType);
-			}
+			LoadBindingsOfAction(i, value);
 		}
 	}
 }
