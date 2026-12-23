@@ -554,19 +554,6 @@ StartRainStreak(int i)
 	Streaks[i].timer = CTimer::GetTimeInMilliseconds();
 }
 
-static int
-FindStreakIntensity(float secondsElapsed, int base_intensity)
-{
-	int intensity;
-	if (secondsElapsed < STREAK_INTEROLATION_TIME)
-		intensity = base_intensity * 0.5f * secondsElapsed / STREAK_INTEROLATION_TIME;
-	else if (secondsElapsed > (STREAK_LIFETIME - STREAK_INTEROLATION_TIME))
-		intensity = (STREAK_LIFETIME - secondsElapsed) * 0.5f * base_intensity / STREAK_INTEROLATION_TIME;
-	else
-		intensity = base_intensity * 0.5f;
-	return intensity;
-}
-
 void CWeather::RenderRainStreaks(void)
 {
 	if (CTimer::GetIsCodePaused())
@@ -583,7 +570,12 @@ void CWeather::RenderRainStreaks(void)
 				Streaks[i].timer = 0;
 			else{
 				int intensity;
-				intensity = FindStreakIntensity(secondsElapsed, base_intensity);
+				if (secondsElapsed < STREAK_INTEROLATION_TIME)
+					intensity = base_intensity * 0.5f * secondsElapsed / STREAK_INTEROLATION_TIME;
+				else if (secondsElapsed > (STREAK_LIFETIME - STREAK_INTEROLATION_TIME))
+					intensity = (STREAK_LIFETIME - secondsElapsed) * 0.5f * base_intensity / STREAK_INTEROLATION_TIME;
+				else
+					intensity = base_intensity * 0.5f;
 				CVector dir = Streaks[i].direction;
 				dir.Normalise();
 				CVector pos = Streaks[i].position + secondsElapsed * Streaks[i].direction;
