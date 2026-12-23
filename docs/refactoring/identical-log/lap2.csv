@@ -814,3 +814,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CTrain::ProcessControl,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CTrain::ProcessControl,src/vehicles/Train.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Train.cpp: PlaceOnTrack is new; CTrain::ProcessControl differs; CTrain::ProcessControl is gone
 2026-12-23,,E,CTrain::ReadAndInterpretTrackFile,src/vehicles/Train.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Train.cpp: CTrain::ReadAndInterpretTrackFile differs
+2026-12-23,,E,ALDeviceList::ALDeviceList,src/audio/oal/aldlist.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -53,6 +53,19 @@ ReadDistanceExtensions(ALDEVICEINFO &ALDeviceInfo)
 		ALDeviceInfo.Extensions |= ADEXT_EXT_EXPONENT_DISTANCE;
 }
 
+static void
+ReadVersionAndContextExtensions(ALDEVICEINFO &ALDeviceInfo, ALCdevice *device)
+{
+	alcGetIntegerv(device, ALC_MAJOR_VERSION, sizeof(int), &ALDeviceInfo.iMajorVersion);
+	alcGetIntegerv(device, ALC_MINOR_VERSION, sizeof(int), &ALDeviceInfo.iMinorVersion);
+
+	// Check for ALC Extensions
+	if (alcIsExtensionPresent(device, "ALC_EXT_CAPTURE") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_CAPTURE;
+	if (alcIsExtensionPresent(device, "ALC_EXT_EFX") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_EFX;
+}
+
 ALDeviceList::ALDeviceList()
 {
 	char *devices;
@@ -86,14 +99,7 @@ ALDeviceList::ALDeviceList()
 						ALDEVICEINFO &ALDeviceInfo = aDeviceInfo[nNumOfDevices++];
 						ALDeviceInfo.bSelected = true;
 						ALDeviceInfo.SetName(actualDeviceName);
-						alcGetIntegerv(device, ALC_MAJOR_VERSION, sizeof(int), &ALDeviceInfo.iMajorVersion);
-						alcGetIntegerv(device, ALC_MINOR_VERSION, sizeof(int), &ALDeviceInfo.iMinorVersion);
-
-						// Check for ALC Extensions
-						if (alcIsExtensionPresent(device, "ALC_EXT_CAPTURE") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_CAPTURE;
-						if (alcIsExtensionPresent(device, "ALC_EXT_EFX") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_EFX;
+						ReadVersionAndContextExtensions(ALDeviceInfo, device);
 
 						// Check for AL Extensions
 						ReadDistanceExtensions(ALDeviceInfo);
