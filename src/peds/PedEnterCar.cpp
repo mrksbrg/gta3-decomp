@@ -528,6 +528,14 @@ MakeDriverFleeOrFight(CPed *ped, CVehicle *veh, CPed *driver)
 	}
 }
 
+static bool
+ShouldLeaveBusAgain(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_COP
+		|| ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT
+		|| ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -605,9 +613,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 			driver->bBusJacked = true;
 			veh->bIsBeingCarJacked = false;
 			PedSetInCarCB(nil, ped);
-			if (ped->m_nPedType == PEDTYPE_COP
-				|| ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT
-				|| ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+			if (ShouldLeaveBusAgain(ped)) {
 				ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 			}
 			ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 400;
