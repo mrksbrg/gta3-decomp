@@ -414,13 +414,31 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 	return TRUE;
 }
 
+static float
+FindFixedWheelSkidValue(float gasPedalAudio, cTransmission *transmission, float velocityChange)
+{
+	float relativeVelChange = 0.0f;
+	float velChange;
+	float relativeVel;
+
+	relativeVel = gasPedalAudio;
+	if (relativeVel > 0.4f)
+		relativeVel = (gasPedalAudio - 0.4f) * (5.0f / 3.0f);
+
+	velChange = Abs(velocityChange);
+	if (velChange > 0.04f)
+		relativeVelChange = Min(1.0f, velChange / transmission->fMaxVelocity);
+	if (relativeVel > relativeVelChange)
+		relativeVelChange = relativeVel;
+
+	return relativeVelChange;
+}
+
 float
 cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
 {
 	float relativeVelChange = 0.0f;
 	float gasPedalAudio = automobile->m_fGasPedalAudio;
-	float velChange;
-	float relativeVel;
 
 	switch (automobile->m_aWheelState[wheel])
 	{
@@ -432,15 +450,7 @@ cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobil
 		relativeVelChange = Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
 		break;
 	case WHEEL_STATE_FIXED:
-		relativeVel = gasPedalAudio;
-		if (relativeVel > 0.4f)
-			relativeVel = (gasPedalAudio - 0.4f) * (5.0f / 3.0f);
-
-		velChange = Abs(velocityChange);
-		if (velChange > 0.04f)
-			relativeVelChange = Min(1.0f, velChange / transmission->fMaxVelocity);
-		if (relativeVel > relativeVelChange)
-			relativeVelChange = relativeVel;
+		relativeVelChange = FindFixedWheelSkidValue(gasPedalAudio, transmission, velocityChange);
 
 		break;
 	default:
