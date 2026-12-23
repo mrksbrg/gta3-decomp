@@ -95,6 +95,15 @@ def publish(tree, message):
     return False
 
 
+def prepare(tree):
+    """identical.py takes compiler and flags from a build of its own copy: made once."""
+    if os.path.exists(os.path.join(tree, machine.EXE)):
+        return
+    ok, errors, _ = machine.build(tree, regenerate=True)
+    if not ok:
+        raise RuntimeError("the build of the copy failed: %s" % errors[:3])
+
+
 LISTS = ("calls", "queue", "cam", "hangs")
 
 
@@ -126,6 +135,7 @@ def one_round(tree, mutation_repo):
     try:
         quiet = subprocess.run(night + ["--pause"]).returncode == 0
         say("the mutation run %s after %.0fs" % ("is quiet" if quiet else "is NOT quiet", time.time() - start))
+        prepare(tree)
         rc = subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), "combine"] + todo).returncode
     finally:
         subprocess.run(night + ["--resume"])
@@ -152,6 +162,7 @@ def main():
     tree = machine.REPO + "-rounds"
     if not os.path.exists(tree):
         git(machine.REPO, "worktree", "add", "--detach", tree, "origin/" + SHARED)
+    gate.copy_vendor(tree)
     while True:
         start = time.time()
         try:
