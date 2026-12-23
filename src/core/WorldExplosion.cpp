@@ -215,14 +215,20 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 	}
 }
 
+static bool
+HasRemoteBombOf(CEntity *pEntity, CAutomobile *pVehicle)
+{
+	return pVehicle && !pVehicle->m_vehType && pVehicle->m_bombType == CARBOMB_REMOTE &&
+		pVehicle->m_pBombRigger == pEntity;
+}
+
 void
 CWorld::UseDetonator(CEntity *pEntity)
 {
 	int32 i = CPools::GetVehiclePool()->GetSize();
 	while(--i >= 0) {
 		CAutomobile *pVehicle = (CAutomobile *)CPools::GetVehiclePool()->GetSlot(i);
-		if(pVehicle && !pVehicle->m_vehType && pVehicle->m_bombType == CARBOMB_REMOTE &&
-		   pVehicle->m_pBombRigger == pEntity) {
+		if(HasRemoteBombOf(pEntity, pVehicle)) {
 			pVehicle->m_bombType = CARBOMB_NONE;
 			pVehicle->m_nBombTimer = 500;
 			pVehicle->m_pBlowUpEntity = pVehicle->m_pBombRigger;
