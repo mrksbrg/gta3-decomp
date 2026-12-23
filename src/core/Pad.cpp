@@ -3008,6 +3008,22 @@ EditCharAndFunctionKeys(int32 *pRsKeys)
 }
 
 static void
+EditArrowKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetUpJustDown() )
+		*pRsKeys = rsUP;
+
+	if ( CPad::GetPad(0)->GetDownJustDown() )
+		*pRsKeys = rsDOWN;
+
+	if ( CPad::GetPad(0)->GetLeftJustDown() )
+		*pRsKeys = rsLEFT;
+
+	if ( CPad::GetPad(0)->GetRightJustDown() )
+		*pRsKeys = rsRIGHT;
+}
+
+static void
 EditNavigationKeys(int32 *pRsKeys)
 {
 	if ( CPad::GetPad(0)->GetEscapeJustDown() )
@@ -3031,17 +3047,7 @@ EditNavigationKeys(int32 *pRsKeys)
 	if ( CPad::GetPad(0)->GetPageDownJustDown() )
 		*pRsKeys = rsPGDN;
 
-	if ( CPad::GetPad(0)->GetUpJustDown() )
-		*pRsKeys = rsUP;
-
-	if ( CPad::GetPad(0)->GetDownJustDown() )
-		*pRsKeys = rsDOWN;
-
-	if ( CPad::GetPad(0)->GetLeftJustDown() )
-		*pRsKeys = rsLEFT;
-
-	if ( CPad::GetPad(0)->GetRightJustDown() )
-		*pRsKeys = rsRIGHT;
+	EditArrowKeys(pRsKeys);
 }
 
 static void
