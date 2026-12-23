@@ -839,3 +839,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,FrameUpdateCallBackWithVelocityExtractionSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,ApplyRotationAndTranslation,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CPathFind::PreparePathData,src/control/PathFind.cpp src/control/PathNodes.cpp src/control/PathPedRoute.cpp src/control/PathPrepare.cpp src/control/PathSwitch.cpp,identical,19.44.35230,d06a7ceb3560,
