@@ -157,13 +157,19 @@ IsModeChange(uint8 mode, uint8 mode2, uint8 musicMode)
 }
 
 static void
+RememberTrackPosition(cMusicManager *manager)
+{
+	if (manager->m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
+		manager->m_aTracks[manager->m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+		manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+	}
+}
+
+static void
 StopCurrentTrack(cMusicManager *manager)
 {
 	if (SampleManager.IsStreamPlaying()) {
-		if (manager->m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
-			manager->m_aTracks[manager->m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-			manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-		}
+		RememberTrackPosition(manager);
 		SampleManager.StopStreamedFile();
 	}
 }
