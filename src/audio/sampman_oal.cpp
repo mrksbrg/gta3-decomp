@@ -1509,6 +1509,27 @@ SetEffectsLevel(float fRatio)
 		_fEffectsLevel = (1.0f - fRatio) * 0.7f;
 }
 
+static void
+BlendReverb(float fRatio)
+{
+	if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
+	{
+		EAX_SetAll(&EAX3Params);
+	
+		/*
+		if ( IsFXSupported() )
+		{
+			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
+	
+			for ( int32 i = 0; i < MAXCHANNELS; i++ )
+				aChannel[i].UpdateReverb(ALEffectSlot);
+		}
+		*/
+	
+		_fEffectsLevel = 1.0f - fRatio * 0.5f;
+	}
+}
+
 bool8 cSampleManager::UpdateReverb(void)
 {
 	if ( !usingEAX && !_usingEFX )
@@ -1550,22 +1571,7 @@ bool8 cSampleManager::UpdateReverb(void)
 	if ( usingEAX3 )
 #endif
 	{
-		if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
-		{
-			EAX_SetAll(&EAX3Params);
-			
-			/*
-			if ( IsFXSupported() )
-			{
-				alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			
-				for ( int32 i = 0; i < MAXCHANNELS; i++ )
-					aChannel[i].UpdateReverb(ALEffectSlot);
-			}
-			*/
-			
-			_fEffectsLevel = 1.0f - fRatio * 0.5f;
-		}
+		BlendReverb(fRatio);
 	}
 	else
 	{
