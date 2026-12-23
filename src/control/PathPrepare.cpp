@@ -171,6 +171,13 @@ DeletePathInfo()
 	DetachedNodesPeds = nil;
 }
 
+static bool
+IsTileInfoAllocated()
+{
+	return InfoForTileCars && InfoForTilePeds &&
+		DetachedNodesCars && DetachedNodesPeds;
+}
+
 void
 CPathFind::PreparePathData(void)
 {
@@ -181,8 +188,7 @@ CPathFind::PreparePathData(void)
 
 	printf("PreparePathData\n");
 	if(!CPathFind::LoadPathFindData() &&	// empty
-	   InfoForTileCars && InfoForTilePeds &&
-	   DetachedNodesCars && DetachedNodesPeds
+	   IsTileInfoAllocated()
 		){
 		tempNodes = new CTempNode[NUMTEMPNODES];
 

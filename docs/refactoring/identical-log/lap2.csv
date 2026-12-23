@@ -852,3 +852,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CheckNumberOfLanes,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPathFind::PreparePathData,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPathFind::CountFloodFillGroups,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPathFind::PreparePathData,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
