@@ -6,3 +6,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CDamageManager::GetComponentGroup,src/vehicles/DamageManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/DamageManager.cpp: CDamageManager::GetComponentGroup differs
 2026-12-23,,E,CDamageManager::ApplyDamage,src/vehicles/DamageManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/DamageManager.cpp: CDamageManager::ApplyDamage differs
 2026-12-23,,E,cTransmission::CalculateDriveAcceleration,src/vehicles/Transmission.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cTransmission::CalculateDriveAcceleration,src/vehicles/Transmission.cpp,identical,19.44.35230,d06a7ceb3560,

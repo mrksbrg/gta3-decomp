@@ -74,6 +74,15 @@ GetBoost(uint8 flags, uint8 gear)
 	return accelMul;
 }
 
+static float
+GetCheatFactor(bool cheat)
+{
+	if(cheat)
+		return 1.2f;
+	else
+		return 1.0f;
+}
+
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, float &time, const float &velocity, bool cheat)
 {
@@ -132,10 +141,7 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 			accelMul = GetBoost(Flags, gear);
 		}
 
-		if(cheat)
-			fCheat = 1.2f;
-		else
-			fCheat = 1.0f;
+		fCheat = GetCheatFactor(cheat);
 		float targetVelocity = Gears[gear].fMaxVelocity*speedMul*fCheat;
 		float accel = (targetVelocity - fVelocity) * (fEngineAcceleration*accelMul) / Abs(targetVelocity);
 		if(Abs(fVelocity) < Abs(Gears[gear].fMaxVelocity*fCheat))
