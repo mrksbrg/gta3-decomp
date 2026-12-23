@@ -278,59 +278,59 @@ CCamera::UpdateTargetEntity(void)
 		}
 	}
 
-	if(ShouldFindTarget(this, obbeCam)){
-		if(FindPlayerVehicle())
-			pTargetEntity = FindPlayerVehicle();
-		else{
-			pTargetEntity = FindPlayerPed();
+	if(!ShouldFindTarget(this, obbeCam))
+		return;
+	if(FindPlayerVehicle())
+		pTargetEntity = FindPlayerVehicle();
+	else{
+		pTargetEntity = FindPlayerPed();
 #ifndef GTA_PS2_STUFF
-			// this keeps the camera on the player while entering cars
-			if(PLAYER->GetPedState() == PED_ENTER_CAR ||
-			   PLAYER->GetPedState() == PED_CARJACK ||
-			   PLAYER->GetPedState() == PED_OPEN_DOOR)
-				enteringCar = true;
+		// this keeps the camera on the player while entering cars
+		if(PLAYER->GetPedState() == PED_ENTER_CAR ||
+		   PLAYER->GetPedState() == PED_CARJACK ||
+		   PLAYER->GetPedState() == PED_OPEN_DOOR)
+			enteringCar = true;
 
-			if(!enteringCar)
-				if(Cams[ActiveCam].CamTargetEntity != pTargetEntity)
-					Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+		if(!enteringCar)
+			if(Cams[ActiveCam].CamTargetEntity != pTargetEntity)
+				Cams[ActiveCam].CamTargetEntity = pTargetEntity;
 #endif
-		}
+	}
 
-		bool cantOpen = true;
-		if(PLAYER &&
-		   PLAYER->m_pMyVehicle &&
-		   PLAYER->m_pMyVehicle->CanPedOpenLocks(PLAYER))
-			cantOpen = false;
+	bool cantOpen = true;
+	if(PLAYER &&
+	   PLAYER->m_pMyVehicle &&
+	   PLAYER->m_pMyVehicle->CanPedOpenLocks(PLAYER))
+		cantOpen = false;
 
-		if(PLAYER->GetPedState() == PED_ENTER_CAR && !cantOpen){
-			if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS){
-				pTargetEntity = PLAYER->m_pMyVehicle;
-				if(PLAYER->m_pMyVehicle == nil)
-					pTargetEntity = PLAYER;
-			}
-		}
-
-		if((PLAYER->GetPedState() == PED_CARJACK || PLAYER->GetPedState() == PED_OPEN_DOOR) && !cantOpen){
-			if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS)
-#ifdef GTA_PS2_STUFF
-// dunno if this has any amazing effects
-			{
-#endif
-				pTargetEntity = PLAYER->m_pMyVehicle;
+	if(PLAYER->GetPedState() == PED_ENTER_CAR && !cantOpen){
+		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS){
+			pTargetEntity = PLAYER->m_pMyVehicle;
 			if(PLAYER->m_pMyVehicle == nil)
 				pTargetEntity = PLAYER;
-#ifdef GTA_PS2_STUFF
-			}
-#endif
 		}
-
-		if(PLAYER->GetPedState() == PED_EXIT_CAR)
-			pTargetEntity = FindPlayerPed();
-		if(PLAYER->GetPedState() == PED_DRAG_FROM_CAR)
-			pTargetEntity = FindPlayerPed();
-		if(IsArrestedInFirstPerson(this))
-			pTargetEntity = FindPlayerPed();
 	}
+
+	if((PLAYER->GetPedState() == PED_CARJACK || PLAYER->GetPedState() == PED_OPEN_DOOR) && !cantOpen){
+		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS)
+#ifdef GTA_PS2_STUFF
+// dunno if this has any amazing effects
+		{
+#endif
+			pTargetEntity = PLAYER->m_pMyVehicle;
+		if(PLAYER->m_pMyVehicle == nil)
+			pTargetEntity = PLAYER;
+#ifdef GTA_PS2_STUFF
+		}
+#endif
+	}
+
+	if(PLAYER->GetPedState() == PED_EXIT_CAR)
+		pTargetEntity = FindPlayerPed();
+	if(PLAYER->GetPedState() == PED_DRAG_FROM_CAR)
+		pTargetEntity = FindPlayerPed();
+	if(IsArrestedInFirstPerson(this))
+		pTargetEntity = FindPlayerPed();
 }
 
 
