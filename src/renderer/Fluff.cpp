@@ -585,6 +585,15 @@ PickUsedCarsMessage(const char *previousMessage, const char *&message)
 	}
 }
 
+static void
+SetScrollBarIntensity(float distanceFromCamera, float &intensity)
+{
+	if (distanceFromCamera < 75.0f)
+		intensity = 1.0f;
+	else
+		intensity = 1.0f - 4.0f * (distanceFromCamera - 75.0f) / 100.0f;
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -596,10 +605,7 @@ void CScrollBar::Update()
 
 	m_bVisible = true;
 
-	if (distanceFromCamera < 75.0f)
-		m_fIntensity = 1.0f;
-	else
-		m_fIntensity = 1.0f - 4.0f * (distanceFromCamera - 75.0f) / 100.0f;
+	SetScrollBarIntensity(distanceFromCamera, m_fIntensity);
 
 	m_Counter = (m_Counter + 1) % 8;
 		
