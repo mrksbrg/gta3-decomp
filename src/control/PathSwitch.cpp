@@ -25,6 +25,13 @@ CPathFind::SetLinksBridgeLights(float x1, float x2, float y1, float y2, bool ena
 	}
 }
 
+static bool
+IsSimpleNodeToSwitch(CPathFind *paths, bool disable, int next)
+{
+	return paths->m_pathNodes[next].bDisabled != disable &&
+		paths->m_pathNodes[next].numLinks < 3;
+}
+
 void
 CPathFind::SwitchOffNodeAndNeighbours(int32 nodeId, bool disable)
 {
@@ -34,8 +41,7 @@ CPathFind::SwitchOffNodeAndNeighbours(int32 nodeId, bool disable)
 	if(m_pathNodes[nodeId].numLinks < 3)
 		for(i = 0; i < m_pathNodes[nodeId].numLinks; i++){
 			next = ConnectedNode(m_pathNodes[nodeId].firstLink + i);
-			if(m_pathNodes[next].bDisabled != disable &&
-			   m_pathNodes[next].numLinks < 3)
+			if(IsSimpleNodeToSwitch(this, disable, next))
 				SwitchOffNodeAndNeighbours(next, disable);
 		}
 }
