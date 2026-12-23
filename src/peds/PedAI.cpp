@@ -3385,6 +3385,13 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 }
 
+static bool
+CanCarJack(CPed *ped, CVehicle *car)
+{
+	return ped->m_fHealth > 0.0f && (ped->IsPlayer() || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS ||
+	       (car->VehicleCreatedBy != MISSION_VEHICLE && car->GetModelIndex() != MI_DODO));
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -3428,8 +3435,7 @@ CPed::SetCarJack(CVehicle* car)
 	if(car->bIsBus)
 		pedInSeat = car->pDriver;
 
-	if (m_fHealth > 0.0f && (IsPlayer() || m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS ||
-		                     (car->VehicleCreatedBy != MISSION_VEHICLE && car->GetModelIndex() != MI_DODO)))
+	if (CanCarJack(this, car))
 		if (pedInSeat && !pedInSeat->IsPedDoingDriveByShooting() && pedInSeat->m_nPedState == PED_DRIVING)
 			if (m_nPedState != PED_CARJACK && !m_pVehicleAnim)
 				if ((car->IsDoorReady(door) || car->IsDoorFullyOpen(door)))
