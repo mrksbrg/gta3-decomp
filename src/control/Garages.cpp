@@ -1944,6 +1944,14 @@ CVehicle* CStoredCar::RestoreCar()
 	return pVehicle;
 }
 
+static bool
+IsVehicleInside(CGarage *garage, CVehicle *pVehicle)
+{
+	return pVehicle->GetPosition().x > garage->m_fX1 && pVehicle->GetPosition().x < garage->m_fX2 &&
+		pVehicle->GetPosition().y > garage->m_fY1 && pVehicle->GetPosition().y < garage->m_fY2 &&
+		pVehicle->GetPosition().z > garage->m_fZ1 && pVehicle->GetPosition().z < garage->m_fZ2;
+}
+
 void CGarage::StoreAndRemoveCarsForThisHideout(CStoredCar* aCars, int32 nMax)
 {
 	for (int i = 0; i < NUM_GARAGE_STORED_CARS; i++)
@@ -1954,9 +1962,7 @@ void CGarage::StoreAndRemoveCarsForThisHideout(CStoredCar* aCars, int32 nMax)
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		if (pVehicle->GetPosition().x > m_fX1 && pVehicle->GetPosition().x < m_fX2 &&
-			pVehicle->GetPosition().y > m_fY1 && pVehicle->GetPosition().y < m_fY2 &&
-			pVehicle->GetPosition().z > m_fZ1 && pVehicle->GetPosition().z < m_fZ2) {
+		if (IsVehicleInside(this, pVehicle)) {
 			if (pVehicle->VehicleCreatedBy != MISSION_VEHICLE) {
 				if (index < Max(NUM_GARAGE_STORED_CARS, nMax) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
 					aCars[index++].StoreCar(pVehicle);
