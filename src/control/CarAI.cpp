@@ -623,6 +623,12 @@ void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
 	}
 }
 
+static bool
+IsEmergencyVehicle(CVehicle *vehicle)
+{
+	return vehicle->bIsLawEnforcer || vehicle->bIsAmbulanceOnDuty || vehicle->bIsFireTruckOnDuty;
+}
+
 void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 {
 	float flatSpeed = pVehicle->GetMoveSpeed().Magnitude2D();
@@ -641,7 +647,7 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 			continue;
 		if (vehicle->VehicleCreatedBy != RANDOM_VEHICLE)
 			continue;
-		if (vehicle->bIsLawEnforcer || vehicle->bIsAmbulanceOnDuty || vehicle->bIsFireTruckOnDuty)
+		if (IsEmergencyVehicle(vehicle))
 			continue;
 		if (vehicle == pVehicle)
 			continue;
