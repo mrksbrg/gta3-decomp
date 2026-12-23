@@ -6,3 +6,5 @@ src/renderer/ShadowsStatic.cpp,src/renderer/Shadows.cpp,2d458a4be3
 src/renderer/ParticleAdd.cpp,src/renderer/Particle.cpp,d396ef5bbc
 src/renderer/ParticleRender.cpp,src/renderer/Particle.cpp,d396ef5bbc
 src/renderer/ParticleUpdate.cpp,src/renderer/Particle.cpp,d396ef5bbc
+src/renderer/WaterLevelRender.cpp,src/renderer/WaterLevel.cpp,5f4aaad4f1
+src/renderer/WaterLevelWaves.cpp,src/renderer/WaterLevel.cpp,5f4aaad4f1
