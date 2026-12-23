@@ -565,6 +565,21 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 	GetVectorsReadyForRW();
 }
 
+static float
+FindLeftStickAngle(void)
+{
+	float StickX = CPad::GetPad(0)->GetLeftStickX();
+	float StickY = CPad::GetPad(0)->GetLeftStickY();
+	float StickAngle;
+	if(StickX != 0.0 || StickY != 0.0f){
+		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
+		while(StickAngle >= PI) StickAngle -= 2*PI;
+		while(StickAngle < -PI) StickAngle += 2*PI;
+	}else
+		StickAngle = 1000.0f;
+	return StickAngle;
+}
+
 void
 CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -601,15 +616,7 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 
-	float StickX = CPad::GetPad(0)->GetLeftStickX();
-	float StickY = CPad::GetPad(0)->GetLeftStickY();
-	float StickAngle;
-	if(StickX != 0.0 || StickY != 0.0f){
-		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
-		while(StickAngle >= PI) StickAngle -= 2*PI;
-		while(StickAngle < -PI) StickAngle += 2*PI;
-	}else
-		StickAngle = 1000.0f;
+	float StickAngle = FindLeftStickAngle();
 
 	if(Abs(StickAngle-AngleToBinned) > DEGTORAD(15.0f)){
 		DontBind = true;
