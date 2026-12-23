@@ -220,6 +220,17 @@ CountAttackButton(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+SetFirstPersonCamera(CPlayerPed *player)
+{
+	if (player->GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER)
+		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER, 0, 0);
+	else if (player->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE)
+		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SNIPER, 0, 0);
+	else
+		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_M16_1STPERSON, 0, 0);
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -237,12 +248,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 					SetHeading(m_fRotationCur);
 				}
 #endif
-				if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER)
-					TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER, 0, 0);
-				else if (GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE)
-					TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SNIPER, 0, 0);
-				else
-					TheCamera.SetNewPlayerWeaponMode(CCam::MODE_M16_1STPERSON, 0, 0);
+				SetFirstPersonCamera(this);
 
 				m_fMoveSpeed = 0.0f;
 				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
