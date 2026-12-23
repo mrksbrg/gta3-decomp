@@ -445,6 +445,12 @@ CFileLoader::LoadClumpFile(const char *filename)
 	RwStreamClose(stream, nil);
 }
 
+static bool
+FindClumpForHitCol(uint32 id, CClumpModelInfo *mi, RwStream *stream)
+{
+	return mi->GetModelType() == MITYPE_PED && id != 0 && RwStreamFindChunk(stream, rwID_CLUMP, nil, nil);
+}
+
 bool
 CFileLoader::LoadClumpFile(RwStream *stream, uint32 id)
 {
@@ -459,7 +465,7 @@ CFileLoader::LoadClumpFile(RwStream *stream, uint32 id)
 	InitClump(clump);
 	mi = (CClumpModelInfo*)CModelInfo::GetModelInfo(id);
 	mi->SetClump(clump);
-	if (mi->GetModelType() == MITYPE_PED && id != 0 && RwStreamFindChunk(stream, rwID_CLUMP, nil, nil)) {
+	if (FindClumpForHitCol(id, mi, stream)) {
 		// Read LOD ped
 		clump = RpClumpStreamRead(stream);
 		InitClump(clump);
