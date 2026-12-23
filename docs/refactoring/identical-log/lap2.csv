@@ -1311,4 +1311,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,FadeOutMissionTitle,src/renderer/HudAfterFade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CHud::DrawAfterFade,src/renderer/HudAfterFade.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/HudAfterFade.cpp: CHud::DrawAfterFade differs
 2026-12-24,,P,CCranes::AddThisOneCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
-2026-12-24,,E,CCranes::AddThisOneCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
