@@ -96,6 +96,23 @@ FindMoneyStep(int diffAbs)
 	return changeBy;
 }
 
+static void
+UpdateVisibleMoney(CPlayerInfo *info)
+{
+	if (info->m_nVisibleMoney != info->m_nMoney) {
+		int diff = info->m_nMoney - info->m_nVisibleMoney;
+		int diffAbs = Abs(diff);
+		int changeBy;
+
+		changeBy = FindMoneyStep(diffAbs);
+
+		if (diff < 0)
+			info->m_nVisibleMoney -= changeBy;
+		else
+			info->m_nVisibleMoney += changeBy;
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -120,18 +137,7 @@ CPlayerInfo::Process(void)
 		m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
 
 	// The effect that makes money counter does while earning/losing money
-	if (m_nVisibleMoney != m_nMoney) {
-		int diff = m_nMoney - m_nVisibleMoney;
-		int diffAbs = Abs(diff);
-		int changeBy;
-
-		changeBy = FindMoneyStep(diffAbs);
-
-		if (diff < 0)
-			m_nVisibleMoney -= changeBy;
-		else
-			m_nVisibleMoney += changeBy;
-	}
+	UpdateVisibleMoney(this);
 
 	if (!(CTimer::GetFrameCounter() & 15)) {
 		CVector2D playerPos = m_pPed->bInVehicle ? m_pPed->m_pMyVehicle->GetPosition() : m_pPed->GetPosition();
