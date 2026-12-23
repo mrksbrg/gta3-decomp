@@ -81,6 +81,19 @@ ShouldClipSource(CCam *cam, bool GoingBehind, bool ClipSource)
 	return GoingBehind || cam->ResetStatics || ClipSource;
 }
 
+static void
+MeasureObscuredFraction(CCam *cam, const CVector &PlayerPos, const CVector &RotatedSource)
+{
+	CColPoint colpoint;
+	CEntity *entity;
+	if(CWorld::ProcessLineOfSight(PlayerPos, RotatedSource, colpoint, entity, true, false, false, true, false, false, false)){
+		if((PlayerPos - RotatedSource).Magnitude() != 0.0f)
+			cam->m_fAmountFractionObscured = (PlayerPos - colpoint.point).Magnitude() / (PlayerPos - RotatedSource).Magnitude();
+		else
+			cam->m_fAmountFractionObscured = 1.0f;
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -311,14 +324,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		// What's going on here? - AngleToGoTo?
 		CVector RotatedSource = PlayerPos + CVector(Cos(Beta - AngleToGoTo), Sin(Beta - AngleToGoTo), 0.0f) * RotationDist;
 
-		CColPoint colpoint;
-		CEntity *entity;
-		if(CWorld::ProcessLineOfSight(PlayerPos, RotatedSource, colpoint, entity, true, false, false, true, false, false, false)){
-			if((PlayerPos - RotatedSource).Magnitude() != 0.0f)
-				m_fAmountFractionObscured = (PlayerPos - colpoint.point).Magnitude() / (PlayerPos - RotatedSource).Magnitude();
-			else
-				m_fAmountFractionObscured = 1.0f;
-		}
+		MeasureObscuredFraction(this, PlayerPos, RotatedSource);
 	}
 	if(m_fAmountFractionObscured < 0.0f) m_fAmountFractionObscured = 0.0f;
 	if(m_fAmountFractionObscured > 1.0f) m_fAmountFractionObscured = 1.0f;
