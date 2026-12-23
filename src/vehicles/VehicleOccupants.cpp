@@ -329,13 +329,19 @@ PushDownBy(CVehicle *vehicle, CPed *ped)
 		0.0f);
 }
 
+static bool
+IsPlayerInFreebieCar(CVehicle *vehicle, CPed *driver)
+{
+	return vehicle->bFreebies && driver == FindPlayerPed();
+}
+
 void
 CVehicle::SetDriver(CPed *driver)
 {
 	pDriver = driver;
 	pDriver->RegisterReference((CEntity**)&pDriver);
 
-	if(bFreebies && driver == FindPlayerPed()){
+	if(IsPlayerInFreebieCar(this, driver)){
 		GiveFreebie(this, driver);
 		bFreebies = false;
 	}
