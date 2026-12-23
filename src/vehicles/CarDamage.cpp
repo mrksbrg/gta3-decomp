@@ -659,6 +659,15 @@ CAutomobile::BlowUpCar(CEntity *culprit)
 float fBurstForceMult = 0.03f;
 
 // this isn't used in III yet
+static void
+SwitchToRealPhysics(CAutomobile *car)
+{
+	if(car->GetStatus() == STATUS_SIMPLE){
+		car->SetStatus(STATUS_PHYSICS);
+		CCarCtrl::SwitchVehicleToRealPhysics(car);
+	}
+}
+
 void
 CAutomobile::BurstTyre(uint8 wheel)
 {
@@ -673,10 +682,7 @@ CAutomobile::BurstTyre(uint8 wheel)
 	if(status == WHEEL_STATUS_OK){
 		Damage.SetWheelStatus(wheel, WHEEL_STATUS_BURST);
 
-		if(GetStatus() == STATUS_SIMPLE){
-			SetStatus(STATUS_PHYSICS);
-			CCarCtrl::SwitchVehicleToRealPhysics(this);
-		}
+		SwitchToRealPhysics(this);
 
 		ApplyMoveForce(GetRight() * m_fMass * CGeneral::GetRandomNumberInRange(-fBurstForceMult, fBurstForceMult));
 		ApplyTurnForce(GetRight() * m_fTurnMass * CGeneral::GetRandomNumberInRange(-fBurstForceMult, fBurstForceMult), GetForward());
