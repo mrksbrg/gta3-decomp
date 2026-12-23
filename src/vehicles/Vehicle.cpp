@@ -976,6 +976,13 @@ CVehicle::IsOnItsSide(void)
 	return true;
 }
 
+static bool
+IsNotDrivingOrDead(CPed *ped)
+{
+	return ped->GetPedState() != PED_DRIVING &&
+		ped->GetPedState() != PED_DEAD;
+}
+
 bool
 CVehicle::CanBeDeleted(void)
 {
@@ -988,8 +995,7 @@ CVehicle::CanBeDeleted(void)
 		// This looks like it was inlined
 		if(pDriver->CharCreatedBy == MISSION_CHAR)
 			return false;
-		if(pDriver->GetPedState() != PED_DRIVING &&
-		   pDriver->GetPedState() != PED_DEAD)
+		if(IsNotDrivingOrDead(pDriver))
 			return false;
 	}
 
@@ -998,14 +1004,12 @@ CVehicle::CanBeDeleted(void)
 		if(pPassengers[i]){
 			if(pPassengers[i]->CharCreatedBy == MISSION_CHAR)
 				return false;
-			if(pPassengers[i]->GetPedState() != PED_DRIVING &&
-			   pPassengers[i]->GetPedState() != PED_DEAD)
+			if(IsNotDrivingOrDead(pPassengers[i]))
 				return false;
 		}
 		// and then again... probably because something was inlined
 		if(pPassengers[i]){
-			if(pPassengers[i]->GetPedState() != PED_DRIVING &&
-			   pPassengers[i]->GetPedState() != PED_DEAD)
+			if(IsNotDrivingOrDead(pPassengers[i]))
 				return false;
 		}
 	}
