@@ -414,11 +414,11 @@ CParticleObject::RemoveObject(void)
 	}
 }
 
-void
-CParticleObject::UpdateAll(void)
+static void
+UpdateAllClose()
 {
 	{
-		CParticleObject *pobj = pCloseListHead;
+		CParticleObject *pobj = CParticleObject::pCloseListHead;
 		CParticleObject *nextpobj;
 		if ( pobj != NULL )
 		{
@@ -431,6 +431,12 @@ CParticleObject::UpdateAll(void)
 			while ( nextpobj != NULL );
 		}
 	}
+}
+
+void
+CParticleObject::UpdateAll(void)
+{
+	UpdateAllClose();
 
 	{
 		int32 frame = CTimer::GetFrameCounter() & 31;
