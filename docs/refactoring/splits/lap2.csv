@@ -31,3 +31,5 @@ src/peds/PopulationZones.cpp,src/peds/Population.cpp,d437f19749
 src/audio/AudioDevice.cpp,src/audio/AudioManager.cpp,f42b2f8320
 src/audio/AudioEntities.cpp,src/audio/AudioManager.cpp,f42b2f8320
 src/audio/AudioQueue.cpp,src/audio/AudioManager.cpp,f42b2f8320
+src/audio/MusicTracks.cpp,src/audio/MusicManager.cpp,24d46adaaa
+src/audio/RadioStation.cpp,src/audio/MusicManager.cpp,24d46adaaa

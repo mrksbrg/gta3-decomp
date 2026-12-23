@@ -931,3 +931,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CHud::DrawAfterFade,src/renderer/Hud.cpp src/renderer/HudAfterFade.cpp src/renderer/HudMessages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CPopulation::AddPed,src/peds/Population.cpp src/peds/PopulationAdd.cpp src/peds/PopulationObjects.cpp src/peds/PopulationZones.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,cAudioManager::ProcessActiveQueues,src/audio/AudioDevice.cpp src/audio/AudioEntities.cpp src/audio/AudioManager.cpp src/audio/AudioQueue.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,cMusicManager::DisplayRadioStationName,src/audio/MusicManager.cpp src/audio/MusicTracks.cpp src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
