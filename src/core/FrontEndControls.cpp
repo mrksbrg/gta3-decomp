@@ -840,10 +840,7 @@ CMenuMultiChoiceTwoLines::Draw(CRGBA const &optionHighlight ,CRGBA const &titleH
 				m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 		}
 
-	if(m_bSetTextScale){
-		CFont::DrawFonts();
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
-	}
+	RestoreTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
