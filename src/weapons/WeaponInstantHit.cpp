@@ -732,6 +732,12 @@ PushObjectWithShot(CEntity *victim, CColPoint &point)
 	}
 }
 
+static bool
+IsHitByShotgun(CEntity *shooter, CPed *victimPed, CColPoint &point, CEntity *victim)
+{
+	return !victimPed->OnGround() && victim != shooter && victimPed->DoesLOSBulletHitPed(point);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -842,7 +848,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 			if ( victim->IsPed() )
 			{
 				CPed *victimPed = (CPed *)victim;
-				if ( !victimPed->OnGround() && victim != shooter && victimPed->DoesLOSBulletHitPed(point) )
+				if ( IsHitByShotgun(shooter, victimPed, point, victim) )
 				{
 					bool cantStandup = true;
 
