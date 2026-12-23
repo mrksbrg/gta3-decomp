@@ -471,6 +471,12 @@ StopCarWithoutPlayer(CVehicle *veh)
 	}
 }
 
+static bool
+IsAlreadyLeavingCar(CPed *ped)
+{
+	return ped->m_nPedState == PED_EXIT_CAR || ped->m_nPedState == PED_DRAG_FROM_CAR;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -483,7 +489,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		return;
 	}
 
-	if (m_nPedState == PED_EXIT_CAR || m_nPedState == PED_DRAG_FROM_CAR)
+	if (IsAlreadyLeavingCar(this))
 		return;
 
 	m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
