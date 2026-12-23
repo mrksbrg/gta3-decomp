@@ -801,10 +801,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	// Prevent unsignificant angle changes
 	IgnoreTinyAngleChange(Alpha, lastAlpha);
 
-	if (Abs(lastBeta - Beta) < 0.0001f)
-		Beta = lastBeta;
-
-	lastBeta = Beta;
+	IgnoreTinyAngleChange(Beta, lastBeta);
 
 	Front.x = -(Cos(Beta) * Cos(Alpha));
 	Front.y = -(Sin(Beta) * Cos(Alpha));
