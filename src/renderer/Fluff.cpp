@@ -836,6 +836,17 @@ void CTowerClock::Update()
 }
 
 RwIm3DVertex TempV[4];
+static void
+DrawClockHands()
+{
+	if (RwIm3DTransform(TempV, 4, nil, 0))
+	{
+		RwIm3DRenderLine(0, 1);
+		RwIm3DRenderLine(2, 3);
+		RwIm3DEnd();
+	}
+}
+
 void CTowerClock::Render()
 {
 	if (TheCamera.IsSphereVisible(m_Position, m_fScale))
@@ -878,12 +889,7 @@ void CTowerClock::Render()
 		LittleTest();
 
 		// Draw lines
-		if (RwIm3DTransform(TempV, 4, nil, 0))
-		{
-			RwIm3DRenderLine(0, 1);
-			RwIm3DRenderLine(2, 3);
-			RwIm3DEnd();
-		}
+		DrawClockHands();
 	}
 }
 
