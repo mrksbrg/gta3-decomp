@@ -372,7 +372,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnl
 }
 
 static void
-PressLockAndMoveButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+PressLockAndForwardButtons(int32 button, CControllerConfigManager *self, CControllerState &state, eControllerType type)
 {
 	if (button == self->GetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, type))
 		state.RightShoulder1 = 255;
@@ -388,6 +388,12 @@ PressLockAndMoveButtons(CControllerConfigManager *self, int32 button, CControlle
 		else
 			state.DPadUp = 255;
 	}
+}
+
+static void
+PressLockAndMoveButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	PressLockAndForwardButtons(button, self, state, type);
 
 	if (button == self->GetControllerKeyAssociatedWithAction(GO_BACK, type))
 	{
