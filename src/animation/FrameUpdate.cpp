@@ -362,8 +362,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 			if((*node)->association->HasTranslation()){
 				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
 				cury += vec.y;
-				if((*node)->association->HasXTranslation())
-					curx += vec.x;
+				AddXTranslation(*node, vec, curx);
 			}
 		}
 
@@ -384,8 +383,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 					if(nodelooped){
 						(*node)->GetEndTranslation(vec, 1.0f-totalBlendAmount);
 						endy += vec.y;
-						if((*node)->association->HasXTranslation())
-							endx += vec.x;
+						AddXTranslation(*node, vec, endx);
 					}
 				}
 			}
