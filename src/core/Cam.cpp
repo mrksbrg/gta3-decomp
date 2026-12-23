@@ -1093,6 +1093,16 @@ SetTargetBetaForFight(CCam *cam, float TargetOrientation)
 	}
 }
 
+static void
+UpdateTargetBetaForFight(CCam *cam, float TargetOrientation)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+
+	// Figure out Beta
+	SetTargetBetaForFight(cam, TargetOrientation);
+}
+
 void
 CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1112,11 +1122,7 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 	Beta = CGeneral::GetATanOfXY(Front.x, Front.y);
 	while(TargetOrientation >= PI) TargetOrientation -= 2*PI;
 	while(TargetOrientation < -PI) TargetOrientation += 2*PI;
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
-
-	// Figure out Beta
-	SetTargetBetaForFight(this, TargetOrientation);
+	UpdateTargetBetaForFight(this, TargetOrientation);
 
 	// Check collisions
 	BetaFix = 0.0f;
