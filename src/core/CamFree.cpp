@@ -138,6 +138,22 @@ SetNearClipForPedCol(float PedColDist)
 		RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
 }
 
+static void
+ResetFromTopDown(CCam *cam, CVector &Dist, const float MaxDist, const CVector &TargetCoors)
+{
+	if(cam->ResetStatics){
+		// Coming out of top down here probably
+		// so keep Beta, reset alpha and calculate vectors
+		cam->Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
+		cam->Alpha = 0.0f;
+
+		Dist = MaxDist*CVector(Cos(cam->Alpha) * Cos(cam->Beta), Cos(cam->Alpha) * Sin(cam->Beta), Sin(cam->Alpha));
+		cam->Source = TargetCoors + Dist;
+
+		cam->ResetStatics = false;
+	}
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -163,17 +179,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 		Shooting = false;
 
 
-	if(ResetStatics){
-		// Coming out of top down here probably
-		// so keep Beta, reset alpha and calculate vectors
-		Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
-		Alpha = 0.0f;
-
-		Dist = MaxDist*CVector(Cos(Alpha) * Cos(Beta), Cos(Alpha) * Sin(Beta), Sin(Alpha));
-		Source = TargetCoors + Dist;
-
-		ResetStatics = false;
-	}
+	ResetFromTopDown(this, Dist, MaxDist, TargetCoors);
 
 	// Drag the camera along at the look-down offset
 	LimitPedCamDist(Dist, MinDist, MaxDist);
