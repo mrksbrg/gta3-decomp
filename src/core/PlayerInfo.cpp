@@ -175,6 +175,36 @@ EnterCar(CPlayerInfo *info, CVehicle *carBelow, bool weAreOnBoat)
 	}
 }
 
+static void
+FindClosestCar(CPlayerInfo *info, float &lastCloseness, CVehicle *&carBelow)
+{
+	float minX = info->m_pPed->GetPosition().x - 10.0f;
+	float maxX = 10.0f + info->m_pPed->GetPosition().x;
+	float minY = info->m_pPed->GetPosition().y - 10.0f;
+	float maxY = 10.0f + info->m_pPed->GetPosition().y;
+
+	int minXSector = CWorld::GetSectorIndexX(minX);
+	if (minXSector < 0) minXSector = 0;
+	int minYSector = CWorld::GetSectorIndexY(minY);
+	if (minYSector < 0) minYSector = 0;
+	int maxXSector = CWorld::GetSectorIndexX(maxX);
+	if (maxXSector > NUMSECTORS_X - 1) maxXSector = NUMSECTORS_X - 1;
+	int maxYSector = CWorld::GetSectorIndexY(maxY);
+	if (maxYSector > NUMSECTORS_Y - 1) maxYSector = NUMSECTORS_Y - 1;
+
+	CWorld::AdvanceCurrentScanCode();
+
+	for (int curY = minYSector; curY <= maxYSector; curY++) {
+		for (int curX = minXSector; curX <= maxXSector; curX++) {
+			CSector *sector = CWorld::GetSector(curX, curY);
+			info->FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES], info->m_pPed,
+				minX, minY, maxX, maxY, &lastCloseness, &carBelow);
+			info->FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], info->m_pPed,
+				minX, minY, maxX, maxY, &lastCloseness, &carBelow);
+		}
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -275,31 +305,7 @@ CPlayerInfo::Process(void)
 				}
 				// Find closest car
 				if (!weAreOnBoat) {
-					float minX = m_pPed->GetPosition().x - 10.0f;
-					float maxX = 10.0f + m_pPed->GetPosition().x;
-					float minY = m_pPed->GetPosition().y - 10.0f;
-					float maxY = 10.0f + m_pPed->GetPosition().y;
-
-					int minXSector = CWorld::GetSectorIndexX(minX);
-					if (minXSector < 0) minXSector = 0;
-					int minYSector = CWorld::GetSectorIndexY(minY);
-					if (minYSector < 0) minYSector = 0;
-					int maxXSector = CWorld::GetSectorIndexX(maxX);
-					if (maxXSector > NUMSECTORS_X - 1) maxXSector = NUMSECTORS_X - 1;
-					int maxYSector = CWorld::GetSectorIndexY(maxY);
-					if (maxYSector > NUMSECTORS_Y - 1) maxYSector = NUMSECTORS_Y - 1;
-
-					CWorld::AdvanceCurrentScanCode();
-
-					for (int curY = minYSector; curY <= maxYSector; curY++) {
-						for (int curX = minXSector; curX <= maxXSector; curX++) {
-							CSector *sector = CWorld::GetSector(curX, curY);
-							FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES], m_pPed,
-								minX, minY, maxX, maxY, &lastCloseness, &carBelow);
-							FindClosestCarSectorList(sector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], m_pPed,
-								minX, minY, maxX, maxY, &lastCloseness, &carBelow);
-						}
-					}
+					FindClosestCar(this, lastCloseness, carBelow);
 				}
 				// carBelow is now closest vehicle
 				EnterCar(this, carBelow, weAreOnBoat);
