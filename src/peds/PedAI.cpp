@@ -2678,6 +2678,25 @@ WillDriverFlee(CPed *driver, CVehicle *veh)
 	       || veh->VehicleCreatedBy == MISSION_VEHICLE;
 }
 
+static void
+MakeDriverFleeOrFight(CPed *ped, CVehicle *veh, CPed *driver)
+{
+	if (!driver->IsPlayer()) {
+		driver->bUsePedNodeSeek = true;
+		driver->m_pLastPathNode = nil;
+		if (WillDriverFlee(driver, veh)) {
+			driver->bFleeAfterExitingCar = true;
+		} else {
+			driver->bGonnaKillTheCarJacker = true;
+			veh->pDriver->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped);
+
+			if (veh->pDriver->m_nPedType == PEDTYPE_COP && ped->IsPlayer()) {
+				FindPlayerPed()->SetWantedLevelNoDrop(1);
+			}
+		}
+	}
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -2764,20 +2783,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 			return;
 		}
 		if (driver != ped && ped->m_vehDoor != CAR_DOOR_LF) {
-			if (!driver->IsPlayer()) {
-				driver->bUsePedNodeSeek = true;
-				driver->m_pLastPathNode = nil;
-				if (WillDriverFlee(driver, veh)) {
-					driver->bFleeAfterExitingCar = true;
-				} else {
-					driver->bGonnaKillTheCarJacker = true;
-					veh->pDriver->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped);
-
-					if (veh->pDriver->m_nPedType == PEDTYPE_COP && ped->IsPlayer()) {
-						FindPlayerPed()->SetWantedLevelNoDrop(1);
-					}
-				}
-			}
+			MakeDriverFleeOrFight(ped, veh, driver);
 			if ((ped->m_nPedType != PEDTYPE_EMERGENCY || veh->pDriver->m_nPedType != PEDTYPE_EMERGENCY)
 				&& (ped->m_nPedType != PEDTYPE_COP || veh->pDriver->m_nPedType != PEDTYPE_COP)) {
 				veh->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
