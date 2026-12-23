@@ -1018,14 +1018,20 @@ CPathFind::RemoveBadStartNode(CVector pos, CPathNode **nodes, int16 *n)
 	}
 }
 
+static bool
+IsBetween(float x, float min, float max)
+{
+	return min < x && x < max;
+}
+
 void
 CPathFind::SetLinksBridgeLights(float x1, float x2, float y1, float y2, bool enable)
 {
 	int i;
 	for(i = 0; i < m_numCarPathLinks; i++){
 		CVector2D pos = m_carPathLinks[i].GetPosition();
-		if(x1 < pos.x && pos.x < x2 &&
-		   y1 < pos.y && pos.y < y2)
+		if(IsBetween(pos.x, x1, x2) &&
+		   IsBetween(pos.y, y1, y2))
 			m_carPathLinks[i].bBridgeLights = enable;
 	}
 }
@@ -1154,9 +1160,9 @@ CPathFind::MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, 
 
 	for(i = 0; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(x1 < pos.x && pos.x < x2 &&
-		   y1 < pos.y && pos.y < y2 &&
-		   z1 < pos.z && pos.z < z2)
+		if(IsBetween(pos.x, x1, x2) &&
+		   IsBetween(pos.y, y1, y2) &&
+		   IsBetween(pos.z, z1, z2))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }
@@ -1168,9 +1174,9 @@ CPathFind::PedMarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(x1 < pos.x && pos.x < x2 &&
-		   y1 < pos.y && pos.y < y2 &&
-		   z1 < pos.z && pos.z < z2)
+		if(IsBetween(pos.x, x1, x2) &&
+		   IsBetween(pos.y, y1, y2) &&
+		   IsBetween(pos.z, z1, z2))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }
