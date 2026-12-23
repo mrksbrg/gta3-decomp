@@ -263,6 +263,24 @@ CarryVehicle(CCrane *crane, const CVector &vecHook)
 	crane->m_pVehiclePickedUp->GetUp() = up;
 }
 
+static void
+SwingHook(CCrane *crane)
+{
+	int16 rnd = (crane->m_pCraneEntity->m_randomSeed + (CTimer::GetTimeInMilliseconds() >> 11)) & 0xF;
+	// 16 options, lasting 2048 ms each
+	// a bit awkward: why there are 4 periods for -= and 6 for +=? is it a bug?
+	if (rnd < 4) {
+		crane->m_fHookAngle -= OSCILLATION_SPEED * CTimer::GetTimeStep();
+		if (crane->m_fHookAngle < 0.0f)
+			crane->m_fHookAngle += TWOPI;
+	}
+	else if (rnd > 5 && rnd < 12) {
+		crane->m_fHookAngle += OSCILLATION_SPEED * CTimer::GetTimeStep();
+		if (crane->m_fHookAngle > TWOPI)
+			crane->m_fHookAngle -= TWOPI;
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -386,19 +404,7 @@ void CCrane::Update(void)
 		}
 	}
 	else {
-		int16 rnd = (m_pCraneEntity->m_randomSeed + (CTimer::GetTimeInMilliseconds() >> 11)) & 0xF;
-		// 16 options, lasting 2048 ms each
-		// a bit awkward: why there are 4 periods for -= and 6 for +=? is it a bug?
-		if (rnd < 4) {
-			m_fHookAngle -= OSCILLATION_SPEED * CTimer::GetTimeStep();
-			if (m_fHookAngle < 0.0f)
-				m_fHookAngle += TWOPI;
-		}
-		else if (rnd > 5 && rnd < 12) {
-			m_fHookAngle += OSCILLATION_SPEED * CTimer::GetTimeStep();
-			if (m_fHookAngle > TWOPI)
-				m_fHookAngle -= TWOPI;
-		}
+		SwingHook(this);
 		CalcHookCoordinates(&m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
 		m_vecHookVelocity.x = m_vecHookVelocity.y = 0.0f;
 	}
