@@ -161,6 +161,30 @@ AddBirdsOverWater(const CVector &cur_pos)
 	}
 }
 
+static void
+RenderHugeSectorsAtStartY(bool bUseCamStartY, const CVector2D &camPos, float fHugeSectorMaxRenderDistSqr, const RwRGBA &color)
+{
+	if ( !bUseCamStartY )
+	{
+		for ( int32 x = 0; x < 26; x++ )
+		{
+			for ( int32 y = 0; y < 5; y++ )
+			{
+				float fX = WATER_SIGN_X(float(x) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
+				float fY = WATER_SIGN_Y(float(y) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
+				
+				CVector2D vecExtraHugeSectorCentre
+				(
+					fX + EXTRAHUGE_SECTOR_SIZE/2,
+					fY + EXTRAHUGE_SECTOR_SIZE/2
+				);
+				
+				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
+			}
+		}
+	}
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -406,25 +430,7 @@ CWaterLevel::RenderWater()
 	bottom -> top && left -> right
 	*/
 
-	if ( !bUseCamStartY )
-	{
-		for ( int32 x = 0; x < 26; x++ )
-		{
-			for ( int32 y = 0; y < 5; y++ )
-			{
-				float fX = WATER_SIGN_X(float(x) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
-				float fY = WATER_SIGN_Y(float(y) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
-				
-				CVector2D vecExtraHugeSectorCentre
-				(
-					fX + EXTRAHUGE_SECTOR_SIZE/2,
-					fY + EXTRAHUGE_SECTOR_SIZE/2
-				);
-				
-				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
-			}
-		}
-	}
+	RenderHugeSectorsAtStartY(bUseCamStartY, camPos, fHugeSectorMaxRenderDistSqr, color);
 	
 	for ( int32 y = 5; y < 21; y++ )
 	{
