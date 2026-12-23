@@ -53,6 +53,16 @@ HasLeftSuburbs(const CVector &playerCoors)
 		playerCoors.x > -450.0f && playerCoors.y < -1400.0f;
 }
 
+static void
+LoadCollisionOfLevel(eLevelName level, bool forceLevelChange)
+{
+	if(level != LEVEL_GENERIC && level != CGame::currLevel)
+		CGame::currLevel = level;
+	if(CCollision::ms_collisionInMemory != CGame::currLevel)
+		CCollision::LoadCollisionWhenINeedIt(forceLevelChange);
+	CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
+}
+
 void
 CCollision::Update(void)
 {
@@ -83,11 +93,7 @@ CCollision::Update(void)
 			}
 		}
 	}
-	if(level != LEVEL_GENERIC && level != CGame::currLevel)
-		CGame::currLevel = level;
-	if(ms_collisionInMemory != CGame::currLevel)
-		LoadCollisionWhenINeedIt(forceLevelChange);
-	CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
+	LoadCollisionOfLevel(level, forceLevelChange);
 }
 
 eLevelName
