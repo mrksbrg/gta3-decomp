@@ -338,14 +338,20 @@ Const static bool8 HornPattern[8][44] = {
 };
 
 static void
+ProcessWetRoadAndSkidding(cAudioManager *audio, cVehicleParams &params)
+{
+	if (CWeather::WetRoads > 0.0f)
+		audio->ProcessWetRoadNoise(params);
+	audio->ProcessVehicleSkidding(params);
+}
+
+static void
 ProcessFullSizeCar(cAudioManager *audio, cVehicleParams &params)
 {
 	if (!audio->ProcessVehicleRoadNoise(params))
 		return;
 	if (params.m_nIndex == DODO) {
-		if (CWeather::WetRoads > 0.0f)
-			audio->ProcessWetRoadNoise(params);
-		audio->ProcessVehicleSkidding(params);
+		ProcessWetRoadAndSkidding(audio, params);
 	} else {
 		audio->ProcessReverseGear(params);
 		if (CWeather::WetRoads > 0.0f)
