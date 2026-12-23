@@ -319,6 +319,13 @@ CRenderer::RenderRoads(void)
 	POP_RENDERGROUP();
 }
 
+static bool
+IsDrawnSorted(CEntity *e)
+{
+	return e->IsVehicle() ||
+	       e->IsPed() && CVisibilityPlugins::GetClumpAlpha((RpClump*)e->m_rwObject) != 255;
+}
+
 void
 CRenderer::RenderEverythingBarRoads(void)
 {
@@ -342,8 +349,7 @@ CRenderer::RenderEverythingBarRoads(void)
 			continue;
 #endif
 
-		if(e->IsVehicle() ||
-		   e->IsPed() && CVisibilityPlugins::GetClumpAlpha((RpClump*)e->m_rwObject) != 255){
+		if(IsDrawnSorted(e)){
 			if(e->IsVehicle() && ((CVehicle*)e)->IsBoat()){
 				ei.ent = e;
 				dist = ms_vecCameraPosition - e->GetPosition();
