@@ -135,6 +135,20 @@ CCamera::ProcessFade(void)
 	}
 }
 
+static void
+SetMusicFadeVolume(CCamera *camera)
+{
+	if(camera->m_fFLOATingFadeMusic > 255.0f){
+		camera->m_bMusicFading = false;
+		camera->m_fFLOATingFadeMusic = 255.0f;
+		DMAudio.SetEffectsFadeVol(0);
+		DMAudio.SetMusicFadeVol(0);
+	}else{
+		DMAudio.SetEffectsFadeVol(127 - camera->m_fFLOATingFadeMusic/255.0f * 127);
+		DMAudio.SetMusicFadeVol(127 - camera->m_fFLOATingFadeMusic/255.0f * 127);
+	}
+}
+
 void
 CCamera::ProcessMusicFade(void)
 {
@@ -168,15 +182,7 @@ CCamera::ProcessMusicFade(void)
 			}else
 				m_fFLOATingFadeMusic = 255.0f*fade/m_fTimeToFadeMusic;
 
-			if(m_fFLOATingFadeMusic > 255.0f){
-				m_bMusicFading = false;
-				m_fFLOATingFadeMusic = 255.0f;
-				DMAudio.SetEffectsFadeVol(0);
-				DMAudio.SetMusicFadeVol(0);
-			}else{
-				DMAudio.SetEffectsFadeVol(127 - m_fFLOATingFadeMusic/255.0f * 127);
-				DMAudio.SetMusicFadeVol(127 - m_fFLOATingFadeMusic/255.0f * 127);
-			}
+			SetMusicFadeVolume(this);
 		}
 	}
 }
