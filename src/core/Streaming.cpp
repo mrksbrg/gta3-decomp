@@ -841,12 +841,18 @@ CStreaming::IsObjectInCdImage(int32 id)
 }
 
 
+static bool
+IsFreeOfScript(int32 id)
+{
+	return (id >= STREAM_OFFSET_TXD || CModelInfo::GetModelInfo(id)->GetModelType() != MITYPE_VEHICLE) &&
+		(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_SCRIPTOWNED) == 0;
+}
+
 void
 CStreaming::SetModelIsDeletable(int32 id)
 {
 	ms_aInfoForModel[id].m_flags &= ~STREAMFLAGS_DONT_REMOVE;
-	if ((id >= STREAM_OFFSET_TXD || CModelInfo::GetModelInfo(id)->GetModelType() != MITYPE_VEHICLE) &&
-	   (ms_aInfoForModel[id].m_flags & STREAMFLAGS_SCRIPTOWNED) == 0){
+	if (IsFreeOfScript(id)){
 		if(ms_aInfoForModel[id].m_loadState != STREAMSTATE_LOADED)
 			RemoveModel(id);
 		else if(ms_aInfoForModel[id].m_next == nil)
