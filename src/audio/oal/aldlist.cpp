@@ -41,6 +41,18 @@ ReadEAXVersions(ALDEVICEINFO &ALDeviceInfo)
 		ALDeviceInfo.Extensions |= ADEXT_EAX5;
 }
 
+static void
+ReadDistanceExtensions(ALDEVICEINFO &ALDeviceInfo)
+{
+	if (alIsExtensionPresent("AL_EXT_OFFSET") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_OFFSET;
+
+	if (alIsExtensionPresent("AL_EXT_LINEAR_DISTANCE") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_LINEAR_DISTANCE;
+	if (alIsExtensionPresent("AL_EXT_EXPONENT_DISTANCE") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EXT_EXPONENT_DISTANCE;
+}
+
 ALDeviceList::ALDeviceList()
 {
 	char *devices;
@@ -84,13 +96,7 @@ ALDeviceList::ALDeviceList()
 							ALDeviceInfo.Extensions |= ADEXT_EXT_EFX;
 
 						// Check for AL Extensions
-						if (alIsExtensionPresent("AL_EXT_OFFSET") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_OFFSET;
-
-						if (alIsExtensionPresent("AL_EXT_LINEAR_DISTANCE") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_LINEAR_DISTANCE;
-						if (alIsExtensionPresent("AL_EXT_EXPONENT_DISTANCE") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EXT_EXPONENT_DISTANCE;
+						ReadDistanceExtensions(ALDeviceInfo);
 						
 						ReadEAXVersions(ALDeviceInfo);
 
