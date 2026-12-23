@@ -180,3 +180,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CMenuLineLister::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CMenuLineLister::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CMenuMultiChoice::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMenuSlider::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
