@@ -342,6 +342,22 @@ MoveCamOutOfWalls(CCam *cam, const CVector &TargetCoors)
 	}
 }
 
+static void
+WidenCarFOVWithSpeed(CCam *cam, CVehicle *car, bool isCarOrBike)
+{
+	if (isCarOrBike) {
+		// 0.4f: CAR_FOV_START_SPEED
+		if (DotProduct(car->GetForward(), car->m_vecMoveSpeed) > 0.4f)
+			cam->FOV += (DotProduct(car->GetForward(), car->m_vecMoveSpeed) - 0.4f) * CTimer::GetTimeStep();
+	}
+
+	if (cam->FOV > DefaultFOV)
+		// 0.98f: CAR_FOV_FADE_MULT
+		cam->FOV = Pow(0.98f, CTimer::GetTimeStep()) * (cam->FOV - DefaultFOV) + DefaultFOV;
+
+	cam->FOV = Clamp(cam->FOV, DefaultFOV, DefaultFOV + 30.0f);
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -469,17 +485,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		if (TheCamera.m_bIdleOn)
 			TheCamera.m_uiTimeWeEnteredIdle = CTimer::GetTimeInMilliseconds();
 	} else {
-		if (isCar || isBike) {
-			// 0.4f: CAR_FOV_START_SPEED
-			if (DotProduct(car->GetForward(), car->m_vecMoveSpeed) > 0.4f)
-				FOV += (DotProduct(car->GetForward(), car->m_vecMoveSpeed) - 0.4f) * CTimer::GetTimeStep();
-		}
-
-		if (FOV > DefaultFOV)
-			// 0.98f: CAR_FOV_FADE_MULT
-			FOV = Pow(0.98f, CTimer::GetTimeStep()) * (FOV - DefaultFOV) + DefaultFOV;
-
-		FOV = Clamp(FOV, DefaultFOV, DefaultFOV + 30.0f);
+		WidenCarFOVWithSpeed(this, car, isCar || isBike);
 	}
 
 	// WORKAROUND: I still don't know how looking behind works (m_bCamDirectlyInFront is unused in III, they seem to use m_bUseTransitionBeta)
