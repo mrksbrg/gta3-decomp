@@ -443,6 +443,31 @@ ReadAndWait(CdReadInfo *pChannel)
 	}
 }
 
+static void
+ReadOverlapped(CdReadInfo *pChannel)
+{
+	DWORD NumberOfBytesTransferred;
+	
+	if ( ReadFile(pChannel->hFile,
+			pChannel->pBuffer,
+			pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE,
+			NULL,
+			&pChannel->Overlapped) )
+	{
+		pChannel->nStatus = STREAM_NONE;
+	}
+	// Beware: This is blocking call (because of last parameter)
+	else if ( GetLastError() == ERROR_IO_PENDING
+			&& GetOverlappedResult(pChannel->hFile, &pChannel->Overlapped, &NumberOfBytesTransferred, TRUE) )
+	{
+		pChannel->nStatus = STREAM_NONE;
+	}
+	else
+	{
+		pChannel->nStatus = STREAM_ERROR;
+	}
+}
+
 DWORD
 WINAPI CdStreamThread(LPVOID lpThreadParameter)
 {
@@ -469,26 +494,7 @@ WINAPI CdStreamThread(LPVOID lpThreadParameter)
 				ASSERT(pChannel->hFile != nil );
 				ASSERT(pChannel->pBuffer != nil );
 				
-				DWORD NumberOfBytesTransferred;
-				
-				if ( ReadFile(pChannel->hFile,
-						pChannel->pBuffer,
-						pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE,
-						NULL,
-						&pChannel->Overlapped) )
-				{
-					pChannel->nStatus = STREAM_NONE;
-				}
-				// Beware: This is blocking call (because of last parameter)
-				else if ( GetLastError() == ERROR_IO_PENDING
-						&& GetOverlappedResult(pChannel->hFile, &pChannel->Overlapped, &NumberOfBytesTransferred, TRUE) )
-				{
-					pChannel->nStatus = STREAM_NONE;
-				}
-				else
-				{
-					pChannel->nStatus = STREAM_ERROR;
-				}
+				ReadOverlapped(pChannel);
 			}
 			else
 			{
