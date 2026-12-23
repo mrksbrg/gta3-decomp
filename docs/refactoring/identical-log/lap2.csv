@@ -1274,3 +1274,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,LookWhereCameraLooks,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,LookForBoatNearby,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,PlaySoundOfWeaponWithoutZoom,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::ProcessControl differs
+2026-12-24,,P,StopGettingInOnRequest,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,

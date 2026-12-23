@@ -546,6 +546,12 @@ IsDoorBusy(CPlayerPed *player, CAnimBlendAssociation *rollDoorAssoc)
 	return player->m_pMyVehicle->m_nGettingOutFlags & CAR_DOOR_FLAG_LF || rollDoorAssoc;
 }
 
+static bool
+WantsToEnterCar(CPlayerPed *player)
+{
+	return player->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || player->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 static void
 StopGettingInOnRequest(CPlayerPed *player, CPad *padUsed)
 {
@@ -553,7 +559,7 @@ StopGettingInOnRequest(CPlayerPed *player, CPad *padUsed)
 		if (GivesUpGettingIn(padUsed)) {
 
 			player->RestorePreviousState();
-			if (player->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || player->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+			if (WantsToEnterCar(player)) {
 				player->RestorePreviousObjective();
 			}
 		}
