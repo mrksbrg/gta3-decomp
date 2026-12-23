@@ -898,6 +898,13 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	}
 }
 
+static bool
+IsNonLODMissingOrVisible(CSimpleModelInfo *nonLOD)
+{
+	return nonLOD == nil ||
+	       nonLOD->GetRwObject() && nonLOD->m_alpha == 255;
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -924,8 +931,7 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 	// loaded or not completely faded in yet.
 	if(dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE){
 		// No non-LOD or non-LOD is completely visible.
-		if(nonLOD == nil ||
-		   nonLOD->GetRwObject() && nonLOD->m_alpha == 255)
+		if(IsNonLODMissingOrVisible(nonLOD))
 			return VIS_INVISIBLE;
 
 		// But if it is a time object, we'd rather draw the wrong
