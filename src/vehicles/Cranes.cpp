@@ -288,6 +288,14 @@ CarryVehicle(CCrane *crane, const CVector &vecHook)
 }
 
 static void
+TurnHookForwards(CCrane *crane, float angle)
+{
+	crane->m_fHookAngle += angle;
+	if (crane->m_fHookAngle > TWOPI)
+		crane->m_fHookAngle -= TWOPI;
+}
+
+static void
 SwingHook(CCrane *crane)
 {
 	int16 rnd = (crane->m_pCraneEntity->m_randomSeed + (CTimer::GetTimeInMilliseconds() >> 11)) & 0xF;
@@ -299,9 +307,7 @@ SwingHook(CCrane *crane)
 			crane->m_fHookAngle += TWOPI;
 	}
 	else if (rnd > 5 && rnd < 12) {
-		crane->m_fHookAngle += OSCILLATION_SPEED * CTimer::GetTimeStep();
-		if (crane->m_fHookAngle > TWOPI)
-			crane->m_fHookAngle -= TWOPI;
+		TurnHookForwards(crane, OSCILLATION_SPEED * CTimer::GetTimeStep());
 	}
 }
 
@@ -629,9 +635,7 @@ TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 				crane->m_fHookAngle += TWOPI;
 		}
 		else {
-			crane->m_fHookAngle += fHookAngleChangeThisFrame;
-			if (crane->m_fHookAngle > TWOPI)
-				crane->m_fHookAngle -= TWOPI;
+			TurnHookForwards(crane, fHookAngleChangeThisFrame);
 		}
 		bAngleMovementFinished = false;
 	}
