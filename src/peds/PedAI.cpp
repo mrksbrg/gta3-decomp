@@ -2368,6 +2368,14 @@ CanNoLongerEnterCar(CPed *ped, CPed *pedInSeat)
 	return ped->m_fHealth == 0.0f || CPad::GetPad(0)->ArePlayerControlsDisabled() && pedInSeat && pedInSeat->IsPlayer();
 }
 
+#ifdef CANCELLABLE_CAR_ENTER
+static bool
+CanLeaveDoorSwinging(CPed *ped, CVehicle *veh, eDoors door)
+{
+	return !veh->IsDoorMissing(door) && veh->CanPedOpenLocks(ped) && veh->IsCar();
+}
+#endif
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -2418,7 +2426,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 			}
 		}
 #ifdef CANCELLABLE_CAR_ENTER
-		if (!veh->IsDoorMissing(door) && veh->CanPedOpenLocks(ped) && veh->IsCar()) {
+		if (CanLeaveDoorSwinging(ped, veh, door)) {
 			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
 		}
 #endif
