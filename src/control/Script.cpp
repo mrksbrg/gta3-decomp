@@ -741,6 +741,15 @@ IsFailedMissionScript(CRunningScript *runningScript)
 	return runningScript->m_bMissionFlag && CTheScripts::FailCurrentMission == 1 && runningScript->m_nStackPointer == 1;
 }
 
+static void
+ExpireBigMessages(void)
+{
+	for (int i = 0; i < NUMBIGMESSAGES; i++){
+		if (CMessages::BIGMessages[i].m_Stack[0].m_pText != nil)
+			CMessages::BIGMessages[i].m_Stack[0].m_nStartTime = 0;
+	}
+}
+
 void CRunningScript::Process()
 {
 #ifdef USE_ADVANCED_SCRIPT_DEBUG_OUTPUT
@@ -760,10 +769,7 @@ void CRunningScript::Process()
 	if (!CPad::GetPad(0)->GetCrossJustDown())
 		return;
 	m_nWakeTime = 0;
-	for (int i = 0; i < NUMBIGMESSAGES; i++){
-		if (CMessages::BIGMessages[i].m_Stack[0].m_pText != nil)
-			CMessages::BIGMessages[i].m_Stack[0].m_nStartTime = 0;
-	}
+	ExpireBigMessages();
 	if (CMessages::BriefMessages[0].m_pText != nil)
 		CMessages::BriefMessages[0].m_nStartTime = 0;
 }
