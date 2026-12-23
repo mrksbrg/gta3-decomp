@@ -1658,6 +1658,21 @@ IsFirstPersonFireMode(int16 mode)
 		|| mode == CCam::MODE_HELICANNON_1STPERSON;
 }
 
+static void
+ShakeAim(eWeaponType weaponType)
+{
+	if ( weaponType == WEAPONTYPE_M16 )
+	{
+		TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
+		TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
+	}
+	else if ( weaponType == WEAPONTYPE_HELICANNON )
+	{
+		TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
+		TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
+	}
+}
+
 bool
 CWeapon::FireM16_1stPerson(CEntity *shooter)
 {
@@ -1709,16 +1724,7 @@ CWeapon::FireM16_1stPerson(CEntity *shooter)
 #endif
 		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 
-		if ( m_eWeaponType == WEAPONTYPE_M16 )
-		{
-			TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
-			TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
-		}
-		else if ( m_eWeaponType == WEAPONTYPE_HELICANNON )
-		{
-			TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
-			TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
-		}
+		ShakeAim(m_eWeaponType);
 	}
 
 	return true;
