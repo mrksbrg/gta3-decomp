@@ -350,6 +350,38 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 }
 
 
+static void
+ReleasePadTwoKeys(RwInt32 c, CPad *pad1)
+{
+	if ( CPad::m_bMapPadOneToPadTwo )
+	{
+		if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 0;
+		if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = 0;
+		if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 0;
+		if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = 0;
+		if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 0;
+		if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = 0;
+		if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 0;
+		if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = 0;
+		if ( c == 'Z' ) pad1->PCTempKeyState.LeftShoulder1 = 0;
+		if ( c == 'X' ) pad1->PCTempKeyState.LeftShoulder2 = 0;
+		if ( c == 'C' ) pad1->PCTempKeyState.RightShoulder1 = 0;
+		if ( c == 'V' ) pad1->PCTempKeyState.RightShoulder2 = 0;
+		if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 0;
+		if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 0;
+		if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 0;
+		if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 0;
+		if ( c == 'B' ) pad1->PCTempKeyState.Start = 0;
+		if ( c == 'N' ) pad1->PCTempKeyState.Select = 0;
+		if ( c == 'M' ) pad1->PCTempKeyState.Square = 0;
+		if ( c == ',' ) pad1->PCTempKeyState.Triangle = 0;
+		if ( c == '.' ) pad1->PCTempKeyState.Cross = 0;
+		if ( c == '/' ) pad1->PCTempKeyState.Circle = 0;
+		if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 0;
+		if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 0;
+	}
+}
+
 static RsEventStatus 
 HandleKeyUp(RsKeyStatus *keyStatus)
 {
@@ -654,33 +686,7 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 				}
 		}
 		
-		if ( CPad::m_bMapPadOneToPadTwo )
-		{
-			if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 0;
-			if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = 0;
-			if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 0;
-			if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = 0;
-			if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 0;
-			if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = 0;
-			if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 0;
-			if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = 0;
-			if ( c == 'Z' ) pad1->PCTempKeyState.LeftShoulder1 = 0;
-			if ( c == 'X' ) pad1->PCTempKeyState.LeftShoulder2 = 0;
-			if ( c == 'C' ) pad1->PCTempKeyState.RightShoulder1 = 0;
-			if ( c == 'V' ) pad1->PCTempKeyState.RightShoulder2 = 0;
-			if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 0;
-			if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 0;
-			if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 0;
-			if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 0;
-			if ( c == 'B' ) pad1->PCTempKeyState.Start = 0;
-			if ( c == 'N' ) pad1->PCTempKeyState.Select = 0;
-			if ( c == 'M' ) pad1->PCTempKeyState.Square = 0;
-			if ( c == ',' ) pad1->PCTempKeyState.Triangle = 0;
-			if ( c == '.' ) pad1->PCTempKeyState.Cross = 0;
-			if ( c == '/' ) pad1->PCTempKeyState.Circle = 0;
-			if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 0;
-			if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 0;
-		}
+		ReleasePadTwoKeys(c, pad1);
 	}
 	
 	return rsEVENTPROCESSED;
