@@ -259,6 +259,15 @@ uint8 CCarCtrl::FindPathDirection(int32 prevNode, int32 curNode, int32 nextNode)
 	return PATH_DIRECTION_STRAIGHT;
 }
 
+static bool
+IsNotChasingFromFarAway(CVehicle* pVehicle)
+{
+	return pVehicle->AutoPilot.m_nCarMission != MISSION_RAMPLAYER_FARAWAY &&
+		pVehicle->AutoPilot.m_nCarMission != MISSION_BLOCKPLAYER_FARAWAY &&
+		pVehicle->AutoPilot.m_nCarMission != MISSION_RAMCAR_FARAWAY &&
+		pVehicle->AutoPilot.m_nCarMission != MISSION_BLOCKCAR_FARAWAY;
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -369,10 +378,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 			/* No lane switching if following car from far away */
 			/* ...although it's always one of those. */
 			if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
-			  pVehicle->AutoPilot.m_nCarMission != MISSION_RAMPLAYER_FARAWAY &&
-			  pVehicle->AutoPilot.m_nCarMission != MISSION_BLOCKPLAYER_FARAWAY &&
-			  pVehicle->AutoPilot.m_nCarMission != MISSION_RAMCAR_FARAWAY &&
-			  pVehicle->AutoPilot.m_nCarMission != MISSION_BLOCKCAR_FARAWAY){
+			  IsNotChasingFromFarAway(pVehicle)){
 				if (CGeneral::GetRandomTrueFalse())
 					pVehicle->AutoPilot.m_nNextLane += 1;
 				else
