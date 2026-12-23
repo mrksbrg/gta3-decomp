@@ -162,18 +162,6 @@ UpdateScrollBars(void)
 	}
 }
 
-static void
-UpdateTowerClocks(void)
-{
-	int16 i;
-
-	for (i = 0; i < ARRAY_SIZE(aTowerClocks); ++i)
-	{
-		if (aTowerClocks[i].IsVisible() || (CTimer::GetFrameCounter() + i) % 8 == 0)
-			aTowerClocks[i].Update();
-	}
-}
-
 void CMovingThings::Update()
 {
 	int16 i;
@@ -194,7 +182,11 @@ void CMovingThings::Update()
 #endif
 
 	UpdateScrollBars();
-	UpdateTowerClocks();
+	for (i = 0; i < ARRAY_SIZE(aTowerClocks); ++i)
+	{
+		if (aTowerClocks[i].IsVisible() || (CTimer::GetFrameCounter() + i) % 8 == 0)
+			aTowerClocks[i].Update();
+	}
 	for (i = 0; i < ARRAY_SIZE(aDigitalClocks); ++i)
 	{
 		if (aDigitalClocks[i].IsVisible() || (CTimer::GetFrameCounter() + i) % 8 == 0)
