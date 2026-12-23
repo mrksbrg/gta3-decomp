@@ -314,3 +314,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,cAudioManager::SetupSuspectLastSeenReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: cAudioManager::SetupSuspectLastSeenReport differs; AddToRadioIfKnown is new
 2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoBulletImpact differs
 2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoBulletImpact differs; CWeapon::DoBulletImpact is new; None is new
+2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoBulletImpact differs
+2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoBulletImpact differs
+2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoBulletImpact differs
+2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
