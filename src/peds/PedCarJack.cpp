@@ -196,36 +196,43 @@ StopSitAnim(CPed *ped)
 		animAssoc->blendDelta = -1000.0f;
 }
 
-void
-CPed::BeingDraggedFromCar(void)
+static void
+PlayDraggedOutAnim(CPed *ped)
 {
 	AnimationId enterAnim;
 	bool dontRunAnim = false;
+
+	if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
+		if (ped->bWillBeQuickJacked) {
+			enterAnim = ANIM_STD_QUICKJACKED;
+		} else if (ped->m_pMyVehicle->bLowVehicle) {
+			enterAnim = ANIM_STD_JACKEDCAR_LO_LHS;
+		} else {
+			enterAnim = ANIM_STD_JACKEDCAR_LHS;
+		}
+	} else if (ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR) {
+		if (ped->m_pMyVehicle->bLowVehicle)
+			enterAnim = ANIM_STD_JACKEDCAR_LO_RHS;
+		else
+			enterAnim = ANIM_STD_JACKEDCAR_RHS;
+	} else
+		dontRunAnim = true;
+
+
+	if (!dontRunAnim)
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, enterAnim);
+}
+
+void
+CPed::BeingDraggedFromCar(void)
+{
 	PedLineUpPhase lineUpType;
 
 	if (!m_pVehicleAnim) {
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
 		StopSitAnim(this);
 
-		if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR) {
-			if (bWillBeQuickJacked) {
-				enterAnim = ANIM_STD_QUICKJACKED;
-			} else if (m_pMyVehicle->bLowVehicle) {
-				enterAnim = ANIM_STD_JACKEDCAR_LO_LHS;
-			} else {
-				enterAnim = ANIM_STD_JACKEDCAR_LHS;
-			}
-		} else if (m_vehDoor == CAR_DOOR_RF || m_vehDoor == CAR_DOOR_RR) {
-			if (m_pMyVehicle->bLowVehicle)
-				enterAnim = ANIM_STD_JACKEDCAR_LO_RHS;
-			else
-				enterAnim = ANIM_STD_JACKEDCAR_RHS;
-		} else
-			dontRunAnim = true;
-
-
-		if (!dontRunAnim)
-			m_pVehicleAnim = CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, enterAnim);
+		PlayDraggedOutAnim(this);
 
 		m_pVehicleAnim->SetFinishCallback(PedSetDraggedOutCarCB, this);
 		lineUpType = LINE_UP_TO_CAR_START;
