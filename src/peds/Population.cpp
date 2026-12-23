@@ -903,6 +903,12 @@ IsDrivenByRandomPed(CVehicle *veh)
 		veh->GetStatus() != STATUS_PLAYER_REMOTE;
 }
 
+static bool
+IsInAbandonedZone(eLevelName level, const CVector &pos)
+{
+	return level != LEVEL_GENERIC && level != CCollision::ms_collisionInMemory && pos.z > -4.0f;
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -923,7 +929,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 					CPopulation::FindCollisionZoneForCoors(&vehPos, &zone, &level);
 
 					// Level 0 is transition zones, and we don't wanna touch cars on transition zones.
-					if (level != LEVEL_GENERIC && level != CCollision::ms_collisionInMemory && vehPos.z > -4.0f) {
+					if (IsInAbandonedZone(level, vehPos)) {
 						if (veh->bIsLocked || !veh->CanBeDeleted()) {
 							MoveVehicleToRegenerationPoint(veh, movedVehicleCount);
 							++movedVehicleCount;
@@ -946,7 +952,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 				CPopulation::FindCollisionZoneForCoors(&pedPos, &zone, &level);
 
 				// Level 0 is transition zones, and we don't wanna touch peds on transition zones.
-				if (level != LEVEL_GENERIC && level != CCollision::ms_collisionInMemory && pedPos.z > -4.0f) {
+				if (IsInAbandonedZone(level, pedPos)) {
 					if (ped->CanBeDeleted()) {
 						CWorld::Remove(ped);
 						delete ped;

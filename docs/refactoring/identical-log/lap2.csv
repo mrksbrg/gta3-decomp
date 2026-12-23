@@ -433,3 +433,9 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
 2026-12-23,,P,CObjectData::Initialise,src/objects/ObjectData.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedType::LoadPedData differs
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedStats::Initialise differs; CPedType::LoadPedData differs; CPedStats::LoadPedStats differs
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::ServiceCollisions differs; cAudioManager::ServiceCollisions is gone
+2026-12-23,,D,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
