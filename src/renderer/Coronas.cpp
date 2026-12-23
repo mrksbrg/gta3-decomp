@@ -685,6 +685,12 @@ CRegisteredCorona::Update(void)
 	registeredThisFrame = false;
 }
 
+static bool
+AreLightsBroken(CEntity *entity)
+{
+	return entity->bRenderDamaged || !entity->bIsVisible || entity->GetUp().z < 0.96f;
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -694,7 +700,7 @@ CEntity::ProcessLightsForEntity(void)
 	bool lightOn, lightFlickering;
 	uint32 flashTimer1, flashTimer2, flashTimer3;
 
-	if(bRenderDamaged || !bIsVisible || GetUp().z < 0.96f)
+	if(AreLightsBroken(this))
 		return;
 
 	flashTimer1 = 0;

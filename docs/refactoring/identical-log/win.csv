@@ -11,3 +11,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,G,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,G,CTrafficLights::ScanForLightsOnMap,src/control/TrafficLights.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,E,CTrafficLights::DisplayActualLight,src/control/TrafficLights.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-23,,P,CEntity::ProcessLightsForEntity,src/renderer/Coronas.cpp,identical,19.44.35215,d06a7ceb3560,
