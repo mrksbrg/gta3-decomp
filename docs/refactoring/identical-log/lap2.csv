@@ -935,3 +935,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp src/vehicles/VehicleDamage.cpp src/vehicles/VehicleOccupants.cpp src/vehicles/VehiclePhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cAudioManager::PlayOneShot,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cAudioManager::PlayOneShot,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::DestroyAllGameCreatedEntities,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
