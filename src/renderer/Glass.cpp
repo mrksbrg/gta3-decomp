@@ -697,6 +697,21 @@ CGlass::WindowRespondsToSoftCollision(CEntity *entity, float amount)
 	}
 }
 
+static void
+CrackGlass(const CVector &point, CObject *object)
+{
+	if ( !object->bGlassCracked )
+	{
+		PlayOneShotScriptObject(SCRIPT_SOUND_GLASS_CRACK, object->GetPosition());
+		object->bGlassCracked = true;
+	}
+	else
+	{
+		if ( (CGeneral::GetRandomNumber() & 3) == 2 )
+			CGlass::WindowRespondsToCollision(object, 0.0f, CVector(0.0f, 0.0f, 0.0f), point, false);
+	}
+}
+
 void
 CGlass::WasGlassHitByBullet(CEntity *entity, CVector point)
 {
@@ -706,16 +721,7 @@ CGlass::WasGlassHitByBullet(CEntity *entity, CVector point)
 
 	if ( IsGlass(object->GetModelIndex()) )
 	{
-		if ( !object->bGlassCracked )
-		{
-			PlayOneShotScriptObject(SCRIPT_SOUND_GLASS_CRACK, object->GetPosition());
-			object->bGlassCracked = true;
-		}
-		else
-		{
-			if ( (CGeneral::GetRandomNumber() & 3) == 2 )
-				WindowRespondsToCollision(object, 0.0f, CVector(0.0f, 0.0f, 0.0f), point, false);
-		}
+		CrackGlass(point, object);
 	}
 }
 
