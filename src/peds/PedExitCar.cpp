@@ -678,6 +678,12 @@ LineUpWhileExiting(CPed *ped, AnimationId exitAnim, float animTime)
 	}
 }
 
+static bool
+ShouldKnockOver(CPed *foundPed, float animTime)
+{
+	return foundPed && animTime > 0.4f && foundPed->IsPedInControl();
+}
+
 void
 CPed::ExitCar(void)
 {
@@ -702,7 +708,7 @@ CPed::ExitCar(void)
 				break;
 			}
 		}
-		if (foundPed && animTime > 0.4f && foundPed->IsPedInControl())
+		if (ShouldKnockOver(foundPed, animTime))
 			foundPed->SetFall(1000, ANIM_STD_HIGHIMPACT_FRONT, 1);
 	}
 }
