@@ -308,16 +308,24 @@ CPhysical::GetHasCollidedWith(CEntity *ent)
 	return false;
 }
 
+static void
+RemoveCollisionRecord(CPhysical *physical, int i)
+{
+	int j;
+
+	for(j = i; j < physical->m_nCollisionRecords-1; j++)
+		physical->m_aCollisionRecords[j] = physical->m_aCollisionRecords[j+1];
+	physical->m_nCollisionRecords--;
+}
+
 void
 CPhysical::RemoveRefsToEntity(CEntity *ent)
 {
-	int i = 0, j;
+	int i = 0;
 
 	while(i < m_nCollisionRecords) {
 		if(m_aCollisionRecords[i] == ent){
-			for(j = i; j < m_nCollisionRecords-1; j++)
-				m_aCollisionRecords[j] = m_aCollisionRecords[j+1];
-			m_nCollisionRecords--;
+			RemoveCollisionRecord(this, i);
 		} else
 			i++;
 	}
