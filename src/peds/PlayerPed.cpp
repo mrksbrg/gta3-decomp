@@ -456,10 +456,16 @@ SetSpeedOfMoveState(CPlayerPed *player)
 	}
 }
 
+static bool
+IsStandingOnBoat(CPlayerPed *player)
+{
+	return player->m_pCurrentPhysSurface && player->m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)player->m_pCurrentPhysSurface)->IsBoat();
+}
+
 static void
 LookForBoatNearby(CPlayerPed *player)
 {
-	if (player->m_pCurrentPhysSurface && player->m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)player->m_pCurrentPhysSurface)->IsBoat()) {
+	if (IsStandingOnBoat(player)) {
 		player->bTryingToReachDryLand = true;
 	} else if (!(((uint8)CTimer::GetFrameCounter() + player->m_randomSeed) & 0xF)) {
 		CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(player->GetPosition(), 7.0f, nil,
