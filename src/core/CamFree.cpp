@@ -64,6 +64,49 @@ UpdateAlphaAndRotation(CCam *cam, float BetaDiff, bool Shooting, float TargetOri
 	}
 }
 
+static void
+LookAroundPed(CCam *cam, const CVector &Dist, float GroundDist)
+{
+	cam->Beta = CGeneral::GetATanOfXY(-Dist.x, -Dist.y);
+	cam->Alpha = CGeneral::GetATanOfXY(GroundDist, -Dist.z);
+	while(cam->Beta >= PI) cam->Beta -= 2.0f*PI;
+	while(cam->Beta < -PI) cam->Beta += 2.0f*PI;
+	while(cam->Alpha >= PI) cam->Alpha -= 2.0f*PI;
+	while(cam->Alpha < -PI) cam->Alpha += 2.0f*PI;
+
+	// Look around
+	float LookLeftRight, LookUpDown;
+	bool UseMouse = false;
+/*
+	float MouseX = CPad::GetPad(0)->GetMouseX();
+	float MouseY = CPad::GetPad(0)->GetMouseY();
+	if((MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled()){
+		UseMouse = true;
+		LookLeftRight = -2.5f*MouseX;
+		LookUpDown = 4.0f*MouseY;
+	}else
+*/
+	{
+		LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
+		LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
+	}
+	float AlphaOffset, BetaOffset;
+	if(UseMouse){
+		BetaOffset = LookLeftRight * TheCamera.m_fMouseAccelHorzntl * cam->FOV/80.0f;
+		AlphaOffset = LookUpDown * TheCamera.m_fMouseAccelVertical * cam->FOV/80.0f;
+	}else{
+		BetaOffset = LookLeftRight * fStickSens * (1.0f/20.0f) * cam->FOV/80.0f * CTimer::GetTimeStep();
+		AlphaOffset = LookUpDown * fStickSens * (0.6f/20.0f) * cam->FOV/80.0f * CTimer::GetTimeStep();
+	}
+
+	// Stop centering once stick has been touched
+	if(BetaOffset)
+		cam->Rotating = false;
+
+	cam->Beta += BetaOffset;
+	cam->Alpha += AlphaOffset;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -111,44 +154,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	// Beta = 0 is looking east, HALFPI is north, &c.
 	// Alpha positive is looking up
 	float GroundDist = Dist.Magnitude2D();
-	Beta = CGeneral::GetATanOfXY(-Dist.x, -Dist.y);
-	Alpha = CGeneral::GetATanOfXY(GroundDist, -Dist.z);
-	while(Beta >= PI) Beta -= 2.0f*PI;
-	while(Beta < -PI) Beta += 2.0f*PI;
-	while(Alpha >= PI) Alpha -= 2.0f*PI;
-	while(Alpha < -PI) Alpha += 2.0f*PI;
-
-	// Look around
-	float LookLeftRight, LookUpDown;
-	bool UseMouse = false;
-/*
-	float MouseX = CPad::GetPad(0)->GetMouseX();
-	float MouseY = CPad::GetPad(0)->GetMouseY();
-	if((MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled()){
-		UseMouse = true;
-		LookLeftRight = -2.5f*MouseX;
-		LookUpDown = 4.0f*MouseY;
-	}else
-*/
-	{
-		LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
-		LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
-	}
-	float AlphaOffset, BetaOffset;
-	if(UseMouse){
-		BetaOffset = LookLeftRight * TheCamera.m_fMouseAccelHorzntl * FOV/80.0f;
-		AlphaOffset = LookUpDown * TheCamera.m_fMouseAccelVertical * FOV/80.0f;
-	}else{
-		BetaOffset = LookLeftRight * fStickSens * (1.0f/20.0f) * FOV/80.0f * CTimer::GetTimeStep();
-		AlphaOffset = LookUpDown * fStickSens * (0.6f/20.0f) * FOV/80.0f * CTimer::GetTimeStep();
-	}
-
-	// Stop centering once stick has been touched
-	if(BetaOffset)
-		Rotating = false;
-
-	Beta += BetaOffset;
-	Alpha += AlphaOffset;
+	LookAroundPed(this, Dist, GroundDist);
 	while(Beta >= PI) Beta -= 2.0f*PI;
 	while(Beta < -PI) Beta += 2.0f*PI;
 	if(Alpha > DEGTORAD(45.0f)) Alpha = DEGTORAD(45.0f);
