@@ -460,17 +460,23 @@ SplashRoundOnWater(CVector *target, const CColPoint &point)
 	}
 }
 
+static void
+AddFlashOfRound(CVector *source)
+{
+	CParticle::AddParticle(PARTICLE_GUNFLASH, *source, CVector(0.0f, 0.0f, 0.0f));
+
+	CPointLights::AddLight(CPointLights::LIGHT_POINT,
+		*source, CVector(0.0f, 0.0f, 0.0f), 5.0f,
+		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
+}
+
 void
 FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 {
 	ASSERT(source!=nil);
 	ASSERT(target!=nil);
 
-	CParticle::AddParticle(PARTICLE_GUNFLASH, *source, CVector(0.0f, 0.0f, 0.0f));
-
-	CPointLights::AddLight(CPointLights::LIGHT_POINT,
-		*source, CVector(0.0f, 0.0f, 0.0f), 5.0f,
-		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
+	AddFlashOfRound(source);
 
 	CColPoint point;
 	CEntity *victim;
