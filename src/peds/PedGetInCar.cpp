@@ -223,12 +223,18 @@ HoldCar(CVehicle *veh)
 }
 
 static void
-GetArrestedInCar(CPed *ped, CVehicle *veh)
+ArrestPed(CPed *ped)
 {
-	CPed::PedSetInCarCB(nil, ped);
 	ped->m_nLastPedState = ped->m_nPedState;
 	ped->SetPedState(PED_ARRESTED);
 	ped->bGonnaKillTheCarJacker = false;
+}
+
+static void
+GetArrestedInCar(CPed *ped, CVehicle *veh)
+{
+	CPed::PedSetInCarCB(nil, ped);
+	ArrestPed(ped);
 	if (veh) {
 		veh->m_nNumGettingIn = 0;
 		veh->m_nGettingInFlags = 0;	
