@@ -558,6 +558,14 @@ EnlargeRcBandit(CAutomobile *car, CColModel *colModel)
 	}
 }
 
+static void
+FitSphereAroundBox(CColModel *colModel)
+{
+	float radius = Max(colModel->boundingBox.min.Magnitude(), colModel->boundingBox.max.Magnitude());
+	if(colModel->boundingSphere.radius < radius)
+		colModel->boundingSphere.radius = radius;
+}
+
 void
 CAutomobile::SetupSuspensionLines(void)
 {
@@ -596,9 +604,7 @@ CAutomobile::SetupSuspensionLines(void)
 	// adjust col model to include suspension lines
 	if(colModel->boundingBox.min.z > colModel->lines[0].p1.z)
 		colModel->boundingBox.min.z = colModel->lines[0].p1.z;
-	float radius = Max(colModel->boundingBox.min.Magnitude(), colModel->boundingBox.max.Magnitude());
-	if(colModel->boundingSphere.radius < radius)
-		colModel->boundingSphere.radius = radius;
+	FitSphereAroundBox(colModel);
 
 	EnlargeRcBandit(this, colModel);
 }
