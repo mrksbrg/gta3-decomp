@@ -248,6 +248,14 @@ CCamera::Init(void)
 
 
 // What a mess!
+static bool
+ShouldFindTarget(CCamera *camera, bool obbeCam)
+{
+	return (camera->m_bLookingAtPlayer || obbeCam) && camera->m_uiTransitionState == 0 ||
+		camera->pTargetEntity == nil ||
+		camera->m_bTargetJustBeenOnTrain;
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -264,9 +272,7 @@ CCamera::UpdateTargetEntity(void)
 		}
 	}
 
-	if((m_bLookingAtPlayer || obbeCam) && m_uiTransitionState == 0 ||
-	   pTargetEntity == nil ||
-	   m_bTargetJustBeenOnTrain){
+	if(ShouldFindTarget(this, obbeCam)){
 		if(FindPlayerVehicle())
 			pTargetEntity = FindPlayerVehicle();
 		else{

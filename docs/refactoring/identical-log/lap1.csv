@@ -503,3 +503,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,PlacePedInVehicle,src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,SetFixedModeOfCam,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CControllerConfigManager::GetControllerSettingTextKeyBoard,src/core/ControllerText.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CCamera::UpdateTargetEntity,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
