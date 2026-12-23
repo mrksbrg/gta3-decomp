@@ -200,6 +200,15 @@ void CStats::SetTotalNumberMissions(int32 total)
 	TotalNumberMissions = total;
 }
 
+static wchar *
+FindHighestCriminalRatingString(int rating)
+{
+	if (rating < 3200) return TheText.Get("RATNG12");
+	if (rating < 4000) return TheText.Get("RATNG13");
+	if (rating < 5000) return TheText.Get("RATNG14");
+	return TheText.Get("RATNG15");
+}
+
 wchar *CStats::FindCriminalRatingString()
 {
 	int rating = FindCriminalRatingNumber();
@@ -215,10 +224,7 @@ wchar *CStats::FindCriminalRatingString()
 	if (rating < 1400) return TheText.Get("RATNG9");
 	if (rating < 1900) return TheText.Get("RATNG10");
 	if (rating < 2500) return TheText.Get("RATNG11");
-	if (rating < 3200) return TheText.Get("RATNG12");
-	if (rating < 4000) return TheText.Get("RATNG13");
-	if (rating < 5000) return TheText.Get("RATNG14");
-	return TheText.Get("RATNG15");
+	return FindHighestCriminalRatingString(rating);
 }
 
 int32 CStats::FindCriminalRatingNumber()
