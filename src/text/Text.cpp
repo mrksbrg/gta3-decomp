@@ -189,10 +189,16 @@ CText::UpperCase(wchar *s)
 }
 
 
+static void
+ReadBytes(uint8 *dst, size_t length, uint8 *data, ssize_t *offset)
+{
+	for(size_t i = 0; i < length; i++)
+		dst[i] = data[(*offset)++];
+}
+
 void
 CKeyArray::Load(size_t length, uint8 *data, ssize_t *offset)
 {
-	size_t i;
 	uint8 *rawbytes;
 
 	// You can make numEntries size_t if you want to exceed 32-bit boundaries, everything else should be ready.
@@ -200,8 +206,7 @@ CKeyArray::Load(size_t length, uint8 *data, ssize_t *offset)
 	entries = new CKeyEntry[numEntries];
 	rawbytes = (uint8*)entries;
 
-	for(i = 0; i < length; i++)
-		rawbytes[i] = data[(*offset)++];
+	ReadBytes(rawbytes, length, data, offset);
 }
 
 void
