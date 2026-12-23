@@ -436,6 +436,15 @@ InitAnimations()
 	POP_MEMID();
 }
 
+static void
+LoadVehicleColoursAndMaps()
+{
+	CWorld::AddParticles();
+	CVehicleModelInfo::LoadVehicleColours();
+	CVehicleModelInfo::LoadEnvironmentMaps();
+	CTheZones::PostZoneCreation();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -542,10 +551,7 @@ bool CGame::Initialise(const char* datFile)
 	CFileLoader::LoadLevel("GTA3.DAT");
 #endif
 
-	CWorld::AddParticles();
-	CVehicleModelInfo::LoadVehicleColours();
-	CVehicleModelInfo::LoadEnvironmentMaps();
-	CTheZones::PostZoneCreation();
+	LoadVehicleColoursAndMaps();
 	POP_MEMID();
 
 #if GTA_VERSION <= GTA3_PS2_160
