@@ -149,14 +149,26 @@ AreAllNegative(const float *coords)
 }
 
 static bool
+IsRightOfScreen(const float *xs)
+{
+	return xs[0] > SCREEN_WIDTH && xs[1] > SCREEN_WIDTH &&
+	   xs[2] > SCREEN_WIDTH && xs[3] > SCREEN_WIDTH;
+}
+
+static bool
+IsBelowScreen(const float *ys)
+{
+	return ys[0] > SCREEN_HEIGHT && ys[1] > SCREEN_HEIGHT &&
+	   ys[2] > SCREEN_HEIGHT && ys[3] > SCREEN_HEIGHT;
+}
+
+static bool
 IsSpriteOffScreen(const float *xs, const float *ys)
 {
 	if(AreAllNegative(xs)) return true;
 	if(AreAllNegative(ys)) return true;
-	if(xs[0] > SCREEN_WIDTH && xs[1] > SCREEN_WIDTH &&
-	   xs[2] > SCREEN_WIDTH && xs[3] > SCREEN_WIDTH) return true;
-	if(ys[0] > SCREEN_HEIGHT && ys[1] > SCREEN_HEIGHT &&
-	   ys[2] > SCREEN_HEIGHT && ys[3] > SCREEN_HEIGHT) return true;
+	if(IsRightOfScreen(xs)) return true;
+	if(IsBelowScreen(ys)) return true;
 	return false;
 }
 
