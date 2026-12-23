@@ -3,4 +3,4 @@ lap1-001,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 14:
 lap1-002,src/core/CamCar.cpp,function CCam::WorkOutCamHeight,2026-12-23 14:51,aa85d82b89,4.66,6,2026-12-23 14:52,76a0c7187a,5.21,kept
 lap1-003,src/core/CamCar.cpp,function CCam::RotCamIfInFrontCar,2026-12-23 14:52,7e0a13b85f,5.21,6,2026-12-23 14:57,e6b7081575,5.58,kept
 lap1-004,src/core/CamCar.cpp,function CCam::Process_BehindBoat,2026-12-23 14:57,7d85a31cc6,5.58,6,2026-12-23 15:03,077beb9ff2,5.9,kept
-lap1-005,src/core/CamCar.cpp,function CCam::FixCamIfObscured,2026-12-23 15:03,74d679cac5,5.9,,,,,open
+lap1-005,src/core/CamCar.cpp,function CCam::FixCamIfObscured,2026-12-23 15:03,74d679cac5,5.9,4,2026-12-23 15:07,6b5f665893,6.14,kept
