@@ -610,6 +610,14 @@ Menu::appendEntry(MenuEntry *entry)
 	this->numEntries++;
 }
 
+static void
+GrowValueWidth(MenuEntry *e, int &maxValWidth)
+{
+	int valwidth = fontGetLen(((MenuEntry_Var*)e)->getValWidth());
+	if(valwidth > maxValWidth)
+		maxValWidth = valwidth;
+}
+
 void
 Menu::update(void)
 {
@@ -654,9 +662,7 @@ Menu::update(void)
 			this->numVisible++;
 
 		if(e->type == MENUVAR){
-			int valwidth = fontGetLen(((MenuEntry_Var*)e)->getValWidth());
-			if(valwidth > maxValWidth)
-				maxValWidth = valwidth;
+			GrowValueWidth(e, maxValWidth);
 		}
 		if(e->r.w > maxNameWidth)
 			maxNameWidth = e->r.w;
