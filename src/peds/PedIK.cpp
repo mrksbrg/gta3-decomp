@@ -175,6 +175,12 @@ CPedIK::GetWorldMatrix(RwFrame *source, RwMatrix *destination)
 	return destination;
 }
 
+static bool
+IsOutOfRange(float angle, float min, float max)
+{
+	return angle > max || angle < min;
+}
+
 LimbMoveStatus
 CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, LimbMovementInfo &moveInfo)
 {
@@ -193,7 +199,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 		result = ANGLES_SET_EXACTLY;
 	}
 
-	if (limb.yaw > moveInfo.maxYaw || limb.yaw < moveInfo.minYaw) {
+	if (IsOutOfRange(limb.yaw, moveInfo.minYaw, moveInfo.maxYaw)) {
 		limb.yaw = Clamp(limb.yaw, moveInfo.minYaw, moveInfo.maxYaw);
 		result = ANGLES_SET_TO_MAX;
 	}
@@ -211,7 +217,7 @@ CPedIK::MoveLimb(LimbOrientation &limb, float targetYaw, float targetPitch, Limb
 	else
 		result = ONE_ANGLE_COULDNT_BE_SET_EXACTLY;
 
-	if (limb.pitch > moveInfo.maxPitch || limb.pitch < moveInfo.minPitch) {
+	if (IsOutOfRange(limb.pitch, moveInfo.minPitch, moveInfo.maxPitch)) {
 		limb.pitch = Clamp(limb.pitch, moveInfo.minPitch, moveInfo.maxPitch);
 		result = ANGLES_SET_TO_MAX;
 	}
