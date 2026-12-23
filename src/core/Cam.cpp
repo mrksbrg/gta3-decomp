@@ -1023,6 +1023,19 @@ IsPedMovingFreely(int MoveState, bool Obscured, bool Shooting)
 	   !CPad::GetPad(0)->ForceCameraBehindPlayer() && !Obscured && !Shooting;
 }
 
+static bool
+IsBetaSetDirectly(bool StandingInTrain, bool Rotating)
+{
+	return TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront ||
+	   StandingInTrain || Rotating;
+}
+
+static bool
+MustCheckForBuildings(CCam *cam, bool PreviouslyObscured, float Center)
+{
+	return cam->m_bCollisionChecksOn || PreviouslyObscured || Center != 0.0f || cam->m_fCloseInPedHeightOffset > 0.00001f;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1207,7 +1220,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		TargetCoors.z -= 0.1f;
 
 		Center = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, true, false, false, true, false);
-		if(m_bCollisionChecksOn || PreviouslyObscured || Center != 0.0f || m_fCloseInPedHeightOffset > 0.00001f){
+		if(MustCheckForBuildings(this, PreviouslyObscured, Center)){
 			if(Center != 0.0f){
 				AngleToGoTo = Center;
 			}else{
@@ -1370,8 +1383,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	}
 
 
-	if(TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront ||
-	   StandingInTrain || Rotating){
+	if(IsBetaSetDirectly(StandingInTrain, Rotating)){
 		if(TheCamera.m_bCamDirectlyBehind){
 			Beta = TargetOrientation + PI;
 			Source.x = TargetCoors.x + RotDistance * Cos(Beta);
