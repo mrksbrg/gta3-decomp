@@ -257,6 +257,12 @@ SetDefaultColModel(CBaseModelInfo *modelInfo)
 	}
 }
 
+static bool
+IsPhysical(CEntity *entity)
+{
+	return entity->IsVehicle() || entity->IsPed() || entity->IsObject();
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -317,7 +323,7 @@ CAnimViewer::Update(void)
 			CWorld::Add(pTarget);
 			TheCamera.TakeControl(pTarget, CCam::MODE_MODELVIEW, JUMP_CUT, CAMCONTROL_SCRIPT);
 		}
-		if (pTarget->IsVehicle() || pTarget->IsPed() || pTarget->IsObject()) {
+		if (IsPhysical(pTarget)) {
 			((CPhysical*)pTarget)->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 		}
 #ifdef FIX_BUGS
