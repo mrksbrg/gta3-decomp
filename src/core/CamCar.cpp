@@ -80,6 +80,15 @@ FindWeeCarAlphaTarget(void)
 	return AlphaTarget;
 }
 
+static void
+UpdateRoadHeightFix(float TargetZOffSet, float &RoadHeightFix, float &RoadHeightFixSpeed)
+{
+	if(TargetZOffSet > RoadHeightFix)
+		RoadHeightFix = TargetZOffSet;
+	else
+		WellBufferMe(TargetZOffSet, &RoadHeightFix, &RoadHeightFixSpeed, 0.27f, 0.1f, false);
+}
+
 void
 CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 {
@@ -143,10 +152,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		}
 	}
 
-	if(TargetZOffSet > RoadHeightFix)
-		RoadHeightFix = TargetZOffSet;
-	else
-		WellBufferMe(TargetZOffSet, &RoadHeightFix, &RoadHeightFixSpeed, 0.27f, 0.1f, false);
+	UpdateRoadHeightFix(TargetZOffSet, RoadHeightFix, RoadHeightFixSpeed);
 
 	if(IsOffRoadSurface(colpoint) &&
 	   RoadHeightFix > 1.4f)
