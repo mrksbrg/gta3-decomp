@@ -358,6 +358,37 @@ TurnToClearSide(float &AngleToGoTo, float LateralLeft, float LateralRight)
 		AngleToGoTo += LateralLeft;
 }
 
+static void
+FinishFollowPed(CCam *cam, bool GoingBehind, CVector &TargetCoors)
+{
+	cam->Source.z += cam->m_fCamBufferedHeight;
+
+
+	// Clip Source if necessary
+
+	bool ClipSource = cam->m_fCloseInPedHeightOffset > 0.00001f && cam->m_fCamBufferedHeight > 0.001f;
+	if(ShouldClipSource(cam, GoingBehind, ClipSource)){
+		CColPoint colpoint;
+		CEntity *entity;
+		if(CWorld::ProcessLineOfSight(TargetCoors, cam->Source, colpoint, entity, true, false, false, true, false, true, true)){
+			cam->Source = colpoint.point;
+			if((TargetCoors - cam->Source).Magnitude2D() < 1.0f)
+				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+		}
+	}
+
+	TargetCoors.z += Min(1.0f, cam->m_fCamBufferedHeight/2.0f);
+	cam->m_cvecTargetCoorsForFudgeInter = TargetCoors;
+
+	cam->Front = TargetCoors - cam->Source;
+	cam->m_fRealGroundDist = cam->Front.Magnitude2D();
+	cam->m_fMinDistAwayFromCamWhenInterPolating = cam->m_fRealGroundDist;	
+	cam->Front.Normalise();
+	cam->GetVectorsReadyForRW();
+	TheCamera.m_bCamDirectlyBehind = false;
+	TheCamera.m_bCamDirectlyInFront = false;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -647,32 +678,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		LowerPedCam(this, TargetHeight, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
 	}
 
-	Source.z += m_fCamBufferedHeight;
-
-
-	// Clip Source if necessary
-
-	bool ClipSource = m_fCloseInPedHeightOffset > 0.00001f && m_fCamBufferedHeight > 0.001f;
-	if(ShouldClipSource(this, GoingBehind, ClipSource)){
-		CColPoint colpoint;
-		CEntity *entity;
-		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colpoint, entity, true, false, false, true, false, true, true)){
-			Source = colpoint.point;
-			if((TargetCoors - Source).Magnitude2D() < 1.0f)
-				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
-		}
-	}
-
-	TargetCoors.z += Min(1.0f, m_fCamBufferedHeight/2.0f);
-	m_cvecTargetCoorsForFudgeInter = TargetCoors;
-
-	Front = TargetCoors - Source;
-	m_fRealGroundDist = Front.Magnitude2D();
-	m_fMinDistAwayFromCamWhenInterPolating = m_fRealGroundDist;	
-	Front.Normalise();
-	GetVectorsReadyForRW();
-	TheCamera.m_bCamDirectlyBehind = false;
-	TheCamera.m_bCamDirectlyInFront = false;
+	FinishFollowPed(this, GoingBehind, TargetCoors);
 	PreviouslyObscured = BuildingCheckObscured;
 
 	ResetStatics = false;
