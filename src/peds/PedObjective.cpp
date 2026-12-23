@@ -642,6 +642,12 @@ IsBetterCarToTake(CPed *ped, CVehicle *nearVeh, const CVector &vehDistVec, float
 		&& nearVeh->CanPedOpenLocks(ped);
 }
 
+static bool
+IsThreat(CPed *ped, uint32 threatType)
+{
+	return threatType == PED_FLAG_GUN || (threatType == PED_FLAG_EXPLOSION && ped->m_threatEntity) || ped->m_threatEntity;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -725,7 +731,7 @@ CPed::ProcessObjective(void)
 						SetLookTimer(CGeneral::GetRandomNumberInRange(500, 1500));
 
 						// Second condition is pointless and isn't there in Mobile.
-						if (threatType == PED_FLAG_GUN || (threatType == PED_FLAG_EXPLOSION && m_threatEntity) || m_threatEntity) {
+						if (IsThreat(this, threatType)) {
 							if (m_threatEntity->IsPed())
 								SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
 						}
