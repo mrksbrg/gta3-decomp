@@ -179,6 +179,17 @@ CCutsceneHead::RenderLimb(int32 bone)
 }
 #endif
 
+static void
+ReadAnimation(RwStream *stream, RpHAnimHierarchy *hier)
+{
+	RpHAnimAnimation *anim;
+
+	if(RwStreamFindChunk(stream, rwID_HANIMANIMATION, nil, nil)){
+		anim = RpHAnimAnimationStreamRead(stream);
+		RpHAnimHierarchySetCurrentAnim(hier, anim);
+	}
+}
+
 void
 CCutsceneHead::PlayAnimation(const char *animName)
 {
@@ -207,10 +218,7 @@ CCutsceneHead::PlayAnimation(const char *animName)
 		CStreaming::ImGonnaUseStreamingMemory();
 
 		RwStreamSkip(stream, offset*CDSTREAM_SECTOR_SIZE);
-		if(RwStreamFindChunk(stream, rwID_HANIMANIMATION, nil, nil)){
-			anim = RpHAnimAnimationStreamRead(stream);
-			RpHAnimHierarchySetCurrentAnim(hier, anim);
-		}
+		ReadAnimation(stream, hier);
 
 		CStreaming::IHaveUsedStreamingMemory();
 

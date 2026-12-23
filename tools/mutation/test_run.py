@@ -1,0 +1,139 @@
+#!/usr/bin/env python
+"""Tests of run.py's worker without a compiler or a game: python tools/mutation/test_run.py"""
+
+import argparse
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import run  # noqa: E402
+
+
+class Worker(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.tree = self.tmp.name
+        os.makedirs(os.path.join(self.tree, "src"))
+        self.path = os.path.join(self.tree, "src", "a.cpp")
+        with open(self.path, "w") as f:
+            f.write("a+b;" * 20)
+        exe = run.exe_of(self.tree)
+        os.makedirs(os.path.dirname(exe))
+        open(exe, "w").close()
+        self.plan = [{"id": "m%d" % i, "file": "src/a.cpp", "line": 1, "offset": 4 * i + 1, "length": 1,
+                      "original": "+", "replacement": "-", "op": "x"} for i in range(12)]
+        self.saved = run.msbuild, run.run_game, run.time.sleep
+        run.time.sleep = lambda s: None
+
+    def tearDown(self):
+        run.msbuild, run.run_game, run.time.sleep = self.saved
+        self.tmp.cleanup()
+
+    def work(self, builds, trace):
+        """builds(mutated source?, number of builds so far) -> ok; trace(game number) -> text or None"""
+        n = {"b": 0, "g": 0}
+
+        def msbuild(tree):
+            n["b"] += 1
+            return builds("-" in open(self.path).read(), n["b"]), []
+
+        def run_game(exe, game_dir, args, timeout):
+            n["g"] += 1
+            text = trace(n["g"])
+            if text is not None:
+                with open(os.path.join(self.tree, "last_mutant.csv"), "w") as f:
+                    f.write(text)
+            return False, 1.0
+        run.msbuild, run.run_game = msbuild, run_game
+        args = argparse.Namespace(game_dir=self.tree, lane=None, hours=0, only_survivors_of=None, frames=1)
+        rc = run.worker(args, self.tree, ["src/a.cpp"], self.plan, {"src/a.cpp": {1: [(1, 1)]}}, {"1": "newgame"},
+                        0, 6, self.tree, {(1, 1): 1.0}, self.tree, "")
+        p = os.path.join(self.tree, "results.jsonl")
+        rows = [json.loads(l) for l in open(p)] if os.path.exists(p) else []
+        self.assertNotIn("-", open(self.path).read())  # always restored
+        return rc, [r["status"] for r in rows]
+
+    SAME = "x\n# end frames=1\n"
+    DIFF = "x\n# diverged at frame 3\n"
+
+    def test_normal(self):
+        rc, st = self.work(lambda mut, n: True, lambda g: self.SAME if g % 2 else self.DIFF)
+        self.assertEqual((rc, st), (0, ["survived", "killed"] * 6))
+
+    def test_real_compile_errors_are_recorded(self):
+        rc, st = self.work(lambda mut, n: not mut, lambda g: self.SAME)
+        self.assertEqual((rc, st), (0, ["compile_error"] * 12))
+
+    def test_broken_build_stops_and_records_nothing(self):
+        rc, st = self.work(lambda mut, n: n < 5, lambda g: self.SAME)
+        self.assertEqual((rc, st), (4, ["survived"] * 3))
+
+    def test_build_that_recovers(self):
+        rc, st = self.work(lambda mut, n: n not in (3, 4), lambda g: self.SAME)
+        self.assertEqual((rc, len(st)), (0, 12))
+
+    def test_no_game_starts(self):
+        rc, st = self.work(lambda mut, n: True, lambda g: self.SAME if g < 4 else None)
+        self.assertEqual((rc, st), (4, ["survived"] * 3))
+
+    def test_held_rows_are_written_once(self):
+        self.plan[2]["line"] = 99  # no run executes it
+        rc, st = self.work(lambda mut, n: True, lambda g: None if g in (2, 3) else self.SAME)
+        self.assertEqual((rc, sorted(st)), (0, ["killed", "no_coverage"] + ["survived"] * 10))
+
+    def test_silent_twice_is_a_kill(self):
+        rc, st = self.work(lambda mut, n: True, lambda g: None if g in (2, 3, 12, 13) else self.SAME)
+        self.assertEqual((rc, sorted(st)), (0, ["killed"] * 2 + ["survived"] * 10))
+
+
+    def test_one_early_end_is_not_a_kill(self):
+        for second, status in ((self.SAME, "survived"), (self.DIFF, "killed"), ("x\n", "killed")):
+            rc, st = self.work(lambda mut, n: True, lambda g: "x\n" if g == 1 else second if g == 2 else self.SAME)
+            self.assertEqual((rc, st), (0, [status] + ["survived"] * 11))
+            os.remove(os.path.join(self.tree, "results.jsonl"))
+
+
+class Retest(unittest.TestCase):
+    def test_collect_keeps_the_other_results(self):
+        import night
+        r = lambda i, f, s: json.dumps({"id": i, "file": f, "status": s})  # noqa: E731
+        old = [r("a", "x.cpp", "survived"), r("b", "x.cpp", "killed"), r("c", "y.cpp", "killed")]
+        got = [json.loads(l) for l in night.with_earlier([r("a", "x.cpp", "killed")], old, ["x.cpp"])]
+        self.assertEqual([(g["id"], g["status"]) for g in got], [("b", "killed"), ("a", "killed")])
+
+    def test_collect_knows_moved_mutants(self):
+        import night
+        r = lambda i, s: json.dumps({"id": i, "file": "x.cpp", "status": s})  # noqa: E731
+        got = night.with_earlier([r("new", "survived")], [r("old", "killed"), r("b", "killed")], ["x.cpp"], {"new": "old"})
+        self.assertEqual([json.loads(g)["id"] for g in got], ["b", "new"])
+
+    def test_retests_rank_last(self):
+        import night
+        folders = sorted(["2026-11-22-full", "2026-12-23-pilot", "2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
+        self.assertEqual(folders[2:], ["2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
+        measured = {json.loads(l)["file"] for l in night.earlier_results()}
+        lists = [open(os.path.join(night.PLAN, n + ".txt")).read().split() for n in ("near10", "win", "lap1", "lap2", "all")]
+        self.assertEqual(sorted(sum(lists[:4], [])), sorted(lists[4]))  # every file once
+        self.assertEqual(len(set(lists[4])), 85)
+        for name in ("near10", "win", "lap1", "lap2"):  # these folders sort anywhere: they may not share a file with the others
+            self.assertFalse(measured & set(open(os.path.join(night.PLAN, name + ".txt")).read().split()))
+
+    def test_start_commit_has_the_source(self):
+        import night
+        c = night.start_commit()
+        self.assertEqual(night.git("rev-parse", c + ":src").stdout, night.git("rev-parse", night.SOURCE + ":src").stdout)
+
+    def test_lists(self):
+        import night
+        self.assertEqual(len(night.only_ids("cam")), 522)
+        self.assertEqual(len(night.only_ids("hangs")), 175)
+        self.assertEqual(len(night.earlier_ids("hangs")), 14)
+        self.assertIsNone(night.only_ids("win"))
+        self.assertTrue(night.prepared_zip("win").endswith("prepared.zip"))
+
+
+if __name__ == "__main__":
+    unittest.main(warnings="ignore")

@@ -1,0 +1,383 @@
+# Refactoring Playbook
+
+The catalogue of changes the GTA III campaign may make. If a change is not one of the
+recipes below, it is not part of the campaign: propose it under *Growing the catalogue*.
+
+It starts from the five recipes the 3SX campaign started from (its commit `fea568087`,
+2026-09-01), restated for C++. Recipes that 3SX, ImageMagick or Jellyfin found later are
+left out on purpose, so that the catalogues' evolution can be compared.
+
+## The three rules
+
+1. **One recipe, one function, one commit.** Never combine two recipes in one commit.
+2. **Measure every step before committing it.** If Code Health did not go up, revert, unless
+   the step belongs to an open *series* (below), which is judged as a whole.
+   From about 1.1 up, a score has at most two decimals, so a small gain may not show. Then
+   one commit may apply the same recipe several times in the same function, but only until
+   the score visibly rises.
+3. **When in doubt, stop and report.** An unfinished task is fine. A silently changed game
+   is not.
+
+## Series
+
+Some changes pay off only together: splitting a large function first adds functions and
+arguments, and above 1.1 a score shows just two decimals. A series moves the score check,
+and nothing else, from the step to the end:
+
+```
+python tools/refactoring/series.py open --file src/peds/Ped.cpp --function CPed::Wait
+python tools/refactoring/step.py --series <id> --recipe E --function CPed::Wait --defer-replay --commit
+python tools/refactoring/series.py close
+```
+
+- Still one recipe, one function, one commit; scope, guard, mutants and build at every step.
+- One goal, stated when it is opened: `--function`, one function with the helpers extracted
+  from it, or `--smell "..."`, one named smell, such as one duplicated block.
+- One file, at most 20 steps, one open series per lane. While it is open, change that file
+  only through it. A step that raises the score by itself needs no series.
+- `close` keeps the series if the file's score is higher than at the opening. Otherwise it
+  reverts every step. Both outcomes are results: never delete a failed attempt.
+- An open series is never merged into `campaign/win-01`. An undone one may be, with its
+  reverts: its net change is nothing.
+
+## Absolutely forbidden
+
+- Changing a numeric literal (including `1.0f` to `1.0`), string, character or enum value.
+- Changing arithmetic, bit operations or shifts, or the grouping of floating-point terms.
+- Changing a comparison, including `<` to `<=`. `!(a < b)` is not `a >= b` for floats
+  that can be NaN: when Recipe G inverts a float comparison, write `!(a < b)`.
+- Reordering anything with side effects: assignments, I/O, calls. `CGeneral::GetRandom*`
+  and `myrand` advance one shared generator, so their order and number are behaviour.
+- Changing types, signedness or width. A parameter has the exact type of the variable.
+- Moving code into, out of or between `#if` branches, or changing a directive.
+- "Fixing" a bug. **Report it, leave it**, also when `FIX_BUGS` fixes similar ones.
+- Deleting code that looks dead.
+- Touching a data table, or anything saved to disk or read by the original data files.
+- Renaming a function used in another file.
+
+---
+
+## Recipe E - Extract Function
+
+**Use when:** *Bumpy Road Ahead*: a function with several separate blocks of nested logic.
+Each bump is a missing function.
+
+**How:**
+
+1. Find one nested block.
+2. Cut it into a new `static` function directly above the current one. In a member
+   function, pass `this` as a pointer parameter if the members it uses are public. Only
+   if they are not, declare a private member function.
+3. Pass every variable it reads as a parameter. Return the single value it produces.
+4. If the block writes to more than one outer variable, **skip it**. Do not invent an
+   out-parameter struct.
+5. A block that contains `return`, or a `break`, `continue` or `goto` that leaves it, is
+   not a block: skip it. A `static` local stays with the only code that uses it.
+
+```cpp
+// before
+void
+CThing::Update(void)
+{
+	// ... other work ...
+	if(m_nState == STATE_HIT){
+		if(m_nHitTimer > 0){
+			m_nHitTimer--;
+			if(m_nHitTimer == 0)
+				m_nState = STATE_IDLE;
+		}
+	}
+}
+
+// after
+static void
+RecoverFromHit(CThing *thing)
+{
+	if(thing->m_nState == STATE_HIT){
+		if(thing->m_nHitTimer > 0){
+			thing->m_nHitTimer--;
+			if(thing->m_nHitTimer == 0)
+				thing->m_nState = STATE_IDLE;
+		}
+	}
+}
+
+void
+CThing::Update(void)
+{
+	// ... other work ...
+	RecoverFromHit(this);
+}
+```
+
+Name it for **what it does**: `RecoverFromHit`, not `UpdatePart2`.
+
+---
+
+## Recipe G - Guard Clauses
+
+**Use when:** *Deep, Nested Complexity* (nesting depth 4 or more).
+
+**How:** invert the outermost condition and return early (`continue` in a loop body).
+Repeat until the main body sits at one level.
+
+```cpp
+// before                                // after
+if(ped != nil){                          if(ped == nil)
+	if(ped->IsPlayer()){                      return;
+		if(!ped->bInVehicle){             if(!ped->IsPlayer())
+			DoTheRealWork(ped);                return;
+		}                                 if(ped->bInVehicle)
+	}                                         return;
+}                                        DoTheRealWork(ped);
+```
+
+**Careful:** a guard must do exactly what falling through did. If anything follows the
+nested block, or the function returns a value you cannot trace, skip it. Objects with
+destructors must be destroyed at the same point.
+
+---
+
+## Recipe P - Named Predicate
+
+**Use when:** *Complex Conditional*, or *Complex Method* driven by compound conditions.
+
+**How:** move the expression into a `static bool` function whose name states the intent.
+
+```cpp
+// before
+if(veh->GetStatus() == STATUS_PLAYER && veh->m_fHealth < 250.0f && !veh->bIsBus)
+
+// after
+static bool
+IsPlayersBurningCar(CVehicle *veh)
+{
+	return veh->GetStatus() == STATUS_PLAYER && veh->m_fHealth < 250.0f && !veh->bIsBus;
+}
+```
+
+Copy the expression **character for character**. Do not simplify it or reorder operands:
+`&&` and `||` short-circuit, so the order decides which calls run.
+
+---
+
+## Recipe D - Deduplicate
+
+**Use when:** *Code Duplication*.
+
+**How:** only when the blocks are **identical or differ by a single value**. Extract one
+`static` helper and pass that value. If they differ in two or more places, leave them.
+All copies in one file may be replaced in the same commit.
+
+---
+
+## Recipe S - Split File
+
+**Use when:** *Lines of Code in a Single File*, or low cohesion of the whole file.
+
+**The last recipe for a file, never the first.** Reduce the functions first. Exception by the
+owner's decision: `Cam.cpp`, whose car camera is split off early (2026-12-23). Any other
+early split needs its own decision.
+
+**How:**
+
+1. Group functions that share a `static` variable or an obvious theme.
+2. Move the group, unchanged, to a new `.cpp` beside the original
+   (`Ped.cpp` -> `PedWander.cpp`), with the includes it needs. Declarations stay in the
+   existing header.
+3. premake globs the sources; `step.py` regenerates the project for new files.
+4. Declare a global that both files use with `extern` in the new file. A `static` function that
+   both call may be copied, unchanged, if it holds no `static` data itself.
+5. Commit with `step.py --recipe S --function <a moved function> --commit`. It checks that
+   every function and line moved unchanged and under the same `#if` conditions, replays at
+   once, and records the split in `docs/refactoring/splits.csv`.
+
+Do not split if a `static` function or variable would have to lose its `static`.
+
+Mutants, coverage and ready functions stay recorded under the original file. The tools find
+them through `splits.csv`, by function name and unchanged line text, and refuse a function
+they cannot trace. Run `ready.py` after a split: it lists the moved functions under their new
+file. A file's 50% bar stays that of the original.
+
+---
+
+## Recipe A - Argument Structs
+
+**Use when:** *Excess Number of Function Arguments*: five or more.
+
+**How:** values that every caller already passes side by side become one small struct: place and
+size, colour and intensity. An existing type (`CVector2D`, `CRGBA`) is better than a new one.
+
+```cpp
+// before
+static void RenderOneXLUSprite(float x, float y, float z, float w, float h,
+	uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a);
+
+// after
+static void RenderOneXLUSprite(const CSpriteQuad &quad, const CSpriteShade &shade);
+```
+
+- At most four arguments afterwards, in the struct's own constructor too. Otherwise the smell
+  only moves.
+- The struct only stores: no logic, no defaults. Its fields keep the exact types of the old
+  arguments, so that every conversion happens where it did.
+- The function's body changes in names only.
+- Every caller changes in the same commit, in whose file ever it is. `step.py` allows another
+  lane's file if only calls change there; tell that lane.
+- C++ leaves the order of arguments open. None may change a variable, or draw a random number or
+  call something with side effects that another argument depends on.
+
+The compiled code cannot stay the same, not even for a helper that is inlined. So this recipe
+needs more than others: **some harness run executes every changed line**, the function's as well
+as each caller's (`reach.py`), all changed functions are in `ready-functions.csv`, and the step
+is sensitive: replayed at once, or pushed at once as pending where no replay runs. A call that no run reaches, or that this build switches off, means no.
+
+---
+
+## Recipe M - Merge Near-Duplicates
+
+**Use when:** *Code Duplication* that Recipe D must leave, as the copies differ in two or three
+values.
+
+**How:** keep the shared code once. The differing values become arguments, or one table when each
+copy is a list of the same kind of pair. If one copy is a special case of the other (a rectangle
+is four corners), it calls the other one.
+
+- At most three differing values, or one table.
+- Not when the copies differ in an operator, a call, a type or the order of two statements.
+- A table holds the literals exactly as they were.
+- The four arguments of Recipe A are the limit here too.
+
+Same evidence as Recipe A: every changed line executed, functions ready, a sensitive step.
+
+---
+
+## The verification loop
+
+After **every** step, before committing, one command:
+
+```
+python tools/refactoring/step.py --recipe E --function CThing::Update --defer-replay --commit
+```
+
+It checks scope, guard, score, the mutants tested on the changed lines, and the build, and
+commits only if all pass. The replay comes later, for many steps at once (*Batches*).
+Without `--defer-replay` it is part of the step.
+
+| Result | Action |
+| --- | --- |
+| `scope` or `guard` fails | Revert: `git checkout -- <file>`. No exceptions. |
+| `score` not better | Revert. Next function, or try it as a series. |
+| `same` NOT PROVEN IDENTICAL | The function has no tests and the compiled code changed. Revert, or write the step another way. |
+| `reach` FAIL | Recipes A and M only: no run executes the changed lines it lists, or a limit of the recipe is broken. Revert. |
+| `mutants` FAIL | Mutants were tested on these lines and none was killed: no test protects them. The step goes on only as *Identical code*. |
+| `mutants` SENSITIVE | Fewer than half were killed. Replay the batch right after this step. |
+| `build` fails | Fix the step, or revert. |
+| `replay` FAIL | Revert, and report run and frame. Do not work around it. |
+| `replay` UNPROTECTED | See below. |
+| `replay` pending | Committed; it must pass on the desktop before it is merged (`gate.py pending`). |
+| `replay` pending, sensitive | The same, but push now: the desktop replays this one first. |
+
+The replay proves only what it executes, and mutation testing (2026-11-22) showed it
+notices about two of three faults in the code it does execute. Rereading your diff is not
+optional.
+
+### Batches
+
+```
+python tools/refactoring/gate.py range campaign/win-01..HEAD
+```
+
+- **When:** after about 100 commits, and right after a sensitive step: one that touches the
+  order of calls, random numbers or how floating-point terms are grouped (mostly forbidden
+  anyway), or that `step.py` calls SENSITIVE. Always before `campaign/win-01` or a pull request.
+- **Random numbers:** C++ does not say which of two calls in one expression runs first, as in
+  `(GetRandomNumberInRange(a, b) + x) * GetRandomNumberInRange(c, d)`, nor which argument of a
+  call. The compiler decides, and can decide otherwise when code around the expression changes
+  or moves, even by naming a condition elsewhere in the function. `step.py` therefore
+  calls such a step sensitive. Two such
+  blocks with identical text need not behave the same: Recipe D can change the game there.
+  Never rewrite the expression. `randoms.py FILE` lists them.
+- **FAIL:** the tool names the first bad commit, by halving the range (about 7 builds for 100
+  commits). Revert it with `git revert` in a commit of its own and run the range again.
+  Never rewrite pushed history.
+- **UNPROTECTED** commits it lists are reverted, or reported to the owner.
+- **ERROR** proves nothing: run it again.
+- Commit the row it adds to `replay-log/<lane>.csv`.
+
+### Identical code
+
+A function that is not in `ready-functions.csv` has no test that protects it: no run reaches
+it, too few of its faults were noticed, or its file was never tested. The same goes for lines of
+a ready function whose mutants all survived. Such code may be changed if the
+compiler makes exactly the same code of it before and after:
+
+```
+python tools/refactoring/step.py --recipe P --function CMenuManager::DrawFrontEnd --commit
+python tools/refactoring/identical.py                      # only this check, without a commit
+python tools/refactoring/identical.py range BASE..TIP      # the commits of a range that rest on it
+```
+
+- `step.py` sees by itself which functions need it. All other checks stay, except mutants and
+  replay. The step needs no replay of its own but stays in the batch.
+- **What is compared:** everything in the object file, that is code, constants, strings, tables
+  and what each address refers to. Left out are addresses, debug information, and the file and
+  line inside asserts. For a changed header all files of the project are compared.
+- **What works:** in a trial on 319 steps 63% of the guard clauses, 56% of the named predicates,
+  42% of the extractions and 27% of the deduplications were identical. A helper must disappear
+  into its caller by itself. Do not add `inline` or `__forceinline` for it, and no other tricks:
+  readability comes first. If it does not come out identical, revert.
+- **Refused as well**, since the comparison cannot see it: a change in code that `#if` switches
+  off in this build, in a preprocessor line, or in a function that leaves nothing in the object
+  file.
+- **Limit:** the proof holds for this compiler and this build only. Another compiler, or the
+  other platforms of the project, may treat the two texts differently. A branch that the compiler
+  drops inside a living function (`if(false)`) is not seen either: reread your diff.
+- **A computer without the compiler** commits such steps as `Evidence: identical code, pending`.
+  `gate.py range` and `identical.py range` on a Windows computer check them and list the ones to
+  revert.
+
+### Unprotected code
+
+No harness run executes about a third of the functions. Change them only as *Identical code*.
+Do not pass `--accept-unprotected` unless the project owner said so for that file.
+
+---
+
+### Pull requests
+
+Steps stay on the lane's one long-lived branch, pushed regularly. One pull request per 200 to
+300 commits, or when the lane's files are finished; see the README, *Working in parallel*.
+
+---
+
+## Growing the catalogue
+
+A new or changed recipe is a finding of the study, so it needs evidence:
+
+1. **The need.** A file or function where the catalogue has nothing left, with the smell
+   and score that remain.
+2. **A probe.** Try the change on one real function. Record the score before and after,
+   the guard and the replay.
+3. **The recipe.** *Use when*, *How*, an example from this codebase, and when not to use
+   it. Add it as `## Recipe <ID> - <Name>` with an ID not in use.
+4. **A row** in *Catalogue changes*, in the same commit, which changes nothing else.
+
+While several lanes work in parallel, a lane writes points 1-3 as a proposal and the
+integrator adds it here (README, *Working in parallel*).
+
+Work it out from this codebase. Do not consult the catalogues of the other campaigns; if
+you already know a similar recipe from one, say so in the row.
+
+## Catalogue changes
+
+| Date | Lane | Change | Evidence |
+| --- | --- | --- | --- |
+| 2026-12-23 | win | Founded with E, G, P, D, S from 3SX `fea568087`, restated for C++ and re3's style. Changed from the founding text: steps are checked before the commit, not after; the target is 10.00, not 4.00; the guard also covers operators and `#if` context. | none yet |
+| 2026-12-23 | win | Rule 2: the same recipe may be applied several times in one function in one commit, until the score visibly rises. | Scores from about 1.1 up are given with two decimals. |
+| 2026-12-23 | win | Verification loop: replays in batches of about 100 steps; a check of the mutants on the changed lines at every step. | Replays took most of the time. |
+| 2026-12-23 13:49 | win | *Series*: steps may be judged on Code Health together instead of one by one. Decided by the project owner. Every step without a `Series` trailer, so every step made before this, was judged alone. | From 1.1 up the score shows only two decimals, and splitting a large function pays off only after several extractions. |
+| 2026-12-23 14:07 | win, lap1 | Recipe S: early split of `Cam.cpp` only; splits are checked, replayed at once and recorded in `splits.csv`. | The owner's decision, reported by lane lap1. 35 drafted extractions gave no visible gain in a file of 5,600 lines, and emptying its largest function would give 1.30. |
+| 2026-12-23 | win | Verification loop: steps in functions with several random-number calls in one expression are replayed at once. | Merging two identical loops of `CWeather::AddRain` (dac5aef8) changed the rain: the compiled code shows that they drew their random numbers in different orders. |
+| 2026-12-23 15:15 | win | Verification loop: functions that no test protects may be changed in all files if the compiled code stays identical (*Identical code*). Before, they were closed. Decided by the project owner, 2026-12-23 15:15; passed on to this lane. | Trial on 319 existing steps: about half were identical, and both steps known to change behaviour (dac5aef8, 34b8b380) were not. |
+| 2026-12-23 15:58 | win | Recipes A (*Argument Structs*) and M (*Merge Near-Duplicates*). Decided by the project owner, 2026-12-23 15:58, only where replays run the function and every changed caller; passed on to this lane. Worked out from this codebase. | Drafts on `Sprite.cpp`: A alone 8.54 to 9.09 (11 functions, 28 calls in 8 other files), with M 9.68, and all 78 runs identical. `Curves.cpp` with A: 9.68 to 10.00, only compiled. The compiled code differed in every trial, also for an inlined helper. |

@@ -1,0 +1,10 @@
+src/renderer/Shadows.cpp
+src/renderer/WaterLevel.cpp
+src/modelinfo/VehicleModelInfo.cpp
+src/rw/VisibilityPlugins.cpp
+src/renderer/Weather.cpp
+src/peds/PedFight.cpp
+src/control/PathFind.cpp
+src/peds/PlayerPed.cpp
+src/peds/PedIK.cpp
+src/peds/PedType.cpp

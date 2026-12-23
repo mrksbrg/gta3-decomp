@@ -208,6 +208,12 @@ CProjectileInfo::RemoveNotAdd(CEntity *entity, eWeaponType weaponType, CVector p
 	}
 }
 
+static bool
+IsPedGone(CPed *ped)
+{
+	return ped != nil && ped->IsPed() && !ped->IsPointerValid();
+}
+
 void
 CProjectileInfo::Update()
 {
@@ -220,7 +226,7 @@ CProjectileInfo::Update()
 		if (!gaProjectileInfo[i].m_bInUse) continue;
 
 		CPed *ped = (CPed*)gaProjectileInfo[i].m_pSource;
-		if (ped != nil && ped->IsPed() && !ped->IsPointerValid())
+		if (IsPedGone(ped))
 			gaProjectileInfo[i].m_pSource = nil;
 
 		if (ms_apProjectile[i] == nil) {

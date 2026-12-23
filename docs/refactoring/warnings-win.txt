@@ -1,0 +1,48 @@
+src/anim.cpp C4244: 'argument': conversion from '__int64' to 'rw::int32', possible loss of data
+src/audio/oal/aldlist.h C4996: 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+src/audio/oal/channel.cpp C4267: 'argument': conversion from 'size_t' to 'ALsizei', possible loss of data
+src/audio/oal/stream.cpp C4267: 'argument': conversion from 'size_t' to 'int32', possible loss of data
+src/audio/oal/stream.cpp C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+src/audio/oal/stream.cpp C4267: 'initializing': conversion from 'size_t' to 'uint32', possible loss of data
+src/audio/oal/stream.cpp C4267: 'return': conversion from 'size_t' to 'uint32', possible loss of data
+src/control/CarCtrl.cpp C4018: '<=': signed/unsigned mismatch
+src/core/Pad.cpp C4018: '<': signed/unsigned mismatch
+src/core/re3.cpp C4267: 'initializing': conversion from 'size_t' to 'int', possible loss of data
+src/d3d/d3d9matfx.cpp C4244: 'initializing': conversion from 'double' to 'float', possible loss of data
+src/d3d/xbox.cpp C4244: '=': conversion from '__int64' to 'rw::uint32', possible loss of data
+src/d3d/xbox.cpp C4838: conversion from 'rw::xbox::<unnamed-enum-D3DFMT_UNKNOWN>' to 'rw::uint32' requires a narrowing conversion
+src/engine.cpp C4244: '=': conversion from '__int64' to 'rw::uint32', possible loss of data
+src/extras/debugmenu.cpp C4267: '=': conversion from 'size_t' to 'int', possible loss of data
+src/fakerw/fake.cpp C4244: 'initializing': conversion from 'rw::uintptr' to 'rw::uint32', possible loss of data
+src/gl/gl3raster.cpp C4065: switch statement contains 'default' but no 'case' labels
+src/gl/gl3raster.cpp C4101: 'in': unreferenced local variable
+src/gl/gl3raster.cpp C4101: 'out': unreferenced local variable
+src/gl/wdgl.cpp C4244: '=': conversion from 'rw::float32' to 'rw::int16', possible loss of data
+src/gl/wdgl.cpp C4244: '=': conversion from 'rw::float32' to 'rw::int8', possible loss of data
+src/gl/wdgl.cpp C4244: '=': conversion from 'rw::float32' to 'rw::uint16', possible loss of data
+src/gl/wdgl.cpp C4244: '=': conversion from 'rw::float32' to 'rw::uint8', possible loss of data
+src/hanim.cpp C4244: 'argument': conversion from '__int64' to 'rw::int32', possible loss of data
+src/lodepng/lodepng.cpp C4267: '=': conversion from 'size_t' to 'unsigned int', possible loss of data
+src/lodepng/lodepng.cpp C4267: '=': conversion from 'size_t' to 'unsigned short', possible loss of data
+src/lodepng/lodepng.cpp C4267: 'argument': conversion from 'size_t' to 'unsigned int', possible loss of data
+src/lodepng/lodepng.cpp C4334: '<<': result of 32-bit shift implicitly converted to 64 bits (was 64-bit shift intended?)
+src/png.cpp C4267: 'argument': conversion from 'size_t' to 'rw::uint32', possible loss of data
+src/ps2/ps2.cpp C4244: '=': conversion from 'rw::float32' to 'rw::uint8', possible loss of data
+src/ps2/ps2.cpp C4244: 'initializing': conversion from '__int64' to 'rw::int32', possible loss of data
+src/ps2/ps2raster.cpp C4244: '=': conversion from 'rw::int64' to 'rw::uint32', possible loss of data
+src/ps2/ps2raster.cpp C4244: '=': conversion from 'rw::uint64' to 'rw::int32', possible loss of data
+src/ps2/ps2raster.cpp C4244: '=': conversion from 'rw::uint64' to 'rw::uint32', possible loss of data
+src/ps2/ps2raster.cpp C4244: 'argument': conversion from 'rw::int64' to 'rw::int32', possible loss of data
+src/ps2/ps2raster.cpp C4244: 'initializing': conversion from 'rw::uint64' to 'rw::uint32', possible loss of data
+src/ps2/ps2raster.cpp C4477: 'printf' : format string '%016lX' requires an argument of type 'unsigned long', but variadic argument 1 has type 'rw::uint64'
+src/renderer/Font.cpp C4312: 'type cast': conversion from 'int' to 'void *' of greater size
+src/renderer/Glass.cpp C4312: 'type cast': conversion from 'RwUInt32' to 'void *' of greater size
+src/renderer/Renderer.cpp C4101: 'i': unreferenced local variable
+src/renderer/SpecialFX.cpp C4312: 'type cast': conversion from 'RwUInt32' to 'void *' of greater size
+src/rw/RwHelper.cpp C4312: 'type cast': conversion from 'RwUInt32' to 'void *' of greater size
+src/rw/RwHelper.cpp C4312: 'type cast': conversion from 'uint32' to 'void *' of greater size
+src/rw/VisibilityPlugins.cpp C4312: 'type cast': conversion from 'int' to 'void *' of greater size
+src/rw/VisibilityPlugins.cpp C4312: 'type cast': conversion from 'uint32' to 'void *' of greater size
+src/tristrip.cpp C4244: '=': conversion from '__int64' to 'rw::int32', possible loss of data
+src/uvanim.cpp C4244: 'argument': conversion from '__int64' to 'rw::int32', possible loss of data
+src/vehicles/Automobile.cpp C4312: 'type cast': conversion from 'uint32' to 'void *' of greater size

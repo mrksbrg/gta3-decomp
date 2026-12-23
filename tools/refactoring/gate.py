@@ -1,0 +1,620 @@
+#!/usr/bin/env python
+"""Fast replay check: only the harness runs that execute the changed functions.
+
+    python tools/refactoring/gate.py init                    # once: store the baseline build
+    python tools/refactoring/gate.py step                    # working tree vs the baseline
+    python tools/refactoring/gate.py range BASE..TIP         # commits made without a replay (on a lane that cannot replay)
+    python tools/refactoring/gate.py combine BRANCH...       # all lanes that wait, merged and replayed together
+    python tools/refactoring/gate.py pending [TIP]           # commits that still wait for their replay
+    python tools/refactoring/gate.py plan src/renderer/Sprite.cpp   # which runs, without playing
+
+Every check compares with ONE fixed baseline, the build of the campaign's first commit, so
+small differences cannot add up over thousands of steps. Baseline traces are recorded
+when first needed and reused. A run stops at the first frame that differs
+(-harness-expect).
+
+If a run differs, the baseline build itself is replayed first: when it no longer
+reproduces its own trace, the environment drifted (seen on 2026-11-22), the trace is
+recorded again and the candidate gets a second try. Only a difference from a
+reproducible baseline is a failure.
+
+Up to `parallel_games` (machine.py) instances run at once, counted over all sessions and
+worktrees on the machine through lock files.
+
+Results: PASS, FAIL, or UNPROTECTED when no harness run executes the changed code.
+Exit code 0, 1, 3; 2 for a build or setup error.
+"""
+
+import argparse
+import concurrent.futures
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import covmap  # noqa: E402
+import cppscan  # noqa: E402
+import guard  # noqa: E402
+import identical  # noqa: E402
+import machine  # noqa: E402
+import series  # noqa: E402
+import splits  # noqa: E402
+import tested  # noqa: E402
+
+FRAMES = 3000
+BASE_DIR = os.path.join(machine.STATE, "baseline")
+BASE_EXE = os.path.join(BASE_DIR, "re3_baseline.exe")
+BASE_COMMIT = os.path.join(machine.REPO, "docs", "refactoring", "BASE")
+# one file per lane, so that lanes never change the same lines
+LOG = os.path.join(machine.REPO, "docs", "refactoring", "replay-log", machine.LANE + ".csv")
+# must be set before the process starts: no sound device (see replay_harness/compare.py)
+GAME_ENV = dict(os.environ, ALSOFT_DRIVERS="null")
+
+
+# ---------------------------------------------------------------------------
+# playing one run
+
+class Slot:
+    """One of the machine's game slots, held through a locked file. The lock goes away
+    with the process, so a killed session never blocks the others."""
+
+    def __enter__(self):
+        import msvcrt
+        folder = os.path.join(machine.STATE, "slots")
+        os.makedirs(folder, exist_ok=True)
+        while True:
+            for k in range(machine.GAMES):
+                fh = open(os.path.join(folder, "slot%d.lock" % k), "a+")
+                try:
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    self.fh, self.k = fh, k
+                    return k
+                except OSError:
+                    fh.close()
+            time.sleep(0.2)
+
+    def __exit__(self, *exc):
+        import msvcrt
+        self.fh.seek(0)
+        msvcrt.locking(self.fh.fileno(), msvcrt.LK_UNLCK, 1)
+        self.fh.close()
+
+
+def outcome(trace):
+    """'same', 'diverged at frame N', 'crash' or 'incomplete'."""
+    if not os.path.exists(trace):
+        return "incomplete"
+    with open(trace, errors="replace") as f:
+        marks = [l.strip() for l in f if l.startswith("#")]
+    for l in marks:
+        if l.startswith("# diverged"):
+            return l[2:]
+    if any(l.startswith("# crash:") for l in marks):
+        return "crash"
+    return "same" if any(l.startswith("# end frames=") for l in marks) else "incomplete"
+
+
+def play(exe, scenario, seed, trace, expect=None, timeout=120):
+    """One run. About 2 in 100 starts end before the game writes anything (cause unknown,
+    seen 2026-12-23; the same run then works). That says nothing about the code, so it is
+    tried again; a build that never starts still fails. The same goes for a run that hangs (it
+    takes seconds otherwise): seen once, in one of 33 repeats of the same run."""
+    for attempt in range(3):
+        r = play_once(exe, scenario, seed, trace, expect, timeout)
+        if r != "timeout" and os.path.exists(trace):
+            return r
+        with open(os.path.join(machine.STATE, "failed_starts.log"), "a") as f:
+            f.write("%s seed %d of %s: %s\n" % (scenario, seed, exe, r))
+        if r == "timeout":
+            print("  not decided, repeated: %s seed %d hung (%s)" % (scenario, seed, os.path.basename(trace)))
+    return "hangs" if r == "timeout" else "does not start (%s)" % r
+
+
+def play_once(exe, scenario, seed, trace, expect, timeout):
+    if os.path.exists(trace):
+        os.remove(trace)
+    with Slot() as k:
+        # each slot has its own copy of the executable and its own, emptied, user files
+        game_exe = os.path.join(machine.GAME_DIR, "re3_gate_slot%d.exe" % k)
+        for attempt in range(20):
+            try:
+                shutil.copyfile(exe, game_exe)
+                break
+            except PermissionError:  # Windows lets go of an executable a moment after it ends
+                time.sleep(0.25)
+        user = "harness_userfiles/gate_slot%d" % k
+        shutil.rmtree(os.path.join(machine.GAME_DIR, user), ignore_errors=True)
+        os.makedirs(os.path.join(machine.GAME_DIR, user), exist_ok=True)
+        cmd = [game_exe, "-harness", "-harness-seed=%d" % seed, "-harness-frames=%d" % FRAMES,
+               "-harness-trace=" + trace, "-harness-userfiles=" + user]
+        if scenario != "newgame":
+            cmd.append("-harness-scenario=" + scenario)
+        if expect:
+            cmd.append("-harness-expect=" + expect)
+        try:
+            code = subprocess.run(cmd, cwd=machine.GAME_DIR, env=GAME_ENV, timeout=timeout, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL).returncode
+        except subprocess.TimeoutExpired:  # run() has ended the process
+            return "timeout"
+    return outcome(trace) if os.path.exists(trace) else "no trace, exit code %s" % code
+
+
+def parse(run):
+    k, seed = run.split("_seed")
+    return int(k[1:]), int(seed)
+
+
+def check_run(run, scenario, exe, out):
+    """(run, 'ok' | 'FAIL ...' | 'ERROR ...', note)"""
+    _, seed = parse(run)
+    # the key holds the scenario text: editing scenarios.txt cannot reuse a wrong trace
+    key = "%s_%s" % (run, hashlib.sha1(scenario.encode()).hexdigest()[:8])
+    base = os.path.join(BASE_DIR, "%s_f%d.csv" % (key, FRAMES))
+
+    def record():
+        tmp = "%s.%d.tmp" % (base, os.getpid())
+        r = play(BASE_EXE, scenario, seed, tmp)
+        if r == "same":
+            os.replace(tmp, base)
+        return r
+    if not os.path.exists(base):
+        r = record()
+        if r != "same":
+            return run, "ERROR", "the baseline build does not finish this run: " + r
+    trace = os.path.join(out, run + ".csv")
+    r = play(exe, scenario, seed, trace, base)
+    if r == "same":
+        return run, "ok", ""
+    again = play(BASE_EXE, scenario, seed, os.path.join(out, run + "_base.csv"), base)
+    if again == "same":
+        return run, "FAIL", r
+    if record() != "same":
+        return run, "ERROR", "the baseline build no longer finishes this run"
+    second = play(exe, scenario, seed, trace, base)
+    note = "baseline had drifted (%s), recorded again" % again
+    return (run, "ok", note) if second == "same" else (run, "FAIL", second + "; " + note)
+
+
+# ---------------------------------------------------------------------------
+# choosing runs
+
+def changed(base="HEAD", tip=None):
+    """{file: (changed function names, changed outside functions)} for src/."""
+    out = {}
+    if tip:
+        names = guard.git("diff", "--name-only", "--no-renames", base, tip, "--", "src").split("\n")
+        files = sorted(n for n in names if n.endswith((".cpp", ".c", ".h")))
+    else:
+        files = guard.changed_files(base)
+    for f in files:
+        before, after = guard.before_after(f, base)
+        if tip:
+            after = guard.git("show", "%s:%s" % (tip, f)) or ""
+        out[f] = cppscan.changed_functions(before, after)
+    return out
+
+
+def plan(changes, cov=None, at_most=8, tip=None):
+    """Returns (runs, regions executed, regions, note). The files are read at `tip`."""
+    cov = cov or covmap.load()
+    known, notes, everywhere = {}, [], set()  # keyed, as a split finds a function in two files
+
+    def add(rel, names=None):
+        es = covmap.entries(cov, rel, names)
+        known.update({(rel, k): e for k, e in es.items()})
+        return es
+    for f, (names, outside) in changes.items():
+        rel = splits.root(f, tip)
+        if rel != f:  # a file made by a split: its functions are in the map under the original
+            splits.trace(f, tip)
+            if not add(rel, set(names)):
+                add(rel, splits.names(splits.text_of(f, tip)))
+            notes.append("%s: split from %s" % (f, rel))
+            continue
+        if f not in cov["files"] and not f.endswith(".h"):
+            splits.check_known(f, tested.SOURCE, tip)
+            continue
+        es = add(f, set(names))
+        if (outside or not es) and f in cov["files"]:
+            # declarations changed, or only functions the map does not know
+            add(f)
+            notes.append("%s: by file" % f)
+        elif f.endswith(".h"):
+            notes.append("%s: header, one seed of every scenario" % f)
+            everywhere = {r for r in cov["runs"] if r.endswith("_seed1")}
+    # in addition to a header's runs, not instead: the other files need their own seeds
+    runs, hit, total = covmap.pick_runs(list(known.values()), at_most=at_most)
+    return sorted(everywhere | set(runs), key=parse), hit, total, "; ".join(notes)
+
+
+def run_all(exe, runs, cov, tag="step"):
+    out = os.path.join(machine.REPO, "build", "gate_out", tag)
+    os.makedirs(out, exist_ok=True)
+    with concurrent.futures.ThreadPoolExecutor(machine.GAMES) as pool:
+        return list(pool.map(lambda r: check_run(r, cov["runs"][r], exe, out), runs))
+
+
+def verdict(results):
+    if not results:
+        return "UNPROTECTED"
+    kinds = {r[1] for r in results}
+    return "ERROR" if "ERROR" in kinds else "FAIL" if "FAIL" in kinds else "PASS"
+
+
+def need_replay():
+    if not machine.CAN_REPLAY:
+        raise RuntimeError("this machine cannot replay; commit with step.py, Windows replays later")
+    if not os.path.exists(BASE_EXE):
+        raise RuntimeError("no baseline build: run gate.py init on the campaign's base commit")
+
+
+def step(exe, base="HEAD", at_most=8, must=()):
+    """The per-step check of an already built executable. Returns (verdict, summary, results).
+    `must`: lines (reach.py) of which every one has to be executed by a chosen run."""
+    need_replay()
+    cov = covmap.load()
+    runs, hit, total, note = plan(changed(base), cov, at_most)
+    if must:
+        import reach
+        runs = sorted(reach.enough(runs, must), key=parse)
+    results = run_all(exe, runs, cov)
+    v = verdict(results)
+    summary = "%s, %d runs" % (v, len(runs)) + (", %d/%d regions" % (hit, total) if total else "")
+    return v, summary + (" (%s)" % note if note else ""), results
+
+
+# ---------------------------------------------------------------------------
+# commits made on a machine that cannot replay
+
+def range_check(spec, worktree):
+    need_replay()
+    # as commits: a name such as HEAD would mean another commit in the worktree
+    ends = [guard.git("rev-parse", "--verify", "--quiet", r + "^{commit}") for r in spec.split("..")]
+    if len(ends) != 2 or None in ends:
+        raise RuntimeError("not a range of commits: " + spec)
+    base, tip = [e.strip() for e in ends]
+    commits = guard.git("rev-list", "--reverse", "--no-merges", base + ".." + tip, "--", "src").split()
+    if not commits:
+        print("no src/ commits in " + spec)
+        return 0
+    cov = covmap.load()
+    proven = {c for c in commits if identical.rests_on_it(c)}
+    pending = [c for c in commits if identical.PENDING in identical.message(c)]
+    if pending:
+        # their only evidence, so before any replay
+        if identical.check_commits(identical.Compiler(), pending):
+            print("NOT READY TO MERGE: revert the commits that are not the same code, then run this again")
+            return 1
+    runs, hit, total, note = plan(changed(base, tip), cov, at_most=57, tip=tip)
+    print("%d commits, %d runs, %d/%d regions %s" % (len(commits), len(runs), hit, total, note))
+    for c in commits:
+        if c not in proven and not plan(changed(c + "^", c), cov, tip=c)[0]:
+            print("  UNPROTECTED " + guard.git("log", "-1", "--format=%h %s", c).strip())
+    prepare_worktree(worktree, tip)
+
+    def test(commit, which):
+        subprocess.run(["git", "checkout", "--detach", "--quiet", commit], cwd=worktree, check=True)
+        ok, errors, _ = machine.build(worktree, regenerate=True)
+        if not ok:
+            return "BUILD", errors[:3]
+        res = run_all(os.path.join(worktree, machine.EXE), which, cov, "range")
+        return verdict(res), [r for r in res if r[1] != "ok"]
+
+    v, bad = test(tip, runs)
+    if v == "UNPROTECTED" and proven == set(commits):
+        v = "PASS"  # nothing to replay, and every commit is the same code
+    print("%s at %s" % (v, tip[:10]), bad)
+    if v in ("PASS", "UNPROTECTED"):
+        log(base, tip, len(commits), len(runs), v)
+        still_open = series.open_at(tip)
+        if still_open:
+            print("NOT READY TO MERGE: series still open: " + ", ".join(still_open))
+        return 0 if v == "PASS" and not still_open else 3
+    if v == "ERROR":
+        return 2
+    failing = [r[0] for r in bad] if v == "FAIL" else []
+    c = bisect(commits, lambda c: test(c, failing)[0] in ("PASS", "UNPROTECTED"))
+    print("first bad commit: " + one_line(c))
+    log(base, tip, len(commits), len(runs), "%s, first bad %s" % (v, c[:10]))
+    return 1
+
+
+def bisect(commits, good):
+    """The first bad commit, given that the last one is bad."""
+    lo, hi = 0, len(commits) - 1  # it is in [lo, hi]
+    while lo < hi:
+        mid = (lo + hi) // 2
+        lo, hi = (mid + 1, hi) if good(commits[mid]) else (lo, mid)
+    return commits[lo]
+
+
+def one_line(commit):
+    return (guard.git("log", "-1", "--format=%h %s", commit) or "").strip()
+
+
+# ---------------------------------------------------------------------------
+# several lanes at once
+
+SHARED = "origin/campaign/win-01"
+RESULTS = "docs/refactoring/%s-results.md"
+HEAD = """# Results of the checks of lane %s
+
+Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
+
+| Commit or range | What | Checked by | Result |
+|---|---|---|---|
+"""
+
+
+def note(lane, what, kind, by, result):
+    path = os.path.join(machine.REPO, RESULTS % lane)
+    text = open(path, encoding="utf-8").read() if os.path.exists(path) else HEAD % lane
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text + "| `%s` | %s | %s | %s |\n" % (what, kind.replace("|", "/"), by, result.replace("|", "/")))
+
+
+def logged(refs):
+    """(base, tip) of every range that passed, from the replay logs here and at `refs`."""
+    folder = "docs/refactoring/replay-log"
+    here = os.path.join(machine.REPO, folder)
+    texts = [open(os.path.join(here, n)).read() for n in (os.listdir(here) if os.path.isdir(here) else [])]
+    for ref in refs:
+        for name in (guard.git("ls-tree", "-r", "--name-only", ref, "--", folder) or "").split():
+            texts.append(guard.git("show", ref + ":" + name) or "")
+    rows = [l.split(",") for t in texts for l in t.splitlines()]
+    return sorted({(r[2], r[3]) for r in rows if len(r) == 7 and r[6] == "PASS"})
+
+
+def pending(tip="HEAD", base=SHARED):
+    """Commits of `tip` that wait for a replay: "Replay: pending", and in no range that passed.
+    Reverted ones do not count."""
+    def listed(*spec):
+        return (guard.git("log", "--format=%H", "--fixed-strings", *spec) or "").split()
+    waiting = listed("--grep=Replay: pending", base + ".." + tip, "--", "src")
+    gone = guard.git("log", "--format=%B", base + ".." + tip) or ""
+    passed = set()
+    if waiting:
+        for b, t in logged([base, tip]):
+            passed.update((guard.git("rev-list", b + ".." + t) or "").split())
+    return [c for c in waiting if c not in passed and "This reverts commit " + c not in gone]
+
+
+def check_texts(commits):
+    """What can be told without playing: [(commit, why)] that must be reverted."""
+    bad, same = [], [c for c in commits if identical.PENDING in identical.message(c)]
+    if same:
+        bad += [(c, "not the same code") for c in identical.check_commits(identical.Compiler(), same)]
+    for c in commits:
+        if "\nRecipe: S\n" in identical.message(c):
+            why = splits.recheck(c)
+            if why:
+                bad.append((c, "not a pure move: " + why))
+    return bad
+
+
+def merge_in(worktree, commit):
+    """Merges into the worktree. Conflicts outside src/ do not matter to a test and keep our side.
+    Returns the conflicting game files, after undoing the merge."""
+    def git(*a):
+        return subprocess.run(["git"] + list(a), cwd=worktree, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              universal_newlines=True)
+    if git("merge", "--no-edit", "--quiet", commit).returncode == 0:
+        return []
+    files = git("diff", "--name-only", "--diff-filter=U").stdout.split()
+    game = [f for f in files if f.startswith("src/")]
+    if game or not files:
+        git("merge", "--abort")
+        return game or ["(git refused the merge)"]
+    for f in files:
+        if git("checkout", "--ours", "--", f).returncode:
+            git("rm", "--quiet", "--force", "--", f)
+        else:
+            git("add", "--", f)
+    if git("commit", "--no-edit", "--quiet").returncode:
+        raise RuntimeError("could not finish the merge of " + commit)
+    return []
+
+
+def combine(branches, worktree, shared=SHARED):
+    """Replays the waiting work of several lanes at once: merged with the shared branch, one
+    build, all runs. Only when that fails, each lane is replayed alone and searched. The merge
+    is never pushed. Writes the replay log and <lane>-results.md."""
+    need_replay()
+    cov, lanes, bad = covmap.load(), {}, []
+    for b in branches:
+        tip = guard.git("rev-parse", "--verify", "--quiet", b + "^{commit}")
+        name = re.search(r"([a-z]+\d*)(-split)?-\d+$", b)
+        if not tip or not name:
+            raise RuntimeError("not a lane's branch: " + b)
+        tip = tip.strip()
+        base = guard.git("merge-base", shared, tip).strip()
+        commits = guard.git("rev-list", "--reverse", "--no-merges", base + ".." + tip, "--", "src").split()
+        print("%s: %d commits, %d waiting" % (b, len(commits), len(pending(tip, shared))))
+        if commits:
+            lanes[b] = dict(lane=name.group(1), tip=tip, base=base, commits=commits)
+    for b, l in lanes.items():
+        for c, why in check_texts([c for c in l["commits"] if c in set(pending(l["tip"], shared)) or
+                                   identical.PENDING in identical.message(c)]):
+            print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
+            note(l["lane"], c, one_line(c).split(" ", 1)[1], "text and compiled code", "refused: " + why)
+            bad.append(c)
+    everything = sorted(cov["runs"], key=parse)
+
+    def start():
+        prepare_worktree(worktree, guard.git("rev-parse", shared).strip())
+
+    def play(runs):
+        ok, errors, _ = machine.build(worktree, regenerate=True)
+        if not ok:
+            return "BUILD", errors[:3]
+        res = run_all(os.path.join(worktree, machine.EXE), runs, cov, "combine")
+        return verdict(res), [r for r in res if r[1] != "ok"]
+
+    def passed(b, how):
+        l = lanes[b]
+        log(l["base"], l["tip"], len(l["commits"]), len(everything), "PASS")
+        note(l["lane"], "%s..%s" % (l["base"], l["tip"]), "%d commits" % len(l["commits"]), how, "passed")
+        print("PASS %s at %s" % (b, l["tip"][:10]))
+
+    start()
+    together, alone = [], []
+    for b, l in lanes.items():
+        clash = merge_in(worktree, l["tip"])
+        if clash:
+            print("CONFLICT %s: %s" % (b, ", ".join(clash)))
+        (alone if clash else together).append(b)
+    if together:
+        v, failing = play(everything)
+        print("%s together: %s" % (v, ", ".join(together)), failing)
+        if v == "ERROR":
+            return 2
+        if v == "PASS":
+            for b in together:
+                passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
+                    lanes[o]["tip"][:10] for o in together if o != b) or "the shared branch only"))
+        else:
+            alone = together + alone
+    found = False
+    for b in alone:
+        l = lanes[b]
+        start()
+        if merge_in(worktree, l["tip"]):
+            print("CONFLICT %s with the shared branch: its lane must merge that first" % b)
+            bad.append(b)
+            continue
+        v, failing = play(everything)
+        if v == "ERROR":
+            return 2
+        if v == "PASS":
+            passed(b, "all %d runs, merged with the shared branch only" % len(everything))
+            continue
+        runs = [r[0] for r in failing] if v == "FAIL" else []
+
+        def good(c):
+            subprocess.run(["git", "checkout", "--detach", "--force", "--quiet", c], cwd=worktree, check=True)
+            return play(runs)[0] in ("PASS", "UNPROTECTED")
+        c = bisect(l["commits"], good)
+        print("%s %s, first bad commit: %s\n    git revert --no-edit %s" % (v, b, one_line(c), c))
+        log(l["base"], l["tip"], len(l["commits"]), len(everything), "%s, first bad %s" % (v, c[:10]))
+        note(l["lane"], c, one_line(c).split(" ", 1)[1], "replay", "failed")
+        found = True
+        bad.append(c)
+    if alone and not found and set(together) & set(alone):
+        print("FAIL only together: each lane passes alone, so two of them do not fit together")
+        bad.append("together")
+    return 1 if bad else 0
+
+
+def log(base, tip, commits, runs, result):
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    new = not os.path.exists(LOG)
+    with open(LOG, "a", newline="\n") as f:
+        if new:
+            f.write("date,lane,base,tip,commits,runs,result\n")
+        full = [(guard.git("rev-parse", "--short=10", r) or r).strip() for r in (base, tip)]
+        f.write("%s,%s,%s,%s,%d,%d,%s\n" % (datetime.date.today(), machine.LANE, full[0], full[1], commits, runs,
+                                            result.replace(",", ";")))
+
+
+def copy_vendor(worktree):
+    """The submodules, copied instead of cloned again."""
+    if not os.path.isdir(os.path.join(worktree, "vendor", "librw", "src")):
+        shutil.rmtree(os.path.join(worktree, "vendor"), ignore_errors=True)
+        shutil.copytree(os.path.join(machine.REPO, "vendor"), os.path.join(worktree, "vendor"),
+                        ignore=shutil.ignore_patterns(".git"))
+
+
+def prepare_worktree(worktree, commit):
+    if not os.path.exists(worktree):
+        subprocess.run(["git", "worktree", "add", "--detach", worktree, commit], cwd=machine.REPO, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    copy_vendor(worktree)
+    subprocess.run(["git", "checkout", "--detach", "--quiet", commit], cwd=worktree, check=True)
+
+
+def init(worktree):
+    """Builds the campaign's base commit, whatever is checked out here, so that a machine
+    joining later gets the same baseline as the others."""
+    if os.path.exists(BASE_EXE):
+        raise RuntimeError("a baseline exists already: %s. It stays fixed for the whole campaign." % BASE_EXE)
+    with open(BASE_COMMIT) as f:
+        commit = f.read().split()[0]
+    prepare_worktree(worktree, commit)
+    ok, errors, _ = machine.build(worktree, regenerate=True)
+    if not ok:
+        raise RuntimeError("build failed: %s" % errors[:3])
+    os.makedirs(BASE_DIR, exist_ok=True)
+    shutil.copyfile(os.path.join(worktree, machine.EXE), BASE_EXE)
+    info = {"commit": guard.git("rev-parse", commit).strip(), "date": str(datetime.date.today()),
+            "src_tree": guard.git("rev-parse", commit + ":src").strip()}
+    with open(os.path.join(BASE_DIR, "baseline.json"), "w") as f:
+        json.dump(info, f, indent=1)
+    print("baseline: %(commit)s, src tree %(src_tree)s" % info)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd")
+    n = sub.add_parser("init")
+    n.add_argument("--worktree", default=machine.REPO + "-verify-range")
+    s = sub.add_parser("step")
+    s.add_argument("--base", default="HEAD")
+    s.add_argument("--max-runs", type=int, default=8)
+    r = sub.add_parser("range")
+    r.add_argument("spec")
+    r.add_argument("--worktree", default=machine.REPO + "-verify-range")
+    c = sub.add_parser("combine")
+    c.add_argument("branches", nargs="+", help="such as origin/campaign/lap1-01")
+    c.add_argument("--worktree", default=machine.REPO + "-verify-combine")
+    w = sub.add_parser("pending")
+    w.add_argument("tip", nargs="?", default="HEAD")
+    q = sub.add_parser("plan")
+    q.add_argument("files", nargs="*")
+    a = p.parse_args()
+    try:
+        if a.cmd == "init":
+            init(a.worktree)
+        elif a.cmd == "step":
+            ok, errors, _ = machine.build()
+            if not ok:
+                print("build failed:\n" + "\n".join(errors[:10]))
+                return 2
+            v, summary, results = step(os.path.join(machine.REPO, machine.EXE), a.base, a.max_runs)
+            for run, status, note in results:
+                print("  %-10s %-5s %s" % (run, status, note))
+            print(summary)
+            return {"PASS": 0, "FAIL": 1, "UNPROTECTED": 3}.get(v, 2)
+        elif a.cmd == "range":
+            return range_check(a.spec, a.worktree)
+        elif a.cmd == "combine":
+            return combine(a.branches, a.worktree)
+        elif a.cmd == "pending":
+            left = pending(a.tip)
+            for c in left:
+                m = re.search(r"^Replay: pending(.*)$", identical.message(c), re.M)
+                print("  " + one_line(c) + (m.group(1) if m else ""))
+            print("%d commits wait for their replay" % len(left))
+        elif a.cmd == "plan":
+            ch = {f.replace("\\", "/"): ([], True) for f in a.files} or changed()
+            for f, (names, outside) in ch.items():
+                print(f, ", ".join(names), "(+ outside functions)" if outside else "")
+            runs, hit, total, note = plan(ch)
+            print("%s: %d/%d regions %s" % (" ".join(runs) or "UNPROTECTED", hit, total, note))
+        else:
+            p.print_help()
+    except RuntimeError as e:
+        print("ERROR: %s" % e)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

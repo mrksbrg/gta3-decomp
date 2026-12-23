@@ -1,0 +1,258 @@
+#!/usr/bin/env python
+"""Do the harness runs execute every line that a step changes? Needed by Recipes A and M.
+
+    python tools/refactoring/reach.py            # the working tree against HEAD
+
+Those recipes change the compiled code, and more than one function at once. They are allowed
+only where runs execute all of it. Every changed or removed line inside a function is traced
+to the version the coverage map belongs to (tested.SOURCE) and has to lie in a region that a
+run executes. A line in code that this build switches off, or that cannot be traced because an
+earlier step changed it (other than one statement for one), counts as not reached. That covers the changed call sites too.
+
+It also checks what can be checked of the recipes' limits:
+
+  - a function whose arguments change has at most four afterwards, a new struct's
+    constructor too, and that struct holds no logic
+  - every call that names the function has a fitting number of arguments, in all files, so
+    that none was forgotten in code that this build switches off
+  - no argument of such a call changes a variable, and at most one draws a random number
+"""
+
+import collections
+import difflib
+import glob
+import gzip
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cppscan  # noqa: E402
+import guard  # noqa: E402
+import machine  # noqa: E402
+import randoms  # noqa: E402
+import splits  # noqa: E402
+import tested  # noqa: E402
+
+REGIONS = os.path.join(machine.REPO, "docs", "refactoring", "covregions.json.gz")
+MOST = 4
+LOGIC = re.compile(r"\b(if|for|while|do|switch|return|new|delete|virtual)\b")
+JUMPS = re.compile(r"[{}?]|&&|\|\||\b(if|else|for|while|do|switch|case|default|goto|return|break|continue)\b")
+RANDOM = re.compile(r"\b(GetRandom\w*|myrand|rand)\s*\(")
+
+Line = collections.namedtuple("Line", "file line function runs why text")
+
+
+def save(regions):
+    data = json.dumps(regions, sort_keys=True, separators=(",", ":")).encode()
+    with open(REGIONS, "wb") as f:
+        f.write(gzip.compress(data, 9))
+
+
+def load():
+    with gzip.open(REGIONS, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def runs_at(entry, regions, line, col):
+    """The runs that execute this position: the innermost region around it decides."""
+    def inside(r):
+        return (r[0], r[1]) <= (line, col) < (r[2], r[3])
+    code, off = regions
+    if any(inside(r) for r in off):
+        return set()
+    around = [(r[2] - r[0], r[3] - r[1], -i, i) for i, r in enumerate(code) if inside(r)]
+    if not around:
+        return None
+    i = min(around)[3]
+    return {run for run, mask in entry["runs"].items() if int(mask, 16) >> i & 1}
+
+
+def changed_in_functions(before, after):
+    """[(line, function, code)] of `before`: changed lines within functions that hold code."""
+    code = cppscan.blank(before.replace("\r\n", "\n"), True).split("\n")
+    fs = splits.functions(before)
+    out = []
+    for n in sorted(tested.changed_lines(before, after)):
+        text = code[n - 1].strip()
+        f = next((f for f in fs if f.start <= n <= f.end), None)
+        if f and re.search(r"\w", text) and text != "else":
+            out.append((n, f, text))
+    return out
+
+
+def in_place(source, before):
+    """{line of `before`: line of `source`} for statements that an earlier step replaced one for
+    one in straight code: they are executed exactly when the old ones were."""
+    a, b = [[l.strip() for l in t.replace("\r\n", "\n").split("\n")] for t in (source, before)]
+    out = {}
+    for op, i, i2, j, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "replace" and i2 - i == j2 - j and all(l.endswith(";") and not JUMPS.search(l) for l in a[i:i2] + b[j:j2]):
+            out.update((j + k + 1, i + k + 1) for k in range(j2 - j))
+    return out
+
+
+def look(rel, before, after, source, entries, regions, mapped=None):
+    """[Line] for the changed lines of one file."""
+    mapped = tested.mapping(source, before) if mapped is None else mapped
+    rows = source.replace("\r\n", "\n").split("\n")
+    out, changed = [], changed_in_functions(before, after)
+    if any(n not in mapped for n, _, _ in changed):
+        mapped = {**in_place(source, before), **mapped}
+    for n, f, text in changed:
+        at, runs, why = mapped.get(n), None, ""
+        if at is None:
+            out.append(Line(rel, n, f.name, set(), "changed by an earlier step", text))
+            continue
+        row = cppscan.blank(rows[at - 1], True)
+        first = len(row) - len(row.lstrip()) + 1
+        last = max(first, len(row.rstrip().rstrip("{").rstrip()))
+        for k, e in entries.items():
+            if k not in regions:
+                continue
+            start = regions[k][0][0]
+            if int(k.split("@")[1]) == start[0] and f.name == k.split("@")[0]:
+                header = splits.functions(source)
+                if any(h.name == f.name and h.start <= at <= start[0] for h in header):
+                    runs = runs_at(e, regions[k], start[0], start[1])  # the header: entered at all?
+                    break
+            a, b = (runs_at(e, regions[k], at, c) for c in (first, last))
+            if a is not None and b is not None:
+                runs = a & b
+                break
+        why = "" if runs else "no run executes it" if runs is not None else "not in this build"
+        out.append(Line(rel, n, f.name, runs or set(), why, text))
+    return out
+
+
+def lines(files, base="HEAD"):
+    import covmap
+    cov, regions, out = covmap.load(), load(), []
+    for f in files:
+        before, after = guard.before_after(f, base)
+        root = splits.root(f)
+        source = guard.git("show", "%s:%s" % (tested.SOURCE, root)) or ""
+        mapped = splits.mapping(f, before, source) if root != f else None
+        out += look(f, before, after, source, cov["files"].get(root, {}), regions.get(root, {}), mapped)
+    return out
+
+
+def enough(chosen, found):
+    """`chosen` and the fewest further runs, greedily, so that every line is executed by one."""
+    chosen = list(chosen)
+    left = [l for l in found if not l.runs & set(chosen)]
+    while left:
+        best = max(sorted(set.union(*[l.runs for l in left])), key=lambda r: sum(r in l.runs for l in left))
+        chosen.append(best)
+        left = [l for l in left if best not in l.runs]
+    return chosen
+
+
+# ---------------------------------------------------------------------------
+# the recipes' limits
+
+def pieces(text, i):
+    """The arguments between the bracket before i and its partner."""
+    end, depth, out = randoms.closing(text, i) - 1, 0, [""]
+    for c in text[i:end]:
+        depth += (c in "([{") - (c in ")]}")
+        if c == "," and not depth:
+            out.append("")
+        else:
+            out[-1] += c
+    return [] if not out[0].strip() and len(out) == 1 else [x.strip() for x in out]
+
+
+def parameters(function):
+    text = cppscan.blank(function.text)
+    return [p for p in pieces(text, text.index("(") + 1) if p != "void"]
+
+
+def changed_signatures(before, after):
+    old = collections.defaultdict(list)
+    for f in splits.functions(before):
+        old[f.name].append([" ".join(p.split()) for p in parameters(f)])
+    return [f for f in splits.functions(after)
+            if f.name in old and [" ".join(p.split()) for p in parameters(f)] not in old[f.name]]
+
+
+def structs(text):
+    """{name: body} of the structs and classes defined in a file."""
+    text = cppscan.blank(text.replace("\r\n", "\n"))
+    return {m.group(1): text[m.end():randoms.closing(text.replace("{", "(").replace("}", ")"), m.end()) - 1]
+            for m in re.finditer(r"\b(?:struct|class)\s+(\w+)[^;{}()]*\{", text)}
+
+
+def limits(files, base="HEAD", texts=None):
+    """What breaks the recipes' limits, as a list of sentences."""
+    bad, changed = [], []
+    texts = texts or {f: guard.before_after(f, base) for f in files}
+    for f, (before, after) in texts.items():
+        old = structs(before)
+        for name, body in structs(after).items():
+            if name in old:
+                continue
+            for m in re.finditer(r"\b%s\s*\(" % name, body):
+                if len(pieces(body, m.end())) > MOST:
+                    bad.append("%s: the constructor of %s has more than %d arguments" % (f, name, MOST))
+            if LOGIC.search(body):
+                bad.append("%s: %s must only store values" % (f, name))
+        for fn in changed_signatures(before, after):
+            changed.append(fn)
+            if len(parameters(fn)) > MOST:
+                bad.append("%s: %s still has %d arguments, %d is the most" % (f, fn.name, len(parameters(fn)), MOST))
+    if not changed:
+        return bad
+    names = {fn.name for fn in changed}
+    fits = collections.defaultdict(set)
+    everything = {f: t[1] for f, t in texts.items()}
+    for p in glob.glob(os.path.join(machine.REPO, "src", "**", "*.*"), recursive=True):
+        rel = os.path.relpath(p, machine.REPO).replace("\\", "/")
+        if rel.endswith((".cpp", ".h")) and rel not in everything:
+            with open(p, encoding="utf-8", errors="replace") as fh:
+                everything[rel] = fh.read()
+    # every overload counts, and defaults stand in the declaration
+    for f in everything:
+        if f not in texts:
+            continue
+        for x in splits.functions(everything[f]):
+            if x.name in names:
+                fits[x.name].add(len(parameters(x)))
+        t = cppscan.blank(everything[f].replace("\r\n", "\n"))
+        for name in names:
+            for m in re.finditer(r"(?m)^[ \t]*(?:static |virtual |inline )*[\w:]+[ \t*&]+%s\(" % re.escape(name.split("::")[-1]), t):
+                ps = [p for p in pieces(t, m.end()) if p != "void"]
+                fits[name] |= set(range(sum("=" not in p for p in ps), len(ps) + 1))
+    for f, text in everything.items():
+        t = cppscan.blank(text.replace("\r\n", "\n"))
+        for name in names:
+            short = name.split("::")[-1]
+            rx = r"(?<![\w:])(?:%s)\s*\(" % ("|".join({re.escape(name), re.escape(short)} if f in texts else {re.escape(name)}))
+            for m in re.finditer(rx, t):
+                args, line = pieces(t, m.end()), t.count("\n", 0, m.start()) + 1
+                if len([a for a in args if a != "void"]) not in fits[name]:
+                    bad.append("%s:%d: %s is still called with %d arguments" % (f, line, name, len(args)))
+                if re.match(r"\s*(const\s*)?\{", t[randoms.closing(t, m.end()):]):
+                    continue  # its own definition, where "=" is a default
+                if any(re.search(r"\+\+|--|(?<![=!<>])=(?!=)", a) for a in args) and not re.search(r"\w[ *&]+\w+\s*(=|$)", args[0]):
+                    bad.append("%s:%d: an argument of %s changes a variable" % (f, line, name))
+                if len(RANDOM.findall(" ".join(args))) > 1:
+                    bad.append("%s:%d: the arguments of %s draw several random numbers" % (f, line, name))
+    return bad
+
+
+def main():
+    files = guard.changed_files()
+    found = lines(files)
+    for l in found:
+        print("%-12s %s:%d %s: %s" % ("%d runs" % len(l.runs) if l.runs else "NOT REACHED", l.file, l.line, l.function, l.why or l.text[:80]))
+    bad = limits(files)
+    print("\n".join(bad))
+    out = [l for l in found if not l.runs]
+    print("%d changed lines, %d not reached, %d limits broken" % (len(found), len(out), len(bad)))
+    return 1 if out or bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
