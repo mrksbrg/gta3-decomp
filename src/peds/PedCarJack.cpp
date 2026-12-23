@@ -64,6 +64,13 @@ CanStartCarJack(CPed *ped, CVehicle *car, CPed *pedInSeat)
 	return IsFreeToCarJack(ped);
 }
 
+static void
+ChooseDriverOfBus(CVehicle *car, CPed *&pedInSeat)
+{
+	if(car->bIsBus)
+		pedInSeat = car->pDriver;
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -100,8 +107,7 @@ CPed::SetCarJack(CVehicle* car)
 			break;
 	}
 
-	if(car->bIsBus)
-		pedInSeat = car->pDriver;
+	ChooseDriverOfBus(car, pedInSeat);
 
 	if (!CanStartCarJack(this, car, pedInSeat))
 		return;
