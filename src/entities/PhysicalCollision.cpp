@@ -673,6 +673,12 @@ IsPlayer(CPhysical *physical, CPed *ped)
 		physical->IsPed() && ped->IsPlayer();
 }
 
+static bool
+MovesInSteps(CPhysical *physical, CPed *ped, float distSq)
+{
+	return physical->IsPed() && (distSq >= sq(0.2f) || ped->IsPlayer());
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -710,7 +716,7 @@ CPhysical::ProcessCollision(void)
 	float step = 0.0f;	// divided time step
 	float distSq = m_vecMoveSpeed.MagnitudeSqr() * sq(CTimer::GetTimeStep());
 
-	if(IsPed() && (distSq >= sq(0.2f) || ped->IsPlayer())){
+	if(MovesInSteps(this, ped, distSq)){
 		if(ped->IsPlayer())
 			n = Max(NUMSTEPS(0.2f), 2.0f);
 		else
