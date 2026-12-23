@@ -148,6 +148,16 @@ WrapPedAngle(float Angle)
 	return Angle;
 }
 
+static bool
+IsPlayerInTrain(void)
+{
+	bool StandingInTrain = false;
+	if(FindPlayerVehicle())
+		if(FindPlayerVehicle()->m_vehType == VEHICLE_TYPE_TRAIN)
+			StandingInTrain = true;
+	return StandingInTrain;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -233,9 +243,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		 Beta = TargetOrientation + PI;
 	}
 
-	if(FindPlayerVehicle())
-		if(FindPlayerVehicle()->m_vehType == VEHICLE_TYPE_TRAIN)
-			StandingInTrain = true;
+	StandingInTrain = IsPlayerInTrain();
 
 	if(TheCamera.m_bCamDirectlyInFront){
 		 m_bCollisionChecksOn = true;
