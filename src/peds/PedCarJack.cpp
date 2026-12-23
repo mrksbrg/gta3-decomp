@@ -364,6 +364,24 @@ WillTakeCarBackFromPlayer(CPed *ped, CPed *driver)
 		&& driver->IsPlayer() && !CTheScripts::IsPlayerOnAMission();
 }
 
+static void
+ConfrontCarJacker(CPed *ped, CPed *driver)
+{
+	// Kill objective is already set at this point.
+
+	ped->bGonnaKillTheCarJacker = false;
+	if (!ped->m_pedInObjective || !(CGeneral::GetRandomNumber() & 1)) {
+		if (CannotTakeCarBack(ped, driver)) {
+			ped->SetPedState(PED_NONE);
+			ped->m_nLastPedState = PED_NONE;
+			ped->SetFlee(ped->m_pMyVehicle->GetPosition(), 4000);
+		} else {
+			ped->ClearObjective();
+			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+		}
+	}
+}
+
 void
 CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -413,19 +431,7 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 		ped->bWanderPathAfterExitingCar = false;
 
 	} else if (ped->bGonnaKillTheCarJacker) {
-		// Kill objective is already set at this point.
-
-		ped->bGonnaKillTheCarJacker = false;
-		if (!ped->m_pedInObjective || !(CGeneral::GetRandomNumber() & 1)) {
-			if (CannotTakeCarBack(ped, driver)) {
-				ped->SetPedState(PED_NONE);
-				ped->m_nLastPedState = PED_NONE;
-				ped->SetFlee(ped->m_pMyVehicle->GetPosition(), 4000);
-			} else {
-				ped->ClearObjective();
-				ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
-			}
-		}
+		ConfrontCarJacker(ped, driver);
 
 	} else if (WillTakeCarBackFromPlayer(ped, driver)) {
 
