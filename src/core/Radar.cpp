@@ -1386,11 +1386,17 @@ void CRadar::StreamRadarSections(const CVector &posn)
 	StreamRadarSections(Floor((2000.0f + posn.x) / 500.0f), Ceil(7.0f - (2000.0f + posn.y) / 500.0f));
 }
 
+static bool
+IsSectionNear(int i, int j, int32 x, int32 y)
+{
+	return (i >= x - 1 && i <= x + 1) && (j >= y - 1 && j <= y + 1);
+}
+
 void CRadar::StreamRadarSections(int32 x, int32 y)
 {
 	for (int i = 0; i < RADAR_NUM_TILES; ++i) {
 		for (int j = 0; j < RADAR_NUM_TILES; ++j) {
-			if ((i >= x - 1 && i <= x + 1) && (j >= y - 1 && j <= y + 1))
+			if (IsSectionNear(i, j, x, y))
 				RequestMapSection(i, j);
 			else
 				RemoveMapSection(i, j);
