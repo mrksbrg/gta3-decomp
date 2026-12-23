@@ -107,6 +107,17 @@ float CTimeCycle::m_fShadowDisplacementX[16];
 float CTimeCycle::m_fShadowDisplacementY[16];
 
 
+static int
+SkipCommentLines(int bi)
+{
+	while(work_buff[bi] == '/'){
+		while(work_buff[bi] != '\n')
+			bi++;
+		bi++;
+	}
+	return bi;
+}
+
 void
 CTimeCycle::Initialise(void)
 {
@@ -139,11 +150,7 @@ CTimeCycle::Initialise(void)
 	for(w = 0; w < NUMWEATHERS; w++)
 		for(h = 0; h < NUMHOURS; h++){
 			li = 0;
-			while(work_buff[bi] == '/'){
-				while(work_buff[bi] != '\n')
-					bi++;
-				bi++;
-			}
+			bi = SkipCommentLines(bi);
 			while(work_buff[bi] != '\n')
 				line[li++] = work_buff[bi++];
 			line[li] = '\0';
