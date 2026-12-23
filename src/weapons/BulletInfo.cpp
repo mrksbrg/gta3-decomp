@@ -139,9 +139,15 @@ static void PushHitObject(CEntity* pHitEntity, const CColPoint& point)
 	}
 }
 
+static bool
+CanFallDown(CPed *pPed)
+{
+	return pPed->IsPedInControl() && !pPed->bIsDucking;
+}
+
 static void PlayHitByGunAnim(CPed* pPed)
 {
-	if (pPed->IsPedInControl() && !pPed->bIsDucking) {
+	if (CanFallDown(pPed)) {
 		pPed->ClearAttackByRemovingAnim();
 		CAnimBlendAssociation* pAnim = CAnimManager::AddAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HITBYGUN_FRONT);
 		pAnim->SetBlend(0.0f, 8.0f);
