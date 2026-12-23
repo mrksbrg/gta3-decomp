@@ -196,6 +196,22 @@ StopSitAnim(CPed *ped)
 		animAssoc->blendDelta = -1000.0f;
 }
 
+static AnimationId
+ChooseLeftDraggedOutAnim(CPed *ped)
+{
+	AnimationId enterAnim;
+
+	if (ped->bWillBeQuickJacked) {
+		enterAnim = ANIM_STD_QUICKJACKED;
+	} else if (ped->m_pMyVehicle->bLowVehicle) {
+		enterAnim = ANIM_STD_JACKEDCAR_LO_LHS;
+	} else {
+		enterAnim = ANIM_STD_JACKEDCAR_LHS;
+	}
+
+	return enterAnim;
+}
+
 static void
 PlayDraggedOutAnim(CPed *ped)
 {
@@ -203,13 +219,7 @@ PlayDraggedOutAnim(CPed *ped)
 	bool dontRunAnim = false;
 
 	if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
-		if (ped->bWillBeQuickJacked) {
-			enterAnim = ANIM_STD_QUICKJACKED;
-		} else if (ped->m_pMyVehicle->bLowVehicle) {
-			enterAnim = ANIM_STD_JACKEDCAR_LO_LHS;
-		} else {
-			enterAnim = ANIM_STD_JACKEDCAR_LHS;
-		}
+		enterAnim = ChooseLeftDraggedOutAnim(ped);
 	} else if (ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR) {
 		if (ped->m_pMyVehicle->bLowVehicle)
 			enterAnim = ANIM_STD_JACKEDCAR_LO_RHS;
