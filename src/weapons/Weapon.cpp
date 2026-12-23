@@ -913,19 +913,6 @@ CWeapon::AddGunshell(CEntity *shooter, CVector const &source, CVector2D const &d
 	}
 }
 
-static void
-CountPlayerHit(CEntity *shooter, CEntity *victim)
-{
-	if ( shooter != nil )
-	{
-		if ( shooter == FindPlayerPed() )
-		{
-			if ( victim->IsPed() || victim->IsVehicle() )
-				CStats::InstantHitsHitByPlayer++;
-		}
-	}
-}
-
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -944,7 +931,14 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector traceTarget = point->point;
 		CBulletTraces::AddTrace(source, &traceTarget);
 
-		CountPlayerHit(shooter, victim);
+		if ( shooter != nil )
+		{
+			if ( shooter == FindPlayerPed() )
+			{
+				if ( victim->IsPed() || victim->IsVehicle() )
+					CStats::InstantHitsHitByPlayer++;
+			}
+		}
 
 		if ( victim->IsPed() && ((CPed*)shooter)->m_nPedType != ((CPed*)victim)->m_nPedType || ((CPed*)shooter)->m_nPedType == PEDTYPE_PLAYER2 )
 		{
