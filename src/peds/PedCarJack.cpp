@@ -172,19 +172,24 @@ FindSitAnim(CPed *ped)
 	return animAssoc;
 }
 
+static void
+StopSitAnim(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc = FindSitAnim(ped);
+	if (animAssoc)
+		animAssoc->blendDelta = -1000.0f;
+}
+
 void
 CPed::BeingDraggedFromCar(void)
 {
-	CAnimBlendAssociation *animAssoc;
 	AnimationId enterAnim;
 	bool dontRunAnim = false;
 	PedLineUpPhase lineUpType;
 
 	if (!m_pVehicleAnim) {
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
-		animAssoc = FindSitAnim(this);
-		if (animAssoc)
-			animAssoc->blendDelta = -1000.0f;
+		StopSitAnim(this);
 
 		if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR) {
 			if (bWillBeQuickJacked) {
