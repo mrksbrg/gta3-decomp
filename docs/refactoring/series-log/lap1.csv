@@ -125,3 +125,4 @@ lap1-123,src/core/PlayerInfo.cpp,function EnterCar,2026-12-23 18:26,c81f3428db,5
 lap1-124,src/core/PlayerInfo.cpp,function CPlayerInfo::KillPlayer,2026-12-23 18:27,1987ffebac,5.84,1,2026-12-23 18:27,74d5658ad3,6.38,kept
 lap1-125,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 18:27,4f034c823b,5.27,1,2026-12-23 18:27,cef3961431,5.28,kept
 lap1-126,src/core/Game.cpp,function CGame::Process,2026-12-23 18:30,6b41e5bbeb,4.15,6,2026-12-23 18:30,325c301ae5,4.31,kept
+lap1-127,src/core/Game.cpp,function CGame::ReInitGameObjectVariables,2026-12-23 18:30,91133f1184,4.31,,,,,open
