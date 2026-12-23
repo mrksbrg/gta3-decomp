@@ -364,6 +364,14 @@ ProcessFullSizeCar(cAudioManager *audio, cVehicleParams &params)
 	audio->ProcessVehicleDoors(params);
 }
 
+static float
+FindForwardSpeed(CVehicle *veh)
+{
+	if (veh->GetStatus() == STATUS_SIMPLE)
+		return veh->AutoPilot.m_fMaxTrafficSpeed * 0.02f;
+	return DotProduct(veh->m_vecMoveSpeed, veh->GetForward());
+}
+
 void
 cAudioManager::ProcessVehicle(CVehicle *veh)
 {
@@ -375,10 +383,7 @@ cAudioManager::ProcessVehicle(CVehicle *veh)
 	params.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
 	params.m_pTransmission = veh->pHandling != nil ? &veh->pHandling->Transmission : nil;
 	params.m_nIndex = veh->GetModelIndex() - MI_FIRST_VEHICLE;
-	if (params.m_pVehicle->GetStatus() == STATUS_SIMPLE)
-		params.m_fVelocityChange = params.m_pVehicle->AutoPilot.m_fMaxTrafficSpeed * 0.02f;
-	else
-		params.m_fVelocityChange = DotProduct(params.m_pVehicle->m_vecMoveSpeed, params.m_pVehicle->GetForward());
+	params.m_fVelocityChange = FindForwardSpeed(veh);
 	switch (params.m_pVehicle->m_vehType) {
 	case VEHICLE_TYPE_CAR:
 		UpdateGasPedalAudio((CAutomobile *)veh);
