@@ -762,6 +762,15 @@ SetEntityGeometry(CEntity *ent, RpAtomic *a)
 		RpAtomicSetGeometry(rwobj, RpAtomicGetGeometry(a), rpATOMICSAMEBOUNDINGSPHERE); // originally 5 (mistake?)
 }
 
+static bool
+IsHiddenInFirstPerson(CEntity *ent)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_FORWARD ||
+	       ent->GetModelIndex() == MI_RHINO ||
+	       ent->GetModelIndex() == MI_COACH ||
+	       TheCamera.m_bInATunnelAndABigVehicle;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -791,10 +800,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 			if(FindPlayerVehicle() == ent &&
 			   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON){
 				// Player's vehicle in first person mode
-				if(TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_FORWARD ||
-				   ent->GetModelIndex() == MI_RHINO ||
-				   ent->GetModelIndex() == MI_COACH ||
-				   TheCamera.m_bInATunnelAndABigVehicle){
+				if(IsHiddenInFirstPerson(ent)){
 					ent->bNoBrightHeadLights = true;
 				}else{
 					m_pFirstPersonVehicle = (CVehicle*)ent;
