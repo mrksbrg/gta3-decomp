@@ -164,6 +164,13 @@ CPlayerPed::PlayerControlFighter(CPad *padUsed)
 	}
 }
 
+static bool
+CanJumpNow(CPlayerPed *player, CPad *padUsed)
+{
+	return !player->bIsInTheAir && !(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY))
+		&& padUsed->JumpJustDown() && player->m_nPedState != PED_JUMP;
+}
+
 void
 CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 {
@@ -197,8 +204,7 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 	if (m_nPedState != PED_FIGHT)
 		SetRealMoveAnim();
 
-	if (!bIsInTheAir && !(CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY))
-		&& padUsed->JumpJustDown() && m_nPedState != PED_JUMP) {
+	if (CanJumpNow(this, padUsed)) {
 		ClearAttack();
 		ClearWeaponTarget();
 		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
@@ -275,8 +281,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	if (m_nPedState != PED_FIGHT)
 		SetRealMoveAnim();
 
-	if (!bIsInTheAir && !(CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY))
-		&& padUsed->JumpJustDown() && m_nPedState != PED_JUMP) {
+	if (CanJumpNow(this, padUsed)) {
 		ClearAttack();
 		ClearWeaponTarget();
 		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
