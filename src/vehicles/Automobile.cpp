@@ -4157,6 +4157,15 @@ CAutomobile::ScanForCrimes(void)
 				CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetWantedLevelNoDrop(1);
 }
 
+static bool
+IsCarCrushableByTank(CEntity *ent)
+{
+	return ent &&
+	       ent->IsVehicle() &&
+	       ent->GetModelIndex() != MI_RHINO &&
+	       !ent->bRenderScorched;
+}
+
 void
 CAutomobile::BlowUpCarsInPath(void)
 {
@@ -4164,10 +4173,7 @@ CAutomobile::BlowUpCarsInPath(void)
 
 	if(m_vecMoveSpeed.Magnitude() > 0.1f)
 		for(i = 0; i < m_nCollisionRecords; i++)
-			if(m_aCollisionRecords[i] &&
-			   m_aCollisionRecords[i]->IsVehicle() &&
-			   m_aCollisionRecords[i]->GetModelIndex() != MI_RHINO &&
-			   !m_aCollisionRecords[i]->bRenderScorched)
+			if(IsCarCrushableByTank(m_aCollisionRecords[i]))
 				((CVehicle*)m_aCollisionRecords[i])->BlowUpCar(this);
 }
 
