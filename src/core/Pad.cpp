@@ -3018,6 +3018,46 @@ EditPadOperatorKeys(int32 *pRsKeys)
 		*pRsKeys = rsPLUS;
 }
 
+static void
+EditPadDigitKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetPadEnterJustDown() )
+		*pRsKeys = rsPADENTER;
+
+	if ( CPad::GetPad(0)->GetPadDelJustDown() )
+		*pRsKeys = rsPADDEL;
+
+	if ( CPad::GetPad(0)->GetPad1JustDown() )
+		*pRsKeys = rsPADEND;
+
+	if ( CPad::GetPad(0)->GetPad2JustDown() )
+		*pRsKeys = rsPADDOWN;
+
+	if ( CPad::GetPad(0)->GetPad3JustDown() )
+		*pRsKeys = rsPADPGDN;
+
+	if ( CPad::GetPad(0)->GetPad4JustDown() )
+		*pRsKeys = rsPADLEFT;
+
+	if ( CPad::GetPad(0)->GetPad5JustDown() )
+		*pRsKeys = rsPAD5;
+
+	if ( CPad::GetPad(0)->GetPad6JustDown() )
+		*pRsKeys = rsPADRIGHT;
+
+	if ( CPad::GetPad(0)->GetPad7JustDown() )
+		*pRsKeys = rsPADHOME;
+
+	if ( CPad::GetPad(0)->GetPad8JustDown() )
+		*pRsKeys = rsPADUP;
+
+	if ( CPad::GetPad(0)->GetPad9JustDown() )
+		*pRsKeys = rsPADPGUP;
+
+	if ( CPad::GetPad(0)->GetPad0JustDown() )
+		*pRsKeys = rsPADINS;
+}
+
 int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
 {
 	*pRsKeys = rsNULL;
@@ -3028,41 +3068,7 @@ int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
 
 	EditPadOperatorKeys(pRsKeys);
 
-	if ( GetPad(0)->GetPadEnterJustDown() )
-		*pRsKeys = rsPADENTER;
-
-	if ( GetPad(0)->GetPadDelJustDown() )
-		*pRsKeys = rsPADDEL;
-
-	if ( GetPad(0)->GetPad1JustDown() )
-		*pRsKeys = rsPADEND;
-
-	if ( GetPad(0)->GetPad2JustDown() )
-		*pRsKeys = rsPADDOWN;
-
-	if ( GetPad(0)->GetPad3JustDown() )
-		*pRsKeys = rsPADPGDN;
-
-	if ( GetPad(0)->GetPad4JustDown() )
-		*pRsKeys = rsPADLEFT;
-
-	if ( GetPad(0)->GetPad5JustDown() )
-		*pRsKeys = rsPAD5;
-
-	if ( GetPad(0)->GetPad6JustDown() )
-		*pRsKeys = rsPADRIGHT;
-
-	if ( GetPad(0)->GetPad7JustDown() )
-		*pRsKeys = rsPADHOME;
-
-	if ( GetPad(0)->GetPad8JustDown() )
-		*pRsKeys = rsPADUP;
-
-	if ( GetPad(0)->GetPad9JustDown() )
-		*pRsKeys = rsPADPGUP;
-
-	if ( GetPad(0)->GetPad0JustDown() )
-		*pRsKeys = rsPADINS;
+	EditPadDigitKeys(pRsKeys);
 
 	if ( GetPad(0)->GetBackspaceJustDown() )
 		*pRsKeys = rsBACKSP;
