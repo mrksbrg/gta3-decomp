@@ -706,6 +706,17 @@ static RwImVertexIndex CubeIndices[12*3] = {
 	6, 0, 4,  6, 2, 0,  6, 5, 7,  6, 4, 5
 };
 
+static void
+AddCubeIndices(void)
+{
+	int j;
+
+	for(j = 0; j < 12*3; j++)
+		TempBufferRenderIndexList[TempBufferIndicesStored+j] = CubeIndices[j] + TempBufferVerticesStored;
+	TempBufferVerticesStored += 8;
+	TempBufferIndicesStored += 12*3;
+}
+
 void
 CBrightLights::Render(void)
 {
@@ -801,10 +812,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 12*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = CubeIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 8;
-			TempBufferIndicesStored += 12*3;
+			AddCubeIndices();
 			break;
 
 		case BRIGHTLIGHT_FRONT_SMALL:
@@ -817,10 +825,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 12*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = CubeIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 8;
-			TempBufferIndicesStored += 12*3;
+			AddCubeIndices();
 			break;
 
 		case BRIGHTLIGHT_FRONT_BIG:
@@ -833,10 +838,7 @@ CBrightLights::Render(void)
 			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + j], r, g, b, a);
 			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + j], pos.x, pos.y, pos.z);
 		}
-		for (j = 0; j < 12 * 3; j++)
-			TempBufferRenderIndexList[TempBufferIndicesStored + j] = CubeIndices[j] + TempBufferVerticesStored;
-		TempBufferVerticesStored += 8;
-		TempBufferIndicesStored += 12 * 3;
+		AddCubeIndices();
 		break;
 
 		case BRIGHTLIGHT_FRONT_TALL:
@@ -849,10 +851,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 12*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = CubeIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 8;
-			TempBufferIndicesStored += 12*3;
+			AddCubeIndices();
 			break;
 
 		case BRIGHTLIGHT_SIREN:
