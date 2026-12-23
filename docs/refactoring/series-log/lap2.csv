@@ -33,4 +33,4 @@ lap2-031,src/peds/PlayerPed.cpp,function CPlayerPed::SetRealMoveAnim,2026-12-23 
 lap2-032,src/objects/ObjectData.cpp,function CObjectData::Initialise,2026-12-23 17:39,c191f8da97,9.58,1,2026-12-23 17:39,4fc0d25ce2,9.6,kept
 lap2-033,src/extras/debugmenu.cpp,function findMenu,2026-12-23 18:04,a2882ad884,6.23,1,2026-12-23 18:05,08a3d2b78c,6.61,kept
 lap2-034,src/vehicles/Vehicle.cpp,function CVehicle::InflictDamage,2026-12-23 18:10,e1ae076799,3.25,2,2026-12-23 18:11,bea1d9d66d,3.26,kept
-lap2-035,src/audio/AudioManager.cpp,function cAudioManager::ProcessActiveQueues,2026-12-23 18:11,bb5b4da875,2.84,,,,,open
+lap2-035,src/audio/AudioManager.cpp,function cAudioManager::ProcessActiveQueues,2026-12-23 18:11,bb5b4da875,2.84,2,2026-12-23 18:11,e16aef5625,2.85,kept
