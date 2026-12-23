@@ -831,6 +831,19 @@ LeaveCover(CPed *ped)
 		((CVehicle*)ped->m_pSeekTarget)->m_numPedsUseItAsCover--;
 }
 
+static void
+StayInCover(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() <= ped->m_leaveCarTimer) {
+		LookAtPedInObjective(ped);
+		if (!ped->bIsAimingGun)
+			ped->SetAimFlag(ped->m_pedInObjective);
+
+	} else {
+		LeaveCover(ped);
+	}
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -839,14 +852,7 @@ CPed::DuckAndCover(void)
 
 	if (bKindaStayInSamePlace){
 
-		if (CTimer::GetTimeInMilliseconds() <= m_leaveCarTimer) {
-			LookAtPedInObjective(this);
-			if (!bIsAimingGun)
-				SetAimFlag(m_pedInObjective);
-
-		} else {
-			LeaveCover(this);
-		}
+		StayInCover(this);
 		return false;
 	}
 
