@@ -451,6 +451,19 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 #undef LOSARGS
 }
 
+static bool
+AreDummiesClear(bool checkDummies, bool ignoreSeeThrough, const CColLine &line, CSector &sector)
+{
+	if(checkDummies) {
+		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES], line, ignoreSeeThrough))
+			return false;
+		if(!CWorld::GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, ignoreSeeThrough))
+			return false;
+	}
+
+	return true;
+}
+
 bool
 CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, bool checkBuildings, bool checkVehicles,
                                     bool checkPeds, bool checkObjects, bool checkDummies, bool ignoreSeeThrough,
@@ -488,14 +501,7 @@ CWorld::GetIsLineOfSightSectorClear(CSector &sector, const CColLine &line, bool 
 			return false;
 	}
 
-	if(checkDummies) {
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES], line, ignoreSeeThrough))
-			return false;
-		if(!GetIsLineOfSightSectorListClear(sector.m_lists[ENTITYLIST_DUMMIES_OVERLAP], line, ignoreSeeThrough))
-			return false;
-	}
-
-	return true;
+	return AreDummiesClear(checkDummies, ignoreSeeThrough, line, sector);
 }
 
 static bool
