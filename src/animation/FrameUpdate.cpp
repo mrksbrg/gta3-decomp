@@ -62,12 +62,18 @@ ApplyRotation(AnimBlendFrameData *frame, RwMatrix *mat, CQuaternion &rot)
 	}
 }
 
+static bool
+CanTranslate(AnimBlendFrameData *frame)
+{
+	return (frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0;
+}
+
 static void
 ApplyRotationAndTranslation(AnimBlendFrameData *frame, CVector &pos, CQuaternion &rot, RwMatrix *mat)
 {
 	ApplyRotation(frame, mat, rot);
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
+	if(CanTranslate(frame)){
 		mat->pos.x = pos.x;
 		mat->pos.y = pos.y;
 		mat->pos.z = pos.z;
@@ -204,7 +210,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 
 	ApplyRotation(frame, mat, rot);
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
+	if(CanTranslate(frame)){
 		gpAnimBlendClump->velocity2d->x = transx - curx;
 		gpAnimBlendClump->velocity2d->y = transy - cury;
 		AddLoopedVelocity(looped, endx, endy);
@@ -264,7 +270,7 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 
 	ApplyRotation(frame, mat, rot);
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
+	if(CanTranslate(frame)){
 		*gpAnimBlendClump->velocity3d = trans - cur;
 		if(looped)
 			*gpAnimBlendClump->velocity3d += end;
@@ -299,7 +305,7 @@ ExtractVelocitySkinned(AnimBlendFrameData *frame, void *arg)
 static void
 ApplyTranslation(AnimBlendFrameData *frame, const CVector &pos, RpHAnimStdInterpFrame *xform)
 {
-	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
+	if(CanTranslate(frame)){
 		xform->t.x = pos.x;
 		xform->t.y = pos.y;
 		xform->t.z = pos.z;
@@ -414,7 +420,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 		SetRotation(xform, rot);
 	}
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
+	if(CanTranslate(frame)){
 		gpAnimBlendClump->velocity2d->x = transx - curx;
 		gpAnimBlendClump->velocity2d->y = transy - cury;
 		AddLoopedVelocity(looped, endx, endy);
@@ -482,7 +488,7 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 		SetRotation(xform, rot);
 	}
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
+	if(CanTranslate(frame)){
 		SetVelocity3d(trans, cur, end, looped);
 		xform->t.x = (pos - trans).x + frame->resetPos.x;
 		xform->t.y = (pos - trans).y + frame->resetPos.y;
