@@ -54,3 +54,4 @@ src/weapons/WeaponSpread.cpp,src/weapons/WeaponInstantHit.cpp,6adcd07548
 src/entities/PhysicalSimpleCar.cpp,src/entities/PhysicalCollision.cpp,b62ffe3327
 src/entities/PhysicalImpact.cpp,src/entities/PhysicalForces.cpp,ac44d7458f
 src/entities/PhysicalSectorList.cpp,src/entities/PhysicalCollision.cpp,30a17341e5
+src/peds/PedGetInCar.cpp,src/peds/PedEnterCar.cpp,fe109aa588
