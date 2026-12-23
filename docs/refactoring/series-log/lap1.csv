@@ -138,3 +138,4 @@ lap1-136,src/core/FileLoader.cpp,function CFileLoader::LoadCollisionModel,2026-1
 lap1-137,src/core/FileLoader.cpp,function CFileLoader::Load2dEffect,2026-12-23 18:38,4cb714da7c,3.84,1,2026-12-23 18:38,0966033e82,3.98,kept
 lap1-138,src/core/FileLoader.cpp,function CFileLoader::LoadObjectTypes,2026-12-23 18:38,d1ea5f2ff5,3.98,1,2026-12-23 18:38,b7a4532dad,4.01,kept
 lap1-139,src/core/FileLoader.cpp,function CFileLoader::LoadObject,2026-12-23 18:38,e1a6e83310,4.01,1,2026-12-23 18:39,4538e56eef,4.1,kept
+lap1-140,src/core/FileLoader.cpp,function CFileLoader::LoadMapZones,2026-12-23 18:39,564ee04ff9,4.1,,,,,open
