@@ -495,6 +495,21 @@ CanUseExitDoor(CPed *ped, CVehicle *veh, bool someoneExitsFromOurExitDoor)
 	return !someoneExitsFromOurExitDoor || ped->m_nPedType == PEDTYPE_COP && veh->bIsBus;
 }
 
+static void
+PlayExitAnim(CPed *ped, CVehicle *veh, bool isLow)
+{
+	if (veh->GetUp().z > -0.8f) {
+		PlayGetOutAnim(ped, veh, isLow);
+		if (!ped->bBusJacked) {
+			ReserveDoorForExit(ped, veh);
+		}
+		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimStepOutCarCB, ped);
+	} else {
+		PlayCrawlOutAnim(ped);
+		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedSetOutCarCB, ped);
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -650,16 +665,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 
 			PlaceOnGroundOrVehicle(this);
 		} else {
-			if (veh->GetUp().z > -0.8f) {
-				PlayGetOutAnim(this, veh, isLow);
-				if (!bBusJacked) {
-					ReserveDoorForExit(this, veh);
-				}
-				m_pVehicleAnim->SetFinishCallback(PedAnimStepOutCarCB, this);
-			} else {
-				PlayCrawlOutAnim(this);
-				m_pVehicleAnim->SetFinishCallback(PedSetOutCarCB, this);
-			}
+			PlayExitAnim(this, veh, isLow);
 		}
 		bChangedSeat = false;
 		if (veh->bIsBus)
