@@ -99,13 +99,14 @@ CAnimBlendNode::FindKeyFrame(float t)
 		while(t > sequence->GetKeyFrame(frameA)->deltaTime){
 			t -= sequence->GetKeyFrame(frameA)->deltaTime;
 			frameB = frameA++;
-			if(frameA >= sequence->numFrames){
-				// reached end of animation
-				if(!association->IsRepeating())
-					return false;
-				frameA = 0;
-				frameB = 0;
-			}
+			if (!(frameA >= sequence->numFrames))
+				continue;
+
+			// reached end of animation
+			if(!association->IsRepeating())
+				return false;
+			frameA = 0;
+			frameB = 0;
 		}
 
 		remainingTime = sequence->GetKeyFrame(frameA)->deltaTime - t;
