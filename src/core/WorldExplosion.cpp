@@ -30,13 +30,19 @@ IsCarInRange(float radius, CVehicle *veh, float x, float y)
 		Abs(veh->GetPosition().y - y) < radius;
 }
 
+static bool
+CanCarBurn(CVehicle *veh)
+{
+	return !veh->m_pCarFire && !veh->bFireProof;
+}
+
 void
 CWorld::SetCarsOnFire(float x, float y, float z, float radius, CEntity *reason)
 {
 	int poolSize = CPools::GetVehiclePool()->GetSize();
 	for(int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
-		if(veh && veh->GetStatus() != STATUS_WRECKED && !veh->m_pCarFire && !veh->bFireProof) {
+		if(veh && veh->GetStatus() != STATUS_WRECKED && CanCarBurn(veh)) {
 			if(Abs(veh->GetPosition().z - z) < 5.0f && IsCarInRange(radius, veh, x, y))
 				gFireManager.StartFire(veh, reason, 0.8f, true);
 		}
