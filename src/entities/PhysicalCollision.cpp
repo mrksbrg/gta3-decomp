@@ -102,6 +102,20 @@ SettleInSafePosition(CPhysical *physical)
 	physical->RemoveAndAdd();
 }
 
+static void
+SetLamppostDistSq(CPhysical *physical, float &distSq)
+{
+	CVector speedUp = CVector(0.0f, 0.0f, 0.0f);
+	CVector speedDown = CVector(0.0f, 0.0f, 0.0f);
+	speedUp.z = physical->GetBoundRadius();
+	speedDown.z = -speedUp.z;
+	speedUp = Multiply3x3(physical->GetMatrix(), speedUp);
+	speedDown = Multiply3x3(physical->GetMatrix(), speedDown);
+	speedUp = physical->GetSpeed(speedUp);
+	speedDown = physical->GetSpeed(speedDown);
+	distSq = Max(speedUp.MagnitudeSqr(), speedDown.MagnitudeSqr()) * sq(CTimer::GetTimeStep());
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -146,15 +160,7 @@ CPhysical::ProcessCollision(void)
 	}else if(IsObject()){
 		int responsecase = ((CObject*)this)->m_nSpecialCollisionResponseCases;
 		if(responsecase == COLLRESPONSE_LAMPOST){
-			CVector speedUp = CVector(0.0f, 0.0f, 0.0f);
-			CVector speedDown = CVector(0.0f, 0.0f, 0.0f);
-			speedUp.z = GetBoundRadius();
-			speedDown.z = -speedUp.z;
-			speedUp = Multiply3x3(GetMatrix(), speedUp);
-			speedDown = Multiply3x3(GetMatrix(), speedDown);
-			speedUp = GetSpeed(speedUp);
-			speedDown = GetSpeed(speedDown);
-			distSq = Max(speedUp.MagnitudeSqr(), speedDown.MagnitudeSqr()) * sq(CTimer::GetTimeStep());
+			SetLamppostDistSq(this, distSq);
 			if(distSq >= sq(0.3f)){
 				n = NUMSTEPS(0.3f);
 				step = savedTimeStep / n;
