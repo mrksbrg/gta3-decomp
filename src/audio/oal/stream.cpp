@@ -1065,6 +1065,12 @@ QueueCheckedBuffers(CStream *stream, std::pair<ALuint, ALuint> buffers, bool &in
 	}
 }
 
+static bool
+HasStreamWork()
+{
+	return gStreamsToProcess.size() > 0 || gStreamsToClose.size() > 0 || gAudioThreadTerm;
+}
+
 void audioFileOpsThread()
 {
 	do
@@ -1073,7 +1079,7 @@ void audioFileOpsThread()
 		{
 			// Just a semaphore
 			std::unique_lock<std::mutex> queueMutex(gAudioThreadQueueMutex);
-			gAudioThreadCv.wait(queueMutex, [] { return gStreamsToProcess.size() > 0 || gStreamsToClose.size() > 0 || gAudioThreadTerm; });
+			gAudioThreadCv.wait(queueMutex, [] { return HasStreamWork(); });
 			if (gAudioThreadTerm)
 				return;
 
