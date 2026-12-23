@@ -92,6 +92,12 @@ ShouldSkipModel(bool priority, CStreamingInfo *si)
 	return priority && CStreaming::ms_numPriorityRequests != 0 && !si->IsPriority();
 }
 
+static bool
+IsNextOnDisc(int32 lastPosn, uint32 posn, uint32 posnNext)
+{
+	return posn < posnNext && posn >= (uint32)lastPosn;
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
@@ -129,7 +135,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 				streamIdFirst = streamId;
 				posnFirst = posn;
 			}
-			if(posn < posnNext && posn >= (uint32)lastPosn){
+			if(IsNextOnDisc(lastPosn, posn, posnNext)){
 				// find first requested file after last read position
 				streamIdNext = streamId;
 				posnNext = posn;
