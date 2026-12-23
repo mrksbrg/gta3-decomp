@@ -747,6 +747,17 @@ InitScriptObjects()
 	CGarages::Init();
 }
 
+static void
+StartScript()
+{
+	CCranes::InitCranes();
+	CTheScripts::StartTestScript();
+	CTheScripts::Process();
+	TheCamera.Process();
+	CTrain::InitTrains();
+	CPlane::InitPlanes();
+}
+
 void CGame::ReInitGameObjectVariables(void)
 {
 	CGameLogic::InitAtStartOfGame();
@@ -816,12 +827,7 @@ void CGame::ReInitGameObjectVariables(void)
 	if ( !FrontEndMenuManager.m_bWantToLoad )
 #endif
 	{
-		CCranes::InitCranes();
-		CTheScripts::StartTestScript();
-		CTheScripts::Process();
-		TheCamera.Process();
-		CTrain::InitTrains();
-		CPlane::InitPlanes();
+		StartScript();
 	}
 	
 	for (int32 i = 0; i < MAX_PADS; i++)
