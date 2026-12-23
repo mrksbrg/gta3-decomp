@@ -166,6 +166,16 @@ SetNoPathFound(int16 *pNumNodes, float *pDist)
 	if(pDist) *pDist = 100000.0f;
 }
 
+static void
+PutCloserNodeInList(CPathFind *paths, int next, int dist, int &numNodesToBeCleared)
+{
+	if(paths->m_pathNodes[next].distance != MAX_DIST)
+		paths->RemoveNodeFromList(&paths->m_pathNodes[next]);
+	if(paths->m_pathNodes[next].distance == MAX_DIST)
+		apNodesToBeCleared[numNodesToBeCleared++] = &paths->m_pathNodes[next];
+	paths->AddNodeToList(&paths->m_pathNodes[next], dist);
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -236,11 +246,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 				int next = ConnectedNode(node->firstLink + j);
 				int dist = node->distance + m_distances[node->firstLink + j];
 				if(dist < m_pathNodes[next].distance){
-					if(m_pathNodes[next].distance != MAX_DIST)
-						RemoveNodeFromList(&m_pathNodes[next]);
-					if(m_pathNodes[next].distance == MAX_DIST)
-						apNodesToBeCleared[numNodesToBeCleared++] = &m_pathNodes[next];
-					AddNodeToList(&m_pathNodes[next], dist);
+					PutCloserNodeInList(this, next, dist, numNodesToBeCleared);
 				}
 			}
 
