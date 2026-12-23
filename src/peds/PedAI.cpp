@@ -4930,6 +4930,18 @@ IsPlayerOrGangMember(CPed *attackerPed)
 	return attackerPed && (attackerPed->IsPlayer() || attackerPed->IsGangMember());
 }
 
+static void
+WarnNearbyGangPeds(CPed *ped, CPed *attackerPed)
+{
+	for (int i = 0; i < ped->m_numNearPeds; ++i) {
+		CPed *nearPed = ped->m_nearPeds[i];
+		if (nearPed->IsPointerValid()) {
+			if (nearPed != ped && nearPed->m_nPedType == ped->m_nPedType)
+				nearPed->m_fearFlags |= CPedType::GetFlag(attackerPed->m_nPedType);
+		}
+	}
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -4948,13 +4960,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 			}
 
 			if (IsPlayerOrGangMember(attackerPed)) {
-				for (int i = 0; i < m_numNearPeds; ++i) {
-					CPed *nearPed = m_nearPeds[i];
-					if (nearPed->IsPointerValid()) {
-						if (nearPed != this && nearPed->m_nPedType == m_nPedType)
-							nearPed->m_fearFlags |= CPedType::GetFlag(attackerPed->m_nPedType);
-					}
-				}
+				WarnNearbyGangPeds(this, attackerPed);
 			}
 		}
 	}
