@@ -150,6 +150,23 @@ CPed::SetObjective(eObjective newObj)
 	}
 }
 
+static void
+ReplaceObjective(CPed *ped, eObjective newObj)
+{
+	ped->bObjectiveCompleted = false;
+	if (ped->IsTemporaryObjective(ped->m_objective) && !ped->IsTemporaryObjective(newObj)) {
+		ped->m_prevObjective = newObj;
+	} else {
+		if (ped->m_objective != newObj) {
+			if (ped->IsTemporaryObjective(newObj))
+				ped->ForceStoredObjective(newObj);
+			else
+				ped->SetStoredObjective();
+		}
+		ped->m_objective = newObj;
+	}
+}
+
 void
 CPed::SetObjective(eObjective newObj, void *entity)
 {
@@ -213,18 +230,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 #ifdef VC_PED_PORTS
 	ClearPointGunAt();
 #endif
-	bObjectiveCompleted = false;
-	if (IsTemporaryObjective(m_objective) && !IsTemporaryObjective(newObj)) {
-		m_prevObjective = newObj;
-	} else {
-		if (m_objective != newObj) {
-			if (IsTemporaryObjective(newObj))
-				ForceStoredObjective(newObj);
-			else
-				SetStoredObjective();
-		}
-		m_objective = newObj;
-	}
+	ReplaceObjective(this, newObj);
 
 	switch (newObj) {
 		case OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT:
