@@ -567,6 +567,18 @@ WrapToPositiveAngle(float angle)
 	return angle;
 }
 
+static void
+CorrectCarCamAlpha(CCam *cam, float zoomModeAlphaOffset, bool &alphaCorrected, float &yMovement)
+{
+	if (nPreviousMode != CCam::MODE_CAM_ON_A_STRING)
+		alphaCorrected = false;
+
+	if (!alphaCorrected && Abs(zoomModeAlphaOffset + cam->Alpha) > 0.05f) {
+		yMovement = (-zoomModeAlphaOffset - cam->Alpha) * 0.05f;
+	} else
+		alphaCorrected = true;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -807,13 +819,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 #endif
 
 	if (correctAlpha) {
-		if (nPreviousMode != MODE_CAM_ON_A_STRING)
-			alphaCorrected = false;
-
-		if (!alphaCorrected && Abs(zoomModeAlphaOffset + Alpha) > 0.05f) {
-			yMovement = (-zoomModeAlphaOffset - Alpha) * 0.05f;
-		} else
-			alphaCorrected = true;
+		CorrectCarCamAlpha(this, zoomModeAlphaOffset, alphaCorrected, yMovement);
 	}
 	float alphaSpeedFromStickY = yMovement * CARCAM_SET[camSetArrPos][12];
 	float betaSpeedFromStickX = xMovement * CARCAM_SET[camSetArrPos][12];
