@@ -128,6 +128,15 @@ FindBetaOffsetToEnterDoor(int door, float betaOffset)
 	return betaOffset;
 }
 
+static float
+FindBetaOfCarOfPed(CPed *ped, float camBeta)
+{
+	if(ped->m_carInObjective)
+		return CGeneral::GetATanOfXY(ped->m_carInObjective->GetForward().x, ped->m_carInObjective->GetForward().y);
+	else
+		return camBeta;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -252,10 +261,7 @@ CCamera::StartTransition(int16 newMode)
 #else
 		camBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
 #endif
-		if(((CPed*)pTargetEntity)->m_carInObjective)
-			targetBeta = CGeneral::GetATanOfXY(((CPed*)pTargetEntity)->m_carInObjective->GetForward().x, ((CPed*)pTargetEntity)->m_carInObjective->GetForward().y);
-		else
-			targetBeta = camBeta;
+		targetBeta = FindBetaOfCarOfPed((CPed*)pTargetEntity, camBeta);
 		deltaBeta = targetBeta - camBeta;
 		while(deltaBeta >= PI) deltaBeta -= 2*PI;
 		while(deltaBeta < -PI) deltaBeta += 2*PI;
