@@ -1065,13 +1065,19 @@ CCamera::SetNearClipScript(float clip)
 
 
 
+static bool
+CanLookAround(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_1STPERSON ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_BEHINDBOAT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED;
+}
+
 int
 CCamera::GetLookDirection(void)
 {
-	if(Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING ||
-	   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-	   Cams[ActiveCam].Mode == CCam::MODE_BEHINDBOAT ||
-	   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+	if(CanLookAround(this))
 		return Cams[ActiveCam].DirectionWasLooking;
 	return LOOKING_FORWARD;
 }
