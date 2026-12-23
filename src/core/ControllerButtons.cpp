@@ -409,20 +409,26 @@ PressLockAndMoveButtons(CControllerConfigManager *self, int32 button, CControlle
 }
 
 static void
+PressLookUpButton(int32 button, CControllerConfigManager *self, CControllerState &state, eControllerType type)
+{
+	if (button == self->GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, type))
+	{
+		if (state.RightStickY == -128 || self->m_aSimCheckers[SIM_Y2][type])
+		{
+			state.RightStickY = 0;
+			self->m_aSimCheckers[SIM_Y2][type] = true;
+		}
+		else
+			state.RightStickY = 128;
+	}
+}
+
+static void
 PressLookUpAndDownButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
 {
 	if (CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
 	{
-		if (button == self->GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, type))
-		{
-			if (state.RightStickY == -128 || self->m_aSimCheckers[SIM_Y2][type])
-			{
-				state.RightStickY = 0;
-				self->m_aSimCheckers[SIM_Y2][type] = true;
-			}
-			else
-				state.RightStickY = 128;
-		}
+		PressLookUpButton(button, self, state, type);
 
 		if (button == self->GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_DOWN, type))
 		{
