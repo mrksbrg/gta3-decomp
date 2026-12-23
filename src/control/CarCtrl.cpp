@@ -2156,6 +2156,31 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 	pVehicle->m_fBrakePedal = brake;
 }
 
+static CVector2D
+FindPositionToRamPlayer(CVehicle* pVehicle, CVector2D targetPos)
+{
+	if (FindPlayerVehicle()){
+		if (pVehicle->m_randomSeed & 1 && DotProduct(FindPlayerVehicle()->GetForward(), pVehicle->GetForward()) > 0.5f){
+			float targetWidth = FindPlayerVehicle()->GetColModel()->boundingBox.max.x;
+			float ownWidth = pVehicle->GetColModel()->boundingBox.max.x;
+			if (pVehicle->m_randomSeed & 2){
+				targetPos += (targetWidth + ownWidth - 0.2f) * FindPlayerVehicle()->GetRight();
+			}else{
+				targetPos -= (targetWidth + ownWidth - 0.2f) * FindPlayerVehicle()->GetRight();
+			}
+			float targetSpeed = FindPlayerVehicle()->GetMoveSpeed().Magnitude();
+			float distanceToTarget = ((CVector2D)pVehicle->GetPosition() - targetPos).Magnitude();
+			if (12.0f * targetSpeed + 2.0f > distanceToTarget && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
+				pVehicle->AutoPilot.m_nTempAction = (pVehicle->m_randomSeed & 2) ? TEMPACT_TURNLEFT : TEMPACT_TURNRIGHT;
+				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 250;
+			}
+		}else{
+			targetPos += FindPlayerVehicle()->GetRight() / 160 * ((pVehicle->m_randomSeed & 0xFF) - 128);
+		}
+	}
+	return targetPos;
+}
+
 void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	switch (pVehicle->AutoPilot.m_nCarMission) {
@@ -2177,25 +2202,7 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, float* pSwe
 	case MISSION_RAMPLAYER_CLOSE:
 	{
 		CVector2D targetPos = FindPlayerCoors();
-		if (FindPlayerVehicle()){
-			if (pVehicle->m_randomSeed & 1 && DotProduct(FindPlayerVehicle()->GetForward(), pVehicle->GetForward()) > 0.5f){
-				float targetWidth = FindPlayerVehicle()->GetColModel()->boundingBox.max.x;
-				float ownWidth = pVehicle->GetColModel()->boundingBox.max.x;
-				if (pVehicle->m_randomSeed & 2){
-					targetPos += (targetWidth + ownWidth - 0.2f) * FindPlayerVehicle()->GetRight();
-				}else{
-					targetPos -= (targetWidth + ownWidth - 0.2f) * FindPlayerVehicle()->GetRight();
-				}
-				float targetSpeed = FindPlayerVehicle()->GetMoveSpeed().Magnitude();
-				float distanceToTarget = ((CVector2D)pVehicle->GetPosition() - targetPos).Magnitude();
-				if (12.0f * targetSpeed + 2.0f > distanceToTarget && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
-					pVehicle->AutoPilot.m_nTempAction = (pVehicle->m_randomSeed & 2) ? TEMPACT_TURNLEFT : TEMPACT_TURNRIGHT;
-					pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 250;
-				}
-			}else{
-				targetPos += FindPlayerVehicle()->GetRight() / 160 * ((pVehicle->m_randomSeed & 0xFF) - 128);
-			}
-		}
+		targetPos = FindPositionToRamPlayer(pVehicle, targetPos);
 		SteerAICarWithPhysicsHeadingForTarget(pVehicle, FindPlayerVehicle(), targetPos.x, targetPos.y, pSwerve, pAccel, pBrake, pHandbrake);
 		return;
 	}
