@@ -130,6 +130,16 @@ static Const uint8 OneShotPriority[] = {
 										1, 1, 1, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 										};
 
+static void
+AddAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
+{
+	if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS) {
+		entity.m_awAudioEvent[i] = sound;
+		entity.m_afVolume[i] = vol;
+		entity.m_AudioEvents++;
+	}
+}
+
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
@@ -148,11 +158,7 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 						int32 i = 0;
 						while (TRUE) {
 							if (i >= entity.m_AudioEvents) {
-								if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS) {
-									entity.m_awAudioEvent[i] = sound;
-									entity.m_afVolume[i] = vol;
-									entity.m_AudioEvents++;
-								}
+								AddAudioEvent(sound, vol, i, entity);
 								return;
 							}
 							if (OneShotPriority[entity.m_awAudioEvent[i]] > OneShotPriority[sound])
