@@ -243,6 +243,13 @@ ReloadWhenEmpty(CVehicle *vehicle)
 	}
 }
 
+static void
+ReloadAfterPause(CVehicle *vehicle)
+{
+	if(CTimer::GetTimeInMilliseconds() > vehicle->m_nGunFiringTime + 1400)
+		vehicle->m_nAmmoInClip = 20;
+}
+
 void
 CVehicle::DoFixedMachineGuns(void)
 {
@@ -284,8 +291,7 @@ CVehicle::DoFixedMachineGuns(void)
 			ReloadWhenEmpty(this);
 		}
 	}else{
-		if(CTimer::GetTimeInMilliseconds() > m_nGunFiringTime + 1400)
-			m_nAmmoInClip = 20;
+		ReloadAfterPause(this);
 	}
 }
 
