@@ -98,14 +98,20 @@ CWorld::RemoveFallenCars(void)
 	}
 }
 
+static bool
+IsObjectAnimated(CCutsceneObject *csObj)
+{
+	return csObj->m_rwObject && RwObjectGetType(csObj->m_rwObject) == rpCLUMP &&
+		RpAnimBlendClumpGetFirstAssociation(csObj->GetClump());
+}
+
 static void
 ProcessCutsceneObjects()
 {
 	for(int i = 0; i < NUMCUTSCENEOBJECTS; i++) {
 		CCutsceneObject *csObj = CCutsceneMgr::GetCutsceneObject(i);
 		if(csObj && csObj->m_entryInfoList.first) {
-			if(csObj->m_rwObject && RwObjectGetType(csObj->m_rwObject) == rpCLUMP &&
-			   RpAnimBlendClumpGetFirstAssociation(csObj->GetClump())) {
+			if(IsObjectAnimated(csObj)) {
 				RpAnimBlendClumpUpdateAnimations(csObj->GetClump(),
 				                                 csObj->IsObject()
 				                                              ? CTimer::GetTimeStepNonClippedInSeconds()
