@@ -165,6 +165,16 @@ IsEntityIndex(int32 index)
 	return index >= 0 && index < NUM_AUDIOENTITIES;
 }
 
+static void
+AddScriptObjectSound(cAudioManager *manager, tAudioEntity &entity, int32 index, uint16 sound)
+{
+	if (manager->m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal < ARRAY_SIZE(manager->m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices)) {
+		entity.m_awAudioEvent[0] = sound;
+		entity.m_AudioEvents = 1;
+		manager->m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices[manager->m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal++] = index;
+	}
+}
+
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
@@ -174,11 +184,7 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 			if (entity.m_bIsUsed) {
 				if (sound < SOUND_TOTAL_SOUNDS) {
 					if (entity.m_nType == AUDIOTYPE_SCRIPTOBJECT) {
-						if (m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal < ARRAY_SIZE(m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices)) {
-							entity.m_awAudioEvent[0] = sound;
-							entity.m_AudioEvents = 1;
-							m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices[m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal++] = index;
-						}
+						AddScriptObjectSound(this, entity, index, sound);
 					} else {
 						int32 i = 0;
 						while (TRUE) {
