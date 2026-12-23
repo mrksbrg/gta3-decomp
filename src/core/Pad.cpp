@@ -2993,6 +2993,31 @@ EditNavigationKeys(int32 *pRsKeys)
 		*pRsKeys = rsRIGHT;
 }
 
+static void
+EditPadOperatorKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetScrollLockJustDown() )
+		*pRsKeys = rsSCROLL;
+
+	if ( CPad::GetPad(0)->GetPauseJustDown() )
+		*pRsKeys = rsPAUSE;
+
+	if ( CPad::GetPad(0)->GetNumLockJustDown() )
+		*pRsKeys = rsNUMLOCK;
+
+	if ( CPad::GetPad(0)->GetDivideJustDown() )
+		*pRsKeys = rsDIVIDE;
+
+	if ( CPad::GetPad(0)->GetTimesJustDown() )
+		*pRsKeys = rsTIMES;
+
+	if ( CPad::GetPad(0)->GetMinusJustDown() )
+		*pRsKeys = rsMINUS;
+
+	if ( CPad::GetPad(0)->GetPlusJustDown() )
+		*pRsKeys = rsPLUS;
+}
+
 int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
 {
 	*pRsKeys = rsNULL;
@@ -3001,26 +3026,7 @@ int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
 
 	EditNavigationKeys(pRsKeys);
 
-	if ( GetPad(0)->GetScrollLockJustDown() )
-		*pRsKeys = rsSCROLL;
-
-	if ( GetPad(0)->GetPauseJustDown() )
-		*pRsKeys = rsPAUSE;
-
-	if ( GetPad(0)->GetNumLockJustDown() )
-		*pRsKeys = rsNUMLOCK;
-
-	if ( GetPad(0)->GetDivideJustDown() )
-		*pRsKeys = rsDIVIDE;
-
-	if ( GetPad(0)->GetTimesJustDown() )
-		*pRsKeys = rsTIMES;
-
-	if ( GetPad(0)->GetMinusJustDown() )
-		*pRsKeys = rsMINUS;
-
-	if ( GetPad(0)->GetPlusJustDown() )
-		*pRsKeys = rsPLUS;
+	EditPadOperatorKeys(pRsKeys);
 
 	if ( GetPad(0)->GetPadEnterJustDown() )
 		*pRsKeys = rsPADENTER;
