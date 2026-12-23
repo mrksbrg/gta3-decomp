@@ -46,3 +46,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs
 2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs
 2026-12-23,,P,CEntity::PreRender,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,ReactToBeingDraggedOut,src/peds/PedCarJack.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCarJack.cpp:444 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef VC_PED_PORTS"
+2026-12-23,,E,StandUpToCarJacker,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,

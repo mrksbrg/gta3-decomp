@@ -280,6 +280,21 @@ CannotTakeCarBack(CPed *ped, CPed *driver)
 }
 
 static void
+TakeCarBackOrFlee(CPed *ped, CVehicle *veh)
+{
+	CPed *driver = veh->pDriver;
+	if (CannotTakeCarBack(ped, driver)) {
+		ped->SetFlee(veh->GetPosition(), 14000);
+	} else {
+		ped->ClearObjective();
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
+	}
+	ped->bUsePedNodeSeek = true;
+	ped->m_pNextPathNode = nil;
+	ped->Say(SOUND_PED_FLEE_RUN);
+}
+
+static void
 StandUpToCarJacker(CPed *ped, CVehicle *veh)
 {
 	ped->bGonnaKillTheCarJacker = false;
@@ -288,16 +303,7 @@ StandUpToCarJacker(CPed *ped, CVehicle *veh)
 			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pedInObjective);
 
 	} else {
-		CPed *driver = veh->pDriver;
-		if (CannotTakeCarBack(ped, driver)) {
-			ped->SetFlee(veh->GetPosition(), 14000);
-		} else {
-			ped->ClearObjective();
-			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, veh);
-		}
-		ped->bUsePedNodeSeek = true;
-		ped->m_pNextPathNode = nil;
-		ped->Say(SOUND_PED_FLEE_RUN);
+		TakeCarBackOrFlee(ped, veh);
 	}
 }
 
