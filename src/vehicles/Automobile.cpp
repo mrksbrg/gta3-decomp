@@ -220,6 +220,15 @@ CVector vecDAMAGE_ENGINE_POS_BIG(-0.5f, -0.3f, 0.0f);
 
 #pragma optimize("", off) // that's what R* did
 
+static bool
+IsAttackingWantedPlayer(CAutomobile *car)
+{
+	return FindPlayerVehicle() && car != FindPlayerVehicle() && FindPlayerPed()->m_pWanted->GetWantedLevel() > 3 &&
+	       (car->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_FARAWAY || car->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE ||
+	       car->AutoPilot.m_nCarMission == MISSION_BLOCKPLAYER_FARAWAY || car->AutoPilot.m_nCarMission == MISSION_BLOCKPLAYER_CLOSE) &&
+	       FindPlayerSpeed().Magnitude() > 0.3f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -241,10 +250,7 @@ CAutomobile::ProcessControl(void)
 	// Improve grip of vehicles in certain cases
 	bool strongGrip1 = false;
 	bool strongGrip2 = false;
-	if(FindPlayerVehicle() && this != FindPlayerVehicle() && FindPlayerPed()->m_pWanted->GetWantedLevel() > 3 &&
-	   (AutoPilot.m_nCarMission == MISSION_RAMPLAYER_FARAWAY || AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE ||
-	    AutoPilot.m_nCarMission == MISSION_BLOCKPLAYER_FARAWAY || AutoPilot.m_nCarMission == MISSION_BLOCKPLAYER_CLOSE) &&
-		FindPlayerSpeed().Magnitude() > 0.3f){
+	if(IsAttackingWantedPlayer(this)){
 
 		strongGrip1 = true;
 		if(FindPlayerSpeed().Magnitude() > 0.4f &&
