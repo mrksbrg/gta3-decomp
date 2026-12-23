@@ -1258,12 +1258,18 @@ bool CGarage::IsPlayerOutsideGarage()
 	return IsEntityEntirelyOutside(FindPlayerPed(), 0.0f);
 }
 
+static bool
+IsOutOfReach(CGarage *garage, float radius, CEntity *pEntity)
+{
+	return garage->m_fX1 - radius > pEntity->GetPosition().x || garage->m_fX2 + radius < pEntity->GetPosition().x ||
+		garage->m_fY1 - radius > pEntity->GetPosition().y || garage->m_fY2 + radius < pEntity->GetPosition().y ||
+		garage->m_fZ1 - radius > pEntity->GetPosition().z || garage->m_fZ2 + radius < pEntity->GetPosition().z;
+}
+
 bool CGarage::IsEntityTouching3D(CEntity * pEntity)
 {
 	float radius = pEntity->GetBoundRadius();
-	if (m_fX1 - radius > pEntity->GetPosition().x || m_fX2 + radius < pEntity->GetPosition().x ||
-		m_fY1 - radius > pEntity->GetPosition().y || m_fY2 + radius < pEntity->GetPosition().y ||
-		m_fZ1 - radius > pEntity->GetPosition().z || m_fZ2 + radius < pEntity->GetPosition().z)
+	if (IsOutOfReach(this, radius, pEntity))
 		return false;
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
