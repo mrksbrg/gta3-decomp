@@ -197,6 +197,13 @@ IsIdleOutsideAmbulance(CPed *medic)
 		&& medic->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT;
 }
 
+static bool
+IsNextToAccident(float distToEmergency, CAccident *accident)
+{
+	return distToEmergency < 1.0f
+		|| distToEmergency < 4.5f && accident->m_nMedicsPerformingCPR;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -318,8 +325,7 @@ CEmergencyPed::MedicAI(void)
 					} else if (distToEmergency < 4.5f) {
 						bIsRunning = false;
 						SetMoveState(PEDMOVE_WALK);
-						if (distToEmergency < 1.0f
-							|| distToEmergency < 4.5f && m_pAttendedAccident->m_nMedicsPerformingCPR) {
+						if (IsNextToAccident(distToEmergency, m_pAttendedAccident)) {
 							m_nEmergencyPedState = EMERGENCY_PED_START_CPR;
 						}
 					}
