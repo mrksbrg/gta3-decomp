@@ -440,3 +440,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCamera::Process_Train_Camera_Control,src/core/CameraTrain.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCamera::LoadTrainCamNodes,src/core/CameraTrain.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCamera::Init,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCamera::SetZoomValueCamStringScript,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -993,6 +993,19 @@ CCamera::SetZoomValueFollowPedScript(int16 dist)
 	m_bUseScriptZoomValuePed = true;
 }
 
+static void
+SetCarZoomOfScript(CCamera *camera, int16 dist)
+{
+	{
+		switch (dist) {
+		case 0: camera->m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_1; break;
+		case 1: camera->m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_2; break;
+		case 2: camera->m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_3; break;
+		default: break;
+		}
+	}
+}
+
 void
 CCamera::SetZoomValueCamStringScript(int16 dist)
 {
@@ -1006,14 +1019,7 @@ CCamera::SetZoomValueCamStringScript(int16 dist)
 		}
 	} else
 #endif
-	{
-		switch (dist) {
-		case 0: m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_1; break;
-		case 1: m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_2; break;
-		case 2: m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_3; break;
-		default: break;
-		}
-	}
+	SetCarZoomOfScript(this, dist);
 
 	m_bUseScriptZoomValueCar = true;
 }
