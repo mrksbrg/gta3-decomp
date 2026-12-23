@@ -26,6 +26,14 @@
 #include "Camera.h"
 #include "DMAudio.h"
 
+static void
+FindAimTestPoint(CCam *cam, CVector &TestPoint)
+{
+	TestPoint.x = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Cos(cam->Beta + DEGTORAD(35.0f)) + cam->Source.x;
+	TestPoint.y = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Sin(cam->Beta + DEGTORAD(35.0f)) + cam->Source.y;
+	TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -103,9 +111,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 			FailedTestTwelveFramesAgo = true;
 		}else{
 			CVector TestPoint;
-			TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta + DEGTORAD(35.0f)) + Source.x;
-			TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta + DEGTORAD(35.0f)) + Source.y;
-			TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
+			FindAimTestPoint(this, TestPoint);
 			if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
 				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 				FailedTestTwelveFramesAgo = true;
