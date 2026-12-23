@@ -34,3 +34,5 @@ src/renderer/SpecialFXLights.cpp,src/renderer/SpecialFX.cpp,31c8484da3
 src/renderer/SpecialFXMarkers.cpp,src/renderer/SpecialFX.cpp,31c8484da3
 src/control/SceneEditPlay.cpp,src/control/SceneEdit.cpp,f86bebeb8f
 src/control/SceneEditSelect.cpp,src/control/SceneEdit.cpp,f86bebeb8f
+src/audio/AudioLogicPedTalkFemale.cpp,src/audio/AudioLogicPedTalk.cpp,7ba4abe1ea
+src/audio/AudioLogicPedTalkMale.cpp,src/audio/AudioLogicPedTalk.cpp,7ba4abe1ea
