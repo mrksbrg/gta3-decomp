@@ -4,6 +4,9 @@
     python tools/refactoring/ready.py            # rewrite docs/refactoring/ready-functions.csv
     python tools/refactoring/ready.py --check    # only show what would change
 
+It also writes function-scores.csv: every tested function, and how many of the faults put into it
+the replay noticed. A small share means: write a scenario, or reread the diff twice.
+
 Two bars, both on the mutants that some harness run reaches: at least 50% of the file's are
 killed, and at least 5 of the function's are tested and 50% of those killed. Any other
 function may only be changed if the compiled code stays identical (identical.py). Functions that Recipe S moved are listed under
@@ -34,6 +37,7 @@ import tested  # noqa: E402
 FILE_BAR = FUNCTION_BAR = 0.5
 AT_LEAST = 5
 LIST = os.path.join(machine.REPO, "docs", "refactoring", "ready-functions.csv")
+SCORES = os.path.join(machine.REPO, "docs", "refactoring", "function-scores.csv")  # all that were tested
 HEAD = ["file", "function", "tested", "killed", "covered_score", "unreached"]
 
 
@@ -112,6 +116,17 @@ def rows(results):
     return sorted(out, key=lambda r: (r[0], -r[2], r[1]))
 
 
+def all_scores(results):
+    """Every tested function: how many faults were put into it and noticed, weakest first per file."""
+    out = []
+    for f in sorted(results):
+        for fn, c in results[f].items():
+            n, k, u = score([c])
+            if n:
+                out.append([f, fn, n, k, "%.2f" % (k / n), u])
+    return sorted(out, key=lambda r: (r[0], float(r[4]), r[1]))
+
+
 def main():
     results = measure()
     with open(LIST, newline="") as f:
@@ -129,6 +144,8 @@ def main():
         csv.writer(text, lineterminator="\n").writerows([HEAD] + new)
         with open(LIST, "w", newline="\n") as f:
             f.write(text.getvalue())
+        with open(SCORES, "w", newline="\n") as f:
+            csv.writer(f, lineterminator="\n").writerows([HEAD[:4] + ["share", "unreached"]] + all_scores(results))
     return 0
 
 

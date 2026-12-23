@@ -150,6 +150,14 @@ def preprocess(cc, root, rel, source=None):
     with open(out, "rb") as f:
         text = f.read()
     os.remove(out)
+    return without_root(text, root)
+
+
+def without_root(text, root):
+    """__FILE__ of the two versions names two folders: no difference in the code."""
+    path = re.compile(rb"(?im)^(?!#line )(.*?)" + re.escape(os.path.abspath(root).replace("\\", "\\\\").encode()))
+    while path.search(text):
+        text = path.sub(rb"\1ROOT", text)
     return text
 
 
@@ -209,6 +217,13 @@ def parse(b):
         value, section = struct.unpack_from("<Ii" if big else "<Ih", r, 8)
         found[i] = Symbol(name, value, section, r[-2], b[table + (i + 1) * size:table + (i + 1 + r[-1]) * size])
         i += 1 + r[-1]
+    # The compiler names a lambda by a number that changes with any declaration before it. Here
+    # they are numbered in their order in the file. Every one keeps a name of its own, so a
+    # lambda with other code, or one used in another's place, still shows.
+    lambdas = {}
+    for i in found:
+        found[i] = found[i]._replace(name=re.sub(r"<lambda_[0-9a-f]{32}>", lambda m: lambdas.setdefault(
+            m.group(0), "<lambda_%d>" % (len(lambdas) + 1)), found[i].name))
     sections = []
     for k in range(count):
         h = b[at + 40 * k:at + 40 * k + 40]
@@ -400,6 +415,9 @@ def readable(key):
         key = next((k for k in key[1:] if isinstance(k, tuple) or isinstance(k, str) and k), key[0])
     if not key.startswith("?"):
         return key
+    m = re.search(r"<lambda_(\d+)>", key)
+    if m:
+        return "lambda no. %s of the file" % m.group(1)
     m = re.match(r"\?(\w+)@\?\w+\?(\?.*)", key)
     if m:  # a static variable of a function
         return "%s in %s" % (m.group(1), covmap.short_name(m.group(2)) or m.group(2))
