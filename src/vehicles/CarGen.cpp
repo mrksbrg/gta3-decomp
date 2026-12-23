@@ -44,6 +44,15 @@ uint32 CCarGenerator::CalcNextGen()
 	return CTimer::GetTimeInMilliseconds() + 4;
 }
 
+static void
+PlaceBoat(CBoat *pBoat, CVector &pos)
+{
+	if (pos.z <= -100.0f)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+	pos.z += pBoat->GetDistanceFromCentreOfMassToBaseOfModel();
+	pBoat->SetPosition(pos);
+}
+
 void CCarGenerator::DoInternalProcessing()
 {
 	if (CheckForBlockage()) {
@@ -62,10 +71,7 @@ void CCarGenerator::DoInternalProcessing()
 		pBoat->SetIsStatic(false);
 		pBoat->bEngineOn = false;
 		CVector pos = m_vecPos;
-		if (pos.z <= -100.0f)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		pos.z += pBoat->GetDistanceFromCentreOfMassToBaseOfModel();
-		pBoat->SetPosition(pos);
+		PlaceBoat(pBoat, pos);
 		pBoat->SetOrientation(0.0f, 0.0f, DEGTORAD(m_fAngle));
 		pBoat->SetStatus(STATUS_ABANDONED);
 		pBoat->m_nDoorLock = CARLOCK_UNLOCKED;
