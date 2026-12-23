@@ -20,12 +20,13 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   5. build    it compiles, with no warning that was not there before
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
 
-A function that is not in ready-functions.csv has no test that protects it, and neither have
-changed lines whose mutants all survived. Such a step passes only if the compiled code stays
-exactly the same (identical.py), which takes the place of checks 4 and 6 and is found out by
-itself. A computer without the campaign's Windows compiler
-commits such a step as "Evidence: identical code, pending"; a Windows computer checks it
-before the merge. --identical asks for this evidence on a ready function too, as an extra.
+A function that is not in ready-functions.csv has no test that is known to protect it, and
+neither have changed lines whose mutants all survived. Such a step passes if the compiled code
+stays exactly the same (identical.py), which takes the place of checks 4 and 6. Otherwise it
+passes if runs execute every changed and added line (replayed.py), and is then replayed as a
+sensitive step. Both are found out by itself. A computer without the campaign's Windows compiler
+commits a step that has only the first kind of evidence as "Evidence: identical code, pending";
+a Windows computer checks it before the merge. --identical asks for this evidence on a ready function too, as an extra.
 
 With --commit, a step that passes is committed with its measurements as trailers. On a
 computer that does not replay (machine.REPLAYS_HERE), or with --defer-replay, the commit says
@@ -55,6 +56,7 @@ import machine  # noqa: E402
 import randoms  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
+import replayed  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
@@ -193,11 +195,24 @@ def main():
         for u in [u for u, why in reasons.items() if why is None]:
             say("calls", "ok, %s: every fault in its changed calls was noticed" % u[1])
         unready = [u[:2] + (u[2] + "; " + reasons[u] if reasons.get(u) else u[2],) for u in unready if reasons.get(u, "") is not None]
-    if unready and a.recipe in REPLAYED:
+    lines_ok, unread = None, []  # does "replayed lines" hold? Looked up once, when needed
+
+    def by_lines():
+        nonlocal lines_ok, unread, found
+        if lines_ok is None and replayed.SWITCH and a.recipe != "S":
+            unread, gone, new = replayed.check(files)
+            lines_ok = not unread and bool(gone + new)
+            if lines_ok:
+                found = gone + new
+        return bool(lines_ok)
+
+    if unready and a.recipe in REPLAYED and not by_lines():
         say("tests", "FAIL: " + "; ".join("%s: %s" % u[1:] for u in unready[:5]))
+        print("\n".join("  " + u for u in unread[:10]))
         return 1
-    if unready:  # only identical code allows this step
-        say("tests", "%s: %s, so the compiled code has to stay identical" % (", ".join(u[1] for u in unready[:3]), unready[0][2]))
+    if unready:
+        say("tests", "%s: %s, so %s" % (", ".join(u[1] for u in unready[:3]), unready[0][2], "the compiled code has to stay identical, or runs execute every line"
+                                        if replayed.SWITCH else "the compiled code has to stay identical"))
     elif low:
         say("tests", "FAIL: the replay notices only %.1f%% of the tested faults in %s, the bar is %.0f%%"
             % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
@@ -240,8 +255,8 @@ def main():
     say("mutants", "%s, %d of %d killed on the changed lines" % (verdict, killed, killed + survived))
     if verdict == "FAIL" and not unready:
         print("\n".join("  %s:%d" % r[:2] for r in rows))
-        unready = [] if a.recipe in REPLAYED else unprotected_lines(a.recipe, a.function, files)
-        print("no fault was noticed here" + (", so the compiled code has to stay identical" if unready
+        unready = [] if a.recipe in REPLAYED and not by_lines() else unprotected_lines(a.recipe, a.function, files)
+        print("no fault was noticed here" + (", so this needs identical code, or runs that execute every line" if unready
                                              else ": leave this code alone"))
         if not unready:
             return 1
@@ -260,7 +275,11 @@ def main():
         return 1
 
     evidence = ""
-    if (unready or untested or a.identical) and not machine.WINDOWS:
+    if unready and a.recipe in REPLAYED:
+        pass  # these recipes change the compiled code
+    elif unready and not machine.WINDOWS and by_lines() and not random:
+        pass  # a replay can show it, no other computer has to compare the compiled code
+    elif (unready or untested or a.identical) and not machine.WINDOWS:
         evidence = identical.PENDING
         say("same", "pending: a Windows computer compares the compiled code later")
     elif unready or untested or a.identical:
@@ -278,10 +297,26 @@ def main():
         if reason and untested:
             print("nothing else protects this split: keep the functions together, or test the file first")
             return 1
-        if reason and unready:
+        if reason and unready and (random or not by_lines()):
+            if replayed.SWITCH:
+                print("\n".join(["not executed, or not known to be:"] + ["  " + u for u in unread[:10]]) if unread else
+                      "two random-number calls in one expression: their order is not checked by one replay")
             print("no test protects this function: revert, or try the step another way")
             return 1
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S")
+
+    if unready and not evidence:  # it rests on the runs that execute every line
+        if random:
+            print("two random-number calls in one expression: this kind of evidence does not cover it")
+            return 1
+        changed = len([l for l in found if l.runs])
+        evidence = "%s, %d changed or added lines, all executed by some of %d runs" % (replayed.EVIDENCE, changed, len(set().union(*[l.runs for l in found])))
+        few = replayed.few_noticed(files, {l.function for l in found})
+        sensitive = "replayed lines" + (", " + few if few else "")
+        if few:
+            say("lines", "WARNING: %s. Look at this step twice." % few)
+        say("lines", "ok, " + evidence.split(": ", 1)[1])
+        unready = []
 
     if unready:
         replay, v = "with the batch, identical code", "IDENTICAL"

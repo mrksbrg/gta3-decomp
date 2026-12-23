@@ -97,7 +97,7 @@ def look(rel, before, after, source, entries, regions, mapped=None):
     """[Line] for the changed lines of one file."""
     mapped = tested.mapping(source, before) if mapped is None else mapped
     rows = source.replace("\r\n", "\n").split("\n")
-    out, changed = [], changed_in_functions(before, after)
+    out, changed, header = [], changed_in_functions(before, after), None
     if any(n not in mapped for n, _, _ in changed):
         mapped = {**in_place(source, before), **mapped}
     for n, f, text in changed:
@@ -106,15 +106,15 @@ def look(rel, before, after, source, entries, regions, mapped=None):
             out.append(Line(rel, n, f.name, set(), "changed by an earlier step", text, None))
             continue
         row = cppscan.blank(rows[at - 1], True)
-        first = len(row) - len(row.lstrip()) + 1
+        first = re.match(r"[\s}]*(else\b\s*)?", row).end() + 1  # "} else if(b)": b's region, not the end of the one before
         last = max(first, len(row.rstrip().rstrip("{").rstrip()))
         for k, e in entries.items():
             if k not in regions:
                 continue
             start = regions[k][0][0]
             if int(k.split("@")[1]) == start[0] and f.name == k.split("@")[0]:
-                header = splits.functions(source)
-                if any(h.name == f.name and h.start <= at <= start[0] for h in header):
+                header = splits.functions(source) if header is None else header
+                if any(h.name == f.name and h.start <= at <= start[0] <= h.end for h in header):  # of this overload
                     runs = runs_at(e, regions[k], start[0], start[1])  # the header: entered at all?
                     break
             a, b = (runs_at(e, regions[k], at, c) for c in (first, last))

@@ -27,18 +27,32 @@ fetching here can go on, also after campaign/win-01 has refactored files. Stoppi
 where it stopped. Each file is finished before the next is begun. The runner stops itself
 when the unmutated source no longer builds or no game starts.
 
+A list name may carry a number: `queue:150 queue` tests at most 150 of the mutants on executed
+lines of every file, drawn at random, and then the rest of them. `queue` has all files of the plan.
+--from and --until ("2026-12-25 08:00") wait for a time and stop at one.
+
+Pausing it for something that needs a quiet computer, such as a round of replays:
+
+    python tools/mutation/night.py --pause      # returns when every lane has finished its mutant
+    python tools/mutation/night.py --resume
+
+It goes on by itself an hour after --pause, should --resume never come.
+
 Results: <repo>-mutation/build/mutation/<date>-<list>/results_lane*.jsonl and report.md.
 """
 
 import argparse
 import collections
+import datetime
 import glob
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -126,7 +140,7 @@ def collect(out, name):
     lines = []
     for n in sorted(os.listdir(out)):
         if re.match(r"results_lane\d+\.jsonl$", n):
-            lines += open(os.path.join(out, n)).read().splitlines()
+            lines += [l for l in open(os.path.join(out, n)).read().splitlines() if l.endswith("}")]  # it may be writing
     if only_ids(name) is not None:
         lines = with_earlier(lines, earlier_results(), open(os.path.join(PLAN, name + ".txt")).read().split(),
                              earlier_ids(name))
@@ -161,7 +175,38 @@ def start_commit():
     raise SystemExit("no commit of HEAD or origin/campaign/win-01 (git fetch origin) has the src/ of %s" % SOURCE)
 
 
-def unpack(tree, name):
+def bring_tools(tree):
+    """The game code of the copy is old, its runner must not be: it needs pauses, for example."""
+    for folder in ("mutation", "refactoring"):
+        for path in glob.glob(os.path.join(HERE, "..", folder, "*.py")):
+            shutil.copyfile(path, os.path.join(tree, "tools", folder, os.path.basename(path)))
+
+
+def split_name(text):
+    """"queue:150" -> ("queue", 150); 0 = all of its mutants."""
+    name, _, most = text.partition(":")
+    return name, int(most or 0)
+
+
+def draw(prepared, files, most, seed=1):
+    """The ids of at most `most` mutants on executed lines per file. A larger number contains
+    a smaller one's."""
+    with open(os.path.join(prepared, "coverage_map.json")) as f:
+        cover = json.load(f)["files"]
+    ids = []
+    for f in files:
+        with open(os.path.join(prepared, "mutants_%s.json" % os.path.basename(f))) as h:
+            reached = [m["id"] for m in json.load(h) if cover.get(f, {}).get(str(m["line"]))]
+        random.Random("%d:%s" % (seed, f)).shuffle(reached)
+        ids += reached[:most]
+    return ids
+
+
+def moment(text):
+    return datetime.datetime.strptime(text, "%Y-%m-%d %H:%M").timestamp() if text else 0
+
+
+def unpack(tree, name, most=0):
     """Puts a list and its mutants in the copy: from then on this copy may change."""
     prepared = os.path.join(tree, "build", "mutation", DATE + ("-prepared" if prepared_zip(name).endswith("prepared.zip") else "-" + name + "-prepared"))
     with zipfile.ZipFile(prepared_zip(name)) as z:
@@ -172,6 +217,10 @@ def unpack(tree, name):
     if only_ids(name) is not None:
         ids = os.path.join(prepared, name + ".ids")
         shutil.copyfile(os.path.join(PLAN, name + ".ids"), ids)
+    elif most:
+        ids = os.path.join(prepared, "%s-%d.ids" % (name, most))
+        with open(ids, "w") as f:
+            f.write("\n".join(draw(prepared, files, most)))
     return prepared, files, ids
 
 
@@ -186,29 +235,87 @@ def refresh(out, prepared):
         shutil.copyfile(os.path.join(prepared, "coverage_map.json"), path)
 
 
+def pause(tree, wait=900):
+    """Asks the running lanes to stop between two mutants and waits until all have. Returns
+    whether the computer is quiet. The coordinator itself (baselines, the check at the end)
+    does not pause: then this waits for `wait` seconds at most and says so."""
+    folder = os.path.join(tree, "build", "mutation")
+    os.makedirs(folder, exist_ok=True)
+    open(os.path.join(folder, "PAUSE"), "w").close()
+    until = time.time() + wait
+    while time.time() < until:
+        running = lanes_running(tree)
+        quiet = {n[len("PAUSED_lane"):] for n in os.listdir(folder) if n.startswith("PAUSED_lane")}
+        if running is not None and running <= quiet:
+            return True
+        time.sleep(1)
+    return False
+
+
+def lanes_running(tree):
+    """The numbers of the lanes at work, "" for a coordinator without lanes (it is busy itself)."""
+    text = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | "
+                           "ForEach-Object { $_.CommandLine }"], stdout=subprocess.PIPE, universal_newlines=True)
+    if text.returncode:
+        return None
+    mine = [l for l in text.stdout.replace("\\", "/").split("\n") if tree.replace("\\", "/") + "/tools/mutation/run.py" in l]
+    lanes = {m.group(1) for m in (re.search(r"--lane (\d+)", l) for l in mine) if m}
+    return lanes or ({""} if mine else set())
+
+
+def resume(tree):
+    path = os.path.join(tree, "build", "mutation", "PAUSE")
+    if os.path.exists(path):
+        os.remove(path)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("lists", nargs="+", metavar="list", choices=sorted(n[:-4] for n in os.listdir(PLAN) if n.endswith(".txt")))
+    known = sorted(n[:-4] for n in os.listdir(PLAN) if n.endswith(".txt"))
+    p.add_argument("lists", nargs="*", metavar="list", help=", ".join(known))
     p.add_argument("--minutes", type=float, default=0, help="stop each list after this time (0 = when it is done)")
     p.add_argument("--lanes", type=int, default=machine.GAMES, help="builds and games at once (default: parallel_games)")
     p.add_argument("--prepare-only", action="store_true", help="make the copy and check it, start nothing")
+    p.add_argument("--from", dest="begin", help="wait until YYYY-MM-DD HH:MM, when all is prepared")
+    p.add_argument("--until", help="stop at YYYY-MM-DD HH:MM")
+    p.add_argument("--of", help="with --status and --collect: the copy that runs, if not <repo>-mutation")
     p.add_argument("--status", action="store_true", help="progress and speed, also while it runs")
     p.add_argument("--collect", action="store_true", help="copy the results to tools/mutation/results/")
+    p.add_argument("--pause", action="store_true", help="wait until every lane is quiet")
+    p.add_argument("--resume", action="store_true")
     a = p.parse_args()
 
     tree = machine.REPO + "-mutation"
-    out = {n: os.path.join(tree, "build", "mutation", "%s-%s" % (DATE, n)) for n in a.lists}
+    if a.pause or a.resume:
+        if a.resume:
+            resume(tree)
+        elif not pause(tree):
+            print("not quiet: a list is just starting or ending")
+            return 1
+        print("quiet" if a.pause else "goes on")
+        return 0
+    if not a.lists or set(split_name(n)[0] for n in a.lists) - set(known):
+        p.error("which list? There are " + ", ".join(known))
+    out = {n: os.path.join(tree, "build", "mutation", "%s-%s" % (DATE, split_name(n)[0])) for n in a.lists}
     if a.status or a.collect:
-        for n in a.lists:
+        tree = a.of or tree
+        for n in dict.fromkeys(split_name(n)[0] for n in a.lists):
+            out[n] = os.path.join(tree, "build", "mutation", "%s-%s" % (DATE, n))
+            if not os.path.isdir(out[n]):
+                print(n + ": not begun")
+                continue
             if a.collect:
                 collect(out[n], n)
             print(n, end=": ")
             progress(out[n], n, a.lanes)
         return 0
+    if os.path.exists(tree):
+        git("checkout", "--quiet", "--", "tools", cwd=tree)  # what bring_tools() put there
     gate.prepare_worktree(tree, start_commit())
-    if git("status", "--porcelain", "--", "src", "tools", cwd=tree).stdout.strip():
-        raise SystemExit("%s has changes in src/ or tools/" % tree)
-    ready = {n: unpack(tree, n) for n in a.lists}
+    if git("status", "--porcelain", "--", "src", cwd=tree).stdout.strip():
+        raise SystemExit("%s has changes in src/" % tree)
+    bring_tools(tree)
+    ready = {n: unpack(tree, *split_name(n)) for n in a.lists}
     ok, errors, _ = machine.build(tree, regenerate=True)
     if not ok:
         raise SystemExit("the build failed: %s" % errors[:3])
@@ -216,17 +323,23 @@ def main():
         print("%s: %d files, %d lanes, results in %s" % (n, len(ready[n][1]), a.lanes, out[n]))
     if a.prepare_only:
         return 0
+    if a.begin:
+        print("starts at " + a.begin, flush=True)
+        while time.time() < moment(a.begin):
+            time.sleep(min(30, max(0.1, moment(a.begin) - time.time())))
     worst = 0
     for n in a.lists:
+        if a.until and time.time() > moment(a.until):
+            break
         prepared, files, ids = ready[n]
         refresh(out[n], prepared)
         cmd = [sys.executable, "-u", os.path.join(tree, "tools", "mutation", "run.py"), "--game-dir", machine.GAME_DIR,
                "--prepared", prepared, "--sample", "0", "--file-by-file", "--lanes", str(max(a.lanes, 2)),
-               "--hours", str(a.minutes / 60), "--out", out[n]] + (["--only-ids", ids] if ids else []) + ["--files"] + files
+               "--hours", str(a.minutes / 60), "--until", str(moment(a.until)), "--out", out[n]] + (["--only-ids", ids] if ids else []) + ["--files"] + files
         # a list that stops early does not stop the next: each starts with a check of the clean build
         rc = subprocess.run(cmd, cwd=tree).returncode
         print("%s: exit code %d" % (n, rc), flush=True)
-        progress(out[n], n, a.lanes)
+        progress(out[n], split_name(n)[0], a.lanes)
         worst = worst or rc
     return worst
 
