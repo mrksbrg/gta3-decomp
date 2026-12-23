@@ -70,6 +70,35 @@ FindAnimGroup(const char *animGroup)
 	return groupId;
 }
 
+static void
+LoadSpecialChars()
+{
+	int fd = CFileMgr::OpenFile("DATA\\SPECIAL.TXT", "r");
+	char animGroup[32], modelName[32];
+	if (fd) {
+		for (int lineId = 0; lineId < NUM_OF_SPECIAL_CHARS; lineId++) {
+			if (!CFileMgr::ReadLine(fd, gString, 255))
+				break;
+
+			sscanf(gString, "%s %s", modelName, animGroup);
+			int groupId;
+			groupId = FindAnimGroup(animGroup);
+
+			if (groupId != NUM_ANIM_ASSOC_GROUPS)
+				((CPedModelInfo*)CModelInfo::GetModelInfo(MI_SPECIAL01 + lineId))->m_animGroup = groupId;
+
+			CStreaming::RequestSpecialChar(lineId, modelName, STREAMFLAGS_DONT_REMOVE);
+		}
+		CFileMgr::CloseFile(fd);
+	} else {
+		// From xbox
+		CStreaming::RequestSpecialChar(0, "luigi", STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestSpecialChar(1, "joey", STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestSpecialChar(2, "tony", STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestSpecialChar(3, "curly", STREAMFLAGS_DONT_REMOVE);
+	}
+}
+
 void
 CAnimViewer::Initialise(void) {
 	// we need messages, messages needs hud, hud needs this
@@ -128,30 +157,7 @@ CAnimViewer::Initialise(void) {
 	CDraw::SetFOV(120.0f);
 	CDraw::ms_fLODDistance = 500.0f;
 
-	int fd = CFileMgr::OpenFile("DATA\\SPECIAL.TXT", "r");
-	char animGroup[32], modelName[32];
-	if (fd) {
-		for (int lineId = 0; lineId < NUM_OF_SPECIAL_CHARS; lineId++) {
-			if (!CFileMgr::ReadLine(fd, gString, 255))
-				break;
-
-			sscanf(gString, "%s %s", modelName, animGroup);
-			int groupId;
-			groupId = FindAnimGroup(animGroup);
-
-			if (groupId != NUM_ANIM_ASSOC_GROUPS)
-				((CPedModelInfo*)CModelInfo::GetModelInfo(MI_SPECIAL01 + lineId))->m_animGroup = groupId;
-
-			CStreaming::RequestSpecialChar(lineId, modelName, STREAMFLAGS_DONT_REMOVE);
-		}
-		CFileMgr::CloseFile(fd);
-	} else {
-		// From xbox
-		CStreaming::RequestSpecialChar(0, "luigi", STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestSpecialChar(1, "joey", STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestSpecialChar(2, "tony", STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestSpecialChar(3, "curly", STREAMFLAGS_DONT_REMOVE);
-	}
+	LoadSpecialChars();
 }
 
 int
