@@ -262,6 +262,15 @@ SetRotation(RpHAnimStdInterpFrame *xform, CQuaternion &rot)
 	xform->q.real = rot.w;
 }
 
+static void
+ExtractVelocitySkinned(AnimBlendFrameData *frame, void *arg)
+{
+	if(frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION_3D)
+		FrameUpdateCallBackWith3dVelocityExtractionSkinned(frame, arg);
+	else
+		FrameUpdateCallBackWithVelocityExtractionSkinned(frame, arg);
+}
+
 void
 FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -274,10 +283,7 @@ FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 
 	if(frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION &&
 	   gpAnimBlendClump->velocity2d){
-		if(frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION_3D)
-			FrameUpdateCallBackWith3dVelocityExtractionSkinned(frame, arg);
-		else
-			FrameUpdateCallBackWithVelocityExtractionSkinned(frame, arg);
+		ExtractVelocitySkinned(frame, arg);
 		return;
 	}
 
