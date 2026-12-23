@@ -923,6 +923,12 @@ IsCarsHeader(const char *line, int start)
 	return line[start] == 'c' && line[start + 1] == 'a' && line[start + 2] == 'r';
 }
 
+static bool
+IsSectionEnd(const char *line, int start)
+{
+	return line[start] == 'e' && line[start + 1] == 'n' && line[start + 2] == 'd';
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -970,7 +976,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 				section = COLOURS;
 			else if(IsCarsHeader(line, start))
 				section = CARS;
-		}else if(line[start] == 'e' && line[start + 1] == 'n' && line[start + 2] == 'd'){
+		}else if(IsSectionEnd(line, start)){
 			section = NONE;
 		}else if(section == COLOURS){
 			sscanf(&line[start],	// BUG: games doesn't add start
