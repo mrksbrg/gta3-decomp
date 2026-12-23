@@ -205,6 +205,17 @@ CountShotOfPlayer(CWeapon *weapon, CEntity *shooter)
 		CStats::RoundsFiredByPlayer++;
 }
 
+static void
+FireHeliCannon(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( IsPlayerInFirstPerson(shooter) )
+	{
+		fired = weapon->FireM16_1stPerson(shooter);
+	}
+	else
+		fired = weapon->FireInstantHit(shooter, source);
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -309,12 +320,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_HELICANNON:
 			{
-				if ( IsPlayerInFirstPerson(shooter) )
-				{
-					fired = FireM16_1stPerson(shooter);
-				}
-				else
-					fired = FireInstantHit(shooter, source);
+				FireHeliCannon(this, shooter, source, fired);
 
 				break;
 			}
