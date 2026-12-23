@@ -215,6 +215,18 @@ CShadows::AddPermanentShadow(uint8 ShadowType, RwTexture *pTexture, CVector *pPo
 	}
 }
 
+static bool
+IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, float fFrontX, float fFrontY, float fSideX, float fSideY)
+{
+	return Abs(pPosn->x - CShadows::aStaticShadows[nSlot].m_vecPosn.x) < 0.05f
+	       && Abs(pPosn->y - CShadows::aStaticShadows[nSlot].m_vecPosn.y) < 0.05f
+	       && Abs(pPosn->z - CShadows::aStaticShadows[nSlot].m_vecPosn.z) < 2.0f
+	       && fFrontX == CShadows::aStaticShadows[nSlot].m_vecFront.x
+	       && fFrontY == CShadows::aStaticShadows[nSlot].m_vecFront.y
+	       && fSideX  == CShadows::aStaticShadows[nSlot].m_vecSide.x
+	       && fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -264,14 +276,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 				aStaticShadows[nSlot].m_bTemp            = bTempShadow;
 				aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
 			}
-            else if (  Abs(pPosn->x - aStaticShadows[nSlot].m_vecPosn.x) < 0.05f
-					&& Abs(pPosn->y - aStaticShadows[nSlot].m_vecPosn.y) < 0.05f
-					&& Abs(pPosn->z - aStaticShadows[nSlot].m_vecPosn.z) < 2.0f
-
-					&& fFrontX == aStaticShadows[nSlot].m_vecFront.x
-					&& fFrontY == aStaticShadows[nSlot].m_vecFront.y
-					&& fSideX  == aStaticShadows[nSlot].m_vecSide.x
-					&& fSideY  == aStaticShadows[nSlot].m_vecSide.y )
+			else if ( IsStaticShadowUnchanged(pPosn, nSlot, fFrontX, fFrontY, fSideX, fSideY) )
 			{
 				aStaticShadows[nSlot].m_bJustCreated     = true;
 				aStaticShadows[nSlot].m_nType            = ShadowType;
