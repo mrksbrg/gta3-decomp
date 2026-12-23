@@ -508,3 +508,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CCamera::UpdateTargetEntity,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCamera::TakeControl,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,psSelectDevice,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:1303 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( defaultFullscreenRes && vm.width != w"
+2026-12-23,,P,psInitialize,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
