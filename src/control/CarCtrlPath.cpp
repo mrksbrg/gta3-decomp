@@ -130,6 +130,26 @@ SwitchToRandomLane(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nNextLane -= 1;
 }
 
+static void
+ChooseNextLane(CVehicle* pVehicle, int8 lanesOnNextNode, CPathNode* pCurPathNode, CPathNode* pNextPathNode)
+{
+	if (lanesOnNextNode >= 0){
+		if ((CGeneral::GetRandomNumber() & 0x600) == 0){
+			/* 25% chance vehicle will try to switch lane */
+			CVector2D dist = pNextPathNode->GetPosition() - pCurPathNode->GetPosition();
+			if (dist.MagnitudeSqr() >= SQR(14.0f)){
+				SwitchToRandomLane(pVehicle);
+			}
+		}
+		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
+		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
+	}else{
+		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
+	}
+	if (pVehicle->AutoPilot.m_bStayInFastLane)
+		pVehicle->AutoPilot.m_nNextLane = 0;
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -210,21 +230,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirY();
 	float nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirY();
 #endif
-	if (lanesOnNextNode >= 0){
-		if ((CGeneral::GetRandomNumber() & 0x600) == 0){
-			/* 25% chance vehicle will try to switch lane */
-			CVector2D dist = pNextPathNode->GetPosition() - pCurPathNode->GetPosition();
-			if (dist.MagnitudeSqr() >= SQR(14.0f)){
-				SwitchToRandomLane(pVehicle);
-			}
-		}
-		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
-		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
-	}else{
-		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
-	}
-	if (pVehicle->AutoPilot.m_bStayInFastLane)
-		pVehicle->AutoPilot.m_nNextLane = 0;
+	ChooseNextLane(pVehicle, lanesOnNextNode, pCurPathNode, pNextPathNode);
 	CVector positionOnCurrentLinkIncludingLane(
 		pCurLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurLink->OneWayLaneOffset()) * LANE_WIDTH)
 #ifdef FIX_BUGS
