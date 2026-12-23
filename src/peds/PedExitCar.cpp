@@ -620,6 +620,16 @@ StartExitingCar(CPed *ped, uint32 optedDoorNode)
 		ped->m_pVehicleAnim->blendDelta = -1000.0f;
 }
 
+static void
+StopAndChooseExitDoor(CPed *ped, CVehicle *veh, uint32 wantedDoorNode, uint32 &optedDoorNode)
+{
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	ped->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+	if (wantedDoorNode == 0) {
+		optedDoorNode = ChooseExitDoor(ped, veh);
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -635,11 +645,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 	if (IsAlreadyLeavingCar(this))
 		return;
 
-	m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-	m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-	if (wantedDoorNode == 0) {
-		optedDoorNode = ChooseExitDoor(this, veh);
-	}
+	StopAndChooseExitDoor(this, veh, wantedDoorNode, optedDoorNode);
 	bool someoneExitsFromOurExitDoor = false;
 	bool someoneEntersFromOurExitDoor = false;
 	switch (optedDoorNode) {
