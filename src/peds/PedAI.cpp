@@ -957,6 +957,12 @@ IsKillingSomeone(CPed *ped)
 	return ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
 }
 
+static bool
+WillHelpLeader(CPed *nearPed, CPed *leader, CPed *attacked)
+{
+	return leader && leader == attacked && nearPed->m_pedStats->m_fear < nearPed->m_pedStats->m_temper;
+}
+
 void
 CPed::InformMyGangOfAttack(CEntity *attacker)
 {
@@ -983,7 +989,7 @@ CPed::InformMyGangOfAttack(CEntity *attacker)
 		CPed *nearPed = m_nearPeds[i];
 		if (nearPed && nearPed != this) {
 			CPed *leader = nearPed->m_leader;
-			if (leader && leader == this && nearPed->m_pedStats->m_fear < nearPed->m_pedStats->m_temper)
+			if (WillHelpLeader(nearPed, leader, this))
 			{
 				nearPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, attackerPed);
 				nearPed->SetObjectiveTimer(30000);
