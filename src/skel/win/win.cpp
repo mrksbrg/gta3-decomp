@@ -1180,6 +1180,12 @@ RwBool IsForegroundApp()
 	return !!ForegroundApp;
 }
 
+static bool
+IsSameMode(const D3DFORMAT &format, const UINT &height, const D3DDISPLAYMODE &mode, const UINT &width)
+{
+	return mode.Width == width && mode.Height == height && mode.Format == format;
+}
+
 UINT GetBestRefreshRate(UINT width, UINT height, UINT depth)
 {
 #ifdef USE_D3D9
@@ -1214,7 +1220,7 @@ UINT GetBestRefreshRate(UINT width, UINT height, UINT depth)
 #else
 		d3d->EnumAdapterModes(GcurSel, i, &mode);
 #endif	
-		if ( mode.Width == width && mode.Height == height && mode.Format == format )
+		if (IsSameMode(format, height, mode, width))
 		{
 			if ( mode.RefreshRate == 0 ) {
 				// From VC
