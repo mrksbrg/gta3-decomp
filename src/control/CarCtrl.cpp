@@ -685,14 +685,20 @@ CanSendSwat(void)
 		CStreaming::HasModelLoaded(MI_POLICE);
 }
 
+static bool
+CanSendFbi(void)
+{
+	return FindPlayerPed()->m_pWanted->AreFbiRequired() &&
+		CStreaming::HasModelLoaded(MI_FBICAR) &&
+		CStreaming::HasModelLoaded(MI_FBI);
+}
+
 int32
 CCarCtrl::ChoosePoliceCarModel(void)
 {
 	if (CanSendSwat())
 		return ((CGeneral::GetRandomNumber() & 0xF) == 0) ? MI_ENFORCER : MI_POLICE;
-	if (FindPlayerPed()->m_pWanted->AreFbiRequired() &&
-		CStreaming::HasModelLoaded(MI_FBICAR) &&
-		CStreaming::HasModelLoaded(MI_FBI))
+	if (CanSendFbi())
 		return MI_FBICAR;
 	if (CanSendArmy())
 		return CGeneral::GetRandomTrueFalse() ? MI_BARRACKS : MI_RHINO;
