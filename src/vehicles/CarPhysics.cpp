@@ -33,14 +33,20 @@ IsImmovable(CEntity *ent)
 }
 
 static void
-HitBodyCast(CAutomobile *car, CPhysical *phys)
+HurtBodyCast(CAutomobile *car, float speed)
 {
-	// damage body cast
-	float speed = car->m_vecMoveSpeed.MagnitudeSqr();
 	if(speed > 0.1f){
 		CObject::nBodyCastHealth -= 0.1f*car->m_fMass*speed;
 		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_PED_BODYCAST_HIT, 0.0f);
 	}
+}
+
+static void
+HitBodyCast(CAutomobile *car, CPhysical *phys)
+{
+	// damage body cast
+	float speed = car->m_vecMoveSpeed.MagnitudeSqr();
+	HurtBodyCast(car, speed);
 
 	// move body cast
 	if(phys->GetIsStatic()){
