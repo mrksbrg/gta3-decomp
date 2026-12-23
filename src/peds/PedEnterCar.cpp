@@ -201,6 +201,15 @@ GetWantedForTryingCopCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+FallAwayFromCar(CPed *ped)
+{
+	if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR)
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_LEFT, false);
+	else
+		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_RIGHT, false);
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -260,10 +269,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 	if (veh->m_vecMoveSpeed.Magnitude() > 0.2f) {
 		ped->QuitEnteringCar();
-		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR)
-			ped->SetFall(1000, ANIM_STD_HIGHIMPACT_LEFT, false);
-		else
-			ped->SetFall(1000, ANIM_STD_HIGHIMPACT_RIGHT, false);
+		FallAwayFromCar(ped);
 		
 		return;
 	}
