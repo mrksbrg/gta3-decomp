@@ -343,6 +343,15 @@ TurnFurther(float &AngleToGoTo, float AngleToGoToSpeed)
 		AngleToGoTo += AngleToGoToSpeed;
 }
 
+static void
+TurnToClearSide(float &AngleToGoTo, float LateralLeft, float LateralRight)
+{
+	if(LateralLeft == 0.0f && LateralRight != 0.0f)
+		AngleToGoTo += LateralRight;
+	else if(LateralLeft != 0.0f && LateralRight == 0.0f)
+		AngleToGoTo += LateralLeft;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -462,10 +471,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		}else{
 			float LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetGoingBehind, true, false, false, true, false);
 			float LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetGoingBehind, true, false, false, true, false);
-			if(LateralLeft == 0.0f && LateralRight != 0.0f)
-				AngleToGoTo += LateralRight;
-			else if(LateralLeft != 0.0f && LateralRight == 0.0f)
-				AngleToGoTo += LateralLeft;
+			TurnToClearSide(AngleToGoTo, LateralLeft, LateralRight);
 		}
 
 		TargetCoors.z += 0.1f;
