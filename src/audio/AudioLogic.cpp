@@ -6507,71 +6507,72 @@ cAudioManager::ProcessExplosions(int32 id)
 	float distSquared;
 
 	for (uint8 i = 0; i < ARRAY_SIZE(gaExplosion); i++) {
-		if (CExplosion::GetExplosionActiveCounter(i) == 1) {
-			CExplosion::ResetExplosionActiveCounter(i);
-			type = CExplosion::GetExplosionType(i);
-			switch (type) {
-			case EXPLOSION_GRENADE:
-			case EXPLOSION_ROCKET:
-			case EXPLOSION_BARREL:
-			case EXPLOSION_TANK_GRENADE:
-				m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_2;
+		if (!(CExplosion::GetExplosionActiveCounter(i) == 1))
+			continue;
+
+		CExplosion::ResetExplosionActiveCounter(i);
+		type = CExplosion::GetExplosionType(i);
+		switch (type) {
+		case EXPLOSION_GRENADE:
+		case EXPLOSION_ROCKET:
+		case EXPLOSION_BARREL:
+		case EXPLOSION_TANK_GRENADE:
+			m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
+			m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_2;
 #ifdef GTA_PS2
-				m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
 #else
-				m_sQueueSample.m_nFrequency = RandomDisplacement(2000) + 38000;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(2000) + 38000;
 #endif
-				m_sQueueSample.m_nPriority = 0;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				break;
-			case EXPLOSION_MINE:
-			case EXPLOSION_HELI_BOMB:
-				m_sQueueSample.m_MaxDistance = EXPLOSION_MINE_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_ROCKET_LEFT;
-				m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 12347;
-				m_sQueueSample.m_nPriority = 0;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				break;
-			case EXPLOSION_MOLOTOV:
-				m_sQueueSample.m_MaxDistance = EXPLOSION_MOLOTOV_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_3;
-				m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
-				m_sQueueSample.m_nPriority = 0;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				break;
-			default:
-				m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_1;
+			m_sQueueSample.m_nPriority = 0;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			break;
+		case EXPLOSION_MINE:
+		case EXPLOSION_HELI_BOMB:
+			m_sQueueSample.m_MaxDistance = EXPLOSION_MINE_MAX_DIST;
+			m_sQueueSample.m_nSampleIndex = SFX_ROCKET_LEFT;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 12347;
+			m_sQueueSample.m_nPriority = 0;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			break;
+		case EXPLOSION_MOLOTOV:
+			m_sQueueSample.m_MaxDistance = EXPLOSION_MOLOTOV_MAX_DIST;
+			m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_3;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
+			m_sQueueSample.m_nPriority = 0;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			break;
+		default:
+			m_sQueueSample.m_MaxDistance = EXPLOSION_DEFAULT_MAX_DIST;
+			m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_1;
 #ifdef GTA_PS2
-				m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(1000) + 19000;
 #else
-				m_sQueueSample.m_nFrequency = RandomDisplacement(2000) + 38000;
+			m_sQueueSample.m_nFrequency = RandomDisplacement(2000) + 38000;
 #endif
-				if (type == EXPLOSION_HELI)
-					m_sQueueSample.m_nFrequency = 8 * m_sQueueSample.m_nFrequency / 10;
-				m_sQueueSample.m_nPriority = 0;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_GENERIC_EXTRA;
-				break;
-			}
-			m_sQueueSample.m_vecPos = *CExplosion::GetExplosionPosition(i);
-			distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-			if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
-				m_sQueueSample.m_fDistance = Sqrt(distSquared);
-				m_sQueueSample.m_nVolume = ComputeVolume(MAX_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-				if (m_sQueueSample.m_nVolume > 0) {
-					m_sQueueSample.m_nCounter = i;
-					m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-					m_sQueueSample.m_bIs2D = FALSE;
-					m_sQueueSample.m_nLoopCount = 1;
-					m_sQueueSample.m_bStatic = TRUE;
-					m_sQueueSample.m_bReverb = TRUE;
-					SET_EMITTING_VOLUME(MAX_VOLUME);
-					RESET_LOOP_OFFSETS
-					m_sQueueSample.m_bReverb = TRUE;
-					SET_SOUND_REFLECTION(TRUE);
-					AddSampleToRequestedQueue();
-				}
+			if (type == EXPLOSION_HELI)
+				m_sQueueSample.m_nFrequency = 8 * m_sQueueSample.m_nFrequency / 10;
+			m_sQueueSample.m_nPriority = 0;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_GENERIC_EXTRA;
+			break;
+		}
+		m_sQueueSample.m_vecPos = *CExplosion::GetExplosionPosition(i);
+		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+		if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
+			m_sQueueSample.m_fDistance = Sqrt(distSquared);
+			m_sQueueSample.m_nVolume = ComputeVolume(MAX_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+			if (m_sQueueSample.m_nVolume > 0) {
+				m_sQueueSample.m_nCounter = i;
+				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+				m_sQueueSample.m_bIs2D = FALSE;
+				m_sQueueSample.m_nLoopCount = 1;
+				m_sQueueSample.m_bStatic = TRUE;
+				m_sQueueSample.m_bReverb = TRUE;
+				SET_EMITTING_VOLUME(MAX_VOLUME);
+				RESET_LOOP_OFFSETS
+				m_sQueueSample.m_bReverb = TRUE;
+				SET_SOUND_REFLECTION(TRUE);
+				AddSampleToRequestedQueue();
 			}
 		}
 	}
