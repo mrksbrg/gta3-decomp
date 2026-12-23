@@ -705,6 +705,22 @@ PlanFlight()
 	TotalDurationOfFlightPath = time;
 }
 
+static void
+SpawnPlanes(int32 model)
+{
+	int i;
+
+	for(i = 0; i < 3; i++){
+		CPlane *plane = new CPlane(model, PERMANENT_VEHICLE);
+		plane->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
+		plane->SetStatus(STATUS_ABANDONED);
+		plane->bIsLocked = true;
+		plane->m_nPlaneId = i;
+		plane->m_nCurPathNode = 0;
+		CWorld::Add(plane);
+	}
+}
+
 void
 CPlane::InitPlanes(void)
 {
@@ -765,29 +781,13 @@ CPlane::InitPlanes(void)
 	CStreaming::RequestModel(MI_AIRTRAIN, 0);
 	CStreaming::LoadAllRequestedModels(false);
 
-	for(i = 0; i < 3; i++){
-		CPlane *plane = new CPlane(MI_AIRTRAIN, PERMANENT_VEHICLE);
-		plane->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
-		plane->SetStatus(STATUS_ABANDONED);
-		plane->bIsLocked = true;
-		plane->m_nPlaneId = i;
-		plane->m_nCurPathNode = 0;
-		CWorld::Add(plane);
-	}
+	SpawnPlanes(MI_AIRTRAIN);
 
 
 	CStreaming::RequestModel(MI_DEADDODO, 0);
 	CStreaming::LoadAllRequestedModels(false);
 
-	for(i = 0; i < 3; i++){
-		CPlane *plane = new CPlane(MI_DEADDODO, PERMANENT_VEHICLE);
-		plane->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
-		plane->SetStatus(STATUS_ABANDONED);
-		plane->bIsLocked = true;
-		plane->m_nPlaneId = i;
-		plane->m_nCurPathNode = 0;
-		CWorld::Add(plane);
-	}
+	SpawnPlanes(MI_DEADDODO);
 }
 
 void
