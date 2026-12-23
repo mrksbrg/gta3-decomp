@@ -594,6 +594,16 @@ CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 	return false;
 }
 
+static void
+StartMoving(CObject *object)
+{
+	if ( object->GetIsStatic())
+	{
+		object->SetIsStatic(false);
+		object->AddToMovingList();
+	}
+}
+
 void
 CWeapon::BlowUpExplosiveThings(CEntity *thing)
 {
@@ -619,11 +629,7 @@ CWeapon::BlowUpExplosiveThings(CEntity *thing)
 			object->m_vecMoveSpeed.x += float((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
 			object->m_vecMoveSpeed.y += float((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
 
-			if ( object->GetIsStatic())
-			{
-				object->SetIsStatic(false);
-				object->AddToMovingList();
-			}
+			StartMoving(object);
 		}
 	}
 }
