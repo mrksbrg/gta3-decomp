@@ -435,6 +435,22 @@ def note(lane, what, kind, by, result):
         f.write(text + "| `%s` | %s | %s | %s |\n" % (what, kind.replace("|", "/"), by, result.replace("|", "/")))
 
 
+ROUNDS = "## Rounds, newest first\n\n"
+
+
+def announce(lane, line):
+    """One plain line for the lane at the top of its results file: "PASSED: branch at commit,
+    merged with master commit, 78 of 78" or "FAILED: undo commit, reason"."""
+    path = os.path.join(machine.REPO, RESULTS % lane)
+    text = open(path, encoding="utf-8").read() if os.path.exists(path) else HEAD % lane
+    if ROUNDS not in text:
+        first, rest = text.split("\n", 1)
+        text = first + "\n\n" + ROUNDS + "\n" + rest.lstrip("\n")
+    text = text.replace(ROUNDS, ROUNDS + "- %s %s\n" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), line), 1)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+
+
 def logged(refs):
     """(base, tip) of every range that passed, from the replay logs here and at `refs`."""
     folder = "docs/refactoring/replay-log"
@@ -547,6 +563,8 @@ def combine(branches, worktree, shared=SHARED):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
             if c not in known(l["lane"]):
                 note(l["lane"], c, one_line(c).split(" ", 1)[1], "text and compiled code", "refused: " + why)
+            announce(l["lane"], "FAILED: undo %s, %s" % (c, why))
+            l["refused"] = True
             bad.append(c)
     everything = sorted(cov["runs"], key=parse)
 
@@ -571,6 +589,16 @@ def combine(branches, worktree, shared=SHARED):
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "PASS")
         note(l["lane"], "%s..%s" % (l["base"], l["tip"]), "%d commits" % len(l["commits"]), how, "passed")
         print("PASS %s at %s" % (b, l["tip"][:10]))
+        name, still_open = re.sub("^origin/", "", b), series.open_at(l["tip"])
+        master = (guard.git("rev-parse", "--verify", "--quiet", MAIN) or "?").strip()
+        if l.get("refused"):
+            announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but holds the commits to undo above or below this line" % (
+                name, l["tip"], len(everything), len(everything)))
+        elif still_open:
+            announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
+                name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
+        else:
+            announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d" % (name, l["tip"], master, len(everything), len(everything)))
 
     start()
     together, alone = [], []
@@ -596,6 +624,7 @@ def combine(branches, worktree, shared=SHARED):
         start()
         if merge_in(worktree, l["tip"]):
             print("CONFLICT %s with the shared branch: its lane must merge that first" % b)
+            announce(l["lane"], "NOT TESTED: %s at %s conflicts with master or campaign/win-01, merge them first" % (re.sub("^origin/", "", b), l["tip"]))
             bad.append(b)
             continue
         v, failing = play(everything, [l["tip"]])
@@ -613,11 +642,15 @@ def combine(branches, worktree, shared=SHARED):
         print("%s %s, first bad commit: %s\n    git revert --no-edit %s" % (v, b, one_line(c), c))
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "%s, first bad %s" % (v, c[:10]))
         note(l["lane"], c, one_line(c).split(" ", 1)[1], "replay", "failed")
+        announce(l["lane"], "FAILED: undo %s, %s" % (c, "it does not build" if v == "BUILD" else "%d runs differ, %s first: %s" % (len(failing), failing[0][0], failing[0][2])))
         found = True
         bad.append(c)
     if alone and not found and set(together) & set(alone):
         print("FAIL only together: each lane passes alone, so two of them do not fit together")
         bad.append("together")
+        for b in together:
+            announce(lanes[b]["lane"], "NOT READY: %s at %s passed alone but not merged with %s" % (
+                re.sub("^origin/", "", b), lanes[b]["tip"], ", ".join(re.sub("^origin/", "", o) for o in together if o != b)))
     return 1 if bad else 0
 
 
