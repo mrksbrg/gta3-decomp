@@ -1050,6 +1050,34 @@ BufferFightCamHeight(CCam *cam, const CVector &CameraTarget)
 		WellBufferMe(0.0f, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.08f, 0.0175f, false);
 }
 
+static void
+SetTargetBetaForFight(CCam *cam, float TargetOrientation)
+{
+	float BetaLeft;
+	float BetaRight;
+	float DeltaBetaLeft;
+	float DeltaBetaRight;
+
+	BetaLeft = TargetOrientation - HALFPI;
+	BetaRight = TargetOrientation + HALFPI;
+	DeltaBetaLeft = cam->Beta - BetaLeft;
+	DeltaBetaRight = cam->Beta - BetaRight;
+	while(DeltaBetaLeft >= PI) DeltaBetaLeft -= 2*PI;
+	while(DeltaBetaLeft < -PI) DeltaBetaLeft += 2*PI;
+	while(DeltaBetaRight >= PI) DeltaBetaRight -= 2*PI;
+	while(DeltaBetaRight < -PI) DeltaBetaRight += 2*PI;
+
+	if(cam->ResetStatics){
+		cam->m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
+		cam->m_fBufferedTargetOrientation = TargetOrientation;
+		cam->m_fBufferedTargetOrientationSpeed = 0.0f;
+		cam->m_bCollisionChecksOn = true;
+		cam->BetaSpeed = 0.0f;
+	}else if(CPad::GetPad(0)->WeaponJustDown()){
+		cam->m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
+	}
+}
+
 void
 CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1057,7 +1085,6 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 		return;
 
 	FOV = DefaultFOV;
-	float BetaLeft, BetaRight, DeltaBetaLeft, DeltaBetaRight;
 	float BetaFix;
 	float Dist;
 	float BetaMaxSpeed = 0.015f;
@@ -1074,24 +1101,7 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 	while(Beta < -PI) Beta += 2*PI;
 
 	// Figure out Beta
-	BetaLeft = TargetOrientation - HALFPI;
-	BetaRight = TargetOrientation + HALFPI;
-	DeltaBetaLeft = Beta - BetaLeft;
-	DeltaBetaRight = Beta - BetaRight;
-	while(DeltaBetaLeft >= PI) DeltaBetaLeft -= 2*PI;
-	while(DeltaBetaLeft < -PI) DeltaBetaLeft += 2*PI;
-	while(DeltaBetaRight >= PI) DeltaBetaRight -= 2*PI;
-	while(DeltaBetaRight < -PI) DeltaBetaRight += 2*PI;
-
-	if(ResetStatics){
-		m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
-		m_fBufferedTargetOrientation = TargetOrientation;
-		m_fBufferedTargetOrientationSpeed = 0.0f;
-		m_bCollisionChecksOn = true;
-		BetaSpeed = 0.0f;
-	}else if(CPad::GetPad(0)->WeaponJustDown()){
-		m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
-	}
+	SetTargetBetaForFight(this, TargetOrientation);
 
 	// Check collisions
 	BetaFix = 0.0f;
