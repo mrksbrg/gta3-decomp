@@ -147,6 +147,33 @@ KeepOpeningDoors(CTrain *train)
 	}
 }
 
+static void
+PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, const CVector &posFront)
+{
+	train->SetPosition((posRear + posFront)/2.0f);
+	CVector fwd = posFront - posRear;
+	fwd.Normalise();
+	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+	right.Normalise();
+	CVector up = CrossProduct(right, fwd);
+	train->GetRight() = right;
+	train->GetUp() = up;
+	train->GetForward() = fwd;
+
+	// Set speed
+	train->m_vecMoveSpeed = fwd*engineTrackSpeed[train->m_nWagonGroup]/60.0f;
+	train->m_fSpeed = engineTrackSpeed[train->m_nWagonGroup]/60.0f;
+	train->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+	UpdateTrainStatus(train, engineTrackSpeed[train->m_nWagonGroup]);
+
+	train->m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
+
+	if(train->m_fWagonPosition == 20.0f && train->m_fSpeed > 0.0001f)
+		if(Abs(TheCamera.GetPosition().z - train->GetPosition().z) < 15.0f)
+			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -235,28 +262,7 @@ CTrain::ProcessControl(void)
 	CVector posFront = (1.0f - f)*trackNodes[curTrackNodeFront].p + f*trackNodes[nextTrackNodeFront].p;
 
 	// Now set matrix
-	SetPosition((posRear + posFront)/2.0f);
-	CVector fwd = posFront - posRear;
-	fwd.Normalise();
-	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-	right.Normalise();
-	CVector up = CrossProduct(right, fwd);
-	GetRight() = right;
-	GetUp() = up;
-	GetForward() = fwd;
-
-	// Set speed
-	m_vecMoveSpeed = fwd*engineTrackSpeed[m_nWagonGroup]/60.0f;
-	m_fSpeed = engineTrackSpeed[m_nWagonGroup]/60.0f;
-	m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-
-	UpdateTrainStatus(this, engineTrackSpeed[m_nWagonGroup]);
-
-	m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
-
-	if(m_fWagonPosition == 20.0f && m_fSpeed > 0.0001f)
-		if(Abs(TheCamera.GetPosition().z - GetPosition().z) < 15.0f)
-			CPad::GetPad(0)->StartShake_Train(GetPosition().x, GetPosition().y);
+	PlaceOnTrack(this, engineTrackSpeed, posRear, posFront);
 
 	if(m_bProcessDoor)
 		switch(m_nDoorState){
