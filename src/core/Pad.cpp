@@ -3076,6 +3076,25 @@ EditPadOperatorKeys(int32 *pRsKeys)
 }
 
 static void
+EditHighPadDigitKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetPad6JustDown() )
+		*pRsKeys = rsPADRIGHT;
+
+	if ( CPad::GetPad(0)->GetPad7JustDown() )
+		*pRsKeys = rsPADHOME;
+
+	if ( CPad::GetPad(0)->GetPad8JustDown() )
+		*pRsKeys = rsPADUP;
+
+	if ( CPad::GetPad(0)->GetPad9JustDown() )
+		*pRsKeys = rsPADPGUP;
+
+	if ( CPad::GetPad(0)->GetPad0JustDown() )
+		*pRsKeys = rsPADINS;
+}
+
+static void
 EditPadDigitKeys(int32 *pRsKeys)
 {
 	if ( CPad::GetPad(0)->GetPadEnterJustDown() )
@@ -3099,20 +3118,7 @@ EditPadDigitKeys(int32 *pRsKeys)
 	if ( CPad::GetPad(0)->GetPad5JustDown() )
 		*pRsKeys = rsPAD5;
 
-	if ( CPad::GetPad(0)->GetPad6JustDown() )
-		*pRsKeys = rsPADRIGHT;
-
-	if ( CPad::GetPad(0)->GetPad7JustDown() )
-		*pRsKeys = rsPADHOME;
-
-	if ( CPad::GetPad(0)->GetPad8JustDown() )
-		*pRsKeys = rsPADUP;
-
-	if ( CPad::GetPad(0)->GetPad9JustDown() )
-		*pRsKeys = rsPADPGUP;
-
-	if ( CPad::GetPad(0)->GetPad0JustDown() )
-		*pRsKeys = rsPADINS;
+	EditHighPadDigitKeys(pRsKeys);
 }
 
 static void
