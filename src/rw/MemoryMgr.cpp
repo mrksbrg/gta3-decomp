@@ -42,13 +42,6 @@ void operator delete(void *ptr) throw() { MemoryMgrFree(ptr); }
 void operator delete[](void *ptr) throw() { MemoryMgrFree(ptr); }
 #endif
 
-static void
-RaiseMemoryTop(void *mem, size_t size)
-{
-	if((uint8*)mem + size > pMemoryTop)
-		pMemoryTop = (uint8*)mem + size;
-}
-
 void*
 MemoryMgrMalloc(size_t size)
 {
@@ -57,7 +50,8 @@ MemoryMgrMalloc(size_t size)
 #else
 	void *mem = malloc(size);
 #endif
-	RaiseMemoryTop(mem, size);
+	if((uint8*)mem + size > pMemoryTop)
+		pMemoryTop = (uint8*)mem + size ;
 	return mem;
 }
 
