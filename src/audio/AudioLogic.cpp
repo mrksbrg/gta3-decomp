@@ -1199,11 +1199,73 @@ cAudioManager::ProcessWetRoadNoise(cVehicleParams& params)
 	return FALSE;
 }
 
+static float
+FindTraction(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission)
+{
+	float traction = 0.0f;
+
+	if (automobile->bIsHandbrakeOn) {
+		if (params.m_fVelocityChange == 0.0f)
+			traction = 0.9f;
+	} else if (params.m_pVehicle->GetStatus() == STATUS_SIMPLE) {
+		traction = 0.0f;
+	} else {
+		switch (transmission->nDriveType) {
+		case '4':
+			for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+				if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
+					traction += 0.05f;
+			}
+			break;
+		case 'F':
+			if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
+				traction += 0.1f;
+			if (automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] == WHEEL_STATE_SPINNING)
+				traction += 0.1f;
+			break;
+		case 'R':
+			if (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SPINNING)
+				traction += 0.1f;
+			if (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SPINNING)
+				traction += 0.1f;
+			break;
+		default:
+			break;
+		}
+	}
+
+	return traction;
+}
+
+static float
+FindEngineModificator(cVehicleParams &params, CAutomobile *automobile, cTransmission *transmission, uint8 currentGear, float traction)
+{
+	float relativeGearChange;
+	float modificator;
+
+	if (transmission->fMaxVelocity > 0.0f) {
+		if (currentGear > 0) {
+			relativeGearChange =
+				Min(1.0f, (params.m_fVelocityChange - transmission->Gears[currentGear].fShiftDownVelocity) / transmission->fMaxVelocity * 2.5f);
+			if (traction == 0.0f && automobile->GetStatus() != STATUS_SIMPLE &&
+				params.m_fVelocityChange < transmission->Gears[1].fShiftUpVelocity) {
+				traction = 0.7f;
+			}
+			modificator = traction * automobile->m_fGasPedalAudio * 0.95f + (1.0f - traction) * relativeGearChange;
+		} else
+			modificator =
+				Min(1.0f, 1.0f - Abs((params.m_fVelocityChange - transmission->Gears[0].fShiftDownVelocity) / transmission->fMaxReverseVelocity));
+	}
+	else
+		modificator = 0.0f;
+
+	return modificator;
+}
+
 bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	float relativeGearChange;
 #ifdef FIX_BUGS
 	uint32 freq = 0; // uninitialized variable
 #else
@@ -1232,50 +1294,8 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 				if (transmission != nil) {
 					currentGear = params.m_pVehicle->m_nCurrentGear;
 					if (automobile->m_nWheelsOnGround > 0) {
-						if (automobile->bIsHandbrakeOn) {
-							if (params.m_fVelocityChange == 0.0f)
-								traction = 0.9f;
-						} else if (params.m_pVehicle->GetStatus() == STATUS_SIMPLE) {
-							traction = 0.0f;
-						} else {
-							switch (transmission->nDriveType) {
-							case '4':
-								for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-									if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
-										traction += 0.05f;
-								}
-								break;
-							case 'F':
-								if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
-									traction += 0.1f;
-								if (automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] == WHEEL_STATE_SPINNING)
-									traction += 0.1f;
-								break;
-							case 'R':
-								if (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SPINNING)
-									traction += 0.1f;
-								if (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] == WHEEL_STATE_SPINNING)
-									traction += 0.1f;
-								break;
-							default:
-								break;
-							}
-						}
-						if (transmission->fMaxVelocity > 0.0f) {
-							if (currentGear > 0) {
-								relativeGearChange =
-									Min(1.0f, (params.m_fVelocityChange - transmission->Gears[currentGear].fShiftDownVelocity) / transmission->fMaxVelocity * 2.5f);
-								if (traction == 0.0f && automobile->GetStatus() != STATUS_SIMPLE &&
-									params.m_fVelocityChange < transmission->Gears[1].fShiftUpVelocity) {
-									traction = 0.7f;
-								}
-								modificator = traction * automobile->m_fGasPedalAudio * 0.95f + (1.0f - traction) * relativeGearChange;
-							} else
-								modificator =
-									Min(1.0f, 1.0f - Abs((params.m_fVelocityChange - transmission->Gears[0].fShiftDownVelocity) / transmission->fMaxReverseVelocity));
-						}
-						else
-							modificator = 0.0f;
+						traction = FindTraction(params, automobile, transmission);
+						modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
 					} else {
 						if (automobile->m_nDriveWheelsOnGround > 0)
 							automobile->m_fGasPedalAudio *= 0.4f;
