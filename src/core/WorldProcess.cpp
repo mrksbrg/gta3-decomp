@@ -143,11 +143,17 @@ ProcessPedInVehicle(CPed *movingPed)
 	}
 }
 
+static bool
+IsPedWithVehicle(CPed *movingPed)
+{
+	return movingPed->bInVehicle && movingPed->m_nPedState != PED_EXIT_TRAIN ||
+		movingPed->EnteringCar();
+}
+
 static void
 PlacePedInVehicle(CPed *movingPed)
 {
-	if(movingPed->bInVehicle && movingPed->m_nPedState != PED_EXIT_TRAIN ||
-	   movingPed->EnteringCar()) {
+	if(IsPedWithVehicle(movingPed)) {
 		CVehicle *movingCar = movingPed->m_pMyVehicle;
 		if(movingCar) {
 			if(movingCar->IsTrain()) {
