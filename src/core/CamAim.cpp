@@ -59,6 +59,17 @@ TurnPedWithAim(const CVector &Front)
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 }
 
+static void
+PlaceCamAtHead(CCam *cam)
+{
+	RwV3d HeadPos;
+	((CPed*)cam->CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
+	cam->Source = HeadPos;
+	cam->Source.z += 0.1f;
+	cam->Source.x -= 0.19f*Cos(cam->m_fInitialPlayerOrientation);
+	cam->Source.y -= 0.19f*Sin(cam->m_fInitialPlayerOrientation);
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -67,7 +78,6 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 		return;
 
 	static bool FailedTestTwelveFramesAgo = false;
-	RwV3d HeadPos;
 	CVector TargetCoors;
 
 	FOV = DefaultFOV;
@@ -84,11 +94,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 		ResetStatics = false;
 	}
 
-	((CPed*)CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
-	Source = HeadPos;
-	Source.z += 0.1f;
-	Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
-	Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
+	PlaceCamAtHead(this);
 
 	// Look around
 	float LookLeftRight, LookUpDown;
