@@ -133,3 +133,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CWorld::TriggerExplosionSectorList,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CWorld::CallOffChaseForAreaSectorListVehicles,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CWorld::CallOffChaseForAreaSectorListVehicles,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CWorld::ClearExcitingStuffFromArea,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
