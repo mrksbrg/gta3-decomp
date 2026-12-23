@@ -5196,21 +5196,22 @@ CPed::InTheAir(void)
 	CVector bitBelow = GetPosition();
 	bitBelow.z -= 4.04f;
 
-	if (m_vecMoveSpeed.z < 0.0f && !bIsPedDieAnimPlaying) {
-		if (!DyingOrDead()) {
-			if (CWorld::ProcessLineOfSight(ourPos, bitBelow, foundCol, foundEnt, true, true, false, true, false, false, false)) {
-				if (GetPosition().z - foundCol.point.z < 1.3f
+	if (!(m_vecMoveSpeed.z < 0.0f && !bIsPedDieAnimPlaying))
+		return;
+	if (DyingOrDead())
+		return;
+
+	if (CWorld::ProcessLineOfSight(ourPos, bitBelow, foundCol, foundEnt, true, true, false, true, false, false, false)) {
+		if (GetPosition().z - foundCol.point.z < 1.3f
 #ifdef VC_PED_PORTS
-					|| bIsStanding
+			|| bIsStanding
 #endif
-					)
-					SetLanding();
-			} else {
-				if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FALL)) {
-					if (m_vecMoveSpeed.z < -0.1f)
-						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FALL, 4.0f);
-				}
-			}
+			)
+			SetLanding();
+	} else {
+		if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FALL)) {
+			if (m_vecMoveSpeed.z < -0.1f)
+				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FALL, 4.0f);
 		}
 	}
 }
