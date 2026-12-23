@@ -68,6 +68,24 @@ killed mid-mutant, the next start restores the file from `pending.json`. Do not 
 target files while it runs. Game windows open and close during the run; in harness mode
 they no longer take focus or move the cursor.
 
+The runner stops itself, exit code 4 and nothing recorded for the mutants in doubt, when the
+unmutated source no longer builds (output in `build/msbuild_failed.log`) or when five mutants
+in a row leave no trace. The same command goes on where it stopped. `test_run.py` tests this.
+
+## A night's run on several machines
+
+    git fetch origin
+    python tools/mutation/night.py LIST --prepare-only   # makes <repo>-mutation, builds, checks
+    python tools/mutation/night.py LIST --minutes 10     # trial: how fast is this machine?
+    python tools/mutation/night.py LIST                  # the same command resumes it
+    python tools/mutation/night.py LIST --status         # in another window, at any time
+    python tools/mutation/night.py LIST --collect        # results to tools/mutation/results/
+
+LIST is `win`, `lap1`, `lap2` or `all`: files in order of priority, each finished before the
+next. `plans/2026-12-23/` was made from the game code of c00f8a95 and holds 14,251 mutants
+of 85 files; LLVM and the coverage build are not needed. Machine settings come from
+`build/refactoring-machine.json`, as for the refactoring tools. Keep the machine on power and awake.
+
 ## Scores
 
 As in the Jellyfin and ImageMagick reports: `score = killed / (killed + survived +
