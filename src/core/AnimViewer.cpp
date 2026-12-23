@@ -249,6 +249,14 @@ ShowMessage(const char *text)
 	CMessages::AddMessage(gUString, 1000, 0);
 }
 
+static void
+SetDefaultColModel(CBaseModelInfo *modelInfo)
+{
+	if (!modelInfo->GetColModel()) {
+		modelInfo->SetColModel(&CTempColModels::ms_colModelWheel1);
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -291,9 +299,7 @@ CAnimViewer::Update(void)
 					pTarget = new CBoat(modelId, RANDOM_VEHICLE);
 				} else {
 					pTarget = new CObject(modelId, true);
-					if (!modelInfo->GetColModel()) {
-						modelInfo->SetColModel(&CTempColModels::ms_colModelWheel1);
-					}
+					SetDefaultColModel(modelInfo);
 				}
 				pTarget->SetStatus(STATUS_ABANDONED);
 			} else if (modelInfo->GetModelType() == MITYPE_PED) {
