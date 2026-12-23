@@ -187,7 +187,8 @@ FindStateOfPad(eControllerType type)
 	return state;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, eControllerType type)
+static bool
+IsButtonGiven(int32 button, eControllerType type)
 {
 	bool process = true;
 	
@@ -197,6 +198,12 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 		process = false;
 	if (type == MOUSE && button == 0)
 		process = false;
+	return process;
+}
+
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, eControllerType type)
+{
+	bool process = IsButtonGiven(button, type);
 
 	if(!process)
 		return;
