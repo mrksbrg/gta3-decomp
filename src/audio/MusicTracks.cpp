@@ -24,9 +24,15 @@ extern int32 gRetuneCounter;
 extern bool8 bHasStarted;
 
 static bool
+IsMusicEnabled(cMusicManager *manager)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled;
+}
+
+static bool
 IsFrontEndTrackActive(cMusicManager *manager)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && manager->m_nMusicMode == MUSICMODE_FRONTEND && manager->m_nNextTrack != NO_TRACK;
+	return IsMusicEnabled(manager) && manager->m_nMusicMode == MUSICMODE_FRONTEND && manager->m_nNextTrack != NO_TRACK;
 }
 
 void
@@ -44,7 +50,7 @@ cMusicManager::StopFrontEndTrack()
 static bool
 CanPlayAnnouncement(cMusicManager *manager)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && !manager->m_bAnnouncementInProgress;
+	return IsMusicEnabled(manager) && !manager->m_bAnnouncementInProgress;
 }
 
 void
@@ -57,7 +63,7 @@ cMusicManager::PlayAnnouncement(uint8 announcement)
 static bool
 CanPlayFrontEndTrack(cMusicManager *manager, uint32 track)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && track < TOTAL_STREAMED_SOUNDS;
+	return IsMusicEnabled(manager) && track < TOTAL_STREAMED_SOUNDS;
 }
 
 void
@@ -98,7 +104,7 @@ cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 static bool
 CanPreloadCutSceneTrack(cMusicManager *manager, uint8 track)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && track < TOTAL_STREAMED_SOUNDS && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
+	return IsMusicEnabled(manager) && track < TOTAL_STREAMED_SOUNDS && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
 }
 
 void
@@ -117,7 +123,7 @@ cMusicManager::PreloadCutSceneMusic(uint8 track)
 static bool
 IsInCutsceneMode(cMusicManager *manager)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
+	return IsMusicEnabled(manager) && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
 }
 
 void
