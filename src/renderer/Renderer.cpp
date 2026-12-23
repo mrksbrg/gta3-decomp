@@ -1539,6 +1539,13 @@ CountRenderedEntity(CEntity *ent)
 }
 #endif
 
+static void
+RequestModelUnlessPriority(CEntity *ent)
+{
+	if(!CRenderer::m_loadingPriority || CStreaming::ms_numModelsRequested < 10)
+		CStreaming::RequestModel(ent->GetModelIndex(), 0);
+}
+
 void
 CRenderer::ScanSectorList(CPtrList *lists)
 {
@@ -1575,8 +1582,7 @@ CRenderer::ScanSectorList(CPtrList *lists)
 					break;
 				case VIS_STREAMME:
 					if(!CStreaming::ms_disableStreaming)
-						if(!m_loadingPriority || CStreaming::ms_numModelsRequested < 10)
-							CStreaming::RequestModel(ent->GetModelIndex(), 0);
+						RequestModelUnlessPriority(ent);
 					break;
 				}
 #ifndef MASTER
@@ -1585,8 +1591,7 @@ CRenderer::ScanSectorList(CPtrList *lists)
 #endif
 			}else if(IsRoad(ent) && !CStreaming::ms_disableStreaming){
 				if(SetupEntityVisibility(ent) == VIS_STREAMME)
-					if(!m_loadingPriority || CStreaming::ms_numModelsRequested < 10)
-						CStreaming::RequestModel(ent->GetModelIndex(), 0);
+					RequestModelUnlessPriority(ent);
 			}else{
 #ifndef MASTER
 				EntitiesNotRendered++;
