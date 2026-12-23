@@ -35,6 +35,12 @@ WantsSeatOfDriver(CPed *ped, CVehicle *veh)
 	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && veh->pDriver;
 }
 
+static bool
+IsDoorOnRightSide(eDoors enterDoor)
+{
+	return enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT;
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -93,7 +99,7 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->PedAnimDoorOpenCB(nil, ped);
 			return;
 		}
-		if (enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT) {
+		if (IsDoorOnRightSide(enterDoor)) {
 			if (itsVan) {
 				enterAnim = ANIM_STD_VAN_GET_IN_REAR_RHS;
 			} else if (itsBus) {
@@ -122,7 +128,7 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 	} else if (veh->CanPedOpenLocks(ped)) {
 
 		veh->AutoPilot.m_nCruiseSpeed = 0;
-		if (enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT) {
+		if (IsDoorOnRightSide(enterDoor)) {
 			if (itsVan) {
 				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_VAN_OPEN_DOOR_REAR_RHS);
 			} else if (itsBus) {
