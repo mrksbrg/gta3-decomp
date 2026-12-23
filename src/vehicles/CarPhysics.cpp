@@ -649,6 +649,19 @@ MakeTyresOfCarMuddy(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+MakeTyresMuddyWhenNear(CPed *ped, CVehicle *veh)
+{
+	if (Abs(ped->GetPosition().x - veh->GetPosition().x) < 10.0f) {
+
+		if (Abs(ped->GetPosition().y - veh->GetPosition().y) < 10.0f
+			&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
+
+			MakeTyresOfCarMuddy(ped, veh);
+		}
+	}
+}
+
 void
 CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
@@ -658,14 +671,7 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 			continue;
 		veh->m_scanCode = CWorld::GetCurrentScanCode();
 
-		if (Abs(GetPosition().x - veh->GetPosition().x) < 10.0f) {
-
-			if (Abs(GetPosition().y - veh->GetPosition().y) < 10.0f
-				&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
-
-				MakeTyresOfCarMuddy(this, veh);
-			}
-		}
+		MakeTyresMuddyWhenNear(this, veh);
 	}
 }
 
