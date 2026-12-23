@@ -3398,6 +3398,12 @@ CanBeCarJacked(CPed *pedInSeat)
 	return pedInSeat && !pedInSeat->IsPedDoingDriveByShooting() && pedInSeat->m_nPedState == PED_DRIVING;
 }
 
+static bool
+IsDoorUnused(CVehicle *car, uint8 doorFlag)
+{
+	return !car->bIsBeingCarJacked && !(doorFlag & car->m_nGettingInFlags) && !(doorFlag & car->m_nGettingOutFlags);
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -3445,7 +3451,7 @@ CPed::SetCarJack(CVehicle* car)
 		if (CanBeCarJacked(pedInSeat))
 			if (m_nPedState != PED_CARJACK && !m_pVehicleAnim)
 				if ((car->IsDoorReady(door) || car->IsDoorFullyOpen(door)))
-					if (!car->bIsBeingCarJacked && !(doorFlag & car->m_nGettingInFlags) && !(doorFlag & car->m_nGettingOutFlags))
+					if (IsDoorUnused(car, doorFlag))
 						SetCarJack_AllClear(car, m_vehDoor, doorFlag);
 }
 
