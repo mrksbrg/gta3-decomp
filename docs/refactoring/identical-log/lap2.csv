@@ -1209,3 +1209,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: CPlayerPed::SetRealMoveAnim differs
 2026-12-24,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: CPlayerPed::SetRealMoveAnim differs
 2026-12-24,,D,SetCarJack_AllClear,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,WillReclaimCarFromPlayer,src/peds/PedCarJack.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCarJack.cpp:297 is a preprocessor line or switched off in this build, so the comparison cannot see the change: return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear"
+2026-12-24,,P,CanCarJack,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
