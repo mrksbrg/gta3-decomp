@@ -66,6 +66,17 @@ ReadVersionAndContextExtensions(ALDEVICEINFO &ALDeviceInfo, ALCdevice *device)
 		ALDeviceInfo.Extensions |= ADEXT_EXT_EFX;
 }
 
+static void
+ReadSoundExtensions(ALDEVICEINFO &ALDeviceInfo)
+{
+	ReadDistanceExtensions(ALDeviceInfo);
+
+	ReadEAXVersions(ALDeviceInfo);
+
+	if (alIsExtensionPresent("EAX-RAM") == AL_TRUE)
+		ALDeviceInfo.Extensions |= ADEXT_EAX_RAM;
+}
+
 ALDeviceList::ALDeviceList()
 {
 	char *devices;
@@ -102,12 +113,7 @@ ALDeviceList::ALDeviceList()
 						ReadVersionAndContextExtensions(ALDeviceInfo, device);
 
 						// Check for AL Extensions
-						ReadDistanceExtensions(ALDeviceInfo);
-						
-						ReadEAXVersions(ALDeviceInfo);
-
-						if (alIsExtensionPresent("EAX-RAM") == AL_TRUE)
-							ALDeviceInfo.Extensions |= ADEXT_EAX_RAM;
+						ReadSoundExtensions(ALDeviceInfo);
 
 						// Get Source Count
 						ALDeviceInfo.uiSourceCount = GetMaxNumSources();
