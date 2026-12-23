@@ -1055,3 +1055,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CExplosion::Update,src/weapons/Explosion.cpp src/weapons/ExplosionUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CWeapon::DoDoomAiming,src/weapons/WeaponAiming.cpp src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/weapons/WeaponCar.cpp:118: CWeapon::FireInstantHitFromCar draws several random numbers in one expression, the optimised code does not show that their order stays the same after the split, and no replay executes it: leave the function where it is"
 2026-12-23,,S,CParticleObject::AddObject,src/objects/ParticleObject.cpp src/objects/ParticleObjectAdd.cpp src/objects/ParticleObjectSave.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CPathFind::DisplayPathData,src/control/PathDisplay.cpp src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
