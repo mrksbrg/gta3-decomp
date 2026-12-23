@@ -170,13 +170,19 @@ CEmergencyPed::FiremanAI(void)
 	}
 }
 
+static bool
+IsThreatenedByPlayer(CPed *medic)
+{
+	return medic->m_threatEntity && medic->m_threatEntity->IsPed() && ((CPed*)medic->m_threatEntity)->IsPlayer();
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
 	float distToEmergency;
 	if (!bInVehicle && IsPedInControl()) {
 		ScanForThreats();
-		if (m_threatEntity && m_threatEntity->IsPed() && ((CPed*)m_threatEntity)->IsPlayer()) {
+		if (IsThreatenedByPlayer(this)) {
 			if (((CPed*)m_threatEntity)->GetWeapon()->IsTypeMelee()) {
 				SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, m_threatEntity);
 			} else {
