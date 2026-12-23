@@ -144,3 +144,4 @@ lap1-142,src/core/Pools.cpp,function CPools::LoadObjectPool,2026-12-23 18:41,638
 lap1-143,src/core/Pools.cpp,function CPools::SaveObjectPool,2026-12-23 18:41,2880eebaac,5.49,1,2026-12-23 18:41,84fea23a15,5.7,kept
 lap1-144,src/core/Cam.cpp,function CCam::ClipIfPedInFrontOfPlayer,2026-12-23 18:42,63d2206031,3.34,1,2026-12-23 18:42,6acc2a39cb,3.45,kept
 lap1-145,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 18:42,fa4a7370cd,6.93,4,2026-12-23 18:43,89d9f934fd,6.99,kept
+lap1-146,src/core/CamFree.cpp,function CCam::Process_FollowPed_Rotation,2026-12-23 18:43,f6849264a8,5.16,,,,,open
