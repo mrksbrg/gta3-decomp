@@ -913,6 +913,19 @@ SetGarageDoorSample(cAudioManager *audio, uint32 i, uint8 j)
 	}
 }
 
+static uint32
+FindCrushedCarSample(cAudioManager *audio)
+{
+	uint32 sampleIndex;
+
+	if (audio->m_anRandomTable[1] & 1)
+		sampleIndex = audio->m_anRandomTable[2] % 5 + SFX_COL_CAR_1;
+	else
+		sampleIndex = audio->m_anRandomTable[2] % 6 + SFX_COL_CAR_PANEL_1;
+
+	return sampleIndex;
+}
+
 void
 cAudioManager::ProcessGarages()
 {
@@ -947,10 +960,7 @@ cAudioManager::ProcessGarages()
 					if (CGarages::aGarages[i].m_eGarageType == GARAGE_CRUSHER) {
 						if (CGarages::aGarages[i].m_eGarageState == GS_AFTERDROPOFF) {
 							if (m_FrameCounter & 1) {
-								if (m_anRandomTable[1] & 1)
-									sampleIndex = m_anRandomTable[2] % 5 + SFX_COL_CAR_1;
-								else
-									sampleIndex = m_anRandomTable[2] % 6 + SFX_COL_CAR_PANEL_1;
+								sampleIndex = FindCrushedCarSample(this);
 								m_sQueueSample.m_nSampleIndex = sampleIndex;
 								m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) >> 1;
 								m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
