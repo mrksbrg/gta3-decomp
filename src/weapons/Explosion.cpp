@@ -156,6 +156,26 @@ AddHeliExplosionParticles(const CVector &pos, const RwRGBA &color)
 	}
 }
 
+static void
+AddBarrelExplosionParticles(const CVector &pos, const RwRGBA &color)
+{
+	for (int i = 0; i < 6; i++) {
+		CVector randpos;
+		uint8 x, y, z;
+
+		x = CGeneral::GetRandomNumber();
+		y = CGeneral::GetRandomNumber();
+		z = CGeneral::GetRandomNumber();
+		randpos = CVector(x - 128, y - 128, z - 128);
+
+		randpos.x /= 50.0f;
+		randpos.y /= 50.0f;
+		randpos.z /= 25.0f;
+		randpos += pos;
+		CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, randpos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color);
+	}
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -281,21 +301,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fPower = 150.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		for (int i = 0; i < 6; i++) {
-			CVector randpos;
-			uint8 x, y, z;
-
-			x = CGeneral::GetRandomNumber();
-			y = CGeneral::GetRandomNumber();
-			z = CGeneral::GetRandomNumber();
-			randpos = CVector(x - 128, y - 128, z - 128);
-
-			randpos.x /= 50.0f;
-			randpos.y /= 50.0f;
-			randpos.z /= 25.0f;
-			randpos += pos;
-			CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, randpos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, colorMedium);
-		}
+		AddBarrelExplosionParticles(pos, colorMedium);
 		posGround = pos;
 		//posGround.z = 
 			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
