@@ -1,5 +1,13 @@
 # Results of the checks of lane lap1
 
+**The mutation list of 2026-12-23 has changed:** `lap1` now begins with World.cpp, Streaming.cpp and
+Camera.cpp (new: 1,039 mutants, 664 on lines that runs execute). Fetch and merge
+`origin/campaign/win-01` first; the command is the same, `python tools/mutation/night.py lap1`, also
+after a trial. It tests the game code of c00f8a95, where these files are still whole. The results
+count for the files split off from them, as with earlier splits: commit the splits with their rows in
+`splits/lap1.csv` (rows already in `splits.csv` count too). ControllerConfig.cpp and win.cpp are not in
+the list: runs reach only about a third of them, so new scenarios come first.
+
 Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
 
 | Commit or range | What | Checked by | Result |

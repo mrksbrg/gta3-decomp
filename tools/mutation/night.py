@@ -175,6 +175,17 @@ def unpack(tree, name):
     return prepared, files, ids
 
 
+def refresh(out, prepared):
+    """A list that was begun with an older plan: the runner keeps the map it began with, which
+    lacks files added since. The results so far stay."""
+    path = os.path.join(out, "coverage_map.json")
+    if os.path.exists(path):
+        with open(path) as f, open(os.path.join(prepared, "coverage_map.json")) as g:
+            if json.load(f) == json.load(g):
+                return
+        shutil.copyfile(os.path.join(prepared, "coverage_map.json"), path)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("lists", nargs="+", metavar="list", choices=sorted(n[:-4] for n in os.listdir(PLAN) if n.endswith(".txt")))
@@ -208,6 +219,7 @@ def main():
     worst = 0
     for n in a.lists:
         prepared, files, ids = ready[n]
+        refresh(out[n], prepared)
         cmd = [sys.executable, "-u", os.path.join(tree, "tools", "mutation", "run.py"), "--game-dir", machine.GAME_DIR,
                "--prepared", prepared, "--sample", "0", "--file-by-file", "--lanes", str(max(a.lanes, 2)),
                "--hours", str(a.minutes / 60), "--out", out[n]] + (["--only-ids", ids] if ids else []) + ["--files"] + files
