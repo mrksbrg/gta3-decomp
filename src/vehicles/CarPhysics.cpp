@@ -51,6 +51,12 @@ HitBodyCast(CAutomobile *car, CPhysical *phys)
 	}
 }
 
+static bool
+IsWheelTouching(CAutomobile *car, int i, float *prevRatios)
+{
+	return car->m_aSuspensionSpringRatio[i] < 1.0f && car->m_aSuspensionSpringRatio[i] < prevRatios[i];
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -84,7 +90,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 			m_aSuspensionSpringRatio[i] = prevRatios[i];
 	}else{
 		for(i = 0; i < 4; i++){
-			if(!(m_aSuspensionSpringRatio[i] < 1.0f && m_aSuspensionSpringRatio[i] < prevRatios[i]))
+			if(!(IsWheelTouching(this, i, prevRatios)))
 				continue;
 
 			numWheelCollisions++;
