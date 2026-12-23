@@ -116,6 +116,18 @@ PushHitObject(CColPoint *point, CObject *victimObject)
 	}
 }
 
+static void
+SprayBlood(CColPoint *point, uint8 bloodAmount, CVector &dir, CPed *victimPed)
+{
+	dir.z = 0.01f;
+
+	if ( victimPed->GetIsOnScreen() )
+	{
+		for ( uint8 i = 0; i < bloodAmount; i++ )
+			CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point->point, dir);
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -214,13 +226,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 							bloodAmount = 32;
 
 						CVector dir = (point->point - victim->GetPosition()) * 0.01f;
-						dir.z = 0.01f;
-
-						if ( victimPed->GetIsOnScreen() )
-						{
-							for ( uint8 i = 0; i < bloodAmount; i++ )
-								CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point->point, dir);
-						}
+						SprayBlood(point, bloodAmount, dir, victimPed);
 					}
 				}
 			}
