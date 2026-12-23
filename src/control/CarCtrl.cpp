@@ -982,6 +982,26 @@ MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanc
 	}
 }
 
+static void
+MakePedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
+{
+	float angleCarToPed = CGeneral::GetRadianAngleBetweenPoints(
+		pVehicle->GetPosition().x, pVehicle->GetPosition().y,
+		pPed->GetPosition().x, pPed->GetPosition().y
+	);
+	angleCarToPed = CGeneral::LimitRadianAngle(angleCarToPed);
+	pPed->m_headingRate = CGeneral::LimitRadianAngle(pPed->m_headingRate);
+	float visibilityAngle = ABS(angleCarToPed - pPed->m_headingRate);
+	if (visibilityAngle > PI)
+		visibilityAngle = TWOPI - visibilityAngle;
+	if (visibilityAngle < HALFPI || pVehicle->m_nCarHornTimer){
+		/* if ped sees the danger or if car horn is on */
+		pPed->SetFlee(pVehicle, 2000);
+		pPed->bUsePedNodeSeek = false;
+		pPed->SetMoveState(PEDMOVE_RUN);
+	}
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
@@ -1027,21 +1047,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 					if (pVehicle->GetStatus() == STATUS_PLAYER &&
 					  pPed->GetPedState() != PED_FLEE_ENTITY &&
 					  pPed->CharCreatedBy == RANDOM_CHAR){
-						float angleCarToPed = CGeneral::GetRadianAngleBetweenPoints(
-							pVehicle->GetPosition().x, pVehicle->GetPosition().y,
-							pPed->GetPosition().x, pPed->GetPosition().y
-						);
-						angleCarToPed = CGeneral::LimitRadianAngle(angleCarToPed);
-						pPed->m_headingRate = CGeneral::LimitRadianAngle(pPed->m_headingRate);
-						float visibilityAngle = ABS(angleCarToPed - pPed->m_headingRate);
-						if (visibilityAngle > PI)
-							visibilityAngle = TWOPI - visibilityAngle;
-						if (visibilityAngle < HALFPI || pVehicle->m_nCarHornTimer){
-							/* if ped sees the danger or if car horn is on */
-							pPed->SetFlee(pVehicle, 2000);
-							pPed->bUsePedNodeSeek = false;
-							pPed->SetMoveState(PEDMOVE_RUN);
-						}
+						MakePedFleeFromCar(pPed, pVehicle);
 					}else{
 						AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
 					}
