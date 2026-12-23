@@ -96,6 +96,12 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 	}
 }
 
+static bool
+IsNotTemporaryObject(CEntity *e)
+{
+	return !e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT;
+}
+
 void
 CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax)
 {
@@ -112,7 +118,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 
 		e->m_scanCode = CWorld::GetCurrentScanCode();
 		if(!e->bStreamingDontDelete && !e->bIsSubway &&
-		   (!e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT)){
+		   (IsNotTemporaryObject(e))){
 			CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
 			if (mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff())) {
 				lodDistSq = sq(mi->GetLargestLodDistance());
@@ -151,7 +157,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list)
 
 		e->m_scanCode = CWorld::GetCurrentScanCode();
 		if(!e->bStreamingDontDelete && !e->bIsSubway &&
-		   (!e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT)){
+		   (IsNotTemporaryObject(e))){
 			RequestVisibleEntity(e);
 		}
 	}
