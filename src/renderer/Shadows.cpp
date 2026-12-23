@@ -1038,6 +1038,15 @@ StoreShadowPolyBunch(CPolyBunch **ppPolyBunch, int32 numVerts3, CVector *List, C
 	}
 }
 
+static void
+CopyShadowVertex(CVector *List, CVector *Texture, int32 out, int32 in)
+{
+	Texture[out].x = Texture[in].x;
+	Texture[out].y = Texture[in].y;
+	List[out].x    = List[in].x;
+	List[out].y    = List[in].y;
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -1164,10 +1173,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 								{
 									int32 out = numVerts1++ + 10;
 
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out, in);
 
 									break;
 								}
@@ -1176,10 +1182,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 								{
 									int32 out = numVerts1++ + 10;
 
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out, in);
 
 									break;
 								}
@@ -1199,10 +1202,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
 									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
 
-									Texture[out2].x = Texture[in].x;
-									Texture[out2].y = Texture[in].y;
-									List[out2].x    = List[in].x;
-									List[out2].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out2, in);
 
 									break;
 								}
@@ -1272,10 +1272,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 								{
 									int32 out = numVerts2++;
 
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out, in);
 									
 									break;
 								}
@@ -1284,10 +1281,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 								{
 									int32 out = numVerts2++;
 
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out, in);
 									
 									break;
 								}
@@ -1307,10 +1301,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
 									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
 
-									Texture[out2].x = Texture[in].x;
-									Texture[out2].y = Texture[in].y;
-									List[out2].x    = List[in].x;
-									List[out2].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out2, in);
 									
 									break;
 								}
@@ -1382,10 +1373,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 								{
 									int32 out = numVerts3++ + 10;
 
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out, in);
 									
 									break;
 								}
@@ -1394,10 +1382,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 								{
 									int32 out = numVerts3++ + 10;
 
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out, in);
 									
 									break;
 								}
@@ -1417,10 +1402,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
 									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
 
-									Texture[out2].x = Texture[in].x;
-									Texture[out2].y = Texture[in].y;
-									List[out2].x    = List[in].x;
-									List[out2].y    = List[in].y;
+									CopyShadowVertex(List, Texture, out2, in);
 									
 									break;
 								}
