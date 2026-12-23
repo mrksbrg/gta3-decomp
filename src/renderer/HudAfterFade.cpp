@@ -267,6 +267,13 @@ SetScriptTextBackground(intro_text_line &line)
 		CFont::SetPropOff();
 }
 
+static bool
+HasBeenReadLongEnough()
+{
+	return CHud::m_HelpMessageTimer > CHud::m_HelpMessageDisplayTime * 1000.0f ||
+	       CHud::m_HelpMessageQuick && CHud::m_HelpMessageTimer > 1500.0f;
+}
+
 static void
 StepHelpMessageFade(float &fAlpha)
 {
@@ -274,7 +281,7 @@ StepHelpMessageFade(float &fAlpha)
 	case 1:
 		fAlpha = 225.0f;
 		CHud::m_HelpMessageFadeTimer = 600;
-		if (CHud::m_HelpMessageTimer > CHud::m_HelpMessageDisplayTime * 1000.0f || CHud::m_HelpMessageQuick && CHud::m_HelpMessageTimer > 1500.0f) {
+		if (HasBeenReadLongEnough()) {
 			CHud::m_HelpMessageFadeTimer = 600;
 			CHud::m_HelpMessageState = 3;
 		}
