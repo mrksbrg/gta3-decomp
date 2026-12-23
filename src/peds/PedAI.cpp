@@ -758,6 +758,16 @@ CanFollowTarget(CPed *ped, bool killPlayerInNoPoliceZone)
 	return !ped->bKindaStayInSamePlace && !ped->bStopAndShoot && ped->m_nPedState != PED_ATTACK && !killPlayerInNoPoliceZone;
 }
 
+static bool
+ShouldGetCloserToTarget(CPed *ped, float wepRange, float distWithTargetSc)
+{
+	return distWithTargetSc > wepRange
+		|| ped->m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds()
+		|| ped->m_pedInObjective->m_nPedState == PED_ARRESTED
+		|| ped->m_pedInObjective->EnteringCar() && distWithTargetSc < 3.0f
+		|| distWithTargetSc > ped->m_distanceToCountSeekDone && !ped->CanSeeEntity(ped->m_pedInObjective);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1110,11 +1120,7 @@ CPed::ProcessObjective(void)
 					}
 				}
 				if (CanFollowTarget(this, killPlayerInNoPoliceZone)) {
-					if (distWithTargetSc > wepRange
-						|| m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds()
-						|| m_pedInObjective->m_nPedState == PED_ARRESTED
-						|| m_pedInObjective->EnteringCar() && distWithTargetSc < 3.0f
-						|| distWithTargetSc > m_distanceToCountSeekDone && !CanSeeEntity(m_pedInObjective)) {
+					if (ShouldGetCloserToTarget(this, wepRange, distWithTargetSc)) {
 
 						if (m_pedInObjective->EnteringCar())
 							maxDistToKeep = 2.0f;
