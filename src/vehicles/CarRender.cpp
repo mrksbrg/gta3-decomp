@@ -29,6 +29,20 @@ RenderWheelForCheat(RwFrame *wheel)
 		RpAtomicRender((RpAtomic*)GetFirstObject(wheel));
 }
 
+static void
+RotatePropeller(CAutomobile *car, CMatrix &mat, CVector &pos)
+{
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WINDSCREEN]));
+	pos = mat.GetPosition();
+	mat.SetRotateY(car->m_fPropellerRotation);
+	mat.Translate(pos);
+	mat.UpdateRW();
+
+	car->m_fPropellerRotation += car->m_fGasPedal != 0.0f ? TWOPI/13.0f : TWOPI/26.0f;
+	if(car->m_fPropellerRotation > TWOPI)
+		car->m_fPropellerRotation -= TWOPI;
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -134,15 +148,7 @@ CAutomobile::Render(void)
 
 		// Rotate propeller
 		if(m_aCarNodes[CAR_WINDSCREEN]){
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WINDSCREEN]));
-			pos = mat.GetPosition();
-			mat.SetRotateY(m_fPropellerRotation);
-			mat.Translate(pos);
-			mat.UpdateRW();
-
-			m_fPropellerRotation += m_fGasPedal != 0.0f ? TWOPI/13.0f : TWOPI/26.0f;
-			if(m_fPropellerRotation > TWOPI)
-				m_fPropellerRotation -= TWOPI;
+			RotatePropeller(this, mat, pos);
 		}
 
 		// Rudder
