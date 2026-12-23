@@ -341,6 +341,20 @@ SetRangeOfUnarmedAttack(CPed *ped, float &wepRange)
 	}
 }
 
+static void
+WalkAlongside(CPed *ped, const CVector &posToGo, const CVector &distWithTarget)
+{
+	ped->SetSeek(posToGo, 1.0f);
+	if (distWithTarget.Magnitude() <= 3.0f) {
+		ped->SetSeek(posToGo, 1.0f);
+		if (ped->m_pedInObjective->m_nMoveState != PEDMOVE_STILL)
+			ped->SetMoveState(ped->m_pedInObjective->m_nMoveState);
+	} else {
+		ped->SetSeek(posToGo, 1.0f);
+		ped->SetMoveState(PEDMOVE_RUN);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -885,15 +899,7 @@ CPed::ProcessObjective(void)
 				if (m_pedInObjective) {
 					CVector posToGo = GetFormationPosition();
 					distWithTarget = posToGo - carOrOurPos;
-					SetSeek(posToGo, 1.0f);
-					if (distWithTarget.Magnitude() <= 3.0f) {
-						SetSeek(posToGo, 1.0f);
-						if (m_pedInObjective->m_nMoveState != PEDMOVE_STILL)
-							SetMoveState(m_pedInObjective->m_nMoveState);
-					} else {
-						SetSeek(posToGo, 1.0f);
-						SetMoveState(PEDMOVE_RUN);
-					}
+					WalkAlongside(this, posToGo, distWithTarget);
 				} else {
 					SetObjective(OBJECTIVE_NONE);
 				}
