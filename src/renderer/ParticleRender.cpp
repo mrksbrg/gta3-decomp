@@ -281,6 +281,18 @@ SwitchBlendStateAndTexture(tParticleSystemData *psystem, RwRaster **frames, uint
 	}
 }
 
+static bool
+DrawIfTop2D(tParticleSystemData *psystem, CParticle *particle, bool canDraw)
+{
+	if ( canDraw && psystem->Flags & DRAWTOP2D )
+	{
+		RenderParticle2D(particle);
+		
+		canDraw = false;
+	}
+	return canDraw;
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -341,12 +353,7 @@ void CParticle::Render()
 				}
 			}
 			
-			if ( canDraw && psystem->Flags & DRAWTOP2D )
-			{
-				RenderParticle2D(particle);
-				
-				canDraw = false;
-			}
+			canDraw = DrawIfTop2D(psystem, particle, canDraw);
 			
 			if ( canDraw )
 			{
