@@ -73,6 +73,22 @@ CPed::PlacePedOnDryLand(void)
 	return true;
 }
 
+static void
+LetNearestCrossFirst(CPed *ped, CPed *collideWith, float seekPosDist, int &waitTime)
+{
+	float heAndSeekPosDist = (collideWith->GetPosition() - ped->m_vecSeekPos).MagnitudeSqr2D();
+
+	if (seekPosDist <= heAndSeekPosDist) {
+		waitTime = 1000;
+		collideWith->SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, &waitTime);
+		collideWith->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + waitTime;
+	} else {
+		waitTime = 500;
+		ped->SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, &waitTime);
+		ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + waitTime;
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -109,17 +125,7 @@ CPed::CollideWithPed(CPed *collideWith)
 								if (collideWith->m_nMoveState != PEDMOVE_STILL
 									&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled())) {
 									float seekPosDist = (GetPosition() - m_vecSeekPos).MagnitudeSqr2D();
-									float heAndSeekPosDist = (collideWith->GetPosition() - m_vecSeekPos).MagnitudeSqr2D();
-
-									if (seekPosDist <= heAndSeekPosDist) {
-										waitTime = 1000;
-										collideWith->SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, &waitTime);
-										collideWith->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + waitTime;
-									} else {
-										waitTime = 500;
-										SetWaitState(WAITSTATE_CROSS_ROAD_LOOK, &waitTime);
-										m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + waitTime;
-									}
+									LetNearestCrossFirst(this, collideWith, seekPosDist, waitTime);
 								} else if (collideWith->m_nMoveState == PEDMOVE_STILL) {
 									SetDirectionToWalkAroundObject(collideWith);
 								}
