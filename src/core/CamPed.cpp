@@ -303,6 +303,17 @@ ResetRealGroundDist(CCam *cam)
 	}
 }
 
+static void
+PlaceCamInTrain(CCam *cam, const CVector &TargetCoors, float TargetOrientation, float RotDistance)
+{
+	cam->Beta = TargetOrientation + PI;
+	cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
+	cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
+	cam->m_fDimensionOfHighestNearCar = 0.0f;
+	cam->m_fCamBufferedHeight = 0.0f;
+	cam->m_fCamBufferedHeightSpeed = 0.0f;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -568,12 +579,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 			Source.y = TargetCoors.y + RotDistance * Sin(Beta);
 		}
 		if(StandingInTrain){
-			Beta = TargetOrientation + PI;
-			Source.x = TargetCoors.x + RotDistance * Cos(Beta);
-			Source.y = TargetCoors.y + RotDistance * Sin(Beta);
-			m_fDimensionOfHighestNearCar = 0.0f;
-			m_fCamBufferedHeight = 0.0f;
-			m_fCamBufferedHeightSpeed = 0.0f;
+			PlaceCamInTrain(this, TargetCoors, TargetOrientation, RotDistance);
 		}
 		// Beta and Source already set in the rotation code
 	}else{
