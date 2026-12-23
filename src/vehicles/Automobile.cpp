@@ -229,6 +229,13 @@ IsAttackingWantedPlayer(CAutomobile *car)
 	       FindPlayerSpeed().Magnitude() > 0.3f;
 }
 
+static bool
+IsFlyingDodo(CAutomobile *car)
+{
+	return (car->GetModelIndex() == MI_DODO || CVehicle::bAllDodosCheat) &&
+	       car->m_vecMoveSpeed.Magnitude() > 0.0f && CTimer::GetTimeStep() > 0.0f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -1031,8 +1038,7 @@ CAutomobile::ProcessControl(void)
 		if(GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE && GetStatus() != STATUS_PHYSICS){
 			if(GetModelIndex() == MI_MIAMI_RCRAIDER || GetModelIndex() == MI_MIAMI_SPARROW)
 				m_aWheelSpeed[0] = Max(m_aWheelSpeed[0]-0.0005f, 0.0f);
-		}else if((GetModelIndex() == MI_DODO || CVehicle::bAllDodosCheat) &&
-		         m_vecMoveSpeed.Magnitude() > 0.0f && CTimer::GetTimeStep() > 0.0f){
+		}else if(IsFlyingDodo(this)){
 #ifdef ALT_DODO_CHEAT
 			if (bAltDodoCheat)
 				FlyingControl(FLIGHT_MODEL_SEAPLANE);
