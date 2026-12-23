@@ -1,0 +1,50 @@
+# Results of the checks of lane lap1
+
+## Rounds, newest first
+
+- 2026-12-23 21:42 PASSED: campaign/lap1-02 at 5973128dadcac470ae789a3fcfb2957ae63d98b9, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
+
+**The mutation list of 2026-12-23 has changed:** `lap1` now begins with World.cpp, Streaming.cpp and
+Camera.cpp (new: 1,039 mutants, 664 on lines that runs execute). Fetch and merge
+`origin/campaign/win-01` first; the command is the same, `python tools/mutation/night.py lap1`, also
+after a trial. It tests the game code of c00f8a95, where these files are still whole. The results
+count for the files split off from them, as with earlier splits: commit the splits with their rows in
+`splits/lap1.csv` (rows already in `splits.csv` count too). ControllerConfig.cpp and win.cpp are not in
+the list: runs reach only about a third of them, so new scenarios come first.
+
+**Splits of files without a mutation score, or with one below 50%, are possible now** (2026-12-23).
+Merge `origin/campaign/win-01`; `step.py --recipe S` then compares the compiled code by itself and
+commits. Every function and variable of the original must be there exactly once in the resulting
+files, with the same code and initial value. Both sides are compiled **without optimisation**, so a
+function may be in another file than its callers. It also accepts: a repeated `#define` with exactly
+the text it has in the original; an `extern` line with the type of the definition; a small `static`
+helper in two files, if it keeps no data. It refuses a moved global with a constructor that uses
+other globals, or that other files use before main. The step is still "Replay: pending, sensitive".
+
+**The mutation run planned for this laptop tonight is cancelled** (2026-12-23): it refactors instead,
+and the desktop tests the faults.
+
+**New evidence "replayed lines"** (2026-12-23): where runs execute every line a step changes or adds,
+the compiled code need not stay identical. Merge `origin/campaign/win-01`; `step.py` then finds it out
+by itself and commits as "Replay: pending, sensitive (replayed lines)". Push those commits soon.
+`python tools/refactoring/replayed.py` lists the lines that are not executed. A file under 50% is no
+longer closed by that. PLAYBOOK.md, *Replayed lines*, has the rule and its limit.
+`identical.py` no longer refuses a header or file for its lambdas or file paths (`CarGen.h`, `re3.cpp`).
+
+Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
+
+| Commit or range | What | Checked by | Result |
+|---|---|---|---|
+| `adcdf70934fba9d87b45b5950f2ef192806e0c55..30a891bb03d0ab0499e46a595a45ae1a754490fb` | 115 commits | all 78 runs, merged with the shared branch only | passed |
+| `542a3705bce45c02a59e8a4ff4ca6fa3f0da77b4..50882a6ac05f58e0be48c8fd2110f8c932dc0d9e` | 164 commits | build and all 78 runs, merged with master at 542a3705 | passed |
+| `24b9ed7b7858ebdab005e60fc7c0ff187ee2d920` | refactor(Cam): split src/core/CamFree.cpp off | pure move | passed |
+| `6077cba63cc922a9c243026129b654ecd06625f2` | refactor(Cam): split src/core/CamCar.cpp off | pure move | passed |
+| `090e5ea2692a9c828d1499616819b7c6a909be81` | refactor(Cam): split src/core/CamPed.cpp off | pure move | passed |
+| `eafa72cd57c0a1e0ef7a2a049813d47dfdb71483` | refactor(Cam): split src/core/CamAim.cpp off | pure move | passed |
+| `fd22b1b80295da4054122d276f4c7d54b667eae0` | refactor(Cam): split src/core/CamScene.cpp off | pure move | passed |
+| `fb487cc27772f624708f60744ee1d447839bb52a` | refactor(Cam): split src/core/CamDebug.cpp off | pure move | passed |
+| `34788472984ca7b0730fe56ed31bb2cc7d685426` | refactor(Cam): split src/core/CamTopDown.cpp off | pure move | passed |
+| `040e338189a81e48ee4d80e85abd0fb9009cf646..d3db4ec59a69706f0a0ddbf68a83499038af63ff` | 50 of the 51 steps that rest on it | identical code (MSVC 19.44.35215) | passed |
+| `94b2c5f953d03e4c3da529f219536fb6869e2da6` | (Cam): simplify CCam::ClipIfPedInFrontOfPlayer | identical code | kept: identical with MSVC 19.44.35230, another loop layout with 19.44.35215; 11 runs execute it and pass |
+| `4c36a7cf299cc5aff36ee47fc1d209f883e1d357..19f859bb6d83d5a67f05eeef0aae2127407b7469` | 369 commits, 97679cda included | build and all 78 runs, merged with master at 4c36a7cf | passed |
+| `8a15da9542d6a07ea747ff4962ab9b18e97ab063..5973128dadcac470ae789a3fcfb2957ae63d98b9` | 323 commits | all 91 runs, merged with 7c40afd162 | passed |

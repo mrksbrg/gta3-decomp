@@ -94,6 +94,18 @@ CShotInfo::Shutdown()
 	debug("CShotInfo shut down\n");
 }
 
+static bool
+CanCatchFire(CPed *nearPed, CShotInfo &shot, float radius)
+{
+	return nearPed->IsPedInControl() && (nearPed->GetPosition() - shot.m_startPos).MagnitudeSqr() < radius && !nearPed->bFireProof;
+}
+
+static bool
+IsSourcePedGone(CShotInfo &shot)
+{
+	return shot.m_sourceEntity && shot.m_sourceEntity->IsPed() && !((CPed*)shot.m_sourceEntity)->IsPointerValid();
+}
+
 void
 CShotInfo::Update()
 {
@@ -103,7 +115,7 @@ CShotInfo::Update()
 #endif
 	for (int slot = 0; slot < ARRAY_SIZE(gaShotInfo); slot++) {
 		CShotInfo &shot = gaShotInfo[slot];
-		if (shot.m_sourceEntity && shot.m_sourceEntity->IsPed() && !((CPed*)shot.m_sourceEntity)->IsPointerValid())
+		if (IsSourcePedGone(shot))
 			shot.m_sourceEntity = nil;
 
 		if (!shot.m_inUse)
@@ -132,7 +144,7 @@ CShotInfo::Update()
 			for (int i = 0; i < ped->m_numNearPeds; ++i) {
 				CPed *nearPed = ped->m_nearPeds[i];
 				if (nearPed->IsPointerValid()) {
-					if (nearPed->IsPedInControl() && (nearPed->GetPosition() - shot.m_startPos).MagnitudeSqr() < radius && !nearPed->bFireProof) {
+					if (CanCatchFire(nearPed, shot, radius)) {
 
 						if (!nearPed->IsPlayer()) {
 							nearPed->SetFindPathAndFlee(shot.m_sourceEntity, 10000);

@@ -1,0 +1,4 @@
+# several computers add lines to these at the same time: keep the lines of both sides
+*-results.md merge=union
+replay-log/*.csv merge=union
+splits.csv merge=union

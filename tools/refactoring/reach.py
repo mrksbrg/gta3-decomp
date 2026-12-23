@@ -41,7 +41,8 @@ LOGIC = re.compile(r"\b(if|for|while|do|switch|return|new|delete|virtual)\b")
 JUMPS = re.compile(r"[{}?]|&&|\|\||\b(if|else|for|while|do|switch|case|default|goto|return|break|continue)\b")
 RANDOM = re.compile(r"\b(GetRandom\w*|myrand|rand)\s*\(")
 
-Line = collections.namedtuple("Line", "file line function runs why text")
+Line = collections.namedtuple("Line", "file line function runs why text at every")
+Line.__new__.__defaults__ = (None, frozenset())  # at: line in SOURCE; every: runs that execute each part of it
 
 
 def save(regions):
@@ -97,32 +98,34 @@ def look(rel, before, after, source, entries, regions, mapped=None):
     """[Line] for the changed lines of one file."""
     mapped = tested.mapping(source, before) if mapped is None else mapped
     rows = source.replace("\r\n", "\n").split("\n")
-    out, changed = [], changed_in_functions(before, after)
+    out, changed, header = [], changed_in_functions(before, after), None
     if any(n not in mapped for n, _, _ in changed):
         mapped = {**in_place(source, before), **mapped}
     for n, f, text in changed:
-        at, runs, why = mapped.get(n), None, ""
+        at, runs, why, every = mapped.get(n), None, "", set()
         if at is None:
-            out.append(Line(rel, n, f.name, set(), "changed by an earlier step", text))
+            out.append(Line(rel, n, f.name, set(), "changed by an earlier step", text, None))
             continue
         row = cppscan.blank(rows[at - 1], True)
-        first = len(row) - len(row.lstrip()) + 1
+        first = re.match(r"[\s}]*(else\b\s*)?", row).end() + 1  # "} else if(b)": b's region, not the end of the one before
         last = max(first, len(row.rstrip().rstrip("{").rstrip()))
         for k, e in entries.items():
             if k not in regions:
                 continue
             start = regions[k][0][0]
             if int(k.split("@")[1]) == start[0] and f.name == k.split("@")[0]:
-                header = splits.functions(source)
-                if any(h.name == f.name and h.start <= at <= start[0] for h in header):
+                header = splits.functions(source) if header is None else header
+                if any(h.name == f.name and h.start <= at <= start[0] <= h.end for h in header):  # of this overload
                     runs = runs_at(e, regions[k], start[0], start[1])  # the header: entered at all?
                     break
             a, b = (runs_at(e, regions[k], at, c) for c in (first, last))
             if a is not None and b is not None:
                 runs = a & b
+                parts = [runs_at(e, regions[k], at, r[1]) for r in regions[k][0] if r[0] == at]
+                every = runs.intersection(*[p for p in parts if p is not None])  # what is behind || on the line, too
                 break
         why = "" if runs else "no run executes it" if runs is not None else "not in this build"
-        out.append(Line(rel, n, f.name, runs or set(), why, text))
+        out.append(Line(rel, n, f.name, runs or set(), why, text, at, frozenset(every)))
     return out
 
 

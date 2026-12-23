@@ -1,0 +1,13 @@
+new_file,original,before
+src/peds/PedCarDoor.cpp,src/peds/PedAI.cpp,a9dcb62fba
+src/peds/PedCarJack.cpp,src/peds/PedAI.cpp,a9dcb62fba
+src/peds/PedEnterCar.cpp,src/peds/PedAI.cpp,a9dcb62fba
+src/peds/PedExitCar.cpp,src/peds/PedAI.cpp,a9dcb62fba
+src/peds/PedObjective.cpp,src/peds/PedAI.cpp,a9dcb62fba
+src/peds/PedTrain.cpp,src/peds/PedAI.cpp,a9dcb62fba
+src/vehicles/CarDamage.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
+src/vehicles/CarDoors.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
+src/vehicles/CarInput.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
+src/vehicles/CarPhysics.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
+src/vehicles/CarRender.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7
+src/vehicles/CarUpdate.cpp,src/vehicles/Automobile.cpp,4b3b1fedf7

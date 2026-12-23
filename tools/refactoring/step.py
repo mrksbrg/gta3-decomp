@@ -20,12 +20,13 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   5. build    it compiles, with no warning that was not there before
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
 
-A function that is not in ready-functions.csv has no test that protects it, and neither have
-changed lines whose mutants all survived. Such a step passes only if the compiled code stays
-exactly the same (identical.py), which takes the place of checks 4 and 6 and is found out by
-itself. A computer without the campaign's Windows compiler
-commits such a step as "Evidence: identical code, pending"; a Windows computer checks it
-before the merge. --identical asks for this evidence on a ready function too, as an extra.
+A function that is not in ready-functions.csv has no test that is known to protect it, and
+neither have changed lines whose mutants all survived. Such a step passes if the compiled code
+stays exactly the same (identical.py), which takes the place of checks 4 and 6. Otherwise it
+passes if runs execute every changed and added line (replayed.py), and is then replayed as a
+sensitive step. Both are found out by itself. A computer without the campaign's Windows compiler
+commits a step that has only the first kind of evidence as "Evidence: identical code, pending";
+a Windows computer checks it before the merge. --identical asks for this evidence on a ready function too, as an extra.
 
 With --commit, a step that passes is committed with its measurements as trailers. On a
 computer that does not replay (machine.REPLAYS_HERE), or with --defer-replay, the commit says
@@ -46,14 +47,17 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import copies  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
+import callcheck  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
+import replayed  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
@@ -119,6 +123,19 @@ def unprotected_lines(recipe, function, files):
     return [] if recipe == "S" else [(files[0], function, "no killed mutants on the changed lines")]
 
 
+def splits_untested(files):
+    """Why a split needs more than the replay, or None."""
+    scores = ready.file_scores(ready.measure())
+    for f in files:
+        if f.endswith((".cpp", ".c")) and guard.git("cat-file", "-e", "HEAD:" + f) is not None:
+            score = scores.get(splits.root(f))
+            if score is None:
+                return "%s has no mutation score" % f
+            if score < ready.FILE_BAR:
+                return "the replay notices only %.1f%% of the tested faults in %s" % (100 * score, f)
+    return None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--recipe", required=True)
@@ -168,12 +185,36 @@ def main():
         sensitive = "recipe " + a.recipe
 
     low = ready.blocked(files)
+    # a file whose tests say little or nothing: the compiler has to confirm that its split is one
+    log = None  # only the comparison of compiled code writes one
+    untested = a.recipe == "S" and splits_untested(files)
+    if untested:
+        say("tests", untested + ", so every function has to compile to the same code after the split")
+        low = []
     unready = [] if a.recipe == "S" else ready.unready(files)
-    if unready and a.recipe in REPLAYED:
+    if a.recipe == "A":  # a caller may do with a test of its changed calls
+        reasons = {u: callcheck.allowed(a.function, u[0], u[1], found) for u in unready if u[1] != a.function}
+        for u in [u for u, why in reasons.items() if why is None]:
+            say("calls", "ok, %s: every fault in its changed calls was noticed" % u[1])
+        unready = [u[:2] + (u[2] + "; " + reasons[u] if reasons.get(u) else u[2],) for u in unready if reasons.get(u, "") is not None]
+    lines_ok, unread = None, []  # does "replayed lines" hold? Looked up once, when needed
+
+    def by_lines():
+        nonlocal lines_ok, unread, found
+        if lines_ok is None and replayed.SWITCH and a.recipe != "S":
+            unread, gone, new = replayed.check(files)
+            lines_ok = not unread and bool(gone + new)
+            if lines_ok:
+                found = gone + new
+        return bool(lines_ok)
+
+    if unready and a.recipe in REPLAYED and not by_lines():
         say("tests", "FAIL: " + "; ".join("%s: %s" % u[1:] for u in unready[:5]))
+        print("\n".join("  " + u for u in unread[:10]))
         return 1
-    if unready:  # only identical code allows this step
-        say("tests", "%s: %s, so the compiled code has to stay identical" % (", ".join(u[1] for u in unready[:3]), unready[0][2]))
+    if unready:
+        say("tests", "%s: %s, so %s" % (", ".join(u[1] for u in unready[:3]), unready[0][2], "the compiled code has to stay identical, or runs execute every line"
+                                        if replayed.SWITCH else "the compiled code has to stay identical"))
     elif low:
         say("tests", "FAIL: the replay notices only %.1f%% of the tested faults in %s, the bar is %.0f%%"
             % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
@@ -216,8 +257,8 @@ def main():
     say("mutants", "%s, %d of %d killed on the changed lines" % (verdict, killed, killed + survived))
     if verdict == "FAIL" and not unready:
         print("\n".join("  %s:%d" % r[:2] for r in rows))
-        unready = [] if a.recipe in REPLAYED else unprotected_lines(a.recipe, a.function, files)
-        print("no fault was noticed here" + (", so the compiled code has to stay identical" if unready
+        unready = [] if a.recipe in REPLAYED and not by_lines() else unprotected_lines(a.recipe, a.function, files)
+        print("no fault was noticed here" + (", so this needs identical code, or runs that execute every line" if unready
                                              else ": leave this code alone"))
         if not unready:
             return 1
@@ -236,10 +277,18 @@ def main():
         return 1
 
     evidence = ""
-    if (unready or a.identical) and not machine.WINDOWS:
+    if unready and a.recipe in REPLAYED:
+        pass  # these recipes change the compiled code
+    elif unready and not machine.WINDOWS and by_lines() and not random:
+        pass  # a replay can show it, no other computer has to compare the compiled code
+    elif random and unready and not machine.WINDOWS:
+        say("same", "FAIL: only a Windows computer sees whether the order of the random numbers stays the same, "
+                    "and later steps would build on this one: revert")
+        return 1
+    elif (unready or untested or a.identical) and not machine.WINDOWS:
         evidence = identical.PENDING
         say("same", "pending: a Windows computer compares the compiled code later")
-    elif unready or a.identical:
+    elif unready or untested or a.identical:
         try:
             cc = identical.Compiler()
             reason, detail = "", identical.check(cc, files)
@@ -251,10 +300,38 @@ def main():
         identical.prune()
         log = identical.log(cc, "", a.recipe, a.function, files, reason)
         say("same", "NOT PROVEN IDENTICAL: " + reason if reason else "identical code, " + detail)
-        if reason and unready:
+        if reason and untested:
+            print("nothing else protects this split: keep the functions together, or test the file first")
+            return 1
+        if reason and unready and (random or not by_lines()):
+            if replayed.SWITCH:
+                print("\n".join(["not executed, or not known to be:"] + ["  " + u for u in unread[:10]]) if unread else
+                      "two random-number calls in one expression: their order is not checked by one replay")
             print("no test protects this function: revert, or try the step another way")
             return 1
-        evidence = "" if reason else identical.trailer(cc)
+        evidence = "" if reason else identical.trailer(cc, a.recipe == "S")
+        if evidence and identical.COPIED in detail:
+            evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
+
+    if evidence in ("", identical.PENDING):  # the compiled code does not show that it is harmless
+        gone = copies.in_files(files)
+        if gone:
+            say("copies", "FAIL: a new function changes its own copy of a variable")
+            print("\n".join("  " + copies.say(*g) for g in gone) + "\n  pass a reference (int &n), or return the new value")
+            return 1
+
+    if unready and not evidence:  # it rests on the runs that execute every line
+        if random:
+            print("two random-number calls in one expression: this kind of evidence does not cover it")
+            return 1
+        changed = len([l for l in found if l.runs])
+        evidence = "%s, %d changed or added lines, all executed by some of %d runs" % (replayed.EVIDENCE, changed, len(set().union(*[l.runs for l in found])))
+        few = replayed.few_noticed(files, {l.function for l in found})
+        sensitive = "replayed lines" + (", " + few if few else "")
+        if few:
+            say("lines", "WARNING: %s. Look at this step twice." % few)
+        say("lines", "ok, " + evidence.split(": ", 1)[1])
+        unready = []
 
     if unready:
         replay, v = "with the batch, identical code", "IDENTICAL"
@@ -288,7 +365,7 @@ def main():
         what = "split %s off" % ", ".join(sorted(splits.PENDING)) if a.recipe == "S" else "simplify " + a.function
         extra = [splits.save()] if a.recipe == "S" else []
         if evidence and evidence != identical.PENDING:
-            extra.append(log)
+            extra += [log] if log else []
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
                 "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,

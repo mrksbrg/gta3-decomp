@@ -391,6 +391,33 @@ def baselines(args, out, plan, cover, runs_desc, lo, hi, exe):
     return base_dir, base_time
 
 
+PAUSE = os.path.join(REPO, "build", "mutation", "PAUSE")  # one for all lists of this copy
+PAUSE_AT_MOST = 3600
+
+
+def pause_wanted(now=None):
+    """Someone needs a quiet computer (night.py --pause). A forgotten file must not end the run,
+    so it counts for an hour after it was written."""
+    try:
+        return (now or time.time()) - os.path.getmtime(PAUSE) < PAUSE_AT_MOST
+    except OSError:
+        return False
+
+
+def wait_while_paused(tag, step=2):
+    """Between two mutants. The file PAUSED<tag> says that this lane is quiet."""
+    if not pause_wanted():
+        return 0
+    start, mine = time.time(), "%sD%s" % (PAUSE, tag)
+    open(mine, "w").close()
+    print("lane%s: paused" % tag, flush=True)
+    while pause_wanted():
+        time.sleep(step)
+    os.remove(mine)
+    print("lane%s: goes on after %.0fs" % (tag, time.time() - start), flush=True)
+    return time.time() - start
+
+
 def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time, tree, tag):
     """Runs the plan in one source tree. tag names its exe, files and folders."""
     pending = os.path.join(out, "pending%s.json" % tag)
@@ -422,11 +449,17 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
             return 3
         print("lane%s: clean build reproduces baseline s%d seed %d" % (tag, k, seed))
 
+    if os.path.exists("%sD%s" % (PAUSE, tag)):
+        os.remove("%sD%s" % (PAUSE, tag))  # left by a run that was stopped while it paused
     start = time.time()
     held = []  # results of games that wrote no trace: written once a later game runs normally
     todo = [m for m in plan if m["id"] not in done]
     print("%s%d mutants to run" % ("lane%s: " % tag if tag else "", len(todo)))
     for i, m in enumerate(todo, 1):
+        start += wait_while_paused(tag)
+        if args.until and time.time() > args.until:
+            print("the end that was asked for")
+            break
         if args.hours and time.time() - start > args.hours * 3600:
             print("time budget reached")
             break
@@ -521,6 +554,7 @@ def main():
     p.add_argument("--only-ids", help="a file with one mutant id per line: run only these")
     p.add_argument("--run-offset", type=int, default=0,
                    help="skip the first N covering runs of each mutant (with --only-survivors-of: the ones already tried)")
+    p.add_argument("--until", type=float, default=0, help="stop at this time (seconds since 1970, 0 = no limit)")
     p.add_argument("--hours", type=float, default=0, help="stop after this many hours (0 = no limit)")
     args = p.parse_args()
     out = os.path.abspath(args.out)

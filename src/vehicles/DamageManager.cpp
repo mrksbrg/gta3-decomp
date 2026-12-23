@@ -49,6 +49,22 @@ CDamageManager::FuckCarCompletely(void)
 	SetEngineStatus(250);
 }
 
+static bool
+IsNextToEngine(tComponent component)
+{
+	return component == COMPONENT_PANEL_FRONT_LEFT ||
+		component == COMPONENT_PANEL_FRONT_RIGHT ||
+		component == COMPONENT_PANEL_WINDSCREEN;
+}
+
+static void
+DamageEngineBehindPanel(CDamageManager *manager, tComponent component, float damage)
+{
+	if(damage > 220.0f &&
+	   IsNextToEngine(component))
+		manager->ProgressEngineDamage();
+}
+
 bool
 CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 {
@@ -76,11 +92,7 @@ CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 			SetLightStatus((eLights)subComp, 1);
 			// fall through
 		case COMPGROUP_BUMPER:
-			if(damage > 220.0f &&
-			   (component == COMPONENT_PANEL_FRONT_LEFT ||
-			    component == COMPONENT_PANEL_FRONT_RIGHT ||
-			    component == COMPONENT_PANEL_WINDSCREEN))
-				ProgressEngineDamage();
+			DamageEngineBehindPanel(this, component, damage);
 			ProgressPanelDamage(subComp);
 			break;
 		default: break;
@@ -88,6 +100,17 @@ CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 		return true;
 	}
 	return false;
+}
+
+static void
+SetDoorGroup(tComponent component, tComponentGroup *componentGroup)
+{
+	if(component == COMPONENT_DOOR_BONNET)
+		*componentGroup = COMPGROUP_BONNET;
+	else if(component == COMPONENT_DOOR_BOOT)
+		*componentGroup = COMPGROUP_BOOT;
+	else
+		*componentGroup = COMPGROUP_DOOR;
 }
 
 bool
@@ -104,12 +127,7 @@ CDamageManager::GetComponentGroup(tComponent component, tComponentGroup *compone
 		*subComp = component - COMPONENT_PANEL_FRONT_LEFT;
 		return true;
 	}else if(component >= COMPONENT_DOOR_BONNET){
-		if(component == COMPONENT_DOOR_BONNET)
-			*componentGroup = COMPGROUP_BONNET;
-		else if(component == COMPONENT_DOOR_BOOT)
-			*componentGroup = COMPGROUP_BOOT;
-		else
-			*componentGroup = COMPGROUP_DOOR;
+		SetDoorGroup(component, componentGroup);
 		*subComp = component - COMPONENT_DOOR_BONNET;
 		return true;
 	}else if(component >= COMPONENT_WHEEL_FRONT_LEFT){

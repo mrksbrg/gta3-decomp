@@ -55,6 +55,40 @@ cTransmission::CalculateGearForSimpleCar(float speed, uint8 &gear)
 	}
 }
 
+static float
+GetBoost(uint8 flags, uint8 gear)
+{
+	float accelMul;
+
+	if(flags & HANDLING_2G_BOOST){
+		if(gear == 1)
+			accelMul = (flags & HANDLING_1G_BOOST) ? 3.0f : 2.0f;
+		else if(gear == 2)
+			accelMul = 1.3f;
+		else
+			accelMul = 1.0f;
+	}else if(flags & HANDLING_1G_BOOST && gear == 1){
+		accelMul = 3.0f;
+	}else
+		accelMul = 1.0f;
+	return accelMul;
+}
+
+static float
+GetCheatFactor(bool cheat)
+{
+	if(cheat)
+		return 1.2f;
+	else
+		return 1.0f;
+}
+
+static bool
+CanShiftUp(uint8 gear, float gasPedal)
+{
+	return gear != 0 || gasPedal > 0.0f;
+}
+
 float
 cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, float &time, const float &velocity, bool cheat)
 {
@@ -78,7 +112,7 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 
 	pGearRatio = &Gears[gear];
 	if(fVelocity > pGearRatio->fShiftUpVelocity){
-		if(gear != 0 || gasPedal > 0.0f){
+		if(CanShiftUp(gear, gasPedal)){
 			gear++;
 			time = 0.0f;
 			return CalculateDriveAcceleration(gasPedal, gear, time, fVelocity, false);
@@ -110,23 +144,10 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 			float f = 1.0f - (gear-1)/(nNumberOfGears-1);
 			speedMul = 3.0f*sq(f) + 1.0f;
 			// This is pretty ugly, could be written more clearly
-			if(Flags & HANDLING_2G_BOOST){
-				if(gear == 1)
-					accelMul = (Flags & HANDLING_1G_BOOST) ? 3.0f : 2.0f;
-				else if(gear == 2)
-					accelMul = 1.3f;
-				else
-					accelMul = 1.0f;
-			}else if(Flags & HANDLING_1G_BOOST && gear == 1){
-				accelMul = 3.0f;
-			}else
-				accelMul = 1.0f;
+			accelMul = GetBoost(Flags, gear);
 		}
 
-		if(cheat)
-			fCheat = 1.2f;
-		else
-			fCheat = 1.0f;
+		fCheat = GetCheatFactor(cheat);
 		float targetVelocity = Gears[gear].fMaxVelocity*speedMul*fCheat;
 		float accel = (targetVelocity - fVelocity) * (fEngineAcceleration*accelMul) / Abs(targetVelocity);
 		if(Abs(fVelocity) < Abs(Gears[gear].fMaxVelocity*fCheat))

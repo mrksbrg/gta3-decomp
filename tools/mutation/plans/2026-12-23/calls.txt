@@ -1,0 +1,8 @@
+src/renderer/Clouds.cpp
+src/renderer/Coronas.cpp
+src/renderer/Particle.cpp
+src/renderer/PointLights.cpp
+src/control/Script2.cpp
+src/core/FileLoader.cpp
+src/vehicles/Automobile.cpp
+src/vehicles/Transmission.cpp

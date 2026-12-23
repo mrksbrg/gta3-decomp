@@ -1,0 +1,74 @@
+date,commit,recipe,function,files,result,compiler,flags,reason
+2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
+2026-12-23,,E,CCutsceneHead::PlayAnimation,src/objects/CutsceneHead.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::SetExitTrain,src/peds/PedTrain.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedTrain.cpp: CEntity::GetClump is gone; CPed::SetExitTrain differs
+2026-12-23,,P,CDamageManager::ApplyDamage,src/vehicles/DamageManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CDamageManager::GetComponentGroup,src/vehicles/DamageManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/DamageManager.cpp: CDamageManager::GetComponentGroup differs
+2026-12-23,,E,CDamageManager::ApplyDamage,src/vehicles/DamageManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/DamageManager.cpp: CDamageManager::ApplyDamage differs
+2026-12-23,,E,cTransmission::CalculateDriveAcceleration,src/vehicles/Transmission.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cTransmission::CalculateDriveAcceleration,src/vehicles/Transmission.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cTransmission::CalculateDriveAcceleration,src/vehicles/Transmission.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,D,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: InitCutsceneObjects is new; CTempColModels::Initialise differs
+2026-12-23,,E,CWeaponInfo::LoadWeaponData,src/weapons/WeaponInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInfo.cpp: CWeaponInfo::LoadWeaponData differs; CWeaponInfo::LoadWeaponData is gone
+2026-12-23,,D,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::DoInternalProcessing differs; CGeneral::GetRandomNumberInRange is gone; SetAlarmAndLock is new; __real@42c80000 is new
+2026-12-23,,D,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::DoInternalProcessing differs
+2026-12-23,,P,CCarGenerator::Process,src/vehicles/CarGen.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarGen.cpp: CCarGenerator::Process differs
+2026-12-23,,P,CPed::GetNearestDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs
+2026-12-23,,P,CPed::GetNearestDoor,src/peds/PedCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::SetEnterCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::SetEnterCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::SetEnterCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::UpdateFromLeader,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::UpdateFromLeader,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::UpdateFromLeader,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::ReactToPointGun is gone; CPed::ReactToPointGun differs
+2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::ReactToPointGun differs
+2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,G,CPed::SetExitTrain,src/peds/PedTrain.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CDamageManager::GetComponentGroup,src/vehicles/DamageManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CDamageManager::ApplyDamage,src/vehicles/DamageManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cBuoyancy::PreCalcSetup,src/vehicles/Floater.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cBuoyancy::PreCalcSetup,src/vehicles/Floater.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/ColModel.cpp: None differs
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/ColModel.cpp: None differs
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CObject::ObjectDamage,src/objects/Object.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/Object.cpp: CObject::ObjectDamage differs
+2026-12-23,,P,CObject::Render,src/objects/Object.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CEntity::Add,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::Add differs
+2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs
+2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs
+2026-12-23,,P,CEntity::PreRender,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,ReactToBeingDraggedOut,src/peds/PedCarJack.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCarJack.cpp:444 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef VC_PED_PORTS"
+2026-12-23,,E,StandUpToCarJacker,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,PlayDraggedOutAnim,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::ServiceCollisions differs; cAudioManager::ServiceCollisions is gone
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::ReportCollision,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::SetUpOneShotCollisionSound,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs
+2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CProjectileInfo::Update,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CProjectileInfo::Update,src/weapons/ProjectileInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ProjectileInfo.cpp: CProjectileInfo::Update differs
+2026-12-23,,P,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarDoors.cpp: CAutomobile::ProcessAutoBusDoors differs
+2026-12-23,,D,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarRender.cpp: CAutomobile::Render differs; CAutomobile::Render is new
+2026-12-23,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarRender.cpp: CAutomobile::Render differs; CAutomobile::Render is new
+2026-12-23,,D,CPed::SetAnimOffsetForEnterOrExitVehicle,src/peds/PedCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::SetEnterCar_AllClear,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPed::RemoveInCarAnims,src/peds/PedExitCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedExitCar.cpp: RemoveAnim is new; CPed::RemoveInCarAnims differs
+2026-12-23,,E,CPed::SetEnterCar_AllClear,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,

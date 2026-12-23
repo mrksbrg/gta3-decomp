@@ -1,5 +1,29 @@
 # Results of the checks of lane lap2
 
+## Rounds, newest first
+
+- 2026-12-23 21:35 PASSED: campaign/lap2-02 at c9d081a66fb05ce879b0158d74f092a7ae6a3426, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
+- 2026-12-23 20:56 PASSED: campaign/lap2-02 at f46e98abed519cf1d3c6c52dff050618e0a23ec4, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 91 of 91
+- 2026-12-23 19:53 PASSED: campaign/lap2-02 at e048a2887a51a8ca06a0fea928e50e1f07486591, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
+- 2026-12-23 19:48 PASSED: campaign/lap2-02 at 4cebad262ac9e73505c43a5d02c9cbad7f0ccf95, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
+- 2026-12-23 19:18 PASSED: campaign/lap2-02 at 8835c8a69d91d7cef84202e0d119935441ddb53a, merged with master 48df617ff22229f9df8b1474925865ed1607bdec, 78 of 78
+
+**Splits of files without a mutation score, or with one below 50%, are possible now** (2026-12-23).
+Merge `origin/campaign/win-01`; `step.py --recipe S` then compares the compiled code by itself and
+commits. Every function and variable of the original must be there exactly once in the resulting
+files, with the same code and initial value. Both sides are compiled **without optimisation**, so a
+function may be in another file than its callers. It also accepts: a repeated `#define` with exactly
+the text it has in the original; an `extern` line with the type of the definition; a small `static`
+helper in two files, if it keeps no data. It refuses a moved global with a constructor that uses
+other globals, or that other files use before main. The step is still "Replay: pending, sensitive".
+
+**New evidence "replayed lines"** (2026-12-23): where runs execute every line a step changes or adds,
+the compiled code need not stay identical. Merge `origin/campaign/win-01`; `step.py` then finds it out
+by itself and commits as "Replay: pending, sensitive (replayed lines)". Push those commits soon.
+`python tools/refactoring/replayed.py` lists the lines that are not executed. A file under 50% is no
+longer closed by that. PLAYBOOK.md, *Replayed lines*, has the rule and its limit.
+`identical.py` no longer refuses a header or file for its lambdas or file paths (`CarGen.h`, `re3.cpp`).
+
 Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
 
 | Commit or range | What | Checked by | Result |
@@ -8,3 +32,13 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `c861c75446e7aedd0ad95a0dda5f4fb8f1ef803a` | split of PedAI.cpp | pure move | passed |
 | `644e8a3d68a7278bf44f979ec4ef73aa00b2629e` | split of Automobile.cpp | pure move | passed |
 | `adcdf70934fba9d87b45b5950f2ef192806e0c55..257f80fb6640fecef7c109dc3f264049893527f3` | the 42 steps that rest on it | identical code | passed |
+| `adcdf70934fba9d87b45b5950f2ef192806e0c55..257f80fb6640fecef7c109dc3f264049893527f3` | 194 commits | all 78 runs, merged with the shared branch only | passed |
+| `2211bcb860923b7622fd5adbfb0c9f3b77a5cf77` | the front wings of CAutomobile::VehicleDamage (recipe M) | build and all 78 runs, on its own, merged with 542a3705 and 50882a6a | passed |
+| `542a3705bce45c02a59e8a4ff4ca6fa3f0da77b4..6ff0616ec11ff4c6f381106c64f6ce46f5971079` | 184 commits | build and all 78 runs, merged with 542a3705 and 50882a6a | passed |
+| `257f80fb6640fecef7c109dc3f264049893527f3..6ff0616ec11ff4c6f381106c64f6ce46f5971079` | 122 of the 126 steps that rest on it | identical code (MSVC 19.44.35215) | passed |
+| `bcf7d10df947e0a812d235751cad99293c08ae3f^..9f77a7012892eb17d9920c8bc20045fcac0e3b54` | the four steps in CCrane::Update | identical code (MSVC 19.44.35215) | passed: identical for the four together; one by one the order of additions in an unchanged line (x*x + y*y or y*y + x*x) goes back and forth |
+| `0fa2ff1e1e35fee1dfc8f6cfc323c20d8073cc0b..8835c8a69d91d7cef84202e0d119935441ddb53a` | 199 commits | all 78 runs, merged with df99d89b9e | passed |
+| `c0761f5546c6c6e2206903ef2f505bfcad49765f..4cebad262ac9e73505c43a5d02c9cbad7f0ccf95` | 67 commits | all 78 runs, merged with a5239741b2 | passed |
+| `c0761f5546c6c6e2206903ef2f505bfcad49765f..e048a2887a51a8ca06a0fea928e50e1f07486591` | 92 commits | all 78 runs, merged with 3a2e6e0eaf | passed |
+| `e459ead7656f8a315690bb3c600596d120447c55..f46e98abed519cf1d3c6c52dff050618e0a23ec4` | 115 commits | all 91 runs, merged with the shared branch only | passed |
+| `ce46a3215fae3f66f3239e5dbbec140fce49cff6..c9d081a66fb05ce879b0158d74f092a7ae6a3426` | 224 commits | all 91 runs, merged with 3f8c912752; s21_seed3 differed once: diverged at frame 1832; again 0 of 20, base 0 of 20 | passed |
