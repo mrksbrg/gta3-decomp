@@ -1515,6 +1515,13 @@ HasNoGrip(CAutomobile *automobile, bool8 lostTraction)
 	return automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction;
 }
 
+static bool
+HasLostFrontAndRearGrip(CAutomobile *automobile)
+{
+	return (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] != WHEEL_STATE_NORMAL) &&
+	       (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL);
+}
+
 static bool8
 HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 {
@@ -1533,8 +1540,7 @@ HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 			lostTraction = TRUE;
 		break;
 	case 'F':
-		if ((automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] != WHEEL_STATE_NORMAL) &&
-		    (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL))
+		if (HasLostFrontAndRearGrip(automobile))
 			lostTraction = TRUE;
 		break;
 	case 'R':
