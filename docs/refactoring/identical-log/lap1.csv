@@ -57,3 +57,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CFireManager::StartScriptFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CFireManager::StartScriptFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CFireManager::StartFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CFireManager::StartFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,

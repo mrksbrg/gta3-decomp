@@ -214,6 +214,24 @@ CanCatchFire(CEntity *entityOnFire)
 	return true;
 }
 
+static void
+ReactToFire(CPed *ped, CEntity *entityOnFire, CEntity *fleeFrom)
+{
+	if (ped != FindPlayerPed()) {
+		if (fleeFrom) {
+			ped->SetFlee(fleeFrom, 10000);
+		} else {
+			CVector2D pos = entityOnFire->GetPosition();
+			ped->SetFlee(pos, 10000);
+			ped->m_fleeFrom = nil;
+		}
+		ped->bDrawLast = false;
+		ped->SetMoveState(PEDMOVE_SPRINT);
+		ped->SetMoveAnim();
+		ped->SetPedState(PED_ON_FIRE);
+	}
+}
+
 CFire *
 CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
 {
@@ -227,19 +245,7 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 	if (fire) {
 		if (entityOnFire->IsPed()) {
 			ped->m_pFire = fire;
-			if (ped != FindPlayerPed()) {
-				if (fleeFrom) {
-					ped->SetFlee(fleeFrom, 10000);
-				} else {
-					CVector2D pos = entityOnFire->GetPosition();
-					ped->SetFlee(pos, 10000);
-					ped->m_fleeFrom = nil;
-				}
-				ped->bDrawLast = false;
-				ped->SetMoveState(PEDMOVE_SPRINT);
-				ped->SetMoveAnim();
-				ped->SetPedState(PED_ON_FIRE);
-			}
+			ReactToFire(ped, entityOnFire, fleeFrom);
 			if (fleeFrom) {
 				if (ped->m_nPedType == PEDTYPE_COP) {
 					CEventList::RegisterEvent(EVENT_COP_SET_ON_FIRE, EVENT_ENTITY_PED,
