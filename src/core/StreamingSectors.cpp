@@ -507,6 +507,13 @@ CStreaming::DeleteRwObjectsInOverlapSectorList(CPtrList &list, int32 x, int32 y)
 	}
 }
 
+static bool
+CanDeleteObject(CEntity *e)
+{
+	return !e->bStreamingDontDelete && !e->bImBeingRendered &&
+		e->m_rwObject && CStreaming::ms_aInfoForModel[e->GetModelIndex()].m_next;
+}
+
 bool
 CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
 {
@@ -515,8 +522,7 @@ CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(!e->bStreamingDontDelete && !e->bImBeingRendered &&
-		   e->m_rwObject && ms_aInfoForModel[e->GetModelIndex()].m_next){
+		if(CanDeleteObject(e)){
 			e->DeleteRwObject();
 			if (CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() == 0) {
 				RemoveModel(e->GetModelIndex());
