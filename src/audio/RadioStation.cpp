@@ -75,6 +75,21 @@ CountStationsForward(const int curRadio, int8 &pRetune, int8 gStreamedSound)
 	}
 }
 
+static void
+SetStationNameStyle()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_HEADING);
+	CFont::SetCentreOn();
+	// Reminder: Game doesn't have "scaling" at all, it just stretches, and it's team's decision here to not let centered text occupy all the screen.
+	//				Disable ASPECT_RATIO_SCALE and it'll go back to default behaviour; stretching.
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -190,16 +205,7 @@ cMusicManager::DisplayRadioStationName()
 #endif
 		}
 
-		CFont::SetJustifyOff();
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetPropOn();
-		CFont::SetFontStyle(FONT_HEADING);
-		CFont::SetCentreOn();
-		// Reminder: Game doesn't have "scaling" at all, it just stretches, and it's team's decision here to not let centered text occupy all the screen.
-		//				Disable ASPECT_RATIO_SCALE and it'll go back to default behaviour; stretching.
-		CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
+		SetStationNameStyle();
 #ifdef FIX_BUGS
 		CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y(2.0f), pCurrentStation);
 #else
