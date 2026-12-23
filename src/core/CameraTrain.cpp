@@ -33,6 +33,19 @@
 #include "MemoryCard.h"
 #include "Camera.h"
 
+static void
+ClearTrainCamNodes(CCamera *camera)
+{
+	int i;
+	for(i = 0; i < MAX_NUM_OF_NODES; i++){
+		camera->m_arrTrainCamNode[i].m_cvecPointToLookAt = CVector(0.0f, 0.0f, 0.0f);
+		camera->m_arrTrainCamNode[i].m_cvecMinPointInRange = CVector(0.0f, 0.0f, 0.0f);
+		camera->m_arrTrainCamNode[i].m_cvecMaxPointInRange = CVector(0.0f, 0.0f, 0.0f);
+		camera->m_arrTrainCamNode[i].m_fDesiredFOV = 0.0f;
+		camera->m_arrTrainCamNode[i].m_fNearClip = 0.0f;
+	}
+}
+
 void
 CCamera::LoadTrainCamNodes(char const *name)
 {
@@ -45,7 +58,6 @@ CCamera::LoadTrainCamNodes(char const *name)
 	int field = 0;
 	int tokpos = 0;
 	char c;
-	int i;
 	ssize_t len;
 
 	strcpy(filename, name);
@@ -60,13 +72,7 @@ CCamera::LoadTrainCamNodes(char const *name)
 	buf = new uint8[20000];
 	len = CFileMgr::LoadFile(filename, buf, 20000, "r");
 
-	for(i = 0; i < MAX_NUM_OF_NODES; i++){
-		m_arrTrainCamNode[i].m_cvecPointToLookAt = CVector(0.0f, 0.0f, 0.0f);
-		m_arrTrainCamNode[i].m_cvecMinPointInRange = CVector(0.0f, 0.0f, 0.0f);
-		m_arrTrainCamNode[i].m_cvecMaxPointInRange = CVector(0.0f, 0.0f, 0.0f);
-		m_arrTrainCamNode[i].m_fDesiredFOV = 0.0f;
-		m_arrTrainCamNode[i].m_fNearClip = 0.0f;
-	}
+	ClearTrainCamNodes(this);
 
 	while(bufpos <= len){
 		c = buf[bufpos];
