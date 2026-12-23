@@ -761,26 +761,32 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 	}
 }
 
+static void
+MakePedLeaveArea(CPlayerPed *player, CPed *nearPed)
+{
+	if (nearPed->CharCreatedBy == RANDOM_CHAR && !nearPed->DyingOrDead()) {
+		if (nearPed->GetIsOnScreen()) {
+			if (nearPed->m_objective == OBJECTIVE_NONE) {
+				nearPed->SetFindPathAndFlee(player, 5000, true);
+			} else {
+				if (nearPed->EnteringCar())
+					nearPed->QuitEnteringCar();
+
+				nearPed->ClearObjective();
+			}
+		} else {
+			nearPed->FlagToDestroyWhenNextProcessed();
+		}
+	}
+}
+
 void
 CPlayerPed::KeepAreaAroundPlayerClear(void)
 {
 	BuildPedLists();
 	for (int i = 0; i < m_numNearPeds; ++i) {
 		CPed *nearPed = m_nearPeds[i];
-		if (nearPed->CharCreatedBy == RANDOM_CHAR && !nearPed->DyingOrDead()) {
-			if (nearPed->GetIsOnScreen()) {
-				if (nearPed->m_objective == OBJECTIVE_NONE) {
-					nearPed->SetFindPathAndFlee(this, 5000, true);
-				} else {
-					if (nearPed->EnteringCar())
-						nearPed->QuitEnteringCar();
-
-					nearPed->ClearObjective();
-				}
-			} else {
-				nearPed->FlagToDestroyWhenNextProcessed();
-			}
-		}
+		MakePedLeaveArea(this, nearPed);
 	}
 	CVector playerPos = (InVehicle() ? m_pMyVehicle->GetPosition() : GetPosition());
 
