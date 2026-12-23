@@ -1016,6 +1016,13 @@ CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaO
 float DefaultAcceleration = 0.045f;
 float DefaultMaxStep = 0.15f;
 
+static bool
+IsPedMovingFreely(int MoveState, bool Obscured, bool Shooting)
+{
+	return MoveState != PEDMOVE_NONE && MoveState != PEDMOVE_STILL &&
+	   !CPad::GetPad(0)->ForceCameraBehindPlayer() && !Obscured && !Shooting;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1298,8 +1305,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 
 	int MoveState = ((CPed*)CamTargetEntity)->m_nMoveState;
-	if(MoveState != PEDMOVE_NONE && MoveState != PEDMOVE_STILL &&
-	   !CPad::GetPad(0)->ForceCameraBehindPlayer() && !Obscured && !Shooting){
+	if(IsPedMovingFreely(MoveState, Obscured, Shooting)){
 		Rotating = false;
 		BetaSpeed = 0.0f;
 	}
