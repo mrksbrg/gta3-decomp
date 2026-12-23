@@ -440,8 +440,7 @@ CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &posit
 		pEntity->m_scanCode = GetCurrentScanCode();
 		float fMagnitude = FindDistance(bCheck2DOnly, pEntity, position);
 		if(pEntity->GetBoundRadius() + radius > fMagnitude && *nCollidingEntities < maxEntitiesToFind) {
-			if(aEntities) aEntities[*nCollidingEntities] = pEntity;
-			++*nCollidingEntities;
+			AddFoundEntity(aEntities, nCollidingEntities, pEntity);
 		}
 	}
 }
