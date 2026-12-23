@@ -158,13 +158,19 @@ IsPlayerInTrain(void)
 	return StandingInTrain;
 }
 
+static void
+KeepNearClipFromWall(CCam *cam)
+{
+	if(cam->m_fCloseInPedHeightOffset > 0.0f)
+		RwCameraSetNearClipPlane(Scene.camera, 0.7f);
+}
+
 static float
 TurnFromBuildingAtSide(CCam *cam, float AngleToGoTo, float LateralLeft, float LateralRight)
 {
 	if(LateralLeft == 0.0f && LateralRight != 0.0f){
 		AngleToGoTo += LateralRight;
-		if(cam->m_fCloseInPedHeightOffset > 0.0f)
-			RwCameraSetNearClipPlane(Scene.camera, 0.7f);
+		KeepNearClipFromWall(cam);
 	}else if(LateralLeft != 0.0f && LateralRight == 0.0f){
 		AngleToGoTo += LateralLeft;
 		if(cam->m_fCloseInPedHeightOffset > 0.0f)
