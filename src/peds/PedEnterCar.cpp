@@ -573,6 +573,23 @@ GetArrestedInCar(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+TakeOverBus(CPed *ped, CVehicle *veh, CPed *driver)
+{
+	driver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+	if (driver->IsPlayer()) {
+		veh->bIsHandbrakeOn = true;
+		veh->SetStatus(STATUS_PLAYER_DISABLED);
+	}
+	driver->bBusJacked = true;
+	veh->bIsBeingCarJacked = false;
+	CPed::PedSetInCarCB(nil, ped);
+	if (ShouldLeaveBusAgain(ped)) {
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+	}
+	ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 400;
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -633,18 +650,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 	CPed *driver = veh->pDriver;
 	if (ShouldRemoveDriver(ped, driver)) {
 		if (veh->bIsBus) {
-			driver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-			if (driver->IsPlayer()) {
-				veh->bIsHandbrakeOn = true;
-				veh->SetStatus(STATUS_PLAYER_DISABLED);
-			}
-			driver->bBusJacked = true;
-			veh->bIsBeingCarJacked = false;
-			PedSetInCarCB(nil, ped);
-			if (ShouldLeaveBusAgain(ped)) {
-				ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-			}
-			ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 400;
+			TakeOverBus(ped, veh, driver);
 			return;
 		}
 		if (driver != ped && ped->m_vehDoor != CAR_DOOR_LF) {
