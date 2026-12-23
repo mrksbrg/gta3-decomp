@@ -310,6 +310,14 @@ CCullZones::FindCullZoneForCoors(CVector coors)
 	return -1;
 }
 
+static bool
+IsInAttributeZone(const CVector &coors, const CAttributeZone &zone)
+{
+	return coors.x >= zone.minx && coors.x <= zone.maxx &&
+	       coors.y >= zone.miny && coors.y <= zone.maxy &&
+	       coors.z >= zone.minz && coors.z <= zone.maxz;
+}
+
 int32
 CCullZones::FindAttributesForCoors(CVector coors, int32 *wantedLevel)
 {
@@ -320,9 +328,7 @@ CCullZones::FindAttributesForCoors(CVector coors, int32 *wantedLevel)
 		*wantedLevel = 0;
 	attribs = 0;
 	for(i = 0; i < NumAttributeZones; i++)
-		if(coors.x >= aAttributeZones[i].minx && coors.x <= aAttributeZones[i].maxx &&
-		   coors.y >= aAttributeZones[i].miny && coors.y <= aAttributeZones[i].maxy &&
-		   coors.z >= aAttributeZones[i].minz && coors.z <= aAttributeZones[i].maxz){
+		if(IsInAttributeZone(coors, aAttributeZones[i])){
 			attribs |= aAttributeZones[i].attributes;
 			if(wantedLevel)
 				*wantedLevel = Max(*wantedLevel, aAttributeZones[i].wantedLevel);
