@@ -549,6 +549,15 @@ RequestLookingForward(CCam *cam, CPad *pad)
 			TheCamera.m_bCamDirectlyBehind = true;
 }
 
+static float
+ShortenDistForNearZoom(uint8 camSetArrPos, float minDistForVehType)
+{
+	if (IsNearZoomOnRoad(camSetArrPos)) {
+		minDistForVehType = minDistForVehType * 0.65f;
+	}
+	return minDistForVehType;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -645,11 +654,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		TargetCoors += 0.6f * car->GetUp() * colMaxZ;
 	}
 
-	float minDistForVehType = CARCAM_SET[camSetArrPos][4];
-
-	if (IsNearZoomOnRoad(camSetArrPos)) {
-		minDistForVehType = minDistForVehType * 0.65f;
-	}
+	float minDistForVehType = ShortenDistForNearZoom(camSetArrPos, CARCAM_SET[camSetArrPos][4]);
 
 	float nextDistance = Max(newDistance, minDistForVehType);
 
