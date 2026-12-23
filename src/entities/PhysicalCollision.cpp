@@ -227,6 +227,13 @@ IsFastPlayerCar(CPhysical *A)
 		Abs(A->m_vecMoveSpeed.y) > 0.2f;
 }
 
+static bool
+IsPedHitByVehicle(CPhysical *A, CPhysical *B, CPed *Bped)
+{
+	return B->IsPed() && A->IsVehicle() &&
+		(!Bped->IsPlayer() || B->bHasHitWall && A->m_vecMoveSpeed.MagnitudeSqr() > SQR(0.05f));
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -548,8 +555,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					}
 				}
 
-				if(B->IsPed() && A->IsVehicle() &&
-				   (!Bped->IsPlayer() || B->bHasHitWall && A->m_vecMoveSpeed.MagnitudeSqr() > SQR(0.05f)))
+				if(IsPedHitByVehicle(A, B, Bped))
 					Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
 				else if(B->GetModelIndex() == MI_TRAIN && A->IsPed() &&
 				  (!Aped->IsPlayer() || A->bHasHitWall))
