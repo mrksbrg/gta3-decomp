@@ -245,13 +245,19 @@ DecideOnTrackService(cMusicManager *manager)
 	} else manager->m_bDoTrackService = FALSE;
 }
 
+static void
+ResetTrackServiceTime(cMusicManager *manager)
+{
+	if (manager->m_bResetTimers) {
+		manager->m_bResetTimers = FALSE;
+		manager->m_nLastTrackServiceTime = manager->m_nResetTime;
+	}
+}
+
 void
 cMusicManager::Service()
 {
-	if (m_bResetTimers) {
-		m_bResetTimers = FALSE;
-		m_nLastTrackServiceTime = m_nResetTime;
-	}
+	ResetTrackServiceTime(this);
 
 	if (!m_bIsInitialised || m_bDisabled) return;
 
