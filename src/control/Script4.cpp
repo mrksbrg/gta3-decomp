@@ -64,6 +64,24 @@ SetClosestEntityVisibility(float range, int16 total, CEntity **apEntities, const
 	}
 }
 
+static void
+RequestSpecialModelForPed(CRunningScript *runningScript)
+{
+	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
+	script_assert(pPed);
+	char name[KEY_LENGTH_IN_SCRIPT];
+	CTheScripts::ReadTextLabelFromScript(&runningScript->m_nIp, name);
+	for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
+		name[i] = tolower(name[i]);
+	int mi = pPed->GetModelIndex();
+	pPed->DeleteRwObject();
+	if (pPed->IsPlayer())
+		mi = 0;
+	CStreaming::RequestSpecialModel(mi, name, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
+	runningScript->m_nIp += KEY_LENGTH_IN_SCRIPT;
+	CWorld::Remove(pPed);
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -636,19 +654,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 	case COMMAND_UNDRESS_CHAR:
 	{
 		CollectParameters(&m_nIp, 1);
-		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
-		script_assert(pPed);
-		char name[KEY_LENGTH_IN_SCRIPT];
-		CTheScripts::ReadTextLabelFromScript(&m_nIp, name);
-		for (int i = 0; i < KEY_LENGTH_IN_SCRIPT; i++)
-			name[i] = tolower(name[i]);
-		int mi = pPed->GetModelIndex();
-		pPed->DeleteRwObject();
-		if (pPed->IsPlayer())
-			mi = 0;
-		CStreaming::RequestSpecialModel(mi, name, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_SCRIPTOWNED);
-		m_nIp += KEY_LENGTH_IN_SCRIPT;
-		CWorld::Remove(pPed);
+		RequestSpecialModelForPed(this);
 		return 0;
 	}
 	case COMMAND_DRESS_CHAR:
