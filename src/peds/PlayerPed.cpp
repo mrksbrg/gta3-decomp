@@ -613,10 +613,16 @@ UpdateWeapon(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static bool
+IsNotRunning(CPlayerPed *player)
+{
+	return player->m_nMoveState != PEDMOVE_RUN && player->m_nMoveState != PEDMOVE_SPRINT;
+}
+
 static void
 RestoreEnergy(CPlayerPed *player)
 {
-	if (player->m_nMoveState != PEDMOVE_RUN && player->m_nMoveState != PEDMOVE_SPRINT)
+	if (IsNotRunning(player))
 		player->RestoreSprintEnergy(1.0f);
 	else if (player->m_nMoveState == PEDMOVE_RUN)
 		player->RestoreSprintEnergy(0.3f);
