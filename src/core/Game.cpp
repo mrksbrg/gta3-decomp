@@ -484,6 +484,18 @@ InitRadarWeaponsAndPopulation()
 	CPopulation::Initialise();
 }
 
+static void
+InitEffects()
+{
+	CCoronas::Init();
+	CShadows::Init();
+	CWeaponEffects::Init();
+	CSkidmarks::Init();
+	CAntennas::Init();
+	CGlass::Init();
+	gPhoneInfo.Initialise();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -635,13 +647,7 @@ bool CGame::Initialise(const char* datFile)
 //	CWorld::Players[0].LoadPlayerSkin();	// TODO: use a define for this
 #endif
 	CWorld::PlayerInFocus = 0;
-	CCoronas::Init();
-	CShadows::Init();
-	CWeaponEffects::Init();
-	CSkidmarks::Init();
-	CAntennas::Init();
-	CGlass::Init();
-	gPhoneInfo.Initialise();
+	InitEffects();
 #ifdef GTA_SCENE_EDIT
 	CSceneEdit::Initialise();
 #endif
