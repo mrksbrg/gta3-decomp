@@ -1037,6 +1037,15 @@ UpdateVehiclesAndEffects()
 	CGlass::Update();
 }
 
+static void
+UpdateCoronasAndShadows()
+{
+	CCoronas::DoSunAndMoon();
+	CCoronas::Update();
+	CShadows::UpdateStaticShadows();
+	CShadows::UpdatePermanentShadows();
+}
+
 void CGame::Process(void) 
 {
 	CPad::UpdatePads();
@@ -1109,10 +1118,7 @@ void CGame::Process(void)
 		if (!CReplay::IsPlayingBack())
 			CGameLogic::Update();
 		CBridge::Update();
-		CCoronas::DoSunAndMoon();
-		CCoronas::Update();
-		CShadows::UpdateStaticShadows();
-		CShadows::UpdatePermanentShadows();
+		UpdateCoronasAndShadows();
 		gPhoneInfo.Update();
 		if (!CReplay::IsPlayingBack())
 		{
