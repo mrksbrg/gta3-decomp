@@ -817,3 +817,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,ALDeviceList::ALDeviceList,src/audio/oal/aldlist.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,ALDeviceList::ALDeviceList,src/audio/oal/aldlist.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CMessages::AddMessageJumpQ,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::AddMessageJumpQ differs

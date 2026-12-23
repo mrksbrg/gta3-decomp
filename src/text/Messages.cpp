@@ -164,6 +164,17 @@ CMessages::Display()
 	CHud::SetMessage(outstr);
 }
 
+static void
+SetNoNumbers(tMessage &message)
+{
+	message.m_nNumber[0] = -1;
+	message.m_nNumber[1] = -1;
+	message.m_nNumber[2] = -1;
+	message.m_nNumber[3] = -1;
+	message.m_nNumber[4] = -1;
+	message.m_nNumber[5] = -1;
+}
+
 void
 CMessages::AddMessage(wchar *msg, uint32 time, uint16 flag)
 {
@@ -212,12 +223,7 @@ CMessages::AddMessageJumpQ(wchar *msg, uint32 time, uint16 flag)
 	BriefMessages[0].m_nFlag = flag;
 	BriefMessages[0].m_nTime = time;
 	BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BriefMessages[0].m_nNumber[0] = -1;
-	BriefMessages[0].m_nNumber[1] = -1;
-	BriefMessages[0].m_nNumber[2] = -1;
-	BriefMessages[0].m_nNumber[3] = -1;
-	BriefMessages[0].m_nNumber[4] = -1;
-	BriefMessages[0].m_nNumber[5] = -1;
+	SetNoNumbers(BriefMessages[0]);
 	BriefMessages[0].m_pString = nil;
 	AddToPreviousBriefArray(msg, -1, -1, -1, -1, -1, -1, 0);
 }
@@ -300,12 +306,7 @@ CMessages::AddBigMessage(wchar *msg, uint32 time, uint16 style)
 	BIGMessages[style].m_Stack[0].m_nFlag = 0;
 	BIGMessages[style].m_Stack[0].m_nTime = time;
 	BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BIGMessages[style].m_Stack[0].m_nNumber[0] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[1] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[2] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[3] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[4] = -1;
-	BIGMessages[style].m_Stack[0].m_nNumber[5] = -1;
+	SetNoNumbers(BIGMessages[style].m_Stack[0]);
 	BIGMessages[style].m_Stack[0].m_pString = nil;
 }
 void
