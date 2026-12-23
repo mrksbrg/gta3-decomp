@@ -575,10 +575,16 @@ int32 CControllerConfigManager::GetControllerKeyAssociatedWithAction(e_Controlle
 	return m_aSettings[action][type].m_Key;
 }
 
-void CControllerConfigManager::UpdateJoyButtonState(int32 padnumber)
+static void
+ClearButtonStates(CControllerConfigManager *self)
 {
 	for (int32 i = 0; i < MAX_BUTTONS; i++)
-		m_aButtonStates[i] = false;
+		self->m_aButtonStates[i] = false;
+}
+
+void CControllerConfigManager::UpdateJoyButtonState(int32 padnumber)
+{
+	ClearButtonStates(this);
 
 #ifdef __DINPUT_INCLUDED__
 	for (int32 i = 0; i < MAX_BUTTONS; i++)
