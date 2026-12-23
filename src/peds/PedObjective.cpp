@@ -459,6 +459,14 @@ PutGunAway(CPed *ped)
 		ped->SetCurrentWeapon(WEAPONTYPE_UNARMED);
 }
 
+static void
+EndObjectiveIfOver(CPed *ped)
+{
+	if (IsObjectiveOver(ped)) {
+		EndObjective(ped);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1526,8 +1534,6 @@ CPed::ProcessObjective(void)
 			}
 #endif
 		}
-		if (IsObjectiveOver(this)) {
-			EndObjective(this);
-		}
+		EndObjectiveIfOver(this);
 	}
 }
