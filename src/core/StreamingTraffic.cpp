@@ -181,12 +181,8 @@ StreamFbi(void)
 }
 
 static void
-StreamLawEnforcement(void)
+StreamArmy(void)
 {
-	StreamSwat();
-
-	StreamFbi();
-
 	if(FindPlayerPed()->m_pWanted->AreArmyRequired()){
 		CStreaming::RequestModel(MI_RHINO, STREAMFLAGS_DONT_REMOVE);
 		CStreaming::RequestModel(MI_BARRACKS, STREAMFLAGS_DONT_REMOVE);
@@ -197,6 +193,16 @@ StreamLawEnforcement(void)
 		if(!CStreaming::HasModelLoaded(MI_RHINO) && !CStreaming::HasModelLoaded(MI_BARRACKS))
 			CStreaming::SetModelIsDeletable(MI_ARMY);
 	}
+}
+
+static void
+StreamLawEnforcement(void)
+{
+	StreamSwat();
+
+	StreamFbi();
+
+	StreamArmy();
 }
 
 void
