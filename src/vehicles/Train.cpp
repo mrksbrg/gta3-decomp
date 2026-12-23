@@ -80,6 +80,19 @@ CTrain::SetModelIndex(uint32 id)
 	CClumpModelInfo::FillFrameArray(GetClump(), m_aTrainNodes);
 }
 
+static void
+UpdateTrainStatus(CTrain *train, float speed)
+{
+	if(speed > 0.001f){
+		train->SetStatus(STATUS_TRAIN_MOVING);
+		train->m_bTrainStopping = false;
+		train->m_bProcessDoor = true;
+	}else{
+		train->SetStatus(STATUS_TRAIN_NOT_MOVING);
+		train->m_bTrainStopping = true;
+	}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -183,14 +196,7 @@ CTrain::ProcessControl(void)
 	m_fSpeed = engineTrackSpeed[m_nWagonGroup]/60.0f;
 	m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 
-	if(engineTrackSpeed[m_nWagonGroup] > 0.001f){
-		SetStatus(STATUS_TRAIN_MOVING);
-		m_bTrainStopping = false;
-		m_bProcessDoor = true;
-	}else{
-		SetStatus(STATUS_TRAIN_NOT_MOVING);
-		m_bTrainStopping = true;
-	}
+	UpdateTrainStatus(this, engineTrackSpeed[m_nWagonGroup]);
 
 	m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
 
