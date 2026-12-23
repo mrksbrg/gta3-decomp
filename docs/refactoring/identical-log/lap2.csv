@@ -1185,3 +1185,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,LeaveSimplePhysicsOnCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,cAudioManager::PlayOneShot,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cAudioManager::PlayOneShot,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,DestroyGameCreatedEntity,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,

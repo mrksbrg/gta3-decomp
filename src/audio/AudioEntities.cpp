@@ -205,6 +205,15 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 }
 
 static void
+DeleteScriptObject(cAudioManager *manager, uint32 i, cAudioScriptObject *entity)
+{
+	if (entity) {
+		delete entity;
+		manager->m_asAudioEntities[i].m_pEntity = nil;
+	}
+}
+
+static void
 DestroyGameCreatedEntity(cAudioManager *manager, uint32 i)
 {
 	cAudioScriptObject *entity;
@@ -220,10 +229,7 @@ DestroyGameCreatedEntity(cAudioManager *manager, uint32 i)
 		break;
 	case AUDIOTYPE_SCRIPTOBJECT:
 		entity = (cAudioScriptObject *)manager->m_asAudioEntities[i].m_pEntity;
-		if (entity) {
-			delete entity;
-			manager->m_asAudioEntities[i].m_pEntity = nil;
-		}
+		DeleteScriptObject(manager, i, entity);
 		manager->DestroyEntity(i);
 		break;
 	default:
