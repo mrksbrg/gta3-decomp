@@ -613,3 +613,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,GetBestRefreshRate,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,psInitialize,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,MainWndProc,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,MainWndProc,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,

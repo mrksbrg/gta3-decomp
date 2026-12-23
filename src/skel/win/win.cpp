@@ -840,6 +840,25 @@ OnAudioDriveRemoved(const PDEV_BROADCAST_HDR &pDev)
 	}
 }
 
+static void
+ResumeMovie(const LONG &state, const HWND &window)
+{
+	CenterVideo();
+	
+	if ( state != State_Running && pMC != nil )
+	{
+		HRESULT hr = pMC->Run();
+
+		if ( hr == S_FALSE )
+			OutputDebugString("Failed to run the MPEG");
+		else
+		{
+			WaitForState(State_Running);
+			SetFocus(PSGLOBAL(window));
+		}
+	}
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1089,20 +1108,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 					}
 					else
 					{
-						CenterVideo();
-						
-						if ( state != State_Running && pMC != nil )
-						{
-							HRESULT hr = pMC->Run();
-
-							if ( hr == S_FALSE )
-								OutputDebugString("Failed to run the MPEG");
-							else
-							{
-								WaitForState(State_Running);
-								SetFocus(PSGLOBAL(window));
-							}
-						}
+						ResumeMovie(state, window);
 					}
 					
 					break;
