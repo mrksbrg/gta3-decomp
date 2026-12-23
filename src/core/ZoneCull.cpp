@@ -147,6 +147,14 @@ CCullZones::SaveTempFile(void)
 }
 
 
+static void
+LinkBuildingIfClose(CBuilding *building, CBuilding *building2, int i, int j)
+{
+	if ((building2->GetPosition() - building->GetPosition()).Magnitude() < 5.0f) {
+		CCullZones::aPointersToBigBuildingsForBuildings[j] = i;
+	}
+}
+
 void
 CCullZones::BuildListForBigBuildings()
 {
@@ -160,9 +168,7 @@ CCullZones::BuildListForBigBuildings()
 			CBuilding *building2 = CPools::GetBuildingPool()->GetSlot(j);
 			if (building2 == nil || building2->bIsBIGBuilding) continue;
 			if (CModelInfo::GetModelInfo(building2->GetModelIndex()) == nonlod) {
-				if ((building2->GetPosition() - building->GetPosition()).Magnitude() < 5.0f) {
-					aPointersToBigBuildingsForBuildings[j] = i;
-				}
+				LinkBuildingIfClose(building, building2, i, j);
 			}
 		}
 
