@@ -288,6 +288,16 @@ ReturnToGameMusic(cMusicManager *manager)
 	}
 }
 
+static void
+StopFrontEndTrackWhenDone(cMusicManager *manager)
+{
+	if (!SampleManager.IsStreamPlaying()) {
+		ReturnToGameMusic(manager);
+		manager->m_nNextTrack = NO_TRACK;
+		manager->m_nPlayingTrack = NO_TRACK;
+	}
+}
+
 void
 cMusicManager::ServiceFrontEndMode()
 {
@@ -299,11 +309,7 @@ cMusicManager::ServiceFrontEndMode()
 
 	if (m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
 		if (m_bFrontendTrackFinished) {
-			if (!SampleManager.IsStreamPlaying()) {
-				ReturnToGameMusic(this);
-				m_nNextTrack = NO_TRACK;
-				m_nPlayingTrack = NO_TRACK;
-			}
+			StopFrontEndTrackWhenDone(this);
 		} else if (bHasStarted) {
 			if (!SampleManager.IsStreamPlaying())
 				SampleManager.StartStreamedFile(m_nNextTrack, 0);
