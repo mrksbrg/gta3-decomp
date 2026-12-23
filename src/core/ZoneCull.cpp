@@ -155,6 +155,14 @@ LinkBuildingIfClose(CBuilding *building, CBuilding *building2, int i, int j)
 	}
 }
 
+static void
+LinkTreadableIfClose(CBuilding *building, int i, int j, CTreadable *treadable)
+{
+	if ((treadable->GetPosition() - building->GetPosition()).Magnitude() < 5.0f) {
+		CCullZones::aPointersToBigBuildingsForTreadables[j] = i;
+	}
+}
+
 void
 CCullZones::BuildListForBigBuildings()
 {
@@ -176,9 +184,7 @@ CCullZones::BuildListForBigBuildings()
 			CTreadable *treadable = CPools::GetTreadablePool()->GetSlot(j);
 			if (treadable == nil || treadable->bIsBIGBuilding) continue;
 			if (CModelInfo::GetModelInfo(treadable->GetModelIndex()) == nonlod) {
-				if ((treadable->GetPosition() - building->GetPosition()).Magnitude() < 5.0f) {
-					aPointersToBigBuildingsForTreadables[j] = i;
-				}
+				LinkTreadableIfClose(building, i, j, treadable);
 			}
 		}
 	}
