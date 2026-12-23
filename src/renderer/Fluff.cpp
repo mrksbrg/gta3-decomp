@@ -206,18 +206,6 @@ RenderScrollBars(void)
 	}
 }
 
-static void
-RenderDigitalClocks(void)
-{
-	int i;
-
-	for (i = 0; i < ARRAY_SIZE(aDigitalClocks); ++i)
-	{
-		if (aDigitalClocks[i].IsVisible())
-			aDigitalClocks[i].Render();
-	}
-}
-
 void CMovingThings::Render()
 {
 	int i;
@@ -228,7 +216,11 @@ void CMovingThings::Render()
 		if (aTowerClocks[i].IsVisible())
 			aTowerClocks[i].Render();
 	}
-	RenderDigitalClocks();
+	for (i = 0; i < ARRAY_SIZE(aDigitalClocks); ++i)
+	{
+		if (aDigitalClocks[i].IsVisible())
+			aDigitalClocks[i].Render();
+	}
 	POP_RENDERGROUP();
 }
 
