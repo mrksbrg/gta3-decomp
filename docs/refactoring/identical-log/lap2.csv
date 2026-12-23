@@ -799,3 +799,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CMessages::AddToPreviousBriefArray,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CMessages::AddToPreviousBriefArray,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CAutomobile::RcbanditCheckHitWheels,src/vehicles/CarPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CCranes::UpdateCranes,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -210,14 +210,20 @@ bool CCranes::IsThisCarPickedUp(float X, float Y, CVehicle* pVehicle)
 	return result;
 }
 
+static bool
+IsCraneToUpdate(int i)
+{
+	return CCranes::aCranes[i].m_bIsTop || CCranes::aCranes[i].m_bIsCrusher ||
+		(TheCamera.GetPosition().x + CRANE_UPDATE_RADIUS > CCranes::aCranes[i].m_pCraneEntity->GetPosition().x &&
+		TheCamera.GetPosition().x - CRANE_UPDATE_RADIUS < CCranes::aCranes[i].m_pCraneEntity->GetPosition().x &&
+		TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS > CCranes::aCranes[i].m_pCraneEntity->GetPosition().y &&
+		TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS < CCranes::aCranes[i].m_pCraneEntity->GetPosition().y);
+}
+
 void CCranes::UpdateCranes(void)
 {
 	for (int i = 0; i < NumCranes; i++) {
-		if (aCranes[i].m_bIsTop || aCranes[i].m_bIsCrusher ||
-			(TheCamera.GetPosition().x + CRANE_UPDATE_RADIUS > aCranes[i].m_pCraneEntity->GetPosition().x &&
-				TheCamera.GetPosition().x - CRANE_UPDATE_RADIUS < aCranes[i].m_pCraneEntity->GetPosition().x &&
-				TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS > aCranes[i].m_pCraneEntity->GetPosition().y &&
-				TheCamera.GetPosition().y + CRANE_UPDATE_RADIUS < aCranes[i].m_pCraneEntity->GetPosition().y))
+		if (IsCraneToUpdate(i))
 			aCranes[i].Update();
 	}
 }
