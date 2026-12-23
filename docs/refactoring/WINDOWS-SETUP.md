@@ -28,3 +28,6 @@ Written on 2026-12-23 and **not yet tried on a second computer**. Correct it the
    ```
 
    with `F_BASE` = `<game folder>/harness_refactoring/baseline/re3_baseline.exe`.
+
+Reference hashes of the baseline's 19 scenarios on the desktop are in `reference-traces.csv`.
+A computer may differ from them and still be fit for its own work (rule 7 of the README).
