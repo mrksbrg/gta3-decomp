@@ -1271,6 +1271,16 @@ CRenderer::ScanSectorList(CPtrList *lists)
 }
 
 static void
+RequestModelWithPriority(CEntity *ent)
+{
+	if(!CStreaming::ms_disableStreaming){
+		CStreaming::RequestModel(ent->GetModelIndex(), 0);
+		if(CStreaming::ms_aInfoForModel[ent->GetModelIndex()].m_loadState != STREAMSTATE_LOADED)
+			CRenderer::m_loadingPriority = true;
+	}
+}
+
+static void
 AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
 {
 	float dx;
@@ -1291,11 +1301,7 @@ AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 
 			ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
 		break;
 	case VIS_STREAMME:
-		if(!CStreaming::ms_disableStreaming){
-			CStreaming::RequestModel(ent->GetModelIndex(), 0);
-			if(CStreaming::ms_aInfoForModel[ent->GetModelIndex()].m_loadState != STREAMSTATE_LOADED)
-				CRenderer::m_loadingPriority = true;
-		}
+		RequestModelWithPriority(ent);
 		break;
 	}
 }
