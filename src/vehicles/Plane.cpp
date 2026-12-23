@@ -948,6 +948,12 @@ CPlane::UpdatePlanes(void)
 	UpdateCesnas(time);
 }
 
+static bool
+DoesRocketHitPlane(CVector *rocketPos, CPlane *plane)
+{
+	return !plane->m_bHasBeenHit && (*rocketPos - plane->GetPosition()).Magnitude() < 25.0f;
+}
+
 bool
 CPlane::TestRocketCollision(CVector *rocketPos)
 {
@@ -962,7 +968,7 @@ CPlane::TestRocketCollision(CVector *rocketPos)
 #else
 		   plane->GetModelIndex() != MI_AIRTRAIN && plane->GetModelIndex() == MI_DEADDODO &&	// strange check
 #endif
-		   !plane->m_bHasBeenHit && (*rocketPos - plane->GetPosition()).Magnitude() < 25.0f){
+		   DoesRocketHitPlane(rocketPos, plane)){
 			plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
 			plane->m_bHasBeenHit = true;
 			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_DESTROYED_CESSNA,
