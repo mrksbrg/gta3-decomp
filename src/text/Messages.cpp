@@ -373,33 +373,39 @@ RemoveBigMessage(uint16 style, uint16 i)
 	}
 }
 
+static void
+RemoveFirstEqualBigMessage(wchar *str, bool &equal)
+{
+	uint16 i = 0;
+	equal = false;
+	uint16 style = 0;
+	while (style < NUMBIGMESSAGES)
+	{
+		if (i >= 4)
+			break;
+
+		if (CMessages::BIGMessages[style].m_Stack[i].m_pText == nil || equal)
+			break;
+
+		equal = FastWideStringComparison(str, CMessages::BIGMessages[style].m_Stack[i].m_pText);
+
+		if (!equal && ++i == 4) {
+			i = 0;
+			style++;
+		}
+	}
+	if (equal) {
+		RemoveBigMessage(style, i);
+	}
+}
+
 void
 CMessages::ClearThisBigPrint(wchar *str)
 {
 	bool equal;
 
 	do {
-		uint16 i = 0;
-		equal = false;
-		uint16 style = 0;
-		while (style < NUMBIGMESSAGES)
-		{
-			if (i >= 4)
-				break;
-
-			if (CMessages::BIGMessages[style].m_Stack[i].m_pText == nil || equal)
-				break;
-
-			equal = FastWideStringComparison(str, BIGMessages[style].m_Stack[i].m_pText);
-
-			if (!equal && ++i == 4) {
-				i = 0;
-				style++;
-			}
-		}
-		if (equal) {
-			RemoveBigMessage(style, i);
-		}
+		RemoveFirstEqualBigMessage(str, equal);
 	} while (equal);
 }
 
