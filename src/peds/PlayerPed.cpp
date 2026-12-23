@@ -566,12 +566,18 @@ StopGettingInOnRequest(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static bool
+WasLookingBehind()
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
+		&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND;
+}
+
 static void
 LookBehindOrStopLooking(CPlayerPed *player, CPad *padUsed)
 {
 	if (padUsed) {
-		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
-			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
+		if (WasLookingBehind()) {
 
 			LookWhereCameraLooks(player);
 		}
