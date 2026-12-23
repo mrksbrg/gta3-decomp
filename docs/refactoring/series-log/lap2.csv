@@ -1,4 +1,4 @@
 id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
 lap2-001,src/peds/PedAI.cpp,function CPed::RegisterThreatWithGangPeds,2026-12-23 14:10,03317cc510,1.00963073716524,2,2026-12-23 14:10,2527372e8d,1.0099763531448886,kept
 lap2-002,src/peds/PedCarJack.cpp,function CPed::BeingDraggedFromCar,2026-12-23 15:45,5a206309df,8.3,1,2026-12-23 15:45,4d853e6e29,8.39,kept
-lap2-003,src/vehicles/Floater.cpp,function cBuoyancy::PreCalcSetup,2026-12-23 15:46,ae394bf049,9.68,,,,,open
+lap2-003,src/vehicles/Floater.cpp,function cBuoyancy::PreCalcSetup,2026-12-23 15:46,ae394bf049,9.68,2,2026-12-23 15:46,f9f46e9be2,10.0,kept
