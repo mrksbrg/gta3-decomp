@@ -613,6 +613,12 @@ IsCopOnFootNeeded(CWanted *wantedInfo, CPlayerInfo *playerInfo)
 		+ CCarCtrl::NumMissionCars + CCarCtrl::NumLawEnforcerCars + CCarCtrl::NumRandomCars >= CCarCtrl::MaxNumberOfCarsInUse);
 }
 
+static bool
+IsGangPedType(uint32 pedType)
+{
+	return pedType >= PEDTYPE_GANG1 && pedType <= PEDTYPE_GANG9;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -664,7 +670,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 		if (!addCop && m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
 			pedTypeToAdd = m_AllRandomPedsThisType;
 
-		if (pedTypeToAdd >= PEDTYPE_GANG1 && pedTypeToAdd <= PEDTYPE_GANG9) {
+		if (IsGangPedType(pedTypeToAdd)) {
 			int randVal = CGeneral::GetRandomNumber() % 100;
 			if (randVal < 50)
 				return;
@@ -683,7 +689,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			return;
 
 		for (int i = 0; i < pedAmount; ++i) {
-			if (pedTypeToAdd >= PEDTYPE_GANG1 && pedTypeToAdd <= PEDTYPE_GANG9)
+			if (IsGangPedType(pedTypeToAdd))
 				modelToAdd = ChooseGangOccupation(pedTypeToAdd - PEDTYPE_GANG1);
 
 			if (pedTypeToAdd == PEDTYPE_COP) {
