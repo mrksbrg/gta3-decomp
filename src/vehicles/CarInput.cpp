@@ -169,6 +169,21 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 	}
 }
 
+static void
+TurnCannonTowards(CAutomobile *car, float targetCannonAngle)
+{
+	float angleDelta = CTimer::GetTimeStep()*0.01f;
+	float cannonDelta = targetCannonAngle - car->m_fCarGunLR;
+	while(cannonDelta < PI) cannonDelta += TWOPI;
+	while(cannonDelta > PI) cannonDelta -= TWOPI;
+	if(Abs(cannonDelta) < angleDelta)
+		car->m_fCarGunLR = targetCannonAngle;
+	else if(cannonDelta > 0.0f)
+		car->m_fCarGunLR += angleDelta;
+	else
+		car->m_fCarGunLR -= angleDelta;
+}
+
 void
 CAutomobile::FireTruckControl(void)
 {
@@ -207,16 +222,7 @@ CAutomobile::FireTruckControl(void)
 		float targetAngle = CGeneral::GetATanOfXY(fire->m_vecPos.x-GetPosition().x, fire->m_vecPos.y-GetPosition().y);
 		float fwdAngle = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
 		float targetCannonAngle = fwdAngle - targetAngle;
-		float angleDelta = CTimer::GetTimeStep()*0.01f;
-		float cannonDelta = targetCannonAngle - m_fCarGunLR;
-		while(cannonDelta < PI) cannonDelta += TWOPI;
-		while(cannonDelta > PI) cannonDelta -= TWOPI;
-		if(Abs(cannonDelta) < angleDelta)
-			m_fCarGunLR = targetCannonAngle;
-		else if(cannonDelta > 0.0f)
-			m_fCarGunLR += angleDelta;
-		else
-			m_fCarGunLR -= angleDelta;
+		TurnCannonTowards(this, targetCannonAngle);
 
 		// Go up and down a bit
 		float upDown = Sin((float)(CTimer::GetTimeInMilliseconds() & 0xFFF)/0x1000 * TWOPI);
