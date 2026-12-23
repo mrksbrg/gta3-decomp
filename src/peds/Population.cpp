@@ -854,6 +854,32 @@ CPopulation::AddPedInCar(CVehicle* car)
 	return newPed;
 }
 
+static void
+MoveVehicleToRegenerationPoint(CVehicle *veh, int movedVehicleCount)
+{
+	switch (movedVehicleCount & 3) {
+		case 0:
+			veh->SetPosition(CPopulation::RegenerationPoint_a);
+			break;
+		case 1:
+			veh->SetPosition(CPopulation::RegenerationPoint_b);
+			break;
+		case 2:
+			veh->SetPosition(CPopulation::RegenerationPoint_a.x, CPopulation::RegenerationPoint_b.y, CPopulation::RegenerationPoint_a.z);
+			break;
+		case 3:
+			veh->SetPosition(CPopulation::RegenerationPoint_b.x, CPopulation::RegenerationPoint_a.y, CPopulation::RegenerationPoint_a.z);
+			break;
+		default:
+			break;
+	}
+	veh->GetMatrix().GetPosition().z += (movedVehicleCount / 4) * 7.0f;
+	veh->GetMatrix().GetForward() = CPopulation::RegenerationFront;
+	((CAutomobile*)veh)->PlaceOnRoadProperly();
+	CCarCtrl::JoinCarWithRoadSystem(veh);
+	CTheScripts::ClearSpaceForMissionEntity(veh->GetPosition(), veh);
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -877,27 +903,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 					// Level 0 is transition zones, and we don't wanna touch cars on transition zones.
 					if (level != LEVEL_GENERIC && level != CCollision::ms_collisionInMemory && vehPos.z > -4.0f) {
 						if (veh->bIsLocked || !veh->CanBeDeleted()) {
-							switch (movedVehicleCount & 3) {
-								case 0:
-									veh->SetPosition(RegenerationPoint_a);
-									break;
-								case 1:
-									veh->SetPosition(RegenerationPoint_b);
-									break;
-								case 2:
-									veh->SetPosition(RegenerationPoint_a.x, RegenerationPoint_b.y, RegenerationPoint_a.z);
-									break;
-								case 3:
-									veh->SetPosition(RegenerationPoint_b.x, RegenerationPoint_a.y, RegenerationPoint_a.z);
-									break;
-								default:
-									break;
-							}
-							veh->GetMatrix().GetPosition().z += (movedVehicleCount / 4) * 7.0f;
-							veh->GetMatrix().GetForward() = RegenerationFront;
-							((CAutomobile*)veh)->PlaceOnRoadProperly();
-							CCarCtrl::JoinCarWithRoadSystem(veh);
-							CTheScripts::ClearSpaceForMissionEntity(veh->GetPosition(), veh);
+							MoveVehicleToRegenerationPoint(veh, movedVehicleCount);
 							++movedVehicleCount;
 						} else {
 							CWorld::Remove(veh);
