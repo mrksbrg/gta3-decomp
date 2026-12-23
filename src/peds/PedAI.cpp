@@ -589,12 +589,18 @@ IsPlayerWithCar(CPed *attackerPed)
 	return attackerPed && attackerPed->IsPlayer() && (attackerPed->m_nPedState == PED_CARJACK || attackerPed->bInVehicle);
 }
 
+static bool
+IsNotKillingAnyone(CPed *ped)
+{
+	return ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && ped->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
 	CPed *attackerPed = nil;
 	if (attacker) {
-		if (m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS) {
+		if (IsNotKillingAnyone(this)) {
 			if (attacker->IsPed()) {
 				attackerPed = (CPed*)attacker;
 			} else {
