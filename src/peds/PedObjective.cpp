@@ -695,6 +695,13 @@ CanReachTargetOnFoot(CPed *ped, bool targetHasVeh)
 		|| targetHasVeh && ped->m_pedInObjective->m_pMyVehicle->CanPedExitCar();
 }
 
+static bool
+IsLeaderMoving(CPed *ped)
+{
+	return ped->m_leader && ped->m_leader->m_nMoveState != PEDMOVE_STILL
+		&& ped->m_leader->m_nMoveState != PEDMOVE_NONE;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1273,8 +1280,7 @@ CPed::ProcessObjective(void)
 								else
 									SetMoveState(PEDMOVE_RUN);
 							} else {
-								if (m_leader && m_leader->m_nMoveState != PEDMOVE_STILL
-									&& m_leader->m_nMoveState != PEDMOVE_NONE) {
+								if (IsLeaderMoving(this)) {
 									if (m_leader->IsPlayer()) {
 										if (distWithTargetSc >= 3.0f && FindPlayerPed()->m_fMoveSpeed >= 1.3f)
 											SetMoveState(PEDMOVE_RUN);
