@@ -358,6 +358,37 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnl
 	}
 }
 
+static void
+PressLockAndMoveButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	if (button == self->GetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, type))
+		state.RightShoulder1 = 255;
+
+	if (button == self->GetControllerKeyAssociatedWithAction(GO_FORWARD, type))
+	{
+		if (state.DPadDown || self->m_aSimCheckers[SIM_Y1][type])
+		{
+			self->m_aSimCheckers[SIM_Y1][type] = true;
+			state.DPadDown = 0;
+			state.DPadUp = 0;
+		}
+		else
+			state.DPadUp = 255;
+	}
+
+	if (button == self->GetControllerKeyAssociatedWithAction(GO_BACK, type))
+	{
+		if (state.DPadUp || self->m_aSimCheckers[SIM_Y1][type])
+		{
+			self->m_aSimCheckers[SIM_Y1][type] = true;
+			state.DPadDown = 0;
+			state.DPadUp = 0;
+		}
+		else
+			state.DPadDown = 255;
+	}
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int32 button, eControllerType type, CControllerState &state)
 {
 	CPad *pad = CPad::GetPad(PAD1);
@@ -366,32 +397,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
 	if (button == GetControllerKeyAssociatedWithAction(PED_FIREWEAPON, type))
 		state.Circle = 255;
 #endif
-	if (button == GetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, type))
-		state.RightShoulder1 = 255;
-
-	if (button == GetControllerKeyAssociatedWithAction(GO_FORWARD, type))
-	{
-		if (state.DPadDown || m_aSimCheckers[SIM_Y1][type])
-		{
-			m_aSimCheckers[SIM_Y1][type] = true;
-			state.DPadDown = 0;
-			state.DPadUp = 0;
-		}
-		else
-			state.DPadUp = 255;
-	}
-
-	if (button == GetControllerKeyAssociatedWithAction(GO_BACK, type))
-	{
-		if (state.DPadUp || m_aSimCheckers[SIM_Y1][type])
-		{
-			m_aSimCheckers[SIM_Y1][type] = true;
-			state.DPadDown = 0;
-			state.DPadUp = 0;
-		}
-		else
-			state.DPadDown = 255;
-	}
+	PressLockAndMoveButtons(this, button, state, type);
 
 	if (button == GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, type))
 	{

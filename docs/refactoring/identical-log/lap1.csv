@@ -400,3 +400,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,ProcessPedsInVehicles,src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CWorld::Process,src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CWorld::Process,src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
