@@ -208,18 +208,24 @@ CMenuManager::CheckSliderMovement(int value)
 	SaveSettings();
 }
 
+static void
+ToggleVibration(void)
+{
+	CMenuManager::m_PrefsUseVibration = !CMenuManager::m_PrefsUseVibration;
+
+	if (CMenuManager::m_PrefsUseVibration) {
+		CPad::GetPad(0)->StartShake(350, 150);
+		TimeToStopPadShaking = CTimer::GetTimeInMillisecondsPauseMode() + 500;
+	}
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+}
+
 void
 CMenuManager::ProcessOnOffMenuOptions()
 {
 	switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
 	case MENUACTION_CTRLVIBRATION:
-		m_PrefsUseVibration = !m_PrefsUseVibration;
-
-		if (m_PrefsUseVibration) {
-			CPad::GetPad(0)->StartShake(350, 150);
-			TimeToStopPadShaking = CTimer::GetTimeInMillisecondsPauseMode() + 500;
-		}
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		ToggleVibration();
 #ifdef FIX_BUGS
 		SaveSettings();
 #endif // !FIX_BUGS
