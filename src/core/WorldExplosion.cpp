@@ -189,6 +189,14 @@ UprootObjectByExplosion(float fPower, CPhysical *pEntity, CObject *pObject, cons
 	}
 }
 
+static void
+ShortenBombTimer(bool bProcessVehicleBombTimer, CVehicle *pVehicle)
+{
+	if(bProcessVehicleBombTimer) {
+		if(pVehicle->m_nBombTimer) pVehicle->m_nBombTimer /= 10;
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -234,9 +242,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 					SwitchToPhysics(pEntity, pVehicle);
 					pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
 					                        1100.0f * fDamageMultiplier);
-					if(bProcessVehicleBombTimer) {
-						if(pVehicle->m_nBombTimer) pVehicle->m_nBombTimer /= 10;
-					}
+					ShortenBombTimer(bProcessVehicleBombTimer, pVehicle);
 					break;
 				case ENTITY_TYPE_PED:
 					AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
