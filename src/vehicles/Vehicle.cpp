@@ -1022,6 +1022,14 @@ CVehicle::CanPedEnterCar(void)
 	return false;
 }
 
+static bool
+IsTurningAtAll(CVehicle *vehicle)
+{
+	return Abs(vehicle->m_vecTurnSpeed.x) >= 0.01f ||
+		Abs(vehicle->m_vecTurnSpeed.y) >= 0.01f ||
+		Abs(vehicle->m_vecTurnSpeed.z) >= 0.01f;
+}
+
 bool
 CVehicle::CanPedExitCar(void)
 {
@@ -1047,9 +1055,7 @@ CVehicle::CanPedExitCar(void)
 		if(m_vecMoveSpeed.MagnitudeSqr() >= 0.005f)
 			return false;
 		// if car is slow enough, check turn speed
-		if(Abs(m_vecTurnSpeed.x) >= 0.01f ||
-		   Abs(m_vecTurnSpeed.y) >= 0.01f ||
-		   Abs(m_vecTurnSpeed.z) >= 0.01f)
+		if(IsTurningAtAll(this))
 			return false;
 		return true;
 	}

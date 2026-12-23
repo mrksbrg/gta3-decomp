@@ -141,3 +141,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CHeli::TestBulletCollision,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CHeli::TestBulletCollision,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCrane::Update,src/vehicles/Cranes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Cranes.cpp: CCrane::Update differs
+2026-12-23,,P,CVehicle::CanPedOpenLocks,src/vehicles/Vehicle.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Vehicle.cpp: CVehicle::CanPedOpenLocks differs
+2026-12-23,,P,CVehicle::CanPedExitCar,src/vehicles/Vehicle.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Vehicle.cpp: CVehicle::CanPedExitCar differs
+2026-12-23,,P,CVehicle::CanPedExitCar,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
