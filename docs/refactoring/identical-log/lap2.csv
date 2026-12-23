@@ -1231,3 +1231,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CanCarJack,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::PedSetQuickDraggedOutCarPositionCB,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPed::IsRoomToBeCarJacked,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,StandUpToCarJacker,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
