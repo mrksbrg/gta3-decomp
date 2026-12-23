@@ -43,6 +43,7 @@ import struct
 import subprocess
 import sys
 import tarfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import covmap  # noqa: E402
@@ -361,12 +362,18 @@ def snapshot(commit):
         new = "%s.tmp%d" % (root, os.getpid())
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
             t.extractall(new)
-        try:
-            os.replace(new, root)
-        except OSError:  # another session on this folder was faster
-            shutil.rmtree(new, ignore_errors=True)
-            if not os.path.isdir(root):
-                raise
+        for attempt in range(40):
+            try:
+                os.replace(new, root)
+                break
+            except OSError:
+                if os.path.isdir(root):  # another session on this folder was faster
+                    shutil.rmtree(new, ignore_errors=True)
+                    break
+                if attempt == 39:
+                    shutil.rmtree(new, ignore_errors=True)
+                    raise
+                time.sleep(0.25)  # Windows, or a virus scanner, still holds a file that was just written
     os.utime(root)
     return root
 
