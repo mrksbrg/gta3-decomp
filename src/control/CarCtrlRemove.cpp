@@ -127,6 +127,12 @@ IsWreckRemovable(CVehicle* pVehicle, const CVector& vecPlayerPos)
 		!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition());
 }
 
+static bool
+HasFadedOut(CVehicle* pVehicle)
+{
+	return pVehicle->bFadeOut && CVisibilityPlugins::GetClumpAlpha(pVehicle->GetClump()) == 0;
+}
+
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 {
@@ -137,7 +143,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 	CVector vecPlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 	/* BUG: this variable is initialized only in if-block below but can be used outside of it. */
 	if (IsCarRemovable(pVehicle)){
-		if (pVehicle->bFadeOut && CVisibilityPlugins::GetClumpAlpha(pVehicle->GetClump()) == 0){
+		if (HasFadedOut(pVehicle)){
 			CWorld::Remove(pVehicle);
 			delete pVehicle;
 			return;
