@@ -156,6 +156,36 @@ WrapAngle(float Angle)
 	return Angle;
 }
 
+static float
+FindDeltaAlphaForCarSlope(CCam *cam, float TargetOrientation)
+{
+	float CarAlpha = CGeneral::GetATanOfXY(cam->CamTargetEntity->GetForward().Magnitude2D(), cam->CamTargetEntity->GetForward().z);
+	// this shouldn't be necessary....
+	CarAlpha = WrapAngle(CarAlpha);
+
+	cam->Beta = WrapAngle(cam->Beta);
+
+	float DeltaBeta = cam->Beta - TargetOrientation;
+	DeltaBeta = WrapAngle(DeltaBeta);
+
+	float BehindCarNess = Cos(DeltaBeta);	// 1 if behind car, 0 if side, -1 if in front
+	CarAlpha = -CarAlpha * BehindCarNess;
+	if(CarAlpha < -0.01f)
+		CarAlpha = -0.01f;
+
+	float DeltaAlpha = CarAlpha - cam->Alpha;
+	DeltaAlpha = WrapAngle(DeltaAlpha);
+	// What's this?? wouldn't it make more sense to clamp?
+	float AngleLimit = DEGTORAD(1.8f);
+	if(DeltaAlpha > AngleLimit)
+		DeltaAlpha -= AngleLimit;
+	else if(DeltaAlpha < -AngleLimit)
+		DeltaAlpha += AngleLimit;
+	else
+		DeltaAlpha = 0.0f;
+	return DeltaAlpha;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -190,30 +220,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 
 	float Length = (Source - TargetCoors).Magnitude2D();
 	if(m_bCollisionChecksOn){	// there's another variable (on PC) but it's uninitialised
-		float CarAlpha = CGeneral::GetATanOfXY(CamTargetEntity->GetForward().Magnitude2D(), CamTargetEntity->GetForward().z);
-		// this shouldn't be necessary....
-		CarAlpha = WrapAngle(CarAlpha);
-
-		Beta = WrapAngle(Beta);
-
-		float DeltaBeta = Beta - TargetOrientation;
-		DeltaBeta = WrapAngle(DeltaBeta);
-
-		float BehindCarNess = Cos(DeltaBeta);	// 1 if behind car, 0 if side, -1 if in front
-		CarAlpha = -CarAlpha * BehindCarNess;
-		if(CarAlpha < -0.01f)
-			CarAlpha = -0.01f;
-
-		float DeltaAlpha = CarAlpha - Alpha;
-		DeltaAlpha = WrapAngle(DeltaAlpha);
-		// What's this?? wouldn't it make more sense to clamp?
-		float AngleLimit = DEGTORAD(1.8f);
-		if(DeltaAlpha > AngleLimit)
-			DeltaAlpha -= AngleLimit;
-		else if(DeltaAlpha < -AngleLimit)
-			DeltaAlpha += AngleLimit;
-		else
-			DeltaAlpha = 0.0f;
+		float DeltaAlpha = FindDeltaAlphaForCarSlope(this, TargetOrientation);
 
 		// Now the collision
 
