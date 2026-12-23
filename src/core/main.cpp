@@ -835,6 +835,31 @@ LoadingIslandScreen(const char *levelName)
 	DoRWStuffEndOfFrame();
 }
 
+static void
+WaitInSlowMode(int16 stop)
+{
+	do
+	{
+		if ( CPad::GetPad(1)->GetLeftShoulder1JustDown() || CPad::GetPad(1)->GetRightShoulder1() )
+			break;
+		
+		if ( stop )
+		{
+			CTimer::Stop();
+			stop = false;
+		}
+		
+		CPad::UpdatePads();
+		
+		RwCameraBeginUpdate(Scene.camera);
+		RwCameraEndUpdate(Scene.camera);
+		
+		if ( CPad::GetPad(1)->GetLeftShoulder1JustDown() || CPad::GetPad(1)->GetRightShoulder1() )
+			break;
+	
+	} while (!CPad::GetPad(1)->GetRightShoulder1());
+}
+
 void
 ProcessSlowMode(void)
 {  
@@ -861,26 +886,7 @@ ProcessSlowMode(void)
 	int16 networktalk = CPad::GetPad(0)->NewState.NetworkTalk;
 	int16 stop = true;
 	
-	do
-	{
-		if ( CPad::GetPad(1)->GetLeftShoulder1JustDown() || CPad::GetPad(1)->GetRightShoulder1() )
-			break;
-		
-		if ( stop )
-		{
-			CTimer::Stop();
-			stop = false;
-		}
-		
-		CPad::UpdatePads();
-		
-		RwCameraBeginUpdate(Scene.camera);
-		RwCameraEndUpdate(Scene.camera);
-		
-		if ( CPad::GetPad(1)->GetLeftShoulder1JustDown() || CPad::GetPad(1)->GetRightShoulder1() )
-			break;
-	
-	} while (!CPad::GetPad(1)->GetRightShoulder1());
+	WaitInSlowMode(stop);
 	
 	
 	CPad::GetPad(0)->OldState.LeftStickX = lX;
