@@ -337,6 +337,15 @@ CPedIK::LookAtPosition(CVector const &pos)
 	return LookInDirection(yawToFace, pitchToFace);
 }
 
+static void
+RotateTorsoToAim(CPedIK *ik)
+{
+	if (TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() && ik->m_flags & CPedIK::AIMS_WITH_ARM)
+		ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, true);
+	else
+		ik->RotateTorso(ik->m_ped->m_pFrames[PED_MID], &ik->m_torsoOrient, false);
+}
+
 bool
 CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 {
@@ -377,17 +386,14 @@ CPedIK::PointGunInDirection(float targetYaw, float targetPitch)
 		else if (status == ANGLES_SET_EXACTLY)
 			m_flags |= GUN_POINTED_SUCCESSFULLY;
 	}
-	if (TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam() && m_flags & AIMS_WITH_ARM)
-		RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, true);
-	else
-		RotateTorso(m_ped->m_pFrames[PED_MID], &m_torsoOrient, false);
+	RotateTorsoToAim(this);
 	return result;
 }
 
 static LimbMoveStatus
 MoveLowerArm(CPedIK *ik, float laYaw)
 {
-		if (laYaw > 0.0f)
+	if (laYaw > 0.0f)
 		return ik->MoveLimb(ik->m_lowerArmOrient, laYaw, -DEGTORAD(45.0f), CPedIK::ms_lowerArmInfo);
 	return ik->MoveLimb(ik->m_lowerArmOrient, laYaw, 0.0f, CPedIK::ms_lowerArmInfo);
 }
