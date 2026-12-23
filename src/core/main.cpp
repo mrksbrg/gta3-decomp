@@ -1578,6 +1578,13 @@ MustBlurWideScreen(void)
 	       TheCamera.m_ScreenReductionPercentage > 0.0f;
 }
 
+static bool
+IsGameVisible(void)
+{
+	return (!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu) &&
+	       TheCamera.GetScreenFadeStatus() != FADE_2;
+}
+
 void
 Idle(void *arg)
 {
@@ -1654,8 +1661,7 @@ Idle(void *arg)
 
 	PUSH_MEMID(MEMID_RENDER);
 
-	if((!FrontEndMenuManager.m_bMenuActive || FrontEndMenuManager.m_bRenderGameInMenu) &&
-	   TheCamera.GetScreenFadeStatus() != FADE_2)
+	if(IsGameVisible())
 	{
 #if defined(GTA_PC) && !defined(RW_GL3) && defined(FIX_BUGS)
 		// This is from SA, but it's nice for windowed mode
