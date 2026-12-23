@@ -522,6 +522,16 @@ InitTrainsPlanesAndReplays()
 	CReplay::Init();
 }
 
+static void
+InitAnimationsAndCars(void)
+{
+	InitAnimations();
+
+	PUSH_MEMID(MEMID_CARS);
+	CCarCtrl::Init();
+	POP_MEMID();
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -601,11 +611,7 @@ bool CGame::Initialise(const char* datFile)
 	gStartZ = 14.0f;
 #endif
 
-	InitAnimations();
-
-	PUSH_MEMID(MEMID_CARS);
-	CCarCtrl::Init();
-	POP_MEMID();
+	InitAnimationsAndCars();
 
 	PUSH_MEMID(MEMID_DEF_MODELS);
 #if GTA_VERSION > GTA3_PS2_160
