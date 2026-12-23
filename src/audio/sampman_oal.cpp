@@ -961,6 +961,24 @@ ResetProvidersAndSamples()
 	}
 }
 
+static void
+OpenDeviceAndContext(int index)
+{
+	ALCint attr[] = {ALC_FREQUENCY,MAX_FREQ,
+					ALC_MONO_SOURCES, MAX_DIGITAL_MIXER_CHANNELS - MAX2DCHANNELS,
+					ALC_STEREO_SOURCES, MAX2DCHANNELS,
+					0,
+					};
+
+	ALDevice  = alcOpenDevice(providers[index].id);
+	ASSERT(ALDevice != NULL);
+
+	ALContext = alcCreateContext(ALDevice, attr);
+	ASSERT(ALContext != NULL);
+
+	alcMakeContextCurrent(ALContext);
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1005,19 +1023,7 @@ cSampleManager::Initialise(void)
 		int index = 0;
 		_maxSamples = Min(MAXCHANNELS, providers[index].sources);
 		
-		ALCint attr[] = {ALC_FREQUENCY,MAX_FREQ,
-						ALC_MONO_SOURCES, MAX_DIGITAL_MIXER_CHANNELS - MAX2DCHANNELS,
-						ALC_STEREO_SOURCES, MAX2DCHANNELS,
-						0,
-						};
-		
-		ALDevice  = alcOpenDevice(providers[index].id);
-		ASSERT(ALDevice != NULL);
-		
-		ALContext = alcCreateContext(ALDevice, attr);
-		ASSERT(ALContext != NULL);
-		
-		alcMakeContextCurrent(ALContext);
+		OpenDeviceAndContext(index);
 	
 		const char* ext=(const char*)alGetString(AL_EXTENSIONS);
 		ASSERT(strstr(ext,"AL_SOFT_loop_points")!=NULL);
