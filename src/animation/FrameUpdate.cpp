@@ -29,6 +29,14 @@ AddCurrentTranslation(CAnimBlendNode *node, float totalBlendAmount, CVector &vec
 	}
 }
 
+static void
+SetRotation(RwMatrix *mat, CQuaternion &rot)
+{
+	RwMatrixSetIdentity(mat);
+	rot.Normalise();
+	rot.Get(mat);
+}
+
 void
 FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -69,9 +77,7 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		RwMatrixSetIdentity(mat);
-		rot.Normalise();
-		rot.Get(mat);
+		SetRotation(mat, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -143,9 +149,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		RwMatrixSetIdentity(mat);
-		rot.Normalise();
-		rot.Get(mat);
+		SetRotation(mat, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -218,9 +222,7 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		RwMatrixSetIdentity(mat);
-		rot.Normalise();
-		rot.Get(mat);
+		SetRotation(mat, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
