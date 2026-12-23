@@ -592,6 +592,16 @@ CorrectCarCamAlpha(CCam *cam, float zoomModeAlphaOffset, bool &alphaCorrected, f
 }
 
 // LCS cam hehe
+static void
+TurnOutOfGarage(CCam *cam)
+{
+	float invHeading = Atan2(cam->Front.y, cam->Front.x);
+	if (invHeading < 0.0f)
+		invHeading += TWOPI;
+
+	cam->Beta = invHeading + PI;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -850,11 +860,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	Beta = betaChangePerFrame + Beta;
 
 	if (TheCamera.m_bJustCameOutOfGarage) {
-		float invHeading = Atan2(Front.y, Front.x);
-		if (invHeading < 0.0f)
-			invHeading += TWOPI;
-
-		Beta = invHeading + PI;
+		TurnOutOfGarage(this);
 	}
 
 	Beta = WrapToPositiveAngle(Beta);
