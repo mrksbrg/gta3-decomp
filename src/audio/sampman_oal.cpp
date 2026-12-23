@@ -823,6 +823,55 @@ ResetStreams()
 	}
 }
 
+static void
+ChooseFirstMP3()
+{
+	nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] = 0;
+	
+	for ( tMP3Entry *e = _pMP3List; e != NULL; e = e->pNext )
+	{
+		e->nTrackStreamPos = nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER];
+		nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] += e->nTrackLength;
+	}
+	
+	time_t t = time(NULL);
+	tm *localtm;
+	bool8 bUseRandomTable;
+	
+	if ( t == -1 )
+		bUseRandomTable = TRUE;
+	else
+	{
+		bUseRandomTable = FALSE;
+		localtm = localtime(&t);
+	}
+	
+	int32 randval;
+	if ( bUseRandomTable )
+		randval = AudioManager.m_anRandomTable[1];
+	else
+		randval = localtm->tm_sec * localtm->tm_min;
+	
+	_CurMP3Index = randval % nNumMP3s;
+	
+	tMP3Entry *randmp3 = _pMP3List;
+	for ( int32 i = randval % nNumMP3s; i > 0; --i)
+		randmp3 = randmp3->pNext;
+	
+	if ( bUseRandomTable )
+		_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
+	else
+	{
+		if ( localtm->tm_sec > 0 )
+		{
+			int32 s = localtm->tm_sec;
+			_CurMP3Pos = s*s*s*s*s*s*s*s                 % randmp3->nTrackLength;
+		}
+		else
+			_CurMP3Pos = AudioManager.m_anRandomTable[0] % randmp3->nTrackLength;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1032,50 +1081,7 @@ cSampleManager::Initialise(void)
 		
 		if ( nNumMP3s != 0 )
 		{
-			nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] = 0;
-			
-			for ( tMP3Entry *e = _pMP3List; e != NULL; e = e->pNext )
-			{
-				e->nTrackStreamPos = nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER];
-				nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] += e->nTrackLength;
-			}
-			
-			time_t t = time(NULL);
-			tm *localtm;
-			bool8 bUseRandomTable;
-			
-			if ( t == -1 )
-				bUseRandomTable = TRUE;
-			else
-			{
-				bUseRandomTable = FALSE;
-				localtm = localtime(&t);
-			}
-			
-			int32 randval;
-			if ( bUseRandomTable )
-				randval = AudioManager.m_anRandomTable[1];
-			else
-				randval = localtm->tm_sec * localtm->tm_min;
-			
-			_CurMP3Index = randval % nNumMP3s;
-			
-			tMP3Entry *randmp3 = _pMP3List;
-			for ( int32 i = randval % nNumMP3s; i > 0; --i)
-				randmp3 = randmp3->pNext;
-			
-			if ( bUseRandomTable )
-				_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
-			else
-			{
-				if ( localtm->tm_sec > 0 )
-				{
-					int32 s = localtm->tm_sec;
-					_CurMP3Pos = s*s*s*s*s*s*s*s                 % randmp3->nTrackLength;
-				}
-				else
-					_CurMP3Pos = AudioManager.m_anRandomTable[0] % randmp3->nTrackLength;
-			}
+			ChooseFirstMP3();
 		}
 		else
 			_CurMP3Pos = 0;
