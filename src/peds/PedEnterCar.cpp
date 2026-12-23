@@ -601,15 +601,21 @@ StartEnteringCar(CPed *ped, CVehicle *car, uint32 doorNode)
 	}
 }
 
+static void
+PrepareToEnterCar(CPed *ped, CVehicle *car, uint32 doorFlag)
+{
+	ped->RemoveWeaponWhenEnteringVehicle();
+	car->m_nGettingInFlags |= doorFlag;
+	ped->bVehEnterDoorIsBlocked = false;
+	if (ped->m_nPedState != PED_SEEK_CAR && ped->m_nPedState != PED_SEEK_IN_BOAT)
+		ped->SetStoredState();
+}
+
 void
 CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 {
 	float zDiff = 0.0f;
-	RemoveWeaponWhenEnteringVehicle();
-	car->m_nGettingInFlags |= doorFlag;
-	bVehEnterDoorIsBlocked = false;
-	if (m_nPedState != PED_SEEK_CAR && m_nPedState != PED_SEEK_IN_BOAT)
-		SetStoredState();
+	PrepareToEnterCar(this, car, doorFlag);
 
 	StartEnteringCar(this, car, doorNode);
 
