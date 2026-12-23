@@ -1,0 +1,129 @@
+#include "common.h"
+
+#include "CarCtrl.h"
+
+#include "Camera.h"
+#include "Cranes.h"
+#include "Garages.h"
+#include "ModelIndices.h"
+#include "PlayerInfo.h"
+#include "Pools.h"
+#include "Renderer.h"
+#include "RoadBlocks.h"
+#include "Timer.h"
+#include "TrafficLights.h"
+#include "VisibilityPlugins.h"
+#include "Vehicle.h"
+#include "World.h"
+
+#define DISTANCE_TO_SPAWN_ROADBLOCK_PEDS 51.0f
+
+void
+CCarCtrl::RemoveDistantCars()
+{
+	for (int i = CPools::GetVehiclePool()->GetSize()-1; i >= 0; i--) {
+		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
+		if (!pVehicle)
+			continue;
+		PossiblyRemoveVehicle(pVehicle);
+		if (pVehicle->bCreateRoadBlockPeds){
+			if ((pVehicle->GetPosition() - FindPlayerCentreOfWorld(CWorld::PlayerInFocus)).Magnitude2D() < DISTANCE_TO_SPAWN_ROADBLOCK_PEDS) {
+				CRoadBlocks::GenerateRoadBlockCopsForCar(pVehicle, pVehicle->m_nRoadblockType, pVehicle->m_nRoadblockNode);
+				pVehicle->bCreateRoadBlockPeds = false;
+			}
+		}
+	}
+}
+
+static bool
+IsStuckCarRemovable(CVehicle* pVehicle, const CVector& vecPlayerPos)
+{
+	return (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS) &&
+		CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission > 5000 &&
+		!pVehicle->GetIsOnScreen() &&
+		(pVehicle->GetPosition() - vecPlayerPos).Magnitude2D() > 25.0f &&
+		!CCarCtrl::IsThisVehicleInteresting(pVehicle) &&
+		!pVehicle->bIsLocked &&
+		pVehicle->CanBeDeleted() &&
+		!CTrafficLights::ShouldCarStopForLight(pVehicle, true) &&
+		!CTrafficLights::ShouldCarStopForBridge(pVehicle) &&
+		!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition());
+}
+
+static bool
+IsCarRemovable(CVehicle* pVehicle)
+{
+	return !CCarCtrl::IsThisVehicleInteresting(pVehicle) && !pVehicle->bIsLocked &&
+		pVehicle->CanBeDeleted() && !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle);
+}
+
+static bool
+IsWreckOldAndOutOfSight(CVehicle* pVehicle)
+{
+	return CTimer::GetTimeInMilliseconds() > pVehicle->m_nTimeOfDeath + 60000 &&
+		!(pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle));
+}
+
+void
+CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
+{
+#ifdef FIX_BUGS
+	if (pVehicle->bIsLocked)
+		return;
+#endif
+	CVector vecPlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+	/* BUG: this variable is initialized only in if-block below but can be used outside of it. */
+	if (IsCarRemovable(pVehicle)){
+		if (pVehicle->bFadeOut && CVisibilityPlugins::GetClumpAlpha(pVehicle->GetClump()) == 0){
+			CWorld::Remove(pVehicle);
+			delete pVehicle;
+			return;
+		}
+		float distanceToPlayer = (pVehicle->GetPosition() - vecPlayerPos).Magnitude2D();
+		float threshold = 50.0f;
+#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+		if (pVehicle->GetIsOnScreen() ||
+			TheCamera.Cams[TheCamera.ActiveCam].LookingLeft ||
+			TheCamera.Cams[TheCamera.ActiveCam].LookingRight ||
+			TheCamera.Cams[TheCamera.ActiveCam].LookingBehind ||
+			TheCamera.GetLookDirection() == 0 ||
+			pVehicle->VehicleCreatedBy == PARKED_VEHICLE ||
+			pVehicle->GetModelIndex() == MI_AMBULAN ||
+			pVehicle->GetModelIndex() == MI_FIRETRUCK ||
+			pVehicle->bIsLawEnforcer ||
+			pVehicle->bIsCarParkVehicle
+			)
+#endif
+		{
+			threshold = 130.0f * TheCamera.GenerationDistMultiplier;
+		}
+		if (pVehicle->bExtendedRange)
+			threshold *= 1.5f;
+		if (distanceToPlayer > threshold && !CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition())){
+			if (pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle)) {
+				pVehicle->bFadeOut = true;
+			}else{
+				CWorld::Remove(pVehicle);
+				delete pVehicle;
+			}
+			return;
+		}
+	}
+	if (IsStuckCarRemovable(pVehicle, vecPlayerPos)){
+		CWorld::Remove(pVehicle);
+		delete pVehicle;
+		return;
+	}
+	if (!(pVehicle->GetStatus() == STATUS_WRECKED))
+		return;
+	if (!(pVehicle->m_nTimeOfDeath != 0))
+		return;
+	if (!IsWreckOldAndOutOfSight(pVehicle))
+		return;
+	if (!((pVehicle->GetPosition() - vecPlayerPos).MagnitudeSqr() > SQR(7.5f)))
+		return;
+	if (CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition()))
+		return;
+	CWorld::Remove(pVehicle);
+	delete pVehicle;
+}

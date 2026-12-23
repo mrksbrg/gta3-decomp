@@ -426,6 +426,34 @@ ScreenDroplets::ProcessCameraMovement(void)
 	ms_camUpAngle = RADTODEG(Acos(Clamp(camUp.z, -1.0f, 1.0f)));
 }
 
+static void
+SprayHydrantDrops(void)
+{
+	int i;
+	for(i = 0; i < MAX_AUDIOHYDRANTS; i++){
+		CAudioHydrant *hyd = CAudioHydrant::Get(i);
+		if (hyd->pParticleObject){
+			CVector dist = hyd->pParticleObject->GetPosition() - ScreenDroplets::ms_prevCamPos;
+			if(dist.MagnitudeSqr() > 40.0f ||
+			   DotProduct(dist, ScreenDroplets::ms_prevCamUp) < 0.0f) continue;
+
+			ScreenDroplets::FillScreenMoving(1.0f);
+		}
+	}
+}
+
+static float
+FindSplashDropMult(void)
+{
+	float numDropMult = 1.0f;
+	if(ScreenDroplets::ms_splashObject){
+		float dist = (ScreenDroplets::ms_splashObject->GetPosition() - ScreenDroplets::ms_prevCamPos).Magnitude();
+		numDropMult = 1.0f - (dist - 5.0f)/15.0f;
+		if(numDropMult < 0) numDropMult = 0.0f;	// fix
+	}
+	return numDropMult;
+}
+
 void
 ScreenDroplets::SprayDrops(void)
 {
@@ -437,17 +465,7 @@ ScreenDroplets::SprayDrops(void)
 		FillScreenMoving((angle - 40.0f) / 150.0f * CWeather::Rain * 0.5f);
 	}
 
-	int i;
-	for(i = 0; i < MAX_AUDIOHYDRANTS; i++){
-		CAudioHydrant *hyd = CAudioHydrant::Get(i);
-		if (hyd->pParticleObject){
-			CVector dist = hyd->pParticleObject->GetPosition() - ms_prevCamPos;
-			if(dist.MagnitudeSqr() > 40.0f ||
-			   DotProduct(dist, ms_prevCamUp) < 0.0f) continue;
-
-			FillScreenMoving(1.0f);
-		}
-	}
+	SprayHydrantDrops();
 
 	static int ndrops[] = {
 		125, 250, 500, 1000, 1000,
@@ -455,12 +473,7 @@ ScreenDroplets::SprayDrops(void)
 	};
 	if(ms_splashDuration >= 0){
 		if(ms_numDrops < MAXDROPS) {
-			float numDropMult = 1.0f;
-			if(ms_splashObject){
-				float dist = (ms_splashObject->GetPosition() - ms_prevCamPos).Magnitude();
-				numDropMult = 1.0f - (dist - 5.0f)/15.0f;
-				if(numDropMult < 0) numDropMult = 0.0f;	// fix
-			}
+			float numDropMult = FindSplashDropMult();
 			int n = ndrops[ms_splashDuration] * numDropMult;
 			while(n--)
 				if(ms_numDrops < MAXDROPS){
@@ -482,6 +495,13 @@ ScreenDroplets::NewTrace(ScreenDroplets::ScreenDropMoving *moving)
 		NewDrop(moving->drop->x, moving->drop->y, MINSIZE, 500.0f, true,
 			moving->drop->color.r, moving->drop->color.g, moving->drop->color.b);
 	}
+}
+
+static bool
+IsDropOffScreen(ScreenDroplets::ScreenDrop *drop)
+{
+	return drop->x < 0.0f || drop->y < 0.0f ||
+	       drop->x > SCREEN_WIDTH || drop->y > SCREEN_HEIGHT;
 }
 
 void
@@ -525,8 +545,7 @@ ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 			drop->y += dy * d;
 		}
 
-		if(drop->x < 0.0f || drop->y < 0.0f ||
-		   drop->x > SCREEN_WIDTH || drop->y > SCREEN_HEIGHT){
+		if(IsDropOffScreen(drop)){
 			moving->drop = nil;
 			ms_numDropsMoving--;
 		}

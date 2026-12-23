@@ -205,6 +205,12 @@ RsPadEventHandler(RsEvent event, void *param)
 /*
  *****************************************************************************
  */
+static RsEventStatus
+StatusOfResult(RwBool succeeded)
+{
+	return succeeded ? rsEVENTPROCESSED : rsEVENTERROR;
+}
+
 RsEventStatus
 RsEventHandler(RsEvent event, void *param)
 {
@@ -233,26 +239,21 @@ RsEventHandler(RsEvent event, void *param)
 		switch (event)
 		{
 			case rsSELECTDEVICE:
-				result =
-					(RsSelectDevice()? rsEVENTPROCESSED : rsEVENTERROR);
+				result = StatusOfResult(RsSelectDevice());
 				break;
 
 			case rsCOMMANDLINE:
-				result = (rsCommandLine((RwChar *) param) ?
-						  rsEVENTPROCESSED : rsEVENTERROR);
+				result = StatusOfResult(rsCommandLine((RwChar *) param));
 				break;
 			case rsPREINITCOMMANDLINE:
-				result = (rsPreInitCommandLine((RwChar *) param) ?
-						  rsEVENTPROCESSED : rsEVENTERROR);
+				result = StatusOfResult(rsPreInitCommandLine((RwChar *) param));
 				break;
 			case rsINITDEBUG:
-				result =
-					(RsSetDebug()? rsEVENTPROCESSED : rsEVENTERROR);
+				result = StatusOfResult(RsSetDebug());
 				break;
 
 			case rsREGISTERIMAGELOADER:
-				result = (RsRegisterImageLoader()?
-						  rsEVENTPROCESSED : rsEVENTERROR);
+				result = StatusOfResult(RsRegisterImageLoader());
 				break;
 
 			case rsRWTERMINATE:
@@ -261,8 +262,7 @@ RsEventHandler(RsEvent event, void *param)
 				break;
 
 			case rsRWINITIALIZE:
-				result = (RsRwInitialize(param) ?
-						  rsEVENTPROCESSED : rsEVENTERROR);
+				result = StatusOfResult(RsRwInitialize(param));
 				break;
 
 			case rsTERMINATE:
@@ -271,8 +271,7 @@ RsEventHandler(RsEvent event, void *param)
 				break;
 
 			case rsINITIALIZE:
-				result =
-					(RsInitialize()? rsEVENTPROCESSED : rsEVENTERROR);
+				result = StatusOfResult(RsInitialize());
 				break;
 
 			default:

@@ -181,6 +181,33 @@ void CWaterCannon::Render(void)
 	RwRenderStateSet(rwRENDERSTATEFOGENABLE,         (void *)FALSE);
 }
 
+static void
+PushPed(CPed *ped, const CVector &velocity)
+{
+	int32 localDir = ped->GetLocalDirection(CVector2D(1.0f, 0.0f));
+	
+	ped->bIsStanding = false;
+	
+	ped->ApplyMoveForce(0.0f, 0.0f, 2.0f * CTimer::GetTimeStep());
+	
+	ped->m_vecMoveSpeed.x = (0.6f * velocity.x + ped->m_vecMoveSpeed.x) * 0.5f;
+	ped->m_vecMoveSpeed.y = (0.6f * velocity.y + ped->m_vecMoveSpeed.y) * 0.5f;
+	
+	ped->SetFall(2000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), 0);
+	
+	CFire *fire = ped->m_pFire;
+	if ( fire )
+		fire->Extinguish();
+}
+
+static bool
+IsPedInBox(CPed *ped, float minx, float maxx, float miny, float maxy, float minz, float maxz)
+{
+	return ped->GetPosition().x > minx && ped->GetPosition().x < maxx
+	       && ped->GetPosition().y > miny && ped->GetPosition().y < maxy
+	       && ped->GetPosition().z > minz && ped->GetPosition().z < maxz;
+}
+
 void CWaterCannon::PushPeds(void)
 {
 	float minx = 10000.0f;
@@ -210,9 +237,7 @@ void CWaterCannon::PushPeds(void)
 		CPed *ped = CPools::GetPedPool()->GetSlot(i);
 		if ( ped )
 		{
-			if (   ped->GetPosition().x > minx && ped->GetPosition().x < maxx
-				&& ped->GetPosition().y > miny && ped->GetPosition().y < maxy
-				&& ped->GetPosition().z > minz && ped->GetPosition().z < maxz )
+			if ( IsPedInBox(ped, minx, maxx, miny, maxy, minz, maxz) )
 			{
 				for ( int32 j = 0; j < NUM_SEGMENTPOINTS; j++ )
 				{
@@ -222,20 +247,7 @@ void CWaterCannon::PushPeds(void)
 						
 						if ( dist.MagnitudeSqr() < 5.0f )
 						{
-							int32 localDir = ped->GetLocalDirection(CVector2D(1.0f, 0.0f));
-							
-							ped->bIsStanding = false;
-							
-							ped->ApplyMoveForce(0.0f, 0.0f, 2.0f * CTimer::GetTimeStep());
-							
-							ped->m_vecMoveSpeed.x = (0.6f * m_avecVelocity[j].x + ped->m_vecMoveSpeed.x) * 0.5f;
-							ped->m_vecMoveSpeed.y = (0.6f * m_avecVelocity[j].y + ped->m_vecMoveSpeed.y) * 0.5f;
-							
-							ped->SetFall(2000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), 0);
-							
-							CFire *fire = ped->m_pFire;
-							if ( fire )
-								fire->Extinguish();
+							PushPed(ped, m_avecVelocity[j]);
 							
 							j = NUM_SEGMENTPOINTS;
 						}

@@ -516,22 +516,60 @@ C3dMarkers::Render()
 	}
 }
 
+static void
+SetMarkerSizeAndAlpha(C3dMarker *pMarker, uint16 type, float dist, float size, uint8 a)
+{
+	if (type == MARKERTYPE_ARROW) {
+		if (dist < 25.0f) {
+			if (dist > 5.0f)
+				pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
+			else
+				pMarker->m_fStdSize = size - 0.3f * size;
+		} else {
+			pMarker->m_fStdSize = size;
+		}
+	} else if (type == MARKERTYPE_CYLINDER) {
+		if (dist < size + 12.0f) {
+			if (dist > size + 1.0f)
+				pMarker->m_Color.alpha = (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f) * (float)a;
+			else
+				pMarker->m_Color.alpha = (float)a * 0.3f;
+		} else {
+			pMarker->m_Color.alpha = a;
+		}
+	}
+}
+
+static bool
+IsReplaceableArrow(const C3dMarker &marker, float dist, const C3dMarker *pMarker)
+{
+	return dist < marker.m_fCameraRange && marker.m_nType == MARKERTYPE_ARROW && (pMarker == nil || marker.m_fCameraRange > pMarker->m_fCameraRange);
+}
+
+static C3dMarker*
+FindMarkerByIdentifier(uint32 identifier)
+{
+	C3dMarker *pMarker = nil;
+
+	for (int i = 0; i < NUM3DMARKERS; i++) {
+		if (!C3dMarkers::m_aMarkerArray[i].m_bIsUsed && C3dMarkers::m_aMarkerArray[i].m_nIdentifier == identifier) {
+			pMarker = &C3dMarkers::m_aMarkerArray[i];
+			break;
+		}
+	}
+	return pMarker;
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
 	C3dMarker *pMarker;
 
-	pMarker = nil;
 	float dist = Sqrt((pos.x - FindPlayerCentreOfWorld(0).x) * (pos.x - FindPlayerCentreOfWorld(0).x) + (pos.y - FindPlayerCentreOfWorld(0).y) * (pos.y - FindPlayerCentreOfWorld(0).y));
 
 	if (type != MARKERTYPE_ARROW && type != MARKERTYPE_CYLINDER) return nil;
 
-	for (int i = 0; i < NUM3DMARKERS; i++) {
-		if (!m_aMarkerArray[i].m_bIsUsed && m_aMarkerArray[i].m_nIdentifier == identifier) {
-			pMarker = &m_aMarkerArray[i];
-			break;
-		}
-	}
+	pMarker = FindMarkerByIdentifier(identifier);
 
 	if (pMarker == nil) {
 		for (int i = 0; i < NUM3DMARKERS; i++) {
@@ -544,7 +582,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 
 	if (pMarker == nil && type == MARKERTYPE_ARROW) {
 		for (int i = 0; i < NUM3DMARKERS; i++) {
-			if (dist < m_aMarkerArray[i].m_fCameraRange && m_aMarkerArray[i].m_nType == MARKERTYPE_ARROW && (pMarker == nil || m_aMarkerArray[i].m_fCameraRange > pMarker->m_fCameraRange)) {
+			if (IsReplaceableArrow(m_aMarkerArray[i], dist, pMarker)) {
 				pMarker = &m_aMarkerArray[i];
 				break;
 			}
@@ -558,25 +596,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 
 	pMarker->m_fCameraRange = dist;
 	if (pMarker->m_nIdentifier == identifier && pMarker->m_nType == type) {
-		if (type == MARKERTYPE_ARROW) {
-			if (dist < 25.0f) {
-				if (dist > 5.0f)
-					pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
-				else
-					pMarker->m_fStdSize = size - 0.3f * size;
-			} else {
-				pMarker->m_fStdSize = size;
-			}
-		} else if (type == MARKERTYPE_CYLINDER) {
-			if (dist < size + 12.0f) {
-				if (dist > size + 1.0f)
-					pMarker->m_Color.alpha = (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f) * (float)a;
-				else
-					pMarker->m_Color.alpha = (float)a * 0.3f;
-			} else {
-				pMarker->m_Color.alpha = a;
-			}
-		}
+		SetMarkerSizeAndAlpha(pMarker, type, dist, size, a);
 		float someSin = Sin(TWOPI * (float)((pMarker->m_nPulsePeriod - 1) & (CTimer::GetTimeInMilliseconds() - pMarker->m_nStartTime)) / (float)pMarker->m_nPulsePeriod);
 		pMarker->m_fSize = pMarker->m_fStdSize - pulseFraction * pMarker->m_fStdSize * someSin;
 
@@ -614,25 +634,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 		pMarker->m_Matrix.GetPosition() = pos;
 	}
 	pMarker->m_Matrix.UpdateRW();
-	if (type == MARKERTYPE_ARROW) {
-		if (dist < 25.0f) {
-			if (dist > 5.0f)
-				pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
-			else
-				pMarker->m_fStdSize = size - 0.3f * size;
-		} else {
-			pMarker->m_fStdSize = size;
-		}
-	} else if (type == MARKERTYPE_CYLINDER) {
-		if (dist < size + 12.0f) {
-			if (dist > size + 1.0f)
-				pMarker->m_Color.alpha = (1.0f - (size + 12.0f - dist) * 0.7f / 11.0f) * (float)a;
-			else
-				pMarker->m_Color.alpha = (float)a * 0.3f;
-		} else {
-			pMarker->m_Color.alpha = a;
-		}
-	}
+	SetMarkerSizeAndAlpha(pMarker, type, dist, size, a);
 	pMarker->m_bIsUsed = true;
 	return pMarker;
 }
@@ -711,6 +713,28 @@ static RwImVertexIndex CubeIndices[12*3] = {
 	2, 7, 3,  2, 6, 7,  4, 0, 1,  4, 1, 5,
 	6, 0, 4,  6, 2, 0,  6, 5, 7,  6, 4, 5
 };
+
+static void
+AddCubeIndices(void)
+{
+	int j;
+
+	for(j = 0; j < 12*3; j++)
+		TempBufferRenderIndexList[TempBufferIndicesStored+j] = CubeIndices[j] + TempBufferVerticesStored;
+	TempBufferVerticesStored += 8;
+	TempBufferIndicesStored += 12*3;
+}
+
+static void
+AddHexagonIndices(void)
+{
+	int j;
+
+	for(j = 0; j < 4*3; j++)
+		TempBufferRenderIndexList[TempBufferIndicesStored+j] = TrafficLightIndices[j] + TempBufferVerticesStored;
+	TempBufferVerticesStored += 6;
+	TempBufferIndicesStored += 4*3;
+}
 
 void
 CBrightLights::Render(void)
@@ -791,10 +815,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 4*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = TrafficLightIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 6;
-			TempBufferIndicesStored += 4*3;
+			AddHexagonIndices();
 			break;
 
 		case BRIGHTLIGHT_FRONT_LONG:
@@ -807,10 +828,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 12*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = CubeIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 8;
-			TempBufferIndicesStored += 12*3;
+			AddCubeIndices();
 			break;
 
 		case BRIGHTLIGHT_FRONT_SMALL:
@@ -823,10 +841,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 12*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = CubeIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 8;
-			TempBufferIndicesStored += 12*3;
+			AddCubeIndices();
 			break;
 
 		case BRIGHTLIGHT_FRONT_BIG:
@@ -839,10 +854,7 @@ CBrightLights::Render(void)
 			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + j], r, g, b, a);
 			RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + j], pos.x, pos.y, pos.z);
 		}
-		for (j = 0; j < 12 * 3; j++)
-			TempBufferRenderIndexList[TempBufferIndicesStored + j] = CubeIndices[j] + TempBufferVerticesStored;
-		TempBufferVerticesStored += 8;
-		TempBufferIndicesStored += 12 * 3;
+		AddCubeIndices();
 		break;
 
 		case BRIGHTLIGHT_FRONT_TALL:
@@ -855,10 +867,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 12*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = CubeIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 8;
-			TempBufferIndicesStored += 12*3;
+			AddCubeIndices();
 			break;
 
 		case BRIGHTLIGHT_SIREN:
@@ -869,10 +878,7 @@ CBrightLights::Render(void)
 				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored+j], r, g, b, a);
 				RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored+j], pos.x, pos.y, pos.z);
 			}
-			for(j = 0; j < 4*3; j++)
-				TempBufferRenderIndexList[TempBufferIndicesStored+j] = TrafficLightIndices[j] + TempBufferVerticesStored;
-			TempBufferVerticesStored += 6;
-			TempBufferIndicesStored += 4*3;
+			AddHexagonIndices();
 			break;
 
 		}
@@ -945,10 +951,43 @@ CShinyTexts::RegisterOne(CVector p0, CVector p1, CVector p2, CVector p3,
 	NumShinyTexts++;
 }
 
+static void
+AddShinyTextQuad(const CShinyText &text, uint8 r, uint8 g, uint8 b)
+{
+	int ix, v;
+
+	v = TempBufferVerticesStored;
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+0], r, g, b, 255);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+0], text.m_verts[0].x, text.m_verts[0].y, text.m_verts[0].z);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+0], text.m_texCoords[0].x);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+0], text.m_texCoords[0].y);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+1], r, g, b, 255);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+1], text.m_verts[1].x, text.m_verts[1].y, text.m_verts[1].z);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+1], text.m_texCoords[1].x);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+1], text.m_texCoords[1].y);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+2], r, g, b, 255);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+2], text.m_verts[2].x, text.m_verts[2].y, text.m_verts[2].z);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+2], text.m_texCoords[2].x);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+2], text.m_texCoords[2].y);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+3], r, g, b, 255);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+3], text.m_verts[3].x, text.m_verts[3].y, text.m_verts[3].z);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+3], text.m_texCoords[3].x);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+3], text.m_texCoords[3].y);
+	ix = TempBufferIndicesStored;
+	TempBufferRenderIndexList[ix+0] = 0 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+1] = 1 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+2] = 2 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+3] = 2 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+4] = 1 + TempBufferVerticesStored;
+	TempBufferRenderIndexList[ix+5] = 3 + TempBufferVerticesStored;
+	TempBufferVerticesStored += 4;
+	TempBufferIndicesStored += 6;
+}
+
 void
 CShinyTexts::Render(void)
 {
-	int i, ix, v;
+	int i;
 	RwTexture *lastTex = nil;
 
 	if(NumShinyTexts == 0)
@@ -978,32 +1017,7 @@ CShinyTexts::Render(void)
 				lastTex = gpWalkDontTex;
 			}
 	quad:
-			v = TempBufferVerticesStored;
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+0], r, g, b, 255);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[v+0], aShinyTexts[i].m_verts[0].x, aShinyTexts[i].m_verts[0].y, aShinyTexts[i].m_verts[0].z);
-			RwIm3DVertexSetU(&TempBufferRenderVertices[v+0], aShinyTexts[i].m_texCoords[0].x);
-			RwIm3DVertexSetV(&TempBufferRenderVertices[v+0], aShinyTexts[i].m_texCoords[0].y);
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+1], r, g, b, 255);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[v+1], aShinyTexts[i].m_verts[1].x, aShinyTexts[i].m_verts[1].y, aShinyTexts[i].m_verts[1].z);
-			RwIm3DVertexSetU(&TempBufferRenderVertices[v+1], aShinyTexts[i].m_texCoords[1].x);
-			RwIm3DVertexSetV(&TempBufferRenderVertices[v+1], aShinyTexts[i].m_texCoords[1].y);
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+2], r, g, b, 255);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[v+2], aShinyTexts[i].m_verts[2].x, aShinyTexts[i].m_verts[2].y, aShinyTexts[i].m_verts[2].z);
-			RwIm3DVertexSetU(&TempBufferRenderVertices[v+2], aShinyTexts[i].m_texCoords[2].x);
-			RwIm3DVertexSetV(&TempBufferRenderVertices[v+2], aShinyTexts[i].m_texCoords[2].y);
-			RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+3], r, g, b, 255);
-			RwIm3DVertexSetPos(&TempBufferRenderVertices[v+3], aShinyTexts[i].m_verts[3].x, aShinyTexts[i].m_verts[3].y, aShinyTexts[i].m_verts[3].z);
-			RwIm3DVertexSetU(&TempBufferRenderVertices[v+3], aShinyTexts[i].m_texCoords[3].x);
-			RwIm3DVertexSetV(&TempBufferRenderVertices[v+3], aShinyTexts[i].m_texCoords[3].y);
-			ix = TempBufferIndicesStored;
-			TempBufferRenderIndexList[ix+0] = 0 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+1] = 1 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+2] = 2 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+3] = 2 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+4] = 1 + TempBufferVerticesStored;
-			TempBufferRenderIndexList[ix+5] = 3 + TempBufferVerticesStored;
-			TempBufferVerticesStored += 4;
-			TempBufferIndicesStored += 6;
+			AddShinyTextQuad(aShinyTexts[i], r, g, b);
 			break;
 
 		case SHINYTEXT_FLAT:
