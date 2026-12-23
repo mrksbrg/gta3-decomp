@@ -649,12 +649,18 @@ DoesDriverFlee(CVehicle *vehicle, bool bFrightensDriver)
 		bFrightensDriver && vehicle->m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE;
 }
 
+static bool
+IsProtectedFrom(CVehicle *vehicle, CEntity *damagedBy)
+{
+	return vehicle->bOnlyDamagedByPlayer && (damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle());
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
 	if (!bCanBeDamaged)
 		return;
-	if (bOnlyDamagedByPlayer && (damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle()))
+	if (IsProtectedFrom(this, damagedBy))
 		return;
 	bool bFrightensDriver = false;
 	switch (weaponType) {
