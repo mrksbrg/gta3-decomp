@@ -677,6 +677,44 @@ FindCarForCover(CPed *ped)
 	return foundVeh;
 }
 
+static CVector
+ChooseCoverPosition(CPed *ped, CVehicle *foundVeh)
+{
+	// Unused.
+	// CVector lfWheelPos, rfWheelPos;
+	// foundVeh->GetComponentWorldPosition(CAR_WHEEL_RF, rfWheelPos);
+	// foundVeh->GetComponentWorldPosition(CAR_WHEEL_LF, lfWheelPos);
+	CVector rightSide, leftSide;
+
+	// 3 persons can use the car as cover. Found the correct position for us.
+	if (foundVeh->m_numPedsUseItAsCover == 2) {
+		rightSide = CVector(1.5f, -0.5f, 0.0f);
+		leftSide = CVector(-1.5f, -0.5f, 0.0f);
+	} else if (foundVeh->m_numPedsUseItAsCover == 1) {
+		rightSide = CVector(1.5f, 0.5f, 0.0f);
+		leftSide = CVector(-1.5f, 0.5f, 0.0f);
+	} else if (foundVeh->m_numPedsUseItAsCover == 0) {
+		rightSide = CVector(1.5f, 0.0f, 0.0f);
+		leftSide = CVector(-1.5f, 0.0f, 0.0f);
+	}
+
+	CMatrix vehMatrix(foundVeh->GetMatrix());
+	CVector duckAtRightSide = Multiply3x3(vehMatrix, rightSide) + foundVeh->GetPosition();
+
+	CVector duckAtLeftSide = Multiply3x3(vehMatrix, leftSide) + foundVeh->GetPosition();
+
+	CVector distWithPedRightSide = ped->m_pedInObjective->GetPosition() - duckAtRightSide;
+	CVector distWithPedLeftSide = ped->m_pedInObjective->GetPosition() - duckAtLeftSide;
+
+	CVector duckPos;
+	if (distWithPedRightSide.MagnitudeSqr() <= distWithPedLeftSide.MagnitudeSqr())
+		duckPos = duckAtLeftSide;
+	else
+		duckPos = duckAtRightSide;
+
+	return duckPos;
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -710,37 +748,7 @@ CPed::DuckAndCover(void)
 	if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
 		foundVeh = FindCarForCover(this);
 		if (foundVeh) {
-			// Unused.
-			// CVector lfWheelPos, rfWheelPos;
-			// foundVeh->GetComponentWorldPosition(CAR_WHEEL_RF, rfWheelPos);
-			// foundVeh->GetComponentWorldPosition(CAR_WHEEL_LF, lfWheelPos);
-			CVector rightSide, leftSide;
-
-			// 3 persons can use the car as cover. Found the correct position for us.
-			if (foundVeh->m_numPedsUseItAsCover == 2) {
-				rightSide = CVector(1.5f, -0.5f, 0.0f);
-				leftSide = CVector(-1.5f, -0.5f, 0.0f);
-			} else if (foundVeh->m_numPedsUseItAsCover == 1) {
-				rightSide = CVector(1.5f, 0.5f, 0.0f);
-				leftSide = CVector(-1.5f, 0.5f, 0.0f);
-			} else if (foundVeh->m_numPedsUseItAsCover == 0) {
-				rightSide = CVector(1.5f, 0.0f, 0.0f);
-				leftSide = CVector(-1.5f, 0.0f, 0.0f);
-			}
-
-			CMatrix vehMatrix(foundVeh->GetMatrix());
-			CVector duckAtRightSide = Multiply3x3(vehMatrix, rightSide) + foundVeh->GetPosition();
-
-			CVector duckAtLeftSide = Multiply3x3(vehMatrix, leftSide) + foundVeh->GetPosition();
-
-			CVector distWithPedRightSide = m_pedInObjective->GetPosition() - duckAtRightSide;
-			CVector distWithPedLeftSide = m_pedInObjective->GetPosition() - duckAtLeftSide;
-
-			CVector duckPos;
-			if (distWithPedRightSide.MagnitudeSqr() <= distWithPedLeftSide.MagnitudeSqr())
-				duckPos = duckAtLeftSide;
-			else
-				duckPos = duckAtRightSide;
+			CVector duckPos = ChooseCoverPosition(this, foundVeh);
 
 			if (CWorld::TestSphereAgainstWorld(duckPos, 0.5f, nil, true, true, true, false, false, false)
 				&& CWorld::GetIsLineOfSightClear(GetPosition(), duckPos, 1, 0, 0, 1, 0, 0, 0)) {
