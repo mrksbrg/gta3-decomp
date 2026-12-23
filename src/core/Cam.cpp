@@ -691,6 +691,12 @@ CCam::LookBehind(void)
 	}
 }
 
+static bool
+IsStringOrBoatCam(CCam *cam)
+{
+	return (cam->Mode == CCam::MODE_CAM_ON_A_STRING || cam->Mode == CCam::MODE_BEHINDBOAT) && cam->CamTargetEntity->IsVehicle();
+}
+
 void
 CCam::LookLeft(void)
 {
@@ -699,7 +705,7 @@ CCam::LookLeft(void)
 	CColPoint colPoint;
 	CEntity *entity;
 
-	if((Mode == MODE_CAM_ON_A_STRING || Mode == MODE_BEHINDBOAT) && CamTargetEntity->IsVehicle()){
+	if(IsStringOrBoatCam(this)){
 		LookingLeft = true;
 		TargetCoors = CamTargetEntity->GetPosition();
 		Front = CamTargetEntity->GetPosition() - Source;
