@@ -105,3 +105,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,DoFade,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CMenuMultiChoice::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CMenuMultiChoiceTwoLines::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CFileLoader::LoadObjectTypes,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,

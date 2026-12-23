@@ -967,6 +967,12 @@ CFileLoader::AddTexDictionaries(RwTexDictionary *dst, RwTexDictionary *src)
 #define isLine3(l, a, b, c) ((l[0] == a) && (l[1] == b) && (l[2] == c))
 #define isLine4(l, a, b, c, d) ((l[0] == a) && (l[1] == b) && (l[2] == c) && (l[3] == d))
 
+static bool
+IsLineSkipped(const char *line)
+{
+	return *line == '\0' || *line == '#';
+}
+
 void
 CFileLoader::LoadObjectTypes(const char *filename)
 {
@@ -996,7 +1002,7 @@ CFileLoader::LoadObjectTypes(const char *filename)
 
 	fd = CFileMgr::OpenFile(filename, "rb");
 	for(line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)){
-		if(*line == '\0' || *line == '#')
+		if(IsLineSkipped(line))
 			continue;
 
 		if(section == NONE){
