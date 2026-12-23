@@ -846,6 +846,12 @@ CHeli::GenerateHeli(bool catalina)
 	return heli;
 }
 
+static bool
+HasFlownAway(CHeli *heli)
+{
+	return heli && heli->m_heliStatus == HELI_STATUS_FLY_AWAY && heli->GetPosition().z > 150.0f;
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -899,7 +905,7 @@ CHeli::UpdateHelis(void)
 
 	// Delete helis that we no longer need
 	for(i = 0; i < NUM_HELIS; i++)
-		if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_FLY_AWAY && pHelis[i]->GetPosition().z > 150.0f){
+		if(HasFlownAway(pHelis[i])){
 			CWorld::Remove(pHelis[i]);
 			delete pHelis[i];
 			pHelis[i] = nil;
