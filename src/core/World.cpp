@@ -2053,6 +2053,22 @@ AffectPedByExplosion(CPed *pPed, CEntity *pCreator, const CVector &vecForceDir, 
 	}
 }
 
+static void
+TurnEntityByExplosion(CPhysical *pEntity, const CVector &position, const CVector &vecForceDir)
+{
+	float fBoundRadius = pEntity->GetBoundRadius();
+	float fDistanceZ = position.z - pEntity->GetPosition().z;
+	float fPointZ = fBoundRadius;
+	if(Max(fDistanceZ, -fBoundRadius) < fBoundRadius) {
+		if(fDistanceZ <= -fBoundRadius)
+			fPointZ = -fBoundRadius;
+		else
+			fPointZ = fDistanceZ;
+	}
+	pEntity->ApplyTurnForce(vecForceDir.x, vecForceDir.y, vecForceDir.z,
+	                        0.0f, 0.0f, fPointZ);
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -2111,17 +2127,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 					if(pEntity == FindPlayerPed()) vecForceDir.z = Min(vecForceDir.z, 1.0f);
 					pEntity->ApplyMoveForce(vecForceDir);
 					if(!pEntity->bPedPhysics) {
-						float fBoundRadius = pEntity->GetBoundRadius();
-						float fDistanceZ = position.z - pEntity->GetPosition().z;
-						float fPointZ = fBoundRadius;
-						if(Max(fDistanceZ, -fBoundRadius) < fBoundRadius) {
-							if(fDistanceZ <= -fBoundRadius)
-								fPointZ = -fBoundRadius;
-							else
-								fPointZ = fDistanceZ;
-						}
-						pEntity->ApplyTurnForce(vecForceDir.x, vecForceDir.y, vecForceDir.z,
-						                        0.0f, 0.0f, fPointZ);
+						TurnEntityByExplosion(pEntity, position, vecForceDir);
 					}
 					switch(pEntity->GetType()) {
 					case ENTITY_TYPE_VEHICLE:
