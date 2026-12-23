@@ -287,6 +287,19 @@ ChooseChaseDistance(CHeli *heli, float &targetHeight)
 		targetHeight = 30.0f - heli->m_nHeliId*7.5f;
 }
 
+static void
+ApproachSpeed(CHeli *heli, const CVector2D &targetSpeed, const CVector2D &speedDir, float speedDiff)
+{
+	float speedInc = CTimer::GetTimeStep()*0.002f;
+	if(speedDiff < speedInc){
+		heli->m_vecMoveSpeed.x = targetSpeed.x;
+		heli->m_vecMoveSpeed.y = targetSpeed.y;
+	}else{
+		heli->m_vecMoveSpeed.x += speedDir.x*speedInc;
+		heli->m_vecMoveSpeed.y += speedDir.y*speedInc;
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -508,14 +521,7 @@ CHeli::ProcessControl(void)
 		speedDir /= speedDiff;
 	else
 		speedDir.x = 1.0f;
-	float speedInc = CTimer::GetTimeStep()*0.002f;
-	if(speedDiff < speedInc){
-		m_vecMoveSpeed.x = targetSpeed.x;
-		m_vecMoveSpeed.y = targetSpeed.y;
-	}else{
-		m_vecMoveSpeed.x += speedDir.x*speedInc;
-		m_vecMoveSpeed.y += speedDir.y*speedInc;
-	}
+	ApproachSpeed(this, targetSpeed, speedDir, speedDiff);
 	GetMatrix().GetPosition().x += m_vecMoveSpeed.x*CTimer::GetTimeStep();
 	GetMatrix().GetPosition().y += m_vecMoveSpeed.y*CTimer::GetTimeStep();
 
