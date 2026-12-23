@@ -35,13 +35,13 @@ CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaO
 						checkObjects, checkDummies, true, true))
 				return a;
 		}
-		if(BetaOffset >= 0.0f){
-			ToSource = CVector(Cos(Beta + BetaOffset - a), Sin(Beta + BetaOffset - a), 0.0f)*Dist;
-			if(!CWorld::ProcessLineOfSight(Target, Target + ToSource,
-						point, ent, checkBuildings, checkVehicles, checkPeds,
-						checkObjects, checkDummies, true, true))
-				return -a;
-		}
+		if(!(BetaOffset >= 0.0f))
+			continue;
+		ToSource = CVector(Cos(Beta + BetaOffset - a), Sin(Beta + BetaOffset - a), 0.0f)*Dist;
+		if(!CWorld::ProcessLineOfSight(Target, Target + ToSource,
+					point, ent, checkBuildings, checkVehicles, checkPeds,
+					checkObjects, checkDummies, true, true))
+			return -a;
 	}
 	return 0.0f;
 }
