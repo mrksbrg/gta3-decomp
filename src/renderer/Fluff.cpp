@@ -565,6 +565,15 @@ PickStoreMessage(const char *previousMessage, const char *&message)
 }
 
 static void
+PickLastUsedCarsMessage(const char *&message)
+{
+	if (CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_FRENCH || CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_GERMAN)
+		message = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
+	else
+		message = "HTTP:((ROCKSTARGAMES.COM(GRANDTHEFTAUTO3(CAPITALAUTOS    ";
+}
+
+static void
 PickUsedCarsMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
@@ -599,10 +608,7 @@ PickUsedCarsMessage(const char *previousMessage, const char *&message)
 			message = "FREE FLUFFY DICE WITH ALL PURCHASES. . .";
 			break;
 		case 9:
-			if (CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_FRENCH || CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_GERMAN)
-				message = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
-			else
-				message = "HTTP:((ROCKSTARGAMES.COM(GRANDTHEFTAUTO3(CAPITALAUTOS    ";
+			PickLastUsedCarsMessage(message);
 			break;
 		case 10:
 			message = FindTimeMessage();
