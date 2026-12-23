@@ -39,6 +39,12 @@ HasNodeAboveRight(const uint8 nodeIdX, const uint8 nodeIdY)
 	return nodeIdX < 39 && nodeIdY < 39;
 }
 
+static bool
+HasNodeAboveLeft(const uint8 nodeIdX, const uint8 nodeIdY)
+{
+	return nodeIdX > 0 && nodeIdY < 39;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -130,7 +136,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 			pPathNode = &pathNodes[nodeIdX][nodeIdY + 1];
 		else if (nodeIdX > 0 && nodeIdY > 0 && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX - 1][nodeIdY - 1];
-		else if (nodeIdX > 0 && nodeIdY < 39 && pathNodes[nodeIdX - 1][nodeIdY + 1].id + 7 == pPathNode->id)
+		else if (HasNodeAboveLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY + 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX - 1][nodeIdY + 1];
 		else if (nodeIdX < 39 && nodeIdY > 0 && pathNodes[nodeIdX + 1][nodeIdY - 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX + 1][nodeIdY - 1];
