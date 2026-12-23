@@ -95,6 +95,19 @@ EnterCarOfLeader(CPed *ped)
 	}
 }
 
+static void
+AttackTargetOfLeader(CPed *ped)
+{
+	CEntity *lookTargetOfLeader = ped->m_leader->m_pLookTarget;
+	if (CanLookAtTargetOfLeader(ped, lookTargetOfLeader)) {
+
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, lookTargetOfLeader);
+		ped->SetObjectiveTimer(8000);
+		ped->SetLookFlag(ped->m_leader->m_pLookTarget, false);
+		ped->SetLookTimer(500);
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -152,14 +165,7 @@ CPed::UpdateFromLeader(void)
 		} else if (CanKeepObjective(this)) {
 
 			if (m_leader->m_nPedState == PED_ATTACK) {
-				CEntity *lookTargetOfLeader = m_leader->m_pLookTarget;
-				if (CanLookAtTargetOfLeader(this, lookTargetOfLeader)) {
-
-					SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, lookTargetOfLeader);
-					SetObjectiveTimer(8000);
-					SetLookFlag(m_leader->m_pLookTarget, false);
-					SetLookTimer(500);
-				}
+				AttackTargetOfLeader(this);
 			} else {
 				if (IsPedInControl() && m_nPedState != PED_ATTACK) {
 #ifndef VC_PED_PORTS
