@@ -1253,3 +1253,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,ApplyRotationAndTranslation,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,FrameUpdateCallBackWithVelocityExtractionNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,FrameUpdateCallBackSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,cMusicManager::Service,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,

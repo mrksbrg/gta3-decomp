@@ -254,12 +254,18 @@ ResetTrackServiceTime(cMusicManager *manager)
 	}
 }
 
+static bool
+IsOutOfUse(cMusicManager *manager)
+{
+	return !manager->m_bIsInitialised || manager->m_bDisabled;
+}
+
 void
 cMusicManager::Service()
 {
 	ResetTrackServiceTime(this);
 
-	if (!m_bIsInitialised || m_bDisabled) return;
+	if (IsOutOfUse(this)) return;
 
 	if (m_nMusicMode == MUSICMODE_CUTSCENE) {
 		SampleManager.SetStreamedVolumeAndPan(MAX_VOLUME, 63, TRUE);
