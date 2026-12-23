@@ -47,6 +47,18 @@ COneSheet::RemoveFromList(void)
 }
 
 
+static uint32
+FindAlphaOfMovingSheet(COneSheet *sheet, uint32 alpha)
+{
+	if(!sheet->m_isVisible || !sheet->m_targetIsVisible){
+		float t = (float)(CTimer::GetTimeInMilliseconds() - sheet->m_moveStart)/sheet->m_moveDuration;
+		float f1 = sheet->m_isVisible ? 1.0f-t : 0.0f;
+		float f2 = sheet->m_targetIsVisible ? t : 0.0f;
+		alpha = 128 * (f1+f2);
+	}
+	return alpha;
+}
+
 void
 CRubbish::Render(void)
 {
@@ -80,12 +92,7 @@ CRubbish::Render(void)
 			}else{
 				pos = sheet->m_animatedPos;
 				// Not fully visible during animation, calculate current alpha
-				if(!sheet->m_isVisible || !sheet->m_targetIsVisible){
-					float t = (float)(CTimer::GetTimeInMilliseconds() - sheet->m_moveStart)/sheet->m_moveDuration;
-					float f1 = sheet->m_isVisible ? 1.0f-t : 0.0f;
-					float f2 = sheet->m_targetIsVisible ? t : 0.0f;
-					alpha = 128 * (f1+f2);
-				}
+				alpha = FindAlphaOfMovingSheet(sheet, alpha);
 			}
 
 			float camDist = (pos - TheCamera.GetPosition()).Magnitude2D();
