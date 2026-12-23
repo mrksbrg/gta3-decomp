@@ -65,6 +65,41 @@ ShouldBeLockedInitially(CAutomobile *car, int32 id)
 	       (id == MI_POLICE || id == MI_ENFORCER || id == MI_RHINO);
 }
 
+static void
+InitDoors(CAutomobile *car)
+{
+	if(car->bIsBus){
+		car->Doors[DOOR_FRONT_LEFT].Init(-HALFPI, 0.0f, 0, 2);
+		car->Doors[DOOR_FRONT_RIGHT].Init(0.0f, HALFPI, 1, 2);
+	}else{
+		car->Doors[DOOR_FRONT_LEFT].Init(-PI*0.4f, 0.0f, 0, 2);
+		car->Doors[DOOR_FRONT_RIGHT].Init(0.0f, PI*0.4f, 1, 2);
+	}
+	if(car->bIsVan){
+		car->Doors[DOOR_REAR_LEFT].Init(-HALFPI, 0.0f, 1, 2);
+		car->Doors[DOOR_REAR_RIGHT].Init(0.0f, HALFPI, 0, 2);
+	}else{
+		car->Doors[DOOR_REAR_LEFT].Init(-PI*0.4f, 0.0f, 0, 2);
+		car->Doors[DOOR_REAR_RIGHT].Init(0.0f, PI*0.4f, 1, 2);
+	}
+	if(car->pHandling->Flags & HANDLING_REV_BONNET)
+		car->Doors[DOOR_BONNET].Init(-PI*0.3f, 0.0f, 1, 0);
+	else
+		car->Doors[DOOR_BONNET].Init(0.0f, PI*0.3f, 1, 0);
+	if(car->pHandling->Flags & HANDLING_HANGING_BOOT)
+		car->Doors[DOOR_BOOT].Init(-PI*0.4f, 0.0f, 0, 0);
+	else if(car->pHandling->Flags & HANDLING_TAILGATE_BOOT)
+		car->Doors[DOOR_BOOT].Init(0.0, HALFPI, 1, 0);
+	else
+		car->Doors[DOOR_BOOT].Init(-PI*0.3f, 0.0f, 1, 0);
+	if(car->pHandling->Flags & HANDLING_NO_DOORS){
+		car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
+	}
+}
+
 CAutomobile::CAutomobile(int32 id, uint8 CreatedBy)
  : CVehicle(CreatedBy)
 {
@@ -95,36 +130,7 @@ CAutomobile::CAutomobile(int32 id, uint8 CreatedBy)
 	bLowVehicle = !!(pHandling->Flags & HANDLING_IS_LOW);
 
 	// Doors
-	if(bIsBus){
-		Doors[DOOR_FRONT_LEFT].Init(-HALFPI, 0.0f, 0, 2);
-		Doors[DOOR_FRONT_RIGHT].Init(0.0f, HALFPI, 1, 2);
-	}else{
-		Doors[DOOR_FRONT_LEFT].Init(-PI*0.4f, 0.0f, 0, 2);
-		Doors[DOOR_FRONT_RIGHT].Init(0.0f, PI*0.4f, 1, 2);
-	}
-	if(bIsVan){
-		Doors[DOOR_REAR_LEFT].Init(-HALFPI, 0.0f, 1, 2);
-		Doors[DOOR_REAR_RIGHT].Init(0.0f, HALFPI, 0, 2);
-	}else{
-		Doors[DOOR_REAR_LEFT].Init(-PI*0.4f, 0.0f, 0, 2);
-		Doors[DOOR_REAR_RIGHT].Init(0.0f, PI*0.4f, 1, 2);
-	}
-	if(pHandling->Flags & HANDLING_REV_BONNET)
-		Doors[DOOR_BONNET].Init(-PI*0.3f, 0.0f, 1, 0);
-	else
-		Doors[DOOR_BONNET].Init(0.0f, PI*0.3f, 1, 0);
-	if(pHandling->Flags & HANDLING_HANGING_BOOT)
-		Doors[DOOR_BOOT].Init(-PI*0.4f, 0.0f, 0, 0);
-	else if(pHandling->Flags & HANDLING_TAILGATE_BOOT)
-		Doors[DOOR_BOOT].Init(0.0, HALFPI, 1, 0);
-	else
-		Doors[DOOR_BOOT].Init(-PI*0.3f, 0.0f, 1, 0);
-	if(pHandling->Flags & HANDLING_NO_DOORS){
-		Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
-	}
+	InitDoors(this);
 
 	for(i = 0; i < 6; i++)
 		m_randomValues[i] = CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
