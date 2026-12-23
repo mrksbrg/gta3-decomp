@@ -260,6 +260,12 @@ IsOutOfUse(cMusicManager *manager)
 	return !manager->m_bIsInitialised || manager->m_bDisabled;
 }
 
+static bool
+HasToStopStream(cMusicManager *manager)
+{
+	return manager->m_nNextTrack == NO_TRACK && SampleManager.IsStreamPlaying();
+}
+
 void
 cMusicManager::Service()
 {
@@ -275,7 +281,7 @@ cMusicManager::Service()
 	m_nTimer = CTimer::GetTimeInMillisecondsPauseMode();
 	DecideOnTrackService(this);
 
-	if (m_nNextTrack == NO_TRACK && SampleManager.IsStreamPlaying())
+	if (HasToStopStream(this))
 		SampleManager.StopStreamedFile();
 	else switch (m_nMusicMode) {
 		case MUSICMODE_FRONTEND: ServiceFrontEndMode(); break;
