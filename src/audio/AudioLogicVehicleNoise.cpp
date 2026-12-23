@@ -113,43 +113,45 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 		return FALSE;
 
 	veh = params.m_pVehicle;
-	if (IsReversing(veh)) {
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		automobile = (CAutomobile *)params.m_pVehicle;
-		if (automobile->m_nWheelsOnGround > 0)
-			modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
-		else {
-			if (automobile->m_nDriveWheelsOnGround > 0)
-				automobile->m_fGasPedalAudio *= 0.4f;
-			modificator = automobile->m_fGasPedalAudio;
-		}
-		modificator = ABS(modificator);
-		Vol = (REVERSE_GEAR_VOLUME * modificator);
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, REVERSE_GEAR_MAX_DIST, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			if (params.m_pVehicle->m_fGasPedal < 0.0f) {
-				m_sQueueSample.m_nCounter = 61;
-				m_sQueueSample.m_nSampleIndex = SFX_REVERSE_GEAR;
-			} else {
-				m_sQueueSample.m_nCounter = 62;
-				m_sQueueSample.m_nSampleIndex = SFX_REVERSE_GEAR_2;
-			}
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_nFrequency = (6000 * modificator) + 7000;
-			m_sQueueSample.m_nLoopCount = 0;
-			SET_EMITTING_VOLUME(Vol);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 3.0f;
-			m_sQueueSample.m_MaxDistance = REVERSE_GEAR_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_nFramesToPlay = 5;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
+	if (!IsReversing(veh))
+		return TRUE;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	automobile = (CAutomobile *)params.m_pVehicle;
+	if (automobile->m_nWheelsOnGround > 0)
+		modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
+	else {
+		if (automobile->m_nDriveWheelsOnGround > 0)
+			automobile->m_fGasPedalAudio *= 0.4f;
+		modificator = automobile->m_fGasPedalAudio;
 	}
+	modificator = ABS(modificator);
+	Vol = (REVERSE_GEAR_VOLUME * modificator);
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, REVERSE_GEAR_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return TRUE;
+
+	if (params.m_pVehicle->m_fGasPedal < 0.0f) {
+		m_sQueueSample.m_nCounter = 61;
+		m_sQueueSample.m_nSampleIndex = SFX_REVERSE_GEAR;
+	} else {
+		m_sQueueSample.m_nCounter = 62;
+		m_sQueueSample.m_nSampleIndex = SFX_REVERSE_GEAR_2;
+	}
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 3;
+	m_sQueueSample.m_nFrequency = (6000 * modificator) + 7000;
+	m_sQueueSample.m_nLoopCount = 0;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+	m_sQueueSample.m_MaxDistance = REVERSE_GEAR_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_nFramesToPlay = 5;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 	return TRUE;
 }
 
