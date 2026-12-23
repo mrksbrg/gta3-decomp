@@ -142,6 +142,39 @@ CStreaming::LoadInitialVehicles(void)
 		RequestModel(id, STREAMFLAGS_DONT_REMOVE);
 }
 
+static void
+StreamLawEnforcement(void)
+{
+	if(FindPlayerPed()->m_pWanted->AreSwatRequired()){
+		CStreaming::RequestModel(MI_ENFORCER, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(MI_SWAT, STREAMFLAGS_DONT_REMOVE);
+	}else{
+		CStreaming::SetModelIsDeletable(MI_ENFORCER);
+		if(!CStreaming::HasModelLoaded(MI_ENFORCER))
+			CStreaming::SetModelIsDeletable(MI_SWAT);
+	}
+
+	if(FindPlayerPed()->m_pWanted->AreFbiRequired()){
+		CStreaming::RequestModel(MI_FBICAR, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(MI_FBI, STREAMFLAGS_DONT_REMOVE);
+	}else{
+		CStreaming::SetModelIsDeletable(MI_FBICAR);
+		if(!CStreaming::HasModelLoaded(MI_FBICAR))
+			CStreaming::SetModelIsDeletable(MI_FBI);
+	}
+
+	if(FindPlayerPed()->m_pWanted->AreArmyRequired()){
+		CStreaming::RequestModel(MI_RHINO, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(MI_BARRACKS, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(MI_ARMY, STREAMFLAGS_DONT_REMOVE);
+	}else{
+		CStreaming::SetModelIsDeletable(MI_RHINO);
+		CStreaming::SetModelIsDeletable(MI_BARRACKS);
+		if(!CStreaming::HasModelLoaded(MI_RHINO) && !CStreaming::HasModelLoaded(MI_BARRACKS))
+			CStreaming::SetModelIsDeletable(MI_ARMY);
+	}
+}
+
 void
 CStreaming::StreamVehiclesAndPeds(void)
 {
@@ -157,34 +190,7 @@ CStreaming::StreamVehiclesAndPeds(void)
 		)
 		return;
 
-	if(FindPlayerPed()->m_pWanted->AreSwatRequired()){
-		RequestModel(MI_ENFORCER, STREAMFLAGS_DONT_REMOVE);
-		RequestModel(MI_SWAT, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		SetModelIsDeletable(MI_ENFORCER);
-		if(!HasModelLoaded(MI_ENFORCER))
-			SetModelIsDeletable(MI_SWAT);
-	}
-
-	if(FindPlayerPed()->m_pWanted->AreFbiRequired()){
-		RequestModel(MI_FBICAR, STREAMFLAGS_DONT_REMOVE);
-		RequestModel(MI_FBI, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		SetModelIsDeletable(MI_FBICAR);
-		if(!HasModelLoaded(MI_FBICAR))
-			SetModelIsDeletable(MI_FBI);
-	}
-
-	if(FindPlayerPed()->m_pWanted->AreArmyRequired()){
-		RequestModel(MI_RHINO, STREAMFLAGS_DONT_REMOVE);
-		RequestModel(MI_BARRACKS, STREAMFLAGS_DONT_REMOVE);
-		RequestModel(MI_ARMY, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		SetModelIsDeletable(MI_RHINO);
-		SetModelIsDeletable(MI_BARRACKS);
-		if(!HasModelLoaded(MI_RHINO) && !HasModelLoaded(MI_BARRACKS))
-			SetModelIsDeletable(MI_ARMY);
-	}
+	StreamLawEnforcement();
 
 	if(FindPlayerPed()->m_pWanted->NumOfHelisRequired() > 0)
 		RequestModel(MI_CHOPPER, STREAMFLAGS_DONT_REMOVE);
