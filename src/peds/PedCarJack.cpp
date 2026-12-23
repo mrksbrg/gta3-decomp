@@ -439,6 +439,17 @@ ConfrontCarJacker(CPed *ped, CPed *driver)
 }
 
 static void
+TakeCarBackFromPlayer(CPed *ped, CPed *driver)
+{
+#ifndef VC_PED_PORTS
+	if (CGeneral::GetRandomNumber() & 1)
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
+	else
+#endif
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+}
+
+static void
 ReactToBeingDraggedOut(CPed *ped, CPed *driver)
 {
 	if (ped->IsPlayer()) {
@@ -456,13 +467,7 @@ ReactToBeingDraggedOut(CPed *ped, CPed *driver)
 		ConfrontCarJacker(ped, driver);
 
 	} else if (WillTakeCarBackFromPlayer(ped, driver)) {
-
-#ifndef VC_PED_PORTS
-		if (CGeneral::GetRandomNumber() & 1)
-			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, driver);
-		else
-#endif
-			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+		TakeCarBackFromPlayer(ped, driver);
 
 	} else {
 #ifdef VC_PED_PORTS
