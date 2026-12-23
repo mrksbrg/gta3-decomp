@@ -945,6 +945,22 @@ ResetPedSlots(void)
 	nCurrentPedSlot = 0;
 }
 
+static void
+ResetProvidersAndSamples()
+{
+	{
+		ResetProviders();
+	}
+
+	{
+		ResetSampleBanks();
+	}
+
+	{
+		ResetPedSlots();
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -976,17 +992,7 @@ cSampleManager::Initialise(void)
 		m_nMonoMode = 0;
 	}
 	
-	{
-		ResetProviders();
-	}
-	
-	{
-		ResetSampleBanks();
-	}
-	
-	{
-		ResetPedSlots();
-	}
+	ResetProvidersAndSamples();
 	
 	{
 		for ( int32 i = 0; i < NUM_CHANNELS; i++ )
