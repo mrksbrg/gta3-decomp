@@ -40,6 +40,12 @@
 #include "Zones.h"
 #include "Wanted.h"
 
+static bool
+IsUnwantedPedType(ePedType pedtype, int attempt)
+{
+	return pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -976,7 +982,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		int mi;
 		ePedType pedtype = PEDTYPE_COP;
 		int attempt = 0;
-		while (pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5) {
+		while (IsUnwantedPedType(pedtype, attempt)) {
 			mi = CPopulation::ChooseCivilianOccupation(zoneinfo.pedGroup);
 			if (CModelInfo::GetModelInfo(mi)->GetRwObject())
 				pedtype = ((CPedModelInfo*)(CModelInfo::GetModelInfo(mi)))->m_pedType;
