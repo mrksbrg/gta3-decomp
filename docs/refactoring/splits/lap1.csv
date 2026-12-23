@@ -9,3 +9,7 @@ src/core/StreamingIslands.cpp,src/core/Streaming.cpp,f3ac6a7edb
 src/core/StreamingLoad.cpp,src/core/Streaming.cpp,f3ac6a7edb
 src/core/StreamingSectors.cpp,src/core/Streaming.cpp,f3ac6a7edb
 src/core/StreamingTraffic.cpp,src/core/Streaming.cpp,f3ac6a7edb
+src/core/ControllerButtons.cpp,src/core/ControllerConfig.cpp,382b1c450a
+src/core/ControllerDefaults.cpp,src/core/ControllerConfig.cpp,382b1c450a
+src/core/ControllerKeys.cpp,src/core/ControllerConfig.cpp,382b1c450a
+src/core/ControllerText.cpp,src/core/ControllerConfig.cpp,382b1c450a

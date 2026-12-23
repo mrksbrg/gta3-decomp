@@ -164,3 +164,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CRadar::Draw3dMarkers,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CWorld::ClearCarsFromArea,src/core/World.cpp src/core/WorldArea.cpp src/core/WorldExplosion.cpp src/core/WorldFind.cpp src/core/WorldLineOfSight.cpp src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CStreaming::Init,src/core/Streaming.cpp src/core/StreamingConvert.cpp src/core/StreamingIslands.cpp src/core/StreamingLoad.cpp src/core/StreamingSectors.cpp src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CControllerConfigManager::InitDefaultControlConfiguration,src/core/ControllerButtons.cpp src/core/ControllerConfig.cpp src/core/ControllerDefaults.cpp src/core/ControllerKeys.cpp src/core/ControllerText.cpp,identical,19.44.35230,d06a7ceb3560,
