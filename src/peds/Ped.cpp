@@ -5400,11 +5400,17 @@ IsHoldingLongGun(CPed *ped)
 		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN;
 }
 
+static bool
+IsSeekingPos(CPed *ped, const CVector &pos)
+{
+	return ped->m_nPedState == PED_SEEK_POS && ped->m_vecSeekPos.x == pos.x && ped->m_vecSeekPos.y == pos.y;
+}
+
 void
 CPed::SetSeek(CVector pos, float distanceToCountDone)
 {
 	if (!IsPedInControl()
-		|| (m_nPedState == PED_SEEK_POS && m_vecSeekPos.x == pos.x && m_vecSeekPos.y == pos.y))
+		|| IsSeekingPos(this, pos))
 		return;
 
 	if (IsHoldingLongGun(this)) {
