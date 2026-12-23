@@ -597,12 +597,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 				}
 
 	float targetAlpha = Asin(Clamp(Front.z, -1.0f, 1.0f)) - zoomModeAlphaOffset;
-	if (targetAlpha <= maxAlphaAllowed) {
-		if (targetAlpha < -CARCAM_SET[camSetArrPos][14])
-			targetAlpha = -CARCAM_SET[camSetArrPos][14];
-	} else {
-		targetAlpha = maxAlphaAllowed;
-	}
+	targetAlpha = LimitToRange(targetAlpha, -CARCAM_SET[camSetArrPos][14], maxAlphaAllowed);
 	float maxAlphaBlendAmount = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][6];
 	float targetAlphaBlendAmount = (1.0f - Pow(CARCAM_SET[camSetArrPos][5], CTimer::GetTimeStep())) * (targetAlpha - Alpha);
 	targetAlphaBlendAmount = LimitToRange(targetAlphaBlendAmount, -maxAlphaBlendAmount, maxAlphaBlendAmount);
