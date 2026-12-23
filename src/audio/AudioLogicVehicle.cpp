@@ -575,6 +575,12 @@ IsTruckEngineSample(uint32 sampleIndex)
 	return sampleIndex == SFX_CAR_IDLE_6 || sampleIndex == SFX_CAR_REV_6;
 }
 
+static bool8
+IsWreckOfPlayer(CVehicle *veh)
+{
+	return FindPlayerVehicle() == veh && veh->GetStatus() == STATUS_WRECKED;
+}
+
 bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
@@ -590,7 +596,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 	if (!(params.m_fDistance < SQR(VEHICLE_ENGINE_MAX_DIST)))
 		return FALSE;
 
-	if (FindPlayerVehicle() == params.m_pVehicle && params.m_pVehicle->GetStatus() == STATUS_WRECKED) {
+	if (IsWreckOfPlayer(params.m_pVehicle)) {
 		SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 		return TRUE;
 	}
