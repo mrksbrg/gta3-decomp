@@ -159,12 +159,18 @@ AddAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
 }
 
 static void
-InsertAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
+MoveAudioEvents(int32 i, tAudioEntity &entity)
 {
 	if (i < NUM_AUDIOENTITY_EVENTS - 1) {
 		memmove(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(int16));
 		memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(float));
 	}
+}
+
+static void
+InsertAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
+{
+	MoveAudioEvents(i, entity);
 	entity.m_awAudioEvent[i] = sound;
 	entity.m_afVolume[i] = vol;
 	if (CanAddEvent(entity))
