@@ -1043,6 +1043,16 @@ FadeOutVehicleAnim(CPed *ped)
 	}
 }
 
+static void
+StopGettingIntoCar(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK)
+		veh->bIsBeingCarJacked = false;
+
+	if (veh->m_nNumGettingIn != 0)
+		veh->m_nNumGettingIn--;
+}
+
 void
 CPed::QuitEnteringCar(void)
 {
@@ -1056,11 +1066,7 @@ CPed::QuitEnteringCar(void)
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
 	
 	if (veh) {
-		if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_nPedState == PED_CARJACK)
-			veh->bIsBeingCarJacked = false;
-
-		if (veh->m_nNumGettingIn != 0)
-			veh->m_nNumGettingIn--;
+		StopGettingIntoCar(this, veh);
 
 #ifdef VC_PED_PORTS
 		if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)
