@@ -442,6 +442,18 @@ SprayHydrantDrops(void)
 	}
 }
 
+static float
+FindSplashDropMult(void)
+{
+	float numDropMult = 1.0f;
+	if(ScreenDroplets::ms_splashObject){
+		float dist = (ScreenDroplets::ms_splashObject->GetPosition() - ScreenDroplets::ms_prevCamPos).Magnitude();
+		numDropMult = 1.0f - (dist - 5.0f)/15.0f;
+		if(numDropMult < 0) numDropMult = 0.0f;	// fix
+	}
+	return numDropMult;
+}
+
 void
 ScreenDroplets::SprayDrops(void)
 {
@@ -461,12 +473,7 @@ ScreenDroplets::SprayDrops(void)
 	};
 	if(ms_splashDuration >= 0){
 		if(ms_numDrops < MAXDROPS) {
-			float numDropMult = 1.0f;
-			if(ms_splashObject){
-				float dist = (ms_splashObject->GetPosition() - ms_prevCamPos).Magnitude();
-				numDropMult = 1.0f - (dist - 5.0f)/15.0f;
-				if(numDropMult < 0) numDropMult = 0.0f;	// fix
-			}
+			float numDropMult = FindSplashDropMult();
 			int n = ndrops[ms_splashDuration] * numDropMult;
 			while(n--)
 				if(ms_numDrops < MAXDROPS){
