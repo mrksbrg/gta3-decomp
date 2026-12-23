@@ -3224,6 +3224,16 @@ CAutomobile::PlaceOnRoadProperly(void)
 	GetMatrix().GetPosition() = CVector((front.x + rear.x) / 2.0f, (front.y + rear.y) / 2.0f, (frontZ + rearZ) / 2.0f + GetHeightAboveRoad());
 }
 
+static bool
+IsPoliceCarRammedByPlayer(CAutomobile *car)
+{
+	return car->bIsLawEnforcer &&
+	       FindPlayerVehicle() && FindPlayerVehicle() == car->m_pDamageEntity &&
+	       car->GetStatus() != STATUS_ABANDONED &&
+	       FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() >= car->m_vecMoveSpeed.Magnitude() &&
+	       FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() > 0.1f;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -3250,11 +3260,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 	}
 
 	if(impulse > 25.0f && GetStatus() != STATUS_WRECKED){
-		if(bIsLawEnforcer &&
-		   FindPlayerVehicle() && FindPlayerVehicle() == m_pDamageEntity &&
-		   GetStatus() != STATUS_ABANDONED &&
-		   FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() >= m_vecMoveSpeed.Magnitude() &&
-		   FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() > 0.1f)
+		if(IsPoliceCarRammedByPlayer(this))
 			FindPlayerPed()->SetWantedLevelNoDrop(1);
 
 		if(GetStatus() == STATUS_PLAYER && impulse > 50.0f){
