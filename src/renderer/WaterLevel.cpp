@@ -1220,6 +1220,20 @@ UpdateWaves(RwTexCoords *wavyTexCoords, RwRGBA *wavyPreLights, RwV3d *wavyVertic
 	}
 }
 
+static float
+FindWakeEffect(float fVertexX, float fVertexY, CBoat **apBoatList)
+{
+	float fDistMult = 0.0f;
+
+	for ( int32 k = 0; k < 4; k++ )
+	{
+		if ( apBoatList[k] != nil )
+			fDistMult += CBoat::IsVertexAffectedByWake(CVector(fVertexX, fVertexY, 0.0f), apBoatList[k]);
+	}
+
+	return fDistMult;
+}
+
 void
 CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
 {
@@ -1307,13 +1321,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 				float fVertexX = (float)i * 4.0f + fX;
 				float fVertexY = (float)j * 4.0f + fY;
 
-				float fDistMult = 0.0f;
-		
-				for ( int32 k = 0; k < 4; k++ )
-				{
-					if ( apBoatList[k] != nil )
-						fDistMult += CBoat::IsVertexAffectedByWake(CVector(fVertexX, fVertexY, 0.0f), apBoatList[k]);
-				}
+				float fDistMult = FindWakeEffect(fVertexX, fVertexY, apBoatList);
 				
 				if ( fDistMult > 0.0f )
 				{
