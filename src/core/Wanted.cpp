@@ -182,6 +182,16 @@ IsSameCrime(const CCrimeBeingQd &crime, eCrimeType type, int32 id)
 	return crime.m_nType == type && crime.m_nId == id;
 }
 
+static int
+FindFreeCrime(CWanted *wanted)
+{
+	int i;
+	for(i = 0; i < 16; i++)
+		if(wanted->m_aCrimes[i].m_nType == CRIME_NONE)
+			break;
+	return i;
+}
+
 // returns whether the crime had been reported already
 bool
 CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool reported, bool policeDoesntCare)
@@ -197,9 +207,7 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 			return false;
 		}
 
-	for(i = 0; i < 16; i++)
-		if(m_aCrimes[i].m_nType == CRIME_NONE)
-			break;
+	i = FindFreeCrime(this);
 	if(i < 16){
 		m_aCrimes[i].m_nType = type;
 		m_aCrimes[i].m_nId = id;
