@@ -293,6 +293,16 @@ CVisibilityPlugins::RenderAlphaAtomics(void)
 		RENDERCALLBACK(node->item.atomic);
 }
 
+static bool
+HasNoZwrite(CSimpleModelInfo *mi)
+{
+#ifdef FIX_BUGS
+	return mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite;
+#else
+	return mi->m_noZwrite;
+#endif
+}
+
 void
 CVisibilityPlugins::RenderFadingEntities(void)
 {
@@ -310,11 +320,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 #endif
 		mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex());
 
-#ifdef FIX_BUGS
-		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
-#else
-		if(mi->m_noZwrite)
-#endif
+		if(HasNoZwrite(mi))
 			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, FALSE);
 #ifdef EXTRA_MODEL_FLAGS
 		else if(mi->m_bIsTree)
@@ -339,11 +345,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 			SetAlphaRef(2);
 		BACKFACE_CULLING_ON;
 #endif
-#ifdef FIX_BUGS
-		if(mi->GetModelType() == MITYPE_SIMPLE && mi->m_noZwrite)
-#else
-		if(mi->m_noZwrite)
-#endif
+		if(HasNoZwrite(mi))
 			RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
 	}
 }
