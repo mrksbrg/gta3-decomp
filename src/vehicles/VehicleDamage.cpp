@@ -315,6 +315,15 @@ IsBombTicking(CVehicle *vehicle, int prev)
 	return vehicle->IsCar() && ((CAutomobile*)vehicle)->m_bombType == CARBOMB_TIMEDACTIVE && (vehicle->m_nBombTimer & 0xFE00) != (prev & 0xFE00);
 }
 
+static void
+CountDownBomb(CVehicle *vehicle, int tick)
+{
+	if(tick > vehicle->m_nBombTimer)
+		vehicle->m_nBombTimer = 0;
+	else
+		vehicle->m_nBombTimer -= tick;
+}
+
 void
 CVehicle::ProcessDelayedExplosion(void)
 {
@@ -323,10 +332,7 @@ CVehicle::ProcessDelayedExplosion(void)
 
 	int tick = CTimer::GetTimeStep()/60.0f*1000.0f;
 	int16 prev = m_nBombTimer;
-	if(tick > m_nBombTimer)
-		m_nBombTimer = 0;
-	else
-		m_nBombTimer -= tick;
+	CountDownBomb(this, tick);
 
 	if(IsBombTicking(this, prev))
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_BOMB_TICK, 0.0f);
