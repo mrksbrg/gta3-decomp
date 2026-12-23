@@ -175,6 +175,20 @@ IsNotInVehicle(CPhysical *pEntity, CPed *pPed)
 	return !pEntity->IsPed() || !pPed->bInVehicle;
 }
 
+static void
+UprootObjectByExplosion(float fPower, CPhysical *pEntity, CObject *pObject, const CVector &position)
+{
+	if (fPower > pObject->m_fUprootLimit || IsFence(pObject->GetModelIndex())) {
+		if (IsGlass(pObject->GetModelIndex())) {
+			CGlass::WindowRespondsToExplosion(pObject, position);
+		} else {
+			pObject->SetIsStatic(false);
+			pObject->AddToMovingList();
+			DamageUprootedObject(pEntity, pObject);
+		}
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -192,15 +206,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 		if(!pEntity->bExplosionProof && (IsNotInVehicle(pEntity, pPed))) {
 			if(pEntity->GetIsStatic()) {
 				if(pEntity->IsObject()) {
-					if (fPower > pObject->m_fUprootLimit || IsFence(pObject->GetModelIndex())) {
-						if (IsGlass(pObject->GetModelIndex())) {
-							CGlass::WindowRespondsToExplosion(pObject, position);
-						} else {
-							pObject->SetIsStatic(false);
-							pObject->AddToMovingList();
-							DamageUprootedObject(pEntity, pObject);
-						}
-					}
+					UprootObjectByExplosion(fPower, pEntity, pObject, position);
 					if(pEntity->GetIsStatic()) {
 						float fDamageMultiplier =
 						    (fRadius - fMagnitude) * 2.0f / fRadius;
