@@ -170,6 +170,20 @@ CanDraw3dMarkers()
 	return CHud::m_Wants_To_Draw_3dMarkers && !TheCamera.m_WideScreenOn && !CHud::m_BigMessage[0][0] && !CHud::m_BigMessage[2][0];
 }
 
+static void
+FadeOutBigMessage()
+{
+	if (BigMessageInUse[0] >= 120.0f) {
+		BigMessageInUse[0] = 120.0f;
+		BigMessageAlpha[0] -= (CTimer::GetTimeStepInMilliseconds() * 0.3f);
+	}
+
+	if (BigMessageAlpha[0] <= 0.0f) {
+		CHud::m_BigMessage[0][0] = 0;
+		BigMessageAlpha[0] = 0.0f;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1050,15 +1064,7 @@ void CHud::Draw()
 				{
 					BigMessageInUse[0] += CTimer::GetTimeStep();
 
-					if (BigMessageInUse[0] >= 120.0f) {
-						BigMessageInUse[0] = 120.0f;
-						BigMessageAlpha[0] -= (CTimer::GetTimeStepInMilliseconds() * 0.3f);
-					}
-
-					if (BigMessageAlpha[0] <= 0.0f) {
-						m_BigMessage[0][0] = 0;
-						BigMessageAlpha[0] = 0.0f;
-					}
+					FadeOutBigMessage();
 				}
 				else {
 					BigMessageX[0] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
