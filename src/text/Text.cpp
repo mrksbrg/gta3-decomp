@@ -313,9 +313,10 @@ UnicodeToAscii(wchar *src)
 	return aStr;
 }
 
-static char*
-CopyAsOneByteText(char *aStr, wchar *src)
+char*
+UnicodeToAsciiForSaveLoad(wchar *src)
 {
+	static char aStr[256];
 	int len;
 	for(len = 0; *src != '\0' && len < 256; len++, src++)
 		if(*src < 256)
@@ -324,13 +325,6 @@ CopyAsOneByteText(char *aStr, wchar *src)
 			aStr[len] = '#';
 	aStr[len] = '\0';
 	return aStr;
-}
-
-char*
-UnicodeToAsciiForSaveLoad(wchar *src)
-{
-	static char aStr[256];
-	return CopyAsOneByteText(aStr, src);
 }
 
 char*
