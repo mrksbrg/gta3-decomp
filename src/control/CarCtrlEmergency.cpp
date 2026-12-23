@@ -72,8 +72,7 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 	}
 	if (NumFiretrucksOnDuty == 0){
 		if (gFireManager.GetTotalActiveFires() < 3){
-			if (CStreaming::HasModelLoaded(MI_FIRETRUCK))
-				CStreaming::SetModelIsDeletable(MI_FIREMAN);
+			AllowRemovingModel(MI_FIRETRUCK, MI_FIREMAN);
 		}else{
 			float distance = 30.0f;
 			CFire* pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance);
