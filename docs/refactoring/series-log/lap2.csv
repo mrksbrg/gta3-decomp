@@ -67,3 +67,4 @@ lap2-065,src/vehicles/CarDoors.cpp,smell overall code complexity,2026-12-24 00:4
 lap2-066,src/peds/PedReact.cpp,smell overall code complexity,2026-12-24 00:43,f04c4fb5f1,7.66,11,2026-12-24 00:45,490d1a01b9,8.28,kept
 lap2-067,src/animation/FrameUpdate.cpp,smell overall code complexity,2026-12-24 00:45,9561af58e9,6.38,4,2026-12-24 00:46,62ec523483,6.65,kept
 lap2-068,src/audio/MusicManager.cpp,smell overall code complexity,2026-12-24 00:46,654e39ed7f,6.6,12,2026-12-24 00:48,11083acda2,7.06,kept
+lap2-069,src/peds/PlayerPed.cpp,smell overall code complexity,2026-12-24 00:48,ae418a7377,6.16,,,,,open
