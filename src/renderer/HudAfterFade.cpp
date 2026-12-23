@@ -303,16 +303,22 @@ StepHelpMessageFade(float &fAlpha)
 	}
 }
 
+static void
+StartNewHelpMessage()
+{
+	if (!CMessages::WideStringCompare(CHud::m_HelpMessage, CHud::m_LastHelpMessage, HELP_MSG_LENGTH)) {
+		StartHelpMessageFade();
+		CMessages::WideStringCopy(CHud::m_LastHelpMessage, CHud::m_HelpMessage, HELP_MSG_LENGTH);
+	}
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
 		return;
 
 	if (m_HelpMessage[0]) {
-		if (!CMessages::WideStringCompare(m_HelpMessage, m_LastHelpMessage, HELP_MSG_LENGTH)) {
-			StartHelpMessageFade();
-			CMessages::WideStringCopy(m_LastHelpMessage, m_HelpMessage, HELP_MSG_LENGTH);
-		}
+		StartNewHelpMessage();
 
 		float fAlpha = 225.0f;
 
