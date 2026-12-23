@@ -140,9 +140,15 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 }
 
 static bool
+IsOutsideLine(float t)
+{
+	return t < 0.0f || t > 1.0f;
+}
+
+static bool
 IsNoNearerHit(float t, float mindist)
 {
-	return t < 0.0f || t > 1.0f || t >= mindist;
+	return IsOutsideLine(t) || t >= mindist;
 }
 
 // If line.p0 lies inside sphere, no collision is registered.
