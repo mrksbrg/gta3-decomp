@@ -343,6 +343,29 @@ void CSceneEdit::Draw(void)
 	}
 }
 
+static void
+FinishGotoCommand(void)
+{
+	if (!CSceneEdit::m_bDrawGotoArrow) {
+		if (CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle && CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE ||
+			!CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle && CSceneEdit::pActors[CSceneEdit::m_nActor]->m_objective == OBJECTIVE_NONE) {
+			if (CSceneEdit::pActors[CSceneEdit::m_nActor]) // if there is something that requires this check the least, it's this one
+				CSceneEdit::m_vecCamHeading = TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].Source;
+			CSceneEdit::m_bCommandActive = false;
+			TheCamera.Cams[TheCamera.ActiveCam].Mode = CCam::MODE_FIGHT_CAM_RUNABOUT;
+			CSceneEdit::m_vecCurrentPosition = CSceneEdit::pActors[CSceneEdit::m_nActor]->GetPosition();
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_NONE);
+			if (CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle)
+				CSceneEdit::pActors[CSceneEdit::m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+		}
+	}
+	if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -611,24 +634,7 @@ void CSceneEdit::ProcessCommand(void)
 				Movie[m_nNumMovieCommands].m_nActorId = m_nActor;
 				Movie[m_nNumMovieCommands++].m_vecPosition = m_vecGotoPosition;
 			}
-			if (!m_bDrawGotoArrow) {
-				if (pActors[m_nActor]->bInVehicle && pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission == MISSION_NONE ||
-					!pActors[m_nActor]->bInVehicle && pActors[m_nActor]->m_objective == OBJECTIVE_NONE) {
-					if (pActors[m_nActor]) // if there is something that requires this check the least, it's this one
-						m_vecCamHeading = TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity->GetPosition() - TheCamera.Cams[TheCamera.ActiveCam].Source;
-					m_bCommandActive = false;
-					TheCamera.Cams[TheCamera.ActiveCam].Mode = CCam::MODE_FIGHT_CAM_RUNABOUT;
-					m_vecCurrentPosition = pActors[m_nActor]->GetPosition();
-					pActors[m_nActor]->SetObjective(OBJECTIVE_NONE);
-					if (pActors[m_nActor]->bInVehicle)
-						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-				}
-			}
-			if (CPad::GetPad(1)->GetCircleJustDown()) {
-				pActors[m_nActor] = nil;
-				m_nActor = -1;
-				m_bCommandActive = false;
-			}
+			FinishGotoCommand();
 		}
 		break;
 	case MOVIE_GET_IN_CAR:
