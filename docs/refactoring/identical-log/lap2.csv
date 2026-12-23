@@ -1133,3 +1133,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,FrameUpdateCallBackWith3dVelocityExtractionSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,cSampleManager::StartStreamedFile,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cSampleManager::StartStreamedFile,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
