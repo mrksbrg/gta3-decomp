@@ -1270,6 +1270,36 @@ CRenderer::ScanSectorList(CPtrList *lists)
 	}
 }
 
+static void
+AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
+{
+	float dx;
+	float dy;
+	switch(CRenderer::SetupEntityVisibility(ent)){
+	case VIS_VISIBLE:
+		CRenderer::InsertEntityIntoList(ent);
+		break;
+	case VIS_INVISIBLE:
+		if(!IsGlass(ent->GetModelIndex()))
+			break;
+		// fall through
+	case VIS_OFFSCREEN:
+		dx = ms_vecCameraPosition.x - ent->GetPosition().x;
+		dy = ms_vecCameraPosition.y - ent->GetPosition().y;
+		if(IsNearCamera(dx, dy) &&
+		   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
+			ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
+		break;
+	case VIS_STREAMME:
+		if(!CStreaming::ms_disableStreaming){
+			CStreaming::RequestModel(ent->GetModelIndex(), 0);
+			if(CStreaming::ms_aInfoForModel[ent->GetModelIndex()].m_loadState != STREAMSTATE_LOADED)
+				CRenderer::m_loadingPriority = true;
+		}
+		break;
+	}
+}
+
 void
 CRenderer::ScanSectorList_Priority(CPtrList *lists)
 {
@@ -1277,7 +1307,6 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 	CPtrList *list;
 	CEntity *ent;
 	int i;
-	float dx, dy;
 
 	for(i = 0; i < NUMSECTORENTITYLISTS; i++){
 		list = &lists[i];
@@ -1288,29 +1317,7 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
 
 			if(IsEntityCullZoneVisible(ent)){
-				switch(SetupEntityVisibility(ent)){
-				case VIS_VISIBLE:
-					InsertEntityIntoList(ent);
-					break;
-				case VIS_INVISIBLE:
-					if(!IsGlass(ent->GetModelIndex()))
-						break;
-					// fall through
-				case VIS_OFFSCREEN:
-					dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-					dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-					if(IsNearCamera(dx, dy) &&
-					   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
-						ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
-					break;
-				case VIS_STREAMME:
-					if(!CStreaming::ms_disableStreaming){
-						CStreaming::RequestModel(ent->GetModelIndex(), 0);
-						if(CStreaming::ms_aInfoForModel[ent->GetModelIndex()].m_loadState != STREAMSTATE_LOADED)
-							m_loadingPriority = true;
-					}
-					break;
-				}
+				AddEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 #ifndef MASTER
 				// actually missing in game
 				EntitiesRendered++;
