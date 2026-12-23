@@ -59,7 +59,9 @@ def changed_lines(before, after):
 
 def mapping(source, before):
     """{line of `before`: line of `source`} for unchanged lines."""
-    m = difflib.SequenceMatcher(None, lines_of(source), lines_of(before), autojunk=False)
+    # without indentation, or a guard clause would lose the evidence for all it un-nests
+    a, b = [[l.strip() for l in lines_of(t)] for t in (source, before)]
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
     return {b + k + 1: a + k + 1 for a, b, n in m.get_matching_blocks() for k in range(n)}
 
 
