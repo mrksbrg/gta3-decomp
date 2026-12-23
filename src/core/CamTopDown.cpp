@@ -100,7 +100,7 @@ CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, floa
 }
 
 void
-CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, float *Adjuster, float *AdjusterSpeed, float yDistLimit)
+CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, CTopDownAdjuster *Adjuster, float yDistLimit)
 {
 	float Target = 0.0f;
 	float MaxSpeed = 0.13f;
@@ -126,7 +126,7 @@ CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, fl
 		MaxSpeed += SpeedMult*0.3f;
 		Acceleration += SpeedMult*0.03f;
 	}
-	WellBufferMe(Target, Adjuster, AdjusterSpeed, MaxSpeed, Acceleration, false);
+	WellBufferMe(Target, &Adjuster->Distance, &Adjuster->Speed, MaxSpeed, Acceleration, false);
 }
 
 static float
@@ -186,14 +186,10 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	static float PedSpeedSoFar = 0.0f;
 	static float FarClipDistance = 200.0f;
 	static float NearClipDistance = 1.5f;
-	static float TargetAdjusterForSouth = 0.0f;
-	static float TargetAdjusterSpeedForSouth = 0.0f;
-	static float TargetAdjusterForNorth = 0.0f;
-	static float TargetAdjusterSpeedForNorth = 0.0f;
-	static float TargetAdjusterForEast = 0.0f;
-	static float TargetAdjusterSpeedForEast = 0.0f;
-	static float TargetAdjusterForWest = 0.0f;
-	static float TargetAdjusterSpeedForWest = 0.0f;
+	static CTopDownAdjuster TargetAdjusterForSouth = { 0.0f, 0.0f };
+	static CTopDownAdjuster TargetAdjusterForNorth = { 0.0f, 0.0f };
+	static CTopDownAdjuster TargetAdjusterForEast = { 0.0f, 0.0f };
+	static CTopDownAdjuster TargetAdjusterForWest = { 0.0f, 0.0f };
 	static CVector PreviousPlayerMoveSpeedVec;
 	CVector TargetCoors, PlayerMoveSpeed;
 
@@ -208,14 +204,14 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 		NumPedPosCountsSoFar = 0;
 		PedSpeedSoFar = 0.0f;
 		PedAverageSpeed = 0.0f;
-		TargetAdjusterForWest = 0.0f;
-		TargetAdjusterSpeedForWest = 0.0f;
-		TargetAdjusterForEast = 0.0f;
-		TargetAdjusterSpeedForEast = 0.0f;
-		TargetAdjusterForNorth = 0.0f;
-		TargetAdjusterSpeedForNorth = 0.0f;
-		TargetAdjusterForSouth = 0.0f;
-		TargetAdjusterSpeedForSouth = 0.0f;
+		TargetAdjusterForWest.Distance = 0.0f;
+		TargetAdjusterForWest.Speed = 0.0f;
+		TargetAdjusterForEast.Distance = 0.0f;
+		TargetAdjusterForEast.Speed = 0.0f;
+		TargetAdjusterForNorth.Distance = 0.0f;
+		TargetAdjusterForNorth.Speed = 0.0f;
+		TargetAdjusterForSouth.Distance = 0.0f;
+		TargetAdjusterForSouth.Speed = 0.0f;
 	}
 
 	if(RwCameraGetFarClipPlane(Scene.camera) > FarClipDistance)
@@ -251,20 +247,20 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	Source.z += AdjustHeightTargetMoveBuffer;
 
 	// Wall checks
-	AvoidWallsTopDownPed(TargetCoors, CVector(0.0f, -3.0f, 3.0f), &TargetAdjusterForSouth, &TargetAdjusterSpeedForSouth, 1.0f);
-	Source.y += TargetAdjusterForSouth;
-	AvoidWallsTopDownPed(TargetCoors, CVector(0.0f, 3.0f, 3.0f), &TargetAdjusterForNorth, &TargetAdjusterSpeedForNorth, 1.0f);
-	Source.y -= TargetAdjusterForNorth;
+	AvoidWallsTopDownPed(TargetCoors, CVector(0.0f, -3.0f, 3.0f), &TargetAdjusterForSouth, 1.0f);
+	Source.y += TargetAdjusterForSouth.Distance;
+	AvoidWallsTopDownPed(TargetCoors, CVector(0.0f, 3.0f, 3.0f), &TargetAdjusterForNorth, 1.0f);
+	Source.y -= TargetAdjusterForNorth.Distance;
 	// BUG: east and west flipped
-	AvoidWallsTopDownPed(TargetCoors, CVector(3.0f, 0.0f, 3.0f), &TargetAdjusterForWest, &TargetAdjusterSpeedForWest, 1.0f);
-	Source.x -= TargetAdjusterForWest;
-	AvoidWallsTopDownPed(TargetCoors, CVector(-3.0f, 0.0f, 3.0f), &TargetAdjusterForEast, &TargetAdjusterSpeedForEast, 1.0f);
-	Source.x += TargetAdjusterForEast;
+	AvoidWallsTopDownPed(TargetCoors, CVector(3.0f, 0.0f, 3.0f), &TargetAdjusterForWest, 1.0f);
+	Source.x -= TargetAdjusterForWest.Distance;
+	AvoidWallsTopDownPed(TargetCoors, CVector(-3.0f, 0.0f, 3.0f), &TargetAdjusterForEast, 1.0f);
+	Source.x += TargetAdjusterForEast.Distance;
 
 	TargetCoors.y = Source.y + 1.0f;
-	TargetCoors.y += TargetAdjusterForSouth;
-	TargetCoors.x += TargetAdjusterForEast;
-	TargetCoors.x -= TargetAdjusterForWest;
+	TargetCoors.y += TargetAdjusterForSouth.Distance;
+	TargetCoors.x += TargetAdjusterForEast.Distance;
+	TargetCoors.x -= TargetAdjusterForWest.Distance;
 
 	Front = TargetCoors - Source;
 	Front.Normalise();

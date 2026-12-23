@@ -43,6 +43,13 @@ enum
 
 const float DefaultFOV = 70.0f; // beta: 80.0f
 
+// Distance that the top-down camera keeps from walls on one side, and how fast it changes
+struct CTopDownAdjuster
+{
+	float Distance;
+	float Speed;
+};
+
 class CCam
 {
 public:
@@ -210,7 +217,7 @@ public:
 	bool Using3rdPersonMouseCam(void);
 	bool GetWeaponFirstPersonOn(void);
 	bool IsTargetInWater(const CVector &CamCoors);
-	void AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, float *Adjuster, float *AdjusterSpeed, float yDistLimit);
+	void AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, CTopDownAdjuster *Adjuster, float yDistLimit);
 	void PrintMode(void);
 
 	void Process_Debug(const CVector&, float, float, float);
