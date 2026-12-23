@@ -1046,10 +1046,7 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 		m_bCollisionChecksOn = true;
 		BetaSpeed = 0.0f;
 	}else if(CPad::GetPad(0)->WeaponJustDown()){
-		if(Abs(DeltaBetaLeft) < Abs(DeltaBetaRight))
-			m_fTargetBeta = DeltaBetaLeft;
-		else
-			m_fTargetBeta = DeltaBetaRight;
+		m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
 	}
 
 	// Check collisions
