@@ -216,6 +216,15 @@ DrawScriptRectangle(const intro_script_rectangle &rectangle)
 }
 
 static void
+ClearFadedTitle()
+{
+	if (BigMessageAlpha[1] <= 0) {
+		CHud::m_BigMessage[1][0] = 0;
+		BigMessageAlpha[1] = 0.0f;
+	}
+}
+
+static void
 FadeOutMissionTitle(void)
 {
 	BigMessageInUse[1] += CTimer::GetTimeStep();
@@ -224,10 +233,7 @@ FadeOutMissionTitle(void)
 		BigMessageInUse[1] = 120.0f;
 		BigMessageAlpha[1] -= (CTimer::GetTimeStepInMilliseconds() * 0.3f);
 	}
-	if (BigMessageAlpha[1] <= 0) {
-		CHud::m_BigMessage[1][0] = 0;
-		BigMessageAlpha[1] = 0.0f;
-	}
+	ClearFadedTitle();
 }
 
 static void
