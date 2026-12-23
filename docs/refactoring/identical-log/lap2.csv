@@ -49,3 +49,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,ReactToBeingDraggedOut,src/peds/PedCarJack.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCarJack.cpp:444 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef VC_PED_PORTS"
 2026-12-23,,E,StandUpToCarJacker,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,PlayDraggedOutAnim,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::ServiceCollisions differs; cAudioManager::ServiceCollisions is gone
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::ReportCollision,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,

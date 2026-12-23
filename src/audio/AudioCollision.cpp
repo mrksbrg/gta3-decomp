@@ -8,6 +8,12 @@
 #include "SurfaceTable.h"
 #include "sampman.h"
 
+static bool
+IsTooWeakToHear(float collisionPower, float velocity)
+{
+	return velocity < 0.0016f && collisionPower < 0.01f;
+}
+
 void
 cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower,
                                float velocity)
@@ -17,7 +23,7 @@ cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface
 	CVector v2;
 
 	if(!m_bIsInitialised || m_nCollisionEntity < 0 || m_bIsPaused ||
-	   (velocity < 0.0016f && collisionPower < 0.01f))
+	   IsTooWeakToHear(collisionPower, velocity))
 		return;
 
 	if(entity1->IsBuilding()) {
