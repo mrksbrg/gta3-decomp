@@ -515,6 +515,20 @@ CStreaming::LoadAllRequestedModels(bool priority)
 
 #else
 static void
+ConvertLoadedModel(int streamId)
+{
+	CStreaming::ConvertBufferToObject(CStreaming::ms_pStreamingBuffer[0], streamId);
+	if(CStreaming::ms_aInfoForModel[streamId].m_loadState == STREAMSTATE_STARTED)
+		CStreaming::FinishLoadingLargeFile(CStreaming::ms_pStreamingBuffer[0], streamId);
+
+	if(streamId < STREAM_OFFSET_TXD){
+		CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(streamId);
+		if(mi->IsSimple())
+			mi->m_alpha = 255;
+	}
+}
+
+static void
 LoadModelAtOnce(int imgOffset, int streamId)
 {
 	uint32 posn;
@@ -530,15 +544,7 @@ LoadModelAtOnce(int imgOffset, int streamId)
 		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
 
 		CStreaming::MakeSpaceFor(size * CDSTREAM_SECTOR_SIZE);
-		CStreaming::ConvertBufferToObject(CStreaming::ms_pStreamingBuffer[0], streamId);
-		if(CStreaming::ms_aInfoForModel[streamId].m_loadState == STREAMSTATE_STARTED)
-			CStreaming::FinishLoadingLargeFile(CStreaming::ms_pStreamingBuffer[0], streamId);
-
-		if(streamId < STREAM_OFFSET_TXD){
-			CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(streamId);
-			if(mi->IsSimple())
-				mi->m_alpha = 255;
-		}
+		ConvertLoadedModel(streamId);
 	}else{
 		// empty
 		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
