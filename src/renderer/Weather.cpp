@@ -174,6 +174,17 @@ PlayThunder(void)
 	}
 }
 
+static void
+UpdateCloudCoverage(void)
+{
+	if (CWeather::OldWeatherType != WEATHER_SUNNY)
+		CWeather::CloudCoverage = 1.0f - CWeather::InterpolationValue;
+	else
+		CWeather::CloudCoverage = 0.0f;
+	if (CWeather::NewWeatherType != WEATHER_SUNNY)
+		CWeather::CloudCoverage += CWeather::InterpolationValue;
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
@@ -263,12 +274,7 @@ void CWeather::Update(void)
 #endif
 
 	// Clouds
-	if (OldWeatherType != WEATHER_SUNNY)
-		CloudCoverage = 1.0f - InterpolationValue;
-	else
-		CloudCoverage = 0.0f;
-	if (NewWeatherType != WEATHER_SUNNY)
-		CloudCoverage += InterpolationValue;
+	UpdateCloudCoverage();
 	
 	// Fog
 	if (OldWeatherType == WEATHER_FOGGY)
