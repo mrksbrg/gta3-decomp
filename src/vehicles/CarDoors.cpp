@@ -263,6 +263,18 @@ CAutomobile::SetBusDoorTimer(uint32 timer, uint8 type)
 	m_nBusDoorTimerEnd = m_nBusDoorTimerStart + timer;
 }
 
+static void
+CloseBusDoor(CAutomobile *car, int32 component, eDoors door)
+{
+	if(car->IsDoorClosed(door)){
+		car->m_nBusDoorTimerEnd = CTimer::GetTimeInMilliseconds();
+		car->OpenDoor(component, door, 0.0f);
+	}else{
+		car->OpenDoor(component, door,
+			1.0f - (CTimer::GetTimeInMilliseconds() - (car->m_nBusDoorTimerEnd-500))/500.0f);
+	}
+}
+
 void
 CAutomobile::ProcessAutoBusDoors(void)
 {
@@ -270,23 +282,11 @@ CAutomobile::ProcessAutoBusDoors(void)
 		if(m_nBusDoorTimerEnd != 0 && CTimer::GetTimeInMilliseconds() > m_nBusDoorTimerEnd-500){
 			// close door
 			if(!IsDoorMissing(DOOR_FRONT_LEFT) && (m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0){
-				if(IsDoorClosed(DOOR_FRONT_LEFT)){
-					m_nBusDoorTimerEnd = CTimer::GetTimeInMilliseconds();
-					OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
-				}else{
-					OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT,
-						1.0f - (CTimer::GetTimeInMilliseconds() - (m_nBusDoorTimerEnd-500))/500.0f);
-				}
+				CloseBusDoor(this, CAR_DOOR_LF, DOOR_FRONT_LEFT);
 			}
 
 			if(!IsDoorMissing(DOOR_FRONT_RIGHT) && (m_nGettingInFlags & CAR_DOOR_FLAG_RF) == 0){
-				if(IsDoorClosed(DOOR_FRONT_RIGHT)){
-					m_nBusDoorTimerEnd = CTimer::GetTimeInMilliseconds();
-					OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
-				}else{
-					OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT,
-						1.0f - (CTimer::GetTimeInMilliseconds() - (m_nBusDoorTimerEnd-500))/500.0f);
-				}
+				CloseBusDoor(this, CAR_DOOR_RF, DOOR_FRONT_RIGHT);
 			}
 		}
 	}else{

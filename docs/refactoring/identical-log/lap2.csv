@@ -62,3 +62,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarDoors.cpp: CAutomobile::ProcessAutoBusDoors differs
+2026-12-23,,D,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
