@@ -84,11 +84,30 @@ cAudioManager::ProcessPed(CPhysical *ped)
 	ProcessPedOneShots(params);
 }
 
+static uint8
+FindHeadphonesVolumeInCar(CPed *ped)
+{
+	CAutomobile *veh;
+	uint8 Vol;
+
+	Vol = PED_HEADPHONES_IN_CAR_VOLUME;
+	veh = (CAutomobile *)ped->m_pMyVehicle;
+	if (veh && veh->IsCar()) {
+		for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
+			if (!veh->IsDoorClosed((eDoors)i) || veh->IsDoorMissing((eDoors)i)) {
+				Vol = PED_HEADPHONES_VOLUME;
+				break;
+			}
+		}
+	}
+
+	return Vol;
+}
+
 void
 cAudioManager::ProcessPedHeadphones(cPedParams &params)
 {
 	CPed *ped;
-	CAutomobile *veh;
 	uint8 Vol;
 
 	if (params.m_fDistance < SQR(PED_HEADPHONES_MAX_DIST)) {
@@ -98,16 +117,7 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		if (ped->bInVehicle && ped->m_nPedState == PED_DRIVING) {
-			Vol = PED_HEADPHONES_IN_CAR_VOLUME;
-			veh = (CAutomobile *)ped->m_pMyVehicle;
-			if (veh && veh->IsCar()) {
-				for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
-					if (!veh->IsDoorClosed((eDoors)i) || veh->IsDoorMissing((eDoors)i)) {
-						Vol = PED_HEADPHONES_VOLUME;
-						break;
-					}
-				}
-			}
+			Vol = FindHeadphonesVolumeInCar(ped);
 		} else
 			Vol = PED_HEADPHONES_VOLUME;
 
