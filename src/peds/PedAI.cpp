@@ -3870,6 +3870,12 @@ CPed::SetExitBoat(CVehicle *boat)
 	CWaterLevel::FreeBoatWakeArray();
 }
 
+static bool
+CannotUseSideSeat(CPed *ped, CPed *pedOnSideSeat)
+{
+	return !pedOnSideSeat || !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -3995,7 +4001,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 					break;
 			}
 			if (trySideSeat) {
-				if (!pedOnSideSeat || !IsPlayer() && CharCreatedBy != MISSION_CHAR)
+				if (CannotUseSideSeat(this, pedOnSideSeat))
 					return;
 
 				switch (optedDoorNode) {
