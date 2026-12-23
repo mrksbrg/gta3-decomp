@@ -283,6 +283,23 @@ MatchSpeedOfLeader(CPed *ped, float distWithTargetSc)
 	}
 }
 
+static void
+EndObjective(CPed *ped)
+{
+	ped->RestorePreviousObjective();
+	if (ped->m_objectiveTimer > CTimer::GetTimeInMilliseconds() || !ped->m_objectiveTimer)
+		ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() - 1;
+
+	if (ped->CharCreatedBy != RANDOM_CHAR || ped->bInVehicle) {
+		if (ped->IsPedInControl())
+			ped->RestorePreviousState();
+	} else {
+		ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+	}
+	ped->ClearAimFlag();
+	ped->ClearLookFlag();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1438,18 +1455,7 @@ CPed::ProcessObjective(void)
 #endif
 		}
 		if (IsObjectiveOver(this)) {
-			RestorePreviousObjective();
-			if (m_objectiveTimer > CTimer::GetTimeInMilliseconds() || !m_objectiveTimer)
-				m_objectiveTimer = CTimer::GetTimeInMilliseconds() - 1;
-
-			if (CharCreatedBy != RANDOM_CHAR || bInVehicle) {
-				if (IsPedInControl())
-					RestorePreviousState();
-			} else {
-				SetWanderPath(CGeneral::GetRandomNumber() & 7);
-			}
-			ClearAimFlag();
-			ClearLookFlag();
+			EndObjective(this);
 		}
 	}
 }
