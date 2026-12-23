@@ -47,3 +47,4 @@ src/control/PathLinks.cpp,src/control/PathPrepare.cpp,8c38b3bcae
 src/audio/AudioActive.cpp,src/audio/AudioQueue.cpp,0aed8588d1
 src/audio/AudioReflections.cpp,src/audio/AudioQueue.cpp,0aed8588d1
 src/peds/PlayerTarget.cpp,src/peds/PlayerWeapon.cpp,c08bac2fa7
+src/vehicles/CarPreRender.cpp,src/vehicles/Automobile.cpp,655db6d546
