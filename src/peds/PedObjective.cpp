@@ -424,6 +424,19 @@ PlaceStolenCar(CPed *ped, CAutomobile *newVeh)
 	}
 }
 
+static void
+RunAfterLeader(CPed *ped, float distWithTargetSc)
+{
+	if (distWithTargetSc >= 5.0f) {
+		if (ped->m_leader && ped->m_leader->m_nMoveState == PEDMOVE_SPRINT)
+			ped->SetMoveState(PEDMOVE_SPRINT);
+		else
+			ped->SetMoveState(PEDMOVE_RUN);
+	} else {
+		MatchSpeedOfLeader(ped, distWithTargetSc);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -930,14 +943,7 @@ CPed::ProcessObjective(void)
 								SetMoveState(PEDMOVE_STILL);
 						} else {
 							SetSeek(m_pedInObjective, safeDistance);
-							if (distWithTargetSc >= 5.0f) {
-								if (m_leader && m_leader->m_nMoveState == PEDMOVE_SPRINT)
-									SetMoveState(PEDMOVE_SPRINT);
-								else
-									SetMoveState(PEDMOVE_RUN);
-							} else {
-								MatchSpeedOfLeader(this, distWithTargetSc);
-							}
+							RunAfterLeader(this, distWithTargetSc);
 						}
 					}
 				} else {
