@@ -997,6 +997,14 @@ float fTweakFOV = 1.05f;
 
 float fBillsBetaOffset;	// made up name, actually in CCam
 
+static float
+FindSmallerAngle(float DeltaBetaLeft, float DeltaBetaRight)
+{
+	if(Abs(DeltaBetaLeft) < Abs(DeltaBetaRight))
+		return DeltaBetaLeft;
+	return DeltaBetaRight;
+}
+
 void
 CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1032,10 +1040,7 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 	while(DeltaBetaRight < -PI) DeltaBetaRight += 2*PI;
 
 	if(ResetStatics){
-		if(Abs(DeltaBetaLeft) < Abs(DeltaBetaRight))
-			m_fTargetBeta = DeltaBetaLeft;
-		else
-			m_fTargetBeta = DeltaBetaRight;
+		m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
 		m_fBufferedTargetOrientation = TargetOrientation;
 		m_fBufferedTargetOrientationSpeed = 0.0f;
 		m_bCollisionChecksOn = true;
