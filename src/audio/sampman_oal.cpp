@@ -872,6 +872,25 @@ ChooseFirstMP3()
 	}
 }
 
+static void
+InitialiseMP3s(void)
+{
+	nNumMP3s = 0;
+	
+	_pMP3List = NULL;
+	
+	_FindMP3s();
+	
+	if ( nNumMP3s != 0 )
+	{
+		ChooseFirstMP3();
+	}
+	else
+		_CurMP3Pos = 0;
+	
+	_bIsMp3Active = FALSE;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1073,20 +1092,7 @@ cSampleManager::Initialise(void)
 	}
 
 	{
-		nNumMP3s = 0;
-		
-		_pMP3List = NULL;
-		
-		_FindMP3s();
-		
-		if ( nNumMP3s != 0 )
-		{
-			ChooseFirstMP3();
-		}
-		else
-			_CurMP3Pos = 0;
-		
-		_bIsMp3Active = FALSE;
+		InitialiseMP3s();
 	}
 	
 	return TRUE;
