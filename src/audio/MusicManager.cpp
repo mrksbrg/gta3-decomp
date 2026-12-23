@@ -235,6 +235,16 @@ cMusicManager::ResetTimers(uint32 time)
 	m_nResetTime = time;
 }
 
+static void
+DecideOnTrackService(cMusicManager *manager)
+{
+	if (manager->m_nTimer > (manager->m_nLastTrackServiceTime + 2000) || manager->m_bIgnoreTimeDelay) {
+		manager->m_bIgnoreTimeDelay = FALSE;
+		manager->m_bDoTrackService = TRUE;
+		manager->m_nLastTrackServiceTime = manager->m_nTimer;
+	} else manager->m_bDoTrackService = FALSE;
+}
+
 void
 cMusicManager::Service()
 {
@@ -251,11 +261,7 @@ cMusicManager::Service()
 	}
 
 	m_nTimer = CTimer::GetTimeInMillisecondsPauseMode();
-	if (m_nTimer > (m_nLastTrackServiceTime + 2000) || m_bIgnoreTimeDelay) {
-		m_bIgnoreTimeDelay = FALSE;
-		m_bDoTrackService = TRUE;
-		m_nLastTrackServiceTime = m_nTimer;
-	} else m_bDoTrackService = FALSE;
+	DecideOnTrackService(this);
 
 	if (m_nNextTrack == NO_TRACK && SampleManager.IsStreamPlaying())
 		SampleManager.StopStreamedFile();
