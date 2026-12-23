@@ -181,10 +181,16 @@ StepOddJobResult(void)
 	}
 }
 
+static bool
+IsShownAfterFade(const intro_script_rectangle &rectangle)
+{
+	return rectangle.m_bIsUsed && !rectangle.m_bBeforeFade;
+}
+
 static void
 DrawScriptRectangle(const intro_script_rectangle &rectangle)
 {
-	if (rectangle.m_bIsUsed && !rectangle.m_bBeforeFade) {
+	if (IsShownAfterFade(rectangle)) {
 
 		// Yeah, top and bottom changed place. R* vision
 		if (rectangle.m_nTextureId >= 0) {
