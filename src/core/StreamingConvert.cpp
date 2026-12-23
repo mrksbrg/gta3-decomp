@@ -93,6 +93,12 @@ StartLoadOfVehicle(RwStream *stream, int32 streamId)
 	return success;
 }
 
+static bool
+IsSmallSimpleModel(CBaseModelInfo *mi, CSimpleModelInfo *smi)
+{
+	return mi->IsSimple() && !smi->m_isBigBuilding;
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -209,7 +215,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 			CSimpleModelInfo *smi = (CSimpleModelInfo*)mi;
 
 			// Set fading for some objects
-			if(mi->IsSimple() && !smi->m_isBigBuilding){
+			if(IsSmallSimpleModel(mi, smi)){
 				if(ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_NOFADE)
 					smi->m_alpha = 255;
 				else

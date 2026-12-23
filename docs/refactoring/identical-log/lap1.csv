@@ -497,3 +497,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CStreaming::GetNextFileOnCd,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CStreaming::GetNextFileOnCd,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,identical,19.44.35230,d06a7ceb3560,
