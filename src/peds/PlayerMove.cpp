@@ -222,6 +222,12 @@ IsNotSprinting(CPlayerPed *player)
 	return player->m_nMoveState != PEDMOVE_SPRINT || player->m_fMoveSpeed < 0.4f;
 }
 
+static bool
+IsStillSprinting(CAnimBlendAssociation *curSprintAssoc)
+{
+	return curSprintAssoc->blendDelta >= 0.0f || curSprintAssoc->blendAmount >= 0.8f;
+}
+
 static void
 StopSprinting(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
 {
@@ -229,7 +235,7 @@ StopSprinting(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlen
 		curSprintAssoc->blendDelta = -1000.0f;
 		curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
 
-	} else if (curSprintAssoc->blendDelta >= 0.0f || curSprintAssoc->blendAmount >= 0.8f) {
+	} else if (IsStillSprinting(curSprintAssoc)) {
 		if (player->m_fMoveSpeed < 0.4f) {
 			AnimationId runStopAnim;
 			runStopAnim = GetRunStopAnim(curSprintAssoc);
