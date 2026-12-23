@@ -257,3 +257,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPlane::UpdatePlanes,src/vehicles/Plane.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/Cranes.cpp:232 is a preprocessor line or switched off in this build, so the comparison cannot see the change: int xstart = CWorld::GetSectorIndexX(m_fPickupX1);"
 2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,

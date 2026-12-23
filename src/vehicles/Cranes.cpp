@@ -234,6 +234,23 @@ ReachForVehicle(CCrane *crane)
 	}
 }
 
+static void
+DeliverVehicle(CCrane *crane)
+{
+	crane->m_pVehiclePickedUp->bUsesCollision = true;
+	crane->m_pVehiclePickedUp->m_nStaticFrames = 0;
+	++crane->m_nVehiclesCollected;
+	if (crane->m_bIsMilitaryCrane) {
+		CCranes::RegisterCarForMilitaryCrane(crane->m_pVehiclePickedUp->GetModelIndex());
+		if (!CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()) {
+			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += CAR_REWARD_MILITARY_CRANE;
+			CGarages::TriggerMessage("GA_10", CAR_REWARD_MILITARY_CRANE, MESSAGE_SHOW_DURATION, -1);
+		}
+		CWorld::Remove(crane->m_pVehiclePickedUp);
+		delete crane->m_pVehiclePickedUp;
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -321,18 +338,7 @@ void CCrane::Update(void)
 				if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !m_bWasMilitaryCrane) {
 					m_nCraneState = DROPPING_TARGET;
 					if (m_pVehiclePickedUp) {
-						m_pVehiclePickedUp->bUsesCollision = true;
-						m_pVehiclePickedUp->m_nStaticFrames = 0;
-						++m_nVehiclesCollected;
-						if (m_bIsMilitaryCrane) {
-							CCranes::RegisterCarForMilitaryCrane(m_pVehiclePickedUp->GetModelIndex());
-							if (!CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()) {
-								CWorld::Players[CWorld::PlayerInFocus].m_nMoney += CAR_REWARD_MILITARY_CRANE;
-								CGarages::TriggerMessage("GA_10", CAR_REWARD_MILITARY_CRANE, MESSAGE_SHOW_DURATION, -1);
-							}
-							CWorld::Remove(m_pVehiclePickedUp);
-							delete m_pVehiclePickedUp;
-						}
+						DeliverVehicle(this);
 					}
 					m_pVehiclePickedUp = nil;
 				}
