@@ -327,6 +327,12 @@ GetOutBesideCar(CPlayerInfo *info, CVehicle *veh)
 	return sth;
 }
 
+static bool
+HasJustLostRemoteCar(CPlayerInfo *info, uint32 timeWithoutRemoteCar)
+{
+	return CTimer::GetPreviousTimeInMilliseconds() - info->m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && info->m_WBState == WBSTATE_PLAYING;
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -402,7 +408,7 @@ CPlayerInfo::Process(void)
 	}
 	if (m_bInRemoteMode) {
 		uint32 timeWithoutRemoteCar = CTimer::GetTimeInMilliseconds() - m_nTimeLostRemoteCar;
-		if (CTimer::GetPreviousTimeInMilliseconds() - m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && m_WBState == WBSTATE_PLAYING) {
+		if (HasJustLostRemoteCar(this, timeWithoutRemoteCar)) {
 			TheCamera.SetFadeColour(0, 0, 0);
 			TheCamera.Fade(1.0f, FADE_OUT);
 		}
