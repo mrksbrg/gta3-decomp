@@ -33,3 +33,6 @@ src/audio/AudioEntities.cpp,src/audio/AudioManager.cpp,f42b2f8320
 src/audio/AudioQueue.cpp,src/audio/AudioManager.cpp,f42b2f8320
 src/audio/MusicTracks.cpp,src/audio/MusicManager.cpp,24d46adaaa
 src/audio/RadioStation.cpp,src/audio/MusicManager.cpp,24d46adaaa
+src/vehicles/VehicleDamage.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
+src/vehicles/VehicleOccupants.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
+src/vehicles/VehiclePhysics.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
