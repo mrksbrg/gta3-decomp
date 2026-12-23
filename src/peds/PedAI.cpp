@@ -607,6 +607,31 @@ IsNotInToyzVan(CPed *attackerPed)
 	return !attackerPed->m_pMyVehicle || attackerPed->m_pMyVehicle->GetModelIndex() != MI_TOYZ;
 }
 
+static void
+ChaseWithNearbyCars(CPed *ped)
+{
+	int16 lastVehicle;
+	CEntity *vehicles[8];
+	CWorld::FindObjectsInRange(ped->GetPosition(), ENTER_CAR_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+	if (lastVehicle > 8)
+		lastVehicle = 8;
+
+	for (int j = 0; j < lastVehicle; ++j) {
+		CVehicle *nearVeh = (CVehicle*) vehicles[j];
+
+		if (!(nearVeh->VehicleCreatedBy != MISSION_VEHICLE))
+			continue;
+
+		CPed *nearVehDriver = nearVeh->pDriver;
+
+		if (IsOtherPedOfSameType(ped, nearVehDriver)) {
+
+			ChaseWithCar(nearVeh);
+		}
+	}
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -632,26 +657,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 
 	if (IsPlayerWithCar(attackerPed)) {
 		if (IsNotInToyzVan(attackerPed)) {
-			int16 lastVehicle;
-			CEntity *vehicles[8];
-			CWorld::FindObjectsInRange(GetPosition(), ENTER_CAR_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-			if (lastVehicle > 8)
-				lastVehicle = 8;
-
-			for (int j = 0; j < lastVehicle; ++j) {
-				CVehicle *nearVeh = (CVehicle*) vehicles[j];
-
-				if (!(nearVeh->VehicleCreatedBy != MISSION_VEHICLE))
-					continue;
-
-				CPed *nearVehDriver = nearVeh->pDriver;
-
-				if (IsOtherPedOfSameType(this, nearVehDriver)) {
-
-					ChaseWithCar(nearVeh);
-				}
-			}
+			ChaseWithNearbyCars(this);
 		}
 	}
 }
