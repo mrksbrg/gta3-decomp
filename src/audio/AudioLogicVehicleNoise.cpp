@@ -311,6 +311,12 @@ IsWheelSilent(CAutomobile *automobile, uint8 i)
 	return automobile->m_aWheelState[i] == WHEEL_STATE_NORMAL || automobile->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING;
 }
 
+static bool
+IsFrontWheel(uint8 i)
+{
+	return i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT;
+}
+
 bool8
 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 {
@@ -337,7 +343,7 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 			newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
 			break;
 		case 'F':
-			if (i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
+			if (IsFrontWheel(i))
 				newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
 			else
 				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
