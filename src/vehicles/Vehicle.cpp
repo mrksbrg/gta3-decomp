@@ -636,12 +636,62 @@ SetEngineOnFire(CVehicle *veh, CEntity *damagedBy)
 		damagedBy->RegisterReference((CEntity**)&pThisCar->m_pSetOnFireEntity);
 }
 
+static bool
+IsPoliceCarHitByPlayer(CVehicle *vehicle, CEntity *damagedBy)
+{
+	return vehicle->GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed() && damagedBy != nil && !vehicle->bHasBeenOwnedByPlayer;
+}
+
+static bool
+DoesDriverFlee(CVehicle *vehicle, bool bFrightensDriver)
+{
+	return vehicle->m_fHealth < DAMAGE_HEALTH_TO_FLEE_ALWAYS ||
+		bFrightensDriver && vehicle->m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE;
+}
+
+static bool
+IsProtectedFrom(CVehicle *vehicle, CEntity *damagedBy)
+{
+	return vehicle->bOnlyDamagedByPlayer && (damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle());
+}
+
+static void
+FleeIfDriving(CVehicle *vehicle)
+{
+	switch (vehicle->GetStatus()) {
+	case STATUS_SIMPLE:
+	case STATUS_PHYSICS:
+		MakeOccupantsFlee(vehicle);
+		break;
+	default:
+		break;
+	}
+}
+
+static void
+FleeInCar(CVehicle *vehicle)
+{
+	CCarCtrl::SwitchVehicleToRealPhysics(vehicle);
+	vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	vehicle->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * vehicle->pHandling->Transmission.fMaxCruiseVelocity;
+	vehicle->SetStatus(STATUS_PHYSICS);
+}
+
+static void
+BlowUpLater(CVehicle *vehicle, CEntity *damagedBy)
+{
+	vehicle->m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
+	vehicle->m_pBlowUpEntity = damagedBy;
+	if (damagedBy)
+		damagedBy->RegisterReference((CEntity**)&vehicle->m_pBlowUpEntity);
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
 	if (!bCanBeDamaged)
 		return;
-	if (bOnlyDamagedByPlayer && (damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle()))
+	if (IsProtectedFrom(this, damagedBy))
 		return;
 	bool bFrightensDriver = false;
 	switch (weaponType) {
@@ -686,10 +736,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			(GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS) &&
 			AutoPilot.m_nCarMission == MISSION_CRUISE) {
 			if (m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
-				CCarCtrl::SwitchVehicleToRealPhysics(this);
-				AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-				AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * pHandling->Transmission.fMaxCruiseVelocity;
-				SetStatus(STATUS_PHYSICS);
+				FleeInCar(this);
 			}
 		}
 		m_nLastWeaponDamage = weaponType;
@@ -697,16 +744,8 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		if (m_fHealth > damage) {
 			m_fHealth -= damage;
 			if (VehicleCreatedBy == RANDOM_VEHICLE &&
-				(m_fHealth < DAMAGE_HEALTH_TO_FLEE_ALWAYS ||
-					bFrightensDriver && m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE)) {
-				switch (GetStatus()) {
-				case STATUS_SIMPLE:
-				case STATUS_PHYSICS:
-					MakeOccupantsFlee(this);
-					break;
-				default:
-					break;
-				}
+				(DoesDriverFlee(this, bFrightensDriver))) {
+				FleeIfDriving(this);
 			}
 			if (oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE) {
 				if (IsCar()) {
@@ -718,17 +757,14 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			m_fHealth = 0.0f;
 			if (weaponType == WEAPONTYPE_EXPLOSION) {
 				// between 1000 and 3047. Also not very nice: can't be saved by respray or cheat
-				m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
-				m_pBlowUpEntity = damagedBy;
-				if (damagedBy)
-					damagedBy->RegisterReference((CEntity**)&m_pBlowUpEntity);
+				BlowUpLater(this, damagedBy);
 			}
 			else
 				BlowUpCar(damagedBy);
 		}
 	}
 #ifdef FIX_BUGS // removing dumb case when shooting police car in player's own garage gives wanted level
-	if (GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed() && damagedBy != nil && !bHasBeenOwnedByPlayer)
+	if (IsPoliceCarHitByPlayer(this, damagedBy))
 #else
 	if (GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed())
 #endif

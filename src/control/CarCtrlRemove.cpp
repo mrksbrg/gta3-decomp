@@ -64,6 +64,17 @@ IsWreckOldAndOutOfSight(CVehicle* pVehicle)
 		!(pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle));
 }
 
+static void
+FadeOutOrDelete(CVehicle* pVehicle)
+{
+	if (pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle)) {
+		pVehicle->bFadeOut = true;
+	}else{
+		CWorld::Remove(pVehicle);
+		delete pVehicle;
+	}
+}
+
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 {
@@ -100,12 +111,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 		if (pVehicle->bExtendedRange)
 			threshold *= 1.5f;
 		if (distanceToPlayer > threshold && !CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition())){
-			if (pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle)) {
-				pVehicle->bFadeOut = true;
-			}else{
-				CWorld::Remove(pVehicle);
-				delete pVehicle;
-			}
+			FadeOutOrDelete(pVehicle);
 			return;
 		}
 	}

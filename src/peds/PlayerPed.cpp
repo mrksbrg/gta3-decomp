@@ -170,11 +170,17 @@ CPlayerPed::ReactivatePlayerPed(int32 index)
 	CWorld::Add(CWorld::Players[index].m_pPed);
 }
 
+static bool
+DoesSprintCostEnergy(CPlayerPed *player)
+{
+	return player->m_fCurrentStamina > -150.0f && !CWorld::Players[CWorld::PlayerInFocus].m_bInfiniteSprint
+		&& !player->m_bAdrenalineActive;
+}
+
 void
 CPlayerPed::UseSprintEnergy(void)
 {
-	if (m_fCurrentStamina > -150.0f && !CWorld::Players[CWorld::PlayerInFocus].m_bInfiniteSprint
-		&& !m_bAdrenalineActive) {
+	if (DoesSprintCostEnergy(this)) {
 		m_fCurrentStamina = m_fCurrentStamina - CTimer::GetTimeStep();
 		m_fStaminaProgress = m_fStaminaProgress + CTimer::GetTimeStep();
 	}
@@ -264,6 +270,69 @@ CPlayerPed::SetInitialState(void)
 	m_fWalkAngle = 0.0f;
 }
 
+static void
+FadeOutRunStop(CAnimBlendAssociation *runStopAssoc)
+{
+	runStopAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	runStopAssoc->blendAmount = 1.0f;
+	runStopAssoc->blendDelta = -8.0f;
+}
+
+static void
+SetMoveAnimSpeeds(CAnimBlendAssociation *walkStart, CAnimBlendAssociation *walk, CAnimBlendAssociation *run, CAnimBlendAssociation *sprint, float speed)
+{
+	if (walkStart)
+		walkStart->speed = speed;
+	if (walk)
+		walk->speed = speed;
+	if (run)
+		run->speed = speed;
+	if (sprint)
+		sprint->speed = speed;
+}
+
+static void
+RestartMoveAnims(CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	if (curWalkAssoc)
+		curWalkAssoc->SetCurrentTime(0.0f);
+	if (curRunAssoc)
+		curRunAssoc->SetCurrentTime(0.0f);
+	if (curSprintAssoc)
+		curSprintAssoc->SetCurrentTime(0.0f);
+}
+
+static void
+BlendWalkAndRun(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc)
+{
+	if (player->m_fMoveSpeed < 1.0f) {
+		curWalkAssoc->blendAmount = 1.0f;
+		curRunAssoc->blendAmount = 0.0f;
+		player->m_nMoveState = PEDMOVE_WALK;
+	} else if (player->m_fMoveSpeed < 2.0f) {
+		curWalkAssoc->blendAmount = 2.0f - player->m_fMoveSpeed;
+		curRunAssoc->blendAmount = player->m_fMoveSpeed - 1.0f;
+		player->m_nMoveState = PEDMOVE_RUN;
+	} else {
+		curWalkAssoc->blendAmount = 0.0f;
+		curRunAssoc->blendAmount = 1.0f;
+		player->m_nMoveState = PEDMOVE_RUN;
+	}
+}
+
+static AnimationId
+GetRunStopAnim(CAnimBlendAssociation *curSprintAssoc)
+{
+	AnimationId runStopAnim;
+
+	if (curSprintAssoc->currentTime / curSprintAssoc->hierarchy->totalLength < 0.5) // double
+		runStopAnim = ANIM_STD_RUNSTOP1;
+	else
+		runStopAnim = ANIM_STD_RUNSTOP2;
+
+	return runStopAnim;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -275,12 +344,7 @@ CPlayerPed::SetRealMoveAnim(void)
 	CAnimBlendAssociation *curRunStopAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
 	CAnimBlendAssociation *curRunStopRAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
 	if (bResetWalkAnims) {
-		if (curWalkAssoc)
-			curWalkAssoc->SetCurrentTime(0.0f);
-		if (curRunAssoc)
-			curRunAssoc->SetCurrentTime(0.0f);
-		if (curSprintAssoc)
-			curSprintAssoc->SetCurrentTime(0.0f);
+		RestartMoveAnims(curWalkAssoc, curRunAssoc, curSprintAssoc);
 		bResetWalkAnims = false;
 	}
 
@@ -293,13 +357,9 @@ CPlayerPed::SetRealMoveAnim(void)
 
 		if (curRunStopAssoc && curRunStopAssoc->blendDelta >= 0.0f || curRunStopRAssoc && curRunStopRAssoc->blendDelta >= 0.0f) {
 			if (curRunStopAssoc) {
-				curRunStopAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				curRunStopAssoc->blendAmount = 1.0f;
-				curRunStopAssoc->blendDelta = -8.0f;
+				FadeOutRunStop(curRunStopAssoc);
 			} else if (curRunStopRAssoc) {
-				curRunStopRAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				curRunStopRAssoc->blendAmount = 1.0f;
-				curRunStopRAssoc->blendDelta = -8.0f;
+				FadeOutRunStop(curRunStopRAssoc);
 			}
 			
 			RestoreHeadingRate();
@@ -403,10 +463,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				} else if (curSprintAssoc->blendDelta >= 0.0f || curSprintAssoc->blendAmount >= 0.8f) {
 					if (m_fMoveSpeed < 0.4f) {
 						AnimationId runStopAnim;
-						if (curSprintAssoc->currentTime / curSprintAssoc->hierarchy->totalLength < 0.5) // double
-							runStopAnim = ANIM_STD_RUNSTOP1;
-						else
-							runStopAnim = ANIM_STD_RUNSTOP2;
+						runStopAnim = GetRunStopAnim(curSprintAssoc);
 						CAnimBlendAssociation* newRunStopAssoc = CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, runStopAnim);
 						newRunStopAssoc->blendAmount = 1.0f;
 						newRunStopAssoc->SetDeleteCallback(RestoreHeadingRateCB, this);
@@ -453,19 +510,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				}
 				UseSprintEnergy();
 			} else {
-				if (m_fMoveSpeed < 1.0f) {
-					curWalkAssoc->blendAmount = 1.0f;
-					curRunAssoc->blendAmount = 0.0f;
-					m_nMoveState = PEDMOVE_WALK;
-				} else if (m_fMoveSpeed < 2.0f) {
-					curWalkAssoc->blendAmount = 2.0f - m_fMoveSpeed;
-					curRunAssoc->blendAmount = m_fMoveSpeed - 1.0f;
-					m_nMoveState = PEDMOVE_RUN;
-				} else {
-					curWalkAssoc->blendAmount = 0.0f;
-					curRunAssoc->blendAmount = 1.0f;
-					m_nMoveState = PEDMOVE_RUN;
-				}
+				BlendWalkAndRun(this, curWalkAssoc, curRunAssoc);
 			}
 		}
 	}
@@ -473,24 +518,10 @@ CPlayerPed::SetRealMoveAnim(void)
 		if (CTimer::GetTimeInMilliseconds() > m_nAdrenalineTime) {
 			m_bAdrenalineActive = false;
 			CTimer::SetTimeScale(1.0f);
-			if (curWalkStartAssoc)
-				curWalkStartAssoc->speed = 1.0f;
-			if (curWalkAssoc)
-				curWalkAssoc->speed = 1.0f;
-			if (curRunAssoc)
-				curRunAssoc->speed = 1.0f;
-			if (curSprintAssoc)
-				curSprintAssoc->speed = 1.0f;
+			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 1.0f);
 		} else {
 			CTimer::SetTimeScale(1.0f / 3);
-			if (curWalkStartAssoc)
-				curWalkStartAssoc->speed = 2.0f;
-			if (curWalkAssoc)
-				curWalkAssoc->speed = 2.0f;
-			if (curRunAssoc)
-				curRunAssoc->speed = 2.0f;
-			if (curSprintAssoc)
-				curSprintAssoc->speed = 2.0f;
+			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 2.0f);
 		}
 	}
 }
@@ -600,6 +631,23 @@ CPlayerPed::PlayerControlSniper(CPad *padUsed)
 	GetWeapon()->Update(m_audioEntityId);
 }
 
+static bool
+IsNotInFirstPersonWeaponMode(void)
+{
+	return TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
+}
+
+static bool
+IsNotFighting(PedState state)
+{
+	return state != PED_ATTACK && state != PED_AIM_GUN && state != PED_FIGHT;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -613,12 +661,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 	if (padUsed->CycleWeaponRightJustDown() && !m_pPointGunAt) {
 #endif
 
-		if (TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER_RUNABOUT) {
+		if (IsNotInFirstPersonWeaponMode()) {
 
 			for (m_nSelectedWepSlot = m_currentWeapon + 1; m_nSelectedWepSlot < WEAPONTYPE_TOTAL_INVENTORY_WEAPONS; ++m_nSelectedWepSlot) {
 				if (HasWeapon(m_nSelectedWepSlot) && GetWeapon(m_nSelectedWepSlot).HasWeaponAmmoToBeUsed()) {
@@ -665,7 +708,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 
 switchDetectDone:
 	if (m_nSelectedWepSlot != m_currentWeapon) {
-		if (m_nPedState != PED_ATTACK && m_nPedState != PED_AIM_GUN && m_nPedState != PED_FIGHT)
+		if (IsNotFighting(m_nPedState))
 			MakeChangesForNewWeapon(m_nSelectedWepSlot);
 	}
 }
@@ -761,26 +804,53 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 	}
 }
 
+static void
+MakePedLeaveArea(CPlayerPed *player, CPed *nearPed)
+{
+	if (nearPed->CharCreatedBy == RANDOM_CHAR && !nearPed->DyingOrDead()) {
+		if (nearPed->GetIsOnScreen()) {
+			if (nearPed->m_objective == OBJECTIVE_NONE) {
+				nearPed->SetFindPathAndFlee(player, 5000, true);
+			} else {
+				if (nearPed->EnteringCar())
+					nearPed->QuitEnteringCar();
+
+				nearPed->ClearObjective();
+			}
+		} else {
+			nearPed->FlagToDestroyWhenNextProcessed();
+		}
+	}
+}
+
+static void
+MakeVehicleLeaveArea(CVehicle *veh, const CVector &playerPos)
+{
+	if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
+		if (veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != STATUS_PLAYER_DISABLED) {
+			if ((veh->GetPosition() - playerPos).MagnitudeSqr() > 25.0f) {
+				veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+				veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 5000;
+			} else {
+				if (DotProduct2D(playerPos - veh->GetPosition(), veh->GetForward()) > 0.0f)
+					veh->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+				else
+					veh->AutoPilot.m_nTempAction = TEMPACT_GOFORWARD;
+
+				veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+			}
+			CCarCtrl::PossiblyRemoveVehicle(veh);
+		}
+	}
+}
+
 void
 CPlayerPed::KeepAreaAroundPlayerClear(void)
 {
 	BuildPedLists();
 	for (int i = 0; i < m_numNearPeds; ++i) {
 		CPed *nearPed = m_nearPeds[i];
-		if (nearPed->CharCreatedBy == RANDOM_CHAR && !nearPed->DyingOrDead()) {
-			if (nearPed->GetIsOnScreen()) {
-				if (nearPed->m_objective == OBJECTIVE_NONE) {
-					nearPed->SetFindPathAndFlee(this, 5000, true);
-				} else {
-					if (nearPed->EnteringCar())
-						nearPed->QuitEnteringCar();
-
-					nearPed->ClearObjective();
-				}
-			} else {
-				nearPed->FlagToDestroyWhenNextProcessed();
-			}
-		}
+		MakePedLeaveArea(this, nearPed);
 	}
 	CVector playerPos = (InVehicle() ? m_pMyVehicle->GetPosition() : GetPosition());
 
@@ -791,22 +861,7 @@ CPlayerPed::KeepAreaAroundPlayerClear(void)
 
 	for (int i = 0; i < lastVehicle; i++) {
 		CVehicle *veh = (CVehicle*)vehicles[i];
-		if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
-			if (veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != STATUS_PLAYER_DISABLED) {
-				if ((veh->GetPosition() - playerPos).MagnitudeSqr() > 25.0f) {
-					veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-					veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 5000;
-				} else {
-					if (DotProduct2D(playerPos - veh->GetPosition(), veh->GetForward()) > 0.0f)
-						veh->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-					else
-						veh->AutoPilot.m_nTempAction = TEMPACT_GOFORWARD;
-
-					veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
-				}
-				CCarCtrl::PossiblyRemoveVehicle(veh);
-			}
-		}
+		MakeVehicleLeaveArea(veh, playerPos);
 	}
 }
 

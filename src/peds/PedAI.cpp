@@ -64,6 +64,13 @@ HasLeaderLeftCar(CPed *ped)
 	return (!ped->m_leader->bInVehicle || ped->m_leader->m_nPedState == PED_EXIT_CAR) && ped->m_objective != OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT;
 }
 
+static bool
+CanLookAtTargetOfLeader(CPed *ped, CEntity *lookTargetOfLeader)
+{
+	return lookTargetOfLeader && ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT
+		&& lookTargetOfLeader->IsPed() && lookTargetOfLeader != ped;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -125,8 +132,7 @@ CPed::UpdateFromLeader(void)
 
 			if (m_leader->m_nPedState == PED_ATTACK) {
 				CEntity *lookTargetOfLeader = m_leader->m_pLookTarget;
-				if (lookTargetOfLeader && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT
-					&& lookTargetOfLeader->IsPed() && lookTargetOfLeader != this) {
+				if (CanLookAtTargetOfLeader(this, lookTargetOfLeader)) {
 
 					SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, lookTargetOfLeader);
 					SetObjectiveTimer(8000);

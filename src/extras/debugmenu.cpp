@@ -501,11 +501,17 @@ FLOATTYPES
  * *****************************
  */
 
+static bool
+IsTriggered(MenuEntry_Cmd *entry, bool mouseOver, bool selected)
+{
+	return entry->triggerFunc && (selected && (leftjustdown || rightjustdown) || (mouseOver && button1justdown));
+}
+
 void
 MenuEntry_Cmd::processInput(bool mouseOver, bool selected)
 {
 	// Don't execute on button3
-	if(this->triggerFunc && (selected && (leftjustdown || rightjustdown) || (mouseOver && button1justdown)))
+	if(IsTriggered(this, mouseOver, selected))
 		this->triggerFunc();
 }
 
@@ -604,6 +610,27 @@ Menu::appendEntry(MenuEntry *entry)
 	this->numEntries++;
 }
 
+static void
+GrowValueWidth(MenuEntry *e, int &maxValWidth)
+{
+	int valwidth = fontGetLen(((MenuEntry_Var*)e)->getValWidth());
+	if(valwidth > maxValWidth)
+		maxValWidth = valwidth;
+}
+
+static void
+MeasureEntry(Menu *menu, int i, MenuEntry *e, int onscreen)
+{
+	if(i >= menu->scrollStart && onscreen)
+		menu->numVisible++;
+
+	if(e->type == MENUVAR){
+		GrowValueWidth(e, menu->maxValWidth);
+	}
+	if(e->r.w > menu->maxNameWidth)
+		menu->maxNameWidth = e->r.w;
+}
+
 void
 Menu::update(void)
 {
@@ -644,16 +671,7 @@ Menu::update(void)
 			onscreen = 0;
 		}else
 			bottomy = y;
-		if(i >= this->scrollStart && onscreen)
-			this->numVisible++;
-
-		if(e->type == MENUVAR){
-			int valwidth = fontGetLen(((MenuEntry_Var*)e)->getValWidth());
-			if(valwidth > maxValWidth)
-				maxValWidth = valwidth;
-		}
-		if(e->r.w > maxNameWidth)
-			maxNameWidth = e->r.w;
+		MeasureEntry(this, i, e, onscreen);
 		i++;
 	}
 	if(this->r.w < maxNameWidth + maxValWidth + gap*fontscale)
@@ -675,6 +693,27 @@ Menu::update(void)
 	}
 }
 
+static int
+GetEntryStyle(Menu *menu, MenuEntry *e, int i)
+{
+	int style = MENUFONT_NORMAL;
+	if(i == menu->selection)
+		style = menu == activeMenu ? MENUFONT_SEL_ACTIVE : MENUFONT_SEL_INACTIVE;
+	if(style != MENUFONT_SEL_ACTIVE && e == mouseOverEntry)
+		style = MENUFONT_MOUSE;
+
+	return style;
+}
+
+static void
+DrawScrollArrows(Menu *menu)
+{
+	if(menu->isScrollingUp)
+		drawArrow(menu->scrollUpR, -1, isMouseInRect(menu->scrollUpR));
+	if(menu->isScrollingDown)
+		drawArrow(menu->scrollDownR, 1, isMouseInRect(menu->scrollDownR));
+}
+
 void
 Menu::draw(void)
 {
@@ -686,11 +725,7 @@ Menu::draw(void)
 		if(i >= this->scrollStart+this->numVisible)
 			break;
 		if(i >= this->scrollStart){
-			int style = MENUFONT_NORMAL;
-			if(i == this->selection)
-				style = this == activeMenu ? MENUFONT_SEL_ACTIVE : MENUFONT_SEL_INACTIVE;
-			if(style != MENUFONT_SEL_ACTIVE && e == mouseOverEntry)
-				style = MENUFONT_MOUSE;
+			int style = GetEntryStyle(this, e, i);
 			fontPrint(e->name, e->r.x, e->r.y, style);
 			if(e->type == MENUVAR){
 				int valw = fontGetLen(((MenuEntry_Var*)e)->getValWidth());
@@ -701,10 +736,7 @@ Menu::draw(void)
 		i++;
 	}
 
-	if(this->isScrollingUp)
-		drawArrow(this->scrollUpR, -1, isMouseInRect(this->scrollUpR));
-	if(this->isScrollingDown)
-		drawArrow(this->scrollDownR, 1, isMouseInRect(this->scrollDownR));
+	DrawScrollArrows(this);
 
 	if(this->selectedEntry && this->selectedEntry->type == MENUSUB)
 		((MenuEntry_Sub*)this->selectedEntry)->submenu->draw();
@@ -718,6 +750,33 @@ Menu::~Menu(void)
 		delete e;
 	}
 	memset(this, 0, sizeof(Menu));
+}
+
+static Menu*
+AddSubmenu(Menu *m, const char *curname)
+{
+	Menu *submenu = new Menu();
+	submenu->parent = m;
+	MenuEntry *me = new MenuEntry_Sub(curname, submenu);
+	// Don't sort submenus outside the toplevel menu
+	if(m == &toplevel)
+		m->insertEntrySorted(me);
+	else
+		m->appendEntry(me);
+
+	return submenu;
+}
+
+static void
+CutAtSeparator(char *&next)
+{
+	while(*next){
+		if(*next == '|'){
+			*next++ = '\0';
+			break;
+		}
+		next++;
+	}
 }
 
 Menu*
@@ -734,13 +793,7 @@ findMenu(const char *name)
 	m = &toplevel;
 	while(*next){
 		curname = next;
-		while(*next){
-			if(*next == '|'){
-				*next++ = '\0';
-				break;
-			}
-			next++;
-		}
+		CutAtSeparator(next);
 		e = m->findEntry(curname);
 		if(e){
 			// return an error if the entry exists but isn't a menu
@@ -751,14 +804,7 @@ findMenu(const char *name)
 			m = ((MenuEntry_Sub*)e)->submenu;
 		}else{
 			// Create submenus that don't exist yet
-			Menu *submenu = new Menu();
-			submenu->parent = m;
-			MenuEntry *me = new MenuEntry_Sub(curname, submenu);
-			// Don't sort submenus outside the toplevel menu
-			if(m == &toplevel)
-				m->insertEntrySorted(me);
-			else
-				m->appendEntry(me);
+			Menu *submenu = AddSubmenu(m, curname);
 			m = submenu;
 		}
 	}
@@ -832,6 +878,163 @@ DebugMenuShutdown(void)
 	menuInitialized = false;
 }
 
+static bool
+IsVarSelectedAwayFromMouse(void)
+{
+	return activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUVAR &&
+		mouseOverEntry != activeMenu->selectedEntry;
+}
+
+static bool
+IsSubmenuSelected(void)
+{
+	return activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUSUB;
+}
+
+static void
+ProcessActiveEntry(void)
+{
+	if(KEYJUSTDOWN(rsENTER)){
+		if(IsSubmenuSelected())
+			activeMenu = ((MenuEntry_Sub*)activeMenu->selectedEntry)->submenu;
+	}else if(KEYJUSTDOWN(rsBACKSP)){
+		if(activeMenu->parent)
+			activeMenu = activeMenu->parent;
+	}else{
+		if(mouseOverEntry && mouseOverEntry->type == MENUVAR)
+			((MenuEntry_Var*)mouseOverEntry)->processInput(true, mouseOverEntry == activeMenu->selectedEntry);
+		if(IsVarSelectedAwayFromMouse())
+			((MenuEntry_Var*)activeMenu->selectedEntry)->processInput(false, true);
+	}
+}
+
+static void
+RepeatLastKey(void)
+{
+	if(lastkeydown){
+		if(KEYDOWN(lastkeydown)){
+			int curtime = CTimer::GetTimeInMilliseconds();
+			if(curtime - downtime > REPEATDELAY){
+				if(curtime - repeattime > REPEATINTERVAL){
+					repeattime = curtime;
+					*keyptr = 1;
+				}
+			}
+		}else{
+			lastkeydown = 0;
+		}
+	}
+}
+
+static void
+FindMouseOverMenu(void)
+{
+	Menu *menu;
+	for(menu = deepestMenu; menu; menu = menu->parent)
+		if(isMouseInRect(menu->r)){
+			mouseOverMenu = menu;
+			break;
+		}
+}
+
+static void
+ScrollMenuUnderMouse(int lines)
+{
+	if(mouseOverMenu)
+		activeMenu = mouseOverMenu;
+	activeMenu->scroll(lines);
+}
+
+static void
+ScrollWithMouseWheel(int shift)
+{
+	if(CPad::NewMouseControllerState.WHEELUP){
+		ScrollMenuUnderMouse(shift ? -5 : -1);
+	}
+	if(CPad::NewMouseControllerState.WHEELDN){
+		ScrollMenuUnderMouse(shift ? 5 : 1);
+	}
+}
+
+static void
+ScrollWithArrows(int shift)
+{
+	if(mouseOverEntry == &scrollUpEntry){
+		if(button1justdown){
+			activeMenu = mouseOverEntry->menu;
+			activeMenu->scroll(shift ? -5 : -1);
+		}
+	}
+	if(mouseOverEntry == &scrollDownEntry){
+		if(button1justdown){
+			activeMenu = mouseOverEntry->menu;
+			activeMenu->scroll(shift ? 5 : 1);
+		}
+	}
+}
+
+static void
+FindMouseOverEntry(void)
+{
+	// Walk all visibile entries and figure out which one the mouse is over
+	MenuEntry *e;
+	int i = 0;
+	for(e = mouseOverMenu->entries; e; e = e->next){
+		if(i >= mouseOverMenu->scrollStart+mouseOverMenu->numVisible)
+			break;
+		if(i >= mouseOverMenu->scrollStart){
+			RwRect r = e->r;
+			r.w = mouseOverMenu->r.w;	// span the whole menu
+			if(isMouseInRect(r)){
+				mouseOverEntry = e;
+				break;
+			}
+		}
+		i++;
+	}
+}
+
+static void
+FindMouseOverScrollArrow(void)
+{
+	if(mouseOverMenu->isScrollingUp && isMouseInRect(mouseOverMenu->scrollUpR)){
+		mouseOverEntry = &scrollUpEntry;
+		mouseOverEntry->r = mouseOverMenu->scrollUpR;
+		mouseOverEntry->menu = mouseOverMenu;
+		mouseOverEntry->type = MENUSCROLL;
+	}
+	if(mouseOverMenu->isScrollingDown && isMouseInRect(mouseOverMenu->scrollDownR)){
+		mouseOverEntry = &scrollDownEntry;
+		mouseOverEntry->r = mouseOverMenu->scrollDownR;
+		mouseOverEntry->menu = mouseOverMenu;
+		mouseOverEntry->type = MENUSCROLL;
+	}
+}
+
+static void
+RepeatLastButton(void)
+{
+	if(lastbuttondown){
+		if(buttondown[lastbuttondown-1]){
+			int curtime = CTimer::GetTimeInMilliseconds();
+			if(curtime - downtime > REPEATDELAY){
+				if(curtime - repeattime > REPEATINTERVAL){
+					repeattime = curtime;
+					*buttonptr = 1;
+				}
+			}
+		}else{
+			lastbuttondown = 0;
+		}
+	}
+}
+
+static bool
+IsEntryClicked(void)
+{
+	return (button1justdown || button3justdown) && mouseOverEntry;
+}
+
 void
 processInput(void)
 {
@@ -849,19 +1052,7 @@ processInput(void)
 	}
 	MUHKEYS
 #undef X
-	if(lastkeydown){
-		if(KEYDOWN(lastkeydown)){
-			int curtime = CTimer::GetTimeInMilliseconds();
-			if(curtime - downtime > REPEATDELAY){
-				if(curtime - repeattime > REPEATINTERVAL){
-					repeattime = curtime;
-					*keyptr = 1;
-				}
-			}
-		}else{
-			lastkeydown = 0;
-		}
-	}
+	RepeatLastKey();
 
 	// Also for mouse buttons
 #define X(var, num)							  \
@@ -872,58 +1063,15 @@ processInput(void)
 	}
 	MUHBUTTONS
 #undef X
-	if(lastbuttondown){
-		if(buttondown[lastbuttondown-1]){
-			int curtime = CTimer::GetTimeInMilliseconds();
-			if(curtime - downtime > REPEATDELAY){
-				if(curtime - repeattime > REPEATINTERVAL){
-					repeattime = curtime;
-					*buttonptr = 1;
-				}
-			}
-		}else{
-			lastbuttondown = 0;
-		}
-	}
+	RepeatLastButton();
 
 	// Walk through all visible menus and figure out which one the mouse is over
 	mouseOverMenu = nil;
 	mouseOverEntry = nil;
-	Menu *menu;
-	for(menu = deepestMenu; menu; menu = menu->parent)
-		if(isMouseInRect(menu->r)){
-			mouseOverMenu = menu;
-			break;
-		}
+	FindMouseOverMenu();
 	if(mouseOverMenu){
-		// Walk all visibile entries and figure out which one the mouse is over
-		MenuEntry *e;
-		int i = 0;
-		for(e = mouseOverMenu->entries; e; e = e->next){
-			if(i >= mouseOverMenu->scrollStart+mouseOverMenu->numVisible)
-				break;
-			if(i >= mouseOverMenu->scrollStart){
-				RwRect r = e->r;
-				r.w = mouseOverMenu->r.w;	// span the whole menu
-				if(isMouseInRect(r)){
-					mouseOverEntry = e;
-					break;
-				}
-			}
-			i++;
-		}
-		if(mouseOverMenu->isScrollingUp && isMouseInRect(mouseOverMenu->scrollUpR)){
-			mouseOverEntry = &scrollUpEntry;
-			mouseOverEntry->r = mouseOverMenu->scrollUpR;
-			mouseOverEntry->menu = mouseOverMenu;
-			mouseOverEntry->type = MENUSCROLL;
-		}
-		if(mouseOverMenu->isScrollingDown && isMouseInRect(mouseOverMenu->scrollDownR)){
-			mouseOverEntry = &scrollDownEntry;
-			mouseOverEntry->r = mouseOverMenu->scrollDownR;
-			mouseOverEntry->menu = mouseOverMenu;
-			mouseOverEntry->type = MENUSCROLL;
-		}
+		FindMouseOverEntry();
+		FindMouseOverScrollArrow();
 	}
 
 	if(pgupjustdown)
@@ -935,48 +1083,25 @@ processInput(void)
 	if(upjustdown)
 		activeMenu->changeSelection(activeMenu->selection - (shift ? 5 : 1));
 
-	if(CPad::NewMouseControllerState.WHEELUP){
-		if(mouseOverMenu)
-			activeMenu = mouseOverMenu;
-		activeMenu->scroll(shift ? -5 : -1);
-	}
-	if(CPad::NewMouseControllerState.WHEELDN){
-		if(mouseOverMenu)
-			activeMenu = mouseOverMenu;
-		activeMenu->scroll(shift ? 5 : 1);
-	}
+	ScrollWithMouseWheel(shift);
 
-	if(mouseOverEntry == &scrollUpEntry){
-		if(button1justdown){
-			activeMenu = mouseOverEntry->menu;
-			activeMenu->scroll(shift ? -5 : -1);
-		}
-	}
-	if(mouseOverEntry == &scrollDownEntry){
-		if(button1justdown){
-			activeMenu = mouseOverEntry->menu;
-			activeMenu->scroll(shift ? 5 : 1);
-		}
-	}
+	ScrollWithArrows(shift);
 
 	// Have to call this before processInput below because menu entry can change
-	if((button1justdown || button3justdown) && mouseOverEntry){
+	if(IsEntryClicked()){
 		activeMenu = mouseOverEntry->menu;
 		activeMenu->changeSelection(mouseOverEntry);
 	}
-	if(KEYJUSTDOWN(rsENTER)){
-		if(activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUSUB)
-			activeMenu = ((MenuEntry_Sub*)activeMenu->selectedEntry)->submenu;
-	}else if(KEYJUSTDOWN(rsBACKSP)){
-		if(activeMenu->parent)
-			activeMenu = activeMenu->parent;
-	}else{
-		if(mouseOverEntry && mouseOverEntry->type == MENUVAR)
-			((MenuEntry_Var*)mouseOverEntry)->processInput(true, mouseOverEntry == activeMenu->selectedEntry);
-		if(activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUVAR &&
-		   mouseOverEntry != activeMenu->selectedEntry)
-			((MenuEntry_Var*)activeMenu->selectedEntry)->processInput(false, true);
-	}
+	ProcessActiveEntry();
+}
+
+static void
+ClampMousePosition(void)
+{
+	if(mouseX < 0.0f) mouseX = 0.0f;
+	if(mouseY < 0.0f) mouseY = 0.0f;
+	if(mouseX >= screenWidth) mouseX = screenWidth;
+	if(mouseY >= screenHeight) mouseY = screenHeight;
 }
 
 void
@@ -992,10 +1117,7 @@ updateMouse(void)
 	mouseX += pad->NewMouseControllerState.x*dirX;
 	mouseY += pad->NewMouseControllerState.y*dirY;
 
-	if(mouseX < 0.0f) mouseX = 0.0f;
-	if(mouseY < 0.0f) mouseY = 0.0f;
-	if(mouseX >= screenWidth) mouseX = screenWidth;
-	if(mouseY >= screenHeight) mouseY = screenHeight;
+	ClampMousePosition();
 
 	button1justdown = pad->NewMouseControllerState.LMB && !pad->OldMouseControllerState.LMB;
 	button2justdown = pad->NewMouseControllerState.MMB && !pad->OldMouseControllerState.MMB;

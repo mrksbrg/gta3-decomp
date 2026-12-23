@@ -572,6 +572,24 @@ SetSlowMotionVolume()
 	}
 }
 
+static bool
+IsSwitchingToMP3Player(cMusicManager *manager)
+{
+	return SampleManager.IsMP3RadioChannelAvailable()
+		&& manager->m_nNextTrack != STREAMED_SOUND_RADIO_MP3_PLAYER
+		&& ControlsManager.GetIsKeyboardKeyJustDown(rsF9);
+}
+
+static bool
+CanUseRadio(cMusicManager *manager)
+{
+	return FindPlayerPed() != nil
+		&& !FindPlayerPed()->DyingOrDead()
+		&& !CReplay::IsPlayingBack()
+		&& FindPlayerVehicle() != nil
+		&& !manager->UsesPoliceRadio(FindPlayerVehicle());
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -583,11 +601,7 @@ cMusicManager::ServiceGameMode()
 	m_bPlayerInCar = PlayerInCar();
 	m_nPlayingTrack = m_nNextTrack;
 	if (m_bPlayerInCar) {
-		if (FindPlayerPed() != nil
-			&& !FindPlayerPed()->DyingOrDead()
-			&& !CReplay::IsPlayingBack()
-			&& FindPlayerVehicle() != nil
-			&& !UsesPoliceRadio(FindPlayerVehicle())) {
+		if (CanUseRadio(this)) {
 
 				if (CPad::GetPad(0)->ChangeStationJustDown()) {
 					gRetuneCounter = 30;
@@ -642,9 +656,7 @@ cMusicManager::ServiceGameMode()
 			m_nNextTrack = GetCarTuning();
 		}
 #ifdef GTA_PC
-		if (SampleManager.IsMP3RadioChannelAvailable()
-			&& m_nNextTrack != STREAMED_SOUND_RADIO_MP3_PLAYER
-			&& ControlsManager.GetIsKeyboardKeyJustDown(rsF9))
+		if (IsSwitchingToMP3Player(this))
 		{
 			m_nPlayingTrack = m_nNextTrack;
 			m_nNextTrack = STREAMED_SOUND_RADIO_MP3_PLAYER;
@@ -761,10 +773,16 @@ cMusicManager::ServiceGameMode()
 	}
 }
 
+static bool
+IsFrontEndTrackActive(cMusicManager *manager)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && manager->m_nMusicMode == MUSICMODE_FRONTEND && manager->m_nNextTrack != NO_TRACK;
+}
+
 void
 cMusicManager::StopFrontEndTrack()
 {
-	if (IsInitialised() && !m_bDisabled && m_nMusicMode == MUSICMODE_FRONTEND && m_nNextTrack != NO_TRACK) {
+	if (IsFrontEndTrackActive(this)) {
 		m_aTracks[m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
 		m_aTracks[m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
 		SampleManager.StopStreamedFile();
@@ -773,17 +791,29 @@ cMusicManager::StopFrontEndTrack()
 	}
 }
 
+static bool
+CanPlayAnnouncement(cMusicManager *manager)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && !manager->m_bAnnouncementInProgress;
+}
+
 void
 cMusicManager::PlayAnnouncement(uint8 announcement)
 {
-	if (IsInitialised() && !m_bDisabled && !m_bAnnouncementInProgress)
+	if (CanPlayAnnouncement(this))
 		m_nAnnouncement = announcement;
+}
+
+static bool
+CanPlayFrontEndTrack(cMusicManager *manager, uint32 track)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && track < TOTAL_STREAMED_SOUNDS;
 }
 
 void
 cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 {
-	if (IsInitialised() && !m_bDisabled && track < TOTAL_STREAMED_SOUNDS) {
+	if (CanPlayFrontEndTrack(this, track)) {
 		if (m_nMusicMode == MUSICMODE_GAME) {
 			if (m_nNextTrack != NO_TRACK) {
 				if (m_bAnnouncementInProgress) {
@@ -815,10 +845,16 @@ cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 	}
 }
 
+static bool
+CanPreloadCutSceneTrack(cMusicManager *manager, uint8 track)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && track < TOTAL_STREAMED_SOUNDS && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
+}
+
 void
 cMusicManager::PreloadCutSceneMusic(uint8 track)
 {
-	if (IsInitialised() && !m_bDisabled && track < TOTAL_STREAMED_SOUNDS && m_nMusicMode == MUSICMODE_CUTSCENE) {
+	if (CanPreloadCutSceneTrack(this, track)) {
 		AudioManager.ResetPoliceRadio();
 		while (SampleManager.IsStreamPlaying())
 			SampleManager.StopStreamedFile();

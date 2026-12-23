@@ -88,7 +88,7 @@ cAudioManager::GetSwatTalkSfx(uint16 sound)
 		break;
 	case SOUND_PED_PURSUIT_SWAT:
 		pedState = FindPlayerPed()->m_nPedState;
-		if (pedState == PED_ARRESTED || pedState == PED_DEAD || pedState == PED_DIE)
+		if (IsArrestedOrDead(pedState))
 			return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_SWAT_VOICE_1_CHASE_1, 6);
 		break;
@@ -112,7 +112,7 @@ cAudioManager::GetFBITalkSfx(uint16 sound)
 		break;
 	case SOUND_PED_PURSUIT_FBI:
 		pedState = FindPlayerPed()->m_nPedState;
-		if (pedState == PED_ARRESTED || pedState == PED_DEAD || pedState == PED_DIE)
+		if (IsArrestedOrDead(pedState))
 			return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_FBI_VOICE_1_CHASE_1, 6);
 		break;
@@ -133,7 +133,7 @@ cAudioManager::GetArmyTalkSfx(uint16 sound)
 	switch(sound) {
 	case SOUND_PED_PURSUIT_ARMY:
 		pedState = FindPlayerPed()->m_nPedState;
-		if(pedState == PED_ARRESTED || pedState == PED_DEAD || pedState == PED_DIE) return NO_SAMPLE;
+		if(IsArrestedOrDead(pedState)) return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_ARMY_VOICE_1_CHASE_1, 15);
 		break;
 	default: return GetGenericMaleTalkSfx(sound);

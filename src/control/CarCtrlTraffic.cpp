@@ -75,21 +75,28 @@ CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_bSlowedDownBecauseOfPeds = storedSlowDownFlag;
 }
 
+static bool
+IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
+{
+	return position.x < x_inf || position.x > x_sup ||
+		position.y < y_inf || position.y > y_sup;
+}
+
+static bool
+IsScannedOrWithoutCollision(CEntity* pEntity)
+{
+	return pEntity->m_scanCode == CWorld::GetCurrentScanCode() || !pEntity->bUsesCollision;
+}
+
 void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
-		if (pVehicle == pTestVehicle)
-			continue;
-		if (pTestVehicle->m_scanCode == CWorld::GetCurrentScanCode())
-			continue;
-		if (!pTestVehicle->bUsesCollision)
+		if (pVehicle == pTestVehicle || IsScannedOrWithoutCollision(pTestVehicle))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector boundCenter = pTestVehicle->GetBoundCentre();
-		if (boundCenter.x < x_inf || boundCenter.x > x_sup)
-			continue;
-		if (boundCenter.y < y_inf || boundCenter.y > y_sup)
+		if (IsOutsideArea(boundCenter, x_inf, y_inf, x_sup, y_sup))
 			continue;
 		if (Abs(boundCenter.z - pVehicle->GetPosition().z) < 5.0f)
 			SlowCarDownForOtherCar(pTestVehicle, pVehicle, pSpeed, curSpeed);

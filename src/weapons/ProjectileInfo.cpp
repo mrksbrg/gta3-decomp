@@ -61,6 +61,26 @@ PlaceThrownProjectile(CMatrix &matrix, float angle, const CVector &pos)
 	matrix.GetPosition() += pos;
 }
 
+static void
+CreateProjectile(eWeaponType weapon, int i)
+{
+	switch (weapon)
+	{
+	case WEAPONTYPE_ROCKETLAUNCHER:
+		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_MISSILE);
+		break;
+	case WEAPONTYPE_FLAMETHROWER:
+		break;
+	case WEAPONTYPE_MOLOTOV:
+		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_MOLOTOV);
+		break;
+	case WEAPONTYPE_GRENADE:
+		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_GRENADE);
+		break;
+	default: break;
+	}
+}
+
 bool
 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
 {
@@ -141,21 +161,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	if (i == ARRAY_SIZE(gaProjectileInfo))
 		return false;
 
-	switch (weapon)
-	{
-	case WEAPONTYPE_ROCKETLAUNCHER:
-		ms_apProjectile[i] = new CProjectile(MI_MISSILE);
-		break;
-	case WEAPONTYPE_FLAMETHROWER:
-		break;
-	case WEAPONTYPE_MOLOTOV:
-		ms_apProjectile[i] = new CProjectile(MI_MOLOTOV);
-		break;
-	case WEAPONTYPE_GRENADE:
-		ms_apProjectile[i] = new CProjectile(MI_GRENADE);
-		break;
-	default: break;
-	}
+	CreateProjectile(weapon, i);
 
 	if (ms_apProjectile[i] == nil)
 		return false;

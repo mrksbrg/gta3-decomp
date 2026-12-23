@@ -610,16 +610,17 @@ CAnimManager::UncompressAnimation(CAnimBlendHierarchy *hier)
 			hier->linkPtr->Remove();
 			ms_animCache.head.Insert(hier->linkPtr);
 		}
-	}else{
-		CLink<CAnimBlendHierarchy*> *link = ms_animCache.Insert(hier);
-		if(link == nil){
-			ms_animCache.tail.prev->item->RemoveUncompressedData();
-			ms_animCache.Remove(ms_animCache.tail.prev);
-			link = ms_animCache.Insert(hier);
-		}
-		hier->linkPtr = link;
-		hier->Uncompress();
+		return;
 	}
+
+	CLink<CAnimBlendHierarchy*> *link = ms_animCache.Insert(hier);
+	if(link == nil){
+		ms_animCache.tail.prev->item->RemoveUncompressedData();
+		ms_animCache.Remove(ms_animCache.tail.prev);
+		link = ms_animCache.Insert(hier);
+	}
+	hier->linkPtr = link;
+	hier->Uncompress();
 }
 
 CAnimBlock*
@@ -711,6 +712,27 @@ CAnimManager::AddAnimationAndSync(RpClump *clump, CAnimBlendAssociation *syncani
 	return anim;
 }
 
+static void
+FadeOutAndDelete(CAnimBlendAssociation *anim, float delta, bool isPartial)
+{
+	if(anim->blendAmount > 0.0f){
+		float blendDelta = -delta*anim->blendAmount;
+		if(blendDelta < anim->blendDelta || !isPartial)
+			anim->blendDelta = blendDelta;
+	}else{
+		anim->blendDelta = -1.0f;
+	}
+	anim->flags |= ASSOC_DELETEFADEDOUT;
+}
+
+static void
+FadeInRunningAnimation(CAnimBlendAssociation *anim, float delta)
+{
+	anim->blendDelta = (1.0f - anim->blendAmount)*delta;
+	if(!anim->IsRunning() && anim->currentTime == anim->hierarchy->totalLength)
+		anim->Start(0.0f);
+}
+
 CAnimBlendAssociation*
 CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId animId, float delta)
 {
@@ -729,22 +751,13 @@ CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId a
 			found = anim;
 		else{
 			if(isPartial == anim->IsPartial()){
-				if(anim->blendAmount > 0.0f){
-					float blendDelta = -delta*anim->blendAmount;
-					if(blendDelta < anim->blendDelta || !isPartial)
-						anim->blendDelta = blendDelta;
-				}else{
-					anim->blendDelta = -1.0f;
-				}
-				anim->flags |= ASSOC_DELETEFADEDOUT;
+				FadeOutAndDelete(anim, delta, isPartial);
 				removePrevAnim = 1;
 			}
 		}
 	}
 	if(found){
-		found->blendDelta = (1.0f - found->blendAmount)*delta;
-		if(!found->IsRunning() && found->currentTime == found->hierarchy->totalLength)
-			found->Start(0.0f);
+		FadeInRunningAnimation(found, delta);
 	}else{
 		found = AddAnimationAndSync(clump, movementAnim, groupId, animId);
 		if(!removePrevAnim && !isPartial){

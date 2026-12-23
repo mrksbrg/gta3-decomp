@@ -337,6 +337,53 @@ Const static bool8 HornPattern[8][44] = {
      FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE,  TRUE,  TRUE, TRUE, TRUE, TRUE, TRUE, TRUE,  TRUE,  TRUE,  TRUE, FALSE, FALSE, FALSE, FALSE, FALSE},
 };
 
+static void
+ProcessFullSizeCar(cAudioManager *audio, cVehicleParams &params)
+{
+	if (!audio->ProcessVehicleRoadNoise(params))
+		return;
+	if (params.m_nIndex == DODO) {
+		if (CWeather::WetRoads > 0.0f)
+			audio->ProcessWetRoadNoise(params);
+		audio->ProcessVehicleSkidding(params);
+	} else {
+		audio->ProcessReverseGear(params);
+		if (CWeather::WetRoads > 0.0f)
+			audio->ProcessWetRoadNoise(params);
+		audio->ProcessVehicleSkidding(params);
+		audio->ProcessVehicleHorn(params);
+		audio->ProcessVehicleSirenOrAlarm(params);
+		if (audio->UsesReverseWarning(params.m_nIndex))
+			audio->ProcessVehicleReverseWarning(params);
+		if (audio->HasAirBrakes(params.m_nIndex))
+			audio->ProcessAirBrakes(params);
+	}
+	audio->ProcessCarBombTick(params);
+	audio->ProcessVehicleEngine(params);
+	audio->ProcessEngineDamage(params);
+	audio->ProcessVehicleDoors(params);
+}
+
+static float
+FindForwardSpeed(CVehicle *veh)
+{
+	if (veh->GetStatus() == STATUS_SIMPLE)
+		return veh->AutoPilot.m_fMaxTrafficSpeed * 0.02f;
+	return DotProduct(veh->m_vecMoveSpeed, veh->GetForward());
+}
+
+static void
+ProcessCar(cAudioManager *audio, cVehicleParams &params)
+{
+	audio->UpdateGasPedalAudio((CAutomobile *)params.m_pVehicle);
+	if (params.m_nIndex == RCBANDIT)
+		audio->ProcessModelCarEngine(params);
+	else
+		ProcessFullSizeCar(audio, params);
+	audio->ProcessVehicleOneShots(params);
+	((CAutomobile *)params.m_pVehicle)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
+}
+
 void
 cAudioManager::ProcessVehicle(CVehicle *veh)
 {
@@ -348,52 +395,10 @@ cAudioManager::ProcessVehicle(CVehicle *veh)
 	params.m_fDistance = GetDistanceSquared(m_sQueueSample.m_vecPos);
 	params.m_pTransmission = veh->pHandling != nil ? &veh->pHandling->Transmission : nil;
 	params.m_nIndex = veh->GetModelIndex() - MI_FIRST_VEHICLE;
-	if (params.m_pVehicle->GetStatus() == STATUS_SIMPLE)
-		params.m_fVelocityChange = params.m_pVehicle->AutoPilot.m_fMaxTrafficSpeed * 0.02f;
-	else
-		params.m_fVelocityChange = DotProduct(params.m_pVehicle->m_vecMoveSpeed, params.m_pVehicle->GetForward());
+	params.m_fVelocityChange = FindForwardSpeed(veh);
 	switch (params.m_pVehicle->m_vehType) {
 	case VEHICLE_TYPE_CAR:
-		UpdateGasPedalAudio((CAutomobile *)veh);
-		if (params.m_nIndex == RCBANDIT) {
-			ProcessModelCarEngine(params);
-			ProcessVehicleOneShots(params);
-			((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
-			break;
-		}
-		if (params.m_nIndex == DODO) {
-			if (!ProcessVehicleRoadNoise(params)) {
-				ProcessVehicleOneShots(params);
-				((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
-				break;
-			}
-			if (CWeather::WetRoads > 0.0f)
-				ProcessWetRoadNoise(params);
-			ProcessVehicleSkidding(params);
-		} else {
-			if (!ProcessVehicleRoadNoise(params)) {
-				ProcessVehicleOneShots(params);
-				((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
-				break;
-			}
-			ProcessReverseGear(params);
-			if (CWeather::WetRoads > 0.0f)
-				ProcessWetRoadNoise(params);
-			ProcessVehicleSkidding(params);
-			ProcessVehicleHorn(params);
-			ProcessVehicleSirenOrAlarm(params);
-			if (UsesReverseWarning(params.m_nIndex))
-				ProcessVehicleReverseWarning(params);
-			if (HasAirBrakes(params.m_nIndex))
-				ProcessAirBrakes(params);
-		}
-		ProcessCarBombTick(params);
-		ProcessVehicleEngine(params);
-		ProcessEngineDamage(params);
-		ProcessVehicleDoors(params);
-
-		ProcessVehicleOneShots(params);
-		((CAutomobile *)veh)->m_fVelocityChangeForAudio = params.m_fVelocityChange;
+		ProcessCar(this, params);
 		break;
 	case VEHICLE_TYPE_BOAT:
 		ProcessBoatEngine(params);
@@ -419,16 +424,24 @@ cAudioManager::ProcessVehicle(CVehicle *veh)
 }
 
 static float
+FindFourWheelDriveTraction(CAutomobile *automobile)
+{
+	float traction = 0.0f;
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
+			traction += 0.05f;
+	}
+	return traction;
+}
+
+static float
 FindSpinningWheelTraction(CAutomobile *automobile, cTransmission *transmission)
 {
 	float traction = 0.0f;
 
 	switch (transmission->nDriveType) {
 	case '4':
-		for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-			if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
-				traction += 0.05f;
-		}
+		traction = FindFourWheelDriveTraction(automobile);
 		break;
 	case 'F':
 		if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
@@ -532,6 +545,61 @@ UpdateGasPedalAudioInAir(CAutomobile *automobile)
 	return automobile->m_fGasPedalAudio;
 }
 
+static uint8
+FindVehicleEngineVolume(float modificator)
+{
+	uint8 Vol;
+
+	if (modificator < 0.75f)
+		Vol = modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME;
+	else
+		Vol = VEHICLE_ENGINE_FULL_VOLUME;
+
+	return Vol;
+}
+
+static uint8
+FindOtherVehicleEngineVolume(cVehicleParams &params, CAutomobile *automobile, float &modificator, uint32 &freq)
+{
+	cTransmission *transmission;
+	uint8 currentGear;
+	uint8 Vol;
+	float traction = 0.0f;
+
+	transmission = params.m_pTransmission;
+	if (transmission != nil) {
+		currentGear = params.m_pVehicle->m_nCurrentGear;
+		if (automobile->m_nWheelsOnGround > 0) {
+			traction = FindTraction(params, automobile, transmission);
+			modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
+		} else {
+			modificator = UpdateGasPedalAudioInAir(automobile);
+		}
+		if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
+			freq = 13000 * modificator + 14000;
+		else
+			freq = 1200 * currentGear + 18000 * modificator + 14000;
+		Vol = FindVehicleEngineVolume(modificator);
+	} else {
+		modificator = 0.0f;
+		Vol = VEHICLE_ENGINE_BASE_VOLUME;
+	}
+
+	return Vol;
+}
+
+static bool8
+IsTruckEngineSample(uint32 sampleIndex)
+{
+	return sampleIndex == SFX_CAR_IDLE_6 || sampleIndex == SFX_CAR_REV_6;
+}
+
+static bool8
+IsWreckOfPlayer(CVehicle *veh)
+{
+	return FindPlayerVehicle() == veh && veh->GetStatus() == STATUS_WRECKED;
+}
+
 bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
@@ -542,15 +610,12 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 	uint32 freq;
 #endif
 	uint8 Vol;
-	cTransmission *transmission;
-	uint8 currentGear;
 	float modificator;
-	float traction = 0.0f;
 
 	if (!(params.m_fDistance < SQR(VEHICLE_ENGINE_MAX_DIST)))
 		return FALSE;
 
-	if (FindPlayerVehicle() == params.m_pVehicle && params.m_pVehicle->GetStatus() == STATUS_WRECKED) {
+	if (IsWreckOfPlayer(params.m_pVehicle)) {
 		SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 		return TRUE;
 	}
@@ -564,27 +629,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 	else if (FindPlayerVehicle() == automobile)
 		ProcessPlayersVehicleEngine(params, automobile);
 	else {
-		transmission = params.m_pTransmission;
-		if (transmission != nil) {
-			currentGear = params.m_pVehicle->m_nCurrentGear;
-			if (automobile->m_nWheelsOnGround > 0) {
-				traction = FindTraction(params, automobile, transmission);
-				modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
-			} else {
-				modificator = UpdateGasPedalAudioInAir(automobile);
-			}
-			if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
-				freq = 13000 * modificator + 14000;
-			else
-				freq = 1200 * currentGear + 18000 * modificator + 14000;
-			if (modificator < 0.75f)
-				Vol = modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME;
-			else
-				Vol = VEHICLE_ENGINE_FULL_VOLUME;
-		} else {
-			modificator = 0.0f;
-			Vol = VEHICLE_ENGINE_BASE_VOLUME;
-		}
+		Vol = FindOtherVehicleEngineVolume(params, automobile, modificator, freq);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
 			freq = SetVehicleEngineSample(this, params, automobile, modificator, freq);
@@ -592,7 +637,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 			m_sQueueSample.m_bIs2D = FALSE;
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_nFrequency = freq + 100 * m_sQueueSample.m_nEntityIndex % 1000;
-			if (m_sQueueSample.m_nSampleIndex == SFX_CAR_IDLE_6 || m_sQueueSample.m_nSampleIndex == SFX_CAR_REV_6)
+			if (IsTruckEngineSample(m_sQueueSample.m_nSampleIndex))
 				m_sQueueSample.m_nFrequency >>= 1;
 			m_sQueueSample.m_nLoopCount = 0;
 			SET_EMITTING_VOLUME(Vol);
@@ -691,51 +736,58 @@ cAudioManager::ProcessCesna(cVehicleParams& params)
 		if (params.m_nIndex == DODO) {
 			PlayPlayersCesna(this);
 		}
-	} else if (params.m_nIndex == DODO) {
-		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
-	} else if (params.m_fDistance < SQR(CESNA_IDLE_MAX_DIST)) {
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_IDLE_MAX_DIST, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nCounter = 52;
-			m_sQueueSample.m_nSampleIndex = SFX_CESNA_IDLE;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 0;
-			m_sQueueSample.m_nFrequency = 12500;
-			m_sQueueSample.m_nLoopCount = 0;
-			m_sQueueSample.m_nFramesToPlay = 8;
-			SET_EMITTING_VOLUME(CESNA_VOLUME);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 8.0f;
-			m_sQueueSample.m_MaxDistance = CESNA_IDLE_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
-		if (params.m_fDistance < SQR(CESNA_REV_MAX_DIST)) {
-			m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_REV_MAX_DIST, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nCounter = 2;
-				m_sQueueSample.m_nSampleIndex = SFX_CESNA_REV;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nPriority = 0;
-				m_sQueueSample.m_nFrequency = 25000;
-				m_sQueueSample.m_nLoopCount = 0;
-				m_sQueueSample.m_nFramesToPlay = 4;
-				SET_EMITTING_VOLUME(CESNA_VOLUME);
-				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-				m_sQueueSample.m_fSpeedMultiplier = 8.0f;
-				m_sQueueSample.m_MaxDistance = CESNA_REV_MAX_DIST;
-				m_sQueueSample.m_bStatic = FALSE;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-			}
-		}
+		return;
 	}
+	if (params.m_nIndex == DODO) {
+		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
+		return;
+	}
+	if (!(params.m_fDistance < SQR(CESNA_IDLE_MAX_DIST)))
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_IDLE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nCounter = 52;
+		m_sQueueSample.m_nSampleIndex = SFX_CESNA_IDLE;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 0;
+		m_sQueueSample.m_nFrequency = 12500;
+		m_sQueueSample.m_nLoopCount = 0;
+		m_sQueueSample.m_nFramesToPlay = 8;
+		SET_EMITTING_VOLUME(CESNA_VOLUME);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 8.0f;
+		m_sQueueSample.m_MaxDistance = CESNA_IDLE_MAX_DIST;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
+	if (!(params.m_fDistance < SQR(CESNA_REV_MAX_DIST)))
+		return;
+
+	m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_REV_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = 2;
+	m_sQueueSample.m_nSampleIndex = SFX_CESNA_REV;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 0;
+	m_sQueueSample.m_nFrequency = 25000;
+	m_sQueueSample.m_nLoopCount = 0;
+	m_sQueueSample.m_nFramesToPlay = 4;
+	SET_EMITTING_VOLUME(CESNA_VOLUME);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 8.0f;
+	m_sQueueSample.m_MaxDistance = CESNA_REV_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 }
 
 static bool
@@ -758,21 +810,26 @@ HasLostFrontAndRearGrip(CAutomobile *automobile)
 	       (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL);
 }
 
+static uint8
+CountSlippingWheels(CAutomobile *automobile)
+{
+	uint8 wheelInUseCounter = 0;
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (automobile->m_aWheelState[i] != WHEEL_STATE_NORMAL)
+			wheelInUseCounter++;
+	}
+	return wheelInUseCounter;
+}
+
 static bool8
 HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 {
-	uint8 wheelInUseCounter;
 	bool8 lostTraction = FALSE;
 
 	switch (transmission->nDriveType)
 	{
 	case '4':
-		wheelInUseCounter = 0;
-		for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-			if (automobile->m_aWheelState[i] != WHEEL_STATE_NORMAL)
-				wheelInUseCounter++;
-		}
-		if (wheelInUseCounter > 2)
+		if (CountSlippingWheels(automobile) > 2)
 			lostTraction = TRUE;
 		break;
 	case 'F':
@@ -804,6 +861,101 @@ IsLosingLoad(cVehicleParams &params, CAutomobile *automobile, bool8 lostTraction
 	       params.m_fVelocityChange < 0.01f && automobile->m_fGasPedalAudio > 0.2f;
 }
 
+static bool
+MustStopCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint8 currentGear, bool8 lostTraction)
+{
+	return accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
+		currentGear < params.m_pTransmission->nNumberOfGears - 1;
+}
+
+static int
+FindSlopeFreqModifier(cVehicleParams &params, bool8 slowingDown)
+{
+	float time;
+	int freqModifier;
+
+	if (params.m_fVelocityChange != 0.0f) {
+		time = params.m_pVehicle->m_vecMoveSpeed.z / params.m_fVelocityChange;
+		if (time > 0.0f)
+			freqModifier = -(Min(0.2f, time) * 3000 * 5);
+		else
+			freqModifier = -(Max(-0.2f, time) * 3000 * 5);
+		if (slowingDown)
+			freqModifier = -freqModifier;
+	} else
+		freqModifier = 0;
+
+	return freqModifier;
+}
+
+static void
+UpdateCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelerateState, uint32 &nCruising)
+{
+	if (accelerateState < 220 || params.m_fVelocityChange + 0.001f < automobile->m_fVelocityChangeForAudio) {
+		if (nCruising > 3)
+			nCruising--;
+	} else
+		if (nCruising < 800)
+			nCruising++;
+}
+
+static float
+FindSlowingGasPedalAudio(cVehicleParams &params, CAutomobile *automobile, bool8 lostTraction)
+{
+	float gasPedalAudio;
+
+	if (HasNoGrip(automobile, lostTraction))
+		gasPedalAudio = automobile->m_fGasPedalAudio;
+	else
+		gasPedalAudio = Min(1.0f, params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity);
+
+	gasPedalAudio = Max(0.0f, gasPedalAudio);
+
+	return gasPedalAudio;
+}
+
+static int32
+LowerFreqForTruck(int32 freq, uint8 engineSoundType)
+{
+	if (engineSoundType == SFX_BANK_TRUCK)
+		freq >>= 1;
+	return freq;
+}
+
+static int
+FindRevvingFreqWithoutGrip(CAutomobile *automobile, bool8 justLostGrip, uint8 &vol)
+{
+	if (justLostGrip)
+		automobile->m_fGasPedalAudio *= 0.6f;
+	vol = (25 * automobile->m_fGasPedalAudio) + 60;
+	return (15000 * automobile->m_fGasPedalAudio) + 14000;
+}
+
+static void
+PlayFingerOffAccel(cAudioManager *audio, float gasPedalAudio, uint32 soundOffset, uint8 engineSoundType)
+{
+	int32 freq;
+
+	if (gasPedalAudio > 0.05f) {
+		freq = (5000 * (gasPedalAudio - 0.05f) / 0.95f) + 19000;
+		freq = LowerFreqForTruck(freq, engineSoundType);
+		audio->AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
+		                   FALSE);
+	}
+}
+
+static int16
+FindAccelerateState(CAutomobile *automobile)
+{
+#ifdef FIX_BUGS // fix acceleration sound on exiting the vehicle
+	if (CReplay::IsPlayingBack() || FindPlayerPed()->GetPedState() == PED_EXIT_CAR)
+#else
+	if (CReplay::IsPlayingBack())
+#endif
+		return 255 * Clamp(automobile->m_fGasPedal, 0.0f, 1.0f);
+	return Pads[0].GetAccelerate();
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -812,7 +964,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	cTransmission *transmission;
 	float relativeVelocityChange;
 	float accelerationMultipler;
-	float time;
 	int baseFreq;
 	uint8 vol;
 	int32 freq;
@@ -825,6 +976,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	uint8 currentGear;
 	float gasPedalAudio;
 	CVector pos;
+	bool8 justLostGrip;
 	bool8 slowingDown;
 
 	static int16 LastAccel = 0;
@@ -847,14 +999,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 		bHandbrakeOnLastFrame = FALSE;
 		CurrentPretendGear = 1;
 	}
-#ifdef FIX_BUGS // fix acceleration sound on exiting the vehicle
-	if (CReplay::IsPlayingBack() || FindPlayerPed()->GetPedState() == PED_EXIT_CAR)
-#else
-	if (CReplay::IsPlayingBack())
-#endif
-		accelerateState = 255 * Clamp(automobile->m_fGasPedal, 0.0f, 1.0f);
-	else
-		accelerateState = Pads[0].GetAccelerate();
+	accelerateState = FindAccelerateState(automobile);
 
 	slowingDown = params.m_fVelocityChange < -0.001f;
 	channelUsed = SampleManager.GetChannelUsedFlag(CHANNEL_PLAYER_VEHICLE_ENGINE);
@@ -867,16 +1012,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 
 	lostTraction = HasLostTraction(automobile, transmission);
 
-	if (params.m_fVelocityChange != 0.0f) {
-		time = params.m_pVehicle->m_vecMoveSpeed.z / params.m_fVelocityChange;
-		if (time > 0.0f)
-			freqModifier = -(Min(0.2f, time) * 3000 * 5);
-		else
-			freqModifier = -(Max(-0.2f, time) * 3000 * 5);
-		if (slowingDown)
-			freqModifier = -freqModifier;
-	} else
-		freqModifier = 0;
+	freqModifier = FindSlopeFreqModifier(params, slowingDown);
 
 	engineSoundType = aVehicleSettings[params.m_nIndex].m_nBank;
 	soundOffset = 3 * (engineSoundType - CAR_SFX_BANKS_OFFSET);
@@ -884,37 +1020,27 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 		if (nCruising > 0) {
 PlayCruising:
 			bAccelSampleStopped = TRUE;
-			if (accelerateState < 150 || automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction ||
-				currentGear < params.m_pTransmission->nNumberOfGears - 1) {
+			if (MustStopCruising(params, automobile, accelerateState, currentGear, lostTraction)) {
 				nCruising = 0;
 			} else {
-				if (accelerateState < 220 || params.m_fVelocityChange + 0.001f < automobile->m_fVelocityChangeForAudio) {
-					if (nCruising > 3)
-						nCruising--;
-				} else
-					if (nCruising < 800)
-						nCruising++;
+				UpdateCruising(params, automobile, accelerateState, nCruising);
 				freq = 27 * nCruising + freqModifier + 22050;
-				if (engineSoundType == SFX_BANK_TRUCK)
-					freq >>= 1;
+				freq = LowerFreqForTruck(freq, engineSoundType);
 				AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, freq, (soundOffset + SFX_CAR_AFTER_ACCEL_1), engineSoundType, 64, TRUE);
 			}
 		} else {
 			if (IsOnlyRevving(params, automobile, accelerateState, currentGear, lostTraction)) { // here could be used abs
+				justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
 				if (HasNoGrip(automobile, lostTraction)) {
-					if (HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame))
-						automobile->m_fGasPedalAudio *= 0.6f;
 					freqModifier = 0;
-					baseFreq = (15000 * automobile->m_fGasPedalAudio) + 14000;
-					vol = (25 * automobile->m_fGasPedalAudio) + 60;
+					baseFreq = FindRevvingFreqWithoutGrip(automobile, justLostGrip, vol);
 				} else {
 					baseFreq = (8000 * accelerationMultipler) + 16000;
 					vol = (25 * accelerationMultipler) + 60;
 					automobile->m_fGasPedalAudio = accelerationMultipler;
 				}
 				freq = freqModifier + baseFreq;
-				if (engineSoundType == SFX_BANK_TRUCK)
-					freq >>= 1;
+				freq = LowerFreqForTruck(freq, engineSoundType);
 				if (channelUsed) {
 					SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 					bAccelSampleStopped = TRUE;
@@ -964,8 +1090,7 @@ PlayCruising:
 				SampleManager.SetChannelPan(CHANNEL_PLAYER_VEHICLE_ENGINE, m_sQueueSample.m_nPan);
 #endif
 				freq = GearFreqAdj[CurrentPretendGear] + freqModifier + 22050;
-				if (engineSoundType == SFX_BANK_TRUCK)
-					freq >>= 1;
+				freq = LowerFreqForTruck(freq, engineSoundType);
 #ifdef USE_TIME_SCALE_FOR_AUDIO
 				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq * CTimer::GetTimeScale());
 #else
@@ -987,12 +1112,7 @@ PlayCruising:
 				SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 				bAccelSampleStopped = TRUE;
 			}
-			if (HasNoGrip(automobile, lostTraction))
-				gasPedalAudio = automobile->m_fGasPedalAudio;
-			else
-				gasPedalAudio = Min(1.0f, params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity);
-
-			gasPedalAudio = Max(0.0f, gasPedalAudio);
+			gasPedalAudio = FindSlowingGasPedalAudio(params, automobile, lostTraction);
 			automobile->m_fGasPedalAudio = gasPedalAudio;
 		} else if (LastAccel > 0) {
 			if (channelUsed) {
@@ -1004,17 +1124,10 @@ PlayCruising:
 				automobile->m_fGasPedalAudio *= 0.6f;
 				gasPedalAudio = automobile->m_fGasPedalAudio;
 			}
-			if (gasPedalAudio > 0.05f) {
-				freq = (5000 * (gasPedalAudio - 0.05f) / 0.95f) + 19000;
-				if (engineSoundType == SFX_BANK_TRUCK)
-					freq >>= 1;
-				AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
-				                   FALSE);
-			}
+			PlayFingerOffAccel(this, gasPedalAudio, soundOffset, engineSoundType);
 		}
 		freq = (10000 * gasPedalAudio) + 22050;
-		if (engineSoundType == SFX_BANK_TRUCK)
-			freq >>= 1;
+		freq = LowerFreqForTruck(freq, engineSoundType);
 		AddPlayerCarSample(110 - (40 * gasPedalAudio), freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52, TRUE);
 
 		CurrentPretendGear = Max(1, currentGear);
@@ -1025,24 +1138,33 @@ PlayCruising:
 	bLostTractionLastFrame = lostTraction;
 }
 
+static bool8
+AdvanceHornPattern(cAudioManager *audio, CVehicle *veh)
+{
+	veh->m_nCarHornTimer = Min(44, veh->m_nCarHornTimer);
+	if (veh->m_nCarHornTimer == 44)
+		veh->m_nCarHornPattern = (audio->m_FrameCounter + audio->m_sQueueSample.m_nEntityIndex) & 7;
+	return HornPattern[veh->m_nCarHornPattern][44 - veh->m_nCarHornTimer];
+}
+
+static bool8
+IsSirenUsedAsHorn(cAudioManager *audio, cVehicleParams &params)
+{
+	return params.m_pVehicle->m_bSirenOrAlarm && audio->UsesSirenSwitching(params.m_nIndex);
+}
+
 bool8
 cAudioManager::ProcessVehicleHorn(cVehicleParams& params)
 {
 	if (!(params.m_fDistance < SQR(VEHICLE_HORN_MAX_DIST)))
 		return FALSE;
 
-	if (params.m_pVehicle->m_bSirenOrAlarm && UsesSirenSwitching(params.m_nIndex))
-		return TRUE;
-
-	if (params.m_pVehicle->GetModelIndex() == MI_MRWHOOP)
+	if (IsSirenUsedAsHorn(this, params) || params.m_pVehicle->GetModelIndex() == MI_MRWHOOP)
 		return TRUE;
 
 	if (params.m_pVehicle->m_nCarHornTimer > 0) {
 		if (params.m_pVehicle->GetStatus() != STATUS_PLAYER) {
-			params.m_pVehicle->m_nCarHornTimer = Min(44, params.m_pVehicle->m_nCarHornTimer);
-			if (params.m_pVehicle->m_nCarHornTimer == 44)
-				params.m_pVehicle->m_nCarHornPattern = (m_FrameCounter + m_sQueueSample.m_nEntityIndex) & 7;
-			if (!HornPattern[params.m_pVehicle->m_nCarHornPattern][44 - params.m_pVehicle->m_nCarHornTimer])
+			if (!AdvanceHornPattern(this, params.m_pVehicle))
 				return TRUE;
 		}
 
@@ -1100,6 +1222,23 @@ cAudioManager::UsesSirenSwitching(uint32 model)
 	}
 }
 
+static void
+SetFastSirenSample(cAudioManager *audio, cVehicleParams &params)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_SIREN_FAST;
+	if (params.m_nIndex == FBICAR)
+		audio->m_sQueueSample.m_nFrequency = 16113;
+	else
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SIREN_FAST);
+	audio->m_sQueueSample.m_nCounter = 60;
+}
+
+static bool8
+IsSirenFast(cAudioManager *audio, cVehicleParams &params)
+{
+	return audio->UsesSiren(params.m_nIndex) && params.m_pVehicle->m_nCarHornTimer > 0 && params.m_nIndex != FIRETRUK;
+}
+
 bool8
 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params)
 {
@@ -1116,20 +1255,11 @@ cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params)
 		return TRUE;
 
 	m_sQueueSample.m_nCounter = 5;
-	if (UsesSiren(params.m_nIndex)) {
-		if (params.m_pVehicle->GetStatus() == STATUS_ABANDONED)
-			return TRUE;
-		if (veh->m_nCarHornTimer > 0 && params.m_nIndex != FIRETRUK) {
-			m_sQueueSample.m_nSampleIndex = SFX_SIREN_FAST;
-			if (params.m_nIndex == FBICAR)
-				m_sQueueSample.m_nFrequency = 16113;
-			else
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_SIREN_FAST);
-			m_sQueueSample.m_nCounter = 60;
-		} else {
-			m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmSample;
-			m_sQueueSample.m_nFrequency = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmFrequency;
-		}
+	if (UsesSiren(params.m_nIndex) && params.m_pVehicle->GetStatus() == STATUS_ABANDONED)
+		return TRUE;
+
+	if (IsSirenFast(this, params)) {
+		SetFastSirenSample(this, params);
 	} else {
 		m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmSample;
 		m_sQueueSample.m_nFrequency = aVehicleSettings[params.m_nIndex].m_nSirenOrAlarmFrequency;
@@ -1196,6 +1326,86 @@ cAudioManager::ProcessCarBombTick(cVehicleParams& params)
 	return FALSE;
 }
 
+static uint32
+FindDoorOpenSample(uint8 doorType)
+{
+	switch (doorType) {
+	case OLD_DOOR:
+		return SFX_OLD_CAR_DOOR_OPEN;
+	case NEW_DOOR:
+	default:
+		return SFX_NEW_CAR_DOOR_OPEN;
+	case TRUCK_DOOR:
+		return SFX_TRUCK_DOOR_OPEN;
+	case BUS_DOOR:
+		return SFX_AIR_BRAKES;
+	}
+}
+
+static uint32
+FindDoorCloseSample(uint8 doorType)
+{
+	switch (doorType) {
+	case OLD_DOOR:
+		return SFX_OLD_CAR_DOOR_CLOSE;
+	case NEW_DOOR:
+	default:
+		return SFX_NEW_CAR_DOOR_CLOSE;
+	case TRUCK_DOOR:
+		return SFX_TRUCK_DOOR_CLOSE;
+	case BUS_DOOR:
+		return SFX_AIR_BRAKES;
+	}
+}
+
+static void
+SetupPedCommentsAboutVehicle(cAudioManager *audio, cVehicleParams &params, uint16 sound)
+{
+	cPedParams pedParams;
+	pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
+	pedParams.m_fDistance = params.m_fDistance;
+	audio->SetupPedComments(pedParams, sound);
+}
+
+static void
+SetDoorFrequencyAndRange(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 5);
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_DOOR_MAX_DIST;
+}
+
+static uint8
+TakeCounterAndAdvance(uint8 &counter, uint8 first, uint8 last)
+{
+	uint8 taken = counter++;
+	if (counter > last)
+		counter = first;
+	return taken;
+}
+
+static uint32
+FindHydraulicFrequency(int16 event)
+{
+	if (event == SOUND_CAR_HYDRAULIC_1)
+		return 15600;
+	return 13118;
+}
+
+static void
+SetLooping(tSound &sample, bool8 bLoop)
+{
+	if (bLoop) {
+		sample.m_nLoopCount = 0;
+		sample.m_bStatic = FALSE;
+	} else {
+		sample.m_nLoopCount = 1;
+		sample.m_bStatic = TRUE;
+	}
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1233,32 +1443,14 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
 			maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
 			Vol = m_anRandomTable[1] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME) + VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME;
-			switch (aVehicleSettings[params.m_nIndex].m_bDoorType) {
-			case OLD_DOOR:
-				m_sQueueSample.m_nSampleIndex = SFX_OLD_CAR_DOOR_OPEN;
-				break;
-			case NEW_DOOR:
-			default:
-				m_sQueueSample.m_nSampleIndex = SFX_NEW_CAR_DOOR_OPEN;
-				break;
-			case TRUCK_DOOR:
-				m_sQueueSample.m_nSampleIndex = SFX_TRUCK_DOOR_OPEN;
-				break;
-			case BUS_DOOR:
-				m_sQueueSample.m_nSampleIndex = SFX_AIR_BRAKES;
-				break;
-			}
+			m_sQueueSample.m_nSampleIndex = FindDoorOpenSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 #ifdef THIS_IS_STUPID
 			m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] + 10;
 #else
 			m_sQueueSample.m_nCounter = event + 10;
 #endif
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_DOOR_MAX_DIST;
+			SetDoorFrequencyAndRange(this);
 			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_CAR_DOOR_CLOSE_BONNET:
@@ -1269,32 +1461,14 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		case SOUND_CAR_DOOR_CLOSE_BACK_RIGHT:
 			maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
 			Vol = m_anRandomTable[2] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME) + VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME;
-			switch (aVehicleSettings[params.m_nIndex].m_bDoorType) {
-			case OLD_DOOR:
-				m_sQueueSample.m_nSampleIndex = SFX_OLD_CAR_DOOR_CLOSE;
-				break;
-			case NEW_DOOR:
-			default:
-				m_sQueueSample.m_nSampleIndex = SFX_NEW_CAR_DOOR_CLOSE;
-				break;
-			case TRUCK_DOOR:
-				m_sQueueSample.m_nSampleIndex = SFX_TRUCK_DOOR_CLOSE;
-				break;
-			case BUS_DOOR:
-				m_sQueueSample.m_nSampleIndex = SFX_AIR_BRAKES;
-				break;
-			}
+			m_sQueueSample.m_nSampleIndex = FindDoorCloseSample(aVehicleSettings[params.m_nIndex].m_bDoorType);
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 #ifdef THIS_IS_STUPID
 			m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] + 22;
 #else
 			m_sQueueSample.m_nCounter = event + 22;
 #endif
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 5);
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_DOOR_MAX_DIST;
+			SetDoorFrequencyAndRange(this);
 			SET_SOUND_REFLECTION(TRUE);
 			break;
 		case SOUND_CAR_ENGINE_START: 
@@ -1373,10 +1547,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			break;
 		case SOUND_CAR_HYDRAULIC_1:
 		case SOUND_CAR_HYDRAULIC_2:
-			if (event == SOUND_CAR_HYDRAULIC_1)
-				m_sQueueSample.m_nFrequency = 15600;
-			else
-				m_sQueueSample.m_nFrequency = 13118;
+			m_sQueueSample.m_nFrequency = FindHydraulicFrequency(event);
 			m_sQueueSample.m_nSampleIndex = SFX_SUSPENSION_FAST_MOVE;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 51;
@@ -1433,9 +1604,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			eventRelVol = (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] - 300) / (1200 - 300);
 			m_sQueueSample.m_nSampleIndex = (m_anRandomTable[0] % 2) + SFX_BOAT_SPLASH_1;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = WaveIndex++;
-			if (WaveIndex > 46)
-				WaveIndex = 41;
+			m_sQueueSample.m_nCounter = TakeCounterAndAdvance(WaveIndex, 41, 46);
 			m_sQueueSample.m_nFrequency = (7000 * eventRelVol) + 6000;
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
@@ -1461,9 +1630,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
 			m_sQueueSample.m_nSampleIndex = SFX_TYRE_BUMP;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_nCounter = iWheelIndex++;
-			if (iWheelIndex > 85)
-				iWheelIndex = 82;
+			m_sQueueSample.m_nCounter = TakeCounterAndAdvance(iWheelIndex, 82, 85);
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_TYRE_BUMP);
 			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
 			if (params.m_nIndex == RCBANDIT) {
@@ -1535,21 +1702,11 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
 			break;
 		case SOUND_PED_HELI_PLAYER_FOUND:
-		{
-			cPedParams pedParams;
-			pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
-			pedParams.m_fDistance = params.m_fDistance;
-			SetupPedComments(pedParams, SOUND_PED_HELI_PLAYER_FOUND);
+			SetupPedCommentsAboutVehicle(this, params, SOUND_PED_HELI_PLAYER_FOUND);
 			continue;
-		}
 		case SOUND_PED_BODYCAST_HIT:
-		{
-			cPedParams pedParams;
-			pedParams.m_bDistanceCalculated = params.m_bDistanceCalculated;
-			pedParams.m_fDistance = params.m_fDistance;
-			SetupPedComments(pedParams, SOUND_PED_BODYCAST_HIT);
+			SetupPedCommentsAboutVehicle(this, params, SOUND_PED_BODYCAST_HIT);
 			continue;
-		}
 		case SOUND_CAR_TANK_TURRET_ROTATE:
 			eventVol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
 			if (eventVol > 96.0f / 2500.0f)
@@ -1574,20 +1731,15 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			if (bLoop) {
-				m_sQueueSample.m_nLoopCount = 0;
-				m_sQueueSample.m_bStatic = FALSE;
-			} else {
-				m_sQueueSample.m_nLoopCount = 1;
-				m_sQueueSample.m_bStatic = TRUE;
-			}
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			SET_EMITTING_VOLUME(Vol);
-			m_sQueueSample.m_bReverb = TRUE;
-			m_sQueueSample.m_bIs2D = FALSE;
-			AddSampleToRequestedQueue();
-		}
+		if (!(m_sQueueSample.m_nVolume > 0))
+			continue;
+
+		SetLooping(m_sQueueSample, bLoop);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		SET_EMITTING_VOLUME(Vol);
+		m_sQueueSample.m_bReverb = TRUE;
+		m_sQueueSample.m_bIs2D = FALSE;
+		AddSampleToRequestedQueue();
 	}
 }
 
@@ -1622,11 +1774,33 @@ SetReeferEngineFreq(cAudioManager *audio, cVehicleParams &params, CBoat *boat)
 	return Vol;
 }
 
-bool8
-cAudioManager::ProcessBoatEngine(cVehicleParams& params)
+static uint8
+SetOtherBoatEngineSample(cAudioManager *audio, CBoat *boat)
 {
-	CBoat *boat;
 	float gasPedal;
+	uint8 Vol;
+
+	gasPedal = Abs(boat->m_fGasPedal);
+	if (gasPedal > 0.0f) {
+		Vol = (BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
+		audio->m_sQueueSample.m_nFrequency = (4000 * gasPedal) + 8000;
+		if (!boat->m_bIsAnchored)
+			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+		audio->m_sQueueSample.m_nCounter = 40;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
+	} else {
+		audio->m_sQueueSample.m_nFrequency = 11025;
+		Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME;
+		audio->m_sQueueSample.m_nCounter = 39;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
+	}
+
+	return Vol;
+}
+
+static uint8
+SetPlayersBoatEngineSample(cAudioManager *audio, CBoat *boat)
+{
 	float padAccelerate;
 	uint8 Vol;
 	float oneShotVol;
@@ -1634,110 +1808,91 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 	static uint16 LastAccel = 0;
 	static uint8 LastVol = 0;
 
-	if (params.m_fDistance < SQR(BOAT_ENGINE_MAX_DIST)) {
-		boat = (CBoat *)params.m_pVehicle;
-		if (params.m_nIndex == REEFER) {
-			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			m_sQueueSample.m_nVolume = ComputeVolume(BOAT_ENGINE_REEFER_IDLE_VOLUME, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nCounter = 39;
-				m_sQueueSample.m_nSampleIndex = SFX_FISHING_BOAT_IDLE;
-				m_sQueueSample.m_nFrequency = 10386;
-				m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_nLoopCount = 0;
-				SET_EMITTING_VOLUME(BOAT_ENGINE_REEFER_IDLE_VOLUME);
-				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-				m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
-				m_sQueueSample.m_bStatic = FALSE;
-				m_sQueueSample.m_nFramesToPlay = 7;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-			}
-			Vol = SetReeferEngineFreq(this, params, boat);
-			m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nCounter = 40;
-				m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
-				m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_nLoopCount = 0;
-				SET_EMITTING_VOLUME(Vol);
-				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-				m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
-				m_sQueueSample.m_bStatic = FALSE;
-				m_sQueueSample.m_nFramesToPlay = 7;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-			}
-		} else {
-			if (FindPlayerVehicle() == params.m_pVehicle) {
-				padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
-				if (padAccelerate <= 20) {
-					Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME - BOAT_ENGINE_LOW_ACCEL_VOLUME * padAccelerate / 40;
-					m_sQueueSample.m_nFrequency = 100 * padAccelerate + 11025;
-					m_sQueueSample.m_nCounter = 39;
-					m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
-					if (LastAccel > 20) {
-						oneShotVol = LastVol;
-						PlayOneShot(m_sQueueSample.m_nEntityIndex, SOUND_BOAT_SLOWDOWN, oneShotVol);
-					}
-				} else {
-					Vol = BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * padAccelerate / 255 + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
-					m_sQueueSample.m_nFrequency = 4000 * padAccelerate / 255 + 8000;
-					if (!boat->m_bIsAnchored)
-						m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
-					m_sQueueSample.m_nCounter = 40;
-					m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
-				}
-				LastVol = Vol;
-				LastAccel = padAccelerate;
-			} else {
-				gasPedal = Abs(boat->m_fGasPedal);
-				if (gasPedal > 0.0f) {
-					Vol = (BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
-					m_sQueueSample.m_nFrequency = (4000 * gasPedal) + 8000;
-					if (!boat->m_bIsAnchored)
-						m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
-					m_sQueueSample.m_nCounter = 40;
-					m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
-				} else {
-					m_sQueueSample.m_nFrequency = 11025;
-					Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME;
-					m_sQueueSample.m_nCounter = 39;
-					m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
-				}
-			}
-			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_nLoopCount = 0;
-				SET_EMITTING_VOLUME(Vol);
-				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-				m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-				m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
-				m_sQueueSample.m_bStatic = FALSE;
-				m_sQueueSample.m_nFramesToPlay = 7;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-			}
+	padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
+	if (padAccelerate <= 20) {
+		Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME - BOAT_ENGINE_LOW_ACCEL_VOLUME * padAccelerate / 40;
+		audio->m_sQueueSample.m_nFrequency = 100 * padAccelerate + 11025;
+		audio->m_sQueueSample.m_nCounter = 39;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
+		if (LastAccel > 20) {
+			oneShotVol = LastVol;
+			audio->PlayOneShot(audio->m_sQueueSample.m_nEntityIndex, SOUND_BOAT_SLOWDOWN, oneShotVol);
 		}
-		return TRUE;
+	} else {
+		Vol = BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * padAccelerate / 255 + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
+		audio->m_sQueueSample.m_nFrequency = 4000 * padAccelerate / 255 + 8000;
+		if (!boat->m_bIsAnchored)
+			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+		audio->m_sQueueSample.m_nCounter = 40;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
 	}
-	return FALSE;
+	LastVol = Vol;
+	LastAccel = padAccelerate;
+
+	return Vol;
+}
+
+bool8
+cAudioManager::ProcessBoatEngine(cVehicleParams& params)
+{
+	CBoat *boat;
+	uint8 Vol;
+
+	if (!(params.m_fDistance < SQR(BOAT_ENGINE_MAX_DIST)))
+		return FALSE;
+
+	boat = (CBoat *)params.m_pVehicle;
+	if (params.m_nIndex == REEFER) {
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		m_sQueueSample.m_nVolume = ComputeVolume(BOAT_ENGINE_REEFER_IDLE_VOLUME, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
+		if (m_sQueueSample.m_nVolume > 0) {
+			m_sQueueSample.m_nCounter = 39;
+			m_sQueueSample.m_nSampleIndex = SFX_FISHING_BOAT_IDLE;
+			m_sQueueSample.m_nFrequency = 10386;
+			m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 3;
+			m_sQueueSample.m_nLoopCount = 0;
+			SET_EMITTING_VOLUME(BOAT_ENGINE_REEFER_IDLE_VOLUME);
+			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+			m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 7;
+			m_sQueueSample.m_bReverb = TRUE;
+			SET_SOUND_REFLECTION(FALSE);
+			AddSampleToRequestedQueue();
+		}
+		Vol = SetReeferEngineFreq(this, params, boat);
+		m_sQueueSample.m_nCounter = 40;
+		m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
+	} else {
+		if (FindPlayerVehicle() == params.m_pVehicle) {
+			Vol = SetPlayersBoatEngineSample(this, boat);
+		} else {
+			Vol = SetOtherBoatEngineSample(this, boat);
+		}
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	}
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 3;
+		m_sQueueSample.m_nLoopCount = 0;
+		SET_EMITTING_VOLUME(Vol);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+		m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_nFramesToPlay = 7;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+	}
+	return TRUE;
 }
 
 void

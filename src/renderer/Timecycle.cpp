@@ -213,6 +213,13 @@ CTimeCycle::Initialise(void)
 	debug("CTimeCycle ready\n");
 }
 
+static bool
+IsFogReduced(void)
+{
+	return TheCamera.GetForward().z < -0.9f ||
+		!CWeather::bScriptsForceRain && (CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CCutsceneMgr::IsRunning());
+}
+
 void
 CTimeCycle::Update(void)
 {
@@ -309,8 +316,7 @@ CTimeCycle::Update(void)
 		&m_fShadowSideX[m_CurrentStoredValue], &m_fShadowSideY[m_CurrentStoredValue],
 		&m_fShadowDisplacementX[m_CurrentStoredValue], &m_fShadowDisplacementY[m_CurrentStoredValue]);
 
-	if(TheCamera.GetForward().z < -0.9f ||
-	   !CWeather::bScriptsForceRain && (CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CCutsceneMgr::IsRunning()))
+	if(IsFogReduced())
 		m_FogReduction = Min(m_FogReduction+1, 64);
 	else
 		m_FogReduction = Max(m_FogReduction-1, 0);

@@ -1089,6 +1089,14 @@ CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 	return false;
 }
 
+static bool
+IsUntouchedObject(CObject *obj)
+{
+	return obj->ObjectCreatedBy != TEMP_OBJECT &&
+		!obj->bHasBeenDamaged &&
+		obj->GetIsStatic();
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -1149,9 +1157,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				skipShift = true;
 			else if(A->IsObject() && B->IsVehicle()){
 				CObject *Aobj = (CObject*)A;
-				if(Aobj->ObjectCreatedBy != TEMP_OBJECT &&
-				   !Aobj->bHasBeenDamaged &&
-				   Aobj->GetIsStatic()){
+				if(IsUntouchedObject(Aobj)){
 					if(Aobj->m_pCollidingEntity == B)
 						Aobj->m_pCollidingEntity = nil;
 				}else if(Aobj->m_pCollidingEntity != B){
@@ -1167,9 +1173,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 					skipShift = true;
 			}else if(B->IsObject() && A->IsVehicle()){
 				CObject *Bobj = (CObject*)B;
-				if(Bobj->ObjectCreatedBy != TEMP_OBJECT &&
-				   !Bobj->bHasBeenDamaged &&
-				   Bobj->GetIsStatic()){
+				if(IsUntouchedObject(Bobj)){
 					if(Bobj->m_pCollidingEntity == A)
 						Bobj->m_pCollidingEntity = nil;
 				}else if(Bobj->m_pCollidingEntity != A){
@@ -1446,6 +1450,14 @@ IsVehicleLyingOnRoof(CPhysical *A)
 		Abs(A->m_vecMoveSpeed.y) < 0.05f;
 }
 
+static bool
+IsTouchedObject(CObject *obj)
+{
+	return obj->ObjectCreatedBy == TEMP_OBJECT ||
+		obj->bHasBeenDamaged ||
+		!obj->GetIsStatic();
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -1517,9 +1529,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(A->IsObject() && B->IsVehicle()){
 				if(A->GetModelIndex() == MI_CAR_BUMPER || A->GetModelIndex() == MI_FILES)
 					skipCollision = true;
-				else if(Aobj->ObjectCreatedBy == TEMP_OBJECT ||
-				   Aobj->bHasBeenDamaged ||
-				   !Aobj->GetIsStatic()){
+				else if(IsTouchedObject(Aobj)){
 					if(Aobj->m_pCollidingEntity == B)
 						skipCollision = true;
 					else{
@@ -1536,9 +1546,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(B->IsObject() && A->IsVehicle()){
 				if(B->GetModelIndex() == MI_CAR_BUMPER || B->GetModelIndex() == MI_FILES)
 					skipCollision = true;
-				else if(Bobj->ObjectCreatedBy == TEMP_OBJECT ||
-				   Bobj->bHasBeenDamaged ||
-				   !Bobj->GetIsStatic()){
+				else if(IsTouchedObject(Bobj)){
 					if(Bobj->m_pCollidingEntity == A)
 						skipCollision = true;
 					else{
@@ -1893,6 +1901,14 @@ ResetSuspension(CPhysical *physical)
 	}
 }
 
+static bool
+HasPedJustLanded(CPhysical *phys, CPed *ped)
+{
+	return phys->IsPed() && phys->m_vecMoveSpeed.z == 0.0f &&
+		!ped->bWasStanding &&
+		ped->bIsStanding;
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -1982,17 +1998,13 @@ CPhysical::ProcessCollision(void)
 		ApplyTurnSpeed();
 		// TODO: get rid of copy paste?
 		if(CheckCollision()){
-			if(IsPed() && m_vecMoveSpeed.z == 0.0f &&
-			   !ped->bWasStanding &&
-			   ped->bIsStanding)
+			if(HasPedJustLanded(this, ped))
 				savedMatrix.GetPosition().z = GetPosition().z;
 			GetMatrix() = savedMatrix;
 			CTimer::SetTimeStep(savedTimeStep);
 			return;
 		}
-		if(IsPed() && m_vecMoveSpeed.z == 0.0f &&
-		   !ped->bWasStanding &&
-		   ped->bIsStanding)
+		if(HasPedJustLanded(this, ped))
 			savedMatrix.GetPosition().z = GetPosition().z;
 		GetMatrix() = savedMatrix;
 		CTimer::SetTimeStep(savedTimeStep);

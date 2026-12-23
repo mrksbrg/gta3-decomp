@@ -248,23 +248,29 @@ GiveUpOnUpsideDownCar(CPed *ped, bool vehUpsideDown)
 	}
 }
 
+static void
+StartPullingOut(CPed *ped, CPed *&pedToDragOut, bool isLow)
+{
+	if (pedToDragOut->m_nPedState != PED_DRIVING || pedToDragOut->bDontDragMeOutCar) {
+
+		// BUG: Player freezes in that condition due to its objective isn't restored. It's an unfinished feature, used in VC.
+		ped->QuitEnteringCar();
+		pedToDragOut = nil;
+	} else {
+		if (isLow)
+			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_PULL_OUT_PED_LO_LHS);
+		else
+			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_PULL_OUT_PED_LHS);
+	
+		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
+	}
+}
+
 static CPed*
 DragOutOnLeftSide(CPed *ped, CPed *pedToDragOut, bool isLow)
 {
 	if (pedToDragOut) {
-		if (pedToDragOut->m_nPedState != PED_DRIVING || pedToDragOut->bDontDragMeOutCar) {
-
-			// BUG: Player freezes in that condition due to its objective isn't restored. It's an unfinished feature, used in VC.
-			ped->QuitEnteringCar();
-			pedToDragOut = nil;
-		} else {
-			if (isLow)
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_PULL_OUT_PED_LO_LHS);
-			else
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_PULL_OUT_PED_LHS);
-			
-			ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
-		}
+		StartPullingOut(ped, pedToDragOut, isLow);
 	} else {
 		if (isLow)
 			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
@@ -346,6 +352,29 @@ DragOutOrSitDown(CPed *ped, CVehicle *veh, bool isLow, bool vehUpsideDown)
 	StartDraggingOut(ped, veh, pedToDragOut);
 }
 
+static void
+ChooseGetInAnimOnRightSide(AnimationId &animToPlay, bool isVan, bool isBus, bool isLow)
+{
+	if (isVan) {
+		animToPlay = ANIM_STD_VAN_GET_IN_REAR_RHS;
+	} else if (isBus) {
+		animToPlay = ANIM_STD_COACH_GET_IN_RHS;
+	} else if (isLow) {
+		animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
+	} else {
+		animToPlay = ANIM_STD_CAR_GET_IN_RHS;
+	}
+}
+
+static void
+MakeDriverLookAtPed(CPed *ped, CVehicle *veh)
+{
+	if (veh->pDriver && ped) {
+		veh->pDriver->SetLookFlag(ped, true);
+		veh->pDriver->SetLookTimer(1000);
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -418,15 +447,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		AnimationId animToPlay;
 		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
 
-			if (isVan) {
-				animToPlay = ANIM_STD_VAN_GET_IN_REAR_RHS;
-			} else if (isBus) {
-				animToPlay = ANIM_STD_COACH_GET_IN_RHS;
-			} else if (isLow) {
-				animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
-			} else {
-				animToPlay = ANIM_STD_CAR_GET_IN_RHS;
-			}
+			ChooseGetInAnimOnRightSide(animToPlay, isVan, isBus, isLow);
 		} else if (isVan) {
 			animToPlay = ANIM_STD_VAN_GET_IN_REAR_LHS;
 		} else if (isBus) {
@@ -442,10 +463,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		DragOutOrSitDown(ped, veh, isLow, vehUpsideDown);
 	}
 
-	if (veh->pDriver && ped) {
-		veh->pDriver->SetLookFlag(ped, true);
-		veh->pDriver->SetLookTimer(1000);
-	}
+	MakeDriverLookAtPed(ped, veh);
 	return;
 }
 
@@ -476,6 +494,25 @@ ChooseGetInAnimAfterPull(CPed *ped, bool isLow)
 		animToPlay = ANIM_STD_CAR_GET_IN_LHS;
 	}
 	return animToPlay;
+}
+
+static void
+FindPadOfPlayer(CPed *ped, int &padNo)
+{
+	switch (ped->m_nPedType) {
+		case PEDTYPE_PLAYER1:
+			padNo = 0;
+			break;
+		case PEDTYPE_PLAYER2:
+			padNo = 1;
+			break;
+		case PEDTYPE_PLAYER3:
+			padNo = 2;
+			break;
+		case PEDTYPE_PLAYER4:
+			padNo = 3;
+			break;
+	}
 }
 
 void
@@ -510,20 +547,7 @@ CPed::PedAnimPullPedOutCB(CAnimBlendAssociation* animAssoc, void* arg)
 	if (ped->IsPlayer()) {
 
 		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
-		switch (ped->m_nPedType) {
-			case PEDTYPE_PLAYER1:
-				padNo = 0;
-				break;
-			case PEDTYPE_PLAYER2:
-				padNo = 1;
-				break;
-			case PEDTYPE_PLAYER3:
-				padNo = 2;
-				break;
-			case PEDTYPE_PLAYER4:
-				padNo = 3;
-				break;
-		}
+		FindPadOfPlayer(ped, padNo);
 		CPad *pad = CPad::GetPad(padNo);
 
 		if (!pad->ArePlayerControlsDisabled()) {
@@ -690,6 +714,15 @@ LeaveDriverDoorSwinging(CVehicle *veh)
 		((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
 }
 
+static void
+LeaveDoorSwinging(CVehicle *veh, eDoors enterDoor)
+{
+	if (!veh->IsDoorMissing(enterDoor)) {
+		if (veh->IsCar())
+			((CAutomobile*)veh)->Damage.SetDoorStatus(enterDoor, DOOR_STATUS_SWINGING);
+	}
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -742,10 +775,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 		default:
 			break;
 	}
-	if (!veh->IsDoorMissing(enterDoor)) {
-		if (veh->IsCar())
-			((CAutomobile*)veh)->Damage.SetDoorStatus(enterDoor, DOOR_STATUS_SWINGING);
-	}
+	LeaveDoorSwinging(veh, enterDoor);
 	CPed *driver = veh->pDriver;
 	if (ShouldRemoveDriver(ped, driver)) {
 		if (veh->bIsBus) {
@@ -1013,24 +1043,36 @@ FadeOutVehicleAnim(CPed *ped)
 	}
 }
 
+static void
+StopGettingIntoCar(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK)
+		veh->bIsBeingCarJacked = false;
+
+	if (veh->m_nNumGettingIn != 0)
+		veh->m_nNumGettingIn--;
+}
+
+static void
+ReturnToIdleAnim(CPed *ped)
+{
+	if (ped->m_pVehicleAnim)
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+
+	ped->RestartNonPartialAnims();
+
+	if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE))
+		CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 100.0f);
+}
+
 void
 CPed::QuitEnteringCar(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (m_pVehicleAnim)
-		m_pVehicleAnim->blendDelta = -1000.0f;
-	
-	RestartNonPartialAnims();
-
-	if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE))
-		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
+	ReturnToIdleAnim(this);
 	
 	if (veh) {
-		if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_nPedState == PED_CARJACK)
-			veh->bIsBeingCarJacked = false;
-
-		if (veh->m_nNumGettingIn != 0)
-			veh->m_nNumGettingIn--;
+		StopGettingIntoCar(this, veh);
 
 #ifdef VC_PED_PORTS
 		if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)

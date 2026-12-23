@@ -380,17 +380,21 @@ CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool f
 	}
 }
 
+static bool
+IsInSafeZone(CVector *coors, int i)
+{
+	return coors->x > aSafeZones[i].x1 && coors->x < aSafeZones[i].x2
+		&& coors->y > aSafeZones[i].y1 && coors->y < aSafeZones[i].y2
+		&& coors->z > aSafeZones[i].z1 && coors->z < aSafeZones[i].z2;
+}
+
 void
 CPopulation::FindCollisionZoneForCoors(CVector *coors, int *safeZoneOut, eLevelName *levelOut)
 {
 	*safeZoneOut = -1;
 	for (int i = 0; i < ARRAY_SIZE(aSafeZones); i++) {
-		if (coors->x > aSafeZones[i].x1 && coors->x < aSafeZones[i].x2) {
-			if (coors->y > aSafeZones[i].y1 && coors->y < aSafeZones[i].y2) {
-				if (coors->z > aSafeZones[i].z1 && coors->z < aSafeZones[i].z2)
-					*safeZoneOut = i;
-			}
-		}
+		if (IsInSafeZone(coors, i))
+			*safeZoneOut = i;
 	}
 	// Then it's transition area
 	if (*safeZoneOut >= 0)
@@ -465,12 +469,8 @@ bool
 CPopulation::IsPointInSafeZone(CVector *coors)
 {
 	for (int i = 0; i < ARRAY_SIZE(aSafeZones); i++) {
-		if (coors->x > aSafeZones[i].x1 && coors->x < aSafeZones[i].x2) {
-			if (coors->y > aSafeZones[i].y1 && coors->y < aSafeZones[i].y2) {
-				if (coors->z > aSafeZones[i].z1 && coors->z < aSafeZones[i].z2)
-					return true;
-			}
-		}
+		if (IsInSafeZone(coors, i))
+			return true;
 	}
 	return false;
 }
@@ -568,6 +568,57 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 	}
 }
 
+static int
+GetGangSize(int randVal)
+{
+	int pedAmount;
+
+	if (randVal < 57) {
+		pedAmount = 1;
+	} else if (randVal >= 74) {
+		if (randVal >= 85)
+			pedAmount = 4;
+		else
+			pedAmount = 3;
+	} else {
+		pedAmount = 2;
+	}
+
+	return pedAmount;
+}
+
+static void
+PlaceNearGangLeader(CPed *gangLeader, int i, CVector &generatedCoors)
+{
+	// Align gang members in formation. (btw i can't be 0 in here)
+	float offsetMin = i * 0.75f;
+	float offsetMax = (i + 1.0f) * 0.75f - offsetMin;
+	float xOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
+	float yOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
+	if (CGeneral::GetRandomNumber() & 1)
+		xOffset = -xOffset;
+	if (CGeneral::GetRandomNumber() & 1)
+		yOffset = -yOffset;
+	generatedCoors.x = xOffset + gangLeader->GetPosition().x;
+	generatedCoors.y = yOffset + gangLeader->GetPosition().y;
+}
+
+static bool
+IsCopOnFootNeeded(CWanted *wantedInfo, CPlayerInfo *playerInfo)
+{
+	return CPopulation::ms_nNumCop < wantedInfo->m_MaxCops && !playerInfo->m_pPed->bInVehicle
+		&& (CCarCtrl::NumLawEnforcerCars >= wantedInfo->m_MaximumLawEnforcerVehicles
+		|| CCarCtrl::NumRandomCars >= playerInfo->m_nTrafficMultiplier * CCarCtrl::CarDensityMultiplier
+		|| CCarCtrl::NumFiretrucksOnDuty + CCarCtrl::NumAmbulancesOnDuty + CCarCtrl::NumParkedCars
+		+ CCarCtrl::NumMissionCars + CCarCtrl::NumLawEnforcerCars + CCarCtrl::NumRandomCars >= CCarCtrl::MaxNumberOfCarsInUse);
+}
+
+static bool
+IsGangPedType(uint32 pedType)
+{
+	return pedType >= PEDTYPE_GANG1 && pedType <= PEDTYPE_GANG9;
+}
+
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -583,11 +634,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	CTheZones::GetZoneInfoForTimeOfDay(&playerCentreOfWorld, &zoneInfo);
 	CWanted *wantedInfo = playerInfo->m_pPed->m_pWanted;
 	if (wantedInfo->GetWantedLevel() > 2) {
-		if (ms_nNumCop < wantedInfo->m_MaxCops && !playerInfo->m_pPed->bInVehicle
-			&& (CCarCtrl::NumLawEnforcerCars >= wantedInfo->m_MaximumLawEnforcerVehicles
-				|| CCarCtrl::NumRandomCars >= playerInfo->m_nTrafficMultiplier * CCarCtrl::CarDensityMultiplier
-				|| CCarCtrl::NumFiretrucksOnDuty + CCarCtrl::NumAmbulancesOnDuty + CCarCtrl::NumParkedCars
-				+ CCarCtrl::NumMissionCars + CCarCtrl::NumLawEnforcerCars + CCarCtrl::NumRandomCars >= CCarCtrl::MaxNumberOfCarsInUse)) {
+		if (IsCopOnFootNeeded(wantedInfo, playerInfo)) {
 			addCop = true;
 			minDist = PedCreationDistMultiplier() * MIN_CREATION_DIST;
 			maxDist = PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE);
@@ -623,21 +670,12 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 		if (!addCop && m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
 			pedTypeToAdd = m_AllRandomPedsThisType;
 
-		if (pedTypeToAdd >= PEDTYPE_GANG1 && pedTypeToAdd <= PEDTYPE_GANG9) {
+		if (IsGangPedType(pedTypeToAdd)) {
 			int randVal = CGeneral::GetRandomNumber() % 100;
 			if (randVal < 50)
 				return;
 
-			if (randVal < 57) {
-				pedAmount = 1;
-			} else if (randVal >= 74) {
-				if (randVal >= 85)
-					pedAmount = 4;
-				else
-					pedAmount = 3;
-			} else {
-				pedAmount = 2;
-			}
+			pedAmount = GetGangSize(randVal);
 		} else
 			pedAmount = 1;
 
@@ -651,7 +689,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			return;
 
 		for (int i = 0; i < pedAmount; ++i) {
-			if (pedTypeToAdd >= PEDTYPE_GANG1 && pedTypeToAdd <= PEDTYPE_GANG9)
+			if (IsGangPedType(pedTypeToAdd))
 				modelToAdd = ChooseGangOccupation(pedTypeToAdd - PEDTYPE_GANG1);
 
 			if (pedTypeToAdd == PEDTYPE_COP) {
@@ -680,17 +718,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			if (i < pedAmount) {
 				//rand()
 				if (gangLeader) {
-					// Align gang members in formation. (btw i can't be 0 in here)
-					float offsetMin = i * 0.75f;
-					float offsetMax = (i + 1.0f) * 0.75f - offsetMin;
-					float xOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
-					float yOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
-					if (CGeneral::GetRandomNumber() & 1)
-						xOffset = -xOffset;
-					if (CGeneral::GetRandomNumber() & 1)
-						yOffset = -yOffset;
-					generatedCoors.x = xOffset + gangLeader->GetPosition().x;
-					generatedCoors.y = yOffset + gangLeader->GetPosition().y;
+					PlaceNearGangLeader(gangLeader, i, generatedCoors);
 				}
 			}
 			if (!CPedPlacement::IsPositionClearForPed(&generatedCoors))
@@ -854,6 +882,57 @@ CPopulation::AddPedInCar(CVehicle* car)
 	return newPed;
 }
 
+static void
+MoveVehicleToRegenerationPoint(CVehicle *veh, int movedVehicleCount)
+{
+	switch (movedVehicleCount & 3) {
+		case 0:
+			veh->SetPosition(CPopulation::RegenerationPoint_a);
+			break;
+		case 1:
+			veh->SetPosition(CPopulation::RegenerationPoint_b);
+			break;
+		case 2:
+			veh->SetPosition(CPopulation::RegenerationPoint_a.x, CPopulation::RegenerationPoint_b.y, CPopulation::RegenerationPoint_a.z);
+			break;
+		case 3:
+			veh->SetPosition(CPopulation::RegenerationPoint_b.x, CPopulation::RegenerationPoint_a.y, CPopulation::RegenerationPoint_a.z);
+			break;
+		default:
+			break;
+	}
+	veh->GetMatrix().GetPosition().z += (movedVehicleCount / 4) * 7.0f;
+	veh->GetMatrix().GetForward() = CPopulation::RegenerationFront;
+	((CAutomobile*)veh)->PlaceOnRoadProperly();
+	CCarCtrl::JoinCarWithRoadSystem(veh);
+	CTheScripts::ClearSpaceForMissionEntity(veh->GetPosition(), veh);
+}
+
+static bool
+IsDrivenByRandomPed(CVehicle *veh)
+{
+	return veh->GetStatus() != STATUS_ABANDONED && veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_PLAYER &&
+		veh->GetStatus() != STATUS_PLAYER_REMOTE;
+}
+
+static bool
+IsInAbandonedZone(eLevelName level, const CVector &pos)
+{
+	return level != LEVEL_GENERIC && level != CCollision::ms_collisionInMemory && pos.z > -4.0f;
+}
+
+static bool
+IsCarOutsideZones(CVehicle *veh)
+{
+	return veh && veh->m_nZoneLevel == LEVEL_GENERIC && veh->IsCar();
+}
+
+static bool
+IsPedOutsideZones(CPed *ped)
+{
+	return ped && ped->m_nZoneLevel == LEVEL_GENERIC && !ped->bInVehicle;
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -866,38 +945,17 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 
 			CVehicle* veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
-			if (veh && veh->m_nZoneLevel == LEVEL_GENERIC && veh->IsCar()) {
+			if (IsCarOutsideZones(veh)) {
 
-				if(veh->GetStatus() != STATUS_ABANDONED && veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_PLAYER &&
-					veh->GetStatus() != STATUS_PLAYER_REMOTE) {
+				if(IsDrivenByRandomPed(veh)) {
 
 					CVector vehPos(veh->GetPosition());
 					CPopulation::FindCollisionZoneForCoors(&vehPos, &zone, &level);
 
 					// Level 0 is transition zones, and we don't wanna touch cars on transition zones.
-					if (level != LEVEL_GENERIC && level != CCollision::ms_collisionInMemory && vehPos.z > -4.0f) {
+					if (IsInAbandonedZone(level, vehPos)) {
 						if (veh->bIsLocked || !veh->CanBeDeleted()) {
-							switch (movedVehicleCount & 3) {
-								case 0:
-									veh->SetPosition(RegenerationPoint_a);
-									break;
-								case 1:
-									veh->SetPosition(RegenerationPoint_b);
-									break;
-								case 2:
-									veh->SetPosition(RegenerationPoint_a.x, RegenerationPoint_b.y, RegenerationPoint_a.z);
-									break;
-								case 3:
-									veh->SetPosition(RegenerationPoint_b.x, RegenerationPoint_a.y, RegenerationPoint_a.z);
-									break;
-								default:
-									break;
-							}
-							veh->GetMatrix().GetPosition().z += (movedVehicleCount / 4) * 7.0f;
-							veh->GetMatrix().GetForward() = RegenerationFront;
-							((CAutomobile*)veh)->PlaceOnRoadProperly();
-							CCarCtrl::JoinCarWithRoadSystem(veh);
-							CTheScripts::ClearSpaceForMissionEntity(veh->GetPosition(), veh);
+							MoveVehicleToRegenerationPoint(veh, movedVehicleCount);
 							++movedVehicleCount;
 						} else {
 							CWorld::Remove(veh);
@@ -912,13 +970,13 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 
 			CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
-			if (ped && ped->m_nZoneLevel == LEVEL_GENERIC && !ped->bInVehicle) {
+			if (IsPedOutsideZones(ped)) {
 
 				CVector pedPos(ped->GetPosition());
 				CPopulation::FindCollisionZoneForCoors(&pedPos, &zone, &level);
 
 				// Level 0 is transition zones, and we don't wanna touch peds on transition zones.
-				if (level != LEVEL_GENERIC && level != CCollision::ms_collisionInMemory && pedPos.z > -4.0f) {
+				if (IsInAbandonedZone(level, pedPos)) {
 					if (ped->CanBeDeleted()) {
 						CWorld::Remove(ped);
 						delete ped;
@@ -1066,6 +1124,25 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	return true;
 }
 
+static void
+ManageObject(CObject *obj, const CVector &playerPos)
+{
+	if ((obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
+		(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f) {
+		if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
+			CWorld::Remove(obj);
+			delete obj;
+		}
+	} else {
+		if (obj->ObjectCreatedBy == TEMP_OBJECT) {
+			CWorld::Remove(obj);
+			delete obj;
+		} else if (obj->ObjectCreatedBy != CUTSCENE_OBJECT && CPopulation::TestRoomForDummyObject(obj)) {
+			CPopulation::ConvertToDummyObject(obj);
+		}
+	}
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -1077,20 +1154,7 @@ CPopulation::ManagePopulation(void)
 	for (int i = objectPoolSize * frameMod32 / 32; i < objectPoolSize * (frameMod32 + 1) / 32; i++) {
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
 		if (obj && obj->CanBeDeleted()) {
-			if ((obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
-				(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f) {
-				if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
-					CWorld::Remove(obj);
-					delete obj;
-				}
-			} else {
-				if (obj->ObjectCreatedBy == TEMP_OBJECT) {
-					CWorld::Remove(obj);
-					delete obj;
-				} else if (obj->ObjectCreatedBy != CUTSCENE_OBJECT && TestRoomForDummyObject(obj)) {
-					ConvertToDummyObject(obj);
-				}
-			}
+			ManageObject(obj, playerPos);
 		}
 	}
 
