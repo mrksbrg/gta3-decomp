@@ -1012,6 +1012,12 @@ CHeli::SpecialHeliPreRender(void)
 			pHelis[i]->PreRenderAlways();
 }
 
+static bool
+IsHitByRocket(CHeli *heli, CVector *rocketPos)
+{
+	return heli && !heli->bExplosionProof && (*rocketPos - heli->GetPosition()).MagnitudeSqr() < sq(8.0f);
+}
+
 bool
 CHeli::TestRocketCollision(CVector *rocketPos)
 {
@@ -1019,7 +1025,7 @@ CHeli::TestRocketCollision(CVector *rocketPos)
 	bool hit = false;
 
 	for(i = 0; i < NUM_HELIS; i++){
-		if(pHelis[i] && !pHelis[i]->bExplosionProof && (*rocketPos - pHelis[i]->GetPosition()).MagnitudeSqr() < sq(8.0f)){
+		if(IsHitByRocket(pHelis[i], rocketPos)){
 			pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? 0.05f : -0.05f;
 			pHelis[i]->m_heliStatus = HELI_STATUS_SHOT_DOWN;
 			pHelis[i]->m_nExplosionTimer = CTimer::GetTimeInMilliseconds() + 10000;
