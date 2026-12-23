@@ -426,7 +426,7 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours(float x, float y, float z, f
 }
 
 void
-CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA &c0, const CRGBA &c1, const CRGBA &c2, const CRGBA &c3)
+CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA *colours)
 {
 	float screenz, recipz;
 	float z = RwCameraGetNearClipPlane(Scene.camera);	// not done by game
@@ -439,7 +439,7 @@ CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA &c0, co
 	RwIm2DVertexSetScreenZ(&verts[0], screenz);
 	RwIm2DVertexSetCameraZ(&verts[0], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[0], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[0], c2.r, c2.g, c2.b, c2.a);
+	RwIm2DVertexSetIntRGBA(&verts[0], colours[2].r, colours[2].g, colours[2].b, colours[2].a);
 	RwIm2DVertexSetU(&verts[0], 0.0f, recipz);
 	RwIm2DVertexSetV(&verts[0], 0.0f, recipz);
 
@@ -448,7 +448,7 @@ CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA &c0, co
 	RwIm2DVertexSetScreenZ(&verts[1], screenz);
 	RwIm2DVertexSetCameraZ(&verts[1], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[1], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[1], c3.r, c3.g, c3.b, c3.a);
+	RwIm2DVertexSetIntRGBA(&verts[1], colours[3].r, colours[3].g, colours[3].b, colours[3].a);
 	RwIm2DVertexSetU(&verts[1], 1.0f, recipz);
 	RwIm2DVertexSetV(&verts[1], 0.0f, recipz);
 
@@ -457,7 +457,7 @@ CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA &c0, co
 	RwIm2DVertexSetScreenZ(&verts[2], screenz);
 	RwIm2DVertexSetCameraZ(&verts[2], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[2], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[2], c1.r, c1.g, c1.b, c1.a);
+	RwIm2DVertexSetIntRGBA(&verts[2], colours[1].r, colours[1].g, colours[1].b, colours[1].a);
 	RwIm2DVertexSetU(&verts[2], 1.0f, recipz);
 	RwIm2DVertexSetV(&verts[2], 1.0f, recipz);
 
@@ -466,7 +466,7 @@ CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA &c0, co
 	RwIm2DVertexSetScreenZ(&verts[3], screenz);
 	RwIm2DVertexSetCameraZ(&verts[3], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[3], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[3], c0.r, c0.g, c0.b, c0.a);
+	RwIm2DVertexSetIntRGBA(&verts[3], colours[0].r, colours[0].g, colours[0].b, colours[0].a);
 	RwIm2DVertexSetU(&verts[3], 0.0f, recipz);
 	RwIm2DVertexSetV(&verts[3], 1.0f, recipz);
 
@@ -475,7 +475,7 @@ CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA &c0, co
 	RwIm2DVertexSetScreenZ(&verts[4], screenz);
 	RwIm2DVertexSetCameraZ(&verts[4], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[4], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[4], c2.r, c2.g, c2.b, c2.a);
+	RwIm2DVertexSetIntRGBA(&verts[4], colours[2].r, colours[2].g, colours[2].b, colours[2].a);
 	RwIm2DVertexSetU(&verts[4], 0.0f, recipz);
 	RwIm2DVertexSetV(&verts[4], 0.0f, recipz);
 
@@ -484,14 +484,13 @@ CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CRect &r, const CRGBA &c0, co
 	RwIm2DVertexSetScreenZ(&verts[5], screenz);
 	RwIm2DVertexSetCameraZ(&verts[5], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[5], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[5], c1.r, c1.g, c1.b, c1.a);
+	RwIm2DVertexSetIntRGBA(&verts[5], colours[1].r, colours[1].g, colours[1].b, colours[1].a);
 	RwIm2DVertexSetU(&verts[5], 1.0f, recipz);
 	RwIm2DVertexSetV(&verts[5], 1.0f, recipz);
 }
 
 void
-CSprite::Set6Vertices2D(RwIm2DVertex *verts, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-		const CRGBA &c0, const CRGBA &c1, const CRGBA &c2, const CRGBA &c3)
+CSprite::Set6Vertices2D(RwIm2DVertex *verts, const CVector2D *corners, const CRGBA *colours)
 {
 	float screenz, recipz;
 	float z = RwCameraGetNearClipPlane(Scene.camera);	// not done by game
@@ -499,57 +498,57 @@ CSprite::Set6Vertices2D(RwIm2DVertex *verts, float x1, float y1, float x2, float
 	screenz = m_f2DNearScreenZ;
 	recipz = m_fRecipNearClipPlane;
 
-	RwIm2DVertexSetScreenX(&verts[0], x3);
-	RwIm2DVertexSetScreenY(&verts[0], y3);
+	RwIm2DVertexSetScreenX(&verts[0], corners[2].x);
+	RwIm2DVertexSetScreenY(&verts[0], corners[2].y);
 	RwIm2DVertexSetScreenZ(&verts[0], screenz);
 	RwIm2DVertexSetCameraZ(&verts[0], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[0], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[0], c2.r, c2.g, c2.b, c2.a);
+	RwIm2DVertexSetIntRGBA(&verts[0], colours[2].r, colours[2].g, colours[2].b, colours[2].a);
 	RwIm2DVertexSetU(&verts[0], 0.0f, recipz);
 	RwIm2DVertexSetV(&verts[0], 0.0f, recipz);
 
-	RwIm2DVertexSetScreenX(&verts[1], x4);
-	RwIm2DVertexSetScreenY(&verts[1], y4);
+	RwIm2DVertexSetScreenX(&verts[1], corners[3].x);
+	RwIm2DVertexSetScreenY(&verts[1], corners[3].y);
 	RwIm2DVertexSetScreenZ(&verts[1], screenz);
 	RwIm2DVertexSetCameraZ(&verts[1], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[1], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[1], c3.r, c3.g, c3.b, c3.a);
+	RwIm2DVertexSetIntRGBA(&verts[1], colours[3].r, colours[3].g, colours[3].b, colours[3].a);
 	RwIm2DVertexSetU(&verts[1], 1.0f, recipz);
 	RwIm2DVertexSetV(&verts[1], 0.0f, recipz);
 
-	RwIm2DVertexSetScreenX(&verts[2], x2);
-	RwIm2DVertexSetScreenY(&verts[2], y2);
+	RwIm2DVertexSetScreenX(&verts[2], corners[1].x);
+	RwIm2DVertexSetScreenY(&verts[2], corners[1].y);
 	RwIm2DVertexSetScreenZ(&verts[2], screenz);
 	RwIm2DVertexSetCameraZ(&verts[2], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[2], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[2], c1.r, c1.g, c1.b, c1.a);
+	RwIm2DVertexSetIntRGBA(&verts[2], colours[1].r, colours[1].g, colours[1].b, colours[1].a);
 	RwIm2DVertexSetU(&verts[2], 1.0f, recipz);
 	RwIm2DVertexSetV(&verts[2], 1.0f, recipz);
 
-	RwIm2DVertexSetScreenX(&verts[3], x1);
-	RwIm2DVertexSetScreenY(&verts[3], y1);
+	RwIm2DVertexSetScreenX(&verts[3], corners[0].x);
+	RwIm2DVertexSetScreenY(&verts[3], corners[0].y);
 	RwIm2DVertexSetScreenZ(&verts[3], screenz);
 	RwIm2DVertexSetCameraZ(&verts[3], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[3], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[3], c0.r, c0.g, c0.b, c0.a);
+	RwIm2DVertexSetIntRGBA(&verts[3], colours[0].r, colours[0].g, colours[0].b, colours[0].a);
 	RwIm2DVertexSetU(&verts[3], 0.0f, recipz);
 	RwIm2DVertexSetV(&verts[3], 1.0f, recipz);
 
-	RwIm2DVertexSetScreenX(&verts[4], x3);
-	RwIm2DVertexSetScreenY(&verts[4], y3);
+	RwIm2DVertexSetScreenX(&verts[4], corners[2].x);
+	RwIm2DVertexSetScreenY(&verts[4], corners[2].y);
 	RwIm2DVertexSetScreenZ(&verts[4], screenz);
 	RwIm2DVertexSetCameraZ(&verts[4], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[4], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[4], c2.r, c2.g, c2.b, c2.a);
+	RwIm2DVertexSetIntRGBA(&verts[4], colours[2].r, colours[2].g, colours[2].b, colours[2].a);
 	RwIm2DVertexSetU(&verts[4], 0.0f, recipz);
 	RwIm2DVertexSetV(&verts[4], 0.0f, recipz);
 
-	RwIm2DVertexSetScreenX(&verts[5], x2);
-	RwIm2DVertexSetScreenY(&verts[5], y2);
+	RwIm2DVertexSetScreenX(&verts[5], corners[1].x);
+	RwIm2DVertexSetScreenY(&verts[5], corners[1].y);
 	RwIm2DVertexSetScreenZ(&verts[5], screenz);
 	RwIm2DVertexSetCameraZ(&verts[5], z);
 	RwIm2DVertexSetRecipCameraZ(&verts[5], recipz);
-	RwIm2DVertexSetIntRGBA(&verts[5], c1.r, c1.g, c1.b, c1.a);
+	RwIm2DVertexSetIntRGBA(&verts[5], colours[1].r, colours[1].g, colours[1].b, colours[1].a);
 	RwIm2DVertexSetU(&verts[5], 1.0f, recipz);
 	RwIm2DVertexSetV(&verts[5], 1.0f, recipz);
 }
@@ -560,7 +559,8 @@ CSprite::RenderBufferedOneXLUSprite2D(float x, float y, float w, float h, const 
 	m_bFlushSpriteBufferSwitchZTest = 1;
 	CRGBA col(intens * colour.red >> 8, intens * colour.green >> 8, intens * colour.blue >> 8, alpha);
 	CRect rect(x - w, y - h, x + h, y + h);
-	Set6Vertices2D(&SpriteBufferVerts[6 * nSpriteBufferIndex], rect, col, col, col, col);
+	CRGBA colours[4] = { col, col, col, col };
+	Set6Vertices2D(&SpriteBufferVerts[6 * nSpriteBufferIndex], rect, colours);
 	nSpriteBufferIndex++;
 	if(nSpriteBufferIndex >= SPRITEBUFFERSIZE)
 		FlushSpriteBuffer();
@@ -574,16 +574,14 @@ CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension(float x, float y, float w
 	float c = Cos(DEGTORAD(rotation));
 	float s = Sin(DEGTORAD(rotation));
 
-	Set6Vertices2D(&SpriteBufferVerts[6 * nSpriteBufferIndex],
-		x + c*w - s*h,
-		y - c*h - s*w,
-		x + c*w + s*h,
-		y + c*h - s*w,
-		x - c*w - s*h,
-		y - c*h + s*w,
-		x - c*w + s*h,
-		y + c*h + s*w,
-		col, col, col, col);
+	CVector2D corners[4] = {
+		CVector2D(x + c*w - s*h, y - c*h - s*w),
+		CVector2D(x + c*w + s*h, y + c*h - s*w),
+		CVector2D(x - c*w - s*h, y - c*h + s*w),
+		CVector2D(x - c*w + s*h, y + c*h + s*w)
+	};
+	CRGBA colours[4] = { col, col, col, col };
+	Set6Vertices2D(&SpriteBufferVerts[6 * nSpriteBufferIndex], corners, colours);
 	nSpriteBufferIndex++;
 	if(nSpriteBufferIndex >= SPRITEBUFFERSIZE)
 		FlushSpriteBuffer();
