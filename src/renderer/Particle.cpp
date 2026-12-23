@@ -1052,6 +1052,13 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	return pParticle;
 }
 
+static bool
+IsParticleOffScreen(CParticle *particle)
+{
+	return particle->m_vecPosition.x < -10.0f || particle->m_vecPosition.x > SCREEN_WIDTH + 10.0f
+	       || particle->m_vecPosition.y < -10.0f || particle->m_vecPosition.y > SCREEN_HEIGHT + 10.0f;
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -1114,8 +1121,7 @@ void CParticle::Update()
 			
 			if ( psystem->Flags & CLIPOUT2D )
 			{
-				if ( particle->m_vecPosition.x < -10.0f || particle->m_vecPosition.x > SCREEN_WIDTH + 10.0f
-					|| particle->m_vecPosition.y < -10.0f || particle->m_vecPosition.y > SCREEN_HEIGHT + 10.0f )
+				if ( IsParticleOffScreen(particle) )
 				{
 					bRemoveParticle = true;
 					continue;
