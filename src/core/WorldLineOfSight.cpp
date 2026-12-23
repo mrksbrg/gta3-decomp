@@ -185,6 +185,13 @@ CanLineHitPed(bool deadPeds, CEntity *e)
 	return e->bUsesCollision || deadPeds && ((CPed *)e)->m_nPedState == PED_DEAD;
 }
 
+static bool
+CanEntityBlockLine(bool deadPeds, CEntity *e, bool ignoreSomeObjects)
+{
+	return e != CWorld::pIgnoreEntity && (e->bUsesCollision || deadPeds) &&
+		!(ignoreSomeObjects && CWorld::CameraToIgnoreThisObject(e));
+}
+
 bool
 CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &point, float &dist,
                                      CEntity *&entity, bool ignoreSeeThrough, bool ignoreSomeObjects)
@@ -199,8 +206,7 @@ CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColP
 
 	for(node = list.first; node; node = node->next) {
 		e = (CEntity *)node->item;
-		if(e->m_scanCode != GetCurrentScanCode() && e != pIgnoreEntity && (e->bUsesCollision || deadPeds) &&
-		   !(ignoreSomeObjects && CameraToIgnoreThisObject(e))) {
+		if(e->m_scanCode != GetCurrentScanCode() && CanEntityBlockLine(deadPeds, e, ignoreSomeObjects)) {
 			colmodel = nil;
 			e->m_scanCode = GetCurrentScanCode();
 
