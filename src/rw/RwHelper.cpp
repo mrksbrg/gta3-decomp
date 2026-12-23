@@ -398,6 +398,24 @@ DestroyRasters(RwRaster *raster, RwRaster *zRaster)
 	}
 }
 
+static void
+DestroyCameraRasters(RwCamera *camera)
+{
+	RwRaster *raster = RwCameraGetRaster(camera);
+	if( raster )
+	{
+		RwRasterDestroy(raster);
+		camera->frameBuffer = nil;
+	}
+
+	RwRaster *zRaster = RwCameraGetZRaster(camera);
+	if( zRaster )
+	{
+		RwRasterDestroy(zRaster);
+		camera->zBuffer = nil;
+	}
+}
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -451,19 +469,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 			 * Destroy rasters...
 			 */
 
-			raster = RwCameraGetRaster(camera);
-			if( raster )
-			{
-				RwRasterDestroy(raster);
-				camera->frameBuffer = nil;
-			}
-
-			zRaster = RwCameraGetZRaster(camera);
-			if( zRaster )
-			{
-				RwRasterDestroy(zRaster);
-				camera->zBuffer = nil;
-			}
+			DestroyCameraRasters(camera);
 
 			/*
 			 * Create new rasters...
