@@ -260,3 +260,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CCrane::Update,src/vehicles/Cranes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Cranes.cpp: CCrane::Update differs
