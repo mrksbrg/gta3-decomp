@@ -598,6 +598,16 @@ StandStillOrLand(CPlayerPed *player, CPad *padUsed)
 		player->RunningLand(padUsed);
 }
 
+static void
+WalkToVehicle(CPlayerPed *player, CPad *padUsed)
+{
+	SetSpeedToVehicle(player);
+	StopGettingInOnRequest(player, padUsed);
+	if (padUsed && padUsed->GetSprint())
+		player->m_nMoveState = PEDMOVE_SPRINT;
+	player->SetRealMoveAnim();
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -694,11 +704,7 @@ CPlayerPed::ProcessControl(void)
 			break;
 		case PED_SEEK_CAR:
 		case PED_SEEK_IN_BOAT:
-			SetSpeedToVehicle(this);
-			StopGettingInOnRequest(this, padUsed);
-			if (padUsed && padUsed->GetSprint())
-				m_nMoveState = PEDMOVE_SPRINT;
-			SetRealMoveAnim();
+			WalkToVehicle(this, padUsed);
 			break;
 		case PED_JUMP:
 			if (padUsed)
