@@ -6079,6 +6079,12 @@ CPed::WanderPath(void)
 	}
 }
 
+static bool
+ShouldAvoidPed(CPed *ped, CPed *nearestPed)
+{
+	return nearestPed && nearestPed->m_nPedState != PED_DEAD && nearestPed != ped->m_pSeekTarget && nearestPed != ped->m_pedInObjective;
+}
+
 void
 CPed::Avoid(void)
 {
@@ -6092,7 +6098,7 @@ CPed::Avoid(void)
 		if (m_nMoveState != PEDMOVE_NONE && m_nMoveState != PEDMOVE_STILL) {
 			nearestPed = m_nearPeds[0];
 
-			if (nearestPed && nearestPed->m_nPedState != PED_DEAD && nearestPed != m_pSeekTarget && nearestPed != m_pedInObjective) {
+			if (ShouldAvoidPed(this, nearestPed)) {
 
 				// Check if this ped wants to avoid the nearest one
 				if (CPedType::GetAvoid(m_nPedType) & CPedType::GetFlag(nearestPed->m_nPedType)) {
