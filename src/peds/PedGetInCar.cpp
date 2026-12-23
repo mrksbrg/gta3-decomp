@@ -375,6 +375,13 @@ CloseSwingingDoor(CAutomobile *veh, eDoors door)
 		veh->Damage.SetDoorStatus(door, DOOR_STATUS_OK);
 }
 
+static void
+SwingDoorWhileClosing(CPed *ped, CAutomobile *veh)
+{
+	if (!veh->bIsBus)
+		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_CLOSE_DOOR_LHS, 1.0f);
+}
+
 void
 CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -388,8 +395,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 	if (ped->EnteringCar()) {
 		bool isLow = !!veh->bLowVehicle;
 
-		if (!veh->bIsBus)
-			veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_CLOSE_DOOR_LHS, 1.0f);
+		SwingDoorWhileClosing(ped, veh);
 
 		eDoors door;
 		switch (ped->m_vehDoor) {
