@@ -719,13 +719,19 @@ MakeTyresOfCarMuddy(CPed *ped, CVehicle *veh)
 	}
 }
 
+static bool
+PassesQuickly(CPed *ped, CVehicle *veh)
+{
+	return Abs(ped->GetPosition().y - veh->GetPosition().y) < 10.0f
+		&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f;
+}
+
 static void
 MakeTyresMuddyWhenNear(CPed *ped, CVehicle *veh)
 {
 	if (Abs(ped->GetPosition().x - veh->GetPosition().x) < 10.0f) {
 
-		if (Abs(ped->GetPosition().y - veh->GetPosition().y) < 10.0f
-			&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
+		if (PassesQuickly(ped, veh)) {
 
 			MakeTyresOfCarMuddy(ped, veh);
 		}
