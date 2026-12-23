@@ -927,3 +927,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CCollision::ProcessLineTriangle,src/collision/Collision.cpp src/collision/CollisionDraw.cpp src/collision/CollisionLine.cpp src/collision/CollisionLoad.cpp src/collision/CollisionTest.cpp,identical,19.44.35230,d06a7ceb3560,
