@@ -95,3 +95,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CCullZones::FindZoneWithStairsAttributeForPlayer,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CCullZones::DoWeHaveMoreThanXOccurencesOfSet,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCullZones::PickRandomSetForGroup,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -472,6 +472,16 @@ CCullZones::CompressIndicesArray()
 }
 
 // Get three random indices for this group of a zone
+static int
+CountUsedIndices(int32 start, int32 size)
+{
+	int numIndices = 0;
+	for(int i = 0; i < size; i++)
+		if(pTempArrayIndices[start + i] != 0xFFFF)
+			numIndices++;
+	return numIndices;
+}
+
 bool
 CCullZones::PickRandomSetForGroup(int32 zone, int32 group, uint16 *set)
 {
@@ -482,10 +492,7 @@ CCullZones::PickRandomSetForGroup(int32 zone, int32 group, uint16 *set)
 	if(size <= 0)
 		return false;
 
-	int numIndices = 0;
-	for(int i = 0; i < size; i++)
-		if(pTempArrayIndices[start + i] != 0xFFFF)
-			numIndices++;
+	int numIndices = CountUsedIndices(start, size);
 	if(numIndices < 3)
 		return false;
 
