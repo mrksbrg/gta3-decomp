@@ -1036,6 +1036,18 @@ MustCheckForBuildings(CCam *cam, bool PreviouslyObscured, float Center)
 	return cam->m_bCollisionChecksOn || PreviouslyObscured || Center != 0.0f || cam->m_fCloseInPedHeightOffset > 0.00001f;
 }
 
+static bool
+IsAnyDirectionBlocked(float LateralLeft, float LateralRight, float Center)
+{
+	return LateralLeft != 0.0f || LateralRight != 0.0f || Center != 0.0f;
+}
+
+static bool
+ShouldClipSource(CCam *cam, bool GoingBehind, bool ClipSource)
+{
+	return GoingBehind || cam->ResetStatics || ClipSource;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1236,7 +1248,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 						RwCameraSetNearClipPlane(Scene.camera, 0.7f);
 				}
 			}
-			if(LateralLeft != 0.0f || LateralRight != 0.0f || Center != 0.0f)
+			if(IsAnyDirectionBlocked(LateralLeft, LateralRight, Center))
 				BuildingCheckObscured = true;
 		}
 
@@ -1478,7 +1490,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	// Clip Source if necessary
 
 	bool ClipSource = m_fCloseInPedHeightOffset > 0.00001f && m_fCamBufferedHeight > 0.001f;
-	if(GoingBehind || ResetStatics || ClipSource){
+	if(ShouldClipSource(this, GoingBehind, ClipSource)){
 		CColPoint colpoint;
 		CEntity *entity;
 		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colpoint, entity, true, false, false, true, false, true, true)){
