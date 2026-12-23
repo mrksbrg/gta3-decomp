@@ -249,6 +249,17 @@ ShowPlayerAgain(void)
 	CTimer::Update();
 }
 
+static void
+UpdateRoadDensity(CPlayerInfo *info)
+{
+	if (!(CTimer::GetFrameCounter() & 15)) {
+		CVector2D playerPos = info->m_pPed->bInVehicle ? info->m_pPed->m_pMyVehicle->GetPosition() : info->m_pPed->GetPosition();
+		info->m_fRoadDensity = ThePaths.CalcRoadDensity(playerPos.x, playerPos.y);
+	}
+
+	info->m_fRoadDensity = Clamp(info->m_fRoadDensity, 0.4f, 1.45f);
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -261,12 +272,7 @@ CPlayerInfo::Process(void)
 	// The effect that makes money counter does while earning/losing money
 	UpdateVisibleMoney(this);
 
-	if (!(CTimer::GetFrameCounter() & 15)) {
-		CVector2D playerPos = m_pPed->bInVehicle ? m_pPed->m_pMyVehicle->GetPosition() : m_pPed->GetPosition();
-		m_fRoadDensity = ThePaths.CalcRoadDensity(playerPos.x, playerPos.y);
-	}
-
-	m_fRoadDensity = Clamp(m_fRoadDensity, 0.4f, 1.45f);
+	UpdateRoadDensity(this);
 
 	// Because vehicle enter/exit use same key binding.
 	bool enterOrExitVeh;
