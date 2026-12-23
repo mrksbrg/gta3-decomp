@@ -50,6 +50,14 @@ IsSecondBatSwing(bool isBat, bool anim2Playing)
 	return isBat && anim2Playing;
 }
 
+static void
+AddSprayedBlood(const CVector &bloodPos, CVector &dir)
+{
+	dir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+	dir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+	CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -151,13 +159,9 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 									if ( isBat )
 									{
-										dir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-										dir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-										CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+										AddSprayedBlood(bloodPos, dir);
 
-										dir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-										dir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-										CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+										AddSprayedBlood(bloodPos, dir);
 									}
 								}
 							}
