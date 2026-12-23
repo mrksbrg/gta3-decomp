@@ -59,6 +59,18 @@ FindAlphaOfMovingSheet(COneSheet *sheet, uint32 alpha)
 	return alpha;
 }
 
+static void
+DrawBufferedSheets(void)
+{
+	if(TempBufferIndicesStored != 0){
+		LittleTest();
+		if(RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, nil, rwIM3D_VERTEXUV)){
+			RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+			RwIm3DEnd();
+		}
+	}
+}
+
 void
 CRubbish::Render(void)
 {
@@ -134,13 +146,7 @@ CRubbish::Render(void)
 			}
 		}
 
-		if(TempBufferIndicesStored != 0){
-			LittleTest();
-			if(RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, nil, rwIM3D_VERTEXUV)){
-				RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-				RwIm3DEnd();
-			}
-		}
+		DrawBufferedSheets();
 	}
 
 	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
