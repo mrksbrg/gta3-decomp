@@ -127,6 +127,15 @@ UpdatePositionInWorld(CTrain *train)
 	train->bWasPostponed = false;
 }
 
+static void
+SetModelAgain(CTrain *train)
+{
+	if(train->m_rwObject == nil){
+		train->m_modelIndex = -1;
+		train->SetModelIndex(MI_TRAIN);
+	}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -273,10 +282,7 @@ CTrain::ProcessControl(void)
 		if(m_rwObject)
 			DeleteRwObject();
 	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
-		if(m_rwObject == nil){
-			m_modelIndex = -1;
-			SetModelIndex(MI_TRAIN);
-		}
+		SetModelAgain(this);
 	}else{
 		if(FindPlayerCoors().z * GetPosition().z >= 0.0f)
 			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
