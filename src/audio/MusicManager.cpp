@@ -414,6 +414,20 @@ ChooseFirstStation(cMusicManager *manager)
 	}
 }
 
+static void
+StartRadioInCar(cMusicManager *manager)
+{
+	if (manager->ChangeRadioChannel()) {
+		if (manager->m_bRadioSetByScript) {
+			manager->m_bRadioSetByScript = FALSE;
+			FindPlayerVehicle()->m_nRadioStation = manager->m_nNextTrack;
+		}
+	} else {
+		manager->m_bPlayerInCar = FALSE;
+		manager->m_nNextTrack = NO_TRACK;
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -559,13 +573,5 @@ cMusicManager::ServiceGameMode()
 		ServiceAmbience();
 		return;
 	}
-	if (ChangeRadioChannel()) {
-		if (m_bRadioSetByScript) {
-			m_bRadioSetByScript = FALSE;
-			FindPlayerVehicle()->m_nRadioStation = m_nNextTrack;
-		}
-	} else {
-		m_bPlayerInCar = FALSE;
-		m_nNextTrack = NO_TRACK;
-	}
+	StartRadioInCar(this);
 }
