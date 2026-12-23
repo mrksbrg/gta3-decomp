@@ -336,6 +336,13 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 		return fired;
 }
 
+static void
+UseRoundFromCar(CWeapon *weapon)
+{
+	if ( weapon->m_nAmmoInClip > 0 ) weapon->m_nAmmoInClip--;
+	if ( weapon->m_nAmmoTotal < 25000 && weapon->m_nAmmoTotal > 0 ) weapon->m_nAmmoTotal--;
+}
+
 bool
 CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 {
@@ -351,8 +358,7 @@ CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 	{
 		DMAudio.PlayOneShot(shooter->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
 
-		if ( m_nAmmoInClip > 0 ) m_nAmmoInClip--;
-		if ( m_nAmmoTotal < 25000 && m_nAmmoTotal > 0 ) m_nAmmoTotal--;
+		UseRoundFromCar(this);
 
 		m_eWeaponState = WEAPONSTATE_FIRING;
 
