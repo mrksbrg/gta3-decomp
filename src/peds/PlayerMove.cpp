@@ -270,6 +270,13 @@ HasStopped(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc)
 	return player->m_fMoveSpeed == 0.0f && !curSprintAssoc;
 }
 
+static void
+FadeInIdle(CAnimBlendAssociation *curIdleAssoc)
+{
+	curIdleAssoc->blendAmount = 0.0f;
+	curIdleAssoc->blendDelta = 8.0f;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -303,8 +310,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				}
 				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
 			}
-			curIdleAssoc->blendAmount = 0.0f;
-			curIdleAssoc->blendDelta = 8.0f;
+			FadeInIdle(curIdleAssoc);
 
 		} else if (HasStopped(this, curSprintAssoc)) {
 			if (!curIdleAssoc) {
