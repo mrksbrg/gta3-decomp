@@ -171,6 +171,13 @@ IsHeardOnHit(eWeaponType weaponType, bool bAddSound)
 	return weaponType == WEAPONTYPE_SNIPERRIFLE && bAddSound;
 }
 
+static void
+AddSparks(const CColPoint &point)
+{
+	for (int j = 0; j < NUM_OTHER_SPARKS; j++)
+		CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal / 20);
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -246,8 +253,7 @@ void CBulletInfo::Update(void)
 #endif
 			}
 			else {
-				for (int j = 0; j < NUM_OTHER_SPARKS; j++)
-					CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal / 20);
+				AddSparks(point);
 				PushHitObject(pHitEntity, point);
 #ifdef FIX_BUGS
 				pBullet->m_bInUse = false;

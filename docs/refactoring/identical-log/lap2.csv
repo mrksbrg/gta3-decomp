@@ -1286,3 +1286,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: AddSparks is new; CBulletInfo::Update differs
