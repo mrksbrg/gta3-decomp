@@ -159,11 +159,7 @@ void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CPed* pPed = (CPed*)pNode->item;
-		if (pPed->m_scanCode == CWorld::GetCurrentScanCode())
-			continue;
-		if (!pPed->bUsesCollision)
-			continue;
-		if (pPed == pTarget)
+		if (IsSkippedWhenWeaving(pPed, pTarget))
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
 		if (IsOutsideArea(pPed->GetPosition(), x_inf, y_inf, x_sup, y_sup))
