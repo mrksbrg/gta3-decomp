@@ -1680,6 +1680,67 @@ IsPointLightLit(int32 i)
 	       || 0.0f != CPointLights::aLights[i].blue;
 }
 
+static void
+StorePlayerCarShadowFromLight(CVehicle *pCar, int32 i)
+{
+	CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
+	float fLightDist = vecLight.Magnitude();
+	float fRadius = CPointLights::aLights[i].radius;
+
+	if ( fLightDist < fRadius )
+	{
+		// fLightDist == 0       -> 2.0f
+		// fLightDist == fRadius -> 0.0f
+		float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
+
+		int32 nColorStrength;
+		if ( fLightDist < fRadius*0.5f )
+			nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
+		else
+			nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
+
+		float fInv = 1.0f / fLightDist;
+		vecLight.x *= fInv;
+		vecLight.y *= fInv;
+		vecLight.z *= fInv;
+
+		CVector shadowPos = pCar->GetPosition();
+
+		shadowPos.x -= vecLight.x * 1.2f;
+		shadowPos.y -= vecLight.y * 1.2f;
+
+		float fVehicleWidth   = pCar->GetColModel()->boundingBox.GetSize().x;
+		float fVehicleHeight  = pCar->GetColModel()->boundingBox.GetSize().y;
+
+		shadowPos.x -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
+						* pCar->GetForward().x;
+
+		shadowPos.y -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
+						* pCar->GetForward().y;
+
+		if ( pCar->GetUp().z > 0.0f )
+		{
+			CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
+				pCar->GetForward().x * (fVehicleHeight/2),
+				pCar->GetForward().y * (fVehicleHeight/2),
+				pCar->GetRight().x   * (fVehicleWidth/3),
+				pCar->GetRight().y   * (fVehicleWidth/3),
+				nColorStrength, 0, 0, 0,
+				4.5f, false, 1.0f);
+		}
+		else
+		{
+			CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
+				pCar->GetForward().x * (fVehicleHeight/2),
+				pCar->GetForward().y * (fVehicleHeight/2),
+				-pCar->GetRight().x  * (fVehicleWidth/2),
+				-pCar->GetRight().y  * (fVehicleWidth/2),
+				nColorStrength, 0, 0, 0,
+				4.5f, false, 1.0f);
+		}
+	}
+}
+
 void
 CShadows::RenderExtraPlayerShadows(void)
 {
@@ -1753,62 +1814,7 @@ CShadows::RenderExtraPlayerShadows(void)
 						&& CPointLights::aLights[i].castExtraShadows
 						&& IsPointLightLit(i) )
 					{
-						CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
-						float fLightDist = vecLight.Magnitude();
-						float fRadius = CPointLights::aLights[i].radius;
-
-						if ( fLightDist < fRadius )
-						{
-							// fLightDist == 0       -> 2.0f
-							// fLightDist == fRadius -> 0.0f
-							float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
-
-							int32 nColorStrength;
-							if ( fLightDist < fRadius*0.5f )
-								nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
-							else
-								nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
-
-							float fInv = 1.0f / fLightDist;
-							vecLight.x *= fInv;
-							vecLight.y *= fInv;
-							vecLight.z *= fInv;
-
-							CVector shadowPos = pCar->GetPosition();
-
-							shadowPos.x -= vecLight.x * 1.2f;
-							shadowPos.y -= vecLight.y * 1.2f;
-
-							float fVehicleWidth   = pCar->GetColModel()->boundingBox.GetSize().x;
-							float fVehicleHeight  = pCar->GetColModel()->boundingBox.GetSize().y;
-
-							shadowPos.x -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
-											* pCar->GetForward().x;
-
-							shadowPos.y -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
-											* pCar->GetForward().y;
-
-							if ( pCar->GetUp().z > 0.0f )
-							{
-								StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
-									pCar->GetForward().x * (fVehicleHeight/2),
-									pCar->GetForward().y * (fVehicleHeight/2),
-									pCar->GetRight().x   * (fVehicleWidth/3),
-									pCar->GetRight().y   * (fVehicleWidth/3),
-									nColorStrength, 0, 0, 0,
-									4.5f, false, 1.0f);
-							}
-							else
-							{
-								StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
-									pCar->GetForward().x * (fVehicleHeight/2),
-									pCar->GetForward().y * (fVehicleHeight/2),
-									-pCar->GetRight().x  * (fVehicleWidth/2),
-									-pCar->GetRight().y  * (fVehicleWidth/2),
-									nColorStrength, 0, 0, 0,
-									4.5f, false, 1.0f);
-							}
-						}
+						StorePlayerCarShadowFromLight(pCar, i);
 					}
 				}
 			}
