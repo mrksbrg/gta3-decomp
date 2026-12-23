@@ -54,6 +54,12 @@ Find3rdPersonCamTargetVectorFromCachedVectors(float dist, CVector pos, CVector& 
 }
 #endif
 
+static bool
+IsLeaderOfShooter(CEntity *shooter, CEntity *victim)
+{
+	return victim && shooter->IsPed() && victim == ((CPed*)shooter)->m_leader;
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -210,7 +216,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		}
 	}
 
-	if ( victim && shooter->IsPed() && victim == ((CPed*)shooter)->m_leader )
+	if ( IsLeaderOfShooter(shooter, victim) )
 		return false;
 
 	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, shooter, (CPed *)shooter, 1000);
