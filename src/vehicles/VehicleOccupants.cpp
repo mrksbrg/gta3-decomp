@@ -156,12 +156,18 @@ CVehicle::CanBeDeleted(void)
 	return true;
 }
 
+static bool
+IsLockedForPeds(CVehicle *vehicle)
+{
+	return vehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY ||
+		vehicle->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE;
+}
+
 bool
 CVehicle::CanPedOpenLocks(CPed *ped)
 {
 	if(m_nDoorLock == CARLOCK_LOCKED ||
-	   m_nDoorLock == CARLOCK_LOCKED_INITIALLY ||
-	   m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE)
+	   IsLockedForPeds(this))
 		return false;
 	if(ped->IsPlayer() && m_nDoorLock == CARLOCK_LOCKOUT_PLAYER_ONLY)
 		return false;
