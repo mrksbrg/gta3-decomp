@@ -714,6 +714,15 @@ LeaveDriverDoorSwinging(CVehicle *veh)
 		((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
 }
 
+static void
+LeaveDoorSwinging(CVehicle *veh, eDoors enterDoor)
+{
+	if (!veh->IsDoorMissing(enterDoor)) {
+		if (veh->IsCar())
+			((CAutomobile*)veh)->Damage.SetDoorStatus(enterDoor, DOOR_STATUS_SWINGING);
+	}
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -766,10 +775,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 		default:
 			break;
 	}
-	if (!veh->IsDoorMissing(enterDoor)) {
-		if (veh->IsCar())
-			((CAutomobile*)veh)->Damage.SetDoorStatus(enterDoor, DOOR_STATUS_SWINGING);
-	}
+	LeaveDoorSwinging(veh, enterDoor);
 	CPed *driver = veh->pDriver;
 	if (ShouldRemoveDriver(ped, driver)) {
 		if (veh->bIsBus) {
