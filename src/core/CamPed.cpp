@@ -889,6 +889,17 @@ FindLookOffsets(float FOV, float &AlphaOffset, float &BetaOffset)
 	}
 }
 
+static void
+StartFollowingWithMouse(CCam *cam)
+{
+	if(cam->ResetStatics){
+		cam->Rotating = false;
+		cam->m_bCollisionChecksOn = true;
+		CPad::GetPad(0)->ClearMouseHistory();
+		cam->ResetStatics = false;
+	}
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -900,12 +911,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	CVector TargetCoors;
 	float CamDist;
 
-	if(ResetStatics){
-		Rotating = false;
-		m_bCollisionChecksOn = true;
-		CPad::GetPad(0)->ClearMouseHistory();
-		ResetStatics = false;
-	}
+	StartFollowingWithMouse(this);
 
 	bool OnTrain = FindPlayerVehicle() && FindPlayerVehicle()->IsTrain();
 
