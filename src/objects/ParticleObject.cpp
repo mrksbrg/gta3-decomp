@@ -598,6 +598,19 @@ IsParticleCreated(int8 creationChance, int32 randVal)
 		|| randVal != 0 && creationChance > 0;
 }
 
+static void
+FreeWhenTimeIsUp(CParticleObject *self)
+{
+	if ( self->m_nRemoveTimer != 0 && self->m_nRemoveTimer < CTimer::GetTimeInMilliseconds() )
+	{
+		CParticleObject::MoveToList(&CParticleObject::pCloseListHead, &CParticleObject::pUnusedListHead, self);
+		self->m_nState = POBJECTSTATE_FREE;
+
+		if ( self->m_Type == POBJECT_FIRE_HYDRANT )
+			CAudioHydrant::Remove(self);
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -1125,14 +1138,7 @@ void CParticleObject::UpdateClose(void)
 		}
 	}
 	
-	if ( this->m_nRemoveTimer != 0 && this->m_nRemoveTimer < CTimer::GetTimeInMilliseconds() )
-	{
-		MoveToList(&pCloseListHead, &pUnusedListHead, this);
-		this->m_nState = POBJECTSTATE_FREE;
-
-		if ( this->m_Type == POBJECT_FIRE_HYDRANT )
-			CAudioHydrant::Remove(this);
-	}
+	FreeWhenTimeIsUp(this);
 }
 
 void
