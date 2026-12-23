@@ -6280,6 +6280,12 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 	}
 }
 
+static bool
+IsCarHonkingAtPed(CPed *ped, CPhysical *reason, CVehicle *veh)
+{
+	return reason->IsVehicle() && veh->m_vehType == VEHICLE_TYPE_CAR && veh->m_nCarHornTimer != 0 && !ped->IsPlayer();
+}
+
 void
 CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 {
@@ -6292,7 +6298,7 @@ CPed::SetEvasiveDive(CPhysical *reason, uint8 onlyRandomJump)
 
 	angleToFace = m_fRotationCur;
 	CVehicle *veh = (CVehicle*) reason;
-	if (reason->IsVehicle() && veh->m_vehType == VEHICLE_TYPE_CAR && veh->m_nCarHornTimer != 0 && !IsPlayer()) {
+	if (IsCarHonkingAtPed(this, reason, veh)) {
 		onlyRandomJump = true;
 	}
 
