@@ -236,6 +236,13 @@ RpAnimBlendClumpGetAssociation(RpClump *clump, uint32 id)
 	return nil;
 }
 
+static void
+ReturnSecondAssociation(CAnimBlendAssociation *secondAssoc, float secondBlend, CAnimBlendAssociation **assocRet, float *blendRet)
+{
+	if(assocRet) *assocRet = secondAssoc;
+	if(blendRet) *blendRet = secondBlend;
+}
+
 CAnimBlendAssociation*
 RpAnimBlendClumpGetMainAssociation(RpClump *clump, CAnimBlendAssociation **assocRet, float *blendRet)
 {
@@ -264,8 +271,7 @@ RpAnimBlendClumpGetMainAssociation(RpClump *clump, CAnimBlendAssociation **assoc
 			secondAssoc = assoc;
 		}
 	}
-	if(assocRet) *assocRet = secondAssoc;
-	if(blendRet) *blendRet = secondBlend;
+	ReturnSecondAssociation(secondAssoc, secondBlend, assocRet, blendRet);
 	return mainAssoc;
 }
 
