@@ -42,15 +42,22 @@ CEntity::RegisterReference(CEntity **pent)
 	}
 }
 
+static void
+ClearPointersTo(CEntity *entity)
+{
+	CReference *ref;
+	for(ref = entity->m_pFirstReference; ref; ref = ref->next)
+		if(*ref->pentity == entity)
+			*ref->pentity = nil;
+}
+
 // Clear all references to this entity
 void
 CEntity::ResolveReferences(void)
 {
 	CReference *ref;
 	// clear pointers to this entity
-	for(ref = m_pFirstReference; ref; ref = ref->next)
-		if(*ref->pentity == this)
-			*ref->pentity = nil;
+	ClearPointersTo(this);
 	// free list
 	if(m_pFirstReference){
 		for(ref = m_pFirstReference; ref->next; ref = ref->next)
