@@ -1512,6 +1512,33 @@ CRenderer::ScanBigBuildingList(CPtrList &list)
 	}
 }
 
+#ifndef MASTER
+static void
+CountRenderedEntity(CEntity *ent)
+{
+	switch(ent->GetType()){
+	case ENTITY_TYPE_BUILDING:
+		if(ent->bIsBIGBuilding)
+			RenderedBigBuildings++;
+		else
+			RenderedBuildings++;
+		break;
+	case ENTITY_TYPE_VEHICLE:
+		RenderedCars++;
+		break;
+	case ENTITY_TYPE_PED:
+		RenderedPeds++;
+		break;
+	case ENTITY_TYPE_OBJECT:
+		RenderedObjects++;
+		break;
+	case ENTITY_TYPE_DUMMY:
+		RenderedDummies++;
+		break;
+	}
+}
+#endif
+
 void
 CRenderer::ScanSectorList(CPtrList *lists)
 {
@@ -1554,26 +1581,7 @@ CRenderer::ScanSectorList(CPtrList *lists)
 				}
 #ifndef MASTER
 				EntitiesRendered++;
-				switch(ent->GetType()){
-				case ENTITY_TYPE_BUILDING:
-					if(ent->bIsBIGBuilding)
-						RenderedBigBuildings++;
-					else
-						RenderedBuildings++;
-					break;
-				case ENTITY_TYPE_VEHICLE:
-					RenderedCars++;
-					break;
-				case ENTITY_TYPE_PED:
-					RenderedPeds++;
-					break;
-				case ENTITY_TYPE_OBJECT:
-					RenderedObjects++;
-					break;
-				case ENTITY_TYPE_DUMMY:
-					RenderedDummies++;
-					break;
-				}
+				CountRenderedEntity(ent);
 #endif
 			}else if(IsRoad(ent) && !CStreaming::ms_disableStreaming){
 				if(SetupEntityVisibility(ent) == VIS_STREAMME)
@@ -1633,26 +1641,7 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 #ifndef MASTER
 				// actually missing in game
 				EntitiesRendered++;
-				switch(ent->GetType()){
-				case ENTITY_TYPE_BUILDING:
-					if(ent->bIsBIGBuilding)
-						RenderedBigBuildings++;
-					else
-						RenderedBuildings++;
-					break;
-				case ENTITY_TYPE_VEHICLE:
-					RenderedCars++;
-					break;
-				case ENTITY_TYPE_PED:
-					RenderedPeds++;
-					break;
-				case ENTITY_TYPE_OBJECT:
-					RenderedObjects++;
-					break;
-				case ENTITY_TYPE_DUMMY:
-					RenderedDummies++;
-					break;
-				}
+				CountRenderedEntity(ent);
 #endif
 			}else if(IsRoad(ent) && !CStreaming::ms_disableStreaming){
 				if(SetupEntityVisibility(ent) == VIS_STREAMME)
