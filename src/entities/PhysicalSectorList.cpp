@@ -212,6 +212,16 @@ SlowFastPlayerCar(CPhysical *A, const CVector &moveSpeed, const CVector &turnSpe
 	}
 }
 
+static void
+RestoreFriction(CPhysical *physical, const CVector &moveFriction, const CVector &turnFriction)
+{
+	if(!physical->bHasContacted){
+		physical->bHasContacted = true;
+		physical->m_vecMoveFriction = moveFriction;
+		physical->m_vecTurnFriction = turnFriction;
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -428,11 +438,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						}
 					}
 
-					if(!A->bHasContacted){
-						A->bHasContacted = true;
-						A->m_vecMoveFriction = savedMoveFriction;
-						A->m_vecTurnFriction = savedTurnFriction;
-					}
+					RestoreFriction(A, savedMoveFriction, savedTurnFriction);
 				}else if(B->bHasContacted){
 					CVector savedMoveFriction = B->m_vecMoveFriction;
 					CVector savedTurnFriction = B->m_vecTurnFriction;
@@ -464,11 +470,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						}
 					}
 
-					if(!B->bHasContacted){
-						B->bHasContacted = true;
-						B->m_vecMoveFriction = savedMoveFriction;
-						B->m_vecTurnFriction = savedTurnFriction;
-					}
+					RestoreFriction(B, savedMoveFriction, savedTurnFriction);
 				}else{
 					for(i = 0; i < numCollisions; i++){
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
