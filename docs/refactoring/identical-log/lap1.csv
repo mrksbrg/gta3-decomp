@@ -92,3 +92,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CRadar::DrawBlips,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPlaceName::Process,src/core/User.cpp src/core/User.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/User.cpp: CPlaceName::CountDown is new
 2026-12-23,,D,CCullZones::FindAttributesForCoors,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CCullZones::FindZoneWithStairsAttributeForPlayer,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,

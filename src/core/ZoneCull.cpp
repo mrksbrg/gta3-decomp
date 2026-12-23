@@ -345,9 +345,7 @@ CCullZones::FindZoneWithStairsAttributeForPlayer(void)
 	coors = FindPlayerCoors();
 	for(i = 0; i < NumAttributeZones; i++)
 		if(aAttributeZones[i].attributes & ATTRZONE_STAIRS &&
-		   coors.x >= aAttributeZones[i].minx && coors.x <= aAttributeZones[i].maxx &&
-		   coors.y >= aAttributeZones[i].miny && coors.y <= aAttributeZones[i].maxy &&
-		   coors.z >= aAttributeZones[i].minz && coors.z <= aAttributeZones[i].maxz)
+		   IsInAttributeZone(coors, aAttributeZones[i]))
 			return &aAttributeZones[i];
 	return nil;
 }
