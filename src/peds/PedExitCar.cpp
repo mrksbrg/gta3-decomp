@@ -357,12 +357,18 @@ IsAtRightDoor(CPed *ped)
 	return ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR;
 }
 
+static bool
+IsAtLeftDoor(CPed *ped)
+{
+	return ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR;
+}
+
 static void
 PlayCrawlOutAnim(CPed *ped)
 {
 	if (IsAtRightDoor(ped)) {
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CRAWLOUT_RHS);
-	} else if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
+	} else if (IsAtLeftDoor(ped)) {
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CRAWLOUT_LHS);
 	}
 }
