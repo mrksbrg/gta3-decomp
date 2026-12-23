@@ -23,3 +23,5 @@ src/collision/CollisionDraw.cpp,src/collision/Collision.cpp,d9e2b39fdf
 src/collision/CollisionLine.cpp,src/collision/Collision.cpp,d9e2b39fdf
 src/collision/CollisionLoad.cpp,src/collision/Collision.cpp,d9e2b39fdf
 src/collision/CollisionTest.cpp,src/collision/Collision.cpp,d9e2b39fdf
+src/renderer/HudAfterFade.cpp,src/renderer/Hud.cpp,9cc3f28ee2
+src/renderer/HudMessages.cpp,src/renderer/Hud.cpp,9cc3f28ee2
