@@ -4,3 +4,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CRoadBlocks::GenerateRoadBlocks,src/control/RoadBlocks.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CRestart::FindClosestPoliceRestartPoint,src/control/Restart.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/control/Restart.cpp: CRestart::FindClosestPoliceRestartPoint differs
 2026-12-23,,E,CBridge::Update,src/control/Bridge.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-23,,P,CPed::Say,src/peds/PedChat.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedChat.cpp: CGeneral::GetRandomNumberInRange is gone; CPed::Say differs
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedType::Initialise differs; CPedType::LoadPedData differs; ReadPedFlags is new
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedType::Initialise differs; CPedType::LoadPedData differs; ReadPedFlags is new
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35215,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedStats::Initialise differs; CPedType::LoadPedData differs; CPedStats::LoadPedStats differs
