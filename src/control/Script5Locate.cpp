@@ -7,6 +7,22 @@
 #include "World.h"
 #include "main.h"
 
+static bool
+IsStoppedLocatePlayerCommand(int32 command)
+{
+	switch (command) {
+	case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_2D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_3D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_2D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_3D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_2D:
+	case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_3D:
+		return true;
+	default:
+		return false;
+	}
+}
+
 void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -26,20 +42,11 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 	}
 	CollectParameters(pIp, b3D ? 8 : 6);
 	CPlayerInfo* pPlayerInfo = &CWorld::Players[ScriptParams[0]];
-	switch (command) {
-	case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_2D:
-	case COMMAND_LOCATE_STOPPED_PLAYER_ANY_MEANS_3D:
-	case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_2D:
-	case COMMAND_LOCATE_STOPPED_PLAYER_IN_CAR_3D:
-	case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_2D:
-	case COMMAND_LOCATE_STOPPED_PLAYER_ON_FOOT_3D:
+	if (IsStoppedLocatePlayerCommand(command)) {
 		if (!CTheScripts::IsPlayerStopped(pPlayerInfo)) {
 			result = false;
 			decided = true;
 		}
-		break;
-	default:
-		break;
 	}
 	X = *(float*)&ScriptParams[1];
 	Y = *(float*)&ScriptParams[2];
