@@ -128,6 +128,18 @@ IsFastVehicle(CPhysical *physical, float distSq)
 	return physical->IsVehicle() && distSq >= sq(0.4f);
 }
 
+static int8
+GetStepsOfPed(CPed *ped, float distSq)
+{
+	int8 n;
+
+	if(ped->IsPlayer())
+		n = Max(NUMSTEPS(0.2f), 2.0f);
+	else
+		n = NUMSTEPS(0.3f);
+	return n;
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -158,10 +170,7 @@ CPhysical::ProcessCollision(void)
 	float distSq = m_vecMoveSpeed.MagnitudeSqr() * sq(CTimer::GetTimeStep());
 
 	if(MovesInSteps(this, ped, distSq)){
-		if(ped->IsPlayer())
-			n = Max(NUMSTEPS(0.2f), 2.0f);
-		else
-			n = NUMSTEPS(0.3f);
+		n = GetStepsOfPed(ped, distSq);
 		step = savedTimeStep / n;
 	}else if(IsFastVehicle(this, distSq)){
 		if(GetStatus() == STATUS_PLAYER)
