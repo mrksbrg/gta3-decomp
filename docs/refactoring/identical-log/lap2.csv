@@ -989,3 +989,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleOccupants.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleOccupants.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CExplosion::AddExplosion,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp src/weapons/Explosion.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::AddCarSmoke is new
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp src/weapons/Explosion.h,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::AddCarFlames is new
+2026-12-23,,E,CExplosion::AddExplosion,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::AddExplosion differs; CExplosion::AddExplosion is gone; AddHeliExplosionParticles is new

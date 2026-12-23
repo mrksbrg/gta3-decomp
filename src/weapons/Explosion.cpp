@@ -126,6 +126,36 @@ AddCarJetExplosions(CEntity *victim)
 	}
 }
 
+static void
+AddHeliExplosionParticles(const CVector &pos, const RwRGBA &color)
+{
+	for (int i = 0; i < 10; i++) {
+		CVector randpos;
+		uint8 x, y, z;
+
+		x = CGeneral::GetRandomNumber();
+		y = CGeneral::GetRandomNumber();
+		z = CGeneral::GetRandomNumber();
+		randpos = pos + CVector(x - 128, y - 128, z - 128) / 20.0f;
+
+		CParticle::AddParticle(PARTICLE_EXPLOSION_MFAST, randpos, CVector(0.0f, 0.0f, 0.0f), nil, 2.5f, color);
+
+		x = CGeneral::GetRandomNumber();
+		y = CGeneral::GetRandomNumber();
+		z = CGeneral::GetRandomNumber();
+		randpos = pos + CVector(x - 128, y - 128, z - 128) / 20.0f;
+
+		CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, randpos, CVector(0.0f, 0.0f, 0.0f), nil, 5.0f, color);
+
+		x = CGeneral::GetRandomNumber();
+		y = CGeneral::GetRandomNumber();
+		z = CGeneral::GetRandomNumber();
+		randpos = pos + CVector(x - 128, y - 128, z - 128) / 20.0f;
+
+		CParticle::AddJetExplosion(randpos, 1.4f, 3.0f);
+	}
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -233,31 +263,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
 		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
-		for (int i = 0; i < 10; i++) {
-			CVector randpos;
-			uint8 x, y, z;
-
-			x = CGeneral::GetRandomNumber();
-			y = CGeneral::GetRandomNumber();
-			z = CGeneral::GetRandomNumber();
-			randpos = pos + CVector(x - 128, y - 128, z - 128) / 20.0f;
-
-			CParticle::AddParticle(PARTICLE_EXPLOSION_MFAST, randpos, CVector(0.0f, 0.0f, 0.0f), nil, 2.5f, color);
-
-			x = CGeneral::GetRandomNumber();
-			y = CGeneral::GetRandomNumber();
-			z = CGeneral::GetRandomNumber();
-			randpos = pos + CVector(x - 128, y - 128, z - 128) / 20.0f;
-
-			CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, randpos, CVector(0.0f, 0.0f, 0.0f), nil, 5.0f, color);
-
-			x = CGeneral::GetRandomNumber();
-			y = CGeneral::GetRandomNumber();
-			z = CGeneral::GetRandomNumber();
-			randpos = pos + CVector(x - 128, y - 128, z - 128) / 20.0f;
-
-			CParticle::AddJetExplosion(randpos, 1.4f, 3.0f);
-		}
+		AddHeliExplosionParticles(pos, color);
 		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
 		break;
 	case EXPLOSION_MINE:
