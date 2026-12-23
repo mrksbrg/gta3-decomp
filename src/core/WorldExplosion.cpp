@@ -117,15 +117,21 @@ TurnEntityByExplosion(CPhysical *pEntity, const CVector &position, const CVector
 	                        0.0f, 0.0f, fPointZ);
 }
 
+static bool
+IsHarmlessObject(int16 modelId, CPhysical *pEntity)
+{
+	return pEntity->IsObject() &&
+		modelId != MI_EXPLODINGBARREL &&
+		modelId != MI_PETROLPUMP;
+}
+
 static void
 DamageUprootedObject(CPhysical *pEntity, CObject *pObject)
 {
 	int16 modelId = pEntity->GetModelIndex();
 	if(modelId != MI_FIRE_HYDRANT ||
 	   pObject->bHasBeenDamaged) {
-		if(pEntity->IsObject() &&
-		   modelId != MI_EXPLODINGBARREL &&
-		   modelId != MI_PETROLPUMP)
+		if(IsHarmlessObject(modelId, pEntity))
 			pObject->bHasBeenDamaged = true;
 	} else {
 		CVector pos = pEntity->GetPosition();
