@@ -61,4 +61,4 @@ lap1-059,src/core/User.cpp,function CPlaceName::Process,2026-12-23 16:53,0974677
 lap1-060,src/core/ZoneCull.cpp,function CCullZones::FindAttributesForCoors,2026-12-23 16:55,1e1da49b9c,1.75,1,2026-12-23 16:56,267b17cd81,1.82,kept
 lap1-061,src/core/ZoneCull.cpp,function CCullZones::FindZoneWithStairsAttributeForPlayer,2026-12-23 16:56,a2b0c90143,1.82,1,2026-12-23 16:56,7dee5cc007,1.91,kept
 lap1-062,src/core/ZoneCull.cpp,function CCullZones::DoWeHaveMoreThanXOccurencesOfSet,2026-12-23 16:56,c3f8105806,1.91,1,2026-12-23 16:56,3f9c5bec9a,1.94,kept
-lap1-063,src/core/ZoneCull.cpp,function CCullZones::ReplaceSetForAllGroups,2026-12-23 16:56,a746c44722,1.94,,,,,open
+lap1-063,src/core/ZoneCull.cpp,function CCullZones::ReplaceSetForAllGroups,2026-12-23 16:56,a746c44722,1.94,1,2026-12-23 16:56,3e5907bd50,1.95,kept
