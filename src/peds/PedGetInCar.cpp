@@ -249,13 +249,19 @@ GetArrestedInCar(CPed *ped, CVehicle *veh)
 }
 
 static void
-TakeOverBus(CPed *ped, CVehicle *veh, CPed *driver)
+LeaveBusAsDriver(CVehicle *veh, CPed *driver)
 {
 	driver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 	if (driver->IsPlayer()) {
 		HoldCar(veh);
 	}
 	driver->bBusJacked = true;
+}
+
+static void
+TakeOverBus(CPed *ped, CVehicle *veh, CPed *driver)
+{
+	LeaveBusAsDriver(veh, driver);
 	veh->bIsBeingCarJacked = false;
 	CPed::PedSetInCarCB(nil, ped);
 	if (ShouldLeaveBusAgain(ped)) {
