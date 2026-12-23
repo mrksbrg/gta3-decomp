@@ -517,6 +517,12 @@ CPed::SetMoveState(eMoveState state)
 	m_nMoveState = state;
 }
 
+static bool
+IsMovingOnFoot(CPed *ped)
+{
+	return ped->m_nMoveState == PEDMOVE_WALK || ped->m_nMoveState == PEDMOVE_RUN || ped->m_nMoveState == PEDMOVE_SPRINT;
+}
+
 void
 CPed::SetMoveAnim(void)
 {
@@ -565,7 +571,7 @@ CPed::SetMoveAnim(void)
 	}
 	if (!animAssoc) {
 		m_nStoredMoveState = m_nMoveState;
-		if (m_nMoveState == PEDMOVE_WALK || m_nMoveState == PEDMOVE_RUN || m_nMoveState == PEDMOVE_SPRINT) {
+		if (IsMovingOnFoot(this)) {
 			for (CAnimBlendAssociation *assoc = RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_PARTIAL);
 				assoc; assoc = RpAnimBlendGetNextAssociation(assoc, ASSOC_PARTIAL)) {
 
