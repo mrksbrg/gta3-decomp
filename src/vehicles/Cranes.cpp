@@ -165,20 +165,6 @@ IsPositionMissing(float X, float Y)
 	return X <= MIN_VALID_POSITION || Y <= MIN_VALID_POSITION;
 }
 
-static float
-FindPickupHeight(bool bIsCrusher, bool bIsMilitary, float X, float Y)
-{
-	float Z;
-
-	if (bIsCrusher)
-		Z = CRUSHER_Z;
-	else if (bIsMilitary)
-		Z = MILITARY_Z;
-	else
-		Z = CWorld::FindGroundZForCoord(X, Y);
-	return Z;
-}
-
 void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, float fDropOffX, float fDropOffY, float fDropOffZ, float fHeading, bool bIsCrusher, bool bIsMilitary, float fPosX, float fPosY)
 {
 	float fMinDistance = MAX_DISTANCE;
@@ -217,7 +203,12 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	SetMilitary(bIsMilitary, pCrane, military);
 	pCrane->m_nCraneState = CCrane::IDLE;
 	float Z;
-	Z = FindPickupHeight(bIsCrusher, bIsMilitary, (fInfX + fSupX) / 2, (fInfY + fSupY) / 2);
+	if (bIsCrusher)
+		Z = CRUSHER_Z;
+	else if (bIsMilitary)
+		Z = MILITARY_Z;
+	else
+		Z = CWorld::FindGroundZForCoord((fInfX + fSupX) / 2, (fInfY + fSupY) / 2);
 	pCrane->FindParametersForTarget((fInfX + fSupX) / 2, (fInfY + fSupY) / 2, Z, &pCrane->m_fPickupAngle, &pCrane->m_fPickupDistance, &pCrane->m_fPickupHeight);
 	pCrane->FindParametersForTarget(fDropOffX, fDropOffY, fDropOffZ, &pCrane->m_fDropoffAngle, &pCrane->m_fDropoffDistance, &pCrane->m_fDropoffHeight);
 }
