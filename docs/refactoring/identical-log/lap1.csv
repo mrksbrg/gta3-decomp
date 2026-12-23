@@ -579,3 +579,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CWorld::ClearCarsFromArea,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CWorld::ClearPedsFromArea,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CWorld::CallOffChaseForAreaSectorListVehicles,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CWorld::TestSphereAgainstSectorList,src/core/WorldFind.cpp,identical,19.44.35230,d06a7ceb3560,

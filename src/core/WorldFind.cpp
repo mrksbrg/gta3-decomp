@@ -305,6 +305,13 @@ IsCarButNoDodo(CEntity *e)
 	return ((CVehicle *)e)->m_vehType == VEHICLE_TYPE_CAR && e->GetModelIndex() != MI_DODO;
 }
 
+static bool
+ReachesCar(float distance, CEntity *e, CColModel *eCol, float radius)
+{
+	return e->IsVehicle() && IsCarButNoDodo(e) &&
+		radius + eCol->boundingBox.max.x > distance;
+}
+
 CEntity *
 CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float radius, CEntity *entityToIgnore,
                                     bool ignoreSomeObjects)
@@ -352,8 +359,7 @@ CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector spherePos, float rad
 					                                 gaTempSphereColPoints, nil, nil);
 
 					if(collidedSpheres != 0 ||
-					   (e->IsVehicle() && IsCarButNoDodo(e) &&
-					    radius + eCol->boundingBox.max.x > distance)) {
+					   (ReachesCar(distance, e, eCol, radius))) {
 						return e;
 					}
 				}
