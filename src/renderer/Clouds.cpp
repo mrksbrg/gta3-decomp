@@ -116,6 +116,21 @@ uint8 BowRed[6] = { 30, 30, 30, 10, 0, 15 };
 uint8 BowGreen[6] = { 0, 15, 30, 30, 0, 0 };
 uint8 BowBlue[6] = { 0, 0, 0, 10, 30, 30 };
 
+static int
+FindStarIntensity(void)
+{
+	int starintens = 0;
+	if(CClock::GetHours() < 22 && CClock::GetHours() > 5)
+		starintens = 0;
+	else if(CClock::GetHours() > 22 || CClock::GetHours() < 5)
+		starintens = 255;
+	else if(CClock::GetHours() == 22)
+		starintens = 255 * CClock::GetMinutes()/60.0f;
+	else if(CClock::GetHours() == 5)
+		starintens = 255 * (60 - CClock::GetMinutes())/60.0f;
+	return starintens;
+}
+
 void
 CClouds::Render(void)
 {
@@ -160,15 +175,7 @@ CClouds::Render(void)
 	}
 
 	// The R* logo
-	int starintens = 0;
-	if(CClock::GetHours() < 22 && CClock::GetHours() > 5)
-		starintens = 0;
-	else if(CClock::GetHours() > 22 || CClock::GetHours() < 5)
-		starintens = 255;
-	else if(CClock::GetHours() == 22)
-		starintens = 255 * CClock::GetMinutes()/60.0f;
-	else if(CClock::GetHours() == 5)
-		starintens = 255 * (60 - CClock::GetMinutes())/60.0f;
+	int starintens = FindStarIntensity();
 	if(starintens != 0){
 		float coverage = Max(CWeather::Foggyness, CWeather::CloudCoverage);
 		int brightness = (1.0f - coverage) * starintens;
