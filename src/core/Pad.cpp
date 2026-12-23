@@ -1049,6 +1049,12 @@ void CPad::AddToPCCheatString(char c)
 
 #ifdef XINPUT
 int CPad::XInputJoy1 = 0;
+static bool
+IsJustDown(int16 now, int16 before)
+{
+	return !!(now && !before);
+}
+
 int CPad::XInputJoy2 = 1;
 void CPad::AffectFromXinput(uint32 pad)
 {
@@ -1894,28 +1900,28 @@ bool CPad::HornJustDown(void)
 	{
 		case 0:
 		{
-			return !!(NewState.LeftShock && !OldState.LeftShock);
+			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
 
 			break;
 		}
 
 		case 1:
 		{
-			return !!(NewState.LeftShoulder1 && !OldState.LeftShoulder1);
+			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!(NewState.RightShoulder1 && !OldState.RightShoulder1);
+			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.LeftShock && !OldState.LeftShock);
+			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
 
 			break;
 		}
@@ -1963,14 +1969,14 @@ bool CPad::CarGunJustDown(void)
 		case 1:
 		case 2:
 		{
-			return !!(NewState.Circle && !OldState.Circle);
+			return IsJustDown(NewState.Circle, OldState.Circle);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.RightShoulder1 && !OldState.RightShoulder1);
+			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
 
 			break;
 		}
@@ -2088,14 +2094,14 @@ bool CPad::ExitVehicleJustDown(void)
 		case 1:
 		case 3:
 		{
-			return !!(NewState.Triangle && !OldState.Triangle);
+			return IsJustDown(NewState.Triangle, OldState.Triangle);
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!(NewState.LeftShoulder1 && !OldState.LeftShoulder1);
+			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
 
 			break;
 		}
@@ -2147,21 +2153,21 @@ bool CPad::WeaponJustDown(void)
 		case 0:
 		case 1:
 		{
-			return !!(NewState.Circle && !OldState.Circle);
+			return IsJustDown(NewState.Circle, OldState.Circle);
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!(NewState.Cross && !OldState.Cross);
+			return IsJustDown(NewState.Cross, OldState.Cross);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.RightShoulder1 && !OldState.RightShoulder1);
+			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
 
 			break;
 		}
@@ -2216,14 +2222,14 @@ bool CPad::CycleCameraModeUpJustDown(void)
 		case 2:
 		case 3:
 		{
-			return !!(NewState.Select && !OldState.Select);
+			return IsJustDown(NewState.Select, OldState.Select);
 
 			break;
 		}
 
 		case 1:
 		{
-			return !!(NewState.DPadUp && !OldState.DPadUp);
+			return IsJustDown(NewState.DPadUp, OldState.DPadUp);
 
 			break;
 		}
@@ -2247,7 +2253,7 @@ bool CPad::CycleCameraModeDownJustDown(void)
 
 		case 1:
 		{
-			return !!(NewState.DPadDown && !OldState.DPadDown);
+			return IsJustDown(NewState.DPadDown, OldState.DPadDown);
 
 			break;
 		}
@@ -2265,28 +2271,28 @@ bool CPad::ChangeStationJustDown(void)
 	{
 		case 0:
 		{
-			return !!(NewState.LeftShoulder1 && !OldState.LeftShoulder1);
+			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
 
 			break;
 		}
 
 		case 1:
 		{
-			return !!(NewState.Select && !OldState.Select);
+			return IsJustDown(NewState.Select, OldState.Select);
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!(NewState.LeftShock && !OldState.LeftShock);
+			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.Circle && !OldState.Circle);
+			return IsJustDown(NewState.Circle, OldState.Circle);
 
 			break;
 		}
@@ -2301,7 +2307,7 @@ bool CPad::CycleWeaponLeftJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.LeftShoulder2 && !OldState.LeftShoulder2);
+	return IsJustDown(NewState.LeftShoulder2, OldState.LeftShoulder2);
 }
 
 bool CPad::CycleWeaponRightJustDown(void)
@@ -2309,7 +2315,7 @@ bool CPad::CycleWeaponRightJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.RightShoulder2 && !OldState.RightShoulder2);
+	return IsJustDown(NewState.RightShoulder2, OldState.RightShoulder2);
 }
 
 bool CPad::GetTarget(void)
@@ -2350,14 +2356,14 @@ bool CPad::TargetJustDown(void)
 		case 1:
 		case 2:
 		{
-			return !!(NewState.RightShoulder1 && !OldState.RightShoulder1);
+			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.LeftShoulder1 && !OldState.LeftShoulder1);
+			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
 
 			break;
 		}
@@ -2371,7 +2377,7 @@ bool CPad::JumpJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.Square && !OldState.Square);
+	return IsJustDown(NewState.Square, OldState.Square);
 }
 
 bool CPad::GetSprint(void)
@@ -2406,7 +2412,7 @@ bool CPad::ShiftTargetLeftJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.LeftShoulder2 && !OldState.LeftShoulder2);
+	return IsJustDown(NewState.LeftShoulder2, OldState.LeftShoulder2);
 }
 
 bool CPad::ShiftTargetRightJustDown(void)
@@ -2414,7 +2420,7 @@ bool CPad::ShiftTargetRightJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.RightShoulder2 && !OldState.RightShoulder2);
+	return IsJustDown(NewState.RightShoulder2, OldState.RightShoulder2);
 }
 
 #ifdef FIX_BUGS
