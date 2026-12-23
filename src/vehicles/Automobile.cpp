@@ -300,6 +300,19 @@ IsControllableByPlayer(CAutomobile *car, bool playerRemote)
 	       car->pDriver && car->pDriver->GetPedState() != PED_EXIT_CAR && car->pDriver->GetPedState() != PED_DRAG_FROM_CAR;
 }
 
+static bool
+IsStandingOnSafePhysical(CAutomobile *car, int32 wheel)
+{
+	return car->m_aGroundPhysical[wheel] && !CWorld::bForceProcessControl && car->m_aGroundPhysical[wheel]->bIsInSafePosition;
+}
+
+static bool
+IsRollingFreely(CAutomobile *car, bool skipPhysics, float brake)
+{
+	return !skipPhysics &&
+	       (car->m_fGasPedal == 0.0f && brake == 0.0f || car->GetStatus() == STATUS_WRECKED);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -552,7 +565,7 @@ CAutomobile::ProcessControl(void)
 
 	// Postpone
 	for(i = 0; i < 4; i++)
-		if(m_aGroundPhysical[i] && !CWorld::bForceProcessControl && m_aGroundPhysical[i]->bIsInSafePosition){
+		if(IsStandingOnSafePhysical(this, i)){
 			bWasPostponed = true;
 			return;
 		}
@@ -1279,8 +1292,7 @@ CAutomobile::ProcessControl(void)
 		m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 		m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
 		m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-	}else if(!skipPhysics &&
-	         (m_fGasPedal == 0.0f && brake == 0.0f || GetStatus() == STATUS_WRECKED)){
+	}else if(IsRollingFreely(this, skipPhysics, brake)){
 		if(IsNearlyStationary(this)){
 			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 			m_vecTurnSpeed.z = 0.0f;
