@@ -87,6 +87,28 @@ CColModel::GetTrianglePoint(CVector &v, int i) const
 	v = vertices[i].Get();
 }
 
+static void
+CopySpheres(CColModel *model, const CColModel &other)
+{
+	int i;
+
+	if(other.numSpheres){
+		if(model->numSpheres != other.numSpheres){
+			model->numSpheres = other.numSpheres;
+			if(model->spheres)
+				RwFree(model->spheres);
+			model->spheres = (CColSphere*)RwMalloc(model->numSpheres*sizeof(CColSphere));
+		}
+		for(i = 0; i < model->numSpheres; i++)
+			model->spheres[i] = other.spheres[i];
+	}else{
+		model->numSpheres = 0;
+		if(model->spheres)
+			RwFree(model->spheres);
+		model->spheres = nil;
+	}
+}
+
 CColModel&
 CColModel::operator=(const CColModel &other)
 {
@@ -97,21 +119,7 @@ CColModel::operator=(const CColModel &other)
 	boundingBox = other.boundingBox;
 
 	// copy spheres
-	if(other.numSpheres){
-		if(numSpheres != other.numSpheres){
-			numSpheres = other.numSpheres;
-			if(spheres)
-				RwFree(spheres);
-			spheres = (CColSphere*)RwMalloc(numSpheres*sizeof(CColSphere));
-		}
-		for(i = 0; i < numSpheres; i++)
-			spheres[i] = other.spheres[i];
-	}else{
-		numSpheres = 0;
-		if(spheres)
-			RwFree(spheres);
-		spheres = nil;
-	}
+	CopySpheres(this, other);
 
 	// copy lines
 	if(other.numLines){
