@@ -97,6 +97,15 @@ SetFixedModeOfCam(CCamera *camera, int16 newMode)
 		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
 }
 
+static bool
+IsFollowPedMode(int16 newMode)
+{
+	return newMode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+		newMode == CCam::MODE_FOLLOWPED ||
+		newMode == CCam::MODE_SYPHON ||
+		newMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -118,10 +127,7 @@ CCamera::StartTransition(int16 newMode)
 	   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
 	   Cams[ActiveCam].Mode == CCam::MODE_SYPHON ||
 	   Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
-		if(newMode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-		   newMode == CCam::MODE_FOLLOWPED ||
-		   newMode == CCam::MODE_SYPHON ||
-		   newMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+		if(IsFollowPedMode(newMode))
 			m_bItsOkToLookJustAtThePlayer = true;
 		if(newMode == CCam::MODE_CAM_ON_A_STRING)
 			switchPedToCar = true;
