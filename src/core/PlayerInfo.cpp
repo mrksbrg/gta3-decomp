@@ -205,6 +205,16 @@ FindClosestCar(CPlayerInfo *info, float &lastCloseness, CVehicle *&carBelow)
 	}
 }
 
+static void
+LeaveCar(CPlayerPed *ped, CVehicle *veh)
+{
+	if (veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_TRAIN_MOVING && veh->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE) {
+		if (veh->m_vecMoveSpeed.Magnitude() < 0.17f && CTimer::GetTimeScale() >= 0.5f && !veh->bIsInWater) {
+			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+		}
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -255,11 +265,7 @@ CPlayerInfo::Process(void)
 
 						// This condition will always return true, else block was probably WIP Miami code.
 						if (veh->m_vehType != VEHICLE_TYPE_BIKE || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
-							if (veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_TRAIN_MOVING && veh->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE) {
-								if (veh->m_vecMoveSpeed.Magnitude() < 0.17f && CTimer::GetTimeScale() >= 0.5f && !veh->bIsInWater) {
-									m_pPed->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-								}
-							}
+							LeaveCar(m_pPed, veh);
 						} else {
 							CVector sth = 0.7f * veh->GetRight() + veh->GetPosition();
 							bool found = false;
