@@ -402,6 +402,35 @@ PressLockAndMoveButtons(CControllerConfigManager *self, int32 button, CControlle
 	}
 }
 
+static void
+PressLookUpAndDownButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	if (CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
+	{
+		if (button == self->GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, type))
+		{
+			if (state.RightStickY == -128 || self->m_aSimCheckers[SIM_Y2][type])
+			{
+				state.RightStickY = 0;
+				self->m_aSimCheckers[SIM_Y2][type] = true;
+			}
+			else
+				state.RightStickY = 128;
+		}
+
+		if (button == self->GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_DOWN, type))
+		{
+			if (state.RightStickY == 128 || self->m_aSimCheckers[SIM_Y2][type])
+			{
+				state.RightStickY = 0;
+				self->m_aSimCheckers[SIM_Y2][type] = true;
+			}
+			else
+				state.RightStickY = -128;
+		}
+	}
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int32 button, eControllerType type, CControllerState &state)
 {
 	CPad *pad = CPad::GetPad(PAD1);
@@ -436,30 +465,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
 			state.RightStickX = 128;
 	}
 
-	if (CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
-	{
-		if (button == GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, type))
-		{
-			if (state.RightStickY == -128 || m_aSimCheckers[SIM_Y2][type])
-			{
-				state.RightStickY = 0;
-				m_aSimCheckers[SIM_Y2][type] = true;
-			}
-			else
-				state.RightStickY = 128;
-		}
-
-		if (button == GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_DOWN, type))
-		{
-			if (state.RightStickY == 128 || m_aSimCheckers[SIM_Y2][type])
-			{
-				state.RightStickY = 0;
-				m_aSimCheckers[SIM_Y2][type] = true;
-			}
-			else
-				state.RightStickY = -128;
-		}
-	}
+	PressLookUpAndDownButtons(this, button, state, type);
 }
 
 static void
