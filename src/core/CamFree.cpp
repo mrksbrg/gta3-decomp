@@ -466,6 +466,20 @@ IgnoreTinyAngleChange(float &angle, float &lastAngle)
 	lastAngle = angle;
 }
 
+// CCam::FixSourceAboveWaterLevel
+static void
+KeepCamAboveWater(CCam *cam, const CVector &CameraTarget)
+{
+	if (CameraTarget.z >= -2.0f) {
+		float level = -6000.0;
+		// +0.5f is needed for III
+		if (CWaterLevel::GetWaterLevelNoWaves(cam->Source.x, cam->Source.y, cam->Source.z, &level)) {
+			if (cam->Source.z < level + 0.5f)
+				cam->Source.z = level + 0.5f;
+		}
+	}
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -882,15 +896,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			Source.z = 24.4f;
 	}
 
-	// CCam::FixSourceAboveWaterLevel
-	if (CameraTarget.z >= -2.0f) {
-		float level = -6000.0;
-		// +0.5f is needed for III
-		if (CWaterLevel::GetWaterLevelNoWaves(Source.x, Source.y, Source.z, &level)) {
-			if (Source.z < level + 0.5f)
-				Source.z = level + 0.5f;
-		}
-	}
+	KeepCamAboveWater(this, CameraTarget);
 	Front = TargetCoors - Source;
 
 	// -------- LCS specific part ends
