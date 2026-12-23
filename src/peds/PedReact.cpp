@@ -101,6 +101,12 @@ DropsMoneyFor(CPed *ped, CPed *pedWithGun)
 	return FindPlayerPed() == pedWithGun && ped->bRichFromMugging;
 }
 
+static bool
+IsNotAimingYet(CPed *ped)
+{
+	return ped->m_nPedState != PED_AIM_GUN && ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -148,7 +154,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 
 		if (m_nPedType != PEDTYPE_COP
 			&& CanReactToGun(this, pedWithGun)
-			&& m_nPedState != PED_AIM_GUN && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+			&& IsNotAimingYet(this)) {
 
 			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
