@@ -370,11 +370,17 @@ CTrain::TrainHitStuff(CPtrList &list)
 	}
 }
 
+static bool
+IsFreeEntryPosition(CTrain *train, int i)
+{
+	return (i == TRAIN_POS_LEFT_ENTRY || i == TRAIN_POS_MID_ENTRY || i == TRAIN_POS_RIGHT_ENTRY) && train->pPassengers[i] == nil;
+}
+
 void
 CTrain::AddPassenger(CPed *ped)
 {
 	int i = ped->m_vehDoor;
-	if((i == TRAIN_POS_LEFT_ENTRY || i == TRAIN_POS_MID_ENTRY || i == TRAIN_POS_RIGHT_ENTRY) && pPassengers[i] == nil){
+	if(IsFreeEntryPosition(this, i)){
 		pPassengers[i] = ped;
 		m_nNumPassengers++;
 	}else{
