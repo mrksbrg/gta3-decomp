@@ -176,6 +176,12 @@ CWanted::ClearQdCrimes()
 		m_aCrimes[i].m_nType = CRIME_NONE;
 }
 
+static bool
+IsSameCrime(const CCrimeBeingQd &crime, eCrimeType type, int32 id)
+{
+	return crime.m_nType == type && crime.m_nId == id;
+}
+
 // returns whether the crime had been reported already
 bool
 CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool reported, bool policeDoesntCare)
@@ -183,7 +189,7 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 	int i;
 
 	for(i = 0; i < 16; i++)
-		if(m_aCrimes[i].m_nType == type && m_aCrimes[i].m_nId == id){
+		if(IsSameCrime(m_aCrimes[i], type, id)){
 			if(m_aCrimes[i].m_bReported)
 				return true;
 			if(reported)

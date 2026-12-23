@@ -53,3 +53,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CTheZones::SetZonePedInfo,src/core/Zones.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CAccidentManager::FindNearestAccident,src/core/Accident.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CWanted::WorkOutPolicePresence,src/core/Wanted.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CWanted::AddCrimeToQ,src/core/Wanted.cpp,identical,19.44.35230,d06a7ceb3560,
