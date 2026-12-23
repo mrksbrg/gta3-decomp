@@ -194,6 +194,18 @@ ShiftOrStopEntity(CPtrNode *node)
 	}
 }
 
+static void
+CollideAgainOrMarkStuck(CEntity *movingEnt)
+{
+	if(!movingEnt->bIsInSafePosition) {
+		movingEnt->bIsStuck = true;
+		movingEnt->ProcessCollision();
+		movingEnt->GetMatrix().UpdateRW();
+		movingEnt->UpdateRwFrame();
+		if(!movingEnt->bIsInSafePosition) { movingEnt->bIsStuck = true; }
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -260,13 +272,7 @@ CWorld::Process(void)
 			}
 			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
 				CEntity *movingEnt = (CEntity *)node->item;
-				if(!movingEnt->bIsInSafePosition) {
-					movingEnt->bIsStuck = true;
-					movingEnt->ProcessCollision();
-					movingEnt->GetMatrix().UpdateRW();
-					movingEnt->UpdateRwFrame();
-					if(!movingEnt->bIsInSafePosition) { movingEnt->bIsStuck = true; }
-				}
+				CollideAgainOrMarkStuck(movingEnt);
 			}
 			bSecondShift = false;
 			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
