@@ -53,11 +53,29 @@ RenderPedsInVehicle(CVehicle *veh)
 			veh->pPassengers[i]->Render();
 }
 
+static bool
+PrepareToRenderEntity(CEntity *e)
+{
+	CVehicle *veh;
+	bool resetLights;
+	resetLights = e->SetupLighting();
+
+	if(e->IsVehicle())
+		CVisibilityPlugins::InitAlphaAtomicList();
+
+	// Render Peds in vehicle before vehicle itself
+	if(e->IsVehicle()){
+		veh = (CVehicle*)e;
+		RenderPedsInVehicle(veh);
+		BACKFACE_CULLING_OFF;
+	}
+	return resetLights;
+}
+
 void
 CRenderer::RenderOneNonRoad(CEntity *e)
 {
 	CPed *ped;
-	CVehicle *veh;
 	bool resetLights;
 
 #ifndef MASTER
@@ -98,17 +116,7 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 
 	PUSH_RENDERGROUP(CModelInfo::GetModelInfo(e->GetModelIndex())->GetModelName());
 
-	resetLights = e->SetupLighting();
-
-	if(e->IsVehicle())
-		CVisibilityPlugins::InitAlphaAtomicList();
-
-	// Render Peds in vehicle before vehicle itself
-	if(e->IsVehicle()){
-		veh = (CVehicle*)e;
-		RenderPedsInVehicle(veh);
-		BACKFACE_CULLING_OFF;
-	}
+	resetLights = PrepareToRenderEntity(e);
 #ifdef EXTRA_MODEL_FLAGS
 	if(!e->IsBuilding() || CModelInfo::GetModelInfo(e->GetModelIndex())->RenderDoubleSided()){
 		BACKFACE_CULLING_OFF;
