@@ -374,10 +374,12 @@ python tools/refactoring/replayed.py                       # only this check: wh
   followed from there through every commit since, so an earlier step in the same function is no
   obstacle. For an added line it has to follow from the lines around it: a line that only moved,
   a statement before or after an executed one in the same block, a helper whose call is executed,
-  a guard's `return` that a run must have taken. The rules are in `replayed.py`. When they decide
+  a guard's `return` that a run must have taken. **A named condition** counts where the same condition
+  stood before and the runs evaluated all its operands: `a || b` where no run gets to `b` needs
+  identical code, and of a condition over several lines each line counts by itself. The rules are in `replayed.py`. When they decide
   nothing, the answer is no. Compared with a new measurement of the code of 2026-12-23 17:55, on 6,287
-  lines that the campaign had written: 3,787 called executed and right, none that no run executes
-  (one template could not be compared), and 1,081 executed lines that it could not tell.
+  lines that the campaign had written: 4,043 called executed and right, none that no run executes
+  (one template could not be compared), and 825 executed lines that it could not tell.
 - The commit says `Evidence: replayed lines, N changed or added lines, ...` and `Replay: pending,
   sensitive (replayed lines)`. `gate.py range` and `combine` then play all runs. It is not done before
   they passed.

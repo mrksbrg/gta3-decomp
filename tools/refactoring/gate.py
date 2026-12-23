@@ -575,7 +575,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         del lanes[b]
     for b, l in lanes.items():
         gone = guard.git("log", "--format=%B", l["base"] + ".." + l["tip"]) or ""
-        waiting = set(pending(l["tip"], shared))
+        waiting = l["waiting"] = set(pending(l["tip"], shared))
         for c, why in check_texts(l["lane"], [c for c in l["commits"] if "This reverts commit " + c not in gone and
                                               (c in waiting or identical.PENDING in identical.message(c))]):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
@@ -666,6 +666,12 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         announce(l["lane"], "FAILED: undo %s, %s" % (c, "it does not build" if v == "BUILD" else "%d runs differ, %s first: %s" % (len(failing), failing[0][0], failing[0][2])))
         found = True
         bad.append(c)
+        earlier = l["commits"][:l["commits"].index(c)]
+        if earlier and any(x in l["waiting"] for x in earlier):  # what came before the bad one need not wait for it
+            lanes[b] = dict(l, tip=earlier[-1], commits=earlier)
+            start()
+            if not merge_in(worktree, earlier[-1]) and play(everything, [earlier[-1]])[0] == "PASS":
+                passed(b, "all %d runs, merged with the shared branch only, without what follows" % len(everything))
     if alone and not found and set(together) & set(alone):
         print("FAIL only together: each lane passes alone, so two of them do not fit together")
         bad.append("together")

@@ -50,6 +50,15 @@ def git(tree, *args, check=True):
     return p.stdout.strip() if check else p
 
 
+def passed_as_it_is(branch):
+    """Has a round passed this very code? After reverts nothing waits any more, but the lane needs
+    the result for its new tip."""
+    if not (guard.git("rev-list", "--no-merges", branch, "^origin/" + SHARED, "^" + gate.MAIN, "--", "src") or "").strip():
+        return True
+    code = lambda c: (guard.git("rev-parse", "--verify", "--quiet", c + ":src") or "").strip()  # noqa: E731
+    return code(branch) in {code(tip) for _, tip in gate.logged(["origin/" + SHARED])}
+
+
 def branches():
     """(to replay, {branch: why it is left out})"""
     refs = guard.git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/campaign").split()
@@ -59,7 +68,7 @@ def branches():
         if not name or b == "origin/" + SHARED or guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is not None:
             continue
         waiting = gate.pending(b)
-        if not waiting:
+        if not waiting and passed_as_it_is(b):
             continue
         results = gate.known(name.group(1))
         bad = [c for c in waiting if not results.get(c, "passed").startswith("passed")]
@@ -173,7 +182,7 @@ def main():
         try:
             follow(tree)
             subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "rounds.py"), "--in-copy", machine.REPO], cwd=tree)
-        except RuntimeError as e:  # no network, for example: the next round does it
+        except Exception as e:  # no network, for example: the next round does it
             say("ERROR %s" % e)
         if a.once:
             return 0
@@ -186,7 +195,7 @@ def main():
             if time.time() < following - 60:
                 try:
                     results_so_far(tree, machine.REPO)
-                except (RuntimeError, OSError) as e:
+                except Exception as e:
                     say("ERROR %s" % e)
 
 
