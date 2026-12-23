@@ -218,6 +218,16 @@ ShiftOrMarkStuck(CPtrNode *node)
 	}
 }
 
+static void
+CollideIfNotSafe(CEntity *movingEnt)
+{
+	if(!movingEnt->bIsInSafePosition) {
+		movingEnt->ProcessCollision();
+		movingEnt->GetMatrix().UpdateRW();
+		movingEnt->UpdateRwFrame();
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -265,21 +275,13 @@ CWorld::Process(void)
 			bNoMoreCollisionTorque = false;
 			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
 				CEntity *movingEnt = (CEntity *)node->item;
-				if(!movingEnt->bIsInSafePosition) {
-					movingEnt->ProcessCollision();
-					movingEnt->GetMatrix().UpdateRW();
-					movingEnt->UpdateRwFrame();
-				}
+				CollideIfNotSafe(movingEnt);
 			}
 			bNoMoreCollisionTorque = true;
 			for(int i = 0; i < 4; i++) {
 				for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
 					CEntity *movingEnt = (CEntity *)node->item;
-					if(!movingEnt->bIsInSafePosition) {
-						movingEnt->ProcessCollision();
-						movingEnt->GetMatrix().UpdateRW();
-						movingEnt->UpdateRwFrame();
-					}
+					CollideIfNotSafe(movingEnt);
 				}
 			}
 			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
