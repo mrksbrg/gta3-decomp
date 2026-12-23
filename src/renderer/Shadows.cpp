@@ -933,6 +933,15 @@ CShadows::GeneratePolysForStaticShadow(int16 nStaticShadowID)
 	}
 }
 
+static bool
+IsShadowOverBound(float fStartX, float fStartY, float fEndX, float fEndY, const CRect &Bound)
+{
+	return fStartX < Bound.right
+	       && fEndX > Bound.left
+	       && fStartY < Bound.bottom
+	       && fEndY > Bound.top;
+}
+
 void
 CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 								float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -961,10 +970,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 				Bound = pEntity->GetBoundRect();
 
-				if ( fStartX < Bound.right
-					&& fEndX > Bound.left
-					&& fStartY < Bound.bottom
-					&& fEndY > Bound.top )
+				if ( IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
 				{
 					if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
 						&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
