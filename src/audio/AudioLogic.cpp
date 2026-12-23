@@ -1145,12 +1145,18 @@ cAudioManager::ProcessBridgeMotor()
 	}
 }
 
+static bool
+HasBridgeJustOpened()
+{
+	return CBridge::State == STATE_LIFT_PART_IS_UP && CBridge::OldState == STATE_LIFT_PART_MOVING_UP;
+}
+
 void
 cAudioManager::ProcessBridgeOneShots()
 {
 	float maxDist;
 
-	if (CBridge::State == STATE_LIFT_PART_IS_UP && CBridge::OldState == STATE_LIFT_PART_MOVING_UP) {
+	if (HasBridgeJustOpened()) {
 		maxDist = BRIDGE_MOTOR_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_COL_CONTAINER_1;
 	} else if (CBridge::State == STATE_LIFT_PART_IS_DOWN && CBridge::OldState == STATE_LIFT_PART_MOVING_DOWN) {
