@@ -412,6 +412,16 @@ CFireManager::ExtinguishPoint(CVector point, float range)
 }
 
 static void
+EndFireOfVehicle(CVehicle *veh)
+{
+	if (veh->m_pCarFire)
+		veh->m_pCarFire->Extinguish();
+	if (veh->IsCar() && ((CAutomobile *)veh)->Damage.GetEngineStatus() >= 225) {
+		((CAutomobile *)veh)->Damage.SetEngineStatus(215);
+	}
+}
+
+static void
 EndFireOf(CEntity *target)
 {
 	CPed *ped = (CPed *)target;
@@ -422,11 +432,7 @@ EndFireOf(CEntity *target)
 			if (ped->m_pFire)
 				ped->m_pFire->Extinguish();
 		} else if (target->IsVehicle()) {
-			if (veh->m_pCarFire)
-				veh->m_pCarFire->Extinguish();
-			if (veh->IsCar() && ((CAutomobile *)veh)->Damage.GetEngineStatus() >= 225) {
-				((CAutomobile *)veh)->Damage.SetEngineStatus(215);
-			}
+			EndFireOfVehicle(veh);
 		}
 	}
 }
