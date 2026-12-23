@@ -274,6 +274,25 @@ FindSpawnAngle(uint8 r)
 	return spawnAngle;
 }
 
+static void
+AnimateSheet(COneSheet *sheet, uint32 currentTime)
+{
+	// Animation
+	int step = 16 * currentTime / sheet->m_moveDuration;	// 16 steps in animation
+	int stepTime = sheet->m_moveDuration/16;	// time in each step
+	float s = (float)(currentTime - stepTime*step) / stepTime;	// position on step
+	float t = (float)currentTime / sheet->m_moveDuration;	// position on total animation
+	// factors for xy and z-movment
+	float fxy = aAnimations[sheet->m_animationType][step]*(1.0f-s) + aAnimations[sheet->m_animationType][step+1]*s;
+	float fz = aAnimations[sheet->m_animationType][step+17]*(1.0f-s) + aAnimations[sheet->m_animationType][step+1+17]*s;
+	sheet->m_animatedPos.x = sheet->m_basePos.x + fxy*sheet->m_xDist;
+	sheet->m_animatedPos.y = sheet->m_basePos.y + fxy*sheet->m_yDist;
+	sheet->m_animatedPos.z = (1.0f-t)*sheet->m_basePos.z + t*sheet->m_targetZ + fz*sheet->m_animHeight;
+	sheet->m_angle += CTimer::GetTimeStep()*0.04f;
+	if(sheet->m_angle > 6.28f)
+		sheet->m_angle -= 6.28f;
+}
+
 void
 CRubbish::Update(void)
 {
@@ -307,20 +326,7 @@ CRubbish::Update(void)
 	while(sheet != &EndMoversList){
 		uint32 currentTime = CTimer::GetTimeInMilliseconds() - sheet->m_moveStart;
 		if(currentTime < sheet->m_moveDuration){
-			// Animation
-			int step = 16 * currentTime / sheet->m_moveDuration;	// 16 steps in animation
-			int stepTime = sheet->m_moveDuration/16;	// time in each step
-			float s = (float)(currentTime - stepTime*step) / stepTime;	// position on step
-			float t = (float)currentTime / sheet->m_moveDuration;	// position on total animation
-			// factors for xy and z-movment
-			float fxy = aAnimations[sheet->m_animationType][step]*(1.0f-s) + aAnimations[sheet->m_animationType][step+1]*s;
-			float fz = aAnimations[sheet->m_animationType][step+17]*(1.0f-s) + aAnimations[sheet->m_animationType][step+1+17]*s;
-			sheet->m_animatedPos.x = sheet->m_basePos.x + fxy*sheet->m_xDist;
-			sheet->m_animatedPos.y = sheet->m_basePos.y + fxy*sheet->m_yDist;
-			sheet->m_animatedPos.z = (1.0f-t)*sheet->m_basePos.z + t*sheet->m_targetZ + fz*sheet->m_animHeight;
-			sheet->m_angle += CTimer::GetTimeStep()*0.04f;
-			if(sheet->m_angle > 6.28f)
-				sheet->m_angle -= 6.28f;
+			AnimateSheet(sheet, currentTime);
 			sheet = sheet->m_next;
 		}else{
 			// End of animation, back into statics list
