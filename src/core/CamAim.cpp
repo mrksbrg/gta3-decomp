@@ -299,6 +299,22 @@ LookAroundFirstPerson(CCam *cam)
 	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
 }
 
+static void
+PlaceCamAtDriver(CCam *cam)
+{
+	assert(cam->CamTargetEntity->IsVehicle());
+	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(cam->CamTargetEntity->GetModelIndex());
+	CVector CamPos = mi->GetFrontSeatPosn();
+	CamPos.x = 0.0f;
+	CamPos.y += 0.08f;
+	CamPos.z += 0.62f;
+	cam->FOV = 60.0f;
+	cam->Source = Multiply3x3(cam->CamTargetEntity->GetMatrix(), CamPos);
+	cam->Source += cam->CamTargetEntity->GetPosition();
+	if(((CVehicle*)cam->CamTargetEntity)->IsBoat())
+		cam->Source.z += 0.5f;
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -388,17 +404,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 	}else{
-		assert(CamTargetEntity->IsVehicle());
-		CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(CamTargetEntity->GetModelIndex());
-		CVector CamPos = mi->GetFrontSeatPosn();
-		CamPos.x = 0.0f;
-		CamPos.y += 0.08f;
-		CamPos.z += 0.62f;
-		FOV = 60.0f;
-		Source = Multiply3x3(CamTargetEntity->GetMatrix(), CamPos);
-		Source += CamTargetEntity->GetPosition();
-		if(((CVehicle*)CamTargetEntity)->IsBoat())
-			Source.z += 0.5f;
+		PlaceCamAtDriver(this);
 
 		if(((CVehicle*)CamTargetEntity)->IsUpsideDown()){
 			if(DontLookThroughWorldFixer < 0.5f)
