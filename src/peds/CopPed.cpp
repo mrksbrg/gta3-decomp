@@ -222,6 +222,12 @@ CCopPed::SetPursuit(bool ignoreCopLimit)
 	}
 }
 
+static bool
+HasSuspectGivenUp(CPed *suspect)
+{
+	return suspect && (suspect->m_nPedState == PED_ARRESTED || suspect->DyingOrDead() || suspect->EnteringCar());
+}
+
 void
 CCopPed::ArrestPlayer(void)
 {
@@ -237,7 +243,7 @@ CCopPed::ArrestPlayer(void)
 			LineUpPedWithCar(LINE_UP_TO_CAR_2);
 		}
 
-		if (suspect && (suspect->m_nPedState == PED_ARRESTED || suspect->DyingOrDead() || suspect->EnteringCar())) {
+		if (HasSuspectGivenUp(suspect)) {
 
 			CAnimBlendAssociation *arrestAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ARREST);
 			if (!arrestAssoc || arrestAssoc->blendDelta < 0.0f)
