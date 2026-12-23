@@ -729,6 +729,18 @@ TurnToRequestedBeta(CCam *cam, float TargetOrientation, bool OnTrain)
 		cam->Beta = TargetOrientation;
 }
 
+static void
+TurnPedWithCam(CCam *cam)
+{
+	if(CanCamTurnPed((CPed*)cam->CamTargetEntity)){
+		float Heading = cam->Front.Heading();
+		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
+		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
+		TheCamera.pTargetEntity->SetHeading(Heading);
+		TheCamera.pTargetEntity->GetMatrix().UpdateRW();
+	}
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -808,12 +820,6 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 
 	GetVectorsReadyForRW();
 
-	if(CanCamTurnPed((CPed*)CamTargetEntity)){
-		float Heading = Front.Heading();
-		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
-		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
-		TheCamera.pTargetEntity->SetHeading(Heading);
-		TheCamera.pTargetEntity->GetMatrix().UpdateRW();
-	}
+	TurnPedWithCam(this);
 }
 #endif
