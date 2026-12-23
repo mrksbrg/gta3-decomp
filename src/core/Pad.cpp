@@ -3129,6 +3129,25 @@ EditShiftAndCtrlKeys(int32 *pRsKeys)
 }
 
 static void
+EditAltAndWinKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetLeftAltJustDown() )
+		*pRsKeys = rsLALT;
+
+	if ( CPad::GetPad(0)->GetRightAltJustDown() )
+		*pRsKeys = rsRALT;
+
+	if ( CPad::GetPad(0)->GetLeftWinJustDown() )
+		*pRsKeys = rsLWIN;
+
+	if ( CPad::GetPad(0)->GetRightWinJustDown() )
+		*pRsKeys = rsRWIN;
+
+	if ( CPad::GetPad(0)->GetAppsJustDown() )
+		*pRsKeys = rsAPPS;
+}
+
+static void
 EditModifierKeys(int32 *pRsKeys)
 {
 	if ( CPad::GetPad(0)->GetBackspaceJustDown() )
@@ -3145,20 +3164,7 @@ EditModifierKeys(int32 *pRsKeys)
 
 	EditShiftAndCtrlKeys(pRsKeys);
 
-	if ( CPad::GetPad(0)->GetLeftAltJustDown() )
-		*pRsKeys = rsLALT;
-
-	if ( CPad::GetPad(0)->GetRightAltJustDown() )
-		*pRsKeys = rsRALT;
-
-	if ( CPad::GetPad(0)->GetLeftWinJustDown() )
-		*pRsKeys = rsLWIN;
-
-	if ( CPad::GetPad(0)->GetRightWinJustDown() )
-		*pRsKeys = rsRWIN;
-
-	if ( CPad::GetPad(0)->GetAppsJustDown() )
-		*pRsKeys = rsAPPS;
+	EditAltAndWinKeys(pRsKeys);
 }
 
 int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
