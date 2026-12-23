@@ -280,6 +280,23 @@ IsObjectHitByVehicle(CPhysical *A, CPhysical *B)
 	return B->IsObject() && B->bUsesCollision && A->IsVehicle();
 }
 
+static void
+SkipObjectUnderOrBehindCar(CPhysical *A, CPhysical *B, CObject *Aobj, bool &skipCollision)
+{
+	if(Aobj->m_pCollidingEntity == B)
+		skipCollision = true;
+	else{
+		CMatrix inv;
+		CVector size = CModelInfo::GetColModel(A->GetModelIndex())->boundingBox.GetSize();
+		size = A->GetMatrix() * size;
+		if(size.z < B->GetPosition().z ||
+		   (Invert(B->GetMatrix(), inv) * size).z < 0.0f){
+			skipCollision = true;
+			Aobj->m_pCollidingEntity = B;
+		}
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -349,18 +366,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				if(A->GetModelIndex() == MI_CAR_BUMPER || A->GetModelIndex() == MI_FILES)
 					skipCollision = true;
 				else if(IsTouchedObject(Aobj)){
-					if(Aobj->m_pCollidingEntity == B)
-						skipCollision = true;
-					else{
-						CMatrix inv;
-						CVector size = CModelInfo::GetColModel(A->GetModelIndex())->boundingBox.GetSize();
-						size = A->GetMatrix() * size;
-						if(size.z < B->GetPosition().z ||
-						   (Invert(B->GetMatrix(), inv) * size).z < 0.0f){
-							skipCollision = true;
-							Aobj->m_pCollidingEntity = B;
-						}
-					}
+					SkipObjectUnderOrBehindCar(A, B, Aobj, skipCollision);
 				}
 			}else if(B->IsObject() && A->IsVehicle()){
 				if(B->GetModelIndex() == MI_CAR_BUMPER || B->GetModelIndex() == MI_FILES)
