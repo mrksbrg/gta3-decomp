@@ -337,6 +337,13 @@ CAutomobile::ProcessBuoyancy(void)
 	}
 }
 
+static bool
+HitsWheelsInSector(CAutomobile *car, CSector *s)
+{
+	return car->RcbanditCheck1CarWheels(s->m_lists[ENTITYLIST_VEHICLES]) ||
+		car->RcbanditCheck1CarWheels(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
+}
+
 int32
 CAutomobile::RcbanditCheckHitWheels(void)
 {
@@ -357,8 +364,7 @@ CAutomobile::RcbanditCheckHitWheels(void)
 	for(y = ymin; y <= ymax; y++)
 		for(x = xmin; x <= xmax; x++){
 			CSector *s = CWorld::GetSector(x, y);
-			if(RcbanditCheck1CarWheels(s->m_lists[ENTITYLIST_VEHICLES]) ||
-			   RcbanditCheck1CarWheels(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP]))
+			if(HitsWheelsInSector(this, s))
 				return 1;
 		}
 	return 0;
