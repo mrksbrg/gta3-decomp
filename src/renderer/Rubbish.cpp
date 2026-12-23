@@ -326,6 +326,35 @@ FindWindFrequencyMask(void)
 	return freq;
 }
 
+static void
+StartMovingSheet(int i, COneSheet *aSheets, COneSheet &startMoversList)
+{
+	bool foundGround;
+	if(aSheets[i].m_state == 1){
+		aSheets[i].m_moveStart = CTimer::GetTimeInMilliseconds();
+		aSheets[i].m_moveDuration = CWeather::Wind*1500.0f + 1000.0f;
+		aSheets[i].m_animHeight = 0.2f;
+		aSheets[i].m_xDist = 3.0f*CWeather::Wind;
+		aSheets[i].m_yDist = 3.0f*CWeather::Wind;
+		// Check if target position is ok
+		float tx = aSheets[i].m_basePos.x + aSheets[i].m_xDist;
+		float ty = aSheets[i].m_basePos.y + aSheets[i].m_yDist;
+		float tz = aSheets[i].m_basePos.z + 3.0f;
+		aSheets[i].m_targetZ = CWorld::FindGroundZFor3DCoord(tx, ty, tz, &foundGround) + 0.1f;
+		if(CCullZones::FindAttributesForCoors(CVector(tx, ty, aSheets[i].m_targetZ), nil) & ATTRZONE_NORAIN)
+			aSheets[i].m_targetIsVisible = false;
+		else
+			aSheets[i].m_targetIsVisible = true;
+		if(foundGround){
+			// start animation
+			aSheets[i].m_state = 2;
+			aSheets[i].m_animationType = 1;
+			aSheets[i].RemoveFromList();
+			aSheets[i].AddToList(&startMoversList);
+		}
+	}
+}
+
 void
 CRubbish::Update(void)
 {
@@ -382,29 +411,7 @@ CRubbish::Update(void)
 	if((CTimer::GetFrameCounter() & freq) == 0){
 		// Pick a random sheet and set animation state if static
 		int i = CGeneral::GetRandomNumber() % NUM_RUBBISH_SHEETS;
-		if(aSheets[i].m_state == 1){
-			aSheets[i].m_moveStart = CTimer::GetTimeInMilliseconds();
-			aSheets[i].m_moveDuration = CWeather::Wind*1500.0f + 1000.0f;
-			aSheets[i].m_animHeight = 0.2f;
-			aSheets[i].m_xDist = 3.0f*CWeather::Wind;
-			aSheets[i].m_yDist = 3.0f*CWeather::Wind;
-			// Check if target position is ok
-			float tx = aSheets[i].m_basePos.x + aSheets[i].m_xDist;
-			float ty = aSheets[i].m_basePos.y + aSheets[i].m_yDist;
-			float tz = aSheets[i].m_basePos.z + 3.0f;
-			aSheets[i].m_targetZ = CWorld::FindGroundZFor3DCoord(tx, ty, tz, &foundGround) + 0.1f;
-			if(CCullZones::FindAttributesForCoors(CVector(tx, ty, aSheets[i].m_targetZ), nil) & ATTRZONE_NORAIN)
-				aSheets[i].m_targetIsVisible = false;
-			else
-				aSheets[i].m_targetIsVisible = true;
-			if(foundGround){
-				// start animation
-				aSheets[i].m_state = 2;
-				aSheets[i].m_animationType = 1;
-				aSheets[i].RemoveFromList();
-				aSheets[i].AddToList(&StartMoversList);
-			}
-		}
+		StartMovingSheet(i, aSheets, StartMoversList);
 	}
 
 	// Remove sheets that are too far away
