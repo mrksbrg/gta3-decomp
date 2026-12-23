@@ -10,4 +10,4 @@ lap1-008,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 15:
 lap1-009,src/core/CamCar.cpp,function CCam::Process_BehindBoat,2026-12-23 15:43,801efb714e,6.14,0,2026-12-23 15:43,4090ec7dd6,6.14,undone
 lap1-010,src/core/CamCar.cpp,function FindDeltaBetaBehindBoat,2026-12-23 15:43,07815650b9,6.14,2,2026-12-23 15:43,27aec71817,6.23,kept
 lap1-011,src/core/CamCar.cpp,function CCam::WorkOutCamHeightWeeCar,2026-12-23 15:43,694df4155e,6.23,5,2026-12-23 15:44,84032d371a,6.97,kept
-lap1-012,src/core/CamPed.cpp,function CCam::Process_FollowPedWithMouse,2026-12-23 15:44,fbec989aef,6.51,,,,,open
+lap1-012,src/core/CamPed.cpp,function CCam::Process_FollowPedWithMouse,2026-12-23 15:44,fbec989aef,6.51,1,2026-12-23 15:46,f3578a0b21,6.54,kept
