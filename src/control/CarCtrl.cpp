@@ -1034,6 +1034,40 @@ MayPedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 		pPed->CharCreatedBy == RANDOM_CHAR;
 }
 
+static void
+MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotVelocity, float distanceUntilHit, float movementTowardsPedPerSecond, float sideLength, float sidewaysDistance, float frontSafe)
+{
+	if (pPed->GetPedState() != PED_STEP_AWAY && pPed->GetPedState() != PED_DIVE_AWAY){
+		if (distanceUntilHit < movementTowardsPedPerSecond){
+			/* Very close. Time to evade. */
+			MakePedEvadeCar(pPed, pVehicle, dotVelocity, distanceUntilHit, sideLength, sidewaysDistance);
+		}else{
+			/* Relatively safe but annoying. */
+			if (MayPedFleeFromCar(pPed, pVehicle)){
+				MakePedFleeFromCar(pPed, pVehicle);
+			}else{
+				AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
+			}
+		}
+	}
+}
+
+static void
+BrakeForPedAhead(CVehicle* pVehicle, float distanceUntilHit, float* pSpeed, float curSpeed)
+{
+	if (distanceUntilHit < 10.0f){
+		if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS ||
+		  pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_SLOW_DOWN_FOR_CARS){
+			*pSpeed = Min(*pSpeed, ABS(distanceUntilHit - 1.0f) * 0.1f * curSpeed);
+			pVehicle->AutoPilot.m_bSlowedDownBecauseOfPeds = true;
+			if (distanceUntilHit < 2.0f){
+				pVehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
+				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 3000;
+			}
+		}
+	}
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
@@ -1070,32 +1104,10 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			/* If car is far enough taking side into account, don't care */
 			continue;
 		if (pPed->IsPed()){ /* ...how can it not be? */
-			if (pPed->GetPedState() != PED_STEP_AWAY && pPed->GetPedState() != PED_DIVE_AWAY){
-				if (distanceUntilHit < movementTowardsPedPerSecond){
-					/* Very close. Time to evade. */
-					MakePedEvadeCar(pPed, pVehicle, dotVelocity, distanceUntilHit, sideLength, sidewaysDistance);
-				}else{
-					/* Relatively safe but annoying. */
-					if (MayPedFleeFromCar(pPed, pVehicle)){
-						MakePedFleeFromCar(pPed, pVehicle);
-					}else{
-						AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
-					}
-				}
-			}
+			MakePedReactToCar(pPed, pVehicle, dotDirection, dotVelocity, distanceUntilHit, movementTowardsPedPerSecond, sideLength, sidewaysDistance, frontSafe);
 		}
 		/* Ped stuff done. Now vehicle stuff. */
-		if (distanceUntilHit < 10.0f){
-			if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS ||
-			  pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_SLOW_DOWN_FOR_CARS){
-				*pSpeed = Min(*pSpeed, ABS(distanceUntilHit - 1.0f) * 0.1f * curSpeed);
-				pVehicle->AutoPilot.m_bSlowedDownBecauseOfPeds = true;
-				if (distanceUntilHit < 2.0f){
-					pVehicle->AutoPilot.m_nTempAction = TEMPACT_WAIT;
-					pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 3000;
-				}
-			}
-		}
+		BrakeForPedAhead(pVehicle, distanceUntilHit, pSpeed, curSpeed);
 	}
 }
 
