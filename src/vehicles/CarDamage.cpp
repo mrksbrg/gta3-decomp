@@ -166,6 +166,13 @@ IsBonnetExposed(CAutomobile *car)
 	return car->m_aCarNodes[CAR_BONNET] && car->Damage.GetPanelStatus(VEHBUMPER_FRONT) == PANEL_STATUS_MISSING;
 }
 
+static bool
+IsStandingOnBuilding(CAutomobile *car)
+{
+	return car->m_pDamageEntity->IsBuilding() &&
+		   DotProduct(car->m_vecDamageNormal, car->GetUp()) > 0.6f;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -209,8 +216,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			return;
 
 		if(m_pDamageEntity){
-			if(m_pDamageEntity->IsBuilding() &&
-			   DotProduct(m_vecDamageNormal, GetUp()) > 0.6f)
+			if(IsStandingOnBuilding(this))
 				return;
 		}
 
