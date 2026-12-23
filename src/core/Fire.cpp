@@ -84,6 +84,19 @@ BurnPed(CFire *fire, CPed *ped)
 	}
 }
 
+static void
+AddCarFlame(CFire *fire, const CVector &firePos)
+{
+	CParticle::AddParticle(PARTICLE_CARFLAME, firePos,
+		CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.0125f, 0.1f) * fire->m_fStrength),
+			0, fire->m_fStrength, 0, 0, 0, 0);
+
+	CGeneral::GetRandomNumber(); CGeneral::GetRandomNumber(); CGeneral::GetRandomNumber(); /* unsure why these three rands are called */
+
+	CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, firePos,
+		CVector(0.0f, 0.0f, 0.0f), 0, 0.0f, 0, 0, 0, 0);
+}
+
 void
 CFire::ProcessFire(void)
 {
@@ -135,14 +148,7 @@ CFire::ProcessFire(void)
 			MoveFlamesToHeadlights(veh, m_pEntity, firePos);
 		}
 
-		CParticle::AddParticle(PARTICLE_CARFLAME, firePos,
-			CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.0125f, 0.1f) * m_fStrength),
-				0, m_fStrength, 0, 0, 0, 0);
-
-		CGeneral::GetRandomNumber(); CGeneral::GetRandomNumber(); CGeneral::GetRandomNumber(); /* unsure why these three rands are called */
-
-		CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, firePos,
-			CVector(0.0f, 0.0f, 0.0f), 0, 0.0f, 0, 0, 0, 0);
+		AddCarFlame(this, firePos);
 	}
 	if (CTimer::GetTimeInMilliseconds() < m_nExtinguishTime || m_bIsScriptFire) {
 		if (CTimer::GetTimeInMilliseconds() > m_nStartTime)
