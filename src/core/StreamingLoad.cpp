@@ -150,6 +150,14 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 }
 
 // Make channel read from disc
+static bool
+MustModelWait(int haveBigFile, int havePed, int streamId)
+{
+	return havePed && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED ||
+		haveBigFile && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE ||
+		TxdNotLoaded(CModelInfo::GetModelInfo(streamId)->GetTxdSlot());
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -204,9 +212,7 @@ CStreaming::RequestModelStream(int32 ch)
 
 		// Can't load certain combinations of files together
 		if(streamId < STREAM_OFFSET_TXD){
-			if (havePed && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED ||
-			    haveBigFile && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE ||
-			    TxdNotLoaded(CModelInfo::GetModelInfo(streamId)->GetTxdSlot()))
+			if (MustModelWait(haveBigFile, havePed, streamId))
 				break;
 		}else{
 			if(haveBigFile && size > 200)
