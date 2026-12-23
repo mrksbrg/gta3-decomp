@@ -795,6 +795,12 @@ IsCopInGunfight(CPed *ped)
 	return ped->m_nPedType == PEDTYPE_COP && !ped->m_pedInObjective->GetWeapon()->IsTypeMelee() && !ped->GetWeapon()->IsTypeMelee();
 }
 
+static bool
+CanWalkToCar(CPed *ped, bool killPlayerInNoPoliceZone)
+{
+	return ped->m_nPedState != PED_ATTACK && !ped->bKindaStayInSamePlace && !killPlayerInNoPoliceZone;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1107,7 +1113,7 @@ CPed::ProcessObjective(void)
 										SetAttackTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
 									}
 								}
-							} else if (m_nPedState != PED_ATTACK && !bKindaStayInSamePlace && !killPlayerInNoPoliceZone) {
+							} else if (CanWalkToCar(this, killPlayerInNoPoliceZone)) {
 								if (vehOfTarget) {
 									if (m_nPedType == PEDTYPE_COP || vehOfTarget->bIsBus) {
 										GoToNearestDoor(vehOfTarget);
