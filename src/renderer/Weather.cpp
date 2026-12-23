@@ -124,6 +124,47 @@ IsRainbowVisible(void)
 }
 
 static void
+ContinueLightningBurst(void)
+{
+	if ((CGeneral::GetRandomNumber() & 255) >= 32) {
+		// 0.875 probability
+		if (CTimer::GetTimeInMilliseconds() - CWeather::LightningFlashLastChange > MIN_TIME_BETWEEN_LIGHTNING_FLASH_CHANGES) {
+			bool bOldLightningFlash = CWeather::LightningFlash;
+			CWeather::LightningFlash = CGeneral::GetRandomTrueFalse();
+			if (CWeather::LightningFlash != bOldLightningFlash)
+				CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+		}
+	}
+	else {
+		// 0.125 probability
+		CWeather::LightningBurst = false;
+		CWeather::LightningDuration = Min(CTimer::GetFrameCounter() - CWeather::LightningStart, 20);
+		CWeather::LightningFlash = false;
+		CWeather::WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + 150 * (20 - CWeather::LightningDuration);
+	}
+}
+
+static void
+UpdateLightningBurst(void)
+{
+	if (CWeather::LightningBurst) {
+		ContinueLightningBurst();
+	}
+	else {
+		if (CGeneral::GetRandomNumber() >= 200) {
+			// lower probability on PC due to randomness bug
+			CWeather::LightningFlash = false;
+		}
+		else {
+			CWeather::LightningBurst = true;
+			CWeather::LightningStart = CTimer::GetFrameCounter();
+			CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+			CWeather::LightningFlash = true;
+		}
+	}
+}
+
+static void
 UpdateLightning(void)
 {
 	if (CWeather::NewWeatherType != WEATHER_RAINY || CWeather::OldWeatherType != WEATHER_RAINY) {
@@ -131,36 +172,7 @@ UpdateLightning(void)
 		CWeather::LightningBurst = false;
 	}
 	else{
-		if (CWeather::LightningBurst) {
-			if ((CGeneral::GetRandomNumber() & 255) >= 32) {
-				// 0.875 probability
-				if (CTimer::GetTimeInMilliseconds() - CWeather::LightningFlashLastChange > MIN_TIME_BETWEEN_LIGHTNING_FLASH_CHANGES) {
-					bool bOldLightningFlash = CWeather::LightningFlash;
-					CWeather::LightningFlash = CGeneral::GetRandomTrueFalse();
-					if (CWeather::LightningFlash != bOldLightningFlash)
-						CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-				}
-			}
-			else {
-				// 0.125 probability
-				CWeather::LightningBurst = false;
-				CWeather::LightningDuration = Min(CTimer::GetFrameCounter() - CWeather::LightningStart, 20);
-				CWeather::LightningFlash = false;
-				CWeather::WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + 150 * (20 - CWeather::LightningDuration);
-			}
-		}
-		else {
-			if (CGeneral::GetRandomNumber() >= 200) {
-				// lower probability on PC due to randomness bug
-				CWeather::LightningFlash = false;
-			}
-			else {
-				CWeather::LightningBurst = true;
-				CWeather::LightningStart = CTimer::GetFrameCounter();
-				CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-				CWeather::LightningFlash = true;
-			}
-		}
+		UpdateLightningBurst();
 	}
 }
 

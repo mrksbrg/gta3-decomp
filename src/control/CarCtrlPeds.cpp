@@ -45,6 +45,15 @@ AnnoyPlayerPedInFrontOfCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, f
 }
 
 static void
+StepOrDiveAway(CPed* pPed, CVehicle* pVehicle, bool isStepEnough)
+{
+	if (isStepEnough)
+		pPed->SetEvasiveStep(pVehicle, 0);
+	else
+		pPed->SetEvasiveDive(pVehicle, 0);
+}
+
+static void
 MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanceUntilHit, float sideLength, float sidewaysDistance)
 {
 	if (pVehicle->GetModelIndex() == MI_RCBANDIT){
@@ -52,16 +61,10 @@ MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanc
 			pPed->SetEvasiveStep(pVehicle, 0);
 	}
 	else if (dotVelocity > 0.3f) {
-		if (sideLength + 0.1f < sidewaysDistance)
-			pPed->SetEvasiveStep(pVehicle, 0);
-		else
-			pPed->SetEvasiveDive(pVehicle, 0);
+		StepOrDiveAway(pPed, pVehicle, sideLength + 0.1f < sidewaysDistance);
 	}
 	else if (dotVelocity > 0.1f) {
-		if (sideLength - 0.5f < sidewaysDistance)
-			pPed->SetEvasiveStep(pVehicle, 0);
-		else
-			pPed->SetEvasiveDive(pVehicle, 0);
+		StepOrDiveAway(pPed, pVehicle, sideLength - 0.5f < sidewaysDistance);
 	}
 }
 
@@ -96,18 +99,16 @@ MayPedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 static void
 MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotVelocity, float distanceUntilHit, float movementTowardsPedPerSecond, float sideLength, float sidewaysDistance, float frontSafe)
 {
-	if (pPed->GetPedState() != PED_STEP_AWAY && pPed->GetPedState() != PED_DIVE_AWAY){
-		if (distanceUntilHit < movementTowardsPedPerSecond){
-			/* Very close. Time to evade. */
-			MakePedEvadeCar(pPed, pVehicle, dotVelocity, distanceUntilHit, sideLength, sidewaysDistance);
-		}else{
-			/* Relatively safe but annoying. */
-			if (MayPedFleeFromCar(pPed, pVehicle)){
-				MakePedFleeFromCar(pPed, pVehicle);
-			}else{
-				AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
-			}
-		}
+	if (pPed->GetPedState() == PED_STEP_AWAY || pPed->GetPedState() == PED_DIVE_AWAY)
+		return;
+	if (distanceUntilHit < movementTowardsPedPerSecond){
+		/* Very close. Time to evade. */
+		MakePedEvadeCar(pPed, pVehicle, dotVelocity, distanceUntilHit, sideLength, sidewaysDistance);
+	}else if (MayPedFleeFromCar(pPed, pVehicle)){
+		/* Relatively safe but annoying. */
+		MakePedFleeFromCar(pPed, pVehicle);
+	}else{
+		AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
 	}
 }
 

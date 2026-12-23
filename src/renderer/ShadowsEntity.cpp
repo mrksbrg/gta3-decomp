@@ -1,0 +1,446 @@
+#include "common.h"
+
+#include "main.h"
+#include "Camera.h"
+#include "Timecycle.h"
+#include "CutsceneMgr.h"
+#include "Automobile.h"
+#include "Ped.h"
+#include "ModelIndices.h"
+#ifdef FIX_BUGS
+#include "Replay.h"
+#endif
+#include "PointLights.h"
+#include "SpecialFX.h"
+#include "Shadows.h"
+
+void
+CShadows::StoreShadowForCar(CAutomobile *pCar)
+{
+	ASSERT(pCar != NULL);
+
+	if ( CTimeCycle::GetShadowStrength() != 0 )
+	{
+		CVector CarPos = pCar->GetPosition();
+		float fDistToCamSqr = (CarPos - TheCamera.GetPosition()).MagnitudeSqr2D();
+
+		if ( CCutsceneMgr::IsRunning() )
+			fDistToCamSqr /= SQR(TheCamera.LODDistMultiplier) * 4.0f;
+
+		float fDrawDistance = 18.0f;
+
+		if ( fDistToCamSqr < SQR(fDrawDistance) )
+		{
+			float fDistToCam = Sqrt(fDistToCamSqr);
+			
+			//fDistToCam == 0             -> 4
+			//fDistToCam == fDrawDistance -> 0
+			float fMult = 1.0f - (4.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/4.0f))) );
+
+			int32 nColorStrength;
+
+			if ( fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f))) )
+				nColorStrength = (int32)(CTimeCycle::GetShadowStrength() * fMult);
+			else
+				nColorStrength = CTimeCycle::GetShadowStrength();
+
+			float fVehicleHeight  = pCar->GetColModel()->boundingBox.GetSize().y;
+			float fVehicleWidth   = pCar->GetColModel()->boundingBox.GetSize().x;
+
+			if ( pCar->GetModelIndex() == MI_DODO )
+			{
+				fVehicleHeight *= 0.9f;
+				fVehicleWidth  *= 0.4f;
+			}
+
+			CarPos.x -= pCar->GetForward().x * ((fVehicleHeight / 2) - pCar->GetColModel()->boundingBox.max.y);
+			CarPos.y -= pCar->GetForward().y * ((fVehicleHeight / 2) - pCar->GetColModel()->boundingBox.max.y);
+
+			if ( pCar->GetUp().z > 0.0f )
+			{
+				StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &CarPos,
+					pCar->GetForward().x * (fVehicleHeight / 2),
+					pCar->GetForward().y * (fVehicleHeight / 2),
+					pCar->GetRight().x   * (fVehicleWidth  / 2),
+					pCar->GetRight().y   * (fVehicleWidth  / 2),
+					nColorStrength, nColorStrength, nColorStrength, nColorStrength,
+					4.5f, false, 1.0f);
+			}
+			else
+			{
+				StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &CarPos,
+					pCar->GetForward().x * (fVehicleHeight / 2),
+					pCar->GetForward().y * (fVehicleHeight / 2),
+					-pCar->GetRight().x  * (fVehicleWidth  / 2),
+					-pCar->GetRight().y  * (fVehicleWidth  / 2),
+					nColorStrength, nColorStrength, nColorStrength, nColorStrength,
+					4.5f, false, 1.0f);
+			}
+		}
+	}
+}
+
+void
+CShadows::StoreCarLightShadow(CAutomobile *pCar, int32 nID, RwTexture *pTexture, CVector *pPosn,
+							float fFrontX, float fFrontY, float fSideX, float fSideY, uint8 nRed, uint8 nGreen, uint8 nBlue,
+							float fMaxViewAngle)
+{
+	ASSERT(pCar != NULL);
+	ASSERT(pPosn != NULL);
+
+	float fDistToCamSqr = (*pPosn - TheCamera.GetPosition()).MagnitudeSqr2D();
+
+	bool bSpecialCam =     TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN
+						|| TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED
+						|| CCutsceneMgr::IsRunning();
+
+	float fDrawDistance = 27.0f;
+
+	if ( fDistToCamSqr < SQR(fDrawDistance) || bSpecialCam )
+	{
+		if ( bSpecialCam || DotProduct2D(CVector2D(TheCamera.CamFrontXNorm, TheCamera.CamFrontYNorm),
+											*pPosn - TheCamera.GetPosition() ) > -fMaxViewAngle )
+		{
+			float fDistToCam = Sqrt(fDistToCamSqr);
+
+			if ( fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f))) && !bSpecialCam ) // BUG? must be 3.0?
+			{
+				//fDistToCam == 0             -> 3
+				//fDistToCam == fDrawDistance -> 0
+				float fMult = 1.0f - (3.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/3.0f))) );
+
+				nRed   = (int32)(nRed   * fMult);
+				nGreen = (int32)(nGreen * fMult);
+				nBlue  = (int32)(nBlue  * fMult);
+			}
+
+			StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE, pTexture, pPosn,
+					fFrontX, fFrontY,
+					fSideX, fSideY,
+					128, nRed, nGreen, nBlue,
+					6.0f, false, 1.0f);
+
+		}
+	}
+}
+
+static bool
+IsPedOutsideVehicle(CPed *pPed)
+{
+	return  !(pPed->bInVehicle && pPed->m_nPedState != PED_DRAG_FROM_CAR && pPed->m_nPedState != PED_EXIT_CAR) ;
+}
+
+void
+CShadows::StoreShadowForPed(CPed *pPed, float fDisplacementX, float fDisplacementY,
+							float fFrontX, float fFrontY, float fSideX, float fSideY)
+{
+	ASSERT(pPed != NULL);
+
+	if ( pPed->bIsVisible )
+	{
+		if (IsPedOutsideVehicle(pPed))
+		{
+			if ( CTimeCycle::GetShadowStrength() != 0 )
+				StoreShadowForPedObject(pPed,
+					fDisplacementX, fDisplacementY,
+					fFrontX, fFrontY,
+					fSideX, fSideY);
+		}
+	}
+}
+
+void
+CShadows::StoreShadowForPedObject(CEntity *pPedObject, float fDisplacementX, float fDisplacementY,
+								float fFrontX, float fFrontY, float fSideX, float fSideY)
+{
+	ASSERT(pPedObject != NULL);
+
+	CVector PedPos = pPedObject->GetPosition();
+
+	float fDistToCamSqr = (PedPos - TheCamera.GetPosition()).MagnitudeSqr2D();
+
+	float fDrawDistance = 26.0f;
+
+	if ( fDistToCamSqr < SQR(fDrawDistance*0.5f)/*?*/ )
+	{
+		if ( pPedObject == FindPlayerPed() || TheCamera.IsSphereVisible(PedPos, 2.0f) != false )
+		{
+			float fDistToCam = Sqrt(fDistToCamSqr);
+
+			//fDistToCam == 0             ->  2
+			//fDistToCam == fDrawDistance -> -2
+			float fMult = 1.0f - (4.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f/4.0f))); // BUG ? negative
+			int32 nColorStrength;
+
+			if ( fDistToCam >= (fDrawDistance*(1.0f/4.0f)) ) // BUG ? negative
+				nColorStrength = (int32)(CTimeCycle::GetShadowStrength() * fMult);
+			else
+				nColorStrength = CTimeCycle::GetShadowStrength();
+
+			PedPos.x += fDisplacementX;
+			PedPos.y += fDisplacementY;
+
+			StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &PedPos,
+					fFrontX, fFrontY,
+					fSideX, fSideY,
+					nColorStrength, nColorStrength, nColorStrength, nColorStrength,
+					4.0f, false, 1.0f);
+		}
+	}
+}
+
+void
+CShadows::StoreShadowForTree(CEntity *pTree)
+{
+	ASSERT(pTree != NULL);
+}
+
+void
+CShadows::StoreShadowForPole(CEntity *pPole, float fOffsetX, float fOffsetY, float fOffsetZ,
+								float fPoleHeight, float fPoleWidth, uint32 nID)
+{
+	ASSERT(pPole != NULL);
+
+	if ( CTimeCycle::GetShadowStrength() != 0 )
+	{
+		if ( pPole->GetUp().z < 0.5f )
+			return;
+
+		CVector PolePos = pPole->GetPosition();
+
+		PolePos.x += fOffsetX * pPole->GetRight().x + fOffsetY * pPole->GetForward().x;
+		PolePos.y += fOffsetX * pPole->GetRight().y + fOffsetY * pPole->GetForward().y;
+		PolePos.z += fOffsetZ;
+
+		PolePos.x += -CTimeCycle::GetSunDirection().x * (fPoleHeight / 2);
+		PolePos.y += -CTimeCycle::GetSunDirection().y * (fPoleHeight / 2);
+
+		StoreStaticShadow((uintptr)pPole + nID + _TODOCONST(51), SHADOWTYPE_DARK, gpPostShadowTex, &PolePos,
+				-CTimeCycle::GetSunDirection().x * (fPoleHeight / 2),
+				-CTimeCycle::GetSunDirection().y * (fPoleHeight / 2),
+				CTimeCycle::GetShadowSideX()    * fPoleWidth,
+				CTimeCycle::GetShadowSideY()    * fPoleWidth,
+				2 * (int32)((pPole->GetUp().z - 0.5f) * CTimeCycle::GetShadowStrength() * 2.0f) / 3,
+				0, 0, 0,
+				15.0f, 1.0f, 40.0f, false, 0.0f);
+	}
+}
+
+void
+CShadows::CalcPedShadowValues(CVector vecLightDir,
+							float *pfFrontX, float *pfFrontY,
+							float *pfSideX, float *pfSideY,
+							float *pfDisplacementX, float *pfDisplacementY)
+{
+	ASSERT(pfFrontX != nil);
+	ASSERT(pfFrontY != nil);
+	ASSERT(pfSideX != nil);
+	ASSERT(pfSideY != nil);
+	ASSERT(pfDisplacementX != nil);
+	ASSERT(pfDisplacementY != nil);
+
+	*pfFrontX = -vecLightDir.x;
+	*pfFrontY = -vecLightDir.y;
+
+	float fDist = Sqrt(*pfFrontY * *pfFrontY + *pfFrontX * *pfFrontX);
+	float fMult = (fDist + 1.0f) / fDist;
+
+	*pfFrontX *= fMult;
+	*pfFrontY *= fMult;
+
+	*pfSideX = -vecLightDir.y / fDist;
+	*pfSideY =  vecLightDir.x / fDist;
+
+	*pfDisplacementX = -vecLightDir.x;
+	*pfDisplacementY = -vecLightDir.y;
+
+	*pfFrontX /= 2;
+	*pfFrontY /= 2;
+
+	*pfSideX /= 2;
+	*pfSideY /= 2;
+
+	*pfDisplacementX /= 2;
+	*pfDisplacementY /= 2;
+	
+}
+
+static bool
+IsPointLightLit(int32 i)
+{
+	return 0.0f != CPointLights::aLights[i].red
+	       || 0.0f != CPointLights::aLights[i].green
+	       || 0.0f != CPointLights::aLights[i].blue;
+}
+
+static void
+StorePlayerCarShadowFromLight(CVehicle *pCar, int32 i)
+{
+	CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
+	float fLightDist = vecLight.Magnitude();
+	float fRadius = CPointLights::aLights[i].radius;
+
+	if ( fLightDist < fRadius )
+	{
+		// fLightDist == 0       -> 2.0f
+		// fLightDist == fRadius -> 0.0f
+		float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
+
+		int32 nColorStrength;
+		if ( fLightDist < fRadius*0.5f )
+			nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
+		else
+			nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
+
+		float fInv = 1.0f / fLightDist;
+		vecLight.x *= fInv;
+		vecLight.y *= fInv;
+		vecLight.z *= fInv;
+
+		CVector shadowPos = pCar->GetPosition();
+
+		shadowPos.x -= vecLight.x * 1.2f;
+		shadowPos.y -= vecLight.y * 1.2f;
+
+		float fVehicleWidth   = pCar->GetColModel()->boundingBox.GetSize().x;
+		float fVehicleHeight  = pCar->GetColModel()->boundingBox.GetSize().y;
+
+		shadowPos.x -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
+						* pCar->GetForward().x;
+
+		shadowPos.y -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
+						* pCar->GetForward().y;
+
+		if ( pCar->GetUp().z > 0.0f )
+		{
+			CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
+				pCar->GetForward().x * (fVehicleHeight/2),
+				pCar->GetForward().y * (fVehicleHeight/2),
+				pCar->GetRight().x   * (fVehicleWidth/3),
+				pCar->GetRight().y   * (fVehicleWidth/3),
+				nColorStrength, 0, 0, 0,
+				4.5f, false, 1.0f);
+		}
+		else
+		{
+			CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
+				pCar->GetForward().x * (fVehicleHeight/2),
+				pCar->GetForward().y * (fVehicleHeight/2),
+				-pCar->GetRight().x  * (fVehicleWidth/2),
+				-pCar->GetRight().y  * (fVehicleWidth/2),
+				nColorStrength, 0, 0, 0,
+				4.5f, false, 1.0f);
+		}
+	}
+}
+
+static void
+StorePlayerPedShadowFromLight(int32 i)
+{
+	CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
+	float fLightDist = vecLight.Magnitude();
+	float fRadius = CPointLights::aLights[i].radius;
+
+	if ( fLightDist < fRadius )
+	{
+		// fLightDist == fRadius -> 2.0f
+		// fLightDist == 0       -> 0.0f
+		float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
+
+		int32 nColorStrength;
+		if ( fLightDist < fRadius*0.5f )
+			nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
+		else
+			nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
+
+		float fInv = 1.0f / fLightDist;
+		vecLight.x *= fInv;
+		vecLight.y *= fInv;
+		vecLight.z *= fInv;
+
+		float fFrontX, fFrontY, fSideX, fSideY, fDisplacementX, fDisplacementY;
+
+		CShadows::CalcPedShadowValues(vecLight,
+							&fFrontX, &fFrontY,
+							&fSideX, &fSideY,
+							&fDisplacementX, &fDisplacementY);
+
+		CVector shadowPos = FindPlayerCoors();
+
+		shadowPos.x += fDisplacementX;
+		shadowPos.y += fDisplacementY;
+
+
+		CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &shadowPos,
+				fFrontX, fFrontY,
+				fSideX, fSideY,
+				nColorStrength, 0, 0, 0,
+				4.0f, false, 1.0f);
+	}
+}
+
+static void
+StorePlayerPedShadows(void)
+{
+	for ( int32 i = 0; i < CPointLights::NumLights; i++ )
+	{
+		if ( IsPointLightLit(i) )
+		{
+			if ( CPointLights::aLights[i].castExtraShadows )
+			{
+				StorePlayerPedShadowFromLight(i);
+			}
+		}
+	}
+}
+
+static void
+StorePlayerCarShadows(CVehicle *pCar)
+{
+	for ( int32 i = 0; i < CPointLights::NumLights; i++ )
+	{
+		if (  CPointLights::aLights[i].type == CPointLights::LIGHT_POINT
+			&& CPointLights::aLights[i].castExtraShadows
+			&& IsPointLightLit(i) )
+		{
+			StorePlayerCarShadowFromLight(pCar, i);
+		}
+	}
+}
+
+void
+CShadows::RenderExtraPlayerShadows(void)
+{
+#ifdef FIX_BUGS
+	if (CReplay::IsPlayingBack())
+		return;
+#endif
+	if ( CTimeCycle::GetLightShadowStrength() == 0 )
+		return;
+
+	CVehicle *pCar = FindPlayerVehicle();
+
+	if ( pCar == NULL )
+	{
+		StorePlayerPedShadows();
+	}
+	else
+	{
+		if ( pCar->GetModelIndex() != MI_RCBANDIT )
+		{
+			StorePlayerCarShadows(pCar);
+		}
+	}
+}
+
+void
+CShadows::RenderIndicatorShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture,  CVector *pPosn,
+								float fFrontX, float fFrontY, float fSideX, float fSideY,
+								int16 nIntensity)
+{
+	ASSERT(pPosn != NULL);
+
+	C3dMarkers::PlaceMarkerSet(nID, MARKERTYPE_CYLINDER, *pPosn, Max(fFrontX, -fSideY),
+			0, 128, 255, 128,
+			2048, 0.2f, 0);
+}

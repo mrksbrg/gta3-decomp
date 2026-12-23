@@ -58,28 +58,34 @@ void CWaterCannon::Init(void)
 	WaterCannonIndexList[11] = 3;
 }
 
+static void
+MoveWaterAndExtinguishFire(CWaterCannon *waterCannon)
+{
+	if (CTimer::GetTimeInMilliseconds() > waterCannon->m_nTimeCreated + WATERCANNON_LIFETIME )
+	{
+		waterCannon->m_nCur = (waterCannon->m_nCur + 1) % CWaterCannon::NUM_SEGMENTPOINTS;
+		waterCannon->m_abUsed[waterCannon->m_nCur] = false;
+	}
+	
+	for ( int32 i = 0; i < CWaterCannon::NUM_SEGMENTPOINTS; i++ )
+	{
+		if ( waterCannon->m_abUsed[i] )
+		{
+			waterCannon->m_avecVelocity[i].z += -WATERCANNON_GRAVITY * CTimer::GetTimeStep();
+			waterCannon->m_avecPos[i]        += waterCannon->m_avecVelocity[i]    * CTimer::GetTimeStep();
+		}
+	}
+	
+	int32 extinguishingPoint = CGeneral::GetRandomNumber() & (CWaterCannon::NUM_SEGMENTPOINTS - 1);
+	if ( waterCannon->m_abUsed[extinguishingPoint] )
+		gFireManager.ExtinguishPoint(waterCannon->m_avecPos[extinguishingPoint], 3.0f);
+}
+
 void CWaterCannon::Update_OncePerFrame(int16 index)
 {
 	ASSERT(index < NUM_WATERCANNONS);
 	
-	if (CTimer::GetTimeInMilliseconds() > m_nTimeCreated + WATERCANNON_LIFETIME )
-	{
-		m_nCur = (m_nCur + 1) % NUM_SEGMENTPOINTS;
-		m_abUsed[m_nCur] = false;
-	}
-	
-	for ( int32 i = 0; i < NUM_SEGMENTPOINTS; i++ )
-	{
-		if ( m_abUsed[i] )
-		{
-			m_avecVelocity[i].z += -WATERCANNON_GRAVITY * CTimer::GetTimeStep();
-			m_avecPos[i]        += m_avecVelocity[i]    * CTimer::GetTimeStep();
-		}
-	}
-	
-	int32 extinguishingPoint = CGeneral::GetRandomNumber() & (NUM_SEGMENTPOINTS - 1);
-	if ( m_abUsed[extinguishingPoint] )
-		gFireManager.ExtinguishPoint(m_avecPos[extinguishingPoint], 3.0f);
+	MoveWaterAndExtinguishFire(this);
 	
 	if ( ((index + CTimer::GetFrameCounter()) & 3) == 0 )
 		PushPeds();

@@ -85,6 +85,46 @@ SetUpShiftedCorners(RwIm2DVertex *verts, RwCamera *cam, float zero, float xmax, 
 	RwIm2DVertexSetIntRGBA(&verts[3], 255, 255, 255, 255);
 }
 
+static void
+SetUpScreenCorners(RwIm2DVertex *verts, RwCamera *cam, float zero, float xmax, float ymax)
+{
+	RwIm2DVertexSetScreenX(&verts[0], zero);
+	RwIm2DVertexSetScreenY(&verts[0], zero);
+	RwIm2DVertexSetScreenZ(&verts[0], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&verts[0], RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetRecipCameraZ(&verts[0], 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetU(&verts[0], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetV(&verts[0], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetIntRGBA(&verts[0], 255, 255, 255, 255);
+
+	RwIm2DVertexSetScreenX(&verts[1], zero);
+	RwIm2DVertexSetScreenY(&verts[1], ymax);
+	RwIm2DVertexSetScreenZ(&verts[1], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&verts[1], RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetRecipCameraZ(&verts[1], 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetU(&verts[1], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetV(&verts[1], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetIntRGBA(&verts[1], 255, 255, 255, 255);
+
+	RwIm2DVertexSetScreenX(&verts[2], xmax);
+	RwIm2DVertexSetScreenY(&verts[2], ymax);
+	RwIm2DVertexSetScreenZ(&verts[2], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&verts[2], RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetRecipCameraZ(&verts[2], 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetU(&verts[2], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetV(&verts[2], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetIntRGBA(&verts[2], 255, 255, 255, 255);
+
+	RwIm2DVertexSetScreenX(&verts[3], xmax);
+	RwIm2DVertexSetScreenY(&verts[3], zero);
+	RwIm2DVertexSetScreenZ(&verts[3], RwIm2DGetNearScreenZ());
+	RwIm2DVertexSetCameraZ(&verts[3], RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetRecipCameraZ(&verts[3], 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetU(&verts[3], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetV(&verts[3], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
+	RwIm2DVertexSetIntRGBA(&verts[3], 255, 255, 255, 255);
+}
+
 void
 CPostFX::Open(RwCamera *cam)
 {
@@ -110,41 +150,7 @@ CPostFX::Open(RwCamera *cam)
 		ymax = height - HALFPX;
 	}
 
-	RwIm2DVertexSetScreenX(&Vertex[0], zero);
-	RwIm2DVertexSetScreenY(&Vertex[0], zero);
-	RwIm2DVertexSetScreenZ(&Vertex[0], RwIm2DGetNearScreenZ());
-	RwIm2DVertexSetCameraZ(&Vertex[0], RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetRecipCameraZ(&Vertex[0], 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetU(&Vertex[0], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetV(&Vertex[0], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetIntRGBA(&Vertex[0], 255, 255, 255, 255);
-
-	RwIm2DVertexSetScreenX(&Vertex[1], zero);
-	RwIm2DVertexSetScreenY(&Vertex[1], ymax);
-	RwIm2DVertexSetScreenZ(&Vertex[1], RwIm2DGetNearScreenZ());
-	RwIm2DVertexSetCameraZ(&Vertex[1], RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetRecipCameraZ(&Vertex[1], 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetU(&Vertex[1], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetV(&Vertex[1], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetIntRGBA(&Vertex[1], 255, 255, 255, 255);
-
-	RwIm2DVertexSetScreenX(&Vertex[2], xmax);
-	RwIm2DVertexSetScreenY(&Vertex[2], ymax);
-	RwIm2DVertexSetScreenZ(&Vertex[2], RwIm2DGetNearScreenZ());
-	RwIm2DVertexSetCameraZ(&Vertex[2], RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetRecipCameraZ(&Vertex[2], 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetU(&Vertex[2], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetV(&Vertex[2], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetIntRGBA(&Vertex[2], 255, 255, 255, 255);
-
-	RwIm2DVertexSetScreenX(&Vertex[3], xmax);
-	RwIm2DVertexSetScreenY(&Vertex[3], zero);
-	RwIm2DVertexSetScreenZ(&Vertex[3], RwIm2DGetNearScreenZ());
-	RwIm2DVertexSetCameraZ(&Vertex[3], RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetRecipCameraZ(&Vertex[3], 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetU(&Vertex[3], 1.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetV(&Vertex[3], 0.0f, 1.0f/RwCameraGetNearClipPlane(cam));
-	RwIm2DVertexSetIntRGBA(&Vertex[3], 255, 255, 255, 255);
+	SetUpScreenCorners(Vertex, cam, zero, xmax, ymax);
 
 
 	SetUpShiftedCorners(Vertex2, cam, zero, xmax, ymax);

@@ -112,6 +112,20 @@ CRenderer::Shutdown(void)
 #endif
 }
 
+static void
+PreRenderBuildings(void)
+{
+	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
+	for(CLink<EntityInfo> *node = gSortedBuildings.head.next;
+	    node != &gSortedBuildings.tail;
+	    node = node->next)
+		((CEntity*)node->item.ent)->PreRender();
+	for(node = CVisibilityPlugins::m_alphaBuildingList.head.next;
+	    node != &CVisibilityPlugins::m_alphaBuildingList.tail;
+	    node = node->next)
+		((CEntity*)node->item.entity)->PreRender();
+}
+
 void
 CRenderer::PreRender(void)
 {
@@ -128,14 +142,7 @@ CRenderer::PreRender(void)
 		// How is this done with cWorldStream?
 		//for(i = 0; i < ms_nNoOfVisibleBuildings; i++)
 		//	ms_aVisibleBuildingPtrs[i]->PreRender();
-		for(CLink<EntityInfo> *node = gSortedBuildings.head.next;
-		    node != &gSortedBuildings.tail;
-		    node = node->next)
-			((CEntity*)node->item.ent)->PreRender();
-		for(node = CVisibilityPlugins::m_alphaBuildingList.head.next;
-		    node != &CVisibilityPlugins::m_alphaBuildingList.tail;
-		    node = node->next)
-			((CEntity*)node->item.entity)->PreRender();
+		PreRenderBuildings();
 	}
 #endif
 
@@ -153,140 +160,6 @@ CRenderer::PreRender(void)
 
 	CHeli::SpecialHeliPreRender();
 	CShadows::RenderExtraPlayerShadows();
-}
-
-void
-CRenderer::RenderOneRoad(CEntity *e)
-{
-#ifndef MASTER
-	if(gbDontRenderBuildings)
-		return;
-	if(gbShowCollisionPolys)
-		CCollision::DrawColModel_Coloured(e->GetMatrix(), *CModelInfo::GetColModel(e->GetModelIndex()), e->GetModelIndex());
-	else
-#endif
-	{
-#ifdef EXTENDED_PIPELINES
-		CustomPipes::AttachGlossPipe(e->GetAtomic());
-#endif
-		PUSH_RENDERGROUP(CModelInfo::GetModelInfo(e->GetModelIndex())->GetModelName());
-
-#ifdef EXTRA_MODEL_FLAGS
-	if(!e->IsBuilding() || CModelInfo::GetModelInfo(e->GetModelIndex())->RenderDoubleSided()){
-		BACKFACE_CULLING_OFF;
-		e->Render();
-		BACKFACE_CULLING_ON;
-	}else
-#endif
-		e->Render();
-
-		POP_RENDERGROUP();
-	}
-}
-
-static void
-RenderPedsInVehicle(CVehicle *veh)
-{
-	int i;
-
-	if(veh->pDriver && veh->pDriver->m_nPedState == PED_DRIVING)
-		veh->pDriver->Render();
-	for(i = 0; i < 8; i++)
-		if(veh->pPassengers[i] && veh->pPassengers[i]->m_nPedState == PED_DRIVING)
-			veh->pPassengers[i]->Render();
-}
-
-void
-CRenderer::RenderOneNonRoad(CEntity *e)
-{
-	CPed *ped;
-	CVehicle *veh;
-	bool resetLights;
-
-#ifndef MASTER
-	if(gbShowCollisionPolys){
-		if(!e->IsVehicle()){
-			CCollision::DrawColModel_Coloured(e->GetMatrix(), *CModelInfo::GetColModel(e->GetModelIndex()), e->GetModelIndex());
-			return;
-		}
-	}else if(e->IsBuilding()){
-		if(e->bIsBIGBuilding){
-			if(gbDontRenderBigBuildings)
-				return;
-		}else{
-			if(gbDontRenderBuildings)
-				return;
-		}
-	}else
-#endif
-	if(e->IsPed()){
-#ifndef MASTER
-		if(gbDontRenderPeds)
-			return;
-#endif
-		ped = (CPed*)e;
-		if(ped->m_nPedState == PED_DRIVING)
-			return;
-	}
-#ifndef MASTER
-	else if(e->IsObject() || e->IsDummy()){
-		if(gbDontRenderObjects)
-			return;
-	}else if(e->IsVehicle()){
-		// re3 addition
-		if(gbDontRenderVehicles)
-			return;
-	}
-#endif
-
-	PUSH_RENDERGROUP(CModelInfo::GetModelInfo(e->GetModelIndex())->GetModelName());
-
-	resetLights = e->SetupLighting();
-
-	if(e->IsVehicle())
-		CVisibilityPlugins::InitAlphaAtomicList();
-
-	// Render Peds in vehicle before vehicle itself
-	if(e->IsVehicle()){
-		veh = (CVehicle*)e;
-		RenderPedsInVehicle(veh);
-		BACKFACE_CULLING_OFF;
-	}
-#ifdef EXTRA_MODEL_FLAGS
-	if(!e->IsBuilding() || CModelInfo::GetModelInfo(e->GetModelIndex())->RenderDoubleSided()){
-		BACKFACE_CULLING_OFF;
-		e->Render();
-		BACKFACE_CULLING_ON;
-	}else
-#endif
-	e->Render();
-
-	if(e->IsVehicle()){
-		BACKFACE_CULLING_OFF;
-		e->bImBeingRendered = true;
-		CVisibilityPlugins::RenderAlphaAtomics();
-		e->bImBeingRendered = false;
-		BACKFACE_CULLING_ON;
-	}
-
-	e->RemoveLighting(resetLights);
-
-	POP_RENDERGROUP();
-}
-
-void
-CRenderer::RenderFirstPersonVehicle(void)
-{
-	if(m_pFirstPersonVehicle == nil)
-		return;
-	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-	RenderOneNonRoad(m_pFirstPersonVehicle);
-	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 }
 
 inline bool IsRoad(CEntity *e) { return e->IsBuilding() && ((CBuilding*)e)->GetIsATreadable(); }
@@ -333,6 +206,12 @@ IsDrawnSorted(CEntity *e)
 	       e->IsPed() && CVisibilityPlugins::GetClumpAlpha((RpClump*)e->m_rwObject) != 255;
 }
 
+static bool
+IsHiddenInEnvMap(CEntity *e)
+{
+	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
+}
+
 void
 CRenderer::RenderEverythingBarRoads(void)
 {
@@ -352,7 +231,7 @@ CRenderer::RenderEverythingBarRoads(void)
 			continue;
 
 #ifdef EXTENDED_PIPELINES
-		if(CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle()))
+		if(IsHiddenInEnvMap(e))
 			continue;
 #endif
 
@@ -454,6 +333,29 @@ SetStencilState(int state)
 	}
 }
 
+static void
+RenderFadingBuilding(CSimpleModelInfo *mi, float camdist, RpAtomic *atomic, int pass)
+{
+	RpAtomic *lodatm;
+	float fadefactor;
+	uint32 alpha;
+	lodatm = mi->GetAtomicFromDistance(camdist - FADE_DISTANCE);
+	fadefactor = (mi->GetLargestLodDistance() - (camdist - FADE_DISTANCE))/FADE_DISTANCE;
+	if(fadefactor > 1.0f)
+		fadefactor = 1.0f;
+	alpha = mi->m_alpha * fadefactor;
+
+	if(alpha == 255)
+		WorldRender::AtomicFirstPass(atomic, pass);
+	else{
+		// not quite sure what this is about, do we have to do that?
+		RpGeometry *geo = RpAtomicGetGeometry(lodatm);
+		if(geo != RpAtomicGetGeometry(atomic))
+			RpAtomicSetGeometry(atomic, geo, rpATOMICSAMEBOUNDINGSPHERE);
+		WorldRender::AtomicFullyTransparent(atomic, pass, alpha);
+	}
+}
+
 void
 CRenderer::RenderOneBuilding(CEntity *ent, float camdist)
 {
@@ -481,25 +383,8 @@ CRenderer::RenderOneBuilding(CEntity *ent, float camdist)
 		pass = PASS_NOZ;
 
 	if(ent->bDistanceFade){
-		RpAtomic *lodatm;
-		float fadefactor;
-		uint32 alpha;
 
-		lodatm = mi->GetAtomicFromDistance(camdist - FADE_DISTANCE);
-		fadefactor = (mi->GetLargestLodDistance() - (camdist - FADE_DISTANCE))/FADE_DISTANCE;
-		if(fadefactor > 1.0f)
-			fadefactor = 1.0f;
-		alpha = mi->m_alpha * fadefactor;
-
-		if(alpha == 255)
-			WorldRender::AtomicFirstPass(atomic, pass);
-		else{
-			// not quite sure what this is about, do we have to do that?
-			RpGeometry *geo = RpAtomicGetGeometry(lodatm);
-			if(geo != RpAtomicGetGeometry(atomic))
-				RpAtomicSetGeometry(atomic, geo, rpATOMICSAMEBOUNDINGSPHERE);
-			WorldRender::AtomicFullyTransparent(atomic, pass, alpha);
-		}
+		RenderFadingBuilding(mi, camdist, atomic, pass);
 	}else
 		WorldRender::AtomicFirstPass(atomic, pass);
 
@@ -698,32 +583,6 @@ CRenderer::ClearForFrame(void)
 }
 #endif
 
-void
-CRenderer::RenderFadingInEntities(void)
-{
-	PUSH_RENDERGROUP("CRenderer::RenderFadingInEntities");
-	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-	BACKFACE_CULLING_ON;
-	DeActivateDirectional();
-	SetAmbientColours();
-	CVisibilityPlugins::RenderFadingEntities();
-	POP_RENDERGROUP();
-}
-
-void
-CRenderer::RenderCollisionLines(void)
-{
-	int i;
-
-	// game doesn't draw fading in entities
-	// this should probably be fixed
-	for(i = 0; i < ms_nNoOfVisibleEntities; i++){
-		CEntity *e = ms_aVisibleEntityPtrs[i];
-		if(Abs(e->GetPosition().x - ms_vecCameraPosition.x) < 100.0f &&
-		   Abs(e->GetPosition().y - ms_vecCameraPosition.y) < 100.0f)
-			CCollision::DrawColModel(e->GetMatrix(), *e->GetColModel());
-	}
-}
 
 // unused
 void
@@ -1288,208 +1147,6 @@ CRenderer::RequestObjectsInFrustum(void)
 	}
 }
 
-bool
-CEntity::SetupLighting(void)
-{
-	DeActivateDirectional();
-	SetAmbientColours();
-	return false;
-}
-
-void
-CEntity::RemoveLighting(bool)
-{
-}
-
-bool
-CPed::SetupLighting(void)
-{
-	ActivateDirectional();
-	SetAmbientColoursForPedsCarsAndObjects();
-
-#ifndef MASTER
-	// Originally this was being called through iteration of Sectors, but putting it here is better.
-	if (GetDebugDisplay() != 0 && !IsPlayer())
-		DebugRenderOnePedText();
-#endif
-
-	if (bRenderScorched) {
-		WorldReplaceNormalLightsWithScorched(Scene.world, 0.1f);
-	} else {
-		// Note that this lightMult is only affected by LIGHT_DARKEN. If there's no LIGHT_DARKEN, it will be 1.0.
-		float lightMult = CPointLights::GenerateLightsAffectingObject(&GetPosition());
-		if (!bHasBlip && lightMult != 1.0f) {
-			SetAmbientAndDirectionalColours(lightMult);
-			return true;
-		}
-	}
-	return false;
-}
-
-void
-CPed::RemoveLighting(bool reset)
-{
-	CRenderer::RemoveVehiclePedLights(this, reset);
-}
-
-float
-CalcNewDelta(RwV2d *a, RwV2d *b)
-{
-	return (b->x - a->x) / (b->y - a->y);
-}
-
-#ifdef FIX_BUGS
-#define TOINT(x) ((int)Floor(x))
-#else
-#define TOINT(x) ((int)(x))
-#endif
-
-void
-CRenderer::ScanSectorPoly(RwV2d *poly, int32 numVertices, void (*scanfunc)(CPtrList *))
-{
-	float miny, maxy;
-	int y, yend;
-	int x, xstart, xend;
-	int i;
-	int a1, a2, b1, b2;
-	float deltaA, deltaB;
-	float xA, xB;
-
-	miny = poly[0].y;
-	maxy = poly[0].y;
-	a2 = 0;
-	xstart = 9999;
-	xend = -9999;
-
-	for(i = 1; i < numVertices; i++){
-		if(poly[i].y > maxy)
-			maxy = poly[i].y;
-		if(poly[i].y < miny){
-			miny = poly[i].y;
-			a2 = i;
-		}
-	}
-	y = TOINT(miny);
-	yend = TOINT(maxy);
-
-	// Go left in poly to find first edge b
-	b2 = a2;
-	for(i = 0; i < numVertices; i++){
-		b1 = b2--;
-		if(b2 < 0) b2 = numVertices-1;
-		if(poly[b1].x < xstart)
-			xstart = TOINT(poly[b1].x);
-		if(TOINT(poly[b1].y) != TOINT(poly[b2].y))
-			break;
-	}
-	// Go right to find first edge a
-	for(i = 0; i < numVertices; i++){
-		a1 = a2++;
-		if(a2 == numVertices) a2 = 0;
-		if(poly[a1].x > xend)
-			xend = TOINT(poly[a1].x);
-		if(TOINT(poly[a1].y) != TOINT(poly[a2].y))
-			break;
-	}
-
-	// prestep x1 and x2 to next integer y
-	deltaA = CalcNewDelta(&poly[a1], &poly[a2]);
-	xA = deltaA * (Ceil(poly[a1].y) - poly[a1].y) + poly[a1].x;
-	deltaB = CalcNewDelta(&poly[b1], &poly[b2]);
-	xB = deltaB * (Ceil(poly[b1].y) - poly[b1].y) + poly[b1].x;
-
-	if(y != yend){
-		if(deltaB < 0.0f && TOINT(xB) < xstart)
-			xstart = TOINT(xB);
-		if(deltaA >= 0.0f && TOINT(xA) > xend)
-			xend = TOINT(xA);
-	}
-
-	while(y <= yend && y < NUMSECTORS_Y){
-		// scan one x-line
-		if(y >= 0 && xstart < NUMSECTORS_X)
-			for(x = xstart; x <= xend && x != NUMSECTORS_X; x++)
-				if(x >= 0)
-					scanfunc(CWorld::GetSector(x, y)->m_lists);
-
-		// advance one scan line
-		y++;
-		xA += deltaA;
-		xB += deltaB;
-
-		// update left side
-		if(y == TOINT(poly[b2].y)){
-			// reached end of edge
-			if(y == yend){
-				if(deltaB < 0.0f){
-					do{
-						xstart = TOINT(poly[b2--].x);
-						if(b2 < 0) b2 = numVertices-1;
-					}while(xstart > TOINT(poly[b2].x));
-				}else
-					xstart = TOINT(xB - deltaB);
-			}else{
-				// switch edges
-				if(deltaB < 0.0f)
-					xstart = TOINT(poly[b2].x);
-				else
-					xstart = TOINT(xB - deltaB);
-				do{
-					b1 = b2--;
-					if(b2 < 0) b2 = numVertices-1;
-					if(TOINT(poly[b1].x) < xstart)
-						xstart = TOINT(poly[b1].x);
-				}while(y == TOINT(poly[b2].y));
-				deltaB = CalcNewDelta(&poly[b1], &poly[b2]);
-				xB = deltaB * (Ceil(poly[b1].y) - poly[b1].y) + poly[b1].x;
-				if(deltaB < 0.0f && TOINT(xB) < xstart)
-					xstart = TOINT(xB);
-			}
-		}else{
-			if(deltaB < 0.0f)
-				xstart = TOINT(xB);
-			else
-				xstart = TOINT(xB - deltaB);
-		}
-
-		// update right side
-		if(y == TOINT(poly[a2].y)){
-			// reached end of edge
-			if(y == yend){
-				if(deltaA < 0.0f)
-					xend = TOINT(xA - deltaA);
-				else{
-					do{
-						xend = TOINT(poly[a2++].x);
-						if(a2 == numVertices) a2 = 0;
-					}while(xend < TOINT(poly[a2].x));
-				}
-			}else{
-				// switch edges
-				if(deltaA < 0.0f)
-					xend = TOINT(xA - deltaA);
-				else
-					xend = TOINT(poly[a2].x);
-				do{
-					a1 = a2++;
-					if(a2 == numVertices) a2 = 0;
-					if(TOINT(poly[a1].x) > xend)
-						xend = TOINT(poly[a1].x);
-				}while(y == TOINT(poly[a2].y));
-				deltaA = CalcNewDelta(&poly[a1], &poly[a2]);
-				xA = deltaA * (Ceil(poly[a1].y) - poly[a1].y) + poly[a1].x;
-				if(deltaA >= 0.0f && TOINT(xA) > xend)
-					xend = TOINT(xA);
-			}
-		}else{
-			if(deltaA < 0.0f)
-				xend = TOINT(xA - deltaA);
-			else
-				xend = TOINT(xA);
-		}
-	}
-}
-
 void
 CRenderer::InsertEntityIntoList(CEntity *ent)
 {
@@ -1632,6 +1289,42 @@ CRenderer::ScanSectorList(CPtrList *lists)
 	}
 }
 
+static void
+RequestModelWithPriority(CEntity *ent)
+{
+	if(!CStreaming::ms_disableStreaming){
+		CStreaming::RequestModel(ent->GetModelIndex(), 0);
+		if(CStreaming::ms_aInfoForModel[ent->GetModelIndex()].m_loadState != STREAMSTATE_LOADED)
+			CRenderer::m_loadingPriority = true;
+	}
+}
+
+static void
+AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
+{
+	float dx;
+	float dy;
+	switch(CRenderer::SetupEntityVisibility(ent)){
+	case VIS_VISIBLE:
+		CRenderer::InsertEntityIntoList(ent);
+		break;
+	case VIS_INVISIBLE:
+		if(!IsGlass(ent->GetModelIndex()))
+			break;
+		// fall through
+	case VIS_OFFSCREEN:
+		dx = ms_vecCameraPosition.x - ent->GetPosition().x;
+		dy = ms_vecCameraPosition.y - ent->GetPosition().y;
+		if(IsNearCamera(dx, dy) &&
+		   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
+			ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
+		break;
+	case VIS_STREAMME:
+		RequestModelWithPriority(ent);
+		break;
+	}
+}
+
 void
 CRenderer::ScanSectorList_Priority(CPtrList *lists)
 {
@@ -1639,7 +1332,6 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 	CPtrList *list;
 	CEntity *ent;
 	int i;
-	float dx, dy;
 
 	for(i = 0; i < NUMSECTORENTITYLISTS; i++){
 		list = &lists[i];
@@ -1650,29 +1342,7 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
 
 			if(IsEntityCullZoneVisible(ent)){
-				switch(SetupEntityVisibility(ent)){
-				case VIS_VISIBLE:
-					InsertEntityIntoList(ent);
-					break;
-				case VIS_INVISIBLE:
-					if(!IsGlass(ent->GetModelIndex()))
-						break;
-					// fall through
-				case VIS_OFFSCREEN:
-					dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-					dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-					if(IsNearCamera(dx, dy) &&
-					   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
-						ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
-					break;
-				case VIS_STREAMME:
-					if(!CStreaming::ms_disableStreaming){
-						CStreaming::RequestModel(ent->GetModelIndex(), 0);
-						if(CStreaming::ms_aInfoForModel[ent->GetModelIndex()].m_loadState != STREAMSTATE_LOADED)
-							m_loadingPriority = true;
-					}
-					break;
-				}
+				AddEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 #ifndef MASTER
 				// actually missing in game
 				EntitiesRendered++;
@@ -1691,6 +1361,26 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 	}
 }
 
+static void
+AddSubwayEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
+{
+	float dx;
+	float dy;
+	switch(CRenderer::SetupEntityVisibility(ent)){
+	case VIS_VISIBLE:
+		CRenderer::InsertEntityIntoList(ent);
+		break;
+	case VIS_OFFSCREEN:
+		dx = ms_vecCameraPosition.x - ent->GetPosition().x;
+		dy = ms_vecCameraPosition.y - ent->GetPosition().y;
+		if(dx > -65.0f && dx < 65.0f &&
+		   dy > -65.0f && dy < 65.0f &&
+		   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
+			ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
+		break;
+	}
+}
+
 void
 CRenderer::ScanSectorList_Subway(CPtrList *lists)
 {
@@ -1698,7 +1388,6 @@ CRenderer::ScanSectorList_Subway(CPtrList *lists)
 	CPtrList *list;
 	CEntity *ent;
 	int i;
-	float dx, dy;
 
 	for(i = 0; i < NUMSECTORENTITYLISTS; i++){
 		list = &lists[i];
@@ -1707,41 +1396,7 @@ CRenderer::ScanSectorList_Subway(CPtrList *lists)
 			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
 				continue;	// already seen
 			ent->m_scanCode = CWorld::GetCurrentScanCode();
-			switch(SetupEntityVisibility(ent)){
-			case VIS_VISIBLE:
-				InsertEntityIntoList(ent);
-				break;
-			case VIS_OFFSCREEN:
-				dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-				dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-				if(dx > -65.0f && dx < 65.0f &&
-				   dy > -65.0f && dy < 65.0f &&
-				   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
-					ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
-				break;
-			}
-		}
-	}
-}
-
-void
-CRenderer::ScanSectorList_RequestModels(CPtrList *lists)
-{
-	CPtrNode *node;
-	CPtrList *list;
-	CEntity *ent;
-	int i;
-
-	for(i = 0; i < NUMSECTORENTITYLISTS; i++){
-		list = &lists[i];
-		for(node = list->first; node; node = node->next){
-			ent = (CEntity*)node->item;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
-				continue;	// already seen
-			ent->m_scanCode = CWorld::GetCurrentScanCode();
-			if(IsEntityCullZoneVisible(ent))
-			if(ShouldModelBeStreamed(ent))
-				CStreaming::RequestModel(ent->GetModelIndex(), 0);
+			AddSubwayEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 		}
 	}
 }
@@ -1772,17 +1427,6 @@ CRenderer::SortBIGBuildingsForSectorList(CPtrList *list)
 			list->InsertNode(node);
 		}
 	}
-}
-
-bool
-CRenderer::ShouldModelBeStreamed(CEntity *ent)
-{
-	CSimpleModelInfo *mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(ent->GetModelIndex());
-	float dist = (ent->GetPosition() - ms_vecCameraPosition).Magnitude();
-	if(mi->m_noFade)
-		return dist - STREAM_DISTANCE < mi->GetLargestLodDistance();
-	else
-		return dist - FADE_DISTANCE - STREAM_DISTANCE < mi->GetLargestLodDistance();
 }
 
 #ifndef MASTER
@@ -1862,16 +1506,4 @@ CRenderer::IsVehicleCullZoneVisible(CEntity *ent)
 	default: break;
 	}
 	return true;
-}
-
-void
-CRenderer::RemoveVehiclePedLights(CEntity *ent, bool reset)
-{
-	if(ent->bRenderScorched){
-		WorldReplaceScorchedLightsWithNormal(Scene.world);
-		return;
-	}
-	CPointLights::RemoveLightsAffectingObject();
-	if(reset)
-		ReSetAmbientAndDirectionalColours();
 }

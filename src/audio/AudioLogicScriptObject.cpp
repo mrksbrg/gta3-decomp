@@ -93,6 +93,47 @@ IsFireAudible(uint8 i)
 	return gFireManager.m_aFires[i].m_bIsOngoing && gFireManager.m_aFires[i].m_bAudioSet;
 }
 
+static uint8
+SetFireSample(cAudioManager *audio, CEntity *entity, uint8 i)
+{
+	uint8 Vol;
+	if (entity) {
+		switch (entity->GetType()) {
+		case ENTITY_TYPE_BUILDING:
+			audio->m_sQueueSample.m_MaxDistance = FIRE_BUILDING_MAX_DIST;
+			audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
+			Vol = FIRE_BUILDING_VOLUME;
+			audio->m_sQueueSample.m_nFrequency = 8 * SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE) / 10;
+			audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+			audio->m_sQueueSample.m_nPriority = 6;
+			break;
+		case ENTITY_TYPE_PED:
+			audio->m_sQueueSample.m_MaxDistance = FIRE_PED_MAX_DIST;
+			audio->m_sQueueSample.m_nSampleIndex = SFX_PED_ON_FIRE;
+			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PED_ON_FIRE);
+			Vol = FIRE_PED_VOLUME;
+			audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+			audio->m_sQueueSample.m_nPriority = 10;
+			break;
+		default:
+			audio->m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
+			audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
+			audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
+			audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+			Vol = FIRE_DEFAULT_VOLUME;
+			audio->m_sQueueSample.m_nPriority = 8;
+		}
+	} else {
+		audio->m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
+		audio->m_sQueueSample.m_nFrequency += i * (audio->m_sQueueSample.m_nFrequency >> 6);
+		Vol = FIRE_DEFAULT_VOLUME;
+		audio->m_sQueueSample.m_nPriority = 8;
+	}
+	return Vol;
+}
+
 void
 cAudioManager::ProcessFires(int32 id)
 {
@@ -105,40 +146,7 @@ cAudioManager::ProcessFires(int32 id)
 			continue;
 
 		entity = gFireManager.m_aFires[i].m_pEntity;
-		if (entity) {
-			switch (entity->GetType()) {
-			case ENTITY_TYPE_BUILDING:
-				m_sQueueSample.m_MaxDistance = FIRE_BUILDING_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
-				Vol = FIRE_BUILDING_VOLUME;
-				m_sQueueSample.m_nFrequency = 8 * SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE) / 10;
-				m_sQueueSample.m_nFrequency += i * (m_sQueueSample.m_nFrequency >> 6);
-				m_sQueueSample.m_nPriority = 6;
-				break;
-			case ENTITY_TYPE_PED:
-				m_sQueueSample.m_MaxDistance = FIRE_PED_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_PED_ON_FIRE;
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_PED_ON_FIRE);
-				Vol = FIRE_PED_VOLUME;
-				m_sQueueSample.m_nFrequency += i * (m_sQueueSample.m_nFrequency >> 6);
-				m_sQueueSample.m_nPriority = 10;
-				break;
-			default:
-				m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
-				m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
-				m_sQueueSample.m_nFrequency += i * (m_sQueueSample.m_nFrequency >> 6);
-				Vol = FIRE_DEFAULT_VOLUME;
-				m_sQueueSample.m_nPriority = 8;
-			}
-		} else {
-			m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
-			m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_CAR_ON_FIRE);
-			m_sQueueSample.m_nFrequency += i * (m_sQueueSample.m_nFrequency >> 6);
-			Vol = FIRE_DEFAULT_VOLUME;
-			m_sQueueSample.m_nPriority = 8;
-		}
+		Vol = SetFireSample(this, entity, i);
 		m_sQueueSample.m_vecPos = gFireManager.m_aFires[i].m_vecPos;
 		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
@@ -185,6 +193,18 @@ SetCollisionSample(cAudioManager *audio, uint32 sample)
 	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
 	audio->m_sQueueSample.m_nFrequency += audio->RandomDisplacement(audio->m_sQueueSample.m_nFrequency >> 4);
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_bIs2D = FALSE;
+}
+
+static void
+SetGlassSmashSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GLASS_BREAK_MAX_DIST;
+	audio->m_sQueueSample.m_nSampleIndex = SFX_GLASS_SMASH;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_GLASS_SMASH);
 	audio->m_sQueueSample.m_nPriority = 3;
 	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 	audio->m_sQueueSample.m_bIs2D = FALSE;
@@ -315,24 +335,12 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		SET_SOUND_REFLECTION(FALSE);
 		break;
 	case SCRIPT_SOUND_GLASS_BREAK_L:
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GLASS_BREAK_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_GLASS_SMASH;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		SetGlassSmashSample(this);
 		Vol = SCRIPT_OBJECT_GLASS_BREAK_LONG_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_GLASS_SMASH);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
 		break;
 	case SCRIPT_SOUND_GLASS_BREAK_S:
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GLASS_BREAK_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = SFX_GLASS_SMASH;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		SetGlassSmashSample(this);
 		Vol = SCRIPT_OBJECT_GLASS_BREAK_SHORT_VOLUME;
-		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_GLASS_SMASH);
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
 		break;
 	case SCRIPT_SOUND_GLASS_CRACK:
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GLASS_BREAK_MAX_DIST;
@@ -1105,6 +1113,16 @@ cAudioManager::ProcessWorkShopScriptObject(uint8 sound)
 	}
 }
 
+static void
+SetPedCommentSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_bIs2D = FALSE;
+	audio->m_sQueueSample.m_nLoopCount = 1;
+	audio->m_sQueueSample.m_bStatic = TRUE;
+	audio->m_sQueueSample.m_nPriority = 3;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+}
+
 void
 cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 {
@@ -1163,11 +1181,7 @@ cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SAWMILL;
 	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
 	m_sQueueSample.m_nCounter = 1;
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_nLoopCount = 1;
-	m_sQueueSample.m_bStatic = TRUE;
-	m_sQueueSample.m_nPriority = 3;
-	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	SetPedCommentSample(this);
 #ifdef FIX_BUGS
 	SET_EMITTING_VOLUME(SAWMILL_CUT_WOOD_VOLUME);
 #endif
@@ -1300,11 +1314,7 @@ cAudioManager::ProcessShopScriptObject(uint8 sound)
 	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_SHOP;
 	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
 	m_sQueueSample.m_nCounter = rand + 1;
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_nLoopCount = 1;
-	m_sQueueSample.m_bStatic = TRUE;
-	m_sQueueSample.m_nPriority = 3;
-	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	SetPedCommentSample(this);
 	SET_EMITTING_VOLUME(SHOP_TILL_VOLUME);
 	RESET_LOOP_OFFSETS
 	m_sQueueSample.m_bReverb = TRUE;
@@ -1356,11 +1366,7 @@ cAudioManager::ProcessAirportScriptObject(uint8 sound)
 	m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_AIRPORT;
 	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
 	m_sQueueSample.m_nCounter = iSound++;
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_nLoopCount = 1;
-	m_sQueueSample.m_bStatic = TRUE;
-	m_sQueueSample.m_nPriority = 3;
-	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	SetPedCommentSample(this);
 	SET_EMITTING_VOLUME(AIRPORT_VOLUME);
 	RESET_LOOP_OFFSETS
 	m_sQueueSample.m_bReverb = TRUE;
@@ -1416,11 +1422,7 @@ cAudioManager::ProcessCinemaScriptObject(uint8 sound)
 	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
 	m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
 	m_sQueueSample.m_nCounter = iSound++;
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_nLoopCount = 1;
-	m_sQueueSample.m_bStatic = TRUE;
-	m_sQueueSample.m_nPriority = 3;
-	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	SetPedCommentSample(this);
 	SET_EMITTING_VOLUME(Vol);
 	RESET_LOOP_OFFSETS
 	m_sQueueSample.m_bReverb = TRUE;
@@ -1478,11 +1480,7 @@ cAudioManager::ProcessDocksScriptObject(uint8 sound)
 	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_DOCKS_FOGHORN);
 	m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 3);
 	m_sQueueSample.m_nCounter = iSound++;
-	m_sQueueSample.m_bIs2D = FALSE;
-	m_sQueueSample.m_nLoopCount = 1;
-	m_sQueueSample.m_bStatic = TRUE;
-	m_sQueueSample.m_nPriority = 3;
-	m_sQueueSample.m_fSpeedMultiplier = 2.0f;
+	SetPedCommentSample(this);
 	SET_EMITTING_VOLUME(Vol);
 	RESET_LOOP_OFFSETS
 	m_sQueueSample.m_bReverb = TRUE;
