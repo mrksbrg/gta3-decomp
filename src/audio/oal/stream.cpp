@@ -1441,6 +1441,15 @@ uint32 CStream::GetLengthMS()
 	return m_pSoundFile->GetLength();
 }
 
+static void
+FillSecondBuffer(CStream *stream, ALuint *alBuffer, uint32 channelSize)
+{
+	if (stream->m_pSoundFile->GetChannels() == 1)
+		alBufferData(alBuffer[1], AL_FORMAT_MONO16, stream->m_pBuffer, channelSize, stream->m_pSoundFile->GetSampleRate());
+	else
+		alBufferData(alBuffer[1], AL_FORMAT_MONO16, (uint8*)stream->m_pBuffer + channelSize, channelSize, stream->m_pSoundFile->GetSampleRate());
+}
+
 bool CStream::FillBuffer(ALuint *alBuffer)
 {
 #ifndef MULTITHREADED_AUDIO
@@ -1462,10 +1471,7 @@ bool CStream::FillBuffer(ALuint *alBuffer)
 	
 	alBufferData(alBuffer[0], AL_FORMAT_MONO16, m_pBuffer, channelSize, m_pSoundFile->GetSampleRate());
 	// TODO: use just one buffer if we play mono
-	if (m_pSoundFile->GetChannels() == 1)
-		alBufferData(alBuffer[1], AL_FORMAT_MONO16, m_pBuffer, channelSize, m_pSoundFile->GetSampleRate());
-	else
-		alBufferData(alBuffer[1], AL_FORMAT_MONO16, (uint8*)m_pBuffer + channelSize, channelSize, m_pSoundFile->GetSampleRate());
+	FillSecondBuffer(this, alBuffer, channelSize);
 	return true;
 }
 
