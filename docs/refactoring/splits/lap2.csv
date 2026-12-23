@@ -52,3 +52,4 @@ src/renderer/HudDraw.cpp,src/renderer/Hud.cpp,661e260ec8
 src/collision/CollisionVertical.cpp,src/collision/CollisionLine.cpp,fe6bd92ff9
 src/weapons/WeaponSpread.cpp,src/weapons/WeaponInstantHit.cpp,6adcd07548
 src/entities/PhysicalSimpleCar.cpp,src/entities/PhysicalCollision.cpp,b62ffe3327
+src/entities/PhysicalImpact.cpp,src/entities/PhysicalForces.cpp,ac44d7458f
