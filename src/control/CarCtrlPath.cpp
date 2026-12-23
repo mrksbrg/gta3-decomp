@@ -93,6 +93,23 @@ PickFirstOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& next
 		pVehicle->AutoPilot.m_nNextRouteNode = prevNode;
 }
 
+static uint8
+FindAllowedDirections(uint8 nextLane, uint8 lanesOnCurrentPath)
+{
+	uint8 allowedDirections = PATH_DIRECTION_NONE;
+	if (nextLane == 0)
+		/* We are always allowed to turn left from  leftmost lane */
+		allowedDirections |= PATH_DIRECTION_LEFT;
+	if (nextLane == lanesOnCurrentPath - 1)
+		/* We are always allowed to turn right from rightmost lane */
+		allowedDirections |= PATH_DIRECTION_RIGHT;
+	if (lanesOnCurrentPath < 3 || allowedDirections == PATH_DIRECTION_NONE)
+		/* We are always allowed to go straight on one/two-laned road */
+		/* or if we are in one of middle lanes of the road */
+		allowedDirections |= PATH_DIRECTION_STRAIGHT;
+	return allowedDirections;
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -106,18 +123,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 	uint8 lanesOnCurrentPath = pCurLink->pathNodeIndex == curNode ?
 		pCurLink->numRightLanes : pCurLink->numLeftLanes;
 #endif
-	uint8 allowedDirections = PATH_DIRECTION_NONE;
-	uint8 nextLane = pVehicle->AutoPilot.m_nNextLane;
-	if (nextLane == 0)
-		/* We are always allowed to turn left from  leftmost lane */
-		allowedDirections |= PATH_DIRECTION_LEFT;
-	if (nextLane == lanesOnCurrentPath - 1)
-		/* We are always allowed to turn right from rightmost lane */
-		allowedDirections |= PATH_DIRECTION_RIGHT;
-	if (lanesOnCurrentPath < 3 || allowedDirections == PATH_DIRECTION_NONE)
-		/* We are always allowed to go straight on one/two-laned road */
-		/* or if we are in one of middle lanes of the road */
-		allowedDirections |= PATH_DIRECTION_STRAIGHT;
+	uint8 allowedDirections = FindAllowedDirections(pVehicle->AutoPilot.m_nNextLane, lanesOnCurrentPath);
 	int attempt;
 	pVehicle->AutoPilot.m_nPrevRouteNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
 	pVehicle->AutoPilot.m_nCurrentRouteNode = pVehicle->AutoPilot.m_nNextRouteNode;
