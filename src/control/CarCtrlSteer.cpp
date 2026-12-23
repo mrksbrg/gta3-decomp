@@ -46,6 +46,18 @@ EndTempActionWhenTimeIsOver(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
 }
 
+static void
+SetPedalsToReverse(CVehicle* pVehicle, float& accel, float& brake)
+{
+	if (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) > 0.04f){
+		accel = 0.0f;
+		brake = 0.5f;
+	}else{
+		accel = -0.5f;
+		brake = 0.0f;
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
@@ -68,13 +80,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
 		handbrake = false;
 		swerve = -swerve;
-		if (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) > 0.04f){
-			accel = 0.0f;
-			brake = 0.5f;
-		}else{
-			accel = -0.5f;
-			brake = 0.0f;
-		}
+		SetPedalsToReverse(pVehicle, accel, brake);
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKETURNLEFT:
