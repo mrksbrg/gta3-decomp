@@ -211,18 +211,6 @@ INITSAVEBUF
 VALIDATESAVEBUF(*size)
 }
 
-static uint8 *
-LoadContactsAndCollectives(uint8 *buf)
-{
-	for (uint32 i = 0; i < MAX_NUM_CONTACTS; i++) {
-		ReadSaveBuf(&CTheScripts::OnAMissionForContactFlag[i], buf);
-		ReadSaveBuf(&CTheScripts::BaseBriefIdForContact[i], buf);
-	}
-	for (uint32 i = 0; i < MAX_NUM_COLLECTIVES; i++)
-		ReadSaveBuf(&CTheScripts::CollectiveArray[i], buf);
-	return buf;
-}
-
 void CTheScripts::LoadAllScripts(uint8* buf, uint32 size)
 {
 	Init();
@@ -237,7 +225,12 @@ INITSAVEBUF
 	ReadSaveBuf(&tmp, buf);
 	script_assert(tmp == SCRIPT_DATA_SIZE);
 	ReadSaveBuf(&OnAMissionFlag, buf);
-	buf = LoadContactsAndCollectives(buf);
+	for (uint32 i = 0; i < MAX_NUM_CONTACTS; i++) {
+		ReadSaveBuf(&OnAMissionForContactFlag[i], buf);
+		ReadSaveBuf(&BaseBriefIdForContact[i], buf);
+	}
+	for (uint32 i = 0; i < MAX_NUM_COLLECTIVES; i++)
+		ReadSaveBuf(&CollectiveArray[i], buf);
 	ReadSaveBuf(&NextFreeCollectiveIndex, buf);
 	for (uint32 i = 0; i < MAX_NUM_BUILDING_SWAPS; i++) {
 		ReadSaveBuf(&type, buf);
