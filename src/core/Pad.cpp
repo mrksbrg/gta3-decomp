@@ -3110,20 +3110,8 @@ EditPadDigitKeys(int32 *pRsKeys)
 }
 
 static void
-EditModifierKeys(int32 *pRsKeys)
+EditShiftAndCtrlKeys(int32 *pRsKeys)
 {
-	if ( CPad::GetPad(0)->GetBackspaceJustDown() )
-		*pRsKeys = rsBACKSP;
-
-	if ( CPad::GetPad(0)->GetTabJustDown() )
-		*pRsKeys = rsTAB;
-
-	if ( CPad::GetPad(0)->GetCapsLockJustDown() )
-		*pRsKeys = rsCAPSLK;
-
-	if ( CPad::GetPad(0)->GetReturnJustDown() )
-		*pRsKeys = rsENTER;
-
 	if ( CPad::GetPad(0)->GetLeftShiftJustDown() )
 		*pRsKeys = rsLSHIFT;
 
@@ -3138,6 +3126,24 @@ EditModifierKeys(int32 *pRsKeys)
 
 	if ( CPad::GetPad(0)->GetRightCtrlJustDown() )
 		*pRsKeys = rsRCTRL;
+}
+
+static void
+EditModifierKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetBackspaceJustDown() )
+		*pRsKeys = rsBACKSP;
+
+	if ( CPad::GetPad(0)->GetTabJustDown() )
+		*pRsKeys = rsTAB;
+
+	if ( CPad::GetPad(0)->GetCapsLockJustDown() )
+		*pRsKeys = rsCAPSLK;
+
+	if ( CPad::GetPad(0)->GetReturnJustDown() )
+		*pRsKeys = rsENTER;
+
+	EditShiftAndCtrlKeys(pRsKeys);
 
 	if ( CPad::GetPad(0)->GetLeftAltJustDown() )
 		*pRsKeys = rsLALT;
