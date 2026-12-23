@@ -219,3 +219,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
 2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: None is new; None is gone; CPlane::ProcessControl differs; ScatterCesnaDebris is new
 2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-23,,E,cMusicManager::DisplayRadioStationName,src/audio/MusicManager.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/MusicManager.cpp:95 is a preprocessor line or switched off in this build, so the comparison cannot see the change: CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, SCREEN_SCALE_Y(22.0f) + 2.0f, station);"
+2026-12-23,,E,cMusicManager::GetNextCarTuning,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
