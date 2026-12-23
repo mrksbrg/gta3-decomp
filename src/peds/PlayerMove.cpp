@@ -277,6 +277,15 @@ FadeInIdle(CAnimBlendAssociation *curIdleAssoc)
 	curIdleAssoc->blendDelta = 8.0f;
 }
 
+static void
+DeleteIdleAnims(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	delete curIdleAssoc;
+	delete RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_IDLE_TIRED);
+	delete RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_FIGHT_IDLE);
+	delete curSprintAssoc;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -348,10 +357,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				}
 				RestartWalkAndRun(curWalkAssoc, curRunAssoc);
 
-				delete curIdleAssoc;
-				delete RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED);
-				delete RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FIGHT_IDLE);
-				delete curSprintAssoc;
+				DeleteIdleAnims(this, curIdleAssoc, curSprintAssoc);
 
 				curSprintAssoc = nil;
 				m_nMoveState = PEDMOVE_WALK;
