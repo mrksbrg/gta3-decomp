@@ -120,6 +120,15 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	NumCranes++;
 }
 
+static void
+SetMilitary(bool bIsMilitary, CCrane *pCrane, bool military)
+{
+	if (!bIsMilitary && !pCrane->m_bWasMilitaryCrane)
+		military = false;
+	pCrane->m_bWasMilitaryCrane = military;
+	pCrane->m_nTimeForNextCheck = 0;
+}
+
 void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, float fDropOffX, float fDropOffY, float fDropOffZ, float fHeading, bool bIsCrusher, bool bIsMilitary, float fPosX, float fPosY)
 {
 	float fMinDistance = MAX_DISTANCE;
@@ -155,10 +164,7 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	pCrane->m_bIsCrusher = bIsCrusher;
 	pCrane->m_bIsMilitaryCrane = bIsMilitary;
 	bool military = true;
-	if (!bIsMilitary && !pCrane->m_bWasMilitaryCrane)
-		military = false;
-	pCrane->m_bWasMilitaryCrane = military;
-	pCrane->m_nTimeForNextCheck = 0;
+	SetMilitary(bIsMilitary, pCrane, military);
 	pCrane->m_nCraneState = CCrane::IDLE;
 	float Z;
 	if (bIsCrusher)
