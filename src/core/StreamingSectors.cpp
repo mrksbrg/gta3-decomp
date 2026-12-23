@@ -39,6 +39,14 @@
 
 #define STREAM_DIST 80.0f
 
+static int
+FindMaxSectorX(float xmax)
+{
+	int ixmax = CWorld::GetSectorIndexX(xmax);
+	if(ixmax >= NUMSECTORS_X) ixmax = NUMSECTORS_X-1;
+	return ixmax;
+}
+
 void
 CStreaming::AddModelsToRequestList(const CVector &pos)
 {
@@ -55,8 +63,7 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 
 	ixmin = CWorld::GetSectorIndexX(xmin);
 	if(ixmin < 0) ixmin = 0;
-	ixmax = CWorld::GetSectorIndexX(xmax);
-	if(ixmax >= NUMSECTORS_X) ixmax = NUMSECTORS_X-1;
+	ixmax = FindMaxSectorX(xmax);
 	iymin = CWorld::GetSectorIndexY(ymin);
 	if(iymin < 0) iymin = 0;
 	iymax = CWorld::GetSectorIndexY(ymax);
