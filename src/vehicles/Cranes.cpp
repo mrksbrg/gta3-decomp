@@ -95,6 +95,19 @@ HasMagnet(CCrane *pCrane, CEntity *pEntity)
 	return pCrane->m_bIsTop || pEntity->GetPosition().y > 0.0f;
 }
 
+static void
+AddMagnet(CCrane *pCrane)
+{
+	CObject* pHook = new CObject(MI_MAGNET, false);
+	pHook->ObjectCreatedBy = MISSION_OBJECT;
+	pHook->bUsesCollision = false;
+	pHook->bExplosionProof = true;
+	pHook->bAffectedByGravity = false;
+	pCrane->m_pHook = pHook;
+	pCrane->CalcHookCoordinates(&pCrane->m_vecHookCurPos.x, &pCrane->m_vecHookCurPos.y, &pCrane->m_vecHookCurPos.z);
+	pCrane->SetHookMatrix();
+}
+
 void CCranes::AddThisOneCrane(CEntity* pEntity)
 {
 	pEntity->GetMatrix().ResetOrientation();
@@ -118,14 +131,7 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	pCrane->m_bIsTop = (MODELID_CRANE_1 != pEntity->GetModelIndex());
 	// Is this used to avoid military crane?
 	if (HasMagnet(pCrane, pEntity)) {
-		CObject* pHook = new CObject(MI_MAGNET, false);
-		pHook->ObjectCreatedBy = MISSION_OBJECT;
-		pHook->bUsesCollision = false;
-		pHook->bExplosionProof = true;
-		pHook->bAffectedByGravity = false;
-		pCrane->m_pHook = pHook;
-		pCrane->CalcHookCoordinates(&pCrane->m_vecHookCurPos.x, &pCrane->m_vecHookCurPos.y, &pCrane->m_vecHookCurPos.z);
-		pCrane->SetHookMatrix();
+		AddMagnet(pCrane);
 	}
 	else
 		pCrane->m_pHook = nil;
