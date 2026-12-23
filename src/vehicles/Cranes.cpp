@@ -150,16 +150,10 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	NumCranes++;
 }
 
-static bool
-WasNeverMilitary(CCrane *pCrane, bool bIsMilitary)
-{
-	return !bIsMilitary && !pCrane->m_bWasMilitaryCrane;
-}
-
 static void
 SetMilitary(bool bIsMilitary, CCrane *pCrane, bool military)
 {
-	if (WasNeverMilitary(pCrane, bIsMilitary))
+	if (!bIsMilitary && !pCrane->m_bWasMilitaryCrane)
 		military = false;
 	pCrane->m_bWasMilitaryCrane = military;
 	pCrane->m_nTimeForNextCheck = 0;
