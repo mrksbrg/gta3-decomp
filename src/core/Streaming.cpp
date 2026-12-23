@@ -737,6 +737,16 @@ StopModelFade(int32 id)
 	}
 }
 
+static void
+ReinsertIntoLoadedList(int32 id)
+{
+	if(CStreaming::ms_aInfoForModel[id].m_next){
+		CStreaming::ms_aInfoForModel[id].RemoveFromList();
+		if((CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
+			CStreaming::ms_aInfoForModel[id].AddToList(&CStreaming::ms_startLoadedList);
+	}
+}
+
 void
 CStreaming::RequestModel(int32 id, int32 flags)
 {
@@ -757,11 +767,7 @@ CStreaming::RequestModel(int32 id, int32 flags)
 		StopModelFade(id);
 
 		// reinsert into list
-		if(ms_aInfoForModel[id].m_next){
-			ms_aInfoForModel[id].RemoveFromList();
-			if((ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
-				ms_aInfoForModel[id].AddToList(&ms_startLoadedList);
-		}
+		ReinsertIntoLoadedList(id);
 	}else if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_NOTLOADED ||
 	         ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED){	// how can this be true again?
 
