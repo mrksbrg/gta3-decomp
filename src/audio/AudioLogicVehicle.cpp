@@ -885,6 +885,15 @@ LowerFreqForTruck(int32 freq, uint8 engineSoundType)
 	return freq;
 }
 
+static int
+FindRevvingFreqWithoutGrip(CAutomobile *automobile, bool8 justLostGrip, uint8 &vol)
+{
+	if (justLostGrip)
+		automobile->m_fGasPedalAudio *= 0.6f;
+	vol = (25 * automobile->m_fGasPedalAudio) + 60;
+	return (15000 * automobile->m_fGasPedalAudio) + 14000;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -905,6 +914,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	uint8 currentGear;
 	float gasPedalAudio;
 	CVector pos;
+	bool8 justLostGrip;
 	bool8 slowingDown;
 
 	static int16 LastAccel = 0;
@@ -965,12 +975,10 @@ PlayCruising:
 			}
 		} else {
 			if (IsOnlyRevving(params, automobile, accelerateState, currentGear, lostTraction)) { // here could be used abs
+				justLostGrip = HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame);
 				if (HasNoGrip(automobile, lostTraction)) {
-					if (HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame))
-						automobile->m_fGasPedalAudio *= 0.6f;
 					freqModifier = 0;
-					baseFreq = (15000 * automobile->m_fGasPedalAudio) + 14000;
-					vol = (25 * automobile->m_fGasPedalAudio) + 60;
+					baseFreq = FindRevvingFreqWithoutGrip(automobile, justLostGrip, vol);
 				} else {
 					baseFreq = (8000 * accelerationMultipler) + 16000;
 					vol = (25 * accelerationMultipler) + 60;
