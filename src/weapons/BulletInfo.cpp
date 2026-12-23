@@ -106,6 +106,12 @@ static bool IsPedGone(CEntity* pSource)
 	return pSource && pSource->IsPed() && !((CPed*)pSource)->IsPointerValid();
 }
 
+static bool IsOutsideMap(const CVector& vecPosition)
+{
+	return vecPosition.x < -MAP_BORDER || vecPosition.x > MAP_BORDER ||
+		vecPosition.y < -MAP_BORDER || vecPosition.y > MAP_BORDER;
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -257,8 +263,7 @@ void CBulletInfo::Update(void)
 			PlayerSniperBulletEnd = vecNewPos;
 		}
 		pBullet->m_vecPosition = vecNewPos;
-		if (pBullet->m_vecPosition.x < -MAP_BORDER || pBullet->m_vecPosition.x > MAP_BORDER ||
-			pBullet->m_vecPosition.y < -MAP_BORDER || pBullet->m_vecPosition.y > MAP_BORDER) {
+		if (IsOutsideMap(pBullet->m_vecPosition)) {
 			pBullet->m_bInUse = false;
 #ifdef SQUEEZE_PERFORMANCE
 			bulletInfoInUse--;
