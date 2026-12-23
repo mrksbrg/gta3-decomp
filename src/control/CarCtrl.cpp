@@ -713,6 +713,21 @@ CCarCtrl::RemoveDistantCars()
 	}
 }
 
+static bool
+IsStuckCarRemovable(CVehicle* pVehicle, const CVector& vecPlayerPos)
+{
+	return (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS) &&
+		CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission > 5000 &&
+		!pVehicle->GetIsOnScreen() &&
+		(pVehicle->GetPosition() - vecPlayerPos).Magnitude2D() > 25.0f &&
+		!CCarCtrl::IsThisVehicleInteresting(pVehicle) &&
+		!pVehicle->bIsLocked &&
+		pVehicle->CanBeDeleted() &&
+		!CTrafficLights::ShouldCarStopForLight(pVehicle, true) &&
+		!CTrafficLights::ShouldCarStopForBridge(pVehicle) &&
+		!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition());
+}
+
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 {
@@ -759,16 +774,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 			return;
 		}
 	}
-	if ((pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS && pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS) &&
-		CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission > 5000 &&
-		!pVehicle->GetIsOnScreen() &&
-		(pVehicle->GetPosition() - vecPlayerPos).Magnitude2D() > 25.0f &&
-		!IsThisVehicleInteresting(pVehicle) &&
-		!pVehicle->bIsLocked &&
-		pVehicle->CanBeDeleted() &&
-		!CTrafficLights::ShouldCarStopForLight(pVehicle, true) &&
-		!CTrafficLights::ShouldCarStopForBridge(pVehicle) &&
-		!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition())){
+	if (IsStuckCarRemovable(pVehicle, vecPlayerPos)){
 		CWorld::Remove(pVehicle);
 		delete pVehicle;
 		return;
