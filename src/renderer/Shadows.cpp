@@ -836,6 +836,14 @@ DrawAndMarkStaticShadow(int32 j)
 	CShadows::aStaticShadows[j].m_bRendered = true;
 }
 
+static bool
+CanDrawStaticShadowsTogether(int32 i, int32 j)
+{
+	return CShadows::aStaticShadows[j].m_pPolyBunch != NULL
+	       && CShadows::aStaticShadows[i].m_nType    == CShadows::aStaticShadows[j].m_nType
+	       && CShadows::aStaticShadows[i].m_pTexture == CShadows::aStaticShadows[j].m_pTexture;
+}
+
 void
 CShadows::RenderStaticShadows(void)
 {
@@ -864,9 +872,7 @@ CShadows::RenderStaticShadows(void)
 		// optimization trick, render all shadows with same renderstate and texture
 		for ( int32 j = i; j < MAX_STATICSHADOWS; j++ )
 		{
-			if ( aStaticShadows[j].m_pPolyBunch != NULL
-					&& aStaticShadows[i].m_nType    == aStaticShadows[j].m_nType
-					&& aStaticShadows[i].m_pTexture == aStaticShadows[j].m_pTexture )
+			if ( CanDrawStaticShadowsTogether(i, j) )
 			{
 				DrawAndMarkStaticShadow(j);
 			}
