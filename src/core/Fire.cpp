@@ -292,6 +292,15 @@ RegisterCarOnFire(CEntity *entityOnFire, CEntity *fleeFrom)
 	}
 }
 
+static void
+SetVehicleOnFire(CEntity *entityOnFire, CFire *fire, CEntity *fleeFrom, CVehicle *veh)
+{
+	if (entityOnFire->IsVehicle()) {
+		veh->m_pCarFire = fire;
+		RegisterCarOnFire(entityOnFire, fleeFrom);
+	}
+}
+
 CFire *
 CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
 {
@@ -308,10 +317,7 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 			ReactToFire(ped, entityOnFire, fleeFrom);
 			RegisterPedOnFire(ped, entityOnFire, fleeFrom);
 		} else {
-			if (entityOnFire->IsVehicle()) {
-				veh->m_pCarFire = fire;
-				RegisterCarOnFire(entityOnFire, fleeFrom);
-			}
+			SetVehicleOnFire(entityOnFire, fire, fleeFrom, veh);
 		}
 
 		fire->m_bIsOngoing = true;
