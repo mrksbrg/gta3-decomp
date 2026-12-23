@@ -447,6 +447,22 @@ LookForBoatNearby(CPlayerPed *player)
 	}
 }
 
+static void
+CheckHowLongPlayerStandsStill(CPlayerPed *player)
+{
+	if (player->m_vecMoveSpeed.Magnitude2D() < 0.1f) {
+		if (player->m_nSpeedTimer) {
+			if (CTimer::GetTimeInMilliseconds() > player->m_nSpeedTimer)
+				player->m_bSpeedTimerFlag = true;
+		} else {
+			player->m_nSpeedTimer = CTimer::GetTimeInMilliseconds() + 500;
+		}
+	} else {
+		player->m_nSpeedTimer = 0;
+		player->m_bSpeedTimerFlag = false;
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -636,17 +652,7 @@ CPlayerPed::ProcessControl(void)
 		SetLookTimer(250);
 	}
 
-	if (m_vecMoveSpeed.Magnitude2D() < 0.1f) {
-		if (m_nSpeedTimer) {
-			if (CTimer::GetTimeInMilliseconds() > m_nSpeedTimer)
-				m_bSpeedTimerFlag = true;
-		} else {
-			m_nSpeedTimer = CTimer::GetTimeInMilliseconds() + 500;
-		}
-	} else {
-		m_nSpeedTimer = 0;
-		m_bSpeedTimerFlag = false;
-	}
+	CheckHowLongPlayerStandsStill(this);
 
 #ifdef VC_PED_PORTS
 	if (bDontAllowWeaponChange && FindPlayerPed() == this) {
