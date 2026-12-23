@@ -131,6 +131,19 @@ CCoronas::Update(void)
 			aCoronas[i].Update();
 }
 
+// returns NUMCORONAS if there is none
+int
+CCoronas::FindCorona(uint32 id)
+{
+	int i;
+
+	for(i = 0; i < NUMCORONAS; i++)
+		if(aCoronas[i].id == id)
+			break;
+
+	return i;
+}
+
 void
 CCoronas::RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 alpha,
 	const CVector &coors, float size, float drawDist, RwTexture *tex,
@@ -141,17 +154,13 @@ CCoronas::RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 al
 	if(sq(drawDist) < (TheCamera.GetPosition() - coors).MagnitudeSqr2D())
 		return;
 
-	for(i = 0; i < NUMCORONAS; i++)
-		if(aCoronas[i].id == id)
-			break;
+	i = FindCorona(id);
 
 	if(i == NUMCORONAS){
 		// add a new one
 
 		// find empty slot
-		for(i = 0; i < NUMCORONAS; i++)
-			if(aCoronas[i].id == 0)
-				break;
+		i = FindCorona(0);
 		if(i == NUMCORONAS)
 			return;		// no space
 
@@ -212,9 +221,7 @@ CCoronas::UpdateCoronaCoors(uint32 id, const CVector &coors, float drawDist, flo
 	if(sq(drawDist) < (TheCamera.GetPosition() - coors).MagnitudeSqr2D())
 		return;
 
-	for(i = 0; i < NUMCORONAS; i++)
-		if(aCoronas[i].id == id)
-			break;
+	i = FindCorona(id);
 
 	if(i == NUMCORONAS)
 		return;
