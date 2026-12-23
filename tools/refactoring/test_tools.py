@@ -415,6 +415,54 @@ CFoo::Tick(CPed *ped)
         self.assertIn("	Shrink(this, far);\n", out)
         self.assertIn("	float far;\n", out[out.index("CFoo::Tick"):])
 
+    LOST = """void
+CFoo::Count(CPed *ped)
+{
+	int n = 0;
+	int k = 0;
+
+	if(ped->m_near){
+		Look("k", ped);
+		Look("k", ped);
+		Next(k);
+	}
+
+	n = n + k;
+	Look("n", n);
+}
+"""
+
+    def lost(self, text, lines):
+        function, = cppscan.functions(text)
+        block, = [b for b in find_blocks.blocks(text, function) if (b.first, b.last) == lines]
+        file = find_blocks.File.__new__(find_blocks.File)
+        file.text, compiled = text, []
+
+        def compile(new):  # like the compiler: Next takes a reference, which a const cannot be
+            compiled.append(new)
+            if "int const k" in new:
+                raise RuntimeError("error C2664")
+        file.compile = compile
+        return file.loses_a_change(block), compiled
+
+    def test_lost_change_is_refused(self):
+        lost, compiled = self.lost(self.LOST, (7, 11))
+        self.assertTrue(lost)
+        self.assertIn("(CPed *ped, int const k)", compiled[0])
+        lost, compiled = self.lost(self.LOST.replace("n + k", "n"), (7, 11))  # nobody reads it
+        self.assertFalse(lost)
+        self.assertEqual(compiled, [])
+
+    def test_set_from_itself_is_a_use(self):
+        for after, reference in (("n = n + 1;", "int &n"), ("n = 1;", None)):
+            text = self.LOST.replace("Next(k);", "n++;").replace("n = n + k;", after)
+            function, = cppscan.functions(text)
+            block, = [b for b in find_blocks.blocks(text, function) if (b.first, b.last) == (7, 11)]
+            block.statics = {"Look"}
+            out = find_blocks.extract(text, block, "Step")
+            header = out[:out.index("{")]
+            self.assertEqual("int &n" in header, reference is not None, header)
+
 
 class Series(unittest.TestCase):
     ROW = {"id": "win-001", "file": "src/peds/Ped.cpp", "goal": "function CPed::Wait", "start": "c00f8a95", "result": "open"}
