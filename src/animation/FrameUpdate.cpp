@@ -238,6 +238,16 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 
 #ifdef PED_SKIN
 
+static void
+SetRotation(RpHAnimStdInterpFrame *xform, CQuaternion &rot)
+{
+	rot.Normalise();
+	xform->q.imag.x = rot.x;
+	xform->q.imag.y = rot.y;
+	xform->q.imag.z = rot.z;
+	xform->q.real = rot.w;
+}
+
 void
 FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -278,11 +288,7 @@ FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		rot.Normalise();
-		xform->q.imag.x = rot.x;
-		xform->q.imag.y = rot.y;
-		xform->q.imag.z = rot.z;
-		xform->q.real = rot.w;
+		SetRotation(xform, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -353,11 +359,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		rot.Normalise();
-		xform->q.imag.x = rot.x;
-		xform->q.imag.y = rot.y;
-		xform->q.imag.z = rot.z;
-		xform->q.real = rot.w;
+		SetRotation(xform, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -428,11 +430,7 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		rot.Normalise();
-		xform->q.imag.x = rot.x;
-		xform->q.imag.y = rot.y;
-		xform->q.imag.z = rot.z;
-		xform->q.real = rot.w;
+		SetRotation(xform, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
