@@ -316,6 +316,15 @@ CMenuMultiChoice::SetNewOldTextScale(bool bTextScale, const CVector2D &newScale,
 	m_bSetTitleTextScale = bTitleTextScale;
 }
 
+static void
+RestoreTextScale(bool bSetTextScale, const CVector2D &oldTextScale)
+{
+	if(bSetTextScale){
+		CFont::DrawFonts();
+		CFont::SetScale(oldTextScale.x, oldTextScale.y);
+	}
+}
+
 void
 CMenuMultiChoice::Draw(CRGBA const &optionHighlight ,CRGBA const &titleHighlight, float x, float y)
 {
@@ -342,10 +351,7 @@ CMenuMultiChoice::Draw(CRGBA const &optionHighlight ,CRGBA const &titleHighlight
 				m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 		}
 
-	if(m_bSetTextScale){
-		CFont::DrawFonts();
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
-	}
+	RestoreTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
