@@ -1111,16 +1111,19 @@ AdvanceHornPattern(cAudioManager *audio, CVehicle *veh)
 	return HornPattern[veh->m_nCarHornPattern][44 - veh->m_nCarHornTimer];
 }
 
+static bool8
+IsSirenUsedAsHorn(cAudioManager *audio, cVehicleParams &params)
+{
+	return params.m_pVehicle->m_bSirenOrAlarm && audio->UsesSirenSwitching(params.m_nIndex);
+}
+
 bool8
 cAudioManager::ProcessVehicleHorn(cVehicleParams& params)
 {
 	if (!(params.m_fDistance < SQR(VEHICLE_HORN_MAX_DIST)))
 		return FALSE;
 
-	if (params.m_pVehicle->m_bSirenOrAlarm && UsesSirenSwitching(params.m_nIndex))
-		return TRUE;
-
-	if (params.m_pVehicle->GetModelIndex() == MI_MRWHOOP)
+	if (IsSirenUsedAsHorn(this, params) || params.m_pVehicle->GetModelIndex() == MI_MRWHOOP)
 		return TRUE;
 
 	if (params.m_pVehicle->m_nCarHornTimer > 0) {
