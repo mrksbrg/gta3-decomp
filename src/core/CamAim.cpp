@@ -415,6 +415,25 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 
 static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 
+static void
+ZoomSniperRunabout(float &FOV)
+{
+	// no mouse wheel FOV buffering here like in normal sniper mode
+	if(CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut()){
+		if(CPad::GetPad(0)->SniperZoomOut())
+			FOV *= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+		else
+			FOV /= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+	}
+
+	TheCamera.SetMotionBlur(180, 255, 180, 120, MOTION_BLUR_SNIPER);
+
+	if(FOV > DefaultFOV)
+		FOV = DefaultFOV;
+	if(FOV < 15.0f)
+		FOV = 15.0f;
+}
+
 void
 CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
 {
@@ -533,20 +552,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 		TheCamera.pTargetEntity->GetMatrix().UpdateRW();
 
 		if(Mode == MODE_SNIPER_RUNABOUT){
-			// no mouse wheel FOV buffering here like in normal sniper mode
-			if(CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut()){
-				if(CPad::GetPad(0)->SniperZoomOut())
-					FOV *= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
-				else
-					FOV /= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
-			}
-
-			TheCamera.SetMotionBlur(180, 255, 180, 120, MOTION_BLUR_SNIPER);
-
-			if(FOV > DefaultFOV)
-				FOV = DefaultFOV;
-			if(FOV < 15.0f)
-				FOV = 15.0f;
+			ZoomSniperRunabout(FOV);
 		}
 	}
 
