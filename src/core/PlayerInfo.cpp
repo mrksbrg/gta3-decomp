@@ -78,6 +78,24 @@ IsTaxi(CVehicle *veh)
 	       veh->GetModelIndex() == MI_BORGNINE;
 }
 
+static int
+FindMoneyStep(int diffAbs)
+{
+	int changeBy;
+
+	if (diffAbs > 100000)
+		changeBy = 12345;
+	else if (diffAbs > 10000)
+		changeBy = 1234;
+	else if (diffAbs > 1000)
+		changeBy = 123;
+	else if (diffAbs > 50)
+		changeBy = 42;
+	else
+		changeBy = 1;
+	return changeBy;
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -107,16 +125,7 @@ CPlayerInfo::Process(void)
 		int diffAbs = Abs(diff);
 		int changeBy;
 
-		if (diffAbs > 100000)
-			changeBy = 12345;
-		else if (diffAbs > 10000)
-			changeBy = 1234;
-		else if (diffAbs > 1000)
-			changeBy = 123;
-		else if (diffAbs > 50)
-			changeBy = 42;
-		else
-			changeBy = 1;
+		changeBy = FindMoneyStep(diffAbs);
 
 		if (diff < 0)
 			m_nVisibleMoney -= changeBy;
