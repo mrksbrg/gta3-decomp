@@ -639,6 +639,17 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	}
 }
 
+static void
+FindCamPosAheadOfPlayer(CVector &camPos, CVector &playerSpeed)
+{
+	camPos = FindPlayerCoors();
+	playerSpeed = FindPlayerSpeed();
+	playerSpeed.z = 0.0f;
+	playerSpeed.Normalise();
+	camPos += 30.0f*playerSpeed;
+	camPos += 8.0f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -728,12 +739,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
 	case OBBE_3:
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 30.0f*playerSpeed;
-		camPos += 8.0f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
+		FindCamPosAheadOfPlayer(camPos, playerSpeed);
 
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
