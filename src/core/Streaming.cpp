@@ -725,11 +725,21 @@ CStreaming::FinishLoadingLargeFile(int8 *buf, int32 streamId)
 	return true;
 }
 
-void
-CStreaming::RequestModel(int32 id, int32 flags)
+static void
+StopModelFade(int32 id)
 {
 	CSimpleModelInfo *mi;
 
+	if(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_NOFADE && id < STREAM_OFFSET_TXD){
+		mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(id);
+		if(mi->IsSimple())
+			mi->m_alpha = 255;
+	}
+}
+
+void
+CStreaming::RequestModel(int32 id, int32 flags)
+{
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_INQUEUE){
 		// updgrade to priority
 		if(flags & STREAMFLAGS_PRIORITY && !ms_aInfoForModel[id].IsPriority()){
@@ -744,11 +754,7 @@ CStreaming::RequestModel(int32 id, int32 flags)
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED){
 		// Already loaded, only check changed flags
 
-		if(ms_aInfoForModel[id].m_flags & STREAMFLAGS_NOFADE && id < STREAM_OFFSET_TXD){
-			mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(id);
-			if(mi->IsSimple())
-				mi->m_alpha = 255;
-		}
+		StopModelFade(id);
 
 		// reinsert into list
 		if(ms_aInfoForModel[id].m_next){
