@@ -85,6 +85,17 @@ FallTowardsGround(CPed *ped, CVector &neededPos, CVector &autoZPos)
 	}
 }
 
+static void
+FindGroundOrWaterZ(CVehicle *veh, CVector &autoZPos)
+{
+	if (veh->bIsInWater) {
+		if (veh->m_vehType == VEHICLE_TYPE_BOAT && veh->IsUpsideDown())
+			autoZPos.z += 1.0f;
+	} else {
+		CPedPlacement::FindZCoorForPed(&autoZPos);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -242,12 +253,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 	CVector autoZPos = neededPos;
 
-	if (veh->bIsInWater) {
-		if (veh->m_vehType == VEHICLE_TYPE_BOAT && veh->IsUpsideDown())
-			autoZPos.z += 1.0f;
-	} else {
-		CPedPlacement::FindZCoorForPed(&autoZPos);
-	}
+	FindGroundOrWaterZ(veh, autoZPos);
 
 	if (phase == LINE_UP_TO_CAR_END || phase == LINE_UP_TO_CAR_2) {
 		neededPos.z = GetPosition().z;
