@@ -384,6 +384,20 @@ RenderSkeleton(RpHAnimHierarchy *hier)
 }
 #endif
 
+static void
+DestroyRasters(RwRaster *raster, RwRaster *zRaster)
+{
+	if( raster )
+	{
+		RwRasterDestroy(raster);
+	}
+
+	if( zRaster )
+	{
+		RwRasterDestroy(zRaster);
+	}
+}
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -465,15 +479,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 			}
 			else
 			{
-				if( raster )
-				{
-					RwRasterDestroy(raster);
-				}
-
-				if( zRaster )
-				{
-					RwRasterDestroy(zRaster);
-				}
+				DestroyRasters(raster, zRaster);
 
 				rect->x = origSize.x;
 				rect->y = origSize.y;
