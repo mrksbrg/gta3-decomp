@@ -1226,6 +1226,13 @@ CStreaming::RemoveUnusedModelsInLoadedList(void)
 	// empty
 }
 
+static bool
+IsTxdUsedByModel(int streamId, int32 txdId)
+{
+	return streamId != -1 && streamId < STREAM_OFFSET_TXD &&
+	       CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId;
+}
+
 bool
 CStreaming::IsTxdUsedByRequestedModels(int32 txdId)
 {
@@ -1242,12 +1249,10 @@ CStreaming::IsTxdUsedByRequestedModels(int32 txdId)
 
 	for(i = 0; i < 4; i++){
 		streamId = ms_channel[0].streamIds[i];
-		if(streamId != -1 && streamId < STREAM_OFFSET_TXD &&
-		   CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId)
+		if(IsTxdUsedByModel(streamId, txdId))
 			return true;
 		streamId = ms_channel[1].streamIds[i];
-		if(streamId != -1 && streamId < STREAM_OFFSET_TXD &&
-		   CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId)
+		if(IsTxdUsedByModel(streamId, txdId))
 			return true;
 	}
 
