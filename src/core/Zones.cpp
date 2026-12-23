@@ -225,6 +225,19 @@ CTheZones::InsertZoneIntoZoneHierarchy(CZone *zone)
 	InsertZoneIntoZoneHierRecursive(zone, &ZoneArray[0]);
 }
 
+static int
+CountChildrenInside(CZone *inner, CZone *outer)
+{
+	int n;
+	CZone *child;
+
+	n = 0;
+	for(child = outer->child; child; child = child->next)
+		if(CTheZones::ZoneIsEntirelyContainedWithinOtherZone(child, inner))
+			n++;
+	return n;
+}
+
 bool
 CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
 {
@@ -243,10 +256,7 @@ CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
 
 	// insert inner as child of outer
 	// count number of outer's children contained within inner
-	n = 0;
-	for(child = outer->child; child; child = child->next)
-		if(ZoneIsEntirelyContainedWithinOtherZone(child, inner))
-			n++;
+	n = CountChildrenInside(inner, outer);
 	inner->next = outer->child;
 	inner->parent = outer;
 	outer->child = inner;
