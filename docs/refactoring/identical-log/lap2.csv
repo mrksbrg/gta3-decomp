@@ -1049,3 +1049,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: CPlayerPed::SetRealMoveAnim differs
 2026-12-23,,S,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalCollision.cpp src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CCrane::Update,src/vehicles/CraneUpdate.cpp src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CMessages::InsertNumberInString,src/text/MessageNumbers.cpp src/text/MessageText.cpp src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
