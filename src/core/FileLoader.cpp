@@ -1713,6 +1713,23 @@ CFileLoader::LoadPickup(const char *line)
 	sscanf(line, "%d %f %f %f", &id, &x, &y, &z);
 }
 
+static void
+LoadMapZone(char *line, char *name)
+{
+	int level;
+	float minx;
+	float miny;
+	float minz;
+	int type;
+	float maxx, maxy, maxz;
+	if(sscanf(line, "%s %d %f %f %f %f %f %f %d",
+	          name, &type,
+	          &minx, &miny, &minz,
+	          &maxx, &maxy, &maxz,
+	          &level) == 9)
+		CTheZones::CreateMapZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
+}
+
 void
 CFileLoader::LoadMapZones(const char *filename)
 {
@@ -1743,15 +1760,7 @@ CFileLoader::LoadMapZones(const char *filename)
 		}else switch(section){
 		case ZONE: {
 			char name[24];
-			int type, level;
-			float minx, miny, minz;
-			float maxx, maxy, maxz;
-			if(sscanf(line, "%s %d %f %f %f %f %f %f %d",
-			          name, &type,
-			          &minx, &miny, &minz,
-			          &maxx, &maxy, &maxz,
-			          &level) == 9)
-				CTheZones::CreateMapZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
+			LoadMapZone(line, name);
 			}
 			break;
 		}
