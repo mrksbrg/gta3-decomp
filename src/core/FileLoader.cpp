@@ -1134,6 +1134,14 @@ SetModelInfoFlags(CSimpleModelInfo *mi, uint32 flags)
 #endif
 }
 
+static int
+FindFirstDamagedOfTwo(const float *dist)
+{
+	return dist[0] < dist[1] ?	// Are distances increasing?
+		0 :	// Yes, no damage model
+		1;	// No, 1 is damaged
+}
+
 void
 CFileLoader::LoadObject(const char *line)
 {
@@ -1156,9 +1164,7 @@ CFileLoader::LoadObject(const char *line)
 	case 2:
 		sscanf(line, "%d %s %s %d %f %f %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags);
-		damaged = dist[0] < dist[1] ?	// Are distances increasing?
-			0 :	// Yes, no damage model
-			1;	// No, 1 is damaged
+		damaged = FindFirstDamagedOfTwo(dist);
 		break;
 	case 3:
 		sscanf(line, "%d %s %s %d %f %f %f %d",
@@ -1253,9 +1259,7 @@ CFileLoader::LoadTimeObject(const char *line)
 	case 2:
 		sscanf(line, "%d %s %s %d %f %f %d %d %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags, &timeOn, &timeOff);
-		damaged = dist[0] < dist[1] ?	// Are distances increasing?
-			0 :	// Yes, no damage model
-			1;	// No, 1 is damaged
+		damaged = FindFirstDamagedOfTwo(dist);
 		break;
 	case 3:
 		sscanf(line, "%d %s %s %d %f %f %f %d %d %d",
