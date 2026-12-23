@@ -557,6 +557,14 @@ UpdateTimeBlocked(CVehicle *pVehicle)
 		pVehicle->m_nTimeBlocked = 0;
 }
 
+static void
+StopAndLeaveCar(CVehicle* pVehicle)
+{
+	CCarAI::TellOccupantsToLeaveCar(pVehicle);
+	pVehicle->AutoPilot.m_nCruiseSpeed = 0;
+	pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+}
+
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	*pSwerve = 0.0f;
@@ -571,17 +579,13 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
 		if (HasPoliceCarStoppedTarget(pVehicle, targetSpeedX, targetSpeedY)){
-			CCarAI::TellOccupantsToLeaveCar(pVehicle);
-			pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-			pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+			StopAndLeaveCar(pVehicle);
 		}
 	}else{
 		UpdateTimeBlocked(pVehicle);
 		if (IsPlayerUnableToDriveAway(pVehicle)){
 			if (pVehicle->bIsLawEnforcer && distanceToTargetSqr < SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
-				CCarAI::TellOccupantsToLeaveCar(pVehicle);
-				pVehicle->AutoPilot.m_nCruiseSpeed = 0;
-				pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+				StopAndLeaveCar(pVehicle);
 			}
 		}
 	}
