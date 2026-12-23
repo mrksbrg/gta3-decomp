@@ -454,11 +454,17 @@ FindSplashDropMult(void)
 	return numDropMult;
 }
 
+static bool
+IsRainOnScreen(bool noRain)
+{
+	return !noRain && CWeather::Rain > 0.0f && ScreenDroplets::ms_enabled;
+}
+
 void
 ScreenDroplets::SprayDrops(void)
 {
 	bool noRain = CCullZones::PlayerNoRain() || CCullZones::CamNoRain();
-	if(!noRain && CWeather::Rain > 0.0f && ms_enabled){
+	if(IsRainOnScreen(noRain)){
 		// 180 when looking stright up, 0 when looking up or down
 		float angle = 180.0f - ms_camUpAngle;
 		angle = Max(angle, 40.0f);	// want at least some rain
