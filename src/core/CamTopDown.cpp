@@ -74,8 +74,7 @@ CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, floa
 	TestTarget = TestSource;
 	TestTarget.z = Target.z;
 	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
-		if(Source.z < colPoint.point.z+3.0f)
-			HeightTarget = colPoint.point.z+3.0f - Source.z;
+		RaiseAboveObstacle(Source, colPoint, HeightTarget);
 	}else{
 		TestSource = Source;
 		TestTarget = TestSource;
