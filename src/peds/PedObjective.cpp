@@ -376,6 +376,17 @@ FindFreePassengerDoor(CPed *ped, bool &foundSeat)
 	}
 }
 
+static void
+FindDirectionToTarget(CPed *ped, const CVector &ourHead, CVector &target)
+{
+	if (ped->m_pedInObjective->IsPed())
+		ped->m_pedInObjective->m_pedIK.GetComponentPosition(target, PED_MID);
+	else
+		target = ped->m_pedInObjective->GetPosition();
+
+	target -= ourHead;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -749,12 +760,7 @@ CPed::ProcessObjective(void)
 					} else {
 						CVector target;
 						CVector ourHead = GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
-						if (m_pedInObjective->IsPed())
-							m_pedInObjective->m_pedIK.GetComponentPosition(target, PED_MID);
-						else
-							target = m_pedInObjective->GetPosition();
-
-						target -= ourHead;
+						FindDirectionToTarget(this, ourHead, target);
 						target *= wepInfo->m_fRange / target.Magnitude();
 						target += ourHead;
 
