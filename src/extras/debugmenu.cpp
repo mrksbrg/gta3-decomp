@@ -979,6 +979,15 @@ processInput(void)
 	}
 }
 
+static void
+ClampMousePosition(void)
+{
+	if(mouseX < 0.0f) mouseX = 0.0f;
+	if(mouseY < 0.0f) mouseY = 0.0f;
+	if(mouseX >= screenWidth) mouseX = screenWidth;
+	if(mouseY >= screenHeight) mouseY = screenHeight;
+}
+
 void
 updateMouse(void)
 {
@@ -992,10 +1001,7 @@ updateMouse(void)
 	mouseX += pad->NewMouseControllerState.x*dirX;
 	mouseY += pad->NewMouseControllerState.y*dirY;
 
-	if(mouseX < 0.0f) mouseX = 0.0f;
-	if(mouseY < 0.0f) mouseY = 0.0f;
-	if(mouseX >= screenWidth) mouseX = screenWidth;
-	if(mouseY >= screenHeight) mouseY = screenHeight;
+	ClampMousePosition();
 
 	button1justdown = pad->NewMouseControllerState.LMB && !pad->OldMouseControllerState.LMB;
 	button2justdown = pad->NewMouseControllerState.MMB && !pad->OldMouseControllerState.MMB;
