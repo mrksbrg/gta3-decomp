@@ -320,6 +320,15 @@ GiveFreebie(CVehicle *veh, CPed *driver)
 		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
 }
 
+static void
+PushDownBy(CVehicle *vehicle, CPed *ped)
+{
+	vehicle->ApplyTurnForce(0.0f, 0.0f, -0.2f*ped->m_fMass,
+		ped->GetPosition().x - vehicle->GetPosition().x,
+		ped->GetPosition().y - vehicle->GetPosition().y,
+		0.0f);
+}
+
 void
 CVehicle::SetDriver(CPed *driver)
 {
@@ -331,10 +340,7 @@ CVehicle::SetDriver(CPed *driver)
 		bFreebies = false;
 	}
 
-	ApplyTurnForce(0.0f, 0.0f, -0.2f*driver->m_fMass,
-		driver->GetPosition().x - GetPosition().x,
-		driver->GetPosition().y - GetPosition().y,
-		0.0f);
+	PushDownBy(this, driver);
 }
 
 bool
@@ -342,10 +348,7 @@ CVehicle::AddPassenger(CPed *passenger)
 {
 	int i;
 
-	ApplyTurnForce(0.0f, 0.0f, -0.2f*passenger->m_fMass,
-		passenger->GetPosition().x - GetPosition().x,
-		passenger->GetPosition().y - GetPosition().y,
-		0.0f);
+	PushDownBy(this, passenger);
 
 	for(i = 0; i < m_nNumMaxPassengers; i++)
 		if(pPassengers[i] == nil){
@@ -368,10 +371,7 @@ CVehicle::AddPassenger(CPed *passenger, uint8 n)
 	if(bIsBus)
 		return AddPassenger(passenger);
 
-	ApplyTurnForce(0.0f, 0.0f, -0.2f*passenger->m_fMass,
-		passenger->GetPosition().x - GetPosition().x,
-		passenger->GetPosition().y - GetPosition().y,
-		0.0f);
+	PushDownBy(this, passenger);
 
 	if(IsSeatFree(this, n)){
 		pPassengers[n] = passenger;
