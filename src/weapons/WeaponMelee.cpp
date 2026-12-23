@@ -44,6 +44,12 @@ IsKnockedDown(float victimPedHealth, bool isBat, CPed *victimPed)
 		&& (victimPed->m_fHealth < 20.0f && victimPedHealth > 20.0f || isBat && !victimPed->IsPlayer());
 }
 
+static bool
+IsSecondBatSwing(bool isBat, bool anim2Playing)
+{
+	return isBat && anim2Playing;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -120,7 +126,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 							if ( !victimPed->DyingOrDead() )
 							{
-								if ( shooterPed->IsPlayer() && isBat && anim2Playing )
+								if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
 									victimPed->InflictDamage(shooterPed, m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
 								else if ( shooterPed->IsPlayer() && ((CPlayerPed*)shooterPed)->m_bAdrenalineActive )
 									victimPed->InflictDamage(shooterPed, m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
