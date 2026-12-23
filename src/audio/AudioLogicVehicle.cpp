@@ -1792,6 +1792,15 @@ SetReeferEngineFreq(cAudioManager *audio, cVehicleParams &params, CBoat *boat)
 	return Vol;
 }
 
+static void
+SetBoatAccelSample(CBoat *boat, cAudioManager *audio)
+{
+	if (!boat->m_bIsAnchored)
+		audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+	audio->m_sQueueSample.m_nCounter = 40;
+	audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
+}
+
 static uint8
 SetOtherBoatEngineSample(cAudioManager *audio, CBoat *boat)
 {
@@ -1802,10 +1811,7 @@ SetOtherBoatEngineSample(cAudioManager *audio, CBoat *boat)
 	if (gasPedal > 0.0f) {
 		Vol = (BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
 		audio->m_sQueueSample.m_nFrequency = (4000 * gasPedal) + 8000;
-		if (!boat->m_bIsAnchored)
-			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
-		audio->m_sQueueSample.m_nCounter = 40;
-		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
+		SetBoatAccelSample(boat, audio);
 	} else {
 		audio->m_sQueueSample.m_nFrequency = 11025;
 		Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME;
