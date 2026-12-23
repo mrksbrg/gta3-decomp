@@ -168,6 +168,15 @@ CRenderer::ScanSectorPoly(RwV2d *poly, int32 numVertices, void (*scanfunc)(CPtrL
 	}
 }
 
+static void
+RequestModelIfVisible(CEntity *ent)
+{
+	ent->m_scanCode = CWorld::GetCurrentScanCode();
+	if(CRenderer::IsEntityCullZoneVisible(ent))
+	if(CRenderer::ShouldModelBeStreamed(ent))
+		CStreaming::RequestModel(ent->GetModelIndex(), 0);
+}
+
 void
 CRenderer::ScanSectorList_RequestModels(CPtrList *lists)
 {
@@ -182,10 +191,7 @@ CRenderer::ScanSectorList_RequestModels(CPtrList *lists)
 			ent = (CEntity*)node->item;
 			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
 				continue;	// already seen
-			ent->m_scanCode = CWorld::GetCurrentScanCode();
-			if(IsEntityCullZoneVisible(ent))
-			if(ShouldModelBeStreamed(ent))
-				CStreaming::RequestModel(ent->GetModelIndex(), 0);
+			RequestModelIfVisible(ent);
 		}
 	}
 }
