@@ -251,6 +251,26 @@ DoRWRenderHorizon(void)
 	CClouds::RenderHorizon();
 }
 
+static void
+FindFadeColor(int fadeValue, float brightness, CRGBA &fadeColor)
+{
+	float fade = fadeValue + 256 - brightness;
+	if(fade == 0){
+		fadeColor.r = 0;
+		fadeColor.g = 0;
+		fadeColor.b = 0;
+		fadeColor.a = 0;
+	}else{
+		fadeColor.r = fadeValue * CDraw::FadeRed / fade;
+		fadeColor.g = fadeValue * CDraw::FadeGreen / fade;
+		fadeColor.b = fadeValue * CDraw::FadeBlue / fade;
+		int alpha = 255 - brightness*(256 - fadeValue)/256;
+		if(alpha < 0)
+			alpha = 0;
+		fadeColor.a = alpha;
+	}
+}
+
 void
 DoFade(void)
 {
@@ -303,21 +323,7 @@ DoFade(void)
 		if(TheCamera.m_FadeTargetIsSplashScreen)
 			fadeValue = 0;
 
-		float fade = fadeValue + 256 - brightness;
-		if(fade == 0){
-			fadeColor.r = 0;
-			fadeColor.g = 0;
-			fadeColor.b = 0;
-			fadeColor.a = 0;
-		}else{
-			fadeColor.r = fadeValue * CDraw::FadeRed / fade;
-			fadeColor.g = fadeValue * CDraw::FadeGreen / fade;
-			fadeColor.b = fadeValue * CDraw::FadeBlue / fade;
-			int alpha = 255 - brightness*(256 - fadeValue)/256;
-			if(alpha < 0)
-				alpha = 0;
-			fadeColor.a = alpha;
-		}
+		FindFadeColor(fadeValue, brightness, fadeColor);
 
 		if(TheCamera.m_WideScreenOn
 #ifdef CUTSCENE_BORDERS_SWITCH
