@@ -216,6 +216,17 @@ PlayAnimation(RpClump *clump, AssocGroupId animGroup, AnimationId anim)
 	animAssoc->SetRun();
 }
 
+static void
+RemoveTarget()
+{
+	if (CAnimViewer::pTarget) {
+		CWorld::Remove(CAnimViewer::pTarget);
+		if (CAnimViewer::pTarget)
+			delete CAnimViewer::pTarget;
+	}
+	CAnimViewer::pTarget = nil;
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -234,12 +245,7 @@ CAnimViewer::Update(void)
 			animGroup = ASSOCGRP_STD;
 
 		if (reloadIFP) {
-			if (pTarget) {
-				CWorld::Remove(pTarget);
-				if (pTarget)
-					delete pTarget;
-			}
-			pTarget = nil;
+			RemoveTarget();
 			
 			// These calls were inside of LoadIFP function.
 			CAnimManager::Shutdown();
@@ -392,12 +398,7 @@ CAnimViewer::Update(void)
 
 	if (nextModelId != modelId) {
 		modelId = nextModelId;
-		if (pTarget) {
-			CWorld::Remove(pTarget);
-			if (pTarget)
-				delete pTarget;
-		}
-		pTarget = nil;
+		RemoveTarget();
 		return;
 	}
 
