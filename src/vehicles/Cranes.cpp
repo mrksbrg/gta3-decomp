@@ -755,6 +755,16 @@ void CCranes::Save(uint8* buf, uint32* size)
 	VALIDATESAVEBUF(*size);
 }
 
+static void
+CreateCraneAudio()
+{
+	for (int i = 0; i < NUM_CRANES; i++) {
+		CCranes::aCranes[i].m_nAudioEntity = DMAudio.CreateEntity(AUDIOTYPE_CRANE, &CCranes::aCranes[i]);
+		if (CCranes::aCranes[i].m_nAudioEntity != 0)
+			DMAudio.SetEntityStatus(CCranes::aCranes[i].m_nAudioEntity, TRUE);
+	}
+}
+
 void CCranes::Load(uint8* buf, uint32 size)
 {
 	INITSAVEBUF
@@ -811,11 +821,7 @@ void CCranes::Load(uint8* buf, uint32 size)
 			pCrane->m_pVehiclePickedUp = CPools::GetVehiclePool()->GetSlot((uintptr)pCrane->m_pVehiclePickedUp - 1);
 #endif
 	}
-	for (int i = 0; i < NUM_CRANES; i++) {
-		aCranes[i].m_nAudioEntity = DMAudio.CreateEntity(AUDIOTYPE_CRANE, &aCranes[i]);
-		if (aCranes[i].m_nAudioEntity != 0)
-			DMAudio.SetEntityStatus(aCranes[i].m_nAudioEntity, TRUE);
-	}
+	CreateCraneAudio();
 
 	VALIDATESAVEBUF(size);
 }
