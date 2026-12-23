@@ -5039,6 +5039,16 @@ CPed::FindBestCoordsFromNodes(CVector unused, CVector *bestCoords)
 	return false;
 }
 
+static bool
+CanBeUsedAsCover(CVehicle *veh)
+{
+	return veh->m_vecMoveSpeed.Magnitude() <= 0.02f
+	       && !veh->bIsBus
+	       && !veh->bIsVan
+	       && !veh->bIsBig
+	       && veh->m_numPedsUseItAsCover < 3;
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -5081,11 +5091,7 @@ CPed::DuckAndCover(void)
 
 		for (int i = 0; i < lastVehicle; i++) {
 			CVehicle *veh = (CVehicle*) vehicles[i];
-			if (veh->m_vecMoveSpeed.Magnitude() <= 0.02f
-				&& !veh->bIsBus
-				&& !veh->bIsVan
-				&& !veh->bIsBig
-				&& veh->m_numPedsUseItAsCover < 3) {
+			if (CanBeUsedAsCover(veh)) {
 				float dist = (GetPosition() - veh->GetPosition()).MagnitudeSqr();
 				if (dist < maxDist) {
 					maxDist = dist;
