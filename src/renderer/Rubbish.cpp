@@ -71,6 +71,41 @@ DrawBufferedSheets(void)
 	}
 }
 
+static void
+AddSheetToBuffer(COneSheet *sheet, const CVector &pos, uint32 alpha)
+{
+	float vx = Sin(sheet->m_angle) * 0.4f;
+	float vy = Cos(sheet->m_angle) * 0.4f;
+
+	int v = TempBufferVerticesStored;
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+0], pos.x + vx, pos.y + vy, pos.z);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+0], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+1], pos.x - vy, pos.y + vx, pos.z);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+1], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+2], pos.x + vy, pos.y - vx, pos.z);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+2], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&TempBufferRenderVertices[v+3], pos.x - vx, pos.y - vy, pos.z);
+	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+3], 255, 255, 255, alpha);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+0], 0.0f);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+0], 0.0f);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+1], 1.0f);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+1], 0.0f);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+2], 0.0f);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+2], 1.0f);
+	RwIm3DVertexSetU(&TempBufferRenderVertices[v+3], 1.0f);
+	RwIm3DVertexSetV(&TempBufferRenderVertices[v+3], 1.0f);
+
+	int i = TempBufferIndicesStored;
+	TempBufferRenderIndexList[i+0] = RubbishIndexList[0] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+1] = RubbishIndexList[1] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+2] = RubbishIndexList[2] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+3] = RubbishIndexList[3] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+4] = RubbishIndexList[4] + TempBufferVerticesStored;
+	TempBufferRenderIndexList[i+5] = RubbishIndexList[5] + TempBufferVerticesStored;
+	TempBufferVerticesStored += 4;
+	TempBufferIndicesStored += 6;
+}
+
 void
 CRubbish::Render(void)
 {
@@ -113,36 +148,7 @@ CRubbish::Render(void)
 					alpha -= alpha*(camDist-RUBBISH_FADE_DIST)/(RUBBISH_MAX_DIST-RUBBISH_FADE_DIST);
 				alpha = (RubbishVisibility*alpha)/256;
 
-				float vx = Sin(sheet->m_angle) * 0.4f;
-				float vy = Cos(sheet->m_angle) * 0.4f;
-
-				int v = TempBufferVerticesStored;
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[v+0], pos.x + vx, pos.y + vy, pos.z);
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+0], 255, 255, 255, alpha);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[v+1], pos.x - vy, pos.y + vx, pos.z);
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+1], 255, 255, 255, alpha);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[v+2], pos.x + vy, pos.y - vx, pos.z);
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+2], 255, 255, 255, alpha);
-				RwIm3DVertexSetPos(&TempBufferRenderVertices[v+3], pos.x - vx, pos.y - vy, pos.z);
-				RwIm3DVertexSetRGBA(&TempBufferRenderVertices[v+3], 255, 255, 255, alpha);
-				RwIm3DVertexSetU(&TempBufferRenderVertices[v+0], 0.0f);
-				RwIm3DVertexSetV(&TempBufferRenderVertices[v+0], 0.0f);
-				RwIm3DVertexSetU(&TempBufferRenderVertices[v+1], 1.0f);
-				RwIm3DVertexSetV(&TempBufferRenderVertices[v+1], 0.0f);
-				RwIm3DVertexSetU(&TempBufferRenderVertices[v+2], 0.0f);
-				RwIm3DVertexSetV(&TempBufferRenderVertices[v+2], 1.0f);
-				RwIm3DVertexSetU(&TempBufferRenderVertices[v+3], 1.0f);
-				RwIm3DVertexSetV(&TempBufferRenderVertices[v+3], 1.0f);
-
-				int i = TempBufferIndicesStored;
-				TempBufferRenderIndexList[i+0] = RubbishIndexList[0] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+1] = RubbishIndexList[1] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+2] = RubbishIndexList[2] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+3] = RubbishIndexList[3] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+4] = RubbishIndexList[4] + TempBufferVerticesStored;
-				TempBufferRenderIndexList[i+5] = RubbishIndexList[5] + TempBufferVerticesStored;
-				TempBufferVerticesStored += 4;
-				TempBufferIndicesStored += 6;
+				AddSheetToBuffer(sheet, pos, alpha);
 			}
 		}
 
