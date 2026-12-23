@@ -206,6 +206,13 @@ RememberSniperBullet(eWeaponType weaponType, const CVector &vecStart, const CVec
 	}
 }
 
+static void
+ForgetPedThatIsGone(CEntity *&pSource)
+{
+	if (IsPedGone(pSource))
+		pSource = nil;
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -216,8 +223,7 @@ void CBulletInfo::Update(void)
 	bPlayerSniperBullet = false;
 	for (int i = 0; i < NUM_BULLETS; i++) {
 		CBulletInfo* pBullet = &gaBulletInfo[i];
-		if (IsPedGone(pBullet->m_pSource))
-			pBullet->m_pSource = nil;
+		ForgetPedThatIsGone(pBullet->m_pSource);
 		if (!pBullet->m_bInUse)
 			continue;
 		if (CTimer::GetTimeInMilliseconds() > pBullet->m_fTimer) {
