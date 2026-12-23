@@ -374,6 +374,12 @@ IsGroundTooFar(float groundZ, const CVector &finalPosition)
 	return groundZ == INFINITE_Z || ABS(groundZ - finalPosition.z) > 7.0f;
 }
 
+static bool
+IsCopChasingPlayer(int carClass, CWanted *pWanted)
+{
+	return carClass == CCarCtrl::COPS && pWanted->GetWantedLevel() >= 1;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -408,7 +414,7 @@ CCarCtrl::GenerateOneRandomCar()
 	SpawnArea area = ChooseSpawnArea(pPlayerVehicle);
 	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, area.frontX, area.frontY,
 		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
-		&positionBetweenNodes, carClass == COPS && pWanted->GetWantedLevel() >= 1))
+		&positionBetweenNodes, IsCopChasingPlayer(carClass, pWanted)))
 		return;
 	int16 colliding;
 	CWorld::FindObjectsKindaColliding(spawnPosition, 10.0f, true, &colliding, 2, nil, false, true, true, false, false);
