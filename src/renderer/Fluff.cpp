@@ -458,25 +458,31 @@ PickEntertainmentMessage(const char *previousMessage, const char *&message)
 }
 
 static void
+PickRandomAirportDoorsMessage(const char *&message)
+{
+	switch (CGeneral::GetRandomNumber() % 4)
+	{
+	case 0:
+		message = "WELCOME TO LIBERTY CITY . . .   ";
+		break;
+	case 1:
+		message = "PLEASE HAVE YOUR PASSPORT READY . . .   ";
+		break;
+	case 2:
+		message = "PLACE KEYS, FIREARMS, CHANGE AND OTHER METAL OBJECTS ON THE TRAY PLEASE . . .  ";
+		break;
+	case 3:
+		message = FindTimeMessage();
+		break;
+	}
+}
+
+static void
 PickAirportDoorsMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
 	{
-		switch (CGeneral::GetRandomNumber() % 4)
-		{
-		case 0:
-			message = "WELCOME TO LIBERTY CITY . . .   ";
-			break;
-		case 1:
-			message = "PLEASE HAVE YOUR PASSPORT READY . . .   ";
-			break;
-		case 2:
-			message = "PLACE KEYS, FIREARMS, CHANGE AND OTHER METAL OBJECTS ON THE TRAY PLEASE . . .  ";
-			break;
-		case 3:
-			message = FindTimeMessage();
-			break;
-		}
+		PickRandomAirportDoorsMessage(message);
 	}
 }
 
