@@ -42,6 +42,17 @@ HurtBodyCast(CAutomobile *car, float speed)
 }
 
 static void
+MoveBodyCast(CAutomobile *car, CPhysical *phys, float speed)
+{
+	if(phys->GetIsStatic()){
+		phys->SetIsStatic(false);
+		phys->m_nStaticFrames = 0;
+		phys->ApplyMoveForce(car->m_vecMoveSpeed / Sqrt(speed));
+		phys->AddToMovingList();
+	}
+}
+
+static void
 HitBodyCast(CAutomobile *car, CPhysical *phys)
 {
 	// damage body cast
@@ -49,12 +60,7 @@ HitBodyCast(CAutomobile *car, CPhysical *phys)
 	HurtBodyCast(car, speed);
 
 	// move body cast
-	if(phys->GetIsStatic()){
-		phys->SetIsStatic(false);
-		phys->m_nStaticFrames = 0;
-		phys->ApplyMoveForce(car->m_vecMoveSpeed / Sqrt(speed));
-		phys->AddToMovingList();
-	}
+	MoveBodyCast(car, phys, speed);
 }
 
 static bool
