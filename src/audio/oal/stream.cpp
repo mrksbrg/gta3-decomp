@@ -1611,6 +1611,12 @@ void CStream::Stop()
 	SetPlay(false);
 }
 
+static bool
+HasLoopRunOut(int32 loopCount, bool active, ALint numBuffers)
+{
+	return loopCount != 1 && active && numBuffers == 0;
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -1661,7 +1667,7 @@ void CStream::Update()
 		// which means: totalBuffers[0] - buffersProcessed[0] = pending buffers
 		
 		// We should wait queue to be cleared to loop track, because position calculation relies on queue.
-		if (m_nLoopCount != 1 && m_bActive && totalBuffers[0] == 0)
+		if (HasLoopRunOut(m_nLoopCount, m_bActive, totalBuffers[0]))
 		{
 #ifdef MULTITHREADED_AUDIO
 			std::lock_guard<std::mutex> lock(m_mutex);
