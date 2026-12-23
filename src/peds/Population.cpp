@@ -153,6 +153,24 @@ CPopulation::LoadPedGroups()
 	CFileMgr::CloseFile(fd);
 }
 
+static void
+CountAndAddPeds()
+{
+	CPopulation::ms_nTotalCivPeds = CPopulation::ms_nNumCivFemale + CPopulation::ms_nNumCivMale;
+	CPopulation::ms_nTotalGangPeds = CPopulation::ms_nNumGang9 + CPopulation::ms_nNumGang8 + CPopulation::ms_nNumGang7
+		+ CPopulation::ms_nNumGang6 + CPopulation::ms_nNumGang5 + CPopulation::ms_nNumGang4 + CPopulation::ms_nNumGang3
+		+ CPopulation::ms_nNumGang2 + CPopulation::ms_nNumGang1;
+	CPopulation::ms_nTotalPeds = CPopulation::ms_nNumDummy + CPopulation::ms_nNumEmergency + CPopulation::ms_nNumCop
+		+ CPopulation::ms_nTotalGangPeds + CPopulation::ms_nNumCivFemale + CPopulation::ms_nNumCivMale;
+	if (!CCutsceneMgr::IsRunning()) {
+		float pcdm = CPopulation::PedCreationDistMultiplier();
+		CPopulation::AddToPopulation(pcdm * (MIN_CREATION_DIST * TheCamera.GenerationDistMultiplier),
+			pcdm * ((MIN_CREATION_DIST + CREATION_RANGE) * TheCamera.GenerationDistMultiplier),
+			pcdm * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT - CREATION_RANGE,
+			pcdm * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT);
+	}
+}
+
 void
 CPopulation::Update()
 {
@@ -163,19 +181,7 @@ CPopulation::Update()
 			if (--m_CountDownToPedsAtStart == 0)
 				GeneratePedsAtStartOfGame();
 		} else {
-			ms_nTotalCivPeds = ms_nNumCivFemale + ms_nNumCivMale;
-			ms_nTotalGangPeds = ms_nNumGang9 + ms_nNumGang8 + ms_nNumGang7
-				+ ms_nNumGang6 + ms_nNumGang5 + ms_nNumGang4 + ms_nNumGang3
-				+ ms_nNumGang2 + ms_nNumGang1;
-			ms_nTotalPeds = ms_nNumDummy + ms_nNumEmergency + ms_nNumCop
-				+ ms_nTotalGangPeds + ms_nNumCivFemale + ms_nNumCivMale;
-			if (!CCutsceneMgr::IsRunning()) {
-				float pcdm = PedCreationDistMultiplier();
-				AddToPopulation(pcdm * (MIN_CREATION_DIST * TheCamera.GenerationDistMultiplier),
-					pcdm * ((MIN_CREATION_DIST + CREATION_RANGE) * TheCamera.GenerationDistMultiplier),
-					pcdm * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT - CREATION_RANGE,
-					pcdm * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT);
-			}
+			CountAndAddPeds();
 		}
 	}
 }

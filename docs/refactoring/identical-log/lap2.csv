@@ -1021,3 +1021,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,cMusicManager::Service,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cMusicManager::PlayFrontEndTrack,src/audio/MusicTracks.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::DuckAndCover,src/peds/PedCover.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPopulation::Update,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
