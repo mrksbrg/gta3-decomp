@@ -428,6 +428,18 @@ SetSourceForDirectView(CCam *cam, float RotDistance, const CVector &TargetCoors,
 	}
 }
 
+static void
+SetOffsetsInTheOpen(float &AngleToGoToSpeed, float &CenterDist, float &LateralDist)
+{
+	LateralDist = 0.8f;
+	CenterDist = 1.35f;
+	if(TheCamera.PedZoomIndicator == CAM_ZOOM_1 || TheCamera.PedZoomIndicator == CAM_ZOOM_TOPDOWN){
+		LateralDist = 1.25f;
+		CenterDist = 1.6f;
+	}
+	AngleToGoToSpeed = 0.43254671f;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -467,13 +479,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		BetaOffsetGoingBehind = 0.9f;
 		AngleToGoToSpeed = 0.88254666f;
 	}else{
-		LateralDist = 0.8f;
-		CenterDist = 1.35f;
-		if(TheCamera.PedZoomIndicator == CAM_ZOOM_1 || TheCamera.PedZoomIndicator == CAM_ZOOM_TOPDOWN){
-			LateralDist = 1.25f;
-			CenterDist = 1.6f;
-		}
-		AngleToGoToSpeed = 0.43254671f;
+		SetOffsetsInTheOpen(AngleToGoToSpeed, CenterDist, LateralDist);
 	}
 
 	FOV = DefaultFOV;
