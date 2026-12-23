@@ -1527,6 +1527,13 @@ HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 	return lostTraction;
 }
 
+static bool
+HasJustLostGrip(CAutomobile *automobile, bool8 lostTraction, bool8 bLostTractionLastFrame, bool8 bHandbrakeOnLastFrame)
+{
+	return automobile->m_nWheelsOnGround == 0 && automobile->m_nDriveWheelsOnGround > 0 ||
+	       (automobile->bIsHandbrakeOn && !bHandbrakeOnLastFrame || lostTraction && !bLostTractionLastFrame) && automobile->m_nWheelsOnGround > 0;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -1625,8 +1632,7 @@ PlayCruising:
 		} else {
 			if (IsOnlyRevving(params, automobile, accelerateState, currentGear, lostTraction)) { // here could be used abs
 				if (HasNoGrip(automobile, lostTraction)) {
-					if (automobile->m_nWheelsOnGround == 0 && automobile->m_nDriveWheelsOnGround > 0 ||
-						(automobile->bIsHandbrakeOn && !bHandbrakeOnLastFrame || lostTraction && !bLostTractionLastFrame) && automobile->m_nWheelsOnGround > 0)
+					if (HasJustLostGrip(automobile, lostTraction, bLostTractionLastFrame, bHandbrakeOnLastFrame))
 						automobile->m_fGasPedalAudio *= 0.6f;
 					freqModifier = 0;
 					baseFreq = (15000 * automobile->m_fGasPedalAudio) + 14000;
