@@ -204,6 +204,13 @@ PlaceOnTrackAndMoveDoors(CTrain *train, float *engineTrackSpeed, const CVector &
 }
 
 static void
+RequestModelOnSameLevel(CTrain *train)
+{
+	if(FindPlayerCoors().z * train->GetPosition().z >= 0.0f)
+		CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
+}
+
+static void
 RequestOrRemoveModel(CTrain *train)
 {
 	if(train->m_isFarAway){
@@ -212,8 +219,7 @@ RequestOrRemoveModel(CTrain *train)
 	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
 		SetModelAgain(train);
 	}else{
-		if(FindPlayerCoors().z * train->GetPosition().z >= 0.0f)
-			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
+		RequestModelOnSameLevel(train);
 	}
 }
 
