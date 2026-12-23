@@ -655,6 +655,13 @@ CheckIfSomeoneEnters(CVehicle *veh, uint8 doorFlag, bool &someoneEntersFromOurEx
 		someoneEntersFromOurExitDoor = true;
 }
 
+static void
+CheckIfSomeoneExits(CVehicle *veh, uint8 doorFlag, bool &someoneExitsFromOurExitDoor)
+{
+	if (veh->m_nGettingOutFlags & doorFlag)
+		someoneExitsFromOurExitDoor = true;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -676,23 +683,19 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 	switch (optedDoorNode) {
 		case CAR_DOOR_RF:
 			CheckIfSomeoneEnters(veh, CAR_DOOR_FLAG_RF, someoneEntersFromOurExitDoor);
-			if (veh->m_nGettingOutFlags & CAR_DOOR_FLAG_RF)
-				someoneExitsFromOurExitDoor = true;
+			CheckIfSomeoneExits(veh, CAR_DOOR_FLAG_RF, someoneExitsFromOurExitDoor);
 			break;
 		case CAR_DOOR_RR:
 			CheckIfSomeoneEnters(veh, CAR_DOOR_FLAG_RR, someoneEntersFromOurExitDoor);
-			if (veh->m_nGettingOutFlags & CAR_DOOR_FLAG_RR)
-				someoneExitsFromOurExitDoor = true;
+			CheckIfSomeoneExits(veh, CAR_DOOR_FLAG_RR, someoneExitsFromOurExitDoor);
 			break;
 		case CAR_DOOR_LF:
 			CheckIfSomeoneEnters(veh, CAR_DOOR_FLAG_LF, someoneEntersFromOurExitDoor);
-			if (veh->m_nGettingOutFlags & CAR_DOOR_FLAG_LF)
-				someoneExitsFromOurExitDoor = true;
+			CheckIfSomeoneExits(veh, CAR_DOOR_FLAG_LF, someoneExitsFromOurExitDoor);
 			break;
 		case CAR_DOOR_LR:
 			CheckIfSomeoneEnters(veh, CAR_DOOR_FLAG_LR, someoneEntersFromOurExitDoor);
-			if (veh->m_nGettingOutFlags & CAR_DOOR_FLAG_LR)
-				someoneExitsFromOurExitDoor = true;
+			CheckIfSomeoneExits(veh, CAR_DOOR_FLAG_LR, someoneExitsFromOurExitDoor);
 			break;
 		default:
 			break;
