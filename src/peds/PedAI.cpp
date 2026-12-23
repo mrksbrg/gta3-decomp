@@ -951,12 +951,18 @@ CPed::ClearDuck(void)
 	}
 }
 
+static bool
+IsKillingSomeone(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
 void
 CPed::InformMyGangOfAttack(CEntity *attacker)
 {
 	CPed *attackerPed;
 
-	if (m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS)
+	if (IsKillingSomeone(this))
 		return;
 
 	if (attacker->IsPed()) {
