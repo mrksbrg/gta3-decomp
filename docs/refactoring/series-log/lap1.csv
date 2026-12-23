@@ -132,3 +132,4 @@ lap1-130,src/core/Fire.cpp,function BurnPed,2026-12-23 18:33,4a09dbf21e,6.53,2,2
 lap1-131,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:33,6c06949c3a,6.63,0,2026-12-23 18:34,beea1dd414,6.63,undone
 lap1-132,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:34,0535af281b,6.63,1,2026-12-23 18:34,caea46aa2d,7.04,kept
 lap1-133,src/core/Fire.cpp,function EndFireOf,2026-12-23 18:34,066d033015,7.04,1,2026-12-23 18:34,ba0ea34945,7.15,kept
+lap1-134,src/core/main.cpp,function DisplayGameDebugText,2026-12-23 18:35,562dce91bc,2.95,,,,,open
