@@ -172,7 +172,8 @@ class Variable:
         self.after = bool(use.search(after) or (loop and use.search(before)))
         if self.after and not loop:  # set again before the next use?
             m = use.search(after)
-            self.after = not (re.match(r"\s*=(?!=)", after[m.end():])
+            self.after = not (re.match(r"\s*=(?!=)[^;]*;", after[m.end():])
+                              and not use.search(after[m.end():after.index(";", m.end())])  # n = n + 1 reads it
                               and not re.search(r"\b(if|else|while|case|switch|do)\b|\?", after[:m.start()]))
         self.is_class = not self.pointer and not self.array and bool(re.match(CLASS, self.type)) \
             and not self.type.endswith("Type")
@@ -189,15 +190,18 @@ class Variable:
         loops = [(a, b) for a, b in loops if re.match(r"for\s*\(\s*%s\s*=(?!=)" % self.name, text[a:b])]
         return bool(loops) and all(any(a <= u < b for a, b in loops) for u in uses)
 
-    def parameter(self, plain):
-        """plain: names of class type that the compiler does not take as const."""
+    def parameter(self, plain, fixed=False):
+        """plain: names of class type that the compiler does not take as const.
+        fixed: a copy of a value that is used after the block is const, so that the compiler
+        finds a change of it that would get lost, also one by a function that takes a reference."""
         if self.array:
             return "%s *%s" % (self.type, self.name)
         if self.is_class:
             const = "" if self.changed or self.name in plain or self.type.startswith("const") else "const "
             return "%s%s &%s" % (const, self.type, self.name)
         by_reference = "&" if self.changed and self.after and "&" not in self.pointer else ""
-        return "%s %s%s%s" % (self.type, self.pointer, by_reference, self.name)
+        const = "const " if fixed and self.after and not by_reference and "&" not in self.pointer else ""
+        return "%s %s%s%s%s" % (self.type, self.pointer, const, by_reference, self.name)
 
 
 class Block:
@@ -316,8 +320,9 @@ def rename(text, names, new):
     return "".join(out) + text[at:]
 
 
-def extract(text, block, name):
-    """The file's text with the block as the function `name`; None if it needs too many arguments."""
+def extract(text, block, name, fixed=False):
+    """The file's text with the block as the function `name`; None if it needs too many arguments.
+    fixed: see Variable.parameter; only for a check, not to be written."""
     body = text[block.start:block.end]
     depth = min(len(l) - len(l.lstrip("\t")) for l in body.split("\n") if l.strip())
     body = re.sub(r"(?m)^\t{%d}" % depth, "", body)
@@ -333,7 +338,7 @@ def extract(text, block, name):
     body = rename(body, block.statics, lambda n: owner + "::" + n)
     for v in block.outside:
         if not v.own:
-            parameters.append(v.parameter(block.plain))
+            parameters.append(v.parameter(block.plain, fixed))
             arguments.append(v.name)
     if len(parameters) > PARAMETERS:
         return None
@@ -405,7 +410,18 @@ class File:
                 if not self.learn(block, str(e)):
                     return None
                 continue
-            return None if identical.differences(self.parts, parts) else text
+            return None if identical.differences(self.parts, parts) or self.loses_a_change(block) else text
+
+    def loses_a_change(self, block):
+        """Does the function change its own copy of a value that is used after the block?"""
+        text = extract(self.text, block, "ExtractedBlock", fixed=True)
+        if text == extract(self.text, block, "ExtractedBlock"):
+            return False
+        try:
+            self.compile(text)
+        except (identical.Refused, RuntimeError):
+            return True
+        return False
 
     def all_headers(self):
         """Every header of the game: an enum may come from a base class."""
