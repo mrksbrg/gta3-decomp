@@ -486,6 +486,15 @@ IsEntityObscured(bool UseEntityPos, const CVector &EntityPos, const CVector &Tem
 	return Obscured;
 }
 
+static void
+MoveCamToObstacle(CCam *cam, const CVector &Target, const CColPoint &colPoint, float Dist)
+{
+	cam->Source.x = Target.x - Cos(cam->Beta)*Dist;
+	cam->Source.y = Target.y - Sin(cam->Beta)*Dist;
+	if(cam->Mode == CCam::MODE_BEHINDCAR)
+		cam->Source = colPoint.point;
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
@@ -538,10 +547,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 		return false;
 
 	if(Fix1){
-		Source.x = Target.x - Cos(Beta)*Dist1;
-		Source.y = Target.y - Sin(Beta)*Dist1;
-		if(Mode == MODE_BEHINDCAR)
-			Source = colPoint.point;
+		MoveCamToObstacle(this, Target, colPoint, Dist1);
 	}else{
 		WellBufferMe(Dist2, &m_fDistanceBeforeChanges, &DistanceSpeed, 0.2f, 0.025f, false);
 		Source.x = Target.x - Cos(Beta)*m_fDistanceBeforeChanges;
