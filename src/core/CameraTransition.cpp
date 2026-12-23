@@ -49,6 +49,27 @@ FindBetaOffsetOfDoor(int door, float betaOffset)
 	return betaOffset;
 }
 
+static void
+TurnPedWithCamera(CCamera *camera)
+{
+	camera->m_bUseTransitionBeta = false;
+
+	if((camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER ||
+	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+	    camera->Cams[camera->ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT) &&
+	   camera->pTargetEntity->IsPed()){
+		float angle = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) - HALFPI;
+		((CPed*)camera->pTargetEntity)->m_fRotationCur = angle;
+		((CPed*)camera->pTargetEntity)->m_fRotationDest = angle;
+	}
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -89,22 +110,7 @@ CCamera::StartTransition(int16 newMode)
 		switchFromFixed = true;
 #endif
 
-	m_bUseTransitionBeta = false;
-
-	if((Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT) &&
-	   pTargetEntity->IsPed()){
-		float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
-		((CPed*)pTargetEntity)->m_fRotationCur = angle;
-		((CPed*)pTargetEntity)->m_fRotationDest = angle;
-	}
+	TurnPedWithCamera(this);
 
 #ifdef PS2_CAM_TRANSITION
 	ActiveCam = (ActiveCam+1)%2;
