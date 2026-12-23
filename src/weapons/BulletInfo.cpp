@@ -85,6 +85,16 @@ bool CBulletInfo::AddBullet(CEntity* pSource, eWeaponType type, CVector vecPosit
 	return true;
 }
 
+static void
+RestartAnim(CAnimBlendAssociation *pAnim)
+{
+	if (pAnim) {
+		pAnim->SetCurrentTime(0.0f);
+		pAnim->flags |= ASSOC_RUNNING;
+		pAnim->flags &= ~ASSOC_FADEOUTWHENDONE;
+	}
+}
+
 static void PlayDeadPedHitAnim(CPed* pPed)
 {
 	if (pPed->GetPedState() == PED_DEAD) {
@@ -93,11 +103,7 @@ static void PlayDeadPedHitAnim(CPed* pPed)
 			pAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
 		else
 			pAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
-		if (pAnim) {
-			pAnim->SetCurrentTime(0.0f);
-			pAnim->flags |= ASSOC_RUNNING;
-			pAnim->flags &= ~ASSOC_FADEOUTWHENDONE;
-		}
+		RestartAnim(pAnim);
 	}
 }
 
