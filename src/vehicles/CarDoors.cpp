@@ -178,10 +178,16 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 	}
 }
 
+static bool
+IsOutOfUse(CAutomobile *car, eDoors door)
+{
+	return car->Doors[door].IsClosed() || car->IsDoorMissing(door);
+}
+
 bool
 CAutomobile::IsDoorReady(eDoors door)
 {
-	if(Doors[door].IsClosed() || IsDoorMissing(door))
+	if(IsOutOfUse(this, door))
 		return true;
 	int doorflag = 0;
 	switch(door){
