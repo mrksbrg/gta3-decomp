@@ -242,6 +242,17 @@ GiveUpOnUpsideDownCar(CPed *ped, bool vehUpsideDown)
 	}
 }
 
+static void
+GetInOnLeftSide(CPed *ped, bool isLow)
+{
+	if (isLow)
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
+	else
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
+
+	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
+}
+
 static CPed*
 DragOutOnLeftSide(CPed *ped, CPed *pedToDragOut, bool isLow)
 {
@@ -260,12 +271,7 @@ DragOutOnLeftSide(CPed *ped, CPed *pedToDragOut, bool isLow)
 			ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
 		}
 	} else {
-		if (isLow)
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
-		else
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
-
-		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
+		GetInOnLeftSide(ped, isLow);
 	}
 	return pedToDragOut;
 }
