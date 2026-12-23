@@ -87,6 +87,15 @@ class Scan(unittest.TestCase):
         self.assertEqual(cppscan.changed_functions(SRC, SRC.replace("ms_n = 3", "ms_n = 4")), ([], True))
         self.assertEqual(cppscan.changed_functions(SRC, SRC.replace("\n", "\r\n")), ([], False))
 
+    def test_two_alternative_headers(self):
+        text = "#ifdef A\nvoid C::F(int a,\n int b)\n#else\nvoid C::F(int a)\n#endif\n{\n}\n#endif\n\nvoid\nC::G()\n{\n}\n"
+        self.assertEqual([(f.name, f.start, f.end) for f in cppscan.functions(text)], [("C::F", 1, 8), ("C::G", 11, 14)])
+        self.assertEqual(cppscan.functions("#ifdef A\nclass ALIGN(16) C\n#else\nclass C\n#endif\n{\n\tint a;\n};\n"), [])
+
+    def test_header_of_a_real_function(self):
+        with open(os.path.join(machine.REPO, "src", "control", "CarCtrl.cpp"), encoding="utf-8", errors="replace") as f:
+            self.assertIn("CCarCtrl::PickNextNodeToChaseCar", [x.name for x in cppscan.functions(f.read())])
+
     def test_numbers(self):
         self.assertEqual(cppscan.number("0x10"), cppscan.number("16"))
         self.assertNotEqual(cppscan.number("1.0f"), cppscan.number("1.0"))
@@ -286,6 +295,21 @@ class Deal(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class BacklogSplits(unittest.TestCase):
+    def test_split_files_get_a_row(self):
+        from unittest import mock
+        t = {"task": "G005", "file": "src/vehicles/Automobile.cpp", "owner": "lap2", "phase": "2", "baseline": "1.00",
+             "loc": "4000", "line_coverage": "0.7"}
+        new = "src/vehicles/Door.cpp"  # stands for a split-off file: it exists
+        with open(os.path.join(machine.REPO, new), "rb") as f:
+            loc = sum(1 for _ in f)
+        with mock.patch.object(splits, "load", lambda tip=None: {new: {"original": t["file"]},
+                                                                "src/vehicles/Gone.cpp": {"original": t["file"]}}):
+            rows = backlog.with_splits([t])
+        self.assertEqual([(r["task"], r["file"], r["owner"], r["loc"]) for r in rows],
+                         [("G005", t["file"], "lap2", str(4000 - loc)), ("G005a", new, "lap2", str(loc))])
+
+
 class Plan(unittest.TestCase):
     COV = {"runs": {"s1_seed1": "newgame", "s2_seed1": "menu"}, "files": {
         "src/a.cpp": {"CFoo::Tick@5": {"regions": 2, "runs": {"s1_seed1": "3"}},
@@ -386,6 +410,61 @@ class Splits(unittest.TestCase):
 
 
 GCC = r"C:\msys64\mingw64\bin\gcc.exe"
+
+
+class Step(unittest.TestCase):
+    """step.py from outside, with every tool it calls replaced."""
+    def go(self, verdict, reason="", recipe="G", windows=True):
+        from unittest import mock
+        import step
+        f = "src/a.cpp"
+        same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
+        with mock.patch.multiple(step, check_scope=lambda *a: None, Scorer=mock.MagicMock(), fmt=str), \
+                mock.patch.multiple(step.guard, changed_files=lambda: [f], check=lambda *a, **k: (True, []),
+                                    before_after=lambda *a: ("x", "y"), git=lambda *a: ""), \
+                mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: []), \
+                mock.patch.multiple(step.machine, WINDOWS=windows, CAN_REPLAY=windows, build=lambda **k: (True, [], [])), \
+                mock.patch.object(step.series, "problem", lambda *a: None), \
+                mock.patch.object(step.splits, "check_split", lambda f: (None, "moved")), \
+                mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
+                mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
+                                    check=same), \
+                mock.patch.object(step.gate, "step", return_value=("PASS", "PASS", [])) as replay, \
+                mock.patch.object(sys, "argv", ["step.py", "--recipe", recipe, "--function", "A::B"]):
+            step.Scorer.return_value.before_after.return_value = (5.0, 6.0)
+            with mock.patch("builtins.print"):
+                code = step.main()
+            return code, same.called, replay.called
+
+    def test_surviving_mutants_need_identical_code(self):
+        self.assertEqual(self.go("FAIL"), (0, True, False))
+        self.assertEqual(self.go("FAIL", "A::B differs"), (1, True, False))
+
+    def test_pending_without_the_compiler(self):
+        self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
+
+    def test_killed_mutants_need_a_replay(self):
+        self.assertEqual(self.go("ok"), (0, False, True))
+
+    def test_split_stays_refused(self):
+        self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))
+
+
+class Score(unittest.TestCase):
+    def test_line_endings_do_not_count(self):
+        import guard as g
+        import score
+        try:
+            s = score.Scorer()
+        except Exception as e:
+            self.skipTest("no cs-mcp here: %s" % e)
+        try:
+            rel = "src/objects/Object.cpp"
+            text = g.git("show", "c00f8a95:" + rel).replace("\r\n", "\n")
+            unix = s.score_text(rel, text)
+            self.assertEqual(unix, s.score_text(rel, text.replace("\n", "\r\n")))
+        finally:
+            s.close()
 
 
 @unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")

@@ -18,9 +18,10 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   5. build    it compiles, with no warning that was not there before
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
 
-A function that is not in ready-functions.csv has no test that protects it. Its step passes
-only if the compiled code stays exactly the same (identical.py), which takes the place of
-checks 4 and 6 and is found out by itself. A computer without the campaign's Windows compiler
+A function that is not in ready-functions.csv has no test that protects it, and neither have
+changed lines whose mutants all survived. Such a step passes only if the compiled code stays
+exactly the same (identical.py), which takes the place of checks 4 and 6 and is found out by
+itself. A computer without the campaign's Windows compiler
 commits such a step as "Evidence: identical code, pending"; a Windows computer checks it
 before the merge. --identical asks for this evidence on a ready function too, as an extra.
 
@@ -91,6 +92,12 @@ def check_scope(recipe, function, files):
         return "recipe %s is for one function, --function %s, but these changed: %s" % (
             recipe, function, ", ".join(sorted(touched)) or "none")
     return None
+
+
+def unprotected_lines(recipe, function, files):
+    """The entry for `unready` when all tested mutants on the changed lines survived: only
+    identical code allows the step. Recipe S is judged by its own check and gets none."""
+    return [] if recipe == "S" else [(files[0], function, "no killed mutants on the changed lines")]
 
 
 def main():
@@ -185,8 +192,12 @@ def main():
         return 1
     say("mutants", "%s, %d of %d killed on the changed lines" % (verdict, killed, killed + survived))
     if verdict == "FAIL" and not unready:
-        print("\n".join("  %s:%d" % r[:2] for r in rows) + "\nno fault was noticed here: leave this code alone")
-        return 1
+        print("\n".join("  %s:%d" % r[:2] for r in rows))
+        unready = unprotected_lines(a.recipe, a.function, files)
+        print("no fault was noticed here" + (", so the compiled code has to stay identical" if unready
+                                             else ": leave this code alone"))
+        if not unready:
+            return 1
 
     new_files = [f for f in files if guard.git("cat-file", "-e", "HEAD:" + f) is None]
     ok, errors, warnings = machine.build(regenerate=bool(new_files))
