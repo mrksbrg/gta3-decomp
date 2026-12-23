@@ -150,9 +150,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector vecPedPos = pPed->GetPosition();
-		if (IsOutsideArea(vecPedPos, x_inf, y_inf, x_sup, y_sup))
-			continue;
-		if (ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
+		if (IsOutsideArea(vecPedPos, x_inf, y_inf, x_sup, y_sup) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
 			continue;
 		CVector vecToPed = vecPedPos - pVehicle->GetPosition();
 		float dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
