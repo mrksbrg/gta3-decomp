@@ -1,5 +1,14 @@
 # Results of the checks of lane lap2
 
+**Splits of files without a mutation score, or with one below 50%, are possible now** (2026-12-23).
+Merge `origin/campaign/win-01`; `step.py --recipe S` then compares the compiled code by itself and
+commits. Every function and variable of the original must be there exactly once in the resulting
+files, with the same code and initial value. Both sides are compiled **without optimisation**, so a
+function may be in another file than its callers. It also accepts: a repeated `#define` with exactly
+the text it has in the original; an `extern` line with the type of the definition; a small `static`
+helper in two files, if it keeps no data. It refuses a moved global with a constructor that uses
+other globals, or that other files use before main. The step is still "Replay: pending, sensitive".
+
 Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
 
 | Commit or range | What | Checked by | Result |
