@@ -212,19 +212,9 @@ void mychdir(char const *path)
 #endif
 
 /* Force file to open as binary but remember if it was text mode */
-static int
-myfopen(const char *filename, const char *mode)
+static void
+MakeBinaryMode(char *p, const char *mode)
 {
-	int fd;
-	char realmode[10], *p;
-
-	for(fd = 1; fd < NUMFILES; fd++)
-		if(myfiles[fd].file == nil)
-			goto found;
-	return 0;	// no free fd
-found:
-	myfiles[fd].isText = strchr(mode, 'b') == nil;
-	p = realmode;
 	while(*mode)
 		if(*mode != 't' && *mode != 'b')
 			*p++ = *mode++;
@@ -232,6 +222,21 @@ found:
 			mode++;
 	*p++ = 'b';
 	*p = '\0';
+}
+
+static int
+myfopen(const char *filename, const char *mode)
+{
+	int fd;
+	char realmode[10];
+
+	for(fd = 1; fd < NUMFILES; fd++)
+		if(myfiles[fd].file == nil)
+			goto found;
+	return 0;	// no free fd
+found:
+	myfiles[fd].isText = strchr(mode, 'b') == nil;
+	MakeBinaryMode(realmode, mode);
 	
 	myfiles[fd].file = fcaseopen(filename, realmode);
 	if(myfiles[fd].file == nil)
