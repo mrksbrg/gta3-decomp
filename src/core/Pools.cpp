@@ -237,6 +237,15 @@ IsCarOrBoat(CVehicle *pVehicle)
 	return pVehicle->IsCar() || pVehicle->IsBoat();
 }
 
+static void
+SaveVehicle(uint8 *&buf, CVehicle *pVehicle)
+{
+	WriteSaveBuf(buf, pVehicle->m_vehType);
+	WriteSaveBuf(buf, pVehicle->GetModelIndex());
+	WriteSaveBuf(buf, CPools::GetVehicleRef(pVehicle));
+	pVehicle->Save(buf);
+}
+
 void CPools::SaveVehiclePool(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -291,10 +300,7 @@ INITSAVEBUF
 #else
 			if ((pVehicle->IsCar() || pVehicle->IsBoat()) && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {
 #endif
-				WriteSaveBuf(buf, pVehicle->m_vehType);
-				WriteSaveBuf(buf, pVehicle->GetModelIndex());
-				WriteSaveBuf(buf, GetVehicleRef(pVehicle));
-				pVehicle->Save(buf);
+				SaveVehicle(buf, pVehicle);
 			}
 #else
 #ifdef MISSION_REPLAY
