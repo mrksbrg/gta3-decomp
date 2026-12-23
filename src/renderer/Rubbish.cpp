@@ -257,6 +257,17 @@ CRubbish::RemoveSheetsFarAway(void)
 	}
 }
 
+static float
+FindSpawnAngle(uint8 r)
+{
+	float spawnAngle;
+	if(r&1)
+		spawnAngle = (CGeneral::GetRandomNumber()&0xFF)/256.0f * 6.28f;
+	else
+		spawnAngle = (r-128)/160.0f + TheCamera.Orientation;
+	return spawnAngle;
+}
+
 void
 CRubbish::Update(void)
 {
@@ -276,10 +287,7 @@ CRubbish::Update(void)
 
 		spawnDist = (CGeneral::GetRandomNumber()&0xFF)/256.0f + RUBBISH_MAX_DIST;
 		uint8 r = CGeneral::GetRandomNumber();
-		if(r&1)
-			spawnAngle = (CGeneral::GetRandomNumber()&0xFF)/256.0f * 6.28f;
-		else
-			spawnAngle = (r-128)/160.0f + TheCamera.Orientation;
+		spawnAngle = FindSpawnAngle(r);
 		sheet->m_basePos.x = TheCamera.GetPosition().x + spawnDist*Sin(spawnAngle);
 		sheet->m_basePos.y = TheCamera.GetPosition().y + spawnDist*Cos(spawnAngle);
 		sheet->m_basePos.z = CWorld::FindGroundZFor3DCoord(sheet->m_basePos.x, sheet->m_basePos.y, TheCamera.GetPosition().z, &foundGround) + 0.1f;
