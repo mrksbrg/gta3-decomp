@@ -1004,3 +1004,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/WeaponInstantHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -304,6 +304,13 @@ DamageObjectHitHard(CObject *object, float maxImpulse)
 		object->ObjectDamage(maxImpulse);
 }
 
+static void
+WeakenOnRoof(CPhysical *physical, float &impulse)
+{
+	if(IsVehicleLyingOnRoof(physical))
+		impulse *= 0.1f;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -437,8 +444,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
 
 						float imp = impulseA;
-						if(IsVehicleLyingOnRoof(A))
-							imp *= 0.1f;
+						WeakenOnRoof(A, imp);
 
 						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
 						float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
@@ -456,8 +462,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
 
 						float imp = impulseA;
-						if(IsVehicleLyingOnRoof(A))
-							imp *= 0.1f;
+						WeakenOnRoof(A, imp);
 
 						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
 						float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
