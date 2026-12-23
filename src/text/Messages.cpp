@@ -16,21 +16,15 @@ tPreviousBrief CMessages::PreviousBriefs[NUMPREVIOUSBRIEFS];
 tBigMessage CMessages::BIGMessages[NUMBIGMESSAGES];
 char CMessages::PreviousMissionTitle[16]; // unused
 
-static void
-ClearPreviousBriefs(void)
-{
-	for (int32 i = 0; i < NUMPREVIOUSBRIEFS; i++) {
-		CMessages::PreviousBriefs[i].m_pText = nil;
-		CMessages::PreviousBriefs[i].m_pString = nil;
-	}
-}
-
 void
 CMessages::Init()
 {
 	ClearMessages();
 
-	ClearPreviousBriefs();
+	for (int32 i = 0; i < NUMPREVIOUSBRIEFS; i++) {
+		PreviousBriefs[i].m_pText = nil;
+		PreviousBriefs[i].m_pString = nil;
+	}
 }
 
 uint16
@@ -824,7 +818,10 @@ void
 CMessages::ClearAllMessagesDisplayedByGame()
 {
 	ClearMessages();
-	ClearPreviousBriefs();
+	for (int32 i = 0; i < NUMPREVIOUSBRIEFS; i++) {
+		PreviousBriefs[i].m_pText = nil;
+		PreviousBriefs[i].m_pString = nil;
+	}
 	CHud::GetRidOfAllHudMessages();
 	CUserDisplay::Pager.ClearMessages();
 }
