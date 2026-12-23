@@ -436,6 +436,14 @@ CSprite2d::SetVertices(RwIm2DVertex *verts, const CRect &r, const CRGBA &c0, con
 
 }
 
+static void
+RenderFanAndEnableDepth(RwIm2DVertex *verts)
+{
+	RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, verts, 4);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+}
+
 void
 CSprite2d::DrawRect(const CRect &r, const CRGBA &col)
 {
@@ -445,9 +453,7 @@ CSprite2d::DrawRect(const CRect &r, const CRGBA &col)
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
 	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)(col.a != 255));
-	RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, maVertices, 4);
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+	RenderFanAndEnableDepth(maVertices);
 	RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
 }
 
