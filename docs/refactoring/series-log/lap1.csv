@@ -74,3 +74,4 @@ lap1-072,src/core/FileLoader.cpp,function CFileLoader::ReloadPaths,2026-12-23 17
 lap1-073,src/core/FileLoader.cpp,function CFileLoader::LoadVehicleObject,2026-12-23 17:01,107ee7d350,3.35,1,2026-12-23 17:01,5282fe7973,3.36,kept
 lap1-074,src/core/FileLoader.cpp,function CFileLoader::LoadObjectInstance,2026-12-23 17:01,ed62910de7,3.36,1,2026-12-23 17:01,c9f772e9cd,3.44,kept
 lap1-075,src/core/Streaming.cpp,function CStreaming::DeleteAllRwObjects,2026-12-23 17:07,389fdeec11,1.21,1,2026-12-23 17:07,140ff6a3ae,1.22,kept
+lap1-076,src/core/Streaming.cpp,function CStreaming::DeleteRwObjectsBehindCamera,2026-12-23 17:08,ee670c0a78,1.22,,,,,open
