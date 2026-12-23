@@ -952,6 +952,15 @@ tZonePrint ZonePrint[] =
 	{ "no zone",  CRect( 0.0f,     0.0f,     0.0f,    0.0f)     }
 };
 
+static float
+PrintPoolUsage(float y)
+{
+	AsciiToUnicode(gString, gUString);
+	CFont::PrintString(400.0f, y, gUString);
+	y += 12.0f;
+	return y;
+}
+
 void
 PrintMemoryUsage(void)
 {
@@ -1070,49 +1079,31 @@ return;
 	y += 12.0f;
 
 	sprintf(gString, "PtrNode: %d/%d", CPools::GetPtrNodePool()->GetNoOfUsedSpaces(), CPools::GetPtrNodePool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "EntryInfoNode: %d/%d", CPools::GetEntryInfoNodePool()->GetNoOfUsedSpaces(), CPools::GetEntryInfoNodePool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Ped: %d/%d", CPools::GetPedPool()->GetNoOfUsedSpaces(), CPools::GetPedPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Vehicle: %d/%d", CPools::GetVehiclePool()->GetNoOfUsedSpaces(), CPools::GetVehiclePool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Building: %d/%d", CPools::GetBuildingPool()->GetNoOfUsedSpaces(), CPools::GetBuildingPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Treadable: %d/%d", CPools::GetTreadablePool()->GetNoOfUsedSpaces(), CPools::GetTreadablePool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Object: %d/%d", CPools::GetObjectPool()->GetNoOfUsedSpaces(), CPools::GetObjectPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "Dummy: %d/%d", CPools::GetDummyPool()->GetNoOfUsedSpaces(), CPools::GetDummyPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 
 	sprintf(gString, "AudioScriptObjects: %d/%d", CPools::GetAudioScriptObjectPool()->GetNoOfUsedSpaces(), CPools::GetAudioScriptObjectPool()->GetSize());
-	AsciiToUnicode(gString, gUString);
-	CFont::PrintString(400.0f, y, gUString);
-	y += 12.0f;
+	y = PrintPoolUsage(y);
 }
 
 static bool
