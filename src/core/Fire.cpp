@@ -50,20 +50,25 @@ MoveFlamesToHeadlights(CVehicle *veh, CEntity *entity, CVector &firePos)
 }
 
 static void
+BurnPlayer(CFire *fire)
+{
+	float fDamagePlayer = 1.2f * CTimer::GetTimeStep();
+
+	((CPlayerPed *)fire->m_pEntity)->InflictDamage(
+		(CPlayerPed *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER,
+			fDamagePlayer, PEDPIECE_TORSO, 0);
+}
+
+static void
 BurnPed(CFire *fire, CPed *ped)
 {
-	float fDamagePlayer;
 	float fDamagePeds;
 
 	if (ped->bInVehicle && ped->m_pMyVehicle) {
 		if (ped->m_pMyVehicle->IsCar())
 			ped->m_pMyVehicle->m_fHealth = 75.0f;
 	} else if (fire->m_pEntity == (CPed *)FindPlayerPed()) {
-		fDamagePlayer = 1.2f * CTimer::GetTimeStep();
-
-		((CPlayerPed *)fire->m_pEntity)->InflictDamage(
-			(CPlayerPed *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER,
-				fDamagePlayer, PEDPIECE_TORSO, 0);
+		BurnPlayer(fire);
 	} else {
 		fDamagePeds = 1.2f * CTimer::GetTimeStep();
 
