@@ -642,6 +642,13 @@ IsPoliceCarHitByPlayer(CVehicle *vehicle, CEntity *damagedBy)
 	return vehicle->GetModelIndex() == MI_POLICE && damagedBy == FindPlayerPed() && damagedBy != nil && !vehicle->bHasBeenOwnedByPlayer;
 }
 
+static bool
+DoesDriverFlee(CVehicle *vehicle, bool bFrightensDriver)
+{
+	return vehicle->m_fHealth < DAMAGE_HEALTH_TO_FLEE_ALWAYS ||
+		bFrightensDriver && vehicle->m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE;
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -703,8 +710,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		if (m_fHealth > damage) {
 			m_fHealth -= damage;
 			if (VehicleCreatedBy == RANDOM_VEHICLE &&
-				(m_fHealth < DAMAGE_HEALTH_TO_FLEE_ALWAYS ||
-					bFrightensDriver && m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE)) {
+				(DoesDriverFlee(this, bFrightensDriver))) {
 				switch (GetStatus()) {
 				case STATUS_SIMPLE:
 				case STATUS_PHYSICS:
