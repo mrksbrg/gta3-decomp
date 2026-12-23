@@ -34,6 +34,19 @@ PushBackPed(CPhysical *B, CVector &fB, float speedA, bool ispedcontactA)
 	}
 }
 
+static void
+PushOffObject(CPhysical *A, CColPoint &colpoint, const CVector &pointposA, float impulseA)
+{
+	CVector f = colpoint.GetNormal() * impulseA;
+	if(A->IsVehicle() && colpoint.normal.z < 0.7f)
+		f.z *= 0.3f;
+	if(!A->bInfiniteMass){
+		A->ApplyMoveForce(f);
+		if(!A->IsVehicle() || !CWorld::bNoMoreCollisionTorque)
+			A->ApplyTurnForce(f, pointposA);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -134,14 +147,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					}else{
 						if(IsGlass(B->GetModelIndex()))
 							CGlass::WindowRespondsToSoftCollision(B, impulseA);
-						CVector f = colpoint.GetNormal() * impulseA;
-						if(A->IsVehicle() && colpoint.normal.z < 0.7f)
-							f.z *= 0.3f;
-						if(!A->bInfiniteMass){
-							A->ApplyMoveForce(f);
-							if(!A->IsVehicle() || !CWorld::bNoMoreCollisionTorque)
-								A->ApplyTurnForce(f, pointposA);
-						}
+						PushOffObject(A, colpoint, pointposA, impulseA);
 						return true;
 					}
 				}else if(!B->bInfiniteMass)
