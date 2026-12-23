@@ -47,6 +47,17 @@ PushOffObject(CPhysical *A, CColPoint &colpoint, const CVector &pointposA, float
 	}
 }
 
+static void
+PushBody(CPhysical *B, const CVector &fB, const CVector &pointposB)
+{
+	if(!B->bInfiniteMass){
+		if(B->bIsInSafePosition)
+			B->UnsetIsInSafePosition();
+		B->ApplyMoveForce(fB);
+		B->ApplyTurnForce(fB, pointposB);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -300,12 +311,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 				A->ApplyMoveForce(fA);
 				A->ApplyTurnForce(fA, pointposA);
 			}
-			if(!B->bInfiniteMass){
-				if(B->bIsInSafePosition)
-					B->UnsetIsInSafePosition();
-				B->ApplyMoveForce(fB);
-				B->ApplyTurnForce(fB, pointposB);
-			}
+			PushBody(B, fB, pointposB);
 			return true;
 		}
 	}
