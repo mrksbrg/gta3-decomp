@@ -665,6 +665,14 @@ MakeWheelBloody(CVehicle *veh, int wheel)
 }
 
 static void
+ShakePadOfDriver(CVehicle *veh)
+{
+	if (veh == FindPlayerVehicle()) {
+		CPad::GetPad(0)->StartShake(300, 70);
+	}
+}
+
+static void
 SplashWheel(CPed *ped, CVehicle *veh, int wheel, const CVector &wheelPos)
 {
 	if ((wheelPos - ped->GetPosition()).MagnitudeSqr2D() < 1.0f) {
@@ -674,9 +682,7 @@ SplashWheel(CPed *ped, CVehicle *veh, int wheel, const CVector &wheelPos)
 		CVector vehAndWheelDist = wheelPos - veh->GetPosition();
 		veh->ApplyTurnForce(CVector(0.0f, 0.0f, 50.0f), vehAndWheelDist);
 
-		if (veh == FindPlayerVehicle()) {
-			CPad::GetPad(0)->StartShake(300, 70);
-		}
+		ShakePadOfDriver(veh);
 	}
 }
 
