@@ -769,6 +769,14 @@ cAudioManager::ReportCrime(eCrimeType type, const CVector &pos)
 	}
 }
 
+static bool
+IsNorthernShoresideVale(CZone *zone, uint32 sample)
+{
+	return sample == SFX_POLICE_RADIO_SHORESIDE_VALE &&
+		(strcmp(zone->name, SubZo2Label) == 0 ||
+		strcmp(zone->name, SubZo3Label) == 0);
+}
+
 void
 cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 {
@@ -797,9 +805,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 					m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_SUSPECT);
 					m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_LAST_SEEN);
 					m_sPoliceRadioQueue.Add(SFX_IN);
-					if (sample == SFX_POLICE_RADIO_SHORESIDE_VALE &&
-						(strcmp(zone->name, SubZo2Label) == 0 ||
-							strcmp(zone->name, SubZo3Label) == 0)) {
+					if (IsNorthernShoresideVale(zone, sample)) {
 						m_sPoliceRadioQueue.Add(SFX_NORTH);
 						m_sPoliceRadioQueue.Add(SFX_EAST);
 					} else {
