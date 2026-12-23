@@ -501,6 +501,19 @@ SetLinkPath(tMP3Entry *e, bool8 bShortcut, WIN32_FIND_DATA fd, char *filepath)
 }
 
 static void
+ResolveShortcut(bool8 &bShortcut, char *filepath)
+{
+	if ( _ResolveLink(filepath, filepath) )
+	{
+		OutputDebugString("Resolving Link");
+		OutputDebugString(filepath);
+		bShortcut = TRUE;
+	}
+	else
+		bShortcut = FALSE;
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -623,14 +636,7 @@ _FindMP3s(void)
 		{
 			if ( filepathlen > 0 )
 			{
-				if ( _ResolveLink(filepath, filepath) )
-				{
-					OutputDebugString("Resolving Link");
-					OutputDebugString(filepath);
-					bShortcut = TRUE;
-				}
-				else
-					bShortcut = FALSE;
+				ResolveShortcut(bShortcut, filepath);
 				
 				if (aStream[0] && aStream[0]->Open(filepath))
 				{
