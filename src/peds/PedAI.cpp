@@ -45,6 +45,12 @@ CPed::ClearLeader(void)
 	}
 }
 
+static bool
+IsLeaderDrivingAway(CPed *ped)
+{
+	return !ped->bInVehicle && ped->m_leader->bInVehicle && ped->m_leader->m_nPedState == PED_DRIVING;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -97,7 +103,7 @@ CPed::UpdateFromLeader(void)
 				return;
 			}
 		}
-		if (!bInVehicle && m_leader->bInVehicle && m_leader->m_nPedState == PED_DRIVING) {
+		if (IsLeaderDrivingAway(this)) {
 			if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
 				if (m_leader->m_pMyVehicle->m_nNumPassengers < m_leader->m_pMyVehicle->m_nNumMaxPassengers)
 					SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_leader->m_pMyVehicle);
