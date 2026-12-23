@@ -115,6 +115,18 @@ StartClosingDoors(CTrain *train)
 	}
 }
 
+static void
+UpdatePositionInWorld(CTrain *train)
+{
+	train->GetMatrix().UpdateRW();
+	train->UpdateRwFrame();
+	train->RemoveAndAdd();
+
+	train->bIsStuck = false;
+	train->bIsInSafePosition = true;
+	train->bWasPostponed = false;
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -254,13 +266,7 @@ CTrain::ProcessControl(void)
 			break;
 		}
 
-	GetMatrix().UpdateRW();
-	UpdateRwFrame();
-	RemoveAndAdd();
-
-	bIsStuck = false;
-	bIsInSafePosition = true;
-	bWasPostponed = false;
+	UpdatePositionInWorld(this);
 
 	// request/remove model
 	if(m_isFarAway){
