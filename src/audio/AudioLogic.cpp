@@ -3830,32 +3830,33 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 
 		if (narrowSoundRange && iSound > 60)
 			iSound = 21;
-		if (params.m_fDistance < maxDist) {
-			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				if (stereo) {
-					if (m_sQueueSample.m_fDistance < 0.2f * m_sQueueSample.m_MaxDistance) {
-						m_sQueueSample.m_bIs2D = TRUE;
-						m_sQueueSample.m_nPan = 0;
-					} else
-						stereo = FALSE;
+		if (!(params.m_fDistance < maxDist))
+			continue;
+
+		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+		if (m_sQueueSample.m_nVolume > 0) {
+			if (stereo) {
+				if (m_sQueueSample.m_fDistance < 0.2f * m_sQueueSample.m_MaxDistance) {
+					m_sQueueSample.m_bIs2D = TRUE;
+					m_sQueueSample.m_nPan = 0;
+				} else
+					stereo = FALSE;
+			}
+			m_sQueueSample.m_bReverb = TRUE;
+			AddSampleToRequestedQueue();
+			if (stereo) {
+				m_sQueueSample.m_nPan = 127;
+				m_sQueueSample.m_nSampleIndex++;
+				if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] == SOUND_WEAPON_SHOT_FIRED &&
+				    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+					m_sQueueSample.m_nCounter++;
+				else {
+					m_sQueueSample.m_nCounter = iSound++;
+					if (iSound > 60)
+						iSound = 21;
 				}
-				m_sQueueSample.m_bReverb = TRUE;
 				AddSampleToRequestedQueue();
-				if (stereo) {
-					m_sQueueSample.m_nPan = 127;
-					m_sQueueSample.m_nSampleIndex++;
-					if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] == SOUND_WEAPON_SHOT_FIRED &&
-					    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-						m_sQueueSample.m_nCounter++;
-					else {
-						m_sQueueSample.m_nCounter = iSound++;
-						if (iSound > 60)
-							iSound = 21;
-					}
-					AddSampleToRequestedQueue();
-				}
 			}
 		}
 	}
