@@ -352,6 +352,20 @@ DragOutOrSitDown(CPed *ped, CVehicle *veh, bool isLow, bool vehUpsideDown)
 	StartDraggingOut(ped, veh, pedToDragOut);
 }
 
+static void
+ChooseGetInAnimOnRightSide(AnimationId &animToPlay, bool isVan, bool isBus, bool isLow)
+{
+	if (isVan) {
+		animToPlay = ANIM_STD_VAN_GET_IN_REAR_RHS;
+	} else if (isBus) {
+		animToPlay = ANIM_STD_COACH_GET_IN_RHS;
+	} else if (isLow) {
+		animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
+	} else {
+		animToPlay = ANIM_STD_CAR_GET_IN_RHS;
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -424,15 +438,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		AnimationId animToPlay;
 		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
 
-			if (isVan) {
-				animToPlay = ANIM_STD_VAN_GET_IN_REAR_RHS;
-			} else if (isBus) {
-				animToPlay = ANIM_STD_COACH_GET_IN_RHS;
-			} else if (isLow) {
-				animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
-			} else {
-				animToPlay = ANIM_STD_CAR_GET_IN_RHS;
-			}
+			ChooseGetInAnimOnRightSide(animToPlay, isVan, isBus, isLow);
 		} else if (isVan) {
 			animToPlay = ANIM_STD_VAN_GET_IN_REAR_LHS;
 		} else if (isBus) {
