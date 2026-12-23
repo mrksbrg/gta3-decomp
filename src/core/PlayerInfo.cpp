@@ -215,6 +215,26 @@ LeaveCar(CPlayerPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+ProcessUnusedTaxi(CPlayerInfo *info)
+{
+	// Unused taxi feature. Gives you a dollar for every second with a passenger. Can be toggled via 0x29A opcode.
+	bool startTaxiTimer = true;
+	if (info->m_bUnusedTaxiThing && info->m_pPed->bInVehicle) {
+		CVehicle *veh = info->m_pPed->m_pMyVehicle;
+		if (IsTaxi(veh)
+			&& veh->pDriver == info->m_pPed && veh->m_nNumPassengers != 0) {
+			for (uint32 timePassed = CTimer::GetTimeInMilliseconds() - info->m_nUnusedTaxiTimer; timePassed >= 1000; info->m_nUnusedTaxiTimer += 1000) {
+				timePassed -= 1000;
+				++info->m_nMoney;
+			}
+			startTaxiTimer = false;
+		}
+	}
+	if (startTaxiTimer)
+		info->m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -222,21 +242,7 @@ CPlayerInfo::Process(void)
 	if (CReplay::IsPlayingBack())
 		return;
 #endif
-	// Unused taxi feature. Gives you a dollar for every second with a passenger. Can be toggled via 0x29A opcode.
-	bool startTaxiTimer = true;
-	if (m_bUnusedTaxiThing && m_pPed->bInVehicle) {
-		CVehicle *veh = m_pPed->m_pMyVehicle;
-		if (IsTaxi(veh)
-			&& veh->pDriver == m_pPed && veh->m_nNumPassengers != 0) {
-			for (uint32 timePassed = CTimer::GetTimeInMilliseconds() - m_nUnusedTaxiTimer; timePassed >= 1000; m_nUnusedTaxiTimer += 1000) {
-				timePassed -= 1000;
-				++m_nMoney;
-			}
-			startTaxiTimer = false;
-		}
-	}
-	if (startTaxiTimer)
-		m_nUnusedTaxiTimer = CTimer::GetTimeInMilliseconds();
+	ProcessUnusedTaxi(this);
 
 	// The effect that makes money counter does while earning/losing money
 	UpdateVisibleMoney(this);
