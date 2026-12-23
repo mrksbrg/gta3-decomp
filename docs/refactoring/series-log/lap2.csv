@@ -35,4 +35,4 @@ lap2-033,src/extras/debugmenu.cpp,function findMenu,2026-12-23 18:04,a2882ad884,
 lap2-034,src/vehicles/Vehicle.cpp,function CVehicle::InflictDamage,2026-12-23 18:10,e1ae076799,3.25,2,2026-12-23 18:11,bea1d9d66d,3.26,kept
 lap2-035,src/audio/AudioManager.cpp,function cAudioManager::ProcessActiveQueues,2026-12-23 18:11,bb5b4da875,2.84,2,2026-12-23 18:11,e16aef5625,2.85,kept
 lap2-036,src/vehicles/Heli.cpp,function CHeli::ProcessControl,2026-12-23 18:12,b6cc82e3da,4.23,0,2026-12-23 18:12,dd5b78baf9,4.23,undone
-lap2-037,src/vehicles/Boat.cpp,function CBoat::ProcessControl,2026-12-23 18:14,17c7c28d79,5.0,,,,,open
+lap2-037,src/vehicles/Boat.cpp,function CBoat::ProcessControl,2026-12-23 18:14,17c7c28d79,5.0,0,2026-12-23 18:14,39179359fb,5.0,undone
