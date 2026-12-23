@@ -107,6 +107,16 @@ IsNotAimingYet(CPed *ped)
 	return ped->m_nPedState != PED_AIM_GUN && ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT;
 }
 
+static void
+DropMoney(CPed *ped, float pickupX, float pickupY, int moneyPerPickup)
+{
+	bool found = false;
+	float groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, ped->GetPosition().z, &found) + 0.5f;
+	if (found) {
+		CPickups::GenerateNewOne(CVector(pickupX, pickupY, groundZ), MI_MONEY, PICKUP_MONEY, moneyPerPickup + (CGeneral::GetRandomNumber() & 7));
+	}
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -169,11 +179,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 				for (int i = 0; i < pickupCount; i++) {
 					float pickupX = 1.5f * Sin((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().x;
 					float pickupY = 1.5f * Cos((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().y;
-					bool found = false;
-					float groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, GetPosition().z, &found) + 0.5f;
-					if (found) {
-						CPickups::GenerateNewOne(CVector(pickupX, pickupY, groundZ), MI_MONEY, PICKUP_MONEY, moneyPerPickup + (CGeneral::GetRandomNumber() & 7));
-					}
+					DropMoney(this, pickupX, pickupY, moneyPerPickup);
 				}
 				bRichFromMugging = false;
 			}
