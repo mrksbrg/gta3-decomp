@@ -349,6 +349,25 @@ SetSkidSampleForSurface(cAudioManager *audio, uint8 surface, float skidVal, uint
 	}
 }
 
+static float
+FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
+{
+	switch (transmission->nDriveType) {
+	case '4':
+		return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+	case 'F':
+		if (IsFrontWheel(wheel))
+			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+	case 'R':
+		if (IsRearWheel(wheel))
+			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+	default:
+		return 0.0f;
+	}
+}
+
 bool8
 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 {
@@ -370,25 +389,7 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 		if (IsWheelSilent(automobile, i))
 			continue;
 		transmission = params.m_pTransmission;
-		switch (transmission->nDriveType) {
-		case '4':
-			newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			break;
-		case 'F':
-			if (IsFrontWheel(i))
-				newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			else
-				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			break;
-		case 'R':
-			if (IsRearWheel(i))
-				newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			else
-				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			break;
-		default:
-			break;
-		}
+		newSkidVal = FindWheelSkidValue(this, i, automobile, transmission, params.m_fVelocityChange);
 		skidVal = Max(skidVal, newSkidVal);
 	}
 
