@@ -29,3 +29,4 @@ lap1-027,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:33,3ff4405ab8,
 lap1-028,src/core/References.cpp,function CEntity::ResolveReferences,2026-12-23 16:33,1ffab03c9f,9.68,1,2026-12-23 16:33,7ce6f06381,9.84,kept
 lap1-029,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:33,aa3718d43c,7.72,3,2026-12-23 16:33,bf7636ce4d,8.34,kept
 lap1-030,src/core/Accident.cpp,function CAccidentManager::FindNearestAccident,2026-12-23 16:33,091dd8114c,8.34,2,2026-12-23 16:33,c5c2cf3f2b,8.95,kept
+lap1-031,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:34,b5bd510fbc,8.95,,,,,open
