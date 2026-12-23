@@ -587,3 +587,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,CStreaming::DeleteRwObjectsBehindCameraInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CStreaming::DeleteRwObjectsNotInFrustumInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPlayerInfo::FindClosestCarSectorList,src/core/PlayerInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CWorld::TriggerExplosionSectorList,src/core/WorldExplosion.cpp,identical,19.44.35230,d06a7ceb3560,

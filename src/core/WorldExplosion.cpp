@@ -171,62 +171,62 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 		CPhysical *pEntity = (CPhysical *)pNode->item;
 		CVector vecDistance = pEntity->GetPosition() - position;
 		float fMagnitude = vecDistance.Magnitude();
-		if(fRadius > fMagnitude) {
-			CWeapon::BlowUpExplosiveThings(pEntity);
-			CPed *pPed = (CPed *)pEntity;
-			CObject *pObject = (CObject *)pEntity;
-			CVehicle *pVehicle = (CVehicle *)pEntity;
-			if(!pEntity->bExplosionProof && (!pEntity->IsPed() || !pPed->bInVehicle)) {
-				if(pEntity->GetIsStatic()) {
-					if(pEntity->IsObject()) {
-						if (fPower > pObject->m_fUprootLimit || IsFence(pObject->GetModelIndex())) {
-							if (IsGlass(pObject->GetModelIndex())) {
-								CGlass::WindowRespondsToExplosion(pObject, position);
-							} else {
-								pObject->SetIsStatic(false);
-								pObject->AddToMovingList();
-								DamageUprootedObject(pEntity, pObject);
-							}
+		if(!(fRadius > fMagnitude))
+			continue;
+		CWeapon::BlowUpExplosiveThings(pEntity);
+		CPed *pPed = (CPed *)pEntity;
+		CObject *pObject = (CObject *)pEntity;
+		CVehicle *pVehicle = (CVehicle *)pEntity;
+		if(!pEntity->bExplosionProof && (!pEntity->IsPed() || !pPed->bInVehicle)) {
+			if(pEntity->GetIsStatic()) {
+				if(pEntity->IsObject()) {
+					if (fPower > pObject->m_fUprootLimit || IsFence(pObject->GetModelIndex())) {
+						if (IsGlass(pObject->GetModelIndex())) {
+							CGlass::WindowRespondsToExplosion(pObject, position);
+						} else {
+							pObject->SetIsStatic(false);
+							pObject->AddToMovingList();
+							DamageUprootedObject(pEntity, pObject);
 						}
-						if(pEntity->GetIsStatic()) {
-							float fDamageMultiplier =
-							    (fRadius - fMagnitude) * 2.0f / fRadius;
-							float fDamage = 300.0f * Min(fDamageMultiplier, 1.0f);
-							pObject->ObjectDamage(fDamage);
-						}
-					} else {
-						pEntity->SetIsStatic(false);
-						pEntity->AddToMovingList();
 					}
+					if(pEntity->GetIsStatic()) {
+						float fDamageMultiplier =
+						    (fRadius - fMagnitude) * 2.0f / fRadius;
+						float fDamage = 300.0f * Min(fDamageMultiplier, 1.0f);
+						pObject->ObjectDamage(fDamage);
+					}
+				} else {
+					pEntity->SetIsStatic(false);
+					pEntity->AddToMovingList();
 				}
-				if(!pEntity->GetIsStatic()) {
-					float fDamageMultiplier = Min((fRadius - fMagnitude) * 2.0f / fRadius, 1.0f);
-					CVector vecForceDir =
-					    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
-					                   Max(fMagnitude, 0.01f));
-					vecForceDir.z = Max(vecForceDir.z, 0.0f);
-					if(pEntity == FindPlayerPed()) vecForceDir.z = Min(vecForceDir.z, 1.0f);
-					pEntity->ApplyMoveForce(vecForceDir);
-					if(!pEntity->bPedPhysics) {
-						TurnEntityByExplosion(pEntity, position, vecForceDir);
+			}
+			if(!pEntity->GetIsStatic()) {
+				float fDamageMultiplier = Min((fRadius - fMagnitude) * 2.0f / fRadius, 1.0f);
+				CVector vecForceDir =
+				    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
+				                   Max(fMagnitude, 0.01f));
+				vecForceDir.z = Max(vecForceDir.z, 0.0f);
+				if(pEntity == FindPlayerPed()) vecForceDir.z = Min(vecForceDir.z, 1.0f);
+				pEntity->ApplyMoveForce(vecForceDir);
+				if(!pEntity->bPedPhysics) {
+					TurnEntityByExplosion(pEntity, position, vecForceDir);
+				}
+				switch(pEntity->GetType()) {
+				case ENTITY_TYPE_VEHICLE:
+					SwitchToPhysics(pEntity, pVehicle);
+					pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
+					                        1100.0f * fDamageMultiplier);
+					if(bProcessVehicleBombTimer) {
+						if(pVehicle->m_nBombTimer) pVehicle->m_nBombTimer /= 10;
 					}
-					switch(pEntity->GetType()) {
-					case ENTITY_TYPE_VEHICLE:
-						SwitchToPhysics(pEntity, pVehicle);
-						pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
-						                        1100.0f * fDamageMultiplier);
-						if(bProcessVehicleBombTimer) {
-							if(pVehicle->m_nBombTimer) pVehicle->m_nBombTimer /= 10;
-						}
-						break;
-					case ENTITY_TYPE_PED:
-						AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
-						break;
-					case ENTITY_TYPE_OBJECT:
-						pObject->ObjectDamage(300.0f * fDamageMultiplier);
-						break;
-					default: break;
-					}
+					break;
+				case ENTITY_TYPE_PED:
+					AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
+					break;
+				case ENTITY_TYPE_OBJECT:
+					pObject->ObjectDamage(300.0f * fDamageMultiplier);
+					break;
+				default: break;
 				}
 			}
 		}
