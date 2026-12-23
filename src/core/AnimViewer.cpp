@@ -326,6 +326,16 @@ StopTarget(void)
 	}
 }
 
+static void
+PrepareObject(CBaseModelInfo *modelInfo)
+{
+	if (!modelInfo->GetColModel())
+	{
+		modelInfo->SetColModel(&CTempColModels::ms_colModelWheel1);
+	}
+	CAnimViewer::pTarget->SetStatus(STATUS_ABANDONED);
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -376,11 +386,7 @@ CAnimViewer::Update(void)
 				pTarget->SetModelIndex(modelId);
 			} else {
 				pTarget = new CObject(modelId, true);
-				if (!modelInfo->GetColModel())
-				{
-					modelInfo->SetColModel(&CTempColModels::ms_colModelWheel1);
-				}
-				pTarget->SetStatus(STATUS_ABANDONED);
+				PrepareObject(modelInfo);
 			}
 			pTarget->SetPosition(0.0f, 0.0f, 0.0f);
 			CWorld::Add(pTarget);
