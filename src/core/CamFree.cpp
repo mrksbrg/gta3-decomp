@@ -39,6 +39,31 @@ RotateBehindPlayer(CCam *cam)
 		cam->Rotating = false;
 }
 
+static void
+UpdateAlphaAndRotation(CCam *cam, float BetaDiff, bool Shooting, float TargetOrientation)
+{
+	float TargetAlpha = cam->Alpha;
+	// 12deg to account for our little height offset. we're not working on the true alpha here
+	const float AlphaLimitUp = DEGTORAD(15.0f) + DEGTORAD(12.0f);
+	const float AlphaLimitDown = -DEGTORAD(15.0f) + DEGTORAD(12.0f);
+	if(Abs(BetaDiff) < DEGTORAD(25.0f) && ((CPed*)cam->CamTargetEntity)->GetMoveSpeed().Magnitude2D() > 0.01f){
+		// Limit alpha when player is walking towards camera
+		if(TargetAlpha > AlphaLimitUp) TargetAlpha = AlphaLimitUp;
+		if(TargetAlpha < AlphaLimitDown) TargetAlpha = AlphaLimitDown;
+	}
+
+	WellBufferMe(TargetAlpha, &cam->Alpha, &cam->AlphaSpeed, 0.2f, 0.1f, true);
+
+	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
+		cam->m_fTargetBeta = TargetOrientation;
+		cam->Rotating = true;
+	}
+
+	if(cam->Rotating){
+		RotateBehindPlayer(cam);
+	}
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -133,26 +158,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	float BetaDiff = TargetOrientation+PI - Beta;
 	while(BetaDiff >= PI) BetaDiff -= 2.0f*PI;
 	while(BetaDiff < -PI) BetaDiff += 2.0f*PI;
-	float TargetAlpha = Alpha;
-	// 12deg to account for our little height offset. we're not working on the true alpha here
-	const float AlphaLimitUp = DEGTORAD(15.0f) + DEGTORAD(12.0f);
-	const float AlphaLimitDown = -DEGTORAD(15.0f) + DEGTORAD(12.0f);
-	if(Abs(BetaDiff) < DEGTORAD(25.0f) && ((CPed*)CamTargetEntity)->GetMoveSpeed().Magnitude2D() > 0.01f){
-		// Limit alpha when player is walking towards camera
-		if(TargetAlpha > AlphaLimitUp) TargetAlpha = AlphaLimitUp;
-		if(TargetAlpha < AlphaLimitDown) TargetAlpha = AlphaLimitDown;
-	}
-
-	WellBufferMe(TargetAlpha, &Alpha, &AlphaSpeed, 0.2f, 0.1f, true);
-
-	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
-		m_fTargetBeta = TargetOrientation;
-		Rotating = true;
-	}
-
-	if(Rotating){
-		RotateBehindPlayer(this);
-	}
+	UpdateAlphaAndRotation(this, BetaDiff, Shooting, TargetOrientation);
 
 
 	if(TheCamera.m_bUseTransitionBeta)
