@@ -361,6 +361,13 @@ CVehicle::SetDriver(CPed *driver)
 	PushDownBy(this, driver);
 }
 
+static void
+SeatPassenger(CVehicle *vehicle, CPed *passenger, int n)
+{
+	vehicle->pPassengers[n] = passenger;
+	vehicle->m_nNumPassengers++;
+}
+
 bool
 CVehicle::AddPassenger(CPed *passenger)
 {
@@ -370,8 +377,7 @@ CVehicle::AddPassenger(CPed *passenger)
 
 	for(i = 0; i < m_nNumMaxPassengers; i++)
 		if(pPassengers[i] == nil){
-			pPassengers[i] = passenger;
-			m_nNumPassengers++;
+			SeatPassenger(this, passenger, i);
 			return true;
 		}
 	return false;
@@ -392,8 +398,7 @@ CVehicle::AddPassenger(CPed *passenger, uint8 n)
 	PushDownBy(this, passenger);
 
 	if(IsSeatFree(this, n)){
-		pPassengers[n] = passenger;
-		m_nNumPassengers++;
+		SeatPassenger(this, passenger, n);
 		return true;
 	}
 	return false;
