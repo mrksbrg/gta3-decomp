@@ -46,6 +46,28 @@ IsPlayingGetInAnim(CPed *ped, int vehAnim)
 	       || vehAnim == ANIM_STD_QUICKJACK || vehAnim == ANIM_STD_VAN_GET_IN_REAR_LHS || vehAnim == ANIM_STD_VAN_GET_IN_REAR_RHS);
 }
 
+static void
+TurnGraduallyToDest(CPed *ped, CVector &neededPos)
+{
+	float limitedDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
+	float timeUntilStateChange = (ped->m_nPedStateTimer - CTimer::GetTimeInMilliseconds())/600.0f;
+
+	if (timeUntilStateChange <= 0.0f) {
+		ped->m_vecOffsetSeek.x = 0.0f;
+		ped->m_vecOffsetSeek.y = 0.0f;
+	}
+	ped->m_vecOffsetSeek.z = 0.0f;
+
+	neededPos -= timeUntilStateChange * ped->m_vecOffsetSeek;
+
+	if (PI + ped->m_fRotationCur < limitedDest) {
+		limitedDest -= 2 * PI;
+	} else if (ped->m_fRotationCur - PI > limitedDest) {
+		limitedDest += 2 * PI;
+	}
+	ped->m_fRotationCur -= (ped->m_fRotationCur - limitedDest) * (1.0f - timeUntilStateChange);
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -281,23 +303,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	if (!stillGettingInOut) {
 		m_fRotationCur = m_fRotationDest;
 	} else {
-		float limitedDest = CGeneral::LimitRadianAngle(m_fRotationDest);
-		float timeUntilStateChange = (m_nPedStateTimer - CTimer::GetTimeInMilliseconds())/600.0f;
-
-		if (timeUntilStateChange <= 0.0f) {
-			m_vecOffsetSeek.x = 0.0f;
-			m_vecOffsetSeek.y = 0.0f;
-		}
-		m_vecOffsetSeek.z = 0.0f;
-
-		neededPos -= timeUntilStateChange * m_vecOffsetSeek;
-
-		if (PI + m_fRotationCur < limitedDest) {
-			limitedDest -= 2 * PI;
-		} else if (m_fRotationCur - PI > limitedDest) {
-			limitedDest += 2 * PI;
-		}
-		m_fRotationCur -= (m_fRotationCur - limitedDest) * (1.0f - timeUntilStateChange);
+		TurnGraduallyToDest(this, neededPos);
 	}
 
 	if (seatPosMult > 0.2f || vehIsUpsideDown) {
