@@ -40,6 +40,17 @@ PressDPadKeys(RwInt32 c, CPad *pad1)
 	if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 255;
 }
 
+static void
+PressButtonKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == 'B' ) pad1->PCTempKeyState.Start = 255;
+	if ( c == 'N' ) pad1->PCTempKeyState.Select = 255;
+	if ( c == 'M' ) pad1->PCTempKeyState.Square = 255;
+	if ( c == ',' ) pad1->PCTempKeyState.Triangle = 255;
+	if ( c == '.' ) pad1->PCTempKeyState.Cross = 255;
+	if ( c == '/' ) pad1->PCTempKeyState.Circle = 255;
+}
+
 /*
  *****************************************************************************
  */
@@ -353,12 +364,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 			PressStickKeys(c, pad1);
 			PressShoulderKeys(c, pad1);
 			PressDPadKeys(c, pad1);
-			if ( c == 'B' ) pad1->PCTempKeyState.Start = 255;
-			if ( c == 'N' ) pad1->PCTempKeyState.Select = 255;
-			if ( c == 'M' ) pad1->PCTempKeyState.Square = 255;
-			if ( c == ',' ) pad1->PCTempKeyState.Triangle = 255;
-			if ( c == '.' ) pad1->PCTempKeyState.Cross = 255;
-			if ( c == '/' ) pad1->PCTempKeyState.Circle = 255;
+			PressButtonKeys(c, pad1);
 			if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 255;
 			if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 255;
 		}
