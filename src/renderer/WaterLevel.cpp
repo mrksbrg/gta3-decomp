@@ -652,6 +652,15 @@ RenderSmallSector(const CVector2D &camPos, float fSmallX, float fSmallY, float f
 		CWaterLevel::RenderOneFlatSmallWaterPoly(fSmallX, fSmallY, fZ, color);
 }
 
+static bool
+IsBirdWeather(void)
+{
+	return !CCullZones::CamNoRain()
+	       && !CCullZones::PlayerNoRain()
+	       && CWeather::NewWeatherType == WEATHER_SUNNY
+	       && CClock::GetHours() > 6 && CClock::GetHours() < 20;
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -989,11 +998,7 @@ CWaterLevel::RenderWater()
 	
 	CVector cur_pos = TheCamera.GetPosition();
 	
-	if ( !CCullZones::CamNoRain()
-		&& !CCullZones::PlayerNoRain()
-		&& CWeather::NewWeatherType == WEATHER_SUNNY
-		&& CClock::GetHours() > 6 && CClock::GetHours() < 20
-		&& WavesCalculatedThisFrame)
+	if ( IsBirdWeather() && WavesCalculatedThisFrame )
 	{
 		static CVector prev_pos(0.0f, 0.0f, 0.0f);
 		static CVector prev_front(0.0f, 0.0f, 0.0f);
