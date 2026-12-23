@@ -121,6 +121,13 @@ DrawOddJobMessage2(void)
 }
 
 static void
+PlayHelpMessageSound()
+{
+	if (TheCamera.m_ScreenReductionPercentage == 0.0f)
+		DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
+}
+
+static void
 StartHelpMessageFade(void)
 {
 	switch (CHud::m_HelpMessageState) {
@@ -131,8 +138,7 @@ StartHelpMessageFade(void)
 		CMessages::WideStringCopy(CHud::m_HelpMessageToPrint, CHud::m_HelpMessage, HELP_MSG_LENGTH);
 		CHud::m_HelpMessageDisplayTime = CMessages::GetWideStringLength(CHud::m_HelpMessage) / 20.0f + 3.0f;
 
-		if (TheCamera.m_ScreenReductionPercentage == 0.0f)
-			DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
+		PlayHelpMessageSound();
 		break;
 	case 1:
 	case 2:
