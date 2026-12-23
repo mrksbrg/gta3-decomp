@@ -531,13 +531,13 @@ CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bo
 
 		e->m_scanCode = GetCurrentScanCode();
 
-		if(CanBlockLine(e, ignoreSomeObjects)) {
+		if(!CanBlockLine(e, ignoreSomeObjects))
+			continue;
 
-			colmodel = CModelInfo::GetColModel(e->GetModelIndex());
+		colmodel = CModelInfo::GetColModel(e->GetModelIndex());
 
-			if(CCollision::TestLineOfSight(line, e->GetMatrix(), *colmodel, ignoreSeeThrough))
-				return false;
-		}
+		if(CCollision::TestLineOfSight(line, e->GetMatrix(), *colmodel, ignoreSeeThrough))
+			return false;
 	}
 
 	return true;
