@@ -220,6 +220,17 @@ INITSAVEBUF
 VALIDATESAVEBUF(size)
 }
 
+static bool
+HasPassenger(CVehicle *pVehicle)
+{
+	bool bHasPassenger = false;
+	for (int j = 0; j < ARRAY_SIZE(pVehicle->pPassengers); j++) {
+		if (pVehicle->pPassengers[j])
+			bHasPassenger = true;
+	}
+	return bHasPassenger;
+}
+
 void CPools::SaveVehiclePool(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -230,11 +241,7 @@ INITSAVEBUF
 		CVehicle* pVehicle = GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		bool bHasPassenger = false;
-		for (int j = 0; j < ARRAY_SIZE(pVehicle->pPassengers); j++) {
-			if (pVehicle->pPassengers[j])
-				bHasPassenger = true;
-		}
+		bool bHasPassenger = HasPassenger(pVehicle);
 #ifdef MISSION_REPLAY
 		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
 #ifdef FIX_BUGS
@@ -263,11 +270,7 @@ INITSAVEBUF
 		CVehicle* pVehicle = GetVehiclePool()->GetSlot(i);
 		if (!pVehicle)
 			continue;
-		bool bHasPassenger = false;
-		for (int j = 0; j < ARRAY_SIZE(pVehicle->pPassengers); j++) {
-			if (pVehicle->pPassengers[j])
-				bHasPassenger = true;
-		}
+		bool bHasPassenger = HasPassenger(pVehicle);
 #ifdef MISSION_REPLAY
 		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
 #endif
