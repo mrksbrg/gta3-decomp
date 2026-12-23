@@ -493,10 +493,16 @@ CheckHowLongPlayerStandsStill(CPlayerPed *player)
 	}
 }
 
+static bool
+FiresOutsideScope(CPlayerPed *player, CPad *padUsed)
+{
+	return padUsed && padUsed->WeaponJustDown() && player->m_nPedState != PED_SNIPER_MODE;
+}
+
 static void
 PlaySoundOfWeaponWithoutZoom(CPlayerPed *player, CPad *padUsed)
 {
-	if (padUsed && padUsed->WeaponJustDown() && player->m_nPedState != PED_SNIPER_MODE) {
+	if (FiresOutsideScope(player, padUsed)) {
 
 		// ...Really?
 		eWeaponType playerWeapon = FindPlayerPed()->GetWeapon()->m_eWeaponType;
