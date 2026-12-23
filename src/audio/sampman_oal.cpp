@@ -979,6 +979,23 @@ OpenDeviceAndContext(int index)
 	alcMakeContextCurrent(ALContext);
 }
 
+static void
+SetUpSources(int index)
+{
+	SetUpListener();
+
+	if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
+	{
+		_effectsSupported = providers[index].bSupportsFx;
+		alGenAuxiliaryEffectSlots(1, &ALEffectSlot);
+		alGenEffects(1, &ALEffect);
+	}
+
+	SetUpStreamSources();
+
+	SetUpChannels();
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1033,18 +1050,7 @@ cSampleManager::Initialise(void)
 			return FALSE;
 		}
 		
-		SetUpListener();
-		
-		if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
-		{
-			_effectsSupported = providers[index].bSupportsFx;
-			alGenAuxiliaryEffectSlots(1, &ALEffectSlot);
-			alGenEffects(1, &ALEffect);
-		}
-
-		SetUpStreamSources();
-		
-		SetUpChannels();
+		SetUpSources(index);
 		
 		if ( IsFXSupported() )
 		{
