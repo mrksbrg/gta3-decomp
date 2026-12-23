@@ -466,3 +466,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CMenuManager::ProcessOnOffMenuOptions,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CMenuManager::LoadSettings,src/core/FrontendSettings.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,identical,19.44.35230,d06a7ceb3560,

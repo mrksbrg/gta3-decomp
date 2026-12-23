@@ -82,6 +82,17 @@ FinishModel(CBaseModelInfo *mi, int32 streamId)
 		CTxdStore::RemoveRefWithoutDelete(mi->GetTxdSlot());
 }
 
+static bool
+StartLoadOfVehicle(RwStream *stream, int32 streamId)
+{
+	bool success;
+	CModelInfo::GetModelInfo(streamId)->AddRef();
+	success = CFileLoader::StartLoadClumpFile(stream, streamId);
+	if(success)
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
+	return success;
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -133,10 +144,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 #endif
 		} else if (mi->GetModelType() == MITYPE_VEHICLE) {
 			// load vehicles in two parts
-			CModelInfo::GetModelInfo(streamId)->AddRef();
-			success = CFileLoader::StartLoadClumpFile(stream, streamId);
-			if(success)
-				ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
+			success = StartLoadOfVehicle(stream, streamId);
 		}else{
 			success = CFileLoader::LoadClumpFile(stream, streamId);
 #ifdef USE_CUSTOM_ALLOCATOR
