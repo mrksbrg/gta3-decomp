@@ -58,3 +58,4 @@ lap1-056,src/core/Stats.cpp,function CStats::SaveStats,2026-12-23 16:51,e5094003
 lap1-057,src/core/Radar.cpp,function RemoveMapSection,2026-12-23 16:52,0d7c512715,2.5,1,2026-12-23 16:52,7e75877533,2.58,kept
 lap1-058,src/core/Radar.cpp,function CRadar::DrawBlips,2026-12-23 16:52,f5afec87de,2.58,1,2026-12-23 16:52,855baf36a5,2.59,kept
 lap1-059,src/core/User.cpp,function CPlaceName::Process,2026-12-23 16:53,09746772e2,9.09,0,2026-12-23 16:54,1312ed375e,9.09,undone
+lap1-060,src/core/ZoneCull.cpp,function CCullZones::FindAttributesForCoors,2026-12-23 16:55,1e1da49b9c,1.75,,,,,open
