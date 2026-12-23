@@ -203,6 +203,20 @@ PlaceOnTrackAndMoveDoors(CTrain *train, float *engineTrackSpeed, const CVector &
 		}
 }
 
+static void
+RequestOrRemoveModel(CTrain *train)
+{
+	if(train->m_isFarAway){
+		if(train->m_rwObject)
+			train->DeleteRwObject();
+	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
+		SetModelAgain(train);
+	}else{
+		if(FindPlayerCoors().z * train->GetPosition().z >= 0.0f)
+			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
+	}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -296,15 +310,7 @@ CTrain::ProcessControl(void)
 	UpdatePositionInWorld(this);
 
 	// request/remove model
-	if(m_isFarAway){
-		if(m_rwObject)
-			DeleteRwObject();
-	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
-		SetModelAgain(this);
-	}else{
-		if(FindPlayerCoors().z * GetPosition().z >= 0.0f)
-			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
-	}
+	RequestOrRemoveModel(this);
 
 	// Hit stuff
 	if(m_bIsFirstWagon && GetStatus()== STATUS_TRAIN_MOVING){
