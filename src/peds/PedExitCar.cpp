@@ -24,10 +24,16 @@ HasMovementInput(CPad *pad)
 }
 
 static bool
-ShouldLeaveDoorOpen(CVehicle *veh, CPad *pad, bool engineIsIntact)
+WalksAwayAlready(CVehicle *veh, CPad *pad)
 {
 	return !pad->ArePlayerControlsDisabled() && veh->m_nDoorLock != CARLOCK_FORCE_SHUT_DOORS
-		&& HasMovementInput(pad)
+		&& HasMovementInput(pad);
+}
+
+static bool
+ShouldLeaveDoorOpen(CVehicle *veh, CPad *pad, bool engineIsIntact)
+{
+	return WalksAwayAlready(veh, pad)
 		|| veh->bIsBus
 		|| veh->m_pCarFire
 		|| engineIsIntact;
@@ -692,7 +698,6 @@ CheckIfSomeoneExits(CVehicle *veh, uint8 doorFlag, bool &someoneExitsFromOurExit
 		someoneExitsFromOurExitDoor = true;
 }
 
-// wantedDoorNode = 0 means that func. will determine it
 static bool
 IsRandomPed(CPed *ped)
 {
@@ -706,6 +711,7 @@ ShowPedInBus(CPed *ped, CVehicle *veh)
 		ped->bRenderPedInCar = true;
 }
 
+// wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 {
