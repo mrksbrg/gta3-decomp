@@ -304,6 +304,24 @@ CPed::CollideWithPed(CPed *collideWith)
 	}
 }
 
+static void
+ThrowBonnet(CVehicle *car)
+{
+	if (car->m_vehType == VEHICLE_TYPE_CAR) {
+		CObject *bonnet = ((CAutomobile*)car)->RemoveBonnetInPedCollision();
+
+		if (bonnet) {
+			if (CGeneral::GetRandomNumber() & 1) {
+				bonnet->m_vecMoveSpeed += Multiply3x3(car->GetMatrix(), CVector(0.1f, 0.0f, 0.5f));
+			} else {
+				bonnet->m_vecMoveSpeed += Multiply3x3(car->GetMatrix(), CVector(-0.1f, 0.0f, 0.5f));
+			}
+			CVector forceDir = car->GetUp() * 10.0f;
+			bonnet->ApplyTurnForce(forceDir, car->GetForward());
+		}
+	}
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -445,19 +463,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 					if (damageDir > 3)
 						damageDir = damageDir - 4;
 
-					if (car->m_vehType == VEHICLE_TYPE_CAR) {
-						CObject *bonnet = ((CAutomobile*)car)->RemoveBonnetInPedCollision();
-
-						if (bonnet) {
-							if (CGeneral::GetRandomNumber() & 1) {
-								bonnet->m_vecMoveSpeed += Multiply3x3(car->GetMatrix(), CVector(0.1f, 0.0f, 0.5f));
-							} else {
-								bonnet->m_vecMoveSpeed += Multiply3x3(car->GetMatrix(), CVector(-0.1f, 0.0f, 0.5f));
-							}
-							CVector forceDir = car->GetUp() * 10.0f;
-							bonnet->ApplyTurnForce(forceDir, car->GetForward());
-						}
-					}
+					ThrowBonnet(car);
 				}
 			}
 		}
