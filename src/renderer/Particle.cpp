@@ -1117,6 +1117,21 @@ FadeParticleToBlack(CParticle *particle, tParticleSystemData *psystem)
 	}
 }
 
+static void
+UpdateParticleZRotation(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( psystem->m_nZRotationAngleChangeAmount != 0 )
+	{
+		if ( particle->m_nZRotationTimer >= psystem->m_nZRotationChangeTime )
+		{
+			particle->m_nZRotationTimer = 0;
+			particle->m_nCurrentZRotation += psystem->m_nZRotationAngleChangeAmount;
+		}
+		else
+			++particle->m_nZRotationTimer;
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -1456,16 +1471,7 @@ void CParticle::Update()
 					++particle->m_nFadeAlphaTimer;
 			}
 			
-			if ( psystem->m_nZRotationAngleChangeAmount != 0 )
-			{
-				if ( particle->m_nZRotationTimer >= psystem->m_nZRotationChangeTime )
-				{
-					particle->m_nZRotationTimer = 0;
-					particle->m_nCurrentZRotation += psystem->m_nZRotationAngleChangeAmount;
-				}
-				else
-					++particle->m_nZRotationTimer;
-			}
+			UpdateParticleZRotation(particle, psystem);
 			
 			if ( psystem->m_fZRadiusChangeAmount != 0.0f )
 			{
