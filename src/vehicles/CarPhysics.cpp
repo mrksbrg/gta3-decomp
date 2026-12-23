@@ -634,27 +634,27 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
 	for (CPtrNode *node = list.first; node; node = node->next) {
 		CVehicle *veh = (CVehicle*)node->item;
-		if (veh->IsCar() && veh->m_scanCode != CWorld::GetCurrentScanCode()) {
-			veh->m_scanCode = CWorld::GetCurrentScanCode();
+		if (!veh->IsCar() || veh->m_scanCode == CWorld::GetCurrentScanCode())
+			continue;
+		veh->m_scanCode = CWorld::GetCurrentScanCode();
 
-			if (Abs(GetPosition().x - veh->GetPosition().x) < 10.0f) {
+		if (Abs(GetPosition().x - veh->GetPosition().x) < 10.0f) {
 
-				if (Abs(GetPosition().y - veh->GetPosition().y) < 10.0f
-					&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
+			if (Abs(GetPosition().y - veh->GetPosition().y) < 10.0f
+				&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
 
-					for(int wheel = 0; wheel < 4; wheel++) {
+				for(int wheel = 0; wheel < 4; wheel++) {
 
-						if (CanWheelGetBloody(veh, wheel)) {
+					if (CanWheelGetBloody(veh, wheel)) {
 
-							CColModel *vehCol = veh->GetModelInfo()->GetColModel();
-							CVector approxWheelOffset = GetWheelOffset(vehCol, wheel);
+						CColModel *vehCol = veh->GetModelInfo()->GetColModel();
+						CVector approxWheelOffset = GetWheelOffset(vehCol, wheel);
 
-							// I hope so
-							CVector wheelPos = veh->GetMatrix() * approxWheelOffset;
-							if (Abs(wheelPos.z - GetPosition().z) < 2.0f) {
+						// I hope so
+						CVector wheelPos = veh->GetMatrix() * approxWheelOffset;
+						if (Abs(wheelPos.z - GetPosition().z) < 2.0f) {
 
-								SplashWheel(this, veh, wheel, wheelPos);
-							}
+							SplashWheel(this, veh, wheel, wheelPos);
 						}
 					}
 				}

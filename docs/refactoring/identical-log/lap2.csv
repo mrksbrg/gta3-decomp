@@ -316,3 +316,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CWeapon::DoBulletImpact,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoBulletImpact differs; CWeapon::DoBulletImpact is new; None is new
 2026-12-23,,E,CWeapon::FireInstantHit,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: None is new; None is gone; CWeapon::FireInstantHit differs; CGeneral::GetRandomNumberInRange is gone
 2026-12-23,,D,CWeapon::FireInstantHit,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: None is new; None is gone; CWeapon::FireInstantHit differs; CWeapon::FireInstantHit is gone and 1 more
+2026-12-23,,E,CCollision::LoadCollisionWhenINeedIt,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/Collision.cpp: CCollision::LoadCollisionWhenINeedIt differs; GetLevelAroundVehicle is new
+2026-12-23,,G,CPed::MakeTyresMuddySectorList,src/vehicles/CarPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
