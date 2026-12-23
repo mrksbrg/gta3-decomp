@@ -1025,6 +1025,18 @@ UpdatePickupsAndGarages()
 	CTimeCycle::Update();
 }
 
+static void
+UpdateVehiclesAndEffects()
+{
+	CTrain::UpdateTrains();
+	CPlane::UpdatePlanes();
+	CHeli::UpdateHelis();
+	CDarkel::Update();
+	CSkidmarks::Update();
+	CAntennas::Update();
+	CGlass::Update();
+}
+
 void CGame::Process(void) 
 {
 	CPad::UpdatePads();
@@ -1066,13 +1078,7 @@ void CGame::Process(void)
 		POP_MEMID();
 
 		CCollision::Update();
-		CTrain::UpdateTrains();
-		CPlane::UpdatePlanes();
-		CHeli::UpdateHelis();
-		CDarkel::Update();
-		CSkidmarks::Update();
-		CAntennas::Update();
-		CGlass::Update();
+		UpdateVehiclesAndEffects();
 #ifdef GTA_SCENE_EDIT
 		CSceneEdit::Update();
 #endif
