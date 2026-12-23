@@ -340,11 +340,17 @@ CCamera::UpdateTargetEntity(void)
 
 
 
+static bool
+IsScriptInControl(CCamera *camera, int32 controller)
+{
+	return controller == CAMCONTROL_OBBE && camera->WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT;
+}
+
 void
 CCamera::TakeControl(CEntity *target, int16 mode, int16 typeOfSwitch, int32 controller)
 {
 	bool doSwitch = true;
-	if(controller == CAMCONTROL_OBBE && WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT)
+	if(IsScriptInControl(this, controller))
 		doSwitch = false;
 	if(doSwitch){
 		WhoIsInControlOfTheCamera = controller;
