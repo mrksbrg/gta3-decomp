@@ -1919,6 +1919,15 @@ StartStreamAt(uint8 nStream, uint32 position)
 	_bIsMp3Active = TRUE;
 }
 
+static void
+StartFromPosition(CStream *stream, uint32 position)
+{
+	if (position != 0)
+		stream->SetPosMS(position);
+
+	stream->Start();
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -1956,10 +1965,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 #endif
 						stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
 					if ( stream->Setup() ) {
-						if (position != 0)
-							stream->SetPosMS(position);
-
-						stream->Start();
+						StartFromPosition(stream, position);
 
 						return TRUE;
 					} else {
@@ -1998,10 +2004,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 							stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
 
 						if (stream->Setup()) {
-							if (position != 0)
-								stream->SetPosMS(position);
-
-							stream->Start();
+							StartFromPosition(stream, position);
 
 							return TRUE;
 						} else {
@@ -2036,10 +2039,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 		stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
 	
 	if ( stream->Setup() ) {
-		if (position != 0)
-			stream->SetPosMS(position);	
-
-		stream->Start();
+		StartFromPosition(stream, position);
 		
 		return TRUE;
 	} else {
