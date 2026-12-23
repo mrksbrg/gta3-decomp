@@ -1394,6 +1394,18 @@ FindHydraulicFrequency(int16 event)
 	return 13118;
 }
 
+static void
+SetLooping(tSound &sample, bool8 bLoop)
+{
+	if (bLoop) {
+		sample.m_nLoopCount = 0;
+		sample.m_bStatic = FALSE;
+	} else {
+		sample.m_nLoopCount = 1;
+		sample.m_bStatic = TRUE;
+	}
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1722,13 +1734,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		if (!(m_sQueueSample.m_nVolume > 0))
 			continue;
 
-		if (bLoop) {
-			m_sQueueSample.m_nLoopCount = 0;
-			m_sQueueSample.m_bStatic = FALSE;
-		} else {
-			m_sQueueSample.m_nLoopCount = 1;
-			m_sQueueSample.m_bStatic = TRUE;
-		}
+		SetLooping(m_sQueueSample, bLoop);
 		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
 		SET_EMITTING_VOLUME(Vol);
 		m_sQueueSample.m_bReverb = TRUE;
