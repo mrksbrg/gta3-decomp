@@ -20,6 +20,7 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import tested  # noqa: E402
 
 SRC = """#include "common.h"
 
@@ -117,6 +118,27 @@ class Guard(unittest.TestCase):
         twice = SRC.replace("ms_n += 2;", "ms_n += 2; ms_n += 2;")
         self.assertTrue(guard.compare(twice, SRC)[0])
         self.assertEqual(guard.compare(twice, SRC, dedup=True)[0], [])
+
+
+class Tested(unittest.TestCase):
+    A = "int f()\n{\n\tif(a){\n\t\tb();\n\t}\n\tc();\n}\n"
+
+    def test_moved_indentation_is_no_change(self):
+        self.assertEqual(tested.changed_lines(self.A, self.A.replace("\t\tb", "\tb")), set())
+
+    def test_changed_line_and_mapping(self):
+        b = "// new\n" + self.A.replace("c();", "d();")
+        self.assertEqual(tested.changed_lines(self.A, b), {6})
+        m = tested.mapping(self.A, b)
+        self.assertEqual((m[5], m.get(7)), (4, None))
+
+    def test_full_run_wins_over_the_sample(self):
+        r = tested.load({"src/peds/Ped.cpp"})["src/peds/Ped.cpp"]
+        self.assertEqual(sum(sum(c.values()) for c in r.values()), 2312)
+
+    def test_judge(self):
+        self.assertEqual([tested.judge(*x) for x in ((0, 0), (0, 1), (1, 2), (1, 1))],
+                         ["no mutants", "FAIL", "SENSITIVE", "ok"])
 
 
 class PickRuns(unittest.TestCase):
