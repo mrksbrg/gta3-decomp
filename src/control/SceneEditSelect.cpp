@@ -136,16 +136,23 @@ void CSceneEdit::SelectActor2(void)
 	}
 }
 
+static CVehicle *
+SelectPreviousVehicle(void)
+{
+	CVehicle *pVehicle;
+	do {
+		if (--CSceneEdit::m_nVehicle < 0)
+			CSceneEdit::m_nVehicle = CSceneEdit::NUM_VEHICLES_IN_MOVIE - 1;
+		pVehicle = CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
+	} while (pVehicle == nil);
+	return pVehicle;
+}
+
 static void
 ChooseVehicleWithPad(void)
 {
 	if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
-		CVehicle* pVehicle;
-		do {
-			if (--CSceneEdit::m_nVehicle < 0)
-				CSceneEdit::m_nVehicle = CSceneEdit::NUM_VEHICLES_IN_MOVIE - 1;
-			pVehicle = CSceneEdit::pVehicles[CSceneEdit::m_nVehicle];
-		} while (pVehicle == nil);
+		SelectPreviousVehicle();
 	}
 	else if (CPad::GetPad(1)->GetRightShoulder1JustDown()) {
 		CVehicle* pVehicle;
