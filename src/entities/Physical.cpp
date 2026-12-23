@@ -1872,6 +1872,27 @@ CPhysical::ProcessShift(void)
 // x is the number of units (m) we would like to step
 #define NUMSTEPS(x) Ceil(Sqrt(distSq) * (1.0f/(x)))
 
+static void
+ResetSuspension(CPhysical *physical)
+{
+	if(physical->IsVehicle()){
+		CVehicle *veh = (CVehicle*)physical;
+		if(veh->m_vehType == VEHICLE_TYPE_CAR){
+			CAutomobile *car = (CAutomobile*)physical;
+			car->m_aSuspensionSpringRatio[0] = 1.0f;
+			car->m_aSuspensionSpringRatio[1] = 1.0f;
+			car->m_aSuspensionSpringRatio[2] = 1.0f;
+			car->m_aSuspensionSpringRatio[3] = 1.0f;
+		}else if(veh->m_vehType == VEHICLE_TYPE_BIKE){
+			CBike* bike = (CBike*)physical;
+			bike->m_aSuspensionSpringRatio[0] = 1.0f;
+			bike->m_aSuspensionSpringRatio[1] = 1.0f;
+			bike->m_aSuspensionSpringRatio[2] = 1.0f;
+			bike->m_aSuspensionSpringRatio[3] = 1.0f;
+		}
+	}
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -1975,22 +1996,7 @@ CPhysical::ProcessCollision(void)
 			savedMatrix.GetPosition().z = GetPosition().z;
 		GetMatrix() = savedMatrix;
 		CTimer::SetTimeStep(savedTimeStep);
-		if(IsVehicle()){
-			CVehicle *veh = (CVehicle*)this;
-			if(veh->m_vehType == VEHICLE_TYPE_CAR){
-				CAutomobile *car = (CAutomobile*)this;
-				car->m_aSuspensionSpringRatio[0] = 1.0f;
-				car->m_aSuspensionSpringRatio[1] = 1.0f;
-				car->m_aSuspensionSpringRatio[2] = 1.0f;
-				car->m_aSuspensionSpringRatio[3] = 1.0f;
-			}else if(veh->m_vehType == VEHICLE_TYPE_BIKE){
-				CBike* bike = (CBike*)this;
-				bike->m_aSuspensionSpringRatio[0] = 1.0f;
-				bike->m_aSuspensionSpringRatio[1] = 1.0f;
-				bike->m_aSuspensionSpringRatio[2] = 1.0f;
-				bike->m_aSuspensionSpringRatio[3] = 1.0f;
-			}
-		}
+		ResetSuspension(this);
 	}
 	
 	ApplyMoveSpeed();
