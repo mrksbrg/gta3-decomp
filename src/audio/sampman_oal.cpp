@@ -1787,6 +1787,18 @@ cSampleManager::StartPreloadedStreamedFile(uint8 nStream)
 #endif
 }
 
+static void
+OpenSong(tMP3Entry *mp3, uint8 nFile, uint8 nStream, char *filename)
+{
+	if (mp3->pLinkPath != NULL)
+		aStream[nStream]->Open(mp3->pLinkPath, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
+	else {
+		strcpy(filename, _mp3DirectoryPath);
+		strcat(filename, mp3->aFilename);
+		aStream[nStream]->Open(filename, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
+	}
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -1890,13 +1902,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 						return FALSE;
 					}
 				}
-				if (mp3->pLinkPath != NULL)
-					aStream[nStream]->Open(mp3->pLinkPath, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-				else {
-					strcpy(filename, _mp3DirectoryPath);
-					strcat(filename, mp3->aFilename);
-					aStream[nStream]->Open(filename, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-				}
+				OpenSong(mp3, nFile, nStream, filename);
 
 				if (aStream[nStream]->Setup()) {
 					aStream[nStream]->Start();
