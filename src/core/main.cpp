@@ -1467,6 +1467,12 @@ RenderEffects(void)
 	POP_RENDERGROUP();
 }
 
+static bool
+HasScope(int weaponType)
+{
+	return weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKETLAUNCHER;
+}
+
 void
 Render2dStuff(void)
 {
@@ -1502,7 +1508,7 @@ Render2dStuff(void)
 		firstPersonWeapon = true;
 
 	// Draw black border for sniper and rocket launcher
-	if((weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKETLAUNCHER) && firstPersonWeapon){
+	if(HasScope(weaponType) && firstPersonWeapon){
 		CRGBA black(0, 0, 0, 255);
 
 		// top and bottom strips
