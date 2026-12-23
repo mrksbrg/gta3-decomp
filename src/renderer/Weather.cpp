@@ -231,6 +231,34 @@ UpdateRain(void)
 #endif
 }
 
+static void
+UpdateWetRoads(void)
+{
+	if (CWeather::OldWeatherType == WEATHER_RAINY) {
+		if (CWeather::NewWeatherType == WEATHER_RAINY)
+			CWeather::WetRoads = 1.0f;
+		else
+			CWeather::WetRoads = 1.0f - CWeather::InterpolationValue;
+	}
+	else {
+		if (CWeather::NewWeatherType == WEATHER_RAINY)
+			CWeather::WetRoads = CWeather::InterpolationValue;
+		else
+			CWeather::WetRoads = 0.0f;
+	}
+}
+
+static void
+UpdateFoggyness(void)
+{
+	if (CWeather::OldWeatherType == WEATHER_FOGGY)
+		CWeather::Foggyness = 1.0f - CWeather::InterpolationValue;
+	else
+		CWeather::Foggyness = 0.0f;
+	if (CWeather::NewWeatherType == WEATHER_FOGGY)
+		CWeather::Foggyness += CWeather::InterpolationValue;
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
@@ -263,18 +291,7 @@ void CWeather::Update(void)
 	PlayThunder();
 
 	// Wet roads
-	if (OldWeatherType == WEATHER_RAINY) {
-		if (NewWeatherType == WEATHER_RAINY)
-			WetRoads = 1.0f;
-		else
-			WetRoads = 1.0f - InterpolationValue;
-	}
-	else {
-		if (NewWeatherType == WEATHER_RAINY)
-			WetRoads = InterpolationValue;
-		else
-			WetRoads = 0.0f;
-	}
+	UpdateWetRoads();
 
 	// Rain
 	UpdateRain();
@@ -283,12 +300,7 @@ void CWeather::Update(void)
 	UpdateCloudCoverage();
 	
 	// Fog
-	if (OldWeatherType == WEATHER_FOGGY)
-		Foggyness = 1.0f - InterpolationValue;
-	else
-		Foggyness = 0.0f;
-	if (NewWeatherType == WEATHER_FOGGY)
-		Foggyness += InterpolationValue;
+	UpdateFoggyness();
 	if (IsRainbowVisible())
 		Rainbow = 1.0f - 4.0f * Abs(InterpolationValue - 0.25f) / 4.0f;
 	else
