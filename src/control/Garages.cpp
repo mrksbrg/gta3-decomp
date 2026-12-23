@@ -2282,6 +2282,14 @@ int32 CGarages::FindMaxNumStoredCarsForGarage(uint8 type)
 	return 0;
 }
 
+static bool
+IsPointInsideGarage(const CVector &point, int i)
+{
+	return point.x > CGarages::aGarages[i].m_fX1 && point.x < CGarages::aGarages[i].m_fX2 &&
+		point.y > CGarages::aGarages[i].m_fY1 && point.y < CGarages::aGarages[i].m_fY2 &&
+		point.z > CGarages::aGarages[i].m_fZ1 && point.z < CGarages::aGarages[i].m_fZ2;
+}
+
 bool CGarages::IsPointWithinHideOutGarage(Const CVector& point)
 {
 	for (int i = 0; i < NUM_GARAGES; i++) {
@@ -2289,9 +2297,7 @@ bool CGarages::IsPointWithinHideOutGarage(Const CVector& point)
 		case GARAGE_HIDEOUT_ONE:
 		case GARAGE_HIDEOUT_TWO:
 		case GARAGE_HIDEOUT_THREE:
-			if (point.x > aGarages[i].m_fX1 && point.x < aGarages[i].m_fX2 &&
-				point.y > aGarages[i].m_fY1 && point.y < aGarages[i].m_fY2 &&
-				point.z > aGarages[i].m_fZ1 && point.z < aGarages[i].m_fZ2)
+			if (IsPointInsideGarage(point, i))
 				return true;
 		default: break;
 		}
