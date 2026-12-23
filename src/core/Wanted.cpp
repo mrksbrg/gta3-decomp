@@ -335,6 +335,17 @@ CWanted::UpdateWantedLevel()
 		m_nLastWantedLevelChange = CTimer::GetTimeInMilliseconds();
 }
 
+static bool
+IsPoliceCarNear(CVehicle *vehicle, const CVector &posn, float radius)
+{
+	return vehicle &&
+	       vehicle->bIsLawEnforcer &&
+	       IsPoliceVehicleModel(vehicle->GetModelIndex()) &&
+	       vehicle != FindPlayerVehicle() &&
+	       vehicle->GetStatus() != STATUS_ABANDONED && vehicle->GetStatus() != STATUS_WRECKED &&
+	       (posn - vehicle->GetPosition()).Magnitude() < radius;
+}
+
 int32
 CWanted::WorkOutPolicePresence(CVector posn, float radius)
 {
@@ -355,12 +366,7 @@ CWanted::WorkOutPolicePresence(CVector posn, float radius)
 	i = CPools::GetVehiclePool()->GetSize();
 	while(--i >= 0){
 		vehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if(vehicle &&
-		   vehicle->bIsLawEnforcer &&
-		   IsPoliceVehicleModel(vehicle->GetModelIndex()) &&
-		   vehicle != FindPlayerVehicle() &&
-		   vehicle->GetStatus() != STATUS_ABANDONED && vehicle->GetStatus() != STATUS_WRECKED &&
-		   (posn - vehicle->GetPosition()).Magnitude() < radius)
+		if(IsPoliceCarNear(vehicle, posn, radius))
 			numPolice++;
 	}
 
