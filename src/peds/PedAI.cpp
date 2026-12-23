@@ -2664,6 +2664,12 @@ IsPlayerDrivingOffAtOnce(CPed *ped, CVehicle *veh)
 	       && veh->IsCar();
 }
 
+static bool
+ShouldRemoveDriver(CPed *ped, CPed *driver)
+{
+	return driver && (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK);
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -2731,7 +2737,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 			((CAutomobile*)veh)->Damage.SetDoorStatus(enterDoor, DOOR_STATUS_SWINGING);
 	}
 	CPed *driver = veh->pDriver;
-	if (driver && (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK)) {
+	if (ShouldRemoveDriver(ped, driver)) {
 		if (veh->bIsBus) {
 			driver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 			if (driver->IsPlayer()) {
