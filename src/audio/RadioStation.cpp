@@ -96,6 +96,12 @@ CanShowStationName(cMusicManager *manager)
 	return !CTimer::GetIsPaused() && !TheCamera.m_WideScreenOn && manager->PlayerInCar();
 }
 
+static bool
+IsSwitchingToMp3Player(cMusicManager *manager)
+{
+	return manager->m_nNextTrack == STREAMED_SOUND_RADIO_MP3_PLAYER && manager->m_nPlayingTrack != STREAMED_SOUND_RADIO_MP3_PLAYER;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -199,7 +205,7 @@ cMusicManager::DisplayRadioStationName()
 		};
 
 		if(pCurrentStation != string ||
-			m_nNextTrack == STREAMED_SOUND_RADIO_MP3_PLAYER && m_nPlayingTrack != STREAMED_SOUND_RADIO_MP3_PLAYER) {
+			IsSwitchingToMp3Player(this)) {
 			pCurrentStation = string;
 			cDisplay = 60;
 		} else {
