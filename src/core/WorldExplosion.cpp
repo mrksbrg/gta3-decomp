@@ -239,37 +239,37 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 		CPed *pPed = (CPed *)pEntity;
 		CObject *pObject = (CObject *)pEntity;
 		CVehicle *pVehicle = (CVehicle *)pEntity;
-		if(CanExplosionHit(pEntity, pPed)) {
-			if(pEntity->GetIsStatic()) {
-				if(pEntity->IsObject()) {
-					UprootObjectByExplosion(fPower, pEntity, pObject, position);
-					DamageStaticObject(fMagnitude, fRadius, pEntity, pObject);
-				} else {
-					pEntity->SetIsStatic(false);
-					pEntity->AddToMovingList();
-				}
+		if(!CanExplosionHit(pEntity, pPed))
+			continue;
+		if(pEntity->GetIsStatic()) {
+			if(pEntity->IsObject()) {
+				UprootObjectByExplosion(fPower, pEntity, pObject, position);
+				DamageStaticObject(fMagnitude, fRadius, pEntity, pObject);
+			} else {
+				pEntity->SetIsStatic(false);
+				pEntity->AddToMovingList();
 			}
-			if(!pEntity->GetIsStatic()) {
-				float fDamageMultiplier = Min((fRadius - fMagnitude) * 2.0f / fRadius, 1.0f);
-				CVector vecForceDir =
-				    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
-				                   Max(fMagnitude, 0.01f));
-				PushEntityByExplosion(pEntity, position, vecForceDir);
-				switch(pEntity->GetType()) {
-				case ENTITY_TYPE_VEHICLE:
-					SwitchToPhysics(pEntity, pVehicle);
-					pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
-					                        1100.0f * fDamageMultiplier);
-					ShortenBombTimer(bProcessVehicleBombTimer, pVehicle);
-					break;
-				case ENTITY_TYPE_PED:
-					AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
-					break;
-				case ENTITY_TYPE_OBJECT:
-					pObject->ObjectDamage(300.0f * fDamageMultiplier);
-					break;
-				default: break;
-				}
+		}
+		if(!pEntity->GetIsStatic()) {
+			float fDamageMultiplier = Min((fRadius - fMagnitude) * 2.0f / fRadius, 1.0f);
+			CVector vecForceDir =
+			    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
+			                   Max(fMagnitude, 0.01f));
+			PushEntityByExplosion(pEntity, position, vecForceDir);
+			switch(pEntity->GetType()) {
+			case ENTITY_TYPE_VEHICLE:
+				SwitchToPhysics(pEntity, pVehicle);
+				pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
+				                        1100.0f * fDamageMultiplier);
+				ShortenBombTimer(bProcessVehicleBombTimer, pVehicle);
+				break;
+			case ENTITY_TYPE_PED:
+				AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
+				break;
+			case ENTITY_TYPE_OBJECT:
+				pObject->ObjectDamage(300.0f * fDamageMultiplier);
+				break;
+			default: break;
 			}
 		}
 	}
