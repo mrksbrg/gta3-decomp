@@ -177,3 +177,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,MultiSamplingButtonPress,src/core/MenuScreensCustom.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,MultiSamplingDraw,src/core/MenuScreensCustom.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,G,NextModelId,src/core/AnimViewer.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMenuLineLister::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,

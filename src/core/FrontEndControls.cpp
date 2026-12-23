@@ -1539,6 +1539,14 @@ CMenuLineLister::AddTextLine(wchar *left, wchar *right)
 	return true;
 }
 
+static int
+LimitAlpha(int alpha)
+{
+	if(alpha < 0) alpha = 0;
+	if(alpha > 255) alpha = 255;
+	return alpha;
+}
+
 void
 CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -1567,9 +1575,7 @@ CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight,
 		else
 			m_lineFade[i] = 4.0f*Abs(m_scrollSpeed);
 		int newAlpha = m_lineAlphas[i] + m_lineFade[i];
-		if(newAlpha < 0) newAlpha = 0;
-		if(newAlpha > 255) newAlpha = 255;
-		m_lineAlphas[i] = newAlpha;
+		m_lineAlphas[i] = LimitAlpha(newAlpha);
 
 		uint8 alpha = m_linesLeft[i].m_shadowColor.alpha;
 
