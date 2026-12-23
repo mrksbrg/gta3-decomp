@@ -303,6 +303,18 @@ CPathFind::TestCoorsCloseness(CVector target, uint8 type, CVector start)
 #endif
 }
 
+static void
+SaveDisabledNodes(CPathFind *paths, uint8 *&buf)
+{
+	int i;
+
+	for(i = 0; i < paths->m_numPathNodes; i++)
+		if(paths->m_pathNodes[i].bDisabled)
+			buf[i/8] |= 1 << i%8;
+		else
+			buf[i/8] &= ~(1 << i%8);
+}
+
 void
 CPathFind::Save(uint8 *buf, uint32 *size)
 {
@@ -311,11 +323,7 @@ CPathFind::Save(uint8 *buf, uint32 *size)
 
 	*size = 2*n;
 
-	for(i = 0; i < m_numPathNodes; i++)
-		if(m_pathNodes[i].bDisabled)
-			buf[i/8] |= 1 << i%8;
-		else
-			buf[i/8] &= ~(1 << i%8);
+	SaveDisabledNodes(this, buf);
 
 	for(i = 0; i < m_numPathNodes; i++)
 		if(m_pathNodes[i].bBetweenLevels)
