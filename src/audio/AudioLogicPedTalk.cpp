@@ -112,7 +112,7 @@ cAudioManager::GetFBITalkSfx(uint16 sound)
 		break;
 	case SOUND_PED_PURSUIT_FBI:
 		pedState = FindPlayerPed()->m_nPedState;
-		if (pedState == PED_ARRESTED || pedState == PED_DEAD || pedState == PED_DIE)
+		if (IsArrestedOrDead(pedState))
 			return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_FBI_VOICE_1_CHASE_1, 6);
 		break;
