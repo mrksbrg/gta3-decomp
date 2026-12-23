@@ -220,6 +220,18 @@ ToggleVibration(void)
 	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 }
 
+static void
+ToggleTrails(CMenuManager *menu)
+{
+	CMBlur::BlurOn = !CMBlur::BlurOn;
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	menu->SaveSettings();
+	if (CMBlur::BlurOn)
+		CMBlur::MotionBlurOpen(Scene.camera);
+	else
+		CMBlur::MotionBlurClose();
+}
+
 void
 CMenuManager::ProcessOnOffMenuOptions()
 {
@@ -253,13 +265,7 @@ CMenuManager::ProcessOnOffMenuOptions()
 		SaveSettings();
 		break;
 	case MENUACTION_TRAILS:
-		CMBlur::BlurOn = !CMBlur::BlurOn;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
-		if (CMBlur::BlurOn)
-			CMBlur::MotionBlurOpen(Scene.camera);
-		else
-			CMBlur::MotionBlurClose();
+		ToggleTrails(this);
 		break;
 	case MENUACTION_SUBTITLES:
 		m_PrefsShowSubtitles = !m_PrefsShowSubtitles;
