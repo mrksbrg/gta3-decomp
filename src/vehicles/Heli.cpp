@@ -255,6 +255,18 @@ DropBomb(CHeli *heli, float groundZ, CVector &bombPos)
 	}
 }
 
+static void
+FindShootTimeout(CHeli *heli, int &shootTimeout)
+{
+	if (heli->m_heliType == HELI_TYPE_RANDOM) {
+		ChooseShootTimeout(shootTimeout);
+		if (CCullZones::NoPolice())
+			shootTimeout /= 2;
+	}
+	else
+		shootTimeout = 1500;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -558,13 +570,7 @@ CHeli::ProcessControl(void)
 		{
 			// Shoot
 			int shootTimeout;
-			if (m_heliType == HELI_TYPE_RANDOM) {
-				ChooseShootTimeout(shootTimeout);
-				if (CCullZones::NoPolice())
-					shootTimeout /= 2;
-			}
-			else
-				shootTimeout = 1500;
+			FindShootTimeout(this, shootTimeout);
 
 			if (FindPlayerPed()->m_pWanted->IsIgnored())
 				m_nShootTimer = CTimer::GetTimeInMilliseconds();
