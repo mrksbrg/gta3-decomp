@@ -517,3 +517,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPed::UpdateFromLeader,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCrane::FindCarInSectorList,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCollision::LoadCollisionWhenINeedIt,src/collision/Collision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CCollision::ProcessSphereBox,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/Collision.cpp: CCollision::ProcessSphereBox differs
+2026-12-23,,D,CCollision::ProcessColModels,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,"src/collision/Collision.cpp:1932 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if(numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0)"
