@@ -65,6 +65,15 @@ IsSameEvent(int i, eEventType type, eEventEntity entityType, int ref)
 	       gaEvent[i].entityRef == ref;
 }
 
+static void
+SetFirstState(int i, eEventType type)
+{
+	if(type == EVENT_GUNSHOT)
+		gaEvent[i].state = EVENT_STATE_CLEAR;
+	else
+		gaEvent[i].state = EVENT_STATE_0;
+}
+
 void
 CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
 {
@@ -119,10 +128,7 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 		gaEvent[i].criminal = criminal;
 		if(gaEvent[i].criminal)
 			gaEvent[i].criminal->RegisterReference((CEntity**)&gaEvent[i].criminal);
-		if(type == EVENT_GUNSHOT)
-			gaEvent[i].state = EVENT_STATE_CLEAR;
-		else
-			gaEvent[i].state = EVENT_STATE_0;
+		SetFirstState(i, type);
 	}
 
 	if(criminal == FindPlayerPed())
