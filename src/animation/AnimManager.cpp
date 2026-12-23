@@ -711,6 +711,19 @@ CAnimManager::AddAnimationAndSync(RpClump *clump, CAnimBlendAssociation *syncani
 	return anim;
 }
 
+static void
+FadeOutAndDelete(CAnimBlendAssociation *anim, float delta, bool isPartial)
+{
+	if(anim->blendAmount > 0.0f){
+		float blendDelta = -delta*anim->blendAmount;
+		if(blendDelta < anim->blendDelta || !isPartial)
+			anim->blendDelta = blendDelta;
+	}else{
+		anim->blendDelta = -1.0f;
+	}
+	anim->flags |= ASSOC_DELETEFADEDOUT;
+}
+
 CAnimBlendAssociation*
 CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId animId, float delta)
 {
@@ -729,14 +742,7 @@ CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId a
 			found = anim;
 		else{
 			if(isPartial == anim->IsPartial()){
-				if(anim->blendAmount > 0.0f){
-					float blendDelta = -delta*anim->blendAmount;
-					if(blendDelta < anim->blendDelta || !isPartial)
-						anim->blendDelta = blendDelta;
-				}else{
-					anim->blendDelta = -1.0f;
-				}
-				anim->flags |= ASSOC_DELETEFADEDOUT;
+				FadeOutAndDelete(anim, delta, isPartial);
 				removePrevAnim = 1;
 			}
 		}
