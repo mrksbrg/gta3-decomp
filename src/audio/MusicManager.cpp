@@ -486,6 +486,13 @@ ChooseStationOnEntry(cMusicManager *manager)
 	}
 }
 
+static void
+LowerVolumeWhileRetuning(uint8 &volume)
+{
+	if (gRetuneCounter != 0)
+		volume /= 4;
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -600,8 +607,7 @@ cMusicManager::ServiceGameMode()
 					nFramesSinceCutsceneEnded = -1;
 					volume = 100;
 				}
-				if (gRetuneCounter != 0)
-					volume /= 4;
+				LowerVolumeWhileRetuning(volume);
 				SampleManager.SetStreamedVolumeAndPan(volume, 63, FALSE);
 			}
 			return;
