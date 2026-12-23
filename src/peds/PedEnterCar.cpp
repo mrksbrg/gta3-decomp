@@ -589,6 +589,18 @@ PlayAlignAnim(CPed *ped, float zDiff)
 	}
 }
 
+static void
+StartEnteringCar(CPed *ped, CVehicle *car, uint32 doorNode)
+{
+	ped->m_pSeekTarget = car;
+	ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+	ped->m_vehDoor = doorNode;
+	ped->SetPedState(PED_ENTER_CAR);
+	if (WillPullDriverOut(ped, car)) {
+		car->bIsBeingCarJacked = true;
+	}
+}
+
 void
 CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 {
@@ -599,13 +611,7 @@ CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 	if (m_nPedState != PED_SEEK_CAR && m_nPedState != PED_SEEK_IN_BOAT)
 		SetStoredState();
 
-	m_pSeekTarget = car;
-	m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
-	m_vehDoor = doorNode;
-	SetPedState(PED_ENTER_CAR);
-	if (WillPullDriverOut(this, car)) {
-		car->bIsBeingCarJacked = true;
-	}
+	StartEnteringCar(this, car, doorNode);
 
 	m_pMyVehicle = (CVehicle*)m_pSeekTarget;
 	m_pMyVehicle->RegisterReference((CEntity**) &m_pMyVehicle);
