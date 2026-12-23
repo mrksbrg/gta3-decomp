@@ -1312,6 +1312,15 @@ SetVehicleEngineSample(cAudioManager *audio, cVehicleParams &params, CAutomobile
 	return freq;
 }
 
+static float
+UpdateGasPedalAudioInAir(CAutomobile *automobile)
+{
+	if (automobile->m_nDriveWheelsOnGround > 0)
+		automobile->m_fGasPedalAudio *= 0.4f;
+
+	return automobile->m_fGasPedalAudio;
+}
+
 bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
@@ -1351,9 +1360,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 				traction = FindTraction(params, automobile, transmission);
 				modificator = FindEngineModificator(params, automobile, transmission, currentGear, traction);
 			} else {
-				if (automobile->m_nDriveWheelsOnGround > 0)
-					automobile->m_fGasPedalAudio *= 0.4f;
-				modificator = automobile->m_fGasPedalAudio;
+				modificator = UpdateGasPedalAudioInAir(automobile);
 			}
 			if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
 				freq = 13000 * modificator + 14000;
