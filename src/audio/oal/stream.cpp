@@ -1036,6 +1036,16 @@ CloseStream(const std::pair<IDecoder*, void*> &streamToClose)
 	}
 }
 
+static void
+CloseNextStream()
+{
+	if (!gStreamsToClose.empty()) {
+		auto streamToClose = gStreamsToClose.front();
+		gStreamsToClose.pop();
+		CloseStream(streamToClose);
+	}
+}
+
 void audioFileOpsThread()
 {
 	do
@@ -1048,11 +1058,7 @@ void audioFileOpsThread()
 			if (gAudioThreadTerm)
 				return;
 
-			if (!gStreamsToClose.empty()) {
-				auto streamToClose = gStreamsToClose.front();
-				gStreamsToClose.pop();
-				CloseStream(streamToClose);
-			}
+			CloseNextStream();
 
 			if (!gStreamsToProcess.empty()) {
 				stream = gStreamsToProcess.front();
