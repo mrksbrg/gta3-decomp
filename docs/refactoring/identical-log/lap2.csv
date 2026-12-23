@@ -598,3 +598,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,cAudioManager::SetupCrimeReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: AddPartOfZoneOfCrime is new; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is gone
 2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: AddCracks is new; CGlass::RenderEntityInGlass differs
 2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/ColModel.cpp: ??4CColModel@@QEAAAEAU0@AEBU0@@Z differs
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/ColModel.cpp: ??4CColModel@@QEAAAEAU0@AEBU0@@Z differs
+2026-12-23,,E,FrameUpdateCallBackWithVelocityExtractionNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,

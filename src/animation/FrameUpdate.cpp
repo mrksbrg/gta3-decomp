@@ -91,6 +91,17 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 	RwMatrixUpdate(mat);
 }
 
+static void
+AddRestHeight(RwV3d &pos, AnimBlendFrameData *frame)
+{
+	if(pos.z >= -0.8f) {
+		if(pos.z < -0.4f)
+			pos.z += (2.5f * pos.z + 2.0f) * frame->resetPos.z;
+		else
+			pos.z += frame->resetPos.z;
+	}
+}
+
 void
 FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -162,12 +173,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 		mat->pos.x = pos.x - transx;
 		mat->pos.y = pos.y - transy;
 		mat->pos.z = pos.z;
-		if(mat->pos.z >= -0.8f) {
-			if(mat->pos.z < -0.4f)
-				mat->pos.z += (2.5f * mat->pos.z + 2.0f) * frame->resetPos.z;
-			else
-				mat->pos.z += frame->resetPos.z;
-		}
+		AddRestHeight(mat->pos, frame);
 		mat->pos.x += frame->resetPos.x;
 		mat->pos.y += frame->resetPos.y;
 	}
