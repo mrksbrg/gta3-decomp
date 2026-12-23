@@ -184,12 +184,23 @@ CRenderer::RenderOneRoad(CEntity *e)
 	}
 }
 
+static void
+RenderPedsInVehicle(CVehicle *veh)
+{
+	int i;
+
+	if(veh->pDriver && veh->pDriver->m_nPedState == PED_DRIVING)
+		veh->pDriver->Render();
+	for(i = 0; i < 8; i++)
+		if(veh->pPassengers[i] && veh->pPassengers[i]->m_nPedState == PED_DRIVING)
+			veh->pPassengers[i]->Render();
+}
+
 void
 CRenderer::RenderOneNonRoad(CEntity *e)
 {
 	CPed *ped;
 	CVehicle *veh;
-	int i;
 	bool resetLights;
 
 #ifndef MASTER
@@ -238,11 +249,7 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 	// Render Peds in vehicle before vehicle itself
 	if(e->IsVehicle()){
 		veh = (CVehicle*)e;
-		if(veh->pDriver && veh->pDriver->m_nPedState == PED_DRIVING)
-			veh->pDriver->Render();
-		for(i = 0; i < 8; i++)
-			if(veh->pPassengers[i] && veh->pPassengers[i]->m_nPedState == PED_DRIVING)
-				veh->pPassengers[i]->Render();
+		RenderPedsInVehicle(veh);
 		BACKFACE_CULLING_OFF;
 	}
 #ifdef EXTRA_MODEL_FLAGS
