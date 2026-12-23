@@ -908,6 +908,16 @@ CPed::EnterCar(void)
 	}
 }
 
+static void
+FadeOutVehicleAnim(CPed *ped)
+{
+	if (ped->m_pVehicleAnim) {
+		ped->m_pVehicleAnim->blendDelta = -4.0f;
+		ped->m_pVehicleAnim->flags |= ASSOC_DELETEFADEDOUT;
+		ped->m_pVehicleAnim->flags &= ~ASSOC_RUNNING;
+	}
+}
+
 void
 CPed::QuitEnteringCar(void)
 {
@@ -940,11 +950,7 @@ CPed::QuitEnteringCar(void)
 	ReplaceWeaponWhenExitingVehicle();
 
 	if (DyingOrDead()) {
-		if (m_pVehicleAnim) {
-			m_pVehicleAnim->blendDelta = -4.0f;
-			m_pVehicleAnim->flags |= ASSOC_DELETEFADEDOUT;
-			m_pVehicleAnim->flags &= ~ASSOC_RUNNING;
-		}
+		FadeOutVehicleAnim(this);
 	} else
 		SetIdle();
 
