@@ -285,21 +285,28 @@ IsPlayerAtCarDoor(void)
 	return PLAYER->GetPedState() == PED_CARJACK || PLAYER->GetPedState() == PED_OPEN_DOOR;
 }
 
+static bool
+FollowTargetOfObbeCam(CCamera *camera)
+{
+	bool obbeCam = false;
+
+	if(camera->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE){
+		obbeCam = true;
+		if(camera->m_iModeObbeCamIsInForCar == OBBE_COPCAR_WHEEL || camera->m_iModeObbeCamIsInForCar == OBBE_COPCAR){
+			if(FindPlayerPed()->GetPedState() != PED_ARRESTED)
+				obbeCam = false;
+			if(FindPlayerVehicle() == nil)
+				camera->pTargetEntity = FindPlayerPed();
+		}
+	}
+	return obbeCam;
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
 	bool enteringCar = false;	// not on PS2 but only used as && !enteringCar so we can keep it
-	bool obbeCam = false;
-
-	if(WhoIsInControlOfTheCamera == CAMCONTROL_OBBE){
-		obbeCam = true;
-		if(m_iModeObbeCamIsInForCar == OBBE_COPCAR_WHEEL || m_iModeObbeCamIsInForCar == OBBE_COPCAR){
-			if(FindPlayerPed()->GetPedState() != PED_ARRESTED)
-				obbeCam = false;
-			if(FindPlayerVehicle() == nil)
-				pTargetEntity = FindPlayerPed();
-		}
-	}
+	bool obbeCam = FollowTargetOfObbeCam(this);
 
 	if(!ShouldFindTarget(this, obbeCam))
 		return;
