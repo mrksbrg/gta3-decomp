@@ -562,14 +562,21 @@ CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle(RpAtomic *atomic)
 	return atomic;
 }
 
-RpAtomic*
-CVisibilityPlugins::RenderVehicleHiDetailCB_Boat(RpAtomic *atomic)
+static float
+GetClumpDistanceSquared(RpAtomic *atomic)
 {
 	RwFrame *clumpframe;
 	float distsq;
 
 	clumpframe = RpClumpGetFrame(RpAtomicGetClump(atomic));
-	distsq = GetDistanceSquaredFromCamera(clumpframe);
+	distsq = CVisibilityPlugins::GetDistanceSquaredFromCamera(clumpframe);
+	return distsq;
+}
+
+RpAtomic*
+CVisibilityPlugins::RenderVehicleHiDetailCB_Boat(RpAtomic *atomic)
+{
+	float distsq = GetClumpDistanceSquared(atomic);
 	if(distsq < ms_bigVehicleLod1Dist)
 		RENDERCALLBACK(atomic);
 	return atomic;
