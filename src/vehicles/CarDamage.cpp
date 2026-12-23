@@ -129,6 +129,12 @@ IsOtherCarUpsideDown(CAutomobile *car)
 	return car->GetUp().z < 0.0f && car != FindPlayerVehicle();
 }
 
+static bool
+IsUprightOrMoving(CAutomobile *car)
+{
+	return car->GetUp().z > 0.0f || car->m_vecMoveSpeed.MagnitudeSqr() > 0.1f;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -182,7 +188,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		for(i = 0; i < 4; i++)
 			oldLightStatus[i] = Damage.GetLightStatus((eLights)i);
 
-		if(GetUp().z > 0.0f || m_vecMoveSpeed.MagnitudeSqr() > 0.1f){
+		if(IsUprightOrMoving(this)){
 			float impulseMult = bMoreResistantToDamage ? 0.5f : 4.0f;
 
 			switch(damagedPiece){
