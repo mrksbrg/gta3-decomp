@@ -84,6 +84,16 @@ RestoreState(CPhysical *physical, CPed *ped, CMatrix &savedMatrix, float savedTi
 	CTimer::SetTimeStep(savedTimeStep);
 }
 
+static void
+LeaveSimplePhysicsOnCollision(CPhysical *physical)
+{
+	if(physical->CheckCollision_SimpleCar() && physical->GetStatus() == STATUS_SIMPLE){
+		physical->SetStatus(STATUS_PHYSICS);
+		if(physical->IsVehicle())
+			CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)physical);
+	}
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -102,11 +112,7 @@ CPhysical::ProcessCollision(void)
 	}
 
 	if(GetStatus() == STATUS_SIMPLE){
-		if(CheckCollision_SimpleCar() && GetStatus() == STATUS_SIMPLE){
-			SetStatus(STATUS_PHYSICS);
-			if(IsVehicle())
-				CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)this);
-		}
+		LeaveSimplePhysicsOnCollision(this);
 		bIsStuck = false;
 		bIsInSafePosition = true;
 		RemoveAndAdd();
