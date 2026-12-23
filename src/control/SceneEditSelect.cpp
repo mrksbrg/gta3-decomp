@@ -8,16 +8,23 @@
 #include "WeaponInfo.h"
 
 #ifdef GTA_SCENE_EDIT
+static CPed *
+SelectPreviousActor(void)
+{
+	CPed *pPed;
+	do {
+		if (--CSceneEdit::m_nActor < 0)
+			CSceneEdit::m_nActor = CSceneEdit::NUM_ACTORS_IN_MOVIE - 1;
+		pPed = CSceneEdit::pActors[CSceneEdit::m_nActor];
+	} while (pPed == nil);
+	return pPed;
+}
+
 static void
 ChooseActorWithPad(void)
 {
 	if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
-		CPed* pPed;
-		do {
-			if (--CSceneEdit::m_nActor < 0)
-				CSceneEdit::m_nActor = CSceneEdit::NUM_ACTORS_IN_MOVIE - 1;
-			pPed = CSceneEdit::pActors[CSceneEdit::m_nActor];
-		} while (pPed == nil);
+		CPed* pPed = SelectPreviousActor();
 		TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - CSceneEdit::m_vecCamHeading;
 	}
 	else if (CPad::GetPad(1)->GetRightShoulder1JustDown()) {
