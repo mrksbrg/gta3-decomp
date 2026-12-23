@@ -641,6 +641,18 @@ CTheZones::AddZoneToAudioZoneArray(CZone *zone)
 	AudioZoneArray[NumberOfAudioZones++] = z;
 }
 
+// returns true when backing up a level
+static bool
+MoveToNextOrParent(CZone *&zone)
+{
+	if(zone->next){
+		zone = zone->next;
+		return false;
+	}
+	zone = zone->parent;
+	return true;
+}
+
 void
 CTheZones::InitialiseAudioZoneArray(void)
 {
@@ -654,21 +666,12 @@ CTheZones::InitialiseAudioZoneArray(void)
 	while(zone)
 		if(gonext){
 			AddZoneToAudioZoneArray(zone);
-			if(zone->next){
-				gonext = false;
-				zone = zone->next;
-			}else
-				zone = zone->parent;
+			gonext = MoveToNextOrParent(zone);
 		}else if(zone->child)
 			zone = zone->child;
 		else{
 			AddZoneToAudioZoneArray(zone);
-			if(zone->next)
-				zone = zone->next;
-			else{
-				gonext = true;
-				zone = zone->parent;
-			}
+			gonext = MoveToNextOrParent(zone);
 		}
 }
 

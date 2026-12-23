@@ -390,3 +390,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CGame::InitialiseRenderWare,src/core/Game.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,FindKey,src/core/re3.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,FindKey,src/core/re3.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,LoadINISettings,src/core/re3.cpp,refused,19.44.35230,d06a7ceb3560,src/core/re3.cpp:550 is outside functions and no plain declaration: #ifdef CUSTOM_FRONTEND_OPTIONS
+2026-12-23,,D,CTheZones::InitialiseAudioZoneArray,src/core/Zones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Zones.cpp: CTheZones::InitialiseAudioZoneArray differs; CTheZones::PostZoneCreation differs
