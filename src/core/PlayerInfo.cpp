@@ -470,6 +470,13 @@ CPlayerInfo::LoadPlayerInfo(uint8 *buf, uint32 size)
 #undef CopyFromBuf
 }
 
+static bool
+CanCarBeEntered(CVehicle *car)
+{
+	return car->GetStatus() != STATUS_WRECKED && car->GetStatus() != STATUS_TRAIN_MOVING
+		&& (car->GetUp().z > 0.3f || (car->IsVehicle() && ((CVehicle*)car)->m_vehType == VEHICLE_TYPE_BIKE));
+}
+
 void
 CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, float unk2, float unk3, float unk4, float* lastCloseness, CVehicle** closestCarOutput)
 {
@@ -480,8 +487,7 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 				continue;
 
 			car->m_scanCode = CWorld::GetCurrentScanCode();
-			if (car->GetStatus() != STATUS_WRECKED && car->GetStatus() != STATUS_TRAIN_MOVING
-				&& (car->GetUp().z > 0.3f || (car->IsVehicle() && ((CVehicle*)car)->m_vehType == VEHICLE_TYPE_BIKE))) {
+			if (CanCarBeEntered(car)) {
 				CVector carCentre = car->GetBoundCentre();
 
 				if (Abs(ped->GetPosition().z - carCentre.z) < 2.0f) {
