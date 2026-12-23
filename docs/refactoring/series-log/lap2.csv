@@ -54,4 +54,4 @@ lap2-052,src/peds/PedGetInCar.cpp,smell overall code complexity,2026-12-24 00:07
 lap2-053,src/peds/PlayerControl.cpp,smell overall code complexity,2026-12-24 00:17,e61822a113,5.94,2,2026-12-24 00:17,9592f1c78d,6.03,kept
 lap2-054,src/control/PathFind.cpp,smell overall code complexity,2026-12-24 00:28,813c9d94fc,7.48,4,2026-12-24 00:29,036576eb54,8.11,kept
 lap2-055,src/collision/CollisionLoad.cpp,smell overall code complexity,2026-12-24 00:29,083de6c71b,7.87,3,2026-12-24 00:29,8b9d132a3b,8.07,kept
-lap2-056,src/entities/PhysicalCollision.cpp,smell overall code complexity,2026-12-24 00:29,45c26ebdad,7.98,,,,,open
+lap2-056,src/entities/PhysicalCollision.cpp,smell overall code complexity,2026-12-24 00:29,45c26ebdad,7.98,4,2026-12-24 00:30,5e51d6a2e8,8.51,kept
