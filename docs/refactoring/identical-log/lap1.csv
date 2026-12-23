@@ -72,3 +72,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPlayerInfo::Process,src/core/PlayerInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPools::SaveVehiclePool,src/core/Pools.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPools::SaveVehiclePool,src/core/Pools.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Pools.cpp:286 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ((pVehicle->IsCar() || pVehicle->IsBoat()) && pVehicle->VehicleCreatedBy == MISSION_VEHICLE) {"
+2026-12-23,,P,CPools::SaveVehiclePool,src/core/Pools.cpp,identical,19.44.35230,d06a7ceb3560,
