@@ -279,6 +279,25 @@ class Plan(unittest.TestCase):
             splits.trace = old
             splits.PENDING.clear()
 
+    def test_range_names_become_commits(self):
+        seen, old = [], (gate.need_replay, gate.prepare_worktree, gate.plan, gate.changed)
+        gate.need_replay = lambda: None
+        gate.plan = lambda *x, **k: (["s1_seed1"], 1, 1, "")
+        gate.changed = lambda *x: {}
+
+        def stop(worktree, commit):
+            seen.append(commit)
+            raise KeyboardInterrupt
+        gate.prepare_worktree = stop
+        try:
+            with self.assertRaises(KeyboardInterrupt):
+                gate.range_check("b826b3a6~40..b826b3a6", "x")
+            with self.assertRaises(RuntimeError):
+                gate.range_check("nothing..HEAD", "x")
+        finally:
+            gate.need_replay, gate.prepare_worktree, gate.plan, gate.changed = old
+        self.assertEqual(len(seen[0]), 40)
+
     def test_new_file_without_a_split_is_refused(self):
         with self.assertRaises(splits.Unmatched):
             gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)

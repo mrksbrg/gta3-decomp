@@ -19,3 +19,16 @@ freeroam,controls=classic,car=taxi
 freeroam,freecam,car=police
 freeroam,car=taxi,inwater
 freeroam,car=police,flip
+# From here added 2026-12-23, mostly for the camera. Lines are numbered: add only at the end.
+freeroam,armed,weapon=m16
+freeroam,freecam,controls=classic,armed,weapon=uzi
+freeroam,freecam,car=rhino
+freeroam,freecam,car=firetruk
+freeroam,freecam,car=yardie
+freeroam,freecam,boat=predator
+freeroam,at=staunton,controls=classic,armed,weapon=uzi,wanted=2
+# Runs beside seeds 1 to 3, read by new_runs.py. Seed 168 looks left, right and in first person.
+# seed 168: 3 10
+# Left out: firing with the mouse camera uses an aim point that is never set
+# (`target` in CWeapon::FireInstantHit), so these runs differ from one start to the next.
+# leave out: s20_seed2 s20_seed3

@@ -92,7 +92,7 @@ def check_known(rel, base_commit, tip=None):
 
 def mapping(rel, before, source):
     """{line of `before`: line of `source`}, function by function, for a split-off file."""
-    lines = lambda t: t.replace("\r\n", "\n").split("\n")  # noqa: E731
+    lines = lambda t: [l.strip() for l in t.replace("\r\n", "\n").split("\n")]  # noqa: E731
     by_name = collections.defaultdict(list)
     for f in functions(source):
         by_name[f.name].append((f.start, lines(f.text)))
