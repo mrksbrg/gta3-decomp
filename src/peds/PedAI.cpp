@@ -638,6 +638,12 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 	}
 }
 
+static bool
+IsNewNode(CPathNode *testNode, CPathNode *closeNode, CPathNode *closeNode2)
+{
+	return testNode && testNode != closeNode && testNode != closeNode2;
+}
+
 // Some helper function which doesn't exist in og game.
 inline void
 SelectClosestNodeForSeek(CPed *ped, CPathNode *node, CVector2D closeDist, CVector2D farDist, CPathNode *closeNode, CPathNode *closeNode2, int runCount = 3)
@@ -646,7 +652,7 @@ SelectClosestNodeForSeek(CPed *ped, CPathNode *node, CVector2D closeDist, CVecto
 
 		CPathNode *testNode = &ThePaths.m_pathNodes[ThePaths.ConnectedNode(i + node->firstLink)];
 
-		if (testNode && testNode != closeNode && testNode != closeNode2) {
+		if (IsNewNode(testNode, closeNode, closeNode2)) {
 			CVector2D posDiff(ped->m_vecSeekPos - testNode->GetPosition());
 			float dist = posDiff.MagnitudeSqr();
 

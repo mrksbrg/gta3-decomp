@@ -108,3 +108,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CEntity::Add,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPed::SelectGunIfArmed,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPed::WarpPedToNearLeaderOffScreen,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::SetDuck,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::SetDuck differs
+2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::ReactToPointGun is gone; CPed::ReactToPointGun differs
+2026-12-23,,P,SelectClosestNodeForSeek,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
