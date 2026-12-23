@@ -359,6 +359,24 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	}
 }
 
+static void
+StartRouteObjective(CPed *ped, eObjective newObj, int16 routePoint, int16 routeType)
+{
+	ped->bObjectiveCompleted = false;
+	if (ped->IsTemporaryObjective(ped->m_objective)) {
+		ped->m_prevObjective = newObj;
+	} else {
+		if (ped->m_objective != newObj)
+			ped->SetStoredObjective();
+
+		ped->m_objective = newObj;
+	}
+
+	if (newObj == OBJECTIVE_FOLLOW_ROUTE) {
+		ped->SetFollowRoute(routePoint, routeType);
+	}
+}
+
 // Only used in 01E1: SET_CHAR_OBJ_FOLLOW_ROUTE opcode
 // IDA fails very badly in here, puts a fake loop and ignores SetFollowRoute call...
 void
@@ -375,19 +393,7 @@ CPed::SetObjective(eObjective newObj, int16 routePoint, int16 routeType)
 	if (m_objective == newObj && newObj == OBJECTIVE_FOLLOW_ROUTE && m_routeLastPoint == routePoint && m_routeType == routeType)
 		return;
 
-	bObjectiveCompleted = false;
-	if (IsTemporaryObjective(m_objective)) {
-		m_prevObjective = newObj;
-	} else {
-		if (m_objective != newObj)
-			SetStoredObjective();
-
-		m_objective = newObj;
-	}
-
-	if (newObj == OBJECTIVE_FOLLOW_ROUTE) {
-		SetFollowRoute(routePoint, routeType);
-	}
+	StartRouteObjective(this, newObj, routePoint, routeType);
 }
 
 void
