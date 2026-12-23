@@ -610,6 +610,21 @@ FindAlphaStepToDefault(float Alpha)
 	return AlphaOffset;
 }
 
+static void
+SetNearClipForWeaponAnim(CCam *cam, float Near)
+{
+	if(cam->CamTargetEntity->m_rwObject){
+		// what's going on here?
+		if(IsPlayingPumpOrThrowAnim(cam->CamTargetEntity)){
+			CPed *player = FindPlayerPed();
+			float PlayerDist = (cam->Source - player->GetPosition()).Magnitude();
+			if(PlayerDist < 2.75f)
+				Near = PlayerDist/2.75f * DEFAULT_NEAR - 0.3f;
+			RwCameraSetNearClipPlane(Scene.camera, Max(Near, 0.1f));
+		}
+	}
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -754,16 +769,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 			entity = nil;
 	}
 
-	if(CamTargetEntity->m_rwObject){
-		// what's going on here?
-		if(IsPlayingPumpOrThrowAnim(CamTargetEntity)){
-			CPed *player = FindPlayerPed();
-			float PlayerDist = (Source - player->GetPosition()).Magnitude();
-			if(PlayerDist < 2.75f)
-				Near = PlayerDist/2.75f * DEFAULT_NEAR - 0.3f;
-			RwCameraSetNearClipPlane(Scene.camera, Max(Near, 0.1f));
-		}
-	}
+	SetNearClipForWeaponAnim(this, Near);
 
 	TheCamera.m_bCamDirectlyInFront = false;
 	TheCamera.m_bCamDirectlyBehind = false;
