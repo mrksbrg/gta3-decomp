@@ -70,6 +70,22 @@ CanLookAtTargetOfLeader(CPed *ped, CEntity *lookTargetOfLeader)
 		&& lookTargetOfLeader->IsPed() && lookTargetOfLeader != ped;
 }
 
+static void
+AttackThreatToLeader(CPed *ped)
+{
+	if (ped->m_nPedState == PED_IDLE && ped->m_leader->IsPlayer()) {
+		if (ped->ScanForThreats() && ped->m_threatEntity) {
+			ped->m_pLookTarget = ped->m_threatEntity;
+			ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+			ped->TurnBody();
+			if (ped->m_attackTimer < CTimer::GetTimeInMilliseconds() && !ped->GetWeapon()->IsTypeMelee()) {
+				ped->SetWeaponLockOnTarget(ped->m_threatEntity);
+				ped->SetAttack(ped->m_threatEntity);
+			}
+		}
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -154,17 +170,7 @@ CPed::UpdateFromLeader(void)
 					}
 #endif
 				}
-				if (m_nPedState == PED_IDLE && m_leader->IsPlayer()) {
-					if (ScanForThreats() && m_threatEntity) {
-						m_pLookTarget = m_threatEntity;
-						m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-						TurnBody();
-						if (m_attackTimer < CTimer::GetTimeInMilliseconds() && !GetWeapon()->IsTypeMelee()) {
-							SetWeaponLockOnTarget(m_threatEntity);
-							SetAttack(m_threatEntity);
-						}
-					}
-				}
+				AttackThreatToLeader(this);
 			}
 		} else {
 			switch (m_leader->m_objective) {
