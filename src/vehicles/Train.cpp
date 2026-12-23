@@ -105,6 +105,104 @@ CloseDoorsSlowly(CTrain *train)
 	}
 }
 
+static void
+StartClosingDoors(CTrain *train)
+{
+	if(!train->m_bTrainStopping){
+		train->m_nDoorTimer = CTimer::GetTimeInMilliseconds() + 1000;
+		train->m_nDoorState = TRAIN_DOOR_CLOSING;
+		DMAudio.PlayOneShot(train->m_audioEntityId, SOUND_TRAIN_DOOR_OPEN, 0.0f);
+	}
+}
+
+static void
+UpdatePositionInWorld(CTrain *train)
+{
+	train->GetMatrix().UpdateRW();
+	train->UpdateRwFrame();
+	train->RemoveAndAdd();
+
+	train->bIsStuck = false;
+	train->bIsInSafePosition = true;
+	train->bWasPostponed = false;
+}
+
+static void
+SetModelAgain(CTrain *train)
+{
+	if(train->m_rwObject == nil){
+		train->m_modelIndex = -1;
+		train->SetModelIndex(MI_TRAIN);
+	}
+}
+
+static void
+KeepOpeningDoors(CTrain *train)
+{
+	if(CTimer::GetTimeInMilliseconds() < train->m_nDoorTimer){
+		train->OpenTrainDoor(1.0f - (train->m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
+	}else{
+		train->OpenTrainDoor(1.0f);
+		train->m_nDoorState = TRAIN_DOOR_OPEN;
+	}
+}
+
+static void
+PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, const CVector &posFront)
+{
+	train->SetPosition((posRear + posFront)/2.0f);
+	CVector fwd = posFront - posRear;
+	fwd.Normalise();
+	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+	right.Normalise();
+	CVector up = CrossProduct(right, fwd);
+	train->GetRight() = right;
+	train->GetUp() = up;
+	train->GetForward() = fwd;
+
+	// Set speed
+	train->m_vecMoveSpeed = fwd*engineTrackSpeed[train->m_nWagonGroup]/60.0f;
+	train->m_fSpeed = engineTrackSpeed[train->m_nWagonGroup]/60.0f;
+	train->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+
+	UpdateTrainStatus(train, engineTrackSpeed[train->m_nWagonGroup]);
+
+	train->m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
+
+	if(train->m_fWagonPosition == 20.0f && train->m_fSpeed > 0.0001f)
+		if(Abs(TheCamera.GetPosition().z - train->GetPosition().z) < 15.0f)
+			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
+}
+
+static void
+PlaceOnTrackAndMoveDoors(CTrain *train, float *engineTrackSpeed, const CVector &posRear, const CVector &posFront)
+{
+	PlaceOnTrack(train, engineTrackSpeed, posRear, posFront);
+
+	if(train->m_bProcessDoor)
+		switch(train->m_nDoorState){
+		case TRAIN_DOOR_CLOSED:
+			if(train->m_bTrainStopping){
+				train->m_nDoorTimer = CTimer::GetTimeInMilliseconds() + 1000;
+				train->m_nDoorState = TRAIN_DOOR_OPENING;
+				DMAudio.PlayOneShot(train->m_audioEntityId, SOUND_TRAIN_DOOR_CLOSE, 0.0f);
+			}
+			break;
+
+		case TRAIN_DOOR_OPENING:
+			KeepOpeningDoors(train);
+			break;
+
+		case TRAIN_DOOR_OPEN:
+			StartClosingDoors(train);
+			break;
+
+		case TRAIN_DOOR_CLOSING:
+			CloseDoorsSlowly(train);
+			break;
+		}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -193,78 +291,16 @@ CTrain::ProcessControl(void)
 	CVector posFront = (1.0f - f)*trackNodes[curTrackNodeFront].p + f*trackNodes[nextTrackNodeFront].p;
 
 	// Now set matrix
-	SetPosition((posRear + posFront)/2.0f);
-	CVector fwd = posFront - posRear;
-	fwd.Normalise();
-	CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-	right.Normalise();
-	CVector up = CrossProduct(right, fwd);
-	GetRight() = right;
-	GetUp() = up;
-	GetForward() = fwd;
+	PlaceOnTrackAndMoveDoors(this, engineTrackSpeed, posRear, posFront);
 
-	// Set speed
-	m_vecMoveSpeed = fwd*engineTrackSpeed[m_nWagonGroup]/60.0f;
-	m_fSpeed = engineTrackSpeed[m_nWagonGroup]/60.0f;
-	m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-
-	UpdateTrainStatus(this, engineTrackSpeed[m_nWagonGroup]);
-
-	m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
-
-	if(m_fWagonPosition == 20.0f && m_fSpeed > 0.0001f)
-		if(Abs(TheCamera.GetPosition().z - GetPosition().z) < 15.0f)
-			CPad::GetPad(0)->StartShake_Train(GetPosition().x, GetPosition().y);
-
-	if(m_bProcessDoor)
-		switch(m_nDoorState){
-		case TRAIN_DOOR_CLOSED:
-			if(m_bTrainStopping){
-				m_nDoorTimer = CTimer::GetTimeInMilliseconds() + 1000;
-				m_nDoorState = TRAIN_DOOR_OPENING;
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_TRAIN_DOOR_CLOSE, 0.0f);
-			}
-			break;
-
-		case TRAIN_DOOR_OPENING:
-			if(CTimer::GetTimeInMilliseconds() < m_nDoorTimer){
-				OpenTrainDoor(1.0f - (m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
-			}else{
-				OpenTrainDoor(1.0f);
-				m_nDoorState = TRAIN_DOOR_OPEN;
-			}
-			break;
-
-		case TRAIN_DOOR_OPEN:
-			if(!m_bTrainStopping){
-				m_nDoorTimer = CTimer::GetTimeInMilliseconds() + 1000;
-				m_nDoorState = TRAIN_DOOR_CLOSING;
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_TRAIN_DOOR_OPEN, 0.0f);
-			}
-			break;
-
-		case TRAIN_DOOR_CLOSING:
-			CloseDoorsSlowly(this);
-			break;
-		}
-
-	GetMatrix().UpdateRW();
-	UpdateRwFrame();
-	RemoveAndAdd();
-
-	bIsStuck = false;
-	bIsInSafePosition = true;
-	bWasPostponed = false;
+	UpdatePositionInWorld(this);
 
 	// request/remove model
 	if(m_isFarAway){
 		if(m_rwObject)
 			DeleteRwObject();
 	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
-		if(m_rwObject == nil){
-			m_modelIndex = -1;
-			SetModelIndex(MI_TRAIN);
-		}
+		SetModelAgain(this);
 	}else{
 		if(FindPlayerCoors().z * GetPosition().z >= 0.0f)
 			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
@@ -299,6 +335,15 @@ CTrain::ProcessControl(void)
 	}
 }
 
+static void
+NormaliseLookVector(CVector &lookVector, float camDist)
+{
+	if(camDist != 0.0f)
+		lookVector *= 1.0f/camDist;
+	else
+		lookVector = CVector(1.0f, 0.0f, 0.0f);
+}
+
 void
 CTrain::PreRender(void)
 {
@@ -307,10 +352,7 @@ CTrain::PreRender(void)
 	if(m_bIsFirstWagon){
 		CVector lookVector = GetPosition() - TheCamera.GetPosition();
 		float camDist = lookVector.Magnitude();
-		if(camDist != 0.0f)
-			lookVector *= 1.0f/camDist;
-		else
-			lookVector = CVector(1.0f, 0.0f, 0.0f);
+		NormaliseLookVector(lookVector, camDist);
 		float behindness = DotProduct(lookVector, GetForward());
 
 		if(behindness < 0.0f){
@@ -524,6 +566,23 @@ CTrain::Shutdown(void)
 	pTrackNodes_S = nil;
 }
 
+static void
+MoveNodesFromCenter(CTrainNode **nodes, int16 *numNodes, float toCenter)
+{
+	CVector fwd;
+	int i;
+
+	for(i = 0; i < *numNodes; i++){
+		if(i == *numNodes-1)
+			fwd = (*nodes)[0].p - (*nodes)[i].p;
+		else
+			fwd = (*nodes)[i+1].p - (*nodes)[i].p;
+		CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
+		right.Normalise();
+		(*nodes)[i].p -= right*toCenter;
+	}
+}
+
 void
 CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
 		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
@@ -558,16 +617,7 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 
 		// Coordinates are of one of the rails, but we want the center
 		float toCenter = rightRail ? 0.9f : -0.9f;
-		CVector fwd;
-		for(i = 0; i < *numNodes; i++){
-			if(i == *numNodes-1)
-				fwd = (*nodes)[0].p - (*nodes)[i].p;
-			else
-				fwd = (*nodes)[i+1].p - (*nodes)[i].p;
-			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
-			right.Normalise();
-			(*nodes)[i].p -= right*toCenter;
-		}
+		MoveNodesFromCenter(nodes, numNodes, toCenter);
 	}
 
 	// Calculate length of segments and track

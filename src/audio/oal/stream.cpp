@@ -1046,6 +1046,31 @@ CloseNextStream()
 	}
 }
 
+static void
+DropLastBuffer(bool filled, CStream *stream, std::pair<ALuint, ALuint> *lastBufAddr, bool &insertBufsAfterCheck)
+{
+	if (!stream->m_fillBuffers.empty() && lastBufAddr == &stream->m_fillBuffers.front()) {
+		stream->m_fillBuffers.pop();
+		if (filled)
+			insertBufsAfterCheck = true; // Also make sure stream's properties aren't changed. So make one more pass, and push it to m_queueBuffers only if it pass checks again.
+	}
+}
+
+static void
+QueueCheckedBuffers(CStream *stream, std::pair<ALuint, ALuint> buffers, bool &insertBufsAfterCheck)
+{
+	if (insertBufsAfterCheck) {
+		stream->m_queueBuffers.push(buffers);
+		insertBufsAfterCheck = false;
+	}
+}
+
+static bool
+HasStreamWork()
+{
+	return gStreamsToProcess.size() > 0 || gStreamsToClose.size() > 0 || gAudioThreadTerm;
+}
+
 void audioFileOpsThread()
 {
 	do
@@ -1054,7 +1079,7 @@ void audioFileOpsThread()
 		{
 			// Just a semaphore
 			std::unique_lock<std::mutex> queueMutex(gAudioThreadQueueMutex);
-			gAudioThreadCv.wait(queueMutex, [] { return gStreamsToProcess.size() > 0 || gStreamsToClose.size() > 0 || gAudioThreadTerm; });
+			gAudioThreadCv.wait(queueMutex, [] { return HasStreamWork(); });
 			if (gAudioThreadTerm)
 				return;
 
@@ -1101,10 +1126,7 @@ void audioFileOpsThread()
 				continue; // let's do the checks again, make sure we didn't miss anything while Seeking
 			}
 
-			if (insertBufsAfterCheck) {
-				stream->m_queueBuffers.push(buffers);
-				insertBufsAfterCheck = false;
-			}
+			QueueCheckedBuffers(stream, buffers, insertBufsAfterCheck);
 
 			if (!stream->m_fillBuffers.empty()) {
 				lastBufAddr = &stream->m_fillBuffers.front();
@@ -1117,11 +1139,7 @@ void audioFileOpsThread()
 				lock.lock();
 			
 				// Make sure queue isn't touched after we released mutex
-				if (!stream->m_fillBuffers.empty() && lastBufAddr == &stream->m_fillBuffers.front()) {
-					stream->m_fillBuffers.pop();
-					if (filled)
-						insertBufsAfterCheck = true; // Also make sure stream's properties aren't changed. So make one more pass, and push it to m_queueBuffers only if it pass checks again.
-				}
+				DropLastBuffer(filled, stream, lastBufAddr, insertBufsAfterCheck);
 			} else
 				break;
 
@@ -1629,6 +1647,12 @@ HasLoopRunOut(int32 loopCount, bool active, ALint numBuffers)
 	return loopCount != 1 && active && numBuffers == 0;
 }
 
+static bool
+HasBuffersToStart(bool buffersQueuedAndStarted, bool buffersQueuedButNotStarted, ALint *totalBuffers, ALint *buffersProcessed)
+{
+	return !buffersQueuedAndStarted && (buffersQueuedButNotStarted || (totalBuffers[1] - buffersProcessed[1] != 0));
+}
+
 void CStream::Update()
 {
 	if ( !IsOpened() )
@@ -1729,7 +1753,7 @@ void CStream::Update()
 		}
 
 		// Source may be starved to audio and stopped itself
-		if (m_bActive && !buffersQueuedAndStarted && (buffersQueuedButNotStarted || (totalBuffers[1] - buffersProcessed[1] != 0)))
+		if (m_bActive && HasBuffersToStart(buffersQueuedAndStarted, buffersQueuedButNotStarted, totalBuffers, buffersProcessed))
 			SetPlay(true);
 	}
 }

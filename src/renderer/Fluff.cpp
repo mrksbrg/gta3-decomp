@@ -359,6 +359,17 @@ void CScrollBar::Init(CVector position, uint8 type, float sizeX, float sizeY, fl
 }
 
 static void
+PickWeatherMessage(const char *&message)
+{
+	if (CWeather::Foggyness > 0.5f)
+		message = "POOR VISIBILITY !   ";
+	else if (CWeather::WetRoads > 0.5f)
+		message = "ROADS ARE SLIPPERY !   ";
+	else
+		message = "ENJOY YOUR TRIP   ";
+}
+
+static void
 PickTrafficMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
@@ -378,12 +389,7 @@ PickTrafficMessage(const char *previousMessage, const char *&message)
 			message = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
 			break;
 		case 4:
-			if (CWeather::Foggyness > 0.5f)
-				message = "POOR VISIBILITY !   ";
-			else if (CWeather::WetRoads > 0.5f)
-				message = "ROADS ARE SLIPPERY !   ";
-			else
-				message = "ENJOY YOUR TRIP   ";
+			PickWeatherMessage(message);
 			break;
 		case 5:
 			message = FindTunnelMessage();
@@ -458,25 +464,31 @@ PickEntertainmentMessage(const char *previousMessage, const char *&message)
 }
 
 static void
+PickRandomAirportDoorsMessage(const char *&message)
+{
+	switch (CGeneral::GetRandomNumber() % 4)
+	{
+	case 0:
+		message = "WELCOME TO LIBERTY CITY . . .   ";
+		break;
+	case 1:
+		message = "PLEASE HAVE YOUR PASSPORT READY . . .   ";
+		break;
+	case 2:
+		message = "PLACE KEYS, FIREARMS, CHANGE AND OTHER METAL OBJECTS ON THE TRAY PLEASE . . .  ";
+		break;
+	case 3:
+		message = FindTimeMessage();
+		break;
+	}
+}
+
+static void
 PickAirportDoorsMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
 	{
-		switch (CGeneral::GetRandomNumber() % 4)
-		{
-		case 0:
-			message = "WELCOME TO LIBERTY CITY . . .   ";
-			break;
-		case 1:
-			message = "PLEASE HAVE YOUR PASSPORT READY . . .   ";
-			break;
-		case 2:
-			message = "PLACE KEYS, FIREARMS, CHANGE AND OTHER METAL OBJECTS ON THE TRAY PLEASE . . .  ";
-			break;
-		case 3:
-			message = FindTimeMessage();
-			break;
-		}
+		PickRandomAirportDoorsMessage(message);
 	}
 }
 
@@ -553,6 +565,15 @@ PickStoreMessage(const char *previousMessage, const char *&message)
 }
 
 static void
+PickLastUsedCarsMessage(const char *&message)
+{
+	if (CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_FRENCH || CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_GERMAN)
+		message = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
+	else
+		message = "HTTP:((ROCKSTARGAMES.COM(GRANDTHEFTAUTO3(CAPITALAUTOS    ";
+}
+
+static void
 PickUsedCarsMessage(const char *previousMessage, const char *&message)
 {
 	while (previousMessage == message)
@@ -587,10 +608,7 @@ PickUsedCarsMessage(const char *previousMessage, const char *&message)
 			message = "FREE FLUFFY DICE WITH ALL PURCHASES. . .";
 			break;
 		case 9:
-			if (CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_FRENCH || CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_GERMAN)
-				message = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
-			else
-				message = "HTTP:((ROCKSTARGAMES.COM(GRANDTHEFTAUTO3(CAPITALAUTOS    ";
+			PickLastUsedCarsMessage(message);
 			break;
 		case 10:
 			message = FindTimeMessage();

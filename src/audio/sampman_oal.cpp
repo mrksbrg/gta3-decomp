@@ -195,6 +195,16 @@ AddProvider(ALDeviceList *pDeviceList, int i, int &n)
 	}
 }
 
+static bool
+HasEaxExtension(int i, ALDeviceList *pDeviceList)
+{
+	return alGetEnumValue("AL_EFFECT_EAXREVERB") != 0
+		|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX2)
+		|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX3) 
+		|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX4)
+		|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX5);
+}
+
 static void
 add_providers()
 {
@@ -213,11 +223,7 @@ add_providers()
 		{
 			AddProvider(pDeviceList, i, n);
 
-			if ( alGetEnumValue("AL_EFFECT_EAXREVERB") != 0
-				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX2)
-				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX3) 
-				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX4)
-				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX5) )
+			if ( HasEaxExtension(i, pDeviceList) )
 			{
 				providers[n - 1].bSupportsFx = true;
 				if ( n < MAXPROVIDERS )
@@ -487,6 +493,50 @@ _ResolveLink(char const *path, char *out)
 }
 
 static void
+SetLinkPath(tMP3Entry *e, bool8 bShortcut, WIN32_FIND_DATA fd, char *filepath)
+{
+	if ( bShortcut )
+	{
+		e->pLinkPath = new char [MAX_PATH + sizeof(fd.cFileName)];
+		strcpy(e->pLinkPath, filepath);
+	}
+	else
+	{
+		e->pLinkPath = NULL;
+	}
+}
+
+static void
+ResolveShortcut(bool8 &bShortcut, char *filepath)
+{
+	if ( _ResolveLink(filepath, filepath) )
+	{
+		OutputDebugString("Resolving Link");
+		OutputDebugString(filepath);
+		bShortcut = TRUE;
+	}
+	else
+		bShortcut = FALSE;
+}
+
+static void
+FillNewEntry(bool8 bShortcut, int total_ms, WIN32_FIND_DATA fd, char *filepath)
+{
+	_pMP3List->nTrackLength = total_ms;
+	_pMP3List->pNext = NULL;
+
+	if (bShortcut)
+	{
+		_pMP3List->pLinkPath = new char[MAX_PATH + sizeof(fd.cFileName)];
+		strcpy(_pMP3List->pLinkPath, filepath);
+	}
+	else
+	{
+		_pMP3List->pLinkPath = NULL;
+	}
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -579,18 +629,7 @@ _FindMP3s(void)
 
 					strcpy(_pMP3List->aFilename, fd.cFileName);
 
-					_pMP3List->nTrackLength = total_ms;
-					_pMP3List->pNext = NULL;
-
-					if (bShortcut)
-					{
-						_pMP3List->pLinkPath = new char[MAX_PATH + sizeof(fd.cFileName)];
-						strcpy(_pMP3List->pLinkPath, filepath);
-					}
-					else
-					{
-						_pMP3List->pLinkPath = NULL;
-					}
+					FillNewEntry(bShortcut, total_ms, fd, filepath);
 
 					pList = _pMP3List;
 
@@ -609,14 +648,7 @@ _FindMP3s(void)
 		{
 			if ( filepathlen > 0 )
 			{
-				if ( _ResolveLink(filepath, filepath) )
-				{
-					OutputDebugString("Resolving Link");
-					OutputDebugString(filepath);
-					bShortcut = TRUE;
-				}
-				else
-					bShortcut = FALSE;
+				ResolveShortcut(bShortcut, filepath);
 				
 				if (aStream[0] && aStream[0]->Open(filepath))
 				{
@@ -638,15 +670,7 @@ _FindMP3s(void)
 					e->nTrackLength = total_ms;
 					e->pNext = NULL;
 					
-					if ( bShortcut )
-					{
-						e->pLinkPath = new char [MAX_PATH + sizeof(fd.cFileName)];
-						strcpy(e->pLinkPath, filepath);
-					}
-					else
-					{
-						e->pLinkPath = NULL;
-					}
+					SetLinkPath(e, bShortcut, fd, filepath);
 					
 					nNumMP3s++;
 					
@@ -933,6 +957,57 @@ ResetPedSlots(void)
 	nCurrentPedSlot = 0;
 }
 
+static void
+ResetProvidersAndSamples()
+{
+	{
+		ResetProviders();
+	}
+
+	{
+		ResetSampleBanks();
+	}
+
+	{
+		ResetPedSlots();
+	}
+}
+
+static void
+OpenDeviceAndContext(int index)
+{
+	ALCint attr[] = {ALC_FREQUENCY,MAX_FREQ,
+					ALC_MONO_SOURCES, MAX_DIGITAL_MIXER_CHANNELS - MAX2DCHANNELS,
+					ALC_STEREO_SOURCES, MAX2DCHANNELS,
+					0,
+					};
+
+	ALDevice  = alcOpenDevice(providers[index].id);
+	ASSERT(ALDevice != NULL);
+
+	ALContext = alcCreateContext(ALDevice, attr);
+	ASSERT(ALContext != NULL);
+
+	alcMakeContextCurrent(ALContext);
+}
+
+static void
+SetUpSources(int index)
+{
+	SetUpListener();
+
+	if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
+	{
+		_effectsSupported = providers[index].bSupportsFx;
+		alGenAuxiliaryEffectSlots(1, &ALEffectSlot);
+		alGenEffects(1, &ALEffect);
+	}
+
+	SetUpStreamSources();
+
+	SetUpChannels();
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -964,17 +1039,7 @@ cSampleManager::Initialise(void)
 		m_nMonoMode = 0;
 	}
 	
-	{
-		ResetProviders();
-	}
-	
-	{
-		ResetSampleBanks();
-	}
-	
-	{
-		ResetPedSlots();
-	}
+	ResetProvidersAndSamples();
 	
 	{
 		for ( int32 i = 0; i < NUM_CHANNELS; i++ )
@@ -987,19 +1052,7 @@ cSampleManager::Initialise(void)
 		int index = 0;
 		_maxSamples = Min(MAXCHANNELS, providers[index].sources);
 		
-		ALCint attr[] = {ALC_FREQUENCY,MAX_FREQ,
-						ALC_MONO_SOURCES, MAX_DIGITAL_MIXER_CHANNELS - MAX2DCHANNELS,
-						ALC_STEREO_SOURCES, MAX2DCHANNELS,
-						0,
-						};
-		
-		ALDevice  = alcOpenDevice(providers[index].id);
-		ASSERT(ALDevice != NULL);
-		
-		ALContext = alcCreateContext(ALDevice, attr);
-		ASSERT(ALContext != NULL);
-		
-		alcMakeContextCurrent(ALContext);
+		OpenDeviceAndContext(index);
 	
 		const char* ext=(const char*)alGetString(AL_EXTENSIONS);
 		ASSERT(strstr(ext,"AL_SOFT_loop_points")!=NULL);
@@ -1009,18 +1062,7 @@ cSampleManager::Initialise(void)
 			return FALSE;
 		}
 		
-		SetUpListener();
-		
-		if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
-		{
-			_effectsSupported = providers[index].bSupportsFx;
-			alGenAuxiliaryEffectSlots(1, &ALEffectSlot);
-			alGenEffects(1, &ALEffect);
-		}
-
-		SetUpStreamSources();
-		
-		SetUpChannels();
+		SetUpSources(index);
 		
 		if ( IsFXSupported() )
 		{
@@ -1479,6 +1521,27 @@ SetEffectsLevel(float fRatio)
 		_fEffectsLevel = (1.0f - fRatio) * 0.7f;
 }
 
+static void
+BlendReverb(float fRatio)
+{
+	if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
+	{
+		EAX_SetAll(&EAX3Params);
+	
+		/*
+		if ( IsFXSupported() )
+		{
+			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
+	
+			for ( int32 i = 0; i < MAXCHANNELS; i++ )
+				aChannel[i].UpdateReverb(ALEffectSlot);
+		}
+		*/
+	
+		_fEffectsLevel = 1.0f - fRatio * 0.5f;
+	}
+}
+
 bool8 cSampleManager::UpdateReverb(void)
 {
 	if ( !usingEAX && !_usingEFX )
@@ -1520,22 +1583,7 @@ bool8 cSampleManager::UpdateReverb(void)
 	if ( usingEAX3 )
 #endif
 	{
-		if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
-		{
-			EAX_SetAll(&EAX3Params);
-			
-			/*
-			if ( IsFXSupported() )
-			{
-				alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			
-				for ( int32 i = 0; i < MAXCHANNELS; i++ )
-					aChannel[i].UpdateReverb(ALEffectSlot);
-			}
-			*/
-			
-			_fEffectsLevel = 1.0f - fRatio * 0.5f;
-		}
+		BlendReverb(fRatio);
 	}
 	else
 	{
@@ -1661,6 +1709,14 @@ cSampleManager::SetChannel3DDistances(uint32 nChannel, float fMax, float fMin)
 	aChannel[nChannel].SetDistances(fMax, fMin);
 }
 
+static bool
+IsQuietCutscene()
+{
+	return MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
+		&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
+		&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD;
+}
+
 void
 cSampleManager::SetChannelVolume(uint32 nChannel, uint32 nVolume)
 {
@@ -1675,9 +1731,7 @@ cSampleManager::SetChannelVolume(uint32 nChannel, uint32 nVolume)
 		nChannelVolume[nChannel] = vol;
 		
 		// reduce the volume for JB.MP3 and S4_BDBD.MP3
-		if (   MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
-			&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
-			&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD )
+		if ( IsQuietCutscene() )
 		{
 			nChannelVolume[nChannel] = vol / 4;
 		}
@@ -1854,6 +1908,17 @@ OpenPreviousSong(tMP3Entry *e, uint8 nFile, uint8 nStream, char *filename)
 	}
 }
 
+static void
+StartStreamAt(uint8 nStream, uint32 position)
+{
+	if (position != 0)
+		aStream[nStream]->SetPosMS(position);
+
+	aStream[nStream]->Start();
+
+	_bIsMp3Active = TRUE;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -1906,12 +1971,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					OpenPreviousSong(e, nFile, nStream, filename);
 					
 					if (aStream[nStream]->Setup()) {
-						if (position != 0)
-							aStream[nStream]->SetPosMS(position);
-
-						aStream[nStream]->Start();
-
-						_bIsMp3Active = TRUE;
+						StartStreamAt(nStream, position);
 						return TRUE;
 					} else {
 						aStream[nStream]->Close();
@@ -2088,16 +2148,22 @@ cSampleManager::IsStreamPlaying(uint8 nStream)
 	return FALSE;
 }
 
-void
-cSampleManager::Service(void)
+static void
+UpdateStreams()
 {
 	for ( int32 i = 0; i < MAX_STREAMS; i++ )
 	{
 		CStream *stream = aStream[i];
-		
+	
 		if ( stream->IsOpened() )
 			stream->Update();
 	}
+}
+
+void
+cSampleManager::Service(void)
+{
+	UpdateStreams();
 	int refCount = CChannel::channelsThatNeedService;
 	for ( int32 i = 0; refCount && i < NUM_CHANNELS; i++ )
 	{

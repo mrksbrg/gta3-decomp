@@ -653,6 +653,32 @@ AddFlameAndSmoke(const CVector &pos, const CVector &vel, float size, const CVect
 	}
 }
 
+static void
+EmitBigFire(CParticleObject *pobj)
+{
+	CVector pos = pobj->GetPosition();
+	CVector vel = pobj->m_vecTarget;
+	float size  = pobj->m_fSize;
+	
+	
+	float s = 0.7f*size;
+	
+	CVector flamevel;
+	
+	flamevel.x = vel.x;
+	flamevel.y = vel.y;
+	flamevel.z = CGeneral::GetRandomNumberInRange(0.0125f*s, 0.1f*s);
+	
+	AddFlameAndSmoke(pos, vel, size, flamevel);
+}
+
+static void
+PickRandomValue(CParticleObject *self, int32 &randVal)
+{
+	if ( self->m_nCreationChance != 0 )
+		randVal = CGeneral::GetRandomNumber() % self->m_nCreationChance;
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -670,8 +696,7 @@ void CParticleObject::UpdateClose(void)
 		this->m_nFrameCounter = 0;
 		
 		int32 randVal;
-		if ( this->m_nCreationChance != 0 )
-			randVal = CGeneral::GetRandomNumber() % this->m_nCreationChance;
+		PickRandomValue(this, randVal);
 		
 		if (   IsParticleCreated(this->m_nCreationChance, randVal))
 		{
@@ -705,21 +730,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_BIG_FIRE:
 				{
-					CVector pos = this->GetPosition();
-					CVector vel = this->m_vecTarget;
-					float size  = this->m_fSize;
-					
-					
-					float s = 0.7f*size;
-					
-					CVector flamevel;
-					
-					flamevel.x = vel.x;
-					flamevel.y = vel.y;
-					flamevel.z = CGeneral::GetRandomNumberInRange(0.0125f*s, 0.1f*s);
-					
-					AddFlameAndSmoke(pos, vel, size, flamevel);
-
+					EmitBigFire(this);
 					break;
 				}
 				
