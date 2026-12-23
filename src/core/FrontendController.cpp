@@ -58,27 +58,11 @@ const char* controllerTypesPaths[] = {
 	"MODELS/FRONTEND_NSW.TXD",
 };
 
-void
-CMenuManager::LoadController(int8 type)
+static int
+ReplaceControllerTxd(CMenuManager *menu, int8 type)
 {
-	switch (type)
-	{
-	case CONTROLLER_DUALSHOCK2:
-	case CONTROLLER_DUALSHOCK3:
-	case CONTROLLER_DUALSHOCK4:
-		CFont::LoadButtons("MODELS/PS3BTNS.TXD");
-		break;
-	case CONTROLLER_NINTENDO_SWITCH:
-		CFont::LoadButtons("MODELS/NSWBTNS.TXD");
-		break;
-	default:
-		CFont::LoadButtons("MODELS/X360BTNS.TXD");
-		break;
-	}
-
-	// Unload current textures
 	for (int i = FE_CONTROLLER; i <= FE_ARROWS4; i++)
-		m_aFrontEndSprites[i].Delete();
+		menu->m_aFrontEndSprites[i].Delete();
 
 	// Unload txd
 	int frontend_controller = CTxdStore::FindTxdSlot("frontend_controller");
@@ -106,6 +90,29 @@ CMenuManager::LoadController(int8 type)
 		CTxdStore::LoadTxd(txdSlot, controllerTypesPaths[type]);
 		CTxdStore::AddRef(txdSlot);
 	}
+	return txdSlot;
+}
+
+void
+CMenuManager::LoadController(int8 type)
+{
+	switch (type)
+	{
+	case CONTROLLER_DUALSHOCK2:
+	case CONTROLLER_DUALSHOCK3:
+	case CONTROLLER_DUALSHOCK4:
+		CFont::LoadButtons("MODELS/PS3BTNS.TXD");
+		break;
+	case CONTROLLER_NINTENDO_SWITCH:
+		CFont::LoadButtons("MODELS/NSWBTNS.TXD");
+		break;
+	default:
+		CFont::LoadButtons("MODELS/X360BTNS.TXD");
+		break;
+	}
+
+	// Unload current textures
+	int txdSlot = ReplaceControllerTxd(this, type);
 
 	assert(txdSlot != -1);
 	// Load new textures
