@@ -1094,3 +1094,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,SetOffsetFromLastFrame,src/peds/PedCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::SeekBoatPosition,src/peds/PedCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPhysical::RemoveRefsToEntity,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPhysical::CPhysical,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
