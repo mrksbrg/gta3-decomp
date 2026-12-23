@@ -105,6 +105,16 @@ CloseDoorsSlowly(CTrain *train)
 	}
 }
 
+static void
+StartClosingDoors(CTrain *train)
+{
+	if(!train->m_bTrainStopping){
+		train->m_nDoorTimer = CTimer::GetTimeInMilliseconds() + 1000;
+		train->m_nDoorState = TRAIN_DOOR_CLOSING;
+		DMAudio.PlayOneShot(train->m_audioEntityId, SOUND_TRAIN_DOOR_OPEN, 0.0f);
+	}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -236,11 +246,7 @@ CTrain::ProcessControl(void)
 			break;
 
 		case TRAIN_DOOR_OPEN:
-			if(!m_bTrainStopping){
-				m_nDoorTimer = CTimer::GetTimeInMilliseconds() + 1000;
-				m_nDoorState = TRAIN_DOOR_CLOSING;
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_TRAIN_DOOR_OPEN, 0.0f);
-			}
+			StartClosingDoors(this);
 			break;
 
 		case TRAIN_DOOR_CLOSING:
