@@ -803,3 +803,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CCranes::ActivateCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPlane::TestRocketCollision,src/vehicles/Plane.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CProjectileInfo::Update,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,

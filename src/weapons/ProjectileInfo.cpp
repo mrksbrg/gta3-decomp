@@ -224,6 +224,14 @@ IsPedGone(CPed *ped)
 	return ped != nil && ped->IsPed() && !ped->IsPointerValid();
 }
 
+static bool
+HasProjectileHit(CVector &pos, int i)
+{
+	return CProjectileInfo::ms_apProjectile[i]->bHasCollided
+		|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, true, true, true, true, false, false)
+		|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos));
+}
+
 void
 CProjectileInfo::Update()
 {
@@ -269,9 +277,7 @@ CProjectileInfo::Update()
 				if (gaProjectileInfo[i].m_pSource == nil 
 					|| ((gaProjectileInfo[i].m_vecPos - gaProjectileInfo[i].m_pSource->GetPosition()).MagnitudeSqr() >= 2.0f))
 				{
-					if (ms_apProjectile[i]->bHasCollided
-						|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, true, true, true, true, false, false)
-						|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos))) {
+					if (HasProjectileHit(pos, i)) {
 						RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
 					}
 				}
