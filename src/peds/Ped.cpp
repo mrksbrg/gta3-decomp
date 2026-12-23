@@ -6144,12 +6144,18 @@ CPed::FollowPath(void)
 	}
 }
 
+static bool
+CannotStepAway(CPed *ped, uint8 animType)
+{
+	return ped->m_nPedState == PED_STEP_AWAY || !ped->IsPedInControl() || ((ped->IsPlayer() || !ped->bRespondsToThreats) && animType == 0);
+}
+
 void
 CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 {
 	AnimationId stepAnim;
 
-	if (m_nPedState == PED_STEP_AWAY || !IsPedInControl() || ((IsPlayer() || !bRespondsToThreats) && animType == 0))
+	if (CannotStepAway(this, animType))
 		return;
 
 	float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
