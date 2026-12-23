@@ -739,6 +739,13 @@ IsCarOfTargetOutOfReach(CPed *ped, CVehicle *vehOfTarget)
 		|| ped->m_pedInObjective->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled();
 }
 
+static bool
+CanShootAtCar(CPed *ped, CWeaponInfo *wepInfo, float wepRange, float distWithTargetSc)
+{
+	return ped->m_attackTimer < CTimer::GetTimeInMilliseconds() && wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE
+		&& distWithTargetSc < wepRange && distWithTargetSc > 3.0f;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1026,8 +1033,7 @@ CPed::ProcessObjective(void)
 					SetLookFlag(vehOfTarget, false);
 					if (m_nPedState != PED_CARJACK) {
 						if (m_pedInObjective->m_nPedState != PED_ARRESTED) {
-							if (m_attackTimer < CTimer::GetTimeInMilliseconds() && wepInfo->m_eWeaponFire != WEAPON_FIRE_MELEE
-								&& distWithTargetSc < wepRange && distWithTargetSc > 3.0f) {
+							if (CanShootAtCar(this, wepInfo, wepRange, distWithTargetSc)) {
 
 								// I hope so
 								CVector ourHead = GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
