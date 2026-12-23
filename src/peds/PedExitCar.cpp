@@ -230,6 +230,12 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 	return;
 }
 
+static bool
+HasDoor(CVehicle *veh, eDoors door, int32 doorNode)
+{
+	return !veh->IsDoorMissing(door) && veh->IsComponentPresent(doorNode);
+}
+
 void
 AddYardieDoorSmoke(CVehicle *veh, uint32 doorNode)
 {
@@ -245,7 +251,7 @@ AddYardieDoorSmoke(CVehicle *veh, uint32 doorNode)
 			break;
 	}
 
-	if (!veh->IsDoorMissing(door) && veh->IsComponentPresent(doorNode)) {
+	if (HasDoor(veh, door, doorNode)) {
 		CVector pos;
 #ifdef FIX_BUGS
 		veh->GetComponentWorldPosition(doorNode, pos);
