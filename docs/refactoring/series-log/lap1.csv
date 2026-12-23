@@ -67,4 +67,4 @@ lap1-065,src/core/main.cpp,function Render2dStuff,2026-12-23 16:57,8bb114a9ad,2.
 lap1-066,src/core/main.cpp,function Idle,2026-12-23 16:57,367421e6a0,2.72,3,2026-12-23 16:57,21f2d94bd0,2.92,kept
 lap1-067,src/core/main.cpp,function DoFade,2026-12-23 16:58,c10a6e9e88,2.92,3,2026-12-23 16:58,80a976f9dc,2.95,kept
 lap1-068,src/core/FrontEndControls.cpp,function CMenuMultiChoice::Draw,2026-12-23 16:59,b3ecfa152f,4.64,1,2026-12-23 16:59,8757bcdbfe,4.65,kept
-lap1-069,src/core/FrontEndControls.cpp,function CMenuMultiChoiceTwoLines::Draw,2026-12-23 16:59,0c6d3bf7da,4.65,,,,,open
+lap1-069,src/core/FrontEndControls.cpp,function CMenuMultiChoiceTwoLines::Draw,2026-12-23 16:59,0c6d3bf7da,4.65,1,2026-12-23 16:59,4d97d38106,4.67,kept
