@@ -134,4 +134,4 @@ lap1-132,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:34,053
 lap1-133,src/core/Fire.cpp,function EndFireOf,2026-12-23 18:34,066d033015,7.04,1,2026-12-23 18:34,ba0ea34945,7.15,kept
 lap1-134,src/core/main.cpp,function DisplayGameDebugText,2026-12-23 18:35,562dce91bc,2.95,3,2026-12-23 18:35,5b9a1ccb36,3.15,kept
 lap1-135,src/core/ZoneCull.cpp,function CCullZones::TidyUpAndMergeLists,2026-12-23 18:36,aa682cd340,1.98,1,2026-12-23 18:36,bddf6fd47a,2.07,kept
-lap1-136,src/core/FileLoader.cpp,function CFileLoader::LoadCollisionModel,2026-12-23 18:38,d62365cca1,3.44,,,,,open
+lap1-136,src/core/FileLoader.cpp,function CFileLoader::LoadCollisionModel,2026-12-23 18:38,d62365cca1,3.44,3,2026-12-23 18:38,2ebb029f95,3.84,kept
