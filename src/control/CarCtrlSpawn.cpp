@@ -203,38 +203,10 @@ SetSpawnAreaForSlowVehicle(SpawnArea& area)
 	}
 }
 
-void
-CCarCtrl::GenerateOneRandomCar()
+static SpawnArea
+ChooseSpawnArea(CVehicle* pPlayerVehicle)
 {
-	static int32 unk = 0;
-	CPlayerInfo* pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
-	CVector vecTargetPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
-	CVector2D vecPlayerSpeed = FindPlayerSpeed();
-	CZoneInfo zone;
-	CTheZones::GetZoneInfoForTimeOfDay(&vecTargetPos, &zone);
-	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
-	if (NumRandomCars >= pPlayer->m_nTrafficMultiplier * CarDensityMultiplier * CIniFile::CarNumberMultiplier)
-		return;
-	if (NumFiretrucksOnDuty + NumAmbulancesOnDuty + NumParkedCars + NumMissionCars + NumLawEnforcerCars + NumRandomCars >= MaxNumberOfCarsInUse)
-		return;
-	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
-	int carClass;
-	int carModel;
-	if (ShouldSpawnPoliceCar(pWanted)) {
-		carClass = COPS;
-		carModel = ChoosePoliceCarModel();
-	}else{
-		carModel = ChooseModel(&zone, &vecTargetPos, &carClass);
-		if (carClass == COPS && pWanted->GetWantedLevel() >= 1)
-			/* All cop spawns with wanted level are handled by condition above. */
-			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
-			return;
-	}
 	SpawnArea area;
-	CVector spawnPosition;
-	int32 curNodeId, nextNodeId;
-	float positionBetweenNodes;
-	CVehicle* pPlayerVehicle = FindPlayerVehicle();
 	CVector2D vecPlayerVehicleSpeed;
 	float fPlayerVehicleSpeed;
 	if (pPlayerVehicle) {
@@ -268,6 +240,41 @@ CCarCtrl::GenerateOneRandomCar()
 		/* Then use camera direction instead of vehicle direction. */
 		AimSpawnAreaWithCamera(area);
 	}
+	return area;
+}
+
+void
+CCarCtrl::GenerateOneRandomCar()
+{
+	static int32 unk = 0;
+	CPlayerInfo* pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
+	CVector vecTargetPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+	CVector2D vecPlayerSpeed = FindPlayerSpeed();
+	CZoneInfo zone;
+	CTheZones::GetZoneInfoForTimeOfDay(&vecTargetPos, &zone);
+	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
+	if (NumRandomCars >= pPlayer->m_nTrafficMultiplier * CarDensityMultiplier * CIniFile::CarNumberMultiplier)
+		return;
+	if (NumFiretrucksOnDuty + NumAmbulancesOnDuty + NumParkedCars + NumMissionCars + NumLawEnforcerCars + NumRandomCars >= MaxNumberOfCarsInUse)
+		return;
+	CWanted* pWanted = pPlayer->m_pPed->m_pWanted;
+	int carClass;
+	int carModel;
+	if (ShouldSpawnPoliceCar(pWanted)) {
+		carClass = COPS;
+		carModel = ChoosePoliceCarModel();
+	}else{
+		carModel = ChooseModel(&zone, &vecTargetPos, &carClass);
+		if (carClass == COPS && pWanted->GetWantedLevel() >= 1)
+			/* All cop spawns with wanted level are handled by condition above. */
+			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
+			return;
+	}
+	CVector spawnPosition;
+	int32 curNodeId, nextNodeId;
+	float positionBetweenNodes;
+	CVehicle* pPlayerVehicle = FindPlayerVehicle();
+	SpawnArea area = ChooseSpawnArea(pPlayerVehicle);
 	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, area.frontX, area.frontY,
 		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
 		&positionBetweenNodes, carClass == COPS && pWanted->GetWantedLevel() >= 1))
