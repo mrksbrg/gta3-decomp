@@ -16,4 +16,4 @@ lap2-014,src/weapons/Weapon.cpp,function CWeapon::Fire,2026-12-23 17:09,c569cc00
 lap2-015,src/weapons/Weapon.cpp,function CWeapon::DoBulletImpact,2026-12-23 17:11,07ca982333,1.4,1,2026-12-23 17:12,8be9993f65,1.4,undone
 lap2-016,src/weapons/Weapon.cpp,function CWeapon::FireInstantHit,2026-12-23 17:13,0a5e0cfc0e,1.4,0,2026-12-23 17:13,a2ee12d2cf,1.4,undone
 lap2-017,src/weapons/Weapon.cpp,function CWeapon::FireMelee,2026-12-23 17:14,dd92bdf0f3,1.4,1,2026-12-23 17:14,bcf01a8554,1.4,undone
-lap2-018,src/renderer/Hud.cpp,function CHud::Draw,2026-12-23 17:23,4d03d89b01,2.32,,,,,open
+lap2-018,src/renderer/Hud.cpp,function CHud::Draw,2026-12-23 17:23,4d03d89b01,2.32,2,2026-12-23 17:26,d38f8dc990,2.34,kept
