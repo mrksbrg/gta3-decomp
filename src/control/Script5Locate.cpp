@@ -287,6 +287,22 @@ void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 	}
 }
 
+static bool
+IsStoppedLocateCharCommand(int32 command)
+{
+	switch (command) {
+	case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D:
+	case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D:
+	case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D:
+	case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D:
+	case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D:
+	case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D:
+		return true;
+	default:
+		return false;
+	}
+}
+
 void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
@@ -308,20 +324,11 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 	CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 	script_assert(pPed);
 	CVector pos = pPed->bInVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
-	switch (command) {
-	case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_2D:
-	case COMMAND_LOCATE_STOPPED_CHAR_ANY_MEANS_3D:
-	case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_2D:
-	case COMMAND_LOCATE_STOPPED_CHAR_IN_CAR_3D:
-	case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_2D:
-	case COMMAND_LOCATE_STOPPED_CHAR_ON_FOOT_3D:
+	if (IsStoppedLocateCharCommand(command)) {
 		if (!CTheScripts::IsPedStopped(pPed)) {
 			result = false;
 			decided = true;
 		}
-		break;
-	default:
-		break;
 	}
 	X = *(float*)&ScriptParams[1];
 	Y = *(float*)&ScriptParams[2];
