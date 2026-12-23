@@ -378,6 +378,13 @@ IsOffRoadSurface(const CColPoint &colPoint)
 		colPoint.surfaceB != SURFACE_STEEP_CLIFF;
 }
 
+static bool
+ShouldCheckRoadHeight(CCam *cam, bool Inside, bool OnRoad, bool PreviouslyFailedRoadHeightCheck)
+{
+	return (cam->m_bCollisionChecksOn || PreviouslyFailedRoadHeightCheck || OnRoad) &&
+		cam->m_fCloseInPedHeightOffset < 0.0001f && !Inside;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -543,8 +550,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			if(CCullZones::PlayerNoRain())
 				Inside = true;
 
-			if((m_bCollisionChecksOn || PreviouslyFailedRoadHeightCheck || OnRoad) &&
-			   m_fCloseInPedHeightOffset < 0.0001f && !Inside){
+			if(ShouldCheckRoadHeight(this, Inside, OnRoad, PreviouslyFailedRoadHeightCheck)){
 				CVector TestPoint;
 				CEntity *road;
 				float GroundZ = 0.0f;
