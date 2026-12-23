@@ -111,3 +111,4 @@ lap1-109,src/core/FrontEndControls.cpp,function CMenuMultiChoice::Draw,2026-12-2
 lap1-110,src/core/FrontEndControls.cpp,function CMenuSlider::Draw,2026-12-23 18:18,cb9a4a30a4,5.28,1,2026-12-23 18:18,b221f61092,5.36,kept
 lap1-111,src/core/Pad.cpp,function CPad::HornJustDown,2026-12-23 18:20,184e9c5494,2.32,1,2026-12-23 18:20,796106a37e,2.45,kept
 lap1-112,src/core/Pad.cpp,function CPad::AffectFromXinput,2026-12-23 18:22,78b431132b,2.45,2,2026-12-23 18:22,41aeb2a245,2.5,kept
+lap1-113,src/core/Pad.cpp,function CPad::UpdateMouse,2026-12-23 18:22,ecc5f4fdd3,2.5,,,,,open
