@@ -391,6 +391,15 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 		return fired;
 }
 
+static void
+FillClip(CWeapon *weapon, CWeaponInfo *info)
+{
+	if (weapon->m_nAmmoTotal >= info->m_nAmountofAmmunition)
+		weapon->m_nAmmoInClip = info->m_nAmountofAmmunition;
+	else
+		weapon->m_nAmmoInClip = weapon->m_nAmmoTotal;
+}
+
 void
 CWeapon::Reload(void)
 {
@@ -399,10 +408,7 @@ CWeapon::Reload(void)
 
 	CWeaponInfo *info = GetInfo();
 
-	if (m_nAmmoTotal >= info->m_nAmountofAmmunition)
-		m_nAmmoInClip = info->m_nAmountofAmmunition;
-	else
-		m_nAmmoInClip = m_nAmmoTotal;
+	FillClip(this, info);
 }
 
 static bool
