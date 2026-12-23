@@ -888,6 +888,15 @@ SendAwayExtraHelis(int numHelisRequired)
 		}
 }
 
+static void
+SendAwayHelisWhenUnderGround(int i)
+{
+	if(FindPlayerCoors().z < - 2.0f)
+		for(i = 0; i < NUM_HELIS; i++)
+			if(CHeli::pHelis[i] && CHeli::pHelis[i]->m_heliStatus != HELI_STATUS_SHOT_DOWN)
+				CHeli::pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -1027,10 +1036,7 @@ CHeli::UpdateHelis(void)
 	SendAwayExtraHelis(numHelisRequired);
 
 	// Remove all helis if in a tunnel or under water
-	if(FindPlayerCoors().z < - 2.0f)
-		for(i = 0; i < NUM_HELIS; i++)
-			if(pHelis[i] && pHelis[i]->m_heliStatus != HELI_STATUS_SHOT_DOWN)
-				pHelis[i]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+	SendAwayHelisWhenUnderGround(i);
 }
 
 void
