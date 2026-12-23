@@ -427,6 +427,23 @@ IsMovingForward(CEntity *entity)
 	return MovingForward;
 }
 
+static void
+TurnBehindCar(CCam *cam, const CVector &TargetCoors, float TargetOrientation, float Dist)
+{
+	WellBufferMe(TargetOrientation, &cam->Beta, &cam->BetaSpeed, 0.15f, 0.007f, true);
+
+	TurnToRequestedDirection(cam, TargetOrientation);
+
+	cam->Source.x = TargetCoors.x - Cos(cam->Beta)*Dist;
+	cam->Source.y = TargetCoors.y - Sin(cam->Beta)*Dist;
+
+	// Check if we're done
+	float DeltaBeta = TargetOrientation - cam->Beta;
+	DeltaBeta = WrapAngle(DeltaBeta);
+	if(Abs(DeltaBeta) < DEGTORAD(2.0f))
+		cam->m_bFixingBeta = false;
+}
+
 // Rotate cam behind the car when the car is moving forward
 bool
 CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
@@ -452,18 +469,7 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 			SetBeta = true;
 
 	if(m_bFixingBeta || SetBeta){
-		WellBufferMe(TargetOrientation, &Beta, &BetaSpeed, 0.15f, 0.007f, true);
-
-		TurnToRequestedDirection(this, TargetOrientation);
-
-		Source.x = TargetCoors.x - Cos(Beta)*Dist;
-		Source.y = TargetCoors.y - Sin(Beta)*Dist;
-
-		// Check if we're done
-		DeltaBeta = TargetOrientation - Beta;
-		DeltaBeta = WrapAngle(DeltaBeta);
-		if(Abs(DeltaBeta) < DEGTORAD(2.0f))
-			m_bFixingBeta = false;
+		TurnBehindCar(this, TargetCoors, TargetOrientation, Dist);
 	}
 	TheCamera.m_bCamDirectlyBehind = false;
 	TheCamera.m_bCamDirectlyInFront = false;
