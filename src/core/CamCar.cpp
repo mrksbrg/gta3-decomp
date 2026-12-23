@@ -714,19 +714,11 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 
 		c = Cos(TargetOrientation + 0.8f);
 		s = Sin(TargetOrientation + DEGTORAD(40.0f));
-		TestPoint = TheCamera.CarZoomValueSmooth * CVector(-c, -s, 0.0f) +
-			(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
-			TargetCoors;
-		TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
-		float Test2 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
+		float Test2 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
 
 		c = Cos(TargetOrientation - 0.8);
 		s = Sin(TargetOrientation - DEGTORAD(40.0f));
-		TestPoint = TheCamera.CarZoomValueSmooth * CVector(-c, -s, 0.0f) +
-			(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
-			TargetCoors;
-		TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
-		float Test3 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
+		float Test3 = IsBoatViewClear(TargetCoors, c, s, WaterLevel);
 
 		if(Test2 == 0.0f){
 			DeltaBeta = TargetOrientation - Beta - DEGTORAD(40.0f);
