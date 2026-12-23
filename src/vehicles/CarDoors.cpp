@@ -187,14 +187,9 @@ CAutomobile::IsDoorMissing(eDoors door)
 	return Damage.GetDoorStatus(door) == DOOR_STATUS_MISSING;
 }
 
-bool
-CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
+static CVector
+GetSeatPosition(CVehicleModelInfo *mi, uint32 component)
 {
-	CColPoint colpoint;
-	CEntity *ent;
-	colpoint.point = CVector(0.0f, 0.0f, 0.0f);
-	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-
 	CVector seatPos;
 	switch(component){
 	case CAR_DOOR_RF:
@@ -212,6 +207,18 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 		seatPos.x = -seatPos.x;
 		break;
 	}
+	return seatPos;
+}
+
+bool
+CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
+{
+	CColPoint colpoint;
+	CEntity *ent;
+	colpoint.point = CVector(0.0f, 0.0f, 0.0f);
+	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+
+	CVector seatPos = GetSeatPosition(mi, component);
 	seatPos = GetMatrix() * seatPos;
 
 	CVector doorPos = CPed::GetPositionToOpenCarDoor(this, component);
