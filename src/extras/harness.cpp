@@ -33,6 +33,8 @@
 #include "Boat.h"
 #include "CopPed.h"
 #include "WaterLevel.h"
+#include "Remote.h"
+#include "ModelIndices.h"
 
 #include <vector>
 #include <string>
@@ -474,10 +476,15 @@ enum eAction
 	ACT_WEAPON,
 	ACT_CAMERA_MODE,	// Select: cycle camera views (on foot and in vehicles)
 	ACT_LOOK,		// shoulder 2 buttons (look left/right/behind in a car), L3 (behind on foot)
+	// Only with the "input=" scenario words. They stay at the end of the list with weight 0,
+	// so that every other scenario draws the same sequence as before.
+	ACT_LOOK_BEHIND,	// R3 held: look behind on foot
+	ACT_AIM,		// aim held while the mouse moves, with the zoom buttons and single shots
+	ACT_STICK,		// right stick far out while standing
 	NUM_ACTIONS
 };
 
-static const int32 aActionWeights[NUM_ACTIONS] = { 1, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1 };
+static int32 aActionWeights[NUM_ACTIONS] = { 1, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0 };
 
 static struct
 {
@@ -568,6 +575,15 @@ GenMenuFrame(CControllerState &pad)
 	}
 }
 
+// The camera reads the right stick beyond 85 of 128: 0 for the middle third, else beyond it.
+static int16
+FarOut(int16 stick)
+{
+	if(Abs(stick) < 22)
+		return 0;
+	return stick > 0 ? 86 + stick / 4 : -86 + stick / 4;
+}
+
 static void
 GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 {
@@ -646,6 +662,23 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 			pad.RightShoulder2 = 255;
 		}else
 			pad.LeftShock = 255;
+		break;
+	case ACT_LOOK_BEHIND:
+		pad.LeftStickX = gGen.stickX / 2;
+		pad.LeftStickY = gGen.stickY;
+		pad.RightShock = 255;
+		break;
+	case ACT_AIM:
+		pad.RightShoulder1 = 255;
+		mouse.x = gGen.mouseX / 2.0f;
+		mouse.y = gGen.mouseY;
+		pad.Square = (gGen.age / 16) % 4 == 1 ? 255 : 0; // zoom in
+		pad.Cross = (gGen.age / 16) % 4 == 3 ? 255 : 0; // zoom out
+		pad.Circle = (gGen.age & 31) == 30 ? 255 : 0;
+		break;
+	case ACT_STICK:
+		pad.RightStickX = FarOut(gGen.stickX);
+		pad.RightStickY = FarOut(gGen.stickY + 64);
 		break;
 	}
 }
@@ -832,6 +865,52 @@ ScenarioArm(void)
 		player->m_nSelectedWepSlot = player->GiveWeapon(weapons[i], 500);
 }
 
+// "remote": the player steers a remote-controlled car, as the script command
+// GIVE_REMOTE_CONTROLLED_CAR_TO_PLAYER does. The fire button blows it up, so another one is
+// given gRemoteGap frames after the last is gone. "remote=back" also takes it back,
+// undamaged, every gRemoteBack frames.
+static bool gRemote;
+static int32 gRemoteBack;
+static int32 gRemoteGap = 100;
+static int32 gRemoteSince; // the frame in which the present state began
+static bool gRemoteOn;
+
+static bool
+GiveRemoteCar(void)
+{
+	CPlayerInfo &info = CWorld::Players[CWorld::PlayerInFocus];
+	if(FindPlayerPed() == nil || info.m_WBState != WBSTATE_PLAYING || info.IsPlayerInRemoteMode())
+		return false;
+	CStreaming::RequestModel(MI_RCBANDIT, STREAMFLAGS_DONT_REMOVE);
+	CStreaming::LoadAllRequestedModels(false);
+	if(!CStreaming::HasModelLoaded(MI_RCBANDIT))
+		return false;
+	CVector pos = FindPlayerPed()->GetPosition();
+	int32 node = ThePaths.FindNodeClosestToCoors(pos, 0, 100.0f, false, false);
+	if(node >= 0)
+		pos = ThePaths.m_pathNodes[node].GetPosition();
+	CRemote::GivePlayerRemoteControlledCar(pos.x, pos.y, pos.z, 0.0f, MI_RCBANDIT);
+	return true;
+}
+
+static void
+UpdateRemote(void)
+{
+	bool on = CWorld::Players[CWorld::PlayerInFocus].IsPlayerInRemoteMode();
+	if(on != gRemoteOn){
+		gRemoteOn = on;
+		gRemoteSince = gFrame;
+		return;
+	}
+	if(!on && gFrame - gRemoteSince >= gRemoteGap)
+		GiveRemoteCar();
+	else if(on && gRemoteBack > 0 && gFrame - gRemoteSince == gRemoteBack){
+		CVehicle *car = CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle;
+		if(car && !car->bRemoveFromWorld && !CWorld::Players[CWorld::PlayerInFocus].m_bInRemoteMode)
+			CRemote::TakeRemoteControlledCarFromPlayer();
+	}
+}
+
 static bool
 ApplyModifier(const char *tok)
 {
@@ -865,6 +944,29 @@ ApplyModifier(const char *tok)
 		return true;
 	}
 #endif
+	if(strcmp(tok, "remote") == 0 || strcmp(tok, "remote=back") == 0){
+		gRemote = true;
+		gRemoteBack = tok[6] ? 250 : 0;
+		gRemoteSince = gFrame;
+		return GiveRemoteCar();
+	}
+	if(strcmp(tok, "input=look") == 0){
+		aActionWeights[ACT_LOOK] = 6;
+		aActionWeights[ACT_LOOK_BEHIND] = 4;
+		return true;
+	}
+	if(strcmp(tok, "input=aim") == 0){
+		aActionWeights[ACT_AIM] = 12;
+		return true;
+	}
+	if(strcmp(tok, "input=stick") == 0){
+		aActionWeights[ACT_STICK] = 10;
+		return true;
+	}
+	if(strcmp(tok, "carview=far") == 0 || strcmp(tok, "carview=top") == 0){
+		TheCamera.CarZoomIndicator = strcmp(tok + 8, "far") == 0 ? CAM_ZOOM_3 : CAM_ZOOM_TOPDOWN;
+		return true;
+	}
 	if(strncmp(tok, "wanted=", 7) == 0){
 		if(FindPlayerPed() == nil)
 			return false;
@@ -1190,6 +1292,8 @@ CHarness::EndFrame(void)
 	Jitter();
 	if(gScenario[0] && gFrame == gScenarioFrame)
 		ApplyScenario();
+	else if(gRemote)
+		UpdateRemote();
 
 	int32 nPeds, nVehicles, nObjects;
 	uint64 peds = HashPeds(nPeds);

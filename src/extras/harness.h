@@ -28,6 +28,14 @@
 //                            weather=sunny|cloudy|rain|fog
 //                            menu             open the pause menu and navigate it with
 //                                             random D-pad / Cross / back / Start presses
+//                            remote           steer a remote-controlled car near the player; a new one
+//                                             is given some time after the last is gone
+//                            remote=back      the same, and it is taken back every 250 frames
+//                            input=look       more looking left, right and behind, also on foot
+//                            input=aim        often aim while turning, zooming and firing single shots
+//                            input=stick      often the right stick far out while standing
+//                                             (with controls=classic)
+//                            carview=far|top  start with the far or the top-down car camera
 //   -harness-scenario-frame=N   apply the scenario at frame N instead of 30
 //   -harness-userfiles=PATH user files (savegames) folder; default: a fresh empty
 //                          folder harness_userfiles/p<process id> per run
