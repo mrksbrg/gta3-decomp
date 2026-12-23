@@ -253,6 +253,20 @@ FindConnection(CPathNode* pCurNode, int32 nextNodeId)
 	return ThePaths.m_carPathConnections[idInNode + pCurNode->firstLink];
 }
 
+static float
+FitCarBetweenNodes(CAutomobile* pVehicle, float distanceBetweenNodes, float positionBetweenNodes)
+{
+	CColBox* boundingBox = &CModelInfo::GetColModel(pVehicle->GetModelIndex())->boundingBox;
+	float carLength = 1.0f + (boundingBox->max.y - boundingBox->min.y) / 2;
+	/* If car is so long that it doesn't fit between two car nodes, place it directly in the middle. */
+	/* Otherwise put it at least in a way that full vehicle length fits between two nodes. */
+	if (distanceBetweenNodes / 2 < carLength)
+		positionBetweenNodes = 0.5f;
+	else
+		positionBetweenNodes = Min(1.0f - carLength / distanceBetweenNodes, Max(carLength / distanceBetweenNodes, positionBetweenNodes));
+	return positionBetweenNodes;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -357,15 +371,8 @@ CCarCtrl::GenerateOneRandomCar()
 		pVehicle->m_bSirenOrAlarm = true;
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = connectionId;
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
-	CColBox* boundingBox = &CModelInfo::GetColModel(pVehicle->GetModelIndex())->boundingBox;
-	float carLength = 1.0f + (boundingBox->max.y - boundingBox->min.y) / 2;
 	float distanceBetweenNodes = (pCurNode->GetPosition() - pNextNode->GetPosition()).Magnitude2D();
-	/* If car is so long that it doesn't fit between two car nodes, place it directly in the middle. */
-	/* Otherwise put it at least in a way that full vehicle length fits between two nodes. */
-	if (distanceBetweenNodes / 2 < carLength)
-		positionBetweenNodes = 0.5f;
-	else
-		positionBetweenNodes = Min(1.0f - carLength / distanceBetweenNodes, Max(carLength / distanceBetweenNodes, positionBetweenNodes));
+	positionBetweenNodes = FitCarBetweenNodes(pVehicle, distanceBetweenNodes, positionBetweenNodes);
 	pVehicle->AutoPilot.m_nNextDirection = (curNodeId >= nextNodeId) ? 1 : -1;
 	if (pCurNode->numLinks == 1){
 		/* Do not create vehicle if there is nowhere to go. */
