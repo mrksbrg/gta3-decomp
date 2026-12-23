@@ -251,6 +251,17 @@ StreamGangPeds(int i, uint16 gangsToLoad, uint16 bit)
 	}
 }
 
+static void
+StreamGangCar(int i, uint16 gangCarsToLoad, uint16 bit)
+{
+	if(gangCarsToLoad & bit && (CStreaming::ms_loadedGangCars & bit) == 0){
+		CStreaming::RequestModel(CGangs::GetGangInfo(i)->m_nVehicleMI, STREAMFLAGS_DONT_REMOVE);
+	}else if((gangCarsToLoad & bit) == 0 && CStreaming::ms_loadedGangCars & bit){
+		CStreaming::SetModelIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
+		CStreaming::SetModelTxdIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
+	}
+}
+
 void
 CStreaming::StreamZoneModels(const CVector &pos)
 {
@@ -308,12 +319,7 @@ CStreaming::StreamZoneModels(const CVector &pos)
 
 		StreamGangPeds(i, gangsToLoad, bit);
 
-		if(gangCarsToLoad & bit && (ms_loadedGangCars & bit) == 0){
-			RequestModel(CGangs::GetGangInfo(i)->m_nVehicleMI, STREAMFLAGS_DONT_REMOVE);
-		}else if((gangCarsToLoad & bit) == 0 && ms_loadedGangCars & bit){
-			SetModelIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
-			SetModelTxdIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
-		}
+		StreamGangCar(i, gangCarsToLoad, bit);
 	}
 	ms_loadedGangCars = gangCarsToLoad;
 }
