@@ -675,6 +675,12 @@ CheckIfSomeoneExits(CVehicle *veh, uint8 doorFlag, bool &someoneExitsFromOurExit
 }
 
 // wantedDoorNode = 0 means that func. will determine it
+static bool
+IsRandomPed(CPed *ped)
+{
+	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR;
+}
+
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 {
@@ -770,7 +776,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 			// ...
 			// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
 			if (!veh->IsRoomForPedToLeaveCar(optedDoorNode, nil)) {
-				if (!IsPlayer() && CharCreatedBy != MISSION_CHAR)
+				if (IsRandomPed(this))
 					return;
 
 				teleportNeeded = true;
