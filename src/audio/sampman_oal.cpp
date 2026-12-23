@@ -1092,6 +1092,25 @@ cSampleManager::Initialise(void)
 	return TRUE;
 }
 
+static void
+DeleteEffects()
+{
+	if ( alIsEffect(ALEffect) )
+	{
+		alEffecti(ALEffect, AL_EFFECT_TYPE, AL_EFFECT_NULL);
+		alDeleteEffects(1, &ALEffect);
+		ALEffect = AL_EFFECT_NULL;
+	}
+	
+	if (alIsAuxiliaryEffectSlot(ALEffectSlot))
+	{
+		alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, AL_EFFECT_NULL);
+		
+		alDeleteAuxiliaryEffectSlots(1, &ALEffectSlot);
+		ALEffectSlot = AL_EFFECTSLOT_NULL;
+	}
+}
+
 void
 cSampleManager::Terminate(void)
 {
@@ -1103,20 +1122,7 @@ cSampleManager::Terminate(void)
 	
 	if ( IsFXSupported() )
 	{
-		if ( alIsEffect(ALEffect) )
-		{
-			alEffecti(ALEffect, AL_EFFECT_TYPE, AL_EFFECT_NULL);
-			alDeleteEffects(1, &ALEffect);
-			ALEffect = AL_EFFECT_NULL;
-		}
-		
-		if (alIsAuxiliaryEffectSlot(ALEffectSlot))
-		{
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, AL_EFFECT_NULL);
-			
-			alDeleteAuxiliaryEffectSlots(1, &ALEffectSlot);
-			ALEffectSlot = AL_EFFECTSLOT_NULL;
-		}
+		DeleteEffects();
 	}
 	
 	for ( int32 i = 0; i < MAX_STREAMS; i++ )
