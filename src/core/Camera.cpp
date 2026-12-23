@@ -323,6 +323,18 @@ IsCarClosedToPlayer(void)
 	return cantOpen;
 }
 
+static void
+FollowCarBeingEntered(CCamera *camera, bool cantOpen, bool enteringCar)
+{
+	if(PLAYER->GetPedState() == PED_ENTER_CAR && !cantOpen){
+		if(!enteringCar && camera->CarZoomIndicator != CAM_ZOOM_1STPRS){
+			camera->pTargetEntity = PLAYER->m_pMyVehicle;
+			if(PLAYER->m_pMyVehicle == nil)
+				camera->pTargetEntity = PLAYER;
+		}
+	}
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -350,13 +362,7 @@ CCamera::UpdateTargetEntity(void)
 
 	bool cantOpen = IsCarClosedToPlayer();
 
-	if(PLAYER->GetPedState() == PED_ENTER_CAR && !cantOpen){
-		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS){
-			pTargetEntity = PLAYER->m_pMyVehicle;
-			if(PLAYER->m_pMyVehicle == nil)
-				pTargetEntity = PLAYER;
-		}
-	}
+	FollowCarBeingEntered(this, cantOpen, enteringCar);
 
 	if((IsPlayerAtCarDoor()) && !cantOpen){
 		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS)
