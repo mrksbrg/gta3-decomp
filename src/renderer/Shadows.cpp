@@ -1075,6 +1075,15 @@ PlaceShadowPolyOnTriangle(CEntity *pEntity, CColTrianglePlane *pColTriPlanes, in
 	}
 }
 
+static void
+MixShadowVertices(CVector *List, CVector *Texture, int32 out, int32 in, float Compl, float Scale)
+{
+	Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
+	Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
+	List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
+	List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -1225,10 +1234,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 									int32 out1 = numVerts1++ + 10;
 									int32 out2 = numVerts1++ + 10;
 
-									Texture[out1].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out1].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
+									MixShadowVertices(List, Texture, out1, in, Compl, Scale);
 
 									CopyShadowVertex(List, Texture, out2, in);
 
@@ -1251,10 +1257,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 
 									int32 out = numVerts1++ + 10;
 
-									Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
+									MixShadowVertices(List, Texture, out, in, Compl, Scale);
 									
 									break;
 								}
@@ -1324,10 +1327,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 									int32 out1 = numVerts2++;
 									int32 out2 = numVerts2++;
 
-									Texture[out1].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out1].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
+									MixShadowVertices(List, Texture, out1, in, Compl, Scale);
 
 									CopyShadowVertex(List, Texture, out2, in);
 									
@@ -1350,10 +1350,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 
 									int32 out = numVerts2++;
 
-									Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
+									MixShadowVertices(List, Texture, out, in, Compl, Scale);
 									
 									break;
 								}
@@ -1425,10 +1422,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 									int32 out1 = numVerts3++ + 10;
 									int32 out2 = numVerts3++ + 10;
 
-									Texture[out1].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out1].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
+									MixShadowVertices(List, Texture, out1, in, Compl, Scale);
 
 									CopyShadowVertex(List, Texture, out2, in);
 									
@@ -1451,10 +1445,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 
 									int32 out = numVerts3++ + 10;
 
-									Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
+									MixShadowVertices(List, Texture, out, in, Compl, Scale);
 									
 									break;
 								}
