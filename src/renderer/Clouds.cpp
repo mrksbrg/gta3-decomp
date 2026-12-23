@@ -131,6 +131,29 @@ FindStarIntensity(void)
 	return starintens;
 }
 
+static void
+RenderLowClouds(const RwV3d &campos, int r, int g, int b)
+{
+	int i;
+	RwV3d worldpos;
+	RwV3d screenpos;
+	float szx;
+	float szy;
+	for(int cloudtype = 0; cloudtype < 3; cloudtype++){
+		for(i = cloudtype; i < 12; i += 3){
+			RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[cloudtype]));
+			RwV3d pos = { 800.0f*LowCloudsX[i], 800.0f*LowCloudsY[i], 60.0f*LowCloudsZ[i] };
+			worldpos.x = campos.x + pos.x;
+			worldpos.y = campos.y + pos.y;
+			worldpos.z = 40.0f + pos.z;
+			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
+				CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(screenpos.x, screenpos.y, screenpos.z,
+					szx*320.0f, szy*40.0f, r, g, b, 255, 1.0f/screenpos.z, CClouds::ms_cameraRoll, 255);
+		}
+		CSprite::FlushSpriteBuffer();
+	}
+}
+
 void
 CClouds::Render(void)
 {
@@ -213,19 +236,7 @@ CClouds::Render(void)
 	int r = CTimeCycle::GetLowCloudsRed() * lowcloudintensity;
 	int g = CTimeCycle::GetLowCloudsGreen() * lowcloudintensity;
 	int b = CTimeCycle::GetLowCloudsBlue() * lowcloudintensity;
-	for(int cloudtype = 0; cloudtype < 3; cloudtype++){
-		for(i = cloudtype; i < 12; i += 3){
-			RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[cloudtype]));
-			RwV3d pos = { 800.0f*LowCloudsX[i], 800.0f*LowCloudsY[i], 60.0f*LowCloudsZ[i] };
-			worldpos.x = campos.x + pos.x;
-			worldpos.y = campos.y + pos.y;
-			worldpos.z = 40.0f + pos.z;
-			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
-				CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(screenpos.x, screenpos.y, screenpos.z,
-					szx*320.0f, szy*40.0f, r, g, b, 255, 1.0f/screenpos.z, ms_cameraRoll, 255);
-		}
-		CSprite::FlushSpriteBuffer();
-	}
+	RenderLowClouds(campos, r, g, b);
 
 	// Fluffy clouds
 	float rot_sin = Sin(CloudRotation);
