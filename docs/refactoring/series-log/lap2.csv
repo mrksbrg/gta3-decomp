@@ -64,4 +64,4 @@ lap2-062,src/vehicles/VehicleDamage.cpp,smell overall code complexity,2026-12-24
 lap2-063,src/vehicles/VehicleOccupants.cpp,smell overall code complexity,2026-12-24 00:39,f6db6b6280,7.45,6,2026-12-24 00:40,554dba0165,7.71,kept
 lap2-064,src/peds/PedCarJack.cpp,smell overall code complexity,2026-12-24 00:40,483cf9a9c7,9.09,8,2026-12-24 00:42,439f972e53,9.68,kept
 lap2-065,src/vehicles/CarDoors.cpp,smell overall code complexity,2026-12-24 00:42,151c6b1d53,8.05,8,2026-12-24 00:43,fccb7b512e,8.25,kept
-lap2-066,src/peds/PedReact.cpp,smell overall code complexity,2026-12-24 00:43,f04c4fb5f1,7.66,,,,,open
+lap2-066,src/peds/PedReact.cpp,smell overall code complexity,2026-12-24 00:43,f04c4fb5f1,7.66,11,2026-12-24 00:45,490d1a01b9,8.28,kept
