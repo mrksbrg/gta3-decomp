@@ -429,6 +429,20 @@ FindCarTargetBeta(CCam *cam, CVehicle *car, float betaChangeMult1, float betaCha
 	return targetBeta;
 }
 
+static void
+LimitCarCamAlpha(CCam *cam, float minAlphaAllowed, float maxAlphaAllowed)
+{
+	if (cam->Alpha <= maxAlphaAllowed) {
+		if (minAlphaAllowed > cam->Alpha) {
+			cam->Alpha = minAlphaAllowed;
+			cam->AlphaSpeed = 0.0f;
+		}
+	} else {
+		cam->Alpha = maxAlphaAllowed;
+		cam->AlphaSpeed = 0.0f;
+	}
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -772,16 +786,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			Alpha += targetAlphaBlendAmount;
 		}
 
-	if (Alpha <= maxAlphaAllowed) {
-		float minAlphaAllowed = -CARCAM_SET[camSetArrPos][14];
-		if (minAlphaAllowed > Alpha) {
-			Alpha = minAlphaAllowed;
-			AlphaSpeed = 0.0f;
-		}
-	} else {
-		Alpha = maxAlphaAllowed;
-		AlphaSpeed = 0.0f;
-	}
+	LimitCarCamAlpha(this, -CARCAM_SET[camSetArrPos][14], maxAlphaAllowed);
 
 	// Prevent unsignificant angle changes
 	if (Abs(lastAlpha - Alpha) < 0.0001f)
