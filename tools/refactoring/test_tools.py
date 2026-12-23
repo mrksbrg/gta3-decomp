@@ -295,6 +295,21 @@ class Deal(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class BacklogSplits(unittest.TestCase):
+    def test_split_files_get_a_row(self):
+        from unittest import mock
+        t = {"task": "G005", "file": "src/vehicles/Automobile.cpp", "owner": "lap2", "phase": "2", "baseline": "1.00",
+             "loc": "4000", "line_coverage": "0.7"}
+        new = "src/vehicles/Door.cpp"  # stands for a split-off file: it exists
+        with open(os.path.join(machine.REPO, new), "rb") as f:
+            loc = sum(1 for _ in f)
+        with mock.patch.object(splits, "load", lambda tip=None: {new: {"original": t["file"]},
+                                                                "src/vehicles/Gone.cpp": {"original": t["file"]}}):
+            rows = backlog.with_splits([t])
+        self.assertEqual([(r["task"], r["file"], r["owner"], r["loc"]) for r in rows],
+                         [("G005", t["file"], "lap2", str(4000 - loc)), ("G005a", new, "lap2", str(loc))])
+
+
 class Plan(unittest.TestCase):
     COV = {"runs": {"s1_seed1": "newgame", "s2_seed1": "menu"}, "files": {
         "src/a.cpp": {"CFoo::Tick@5": {"regions": 2, "runs": {"s1_seed1": "3"}},
@@ -397,7 +412,6 @@ class Splits(unittest.TestCase):
 GCC = r"C:\msys64\mingw64\bin\gcc.exe"
 
 
-@unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
     def go(self, verdict, reason="", recipe="G", windows=True):
@@ -453,6 +467,7 @@ class Score(unittest.TestCase):
             s.close()
 
 
+@unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")
 class Gate(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
