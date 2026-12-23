@@ -263,6 +263,19 @@ IsPhysical(CEntity *entity)
 	return entity->IsVehicle() || entity->IsPed() || entity->IsObject();
 }
 
+static void
+ProcessVehicleButtons(CPad *pad, int modelId, int &nextModelId)
+{
+	if (pad->GetLeftShoulder1JustDown()) {
+		nextModelId = LastPedModelId(modelId);
+		ShowMessage("Switched to peds");
+		// Start in mobile
+	} else if (pad->GetSquareJustDown()) {
+		CVehicleModelInfo::LoadVehicleColours();
+		ShowMessage("Carcols.dat reloaded");
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -386,14 +399,7 @@ CAnimViewer::Update(void)
 			}
 		} else if (modelInfo->GetModelType() == MITYPE_VEHICLE) {
 
-			if (pad->GetLeftShoulder1JustDown()) {
-				nextModelId = LastPedModelId(modelId);
-				ShowMessage("Switched to peds");
-				// Start in mobile
-			} else if (pad->GetSquareJustDown()) {
-				CVehicleModelInfo::LoadVehicleColours();
-				ShowMessage("Carcols.dat reloaded");
-			}
+			ProcessVehicleButtons(pad, modelId, nextModelId);
 		}
 	}
 
