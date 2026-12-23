@@ -39,6 +39,13 @@ float CCarCtrl::FindSpeedMultiplier(float angleChange, float minAngle, float max
 	return mult;
 }
 
+static void
+EndTempActionWhenTimeIsOver(CVehicle* pVehicle)
+{
+	if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
+		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+}
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
@@ -68,56 +75,49 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 			accel = -0.5f;
 			brake = 0.0f;
 		}
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKETURNLEFT:
 		swerve = -1.0f; // It seems like this should be swerve = 1.0f (fixed in VC)
 		accel = 0.0f;
 		brake = 0.0f;
 		handbrake = true;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKETURNRIGHT:
 		swerve = 1.0f; // It seems like this should be swerve = -1.0f (fixed in VC)
 		accel = 0.0f;
 		brake = 0.0f;
 		handbrake = true;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKESTRAIGHT:
 		swerve = 0.0f;
 		accel = 0.0f;
 		brake = 0.0f;
 		handbrake = true;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_TURNLEFT:
 		swerve = 1.0f;
 		accel = 1.0f;
 		brake = 0.0f;
 		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_TURNRIGHT:
 		swerve = -1.0f;
 		accel = 1.0f;
 		brake = 0.0f;
 		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_GOFORWARD:
 		swerve = 0.0f;
 		accel = 0.5f;
 		brake = 0.0f;
 		handbrake = false;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_SWERVELEFT:
 	case TEMPACT_SWERVERIGHT:
@@ -127,8 +127,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		handbrake = false;
 		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction - 1000)
 			swerve = -swerve;
-		if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.m_nTimeTempAction)
-			pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	default:
 		SteerAICarWithPhysics_OnlyMission(pVehicle, &swerve, &accel, &brake, &handbrake);
