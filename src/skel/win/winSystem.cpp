@@ -249,6 +249,42 @@ SetLanguage(int32 lang)
 	TheText.Load();
 }
 
+static int32
+FindLanguageOfSystem(const WORD &primSystemLCID, const WORD &subSystemLCID)
+{
+	int32 lang;
+	
+	switch ( primSystemLCID )
+	{
+		case LANG_GERMAN:
+		{
+			lang = LANG_GERMAN;
+			break;
+		}
+		case LANG_FRENCH:
+		{
+			lang = LANG_FRENCH;
+			break;
+		}
+		case LANG_SPANISH:
+		{
+			lang = LANG_SPANISH;
+			break;
+		}
+		case LANG_ITALIAN:
+		{
+			lang = LANG_ITALIAN;
+			break;
+		}
+		default:
+		{
+			lang = ( subSystemLCID == SUBLANG_ENGLISH_AUS ) ? -99 : LANG_ENGLISH;
+			break;
+		}
+	}
+	return lang;
+}
+
 void InitialiseLanguage()
 {
 	WORD primUserLCID	= PRIMARYLANGID(GetSystemDefaultLCID());
@@ -284,36 +320,7 @@ void InitialiseLanguage()
 	CGame::noProstitutes = false;
 #endif
 	
-	int32 lang;
-	
-	switch ( primSystemLCID )
-	{
-		case LANG_GERMAN:
-		{
-			lang = LANG_GERMAN;
-			break;
-		}
-		case LANG_FRENCH:
-		{
-			lang = LANG_FRENCH;
-			break;
-		}
-		case LANG_SPANISH:
-		{
-			lang = LANG_SPANISH;
-			break;
-		}
-		case LANG_ITALIAN:
-		{
-			lang = LANG_ITALIAN;
-			break;
-		}
-		default:
-		{
-			lang = ( subSystemLCID == SUBLANG_ENGLISH_AUS ) ? -99 : LANG_ENGLISH;
-			break;
-		}
-	}
+	int32 lang = FindLanguageOfSystem(primSystemLCID, subSystemLCID);
 	
 	CMenuManager::OS_Language = primUserLCID;
 
