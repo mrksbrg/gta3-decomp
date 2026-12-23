@@ -680,18 +680,24 @@ CCullZone::DoStuffLeavingZone_OneBuilding(uint16 i)
 	}
 }
 
+static void
+ShowTreadable(uint16 i)
+{
+	int16 bb;
+	CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = false;
+	CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled2 = false;
+	bb = CCullZones::aPointersToBigBuildingsForTreadables[i];
+	if(bb != -1)
+		CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = false;
+}
+
 void
 CCullZone::DoStuffLeavingZone_OneTreadableBoth(uint16 i)
 {
-	int16 bb;
 	int j;
 
 	if(i < NUMUNCOMPRESSED){
-		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = false;
-		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled2 = false;
-		bb = CCullZones::aPointersToBigBuildingsForTreadables[i];
-		if(bb != -1)
-			CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = false;
+		ShowTreadable(i);
 	}else{
 		i -= NUMUNCOMPRESSED;
 		for(j = 0; j < 3; j++)
