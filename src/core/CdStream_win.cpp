@@ -200,6 +200,13 @@ SetUpRequest(CdReadInfo *pChannel, void *buffer, uint32 offset, uint32 size)
 	pChannel->bLocked = 0;
 }
 
+static void
+WakeStreamThread(void)
+{
+	if ( !ReleaseSemaphore(gCdStreamSema, 1, nil) )
+		printf("Signal Sema Error\n");
+}
+
 int32
 CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 {
@@ -229,8 +236,7 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 		
 		AddToQueue(&gChannelRequestQ, channel);
 
-		if ( !ReleaseSemaphore(gCdStreamSema, 1, nil) )
-			printf("Signal Sema Error\n");
+		WakeStreamThread();
 
 #ifdef REPLAY_HARNESS
 		// Harness mode: finish the read now, so the order in which models arrive (and
