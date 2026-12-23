@@ -91,46 +91,49 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 	CAutomobile *veh;
 	uint8 Vol;
 
-	if (params.m_fDistance < SQR(PED_HEADPHONES_MAX_DIST)) {
-		ped = params.m_pPed;
-		if (ped->bBodyPartJustCameOff && ped->m_bodyPartBleeding == PED_HEAD)
-			return;
+	if (!(params.m_fDistance < SQR(PED_HEADPHONES_MAX_DIST)))
+		return;
 
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		if (ped->bInVehicle && ped->m_nPedState == PED_DRIVING) {
-			Vol = PED_HEADPHONES_IN_CAR_VOLUME;
-			veh = (CAutomobile *)ped->m_pMyVehicle;
-			if (veh && veh->IsCar()) {
-				for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
-					if (!veh->IsDoorClosed((eDoors)i) || veh->IsDoorMissing((eDoors)i)) {
-						Vol = PED_HEADPHONES_VOLUME;
-						break;
-					}
-				}
+	ped = params.m_pPed;
+	if (ped->bBodyPartJustCameOff && ped->m_bodyPartBleeding == PED_HEAD)
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	if (ped->bInVehicle && ped->m_nPedState == PED_DRIVING) {
+		Vol = PED_HEADPHONES_IN_CAR_VOLUME;
+		veh = (CAutomobile *)ped->m_pMyVehicle;
+		if (veh && veh->IsCar()) {
+			for (int32 i = DOOR_FRONT_LEFT; i < ARRAY_SIZE(veh->Doors); i++) {
+				if (!(!veh->IsDoorClosed((eDoors)i) || veh->IsDoorMissing((eDoors)i)))
+					continue;
+
+				Vol = PED_HEADPHONES_VOLUME;
+				break;
 			}
-		} else
-			Vol = PED_HEADPHONES_VOLUME;
-
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, PED_HEADPHONES_MAX_DIST, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nCounter = 64;
-			m_sQueueSample.m_nSampleIndex = SFX_HEADPHONES;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 5;
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_HEADPHONES);
-			m_sQueueSample.m_nLoopCount = 0;
-			SET_EMITTING_VOLUME(Vol);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-			m_sQueueSample.m_MaxDistance = PED_HEADPHONES_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_nFramesToPlay = 5;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
 		}
-	}
+	} else
+		Vol = PED_HEADPHONES_VOLUME;
+
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, PED_HEADPHONES_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = 64;
+	m_sQueueSample.m_nSampleIndex = SFX_HEADPHONES;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 5;
+	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_HEADPHONES);
+	m_sQueueSample.m_nLoopCount = 0;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+	m_sQueueSample.m_MaxDistance = PED_HEADPHONES_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_nFramesToPlay = 5;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 }
 
 static bool8
