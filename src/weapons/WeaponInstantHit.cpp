@@ -466,20 +466,9 @@ IsHitByShotgun(CEntity *shooter, CPed *victimPed, CColPoint &point, CEntity *vic
 	return !victimPed->OnGround() && victim != shooter && victimPed->DoesLOSBulletHitPed(point);
 }
 
-bool
-CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
+static void
+AddShotgunFlashAndSmoke(CVector *fireSource, const CVector2D &rotOffset)
 {
-	ASSERT(shooter!=nil);
-	ASSERT(fireSource!=nil);
-
-	CWeaponInfo *info = GetInfo();
-
-	float heading = RADTODEG(shooter->GetForward().Heading());
-	float angle   = DEGTORAD(heading);
-
-	CVector2D rotOffset(-Sin(angle), Cos(angle));
-	rotOffset.Normalise();
-
 	CVector gunflashPos = *fireSource;
 	gunflashPos += CVector(rotOffset.x*0.1f, rotOffset.y*0.1f, 0.0f);
 	CParticle::AddParticle(PARTICLE_GUNFLASH, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f);
@@ -494,6 +483,23 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(rotOffset.x*0.15f, rotOffset.y*0.15f, 0.0f), nil, 0.1f);
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(rotOffset.x*0.20f, rotOffset.y*0.20f, 0.0f), nil, 0.1f);
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(rotOffset.x*0.25f, rotOffset.y*0.25f, 0.0f), nil, 0.1f);
+}
+
+bool
+CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
+{
+	ASSERT(shooter!=nil);
+	ASSERT(fireSource!=nil);
+
+	CWeaponInfo *info = GetInfo();
+
+	float heading = RADTODEG(shooter->GetForward().Heading());
+	float angle   = DEGTORAD(heading);
+
+	CVector2D rotOffset(-Sin(angle), Cos(angle));
+	rotOffset.Normalise();
+
+	AddShotgunFlashAndSmoke(fireSource, rotOffset);
 
 	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, shooter, (CPed*)shooter, 1000);
 
