@@ -170,6 +170,15 @@ CPlayerPed::ReactivatePlayerPed(int32 index)
 	CWorld::Add(CWorld::Players[index].m_pPed);
 }
 
+static void
+FinishWeaponAnim(CAnimBlendAssociation *weaponAnim)
+{
+	if (weaponAnim) {
+		weaponAnim->SetRun();
+		weaponAnim->flags |= ASSOC_FADEOUTWHENDONE;
+	}
+}
+
 void
 CPlayerPed::MakeChangesForNewWeapon(int8 weapon)
 {
@@ -185,10 +194,7 @@ CPlayerPed::MakeChangesForNewWeapon(int8 weapon)
 		ClearWeaponTarget();
 
 	CAnimBlendAssociation *weaponAnim = RpAnimBlendClumpGetAssociation(GetClump(), CWeaponInfo::GetWeaponInfo(WEAPONTYPE_SNIPERRIFLE)->m_AnimToPlay);
-	if (weaponAnim) {
-		weaponAnim->SetRun();
-		weaponAnim->flags |= ASSOC_FADEOUTWHENDONE;
-	}
+	FinishWeaponAnim(weaponAnim);
 	TheCamera.ClearPlayerWeaponMode();
 }
 
