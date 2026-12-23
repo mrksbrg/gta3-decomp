@@ -1090,6 +1090,34 @@ MixShadowVertices(CVector *List, CVector *Texture, int32 out, int32 in, float Co
 	List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
 }
 
+static void
+AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fScale)
+{
+	RwImVertexIndex *pIndexes;
+	RwIm3DVertex *pVerts;
+
+	RenderBuffer::StartStoring(3 * (numVerts3 - 2), numVerts3, &pIndexes, &pVerts);
+
+	ASSERT(pIndexes != NULL);
+	ASSERT(pVerts != NULL);
+
+
+	for ( int32 j = 0; j < numVerts3; j++ )
+	{
+		int32 in = j + 10;
+
+		RwIm3DVertexSetRGBA(&pVerts[j], nRed, nGreen, nBlue, nIntensity);
+		RwIm3DVertexSetU   (&pVerts[j], Texture[in].x*fScale);
+		RwIm3DVertexSetV   (&pVerts[j], Texture[in].y*fScale);
+		RwIm3DVertexSetPos (&pVerts[j], List[in].x, List[in].y, List[in].z + 0.03f);
+	}
+
+	for ( int32 j = 0; j < 3*(numVerts3 - 2); j++ )
+		pIndexes[j] = ShadowIndexList[j];
+
+	RenderBuffer::StopStoring();
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -1491,29 +1519,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 					}
 					else
 					{
-						RwImVertexIndex *pIndexes;
-						RwIm3DVertex *pVerts;
-
-						RenderBuffer::StartStoring(3 * (numVerts3 - 2), numVerts3, &pIndexes, &pVerts);
-
-						ASSERT(pIndexes != NULL);
-						ASSERT(pVerts != NULL);
-
-
-						for ( int32 j = 0; j < numVerts3; j++ )
-						{
-							int32 in = j + 10;
-
-							RwIm3DVertexSetRGBA(&pVerts[j], nRed, nGreen, nBlue, nIntensity);
-							RwIm3DVertexSetU   (&pVerts[j], Texture[in].x*fScale);
-							RwIm3DVertexSetV   (&pVerts[j], Texture[in].y*fScale);
-							RwIm3DVertexSetPos (&pVerts[j], List[in].x, List[in].y, List[in].z + 0.03f);
-						}
-
-						for ( int32 j = 0; j < 3*(numVerts3 - 2); j++ )
-							pIndexes[j] = ShadowIndexList[j];
-
-						RenderBuffer::StopStoring();
+						AddShadowPolyToBuffer(numVerts3, List, Texture, nIntensity, nRed, nGreen, nBlue, fScale);
 					}
 				}
 			}
