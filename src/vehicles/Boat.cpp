@@ -598,6 +598,19 @@ GetBoatAtomicObjectCB(RwObject *object, void *data)
 	
 }
 
+static void
+InitFlyingPart(CObject *obj)
+{
+	obj->m_fMass = 10.0f;
+	obj->m_fTurnMass = 25.0f;
+	obj->m_fAirResistance = 0.99f;
+	obj->m_fElasticity = 0.1f;
+	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
+	obj->ObjectCreatedBy = TEMP_OBJECT;
+	obj->SetIsStatic(false);
+	obj->bIsPickup = false;
+}
+
 void
 CBoat::BlowUpCar(CEntity *culprit)
 {
@@ -660,14 +673,7 @@ CBoat::BlowUpCar(CEntity *culprit)
 	obj->AttachToRwObject((RwObject*)atomic);
 
 	// init object
-	obj->m_fMass = 10.0f;
-	obj->m_fTurnMass = 25.0f;
-	obj->m_fAirResistance = 0.99f;
-	obj->m_fElasticity = 0.1f;
-	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
-	obj->ObjectCreatedBy = TEMP_OBJECT;
-	obj->SetIsStatic(false);
-	obj->bIsPickup = false;
+	InitFlyingPart(obj);
 
 	// life time
 	CObject::nNoTempObjects++;
