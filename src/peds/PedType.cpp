@@ -46,6 +46,12 @@ IsReturnOrComma(char *buf, ssize_t bp)
 	return buf[bp] == '\r' || buf[bp] == ',';
 }
 
+static bool
+IsBeforeLineEnd(char *line, int lp)
+{
+	return line[lp] != '\n' && line[lp] != '\0';
+}
+
 void
 CPedType::LoadPedData(void)
 {
@@ -92,7 +98,7 @@ CPedType::LoadPedData(void)
 			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
 				flags |= FindPedFlag(word);
 				// skip word
-				while(line[lp] != ' ' && line[lp] != '\n' && line[lp] != '\0')
+				while(line[lp] != ' ' && IsBeforeLineEnd(line, lp))
 					lp++;
 				// skip white space
 				while(line[lp] == ' ')
@@ -105,7 +111,7 @@ CPedType::LoadPedData(void)
 			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
 				flags |= FindPedFlag(word);
 				// skip word
-				while(line[lp] != ' ' && line[lp] != '\n' && line[lp] != '\0')
+				while(line[lp] != ' ' && IsBeforeLineEnd(line, lp))
 					lp++;
 				// skip white space
 				while(line[lp] == ' ')
