@@ -517,6 +517,13 @@ TurnFirstPersonView(CCam *cam, float LookLeftRight, float LookUpDown)
 	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 }
 
+static void
+WrapBeta(CCam *cam)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+}
+
 void
 CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
 {
@@ -597,8 +604,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 		}else
 #endif
 		TurnFirstPersonView(this, LookLeftRight, LookUpDown);
-		while(Beta >= PI) Beta -= 2*PI;
-		while(Beta < -PI) Beta += 2*PI;
+		WrapBeta(this);
 	LookWithFirstPersonPed(this);
 
 		if(Mode == MODE_SNIPER_RUNABOUT){
