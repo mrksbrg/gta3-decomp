@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 21:47 PASSED: campaign/lap1-02 at 5973128d, campaign/lap2-02 at c9d081a6 and campaign/mac-03 at 7c40afd1, merged together with master d3956e22, 91 of 91
 - 2026-12-23 21:42 PASSED: campaign/lap1-02 at 5973128dadcac470ae789a3fcfb2957ae63d98b9, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
 
 **The mutation list of 2026-12-23 has changed:** `lap1` now begins with World.cpp, Streaming.cpp and
