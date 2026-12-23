@@ -322,6 +322,19 @@ ThrowBonnet(CVehicle *car)
 	}
 }
 
+static void
+ShakePadOfDriver(CVehicle *car)
+{
+	float carSpeed = car->m_vecMoveSpeed.Magnitude();
+	uint8 shakeFreq;
+	if (100.0f * carSpeed * 2000.0f / car->m_fMass + 80.0f <= 250.0f) {
+		shakeFreq = 100.0f * carSpeed * 2000.0f / car->m_fMass + 80.0f;
+	} else {
+		shakeFreq = 250.0f;
+	}
+	CPad::GetPad(0)->StartShake(40000 / shakeFreq, shakeFreq);
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -353,14 +366,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		uint8 randVal = CGeneral::GetRandomNumber() & 3;
 
 		if (car == FindPlayerVehicle()) {
-			float carSpeed = car->m_vecMoveSpeed.Magnitude();
-			uint8 shakeFreq;
-			if (100.0f * carSpeed * 2000.0f / car->m_fMass + 80.0f <= 250.0f) {
-				shakeFreq = 100.0f * carSpeed * 2000.0f / car->m_fMass + 80.0f;
-			} else {
-				shakeFreq = 250.0f;
-			}
-			CPad::GetPad(0)->StartShake(40000 / shakeFreq, shakeFreq);
+			ShakePadOfDriver(car);
 		}
 		bIsStanding = false;
 		damageDir = GetLocalDirection(-m_vecMoveSpeed);
