@@ -40,6 +40,7 @@ import covmap  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import series  # noqa: E402
 
 FRAMES = 3000
 BASE_DIR = os.path.join(machine.STATE, "baseline")
@@ -207,7 +208,7 @@ def split_entries(cov, rel, names):
 def plan(changes, cov=None, at_most=8):
     """Returns (runs, regions executed, regions, note)."""
     cov = cov or covmap.load()
-    known, notes = [], []
+    known, notes, everywhere = [], [], set()
     for f, (names, outside) in changes.items():
         es = covmap.entries(cov, f, set(names))
         known += es.values()
@@ -224,9 +225,10 @@ def plan(changes, cov=None, at_most=8):
             notes.append("%s: by file" % f)
         elif f.endswith(".h"):
             notes.append("%s: header, one seed of every scenario" % f)
-            return sorted((r for r in cov["runs"] if r.endswith("_seed1")), key=parse), 0, 0, "; ".join(notes)
+            everywhere = {r for r in cov["runs"] if r.endswith("_seed1")}
+    # in addition to a header's runs, not instead: the other files need their own seeds
     runs, hit, total = covmap.pick_runs(known, at_most=at_most)
-    return runs, hit, total, "; ".join(notes)
+    return sorted(everywhere | set(runs), key=parse), hit, total, "; ".join(notes)
 
 
 def run_all(exe, runs, cov, tag="step"):
@@ -291,7 +293,10 @@ def range_check(spec, worktree):
     print("%s at %s" % (v, tip), bad)
     if v in ("PASS", "UNPROTECTED"):
         log(base, tip, len(commits), len(runs), v)
-        return 0 if v == "PASS" else 3
+        still_open = series.open_at(tip)
+        if still_open:
+            print("NOT READY TO MERGE: series still open: " + ", ".join(still_open))
+        return 0 if v == "PASS" and not still_open else 3
     if v == "ERROR":
         return 2
     failing = [r[0] for r in bad] if v == "FAIL" else []

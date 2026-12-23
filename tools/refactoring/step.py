@@ -9,7 +9,7 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
   1. scope    the recipe is in the playbook, the files are this lane's, and for
               one-function recipes no other existing function changed
   2. guard    no literal, operator or #if line removed (guard.py)
-  3. score    the file's Code Health went up (score.py)
+  3. score    the file's Code Health went up (score.py); with --series, only recorded
   4. mutants  where mutants were tested on the changed lines, some were killed (tested.py)
   5. build    it compiles, with no warning that was not there before
   6. replay   the runs that execute the changed functions match the baseline (gate.py)
@@ -36,6 +36,7 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import series  # noqa: E402
 import tested  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
 
@@ -84,6 +85,7 @@ def main():
     p.add_argument("--commit", action="store_true")
     p.add_argument("--defer-replay", action="store_true", help="leave the replay to gate.py range")
     p.add_argument("--accept-unprotected", action="store_true")
+    p.add_argument("--series", help="the open series this step belongs to; the score is judged when it closes")
     p.add_argument("--note", default="", help="one sentence for the commit body")
     a = p.parse_args()
     t0 = time.time()
@@ -101,7 +103,7 @@ def main():
         print("other files are staged, commit or unstage them first: " + ", ".join(staged))
         return 2
 
-    problem = check_scope(a.recipe, a.function, files)
+    problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files)
     say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
     if problem:
         return 1
@@ -121,8 +123,9 @@ def main():
                      if b is not None or n is not None)
     old = [(b, n) for b, n in scores.values() if b is not None and n is not None]
     up = any(n > b for b, n in old) and not any(n < b for b, n in old)
-    say("score", ("UP " if up else "FAIL (not better: revert, rule 2) ") + text)
-    if not up:
+    say("score", ("UP " if up else "judged with series %s: " % a.series if a.series
+                  else "FAIL (not better: revert, rule 2, or open a series) ") + text)
+    if not up and not a.series:
         return 1
 
     verdict, killed, survived, rows = tested.check(files)
@@ -167,9 +170,9 @@ def main():
     if a.commit:
         stem = os.path.splitext(os.path.basename(next((f for f in files if f in scores and scores[f][0]), files[0])))[0]
         body = ("refactor(%s): simplify %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
-                "Replay: %s\nLane: %s\n%s\n") % (
+                "Replay: %s\nLane: %s\n%s%s\n") % (
             stem, a.function, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,
-            replay, machine.LANE, COAUTHOR)
+            replay, machine.LANE, "Series: %s\n" % a.series if a.series else "", COAUTHOR)
         subprocess.run(["git", "add", "--"] + files, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())

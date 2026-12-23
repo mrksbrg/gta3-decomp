@@ -80,7 +80,9 @@ Setting up: [MAC-SETUP.md](MAC-SETUP.md), [WINDOWS-SETUP.md](WINDOWS-SETUP.md).
 
 Every step is one commit with trailers (`Recipe`, `Code-Health`, `Mutants`, `Replay`,
 `Lane`), so the campaign can be analysed from `git log`. *Catalogue changes* in the playbook
-records the recipes' evolution. A deferred step keeps `Replay: pending` for good; which range
+records the recipes' evolution. Steps of a series also carry `Series`; its goal, scores and
+result, kept or undone, are in `series-log/<lane>.csv`. A step without `Series` was judged
+on its own score. A deferred step keeps `Replay: pending` for good; which range
 covered it, when, on which lane and with what result is in `replay-log/<lane>.csv`.
 
 ## Tools (`tools/refactoring/`)
@@ -90,6 +92,7 @@ covered it, when, on which lane and with what result is in `replay-log/<lane>.cs
 | `step.py` | all checks of one step, and the commit |
 | `guard.py` | literals, operators and `#if` context before and after |
 | `tested.py` | how many mutants were killed on the lines a step changes |
+| `series.py` | opens and closes a series: steps judged on Code Health together |
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |

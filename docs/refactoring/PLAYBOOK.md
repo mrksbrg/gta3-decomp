@@ -10,12 +10,35 @@ left out on purpose, so that the catalogues' evolution can be compared.
 ## The three rules
 
 1. **One recipe, one function, one commit.** Never combine two recipes in one commit.
-2. **Measure every step before committing it.** If Code Health did not go up, revert.
+2. **Measure every step before committing it.** If Code Health did not go up, revert, unless
+   the step belongs to an open *series* (below), which is judged as a whole.
    From about 1.1 up, a score has at most two decimals, so a small gain may not show. Then
    one commit may apply the same recipe several times in the same function, but only until
    the score visibly rises.
 3. **When in doubt, stop and report.** An unfinished task is fine. A silently changed game
    is not.
+
+## Series
+
+Some changes pay off only together: splitting a large function first adds functions and
+arguments, and above 1.1 a score shows just two decimals. A series moves the score check,
+and nothing else, from the step to the end:
+
+```
+python tools/refactoring/series.py open --file src/peds/Ped.cpp --function CPed::Wait
+python tools/refactoring/step.py --series <id> --recipe E --function CPed::Wait --defer-replay --commit
+python tools/refactoring/series.py close
+```
+
+- Still one recipe, one function, one commit; scope, guard, mutants and build at every step.
+- One goal, stated when it is opened: `--function`, one function with the helpers extracted
+  from it, or `--smell "..."`, one named smell, such as one duplicated block.
+- One file, at most 20 steps, one open series per lane. While it is open, change that file
+  only through it. A step that raises the score by itself needs no series.
+- `close` keeps the series if the file's score is higher than at the opening. Otherwise it
+  reverts every step. Both outcomes are results: never delete a failed attempt.
+- An open series is never merged into `campaign/win-01`. An undone one may be, with its
+  reverts: its net change is nothing.
 
 ## Absolutely forbidden
 
@@ -181,7 +204,7 @@ Without `--defer-replay` it is part of the step.
 | Result | Action |
 | --- | --- |
 | `scope` or `guard` fails | Revert: `git checkout -- <file>`. No exceptions. |
-| `score` not better | Revert. Next function. |
+| `score` not better | Revert. Next function, or try it as a series. |
 | `mutants` FAIL | Mutants were tested on these lines and none was killed. Revert, leave the code alone. |
 | `mutants` SENSITIVE | Fewer than half were killed. Replay the batch right after this step. |
 | `build` fails | Fix the step, or revert. |
@@ -249,3 +272,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 | win | Founded with E, G, P, D, S from 3SX `fea568087`, restated for C++ and re3's style. Changed from the founding text: steps are checked before the commit, not after; the target is 10.00, not 4.00; the guard also covers operators and `#if` context. | none yet |
 | 2026-12-23 | win | Rule 2: the same recipe may be applied several times in one function in one commit, until the score visibly rises. | Scores from about 1.1 up are given with two decimals. |
 | 2026-12-23 | win | Verification loop: replays in batches of about 100 steps; a check of the mutants on the changed lines at every step. | Replays took most of the time. |
+| 2026-12-23 13:49 | win | *Series*: steps may be judged on Code Health together instead of one by one. Decided by the project owner. Every step without a `Series` trailer, so every step made before this, was judged alone. | From 1.1 up the score shows only two decimals, and splitting a large function pays off only after several extractions. |
