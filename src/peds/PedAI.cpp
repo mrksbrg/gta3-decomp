@@ -768,6 +768,13 @@ ShouldGetCloserToTarget(CPed *ped, float wepRange, float distWithTargetSc)
 		|| distWithTargetSc > ped->m_distanceToCountSeekDone && !ped->CanSeeEntity(ped->m_pedInObjective);
 }
 
+static bool
+CanAttackTarget(CPed *ped, float wepRange, float distWithTargetSc)
+{
+	return ped->m_attackTimer < CTimer::GetTimeInMilliseconds()
+		&& distWithTargetSc < wepRange && ped->m_pedInObjective->m_nPedState != PED_GETUP && ped->m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1161,8 +1168,7 @@ CPed::ProcessObjective(void)
 						break;
 					}
 				}
-				if (m_attackTimer < CTimer::GetTimeInMilliseconds()
-					&& distWithTargetSc < wepRange && m_pedInObjective->m_nPedState != PED_GETUP && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
+				if (CanAttackTarget(this, wepRange, distWithTargetSc)) {
 					if (bIsDucking) {
 						CAnimBlendAssociation *duckAnim = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
 						if (duckAnim) {
