@@ -4895,6 +4895,12 @@ IsNearZoomOnRoad(uint8 camSetArrPos)
 	return TheCamera.CarZoomIndicator == CAM_ZOOM_1 && (camSetArrPos < 2 || camSetArrPos == 7);
 }
 
+static bool
+ShouldLowerCarCam(uint8 camSetArrPos, float targetAlpha, float Alpha, float carPosChange, float newDistance)
+{
+	return (camSetArrPos <= 1 || camSetArrPos == 7) && targetAlpha < Alpha && carPosChange >= newDistance;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -5292,7 +5298,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	if (Beta < 0.0f)
 		Beta += TWOPI;
 
-	if ((camSetArrPos <= 1 || camSetArrPos == 7) && targetAlpha < Alpha && carPosChange >= newDistance) {
+	if (ShouldLowerCarCam(camSetArrPos, targetAlpha, Alpha, carPosChange, newDistance)) {
 		if (isCar && ((CAutomobile*)car)->m_nWheelsOnGround > 1)
 			// || isBike && GetMysteriousWheelRelatedThingBike(car) > 1)
 			alphaSpeedFromStickY += (targetAlpha - Alpha) * 0.075f;
