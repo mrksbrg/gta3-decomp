@@ -82,6 +82,12 @@ CCopPed::~CCopPed()
 	ClearPursuit();
 }
 
+static bool
+CanBeArrested(CPed *player)
+{
+	return player->m_nPedState != PED_DIE && player->m_nPedState != PED_DEAD && player->m_nPedState != PED_ARRESTED;
+}
+
 // Parameter should always be CPlayerPed, but it seems they considered making civilians arrestable at some point
 void
 CCopPed::SetArrestPlayer(CPed *player)
@@ -112,7 +118,7 @@ CCopPed::SetArrestPlayer(CPed *player)
 		((CPlayerPed*)player)->m_pArrestingCop = this;
 		this->RegisterReference((CEntity**) &((CPlayerPed*)player)->m_pArrestingCop);
 
-	} else if (player->m_nPedState != PED_DIE && player->m_nPedState != PED_DEAD && player->m_nPedState != PED_ARRESTED) {
+	} else if (CanBeArrested(player)) {
 		player->m_nLastPedState = player->m_nPedState;
 		player->SetPedState(PED_ARRESTED);
 
