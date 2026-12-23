@@ -389,6 +389,12 @@ IsPlayerLookingAround(CPad *pad)
 	return pad->GetLookBehindForCar() || pad->GetLookBehindForPed() || pad->GetLookLeft() || pad->GetLookRight();
 }
 
+static bool
+IsActiveCam(CCam *cam)
+{
+	return &TheCamera.Cams[TheCamera.ActiveCam] == cam;
+}
+
 // Rotate cam behind the car when the car is moving forward
 bool
 CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
@@ -418,17 +424,17 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 
 	bool SetBeta = false;
 	if(IsCamDirectionRequested())
-		if(&TheCamera.Cams[TheCamera.ActiveCam] == this)
+		if(IsActiveCam(this))
 			SetBeta = true;
 
 	if(m_bFixingBeta || SetBeta){
 		WellBufferMe(TargetOrientation, &Beta, &BetaSpeed, 0.15f, 0.007f, true);
 
-		if(TheCamera.m_bCamDirectlyBehind && &TheCamera.Cams[TheCamera.ActiveCam] == this)
+		if(TheCamera.m_bCamDirectlyBehind && IsActiveCam(this))
 			Beta = TargetOrientation;
-		if(TheCamera.m_bCamDirectlyInFront && &TheCamera.Cams[TheCamera.ActiveCam] == this)
+		if(TheCamera.m_bCamDirectlyInFront && IsActiveCam(this))
 			Beta = TargetOrientation + PI;
-		if(TheCamera.m_bUseTransitionBeta && &TheCamera.Cams[TheCamera.ActiveCam] == this)
+		if(TheCamera.m_bUseTransitionBeta && IsActiveCam(this))
 			Beta = m_fTransitionBeta;
 
 		Source.x = TargetCoors.x - Cos(Beta)*Dist;
