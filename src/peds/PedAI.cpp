@@ -595,6 +595,12 @@ IsNotKillingAnyone(CPed *ped)
 	return ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT && ped->m_objective != OBJECTIVE_KILL_CHAR_ANY_MEANS;
 }
 
+static bool
+IsNotInToyzVan(CPed *attackerPed)
+{
+	return !attackerPed->m_pMyVehicle || attackerPed->m_pMyVehicle->GetModelIndex() != MI_TOYZ;
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -619,7 +625,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 	}
 
 	if (IsPlayerWithCar(attackerPed)) {
-		if (!attackerPed->m_pMyVehicle || attackerPed->m_pMyVehicle->GetModelIndex() != MI_TOYZ) {
+		if (IsNotInToyzVan(attackerPed)) {
 			int16 lastVehicle;
 			CEntity *vehicles[8];
 			CWorld::FindObjectsInRange(GetPosition(), ENTER_CAR_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
