@@ -301,6 +301,25 @@ PreRenderBuilding(CEntity *entity)
 	}
 }
 
+static void
+StoreLampPostShadow(CEntity *entity)
+{
+	if(entity->GetModelIndex() == MI_TRAFFICLIGHTS){
+		CTrafficLights::DisplayActualLight(entity);
+		CShadows::StoreShadowForPole(entity, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
+	}else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS1)
+		CShadows::StoreShadowForPole(entity, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS2)
+		CShadows::StoreShadowForPole(entity, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS3)
+		CShadows::StoreShadowForPole(entity, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_DOUBLESTREETLIGHTS)
+		CShadows::StoreShadowForPole(entity, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_STREETLAMP1 ||
+	        entity->GetModelIndex() == MI_STREETLAMP2)
+		CShadows::StoreShadowForPole(entity, 0.0f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+}
+
 void
 CEntity::PreRender(void)
 {
@@ -364,20 +383,7 @@ CEntity::PreRender(void)
 		}
 		// fall through
 	case ENTITY_TYPE_DUMMY:
-		if(GetModelIndex() == MI_TRAFFICLIGHTS){
-			CTrafficLights::DisplayActualLight(this);
-			CShadows::StoreShadowForPole(this, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
-		}else if(GetModelIndex() == MI_SINGLESTREETLIGHTS1)
-			CShadows::StoreShadowForPole(this, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_SINGLESTREETLIGHTS2)
-			CShadows::StoreShadowForPole(this, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_SINGLESTREETLIGHTS3)
-			CShadows::StoreShadowForPole(this, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_DOUBLESTREETLIGHTS)
-			CShadows::StoreShadowForPole(this, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_STREETLAMP1 ||
-		        GetModelIndex() == MI_STREETLAMP2)
-			CShadows::StoreShadowForPole(this, 0.0f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+		StoreLampPostShadow(this);
 		break;
 	}
 
