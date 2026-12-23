@@ -411,6 +411,18 @@ FleeFromAttacker(CPed *ped, CPed *attackerPed)
 		ped->Say(SOUND_PED_FLEE_RUN);
 }
 
+static void
+FightOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
+{
+	if (!attackerPed->GetWeapon()->IsTypeMelee() && ped->GetWeapon()->IsTypeMelee()) {
+		ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, attacker);
+		ped->SetMoveState(PEDMOVE_RUN);
+	} else {
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, attacker);
+		ped->SetObjectiveTimer(20000);
+	}
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -453,13 +465,7 @@ CPed::ReactToAttack(CEntity *attacker)
 					if (ShouldRegisterThreatWithGang(this)) {
 						RegisterThreatWithGangPeds(attackerPed);
 					}
-					if (!attackerPed->GetWeapon()->IsTypeMelee() && GetWeapon()->IsTypeMelee()) {
-						SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, attacker);
-						SetMoveState(PEDMOVE_RUN);
-					} else {
-						SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, attacker);
-						SetObjectiveTimer(20000);
-					}
+					FightOrFleeAttacker(this, attacker, attackerPed);
 				}
 			} else {
 				FleeFromAttacker(this, attackerPed);
