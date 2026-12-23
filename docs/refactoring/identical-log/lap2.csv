@@ -276,3 +276,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessShiftSectorList differs
 2026-12-23,,E,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessShiftSectorList differs
 2026-12-23,,E,CPhysical::ProcessCollision,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCollision::DrawColModel,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/Collision.cpp: CCollision::DrawColModel differs; CCollision::DrawColModel is gone; DrawSpheres is new
+2026-12-23,,E,CCollision::DrawColModel,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/Collision.cpp: CCollision::DrawColModel differs
+2026-12-23,,E,CCollision::DrawColModel,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/Collision.cpp: CCollision::DrawColModel differs
+2026-12-23,,E,CCollision::DrawColModel,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/Collision.cpp: DrawBoxes is new; CCollision::DrawColModel differs; CCollision::DrawColModel is new
