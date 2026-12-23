@@ -262,6 +262,12 @@ CannotCollide(CPhysical *A, CPhysical *B)
 		!B->bUsesCollision;
 }
 
+static bool
+IsPedAtUprootableObject(CPhysical *A, CPhysical *B, CObject *Bobj)
+{
+	return A->IsPed() && B->IsObject() && Bobj->m_fUprootLimit > 0.0f;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -376,7 +382,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			         B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle())){
 				skipCollision = true;
 				A->bSkipLineCol = true;
-			}else if(A->IsPed() && B->IsObject() && Bobj->m_fUprootLimit > 0.0f)
+			}else if(IsPedAtUprootableObject(A, B, Bobj))
 				altcollision = true;
 
 
