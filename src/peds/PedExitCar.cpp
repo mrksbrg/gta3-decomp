@@ -551,6 +551,29 @@ LeaveCar(CPed *ped, CVehicle *veh, bool teleportNeeded, bool isLow)
 	}
 }
 
+static uint32
+ChooseExitDoor(CPed *ped, CVehicle *veh)
+{
+	uint32 optedDoorNode;
+
+	optedDoorNode = CAR_DOOR_LF;
+	if (!veh->bIsBus) {
+		if (veh->pDriver == ped) {
+			optedDoorNode = CAR_DOOR_LF;
+		} else if (veh->pPassengers[0] == ped) {
+			optedDoorNode = CAR_DOOR_RF;
+		} else if (veh->pPassengers[1] == ped) {
+			optedDoorNode = CAR_DOOR_LR;
+		} else if (veh->pPassengers[2] == ped) {
+			optedDoorNode = CAR_DOOR_RR;
+		} else {
+			optedDoorNode = ChooseDoorForExtraSeat(ped, veh, optedDoorNode);
+		}
+	}
+
+	return optedDoorNode;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -569,20 +592,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 	m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 	m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 	if (wantedDoorNode == 0) {
-		optedDoorNode = CAR_DOOR_LF;
-		if (!veh->bIsBus) {
-			if (veh->pDriver == this) {
-				optedDoorNode = CAR_DOOR_LF;
-			} else if (veh->pPassengers[0] == this) {
-				optedDoorNode = CAR_DOOR_RF;
-			} else if (veh->pPassengers[1] == this) {
-				optedDoorNode = CAR_DOOR_LR;
-			} else if (veh->pPassengers[2] == this) {
-				optedDoorNode = CAR_DOOR_RR;
-			} else {
-				optedDoorNode = ChooseDoorForExtraSeat(this, veh, optedDoorNode);
-			}
-		}
+		optedDoorNode = ChooseExitDoor(this, veh);
 	}
 	bool someoneExitsFromOurExitDoor = false;
 	bool someoneEntersFromOurExitDoor = false;
