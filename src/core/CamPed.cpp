@@ -140,6 +140,14 @@ LowerPedCam(CCam *cam, float TargetHeight, bool &StartedCountingForGoDown, int &
 	}
 }
 
+static float
+WrapPedAngle(float Angle)
+{
+	while(Angle >= PI) Angle -= 2*PI;
+	while(Angle < -PI) Angle += 2*PI;
+	return Angle;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -413,8 +421,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	if(Rotating){
 		m_bFixingBeta = true;
 
-		while(FixedTargetOrientation >= PI) FixedTargetOrientation -= 2*PI;
-		while(FixedTargetOrientation < -PI) FixedTargetOrientation += 2*PI;
+		FixedTargetOrientation = WrapPedAngle(FixedTargetOrientation);
 
 		while(Beta >= PI) Beta -= 2*PI;
 		while(Beta < -PI) Beta += 2*PI;
