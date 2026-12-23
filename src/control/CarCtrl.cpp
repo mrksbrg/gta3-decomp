@@ -1020,6 +1020,14 @@ MakePedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 	}
 }
 
+static bool
+MayPedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
+{
+	return pVehicle->GetStatus() == STATUS_PLAYER &&
+		pPed->GetPedState() != PED_FLEE_ENTITY &&
+		pPed->CharCreatedBy == RANDOM_CHAR;
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
@@ -1062,9 +1070,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 					MakePedEvadeCar(pPed, pVehicle, dotVelocity, distanceUntilHit, sideLength, sidewaysDistance);
 				}else{
 					/* Relatively safe but annoying. */
-					if (pVehicle->GetStatus() == STATUS_PLAYER &&
-					  pPed->GetPedState() != PED_FLEE_ENTITY &&
-					  pPed->CharCreatedBy == RANDOM_CHAR){
+					if (MayPedFleeFromCar(pPed, pVehicle)){
 						MakePedFleeFromCar(pPed, pVehicle);
 					}else{
 						AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
