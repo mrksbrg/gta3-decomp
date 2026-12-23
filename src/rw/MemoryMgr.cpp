@@ -69,8 +69,7 @@ MemoryMgrRealloc(void *ptr, size_t size)
 #else
 	void *mem = realloc(ptr, size);
 #endif
-	if((uint8*)mem + size  > pMemoryTop)
-		pMemoryTop = (uint8*)mem + size ;
+	RaiseMemoryTop(mem, size);
 	return mem;
 }
 
