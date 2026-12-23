@@ -194,23 +194,15 @@ void CMovingThings::Update()
 	}
 }
 
-static void
-RenderScrollBars(void)
+void CMovingThings::Render()
 {
 	int i;
-
+	PUSH_RENDERGROUP("CMovingThings::Render");
 	for (i = 0; i < ARRAY_SIZE(aScrollBars); ++i)
 	{
 		if (aScrollBars[i].IsVisible())
 			aScrollBars[i].Render();
 	}
-}
-
-void CMovingThings::Render()
-{
-	int i;
-	PUSH_RENDERGROUP("CMovingThings::Render");
-	RenderScrollBars();
 	for (i = 0; i < ARRAY_SIZE(aTowerClocks); ++i)
 	{
 		if (aTowerClocks[i].IsVisible())
