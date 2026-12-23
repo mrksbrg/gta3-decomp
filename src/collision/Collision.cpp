@@ -2567,6 +2567,13 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
 
+static bool
+IsSeeThroughSurface(int s)
+{
+	return s == SURFACE_TRANSPARENT_CLOTH || s == SURFACE_METAL_CHAIN_FENCE ||
+		s == SURFACE_TRANSPARENT_STONE || s == SURFACE_SCAFFOLD_POLE;
+}
+
 void
 CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel, int32 id)
 {
@@ -2634,8 +2641,7 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 			b *= f;
 		}
 
-		if(s == SURFACE_TRANSPARENT_CLOTH || s == SURFACE_METAL_CHAIN_FENCE ||
-		   s == SURFACE_TRANSPARENT_STONE || s == SURFACE_SCAFFOLD_POLE)
+		if(IsSeeThroughSurface(s))
 			if(CTimer::GetFrameCounter() & 1){
 				r = 0;
 				g = 0;
@@ -2715,8 +2721,7 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 			b *= f;
 		}
 
-		if(s == SURFACE_TRANSPARENT_CLOTH || s == SURFACE_METAL_CHAIN_FENCE ||
-		   s == SURFACE_TRANSPARENT_STONE || s == SURFACE_SCAFFOLD_POLE)
+		if(IsSeeThroughSurface(s))
 			if(CTimer::GetFrameCounter() & 1){
 				r = 0;
 				g = 0;
