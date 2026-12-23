@@ -83,10 +83,16 @@ bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
 	return true;
 }
 
+static bool
+IsNearFloor(CGarage *garage, CEntity *pEntity, float fMargin)
+{
+	return pEntity->GetPosition().x > garage->m_fX1 - fMargin && pEntity->GetPosition().x < garage->m_fX2 + fMargin &&
+		pEntity->GetPosition().y > garage->m_fY1 - fMargin && pEntity->GetPosition().y < garage->m_fY2 + fMargin;
+}
+
 bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
 {
-	if (pEntity->GetPosition().x > m_fX1 - fMargin && pEntity->GetPosition().x < m_fX2 + fMargin &&
-		pEntity->GetPosition().y > m_fY1 - fMargin && pEntity->GetPosition().y < m_fY2 + fMargin)
+	if (IsNearFloor(this, pEntity, fMargin))
 		return false;
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
