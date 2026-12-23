@@ -330,6 +330,18 @@ IsModeChange(uint8 mode, uint8 mode2, uint8 musicMode)
 	return mode2 != musicMode || mode == MUSICMODE_FRONTEND && mode2 == MUSICMODE_FRONTEND;
 }
 
+static void
+StopCurrentTrack(cMusicManager *manager)
+{
+	if (SampleManager.IsStreamPlaying()) {
+		if (manager->m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
+			manager->m_aTracks[manager->m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+			manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+		}
+		SampleManager.StopStreamedFile();
+	}
+}
+
 void
 cMusicManager::ChangeMusicMode(uint8 mode)
 {
@@ -361,13 +373,7 @@ cMusicManager::ChangeMusicMode(uint8 mode)
 		case MUSICMODE_GAME:
 		case MUSICMODE_CUTSCENE:
 		case MUSICMODE_DISABLED:
-			if (SampleManager.IsStreamPlaying()) {
-				if (m_nNextTrack < TOTAL_STREAMED_SOUNDS) {
-					m_aTracks[m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-					m_aTracks[m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-				}
-				SampleManager.StopStreamedFile();
-			}
+			StopCurrentTrack(this);
 			m_nNextTrack = NO_TRACK;
 			m_nPlayingTrack = NO_TRACK;
 			m_bFrontendTrackFinished = FALSE;
