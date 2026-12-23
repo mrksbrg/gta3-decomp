@@ -38,7 +38,7 @@ CSurfaceTable::Initialise(Const char *filename)
 
 		sscanf(line, "%s", surfname);
 		// skip what we just read
-		while(!(*line == ' ' || *line == '\t' || *line == ','))
+		while(!IsFieldSeparator(*line))
 			line++;
 
 		for(fieldno = 0; fieldno <= lineno; fieldno++){
