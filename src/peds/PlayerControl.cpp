@@ -102,16 +102,22 @@ switchDetectDone:
 }
 
 static void
+EvadeOrJump(CPlayerPed *player)
+{
+	if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
+		player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
+		player->m_nEvadeAmount = 0;
+		player->m_pEvadingFrom = nil;
+	} else {
+		player->SetJump();
+	}
+}
+
+static void
 JumpOrDive(CPlayerPed *player, CPad *padUsed)
 {
 	if (!CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown()) {
-		if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
-			player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
-			player->m_nEvadeAmount = 0;
-			player->m_pEvadingFrom = nil;
-		} else {
-			player->SetJump();
-		}
+		EvadeOrJump(player);
 	}
 }
 
@@ -212,12 +218,6 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	if (CanJumpNow(this, padUsed)) {
 		ClearAttack();
 		ClearWeaponTarget();
-		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
-			SetEvasiveDive((CPhysical*)m_pEvadingFrom, 1);
-			m_nEvadeAmount = 0;
-			m_pEvadingFrom = nil;
-		} else {
-			SetJump();
-		}
+		EvadeOrJump(this);
 	}
 }

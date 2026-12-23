@@ -1164,3 +1164,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,ShouldLeaveBusAgain,src/peds/PedGetInCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,TakeOverBus,src/peds/PedGetInCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,Update,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,JumpOrDive,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
