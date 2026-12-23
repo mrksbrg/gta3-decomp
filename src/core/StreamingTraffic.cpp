@@ -78,6 +78,13 @@ CStreaming::GetAvailableVehicleSlot(void)
 	return -1;
 }
 
+static bool
+IsVehicleUnused(int id)
+{
+	return id != -1 &&
+		(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0;
+}
+
 bool
 CStreaming::AddToLoadedVehiclesList(int32 modelId)
 {
@@ -99,8 +106,7 @@ CStreaming::AddToLoadedVehiclesList(int32 modelId)
 		// find vehicle we can remove
 		for(i = 0; i < MAXVEHICLESLOADED; i++){
 			id = ms_vehiclesLoaded[ms_lastVehicleDeleted];
-			if(id != -1 &&
-			   (ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0)
+			if(IsVehicleUnused(id))
 				goto found;
 			ms_lastVehicleDeleted++;
 			if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
