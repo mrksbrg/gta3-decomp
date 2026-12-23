@@ -353,19 +353,25 @@ DrawDarkBackground(void)
 	CSprite2d::DrawRect(r, CClouds::ms_colourBottom, CClouds::ms_colourBottom, CClouds::ms_colourTop, CClouds::ms_colourTop);
 }
 
+static void
+UpdateCameraRoll(void)
+{
+	CVector left = TheCamera.GetRight();
+	float c = left.Magnitude2D();
+	if(c > 1.0f)
+		c = 1.0f;
+	CClouds::ms_cameraRoll = Acos(c);
+	if(left.z < 0.0f)
+		CClouds::ms_cameraRoll = -CClouds::ms_cameraRoll;
+}
+
 void
 CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 	int16 botred, int16 botgreen, int16 botblue, int16 alpha)
 {
 	PUSH_RENDERGROUP("CClouds::RenderBackground");
 
-	CVector left = TheCamera.GetRight();
-	float c = left.Magnitude2D();
-	if(c > 1.0f)
-		c = 1.0f;
-	ms_cameraRoll = Acos(c);
-	if(left.z < 0.0f)
-		ms_cameraRoll = -ms_cameraRoll;
+	UpdateCameraRoll();
 
 	if(UseDarkBackground()){
 		DrawDarkBackground();
