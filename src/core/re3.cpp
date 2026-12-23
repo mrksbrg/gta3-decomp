@@ -325,6 +325,38 @@ const char *iniKeyboardButtons[] = {"ESC","F1","F2","F3","F4","F5","F6","F7","F8
 	"PADENTER", "SCROLL","PAUSE","BACKSP","TAB","CAPSLK","ENTER","LSHIFT","RSHIFT","SHIFT","LCTRL","RCTRL","LALT",
 	"RALT", "LWIN", "RWIN", "APPS", "NULL"};
 
+static int
+FindKey(char *binding, int contType)
+{
+	int contKey;
+	if (contType == JOYSTICK) {
+		char *temp;
+		contKey = strtol(binding, &temp, 0);
+
+	} else if (contType == KEYBOARD || contType == OPTIONAL_EXTRA) {
+		if (strlen(binding) == 1) {
+			contKey = binding[0];
+		} else if(strcmp(binding, "SPC") == 0) {
+			contKey = ' ';
+		} else {
+			for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
+				if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
+					contKey = 1000 + k;
+					break;
+				}
+			}
+		}
+	} else if (contType == MOUSE) {
+		for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
+			if(strcmp(binding, iniMouseButtons[k]) == 0) {
+				contKey = 1 + k;
+				break;
+			}
+		}
+	}
+	return contKey;
+}
+
 static void
 LoadBindingsOfAction(int32 i, char *value)
 {
@@ -341,32 +373,7 @@ LoadBindingsOfAction(int32 i, char *value)
 		if (contType == -1)
 			continue;
 
-		int contKey;
-		if (contType == JOYSTICK) {
-			char *temp;
-			contKey = strtol(binding, &temp, 0);
-
-		} else if (contType == KEYBOARD || contType == OPTIONAL_EXTRA) {
-			if (strlen(binding) == 1) {
-				contKey = binding[0];
-			} else if(strcmp(binding, "SPC") == 0) {
-				contKey = ' ';
-			} else {
-				for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
-					if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
-						contKey = 1000 + k;
-						break;
-					}
-				}
-			}
-		} else if (contType == MOUSE) {
-			for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
-				if(strcmp(binding, iniMouseButtons[k]) == 0) {
-					contKey = 1 + k;
-					break;
-				}
-			}
-		}
+		int contKey = FindKey(binding, contType);
 		
 		ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)i, contKey, (eControllerType)contType);
 	}
