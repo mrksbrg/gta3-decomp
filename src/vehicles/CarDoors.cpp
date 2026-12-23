@@ -18,6 +18,13 @@ HasClosed(float wasClosed, float openRatio)
 	return !wasClosed && openRatio == 0.0f;
 }
 
+static void
+StopSwinging(CAutomobile *car, eDoors door)
+{
+	if(car->Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING)
+		car->Damage.SetDoorStatus(door, DOOR_STATUS_OK);	// huh?
+}
+
 void
 CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 {
@@ -44,8 +51,7 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 
 	if(HasClosed(wasClosed, openRatio)){
 		// door closed
-		if(Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING)
-			Damage.SetDoorStatus(door, DOOR_STATUS_OK);	// huh?
+		StopSwinging(this, door);
 		ShowAllComps();
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_DOOR_CLOSE_BONNET + door, 0.0f);
 	}
