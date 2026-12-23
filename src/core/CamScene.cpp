@@ -45,6 +45,17 @@ struct Spline
 
 #define MS(t) (uint32)((t)*1000.0f)
 
+static bool
+KeepMarkerInPath(uint32 &marker, uint32 numFrames)
+{
+	bool canAdvance = true;
+	if((marker-1)/4 > numFrames){
+		canAdvance = false;
+		marker = 4*(numFrames-1) + 1;
+	}
+	return canAdvance;
+}
+
 void
 FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &marker)
 {
@@ -53,11 +64,7 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 	uint32 timeDelta = MS(spline[marker] - spline[marker-4]);
 	uint32 endTime = MS(spline[4*(numFrames-1) + 1]);
 	if(time < endTime){
-		bool canAdvance = true;
-		if((marker-1)/4 > numFrames){
-			canAdvance = false;
-			marker = 4*(numFrames-1) + 1;
-		}
+		bool canAdvance = KeepMarkerInPath(marker, numFrames);
 		// skipping over small time deltas apparently?
 		while(timeDelta <= 75 && canAdvance){
 			marker += 4;
