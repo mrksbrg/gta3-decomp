@@ -9,6 +9,19 @@
 #include "Weather.h"
 #include "Automobile.h"
 
+static void
+RotateRhinoTurret(CAutomobile *car)
+{
+	// Rotate Rhino turret
+	CMatrix m;
+	CVector p;
+	m.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_BONNET]));
+	p = m.GetPosition();
+	m.SetRotateZ(car->m_fCarGunLR);
+	m.Translate(p);
+	m.UpdateRW();
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -18,14 +31,7 @@ CAutomobile::Render(void)
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
 	if(GetModelIndex() == MI_RHINO && m_aCarNodes[CAR_BONNET]){
-		// Rotate Rhino turret
-		CMatrix m;
-		CVector p;
-		m.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_BONNET]));
-		p = m.GetPosition();
-		m.SetRotateZ(m_fCarGunLR);
-		m.Translate(p);
-		m.UpdateRW();
+		RotateRhinoTurret(this);
 	}
 
 	CVector contactPoints[4];	// relative to model
