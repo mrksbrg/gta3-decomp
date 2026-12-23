@@ -697,6 +697,12 @@ IsBlack(C2dEffect *effect)
 	return effect->col.r == 0 && effect->col.g == 0 && effect->col.b == 0;
 }
 
+static bool
+IsBridgeFlash2On(void)
+{
+	return CBridge::ShouldLightsBeFlashing() && (CTimer::GetTimeInMilliseconds() & 0x1FF) < 60;
+}
+
 void
 CEntity::ProcessLightsForEntity(void)
 {
@@ -808,7 +814,7 @@ CEntity::ProcessLightsForEntity(void)
 				lightOn = true;
 			break;
 		case LIGHT_BRIDGE_FLASH2:
-			if(CBridge::ShouldLightsBeFlashing() && (CTimer::GetTimeInMilliseconds() & 0x1FF) < 60)
+			if(IsBridgeFlash2On())
 				lightOn = true;
 			break;
 		}
