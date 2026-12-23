@@ -316,6 +316,20 @@ const char* FindTimeMessage()
 }
 
 char String_DigitalClock[] = "12:34";
+static void
+ShowTemperature()
+{
+	// they didn't use rad2deg here because of 3.14
+	int temperature = 13.0f - 6.0f * Cos((CClock::GetMinutes() + 60.0f * CClock::GetHours()) / (4.0f * 180.0f / 3.14f) - 1.0f);
+	String_DigitalClock[0] = '0' + temperature / 10;
+	if (String_DigitalClock[0] == '0')
+		String_DigitalClock[0] = ' ';
+	String_DigitalClock[1] = '0' + temperature % 10;
+	String_DigitalClock[2] = ' ';
+	String_DigitalClock[3] = '@';
+	String_DigitalClock[4] = 'C';
+}
+
 const char* FindDigitalClockMessage()
 {
 	if (((CTimer::GetTimeInMilliseconds() >> 10) & 7) < 6)
@@ -328,15 +342,7 @@ const char* FindDigitalClockMessage()
 	}
 	else
 	{
-		// they didn't use rad2deg here because of 3.14
-		int temperature = 13.0f - 6.0f * Cos((CClock::GetMinutes() + 60.0f * CClock::GetHours()) / (4.0f * 180.0f / 3.14f) - 1.0f);
-		String_DigitalClock[0] = '0' + temperature / 10;
-		if (String_DigitalClock[0] == '0')
-			String_DigitalClock[0] = ' ';
-		String_DigitalClock[1] = '0' + temperature % 10;
-		String_DigitalClock[2] = ' ';
-		String_DigitalClock[3] = '@';
-		String_DigitalClock[4] = 'C';
+		ShowTemperature();
 	}
 	return String_DigitalClock;
 }
