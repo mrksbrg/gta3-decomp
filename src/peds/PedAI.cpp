@@ -282,6 +282,13 @@ WillCower(CPed *ped)
 		&& ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_AIM_GUN;
 }
 
+static bool
+HasReactedOrIsTooFar(CPed *ped, CPed *pedWithGun)
+{
+	return ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSUP || ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSCOWER ||
+		(ped->GetPosition() - pedWithGun->GetPosition()).MagnitudeSqr2D() > 225.0f;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -294,8 +301,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 	if (m_leader == pedWithGun)
 		return;
 
-	if (m_nWaitState == WAITSTATE_PLAYANIM_HANDSUP || m_nWaitState == WAITSTATE_PLAYANIM_HANDSCOWER ||
-		(GetPosition() - pedWithGun->GetPosition()).MagnitudeSqr2D() > 225.0f)
+	if (HasReactedOrIsTooFar(this, pedWithGun))
 		return;
 
 	if (m_leader) {
