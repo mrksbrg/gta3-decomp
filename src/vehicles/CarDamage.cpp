@@ -890,6 +890,15 @@ SpinFlyingWheel(CObject *obj, uint32 type)
 	}
 }
 
+static void
+MarkOverlapWithCar(CAutomobile *car, CObject *obj)
+{
+	if(CCollision::ProcessColModels(obj->GetMatrix(), *obj->GetColModel(),
+			car->GetMatrix(), *car->GetColModel(),
+			aTempPedColPts, nil, nil) > 0)
+		obj->m_pCollidingEntity = car;
+}
+
 CObject*
 CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 {
@@ -952,10 +961,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 
 	SpinFlyingWheel(obj, type);
 
-	if(CCollision::ProcessColModels(obj->GetMatrix(), *obj->GetColModel(),
-			this->GetMatrix(), *this->GetColModel(),
-			aTempPedColPts, nil, nil) > 0)
-		obj->m_pCollidingEntity = this;
+	MarkOverlapWithCar(this, obj);
 
 	if(bRenderScorched)
 		obj->bRenderScorched = true;
