@@ -395,6 +395,25 @@ TurnRadioOff(cMusicManager *manager, bool8 bRadioOff)
 	}
 }
 
+static void
+ChooseFirstStation(cMusicManager *manager)
+{
+	if (manager->UsesPoliceRadio(FindPlayerVehicle())) {
+		manager->m_nNextTrack = STREAMED_SOUND_RADIO_POLICE;
+	} else {
+		manager->m_nNextTrack = manager->m_nRadioStationScript;
+		if (FindPlayerVehicle()->m_nRadioStation == manager->m_nNextTrack) {
+			manager->m_nPlayingTrack = NO_TRACK;
+			SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
+			SampleManager.StopStreamedFile();
+		}
+		if (manager->m_nRadioPosition != -1) {
+			manager->m_aTracks[manager->m_nNextTrack].m_nPosition = manager->m_nRadioPosition;
+			manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+		}
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -532,20 +551,7 @@ cMusicManager::ServiceGameMode()
 		return;
 	}
 	if (m_bRadioSetByScript) {
-		if (UsesPoliceRadio(FindPlayerVehicle())) {
-			m_nNextTrack = STREAMED_SOUND_RADIO_POLICE;
-		} else {
-			m_nNextTrack = m_nRadioStationScript;
-			if (FindPlayerVehicle()->m_nRadioStation == m_nNextTrack) {
-				m_nPlayingTrack = NO_TRACK;
-				SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-				SampleManager.StopStreamedFile();
-			}
-			if (m_nRadioPosition != -1) {
-				m_aTracks[m_nNextTrack].m_nPosition = m_nRadioPosition;
-				m_aTracks[m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-			}
-		}
+		ChooseFirstStation(this);
 	} else {
 		m_nNextTrack = GetCarTuning();
 	}
