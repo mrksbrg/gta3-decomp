@@ -413,6 +413,25 @@ LookWhereCameraLooks(CPlayerPed *player)
 	}
 }
 
+static void
+SetSpeedOfMoveState(CPlayerPed *player)
+{
+	switch (player->m_nMoveState) {
+		case PEDMOVE_WALK:
+			player->m_fMoveSpeed = 1.0f;
+			break;
+		case PEDMOVE_RUN:
+			player->m_fMoveSpeed = 1.8f;
+			break;
+		case PEDMOVE_SPRINT:
+			player->m_fMoveSpeed = 2.5f;
+			break;
+		default:
+			player->m_fMoveSpeed = 0.0f;
+			break;
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -530,20 +549,7 @@ CPlayerPed::ProcessControl(void)
 
 			// fall through
 		case PED_SEEK_POS:
-			switch (m_nMoveState) {
-				case PEDMOVE_WALK:
-					m_fMoveSpeed = 1.0f;
-					break;
-				case PEDMOVE_RUN:
-					m_fMoveSpeed = 1.8f;
-					break;
-				case PEDMOVE_SPRINT:
-					m_fMoveSpeed = 2.5f;
-					break;
-				default:
-					m_fMoveSpeed = 0.0f;
-					break;
-			}
+			SetSpeedOfMoveState(this);
 			SetRealMoveAnim();
 			if (Seek()) {
 				RestorePreviousState();
