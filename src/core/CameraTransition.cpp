@@ -70,6 +70,27 @@ TurnPedWithCamera(CCamera *camera)
 	}
 }
 
+static void
+SetFixedModeOfCam(CCamera *camera, int16 newMode)
+{
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeVector = camera->m_vecFixedModeVector;
+	camera->Cams[camera->ActiveCam].CamTargetEntity = camera->pTargetEntity;
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeSource = camera->m_vecFixedModeSource;
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeUpOffSet = camera->m_vecFixedModeUpOffSet;
+	camera->Cams[camera->ActiveCam].m_bCamLookingAtVector = camera->m_bLookingAtVector;
+
+	if(newMode == CCam::MODE_SNIPER ||
+	   newMode == CCam::MODE_ROCKETLAUNCHER ||
+	   newMode == CCam::MODE_M16_1STPERSON ||
+	   newMode == CCam::MODE_SNIPER_RUNABOUT ||
+	   newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	   newMode == CCam::MODE_1STPERSON_RUNABOUT ||
+	   newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	   newMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	   newMode == CCam::MODE_HELICANNON_1STPERSON)
+		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -118,22 +139,7 @@ CCamera::StartTransition(int16 newMode)
 	Cams[ActiveCam].Mode = newMode;
 #endif
 
-	Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-	Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-	Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-	Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-	Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-
-	if(newMode == CCam::MODE_SNIPER ||
-	   newMode == CCam::MODE_ROCKETLAUNCHER ||
-	   newMode == CCam::MODE_M16_1STPERSON ||
-	   newMode == CCam::MODE_SNIPER_RUNABOUT ||
-	   newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	   newMode == CCam::MODE_1STPERSON_RUNABOUT ||
-	   newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	   newMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	   newMode == CCam::MODE_HELICANNON_1STPERSON)
-		Cams[ActiveCam].Alpha = 0.0f;
+	SetFixedModeOfCam(this, newMode);
 
 	// PS2 also copies values to ActiveCam here
 	switch(Cams[ActiveCam].Mode)
