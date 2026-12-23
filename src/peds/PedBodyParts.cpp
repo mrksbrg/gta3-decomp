@@ -61,6 +61,21 @@ RecurseFrameChildrenToCloneCB(RwFrame *frame, void *data)
 	return newFrame;
 }
 
+static void
+AddBloodOfBodyPart(const CVector &pos)
+{
+	CParticle::AddParticle(PARTICLE_TEST, pos,
+		CVector(0.0f, 0.0f, 0.0f),
+		nil, 0.1f, 0, 0, 0, 0);
+
+	for (int i = 0; i < 16; i++) {
+		CParticle::AddParticle(PARTICLE_BLOOD_SMALL,
+			pos,
+			CVector(0.0f, 0.0f, 0.03f),
+			nil, 0.0f, 0, 0, 0, 0);
+	}
+}
+
 void
 CPed::RemoveBodyPart(PedNode nodeId, int8 direction)
 {
@@ -89,16 +104,7 @@ CPed::RemoveBodyPart(PedNode nodeId, int8 direction)
 			TransformToNode(pos, PED_HEAD);
 
 			if (CEntity::GetIsOnScreen()) {
-				CParticle::AddParticle(PARTICLE_TEST, pos,
-					CVector(0.0f, 0.0f, 0.0f),
-					nil, 0.1f, 0, 0, 0, 0);
-
-				for (int i = 0; i < 16; i++) {
-					CParticle::AddParticle(PARTICLE_BLOOD_SMALL,
-						pos,
-						CVector(0.0f, 0.0f, 0.03f),
-						nil, 0.0f, 0, 0, 0, 0);
-				}
+				AddBloodOfBodyPart(pos);
 			}
 			bBodyPartJustCameOff = true;
 			m_bodyPartBleeding = nodeId;
