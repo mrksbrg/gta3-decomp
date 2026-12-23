@@ -1648,6 +1648,14 @@ CShadows::CalcPedShadowValues(CVector vecLightDir,
 	
 }
 
+static bool
+IsPointLightLit(int32 i)
+{
+	return 0.0f != CPointLights::aLights[i].red
+	       || 0.0f != CPointLights::aLights[i].green
+	       || 0.0f != CPointLights::aLights[i].blue;
+}
+
 void
 CShadows::RenderExtraPlayerShadows(void)
 {
@@ -1663,9 +1671,7 @@ CShadows::RenderExtraPlayerShadows(void)
 		{
 			for ( int32 i = 0; i < CPointLights::NumLights; i++ )
 			{
-				if (   0.0f != CPointLights::aLights[i].red
-					|| 0.0f != CPointLights::aLights[i].green
-					|| 0.0f != CPointLights::aLights[i].blue )
+				if ( IsPointLightLit(i) )
 				{
 					if ( CPointLights::aLights[i].castExtraShadows )
 					{
@@ -1721,9 +1727,7 @@ CShadows::RenderExtraPlayerShadows(void)
 				{
 					if (  CPointLights::aLights[i].type == CPointLights::LIGHT_POINT
 						&& CPointLights::aLights[i].castExtraShadows
-						&&(0.0f != CPointLights::aLights[i].red
-						|| 0.0f != CPointLights::aLights[i].green
-						|| 0.0f != CPointLights::aLights[i].blue) )
+						&& IsPointLightLit(i) )
 					{
 						CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
 						float fLightDist = vecLight.Magnitude();
