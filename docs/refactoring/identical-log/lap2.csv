@@ -138,3 +138,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CHeli::UpdateHelis,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::UpdateHelis differs
 2026-12-23,,P,CHeli::UpdateHelis,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::UpdateHelis differs
 2026-12-23,,P,CHeli::TestRocketCollision,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CHeli::TestBulletCollision,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,

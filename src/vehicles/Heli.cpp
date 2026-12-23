@@ -1035,6 +1035,12 @@ CHeli::TestRocketCollision(CVector *rocketPos)
 	return hit;
 }
 
+static bool
+IsHitByBullet(CHeli *heli, CVector *line0, CVector *line1)
+{
+	return heli && !heli->bBulletProof && CCollision::DistToLine(line0, line1, &heli->GetPosition()) < 5.0f;
+}
+
 bool
 CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, int32 damage)
 {
@@ -1042,7 +1048,7 @@ CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, i
 	bool hit = false;
 
 	for(i = 0; i < NUM_HELIS; i++)
-		if(pHelis[i] && !pHelis[i]->bBulletProof && CCollision::DistToLine(line0, line1, &pHelis[i]->GetPosition()) < 5.0f){
+		if(IsHitByBullet(pHelis[i], line0, line1)){
 			// Find bullet position
 			float distToHeli = (pHelis[i]->GetPosition() - *line0).Magnitude();
 			CVector line = (*line1 - *line0);
