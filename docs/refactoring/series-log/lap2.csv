@@ -73,3 +73,4 @@ lap2-071,src/vehicles/CarPhysics.cpp,smell overall code complexity,2026-12-24 00
 lap2-072,src/renderer/HudAfterFade.cpp,smell overall code complexity,2026-12-24 00:54,6a454ac371,7.59,8,2026-12-24 00:55,95fff372b9,8.12,kept
 lap2-073,src/vehicles/Cranes.cpp,smell overall code complexity,2026-12-24 00:55,26297f544c,7.54,11,2026-12-24 00:56,d452ea32b2,7.54,undone
 lap2-074,src/audio/AudioEntities.cpp,smell overall code complexity,2026-12-24 00:56,85c924af63,6.94,4,2026-12-24 00:57,ad7b14bd89,7.38,kept
+lap2-075,src/vehicles/VehicleOccupants.cpp,smell overall code complexity,2026-12-24 00:57,dee86bf06d,7.71,,,,,open
