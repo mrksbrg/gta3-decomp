@@ -302,6 +302,17 @@ FollowTargetOfObbeCam(CCamera *camera)
 	return obbeCam;
 }
 
+static void
+FollowPlayerOutOfCar(CCamera *camera)
+{
+	if(PLAYER->GetPedState() == PED_EXIT_CAR)
+		camera->pTargetEntity = FindPlayerPed();
+	if(PLAYER->GetPedState() == PED_DRAG_FROM_CAR)
+		camera->pTargetEntity = FindPlayerPed();
+	if(IsArrestedInFirstPerson(camera))
+		camera->pTargetEntity = FindPlayerPed();
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -354,12 +365,7 @@ CCamera::UpdateTargetEntity(void)
 #endif
 	}
 
-	if(PLAYER->GetPedState() == PED_EXIT_CAR)
-		pTargetEntity = FindPlayerPed();
-	if(PLAYER->GetPedState() == PED_DRAG_FROM_CAR)
-		pTargetEntity = FindPlayerPed();
-	if(IsArrestedInFirstPerson(this))
-		pTargetEntity = FindPlayerPed();
+	FollowPlayerOutOfCar(this);
 }
 
 
