@@ -252,6 +252,13 @@ CWaterLevel::AddWaterLevel(float fXLeft, float fYBottom, float fXRight, float fY
 	ms_nNoOfWaterLevels++;
 }
 
+static bool
+IsInsideWaterRect(float fX, int32 i, float fY, CRect *waterRects)
+{
+	return fX >= waterRects[i].left && fX <= waterRects[i].right
+		&& fY >= waterRects[i].top && fY <= waterRects[i].bottom;
+}
+
 bool
 CWaterLevel::WaterLevelAccordingToRectangles(float fX, float fY, float *pfOutLevel)
 {
@@ -259,8 +266,7 @@ CWaterLevel::WaterLevelAccordingToRectangles(float fX, float fY, float *pfOutLev
 
 	for (int32 i = 0; i < ms_nNoOfWaterLevels; i++)
 	{
-		if (fX >= ms_aWaterRects[i].left && fX <= ms_aWaterRects[i].right
-			&& fY >= ms_aWaterRects[i].top && fY <= ms_aWaterRects[i].bottom)
+		if (IsInsideWaterRect(fX, i, fY, ms_aWaterRects))
 		{
 			if (pfOutLevel) *pfOutLevel = ms_aWaterZs[i];
 
