@@ -273,14 +273,20 @@ IsAimingInFirstPerson(CPlayerPed *player)
 		|| TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON;
 }
 
+static bool
+IsFirstPersonWeapon(CPlayerPed *player)
+{
+	return player->GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER ||
+		player->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE || player->GetWeapon()->m_eWeaponType == WEAPONTYPE_M16;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
 	CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	StopAimingWithoutTarget(this);
 	if (!m_pFire) {
-		if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER ||
-			GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE || GetWeapon()->m_eWeaponType == WEAPONTYPE_M16) {
+		if (IsFirstPersonWeapon(this)) {
 			if (padUsed->TargetJustDown()) {
 				SetStoredState();
 				SetPedState(PED_SNIPER_MODE);
