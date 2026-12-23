@@ -57,6 +57,29 @@ CEventList::Update(void)
 	}
 }
 
+static bool
+IsSameEvent(int i, eEventType type, eEventEntity entityType, int ref)
+{
+	return gaEvent[i].type == type &&
+	       gaEvent[i].entityType == entityType &&
+	       gaEvent[i].entityRef == ref;
+}
+
+static void
+SetFirstState(int i, eEventType type)
+{
+	if(type == EVENT_GUNSHOT)
+		gaEvent[i].state = EVENT_STATE_CLEAR;
+	else
+		gaEvent[i].state = EVENT_STATE_0;
+}
+
+static bool
+IsGangOrCriminal(CEntity *ent)
+{
+	return ent->GetModelIndex() >= MI_GANG01 && ent->GetModelIndex() <= MI_CRIMINAL02;
+}
+
 void
 CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
 {
@@ -75,7 +98,7 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 	switch(entityType){
 	case EVENT_ENTITY_PED:
 		ref = CPools::GetPedRef((CPed*)ent);
-		if(ent->GetModelIndex() >= MI_GANG01 && ent->GetModelIndex() <= MI_CRIMINAL02)
+		if(IsGangOrCriminal(ent))
 			copsDontCare = true;
 		break;
 	case EVENT_ENTITY_VEHICLE:
@@ -92,9 +115,7 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 
 	// only update time if event exists already
 	for(i = 0; i < NUMEVENTS; i++)
-		if(gaEvent[i].type == type &&
-		   gaEvent[i].entityType == entityType &&
-		   gaEvent[i].entityRef == ref){
+		if(IsSameEvent(i, type, entityType, ref)){
 			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
 			return;
 		}
@@ -113,14 +134,21 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 		gaEvent[i].criminal = criminal;
 		if(gaEvent[i].criminal)
 			gaEvent[i].criminal->RegisterReference((CEntity**)&gaEvent[i].criminal);
-		if(type == EVENT_GUNSHOT)
-			gaEvent[i].state = EVENT_STATE_CLEAR;
-		else
-			gaEvent[i].state = EVENT_STATE_0;
+		SetFirstState(i, type);
 	}
 
 	if(criminal == FindPlayerPed())
 		ReportCrimeForEvent(type, (intptr)ent, copsDontCare);
+}
+
+static bool
+IsSameEventAt(int i, eEventType type, const CVector &posn)
+{
+	return gaEvent[i].type == type &&
+	       gaEvent[i].posn.x == posn.x &&
+	       gaEvent[i].posn.y == posn.y &&
+	       gaEvent[i].posn.z == posn.z &&
+	       gaEvent[i].entityType == EVENT_ENTITY_NONE;
 }
 
 void
@@ -130,11 +158,7 @@ CEventList::RegisterEvent(eEventType type, CVector posn, int32 timeout)
 
 	// only update time if event exists already
 	for(i = 0; i < NUMEVENTS; i++)
-		if(gaEvent[i].type == type &&
-		   gaEvent[i].posn.x == posn.x &&
-		   gaEvent[i].posn.y == posn.y &&
-		   gaEvent[i].posn.z == posn.z &&
-		   gaEvent[i].entityType == EVENT_ENTITY_NONE){
+		if(IsSameEventAt(i, type, posn)){
 			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
 			return;
 		}
@@ -150,10 +174,7 @@ CEventList::RegisterEvent(eEventType type, CVector posn, int32 timeout)
 		gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
 		gaEvent[i].posn = posn;
 		gaEvent[i].entityRef = 0;
-		if(type == EVENT_GUNSHOT)
-			gaEvent[i].state = EVENT_STATE_CLEAR;
-		else
-			gaEvent[i].state = EVENT_STATE_0;
+		SetFirstState(i, type);
 	}
 }
 
@@ -197,8 +218,8 @@ CEventList::FindClosestEvent(eEventType type, CVector posn, int32 *event)
 	return found;
 }
 
-void
-CEventList::ReportCrimeForEvent(eEventType type, intptr crimeId, bool copsDontCare)
+static eCrimeType
+GetCrimeForEvent(eEventType type)
 {
 	eCrimeType crime;
 	switch(type){
@@ -216,6 +237,13 @@ CEventList::ReportCrimeForEvent(eEventType type, intptr crimeId, bool copsDontCa
 	case EVENT_CAR_SET_ON_FIRE: crime = CRIME_VEHICLE_BURNED; break;
 	default: crime = CRIME_NONE; break;
 	}
+	return crime;
+}
+
+void
+CEventList::ReportCrimeForEvent(eEventType type, intptr crimeId, bool copsDontCare)
+{
+	eCrimeType crime = GetCrimeForEvent(type);
 	
 	if(crime == CRIME_NONE)
 		return;

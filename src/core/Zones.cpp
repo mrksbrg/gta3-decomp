@@ -268,17 +268,23 @@ CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
 	return true;
 }
 
+static bool
+SticksOutOf(CZone *inner, CZone *outer)
+{
+	return inner->minx < outer->minx ||
+	       inner->maxx > outer->maxx ||
+	       inner->miny < outer->miny ||
+	       inner->maxy > outer->maxy ||
+	       inner->minz < outer->minz ||
+	       inner->maxz > outer->maxz;
+}
+
 bool
 CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone *inner, CZone *outer)
 {
 	char tmp[100];
 
-	if(inner->minx < outer->minx ||
-	   inner->maxx > outer->maxx ||
-	   inner->miny < outer->miny ||
-	   inner->maxy > outer->maxy ||
-	   inner->minz < outer->minz ||
-	   inner->maxz > outer->maxz){
+	if(SticksOutOf(inner, outer)){
 		CVector vmin(inner->minx, inner->miny, inner->minz);
 		if(PointLiesWithinZone(&vmin, outer))
 			sprintf(tmp, "Overlapping zones %s and %s\n",
@@ -521,6 +527,12 @@ CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	CheckZoneInfo(info);
 }
 
+static void
+SetIfGiven(uint16 &value, int16 newValue)
+{
+	if(newValue != -1) value = newValue;
+}
+
 void
 CTheZones::SetZonePedInfo(uint16 zoneid, uint8 day, int16 pedDensity,
 	int16 gang0Density, int16 gang1Density, int16 gang2Density, int16 gang3Density,
@@ -531,17 +543,17 @@ CTheZones::SetZonePedInfo(uint16 zoneid, uint8 day, int16 pedDensity,
 	CZoneInfo *info;
 	zone = GetZone(zoneid);
 	info = &ZoneInfoArray[day ? zone->zoneinfoDay : zone->zoneinfoNight];
-	if(pedDensity != -1) info->pedDensity = pedDensity;
-	if(copDensity != -1) info->copDensity = copDensity;
-	if(gang0Density != -1) info->gangDensity[0] = gang0Density;
-	if(gang1Density != -1) info->gangDensity[1] = gang1Density;
-	if(gang2Density != -1) info->gangDensity[2] = gang2Density;
-	if(gang3Density != -1) info->gangDensity[3] = gang3Density;
-	if(gang4Density != -1) info->gangDensity[4] = gang4Density;
-	if(gang5Density != -1) info->gangDensity[5] = gang5Density;
-	if(gang6Density != -1) info->gangDensity[6] = gang6Density;
-	if(gang7Density != -1) info->gangDensity[7] = gang7Density;
-	if(gang8Density != -1) info->gangDensity[8] = gang8Density;
+	SetIfGiven(info->pedDensity, pedDensity);
+	SetIfGiven(info->copDensity, copDensity);
+	SetIfGiven(info->gangDensity[0], gang0Density);
+	SetIfGiven(info->gangDensity[1], gang1Density);
+	SetIfGiven(info->gangDensity[2], gang2Density);
+	SetIfGiven(info->gangDensity[3], gang3Density);
+	SetIfGiven(info->gangDensity[4], gang4Density);
+	SetIfGiven(info->gangDensity[5], gang5Density);
+	SetIfGiven(info->gangDensity[6], gang6Density);
+	SetIfGiven(info->gangDensity[7], gang7Density);
+	SetIfGiven(info->gangDensity[8], gang8Density);
 }
 
 void

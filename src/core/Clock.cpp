@@ -31,6 +31,39 @@ CClock::Initialise(uint32 scale)
 	debug("CClock ready\n");
 }
 
+static void
+StartNewHour(void)
+{
+	if(CClock::ms_nGameClockMinutes >= 60)
+	{
+		CClock::ms_nGameClockHours++;
+		CClock::ms_nGameClockMinutes = 0;
+		if(CClock::ms_nGameClockHours >= 24)
+			CClock::ms_nGameClockHours = 0;
+	}
+}
+
+static void
+StepToNextMinute(void)
+{
+	CClock::ms_nGameClockMinutes++;
+	CClock::ms_nLastClockTick += CClock::ms_nMillisecondsPerGameMinute;
+	
+	if ( gbFastTime )
+		CClock::ms_nLastClockTick = CTimer::GetTimeInMilliseconds();
+	
+	if(CClock::ms_nGameClockMinutes >= 60)
+	{
+		CClock::ms_nGameClockHours++;
+		CClock::ms_nGameClockMinutes = 0;
+		if(CClock::ms_nGameClockHours >= 24)
+		{
+			CStats::DaysPassed++;
+			CClock::ms_nGameClockHours = 0;
+		}
+	}
+}
+
 void
 CClock::Update(void)
 {
@@ -39,33 +72,12 @@ CClock::Update(void)
 		ms_nGameClockMinutes += 8;
 		ms_nLastClockTick = CTimer::GetTimeInMilliseconds();
 		
-		if(ms_nGameClockMinutes >= 60)
-		{
-			ms_nGameClockHours++;
-			ms_nGameClockMinutes = 0;
-			if(ms_nGameClockHours >= 24)
-				ms_nGameClockHours = 0;
-		}
+		StartNewHour();
 		
 	}
 	else if(CTimer::GetTimeInMilliseconds() - ms_nLastClockTick > ms_nMillisecondsPerGameMinute || gbFastTime)
 	{
-		ms_nGameClockMinutes++;
-		ms_nLastClockTick += ms_nMillisecondsPerGameMinute;
-		
-		if ( gbFastTime )
-			ms_nLastClockTick = CTimer::GetTimeInMilliseconds();
-		
-		if(ms_nGameClockMinutes >= 60)
-		{
-			ms_nGameClockHours++;
-			ms_nGameClockMinutes = 0;
-			if(ms_nGameClockHours >= 24)
-			{
-				CStats::DaysPassed++;
-				ms_nGameClockHours = 0;
-			}
-		}
+		StepToNextMinute();
 	}
 	ms_nGameClockSeconds = 60 * (CTimer::GetTimeInMilliseconds() - ms_nLastClockTick) / ms_nMillisecondsPerGameMinute;
 }

@@ -215,6 +215,18 @@ CShadows::AddPermanentShadow(uint8 ShadowType, RwTexture *pTexture, CVector *pPo
 	}
 }
 
+static bool
+IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, float fFrontX, float fFrontY, float fSideX, float fSideY)
+{
+	return Abs(pPosn->x - CShadows::aStaticShadows[nSlot].m_vecPosn.x) < 0.05f
+	       && Abs(pPosn->y - CShadows::aStaticShadows[nSlot].m_vecPosn.y) < 0.05f
+	       && Abs(pPosn->z - CShadows::aStaticShadows[nSlot].m_vecPosn.z) < 2.0f
+	       && fFrontX == CShadows::aStaticShadows[nSlot].m_vecFront.x
+	       && fFrontY == CShadows::aStaticShadows[nSlot].m_vecFront.y
+	       && fSideX  == CShadows::aStaticShadows[nSlot].m_vecSide.x
+	       && fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -264,14 +276,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 				aStaticShadows[nSlot].m_bTemp            = bTempShadow;
 				aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
 			}
-            else if (  Abs(pPosn->x - aStaticShadows[nSlot].m_vecPosn.x) < 0.05f
-					&& Abs(pPosn->y - aStaticShadows[nSlot].m_vecPosn.y) < 0.05f
-					&& Abs(pPosn->z - aStaticShadows[nSlot].m_vecPosn.z) < 2.0f
-
-					&& fFrontX == aStaticShadows[nSlot].m_vecFront.x
-					&& fFrontY == aStaticShadows[nSlot].m_vecFront.y
-					&& fSideX  == aStaticShadows[nSlot].m_vecSide.x
-					&& fSideY  == aStaticShadows[nSlot].m_vecSide.y )
+			else if ( IsStaticShadowUnchanged(pPosn, nSlot, fFrontX, fFrontY, fSideX, fSideY) )
 			{
 				aStaticShadows[nSlot].m_bJustCreated     = true;
 				aStaticShadows[nSlot].m_nType            = ShadowType;
@@ -684,6 +689,71 @@ CShadows::SetRenderModeForShadowType(uint8 ShadowType)
 	}
 }
 
+static void
+CastAndMarkStoredShadow(int32 j)
+{
+	float fWidth  = Abs(CShadows::asShadowsStored[j].m_vecFront.x) + Abs(CShadows::asShadowsStored[j].m_vecSide.x);
+	float fHeight = Abs(CShadows::asShadowsStored[j].m_vecFront.y) + Abs(CShadows::asShadowsStored[j].m_vecSide.y);
+
+	CVector shadowPos = CShadows::asShadowsStored[j].m_vecPos;
+
+	float fStartX = shadowPos.x - fWidth;
+	float fEndX   = shadowPos.x + fWidth;
+	float fStartY = shadowPos.y - fHeight;
+	float fEndY   = shadowPos.y + fHeight;
+
+	int32 nStartX = Max(CWorld::GetSectorIndexX(fStartX), 0);
+	int32 nStartY = Max(CWorld::GetSectorIndexY(fStartY), 0);
+	int32 nEndX   = Min(CWorld::GetSectorIndexX(fEndX), NUMSECTORS_X-1);
+	int32 nEndY   = Min(CWorld::GetSectorIndexY(fEndY), NUMSECTORS_Y-1);
+
+	CWorld::AdvanceCurrentScanCode();
+
+	for ( int32 y = nStartY; y <= nEndY; y++ )
+	{
+		for ( int32 x = nStartX; x <= nEndX; x++ )
+		{
+			CSector *pCurSector = CWorld::GetSector(x, y);
+
+			ASSERT(pCurSector != NULL);
+
+			CShadows::CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS],
+					fStartX, fStartY,
+					fEndX, fEndY,
+					&shadowPos,
+					CShadows::asShadowsStored[j].m_vecFront.x,
+					CShadows::asShadowsStored[j].m_vecFront.y,
+					CShadows::asShadowsStored[j].m_vecSide.x,
+					CShadows::asShadowsStored[j].m_vecSide.y,
+					CShadows::asShadowsStored[j].m_nIntensity,
+					CShadows::asShadowsStored[j].m_nRed,
+					CShadows::asShadowsStored[j].m_nGreen,
+					CShadows::asShadowsStored[j].m_nBlue,
+					CShadows::asShadowsStored[j].m_fZDistance,
+					CShadows::asShadowsStored[j].m_fScale,
+					NULL);
+
+			CShadows::CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
+					fStartX, fStartY,
+					fEndX, fEndY,
+					&shadowPos,
+					CShadows::asShadowsStored[j].m_vecFront.x,
+					CShadows::asShadowsStored[j].m_vecFront.y,
+					CShadows::asShadowsStored[j].m_vecSide.x,
+					CShadows::asShadowsStored[j].m_vecSide.y,
+					CShadows::asShadowsStored[j].m_nIntensity,
+					CShadows::asShadowsStored[j].m_nRed,
+					CShadows::asShadowsStored[j].m_nGreen,
+					CShadows::asShadowsStored[j].m_nBlue,
+					CShadows::asShadowsStored[j].m_fZDistance,
+					CShadows::asShadowsStored[j].m_fScale,
+					NULL);
+		}
+	}
+
+	CShadows::asShadowsStored[j].m_nFlags.bRendered = true;
+}
+
 void
 CShadows::RenderStoredShadows(void)
 {
@@ -700,84 +770,25 @@ CShadows::RenderStoredShadows(void)
 
 	for ( int32 i = 0; i < ShadowsStoredToBeRendered; i++ )
 	{
-		if ( !asShadowsStored[i].m_nFlags.bRendered )
+		if ( asShadowsStored[i].m_nFlags.bRendered )
+			continue;
+
+		SetRenderModeForShadowType(asShadowsStored[i].m_ShadowType);
+
+		ASSERT(asShadowsStored[i].m_pTexture != NULL);
+
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(asShadowsStored[i].m_pTexture));
+
+		for ( int32 j = i; j < ShadowsStoredToBeRendered; j++ )
 		{
-			SetRenderModeForShadowType(asShadowsStored[i].m_ShadowType);
-
-			ASSERT(asShadowsStored[i].m_pTexture != NULL);
-
-			RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(asShadowsStored[i].m_pTexture));
-
-			for ( int32 j = i; j < ShadowsStoredToBeRendered; j++ )
+			if ( asShadowsStored[i].m_ShadowType   == asShadowsStored[j].m_ShadowType
+				&& asShadowsStored[i].m_pTexture == asShadowsStored[j].m_pTexture )
 			{
-				if ( asShadowsStored[i].m_ShadowType   == asShadowsStored[j].m_ShadowType
-					&& asShadowsStored[i].m_pTexture == asShadowsStored[j].m_pTexture )
-				{
-					float fWidth  = Abs(asShadowsStored[j].m_vecFront.x) + Abs(asShadowsStored[j].m_vecSide.x);
-					float fHeight = Abs(asShadowsStored[j].m_vecFront.y) + Abs(asShadowsStored[j].m_vecSide.y);
-
-					CVector shadowPos = asShadowsStored[j].m_vecPos;
-
-					float fStartX = shadowPos.x - fWidth;
-					float fEndX   = shadowPos.x + fWidth;
-					float fStartY = shadowPos.y - fHeight;
-					float fEndY   = shadowPos.y + fHeight;
-
-					int32 nStartX = Max(CWorld::GetSectorIndexX(fStartX), 0);
-					int32 nStartY = Max(CWorld::GetSectorIndexY(fStartY), 0);
-					int32 nEndX   = Min(CWorld::GetSectorIndexX(fEndX), NUMSECTORS_X-1);
-					int32 nEndY   = Min(CWorld::GetSectorIndexY(fEndY), NUMSECTORS_Y-1);
-
-					CWorld::AdvanceCurrentScanCode();
-
-					for ( int32 y = nStartY; y <= nEndY; y++ )
-					{
-						for ( int32 x = nStartX; x <= nEndX; x++ )
-						{
-							CSector *pCurSector = CWorld::GetSector(x, y);
-
-							ASSERT(pCurSector != NULL);
-
-							CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS],
-									fStartX, fStartY,
-									fEndX, fEndY,
-									&shadowPos,
-									asShadowsStored[j].m_vecFront.x,
-									asShadowsStored[j].m_vecFront.y,
-									asShadowsStored[j].m_vecSide.x,
-									asShadowsStored[j].m_vecSide.y,
-									asShadowsStored[j].m_nIntensity,
-									asShadowsStored[j].m_nRed,
-									asShadowsStored[j].m_nGreen,
-									asShadowsStored[j].m_nBlue,
-									asShadowsStored[j].m_fZDistance,
-									asShadowsStored[j].m_fScale,
-									NULL);
-
-							CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
-									fStartX, fStartY,
-									fEndX, fEndY,
-									&shadowPos,
-									asShadowsStored[j].m_vecFront.x,
-									asShadowsStored[j].m_vecFront.y,
-									asShadowsStored[j].m_vecSide.x,
-									asShadowsStored[j].m_vecSide.y,
-									asShadowsStored[j].m_nIntensity,
-									asShadowsStored[j].m_nRed,
-									asShadowsStored[j].m_nGreen,
-									asShadowsStored[j].m_nBlue,
-									asShadowsStored[j].m_fZDistance,
-									asShadowsStored[j].m_fScale,
-									NULL);
-						}
-					}
-
-					asShadowsStored[j].m_nFlags.bRendered = true;
-				}
+				CastAndMarkStoredShadow(j);
 			}
-
-			RenderBuffer::RenderStuffInBuffer();
 		}
+
+		RenderBuffer::RenderStuffInBuffer();
 
 	}
 
@@ -788,6 +799,49 @@ CShadows::RenderStoredShadows(void)
 	ShadowsStoredToBeRendered = 0;
 
 	POP_RENDERGROUP();
+}
+
+static void
+DrawAndMarkStaticShadow(int32 j)
+{
+	for ( CPolyBunch *bunch = CShadows::aStaticShadows[j].m_pPolyBunch; bunch != NULL; bunch = bunch->m_pNext )
+	{
+		RwImVertexIndex *pIndexes;
+		RwIm3DVertex *pVerts;
+
+		RenderBuffer::StartStoring(3 * (bunch->m_nNumVerts - 2), bunch->m_nNumVerts, &pIndexes, &pVerts);
+
+		ASSERT(pIndexes != NULL);
+		ASSERT(pVerts != NULL);
+
+		for ( int32 k = 0; k < bunch->m_nNumVerts; k++ )
+		{
+			RwIm3DVertexSetRGBA(&pVerts[k],
+					CShadows::aStaticShadows[j].m_nRed,
+					CShadows::aStaticShadows[j].m_nGreen,
+					CShadows::aStaticShadows[j].m_nBlue,
+					(int32)(CShadows::aStaticShadows[j].m_nIntensity * (1.0f - CWeather::Foggyness * 0.5f)));
+
+			RwIm3DVertexSetU  (&pVerts[k], bunch->m_aU[k] / 200.0f);
+			RwIm3DVertexSetV  (&pVerts[k], bunch->m_aV[k] / 200.0f);
+			RwIm3DVertexSetPos(&pVerts[k], bunch->m_aVerts[k].x, bunch->m_aVerts[k].y,  bunch->m_aVerts[k].z + 0.03f);
+		}
+
+		for ( int32 k = 0; k < 3 * (bunch->m_nNumVerts - 2); k++ )
+			pIndexes[k] = ShadowIndexList[k];
+
+		RenderBuffer::StopStoring();
+	}
+
+	CShadows::aStaticShadows[j].m_bRendered = true;
+}
+
+static bool
+CanDrawStaticShadowsTogether(int32 i, int32 j)
+{
+	return CShadows::aStaticShadows[j].m_pPolyBunch != NULL
+	       && CShadows::aStaticShadows[i].m_nType    == CShadows::aStaticShadows[j].m_nType
+	       && CShadows::aStaticShadows[i].m_pTexture == CShadows::aStaticShadows[j].m_pTexture;
 }
 
 void
@@ -809,53 +863,22 @@ CShadows::RenderStaticShadows(void)
 
 	for ( int32 i = 0; i < MAX_STATICSHADOWS; i++ )
 	{
-		if ( aStaticShadows[i].m_pPolyBunch && !aStaticShadows[i].m_bRendered )
+		if ( !(aStaticShadows[i].m_pPolyBunch && !aStaticShadows[i].m_bRendered) )
+			continue;
+
+		SetRenderModeForShadowType(aStaticShadows[i].m_nType);
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[i].m_pTexture));
+
+		// optimization trick, render all shadows with same renderstate and texture
+		for ( int32 j = i; j < MAX_STATICSHADOWS; j++ )
 		{
-			SetRenderModeForShadowType(aStaticShadows[i].m_nType);
-			RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[i].m_pTexture));
-
-			// optimization trick, render all shadows with same renderstate and texture
-			for ( int32 j = i; j < MAX_STATICSHADOWS; j++ )
+			if ( CanDrawStaticShadowsTogether(i, j) )
 			{
-				if ( aStaticShadows[j].m_pPolyBunch != NULL
-						&& aStaticShadows[i].m_nType    == aStaticShadows[j].m_nType
-						&& aStaticShadows[i].m_pTexture == aStaticShadows[j].m_pTexture )
-				{
-					for ( CPolyBunch *bunch = aStaticShadows[j].m_pPolyBunch; bunch != NULL; bunch = bunch->m_pNext )
-					{
-						RwImVertexIndex *pIndexes;
-						RwIm3DVertex *pVerts;
-
-						RenderBuffer::StartStoring(3 * (bunch->m_nNumVerts - 2), bunch->m_nNumVerts, &pIndexes, &pVerts);
-
-						ASSERT(pIndexes != NULL);
-						ASSERT(pVerts != NULL);
-
-						for ( int32 k = 0; k < bunch->m_nNumVerts; k++ )
-						{
-							RwIm3DVertexSetRGBA(&pVerts[k],
-									aStaticShadows[j].m_nRed,
-									aStaticShadows[j].m_nGreen,
-									aStaticShadows[j].m_nBlue,
-									(int32)(aStaticShadows[j].m_nIntensity * (1.0f - CWeather::Foggyness * 0.5f)));
-
-							RwIm3DVertexSetU  (&pVerts[k], bunch->m_aU[k] / 200.0f);
-							RwIm3DVertexSetV  (&pVerts[k], bunch->m_aV[k] / 200.0f);
-							RwIm3DVertexSetPos(&pVerts[k], bunch->m_aVerts[k].x, bunch->m_aVerts[k].y,  bunch->m_aVerts[k].z + 0.03f);
-						}
-
-						for ( int32 k = 0; k < 3 * (bunch->m_nNumVerts - 2); k++ )
-							pIndexes[k] = ShadowIndexList[k];
-
-						RenderBuffer::StopStoring();
-					}
-
-					aStaticShadows[j].m_bRendered = true;
-				}
+				DrawAndMarkStaticShadow(j);
 			}
-
-			RenderBuffer::RenderStuffInBuffer();
 		}
+
+		RenderBuffer::RenderStuffInBuffer();
 	}
 	RestoreAlphaTest();
 
@@ -922,6 +945,15 @@ CShadows::GeneratePolysForStaticShadow(int16 nStaticShadowID)
 	}
 }
 
+static bool
+IsShadowOverBound(float fStartX, float fStartY, float fEndX, float fEndY, const CRect &Bound)
+{
+	return fStartX < Bound.right
+	       && fEndX > Bound.left
+	       && fStartY < Bound.bottom
+	       && fEndY > Bound.top;
+}
+
 void
 CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 								float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -950,10 +982,7 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 
 				Bound = pEntity->GetBoundRect();
 
-				if ( fStartX < Bound.right
-					&& fEndX > Bound.left
-					&& fStartY < Bound.bottom
-					&& fEndY > Bound.top )
+				if ( IsShadowOverBound(fStartX, fStartY, fEndX, fEndY, Bound) )
 				{
 					if ( pPosn->z - fZDistance < pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.max.z
 						&& pEntity->GetPosition().z + pEntity->GetColModel()->boundingBox.min.z < pPosn->z )
@@ -971,6 +1000,122 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 			}
 		}
 	}
+}
+
+static bool
+IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVector &PointC, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
+{
+	return (PointA.x > MinX || PointB.x > MinX || PointC.x > MinX)
+	       && (PointA.x < MaxX || PointB.x < MaxX || PointC.x < MaxX)
+	       && (PointA.y > MinY || PointB.y > MinY || PointC.y > MinY)
+	       && (PointA.y < MaxY || PointB.y < MaxY || PointC.y < MaxY)
+	       && (PointA.z < MaxZ || PointB.z < MaxZ || PointC.z < MaxZ)
+	       && (PointA.z > MinZ || PointB.z > MinZ || PointC.z > MinZ);
+}
+
+static bool
+DoesClosingEdgeCross(float cp1, int16 vertType)
+{
+	return cp1 > 0.0f && vertType == 2 || cp1 <= 0.0f && vertType == 1;
+}
+
+static void
+StoreShadowPolyBunch(CPolyBunch **ppPolyBunch, int32 numVerts3, CVector *List, CVector *Texture)
+{
+	if ( CShadows::pEmptyBunchList != NULL )
+	{
+		CPolyBunch *pBunch = CShadows::pEmptyBunchList;
+		ASSERT(pBunch != NULL);
+		CShadows::pEmptyBunchList = CShadows::pEmptyBunchList->m_pNext;
+		pBunch->m_pNext = *ppPolyBunch;
+		*ppPolyBunch = pBunch;
+
+		pBunch->m_nNumVerts = numVerts3;
+
+		for ( int32 j = 0; j < numVerts3; j++ )
+		{
+			int32 in = j + 10;
+
+			pBunch->m_aVerts[j] = List[in];
+
+			pBunch->m_aU[j] = (int32)(Texture[in].x * 200.0f);
+			pBunch->m_aV[j] = (int32)(Texture[in].y * 200.0f);
+		}
+	}
+}
+
+static void
+CopyShadowVertex(CVector *List, CVector *Texture, int32 out, int32 in)
+{
+	Texture[out].x = Texture[in].x;
+	Texture[out].y = Texture[in].y;
+	List[out].x    = List[in].x;
+	List[out].y    = List[in].y;
+}
+
+static void
+PlaceShadowPolyOnTriangle(CEntity *pEntity, CColTrianglePlane *pColTriPlanes, int32 i, const CVector &PointA, int32 numVerts3, CVector *List)
+{
+	CVector norm;
+
+	pColTriPlanes[i].GetNormal(norm);
+
+	float dot = DotProduct(norm, PointA);
+
+	for ( int32 j = 0; j < numVerts3; j++ )
+	{
+		int32 idx = j + 10;
+
+		List[idx].z = -(DotProduct2D(norm, List[idx]) - dot) / norm.z;
+	}
+
+	for ( int32 j = 0; j < numVerts3; j++ )
+	{
+		int32 idx = j + 10;
+
+		CVector p = List[idx];
+		
+		List[idx].x = p.y * pEntity->GetForward().x + p.x * pEntity->GetRight().x + pEntity->GetPosition().x;
+		List[idx].y = p.y * pEntity->GetForward().y + p.x * pEntity->GetRight().y + pEntity->GetPosition().y;
+		List[idx].z = p.z + pEntity->GetPosition().z;
+	}
+}
+
+static void
+MixShadowVertices(CVector *List, CVector *Texture, int32 out, int32 in, float Compl, float Scale)
+{
+	Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
+	Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
+	List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
+	List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
+}
+
+static void
+AddShadowPolyToBuffer(int32 numVerts3, CVector *List, CVector *Texture, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fScale)
+{
+	RwImVertexIndex *pIndexes;
+	RwIm3DVertex *pVerts;
+
+	RenderBuffer::StartStoring(3 * (numVerts3 - 2), numVerts3, &pIndexes, &pVerts);
+
+	ASSERT(pIndexes != NULL);
+	ASSERT(pVerts != NULL);
+
+
+	for ( int32 j = 0; j < numVerts3; j++ )
+	{
+		int32 in = j + 10;
+
+		RwIm3DVertexSetRGBA(&pVerts[j], nRed, nGreen, nBlue, nIntensity);
+		RwIm3DVertexSetU   (&pVerts[j], Texture[in].x*fScale);
+		RwIm3DVertexSetV   (&pVerts[j], Texture[in].y*fScale);
+		RwIm3DVertexSetPos (&pVerts[j], List[in].x, List[in].y, List[in].z + 0.03f);
+	}
+
+	for ( int32 j = 0; j < 3*(numVerts3 - 2); j++ )
+		pIndexes[j] = ShadowIndexList[j];
+
+	RenderBuffer::StopStoring();
 }
 
 void
@@ -1037,462 +1182,356 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 
 		CVector normal;
 		pColTriPlanes[i].GetNormal(normal);
-		if ( Abs(normal.z) > 0.1f )
+		if ( !(Abs(normal.z) > 0.1f) )
+			continue;
+
+		CColTriangle *pColTri = pCol->triangles;
+		ASSERT(pColTri != NULL);
+
+		CVector PointA, PointB, PointC;
+
+		pCol->GetTrianglePoint(PointA, pColTri[i].a);
+		pCol->GetTrianglePoint(PointB, pColTri[i].b);
+		pCol->GetTrianglePoint(PointC, pColTri[i].c);
+
+		if ( IsTriangleInShadowBox(PointA, PointB, PointC, MinX, MaxX, MinY, MaxY, MinZ, MaxZ) )
+
 		{
-			CColTriangle *pColTri = pCol->triangles;
-			ASSERT(pColTri != NULL);
+			List[0].x = Points[0].x;
+			List[0].y = Points[0].y;
 
-			CVector PointA, PointB, PointC;
+			List[1].x = Points[1].x;
+			List[1].y = Points[1].y;
 
-			pCol->GetTrianglePoint(PointA, pColTri[i].a);
-			pCol->GetTrianglePoint(PointB, pColTri[i].b);
-			pCol->GetTrianglePoint(PointC, pColTri[i].c);
+			List[2].x = Points[2].x;
+			List[2].y = Points[2].y;
 
-			if (   (PointA.x > MinX || PointB.x > MinX || PointC.x > MinX)
-				&& (PointA.x < MaxX || PointB.x < MaxX || PointC.x < MaxX)
-				&& (PointA.y > MinY || PointB.y > MinY || PointC.y > MinY)
-				&& (PointA.y < MaxY || PointB.y < MaxY || PointC.y < MaxY)
-				&& (PointA.z < MaxZ || PointB.z < MaxZ || PointC.z < MaxZ)
-				&& (PointA.z > MinZ || PointB.z > MinZ || PointC.z > MinZ) )
+			List[3].x = Points[3].x;
+			List[3].y = Points[3].y;
 
-			{
-				List[0].x = Points[0].x;
-				List[0].y = Points[0].y;
+			Texture[0].x = 0.0f;
+			Texture[0].y = 0.0f;
 
-				List[1].x = Points[1].x;
-				List[1].y = Points[1].y;
+			Texture[1].x = 1.0f;
+			Texture[1].y = 0.0f;
 
-				List[2].x = Points[2].x;
-				List[2].y = Points[2].y;
+			Texture[2].x = 1.0f;
+			Texture[2].y = 1.0f;
 
-				List[3].x = Points[3].x;
-				List[3].y = Points[3].y;
+			Texture[3].x = 0.0f;
+			Texture[3].y = 1.0f;
 
-				Texture[0].x = 0.0f;
-				Texture[0].y = 0.0f;
 
-				Texture[1].x = 1.0f;
-				Texture[1].y = 0.0f;
+			CVector2D start;
+			CVector2D dist;
 
-				Texture[2].x = 1.0f;
-				Texture[2].y = 1.0f;
-
-				Texture[3].x = 0.0f;
-				Texture[3].y = 1.0f;
-
-
-				CVector2D start;
-				CVector2D dist;
-
-				int32 numVerts1 = 0;
-				int16 vertType1 = 0;
-				{						
-					for ( int32 j = 0; j < 4; j++ )
-					{
-						start = PointA;
-						dist  = PointB - PointA;
-						
-						int32 in = j;
-						
-						float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
-
-						if ( cp > 0.0f )
-						{
-							switch ( vertType1 )
-							{
-								case 0:
-								{
-									int32 out = numVerts1++ + 10;
-
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
-
-									break;
-								}
-
-								case 1:
-								{
-									int32 out = numVerts1++ + 10;
-
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
-
-									break;
-								}
-
-								case 2:
-								{
-									float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-									float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-									float Compl = 1.0f - Scale;
-
-									int32 out1 = numVerts1++ + 10;
-									int32 out2 = numVerts1++ + 10;
-
-									Texture[out1].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out1].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
-
-									Texture[out2].x = Texture[in].x;
-									Texture[out2].y = Texture[in].y;
-									List[out2].x    = List[in].x;
-									List[out2].y    = List[in].y;
-
-									break;
-								}
-							}
-
-							vertType1 = 1;
-						}
-						else
-						{
-							switch ( vertType1 )
-							{
-								case 1:
-								{
-									float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-									float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-									float Compl = 1.0f - Scale;
-
-									int32 out = numVerts1++ + 10;
-
-									Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
-									
-									break;
-								}
-							}
-
-							vertType1 = 2;
-						}
-					}
-
-					float cp1 = CrossProduct2D(CVector2D(List[0]) - start, dist);
-					if ( cp1 > 0.0f && vertType1 == 2 || cp1 <= 0.0f && vertType1 == 1 )
-					{
-						float cp2 = CrossProduct2D(CVector2D(List[3]) - start, dist);
-
-						float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
-						float Compl = 1.0f - Scale;
-
-						int32 out = numVerts1++ + 10;
-
-						Texture[out].x = Compl*Texture[3].x + Scale*Texture[0].x;
-						Texture[out].y = Compl*Texture[3].y + Scale*Texture[0].y;
-						List[out].x    = Compl*List[3].x    + Scale*List[0].x;
-						List[out].y    = Compl*List[3].y    + Scale*List[0].y;
-					}
-				}
-
-				int32 numVerts2 = 0;
-				int16 vertType2 = 0;
-				{						
-					for ( int32 j = 0; j < numVerts1; j++ )
-					{
-						start = PointB;
-						dist  = PointC - PointB;
-					
-						int32 in = j + 10;
-						float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
-
-						if ( cp > 0.0f )
-						{
-							switch ( vertType2 )
-							{
-								case 0:
-								{
-									int32 out = numVerts2++;
-
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
-									
-									break;
-								}
-
-								case 1:
-								{
-									int32 out = numVerts2++;
-
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
-									
-									break;
-								}
-
-								case 2:
-								{
-									float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-									float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-									float Compl = 1.0f - Scale;
-
-									int32 out1 = numVerts2++;
-									int32 out2 = numVerts2++;
-
-									Texture[out1].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out1].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
-
-									Texture[out2].x = Texture[in].x;
-									Texture[out2].y = Texture[in].y;
-									List[out2].x    = List[in].x;
-									List[out2].y    = List[in].y;
-									
-									break;
-								}
-							}
-
-							vertType2 = 1;
-						}
-						else
-						{
-							switch ( vertType2 )
-							{
-								case 1:
-								{
-									float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-									float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-									float Compl = 1.0f - Scale;
-
-									int32 out = numVerts2++;
-
-									Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
-									
-									break;
-								}
-							}
-
-							vertType2 = 2;
-						}
-					}
-
-					float cp1 = CrossProduct2D(CVector2D(List[10]) - start, dist);
-					if ( cp1 > 0.0f && vertType2 == 2 || cp1 <= 0.0f && vertType2 == 1 )
-					{
-						int32 in = numVerts1 + 10;
-
-						float cp2 = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-						float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
-						float Compl = 1.0f - Scale;
-
-						int32 out = numVerts2++;
-
-						Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[10].x;
-						Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[10].y;
-						List[out].x    = Compl*List[in-1].x    + Scale*List[10].x;
-						List[out].y    = Compl*List[in-1].y    + Scale*List[10].y;
-					}
-				}
-
-				int32 numVerts3 = 0;
-				int16 vertType3 = 0;
-				{					
-					for ( int32 j = 0; j < numVerts2; j++ )
-					{
-						start = PointC;
-						dist  = PointA - PointC;
-					
-						int32 in = j;
-						float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
-
-						if ( cp > 0.0f )
-						{
-							switch ( vertType3 )
-							{
-								case 0:
-								{
-									int32 out = numVerts3++ + 10;
-
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
-									
-									break;
-								}
-
-								case 1:
-								{
-									int32 out = numVerts3++ + 10;
-
-									Texture[out].x = Texture[in].x;
-									Texture[out].y = Texture[in].y;
-									List[out].x    = List[in].x;
-									List[out].y    = List[in].y;
-									
-									break;
-								}
-
-								case 2:
-								{
-									float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-									float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-									float Compl = 1.0f - Scale;
-
-									int32 out1 = numVerts3++ + 10;
-									int32 out2 = numVerts3++ + 10;
-
-									Texture[out1].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out1].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out1].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out1].y    = Compl*List[in-1].y    + Scale*List[in].y;
-
-									Texture[out2].x = Texture[in].x;
-									Texture[out2].y = Texture[in].y;
-									List[out2].x    = List[in].x;
-									List[out2].y    = List[in].y;
-									
-									break;
-								}
-							}
-
-							vertType3 = 1;
-						}
-						else
-						{
-							switch ( vertType3 )
-							{
-								case 1:
-								{
-									float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-									float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-									float Compl = 1.0f - Scale;
-
-									int32 out = numVerts3++ + 10;
-
-									Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[in].x;
-									Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[in].y;
-									List[out].x    = Compl*List[in-1].x    + Scale*List[in].x;
-									List[out].y    = Compl*List[in-1].y    + Scale*List[in].y;
-									
-									break;
-								}
-							}
-
-							vertType3 = 2;
-						}
-					}
-
-					float cp1 = CrossProduct2D(CVector2D(List[0]) - start, dist);
-					if ( cp1 > 0.0f && vertType3 == 2 || cp1 <= 0.0f && vertType3 == 1 )
-					{
-						int32 in = numVerts2;
-
-						float cp2 = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-						float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
-						float Compl = 1.0f - Scale;
-
-						int32 out = numVerts3++ + 10;
-
-						Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[0].x;
-						Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[0].y;
-						List[out].x    = Compl*List[in-1].x    + Scale*List[0].x;
-						List[out].y    = Compl*List[in-1].y    + Scale*List[0].y;
-					}
-				}
-					
-				if ( numVerts3 >= 3 )
+			int32 numVerts1 = 0;
+			int16 vertType1 = 0;
+			{						
+				for ( int32 j = 0; j < 4; j++ )
 				{
-					CVector norm;
-
-					pColTriPlanes[i].GetNormal(norm);
-
-					float dot = DotProduct(norm, PointA);
-
-					for ( int32 j = 0; j < numVerts3; j++ )
-					{
-						int32 idx = j + 10;
-
-						List[idx].z = -(DotProduct2D(norm, List[idx]) - dot) / norm.z;
-					}
-
-					for ( int32 j = 0; j < numVerts3; j++ )
-					{
-						int32 idx = j + 10;
-
-						CVector p = List[idx];
-						
-						List[idx].x = p.y * pEntity->GetForward().x + p.x * pEntity->GetRight().x + pEntity->GetPosition().x;
-						List[idx].y = p.y * pEntity->GetForward().y + p.x * pEntity->GetRight().y + pEntity->GetPosition().y;
-						List[idx].z = p.z + pEntity->GetPosition().z;
-					}
-
+					start = PointA;
+					dist  = PointB - PointA;
 					
-					if ( ppPolyBunch != NULL )
+					int32 in = j;
+					
+					float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
+
+					if ( cp > 0.0f )
 					{
-						if ( pEmptyBunchList != NULL )
+						switch ( vertType1 )
 						{
-							CPolyBunch *pBunch = pEmptyBunchList;
-							ASSERT(pBunch != NULL);
-							pEmptyBunchList = pEmptyBunchList->m_pNext;
-							pBunch->m_pNext = *ppPolyBunch;
-							*ppPolyBunch = pBunch;
-	
-							pBunch->m_nNumVerts = numVerts3;
-	
-							for ( int32 j = 0; j < numVerts3; j++ )
+							case 0:
 							{
-								int32 in = j + 10;
-	
-								pBunch->m_aVerts[j] = List[in];
-	
-								pBunch->m_aU[j] = (int32)(Texture[in].x * 200.0f);
-								pBunch->m_aV[j] = (int32)(Texture[in].y * 200.0f);
+								int32 out = numVerts1++ + 10;
+
+								CopyShadowVertex(List, Texture, out, in);
+
+								break;
+							}
+
+							case 1:
+							{
+								int32 out = numVerts1++ + 10;
+
+								CopyShadowVertex(List, Texture, out, in);
+
+								break;
+							}
+
+							case 2:
+							{
+								float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+								float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
+								float Compl = 1.0f - Scale;
+
+								int32 out1 = numVerts1++ + 10;
+								int32 out2 = numVerts1++ + 10;
+
+								MixShadowVertices(List, Texture, out1, in, Compl, Scale);
+
+								CopyShadowVertex(List, Texture, out2, in);
+
+								break;
 							}
 						}
+
+						vertType1 = 1;
 					}
 					else
 					{
-						RwImVertexIndex *pIndexes;
-						RwIm3DVertex *pVerts;
-
-						RenderBuffer::StartStoring(3 * (numVerts3 - 2), numVerts3, &pIndexes, &pVerts);
-
-						ASSERT(pIndexes != NULL);
-						ASSERT(pVerts != NULL);
-
-
-						for ( int32 j = 0; j < numVerts3; j++ )
+						switch ( vertType1 )
 						{
-							int32 in = j + 10;
+							case 1:
+							{
+								float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
 
-							RwIm3DVertexSetRGBA(&pVerts[j], nRed, nGreen, nBlue, nIntensity);
-							RwIm3DVertexSetU   (&pVerts[j], Texture[in].x*fScale);
-							RwIm3DVertexSetV   (&pVerts[j], Texture[in].y*fScale);
-							RwIm3DVertexSetPos (&pVerts[j], List[in].x, List[in].y, List[in].z + 0.03f);
+								float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
+								float Compl = 1.0f - Scale;
+
+								int32 out = numVerts1++ + 10;
+
+								MixShadowVertices(List, Texture, out, in, Compl, Scale);
+								
+								break;
+							}
 						}
 
-						for ( int32 j = 0; j < 3*(numVerts3 - 2); j++ )
-							pIndexes[j] = ShadowIndexList[j];
-
-						RenderBuffer::StopStoring();
+						vertType1 = 2;
 					}
+				}
+
+				float cp1 = CrossProduct2D(CVector2D(List[0]) - start, dist);
+				if ( DoesClosingEdgeCross(cp1, vertType1) )
+				{
+					float cp2 = CrossProduct2D(CVector2D(List[3]) - start, dist);
+
+					float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
+					float Compl = 1.0f - Scale;
+
+					int32 out = numVerts1++ + 10;
+
+					Texture[out].x = Compl*Texture[3].x + Scale*Texture[0].x;
+					Texture[out].y = Compl*Texture[3].y + Scale*Texture[0].y;
+					List[out].x    = Compl*List[3].x    + Scale*List[0].x;
+					List[out].y    = Compl*List[3].y    + Scale*List[0].y;
+				}
+			}
+
+			int32 numVerts2 = 0;
+			int16 vertType2 = 0;
+			{						
+				for ( int32 j = 0; j < numVerts1; j++ )
+				{
+					start = PointB;
+					dist  = PointC - PointB;
+				
+					int32 in = j + 10;
+					float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
+
+					if ( cp > 0.0f )
+					{
+						switch ( vertType2 )
+						{
+							case 0:
+							{
+								int32 out = numVerts2++;
+
+								CopyShadowVertex(List, Texture, out, in);
+								
+								break;
+							}
+
+							case 1:
+							{
+								int32 out = numVerts2++;
+
+								CopyShadowVertex(List, Texture, out, in);
+								
+								break;
+							}
+
+							case 2:
+							{
+								float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+								float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
+								float Compl = 1.0f - Scale;
+
+								int32 out1 = numVerts2++;
+								int32 out2 = numVerts2++;
+
+								MixShadowVertices(List, Texture, out1, in, Compl, Scale);
+
+								CopyShadowVertex(List, Texture, out2, in);
+								
+								break;
+							}
+						}
+
+						vertType2 = 1;
+					}
+					else
+					{
+						switch ( vertType2 )
+						{
+							case 1:
+							{
+								float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+								float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
+								float Compl = 1.0f - Scale;
+
+								int32 out = numVerts2++;
+
+								MixShadowVertices(List, Texture, out, in, Compl, Scale);
+								
+								break;
+							}
+						}
+
+						vertType2 = 2;
+					}
+				}
+
+				float cp1 = CrossProduct2D(CVector2D(List[10]) - start, dist);
+				if ( DoesClosingEdgeCross(cp1, vertType2) )
+				{
+					int32 in = numVerts1 + 10;
+
+					float cp2 = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+					float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
+					float Compl = 1.0f - Scale;
+
+					int32 out = numVerts2++;
+
+					Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[10].x;
+					Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[10].y;
+					List[out].x    = Compl*List[in-1].x    + Scale*List[10].x;
+					List[out].y    = Compl*List[in-1].y    + Scale*List[10].y;
+				}
+			}
+
+			int32 numVerts3 = 0;
+			int16 vertType3 = 0;
+			{					
+				for ( int32 j = 0; j < numVerts2; j++ )
+				{
+					start = PointC;
+					dist  = PointA - PointC;
+				
+					int32 in = j;
+					float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
+
+					if ( cp > 0.0f )
+					{
+						switch ( vertType3 )
+						{
+							case 0:
+							{
+								int32 out = numVerts3++ + 10;
+
+								CopyShadowVertex(List, Texture, out, in);
+								
+								break;
+							}
+
+							case 1:
+							{
+								int32 out = numVerts3++ + 10;
+
+								CopyShadowVertex(List, Texture, out, in);
+								
+								break;
+							}
+
+							case 2:
+							{
+								float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+								float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
+								float Compl = 1.0f - Scale;
+
+								int32 out1 = numVerts3++ + 10;
+								int32 out2 = numVerts3++ + 10;
+
+								MixShadowVertices(List, Texture, out1, in, Compl, Scale);
+
+								CopyShadowVertex(List, Texture, out2, in);
+								
+								break;
+							}
+						}
+
+						vertType3 = 1;
+					}
+					else
+					{
+						switch ( vertType3 )
+						{
+							case 1:
+							{
+								float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+								float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
+								float Compl = 1.0f - Scale;
+
+								int32 out = numVerts3++ + 10;
+
+								MixShadowVertices(List, Texture, out, in, Compl, Scale);
+								
+								break;
+							}
+						}
+
+						vertType3 = 2;
+					}
+				}
+
+				float cp1 = CrossProduct2D(CVector2D(List[0]) - start, dist);
+				if ( DoesClosingEdgeCross(cp1, vertType3) )
+				{
+					int32 in = numVerts2;
+
+					float cp2 = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+					float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
+					float Compl = 1.0f - Scale;
+
+					int32 out = numVerts3++ + 10;
+
+					Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[0].x;
+					Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[0].y;
+					List[out].x    = Compl*List[in-1].x    + Scale*List[0].x;
+					List[out].y    = Compl*List[in-1].y    + Scale*List[0].y;
+				}
+			}
+				
+			if ( numVerts3 >= 3 )
+			{
+				PlaceShadowPolyOnTriangle(pEntity, pColTriPlanes, i, PointA, numVerts3, List);
+
+				
+				if ( ppPolyBunch != NULL )
+				{
+					StoreShadowPolyBunch(ppPolyBunch, numVerts3, List, Texture);
+				}
+				else
+				{
+					AddShadowPolyToBuffer(numVerts3, List, Texture, nIntensity, nRed, nGreen, nBlue, fScale);
 				}
 			}
 		}
 	}
+}
+
+static bool
+IsStaticShadowUnused(int32 i)
+{
+	return CShadows::aStaticShadows[i].m_pPolyBunch != NULL && !CShadows::aStaticShadows[i].m_bJustCreated
+	       && (!CShadows::aStaticShadows[i].m_bTemp || CTimer::GetTimeInMilliseconds() > CShadows::aStaticShadows[i].m_nTimeCreated + 5000);
 }
 
 void
@@ -1500,13 +1539,55 @@ CShadows::UpdateStaticShadows(void)
 {
 	for ( int32 i = 0; i < MAX_STATICSHADOWS; i++ )
 	{
-		if ( aStaticShadows[i].m_pPolyBunch != NULL && !aStaticShadows[i].m_bJustCreated
-			&& (!aStaticShadows[i].m_bTemp || CTimer::GetTimeInMilliseconds() > aStaticShadows[i].m_nTimeCreated + 5000) )
+		if ( IsStaticShadowUnused(i) )
 		{
 			aStaticShadows[i].Free();
 		}
 
 		aStaticShadows[i].m_bJustCreated = false;
+	}
+}
+
+static void
+StorePermanentShadow(int32 i, uint32 timePassed)
+{
+	if ( timePassed >= (CShadows::aPermanentShadows[i].m_nLifeTime * 3 / 4) )
+	{
+		// timePassed == 0                                -> 4
+		// timePassed == CShadows::aPermanentShadows[i].m_nLifeTime -> 0
+		float fMult = 1.0f - float(timePassed - (CShadows::aPermanentShadows[i].m_nLifeTime * 3 / 4)) / (CShadows::aPermanentShadows[i].m_nLifeTime / 4);
+
+		CShadows::StoreStaticShadow((uintptr)&CShadows::aPermanentShadows[i],
+			CShadows::aPermanentShadows[i].m_nType,
+			CShadows::aPermanentShadows[i].m_pTexture,
+			&CShadows::aPermanentShadows[i].m_vecPos,
+			CShadows::aPermanentShadows[i].m_vecFront.x,
+			CShadows::aPermanentShadows[i].m_vecFront.y,
+			CShadows::aPermanentShadows[i].m_vecSide.x,
+			CShadows::aPermanentShadows[i].m_vecSide.y,
+			(int32)(CShadows::aPermanentShadows[i].m_nIntensity * fMult),
+			(int32)(CShadows::aPermanentShadows[i].m_nRed       * fMult),
+			(int32)(CShadows::aPermanentShadows[i].m_nGreen     * fMult),
+			(int32)(CShadows::aPermanentShadows[i].m_nBlue      * fMult),
+			CShadows::aPermanentShadows[i].m_fZDistance,
+			1.0f, 40.0f, false, 0.0f);
+	}
+	else
+	{
+		CShadows::StoreStaticShadow((uintptr)&CShadows::aPermanentShadows[i],
+			CShadows::aPermanentShadows[i].m_nType,
+			CShadows::aPermanentShadows[i].m_pTexture,
+			&CShadows::aPermanentShadows[i].m_vecPos,
+			CShadows::aPermanentShadows[i].m_vecFront.x,
+			CShadows::aPermanentShadows[i].m_vecFront.y,
+			CShadows::aPermanentShadows[i].m_vecSide.x,
+			CShadows::aPermanentShadows[i].m_vecSide.y,
+			CShadows::aPermanentShadows[i].m_nIntensity,
+			CShadows::aPermanentShadows[i].m_nRed,
+			CShadows::aPermanentShadows[i].m_nGreen,
+			CShadows::aPermanentShadows[i].m_nBlue,
+			CShadows::aPermanentShadows[i].m_fZDistance,
+			1.0f, 40.0f, false, 0.0f);
 	}
 }
 
@@ -1523,44 +1604,7 @@ CShadows::UpdatePermanentShadows(void)
 				aPermanentShadows[i].m_nType = SHADOWTYPE_NONE;
 			else
 			{
-				if ( timePassed >= (aPermanentShadows[i].m_nLifeTime * 3 / 4) )
-				{
-					// timePassed == 0                                -> 4
-					// timePassed == aPermanentShadows[i].m_nLifeTime -> 0
-					float fMult = 1.0f - float(timePassed - (aPermanentShadows[i].m_nLifeTime * 3 / 4)) / (aPermanentShadows[i].m_nLifeTime / 4);
-
-					StoreStaticShadow((uintptr)&aPermanentShadows[i],
-						aPermanentShadows[i].m_nType,
-						aPermanentShadows[i].m_pTexture,
-						&aPermanentShadows[i].m_vecPos,
-						aPermanentShadows[i].m_vecFront.x,
-						aPermanentShadows[i].m_vecFront.y,
-						aPermanentShadows[i].m_vecSide.x,
-						aPermanentShadows[i].m_vecSide.y,
-						(int32)(aPermanentShadows[i].m_nIntensity * fMult),
-						(int32)(aPermanentShadows[i].m_nRed       * fMult),
-						(int32)(aPermanentShadows[i].m_nGreen     * fMult),
-						(int32)(aPermanentShadows[i].m_nBlue      * fMult),
-						aPermanentShadows[i].m_fZDistance,
-						1.0f, 40.0f, false, 0.0f);
-				}
-				else
-				{
-					StoreStaticShadow((uintptr)&aPermanentShadows[i],
-						aPermanentShadows[i].m_nType,
-						aPermanentShadows[i].m_pTexture,
-						&aPermanentShadows[i].m_vecPos,
-						aPermanentShadows[i].m_vecFront.x,
-						aPermanentShadows[i].m_vecFront.y,
-						aPermanentShadows[i].m_vecSide.x,
-						aPermanentShadows[i].m_vecSide.y,
-						aPermanentShadows[i].m_nIntensity,
-						aPermanentShadows[i].m_nRed,
-						aPermanentShadows[i].m_nGreen,
-						aPermanentShadows[i].m_nBlue,
-						aPermanentShadows[i].m_fZDistance,
-						1.0f, 40.0f, false, 0.0f);
-				}
+				StorePermanentShadow(i, timePassed);
 			}
 		}
 	}
@@ -1625,6 +1669,120 @@ CShadows::CalcPedShadowValues(CVector vecLightDir,
 	
 }
 
+static bool
+IsPointLightLit(int32 i)
+{
+	return 0.0f != CPointLights::aLights[i].red
+	       || 0.0f != CPointLights::aLights[i].green
+	       || 0.0f != CPointLights::aLights[i].blue;
+}
+
+static void
+StorePlayerCarShadowFromLight(CVehicle *pCar, int32 i)
+{
+	CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
+	float fLightDist = vecLight.Magnitude();
+	float fRadius = CPointLights::aLights[i].radius;
+
+	if ( fLightDist < fRadius )
+	{
+		// fLightDist == 0       -> 2.0f
+		// fLightDist == fRadius -> 0.0f
+		float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
+
+		int32 nColorStrength;
+		if ( fLightDist < fRadius*0.5f )
+			nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
+		else
+			nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
+
+		float fInv = 1.0f / fLightDist;
+		vecLight.x *= fInv;
+		vecLight.y *= fInv;
+		vecLight.z *= fInv;
+
+		CVector shadowPos = pCar->GetPosition();
+
+		shadowPos.x -= vecLight.x * 1.2f;
+		shadowPos.y -= vecLight.y * 1.2f;
+
+		float fVehicleWidth   = pCar->GetColModel()->boundingBox.GetSize().x;
+		float fVehicleHeight  = pCar->GetColModel()->boundingBox.GetSize().y;
+
+		shadowPos.x -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
+						* pCar->GetForward().x;
+
+		shadowPos.y -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
+						* pCar->GetForward().y;
+
+		if ( pCar->GetUp().z > 0.0f )
+		{
+			CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
+				pCar->GetForward().x * (fVehicleHeight/2),
+				pCar->GetForward().y * (fVehicleHeight/2),
+				pCar->GetRight().x   * (fVehicleWidth/3),
+				pCar->GetRight().y   * (fVehicleWidth/3),
+				nColorStrength, 0, 0, 0,
+				4.5f, false, 1.0f);
+		}
+		else
+		{
+			CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
+				pCar->GetForward().x * (fVehicleHeight/2),
+				pCar->GetForward().y * (fVehicleHeight/2),
+				-pCar->GetRight().x  * (fVehicleWidth/2),
+				-pCar->GetRight().y  * (fVehicleWidth/2),
+				nColorStrength, 0, 0, 0,
+				4.5f, false, 1.0f);
+		}
+	}
+}
+
+static void
+StorePlayerPedShadowFromLight(int32 i)
+{
+	CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
+	float fLightDist = vecLight.Magnitude();
+	float fRadius = CPointLights::aLights[i].radius;
+
+	if ( fLightDist < fRadius )
+	{
+		// fLightDist == fRadius -> 2.0f
+		// fLightDist == 0       -> 0.0f
+		float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
+
+		int32 nColorStrength;
+		if ( fLightDist < fRadius*0.5f )
+			nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
+		else
+			nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
+
+		float fInv = 1.0f / fLightDist;
+		vecLight.x *= fInv;
+		vecLight.y *= fInv;
+		vecLight.z *= fInv;
+
+		float fFrontX, fFrontY, fSideX, fSideY, fDisplacementX, fDisplacementY;
+
+		CShadows::CalcPedShadowValues(vecLight,
+							&fFrontX, &fFrontY,
+							&fSideX, &fSideY,
+							&fDisplacementX, &fDisplacementY);
+
+		CVector shadowPos = FindPlayerCoors();
+
+		shadowPos.x += fDisplacementX;
+		shadowPos.y += fDisplacementY;
+
+
+		CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &shadowPos,
+				fFrontX, fFrontY,
+				fSideX, fSideY,
+				nColorStrength, 0, 0, 0,
+				4.0f, false, 1.0f);
+	}
+}
+
 void
 CShadows::RenderExtraPlayerShadows(void)
 {
@@ -1632,133 +1790,35 @@ CShadows::RenderExtraPlayerShadows(void)
 	if (CReplay::IsPlayingBack())
 		return;
 #endif
-	if ( CTimeCycle::GetLightShadowStrength() != 0 )
+	if ( CTimeCycle::GetLightShadowStrength() == 0 )
+		return;
+
+	CVehicle *pCar = FindPlayerVehicle();
+
+	if ( pCar == NULL )
 	{
-		CVehicle *pCar = FindPlayerVehicle();
-
-		if ( pCar == NULL )
+		for ( int32 i = 0; i < CPointLights::NumLights; i++ )
 		{
-			for ( int32 i = 0; i < CPointLights::NumLights; i++ )
+			if ( IsPointLightLit(i) )
 			{
-				if (   0.0f != CPointLights::aLights[i].red
-					|| 0.0f != CPointLights::aLights[i].green
-					|| 0.0f != CPointLights::aLights[i].blue )
+				if ( CPointLights::aLights[i].castExtraShadows )
 				{
-					if ( CPointLights::aLights[i].castExtraShadows )
-					{
-						CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
-						float fLightDist = vecLight.Magnitude();
-						float fRadius = CPointLights::aLights[i].radius;
-
-						if ( fLightDist < fRadius )
-						{
-							// fLightDist == fRadius -> 2.0f
-							// fLightDist == 0       -> 0.0f
-							float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
-
-							int32 nColorStrength;
-							if ( fLightDist < fRadius*0.5f )
-								nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
-							else
-								nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
-
-							float fInv = 1.0f / fLightDist;
-							vecLight.x *= fInv;
-							vecLight.y *= fInv;
-							vecLight.z *= fInv;
-
-							float fFrontX, fFrontY, fSideX, fSideY, fDisplacementX, fDisplacementY;
-
-							CalcPedShadowValues(vecLight,
-												&fFrontX, &fFrontY,
-												&fSideX, &fSideY,
-												&fDisplacementX, &fDisplacementY);
-
-							CVector shadowPos = FindPlayerCoors();
-
-							shadowPos.x += fDisplacementX;
-							shadowPos.y += fDisplacementY;
-
-
-							StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowPedTex, &shadowPos,
-									fFrontX, fFrontY,
-									fSideX, fSideY,
-									nColorStrength, 0, 0, 0,
-									4.0f, false, 1.0f);
-						}
-					}
+					StorePlayerPedShadowFromLight(i);
 				}
 			}
 		}
-		else
+	}
+	else
+	{
+		if ( pCar->GetModelIndex() != MI_RCBANDIT )
 		{
-			if ( pCar->GetModelIndex() != MI_RCBANDIT )
+			for ( int32 i = 0; i < CPointLights::NumLights; i++ )
 			{
-				for ( int32 i = 0; i < CPointLights::NumLights; i++ )
+				if (  CPointLights::aLights[i].type == CPointLights::LIGHT_POINT
+					&& CPointLights::aLights[i].castExtraShadows
+					&& IsPointLightLit(i) )
 				{
-					if (  CPointLights::aLights[i].type == CPointLights::LIGHT_POINT
-						&& CPointLights::aLights[i].castExtraShadows
-						&&(0.0f != CPointLights::aLights[i].red
-						|| 0.0f != CPointLights::aLights[i].green
-						|| 0.0f != CPointLights::aLights[i].blue) )
-					{
-						CVector vecLight = CPointLights::aLights[i].coors - FindPlayerCoors();
-						float fLightDist = vecLight.Magnitude();
-						float fRadius = CPointLights::aLights[i].radius;
-
-						if ( fLightDist < fRadius )
-						{
-							// fLightDist == 0       -> 2.0f
-							// fLightDist == fRadius -> 0.0f
-							float fMult = (1.0f - (2.0f * fLightDist - fRadius) / fRadius);
-
-							int32 nColorStrength;
-							if ( fLightDist < fRadius*0.5f )
-								nColorStrength = (5*CTimeCycle::GetLightShadowStrength()/8);
-							else
-								nColorStrength = int32((5*CTimeCycle::GetLightShadowStrength()/8) * fMult);
-
-							float fInv = 1.0f / fLightDist;
-							vecLight.x *= fInv;
-							vecLight.y *= fInv;
-							vecLight.z *= fInv;
-
-							CVector shadowPos = pCar->GetPosition();
-
-							shadowPos.x -= vecLight.x * 1.2f;
-							shadowPos.y -= vecLight.y * 1.2f;
-
-							float fVehicleWidth   = pCar->GetColModel()->boundingBox.GetSize().x;
-							float fVehicleHeight  = pCar->GetColModel()->boundingBox.GetSize().y;
-
-							shadowPos.x -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
-											* pCar->GetForward().x;
-
-							shadowPos.y -= ((fVehicleHeight/2) - pCar->GetColModel()->boundingBox.max.y)
-											* pCar->GetForward().y;
-
-							if ( pCar->GetUp().z > 0.0f )
-							{
-								StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
-									pCar->GetForward().x * (fVehicleHeight/2),
-									pCar->GetForward().y * (fVehicleHeight/2),
-									pCar->GetRight().x   * (fVehicleWidth/3),
-									pCar->GetRight().y   * (fVehicleWidth/3),
-									nColorStrength, 0, 0, 0,
-									4.5f, false, 1.0f);
-							}
-							else
-							{
-								StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &shadowPos,
-									pCar->GetForward().x * (fVehicleHeight/2),
-									pCar->GetForward().y * (fVehicleHeight/2),
-									-pCar->GetRight().x  * (fVehicleWidth/2),
-									-pCar->GetRight().y  * (fVehicleWidth/2),
-									nColorStrength, 0, 0, 0,
-									4.5f, false, 1.0f);
-							}
-						}
-					}
+					StorePlayerCarShadowFromLight(pCar, i);
 				}
 			}
 		}

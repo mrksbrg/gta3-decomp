@@ -806,20 +806,124 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	return AddParticle(type, vecPos, vecDir, pEntity, fSize, color, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
 }
 
-CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
-{
-	if ( CTimer::GetIsPaused() )
-		return NULL;
-
 #ifdef PC_PARTICLE
-	if ( ( type == PARTICLE_ENGINE_SMOKE
+static bool
+IsSmokeOrDustParticle(tParticleType type)
+{
+	return type == PARTICLE_ENGINE_SMOKE
 		|| type == PARTICLE_ENGINE_SMOKE2
 		|| type == PARTICLE_ENGINE_STEAM
 		|| type == PARTICLE_CARFLAME_SMOKE
 		|| type == PARTICLE_RUBBER_SMOKE
 		|| type == PARTICLE_BURNINGRUBBER_SMOKE
 		|| type == PARTICLE_EXHAUST_FUMES
-		|| type == PARTICLE_CARCOLLISION_DUST )
+		|| type == PARTICLE_CARCOLLISION_DUST;
+}
+#endif
+
+static bool
+IsAtLastTestCoors(CVector const &vecPos, CVector const &LastTestCoors)
+{
+	return vecPos.x == LastTestCoors.x
+	       && vecPos.y == LastTestCoors.y
+	       && vecPos.z == LastTestCoors.z;
+}
+
+static void
+VaryParticleByType(tParticleType type, CParticle *pParticle, tParticleSystemData *psystem)
+{
+	switch ( type )
+	{
+		case PARTICLE_DEBRIS:
+			pParticle->m_vecVelocity.z *= CGeneral::GetRandomNumberInRange(0.5f, 3.0f);
+			break;
+		
+		case PARTICLE_EXPLOSION_MEDIUM:
+			pParticle->m_nColorIntensity -= 30 * (CGeneral::GetRandomNumber() & 1); // mb "+= -30 * rand" here ?
+			pParticle->m_nAnimationSpeedTimer = CGeneral::GetRandomNumber() & 7;
+			pParticle->m_fSize = CGeneral::GetRandomNumberInRange(0.3f, 0.8f);
+			pParticle->m_vecPosition.z -= CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+			break;
+		
+		case PARTICLE_EXPLOSION_LARGE:
+			pParticle->m_nColorIntensity -= 30 * (CGeneral::GetRandomNumber() & 1); // mb "+= -30 * rand" here ?
+			pParticle->m_nAnimationSpeedTimer = CGeneral::GetRandomNumber() & 7;
+			pParticle->m_fSize = CGeneral::GetRandomNumberInRange(0.8f, 1.4f);
+			pParticle->m_vecPosition.z -= CGeneral::GetRandomNumberInRange(-0.3f, 0.3f);
+			break;
+		
+		case PARTICLE_WATER_HYDRANT:
+			pParticle->m_vecPosition.z += 20.0f * psystem->m_fPositionRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+			break;
+		default: break;
+	}
+}
+
+static void
+WrapParticleRotation(CParticle *pParticle)
+{
+	if ( pParticle->m_nRotation >= 360 )
+		pParticle->m_nRotation -= 360;
+	else if ( pParticle->m_nRotation < 0 )
+		pParticle->m_nRotation += 360;
+}
+
+static void
+VaryParticleColor(CParticle *pParticle, tParticleSystemData *psystem)
+{
+	int32 ColorVariation = CGeneral::GetRandomNumberInRange(-psystem->m_InitialColorVariation, psystem->m_InitialColorVariation);
+	//Float ColorVariation = CGeneral::GetRandomNumberInRange((float)-psystem->m_InitialColorVariation, (float)psystem->m_InitialColorVariation);
+  
+	pParticle->m_Color.red   = Clamp(pParticle->m_Color.red +
+		PERCENT(pParticle->m_Color.red, ColorVariation),
+		0, 255);
+	
+	pParticle->m_Color.green = Clamp(pParticle->m_Color.green +
+		PERCENT(pParticle->m_Color.green, ColorVariation),
+		0, 255);
+	
+	pParticle->m_Color.blue  = Clamp(pParticle->m_Color.blue +
+		PERCENT(pParticle->m_Color.blue, ColorVariation),
+		0, 255);
+}
+
+static void
+AddParticleVelocityError(CParticle *pParticle, tParticleSystemData *psystem)
+{
+	pParticle->m_vecVelocity.x += psystem->m_fVelocityRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+	pParticle->m_vecVelocity.y += psystem->m_fVelocityRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+    
+	if ( psystem->Flags & RAND_VERT_V )
+		pParticle->m_vecVelocity.z += psystem->m_fVelocityRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+}
+
+static void
+AddParticleLifeSpanError(CParticle *pParticle, tParticleSystemData *psystem)
+{
+	float randVal = CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+	if ( randVal > 0.0f )
+		pParticle->m_nTimeWhenWillBeDestroyed += int32(float(psystem->m_nLifeSpan) * randVal * float(psystem->m_nLifeSpanErrorShape));
+	else
+		pParticle->m_nTimeWhenWillBeDestroyed += int32(float(psystem->m_nLifeSpan) * randVal / float(psystem->m_nLifeSpanErrorShape));
+}
+
+static void
+AddParticlePositionError(CParticle *pParticle, tParticleSystemData *psystem)
+{
+	pParticle->m_vecPosition.x += psystem->m_fPositionRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+	pParticle->m_vecPosition.y += psystem->m_fPositionRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+	
+	if ( psystem->Flags & RAND_VERT_V )
+		pParticle->m_vecPosition.z += psystem->m_fPositionRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
+}
+
+CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
+{
+	if ( CTimer::GetIsPaused() )
+		return NULL;
+
+#ifdef PC_PARTICLE
+	if ( IsSmokeOrDustParticle(type)
 		&& nParticleCreationInterval & CTimer::GetFrameCounter() )
 	{
 		return nil;
@@ -877,30 +981,14 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 
 		if ( psystem->m_InitialColorVariation != 0 )
 		{
-			int32 ColorVariation = CGeneral::GetRandomNumberInRange(-psystem->m_InitialColorVariation, psystem->m_InitialColorVariation);
-			//Float ColorVariation = CGeneral::GetRandomNumberInRange((float)-psystem->m_InitialColorVariation, (float)psystem->m_InitialColorVariation);
-  
-			pParticle->m_Color.red   = Clamp(pParticle->m_Color.red +
-				PERCENT(pParticle->m_Color.red, ColorVariation),
-				0, 255);
-			
-			pParticle->m_Color.green = Clamp(pParticle->m_Color.green +
-				PERCENT(pParticle->m_Color.green, ColorVariation),
-				0, 255);
-			
-			pParticle->m_Color.blue  = Clamp(pParticle->m_Color.blue +
-				PERCENT(pParticle->m_Color.blue, ColorVariation),
-				0, 255);
+			VaryParticleColor(pParticle, psystem);
 		}
 	}
 
 	pParticle->m_nRotation = nRotation;
 	
 // PC only
-	if ( pParticle->m_nRotation >= 360 )
-		pParticle->m_nRotation -= 360;
-	else if ( pParticle->m_nRotation < 0 )
-		pParticle->m_nRotation += 360;
+	WrapParticleRotation(pParticle);
 	
 	if ( nRotationSpeed != 0 )
 		pParticle->m_nRotationStep = nRotationSpeed;
@@ -914,20 +1002,12 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	if ( psystem->m_fPositionRandomError != 0.0f )
 	{
-		pParticle->m_vecPosition.x += psystem->m_fPositionRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-		pParticle->m_vecPosition.y += psystem->m_fPositionRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-		
-		if ( psystem->Flags & RAND_VERT_V )
-			pParticle->m_vecPosition.z += psystem->m_fPositionRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
+		AddParticlePositionError(pParticle, psystem);
 	}
 	
 	if ( psystem->m_fVelocityRandomError != 0.0f )
 	{
-		pParticle->m_vecVelocity.x += psystem->m_fVelocityRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-		pParticle->m_vecVelocity.y += psystem->m_fVelocityRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-    
-		if ( psystem->Flags & RAND_VERT_V )
-			pParticle->m_vecVelocity.z += psystem->m_fVelocityRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
+		AddParticleVelocityError(pParticle, psystem);
 	}
 	
 	if ( psystem->m_fExpansionRateError != 0.0f )
@@ -938,11 +1018,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 
 	if ( psystem->m_nLifeSpanErrorShape != 0 )
 	{
-		float randVal = ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-		if ( randVal > 0.0f )
-			pParticle->m_nTimeWhenWillBeDestroyed += int32(float(psystem->m_nLifeSpan) * randVal * float(psystem->m_nLifeSpanErrorShape));
-		else
-			pParticle->m_nTimeWhenWillBeDestroyed += int32(float(psystem->m_nLifeSpan) * randVal / float(psystem->m_nLifeSpanErrorShape));
+		AddParticleLifeSpanError(pParticle, psystem);
 	}
 	
 	if ( psystem->Flags & ZCHECK_FIRST )
@@ -951,10 +1027,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		static CVector LastTestCoors;
 		static float LastTestGroundZ;
 		
-		if ( bValidGroundFound 
-			&& vecPos.x == LastTestCoors.x 
-			&& vecPos.y == LastTestCoors.y 
-			&& vecPos.z == LastTestCoors.z )
+		if ( bValidGroundFound && IsAtLastTestCoors(vecPos, LastTestCoors) )
 		{
 			pParticle->m_fZGround = LastTestGroundZ;
 		}
@@ -1001,31 +1074,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		pParticle->m_fZGround = Z_Ground;
 	}
 	
-	switch ( type )
-	{
-		case PARTICLE_DEBRIS:
-			pParticle->m_vecVelocity.z *= CGeneral::GetRandomNumberInRange(0.5f, 3.0f);
-			break;
-		
-		case PARTICLE_EXPLOSION_MEDIUM:
-			pParticle->m_nColorIntensity -= 30 * (CGeneral::GetRandomNumber() & 1); // mb "+= -30 * rand" here ?
-			pParticle->m_nAnimationSpeedTimer = CGeneral::GetRandomNumber() & 7;
-			pParticle->m_fSize = CGeneral::GetRandomNumberInRange(0.3f, 0.8f);
-			pParticle->m_vecPosition.z -= CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-			break;
-		
-		case PARTICLE_EXPLOSION_LARGE:
-			pParticle->m_nColorIntensity -= 30 * (CGeneral::GetRandomNumber() & 1); // mb "+= -30 * rand" here ?
-			pParticle->m_nAnimationSpeedTimer = CGeneral::GetRandomNumber() & 7;
-			pParticle->m_fSize = CGeneral::GetRandomNumberInRange(0.8f, 1.4f);
-			pParticle->m_vecPosition.z -= CGeneral::GetRandomNumberInRange(-0.3f, 0.3f);
-			break;
-		
-		case PARTICLE_WATER_HYDRANT:
-			pParticle->m_vecPosition.z += 20.0f * psystem->m_fPositionRandomError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE];
-			break;
-		default: break;
-	}
+	VaryParticleByType(type, pParticle, psystem);
 	
 	if ( fSize != 0.0f )
 		pParticle->m_fSize = fSize;
@@ -1037,6 +1086,110 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	psystem->m_pParticles = pParticle;
 	
 	return pParticle;
+}
+
+static bool
+IsParticleOffScreen(CParticle *particle)
+{
+	return particle->m_vecPosition.x < -10.0f || particle->m_vecPosition.x > SCREEN_WIDTH + 10.0f
+	       || particle->m_vecPosition.y < -10.0f || particle->m_vecPosition.y > SCREEN_HEIGHT + 10.0f;
+}
+
+static void
+FadeParticleColor(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( particle->m_nTimeWhenColorWillBeChanged > CTimer::GetTimeInMilliseconds() )
+	{
+		float colorMul = 1.0f - float(particle->m_nTimeWhenColorWillBeChanged - CTimer::GetTimeInMilliseconds()) / float(psystem->m_ColorFadeTime);
+	
+		particle->m_Color.red = Clamp(
+			psystem->m_RenderColouring.red + int32(float(psystem->m_FadeDestinationColor.red - psystem->m_RenderColouring.red) * colorMul),
+			0, 255);
+		
+		particle->m_Color.green = Clamp(
+			psystem->m_RenderColouring.green + int32(float(psystem->m_FadeDestinationColor.green - psystem->m_RenderColouring.green) * colorMul),
+			0, 255);
+			
+		particle->m_Color.blue = Clamp(
+			psystem->m_RenderColouring.blue + int32(float(psystem->m_FadeDestinationColor.blue - psystem->m_RenderColouring.blue) * colorMul),
+			0, 255);
+	}
+	else
+		RwRGBAAssign(&particle->m_Color, &psystem->m_FadeDestinationColor);
+}
+
+static void
+FadeParticleToBlack(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( psystem->m_nFadeToBlackAmount != 0 )
+	{
+		if ( particle->m_nFadeToBlackTimer >= psystem->m_nFadeToBlackTime )
+		{
+			particle->m_nFadeToBlackTimer = 0;
+			
+			particle->m_nColorIntensity = Clamp(particle->m_nColorIntensity - psystem->m_nFadeToBlackAmount,
+												0, 255);
+		}
+		else
+			++particle->m_nFadeToBlackTimer;
+	}
+}
+
+static void
+UpdateParticleZRotation(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( psystem->m_nZRotationAngleChangeAmount != 0 )
+	{
+		if ( particle->m_nZRotationTimer >= psystem->m_nZRotationChangeTime )
+		{
+			particle->m_nZRotationTimer = 0;
+			particle->m_nCurrentZRotation += psystem->m_nZRotationAngleChangeAmount;
+		}
+		else
+			++particle->m_nZRotationTimer;
+	}
+}
+
+static void
+AddBloodPoolShadow(CParticle *particle)
+{
+	CVector vecPosn = particle->m_vecPosition;
+	vecPosn.z += 1.0f;
+	
+	Randomizer++;
+	int32 randVal = int32(Randomizer & 7);
+	
+	if ( randVal == 5 )
+	{
+		CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecPosn,
+				0.1f, 0.0f, 0.0f, -0.1f,
+				255,
+				255, 0, 0,
+				4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
+	}
+	else if ( randVal == 2 )
+	{
+		CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecPosn,
+				0.2f, 0.0f, 0.0f, -0.2f,
+				255,
+				255, 0, 0,
+				4.0f, (CGeneral::GetRandomNumber() & 4095) + 8000, 1.0f);
+	}
+}
+
+static void
+UpdateParticleZRadius(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( psystem->m_fZRadiusChangeAmount != 0.0f )
+	{
+		if ( particle->m_nZRadiusTimer >= psystem->m_nZRadiusChangeTime )
+		{
+			particle->m_nZRadiusTimer = 0;
+			particle->m_fCurrentZRadius += psystem->m_fZRadiusChangeAmount;
+		}
+		else
+			++particle->m_nZRadiusTimer;
+	}
 }
 
 void CParticle::Update()
@@ -1079,30 +1232,12 @@ void CParticle::Update()
 
 			if ( particle->m_nTimeWhenColorWillBeChanged != 0 )
 			{
-				if ( particle->m_nTimeWhenColorWillBeChanged > CTimer::GetTimeInMilliseconds() )
-				{
-					float colorMul = 1.0f - float(particle->m_nTimeWhenColorWillBeChanged - CTimer::GetTimeInMilliseconds()) / float(psystem->m_ColorFadeTime);
-				
-					particle->m_Color.red = Clamp(
-						psystem->m_RenderColouring.red + int32(float(psystem->m_FadeDestinationColor.red - psystem->m_RenderColouring.red) * colorMul),
-						0, 255);
-					
-					particle->m_Color.green = Clamp(
-						psystem->m_RenderColouring.green + int32(float(psystem->m_FadeDestinationColor.green - psystem->m_RenderColouring.green) * colorMul),
-						0, 255);
-						
-					particle->m_Color.blue = Clamp(
-						psystem->m_RenderColouring.blue + int32(float(psystem->m_FadeDestinationColor.blue - psystem->m_RenderColouring.blue) * colorMul),
-						0, 255);
-				}
-				else
-					RwRGBAAssign(&particle->m_Color, &psystem->m_FadeDestinationColor);
+				FadeParticleColor(particle, psystem);
 			}
 			
 			if ( psystem->Flags & CLIPOUT2D )
 			{
-				if ( particle->m_vecPosition.x < -10.0f || particle->m_vecPosition.x > SCREEN_WIDTH + 10.0f
-					|| particle->m_vecPosition.y < -10.0f || particle->m_vecPosition.y > SCREEN_HEIGHT + 10.0f )
+				if ( IsParticleOffScreen(particle) )
 				{
 					bRemoveParticle = true;
 					continue;
@@ -1230,28 +1365,7 @@ void CParticle::Update()
 								{
 									bRemoveParticle = true;
 									
-									CVector vecPosn = particle->m_vecPosition;
-									vecPosn.z += 1.0f;
-									
-									Randomizer++;
-									int32 randVal = int32(Randomizer & 7);
-									
-									if ( randVal == 5 )
-									{
-										CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecPosn,
-												0.1f, 0.0f, 0.0f, -0.1f,
-												255,
-												255, 0, 0,
-												4.0f, (CGeneral::GetRandomNumber() & 4095) + 2000, 1.0f);
-									}
-									else if ( randVal == 2 )
-									{
-										CShadows::AddPermanentShadow(1, gpBloodPoolTex, &vecPosn,
-												0.2f, 0.0f, 0.0f, -0.2f,
-												255,
-												255, 0, 0,
-												4.0f, (CGeneral::GetRandomNumber() & 4095) + 8000, 1.0f);
-									}
+									AddBloodPoolShadow(particle);
 									continue;
 								}
 								break;
@@ -1374,18 +1488,7 @@ void CParticle::Update()
 				}
 			}
 
-			if ( psystem->m_nFadeToBlackAmount != 0 )
-			{
-				if ( particle->m_nFadeToBlackTimer >= psystem->m_nFadeToBlackTime )
-				{
-					particle->m_nFadeToBlackTimer = 0;
-					
-					particle->m_nColorIntensity = Clamp(particle->m_nColorIntensity - psystem->m_nFadeToBlackAmount,
-														0, 255);
-				}
-				else
-					++particle->m_nFadeToBlackTimer;
-			}
+			FadeParticleToBlack(particle, psystem);
 
 			if ( psystem->m_nFadeAlphaAmount != 0 )
 			{
@@ -1407,27 +1510,9 @@ void CParticle::Update()
 					++particle->m_nFadeAlphaTimer;
 			}
 			
-			if ( psystem->m_nZRotationAngleChangeAmount != 0 )
-			{
-				if ( particle->m_nZRotationTimer >= psystem->m_nZRotationChangeTime )
-				{
-					particle->m_nZRotationTimer = 0;
-					particle->m_nCurrentZRotation += psystem->m_nZRotationAngleChangeAmount;
-				}
-				else
-					++particle->m_nZRotationTimer;
-			}
+			UpdateParticleZRotation(particle, psystem);
 			
-			if ( psystem->m_fZRadiusChangeAmount != 0.0f )
-			{
-				if ( particle->m_nZRadiusTimer >= psystem->m_nZRadiusChangeTime )
-				{
-					particle->m_nZRadiusTimer = 0;
-					particle->m_fCurrentZRadius += psystem->m_fZRadiusChangeAmount;
-				}
-				else
-					++particle->m_nZRadiusTimer;
-			}
+			UpdateParticleZRadius(particle, psystem);
 
 			if ( psystem->m_nAnimationSpeed != 0 )
 			{
@@ -1451,10 +1536,7 @@ void CParticle::Update()
 			{
 				particle->m_nRotation += particle->m_nRotationStep;
 				
-				if ( particle->m_nRotation >= 360 )
-					particle->m_nRotation -= 360;
-				else if ( particle->m_nRotation < 0 )
-					particle->m_nRotation += 360;
+				WrapParticleRotation(particle);
 			}
 			
 			if ( particle->m_fCurrentZRadius != 0.0f )
@@ -1474,6 +1556,240 @@ void CParticle::Update()
 			
 			particle->m_vecPosition = moveStep;
 		}
+	}
+}
+
+static void
+RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+{
+	float fRotation;
+	float fTrailLength;
+	
+	if ( particle->m_vecScreenPosition.x == 0.0f )
+	{
+		fTrailLength = 0.0f;
+		fRotation = 0.0f;
+	}
+	else
+	{
+		CVector2D vecDist
+		(
+			coors.x - particle->m_vecScreenPosition.x,
+			coors.y - particle->m_vecScreenPosition.y
+		);
+
+		float fDist = vecDist.Magnitude();
+
+		fTrailLength = fDist;
+		
+		float fRot = Asin(vecDist.x / fDist);
+
+		fRotation = fRot;
+
+		if ( vecDist.y < 0.0f )
+			fRotation = -1.0f * fRot + DEGTORAD(180.0f);
+		
+		fRotation = RADTODEG(fRotation);
+
+		if ( fRotation < 0.0f )
+			fRotation += 360.0f;
+		
+		float fSpeed = particle->m_vecVelocity.Magnitude();
+		
+		float fNewTrailLength = fSpeed * CTimer::GetTimeStep() * w * 2.0f;
+		
+		if ( fDist > fNewTrailLength )
+			fTrailLength = fNewTrailLength;
+	}
+	
+	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
+			particle->m_fSize * w,
+			particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
+			particle->m_Color.red,
+			particle->m_Color.green,
+			particle->m_Color.blue,
+			particle->m_nColorIntensity,
+			1.0f / coors.z,
+			fRotation,
+			particle->m_nAlpha);
+
+	particle->m_vecScreenPosition = coors;
+}
+
+static void
+RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+{
+	CVector vecPrevPos = particle->m_vecPosition - particle->m_vecVelocity;
+	float fRotation;
+	float fTrailLength;
+	
+	if ( CSprite::CalcScreenCoors(vecPrevPos, &particle->m_vecScreenPosition, &fTrailLength, &fRotation, true) )
+	{
+		CVector2D vecDist
+		(
+			coors.x - particle->m_vecScreenPosition.x,
+			coors.y - particle->m_vecScreenPosition.y
+		);
+		
+		float fDist = vecDist.Magnitude();
+		
+		fTrailLength = fDist;
+		
+		float fRot = Asin(vecDist.x / fDist);
+		
+		fRotation = fRot;
+		
+		if ( vecDist.y < 0.0f )
+			fRotation = -1.0f * fRot + DEGTORAD(180.0f);
+		
+		fRotation = RADTODEG(fRotation);
+		
+		if ( fRotation < 0.0f )
+			fRotation += 360.0f;
+	}
+	else
+	{
+		fRotation = 0.0f;
+		fTrailLength = 0.0f;
+	}
+	
+	CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
+			particle->m_fSize * w,
+			particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
+			particle->m_Color.red,
+			particle->m_Color.green,
+			particle->m_Color.blue,
+			particle->m_nColorIntensity,
+			1.0f / coors.z,
+			fRotation,
+			particle->m_nAlpha);
+}
+
+static void
+RenderParticleVerticalTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+{
+	float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
+
+	CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+			particle->m_fSize * w,
+			(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h,
+			particle->m_Color.red,
+			particle->m_Color.green,
+			particle->m_Color.blue,
+			particle->m_nColorIntensity,
+			1.0f / coors.z,
+			particle->m_nAlpha);
+}
+
+static void
+RenderParticle(int32 i, CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+{
+	if ( particle->m_nRotation != 0 )
+	{					
+		CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
+				particle->m_fSize * w, particle->m_fSize * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				float(particle->m_nRotation), // DEGTORAD((float)particle->m_nRotation) ps2
+				particle->m_nAlpha);
+	}
+	else if ( psystem->Flags & SCREEN_TRAIL )
+	{
+		RenderParticleScreenTrail(particle, psystem, coors, w, h);
+	}
+	else if ( psystem->Flags & SPEED_TRAIL )
+	{
+		RenderParticleSpeedTrail(particle, psystem, coors, w, h);
+	}
+	else if ( psystem->Flags & VERT_TRAIL )
+	{
+		RenderParticleVerticalTrail(particle, psystem, coors, w, h);
+	}
+	else if ( i == PARTICLE_RAINDROP_SMALL )
+	{
+		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+				particle->m_fSize * w * 0.05f,
+				particle->m_fSize * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				particle->m_nAlpha);
+	}
+	else if ( i == PARTICLE_BOAT_WAKE )
+	{
+		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+				particle->m_fSize * w,
+				psystem->m_fDefaultInitialRadius * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				particle->m_nAlpha);
+	}
+	else
+	{							
+		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+				particle->m_fSize * w,
+				particle->m_fSize * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				particle->m_nAlpha);
+	}
+}
+
+static void
+RenderParticle2D(CParticle *particle)
+{
+	if ( particle->m_nRotation != 0 )
+	{
+		 CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension(
+				particle->m_vecPosition.x,
+				particle->m_vecPosition.y,
+				particle->m_fSize * 63.0f,
+				particle->m_fSize * 63.0f,
+				particle->m_Color,
+				particle->m_nColorIntensity,
+				(float)particle->m_nRotation, //DEGTORAD((float)particle->m_nRotation) ps2
+				particle->m_nAlpha);
+	}
+	else
+	{
+		CSprite::RenderBufferedOneXLUSprite2D(
+				particle->m_vecPosition.x,
+				particle->m_vecPosition.y,
+				particle->m_fSize * 63.0f,
+				particle->m_fSize * 63.0f,
+				particle->m_Color,
+				particle->m_nColorIntensity,
+				particle->m_nAlpha);
+	}
+}
+
+static void
+SetParticleBlendState(tParticleSystemData *psystem)
+{
+	if ( psystem->Flags & DRAW_OPAQUE )
+	{
+		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+	}
+	else
+	{
+		if ( psystem->Flags & DRAW_DARK )
+			RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+		else
+			RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+
+		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
 	}
 }
 
@@ -1507,14 +1823,7 @@ void CParticle::Render()
 #ifdef PC_PARTICLE
 		tParticleType type = psystem->m_Type;
 
-		if ( type == PARTICLE_ENGINE_SMOKE
-			|| type == PARTICLE_ENGINE_SMOKE2
-			|| type == PARTICLE_ENGINE_STEAM
-			|| type == PARTICLE_CARFLAME_SMOKE
-			|| type == PARTICLE_RUBBER_SMOKE
-			|| type == PARTICLE_BURNINGRUBBER_SMOKE
-			|| type == PARTICLE_EXHAUST_FUMES
-			|| type == PARTICLE_CARCOLLISION_DUST )
+		if ( IsSmokeOrDustParticle(type) )
 		{
 			particleBanned = true;
 		}
@@ -1527,20 +1836,7 @@ void CParticle::Render()
 			{
 				CSprite::FlushSpriteBuffer();
 				
-				if ( psystem->Flags & DRAW_OPAQUE )
-				{
-					RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-					RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-				}
-				else
-				{
-					if ( psystem->Flags & DRAW_DARK )
-						RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-					else
-						RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-	
-					RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-				}
+				SetParticleBlendState(psystem);
 
 				flags = psystem->Flags;
 			}
@@ -1578,29 +1874,7 @@ void CParticle::Render()
 			
 			if ( canDraw && psystem->Flags & DRAWTOP2D )
 			{
-				if ( particle->m_nRotation != 0 )
-				{
-					 CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension(
-							particle->m_vecPosition.x,
-							particle->m_vecPosition.y,
-							particle->m_fSize * 63.0f,
-							particle->m_fSize * 63.0f,
-							particle->m_Color,
-							particle->m_nColorIntensity,
-							(float)particle->m_nRotation, //DEGTORAD((float)particle->m_nRotation) ps2
-							particle->m_nAlpha);
-				}
-				else
-				{
-					CSprite::RenderBufferedOneXLUSprite2D(
-							particle->m_vecPosition.x,
-							particle->m_vecPosition.y,
-							particle->m_fSize * 63.0f,
-							particle->m_fSize * 63.0f,
-							particle->m_Color,
-							particle->m_nColorIntensity,
-							particle->m_nAlpha);
-				}
+				RenderParticle2D(particle);
 				
 				canDraw = false;
 			}
@@ -1618,170 +1892,7 @@ void CParticle::Render()
 											&& SCREEN_HEIGHT * fParticleScaleLimit >= h )
 #endif
 					{
-						if ( particle->m_nRotation != 0 )
-						{					
-							CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-									particle->m_fSize * w, particle->m_fSize * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									float(particle->m_nRotation), // DEGTORAD((float)particle->m_nRotation) ps2
-									particle->m_nAlpha);
-						}
-						else if ( psystem->Flags & SCREEN_TRAIL )
-						{
-							float fRotation;
-							float fTrailLength;
-							
-							if ( particle->m_vecScreenPosition.x == 0.0f )
-							{
-								fTrailLength = 0.0f;
-								fRotation = 0.0f;
-							}
-							else
-							{
-								CVector2D vecDist
-								(
-									coors.x - particle->m_vecScreenPosition.x,
-									coors.y - particle->m_vecScreenPosition.y
-								);
-
-								float fDist = vecDist.Magnitude();
-
-								fTrailLength = fDist;
-								
-								float fRot = Asin(vecDist.x / fDist);
-
-								fRotation = fRot;
-
-								if ( vecDist.y < 0.0f )
-									fRotation = -1.0f * fRot + DEGTORAD(180.0f);
-								
-								fRotation = RADTODEG(fRotation);
-	
-								if ( fRotation < 0.0f )
-									fRotation += 360.0f;
-								
-								float fSpeed = particle->m_vecVelocity.Magnitude();
-								
-								float fNewTrailLength = fSpeed * CTimer::GetTimeStep() * w * 2.0f;
-								
-								if ( fDist > fNewTrailLength )
-									fTrailLength = fNewTrailLength;
-							}
-							
-							CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									fRotation,
-									particle->m_nAlpha);
-			
-							particle->m_vecScreenPosition = coors;
-						}
-						else if ( psystem->Flags & SPEED_TRAIL )
-						{
-							CVector vecPrevPos = particle->m_vecPosition - particle->m_vecVelocity;
-							float fRotation;
-							float fTrailLength;
-							
-							if ( CSprite::CalcScreenCoors(vecPrevPos, &particle->m_vecScreenPosition, &fTrailLength, &fRotation, true) )
-							{
-								CVector2D vecDist
-								(
-									coors.x - particle->m_vecScreenPosition.x,
-									coors.y - particle->m_vecScreenPosition.y
-								);
-								
-								float fDist = vecDist.Magnitude();
-								
-								fTrailLength = fDist;
-								
-								float fRot = Asin(vecDist.x / fDist);
-								
-								fRotation = fRot;
-								
-								if ( vecDist.y < 0.0f )
-									fRotation = -1.0f * fRot + DEGTORAD(180.0f);
-								
-								fRotation = RADTODEG(fRotation);
-								
-								if ( fRotation < 0.0f )
-									fRotation += 360.0f;
-							}
-							else
-							{
-								fRotation = 0.0f;
-								fTrailLength = 0.0f;
-							}
-							
-							CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									fRotation,
-									particle->m_nAlpha);
-						}
-						else if ( psystem->Flags & VERT_TRAIL )
-						{
-							float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
-
-							CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									particle->m_nAlpha);
-						}
-						else if ( i == PARTICLE_RAINDROP_SMALL )
-						{
-							CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-									particle->m_fSize * w * 0.05f,
-									particle->m_fSize * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									particle->m_nAlpha);
-						}
-						else if ( i == PARTICLE_BOAT_WAKE )
-						{
-							CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									psystem->m_fDefaultInitialRadius * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									particle->m_nAlpha);
-						}
-						else
-						{							
-							CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									particle->m_fSize * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									particle->m_nAlpha);
-						}
+						RenderParticle(i, particle, psystem, coors, w, h);
 					}
 				}
 			}

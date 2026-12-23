@@ -8,6 +8,12 @@
 
 float CSurfaceTable::ms_aAdhesiveLimitTable[NUMADHESIVEGROUPS][NUMADHESIVEGROUPS];
 
+static bool
+IsFieldSeparator(char c)
+{
+	return c == ' ' || c == '\t' || c == ',';
+}
+
 void
 CSurfaceTable::Initialise(Const char *filename)
 {
@@ -37,7 +43,7 @@ CSurfaceTable::Initialise(Const char *filename)
 
 		for(fieldno = 0; fieldno <= lineno; fieldno++){
 			// skip white space
-			while(*line == ' ' || *line == '\t' || *line == ',')
+			while(IsFieldSeparator(*line))
 				line++;
 			adhesiveLimit = 0.0f;
 			if(*line != '-')

@@ -85,28 +85,26 @@ CModelInfo::Initialise(void)
 	m->m_lodDistances[0] = 80.0f;
 }
 
+template<typename T, int32 size>
+static void
+ShutDownStore(CStore<T, size> &store)
+{
+	for(int i = 0; i < store.allocPtr; i++)
+		store.store[i].Shutdown();
+}
+
 void
 CModelInfo::ShutDown(void)
 {
-	int i;
-	for(i = 0; i < ms_simpleModelStore.allocPtr; i++)
-		ms_simpleModelStore.store[i].Shutdown();
-	for(i = 0; i < ms_mloInstanceStore.allocPtr; i++)
-		ms_mloInstanceStore.store[i].Shutdown();
-	for(i = 0; i < ms_timeModelStore.allocPtr; i++)
-		ms_timeModelStore.store[i].Shutdown();
-	for(i = 0; i < ms_clumpModelStore.allocPtr; i++)
-		ms_clumpModelStore.store[i].Shutdown();
-	for(i = 0; i < ms_vehicleModelStore.allocPtr; i++)
-		ms_vehicleModelStore.store[i].Shutdown();
-	for(i = 0; i < ms_pedModelStore.allocPtr; i++)
-		ms_pedModelStore.store[i].Shutdown();
-	for(i = 0; i < ms_xtraCompsModelStore.allocPtr; i++)
-		ms_xtraCompsModelStore.store[i].Shutdown();
-	for(i = 0; i < ms_mloInstanceStore.allocPtr; i++)
-		ms_mloInstanceStore.store[i].Shutdown();
-	for(i = 0; i < ms_2dEffectStore.allocPtr; i++)
-		ms_2dEffectStore.store[i].Shutdown();
+	ShutDownStore(ms_simpleModelStore);
+	ShutDownStore(ms_mloInstanceStore);
+	ShutDownStore(ms_timeModelStore);
+	ShutDownStore(ms_clumpModelStore);
+	ShutDownStore(ms_vehicleModelStore);
+	ShutDownStore(ms_pedModelStore);
+	ShutDownStore(ms_xtraCompsModelStore);
+	ShutDownStore(ms_mloInstanceStore);
+	ShutDownStore(ms_2dEffectStore);
 
 	ms_2dEffectStore.Clear();
 	ms_simpleModelStore.Clear();
@@ -215,6 +213,12 @@ CModelInfo::IsBikeModel(int32 id)
 		((CVehicleModelInfo*)GetModelInfo(id))->m_vehicleType == VEHICLE_TYPE_BIKE;
 }
 
+static bool
+BelongsToOtherLevel(CColModel *colmodel, eLevelName level)
+{
+	return colmodel && colmodel->level != LEVEL_GENERIC && colmodel->level != level;
+}
+
 void
 CModelInfo::RemoveColModelsFromOtherLevels(eLevelName level)
 {
@@ -228,7 +232,7 @@ CModelInfo::RemoveColModelsFromOtherLevels(eLevelName level)
 			mi = GetModelInfo(i);
 			if (mi) {
 				colmodel = mi->GetColModel();
-				if (colmodel && colmodel->level != LEVEL_GENERIC && colmodel->level != level)
+				if (BelongsToOtherLevel(colmodel, level))
 					colmodel->RemoveCollisionVolumes();
 			}
 		}

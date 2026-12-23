@@ -19,34 +19,65 @@ CAccidentManager::GetNextFreeAccident()
 	return nil;
 }
 
+static bool
+CanMedicsRevive(CPed *ped)
+{
+	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR &&
+	       !ped->bRenderScorched && !ped->bBodyPartJustCameOff &&
+	       ped->bAllowMedicsToReviveMe && !ped->bIsInWater;
+}
+
+static bool
+HasGroundBelow(CPed *ped)
+{
+	CVector point = ped->GetPosition();
+	point.z -= 2.0f;
+
+	CColPoint colPoint;
+	CEntity *pEntity; 
+
+	return CWorld::ProcessVerticalLine(point, -100.0f, colPoint, pEntity, true, false, false, false, false, false, nil);
+}
+
+static void
+SetUpAccident(CAccident *accident, CPed *ped)
+{
+	accident->m_pVictim = ped;
+	ped->RegisterReference((CEntity**)&accident->m_pVictim);
+	accident->m_nMedicsPerformingCPR = 0;
+	accident->m_nMedicsAttending = 0;
+	ped->m_lastAccident = accident;
+}
+
+static bool
+IsKnownVictim(CAccident *accidents, CPed *ped)
+{
+	for (int i = 0; i < NUM_ACCIDENTS; i++) {
+		if (accidents[i].m_pVictim != nil && accidents[i].m_pVictim == ped)
+			return true;
+	}
+	return false;
+}
+
 void
 CAccidentManager::ReportAccident(CPed *ped)
 {
-	if (!ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR && !ped->bRenderScorched && !ped->bBodyPartJustCameOff && ped->bAllowMedicsToReviveMe && !ped->bIsInWater) {
-		for (int i = 0; i < NUM_ACCIDENTS; i++) {
-			if (m_aAccidents[i].m_pVictim != nil && m_aAccidents[i].m_pVictim == ped)
-				return;
-		}
+	if (!CanMedicsRevive(ped))
+		return;
 
-		if (ped->m_pCurrentPhysSurface == nil) {
-			CVector point = ped->GetPosition();
-			point.z -= 2.0f;
+	if (IsKnownVictim(m_aAccidents, ped))
+		return;
 
-			CColPoint colPoint;
-			CEntity *pEntity; 
+	if (ped->m_pCurrentPhysSurface != nil)
+		return;
 
-			if (!CWorld::ProcessVerticalLine(point, -100.0f, colPoint, pEntity, true, false, false, false, false, false, nil)) {
-				CAccident *accident = GetNextFreeAccident();
-				if (accident != nil) {
-					accident->m_pVictim = ped;
-					ped->RegisterReference((CEntity**)&accident->m_pVictim);
-					accident->m_nMedicsPerformingCPR = 0;
-					accident->m_nMedicsAttending = 0;
-					ped->m_lastAccident = accident;
-					WorkToDoForMedics();
-				}
-			}
-		}
+	if (HasGroundBelow(ped))
+		return;
+
+	CAccident *accident = GetNextFreeAccident();
+	if (accident != nil) {
+		SetUpAccident(accident, ped);
+		WorkToDoForMedics();
 	}
 }
 
@@ -67,6 +98,24 @@ CAccidentManager::Update()
 	}
 }
 
+static bool
+CanHelpVictim(CPed *pVictim)
+{
+	if (!pVictim)
+		return false;
+	if (pVictim->CharCreatedBy == MISSION_CHAR)
+		return false;
+	if (pVictim->m_fHealth != 0.0f)
+		return false;
+	return true;
+}
+
+static bool
+IsCloserVictim(CPed *pVictim, const CVector &vecPos, float distance, float minDistance)
+{
+	return distance / 2 > pVictim->GetPosition().z - vecPos.z && distance < minDistance;
+}
+
 CAccident*
 CAccidentManager::FindNearestAccident(CVector vecPos, float *pDistance)
 {
@@ -75,16 +124,12 @@ CAccidentManager::FindNearestAccident(CVector vecPos, float *pDistance)
 		float minDistance = 999999;
 		for (int j = 0; j < NUM_ACCIDENTS; j++){
 			CPed* pVictim = m_aAccidents[j].m_pVictim;
-			if (!pVictim)
-				continue;
-			if (pVictim->CharCreatedBy == MISSION_CHAR)
-				continue;
-			if (pVictim->m_fHealth != 0.0f)
+			if (!CanHelpVictim(pVictim))
 				continue;
 			if (m_aAccidents[j].m_nMedicsPerformingCPR != i)
 				continue;
 			float distance = (pVictim->GetPosition() - vecPos).Magnitude2D();
-			if (distance / 2 > pVictim->GetPosition().z - vecPos.z && distance < minDistance){
+			if (IsCloserVictim(pVictim, vecPos, distance, minDistance)){
 				minDistance = distance;
 				accidentId = j;
 			}

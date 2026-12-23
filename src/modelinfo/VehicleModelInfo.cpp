@@ -442,14 +442,34 @@ GetOkAndDamagedAtomicCB(RwObject *object, void *data)
 	return object;
 }
 
+static void
+CollapseComponentFrames(RwFrame *frame)
+{
+	RpAtomic *okdam[2] = { nil, nil };
+	RwFrameForAllChildren(frame, CVehicleModelInfo::CollapseFramesCB, frame);
+	RwFrameUpdateObjects(frame);
+	RwFrameForAllObjects(frame, GetOkAndDamagedAtomicCB, okdam);
+	if(okdam[0] && okdam[1])
+		RpAtomicSetRenderCallBack(okdam[1], RpAtomicGetRenderCallBack(okdam[0]));
+}
+
+static void
+FindPositionInVehicle(RwFrame *frame, RwV3d *rwvec)
+{
+	RwFrame *f;
+
+	f = frame;
+	*rwvec = *RwMatrixGetPos(RwFrameGetMatrix(f));
+	for(f = RwFrameGetParent(f); f; f = RwFrameGetParent(f))
+		RwV3dTransformPoints(rwvec, rwvec, 1, RwFrameGetMatrix(f));
+}
+
 void
 CVehicleModelInfo::PreprocessHierarchy(void)
 {
 	int32 i;
 	RwObjectNameIdAssocation *desc;
-	RwFrame *f;
 	RpAtomic *atomic;
-	RwV3d *rwvec;
 
 	desc = ms_vehicleDescs[m_vehicleType];
 	m_numDoors = 0;
@@ -471,11 +491,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 			m_numDoors++;
 
 		if(desc[i].flags & VEHICLE_FLAG_POS){
-			f = assoc.frame;
-			rwvec = &m_positions[desc[i].hierId];
-			*rwvec = *RwMatrixGetPos(RwFrameGetMatrix(f));
-			for(f = RwFrameGetParent(f); f; f = RwFrameGetParent(f))
-				RwV3dTransformPoints(rwvec, rwvec, 1, RwFrameGetMatrix(f));
+			FindPositionInVehicle(assoc.frame, &m_positions[desc[i].hierId]);
 			RwFrameDestroy(assoc.frame);
 		}else{
 			atomic = (RpAtomic*)GetFirstObject(assoc.frame);
@@ -502,12 +518,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 			m_numDoors++;
 
 		if(desc[i].flags & VEHICLE_FLAG_COLLAPSE){
-			RpAtomic *okdam[2] = { nil, nil };
-			RwFrameForAllChildren(assoc.frame, CollapseFramesCB, assoc.frame);
-			RwFrameUpdateObjects(assoc.frame);
-			RwFrameForAllObjects(assoc.frame, GetOkAndDamagedAtomicCB, okdam);
-			if(okdam[0] && okdam[1])
-				RpAtomicSetRenderCallBack(okdam[1], RpAtomicGetRenderCallBack(okdam[0]));
+			CollapseComponentFrames(assoc.frame);
 		}
 
 		SetVehicleComponentFlags(assoc.frame, desc[i].flags);
@@ -532,6 +543,12 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 	}
 }
 
+static bool
+IsRearComponent(uint32 flags, tHandlingData *handling)
+{
+	return flags & VEHICLE_FLAG_REAR && (handling->Flags & HANDLING_IS_VAN || (flags & (VEHICLE_FLAG_LEFT|VEHICLE_FLAG_RIGHT)) == 0);
+}
+
 void
 CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *frame, uint32 flags)
 {
@@ -552,7 +569,7 @@ CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *frame, uint32 flags)
 
 	if(flags & VEHICLE_FLAG_FRONT)
 		SETFLAGS(ATOMIC_FLAG_FRONT);
-	else if(flags & VEHICLE_FLAG_REAR && (handling->Flags & HANDLING_IS_VAN || (flags & (VEHICLE_FLAG_LEFT|VEHICLE_FLAG_RIGHT)) == 0))
+	else if(IsRearComponent(flags, handling))
 		SETFLAGS(ATOMIC_FLAG_REAR);
 	else if(flags & VEHICLE_FLAG_LEFT)
 		SETFLAGS(ATOMIC_FLAG_LEFT);
@@ -611,6 +628,19 @@ ChooseComponent(int32 rule, int32 comps)
 	return -1;
 }
 
+static void
+MarkComponentsUsedByRule(uint32 comprules, int32 *unused)
+{
+	int32 i, n;
+
+	if(COMPRULE_RULE(comprules) && IsValidCompRule(COMPRULE_RULE(comprules)))
+		for(i = 0; i < 3; i++){
+			n = COMPRULE_COMPN(comprules, i);
+			if(n != 0xF)
+				unused[n] = 0xF;
+		}
+}
+
 int32
 GetListOfComponentsNotUsedByRules(uint32 comprules, int32 numComps, int32 *comps)
 {
@@ -618,20 +648,10 @@ GetListOfComponentsNotUsedByRules(uint32 comprules, int32 numComps, int32 *comps
 	int32 unused[6] = { 0, 1, 2, 3, 4, 5 };
 
 	// first comprule
-	if(COMPRULE_RULE(comprules) && IsValidCompRule(COMPRULE_RULE(comprules)))
-		for(i = 0; i < 3; i++){
-			n = COMPRULE_COMPN(comprules, i);
-			if(n != 0xF)
-				unused[n] = 0xF;
-		}
+	MarkComponentsUsedByRule(comprules, unused);
 	// second comprule
 	comprules >>= 16;
-	if(COMPRULE_RULE(comprules) && IsValidCompRule(COMPRULE_RULE(comprules)))
-		for(i = 0; i < 3; i++){
-			n = COMPRULE_COMPN(comprules, i);
-			if(n != 0xF)
-				unused[n] = 0xF;
-		}
+	MarkComponentsUsedByRule(comprules, unused);
 
 	n = 0;
 	for(i = 0; i < numComps; i++)
@@ -751,40 +771,40 @@ CVehicleModelInfo::FindEditableMaterialList(void)
 	m_currentColour2 = -1;
 }
 
+static void
+SetMaterialColours(RpMaterial **materials, const RwRGBA &col, RwTexture *coltex)
+{
+	RwRGBA *colp;
+	RpMaterial **matp;
+
+	for(matp = materials; *matp; matp++){
+		if(RpMaterialGetTexture(*matp) && RwTextureGetName(RpMaterialGetTexture(*matp))[0] != '@'){
+			colp = (RwRGBA*)RpMaterialGetColor(*matp);	// get rid of const
+			colp->red = col.red;
+			colp->green = col.green;
+			colp->blue = col.blue;
+		}else
+			RpMaterialSetTexture(*matp, coltex);
+	}
+}
+
 void
 CVehicleModelInfo::SetVehicleColour(uint8 c1, uint8 c2)
 {
-	RwRGBA col, *colp;
+	RwRGBA col;
 	RwTexture *coltex;
-	RpMaterial **matp;
 
 	if(c1 != m_currentColour1){
 		col = ms_vehicleColourTable[c1];
 		coltex = ms_colourTextureTable[c1];
-		for(matp = m_materials1; *matp; matp++){
-			if(RpMaterialGetTexture(*matp) && RwTextureGetName(RpMaterialGetTexture(*matp))[0] != '@'){
-				colp = (RwRGBA*)RpMaterialGetColor(*matp);	// get rid of const
-				colp->red = col.red;
-				colp->green = col.green;
-				colp->blue = col.blue;
-			}else
-				RpMaterialSetTexture(*matp, coltex);
-		}
+		SetMaterialColours(m_materials1, col, coltex);
 		m_currentColour1 = c1;
 	}
 
 	if(c2 != m_currentColour2){
 		col = ms_vehicleColourTable[c2];
 		coltex = ms_colourTextureTable[c2];
-		for(matp = m_materials2; *matp; matp++){
-			if(RpMaterialGetTexture(*matp) && RwTextureGetName(RpMaterialGetTexture(*matp))[0] != '@'){
-				colp = (RwRGBA*)RpMaterialGetColor(*matp);	// get rid of const
-				colp->red = col.red;
-				colp->green = col.green;
-				colp->blue = col.blue;
-			}else
-				RpMaterialSetTexture(*matp, coltex);
-		}
+		SetMaterialColours(m_materials2, col, coltex);
 		m_currentColour2 = c2;
 	}
 }
@@ -869,6 +889,52 @@ CreateCarColourTexture(uint8 r, uint8 g, uint8 b)
 	return tex;
 }
 
+static void
+LoadColoursOfCar(const char *line, int start)
+{
+	int i;
+	char name[64];
+	int colors[16];
+	int n;
+
+	n = sscanf(&line[start],	// BUG: games doesn't add start
+		"%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
+		name,
+		&colors[0], &colors[1],
+		&colors[2], &colors[3],
+		&colors[4], &colors[5],
+		&colors[6], &colors[7],
+		&colors[8], &colors[9],
+		&colors[10], &colors[11],
+		&colors[12], &colors[13],
+		&colors[14], &colors[15]);
+	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(name, nil);
+	assert(mi);
+	mi->m_numColours = (n-1)/2;
+	for(i = 0; i < mi->m_numColours; i++){
+		mi->m_colours1[i] = colors[i*2 + 0];
+		mi->m_colours2[i] = colors[i*2 + 1];
+	}
+}
+
+static bool
+IsColoursHeader(const char *line, int start)
+{
+	return line[start] == 'c' && line[start + 1] == 'o' && line[start + 2] == 'l';
+}
+
+static bool
+IsCarsHeader(const char *line, int start)
+{
+	return line[start] == 'c' && line[start + 1] == 'a' && line[start + 2] == 'r';
+}
+
+static bool
+IsSectionEnd(const char *line, int start)
+{
+	return line[start] == 'e' && line[start + 1] == 'n' && line[start + 2] == 'd';
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -883,9 +949,6 @@ CVehicleModelInfo::LoadVehicleColours(void)
 		CARS
 	};
 	int r, g, b;
-	char name[64];
-	int colors[16];
-	int n;
 
 	CFileMgr::ChangeDir("\\DATA\\");
 	fd = CFileMgr::OpenFile("CARCOLS.DAT", "r");
@@ -915,11 +978,11 @@ CVehicleModelInfo::LoadVehicleColours(void)
 			continue;
 
 		if(section == NONE){
-			if(line[start] == 'c' && line[start + 1] == 'o' && line[start + 2] == 'l')
+			if(IsColoursHeader(line, start))
 				section = COLOURS;
-			else if(line[start] == 'c' && line[start + 1] == 'a' && line[start + 2] == 'r')
+			else if(IsCarsHeader(line, start))
 				section = CARS;
-		}else if(line[start] == 'e' && line[start + 1] == 'n' && line[start + 2] == 'd'){
+		}else if(IsSectionEnd(line, start)){
 			section = NONE;
 		}else if(section == COLOURS){
 			sscanf(&line[start],	// BUG: games doesn't add start
@@ -931,24 +994,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 			ms_colourTextureTable[numCols] = CreateCarColourTexture(r, g, b);
 			numCols++;
 		}else if(section == CARS){
-			n = sscanf(&line[start],	// BUG: games doesn't add start
-				"%s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d",
-				name,
-				&colors[0], &colors[1],
-				&colors[2], &colors[3],
-				&colors[4], &colors[5],
-				&colors[6], &colors[7],
-				&colors[8], &colors[9],
-				&colors[10], &colors[11],
-				&colors[12], &colors[13],
-				&colors[14], &colors[15]);
-			CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(name, nil);
-			assert(mi);
-			mi->m_numColours = (n-1)/2;
-			for(i = 0; i < mi->m_numColours; i++){
-				mi->m_colours1[i] = colors[i*2 + 0];
-				mi->m_colours2[i] = colors[i*2 + 1];
-			}
+			LoadColoursOfCar(line, start);
 		}
 	}
 
