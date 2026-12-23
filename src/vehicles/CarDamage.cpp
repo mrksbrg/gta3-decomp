@@ -218,6 +218,17 @@ ReactToHitByPlayer(CAutomobile *car, float impulse)
 	}
 }
 
+static void
+LoseHealthInCollision(CAutomobile *car, float impulse, float damageMultiplier)
+{
+	float damage = (impulse-25.0f)*car->pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
+
+	if(IsSecuricarHitByPlayer(car))
+		damage *= 7.0f;
+
+	ReduceHealthByCollision(car, damage);
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -387,12 +398,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			}
 		}
 
-		float damage = (impulse-25.0f)*pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
-
-		if(IsSecuricarHitByPlayer(this))
-			damage *= 7.0f;
-
-		ReduceHealthByCollision(this, damage);
+		LoseHealthInCollision(this, impulse, damageMultiplier);
 
 		// play sound if a light broke
 		PlaySoundIfLightBroke(this, oldLightStatus);
