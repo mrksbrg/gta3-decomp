@@ -87,15 +87,17 @@ IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, fl
 		position.y < y_inf || position.y > y_sup;
 }
 
+static bool
+IsSkippedWhenWeaving(CEntity* pEntity, CPhysical* pTarget)
+{
+	return pEntity->m_scanCode == CWorld::GetCurrentScanCode() || !pEntity->bUsesCollision || pEntity == pTarget;
+}
+
 void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
-		if (pTestVehicle->m_scanCode == CWorld::GetCurrentScanCode())
-			continue;
-		if (!pTestVehicle->bUsesCollision)
-			continue;
-		if (pTestVehicle == pTarget)
+		if (IsSkippedWhenWeaving(pTestVehicle, pTarget))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
 		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), x_inf, y_inf, x_sup, y_sup))
