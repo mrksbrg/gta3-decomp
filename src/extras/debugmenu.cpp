@@ -938,6 +938,23 @@ FindMouseOverEntry(void)
 	}
 }
 
+static void
+FindMouseOverScrollArrow(void)
+{
+	if(mouseOverMenu->isScrollingUp && isMouseInRect(mouseOverMenu->scrollUpR)){
+		mouseOverEntry = &scrollUpEntry;
+		mouseOverEntry->r = mouseOverMenu->scrollUpR;
+		mouseOverEntry->menu = mouseOverMenu;
+		mouseOverEntry->type = MENUSCROLL;
+	}
+	if(mouseOverMenu->isScrollingDown && isMouseInRect(mouseOverMenu->scrollDownR)){
+		mouseOverEntry = &scrollDownEntry;
+		mouseOverEntry->r = mouseOverMenu->scrollDownR;
+		mouseOverEntry->menu = mouseOverMenu;
+		mouseOverEntry->type = MENUSCROLL;
+	}
+}
+
 void
 processInput(void)
 {
@@ -986,18 +1003,7 @@ processInput(void)
 	FindMouseOverMenu();
 	if(mouseOverMenu){
 		FindMouseOverEntry();
-		if(mouseOverMenu->isScrollingUp && isMouseInRect(mouseOverMenu->scrollUpR)){
-			mouseOverEntry = &scrollUpEntry;
-			mouseOverEntry->r = mouseOverMenu->scrollUpR;
-			mouseOverEntry->menu = mouseOverMenu;
-			mouseOverEntry->type = MENUSCROLL;
-		}
-		if(mouseOverMenu->isScrollingDown && isMouseInRect(mouseOverMenu->scrollDownR)){
-			mouseOverEntry = &scrollDownEntry;
-			mouseOverEntry->r = mouseOverMenu->scrollDownR;
-			mouseOverEntry->menu = mouseOverMenu;
-			mouseOverEntry->type = MENUSCROLL;
-		}
+		FindMouseOverScrollArrow();
 	}
 
 	if(pgupjustdown)
