@@ -540,6 +540,12 @@ SetMarkerSizeAndAlpha(C3dMarker *pMarker, uint16 type, float dist, float size, u
 	}
 }
 
+static bool
+IsReplaceableArrow(const C3dMarker &marker, float dist, const C3dMarker *pMarker)
+{
+	return dist < marker.m_fCameraRange && marker.m_nType == MARKERTYPE_ARROW && (pMarker == nil || marker.m_fCameraRange > pMarker->m_fCameraRange);
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
@@ -568,7 +574,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 
 	if (pMarker == nil && type == MARKERTYPE_ARROW) {
 		for (int i = 0; i < NUM3DMARKERS; i++) {
-			if (dist < m_aMarkerArray[i].m_fCameraRange && m_aMarkerArray[i].m_nType == MARKERTYPE_ARROW && (pMarker == nil || m_aMarkerArray[i].m_fCameraRange > pMarker->m_fCameraRange)) {
+			if (IsReplaceableArrow(m_aMarkerArray[i], dist, pMarker)) {
 				pMarker = &m_aMarkerArray[i];
 				break;
 			}
