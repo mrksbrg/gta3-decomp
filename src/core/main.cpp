@@ -1132,6 +1132,16 @@ IsRateToggled()
 		&& CPad::GetPad(1)->GetRightShoulder2JustDown();
 }
 
+static void
+ResetFrameCounter()
+{
+	if ( FrameSamples > 30 )
+	{
+		FramesPerSecondCounter = 0.0f;
+		FrameSamples = 0;
+	}
+}
+
 void
 DisplayGameDebugText()
 {
@@ -1229,11 +1239,7 @@ DisplayGameDebugText()
 	FramesPerSecond = FramesPerSecondCounter / FrameSamples;
 #endif
 	
-	if ( FrameSamples > 30 )
-	{
-		FramesPerSecondCounter = 0.0f;
-		FrameSamples = 0;
-	}
+	ResetFrameCounter();
   
 	if ( IsPositionToggled() )
 	{
