@@ -785,46 +785,51 @@ cAudioManager::ProcessCrane()
 	float distSquared;
 	bool8 distCalculated = FALSE;
 
-	if (crane) {
-		if (crane->m_nCraneStatus == CCrane::ACTIVATED) {
-			if (crane->m_nCraneState != CCrane::IDLE) {
-				m_sQueueSample.m_vecPos = crane->m_pCraneEntity->GetPosition();
-				distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-				if (distSquared < SQR(CRANE_MAX_DIST)) {
-					CalculateDistance(distCalculated, distSquared);
-					m_sQueueSample.m_nVolume = ComputeVolume(CRANE_VOLUME, CRANE_MAX_DIST, m_sQueueSample.m_fDistance);
-					if (m_sQueueSample.m_nVolume > 0) {
-						m_sQueueSample.m_nCounter = 0;
-						m_sQueueSample.m_nSampleIndex = SFX_CRANE_MAGNET;
-						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-						m_sQueueSample.m_bIs2D = FALSE;
-						m_sQueueSample.m_nPriority = 2;
-						m_sQueueSample.m_nFrequency = 6000;
-						m_sQueueSample.m_nLoopCount = 0;
-						SET_EMITTING_VOLUME(CRANE_VOLUME);
-						SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-						m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-						m_sQueueSample.m_MaxDistance = CRANE_MAX_DIST;
-						m_sQueueSample.m_bStatic = FALSE;
-						m_sQueueSample.m_nFramesToPlay = 3;
-						m_sQueueSample.m_bReverb = TRUE;
-						SET_SOUND_REFLECTION(FALSE);
-						AddSampleToRequestedQueue();
-					}
-					if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents > 0) {
-						m_sQueueSample.m_nCounter = 1;
-						m_sQueueSample.m_nSampleIndex = SFX_COL_CAR_2;
-						m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_COL_CAR_2);
-						m_sQueueSample.m_nLoopCount = 1;
-						m_sQueueSample.m_bStatic = TRUE;
-						m_sQueueSample.m_bReverb = TRUE;
-						SET_SOUND_REFLECTION(TRUE);
-						AddSampleToRequestedQueue();
-					}
-				}
-			}
-		}
+	if (!crane)
+		return;
+
+	if (crane->m_nCraneStatus != CCrane::ACTIVATED)
+		return;
+
+	if (crane->m_nCraneState == CCrane::IDLE)
+		return;
+
+	m_sQueueSample.m_vecPos = crane->m_pCraneEntity->GetPosition();
+	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	if (!(distSquared < SQR(CRANE_MAX_DIST)))
+		return;
+
+	CalculateDistance(distCalculated, distSquared);
+	m_sQueueSample.m_nVolume = ComputeVolume(CRANE_VOLUME, CRANE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nCounter = 0;
+		m_sQueueSample.m_nSampleIndex = SFX_CRANE_MAGNET;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 2;
+		m_sQueueSample.m_nFrequency = 6000;
+		m_sQueueSample.m_nLoopCount = 0;
+		SET_EMITTING_VOLUME(CRANE_VOLUME);
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+		m_sQueueSample.m_MaxDistance = CRANE_MAX_DIST;
+		m_sQueueSample.m_bStatic = FALSE;
+		m_sQueueSample.m_nFramesToPlay = 3;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
 	}
+	if (!(m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_AudioEvents > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = 1;
+	m_sQueueSample.m_nSampleIndex = SFX_COL_CAR_2;
+	m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(SFX_COL_CAR_2);
+	m_sQueueSample.m_nLoopCount = 1;
+	m_sQueueSample.m_bStatic = TRUE;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(TRUE);
+	AddSampleToRequestedQueue();
 }
 
 void
