@@ -43,4 +43,4 @@ lap1-041,src/core/Cam.cpp,function CCam::LookBehind,2026-12-23 16:38,454852034c,
 lap1-042,src/core/Wanted.cpp,function CWanted::WorkOutPolicePresence,2026-12-23 16:41,db315bef1a,5.77,1,2026-12-23 16:42,47371ffdbe,6.3,kept
 lap1-043,src/core/Wanted.cpp,function CWanted::AddCrimeToQ,2026-12-23 16:42,2ce3f8d0be,6.3,1,2026-12-23 16:42,50bd1ca438,6.46,kept
 lap1-044,src/core/Fire.cpp,function CFireManager::StartScriptFire,2026-12-23 16:42,3cfb77376f,5.41,2,2026-12-23 16:42,be843400b8,5.6,kept
-lap1-045,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 16:42,e845b607f5,5.6,,,,,open
+lap1-045,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 16:42,e845b607f5,5.6,3,2026-12-23 16:42,5eda4f3f9d,6.17,kept
