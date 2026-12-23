@@ -137,6 +137,15 @@ FindBetaOfCarOfPed(CPed *ped, float camBeta)
 		return camBeta;
 }
 
+static float
+FindAngleBetween(float targetBeta, float camBeta)
+{
+	float deltaBeta = targetBeta - camBeta;
+	while(deltaBeta >= PI) deltaBeta -= 2*PI;
+	while(deltaBeta < -PI) deltaBeta += 2*PI;
+	return Abs(deltaBeta);
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -333,10 +342,7 @@ CCamera::StartTransition(int16 newMode)
 #else
 		camBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
 #endif
-		deltaBeta = targetBeta - camBeta;
-		while(deltaBeta >= PI) deltaBeta -= 2*PI;
-		while(deltaBeta < -PI) deltaBeta += 2*PI;
-		deltaBeta = Abs(deltaBeta);
+		deltaBeta = FindAngleBetween(targetBeta, camBeta);
 #ifndef PS2_CAM_TRANSITION
 		switchFromFixed = Cams[ActiveCam].Mode == CCam::MODE_FIXED;
 		if(switchFromFixed){
