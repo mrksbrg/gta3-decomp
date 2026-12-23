@@ -3528,6 +3528,21 @@ CPed::SetBeingDraggedFromCar(CVehicle *veh, uint32 vehEnterType, bool quickJack)
 	veh->m_nGettingOutFlags |= GetCarDoorFlag(m_vehDoor);
 }
 
+static CAnimBlendAssociation*
+FindSitAnim(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT);
+	if (!animAssoc) {
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_LO);
+		if (!animAssoc) {
+			animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_P);
+			if (!animAssoc)
+				animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_P_LO);
+		}
+	}
+	return animAssoc;
+}
+
 void
 CPed::BeingDraggedFromCar(void)
 {
@@ -3538,15 +3553,7 @@ CPed::BeingDraggedFromCar(void)
 
 	if (!m_pVehicleAnim) {
 		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SIT);
-		if (!animAssoc) {
-			animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SIT_LO);
-			if (!animAssoc) {
-				animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SIT_P);
-				if (!animAssoc)
-					animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_SIT_P_LO);
-			}
-		}
+		animAssoc = FindSitAnim(this);
 		if (animAssoc)
 			animAssoc->blendDelta = -1000.0f;
 
