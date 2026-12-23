@@ -398,10 +398,16 @@ MoveDamagePosToBonnet(CAutomobile *car, CVector &damagePos)
 	}
 }
 
+static bool
+IsSeenFromInside(CAutomobile *car)
+{
+	return car == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson();
+}
+
 void
 CAutomobile::AddDamagedVehicleParticles(void)
 {
-	if(this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
+	if(IsSeenFromInside(this))
 		return;
 
 	uint8 engineStatus = Damage.GetEngineStatus();
