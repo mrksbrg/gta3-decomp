@@ -148,3 +148,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CVehicle::ProcessDelayedExplosion,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,cAudioManager::DestroyEntity,src/audio/AudioManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioManager.cpp: cAudioManager::AddReleasingSounds differs
 2026-12-23,,P,cAudioManager::AddReflectionsToRequestedQueue,src/audio/AudioManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,cMusicManager::GetRadioInCar,src/audio/MusicManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/MusicManager.cpp: cMusicManager::GetRadioInCar differs; cMusicManager::GetRadioInCar is gone
+2026-12-23,,D,cMusicManager::PlayPreloadedCutSceneMusic,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,

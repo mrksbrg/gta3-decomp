@@ -803,17 +803,23 @@ cMusicManager::PreloadCutSceneMusic(uint8 track)
 	}
 }
 
+static bool
+IsInCutsceneMode(cMusicManager *manager)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
+}
+
 void
 cMusicManager::PlayPreloadedCutSceneMusic(void)
 {
-	if (IsInitialised() && !m_bDisabled && m_nMusicMode == MUSICMODE_CUTSCENE)
+	if (IsInCutsceneMode(this))
 		SampleManager.StartPreloadedStreamedFile();
 }
 
 void
 cMusicManager::StopCutSceneMusic(void)
 {
-	if (IsInitialised() && !m_bDisabled && m_nMusicMode == MUSICMODE_CUTSCENE) {
+	if (IsInCutsceneMode(this)) {
 		SampleManager.StopStreamedFile();
 		m_nNextTrack = NO_TRACK;
 	}
