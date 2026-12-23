@@ -141,7 +141,7 @@ def one_round(tree, mutation_repo):
         return 0
     say("round: " + ", ".join(todo))
     prepare(tree)
-    combine = [sys.executable, os.path.join(HERE, "gate.py"), "combine"]
+    combine = [sys.executable, "-u", os.path.join(HERE, "gate.py"), "combine"]
     subprocess.run(combine + ["--texts-only"] + todo)  # compiles only, so nothing has to pause for it
     say("texts and compiled code checked after %.0fs" % (time.time() - start))
     night = [sys.executable, os.path.join(mutation_repo, "tools", "mutation", "night.py")]

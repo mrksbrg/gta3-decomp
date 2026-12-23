@@ -1,5 +1,9 @@
 # Results of the checks of lane lap1
 
+## Rounds, newest first
+
+- 2026-12-23 21:42 PASSED: campaign/lap1-02 at 5973128dadcac470ae789a3fcfb2957ae63d98b9, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
+
 **The mutation list of 2026-12-23 has changed:** `lap1` now begins with World.cpp, Streaming.cpp and
 Camera.cpp (new: 1,039 mutants, 664 on lines that runs execute). Fetch and merge
 `origin/campaign/win-01` first; the command is the same, `python tools/mutation/night.py lap1`, also
@@ -43,3 +47,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `040e338189a81e48ee4d80e85abd0fb9009cf646..d3db4ec59a69706f0a0ddbf68a83499038af63ff` | 50 of the 51 steps that rest on it | identical code (MSVC 19.44.35215) | passed |
 | `94b2c5f953d03e4c3da529f219536fb6869e2da6` | (Cam): simplify CCam::ClipIfPedInFrontOfPlayer | identical code | kept: identical with MSVC 19.44.35230, another loop layout with 19.44.35215; 11 runs execute it and pass |
 | `4c36a7cf299cc5aff36ee47fc1d209f883e1d357..19f859bb6d83d5a67f05eeef0aae2127407b7469` | 369 commits, 97679cda included | build and all 78 runs, merged with master at 4c36a7cf | passed |
+| `8a15da9542d6a07ea747ff4962ab9b18e97ab063..5973128dadcac470ae789a3fcfb2957ae63d98b9` | 323 commits | all 91 runs, merged with 7c40afd162 | passed |
