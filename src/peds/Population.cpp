@@ -915,6 +915,12 @@ IsCarOutsideZones(CVehicle *veh)
 	return veh && veh->m_nZoneLevel == LEVEL_GENERIC && veh->IsCar();
 }
 
+static bool
+IsPedOutsideZones(CPed *ped)
+{
+	return ped && ped->m_nZoneLevel == LEVEL_GENERIC && !ped->bInVehicle;
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -952,7 +958,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 
 			CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
-			if (ped && ped->m_nZoneLevel == LEVEL_GENERIC && !ped->bInVehicle) {
+			if (IsPedOutsideZones(ped)) {
 
 				CVector pedPos(ped->GetPosition());
 				CPopulation::FindCollisionZoneForCoors(&pedPos, &zone, &level);
