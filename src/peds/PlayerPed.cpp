@@ -498,6 +498,12 @@ GivesUpGettingIn(CPad *padUsed)
 		padUsed->GetDPadRightJustDown();
 }
 
+static bool
+IsDrivingAway(CPad *padUsed)
+{
+	return padUsed && (padUsed->GetAccelerate() != 0.0f || padUsed->GetSteeringLeftRight() != 0.0f || padUsed->GetBrake() != 0.0f);
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -541,7 +547,7 @@ CPlayerPed::ProcessControl(void)
 
 			} else {
 				// These comparisons are wrong, they return uint16
-				if (padUsed && (padUsed->GetAccelerate() != 0.0f || padUsed->GetSteeringLeftRight() != 0.0f || padUsed->GetBrake() != 0.0f)) {
+				if (IsDrivingAway(padUsed)) {
 					if (rollDoorAssoc)
 						m_pMyVehicle->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, rollDoorAssoc->currentTime);
 
