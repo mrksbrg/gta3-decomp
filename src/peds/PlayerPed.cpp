@@ -125,10 +125,16 @@ CPlayerPed::AnnoyPlayerPed(bool annoyedByPassingEntity)
 	}
 }
 
+static bool
+HasAdrenaline(CPlayerPed *player)
+{
+	return player->m_bAdrenalineActive && player->m_nAdrenalineTime != 0;
+}
+
 void
 CPlayerPed::ClearAdrenaline(void)
 {
-	if (m_bAdrenalineActive && m_nAdrenalineTime != 0) {
+	if (HasAdrenaline(this)) {
 		m_nAdrenalineTime = 0;
 		CTimer::SetTimeScale(1.0f);
 	}
