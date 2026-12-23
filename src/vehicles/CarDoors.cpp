@@ -82,8 +82,8 @@ inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eD
 		car->OpenDoor(component, door, 0.0f);
 	}
 }
-void
-CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
+static eDoors
+FindDoor(uint32 component)
 {
 	eDoors door;
 
@@ -94,6 +94,13 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 	case CAR_DOOR_LR: door = DOOR_REAR_LEFT; break;
 	default: assert(0);
 	}
+	return door;
+}
+
+void
+CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
+{
+	eDoors door = FindDoor(component);
 
 	if(IsDoorMissing(door))
 		return;
