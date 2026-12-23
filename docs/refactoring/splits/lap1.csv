@@ -20,6 +20,3 @@ src/core/WorldExplosion.cpp,src/core/World.cpp,1b2efde2b9
 src/core/WorldFind.cpp,src/core/World.cpp,1b2efde2b9
 src/core/WorldLineOfSight.cpp,src/core/World.cpp,1b2efde2b9
 src/core/WorldProcess.cpp,src/core/World.cpp,1b2efde2b9
-src/skel/win/winInput.cpp,src/skel/win/win.cpp,d2fae22868
-src/skel/win/winMovie.cpp,src/skel/win/win.cpp,d2fae22868
-src/skel/win/winSystem.cpp,src/skel/win/win.cpp,d2fae22868
