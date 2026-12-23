@@ -41,3 +41,4 @@ lap2-039,src/audio/oal/aldlist.cpp,function ALDeviceList::ALDeviceList,2026-12-2
 lap2-040,src/peds/PedCollide.cpp,function CPed::CollideWithPed,2026-12-23 21:35,5860bdf60a,2.35,1,2026-12-23 21:37,f4a3863ed2,2.35,undone
 lap2-041,src/peds/PedCarDoor.cpp,smell overall code complexity,2026-12-23 22:37,3c45187ba4,7.9,0,2026-12-23 22:37,b98fa93586,7.9,undone
 lap2-042,src/entities/Physical.cpp,smell overall code complexity,2026-12-23 22:37,c3858f6313,7.47,0,2026-12-23 22:38,c913ee03a3,7.47,undone
+lap2-043,src/peds/PedCarDoor.cpp,smell overall code complexity,2026-12-23 22:38,a957543934,7.9,,,,,open
