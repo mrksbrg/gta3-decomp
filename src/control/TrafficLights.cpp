@@ -158,25 +158,25 @@ CTrafficLights::ScanForLightsOnMap(void)
 					continue;
 				float dz = ThePaths.m_pathNodes[ThePaths.m_carPathLinks[i].pathNodeIndex].GetZ() -
 					light->GetPosition().z;
-				if(dz < 15.0f){
-					ThePaths.m_carPathLinks[i].trafficLightType = FindTrafficLightType(light);
-					// Find two neighbour nodes of this one
-					int n1 = -1;
-					int n2 = -1;
-					for(j = 0; j < ThePaths.m_numPathNodes; j++)
-						for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
-							if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
-								if(n1 == -1)
-									n1 = j;
-								else
-									n2 = j;
-							}
-					// What's going on here?
-					if(ThePaths.m_pathNodes[n1].numLinks <= ThePaths.m_pathNodes[n2].numLinks)
-						n1 = n2;
-					if(ThePaths.m_carPathLinks[i].pathNodeIndex != n1)
-						ThePaths.m_carPathLinks[i].trafficLightType |= SOME_FLAG;
-				}
+				if(!(dz < 15.0f))
+					continue;
+				ThePaths.m_carPathLinks[i].trafficLightType = FindTrafficLightType(light);
+				// Find two neighbour nodes of this one
+				int n1 = -1;
+				int n2 = -1;
+				for(j = 0; j < ThePaths.m_numPathNodes; j++)
+					for(l = 0; l < ThePaths.m_pathNodes[j].numLinks; l++)
+						if(ThePaths.m_carPathConnections[ThePaths.m_pathNodes[j].firstLink + l] == i){
+							if(n1 == -1)
+								n1 = j;
+							else
+								n2 = j;
+						}
+				// What's going on here?
+				if(ThePaths.m_pathNodes[n1].numLinks <= ThePaths.m_pathNodes[n2].numLinks)
+					n1 = n2;
+				if(ThePaths.m_carPathLinks[i].pathNodeIndex != n1)
+					ThePaths.m_carPathLinks[i].trafficLightType |= SOME_FLAG;
 			}
 
 			// Check peds
