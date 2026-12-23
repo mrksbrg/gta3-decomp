@@ -1034,6 +1034,18 @@ void CSceneEdit::SelectActor(void)
 	}
 }
 
+static CPed *
+SelectNextActor2(void)
+{
+	CPed *pPed;
+	do {
+		if (++CSceneEdit::m_nActor2 == CSceneEdit::NUM_ACTORS_IN_MOVIE)
+			CSceneEdit::m_nActor2 = 0;
+		pPed = CSceneEdit::pActors[CSceneEdit::m_nActor2];
+	} while (pPed == nil || pPed == CSceneEdit::pActors[CSceneEdit::m_nActor]);
+	return pPed;
+}
+
 void CSceneEdit::SelectActor2(void)
 {
 	m_bActor2Selected = false;
@@ -1053,11 +1065,7 @@ void CSceneEdit::SelectActor2(void)
 		}
 		else if (CPad::GetPad(1)->GetRightShoulder1JustDown()) {
 			CPed* pPed;
-			do {
-				if (++m_nActor2 == NUM_ACTORS_IN_MOVIE)
-					m_nActor2 = 0;
-				pPed = pActors[m_nActor2];
-			} while (pPed == nil || pPed == pActors[m_nActor]);
+			pPed = SelectNextActor2();
 			TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - m_vecCamHeading;
 		}
 		m_vecCurrentPosition = pActors[m_nActor2]->GetPosition();
