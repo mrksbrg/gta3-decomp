@@ -277,6 +277,13 @@ RenderStreakSegment(CRegisteredCorona *corona, int j)
 	RwIm2DRenderLine(vertexbufferX, 2, 0, 1);
 }
 
+static bool
+IsOutsideScreen(const CVector &spriteCoors, int screenw, int screenh)
+{
+	return spriteCoors.x < 0.0f || spriteCoors.y < 0.0f ||
+	   spriteCoors.x > screenw || spriteCoors.y > screenh;
+}
+
 void
 CCoronas::Render(void)
 {
@@ -308,8 +315,7 @@ CCoronas::Render(void)
 		}else{
 			aCoronas[i].offScreen = false;
 
-			if(spriteCoors.x < 0.0f || spriteCoors.y < 0.0f ||
-			   spriteCoors.x > screenw || spriteCoors.y > screenh){
+			if(IsOutsideScreen(spriteCoors, screenw, screenh)){
 				aCoronas[i].offScreen = true;
 				aCoronas[i].sightClear = false;
 			}else{
