@@ -379,6 +379,27 @@ EndFireOf(CEntity *target)
 	}
 }
 
+static void
+SetTargetOnFire(CEntity *target, CFire *fire)
+{
+	CPed *ped = (CPed *)target;
+	CVehicle *veh = (CVehicle *)target;
+
+	if (target) {
+		if (target->IsPed()) {
+			ped->m_pFire = fire;
+			if (target != FindPlayerPed()) {
+				CVector2D pos = target->GetPosition();
+				ped->SetFlee(pos, 10000);
+				ped->SetMoveAnim();
+				ped->SetPedState(PED_ON_FIRE);
+			}
+		} else if (target->IsVehicle()) {
+			veh->m_pCarFire = fire;
+		}
+	}
+}
+
 int32
 CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strength, bool propagation)
 {
@@ -402,19 +423,7 @@ CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strengt
 	fire->m_pSource = nil;
 	fire->m_nNextTimeToAddFlames = 0;
 	fire->m_fStrength = strength;
-	if (target) {
-		if (target->IsPed()) {
-			ped->m_pFire = fire;
-			if (target != FindPlayerPed()) {
-				CVector2D pos = target->GetPosition();
-				ped->SetFlee(pos, 10000);
-				ped->SetMoveAnim();
-				ped->SetPedState(PED_ON_FIRE);
-			}
-		} else if (target->IsVehicle()) {
-			veh->m_pCarFire = fire;
-		}
-	}
+	SetTargetOnFire(target, fire);
 	return fire - m_aFires;
 }
 
