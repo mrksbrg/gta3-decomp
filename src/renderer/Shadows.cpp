@@ -973,6 +973,17 @@ CShadows::CastShadowSectorList(CPtrList &PtrList, float fStartX, float fStartY, 
 	}
 }
 
+static bool
+IsTriangleInShadowBox(const CVector &PointA, const CVector &PointB, const CVector &PointC, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
+{
+	return (PointA.x > MinX || PointB.x > MinX || PointC.x > MinX)
+	       && (PointA.x < MaxX || PointB.x < MaxX || PointC.x < MaxX)
+	       && (PointA.y > MinY || PointB.y > MinY || PointC.y > MinY)
+	       && (PointA.y < MaxY || PointB.y < MaxY || PointC.y < MaxY)
+	       && (PointA.z < MaxZ || PointB.z < MaxZ || PointC.z < MaxZ)
+	       && (PointA.z > MinZ || PointB.z > MinZ || PointC.z > MinZ);
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -1048,12 +1059,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 			pCol->GetTrianglePoint(PointB, pColTri[i].b);
 			pCol->GetTrianglePoint(PointC, pColTri[i].c);
 
-			if (   (PointA.x > MinX || PointB.x > MinX || PointC.x > MinX)
-				&& (PointA.x < MaxX || PointB.x < MaxX || PointC.x < MaxX)
-				&& (PointA.y > MinY || PointB.y > MinY || PointC.y > MinY)
-				&& (PointA.y < MaxY || PointB.y < MaxY || PointC.y < MaxY)
-				&& (PointA.z < MaxZ || PointB.z < MaxZ || PointC.z < MaxZ)
-				&& (PointA.z > MinZ || PointB.z > MinZ || PointC.z > MinZ) )
+			if ( IsTriangleInShadowBox(PointA, PointB, PointC, MinX, MaxX, MinY, MaxY, MinZ, MaxZ) )
 
 			{
 				List[0].x = Points[0].x;
