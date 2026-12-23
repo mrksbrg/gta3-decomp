@@ -855,3 +855,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPathFind::PreparePathData,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPedPath::AddBlockade,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,

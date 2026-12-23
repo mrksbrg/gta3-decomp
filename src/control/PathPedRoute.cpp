@@ -193,6 +193,14 @@ CPedPath::AddBlockadeSectorList(CPtrList& list, CPedPathNode(*pathNodes)[40], CV
 	}
 }
 
+static bool
+MayReachArea(CVector *pPosition, const float fBoundRadius, const CVector &vecBoundCentre)
+{
+	return vecBoundCentre.x + fBoundRadius >= pPosition->x && 
+		vecBoundCentre.y + fBoundRadius >= pPosition->y &&
+		vecBoundCentre.x - fBoundRadius <= pPosition->x + 28.0f;
+}
+
 void 
 CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
@@ -204,9 +212,7 @@ CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *p
 	const float fDistanceY = pPosition->y - pEntity->GetMatrix().GetPosition().y;
 	const float fBoundRadius = pEntity->GetBoundRadius();
 	CVector vecBoundCentre = pEntity->GetBoundCentre();
-	if (vecBoundCentre.x + fBoundRadius >= pPosition->x && 
-		vecBoundCentre.y + fBoundRadius >= pPosition->y &&
-		vecBoundCentre.x - fBoundRadius <= pPosition->x + 28.0f &&
+	if (MayReachArea(pPosition, fBoundRadius, vecBoundCentre) &&
 		vecBoundCentre.y - fBoundRadius <= pPosition->y + 28.0f) {
 		for (int16 x = 0; x < 40; x++) {
 			const float pointX = x * 0.7f + fDistanceX;
