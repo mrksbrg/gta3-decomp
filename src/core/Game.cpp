@@ -402,6 +402,16 @@ InitGenericTextures()
 	CTxdStore::AddRef(gameTxdSlot);
 }
 
+static void
+LoadParticleTextures()
+{
+	LoadingScreen("Loading the Game", "Loading particles", nil);
+	int particleTxdSlot = CTxdStore::AddTxdSlot("particle");
+	CTxdStore::LoadTxd(particleTxdSlot, "MODELS/PARTICLE.TXD");
+	CTxdStore::AddRef(particleTxdSlot);
+	CTxdStore::SetCurrentTxd(gameTxdSlot);
+}
+
 #if GTA_VERSION <= GTA3_PS2_160
 bool CGame::Initialise(void)
 #else
@@ -440,11 +450,7 @@ bool CGame::Initialise(const char* datFile)
 	CustomPipes::SetTxdFindCallback();
 #endif
 
-	LoadingScreen("Loading the Game", "Loading particles", nil);
-	int particleTxdSlot = CTxdStore::AddTxdSlot("particle");
-	CTxdStore::LoadTxd(particleTxdSlot, "MODELS/PARTICLE.TXD");
-	CTxdStore::AddRef(particleTxdSlot);
-	CTxdStore::SetCurrentTxd(gameTxdSlot);
+	LoadParticleTextures();
 	LoadingScreen("Loading the Game", "Setup game variables", nil);
 	POP_MEMID();
 
