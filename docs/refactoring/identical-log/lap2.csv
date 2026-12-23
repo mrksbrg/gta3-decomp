@@ -612,3 +612,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CParticleObject::AddObject,src/objects/ParticleObject.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ParticleObject.cpp: CParticleObject::AddObject differs; CParticleObject::AddObject is gone; SetUpForType is new
 2026-12-23,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedEnterCar.cpp:1036 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)"
 2026-12-23,,E,cAudioManager::ServiceSoundEffects,src/audio/AudioManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPlane::InitPlanes,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::InitPlanes differs
+2026-12-23,,E,CPlane::UpdatePlanes,src/vehicles/Plane.cpp,identical,19.44.35230,d06a7ceb3560,
