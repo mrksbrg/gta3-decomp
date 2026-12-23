@@ -305,6 +305,20 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 	}
 }
 
+static void
+InitBoatWakeVertices(RwV3d *geomVertices)
+{
+	for ( int32 i = 0; i < 9; i++ )
+	{
+		for ( int32 j = 0; j < 9; j++ )
+		{
+			geomVertices[9*i+j].x = (float)i * 4.0f;
+			geomVertices[9*i+j].y = (float)j * 4.0f;
+			geomVertices[9*i+j].z = 0.0f;
+		}
+	}
+}
+
 void
 CWaterLevel::AllocateBoatWakeArray()
 {
@@ -371,15 +385,7 @@ CWaterLevel::AllocateBoatWakeArray()
 			ASSERT( geomMorphTarget != nil );
 			ASSERT( geomVertices != nil );
 
-			for ( int32 i = 0; i < 9; i++ )
-			{
-				for ( int32 j = 0; j < 9; j++ )
-				{
-					geomVertices[9*i+j].x = (float)i * 4.0f;
-					geomVertices[9*i+j].y = (float)j * 4.0f;
-					geomVertices[9*i+j].z = 0.0f;
-				}
-			}
+			InitBoatWakeVertices(geomVertices);
 
 			RpMorphTargetSetBoundingSphere(geomMorphTarget, RpMorphTargetGetBoundingSphere(wavyMorphTarget));			
 			RpGeometryUnlock(apGeomArray[geom]);
