@@ -181,3 +181,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs
+2026-12-23,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ProjectileInfo.cpp: CProjectileInfo::AddProjectile differs
+2026-12-23,,D,CProjectileInfo::AddProjectile,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
