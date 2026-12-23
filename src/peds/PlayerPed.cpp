@@ -568,6 +568,17 @@ RestoreEnergy(CPlayerPed *player)
 		player->RestoreSprintEnergy(0.3f);
 }
 
+static void
+WalkToSeekPos(CPlayerPed *player)
+{
+	SetSpeedOfMoveState(player);
+	player->SetRealMoveAnim();
+	if (player->Seek()) {
+		player->RestorePreviousState();
+		player->SetMoveState(PEDMOVE_STILL);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -664,12 +675,7 @@ CPlayerPed::ProcessControl(void)
 
 			// fall through
 		case PED_SEEK_POS:
-			SetSpeedOfMoveState(this);
-			SetRealMoveAnim();
-			if (Seek()) {
-				RestorePreviousState();
-				SetMoveState(PEDMOVE_STILL);
-			}
+			WalkToSeekPos(this);
 			break;
 		case PED_SNIPER_MODE:
 			ControlFirstPersonWeapon(this, padUsed);
