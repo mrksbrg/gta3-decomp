@@ -82,4 +82,4 @@ lap1-080,src/core/Pad.cpp,function CPad::EditCodesForControls,2026-12-23 17:09,7
 lap1-081,src/core/Pad.cpp,function ChangePlayerCheat,2026-12-23 17:10,0ab3d4f05c,2.3,1,2026-12-23 17:10,06b1902a7a,2.32,kept
 lap1-082,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown,2026-12-23 17:11,f9d2f07bd3,2.2,2,2026-12-23 17:11,3f6eb36ea5,2.25,kept
 lap1-083,src/core/World.cpp,function CWorld::TriggerExplosionSectorList,2026-12-23 17:13,f105182f26,1.0331916470807887,3,2026-12-23 17:13,b42e12e95d,1.0391766377269356,kept
-lap1-084,src/core/World.cpp,function CWorld::CallOffChaseForAreaSectorListVehicles,2026-12-23 17:13,3f262f338f,1.0391766377269356,,,,,open
+lap1-084,src/core/World.cpp,function CWorld::CallOffChaseForAreaSectorListVehicles,2026-12-23 17:13,3f262f338f,1.0391766377269356,2,2026-12-23 17:14,f612484914,1.0413043303685725,kept
