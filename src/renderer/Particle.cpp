@@ -868,6 +868,25 @@ WrapParticleRotation(CParticle *pParticle)
 		pParticle->m_nRotation += 360;
 }
 
+static void
+VaryParticleColor(CParticle *pParticle, tParticleSystemData *psystem)
+{
+	int32 ColorVariation = CGeneral::GetRandomNumberInRange(-psystem->m_InitialColorVariation, psystem->m_InitialColorVariation);
+	//Float ColorVariation = CGeneral::GetRandomNumberInRange((float)-psystem->m_InitialColorVariation, (float)psystem->m_InitialColorVariation);
+  
+	pParticle->m_Color.red   = Clamp(pParticle->m_Color.red +
+		PERCENT(pParticle->m_Color.red, ColorVariation),
+		0, 255);
+	
+	pParticle->m_Color.green = Clamp(pParticle->m_Color.green +
+		PERCENT(pParticle->m_Color.green, ColorVariation),
+		0, 255);
+	
+	pParticle->m_Color.blue  = Clamp(pParticle->m_Color.blue +
+		PERCENT(pParticle->m_Color.blue, ColorVariation),
+		0, 255);
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -932,20 +951,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 
 		if ( psystem->m_InitialColorVariation != 0 )
 		{
-			int32 ColorVariation = CGeneral::GetRandomNumberInRange(-psystem->m_InitialColorVariation, psystem->m_InitialColorVariation);
-			//Float ColorVariation = CGeneral::GetRandomNumberInRange((float)-psystem->m_InitialColorVariation, (float)psystem->m_InitialColorVariation);
-  
-			pParticle->m_Color.red   = Clamp(pParticle->m_Color.red +
-				PERCENT(pParticle->m_Color.red, ColorVariation),
-				0, 255);
-			
-			pParticle->m_Color.green = Clamp(pParticle->m_Color.green +
-				PERCENT(pParticle->m_Color.green, ColorVariation),
-				0, 255);
-			
-			pParticle->m_Color.blue  = Clamp(pParticle->m_Color.blue +
-				PERCENT(pParticle->m_Color.blue, ColorVariation),
-				0, 255);
+			VaryParticleColor(pParticle, psystem);
 		}
 	}
 
