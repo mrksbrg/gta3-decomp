@@ -1100,6 +1100,23 @@ FadeParticleColor(CParticle *particle, tParticleSystemData *psystem)
 		RwRGBAAssign(&particle->m_Color, &psystem->m_FadeDestinationColor);
 }
 
+static void
+FadeParticleToBlack(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( psystem->m_nFadeToBlackAmount != 0 )
+	{
+		if ( particle->m_nFadeToBlackTimer >= psystem->m_nFadeToBlackTime )
+		{
+			particle->m_nFadeToBlackTimer = 0;
+			
+			particle->m_nColorIntensity = Clamp(particle->m_nColorIntensity - psystem->m_nFadeToBlackAmount,
+												0, 255);
+		}
+		else
+			++particle->m_nFadeToBlackTimer;
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -1417,18 +1434,7 @@ void CParticle::Update()
 				}
 			}
 
-			if ( psystem->m_nFadeToBlackAmount != 0 )
-			{
-				if ( particle->m_nFadeToBlackTimer >= psystem->m_nFadeToBlackTime )
-				{
-					particle->m_nFadeToBlackTimer = 0;
-					
-					particle->m_nColorIntensity = Clamp(particle->m_nColorIntensity - psystem->m_nFadeToBlackAmount,
-														0, 255);
-				}
-				else
-					++particle->m_nFadeToBlackTimer;
-			}
+			FadeParticleToBlack(particle, psystem);
 
 			if ( psystem->m_nFadeAlphaAmount != 0 )
 			{
