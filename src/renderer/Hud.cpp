@@ -1469,6 +1469,16 @@ FadeOutMissionTitle(void)
 	}
 }
 
+static void
+FadeInMissionTitle(void)
+{
+	BigMessageX[1] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
+	BigMessageAlpha[1] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
+
+	if (BigMessageAlpha[1] > 255.0f)
+		BigMessageAlpha[1] = 255.0f;
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
@@ -1679,11 +1689,7 @@ void CHud::DrawAfterFade()
 			{
 				FadeOutMissionTitle();
 			} else {
-				BigMessageX[1] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
-				BigMessageAlpha[1] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
-
-				if (BigMessageAlpha[1] > 255.0f)
-					BigMessageAlpha[1] = 255.0f;
+				FadeInMissionTitle();
 			}
 
 			CFont::SetColor(CRGBA(40, 40, 40, BigMessageAlpha[1]));
