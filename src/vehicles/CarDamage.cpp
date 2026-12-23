@@ -487,6 +487,15 @@ IsSeenFromInside(CAutomobile *car)
 	return car == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson();
 }
 
+static void
+AddLightSteam(float fwdSpeed, CVector &direction, const CVector &damagePos)
+{
+	if(fwdSpeed < 90.0f){
+		direction.z += 0.05f;
+		CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.1f);
+	}
+}
+
 void
 CAutomobile::AddDamagedVehicleParticles(void)
 {
@@ -510,10 +519,7 @@ CAutomobile::AddDamagedVehicleParticles(void)
 	damagePos.z += 0.15f;
 
 	if(engineStatus < ENGINE_STATUS_STEAM2){
-		if(fwdSpeed < 90.0f){
-			direction.z += 0.05f;
-			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.1f);
-		}
+		AddLightSteam(fwdSpeed, direction, damagePos);
 	}else if(engineStatus < ENGINE_STATUS_SMOKE){
 		if(fwdSpeed < 90.0f)
 			CParticle::AddParticle(PARTICLE_ENGINE_STEAM, damagePos, direction, nil, 0.0f);
