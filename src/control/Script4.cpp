@@ -46,6 +46,24 @@ IsUnwantedPedType(ePedType pedtype, int attempt)
 	return pedtype != PEDTYPE_CIVMALE && pedtype != PEDTYPE_CIVFEMALE && attempt < 5;
 }
 
+static void
+SetClosestEntityVisibility(float range, int16 total, CEntity **apEntities, const CVector &pos)
+{
+	CEntity* pClosestEntity = nil;
+	float min_dist = 2.0f * range;
+	for (int i = 0; i < total; i++) {
+		float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
+		if (dist < min_dist) {
+			min_dist = dist;
+			pClosestEntity = apEntities[i];
+		}
+	}
+	if (pClosestEntity) {
+		pClosestEntity->bIsVisible = (ScriptParams[5] != 0);
+		CTheScripts::AddToInvisibilitySwapArray(pClosestEntity, ScriptParams[5] != 0);
+	}
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -820,19 +838,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 			CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(LEVEL_GENERIC), pos, range, true, &total, 16, apEntities);
 		if (total == 0)
 			CWorld::FindObjectsOfTypeInRangeSectorList(mi, CWorld::GetBigBuildingList(CTheZones::FindZoneForPoint(pos)), pos, range, true, &total, 16, apEntities);
-		CEntity* pClosestEntity = nil;
-		float min_dist = 2.0f * range;
-		for (int i = 0; i < total; i++) {
-			float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
-			if (dist < min_dist) {
-				min_dist = dist;
-				pClosestEntity = apEntities[i];
-			}
-		}
-		if (pClosestEntity) {
-			pClosestEntity->bIsVisible = (ScriptParams[5] != 0);
-			CTheScripts::AddToInvisibilitySwapArray(pClosestEntity, ScriptParams[5] != 0);
-		}
+		SetClosestEntityVisibility(range, total, apEntities, pos);
 		return 0;
 	}
 	case COMMAND_HAS_CHAR_SPOTTED_CHAR:
