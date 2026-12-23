@@ -255,6 +255,18 @@ CPathFind::PreparePathData(void)
 }
 
 /* String together connected nodes in a list by a flood fill algorithm */
+static void
+AddNodeToGroup(CPathFind *paths, int l, uint16 n, CPathNode *&node)
+{
+	if(paths->m_pathNodes[l].group == 0){
+		paths->m_pathNodes[l].group = n;
+		if(paths->m_pathNodes[l].group == 0)
+			paths->m_pathNodes[l].group = INT8_MIN;
+		paths->m_pathNodes[l].SetNext(node);
+		node = &paths->m_pathNodes[l];
+	}
+}
+
 void
 CPathFind::CountFloodFillGroups(uint8 type)
 {
@@ -308,13 +320,7 @@ CPathFind::CountFloodFillGroups(uint8 type)
 			node = node->GetNext();
 			for(i = 0; i < prev->numLinks; i++){
 				l = ConnectedNode(prev->firstLink + i);
-				if(m_pathNodes[l].group == 0){
-					m_pathNodes[l].group = n;
-					if(m_pathNodes[l].group == 0)
-						m_pathNodes[l].group = INT8_MIN;
-					m_pathNodes[l].SetNext(node);
-					node = &m_pathNodes[l];
-				}
+				AddNodeToGroup(this, l, n, node);
 			}
 		}
 	}
