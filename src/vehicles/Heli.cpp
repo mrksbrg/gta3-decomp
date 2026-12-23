@@ -227,6 +227,19 @@ TargetPlayerOrFlyAway(CHeli *heli, CVector2D &vTargetDist)
 	}
 }
 
+static void
+SetHeliMatrix(CHeli *heli)
+{
+	CVector up(3.0f*heli->m_vecMoveSpeed.x, 3.0f*heli->m_vecMoveSpeed.y, 1.0f);
+	up.Normalise();
+	CVector fwd(-Cos(heli->m_fRotation), -Sin(heli->m_fRotation), 0.0f);	// not really forward
+	CVector right = CrossProduct(up, fwd);
+	fwd = CrossProduct(up, right);
+	heli->GetRight() = right;
+	heli->GetForward() = fwd;
+	heli->GetUp() = up;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -485,14 +498,7 @@ CHeli::ProcessControl(void)
 	m_fRotation += m_fAngularSpeed * CTimer::GetTimeStep();
 
 	// Set matrix
-	CVector up(3.0f*m_vecMoveSpeed.x, 3.0f*m_vecMoveSpeed.y, 1.0f);
-	up.Normalise();
-	CVector fwd(-Cos(m_fRotation), -Sin(m_fRotation), 0.0f);	// not really forward
-	CVector right = CrossProduct(up, fwd);
-	fwd = CrossProduct(up, right);
-	GetRight() = right;
-	GetForward() = fwd;
-	GetUp() = up;
+	SetHeliMatrix(this);
 
 	// Search light and shooting
 	if(m_heliStatus == HELI_STATUS_FLY_AWAY || m_heliType == HELI_TYPE_CATALINA || CCullZones::PlayerNoRain())
