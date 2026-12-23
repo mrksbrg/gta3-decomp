@@ -88,6 +88,15 @@ CColModel::GetTrianglePoint(CVector &v, int i) const
 }
 
 static void
+FreeSpheres(CColModel *model)
+{
+	model->numSpheres = 0;
+	if(model->spheres)
+		RwFree(model->spheres);
+	model->spheres = nil;
+}
+
+static void
 CopySpheres(CColModel *model, const CColModel &other)
 {
 	int i;
@@ -102,10 +111,7 @@ CopySpheres(CColModel *model, const CColModel &other)
 		for(i = 0; i < model->numSpheres; i++)
 			model->spheres[i] = other.spheres[i];
 	}else{
-		model->numSpheres = 0;
-		if(model->spheres)
-			RwFree(model->spheres);
-		model->spheres = nil;
+		FreeSpheres(model);
 	}
 }
 

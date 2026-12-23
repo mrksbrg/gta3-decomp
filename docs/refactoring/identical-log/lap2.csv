@@ -775,3 +775,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CEntity::SaveEntityFlags,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CEntity::SaveEntityFlags,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CopySpheres,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
