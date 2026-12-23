@@ -358,3 +358,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,FrameUpdateCallBackNonSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/animation/FrameUpdate.cpp: FrameUpdateCallBackWithVelocityExtractionNonSkinned differs; FrameUpdateCallBackWithVelocityExtractionNonSkinned is new; FrameUpdateCallBackWithVelocityExtractionSkinned differs; FrameUpdateCallBackWithVelocityExtractionSkinned is new
 2026-12-23,,D,FrameUpdateCallBackNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,FrameUpdateCallBackSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CMessages::AddMessage,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::AddBigMessageQ differs; CMessages::AddMessageJumpQ differs; CMessages::AddMessageJumpQWithString differs; CMessages::AddMessageSoon differs
+2026-12-23,,D,CMessages::ClearThisPrint,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::ClearThisPrint differs
+2026-12-23,,D,CMessages::ClearThisBigPrint,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::ClearThisBigPrint differs; CloseGapInBigMessages is new
+2026-12-23,,E,CMessages::Process,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,

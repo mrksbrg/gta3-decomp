@@ -76,22 +76,28 @@ CMessages::WideStringCompare(wchar *str1, wchar *str2, uint16 size)
 	return true;
 }
 
+static void
+RemoveShownBigMessage(int32 style)
+{
+	CMessages::BIGMessages[style].m_Stack[0].m_pText = nil;
+
+	int32 i = 0;
+	while (i < 3) {
+		if (CMessages::BIGMessages[style].m_Stack[i + 1].m_pText == nil) break;
+		CMessages::BIGMessages[style].m_Stack[i] = CMessages::BIGMessages[style].m_Stack[i + 1];
+		i++;
+	}
+
+	CMessages::BIGMessages[style].m_Stack[i].m_pText = nil;
+	CMessages::BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+}
+
 void
 CMessages::Process()
 {
 	for (int32 style = 0; style < 6; style++) {
 		if (BIGMessages[style].m_Stack[0].m_pText != nil && CTimer::GetTimeInMilliseconds() > BIGMessages[style].m_Stack[0].m_nTime + BIGMessages[style].m_Stack[0].m_nStartTime) {
-			BIGMessages[style].m_Stack[0].m_pText = nil;
-
-			int32 i = 0;
-			while (i < 3) {
-				if (BIGMessages[style].m_Stack[i + 1].m_pText == nil) break;
-				BIGMessages[style].m_Stack[i] = BIGMessages[style].m_Stack[i + 1];
-				i++;
-			}
-
-			BIGMessages[style].m_Stack[i].m_pText = nil;
-			BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+			RemoveShownBigMessage(style);
 		}
 	}
 
