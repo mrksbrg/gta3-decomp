@@ -1547,6 +1547,12 @@ LimitAlpha(int alpha)
 	return alpha;
 }
 
+static bool
+IsOutsideLine(float position, int line, float lineSpacing)
+{
+	return position < line*lineSpacing || position >= (line+1)*lineSpacing;
+}
+
 void
 CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -1563,7 +1569,7 @@ CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight,
 	}
 	// this is a weird condition....
 	for(i = 0;
-	    m_scrollPosition < i*m_lineSpacing || m_scrollPosition >= (i+1)*m_lineSpacing;
+	    IsOutsideLine(m_scrollPosition, i, m_lineSpacing);
 	    i++);
 
 	float screenPos = 0.0f;
