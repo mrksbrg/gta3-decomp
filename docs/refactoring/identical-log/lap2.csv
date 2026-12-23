@@ -1230,3 +1230,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,WillReclaimCarFromPlayer,src/peds/PedCarJack.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedCarJack.cpp:297 is a preprocessor line or switched off in this build, so the comparison cannot see the change: return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear"
 2026-12-24,,P,CanCarJack,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::PedSetQuickDraggedOutCarPositionCB,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::IsRoomToBeCarJacked,src/peds/PedCarJack.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -570,6 +570,12 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 	ped->SetGetUp();
 }
 
+static bool
+IsDraggedOutSlowly(CPed *ped)
+{
+	return ped->m_pMyVehicle->bLowVehicle || ped->m_nPedType == PEDTYPE_COP;
+}
+
 bool
 CPed::IsRoomToBeCarJacked(void)
 {
@@ -577,7 +583,7 @@ CPed::IsRoomToBeCarJacked(void)
 		return false;
 
 	CVector offset;
-	if (m_pMyVehicle->bLowVehicle || m_nPedType == PEDTYPE_COP) {
+	if (IsDraggedOutSlowly(this)) {
 		offset = vecPedDraggedOutCarAnimOffset;
 	} else {
 		offset = vecPedQuickDraggedOutCarAnimOffset;
