@@ -307,6 +307,12 @@ SetVehicleOnFire(CEntity *entityOnFire, CFire *fire, CEntity *fleeFrom, CVehicle
 	}
 }
 
+static bool
+IsPlayerPed(CEntity *entityOnFire, CPed *ped)
+{
+	return entityOnFire->IsPed() && ped->IsPlayer();
+}
+
 CFire *
 CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
 {
@@ -330,7 +336,7 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 		fire->m_bIsScriptFire = false;
 		fire->m_vecPos = entityOnFire->GetPosition();
 
-		if (entityOnFire && entityOnFire->IsPed() && ped->IsPlayer()) {
+		if (entityOnFire && IsPlayerPed(entityOnFire, ped)) {
 			fire->m_nExtinguishTime = CTimer::GetTimeInMilliseconds() + 3333;
 		} else if (entityOnFire->IsVehicle()) {
 			fire->m_nExtinguishTime = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(4000, 5000);

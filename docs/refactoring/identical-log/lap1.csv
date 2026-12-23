@@ -560,3 +560,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,TurnPedWithCamera,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: CCamera::StartTransition differs
 2026-12-23,,D,CCamera::StartTransition,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraTransition.cpp: CCamera::StartTransition differs
 2026-12-23,,P,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CFireManager::StartFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
