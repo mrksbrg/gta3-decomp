@@ -89,6 +89,12 @@ CPedModelInfo::findLimbsCb(RpAtomic *atomic, void *data)
 }
 #endif
 
+static bool
+NeedsHitColModel(CColModel *hitColModel, RpClump *clump)
+{
+	return hitColModel == nil && !IsClumpSkinned(clump);
+}
+
 void
 CPedModelInfo::SetClump(RpClump *clump)
 {
@@ -105,7 +111,7 @@ CPedModelInfo::SetClump(RpClump *clump)
 	}
 	CClumpModelInfo::SetClump(clump);
 	SetFrameIds(m_pPedIds);
-	if(m_hitColModel == nil && !IsClumpSkinned(clump))
+	if(NeedsHitColModel(m_hitColModel, clump))
 		CreateHitColModel();
 	// And again because CClumpModelInfo resets it
 	if(strcmp(GetModelName(), "player") == 0)
