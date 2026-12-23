@@ -226,6 +226,27 @@ CSprite::RenderOneXLUSprite_Rotate_Aspect(float x, float y, float z, float w, fl
 	RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, verts, 4);
 }
 
+static void
+AddSpriteToBuffer(const float *xs, const float *ys, const float *us, const float *vs, float screenz, float z, float recipz, uint8 r, uint8 g, uint8 b, int16 intens, uint8 a)
+{
+	int i;
+	RwIm2DVertex *vert = &SpriteBufferVerts[nSpriteBufferIndex*6];
+	static int indices[6] = { 0, 1, 2, 3, 0, 2 };
+	for(i = 0; i < 6; i++){
+		RwIm2DVertexSetScreenX(&vert[i], xs[indices[i]]);
+		RwIm2DVertexSetScreenY(&vert[i], ys[indices[i]]);
+		RwIm2DVertexSetScreenZ(&vert[i], screenz);
+		RwIm2DVertexSetCameraZ(&vert[i], z);
+		RwIm2DVertexSetRecipCameraZ(&vert[i], recipz);
+		RwIm2DVertexSetIntRGBA(&vert[i], r*intens>>8, g*intens>>8, b*intens>>8, a);
+		RwIm2DVertexSetU(&vert[i], us[indices[i]], recipz);
+		RwIm2DVertexSetV(&vert[i], vs[indices[i]], recipz);
+	}
+	nSpriteBufferIndex++;
+	if(nSpriteBufferIndex >= SPRITEBUFFERSIZE)
+		CSprite::FlushSpriteBuffer();
+}
+
 void
 CSprite::RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h, uint8 r, uint8 g, uint8 b, int16 intens, float recipz, uint8 a)
 {
@@ -274,21 +295,7 @@ CSprite::RenderBufferedOneXLUSprite(float x, float y, float z, float w, float h,
 		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
 		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
 
-	RwIm2DVertex *vert = &SpriteBufferVerts[nSpriteBufferIndex*6];
-	static int indices[6] = { 0, 1, 2, 3, 0, 2 };
-	for(i = 0; i < 6; i++){
-		RwIm2DVertexSetScreenX(&vert[i], xs[indices[i]]);
-		RwIm2DVertexSetScreenY(&vert[i], ys[indices[i]]);
-		RwIm2DVertexSetScreenZ(&vert[i], screenz);
-		RwIm2DVertexSetCameraZ(&vert[i], z);
-		RwIm2DVertexSetRecipCameraZ(&vert[i], recipz);
-		RwIm2DVertexSetIntRGBA(&vert[i], r*intens>>8, g*intens>>8, b*intens>>8, a);
-		RwIm2DVertexSetU(&vert[i], us[indices[i]], recipz);
-		RwIm2DVertexSetV(&vert[i], vs[indices[i]], recipz);
-	}
-	nSpriteBufferIndex++;
-	if(nSpriteBufferIndex >= SPRITEBUFFERSIZE)
-		FlushSpriteBuffer();
+	AddSpriteToBuffer(xs, ys, us, vs, screenz, z, recipz, r, g, b, intens, a);
 }
 
 void
@@ -303,7 +310,6 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, 
 	float ys[4];
 	float us[4];
 	float vs[4];
-	int i;
 
 	xs[0] = x - c*w - s*h;	us[0] = 0.0f;
 	xs[1] = x - c*w + s*h;	us[1] = 0.0f;
@@ -322,21 +328,7 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float x, float y, float z, 
 		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
 		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
 
-	RwIm2DVertex *vert = &SpriteBufferVerts[nSpriteBufferIndex*6];
-	static int indices[6] = { 0, 1, 2, 3, 0, 2 };
-	for(i = 0; i < 6; i++){
-		RwIm2DVertexSetScreenX(&vert[i], xs[indices[i]]);
-		RwIm2DVertexSetScreenY(&vert[i], ys[indices[i]]);
-		RwIm2DVertexSetScreenZ(&vert[i], screenz);
-		RwIm2DVertexSetCameraZ(&vert[i], z);
-		RwIm2DVertexSetRecipCameraZ(&vert[i], recipz);
-		RwIm2DVertexSetIntRGBA(&vert[i], r*intens>>8, g*intens>>8, b*intens>>8, a);
-		RwIm2DVertexSetU(&vert[i], us[indices[i]], recipz);
-		RwIm2DVertexSetV(&vert[i], vs[indices[i]], recipz);
-	}
-	nSpriteBufferIndex++;
-	if(nSpriteBufferIndex >= SPRITEBUFFERSIZE)
-		FlushSpriteBuffer();
+	AddSpriteToBuffer(xs, ys, us, vs, screenz, z, recipz, r, g, b, intens, a);
 }
 
 void
@@ -350,7 +342,6 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float x, float y, float z, flo
 	float ys[4];
 	float us[4];
 	float vs[4];
-	int i;
 
 	xs[0] = x + w*(-c-s);	us[0] = 0.0f;
 	xs[1] = x + w*(-c+s);	us[1] = 0.0f;
@@ -369,21 +360,7 @@ CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float x, float y, float z, flo
 		(z-CDraw::GetNearClipZ())*(m_f2DFarScreenZ-m_f2DNearScreenZ)*CDraw::GetFarClipZ() /
 		((CDraw::GetFarClipZ()-CDraw::GetNearClipZ())*z);
 
-	RwIm2DVertex *vert = &SpriteBufferVerts[nSpriteBufferIndex*6];
-	static int indices[6] = { 0, 1, 2, 3, 0, 2 };
-	for(i = 0; i < 6; i++){
-		RwIm2DVertexSetScreenX(&vert[i], xs[indices[i]]);
-		RwIm2DVertexSetScreenY(&vert[i], ys[indices[i]]);
-		RwIm2DVertexSetScreenZ(&vert[i], screenz);
-		RwIm2DVertexSetCameraZ(&vert[i], z);
-		RwIm2DVertexSetRecipCameraZ(&vert[i], recipz);
-		RwIm2DVertexSetIntRGBA(&vert[i], r*intens>>8, g*intens>>8, b*intens>>8, a);
-		RwIm2DVertexSetU(&vert[i], us[indices[i]], recipz);
-		RwIm2DVertexSetV(&vert[i], vs[indices[i]], recipz);
-	}
-	nSpriteBufferIndex++;
-	if(nSpriteBufferIndex >= SPRITEBUFFERSIZE)
-		FlushSpriteBuffer();
+	AddSpriteToBuffer(xs, ys, us, vs, screenz, z, recipz, r, g, b, intens, a);
 }
 
 void
