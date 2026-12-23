@@ -460,6 +460,22 @@ IsRainOnScreen(bool noRain)
 	return !noRain && CWeather::Rain > 0.0f && ScreenDroplets::ms_enabled;
 }
 
+static void
+SplashDrops(int *ndrops)
+{
+	if(ScreenDroplets::ms_numDrops < ScreenDroplets::MAXDROPS) {
+		float numDropMult = FindSplashDropMult();
+		int n = ndrops[ScreenDroplets::ms_splashDuration] * numDropMult;
+		while(n--)
+			if(ScreenDroplets::ms_numDrops < ScreenDroplets::MAXDROPS){
+				float x = CGeneral::GetRandomNumber() % (int)SCREEN_WIDTH;
+				float y = CGeneral::GetRandomNumber() % (int)SCREEN_HEIGHT;
+				float size = CGeneral::GetRandomNumberInRange(MINSIZE, MAXSIZE);
+				ScreenDroplets::NewDrop(x, y, size, 10000.0f, false);
+			}
+	}
+}
+
 void
 ScreenDroplets::SprayDrops(void)
 {
@@ -478,17 +494,7 @@ ScreenDroplets::SprayDrops(void)
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	};
 	if(ms_splashDuration >= 0){
-		if(ms_numDrops < MAXDROPS) {
-			float numDropMult = FindSplashDropMult();
-			int n = ndrops[ms_splashDuration] * numDropMult;
-			while(n--)
-				if(ms_numDrops < MAXDROPS){
-					float x = CGeneral::GetRandomNumber() % (int)SCREEN_WIDTH;
-					float y = CGeneral::GetRandomNumber() % (int)SCREEN_HEIGHT;
-					float size = CGeneral::GetRandomNumberInRange(MINSIZE, MAXSIZE);
-					NewDrop(x, y, size, 10000.0f, false);
-				}
-		}
+		SplashDrops(ndrops);
 		ms_splashDuration--;
 	}
 }
