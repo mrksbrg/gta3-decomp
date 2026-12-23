@@ -480,6 +480,12 @@ KeepCamAboveWater(CCam *cam, const CVector &CameraTarget)
 	}
 }
 
+static bool
+IsPlayerLookingAway(CPad *pad)
+{
+	return pad->GetLookBehindForCar() || pad->GetLookBehindForPed() || pad->GetLookLeft() || pad->GetLookRight();
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -511,7 +517,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	CPad* pad = CPad::GetPad(0);
 
 	// Next direction is non-existent in III
-	uint8 nextDirectionIsForward = !(pad->GetLookBehindForCar() || pad->GetLookBehindForPed() || pad->GetLookLeft() || pad->GetLookRight()) &&
+	uint8 nextDirectionIsForward = !IsPlayerLookingAway(pad) &&
 		DirectionWasLooking == LOOKING_FORWARD;
 
 	uint8 camSetArrPos = FindCarCamSet(car, isBike, isPlane, isHeli);
@@ -603,7 +609,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			TheCamera.m_bCamDirectlyInFront = true;
 
 	// Taken from RotCamIfInFrontCar, because we don't call it anymore
-	if (!(pad->GetLookBehindForCar() || pad->GetLookBehindForPed() || pad->GetLookLeft() || pad->GetLookRight()))
+	if (!IsPlayerLookingAway(pad))
 		if (DirectionWasLooking != LOOKING_FORWARD)
 			TheCamera.m_bCamDirectlyBehind = true;
 
