@@ -56,3 +56,4 @@ lap2-054,src/control/PathFind.cpp,smell overall code complexity,2026-12-24 00:28
 lap2-055,src/collision/CollisionLoad.cpp,smell overall code complexity,2026-12-24 00:29,083de6c71b,7.87,3,2026-12-24 00:29,8b9d132a3b,8.07,kept
 lap2-056,src/entities/PhysicalCollision.cpp,smell overall code complexity,2026-12-24 00:29,45c26ebdad,7.98,4,2026-12-24 00:30,5e51d6a2e8,8.51,kept
 lap2-057,src/peds/PedExitCar.cpp,smell overall code complexity,2026-12-24 00:32,8ae5c59ad4,7.7,5,2026-12-24 00:33,a044295618,7.72,kept
+lap2-058,src/weapons/ProjectileInfo.cpp,smell overall code complexity,2026-12-24 00:33,6b04f93a5a,6.55,,,,,open
