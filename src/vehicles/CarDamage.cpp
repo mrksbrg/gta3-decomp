@@ -153,6 +153,13 @@ IsBootExposed(CAutomobile *car)
 	return car->m_aCarNodes[CAR_BOOT] && car->Damage.GetPanelStatus(VEHBUMPER_REAR) == PANEL_STATUS_MISSING;
 }
 
+static bool
+IsNotHitByPlayer(CAutomobile *car)
+{
+	return car->m_pDamageEntity != FindPlayerPed() &&
+		   car->m_pDamageEntity != FindPlayerVehicle();
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -188,8 +195,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		}
 
 		if(bOnlyDamagedByPlayer){
-			if(m_pDamageEntity != FindPlayerPed() &&
-			   m_pDamageEntity != FindPlayerVehicle())
+			if(IsNotHitByPlayer(this))
 				return;
 		}
 
