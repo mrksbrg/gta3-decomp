@@ -479,6 +479,23 @@ LookWithFirstPersonPed(CCam *cam)
 	TheCamera.pTargetEntity->GetMatrix().UpdateRW();
 }
 
+static void
+ResetFirstPersonView(CCam *cam, const CVector &HeadPos, float TargetOrientation)
+{
+	cam->Beta = TargetOrientation;
+	cam->Alpha = 0.0f;
+	cam->m_fInitialPlayerOrientation = TargetOrientation;
+	if(cam->CamTargetEntity->IsPed()){	// useless check
+		cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		cam->Alpha = 0.0f;
+		cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		// FailedTestTwelveFramesAgo = false;
+		cam->m_bCollisionChecksOn = true;
+	}
+	// DontLookThroughWorldFixer = false;
+	cam->m_vecBufferedPlayerBodyOffset = HeadPos;
+}
+
 void
 CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
 {
@@ -508,18 +525,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 */
 
 		if(ResetStatics){
-			Beta = TargetOrientation;
-			Alpha = 0.0f;
-			m_fInitialPlayerOrientation = TargetOrientation;
-			if(CamTargetEntity->IsPed()){	// useless check
-				Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-				Alpha = 0.0f;
-				m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-				// FailedTestTwelveFramesAgo = false;
-				m_bCollisionChecksOn = true;
-			}
-			// DontLookThroughWorldFixer = false;
-			m_vecBufferedPlayerBodyOffset = HeadPos;
+			ResetFirstPersonView(this, HeadPos, TargetOrientation);
 			InitialHeadPos = HeadPos;
 		}
 
