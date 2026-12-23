@@ -694,6 +694,17 @@ GetHeliAtomicObjectCB(RwObject *object, void *data)
 	return object;
 }
 
+static void
+SpinFlyingComponent(CObject *obj, int32 component)
+{
+	if(component == HELI_BACKROTOR)
+		obj->m_vecTurnSpeed.x = 0.5f;
+	else if(component == HELI_TOPROTOR || component == HELI_TOPKNOT)
+		obj->m_vecTurnSpeed.z = 0.5f;
+	else
+		obj->m_vecTurnSpeed.y = 0.5f;
+}
+
 CObject*
 CHeli::SpawnFlyingComponent(int32 component)
 {
@@ -752,12 +763,7 @@ CHeli::SpawnFlyingComponent(int32 component)
 
 	obj->m_vecTurnSpeed = m_vecTurnSpeed*2.0f;
 
-	if(component == HELI_BACKROTOR)
-		obj->m_vecTurnSpeed.x = 0.5f;
-	else if(component == HELI_TOPROTOR || component == HELI_TOPKNOT)
-		obj->m_vecTurnSpeed.z = 0.5f;
-	else
-		obj->m_vecTurnSpeed.y = 0.5f;
+	SpinFlyingComponent(obj, component);
 
 	obj->bRenderScorched = true;
 

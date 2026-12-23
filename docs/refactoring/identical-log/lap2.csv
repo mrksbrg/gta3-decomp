@@ -606,3 +606,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,add_providers,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cSampleManager::LoadPedComment,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cSampleManager::UpdateReverb,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::SpawnFlyingComponent,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
