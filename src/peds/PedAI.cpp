@@ -994,6 +994,17 @@ WillHelpLeader(CPed *nearPed, CPed *leader, CPed *attacked)
 	return leader && leader == attacked && nearPed->m_pedStats->m_fear < nearPed->m_pedStats->m_temper;
 }
 
+static void
+AskToHelpAgainst(CPed *nearPed, CPed *ped, CPed *attackerPed)
+{
+	CPed *leader = nearPed->m_leader;
+	if (WillHelpLeader(nearPed, leader, ped))
+	{
+		nearPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, attackerPed);
+		nearPed->SetObjectiveTimer(30000);
+	}
+}
+
 void
 CPed::InformMyGangOfAttack(CEntity *attacker)
 {
@@ -1019,12 +1030,7 @@ CPed::InformMyGangOfAttack(CEntity *attacker)
 	for (int i = 0; i < m_numNearPeds; i++)	{
 		CPed *nearPed = m_nearPeds[i];
 		if (nearPed && nearPed != this) {
-			CPed *leader = nearPed->m_leader;
-			if (WillHelpLeader(nearPed, leader, this))
-			{
-				nearPed->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, attackerPed);
-				nearPed->SetObjectiveTimer(30000);
-			}
+			AskToHelpAgainst(nearPed, this, attackerPed);
 		}
 	}
 }
