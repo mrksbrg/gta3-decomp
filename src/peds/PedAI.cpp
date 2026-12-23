@@ -3453,12 +3453,17 @@ CPed::SetCarJack(CVehicle* car)
 	if(car->bIsBus)
 		pedInSeat = car->pDriver;
 
-	if (CanCarJack(this, car))
-		if (CanBeCarJacked(pedInSeat))
-			if (m_nPedState != PED_CARJACK && !m_pVehicleAnim)
-				if ((car->IsDoorReady(door) || car->IsDoorFullyOpen(door)))
-					if (IsDoorUnused(car, doorFlag))
-						SetCarJack_AllClear(car, m_vehDoor, doorFlag);
+	if (!CanCarJack(this, car))
+		return;
+	if (!CanBeCarJacked(pedInSeat))
+		return;
+	if (!(m_nPedState != PED_CARJACK && !m_pVehicleAnim))
+		return;
+	if (!((car->IsDoorReady(door) || car->IsDoorFullyOpen(door))))
+		return;
+	if (!IsDoorUnused(car, doorFlag))
+		return;
+	SetCarJack_AllClear(car, m_vehDoor, doorFlag);
 }
 
 void
