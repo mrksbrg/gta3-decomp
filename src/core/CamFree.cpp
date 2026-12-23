@@ -659,6 +659,29 @@ LimitTurretHeight(float &carGunUD)
 	}
 }
 
+static void
+RaiseTurret(CVehicle *car, CVector &hi)
+{
+	float &carGunUD = ((CAutomobile*)car)->m_fCarGunUD;
+
+	float alphaToFace = Atan2(hi.z, hi.Magnitude2D()) + DEGTORAD(15.0f);
+	float neededAlphaTurn = alphaToFace - carGunUD;
+	float alphaTurnPerFrame = CTimer::GetTimeStep() * 0.02f;
+
+	if (neededAlphaTurn > alphaTurnPerFrame) {
+		float neededTurn = alphaTurnPerFrame;
+		carGunUD = neededTurn + carGunUD;
+	} else {
+		if (neededAlphaTurn >= -alphaTurnPerFrame) {
+			carGunUD = alphaToFace;
+		} else {
+			carGunUD = carGunUD - alphaTurnPerFrame;
+		}
+	}
+
+	LimitTurretHeight(carGunUD);
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1059,24 +1082,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 		// Because firetruk turret also has Y movement
 		if (car->GetModelIndex() == MI_FIRETRUCK) {
-			float &carGunUD = ((CAutomobile*)car)->m_fCarGunUD;
-
-			float alphaToFace = Atan2(hi.z, hi.Magnitude2D()) + DEGTORAD(15.0f);
-			float neededAlphaTurn = alphaToFace - carGunUD;
-			float alphaTurnPerFrame = CTimer::GetTimeStep() * 0.02f;
-
-			if (neededAlphaTurn > alphaTurnPerFrame) {
-				neededTurn = alphaTurnPerFrame;
-				carGunUD = neededTurn + carGunUD;
-			} else {
-				if (neededAlphaTurn >= -alphaTurnPerFrame) {
-					carGunUD = alphaToFace;
-				} else {
-					carGunUD = carGunUD - alphaTurnPerFrame;
-				}
-			}
-
-			LimitTurretHeight(carGunUD);
+			RaiseTurret(car, hi);
 		}
 	}
 }
