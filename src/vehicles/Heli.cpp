@@ -975,6 +975,17 @@ RewardForDestroyingHeli(CVector &pos, int i)
 		pos, i + 19843, false);
 }
 
+static void
+LoseTailAndSpin(int i)
+{
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_BACKROTOR);
+	CHeli::pHelis[i]->SpawnFlyingComponent(HELI_TAIL);
+	CHeli::pHelis[i]->m_fAngularSpeed *= -2.5f;
+	CHeli::pHelis[i]->bRenderScorched = true;
+
+	TheCamera.CamShake(0.4f, CHeli::pHelis[i]->GetPosition().x, CHeli::pHelis[i]->GetPosition().y, CHeli::pHelis[i]->GetPosition().z);
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -1072,12 +1083,7 @@ CHeli::UpdateHelis(void)
 		}else if(pHelis[i] && pHelis[i]->m_heliStatus == HELI_STATUS_SHOT_DOWN && CTimer::GetTimeInMilliseconds()+7000 > pHelis[i]->m_nExplosionTimer){
 			// First part of explosion
 			if(CTimer::GetPreviousTimeInMilliseconds()+7000 < pHelis[i]->m_nExplosionTimer){
-				pHelis[i]->SpawnFlyingComponent(HELI_BACKROTOR);
-				pHelis[i]->SpawnFlyingComponent(HELI_TAIL);
-				pHelis[i]->m_fAngularSpeed *= -2.5f;
-				pHelis[i]->bRenderScorched = true;
-
-				TheCamera.CamShake(0.4f, pHelis[i]->GetPosition().x, pHelis[i]->GetPosition().y, pHelis[i]->GetPosition().z);
+				LoseTailAndSpin(i);
 
 				CVector pos = pHelis[i]->GetPosition() - 2.5f*pHelis[i]->GetForward();
 				CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
