@@ -358,6 +358,18 @@ WidenCarFOVWithSpeed(CCam *cam, CVehicle *car, bool isCarOrBike)
 	cam->FOV = Clamp(cam->FOV, DefaultFOV, DefaultFOV + 30.0f);
 }
 
+static float
+LimitToRange(float value, float min, float max)
+{
+	if (value <= max) {
+		if (value < min)
+			value = min;
+	} else {
+		value = max;
+	}
+	return value;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -598,12 +610,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	}
 	float maxAlphaBlendAmount = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][6];
 	float targetAlphaBlendAmount = (1.0f - Pow(CARCAM_SET[camSetArrPos][5], CTimer::GetTimeStep())) * (targetAlpha - Alpha);
-	if (targetAlphaBlendAmount <= maxAlphaBlendAmount) {
-		if (targetAlphaBlendAmount < -maxAlphaBlendAmount)
-			targetAlphaBlendAmount = -maxAlphaBlendAmount;
-	} else {
-		targetAlphaBlendAmount = maxAlphaBlendAmount;
-	}
+	targetAlphaBlendAmount = LimitToRange(targetAlphaBlendAmount, -maxAlphaBlendAmount, maxAlphaBlendAmount);
 
 	// Using GetCarGun(LR/UD) will give us same unprocessed RightStick value as SA
 	float stickX = -(pad->GetCarGunLeftRight());
