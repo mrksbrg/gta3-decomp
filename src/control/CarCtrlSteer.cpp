@@ -68,6 +68,14 @@ EndWaitingWhenTimeIsOver(CVehicle* pVehicle)
 	}
 }
 
+static void
+UseOnlyHandbrake(float& accel, float& brake, bool& handbrake)
+{
+	accel = 0.0f;
+	brake = 0.0f;
+	handbrake = true;
+}
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
@@ -91,23 +99,17 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		break;
 	case TEMPACT_HANDBRAKETURNLEFT:
 		swerve = -1.0f; // It seems like this should be swerve = 1.0f (fixed in VC)
-		accel = 0.0f;
-		brake = 0.0f;
-		handbrake = true;
+		UseOnlyHandbrake(accel, brake, handbrake);
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKETURNRIGHT:
 		swerve = 1.0f; // It seems like this should be swerve = -1.0f (fixed in VC)
-		accel = 0.0f;
-		brake = 0.0f;
-		handbrake = true;
+		UseOnlyHandbrake(accel, brake, handbrake);
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_HANDBRAKESTRAIGHT:
 		swerve = 0.0f;
-		accel = 0.0f;
-		brake = 0.0f;
-		handbrake = true;
+		UseOnlyHandbrake(accel, brake, handbrake);
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_TURNLEFT:
