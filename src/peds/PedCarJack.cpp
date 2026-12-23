@@ -16,15 +16,9 @@ extern CVector vecPedQuickDraggedOutCarAnimOffset;
 extern CVector vecPedDraggedOutCarAnimOffset;
 
 static bool
-IsPlayerOrKiller(CPed *ped)
-{
-	return ped->IsPlayer() || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
-}
-
-static bool
 CanCarJack(CPed *ped, CVehicle *car)
 {
-	return ped->m_fHealth > 0.0f && (IsPlayerOrKiller(ped) ||
+	return ped->m_fHealth > 0.0f && (ped->IsPlayer() || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS ||
 	       (car->VehicleCreatedBy != MISSION_VEHICLE && car->GetModelIndex() != MI_DODO));
 }
 
