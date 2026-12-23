@@ -398,6 +398,14 @@ CStreaming::LoadCdDirectory(void)
 	ms_imageSize /= CDSTREAM_SECTOR_SIZE;
 }
 
+static void
+TrimEntryName(const CDirectory::DirectoryInfo &direntry, char *dot)
+{
+	if(dot) *dot = '\0';
+	if(direntry.size > (uint32)CStreaming::ms_streamingBufferSize)
+		CStreaming::ms_streamingBufferSize = direntry.size;
+}
+
 void
 CStreaming::LoadCdDirectory(const char *dirname, int n)
 {
@@ -416,9 +424,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 	while(CFileMgr::Read(fd, (char*)&direntry, sizeof(direntry))){
 		dot = strchr(direntry.name, '.');
 		assert(dot);
-		if(dot) *dot = '\0';
-		if(direntry.size > (uint32)ms_streamingBufferSize)
-			ms_streamingBufferSize = direntry.size;
+		TrimEntryName(direntry, dot);
 
 		if(!CGeneral::faststrcmp(dot+1, "DFF") || !CGeneral::faststrcmp(dot+1, "dff")){
 			if(CModelInfo::GetModelInfo(direntry.name, &modelId)){
