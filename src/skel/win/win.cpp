@@ -1210,6 +1210,20 @@ IsSameMode(const D3DFORMAT &format, const UINT &height, const D3DDISPLAYMODE &mo
 	return mode.Width == width && mode.Height == height && mode.Format == format;
 }
 
+static D3DFORMAT
+FindFormatOfDepth(const UINT &depth)
+{
+	D3DFORMAT format;
+
+	if ( depth == 32 )
+		format = D3DFMT_X8R8G8B8;
+	else if ( depth == 24 )
+		format = D3DFMT_R8G8B8;
+	else
+		format = D3DFMT_R5G6B5;
+	return format;
+}
+
 UINT GetBestRefreshRate(UINT width, UINT height, UINT depth)
 {
 #ifdef USE_D3D9
@@ -1220,14 +1234,7 @@ UINT GetBestRefreshRate(UINT width, UINT height, UINT depth)
 	ASSERT(d3d != nil);
 	
 	UINT refreshRate = INT_MAX;
-	D3DFORMAT format;
-
-	if ( depth == 32 )
-		format = D3DFMT_X8R8G8B8;
-	else if ( depth == 24 )
-		format = D3DFMT_R8G8B8;
-	else
-		format = D3DFMT_R5G6B5;
+	D3DFORMAT format = FindFormatOfDepth(depth);
 	
 #ifdef USE_D3D9
 	UINT modeCount = d3d->GetAdapterModeCount(GcurSel, format);
