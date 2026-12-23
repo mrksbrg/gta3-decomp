@@ -169,6 +169,23 @@ AimSpawnAreaWithVehicle(SpawnArea& area, const CVector2D& vecPlayerVehicleSpeed,
 	area.testForCollision = false;
 }
 
+static void
+SetSpawnAreaForFastVehicle(SpawnArea& area)
+{
+	switch (CTimer::GetFrameCounter() & 3) {
+	case 0:
+	case 1:
+		SetNarrowSpawnAreaAhead(area);
+		break;
+	case 2:
+		SetSpawnAreaAhead(area);
+		break;
+	case 3:
+		SetSpawnAreaAside(area);
+		break;
+	}
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -223,18 +240,7 @@ CCarCtrl::GenerateOneRandomCar()
 		/* Player is moving fast in vehicle */
 		/* Prefer spawning vehicles very far away from him. */
 		AimSpawnAreaWithVehicle(area, vecPlayerVehicleSpeed, fPlayerVehicleSpeed);
-		switch (CTimer::GetFrameCounter() & 3) {
-		case 0:
-		case 1:
-			SetNarrowSpawnAreaAhead(area);
-			break;
-		case 2:
-			SetSpawnAreaAhead(area);
-			break;
-		case 3:
-			SetSpawnAreaAside(area);
-			break;
-		}
+		SetSpawnAreaForFastVehicle(area);
 	}else if (fPlayerVehicleSpeed > 0.1f){ /* 18 km/h */
 		/* Player is moving moderately fast in vehicle */
 		/* Spawn more vehicles to player's side. */
