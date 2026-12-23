@@ -80,19 +80,10 @@ IsGangOrCriminal(CEntity *ent)
 	return ent->GetModelIndex() >= MI_GANG01 && ent->GetModelIndex() <= MI_CRIMINAL02;
 }
 
-void
-CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
+static int
+FindEntityRef(CEntity *ent, eEventEntity entityType, bool &copsDontCare)
 {
-	int i;
 	int ref;
-	bool copsDontCare;
-
-#ifdef SQUEEZE_PERFORMANCE
-	if (type == EVENT_INJURED_PED) {
-		gAccidentManager.ReportAccident((CPed*)ent);
-		return;
-	}
-#endif
 
 	copsDontCare = false;
 	switch(entityType){
@@ -112,6 +103,24 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 		ref = 0;
 		break;
 	}
+	return ref;
+}
+
+void
+CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
+{
+	int i;
+	int ref;
+	bool copsDontCare;
+
+#ifdef SQUEEZE_PERFORMANCE
+	if (type == EVENT_INJURED_PED) {
+		gAccidentManager.ReportAccident((CPed*)ent);
+		return;
+	}
+#endif
+
+	ref = FindEntityRef(ent, entityType, copsDontCare);
 
 	// only update time if event exists already
 	for(i = 0; i < NUMEVENTS; i++)
