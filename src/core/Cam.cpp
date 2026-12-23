@@ -1548,6 +1548,14 @@ IsPlayerMovingMouse(float MouseX, float MouseY)
 	return (MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled();
 }
 
+#ifdef FREE_CAM
+static bool
+IsCamAngleBeyondLimit(float Alpha, float fBaseDist)
+{
+	return (CCamera::bFreeCam && Alpha > 0.0f) || (!CCamera::bFreeCam && Alpha > fBaseDist);
+}
+#endif
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1618,7 +1626,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 
 	// SA code
 #ifdef FREE_CAM
-	if((CCamera::bFreeCam && Alpha > 0.0f) || (!CCamera::bFreeCam && Alpha > fBaseDist))
+	if(IsCamAngleBeyondLimit(Alpha, fBaseDist))
 #else
 	if(Alpha > fBaseDist)	// comparing an angle against a distance?
 #endif
