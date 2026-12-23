@@ -11,3 +11,4 @@ mac-009,src/rw/MemoryMgr.cpp,smell duplicated code,2026-12-23 17:42,ac999125a6,9
 mac-010,src/audio/AudioLogicVehicleNoise.cpp,function cAudioManager::ProcessVehicleSkidding,2026-12-23 17:45,2254ddca07,8.5,2,2026-12-23 17:46,05889414f8,8.51,kept
 mac-011,src/control/CarCtrlSpawn.cpp,smell long and nested spawning of a car,2026-12-23 17:51,3eb41cbbdf,7.19,16,2026-12-23 17:52,00db71dbd2,7.86,kept
 mac-012,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessPlayersVehicleEngine,2026-12-23 17:58,66a73d8ee0,3.77,4,2026-12-23 17:59,4ec5bc8963,3.81,kept
+mac-013,src/text/Text.cpp,smell Read text and turn it into bytes without repeated loops.,2026-12-23 18:02,1d18640d78,8.69,,,,,open
