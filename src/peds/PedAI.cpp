@@ -58,6 +58,12 @@ CanKeepObjective(CPed *ped)
 		|| ped->m_objective == ped->m_leader->m_objective;
 }
 
+static bool
+HasLeaderLeftCar(CPed *ped)
+{
+	return (!ped->m_leader->bInVehicle || ped->m_leader->m_nPedState == PED_EXIT_CAR) && ped->m_objective != OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -196,7 +202,7 @@ CPed::UpdateFromLeader(void)
 			}
 		}
 	} else if (bInVehicle) {
-		if ((!m_leader->bInVehicle || m_leader->m_nPedState == PED_EXIT_CAR) && m_objective != OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT) {
+		if (HasLeaderLeftCar(this)) {
 
 			switch (m_leader->m_objective) {
 				case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
