@@ -21,6 +21,7 @@ import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
+import ready  # noqa: E402
 import series  # noqa: E402
 import tested  # noqa: E402
 
@@ -166,6 +167,15 @@ class Randoms(unittest.TestCase):
         b = "void\nf(void)\n{\n\tif(a && b)\n\t\tg(myrand(), myrand());\n}\nvoid\nh(void)\n{\n\tc();\n}\n"
         self.assertTrue(randoms.in_change(b, b.replace("a && b", "both(a, b)")))
         self.assertFalse(randoms.in_change(b, b.replace("c()", "d()")))
+
+
+class Ready(unittest.TestCase):
+    def test_bars(self):
+        from collections import Counter as C
+        r = {"good.cpp": {"f": C(killed=5, survived=1), "few": C(killed=4), "weak": C(killed=2, survived=4)},
+             "low.cpp": {"f": C(killed=5, survived=1), "g": C(survived=5)}, "none.cpp": {"f": C(no_coverage=9)}}
+        self.assertEqual([x[:4] for x in ready.rows(r)], [["good.cpp", "f", 6, 5]])
+        self.assertEqual([f for f, _ in ready.blocked(["good.cpp", "low.cpp", "none.cpp", "new.cpp"], r)], ["low.cpp"])
 
 
 class Series(unittest.TestCase):

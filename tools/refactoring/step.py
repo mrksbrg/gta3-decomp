@@ -39,6 +39,7 @@ import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
+import ready  # noqa: E402
 import series  # noqa: E402
 import tested  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
@@ -109,6 +110,12 @@ def main():
     problem = check_scope(a.recipe, a.function, files) or series.problem(a.series, a.function, files)
     say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
     if problem:
+        return 1
+
+    low = ready.blocked(files)
+    if low:
+        say("tests", "FAIL: the replay notices only %.1f%% of the tested faults in %s, the bar is %.0f%%"
+            % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
         return 1
 
     random = []
