@@ -1438,6 +1438,14 @@ ScaleAdhesion(CPhysical *A, CColPoint &colpoint, float impulseA, float adhesion)
 	return adhesion;
 }
 
+static bool
+IsVehicleLyingOnRoof(CPhysical *A)
+{
+	return A->IsVehicle() && A->GetUp().z < -0.6f &&
+		Abs(A->m_vecMoveSpeed.x) < 0.05f &&
+		Abs(A->m_vecMoveSpeed.y) < 0.05f;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -1589,9 +1597,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
 
 						float imp = impulseA;
-						if(A->IsVehicle() && A->GetUp().z < -0.6f &&
-						   Abs(A->m_vecMoveSpeed.x) < 0.05f &&
-						   Abs(A->m_vecMoveSpeed.y) < 0.05f)
+						if(IsVehicleLyingOnRoof(A))
 							imp *= 0.1f;
 
 						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
@@ -1610,9 +1616,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
 
 						float imp = impulseA;
-						if(A->IsVehicle() && A->GetUp().z < -0.6f &&
-						   Abs(A->m_vecMoveSpeed.x) < 0.05f &&
-						   Abs(A->m_vecMoveSpeed.y) < 0.05f)
+						if(IsVehicleLyingOnRoof(A))
 							imp *= 0.1f;
 
 						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
