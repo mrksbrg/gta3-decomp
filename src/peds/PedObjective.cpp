@@ -251,6 +251,19 @@ ChooseDistanceBehindObstacle(CPed *ped, float &maxDistToKeep)
 	}
 }
 
+static void
+SeekCarOrBoat(CPed *ped)
+{
+	if (!ped->m_carInObjective->IsBoat() || ped->m_nPedState == PED_SEEK_IN_BOAT) {
+		if (ped->m_nPedState != PED_SEEK_CAR)
+			ped->SetSeekCar(ped->m_carInObjective, 0);
+	} else {
+		ped->SetSeekBoatPosition(ped->m_carInObjective);
+	}
+	if (ped->m_nMoveState == PEDMOVE_STILL && !ped->bVehEnterDoorIsBlocked)
+		ped->SetMoveState(PEDMOVE_RUN);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -953,14 +966,7 @@ CPed::ProcessObjective(void)
 							RestorePreviousState();
 							return;
 						}
-						if (!m_carInObjective->IsBoat() || m_nPedState == PED_SEEK_IN_BOAT) {
-							if (m_nPedState != PED_SEEK_CAR)
-								SetSeekCar(m_carInObjective, 0);
-						} else {
-							SetSeekBoatPosition(m_carInObjective);
-						}
-						if (m_nMoveState == PEDMOVE_STILL && !bVehEnterDoorIsBlocked)
-							SetMoveState(PEDMOVE_RUN);
+						SeekCarOrBoat(this);
 
 						if (m_carInObjective && m_carInObjective->m_fHealth > 0.0f) {
 							distWithTarget = m_carInObjective->GetPosition() - GetPosition();
