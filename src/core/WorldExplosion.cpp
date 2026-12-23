@@ -169,6 +169,12 @@ SwitchToPhysics(CPhysical *pEntity, CVehicle *pVehicle)
 	}
 }
 
+static bool
+IsNotInVehicle(CPhysical *pEntity, CPed *pPed)
+{
+	return !pEntity->IsPed() || !pPed->bInVehicle;
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -183,7 +189,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 		CPed *pPed = (CPed *)pEntity;
 		CObject *pObject = (CObject *)pEntity;
 		CVehicle *pVehicle = (CVehicle *)pEntity;
-		if(!pEntity->bExplosionProof && (!pEntity->IsPed() || !pPed->bInVehicle)) {
+		if(!pEntity->bExplosionProof && (IsNotInVehicle(pEntity, pPed))) {
 			if(pEntity->GetIsStatic()) {
 				if(pEntity->IsObject()) {
 					if (fPower > pObject->m_fUprootLimit || IsFence(pObject->GetModelIndex())) {
