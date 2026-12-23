@@ -801,6 +801,41 @@ CShadows::RenderStoredShadows(void)
 	POP_RENDERGROUP();
 }
 
+static void
+DrawAndMarkStaticShadow(int32 j)
+{
+	for ( CPolyBunch *bunch = CShadows::aStaticShadows[j].m_pPolyBunch; bunch != NULL; bunch = bunch->m_pNext )
+	{
+		RwImVertexIndex *pIndexes;
+		RwIm3DVertex *pVerts;
+
+		RenderBuffer::StartStoring(3 * (bunch->m_nNumVerts - 2), bunch->m_nNumVerts, &pIndexes, &pVerts);
+
+		ASSERT(pIndexes != NULL);
+		ASSERT(pVerts != NULL);
+
+		for ( int32 k = 0; k < bunch->m_nNumVerts; k++ )
+		{
+			RwIm3DVertexSetRGBA(&pVerts[k],
+					CShadows::aStaticShadows[j].m_nRed,
+					CShadows::aStaticShadows[j].m_nGreen,
+					CShadows::aStaticShadows[j].m_nBlue,
+					(int32)(CShadows::aStaticShadows[j].m_nIntensity * (1.0f - CWeather::Foggyness * 0.5f)));
+
+			RwIm3DVertexSetU  (&pVerts[k], bunch->m_aU[k] / 200.0f);
+			RwIm3DVertexSetV  (&pVerts[k], bunch->m_aV[k] / 200.0f);
+			RwIm3DVertexSetPos(&pVerts[k], bunch->m_aVerts[k].x, bunch->m_aVerts[k].y,  bunch->m_aVerts[k].z + 0.03f);
+		}
+
+		for ( int32 k = 0; k < 3 * (bunch->m_nNumVerts - 2); k++ )
+			pIndexes[k] = ShadowIndexList[k];
+
+		RenderBuffer::StopStoring();
+	}
+
+	CShadows::aStaticShadows[j].m_bRendered = true;
+}
+
 void
 CShadows::RenderStaticShadows(void)
 {
@@ -832,36 +867,7 @@ CShadows::RenderStaticShadows(void)
 						&& aStaticShadows[i].m_nType    == aStaticShadows[j].m_nType
 						&& aStaticShadows[i].m_pTexture == aStaticShadows[j].m_pTexture )
 				{
-					for ( CPolyBunch *bunch = aStaticShadows[j].m_pPolyBunch; bunch != NULL; bunch = bunch->m_pNext )
-					{
-						RwImVertexIndex *pIndexes;
-						RwIm3DVertex *pVerts;
-
-						RenderBuffer::StartStoring(3 * (bunch->m_nNumVerts - 2), bunch->m_nNumVerts, &pIndexes, &pVerts);
-
-						ASSERT(pIndexes != NULL);
-						ASSERT(pVerts != NULL);
-
-						for ( int32 k = 0; k < bunch->m_nNumVerts; k++ )
-						{
-							RwIm3DVertexSetRGBA(&pVerts[k],
-									aStaticShadows[j].m_nRed,
-									aStaticShadows[j].m_nGreen,
-									aStaticShadows[j].m_nBlue,
-									(int32)(aStaticShadows[j].m_nIntensity * (1.0f - CWeather::Foggyness * 0.5f)));
-
-							RwIm3DVertexSetU  (&pVerts[k], bunch->m_aU[k] / 200.0f);
-							RwIm3DVertexSetV  (&pVerts[k], bunch->m_aV[k] / 200.0f);
-							RwIm3DVertexSetPos(&pVerts[k], bunch->m_aVerts[k].x, bunch->m_aVerts[k].y,  bunch->m_aVerts[k].z + 0.03f);
-						}
-
-						for ( int32 k = 0; k < 3 * (bunch->m_nNumVerts - 2); k++ )
-							pIndexes[k] = ShadowIndexList[k];
-
-						RenderBuffer::StopStoring();
-					}
-
-					aStaticShadows[j].m_bRendered = true;
+					DrawAndMarkStaticShadow(j);
 				}
 			}
 
