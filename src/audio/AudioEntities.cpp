@@ -1,0 +1,218 @@
+#include "common.h"
+#include "harness.h"
+#include "AudioManager.h"
+#include "audio_enums.h"
+#include "AudioScriptObject.h"
+#include "MusicManager.h"
+#include "Timer.h"
+#include "DMAudio.h"
+#include "sampman.h"
+#include "Camera.h"
+#include "World.h"
+#include "Entity.h"
+
+int32
+cAudioManager::CreateEntity(eAudioType type, void *entity)
+{
+	if (!m_bIsInitialised)
+		return AEHANDLE_ERROR_NOAUDIOSYS;
+	if (!entity)
+		return AEHANDLE_ERROR_NOENTITY;
+	if (type >= TOTAL_AUDIO_TYPES)
+		return AEHANDLE_ERROR_BADAUDIOTYPE;
+
+#ifdef FIX_BUGS
+	// since sound could still play after entity deletion let's make sure we don't override one that is in use
+	// find all the free entity IDs that are being used by queued samples
+	int32 stillUsedEntities[NUM_CHANNELS_GENERIC * NUM_SOUND_QUEUES];
+	uint32 stillUsedEntitiesCount = 0;
+
+	for (uint8 i = 0; i < NUM_SOUND_QUEUES; i++)
+		for (uint8 j = 0; j < m_nRequestedCount[i]; j++) {
+			tSound &sound = m_aRequestedQueue[i][m_aRequestedOrderList[i][j]];
+			if (sound.m_nEntityIndex < 0) continue;
+			if (!m_asAudioEntities[sound.m_nEntityIndex].m_bIsUsed) {
+				bool found = false;
+				for (uint8 k = 0; k < stillUsedEntitiesCount; k++) {
+					if (stillUsedEntities[k] == sound.m_nEntityIndex) {
+						found = true;
+						break;
+					}
+				}
+				if (!found)
+					stillUsedEntities[stillUsedEntitiesCount++] = sound.m_nEntityIndex;
+			}
+		}
+#endif
+
+	for (uint32 i = 0; i < NUM_AUDIOENTITIES; i++) {
+		if (!m_asAudioEntities[i].m_bIsUsed) {
+#ifdef FIX_BUGS
+			// skip if ID is still used by queued sample
+			bool skip = false;
+			for (uint8 j = 0; j < stillUsedEntitiesCount; j++) {
+				if (stillUsedEntities[j] == i) {
+					//debug("audio entity %i still used, skipping\n", i);
+					skip = true;
+					break;
+				}
+			}
+			if (skip)
+				continue;
+#endif
+
+			m_asAudioEntities[i].m_bIsUsed = TRUE;
+			m_asAudioEntities[i].m_bStatus = FALSE;
+			m_asAudioEntities[i].m_nType = type;
+			m_asAudioEntities[i].m_pEntity = entity;
+			m_asAudioEntities[i].m_awAudioEvent[0] = SOUND_NO_SOUND;
+			m_asAudioEntities[i].m_awAudioEvent[1] = SOUND_NO_SOUND;
+			m_asAudioEntities[i].m_awAudioEvent[2] = SOUND_NO_SOUND;
+			m_asAudioEntities[i].m_awAudioEvent[3] = SOUND_NO_SOUND;
+			m_asAudioEntities[i].m_AudioEvents = 0;
+			m_aAudioEntityOrderList[m_nAudioEntitiesCount++] = i;
+			return i;
+		}
+	}
+	return AEHANDLE_ERROR_NOFREESLOT;
+}
+
+static bool8
+IsEntityUsed(cAudioManager *manager, int32 id)
+{
+	return manager->m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && manager->m_asAudioEntities[id].m_bIsUsed;
+}
+
+void
+cAudioManager::DestroyEntity(int32 id)
+{
+	if (IsEntityUsed(this, id)) {
+		m_asAudioEntities[id].m_bIsUsed = FALSE;
+		for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
+			if (id == m_aAudioEntityOrderList[i]) {
+				if (i < NUM_AUDIOENTITIES - 1)
+					memmove(&m_aAudioEntityOrderList[i], &m_aAudioEntityOrderList[i + 1], sizeof(uint32) * (m_nAudioEntitiesCount - (i + 1)));
+				m_aAudioEntityOrderList[--m_nAudioEntitiesCount] = NUM_AUDIOENTITIES;
+				return;
+			}
+		}
+	}
+}
+
+bool8
+cAudioManager::GetEntityStatus(int32 id)
+{
+	if (IsEntityUsed(this, id))
+		return m_asAudioEntities[id].m_bStatus;
+	return FALSE;
+}
+
+void
+cAudioManager::SetEntityStatus(int32 id, bool8 status)
+{
+	if (IsEntityUsed(this, id))
+		m_asAudioEntities[id].m_bStatus = status;
+}
+
+void *
+cAudioManager::GetEntityPointer(int32 id)
+{
+	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+		return m_asAudioEntities[id].m_pEntity;
+	return NULL;
+}
+
+static Const uint8 OneShotPriority[] = {
+										3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 3, 5, 2, 2, 1, 1, 3, 1, 3, 3, 1, 1, 1, 4, 4, 3, 1, 1,
+										1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 1, 1, 3, 2, 2, 2, 2, 0, 0, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+										1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 3, 1, 1, 1, 9,
+										2, 2, 0, 0, 0, 0, 3, 3, 5, 1, 1, 1, 1, 3, 4, 7, 6, 6, 6, 6, 1, 3, 4, 3, 4, 2, 1, 3, 5, 4, 6, 6, 1, 3,
+										1, 1, 1, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+										};
+
+void
+cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
+{
+	if (m_bIsInitialised) {
+		if (index >= 0 && index < NUM_AUDIOENTITIES) {
+			tAudioEntity &entity = m_asAudioEntities[index];
+			if (entity.m_bIsUsed) {
+				if (sound < SOUND_TOTAL_SOUNDS) {
+					if (entity.m_nType == AUDIOTYPE_SCRIPTOBJECT) {
+						if (m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal < ARRAY_SIZE(m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices)) {
+							entity.m_awAudioEvent[0] = sound;
+							entity.m_AudioEvents = 1;
+							m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices[m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal++] = index;
+						}
+					} else {
+						int32 i = 0;
+						while (TRUE) {
+							if (i >= entity.m_AudioEvents) {
+								if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS) {
+									entity.m_awAudioEvent[i] = sound;
+									entity.m_afVolume[i] = vol;
+									entity.m_AudioEvents++;
+								}
+								return;
+							}
+							if (OneShotPriority[entity.m_awAudioEvent[i]] > OneShotPriority[sound])
+								break;
+							i++;
+						}
+						if (i < NUM_AUDIOENTITY_EVENTS - 1) {
+							memmove(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(int16));
+							memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(float));
+						}
+						entity.m_awAudioEvent[i] = sound;
+						entity.m_afVolume[i] = vol;
+						if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS)
+							entity.m_AudioEvents++;
+					}
+				}
+			}
+		}
+	}
+}
+
+void
+cAudioManager::DestroyAllGameCreatedEntities()
+{
+	cAudioScriptObject *entity;
+
+	if (m_bIsInitialised) {
+		for (uint32 i = 0; i < NUM_AUDIOENTITIES; i++) {
+			if (m_asAudioEntities[i].m_bIsUsed) {
+				switch (m_asAudioEntities[i].m_nType) {
+				case AUDIOTYPE_PHYSICAL:
+				case AUDIOTYPE_EXPLOSION:
+				case AUDIOTYPE_WEATHER:
+				case AUDIOTYPE_CRANE:
+				case AUDIOTYPE_GARAGE:
+				case AUDIOTYPE_FIREHYDRANT:
+					DestroyEntity(i);
+					break;
+				case AUDIOTYPE_SCRIPTOBJECT:
+					entity = (cAudioScriptObject *)m_asAudioEntities[i].m_pEntity;
+					if (entity) {
+						delete entity;
+						m_asAudioEntities[i].m_pEntity = nil;
+					}
+					DestroyEntity(i);
+					break;
+				default:
+					break;
+				}
+			}
+		}
+		m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal = 0;
+	}
+}
+
+void
+cAudioManager::InterrogateAudioEntities()
+{
+	for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
+		ProcessEntity(m_aAudioEntityOrderList[i]);
+		m_asAudioEntities[m_aAudioEntityOrderList[i]].m_AudioEvents = 0;
+	}
+}

@@ -28,3 +28,6 @@ src/renderer/HudMessages.cpp,src/renderer/Hud.cpp,9cc3f28ee2
 src/peds/PopulationAdd.cpp,src/peds/Population.cpp,d437f19749
 src/peds/PopulationObjects.cpp,src/peds/Population.cpp,d437f19749
 src/peds/PopulationZones.cpp,src/peds/Population.cpp,d437f19749
+src/audio/AudioDevice.cpp,src/audio/AudioManager.cpp,f42b2f8320
+src/audio/AudioEntities.cpp,src/audio/AudioManager.cpp,f42b2f8320
+src/audio/AudioQueue.cpp,src/audio/AudioManager.cpp,f42b2f8320
