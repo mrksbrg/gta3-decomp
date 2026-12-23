@@ -146,6 +146,21 @@ ResizeTriangles(CColModel *model, const CColModel &other)
 	}
 }
 
+static void
+CopyUsedBoxes(CColModel *model, const CColModel &other)
+{
+	int i;
+
+	if(model->numBoxes != other.numBoxes){
+		model->numBoxes = other.numBoxes;
+		if(model->boxes)
+			RwFree(model->boxes);
+		model->boxes = (CColBox*)RwMalloc(model->numBoxes*sizeof(CColBox));
+	}
+	for(i = 0; i < model->numBoxes; i++)
+		model->boxes[i] = other.boxes[i];
+}
+
 CColModel&
 CColModel::operator=(const CColModel &other)
 {
@@ -177,14 +192,7 @@ CColModel::operator=(const CColModel &other)
 
 	// copy boxes
 	if(other.numBoxes){
-		if(numBoxes != other.numBoxes){
-			numBoxes = other.numBoxes;
-			if(boxes)
-				RwFree(boxes);
-			boxes = (CColBox*)RwMalloc(numBoxes*sizeof(CColBox));
-		}
-		for(i = 0; i < numBoxes; i++)
-			boxes[i] = other.boxes[i];
+		CopyUsedBoxes(this, other);
 	}else{
 		numBoxes = 0;
 		if(boxes)
