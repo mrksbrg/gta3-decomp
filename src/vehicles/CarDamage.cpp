@@ -141,6 +141,12 @@ IsDamagedByImpulse(CAutomobile *car, float impulse)
 	return impulse > 25.0f && car->GetStatus() != STATUS_WRECKED;
 }
 
+static bool
+IsPlayerHitHard(CAutomobile *car, float impulse)
+{
+	return car->GetStatus() == STATUS_PLAYER && impulse > 50.0f;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -170,7 +176,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		if(IsPoliceCarRammedByPlayer(this))
 			FindPlayerPed()->SetWantedLevelNoDrop(1);
 
-		if(GetStatus() == STATUS_PLAYER && impulse > 50.0f){
+		if(IsPlayerHitHard(this, impulse)){
 			uint8 freq = Min(0.4f*impulse*2000.0f/m_fMass + 100.0f, 250.0f);
 			CPad::GetPad(0)->StartShake(40000/freq, freq);
 		}
