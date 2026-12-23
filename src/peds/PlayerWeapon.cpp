@@ -17,6 +17,13 @@
 #include "CarCtrl.h"
 #include "SaveBuf.h"
 
+static bool
+CanSpray(eWeaponType weapon)
+{
+	return weapon == WEAPONTYPE_FLAMETHROWER || weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI || weapon == WEAPONTYPE_SHOTGUN || 
+		weapon == WEAPONTYPE_AK47 || weapon == WEAPONTYPE_M16;
+}
+
 bool
 CPlayerPed::DoWeaponSmoothSpray(void)
 {
@@ -26,8 +33,7 @@ CPlayerPed::DoWeaponSmoothSpray(void)
 		if(CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI))
 			return false;
 #endif
-		if (weapon == WEAPONTYPE_FLAMETHROWER || weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI || weapon == WEAPONTYPE_SHOTGUN || 
-			weapon == WEAPONTYPE_AK47 || weapon == WEAPONTYPE_M16 || weapon == WEAPONTYPE_HELICANNON)
+		if (CanSpray(weapon) || weapon == WEAPONTYPE_HELICANNON)
 			return true;
 	}
 	return false;
