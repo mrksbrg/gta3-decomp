@@ -819,6 +819,21 @@ IsBindableKey(int32 key)
 	       key != rsLWIN && key != rsRWIN && key != rsRALT;
 }
 
+static void
+DeleteMatchingInitiators(int typeOfControl, e_ControllerAction action)
+{
+	if (typeOfControl == KEYBOARD) {
+		ControlsManager.DeleteMatchingActionInitiators(action, *pControlEdit, KEYBOARD);
+		ControlsManager.DeleteMatchingActionInitiators(action, *pControlEdit, OPTIONAL_EXTRA);
+	} else {
+		if (typeOfControl == MOUSE) {
+			ControlsManager.DeleteMatchingActionInitiators(action, MouseButtonJustClicked, MOUSE);
+		} else if (typeOfControl == JOYSTICK) {
+			ControlsManager.DeleteMatchingActionInitiators(action, JoyButtonJustClicked, JOYSTICK);
+		}
+	}
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -854,16 +869,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 #endif
 		ControlsManager.ClearSettingsAssociatedWithAction(action, typeToSave);
 	if (!DisplayComboButtonErrMsg && !escPressed && !invalidKey) {
-		if (typeOfControl == KEYBOARD) {
-			ControlsManager.DeleteMatchingActionInitiators(action, *pControlEdit, KEYBOARD);
-			ControlsManager.DeleteMatchingActionInitiators(action, *pControlEdit, OPTIONAL_EXTRA);
-		} else {
-			if (typeOfControl == MOUSE) {
-				ControlsManager.DeleteMatchingActionInitiators(action, MouseButtonJustClicked, MOUSE);
-			} else if (typeOfControl == JOYSTICK) {
-				ControlsManager.DeleteMatchingActionInitiators(action, JoyButtonJustClicked, JOYSTICK);
-			}
-		}
+		DeleteMatchingInitiators(typeOfControl, action);
 		if (typeOfControl == KEYBOARD) {
 			ControlsManager.SetControllerKeyAssociatedWithAction(action, *pControlEdit, typeToSave);
 
