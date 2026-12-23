@@ -5721,6 +5721,12 @@ IsNewFleeNode(CPed *ped, CPathNode *realLastNode, uint8 curDirectionShouldBe, ui
 	return ped->m_pNextPathNode && ped->m_pNextPathNode != realLastNode && ped->m_pNextPathNode != ped->m_pLastPathNode && curDirectionShouldBe - nextDirection != 4;
 }
 
+static bool
+IsTimeToUpdateFleePos(CPed *ped)
+{
+	return (ped->m_nPedState == PED_FLEE_ENTITY || ped->m_nPedState == PED_ON_FIRE) && ped->m_nPedStateTimer < CTimer::GetTimeInMilliseconds();
+}
+
 void
 CPed::Flee(void)
 {
@@ -5807,7 +5813,7 @@ CPed::Flee(void)
 		return;
 	}
 
-	if ((m_nPedState == PED_FLEE_ENTITY || m_nPedState == PED_ON_FIRE) && m_nPedStateTimer < CTimer::GetTimeInMilliseconds()) {
+	if (IsTimeToUpdateFleePos(this)) {
 
 		float angleToFleeFromPos = CGeneral::GetRadianAngleBetweenPoints(
 			GetPosition().x,
