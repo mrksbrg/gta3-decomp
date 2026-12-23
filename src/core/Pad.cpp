@@ -2939,6 +2939,16 @@ void CPad::ResetCheats(void)
 }
 
 #ifdef GTA_PC_CONTROLS
+static void
+DeleteLastChar(char *pStr, int32 pos)
+{
+	if ( CPad::GetPad(0)->GetDeleteJustDown() || CPad::GetPad(0)->GetBackspaceJustDown() )
+	{
+		if ( pos > 0 )
+			pStr[pos - 1] = '\0';
+	}
+}
+
 char *CPad::EditString(char *pStr, int32 nSize)
 {
 	int32 pos = (int32)strlen(pStr);
@@ -2978,11 +2988,7 @@ char *CPad::EditString(char *pStr, int32 nSize)
 
 
 	// del
-	if ( GetPad(0)->GetDeleteJustDown() || GetPad(0)->GetBackspaceJustDown() )
-	{
-		if ( pos > 0 )
-			pStr[pos - 1] = '\0';
-	}
+	DeleteLastChar(pStr, pos);
 
 	// extenter/up/down
 	if ( GetPad(0)->GetReturnJustDown() || GetPad(0)->GetUpJustDown() || GetPad(0)->GetDownJustDown() )
