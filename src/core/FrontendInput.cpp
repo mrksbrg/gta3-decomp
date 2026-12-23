@@ -79,6 +79,22 @@ SetKeyForAction(int typeOfControl, e_ControllerAction action, eControllerType ty
 	}
 }
 
+static void
+CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &invalidKey, eControllerType &typeToSave)
+{
+	if (*pControlEdit == rsESC) {
+		escPressed = true;
+	} else if (IsBindableKey(*pControlEdit)) {
+		typeToSave = KEYBOARD;
+		if (ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
+			*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD)) {
+			typeToSave = OPTIONAL_EXTRA;
+		}
+	} else {
+		invalidKey = true;
+	}
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -90,17 +106,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 	e_ControllerAction action = (e_ControllerAction) m_CurrCntrlAction;
 
 	if (typeOfControl == KEYBOARD) {
-		if (*pControlEdit == rsESC) {
-			escPressed = true;
-		} else if (IsBindableKey(*pControlEdit)) {
-			typeToSave = KEYBOARD;
-			if (ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
-				*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD)) {
-				typeToSave = OPTIONAL_EXTRA;
-			}
-		} else {
-			invalidKey = true;
-		}
+		CheckKeyForControls(action, escPressed, invalidKey, typeToSave);
 	} else if (typeOfControl == MOUSE) {
 		typeToSave = MOUSE;
 	} else if (typeOfControl == JOYSTICK) {

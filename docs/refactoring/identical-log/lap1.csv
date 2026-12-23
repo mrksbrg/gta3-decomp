@@ -461,3 +461,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCamera::IsPointVisible,src/core/CameraView.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CMenuManager::LoadController,src/core/FrontendController.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,ReplaceControllerTxd,src/core/FrontendController.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMenuManager::CheckCodesForControls,src/core/FrontendInput.cpp,identical,19.44.35230,d06a7ceb3560,
