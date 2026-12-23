@@ -30,6 +30,17 @@
 #include "CarCtrl.h"
 #include "Population.h"
 
+static void
+LoadCollisionOfOtherIslands()
+{
+	if (CGame::currLevel != LEVEL_INDUSTRIAL)
+		CFileLoader::LoadCollisionFromDatFile(LEVEL_INDUSTRIAL);
+	if (CGame::currLevel != LEVEL_COMMERCIAL)
+		CFileLoader::LoadCollisionFromDatFile(LEVEL_COMMERCIAL);
+	if (CGame::currLevel != LEVEL_SUBURBAN)
+		CFileLoader::LoadCollisionFromDatFile(LEVEL_SUBURBAN);
+}
+
 // Menu screens array is at the bottom of the file.
 
 #ifdef PC_MENU
@@ -179,12 +190,7 @@ void IslandLoadingAfterChange(int8 before, int8 after) {
 		    if (after == FrontEndMenuManager.ISLAND_LOADING_HIGH)
 			    CStreaming::RemoveIslandsNotUsed(LEVEL_GENERIC);
 		    if (before == FrontEndMenuManager.ISLAND_LOADING_LOW) {
-			    if (CGame::currLevel != LEVEL_INDUSTRIAL)
-				    CFileLoader::LoadCollisionFromDatFile(LEVEL_INDUSTRIAL);
-			    if (CGame::currLevel != LEVEL_COMMERCIAL)
-				    CFileLoader::LoadCollisionFromDatFile(LEVEL_COMMERCIAL);
-			    if (CGame::currLevel != LEVEL_SUBURBAN)
-				    CFileLoader::LoadCollisionFromDatFile(LEVEL_SUBURBAN);
+			    LoadCollisionOfOtherIslands();
 			    CCollision::bAlreadyLoaded = true;
 			    FrontEndMenuManager.m_PrefsIslandLoading = after;
 			    CStreaming::RequestBigBuildings(CGame::currLevel);
