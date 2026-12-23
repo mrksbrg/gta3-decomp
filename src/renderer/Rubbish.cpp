@@ -293,6 +293,21 @@ AnimateSheet(COneSheet *sheet, uint32 currentTime)
 		sheet->m_angle -= 6.28f;
 }
 
+static int
+FindWindFrequencyMask(void)
+{
+	int freq;
+	if(CWeather::Wind < 0.1f)
+		freq = 31;
+	else if(CWeather::Wind < 0.4f)
+		freq = 7;
+	else if(CWeather::Wind < 0.7f)
+		freq = 1;
+	else
+		freq = 0;
+	return freq;
+}
+
 void
 CRubbish::Update(void)
 {
@@ -345,15 +360,7 @@ CRubbish::Update(void)
 
 	// Stir up a sheet by wind
 	// FRAMETIME
-	int freq;
-	if(CWeather::Wind < 0.1f)
-		freq = 31;
-	else if(CWeather::Wind < 0.4f)
-		freq = 7;
-	else if(CWeather::Wind < 0.7f)
-		freq = 1;
-	else
-		freq = 0;
+	int freq = FindWindFrequencyMask();
 	if((CTimer::GetFrameCounter() & freq) == 0){
 		// Pick a random sheet and set animation state if static
 		int i = CGeneral::GetRandomNumber() % NUM_RUBBISH_SHEETS;
