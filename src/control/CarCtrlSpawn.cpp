@@ -299,6 +299,20 @@ ChooseLinkToComeFrom(CAutomobile* pVehicle, CPathNode* pCurNode, int32 curNodeId
 	pVehicle->AutoPilot.m_nCurrentDirection = (ThePaths.ConnectedNode(newLink + pCurNode->firstLink) >= curNodeId) ? 1 : -1;
 }
 
+static bool
+IsNearOtherObjects(CAutomobile* pVehicle, bool testForCollision)
+{
+	int16 colliding;
+	float radiusToTest = pVehicle->GetModelInfo()->GetColModel()->boundingSphere.radius;
+	if (testForCollision){
+		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest + 20.0f, true, &colliding, 2, nil, false, true, false, false, false);
+		if (colliding)
+			return true;
+	}
+	CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest, true, &colliding, 2, nil, false, true, false, false, false);
+	return colliding != 0;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -561,16 +575,7 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	}
 	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
-	float radiusToTest = pVehicleModel->GetColModel()->boundingSphere.radius;
-	if (area.testForCollision){
-		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest + 20.0f, true, &colliding, 2, nil, false, true, false, false, false);
-		if (colliding){
-			delete pVehicle;
-			return;
-		}
-	}
-	CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest, true, &colliding, 2, nil, false, true, false, false, false);
-	if (colliding){
+	if (IsNearOtherObjects(pVehicle, area.testForCollision)){
 		delete pVehicle;
 		return;
 	}
