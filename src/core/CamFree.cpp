@@ -117,6 +117,20 @@ IsFollowedPedShooting(CCam *cam)
 	return Shooting;
 }
 
+static float
+MoveNearClipToCollision(CCam *cam, float Near, float ViewPlaneWidth)
+{
+	CVector CamToCol = gaTempSphereColPoints[0].point - cam->Source;
+	float frontDist = DotProduct(CamToCol, cam->Front);
+	float dist = (CamToCol - cam->Front*frontDist).Magnitude() / ViewPlaneWidth;
+
+	// Try to decrease near clip
+	dist = Max(Min(Near, dist), 0.1f);
+	if(dist < Near)
+		RwCameraSetNearClipPlane(Scene.camera, dist);
+	return dist;
+}
+
 void
 CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -226,14 +240,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
 	int i = 0;
 	while(entity){
-		CVector CamToCol = gaTempSphereColPoints[0].point - Source;
-		float frontDist = DotProduct(CamToCol, Front);
-		float dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
-
-		// Try to decrease near clip
-		dist = Max(Min(Near, dist), 0.1f);
-		if(dist < Near)
-			RwCameraSetNearClipPlane(Scene.camera, dist);
+		float dist = MoveNearClipToCollision(this, Near, ViewPlaneWidth);
 
 		// Move forward a bit
 		if(dist == 0.1f)
