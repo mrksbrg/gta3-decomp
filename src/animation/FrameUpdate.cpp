@@ -49,11 +49,17 @@ AddPartialBlendAmounts(AnimBlendFrameUpdateData *updateData, float &totalBlendAm
 }
 
 static void
-ApplyRotationAndTranslation(AnimBlendFrameData *frame, CVector &pos, CQuaternion &rot, RwMatrix *mat)
+ApplyRotation(AnimBlendFrameData *frame, RwMatrix *mat, CQuaternion &rot)
 {
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
 		SetRotation(mat, rot);
 	}
+}
+
+static void
+ApplyRotationAndTranslation(AnimBlendFrameData *frame, CVector &pos, CQuaternion &rot, RwMatrix *mat)
+{
+	ApplyRotation(frame, mat, rot);
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
 		mat->pos.x = pos.x;
@@ -190,9 +196,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 		++*node;
 	}
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		SetRotation(mat, rot);
-	}
+	ApplyRotation(frame, mat, rot);
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
 		gpAnimBlendClump->velocity2d->x = transx - curx;
@@ -252,9 +256,7 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 		++*node;
 	}
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		SetRotation(mat, rot);
-	}
+	ApplyRotation(frame, mat, rot);
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
 		*gpAnimBlendClump->velocity3d = trans - cur;
