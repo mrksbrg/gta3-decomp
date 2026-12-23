@@ -140,13 +140,19 @@ CObject::Teleport(CVector vecPos)
 	CWorld::Add(this);
 }
 
+static bool
+IsVehiclePart(CObject *object)
+{
+	return object->m_nRefModelIndex != -1 && object->ObjectCreatedBy == TEMP_OBJECT && object->bUseVehicleColours;
+}
+
 void
 CObject::Render(void)
 {
 	if(bDoNotRender)
 		return;
 
-	if(m_nRefModelIndex != -1 && ObjectCreatedBy == TEMP_OBJECT && bUseVehicleColours){
+	if(IsVehiclePart(this)){
 		CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nRefModelIndex);
 		assert(mi->GetModelType() == MITYPE_VEHICLE);
 		mi->SetVehicleColour(m_colour1, m_colour2);
