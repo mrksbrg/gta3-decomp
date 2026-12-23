@@ -660,6 +660,17 @@ const char *NintendoSwitchButtons[][MAX_CONTROLLERACTIONS] =
 #undef VFB
 
 static void
+AddComma(wchar *&text)
+{
+	uint16 pos1 = CMessages::GetWideStringLength(text);
+	text[pos1 + 0] = ',';
+	text[pos1 + 1] = ' ';
+	text[pos1 + 2] = '\0';
+
+	uint16 pos2 = CMessages::GetWideStringLength(text);
+}
+
+static void
 AddSeparator(uint16 leight, int32 nums, wchar *&text, int32 &sets)
 {
 	if (++sets < nums)
@@ -681,12 +692,7 @@ AddSeparator(uint16 leight, int32 nums, wchar *&text, int32 &sets)
 		else
 		{
 			// text += ', ';
-			uint16 pos1 = CMessages::GetWideStringLength(text);
-			text[pos1 + 0] = ',';
-			text[pos1 + 1] = ' ';
-			text[pos1 + 2] = '\0';
-
-			uint16 pos2 = CMessages::GetWideStringLength(text);
+			AddComma(text);
 		}
 	}
 }
