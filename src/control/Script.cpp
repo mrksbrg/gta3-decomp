@@ -635,6 +635,29 @@ CRunningScript* CTheScripts::StartNewScript(uint32 ip)
 	return pNew;
 }
 
+static void
+UpdateMissionCountersAndTexts(void)
+{
+	if (CTheScripts::FailCurrentMission)
+		--CTheScripts::FailCurrentMission;
+	if (CTheScripts::CountdownToMakePlayerUnsafe){
+		if (--CTheScripts::CountdownToMakePlayerUnsafe == 0)
+			CWorld::Players[0].MakePlayerSafe(false);
+	}
+	if (CTheScripts::UseTextCommands){
+		for (int i = 0; i < MAX_NUM_INTRO_TEXT_LINES; i++)
+			CTheScripts::IntroTextLines[i].Reset();
+		CTheScripts::NumberOfIntroTextLinesThisFrame = 0;
+		for (int i = 0; i < MAX_NUM_INTRO_RECTANGLES; i++){
+			CTheScripts::IntroRectangles[i].m_bIsUsed = false;
+			CTheScripts::IntroRectangles[i].m_bBeforeFade = false;
+		}
+		CTheScripts::NumberOfIntroRectanglesThisFrame = 0;
+		if (CTheScripts::UseTextCommands == 1)
+			CTheScripts::UseTextCommands = 0;
+	}
+}
+
 void CTheScripts::Process()
 {
 	if (CReplay::IsPlayingBack())
@@ -645,24 +668,7 @@ void CTheScripts::Process()
 	UpsideDownCars.UpdateTimers();
 	StuckCars.Process();
 	DrawScriptSpheres();
-	if (FailCurrentMission)
-		--FailCurrentMission;
-	if (CountdownToMakePlayerUnsafe){
-		if (--CountdownToMakePlayerUnsafe == 0)
-			CWorld::Players[0].MakePlayerSafe(false);
-	}
-	if (UseTextCommands){
-		for (int i = 0; i < MAX_NUM_INTRO_TEXT_LINES; i++)
-			IntroTextLines[i].Reset();
-		NumberOfIntroTextLinesThisFrame = 0;
-		for (int i = 0; i < MAX_NUM_INTRO_RECTANGLES; i++){
-			IntroRectangles[i].m_bIsUsed = false;
-			IntroRectangles[i].m_bBeforeFade = false;
-		}
-		NumberOfIntroRectanglesThisFrame = 0;
-		if (UseTextCommands == 1)
-			UseTextCommands = 0;
-	}
+	UpdateMissionCountersAndTexts();
 
 #ifdef MISSION_REPLAY
 	static uint32 TimeToWaitTill;
