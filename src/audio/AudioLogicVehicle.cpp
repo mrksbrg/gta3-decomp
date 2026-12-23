@@ -842,6 +842,21 @@ UpdateCruising(cVehicleParams &params, CAutomobile *automobile, int16 accelerate
 			nCruising++;
 }
 
+static float
+FindSlowingGasPedalAudio(cVehicleParams &params, CAutomobile *automobile, bool8 lostTraction)
+{
+	float gasPedalAudio;
+
+	if (HasNoGrip(automobile, lostTraction))
+		gasPedalAudio = automobile->m_fGasPedalAudio;
+	else
+		gasPedalAudio = Min(1.0f, params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity);
+
+	gasPedalAudio = Max(0.0f, gasPedalAudio);
+
+	return gasPedalAudio;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -1009,12 +1024,7 @@ PlayCruising:
 				SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 				bAccelSampleStopped = TRUE;
 			}
-			if (HasNoGrip(automobile, lostTraction))
-				gasPedalAudio = automobile->m_fGasPedalAudio;
-			else
-				gasPedalAudio = Min(1.0f, params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity);
-
-			gasPedalAudio = Max(0.0f, gasPedalAudio);
+			gasPedalAudio = FindSlowingGasPedalAudio(params, automobile, lostTraction);
 			automobile->m_fGasPedalAudio = gasPedalAudio;
 		} else if (LastAccel > 0) {
 			if (channelUsed) {
