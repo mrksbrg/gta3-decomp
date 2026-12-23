@@ -4,4 +4,4 @@ lap2-002,src/peds/PedCarJack.cpp,function CPed::BeingDraggedFromCar,2026-12-23 1
 lap2-003,src/vehicles/Floater.cpp,function cBuoyancy::PreCalcSetup,2026-12-23 15:46,ae394bf049,9.68,2,2026-12-23 15:46,f9f46e9be2,10.0,kept
 lap2-004,src/weapons/BulletInfo.cpp,function CBulletInfo::Update,2026-12-23 15:50,6ce924a042,6.66,4,2026-12-23 15:50,38294df91a,6.81,kept
 lap2-005,src/vehicles/CarInput.cpp,smell Bumpy Road Ahead,2026-12-23 16:01,257f80fb66,5.18,5,2026-12-23 16:02,574f22baa9,5.15,undone
-lap2-006,src/weapons/ShotInfo.cpp,function CShotInfo::Update,2026-12-23 16:04,2871063fae,8.85,,,,,open
+lap2-006,src/weapons/ShotInfo.cpp,function CShotInfo::Update,2026-12-23 16:04,2871063fae,8.85,1,2026-12-23 16:04,7b2d9ad7fc,8.36,undone
