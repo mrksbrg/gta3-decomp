@@ -131,16 +131,22 @@ cMusicManager::Initialise()
 	return m_bIsInitialised;
 }
 
+static void
+ForgetStreamedTrack(cMusicManager *manager)
+{
+	if (SampleManager.IsStreamPlaying()) {
+		SampleManager.StopStreamedFile();
+		manager->m_nNextTrack = NO_TRACK;
+		manager->m_nPlayingTrack = NO_TRACK;
+	}
+}
+
 void
 cMusicManager::Terminate()
 {
 	if (!IsInitialised()) return;
 
-	if (SampleManager.IsStreamPlaying()) {
-		SampleManager.StopStreamedFile();
-		m_nNextTrack = NO_TRACK;
-		m_nPlayingTrack = NO_TRACK;
-	}
+	ForgetStreamedTrack(this);
 	m_bIsInitialised = FALSE;
 }
 
