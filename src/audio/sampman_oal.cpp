@@ -909,6 +909,18 @@ ResetProviders(void)
 	ALContext = NULL;
 }
 
+static void
+ResetPedSlots(void)
+{
+	for ( int32 i = 0; i < MAX_PEDSFX; i++ )
+	{
+		nPedSlotSfx[i]     = NO_SAMPLE;
+		nPedSlotSfxAddr[i] = 0;
+	}
+	
+	nCurrentPedSlot = 0;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -949,13 +961,7 @@ cSampleManager::Initialise(void)
 	}
 	
 	{
-		for ( int32 i = 0; i < MAX_PEDSFX; i++ )
-		{
-			nPedSlotSfx[i]     = NO_SAMPLE;
-			nPedSlotSfxAddr[i] = 0;
-		}
-		
-		nCurrentPedSlot = 0;
+		ResetPedSlots();
 	}
 	
 	{
