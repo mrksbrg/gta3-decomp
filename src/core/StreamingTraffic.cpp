@@ -39,6 +39,14 @@
 
 extern int32 desiredNumVehiclesLoaded;
 
+static bool
+CanRemoveVehicle(int id)
+{
+	return id != -1 &&
+		(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0 &&
+		CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED;
+}
+
 bool
 CStreaming::RemoveLoadedVehicle(void)
 {
@@ -49,9 +57,7 @@ CStreaming::RemoveLoadedVehicle(void)
 		if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
 			ms_lastVehicleDeleted = 0;
 		id = ms_vehiclesLoaded[ms_lastVehicleDeleted];
-		if(id != -1 &&
-		   (ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0 &&
-		   ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED)
+		if(CanRemoveVehicle(id))
 			goto found;
 	}
 	return false;
