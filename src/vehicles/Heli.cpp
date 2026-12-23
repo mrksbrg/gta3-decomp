@@ -240,6 +240,21 @@ SetHeliMatrix(CHeli *heli)
 	heli->GetUp() = up;
 }
 
+static void
+DropBomb(CHeli *heli, float groundZ, CVector &bombPos)
+{
+	float waterZ;
+	if(!CWaterLevel::GetWaterLevelNoWaves(bombPos.x, bombPos.y, bombPos.z, &waterZ))
+		waterZ = 0.0f;
+	if(groundZ > waterZ){
+		bombPos.z = groundZ + 2.0f;
+		CExplosion::AddExplosion(nil, heli, EXPLOSION_HELI_BOMB, bombPos, 0);
+	}else{
+		bombPos.z = waterZ;
+		AddBombSplash(bombPos);
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -594,16 +609,7 @@ CHeli::ProcessControl(void)
 		if(sq(FindPlayerCoors().x-bombPos.x) + sq(FindPlayerCoors().y-bombPos.y) < sq(35.0f)){
 			bool found;
 			float groundZ = CWorld::FindGroundZFor3DCoord(bombPos.x, bombPos.y, bombPos.z, &found);
-			float waterZ;
-			if(!CWaterLevel::GetWaterLevelNoWaves(bombPos.x, bombPos.y, bombPos.z, &waterZ))
-				waterZ = 0.0f;
-			if(groundZ > waterZ){
-				bombPos.z = groundZ + 2.0f;
-				CExplosion::AddExplosion(nil, this, EXPLOSION_HELI_BOMB, bombPos, 0);
-			}else{
-				bombPos.z = waterZ;
-				AddBombSplash(bombPos);
-			}
+			DropBomb(this, groundZ, bombPos);
 		}
 	}
 
