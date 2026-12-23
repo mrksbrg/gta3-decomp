@@ -3,3 +3,4 @@ src/core/CamFree.cpp,src/core/Cam.cpp,c689f7d8c6
 src/core/CamCar.cpp,src/core/Cam.cpp,bbd9d3f005
 src/core/CamPed.cpp,src/core/Cam.cpp,031cb16a1c
 src/core/CamAim.cpp,src/core/Cam.cpp,a61b390dfc
+src/core/CamScene.cpp,src/core/Cam.cpp,eafa72cd57
