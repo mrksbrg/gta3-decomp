@@ -1045,6 +1045,12 @@ CPathFind::SwitchOffNodeAndNeighbours(int32 nodeId, bool disable)
 		}
 }
 
+static bool
+IsInRange(float x, float min, float max)
+{
+	return min <= x && x <= max;
+}
+
 void
 CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
 {
@@ -1052,9 +1058,9 @@ CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1
 
 	for(i = 0; i < m_numCarPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(x1 <= pos.x && pos.x <= x2 &&
-		   y1 <= pos.y && pos.y <= y2 &&
-		   z1 <= pos.z && pos.z <= z2 &&
+		if(IsInRange(pos.x, x1, x2) &&
+		   IsInRange(pos.y, y1, y2) &&
+		   IsInRange(pos.z, z1, z2) &&
 			disable != m_pathNodes[i].bDisabled)
 			SwitchOffNodeAndNeighbours(i, disable);
 	}
@@ -1067,9 +1073,9 @@ CPathFind::SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(x1 <= pos.x && pos.x <= x2 &&
-		   y1 <= pos.y && pos.y <= y2 &&
-		   z1 <= pos.z && pos.z <= z2 &&
+		if(IsInRange(pos.x, x1, x2) &&
+		   IsInRange(pos.y, y1, y2) &&
+		   IsInRange(pos.z, z1, z2) &&
 			disable != m_pathNodes[i].bDisabled)
 			SwitchOffNodeAndNeighbours(i, disable);
 	}
