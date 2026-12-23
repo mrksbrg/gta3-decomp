@@ -88,3 +88,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CAutomobile::IsRoomForPedToLeaveCar,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CAutomobile::IsRoomForPedToLeaveCar,src/vehicles/CarDoors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarDoors.cpp: CAutomobile::IsRoomForPedToLeaveCar differs
 2026-12-23,,E,CPed::MakeTyresMuddySectorList,src/vehicles/CarPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPed::MakeTyresMuddySectorList,src/vehicles/CarPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
