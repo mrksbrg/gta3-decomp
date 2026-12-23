@@ -8,3 +8,5 @@ src/renderer/ParticleRender.cpp,src/renderer/Particle.cpp,d396ef5bbc
 src/renderer/ParticleUpdate.cpp,src/renderer/Particle.cpp,d396ef5bbc
 src/renderer/WaterLevelRender.cpp,src/renderer/WaterLevel.cpp,5f4aaad4f1
 src/renderer/WaterLevelWaves.cpp,src/renderer/WaterLevel.cpp,5f4aaad4f1
+src/renderer/RendererEntity.cpp,src/renderer/Renderer.cpp,b08e4fabc3
+src/renderer/RendererSector.cpp,src/renderer/Renderer.cpp,b08e4fabc3
