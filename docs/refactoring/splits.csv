@@ -1,2 +1,3 @@
 new_file,original,before
 src/core/CamFree.cpp,src/core/Cam.cpp,c689f7d8c6
+src/core/CamCar.cpp,src/core/Cam.cpp,bbd9d3f005
