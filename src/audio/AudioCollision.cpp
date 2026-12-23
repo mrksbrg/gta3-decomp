@@ -14,6 +14,12 @@ IsTooWeakToHear(float collisionPower, float velocity)
 	return velocity < 0.0016f && collisionPower < 0.01f;
 }
 
+static bool
+CannotReportCollisions(cAudioManager *manager)
+{
+	return !manager->m_bIsInitialised || manager->m_nCollisionEntity < 0 || manager->m_bIsPaused;
+}
+
 void
 cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower,
                                float velocity)
@@ -22,7 +28,7 @@ cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface
 	CVector v1;
 	CVector v2;
 
-	if(!m_bIsInitialised || m_nCollisionEntity < 0 || m_bIsPaused ||
+	if(CannotReportCollisions(this) ||
 	   IsTooWeakToHear(collisionPower, velocity))
 		return;
 
