@@ -682,6 +682,12 @@ MustKeepLongDistance(CPed *ped)
 		|| ped->m_fleeFrom && ped->m_fleeFrom->IsObject();
 }
 
+static bool
+IsEmptyCarOffScreen(CPed *ped)
+{
+	return !ped->m_carInObjective->pDriver && !ped->m_carInObjective->GetIsOnScreen() && !ped->GetIsOnScreen();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1424,7 +1430,7 @@ CPed::ProcessObjective(void)
 							distWithTarget = m_carInObjective->GetPosition() - GetPosition();
 							if (!bInVehicle) {
 								if (nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
-									if (!m_carInObjective->pDriver && !m_carInObjective->GetIsOnScreen() && !GetIsOnScreen())
+									if (IsEmptyCarOffScreen(this))
 										WarpPedToNearEntityOffScreen(m_carInObjective);
 
 									if (CharCreatedBy != MISSION_CHAR || m_prevObjective == OBJECTIVE_KILL_CHAR_ANY_MEANS
