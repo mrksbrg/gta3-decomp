@@ -156,6 +156,17 @@ DeleteRunStops(CPlayerPed *player, CAnimBlendAssociation *curRunStopAssoc, CAnim
 	}
 }
 
+static void
+EndWalkStart(CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *&curWalkStartAssoc)
+{
+	if (curWalkStartAssoc && !(curWalkStartAssoc->IsRunning())) {
+		delete curWalkStartAssoc;
+		curWalkStartAssoc = nil;
+		curWalkAssoc->SetRun();
+		curRunAssoc->SetRun();
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -252,12 +263,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				curRunAssoc = CAnimManager::AddAnimation(GetClump(), m_animGroup, ANIM_STD_RUN);
 				curRunAssoc->blendAmount = 0.0f;
 			}
-			if (curWalkStartAssoc && !(curWalkStartAssoc->IsRunning())) {
-				delete curWalkStartAssoc;
-				curWalkStartAssoc = nil;
-				curWalkAssoc->SetRun();
-				curRunAssoc->SetRun();
-			}
+			EndWalkStart(curWalkAssoc, curRunAssoc, curWalkStartAssoc);
 			StopSprintWhenTired(this, curSprintAssoc, curWalkStartAssoc);
 
 			if (curSprintAssoc && (m_nMoveState != PEDMOVE_SPRINT || m_fMoveSpeed < 0.4f)) {
