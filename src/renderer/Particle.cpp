@@ -1485,6 +1485,175 @@ void CParticle::Update()
 	}
 }
 
+static void
+RenderParticle(int32 i, CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+{
+	if ( particle->m_nRotation != 0 )
+	{					
+		CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
+				particle->m_fSize * w, particle->m_fSize * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				float(particle->m_nRotation), // DEGTORAD((float)particle->m_nRotation) ps2
+				particle->m_nAlpha);
+	}
+	else if ( psystem->Flags & SCREEN_TRAIL )
+	{
+		float fRotation;
+		float fTrailLength;
+		
+		if ( particle->m_vecScreenPosition.x == 0.0f )
+		{
+			fTrailLength = 0.0f;
+			fRotation = 0.0f;
+		}
+		else
+		{
+			CVector2D vecDist
+			(
+				coors.x - particle->m_vecScreenPosition.x,
+				coors.y - particle->m_vecScreenPosition.y
+			);
+
+			float fDist = vecDist.Magnitude();
+
+			fTrailLength = fDist;
+			
+			float fRot = Asin(vecDist.x / fDist);
+
+			fRotation = fRot;
+
+			if ( vecDist.y < 0.0f )
+				fRotation = -1.0f * fRot + DEGTORAD(180.0f);
+			
+			fRotation = RADTODEG(fRotation);
+
+			if ( fRotation < 0.0f )
+				fRotation += 360.0f;
+			
+			float fSpeed = particle->m_vecVelocity.Magnitude();
+			
+			float fNewTrailLength = fSpeed * CTimer::GetTimeStep() * w * 2.0f;
+			
+			if ( fDist > fNewTrailLength )
+				fTrailLength = fNewTrailLength;
+		}
+		
+		CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
+				particle->m_fSize * w,
+				particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				fRotation,
+				particle->m_nAlpha);
+
+		particle->m_vecScreenPosition = coors;
+	}
+	else if ( psystem->Flags & SPEED_TRAIL )
+	{
+		CVector vecPrevPos = particle->m_vecPosition - particle->m_vecVelocity;
+		float fRotation;
+		float fTrailLength;
+		
+		if ( CSprite::CalcScreenCoors(vecPrevPos, &particle->m_vecScreenPosition, &fTrailLength, &fRotation, true) )
+		{
+			CVector2D vecDist
+			(
+				coors.x - particle->m_vecScreenPosition.x,
+				coors.y - particle->m_vecScreenPosition.y
+			);
+			
+			float fDist = vecDist.Magnitude();
+			
+			fTrailLength = fDist;
+			
+			float fRot = Asin(vecDist.x / fDist);
+			
+			fRotation = fRot;
+			
+			if ( vecDist.y < 0.0f )
+				fRotation = -1.0f * fRot + DEGTORAD(180.0f);
+			
+			fRotation = RADTODEG(fRotation);
+			
+			if ( fRotation < 0.0f )
+				fRotation += 360.0f;
+		}
+		else
+		{
+			fRotation = 0.0f;
+			fTrailLength = 0.0f;
+		}
+		
+		CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
+				particle->m_fSize * w,
+				particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				fRotation,
+				particle->m_nAlpha);
+	}
+	else if ( psystem->Flags & VERT_TRAIL )
+	{
+		float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
+
+		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+				particle->m_fSize * w,
+				(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				particle->m_nAlpha);
+	}
+	else if ( i == PARTICLE_RAINDROP_SMALL )
+	{
+		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+				particle->m_fSize * w * 0.05f,
+				particle->m_fSize * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				particle->m_nAlpha);
+	}
+	else if ( i == PARTICLE_BOAT_WAKE )
+	{
+		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+				particle->m_fSize * w,
+				psystem->m_fDefaultInitialRadius * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				particle->m_nAlpha);
+	}
+	else
+	{							
+		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+				particle->m_fSize * w,
+				particle->m_fSize * h,
+				particle->m_Color.red,
+				particle->m_Color.green,
+				particle->m_Color.blue,
+				particle->m_nColorIntensity,
+				1.0f / coors.z,
+				particle->m_nAlpha);
+	}
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -1619,170 +1788,7 @@ void CParticle::Render()
 											&& SCREEN_HEIGHT * fParticleScaleLimit >= h )
 #endif
 					{
-						if ( particle->m_nRotation != 0 )
-						{					
-							CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-									particle->m_fSize * w, particle->m_fSize * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									float(particle->m_nRotation), // DEGTORAD((float)particle->m_nRotation) ps2
-									particle->m_nAlpha);
-						}
-						else if ( psystem->Flags & SCREEN_TRAIL )
-						{
-							float fRotation;
-							float fTrailLength;
-							
-							if ( particle->m_vecScreenPosition.x == 0.0f )
-							{
-								fTrailLength = 0.0f;
-								fRotation = 0.0f;
-							}
-							else
-							{
-								CVector2D vecDist
-								(
-									coors.x - particle->m_vecScreenPosition.x,
-									coors.y - particle->m_vecScreenPosition.y
-								);
-
-								float fDist = vecDist.Magnitude();
-
-								fTrailLength = fDist;
-								
-								float fRot = Asin(vecDist.x / fDist);
-
-								fRotation = fRot;
-
-								if ( vecDist.y < 0.0f )
-									fRotation = -1.0f * fRot + DEGTORAD(180.0f);
-								
-								fRotation = RADTODEG(fRotation);
-	
-								if ( fRotation < 0.0f )
-									fRotation += 360.0f;
-								
-								float fSpeed = particle->m_vecVelocity.Magnitude();
-								
-								float fNewTrailLength = fSpeed * CTimer::GetTimeStep() * w * 2.0f;
-								
-								if ( fDist > fNewTrailLength )
-									fTrailLength = fNewTrailLength;
-							}
-							
-							CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									fRotation,
-									particle->m_nAlpha);
-			
-							particle->m_vecScreenPosition = coors;
-						}
-						else if ( psystem->Flags & SPEED_TRAIL )
-						{
-							CVector vecPrevPos = particle->m_vecPosition - particle->m_vecVelocity;
-							float fRotation;
-							float fTrailLength;
-							
-							if ( CSprite::CalcScreenCoors(vecPrevPos, &particle->m_vecScreenPosition, &fTrailLength, &fRotation, true) )
-							{
-								CVector2D vecDist
-								(
-									coors.x - particle->m_vecScreenPosition.x,
-									coors.y - particle->m_vecScreenPosition.y
-								);
-								
-								float fDist = vecDist.Magnitude();
-								
-								fTrailLength = fDist;
-								
-								float fRot = Asin(vecDist.x / fDist);
-								
-								fRotation = fRot;
-								
-								if ( vecDist.y < 0.0f )
-									fRotation = -1.0f * fRot + DEGTORAD(180.0f);
-								
-								fRotation = RADTODEG(fRotation);
-								
-								if ( fRotation < 0.0f )
-									fRotation += 360.0f;
-							}
-							else
-							{
-								fRotation = 0.0f;
-								fTrailLength = 0.0f;
-							}
-							
-							CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									particle->m_fSize * h + fTrailLength * psystem->m_fTrailLengthMultiplier,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									fRotation,
-									particle->m_nAlpha);
-						}
-						else if ( psystem->Flags & VERT_TRAIL )
-						{
-							float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
-
-							CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									particle->m_nAlpha);
-						}
-						else if ( i == PARTICLE_RAINDROP_SMALL )
-						{
-							CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-									particle->m_fSize * w * 0.05f,
-									particle->m_fSize * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									particle->m_nAlpha);
-						}
-						else if ( i == PARTICLE_BOAT_WAKE )
-						{
-							CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									psystem->m_fDefaultInitialRadius * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									particle->m_nAlpha);
-						}
-						else
-						{							
-							CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-									particle->m_fSize * w,
-									particle->m_fSize * h,
-									particle->m_Color.red,
-									particle->m_Color.green,
-									particle->m_Color.blue,
-									particle->m_nColorIntensity,
-									1.0f / coors.z,
-									particle->m_nAlpha);
-						}
+						RenderParticle(i, particle, psystem, coors, w, h);
 					}
 				}
 			}
