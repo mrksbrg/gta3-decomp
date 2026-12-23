@@ -145,6 +145,14 @@ LookAtSplineTarget(CCam *cam)
 	cam->Up.Normalise();
 }
 
+static void
+StartFlyBy(CCam *cam)
+{
+	cam->m_fTimeElapsedFloat = 0.0f;
+	cam->m_uiFinishTime = MS(TheCamera.m_arrPathArray[2].m_arr_PathData[10*((int)TheCamera.m_arrPathArray[2].m_arr_PathData[0]-1) + 1]);
+	TheCamera.m_bStartingSpline = true;
+}
+
 void
 CCam::Process_FlyBy(const CVector&, float, float, float)
 {
@@ -163,9 +171,7 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 	if(TheCamera.m_bStartingSpline)
 		m_fTimeElapsedFloat += CTimer::GetTimeStepNonClippedInMilliseconds();
 	else{
-		m_fTimeElapsedFloat = 0.0f;
-		m_uiFinishTime = MS(TheCamera.m_arrPathArray[2].m_arr_PathData[10*((int)TheCamera.m_arrPathArray[2].m_arr_PathData[0]-1) + 1]);
-		TheCamera.m_bStartingSpline = true;
+		StartFlyBy(this);
 		FirstFOVValue = TheCamera.m_arrPathArray[0].m_arr_PathData[2];
 		PsuedoFOV = TheCamera.m_arrPathArray[0].m_arr_PathData[2];
 		ArrayMarkerFOV = 5;

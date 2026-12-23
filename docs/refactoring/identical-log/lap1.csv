@@ -331,3 +331,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CEventList::RegisterEvent,src/core/EventList.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CEventList::RegisterEvent,src/core/EventList.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CRadar::Draw3dMarkers,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCam::Process_FlyBy,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
