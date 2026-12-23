@@ -121,6 +121,24 @@ SetupSpecialModel(CAutomobile *car)
 	}
 }
 
+static void
+InitWheels(CAutomobile *car)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		car->m_aGroundPhysical[i] = nil;
+		car->m_aGroundOffset[i] = CVector(0.0f, 0.0f, 0.0f);
+		car->m_aSuspensionSpringRatioPrev[i] = car->m_aSuspensionSpringRatio[i] = 1.0f;
+		car->m_aWheelTimer[i] = 0.0f;
+		car->m_aWheelRotation[i] = 0.0f;
+		car->m_aWheelSpeed[i] = 0.0f;
+		car->m_aWheelState[i] = WHEEL_STATE_NORMAL;
+		car->m_aWheelSkidmarkMuddy[i] = false;
+		car->m_aWheelSkidmarkBloody[i] = false;
+	}
+}
+
 CAutomobile::CAutomobile(int32 id, uint8 CreatedBy)
  : CVehicle(CreatedBy)
 {
@@ -176,17 +194,7 @@ CAutomobile::CAutomobile(int32 id, uint8 CreatedBy)
 	m_fVelocityChangeForAudio = 0.0f;
 	m_hydraulicState = 0;
 
-	for(i = 0; i < 4; i++){
-		m_aGroundPhysical[i] = nil;
-		m_aGroundOffset[i] = CVector(0.0f, 0.0f, 0.0f);
-		m_aSuspensionSpringRatioPrev[i] = m_aSuspensionSpringRatio[i] = 1.0f;
-		m_aWheelTimer[i] = 0.0f;
-		m_aWheelRotation[i] = 0.0f;
-		m_aWheelSpeed[i] = 0.0f;
-		m_aWheelState[i] = WHEEL_STATE_NORMAL;
-		m_aWheelSkidmarkMuddy[i] = false;
-		m_aWheelSkidmarkBloody[i] = false;
-	}
+	InitWheels(this);
 
 	m_nWheelsOnGround = 0;
 	m_nDriveWheelsOnGround = 0;
