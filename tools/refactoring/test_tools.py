@@ -806,6 +806,8 @@ class Step(unittest.TestCase):
 
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
+        # the order of random numbers changed in a step that waited for the comparison, and others built on it
+        self.assertEqual(self.go("FAIL", windows=False, random=[("x", 1, 3, "x")]), (1, False, False))
 
     def test_killed_mutants_need_a_replay(self):
         self.assertEqual(self.go("ok"), (0, False, True))
@@ -973,6 +975,8 @@ class Lanes(unittest.TestCase):
         self.commit("a new word")
         self.assertEqual(self.combine("campaign/lap2-01", words=True)[0], 1)
         self.assertIn(" FAILED: undo %s, " % bad, self.results("lap2"))
+        good = self.git("rev-parse", bad + "^").strip()
+        self.assertIn("PASSED: campaign/lap2-01 at %s" % good, self.results("lap2"))  # what came before it, in the same folder
 
     def test_lanes_that_only_fail_together(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")

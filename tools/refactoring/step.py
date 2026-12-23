@@ -280,6 +280,10 @@ def main():
         pass  # these recipes change the compiled code
     elif unready and not machine.WINDOWS and by_lines() and not random:
         pass  # a replay can show it, no other computer has to compare the compiled code
+    elif random and unready and not machine.WINDOWS:
+        say("same", "FAIL: only a Windows computer sees whether the order of the random numbers stays the same, "
+                    "and later steps would build on this one: revert")
+        return 1
     elif (unready or untested or a.identical) and not machine.WINDOWS:
         evidence = identical.PENDING
         say("same", "pending: a Windows computer compares the compiled code later")
