@@ -1875,6 +1875,44 @@ ProcessCutsceneObjects()
 	}
 }
 
+static void
+ProcessPedsInVehicles(CPtrList &movingList)
+{
+	for(CPtrNode *node = movingList.first; node; node = node->next) {
+		CPed *movingPed = (CPed *)node->item;
+		if(movingPed->IsPed()) {
+			if(movingPed->bInVehicle && movingPed->m_nPedState != PED_EXIT_TRAIN ||
+			   movingPed->EnteringCar()) {
+				CVehicle *movingCar = movingPed->m_pMyVehicle;
+				if(movingCar) {
+					if(movingCar->IsTrain()) {
+						movingPed->SetPedPositionInTrain();
+					} else {
+						switch(movingPed->m_nPedState) {
+						case PED_ENTER_CAR:
+						case PED_CARJACK: movingPed->EnterCar(); break;
+						case PED_DRAG_FROM_CAR: movingPed->BeingDraggedFromCar(); break;
+						case PED_EXIT_CAR: movingPed->ExitCar(); break;
+						case PED_ARRESTED:
+							if(movingPed->m_nLastPedState == PED_DRAG_FROM_CAR) {
+								movingPed->BeingDraggedFromCar();
+								break;
+							}
+							// fall through
+						default: movingPed->SetPedPositionInCar(); break;
+						}
+					}
+					movingPed->GetMatrix().UpdateRW();
+					movingPed->UpdateRwFrame();
+				} else {
+					movingPed->bInVehicle = false;
+					movingPed->QuitEnteringCar();
+				}
+			}
+		}
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -1988,39 +2026,7 @@ CWorld::Process(void)
 				}
 			}
 		}
-		for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-			CPed *movingPed = (CPed *)node->item;
-			if(movingPed->IsPed()) {
-				if(movingPed->bInVehicle && movingPed->m_nPedState != PED_EXIT_TRAIN ||
-				   movingPed->EnteringCar()) {
-					CVehicle *movingCar = movingPed->m_pMyVehicle;
-					if(movingCar) {
-						if(movingCar->IsTrain()) {
-							movingPed->SetPedPositionInTrain();
-						} else {
-							switch(movingPed->m_nPedState) {
-							case PED_ENTER_CAR:
-							case PED_CARJACK: movingPed->EnterCar(); break;
-							case PED_DRAG_FROM_CAR: movingPed->BeingDraggedFromCar(); break;
-							case PED_EXIT_CAR: movingPed->ExitCar(); break;
-							case PED_ARRESTED:
-								if(movingPed->m_nLastPedState == PED_DRAG_FROM_CAR) {
-									movingPed->BeingDraggedFromCar();
-									break;
-								}
-								// fall through
-							default: movingPed->SetPedPositionInCar(); break;
-							}
-						}
-						movingPed->GetMatrix().UpdateRW();
-						movingPed->UpdateRwFrame();
-					} else {
-						movingPed->bInVehicle = false;
-						movingPed->QuitEnteringCar();
-					}
-				}
-			}
-		}
+		ProcessPedsInVehicles(ms_listMovingEntityPtrs);
 		CMessages::Process();
 		Players[PlayerInFocus].Process();
 		CRecordDataForChase::SaveOrRetrieveCarPositions();
