@@ -293,6 +293,12 @@ CVehicle::SetupPassenger(int n)
 	return pPassengers[n];
 }
 
+static bool
+IsOtherTaxi(CVehicle *veh)
+{
+	return veh->GetModelIndex() == MI_CABBIE || veh->GetModelIndex() == MI_BORGNINE;
+}
+
 static void
 GiveFreebie(CVehicle *veh, CPed *driver)
 {
@@ -304,7 +310,7 @@ GiveFreebie(CVehicle *veh, CPed *driver)
 		driver->GiveWeapon(WEAPONTYPE_SHOTGUN, 5);
 	else if(veh->GetModelIndex() == MI_ENFORCER)
 		driver->m_fArmour = Max(driver->m_fArmour, 100.0f);
-	else if(veh->GetModelIndex() == MI_CABBIE || veh->GetModelIndex() == MI_BORGNINE)
+	else if(IsOtherTaxi(veh))
 		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
 }
 
