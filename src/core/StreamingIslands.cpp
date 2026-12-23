@@ -95,13 +95,19 @@ CStreaming::RequestIslands(eLevelName level)
 	}
 }
 
+static void
+RemoveBuildingsOfFirstIslands(eLevelName level)
+{
+	if(level != LEVEL_INDUSTRIAL)
+		CStreaming::RemoveBuildings(LEVEL_INDUSTRIAL);
+	if(level != LEVEL_COMMERCIAL)
+		CStreaming::RemoveBuildings(LEVEL_COMMERCIAL);
+}
+
 void
 CStreaming::RemoveUnusedBuildings(eLevelName level)
 {
-	if(level != LEVEL_INDUSTRIAL)
-		RemoveBuildings(LEVEL_INDUSTRIAL);
-	if(level != LEVEL_COMMERCIAL)
-		RemoveBuildings(LEVEL_COMMERCIAL);
+	RemoveBuildingsOfFirstIslands(level);
 	if(level != LEVEL_SUBURBAN)
 		RemoveBuildings(LEVEL_SUBURBAN);
 }
