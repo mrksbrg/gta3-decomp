@@ -1078,6 +1078,25 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	return true;
 }
 
+static void
+ManageObject(CObject *obj, const CVector &playerPos)
+{
+	if ((obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
+		(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f) {
+		if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
+			CWorld::Remove(obj);
+			delete obj;
+		}
+	} else {
+		if (obj->ObjectCreatedBy == TEMP_OBJECT) {
+			CWorld::Remove(obj);
+			delete obj;
+		} else if (obj->ObjectCreatedBy != CUTSCENE_OBJECT && CPopulation::TestRoomForDummyObject(obj)) {
+			CPopulation::ConvertToDummyObject(obj);
+		}
+	}
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -1089,20 +1108,7 @@ CPopulation::ManagePopulation(void)
 	for (int i = objectPoolSize * frameMod32 / 32; i < objectPoolSize * (frameMod32 + 1) / 32; i++) {
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
 		if (obj && obj->CanBeDeleted()) {
-			if ((obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
-				(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f) {
-				if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
-					CWorld::Remove(obj);
-					delete obj;
-				}
-			} else {
-				if (obj->ObjectCreatedBy == TEMP_OBJECT) {
-					CWorld::Remove(obj);
-					delete obj;
-				} else if (obj->ObjectCreatedBy != CUTSCENE_OBJECT && TestRoomForDummyObject(obj)) {
-					ConvertToDummyObject(obj);
-				}
-			}
+			ManageObject(obj, playerPos);
 		}
 	}
 
