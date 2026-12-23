@@ -208,6 +208,14 @@ IsLightOnRoute(int node, int type, int32 routeNode)
 	   (!(type & SOME_FLAG) || ThePaths.m_carPathLinks[node].pathNodeIndex != routeNode);
 }
 
+static bool
+IsStopNeeded(int type, bool alwaysStop)
+{
+	return alwaysStop ||
+	   (type&~SOME_FLAG) == 1 && CTrafficLights::LightForCars1() != CAR_LIGHTS_GREEN ||
+	   (type&~SOME_FLAG) == 2 && CTrafficLights::LightForCars2() != CAR_LIGHTS_GREEN;
+}
+
 bool
 CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 {
@@ -217,9 +225,7 @@ CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 	type = ThePaths.m_carPathLinks[node].trafficLightType;
 	if(type){
 		if(IsLightOnRoute(node, type, vehicle->AutoPilot.m_nNextRouteNode))
-			if(alwaysStop ||
-			   (type&~SOME_FLAG) == 1 && LightForCars1() != CAR_LIGHTS_GREEN ||
-			   (type&~SOME_FLAG) == 2 && LightForCars2() != CAR_LIGHTS_GREEN){
+			if(IsStopNeeded(type, alwaysStop)){
 				float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
 						ThePaths.m_carPathLinks[node].GetDirection());
 				if(vehicle->AutoPilot.m_nNextDirection == -1){
@@ -236,9 +242,7 @@ CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 	type = ThePaths.m_carPathLinks[node].trafficLightType;
 	if(type){
 		if(IsLightOnRoute(node, type, vehicle->AutoPilot.m_nCurrentRouteNode))
-			if(alwaysStop ||
-			   (type&~SOME_FLAG) == 1 && LightForCars1() != CAR_LIGHTS_GREEN ||
-			   (type&~SOME_FLAG) == 2 && LightForCars2() != CAR_LIGHTS_GREEN){
+			if(IsStopNeeded(type, alwaysStop)){
 				float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
 						ThePaths.m_carPathLinks[node].GetDirection());
 				if(vehicle->AutoPilot.m_nCurrentDirection == -1){
@@ -256,9 +260,7 @@ CTrafficLights::ShouldCarStopForLight(CVehicle *vehicle, bool alwaysStop)
 		type = ThePaths.m_carPathLinks[node].trafficLightType;
 		if(type){
 			if(IsLightOnRoute(node, type, vehicle->AutoPilot.m_nPrevRouteNode))
-				if(alwaysStop ||
-				   (type&~SOME_FLAG) == 1 && LightForCars1() != CAR_LIGHTS_GREEN ||
-				   (type&~SOME_FLAG) == 2 && LightForCars2() != CAR_LIGHTS_GREEN){
+				if(IsStopNeeded(type, alwaysStop)){
 					float dist = DotProduct2D(CVector2D(vehicle->GetPosition()) - ThePaths.m_carPathLinks[node].GetPosition(),
 							ThePaths.m_carPathLinks[node].GetDirection());
 					if(vehicle->AutoPilot.m_nPreviousDirection == -1){
