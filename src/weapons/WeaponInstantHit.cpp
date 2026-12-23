@@ -439,6 +439,41 @@ CWeapon::AddGunshell(CEntity *shooter, CVector const &source, CVector2D const &d
 	}
 }
 
+static void
+PlayHitSound(CEntity *victim, CColPoint *point)
+{
+	switch ( victim->GetType() )
+	{
+		case ENTITY_TYPE_BUILDING:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point->point);
+			break;
+		}
+		case ENTITY_TYPE_VEHICLE:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+			break;
+		}
+		case ENTITY_TYPE_PED:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
+			((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
+			break;
+		}
+		case ENTITY_TYPE_OBJECT:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point->point);
+			break;
+		}
+		case ENTITY_TYPE_DUMMY:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point->point);
+			break;
+		}
+		default: break;
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -671,36 +706,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 			}
 		}
 
-		switch ( victim->GetType() )
-		{
-			case ENTITY_TYPE_BUILDING:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point->point);
-				break;
-			}
-			case ENTITY_TYPE_VEHICLE:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
-				break;
-			}
-			case ENTITY_TYPE_PED:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-				((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
-				break;
-			}
-			case ENTITY_TYPE_OBJECT:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point->point);
-				break;
-			}
-			case ENTITY_TYPE_DUMMY:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point->point);
-				break;
-			}
-			default: break;
-		}
+		PlayHitSound(victim, point);
 	}
 	else
 		CBulletTraces::AddTrace(source, target);
