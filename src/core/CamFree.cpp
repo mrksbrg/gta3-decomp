@@ -705,6 +705,17 @@ TurnTurretTowards(float angleToFace, CVehicle *car, float &carGunLR)
 	return neededTurn;
 }
 
+static void
+SetFrontAndDirections(CCam *cam)
+{
+	cam->Front.x = -(Cos(cam->Beta) * Cos(cam->Alpha));
+	cam->Front.y = -(Sin(cam->Beta) * Cos(cam->Alpha));
+	cam->Front.z = Sin(cam->Alpha);
+	cam->GetVectorsReadyForRW();
+	TheCamera.m_bCamDirectlyBehind = false;
+	TheCamera.m_bCamDirectlyInFront = false;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -988,12 +999,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	IgnoreTinyAngleChange(Beta, lastBeta);
 
-	Front.x = -(Cos(Beta) * Cos(Alpha));
-	Front.y = -(Sin(Beta) * Cos(Alpha));
-	Front.z = Sin(Alpha);
-	GetVectorsReadyForRW();
-	TheCamera.m_bCamDirectlyBehind = false;
-	TheCamera.m_bCamDirectlyInFront = false;
+	SetFrontAndDirections(this);
 
 	Source = TargetCoors - newDistance * Front;
 
