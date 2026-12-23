@@ -2,6 +2,17 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 21:01 NOT READY: campaign/mac-03 at b18a57cd: undo the 10 steps below; one more step changes the game (16 of 91 runs differ), its search is running
+- 2026-12-23 21:01 FAILED: undo e3e42e00ea93534a7864ca03caae5079619238c8, refused: simplify CShadows::StoreShadowForCar: not the same code in src/renderer/ShadowsEntity.cpp: CShadows::StoreShadowForCar differs; CShadows::StoreShadowForCar is gone; StoreShadowForVisibleCar is new
+- 2026-12-23 21:01 FAILED: undo 0ed1aaab5956fcccfe8dfeb3c37b14ef38f28d37, refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+- 2026-12-23 21:01 FAILED: undo 283e9a2ebfafbbdb3095cd82ba2de55ff1f31d2c, refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+- 2026-12-23 21:01 FAILED: undo 9dd344b4914a225b2785e3195ca6de0e011489e8, refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs
+- 2026-12-23 21:01 FAILED: undo a5e5b5778bde99c7ce3260c6ea3b1f93a36d9e84, refused: simplify CreateTxdImageForVideoCard: not the same code in src/rw/TexRead.cpp: CreateTxdImageForVideoCard differs
+- 2026-12-23 21:01 FAILED: undo d8730075c1a223387fd1837abfd658ca9d269063, refused: simplify cAudioManager::ProcessBridge: not the same code in src/audio/AudioLogic.cpp: cAudioManager::ProcessBridge differs; cAudioManager::ProcessBridge is gone; ProcessBridgeSounds is new; cAudioManager::ProcessEntity differs
+- 2026-12-23 21:01 FAILED: undo b1b4af750177763a29392723b4ed9f7dda949497, refused: simplify FindSpeedMultiplierForDrivingStyle: not the same code in src/control/CarCtrlSteer.cpp: CCarCtrl::SteerAICarWithPhysicsFollowPath differs
+- 2026-12-23 21:01 FAILED: undo 1b6bda0cc0ba733686067bef1d2d306524940acf, refused: simplify FindSpeedMultiplierForDrivingStyle: not the same code in src/control/CarCtrlSteer.cpp: CCarCtrl::SteerAICarWithPhysicsFollowPath differs
+- 2026-12-23 21:01 FAILED: undo 4de5009f2d087e99a72025005efc7ddc7e724006, refused: simplify IsCarRemovable: not the same code in src/control/CarCtrlRemove.cpp: IsUnneededCar is new; CCarCtrl::PossiblyRemoveVehicle differs
+- 2026-12-23 21:01 FAILED: undo 51dcf27f23320e9520150b715e999736e9e458dc, refused: simplify CCarCtrl::PickNextNodeToChaseCar: not the same code in src/control/CarCtrlPath.cpp: CCarCtrl::PickNextNodeToChaseCar differs
 - 2026-12-23 19:53 PASSED: campaign/mac-02 at 3a2e6e0eaf852afb136976fb834b74defda8cac2, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
 - 2026-12-23 19:48 PASSED: campaign/mac-03 at a5239741b23b71c92005b3f25c35f8569eb3e0b4, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
 - 2026-12-23 19:18 NOT READY: campaign/mac-02 at df99d89b9e1b349ac7d8a8cac9b4600fae31120a passed 78 of 78, but holds the commits to undo above or below this line
@@ -205,3 +216,13 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `a5239741b23b71c92005b3f25c35f8569eb3e0b4` | refactor(Renderer): split src/renderer/RendererEntity.cpp, src/renderer/RendererSector.cpp off | identical code | passed |
 | `c0761f5546c6c6e2206903ef2f505bfcad49765f..a5239741b23b71c92005b3f25c35f8569eb3e0b4` | 243 commits | all 78 runs, merged with 4cebad262a | passed |
 | `879289ce76111240fb71919ebe0537feaccb8375..3a2e6e0eaf852afb136976fb834b74defda8cac2` | 239 commits | all 78 runs, merged with e048a2887a | passed |
+| `51dcf27f23320e9520150b715e999736e9e458dc` | refactor(CarCtrlPath) | text and compiled code | refused: simplify CCarCtrl::PickNextNodeToChaseCar: not the same code in src/control/CarCtrlPath.cpp: CCarCtrl::PickNextNodeToChaseCar differs |
+| `4de5009f2d087e99a72025005efc7ddc7e724006` | refactor(CarCtrlRemove) | text and compiled code | refused: simplify IsCarRemovable: not the same code in src/control/CarCtrlRemove.cpp: IsUnneededCar is new; CCarCtrl::PossiblyRemoveVehicle differs |
+| `1b6bda0cc0ba733686067bef1d2d306524940acf` | refactor(CarCtrlSteer) | text and compiled code | refused: simplify FindSpeedMultiplierForDrivingStyle: not the same code in src/control/CarCtrlSteer.cpp: CCarCtrl::SteerAICarWithPhysicsFollowPath differs |
+| `b1b4af750177763a29392723b4ed9f7dda949497` | refactor(CarCtrlSteer) | text and compiled code | refused: simplify FindSpeedMultiplierForDrivingStyle: not the same code in src/control/CarCtrlSteer.cpp: CCarCtrl::SteerAICarWithPhysicsFollowPath differs |
+| `d8730075c1a223387fd1837abfd658ca9d269063` | refactor(AudioLogic) | text and compiled code | refused: simplify cAudioManager::ProcessBridge: not the same code in src/audio/AudioLogic.cpp: cAudioManager::ProcessBridge differs; cAudioManager::ProcessBridge is gone; ProcessBridgeSounds is new; cAudioManager::ProcessEntity differs |
+| `a5e5b5778bde99c7ce3260c6ea3b1f93a36d9e84` | refactor(TexRead) | text and compiled code | refused: simplify CreateTxdImageForVideoCard: not the same code in src/rw/TexRead.cpp: CreateTxdImageForVideoCard differs |
+| `9dd344b4914a225b2785e3195ca6de0e011489e8` | refactor(ParticleUpdate) | text and compiled code | refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs |
+| `283e9a2ebfafbbdb3095cd82ba2de55ff1f31d2c` | refactor(ParticleUpdate) | text and compiled code | refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs |
+| `0ed1aaab5956fcccfe8dfeb3c37b14ef38f28d37` | refactor(ParticleUpdate) | text and compiled code | refused: simplify CParticle::Update: not the same code in src/renderer/ParticleUpdate.cpp: CParticle::Update differs |
+| `e3e42e00ea93534a7864ca03caae5079619238c8` | refactor(ShadowsEntity) | text and compiled code | refused: simplify CShadows::StoreShadowForCar: not the same code in src/renderer/ShadowsEntity.cpp: CShadows::StoreShadowForCar differs; CShadows::StoreShadowForCar is gone; StoreShadowForVisibleCar is new |
