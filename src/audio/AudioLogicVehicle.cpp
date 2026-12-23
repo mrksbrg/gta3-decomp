@@ -569,6 +569,12 @@ FindOtherVehicleEngineVolume(cVehicleParams &params, CAutomobile *automobile, fl
 	return Vol;
 }
 
+static bool8
+IsTruckEngineSample(uint32 sampleIndex)
+{
+	return sampleIndex == SFX_CAR_IDLE_6 || sampleIndex == SFX_CAR_REV_6;
+}
+
 bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
@@ -606,7 +612,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 			m_sQueueSample.m_bIs2D = FALSE;
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_nFrequency = freq + 100 * m_sQueueSample.m_nEntityIndex % 1000;
-			if (m_sQueueSample.m_nSampleIndex == SFX_CAR_IDLE_6 || m_sQueueSample.m_nSampleIndex == SFX_CAR_REV_6)
+			if (IsTruckEngineSample(m_sQueueSample.m_nSampleIndex))
 				m_sQueueSample.m_nFrequency >>= 1;
 			m_sQueueSample.m_nLoopCount = 0;
 			SET_EMITTING_VOLUME(Vol);
