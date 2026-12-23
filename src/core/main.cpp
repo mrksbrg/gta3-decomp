@@ -271,6 +271,17 @@ FindFadeColor(int fadeValue, float brightness, CRGBA &fadeColor)
 	}
 }
 
+static float
+FindBrightness()
+{
+	float brightness = Min(CMenuManager::m_PrefsBrightness, 256);
+	if(brightness <= 50)
+		brightness = 50;
+	if(FrontEndMenuManager.m_bMenuActive)
+		brightness = 256;
+	return brightness;
+}
+
 void
 DoFade(void)
 {
@@ -314,11 +325,7 @@ DoFade(void)
 		CRGBA fadeColor;
 		CRect rect;
 		int fadeValue = CDraw::FadeValue;
-		float brightness = Min(CMenuManager::m_PrefsBrightness, 256);
-		if(brightness <= 50)
-			brightness = 50;
-		if(FrontEndMenuManager.m_bMenuActive)
-			brightness = 256;
+		float brightness = FindBrightness();
 
 		if(TheCamera.m_FadeTargetIsSplashScreen)
 			fadeValue = 0;
