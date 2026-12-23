@@ -200,10 +200,25 @@ FindDeltaAlphaToClear(CCam *cam, float z, const CVector &TargetCoors, float Leng
 	return a - cam->Alpha;
 }
 
+static float
+FindCarZoomAlphaOffset(void)
+{
+	float AlphaOffset = 0.0f;
+	float zoomvalue = TheCamera.CarZoomValueSmooth;
+	if(zoomvalue < 0.1f)
+		zoomvalue = 0.1f;
+	if(TheCamera.CarZoomIndicator == CAM_ZOOM_1)
+		AlphaOffset = CGeneral::GetATanOfXY(23.0f, zoomvalue);	// near
+	else if(TheCamera.CarZoomIndicator == CAM_ZOOM_2)
+		AlphaOffset = CGeneral::GetATanOfXY(10.8f, zoomvalue);	// mid
+	else if(TheCamera.CarZoomIndicator == CAM_ZOOM_3)
+		AlphaOffset = CGeneral::GetATanOfXY(7.0f, zoomvalue);	// far
+	return AlphaOffset;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
-	float AlphaOffset = 0.0f;
 	bool CamClear = true;
 
 	static float LastTargetAlphaWithCollisionOn = 0.0f;
@@ -221,15 +236,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 	float TopAlphaSpeed = 0.15f;
 	float AlphaSpeedStep = 0.015f;
 
-	float zoomvalue = TheCamera.CarZoomValueSmooth;
-	if(zoomvalue < 0.1f)
-		zoomvalue = 0.1f;
-	if(TheCamera.CarZoomIndicator == CAM_ZOOM_1)
-		AlphaOffset = CGeneral::GetATanOfXY(23.0f, zoomvalue);	// near
-	else if(TheCamera.CarZoomIndicator == CAM_ZOOM_2)
-		AlphaOffset = CGeneral::GetATanOfXY(10.8f, zoomvalue);	// mid
-	else if(TheCamera.CarZoomIndicator == CAM_ZOOM_3)
-		AlphaOffset = CGeneral::GetATanOfXY(7.0f, zoomvalue);	// far
+	float AlphaOffset = FindCarZoomAlphaOffset();
 
 
 	float Length = (Source - TargetCoors).Magnitude2D();
