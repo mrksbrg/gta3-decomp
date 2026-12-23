@@ -201,6 +201,13 @@ AddLinkedNodesToList(CPathFind *paths, CPathNode *node, int &numNodesToBeCleared
 	}
 }
 
+static bool
+IsStartNode(CPathFind *paths, CPathNode *node, CTreadable *startObj, int32 startNodeId)
+{
+	return paths->m_mapObjects[node->objectIndex] == startObj &&
+	          (startNodeId < 0 || node == &paths->m_pathNodes[startNodeId]);
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -263,8 +270,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 	for(i = 0; numPathsFound < numPathsToTry; i = (i+1) & 0x1FF){
 		CPathNode *node;
 		for(node = m_searchNodes[i].GetNext(); node; node = node->GetNext()){
-			if(m_mapObjects[node->objectIndex] == startObj &&
-			   (startNodeId < 0 || node == &m_pathNodes[startNodeId]))
+			if(IsStartNode(this, node, startObj, startNodeId))
 				numPathsFound++;
 
 			AddLinkedNodesToList(this, node, numNodesToBeCleared);
