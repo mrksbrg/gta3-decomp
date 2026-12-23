@@ -334,6 +334,15 @@ ApplyPedZoom(CCam *cam, const CVector &TargetCoors)
 	cam->Source.z += (TheCamera.m_fPedZoomValueSmooth - 1.0f)*0.5f + cam->m_fCloseInPedHeightOffset;
 }
 
+static void
+TurnFurther(float &AngleToGoTo, float AngleToGoToSpeed)
+{
+	if(AngleToGoTo < 0.0f)
+		AngleToGoTo -= AngleToGoToSpeed;
+	else
+		AngleToGoTo += AngleToGoToSpeed;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -449,10 +458,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 		AngleToGoTo = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, true, false, false, true, false);
 		if(AngleToGoTo != 0.0f){
-			if(AngleToGoTo < 0.0f)
-				AngleToGoTo -= AngleToGoToSpeed;
-			else
-				AngleToGoTo += AngleToGoToSpeed;
+			TurnFurther(AngleToGoTo, AngleToGoToSpeed);
 		}else{
 			float LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetGoingBehind, true, false, false, true, false);
 			float LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetGoingBehind, true, false, false, true, false);
