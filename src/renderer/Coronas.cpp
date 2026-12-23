@@ -499,23 +499,27 @@ HasNoReflection(CRegisteredCorona *corona)
 	   corona->reflection == 0;
 }
 
-static void
-UpdateHeightAboveRoad(CRegisteredCorona *corona, int i)
+static bool
+FindHeightAboveRoad(CRegisteredCorona *corona)
 {
 	CColPoint point;
 	CEntity *entity;
 
+	if(!CWorld::ProcessVerticalLine(corona->coors, -1000.0f, point, entity, true, false, false, false, true, false, nil))
+		return false;
+	corona->heightAboveRoad = corona->coors.z - point.point.z;
+	return true;
+}
+
+static void
+UpdateHeightAboveRoad(CRegisteredCorona *corona, int i)
+{
 	// check if we want a reflection on this corona
 	if(corona->renderReflection){
-		if(((CTimer::GetFrameCounter() + i) & 0xF) == 0 &&
-		   CWorld::ProcessVerticalLine(corona->coors, -1000.0f, point, entity, true, false, false, false, true, false, nil))
-			corona->heightAboveRoad = corona->coors.z - point.point.z;
-	}else{
-		if(CWorld::ProcessVerticalLine(corona->coors, -1000.0f, point, entity, true, false, false, false, true, false, nil)){
-			corona->heightAboveRoad = corona->coors.z - point.point.z;
-			corona->renderReflection = true;
-		}
-	}
+		if(((CTimer::GetFrameCounter() + i) & 0xF) == 0)
+			FindHeightAboveRoad(corona);
+	}else if(FindHeightAboveRoad(corona))
+		corona->renderReflection = true;
 }
 
 static void
