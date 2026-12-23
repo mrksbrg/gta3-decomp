@@ -1344,12 +1344,6 @@ HasCarLights(CAutomobile *car)
 }
 
 static bool
-IsRearWheelOrRearSkidding(int32 wheel, bool rearSkidding)
-{
-	return wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT || rearSkidding;
-}
-
-static bool
 ShouldAddRainOnCar(float fwdSpeed)
 {
 	return !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() &&
@@ -1455,7 +1449,7 @@ CAutomobile::PreRender(void)
 					break;
 
 				case WHEEL_STATE_SKIDDING:
-					if(IsRearWheelOrRearSkidding(i, rearSkidding)){
+					if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT || rearSkidding){
 						// same as below
 
 						AddWheelDirtAndWater(&m_aWheelColPoints[i], drawParticles);
