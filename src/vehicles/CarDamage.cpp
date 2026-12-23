@@ -123,6 +123,12 @@ RewardPlayerForDamage(CAutomobile *car, bool doubleMoney, float impulse)
 	}
 }
 
+static bool
+IsOtherCarUpsideDown(CAutomobile *car)
+{
+	return car->GetUp().z < 0.0f && car != FindPlayerVehicle();
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -142,7 +148,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		return;
 
 	// damage flipped over car
-	if(GetUp().z < 0.0f && this != FindPlayerVehicle()){
+	if(IsOtherCarUpsideDown(this)){
 		if(IsProtectedFromUpsideDownDamage(this))
 			return;
 		m_fHealth -= 4.0f*CTimer::GetTimeStep();
