@@ -407,6 +407,13 @@ LeaveDoorOpen(CVehicle *veh, eDoors door)
 	}
 }
 
+static void
+TreatFrontDoorOfVanAsCar(CPed *ped, bool &isVan)
+{
+	if (IsAtFrontDoor(ped))
+		isVan = false;
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -469,8 +476,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 	}
 	veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_OPEN_DOOR_LHS, 1.0f);
 
-	if (IsAtFrontDoor(ped))
-		isVan = false;
+	TreatFrontDoorOfVanAsCar(ped, isVan);
 
 	if (ped->m_nPedState != PED_CARJACK || isBus) {
 		AnimationId animToPlay;
