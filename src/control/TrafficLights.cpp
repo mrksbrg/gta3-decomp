@@ -18,17 +18,21 @@
 // TODO: figure out the meaning of this
 enum { SOME_FLAG = 0x80 };
 
+static int
+GetLightForCars(CEntity *ent)
+{
+	if(CTrafficLights::FindTrafficLightType(ent) == 1)
+		return CTrafficLights::LightForCars1();
+	return CTrafficLights::LightForCars2();
+}
+
 void
 CTrafficLights::DisplayActualLight(CEntity *ent)
 {
 	if(ent->GetUp().z < 0.96f || ent->bRenderDamaged)
 		return;
 
-	int phase;
-	if(FindTrafficLightType(ent) == 1)
-		phase = LightForCars1();
-	else
-		phase = LightForCars2();
+	int phase = GetLightForCars(ent);
 
 	int i;
 	CBaseModelInfo *mi = CModelInfo::GetModelInfo(ent->GetModelIndex());
