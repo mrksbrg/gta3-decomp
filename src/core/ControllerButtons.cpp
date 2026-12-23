@@ -151,6 +151,14 @@ IsPlayerDriving(void)
 	return playerDriving;
 }
 
+static bool
+IsScopeMode(int16 mode)
+{
+	return mode == CCam::MODE_SNIPER
+		|| mode == CCam::MODE_ROCKETLAUNCHER
+		|| mode == CCam::MODE_M16_1STPERSON;
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, eControllerType type)
 {
 	bool process = true;
@@ -171,9 +179,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, 
 
 		int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 		if (   mode == CCam::MODE_1STPERSON
-			|| mode == CCam::MODE_SNIPER
-			|| mode == CCam::MODE_ROCKETLAUNCHER
-			|| mode == CCam::MODE_M16_1STPERSON)
+			|| IsScopeMode(mode))
 		{
 			firstPerson = true;
 		}

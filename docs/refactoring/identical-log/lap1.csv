@@ -570,3 +570,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,psSelectDevice,src/skel/win/win.cpp,refused,19.44.35230,d06a7ceb3560,"src/skel/win/win.cpp:1333 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if ( defaultFullscreenRes && vm.width != w"
 2026-12-23,,P,_psGetVideoModeList,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,_psGetVideoModeList,src/skel/win/win.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CControllerConfigManager::AffectControllerStateOn_ButtonDown,src/core/ControllerButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerButtons.cpp: CControllerConfigManager::AffectPadFromKeyBoard differs; CControllerConfigManager::AffectPadFromMouse differs
+2026-12-23,,P,CControllerConfigManager::AffectControllerStateOn_ButtonDown,src/core/ControllerButtons.cpp,identical,19.44.35230,d06a7ceb3560,
