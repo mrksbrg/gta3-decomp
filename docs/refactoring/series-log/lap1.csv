@@ -36,3 +36,4 @@ lap1-034,src/core/EventList.cpp,function CEventList::RegisterEvent,2026-12-23 16
 lap1-035,src/core/SurfaceTable.cpp,function CSurfaceTable::Initialise,2026-12-23 16:35,da3c535547,7.31,1,2026-12-23 16:35,e8c328a0d2,7.54,kept
 lap1-036,src/core/Timer.cpp,function CTimer::Update,2026-12-23 16:35,dfe069a269,8.45,1,2026-12-23 16:35,98afec8e90,9.24,kept
 lap1-037,src/core/CdStream_win.cpp,function CdStreamGetStatus,2026-12-23 16:35,2a02a57b49,8.35,1,2026-12-23 16:36,2776bee09c,8.48,kept
+lap1-038,src/core/CdStream_win.cpp,function CdStreamRead,2026-12-23 16:36,017b8d9c2b,8.48,,,,,open
