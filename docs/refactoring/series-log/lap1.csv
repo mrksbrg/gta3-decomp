@@ -30,3 +30,4 @@ lap1-028,src/core/References.cpp,function CEntity::ResolveReferences,2026-12-23 
 lap1-029,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:33,aa3718d43c,7.72,3,2026-12-23 16:33,bf7636ce4d,8.34,kept
 lap1-030,src/core/Accident.cpp,function CAccidentManager::FindNearestAccident,2026-12-23 16:33,091dd8114c,8.34,2,2026-12-23 16:33,c5c2cf3f2b,8.95,kept
 lap1-031,src/core/Accident.cpp,function CAccidentManager::ReportAccident,2026-12-23 16:34,b5bd510fbc,8.95,4,2026-12-23 16:34,ed26a86650,9.68,kept
+lap1-032,src/core/Zones.cpp,function CTheZones::ZoneIsEntirelyContainedWithinOtherZone,2026-12-23 16:34,a24f1dc400,7.26,,,,,open
