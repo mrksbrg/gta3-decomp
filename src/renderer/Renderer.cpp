@@ -327,6 +327,29 @@ SetStencilState(int state)
 	}
 }
 
+static void
+RenderFadingBuilding(CSimpleModelInfo *mi, float camdist, RpAtomic *atomic, int pass)
+{
+	RpAtomic *lodatm;
+	float fadefactor;
+	uint32 alpha;
+	lodatm = mi->GetAtomicFromDistance(camdist - FADE_DISTANCE);
+	fadefactor = (mi->GetLargestLodDistance() - (camdist - FADE_DISTANCE))/FADE_DISTANCE;
+	if(fadefactor > 1.0f)
+		fadefactor = 1.0f;
+	alpha = mi->m_alpha * fadefactor;
+
+	if(alpha == 255)
+		WorldRender::AtomicFirstPass(atomic, pass);
+	else{
+		// not quite sure what this is about, do we have to do that?
+		RpGeometry *geo = RpAtomicGetGeometry(lodatm);
+		if(geo != RpAtomicGetGeometry(atomic))
+			RpAtomicSetGeometry(atomic, geo, rpATOMICSAMEBOUNDINGSPHERE);
+		WorldRender::AtomicFullyTransparent(atomic, pass, alpha);
+	}
+}
+
 void
 CRenderer::RenderOneBuilding(CEntity *ent, float camdist)
 {
@@ -354,25 +377,8 @@ CRenderer::RenderOneBuilding(CEntity *ent, float camdist)
 		pass = PASS_NOZ;
 
 	if(ent->bDistanceFade){
-		RpAtomic *lodatm;
-		float fadefactor;
-		uint32 alpha;
 
-		lodatm = mi->GetAtomicFromDistance(camdist - FADE_DISTANCE);
-		fadefactor = (mi->GetLargestLodDistance() - (camdist - FADE_DISTANCE))/FADE_DISTANCE;
-		if(fadefactor > 1.0f)
-			fadefactor = 1.0f;
-		alpha = mi->m_alpha * fadefactor;
-
-		if(alpha == 255)
-			WorldRender::AtomicFirstPass(atomic, pass);
-		else{
-			// not quite sure what this is about, do we have to do that?
-			RpGeometry *geo = RpAtomicGetGeometry(lodatm);
-			if(geo != RpAtomicGetGeometry(atomic))
-				RpAtomicSetGeometry(atomic, geo, rpATOMICSAMEBOUNDINGSPHERE);
-			WorldRender::AtomicFullyTransparent(atomic, pass, alpha);
-		}
+		RenderFadingBuilding(mi, camdist, atomic, pass);
 	}else
 		WorldRender::AtomicFirstPass(atomic, pass);
 
