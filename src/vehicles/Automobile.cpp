@@ -3240,6 +3240,12 @@ IsPoliceCarRammedByPlayer(CAutomobile *car)
 	       FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() > 0.1f;
 }
 
+static bool
+AreDoorsUnlocked(CAutomobile *car)
+{
+	return car->m_nDoorLock == CARLOCK_NOT_USED || car->m_nDoorLock == CARLOCK_UNLOCKED;
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -3337,7 +3343,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			case CAR_PIECE_DOOR_LF:
 				GetComponentWorldPosition(CAR_DOOR_LF, pos);
 				dmgDrawCarCollidingParticles(pos, impulse);
-				if((m_nDoorLock == CARLOCK_NOT_USED || m_nDoorLock == CARLOCK_UNLOCKED) &&
+				if(AreDoorsUnlocked(this) &&
 				   Damage.ApplyDamage(COMPONENT_DOOR_FRONT_LEFT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
 					SetDoorDamage(CAR_DOOR_LF, DOOR_FRONT_LEFT);
 					doubleMoney = true;
@@ -3346,7 +3352,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			case CAR_PIECE_DOOR_RF:
 				GetComponentWorldPosition(CAR_DOOR_RF, pos);
 				dmgDrawCarCollidingParticles(pos, impulse);
-				if((m_nDoorLock == CARLOCK_NOT_USED || m_nDoorLock == CARLOCK_UNLOCKED) &&
+				if(AreDoorsUnlocked(this) &&
 				   Damage.ApplyDamage(COMPONENT_DOOR_FRONT_RIGHT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
 					SetDoorDamage(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
 					doubleMoney = true;
@@ -3355,7 +3361,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			case CAR_PIECE_DOOR_LR:
 				GetComponentWorldPosition(CAR_DOOR_LR, pos);
 				dmgDrawCarCollidingParticles(pos, impulse);
-				if((m_nDoorLock == CARLOCK_NOT_USED || m_nDoorLock == CARLOCK_UNLOCKED) &&
+				if(AreDoorsUnlocked(this) &&
 				   Damage.ApplyDamage(COMPONENT_DOOR_REAR_LEFT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
 					SetDoorDamage(CAR_DOOR_LR, DOOR_REAR_LEFT);
 					doubleMoney = true;
@@ -3364,7 +3370,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			case CAR_PIECE_DOOR_RR:
 				GetComponentWorldPosition(CAR_DOOR_RR, pos);
 				dmgDrawCarCollidingParticles(pos, impulse);
-				if((m_nDoorLock == CARLOCK_NOT_USED || m_nDoorLock == CARLOCK_UNLOCKED) &&
+				if(AreDoorsUnlocked(this) &&
 				   Damage.ApplyDamage(COMPONENT_DOOR_REAR_RIGHT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
 					SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT);
 					doubleMoney = true;
