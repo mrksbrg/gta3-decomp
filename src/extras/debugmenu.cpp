@@ -767,6 +767,18 @@ AddSubmenu(Menu *m, const char *curname)
 	return submenu;
 }
 
+static void
+CutAtSeparator(char *&next)
+{
+	while(*next){
+		if(*next == '|'){
+			*next++ = '\0';
+			break;
+		}
+		next++;
+	}
+}
+
 Menu*
 findMenu(const char *name)
 {
@@ -781,13 +793,7 @@ findMenu(const char *name)
 	m = &toplevel;
 	while(*next){
 		curname = next;
-		while(*next){
-			if(*next == '|'){
-				*next++ = '\0';
-				break;
-			}
-			next++;
-		}
+		CutAtSeparator(next);
 		e = m->findEntry(curname);
 		if(e){
 			// return an error if the entry exists but isn't a menu
