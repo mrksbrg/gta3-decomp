@@ -989,6 +989,14 @@ CStreaming::RemoveUnusedBuildings(eLevelName level)
 		RemoveBuildings(LEVEL_SUBURBAN);
 }
 
+static void
+RemoveEntityModel(CEntity *e, CBaseModelInfo *mi)
+{
+	e->DeleteRwObject();
+	if (mi->GetNumRefs() == 0)
+		CStreaming::RemoveModel(e->GetModelIndex());
+}
+
 void
 CStreaming::RemoveBuildings(eLevelName level)
 {
@@ -1002,9 +1010,7 @@ CStreaming::RemoveBuildings(eLevelName level)
 		if(e && e->m_level == level){
 			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
 			if(!e->bImBeingRendered){
-				e->DeleteRwObject();
-				if (mi->GetNumRefs() == 0)
-					RemoveModel(e->GetModelIndex());
+				RemoveEntityModel(e, mi);
 			}
 		}
 	}
@@ -1015,9 +1021,7 @@ CStreaming::RemoveBuildings(eLevelName level)
 		if(e && e->m_level == level){
 			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
 			if(!e->bImBeingRendered){
-				e->DeleteRwObject();
-				if (mi->GetNumRefs() == 0)
-					RemoveModel(e->GetModelIndex());
+				RemoveEntityModel(e, mi);
 			}
 		}
 	}
@@ -1028,9 +1032,7 @@ CStreaming::RemoveBuildings(eLevelName level)
 		if(e && e->m_level == level){
 			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
 			if(!e->bImBeingRendered && ((CObject*)e)->ObjectCreatedBy == GAME_OBJECT){
-				e->DeleteRwObject();
-				if (mi->GetNumRefs() == 0)
-					RemoveModel(e->GetModelIndex());
+				RemoveEntityModel(e, mi);
 			}
 		}
 	}
@@ -1041,9 +1043,7 @@ CStreaming::RemoveBuildings(eLevelName level)
 		if(e && e->m_level == level){
 			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
 			if(!e->bImBeingRendered){
-				e->DeleteRwObject();
-				if (mi->GetNumRefs() == 0)
-					RemoveModel(e->GetModelIndex());
+				RemoveEntityModel(e, mi);
 			}
 		}
 	}
