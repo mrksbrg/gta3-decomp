@@ -661,6 +661,24 @@ IsBirdWeather(void)
 	       && CClock::GetHours() > 6 && CClock::GetHours() < 20;
 }
 
+static void
+RenderExtraHugeSector(const CVector2D &vecExtraHugeSectorCentre, const CVector2D &camPos, float fHugeSectorMaxRenderDistSqr, RwRGBA const &color)
+{
+	float fCamDistToSector = (vecExtraHugeSectorCentre - camPos).Magnitude();
+	
+	if ( fCamDistToSector < fHugeSectorMaxRenderDistSqr )
+	{
+		if ( TheCamera.IsSphereVisible(CVector(vecExtraHugeSectorCentre.x, vecExtraHugeSectorCentre.y, 0.0f), SectorRadius(EXTRAHUGE_SECTOR_SIZE)) )
+		{
+			CWaterLevel::RenderOneFlatExtraHugeWaterPoly(
+				vecExtraHugeSectorCentre.x - EXTRAHUGE_SECTOR_SIZE/2,
+				vecExtraHugeSectorCentre.y - EXTRAHUGE_SECTOR_SIZE/2,
+				0.0f,
+				color);
+		}
+	}
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -921,19 +939,7 @@ CWaterLevel::RenderWater()
 					fY + EXTRAHUGE_SECTOR_SIZE/2
 				);
 				
-				float fCamDistToSector = (vecExtraHugeSectorCentre - camPos).Magnitude();
-				
-				if ( fCamDistToSector < fHugeSectorMaxRenderDistSqr )
-				{
-					if ( TheCamera.IsSphereVisible(CVector(vecExtraHugeSectorCentre.x, vecExtraHugeSectorCentre.y, 0.0f), SectorRadius(EXTRAHUGE_SECTOR_SIZE)) )
-					{
-						RenderOneFlatExtraHugeWaterPoly(
-							vecExtraHugeSectorCentre.x - EXTRAHUGE_SECTOR_SIZE/2,
-							vecExtraHugeSectorCentre.y - EXTRAHUGE_SECTOR_SIZE/2,
-							0.0f,
-							color);
-					}
-				}
+				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
 			}
 		}
 	}
@@ -954,19 +960,7 @@ CWaterLevel::RenderWater()
 					fY + EXTRAHUGE_SECTOR_SIZE/2
 				);
 				
-				float fCamDistToSector = (vecExtraHugeSectorCentre - camPos).Magnitude();
-				
-				if ( fCamDistToSector < fHugeSectorMaxRenderDistSqr )
-				{
-					if ( TheCamera.IsSphereVisible(CVector(vecExtraHugeSectorCentre.x, vecExtraHugeSectorCentre.y, 0.0f), SectorRadius(EXTRAHUGE_SECTOR_SIZE)) )
-					{
-						RenderOneFlatExtraHugeWaterPoly(
-							vecExtraHugeSectorCentre.x - EXTRAHUGE_SECTOR_SIZE/2,
-							vecExtraHugeSectorCentre.y - EXTRAHUGE_SECTOR_SIZE/2,
-							0.0f,
-							color);
-					}
-				}
+				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
 			}
 			
 			if ( !bUseCamEndX )
@@ -977,19 +971,7 @@ CWaterLevel::RenderWater()
 					fY + EXTRAHUGE_SECTOR_SIZE/2
 				);
 				
-				float fCamDistToSector = (vecExtraHugeSectorCentre - camPos).Magnitude();
-				
-				if ( fCamDistToSector < fHugeSectorMaxRenderDistSqr )
-				{
-					if ( TheCamera.IsSphereVisible(CVector(vecExtraHugeSectorCentre.x, vecExtraHugeSectorCentre.y, 0.0f), SectorRadius(EXTRAHUGE_SECTOR_SIZE)) )
-					{
-						RenderOneFlatExtraHugeWaterPoly(
-							vecExtraHugeSectorCentre.x - EXTRAHUGE_SECTOR_SIZE/2,
-							vecExtraHugeSectorCentre.y - EXTRAHUGE_SECTOR_SIZE/2,
-							0.0f,
-							color);
-					}
-				}
+				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
 			}
 		}
 	}
