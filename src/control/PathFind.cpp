@@ -230,6 +230,13 @@ CountPathsToTry(CPathFind *paths, CTreadable *startObj, uint8 type, int32 target
 	return numPathsToTry;
 }
 
+static void
+StoreDistance(float *pDist, float distance)
+{
+	if(pDist)
+		*pDist = distance;
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -310,14 +317,12 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 			}
 		}
 		SetFirstNode(curNode, nodes, pNumNodes, maxNumNodes);
-		if(pDist)
-			*pDist = minDist;
+		StoreDistance(pDist, minDist);
 	}else
 	{
 		curNode = &m_pathNodes[startNodeId];
 		*pNumNodes = 0;
-		if(pDist)
-			*pDist = m_pathNodes[startNodeId].distance;
+		StoreDistance(pDist, m_pathNodes[startNodeId].distance);
 	}
 
 	// Trace back to target and update list of nodes
