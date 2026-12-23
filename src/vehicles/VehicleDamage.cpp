@@ -113,11 +113,17 @@ CatchesFireNow(CVehicle *vehicle, float oldHealth)
 	return oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && vehicle->m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE;
 }
 
+static bool
+CanDriverFlee(CVehicle *vehicle, bool bFrightensDriver)
+{
+	return vehicle->VehicleCreatedBy == RANDOM_VEHICLE &&
+		(DoesDriverFlee(vehicle, bFrightensDriver));
+}
+
 static void
 ReactToDamage(CVehicle *vehicle, CEntity *damagedBy, float oldHealth, bool bFrightensDriver)
 {
-	if (vehicle->VehicleCreatedBy == RANDOM_VEHICLE &&
-		(DoesDriverFlee(vehicle, bFrightensDriver))) {
+	if (CanDriverFlee(vehicle, bFrightensDriver)) {
 		FleeIfDriving(vehicle);
 	}
 	if (CatchesFireNow(vehicle, oldHealth)) {

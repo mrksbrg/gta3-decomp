@@ -1210,3 +1210,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: CPlayerPed::SetRealMoveAnim differs
 2026-12-24,,P,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/VehicleDamage.cpp: CVehicle::InflictDamage differs
 2026-12-24,,P,ReactToDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,ReactToDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
