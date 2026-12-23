@@ -975,6 +975,8 @@ class Lanes(unittest.TestCase):
         self.commit("a new word")
         self.assertEqual(self.combine("campaign/lap2-01", words=True)[0], 1)
         self.assertIn(" FAILED: undo %s, " % bad, self.results("lap2"))
+        good = self.git("rev-parse", bad + "^").strip()
+        self.assertIn("PASSED: campaign/lap2-01 at %s" % good, self.results("lap2"))  # what came before it, in the same folder
 
     def test_lanes_that_only_fail_together(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
