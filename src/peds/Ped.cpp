@@ -4461,6 +4461,12 @@ IsRandomPedStealingCar(CPed *ped)
 			&& ped != FindPlayerPed() && ped->m_nPedType != PEDTYPE_EMERGENCY;
 }
 
+static bool
+IsPlayerInOrdinaryCar(CPed *ped, CVehicle *veh)
+{
+	return ped->IsPlayer() && !CCarCtrl::IsThisVehicleInteresting(veh) && veh->VehicleCreatedBy != MISSION_VEHICLE;
+}
+
 void
 CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -4702,7 +4708,7 @@ CPed::PedSetInCarCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 	// FIX: RegisterVehicleOfInterest not just registers the vehicle, but also updates register time. So remove the IsThisVehicleInteresting check.
 #ifndef FIX_BUGS
-	if (ped->IsPlayer() && !CCarCtrl::IsThisVehicleInteresting(veh) && veh->VehicleCreatedBy != MISSION_VEHICLE) {
+	if (IsPlayerInOrdinaryCar(ped, veh)) {
 #else
 	if (ped->IsPlayer() && veh->VehicleCreatedBy != MISSION_VEHICLE) {
 #endif
