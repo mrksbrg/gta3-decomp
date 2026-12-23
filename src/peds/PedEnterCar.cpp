@@ -1065,6 +1065,17 @@ ReturnToIdleAnim(CPed *ped)
 		CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 100.0f);
 }
 
+static void
+EndVehicleAnim(CPed *ped)
+{
+	if (ped->DyingOrDead()) {
+		FadeOutVehicleAnim(ped);
+	} else
+		ped->SetIdle();
+
+	ped->m_pVehicleAnim = nil;
+}
+
 void
 CPed::QuitEnteringCar(void)
 {
@@ -1086,12 +1097,7 @@ CPed::QuitEnteringCar(void)
 
 	ReplaceWeaponWhenExitingVehicle();
 
-	if (DyingOrDead()) {
-		FadeOutVehicleAnim(this);
-	} else
-		SetIdle();
-
-	m_pVehicleAnim = nil;
+	EndVehicleAnim(this);
 	
 	if (veh) {
 #ifdef VC_PED_PORTS

@@ -748,3 +748,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CStream::Open,src/audio/oal/stream.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/oal/stream.cpp: IDecoder::GetBufferSize is gone; CStream::Open differs; ??_C@_0BB@DKBDPNKO@m_pBuffer?5?$CB?$DN?5nil@ is gone; ??_C@_0O@LMOKEPJM@CStream?3?3Open@ is gone and 2 more
 2026-12-23,,D,RemoveBigMessage,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::ClearThisBigPrint differs; MoveUpBigMessages is new
 2026-12-23,,D,CPed::RemoveInCarAnims,src/peds/PedExitCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedExitCar.cpp: CPed::RemoveInCarAnims differs; StopAnim is new
+2026-12-23,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
