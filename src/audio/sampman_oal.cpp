@@ -183,6 +183,19 @@ void EAX_SetAll(const EAXLISTENERPROPERTIES *allparameters)
 }
 
 static void
+AddProvider(ALDeviceList *pDeviceList, int i, int &n)
+{
+	if ( n < MAXPROVIDERS )
+	{
+		providers[n].id = pDeviceList->GetDeviceName(i);
+		strcpy(providers[n].name, "OPENAL SOFT");
+		providers[n].sources = pDeviceList->GetMaxNumSources(i);
+		SampleManager.Set3DProviderName(n, providers[n].name);
+		n++;
+	}
+}
+
+static void
 add_providers()
 {
 	SampleManager.SetNum3DProvidersAvailable(0);
@@ -198,14 +211,7 @@ add_providers()
 		//for (int i = 0; i < devNumber; i++) 
 		int i = pDeviceList->GetDefaultDevice();
 		{
-			if ( n < MAXPROVIDERS )
-			{
-				providers[n].id = pDeviceList->GetDeviceName(i);
-				strcpy(providers[n].name, "OPENAL SOFT");
-				providers[n].sources = pDeviceList->GetMaxNumSources(i);
-				SampleManager.Set3DProviderName(n, providers[n].name);
-				n++;
-			}
+			AddProvider(pDeviceList, i, n);
 
 			if ( alGetEnumValue("AL_EFFECT_EAXREVERB") != 0
 				|| pDeviceList->IsExtensionSupported(i, ADEXT_EAX2)
@@ -266,6 +272,38 @@ release_existing()
 	DEV("release_existing()\n");
 }
 
+static void
+ChooseReverb(int index)
+{
+	if ( !strcmp(&providers[index].name[strlen(providers[index].name) - strlen(" EAX3")], " EAX3") 
+			&& alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
+	{
+	
+		usingEAX = 1;
+		usingEAX3 = 1;
+		alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
+		EAX_SetAll(&FinishEAX3);
+
+		DEV("EAX3\n");
+	}
+	else if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
+	{
+	
+		if ( !strcmp(&providers[index].name[strlen(providers[index].name) - strlen(" EAX")], " EAX"))
+		{
+			usingEAX = 1;
+			DEV("EAX1\n");
+		}
+		else
+		{
+			_usingEFX = true;
+			DEV("EFX\n");
+		}
+		alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
+		EAX_SetAll(&EAX30_ORIGINAL_PRESETS[EAX_ENVIRONMENT_CAVE]);
+	}
+}
+
 static bool8
 set_new_provider(int index)
 {
@@ -284,33 +322,7 @@ set_new_provider(int index)
 		usingEAX3 = 0;
 		_usingEFX = false;
 		
-		if ( !strcmp(&providers[index].name[strlen(providers[index].name) - strlen(" EAX3")], " EAX3") 
-				&& alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
-		{
-			
-			usingEAX = 1;
-			usingEAX3 = 1;
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			EAX_SetAll(&FinishEAX3);
-
-			DEV("EAX3\n");
-		}
-		else if ( alcIsExtensionPresent(ALDevice, (ALCchar*)ALC_EXT_EFX_NAME) )
-		{
-			
-			if ( !strcmp(&providers[index].name[strlen(providers[index].name) - strlen(" EAX")], " EAX"))
-			{
-				usingEAX = 1;
-				DEV("EAX1\n");
-			}
-			else
-			{
-				_usingEFX = true;
-				DEV("EFX\n");
-			}
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			EAX_SetAll(&EAX30_ORIGINAL_PRESETS[EAX_ENVIRONMENT_CAVE]);
-		}
+		ChooseReverb(index);
 		
 		//SampleManager.SetSpeakerConfig(speaker_type);
 
@@ -872,6 +884,55 @@ ChooseFirstMP3()
 	}
 }
 
+static void
+InitialiseMP3s(void)
+{
+	nNumMP3s = 0;
+	
+	_pMP3List = NULL;
+	
+	_FindMP3s();
+	
+	if ( nNumMP3s != 0 )
+	{
+		ChooseFirstMP3();
+	}
+	else
+		_CurMP3Pos = 0;
+	
+	_bIsMp3Active = FALSE;
+}
+
+static void
+ResetProviders(void)
+{
+	curprovider = -1;
+	prevprovider = -1;
+		
+	_usingEFX = false;
+	usingEAX =0;
+	usingEAX3=0;
+		
+	_fEffectsLevel = 0.0f;
+		
+	_maxSamples = 0;
+	
+	ALDevice = NULL;
+	ALContext = NULL;
+}
+
+static void
+ResetPedSlots(void)
+{
+	for ( int32 i = 0; i < MAX_PEDSFX; i++ )
+	{
+		nPedSlotSfx[i]     = NO_SAMPLE;
+		nPedSlotSfxAddr[i] = 0;
+	}
+	
+	nCurrentPedSlot = 0;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -904,19 +965,7 @@ cSampleManager::Initialise(void)
 	}
 	
 	{
-		curprovider = -1;
-		prevprovider = -1;
-			
-		_usingEFX = false;
-		usingEAX =0;
-		usingEAX3=0;
-			
-		_fEffectsLevel = 0.0f;
-			
-		_maxSamples = 0;
-		
-		ALDevice = NULL;
-		ALContext = NULL;
+		ResetProviders();
 	}
 	
 	{
@@ -924,13 +973,7 @@ cSampleManager::Initialise(void)
 	}
 	
 	{
-		for ( int32 i = 0; i < MAX_PEDSFX; i++ )
-		{
-			nPedSlotSfx[i]     = NO_SAMPLE;
-			nPedSlotSfxAddr[i] = 0;
-		}
-		
-		nCurrentPedSlot = 0;
+		ResetPedSlots();
 	}
 	
 	{
@@ -1073,20 +1116,7 @@ cSampleManager::Initialise(void)
 	}
 
 	{
-		nNumMP3s = 0;
-		
-		_pMP3List = NULL;
-		
-		_FindMP3s();
-		
-		if ( nNumMP3s != 0 )
-		{
-			ChooseFirstMP3();
-		}
-		else
-			_CurMP3Pos = 0;
-		
-		_bIsMp3Active = FALSE;
+		InitialiseMP3s();
 	}
 	
 	return TRUE;
@@ -1335,6 +1365,15 @@ cSampleManager::_GetPedCommentSlot(uint32 nComment)
 	return -1;
 }
 
+static void
+StorePedComment(uint32 nComment)
+{
+	nPedSlotSfx[nCurrentPedSlot] = nComment;
+		
+	if ( ++nCurrentPedSlot >= MAX_PEDSFX )
+		nCurrentPedSlot = 0;
+}
+
 bool8
 cSampleManager::LoadPedComment(uint32 nComment)
 {
@@ -1386,10 +1425,7 @@ cSampleManager::LoadPedComment(uint32 nComment)
 		return FALSE;
 
 #endif
-	nPedSlotSfx[nCurrentPedSlot] = nComment;
-		
-	if ( ++nCurrentPedSlot >= MAX_PEDSFX )
-		nCurrentPedSlot = 0;
+	StorePedComment(nComment);
 	
 	return TRUE;
 }
@@ -1432,6 +1468,15 @@ cSampleManager::GetSampleLength(uint32 nSample)
 {
 	ASSERT( nSample < TOTAL_AUDIO_SAMPLES );
 	return m_aSamples[nSample].nSize / sizeof(uint16);
+}
+
+static void
+SetEffectsLevel(float fRatio)
+{
+	if ( _usingEFX )
+		_fEffectsLevel = (1.0f - fRatio) * 0.4f;
+	else
+		_fEffectsLevel = (1.0f - fRatio) * 0.7f;
 }
 
 bool8 cSampleManager::UpdateReverb(void)
@@ -1494,10 +1539,7 @@ bool8 cSampleManager::UpdateReverb(void)
 	}
 	else
 	{
-		if ( _usingEFX )
-			_fEffectsLevel = (1.0f - fRatio) * 0.4f;
-		else
-			_fEffectsLevel = (1.0f - fRatio) * 0.7f;
+		SetEffectsLevel(fRatio);
 	}
 
 	_fPrevEaxRatioDestination = fRatio;
@@ -1787,6 +1829,31 @@ cSampleManager::StartPreloadedStreamedFile(uint8 nStream)
 #endif
 }
 
+static void
+OpenSong(tMP3Entry *mp3, uint8 nFile, uint8 nStream, char *filename)
+{
+	if (mp3->pLinkPath != NULL)
+		aStream[nStream]->Open(mp3->pLinkPath, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
+	else {
+		strcpy(filename, _mp3DirectoryPath);
+		strcat(filename, mp3->aFilename);
+		aStream[nStream]->Open(filename, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
+	}
+}
+
+static void
+OpenPreviousSong(tMP3Entry *e, uint8 nFile, uint8 nStream, char *filename)
+{
+	if (e->pLinkPath != NULL)
+		aStream[nStream]->Open(e->pLinkPath, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
+	else {
+		strcpy(filename, _mp3DirectoryPath);
+		strcat(filename, e->aFilename);
+
+		aStream[nStream]->Open(filename);
+	}
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -1836,14 +1903,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					return FALSE;
 
 				} else {
-					if (e->pLinkPath != NULL)
-						aStream[nStream]->Open(e->pLinkPath, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-					else {
-						strcpy(filename, _mp3DirectoryPath);
-						strcat(filename, e->aFilename);
-
-						aStream[nStream]->Open(filename);
-					}
+					OpenPreviousSong(e, nFile, nStream, filename);
 					
 					if (aStream[nStream]->Setup()) {
 						if (position != 0)
@@ -1890,13 +1950,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 						return FALSE;
 					}
 				}
-				if (mp3->pLinkPath != NULL)
-					aStream[nStream]->Open(mp3->pLinkPath, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-				else {
-					strcpy(filename, _mp3DirectoryPath);
-					strcat(filename, mp3->aFilename);
-					aStream[nStream]->Open(filename, IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-				}
+				OpenSong(mp3, nFile, nStream, filename);
 
 				if (aStream[nStream]->Setup()) {
 					aStream[nStream]->Start();

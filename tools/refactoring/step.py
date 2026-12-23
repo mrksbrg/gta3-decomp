@@ -120,6 +120,19 @@ def unprotected_lines(recipe, function, files):
     return [] if recipe == "S" else [(files[0], function, "no killed mutants on the changed lines")]
 
 
+def splits_untested(files):
+    """Why a split needs more than the replay, or None."""
+    scores = ready.file_scores(ready.measure())
+    for f in files:
+        if f.endswith((".cpp", ".c")) and guard.git("cat-file", "-e", "HEAD:" + f) is not None:
+            score = scores.get(splits.root(f))
+            if score is None:
+                return "%s has no mutation score" % f
+            if score < ready.FILE_BAR:
+                return "the replay notices only %.1f%% of the tested faults in %s" % (100 * score, f)
+    return None
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--recipe", required=True)
@@ -169,6 +182,11 @@ def main():
         sensitive = "recipe " + a.recipe
 
     low = ready.blocked(files)
+    # a file whose tests say little or nothing: the compiler has to confirm that its split is one
+    untested = a.recipe == "S" and splits_untested(files)
+    if untested:
+        say("tests", untested + ", so every function has to compile to the same code after the split")
+        low = []
     unready = [] if a.recipe == "S" else ready.unready(files)
     if a.recipe == "A":  # a caller may do with a test of its changed calls
         reasons = {u: callcheck.allowed(a.function, u[0], u[1], found) for u in unready if u[1] != a.function}
@@ -242,10 +260,10 @@ def main():
         return 1
 
     evidence = ""
-    if (unready or a.identical) and not machine.WINDOWS:
+    if (unready or untested or a.identical) and not machine.WINDOWS:
         evidence = identical.PENDING
         say("same", "pending: a Windows computer compares the compiled code later")
-    elif unready or a.identical:
+    elif unready or untested or a.identical:
         try:
             cc = identical.Compiler()
             reason, detail = "", identical.check(cc, files)
@@ -257,10 +275,13 @@ def main():
         identical.prune()
         log = identical.log(cc, "", a.recipe, a.function, files, reason)
         say("same", "NOT PROVEN IDENTICAL: " + reason if reason else "identical code, " + detail)
+        if reason and untested:
+            print("nothing else protects this split: keep the functions together, or test the file first")
+            return 1
         if reason and unready:
             print("no test protects this function: revert, or try the step another way")
             return 1
-        evidence = "" if reason else identical.trailer(cc)
+        evidence = "" if reason else identical.trailer(cc, a.recipe == "S")
 
     if unready:
         replay, v = "with the batch, identical code", "IDENTICAL"

@@ -82,8 +82,8 @@ inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eD
 		car->OpenDoor(component, door, 0.0f);
 	}
 }
-void
-CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
+static eDoors
+FindDoor(uint32 component)
 {
 	eDoors door;
 
@@ -94,6 +94,13 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 	case CAR_DOOR_LR: door = DOOR_REAR_LEFT; break;
 	default: assert(0);
 	}
+	return door;
+}
+
+void
+CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
+{
+	eDoors door = FindDoor(component);
 
 	if(IsDoorMissing(door))
 		return;
@@ -222,6 +229,17 @@ IsJustAboveDoor(const CColPoint &colpoint, const CVector &doorPos)
 	return colpoint.point.z > doorPos.z && colpoint.point.z < doorPos.z + 0.6f;
 }
 
+static void
+AddDoorOffset(CAutomobile *car, uint32 component, CVector *doorOffset, CVector &doorPos)
+{
+	if(doorOffset){
+		CVector off = *doorOffset;
+		if(IsDoorOnRightSide(component))
+			off.x = -off.x;
+		doorPos += Multiply3x3(car->GetMatrix(), off);
+	}
+}
+
 bool
 CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 {
@@ -234,12 +252,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	seatPos = GetMatrix() * seatPos;
 
 	CVector doorPos = CPed::GetPositionToOpenCarDoor(this, component);
-	if(doorOffset){
-		CVector off = *doorOffset;
-		if(IsDoorOnRightSide(component))
-			off.x = -off.x;
-		doorPos += Multiply3x3(GetMatrix(), off);
-	}
+	AddDoorOffset(this, component, doorOffset, doorPos);
 
 	if(GetUp().z < 0.0f){
 		seatPos.z += 0.5f;
@@ -294,29 +307,41 @@ CloseBusDoor(CAutomobile *car, int32 component, eDoors door)
 	}
 }
 
+static void
+FinishClosingBusDoors(CAutomobile *car)
+{
+	if(!car->IsDoorMissing(DOOR_FRONT_LEFT) && (car->m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0)
+		car->OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
+	if(!car->IsDoorMissing(DOOR_FRONT_RIGHT) && (car->m_nGettingInFlags & CAR_DOOR_FLAG_RF) == 0)
+		car->OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
+	car->m_nBusDoorTimerStart = 0;
+	car->m_nBusDoorTimerEnd = 0;
+}
+
+static void
+CloseBusDoorsAfterTimer(CAutomobile *car)
+{
+	if(car->m_nBusDoorTimerEnd != 0 && CTimer::GetTimeInMilliseconds() > car->m_nBusDoorTimerEnd-500){
+		// close door
+		if(!car->IsDoorMissing(DOOR_FRONT_LEFT) && (car->m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0){
+			CloseBusDoor(car, CAR_DOOR_LF, DOOR_FRONT_LEFT);
+		}
+
+		if(!car->IsDoorMissing(DOOR_FRONT_RIGHT) && (car->m_nGettingInFlags & CAR_DOOR_FLAG_RF) == 0){
+			CloseBusDoor(car, CAR_DOOR_RF, DOOR_FRONT_RIGHT);
+		}
+	}
+}
+
 void
 CAutomobile::ProcessAutoBusDoors(void)
 {
 	if(CTimer::GetTimeInMilliseconds() < m_nBusDoorTimerEnd){
-		if(m_nBusDoorTimerEnd != 0 && CTimer::GetTimeInMilliseconds() > m_nBusDoorTimerEnd-500){
-			// close door
-			if(!IsDoorMissing(DOOR_FRONT_LEFT) && (m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0){
-				CloseBusDoor(this, CAR_DOOR_LF, DOOR_FRONT_LEFT);
-			}
-
-			if(!IsDoorMissing(DOOR_FRONT_RIGHT) && (m_nGettingInFlags & CAR_DOOR_FLAG_RF) == 0){
-				CloseBusDoor(this, CAR_DOOR_RF, DOOR_FRONT_RIGHT);
-			}
-		}
+		CloseBusDoorsAfterTimer(this);
 	}else{
 		// ended
 		if(m_nBusDoorTimerStart){
-			if(!IsDoorMissing(DOOR_FRONT_LEFT) && (m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0)
-				OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
-			if(!IsDoorMissing(DOOR_FRONT_RIGHT) && (m_nGettingInFlags & CAR_DOOR_FLAG_RF) == 0)
-				OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
-			m_nBusDoorTimerStart = 0;
-			m_nBusDoorTimerEnd = 0;
+			FinishClosingBusDoors(this);
 		}
 	}
 }

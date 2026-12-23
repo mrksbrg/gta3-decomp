@@ -16,3 +16,24 @@ lap2-014,src/weapons/Weapon.cpp,function CWeapon::Fire,2026-12-23 17:09,c569cc00
 lap2-015,src/weapons/Weapon.cpp,function CWeapon::DoBulletImpact,2026-12-23 17:11,07ca982333,1.4,1,2026-12-23 17:12,8be9993f65,1.4,undone
 lap2-016,src/weapons/Weapon.cpp,function CWeapon::FireInstantHit,2026-12-23 17:13,0a5e0cfc0e,1.4,0,2026-12-23 17:13,a2ee12d2cf,1.4,undone
 lap2-017,src/weapons/Weapon.cpp,function CWeapon::FireMelee,2026-12-23 17:14,dd92bdf0f3,1.4,1,2026-12-23 17:14,bcf01a8554,1.4,undone
+lap2-018,src/renderer/Hud.cpp,function CHud::Draw,2026-12-23 17:23,4d03d89b01,2.32,2,2026-12-23 17:26,d38f8dc990,2.34,kept
+lap2-019,src/renderer/Hud.cpp,function CHud::DrawAfterFade,2026-12-23 17:26,995ff2b323,2.34,7,2026-12-23 17:28,c9996b4789,2.49,kept
+lap2-020,src/animation/FrameUpdate.cpp,smell Code Duplication,2026-12-23 17:28,cda7923899,4.36,3,2026-12-23 17:29,302efd78d2,4.55,kept
+lap2-021,src/text/Messages.cpp,smell Code Duplication,2026-12-23 17:29,e14b04dca0,3.82,2,2026-12-23 17:30,ad3d4da053,3.82,undone
+lap2-022,src/renderer/Fluff.cpp,function CScrollBar::Update,2026-12-23 17:30,708278dd03,5.18,6,2026-12-23 17:31,8a5d094990,5.41,kept
+lap2-023,src/renderer/Fluff.cpp,function CMovingThings::Update,2026-12-23 17:31,0e4f110be5,5.41,1,2026-12-23 17:31,fd62974e0a,5.41,undone
+lap2-024,src/renderer/Fluff.cpp,function CMovingThings::Render,2026-12-23 17:31,9ae45a509b,5.41,2,2026-12-23 17:31,641df806ad,5.33,undone
+lap2-025,src/extras/debugmenu.cpp,function processInput,2026-12-23 17:32,3454e4caa3,4.93,2,2026-12-23 17:33,c4352e9909,5.15,kept
+lap2-026,src/renderer/Glass.cpp,function CGlass::GeneratePanesForWindow,2026-12-23 17:33,149dc4144f,6.08,0,2026-12-23 17:33,daa34d8d22,6.08,undone
+lap2-027,src/peds/Population.cpp,smell Code Duplication,2026-12-23 17:35,85bcb22208,2.77,1,2026-12-23 17:35,f9964e5d6f,2.77,undone
+lap2-028,src/control/PathFind.cpp,function CPedPath::CalcPedRoute,2026-12-23 17:35,217a5c3c0e,1.16,1,2026-12-23 17:36,719db2ec84,1.17,kept
+lap2-029,src/control/PathFind.cpp,function CPathFind::PreparePathDataForType,2026-12-23 17:36,4a04fa5362,1.17,0,2026-12-23 17:36,230e9ab54a,1.17,undone
+lap2-030,src/control/PathFind.cpp,function CPathFind::PreparePathData,2026-12-23 17:36,6145b3fb18,1.17,2,2026-12-23 17:37,6437ec5606,1.18,kept
+lap2-031,src/peds/PlayerPed.cpp,function CPlayerPed::SetRealMoveAnim,2026-12-23 17:38,666a9d7beb,1.23,5,2026-12-23 17:39,d68c376c88,1.24,kept
+lap2-032,src/objects/ObjectData.cpp,function CObjectData::Initialise,2026-12-23 17:39,c191f8da97,9.58,1,2026-12-23 17:39,4fc0d25ce2,9.6,kept
+lap2-033,src/extras/debugmenu.cpp,function findMenu,2026-12-23 18:04,a2882ad884,6.23,1,2026-12-23 18:05,08a3d2b78c,6.61,kept
+lap2-034,src/vehicles/Vehicle.cpp,function CVehicle::InflictDamage,2026-12-23 18:10,e1ae076799,3.25,2,2026-12-23 18:11,bea1d9d66d,3.26,kept
+lap2-035,src/audio/AudioManager.cpp,function cAudioManager::ProcessActiveQueues,2026-12-23 18:11,bb5b4da875,2.84,2,2026-12-23 18:11,e16aef5625,2.85,kept
+lap2-036,src/vehicles/Heli.cpp,function CHeli::ProcessControl,2026-12-23 18:12,b6cc82e3da,4.23,0,2026-12-23 18:12,dd5b78baf9,4.23,undone
+lap2-037,src/vehicles/Boat.cpp,function CBoat::ProcessControl,2026-12-23 18:14,17c7c28d79,5.0,0,2026-12-23 18:14,39179359fb,5.0,undone
+lap2-038,src/vehicles/Train.cpp,function CTrain::ProcessControl,2026-12-23 18:14,05fa2055ef,5.9,1,2026-12-23 18:15,78ad2a26b1,5.85,undone

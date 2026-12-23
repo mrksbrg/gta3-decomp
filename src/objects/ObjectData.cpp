@@ -8,6 +8,23 @@
 
 CObjectInfo CObjectData::ms_aObjectInfo[NUMOBJECTINFO];
 
+static char
+ReplaceComma(char c)
+{
+	return c == ',' ? ' ' : c;
+}
+
+static void
+SkipSpaceAndComments(char *&p)
+{
+	while(*p == ' ' || *p == '\n' || *p == '\r' || *p == ';')
+		if(*p == ';')
+			while(*p != '\n' && *p != '*')
+				p++;
+		else
+			p++;
+}
+
 // Another ugly file reader
 void
 CObjectData::Initialise(const char *filename)
@@ -26,12 +43,7 @@ CObjectData::Initialise(const char *filename)
 	p = (char*)work_buff;
 	while(*p != '*'){
 		// skip over white space and comments
-		while(*p == ' ' || *p == '\n' || *p == '\r' || *p == ';')
-			if(*p == ';')
-				while(*p != '\n' && *p != '*')
-					p++;
-			else
-				p++;
+		SkipSpaceAndComments(p);
 
 		if(*p == '*')
 			break;
@@ -39,7 +51,7 @@ CObjectData::Initialise(const char *filename)
 		// read one line
 		lp = line;
 		while(*p != '\n' && *p != '*'){
-			*lp++ = *p == ',' ? ' ' : *p;
+			*lp++ = ReplaceComma(*p);
 			p++;
 		}
 		if(*p == '\n')

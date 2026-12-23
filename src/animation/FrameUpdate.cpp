@@ -18,6 +18,25 @@ void FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame,
 void FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, void *arg);
 
 
+static void
+AddCurrentTranslation(CAnimBlendNode *node, float totalBlendAmount, CVector &vec, CVector &cur)
+{
+	if(node->sequence && node->sequence->HasTranslation()){
+		if(node->association->HasTranslation()){
+			node->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
+			cur += vec;
+		}
+	}
+}
+
+static void
+SetRotation(RwMatrix *mat, CQuaternion &rot)
+{
+	RwMatrixSetIdentity(mat);
+	rot.Normalise();
+	rot.Get(mat);
+}
+
 void
 FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -58,9 +77,7 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		RwMatrixSetIdentity(mat);
-		rot.Normalise();
-		rot.Get(mat);
+		SetRotation(mat, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -72,6 +89,17 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 		mat->pos.z += frame->resetPos.z;
 	}
 	RwMatrixUpdate(mat);
+}
+
+static void
+AddRestHeight(RwV3d &pos, AnimBlendFrameData *frame)
+{
+	if(pos.z >= -0.8f) {
+		if(pos.z < -0.4f)
+			pos.z += (2.5f * pos.z + 2.0f) * frame->resetPos.z;
+		else
+			pos.z += frame->resetPos.z;
+	}
 }
 
 void
@@ -132,9 +160,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		RwMatrixSetIdentity(mat);
-		rot.Normalise();
-		rot.Get(mat);
+		SetRotation(mat, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -147,12 +173,7 @@ FrameUpdateCallBackWithVelocityExtractionNonSkinned(AnimBlendFrameData *frame, v
 		mat->pos.x = pos.x - transx;
 		mat->pos.y = pos.y - transy;
 		mat->pos.z = pos.z;
-		if(mat->pos.z >= -0.8f) {
-			if(mat->pos.z < -0.4f)
-				mat->pos.z += (2.5f * mat->pos.z + 2.0f) * frame->resetPos.z;
-			else
-				mat->pos.z += frame->resetPos.z;
-		}
+		AddRestHeight(mat->pos, frame);
 		mat->pos.x += frame->resetPos.x;
 		mat->pos.y += frame->resetPos.y;
 	}
@@ -180,12 +201,7 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 				totalBlendAmount += (*node)->association->blendAmount;
 
 	for(node = updateData->nodes; *node; node++)
-		if((*node)->sequence && (*node)->sequence->HasTranslation()){
-			if((*node)->association->HasTranslation()){
-				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-				cur += vec;
-			}
-		}
+		AddCurrentTranslation(*node, totalBlendAmount, vec, cur);
 
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
@@ -212,9 +228,7 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		RwMatrixSetIdentity(mat);
-		rot.Normalise();
-		rot.Get(mat);
+		SetRotation(mat, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -229,6 +243,16 @@ FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(AnimBlendFrameData *frame,
 }
 
 #ifdef PED_SKIN
+
+static void
+SetRotation(RpHAnimStdInterpFrame *xform, CQuaternion &rot)
+{
+	rot.Normalise();
+	xform->q.imag.x = rot.x;
+	xform->q.imag.y = rot.y;
+	xform->q.imag.z = rot.z;
+	xform->q.real = rot.w;
+}
 
 void
 FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
@@ -270,11 +294,7 @@ FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		rot.Normalise();
-		xform->q.imag.x = rot.x;
-		xform->q.imag.y = rot.y;
-		xform->q.imag.z = rot.z;
-		xform->q.real = rot.w;
+		SetRotation(xform, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -345,11 +365,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		rot.Normalise();
-		xform->q.imag.x = rot.x;
-		xform->q.imag.y = rot.y;
-		xform->q.imag.z = rot.z;
-		xform->q.real = rot.w;
+		SetRotation(xform, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){
@@ -393,12 +409,7 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 				totalBlendAmount += (*node)->association->blendAmount;
 
 	for(node = updateData->nodes; *node; node++)
-		if((*node)->sequence && (*node)->sequence->HasTranslation()){
-			if((*node)->association->HasTranslation()){
-				(*node)->GetCurrentTranslation(vec, 1.0f-totalBlendAmount);
-				cur += vec;
-			}
-		}
+		AddCurrentTranslation(*node, totalBlendAmount, vec, cur);
 
 	for(node = updateData->nodes; *node; node++){
 		if((*node)->sequence){
@@ -425,11 +436,7 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		rot.Normalise();
-		xform->q.imag.x = rot.x;
-		xform->q.imag.y = rot.y;
-		xform->q.imag.z = rot.z;
-		xform->q.real = rot.w;
+		SetRotation(xform, rot);
 	}
 
 	if((frame->flag & AnimBlendFrameData::IGNORE_TRANSLATION) == 0){

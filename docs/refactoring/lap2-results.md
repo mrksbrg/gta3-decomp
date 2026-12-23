@@ -1,5 +1,14 @@
 # Results of the checks of lane lap2
 
+**Splits of files without a mutation score, or with one below 50%, are possible now** (2026-12-23).
+Merge `origin/campaign/win-01`; `step.py --recipe S` then compares the compiled code by itself and
+commits. Every function and variable of the original must be there exactly once in the resulting
+files, with the same code and initial value. Both sides are compiled **without optimisation**, so a
+function may be in another file than its callers. It also accepts: a repeated `#define` with exactly
+the text it has in the original; an `extern` line with the type of the definition; a small `static`
+helper in two files, if it keeps no data. It refuses a moved global with a constructor that uses
+other globals, or that other files use before main. The step is still "Replay: pending, sensitive".
+
 Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
 
 | Commit or range | What | Checked by | Result |
@@ -9,3 +18,7 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `644e8a3d68a7278bf44f979ec4ef73aa00b2629e` | split of Automobile.cpp | pure move | passed |
 | `adcdf70934fba9d87b45b5950f2ef192806e0c55..257f80fb6640fecef7c109dc3f264049893527f3` | the 42 steps that rest on it | identical code | passed |
 | `adcdf70934fba9d87b45b5950f2ef192806e0c55..257f80fb6640fecef7c109dc3f264049893527f3` | 194 commits | all 78 runs, merged with the shared branch only | passed |
+| `2211bcb860923b7622fd5adbfb0c9f3b77a5cf77` | the front wings of CAutomobile::VehicleDamage (recipe M) | build and all 78 runs, on its own, merged with 542a3705 and 50882a6a | passed |
+| `542a3705bce45c02a59e8a4ff4ca6fa3f0da77b4..6ff0616ec11ff4c6f381106c64f6ce46f5971079` | 184 commits | build and all 78 runs, merged with 542a3705 and 50882a6a | passed |
+| `257f80fb6640fecef7c109dc3f264049893527f3..6ff0616ec11ff4c6f381106c64f6ce46f5971079` | 122 of the 126 steps that rest on it | identical code (MSVC 19.44.35215) | passed |
+| `bcf7d10df947e0a812d235751cad99293c08ae3f^..9f77a7012892eb17d9920c8bc20045fcac0e3b54` | the four steps in CCrane::Update | identical code (MSVC 19.44.35215) | passed: identical for the four together; one by one the order of additions in an unchanged line (x*x + y*y or y*y + x*x) goes back and forth |

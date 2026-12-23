@@ -108,6 +108,18 @@ CBoat::GetComponentWorldPosition(int32 component, CVector &pos)
 	pos = *RwMatrixGetPos(RwFrameGetLTM(m_aBoatNodes[component]));
 }
 
+static void
+SetWhetherInWater(CBoat *boat, const CVector &buoyanceImpulse)
+{
+	if(0.1f * boat->m_fMass * GRAVITY*CTimer::GetTimeStep() < buoyanceImpulse.z){
+		boat->bBoatInWater = true;
+		boat->bIsInWater = true;
+	}else{
+		boat->bBoatInWater = false;
+		boat->bIsInWater = false;
+	}
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -266,13 +278,7 @@ CBoat::ProcessControl(void)
 	CVector buoyancePoint(0.0f, 0.0f, 0.0f);
 	if(mod_Buoyancy.ProcessBuoyancy(this, pHandling->fBuoyancy, &buoyancePoint, &buoyanceImpulse)){
 		// Process boat in water
-		if(0.1f * m_fMass * GRAVITY*CTimer::GetTimeStep() < buoyanceImpulse.z){
-			bBoatInWater = true;
-			bIsInWater = true;
-		}else{
-			bBoatInWater = false;
-			bIsInWater = false;
-		}
+		SetWhetherInWater(this, buoyanceImpulse);
 
 		m_fVolumeUnderWater = mod_Buoyancy.m_volumeUnderWater;
 		m_vecBuoyancePoint = buoyancePoint;
@@ -611,6 +617,22 @@ InitFlyingPart(CObject *obj)
 	obj->bIsPickup = false;
 }
 
+static void
+KillDriverAndStopBoat(CBoat *boat)
+{
+	if(boat == FindPlayerVehicle())
+		FindPlayerPed()->m_fHealth = 0.0f;	// kill player
+	if(boat->pDriver){
+		CDarkel::RegisterKillByPlayer(boat->pDriver, WEAPONTYPE_EXPLOSION);
+		boat->pDriver->SetDead();
+		boat->pDriver->FlagToDestroyWhenNextProcessed();
+	}
+
+	boat->bEngineOn = false;
+	boat->bLightsOn = false;
+	boat->ChangeLawEnforcerState(false);
+}
+
 void
 CBoat::BlowUpCar(CEntity *culprit)
 {
@@ -631,17 +653,7 @@ CBoat::BlowUpCar(CEntity *culprit)
 	m_nBombTimer = 0;
 	TheCamera.CamShake(0.7f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-	if(this == FindPlayerVehicle())
-		FindPlayerPed()->m_fHealth = 0.0f;	// kill player
-	if(pDriver){
-		CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION);
-		pDriver->SetDead();
-		pDriver->FlagToDestroyWhenNextProcessed();
-	}
-
-	bEngineOn = false;
-	bLightsOn = false;
-	ChangeLawEnforcerState(false);
+	KillDriverAndStopBoat(this);
 
 	CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR, GetPosition(), 0);
 	if(m_aBoatNodes[BOAT_MOVING] == nil)
@@ -889,6 +901,19 @@ ReplaceBoatWithShorterWake(CBoat *boat, int16 nNumWakePoints)
 		CBoat::apFrameWakeGeneratingBoats[frameId2] = boat;
 }
 
+static void
+AddBoatToFrameList(CBoat *boat, int16 &frameId)
+{
+	int16 nNumWakePoints = boat->m_nNumWakePoints;
+	if (nNumWakePoints != 0) {
+		if (frameId >= ARRAY_SIZE(CBoat::apFrameWakeGeneratingBoats)) {
+			ReplaceBoatWithShorterWake(boat, nNumWakePoints);
+		} else {
+			CBoat::apFrameWakeGeneratingBoats[frameId++] = boat;
+		}
+	}
+}
+
 void
 CBoat::FillBoatList()
 {
@@ -902,14 +927,7 @@ CBoat::FillBoatList()
 	for (int i = CPools::GetVehiclePool()->GetSize() - 1; i >= 0; i--) {
 		CBoat *boat = (CBoat *)(CPools::GetVehiclePool()->GetSlot(i));
 		if (boat && boat->m_vehType == VEHICLE_TYPE_BOAT) {
-			int16 nNumWakePoints = boat->m_nNumWakePoints;
-			if (nNumWakePoints != 0) {
-				if (frameId >= ARRAY_SIZE(apFrameWakeGeneratingBoats)) {
-					ReplaceBoatWithShorterWake(boat, nNumWakePoints);
-				} else {
-					apFrameWakeGeneratingBoats[frameId++] = boat;
-				}
-			}
+			AddBoatToFrameList(boat, frameId);
 		}
 	}
 }

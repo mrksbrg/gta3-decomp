@@ -206,6 +206,29 @@ DamageWing(CAutomobile *car, const CDamagedWing &piece, float impulse, float imp
 	return false;
 }
 
+static void
+ReactToHitByPlayer(CAutomobile *car, float impulse)
+{
+	if(IsPoliceCarRammedByPlayer(car))
+		FindPlayerPed()->SetWantedLevelNoDrop(1);
+
+	if(IsPlayerHitHard(car, impulse)){
+		uint8 freq = Min(0.4f*impulse*2000.0f/car->m_fMass + 100.0f, 250.0f);
+		CPad::GetPad(0)->StartShake(40000/freq, freq);
+	}
+}
+
+static void
+LoseHealthInCollision(CAutomobile *car, float impulse, float damageMultiplier)
+{
+	float damage = (impulse-25.0f)*car->pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
+
+	if(IsSecuricarHitByPlayer(car))
+		damage *= 7.0f;
+
+	ReduceHealthByCollision(car, damage);
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -232,13 +255,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 	}
 
 	if(IsDamagedByImpulse(this, impulse)){
-		if(IsPoliceCarRammedByPlayer(this))
-			FindPlayerPed()->SetWantedLevelNoDrop(1);
-
-		if(IsPlayerHitHard(this, impulse)){
-			uint8 freq = Min(0.4f*impulse*2000.0f/m_fMass + 100.0f, 250.0f);
-			CPad::GetPad(0)->StartShake(40000/freq, freq);
-		}
+		ReactToHitByPlayer(this, impulse);
 
 		if(bOnlyDamagedByPlayer){
 			if(IsNotHitByPlayer(this))
@@ -381,12 +398,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			}
 		}
 
-		float damage = (impulse-25.0f)*pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
-
-		if(IsSecuricarHitByPlayer(this))
-			damage *= 7.0f;
-
-		ReduceHealthByCollision(this, damage);
+		LoseHealthInCollision(this, impulse, damageMultiplier);
 
 		// play sound if a light broke
 		PlaySoundIfLightBroke(this, oldLightStatus);

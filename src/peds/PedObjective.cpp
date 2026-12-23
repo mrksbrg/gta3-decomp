@@ -709,6 +709,14 @@ MustLeaveCarToWalk(CPed *ped)
 		&& ped->InVehicle();
 }
 
+static bool
+LeavesPlayerToCops(CPed *ped)
+{
+	return ped->m_pedInObjective->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR
+		&& ped->m_nPedType != PEDTYPE_COP && FindPlayerPed()->m_pWanted->m_CurrentCops != 0
+		&& !ped->bKindaStayInSamePlace;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -811,9 +819,7 @@ CPed::ProcessObjective(void)
 			case OBJECTIVE_KILL_CHAR_ANY_MEANS:
 			{
 				if (m_pedInObjective) {
-					if (m_pedInObjective->IsPlayer() && CharCreatedBy != MISSION_CHAR
-						&& m_nPedType != PEDTYPE_COP && FindPlayerPed()->m_pWanted->m_CurrentCops != 0
-						&& !bKindaStayInSamePlace) {
+					if (LeavesPlayerToCops(this)) {
 
 						SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
 						break;

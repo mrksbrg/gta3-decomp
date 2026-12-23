@@ -320,3 +320,344 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,G,CPed::MakeTyresMuddySectorList,src/vehicles/CarPhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ProjectileInfo.cpp: CProjectileInfo::AddProjectile differs
 2026-12-23,,E,cAudioManager::SetupCrimeReport,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,"src/renderer/Hud.cpp:328 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #if !defined(PS2_HUD) || defined(FIX_BUGS)"
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,"src/renderer/Hud.cpp:343 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; DrawSniperSight is new
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; PrintZoneName is new
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; PrintVehicleName is new
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; DrawCounterBar is new
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; PrintTimer is new
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; PrintWastedBustedText is new
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::DrawAfterFade differs
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::DrawAfterFade differs
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,FrameUpdateCallBackNonSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/animation/FrameUpdate.cpp: FrameUpdateCallBackNonSkinned differs; FrameUpdateCallBackNonSkinned is new; FrameUpdateCallBackSkinned differs; FrameUpdateCallBackSkinned is new and 4 more
+2026-12-23,,D,FrameUpdateCallBackNonSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/animation/FrameUpdate.cpp: FrameUpdateCallBackWithVelocityExtractionNonSkinned differs; FrameUpdateCallBackWithVelocityExtractionNonSkinned is new; FrameUpdateCallBackWithVelocityExtractionSkinned differs; FrameUpdateCallBackWithVelocityExtractionSkinned is new
+2026-12-23,,D,FrameUpdateCallBackNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,FrameUpdateCallBackNonSkinned,src/animation/FrameUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/animation/FrameUpdate.cpp: FrameUpdateCallBackWithVelocityExtractionNonSkinned differs; FrameUpdateCallBackWithVelocityExtractionNonSkinned is new; FrameUpdateCallBackWithVelocityExtractionSkinned differs; FrameUpdateCallBackWithVelocityExtractionSkinned is new
+2026-12-23,,D,FrameUpdateCallBackNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,FrameUpdateCallBackSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CMessages::AddMessage,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::AddBigMessageQ differs; CMessages::AddMessageJumpQ differs; CMessages::AddMessageJumpQWithString differs; CMessages::AddMessageSoon differs
+2026-12-23,,D,CMessages::ClearThisPrint,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::ClearThisPrint differs
+2026-12-23,,D,CMessages::ClearThisBigPrint,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::ClearThisBigPrint differs; CloseGapInBigMessages is new
+2026-12-23,,E,CMessages::Process,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMessages::Process,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CTowerClock::Update,src/renderer/Fluff.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Fluff.cpp: FadeClockWithDistance is new; CDigitalClock::Update is gone; CMovingThings::Update differs; CTowerClock::Update is gone and 2 more
+2026-12-23,,G,CDigitalClock::Render,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CScrollBar::Update,src/renderer/Fluff.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Fluff.cpp: PickBusinessMessage is new; CScrollBar::Update differs
+2026-12-23,,E,CScrollBar::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CScrollBar::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CScrollBar::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CScrollBar::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CScrollBar::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CScrollBar::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMovingThings::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMovingThings::Update,src/renderer/Fluff.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Fluff.cpp: CMovingThings::Update differs; UpdateDigitalClocks is new
+2026-12-23,,E,updateMouse,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/extras/debugmenu.cpp: FindMouseOverEntry is new; processInput differs; processInput is gone
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/extras/debugmenu.cpp: ScrollWithKeys is new; processInput differs
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
+2026-12-23,,E,CWeaponInfo::LoadWeaponData,src/weapons/WeaponInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInfo.cpp: CWeaponInfo::LoadWeaponData differs; CWeaponInfo::LoadWeaponData is gone
+2026-12-23,,E,cHandlingDataMgr::LoadHandlingData,src/vehicles/HandlingMgr.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/HandlingMgr.cpp: cHandlingDataMgr::LoadHandlingData differs; SetHandlingField is new; None is new; None is gone
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedType::Initialise differs; CPedType::LoadPedData differs; ReadPedFlags is new
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedStats::Initialise differs; CPedType::LoadPedData differs; CPedStats::LoadPedStats differs
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedStats::Initialise differs; CPedStats::Initialise is new; CPedType::LoadPedData differs; CPedType::LoadPedData is new and 2 more
+2026-12-23,,D,CPopulation::FindCollisionZoneForCoors,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPopulation::ManagePopulation,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::ManagePopulation differs
+2026-12-23,,P,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPopulation::ManagePopulation,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPopulation::LoadPedGroups,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::Initialise differs; CPopulation::LoadPedGroups differs
+2026-12-23,,E,CPopulation::AddToPopulation,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPopulation::AddToPopulation,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPedPath::CalcPedRoute,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: AddNeighboursToPathList is new; CPedPath::CalcPedRoute differs
+2026-12-23,,E,CPedPath::CalcPedRoute,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPedPath::CalcPedRoute differs; FindNextPathNode is new
+2026-12-23,,E,CPedPath::CalcPedRoute,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPathFind::PreparePathDataForType,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPathFind::PreparePathDataForType differs
+2026-12-23,,E,CPathFind::PreparePathDataForType,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: FindNearestTempNode is new; CPathFind::PreparePathDataForType differs; CPathFind::PreparePathDataForType is new
+2026-12-23,,E,CPathFind::PreparePathDataForType,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPathFind::PreparePathDataForType differs
+2026-12-23,,D,CPathFind::PreparePathData,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPathFind::PreparePathData,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CheckNumberOfInternalNodes is new; CPathFind::PreparePathData differs
+2026-12-23,,E,CPathFind::PreparePathData,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPathFind::FindNextNodeWandering,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPathFind::FindNextNodeWandering differs
+2026-12-23,,P,CPlayerPed::DoWeaponSmoothSpray,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::DoWeaponSmoothSpray differs
+2026-12-23,,D,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::PlayerControl1stPersonRunAround differs; CPlayerPed::PlayerControl1stPersonRunAround is gone; CPlayerPed::PlayerControlZelda differs; CPlayerPed::PlayerControlZelda is gone and 2 more
+2026-12-23,,D,CPlayerPed::PlayerControlFighter,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: EvadeOrJump is new; CPlayerPed::PlayerControl1stPersonRunAround differs; CPlayerPed::PlayerControlZelda differs
+2026-12-23,,D,CPlayerPed::PlayerControlSniper,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::PlayerControlM16 differs; CPlayerPed::PlayerControlSniper differs; ProcessAimingCamera is new; CPlayerPed::ProcessControl differs and 1 more
+2026-12-23,,D,CPlayerPed::PlayerControlSniper,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: FireFromShoulder is new; CPlayerPed::PlayerControlM16 differs; CPlayerPed::PlayerControlSniper differs; CPlayerPed::ProcessControl differs
+2026-12-23,,D,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CanBeTargeted is new; CPlayerPed::FindNextWeaponLockOnTarget differs; CPlayerPed::FindNextWeaponLockOnTarget is gone; CPlayerPed::FindWeaponLockOnTarget differs
+2026-12-23,,E,CPlayerPed::KeepAreaAroundPlayerClear,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPlayerPed::KeepAreaAroundPlayerClear,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPlayerPed::SetRealMoveAnim,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPlayerPed::SetRealMoveAnim,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
+2026-12-23,,D,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
+2026-12-23,,P,CObjectData::Initialise,src/objects/ObjectData.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ObjectData.cpp: CObjectData::Initialise differs
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedType::LoadPedData differs
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedType.cpp: CPedStats::Initialise differs; CPedType::LoadPedData differs; CPedStats::LoadPedStats differs
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol differs
+2026-12-23,,P,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::ServiceCollisions differs; cAudioManager::ServiceCollisions is gone
+2026-12-23,,D,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPopulation::ManagePopulation,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::ManagePopulation differs
+2026-12-23,,D,CPopulation::FindClosestZoneForCoors,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::FindClosestZoneForCoors differs
+2026-12-23,,P,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CProjectileInfo::Update,src/weapons/ProjectileInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ProjectileInfo.cpp: HasHitSomething is new; CProjectileInfo::Update differs
+2026-12-23,,P,CProjectileInfo::IsProjectileInRange,src/weapons/ProjectileInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ProjectileInfo.cpp: CProjectileInfo::IsProjectileInRange differs
+2026-12-23,,P,CPed::GetNearestDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs
+2026-12-23,,P,CPed::GetLocalPositionToOpenCarDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs; CPed::GetNearestPassengerDoor differs
+2026-12-23,,D,cSampleManager::SetChannelEmittingVolume,src/audio/sampman_oal.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_oal.cpp: cSampleManager::SetChannelEmittingVolume differs
+2026-12-23,,D,cMusicManager::GetRadioInCar,src/audio/MusicManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/MusicManager.cpp: cMusicManager::GetRadioInCar differs; cMusicManager::GetRadioInCar is gone
+2026-12-23,,D,cAudioManager::SetupCrimeReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: IsNorthEastOfShoresideVale is new; cAudioManager::PlaySuspectLastSeen differs; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is new
+2026-12-23,,P,CPedPath::AddBlockade,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPedPath::AddBlockadeSectorList differs
+2026-12-23,,P,CPedPath::CalcPedRoute,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPathFind::CalcRoadDensity,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPathFind::SwitchRoadsOffInArea,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPathFind::SetLinksBridgeLights,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::PlayerControl1stPersonRunAround differs; CPlayerPed::PlayerControlZelda differs; IsStuckInJump is new
+2026-12-23,,D,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::PlayerControl1stPersonRunAround differs; CPlayerPed::PlayerControlZelda differs
+2026-12-23,,P,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPlayerPed::RunningLand,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::ProcessControl differs; CPlayerPed::RunningLand differs
+2026-12-23,,P,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPlayerPed::UseSprintEnergy,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPlayerPed::PlayerControlZelda,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::PlayerControlZelda differs
+2026-12-23,,D,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessCollisionSectorList differs; CPhysical::ProcessShiftSectorList differs
+2026-12-23,,D,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessShiftSectorList differs; CPhysical::ProcessCollisionSectorList differs
+2026-12-23,,D,CPhysical::ProcessCollision,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPhysical::ProcessCollisionSectorList,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPhysical::ProcessShiftSectorList,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: CPhysical::ProcessShiftSectorList differs
+2026-12-23,,D,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; IsHealthShown is new
+2026-12-23,,P,CPed::SetDuck,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::SetDuck differs
+2026-12-23,,P,CPed::ReactToPointGun,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::ReactToPointGun is gone; CPed::ReactToPointGun differs
+2026-12-23,,D,CWeapon::DoDoomAiming,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::DoDoomAiming differs
+2026-12-23,,P,CWeapon::FireMelee,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CFallingGlassPane::Render,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CFallingGlassPane::Render,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CMessages::WideStringCompare,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::InsertPlayerControlKeysInString differs
+2026-12-23,,P,ProcessActiveEntry,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPopulation::AddToPopulation,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CScrollBar::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHud::DrawAfterFade,src/renderer/Hud.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPopulation::ManagePopulation,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::ManagePopulation differs
+2026-12-23,,D,CPopulation::AddToPopulation,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,MenuEntry_Cmd::processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,Menu::update,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,Menu::draw,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,Menu::draw,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,drawArrow,src/extras/debugmenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/extras/debugmenu.cpp: DrawArrowBackground is new; drawArrow differs
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,ProcessActiveEntry,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,findMenu,src/extras/debugmenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/extras/debugmenu.cpp: findMenu differs
+2026-12-23,,E,findMenu,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cMusicManager::ServiceGameMode,src/audio/MusicManager.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/MusicManager.cpp: cMusicManager::ServiceGameMode differs
+2026-12-23,,P,cMusicManager::StopFrontEndTrack,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cMusicManager::PreloadCutSceneMusic,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cMusicManager::ServiceGameMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cMusicManager::PlayAnnouncement,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cMusicManager::PlayFrontEndTrack,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Vehicle.cpp: CVehicle::InflictDamage differs
+2026-12-23,,P,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CVehicle::FlyingControl,src/vehicles/Vehicle.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Vehicle.cpp: CVehicle::FlyingControl differs
+2026-12-23,,P,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CStream::Update,src/audio/oal/stream.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::ServicePoliceRadio,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::ProcessActiveQueues,src/audio/AudioManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::GetNextPointOnRoute,src/peds/PedObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedObjective.cpp: CPed::GetNextPointOnRoute differs; CPed::GetNextPointOnRoute is gone
+2026-12-23,,P,CPed::UpdateFromLeader,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CCrane::FindCarInSectorList,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CCollision::LoadCollisionWhenINeedIt,src/collision/Collision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CCollision::ProcessSphereBox,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/Collision.cpp: CCollision::ProcessSphereBox differs
+2026-12-23,,D,CCollision::ProcessColModels,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,"src/collision/Collision.cpp:1932 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if(numSpheresB == 0 && numBoxesB == 0 && numTrianglesB == 0)"
+2026-12-23,,P,CMessages::InsertNumberInString,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,src/text/Messages.cpp:367 is outside functions and no plain declaration: #ifdef MORE_LANGUAGES
+2026-12-23,,P,CMessages::InsertPlayerControlKeysInString,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,src/text/Messages.cpp:456 is outside functions and no plain declaration: #ifdef GTA_PC_CONTROLS
+2026-12-23,,P,CMessages::InsertStringInString,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,src/text/Messages.cpp:418 is outside functions and no plain declaration: #ifdef MORE_LANGUAGES
+2026-12-23,,P,cMusicManager::ServiceGameMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::SetupSuspectLastSeenReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: cAudioManager::SetupSuspectLastSeenReport differs
+2026-12-23,,E,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CVehicle::FlyingControl,src/vehicles/Vehicle.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Vehicle.cpp: FlyDodo is new; CVehicle::FlyingControl differs; CVehicle::FlyingControl is new
+2026-12-23,,E,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::ProcessActiveQueues,src/audio/AudioManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::ProcessActiveQueues,src/audio/AudioManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::ProcessActiveQueues,src/audio/AudioManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: nFrameGen in ExplodeCesna is new; ?nFrameGen@?CB@??ProcessControl@CPlane@@UEAAXXZ@4HA is gone; ExplodeCesna is new; CPlane::ProcessControl differs
+2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: nFrameGen in ExplodeAirtrain is new; ?nFrameGen@?CB@??ProcessControl@CPlane@@UEAAXXZ@4HA is gone; ?nFrameGen@?L@??ProcessControl@CPlane@@UEAAXXZ@4HA is gone; ?nFrameGen@?N@??ProcessControl@CPlane@@UEAAXXZ@4HA is new and 2 more
+2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: nFrameGen in ThrowAirtrainDebris is new; ?nFrameGen@?BN@??ProcessControl@CPlane@@UEAAXXZ@4HA is new; ?nFrameGen@?CB@??ProcessControl@CPlane@@UEAAXXZ@4HA is gone; ?nFrameGen@?L@??ProcessControl@CPlane@@UEAAXXZ@4HA is gone and 2 more
+2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: nFrameGen in ThrowCesnaDebris is new; ?nFrameGen@?CB@??ProcessControl@CPlane@@UEAAXXZ@4HA is gone; CPlane::ProcessControl differs; ThrowCesnaDebris is new
+2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-23,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CGeneral::GetRandomNumberInRange is gone; CBoat::ProcessControl differs; CBoat::ProcessControl is gone; __real@3da147ae is new and 5 more
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CPhysical::ApplyTurnForce is new; CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CPhysical::ApplyTurnForce is new; CBoat::ProcessControl differs
+2026-12-23,,E,CTrain::ProcessControl,src/vehicles/Train.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Train.cpp: HitStuffInFront is new; CTrain::ProcessControl is gone; CTrain::ProcessControl differs
+2026-12-23,,E,CTrain::UpdateTrains,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CTrain::ProcessControl,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: CBulletInfo::Update differs
+2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/BulletInfo.cpp: AddBulletBlood is new; CBulletInfo::Update differs
+2026-12-23,,E,CBulletInfo::Update,src/weapons/BulletInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
+2026-12-23,,E,CExplosion::Update,src/weapons/Explosion.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Explosion.cpp: CExplosion::Update differs
+2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Cranes.cpp: CCrane::Update differs
+2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,ALDeviceList::ALDeviceList,src/audio/oal/aldlist.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/oal/aldlist.cpp: ALDeviceList::ALDeviceList differs; ReadExtensions is new
+2026-12-23,,E,ALDeviceList::ALDeviceList,src/audio/oal/aldlist.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs
+2026-12-23,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs
+2026-12-23,,E,CStream::Update,src/audio/oal/stream.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/oal/stream.cpp: CStream::Update differs; ?push@?$queue@U?$pair@II@std@@V?$deque@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@2@@std@@QEAAX$$QEAU?$pair@II@2@@Z is gone
+2026-12-23,,E,CStream::Update,src/audio/oal/stream.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/oal/stream.cpp: ?$TSS0@?BL@??Update@CStream@@QEAAXXZ@4HA is new; ?$TSS0@?BN@??Update@CStream@@QEAAXXZ@4HA is gone; ?tempFillBuffer@?BL@??Update@CStream@@QEAAXXZ@4V?$queue@U?$pair@II@std@@V?$deque@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@2@@std@@A is new; ?tempFillBuffer@?BN@??Update@CStream@@QEAAXXZ@4V?$queue@U?$pair@II@std@@V?$deque@U?$pair@II@std@@V?$allocator@U?$pair@II@std@@@2@@2@@std@@A is gone and 3 more
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; DrawSniperSight is new
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,"src/renderer/Hud.cpp:400 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,"src/renderer/Hud.cpp:388 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; DrawWastedOrBusted is new
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,"src/renderer/Hud.cpp:389 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-23,,E,CHud::Draw,src/renderer/Hud.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Hud.cpp: CHud::Draw differs; DrawPager is new
+2026-12-23,,E,cSampleManager::StartStreamedFile,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cSampleManager::StartStreamedFile,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cSampleManager::Initialise,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cSampleManager::Initialise,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cSampleManager::Initialise,src/audio/sampman_oal.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/sampman_oal.cpp: cSampleManager::Initialise differs
+2026-12-23,,E,cSampleManager::Initialise,src/audio/sampman_oal.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/sampman_oal.cpp:916 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef PS2_AUDIO_PATHS"
+2026-12-23,,E,cSampleManager::Initialise,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ParticleObject.cpp: CParticleObject::UpdateClose differs
+2026-12-23,,E,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ParticleObject.cpp: CParticleObject::UpdateClose differs
+2026-12-23,,E,CMessages::ClearThisPrint,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMessages::ClearThisBigPrint,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMessages::AddToPreviousBriefArray,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CProjectileInfo::AddProjectile,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::PlaySuspectLastSeen,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: AddPartOfZone is new; cAudioManager::PlaySuspectLastSeen differs; cAudioManager::PlaySuspectLastSeen is gone
+2026-12-23,,E,cAudioManager::SetupCrimeReport,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: AddPartOfZoneOfCrime is new; cAudioManager::SetupCrimeReport differs; cAudioManager::SetupCrimeReport is gone
+2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: AddCracks is new; CGlass::RenderEntityInGlass differs
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/ColModel.cpp: ??4CColModel@@QEAAAEAU0@AEBU0@@Z differs
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/ColModel.cpp: ??4CColModel@@QEAAAEAU0@AEBU0@@Z differs
+2026-12-23,,E,FrameUpdateCallBackWithVelocityExtractionNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarDoors.cpp: CloseBusDoor is new; CAutomobile::ProcessAutoBusDoors differs; CAutomobile::ProcessAutoBusDoors is gone
+2026-12-23,,E,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,add_providers,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cSampleManager::LoadPedComment,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cSampleManager::UpdateReverb,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::SpawnFlyingComponent,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCranes::Load,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CStream::Open,src/audio/oal/stream.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/oal/stream.cpp: IDecoder::GetBufferSize is gone; CStream::Open differs; ??_C@_0BB@DKBDPNKO@m_pBuffer?5?$CB?$DN?5nil@ is gone; ??_C@_0O@LMOKEPJM@CStream?3?3Open@ is gone and 2 more
+2026-12-23,,E,CParticleObject::AddObject,src/objects/ParticleObject.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ParticleObject.cpp: CParticleObject::AddObject differs; CParticleObject::AddObject is gone; SetUpForType is new
+2026-12-23,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedEnterCar.cpp:1036 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)"
+2026-12-23,,E,cAudioManager::ServiceSoundEffects,src/audio/AudioManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPlane::InitPlanes,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::InitPlanes differs
+2026-12-23,,E,CPlane::UpdatePlanes,src/vehicles/Plane.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CParticleObject::LoadParticle,src/objects/ParticleObject.cpp,refused,19.44.35230,d06a7ceb3560,"src/objects/ParticleObject.cpp:1280 is a preprocessor line or switched off in this build, so the comparison cannot see the change: dst->m_nState = POBJECTSTATE_UPDATE_CLOSE;"
+2026-12-23,,E,CParticleObject::MoveToList,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CParticleObject::UpdateAll,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CParticleObject::AddObject,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMessages::AddMessageSoon,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
+2026-12-23,,E,CCranes::InitCranes,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCrane::Update,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CBoat::BlowUpCar,src/vehicles/Boat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CBoat::FillBoatList,src/vehicles/Boat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CAutomobile::IsRoomForPedToLeaveCar,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMovingThings::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMovingThing::Update,src/renderer/Fluff.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CExplosion::AddExplosion,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CTrain::ProcessControl,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,Menu::update,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,findMenu,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CStream::FillBuffer,src/audio/oal/stream.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,audioFileOpsThread,src/audio/oal/stream.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,ScrollWithMouseWheel,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::WasGlassHitByBullet,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::RenderEntityInGlass,src/renderer/Glass.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,set_new_provider,src/audio/sampman_oal.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CObjectData::Initialise,src/objects/ObjectData.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,DragOutOnLeftSide,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPed::PedAnimGetInCB,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPed::PedAnimStepOutCarCB,src/peds/PedExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPed::RemoveInCarAnims,src/peds/PedExitCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedExitCar.cpp: CPed::RemoveInCarAnims differs; StopAnim is new
+2026-12-23,,E,CPed::MakeTyresMuddySectorList,src/vehicles/CarPhysics.cpp,identical,19.44.35230,d06a7ceb3560,

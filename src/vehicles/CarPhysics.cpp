@@ -629,6 +629,26 @@ CanWheelGetBloody(CVehicle *veh, int wheel)
 		&& ((CAutomobile*)veh)->m_aSuspensionSpringRatio[wheel] < 1.0f;
 }
 
+static void
+MakeTyresOfCarMuddy(CPed *ped, CVehicle *veh)
+{
+	for(int wheel = 0; wheel < 4; wheel++) {
+
+		if (CanWheelGetBloody(veh, wheel)) {
+
+			CColModel *vehCol = veh->GetModelInfo()->GetColModel();
+			CVector approxWheelOffset = GetWheelOffset(vehCol, wheel);
+
+			// I hope so
+			CVector wheelPos = veh->GetMatrix() * approxWheelOffset;
+			if (Abs(wheelPos.z - ped->GetPosition().z) < 2.0f) {
+
+				SplashWheel(ped, veh, wheel, wheelPos);
+			}
+		}
+	}
+}
+
 void
 CPed::MakeTyresMuddySectorList(CPtrList &list)
 {
@@ -643,21 +663,7 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 			if (Abs(GetPosition().y - veh->GetPosition().y) < 10.0f
 				&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
 
-				for(int wheel = 0; wheel < 4; wheel++) {
-
-					if (CanWheelGetBloody(veh, wheel)) {
-
-						CColModel *vehCol = veh->GetModelInfo()->GetColModel();
-						CVector approxWheelOffset = GetWheelOffset(vehCol, wheel);
-
-						// I hope so
-						CVector wheelPos = veh->GetMatrix() * approxWheelOffset;
-						if (Abs(wheelPos.z - GetPosition().z) < 2.0f) {
-
-							SplashWheel(this, veh, wheel, wheelPos);
-						}
-					}
-				}
+				MakeTyresOfCarMuddy(this, veh);
 			}
 		}
 	}

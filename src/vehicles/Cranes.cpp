@@ -57,19 +57,25 @@ IsCrane(CEntity *pEntity)
 		MODELID_CRANE_3 == pEntity->GetModelIndex();
 }
 
-void CCranes::InitCranes(void)
+static void
+AddCranesOfMap()
 {
-	CarsCollectedMilitaryCrane = 0;
-	NumCranes = 0;
 	for (int i = 0; i < NUMSECTORS_X; i++) {
 		for (int j = 0; j < NUMSECTORS_Y; j++) {
 			for (CPtrNode* pNode = CWorld::GetSector(i, j)->m_lists[ENTITYLIST_BUILDINGS].first; pNode; pNode = pNode->next) {
 				CEntity* pEntity = (CEntity*)pNode->item;
 				if (IsCrane(pEntity))
-					AddThisOneCrane(pEntity);
+					CCranes::AddThisOneCrane(pEntity);
 			}
 		}
 	}
+}
+
+void CCranes::InitCranes(void)
+{
+	CarsCollectedMilitaryCrane = 0;
+	NumCranes = 0;
+	AddCranesOfMap();
 	for (CPtrNode* pNode = CWorld::GetBigBuildingList(LEVEL_INDUSTRIAL).first; pNode; pNode = pNode->next) {
 		CEntity* pEntity = (CEntity*)pNode->item;
 		if (IsCrane(pEntity))
@@ -281,6 +287,36 @@ SwingHook(CCrane *crane)
 	}
 }
 
+static void
+TurnCraneEntity(CCrane *crane)
+{
+	float fCos = Cos(crane->m_fHookAngle);
+	float fSin = Sin(crane->m_fHookAngle);
+	crane->m_pCraneEntity->GetRight().x = fCos;
+	crane->m_pCraneEntity->GetForward().y = fCos;
+	crane->m_pCraneEntity->GetRight().y = fSin;
+	crane->m_pCraneEntity->GetForward().x = -fSin;
+	crane->m_pCraneEntity->GetMatrix().UpdateRW();
+	crane->m_pCraneEntity->UpdateRwFrame();
+}
+
+static void
+MoveHook(CCrane *crane, const CVector &vecHook)
+{
+	crane->m_vecHookCurPos.z = vecHook.z;
+	switch (crane->m_nCraneState) {
+	case crane->LIFTING_TARGET:
+	case crane->GOING_TOWARDS_TARGET_ONLY_HEIGHT:
+	case crane->ROTATING_TARGET:
+		if (crane->m_pVehiclePickedUp) {
+			CarryVehicle(crane, vecHook);
+		}
+		break;
+	default:
+		break;
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -390,32 +426,14 @@ void CCrane::Update(void)
 		m_vecHookVelocity *= Pow(0.98f, CTimer::GetTimeStep());
 		m_vecHookCurPos.x += m_vecHookVelocity.x * CTimer::GetTimeStep();
 		m_vecHookCurPos.y += m_vecHookVelocity.y * CTimer::GetTimeStep();
-		m_vecHookCurPos.z = vecHook.z;
-		switch (m_nCraneState) {
-		case LIFTING_TARGET:
-		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
-		case ROTATING_TARGET:
-			if (m_pVehiclePickedUp) {
-				CarryVehicle(this, vecHook);
-			}
-			break;
-		default:
-			break;
-		}
+		MoveHook(this, vecHook);
 	}
 	else {
 		SwingHook(this);
 		CalcHookCoordinates(&m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
 		m_vecHookVelocity.x = m_vecHookVelocity.y = 0.0f;
 	}
-	float fCos = Cos(m_fHookAngle);
-	float fSin = Sin(m_fHookAngle);
-	m_pCraneEntity->GetRight().x = fCos;
-	m_pCraneEntity->GetForward().y = fCos;
-	m_pCraneEntity->GetRight().y = fSin;
-	m_pCraneEntity->GetForward().x = -fSin;
-	m_pCraneEntity->GetMatrix().UpdateRW();
-	m_pCraneEntity->UpdateRwFrame();
+	TurnCraneEntity(this);
 	SetHookMatrix();
 }
 
@@ -472,6 +490,13 @@ ExplainRefusal(CCrane *crane, CVehicle *pVehicle)
 	}
 }
 
+static bool
+IsCarOfNoUse(CCrane *crane, CVehicle *pVehicle)
+{
+	return !crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
+		crane->m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex());
+}
+
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
@@ -488,8 +513,7 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 			continue;
 		if (IsNoUsableCar(pVehicle))
 			continue;
-		if (!DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
-			m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex())) {
+		if (IsCarOfNoUse(this, pVehicle)) {
 			ExplainRefusal(this, pVehicle);
 		}
 		else {
@@ -743,6 +767,16 @@ void CCranes::Save(uint8* buf, uint32* size)
 	VALIDATESAVEBUF(*size);
 }
 
+static void
+CreateCraneAudio()
+{
+	for (int i = 0; i < NUM_CRANES; i++) {
+		CCranes::aCranes[i].m_nAudioEntity = DMAudio.CreateEntity(AUDIOTYPE_CRANE, &CCranes::aCranes[i]);
+		if (CCranes::aCranes[i].m_nAudioEntity != 0)
+			DMAudio.SetEntityStatus(CCranes::aCranes[i].m_nAudioEntity, TRUE);
+	}
+}
+
 void CCranes::Load(uint8* buf, uint32 size)
 {
 	INITSAVEBUF
@@ -799,11 +833,7 @@ void CCranes::Load(uint8* buf, uint32 size)
 			pCrane->m_pVehiclePickedUp = CPools::GetVehiclePool()->GetSlot((uintptr)pCrane->m_pVehiclePickedUp - 1);
 #endif
 	}
-	for (int i = 0; i < NUM_CRANES; i++) {
-		aCranes[i].m_nAudioEntity = DMAudio.CreateEntity(AUDIOTYPE_CRANE, &aCranes[i]);
-		if (aCranes[i].m_nAudioEntity != 0)
-			DMAudio.SetEntityStatus(aCranes[i].m_nAudioEntity, TRUE);
-	}
+	CreateCraneAudio();
 
 	VALIDATESAVEBUF(size);
 }

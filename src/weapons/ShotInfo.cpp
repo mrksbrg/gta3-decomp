@@ -106,6 +106,21 @@ IsSourcePedGone(CShotInfo &shot)
 	return shot.m_sourceEntity && shot.m_sourceEntity->IsPed() && !((CPed*)shot.m_sourceEntity)->IsPointerValid();
 }
 
+static void
+SetFireToNearPed(CPed *nearPed, float radius, CShotInfo &shot)
+{
+	if (nearPed->IsPointerValid()) {
+		if (CanCatchFire(nearPed, shot, radius)) {
+
+			if (!nearPed->IsPlayer()) {
+				nearPed->SetFindPathAndFlee(shot.m_sourceEntity, 10000);
+				nearPed->SetMoveState(PEDMOVE_SPRINT);
+			}
+			gFireManager.StartFire(nearPed, shot.m_sourceEntity, 0.8f, true);
+		}
+	}
+}
+
 void
 CShotInfo::Update()
 {
@@ -143,16 +158,7 @@ CShotInfo::Update()
 
 			for (int i = 0; i < ped->m_numNearPeds; ++i) {
 				CPed *nearPed = ped->m_nearPeds[i];
-				if (nearPed->IsPointerValid()) {
-					if (CanCatchFire(nearPed, shot, radius)) {
-
-						if (!nearPed->IsPlayer()) {
-							nearPed->SetFindPathAndFlee(shot.m_sourceEntity, 10000);
-							nearPed->SetMoveState(PEDMOVE_SPRINT);
-						}
-						gFireManager.StartFire(nearPed, shot.m_sourceEntity, 0.8f, true);
-					}
-				}
+				SetFireToNearPed(nearPed, radius, shot);
 			}
 		}
 		if (!((CTimer::GetFrameCounter() + slot) & 3))

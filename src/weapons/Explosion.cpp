@@ -93,6 +93,20 @@ IsJustUnderWater(const CVector &posGround, float &waterLevel)
 		&& waterLevel - 6.0f < posGround.z;
 }
 
+static void
+StartFireOnGround(bool found, const CVector &posGround, bool &bDontExplode)
+{
+	if (found) {
+		float waterLevel;
+		if (IsJustUnderWater(posGround, waterLevel)) // some subway/tunnels check?
+			bDontExplode = true;
+		else
+			gFireManager.StartFire(posGround, 1.8f, false);
+	}
+	else
+		bDontExplode = true;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -159,15 +173,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		posGround = pos;
 		bool found;
 		posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, &found);
-		if (found) {
-			float waterLevel;
-			if (IsJustUnderWater(posGround, waterLevel)) // some subway/tunnels check?
-				bDontExplode = true;
-			else
-				gFireManager.StartFire(posGround, 1.8f, false);
-		}
-		else
-			bDontExplode = true;
+		StartFireOnGround(found, posGround, bDontExplode);
 		break;
 	}
 	case EXPLOSION_ROCKET:
@@ -333,6 +339,23 @@ SpreadGrenadeBlast(uint8 iteration, const CVector &position, RwRGBA &color)
 	}
 }
 
+static void
+AddJetFlame(CEntity *victim)
+{
+	CVehicle *veh = (CVehicle*)victim;
+	uint8 component = CAR_WING_LR;
+
+	// miami leftover
+	if (veh->IsBike())
+		component = BIKE_FORKS_REAR;
+
+	if (veh->IsComponentPresent(component)) {
+		CVector componentPos;
+		veh->GetComponentWorldPosition(component, componentPos);
+		CParticle::AddJetExplosion(componentPos, 1.5f, 0.0f);
+	}
+}
+
 void
 CExplosion::Update()
 {
@@ -395,18 +418,7 @@ CExplosion::Update()
 				if (someTime >= 3500) {
 					if (explosion.m_pVictimEntity != nil && !explosion.m_bIsBoat) {
 						if ((CGeneral::GetRandomNumber() & 0xF) == 0) {
-							CVehicle *veh = (CVehicle*)explosion.m_pVictimEntity;
-							uint8 component = CAR_WING_LR;
-
-							// miami leftover
-							if (veh->IsBike())
-								component = BIKE_FORKS_REAR;
-
-							if (veh->IsComponentPresent(component)) {
-								CVector componentPos;
-								veh->GetComponentWorldPosition(component, componentPos);
-								CParticle::AddJetExplosion(componentPos, 1.5f, 0.0f);
-							}
+							AddJetFlame(explosion.m_pVictimEntity);
 						}
 						if (CTimer::GetTimeInMilliseconds() > explosion.m_fStartTime) {
 							explosion.m_fStartTime = CTimer::GetTimeInMilliseconds() + 125 + (CGeneral::GetRandomNumber() & 0x7F);
