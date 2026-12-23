@@ -132,27 +132,33 @@ ProcessPedInVehicle(CPed *movingPed)
 }
 
 static void
+PlacePedInVehicle(CPed *movingPed)
+{
+	if(movingPed->bInVehicle && movingPed->m_nPedState != PED_EXIT_TRAIN ||
+	   movingPed->EnteringCar()) {
+		CVehicle *movingCar = movingPed->m_pMyVehicle;
+		if(movingCar) {
+			if(movingCar->IsTrain()) {
+				movingPed->SetPedPositionInTrain();
+			} else {
+				ProcessPedInVehicle(movingPed);
+			}
+			movingPed->GetMatrix().UpdateRW();
+			movingPed->UpdateRwFrame();
+		} else {
+			movingPed->bInVehicle = false;
+			movingPed->QuitEnteringCar();
+		}
+	}
+}
+
+static void
 ProcessPedsInVehicles(CPtrList &movingList)
 {
 	for(CPtrNode *node = movingList.first; node; node = node->next) {
 		CPed *movingPed = (CPed *)node->item;
 		if(movingPed->IsPed()) {
-			if(movingPed->bInVehicle && movingPed->m_nPedState != PED_EXIT_TRAIN ||
-			   movingPed->EnteringCar()) {
-				CVehicle *movingCar = movingPed->m_pMyVehicle;
-				if(movingCar) {
-					if(movingCar->IsTrain()) {
-						movingPed->SetPedPositionInTrain();
-					} else {
-						ProcessPedInVehicle(movingPed);
-					}
-					movingPed->GetMatrix().UpdateRW();
-					movingPed->UpdateRwFrame();
-				} else {
-					movingPed->bInVehicle = false;
-					movingPed->QuitEnteringCar();
-				}
-			}
+			PlacePedInVehicle(movingPed);
 		}
 	}
 }
