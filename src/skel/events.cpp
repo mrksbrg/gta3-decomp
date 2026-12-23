@@ -715,13 +715,9 @@ KeyboardHandler(RsEvent event, void *param)
 	}
 }
 
-/*
- *****************************************************************************
- */
-static RsEventStatus
-HandlePadButtonDown(RsPadButtonStatus *padButtonStatus)
+static int32
+FindPadNumber(RsPadButtonStatus *padButtonStatus, bool &bPadTwo)
 {
-	bool bPadTwo = false;
 	int32 padNumber = padButtonStatus->padID;
 	
 	CPad *pad = CPad::GetPad(padNumber);
@@ -731,6 +727,17 @@ HandlePadButtonDown(RsPadButtonStatus *padButtonStatus)
 	
 	if ( padNumber == 1 )
 		bPadTwo = true;
+	return padNumber;
+}
+
+/*
+ *****************************************************************************
+ */
+static RsEventStatus
+HandlePadButtonDown(RsPadButtonStatus *padButtonStatus)
+{
+	bool bPadTwo = false;
+	int32 padNumber = FindPadNumber(padButtonStatus, bPadTwo);
 	
 	ControlsManager.UpdateJoyButtonState(padNumber);
 	
@@ -757,15 +764,7 @@ static RsEventStatus
 HandlePadButtonUp(RsPadButtonStatus *padButtonStatus)
 {
 	bool bPadTwo = false;
-	int32 padNumber = padButtonStatus->padID;
-
-	CPad *pad = CPad::GetPad(padNumber);
-	
-	if ( CPad::m_bMapPadOneToPadTwo )
-		padNumber = 1;
-
-	if ( padNumber == 1 )
-		bPadTwo = true;
+	int32 padNumber = FindPadNumber(padButtonStatus, bPadTwo);
 	
 	bool bCam = false;
 	int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;

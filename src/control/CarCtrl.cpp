@@ -168,44 +168,33 @@ void CCarCtrl::ClearInterestingVehicleList()
 	}
 }
 
+static inline void
+ChangeCarCount(CVehicle* pVehicle, int32 change)
+{
+	switch (pVehicle->VehicleCreatedBy){
+	case RANDOM_VEHICLE:
+		if (pVehicle->bIsLawEnforcer)
+			CCarCtrl::NumLawEnforcerCars += change;
+		CCarCtrl::NumRandomCars += change;
+		return;
+	case MISSION_VEHICLE:
+		CCarCtrl::NumMissionCars += change;
+		return;
+	case PARKED_VEHICLE:
+		CCarCtrl::NumParkedCars += change;
+		return;
+	case PERMANENT_VEHICLE:
+		CCarCtrl::NumPermanentCars += change;
+		return;
+	}
+}
+
 void CCarCtrl::UpdateCarCount(CVehicle* pVehicle, bool remove)
 {
-	if (remove){
-		switch (pVehicle->VehicleCreatedBy){
-		case RANDOM_VEHICLE:
-			if (pVehicle->bIsLawEnforcer)
-				--NumLawEnforcerCars;
-			--NumRandomCars;
-			return;
-		case MISSION_VEHICLE:
-			--NumMissionCars;
-			return;
-		case PARKED_VEHICLE:
-			--NumParkedCars;
-			return;
-		case PERMANENT_VEHICLE:
-			--NumPermanentCars;;
-			return;
-		}
-	}
-	else{
-		switch (pVehicle->VehicleCreatedBy){
-		case RANDOM_VEHICLE:
-			if (pVehicle->bIsLawEnforcer)
-				++NumLawEnforcerCars;
-			++NumRandomCars;
-			return;
-		case MISSION_VEHICLE:
-			++NumMissionCars;
-			return;
-		case PARKED_VEHICLE:
-			++NumParkedCars;
-			return;
-		case PERMANENT_VEHICLE:
-			++NumPermanentCars;;
-			return;
-		}
-	}
+	if (remove)
+		ChangeCarCount(pVehicle, -1);
+	else
+		ChangeCarCount(pVehicle, 1);
 }
 
 bool CCarCtrl::ThisRoadObjectCouldMove(int16 mi)

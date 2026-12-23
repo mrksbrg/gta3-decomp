@@ -368,6 +368,23 @@ MakeAngleLessThan180(float &Angle)
 	while(Angle < -PI) Angle += 2*PI;
 }
 
+static bool
+IsOffRoadSurface(const CColPoint &colPoint)
+{
+	return colPoint.surfaceB != SURFACE_TARMAC &&
+		colPoint.surfaceB != SURFACE_GRASS &&
+		colPoint.surfaceB != SURFACE_GRAVEL &&
+		colPoint.surfaceB != SURFACE_MUD_DRY &&
+		colPoint.surfaceB != SURFACE_STEEP_CLIFF;
+}
+
+static bool
+ShouldCheckRoadHeight(CCam *cam, bool Inside, bool OnRoad, bool PreviouslyFailedRoadHeightCheck)
+{
+	return (cam->m_bCollisionChecksOn || PreviouslyFailedRoadHeightCheck || OnRoad) &&
+		cam->m_fCloseInPedHeightOffset < 0.0001f && !Inside;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -533,8 +550,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			if(CCullZones::PlayerNoRain())
 				Inside = true;
 
-			if((m_bCollisionChecksOn || PreviouslyFailedRoadHeightCheck || OnRoad) &&
-			   m_fCloseInPedHeightOffset < 0.0001f && !Inside){
+			if(ShouldCheckRoadHeight(this, Inside, OnRoad, PreviouslyFailedRoadHeightCheck)){
 				CVector TestPoint;
 				CEntity *road;
 				float GroundZ = 0.0f;
@@ -582,11 +598,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 		}
 
 		if(PreviouslyFailedRoadHeightCheck && m_fCloseInPedHeightOffset < 0.0001f){
-			if(colPoint.surfaceB != SURFACE_TARMAC &&
-			   colPoint.surfaceB != SURFACE_GRASS &&
-			   colPoint.surfaceB != SURFACE_GRAVEL &&
-			   colPoint.surfaceB != SURFACE_MUD_DRY &&
-			   colPoint.surfaceB != SURFACE_STEEP_CLIFF){
+			if(IsOffRoadSurface(colPoint)){
 				if(m_fRoadOffSet > 1.4f)
 					m_fRoadOffSet = 1.4f;
 			}else{
@@ -624,28 +636,85 @@ CCam::GetVectorsReadyForRW(void)
 	Up = CrossProduct(right, Front);
 }
 
+static bool
+IsStringOrBoatCam(CCam *cam)
+{
+	return (cam->Mode == CCam::MODE_CAM_ON_A_STRING || cam->Mode == CCam::MODE_BEHINDBOAT) && cam->CamTargetEntity->IsVehicle();
+}
+
+static void
+LookBehindPed(CCam *cam, const CVector &TargetCoors)
+{
+	float Angle;
+	CVector TestCoors;
+	CColPoint colPoint;
+	CEntity *entity;
+
+	Angle = CGeneral::GetATanOfXY(cam->Source.x - TargetCoors.x, cam->Source.y - TargetCoors.y) + PI;
+	cam->Source.x = 4.5f*Cos(Angle) + TargetCoors.x;
+	cam->Source.y = 4.5f*Sin(Angle) + TargetCoors.y;
+	cam->Source.z = 1.15f + TargetCoors.z;
+	TestCoors = TargetCoors;
+	TestCoors.z = cam->Source.z;
+	if(CWorld::ProcessLineOfSight(TestCoors, cam->Source, colPoint, entity, true, true, false, true, false, true, true)){
+		cam->Source.x = colPoint.point.x;
+		cam->Source.y = colPoint.point.y;
+		if((TargetCoors - cam->Source).Magnitude2D() < 1.15f)
+			RwCameraSetNearClipPlane(Scene.camera, 0.05f);
+	}
+	cam->Front = TargetCoors - cam->Source;
+	cam->GetVectorsReadyForRW();
+}
+
+static void
+LookBehindFromCar(CCam *cam)
+{
+	cam->LookingBehind = true;
+	RwCameraSetNearClipPlane(Scene.camera, 0.25f);
+	cam->Front = cam->CamTargetEntity->GetForward();
+	cam->Front.Normalise();
+	if(((CVehicle*)cam->CamTargetEntity)->IsBoat())
+		cam->Source.z -= 0.5f;
+	cam->Source += 0.25f*cam->Front;
+	cam->Front = -cam->Front;
+#ifdef FIX_BUGS
+	// not sure if this is a bug...
+	cam->GetVectorsReadyForRW();
+#endif
+}
+
+static float
+WorkOutOrientationBehind(CCam *cam)
+{
+	float TargetOrientation;
+	float DeltaBeta;
+	CVector TargetFwd;
+	TargetFwd = cam->CamTargetEntity->GetForward();
+	TargetFwd.Normalise();
+	TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
+	DeltaBeta = TargetOrientation - cam->Beta;
+	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+	if(cam->DirectionWasLooking != LOOKING_BEHIND)
+		cam->LookBehindCamWasInFront = DeltaBeta <= -HALFPI || DeltaBeta >= HALFPI;
+	return TargetOrientation;
+}
+
 void
 CCam::LookBehind(void)
 {
-	float Dist, DeltaBeta, TargetOrientation, Angle;
-	CVector TargetCoors, TargetFwd, TestCoors;
+	float Dist, TargetOrientation;
+	CVector TargetCoors;
 	CColPoint colPoint;
 	CEntity *entity;
 
 	TargetCoors = CamTargetEntity->GetPosition();
 	Front = CamTargetEntity->GetPosition() - Source;
 
-	if((Mode == MODE_CAM_ON_A_STRING || Mode == MODE_BEHINDBOAT) && CamTargetEntity->IsVehicle()){
+	if(IsStringOrBoatCam(this)){
 		LookingBehind = true;
 		Dist = Mode == MODE_CAM_ON_A_STRING ? CA_MAX_DISTANCE : 15.5f;
-		TargetFwd = CamTargetEntity->GetForward();
-		TargetFwd.Normalise();
-		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
-		DeltaBeta = TargetOrientation - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(DirectionWasLooking != LOOKING_BEHIND)
-			LookBehindCamWasInFront = DeltaBeta <= -HALFPI || DeltaBeta >= HALFPI;
+		TargetOrientation = WorkOutOrientationBehind(this);
 		if(LookBehindCamWasInFront)
 			TargetOrientation += PI;
 		Source.x = Dist*Cos(TargetOrientation) + TargetCoors.x;
@@ -659,42 +728,32 @@ CCam::LookBehind(void)
 		Front = CamTargetEntity->GetPosition() - Source;
 		GetVectorsReadyForRW();
 	}
-	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookingBehind = true;
-		RwCameraSetNearClipPlane(Scene.camera, 0.25f);
-		Front = CamTargetEntity->GetForward();
-		Front.Normalise();
-		if(((CVehicle*)CamTargetEntity)->IsBoat())
-			Source.z -= 0.5f;
-		Source += 0.25f*Front;
-		Front = -Front;
-#ifdef FIX_BUGS
-		// not sure if this is a bug...
-		GetVectorsReadyForRW();
-#endif
-	}
-	if(CamTargetEntity->IsPed()){
-		Angle = CGeneral::GetATanOfXY(Source.x - TargetCoors.x, Source.y - TargetCoors.y) + PI;
-		Source.x = 4.5f*Cos(Angle) + TargetCoors.x;
-		Source.y = 4.5f*Sin(Angle) + TargetCoors.y;
-		Source.z = 1.15f + TargetCoors.z;
-		TestCoors = TargetCoors;
-		TestCoors.z = Source.z;
-		if(CWorld::ProcessLineOfSight(TestCoors, Source, colPoint, entity, true, true, false, true, false, true, true)){
-			Source.x = colPoint.point.x;
-			Source.y = colPoint.point.y;
-			if((TargetCoors - Source).Magnitude2D() < 1.15f)
-				RwCameraSetNearClipPlane(Scene.camera, 0.05f);
-		}
-		Front = TargetCoors - Source;
-		GetVectorsReadyForRW();
-	}
+	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle())
+		LookBehindFromCar(this);
+	if(CamTargetEntity->IsPed())
+		LookBehindPed(this, TargetCoors);
 }
 
-static bool
-IsStringOrBoatCam(CCam *cam)
+static void
+LookAheadFromCar(CCam *cam)
 {
-	return (cam->Mode == CCam::MODE_CAM_ON_A_STRING || cam->Mode == CCam::MODE_BEHINDBOAT) && cam->CamTargetEntity->IsVehicle();
+	RwCameraSetNearClipPlane(Scene.camera, 0.25f);
+	if(((CVehicle*)cam->CamTargetEntity)->IsBoat())
+		cam->Source.z -= 0.5f;
+
+	cam->Up = cam->CamTargetEntity->GetUp();
+	cam->Up.Normalise();
+	cam->Front = cam->CamTargetEntity->GetForward();
+	cam->Front.Normalise();
+}
+
+static void
+LookLeftFromCar(CCam *cam)
+{
+	cam->LookingLeft = true;
+	LookAheadFromCar(cam);
+	cam->Front = -CrossProduct(cam->Front, cam->Up);
+	cam->Front.Normalise();
 }
 
 void
@@ -728,17 +787,7 @@ CCam::LookLeft(void)
 		GetVectorsReadyForRW();
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
-		LookingLeft = true;
-		RwCameraSetNearClipPlane(Scene.camera, 0.25f);
-		if(((CVehicle*)CamTargetEntity)->IsBoat())
-			Source.z -= 0.5f;
-
-		Up = CamTargetEntity->GetUp();
-		Up.Normalise();
-		Front = CamTargetEntity->GetForward();
-		Front.Normalise();
-		Front = -CrossProduct(Front, Up);
-		Front.Normalise();
+		LookLeftFromCar(this);
 #ifdef FIX_BUGS
 		// not sure if this is a bug...
 		GetVectorsReadyForRW();
@@ -778,14 +827,7 @@ CCam::LookRight(void)
 	}
 	if(Mode == MODE_1STPERSON && CamTargetEntity->IsVehicle()){
 		LookingRight = true;
-		RwCameraSetNearClipPlane(Scene.camera, 0.25f);
-		if(((CVehicle*)CamTargetEntity)->IsBoat())
-			Source.z -= 0.5f;
-
-		Up = CamTargetEntity->GetUp();
-		Up.Normalise();
-		Front = CamTargetEntity->GetForward();
-		Front.Normalise();
+		LookAheadFromCar(this);
 		Front = CrossProduct(Front, Up);
 		Front.Normalise();
 #ifdef FIX_BUGS
@@ -810,11 +852,29 @@ ClipClosePed(float fDist)
 	RwCameraSetNearClipPlane(Scene.camera, Near);
 }
 
+static void
+ClipIfPedInView(CPed *Player, int ped, float FwdAngle)
+{
+	float PedAngle, DeltaAngle, fDist;
+	CVector vDist;
+
+	vDist = Player->m_nearPeds[ped]->GetPosition() - TheCamera.GetGameCamPosition();
+	PedAngle = CGeneral::GetATanOfXY(vDist.x, vDist.y);
+	DeltaAngle = FwdAngle - PedAngle;
+	while(DeltaAngle >= PI) DeltaAngle -= 2*PI;
+	while(DeltaAngle < -PI) DeltaAngle += 2*PI;
+	if(Abs(DeltaAngle) < HALFPI){
+		fDist = vDist.Magnitude2D();
+		if(fDist < 1.25f){
+			ClipClosePed(fDist);
+		}
+	}
+}
+
 void
 CCam::ClipIfPedInFrontOfPlayer(void)
 {
-	float FwdAngle, PedAngle, DeltaAngle, fDist;
-	CVector vDist;
+	float FwdAngle;
 	CPed *Player;
 	bool found = false;
 	int ped = 0;
@@ -829,17 +889,7 @@ CCam::ClipIfPedInFrontOfPlayer(void)
 		else
 			ped++;
 	if(found){
-		vDist = Player->m_nearPeds[ped]->GetPosition() - TheCamera.GetGameCamPosition();
-		PedAngle = CGeneral::GetATanOfXY(vDist.x, vDist.y);
-		DeltaAngle = FwdAngle - PedAngle;
-		while(DeltaAngle >= PI) DeltaAngle -= 2*PI;
-		while(DeltaAngle < -PI) DeltaAngle += 2*PI;
-		if(Abs(DeltaAngle) < HALFPI){
-			fDist = vDist.Magnitude2D();
-			if(fDist < 1.25f){
-				ClipClosePed(fDist);
-			}
-		}
+		ClipIfPedInView(Player, ped, FwdAngle);
 	}
 }
 
@@ -1027,6 +1077,44 @@ BufferFightCamHeight(CCam *cam, const CVector &CameraTarget)
 		WellBufferMe(0.0f, &cam->m_fCamBufferedHeight, &cam->m_fCamBufferedHeightSpeed, 0.08f, 0.0175f, false);
 }
 
+static void
+SetTargetBetaForFight(CCam *cam, float TargetOrientation)
+{
+	float BetaLeft;
+	float BetaRight;
+	float DeltaBetaLeft;
+	float DeltaBetaRight;
+
+	BetaLeft = TargetOrientation - HALFPI;
+	BetaRight = TargetOrientation + HALFPI;
+	DeltaBetaLeft = cam->Beta - BetaLeft;
+	DeltaBetaRight = cam->Beta - BetaRight;
+	while(DeltaBetaLeft >= PI) DeltaBetaLeft -= 2*PI;
+	while(DeltaBetaLeft < -PI) DeltaBetaLeft += 2*PI;
+	while(DeltaBetaRight >= PI) DeltaBetaRight -= 2*PI;
+	while(DeltaBetaRight < -PI) DeltaBetaRight += 2*PI;
+
+	if(cam->ResetStatics){
+		cam->m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
+		cam->m_fBufferedTargetOrientation = TargetOrientation;
+		cam->m_fBufferedTargetOrientationSpeed = 0.0f;
+		cam->m_bCollisionChecksOn = true;
+		cam->BetaSpeed = 0.0f;
+	}else if(CPad::GetPad(0)->WeaponJustDown()){
+		cam->m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
+	}
+}
+
+static void
+UpdateTargetBetaForFight(CCam *cam, float TargetOrientation)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+
+	// Figure out Beta
+	SetTargetBetaForFight(cam, TargetOrientation);
+}
+
 void
 CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -1034,7 +1122,6 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 		return;
 
 	FOV = DefaultFOV;
-	float BetaLeft, BetaRight, DeltaBetaLeft, DeltaBetaRight;
 	float BetaFix;
 	float Dist;
 	float BetaMaxSpeed = 0.015f;
@@ -1047,28 +1134,7 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 	Beta = CGeneral::GetATanOfXY(Front.x, Front.y);
 	while(TargetOrientation >= PI) TargetOrientation -= 2*PI;
 	while(TargetOrientation < -PI) TargetOrientation += 2*PI;
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
-
-	// Figure out Beta
-	BetaLeft = TargetOrientation - HALFPI;
-	BetaRight = TargetOrientation + HALFPI;
-	DeltaBetaLeft = Beta - BetaLeft;
-	DeltaBetaRight = Beta - BetaRight;
-	while(DeltaBetaLeft >= PI) DeltaBetaLeft -= 2*PI;
-	while(DeltaBetaLeft < -PI) DeltaBetaLeft += 2*PI;
-	while(DeltaBetaRight >= PI) DeltaBetaRight -= 2*PI;
-	while(DeltaBetaRight < -PI) DeltaBetaRight += 2*PI;
-
-	if(ResetStatics){
-		m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
-		m_fBufferedTargetOrientation = TargetOrientation;
-		m_fBufferedTargetOrientationSpeed = 0.0f;
-		m_bCollisionChecksOn = true;
-		BetaSpeed = 0.0f;
-	}else if(CPad::GetPad(0)->WeaponJustDown()){
-		m_fTargetBeta = FindSmallerAngle(DeltaBetaLeft, DeltaBetaRight);
-	}
+	UpdateTargetBetaForFight(this, TargetOrientation);
 
 	// Check collisions
 	BetaFix = 0.0f;

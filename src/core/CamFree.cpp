@@ -28,59 +28,51 @@ LimitPedCamDist(CVector &Dist, float MinDist, float MaxDist)
 		Dist *= MaxDist/CamDist;
 }
 
-void
-CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
+static void
+RotateBehindPlayer(CCam *cam)
 {
-	FOV = DefaultFOV;
+	WellBufferMe(cam->m_fTargetBeta, &cam->Beta, &cam->BetaSpeed, 0.1f, 0.06f, true);
+	float DeltaBeta = cam->m_fTargetBeta - cam->Beta;
+	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+	if(Abs(DeltaBeta) < 0.06f)
+		cam->Rotating = false;
+}
 
-	const float MinDist = 2.0f;
-	const float MaxDist = 2.0f + TheCamera.m_fPedZoomValueSmooth;
-	const float BaseOffset = 0.75f;	// base height of camera above target
-
-	CVector TargetCoors = CameraTarget;
-
-	TargetCoors.z += m_fSyphonModeTargetZOffSet;
-	TargetCoors = DoAverageOnVector(TargetCoors);
-	TargetCoors.z += BaseOffset;	// add offset so alpha evens out to 0
-//	TargetCoors.z += m_fRoadOffSet;
-
-	CVector Dist = Source - TargetCoors;
-	CVector ToCam;
-
-	bool Shooting = false;
-	if(((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
-		if(CPad::GetPad(0)->GetWeapon())
-			Shooting = true;
-	if(((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
-	   ((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
-		Shooting = false;
-
-
-	if(ResetStatics){
-		// Coming out of top down here probably
-		// so keep Beta, reset alpha and calculate vectors
-		Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
-		Alpha = 0.0f;
-
-		Dist = MaxDist*CVector(Cos(Alpha) * Cos(Beta), Cos(Alpha) * Sin(Beta), Sin(Alpha));
-		Source = TargetCoors + Dist;
-
-		ResetStatics = false;
+static void
+UpdateAlphaAndRotation(CCam *cam, float BetaDiff, bool Shooting, float TargetOrientation)
+{
+	float TargetAlpha = cam->Alpha;
+	// 12deg to account for our little height offset. we're not working on the true alpha here
+	const float AlphaLimitUp = DEGTORAD(15.0f) + DEGTORAD(12.0f);
+	const float AlphaLimitDown = -DEGTORAD(15.0f) + DEGTORAD(12.0f);
+	if(Abs(BetaDiff) < DEGTORAD(25.0f) && ((CPed*)cam->CamTargetEntity)->GetMoveSpeed().Magnitude2D() > 0.01f){
+		// Limit alpha when player is walking towards camera
+		if(TargetAlpha > AlphaLimitUp) TargetAlpha = AlphaLimitUp;
+		if(TargetAlpha < AlphaLimitDown) TargetAlpha = AlphaLimitDown;
 	}
 
-	// Drag the camera along at the look-down offset
-	LimitPedCamDist(Dist, MinDist, MaxDist);
-	float CamDist = Dist.Magnitude();
+	WellBufferMe(TargetAlpha, &cam->Alpha, &cam->AlphaSpeed, 0.2f, 0.1f, true);
 
-	// Beta = 0 is looking east, HALFPI is north, &c.
-	// Alpha positive is looking up
-	float GroundDist = Dist.Magnitude2D();
-	Beta = CGeneral::GetATanOfXY(-Dist.x, -Dist.y);
-	Alpha = CGeneral::GetATanOfXY(GroundDist, -Dist.z);
-	while(Beta >= PI) Beta -= 2.0f*PI;
-	while(Beta < -PI) Beta += 2.0f*PI;
-	while(Alpha >= PI) Alpha -= 2.0f*PI;
-	while(Alpha < -PI) Alpha += 2.0f*PI;
+	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
+		cam->m_fTargetBeta = TargetOrientation;
+		cam->Rotating = true;
+	}
+
+	if(cam->Rotating){
+		RotateBehindPlayer(cam);
+	}
+}
+
+static void
+LookAroundPed(CCam *cam, const CVector &Dist, float GroundDist)
+{
+	cam->Beta = CGeneral::GetATanOfXY(-Dist.x, -Dist.y);
+	cam->Alpha = CGeneral::GetATanOfXY(GroundDist, -Dist.z);
+	while(cam->Beta >= PI) cam->Beta -= 2.0f*PI;
+	while(cam->Beta < -PI) cam->Beta += 2.0f*PI;
+	while(cam->Alpha >= PI) cam->Alpha -= 2.0f*PI;
+	while(cam->Alpha < -PI) cam->Alpha += 2.0f*PI;
 
 	// Look around
 	float LookLeftRight, LookUpDown;
@@ -100,19 +92,103 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	}
 	float AlphaOffset, BetaOffset;
 	if(UseMouse){
-		BetaOffset = LookLeftRight * TheCamera.m_fMouseAccelHorzntl * FOV/80.0f;
-		AlphaOffset = LookUpDown * TheCamera.m_fMouseAccelVertical * FOV/80.0f;
+		BetaOffset = LookLeftRight * TheCamera.m_fMouseAccelHorzntl * cam->FOV/80.0f;
+		AlphaOffset = LookUpDown * TheCamera.m_fMouseAccelVertical * cam->FOV/80.0f;
 	}else{
-		BetaOffset = LookLeftRight * fStickSens * (1.0f/20.0f) * FOV/80.0f * CTimer::GetTimeStep();
-		AlphaOffset = LookUpDown * fStickSens * (0.6f/20.0f) * FOV/80.0f * CTimer::GetTimeStep();
+		BetaOffset = LookLeftRight * fStickSens * (1.0f/20.0f) * cam->FOV/80.0f * CTimer::GetTimeStep();
+		AlphaOffset = LookUpDown * fStickSens * (0.6f/20.0f) * cam->FOV/80.0f * CTimer::GetTimeStep();
 	}
 
 	// Stop centering once stick has been touched
 	if(BetaOffset)
-		Rotating = false;
+		cam->Rotating = false;
 
-	Beta += BetaOffset;
-	Alpha += AlphaOffset;
+	cam->Beta += BetaOffset;
+	cam->Alpha += AlphaOffset;
+}
+
+static bool
+IsFollowedPedShooting(CCam *cam)
+{
+	bool Shooting = false;
+	if(((CPed*)cam->CamTargetEntity)->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
+		if(CPad::GetPad(0)->GetWeapon())
+			Shooting = true;
+	return Shooting;
+}
+
+static float
+MoveNearClipToCollision(CCam *cam, float Near, float ViewPlaneWidth)
+{
+	CVector CamToCol = gaTempSphereColPoints[0].point - cam->Source;
+	float frontDist = DotProduct(CamToCol, cam->Front);
+	float dist = (CamToCol - cam->Front*frontDist).Magnitude() / ViewPlaneWidth;
+
+	// Try to decrease near clip
+	dist = Max(Min(Near, dist), 0.1f);
+	if(dist < Near)
+		RwCameraSetNearClipPlane(Scene.camera, dist);
+	return dist;
+}
+
+static void
+SetNearClipForPedCol(float PedColDist)
+{
+	if(PedColDist < DEFAULT_NEAR + 0.3f)
+		RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+}
+
+static void
+ResetFromTopDown(CCam *cam, CVector &Dist, const float MaxDist, const CVector &TargetCoors)
+{
+	if(cam->ResetStatics){
+		// Coming out of top down here probably
+		// so keep Beta, reset alpha and calculate vectors
+		cam->Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
+		cam->Alpha = 0.0f;
+
+		Dist = MaxDist*CVector(Cos(cam->Alpha) * Cos(cam->Beta), Cos(cam->Alpha) * Sin(cam->Beta), Sin(cam->Alpha));
+		cam->Source = TargetCoors + Dist;
+
+		cam->ResetStatics = false;
+	}
+}
+
+void
+CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
+{
+	FOV = DefaultFOV;
+
+	const float MinDist = 2.0f;
+	const float MaxDist = 2.0f + TheCamera.m_fPedZoomValueSmooth;
+	const float BaseOffset = 0.75f;	// base height of camera above target
+
+	CVector TargetCoors = CameraTarget;
+
+	TargetCoors.z += m_fSyphonModeTargetZOffSet;
+	TargetCoors = DoAverageOnVector(TargetCoors);
+	TargetCoors.z += BaseOffset;	// add offset so alpha evens out to 0
+//	TargetCoors.z += m_fRoadOffSet;
+
+	CVector Dist = Source - TargetCoors;
+	CVector ToCam;
+
+	bool Shooting = IsFollowedPedShooting(this);
+	if(((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
+	   ((CPed*)CamTargetEntity)->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
+		Shooting = false;
+
+
+	ResetFromTopDown(this, Dist, MaxDist, TargetCoors);
+
+	// Drag the camera along at the look-down offset
+	LimitPedCamDist(Dist, MinDist, MaxDist);
+	float CamDist = Dist.Magnitude();
+
+	// Beta = 0 is looking east, HALFPI is north, &c.
+	// Alpha positive is looking up
+	float GroundDist = Dist.Magnitude2D();
+	LookAroundPed(this, Dist, GroundDist);
 	while(Beta >= PI) Beta -= 2.0f*PI;
 	while(Beta < -PI) Beta += 2.0f*PI;
 	if(Alpha > DEGTORAD(45.0f)) Alpha = DEGTORAD(45.0f);
@@ -122,31 +198,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	float BetaDiff = TargetOrientation+PI - Beta;
 	while(BetaDiff >= PI) BetaDiff -= 2.0f*PI;
 	while(BetaDiff < -PI) BetaDiff += 2.0f*PI;
-	float TargetAlpha = Alpha;
-	// 12deg to account for our little height offset. we're not working on the true alpha here
-	const float AlphaLimitUp = DEGTORAD(15.0f) + DEGTORAD(12.0f);
-	const float AlphaLimitDown = -DEGTORAD(15.0f) + DEGTORAD(12.0f);
-	if(Abs(BetaDiff) < DEGTORAD(25.0f) && ((CPed*)CamTargetEntity)->GetMoveSpeed().Magnitude2D() > 0.01f){
-		// Limit alpha when player is walking towards camera
-		if(TargetAlpha > AlphaLimitUp) TargetAlpha = AlphaLimitUp;
-		if(TargetAlpha < AlphaLimitDown) TargetAlpha = AlphaLimitDown;
-	}
-
-	WellBufferMe(TargetAlpha, &Alpha, &AlphaSpeed, 0.2f, 0.1f, true);
-
-	if(CPad::GetPad(0)->ForceCameraBehindPlayer() || Shooting){
-		m_fTargetBeta = TargetOrientation;
-		Rotating = true;
-	}
-
-	if(Rotating){
-		WellBufferMe(m_fTargetBeta, &Beta, &BetaSpeed, 0.1f, 0.06f, true);
-		float DeltaBeta = m_fTargetBeta - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(Abs(DeltaBeta) < 0.06f)
-			Rotating = false;
-	}
+	UpdateAlphaAndRotation(this, BetaDiff, Shooting, TargetOrientation);
 
 
 	if(TheCamera.m_bUseTransitionBeta)
@@ -181,8 +233,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 			if(CWorld::ProcessLineOfSight(colPoint.point, Source, colPoint, entity, true, true, true, true, false, false, true)){
 				PedColDist = (TargetCoors - colPoint.point).Magnitude();
 				Source = colPoint.point;
-				if(PedColDist < DEFAULT_NEAR + 0.3f)
-					RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+				SetNearClipForPedCol(PedColDist);
 			}else{
 				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
 			}
@@ -201,14 +252,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
 	int i = 0;
 	while(entity){
-		CVector CamToCol = gaTempSphereColPoints[0].point - Source;
-		float frontDist = DotProduct(CamToCol, Front);
-		float dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
-
-		// Try to decrease near clip
-		dist = Max(Min(Near, dist), 0.1f);
-		if(dist < Near)
-			RwCameraSetNearClipPlane(Scene.camera, dist);
+		float dist = MoveNearClipToCollision(this, Near, ViewPlaneWidth);
 
 		// Move forward a bit
 		if(dist == 0.1f)
@@ -586,6 +630,115 @@ CorrectCarCamAlpha(CCam *cam, float zoomModeAlphaOffset, bool &alphaCorrected, f
 }
 
 // LCS cam hehe
+static void
+TurnOutOfGarage(CCam *cam)
+{
+	float invHeading = Atan2(cam->Front.y, cam->Front.x);
+	if (invHeading < 0.0f)
+		invHeading += TWOPI;
+
+	cam->Beta = invHeading + PI;
+}
+
+static void
+RaiseCarCamTarget(CVector &TargetCoors, float radiusToStayOutside, float &newDistance, float &zoomModeAlphaOffset)
+{
+	if (radiusToStayOutside > 0.0f) {
+		TargetCoors.z += radiusToStayOutside;
+		newDistance += radiusToStayOutside;
+		zoomModeAlphaOffset += 0.3f / newDistance * radiusToStayOutside;
+	}
+}
+
+static void
+TurnTurret(float angleToFace, CVehicle *car, float &carGunLR)
+{
+	if (car->GetModelIndex() == MI_RHINO && carGunLR != angleToFace) {
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_TANK_TURRET_ROTATE, Abs(angleToFace - carGunLR));
+	}
+	carGunLR = angleToFace;
+
+	if (carGunLR < -PI) {
+		carGunLR += TWOPI;
+	} else if (carGunLR > PI) {
+		carGunLR -= TWOPI;
+	}
+}
+
+static void
+LimitTurretHeight(float &carGunUD)
+{
+	float turretMinY = -DEGTORAD(20.0f);
+	float turretMaxY = DEGTORAD(20.0f);
+	if (turretMinY <= carGunUD) {
+		if (carGunUD > turretMaxY)
+			carGunUD = turretMaxY;
+	} else {
+		carGunUD = turretMinY;
+	}
+}
+
+static void
+RaiseTurret(CVehicle *car, CVector &hi)
+{
+	float &carGunUD = ((CAutomobile*)car)->m_fCarGunUD;
+
+	float alphaToFace = Atan2(hi.z, hi.Magnitude2D()) + DEGTORAD(15.0f);
+	float neededAlphaTurn = alphaToFace - carGunUD;
+	float alphaTurnPerFrame = CTimer::GetTimeStep() * 0.02f;
+
+	if (neededAlphaTurn > alphaTurnPerFrame) {
+		float neededTurn = alphaTurnPerFrame;
+		carGunUD = neededTurn + carGunUD;
+	} else {
+		if (neededAlphaTurn >= -alphaTurnPerFrame) {
+			carGunUD = alphaToFace;
+		} else {
+			carGunUD = carGunUD - alphaTurnPerFrame;
+		}
+	}
+
+	LimitTurretHeight(carGunUD);
+}
+
+static float
+TurnTurretTowards(float angleToFace, CVehicle *car, float &carGunLR)
+{
+	float neededTurn = angleToFace - carGunLR;
+	float turnPerFrame = CTimer::GetTimeStep() * (car->GetModelIndex() == MI_FIRETRUCK ? 0.05f : 0.015f);
+	if (neededTurn <= turnPerFrame) {
+		if (neededTurn < -turnPerFrame)
+			angleToFace = carGunLR - turnPerFrame;
+	} else {
+		angleToFace = turnPerFrame + carGunLR;
+	}
+
+	TurnTurret(angleToFace, car, carGunLR);
+	return neededTurn;
+}
+
+static void
+SetFrontAndDirections(CCam *cam)
+{
+	cam->Front.x = -(Cos(cam->Beta) * Cos(cam->Alpha));
+	cam->Front.y = -(Sin(cam->Beta) * Cos(cam->Alpha));
+	cam->Front.z = Sin(cam->Alpha);
+	cam->GetVectorsReadyForRW();
+	TheCamera.m_bCamDirectlyBehind = false;
+	TheCamera.m_bCamDirectlyInFront = false;
+}
+
+static void
+ChangeBetaByStep(CCam *cam, float betaSpeedFromStickX, bool mouseChangesBeta)
+{
+	float betaChangePerFrame;
+	if (mouseChangesBeta)
+		betaChangePerFrame = betaSpeedFromStickX;
+	else
+		betaChangePerFrame = CTimer::GetTimeStep() * cam->BetaSpeed;
+	cam->Beta = betaChangePerFrame + cam->Beta;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -671,11 +824,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	if (!isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE) {
 		float radiusToStayOutside = colMaxZ * CARCAM_SET[camSetArrPos][0] - CARCAM_SET[camSetArrPos][2];
-		if (radiusToStayOutside > 0.0f) {
-			TargetCoors.z += radiusToStayOutside;
-			newDistance += radiusToStayOutside;
-			zoomModeAlphaOffset += 0.3f / newDistance * radiusToStayOutside;
-		}
+		RaiseCarCamTarget(TargetCoors, radiusToStayOutside, newDistance, zoomModeAlphaOffset);
 	} else {
 		// 0.6f = fTestShiftHeliCamTarget
 		TargetCoors += 0.6f * car->GetUp() * colMaxZ;
@@ -836,19 +985,10 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	UpdateCarBetaSpeed(this, targetBetaWithStickBlendAmount, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
-	float betaChangePerFrame;
-	if (mouseChangesBeta)
-		betaChangePerFrame = betaSpeedFromStickX;
-	else
-		betaChangePerFrame = CTimer::GetTimeStep() * BetaSpeed;
-	Beta = betaChangePerFrame + Beta;
+	ChangeBetaByStep(this, betaSpeedFromStickX, mouseChangesBeta);
 
 	if (TheCamera.m_bJustCameOutOfGarage) {
-		float invHeading = Atan2(Front.y, Front.x);
-		if (invHeading < 0.0f)
-			invHeading += TWOPI;
-
-		Beta = invHeading + PI;
+		TurnOutOfGarage(this);
 	}
 
 	Beta = WrapToPositiveAngle(Beta);
@@ -877,12 +1017,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	IgnoreTinyAngleChange(Beta, lastBeta);
 
-	Front.x = -(Cos(Beta) * Cos(Alpha));
-	Front.y = -(Sin(Beta) * Cos(Alpha));
-	Front.z = Sin(Alpha);
-	GetVectorsReadyForRW();
-	TheCamera.m_bCamDirectlyBehind = false;
-	TheCamera.m_bCamDirectlyInFront = false;
+	SetFrontAndDirections(this);
 
 	Source = TargetCoors - newDistance * Front;
 
@@ -981,53 +1116,11 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			angleToFace = angleToFace - TWOPI;
 		}
 
-		float neededTurn = angleToFace - carGunLR;
-		float turnPerFrame = CTimer::GetTimeStep() * (car->GetModelIndex() == MI_FIRETRUCK ? 0.05f : 0.015f);
-		if (neededTurn <= turnPerFrame) {
-			if (neededTurn < -turnPerFrame)
-				angleToFace = carGunLR - turnPerFrame;
-		} else {
-			angleToFace = turnPerFrame + carGunLR;
-		}
-
-		if (car->GetModelIndex() == MI_RHINO && carGunLR != angleToFace) {
-			DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_TANK_TURRET_ROTATE, Abs(angleToFace - carGunLR));
-		}
-		carGunLR = angleToFace;
-
-		if (carGunLR < -PI) {
-			carGunLR += TWOPI;
-		} else if (carGunLR > PI) {
-			carGunLR -= TWOPI;
-		}
+		float neededTurn = TurnTurretTowards(angleToFace, car, carGunLR);
 
 		// Because firetruk turret also has Y movement
 		if (car->GetModelIndex() == MI_FIRETRUCK) {
-			float &carGunUD = ((CAutomobile*)car)->m_fCarGunUD;
-
-			float alphaToFace = Atan2(hi.z, hi.Magnitude2D()) + DEGTORAD(15.0f);
-			float neededAlphaTurn = alphaToFace - carGunUD;
-			float alphaTurnPerFrame = CTimer::GetTimeStep() * 0.02f;
-
-			if (neededAlphaTurn > alphaTurnPerFrame) {
-				neededTurn = alphaTurnPerFrame;
-				carGunUD = neededTurn + carGunUD;
-			} else {
-				if (neededAlphaTurn >= -alphaTurnPerFrame) {
-					carGunUD = alphaToFace;
-				} else {
-					carGunUD = carGunUD - alphaTurnPerFrame;
-				}
-			}
-
-			float turretMinY = -DEGTORAD(20.0f);
-			float turretMaxY = DEGTORAD(20.0f);
-			if (turretMinY <= carGunUD) {
-				if (carGunUD > turretMaxY)
-					carGunUD = turretMaxY;
-			} else {
-				carGunUD = turretMinY;
-			}
+			RaiseTurret(car, hi);
 		}
 	}
 }

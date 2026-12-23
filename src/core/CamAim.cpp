@@ -51,6 +51,25 @@ FindAimTarget(CCam *cam, CVector &TargetCoors)
 	TargetCoors.z = 3.0f * Sin(cam->Alpha) + cam->Source.z;
 }
 
+static void
+TurnPedWithAim(const CVector &Front)
+{
+	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
+	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
+	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
+}
+
+static void
+PlaceCamAtHead(CCam *cam)
+{
+	RwV3d HeadPos;
+	((CPed*)cam->CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
+	cam->Source = HeadPos;
+	cam->Source.z += 0.1f;
+	cam->Source.x -= 0.19f*Cos(cam->m_fInitialPlayerOrientation);
+	cam->Source.y -= 0.19f*Sin(cam->m_fInitialPlayerOrientation);
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -59,7 +78,6 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 		return;
 
 	static bool FailedTestTwelveFramesAgo = false;
-	RwV3d HeadPos;
 	CVector TargetCoors;
 
 	FOV = DefaultFOV;
@@ -76,11 +94,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 		ResetStatics = false;
 	}
 
-	((CPed*)CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
-	Source = HeadPos;
-	Source.z += 0.1f;
-	Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
-	Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
+	PlaceCamAtHead(this);
 
 	// Look around
 	float LookLeftRight, LookUpDown;
@@ -145,9 +159,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	Source -= Front*0.4f;
 
 	GetVectorsReadyForRW();
-	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
-	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
-	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
+	TurnPedWithAim(Front);
 }
 
 static void
@@ -268,9 +280,63 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 	Source -= Front*0.4f;
 
 	GetVectorsReadyForRW();
-	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
-	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
-	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
+	TurnPedWithAim(Front);
+}
+
+static void
+LookAroundFirstPerson(CCam *cam)
+{
+	float LookLeftRight, LookUpDown;
+	LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
+	LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
+	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+	if(cam->Alpha > DEGTORAD(60.0f)) cam->Alpha = DEGTORAD(60.0f);
+	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+}
+
+static void
+PlaceCamAtDriver(CCam *cam)
+{
+	assert(cam->CamTargetEntity->IsVehicle());
+	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(cam->CamTargetEntity->GetModelIndex());
+	CVector CamPos = mi->GetFrontSeatPosn();
+	CamPos.x = 0.0f;
+	CamPos.y += 0.08f;
+	CamPos.z += 0.62f;
+	cam->FOV = 60.0f;
+	cam->Source = Multiply3x3(cam->CamTargetEntity->GetMatrix(), CamPos);
+	cam->Source += cam->CamTargetEntity->GetPosition();
+	if(((CVehicle*)cam->CamTargetEntity)->IsBoat())
+		cam->Source.z += 0.5f;
+}
+
+static void
+LookAheadFromDriver(CCam *cam)
+{
+	cam->Front = cam->CamTargetEntity->GetForward();
+	cam->Front.Normalise();
+	cam->Up = cam->CamTargetEntity->GetUp();
+	cam->Up.Normalise();
+	CVector Right = CrossProduct(cam->Front, cam->Up);
+	Right.Normalise();
+	cam->Up = CrossProduct(Right, cam->Front);
+	cam->Up.Normalise();
+}
+
+static void
+LookAlongAngles(CCam *cam, CVector &TargetCoors)
+{
+	TargetCoors.x = 3.0f * Cos(cam->Alpha) * Cos(cam->Beta) + cam->Source.x;
+	TargetCoors.y = 3.0f * Cos(cam->Alpha) * Sin(cam->Beta) + cam->Source.y;
+	TargetCoors.z = 3.0f * Sin(cam->Alpha) + cam->Source.z;
+	cam->Front = TargetCoors - cam->Source;
+	cam->Front.Normalise();
+	cam->Source += cam->Front*0.4f;
 }
 
 void
@@ -319,24 +385,9 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
 		Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
 
-		float LookLeftRight, LookUpDown;
-		LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
-		LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		while(Beta >= PI) Beta -= 2*PI;
-		while(Beta < -PI) Beta += 2*PI;
-		if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
-		else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
+		LookAroundFirstPerson(this);
 
-		TargetCoors.x = 3.0f * Cos(Alpha) * Cos(Beta) + Source.x;
-		TargetCoors.y = 3.0f * Cos(Alpha) * Sin(Beta) + Source.y;
-		TargetCoors.z = 3.0f * Sin(Alpha) + Source.z;
-		Front = TargetCoors - Source;
-		Front.Normalise();
-		Source += Front*0.4f;
+		LookAlongAngles(this, TargetCoors);
 
 		if(m_bCollisionChecksOn){
 			if(!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true)){
@@ -372,17 +423,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 	}else{
-		assert(CamTargetEntity->IsVehicle());
-		CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(CamTargetEntity->GetModelIndex());
-		CVector CamPos = mi->GetFrontSeatPosn();
-		CamPos.x = 0.0f;
-		CamPos.y += 0.08f;
-		CamPos.z += 0.62f;
-		FOV = 60.0f;
-		Source = Multiply3x3(CamTargetEntity->GetMatrix(), CamPos);
-		Source += CamTargetEntity->GetPosition();
-		if(((CVehicle*)CamTargetEntity)->IsBoat())
-			Source.z += 0.5f;
+		PlaceCamAtDriver(this);
 
 		if(((CVehicle*)CamTargetEntity)->IsUpsideDown()){
 			if(DontLookThroughWorldFixer < 0.5f)
@@ -400,14 +441,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 				DontLookThroughWorldFixer = 0.0f;
 		}
 		Source.z += DontLookThroughWorldFixer;
-		Front = CamTargetEntity->GetForward();
-		Front.Normalise();
-		Up = CamTargetEntity->GetUp();
-		Up.Normalise();
-		CVector Right = CrossProduct(Front, Up);
-		Right.Normalise();
-		Up = CrossProduct(Right, Front);
-		Up.Normalise();
+		LookAheadFromDriver(this);
 	}
 
 	ResetStatics = false;
@@ -434,6 +468,55 @@ ZoomSniperRunabout(float &FOV)
 		FOV = 15.0f;
 }
 
+static void
+LookWithFirstPersonPed(CCam *cam)
+{
+	CVector TargetCoors;
+	if(cam->Alpha > DEGTORAD(60.0f)) cam->Alpha = DEGTORAD(60.0f);
+	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+
+	FindAimTarget(cam, TargetCoors);
+	cam->Front = TargetCoors - cam->Source;
+	cam->Front.Normalise();
+	cam->Source += cam->Front*0.4f;
+
+	TheCamera.m_AlphaForPlayerAnim1rstPerson = cam->Alpha;
+
+	cam->GetVectorsReadyForRW();
+
+	float Heading = cam->Front.Heading();
+	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
+	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
+	TheCamera.pTargetEntity->SetHeading(Heading);
+	TheCamera.pTargetEntity->GetMatrix().UpdateRW();
+}
+
+static void
+ResetFirstPersonView(CCam *cam, const CVector &HeadPos, float TargetOrientation)
+{
+	cam->Beta = TargetOrientation;
+	cam->Alpha = 0.0f;
+	cam->m_fInitialPlayerOrientation = TargetOrientation;
+	if(cam->CamTargetEntity->IsPed()){	// useless check
+		cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		cam->Alpha = 0.0f;
+		cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		// FailedTestTwelveFramesAgo = false;
+		cam->m_bCollisionChecksOn = true;
+	}
+	// DontLookThroughWorldFixer = false;
+	cam->m_vecBufferedPlayerBodyOffset = HeadPos;
+}
+
+static void
+TurnFirstPersonView(CCam *cam, float LookLeftRight, float LookUpDown)
+{
+	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+}
+
 void
 CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
 {
@@ -449,7 +532,6 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 	if(CamTargetEntity->IsPed()){
 		// static bool FailedTestTwelveFramesAgo = false;	// unused
 		CVector HeadPos = vecHeadCamOffset;
-		CVector TargetCoors;
 
 		((CPed*)CamTargetEntity)->TransformToNode(HeadPos, PED_HEAD);
 		// This is done on PC, but checking for the clump frame is not necessary apparently
@@ -464,18 +546,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 */
 
 		if(ResetStatics){
-			Beta = TargetOrientation;
-			Alpha = 0.0f;
-			m_fInitialPlayerOrientation = TargetOrientation;
-			if(CamTargetEntity->IsPed()){	// useless check
-				Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-				Alpha = 0.0f;
-				m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-				// FailedTestTwelveFramesAgo = false;
-				m_bCollisionChecksOn = true;
-			}
-			// DontLookThroughWorldFixer = false;
-			m_vecBufferedPlayerBodyOffset = HeadPos;
+			ResetFirstPersonView(this, HeadPos, TargetOrientation);
 			InitialHeadPos = HeadPos;
 		}
 
@@ -525,31 +596,10 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 			Alpha += TheCamera.m_fMouseAccelVertical * LookUpDown * FOV/80.0f;
 		}else
 #endif
-		{
-			float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-			float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-			Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-			Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		}
+		TurnFirstPersonView(this, LookLeftRight, LookUpDown);
 		while(Beta >= PI) Beta -= 2*PI;
 		while(Beta < -PI) Beta += 2*PI;
-		if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
-		else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
-
-		FindAimTarget(this, TargetCoors);
-		Front = TargetCoors - Source;
-		Front.Normalise();
-		Source += Front*0.4f;
-
-		TheCamera.m_AlphaForPlayerAnim1rstPerson = Alpha;
-
-		GetVectorsReadyForRW();
-
-		float Heading = Front.Heading();
-		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
-		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
-		TheCamera.pTargetEntity->SetHeading(Heading);
-		TheCamera.pTargetEntity->GetMatrix().UpdateRW();
+	LookWithFirstPersonPed(this);
 
 		if(Mode == MODE_SNIPER_RUNABOUT){
 			ZoomSniperRunabout(FOV);
@@ -721,6 +771,42 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 }
 
+static float
+KeepSyphonDistance(CCam *cam, const CVector &TargetCoors)
+{
+	CVector2D vDist;
+	float fDist;
+	vDist = cam->Source - TargetCoors;
+	fDist = vDist.Magnitude();
+	if(fDist == 0.0f)
+		cam->Source = TargetCoors + CVector(1.0f, 1.0f, 0.0f);
+	else
+		cam->Source = TargetCoors + CVector(vDist.x/fDist * 1.7f, vDist.y/fDist * 1.7f, 0.0f);
+	if(fDist > 1.7f)
+		fDist = 1.7f;
+
+	cam->Beta = CGeneral::GetATanOfXY(cam->Source.x - TargetCoors.x, cam->Source.y - TargetCoors.y);
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+	return fDist;
+}
+
+static void
+AimSyphonCam(CCam *cam, const CVector &TargetCoors)
+{
+	float TargetAlpha;
+	float fAimingDist;
+	fAimingDist = (TheCamera.m_cvecAimingTargetCoors - TargetCoors).Magnitude2D();
+	if(fAimingDist < 6.5f)
+		fAimingDist = 6.5f;
+	TargetAlpha = CGeneral::GetATanOfXY(fAimingDist, TheCamera.m_cvecAimingTargetCoors.z - TargetCoors.z);
+	while(TargetAlpha >= PI) TargetAlpha -= 2*PI;
+	while(TargetAlpha < -PI) TargetAlpha += 2*PI;
+
+	// inlined
+	WellBufferMe(-TargetAlpha, &cam->Alpha, &cam->AlphaSpeed, 0.07f, 0.015f, true);
+}
+
 void
 CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 {
@@ -738,9 +824,7 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	static float HeightDown = -0.5f;
 	static float PreviousDistForInter;
 	CVector TargetCoors;
-	CVector2D vDist;
-	float fDist, fAimingDist;
-	float TargetAlpha;
+	float fDist;
 	CColPoint colPoint;
 	CEntity *entity;
 
@@ -749,18 +833,7 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	if(TheCamera.Cams[TheCamera.ActiveCam].Mode != MODE_SYPHON)
 		return;
 
-	vDist = Source - TargetCoors;
-	fDist = vDist.Magnitude();
-	if(fDist == 0.0f)
-		Source = TargetCoors + CVector(1.0f, 1.0f, 0.0f);
-	else
-		Source = TargetCoors + CVector(vDist.x/fDist * 1.7f, vDist.y/fDist * 1.7f, 0.0f);
-	if(fDist > 1.7f)
-		fDist = 1.7f;
-
-	Beta = CGeneral::GetATanOfXY(Source.x - TargetCoors.x, Source.y - TargetCoors.y);
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
+	fDist = KeepSyphonDistance(this, TargetCoors);
 
 	float NewBeta = CGeneral::GetATanOfXY(TheCamera.m_cvecAimingTargetCoors.x - TargetCoors.x, TheCamera.m_cvecAimingTargetCoors.y - TargetCoors.y) + PI;
 	if(ResetStatics){
@@ -779,15 +852,7 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	Source.x += 1.7f*Cos(Beta);
 	Source.y += 1.7f*Sin(Beta);
 	TargetCoors.z += m_fSyphonModeTargetZOffSet;
-	fAimingDist = (TheCamera.m_cvecAimingTargetCoors - TargetCoors).Magnitude2D();
-	if(fAimingDist < 6.5f)
-		fAimingDist = 6.5f;
-	TargetAlpha = CGeneral::GetATanOfXY(fAimingDist, TheCamera.m_cvecAimingTargetCoors.z - TargetCoors.z);
-	while(TargetAlpha >= PI) TargetAlpha -= 2*PI;
-	while(TargetAlpha < -PI) TargetAlpha += 2*PI;
-
-	// inlined
-	WellBufferMe(-TargetAlpha, &Alpha, &AlphaSpeed, 0.07f, 0.015f, true);
+	AimSyphonCam(this, TargetCoors);
 
 	Source.z += fDist*Sin(Alpha) + fDist*0.2f;
 	if(Source.z < TargetCoors.z + HeightDown)
@@ -808,6 +873,16 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 		RwCameraSetNearClipPlane(Scene.camera, Max(m_fMinDistAwayFromCamWhenInterPolating - 0.35f, 0.05f));
 	Front.Normalise();
 	GetVectorsReadyForRW();
+}
+
+static void
+ChooseSyphonSide(CCam *cam, float AimingAngle)
+{
+	if(cam->ResetStatics){
+		if(AimingAngle > 0.0f)
+			cam->m_fPlayerInFrontSyphonAngleOffSet = -cam->m_fPlayerInFrontSyphonAngleOffSet;
+		cam->ResetStatics = false;
+	}
 }
 
 void
@@ -841,11 +916,7 @@ CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, fl
 	while(AimingAngle >= PI) AimingAngle -= 2*PI;
 	while(AimingAngle < -PI) AimingAngle += 2*PI;
 
-	if(ResetStatics){
-		if(AimingAngle > 0.0f)
-			m_fPlayerInFrontSyphonAngleOffSet = -m_fPlayerInFrontSyphonAngleOffSet;
-		ResetStatics = false;
-	}
+	ChooseSyphonSide(this, AimingAngle);
 
 	if(TheCamera.PlayerWeaponMode.Mode == MODE_SYPHON)
 		Beta = AimingAngle + m_fPlayerInFrontSyphonAngleOffSet;

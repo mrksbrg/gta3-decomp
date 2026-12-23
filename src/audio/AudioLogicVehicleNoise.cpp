@@ -54,45 +54,69 @@ enum
 	BOAT_MOVING_OVER_WATER_VOLUME = 30,
 };
 
+static bool
+IsRainOnVehicleAudible(cVehicleParams& params)
+{
+	return params.m_fDistance < SQR(RAIN_ON_VEHICLE_MAX_DIST) && CWeather::Rain > 0.01f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain());
+}
+
 void
 cAudioManager::ProcessRainOnVehicle(cVehicleParams& params)
 {
-	if (params.m_fDistance < SQR(RAIN_ON_VEHICLE_MAX_DIST) && CWeather::Rain > 0.01f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain())) {
-		CVehicle *veh = params.m_pVehicle;
-		veh->m_bRainAudioCounter++;
-		if (!(veh->m_bRainAudioCounter >= 2))
-			return;
+	if (!IsRainOnVehicleAudible(params))
+		return;
 
-		veh->m_bRainAudioCounter = 0;
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		uint8 Vol = RAIN_ON_VEHICLE_VOLUME * CWeather::Rain;
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, RAIN_ON_VEHICLE_MAX_DIST, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nCounter = veh->m_bRainSamplesCounter++;
-			if (veh->m_bRainSamplesCounter > 4)
-				veh->m_bRainSamplesCounter = 68;
-			m_sQueueSample.m_nSampleIndex = (m_anRandomTable[1] & 3) + SFX_CAR_RAIN_1;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 9;
-			m_sQueueSample.m_nFrequency = m_anRandomTable[1] % 4000 + 28000;
-			m_sQueueSample.m_nLoopCount = 1;
-			SET_EMITTING_VOLUME(Vol);
-			RESET_LOOP_OFFSETS
-			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-			m_sQueueSample.m_MaxDistance = RAIN_ON_VEHICLE_MAX_DIST;
-			m_sQueueSample.m_bStatic = TRUE;
-			m_sQueueSample.m_bReverb = FALSE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
-	}
+	CVehicle *veh = params.m_pVehicle;
+	veh->m_bRainAudioCounter++;
+	if (!(veh->m_bRainAudioCounter >= 2))
+		return;
+
+	veh->m_bRainAudioCounter = 0;
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	uint8 Vol = RAIN_ON_VEHICLE_VOLUME * CWeather::Rain;
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, RAIN_ON_VEHICLE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = veh->m_bRainSamplesCounter++;
+	if (veh->m_bRainSamplesCounter > 4)
+		veh->m_bRainSamplesCounter = 68;
+	m_sQueueSample.m_nSampleIndex = (m_anRandomTable[1] & 3) + SFX_CAR_RAIN_1;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 9;
+	m_sQueueSample.m_nFrequency = m_anRandomTable[1] % 4000 + 28000;
+	m_sQueueSample.m_nLoopCount = 1;
+	SET_EMITTING_VOLUME(Vol);
+	RESET_LOOP_OFFSETS
+	m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	m_sQueueSample.m_MaxDistance = RAIN_ON_VEHICLE_MAX_DIST;
+	m_sQueueSample.m_bStatic = TRUE;
+	m_sQueueSample.m_bReverb = FALSE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 }
 
 static bool
 IsReversing(CVehicle *veh)
 {
 	return veh->bEngineOn && (veh->m_fGasPedal < 0.0f || veh->m_nCurrentGear == 0);
+}
+
+static float
+FindReverseModificator(cVehicleParams& params, CAutomobile *automobile)
+{
+	float modificator;
+
+	if (automobile->m_nWheelsOnGround > 0)
+		modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
+	else {
+		if (automobile->m_nDriveWheelsOnGround > 0)
+			automobile->m_fGasPedalAudio *= 0.4f;
+		modificator = automobile->m_fGasPedalAudio;
+	}
+
+	return modificator;
 }
 
 bool8
@@ -110,13 +134,7 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 	if (IsReversing(veh)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		automobile = (CAutomobile *)params.m_pVehicle;
-		if (automobile->m_nWheelsOnGround > 0)
-			modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
-		else {
-			if (automobile->m_nDriveWheelsOnGround > 0)
-				automobile->m_fGasPedalAudio *= 0.4f;
-			modificator = automobile->m_fGasPedalAudio;
-		}
+		modificator = FindReverseModificator(params, automobile);
 		modificator = ABS(modificator);
 		Vol = (REVERSE_GEAR_VOLUME * modificator);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, REVERSE_GEAR_MAX_DIST, m_sQueueSample.m_fDistance);
@@ -147,55 +165,68 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 	return TRUE;
 }
 
+static uint8
+FindModelCarEngineVolume(cVehicleParams &params, float velocityChange)
+{
+	float allowedVelocity;
+	uint8 Vol;
+	allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
+	if (velocityChange < allowedVelocity)
+		Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
+	else
+		Vol = MODEL_CAR_ENGINE_VOLUME;
+	return Vol;
+}
+
 void
 cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	float allowedVelocity;
 	uint8 Vol;
 	float velocityChange;
 
-	if (params.m_fDistance < SQR(MODEL_CAR_ENGINE_MAX_DIST)) {
-		automobile = (CAutomobile *)params.m_pVehicle;
-		if (automobile->bEngineOn) {
-			if (automobile->m_nWheelsOnGround > 0)
-				velocityChange = Abs(params.m_fVelocityChange);
-			else {
-				if (automobile->m_nDriveWheelsOnGround > 0)
-					automobile->m_fGasPedalAudio *= 0.4f;
-				velocityChange = automobile->m_fGasPedalAudio * params.m_pTransmission->fMaxVelocity;
-			}
-			if (velocityChange > 0.001f) {
-				allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
-				if (velocityChange < allowedVelocity)
-					Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
-				else
-					Vol = MODEL_CAR_ENGINE_VOLUME;
-				if (Vol > 0) {
-					CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-					m_sQueueSample.m_nVolume = ComputeVolume(Vol, MODEL_CAR_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-					if (m_sQueueSample.m_nVolume > 0) {
-						m_sQueueSample.m_nCounter = 2;
-						m_sQueueSample.m_nSampleIndex = SFX_REMOTE_CONTROLLED_CAR;
-						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-						m_sQueueSample.m_bIs2D = FALSE;
-						m_sQueueSample.m_nPriority = 1;
-						m_sQueueSample.m_nFrequency = (11025 * velocityChange / params.m_pTransmission->fMaxVelocity + 11025);
-						m_sQueueSample.m_nLoopCount = 0;
-						SET_EMITTING_VOLUME(Vol);
-						SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-						m_sQueueSample.m_fSpeedMultiplier = 3.0f;
-						m_sQueueSample.m_MaxDistance = MODEL_CAR_ENGINE_MAX_DIST;
-						m_sQueueSample.m_bStatic = FALSE;
-						m_sQueueSample.m_nFramesToPlay = 3;
-						m_sQueueSample.m_bReverb = TRUE;
-						SET_SOUND_REFLECTION(FALSE);
-						AddSampleToRequestedQueue();
-					}
-				}
-			}
-		}
+	if (!(params.m_fDistance < SQR(MODEL_CAR_ENGINE_MAX_DIST)))
+		return;
+
+	automobile = (CAutomobile *)params.m_pVehicle;
+	if (!automobile->bEngineOn)
+		return;
+
+	if (automobile->m_nWheelsOnGround > 0)
+		velocityChange = Abs(params.m_fVelocityChange);
+	else {
+		if (automobile->m_nDriveWheelsOnGround > 0)
+			automobile->m_fGasPedalAudio *= 0.4f;
+		velocityChange = automobile->m_fGasPedalAudio * params.m_pTransmission->fMaxVelocity;
 	}
+	if (!(velocityChange > 0.001f))
+		return;
+
+	Vol = FindModelCarEngineVolume(params, velocityChange);
+	if (!(Vol > 0))
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, MODEL_CAR_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = 2;
+	m_sQueueSample.m_nSampleIndex = SFX_REMOTE_CONTROLLED_CAR;
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 1;
+	m_sQueueSample.m_nFrequency = (11025 * velocityChange / params.m_pTransmission->fMaxVelocity + 11025);
+	m_sQueueSample.m_nLoopCount = 0;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+	m_sQueueSample.m_MaxDistance = MODEL_CAR_ENGINE_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_nFramesToPlay = 3;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 }
 
 bool8
@@ -292,14 +323,81 @@ cAudioManager::ProcessWetRoadNoise(cVehicleParams& params)
 	return TRUE;
 }
 
+static bool
+IsWheelSilent(CAutomobile *automobile, uint8 i)
+{
+	return automobile->m_aWheelState[i] == WHEEL_STATE_NORMAL || automobile->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING;
+}
+
+static void
+SetSkidSampleForSurface(cAudioManager *audio, uint8 surface, float skidVal, uint8 &Vol)
+{
+	switch (surface) {
+	case SURFACE_GRASS:
+	case SURFACE_HEDGE:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_RAIN;
+		Vol >>= 2;
+		audio->m_sQueueSample.m_nFrequency = 13000 * skidVal + 35000;
+		audio->m_sQueueSample.m_nVolume >>= 2;
+		break;
+	case SURFACE_GRAVEL:
+	case SURFACE_MUD_DRY:
+	case SURFACE_SAND:
+	case SURFACE_WATER:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
+		audio->m_sQueueSample.m_nFrequency = 6000 * skidVal + 10000;
+		break;
+
+	default:
+		audio->m_sQueueSample.m_nSampleIndex = SFX_SKID;
+		audio->m_sQueueSample.m_nFrequency = 5000 * skidVal + 11000;
+		break;
+	}
+}
+
+static float
+FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
+{
+	switch (transmission->nDriveType) {
+	case '4':
+		return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+	case 'F':
+		if (wheel == CARWHEEL_FRONT_LEFT || wheel == CARWHEEL_FRONT_RIGHT)
+			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+	case 'R':
+		if (wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT)
+			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
+	default:
+		return 0.0f;
+	}
+}
+
+static float
+FindSkidValue(cAudioManager *audio, cVehicleParams &params, CAutomobile *automobile)
+{
+	cTransmission *transmission;
+	float newSkidVal = 0.0f;
+	float skidVal = 0.0f;
+
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (IsWheelSilent(automobile, i))
+			continue;
+		transmission = params.m_pTransmission;
+		newSkidVal = FindWheelSkidValue(audio, i, automobile, transmission, params.m_fVelocityChange);
+		skidVal = Max(skidVal, newSkidVal);
+	}
+
+	return skidVal;
+}
+
 bool8
 cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	cTransmission *transmission;
 	uint8 Vol;
-	float newSkidVal = 0.0f;
-	float skidVal = 0.0f;
+	float skidVal;
 
 	if (!(params.m_fDistance < SQR(VEHICLE_SKIDDING_MAX_DIST)))
 		return FALSE;
@@ -309,78 +407,55 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 		return TRUE;
 
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-		if (automobile->m_aWheelState[i] == WHEEL_STATE_NORMAL || automobile->Damage.GetWheelStatus(i) == WHEEL_STATUS_MISSING)
-			continue;
-		transmission = params.m_pTransmission;
-		switch (transmission->nDriveType) {
-		case '4':
-			newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			break;
-		case 'F':
-			if (i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
-				newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			else
-				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			break;
-		case 'R':
-			if (i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
-				newSkidVal = GetVehicleDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			else
-				newSkidVal = GetVehicleNonDriveWheelSkidValue(i, automobile, transmission, params.m_fVelocityChange);
-			break;
-		default:
-			break;
-		}
-		skidVal = Max(skidVal, newSkidVal);
-	}
+	skidVal = FindSkidValue(this, params, automobile);
 
 	if (!(skidVal > 0.0f))
 		return TRUE;
 
 	Vol = VEHICLE_SKIDDING_VOLUME * skidVal;
 	m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_SKIDDING_MAX_DIST, m_sQueueSample.m_fDistance);
-	if (m_sQueueSample.m_nVolume > 0) {
-		m_sQueueSample.m_nCounter = 3;
-		switch (params.m_pVehicle->m_nSurfaceTouched) {
-		case SURFACE_GRASS:
-		case SURFACE_HEDGE:
-			m_sQueueSample.m_nSampleIndex = SFX_RAIN;
-			Vol >>= 2;
-			m_sQueueSample.m_nFrequency = 13000 * skidVal + 35000;
-			m_sQueueSample.m_nVolume >>= 2;
-			if (m_sQueueSample.m_nVolume == 0)
-				return TRUE;
-			break;
-		case SURFACE_GRAVEL:
-		case SURFACE_MUD_DRY:
-		case SURFACE_SAND:
-		case SURFACE_WATER:
-			m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
-			m_sQueueSample.m_nFrequency = 6000 * skidVal + 10000;
-			break;
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return TRUE;
 
-		default:
-			m_sQueueSample.m_nSampleIndex = SFX_SKID;
-			m_sQueueSample.m_nFrequency = 5000 * skidVal + 11000;
-			break;
-		}
+	m_sQueueSample.m_nCounter = 3;
+	SetSkidSampleForSurface(this, params.m_pVehicle->m_nSurfaceTouched, skidVal, Vol);
+	if (m_sQueueSample.m_nVolume == 0)
+		return TRUE;
 
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_bIs2D = FALSE;
-		m_sQueueSample.m_nPriority = 8;
-		m_sQueueSample.m_nLoopCount = 0;
-		SET_EMITTING_VOLUME(Vol);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		m_sQueueSample.m_fSpeedMultiplier = 3.0f;
-		m_sQueueSample.m_MaxDistance = VEHICLE_SKIDDING_MAX_DIST;
-		m_sQueueSample.m_bStatic = FALSE;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_bReverb = TRUE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
-	}
+	m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nPriority = 8;
+	m_sQueueSample.m_nLoopCount = 0;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_fSpeedMultiplier = 3.0f;
+	m_sQueueSample.m_MaxDistance = VEHICLE_SKIDDING_MAX_DIST;
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_nFramesToPlay = 3;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
 	return TRUE;
+}
+
+static float
+FindFixedWheelSkidValue(float gasPedalAudio, cTransmission *transmission, float velocityChange)
+{
+	float relativeVelChange = 0.0f;
+	float velChange;
+	float relativeVel;
+
+	relativeVel = gasPedalAudio;
+	if (relativeVel > 0.4f)
+		relativeVel = (gasPedalAudio - 0.4f) * (5.0f / 3.0f);
+
+	velChange = Abs(velocityChange);
+	if (velChange > 0.04f)
+		relativeVelChange = Min(1.0f, velChange / transmission->fMaxVelocity);
+	if (relativeVel > relativeVelChange)
+		relativeVelChange = relativeVel;
+
+	return relativeVelChange;
 }
 
 float
@@ -388,8 +463,6 @@ cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobil
 {
 	float relativeVelChange = 0.0f;
 	float gasPedalAudio = automobile->m_fGasPedalAudio;
-	float velChange;
-	float relativeVel;
 
 	switch (automobile->m_aWheelState[wheel])
 	{
@@ -401,15 +474,7 @@ cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobil
 		relativeVelChange = Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
 		break;
 	case WHEEL_STATE_FIXED:
-		relativeVel = gasPedalAudio;
-		if (relativeVel > 0.4f)
-			relativeVel = (gasPedalAudio - 0.4f) * (5.0f / 3.0f);
-
-		velChange = Abs(velocityChange);
-		if (velChange > 0.04f)
-			relativeVelChange = Min(1.0f, velChange / transmission->fMaxVelocity);
-		if (relativeVel > relativeVelChange)
-			relativeVelChange = relativeVel;
+		relativeVelChange = FindFixedWheelSkidValue(gasPedalAudio, transmission, velocityChange);
 
 		break;
 	default:
@@ -463,11 +528,28 @@ cAudioManager::ProcessVehicleReverseWarning(cVehicleParams& params)
 	return FALSE;
 }
 
+static bool
+HasDoorHitItsLimit(int8 doorState)
+{
+	return doorState == DOORST_OPEN || doorState == DOORST_CLOSED;
+}
+
+static float
+FindDoorHitVelocity(CAutomobile *automobile, uint8 door)
+{
+	if (!(automobile->Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING))
+		return 0.0f;
+
+	if (!(HasDoorHitItsLimit(automobile->Doors[door].m_nDoorState)))
+		return 0.0f;
+
+	return Min(0.3f, Abs(automobile->Doors[door].m_fAngVel));
+}
+
 bool8
 cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	int8 doorState;
 	uint8 Vol;
 	float velocity;
 
@@ -477,35 +559,30 @@ cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 	automobile = (CAutomobile *)params.m_pVehicle;
 	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 	for (uint8 i = 0; i < ARRAY_SIZE(automobile->Doors); i++) {
-		if (!(automobile->Damage.GetDoorStatus(i) == DOOR_STATUS_SWINGING))
+		velocity = FindDoorHitVelocity(automobile, i);
+		if (!(velocity > 0.0035f))
 			continue;
 
-		doorState = automobile->Doors[i].m_nDoorState;
-		if (!(doorState == DOORST_OPEN || doorState == DOORST_CLOSED))
+		Vol = (VEHICLE_DOORS_VOLUME * velocity / 0.3f);
+		m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_DOORS_MAX_DIST, m_sQueueSample.m_fDistance);
+		if (!(m_sQueueSample.m_nVolume > 0))
 			continue;
 
-		velocity = Min(0.3f, Abs(automobile->Doors[i].m_fAngVel));
-		if (velocity > 0.0035f) {
-			Vol = (VEHICLE_DOORS_VOLUME * velocity / 0.3f);
-			m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_DOORS_MAX_DIST, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nCounter = i + 6;
-				m_sQueueSample.m_nSampleIndex = m_anRandomTable[1] % 6 + SFX_COL_CAR_PANEL_1;
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) + RandomDisplacement(1000);
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nPriority = 10;
-				m_sQueueSample.m_nLoopCount = 1;
-				SET_EMITTING_VOLUME(Vol);
-				RESET_LOOP_OFFSETS
-				m_sQueueSample.m_fSpeedMultiplier = 1.0f;
-				m_sQueueSample.m_MaxDistance = VEHICLE_DOORS_MAX_DIST;
-				m_sQueueSample.m_bStatic = TRUE;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(TRUE);
-				AddSampleToRequestedQueue();
-			}
-		}
+		m_sQueueSample.m_nCounter = i + 6;
+		m_sQueueSample.m_nSampleIndex = m_anRandomTable[1] % 6 + SFX_COL_CAR_PANEL_1;
+		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) + RandomDisplacement(1000);
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 10;
+		m_sQueueSample.m_nLoopCount = 1;
+		SET_EMITTING_VOLUME(Vol);
+		RESET_LOOP_OFFSETS
+		m_sQueueSample.m_fSpeedMultiplier = 1.0f;
+		m_sQueueSample.m_MaxDistance = VEHICLE_DOORS_MAX_DIST;
+		m_sQueueSample.m_bStatic = TRUE;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(TRUE);
+		AddSampleToRequestedQueue();
 	}
 	return TRUE;
 }

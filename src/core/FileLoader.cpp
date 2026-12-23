@@ -241,6 +241,42 @@ CFileLoader::LoadCollisionFile(const char *filename)
 	POP_MEMID();
 }
 
+static void
+LoadColSpheres(uint8 *&buf, CColModel &model)
+{
+	if(model.numSpheres > 0){
+		model.spheres = (CColSphere*)RwMalloc(model.numSpheres*sizeof(CColSphere));
+		REGISTER_MEMPTR(&model.spheres);
+		for(int i = 0; i < model.numSpheres; i++){
+			model.spheres[i].Set(*(float*)buf, *(CVector*)(buf+4), buf[16], buf[17]);
+			buf += 20;
+		}
+	}else
+		model.spheres = nil;
+}
+
+static void
+LoadColLines(uint8 *&buf, CColModel &model)
+{
+	if(model.numLines > 0){
+		model.lines = (CColLine*)RwMalloc(model.numLines*sizeof(CColLine));
+		REGISTER_MEMPTR(&model.lines);
+		for(int i = 0; i < model.numLines; i++){
+			model.lines[i].Set(*(CVector*)buf, *(CVector*)(buf+12));
+			buf += 24;
+		}
+	}else
+		model.lines = nil;
+}
+
+static bool
+IsVertexTooFar(uint8 *buf)
+{
+	return Abs(*(float*)buf) >= 256.0f ||
+	       Abs(*(float*)(buf+4)) >= 256.0f ||
+	       Abs(*(float*)(buf+8)) >= 256.0f;
+}
+
 void
 CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 {
@@ -258,27 +294,11 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 	model.boundingBox.max.z = *(float*)(buf+36);
 	model.numSpheres = *(int16*)(buf+40);
 	buf += 44;
-	if(model.numSpheres > 0){
-		model.spheres = (CColSphere*)RwMalloc(model.numSpheres*sizeof(CColSphere));
-		REGISTER_MEMPTR(&model.spheres);
-		for(i = 0; i < model.numSpheres; i++){
-			model.spheres[i].Set(*(float*)buf, *(CVector*)(buf+4), buf[16], buf[17]);
-			buf += 20;
-		}
-	}else
-		model.spheres = nil;
+	LoadColSpheres(buf, model);
 
 	model.numLines = *(int16*)buf;
 	buf += 4;
-	if(model.numLines > 0){
-		model.lines = (CColLine*)RwMalloc(model.numLines*sizeof(CColLine));
-		REGISTER_MEMPTR(&model.lines);
-		for(i = 0; i < model.numLines; i++){
-			model.lines[i].Set(*(CVector*)buf, *(CVector*)(buf+12));
-			buf += 24;
-		}
-	}else
-		model.lines = nil;
+	LoadColLines(buf, model);
 
 	model.numBoxes = *(int16*)buf;
 	buf += 4;
@@ -299,9 +319,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 		REGISTER_MEMPTR(&model.vertices);
 		for(i = 0; i < numVertices; i++){
 			model.vertices[i].Set(*(float*)buf, *(float*)(buf+4), *(float*)(buf+8));
-			if(Abs(*(float*)buf) >= 256.0f ||
-			   Abs(*(float*)(buf+4)) >= 256.0f ||
-			   Abs(*(float*)(buf+8)) >= 256.0f)
+			if(IsVertexTooFar(buf))
 				printf("%s:Collision volume too big\n", modelname);
 			buf += 12;
 		}
@@ -321,12 +339,18 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 		model.triangles = nil;
 }
 
+static bool
+IsLODSuffix(char *s)
+{
+	return s[0] == '_' && (s[1] == 'l' || s[1] == 'L');
+}
+
 static void
 GetNameAndLOD(char *nodename, char *name, int *n)
 {
 	char *underscore = nil;
 	for(char *s = nodename; *s != '\0'; s++){
-		if(s[0] == '_' && (s[1] == 'l' || s[1] == 'L'))
+		if(IsLODSuffix(s))
 			underscore = s;
 	}
 	if(underscore){
@@ -967,6 +991,45 @@ CFileLoader::AddTexDictionaries(RwTexDictionary *dst, RwTexDictionary *src)
 #define isLine3(l, a, b, c) ((l[0] == a) && (l[1] == b) && (l[2] == c))
 #define isLine4(l, a, b, c, d) ((l[0] == a) && (l[1] == b) && (l[2] == c) && (l[3] == d))
 
+static bool
+IsLineSkipped(const char *line)
+{
+	return *line == '\0' || *line == '#';
+}
+
+static void
+SetupBigBuildings()
+{
+	int id;
+
+	for(id = 0; id < MODELINFOSIZE; id++){
+		CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(id);
+		if(mi && mi->IsSimple())
+			mi->SetupBigBuilding();
+	}
+}
+
+static void
+FindPathType(const char *pathTypeStr, int &pathType)
+{
+	if(strcmp(pathTypeStr, "ped") == 0)
+		pathType = 1;
+	else if(strcmp(pathTypeStr, "car") == 0)
+		pathType = 0;
+}
+
+static void
+LoadPathNode(const char *line, int id, int pathType, int &pathIndex)
+{
+	if(pathType == 1)
+		CFileLoader::LoadPedPathNode(line, id, pathIndex);
+	else if(pathType == 0)
+		CFileLoader::LoadCarPathNode(line, id, pathIndex);
+	pathIndex++;
+	if(pathIndex == 12)
+		pathIndex = -1;
+}
+
 void
 CFileLoader::LoadObjectTypes(const char *filename)
 {
@@ -996,7 +1059,7 @@ CFileLoader::LoadObjectTypes(const char *filename)
 
 	fd = CFileMgr::OpenFile(filename, "rb");
 	for(line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)){
-		if(*line == '\0' || *line == '#')
+		if(IsLineSkipped(line))
 			continue;
 
 		if(section == NONE){
@@ -1034,19 +1097,10 @@ CFileLoader::LoadObjectTypes(const char *filename)
 		case PATH:
 			if(pathIndex == -1){
 				id = LoadPathHeader(line, pathTypeStr);
-				if(strcmp(pathTypeStr, "ped") == 0)
-					pathType = 1;
-				else if(strcmp(pathTypeStr, "car") == 0)
-					pathType = 0;
+				FindPathType(pathTypeStr, pathType);
 				pathIndex = 0;
 			}else{
-				if(pathType == 1)
-					LoadPedPathNode(line, id, pathIndex);
-				else if(pathType == 0)
-					LoadCarPathNode(line, id, pathIndex);
-				pathIndex++;
-				if(pathIndex == 12)
-					pathIndex = -1;
+				LoadPathNode(line, id, pathType, pathIndex);
 			}
 			break;
 		case TWODFX:
@@ -1056,11 +1110,7 @@ CFileLoader::LoadObjectTypes(const char *filename)
 	}
 	CFileMgr::CloseFile(fd);
 
-	for(id = 0; id < MODELINFOSIZE; id++){
-		CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(id);
-		if(mi && mi->IsSimple())
-			mi->SetupBigBuilding();
-	}
+	SetupBigBuildings();
 }
 
 void
@@ -1090,6 +1140,14 @@ SetModelInfoFlags(CSimpleModelInfo *mi, uint32 flags)
 #endif
 }
 
+static int
+FindFirstDamagedOfTwo(const float *dist)
+{
+	return dist[0] < dist[1] ?	// Are distances increasing?
+		0 :	// Yes, no damage model
+		1;	// No, 1 is damaged
+}
+
 void
 CFileLoader::LoadObject(const char *line)
 {
@@ -1112,9 +1170,7 @@ CFileLoader::LoadObject(const char *line)
 	case 2:
 		sscanf(line, "%d %s %s %d %f %f %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags);
-		damaged = dist[0] < dist[1] ?	// Are distances increasing?
-			0 :	// Yes, no damage model
-			1;	// No, 1 is damaged
+		damaged = FindFirstDamagedOfTwo(dist);
 		break;
 	case 3:
 		sscanf(line, "%d %s %s %d %f %f %f %d",
@@ -1209,9 +1265,7 @@ CFileLoader::LoadTimeObject(const char *line)
 	case 2:
 		sscanf(line, "%d %s %s %d %f %f %d %d %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags, &timeOn, &timeOff);
-		damaged = dist[0] < dist[1] ?	// Are distances increasing?
-			0 :	// Yes, no damage model
-			1;	// No, 1 is damaged
+		damaged = FindFirstDamagedOfTwo(dist);
 		break;
 	case 3:
 		sscanf(line, "%d %s %s %d %f %f %f %d %d %d",
@@ -1251,56 +1305,18 @@ CFileLoader::LoadClumpObject(const char *line)
 	}
 }
 
-void
-CFileLoader::LoadVehicleObject(const char *line)
+static void
+ReplaceUnderscores(char *name)
 {
-	int id;
-	char model[24], txd[24];
-	char type[8], handlingId[16], gamename[32], vehclass[12];
-	uint32 frequency, comprules;
-	int32 level, misc;
-	float wheelScale;
-	CVehicleModelInfo *mi;
 	char *p;
 
-	sscanf(line, "%d %s %s %s %s %s %s %d %d %x %d %f",
-		&id, model, txd,
-		type, handlingId, gamename, vehclass,
-		&frequency, &level, &comprules, &misc, &wheelScale);
-
-	mi = CModelInfo::AddVehicleModel(id);
-	mi->SetModelName(model);
-	mi->SetTexDictionary(txd);
-	for(p = gamename; *p; p++)
+	for(p = name; *p; p++)
 		if(*p == '_') *p = ' ';
-	strcpy(mi->m_gameName, gamename);
-	mi->m_level = level;
-	mi->m_compRules = comprules;
+}
 
-	if(strcmp(type, "car") == 0){
-		mi->m_wheelId = misc;
-		mi->m_wheelScale = wheelScale;
-		mi->m_vehicleType = VEHICLE_TYPE_CAR;
-	}else if(strcmp(type, "boat") == 0){
-		mi->m_vehicleType = VEHICLE_TYPE_BOAT;
-	}else if(strcmp(type, "train") == 0){
-		mi->m_vehicleType = VEHICLE_TYPE_TRAIN;
-	}else if(strcmp(type, "heli") == 0){
-		mi->m_vehicleType = VEHICLE_TYPE_HELI;
-	}else if(strcmp(type, "plane") == 0){
-		mi->m_planeLodId = misc;
-		mi->m_wheelScale = 1.0f;
-		mi->m_vehicleType = VEHICLE_TYPE_PLANE;
-	}else if(strcmp(type, "bike") == 0){
-		mi->m_bikeSteerAngle = misc;
-		mi->m_wheelScale = wheelScale;
-		mi->m_vehicleType = VEHICLE_TYPE_BIKE;
-	}else
-		assert(0);
-
-	mi->m_handlingId = mod_HandlingManager.GetHandlingId(handlingId);
-
-	// Well this is kinda dumb....
+static void
+SetVehicleClass(uint32 frequency, int id, CVehicleModelInfo *mi, const char *vehclass)
+{
 	if(strcmp(vehclass, "poorfamily") == 0){
 		mi->m_vehicleClass = CCarCtrl::POOR;
 		while(frequency-- > 0)
@@ -1330,6 +1346,57 @@ CFileLoader::LoadVehicleObject(const char *line)
 		while(frequency-- > 0)
 			CCarCtrl::AddToCarArray(id, CCarCtrl::TAXI);
 	}
+}
+
+void
+CFileLoader::LoadVehicleObject(const char *line)
+{
+	int id;
+	char model[24], txd[24];
+	char type[8], handlingId[16], gamename[32], vehclass[12];
+	uint32 frequency, comprules;
+	int32 level, misc;
+	float wheelScale;
+	CVehicleModelInfo *mi;
+
+	sscanf(line, "%d %s %s %s %s %s %s %d %d %x %d %f",
+		&id, model, txd,
+		type, handlingId, gamename, vehclass,
+		&frequency, &level, &comprules, &misc, &wheelScale);
+
+	mi = CModelInfo::AddVehicleModel(id);
+	mi->SetModelName(model);
+	mi->SetTexDictionary(txd);
+	ReplaceUnderscores(gamename);
+	strcpy(mi->m_gameName, gamename);
+	mi->m_level = level;
+	mi->m_compRules = comprules;
+
+	if(strcmp(type, "car") == 0){
+		mi->m_wheelId = misc;
+		mi->m_wheelScale = wheelScale;
+		mi->m_vehicleType = VEHICLE_TYPE_CAR;
+	}else if(strcmp(type, "boat") == 0){
+		mi->m_vehicleType = VEHICLE_TYPE_BOAT;
+	}else if(strcmp(type, "train") == 0){
+		mi->m_vehicleType = VEHICLE_TYPE_TRAIN;
+	}else if(strcmp(type, "heli") == 0){
+		mi->m_vehicleType = VEHICLE_TYPE_HELI;
+	}else if(strcmp(type, "plane") == 0){
+		mi->m_planeLodId = misc;
+		mi->m_wheelScale = 1.0f;
+		mi->m_vehicleType = VEHICLE_TYPE_PLANE;
+	}else if(strcmp(type, "bike") == 0){
+		mi->m_bikeSteerAngle = misc;
+		mi->m_wheelScale = wheelScale;
+		mi->m_vehicleType = VEHICLE_TYPE_BIKE;
+	}else
+		assert(0);
+
+	mi->m_handlingId = mod_HandlingManager.GetHandlingId(handlingId);
+
+	// Well this is kinda dumb....
+	SetVehicleClass(frequency, id, mi, vehclass);
 }
 
 void
@@ -1394,6 +1461,16 @@ CFileLoader::LoadCarPathNode(const char *line, int id, int node)
 }
 
 
+static void
+ReadQuotedName(const char *&line, char *name)
+{
+	while(*line++ != '"');
+	char *p = name;
+	while(*line != '"') *p++ = *line++;
+	*p = '\0';
+	line++;
+}
+
 void
 CFileLoader::Load2dEffect(const char *line)
 {
@@ -1403,7 +1480,6 @@ CFileLoader::Load2dEffect(const char *line)
 	int shadowIntens, lightType, roadReflection, flare, flags, probability;
 	CBaseModelInfo *mi;
 	C2dEffect *effect;
-	char *p;
 
 	sscanf(line, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &r, &g, &b, &a, &type);
 
@@ -1419,17 +1495,9 @@ CFileLoader::Load2dEffect(const char *line)
 
 	switch(effect->type){
 	case EFFECT_LIGHT:
-		while(*line++ != '"');
-		p = corona;
-		while(*line != '"') *p++ = *line++;
-		*p = '\0';
-		line++;
+		ReadQuotedName(line, corona);
 
-		while(*line++ != '"');
-		p = shadow;
-		while(*line != '"') *p++ = *line++;
-		*p = '\0';
-		line++;
+		ReadQuotedName(line, shadow);
 
 		sscanf(line, "%f %f %f %f %d %d %d %d %d",
 			&effect->light.dist,
@@ -1502,7 +1570,7 @@ CFileLoader::LoadScene(const char *filename)
 
 	fd = CFileMgr::OpenFile(filename, "rb");
 	for(line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)){
-		if(*line == '\0' || *line == '#')
+		if(IsLineSkipped(line))
 			continue;
 
 		if(section == NONE){
@@ -1548,6 +1616,17 @@ CFileLoader::LoadScene(const char *filename)
 	debug("Finished loading IPL\n");
 }
 
+static void
+SetBuildingFlags(CEntity *entity, CSimpleModelInfo *mi)
+{
+	if(mi->IsSimple()){
+		if(mi->m_isBigBuilding)
+			entity->SetupBigBuilding();
+		if(mi->m_isSubway)
+			entity->bIsSubway = true;
+	}
+}
+
 void
 CFileLoader::LoadObjectInstance(const char *line)
 {
@@ -1584,12 +1663,7 @@ CFileLoader::LoadObjectInstance(const char *line)
 		entity->SetModelIndexNoCreate(id);
 		entity->GetMatrix() = CMatrix(xform);
 		entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
-		if(mi->IsSimple()){
-			if(mi->m_isBigBuilding)
-				entity->SetupBigBuilding();
-			if(mi->m_isSubway)
-				entity->bIsSubway = true;
-		}
+		SetBuildingFlags(entity, mi);
 		if(mi->GetLargestLodDistance() < 2.0f)
 			entity->bIsVisible = false;
 		CWorld::Add(entity);
@@ -1645,6 +1719,23 @@ CFileLoader::LoadPickup(const char *line)
 	sscanf(line, "%d %f %f %f", &id, &x, &y, &z);
 }
 
+static void
+LoadMapZone(char *line, char *name)
+{
+	int level;
+	float minx;
+	float miny;
+	float minz;
+	int type;
+	float maxx, maxy, maxz;
+	if(sscanf(line, "%s %d %f %f %f %f %f %f %d",
+	          name, &type,
+	          &minx, &miny, &minz,
+	          &maxx, &maxy, &maxz,
+	          &level) == 9)
+		CTheZones::CreateMapZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
+}
+
 void
 CFileLoader::LoadMapZones(const char *filename)
 {
@@ -1665,7 +1756,7 @@ CFileLoader::LoadMapZones(const char *filename)
 
 	fd = CFileMgr::OpenFile(filename, "rb");
 	for(line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)){
-		if(*line == '\0' || *line == '#')
+		if(IsLineSkipped(line))
 			continue;
 
 		if(section == NONE){
@@ -1675,15 +1766,7 @@ CFileLoader::LoadMapZones(const char *filename)
 		}else switch(section){
 		case ZONE: {
 			char name[24];
-			int type, level;
-			float minx, miny, minz;
-			float maxx, maxy, maxz;
-			if(sscanf(line, "%s %d %f %f %f %f %f %f %d",
-			          name, &type,
-			          &minx, &miny, &minz,
-			          &maxx, &maxy, &maxz,
-			          &level) == 9)
-				CTheZones::CreateMapZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
+			LoadMapZone(line, name);
 			}
 			break;
 		}
@@ -1708,7 +1791,7 @@ CFileLoader::ReloadPaths(const char *filename)
 
 	int fd = CFileMgr::OpenFile(filename, "r");
 	for (line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)) {
-		if (*line == '\0' || *line == '#')
+		if (IsLineSkipped(line))
 			continue;
 
 		if (section == NONE) {
@@ -1723,10 +1806,7 @@ CFileLoader::ReloadPaths(const char *filename)
 				case PATH:
 					if (pathIndex == -1) {
 						id = LoadPathHeader(line, pathTypeStr);
-						if (strcmp(pathTypeStr, "ped") == 0)
-							pathType = 1;
-						else if (strcmp(pathTypeStr, "car") == 0)
-							pathType = 0;
+						FindPathType(pathTypeStr, pathType);
 						pathIndex = 0;
 					} else {
 						if (pathType == 1)
@@ -1764,7 +1844,7 @@ CFileLoader::ReloadObjectTypes(const char *filename)
 	int fd = CFileMgr::OpenFile(filename, "r");
 	CFileMgr::ChangeDir("\\");
 	for (line = CFileLoader::LoadLine(fd); line; line = CFileLoader::LoadLine(fd)) {
-		if (*line == '\0' || *line == '#')
+		if (IsLineSkipped(line))
 			continue;
 
 		if (section == NONE) {
