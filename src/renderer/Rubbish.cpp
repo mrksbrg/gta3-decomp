@@ -216,6 +216,20 @@ static float aAnimations[3][34] = {
 };
 
 void
+CRubbish::PlaceSheetOnGround(COneSheet *sheet)
+{
+	// Found ground, so add to statics list
+	sheet->m_angle = (CGeneral::GetRandomNumber()&0xFF)/256.0f * 6.28f;
+	sheet->m_state = 1;
+	if(CCullZones::FindAttributesForCoors(sheet->m_basePos, nil) & ATTRZONE_NORAIN)
+		sheet->m_isVisible = false;
+	else
+		sheet->m_isVisible = true;
+	sheet->RemoveFromList();
+	sheet->AddToList(&StartStaticsList);
+}
+
+void
 CRubbish::Update(void)
 {
 	bool foundGround;
@@ -242,15 +256,7 @@ CRubbish::Update(void)
 		sheet->m_basePos.y = TheCamera.GetPosition().y + spawnDist*Cos(spawnAngle);
 		sheet->m_basePos.z = CWorld::FindGroundZFor3DCoord(sheet->m_basePos.x, sheet->m_basePos.y, TheCamera.GetPosition().z, &foundGround) + 0.1f;
 		if(foundGround){
-			// Found ground, so add to statics list
-			sheet->m_angle = (CGeneral::GetRandomNumber()&0xFF)/256.0f * 6.28f;
-			sheet->m_state = 1;
-			if(CCullZones::FindAttributesForCoors(sheet->m_basePos, nil) & ATTRZONE_NORAIN)
-				sheet->m_isVisible = false;
-			else
-				sheet->m_isVisible = true;
-			sheet->RemoveFromList();
-			sheet->AddToList(&StartStaticsList);
+			PlaceSheetOnGround(sheet);
 		}
 	}
 
