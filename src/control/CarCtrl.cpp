@@ -1173,6 +1173,96 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 	}
 }
 
+static float
+FindProximityOfCorner(float testedOffsetX, float testedOffsetY, float projectionX, float projectionY, CVector* pForwardA, float widthB, float fullWidthB, float lenB, float backLenB, float fullLenB, float proximity)
+{
+	/* Testing width collision */
+	float baseWidthProximity = 0.0f;
+	float fullWidthProximity = 1.0f;
+	float widthDistance = testedOffsetX * pForwardA->y - testedOffsetY * pForwardA->x;
+	float widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
+	if (widthDistance > widthB){
+		if (widthProjection < 0.0f){
+			float proximityWidth = -(widthDistance - widthB) / widthProjection;
+			if (proximityWidth < 1.0f){
+				baseWidthProximity = proximityWidth;
+				fullWidthProximity = Min(1.0f, proximityWidth - fullWidthB / widthProjection);
+			}else{
+				baseWidthProximity = 1.0f;
+			}
+		}else{
+			baseWidthProximity = 1.0f;
+			fullWidthProximity = 1.0f;
+		}
+	}else if (widthDistance < -widthB){
+		if (widthProjection > 0.0f) {
+			float proximityWidth = -(widthDistance + widthB) / widthProjection;
+			if (proximityWidth < 1.0f) {
+				baseWidthProximity = proximityWidth;
+				fullWidthProximity = Min(1.0f, proximityWidth + fullWidthB / widthProjection);
+			}
+			else {
+				baseWidthProximity = 1.0f;
+			}
+		}
+		else {
+			baseWidthProximity = 1.0f;
+			fullWidthProximity = 1.0f;
+		}
+	}else if (widthProjection > 0.0f){
+		fullWidthProximity = (widthB - widthDistance) / widthProjection;
+	}else if (widthProjection < 0.0f){
+		fullWidthProximity = -(widthB + widthDistance) / widthProjection;
+	}
+	/* Testing length collision */
+	float baseLengthProximity = 0.0f;
+	float fullLengthProximity = 1.0f;
+	float lenDistance = testedOffsetX * pForwardA->x + testedOffsetY * pForwardA->y;
+	float lenProjection = projectionX * pForwardA->x + projectionY * pForwardA->y;
+	if (lenDistance > lenB) {
+		if (lenProjection < 0.0f) {
+			float proximityLength = -(lenDistance - lenB) / lenProjection;
+			if (proximityLength < 1.0f) {
+				baseLengthProximity = proximityLength;
+				fullLengthProximity = Min(1.0f, proximityLength - fullLenB / lenProjection);
+			}
+			else {
+				baseLengthProximity = 1.0f;
+			}
+		}
+		else {
+			baseLengthProximity = 1.0f;
+			fullLengthProximity = 1.0f;
+		}
+	}
+	else if (lenDistance < -backLenB) {
+		if (lenProjection > 0.0f) {
+			float proximityLength = -(lenDistance + backLenB) / lenProjection;
+			if (proximityLength < 1.0f) {
+				baseLengthProximity = proximityLength;
+				fullLengthProximity = Min(1.0f, proximityLength + fullLenB / lenProjection);
+			}
+			else {
+				baseLengthProximity = 1.0f;
+			}
+		}
+		else {
+			baseLengthProximity = 1.0f;
+			fullLengthProximity = 1.0f;
+		}
+	}
+	else if (lenProjection > 0.0f) {
+		fullLengthProximity = (lenB - lenDistance) / lenProjection;
+	}
+	else if (lenProjection < 0.0f) {
+		fullLengthProximity = -(backLenB + lenDistance) / lenProjection;
+	}
+	float baseProximity = Max(baseWidthProximity, baseLengthProximity);
+	if (baseProximity < fullWidthProximity && baseProximity < fullLengthProximity)
+		proximity = Min(proximity, baseProximity);
+	return proximity;
+}
+
 float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVehicleB, float projectionX, float projectionY, CVector* pForwardA, CVector* pForwardB, uint8 id)
 {
 	CVector2D vecBToA = pVehicleA->GetPosition() - pVehicleB->GetPosition();
@@ -1208,90 +1298,7 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* 
 		default:
 			break;
 		}
-		/* Testing width collision */
-		float baseWidthProximity = 0.0f;
-		float fullWidthProximity = 1.0f;
-		float widthDistance = testedOffsetX * pForwardA->y - testedOffsetY * pForwardA->x;
-		float widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
-		if (widthDistance > widthB){
-			if (widthProjection < 0.0f){
-				float proximityWidth = -(widthDistance - widthB) / widthProjection;
-				if (proximityWidth < 1.0f){
-					baseWidthProximity = proximityWidth;
-					fullWidthProximity = Min(1.0f, proximityWidth - fullWidthB / widthProjection);
-				}else{
-					baseWidthProximity = 1.0f;
-				}
-			}else{
-				baseWidthProximity = 1.0f;
-				fullWidthProximity = 1.0f;
-			}
-		}else if (widthDistance < -widthB){
-			if (widthProjection > 0.0f) {
-				float proximityWidth = -(widthDistance + widthB) / widthProjection;
-				if (proximityWidth < 1.0f) {
-					baseWidthProximity = proximityWidth;
-					fullWidthProximity = Min(1.0f, proximityWidth + fullWidthB / widthProjection);
-				}
-				else {
-					baseWidthProximity = 1.0f;
-				}
-			}
-			else {
-				baseWidthProximity = 1.0f;
-				fullWidthProximity = 1.0f;
-			}
-		}else if (widthProjection > 0.0f){
-			fullWidthProximity = (widthB - widthDistance) / widthProjection;
-		}else if (widthProjection < 0.0f){
-			fullWidthProximity = -(widthB + widthDistance) / widthProjection;
-		}
-		/* Testing length collision */
-		float baseLengthProximity = 0.0f;
-		float fullLengthProximity = 1.0f;
-		float lenDistance = testedOffsetX * pForwardA->x + testedOffsetY * pForwardA->y;
-		float lenProjection = projectionX * pForwardA->x + projectionY * pForwardA->y;
-		if (lenDistance > lenB) {
-			if (lenProjection < 0.0f) {
-				float proximityLength = -(lenDistance - lenB) / lenProjection;
-				if (proximityLength < 1.0f) {
-					baseLengthProximity = proximityLength;
-					fullLengthProximity = Min(1.0f, proximityLength - fullLenB / lenProjection);
-				}
-				else {
-					baseLengthProximity = 1.0f;
-				}
-			}
-			else {
-				baseLengthProximity = 1.0f;
-				fullLengthProximity = 1.0f;
-			}
-		}
-		else if (lenDistance < -backLenB) {
-			if (lenProjection > 0.0f) {
-				float proximityLength = -(lenDistance + backLenB) / lenProjection;
-				if (proximityLength < 1.0f) {
-					baseLengthProximity = proximityLength;
-					fullLengthProximity = Min(1.0f, proximityLength + fullLenB / lenProjection);
-				}
-				else {
-					baseLengthProximity = 1.0f;
-				}
-			}
-			else {
-				baseLengthProximity = 1.0f;
-				fullLengthProximity = 1.0f;
-			}
-		}
-		else if (lenProjection > 0.0f) {
-			fullLengthProximity = (lenB - lenDistance) / lenProjection;
-		}
-		else if (lenProjection < 0.0f) {
-			fullLengthProximity = -(backLenB + lenDistance) / lenProjection;
-		}
-		float baseProximity = Max(baseWidthProximity, baseLengthProximity);
-		if (baseProximity < fullWidthProximity && baseProximity < fullLengthProximity)
-			proximity = Min(proximity, baseProximity);
+		proximity = FindProximityOfCorner(testedOffsetX, testedOffsetY, projectionX, projectionY, pForwardA, widthB, fullWidthB, lenB, backLenB, fullLenB, proximity);
 	}
 	return proximity;
 }
