@@ -283,6 +283,22 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 	TurnPedWithAim(Front);
 }
 
+static void
+LookAroundFirstPerson(CCam *cam)
+{
+	float LookLeftRight, LookUpDown;
+	LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
+	LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
+	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+	if(cam->Alpha > DEGTORAD(60.0f)) cam->Alpha = DEGTORAD(60.0f);
+	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -329,17 +345,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
 		Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
 
-		float LookLeftRight, LookUpDown;
-		LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
-		LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		while(Beta >= PI) Beta -= 2*PI;
-		while(Beta < -PI) Beta += 2*PI;
-		if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
-		else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
+		LookAroundFirstPerson(this);
 
 		TargetCoors.x = 3.0f * Cos(Alpha) * Cos(Beta) + Source.x;
 		TargetCoors.y = 3.0f * Cos(Alpha) * Sin(Beta) + Source.y;
