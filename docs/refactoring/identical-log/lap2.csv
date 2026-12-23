@@ -870,3 +870,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::ClearPointGunAt,src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,

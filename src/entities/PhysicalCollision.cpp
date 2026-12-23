@@ -218,6 +218,15 @@ IsTouchedObject(CObject *obj)
 		!obj->GetIsStatic();
 }
 
+static bool
+IsFastPlayerCar(CPhysical *A)
+{
+	return !CWorld::bNoMoreCollisionTorque &&
+		A->GetStatus() == STATUS_PLAYER && A->IsVehicle() &&
+		Abs(A->m_vecMoveSpeed.x) > 0.2f &&
+		Abs(A->m_vecMoveSpeed.y) > 0.2f;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -404,10 +413,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				if(numResponses){
 					m_vecMoveSpeed += moveSpeed / numResponses;
 					m_vecTurnSpeed += turnSpeed / numResponses;
-					if(!CWorld::bNoMoreCollisionTorque &&
-					   A->GetStatus() == STATUS_PLAYER && A->IsVehicle() &&
-					   Abs(A->m_vecMoveSpeed.x) > 0.2f &&
-					   Abs(A->m_vecMoveSpeed.y) > 0.2f){
+					if(IsFastPlayerCar(A)){
 						A->m_vecMoveFriction.x += moveSpeed.x * -0.3f / numCollisions;
 						A->m_vecMoveFriction.y += moveSpeed.y * -0.3f / numCollisions;
 						A->m_vecTurnFriction += turnSpeed * -0.3f / numCollisions;
