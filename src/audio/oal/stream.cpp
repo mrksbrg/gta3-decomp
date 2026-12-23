@@ -1056,6 +1056,15 @@ DropLastBuffer(bool filled, CStream *stream, std::pair<ALuint, ALuint> *lastBufA
 	}
 }
 
+static void
+QueueCheckedBuffers(CStream *stream, std::pair<ALuint, ALuint> buffers, bool &insertBufsAfterCheck)
+{
+	if (insertBufsAfterCheck) {
+		stream->m_queueBuffers.push(buffers);
+		insertBufsAfterCheck = false;
+	}
+}
+
 void audioFileOpsThread()
 {
 	do
@@ -1111,10 +1120,7 @@ void audioFileOpsThread()
 				continue; // let's do the checks again, make sure we didn't miss anything while Seeking
 			}
 
-			if (insertBufsAfterCheck) {
-				stream->m_queueBuffers.push(buffers);
-				insertBufsAfterCheck = false;
-			}
+			QueueCheckedBuffers(stream, buffers, insertBufsAfterCheck);
 
 			if (!stream->m_fillBuffers.empty()) {
 				lastBufAddr = &stream->m_fillBuffers.front();
