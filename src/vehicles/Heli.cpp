@@ -200,6 +200,20 @@ ChooseTargetAngularSpeed(float rotationDiff, float &targetAngularSpeed)
 		targetAngularSpeed = 0.0f;
 }
 
+static void
+ChooseShootTimeout(int &shootTimeout)
+{
+	switch (FindPlayerPed()->m_pWanted->GetWantedLevel()) {
+	case 0:
+	case 1:
+	case 2: shootTimeout = 999999; break;
+	case 3: shootTimeout = 10000; break;
+	case 4: shootTimeout = 5000; break;
+	case 5: shootTimeout = 3500; break;
+	case 6: shootTimeout = 2000; break;
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -518,15 +532,7 @@ CHeli::ProcessControl(void)
 			// Shoot
 			int shootTimeout;
 			if (m_heliType == HELI_TYPE_RANDOM) {
-				switch (FindPlayerPed()->m_pWanted->GetWantedLevel()) {
-				case 0:
-				case 1:
-				case 2: shootTimeout = 999999; break;
-				case 3: shootTimeout = 10000; break;
-				case 4: shootTimeout = 5000; break;
-				case 5: shootTimeout = 3500; break;
-				case 6: shootTimeout = 2000; break;
-				}
+				ChooseShootTimeout(shootTimeout);
 				if (CCullZones::NoPolice())
 					shootTimeout /= 2;
 			}
