@@ -225,6 +225,13 @@ SetTimeToSpendOnCurve(CVehicle* pVehicle, CCarPathLink* pCurLink, CCarPathLink* 
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = Max(10, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 }
 
+static bool
+IsPickedNodeUsable(CVehicle* pVehicle, int32 prevNode, bool goingAgainstOneWayRoad)
+{
+	return pVehicle->AutoPilot.m_nNextRouteNode != prevNode &&
+		IsNodeUsableForCar(&ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode], &ThePaths.m_pathNodes[prevNode], pVehicle, goingAgainstOneWayRoad);
+}
+
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
 	int32 prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -242,7 +249,6 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 	int attempt;
 	pVehicle->AutoPilot.m_nPrevRouteNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
 	pVehicle->AutoPilot.m_nCurrentRouteNode = pVehicle->AutoPilot.m_nNextRouteNode;
-	CPathNode* pPrevPathNode = &ThePaths.m_pathNodes[prevNode];
 	CPathNode* pCurPathNode = &ThePaths.m_pathNodes[curNode];
 	int16 nextLink;
 	CCarPathLink* pNextLink;
@@ -250,15 +256,8 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 	bool goingAgainstOneWayRoad;
 	uint8 direction;
 	for(attempt = 0; attempt < ATTEMPTS_TO_FIND_NEXT_NODE; attempt++){
-		if (attempt != 0){
-			if (pVehicle->AutoPilot.m_nNextRouteNode != prevNode){
-				if (direction & allowedDirections){
-					pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
-					if (IsNodeUsableForCar(pNextPathNode, pPrevPathNode, pVehicle, goingAgainstOneWayRoad))
-						break;
-				}
-			}
-		}
+		if (attempt != 0 && (direction & allowedDirections) && IsPickedNodeUsable(pVehicle, prevNode, goingAgainstOneWayRoad))
+			break;
 		nextLink = CGeneral::GetRandomNumber() % totalLinks;
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
 		direction = FindPathDirection(prevNode, curNode, pVehicle->AutoPilot.m_nNextRouteNode);
