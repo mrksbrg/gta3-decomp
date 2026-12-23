@@ -2764,6 +2764,27 @@ CopySticksToPad(CPad *pad)
 		pad->PCTempJoyState.RightStickY = (int32)(rightStickPos.y * 128.0f);
 }
 
+static void
+ReadSticks(const DIJOYSTATE2 &js, RwInt32 padID)
+{
+	leftStickPos.x = (float)js.lX / (float)((DEVICE_AXIS_MAX - DEVICE_AXIS_MIN) / 2);
+	leftStickPos.y = (float)js.lY / (float)((DEVICE_AXIS_MAX - DEVICE_AXIS_MIN) / 2);
+	
+	if (LOWORD(js.rgdwPOV[0]) != 0xFFFF)
+	{
+		float angle = DEGTORAD((float)js.rgdwPOV[0] / 100.0f);
+
+		leftStickPos.x = Sin(angle);
+		leftStickPos.y = -Cos(angle);
+	}
+	
+	if ( AllValidWinJoys.m_aJoys[padID].m_bHasAxisR && AllValidWinJoys.m_aJoys[padID].m_bHasAxisZ )
+	{
+		rightStickPos.x = (float)js.lZ	/ (float)((DEVICE_AXIS_MAX - DEVICE_AXIS_MIN) / 2);
+		rightStickPos.y = (float)js.lRz / (float)((DEVICE_AXIS_MAX - DEVICE_AXIS_MIN) / 2);
+	}
+}
+
 HRESULT CapturePad(RwInt32 padID)
 {
 	HRESULT		hr;
@@ -2831,22 +2852,7 @@ HRESULT CapturePad(RwInt32 padID)
 	
 	if ( deviceAvailable )
 	{
-		leftStickPos.x = (float)js.lX / (float)((DEVICE_AXIS_MAX - DEVICE_AXIS_MIN) / 2);
-		leftStickPos.y = (float)js.lY / (float)((DEVICE_AXIS_MAX - DEVICE_AXIS_MIN) / 2);
-		
-		if (LOWORD(js.rgdwPOV[0]) != 0xFFFF)
-		{
-			float angle = DEGTORAD((float)js.rgdwPOV[0] / 100.0f);
-
-			leftStickPos.x = Sin(angle);
-			leftStickPos.y = -Cos(angle);
-		}
-		
-		if ( AllValidWinJoys.m_aJoys[bs.padID].m_bHasAxisR && AllValidWinJoys.m_aJoys[bs.padID].m_bHasAxisZ )
-		{
-			rightStickPos.x = (float)js.lZ	/ (float)((DEVICE_AXIS_MAX - DEVICE_AXIS_MIN) / 2);
-			rightStickPos.y = (float)js.lRz / (float)((DEVICE_AXIS_MAX - DEVICE_AXIS_MIN) / 2);
-		}
+		ReadSticks(js, bs.padID);
 	}
 	
 	{
