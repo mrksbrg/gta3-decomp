@@ -4331,6 +4331,12 @@ IsChangeInputReleased(void)
 	       || CPad::GetPad(0)->GetMouseWheelUpJustDown() || CPad::GetPad(0)->GetMouseWheelDownJustDown();
 }
 
+static bool
+IsDownJustPressed(void)
+{
+	return CPad::GetPad(0)->GetDownJustDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown();
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -4390,7 +4396,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 #endif
 	} else {
-		if (CPad::GetPad(0)->GetDownJustDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown()) {
+		if (IsDownJustPressed()) {
 			m_bShowMouse = false;
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 			goDown = true;
