@@ -488,6 +488,15 @@ CCam::ProcessArrestCamTwo(void)
  * Unused PS2 cams
  */
 
+static void
+StopRotatingAtTarget(CCam *cam, float DeltaBeta)
+{
+	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+	if(Abs(DeltaBeta) < 0.06f)
+		cam->Rotating = false;
+}
+
 void
 CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -548,10 +557,7 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
 		float DeltaBeta = FixedTargetOrientation+PI - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(Abs(DeltaBeta) < 0.06f)
-			Rotating = false;
+		StopRotatingAtTarget(this, DeltaBeta);
 	}
 
 	Front = TargetCoors - Source;
@@ -647,10 +653,7 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
 		float DeltaBeta = FixedTargetOrientation+PI - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(Abs(DeltaBeta) < 0.06f)
-			Rotating = false;
+		StopRotatingAtTarget(this, DeltaBeta);
 	}
 
 	Front = TargetCoors - Source;
@@ -744,10 +747,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
 		float DeltaBeta = FixedTargetOrientation+PI - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(Abs(DeltaBeta) < 0.06f)
-			Rotating = false;
+		StopRotatingAtTarget(this, DeltaBeta);
 	}
 
 	Front = TargetCoors - Source;
