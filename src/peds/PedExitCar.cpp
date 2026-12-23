@@ -373,6 +373,20 @@ AbandonCarAsDriver(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+ChooseMovementAfterExit(CPed *ped)
+{
+	if (ped->m_nPedState == PED_FLEE_POS) {
+		ped->m_nLastPedState = PED_FLEE_POS;
+		ped->m_nPrevMoveState = PEDMOVE_RUN;
+		ped->SetMoveState(PEDMOVE_SPRINT);
+	} else {
+		ped->m_nLastPedState = PED_IDLE;
+		ped->m_nPrevMoveState = PEDMOVE_STILL;
+		ped->SetMoveState(PEDMOVE_STILL);
+	}
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -512,15 +526,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 				teleportNeeded = true;
 			}
 		}
-		if (m_nPedState == PED_FLEE_POS) {
-			m_nLastPedState = PED_FLEE_POS;
-			m_nPrevMoveState = PEDMOVE_RUN;
-			SetMoveState(PEDMOVE_SPRINT);
-		} else {
-			m_nLastPedState = PED_IDLE;
-			m_nPrevMoveState = PEDMOVE_STILL;
-			SetMoveState(PEDMOVE_STILL);
-		}
+		ChooseMovementAfterExit(this);
 
 		ReplaceWeaponWhenExitingVehicle();
 		bUsesCollision = false;
