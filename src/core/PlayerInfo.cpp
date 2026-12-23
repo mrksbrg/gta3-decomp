@@ -495,6 +495,12 @@ CanCarBeEntered(CVehicle *car)
 		&& (car->GetUp().z > 0.3f || (car->IsVehicle() && ((CVehicle*)car)->m_vehType == VEHICLE_TYPE_BIKE));
 }
 
+static bool
+IsCarInReach(CVehicle *car, float dist)
+{
+	return dist <= 10.0f && !CCranes::IsThisCarBeingCarriedByAnyCrane(car);
+}
+
 void
 CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, float unk2, float unk3, float unk4, float* lastCloseness, CVehicle** closestCarOutput)
 {
@@ -510,7 +516,7 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 
 				if (Abs(ped->GetPosition().z - carCentre.z) < 2.0f) {
 					float dist = (ped->GetPosition() - carCentre).Magnitude2D();
-					if (dist <= 10.0f && !CCranes::IsThisCarBeingCarriedByAnyCrane(car)) {
+					if (IsCarInReach(car, dist)) {
 						EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
 					}
 				}
