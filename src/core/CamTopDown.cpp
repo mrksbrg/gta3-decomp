@@ -144,6 +144,14 @@ FindHeightForPedSpeed(float PedAverageSpeed)
 }
 
 static float
+RaiseAboveRoof(const CVector &TargetCoors, const CColPoint &colPoint, float HeightTarget)
+{
+	if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
+		HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
+	return HeightTarget;
+}
+
+static float
 FindPedHeightAboveRoof(const CVector &TargetCoors, float HeightTarget)
 {
 	CVector TestSource, TestTarget;
@@ -155,8 +163,7 @@ FindPedHeightAboveRoof(const CVector &TargetCoors, float HeightTarget)
 	TestTarget = TestSource;
 	TestTarget.z = TargetCoors.z;
 	if(CWorld::ProcessLineOfSight(TestTarget, TestSource, colPoint, entity, true, false, false, false, false, false, false)){
-		if(TargetCoors.z+9.0f+HeightTarget < colPoint.point.z+3.0f)
-			HeightTarget = colPoint.point.z+3.0f - (TargetCoors.z+9.0f);
+		HeightTarget = RaiseAboveRoof(TargetCoors, colPoint, HeightTarget);
 	}else{
 		TestSource = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
 		TestTarget = TestSource;
