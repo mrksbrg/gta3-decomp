@@ -478,3 +478,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CMessages::WideStringCompare,src/text/Messages.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/Messages.cpp: CMessages::InsertPlayerControlKeysInString differs
 2026-12-23,,P,ProcessActiveEntry,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPopulation::AddToPopulation,src/peds/Population.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-23,,E,CGlass::GeneratePanesForWindow,src/renderer/Glass.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/renderer/Glass.cpp: CGlass::GeneratePanesForWindow differs
+2026-12-23,,E,processInput,src/extras/debugmenu.cpp,identical,19.44.35230,d06a7ceb3560,

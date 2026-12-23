@@ -917,6 +917,27 @@ ScrollWithArrows(int shift)
 	}
 }
 
+static void
+FindMouseOverEntry(void)
+{
+	// Walk all visibile entries and figure out which one the mouse is over
+	MenuEntry *e;
+	int i = 0;
+	for(e = mouseOverMenu->entries; e; e = e->next){
+		if(i >= mouseOverMenu->scrollStart+mouseOverMenu->numVisible)
+			break;
+		if(i >= mouseOverMenu->scrollStart){
+			RwRect r = e->r;
+			r.w = mouseOverMenu->r.w;	// span the whole menu
+			if(isMouseInRect(r)){
+				mouseOverEntry = e;
+				break;
+			}
+		}
+		i++;
+	}
+}
+
 void
 processInput(void)
 {
@@ -964,22 +985,7 @@ processInput(void)
 	mouseOverEntry = nil;
 	FindMouseOverMenu();
 	if(mouseOverMenu){
-		// Walk all visibile entries and figure out which one the mouse is over
-		MenuEntry *e;
-		int i = 0;
-		for(e = mouseOverMenu->entries; e; e = e->next){
-			if(i >= mouseOverMenu->scrollStart+mouseOverMenu->numVisible)
-				break;
-			if(i >= mouseOverMenu->scrollStart){
-				RwRect r = e->r;
-				r.w = mouseOverMenu->r.w;	// span the whole menu
-				if(isMouseInRect(r)){
-					mouseOverEntry = e;
-					break;
-				}
-			}
-			i++;
-		}
+		FindMouseOverEntry();
 		if(mouseOverMenu->isScrollingUp && isMouseInRect(mouseOverMenu->scrollUpR)){
 			mouseOverEntry = &scrollUpEntry;
 			mouseOverEntry->r = mouseOverMenu->scrollUpR;
