@@ -100,9 +100,8 @@ void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 		if (IsSkippedWhenWeaving(pTestVehicle, pTarget))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), x_inf, y_inf, x_sup, y_sup))
-			continue;
-		if (Abs(pTestVehicle->GetPosition().z - pVehicle->GetPosition().z) >= VEHICLE_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
+		if (IsOutsideArea(pTestVehicle->GetBoundCentre(), x_inf, y_inf, x_sup, y_sup) ||
+			Abs(pTestVehicle->GetPosition().z - pVehicle->GetPosition().z) >= VEHICLE_HEIGHT_DIFF_TO_CONSIDER_WEAVING)
 			continue;
 		if (pTestVehicle != pVehicle)
 			WeaveForOtherCar(pTestVehicle, pVehicle, pAngleToWeaveLeft, pAngleToWeaveRight);
