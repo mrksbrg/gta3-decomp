@@ -108,13 +108,6 @@ AddMagnet(CCrane *pCrane)
 	pCrane->SetHookMatrix();
 }
 
-static void
-LimitHookAngle(CCrane *pCrane)
-{
-	while (pCrane->m_fHookAngle > TWOPI)
-		pCrane->m_fHookAngle -= TWOPI;
-}
-
 void CCranes::AddThisOneCrane(CEntity* pEntity)
 {
 	pEntity->GetMatrix().ResetOrientation();
@@ -125,7 +118,8 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	pCrane->m_pCraneEntity = (CBuilding*)pEntity;
 	pCrane->m_nCraneStatus = CCrane::NONE;
 	pCrane->m_fHookAngle = NumCranes; // lol wtf
-	LimitHookAngle(pCrane);
+	while (pCrane->m_fHookAngle > TWOPI)
+		pCrane->m_fHookAngle -= TWOPI;
 	pCrane->m_fHookOffset = DEFAULT_OFFSET;
 	pCrane->m_fHookHeight = DEFAULT_OFFSET;
 	pCrane->m_nTimeForNextCheck = 0;
