@@ -43,7 +43,8 @@ files, so lanes never edit the same code.
 1. **A file has one owner**, the lane in `backlog.csv`; `step.py` refuses other files.
    `backlog.py deal win lap1 lap2 mac` shares out the files nobody has started. Deal only
    on `campaign/win-01`, commit it alone, and let every lane pull before going on.
-2. **`campaign/win-01` is the shared branch and holds only replayed work.** One lane, the integrator, merges
+2. **`campaign/win-01` is the shared branch and holds only replayed work.** Lane branches may
+   be pushed with pending commits. One lane, the integrator, merges
    the others. Pending commits are first checked on a computer that can replay:
    `gate.py range campaign/win-01..<lane branch>`. On FAIL it names the first bad commit, which
    its own lane fixes. UNPROTECTED commits are listed for the owner, not merged silently.
@@ -77,9 +78,10 @@ Setting up: [MAC-SETUP.md](MAC-SETUP.md), [WINDOWS-SETUP.md](WINDOWS-SETUP.md).
 
 ## Data for the paper
 
-Every step is one commit with trailers (`Recipe`, `Code-Health`, `Replay`, `Lane`), so
-the campaign can be analysed from `git log`. *Catalogue changes* in the playbook records
-the recipes' evolution, and `replay-log.csv` the range checks.
+Every step is one commit with trailers (`Recipe`, `Code-Health`, `Mutants`, `Replay`,
+`Lane`), so the campaign can be analysed from `git log`. *Catalogue changes* in the playbook
+records the recipes' evolution. A deferred step keeps `Replay: pending` for good; which range
+covered it, when, on which lane and with what result is in `replay-log/<lane>.csv`.
 
 ## Tools (`tools/refactoring/`)
 
@@ -87,6 +89,7 @@ the recipes' evolution, and `replay-log.csv` the range checks.
 | --- | --- |
 | `step.py` | all checks of one step, and the commit |
 | `guard.py` | literals, operators and `#if` context before and after |
+| `tested.py` | how many mutants were killed on the lines a step changes |
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |
