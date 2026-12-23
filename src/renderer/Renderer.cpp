@@ -1043,6 +1043,25 @@ SetLODCorners(CVector *vectors, RwMatrix *cammatrix, float f)
 	}
 }
 
+static void
+ScanBigBuildings(void)
+{
+#ifdef NO_ISLAND_LOADING
+	if (CMenuManager::m_PrefsIslandLoading == CMenuManager::ISLAND_LOADING_HIGH) {
+		CRenderer::ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_INDUSTRIAL));
+		CRenderer::ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_COMMERCIAL));
+		CRenderer::ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_SUBURBAN));
+	} else 
+#endif
+	{
+	#ifdef FIX_BUGS
+	if (CCollision::ms_collisionInMemory != LEVEL_GENERIC)
+	#endif
+		CRenderer::ScanBigBuildingList(CWorld::GetBigBuildingList(CCollision::ms_collisionInMemory));
+	}
+	CRenderer::ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_GENERIC));
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1164,20 +1183,7 @@ CRenderer::ScanWorld(void)
 				poly[2].y = CWorld::GetSectorY(vectors[CORNER_FAR_TOPRIGHT].y);
 				ScanSectorPoly(poly, 3, ScanSectorList);
 			}
-#ifdef NO_ISLAND_LOADING
-			if (CMenuManager::m_PrefsIslandLoading == CMenuManager::ISLAND_LOADING_HIGH) {
-				ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_INDUSTRIAL));
-				ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_COMMERCIAL));
-				ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_SUBURBAN));
-			} else 
-#endif
-			{
-	#ifdef FIX_BUGS
-			if (CCollision::ms_collisionInMemory != LEVEL_GENERIC)
-	#endif
-				ScanBigBuildingList(CWorld::GetBigBuildingList(CCollision::ms_collisionInMemory));
-			}
-			ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_GENERIC));
+			ScanBigBuildings();
 		}
 	}
 
