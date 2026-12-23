@@ -344,6 +344,46 @@ void CScrollBar::Init(CVector position, uint8 type, float sizeX, float sizeY, fl
 	m_fScale   = scale;
 }
 
+static void
+PickTrafficMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 8)
+		{
+		case 0:
+			message = "DRIVE CAREFULLY . . .   ";
+			break;
+		case 1:
+			message = "RECENT WAVE OF CARJACKINGS. KEEP YOUR DOORS LOCKED !!!  ";
+			break;
+		case 2:
+			message = "CHECK YOUR SPEED . . .  ";
+			break;
+		case 3:
+			message = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
+			break;
+		case 4:
+			if (CWeather::Foggyness > 0.5f)
+				message = "POOR VISIBILITY !   ";
+			else if (CWeather::WetRoads > 0.5f)
+				message = "ROADS ARE SLIPPERY !   ";
+			else
+				message = "ENJOY YOUR TRIP   ";
+			break;
+		case 5:
+			message = FindTunnelMessage();
+			break;
+		case 6:
+			message = FindBridgeMessage();
+			break;
+		case 7:
+			message = FindTimeMessage();
+			break;
+		}
+	}
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -401,41 +441,7 @@ void CScrollBar::Update()
 			}
 			break;
 		case SCROLL_TRAFFIC:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 8)
-				{
-				case 0:
-					m_pMessage = "DRIVE CAREFULLY . . .   ";
-					break;
-				case 1:
-					m_pMessage = "RECENT WAVE OF CARJACKINGS. KEEP YOUR DOORS LOCKED !!!  ";
-					break;
-				case 2:
-					m_pMessage = "CHECK YOUR SPEED . . .  ";
-					break;
-				case 3:
-					m_pMessage = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
-					break;
-				case 4:
-					if (CWeather::Foggyness > 0.5f)
-						m_pMessage = "POOR VISIBILITY !   ";
-					else if (CWeather::WetRoads > 0.5f)
-						m_pMessage = "ROADS ARE SLIPPERY !   ";
-					else
-						m_pMessage = "ENJOY YOUR TRIP   ";
-					break;
-				case 5:
-					m_pMessage = FindTunnelMessage();
-					break;
-				case 6:
-					m_pMessage = FindBridgeMessage();
-					break;
-				case 7:
-					m_pMessage = FindTimeMessage();
-					break;
-				}
-			}
+			PickTrafficMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_ENTERTAINMENT:
 			while (previousMessage == m_pMessage)
