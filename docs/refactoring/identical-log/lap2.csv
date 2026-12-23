@@ -1043,3 +1043,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CWeapon::FireShotgun,src/weapons/WeaponInstantHit.cpp src/weapons/WeaponSpread.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CPhysical::ProcessCollisionSectorList_SimpleCar,src/entities/PhysicalCollision.cpp src/entities/PhysicalSimpleCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CPhysical::ApplyCollision,src/entities/PhysicalForces.cpp src/entities/PhysicalImpact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cMusicManager::ServiceAnnouncement,src/audio/MusicTracks.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -249,15 +249,21 @@ cMusicManager::ServiceTrack()
 	}
 }
 
+static void
+FinishAnnouncement(cMusicManager *manager)
+{
+	if (!SampleManager.IsStreamPlaying()) {
+		manager->m_nAnnouncement = NO_TRACK;
+		manager->m_bAnnouncementInProgress = FALSE;
+	}
+}
+
 bool8
 cMusicManager::ServiceAnnouncement()
 {
 	static int8 cCheck = 0;
 	if (m_bAnnouncementInProgress) {
-		if (!SampleManager.IsStreamPlaying()) {
-			m_nAnnouncement = NO_TRACK;
-			m_bAnnouncementInProgress = FALSE;
-		}
+		FinishAnnouncement(this);
 		return TRUE;
 	}
 
