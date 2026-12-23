@@ -128,6 +128,22 @@ WakeCarAndOpenDoor(CPed *ped, CVehicle *veh)
 		veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_GETOUT_LHS, 1.0f);
 }
 
+static void
+DecideWhetherToCloseDoor(CPed *ped, CVehicle *veh, bool &closeDoor)
+{
+	int padNo;
+	if (ped->IsPlayer()) {
+
+		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
+		padNo = GetPadOfPlayer(ped);
+		CPad* pad = CPad::GetPad(padNo);
+		bool engineIsIntact = HasHighEngineStatus(veh);
+		if (ShouldLeaveDoorOpen(veh, pad, engineIsIntact)) {
+			closeDoor = false;
+		}
+	}
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -162,17 +178,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 	door = GetDoorOfPed(ped);
 	bool closeDoor = !veh->IsDoorMissing(door);
 
-	int padNo;
-	if (ped->IsPlayer()) {
-
-		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
-		padNo = GetPadOfPlayer(ped);
-		CPad* pad = CPad::GetPad(padNo);
-		bool engineIsIntact = HasHighEngineStatus(veh);
-		if (ShouldLeaveDoorOpen(veh, pad, engineIsIntact)) {
-			closeDoor = false;
-		}
-	}
+	DecideWhetherToCloseDoor(ped, veh, closeDoor);
 
 #ifdef VC_PED_PORTS
 	if (ped->m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE)
