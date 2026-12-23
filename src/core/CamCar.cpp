@@ -216,6 +216,63 @@ FindCarZoomAlphaOffset(void)
 	return AlphaOffset;
 }
 
+static float
+FindTargetAlphaUnderRoof(CCam *cam, const CVector &TargetCoors, float TargetHeight, bool &CamClear)
+{
+	float AlphaOffset = FindCarZoomAlphaOffset();
+	float Length = (cam->Source - TargetCoors).Magnitude2D();
+	float TargetAlpha = 0.0f;
+	bool FoundRoofCenter = false;
+	bool FoundRoofSide1 = false;
+	bool FoundRoofSide2 = false;
+	bool FoundCamRoof = false;
+	bool FoundCamGround = false;
+	float CamRoof = 0.0f;
+	float CarBottom = TargetCoors.z - TargetHeight/2.0f;
+
+	// Check car center
+	float CarRoof = CWorld::FindRoofZFor3DCoord(TargetCoors.x, TargetCoors.y, CarBottom, &FoundRoofCenter);
+
+	// Check sides of the car
+	CVector Forward = cam->CamTargetEntity->GetForward();
+	Forward.Normalise();	// shouldn't be necessary
+	float CarSideAngle = CGeneral::GetATanOfXY(Forward.x, Forward.y) + PI/2.0f;
+	float SideX = 2.5f * Cos(CarSideAngle);
+	float SideY = 2.5f * Sin(CarSideAngle);
+	CWorld::FindRoofZFor3DCoord(TargetCoors.x + SideX, TargetCoors.y + SideY, CarBottom, &FoundRoofSide1);
+	CWorld::FindRoofZFor3DCoord(TargetCoors.x - SideX, TargetCoors.y - SideY, CarBottom, &FoundRoofSide2);
+
+	// Now find out at what height we'd like to place the camera
+	float CamGround = CWorld::FindGroundZFor3DCoord(cam->Source.x, cam->Source.y, TargetCoors.z + Length*Sin(cam->Alpha + AlphaOffset) + cam->m_fCloseInCarHeightOffset, &FoundCamGround);
+	float CamTargetZ = 0.0f;
+	if(FoundCamGround){
+		// This is the normal case
+		CamRoof = CWorld::FindRoofZFor3DCoord(cam->Source.x, cam->Source.y, CamGround + TargetHeight, &FoundCamRoof);
+		CamTargetZ = CamGround + TargetHeight*1.5f + 0.1f;
+	}else{
+		FoundCamRoof = false;
+		CamTargetZ = TargetCoors.z;
+	}
+
+	if(IsOnlyCarUnderRoof(FoundRoofCenter, FoundCamRoof, FoundRoofSide1, FoundRoofSide2)){
+		// Car is under something but camera isn't
+		// This seems weird...
+		TargetAlpha = CGeneral::GetATanOfXY(cam->CA_MAX_DISTANCE, CarRoof - CamTargetZ - 1.5f);
+		CamClear = false;
+	}
+	if(FoundCamRoof){
+		// Camera is under something
+		float roof = FoundRoofCenter ? Min(CamRoof, CarRoof) : CamRoof;
+		// Same weirdness again?
+		TargetAlpha = CGeneral::GetATanOfXY(cam->CA_MAX_DISTANCE, roof - CamTargetZ - 1.5f);
+		CamClear = false;
+	}
+	TargetAlpha = WrapAngle(TargetAlpha);
+	if(TargetAlpha < DEGTORAD(-7.0f))
+		TargetAlpha = DEGTORAD(-7.0f);
+	return TargetAlpha;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -245,55 +302,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 
 		// Now the collision
 
-		float TargetAlpha = 0.0f;
-		bool FoundRoofCenter = false;
-		bool FoundRoofSide1 = false;
-		bool FoundRoofSide2 = false;
-		bool FoundCamRoof = false;
-		bool FoundCamGround = false;
-		float CamRoof = 0.0f;
-		float CarBottom = TargetCoors.z - TargetHeight/2.0f;
-
-		// Check car center
-		float CarRoof = CWorld::FindRoofZFor3DCoord(TargetCoors.x, TargetCoors.y, CarBottom, &FoundRoofCenter);
-
-		// Check sides of the car
-		CVector Forward = CamTargetEntity->GetForward();
-		Forward.Normalise();	// shouldn't be necessary
-		float CarSideAngle = CGeneral::GetATanOfXY(Forward.x, Forward.y) + PI/2.0f;
-		float SideX = 2.5f * Cos(CarSideAngle);
-		float SideY = 2.5f * Sin(CarSideAngle);
-		CWorld::FindRoofZFor3DCoord(TargetCoors.x + SideX, TargetCoors.y + SideY, CarBottom, &FoundRoofSide1);
-		CWorld::FindRoofZFor3DCoord(TargetCoors.x - SideX, TargetCoors.y - SideY, CarBottom, &FoundRoofSide2);
-
-		// Now find out at what height we'd like to place the camera
-		float CamGround = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, TargetCoors.z + Length*Sin(Alpha + AlphaOffset) + m_fCloseInCarHeightOffset, &FoundCamGround);
-		float CamTargetZ = 0.0f;
-		if(FoundCamGround){
-			// This is the normal case
-			CamRoof = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, CamGround + TargetHeight, &FoundCamRoof);
-			CamTargetZ = CamGround + TargetHeight*1.5f + 0.1f;
-		}else{
-			FoundCamRoof = false;
-			CamTargetZ = TargetCoors.z;
-		}
-
-		if(IsOnlyCarUnderRoof(FoundRoofCenter, FoundCamRoof, FoundRoofSide1, FoundRoofSide2)){
-			// Car is under something but camera isn't
-			// This seems weird...
-			TargetAlpha = CGeneral::GetATanOfXY(CA_MAX_DISTANCE, CarRoof - CamTargetZ - 1.5f);
-			CamClear = false;
-		}
-		if(FoundCamRoof){
-			// Camera is under something
-			float roof = FoundRoofCenter ? Min(CamRoof, CarRoof) : CamRoof;
-			// Same weirdness again?
-			TargetAlpha = CGeneral::GetATanOfXY(CA_MAX_DISTANCE, roof - CamTargetZ - 1.5f);
-			CamClear = false;
-		}
-		TargetAlpha = WrapAngle(TargetAlpha);
-		if(TargetAlpha < DEGTORAD(-7.0f))
-			TargetAlpha = DEGTORAD(-7.0f);
+		float TargetAlpha = FindTargetAlphaUnderRoof(this, TargetCoors, TargetHeight, CamClear);
 
 		// huh?
 		if(TargetAlpha > AlphaOffset)
