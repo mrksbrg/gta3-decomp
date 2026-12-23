@@ -5715,6 +5715,12 @@ CPed::ClearFlee(void)
 	m_fleeTimer = 0;
 }
 
+static bool
+IsNewFleeNode(CPed *ped, CPathNode *realLastNode, uint8 curDirectionShouldBe, uint8 nextDirection)
+{
+	return ped->m_pNextPathNode && ped->m_pNextPathNode != realLastNode && ped->m_pNextPathNode != ped->m_pLastPathNode && curDirectionShouldBe - nextDirection != 4;
+}
+
 void
 CPed::Flee(void)
 {
@@ -5789,7 +5795,7 @@ CPed::Flee(void)
 			if (curDirectionShouldBe < nextDirection)
 				curDirectionShouldBe += 8;
 			
-			if (m_pNextPathNode && m_pNextPathNode != realLastNode && m_pNextPathNode != m_pLastPathNode && curDirectionShouldBe - nextDirection != 4) {
+			if (IsNewFleeNode(this, realLastNode, curDirectionShouldBe, nextDirection)) {
 				m_nPathDir = nextDirection;
 				m_chatTimer = CTimer::GetTimeInMilliseconds() + 2000;
 			} else {
