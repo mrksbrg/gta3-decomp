@@ -469,6 +469,13 @@ CTheZones::GetZoneInfoForTimeOfDay(const CVector *pos, CZoneInfo *info)
 	CheckZoneInfo(info);
 }
 
+static void
+SetCarThreshold(CZoneInfo *info, int i, int16 num, int16 oldNum)
+{
+	if(num != -1) info->carThreshold[i] = info->carThreshold[i-1] + num;
+	else          info->carThreshold[i] = info->carThreshold[i-1] + oldNum;
+}
+
 void
 CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	int16 gang0Num, int16 gang1Num, int16 gang2Num,
@@ -503,16 +510,11 @@ CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	int16 oldGang8Num = info->gangThreshold[8] - info->gangThreshold[7];
 
 	if(car0Num != -1) info->carThreshold[0] = car0Num;
-	if(car1Num != -1) info->carThreshold[1] = info->carThreshold[0] + car1Num;
-	else              info->carThreshold[1] = info->carThreshold[0] + oldCar1Num;
-	if(car2Num != -1) info->carThreshold[2] = info->carThreshold[1] + car2Num;
-	else              info->carThreshold[2] = info->carThreshold[1] + oldCar2Num;
-	if(car3Num != -1) info->carThreshold[3] = info->carThreshold[2] + car3Num;
-	else              info->carThreshold[3] = info->carThreshold[2] + oldCar3Num;
-	if(car4Num != -1) info->carThreshold[4] = info->carThreshold[3] + car4Num;
-	else              info->carThreshold[4] = info->carThreshold[3] + oldCar4Num;
-	if(car5Num != -1) info->carThreshold[5] = info->carThreshold[4] + car5Num;
-	else              info->carThreshold[5] = info->carThreshold[4] + oldCar5Num;
+	SetCarThreshold(info, 1, car1Num, oldCar1Num);
+	SetCarThreshold(info, 2, car2Num, oldCar2Num);
+	SetCarThreshold(info, 3, car3Num, oldCar3Num);
+	SetCarThreshold(info, 4, car4Num, oldCar4Num);
+	SetCarThreshold(info, 5, car5Num, oldCar5Num);
 	if(copNum != -1) info->copThreshold = info->carThreshold[5] + copNum;
 	else             info->copThreshold = info->carThreshold[5] + oldCopNum;
 	if(gang0Num != -1) info->gangThreshold[0] = info->copThreshold + gang0Num;
