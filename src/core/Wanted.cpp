@@ -75,39 +75,45 @@ CWanted::NumOfHelisRequired()
 	}
 }
 
+static void
+SetChaosForLevel(CWanted *wanted, int32 level)
+{
+	wanted->ClearQdCrimes();
+	switch (level) {
+	case 0:
+		wanted->m_nChaos = 0;
+		break;
+	case 1:
+		wanted->m_nChaos = 60;
+		break;
+	case 2:
+		wanted->m_nChaos = 220;
+		break;
+	case 3:
+		wanted->m_nChaos = 420;
+		break;
+	case 4:
+		wanted->m_nChaos = 820;
+		break;
+	case 5:
+		wanted->m_nChaos = 1620;
+		break;
+	case 6:
+		wanted->m_nChaos = 3220;
+		break;
+	default:
+		break;
+	}
+	wanted->UpdateWantedLevel();
+}
+
 void
 CWanted::SetWantedLevel(int32 level)
 {
 	if (level > MaximumWantedLevel)
 		level = MaximumWantedLevel;
 
-	ClearQdCrimes();
-	switch (level) {
-	case 0:
-		m_nChaos = 0;
-		break;
-	case 1:
-		m_nChaos = 60;
-		break;
-	case 2:
-		m_nChaos = 220;
-		break;
-	case 3:
-		m_nChaos = 420;
-		break;
-	case 4:
-		m_nChaos = 820;
-		break;
-	case 5:
-		m_nChaos = 1620;
-		break;
-	case 6:
-		m_nChaos = 3220;
-		break;
-	default:
-		break;
-	}
-	UpdateWantedLevel();
+	SetChaosForLevel(this, level);
 }
 
 void
