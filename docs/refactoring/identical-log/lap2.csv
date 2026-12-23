@@ -40,3 +40,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CShotInfo::Update,src/weapons/ShotInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CObject::ObjectDamage,src/objects/Object.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/Object.cpp: CObject::ObjectDamage differs
+2026-12-23,,P,CObject::Render,src/objects/Object.cpp,identical,19.44.35230,d06a7ceb3560,
