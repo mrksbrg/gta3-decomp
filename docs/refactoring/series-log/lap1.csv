@@ -114,4 +114,4 @@ lap1-112,src/core/Pad.cpp,function CPad::AffectFromXinput,2026-12-23 18:22,78b43
 lap1-113,src/core/Pad.cpp,function CPad::UpdateMouse,2026-12-23 18:22,ecc5f4fdd3,2.5,0,2026-12-23 18:22,4e9ca02f2f,2.5,undone
 lap1-114,src/core/Pad.cpp,function CControllerState::CheckForInput,2026-12-23 18:23,5ea1d2fe28,2.5,1,2026-12-23 18:23,a94cfe838e,2.6,kept
 lap1-115,src/core/Pad.cpp,function EditModifierKeys,2026-12-23 18:23,e343533f72,2.6,2,2026-12-23 18:23,9b33724373,2.68,kept
-lap1-116,src/core/Pad.cpp,function EditNavigationKeys,2026-12-23 18:23,549b6b4609,2.68,,,,,open
+lap1-116,src/core/Pad.cpp,function EditNavigationKeys,2026-12-23 18:23,549b6b4609,2.68,1,2026-12-23 18:24,3f89a5dc23,2.74,kept
