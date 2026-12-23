@@ -289,6 +289,28 @@ PlayCrawlOutAnim(CPed *ped)
 	}
 }
 
+static uint32
+GetDoorOnOtherSide(uint32 optedDoorNode)
+{
+	switch (optedDoorNode) {
+		case CAR_DOOR_RF:
+			optedDoorNode = CAR_DOOR_LF;
+			break;
+		case CAR_DOOR_RR:
+			optedDoorNode = CAR_DOOR_LR;
+			break;
+		case CAR_DOOR_LF:
+			optedDoorNode = CAR_DOOR_RF;
+			break;
+		case CAR_DOOR_LR:
+			optedDoorNode = CAR_DOOR_RR;
+			break;
+		default:
+			break;
+	}
+	return optedDoorNode;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -417,22 +439,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 				if (CannotUseSideSeat(this, pedOnSideSeat))
 					return;
 
-				switch (optedDoorNode) {
-					case CAR_DOOR_RF:
-						optedDoorNode = CAR_DOOR_LF;
-						break;
-					case CAR_DOOR_RR:
-						optedDoorNode = CAR_DOOR_LR;
-						break;
-					case CAR_DOOR_LF:
-						optedDoorNode = CAR_DOOR_RF;
-						break;
-					case CAR_DOOR_LR:
-						optedDoorNode = CAR_DOOR_RR;
-						break;
-					default:
-						break;
-				}
+				optedDoorNode = GetDoorOnOtherSide(optedDoorNode);
 			}
 			// ...
 			// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
