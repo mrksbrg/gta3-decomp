@@ -694,3 +694,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
 2026-12-23,,P,cAudioManager::SetUpOneShotCollisionSound,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetUpOneShotCollisionSound differs
 2026-12-23,,D,CPlane::InitPlanes,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::InitPlanes differs; CPlane::InitPlanes is new; SpawnPlanes is new; CPlane::InitPlanes is gone
+2026-12-23,,E,CWeaponInfo::LoadWeaponData,src/weapons/WeaponInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponInfo.cpp: CWeaponInfo::LoadWeaponData differs; CWeaponInfo::LoadWeaponData is gone
