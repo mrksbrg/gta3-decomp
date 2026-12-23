@@ -412,6 +412,12 @@ CCam::ProcessPedsDeadBaby(void)
 	GetVectorsReadyForRW();
 }
 
+static bool
+HasNoArrestingCop(CCam *cam)
+{
+	return !cam->CamTargetEntity->IsPed() || ((CPlayerPed*)TheCamera.pTargetEntity)->m_pArrestingCop == nil;
+}
+
 bool
 CCam::ProcessArrestCamOne(void)
 {
@@ -420,7 +426,7 @@ CCam::ProcessArrestCamOne(void)
 		return true;
 
 #ifdef FIX_BUGS
-	if(!CamTargetEntity->IsPed() || ((CPlayerPed*)TheCamera.pTargetEntity)->m_pArrestingCop == nil)
+	if(HasNoArrestingCop(this))
 		return true;
 #endif
 
