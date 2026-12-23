@@ -390,6 +390,22 @@ FindCarCamSet(CVehicle *car, bool isBike, bool isPlane, bool isHeli)
 	return camSetArrPos;
 }
 
+static float
+FindMovementHeading(CVehicle *car, float camRightHeading)
+{
+	float velocityRightHeading;
+	if (car->m_vecMoveSpeed.Magnitude2D() <= 0.02f)
+		velocityRightHeading = camRightHeading;
+	else
+		velocityRightHeading = car->m_vecMoveSpeed.Heading() - HALFPI;
+
+	if (velocityRightHeading < camRightHeading - PI)
+		velocityRightHeading = velocityRightHeading + TWOPI;
+	else if (velocityRightHeading > camRightHeading + PI)
+		velocityRightHeading = velocityRightHeading - TWOPI;
+	return velocityRightHeading;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -559,16 +575,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	if (camRightHeading < -PI)
 		camRightHeading = camRightHeading + TWOPI;
 
-	float velocityRightHeading;
-	if (car->m_vecMoveSpeed.Magnitude2D() <= 0.02f)
-		velocityRightHeading = camRightHeading;
-	else
-		velocityRightHeading = car->m_vecMoveSpeed.Heading() - HALFPI;
-
-	if (velocityRightHeading < camRightHeading - PI)
-		velocityRightHeading = velocityRightHeading + TWOPI;
-	else if (velocityRightHeading > camRightHeading + PI)
-		velocityRightHeading = velocityRightHeading - TWOPI;
+	float velocityRightHeading = FindMovementHeading(car, camRightHeading);
 
 	float betaChangeMult1 = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][10];
 	float betaChangeLimit = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][11];
