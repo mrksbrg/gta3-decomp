@@ -1053,17 +1053,23 @@ StopGettingIntoCar(CPed *ped, CVehicle *veh)
 		veh->m_nNumGettingIn--;
 }
 
+static void
+ReturnToIdleAnim(CPed *ped)
+{
+	if (ped->m_pVehicleAnim)
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+
+	ped->RestartNonPartialAnims();
+
+	if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE))
+		CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 100.0f);
+}
+
 void
 CPed::QuitEnteringCar(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (m_pVehicleAnim)
-		m_pVehicleAnim->blendDelta = -1000.0f;
-	
-	RestartNonPartialAnims();
-
-	if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE))
-		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
+	ReturnToIdleAnim(this);
 	
 	if (veh) {
 		StopGettingIntoCar(this, veh);
