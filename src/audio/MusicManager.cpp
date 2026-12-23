@@ -529,6 +529,37 @@ cMusicManager::ServiceFrontEndMode()
 		SampleManager.SetStreamedVolumeAndPan((CPad::GetPad(0)->bDisplayNoControllerMessage || CPad::GetPad(0)->bObsoleteControllerMessage) ? 0 : 100, 63, FALSE);
 }
 
+static void
+SetSlowMotionVolume()
+{
+	uint8 volume;
+	float DistToTargetSq = (TheCamera.pTargetEntity->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
+	if (DistToTargetSq >= SQR(55.0f)) {
+		SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
+	} else if (DistToTargetSq >= SQR(10.0f)) {
+		volume = ((45.0f - (Sqrt(DistToTargetSq) - 10.0f)) / 45.0f * 100.0f);
+		uint8 pan;
+		if (AudioManager.ShouldDuckMissionAudio())
+			volume /= 4;
+		if (volume > 0) {
+			CVector panVec;
+			AudioManager.TranslateEntity(&TheCamera.pTargetEntity->GetPosition(), &panVec);
+			pan = AudioManager.ComputePan(55.0f, &panVec);
+		} else {
+			pan = 0;
+		}
+		if (gRetuneCounter)
+			volume /= 4;
+		SampleManager.SetStreamedVolumeAndPan(volume, pan, FALSE);
+	} else if (AudioManager.ShouldDuckMissionAudio()) {
+		SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
+	} else if (gRetuneCounter) {
+		SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
+	} else {
+		SampleManager.SetStreamedVolumeAndPan(100, 63, FALSE);
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -652,31 +683,7 @@ cMusicManager::ServiceGameMode()
 			}
 			if (CTimer::GetIsSlowMotionActive()) {
 				if (TheCamera.pTargetEntity != nil) {
-					float DistToTargetSq = (TheCamera.pTargetEntity->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
-					if (DistToTargetSq >= SQR(55.0f)) {
-						SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-					} else if (DistToTargetSq >= SQR(10.0f)) {
-						volume = ((45.0f - (Sqrt(DistToTargetSq) - 10.0f)) / 45.0f * 100.0f);
-						uint8 pan;
-						if (AudioManager.ShouldDuckMissionAudio())
-							volume /= 4;
-						if (volume > 0) {
-							CVector panVec;
-							AudioManager.TranslateEntity(&TheCamera.pTargetEntity->GetPosition(), &panVec);
-							pan = AudioManager.ComputePan(55.0f, &panVec);
-						} else {
-							pan = 0;
-						}
-						if (gRetuneCounter)
-							volume /= 4;
-						SampleManager.SetStreamedVolumeAndPan(volume, pan, FALSE);
-					} else if (AudioManager.ShouldDuckMissionAudio()) {
-						SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
-					} else if (gRetuneCounter) {
-						SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
-					} else {
-						SampleManager.SetStreamedVolumeAndPan(100, 63, FALSE);
-					}
+					SetSlowMotionVolume();
 				}
 			} else if (AudioManager.ShouldDuckMissionAudio()) {
 				SampleManager.SetStreamedVolumeAndPan(25, 63, FALSE);
