@@ -727,6 +727,27 @@ SpawnPlanes(int32 model)
 	}
 }
 
+static void
+LoadOtherFlightPaths()
+{
+	if(pPath2Nodes == nil){
+		pPath2Nodes = CPlane::LoadPath("data\\paths\\flight2.dat", NumPath2Nodes, TotalLengthOfFlightPath2, true);
+		TotalDurationOfFlightPath2 = TotalLengthOfFlightPath2/CRUISE_SPEED;
+	}
+
+	// Mission Cesna
+	if(pPath3Nodes == nil){
+		pPath3Nodes = CPlane::LoadPath("data\\paths\\flight3.dat", NumPath3Nodes, TotalLengthOfFlightPath3, false);
+		TotalDurationOfFlightPath3 = TotalLengthOfFlightPath3/CRUISE_SPEED;
+	}
+
+	// Mission Cesna
+	if(pPath4Nodes == nil){
+		pPath4Nodes = CPlane::LoadPath("data\\paths\\flight4.dat", NumPath4Nodes, TotalLengthOfFlightPath4, false);
+		TotalDurationOfFlightPath4 = TotalLengthOfFlightPath4/CRUISE_SPEED;
+	}
+}
+
 void
 CPlane::InitPlanes(void)
 {
@@ -766,22 +787,7 @@ CPlane::InitPlanes(void)
 	}
 
 	// Dodo
-	if(pPath2Nodes == nil){
-		pPath2Nodes = LoadPath("data\\paths\\flight2.dat", NumPath2Nodes, TotalLengthOfFlightPath2, true);
-		TotalDurationOfFlightPath2 = TotalLengthOfFlightPath2/CRUISE_SPEED;
-	}
-
-	// Mission Cesna
-	if(pPath3Nodes == nil){
-		pPath3Nodes = LoadPath("data\\paths\\flight3.dat", NumPath3Nodes, TotalLengthOfFlightPath3, false);
-		TotalDurationOfFlightPath3 = TotalLengthOfFlightPath3/CRUISE_SPEED;
-	}
-
-	// Mission Cesna
-	if(pPath4Nodes == nil){
-		pPath4Nodes = LoadPath("data\\paths\\flight4.dat", NumPath4Nodes, TotalLengthOfFlightPath4, false);
-		TotalDurationOfFlightPath4 = TotalLengthOfFlightPath4/CRUISE_SPEED;
-	}
+	LoadOtherFlightPaths();
 
 	CStreaming::LoadAllRequestedModels(false);
 	CStreaming::RequestModel(MI_AIRTRAIN, 0);
