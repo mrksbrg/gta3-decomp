@@ -60,4 +60,4 @@ lap2-058,src/weapons/ProjectileInfo.cpp,smell overall code complexity,2026-12-24
 lap2-059,src/vehicles/CraneUpdate.cpp,smell overall code complexity,2026-12-24 00:34,eb59f4ba5c,6.24,4,2026-12-24 00:35,ba05823dd1,6.55,kept
 lap2-060,src/peds/PlayerMove.cpp,smell overall code complexity,2026-12-24 00:35,3a470c47c7,6.7,5,2026-12-24 00:36,3be5e12cb1,7.14,kept
 lap2-061,src/peds/PedCarJack.cpp,smell overall code complexity,2026-12-24 00:36,1ae06a74fc,9.09,5,2026-12-24 00:37,9eab838692,9.09,undone
-lap2-062,src/vehicles/VehicleDamage.cpp,smell overall code complexity,2026-12-24 00:37,e7bce61320,8.21,,,,,open
+lap2-062,src/vehicles/VehicleDamage.cpp,smell overall code complexity,2026-12-24 00:37,e7bce61320,8.21,9,2026-12-24 00:38,960561bae3,8.44,kept
