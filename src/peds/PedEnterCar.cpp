@@ -569,6 +569,17 @@ WillDriverFlee(CPed *driver, CVehicle *veh)
 }
 
 static void
+MakeDriverFight(CPed *ped, CVehicle *veh, CPed *driver)
+{
+	driver->bGonnaKillTheCarJacker = true;
+	veh->pDriver->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped);
+
+	if (veh->pDriver->m_nPedType == PEDTYPE_COP && ped->IsPlayer()) {
+		FindPlayerPed()->SetWantedLevelNoDrop(1);
+	}
+}
+
+static void
 MakeDriverFleeOrFight(CPed *ped, CVehicle *veh, CPed *driver)
 {
 	if (!driver->IsPlayer()) {
@@ -577,12 +588,7 @@ MakeDriverFleeOrFight(CPed *ped, CVehicle *veh, CPed *driver)
 		if (WillDriverFlee(driver, veh)) {
 			driver->bFleeAfterExitingCar = true;
 		} else {
-			driver->bGonnaKillTheCarJacker = true;
-			veh->pDriver->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped);
-
-			if (veh->pDriver->m_nPedType == PEDTYPE_COP && ped->IsPlayer()) {
-				FindPlayerPed()->SetWantedLevelNoDrop(1);
-			}
+			MakeDriverFight(ped, veh, driver);
 		}
 	}
 }
