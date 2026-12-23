@@ -22,4 +22,4 @@ mac-020,src/renderer/SpecialFX.cpp,smell nested and complex functions,2026-12-23
 mac-021,src/audio/AudioLogicAircraft.cpp,smell repeated block,2026-12-23 20:34,ccfb4e7c20,8.41,2,2026-12-23 20:35,0e31ab7ce9,8.67,kept
 mac-022,src/audio/AudioLogicScriptObject.cpp,smell repeated block,2026-12-23 20:35,10f0205127,4.31,5,2026-12-23 20:36,8caa01a87a,4.81,kept
 mac-023,src/audio/AudioLogicVehicle.cpp,smell repeated block,2026-12-23 20:36,4edeb7a5de,4.65,2,2026-12-23 20:36,66a5c77abe,4.72,kept
-mac-024,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessPlayersVehicleEngine,2026-12-23 20:36,7828f754dd,4.72,,,,,open
+mac-024,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessPlayersVehicleEngine,2026-12-23 20:36,7828f754dd,4.72,0,2026-12-23 20:37,aec5b6c92f,4.72,undone
