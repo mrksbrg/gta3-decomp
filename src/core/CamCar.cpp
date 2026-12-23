@@ -395,6 +395,17 @@ IsActiveCam(CCam *cam)
 	return &TheCamera.Cams[TheCamera.ActiveCam] == cam;
 }
 
+static void
+TurnToRequestedDirection(CCam *cam, float TargetOrientation)
+{
+	if(TheCamera.m_bCamDirectlyBehind && IsActiveCam(cam))
+		cam->Beta = TargetOrientation;
+	if(TheCamera.m_bCamDirectlyInFront && IsActiveCam(cam))
+		cam->Beta = TargetOrientation + PI;
+	if(TheCamera.m_bUseTransitionBeta && IsActiveCam(cam))
+		cam->Beta = cam->m_fTransitionBeta;
+}
+
 // Rotate cam behind the car when the car is moving forward
 bool
 CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
@@ -430,12 +441,7 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 	if(m_bFixingBeta || SetBeta){
 		WellBufferMe(TargetOrientation, &Beta, &BetaSpeed, 0.15f, 0.007f, true);
 
-		if(TheCamera.m_bCamDirectlyBehind && IsActiveCam(this))
-			Beta = TargetOrientation;
-		if(TheCamera.m_bCamDirectlyInFront && IsActiveCam(this))
-			Beta = TargetOrientation + PI;
-		if(TheCamera.m_bUseTransitionBeta && IsActiveCam(this))
-			Beta = m_fTransitionBeta;
+		TurnToRequestedDirection(this, TargetOrientation);
 
 		Source.x = TargetCoors.x - Cos(Beta)*Dist;
 		Source.y = TargetCoors.y - Sin(Beta)*Dist;
