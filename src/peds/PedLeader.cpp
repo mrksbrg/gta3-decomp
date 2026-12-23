@@ -265,19 +265,10 @@ CPed::SetFormation(eFormation type)
 	m_pedFormation = type;
 }
 
-CVector
-CPed::GetFormationPosition(void)
+static void
+ChooseFormationOffset(CPed *ped, CVector &formationOffset)
 {
-	if (m_pedInObjective->m_nPedState == PED_DEAD) {
-		if (!m_pedInObjective->m_pedInObjective) {
-			m_pedInObjective = nil;
-			return GetPosition();
-		}
-		m_pedInObjective = m_pedInObjective->m_pedInObjective;
-	}
-
-	CVector formationOffset;
-	switch (m_pedFormation) {
+	switch (ped->m_pedFormation) {
 		case FORMATION_REAR:
 			formationOffset = CVector(0.0f, -1.5f, 0.0f);
 			break;
@@ -306,6 +297,21 @@ CPed::GetFormationPosition(void)
 			formationOffset = CVector(0.0f, 0.0f, 0.0f);
 			break;
 	}
+}
+
+CVector
+CPed::GetFormationPosition(void)
+{
+	if (m_pedInObjective->m_nPedState == PED_DEAD) {
+		if (!m_pedInObjective->m_pedInObjective) {
+			m_pedInObjective = nil;
+			return GetPosition();
+		}
+		m_pedInObjective = m_pedInObjective->m_pedInObjective;
+	}
+
+	CVector formationOffset;
+	ChooseFormationOffset(this, formationOffset);
 	return formationOffset + m_pedInObjective->GetPosition();
 }
 
