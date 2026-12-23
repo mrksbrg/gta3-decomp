@@ -331,20 +331,27 @@ INITSAVEBUF
 VALIDATESAVEBUF(*size)
 }
 
-void CPools::SaveObjectPool(uint8* buf, uint32* size)
+static int
+CountMissionObjects(int nPoolSize)
 {
-INITSAVEBUF
-	CProjectileInfo::RemoveAllProjectiles();
-	CObject::DeleteAllTempObjects();
 	int nObjects = 0;
-	int nPoolSize = GetObjectPool()->GetSize();
 	for (int i = 0; i < nPoolSize; i++) {
-		CObject* pObject = GetObjectPool()->GetSlot(i);
+		CObject* pObject = CPools::GetObjectPool()->GetSlot(i);
 		if (!pObject)
 			continue;
 		if (pObject->ObjectCreatedBy == MISSION_OBJECT)
 			++nObjects;
 	}
+	return nObjects;
+}
+
+void CPools::SaveObjectPool(uint8* buf, uint32* size)
+{
+INITSAVEBUF
+	CProjectileInfo::RemoveAllProjectiles();
+	CObject::DeleteAllTempObjects();
+	int nPoolSize = GetObjectPool()->GetSize();
+	int nObjects = CountMissionObjects(nPoolSize);
 	*size = nObjects * (sizeof(int16) + sizeof(int) + sizeof(CCompressedMatrix) +
 		sizeof(float) + sizeof(CCompressedMatrix) + sizeof(int8) + 7 * sizeof(bool) + sizeof(float) +
 		sizeof(int8) + sizeof(int8) + sizeof(uint32) + 2 * sizeof(uint32)) + sizeof(int);
