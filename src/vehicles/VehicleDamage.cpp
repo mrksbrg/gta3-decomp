@@ -121,6 +121,17 @@ ReactToDamage(CVehicle *vehicle, CEntity *damagedBy, float oldHealth, bool bFrig
 	}
 }
 
+static void
+Explode(CVehicle *vehicle, CEntity *damagedBy, eWeaponType weaponType)
+{
+	if (weaponType == WEAPONTYPE_EXPLOSION) {
+		// between 1000 and 3047. Also not very nice: can't be saved by respray or cheat
+		BlowUpLater(vehicle, damagedBy);
+	}
+	else
+		vehicle->BlowUpCar(damagedBy);
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -182,12 +193,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		}
 		else {
 			m_fHealth = 0.0f;
-			if (weaponType == WEAPONTYPE_EXPLOSION) {
-				// between 1000 and 3047. Also not very nice: can't be saved by respray or cheat
-				BlowUpLater(this, damagedBy);
-			}
-			else
-				BlowUpCar(damagedBy);
+			Explode(this, damagedBy, weaponType);
 		}
 	}
 #ifdef FIX_BUGS // removing dumb case when shooting police car in player's own garage gives wanted level
