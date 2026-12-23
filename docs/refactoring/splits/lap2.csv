@@ -36,3 +36,4 @@ src/audio/RadioStation.cpp,src/audio/MusicManager.cpp,24d46adaaa
 src/vehicles/VehicleDamage.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
 src/vehicles/VehicleOccupants.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
 src/vehicles/VehiclePhysics.cpp,src/vehicles/Vehicle.cpp,dcfce878a1
+src/peds/PedSetObjective.cpp,src/peds/PedObjective.cpp,361dafcce9
