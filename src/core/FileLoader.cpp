@@ -241,6 +241,20 @@ CFileLoader::LoadCollisionFile(const char *filename)
 	POP_MEMID();
 }
 
+static void
+LoadColSpheres(uint8 *&buf, CColModel &model)
+{
+	if(model.numSpheres > 0){
+		model.spheres = (CColSphere*)RwMalloc(model.numSpheres*sizeof(CColSphere));
+		REGISTER_MEMPTR(&model.spheres);
+		for(int i = 0; i < model.numSpheres; i++){
+			model.spheres[i].Set(*(float*)buf, *(CVector*)(buf+4), buf[16], buf[17]);
+			buf += 20;
+		}
+	}else
+		model.spheres = nil;
+}
+
 void
 CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 {
@@ -258,15 +272,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 	model.boundingBox.max.z = *(float*)(buf+36);
 	model.numSpheres = *(int16*)(buf+40);
 	buf += 44;
-	if(model.numSpheres > 0){
-		model.spheres = (CColSphere*)RwMalloc(model.numSpheres*sizeof(CColSphere));
-		REGISTER_MEMPTR(&model.spheres);
-		for(i = 0; i < model.numSpheres; i++){
-			model.spheres[i].Set(*(float*)buf, *(CVector*)(buf+4), buf[16], buf[17]);
-			buf += 20;
-		}
-	}else
-		model.spheres = nil;
+	LoadColSpheres(buf, model);
 
 	model.numLines = *(int16*)buf;
 	buf += 4;
