@@ -1464,6 +1464,15 @@ cSampleManager::GetSampleLength(uint32 nSample)
 	return m_aSamples[nSample].nSize / sizeof(uint16);
 }
 
+static void
+SetEffectsLevel(float fRatio)
+{
+	if ( _usingEFX )
+		_fEffectsLevel = (1.0f - fRatio) * 0.4f;
+	else
+		_fEffectsLevel = (1.0f - fRatio) * 0.7f;
+}
+
 bool8 cSampleManager::UpdateReverb(void)
 {
 	if ( !usingEAX && !_usingEFX )
@@ -1524,10 +1533,7 @@ bool8 cSampleManager::UpdateReverb(void)
 	}
 	else
 	{
-		if ( _usingEFX )
-			_fEffectsLevel = (1.0f - fRatio) * 0.4f;
-		else
-			_fEffectsLevel = (1.0f - fRatio) * 0.7f;
+		SetEffectsLevel(fRatio);
 	}
 
 	_fPrevEaxRatioDestination = fRatio;
