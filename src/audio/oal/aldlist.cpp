@@ -147,6 +147,14 @@ void ALDeviceList::GetDeviceVersion(unsigned int index, int *major, int *minor)
 	return;
 }
 
+static void DeleteSourcesOneByOne(ALuint *uiSources)
+{
+	for (unsigned int i = 0; i < 256; i++)
+	{
+		alDeleteSources(1, &uiSources[i]);
+	}
+}
+
 /*
  * Returns the maximum number of Sources that can be generate on the given device
  */
@@ -292,10 +300,7 @@ unsigned int ALDeviceList::GetMaxNumSources()
 	alDeleteSources(iSourceCount, uiSources);
 	if (alGetError() != AL_NO_ERROR)
 	{
-		for (unsigned int i = 0; i < 256; i++)
-		{
-			alDeleteSources(1, &uiSources[i]);
-		}
+		DeleteSourcesOneByOne(uiSources);
 	}
 
 	return iSourceCount;
