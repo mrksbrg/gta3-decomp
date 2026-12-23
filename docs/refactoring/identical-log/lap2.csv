@@ -242,3 +242,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CCrane::GoTowardsTarget,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCrane::GoTowardsTarget,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CTrain::InitTrains,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CVehicle::FlyingControl,src/vehicles/Vehicle.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Vehicle.cpp: FlyDodo is new; CVehicle::FlyingControl differs; CVehicle::FlyingControl is new
