@@ -129,4 +129,4 @@ lap1-127,src/core/Game.cpp,function CGame::ReInitGameObjectVariables,2026-12-23 
 lap1-128,src/core/Game.cpp,function CGame::Initialise,2026-12-23 18:31,782c798722,4.49,11,2026-12-23 18:32,eb83f5a8a1,4.61,kept
 lap1-129,src/core/Fire.cpp,function BurnPed,2026-12-23 18:32,b0ec214f62,6.53,0,2026-12-23 18:33,b3d03b76a9,6.53,undone
 lap1-130,src/core/Fire.cpp,function BurnPed,2026-12-23 18:33,4a09dbf21e,6.53,2,2026-12-23 18:33,538dccf540,6.63,kept
-lap1-131,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:33,6c06949c3a,6.63,,,,,open
+lap1-131,src/core/Fire.cpp,function CFireManager::StartFire,2026-12-23 18:33,6c06949c3a,6.63,0,2026-12-23 18:34,beea1dd414,6.63,undone
