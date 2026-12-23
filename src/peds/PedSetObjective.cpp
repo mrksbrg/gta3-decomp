@@ -90,6 +90,19 @@ CPed::IsTemporaryObjective(eObjective objective)
 		objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER;
 }
 
+static void
+ReplaceSimpleObjective(CPed *ped, eObjective newObj)
+{
+	if (ped->IsTemporaryObjective(ped->m_objective)) {
+		ped->m_prevObjective = newObj;
+	} else {
+		if (ped->m_objective != newObj)
+			ped->SetStoredObjective();
+
+		ped->m_objective = newObj;
+	}
+}
+
 void
 CPed::SetObjective(eObjective newObj)
 {
@@ -125,14 +138,7 @@ CPed::SetObjective(eObjective newObj)
 		if (m_objective == newObj)
 			return;
 
-		if (IsTemporaryObjective(m_objective)) {
-			m_prevObjective = newObj;
-		} else {
-			if (m_objective != newObj)
-				SetStoredObjective();
-
-			m_objective = newObj;
-		}
+		ReplaceSimpleObjective(this, newObj);
 		bObjectiveCompleted = false;
 
 		switch (newObj) {
