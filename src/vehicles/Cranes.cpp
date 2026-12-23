@@ -309,16 +309,10 @@ ExplainRefusal(CCrane *crane, CVehicle *pVehicle)
 }
 
 static bool
-IsTakenByMilitary(CCrane *crane, CVehicle *pVehicle)
-{
-	return crane->m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex());
-}
-
-static bool
 IsCarOfNoUse(CCrane *crane, CVehicle *pVehicle)
 {
 	return !crane->DoesCranePickUpThisCarType(pVehicle->GetModelIndex()) ||
-		IsTakenByMilitary(crane, pVehicle);
+		crane->m_bIsMilitaryCrane && CCranes::DoesMilitaryCraneHaveThisOneAlready(pVehicle->GetModelIndex());
 }
 
 static void
