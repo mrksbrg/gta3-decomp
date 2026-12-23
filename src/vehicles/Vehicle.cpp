@@ -668,6 +668,15 @@ FleeIfDriving(CVehicle *vehicle)
 	}
 }
 
+static void
+FleeInCar(CVehicle *vehicle)
+{
+	CCarCtrl::SwitchVehicleToRealPhysics(vehicle);
+	vehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	vehicle->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * vehicle->pHandling->Transmission.fMaxCruiseVelocity;
+	vehicle->SetStatus(STATUS_PHYSICS);
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -718,10 +727,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			(GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS) &&
 			AutoPilot.m_nCarMission == MISSION_CRUISE) {
 			if (m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
-				CCarCtrl::SwitchVehicleToRealPhysics(this);
-				AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-				AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * pHandling->Transmission.fMaxCruiseVelocity;
-				SetStatus(STATUS_PHYSICS);
+				FleeInCar(this);
 			}
 		}
 		m_nLastWeaponDamage = weaponType;
