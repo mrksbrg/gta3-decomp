@@ -1635,11 +1635,34 @@ SetReeferEngineFreq(cAudioManager *audio, cVehicleParams &params, CBoat *boat)
 	return Vol;
 }
 
+static uint8
+SetOtherBoatEngineSample(cAudioManager *audio, CBoat *boat)
+{
+	float gasPedal;
+	uint8 Vol;
+
+	gasPedal = Abs(boat->m_fGasPedal);
+	if (gasPedal > 0.0f) {
+		Vol = (BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
+		audio->m_sQueueSample.m_nFrequency = (4000 * gasPedal) + 8000;
+		if (!boat->m_bIsAnchored)
+			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+		audio->m_sQueueSample.m_nCounter = 40;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
+	} else {
+		audio->m_sQueueSample.m_nFrequency = 11025;
+		Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME;
+		audio->m_sQueueSample.m_nCounter = 39;
+		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
+	}
+
+	return Vol;
+}
+
 bool8
 cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 {
 	CBoat *boat;
-	float gasPedal;
 	float padAccelerate;
 	uint8 Vol;
 	float oneShotVol;
@@ -1714,20 +1737,7 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 				LastVol = Vol;
 				LastAccel = padAccelerate;
 			} else {
-				gasPedal = Abs(boat->m_fGasPedal);
-				if (gasPedal > 0.0f) {
-					Vol = (BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
-					m_sQueueSample.m_nFrequency = (4000 * gasPedal) + 8000;
-					if (!boat->m_bIsAnchored)
-						m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
-					m_sQueueSample.m_nCounter = 40;
-					m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
-				} else {
-					m_sQueueSample.m_nFrequency = 11025;
-					Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME;
-					m_sQueueSample.m_nCounter = 39;
-					m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
-				}
+				Vol = SetOtherBoatEngineSample(this, boat);
 			}
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
