@@ -210,6 +210,30 @@ void CCranes::UpdateCranes(void)
 	}
 }
 
+static void
+ReachForVehicle(CCrane *crane)
+{
+	float fAngle, fOffset, fHeight;
+	crane->FindParametersForTarget(
+		crane->m_pVehiclePickedUp->GetPosition().x,
+		crane->m_pVehiclePickedUp->GetPosition().y,
+		crane->m_pVehiclePickedUp->GetPosition().z + crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z,
+		&fAngle, &fOffset, &fHeight);
+	if (crane->GoTowardsTarget(fAngle, fOffset, fHeight)) {
+		CVector distance = crane->m_pVehiclePickedUp->GetPosition() - crane->m_vecHookCurPos;
+		distance.z += crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;
+		if (distance.MagnitudeSqr() < SQR(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
+			crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT;
+			crane->m_vecHookVelocity *= 0.4f;
+			crane->m_pVehiclePickedUp->bLightsOn = false;
+			crane->m_pVehiclePickedUp->bUsesCollision = false;
+			if (crane->m_bIsCrusher)
+				crane->m_pVehiclePickedUp->bCollisionProof = true;
+			DMAudio.PlayOneShot(crane->m_nAudioEntity, SOUND_CRANE_PICKUP, 0.0f);
+		}
+	}
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -263,25 +287,7 @@ void CCrane::Update(void)
 					m_nCraneState = IDLE;
 				}
 				else {
-					float fAngle, fOffset, fHeight;
-					FindParametersForTarget(
-						m_pVehiclePickedUp->GetPosition().x,
-						m_pVehiclePickedUp->GetPosition().y,
-						m_pVehiclePickedUp->GetPosition().z + m_pVehiclePickedUp->GetColModel()->boundingBox.max.z,
-						&fAngle, &fOffset, &fHeight);
-					if (GoTowardsTarget(fAngle, fOffset, fHeight)) {
-						CVector distance = m_pVehiclePickedUp->GetPosition() - m_vecHookCurPos;
-						distance.z += m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;
-						if (distance.MagnitudeSqr() < SQR(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
-							m_nCraneState = GOING_TOWARDS_TARGET_ONLY_HEIGHT;
-							m_vecHookVelocity *= 0.4f;
-							m_pVehiclePickedUp->bLightsOn = false;
-							m_pVehiclePickedUp->bUsesCollision = false;
-							if (m_bIsCrusher)
-								m_pVehiclePickedUp->bCollisionProof = true;
-							DMAudio.PlayOneShot(m_nAudioEntity, SOUND_CRANE_PICKUP, 0.0f);
-						}
-					}
+					ReachForVehicle(this);
 				}
 			}
 			else
