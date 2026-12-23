@@ -80,4 +80,4 @@ lap1-078,src/core/Streaming.cpp,function CStreaming::IsTxdUsedByRequestedModels,
 lap1-079,src/core/Streaming.cpp,function CStreaming::RequestModel,2026-12-23 17:08,a3123d522f,1.31,3,2026-12-23 17:09,757a623418,1.32,kept
 lap1-080,src/core/Pad.cpp,function CPad::EditCodesForControls,2026-12-23 17:09,72c3708d95,2.26,5,2026-12-23 17:10,ecce7bff10,2.3,kept
 lap1-081,src/core/Pad.cpp,function ChangePlayerCheat,2026-12-23 17:10,0ab3d4f05c,2.3,1,2026-12-23 17:10,06b1902a7a,2.32,kept
-lap1-082,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown,2026-12-23 17:11,f9d2f07bd3,2.2,,,,,open
+lap1-082,src/core/ControllerConfig.cpp,function CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown,2026-12-23 17:11,f9d2f07bd3,2.2,2,2026-12-23 17:11,3f6eb36ea5,2.25,kept
