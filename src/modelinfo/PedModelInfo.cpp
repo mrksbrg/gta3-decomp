@@ -221,6 +221,20 @@ FindHeadRadiusCB(RwObject *object, void *data)
 	return nil;
 }
 
+static void
+CombineParentMatricesOfNode(RwMatrix *mat, RwFrame *nodeFrame, RwFrame *root)
+{
+	const char *name = GetFrameNodeName(nodeFrame);
+	for(nodeFrame = RwFrameGetParent(nodeFrame);
+	    nodeFrame; 
+	    nodeFrame = RwFrameGetParent(nodeFrame)){
+		name = GetFrameNodeName(nodeFrame);
+		RwMatrixTransform(mat, RwFrameGetMatrix(nodeFrame), rwCOMBINEPOSTCONCAT);
+		if(RwFrameGetParent(nodeFrame) == root)
+			break;
+	}
+}
+
 void
 CPedModelInfo::CreateHitColModel(void)
 {
@@ -250,15 +264,7 @@ CPedModelInfo::CreateHitColModel(void)
 		if(m_pColNodeInfos[i].pieceType == PEDPIECE_HEAD)
 			RwFrameForAllObjects(nodeFrame, FindHeadRadiusCB, &radius);
 		RwMatrixTransform(mat, RwFrameGetMatrix(nodeFrame), rwCOMBINEREPLACE);
-		const char *name = GetFrameNodeName(nodeFrame);
-		for(nodeFrame = RwFrameGetParent(nodeFrame);
-		    nodeFrame; 
-		    nodeFrame = RwFrameGetParent(nodeFrame)){
-			name = GetFrameNodeName(nodeFrame);
-			RwMatrixTransform(mat, RwFrameGetMatrix(nodeFrame), rwCOMBINEPOSTCONCAT);
-			if(RwFrameGetParent(nodeFrame) == root)
-				break;
-		}
+		CombineParentMatricesOfNode(mat, nodeFrame, root);
 		spheres[i].center = mat->pos + CVector(m_pColNodeInfos[i].x, 0.0f, m_pColNodeInfos[i].z);
 		spheres[i].radius = radius;
 		spheres[i].surface = SURFACE_PED;
