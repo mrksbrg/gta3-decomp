@@ -393,53 +393,54 @@ CreateTxdImageForVideoCard()
 	for (i = 0; i < TXDSTORESIZE; i++) {
 		ConvertingTexturesScreen(i, TXDSTORESIZE, "CVT_MSG");
 
-		if (CTxdStore::GetSlot(i) != nil && CStreaming::IsObjectInCdImage(i + STREAM_OFFSET_TXD)) {
+		if (!(CTxdStore::GetSlot(i) != nil && CStreaming::IsObjectInCdImage(i + STREAM_OFFSET_TXD)))
+			continue;
+
 #ifdef FIX_BUGS
-			if(strcmp(CTxdStore::GetTxdName(i), "generic") == 0)
-				continue;
+		if(strcmp(CTxdStore::GetTxdName(i), "generic") == 0)
+			continue;
 #endif
 
-			CStreaming::RequestTxd(i, STREAMFLAGS_KEEP_IN_MEMORY);
-			CStreaming::RequestModelStream(0);
-			CStreaming::FlushChannels();
+		CStreaming::RequestTxd(i, STREAMFLAGS_KEEP_IN_MEMORY);
+		CStreaming::RequestModelStream(0);
+		CStreaming::FlushChannels();
 
-			char filename[64];
-			sprintf(filename, "%s.txd", CTxdStore::GetTxdName(i));
+		char filename[64];
+		sprintf(filename, "%s.txd", CTxdStore::GetTxdName(i));
 
-			if (CTxdStore::GetSlot(i)->texDict) {
+		if (CTxdStore::GetSlot(i)->texDict) {
 
-				int32 pos = STREAMTELL(img);
+			int32 pos = STREAMTELL(img);
 
-				if (RwTexDictionaryStreamWrite(CTxdStore::GetSlot(i)->texDict, img) == nil) {
-					DealWithTxdWriteError(i, TXDSTORESIZE, "CVT_ERR");
-					RwStreamClose(img, nil);
-					delete []buf;
-					delete pDir;
-					CStreaming::RemoveTxd(i);
-#ifdef RW_GL3
-					rw::gl3::needToReadBackTextures = false;
-#endif
-					return false;
-				}
-
-				int32 size = STREAMTELL(img) - pos;
-				int32 num = size % CDSTREAM_SECTOR_SIZE;
-
-				size /= CDSTREAM_SECTOR_SIZE;
-				if (num != 0) {
-					size++;
-					num = CDSTREAM_SECTOR_SIZE - num;
-					RwStreamWrite(img, buf, num);
-				}
-
-				dirInfo.offset = pos / CDSTREAM_SECTOR_SIZE;
-				dirInfo.size = size;
-				strncpy(dirInfo.name, filename, sizeof(dirInfo.name));
-				pDir->AddItem(dirInfo);
+			if (RwTexDictionaryStreamWrite(CTxdStore::GetSlot(i)->texDict, img) == nil) {
+				DealWithTxdWriteError(i, TXDSTORESIZE, "CVT_ERR");
+				RwStreamClose(img, nil);
+				delete []buf;
+				delete pDir;
 				CStreaming::RemoveTxd(i);
+#ifdef RW_GL3
+				rw::gl3::needToReadBackTextures = false;
+#endif
+				return false;
 			}
-			CStreaming::FlushRequestList();
+
+			int32 size = STREAMTELL(img) - pos;
+			int32 num = size % CDSTREAM_SECTOR_SIZE;
+
+			size /= CDSTREAM_SECTOR_SIZE;
+			if (num != 0) {
+				size++;
+				num = CDSTREAM_SECTOR_SIZE - num;
+				RwStreamWrite(img, buf, num);
+			}
+
+			dirInfo.offset = pos / CDSTREAM_SECTOR_SIZE;
+			dirInfo.size = size;
+			strncpy(dirInfo.name, filename, sizeof(dirInfo.name));
+			pDir->AddItem(dirInfo);
+			CStreaming::RemoveTxd(i);
 		}
+		CStreaming::FlushRequestList();
 	}
 
 #ifdef DISABLE_VSYNC_ON_TEXTURE_CONVERSION
