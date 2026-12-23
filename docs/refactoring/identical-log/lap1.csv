@@ -421,3 +421,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CMenuManager::BuildStatLine,src/core/FrontendStats.cpp,identical,19.44.35230,d06a7ceb3560,
