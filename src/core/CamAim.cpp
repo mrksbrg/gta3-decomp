@@ -315,6 +315,19 @@ PlaceCamAtDriver(CCam *cam)
 		cam->Source.z += 0.5f;
 }
 
+static void
+LookAheadFromDriver(CCam *cam)
+{
+	cam->Front = cam->CamTargetEntity->GetForward();
+	cam->Front.Normalise();
+	cam->Up = cam->CamTargetEntity->GetUp();
+	cam->Up.Normalise();
+	CVector Right = CrossProduct(cam->Front, cam->Up);
+	Right.Normalise();
+	cam->Up = CrossProduct(Right, cam->Front);
+	cam->Up.Normalise();
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -422,14 +435,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 				DontLookThroughWorldFixer = 0.0f;
 		}
 		Source.z += DontLookThroughWorldFixer;
-		Front = CamTargetEntity->GetForward();
-		Front.Normalise();
-		Up = CamTargetEntity->GetUp();
-		Up.Normalise();
-		CVector Right = CrossProduct(Front, Up);
-		Right.Normalise();
-		Up = CrossProduct(Right, Front);
-		Up.Normalise();
+		LookAheadFromDriver(this);
 	}
 
 	ResetStatics = false;
