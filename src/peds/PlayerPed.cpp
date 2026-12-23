@@ -296,6 +296,24 @@ RestartMoveAnims(CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *cur
 		curSprintAssoc->SetCurrentTime(0.0f);
 }
 
+static void
+BlendWalkAndRun(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc)
+{
+	if (player->m_fMoveSpeed < 1.0f) {
+		curWalkAssoc->blendAmount = 1.0f;
+		curRunAssoc->blendAmount = 0.0f;
+		player->m_nMoveState = PEDMOVE_WALK;
+	} else if (player->m_fMoveSpeed < 2.0f) {
+		curWalkAssoc->blendAmount = 2.0f - player->m_fMoveSpeed;
+		curRunAssoc->blendAmount = player->m_fMoveSpeed - 1.0f;
+		player->m_nMoveState = PEDMOVE_RUN;
+	} else {
+		curWalkAssoc->blendAmount = 0.0f;
+		curRunAssoc->blendAmount = 1.0f;
+		player->m_nMoveState = PEDMOVE_RUN;
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -476,19 +494,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				}
 				UseSprintEnergy();
 			} else {
-				if (m_fMoveSpeed < 1.0f) {
-					curWalkAssoc->blendAmount = 1.0f;
-					curRunAssoc->blendAmount = 0.0f;
-					m_nMoveState = PEDMOVE_WALK;
-				} else if (m_fMoveSpeed < 2.0f) {
-					curWalkAssoc->blendAmount = 2.0f - m_fMoveSpeed;
-					curRunAssoc->blendAmount = m_fMoveSpeed - 1.0f;
-					m_nMoveState = PEDMOVE_RUN;
-				} else {
-					curWalkAssoc->blendAmount = 0.0f;
-					curRunAssoc->blendAmount = 1.0f;
-					m_nMoveState = PEDMOVE_RUN;
-				}
+				BlendWalkAndRun(this, curWalkAssoc, curRunAssoc);
 			}
 		}
 	}
