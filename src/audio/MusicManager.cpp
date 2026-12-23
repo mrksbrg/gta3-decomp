@@ -798,10 +798,16 @@ cMusicManager::PlayAnnouncement(uint8 announcement)
 		m_nAnnouncement = announcement;
 }
 
+static bool
+CanPlayFrontEndTrack(cMusicManager *manager, uint32 track)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled && track < TOTAL_STREAMED_SOUNDS;
+}
+
 void
 cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 {
-	if (IsInitialised() && !m_bDisabled && track < TOTAL_STREAMED_SOUNDS) {
+	if (CanPlayFrontEndTrack(this, track)) {
 		if (m_nMusicMode == MUSICMODE_GAME) {
 			if (m_nNextTrack != NO_TRACK) {
 				if (m_bAnnouncementInProgress) {
