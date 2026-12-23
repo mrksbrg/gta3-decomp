@@ -52,6 +52,16 @@ IsBeforeLineEnd(char *line, int lp)
 	return line[lp] != '\n' && line[lp] != '\0';
 }
 
+static void
+SkipWord(char *line, int &lp)
+{
+	while(line[lp] != ' ' && IsBeforeLineEnd(line, lp))
+		lp++;
+	// skip white space
+	while(line[lp] == ' ')
+		lp++;
+}
+
 void
 CPedType::LoadPedData(void)
 {
@@ -97,12 +107,7 @@ CPedType::LoadPedData(void)
 			lp += 7;
 			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
 				flags |= FindPedFlag(word);
-				// skip word
-				while(line[lp] != ' ' && IsBeforeLineEnd(line, lp))
-					lp++;
-				// skip white space
-				while(line[lp] == ' ')
-					lp++;
+				SkipWord(line, lp);
 			}
 			ms_apPedType[type]->m_threats = flags;
 		}else if(strcmp(word, "Avoid") == 0){
@@ -110,12 +115,7 @@ CPedType::LoadPedData(void)
 			lp += 6;
 			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
 				flags |= FindPedFlag(word);
-				// skip word
-				while(line[lp] != ' ' && IsBeforeLineEnd(line, lp))
-					lp++;
-				// skip white space
-				while(line[lp] == ' ')
-					lp++;
+				SkipWord(line, lp);
 			}
 			ms_apPedType[type]->m_avoid = flags;
 		}else{

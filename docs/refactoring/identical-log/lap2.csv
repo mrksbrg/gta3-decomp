@@ -836,3 +836,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CMessages::AddMessageWithString,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CTrain::PreRender,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CTrain::ProcessControl,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPedType::LoadPedData,src/peds/PedType.cpp,identical,19.44.35230,d06a7ceb3560,
