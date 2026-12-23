@@ -1124,6 +1124,14 @@ IsPositionToggled()
 		&& CPad::GetPad(1)->GetLeftShoulder2JustDown();
 }
 
+static bool
+IsRateToggled()
+{
+	return CPad::GetPad(1)->GetSquare()
+		&& CPad::GetPad(1)->GetTriangle()
+		&& CPad::GetPad(1)->GetRightShoulder2JustDown();
+}
+
 void
 DisplayGameDebugText()
 {
@@ -1232,9 +1240,7 @@ DisplayGameDebugText()
 		bDisplayPosn = !bDisplayPosn;
 	}
 
-	if ( CPad::GetPad(1)->GetSquare()
-		&& CPad::GetPad(1)->GetTriangle()
-		&& CPad::GetPad(1)->GetRightShoulder2JustDown() )
+	if ( IsRateToggled() )
 	{
 		bDisplayRate = !bDisplayRate;
 	}
