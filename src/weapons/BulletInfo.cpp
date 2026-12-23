@@ -112,12 +112,18 @@ static bool IsOutsideMap(const CVector& vecPosition)
 		vecPosition.y < -MAP_BORDER || vecPosition.y > MAP_BORDER;
 }
 
+static bool
+CanBeUprooted(CObject *pObject)
+{
+	return pObject->GetIsStatic() && pObject->m_fUprootLimit <= 0.0f;
+}
+
 static void PushHitObject(CEntity* pHitEntity, const CColPoint& point)
 {
 	if (pHitEntity->IsObject()) {
 		CObject* pObject = (CObject*)pHitEntity;
 		if (!pObject->bInfiniteMass) {
-			if (pObject->GetIsStatic() && pObject->m_fUprootLimit <= 0.0f) {
+			if (CanBeUprooted(pObject)) {
 				pObject->SetIsStatic(false);
 				pObject->AddToMovingList();
 			}
