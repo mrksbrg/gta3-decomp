@@ -221,6 +221,18 @@ cAudioManager::UpdateReflections()
 }
 #endif // AUDIO_REFLECTIONS
 
+static void
+FindInActiveQueue(cAudioManager *manager, tSound &sample, bool8 *toProcess, uint8 i)
+{
+	for (uint8 j = 0; j < manager->m_nRequestedCount[manager->m_nActiveQueue]; j++) {
+		if (sample.m_nEntityIndex == manager->m_aRequestedQueue[manager->m_nActiveQueue][manager->m_aRequestedOrderList[manager->m_nActiveQueue][j]].m_nEntityIndex &&
+		    sample.m_nCounter == manager->m_aRequestedQueue[manager->m_nActiveQueue][manager->m_aRequestedOrderList[manager->m_nActiveQueue][j]].m_nCounter) {
+			toProcess[i] = TRUE;
+			break;
+		}
+	}
+}
+
 void
 cAudioManager::AddReleasingSounds()
 {
@@ -239,13 +251,7 @@ cAudioManager::AddReleasingSounds()
 			continue;
 
 		toProcess[i] = FALSE;
-		for (uint8 j = 0; j < m_nRequestedCount[m_nActiveQueue]; j++) {
-			if (sample.m_nEntityIndex == m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][j]].m_nEntityIndex &&
-			    sample.m_nCounter == m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][j]].m_nCounter) {
-				toProcess[i] = TRUE;
-				break;
-			}
-		}
+		FindInActiveQueue(this, sample, toProcess, i);
 		if (!toProcess[i]) {
 #ifdef AUDIO_REFLECTIONS
 			if (sample.m_nCounter <= 255 || sample.m_nReflectionDelay == 0) // check if not delayed reflection
