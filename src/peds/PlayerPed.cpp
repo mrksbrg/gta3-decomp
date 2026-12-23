@@ -478,6 +478,18 @@ PlaySoundOfWeaponWithoutZoom(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+ControlFirstPersonWeapon(CPlayerPed *player, CPad *padUsed)
+{
+	if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_M16) {
+		if (padUsed)
+			player->PlayerControlM16(padUsed);
+
+	} else if (padUsed) {
+		player->PlayerControlSniper(padUsed);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -585,13 +597,7 @@ CPlayerPed::ProcessControl(void)
 			}
 			break;
 		case PED_SNIPER_MODE:
-			if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_M16) {
-				if (padUsed)
-					PlayerControlM16(padUsed);
-
-			} else if (padUsed) {
-				PlayerControlSniper(padUsed);
-			}
+			ControlFirstPersonWeapon(this, padUsed);
 			break;
 		case PED_SEEK_CAR:
 		case PED_SEEK_IN_BOAT:
