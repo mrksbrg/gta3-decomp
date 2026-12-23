@@ -608,6 +608,13 @@ WalkToVehicle(CPlayerPed *player, CPad *padUsed)
 	player->SetRealMoveAnim();
 }
 
+static void
+UseWeaponIfInControl(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->IsPedInControl() && padUsed)
+		player->ProcessPlayerWeapon(padUsed);
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -689,8 +696,7 @@ CPlayerPed::ProcessControl(void)
 					PlayerControlZelda(padUsed);
 				}
 			}
-			if (IsPedInControl() && padUsed)
-				ProcessPlayerWeapon(padUsed);
+			UseWeaponIfInControl(this, padUsed);
 			break;
 		case PED_SEEK_ENTITY:
 			m_vecSeekPos = m_pSeekTarget->GetPosition();
