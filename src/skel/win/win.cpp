@@ -492,6 +492,35 @@ FindWindowsNTVersion(const OSVERSIONINFO &verInfo)
 	}
 }
 
+static void
+FindWindowsVersion(void)
+{
+	OSVERSIONINFO verInfo;
+	verInfo.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
+	
+	GetVersionEx(&verInfo);
+	
+	_dwOperatingSystemVersion = OS_WIN95;
+	
+	if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_NT )
+	{
+		FindWindowsNTVersion(verInfo);
+	}
+	else if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
+	{
+		if (IsWindows98OrLater(verInfo))
+		{
+			debug("Operating System is Win98\n");
+			_dwOperatingSystemVersion = OS_WIN98;
+		}
+		else
+		{
+			debug("Operating System is Win95\n");
+			_dwOperatingSystemVersion = OS_WIN95;
+		}
+	}
+}
+
 RwBool
 psInitialize(void)
 {
@@ -557,30 +586,7 @@ psInitialize(void)
 #ifndef _WIN64
 	_psPrintCpuInfo();
 #endif
-	OSVERSIONINFO verInfo;
-	verInfo.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
-	
-	GetVersionEx(&verInfo);
-	
-	_dwOperatingSystemVersion = OS_WIN95;
-	
-	if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_NT )
-	{
-		FindWindowsNTVersion(verInfo);
-	}
-	else if ( verInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
-	{
-		if (IsWindows98OrLater(verInfo))
-		{
-			debug("Operating System is Win98\n");
-			_dwOperatingSystemVersion = OS_WIN98;
-		}
-		else
-		{
-			debug("Operating System is Win95\n");
-			_dwOperatingSystemVersion = OS_WIN95;
-		}
-	}
+	FindWindowsVersion();
 
 #ifndef PS2_MENU
 
