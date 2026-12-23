@@ -2893,44 +2893,44 @@ cAudioManager::ProcessHelicopter(cVehicleParams& params)
 	float baseDist;
 	uint8 Vol;
 
-	if (params.m_fDistance < SQR(gHeliSfxRanges[0].m_fMaxDistance)) {
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		heli = (CHeli *)params.m_pVehicle;
-		for (uint32 i = 0; i < ARRAY_SIZE(gHeliSfxRanges); i++) {
-			MaxDist = gHeliSfxRanges[i].m_fMaxDistance;
-			dist = m_sQueueSample.m_fDistance;
-			if (dist < MaxDist) {
-				baseDist = gHeliSfxRanges[i].m_fBaseDistance;
-				if (dist < baseDist)
-					Vol = gHeliSfxRanges[i].m_bBaseVolume;
-				else
-					Vol = (gHeliSfxRanges[i].m_bBaseVolume * ((MaxDist - dist) / (MaxDist - baseDist)));
-			} else
-				return TRUE;
+	if (!(params.m_fDistance < SQR(gHeliSfxRanges[0].m_fMaxDistance)))
+		return FALSE;
 
-			m_sQueueSample.m_nVolume = ComputeVolume(Vol, gHeliSfxRanges[i].m_fMaxDistance, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nCounter = i + 65;
-				m_sQueueSample.m_nSampleIndex = i + SFX_HELI_1;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nPriority = 0;
-				m_sQueueSample.m_nFrequency = 1200 * heli->m_nHeliId + SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-				m_sQueueSample.m_nLoopCount = 0;
-				SET_EMITTING_VOLUME(Vol);
-				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-				m_sQueueSample.m_fSpeedMultiplier = 6.0f;
-				m_sQueueSample.m_MaxDistance = gHeliSfxRanges[i].m_fMaxDistance;
-				m_sQueueSample.m_bStatic = FALSE;
-				m_sQueueSample.m_nFramesToPlay = 3;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-			}
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	heli = (CHeli *)params.m_pVehicle;
+	for (uint32 i = 0; i < ARRAY_SIZE(gHeliSfxRanges); i++) {
+		MaxDist = gHeliSfxRanges[i].m_fMaxDistance;
+		dist = m_sQueueSample.m_fDistance;
+		if (dist < MaxDist) {
+			baseDist = gHeliSfxRanges[i].m_fBaseDistance;
+			if (dist < baseDist)
+				Vol = gHeliSfxRanges[i].m_bBaseVolume;
+			else
+				Vol = (gHeliSfxRanges[i].m_bBaseVolume * ((MaxDist - dist) / (MaxDist - baseDist)));
+		} else
+			return TRUE;
+
+		m_sQueueSample.m_nVolume = ComputeVolume(Vol, gHeliSfxRanges[i].m_fMaxDistance, m_sQueueSample.m_fDistance);
+		if (m_sQueueSample.m_nVolume > 0) {
+			m_sQueueSample.m_nCounter = i + 65;
+			m_sQueueSample.m_nSampleIndex = i + SFX_HELI_1;
+			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+			m_sQueueSample.m_bIs2D = FALSE;
+			m_sQueueSample.m_nPriority = 0;
+			m_sQueueSample.m_nFrequency = 1200 * heli->m_nHeliId + SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+			m_sQueueSample.m_nLoopCount = 0;
+			SET_EMITTING_VOLUME(Vol);
+			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+			m_sQueueSample.m_fSpeedMultiplier = 6.0f;
+			m_sQueueSample.m_MaxDistance = gHeliSfxRanges[i].m_fMaxDistance;
+			m_sQueueSample.m_bStatic = FALSE;
+			m_sQueueSample.m_nFramesToPlay = 3;
+			m_sQueueSample.m_bReverb = TRUE;
+			SET_SOUND_REFLECTION(FALSE);
+			AddSampleToRequestedQueue();
 		}
-		return TRUE;
 	}
-	return FALSE;
+	return TRUE;
 }
 
 void
