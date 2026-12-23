@@ -142,23 +142,17 @@ wchar FrenchUpperCaseTable[128] = {
 	253, 254, 255
 };
 
-static bool
-IsLowerCase(wchar c)
-{
-	return c >= 'a' && c <= 'z';
-}
-
 wchar
 CText::GetUpperCase(wchar c)
 {
 	switch (encoding)
 	{
 	case 'e':
-		if (IsLowerCase(c))
+		if (c >= 'a' && c <= 'z')
 			return c - 32;
 		break;
 	case 'f':
-		if (IsLowerCase(c))
+		if (c >= 'a' && c <= 'z')
 			return c - 32;
 
 		if (c >= 128 && c <= 255)
@@ -167,7 +161,7 @@ CText::GetUpperCase(wchar c)
 	case 'g':
 	case 'i':
 	case 's':
-		if (IsLowerCase(c))
+		if (c >= 'a' && c <= 'z')
 			return c - 32;
 
 		if (c >= 128 && c <= 255)
