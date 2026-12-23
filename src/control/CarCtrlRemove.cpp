@@ -18,6 +18,15 @@
 
 #define DISTANCE_TO_SPAWN_ROADBLOCK_PEDS 51.0f
 
+static void
+GenerateRoadBlockCopsIfNear(CVehicle* pVehicle)
+{
+	if ((pVehicle->GetPosition() - FindPlayerCentreOfWorld(CWorld::PlayerInFocus)).Magnitude2D() < DISTANCE_TO_SPAWN_ROADBLOCK_PEDS) {
+		CRoadBlocks::GenerateRoadBlockCopsForCar(pVehicle, pVehicle->m_nRoadblockType, pVehicle->m_nRoadblockNode);
+		pVehicle->bCreateRoadBlockPeds = false;
+	}
+}
+
 void
 CCarCtrl::RemoveDistantCars()
 {
@@ -26,12 +35,8 @@ CCarCtrl::RemoveDistantCars()
 		if (!pVehicle)
 			continue;
 		PossiblyRemoveVehicle(pVehicle);
-		if (pVehicle->bCreateRoadBlockPeds){
-			if ((pVehicle->GetPosition() - FindPlayerCentreOfWorld(CWorld::PlayerInFocus)).Magnitude2D() < DISTANCE_TO_SPAWN_ROADBLOCK_PEDS) {
-				CRoadBlocks::GenerateRoadBlockCopsForCar(pVehicle, pVehicle->m_nRoadblockType, pVehicle->m_nRoadblockNode);
-				pVehicle->bCreateRoadBlockPeds = false;
-			}
-		}
+		if (pVehicle->bCreateRoadBlockPeds)
+			GenerateRoadBlockCopsIfNear(pVehicle);
 	}
 }
 
