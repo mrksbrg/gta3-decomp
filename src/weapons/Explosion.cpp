@@ -107,6 +107,25 @@ StartFireOnGround(bool found, const CVector &posGround, bool &bDontExplode)
 		bDontExplode = true;
 }
 
+static void
+AddCarJetExplosions(CEntity *victim)
+{
+	CVehicle *veh = (CVehicle*)victim;
+	int32 component = CAR_WING_LR;
+
+	// miami leftover
+	if (veh->IsBike())
+		component = BIKE_FORKS_REAR;
+
+	if (veh->IsComponentPresent(component)) {
+		CVector componentPos;
+		veh->GetComponentWorldPosition(component, componentPos);
+		int rn = (CGeneral::GetRandomNumber() & 1) + 1;
+		for (int i = 0; i < rn; i++)
+			CParticle::AddJetExplosion(componentPos, 1.4f, 0.0f);
+	}
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -205,20 +224,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 				CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, explosion.m_pVictimEntity->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 3.5f, colMedExpl);
 				CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_pVictimEntity->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
 			}
-			CVehicle *veh = (CVehicle*)explosion.m_pVictimEntity;
-			int32 component = CAR_WING_LR;
-
-			// miami leftover
-			if (veh->IsBike())
-				component = BIKE_FORKS_REAR;
-
-			if (veh->IsComponentPresent(component)) {
-				CVector componentPos;
-				veh->GetComponentWorldPosition(component, componentPos);
-				rn = (CGeneral::GetRandomNumber() & 1) + 1;
-				for (int i = 0; i < rn; i++)
-					CParticle::AddJetExplosion(componentPos, 1.4f, 0.0f);
-			}
+			AddCarJetExplosions(explosion.m_pVictimEntity);
 		}
 		break;
 	case EXPLOSION_HELI:
