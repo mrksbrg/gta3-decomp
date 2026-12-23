@@ -653,6 +653,30 @@ LookAtPedInObjective(CPed *ped)
 	}
 }
 
+static CVehicle*
+FindCarForCover(CPed *ped)
+{
+	CVehicle *foundVeh = nil;
+	float maxDist = 225.0f;
+	CVector pos = ped->GetPosition();
+	int16 lastVehicle;
+	CEntity *vehicles[8];
+	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+
+	for (int i = 0; i < lastVehicle; i++) {
+		CVehicle *veh = (CVehicle*) vehicles[i];
+		if (CanBeUsedAsCover(veh)) {
+			float dist = (ped->GetPosition() - veh->GetPosition()).MagnitudeSqr();
+			if (dist < maxDist) {
+				maxDist = dist;
+				foundVeh = veh;
+			}
+		}
+	}
+
+	return foundVeh;
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -681,25 +705,10 @@ CPed::DuckAndCover(void)
 
 	bool justDucked = false;
 	CVehicle *foundVeh = nil;
-	float maxDist = 225.0f;
 	bIsDucking = false;
 	bCrouchWhenShooting = false;
 	if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
-		CVector pos = GetPosition();
-		int16 lastVehicle;
-		CEntity *vehicles[8];
-		CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-
-		for (int i = 0; i < lastVehicle; i++) {
-			CVehicle *veh = (CVehicle*) vehicles[i];
-			if (CanBeUsedAsCover(veh)) {
-				float dist = (GetPosition() - veh->GetPosition()).MagnitudeSqr();
-				if (dist < maxDist) {
-					maxDist = dist;
-					foundVeh = veh;
-				}
-			}
-		}
+		foundVeh = FindCarForCover(this);
 		if (foundVeh) {
 			// Unused.
 			// CVector lfWheelPos, rfWheelPos;
