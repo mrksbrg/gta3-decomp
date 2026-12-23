@@ -473,6 +473,13 @@ CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *atomic)
 	return atomic;
 }
 
+static void
+SortOrRender(RpAtomic *atomic, float dist)
+{
+	if(!CVisibilityPlugins::InsertAtomicIntoSortedList(atomic, dist))
+		RENDERCALLBACK(atomic);
+}
+
 RpAtomic*
 CVisibilityPlugins::RenderVehicleHiDetailAlphaCB(RpAtomic *atomic)
 {
@@ -490,14 +497,10 @@ CVisibilityPlugins::RenderVehicleHiDetailAlphaCB(RpAtomic *atomic)
 			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
 				return atomic;
 
-		if(flags & ATOMIC_FLAG_DRAWLAST){
-			// sort before clump
-			if(!InsertAtomicIntoSortedList(atomic, distsq - 0.0001f))
-				RENDERCALLBACK(atomic);
-		}else{
-			if(!InsertAtomicIntoSortedList(atomic, distsq + dot))
-				RENDERCALLBACK(atomic);
-		}
+		if(flags & ATOMIC_FLAG_DRAWLAST)
+			SortOrRender(atomic, distsq - 0.0001f);	// sort before clump
+		else
+			SortOrRender(atomic, distsq + dot);
 	}
 	return atomic;
 }
