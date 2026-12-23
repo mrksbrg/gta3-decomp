@@ -671,6 +671,15 @@ SetupFrontWingDamage(CAutomobile *car)
 		car->SetPanelDamage(CAR_WING_RF, VEHPANEL_FRONT_RIGHT);
 }
 
+static void
+SetupRearWingDamage(CAutomobile *car)
+{
+	if(car->m_aCarNodes[CAR_WING_LR])
+		car->SetPanelDamage(CAR_WING_LR, VEHPANEL_REAR_LEFT);
+	if(car->m_aCarNodes[CAR_WING_RR])
+		car->SetPanelDamage(CAR_WING_RR, VEHPANEL_REAR_RIGHT);
+}
+
 void
 CAutomobile::SetupDamageAfterLoad(void)
 {
@@ -691,10 +700,7 @@ CAutomobile::SetupDamageAfterLoad(void)
 	if(m_aCarNodes[CAR_DOOR_RR])
 		SetDoorDamage(CAR_DOOR_RR, DOOR_REAR_RIGHT);
 	SetupFrontWingDamage(this);
-	if(m_aCarNodes[CAR_WING_LR])
-		SetPanelDamage(CAR_WING_LR, VEHPANEL_REAR_LEFT);
-	if(m_aCarNodes[CAR_WING_RR])
-		SetPanelDamage(CAR_WING_RR, VEHPANEL_REAR_RIGHT);
+	SetupRearWingDamage(this);
 }
 
 RwObject*
