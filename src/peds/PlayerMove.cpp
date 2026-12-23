@@ -203,6 +203,12 @@ BlendRunIntoSprint(CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *cu
 	}
 }
 
+static bool
+IsStoppingRun(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *curRunStopRAssoc)
+{
+	return curRunStopAssoc && curRunStopAssoc->blendDelta >= 0.0f || curRunStopRAssoc && curRunStopRAssoc->blendDelta >= 0.0f;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -222,7 +228,7 @@ CPlayerPed::SetRealMoveAnim(void)
 
 	if (!((curRunStopAssoc && curRunStopAssoc->IsRunning()) || (curRunStopRAssoc && curRunStopRAssoc->IsRunning()))) {
 
-		if (curRunStopAssoc && curRunStopAssoc->blendDelta >= 0.0f || curRunStopRAssoc && curRunStopRAssoc->blendDelta >= 0.0f) {
+		if (IsStoppingRun(curRunStopAssoc, curRunStopRAssoc)) {
 			FadeOutRunStops(curRunStopAssoc, curRunStopRAssoc);
 			
 			RestoreHeadingRate();
