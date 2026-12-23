@@ -45,6 +45,15 @@ AnnoyPlayerPedInFrontOfCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, f
 }
 
 static void
+StepOrDiveAway(CPed* pPed, CVehicle* pVehicle, bool isStepEnough)
+{
+	if (isStepEnough)
+		pPed->SetEvasiveStep(pVehicle, 0);
+	else
+		pPed->SetEvasiveDive(pVehicle, 0);
+}
+
+static void
 MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanceUntilHit, float sideLength, float sidewaysDistance)
 {
 	if (pVehicle->GetModelIndex() == MI_RCBANDIT){
@@ -52,16 +61,10 @@ MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanc
 			pPed->SetEvasiveStep(pVehicle, 0);
 	}
 	else if (dotVelocity > 0.3f) {
-		if (sideLength + 0.1f < sidewaysDistance)
-			pPed->SetEvasiveStep(pVehicle, 0);
-		else
-			pPed->SetEvasiveDive(pVehicle, 0);
+		StepOrDiveAway(pPed, pVehicle, sideLength + 0.1f < sidewaysDistance);
 	}
 	else if (dotVelocity > 0.1f) {
-		if (sideLength - 0.5f < sidewaysDistance)
-			pPed->SetEvasiveStep(pVehicle, 0);
-		else
-			pPed->SetEvasiveDive(pVehicle, 0);
+		StepOrDiveAway(pPed, pVehicle, sideLength - 0.5f < sidewaysDistance);
 	}
 }
 
