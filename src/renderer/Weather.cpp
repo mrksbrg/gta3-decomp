@@ -164,6 +164,16 @@ UpdateLightning(void)
 	}
 }
 
+static void
+PlayThunder(void)
+{
+	if (CWeather::WhenToPlayLightningSound && CTimer::GetTimeInMilliseconds() > CWeather::WhenToPlayLightningSound) {
+		DMAudio.PlayOneShot(CWeather::SoundHandle, SOUND_LIGHTNING, CWeather::LightningDuration);
+		CPad::GetPad(0)->StartShake(40 * CWeather::LightningDuration + 100, 2 * CWeather::LightningDuration + 80);
+		CWeather::WhenToPlayLightningSound = 0;
+	}
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
@@ -193,11 +203,7 @@ void CWeather::Update(void)
 
 	// Lightning
 	UpdateLightning();
-	if (WhenToPlayLightningSound && CTimer::GetTimeInMilliseconds() > WhenToPlayLightningSound) {
-		DMAudio.PlayOneShot(SoundHandle, SOUND_LIGHTNING, LightningDuration);
-		CPad::GetPad(0)->StartShake(40 * LightningDuration + 100, 2 * LightningDuration + 80);
-		WhenToPlayLightningSound = 0;
-	}
+	PlayThunder();
 
 	// Wet roads
 	if (OldWeatherType == WEATHER_RAINY) {
