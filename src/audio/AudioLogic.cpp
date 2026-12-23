@@ -586,6 +586,23 @@ cAudioManager::ProcessWeather(int32 id)
 	}
 }
 
+static void
+SetFrontEndFrequency(cAudioManager *audio, uint32 i)
+{
+	int16 sample;
+
+	sample = audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i];
+	if (sample == SFX_RAIN)
+		audio->m_sQueueSample.m_nFrequency = 28509;
+	else if (sample == SFX_PICKUP_1_LEFT) {
+		if (audio->m_asAudioEntities[audio->m_sQueueSample.m_nEntityIndex].m_afVolume[i] == 1.0f)
+			audio->m_sQueueSample.m_nFrequency = 48000;
+		else
+			audio->m_sQueueSample.m_nFrequency = 32000;
+	} else
+		audio->m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(audio->m_sQueueSample.m_nSampleIndex);
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -593,7 +610,6 @@ cAudioManager::ProcessFrontEnd()
 	bool8 processedPickup;
 	bool8 processedMission;
 	bool8 frontendBank;
-	int16 sample;
 
 	static uint8 iSound = 0;
 	static uint32 cPickupNextFrame = 0;
@@ -743,16 +759,7 @@ cAudioManager::ProcessFrontEnd()
 			cPartMisComNextFrame = m_FrameCounter + 5;
 		}
 
-		sample = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i];
-		if (sample == SFX_RAIN)
-			m_sQueueSample.m_nFrequency = 28509;
-		else if (sample == SFX_PICKUP_1_LEFT) {
-			if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i] == 1.0f)
-				m_sQueueSample.m_nFrequency = 48000;
-			else
-				m_sQueueSample.m_nFrequency = 32000;
-		} else
-			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+		SetFrontEndFrequency(this, i);
 		m_sQueueSample.m_nVolume = FRONTEND_VOLUME;
 		m_sQueueSample.m_nCounter = iSound++;
 		m_sQueueSample.m_nLoopCount = 1;
