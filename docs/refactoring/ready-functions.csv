@@ -76,8 +76,8 @@ src/core/Cam.cpp,CCam::Process_FollowPed,118,85,0.72,37
 src/core/Cam.cpp,FindSplinePathPositionVector,76,67,0.88,13
 src/core/Cam.cpp,CCam::Process_FollowPedWithMouse,73,46,0.63,1
 src/core/Cam.cpp,CCam::WorkOutCamHeight,62,41,0.66,10
-src/core/Cam.cpp,CCam::Process_BehindBoat,61,37,0.61,6
-src/core/Cam.cpp,CCam::Process,50,25,0.50,26
+src/core/Cam.cpp,CCam::Process_BehindBoat,61,38,0.62,6
+src/core/Cam.cpp,CCam::Process,50,26,0.52,26
 src/core/Cam.cpp,CCam::Process_TopDownPed,41,30,0.73,2
 src/core/Cam.cpp,FindSplinePathPositionFloat,30,25,0.83,13
 src/core/Cam.cpp,CCam::ProcessPedsDeadBaby,25,16,0.64,0
