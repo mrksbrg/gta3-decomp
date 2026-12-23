@@ -47,15 +47,19 @@ IsDrivingCalmly(CVehicle* pVehicle)
 }
 
 static bool
+IsUnneededCar(CVehicle* pVehicle)
+{
+	return !CCarCtrl::IsThisVehicleInteresting(pVehicle) && !pVehicle->bIsLocked && pVehicle->CanBeDeleted();
+}
+
+static bool
 IsStuckCarRemovable(CVehicle* pVehicle, const CVector& vecPlayerPos)
 {
 	return IsDrivingCalmly(pVehicle) &&
 		CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeToStartMission > 5000 &&
 		!pVehicle->GetIsOnScreen() &&
 		(pVehicle->GetPosition() - vecPlayerPos).Magnitude2D() > 25.0f &&
-		!CCarCtrl::IsThisVehicleInteresting(pVehicle) &&
-		!pVehicle->bIsLocked &&
-		pVehicle->CanBeDeleted() &&
+		IsUnneededCar(pVehicle) &&
 		!CTrafficLights::ShouldCarStopForLight(pVehicle, true) &&
 		!CTrafficLights::ShouldCarStopForBridge(pVehicle) &&
 		!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition());
