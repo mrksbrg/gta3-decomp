@@ -604,6 +604,20 @@ ShouldLineUpAtEnd(AnimationId exitAnim, float animTime)
 	return exitAnim == ANIM_STD_CAR_CLOSE_RHS || exitAnim == ANIM_STD_CAR_CLOSE_LHS || animTime > 0.3f;
 }
 
+static void
+LineUpWhileExiting(CPed *ped, AnimationId exitAnim, float animTime)
+{
+	// Car is upside down
+	if (ped->m_pMyVehicle->GetUp().z > -0.8f) {
+		if (ShouldLineUpAtEnd(exitAnim, animTime))
+			ped->LineUpPedWithCar(LINE_UP_TO_CAR_END);
+		else
+			ped->LineUpPedWithCar((ped->m_pMyVehicle->GetModelIndex() == MI_DODO ? LINE_UP_TO_CAR_END : LINE_UP_TO_CAR_START));
+	} else {
+		ped->LineUpPedWithCar(LINE_UP_TO_CAR_END);
+	}
+}
+
 void
 CPed::ExitCar(void)
 {
@@ -616,15 +630,7 @@ CPed::ExitCar(void)
 	m_pMyVehicle->ProcessOpenDoor(m_vehDoor, exitAnim, animTime);
 
 	if (m_pSeekTarget) {
-		// Car is upside down
-		if (m_pMyVehicle->GetUp().z > -0.8f) {
-			if (ShouldLineUpAtEnd(exitAnim, animTime))
-				LineUpPedWithCar(LINE_UP_TO_CAR_END);
-			else
-				LineUpPedWithCar((m_pMyVehicle->GetModelIndex() == MI_DODO ? LINE_UP_TO_CAR_END : LINE_UP_TO_CAR_START));
-		} else {
-			LineUpPedWithCar(LINE_UP_TO_CAR_END);
-		}
+		LineUpWhileExiting(this, exitAnim, animTime);
 	}
 
 	// If there is someone in front of the door, make him fall while we exit.
