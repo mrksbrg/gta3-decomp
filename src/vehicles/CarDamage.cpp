@@ -669,6 +669,17 @@ SetFlyingComponentModel(CObject *obj, int32 component, uint32 type)
 	}
 }
 
+static void
+SetFlyingComponentLifeTime(CObject *obj)
+{
+	if(CObject::nNoTempObjects > 20)
+		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000/5.0f;
+	else if(CObject::nNoTempObjects > 10)
+		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000/2.0f;
+	else
+		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000;
+}
+
 CObject*
 CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 {
@@ -718,12 +729,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 
 	// life time - the more objects the are, the shorter this one will live
 	CObject::nNoTempObjects++;
-	if(CObject::nNoTempObjects > 20)
-		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000/5.0f;
-	else if(CObject::nNoTempObjects > 10)
-		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000/2.0f;
-	else
-		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000;
+	SetFlyingComponentLifeTime(obj);
 
 	obj->m_vecMoveSpeed = m_vecMoveSpeed;
 	if(obj->m_vecMoveSpeed.z > 0.0f){
