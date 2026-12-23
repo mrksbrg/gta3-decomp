@@ -170,13 +170,27 @@ FindPedHeightAboveRoof(const CVector &TargetCoors, float HeightTarget)
 	return HeightTarget;
 }
 
+static float
+FindHeightForSpeedAndTarget(const CVector &CameraTarget, float PedAverageSpeed)
+{
+	// Zoom out depending on speed
+	float HeightTarget = FindHeightForPedSpeed(PedAverageSpeed);
+
+	// Zoom out if locked on target is far away
+	if(FindPlayerPed()->m_pPointGunAt){
+		float Dist = (FindPlayerPed()->m_pPointGunAt->GetPosition() - CameraTarget).Magnitude2D();
+		if(Dist > 6.0f)
+			HeightTarget = Max(HeightTarget, Dist/22.0f*37.0f);
+	}
+	return HeightTarget;
+}
+
 void
 CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
 	if(!CamTargetEntity->IsPed())
 		return;
 
-	float Dist;
 	float HeightTarget;
 	static int NumPedPosCountsSoFar = 0;
 	static float PedAverageSpeed = 0.0f;
@@ -227,15 +241,7 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 	}
 	PreviousPlayerMoveSpeedVec = PlayerMoveSpeed;
 
-	// Zoom out depending on speed
-	HeightTarget = FindHeightForPedSpeed(PedAverageSpeed);
-
-	// Zoom out if locked on target is far away
-	if(FindPlayerPed()->m_pPointGunAt){
-		Dist = (FindPlayerPed()->m_pPointGunAt->GetPosition() - CameraTarget).Magnitude2D();
-		if(Dist > 6.0f)
-			HeightTarget = Max(HeightTarget, Dist/22.0f*37.0f);
-	}
+	HeightTarget = FindHeightForSpeedAndTarget(CameraTarget, PedAverageSpeed);
 
 	Source = TargetCoors + CVector(0.0f, -1.0f, 9.0f);
 
