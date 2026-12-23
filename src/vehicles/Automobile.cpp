@@ -3846,6 +3846,20 @@ CAutomobile::RemoveRefsToVehicle(CEntity *ent)
 			m_aGroundPhysical[i] = nil;
 }
 
+static void
+KillOccupantInExplosion(CPed *occupant)
+{
+	if(occupant){
+		CDarkel::RegisterKillByPlayer(occupant, WEAPONTYPE_EXPLOSION);
+		if(occupant->GetPedState() == PED_DRIVING){
+			occupant->SetDead();
+			if(!occupant->IsPlayer())
+				occupant->FlagToDestroyWhenNextProcessed();
+		}else
+			occupant->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
+	}
+}
+
 void
 CAutomobile::BlowUpCar(CEntity *culprit)
 {
@@ -3885,26 +3899,9 @@ CAutomobile::BlowUpCar(CEntity *culprit)
 	TheCamera.CamShake(0.7f, GetPosition().x, GetPosition().y, GetPosition().z);
 
 	// kill driver and passengers
-	if(pDriver){
-		CDarkel::RegisterKillByPlayer(pDriver, WEAPONTYPE_EXPLOSION);
-		if(pDriver->GetPedState() == PED_DRIVING){
-			pDriver->SetDead();
-			if(!pDriver->IsPlayer())
-				pDriver->FlagToDestroyWhenNextProcessed();
-		}else
-			pDriver->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
-	}
-	for(i = 0; i < m_nNumMaxPassengers; i++){
-		if(pPassengers[i]){
-			CDarkel::RegisterKillByPlayer(pPassengers[i], WEAPONTYPE_EXPLOSION);
-			if(pPassengers[i]->GetPedState() == PED_DRIVING){
-				pPassengers[i]->SetDead();
-				if(!pPassengers[i]->IsPlayer())
-					pPassengers[i]->FlagToDestroyWhenNextProcessed();
-			}else
-				pPassengers[i]->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
-		}
-	}
+	KillOccupantInExplosion(pDriver);
+	for(i = 0; i < m_nNumMaxPassengers; i++)
+		KillOccupantInExplosion(pPassengers[i]);
 
 	bEngineOn = false;
 	bLightsOn = false;
