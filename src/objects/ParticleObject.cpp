@@ -459,25 +459,31 @@ CParticleObject::UpdateAll(void)
 	}
 }
 
+static void
+LeaveCloseList(CParticleObject *pobj)
+{
+	if ( pobj->m_bRemove )
+	{
+		if ( pobj->m_Type == POBJECT_FIRE_HYDRANT )
+			CAudioHydrant::Remove(pobj);
+		
+		CParticleObject::MoveToList(&CParticleObject::pCloseListHead, &CParticleObject::pUnusedListHead, pobj);
+		pobj->m_nState = POBJECTSTATE_FREE;
+	}
+	else
+	{
+		CParticleObject::MoveToList(&CParticleObject::pCloseListHead, &CParticleObject::pFarListHead, pobj);
+		pobj->m_nState = POBJECTSTATE_UPDATE_FAR;
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
 	{
 		if ( (this->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(100.0f) )
 		{
-			if ( this->m_bRemove )
-			{
-				if ( this->m_Type == POBJECT_FIRE_HYDRANT )
-					CAudioHydrant::Remove(this);
-				
-				MoveToList(&pCloseListHead, &pUnusedListHead, this);
-				this->m_nState = POBJECTSTATE_FREE;
-			}
-			else
-			{
-				MoveToList(&pCloseListHead, &pFarListHead, this);
-				this->m_nState = POBJECTSTATE_UPDATE_FAR;
-			}
+			LeaveCloseList(this);
 			
 			return;
 		}
