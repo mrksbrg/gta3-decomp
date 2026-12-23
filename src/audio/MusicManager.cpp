@@ -311,6 +311,13 @@ SetFrontEndVolume()
 		SampleManager.SetStreamedVolumeAndPan((CPad::GetPad(0)->bDisplayNoControllerMessage || CPad::GetPad(0)->bObsoleteControllerMessage) ? 0 : 100, 63, FALSE);
 }
 
+static void
+NoteFrontEndTrackStarted(cMusicManager *manager)
+{
+	if (manager->m_bPlayInFrontend) bHasStarted = TRUE;
+	else manager->m_bFrontendTrackFinished = TRUE;
+}
+
 void
 cMusicManager::ServiceFrontEndMode()
 {
@@ -331,8 +338,7 @@ cMusicManager::ServiceFrontEndMode()
 			if (!SampleManager.StartStreamedFile(m_nNextTrack, m_nNextTrack < NUM_RADIOS ? GetTrackStartPos(m_nNextTrack) : 0))
 				return;
 			SampleManager.SetStreamedVolumeAndPan(100, 63, FALSE);
-			if (m_bPlayInFrontend) bHasStarted = TRUE;
-			else m_bFrontendTrackFinished = TRUE;
+			NoteFrontEndTrackStarted(this);
 		}
 	}
 	SetFrontEndVolume();
