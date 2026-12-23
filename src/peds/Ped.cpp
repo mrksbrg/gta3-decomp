@@ -5255,6 +5255,16 @@ CPed::SetLanding(void)
 	bIsLanding = true;
 }
 
+static bool
+IsVehicleInTheWay(CPed *ped, CVehicle *veh, CVehicle *collidingVeh)
+{
+	return veh && veh->m_vehType != VEHICLE_TYPE_BIKE ||
+			collidingVeh && collidingVeh->IsVehicle() && collidingVeh->m_vehType != VEHICLE_TYPE_BIKE
+			&& ((uint8)(CTimer::GetFrameCounter() + ped->m_randomSeed + 5) % 8 ||
+		         CCollision::ProcessColModels(ped->GetMatrix(), *ped->GetColModel(), collidingVeh->GetMatrix(), *collidingVeh->GetColModel(),
+					aTempPedColPts, nil, nil) > 0);
+}
+
 void
 CPed::SetGetUp(void)
 {
@@ -5277,11 +5287,7 @@ CPed::SetGetUp(void)
 
 		CVehicle *collidingVeh = (CVehicle*)m_pCollidingEntity;
 		CVehicle *veh = (CVehicle*)CPedPlacement::IsPositionClearOfCars(&GetPosition());
-		if (veh && veh->m_vehType != VEHICLE_TYPE_BIKE ||
-			collidingVeh && collidingVeh->IsVehicle() && collidingVeh->m_vehType != VEHICLE_TYPE_BIKE
-			&& ((uint8)(CTimer::GetFrameCounter() + m_randomSeed + 5) % 8 ||
-		         CCollision::ProcessColModels(GetMatrix(), *GetColModel(), collidingVeh->GetMatrix(), *collidingVeh->GetColModel(),
-					aTempPedColPts, nil, nil) > 0)) {
+		if (IsVehicleInTheWay(this, veh, collidingVeh)) {
 
 			bGetUpAnimStarted = false;
 			if (IsPlayer())
