@@ -176,6 +176,15 @@ FreeLines(CColModel *model)
 	model->lines = nil;
 }
 
+static void
+FreeBoxes(CColModel *model)
+{
+	model->numBoxes = 0;
+	if(model->boxes)
+		RwFree(model->boxes);
+	model->boxes = nil;
+}
+
 CColModel&
 CColModel::operator=(const CColModel &other)
 {
@@ -206,10 +215,7 @@ CColModel::operator=(const CColModel &other)
 	if(other.numBoxes){
 		CopyUsedBoxes(this, other);
 	}else{
-		numBoxes = 0;
-		if(boxes)
-			RwFree(boxes);
-		boxes = nil;
+		FreeBoxes(this);
 	}
 
 	// copy mesh
