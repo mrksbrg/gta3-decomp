@@ -57,6 +57,14 @@ IsNextToEngine(tComponent component)
 		component == COMPONENT_PANEL_WINDSCREEN;
 }
 
+static void
+DamageEngineBehindPanel(CDamageManager *manager, tComponent component, float damage)
+{
+	if(damage > 220.0f &&
+	   IsNextToEngine(component))
+		manager->ProgressEngineDamage();
+}
+
 bool
 CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 {
@@ -84,9 +92,7 @@ CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
 			SetLightStatus((eLights)subComp, 1);
 			// fall through
 		case COMPGROUP_BUMPER:
-			if(damage > 220.0f &&
-			   IsNextToEngine(component))
-				ProgressEngineDamage();
+			DamageEngineBehindPanel(this, component, damage);
 			ProgressPanelDamage(subComp);
 			break;
 		default: break;
