@@ -264,6 +264,25 @@ SeekCarOrBoat(CPed *ped)
 		ped->SetMoveState(PEDMOVE_RUN);
 }
 
+static void
+MatchSpeedOfLeader(CPed *ped, float distWithTargetSc)
+{
+	if (IsLeaderMoving(ped)) {
+		if (ped->m_leader->IsPlayer()) {
+			if (distWithTargetSc >= 3.0f && FindPlayerPed()->m_fMoveSpeed >= 1.3f)
+				ped->SetMoveState(PEDMOVE_RUN);
+			else
+				ped->SetMoveState(PEDMOVE_WALK);
+		} else {
+			ped->SetMoveState(ped->m_leader->m_nMoveState);
+		}
+	} else if (distWithTargetSc <= 3.0f) {
+		ped->SetMoveState(PEDMOVE_WALK);
+	} else {
+		ped->SetMoveState(PEDMOVE_RUN);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -817,20 +836,7 @@ CPed::ProcessObjective(void)
 								else
 									SetMoveState(PEDMOVE_RUN);
 							} else {
-								if (IsLeaderMoving(this)) {
-									if (m_leader->IsPlayer()) {
-										if (distWithTargetSc >= 3.0f && FindPlayerPed()->m_fMoveSpeed >= 1.3f)
-											SetMoveState(PEDMOVE_RUN);
-										else
-											SetMoveState(PEDMOVE_WALK);
-									} else {
-										SetMoveState(m_leader->m_nMoveState);
-									}
-								} else if (distWithTargetSc <= 3.0f) {
-									SetMoveState(PEDMOVE_WALK);
-								} else {
-									SetMoveState(PEDMOVE_RUN);
-								}
+								MatchSpeedOfLeader(this, distWithTargetSc);
 							}
 						}
 					}
