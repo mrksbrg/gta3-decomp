@@ -357,6 +357,28 @@ PrintCounterNumber(wchar *sTimer)
 	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET), SCREEN_SCALE_Y(132.0f), sTimer);
 }
 
+static void
+StepPager(void)
+{
+	if (!PagerOn) {
+		PagerOn = 1;
+		PagerXOffset = 150.0f;
+	}
+	if (PagerOn == 1) {
+		SlidePagerIn();
+	}
+	else if (PagerOn == 2) {
+		float fStep = PagerXOffset * 0.1f;
+		if (fStep < 2.0f)
+			fStep = 2.0f;
+		PagerXOffset += fStep;
+		if (PagerXOffset > 150.0f) {
+			PagerXOffset = 150.0f;
+			PagerOn = 0;
+		}
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1037,23 +1059,7 @@ void CHud::Draw()
 			PagerOn = 2;
 		}
 		if (m_PagerMessage[0] || PagerOn == 2) {
-			if (!PagerOn) {
-				PagerOn = 1;
-				PagerXOffset = 150.0f;
-			}
-			if (PagerOn == 1) {
-				SlidePagerIn();
-			}
-			else if (PagerOn == 2) {
-				float fStep = PagerXOffset * 0.1f;
-				if (fStep < 2.0f)
-					fStep = 2.0f;
-				PagerXOffset += fStep;
-				if (PagerXOffset > 150.0f) {
-					PagerXOffset = 150.0f;
-					PagerOn = 0;
-				}
-			}
+			StepPager();
 			Sprites[HUD_PAGER].Draw(CRect(SCREEN_SCALE_X(26.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(27.0f), SCREEN_SCALE_X(160.0f) + SCREEN_SCALE_X(26.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(80.0f) + SCREEN_SCALE_Y(27.0f)), CRGBA(255, 255, 255, 255));		
 			CFont::SetBackgroundOff();
 			CFont::SetScale(SCREEN_SCALE_X(0.84f), SCREEN_SCALE_Y(1.0f));
