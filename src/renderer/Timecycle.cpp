@@ -118,11 +118,22 @@ SkipCommentLines(int bi)
 	return bi;
 }
 
+static void
+ReadNextLine(char *line, int &bi)
+{
+	int li = 0;
+	bi = SkipCommentLines(bi);
+	while(work_buff[bi] != '\n')
+		line[li++] = work_buff[bi++];
+	line[li] = '\0';
+	bi++;
+}
+
 void
 CTimeCycle::Initialise(void)
 {
 	int w, h;
-	int li, bi;
+	int bi;
 	char line[1040];
 
 	int ambR, ambG, ambB;
@@ -149,12 +160,7 @@ CTimeCycle::Initialise(void)
 	bi = 0;
 	for(w = 0; w < NUMWEATHERS; w++)
 		for(h = 0; h < NUMHOURS; h++){
-			li = 0;
-			bi = SkipCommentLines(bi);
-			while(work_buff[bi] != '\n')
-				line[li++] = work_buff[bi++];
-			line[li] = '\0';
-			bi++;
+			ReadNextLine(line, bi);
 
 			sscanf(line, "%d %d %d  %d %d %d  %d %d %d  %d %d %d "
 			             "%d %d %d  %d %d %d  %f %f %f %d %d %d %f %f %f "
