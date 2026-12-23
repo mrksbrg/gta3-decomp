@@ -726,6 +726,15 @@ AddStreamingFlags(CEntity *entity, uint32 &tmp)
 	if (entity->bZoneCulled2) tmp |= BIT(31);
 }
 
+static void
+AddContactFlags(CEntity *entity, uint32 &tmp)
+{
+	if (entity->bRemoveFromWorld) tmp |= BIT(0);
+	if (entity->bHasHitWall) tmp |= BIT(1);
+	if (entity->bImBeingRendered)  tmp |= BIT(2);
+	if (entity->bTouchingWater) tmp |= BIT(3);
+}
+
 void
 CEntity::SaveEntityFlags(uint8*& buf)
 {
@@ -749,10 +758,7 @@ CEntity::SaveEntityFlags(uint8*& buf)
 
 	tmp = 0;
 
-	if (bRemoveFromWorld) tmp |= BIT(0);
-	if (bHasHitWall) tmp |= BIT(1);
-	if (bImBeingRendered)  tmp |= BIT(2);
-	if (bTouchingWater) tmp |= BIT(3);
+	AddContactFlags(this, tmp);
 	if (bIsSubway) tmp |= BIT(4);
 	if (bDrawLast) tmp |= BIT(5);
 	if (bNoBrightHeadLights) tmp |= BIT(6);
