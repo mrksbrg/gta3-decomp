@@ -112,6 +112,20 @@ static float LongPathZ[7] = { 57.0, 90.0, 105.0, 100.0, 81.0, 79.0, 70.0 };
 
 static int PathPoint;
 
+static void
+AddBombSplash(const CVector &bombPos)
+{
+	int i;
+
+	CVector dir;
+	for(i = 0; i < 16; i++){
+		dir.x = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
+		dir.y = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
+		dir.z = 0.5f;
+		CParticle::AddParticle(PARTICLE_BOAT_SPLASH, bombPos, dir, nil, 0.2f);
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -540,13 +554,7 @@ CHeli::ProcessControl(void)
 				CExplosion::AddExplosion(nil, this, EXPLOSION_HELI_BOMB, bombPos, 0);
 			}else{
 				bombPos.z = waterZ;
-				CVector dir;
-				for(i = 0; i < 16; i++){
-					dir.x = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
-					dir.y = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
-					dir.z = 0.5f;
-					CParticle::AddParticle(PARTICLE_BOAT_SPLASH, bombPos, dir, nil, 0.2f);
-				}
+				AddBombSplash(bombPos);
 			}
 		}
 	}
