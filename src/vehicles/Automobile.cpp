@@ -293,6 +293,13 @@ ShouldDriverLeaveUpsideDownCar(CAutomobile *car)
 	       car->pDriver->CharCreatedBy != MISSION_CHAR;
 }
 
+static bool
+IsControllableByPlayer(CAutomobile *car, bool playerRemote)
+{
+	return playerRemote ||
+	       car->pDriver && car->pDriver->GetPedState() != PED_EXIT_CAR && car->pDriver->GetPedState() != PED_DRAG_FROM_CAR;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -426,8 +433,7 @@ CAutomobile::ProcessControl(void)
 			playerRemote = true;
 		// fall through
 	case STATUS_PLAYER:
-		if(playerRemote ||
-		   pDriver && pDriver->GetPedState() != PED_EXIT_CAR && pDriver->GetPedState() != PED_DRAG_FROM_CAR){
+		if(IsControllableByPlayer(this, playerRemote)){
 			// process control input if controlled by player
 			if(playerRemote || pDriver->m_nPedType == PEDTYPE_PLAYER1)
 				ProcessControlInputs(0);
