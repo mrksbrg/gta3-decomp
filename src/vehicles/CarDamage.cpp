@@ -694,6 +694,24 @@ SetFlyingComponentUpSpeed(CAutomobile *car, CObject *obj, int32 component)
 	}
 }
 
+static void
+PushComponentAway(CAutomobile *car, CObject *obj, int32 component)
+{
+	// push component away from car
+	CVector dist = obj->GetPosition() - car->GetPosition();
+	dist.Normalise();
+	if(IsUpwardFlyingComponent(component)){
+		// push these up some
+		dist += car->GetUp();
+		if(car->GetUp().z > 0.0f){
+			// simulate fast upward movement if going fast
+			float speed = CVector2D(car->m_vecMoveSpeed).Magnitude();
+			obj->GetMatrix().Translate(car->GetUp()*speed);
+		}
+	}
+	obj->ApplyMoveForce(dist);
+}
+
 CObject*
 CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 {
@@ -752,19 +770,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 
 	obj->m_vecTurnSpeed = m_vecTurnSpeed*2.0f;
 
-	// push component away from car
-	CVector dist = obj->GetPosition() - GetPosition();
-	dist.Normalise();
-	if(IsUpwardFlyingComponent(component)){
-		// push these up some
-		dist += GetUp();
-		if(GetUp().z > 0.0f){
-			// simulate fast upward movement if going fast
-			float speed = CVector2D(m_vecMoveSpeed).Magnitude();
-			obj->GetMatrix().Translate(GetUp()*speed);
-		}
-	}
-	obj->ApplyMoveForce(dist);
+	PushComponentAway(this, obj, component);
 
 	if(type == COMPGROUP_WHEEL){
 		obj->m_fTurnMass = 5.0f;
