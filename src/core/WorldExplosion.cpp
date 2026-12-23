@@ -37,13 +37,19 @@ CWorld::SetCarsOnFire(float x, float y, float z, float radius, CEntity *reason)
 	}
 }
 
+static bool
+CanPedCatchFire(CPed *pPed)
+{
+	return pPed && pPed->m_nPedState != PED_DEAD && !pPed->bInVehicle && !pPed->m_pFire && !pPed->bFireProof;
+}
+
 void
 CWorld::SetPedsOnFire(float x, float y, float z, float radius, CEntity *reason)
 {
 	int32 poolSize = CPools::GetPedPool()->GetSize();
 	for(int32 i = poolSize - 1; i >= 0; i--) {
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
-		if(pPed && pPed->m_nPedState != PED_DEAD && !pPed->bInVehicle && !pPed->m_pFire && !pPed->bFireProof) {
+		if(CanPedCatchFire(pPed)) {
 			if(Abs(pPed->GetPosition().z - z) < 5.0f && Abs(pPed->GetPosition().x - x) < radius &&
 			   Abs(pPed->GetPosition().y - y) < radius)
 				gFireManager.StartFire(pPed, reason, 0.8f, true);
