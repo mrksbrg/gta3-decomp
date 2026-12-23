@@ -153,6 +153,12 @@ IsPedOrVehicle(CEntity *pHitEntity)
 	return pHitEntity->IsPed() || pHitEntity->IsVehicle();
 }
 
+static bool
+IsHitByPlayer(CEntity *pSource, CEntity *pHitEntity)
+{
+	return pSource && IsPedOrVehicle(pHitEntity);
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -181,7 +187,7 @@ void CBulletInfo::Update(void)
 		CColPoint point;
 		CEntity* pHitEntity;
 		if (CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, point, pHitEntity, true, true, true, true, true, true)) {
-			if (pBullet->m_pSource && IsPedOrVehicle(pHitEntity))
+			if (IsHitByPlayer(pBullet->m_pSource, pHitEntity))
 				CStats::InstantHitsHitByPlayer++;
 			if (pHitEntity->IsPed()) {
 				CPed* pPed = (CPed*)pHitEntity;
