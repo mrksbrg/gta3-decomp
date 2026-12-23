@@ -1056,6 +1056,16 @@ InitFrame()
 	CRecordDataForChase::SaveOrRetrieveDataForThisFrame();
 }
 
+static void
+UpdateRandomCars()
+{
+	PUSH_MEMID(MEMID_CARS);
+	CCarCtrl::GenerateRandomCars();
+	CRoadBlocks::GenerateRoadBlocks();
+	CCarCtrl::RemoveDistantCars();
+	POP_MEMID();
+}
+
 void CGame::Process(void) 
 {
 	CPad::UpdatePads();
@@ -1128,11 +1138,7 @@ void CGame::Process(void)
 		gPhoneInfo.Update();
 		if (!CReplay::IsPlayingBack())
 		{
-			PUSH_MEMID(MEMID_CARS);
-			CCarCtrl::GenerateRandomCars();
-			CRoadBlocks::GenerateRoadBlocks();
-			CCarCtrl::RemoveDistantCars();
-			POP_MEMID();
+			UpdateRandomCars();
 		}
 	}
 #ifdef GTA_PS2
