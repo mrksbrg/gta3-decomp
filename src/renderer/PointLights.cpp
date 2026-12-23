@@ -73,39 +73,39 @@ CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 		// same weird distance calculation. simplified here
 		dist = aLights[i].coors - *objCoors;
 		radius = aLights[i].radius;
-		if(Abs(dist.x) < radius &&
+		if(!(Abs(dist.x) < radius &&
 		   Abs(dist.y) < radius &&
-		   Abs(dist.z) < radius){
+		   Abs(dist.z) < radius))
+			continue;
 
-			distance = dist.Magnitude();
-			if(distance < radius){
+		distance = dist.Magnitude();
+		if(!(distance < radius))
+			continue;
 
-				float distNorm = distance/radius;
-				if(aLights[i].type == LIGHT_DARKEN){
-					// darken the object the closer it is
-					ret *= distNorm;
-				}else{
-					float intensity;
-					// distance fade
-					if(distNorm < 0.5f)
-						intensity = 1.0f;
-					else
-						intensity = 1.0f - (distNorm - 0.5f)/(1.0f - 0.5f);
+		float distNorm = distance/radius;
+		if(aLights[i].type == LIGHT_DARKEN){
+			// darken the object the closer it is
+			ret *= distNorm;
+		}else{
+			float intensity;
+			// distance fade
+			if(distNorm < 0.5f)
+				intensity = 1.0f;
+			else
+				intensity = 1.0f - (distNorm - 0.5f)/(1.0f - 0.5f);
 
-					if(distance != 0.0f){
-						CVector dir = dist / distance;
+			if(distance != 0.0f){
+				CVector dir = dist / distance;
 
-						if(aLights[i].type == LIGHT_DIRECTIONAL){
-							float dot = -DotProduct(dir, aLights[i].dir);
-							intensity *= Max((dot-0.5f)*2.0f, 0.0f);
-						}
-
-						if(intensity > 0.0f)
-							AddAnExtraDirectionalLight(Scene.world,
-								dir.x, dir.y, dir.z,
-								aLights[i].red*intensity, aLights[i].green*intensity, aLights[i].blue*intensity);
-					}
+				if(aLights[i].type == LIGHT_DIRECTIONAL){
+					float dot = -DotProduct(dir, aLights[i].dir);
+					intensity *= Max((dot-0.5f)*2.0f, 0.0f);
 				}
+
+				if(intensity > 0.0f)
+					AddAnExtraDirectionalLight(Scene.world,
+						dir.x, dir.y, dir.z,
+						aLights[i].red*intensity, aLights[i].green*intensity, aLights[i].blue*intensity);
 			}
 		}
 	}
