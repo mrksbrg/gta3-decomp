@@ -189,6 +189,12 @@ FirstCarModelId(int modelId)
 }
 
 
+static bool
+CanModelBeShown(int modelId)
+{
+	return modelId != 5 && modelId != 6 && modelId != 405;
+}
+
 int
 NextModelId(int modelId, int wantedChange)
 {
@@ -202,7 +208,7 @@ NextModelId(int modelId, int wantedChange)
 		if (modelId < 0 || modelId >= MODELINFOSIZE) {
 			tryCount--;
 			wantedChange = -wantedChange;
-		} else if (modelId != 5 && modelId != 6 && modelId != 405) {
+		} else if (CanModelBeShown(modelId)) {
 			CBaseModelInfo *model = CModelInfo::GetModelInfo(modelId);
 			if (model)
 			{
