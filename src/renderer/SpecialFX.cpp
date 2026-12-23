@@ -546,22 +546,30 @@ IsReplaceableArrow(const C3dMarker &marker, float dist, const C3dMarker *pMarker
 	return dist < marker.m_fCameraRange && marker.m_nType == MARKERTYPE_ARROW && (pMarker == nil || marker.m_fCameraRange > pMarker->m_fCameraRange);
 }
 
+static C3dMarker*
+FindMarkerByIdentifier(uint32 identifier)
+{
+	C3dMarker *pMarker = nil;
+
+	for (int i = 0; i < NUM3DMARKERS; i++) {
+		if (!C3dMarkers::m_aMarkerArray[i].m_bIsUsed && C3dMarkers::m_aMarkerArray[i].m_nIdentifier == identifier) {
+			pMarker = &C3dMarkers::m_aMarkerArray[i];
+			break;
+		}
+	}
+	return pMarker;
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
 	C3dMarker *pMarker;
 
-	pMarker = nil;
 	float dist = Sqrt((pos.x - FindPlayerCentreOfWorld(0).x) * (pos.x - FindPlayerCentreOfWorld(0).x) + (pos.y - FindPlayerCentreOfWorld(0).y) * (pos.y - FindPlayerCentreOfWorld(0).y));
 
 	if (type != MARKERTYPE_ARROW && type != MARKERTYPE_CYLINDER) return nil;
 
-	for (int i = 0; i < NUM3DMARKERS; i++) {
-		if (!m_aMarkerArray[i].m_bIsUsed && m_aMarkerArray[i].m_nIdentifier == identifier) {
-			pMarker = &m_aMarkerArray[i];
-			break;
-		}
-	}
+	pMarker = FindMarkerByIdentifier(identifier);
 
 	if (pMarker == nil) {
 		for (int i = 0; i < NUM3DMARKERS; i++) {
