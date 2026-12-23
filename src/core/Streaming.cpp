@@ -2464,6 +2464,14 @@ CStreaming::DeleteRwObjectsAfterDeath(const CVector &pos)
 			}
 }
 
+static bool
+DeleteRwObjectsBehindCameraInSector(CSector *sect, size_t mem)
+{
+	return CStreaming::DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], mem) ||
+	       CStreaming::DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], mem) ||
+	       CStreaming::DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem);
+}
+
 void
 CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 {
@@ -2501,9 +2509,7 @@ CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 		for(y = ymin; y <= ymax; y++){
 			for(x = xmin; x != xmax; x += inc){
 				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], mem) ||
-				   DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], mem) ||
-				   DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem))
+				if(DeleteRwObjectsBehindCameraInSector(sect, mem))
 					return;
 			}
 		}
@@ -2537,9 +2543,7 @@ CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 		for(y = ymin; y <= ymax; y++){
 			for(x = xmax; x != xmin; x -= inc){
 				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], mem) ||
-				   DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], mem) ||
-				   DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem))
+				if(DeleteRwObjectsBehindCameraInSector(sect, mem))
 					return;
 			}
 		}
@@ -2565,9 +2569,7 @@ CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 		for(x = xmin; x <= xmax; x++){
 			for(y = ymin; y != ymax; y += inc){
 				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], mem) ||
-				   DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], mem) ||
-				   DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem))
+				if(DeleteRwObjectsBehindCameraInSector(sect, mem))
 					return;
 			}
 		}
@@ -2601,9 +2603,7 @@ CStreaming::DeleteRwObjectsBehindCamera(size_t mem)
 		for(x = xmin; x <= xmax; x++){
 			for(y = ymax; y != ymin; y -= inc){
 				sect = CWorld::GetSector(x, y);
-				if(DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], mem) ||
-				   DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_DUMMIES], mem) ||
-				   DeleteRwObjectsBehindCameraInSectorList(sect->m_lists[ENTITYLIST_OBJECTS], mem))
+				if(DeleteRwObjectsBehindCameraInSector(sect, mem))
 					return;
 			}
 		}
