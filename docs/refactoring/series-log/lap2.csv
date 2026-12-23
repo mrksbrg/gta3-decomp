@@ -51,4 +51,4 @@ lap2-049,src/vehicles/Train.cpp,smell overall code complexity,2026-12-23 23:01,c
 lap2-050,src/vehicles/CarDamage.cpp,smell overall code complexity,2026-12-23 23:06,e27d41e7eb,6.86,10,2026-12-23 23:09,9c955b5f3d,7.33,kept
 lap2-051,src/renderer/Fluff.cpp,smell overall code complexity,2026-12-24 00:03,16e8f291c9,5.89,7,2026-12-24 00:04,2f02c4ca92,6.27,kept
 lap2-052,src/peds/PedGetInCar.cpp,smell overall code complexity,2026-12-24 00:07,602009a46b,7.8,9,2026-12-24 00:08,b1c73cb61f,8.29,kept
-lap2-053,src/peds/PlayerControl.cpp,smell overall code complexity,2026-12-24 00:17,e61822a113,5.94,,,,,open
+lap2-053,src/peds/PlayerControl.cpp,smell overall code complexity,2026-12-24 00:17,e61822a113,5.94,2,2026-12-24 00:17,9592f1c78d,6.03,kept
