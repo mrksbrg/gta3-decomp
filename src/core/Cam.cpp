@@ -825,11 +825,29 @@ ClipClosePed(float fDist)
 	RwCameraSetNearClipPlane(Scene.camera, Near);
 }
 
+static void
+ClipIfPedInView(CPed *Player, int ped, float FwdAngle)
+{
+	float PedAngle, DeltaAngle, fDist;
+	CVector vDist;
+
+	vDist = Player->m_nearPeds[ped]->GetPosition() - TheCamera.GetGameCamPosition();
+	PedAngle = CGeneral::GetATanOfXY(vDist.x, vDist.y);
+	DeltaAngle = FwdAngle - PedAngle;
+	while(DeltaAngle >= PI) DeltaAngle -= 2*PI;
+	while(DeltaAngle < -PI) DeltaAngle += 2*PI;
+	if(Abs(DeltaAngle) < HALFPI){
+		fDist = vDist.Magnitude2D();
+		if(fDist < 1.25f){
+			ClipClosePed(fDist);
+		}
+	}
+}
+
 void
 CCam::ClipIfPedInFrontOfPlayer(void)
 {
-	float FwdAngle, PedAngle, DeltaAngle, fDist;
-	CVector vDist;
+	float FwdAngle;
 	CPed *Player;
 	bool found = false;
 	int ped = 0;
@@ -844,17 +862,7 @@ CCam::ClipIfPedInFrontOfPlayer(void)
 		else
 			ped++;
 	if(found){
-		vDist = Player->m_nearPeds[ped]->GetPosition() - TheCamera.GetGameCamPosition();
-		PedAngle = CGeneral::GetATanOfXY(vDist.x, vDist.y);
-		DeltaAngle = FwdAngle - PedAngle;
-		while(DeltaAngle >= PI) DeltaAngle -= 2*PI;
-		while(DeltaAngle < -PI) DeltaAngle += 2*PI;
-		if(Abs(DeltaAngle) < HALFPI){
-			fDist = vDist.Magnitude2D();
-			if(fDist < 1.25f){
-				ClipClosePed(fDist);
-			}
-		}
+		ClipIfPedInView(Player, ped, FwdAngle);
 	}
 }
 
