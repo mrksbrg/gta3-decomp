@@ -271,6 +271,12 @@ CWaterLevel::WaterLevelAccordingToRectangles(float fX, float fY, float *pfOutLev
 	return false;
 }
 
+static bool
+IsInsideWorld(const CVector &lineEnd)
+{
+	return (lineEnd.x > WORLD_MIN_X && lineEnd.x < WORLD_MAX_X) && (lineEnd.y > WORLD_MIN_Y && lineEnd.y < WORLD_MAX_Y);
+}
+
 bool
 CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 {
@@ -312,7 +318,7 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 		lineEnd.y += tab[i].y;
 		lineEnd.z += 100.0f;
 
-		if ((lineEnd.x > WORLD_MIN_X && lineEnd.x < WORLD_MAX_X) && (lineEnd.y > WORLD_MIN_Y && lineEnd.y < WORLD_MAX_Y))
+		if (IsInsideWorld(lineEnd))
 		{
 			if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
 			{
