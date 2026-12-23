@@ -131,6 +131,18 @@ FadeOutRunStops(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *c
 	}
 }
 
+static void
+StopSprintWhenTired(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc, CAnimBlendAssociation *curWalkStartAssoc)
+{
+	if (player->m_nMoveState == PEDMOVE_SPRINT) {
+		if (player->m_fCurrentStamina < 0.0f && (player->m_fCurrentStamina <= -150.0f || !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f))
+			player->m_nMoveState = PEDMOVE_STILL;
+
+		if (curWalkStartAssoc)
+			player->m_nMoveState = PEDMOVE_STILL;
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -240,13 +252,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				curWalkAssoc->SetRun();
 				curRunAssoc->SetRun();
 			}
-			if (m_nMoveState == PEDMOVE_SPRINT) {
-				if (m_fCurrentStamina < 0.0f && (m_fCurrentStamina <= -150.0f || !curSprintAssoc || curSprintAssoc->blendDelta < 0.0f))
-					m_nMoveState = PEDMOVE_STILL;
-
-				if (curWalkStartAssoc)
-					m_nMoveState = PEDMOVE_STILL;
-			}
+			StopSprintWhenTired(this, curSprintAssoc, curWalkStartAssoc);
 
 			if (curSprintAssoc && (m_nMoveState != PEDMOVE_SPRINT || m_fMoveSpeed < 0.4f)) {
 				// Stop sprinting in various conditions
