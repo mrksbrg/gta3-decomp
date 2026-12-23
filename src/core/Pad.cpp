@@ -2956,44 +2956,50 @@ EditCharAndFunctionKeys(int32 *pRsKeys)
 	}
 }
 
+static void
+EditNavigationKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetEscapeJustDown() )
+		*pRsKeys = rsESC;
+
+	if ( CPad::GetPad(0)->GetInsertJustDown() )
+		*pRsKeys = rsINS;
+
+	if ( CPad::GetPad(0)->GetDeleteJustDown() )
+		*pRsKeys = rsDEL;
+
+	if ( CPad::GetPad(0)->GetHomeJustDown() )
+		*pRsKeys = rsHOME;
+
+	if ( CPad::GetPad(0)->GetEndJustDown() )
+		*pRsKeys = rsEND;
+
+	if ( CPad::GetPad(0)->GetPageUpJustDown() )
+		*pRsKeys = rsPGUP;
+
+	if ( CPad::GetPad(0)->GetPageDownJustDown() )
+		*pRsKeys = rsPGDN;
+
+	if ( CPad::GetPad(0)->GetUpJustDown() )
+		*pRsKeys = rsUP;
+
+	if ( CPad::GetPad(0)->GetDownJustDown() )
+		*pRsKeys = rsDOWN;
+
+	if ( CPad::GetPad(0)->GetLeftJustDown() )
+		*pRsKeys = rsLEFT;
+
+	if ( CPad::GetPad(0)->GetRightJustDown() )
+		*pRsKeys = rsRIGHT;
+}
+
 int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
 {
 	*pRsKeys = rsNULL;
 
 	EditCharAndFunctionKeys(pRsKeys);
 
-	if ( GetPad(0)->GetEscapeJustDown() )
-		*pRsKeys = rsESC;
-
-	if ( GetPad(0)->GetInsertJustDown() )
-		*pRsKeys = rsINS;
-
-	if ( GetPad(0)->GetDeleteJustDown() )
-		*pRsKeys = rsDEL;
-
-	if ( GetPad(0)->GetHomeJustDown() )
-		*pRsKeys = rsHOME;
-
-	if ( GetPad(0)->GetEndJustDown() )
-		*pRsKeys = rsEND;
-
-	if ( GetPad(0)->GetPageUpJustDown() )
-		*pRsKeys = rsPGUP;
-
-	if ( GetPad(0)->GetPageDownJustDown() )
-		*pRsKeys = rsPGDN;
-
-	if ( GetPad(0)->GetUpJustDown() )
-		*pRsKeys = rsUP;
-
-	if ( GetPad(0)->GetDownJustDown() )
-		*pRsKeys = rsDOWN;
-
-	if ( GetPad(0)->GetLeftJustDown() )
-		*pRsKeys = rsLEFT;
-
-	if ( GetPad(0)->GetRightJustDown() )
-		*pRsKeys = rsRIGHT;
+	EditNavigationKeys(pRsKeys);
 
 	if ( GetPad(0)->GetScrollLockJustDown() )
 		*pRsKeys = rsSCROLL;
