@@ -13,3 +13,6 @@ src/core/ControllerButtons.cpp,src/core/ControllerConfig.cpp,382b1c450a
 src/core/ControllerDefaults.cpp,src/core/ControllerConfig.cpp,382b1c450a
 src/core/ControllerKeys.cpp,src/core/ControllerConfig.cpp,382b1c450a
 src/core/ControllerText.cpp,src/core/ControllerConfig.cpp,382b1c450a
+src/skel/win/winInput.cpp,src/skel/win/win.cpp,a15aa17ff4
+src/skel/win/winMovie.cpp,src/skel/win/win.cpp,a15aa17ff4
+src/skel/win/winSystem.cpp,src/skel/win/win.cpp,a15aa17ff4
