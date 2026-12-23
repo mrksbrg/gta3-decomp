@@ -688,6 +688,13 @@ IsEmptyCarOffScreen(CPed *ped)
 	return !ped->m_carInObjective->pDriver && !ped->m_carInObjective->GetIsOnScreen() && !ped->GetIsOnScreen();
 }
 
+static bool
+CanReachTargetOnFoot(CPed *ped, bool targetHasVeh)
+{
+	return !targetHasVeh
+		|| targetHasVeh && ped->m_pedInObjective->m_pMyVehicle->CanPedExitCar();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -815,8 +822,7 @@ CPed::ProcessObjective(void)
 							}
 						} else {
 							bool targetHasVeh = m_pedInObjective->bInVehicle;
-							if (!targetHasVeh
-								|| targetHasVeh && m_pedInObjective->m_pMyVehicle->CanPedExitCar()) {
+							if (CanReachTargetOnFoot(this, targetHasVeh)) {
 								m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 								m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 								SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
