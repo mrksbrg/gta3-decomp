@@ -629,21 +629,26 @@ CVisibilityPlugins::RenderVehicleLowDetailAlphaCB_BigVehicle(RpAtomic *atomic)
 	return atomic;
 }
 
+static void
+RenderByClumpAlpha(RpAtomic *atomic, RpClump *clump)
+{
+	int32 alpha = CVisibilityPlugins::GetClumpAlpha(clump);
+	if(alpha == 255)
+		RENDERCALLBACK(atomic);
+	else
+		CVisibilityPlugins::RenderAlphaAtomic(atomic, alpha);
+}
+
 RpAtomic*
 CVisibilityPlugins::RenderVehicleReallyLowDetailCB(RpAtomic *atomic)
 {
 	RpClump *clump;
 	float dist;
-	int32 alpha;
 
 	clump = RpAtomicGetClump(atomic);
 	dist = GetDistanceSquaredFromCamera(RpClumpGetFrame(clump));
 	if(dist >= ms_vehicleLod0Dist){
-		alpha = GetClumpAlpha(clump);
-		if(alpha == 255)
-			RENDERCALLBACK(atomic);
-		else
-			RenderAlphaAtomic(atomic, alpha);
+		RenderByClumpAlpha(atomic, clump);
 	}
 	return atomic;
 
