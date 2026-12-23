@@ -118,6 +118,12 @@ CPed::SetCarJack(CVehicle* car)
 	SetCarJack_AllClear(car, m_vehDoor, doorFlag);
 }
 
+static bool
+IsAtLeftDoor(CPed *ped)
+{
+	return ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR;
+}
+
 void
 CPed::SetCarJack_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 {
@@ -143,7 +149,7 @@ CPed::SetCarJack_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 	float zDiff = Max(0.0f, carEnterPos.z - GetPosition().z);
 	bUsesCollision = false;
 
-	if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR)
+	if (IsAtLeftDoor(this))
 		m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, zDiff > 4.4f ? ANIM_STD_CAR_ALIGNHI_DOOR_LHS : ANIM_STD_CAR_ALIGN_DOOR_LHS, 4.0f);
 	else
 		m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, zDiff > 4.4f ? ANIM_STD_CAR_ALIGNHI_DOOR_RHS : ANIM_STD_CAR_ALIGN_DOOR_RHS, 4.0f);
@@ -230,7 +236,7 @@ PlayDraggedOutAnim(CPed *ped)
 	AnimationId enterAnim;
 	bool dontRunAnim = false;
 
-	if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
+	if (IsAtLeftDoor(ped)) {
 		enterAnim = ChooseLeftDraggedOutAnim(ped);
 	} else if (ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR) {
 		if (ped->m_pMyVehicle->bLowVehicle)
