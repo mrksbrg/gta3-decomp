@@ -801,6 +801,13 @@ CanWalkToCar(CPed *ped, bool killPlayerInNoPoliceZone)
 	return ped->m_nPedState != PED_ATTACK && !ped->bKindaStayInSamePlace && !killPlayerInNoPoliceZone;
 }
 
+static bool
+IsObjectiveOver(CPed *ped)
+{
+	return ped->bObjectiveCompleted
+		|| ped->m_objectiveTimer > 0 && CTimer::GetTimeInMilliseconds() > ped->m_objectiveTimer;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -2011,8 +2018,7 @@ CPed::ProcessObjective(void)
 			}
 #endif
 		}
-		if (bObjectiveCompleted
-			|| m_objectiveTimer > 0 && CTimer::GetTimeInMilliseconds() > m_objectiveTimer) {
+		if (IsObjectiveOver(this)) {
 			RestorePreviousObjective();
 			if (m_objectiveTimer > CTimer::GetTimeInMilliseconds() || !m_objectiveTimer)
 				m_objectiveTimer = CTimer::GetTimeInMilliseconds() - 1;
