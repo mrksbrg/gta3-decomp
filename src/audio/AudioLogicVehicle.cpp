@@ -424,16 +424,24 @@ cAudioManager::ProcessVehicle(CVehicle *veh)
 }
 
 static float
+FindFourWheelDriveTraction(CAutomobile *automobile)
+{
+	float traction = 0.0f;
+	for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+		if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
+			traction += 0.05f;
+	}
+	return traction;
+}
+
+static float
 FindSpinningWheelTraction(CAutomobile *automobile, cTransmission *transmission)
 {
 	float traction = 0.0f;
 
 	switch (transmission->nDriveType) {
 	case '4':
-		for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-			if (automobile->m_aWheelState[i] == WHEEL_STATE_SPINNING)
-				traction += 0.05f;
-		}
+		traction = FindFourWheelDriveTraction(automobile);
 		break;
 	case 'F':
 		if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
