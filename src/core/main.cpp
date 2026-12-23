@@ -750,6 +750,17 @@ LoadingScreen(const char *str1, const char *str2, const char *splashscreen)
 	}
 }
 
+static void
+PrintWelcome(char str[100], wchar wstr[80])
+{
+	CFont::SetFontStyle(FONT_HEADING);
+	sprintf(str, "WELCOME TO");
+	AsciiToUnicode(str, wstr);
+	CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+	CFont::SetDropShadowPosition(3);
+	CFont::SetColor(CRGBA(243, 237, 71, 255));
+}
+
 void
 LoadingIslandScreen(const char *levelName)
 {
@@ -788,12 +799,7 @@ LoadingIslandScreen(const char *levelName)
 #else
 	CFont::SetRightJustifyWrap(150.0f);
 #endif
-	CFont::SetFontStyle(FONT_HEADING);
-	sprintf(str, "WELCOME TO");
-	AsciiToUnicode(str, wstr);
-	CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-	CFont::SetDropShadowPosition(3);
-	CFont::SetColor(CRGBA(243, 237, 71, 255));
+	PrintWelcome(str, wstr);
 #if !defined(PS2_HUD) && defined(GTA_PC)
 	CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
 #endif
