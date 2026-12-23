@@ -186,11 +186,21 @@ early split needs its own decision.
    (`Ped.cpp` -> `PedWander.cpp`), with the includes it needs. Declarations stay in the
    existing header.
 3. premake globs the sources; `step.py` regenerates the project for new files.
-4. Declare a global that both files use with `extern` in the new file. A `static` function that
+4. Declare a global that both files use with `extern` in the new file. A `#define` may be repeated there
+   with exactly the same text. A `static` function that
    both call may be copied, unchanged, if it holds no `static` data itself.
 5. Commit with `step.py --recipe S --function <a moved function> --commit`. It checks that
    every function and line moved unchanged and under the same `#if` conditions, replays at
    once, and records the split in `docs/refactoring/splits/<lane>.csv`.
+
+If the file has no mutation score, or one below 50%, `step.py` also compares the compiled code:
+every function and variable of the original must be in the resulting files exactly once, with the
+same machine code and initial value. Both sides are compiled without optimisation, because the
+optimiser copies functions of the same file into each other. So a function may be in another file
+than its callers. A moved global with a constructor is refused if the constructor uses other globals
+or if other files use it before main, because the linker decides the order of files. On a Mac this check is left pending
+for the computer that replays. `python tools/refactoring/identical.py range --all COMMIT^..COMMIT`
+does it for any split.
 
 Do not split if a `static` function or variable would have to lose its `static`.
 

@@ -143,6 +143,7 @@ def outside(text):
     lines = cppscan.blank(text.replace("\r\n", "\n"), True).split("\n")
     for f in functions(text):
         lines[f.start - 1:f.end] = [""] * (f.end - f.start + 1)
+    lines = re.sub(r"\\\n", " ", "\n".join(lines)).split("\n")  # a #define of several lines is one
     return collections.Counter(re.sub(r"\s+", " ", l).strip() for l in lines if l.strip())
 
 
@@ -169,6 +170,9 @@ def pure_move(old, parts):
     for line, n in (a - b).items():
         if line[0] != "#":
             return "a line outside the functions is gone%s: %s" % (", a static" if line.startswith("static") else "", line)
+    for line in b:
+        if re.match(r"#\s*(define|undef)\b", line) and line not in a:
+            return "a #define may be repeated in a new file, but only as it is in the original: " + line
     for line in (b - a):
         harmless = line[0] in "#{}" or re.match(r"(extern|const|enum|struct|typedef|class|static const)\b", line) or line == "};"
         if not harmless or (line[0] != "#" and not line.startswith("extern") and line not in a and line not in "{}};"):

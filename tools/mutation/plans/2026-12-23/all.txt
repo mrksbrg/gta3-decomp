@@ -65,6 +65,7 @@ src/renderer/Rubbish.cpp
 src/renderer/Clouds.cpp
 src/core/World.cpp
 src/core/Streaming.cpp
+src/core/Camera.cpp
 src/core/Radar.cpp
 src/core/FileLoader.cpp
 src/core/Game.cpp

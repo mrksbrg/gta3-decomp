@@ -22,6 +22,9 @@ The comparison cannot see code that is not compiled, so a change is refused too 
     changes nothing. That also finds a helper that is only called from dead code,
   - it changes something outside functions that is not a plain declaration.
 
+A split (Recipe S) is compared function by function and variable by variable instead: each must
+be there once in the resulting files, with the same code and initial value. See check_split().
+
 It still cannot see a changed statement in a branch that the compiler drops inside a living
 function (`if(false)`). The proof holds for this compiler and this build only.
 
@@ -43,6 +46,7 @@ import struct
 import subprocess
 import sys
 import tarfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import covmap  # noqa: E402
@@ -157,17 +161,18 @@ def neutral(text):
     return b"\n".join(l.rstrip() for l in text.split(b"\n") if l.strip()) + b"\n"
 
 
-def compile_text(cc, rel, text):
-    """Canonical contents of the object file of a neutral text."""
-    key = hashlib.sha1(b"\0".join([rel.encode(), cc.version.encode(), cc.options(rel).encode(), text])).hexdigest()
+def compile_text(cc, rel, text, read=None, more=""):
+    """Canonical contents of the object file of a neutral text; `read`: contents() or pieces(),
+    `more`: further compiler flags."""
+    key = hashlib.sha1(b"\0".join([rel.encode(), cc.version.encode(), (cc.options(rel) + more).encode(), text])).hexdigest()
     base = os.path.join(WORK, "tmp", "%s_%d" % (key[:16], os.getpid()))
     os.makedirs(os.path.dirname(base), exist_ok=True)
     with open(base + ".ii", "wb") as f:
         f.write(text)
     try:
-        cc.run('/c %s /Fo"%s.obj" %s"%s.ii"' % (cc.options(rel), base, language(rel), base), WORK)
+        cc.run('/c %s%s /Fo"%s.obj" %s"%s.ii"' % (cc.options(rel), more, base, language(rel), base), WORK)
         with open(base + ".obj", "rb") as f:
-            return contents(f.read())
+            return (read or contents)(f.read())
     finally:
         for ext in (".ii", ".obj"):
             if os.path.exists(base + ext):
@@ -179,6 +184,7 @@ def compile_text(cc, rel, text):
 
 CODE = 0x20
 COMDAT = 0x1000
+WRITABLE = 0x80000000
 EXTERNAL, STATIC = 2, 3
 Symbol = collections.namedtuple("Symbol", "name value section kind aux")
 
@@ -266,11 +272,138 @@ def contents(b):
     return out
 
 
+Piece = collections.namedtuple("Piece", "what value anywhere static")
+
+
+def pieces(b):
+    """{name: Piece} of an object file, to compare one file with the several it was split into.
+    A function comes with its unwind data, a variable with its initial value. `what` is "code",
+    "data" or "constant"; `anywhere`: the linker takes one of several copies (inline functions,
+    strings), so any number is right; `static`: only its own file sees it. Everything is found by
+    name: a move changes the offsets in .data, and may turn a static function into a global one."""
+    sections, symbols = parse(b)
+    big = b[:4] == b"\0\0\xff\xff"
+
+    def plain(name):
+        return re.sub(r"\bA0x[0-9a-f]{8}\b", "A0x", name)
+    parent, choice, leader = {}, {}, {}
+    for s in symbols.values():
+        n = s.section
+        if n <= 0 or not sections[n - 1][1] & COMDAT:
+            continue
+        if n not in choice:
+            low, choice[n], high = struct.unpack_from("<HBxH", s.aux, 12)
+            if choice[n] == 5:
+                parent[n] = low + (high << 16 if big else 0)
+        elif n not in leader:
+            leader[n] = s
+    plain_sections = collections.defaultdict(list)  # those that are not cut up by name yet
+    for s in symbols.values():
+        if s.section > 0 and not sections[s.section - 1][1] & COMDAT and s.kind in (EXTERNAL, STATIC) and not s.name.startswith("$") \
+                and not (s.kind == STATIC and s.aux and s.name == sections[s.section - 1][0]):
+            plain_sections[s.section].append(s)
+    for symbols_here in plain_sections.values():
+        symbols_here.sort(key=lambda s: s.value)
+
+    def owner(n):
+        while n in parent:
+            n = parent[n]
+        return n
+    keys, used = {}, collections.Counter()
+
+    def key(n):
+        if n not in keys:
+            k = (sections[n - 1][0],) + ((key(parent[n]),) if n in parent else (plain(leader[n].name),))
+            used[k] += 1
+            keys[n] = k + (used[k],)
+        return keys[n]
+    for n in choice:
+        key(n)
+
+    def holder(n, value):
+        """(the symbol of a plain section that holds this place, the distance)"""
+        found = [s for s in plain_sections[n] if s.value <= value]
+        if not found:
+            raise Refused("a place in %s has no name" % sections[n - 1][0])
+        return found[-1], value - found[-1].value
+
+    def target(i):
+        s = symbols[i]
+        if s.section > 0 and (s.name.startswith("$") or s.name == sections[s.section - 1][0]):
+            if s.section in choice:
+                return keys[s.section], s.value
+            s, distance = holder(s.section, s.value)
+            return plain(s.name), distance
+        return plain(s.name), 0
+    found = collections.defaultdict(dict)
+    kind = {}
+    for n, (name, flags, data, relocations) in enumerate(sections, 1):
+        if name.startswith((".debug", ".drectve")) or name == ".chks64":
+            continue
+        moved = tuple((a, t, target(i)) for a, i, t in relocations)
+        if n in choice:
+            top = owner(n)
+            s = leader[top]
+            what = "code" if sections[top - 1][1] & CODE else "data" if sections[top - 1][1] & WRITABLE else "constant"
+            if what != "code" and n == top:  # a variable: its value, wherever it is kept
+                data, flags = b"" if isinstance(data, int) else data.rstrip(b"\0"), 0
+                found[plain(s.name)][()] = (flags, data, moved)
+            else:
+                found[plain(s.name)][keys[n]] = (flags, data, moved)
+            # a static variable of a function is marked "any" too, but it belongs to one file
+            kind[plain(s.name)] = what, choice[top] != 1 and not (s.kind == STATIC and what == "data"), s.kind == STATIC
+            continue
+        size = data if isinstance(data, int) else len(data)
+        here = plain_sections[n]
+        if size and (not here or here[0].value):
+            raise Refused("the beginning of %s has no name" % name)
+        ends = [s.value for s in here[1:]] + [size]
+        for s, end in zip(here, ends):
+            value = b"" if isinstance(data, int) else data[s.value:end]
+            value = value if flags & CODE else value.rstrip(b"\0")
+            what = "code" if flags & CODE else "data" if flags & WRITABLE else "constant"
+            found[plain(s.name)][()] = (0, value, tuple((a - s.value, t, to) for a, t, to in moved if s.value <= a < end))
+            kind[plain(s.name)] = what, False, s.kind == STATIC
+    return {n: Piece(kind[n][0], v, kind[n][1], kind[n][2]) for n, v in found.items()}
+
+
+def split_differences(old, parts, names=()):
+    """['CPed::Wait differs' ...]: what of the object `old` is not once and unchanged in
+    `parts` ({file: pieces}). `names`: functions of the original text."""
+    out = []
+    say = lambda name, what: out.append("%s %s" % (readable(("", name)), what))  # noqa: E731
+    for name in sorted(set(old).union(*parts.values())):
+        copies = {f: p[name] for f, p in parts.items() if name in p}
+        a = old.get(name)
+        if a is None:
+            p = next(iter(copies.values()))
+            # a function that every caller had inlined may get a body of its own. One that is
+            # called where it was inlined shows in its caller
+            if not p.anywhere and not (p.what == "code" and covmap.short_name(name) in names):
+                say(name, "is new in " + ", ".join(sorted(copies)))
+            continue
+        if not copies:
+            if not a.anywhere:
+                say(name, "is gone")
+            continue
+        for f, p in sorted(copies.items()):
+            if p.value != a.value or p.what != a.what:
+                say(name, "differs in " + f)
+        if len(copies) > 1 and not a.anywhere and not (a.what == "constant" or a.what == "code" and all(p.static for p in copies.values())):
+            say(name, "is there %d times: %s" % (len(copies), ", ".join(sorted(copies))))
+    return out
+
+
 def readable(key):
     """The function or variable a key belongs to."""
     while isinstance(key, tuple):
         key = next((k for k in key[1:] if isinstance(k, tuple) or isinstance(k, str) and k), key[0])
-    return covmap.short_name(key) if key.startswith("?") else key
+    if not key.startswith("?"):
+        return key
+    m = re.match(r"\?(\w+)@\?\w+\?(\?.*)", key)
+    if m:  # a static variable of a function
+        return "%s in %s" % (m.group(1), covmap.short_name(m.group(2)) or m.group(2))
+    return covmap.short_name(key) or key
 
 
 def differences(a, b):
@@ -361,12 +494,18 @@ def snapshot(commit):
         new = "%s.tmp%d" % (root, os.getpid())
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
             t.extractall(new)
-        try:
-            os.replace(new, root)
-        except OSError:  # another session on this folder was faster
-            shutil.rmtree(new, ignore_errors=True)
-            if not os.path.isdir(root):
-                raise
+        for attempt in range(40):
+            try:
+                os.replace(new, root)
+                break
+            except OSError:
+                if os.path.isdir(root):  # another session on this folder was faster
+                    shutil.rmtree(new, ignore_errors=True)
+                    break
+                if attempt == 39:
+                    shutil.rmtree(new, ignore_errors=True)
+                    raise
+                time.sleep(0.25)  # Windows, or a virus scanner, still holds a file that was just written
     os.utime(root)
     return root
 
@@ -392,11 +531,131 @@ def write(path, text):
         f.write(text.encode("utf-8", "surrogateescape"))
 
 
-def check(cc, files, base="HEAD", tip=None):
-    """Raises Refused if the change of these files is not proven identical. Returns a summary."""
+START = "$initializer$"  # in the name of a pointer to code that sets up a global before main
+# what such code may use of the C++ runtime
+RUNTIME = re.compile(r"atexit$|__ImageBase$|__Cxx|__GS|__security_|__std_terminate$|_purecall$|_fltused$|mem(set|cpy|move)$|"
+                     r"\?\?_7type_info@")
+
+
+def reached(graph, roots):
+    """The names that code and data refer to from here, step by step."""
+    seen, todo = set(), list(roots)
+    while todo:
+        n = todo.pop()
+        if n not in seen:
+            seen.add(n)
+            todo += graph.get(n, ())
+    return seen
+
+
+def refers(piece):
+    return {t[0] for _, _, relocations in piece.value.values() for _, _, t in relocations if isinstance(t[0], str)}
+
+
+ARRAY_SETUP = re.compile(r"\?\?_[HL]@")  # calls the constructor it is given for every element
+
+
+def runs(name, piece, code):
+    """What is used when this code runs: the functions it calls and the variables it names. An
+    address it only stores (a callback in a menu, a virtual table, a destructor for the end of the
+    program) is not used yet. `code`: names of functions. A start-up call through a stored
+    address would escape this."""
+    if piece.what != "code":
+        return refers(piece) if START in name else set()
+    names = refers(piece)
+    if any(ARRAY_SETUP.match(n) for n in names):
+        return names
+    called = {t[0] for _, data, relocations in piece.value.values() if isinstance(data, bytes)
+              for at, _, t in relocations if isinstance(t[0], str) and at and data[at - 1] in (0xe8, 0xe9)}
+    return {n for n in names if n in called or n not in code}
+
+
+def early_objects(part):
+    """({initializer: the global it sets up}, problems) of the pieces of one file. Files are set
+    up in an order that the linker chooses, so moving one is safe only if it uses nothing else."""
+    graph = {n: refers(p) for n, p in part.items()}
+    objects, problems = {}, []
+    for start in sorted(n for n in part if START in n):
+        name = readable(("", start.replace(START, "")))
+        seen = reached(graph, [start]) - {start}
+        outside = sorted(n for n in seen if n not in part and not RUNTIME.match(n))
+        changed = sorted(n for n in seen if n in part and part[n].what == "data")
+        if outside or len(changed) != 1:
+            problems.append("%s is set up before main with the help of %s" % (name, ", ".join((outside or changed or ["nothing known"])[:3])))
+        else:
+            objects[start] = changed[0]
+    return objects, problems
+
+
+def early_use(whole, objects):
+    """Which of these globals other start-up code of the game (its merged graph) can reach."""
+    others = reached(whole, [n for n in whole if START in n and n not in objects])
+    return sorted(set(objects.values()) & others)
+
+
+def whole_graph(cc, pool, root, units):
+    whole, parts = collections.defaultdict(set), list(pool.map(lambda f: compile_text(cc, f, neutral(preprocess(cc, root, f)), pieces, " /Od"), units))
+    code = {n for p in parts for n, piece in p.items() if piece.what == "code"}
+    for p in parts:
+        for n, piece in p.items():
+            whole[n] |= runs(n, piece, code)
+    return whole
+
+
+def check_split(cc, old, new, files, texts, base, tip):
+    """The check of a split (Recipe S): one .cpp file against itself and the new ones.
+    Compiled without optimisation: only then does the code of a function depend on nothing but
+    its own text and the types, macros and declarations it sees. The optimiser puts functions of
+    the same file into each other and knows which registers they leave alone, so moving them
+    changes the optimised code of others, without changing what it does."""
+    import splits
+    added = [f for f in files if texts[f][0] is None]
+    originals = [f for f in files if f.endswith((".cpp", ".c")) and f not in added]
+    if len(originals) != 1 or not all(cc.compiles(f) for f in added + originals):
+        raise Refused("%s is new: only a split of one compiled file into itself and new ones can be compared" % added[0])
+    original, together = originals[0], originals + added
+    problem = splits.pure_move(texts[original][0], [texts[f][1] for f in together])
+    if problem:
+        raise Refused(problem)
+    headers = [f for f in files if f not in together]
+    rest = check(cc, headers, base, tip, skip=together) if headers else ""
+    with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
+        job = lambda root, f: compile_text(cc, f, neutral(preprocess(cc, root, f)), pieces, " /Od")  # noqa: E731
+        before = pool.submit(job, old, original)
+        parts = dict(zip(together, pool.map(lambda f: job(new, f), together)))
+        before = before.result()
+        moved, problems = {}, []
+        for f in added:
+            objects, wrong = early_objects(parts[f])
+            moved.update(objects)
+            problems += wrong
+        if moved and not problems:
+            names = guard.git("ls-files", "src") if tip is None else guard.git("ls-tree", "-r", "--name-only", tip, "src")
+            units = sorted(set(f for f in names.split() if cc.compiles(f) and os.path.exists(os.path.join(new, f))) | set(together))
+            problems = ["%s is used before main by other files" % readable(("", n)) for n in early_use(whole_graph(cc, pool, new, units), moved)]
+    if problems:
+        raise Refused("the split would change when globals are set up: " + "; ".join(problems[:4]))
+    diff = split_differences(before, parts, splits.names(texts[original][0]))
+    if diff:
+        raise Refused("not the same code after the split of %s: %s%s" % (
+            original, "; ".join(diff[:6]), " and %d more" % (len(diff) - 6) if len(diff) > 6 else ""))
+    count = collections.Counter(p.what for p in before.values() if not p.anywhere)
+    note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
+    copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
+    if copied:  # pure_move() allows it for a helper that keeps no data
+        note += "; in several files, the same code and no data of its own: " + ", ".join(sorted(copied))
+    return "%d functions and %d variables of %s are once and unchanged in %d files%s%s" % (
+        count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", note)
+
+
+def check(cc, files, base="HEAD", tip=None, skip=()):
+    """Raises Refused if the change of these files is not proven identical. Returns a summary.
+    `skip`: files of a split, which check_split() compares."""
     old = snapshot(base)
     new = snapshot(tip) if tip else machine.REPO
     texts = {f: (read(old, f), read(new, f)) for f in files}
+    if any(a is None and b is not None for a, b in texts.values()) and all(b is not None for _, b in texts.values()):
+        return check_split(cc, old, new, files, texts, base, tip)
     for f, (a, b) in texts.items():
         if a is None or b is None:
             raise Refused("%s is new or deleted: only changes inside existing files can be compared" % f)
@@ -410,7 +669,7 @@ def check(cc, files, base="HEAD", tip=None):
         raise Refused("not compiled in this build: " + ", ".join(idle))
     if headers:
         names = (guard.git("ls-files", "src") if tip is None else guard.git("ls-tree", "-r", "--name-only", tip, "src"))
-        units = [f for f in names.split() if cc.compiles(f)]
+        units = [f for f in names.split() if cc.compiles(f) and f not in skip]
     with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
         raw = {side: dict(zip(units, pool.map(lambda f, r=root: preprocess(cc, r, f), units)))
                for side, root in enumerate((old, new))}
@@ -456,8 +715,8 @@ def probe(cc, root, f, text, function, objects):
 # ---------------------------------------------------------------------------
 # the record
 
-def trailer(cc):
-    return "%s (MSVC %s, flags %s)" % (TRAILER, cc.version, cc.hash)
+def trailer(cc, split=False):
+    return "%s%s (MSVC %s, flags %s)" % (TRAILER, " without optimisation" if split else "", cc.version, cc.hash)
 
 
 def log(cc, commit, recipe, function, files, reason=""):
