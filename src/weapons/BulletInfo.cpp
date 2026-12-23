@@ -165,6 +165,12 @@ CanHurt(CPed *pPed, CEntity *pSource)
 	return !pPed->DyingOrDead() && pPed != pSource;
 }
 
+static bool
+IsHeardOnHit(eWeaponType weaponType, bool bAddSound)
+{
+	return weaponType == WEAPONTYPE_SNIPERRIFLE && bAddSound;
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -251,7 +257,7 @@ void CBulletInfo::Update(void)
 				vecNewPos = point.point;
 #endif
 			}
-			if (pBullet->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE && bAddSound) {
+			if (IsHeardOnHit(pBullet->m_eWeaponType, bAddSound)) {
 				cAudioScriptObject* pAudio;
 				switch (pHitEntity->GetType()) {
 				case ENTITY_TYPE_BUILDING:
