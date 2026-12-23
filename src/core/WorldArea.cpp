@@ -193,6 +193,21 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 	}
 }
 
+static void
+StopChaseOfPed(CPed *pPed)
+{
+	if(pPed->IsPedInControl()) {
+		if(pPed->m_nPedType == PEDTYPE_COP)
+			((CCopPed *)pPed)->ClearPursuit();
+		else
+			pPed->SetIdle();
+		pPed->SetObjective(OBJECTIVE_NONE);
+	} else {
+		pPed->m_prevObjective = OBJECTIVE_NONE;
+		pPed->m_nLastPedState = PED_IDLE;
+	}
+}
+
 void
 CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, float x2, float y2)
 {
@@ -209,16 +224,7 @@ CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, fl
 			   (pPed->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT ||
 			    pPed->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER ||
 			    pPed->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS)) {
-				if(pPed->IsPedInControl()) {
-					if(pPed->m_nPedType == PEDTYPE_COP)
-						((CCopPed *)pPed)->ClearPursuit();
-					else
-						pPed->SetIdle();
-					pPed->SetObjective(OBJECTIVE_NONE);
-				} else {
-					pPed->m_prevObjective = OBJECTIVE_NONE;
-					pPed->m_nLastPedState = PED_IDLE;
-				}
+				StopChaseOfPed(pPed);
 			}
 		}
 	}
