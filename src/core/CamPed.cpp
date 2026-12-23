@@ -573,7 +573,8 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		}
 		if(TheCamera.m_bCamDirectlyInFront){
 			Beta = TargetOrientation;
-			PlacePedCamAtBeta(this, TargetCoors, RotDistance);
+			Source.x = TargetCoors.x + RotDistance * Cos(Beta);
+			Source.y = TargetCoors.y + RotDistance * Sin(Beta);
 		}
 		if(StandingInTrain){
 			Beta = TargetOrientation + PI;
