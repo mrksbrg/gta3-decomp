@@ -294,15 +294,9 @@ IsMoving(CVehicle *pVehicle)
 }
 
 static bool
-IsOutOfUse(CVehicle *pVehicle)
-{
-	return pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f;
-}
-
-static bool
 IsNoUsableCar(CVehicle *pVehicle)
 {
-	return !pVehicle->IsCar() || IsOutOfUse(pVehicle);
+	return !pVehicle->IsCar() || pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_fHealth < 250.0f;
 }
 
 static bool
