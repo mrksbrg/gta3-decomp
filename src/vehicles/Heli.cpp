@@ -267,6 +267,17 @@ FindShootTimeout(CHeli *heli, int &shootTimeout)
 		shootTimeout = 1500;
 }
 
+static void
+ApproachAngularSpeed(CHeli *heli, float targetAngularSpeed, float angularSpeedDiff, float angularSpeedInc)
+{
+	if(Abs(angularSpeedDiff) < angularSpeedInc)
+		heli->m_fAngularSpeed = targetAngularSpeed;
+	else if(angularSpeedDiff < 0.0f)
+		heli->m_fAngularSpeed -= angularSpeedInc;
+	else
+		heli->m_fAngularSpeed += angularSpeedInc;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -516,12 +527,7 @@ CHeli::ProcessControl(void)
 	}
 	float angularSpeedDiff = targetAngularSpeed - m_fAngularSpeed;
 	float angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
-	if(Abs(angularSpeedDiff) < angularSpeedInc)
-		m_fAngularSpeed = targetAngularSpeed;
-	else if(angularSpeedDiff < 0.0f)
-		m_fAngularSpeed -= angularSpeedInc;
-	else
-		m_fAngularSpeed += angularSpeedInc;
+	ApproachAngularSpeed(this, targetAngularSpeed, angularSpeedDiff, angularSpeedInc);
 	m_fRotation += m_fAngularSpeed * CTimer::GetTimeStep();
 
 	// Set matrix
