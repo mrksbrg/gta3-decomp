@@ -2583,68 +2583,69 @@ CPed::PedAnimPullPedOutCB(CAnimBlendAssociation* animAssoc, void* arg)
 	if (animAssoc)
 		animAssoc->blendDelta = -1000.0f;
 
-	if (ped->EnteringCar()) {
-		if (!ped->IsNotInWreckedVehicle())
-			return;
+	if (!ped->EnteringCar()) {
+		ped->QuitEnteringCar();
+		return;
+	}
+
+	if (!ped->IsNotInWreckedVehicle())
+		return;
 
 #ifdef CANCELLABLE_CAR_ENTER
-		if (ped->bCancelEnteringCar) {
-			ped->QuitEnteringCar();
-			ped->RestorePreviousObjective();
-			ped->bCancelEnteringCar = false;
-			return;
-		}
+	if (ped->bCancelEnteringCar) {
+		ped->QuitEnteringCar();
+		ped->RestorePreviousObjective();
+		ped->bCancelEnteringCar = false;
+		return;
+	}
 #endif
 
-		bool isLow = !!veh->bLowVehicle;
+	bool isLow = !!veh->bLowVehicle;
 
-		int padNo;
-		if (ped->IsPlayer()) {
+	int padNo;
+	if (ped->IsPlayer()) {
 
-			// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
-			switch (ped->m_nPedType) {
-				case PEDTYPE_PLAYER1:
-					padNo = 0;
-					break;
-				case PEDTYPE_PLAYER2:
-					padNo = 1;
-					break;
-				case PEDTYPE_PLAYER3:
-					padNo = 2;
-					break;
-				case PEDTYPE_PLAYER4:
-					padNo = 3;
-					break;
-			}
-			CPad *pad = CPad::GetPad(padNo);
+		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
+		switch (ped->m_nPedType) {
+			case PEDTYPE_PLAYER1:
+				padNo = 0;
+				break;
+			case PEDTYPE_PLAYER2:
+				padNo = 1;
+				break;
+			case PEDTYPE_PLAYER3:
+				padNo = 2;
+				break;
+			case PEDTYPE_PLAYER4:
+				padNo = 3;
+				break;
+		}
+		CPad *pad = CPad::GetPad(padNo);
 
-			if (!pad->ArePlayerControlsDisabled()) {
+		if (!pad->ArePlayerControlsDisabled()) {
 
-				if (HasMovementInput(pad)) {
-					ped->QuitEnteringCar();
-					ped->RestorePreviousObjective();
-					return;
-				}
+			if (HasMovementInput(pad)) {
+				ped->QuitEnteringCar();
+				ped->RestorePreviousObjective();
+				return;
 			}
 		}
+	}
 
-		if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-			AnimationId animToPlay;
-			if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
-				if (isLow)
-					animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
-				else
-					animToPlay = ANIM_STD_CAR_GET_IN_RHS;
-			} else if (isLow) {
-				animToPlay = ANIM_STD_CAR_GET_IN_LO_LHS;
-			} else {
-				animToPlay = ANIM_STD_CAR_GET_IN_LHS;
-			}
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
-			ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+		AnimationId animToPlay;
+		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
+			if (isLow)
+				animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
+			else
+				animToPlay = ANIM_STD_CAR_GET_IN_RHS;
+		} else if (isLow) {
+			animToPlay = ANIM_STD_CAR_GET_IN_LO_LHS;
 		} else {
-			ped->QuitEnteringCar();
+			animToPlay = ANIM_STD_CAR_GET_IN_LHS;
 		}
+		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
+		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
 	} else {
 		ped->QuitEnteringCar();
 	}
