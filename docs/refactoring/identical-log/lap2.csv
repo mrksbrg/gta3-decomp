@@ -115,3 +115,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPed::ReactToAttack,src/peds/PedAI.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedAI.cpp: CPed::ReactToAttack differs; CPed::ReactToAttack is new
 2026-12-23,,P,CPed::InformMyGangOfAttack,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPed::InformMyGangOfAttack,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,cAudioManager::SetUpOneShotCollisionSound,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::SetUpOneShotCollisionSound differs
