@@ -79,3 +79,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPed::SetExitCar,src/peds/PedExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPed::LineUpPedWithCar,src/peds/PedCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPed::PedAnimPullPedOutCB,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CPed::PedAnimGetInCB,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,

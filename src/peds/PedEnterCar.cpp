@@ -605,6 +605,13 @@ TakeOverBus(CPed *ped, CVehicle *veh, CPed *driver)
 	ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 400;
 }
 
+static bool
+AreFromDifferentServices(CPed *ped, CVehicle *veh)
+{
+	return (ped->m_nPedType != PEDTYPE_EMERGENCY || veh->pDriver->m_nPedType != PEDTYPE_EMERGENCY)
+		&& (ped->m_nPedType != PEDTYPE_COP || veh->pDriver->m_nPedType != PEDTYPE_COP);
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -670,8 +677,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 		}
 		if (driver != ped && ped->m_vehDoor != CAR_DOOR_LF) {
 			MakeDriverFleeOrFight(ped, veh, driver);
-			if ((ped->m_nPedType != PEDTYPE_EMERGENCY || veh->pDriver->m_nPedType != PEDTYPE_EMERGENCY)
-				&& (ped->m_nPedType != PEDTYPE_COP || veh->pDriver->m_nPedType != PEDTYPE_COP)) {
+			if (AreFromDifferentServices(ped, veh)) {
 				veh->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 				veh->pDriver->Say(SOUND_PED_CAR_JACKED);
 #ifdef VC_PED_PORTS
