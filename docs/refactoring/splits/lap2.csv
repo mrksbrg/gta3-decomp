@@ -61,3 +61,4 @@ src/text/MessageNumbers.cpp,src/text/Messages.cpp,6e20217b8e
 src/text/MessageText.cpp,src/text/Messages.cpp,6e20217b8e
 src/vehicles/VehicleFlying.cpp,src/vehicles/VehiclePhysics.cpp,e9203b3725
 src/peds/PedFightStrike.cpp,src/peds/PedFightHit.cpp,ecdfe87bdb
+src/weapons/ExplosionUpdate.cpp,src/weapons/Explosion.cpp,5f3e7fe007
