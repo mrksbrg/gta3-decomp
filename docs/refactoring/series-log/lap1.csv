@@ -98,4 +98,4 @@ lap1-096,src/core/Wanted.cpp,function CWanted::Update,2026-12-23 17:50,a47b8ab96
 lap1-097,src/core/Wanted.cpp,function CWanted::ReportCrimeNow,2026-12-23 17:50,2b86782ca6,6.71,1,2026-12-23 17:51,e4d84b4989,6.72,kept
 lap1-098,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 17:51,aeb2f5e15b,4.77,2,2026-12-23 17:51,23c8d86fd4,4.91,kept
 lap1-099,src/core/Radar.cpp,function CRadar::Draw3dMarkers,2026-12-23 17:53,49bf6d7dca,2.59,3,2026-12-23 17:53,54bf6142d1,2.66,kept
-lap1-100,src/core/FileMgr.cpp,function myfopen,2026-12-23 18:09,f9d393aa66,8.67,,,,,open
+lap1-100,src/core/FileMgr.cpp,function myfopen,2026-12-23 18:09,f9d393aa66,8.67,1,2026-12-23 18:09,7af83e10c7,8.81,kept
