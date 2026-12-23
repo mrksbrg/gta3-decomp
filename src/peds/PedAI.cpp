@@ -274,6 +274,14 @@ IsIndifferentToGuns(CPed *ped)
 	return ped->IsPlayer() || !ped->IsPedInControl() || ped->CharCreatedBy == MISSION_CHAR;
 }
 
+static bool
+WillCower(CPed *ped)
+{
+	return ped->m_pedStats->m_flags & STAT_GUN_PANIC
+		&& (ped->m_nPedState != PED_ATTACK || ped->GetWeapon()->IsTypeMelee())
+		&& ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_AIM_GUN;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -296,9 +304,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 
 		ClearLeader();
 	}
-	if (m_pedStats->m_flags & STAT_GUN_PANIC
-		&& (m_nPedState != PED_ATTACK || GetWeapon()->IsTypeMelee())
-		&& m_nPedState != PED_FLEE_ENTITY && m_nPedState != PED_AIM_GUN) {
+	if (WillCower(this)) {
 
 		waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 		SetWaitState(WAITSTATE_PLAYANIM_HANDSCOWER, &waitTime);
