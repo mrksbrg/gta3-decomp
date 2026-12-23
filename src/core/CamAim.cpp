@@ -751,6 +751,22 @@ KeepSyphonDistance(CCam *cam, const CVector &TargetCoors)
 	return fDist;
 }
 
+static void
+AimSyphonCam(CCam *cam, const CVector &TargetCoors)
+{
+	float TargetAlpha;
+	float fAimingDist;
+	fAimingDist = (TheCamera.m_cvecAimingTargetCoors - TargetCoors).Magnitude2D();
+	if(fAimingDist < 6.5f)
+		fAimingDist = 6.5f;
+	TargetAlpha = CGeneral::GetATanOfXY(fAimingDist, TheCamera.m_cvecAimingTargetCoors.z - TargetCoors.z);
+	while(TargetAlpha >= PI) TargetAlpha -= 2*PI;
+	while(TargetAlpha < -PI) TargetAlpha += 2*PI;
+
+	// inlined
+	WellBufferMe(-TargetAlpha, &cam->Alpha, &cam->AlphaSpeed, 0.07f, 0.015f, true);
+}
+
 void
 CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 {
@@ -768,8 +784,7 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	static float HeightDown = -0.5f;
 	static float PreviousDistForInter;
 	CVector TargetCoors;
-	float fDist, fAimingDist;
-	float TargetAlpha;
+	float fDist;
 	CColPoint colPoint;
 	CEntity *entity;
 
@@ -797,15 +812,7 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	Source.x += 1.7f*Cos(Beta);
 	Source.y += 1.7f*Sin(Beta);
 	TargetCoors.z += m_fSyphonModeTargetZOffSet;
-	fAimingDist = (TheCamera.m_cvecAimingTargetCoors - TargetCoors).Magnitude2D();
-	if(fAimingDist < 6.5f)
-		fAimingDist = 6.5f;
-	TargetAlpha = CGeneral::GetATanOfXY(fAimingDist, TheCamera.m_cvecAimingTargetCoors.z - TargetCoors.z);
-	while(TargetAlpha >= PI) TargetAlpha -= 2*PI;
-	while(TargetAlpha < -PI) TargetAlpha += 2*PI;
-
-	// inlined
-	WellBufferMe(-TargetAlpha, &Alpha, &AlphaSpeed, 0.07f, 0.015f, true);
+	AimSyphonCam(this, TargetCoors);
 
 	Source.z += fDist*Sin(Alpha) + fDist*0.2f;
 	if(Source.z < TargetCoors.z + HeightDown)
