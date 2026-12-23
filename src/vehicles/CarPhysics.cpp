@@ -656,13 +656,19 @@ GetWheelOffset(CColModel *vehCol, int wheel)
 }
 
 static void
+MakeWheelBloody(CVehicle *veh, int wheel)
+{
+	if (CGame::nastyGame) {
+		((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel] = true;
+		DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_SPLATTER, 0.0f);
+	}
+}
+
+static void
 SplashWheel(CPed *ped, CVehicle *veh, int wheel, const CVector &wheelPos)
 {
 	if ((wheelPos - ped->GetPosition()).MagnitudeSqr2D() < 1.0f) {
-		if (CGame::nastyGame) {
-			((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel] = true;
-			DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_SPLATTER, 0.0f);
-		}
+		MakeWheelBloody(veh, wheel);
 		veh->ApplyMoveForce(CVector(0.0f, 0.0f, 50.0f));
 		
 		CVector vehAndWheelDist = wheelPos - veh->GetPosition();
