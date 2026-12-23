@@ -1318,3 +1318,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CCrane::FindCarInSectorList,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,IsCarOfNoUse,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,SetMilitary,src/vehicles/Cranes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Cranes.cpp: CCranes::ActivateCrane differs
+2026-12-24,,P,IsCraneToUpdate,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
