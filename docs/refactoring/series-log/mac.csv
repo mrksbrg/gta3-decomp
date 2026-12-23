@@ -20,3 +20,4 @@ mac-018,src/control/CarCtrlSteer.cpp,smell nested and complex functions,2026-12-
 mac-019,src/renderer/Weather.cpp,function UpdateLightning,2026-12-23 20:16,6368582ae1,6.97,2,2026-12-23 20:16,848c33e854,7.07,kept
 mac-020,src/renderer/SpecialFX.cpp,smell nested and complex functions,2026-12-23 20:27,4ab66f8891,6.02,2,2026-12-23 20:27,1b8c7e77c3,6.09,kept
 mac-021,src/audio/AudioLogicAircraft.cpp,smell repeated block,2026-12-23 20:34,ccfb4e7c20,8.41,2,2026-12-23 20:35,0e31ab7ce9,8.67,kept
+mac-022,src/audio/AudioLogicScriptObject.cpp,smell repeated block,2026-12-23 20:35,10f0205127,4.31,,,,,open
