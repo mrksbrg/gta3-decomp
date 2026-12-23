@@ -74,6 +74,12 @@ SetFirstState(int i, eEventType type)
 		gaEvent[i].state = EVENT_STATE_0;
 }
 
+static bool
+IsGangOrCriminal(CEntity *ent)
+{
+	return ent->GetModelIndex() >= MI_GANG01 && ent->GetModelIndex() <= MI_CRIMINAL02;
+}
+
 void
 CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
 {
@@ -92,7 +98,7 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 	switch(entityType){
 	case EVENT_ENTITY_PED:
 		ref = CPools::GetPedRef((CPed*)ent);
-		if(ent->GetModelIndex() >= MI_GANG01 && ent->GetModelIndex() <= MI_CRIMINAL02)
+		if(IsGangOrCriminal(ent))
 			copsDontCare = true;
 		break;
 	case EVENT_ENTITY_VEHICLE:
