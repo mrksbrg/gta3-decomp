@@ -399,6 +399,23 @@ SortCops(CWanted *wanted)
 	}
 }
 
+static int
+CountCops(CWanted *wanted, bool &orderMessedUp)
+{
+	int currCopNum = 0;
+	bool foundEmptySlot = false;
+	for (int i = 0; i < ARRAY_SIZE(wanted->m_pCops); i++) {
+		if (wanted->m_pCops[i]) {
+			++currCopNum;
+			if (foundEmptySlot)
+				orderMessedUp = true;
+		} else {
+			foundEmptySlot = true;
+		}
+	}
+	return currCopNum;
+}
+
 void
 CWanted::Update(void)
 {
@@ -416,17 +433,7 @@ CWanted::Update(void)
 		}
 		UpdateCrimesQ();
 		bool orderMessedUp = false;
-		int currCopNum = 0;
-		bool foundEmptySlot = false;
-		for (int i = 0; i < ARRAY_SIZE(m_pCops); i++) {
-			if (m_pCops[i]) {
-				++currCopNum;
-				if (foundEmptySlot)
-					orderMessedUp = true;
-			} else {
-				foundEmptySlot = true;
-			}
-		}
+		int currCopNum = CountCops(this, orderMessedUp);
 		if (currCopNum != m_CurrentCops) {
 			printf("CopPursuit total messed up: re-setting\n");
 			m_CurrentCops = currCopNum;
