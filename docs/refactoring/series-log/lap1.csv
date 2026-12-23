@@ -19,3 +19,4 @@ lap1-017,src/core/CamAim.cpp,function CCam::Process_1rstPersonPedOnPC,2026-12-23
 lap1-018,src/core/CamTopDown.cpp,function CCam::Process_TopDown,2026-12-23 16:30,f595c491f9,8.55,1,2026-12-23 16:30,c5a4111647,8.57,kept
 lap1-019,src/core/CamTopDown.cpp,function CCam::Process_TopDownPed,2026-12-23 16:30,b72f19dc60,8.57,2,2026-12-23 16:31,6c751c92db,8.7,kept
 lap1-020,src/core/CamDebug.cpp,function CCam::Process_Debug,2026-12-23 16:31,47621c8cdd,7.93,1,2026-12-23 16:31,84c5fc7889,8.11,kept
+lap1-021,src/core/Cam.cpp,function CCam::LookRight,2026-12-23 16:31,9048e7b32f,2.82,,,,,open
