@@ -97,6 +97,17 @@ LimitRoadHeightFix(const CColPoint &colpoint, float &RoadHeightFix)
 		RoadHeightFix = 1.4f;
 }
 
+static void
+ResetWeeCarCam(CCam *cam, float &RoadHeightFix, float &RoadHeightFixSpeed)
+{
+	if(cam->ResetStatics){
+		RoadHeightFix = 0.0f;
+		RoadHeightFixSpeed = 0.0f;
+		cam->Alpha = DEGTORAD(25.0f);
+		cam->AlphaSpeed = 0.0f;
+	}
+}
+
 void
 CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 {
@@ -107,12 +118,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 	static float RoadHeightFix = 0.0f;
 	static float RoadHeightFixSpeed = 0.0f;
 
-	if(ResetStatics){
-		RoadHeightFix = 0.0f;
-		RoadHeightFixSpeed = 0.0f;
-		Alpha = DEGTORAD(25.0f);
-		AlphaSpeed = 0.0f;
-	}
+	ResetWeeCarCam(this, RoadHeightFix, RoadHeightFixSpeed);
 	float AlphaTarget = FindWeeCarAlphaTarget();
 	WellBufferMe(AlphaTarget, &Alpha, &AlphaSpeed, 0.1f, 0.05f, true);
 	Source.z = TargetCoors.z + CA_MAX_DISTANCE*Sin(Alpha);
