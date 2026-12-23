@@ -106,15 +106,7 @@ CMatrix::operator+=(CMatrix const &rhs)
 void
 CMatrix::SetUnity(void)
 {
-	rx = 1.0f;
-	ry = 0.0f;
-	rz = 0.0f;
-	fx = 0.0f;
-	fy = 1.0f;
-	fz = 0.0f;
-	ux = 0.0f;
-	uy = 0.0f;
-	uz = 1.0f;
+	ResetOrientation();
 	px = 0.0f;
 	py = 0.0f;
 	pz = 0.0f;
