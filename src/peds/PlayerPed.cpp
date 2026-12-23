@@ -281,6 +281,17 @@ MakePedLeaveArea(CPlayerPed *player, CPed *nearPed)
 }
 
 static void
+DriveAwayFromPlayer(CVehicle *veh, const CVector &playerPos)
+{
+	if (DotProduct2D(playerPos - veh->GetPosition(), veh->GetForward()) > 0.0f)
+		veh->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
+	else
+		veh->AutoPilot.m_nTempAction = TEMPACT_GOFORWARD;
+
+	veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+}
+
+static void
 MakeVehicleLeaveArea(CVehicle *veh, const CVector &playerPos)
 {
 	if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
@@ -289,12 +300,7 @@ MakeVehicleLeaveArea(CVehicle *veh, const CVector &playerPos)
 				veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
 				veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 5000;
 			} else {
-				if (DotProduct2D(playerPos - veh->GetPosition(), veh->GetForward()) > 0.0f)
-					veh->AutoPilot.m_nTempAction = TEMPACT_REVERSE;
-				else
-					veh->AutoPilot.m_nTempAction = TEMPACT_GOFORWARD;
-
-				veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+				DriveAwayFromPlayer(veh, playerPos);
 			}
 			CCarCtrl::PossiblyRemoveVehicle(veh);
 		}
