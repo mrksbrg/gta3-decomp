@@ -82,6 +82,13 @@ StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
 	}
 }
 
+static bool
+CanReactToGun(CPed *ped, CPed *pedWithGun)
+{
+	return (ped->m_nPedState != PED_ATTACK || ped->GetWeapon()->IsTypeMelee())
+		&& (ped->m_nPedState != PED_FLEE_ENTITY || pedWithGun->IsPlayer() && ped->m_fleeFrom != pedWithGun);
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -128,8 +135,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		}
 
 		if (m_nPedType != PEDTYPE_COP
-			&& (m_nPedState != PED_ATTACK || GetWeapon()->IsTypeMelee())
-			&& (m_nPedState != PED_FLEE_ENTITY || pedWithGun->IsPlayer() && m_fleeFrom != pedWithGun)
+			&& CanReactToGun(this, pedWithGun)
 			&& m_nPedState != PED_AIM_GUN && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 
 			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
