@@ -1,2 +1,3 @@
 id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
 lap1-001,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 14:20,591216a419,4.12,16,2026-12-23 14:23,b76b710942,4.86,kept
+lap1-002,src/core/CamCar.cpp,function CCam::WorkOutCamHeight,2026-12-23 14:51,aa85d82b89,4.66,,,,,open
