@@ -551,19 +551,6 @@ HasPoliceCarStoppedTarget(CVehicle* pVehicle, float targetSpeedX, float targetSp
 }
 
 static void
-UpdateTimeBlocked(CVehicle *pVehicle)
-{
-	if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
-#ifdef FIX_BUGS
-		pVehicle->m_nTimeBlocked += CTimer::GetTimeStepInMilliseconds();
-#else
-		pVehicle->m_nTimeBlocked += 1000.0f / 60.0f * CTimer::GetTimeStep(); // very doubtful constant
-#endif
-	else
-		pVehicle->m_nTimeBlocked = 0;
-}
-
-static void
 StopAndLeaveCar(CVehicle* pVehicle)
 {
 	CCarAI::TellOccupantsToLeaveCar(pVehicle);
@@ -588,7 +575,14 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 			StopAndLeaveCar(pVehicle);
 		}
 	}else{
-		UpdateTimeBlocked(pVehicle);
+		if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
+#ifdef FIX_BUGS
+			pVehicle->m_nTimeBlocked += CTimer::GetTimeStepInMilliseconds();
+#else
+			pVehicle->m_nTimeBlocked += 1000.0f / 60.0f * CTimer::GetTimeStep(); // very doubtful constant
+#endif
+		else
+			pVehicle->m_nTimeBlocked = 0;
 		if (IsPlayerUnableToDriveAway(pVehicle)){
 			if (pVehicle->bIsLawEnforcer && distanceToTargetSqr < SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
 				StopAndLeaveCar(pVehicle);
