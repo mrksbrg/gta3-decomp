@@ -60,29 +60,35 @@ CWorld::RemoveFallenPeds(void)
 	}
 }
 
+static void
+ReturnFallenCar(int poolIndex)
+{
+	CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
+	if(veh) {
+		if(veh->GetPosition().z < MAP_Z_LOW_LIMIT) {
+			if(veh->VehicleCreatedBy == MISSION_VEHICLE || veh == FindPlayerVehicle() ||
+			   (veh->pDriver && veh->pDriver->IsPlayer())) {
+				int closestNode = ThePaths.FindNodeClosestToCoors(veh->GetPosition(), PATH_CAR,
+				                                                  999999.9f, false, false);
+				CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
+				newPos.z += 3.0f;
+				veh->Teleport(newPos);
+				veh->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+			} else if(veh->VehicleCreatedBy == RANDOM_VEHICLE ||
+			          veh->VehicleCreatedBy == PARKED_VEHICLE) {
+				CWorld::Remove(veh);
+				delete veh;
+			}
+		}
+	}
+}
+
 void
 CWorld::RemoveFallenCars(void)
 {
 	int poolSize = CPools::GetVehiclePool()->GetSize();
 	for(int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
-		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
-		if(veh) {
-			if(veh->GetPosition().z < MAP_Z_LOW_LIMIT) {
-				if(veh->VehicleCreatedBy == MISSION_VEHICLE || veh == FindPlayerVehicle() ||
-				   (veh->pDriver && veh->pDriver->IsPlayer())) {
-					int closestNode = ThePaths.FindNodeClosestToCoors(veh->GetPosition(), PATH_CAR,
-					                                                  999999.9f, false, false);
-					CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
-					newPos.z += 3.0f;
-					veh->Teleport(newPos);
-					veh->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-				} else if(veh->VehicleCreatedBy == RANDOM_VEHICLE ||
-				          veh->VehicleCreatedBy == PARKED_VEHICLE) {
-					Remove(veh);
-					delete veh;
-				}
-			}
-		}
+		ReturnFallenCar(poolIndex);
 	}
 }
 
