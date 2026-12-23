@@ -346,10 +346,23 @@ IsInvisible(CRegisteredCorona *corona)
 	   corona->fadeAlpha == 0 && corona->alpha == 0;
 }
 
+static void
+RenderStreak(CRegisteredCorona *corona)
+{
+	int j;
+
+	for(j = 0; j < 5; j++){
+		if(!corona->hasValue[j] || !corona->hasValue[j+1])
+			continue;
+
+		RenderStreakSegment(corona, j);
+	}
+}
+
 void
 CCoronas::Render(void)
 {
-	int i, j;
+	int i;
 	int screenw, screenh;
 
 	PUSH_RENDERGROUP("CCoronas::Render");
@@ -454,12 +467,7 @@ CCoronas::Render(void)
 		if(aCoronas[i].id == 0 || !aCoronas[i].drawStreak)
 			continue;
 
-		for(j = 0; j < 5; j++){
-			if(!aCoronas[i].hasValue[j] || !aCoronas[i].hasValue[j+1])
-				continue;
-
-			RenderStreakSegment(&aCoronas[i], j);
-		}
+		RenderStreak(&aCoronas[i]);
 	}
 
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
