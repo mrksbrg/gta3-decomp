@@ -320,6 +320,14 @@ ApplyTranslation(AnimBlendFrameData *frame, const CVector &pos, RpHAnimStdInterp
 	}
 }
 
+static void
+ApplyRotationSkinned(AnimBlendFrameData *frame, RpHAnimStdInterpFrame *xform, CQuaternion &rot)
+{
+	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
+		SetRotation(xform, rot);
+	}
+}
+
 void
 FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -353,9 +361,7 @@ FrameUpdateCallBackSkinned(AnimBlendFrameData *frame, void *arg)
 		++*node;
 	}
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		SetRotation(xform, rot);
-	}
+	ApplyRotationSkinned(frame, xform, rot);
 
 	ApplyTranslation(frame, pos, xform);
 }
@@ -419,9 +425,7 @@ FrameUpdateCallBackWithVelocityExtractionSkinned(AnimBlendFrameData *frame, void
 		++*node;
 	}
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		SetRotation(xform, rot);
-	}
+	ApplyRotationSkinned(frame, xform, rot);
 
 	if(CanTranslate(frame)){
 		gpAnimBlendClump->velocity2d->x = transx - curx;
@@ -487,9 +491,7 @@ FrameUpdateCallBackWith3dVelocityExtractionSkinned(AnimBlendFrameData *frame, vo
 		++*node;
 	}
 
-	if((frame->flag & AnimBlendFrameData::IGNORE_ROTATION) == 0){
-		SetRotation(xform, rot);
-	}
+	ApplyRotationSkinned(frame, xform, rot);
 
 	if(CanTranslate(frame)){
 		SetVelocity3d(trans, cur, end, looped);
