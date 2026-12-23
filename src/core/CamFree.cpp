@@ -682,6 +682,22 @@ RaiseTurret(CVehicle *car, CVector &hi)
 	LimitTurretHeight(carGunUD);
 }
 
+static float
+TurnTurretTowards(float angleToFace, CVehicle *car, float &carGunLR)
+{
+	float neededTurn = angleToFace - carGunLR;
+	float turnPerFrame = CTimer::GetTimeStep() * (car->GetModelIndex() == MI_FIRETRUCK ? 0.05f : 0.015f);
+	if (neededTurn <= turnPerFrame) {
+		if (neededTurn < -turnPerFrame)
+			angleToFace = carGunLR - turnPerFrame;
+	} else {
+		angleToFace = turnPerFrame + carGunLR;
+	}
+
+	TurnTurret(angleToFace, car, carGunLR);
+	return neededTurn;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1069,16 +1085,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			angleToFace = angleToFace - TWOPI;
 		}
 
-		float neededTurn = angleToFace - carGunLR;
-		float turnPerFrame = CTimer::GetTimeStep() * (car->GetModelIndex() == MI_FIRETRUCK ? 0.05f : 0.015f);
-		if (neededTurn <= turnPerFrame) {
-			if (neededTurn < -turnPerFrame)
-				angleToFace = carGunLR - turnPerFrame;
-		} else {
-			angleToFace = turnPerFrame + carGunLR;
-		}
-
-		TurnTurret(angleToFace, car, carGunLR);
+		float neededTurn = TurnTurretTowards(angleToFace, car, carGunLR);
 
 		// Because firetruk turret also has Y movement
 		if (car->GetModelIndex() == MI_FIRETRUCK) {
