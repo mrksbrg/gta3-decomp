@@ -93,6 +93,7 @@ covered it, when, on which lane and with what result is in `replay-log/<lane>.cs
 | `guard.py` | literals, operators and `#if` context before and after |
 | `tested.py` | how many mutants were killed on the lines a step changes |
 | `series.py` | opens and closes a series: steps judged on Code Health together |
+| `randoms.py` | functions where the compiler decides the order of random numbers |
 | `score.py` | Code Health now vs a ref, or the smells of a file |
 | `gate.py` | replay of the runs that execute the changed functions |
 | `covmap.py` | builds and shows the map of runs to functions |

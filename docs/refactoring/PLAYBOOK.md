@@ -225,6 +225,13 @@ python tools/refactoring/gate.py range campaign/win-01..HEAD
 - **When:** after about 100 commits, and right after a sensitive step: one that touches the
   order of calls, random numbers or how floating-point terms are grouped (mostly forbidden
   anyway), or that `step.py` calls SENSITIVE. Always before `campaign/win-01` or a pull request.
+- **Random numbers:** C++ does not say which of two calls in one expression runs first, as in
+  `(GetRandomNumberInRange(a, b) + x) * GetRandomNumberInRange(c, d)`, nor which argument of a
+  call. The compiler decides, and can decide otherwise when code around the expression changes
+  or moves, even by naming a condition elsewhere in the function. `step.py` therefore replays
+  a step in such a function at once and refuses it on a computer that cannot replay. Two such
+  blocks with identical text need not behave the same: Recipe D can change the game there.
+  Never rewrite the expression. `randoms.py FILE` lists them.
 - **FAIL:** the tool names the first bad commit, by halving the range (about 7 builds for 100
   commits). Revert it with `git revert` in a commit of its own and run the range again.
   Never rewrite pushed history.
@@ -273,3 +280,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 | win | Rule 2: the same recipe may be applied several times in one function in one commit, until the score visibly rises. | Scores from about 1.1 up are given with two decimals. |
 | 2026-12-23 | win | Verification loop: replays in batches of about 100 steps; a check of the mutants on the changed lines at every step. | Replays took most of the time. |
 | 2026-12-23 13:49 | win | *Series*: steps may be judged on Code Health together instead of one by one. Decided by the project owner. Every step without a `Series` trailer, so every step made before this, was judged alone. | From 1.1 up the score shows only two decimals, and splitting a large function pays off only after several extractions. |
+| 2026-12-23 | win | Verification loop: steps in functions with several random-number calls in one expression are replayed at once. | Merging two identical loops of `CWeather::AddRain` (dac5aef8) changed the rain: the compiled code shows that they drew their random numbers in different orders. |

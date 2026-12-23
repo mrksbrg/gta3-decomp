@@ -20,6 +20,7 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import randoms  # noqa: E402
 import series  # noqa: E402
 import tested  # noqa: E402
 
@@ -140,6 +141,31 @@ class Tested(unittest.TestCase):
     def test_judge(self):
         self.assertEqual([tested.judge(*x) for x in ((0, 0), (0, 1), (1, 2), (1, 1))],
                          ["no mutants", "FAIL", "SENSITIVE", "ok"])
+
+
+class Randoms(unittest.TestCase):
+    def count(self, statement, extra=""):
+        return [x[:3] for x in randoms.find(extra + "void\nf(void)\n{\n\tint i;\n\t%s\n}\n" % statement)]
+
+    def test_two_in_one_expression(self):
+        self.assertEqual(self.count("x = (CGeneral::GetRandomNumberInRange(0, 1) + b) *\n\t\tCGeneral::GetRandomNumber();"),
+                         [("f", 5, 2)])
+        self.assertEqual(self.count("g(myrand(), h(myrand()));"), [("f", 5, 2)])
+
+    def test_order_is_fixed(self):
+        for s in ("a = myrand();\n\tb = myrand();", "if(myrand() & 1)\n\t\ta = myrand();", "a = myrand(); // + myrand()"):
+            self.assertEqual(self.count(s), [], s)
+
+    def test_through_a_function_of_the_file(self):
+        self.assertEqual(self.count("a = pick() + pick();", "static int\npick(void)\n{\n\treturn myrand();\n}\n"), [("f", 10, 2)])
+
+    def test_argument_before_its_function(self):
+        self.assertEqual(self.count("pick(myrand());", "static void\npick(int a)\n{\n\tb = myrand();\n}\n"), [])
+
+    def test_change(self):
+        b = "void\nf(void)\n{\n\tif(a && b)\n\t\tg(myrand(), myrand());\n}\nvoid\nh(void)\n{\n\tc();\n}\n"
+        self.assertTrue(randoms.in_change(b, b.replace("a && b", "both(a, b)")))
+        self.assertFalse(randoms.in_change(b, b.replace("c()", "d()")))
 
 
 class Series(unittest.TestCase):

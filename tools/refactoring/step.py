@@ -8,6 +8,8 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
 
   1. scope    the recipe is in the playbook, the files are this lane's, and for
               one-function recipes no other existing function changed
+              a function with two random-number calls in one expression is replayed at
+              once, and refused where that is impossible (randoms.py)
   2. guard    no literal, operator or #if line removed (guard.py)
   3. score    the file's Code Health went up (score.py); with --series, only recorded
   4. mutants  where mutants were tested on the changed lines, some were killed (tested.py)
@@ -36,6 +38,7 @@ import cppscan  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
+import randoms  # noqa: E402
 import series  # noqa: E402
 import tested  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
@@ -108,6 +111,20 @@ def main():
     if problem:
         return 1
 
+    random = []
+    for f in files:
+        random += randoms.in_change(*guard.before_after(f))
+    if random:
+        say("random", "SENSITIVE: %s has an expression with %d random-number calls" % (random[0][0], random[0][2]))
+        print("  line %d: %s\n  C++ leaves their order to the compiler, and a change nearby can alter it "
+              "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
+        if not machine.CAN_REPLAY:
+            print("  Such a step must be replayed at once and this computer cannot: revert it, leave the function alone.")
+            return 1
+        if a.defer_replay:
+            print("  So this step is replayed now, despite --defer-replay.")
+            a.defer_replay = False
+
     ok, lines = guard.check(files, together=a.recipe == "S", dedup=a.recipe == "D")
     say("guard", "ok" if ok else "FAIL")
     if not ok:
@@ -161,6 +178,8 @@ def main():
             if r[1] != "ok" or r[2]:
                 print("  %s %s %s" % r)
     say("replay", replay)
+    if v == "FAIL":
+        print("the replay covers all steps since the last batch: if this one looks innocent, run gate.py range without it")
     if v in ("FAIL", "ERROR"):
         return 1 if v == "FAIL" else 2
     if v == "UNPROTECTED" and not a.accept_unprotected:
