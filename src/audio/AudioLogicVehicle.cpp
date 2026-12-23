@@ -877,6 +877,14 @@ FindSlowingGasPedalAudio(cVehicleParams &params, CAutomobile *automobile, bool8 
 	return gasPedalAudio;
 }
 
+static int32
+LowerFreqForTruck(int32 freq, uint8 engineSoundType)
+{
+	if (engineSoundType == SFX_BANK_TRUCK)
+		freq >>= 1;
+	return freq;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -952,8 +960,7 @@ PlayCruising:
 			} else {
 				UpdateCruising(params, automobile, accelerateState, nCruising);
 				freq = 27 * nCruising + freqModifier + 22050;
-				if (engineSoundType == SFX_BANK_TRUCK)
-					freq >>= 1;
+				freq = LowerFreqForTruck(freq, engineSoundType);
 				AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME, freq, (soundOffset + SFX_CAR_AFTER_ACCEL_1), engineSoundType, 64, TRUE);
 			}
 		} else {
@@ -970,8 +977,7 @@ PlayCruising:
 					automobile->m_fGasPedalAudio = accelerationMultipler;
 				}
 				freq = freqModifier + baseFreq;
-				if (engineSoundType == SFX_BANK_TRUCK)
-					freq >>= 1;
+				freq = LowerFreqForTruck(freq, engineSoundType);
 				if (channelUsed) {
 					SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 					bAccelSampleStopped = TRUE;
@@ -1021,8 +1027,7 @@ PlayCruising:
 				SampleManager.SetChannelPan(CHANNEL_PLAYER_VEHICLE_ENGINE, m_sQueueSample.m_nPan);
 #endif
 				freq = GearFreqAdj[CurrentPretendGear] + freqModifier + 22050;
-				if (engineSoundType == SFX_BANK_TRUCK)
-					freq >>= 1;
+				freq = LowerFreqForTruck(freq, engineSoundType);
 #ifdef USE_TIME_SCALE_FOR_AUDIO
 				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq * CTimer::GetTimeScale());
 #else
@@ -1058,15 +1063,13 @@ PlayCruising:
 			}
 			if (gasPedalAudio > 0.05f) {
 				freq = (5000 * (gasPedalAudio - 0.05f) / 0.95f) + 19000;
-				if (engineSoundType == SFX_BANK_TRUCK)
-					freq >>= 1;
+				freq = LowerFreqForTruck(freq, engineSoundType);
 				AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
 				                   FALSE);
 			}
 		}
 		freq = (10000 * gasPedalAudio) + 22050;
-		if (engineSoundType == SFX_BANK_TRUCK)
-			freq >>= 1;
+		freq = LowerFreqForTruck(freq, engineSoundType);
 		AddPlayerCarSample(110 - (40 * gasPedalAudio), freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52, TRUE);
 
 		CurrentPretendGear = Max(1, currentGear);
