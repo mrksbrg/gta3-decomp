@@ -749,8 +749,7 @@ FindDeltaBetaBehindBoat(CCam *cam, const CVector &TargetCoors, float TargetOrien
 
 	if(Test2 == 0.0f){
 		DeltaBeta = TargetOrientation - cam->Beta - DEGTORAD(40.0f);
-		if(cam->ResetStatics)
-			cam->Beta = TargetOrientation - DEGTORAD(40.0f);
+		SetBetaOnReset(cam, TargetOrientation - DEGTORAD(40.0f));
 	}else if(Test3 == 0.0f){
 		DeltaBeta = TargetOrientation - cam->Beta + DEGTORAD(40.0f);
 		if(cam->ResetStatics)
