@@ -406,6 +406,15 @@ TurnToRequestedDirection(CCam *cam, float TargetOrientation)
 		cam->Beta = cam->m_fTransitionBeta;
 }
 
+static void
+RequestViewFromBehind(CCam *cam)
+{
+	CPad *pad = CPad::GetPad(0);
+	if(!IsPlayerLookingAround(pad))
+		if(cam->DirectionWasLooking != LOOKING_FORWARD)
+			TheCamera.m_bCamDirectlyBehind = true;
+}
+
 // Rotate cam behind the car when the car is moving forward
 bool
 CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
@@ -425,10 +434,7 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 	if(ShouldStartFixingBeta(DeltaBeta, MovingForward))
 		m_bFixingBeta = true;
 
-	CPad *pad = CPad::GetPad(0);
-	if(!IsPlayerLookingAround(pad))
-		if(DirectionWasLooking != LOOKING_FORWARD)
-			TheCamera.m_bCamDirectlyBehind = true;
+	RequestViewFromBehind(this);
 
 	if(HasNoReasonToTurn(this))
 		return false;
