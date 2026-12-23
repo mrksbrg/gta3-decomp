@@ -795,6 +795,12 @@ CCam::LookRight(void)
 	}
 }
 
+static bool
+IsNearPedAlive(CPed *Player, int i)
+{
+	return Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD;
+}
+
 void
 CCam::ClipIfPedInFrontOfPlayer(void)
 {
@@ -809,7 +815,7 @@ CCam::ClipIfPedInFrontOfPlayer(void)
 	FwdAngle = CGeneral::GetATanOfXY(TheCamera.GetForward().x, TheCamera.GetForward().y);
 	Player = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
 	while(ped < Player->m_numNearPeds && !found)
-		if(Player->m_nearPeds[ped] && Player->m_nearPeds[ped]->GetPedState() != PED_DEAD)
+		if(IsNearPedAlive(Player, ped))
 			found = true;
 		else
 			ped++;
