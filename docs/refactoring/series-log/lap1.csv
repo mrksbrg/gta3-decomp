@@ -108,3 +108,4 @@ lap1-106,src/core/AnimViewer.cpp,function NextModelId,2026-12-23 18:15,e36785710
 lap1-107,src/core/CamCar.cpp,function CCam::WorkOutCamHeight,2026-12-23 18:15,3ccb3d397e,6.97,1,2026-12-23 18:15,2cea344c42,7.07,kept
 lap1-108,src/core/FrontEndControls.cpp,function CMenuLineLister::Draw,2026-12-23 18:18,3a64492760,4.67,2,2026-12-23 18:18,ab1ef2cb2e,4.8,kept
 lap1-109,src/core/FrontEndControls.cpp,function CMenuMultiChoice::Draw,2026-12-23 18:18,3307801fea,4.8,1,2026-12-23 18:18,55d16ddc12,5.28,kept
+lap1-110,src/core/FrontEndControls.cpp,function CMenuSlider::Draw,2026-12-23 18:18,cb9a4a30a4,5.28,,,,,open
