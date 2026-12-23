@@ -93,4 +93,4 @@ lap1-091,src/core/MenuScreensCustom.cpp,function MultiSamplingButtonPress,2026-1
 lap1-092,src/core/User.cpp,function CPlaceName::Process,2026-12-23 17:47,a52890129a,9.09,1,2026-12-23 17:47,5f406751a6,9.38,kept
 lap1-093,src/core/EventList.cpp,function CEventList::RegisterEvent,2026-12-23 17:47,693bb185ab,8.15,0,2026-12-23 17:48,c3166a6bd6,8.15,undone
 lap1-094,src/core/PlayerInfo.cpp,function CPlayerInfo::Process,2026-12-23 17:49,2c8711de40,4.74,2,2026-12-23 17:49,446d9e2f4f,4.77,kept
-lap1-095,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 17:49,00df8a7d94,6.28,,,,,open
+lap1-095,src/core/Fire.cpp,function CFire::ProcessFire,2026-12-23 17:49,00df8a7d94,6.28,1,2026-12-23 17:50,da6fad977e,6.53,kept
