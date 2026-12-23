@@ -17,3 +17,4 @@ mac-015,src/control/CarCtrlRemove.cpp,smell nested and complex functions,2026-12
 mac-016,src/control/CarCtrlEmergency.cpp,smell nested and complex functions,2026-12-23 19:53,09203a738e,8.26,6,2026-12-23 19:53,21d8e9c001,9.29,kept
 mac-017,src/control/CarCtrlTraffic.cpp,function FindProximityOfCorner,2026-12-23 19:56,0b80b213e4,7.73,2,2026-12-23 19:56,0d1b65e647,7.9,kept
 mac-018,src/control/CarCtrlSteer.cpp,smell nested and complex functions,2026-12-23 20:01,e7791bf685,7.93,3,2026-12-23 20:01,40c3a047d9,8.44,kept
+mac-019,src/renderer/Weather.cpp,function UpdateLightning,2026-12-23 20:16,6368582ae1,6.97,,,,,open
