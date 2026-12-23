@@ -4296,6 +4296,14 @@ CPed::GetNearestDoor(CVehicle *veh, CVector &posToOpen)
 	}
 }
 
+static bool
+CanEnterFrontRightDoor(CVehicle *veh)
+{
+	return !veh->pPassengers[0]
+	       && !(veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF)
+	       && veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil);
+}
+
 bool
 CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 {
@@ -4318,9 +4326,7 @@ CPed::GetNearestPassengerDoor(CVehicle *veh, CVector &posToOpen)
 	CVector2D lrPosDist(999.0f, 999.0f);
 	CVector2D rrPosDist(999.0f, 999.0f);
 
-	if (!veh->pPassengers[0]
-		&& !(veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF)
-		&& veh->IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil)) {
+	if (CanEnterFrontRightDoor(veh)) {
 
 		rfPos = GetPositionToOpenCarDoor(veh, CAR_DOOR_RF);
 		canEnter = true;
