@@ -184,11 +184,9 @@ IsOutOfUse(CAutomobile *car, eDoors door)
 	return car->Doors[door].IsClosed() || car->IsDoorMissing(door);
 }
 
-bool
-CAutomobile::IsDoorReady(eDoors door)
+static int
+FindDoorFlag(eDoors door)
 {
-	if(IsOutOfUse(this, door))
-		return true;
 	int doorflag = 0;
 	switch(door){
 	case DOOR_FRONT_LEFT: doorflag = CAR_DOOR_FLAG_LF; break;
@@ -197,6 +195,16 @@ CAutomobile::IsDoorReady(eDoors door)
 	case DOOR_REAR_RIGHT: doorflag = CAR_DOOR_FLAG_RR; break;
 	default: break;
 	}
+	return doorflag;
+}
+
+bool
+CAutomobile::IsDoorReady(eDoors door)
+{
+	if(IsOutOfUse(this, door))
+		return true;
+	int doorflag = 0;
+	doorflag = FindDoorFlag(door);
 	return (doorflag & m_nGettingInFlags) == 0;
 }
 
