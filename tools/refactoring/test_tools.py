@@ -1,0 +1,224 @@
+#!/usr/bin/env python
+"""Tests of the campaign tools. A small stub stands in for the game: nothing is launched
+that opens a window, and nothing outside a temporary folder is written.
+
+    python tools/refactoring/test_tools.py
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import covmap  # noqa: E402
+import cppscan  # noqa: E402
+import gate  # noqa: E402
+import guard  # noqa: E402
+import machine  # noqa: E402
+
+SRC = """#include "common.h"
+
+int32 CFoo::ms_n = 3;
+
+void
+CFoo::Tick(CPed *ped)
+{
+	// a "comment" with 7
+	if(ped->m_fHealth > 1.0f){
+		ms_n += 2;
+#ifdef FIX_BUGS
+		ped->m_fHealth = 100.0f;
+#endif
+	}
+}
+
+CFoo::CFoo(void)
+ : m_x(4)
+{
+}
+"""
+
+STUB = r"""
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+/* behaves like re3 -harness: writes a trace, stops where it differs from -harness-expect */
+int main(int c, char **v) {
+	const char *trace = 0, *expect = 0; int i, seed = 0;
+	for (i = 1; i < c; i++) {
+		if (!strncmp(v[i], "-harness-trace=", 15)) trace = v[i] + 15;
+		if (!strncmp(v[i], "-harness-expect=", 16)) expect = v[i] + 16;
+		if (!strncmp(v[i], "-harness-seed=", 14)) seed = atoi(v[i] + 14);
+	}
+	FILE *env = fopen("environment.txt", "r"); int shift = 0;
+	if (env) { fscanf(env, "%d", &shift); fclose(env); }
+	FILE *t = fopen(trace, "w"), *e = expect ? fopen(expect, "r") : 0;
+	for (i = 0; i < 10; i++) {
+		char line[64], want[64];
+		sprintf(line, "%d,%d\n", i, i * seed + shift + (i == 6 ? BUG : 0));
+		fputs(line, t);
+		if (e && (!fgets(want, 64, e) || strcmp(line, want))) { fprintf(t, "# diverged at frame %d\n", i); return 0; }
+	}
+	if (!CRASH) fprintf(t, "# end frames=10\n"); else fprintf(t, "# crash: stub\n");
+	return 0;
+}
+"""
+
+
+class Scan(unittest.TestCase):
+    def test_functions(self):
+        self.assertEqual([f.name for f in cppscan.functions(SRC)], ["CFoo::Tick", "CFoo::CFoo"])
+
+    def test_changed(self):
+        after = SRC.replace("ms_n += 2;", "Bump();").replace("void\nCFoo::Tick", "static void\nBump(void)\n{\n\tCFoo::ms_n += 2;\n}\n\nvoid\nCFoo::Tick")
+        self.assertEqual(cppscan.changed_functions(SRC, after), (["CFoo::Tick", "Bump"], False))
+        self.assertEqual(cppscan.changed_functions(SRC, SRC.replace("ms_n = 3", "ms_n = 4")), ([], True))
+        self.assertEqual(cppscan.changed_functions(SRC, SRC.replace("\n", "\r\n")), ([], False))
+
+    def test_numbers(self):
+        self.assertEqual(cppscan.number("0x10"), cppscan.number("16"))
+        self.assertNotEqual(cppscan.number("1.0f"), cppscan.number("1.0"))
+        self.assertNotEqual(cppscan.number("010"), cppscan.number("10"))
+
+
+class Guard(unittest.TestCase):
+    def removed(self, after, **kw):
+        return guard.compare(SRC, after, **kw)[0]
+
+    def test_same(self):
+        self.assertEqual(self.removed(SRC.replace("\t", "    ")), [])
+
+    def test_literal(self):
+        self.assertTrue(self.removed(SRC.replace("100.0f", "100.1f")))
+        self.assertTrue(self.removed(SRC.replace("1.0f", "1.0")))
+
+    def test_comment_is_ignored(self):
+        self.assertEqual(self.removed(SRC.replace("with 7", "with 8")), [])
+
+    def test_operator(self):
+        self.assertTrue(self.removed(SRC.replace("+= 2", "-= 2")))
+
+    def test_moved_out_of_ifdef(self):
+        moved = SRC.replace("#ifdef FIX_BUGS\n\t\tped->m_fHealth = 100.0f;\n#endif",
+                            "\t\tped->m_fHealth = 100.0f;\n#ifdef FIX_BUGS\n#endif")
+        self.assertIn("inside ifdef FIX_BUGS", self.removed(moved)[0])
+
+    def test_guard_clause_is_only_added(self):
+        removed, added = guard.compare(SRC, SRC.replace("ms_n += 2;", "if(ms_n == 0) return;\n\t\tms_n += 2;"))
+        self.assertEqual((removed, len(added)), ([], 1))
+
+    def test_dedup(self):
+        twice = SRC.replace("ms_n += 2;", "ms_n += 2; ms_n += 2;")
+        self.assertTrue(guard.compare(twice, SRC)[0])
+        self.assertEqual(guard.compare(twice, SRC, dedup=True)[0], [])
+
+
+class PickRuns(unittest.TestCase):
+    def test_greedy(self):
+        e = {"regions": 4, "runs": {"s1_seed1": "3", "s1_seed2": "3", "s2_seed1": "c", "s3_seed1": "1"}}
+        runs, hit, total = covmap.pick_runs([e], at_least=2)
+        self.assertEqual((sorted(runs), hit, total), (["s1_seed2", "s2_seed1"], 4, 4))
+
+    def test_none(self):
+        self.assertEqual(covmap.pick_runs([{"regions": 3, "runs": {}}]), ([], 0, 3))
+
+    def test_names(self):
+        self.assertEqual(covmap.short_name("?CalcHorizonCoors@CSprite@@SAMXZ"), "CSprite::CalcHorizonCoors")
+        self.assertEqual(covmap.short_name("??1CSprite2d@@QEAA@XZ"), "CSprite2d::~CSprite2d")
+
+
+class Plan(unittest.TestCase):
+    COV = {"runs": {"s1_seed1": "newgame", "s2_seed1": "menu"}, "files": {
+        "src/a.cpp": {"CFoo::Tick@5": {"regions": 2, "runs": {"s1_seed1": "3"}},
+                      "CFoo::Dead@50": {"regions": 9, "runs": {}},
+                      "CFoo::Draw@90": {"regions": 1, "runs": {"s2_seed1": "1"}}}}}
+
+    def setUp(self):
+        self.old = guard.before_after
+        guard.before_after = lambda rel, base="HEAD": ("", SRC)  # holds CFoo::Tick
+
+    def tearDown(self):
+        guard.before_after = self.old
+
+    def test_known_function(self):
+        self.assertEqual(gate.plan({"src/a.cpp": (["CFoo::Draw"], False)}, self.COV)[0], ["s2_seed1"])
+
+    def test_dead_function(self):
+        self.assertEqual(gate.plan({"src/a.cpp": (["CFoo::Dead"], False)}, self.COV)[:3], ([], 0, 9))
+
+    def test_helper_extracted_earlier(self):
+        self.assertEqual(len(gate.plan({"src/a.cpp": (["Bump"], False)}, self.COV)[0]), 2)
+
+    def test_split_file(self):
+        self.assertEqual(gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)[0], ["s1_seed1"])
+        self.assertEqual(gate.plan({"src/a_tick.cpp": (["Bump"], False)}, self.COV)[0], ["s1_seed1"])
+
+
+@unittest.skipUnless(machine.WINDOWS, "the gate plays on Windows only")
+class Gate(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="gta3gate_")
+        with open(os.path.join(cls.tmp, "stub.c"), "w") as f:
+            f.write(STUB)
+        env = dict(os.environ, PATH=r"C:\msys64\mingw64\bin;" + os.environ["PATH"])
+        for name, bug, crash in (("good", 0, 0), ("bad", 1, 0), ("crash", 0, 1)):
+            subprocess.run([r"C:\msys64\mingw64\bin\gcc.exe", "-w", "-static", "-DBUG=%d" % bug, "-DCRASH=%d" % crash,
+                            os.path.join(cls.tmp, "stub.c"), "-o", os.path.join(cls.tmp, name + ".exe")], check=True, env=env)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def setUp(self):
+        self.old = machine.GAME_DIR, machine.STATE, gate.BASE_DIR, gate.BASE_EXE
+        self.dir = tempfile.mkdtemp(dir=self.tmp)
+        machine.GAME_DIR = machine.STATE = self.dir
+        gate.BASE_DIR = os.path.join(self.dir, "baseline")
+        gate.BASE_EXE = os.path.join(gate.BASE_DIR, "re3_baseline.exe")
+        os.makedirs(gate.BASE_DIR)
+        shutil.copyfile(os.path.join(self.tmp, "good.exe"), gate.BASE_EXE)
+        self.cov = {"runs": {"s%d_seed%d" % (k, s): "newgame" for k in (1, 2, 3) for s in (1, 2, 3)}}
+
+    def tearDown(self):
+        machine.GAME_DIR, machine.STATE, gate.BASE_DIR, gate.BASE_EXE = self.old
+
+    def go(self, exe):
+        out = os.path.join(self.dir, "out")
+        os.makedirs(out, exist_ok=True)
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor(4) as pool:
+            res = list(pool.map(lambda r: gate.check_run(r, "newgame", os.path.join(self.tmp, exe + ".exe"), out), self.cov["runs"]))
+        return gate.verdict(res), res
+
+    def test_pass(self):
+        self.assertEqual(self.go("good")[0], "PASS")
+        self.assertEqual(self.go("good")[0], "PASS")  # with the stored traces
+
+    def test_fail(self):
+        v, res = self.go("bad")
+        self.assertEqual(v, "FAIL")
+        self.assertIn("frame 6", res[0][2])
+
+    def test_crash(self):
+        self.assertEqual(self.go("crash")[0], "FAIL")
+
+    def test_drift(self):
+        self.assertEqual(self.go("good")[0], "PASS")
+        with open(os.path.join(self.dir, "environment.txt"), "w") as f:
+            f.write("5")
+        v, res = self.go("good")
+        self.assertEqual(v, "PASS")
+        self.assertIn("drifted", res[0][2])
+        self.assertEqual(self.go("bad")[0], "FAIL")
+
+    def test_nothing_covers(self):
+        self.assertEqual(gate.verdict([]), "UNPROTECTED")
+
+
+if __name__ == "__main__":
+    unittest.main()

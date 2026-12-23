@@ -1,0 +1,369 @@
+#!/usr/bin/env python
+"""Fast replay check: only the harness runs that execute the changed functions.
+
+    python tools/refactoring/gate.py init                    # once: store the baseline build
+    python tools/refactoring/gate.py step                    # working tree vs the baseline
+    python tools/refactoring/gate.py range BASE..TIP         # commits made without a replay (the Mac's)
+    python tools/refactoring/gate.py plan src/renderer/Sprite.cpp   # which runs, without playing
+
+Every check compares with ONE fixed baseline, the build of the campaign's first commit, so
+small differences cannot add up over thousands of steps. Baseline traces are recorded
+when first needed and reused. A run stops at the first frame that differs
+(-harness-expect).
+
+If a run differs, the baseline build itself is replayed first: when it no longer
+reproduces its own trace, the environment drifted (seen on 2026-11-22), the trace is
+recorded again and the candidate gets a second try. Only a difference from a
+reproducible baseline is a failure.
+
+Up to `parallel_games` (machine.py) instances run at once, counted over all sessions and
+worktrees on the machine through lock files.
+
+Results: PASS, FAIL, or UNPROTECTED when no harness run executes the changed code.
+Exit code 0, 1, 3; 2 for a build or setup error.
+"""
+
+import argparse
+import concurrent.futures
+import datetime
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import covmap  # noqa: E402
+import cppscan  # noqa: E402
+import guard  # noqa: E402
+import machine  # noqa: E402
+
+FRAMES = 3000
+BASE_DIR = os.path.join(machine.STATE, "baseline")
+BASE_EXE = os.path.join(BASE_DIR, "re3_baseline.exe")
+LOG = os.path.join(machine.REPO, "docs", "refactoring", "replay-log.csv")
+# must be set before the process starts: no sound device (see replay_harness/compare.py)
+GAME_ENV = dict(os.environ, ALSOFT_DRIVERS="null")
+
+
+# ---------------------------------------------------------------------------
+# playing one run
+
+class Slot:
+    """One of the machine's game slots, held through a locked file. The lock goes away
+    with the process, so a killed session never blocks the others."""
+
+    def __enter__(self):
+        import msvcrt
+        folder = os.path.join(machine.STATE, "slots")
+        os.makedirs(folder, exist_ok=True)
+        while True:
+            for k in range(machine.GAMES):
+                fh = open(os.path.join(folder, "slot%d.lock" % k), "a+")
+                try:
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    self.fh, self.k = fh, k
+                    return k
+                except OSError:
+                    fh.close()
+            time.sleep(0.2)
+
+    def __exit__(self, *exc):
+        import msvcrt
+        self.fh.seek(0)
+        msvcrt.locking(self.fh.fileno(), msvcrt.LK_UNLCK, 1)
+        self.fh.close()
+
+
+def outcome(trace):
+    """'same', 'diverged at frame N', 'crash' or 'incomplete'."""
+    if not os.path.exists(trace):
+        return "incomplete"
+    with open(trace, errors="replace") as f:
+        marks = [l.strip() for l in f if l.startswith("#")]
+    for l in marks:
+        if l.startswith("# diverged"):
+            return l[2:]
+    if any(l.startswith("# crash:") for l in marks):
+        return "crash"
+    return "same" if any(l.startswith("# end frames=") for l in marks) else "incomplete"
+
+
+def play(exe, scenario, seed, trace, expect=None, timeout=300):
+    if os.path.exists(trace):
+        os.remove(trace)
+    with Slot() as k:
+        # each slot has its own copy of the executable and its own, emptied, user files
+        game_exe = os.path.join(machine.GAME_DIR, "re3_gate_slot%d.exe" % k)
+        for attempt in range(20):
+            try:
+                shutil.copyfile(exe, game_exe)
+                break
+            except PermissionError:  # Windows lets go of an executable a moment after it ends
+                time.sleep(0.25)
+        user = "harness_userfiles/gate_slot%d" % k
+        shutil.rmtree(os.path.join(machine.GAME_DIR, user), ignore_errors=True)
+        os.makedirs(os.path.join(machine.GAME_DIR, user), exist_ok=True)
+        cmd = [game_exe, "-harness", "-harness-seed=%d" % seed, "-harness-frames=%d" % FRAMES,
+               "-harness-trace=" + trace, "-harness-userfiles=" + user]
+        if scenario != "newgame":
+            cmd.append("-harness-scenario=" + scenario)
+        if expect:
+            cmd.append("-harness-expect=" + expect)
+        try:
+            subprocess.run(cmd, cwd=machine.GAME_DIR, env=GAME_ENV, timeout=timeout, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:  # run() has ended the process
+            return "timeout"
+    return outcome(trace)
+
+
+def parse(run):
+    k, seed = run.split("_seed")
+    return int(k[1:]), int(seed)
+
+
+def check_run(run, scenario, exe, out):
+    """(run, 'ok' | 'FAIL ...' | 'ERROR ...', note)"""
+    _, seed = parse(run)
+    # the key holds the scenario text: editing scenarios.txt cannot reuse a wrong trace
+    key = "%s_%s" % (run, hashlib.sha1(scenario.encode()).hexdigest()[:8])
+    base = os.path.join(BASE_DIR, "%s_f%d.csv" % (key, FRAMES))
+
+    def record():
+        tmp = "%s.%d.tmp" % (base, os.getpid())
+        r = play(BASE_EXE, scenario, seed, tmp)
+        if r == "same":
+            os.replace(tmp, base)
+        return r
+    if not os.path.exists(base):
+        r = record()
+        if r != "same":
+            return run, "ERROR", "the baseline build does not finish this run: " + r
+    trace = os.path.join(out, run + ".csv")
+    r = play(exe, scenario, seed, trace, base)
+    if r == "same":
+        return run, "ok", ""
+    again = play(BASE_EXE, scenario, seed, os.path.join(out, run + "_base.csv"), base)
+    if again == "same":
+        return run, "FAIL", r
+    if record() != "same":
+        return run, "ERROR", "the baseline build no longer finishes this run"
+    second = play(exe, scenario, seed, trace, base)
+    note = "baseline had drifted (%s), recorded again" % again
+    return (run, "ok", note) if second == "same" else (run, "FAIL", second + "; " + note)
+
+
+# ---------------------------------------------------------------------------
+# choosing runs
+
+def changed(base="HEAD", tip=None):
+    """{file: (changed function names, changed outside functions)} for src/."""
+    out = {}
+    if tip:
+        names = guard.git("diff", "--name-only", "--no-renames", base, tip, "--", "src").split("\n")
+        files = sorted(n for n in names if n.endswith((".cpp", ".c", ".h")))
+    else:
+        files = guard.changed_files(base)
+    for f in files:
+        before, after = guard.before_after(f, base)
+        if tip:
+            after = guard.git("show", "%s:%s" % (tip, f)) or ""
+        out[f] = cppscan.changed_functions(before, after)
+    return out
+
+
+def split_entries(cov, rel, names):
+    """Map entries for a file the map does not know: the changed functions if they are
+    known under another file, else every function the file holds."""
+    text = guard.before_after(rel)[1]
+    here = {x.name for x in cppscan.functions(text.replace("\r\n", "\n"))}
+    for wanted in (names, here):
+        found = [e for other in cov["files"] for e in covmap.entries(cov, other, wanted).values()]
+        if found:
+            return found
+    return []
+
+
+def plan(changes, cov=None, at_most=8):
+    """Returns (runs, regions executed, regions, note)."""
+    cov = cov or covmap.load()
+    known, notes = [], []
+    for f, (names, outside) in changes.items():
+        es = covmap.entries(cov, f, set(names))
+        known += es.values()
+        if f not in cov["files"] and not f.endswith(".h"):
+            # a file made by a split: its functions are in the map under their old file
+            moved = split_entries(cov, f, set(names))
+            known += moved
+            if moved:
+                notes.append("%s: split file, by function name" % f)
+            continue
+        if (outside or not es) and f in cov["files"]:
+            # declarations changed, or only functions the map does not know
+            known += covmap.entries(cov, f).values()
+            notes.append("%s: by file" % f)
+        elif f.endswith(".h"):
+            notes.append("%s: header, one seed of every scenario" % f)
+            return sorted((r for r in cov["runs"] if r.endswith("_seed1")), key=parse), 0, 0, "; ".join(notes)
+    runs, hit, total = covmap.pick_runs(known, at_most=at_most)
+    return runs, hit, total, "; ".join(notes)
+
+
+def run_all(exe, runs, cov, tag="step"):
+    out = os.path.join(machine.REPO, "build", "gate_out", tag)
+    os.makedirs(out, exist_ok=True)
+    with concurrent.futures.ThreadPoolExecutor(machine.GAMES) as pool:
+        return list(pool.map(lambda r: check_run(r, cov["runs"][r], exe, out), runs))
+
+
+def verdict(results):
+    if not results:
+        return "UNPROTECTED"
+    kinds = {r[1] for r in results}
+    return "ERROR" if "ERROR" in kinds else "FAIL" if "FAIL" in kinds else "PASS"
+
+
+def need_replay():
+    if not machine.CAN_REPLAY:
+        raise RuntimeError("this machine cannot replay; commit with step.py, Windows replays later")
+    if not os.path.exists(BASE_EXE):
+        raise RuntimeError("no baseline build: run gate.py init on the campaign's base commit")
+
+
+def step(exe, base="HEAD", at_most=8):
+    """The per-step check of an already built executable. Returns (verdict, summary, results)."""
+    need_replay()
+    cov = covmap.load()
+    runs, hit, total, note = plan(changed(base), cov, at_most)
+    results = run_all(exe, runs, cov)
+    v = verdict(results)
+    summary = "%s, %d runs" % (v, len(runs)) + (", %d/%d regions" % (hit, total) if total else "")
+    return v, summary + (" (%s)" % note if note else ""), results
+
+
+# ---------------------------------------------------------------------------
+# commits made on a machine that cannot replay
+
+def range_check(spec, worktree):
+    need_replay()
+    base, tip = spec.split("..")
+    commits = guard.git("rev-list", "--reverse", "--no-merges", spec, "--", "src").split()
+    if not commits:
+        print("no src/ commits in " + spec)
+        return 0
+    cov = covmap.load()
+    runs, hit, total, note = plan(changed(base, tip), cov, at_most=57)
+    print("%d commits, %d runs, %d/%d regions %s" % (len(commits), len(runs), hit, total, note))
+    for c in commits:
+        if not plan(changed(c + "^", c), cov)[0]:
+            print("  UNPROTECTED " + guard.git("log", "-1", "--format=%h %s", c).strip())
+    if not os.path.exists(worktree):
+        subprocess.run(["git", "worktree", "add", "--detach", worktree, tip], cwd=machine.REPO, check=True,
+                       stdout=subprocess.DEVNULL)
+    if not os.path.isdir(os.path.join(worktree, "vendor", "librw", "src")):
+        shutil.rmtree(os.path.join(worktree, "vendor"), ignore_errors=True)
+        shutil.copytree(os.path.join(machine.REPO, "vendor"), os.path.join(worktree, "vendor"),
+                        ignore=shutil.ignore_patterns(".git"))
+
+    def test(commit, which):
+        subprocess.run(["git", "checkout", "--detach", "--quiet", commit], cwd=worktree, check=True)
+        ok, errors, _ = machine.build(worktree, regenerate=True)
+        if not ok:
+            return "BUILD", errors[:3]
+        res = run_all(os.path.join(worktree, machine.EXE), which, cov, "range")
+        return verdict(res), [r for r in res if r[1] != "ok"]
+
+    v, bad = test(tip, runs)
+    print("%s at %s" % (v, tip), bad)
+    if v in ("PASS", "UNPROTECTED"):
+        log(base, tip, len(commits), len(runs), v)
+        return 0 if v == "PASS" else 3
+    if v == "ERROR":
+        return 2
+    failing = [r[0] for r in bad] if v == "FAIL" else []
+    lo, hi = 0, len(commits) - 1  # the first bad commit is in [lo, hi]
+    while lo < hi:
+        mid = (lo + hi) // 2
+        good = test(commits[mid], failing)[0] in ("PASS", "UNPROTECTED")
+        lo, hi = (mid + 1, hi) if good else (lo, mid)
+    print("first bad commit: " + (guard.git("log", "-1", "--format=%h %s", commits[lo]) or "").strip())
+    log(base, tip, len(commits), len(runs), "%s, first bad %s" % (v, commits[lo][:10]))
+    return 1
+
+
+def log(base, tip, commits, runs, result):
+    new = not os.path.exists(LOG)
+    with open(LOG, "a", newline="\n") as f:
+        if new:
+            f.write("date,machine,base,tip,commits,runs,result\n")
+        full = [(guard.git("rev-parse", "--short=10", r) or r).strip() for r in (base, tip)]
+        f.write("%s,%s,%s,%s,%d,%d,%s\n" % (datetime.date.today(), machine.NAME, full[0], full[1], commits, runs,
+                                            result.replace(",", ";")))
+
+
+def init():
+    if guard.changed_files("HEAD"):
+        raise RuntimeError("src/ has uncommitted changes; the baseline must be a commit")
+    if os.path.exists(BASE_EXE):
+        raise RuntimeError("a baseline exists already: %s. It stays fixed for the whole campaign." % BASE_EXE)
+    ok, errors, _ = machine.build(regenerate=True)
+    if not ok:
+        raise RuntimeError("build failed: %s" % errors[:3])
+    os.makedirs(BASE_DIR, exist_ok=True)
+    shutil.copyfile(os.path.join(machine.REPO, machine.EXE), BASE_EXE)
+    info = {"commit": guard.git("rev-parse", "HEAD").strip(), "src_tree": guard.git("rev-parse", "HEAD:src").strip(),
+            "date": str(datetime.date.today())}
+    with open(os.path.join(BASE_DIR, "baseline.json"), "w") as f:
+        json.dump(info, f, indent=1)
+    print("baseline: %(commit)s, src tree %(src_tree)s" % info)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd")
+    sub.add_parser("init")
+    s = sub.add_parser("step")
+    s.add_argument("--base", default="HEAD")
+    s.add_argument("--max-runs", type=int, default=8)
+    r = sub.add_parser("range")
+    r.add_argument("spec")
+    r.add_argument("--worktree", default=machine.REPO + "-verify-range")
+    q = sub.add_parser("plan")
+    q.add_argument("files", nargs="*")
+    a = p.parse_args()
+    try:
+        if a.cmd == "init":
+            init()
+        elif a.cmd == "step":
+            ok, errors, _ = machine.build()
+            if not ok:
+                print("build failed:\n" + "\n".join(errors[:10]))
+                return 2
+            v, summary, results = step(os.path.join(machine.REPO, machine.EXE), a.base, a.max_runs)
+            for run, status, note in results:
+                print("  %-10s %-5s %s" % (run, status, note))
+            print(summary)
+            return {"PASS": 0, "FAIL": 1, "UNPROTECTED": 3}.get(v, 2)
+        elif a.cmd == "range":
+            return range_check(a.spec, a.worktree)
+        elif a.cmd == "plan":
+            ch = {f.replace("\\", "/"): ([], True) for f in a.files} or changed()
+            for f, (names, outside) in ch.items():
+                print(f, ", ".join(names), "(+ outside functions)" if outside else "")
+            runs, hit, total, note = plan(ch)
+            print("%s: %d/%d regions %s" % (" ".join(runs) or "UNPROTECTED", hit, total, note))
+        else:
+            p.print_help()
+    except RuntimeError as e:
+        print("ERROR: %s" % e)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,168 @@
+#!/usr/bin/env python
+"""One refactoring step: every check in one command, and the commit if they all pass.
+
+    python tools/refactoring/step.py --recipe E --function CSprite::RenderOneXLUSprite
+    python tools/refactoring/step.py --recipe E --function CSprite::RenderOneXLUSprite --commit
+
+Checks the uncommitted changes under src/, cheapest first, and stops at the first failure:
+
+  1. scope    the recipe is in the playbook, the files are this machine's, and for
+              one-function recipes no other existing function changed
+  2. guard    no literal, operator or #if line removed (guard.py)
+  3. score    the file's Code Health went up (score.py)
+  4. build    it compiles, with no warning that was not there before
+  5. replay   the runs that execute the changed functions match the baseline (gate.py)
+
+With --commit, a step that passes is committed with its measurements as trailers. On a
+machine that cannot replay, or with --defer-replay, the commit says "Replay: pending" and
+must pass gate.py range on Windows before it is merged. Nothing is ever reverted for you.
+
+Exit code 0 = passed, 1 = a check failed, 2 = setup error, 3 = no harness run executes the
+changed code (not committed unless --accept-unprotected).
+"""
+
+import argparse
+import csv
+import os
+import re
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import cppscan  # noqa: E402
+import gate  # noqa: E402
+import guard  # noqa: E402
+import machine  # noqa: E402
+from score import Scorer, fmt  # noqa: E402
+
+DOCS = os.path.join(machine.REPO, "docs", "refactoring")
+WARNINGS = os.path.join(DOCS, "warnings-%s.txt" % machine.NAME)
+MANY_FUNCTIONS = {"D", "S"}  # founding recipes that touch several functions by nature
+COAUTHOR = os.environ.get("GTA3_COAUTHOR", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
+
+
+def recipes():
+    text = open(os.path.join(DOCS, "PLAYBOOK.md"), encoding="utf-8").read()
+    return dict(re.findall(r"^## Recipe (\w+) - (.+)$", text, re.M))
+
+
+def owners():
+    with open(os.path.join(DOCS, "backlog.csv"), encoding="utf-8") as f:
+        return {r["file"]: r["owner"] for r in csv.DictReader(f)}
+
+
+def check_scope(recipe, function, files):
+    known = recipes()
+    if recipe not in known:
+        return "recipe %s is not in PLAYBOOK.md (%s)" % (recipe, ", ".join(sorted(known)))
+    own = owners()
+    foreign = [f for f in files if own.get(f, machine.NAME) != machine.NAME]
+    if foreign:
+        return "not this machine's files (backlog.csv): " + ", ".join("%s is %s's" % (f, own[f]) for f in foreign)
+    if recipe in MANY_FUNCTIONS:
+        return None
+    touched = set()
+    for f in files:
+        before, after = guard.before_after(f)
+        existing = {x.name for x in cppscan.functions(before.replace("\r\n", "\n"))}
+        names, _ = cppscan.changed_functions(before, after)
+        touched |= {n for n in names if n in existing}
+    if touched != {function}:
+        return "recipe %s is for one function, --function %s, but these changed: %s" % (
+            recipe, function, ", ".join(sorted(touched)) or "none")
+    return None
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--recipe", required=True)
+    p.add_argument("--function", required=True, help="the function being simplified, e.g. CPed::Wait")
+    p.add_argument("--commit", action="store_true")
+    p.add_argument("--defer-replay", action="store_true", help="leave the replay to gate.py range")
+    p.add_argument("--accept-unprotected", action="store_true")
+    p.add_argument("--note", default="", help="one sentence for the commit body")
+    a = p.parse_args()
+    t0 = time.time()
+
+    def say(check, text):
+        print("%-7s %s  [%.0fs]" % (check, text, time.time() - t0))
+        sys.stdout.flush()
+
+    files = guard.changed_files()
+    if not files:
+        print("nothing changed under src/")
+        return 2
+    staged = [f for f in (guard.git("diff", "--cached", "--name-only") or "").split("\n") if f and f not in files]
+    if a.commit and staged:
+        print("other files are staged, commit or unstage them first: " + ", ".join(staged))
+        return 2
+
+    problem = check_scope(a.recipe, a.function, files)
+    say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
+    if problem:
+        return 1
+
+    ok, lines = guard.check(files, together=a.recipe == "S", dedup=a.recipe == "D")
+    say("guard", "ok" if ok else "FAIL")
+    if not ok:
+        print("\n".join(l for l in lines if "removed" in l or "FAIL" in l))
+        return 1
+
+    scorer = Scorer()
+    try:
+        scores = {f: scorer.before_after(f) for f in files}
+    finally:
+        scorer.close()
+    text = ", ".join("%s %s -> %s" % (os.path.basename(f), fmt(b), fmt(n)) for f, (b, n) in scores.items()
+                     if b is not None or n is not None)
+    old = [(b, n) for b, n in scores.values() if b is not None and n is not None]
+    up = any(n > b for b, n in old) and not any(n < b for b, n in old)
+    say("score", ("UP " if up else "FAIL (not better: revert, rule 2) ") + text)
+    if not up:
+        return 1
+
+    new_files = [f for f in files if guard.git("cat-file", "-e", "HEAD:" + f) is None]
+    ok, errors, warnings = machine.build(regenerate=bool(new_files))
+    if not ok:
+        say("build", "FAIL")
+        print("\n".join(errors[:10]))
+        return 1
+    known = set(open(WARNINGS, encoding="utf-8").read().splitlines()) if os.path.exists(WARNINGS) else None
+    fresh = [w for w in warnings if known is not None and w not in known]
+    say("build", "FAIL: new warnings" if fresh else "ok" + ("" if known is not None else " (no warning baseline here)"))
+    if fresh:
+        print("\n".join(fresh[:10]))
+        return 1
+
+    if a.defer_replay or not machine.CAN_REPLAY:
+        replay, v = "pending", "PENDING"
+    else:
+        try:
+            v, replay, results = gate.step(os.path.join(machine.REPO, machine.EXE))
+        except RuntimeError as e:
+            say("replay", "ERROR: %s" % e)
+            return 2
+        for r in results:
+            if r[1] != "ok" or r[2]:
+                print("  %s %s %s" % r)
+    say("replay", replay)
+    if v in ("FAIL", "ERROR"):
+        return 1 if v == "FAIL" else 2
+    if v == "UNPROTECTED" and not a.accept_unprotected:
+        print("no harness run executes this code: not committed. See PLAYBOOK.md, 'Unprotected code'.")
+        return 3
+
+    if a.commit:
+        stem = os.path.splitext(os.path.basename(next((f for f in files if f in scores and scores[f][0]), files[0])))[0]
+        body = "refactor(%s): simplify %s\n\n%sRecipe: %s\nCode-Health: %s\nReplay: %s\nMachine: %s\n%s\n" % (
+            stem, a.function, a.note + "\n\n" if a.note else "", a.recipe, text, replay, machine.NAME, COAUTHOR)
+        subprocess.run(["git", "add", "--"] + files, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
+        say("commit", guard.git("log", "-1", "--format=%h %s").strip())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

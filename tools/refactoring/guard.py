@@ -1,0 +1,124 @@
+#!/usr/bin/env python
+"""Mechanical check that a refactoring kept every constant, operator and #if block.
+
+    python tools/refactoring/guard.py                      # every changed src/ file vs HEAD
+    python tools/refactoring/guard.py src/renderer/Sprite.cpp --base HEAD~1
+    python tools/refactoring/guard.py --together           # Recipe S: compare the files as one
+    python tools/refactoring/guard.py --dedup              # Recipe D: see below
+
+The C++ successor of the 3SX campaign's refactor_guard.py. Per file it compares, before
+and after:
+
+  literals      numbers (with float/double and unsigned kept apart), strings, characters
+  operators     arithmetic, bit and assignment operators ('*', '&', '-' and '>>' are
+                skipped: they are also pointer syntax, signs and template brackets)
+  directives    every preprocessor line
+
+each together with the #if conditions around it. The replay harness runs one build
+configuration, so code moved out of, say, `#ifdef GTA_PS2` could change another
+configuration unnoticed; here it shows up as a removal.
+
+Anything REMOVED fails. Anything added is only listed: a guard clause brings its own
+`return false`. --dedup lets a removal pass when the same token is still present in the
+same #if context, because removing a duplicated block is what Recipe D does.
+
+It does not check control flow: an inverted condition passes. That is the replay's job.
+Exit code 0 = pass, 1 = fail.
+"""
+
+import argparse
+import collections
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import cppscan  # noqa: E402
+
+
+def git(*args):
+    p = subprocess.run(["git"] + list(args), cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else None
+
+
+def changed_files(base="HEAD"):
+    """Changed, added and deleted source files under src/, including untracked ones."""
+    names = (git("diff", "--name-only", "--no-renames", base, "--", "src") or "").split("\n")
+    names += (git("ls-files", "--others", "--exclude-standard", "--", "src") or "").split("\n")
+    return sorted({n for n in names if n.endswith((".cpp", ".c", ".h"))})
+
+
+def before_after(rel, base="HEAD"):
+    path = os.path.join(REPO, rel)
+    after = ""
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            after = f.read().decode("utf-8", "replace")
+    return git("show", "%s:%s" % (base, rel)) or "", after
+
+
+def signature(text):
+    c = collections.Counter()
+    for ctx, kind, tok in cppscan.tokens_by_condition(text):
+        if kind == "num":
+            c[(ctx, "number", cppscan.number(tok))] += 1
+        elif kind in ("str", "chr"):
+            c[(ctx, "literal", tok)] += 1
+        elif kind == "directive":
+            c[(ctx, "directive", tok)] += 1
+        elif kind == "op" and tok in cppscan.ARITHMETIC:
+            c[(ctx, "operator", tok)] += 1
+    return c
+
+
+def compare(before, after, dedup=False):
+    """Returns (removed, added) lists of readable lines."""
+    a, b = signature(before), signature(after)
+
+    def show(diff):
+        return ["%s %s x%d%s" % (kind, tok, n, " [inside %s]" % " / ".join(ctx) if ctx else "")
+                for (ctx, kind, tok), n in sorted(diff.items())]
+    removed = a - b
+    if dedup:
+        removed = collections.Counter({k: n for k, n in removed.items() if not b[k]})
+    return show(removed), show(b - a)
+
+
+def check(files, base="HEAD", together=False, dedup=False):
+    """Returns (ok, report lines)."""
+    pairs = [(rel,) + before_after(rel, base) for rel in files]
+    if together:
+        pairs = [(" + ".join(files), "\n".join(p[1] for p in pairs), "\n".join(p[2] for p in pairs))]
+    ok, lines = True, []
+    for name, before, after in pairs:
+        removed, added = compare(before, after, dedup)
+        if together:
+            # a new file needs its own includes; that is an addition, never a removal
+            pass
+        ok = ok and not removed
+        lines.append("%s %s" % ("FAIL" if removed else "ok  ", name))
+        lines += ["  removed " + r for r in removed] + ["  added   " + r for r in added]
+    return ok, lines
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("files", nargs="*")
+    p.add_argument("--base", default="HEAD")
+    p.add_argument("--together", action="store_true", help="Recipe S: compare all files as one text")
+    p.add_argument("--dedup", action="store_true", help="Recipe D: allow removals of tokens that still occur")
+    a = p.parse_args()
+    files = [f.replace("\\", "/") for f in a.files] or changed_files(a.base)
+    if not files:
+        print("nothing changed under src/")
+        return 0
+    ok, lines = check(files, a.base, a.together, a.dedup)
+    print("\n".join(lines))
+    print("PASS" if ok else "FAIL: something was removed or altered; this is not a legal step")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
