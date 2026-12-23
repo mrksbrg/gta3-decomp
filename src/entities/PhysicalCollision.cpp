@@ -94,6 +94,14 @@ LeaveSimplePhysicsOnCollision(CPhysical *physical)
 	}
 }
 
+static void
+SettleInSafePosition(CPhysical *physical)
+{
+	physical->bIsStuck = false;
+	physical->bIsInSafePosition = true;
+	physical->RemoveAndAdd();
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -105,17 +113,13 @@ CPhysical::ProcessCollision(void)
 	bSkipLineCol = false;
 
 	if(!bUsesCollision){
-		bIsStuck = false;
-		bIsInSafePosition = true;
-		RemoveAndAdd();
+		SettleInSafePosition(this);
 		return;
 	}
 
 	if(GetStatus() == STATUS_SIMPLE){
 		LeaveSimplePhysicsOnCollision(this);
-		bIsStuck = false;
-		bIsInSafePosition = true;
-		RemoveAndAdd();
+		SettleInSafePosition(this);
 		return;
 	}
 
@@ -208,7 +212,5 @@ CPhysical::ProcessCollision(void)
 	m_fDistanceTravelled = (GetPosition() - savedMatrix.GetPosition()).Magnitude();
 	bSkipLineCol = false;
 
-	bIsStuck = false;
-	bIsInSafePosition = true;
-	RemoveAndAdd();
+	SettleInSafePosition(this);
 }
