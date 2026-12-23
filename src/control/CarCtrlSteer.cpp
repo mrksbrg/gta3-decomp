@@ -76,6 +76,14 @@ UseOnlyHandbrake(float& accel, float& brake, bool& handbrake)
 	handbrake = true;
 }
 
+static void
+UseOnlyFullGas(float& accel, float& brake, bool& handbrake)
+{
+	accel = 1.0f;
+	brake = 0.0f;
+	handbrake = false;
+}
+
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
 	float swerve;
@@ -114,16 +122,12 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		break;
 	case TEMPACT_TURNLEFT:
 		swerve = 1.0f;
-		accel = 1.0f;
-		brake = 0.0f;
-		handbrake = false;
+		UseOnlyFullGas(accel, brake, handbrake);
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_TURNRIGHT:
 		swerve = -1.0f;
-		accel = 1.0f;
-		brake = 0.0f;
-		handbrake = false;
+		UseOnlyFullGas(accel, brake, handbrake);
 		EndTempActionWhenTimeIsOver(pVehicle);
 		break;
 	case TEMPACT_GOFORWARD:
