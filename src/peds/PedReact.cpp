@@ -70,6 +70,18 @@ HasReactedOrIsTooFar(CPed *ped, CPed *pedWithGun)
 		(ped->GetPosition() - pedWithGun->GetPosition()).MagnitudeSqr2D() > 225.0f;
 }
 
+static void
+StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
+{
+	ped->m_pLookTarget = pedWithGun;
+	ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+	ped->SetMoveState(PEDMOVE_NONE);
+	if (ped->m_nPedState == PED_FLEE_ENTITY) {
+		ped->m_fleeFrom = pedWithGun;
+		ped->m_fleeFrom->RegisterReference((CEntity **) &ped->m_fleeFrom);
+	}
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -123,13 +135,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
 			Say(SOUND_PED_HANDS_UP);
-			m_pLookTarget = pedWithGun;
-			m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-			SetMoveState(PEDMOVE_NONE);
-			if (m_nPedState == PED_FLEE_ENTITY) {
-				m_fleeFrom = pedWithGun;
-				m_fleeFrom->RegisterReference((CEntity **) &m_fleeFrom);
-			}
+			StopAndLookAtGunman(this, pedWithGun);
 
 			if (FindPlayerPed() == pedWithGun && bRichFromMugging) {
 				int money = CGeneral::GetRandomNumberInRange(100, 300);
