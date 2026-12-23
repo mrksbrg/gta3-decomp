@@ -481,6 +481,17 @@ ClearBetaFlags(CCam *cam)
 	cam->bBehindPlayerDesired = false;
 }
 
+static float
+TurnBetaBehindPlayer(CCam *cam, CVector &TargetCoors, float TargetOrientation)
+{
+	cam->m_bCollisionChecksOn = true;
+	float OriginalBeta = cam->Beta;
+	// Set Beta behind player
+	cam->Beta = TargetOrientation + PI;
+	TargetCoors.z -= 0.1f;
+	return OriginalBeta;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -553,11 +564,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		// Center cam behind player
 
 		GoingBehind = true;
-		m_bCollisionChecksOn = true;
-		float OriginalBeta = Beta;
-		// Set Beta behind player
-		Beta = TargetOrientation + PI;
-		TargetCoors.z -= 0.1f;
+		float OriginalBeta = TurnBetaBehindPlayer(this, TargetCoors, TargetOrientation);
 
 		AngleToGoTo = GetPedBetaAngleForClearView(TargetCoors, CenterDist * RealGroundDist, 0.0f, true, false, false, true, false);
 		if(AngleToGoTo != 0.0f){
