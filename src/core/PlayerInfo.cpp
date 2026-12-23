@@ -271,6 +271,12 @@ WantsToEnterOrExitVehicle(CPed *ped)
 	return enterOrExitVeh;
 }
 
+static bool
+IsNotAiming(CPed *ped)
+{
+	return ped->m_nPedState != PED_SNIPER_MODE && ped->m_nPedState != PED_ROCKET_MODE;
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -289,7 +295,7 @@ CPlayerInfo::Process(void)
 	bool enterOrExitVeh;
 	enterOrExitVeh = WantsToEnterOrExitVehicle(m_pPed);
 
-	if (enterOrExitVeh && m_pPed->m_nPedState != PED_SNIPER_MODE && m_pPed->m_nPedState != PED_ROCKET_MODE) {
+	if (enterOrExitVeh && IsNotAiming(m_pPed)) {
 		if (m_pPed->bInVehicle) {
 			if (!m_pRemoteVehicle) {
 				CEntity *surfaceBelowVeh = m_pPed->m_pMyVehicle->m_pCurGroundEntity;
