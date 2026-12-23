@@ -466,6 +466,29 @@ PickAirportDoorsMessage(const char *previousMessage, const char *&message)
 	}
 }
 
+static void
+PickAirportFrontMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 4)
+		{
+		case 0:
+			message = "WELCOME TO FRANCIS INTERNATIONAL AIRPORT . . .  ";
+			break;
+		case 1:
+			message = "PLEASE DO NOT LEAVE LUGGAGE UNATTENDED . . .  ";
+			break;
+		case 2:
+			message = "FOLLOW 1 FOR LONG AND SHORT TERM PARKING  ";
+			break;
+		case 3:
+			message = FindTimeMessage();
+			break;
+		}
+	}
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -532,24 +555,7 @@ void CScrollBar::Update()
 			PickAirportDoorsMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_AIRPORT_FRONT:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 4)
-				{
-				case 0:
-					m_pMessage = "WELCOME TO FRANCIS INTERNATIONAL AIRPORT . . .  ";
-					break;
-				case 1:
-					m_pMessage = "PLEASE DO NOT LEAVE LUGGAGE UNATTENDED . . .  ";
-					break;
-				case 2:
-					m_pMessage = "FOLLOW 1 FOR LONG AND SHORT TERM PARKING  ";
-					break;
-				case 3:
-					m_pMessage = FindTimeMessage();
-					break;
-				}
-			}
+			PickAirportFrontMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_STORE:
 			while (previousMessage == m_pMessage)
