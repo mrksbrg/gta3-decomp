@@ -270,15 +270,21 @@ RevertMSAALevel(void)
 	}
 }
 
+static void
+StepMSAALevel(int8 action)
+{
+	if (FrontEndMenuManager.m_bGameNotLoaded) {
+		FrontEndMenuManager.m_nDisplayMSAALevel += (action == FEOPTION_ACTION_RIGHT ? 1 : -1);
+
+		WrapMSAALevel();
+	}
+}
+
 void MultiSamplingButtonPress(int8 action) {
 	if (action == FEOPTION_ACTION_SELECT) {
 		ApplyMSAALevel();
 	} else if (action == FEOPTION_ACTION_LEFT || action == FEOPTION_ACTION_RIGHT) {
-		if (FrontEndMenuManager.m_bGameNotLoaded) {
-			FrontEndMenuManager.m_nDisplayMSAALevel += (action == FEOPTION_ACTION_RIGHT ? 1 : -1);
-
-			WrapMSAALevel();
-		}
+		StepMSAALevel(action);
 	} else if (action == FEOPTION_ACTION_FOCUSLOSS) {
 		RevertMSAALevel();
 	}
