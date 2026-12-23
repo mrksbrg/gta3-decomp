@@ -550,6 +550,15 @@ SetSpeedToVehicle(CPlayerPed *player)
 	}
 }
 
+static void
+UpdateWeapon(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed && player->IsPedShootable()) {
+		player->ProcessWeaponSwitch(padUsed);
+		player->GetWeapon()->Update(player->m_audioEntityId);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -693,10 +702,7 @@ CPlayerPed::ProcessControl(void)
 		default:
 			break;
 	}
-	if (padUsed && IsPedShootable()) {
-		ProcessWeaponSwitch(padUsed);
-		GetWeapon()->Update(m_audioEntityId);
-	}
+	UpdateWeapon(this, padUsed);
 	ProcessAnimGroups();
 	LookBehindOrStopLooking(this, padUsed);
 
