@@ -27,3 +27,4 @@ lap2-025,src/extras/debugmenu.cpp,function processInput,2026-12-23 17:32,3454e4c
 lap2-026,src/renderer/Glass.cpp,function CGlass::GeneratePanesForWindow,2026-12-23 17:33,149dc4144f,6.08,0,2026-12-23 17:33,daa34d8d22,6.08,undone
 lap2-027,src/peds/Population.cpp,smell Code Duplication,2026-12-23 17:35,85bcb22208,2.77,1,2026-12-23 17:35,f9964e5d6f,2.77,undone
 lap2-028,src/control/PathFind.cpp,function CPedPath::CalcPedRoute,2026-12-23 17:35,217a5c3c0e,1.16,1,2026-12-23 17:36,719db2ec84,1.17,kept
+lap2-029,src/control/PathFind.cpp,function CPathFind::PreparePathDataForType,2026-12-23 17:36,4a04fa5362,1.17,,,,,open
