@@ -1563,54 +1563,56 @@ cAudioManager::ProcessPoliceCellBeatingScriptObject(uint8 sound)
 
 	static uint8 iSound = 0;
 
-	if (time > gCellNextTime) {
-		switch (sound) {
-		case SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_S:
-			maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
-			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
-			break;
-		case SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_L:
-			maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
-			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
-			break;
-		default:
+	if (!(time > gCellNextTime))
+		return;
+
+	switch (sound) {
+	case SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_S:
+		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
+		break;
+	case SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_L:
+		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
+		break;
+	default:
 #ifdef FIX_BUGS
-			return;
+		return;
 #else
-			break;
+		break;
 #endif
-		}
-		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if (distSquared < maxDistSquared) {
-			m_sQueueSample.m_fDistance = Sqrt(distSquared);
-			if (m_FrameCounter & 1)
-				sampleIndex = (m_anRandomTable[1] & 3) + SFX_FIGHT_1;
-			else
-				sampleIndex = (m_anRandomTable[3] & 1) + SFX_BAT_HIT_LEFT;
-			m_sQueueSample.m_nSampleIndex = sampleIndex;
-			Vol = m_anRandomTable[0] % 50 + POLICE_CELL_BEATING_VOLUME;
-			m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-			if (m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
-				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
-				m_sQueueSample.m_nCounter = iSound++;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nLoopCount = 1;
-				m_sQueueSample.m_bStatic = TRUE;
-				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-				SET_EMITTING_VOLUME(Vol);
-				RESET_LOOP_OFFSETS
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-				cPedParams params;
-				params.m_bDistanceCalculated = TRUE;
-				params.m_fDistance = distSquared;
-				SetupPedComments(params, SOUND_INJURED_PED_MALE_PRISON);
-			}
-			gCellNextTime = time + 500 + m_anRandomTable[3] % 1500;
-		}
 	}
+	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	if (!(distSquared < maxDistSquared))
+		return;
+
+	m_sQueueSample.m_fDistance = Sqrt(distSquared);
+	if (m_FrameCounter & 1)
+		sampleIndex = (m_anRandomTable[1] & 3) + SFX_FIGHT_1;
+	else
+		sampleIndex = (m_anRandomTable[3] & 1) + SFX_BAT_HIT_LEFT;
+	m_sQueueSample.m_nSampleIndex = sampleIndex;
+	Vol = m_anRandomTable[0] % 50 + POLICE_CELL_BEATING_VOLUME;
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (m_sQueueSample.m_nVolume > 0) {
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
+		m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
+		m_sQueueSample.m_nCounter = iSound++;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nLoopCount = 1;
+		m_sQueueSample.m_bStatic = TRUE;
+		m_sQueueSample.m_nPriority = 3;
+		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+		SET_EMITTING_VOLUME(Vol);
+		RESET_LOOP_OFFSETS
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
+		cPedParams params;
+		params.m_bDistanceCalculated = TRUE;
+		params.m_fDistance = distSquared;
+		SetupPedComments(params, SOUND_INJURED_PED_MALE_PRISON);
+	}
+	gCellNextTime = time + 500 + m_anRandomTable[3] % 1500;
 }
