@@ -593,6 +593,23 @@ IsCamAngleBeyondLimit(float Alpha, float fBaseDist)
 }
 #endif
 
+static float
+FindAlphaStepToDefault(float Alpha)
+{
+	float AlphaOffset;
+	if(Alpha < fDefaultAlphaOrient-0.05f)
+		AlphaOffset = 0.05f;
+	else if(Alpha < fDefaultAlphaOrient)
+		AlphaOffset = fDefaultAlphaOrient - Alpha;
+	else if(Alpha > fDefaultAlphaOrient+0.05f)
+		AlphaOffset = -0.05f;
+	else if(Alpha > fDefaultAlphaOrient)
+		AlphaOffset = fDefaultAlphaOrient - Alpha;
+	else
+		AlphaOffset = 0.0f;
+	return AlphaOffset;
+}
+
 void
 CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -638,16 +655,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	}
 
 	if(IsScreenFadedForAlphaReset()){
-		if(Alpha < fDefaultAlphaOrient-0.05f)
-			AlphaOffset = 0.05f;
-		else if(Alpha < fDefaultAlphaOrient)
-			AlphaOffset = fDefaultAlphaOrient - Alpha;
-		else if(Alpha > fDefaultAlphaOrient+0.05f)
-			AlphaOffset = -0.05f;
-		else if(Alpha > fDefaultAlphaOrient)
-			AlphaOffset = fDefaultAlphaOrient - Alpha;
-		else
-			AlphaOffset = 0.0f;
+		AlphaOffset = FindAlphaStepToDefault(Alpha);
 	}
 
 	Alpha += AlphaOffset;
