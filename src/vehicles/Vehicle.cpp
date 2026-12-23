@@ -1140,6 +1140,21 @@ CVehicle::SetupPassenger(int n)
 	return pPassengers[n];
 }
 
+static void
+GiveFreebie(CVehicle *veh, CPed *driver)
+{
+	if(veh->GetModelIndex() == MI_AMBULAN)
+		FindPlayerPed()->m_fHealth = Min(FindPlayerPed()->m_fHealth + 20.0f, 100.0f);
+	else if(veh->GetModelIndex() == MI_TAXI)
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
+	else if(veh->GetModelIndex() == MI_POLICE)
+		driver->GiveWeapon(WEAPONTYPE_SHOTGUN, 5);
+	else if(veh->GetModelIndex() == MI_ENFORCER)
+		driver->m_fArmour = Max(driver->m_fArmour, 100.0f);
+	else if(veh->GetModelIndex() == MI_CABBIE || veh->GetModelIndex() == MI_BORGNINE)
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
+}
+
 void
 CVehicle::SetDriver(CPed *driver)
 {
@@ -1147,16 +1162,7 @@ CVehicle::SetDriver(CPed *driver)
 	pDriver->RegisterReference((CEntity**)&pDriver);
 
 	if(bFreebies && driver == FindPlayerPed()){
-		if(GetModelIndex() == MI_AMBULAN)
-			FindPlayerPed()->m_fHealth = Min(FindPlayerPed()->m_fHealth + 20.0f, 100.0f);
-		else if(GetModelIndex() == MI_TAXI)
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
-		else if(GetModelIndex() == MI_POLICE)
-			driver->GiveWeapon(WEAPONTYPE_SHOTGUN, 5);
-		else if(GetModelIndex() == MI_ENFORCER)
-			driver->m_fArmour = Max(driver->m_fArmour, 100.0f);
-		else if(GetModelIndex() == MI_CABBIE || GetModelIndex() == MI_BORGNINE)
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
+		GiveFreebie(this, driver);
 		bFreebies = false;
 	}
 
