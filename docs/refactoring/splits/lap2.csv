@@ -67,3 +67,4 @@ src/objects/ParticleObjectSave.cpp,src/objects/ParticleObject.cpp,7568987f2b
 src/control/PathDisplay.cpp,src/control/PathFind.cpp,b2531bfbc7
 src/audio/AudioCollisionSound.cpp,src/audio/AudioCollision.cpp,f1db8fa457
 src/peds/PlayerFirstPerson.cpp,src/peds/PlayerControl.cpp,316954ff2d
+src/vehicles/BoatWake.cpp,src/vehicles/Boat.cpp,5cbaf9df64
