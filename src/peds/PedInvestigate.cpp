@@ -66,6 +66,15 @@ FinishInvestigating(CPed *ped)
 	}
 }
 
+static void
+ChooseIdleAnim(AnimationId &animToPlay)
+{
+	if (CGeneral::GetRandomNumber() & 1)
+		animToPlay = ANIM_STD_IDLE_HBHB;
+	else
+		animToPlay = ANIM_STD_XPRESS_SCRATCH;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -147,10 +156,7 @@ CPed::InvestigateEvent(void)
 						animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_XPRESS_SCRATCH);
 
 					if (animAssoc && animAssoc->animId == ANIM_STD_IDLE) {
-						if (CGeneral::GetRandomNumber() & 1)
-							animToPlay = ANIM_STD_IDLE_HBHB;
-						else
-							animToPlay = ANIM_STD_XPRESS_SCRATCH;
+						ChooseIdleAnim(animToPlay);
 
 						CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay, 4.0f);
 						SetLookTimer(CGeneral::GetRandomNumberInRange(1500, 4000));
