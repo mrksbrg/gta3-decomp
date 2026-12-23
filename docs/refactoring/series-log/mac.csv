@@ -2,3 +2,14 @@ id,file,goal,opened,start,start_score,steps,closed,end,end_score,result
 mac-001,src/audio/AudioLogic.cpp,function cAudioManager::ProcessVehicleEngine,2026-12-23 14:11,296dcd2b7f,1.62,2,2026-12-23 14:11,e7e748385b,1.65,kept
 mac-002,src/animation/RpAnimBlend.cpp,smell duplicated search for the n-th animation,2026-12-23 15:46,33bed469c7,9.38,2,2026-12-23 15:46,f200578a8e,10.0,kept
 mac-003,src/modelinfo/PedModelInfo.cpp,smell nested handling of nodes with a frame,2026-12-23 15:46,2d723eedd8,9.09,2,2026-12-23 15:46,a293f9cd95,9.68,kept
+mac-004,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:10,740dc1389a,3.26,0,2026-12-23 17:10,c567de9a59,3.26,undone
+mac-005,src/audio/AudioLogicScriptObject.cpp,smell nested and complex functions,2026-12-23 17:10,343d9f5997,3.72,9,2026-12-23 17:11,92c2d484aa,4.07,kept
+mac-006,src/text/Pager.cpp,smell nested and complex functions,2026-12-23 17:16,df748f2a79,7.66,2,2026-12-23 17:16,f130178261,8.15,kept
+mac-007,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:36,4b9a6ab25c,3.51,3,2026-12-23 17:37,306d9e1d16,3.53,kept
+mac-008,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:38,1b0afec3a2,3.6,2,2026-12-23 17:38,b7db2ad3dc,3.61,kept
+mac-009,src/rw/MemoryMgr.cpp,smell duplicated code,2026-12-23 17:42,ac999125a6,9.38,3,2026-12-23 17:42,d21e37229e,9.38,undone
+mac-010,src/audio/AudioLogicVehicleNoise.cpp,function cAudioManager::ProcessVehicleSkidding,2026-12-23 17:45,2254ddca07,8.5,2,2026-12-23 17:46,05889414f8,8.51,kept
+mac-011,src/control/CarCtrlSpawn.cpp,smell long and nested spawning of a car,2026-12-23 17:51,3eb41cbbdf,7.19,16,2026-12-23 17:52,00db71dbd2,7.86,kept
+mac-012,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessPlayersVehicleEngine,2026-12-23 17:58,66a73d8ee0,3.77,4,2026-12-23 17:59,4ec5bc8963,3.81,kept
+mac-013,src/text/Text.cpp,smell Read text and turn it into bytes without repeated loops.,2026-12-23 18:02,1d18640d78,8.69,4,2026-12-23 18:02,6c862dd140,9.26,kept
+mac-014,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessVehicleOneShots,2026-12-23 18:05,aabdb823b3,4.52,2,2026-12-23 18:06,1fa4096997,4.53,kept

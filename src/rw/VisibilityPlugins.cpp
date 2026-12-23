@@ -293,6 +293,12 @@ CVisibilityPlugins::RenderAlphaAtomics(void)
 		RENDERCALLBACK(node->item.atomic);
 }
 
+static bool
+IsHiddenInReflections(CEntity *e)
+{
+	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
+}
+
 void
 CVisibilityPlugins::RenderFadingEntities(void)
 {
@@ -305,7 +311,7 @@ CVisibilityPlugins::RenderFadingEntities(void)
 		if(e->m_rwObject == nil)
 			continue;
 #ifdef EXTENDED_PIPELINES
-		if(CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle()))
+		if(IsHiddenInReflections(e))
 			continue;
 #endif
 		mi = (CSimpleModelInfo *)CModelInfo::GetModelInfo(e->GetModelIndex());
@@ -445,6 +451,12 @@ CVisibilityPlugins::RenderFadingAtomic(RpAtomic *atomic, float camdist)
 
 
 
+static bool
+IsFacingAway(float dot, float distsq, uint32 flags)
+{
+	return dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot);
+}
+
 RpAtomic*
 CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *atomic)
 {
@@ -459,12 +471,19 @@ CVisibilityPlugins::RenderVehicleHiDetailCB(RpAtomic *atomic)
 		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
 			dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
 				RwFrameGetLTM(clumpframe), flags);
-			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
+			if(IsFacingAway(dot, distsq, flags))
 				return atomic;
 		}
 		RENDERCALLBACK(atomic);
 	}
 	return atomic;
+}
+
+static void
+SortOrRender(RpAtomic *atomic, float dist)
+{
+	if(!CVisibilityPlugins::InsertAtomicIntoSortedList(atomic, dist))
+		RENDERCALLBACK(atomic);
 }
 
 RpAtomic*
@@ -484,14 +503,10 @@ CVisibilityPlugins::RenderVehicleHiDetailAlphaCB(RpAtomic *atomic)
 			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
 				return atomic;
 
-		if(flags & ATOMIC_FLAG_DRAWLAST){
-			// sort before clump
-			if(!InsertAtomicIntoSortedList(atomic, distsq - 0.0001f))
-				RENDERCALLBACK(atomic);
-		}else{
-			if(!InsertAtomicIntoSortedList(atomic, distsq + dot))
-				RENDERCALLBACK(atomic);
-		}
+		if(flags & ATOMIC_FLAG_DRAWLAST)
+			SortOrRender(atomic, distsq - 0.0001f);	// sort before clump
+		else
+			SortOrRender(atomic, distsq + dot);
 	}
 	return atomic;
 }
@@ -648,7 +663,7 @@ CVisibilityPlugins::RenderTrainHiDetailCB(RpAtomic *atomic)
 		if(distsq > ms_cullCompsDist && (flags & ATOMIC_FLAG_NOCULL) == 0){
 			dot = GetDotProductWithCameraVector(RwFrameGetLTM(RpAtomicGetFrame(atomic)),
 				RwFrameGetLTM(clumpframe), flags);
-			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
+			if(IsFacingAway(dot, distsq, flags))
 				return atomic;
 		}
 		RENDERCALLBACK(atomic);
@@ -673,13 +688,10 @@ CVisibilityPlugins::RenderTrainHiDetailAlphaCB(RpAtomic *atomic)
 			if(dot > 0.0f && ((flags & ATOMIC_FLAG_ANGLECULL) || 0.1f*distsq < dot*dot))
 				return atomic;
 
-		if(flags & ATOMIC_FLAG_DRAWLAST){
-			if(!InsertAtomicIntoSortedList(atomic, distsq))
-				RENDERCALLBACK(atomic);
-		}else{
-			if(!InsertAtomicIntoSortedList(atomic, distsq + dot))
-				RENDERCALLBACK(atomic);
-		}
+		if(flags & ATOMIC_FLAG_DRAWLAST)
+			SortOrRender(atomic, distsq);
+		else
+			SortOrRender(atomic, distsq + dot);
 	}
 	return atomic;
 }
@@ -1028,6 +1040,14 @@ CVisibilityPlugins::ClumpCopyConstructor(void *dst, const void *src, int32, int3
 	return dst;
 }
 
+static bool
+IsBigVehicle(CVehicleModelInfo *vmi)
+{
+	return vmi->m_vehicleType == VEHICLE_TYPE_TRAIN ||
+		vmi->m_vehicleType == VEHICLE_TYPE_HELI ||
+		vmi->m_vehicleType == VEHICLE_TYPE_PLANE;
+}
+
 void
 CVisibilityPlugins::SetClumpModelInfo(RpClump *clump, CClumpModelInfo *modelInfo)
 {
@@ -1041,9 +1061,7 @@ CVisibilityPlugins::SetClumpModelInfo(RpClump *clump, CClumpModelInfo *modelInfo
 		break;
 	case MITYPE_VEHICLE:
 		vmi = (CVehicleModelInfo*)modelInfo;
-		if(vmi->m_vehicleType == VEHICLE_TYPE_TRAIN ||
-		   vmi->m_vehicleType == VEHICLE_TYPE_HELI ||
-		   vmi->m_vehicleType == VEHICLE_TYPE_PLANE)
+		if(IsBigVehicle(vmi))
 			CLUMPEXT(clump)->visibilityCB = VehicleVisibilityCB_BigVehicle;
 		else
 			CLUMPEXT(clump)->visibilityCB = VehicleVisibilityCB;

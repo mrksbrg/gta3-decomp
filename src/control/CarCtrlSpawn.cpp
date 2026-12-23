@@ -23,20 +23,26 @@
 
 #define INFINITE_Z 1000000000.0f
 
+static void
+GenerateCarsForThisFrame(void)
+{
+	if (CCarCtrl::CountDownToCarsAtStart == 0){
+		CCarCtrl::GenerateOneRandomCar();
+	}
+	else if (--CCarCtrl::CountDownToCarsAtStart == 0) {
+		for (int i = 0; i < 50; i++)
+			CCarCtrl::GenerateOneRandomCar();
+		CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter = 20;
+	}
+}
+
 void
 CCarCtrl::GenerateRandomCars()
 {
 	if (CCutsceneMgr::IsRunning())
 		return;
 	if (NumRandomCars < 30){
-		if (CountDownToCarsAtStart == 0){
-			GenerateOneRandomCar();
-		}
-		else if (--CountDownToCarsAtStart == 0) {
-			for (int i = 0; i < 50; i++)
-				GenerateOneRandomCar();
-			CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter = 20;
-		}
+		GenerateCarsForThisFrame();
 	}
 	/* Approximately once per 4 seconds. */
 	if ((CTimer::GetTimeInMilliseconds() & 0xFFFFF000) != (CTimer::GetPreviousTimeInMilliseconds() & 0xFFFFF000))
@@ -53,6 +59,286 @@ ShouldSpawnPoliceCar(CWanted* pWanted)
 			pWanted->GetWantedLevel() > 3 ||
 			pWanted->GetWantedLevel() > 2 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeLawEnforcerCreated + 5000 ||
 			pWanted->GetWantedLevel() > 1 && CTimer::GetTimeInMilliseconds() > CCarCtrl::LastTimeLawEnforcerCreated + 8000);
+}
+
+static void
+SetUpCruisingCar(CAutomobile* pVehicle, int carClass)
+{
+	pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(9, 14);
+	if (carClass == CCarCtrl::EXEC)
+		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 18);
+	else if (carClass == CCarCtrl::POOR || carClass == CCarCtrl::SPECIAL)
+		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(7, 10);
+	CVehicleModelInfo* pVehicleInfo = pVehicle->GetModelInfo();
+	if (pVehicleInfo->GetColModel()->boundingBox.max.y - pVehicle->GetModelInfo()->GetColModel()->boundingBox.min.y > 10.0f || carClass == CCarCtrl::BIG) {
+		pVehicle->AutoPilot.m_nCruiseSpeed *= 3;
+		pVehicle->AutoPilot.m_nCruiseSpeed /= 4;
+	}
+	pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
+	pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+}
+
+static bool
+IsNewCarBadlyPlaced(CVehicle* pVehicle, const CVector& vecTargetPos)
+{
+	if (!pVehicle->GetIsOnScreen())
+		/* Too far away cars that are not visible aren't needed. */
+		return (vecTargetPos - pVehicle->GetPosition()).Magnitude2D() > 50.0f;
+	return (vecTargetPos - pVehicle->GetPosition()).Magnitude2D() > TheCamera.GenerationDistMultiplier * 130.0f ||
+		(vecTargetPos - pVehicle->GetPosition()).Magnitude2D() < TheCamera.GenerationDistMultiplier * 110.0f ||
+		(TheCamera.GetPosition() - pVehicle->GetPosition()).Magnitude2D() < 90.0f * TheCamera.GenerationDistMultiplier;
+}
+
+static float
+FindGroundZForCar(const CVector& finalPosition)
+{
+	float groundZ = INFINITE_Z;
+	CColPoint colPoint;
+	CEntity* pEntity;
+	if (CWorld::ProcessVerticalLine(finalPosition, 1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil))
+		groundZ = colPoint.point.z;
+	if (CWorld::ProcessVerticalLine(finalPosition, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil)){
+		if (ABS(colPoint.point.z - finalPosition.z) < ABS(groundZ - finalPosition.z))
+			groundZ = colPoint.point.z;
+	}
+	return groundZ;
+}
+
+struct SpawnArea
+{
+	float frontX, frontY;
+	float preferredDistance, angleLimit;
+	bool invertAngleLimitTest;
+	bool testForCollision;
+};
+
+static void
+AimSpawnAreaWithCamera(SpawnArea& area)
+{
+	area.testForCollision = true;
+	area.frontX = TheCamera.CamFrontXNorm;
+	area.frontY = TheCamera.CamFrontYNorm;
+	switch (CTimer::GetFrameCounter() & 1) {
+	case 0:
+		/* Spawn a vehicle relatively far away from player. */
+		/* Forward to his current direction (camera direction). */
+		area.angleLimit = 0.707f; /* 45 degrees */
+		area.invertAngleLimitTest = true;
+		area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+		break;
+	case 1:
+		/* Spawn a vehicle close to player to his side. */
+		/* Kinda not within camera angle. */
+		area.angleLimit = 0.707f; /* 45 degrees */
+		area.invertAngleLimitTest = false;
+		area.preferredDistance = 40.0f;
+		break;
+	}
+}
+
+static void
+SetNarrowSpawnAreaAhead(SpawnArea& area)
+{
+	/* Spawn a vehicle in a very narrow gap in front of a player */
+	area.angleLimit = 0.85f; /* approx 30 degrees */
+	area.invertAngleLimitTest = true;
+	area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+}
+
+static void
+SetSpawnAreaAhead(SpawnArea& area)
+{
+	/* Spawn a vehicle relatively far away from player. */
+	/* Forward to his current direction (camera direction). */
+	area.angleLimit = 0.707f; /* 45 degrees */
+	area.invertAngleLimitTest = true;
+	area.preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
+}
+
+static void
+SetSpawnAreaAside(SpawnArea& area)
+{
+	/* Spawn a vehicle close to player to his side. */
+	/* Kinda not within camera angle. */
+	area.angleLimit = 0.707f; /* 45 degrees */
+	area.invertAngleLimitTest = false;
+	area.preferredDistance = 40.0f;
+}
+
+static void
+AimSpawnAreaWithVehicle(SpawnArea& area, const CVector2D& vecPlayerVehicleSpeed, float fPlayerVehicleSpeed)
+{
+	area.frontX = vecPlayerVehicleSpeed.x / fPlayerVehicleSpeed;
+	area.frontY = vecPlayerVehicleSpeed.y / fPlayerVehicleSpeed;
+	area.testForCollision = false;
+}
+
+static void
+SetSpawnAreaForFastVehicle(SpawnArea& area)
+{
+	switch (CTimer::GetFrameCounter() & 3) {
+	case 0:
+	case 1:
+		SetNarrowSpawnAreaAhead(area);
+		break;
+	case 2:
+		SetSpawnAreaAhead(area);
+		break;
+	case 3:
+		SetSpawnAreaAside(area);
+		break;
+	}
+}
+
+static void
+SetSpawnAreaForSlowVehicle(SpawnArea& area)
+{
+	switch (CTimer::GetFrameCounter() & 3) {
+	case 0:
+		SetNarrowSpawnAreaAhead(area);
+		break;
+	case 1:
+		SetSpawnAreaAhead(area);
+		break;
+	case 2:
+	case 3:
+		SetSpawnAreaAside(area);
+		break;
+	}
+}
+
+static SpawnArea
+ChooseSpawnArea(CVehicle* pPlayerVehicle)
+{
+	SpawnArea area;
+	CVector2D vecPlayerVehicleSpeed;
+	float fPlayerVehicleSpeed;
+	if (pPlayerVehicle) {
+		vecPlayerVehicleSpeed = FindPlayerVehicle()->GetMoveSpeed();
+		fPlayerVehicleSpeed = vecPlayerVehicleSpeed.Magnitude();
+	}
+	if (TheCamera.GetForward().z < -0.9f){
+		/* Player uses topdown camera. */
+		/* Spawn essentially anywhere. */
+		area.frontX = area.frontY = 0.707f; /* 45 degrees */
+		area.angleLimit = -1.0f;
+		area.invertAngleLimitTest = true;
+		area.preferredDistance = 40.0f;
+		/* BUG: testForCollision not initialized in original game. */
+		area.testForCollision = false;
+	}else if (!pPlayerVehicle){
+		/* Player is not in vehicle. */
+		AimSpawnAreaWithCamera(area);
+	}else if (fPlayerVehicleSpeed > 0.4f){ /* 72 km/h */
+		/* Player is moving fast in vehicle */
+		/* Prefer spawning vehicles very far away from him. */
+		AimSpawnAreaWithVehicle(area, vecPlayerVehicleSpeed, fPlayerVehicleSpeed);
+		SetSpawnAreaForFastVehicle(area);
+	}else if (fPlayerVehicleSpeed > 0.1f){ /* 18 km/h */
+		/* Player is moving moderately fast in vehicle */
+		/* Spawn more vehicles to player's side. */
+		AimSpawnAreaWithVehicle(area, vecPlayerVehicleSpeed, fPlayerVehicleSpeed);
+		SetSpawnAreaForSlowVehicle(area);
+	}else{
+		/* Player is in vehicle but moving very slow. */
+		/* Then use camera direction instead of vehicle direction. */
+		AimSpawnAreaWithCamera(area);
+	}
+	return area;
+}
+
+static int16
+FindConnection(CPathNode* pCurNode, int32 nextNodeId)
+{
+	int16 idInNode = 0;
+	while (idInNode < pCurNode->numLinks &&
+		ThePaths.ConnectedNode(idInNode + pCurNode->firstLink) != nextNodeId)
+		idInNode++;
+	return ThePaths.m_carPathConnections[idInNode + pCurNode->firstLink];
+}
+
+static float
+FitCarBetweenNodes(CAutomobile* pVehicle, float distanceBetweenNodes, float positionBetweenNodes)
+{
+	CColBox* boundingBox = &CModelInfo::GetColModel(pVehicle->GetModelIndex())->boundingBox;
+	float carLength = 1.0f + (boundingBox->max.y - boundingBox->min.y) / 2;
+	/* If car is so long that it doesn't fit between two car nodes, place it directly in the middle. */
+	/* Otherwise put it at least in a way that full vehicle length fits between two nodes. */
+	if (distanceBetweenNodes / 2 < carLength)
+		positionBetweenNodes = 0.5f;
+	else
+		positionBetweenNodes = Min(1.0f - carLength / distanceBetweenNodes, Max(carLength / distanceBetweenNodes, positionBetweenNodes));
+	return positionBetweenNodes;
+}
+
+static void
+TurnCarTowardsNode(CAutomobile* pVehicle, const CVector2D& vecBetweenNodes, float distanceBetweenNodes)
+{
+	float forwardX, forwardY;
+	float distBetweenNodes = vecBetweenNodes.Magnitude();
+	if (distanceBetweenNodes == 0.0f){
+		forwardX = 1.0f;
+		forwardY = 0.0f;
+	}else{
+		forwardX = vecBetweenNodes.x / distBetweenNodes;
+		forwardY = vecBetweenNodes.y / distBetweenNodes;
+	}
+	/* I think the following might be some form of SetRotateZOnly. */
+	/* Setting up direction between two car nodes. */
+	pVehicle->GetForward() = CVector(forwardX, forwardY, 0.0f);
+	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
+	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+}
+
+static void
+ChooseLinkToComeFrom(CAutomobile* pVehicle, CPathNode* pCurNode, int32 curNodeId)
+{
+	int16 nextConnection = pVehicle->AutoPilot.m_nNextPathNodeInfo;
+	int16 newLink;
+	while (nextConnection == pVehicle->AutoPilot.m_nNextPathNodeInfo){
+		newLink = CGeneral::GetRandomNumber() % pCurNode->numLinks;
+		nextConnection = ThePaths.m_carPathConnections[newLink + pCurNode->firstLink];
+	}
+	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = nextConnection;
+	pVehicle->AutoPilot.m_nCurrentDirection = (ThePaths.ConnectedNode(newLink + pCurNode->firstLink) >= curNodeId) ? 1 : -1;
+}
+
+static bool
+IsNearOtherObjects(CAutomobile* pVehicle, bool testForCollision)
+{
+	int16 colliding;
+	float radiusToTest = pVehicle->GetModelInfo()->GetColModel()->boundingSphere.radius;
+	if (testForCollision){
+		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest + 20.0f, true, &colliding, 2, nil, false, true, false, false, false);
+		if (colliding)
+			return true;
+	}
+	CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest, true, &colliding, 2, nil, false, true, false, false, false);
+	return colliding != 0;
+}
+
+static void
+SetUpPoliceCar(CAutomobile* pVehicle, int carModel)
+{
+	pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() != 0){
+		pVehicle->AutoPilot.m_nCruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pVehicle);
+		pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed / 2;
+		pVehicle->AutoPilot.m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel();
+		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	}else{
+		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 16);
+		pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
+		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
+	}
+	if (carModel == MI_FBICAR){
+		pVehicle->m_currentColour1 = 0;
+		pVehicle->m_currentColour2 = 0;
+		/* FBI cars are gray in carcols, but we want them black if they going after player. */
+	}
 }
 
 void
@@ -82,133 +368,13 @@ CCarCtrl::GenerateOneRandomCar()
 			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
 			return;
 	}
-	float frontX, frontY;
-	float preferredDistance, angleLimit;
-	bool invertAngleLimitTest;
 	CVector spawnPosition;
 	int32 curNodeId, nextNodeId;
 	float positionBetweenNodes;
-	bool testForCollision;
 	CVehicle* pPlayerVehicle = FindPlayerVehicle();
-	CVector2D vecPlayerVehicleSpeed;
-	float fPlayerVehicleSpeed;
-	if (pPlayerVehicle) {
-		vecPlayerVehicleSpeed = FindPlayerVehicle()->GetMoveSpeed();
-		fPlayerVehicleSpeed = vecPlayerVehicleSpeed.Magnitude();
-	}
-	if (TheCamera.GetForward().z < -0.9f){
-		/* Player uses topdown camera. */
-		/* Spawn essentially anywhere. */
-		frontX = frontY = 0.707f; /* 45 degrees */
-		angleLimit = -1.0f;
-		invertAngleLimitTest = true;
-		preferredDistance = 40.0f;
-		/* BUG: testForCollision not initialized in original game. */
-		testForCollision = false;
-	}else if (!pPlayerVehicle){
-		/* Player is not in vehicle. */
-		testForCollision = true;
-		frontX = TheCamera.CamFrontXNorm;
-		frontY = TheCamera.CamFrontYNorm;
-		switch (CTimer::GetFrameCounter() & 1) {
-		case 0:
-			/* Spawn a vehicle relatively far away from player. */
-			/* Forward to his current direction (camera direction). */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
-			break;
-		case 1:
-			/* Spawn a vehicle close to player to his side. */
-			/* Kinda not within camera angle. */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = false;
-			preferredDistance = 40.0f;
-			break;
-		}
-	}else if (fPlayerVehicleSpeed > 0.4f){ /* 72 km/h */
-		/* Player is moving fast in vehicle */
-		/* Prefer spawning vehicles very far away from him. */
-		frontX = vecPlayerVehicleSpeed.x / fPlayerVehicleSpeed;
-		frontY = vecPlayerVehicleSpeed.y / fPlayerVehicleSpeed;
-		testForCollision = false;
-		switch (CTimer::GetFrameCounter() & 3) {
-		case 0:
-		case 1:
-			/* Spawn a vehicle in a very narrow gap in front of a player */
-			angleLimit = 0.85f; /* approx 30 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
-			break;
-		case 2:
-			/* Spawn a vehicle relatively far away from player. */
-			/* Forward to his current direction (camera direction). */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
-			break;
-		case 3:
-			/* Spawn a vehicle close to player to his side. */
-			/* Kinda not within camera angle. */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = false;
-			preferredDistance = 40.0f;
-			break;
-		}
-	}else if (fPlayerVehicleSpeed > 0.1f){ /* 18 km/h */
-		/* Player is moving moderately fast in vehicle */
-		/* Spawn more vehicles to player's side. */
-		frontX = vecPlayerVehicleSpeed.x / fPlayerVehicleSpeed;
-		frontY = vecPlayerVehicleSpeed.y / fPlayerVehicleSpeed;
-		testForCollision = false;
-		switch (CTimer::GetFrameCounter() & 3) {
-		case 0:
-			/* Spawn a vehicle in a very narrow gap in front of a player */
-			angleLimit = 0.85f; /* approx 30 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
-			break;
-		case 1:
-			/* Spawn a vehicle relatively far away from player. */
-			/* Forward to his current direction (camera direction). */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
-			break;
-		case 2:
-		case 3:
-			/* Spawn a vehicle close to player to his side. */
-			/* Kinda not within camera angle. */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = false;
-			preferredDistance = 40.0f;
-			break;
-		}
-	}else{
-		/* Player is in vehicle but moving very slow. */
-		/* Then use camera direction instead of vehicle direction. */
-		testForCollision = true;
-		frontX = TheCamera.CamFrontXNorm;
-		frontY = TheCamera.CamFrontYNorm;
-		switch (CTimer::GetFrameCounter() & 1) {
-		case 0:
-			/* Spawn a vehicle relatively far away from player. */
-			/* Forward to his current direction (camera direction). */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = true;
-			preferredDistance = 120.0f * TheCamera.GenerationDistMultiplier;
-			break;
-		case 1:
-			/* Spawn a vehicle close to player to his side. */
-			/* Kinda not within camera angle. */
-			angleLimit = 0.707f; /* 45 degrees */
-			invertAngleLimitTest = false;
-			preferredDistance = 40.0f;
-			break;
-		}
-	}
-	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, frontX, frontY,
-		preferredDistance, angleLimit, invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
+	SpawnArea area = ChooseSpawnArea(pPlayerVehicle);
+	if (!ThePaths.NewGenerateCarCreationCoors(vecTargetPos.x, vecTargetPos.y, area.frontX, area.frontY,
+		area.preferredDistance, area.angleLimit, area.invertAngleLimitTest, &spawnPosition, &curNodeId, &nextNodeId,
 		&positionBetweenNodes, carClass == COPS && pWanted->GetWantedLevel() >= 1))
 		return;
 	int16 colliding;
@@ -219,13 +385,9 @@ CCarCtrl::GenerateOneRandomCar()
 	if (!ThePaths.TestCoorsCloseness(vecTargetPos, false, spawnPosition))
 		/* Testing if spawn position can reach target position via valid path. */
 		return;
-	int16 idInNode = 0;
 	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNodeId];
 	CPathNode* pNextNode = &ThePaths.m_pathNodes[nextNodeId];
-	while (idInNode < pCurNode->numLinks &&
-		ThePaths.ConnectedNode(idInNode + pCurNode->firstLink) != nextNodeId)
-		idInNode++;
-	int16 connectionId = ThePaths.m_carPathConnections[idInNode + pCurNode->firstLink];
+	int16 connectionId = FindConnection(pCurNode, nextNodeId);
 	CCarPathLink* pPathLink = &ThePaths.m_carPathLinks[connectionId];
 	int16 lanesOnCurrentRoad = pPathLink->pathNodeIndex == nextNodeId ? pPathLink->numLeftLanes : pPathLink->numRightLanes;
 	CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(carModel);
@@ -255,40 +417,11 @@ CCarCtrl::GenerateOneRandomCar()
 	case GANG8:
 	case GANG9:
 	{
-		pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(9, 14);
-		if (carClass == EXEC)
-			pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 18);
-		else if (carClass == POOR || carClass == SPECIAL)
-			pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(7, 10);
-		CVehicleModelInfo* pVehicleInfo = pVehicle->GetModelInfo();
-		if (pVehicleInfo->GetColModel()->boundingBox.max.y - pVehicle->GetModelInfo()->GetColModel()->boundingBox.min.y > 10.0f || carClass == BIG) {
-			pVehicle->AutoPilot.m_nCruiseSpeed *= 3;
-			pVehicle->AutoPilot.m_nCruiseSpeed /= 4;
-		}
-		pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
-		pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
+		SetUpCruisingCar(pVehicle, carClass);
 		break;
 	}
 	case COPS:
-		pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
-		if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() != 0){
-			pVehicle->AutoPilot.m_nCruiseSpeed = CCarAI::FindPoliceCarSpeedForWantedLevel(pVehicle);
-			pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed / 2;
-			pVehicle->AutoPilot.m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel();
-			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-		}else{
-			pVehicle->AutoPilot.m_nCruiseSpeed = CGeneral::GetRandomNumberInRange(12, 16);
-			pVehicle->AutoPilot.m_fMaxTrafficSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
-			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-			pVehicle->AutoPilot.m_nCarMission = MISSION_CRUISE;
-		}
-		if (carModel == MI_FBICAR){
-			pVehicle->m_currentColour1 = 0;
-			pVehicle->m_currentColour2 = 0;
-			/* FBI cars are gray in carcols, but we want them black if they going after player. */
-		}
+		SetUpPoliceCar(pVehicle, carModel);
 	default:
 		break;
 	}
@@ -296,44 +429,17 @@ CCarCtrl::GenerateOneRandomCar()
 		pVehicle->m_bSirenOrAlarm = true;
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = connectionId;
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
-	CColBox* boundingBox = &CModelInfo::GetColModel(pVehicle->GetModelIndex())->boundingBox;
-	float carLength = 1.0f + (boundingBox->max.y - boundingBox->min.y) / 2;
 	float distanceBetweenNodes = (pCurNode->GetPosition() - pNextNode->GetPosition()).Magnitude2D();
-	/* If car is so long that it doesn't fit between two car nodes, place it directly in the middle. */
-	/* Otherwise put it at least in a way that full vehicle length fits between two nodes. */
-	if (distanceBetweenNodes / 2 < carLength)
-		positionBetweenNodes = 0.5f;
-	else
-		positionBetweenNodes = Min(1.0f - carLength / distanceBetweenNodes, Max(carLength / distanceBetweenNodes, positionBetweenNodes));
+	positionBetweenNodes = FitCarBetweenNodes(pVehicle, distanceBetweenNodes, positionBetweenNodes);
 	pVehicle->AutoPilot.m_nNextDirection = (curNodeId >= nextNodeId) ? 1 : -1;
 	if (pCurNode->numLinks == 1){
 		/* Do not create vehicle if there is nowhere to go. */
 		delete pVehicle;
 		return;
 	}
-	int16 nextConnection = pVehicle->AutoPilot.m_nNextPathNodeInfo;
-	int16 newLink;
-	while (nextConnection == pVehicle->AutoPilot.m_nNextPathNodeInfo){
-		newLink = CGeneral::GetRandomNumber() % pCurNode->numLinks;
-		nextConnection = ThePaths.m_carPathConnections[newLink + pCurNode->firstLink];
-	}
-	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = nextConnection;
-	pVehicle->AutoPilot.m_nCurrentDirection = (ThePaths.ConnectedNode(newLink + pCurNode->firstLink) >= curNodeId) ? 1 : -1;
+	ChooseLinkToComeFrom(pVehicle, pCurNode, curNodeId);
 	CVector2D vecBetweenNodes = pNextNode->GetPosition() - pCurNode->GetPosition();
-	float forwardX, forwardY;
-	float distBetweenNodes = vecBetweenNodes.Magnitude();
-	if (distanceBetweenNodes == 0.0f){
-		forwardX = 1.0f;
-		forwardY = 0.0f;
-	}else{
-		forwardX = vecBetweenNodes.x / distBetweenNodes;
-		forwardY = vecBetweenNodes.y / distBetweenNodes;
-	}
-	/* I think the following might be some form of SetRotateZOnly. */
-	/* Setting up direction between two car nodes. */
-	pVehicle->GetForward() = CVector(forwardX, forwardY, 0.0f);
-	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
-	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+	TurnCarTowardsNode(pVehicle, vecBetweenNodes, distanceBetweenNodes);
 
 	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirX();
 	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirY();
@@ -438,15 +544,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CVector finalPosition = positionIncludingCurve + vectorBetweenNodes * 2.0f / vectorBetweenNodes.Magnitude();
 	finalPosition.z = positionBetweenNodes * pNextNode->GetZ() +
 		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
-	float groundZ = INFINITE_Z;
-	CColPoint colPoint;
-	CEntity* pEntity;
-	if (CWorld::ProcessVerticalLine(finalPosition, 1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil))
-		groundZ = colPoint.point.z;
-	if (CWorld::ProcessVerticalLine(finalPosition, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil)){
-		if (ABS(colPoint.point.z - finalPosition.z) < ABS(groundZ - finalPosition.z))
-			groundZ = colPoint.point.z;
-	}
+	float groundZ = FindGroundZForCar(finalPosition);
 	if (groundZ == INFINITE_Z || ABS(groundZ - finalPosition.z) > 7.0f) {
 		/* Failed to find ground or too far from expected position. */
 		delete pVehicle;
@@ -484,31 +582,12 @@ CCarCtrl::GenerateOneRandomCar()
 		break;
 	}
 	CVisibilityPlugins::SetClumpAlpha(pVehicle->GetClump(), 0);
-	if (!pVehicle->GetIsOnScreen()){
-		if ((vecTargetPos - pVehicle->GetPosition()).Magnitude2D() > 50.0f) {
-			/* Too far away cars that are not visible aren't needed. */
-			delete pVehicle;
-			return;
-		}
-	}else if((vecTargetPos - pVehicle->GetPosition()).Magnitude2D() > TheCamera.GenerationDistMultiplier * 130.0f ||
-		(vecTargetPos - pVehicle->GetPosition()).Magnitude2D() < TheCamera.GenerationDistMultiplier * 110.0f){
-		delete pVehicle;
-		return;
-	}else if((TheCamera.GetPosition() - pVehicle->GetPosition()).Magnitude2D() < 90.0f * TheCamera.GenerationDistMultiplier){
+	if (IsNewCarBadlyPlaced(pVehicle, vecTargetPos)){
 		delete pVehicle;
 		return;
 	}
 	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
-	float radiusToTest = pVehicleModel->GetColModel()->boundingSphere.radius;
-	if (testForCollision){
-		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest + 20.0f, true, &colliding, 2, nil, false, true, false, false, false);
-		if (colliding){
-			delete pVehicle;
-			return;
-		}
-	}
-	CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest, true, &colliding, 2, nil, false, true, false, false, false);
-	if (colliding){
+	if (IsNearOtherObjects(pVehicle, area.testForCollision)){
 		delete pVehicle;
 		return;
 	}

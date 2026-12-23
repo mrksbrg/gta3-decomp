@@ -146,6 +146,26 @@ SetReflectionsOrStereo(cAudioManager *audio, bool8 stereo)
 	return stereo;
 }
 
+static void
+AdjustFootstepToMoveState(cAudioManager *audio, int32 moveState, uint8 &Vol)
+{
+	switch (moveState) {
+	case PEDMOVE_WALK:
+		Vol >>= 2;
+		audio->m_sQueueSample.m_nFrequency = 9 * audio->m_sQueueSample.m_nFrequency / 10;
+		break;
+	case PEDMOVE_RUN:
+		Vol >>= 1;
+		audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
+		break;
+	case PEDMOVE_SPRINT:
+		audio->m_sQueueSample.m_nFrequency = 12 * audio->m_sQueueSample.m_nFrequency / 10;
+		break;
+	default:
+		break;
+	}
+}
+
 void
 cAudioManager::ProcessPedOneShots(cPedParams &params)
 {
@@ -251,21 +271,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nCounter = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] - SOUND_STEP_START + 1;
 			m_sQueueSample.m_nFrequency = SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex);
 			m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 17);
-			switch (params.m_pPed->m_nMoveState) {
-			case PEDMOVE_WALK:
-				Vol >>= 2;
-				m_sQueueSample.m_nFrequency = 9 * m_sQueueSample.m_nFrequency / 10;
-				break;
-			case PEDMOVE_RUN:
-				Vol >>= 1;
-				m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
-				break;
-			case PEDMOVE_SPRINT:
-				m_sQueueSample.m_nFrequency = 12 * m_sQueueSample.m_nFrequency / 10;
-				break;
-			default:
-				break;
-			}
+			AdjustFootstepToMoveState(this, params.m_pPed->m_nMoveState, Vol);
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_STEP_MAX_DIST;
@@ -650,29 +656,31 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			if (stereo) {
-				if (m_sQueueSample.m_fDistance < 0.2f * m_sQueueSample.m_MaxDistance) {
-					m_sQueueSample.m_bIs2D = TRUE;
-					m_sQueueSample.m_nPan = 0;
-				} else
-					stereo = FALSE;
-			}
-			m_sQueueSample.m_bReverb = TRUE;
-			AddSampleToRequestedQueue();
-			if (stereo) {
-				m_sQueueSample.m_nPan = 127;
-				m_sQueueSample.m_nSampleIndex++;
-				if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] == SOUND_WEAPON_SHOT_FIRED &&
-				    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-					m_sQueueSample.m_nCounter++;
-				else {
-					m_sQueueSample.m_nCounter = iSound++;
-					if (iSound > 60)
-						iSound = 21;
-				}
-				AddSampleToRequestedQueue();
-			}
+		if (!(m_sQueueSample.m_nVolume > 0))
+			continue;
+
+		if (stereo) {
+			if (m_sQueueSample.m_fDistance < 0.2f * m_sQueueSample.m_MaxDistance) {
+				m_sQueueSample.m_bIs2D = TRUE;
+				m_sQueueSample.m_nPan = 0;
+			} else
+				stereo = FALSE;
 		}
+		m_sQueueSample.m_bReverb = TRUE;
+		AddSampleToRequestedQueue();
+		if (!stereo)
+			continue;
+
+		m_sQueueSample.m_nPan = 127;
+		m_sQueueSample.m_nSampleIndex++;
+		if (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i] == SOUND_WEAPON_SHOT_FIRED &&
+		    weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+			m_sQueueSample.m_nCounter++;
+		else {
+			m_sQueueSample.m_nCounter = iSound++;
+			if (iSound > 60)
+				iSound = 21;
+		}
+		AddSampleToRequestedQueue();
 	}
 }

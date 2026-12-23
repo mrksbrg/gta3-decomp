@@ -83,57 +83,37 @@ CCarCtrl::SlowCarOnRailsDownForTrafficAndLights(CVehicle* pVehicle)
 	}
 }
 
+static float
+FindRoadHeightForCar(CVehicle* pVehicle, const CVector2D& position, CStoredCollPoly& poly, float lastHeight)
+{
+	CColPoint point;
+	CEntity* pRoadObject;
+	if (CCollision::IsStoredPolyStillValidVerticalLine(CVector(position.x, position.y, pVehicle->GetPosition().z - 3.0f),
+	  pVehicle->GetPosition().z - 3.0f, point, &poly))
+		return point.point.z;
+	if (CWorld::ProcessVerticalLine(CVector(position.x, position.y, pVehicle->GetPosition().z + 1.5f),
+	  pVehicle->GetPosition().z - 2.0f, point,
+	  pRoadObject, true, false, false, false, false, false, &poly) ||
+	  CWorld::ProcessVerticalLine(CVector(position.x, position.y, pVehicle->GetPosition().z + 3.0f),
+	  pVehicle->GetPosition().z - 3.0f, point,
+	  pRoadObject, true, false, false, false, false, false, &poly)){
+		pVehicle->m_pCurGroundEntity = pRoadObject;
+		if (CCarCtrl::ThisRoadObjectCouldMove(pRoadObject->GetModelIndex()))
+			poly.valid = false;
+		return point.point.z;
+	}
+	return lastHeight;
+}
+
 void CCarCtrl::DragCarToPoint(CVehicle* pVehicle, CVector* pPoint)
 {
 	CVector2D posBehind = (CVector2D)pVehicle->GetPosition() - 3 * pVehicle->GetForward() / 2;
 	CVector2D posTarget = *pPoint;
 	CVector2D direction = posBehind - posTarget;
 	CVector2D midPos = posTarget + direction * 3 / direction.Magnitude();
-	float actualAheadZ;
-	float actualBehindZ;
-	CColPoint point;
-	CEntity* pRoadObject;
-	if (CCollision::IsStoredPolyStillValidVerticalLine(CVector(posTarget.x, posTarget.y, pVehicle->GetPosition().z - 3.0f),
-	  pVehicle->GetPosition().z - 3.0f, point, &pVehicle->m_aCollPolys[0])){
-		actualAheadZ = point.point.z;
-	}else if (CWorld::ProcessVerticalLine(CVector(posTarget.x, posTarget.y, pVehicle->GetPosition().z + 1.5f),
-	  pVehicle->GetPosition().z - 2.0f, point,
-	  pRoadObject, true, false, false, false, false, false, &pVehicle->m_aCollPolys[0])){
-		actualAheadZ = point.point.z;
-		pVehicle->m_pCurGroundEntity = pRoadObject;
-		if (ThisRoadObjectCouldMove(pRoadObject->GetModelIndex()))
-			pVehicle->m_aCollPolys[0].valid = false;
-	}else if (CWorld::ProcessVerticalLine(CVector(posTarget.x, posTarget.y, pVehicle->GetPosition().z + 3.0f),
-	  pVehicle->GetPosition().z - 3.0f, point,
-	  pRoadObject, true, false, false, false, false, false, &pVehicle->m_aCollPolys[0])) {
-		actualAheadZ = point.point.z;
-		pVehicle->m_pCurGroundEntity = pRoadObject;
-		if (ThisRoadObjectCouldMove(pRoadObject->GetModelIndex()))
-			pVehicle->m_aCollPolys[0].valid = false;
-	}else{
-		actualAheadZ = pVehicle->m_fMapObjectHeightAhead;
-	}
+	float actualAheadZ = FindRoadHeightForCar(pVehicle, posTarget, pVehicle->m_aCollPolys[0], pVehicle->m_fMapObjectHeightAhead);
 	pVehicle->m_fMapObjectHeightAhead = actualAheadZ;
-	if (CCollision::IsStoredPolyStillValidVerticalLine(CVector(midPos.x, midPos.y, pVehicle->GetPosition().z - 3.0f),
-	  pVehicle->GetPosition().z - 3.0f, point, &pVehicle->m_aCollPolys[1])){
-		actualBehindZ = point.point.z;
-	}else if (CWorld::ProcessVerticalLine(CVector(midPos.x, midPos.y, pVehicle->GetPosition().z + 1.5f),
-	  pVehicle->GetPosition().z - 2.0f, point,
-	  pRoadObject, true, false, false, false, false, false, &pVehicle->m_aCollPolys[1])){
-		actualBehindZ = point.point.z;
-		pVehicle->m_pCurGroundEntity = pRoadObject;
-		if (ThisRoadObjectCouldMove(pRoadObject->GetModelIndex()))
-			pVehicle->m_aCollPolys[1].valid = false;
-	}else if (CWorld::ProcessVerticalLine(CVector(midPos.x, midPos.y, pVehicle->GetPosition().z + 3.0f),
-	  pVehicle->GetPosition().z - 3.0f, point,
-	  pRoadObject, true, false, false, false, false, false, &pVehicle->m_aCollPolys[1])){
-		actualBehindZ = point.point.z;
-		pVehicle->m_pCurGroundEntity = pRoadObject;
-		if (ThisRoadObjectCouldMove(pRoadObject->GetModelIndex()))
-			pVehicle->m_aCollPolys[1].valid = false;
-	}else{
-		actualBehindZ = pVehicle->m_fMapObjectHeightBehind;
-	}
+	float actualBehindZ = FindRoadHeightForCar(pVehicle, midPos, pVehicle->m_aCollPolys[1], pVehicle->m_fMapObjectHeightBehind);
 	pVehicle->m_fMapObjectHeightBehind = actualBehindZ;
 	float angleZ = Atan2((actualAheadZ - actualBehindZ) / 3, 1.0f);
 	float cosZ = Cos(angleZ);

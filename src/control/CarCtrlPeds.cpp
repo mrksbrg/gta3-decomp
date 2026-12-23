@@ -127,23 +127,39 @@ BrakeForPedAhead(CVehicle* pVehicle, float distanceUntilHit, float* pSpeed, floa
 	}
 }
 
+static bool
+IsOutsideArea(const CVector& position, float x_inf, float y_inf, float x_sup, float y_sup)
+{
+	return position.x < x_inf || position.x > x_sup ||
+		position.y < y_inf || position.y > y_sup;
+}
+
+static bool
+IsScannedOrWithoutCollision(CPed* pPed)
+{
+	return pPed->m_scanCode == CWorld::GetCurrentScanCode() || !pPed->bUsesCollision;
+}
+
+static float
+FindSideLength(CVehicle* pVehicle)
+{
+	float sideLength = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.x;
+	if (pVehicle->m_vehType == VEHICLE_TYPE_BIKE)
+		sideLength *= 1.6f;
+	return sideLength;
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
 	float frontSafe = frontOffset + SAFE_DISTANCE_TO_PED;
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CPed* pPed = (CPed*)pNode->item;
-		if (pPed->m_scanCode == CWorld::GetCurrentScanCode())
-			continue;
-		if (!pPed->bUsesCollision)
+		if (IsScannedOrWithoutCollision(pPed))
 			continue;
 		pPed->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector vecPedPos = pPed->GetPosition();
-		if (vecPedPos.x < x_inf || vecPedPos.x > x_sup)
-			continue;
-		if (vecPedPos.y < y_inf || vecPedPos.y > y_sup)
-			continue;
-		if (ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
+		if (IsOutsideArea(vecPedPos, x_inf, y_inf, x_sup, y_sup) || ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
 			continue;
 		CVector vecToPed = vecPedPos - pVehicle->GetPosition();
 		float dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
@@ -156,9 +172,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 			/* If car isn't projected to hit a ped in 4 seconds, don't care */
 			continue;
 		float sidewaysDistance = ABS(DotProduct(pVehicle->GetRight(), vecToPed));
-		float sideLength = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.x;
-		if (pVehicle->m_vehType == VEHICLE_TYPE_BIKE)
-			sideLength *= 1.6f;
+		float sideLength = FindSideLength(pVehicle);
 		if (sideLength + 0.5f < sidewaysDistance)
 			/* If car is far enough taking side into account, don't care */
 			continue;
