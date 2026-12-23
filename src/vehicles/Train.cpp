@@ -424,10 +424,25 @@ CTrain::OpenTrainDoor(float ratio)
 
 
 
+static void
+StoreStationCoors()
+{
+	int i, j;
+
+	for(i = 0; i < 3; i++){
+		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
+		CTrain::aStationCoors[i] = pTrackNodes[j].p;
+	}
+	for(i = 0; i < 4; i++){
+		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
+		CTrain::aStationCoors_S[i] = pTrackNodes_S[j].p;
+	}
+}
+
 void
 CTrain::InitTrains(void)
 {
-	int i, j;
+	int i;
 	CTrain *train;
 
 	// El train
@@ -485,14 +500,7 @@ CTrain::InitTrains(void)
 	}
 
 	// This code is actually useless, it seems it was used for announcements once
-	for(i = 0; i < 3; i++){
-		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
-		aStationCoors[i] = pTrackNodes[j].p;
-	}
-	for(i = 0; i < 4; i++){
-		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
-		aStationCoors_S[i] = pTrackNodes_S[j].p;
-	}
+	StoreStationCoors();
 }
 
 void
