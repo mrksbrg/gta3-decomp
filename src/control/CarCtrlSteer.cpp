@@ -314,6 +314,21 @@ FindSpeedMultiplierForNextNode(CVehicle* pVehicle, float scalarDistanceToNextNod
 	return speedNodesMultiplier;
 }
 
+static bool
+GoStraightAtEndOfPath(CVehicle* pVehicle)
+{
+	switch (pVehicle->AutoPilot.m_nCarMission){
+	case MISSION_GOTOCOORDS:
+		pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
+		return true;
+	case MISSION_GOTOCOORDS_ACCURATE:
+		pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
+		return true;
+	default:
+		return false;
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	CVector2D forward = pVehicle->GetForward();
@@ -336,16 +351,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	float dp = DotProduct2D(distanceBetweenNodes, distanceToNextNode);
 	if (ShouldPickNextNode(pVehicle, scalarDistanceToNextNode, dp, distanceBetweenNodes)){
 		if (PickNextNodeAccordingStrategy(pVehicle)) {
-			switch (pVehicle->AutoPilot.m_nCarMission){
-			case MISSION_GOTOCOORDS:
-				pVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
+			if (GoStraightAtEndOfPath(pVehicle)){
 				ReleaseControls(pSwerve, pAccel, pBrake, pHandbrake);
 				return;
-			case MISSION_GOTOCOORDS_ACCURATE:
-				pVehicle->AutoPilot.m_nCarMission = MISSION_GOTO_COORDS_STRAIGHT_ACCURATE;
-				ReleaseControls(pSwerve, pAccel, pBrake, pHandbrake);
-				return;
-			default: break;
 			}
 		}
 		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
