@@ -412,6 +412,12 @@ TrimEntryName(const CDirectory::DirectoryInfo &direntry, char *dot)
 		CStreaming::ms_streamingBufferSize = direntry.size;
 }
 
+static bool
+IsTxdExtension(char *dot)
+{
+	return !CGeneral::faststrcmp(dot+1, "TXD") || !CGeneral::faststrcmp(dot+1, "txd");
+}
+
 void
 CStreaming::LoadCdDirectory(const char *dirname, int n)
 {
@@ -453,7 +459,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 #endif
 				lastID = -1;
 			}
-		}else if(!CGeneral::faststrcmp(dot+1, "TXD") || !CGeneral::faststrcmp(dot+1, "txd")){
+		}else if(IsTxdExtension(dot)){
 			txdId = CTxdStore::FindTxdSlot(direntry.name);
 			if(txdId == -1)
 				txdId = CTxdStore::AddTxdSlot(direntry.name);
