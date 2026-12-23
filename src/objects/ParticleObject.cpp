@@ -558,6 +558,32 @@ EmitFireTrail(CParticleObject *pobj)
 	}
 }
 
+static void
+EmitSplashesAround(CParticleObject *pobj)
+{
+	CVector pos = pobj->GetPosition();
+	float size  = pobj->m_fSize;
+	
+	for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+	{
+		CVector splashpos = pos;
+		
+		splashpos.x += CGeneral::GetRandomNumberInRange(-size, size);
+		splashpos.y += CGeneral::GetRandomNumberInRange(-size, size);
+
+		if ( CGeneral::GetRandomNumber() & 1 )
+		{
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASH,   splashpos, CVector(0.0f, 0.0f, 0.0f),
+				NULL, 0.1f,  pobj->m_Color);
+		}
+		else
+		{
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashpos, CVector(0.0f, 0.0f, 0.0f),
+				NULL, 0.12f, pobj->m_Color);
+		}
+	}
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -987,28 +1013,7 @@ void CParticleObject::UpdateClose(void)
 				
 				case POBJECT_SPLASHES_AROUND:
 				{
-					CVector pos = this->GetPosition();
-					float size  = this->m_fSize;
-					
-					for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-					{
-						CVector splashpos = pos;
-						
-						splashpos.x += CGeneral::GetRandomNumberInRange(-size, size);
-						splashpos.y += CGeneral::GetRandomNumberInRange(-size, size);
-
-						if ( CGeneral::GetRandomNumber() & 1 )
-						{
-							CParticle::AddParticle(PARTICLE_RAIN_SPLASH,   splashpos, CVector(0.0f, 0.0f, 0.0f),
-								NULL, 0.1f,  this->m_Color);
-						}
-						else
-						{
-							CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashpos, CVector(0.0f, 0.0f, 0.0f),
-								NULL, 0.12f, this->m_Color);
-						}
-					}
-			
+					EmitSplashesAround(this);
 					break;
 				}
 				
