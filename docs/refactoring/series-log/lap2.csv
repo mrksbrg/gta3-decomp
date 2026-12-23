@@ -24,4 +24,4 @@ lap2-022,src/renderer/Fluff.cpp,function CScrollBar::Update,2026-12-23 17:30,708
 lap2-023,src/renderer/Fluff.cpp,function CMovingThings::Update,2026-12-23 17:31,0e4f110be5,5.41,1,2026-12-23 17:31,fd62974e0a,5.41,undone
 lap2-024,src/renderer/Fluff.cpp,function CMovingThings::Render,2026-12-23 17:31,9ae45a509b,5.41,2,2026-12-23 17:31,641df806ad,5.33,undone
 lap2-025,src/extras/debugmenu.cpp,function processInput,2026-12-23 17:32,3454e4caa3,4.93,2,2026-12-23 17:33,c4352e9909,5.15,kept
-lap2-026,src/renderer/Glass.cpp,function CGlass::GeneratePanesForWindow,2026-12-23 17:33,149dc4144f,6.08,,,,,open
+lap2-026,src/renderer/Glass.cpp,function CGlass::GeneratePanesForWindow,2026-12-23 17:33,149dc4144f,6.08,0,2026-12-23 17:33,daa34d8d22,6.08,undone
