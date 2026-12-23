@@ -1179,3 +1179,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CCollision::LoadCollisionWhenINeedIt,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,LoadCollisionOfLevel,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CCollision::Update,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,

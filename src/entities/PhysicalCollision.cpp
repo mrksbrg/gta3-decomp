@@ -116,6 +116,12 @@ SetLamppostDistSq(CPhysical *physical, float &distSq)
 	distSq = Max(speedUp.MagnitudeSqr(), speedDown.MagnitudeSqr()) * sq(CTimer::GetTimeStep());
 }
 
+static bool
+IsLightThing(int responsecase)
+{
+	return responsecase == COLLRESPONSE_SMALLBOX || responsecase == COLLRESPONSE_FENCEPART;
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -170,7 +176,7 @@ CPhysical::ProcessCollision(void)
 				n = NUMSTEPS(0.09f);
 				step = savedTimeStep / n;
 			}
-		}else if(responsecase == COLLRESPONSE_SMALLBOX || responsecase == COLLRESPONSE_FENCEPART){
+		}else if(IsLightThing(responsecase)){
 			if(distSq >= sq(0.15f)){
 				n = NUMSTEPS(0.15f);
 				step = savedTimeStep / n;
