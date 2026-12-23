@@ -314,6 +314,19 @@ BlendWalkAndRun(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBl
 	}
 }
 
+static AnimationId
+GetRunStopAnim(CAnimBlendAssociation *curSprintAssoc)
+{
+	AnimationId runStopAnim;
+
+	if (curSprintAssoc->currentTime / curSprintAssoc->hierarchy->totalLength < 0.5) // double
+		runStopAnim = ANIM_STD_RUNSTOP1;
+	else
+		runStopAnim = ANIM_STD_RUNSTOP2;
+
+	return runStopAnim;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -444,10 +457,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				} else if (curSprintAssoc->blendDelta >= 0.0f || curSprintAssoc->blendAmount >= 0.8f) {
 					if (m_fMoveSpeed < 0.4f) {
 						AnimationId runStopAnim;
-						if (curSprintAssoc->currentTime / curSprintAssoc->hierarchy->totalLength < 0.5) // double
-							runStopAnim = ANIM_STD_RUNSTOP1;
-						else
-							runStopAnim = ANIM_STD_RUNSTOP2;
+						runStopAnim = GetRunStopAnim(curSprintAssoc);
 						CAnimBlendAssociation* newRunStopAssoc = CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, runStopAnim);
 						newRunStopAssoc->blendAmount = 1.0f;
 						newRunStopAssoc->SetDeleteCallback(RestoreHeadingRateCB, this);
