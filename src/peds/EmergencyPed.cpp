@@ -183,6 +183,12 @@ IsEnteringVehicle(CPed *ped, CVehicle *vehicle)
 		&& ped->m_pMyVehicle == vehicle;
 }
 
+static bool
+IsDriverSeatTaken(CPed *medic)
+{
+	return medic->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || medic->m_pMyVehicle->pDriver || medic->m_pMyVehicle->m_nGettingInFlags;
+}
+
 void
 CEmergencyPed::MedicAI(void)
 {
@@ -257,7 +263,7 @@ CEmergencyPed::MedicAI(void)
 				} else {
 					if (m_pMyVehicle) {
 						if (!bInVehicle) {
-							if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_pMyVehicle->pDriver || m_pMyVehicle->m_nGettingInFlags) {
+							if (IsDriverSeatTaken(this)) {
 
 								CPed* driver = m_pMyVehicle->pDriver;
 								if (driver && driver->m_nPedType != PEDTYPE_EMERGENCY && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
