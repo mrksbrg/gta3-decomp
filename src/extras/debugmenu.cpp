@@ -868,6 +868,17 @@ RepeatLastKey(void)
 	}
 }
 
+static void
+FindMouseOverMenu(void)
+{
+	Menu *menu;
+	for(menu = deepestMenu; menu; menu = menu->parent)
+		if(isMouseInRect(menu->r)){
+			mouseOverMenu = menu;
+			break;
+		}
+}
+
 void
 processInput(void)
 {
@@ -913,12 +924,7 @@ processInput(void)
 	// Walk through all visible menus and figure out which one the mouse is over
 	mouseOverMenu = nil;
 	mouseOverEntry = nil;
-	Menu *menu;
-	for(menu = deepestMenu; menu; menu = menu->parent)
-		if(isMouseInRect(menu->r)){
-			mouseOverMenu = menu;
-			break;
-		}
+	FindMouseOverMenu();
 	if(mouseOverMenu){
 		// Walk all visibile entries and figure out which one the mouse is over
 		MenuEntry *e;
