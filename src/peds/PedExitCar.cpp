@@ -522,6 +522,23 @@ PlayExitAnim(CPed *ped, CVehicle *veh, bool isLow)
 	}
 }
 
+static uint32
+ChooseDoorForExtraSeat(CPed *ped, CVehicle *veh, uint32 optedDoorNode)
+{
+	for (int i = 3; i < veh->m_nNumMaxPassengers; ++i) {
+		if (veh->pPassengers[i] == ped) {
+			if (i & 1)
+				optedDoorNode = CAR_DOOR_RR;
+			else
+				optedDoorNode = CAR_DOOR_LR;
+
+			break;
+		}
+	}
+
+	return optedDoorNode;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -551,16 +568,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 			} else if (veh->pPassengers[2] == this) {
 				optedDoorNode = CAR_DOOR_RR;
 			} else {
-				for (int i = 3; i < veh->m_nNumMaxPassengers; ++i) {
-					if (veh->pPassengers[i] == this) {
-						if (i & 1)
-							optedDoorNode = CAR_DOOR_RR;
-						else
-							optedDoorNode = CAR_DOOR_LR;
-
-						break;
-					}
-				}
+				optedDoorNode = ChooseDoorForExtraSeat(this, veh, optedDoorNode);
 			}
 		}
 	}
