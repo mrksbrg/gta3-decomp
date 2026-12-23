@@ -523,6 +523,12 @@ ReactToBeingDraggedOut(CPed *ped, CPed *driver)
 	}
 }
 
+static bool
+HasNoRoomToGetOut(CPed *ped)
+{
+	return ped->m_pMyVehicle && !ped->m_pMyVehicle->IsRoomForPedToLeaveCar(ped->m_vehDoor, &vecPedDraggedOutCarAnimOffset);
+}
+
 void
 CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -545,7 +551,7 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 	ped->SetPosition(posAfterBeingDragged);
 
-	if (ped->m_pMyVehicle && !ped->m_pMyVehicle->IsRoomForPedToLeaveCar(ped->m_vehDoor, &vecPedDraggedOutCarAnimOffset)) {
+	if (HasNoRoomToGetOut(ped)) {
 		ped->PositionPedOutOfCollision();
 	}
 
