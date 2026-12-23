@@ -808,6 +808,12 @@ IsObjectiveOver(CPed *ped)
 		|| ped->m_objectiveTimer > 0 && CTimer::GetTimeInMilliseconds() > ped->m_objectiveTimer;
 }
 
+static bool
+CanProcessObjective(CPed *ped)
+{
+	return ped->m_objective != OBJECTIVE_NONE && (ped->IsPedInControl() || ped->m_nPedState == PED_DRIVING);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -821,7 +827,7 @@ CPed::ProcessObjective(void)
 	CVector targetCarOrHisPos;
 	CVector distWithTarget;
 
-	if (m_objective != OBJECTIVE_NONE && (IsPedInControl() || m_nPedState == PED_DRIVING)) {
+	if (CanProcessObjective(this)) {
 		if (bInVehicle) {
 			if (!m_pMyVehicle) {
 				bInVehicle = false;
