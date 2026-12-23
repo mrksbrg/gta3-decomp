@@ -122,15 +122,7 @@ CPager::AddMessage(wchar *str, uint16 speed, uint16 priority, uint16 a5)
 		m_messages[i].m_nNumber[5] = -1;
 
 		if (i == 0)
-			CMessages::AddToPreviousBriefArray(
-				m_messages[0].m_pText,
-				m_messages[0].m_nNumber[0],
-				m_messages[0].m_nNumber[1],
-				m_messages[0].m_nNumber[2],
-				m_messages[0].m_nNumber[3],
-				m_messages[0].m_nNumber[4],
-				m_messages[0].m_nNumber[5],
-				nil);
+			AddToBriefs(m_messages[0]);
 			return;
 	}
 }
