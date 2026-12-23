@@ -648,6 +648,12 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             for b in together:
                 passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
                     lanes[o]["tip"][:10] for o in together if o != b) or "the shared branch only"))
+            if len(together) > 1:
+                master = (guard.git("rev-parse", "--verify", "--quiet", MAIN) or "?").strip()
+                all_of_them = " and ".join("%s at %s" % (re.sub("^origin/", "", b), lanes[b]["tip"][:10]) for b in together)
+                for b in together:
+                    announce(lanes[b]["lane"], "PASSED: %s, merged together with master %s, %d of %d" % (
+                        all_of_them, master[:10], len(everything), len(everything)))
         else:
             alone = together + alone
             single = (v, failing) if len(together) == 1 else None  # it was alone already
