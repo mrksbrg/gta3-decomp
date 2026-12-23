@@ -39,14 +39,20 @@ RemoveVehicleOccupants(CVehicle *pVehicle)
 	}
 }
 
+static bool
+ShouldRemoveVehicle(CVehicle *pVehicle, const CVector &pos, float radius)
+{
+	return pVehicle && CVector2D(pVehicle->GetPosition() - pos).MagnitudeSqr() < SQR(radius) &&
+		!pVehicle->bIsLocked && pVehicle->CanBeDeleted();
+}
+
 static void
 RemoveVehiclesObjectsAndFires(const CVector &pos, float radius)
 {
 	CVehiclePool *VehiclePool = CPools::GetVehiclePool();
 	for(int32 i = 0; i < VehiclePool->GetSize(); i++) {
 		CVehicle *pVehicle = VehiclePool->GetSlot(i);
-		if(pVehicle && CVector2D(pVehicle->GetPosition() - pos).MagnitudeSqr() < SQR(radius) &&
-		   !pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
+		if(ShouldRemoveVehicle(pVehicle, pos, radius)) {
 			RemoveVehicleOccupants(pVehicle);
 			CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
 			CWorld::Remove(pVehicle);
