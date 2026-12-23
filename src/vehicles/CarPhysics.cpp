@@ -85,6 +85,29 @@ SetGroundPhysical(CAutomobile *car, CEntity *ent, int i)
 	}
 }
 
+static int
+ProcessWheelCollisions(CAutomobile *car, CEntity *ent, float *prevRatios)
+{
+	int i;
+	int numWheelCollisions = 0;
+
+	for(i = 0; i < 4; i++){
+		if(!(IsWheelTouching(car, i, prevRatios)))
+			continue;
+
+		numWheelCollisions++;
+
+		// wheel is touching a physical
+		SetGroundPhysical(car, ent, i);
+
+		car->m_nSurfaceTouched = car->m_aWheelColPoints[i].surfaceB;
+		if(ent->IsBuilding())
+			car->m_pCurGroundEntity = ent;
+	}
+
+	return numWheelCollisions;
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -117,19 +140,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 		for(i = 0; i < 4; i++)
 			m_aSuspensionSpringRatio[i] = prevRatios[i];
 	}else{
-		for(i = 0; i < 4; i++){
-			if(!(IsWheelTouching(this, i, prevRatios)))
-				continue;
-
-			numWheelCollisions++;
-
-			// wheel is touching a physical
-			SetGroundPhysical(this, ent, i);
-
-			m_nSurfaceTouched = m_aWheelColPoints[i].surfaceB;
-			if(ent->IsBuilding())
-				m_pCurGroundEntity = ent;
-		}
+		numWheelCollisions = ProcessWheelCollisions(this, ent, prevRatios);
 	}
 
 	if(numCollisions > 0 || numWheelCollisions > 0){
