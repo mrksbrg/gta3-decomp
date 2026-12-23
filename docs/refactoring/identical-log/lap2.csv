@@ -198,3 +198,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,FireOneInstantHitRound,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: FireOneInstantHitRound differs; FireOneInstantHitRound is gone; SplatterBlood is new
 2026-12-23,,E,FireOneInstantHitRound,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: FireOneInstantHitRound differs
 2026-12-23,,E,FireOneInstantHitRound,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CWeapon::FireProjectile,src/weapons/Weapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/Weapon.cpp: CWeapon::FireProjectile differs
+2026-12-23,,E,CWeapon::MakePedsJumpAtShot,src/weapons/Weapon.cpp,identical,19.44.35230,d06a7ceb3560,
