@@ -366,6 +366,15 @@ ChooseGetInAnimOnRightSide(AnimationId &animToPlay, bool isVan, bool isBus, bool
 	}
 }
 
+static void
+MakeDriverLookAtPed(CPed *ped, CVehicle *veh)
+{
+	if (veh->pDriver && ped) {
+		veh->pDriver->SetLookFlag(ped, true);
+		veh->pDriver->SetLookTimer(1000);
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -454,10 +463,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 		DragOutOrSitDown(ped, veh, isLow, vehUpsideDown);
 	}
 
-	if (veh->pDriver && ped) {
-		veh->pDriver->SetLookFlag(ped, true);
-		veh->pDriver->SetLookTimer(1000);
-	}
+	MakeDriverLookAtPed(ped, veh);
 	return;
 }
 
