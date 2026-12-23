@@ -247,3 +247,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,cMusicManager::ServiceFrontEndMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cMusicManager::ServiceAmbience,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,cMusicManager::ChangeMusicMode,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: None is new; None is gone; BlowUpHeli is new; CHeli::UpdateHelis differs
