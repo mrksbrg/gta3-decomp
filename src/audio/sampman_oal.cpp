@@ -1890,6 +1890,17 @@ OpenPreviousSong(tMP3Entry *e, uint8 nFile, uint8 nStream, char *filename)
 	}
 }
 
+static void
+StartStreamAt(uint8 nStream, uint32 position)
+{
+	if (position != 0)
+		aStream[nStream]->SetPosMS(position);
+
+	aStream[nStream]->Start();
+
+	_bIsMp3Active = TRUE;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -1942,12 +1953,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					OpenPreviousSong(e, nFile, nStream, filename);
 					
 					if (aStream[nStream]->Setup()) {
-						if (position != 0)
-							aStream[nStream]->SetPosMS(position);
-
-						aStream[nStream]->Start();
-
-						_bIsMp3Active = TRUE;
+						StartStreamAt(nStream, position);
 						return TRUE;
 					} else {
 						aStream[nStream]->Close();
