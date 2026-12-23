@@ -15,3 +15,4 @@ src/audio/AudioLogicPedTalkGang.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
 src/audio/AudioLogicPedTalkSpecial.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
 src/audio/AudioLogicPedTalkWorker.cpp,src/audio/AudioLogicPedTalk.cpp,10c2285371
 src/audio/AudioLogicWorld.cpp,src/audio/AudioLogic.cpp,fad23e951c
+src/control/Script2Commands400.cpp,src/control/Script2.cpp,84b5d586db
