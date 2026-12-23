@@ -511,6 +511,18 @@ WarnNearbyGangPeds(CPed *ped, CPed *attackerPed)
 	}
 }
 
+static void
+ChaseWithCar(CVehicle *nearVeh)
+{
+	if (nearVeh->IsVehicleNormal() && nearVeh->IsCar()) {
+		nearVeh->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * nearVeh->pHandling->Transmission.fMaxCruiseVelocity * 0.8f;
+		nearVeh->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
+		nearVeh->SetStatus(STATUS_PHYSICS);
+		nearVeh->AutoPilot.m_nTempAction = TEMPACT_NONE;
+		nearVeh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	}
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -553,13 +565,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 
 				if (nearVehDriver && nearVehDriver != this && nearVehDriver->m_nPedType == m_nPedType) {
 
-					if (nearVeh->IsVehicleNormal() && nearVeh->IsCar()) {
-						nearVeh->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * nearVeh->pHandling->Transmission.fMaxCruiseVelocity * 0.8f;
-						nearVeh->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
-						nearVeh->SetStatus(STATUS_PHYSICS);
-						nearVeh->AutoPilot.m_nTempAction = TEMPACT_NONE;
-						nearVeh->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-					}
+					ChaseWithCar(nearVeh);
 				}
 			}
 		}
