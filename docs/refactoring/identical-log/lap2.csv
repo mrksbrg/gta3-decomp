@@ -119,3 +119,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CTrain::ProcessControl,src/vehicles/Train.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Train.cpp: CTrain::ProcessControl differs
 2026-12-23,,P,CTrain::AddPassenger,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CTrain::UpdateTrains,src/vehicles/Train.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CGeneral::GetRandomNumberInRange is gone; CBoat::ProcessControl differs; CBoat::ProcessControl is gone; __real@3da147ae is new and 5 more
+2026-12-23,,P,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CPhysical::ApplyTurnForce is new; CBoat::ProcessControl differs
+2026-12-23,,P,CExplosion::AddExplosion,src/weapons/Explosion.cpp,identical,19.44.35230,d06a7ceb3560,
