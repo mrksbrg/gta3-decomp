@@ -186,6 +186,20 @@ FindDeltaAlphaForCarSlope(CCam *cam, float TargetOrientation)
 	return DeltaAlpha;
 }
 
+static float
+FindDeltaAlphaToClear(CCam *cam, float z, const CVector &TargetCoors, float Length)
+{
+	float dz = z + 1.5f - TargetCoors.z;
+	float a;
+	if(Length == 0.0f || dz == 0.0f)
+		a = cam->Alpha;
+	else
+		a = CGeneral::GetATanOfXY(Length, dz);
+	while(a > PI) a -= 2*PI;
+	while(a < -PI) a += 2*PI;
+	return a - cam->Alpha;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -299,15 +313,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 				PreviousNearCheckNearClipSmall = true;
 				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 
-				float dz = CamGround2 + 1.5f - TargetCoors.z;
-				float a;
-				if(Length == 0.0f || dz == 0.0f)
-					a = Alpha;
-				else
-					a = CGeneral::GetATanOfXY(Length, dz);
-				while(a > PI) a -= 2*PI;
-				while(a < -PI) a += 2*PI;
-				DeltaAlpha = a - Alpha;
+				DeltaAlpha = FindDeltaAlphaToClear(this, CamGround2, TargetCoors, Length);
 			}
 		}else if(CamClear){
 			float CamRoof2 = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, CamZ, &FoundRoof);
