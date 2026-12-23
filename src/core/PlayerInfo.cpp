@@ -217,11 +217,17 @@ CanVehicleBeLeft(CVehicle *veh)
 	return veh->GetStatus() != STATUS_WRECKED && veh->GetStatus() != STATUS_TRAIN_MOVING && veh->m_nDoorLock != CARLOCK_LOCKED_PLAYER_INSIDE;
 }
 
+static bool
+IsSlowEnoughToLeave(CVehicle *veh)
+{
+	return veh->m_vecMoveSpeed.Magnitude() < 0.17f && CTimer::GetTimeScale() >= 0.5f && !veh->bIsInWater;
+}
+
 static void
 LeaveCar(CPlayerPed *ped, CVehicle *veh)
 {
 	if (CanVehicleBeLeft(veh)) {
-		if (veh->m_vecMoveSpeed.Magnitude() < 0.17f && CTimer::GetTimeScale() >= 0.5f && !veh->bIsInWater) {
+		if (IsSlowEnoughToLeave(veh)) {
 			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 		}
 	}
