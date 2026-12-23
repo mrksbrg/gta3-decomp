@@ -43,19 +43,25 @@ CanLeaveRightFront(CVehicle *vehicle)
 		vehicle->IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil);
 }
 
+static bool
+IsSeatOpen(CVehicle *vehicle, int seat, int32 doorFlag)
+{
+	return !vehicle->pPassengers[seat] && !(vehicle->m_nGettingInFlags & doorFlag);
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
 	if (m_nNumPassengers >= m_nNumMaxPassengers)
 		return false;
 	if (CanLeaveLeftRear(this)) {
-		if (!pPassengers[2] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RR)) {
+		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
 			pPassengers[2] = pPassengers[1];
 			pPassengers[1] = nil;
 			pPassengers[2]->m_vehDoor = CAR_DOOR_RR;
 			return true;
 		}
-		if (!pPassengers[0] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
+		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
 			pPassengers[0] = pPassengers[1];
 			pPassengers[1] = nil;
 			pPassengers[0]->m_vehDoor = CAR_DOOR_RF;
@@ -64,13 +70,13 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		return false;
 	}
 	if (CanLeaveRightRear(this)) {
-		if (!pPassengers[1] && !(m_nGettingInFlags & CAR_DOOR_FLAG_LR)) {
+		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
 			pPassengers[1] = pPassengers[2];
 			pPassengers[2] = nil;
 			pPassengers[1]->m_vehDoor = CAR_DOOR_LR;
 			return true;
 		}
-		if (!pPassengers[0] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
+		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
 			pPassengers[0] = pPassengers[2];
 			pPassengers[2] = nil;
 			pPassengers[0]->m_vehDoor = CAR_DOOR_RF;
@@ -79,13 +85,13 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		return false;
 	}
 	if (CanLeaveRightFront(this)) {
-		if (!pPassengers[1] && !(m_nGettingInFlags & CAR_DOOR_FLAG_LR)) {
+		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
 			pPassengers[1] = pPassengers[0];
 			pPassengers[0] = nil;
 			pPassengers[1]->m_vehDoor = CAR_DOOR_LR;
 			return true;
 		}
-		if (!pPassengers[2] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RR)) {
+		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
 			pPassengers[2] = pPassengers[0];
 			pPassengers[0] = nil;
 			pPassengers[2]->m_vehDoor = CAR_DOOR_RR;
