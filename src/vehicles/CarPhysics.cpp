@@ -496,6 +496,19 @@ CAutomobile::PlaceOnRoadProperly(void)
 	GetMatrix().GetPosition() = CVector((front.x + rear.x) / 2.0f, (front.y + rear.y) / 2.0f, (frontZ + rearZ) / 2.0f + GetHeightAboveRoad());
 }
 
+static void
+PlaceMiddleWheels(CAutomobile *car, CVehicleModelInfo *mi, CMatrix &mat, CColModel *colModel)
+{
+	if(car->m_aCarNodes[CAR_WHEEL_LM] != nil && car->m_aCarNodes[CAR_WHEEL_RM] != nil){
+		mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_LM]));
+		colModel->spheres[4].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_LR);
+		mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_RM]));
+		colModel->spheres[5].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_RR);
+		colModel->numSpheres = 6;
+	}else
+		colModel->numSpheres = 4;
+}
+
 bool
 CAutomobile::SetUpWheelColModel(CColModel *colModel)
 {
@@ -515,14 +528,7 @@ CAutomobile::SetUpWheelColModel(CColModel *colModel)
 	mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RB]));
 	colModel->spheres[3].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_RR);
 
-	if(m_aCarNodes[CAR_WHEEL_LM] != nil && m_aCarNodes[CAR_WHEEL_RM] != nil){
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]));
-		colModel->spheres[4].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_LR);
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RM]));
-		colModel->spheres[5].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_RR);
-		colModel->numSpheres = 6;
-	}else
-		colModel->numSpheres = 4;
+	PlaceMiddleWheels(this, mi, mat, colModel);
 
 	return true;
 }
