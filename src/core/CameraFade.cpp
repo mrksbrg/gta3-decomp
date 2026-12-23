@@ -87,21 +87,27 @@ CCamera::DrawBordersForWideScreen(void)
 }
 
 static void
-UpdateFade(CCamera *camera, float fade)
+FadeIn(CCamera *camera, float fade)
 {
-	if(camera->m_iFadingDirection == FADE_IN){
-		if(camera->m_fTimeToFadeOut != 0.0f){
-			camera->m_fFLOATingFade = 255.0f - 255.0f*fade/camera->m_fTimeToFadeOut;
-			if(camera->m_fFLOATingFade <= 0.0f){
-				camera->m_bFading = false;
-				CDraw::FadeValue = 0;
-				camera->m_fFLOATingFade = 0.0f;
-			}
-		}else{
+	if(camera->m_fTimeToFadeOut != 0.0f){
+		camera->m_fFLOATingFade = 255.0f - 255.0f*fade/camera->m_fTimeToFadeOut;
+		if(camera->m_fFLOATingFade <= 0.0f){
 			camera->m_bFading = false;
 			CDraw::FadeValue = 0;
 			camera->m_fFLOATingFade = 0.0f;
 		}
+	}else{
+		camera->m_bFading = false;
+		CDraw::FadeValue = 0;
+		camera->m_fFLOATingFade = 0.0f;
+	}
+}
+
+static void
+UpdateFade(CCamera *camera, float fade)
+{
+	if(camera->m_iFadingDirection == FADE_IN){
+		FadeIn(camera, fade);
 	}else if(camera->m_iFadingDirection == FADE_OUT){
 		if(camera->m_fTimeToFadeOut != 0.0f){
 			camera->m_fFLOATingFade = 255.0f*fade/camera->m_fTimeToFadeOut;
