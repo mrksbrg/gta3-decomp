@@ -297,11 +297,17 @@ DriveAwayFromPlayer(CVehicle *veh, const CVector &playerPos)
 	veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
 }
 
+static bool
+IsNotOfPlayer(CVehicle *veh)
+{
+	return veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != STATUS_PLAYER_DISABLED;
+}
+
 static void
 MakeVehicleLeaveArea(CVehicle *veh, const CVector &playerPos)
 {
 	if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
-		if (veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != STATUS_PLAYER_DISABLED) {
+		if (IsNotOfPlayer(veh)) {
 			if ((veh->GetPosition() - playerPos).MagnitudeSqr() > 25.0f) {
 				veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
 				veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 5000;
