@@ -415,16 +415,23 @@ RequestViewFromBehind(CCam *cam)
 			TheCamera.m_bCamDirectlyBehind = true;
 }
 
-// Rotate cam behind the car when the car is moving forward
-bool
-CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
+static bool
+IsMovingForward(CEntity *entity)
 {
 	bool MovingForward = false;
-	CPhysical *phys = (CPhysical*)CamTargetEntity;
+	CPhysical *phys = (CPhysical*)entity;
 
 	float ForwardSpeed = DotProduct(phys->GetForward(), phys->GetSpeed(CVector(0.0f, 0.0f, 0.0f)));
 	if(ForwardSpeed > 0.02f)
 		MovingForward = true;
+	return MovingForward;
+}
+
+// Rotate cam behind the car when the car is moving forward
+bool
+CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
+{
+	bool MovingForward = IsMovingForward(CamTargetEntity);
 
 	float Dist = (Source - TargetCoors).Magnitude2D();
 
