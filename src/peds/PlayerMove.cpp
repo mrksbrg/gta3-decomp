@@ -194,6 +194,15 @@ StopWalkAndRun(CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRu
 	curRunAssoc->blendAmount = 0.0f;
 }
 
+static void
+BlendRunIntoSprint(CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	if (curSprintAssoc->blendDelta < 0.0f) {
+		curSprintAssoc->blendDelta = 2.0f;
+		curRunAssoc->blendDelta = -2.0f;
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -328,10 +337,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			} else if (m_nMoveState == PEDMOVE_SPRINT) {
 				if (curSprintAssoc) {
 					// We have anim, do it
-					if (curSprintAssoc->blendDelta < 0.0f) {
-						curSprintAssoc->blendDelta = 2.0f;
-						curRunAssoc->blendDelta = -2.0f;
-					}
+					BlendRunIntoSprint(curRunAssoc, curSprintAssoc);
 				} else {
 					// Transition between run-sprint
 					curWalkAssoc->blendAmount = 0.0f;
