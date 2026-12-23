@@ -308,6 +308,12 @@ CVehicle::AddPassenger(CPed *passenger)
 	return false;
 }
 
+static bool
+IsSeatFree(CVehicle *vehicle, uint8 n)
+{
+	return n < vehicle->m_nNumMaxPassengers && vehicle->pPassengers[n] == nil;
+}
+
 bool
 CVehicle::AddPassenger(CPed *passenger, uint8 n)
 {
@@ -319,7 +325,7 @@ CVehicle::AddPassenger(CPed *passenger, uint8 n)
 		passenger->GetPosition().y - GetPosition().y,
 		0.0f);
 
-	if(n < m_nNumMaxPassengers && pPassengers[n] == nil){
+	if(IsSeatFree(this, n)){
 		pPassengers[n] = passenger;
 		m_nNumPassengers++;
 		return true;

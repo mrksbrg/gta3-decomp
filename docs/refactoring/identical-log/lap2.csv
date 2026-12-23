@@ -983,3 +983,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPed::RestorePreviousObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPed::SetDuck,src/peds/PedCover.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,P,CVehicle::AddPassenger,src/vehicles/VehicleOccupants.cpp,identical,19.44.35230,d06a7ceb3560,
