@@ -655,6 +655,19 @@ IsProtectedFrom(CVehicle *vehicle, CEntity *damagedBy)
 	return vehicle->bOnlyDamagedByPlayer && (damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle());
 }
 
+static void
+FleeIfDriving(CVehicle *vehicle)
+{
+	switch (vehicle->GetStatus()) {
+	case STATUS_SIMPLE:
+	case STATUS_PHYSICS:
+		MakeOccupantsFlee(vehicle);
+		break;
+	default:
+		break;
+	}
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -717,14 +730,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			m_fHealth -= damage;
 			if (VehicleCreatedBy == RANDOM_VEHICLE &&
 				(DoesDriverFlee(this, bFrightensDriver))) {
-				switch (GetStatus()) {
-				case STATUS_SIMPLE:
-				case STATUS_PHYSICS:
-					MakeOccupantsFlee(this);
-					break;
-				default:
-					break;
-				}
+				FleeIfDriving(this);
 			}
 			if (oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE) {
 				if (IsCar()) {
