@@ -657,6 +657,13 @@ ClearDriverSeat(CPed *ped, CVehicle *veh, CPed *driver)
 	}
 }
 
+static void
+LeaveDriverDoorSwinging(CVehicle *veh)
+{
+	if (((CAutomobile*)veh)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) != DOOR_STATUS_MISSING)
+		((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
+}
+
 void
 CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -682,8 +689,7 @@ CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
 		return;
 	}
 	if (IsPlayerDrivingOffAtOnce(ped, veh)) {
-		if (((CAutomobile*)veh)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) != DOOR_STATUS_MISSING)
-			((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
+		LeaveDriverDoorSwinging(veh);
 
 		PedSetInCarCB(nil, ped);
 		return;
