@@ -1494,6 +1494,39 @@ HasNoGrip(CAutomobile *automobile, bool8 lostTraction)
 	return automobile->m_nWheelsOnGround == 0 || automobile->bIsHandbrakeOn || lostTraction;
 }
 
+static bool8
+HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
+{
+	uint8 wheelInUseCounter;
+	bool8 lostTraction = FALSE;
+
+	switch (transmission->nDriveType)
+	{
+	case '4':
+		wheelInUseCounter = 0;
+		for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
+			if (automobile->m_aWheelState[i] != WHEEL_STATE_NORMAL)
+				wheelInUseCounter++;
+		}
+		if (wheelInUseCounter > 2)
+			lostTraction = TRUE;
+		break;
+	case 'F':
+		if ((automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] != WHEEL_STATE_NORMAL) &&
+		    (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL))
+			lostTraction = TRUE;
+		break;
+	case 'R':
+		if ((automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL) || (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL))
+			lostTraction = TRUE;
+		break;
+	default:
+		break;
+	}
+
+	return lostTraction;
+}
+
 void
 cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -1502,7 +1535,6 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	cTransmission *transmission;
 	float relativeVelocityChange;
 	float accelerationMultipler;
-	uint8 wheelInUseCounter;
 	float time;
 	int baseFreq;
 	uint8 vol;
@@ -1556,29 +1588,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	gasPedalAudio = accelerationMultipler;
 	currentGear = params.m_pVehicle->m_nCurrentGear;
 
-	switch (transmission->nDriveType)
-	{
-	case '4':
-		wheelInUseCounter = 0;
-		for (uint8 i = 0; i < ARRAY_SIZE(automobile->m_aWheelState); i++) {
-			if (automobile->m_aWheelState[i] != WHEEL_STATE_NORMAL)
-				wheelInUseCounter++;
-		}
-		if (wheelInUseCounter > 2)
-			lostTraction = TRUE;
-		break;
-	case 'F':
-		if ((automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] != WHEEL_STATE_NORMAL) &&
-		    (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL || automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL))
-			lostTraction = TRUE;
-		break;
-	case 'R':
-		if ((automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL) || (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL))
-			lostTraction = TRUE;
-		break;
-	default:
-		break;
-	}
+	lostTraction = HasLostTraction(automobile, transmission);
 
 	if (params.m_fVelocityChange != 0.0f) {
 		time = params.m_pVehicle->m_vecMoveSpeed.z / params.m_fVelocityChange;
