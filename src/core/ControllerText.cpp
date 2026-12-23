@@ -659,6 +659,38 @@ const char *NintendoSwitchButtons[][MAX_CONTROLLERACTIONS] =
 #undef CONTROLLER_BUTTONS
 #undef VFB
 
+static void
+AddSeparator(uint16 leight, int32 nums, wchar *&text, int32 &sets)
+{
+	if (++sets < nums)
+	{
+		if (sets == nums - 1)
+		{
+			// if last - text += ' or ';
+			uint16 pos1 = CMessages::GetWideStringLength(text);
+			text[pos1] = ' ';
+
+			CMessages::WideStringCopy(&text[pos1 + 1],
+				TheText.Get("FEC_ORR"),	// "or"
+				leight - (pos1 + 1));
+			
+			uint16 pos2 = CMessages::GetWideStringLength(text);
+			text[pos2 + 0] = ' ';
+			text[pos2 + 1] = '\0';
+		}
+		else
+		{
+			// text += ', ';
+			uint16 pos1 = CMessages::GetWideStringLength(text);
+			text[pos1 + 0] = ',';
+			text[pos1 + 1] = ' ';
+			text[pos1 + 2] = '\0';
+
+			uint16 pos2 = CMessages::GetWideStringLength(text);
+		}
+	}
+}
+
 void CControllerConfigManager::GetWideStringOfCommandKeys(uint16 action, wchar *text, uint16 leight)
 {
 #ifdef DETECT_PAD_INPUT_SWITCH
@@ -723,33 +755,7 @@ void CControllerConfigManager::GetWideStringOfCommandKeys(uint16 action, wchar *
 			uint16 len = CMessages::GetWideStringLength(text);
 			CMessages::WideStringCopy(&text[len], textorder, leight - len);
 
-			if (++sets < nums)
-			{
-				if (sets == nums - 1)
-				{
-					// if last - text += ' or ';
-					uint16 pos1 = CMessages::GetWideStringLength(text);
-					text[pos1] = ' ';
-
-					CMessages::WideStringCopy(&text[pos1 + 1],
-						TheText.Get("FEC_ORR"),	// "or"
-						leight - (pos1 + 1));
-					
-					uint16 pos2 = CMessages::GetWideStringLength(text);
-					text[pos2 + 0] = ' ';
-					text[pos2 + 1] = '\0';
-				}
-				else
-				{
-					// text += ', ';
-					uint16 pos1 = CMessages::GetWideStringLength(text);
-					text[pos1 + 0] = ',';
-					text[pos1 + 1] = ' ';
-					text[pos1 + 2] = '\0';
-
-					uint16 pos2 = CMessages::GetWideStringLength(text);
-				}
-			}
+			AddSeparator(leight, nums, text, sets);
 		}
 	}
 }
