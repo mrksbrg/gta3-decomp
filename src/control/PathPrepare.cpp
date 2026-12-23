@@ -337,6 +337,20 @@ CPathFind::CountFloodFillGroups(uint8 type)
 
 int32 TempListLength;
 
+static void
+CopyNumberOfLanes(CPathFind *paths, int from, int to, int node)
+{
+	if(paths->m_carPathLinks[from].pathNodeIndex == node){
+		// why switch left and right here?
+		paths->m_carPathLinks[to].numLeftLanes = paths->m_carPathLinks[from].numRightLanes;
+		paths->m_carPathLinks[to].numRightLanes = paths->m_carPathLinks[from].numLeftLanes;
+	}else{
+		paths->m_carPathLinks[to].numLeftLanes = paths->m_carPathLinks[from].numLeftLanes;
+		paths->m_carPathLinks[to].numRightLanes = paths->m_carPathLinks[from].numRightLanes;
+	}
+	paths->m_carPathLinks[to].pathNodeIndex = node;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -627,27 +641,11 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				if(m_carPathLinks[l1].numLeftLanes == -1 &&
 				   m_carPathLinks[l2].numLeftLanes != -1){
 					done = 0;
-					if(m_carPathLinks[l2].pathNodeIndex == i){
-						// why switch left and right here?
-						m_carPathLinks[l1].numLeftLanes = m_carPathLinks[l2].numRightLanes;
-						m_carPathLinks[l1].numRightLanes = m_carPathLinks[l2].numLeftLanes;
-					}else{
-						m_carPathLinks[l1].numLeftLanes = m_carPathLinks[l2].numLeftLanes;
-						m_carPathLinks[l1].numRightLanes = m_carPathLinks[l2].numRightLanes;
-					}
-					m_carPathLinks[l1].pathNodeIndex = i;
+					CopyNumberOfLanes(this, l2, l1, i);
 				}else if(m_carPathLinks[l1].numLeftLanes != -1 &&
 				         m_carPathLinks[l2].numLeftLanes == -1){
 					done = 0;
-					if(m_carPathLinks[l1].pathNodeIndex == i){
-						// why switch left and right here?
-						m_carPathLinks[l2].numLeftLanes = m_carPathLinks[l1].numRightLanes;
-						m_carPathLinks[l2].numRightLanes = m_carPathLinks[l1].numLeftLanes;
-					}else{
-						m_carPathLinks[l2].numLeftLanes = m_carPathLinks[l1].numLeftLanes;
-						m_carPathLinks[l2].numRightLanes = m_carPathLinks[l1].numRightLanes;
-					}
-					m_carPathLinks[l2].pathNodeIndex = i;
+					CopyNumberOfLanes(this, l1, l2, i);
 				}else if(m_carPathLinks[l1].numLeftLanes == -1 &&
 				         m_carPathLinks[l2].numLeftLanes == -1)
 					done = 0;
