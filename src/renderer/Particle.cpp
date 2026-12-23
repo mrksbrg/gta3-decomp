@@ -806,20 +806,28 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	return AddParticle(type, vecPos, vecDir, pEntity, fSize, color, nRotationSpeed, nRotation, nCurFrame, nLifeSpan);
 }
 
-CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
-{
-	if ( CTimer::GetIsPaused() )
-		return NULL;
-
 #ifdef PC_PARTICLE
-	if ( ( type == PARTICLE_ENGINE_SMOKE
+static bool
+IsSmokeOrDustParticle(tParticleType type)
+{
+	return type == PARTICLE_ENGINE_SMOKE
 		|| type == PARTICLE_ENGINE_SMOKE2
 		|| type == PARTICLE_ENGINE_STEAM
 		|| type == PARTICLE_CARFLAME_SMOKE
 		|| type == PARTICLE_RUBBER_SMOKE
 		|| type == PARTICLE_BURNINGRUBBER_SMOKE
 		|| type == PARTICLE_EXHAUST_FUMES
-		|| type == PARTICLE_CARCOLLISION_DUST )
+		|| type == PARTICLE_CARCOLLISION_DUST;
+}
+#endif
+
+CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
+{
+	if ( CTimer::GetIsPaused() )
+		return NULL;
+
+#ifdef PC_PARTICLE
+	if ( IsSmokeOrDustParticle(type)
 		&& nParticleCreationInterval & CTimer::GetFrameCounter() )
 	{
 		return nil;
@@ -1507,14 +1515,7 @@ void CParticle::Render()
 #ifdef PC_PARTICLE
 		tParticleType type = psystem->m_Type;
 
-		if ( type == PARTICLE_ENGINE_SMOKE
-			|| type == PARTICLE_ENGINE_SMOKE2
-			|| type == PARTICLE_ENGINE_STEAM
-			|| type == PARTICLE_CARFLAME_SMOKE
-			|| type == PARTICLE_RUBBER_SMOKE
-			|| type == PARTICLE_BURNINGRUBBER_SMOKE
-			|| type == PARTICLE_EXHAUST_FUMES
-			|| type == PARTICLE_CARCOLLISION_DUST )
+		if ( IsSmokeOrDustParticle(type) )
 		{
 			particleBanned = true;
 		}
