@@ -231,6 +231,19 @@ SetFirstPersonCamera(CPlayerPed *player)
 		TheCamera.SetNewPlayerWeaponMode(CCam::MODE_M16_1STPERSON, 0, 0);
 }
 
+static void
+FollowTarget(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->m_pPointGunAt) {
+		if (padUsed->ShiftTargetLeftJustDown())
+			player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, true);
+		if (padUsed->ShiftTargetRightJustDown())
+			player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, false);
+	}
+	TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SYPHON, 0, 0);
+	TheCamera.UpdateAimingCoors(player->m_pPointGunAt->GetPosition());
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -378,14 +391,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				ClearWeaponTarget();
 				return;
 			}
-			if (m_pPointGunAt) {
-				if (padUsed->ShiftTargetLeftJustDown())
-					FindNextWeaponLockOnTarget(m_pPointGunAt, true);
-				if (padUsed->ShiftTargetRightJustDown())
-					FindNextWeaponLockOnTarget(m_pPointGunAt, false);
-			}
-			TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SYPHON, 0, 0);
-			TheCamera.UpdateAimingCoors(m_pPointGunAt->GetPosition());
+			FollowTarget(this, padUsed);
 		}
 #ifdef FREE_CAM
 		else if ((CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE) || (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson)) {
