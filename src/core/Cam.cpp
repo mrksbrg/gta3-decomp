@@ -624,6 +624,12 @@ CCam::GetVectorsReadyForRW(void)
 	Up = CrossProduct(right, Front);
 }
 
+static bool
+IsStringOrBoatCam(CCam *cam)
+{
+	return (cam->Mode == CCam::MODE_CAM_ON_A_STRING || cam->Mode == CCam::MODE_BEHINDBOAT) && cam->CamTargetEntity->IsVehicle();
+}
+
 void
 CCam::LookBehind(void)
 {
@@ -635,7 +641,7 @@ CCam::LookBehind(void)
 	TargetCoors = CamTargetEntity->GetPosition();
 	Front = CamTargetEntity->GetPosition() - Source;
 
-	if((Mode == MODE_CAM_ON_A_STRING || Mode == MODE_BEHINDBOAT) && CamTargetEntity->IsVehicle()){
+	if(IsStringOrBoatCam(this)){
 		LookingBehind = true;
 		Dist = Mode == MODE_CAM_ON_A_STRING ? CA_MAX_DISTANCE : 15.5f;
 		TargetFwd = CamTargetEntity->GetForward();
@@ -689,12 +695,6 @@ CCam::LookBehind(void)
 		Front = TargetCoors - Source;
 		GetVectorsReadyForRW();
 	}
-}
-
-static bool
-IsStringOrBoatCam(CCam *cam)
-{
-	return (cam->Mode == CCam::MODE_CAM_ON_A_STRING || cam->Mode == CCam::MODE_BEHINDBOAT) && cam->CamTargetEntity->IsVehicle();
 }
 
 void
