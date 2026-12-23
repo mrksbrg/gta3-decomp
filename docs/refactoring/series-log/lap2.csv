@@ -9,4 +9,4 @@ lap2-007,src/peds/PedEnterCar.cpp,function DragOutOnLeftSide,2026-12-23 16:34,0b
 lap2-008,src/entities/Physical.cpp,function CPhysical::ProcessCollisionSectorList,2026-12-23 17:04,299cae3c7f,1.12,2,2026-12-23 17:05,b5cc992171,1.15,kept
 lap2-009,src/entities/Physical.cpp,function CPhysical::ProcessShiftSectorList,2026-12-23 17:05,1123373878,1.15,0,2026-12-23 17:05,3745e22701,1.15,undone
 lap2-010,src/collision/Collision.cpp,function CCollision::DrawColModel,2026-12-23 17:05,165d8084d2,1.51,0,2026-12-23 17:06,8b439b9586,1.51,undone
-lap2-011,src/collision/Collision.cpp,function CCollision::DrawColModel_Coloured,2026-12-23 17:06,4dbf93b970,1.51,,,,,open
+lap2-011,src/collision/Collision.cpp,function CCollision::DrawColModel_Coloured,2026-12-23 17:06,4dbf93b970,1.51,1,2026-12-23 17:06,bb9741ebe8,1.57,kept
