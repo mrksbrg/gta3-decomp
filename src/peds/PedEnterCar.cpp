@@ -258,6 +258,17 @@ DragOutOnLeftSide(CPed *ped, CPed *pedToDragOut, bool isLow)
 	return pedToDragOut;
 }
 
+static void
+ArrestPedInCar(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_pedInObjective && ped->m_pedInObjective->m_nPedState == PED_DRIVING) {
+		veh->SetStatus(STATUS_PLAYER_DISABLED);
+		((CCopPed*)ped)->SetArrestPlayer(ped->m_pedInObjective);
+	} else if (!veh->IsDoorMissing(DOOR_FRONT_RIGHT)) {
+		((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_SWINGING);
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -370,12 +381,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 				}
 			} else if (ped->m_nPedType == PEDTYPE_COP) {
 				ped->QuitEnteringCar();
-				if (ped->m_pedInObjective && ped->m_pedInObjective->m_nPedState == PED_DRIVING) {
-					veh->SetStatus(STATUS_PLAYER_DISABLED);
-					((CCopPed*)ped)->SetArrestPlayer(ped->m_pedInObjective);
-				} else if (!veh->IsDoorMissing(DOOR_FRONT_RIGHT)) {
-					((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_SWINGING);
-				}
+				ArrestPedInCar(ped, veh);
 			} else {
 				// BUG: Probably we will sit on top of the passenger if his m_ped_flagF4 is true.
 				if (isLow)
