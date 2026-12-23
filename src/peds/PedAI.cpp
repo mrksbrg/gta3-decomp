@@ -644,6 +644,15 @@ CanBeUsedAsCover(CVehicle *veh)
 	       && veh->m_numPedsUseItAsCover < 3;
 }
 
+static void
+LookAtPedInObjective(CPed *ped)
+{
+	if (!ped->m_pLookTarget || ped->m_pLookTarget != ped->m_pedInObjective) {
+		ped->m_pLookTarget = ped->m_pedInObjective;
+		ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+	}
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -653,10 +662,7 @@ CPed::DuckAndCover(void)
 	if (bKindaStayInSamePlace){
 
 		if (CTimer::GetTimeInMilliseconds() <= m_leaveCarTimer) {
-			if (!m_pLookTarget || m_pLookTarget != m_pedInObjective) {
-				m_pLookTarget = m_pedInObjective;
-				m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-			}
+			LookAtPedInObjective(this);
 			if (!bIsAimingGun)
 				SetAimFlag(m_pedInObjective);
 
@@ -765,10 +771,7 @@ CPed::DuckAndCover(void)
 	SetIdle();
 	SetMoveState(PEDMOVE_STILL);
 	SetMoveAnim();
-	if (!m_pLookTarget || m_pLookTarget != m_pedInObjective) {
-		m_pLookTarget = m_pedInObjective;
-		m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-	}
+	LookAtPedInObjective(this);
 
 	m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(3000, 6000);
 	return false;
