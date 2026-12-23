@@ -234,6 +234,12 @@ HasSuspectGivenUp(CPed *suspect)
 	return suspect && (suspect->m_nPedState == PED_ARRESTED || suspect->DyingOrDead() || suspect->EnteringCar());
 }
 
+static bool
+IsInSameVehicle(CPed *suspect, CPed *cop)
+{
+	return suspect->bInVehicle && cop->m_pMyVehicle && suspect->m_pMyVehicle == cop->m_pMyVehicle;
+}
+
 void
 CCopPed::ArrestPlayer(void)
 {
@@ -243,7 +249,7 @@ CCopPed::ArrestPlayer(void)
 		if (suspect->CanSetPedState())
 			suspect->SetPedState(PED_ARRESTED);
 
-		if (suspect->bInVehicle && m_pMyVehicle && suspect->m_pMyVehicle == m_pMyVehicle) {
+		if (IsInSameVehicle(suspect, this)) {
 
 			// BUG? I will never understand why they used LINE_UP_TO_CAR_2...
 			LineUpPedWithCar(LINE_UP_TO_CAR_2);

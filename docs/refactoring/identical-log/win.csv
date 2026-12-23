@@ -44,3 +44,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CReplay::RecordThisFrame,src/control/Replay.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CCopPed::ArrestPlayer,src/peds/CopPed.cpp,identical,19.44.35215,d06a7ceb3560,
 2026-12-23,,P,CCopPed::SetArrestPlayer,src/peds/CopPed.cpp,identical,19.44.35215,d06a7ceb3560,
+2026-12-23,,P,CCopPed::ArrestPlayer,src/peds/CopPed.cpp,identical,19.44.35215,d06a7ceb3560,
