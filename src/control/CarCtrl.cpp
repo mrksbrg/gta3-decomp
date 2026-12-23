@@ -941,6 +941,26 @@ CCarCtrl::SlowCarOnRailsDownForTrafficAndLights(CVehicle* pVehicle)
 	}
 }
 
+static void
+AnnoyPlayerPedInFrontOfCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float frontSafe)
+{
+	CPlayerPed* pPlayerPed = (CPlayerPed*)pPed;
+	if (pPlayerPed->IsPlayer() && dotDirection < frontSafe &&
+	  pPlayerPed->IsPedInControl() &&
+	  pPlayerPed->m_fMoveSpeed < 1.0f && !pPlayerPed->bIsLooking &&
+	  CTimer::GetTimeInMilliseconds() > pPlayerPed->m_lookTimer) {
+		pPlayerPed->AnnoyPlayerPed(false);
+		pPlayerPed->SetLookFlag(pVehicle, true);
+		pPlayerPed->SetLookTimer(1500);
+		if (pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED ||
+			pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT ||
+			pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_COLT45 ||
+			pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI) {
+			pPlayerPed->bShakeFist = true;
+		}
+	}
+}
+
 void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
@@ -1017,21 +1037,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 							pPed->SetMoveState(PEDMOVE_RUN);
 						}
 					}else{
-						CPlayerPed* pPlayerPed = (CPlayerPed*)pPed;
-						if (pPlayerPed->IsPlayer() && dotDirection < frontSafe &&
-						  pPlayerPed->IsPedInControl() &&
-						  pPlayerPed->m_fMoveSpeed < 1.0f && !pPlayerPed->bIsLooking &&
-						  CTimer::GetTimeInMilliseconds() > pPlayerPed->m_lookTimer) {
-							pPlayerPed->AnnoyPlayerPed(false);
-							pPlayerPed->SetLookFlag(pVehicle, true);
-							pPlayerPed->SetLookTimer(1500);
-							if (pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED ||
-								pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT ||
-								pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_COLT45 ||
-								pPlayerPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI) {
-								pPlayerPed->bShakeFist = true;
-							}
-						}
+						AnnoyPlayerPedInFrontOfCar(pPed, pVehicle, dotDirection, frontSafe);
 					}
 				}
 			}
