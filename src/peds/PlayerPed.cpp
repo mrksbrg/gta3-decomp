@@ -579,14 +579,20 @@ WalkToSeekPos(CPlayerPed *player)
 	}
 }
 
+static void
+UpdateEvading(CPlayerPed *player)
+{
+	if (player->m_nEvadeAmount != 0)
+		--player->m_nEvadeAmount;
+
+	if (player->m_nEvadeAmount == 0)
+		player->m_pEvadingFrom = nil;
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
-	if (m_nEvadeAmount != 0)
-		--m_nEvadeAmount;
-
-	if (m_nEvadeAmount == 0)
-		m_pEvadingFrom = nil;
+	UpdateEvading(this);
 
 	LookForBoatNearby(this);
 	CPed::ProcessControl();
