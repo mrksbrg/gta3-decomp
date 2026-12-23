@@ -41,6 +41,17 @@ def blank(text, keep_strings=False):
 Function = collections.namedtuple("Function", "name start end text")
 
 
+def alternatives(lines, endif):
+    """The first line of an #if block that ends at `endif` and gives a function two headers."""
+    depth = 0
+    for n in range(endif, -1, -1):
+        word = re.match(r"#\s*(endif|if)|", lines[n]).group(1)
+        depth += {"endif": 1, "if": -1}.get(word, 0)
+        if not depth:
+            return n
+    return endif + 1
+
+
 def functions(text):
     """The function definitions in a file, by re3's layout: the closing brace of a
     function is in column 0. Lines are 1-based, start is the line of the header."""
@@ -58,14 +69,19 @@ def functions(text):
         if line == "{":
             while first > 0:
                 prev = lines[first - 1].rstrip()
+                if first == i and prev.startswith("#endif"):
+                    first = alternatives(lines, first - 1)
+                    break
                 if not prev or prev[0] in "#}" or prev.endswith((";", "}")):
                     break
                 first -= 1
-        header = " ".join(l.strip() for l in lines[first:i + 1])
+        header = " ".join(l.strip() for l in lines[first:i + 1] if not l.startswith("#"))
         end = i
         while end < len(lines) - 1 and not (end > i and lines[end].startswith("}")):
             end += 1
         m = re.search(r"((?:\w+\s*::\s*)*(?:~?\w+|operator\s*[^\s\w(]+|operator\s*\(\s*\)))\s*\(", header)
+        if lines[first].startswith("#") and re.match(r"(class|struct)\b", header):
+            m = None  # a class with two alternative headers
         if m and not re.match(r"(typedef|struct|class|enum|union|namespace)\b(?!.*\))", header) \
                 and re.split(r"\s*::\s*", m.group(1))[-1] not in NOT_FUNCTIONS and "=" not in header[:m.start()]:
             name = re.sub(r"\s+", "", m.group(1))

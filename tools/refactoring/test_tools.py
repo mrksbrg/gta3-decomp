@@ -87,6 +87,15 @@ class Scan(unittest.TestCase):
         self.assertEqual(cppscan.changed_functions(SRC, SRC.replace("ms_n = 3", "ms_n = 4")), ([], True))
         self.assertEqual(cppscan.changed_functions(SRC, SRC.replace("\n", "\r\n")), ([], False))
 
+    def test_two_alternative_headers(self):
+        text = "#ifdef A\nvoid C::F(int a,\n int b)\n#else\nvoid C::F(int a)\n#endif\n{\n}\n#endif\n\nvoid\nC::G()\n{\n}\n"
+        self.assertEqual([(f.name, f.start, f.end) for f in cppscan.functions(text)], [("C::F", 1, 8), ("C::G", 11, 14)])
+        self.assertEqual(cppscan.functions("#ifdef A\nclass ALIGN(16) C\n#else\nclass C\n#endif\n{\n\tint a;\n};\n"), [])
+
+    def test_header_of_a_real_function(self):
+        with open(os.path.join(machine.REPO, "src", "control", "CarCtrl.cpp"), encoding="utf-8", errors="replace") as f:
+            self.assertIn("CCarCtrl::PickNextNodeToChaseCar", [x.name for x in cppscan.functions(f.read())])
+
     def test_numbers(self):
         self.assertEqual(cppscan.number("0x10"), cppscan.number("16"))
         self.assertNotEqual(cppscan.number("1.0f"), cppscan.number("1.0"))
