@@ -16,3 +16,4 @@ mac-014,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessVehicleOn
 mac-015,src/control/CarCtrlRemove.cpp,smell nested and complex functions,2026-12-23 19:50,1d583f31d8,8.88,9,2026-12-23 19:51,4de5009f2d,9.38,kept
 mac-016,src/control/CarCtrlEmergency.cpp,smell nested and complex functions,2026-12-23 19:53,09203a738e,8.26,6,2026-12-23 19:53,21d8e9c001,9.29,kept
 mac-017,src/control/CarCtrlTraffic.cpp,function FindProximityOfCorner,2026-12-23 19:56,0b80b213e4,7.73,2,2026-12-23 19:56,0d1b65e647,7.9,kept
+mac-018,src/control/CarCtrlSteer.cpp,smell nested and complex functions,2026-12-23 20:01,e7791bf685,7.93,,,,,open
