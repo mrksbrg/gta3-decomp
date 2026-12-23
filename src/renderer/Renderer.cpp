@@ -112,6 +112,20 @@ CRenderer::Shutdown(void)
 #endif
 }
 
+static void
+PreRenderBuildings(void)
+{
+	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
+	for(CLink<EntityInfo> *node = gSortedBuildings.head.next;
+	    node != &gSortedBuildings.tail;
+	    node = node->next)
+		((CEntity*)node->item.ent)->PreRender();
+	for(node = CVisibilityPlugins::m_alphaBuildingList.head.next;
+	    node != &CVisibilityPlugins::m_alphaBuildingList.tail;
+	    node = node->next)
+		((CEntity*)node->item.entity)->PreRender();
+}
+
 void
 CRenderer::PreRender(void)
 {
@@ -128,14 +142,7 @@ CRenderer::PreRender(void)
 		// How is this done with cWorldStream?
 		//for(i = 0; i < ms_nNoOfVisibleBuildings; i++)
 		//	ms_aVisibleBuildingPtrs[i]->PreRender();
-		for(CLink<EntityInfo> *node = gSortedBuildings.head.next;
-		    node != &gSortedBuildings.tail;
-		    node = node->next)
-			((CEntity*)node->item.ent)->PreRender();
-		for(node = CVisibilityPlugins::m_alphaBuildingList.head.next;
-		    node != &CVisibilityPlugins::m_alphaBuildingList.tail;
-		    node = node->next)
-			((CEntity*)node->item.entity)->PreRender();
+		PreRenderBuildings();
 	}
 #endif
 
