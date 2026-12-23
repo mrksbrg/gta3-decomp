@@ -227,3 +227,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,DisplayGameDebugText,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCullZones::TidyUpAndMergeLists,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CFileLoader::LoadCollisionModel,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CFileLoader::LoadCollisionModel,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,

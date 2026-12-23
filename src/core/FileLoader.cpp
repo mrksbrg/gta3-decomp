@@ -255,6 +255,20 @@ LoadColSpheres(uint8 *&buf, CColModel &model)
 		model.spheres = nil;
 }
 
+static void
+LoadColLines(uint8 *&buf, CColModel &model)
+{
+	if(model.numLines > 0){
+		model.lines = (CColLine*)RwMalloc(model.numLines*sizeof(CColLine));
+		REGISTER_MEMPTR(&model.lines);
+		for(int i = 0; i < model.numLines; i++){
+			model.lines[i].Set(*(CVector*)buf, *(CVector*)(buf+12));
+			buf += 24;
+		}
+	}else
+		model.lines = nil;
+}
+
 void
 CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 {
@@ -276,15 +290,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 
 	model.numLines = *(int16*)buf;
 	buf += 4;
-	if(model.numLines > 0){
-		model.lines = (CColLine*)RwMalloc(model.numLines*sizeof(CColLine));
-		REGISTER_MEMPTR(&model.lines);
-		for(i = 0; i < model.numLines; i++){
-			model.lines[i].Set(*(CVector*)buf, *(CVector*)(buf+12));
-			buf += 24;
-		}
-	}else
-		model.lines = nil;
+	LoadColLines(buf, model);
 
 	model.numBoxes = *(int16*)buf;
 	buf += 4;
