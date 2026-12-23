@@ -16,3 +16,6 @@ src/weapons/WeaponCar.cpp,src/weapons/Weapon.cpp,06bfea1eec
 src/weapons/WeaponFirstPerson.cpp,src/weapons/Weapon.cpp,06bfea1eec
 src/weapons/WeaponInstantHit.cpp,src/weapons/Weapon.cpp,06bfea1eec
 src/weapons/WeaponMelee.cpp,src/weapons/Weapon.cpp,06bfea1eec
+src/peds/PlayerControl.cpp,src/peds/PlayerPed.cpp,cacd884d6b
+src/peds/PlayerMove.cpp,src/peds/PlayerPed.cpp,cacd884d6b
+src/peds/PlayerWeapon.cpp,src/peds/PlayerPed.cpp,cacd884d6b
