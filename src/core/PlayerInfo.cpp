@@ -113,6 +113,35 @@ UpdateVisibleMoney(CPlayerInfo *info)
 	}
 }
 
+static void
+ProcessUpsideDownCar(CPlayerInfo *info)
+{
+	if (!(CTimer::GetFrameCounter() & 31)) {
+		CVehicle *veh = FindPlayerVehicle();
+		if (veh && info->m_pPed->bInVehicle && veh->GetUp().z < 0.0f
+			&& veh->m_vecMoveSpeed.Magnitude() < 0.05f && veh->IsCar() && !veh->bIsInWater) {
+
+			if (veh->GetUp().z < -0.5f) {
+				info->m_nUpsideDownCounter += 2;
+			
+			} else {
+				info->m_nUpsideDownCounter++;
+			}
+		} else {
+			info->m_nUpsideDownCounter = 0;
+		}
+
+		if (info->m_nUpsideDownCounter > 6 && veh->bCanBeDamaged) {
+			veh->m_fHealth = 249.0f < veh->m_fHealth ? 249.0f : veh->m_fHealth;
+			if (veh->IsCar()) {
+				CAutomobile* car = (CAutomobile*)veh;
+				car->Damage.SetEngineStatus(225);
+				car->m_pSetOnFireEntity = nil;
+			}
+		}
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -280,30 +309,7 @@ CPlayerInfo::Process(void)
 			}
 		}
 	}
-	if (!(CTimer::GetFrameCounter() & 31)) {
-		CVehicle *veh = FindPlayerVehicle();
-		if (veh && m_pPed->bInVehicle && veh->GetUp().z < 0.0f
-			&& veh->m_vecMoveSpeed.Magnitude() < 0.05f && veh->IsCar() && !veh->bIsInWater) {
-
-			if (veh->GetUp().z < -0.5f) {
-				m_nUpsideDownCounter += 2;
-			
-			} else {
-				m_nUpsideDownCounter++;
-			}
-		} else {
-			m_nUpsideDownCounter = 0;
-		}
-
-		if (m_nUpsideDownCounter > 6 && veh->bCanBeDamaged) {
-			veh->m_fHealth = 249.0f < veh->m_fHealth ? 249.0f : veh->m_fHealth;
-			if (veh->IsCar()) {
-				CAutomobile* car = (CAutomobile*)veh;
-				car->Damage.SetEngineStatus(225);
-				car->m_pSetOnFireEntity = nil;
-			}
-		}
-	}
+	ProcessUpsideDownCar(this);
 	if (FindPlayerVehicle()) {
 		CVehicle *veh = FindPlayerVehicle();
 		veh->m_nZoneLevel = LEVEL_IGNORE;
