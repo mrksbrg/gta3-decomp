@@ -135,6 +135,17 @@ RemoveMesh(CColModel *model)
 	model->vertices = nil;
 }
 
+static void
+ResizeTriangles(CColModel *model, const CColModel &other)
+{
+	if(model->numTriangles != other.numTriangles){
+		model->numTriangles = other.numTriangles;
+		if(model->triangles)
+			RwFree(model->triangles);
+		model->triangles = (CColTriangle*)RwMalloc(model->numTriangles*sizeof(CColTriangle));
+	}
+}
+
 CColModel&
 CColModel::operator=(const CColModel &other)
 {
@@ -197,12 +208,7 @@ CColModel::operator=(const CColModel &other)
 		CopyVertices(this, other, numVerts);
 
 		// copy triangles
-		if(numTriangles != other.numTriangles){
-			numTriangles = other.numTriangles;
-			if(triangles)
-				RwFree(triangles);
-			triangles = (CColTriangle*)RwMalloc(numTriangles*sizeof(CColTriangle));
-		}
+		ResizeTriangles(this, other);
 		for(i = 0; i < numTriangles; i++)
 			triangles[i] = other.triangles[i];
 	}else{
