@@ -1672,6 +1672,22 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 }
 
 static void
+RenderParticleVerticalTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
+{
+	float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
+
+	CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
+			particle->m_fSize * w,
+			(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h,
+			particle->m_Color.red,
+			particle->m_Color.green,
+			particle->m_Color.blue,
+			particle->m_nColorIntensity,
+			1.0f / coors.z,
+			particle->m_nAlpha);
+}
+
+static void
 RenderParticle(int32 i, CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
 {
 	if ( particle->m_nRotation != 0 )
@@ -1696,17 +1712,7 @@ RenderParticle(int32 i, CParticle *particle, tParticleSystemData *psystem, CVect
 	}
 	else if ( psystem->Flags & VERT_TRAIL )
 	{
-		float fTrailLength = fabsf(particle->m_vecVelocity.z * 10.0f);
-
-		CSprite::RenderBufferedOneXLUSprite(coors.x, coors.y, coors.z,
-				particle->m_fSize * w,
-				(particle->m_fSize + fTrailLength * psystem->m_fTrailLengthMultiplier) * h,
-				particle->m_Color.red,
-				particle->m_Color.green,
-				particle->m_Color.blue,
-				particle->m_nColorIntensity,
-				1.0f / coors.z,
-				particle->m_nAlpha);
+		RenderParticleVerticalTrail(particle, psystem, coors, w, h);
 	}
 	else if ( i == PARTICLE_RAINDROP_SMALL )
 	{
