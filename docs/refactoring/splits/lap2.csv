@@ -56,3 +56,4 @@ src/entities/PhysicalImpact.cpp,src/entities/PhysicalForces.cpp,ac44d7458f
 src/entities/PhysicalSectorList.cpp,src/entities/PhysicalCollision.cpp,30a17341e5
 src/peds/PedGetInCar.cpp,src/peds/PedEnterCar.cpp,fe109aa588
 src/peds/PedLineUp.cpp,src/peds/PedCarDoor.cpp,ab11eae2a3
+src/vehicles/CraneUpdate.cpp,src/vehicles/Cranes.cpp,e93a7edf3f
