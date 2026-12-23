@@ -411,6 +411,23 @@ HasMovementInput(CPad *pad)
 	       || pad->NewState.DPadRight;
 }
 
+static AnimationId
+ChooseGetInAnimAfterPull(CPed *ped, bool isLow)
+{
+	AnimationId animToPlay;
+	if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
+		if (isLow)
+			animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
+		else
+			animToPlay = ANIM_STD_CAR_GET_IN_RHS;
+	} else if (isLow) {
+		animToPlay = ANIM_STD_CAR_GET_IN_LO_LHS;
+	} else {
+		animToPlay = ANIM_STD_CAR_GET_IN_LHS;
+	}
+	return animToPlay;
+}
+
 void
 CPed::PedAnimPullPedOutCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -471,16 +488,7 @@ CPed::PedAnimPullPedOutCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
 		AnimationId animToPlay;
-		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
-			if (isLow)
-				animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
-			else
-				animToPlay = ANIM_STD_CAR_GET_IN_RHS;
-		} else if (isLow) {
-			animToPlay = ANIM_STD_CAR_GET_IN_LO_LHS;
-		} else {
-			animToPlay = ANIM_STD_CAR_GET_IN_LHS;
-		}
+		animToPlay = ChooseGetInAnimAfterPull(ped, isLow);
 		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
 		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
 	} else {
