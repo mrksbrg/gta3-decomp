@@ -182,6 +182,24 @@ void ReplaceAtomicPipeCallback();
 #endif // PS2_ALPHA_TEST
 #endif // !LIBRW
 
+static void
+CreateWorld(void)
+{
+	RwCameraSetFarClipPlane(Scene.camera, 2000.0f);	// 250.0f on PS2 but who cares
+	RwCameraSetNearClipPlane(Scene.camera, 0.9f);
+	
+	CameraSize(Scene.camera, nil, DEFAULT_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
+	
+	/* Create a world */
+	RwBBox  bbox;
+	
+	bbox.sup.x = bbox.sup.y = bbox.sup.z = 10000.0f;
+	bbox.inf.x = bbox.inf.y = bbox.inf.z = -10000.0f;
+
+	Scene.world = RpWorldCreate(&bbox);
+	ASSERT(Scene.world != nil);
+}
+
 bool
 CGame::InitialiseRenderWare(void)
 {
@@ -214,19 +232,7 @@ CGame::InitialiseRenderWare(void)
 		return (false);
 	}
 	
-	RwCameraSetFarClipPlane(Scene.camera, 2000.0f);	// 250.0f on PS2 but who cares
-	RwCameraSetNearClipPlane(Scene.camera, 0.9f);
-	
-	CameraSize(Scene.camera, nil, DEFAULT_VIEWWINDOW, DEFAULT_ASPECT_RATIO);
-	
-	/* Create a world */
-	RwBBox  bbox;
-	
-	bbox.sup.x = bbox.sup.y = bbox.sup.z = 10000.0f;
-	bbox.inf.x = bbox.inf.y = bbox.inf.z = -10000.0f;
-
-	Scene.world = RpWorldCreate(&bbox);
-	ASSERT(Scene.world != nil);
+	CreateWorld();
 	if (!Scene.world)
 	{
 		CameraDestroy(Scene.camera);
