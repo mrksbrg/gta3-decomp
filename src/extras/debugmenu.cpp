@@ -832,6 +832,13 @@ DebugMenuShutdown(void)
 	menuInitialized = false;
 }
 
+static bool
+IsVarSelectedAwayFromMouse(void)
+{
+	return activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUVAR &&
+		mouseOverEntry != activeMenu->selectedEntry;
+}
+
 static void
 ProcessActiveEntry(void)
 {
@@ -844,8 +851,7 @@ ProcessActiveEntry(void)
 	}else{
 		if(mouseOverEntry && mouseOverEntry->type == MENUVAR)
 			((MenuEntry_Var*)mouseOverEntry)->processInput(true, mouseOverEntry == activeMenu->selectedEntry);
-		if(activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUVAR &&
-		   mouseOverEntry != activeMenu->selectedEntry)
+		if(IsVarSelectedAwayFromMouse())
 			((MenuEntry_Var*)activeMenu->selectedEntry)->processInput(false, true);
 	}
 }
