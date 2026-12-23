@@ -101,6 +101,20 @@ switchDetectDone:
 	}
 }
 
+static void
+JumpOrDive(CPlayerPed *player, CPad *padUsed)
+{
+	if (!CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown()) {
+		if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
+			player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
+			player->m_nEvadeAmount = 0;
+			player->m_pEvadingFrom = nil;
+		} else {
+			player->SetJump();
+		}
+	}
+}
+
 void
 CPlayerPed::PlayerControlFighter(CPad *padUsed)
 {
@@ -115,15 +129,7 @@ CPlayerPed::PlayerControlFighter(CPad *padUsed)
 			bIsAttacking = false;
 	}
 
-	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown()) {
-		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
-			SetEvasiveDive((CPhysical*)m_pEvadingFrom, 1);
-			m_nEvadeAmount = 0;
-			m_pEvadingFrom = nil;
-		} else {
-			SetJump();
-		}
-	}
+	JumpOrDive(this, padUsed);
 }
 
 static bool
