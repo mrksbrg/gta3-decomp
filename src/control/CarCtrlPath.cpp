@@ -339,6 +339,30 @@ FindClosestNodeOnRoad(CVehicle* pTarget)
 	return closestNode;
 }
 
+static void
+ChooseLaneToChaseCar(CVehicle* pVehicle, int8 lanesOnNextNode, CPathNode* pCurNode, CPathNode* pNextPathNode)
+{
+	if (lanesOnNextNode >= 0) {
+		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
+		if (dist.MagnitudeSqr() >= SQR(7.0f)){
+			/* 25% chance vehicle will try to switch lane */
+			/* No lane switching if following car from far away */
+			/* ...although it's always one of those. */
+			if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
+			  IsNotChasingFromFarAway(pVehicle)){
+				SwitchToRandomLane(pVehicle);
+			}
+		}
+		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
+		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
+	}
+	else {
+		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
+	}
+	if (pVehicle->AutoPilot.m_bStayInFastLane)
+		pVehicle->AutoPilot.m_nNextLane = 0;
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -417,25 +441,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirY();
 	float nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirX();
 	float nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirY();
-	if (lanesOnNextNode >= 0) {
-		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
-		if (dist.MagnitudeSqr() >= SQR(7.0f)){
-			/* 25% chance vehicle will try to switch lane */
-			/* No lane switching if following car from far away */
-			/* ...although it's always one of those. */
-			if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
-			  IsNotChasingFromFarAway(pVehicle)){
-				SwitchToRandomLane(pVehicle);
-			}
-		}
-		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
-		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
-	}
-	else {
-		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
-	}
-	if (pVehicle->AutoPilot.m_bStayInFastLane)
-		pVehicle->AutoPilot.m_nNextLane = 0;
+	ChooseLaneToChaseCar(pVehicle, lanesOnNextNode, pCurNode, pNextPathNode);
 	CVector positionOnCurrentLinkIncludingLane(
 		pCurLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardY,
 		pCurLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardX,
