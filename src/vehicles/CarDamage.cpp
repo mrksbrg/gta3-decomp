@@ -238,6 +238,15 @@ DamageFrontBumper(CAutomobile *car, float impulse, float impulseMult, bool &doub
 	}
 }
 
+static void
+DamageBonnet(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+{
+	if(car->Damage.ApplyDamage(COMPONENT_DOOR_BONNET, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		car->SetDoorDamage(CAR_BONNET, DOOR_BONNET);
+		doubleMoney = true;
+	}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -296,10 +305,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 					GetComponentWorldPosition(CAR_BONNET, pos);
 					dmgDrawCarCollidingParticles(pos, impulse);
 					if(GetModelIndex() != MI_DODO)
-					if(Damage.ApplyDamage(COMPONENT_DOOR_BONNET, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-						SetDoorDamage(CAR_BONNET, DOOR_BONNET);
-						doubleMoney = true;
-					}
+					DamageBonnet(this, impulse, impulseMult, doubleMoney);
 				}
 				break;
 
