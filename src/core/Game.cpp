@@ -1014,6 +1014,17 @@ void CGame::InitialiseWhenRestarting(void)
 	DMAudio.ChangeMusicMode(MUSICMODE_GAME);
 }
 
+static void
+UpdatePickupsAndGarages()
+{
+	CPacManPickups::Update();
+	CPickups::Update();
+	CGarages::Update();
+	CRubbish::Update();
+	CSpecialFX::Update();
+	CTimeCycle::Update();
+}
+
 void CGame::Process(void) 
 {
 	CPad::UpdatePads();
@@ -1085,12 +1096,7 @@ void CGame::Process(void)
 		POP_MEMID();
 
 		gAccidentManager.Update();
-		CPacManPickups::Update();
-		CPickups::Update();
-		CGarages::Update();
-		CRubbish::Update();
-		CSpecialFX::Update();
-		CTimeCycle::Update();
+		UpdatePickupsAndGarages();
 		if (CReplay::ShouldStandardCameraBeProcessed())
 			TheCamera.Process();
 		CCullZones::Update();
