@@ -18,6 +18,7 @@ sys.path.insert(0, HERE)
 import backlog  # noqa: E402
 import covmap  # noqa: E402
 import cppscan  # noqa: E402
+import find_blocks  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
@@ -326,6 +327,95 @@ class Identical(unittest.TestCase):
             self.assertIn("no mutation score", step.splits_untested(["c.cpp", "new.cpp"]))
 
 
+BLOCKS = """void
+CFoo::Tick(CPed *ped)
+{
+	int i;
+	float far;
+
+	m_n = 0;
+
+	// all near ones
+	for(i = 0; i < 4; i++){
+		if(ped->m_near[i])
+			m_n++;
+		Look("i", ped);
+	}
+
+	far = 1.0f;
+	while(m_n > 2){
+		if(far > 5.0f)
+			break;
+		far += 1.0f;
+		m_n--;
+	}
+	if(far > 3.0f){
+		Look("far", ped);
+		if(m_n == 0)
+			return;
+		m_n = 0;
+	}
+#ifdef FIX_BUGS
+	if(m_n == 1){
+		m_n = 0;
+		Look("one", ped);
+	}
+#endif
+}
+"""
+
+
+class FindBlocks(unittest.TestCase):
+    def setUp(self):
+        self.function, = cppscan.functions(BLOCKS)
+        self.found = {(b.first, b.last): b for b in find_blocks.blocks(BLOCKS, self.function)}
+
+    def test_what_is_tried(self):
+        self.assertIn((10, 14), self.found)  # the for
+        self.assertIn((17, 22), self.found)  # its break stays inside
+        for first, last in self.found:
+            self.assertFalse(first <= 26 <= last, "a return would leave another function")
+            self.assertLess(last, 29, "it is inside an #ifdef")
+
+    def test_extract(self):
+        block = self.found[10, 14]
+        block.members = {"m_n", "Look"}  # what the compiler would miss
+        out = find_blocks.extract(BLOCKS, block, "CountNear")
+        self.assertTrue(out.startswith("""static void
+CountNear(CFoo *foo, CPed *ped)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		if(ped->m_near[i])
+			foo->m_n++;
+		foo->Look("i", ped);
+	}
+}
+
+void
+CFoo::Tick(CPed *ped)
+{
+	float far;
+"""), out)
+        self.assertIn("	// all near ones\n	CountNear(this, ped);\n\n	far = 1.0f;\n", out)
+
+    def test_enum_values_are_constants(self):
+        headers = "class CFoo {\n\tenum State {\n\t\tIDLE = 0, // or BUSY\n\t\tLIFTING\n\t};\n\tint m_n;\n};\n"
+        self.assertEqual(find_blocks.constants({"LIFTING", "BUSY", "m_n"}, headers), {"LIFTING"})
+        block = self.found[10, 14]
+        block.members, block.statics = {"m_n"}, {"Look"}  # so a constant is written like a static
+        self.assertIn("\tCFoo::Look(\"i\", ped);\n", find_blocks.extract(BLOCKS, block, "CountNear"))
+
+    def test_changed_value_comes_back(self):
+        block = self.found[17, 22]
+        block.members = {"m_n"}
+        out = find_blocks.extract(BLOCKS, block, "Shrink")
+        self.assertIn("Shrink(CFoo *foo, float &far)\n", out)
+        self.assertIn("	Shrink(this, far);\n", out)
+        self.assertIn("	float far;\n", out[out.index("CFoo::Tick"):])
+
+
 class Series(unittest.TestCase):
     ROW = {"id": "win-001", "file": "src/peds/Ped.cpp", "goal": "function CPed::Wait", "start": "c00f8a95", "result": "open"}
 
@@ -608,6 +698,20 @@ class Replayed(unittest.TestCase):
         # not the condition it was: nothing follows for the helper
         got = self.named({}, new.replace("c->x &&", "c->z &&"), old, {6: "r1", 7: "", 8: ""})
         self.assertEqual(got["return c->a > 1 || c->b;"], "")
+
+    def test_this_becomes_a_parameter(self):
+        old = "void\nCCar::f(CPed *p)\n{\n\tone();\n\tif(p->car == this || m_health < 1 && IsMine(this)){\n\t\ttwo();\n\t}\n}\n"
+        new = ("static bool\nh(CCar *car, CPed *p)\n{\n\treturn p->car == car || car->m_health < 1 && IsMine(car);\n}\n\n" + old).replace(
+            "if(p->car == this || m_health < 1 && IsMine(this))", "if(h(this, p))")
+        line = "return p->car == car || car->m_health < 1 && IsMine(car);"
+        self.assertEqual(self.named({5: "r1"}, new, old)[line], "r1")
+        self.assertEqual(self.named({5: ""}, new, old)[line], "")
+        # another object is no `this`, nor is a parameter that is changed or hidden
+        self.assertEqual(self.named({5: "r1"}, new.replace("h(this, p)", "h(p->car, p)"), old)[line], "")
+        self.assertEqual(self.named({5: "r1"}, new.replace("\treturn", "\tcar = other();\n\treturn"), old)[line], "")
+        self.assertEqual(self.named({5: "r1"}, new.replace("\treturn", "\tCCar *car = other();\n\treturn"), old)[line], "")
+        # one of two calls gives something else
+        self.assertEqual(self.named({5: "r1"}, new.replace("two();", "two(h(other, p));"), old)[line], "")
 
     def test_brackets_that_matter(self):
         from replayed import canon

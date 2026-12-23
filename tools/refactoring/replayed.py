@@ -491,6 +491,29 @@ def settle(trees, known, calls):
                     add(places[0][0], trees[name].runs)
 
 
+def as_member(helper, texts):
+    """The text of a new function with `this` instead of the parameter that every call gives
+    `this` for: `foo(car)` in it was `foo(this)` before."""
+    calls, name = [], helper.name.split("::")[-1]
+    for text in texts:
+        text = cppscan.blank(text)
+        body = text.find("{")
+        for m in re.finditer(r"\b%s\s*\(" % re.escape(name), text):
+            if m.start() > body:
+                calls.append(reach.pieces(text, m.end()))
+    try:
+        names = [re.search(r"(\w+)\s*$", p) for p in reach.parameters(helper)]
+    except (ValueError, IndexError):
+        return helper.text
+    text, body = helper.text, helper.text.find("{")
+    for i, n in enumerate(names):
+        if n and calls and all(len(c) == len(names) and c[i] == "this" for c in calls):
+            word = n.group(1)
+            if not re.search(r"\b%s\s*(=(?!=)|\+\+|--|\+=|-=)|(\+\+|--|&)\s*%s\b(?!\s*(->|\.))|[*&\w]\s+[*&]*%s\s*[=;,]" % (word, word, word), text[body:]):
+                text = text[:body] + re.sub(r"(?<![\w.>:])%s\b" % word, "this", text[body:])
+    return text
+
+
 def carry(rel, before, after, state):
     """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known}."""
     fs, gs = splits.functions(before), splits.functions(after)
@@ -514,8 +537,10 @@ def carry(rel, before, after, state):
     for f in theirs:
         was.update(code_lines(f))
     known, trees, problems, kept, mine = {}, {}, {}, set(), {}
+    texts = [g.text for g in changed]
+    seen = {id(g): g if g.name in old else g._replace(text=as_member(g, texts)) for g in changed}  # as the old code would write it
     for g in changed:
-        mine.update(code_lines(g))
+        mine.update(code_lines(seen[id(g)]))
     known.update(match(was, mine, state))
     for g in changed:
         here = code_lines(g)
@@ -526,7 +551,7 @@ def carry(rel, before, after, state):
                 kept.update(b[j:j + n])
             known.update(match(theirs, here, state))
         try:
-            trees[g.name] = Parser(g.text, g.start).body()
+            trees[g.name] = Parser(seen[id(g)].text, g.start).body()
         except (Unreadable, ValueError, StopIteration, IndexError) as e:
             problems[g.name] = "its statements cannot be read (%s)" % e
     heads = {}
