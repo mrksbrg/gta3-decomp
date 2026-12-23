@@ -196,10 +196,16 @@ cAudioManager::CreateEntity(eAudioType type, void *entity)
 	return AEHANDLE_ERROR_NOFREESLOT;
 }
 
+static bool8
+IsEntityUsed(cAudioManager *manager, int32 id)
+{
+	return manager->m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && manager->m_asAudioEntities[id].m_bIsUsed;
+}
+
 void
 cAudioManager::DestroyEntity(int32 id)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed) {
+	if (IsEntityUsed(this, id)) {
 		m_asAudioEntities[id].m_bIsUsed = FALSE;
 		for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
 			if (id == m_aAudioEntityOrderList[i]) {
@@ -215,7 +221,7 @@ cAudioManager::DestroyEntity(int32 id)
 bool8
 cAudioManager::GetEntityStatus(int32 id)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+	if (IsEntityUsed(this, id))
 		return m_asAudioEntities[id].m_bStatus;
 	return FALSE;
 }
@@ -223,7 +229,7 @@ cAudioManager::GetEntityStatus(int32 id)
 void
 cAudioManager::SetEntityStatus(int32 id, bool8 status)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+	if (IsEntityUsed(this, id))
 		m_asAudioEntities[id].m_bStatus = status;
 }
 
