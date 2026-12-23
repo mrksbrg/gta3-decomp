@@ -503,7 +503,7 @@ CTrain::OpenTrainDoor(float ratio)
 
 
 static void
-StoreStationCoors()
+StoreElTrainStationCoors()
 {
 	int i, j;
 
@@ -511,6 +511,14 @@ StoreStationCoors()
 		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
 		CTrain::aStationCoors[i] = pTrackNodes[j].p;
 	}
+}
+
+static void
+StoreStationCoors()
+{
+	int i, j;
+
+	StoreElTrainStationCoors();
 	for(i = 0; i < 4; i++){
 		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
 		CTrain::aStationCoors_S[i] = pTrackNodes_S[j].p;
