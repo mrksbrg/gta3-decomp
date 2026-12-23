@@ -2069,6 +2069,25 @@ TurnEntityByExplosion(CPhysical *pEntity, const CVector &position, const CVector
 	                        0.0f, 0.0f, fPointZ);
 }
 
+static void
+DamageUprootedObject(CPhysical *pEntity, CObject *pObject)
+{
+	int16 modelId = pEntity->GetModelIndex();
+	if(modelId != MI_FIRE_HYDRANT ||
+	   pObject->bHasBeenDamaged) {
+		if(pEntity->IsObject() &&
+		   modelId != MI_EXPLODINGBARREL &&
+		   modelId != MI_PETROLPUMP)
+			pObject->bHasBeenDamaged = true;
+	} else {
+		CVector pos = pEntity->GetPosition();
+		pos.z -= 0.5f;
+		CParticleObject::AddObject(POBJECT_FIRE_HYDRANT,
+		                           pos, true);
+		pObject->bHasBeenDamaged = true;
+	}
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -2091,20 +2110,7 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 							} else {
 								pObject->SetIsStatic(false);
 								pObject->AddToMovingList();
-								int16 modelId = pEntity->GetModelIndex();
-								if(modelId != MI_FIRE_HYDRANT ||
-								   pObject->bHasBeenDamaged) {
-									if(pEntity->IsObject() &&
-									   modelId != MI_EXPLODINGBARREL &&
-									   modelId != MI_PETROLPUMP)
-										pObject->bHasBeenDamaged = true;
-								} else {
-									CVector pos = pEntity->GetPosition();
-									pos.z -= 0.5f;
-									CParticleObject::AddObject(POBJECT_FIRE_HYDRANT,
-									                           pos, true);
-									pObject->bHasBeenDamaged = true;
-								}
+								DamageUprootedObject(pEntity, pObject);
 							}
 						}
 						if(pEntity->GetIsStatic()) {
