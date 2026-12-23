@@ -443,6 +443,20 @@ LimitCarCamAlpha(CCam *cam, float minAlphaAllowed, float maxAlphaAllowed)
 	}
 }
 
+static void
+UpdateCarBetaSpeed(CCam *cam, float targetBetaWithStickBlendAmount, float newAngleSpeedMaxBlendAmount, float angleChangeStep)
+{
+	if (targetBetaWithStickBlendAmount < -newAngleSpeedMaxBlendAmount)
+		targetBetaWithStickBlendAmount = -newAngleSpeedMaxBlendAmount;
+	else if (targetBetaWithStickBlendAmount > newAngleSpeedMaxBlendAmount)
+		targetBetaWithStickBlendAmount = newAngleSpeedMaxBlendAmount;
+
+	float angleChangeStepLeft = 1.0f - angleChangeStep;
+	cam->BetaSpeed = targetBetaWithStickBlendAmount * angleChangeStepLeft + angleChangeStep * cam->BetaSpeed;
+	if (Abs(cam->BetaSpeed) < 0.0001f)
+		cam->BetaSpeed = 0.0f;
+}
+
 // LCS cam hehe
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
@@ -726,15 +740,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float angleChangeStep = Pow(CARCAM_SET[camSetArrPos][8], CTimer::GetTimeStep());
 	float targetBetaWithStickBlendAmount = betaSpeedFromStickX + (targetBeta - Beta) / Max(CTimer::GetTimeStep(), 1.0f);
 
-	if (targetBetaWithStickBlendAmount < -newAngleSpeedMaxBlendAmount)
-		targetBetaWithStickBlendAmount = -newAngleSpeedMaxBlendAmount;
-	else if (targetBetaWithStickBlendAmount > newAngleSpeedMaxBlendAmount)
-		targetBetaWithStickBlendAmount = newAngleSpeedMaxBlendAmount;
-
 	float angleChangeStepLeft = 1.0f - angleChangeStep;
-	BetaSpeed = targetBetaWithStickBlendAmount * angleChangeStepLeft + angleChangeStep * BetaSpeed;
-	if (Abs(BetaSpeed) < 0.0001f)
-		BetaSpeed = 0.0f;
+	UpdateCarBetaSpeed(this, targetBetaWithStickBlendAmount, newAngleSpeedMaxBlendAmount, angleChangeStep);
 
 	float betaChangePerFrame;
 	if (mouseChangesBeta)
