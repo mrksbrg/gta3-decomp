@@ -654,9 +654,7 @@ ClipCamBehindPed(CCam *cam, const CVector &TargetCoors, float CamDist)
 				RwCameraSetNearClipPlane(Scene.camera, Min(ColCamDist-0.35f, DEFAULT_NEAR));
 			}
 		}else{
-			cam->Source = colPoint.point;
-			if(PedColDist < DEFAULT_NEAR + 0.3f)
-				RwCameraSetNearClipPlane(Scene.camera, Max(PedColDist-0.3f, 0.05f));
+			MoveCamToColPoint(cam, colPoint, PedColDist);
 		}
 	}
 	CWorld::pIgnoreEntity = nil;
