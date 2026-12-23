@@ -417,13 +417,19 @@ CObject::DeleteAllTempObjects()
 	}
 }
 
+static bool
+IsTempObject(CObject *pObject)
+{
+	return pObject && pObject->ObjectCreatedBy == TEMP_OBJECT;
+}
+
 void 
 CObject::DeleteAllTempObjectsInArea(CVector point, float fRadius) 
 {
 	CObjectPool *objectPool = CPools::GetObjectPool();
 	for (int32 i = 0; i < objectPool->GetSize(); i++) {
 		CObject *pObject = objectPool->GetSlot(i);
-		if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT && (point - pObject->GetPosition()).MagnitudeSqr() < SQR(fRadius)) {
+		if (IsTempObject(pObject) && (point - pObject->GetPosition()).MagnitudeSqr() < SQR(fRadius)) {
 			CWorld::Remove(pObject);
 			delete pObject;
 		}
