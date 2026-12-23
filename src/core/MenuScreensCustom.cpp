@@ -261,6 +261,15 @@ ApplyMSAALevel(void)
 	}
 }
 
+static void
+RevertMSAALevel(void)
+{
+	if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
+		FrontEndMenuManager.m_nDisplayMSAALevel = FrontEndMenuManager.m_nPrefsMSAALevel;
+		FrontEndMenuManager.SetHelperText(3);
+	}
+}
+
 void MultiSamplingButtonPress(int8 action) {
 	if (action == FEOPTION_ACTION_SELECT) {
 		ApplyMSAALevel();
@@ -271,10 +280,7 @@ void MultiSamplingButtonPress(int8 action) {
 			WrapMSAALevel();
 		}
 	} else if (action == FEOPTION_ACTION_FOCUSLOSS) {
-		if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
-			FrontEndMenuManager.m_nDisplayMSAALevel = FrontEndMenuManager.m_nPrefsMSAALevel;
-			FrontEndMenuManager.SetHelperText(3);
-		}
+		RevertMSAALevel();
 	}
 }
 
