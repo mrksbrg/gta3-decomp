@@ -675,6 +675,13 @@ CanFireAtTarget(CPed *ped, CWeaponInfo *wepInfo, float distWithTargetSc, float w
 		&& distWithTargetSc < wepRange;
 }
 
+static bool
+MustKeepLongDistance(CPed *ped)
+{
+	return ped->GetWeapon()->m_eWeaponType > WEAPONTYPE_COLT45
+		|| ped->m_fleeFrom && ped->m_fleeFrom->IsObject();
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1164,8 +1171,7 @@ CPed::ProcessObjective(void)
 						}
 						if (bObstacleShowedUpDuringKillObjective) {
 							if (m_nPedType == PEDTYPE_COP) {
-								if (GetWeapon()->m_eWeaponType > WEAPONTYPE_COLT45
-									|| m_fleeFrom && m_fleeFrom->IsObject()) {
+								if (MustKeepLongDistance(this)) {
 									maxDistToKeep = 6.0f;
 								} else if (m_fleeFrom && m_fleeFrom->IsVehicle()) {
 									maxDistToKeep = 4.0f;
