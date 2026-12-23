@@ -693,6 +693,13 @@ IsRandomPed(CPed *ped)
 	return !ped->IsPlayer() && ped->CharCreatedBy != MISSION_CHAR;
 }
 
+static void
+ShowPedInBus(CPed *ped, CVehicle *veh)
+{
+	if (veh->bIsBus)
+		ped->bRenderPedInCar = true;
+}
+
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 {
@@ -806,8 +813,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		veh->AutoPilot.m_nCruiseSpeed = 0;
 		LeaveCar(this, veh, teleportNeeded, isLow);
 		bChangedSeat = false;
-		if (veh->bIsBus)
-			bRenderPedInCar = true;
+		ShowPedInBus(this, veh);
 
 		SetRadioStation();
 		AbandonCarAsDriver(this, veh);
