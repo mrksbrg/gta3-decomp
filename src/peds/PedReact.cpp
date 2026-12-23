@@ -270,13 +270,19 @@ FightOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 }
 
 static void
+WarnGangOfAttacker(CPed *ped, CPed *attackerPed)
+{
+	if (ShouldRegisterThreatWithGang(ped)) {
+		ped->RegisterThreatWithGangPeds(attackerPed);
+	}
+}
+
+static void
 FaceOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 {
 	if (ped->m_pedStats->m_fear <= 100 - attackerPed->m_pedStats->m_temper) {
 		if (ped->m_pedStats != attackerPed->m_pedStats) {
-			if (ShouldRegisterThreatWithGang(ped)) {
-				ped->RegisterThreatWithGangPeds(attackerPed);
-			}
+			WarnGangOfAttacker(ped, attackerPed);
 			FightOrFleeAttacker(ped, attacker, attackerPed);
 		}
 	} else {
