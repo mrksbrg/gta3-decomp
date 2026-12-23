@@ -65,4 +65,4 @@ lap1-063,src/core/ZoneCull.cpp,function CCullZones::ReplaceSetForAllGroups,2026-
 lap1-064,src/core/ZoneCull.cpp,function CCullZones::PickRandomSetForGroup,2026-12-23 16:56,ab7500bfe8,1.95,1,2026-12-23 16:56,69a5db727f,1.98,kept
 lap1-065,src/core/main.cpp,function Render2dStuff,2026-12-23 16:57,8bb114a9ad,2.66,1,2026-12-23 16:57,7e2e053692,2.72,kept
 lap1-066,src/core/main.cpp,function Idle,2026-12-23 16:57,367421e6a0,2.72,3,2026-12-23 16:57,21f2d94bd0,2.92,kept
-lap1-067,src/core/main.cpp,function DoFade,2026-12-23 16:58,c10a6e9e88,2.92,,,,,open
+lap1-067,src/core/main.cpp,function DoFade,2026-12-23 16:58,c10a6e9e88,2.92,3,2026-12-23 16:58,80a976f9dc,2.95,kept
