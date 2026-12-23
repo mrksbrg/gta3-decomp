@@ -356,6 +356,16 @@ CPed::SetSeekBoatPosition(CVehicle *boat)
 	SetPedState(PED_SEEK_IN_BOAT);
 }
 
+static void
+EnterBoatOnArrival(CPed *ped)
+{
+	if (ped->Seek()) {
+		// We arrived to the boat
+		ped->m_vehDoor = 0;
+		ped->SetEnterCar(ped->m_carInObjective, 0);
+	}
+}
+
 void
 CPed::SeekBoatPosition(void)
 {
@@ -370,11 +380,7 @@ CPed::SeekBoatPosition(void)
 		boatEnterPos += m_carInObjective->GetPosition();
 		SetMoveState(PEDMOVE_WALK);
 		m_vecSeekPos = boatEnterPos;
-		if (Seek()) {
-			// We arrived to the boat
-			m_vehDoor = 0;
-			SetEnterCar(m_carInObjective, 0);
-		}
+		EnterBoatOnArrival(this);
 	} else
 		RestorePreviousState();
 }
