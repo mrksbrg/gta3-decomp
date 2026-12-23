@@ -6204,6 +6204,12 @@ CannotStepAway(CPed *ped, uint8 animType)
 	return ped->m_nPedState == PED_STEP_AWAY || !ped->IsPedInControl() || ((ped->IsPlayer() || !ped->bRespondsToThreats) && animType == 0);
 }
 
+static bool
+CanSeeDanger(CPhysical *reason, uint8 animType, float neededTurn, bool vehPressedHorn)
+{
+	return neededTurn <= DEGTORAD(90.0f) || reason->GetModelIndex() == MI_RCBANDIT || vehPressedHorn || animType != 0;
+}
+
 void
 CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 {
@@ -6232,7 +6238,7 @@ CPed::SetEvasiveStep(CPhysical *reason, uint8 animType)
 		}
 	}
 
-	if (neededTurn <= DEGTORAD(90.0f) || reason->GetModelIndex() == MI_RCBANDIT || vehPressedHorn || animType != 0) {
+	if (CanSeeDanger(reason, animType, neededTurn, vehPressedHorn)) {
 		SetLookFlag(reason, true);
 		if ((CGeneral::GetRandomNumber() & 1) && reason->GetModelIndex() != MI_RCBANDIT && animType == 0) {
 			stepAnim = ANIM_STD_HAILTAXI;
