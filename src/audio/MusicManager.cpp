@@ -324,6 +324,12 @@ cMusicManager::Terminate()
 	m_bIsInitialised = FALSE;
 }
 
+static bool
+IsModeChange(uint8 mode, uint8 mode2, uint8 musicMode)
+{
+	return mode2 != musicMode || mode == MUSICMODE_FRONTEND && mode2 == MUSICMODE_FRONTEND;
+}
+
 void
 cMusicManager::ChangeMusicMode(uint8 mode)
 {
@@ -348,7 +354,7 @@ cMusicManager::ChangeMusicMode(uint8 mode)
 	default: return;
 	}
 
-	if (mode2 != m_nMusicMode || mode == MUSICMODE_FRONTEND && mode2 == MUSICMODE_FRONTEND) {
+	if (IsModeChange(mode, mode2, m_nMusicMode)) {
 		switch (mode)
 		{
 		case MUSICMODE_FRONTEND:
