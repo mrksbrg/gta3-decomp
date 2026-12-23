@@ -278,6 +278,15 @@ ApproachAngularSpeed(CHeli *heli, float targetAngularSpeed, float angularSpeedDi
 		heli->m_fAngularSpeed += angularSpeedInc;
 }
 
+static void
+ChooseChaseDistance(CHeli *heli, float &targetHeight)
+{
+	if(heli->m_heliType == HELI_TYPE_CATALINA)
+		targetHeight = 4.0f;
+	else
+		targetHeight = 30.0f - heli->m_nHeliId*7.5f;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -426,10 +435,7 @@ CHeli::ProcessControl(void)
 #endif
 	case HELI_STATUS_CHASE_PLAYER:{
 		float targetHeight;
-		if(m_heliType == HELI_TYPE_CATALINA)
-			targetHeight = 4.0f;
-		else
-			targetHeight = 30.0f - m_nHeliId*7.5f;
+		ChooseChaseDistance(this, targetHeight);
 		if(fTargetDist < 1.0f ||
 		   fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(GetPosition(), FindPlayerCoors(), true, false, false, false, false, false))
 			m_heliStatus = HELI_STATUS_HOVER;
