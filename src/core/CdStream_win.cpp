@@ -207,6 +207,12 @@ WakeStreamThread(void)
 		printf("Signal Sema Error\n");
 }
 
+static bool
+IsChannelBusy(CdReadInfo *pChannel)
+{
+	return pChannel->nSectorsToRead != 0 || pChannel->bReading;
+}
+
 int32
 CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 {
@@ -229,7 +235,7 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 	
 	if ( _gbCdStreamAsync )
 	{
-		if ( pChannel->nSectorsToRead != 0 || pChannel->bReading )
+		if (IsChannelBusy(pChannel))
 			return STREAM_NONE;
 		
 		SetUpRequest(pChannel, buffer, offset, size);
