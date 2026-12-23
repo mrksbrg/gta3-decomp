@@ -286,6 +286,19 @@ TurnCarTowardsNode(CAutomobile* pVehicle, const CVector2D& vecBetweenNodes, floa
 	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
 }
 
+static void
+ChooseLinkToComeFrom(CAutomobile* pVehicle, CPathNode* pCurNode, int32 curNodeId)
+{
+	int16 nextConnection = pVehicle->AutoPilot.m_nNextPathNodeInfo;
+	int16 newLink;
+	while (nextConnection == pVehicle->AutoPilot.m_nNextPathNodeInfo){
+		newLink = CGeneral::GetRandomNumber() % pCurNode->numLinks;
+		nextConnection = ThePaths.m_carPathConnections[newLink + pCurNode->firstLink];
+	}
+	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = nextConnection;
+	pVehicle->AutoPilot.m_nCurrentDirection = (ThePaths.ConnectedNode(newLink + pCurNode->firstLink) >= curNodeId) ? 1 : -1;
+}
+
 void
 CCarCtrl::GenerateOneRandomCar()
 {
@@ -398,14 +411,7 @@ CCarCtrl::GenerateOneRandomCar()
 		delete pVehicle;
 		return;
 	}
-	int16 nextConnection = pVehicle->AutoPilot.m_nNextPathNodeInfo;
-	int16 newLink;
-	while (nextConnection == pVehicle->AutoPilot.m_nNextPathNodeInfo){
-		newLink = CGeneral::GetRandomNumber() % pCurNode->numLinks;
-		nextConnection = ThePaths.m_carPathConnections[newLink + pCurNode->firstLink];
-	}
-	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = nextConnection;
-	pVehicle->AutoPilot.m_nCurrentDirection = (ThePaths.ConnectedNode(newLink + pCurNode->firstLink) >= curNodeId) ? 1 : -1;
+	ChooseLinkToComeFrom(pVehicle, pCurNode, curNodeId);
 	CVector2D vecBetweenNodes = pNextNode->GetPosition() - pCurNode->GetPosition();
 	TurnCarTowardsNode(pVehicle, vecBetweenNodes, distanceBetweenNodes);
 
