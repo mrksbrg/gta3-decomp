@@ -170,11 +170,17 @@ CPlayerPed::ReactivatePlayerPed(int32 index)
 	CWorld::Add(CWorld::Players[index].m_pPed);
 }
 
+static bool
+DoesSprintCostEnergy(CPlayerPed *player)
+{
+	return player->m_fCurrentStamina > -150.0f && !CWorld::Players[CWorld::PlayerInFocus].m_bInfiniteSprint
+		&& !player->m_bAdrenalineActive;
+}
+
 void
 CPlayerPed::UseSprintEnergy(void)
 {
-	if (m_fCurrentStamina > -150.0f && !CWorld::Players[CWorld::PlayerInFocus].m_bInfiniteSprint
-		&& !m_bAdrenalineActive) {
+	if (DoesSprintCostEnergy(this)) {
 		m_fCurrentStamina = m_fCurrentStamina - CTimer::GetTimeStep();
 		m_fStaminaProgress = m_fStaminaProgress + CTimer::GetTimeStep();
 	}
