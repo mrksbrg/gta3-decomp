@@ -14,67 +14,6 @@
 #include "SpecialFX.h"
 #include "Shadows.h"
 
-static void
-StoreShadowForVisibleCar(CAutomobile *pCar)
-{
-	CVector CarPos = pCar->GetPosition();
-	float fDistToCamSqr = (CarPos - TheCamera.GetPosition()).MagnitudeSqr2D();
-
-	if ( CCutsceneMgr::IsRunning() )
-		fDistToCamSqr /= SQR(TheCamera.LODDistMultiplier) * 4.0f;
-
-	float fDrawDistance = 18.0f;
-
-	if ( fDistToCamSqr < SQR(fDrawDistance) )
-	{
-		float fDistToCam = Sqrt(fDistToCamSqr);
-		
-		//fDistToCam == 0             -> 4
-		//fDistToCam == fDrawDistance -> 0
-		float fMult = 1.0f - (4.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/4.0f))) );
-
-		int32 nColorStrength;
-
-		if ( fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f))) )
-			nColorStrength = (int32)(CTimeCycle::GetShadowStrength() * fMult);
-		else
-			nColorStrength = CTimeCycle::GetShadowStrength();
-
-		float fVehicleHeight  = pCar->GetColModel()->boundingBox.GetSize().y;
-		float fVehicleWidth   = pCar->GetColModel()->boundingBox.GetSize().x;
-
-		if ( pCar->GetModelIndex() == MI_DODO )
-		{
-			fVehicleHeight *= 0.9f;
-			fVehicleWidth  *= 0.4f;
-		}
-
-		CarPos.x -= pCar->GetForward().x * ((fVehicleHeight / 2) - pCar->GetColModel()->boundingBox.max.y);
-		CarPos.y -= pCar->GetForward().y * ((fVehicleHeight / 2) - pCar->GetColModel()->boundingBox.max.y);
-
-		if ( pCar->GetUp().z > 0.0f )
-		{
-			CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &CarPos,
-				pCar->GetForward().x * (fVehicleHeight / 2),
-				pCar->GetForward().y * (fVehicleHeight / 2),
-				pCar->GetRight().x   * (fVehicleWidth  / 2),
-				pCar->GetRight().y   * (fVehicleWidth  / 2),
-				nColorStrength, nColorStrength, nColorStrength, nColorStrength,
-				4.5f, false, 1.0f);
-		}
-		else
-		{
-			CShadows::StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &CarPos,
-				pCar->GetForward().x * (fVehicleHeight / 2),
-				pCar->GetForward().y * (fVehicleHeight / 2),
-				-pCar->GetRight().x  * (fVehicleWidth  / 2),
-				-pCar->GetRight().y  * (fVehicleWidth  / 2),
-				nColorStrength, nColorStrength, nColorStrength, nColorStrength,
-				4.5f, false, 1.0f);
-		}
-	}
-}
-
 void
 CShadows::StoreShadowForCar(CAutomobile *pCar)
 {
@@ -82,7 +21,62 @@ CShadows::StoreShadowForCar(CAutomobile *pCar)
 
 	if ( CTimeCycle::GetShadowStrength() != 0 )
 	{
-		StoreShadowForVisibleCar(pCar);
+		CVector CarPos = pCar->GetPosition();
+		float fDistToCamSqr = (CarPos - TheCamera.GetPosition()).MagnitudeSqr2D();
+
+		if ( CCutsceneMgr::IsRunning() )
+			fDistToCamSqr /= SQR(TheCamera.LODDistMultiplier) * 4.0f;
+
+		float fDrawDistance = 18.0f;
+
+		if ( fDistToCamSqr < SQR(fDrawDistance) )
+		{
+			float fDistToCam = Sqrt(fDistToCamSqr);
+			
+			//fDistToCam == 0             -> 4
+			//fDistToCam == fDrawDistance -> 0
+			float fMult = 1.0f - (4.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/4.0f))) );
+
+			int32 nColorStrength;
+
+			if ( fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f))) )
+				nColorStrength = (int32)(CTimeCycle::GetShadowStrength() * fMult);
+			else
+				nColorStrength = CTimeCycle::GetShadowStrength();
+
+			float fVehicleHeight  = pCar->GetColModel()->boundingBox.GetSize().y;
+			float fVehicleWidth   = pCar->GetColModel()->boundingBox.GetSize().x;
+
+			if ( pCar->GetModelIndex() == MI_DODO )
+			{
+				fVehicleHeight *= 0.9f;
+				fVehicleWidth  *= 0.4f;
+			}
+
+			CarPos.x -= pCar->GetForward().x * ((fVehicleHeight / 2) - pCar->GetColModel()->boundingBox.max.y);
+			CarPos.y -= pCar->GetForward().y * ((fVehicleHeight / 2) - pCar->GetColModel()->boundingBox.max.y);
+
+			if ( pCar->GetUp().z > 0.0f )
+			{
+				StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &CarPos,
+					pCar->GetForward().x * (fVehicleHeight / 2),
+					pCar->GetForward().y * (fVehicleHeight / 2),
+					pCar->GetRight().x   * (fVehicleWidth  / 2),
+					pCar->GetRight().y   * (fVehicleWidth  / 2),
+					nColorStrength, nColorStrength, nColorStrength, nColorStrength,
+					4.5f, false, 1.0f);
+			}
+			else
+			{
+				StoreShadowToBeRendered(SHADOWTYPE_DARK, gpShadowCarTex, &CarPos,
+					pCar->GetForward().x * (fVehicleHeight / 2),
+					pCar->GetForward().y * (fVehicleHeight / 2),
+					-pCar->GetRight().x  * (fVehicleWidth  / 2),
+					-pCar->GetRight().y  * (fVehicleWidth  / 2),
+					nColorStrength, nColorStrength, nColorStrength, nColorStrength,
+					4.5f, false, 1.0f);
+			}
+		}
 	}
 }
 
