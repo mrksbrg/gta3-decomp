@@ -1156,6 +1156,44 @@ IsBlurToReset()
 	return TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_SNIPER || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE;
 }
 
+static void
+UpdateGame(void)
+{
+	CEventList::Update();
+	CParticle::Update();
+	gFireManager.Update();
+	CPopulation::Update();
+	CWeapon::UpdateWeapons();
+	if (!CCutsceneMgr::IsRunning())
+		CTheCarGenerators::Process();
+	if (!CReplay::IsPlayingBack())
+		CCranes::UpdateCranes();
+	CClouds::Update();
+	CMovingThings::Update();
+	CWaterCannons::Update();
+	CUserDisplay::Process();
+	CReplay::Update();
+
+	PUSH_MEMID(MEMID_WORLD);
+	CWorld::Process();
+	POP_MEMID();
+
+	gAccidentManager.Update();
+	UpdatePickupsAndGarages();
+	if (CReplay::ShouldStandardCameraBeProcessed())
+		TheCamera.Process();
+	CCullZones::Update();
+	if (!CReplay::IsPlayingBack())
+		CGameLogic::Update();
+	CBridge::Update();
+	UpdateCoronasAndShadows();
+	gPhoneInfo.Update();
+	if (!CReplay::IsPlayingBack())
+	{
+		UpdateRandomCars();
+	}
+}
+
 void CGame::Process(void) 
 {
 	CPad::UpdatePads();
@@ -1197,39 +1235,7 @@ void CGame::Process(void)
 #ifdef GTA_SCENE_EDIT
 		CSceneEdit::Update();
 #endif
-		CEventList::Update();
-		CParticle::Update();
-		gFireManager.Update();
-		CPopulation::Update();
-		CWeapon::UpdateWeapons();
-		if (!CCutsceneMgr::IsRunning())
-			CTheCarGenerators::Process();
-		if (!CReplay::IsPlayingBack())
-			CCranes::UpdateCranes();
-		CClouds::Update();
-		CMovingThings::Update();
-		CWaterCannons::Update();
-		CUserDisplay::Process();
-		CReplay::Update();
-
-		PUSH_MEMID(MEMID_WORLD);
-		CWorld::Process();
-		POP_MEMID();
-
-		gAccidentManager.Update();
-		UpdatePickupsAndGarages();
-		if (CReplay::ShouldStandardCameraBeProcessed())
-			TheCamera.Process();
-		CCullZones::Update();
-		if (!CReplay::IsPlayingBack())
-			CGameLogic::Update();
-		CBridge::Update();
-		UpdateCoronasAndShadows();
-		gPhoneInfo.Update();
-		if (!CReplay::IsPlayingBack())
-		{
-			UpdateRandomCars();
-		}
+		UpdateGame();
 	}
 #ifdef GTA_PS2
 	CMemCheck::DoTest();
