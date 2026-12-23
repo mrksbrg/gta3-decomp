@@ -3,3 +3,4 @@ mac-001,src/audio/AudioLogic.cpp,function cAudioManager::ProcessVehicleEngine,20
 mac-002,src/animation/RpAnimBlend.cpp,smell duplicated search for the n-th animation,2026-12-23 15:46,33bed469c7,9.38,2,2026-12-23 15:46,f200578a8e,10.0,kept
 mac-003,src/modelinfo/PedModelInfo.cpp,smell nested handling of nodes with a frame,2026-12-23 15:46,2d723eedd8,9.09,2,2026-12-23 15:46,a293f9cd95,9.68,kept
 mac-004,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:10,740dc1389a,3.26,0,2026-12-23 17:10,c567de9a59,3.26,undone
+mac-005,src/audio/AudioLogicScriptObject.cpp,smell nested and complex functions,2026-12-23 17:10,343d9f5997,3.72,,,,,open
