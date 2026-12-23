@@ -823,6 +823,20 @@ ShouldCorrectAlpha(CVehicle *car, bool isCar, float &xMovement, float &yMovement
 	return correctAlpha;
 }
 
+static void
+PlaceCamBehindCar(CCam *cam, CVehicle *car)
+{
+	cam->ResetStatics = false;
+	cam->Rotating = false;
+	cam->m_bCollisionChecksOn = true;
+	// TheCamera.m_bResetOldMatrix = 1;
+
+	// Garage exit cam is not working well in III...
+	// if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
+	// {
+	TurnCamBehindCar(cam, car);
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -931,15 +945,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// Called when we just entered the car, just started to look behind or returned back from looking left, right or behind
 	if (ShouldResetCarCam(this)) {
-		ResetStatics = false;
-		Rotating = false;
-		m_bCollisionChecksOn = true;
-		// TheCamera.m_bResetOldMatrix = 1;
-
-		// Garage exit cam is not working well in III...
-		// if (!TheCamera.m_bJustCameOutOfGarage) // && !sthForScript)
-		// {
-		TurnCamBehindCar(this, car);
+		PlaceCamBehindCar(this, car);
 		// }
 
 		m_aTargetHistoryPosOne = TargetCoors - nextDistance * Front;
