@@ -1558,6 +1558,12 @@ CPed::CreateDeadPedMoney(void)
 	}
 }
 
+static bool
+IsNoWeaponToDrop(eWeaponType weapon, int weaponAmmo)
+{
+	return weapon == WEAPONTYPE_UNARMED || weapon == WEAPONTYPE_DETONATOR || weaponAmmo == 0;
+}
+
 void
 CPed::CreateDeadPedWeaponPickups(void)
 {
@@ -1572,7 +1578,7 @@ CPed::CreateDeadPedWeaponPickups(void)
 
 		eWeaponType weapon = GetWeapon(i).m_eWeaponType;
 		int weaponAmmo = GetWeapon(i).m_nAmmoTotal;
-		if (weapon == WEAPONTYPE_UNARMED || weapon == WEAPONTYPE_DETONATOR || weaponAmmo == 0)
+		if (IsNoWeaponToDrop(weapon, weaponAmmo))
 			continue;
 
 		angleToPed = i * 1.75f;
