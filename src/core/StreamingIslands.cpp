@@ -246,6 +246,12 @@ RemoveBigBuilding(CEntity *e)
 	}
 }
 
+static bool
+IsBigBuildingOfLevel(CEntity *e, eLevelName level)
+{
+	return e && e->bIsBIGBuilding && e->m_level == level;
+}
+
 void
 CStreaming::RemoveBigBuildings(eLevelName level)
 {
@@ -255,7 +261,7 @@ CStreaming::RemoveBigBuildings(eLevelName level)
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetBuildingPool()->GetSlot(i);
-		if(e && e->bIsBIGBuilding && e->m_level == level){
+		if(IsBigBuildingOfLevel(e, level)){
 			RemoveBigBuilding(e);
 		}
 	}
