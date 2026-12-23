@@ -610,6 +610,22 @@ CVehicle::ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVec
 	return angularVelocity * CTimer::GetTimeStep();
 }
 
+static void
+MakeOccupantsFlee(CVehicle *veh)
+{
+	if (veh->pDriver) {
+		veh->SetStatus(STATUS_ABANDONED);
+		veh->pDriver->bFleeAfterExitingCar = true;
+		veh->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+	}
+	for (int i = 0; i < veh->m_nNumMaxPassengers; i++) {
+		if (veh->pPassengers[i]) {
+			veh->pPassengers[i]->bFleeAfterExitingCar = true;
+			veh->pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
+		}
+	}
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -676,17 +692,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 				switch (GetStatus()) {
 				case STATUS_SIMPLE:
 				case STATUS_PHYSICS:
-					if (pDriver) {
-						SetStatus(STATUS_ABANDONED);
-						pDriver->bFleeAfterExitingCar = true;
-						pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, this);
-					}
-					for (int i = 0; i < m_nNumMaxPassengers; i++) {
-						if (pPassengers[i]) {
-							pPassengers[i]->bFleeAfterExitingCar = true;
-							pPassengers[i]->SetObjective(OBJECTIVE_LEAVE_CAR, this);
-						}
-					}
+					MakeOccupantsFlee(this);
 					break;
 				default:
 					break;

@@ -223,3 +223,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,cMusicManager::GetNextCarTuning,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CPhysical::Add,src/entities/Physical.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Physical.cpp: None is new; CPhysical::Add differs
 2026-12-23,,D,CPhysical::AddCollisionRecord,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,cAudioManager::PlaySuspectLastSeen,src/audio/PolRadio.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/PolRadio.cpp: AddSuspectDirection is new; cAudioManager::PlaySuspectLastSeen differs; cAudioManager::PlaySuspectLastSeen is gone
+2026-12-23,,E,CVehicle::InflictDamage,src/vehicles/Vehicle.cpp,identical,19.44.35230,d06a7ceb3560,
