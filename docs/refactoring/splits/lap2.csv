@@ -59,3 +59,4 @@ src/peds/PedLineUp.cpp,src/peds/PedCarDoor.cpp,ab11eae2a3
 src/vehicles/CraneUpdate.cpp,src/vehicles/Cranes.cpp,e93a7edf3f
 src/text/MessageNumbers.cpp,src/text/Messages.cpp,6e20217b8e
 src/text/MessageText.cpp,src/text/Messages.cpp,6e20217b8e
+src/vehicles/VehicleFlying.cpp,src/vehicles/VehiclePhysics.cpp,e9203b3725

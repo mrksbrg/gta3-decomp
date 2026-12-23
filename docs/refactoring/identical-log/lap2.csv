@@ -1050,3 +1050,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,S,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalCollision.cpp src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CCrane::Update,src/vehicles/CraneUpdate.cpp src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,S,CMessages::InsertNumberInString,src/text/MessageNumbers.cpp src/text/MessageText.cpp src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,S,CVehicle::FlyingControl,src/vehicles/VehicleFlying.cpp src/vehicles/VehiclePhysics.cpp,identical,19.44.35230,d06a7ceb3560,
