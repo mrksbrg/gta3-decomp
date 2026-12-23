@@ -142,6 +142,22 @@ ProcessUpsideDownCar(CPlayerInfo *info)
 	}
 }
 
+static void
+UpdateDistanceTravelled()
+{
+	if (FindPlayerVehicle()) {
+		CVehicle *veh = FindPlayerVehicle();
+		veh->m_nZoneLevel = LEVEL_IGNORE;
+		for (int i = 0; i < ARRAY_SIZE(veh->pPassengers); i++) {
+			if (veh->pPassengers[i])
+				veh->pPassengers[i]->m_nZoneLevel = LEVEL_GENERIC;
+		}
+		CStats::DistanceTravelledInVehicle += veh->m_fDistanceTravelled;
+	} else {
+		CStats::DistanceTravelledOnFoot += FindPlayerPed()->m_fDistanceTravelled;
+	}
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -310,17 +326,7 @@ CPlayerInfo::Process(void)
 		}
 	}
 	ProcessUpsideDownCar(this);
-	if (FindPlayerVehicle()) {
-		CVehicle *veh = FindPlayerVehicle();
-		veh->m_nZoneLevel = LEVEL_IGNORE;
-		for (int i = 0; i < ARRAY_SIZE(veh->pPassengers); i++) {
-			if (veh->pPassengers[i])
-				veh->pPassengers[i]->m_nZoneLevel = LEVEL_GENERIC;
-		}
-		CStats::DistanceTravelledInVehicle += veh->m_fDistanceTravelled;
-	} else {
-		CStats::DistanceTravelledOnFoot += FindPlayerPed()->m_fDistanceTravelled;
-	}
+	UpdateDistanceTravelled();
 }
 
 bool
