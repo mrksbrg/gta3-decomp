@@ -328,6 +328,17 @@ LookAheadFromDriver(CCam *cam)
 	cam->Up.Normalise();
 }
 
+static void
+LookAlongAngles(CCam *cam, CVector &TargetCoors)
+{
+	TargetCoors.x = 3.0f * Cos(cam->Alpha) * Cos(cam->Beta) + cam->Source.x;
+	TargetCoors.y = 3.0f * Cos(cam->Alpha) * Sin(cam->Beta) + cam->Source.y;
+	TargetCoors.z = 3.0f * Sin(cam->Alpha) + cam->Source.z;
+	cam->Front = TargetCoors - cam->Source;
+	cam->Front.Normalise();
+	cam->Source += cam->Front*0.4f;
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -376,12 +387,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 
 		LookAroundFirstPerson(this);
 
-		TargetCoors.x = 3.0f * Cos(Alpha) * Cos(Beta) + Source.x;
-		TargetCoors.y = 3.0f * Cos(Alpha) * Sin(Beta) + Source.y;
-		TargetCoors.z = 3.0f * Sin(Alpha) + Source.z;
-		Front = TargetCoors - Source;
-		Front.Normalise();
-		Source += Front*0.4f;
+		LookAlongAngles(this, TargetCoors);
 
 		if(m_bCollisionChecksOn){
 			if(!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true)){
