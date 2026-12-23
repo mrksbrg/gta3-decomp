@@ -25,4 +25,4 @@ lap1-023,src/core/Cam.cpp,function CCam::Process_Fight_Cam,2026-12-23 16:31,ec3a
 lap1-024,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 16:32,05c2fd3f12,6.54,2,2026-12-23 16:32,c91c7404d3,6.93,kept
 lap1-025,src/core/CamScene.cpp,function CCam::Process_ReactionCam,2026-12-23 16:32,8a65f5d5d3,6.72,1,2026-12-23 16:32,ac9ad514cf,7.21,kept
 lap1-026,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:32,1e3cbb5aa7,9.53,1,2026-12-23 16:32,f2ad7b24d8,9.84,kept
-lap1-027,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:33,3ff4405ab8,9.84,,,,,open
+lap1-027,src/core/Clock.cpp,function CClock::Update,2026-12-23 16:33,3ff4405ab8,9.84,1,2026-12-23 16:33,c56cea42d5,10.0,kept
