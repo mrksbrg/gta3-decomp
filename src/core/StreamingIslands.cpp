@@ -232,23 +232,29 @@ CStreaming::RemoveIslandsNotUsed(eLevelName level)
 	}
 }
 
+static void
+RemoveBigBuilding(CEntity *e)
+{
+	CBaseModelInfo *mi;
+	mi = CModelInfo::GetModelInfo(e->GetModelIndex());
+	if(!e->bImBeingRendered){
+		e->DeleteRwObject();
+		if (mi->GetNumRefs() == 0)
+			CStreaming::RemoveModel(e->GetModelIndex());
+	}
+}
+
 void
 CStreaming::RemoveBigBuildings(eLevelName level)
 {
 	int i, n;
 	CEntity *e;
-	CBaseModelInfo *mi;
 
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetBuildingPool()->GetSlot(i);
 		if(e && e->bIsBIGBuilding && e->m_level == level){
-			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
-			if(!e->bImBeingRendered){
-				e->DeleteRwObject();
-				if (mi->GetNumRefs() == 0)
-					RemoveModel(e->GetModelIndex());
-			}
+			RemoveBigBuilding(e);
 		}
 	}
 }
