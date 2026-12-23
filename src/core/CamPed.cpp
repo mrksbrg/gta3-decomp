@@ -279,6 +279,19 @@ FindRotationSpeed(CCam *cam, float AngleToGoTo, bool Shooting, float &Accelerati
 	LimitRotationSpeed(Acceleration, MaxSpeed);
 }
 
+static bool
+IsPedShooting(CPed *ped)
+{
+	bool Shooting = false;
+	if(ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
+		if(CPad::GetPad(0)->GetWeapon())
+			Shooting = true;
+	if(ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
+	   ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
+		Shooting = false;
+	return Shooting;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -378,14 +391,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	float RealGroundDist = FindRealGroundDist(this);
 
 
-	bool Shooting = false;
-	CPed *ped = (CPed*)CamTargetEntity;
-	if(ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
-		if(CPad::GetPad(0)->GetWeapon())
-			Shooting = true;
-	if(ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_DETONATOR ||
-	   ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT)
-		Shooting = false;
+	bool Shooting = IsPedShooting((CPed*)CamTargetEntity);
 
 
 	if(m_fCloseInPedHeightOffset > 0.00001f)
