@@ -134,12 +134,18 @@ IsNotDrivingOrDead(CPed *ped)
 		ped->GetPedState() != PED_DEAD;
 }
 
+static bool
+IsSomeoneGettingInOrOut(CVehicle *vehicle)
+{
+	return vehicle->m_nNumGettingIn || vehicle->m_nGettingOutFlags;
+}
+
 bool
 CVehicle::CanBeDeleted(void)
 {
 	int i;
 
-	if(m_nNumGettingIn || m_nGettingOutFlags)
+	if(IsSomeoneGettingInOrOut(this))
 		return false;
 
 	if(pDriver){
