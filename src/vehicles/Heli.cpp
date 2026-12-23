@@ -784,6 +784,12 @@ CHeli::InitHelis(void)
 #endif
 }
 
+static bool
+IsOutsideMap(const CVector &heliPos)
+{
+	return heliPos.x < -2000.0f || heliPos.x > 2000.0f || heliPos.y < -2000.0f || heliPos.y > 2000.0f;
+}
+
 CHeli*
 CHeli::GenerateHeli(bool catalina)
 {
@@ -810,7 +816,7 @@ CHeli::GenerateHeli(bool catalina)
 		float angle = (float)(CGeneral::GetRandomNumber() & 0xFF)/0x100 * 6.28f;
 		heliPos.x += 250.0f*Sin(angle);
 		heliPos.y += 250.0f*Cos(angle);
-		if(heliPos.x < -2000.0f || heliPos.x > 2000.0f || heliPos.y < -2000.0f || heliPos.y > 2000.0f){
+		if(IsOutsideMap(heliPos)){
 			heliPos = FindPlayerCoors();
 			heliPos.x -= 250.0f*Sin(angle);
 			heliPos.y -= 250.0f*Cos(angle);
