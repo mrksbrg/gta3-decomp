@@ -265,6 +265,14 @@ IsNearlyStationary(CAutomobile *car)
 	       Abs(car->m_vecMoveSpeed.z) < 0.005f;
 }
 
+static bool
+IsSlowBelowSeaLevel(CAutomobile *car)
+{
+	return car->GetPosition().z < -0.6f &&
+	       Abs(car->m_vecMoveSpeed.x) < 0.05f &&
+	       Abs(car->m_vecMoveSpeed.y) < 0.05f;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -470,9 +478,7 @@ CAutomobile::ProcessControl(void)
 	}
 
 	// what's going on here?
-	if(GetPosition().z < -0.6f &&
-	   Abs(m_vecMoveSpeed.x) < 0.05f &&
-	   Abs(m_vecMoveSpeed.y) < 0.05f)
+	if(IsSlowBelowSeaLevel(this))
 		m_vecTurnSpeed *= Pow(0.95f, CTimer::GetTimeStep());
 
 	// Skip physics if object is found to have been static recently
