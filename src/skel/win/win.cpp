@@ -691,6 +691,13 @@ RwBool _psFreeVideoModeList()
 /*
  *****************************************************************************
  */							
+static bool
+IsVideoModeLargeEnough(const RwVideoMode &vm)
+{
+	return vm.width >= 640
+		&& vm.height >= 480;
+}
+
 RwChar **_psGetVideoModeList()
 {
 	RwInt32 numModes;
@@ -713,8 +720,7 @@ RwChar **_psGetVideoModeList()
 		
 		if ( vm.flags & rwVIDEOMODEEXCLUSIVE )
 		{
-			if (   vm.width >= 640
-				&& vm.height >= 480
+			if (   IsVideoModeLargeEnough(vm)
 				&& (vm.width == 640
 				&& vm.height == 480) 
 				|| !(vm.flags & rwVIDEOMODEEXCLUSIVE)
