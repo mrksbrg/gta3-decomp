@@ -1034,6 +1034,14 @@ CVisibilityPlugins::ClumpCopyConstructor(void *dst, const void *src, int32, int3
 	return dst;
 }
 
+static bool
+IsBigVehicle(CVehicleModelInfo *vmi)
+{
+	return vmi->m_vehicleType == VEHICLE_TYPE_TRAIN ||
+		vmi->m_vehicleType == VEHICLE_TYPE_HELI ||
+		vmi->m_vehicleType == VEHICLE_TYPE_PLANE;
+}
+
 void
 CVisibilityPlugins::SetClumpModelInfo(RpClump *clump, CClumpModelInfo *modelInfo)
 {
@@ -1047,9 +1055,7 @@ CVisibilityPlugins::SetClumpModelInfo(RpClump *clump, CClumpModelInfo *modelInfo
 		break;
 	case MITYPE_VEHICLE:
 		vmi = (CVehicleModelInfo*)modelInfo;
-		if(vmi->m_vehicleType == VEHICLE_TYPE_TRAIN ||
-		   vmi->m_vehicleType == VEHICLE_TYPE_HELI ||
-		   vmi->m_vehicleType == VEHICLE_TYPE_PLANE)
+		if(IsBigVehicle(vmi))
 			CLUMPEXT(clump)->visibilityCB = VehicleVisibilityCB_BigVehicle;
 		else
 			CLUMPEXT(clump)->visibilityCB = VehicleVisibilityCB;
