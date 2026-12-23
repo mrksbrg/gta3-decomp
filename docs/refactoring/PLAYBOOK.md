@@ -194,6 +194,13 @@ project owner said so for that file.
 
 ---
 
+### Pull requests
+
+Steps stay on the lane's one long-lived branch, pushed regularly. One pull request per 200 to
+300 commits, or when the lane's files are finished; see the README, *Working in parallel*.
+
+---
+
 ## Growing the catalogue
 
 A new or changed recipe is a finding of the study, so it needs evidence:

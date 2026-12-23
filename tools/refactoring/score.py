@@ -38,12 +38,12 @@ class Scorer:
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def score_path(self, path):
-        """The unrounded score, or None for files without functions."""
+        """The unrounded score, or None for files without functions. Anything else is an error."""
         text = self.client.text("code_health_score", {"file_path": path})
-        m = re.search(r"Code Health score:\s*([0-9.]+)", text)
-        if m:
+        m = re.search(r"Code Health score:\s*([0-9]+(?:\.[0-9]+)?)\s*$", text)
+        if m and 1 <= float(m.group(1)) <= 10:
             return float(m.group(1))
-        if "Could not determine Code Health score" in text:  # no functions
+        if text.strip().endswith("Could not determine Code Health score."):  # no functions
             return None
         raise RuntimeError("cs-mcp gave no score for %s: %s" % (path, text.strip()[-300:]))
 
@@ -60,10 +60,12 @@ class Scorer:
     def review(self, rel):
         """[(smell, function, details, start line)] of a file in the working tree."""
         text = self.client.text("code_health_review", {"file_path": os.path.join(machine.REPO, rel)})
-        i = text.find('{"score"')
-        if i < 0:
-            return []
-        data, _ = json.JSONDecoder().raw_decode(text[i:])
+        # one JSON object, whose first key differs between cs-mcp versions
+        try:
+            data, _ = json.JSONDecoder().raw_decode(text[text.index("{"):])
+            data["review"]
+        except (ValueError, KeyError, TypeError):
+            raise RuntimeError("cs-mcp gave no review for %s: %s" % (rel, text.strip()[-300:]))
         out = []
         for c in data["review"]:
             for f in c.get("functions") or [{}]:

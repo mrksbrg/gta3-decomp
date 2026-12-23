@@ -7,8 +7,11 @@ It follows the 3SX, ImageMagick and Jellyfin campaigns and is meant for a journa
 ## Baseline (2026-12-11, cs-mcp 1.5.24)
 
 355 of 484 source files get a score; 154 are at 10 and 201 below. The average weighted by
-lines is 4.0. Data: `tools/codehealth/results/2026-12-11/`. All scores of the campaign use
-cs-mcp **1.5.24**; the tools refuse another version.
+lines is 4.0. Data: `tools/codehealth/results/2026-12-11/`.
+
+From 2026-12-23 all scores of the campaign use cs-mcp **1.5.28**; the tools refuse another
+version. The *baseline* column of `backlog.csv` is still from 1.5.24 until every file has been
+scored again.
 
 ## Phases
 
@@ -32,18 +35,22 @@ files, so lanes never edit the same code.
 
 | Computer | Lanes | Guard, score, build | Replay |
 | --- | --- | --- | --- |
-| Windows desktop | `win`, `win2`, ... | yes (Direct3D 9) | yes |
-| Windows laptops | `lap1`, `lap2`, ... | yes | yes, against a baseline built there |
+| Windows desktop | `win` (integrator) | yes (Direct3D 9) | yes |
+| Windows laptops | `lap1`, `lap2` | yes | yes, against a baseline built there |
 | MacBook | `mac` | yes (OpenGL) | no, commits say `Replay: pending` |
 
 1. **A file has one owner**, the lane in `backlog.csv`; `step.py` refuses other files.
    `backlog.py deal win lap1 lap2 mac` shares out the files nobody has started. Deal only
-   on `refactoring/campaign`, commit it alone, and let every lane pull before going on.
-2. **`refactoring/campaign` holds only replayed work.** One lane, the integrator, merges
+   on `campaign/win-01`, commit it alone, and let every lane pull before going on.
+2. **`campaign/win-01` is the shared branch and holds only replayed work.** One lane, the integrator, merges
    the others. Pending commits are first checked on a computer that can replay:
-   `gate.py range <campaign>..<lane branch>`. On FAIL it names the first bad commit, which
+   `gate.py range campaign/win-01..<lane branch>`. On FAIL it names the first bad commit, which
    its own lane fixes. UNPROTECTED commits are listed for the owner, not merged silently.
-3. **Merge with merge commits**, never squash: the single steps are the study's data.
+3. **Few, large pull requests.** A lane works on one long-lived branch and pushes it
+   regularly. It opens a pull request at roughly 200 to 300 commits, or when its files are
+   finished; never one per file or function. Pull requests go to `campaign/win-01` on the
+   fork, never to `upstream`, and the desktop replays the whole branch before one is opened.
+   Merge with *Create a merge commit*, never squash: the single steps are the study's data.
 4. **A shared header** belongs to the owner of the `.cpp` with the same name. A step that
    needs another lane's header waits, and is reported.
 5. **Recipes are proposed by lanes and admitted by the integrator.** A lane writes
@@ -52,12 +59,18 @@ files, so lanes never edit the same code.
    playbook, merges it with an equivalent one, or declines it, and says so in *Catalogue
    changes*. Lanes do not read each other's open proposals: two lanes finding the same
    recipe independently is a result.
-6. **Every session** pulls `refactoring/campaign` at the start and pushes its branch at the
+6. **Every session** pulls `campaign/win-01` at the start and pushes its branch at the
    end. No unpushed commits on a computer you walk away from.
 7. **Replays compare builds on one computer only.** Every computer builds the commit in
    `BASE` itself (`gate.py init`) and records its own traces.
 
-The pilot (phase 1) runs in one lane. Parallel lanes start after it.
+**The start (2026-12-23).** The lanes start beside the pilot instead of after it, so:
+
+- A lane stops after its first five or so steps, pushes its branch and has them checked
+  there, without a pull request.
+- Until more files have been mutation tested, only the functions in `ready-functions.csv`
+  may be refactored: at least 5 tested mutants and at least 50% of them killed (November
+  2026 results). `step.py` does not check this.
 
 Setting up: [MAC-SETUP.md](MAC-SETUP.md), [WINDOWS-SETUP.md](WINDOWS-SETUP.md).
 

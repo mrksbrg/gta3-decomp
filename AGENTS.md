@@ -13,7 +13,8 @@ A task is one file, e.g. `G004`. In this order:
 
 1. Read [`docs/refactoring/PLAYBOOK.md`](docs/refactoring/PLAYBOOK.md): the only changes
    you may make.
-2. `git pull`, and be on your lane's branch (`campaign/<lane>-<nn>`), never on `master` or `refactoring/campaign`.
+2. `git pull`, and be on your lane's branch (`campaign/<lane>-<nn>`), never on `master` or `campaign/win-01`,
+   which only the integrator changes.
 3. `python tools/refactoring/backlog.py show G004`: the file's smells, worst function
    first, and how much of each function the replay executes.
 4. Take one function and one recipe, make the change, reread the diff, then run
@@ -29,11 +30,14 @@ recipe removes it: that is how the playbook grows. New recipes start as a propos
 - One recipe, one function, one commit, always through `step.py`. Never commit around a
   failed check, edit a check to pass, or use `git stash` (worktrees share it).
 - Change only files your lane owns in `docs/refactoring/backlog.csv`.
+- Only functions in `docs/refactoring/ready-functions.csv` may be refactored for now.
 - Do not read the playbooks of the 3SX, ImageMagick or Jellyfin campaigns.
 - Follow `CODING_STYLE.md` and the style of the file: tabs, return type on its own line.
 - Leave the harness hooks (`#ifdef REPLAY_HARNESS`, `src/extras/harness.*`) alone.
 - The replay opens game windows. Run it only when the owner has agreed to that; otherwise
   use `--defer-replay`.
+- Few, large pull requests: one long-lived branch per lane, a pull request at roughly 200 to
+  300 commits or when the lane's files are finished, to `campaign/win-01` on the fork.
 - Ask before pushing or opening a pull request unless the owner has said to. Never push to
   or open anything at the `upstream` remote.
 - Never commit game data (`models/`, `audio/`, `data/` of a GTA III installation).

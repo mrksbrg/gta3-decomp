@@ -53,6 +53,8 @@ def main():
         loc = sum(1 for _ in open(path, "rb"))
         txt = c.text("code_health_score", {"file_path": path})
         m = re.search(r"Code Health score:\s*([0-9.]+)", txt)
+        if not m and "Could not determine Code Health score" not in txt:
+            raise RuntimeError("no readable score for %s: %s" % (f, txt.strip()[-300:]))
         rows.append((f.replace("\\", "/"), loc, float(m.group(1)) if m else None, "" if m else txt.strip()[:80]))
         if i % 50 == 0: print(i, len(files), f"{time.time()-t0:.0f}s", flush=True)
     c.close()

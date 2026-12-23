@@ -32,7 +32,7 @@ def main():
     if os.path.exists(tree):
         raise SystemExit(tree + " exists already")
     branch = "campaign/%s-%02d" % (a.lane, a.round)
-    subprocess.run(["git", "worktree", "add", "-b", branch, tree, "refactoring/campaign"], cwd=machine.REPO, check=True)
+    subprocess.run(["git", "worktree", "add", "-b", branch, tree, "origin/campaign/win-01"], cwd=machine.REPO, check=True)
     gate.copy_vendor(tree)
     os.makedirs(os.path.join(tree, "build"), exist_ok=True)
     with open(os.path.join(tree, "build", "refactoring-machine.json"), "w") as f:

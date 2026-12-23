@@ -18,7 +18,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 WINDOWS = sys.platform == "win32"
 MAC = sys.platform == "darwin"
 PLATFORM = "win" if WINDOWS else "mac" if MAC else "linux"
-CS_MCP_VERSION = "1.5.24"  # every score of the campaign comes from this version
+CS_MCP_VERSION = "1.5.28"  # every score of the campaign comes from this version
 
 _file = os.path.join(REPO, "build", "refactoring-machine.json")
 _cfg = json.load(open(_file)) if os.path.exists(_file) else {}
