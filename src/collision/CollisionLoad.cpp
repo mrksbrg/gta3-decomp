@@ -175,6 +175,15 @@ IsInTrain(CVehicle *veh)
 	return veh && veh->IsTrain();
 }
 
+static void
+AddLevelOfSector(eLevelName l, eLevelName &level, bool &multipleLevels)
+{
+	if(level == LEVEL_GENERIC)
+		level = l;
+	if(level != l)
+		multipleLevels = true;
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -215,10 +224,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 				for(y = ymin; y <= ymax; y++){
 					l = GetCollisionInSector(*CWorld::GetSector(x, y));
 					if(l != LEVEL_GENERIC){
-						if(level == LEVEL_GENERIC)
-							level = l;
-						if(level != l)
-							multipleLevels = true;
+						AddLevelOfSector(l, level, multipleLevels);
 					}
 				}
 		}
