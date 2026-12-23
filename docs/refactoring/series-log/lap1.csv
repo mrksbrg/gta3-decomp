@@ -142,3 +142,4 @@ lap1-140,src/core/FileLoader.cpp,function CFileLoader::LoadMapZones,2026-12-23 1
 lap1-141,src/core/CamDebug.cpp,function CCam::Process_Debug,2026-12-23 18:40,6250787d5a,8.11,1,2026-12-23 18:41,3968224965,8.25,kept
 lap1-142,src/core/Pools.cpp,function CPools::LoadObjectPool,2026-12-23 18:41,6381365e56,5.28,1,2026-12-23 18:41,83bcebb0c1,5.49,kept
 lap1-143,src/core/Pools.cpp,function CPools::SaveObjectPool,2026-12-23 18:41,2880eebaac,5.49,1,2026-12-23 18:41,84fea23a15,5.7,kept
+lap1-144,src/core/Cam.cpp,function CCam::ClipIfPedInFrontOfPlayer,2026-12-23 18:42,63d2206031,3.34,,,,,open
