@@ -187,6 +187,15 @@ CObject::RemoveLighting(bool reset)
 		WorldReplaceScorchedLightsWithNormal(Scene.world);
 }
 
+static void
+HideAndFreeze(CObject *object)
+{
+	object->bIsVisible = false;
+	object->bUsesCollision = false;
+	object->SetIsStatic(true);
+	object->bExplosionProof = true;
+}
+
 void 
 CObject::ObjectDamage(float amount) 
 {
@@ -214,10 +223,7 @@ CObject::ObjectDamage(float amount)
 		case DAMAGE_EFFECT_SPLIT_MODEL:
 			break;
 		case DAMAGE_EFFECT_SMASH_COMPLETELY:
-			bIsVisible = false;
-			bUsesCollision = false;
-			SetIsStatic(true);
-			bExplosionProof = true;
+			HideAndFreeze(this);
 			SetMoveSpeed(0.0f, 0.0f, 0.0f);
 			SetTurnSpeed(0.0f, 0.0f, 0.0f);
 			break;
@@ -226,19 +232,13 @@ CObject::ObjectDamage(float amount)
 				bRenderDamaged = true;
 			}
 			else {
-				bIsVisible = false;
-				bUsesCollision = false;
-				SetIsStatic(true);
-				bExplosionProof = true;
-				SetMoveSpeed(0.0f, 0.0f, 0.0f);
+				HideAndFreeze(this);
+			SetMoveSpeed(0.0f, 0.0f, 0.0f);
 				SetTurnSpeed(0.0f, 0.0f, 0.0f);
 			}
 			break;
 		case DAMAGE_EFFECT_SMASH_CARDBOARD_COMPLETELY: {
-			bIsVisible = false;
-			bUsesCollision = false;
-			SetIsStatic(true);
-			bExplosionProof = true;
+			HideAndFreeze(this);
 			SetMoveSpeed(0.0f, 0.0f, 0.0f);
 			SetTurnSpeed(0.0f, 0.0f, 0.0f);
 			const RwRGBA color = { 96, 48, 0, 255 };
@@ -258,10 +258,7 @@ CObject::ObjectDamage(float amount)
 			break;
 		}
 		case DAMAGE_EFFECT_SMASH_WOODENBOX_COMPLETELY: {
-			bIsVisible = false;
-			bUsesCollision = false;
-			SetIsStatic(true);
-			bExplosionProof = true;
+			HideAndFreeze(this);
 			SetMoveSpeed(0.0f, 0.0f, 0.0f);
 			SetTurnSpeed(0.0f, 0.0f, 0.0f);
 			const RwRGBA color = { 128, 128, 128, 255 };
@@ -281,10 +278,7 @@ CObject::ObjectDamage(float amount)
 			break;
 		}
 		case DAMAGE_EFFECT_SMASH_TRAFFICCONE_COMPLETELY: {
-			bIsVisible = false;
-			bUsesCollision = false;
-			SetIsStatic(true);
-			bExplosionProof = true;
+			HideAndFreeze(this);
 			SetMoveSpeed(0.0f, 0.0f, 0.0f);
 			SetTurnSpeed(0.0f, 0.0f, 0.0f);
 			const RwRGBA color1 = { 200, 0, 0, 255 };
@@ -306,10 +300,7 @@ CObject::ObjectDamage(float amount)
 			break;
 		}
 		case DAMAGE_EFFECT_SMASH_BARPOST_COMPLETELY: {
-			bIsVisible = false;
-			bUsesCollision = false;
-			SetIsStatic(true);
-			bExplosionProof = true;
+			HideAndFreeze(this);
 			SetMoveSpeed(0.0f, 0.0f, 0.0f);
 			SetTurnSpeed(0.0f, 0.0f, 0.0f);
 			const RwRGBA color1 = { 200, 0, 0, 255 };
