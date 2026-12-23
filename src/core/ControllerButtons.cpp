@@ -269,6 +269,27 @@ TurnTurretDown(CControllerConfigManager *self, bool isDodo, CControllerState &st
 	}
 }
 
+static void
+PressCarAndTurretButtons(CControllerConfigManager *self, int32 button, CControllerState &state, eControllerType type)
+{
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_HORN, type))
+		state.LeftShock = 255;
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, type))
+		state.RightShoulder1 = 255;
+	PressCarButtons(self, button, state, type);
+
+	if (button == self->GetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, type))
+	{
+		if (state.RightStickX == -128 || self->m_aSimCheckers[SIM_X2][type])
+		{
+			state.RightStickX = 0;
+			self->m_aSimCheckers[SIM_X2][type] = true;
+		}
+		else
+			state.RightStickX = 128;
+	}
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 button, eControllerType type, CControllerState &state)
 {
 #ifdef BIND_VEHICLE_FIREWEAPON
@@ -285,22 +306,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 		state.LeftShoulder2 = 255;
 	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, type))
 		state.RightShoulder2 = 255;
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_HORN, type))
-		state.LeftShock = 255;
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, type))
-		state.RightShoulder1 = 255;
-	PressCarButtons(this, button, state, type);
-
-	if (button == GetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, type))
-	{
-		if (state.RightStickX == -128 || m_aSimCheckers[SIM_X2][type])
-		{
-			state.RightStickX = 0;
-			m_aSimCheckers[SIM_X2][type] = true;
-		}
-		else
-			state.RightStickX = 128;
-	}
+	PressCarAndTurretButtons(this, button, state, type);
 	
 	bool isDodo = false;
 	if (FindPlayerVehicle() && (FindPlayerVehicle()->IsVehicle() && (
