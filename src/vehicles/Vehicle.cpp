@@ -677,6 +677,15 @@ FleeInCar(CVehicle *vehicle)
 	vehicle->SetStatus(STATUS_PHYSICS);
 }
 
+static void
+BlowUpLater(CVehicle *vehicle, CEntity *damagedBy)
+{
+	vehicle->m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
+	vehicle->m_pBlowUpEntity = damagedBy;
+	if (damagedBy)
+		damagedBy->RegisterReference((CEntity**)&vehicle->m_pBlowUpEntity);
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -748,10 +757,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			m_fHealth = 0.0f;
 			if (weaponType == WEAPONTYPE_EXPLOSION) {
 				// between 1000 and 3047. Also not very nice: can't be saved by respray or cheat
-				m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
-				m_pBlowUpEntity = damagedBy;
-				if (damagedBy)
-					damagedBy->RegisterReference((CEntity**)&m_pBlowUpEntity);
+				BlowUpLater(this, damagedBy);
 			}
 			else
 				BlowUpCar(damagedBy);
