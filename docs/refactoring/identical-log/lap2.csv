@@ -455,3 +455,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPathFind::CalcRoadDensity,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPathFind::SwitchRoadsOffInArea,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,D,CPathFind::SetLinksBridgeLights,src/control/PathFind.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,D,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::PlayerControl1stPersonRunAround differs; CPlayerPed::PlayerControlZelda differs; IsStuckInJump is new
+2026-12-23,,D,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerPed.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerPed.cpp: CPlayerPed::PlayerControl1stPersonRunAround differs; CPlayerPed::PlayerControlZelda differs
+2026-12-23,,P,CPlayerPed::ProcessWeaponSwitch,src/peds/PlayerPed.cpp,identical,19.44.35230,d06a7ceb3560,
