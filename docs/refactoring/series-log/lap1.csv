@@ -123,4 +123,4 @@ lap1-121,src/core/PlayerInfo.cpp,function LeaveCar,2026-12-23 18:26,6a5624e565,4
 lap1-122,src/core/PlayerInfo.cpp,function ProcessUnusedTaxi,2026-12-23 18:26,eb64faea12,5.59,1,2026-12-23 18:26,02ce44d8c0,5.75,kept
 lap1-123,src/core/PlayerInfo.cpp,function EnterCar,2026-12-23 18:26,c81f3428db,5.75,1,2026-12-23 18:27,46fe3b18a6,5.84,kept
 lap1-124,src/core/PlayerInfo.cpp,function CPlayerInfo::KillPlayer,2026-12-23 18:27,1987ffebac,5.84,1,2026-12-23 18:27,74d5658ad3,6.38,kept
-lap1-125,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 18:27,4f034c823b,5.27,,,,,open
+lap1-125,src/core/Pools.cpp,function CPools::SaveVehiclePool,2026-12-23 18:27,4f034c823b,5.27,1,2026-12-23 18:27,cef3961431,5.28,kept
