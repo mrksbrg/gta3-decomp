@@ -832,6 +832,24 @@ DebugMenuShutdown(void)
 	menuInitialized = false;
 }
 
+static void
+ProcessActiveEntry(void)
+{
+	if(KEYJUSTDOWN(rsENTER)){
+		if(activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUSUB)
+			activeMenu = ((MenuEntry_Sub*)activeMenu->selectedEntry)->submenu;
+	}else if(KEYJUSTDOWN(rsBACKSP)){
+		if(activeMenu->parent)
+			activeMenu = activeMenu->parent;
+	}else{
+		if(mouseOverEntry && mouseOverEntry->type == MENUVAR)
+			((MenuEntry_Var*)mouseOverEntry)->processInput(true, mouseOverEntry == activeMenu->selectedEntry);
+		if(activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUVAR &&
+		   mouseOverEntry != activeMenu->selectedEntry)
+			((MenuEntry_Var*)activeMenu->selectedEntry)->processInput(false, true);
+	}
+}
+
 void
 processInput(void)
 {
@@ -964,19 +982,7 @@ processInput(void)
 		activeMenu = mouseOverEntry->menu;
 		activeMenu->changeSelection(mouseOverEntry);
 	}
-	if(KEYJUSTDOWN(rsENTER)){
-		if(activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUSUB)
-			activeMenu = ((MenuEntry_Sub*)activeMenu->selectedEntry)->submenu;
-	}else if(KEYJUSTDOWN(rsBACKSP)){
-		if(activeMenu->parent)
-			activeMenu = activeMenu->parent;
-	}else{
-		if(mouseOverEntry && mouseOverEntry->type == MENUVAR)
-			((MenuEntry_Var*)mouseOverEntry)->processInput(true, mouseOverEntry == activeMenu->selectedEntry);
-		if(activeMenu->selectedEntry && activeMenu->selectedEntry->type == MENUVAR &&
-		   mouseOverEntry != activeMenu->selectedEntry)
-			((MenuEntry_Var*)activeMenu->selectedEntry)->processInput(false, true);
-	}
+	ProcessActiveEntry();
 }
 
 static void
