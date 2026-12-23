@@ -159,11 +159,17 @@ IsScopeMode(int16 mode)
 		|| mode == CCam::MODE_M16_1STPERSON;
 }
 
+static bool
+IsKeyboard(eControllerType type)
+{
+	return type == KEYBOARD || type == OPTIONAL_EXTRA;
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown(int32 button, eControllerType type)
 {
 	bool process = true;
 	
-	if ((type == KEYBOARD || type == OPTIONAL_EXTRA) && button == rsNULL)
+	if ((IsKeyboard(type)) && button == rsNULL)
 		process = false;
 	if (type == JOYSTICK && button == 0)
 		process = false;
