@@ -220,6 +220,16 @@ StartDraggingOut(CPed *ped, CVehicle *veh, CPed *pedToDragOut)
 	}
 }
 
+static void
+GiveUpOnUpsideDownCar(CPed *ped, bool vehUpsideDown)
+{
+	if (vehUpsideDown) {
+		ped->QuitEnteringCar();
+		if (ped->m_nPedType == PEDTYPE_COP)
+			((CCopPed*)ped)->SetArrestPlayer(ped->m_pedInObjective);
+	}
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -315,11 +325,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 	} else {
 		CPed *pedToDragOut = GetPedAtDoor(ped, veh);
 
-		if (vehUpsideDown) {
-			ped->QuitEnteringCar();
-			if (ped->m_nPedType == PEDTYPE_COP)
-				((CCopPed*)ped)->SetArrestPlayer(ped->m_pedInObjective);
-		}
+		GiveUpOnUpsideDownCar(ped, vehUpsideDown);
 
 		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
 			if (pedToDragOut && !pedToDragOut->bDontDragMeOutCar) {
