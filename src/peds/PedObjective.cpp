@@ -411,6 +411,19 @@ LookAtObjective(CPed *ped, CVector &distWithTarget)
 	}
 }
 
+static void
+PlaceStolenCar(CPed *ped, CAutomobile *newVeh)
+{
+	newVeh->m_nDoorLock = CARLOCK_UNLOCKED;
+	CWorld::Add(newVeh);
+	ped->m_pMyVehicle = newVeh;
+	if (ped->m_pMyVehicle) {
+		ped->m_pMyVehicle->RegisterReference((CEntity **) &ped->m_pMyVehicle);
+		ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, ped->m_pMyVehicle);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -562,14 +575,7 @@ CPed::ProcessObjective(void)
 										    newVeh->GetMatrix().GetPosition().z += 4.0f;
 											newVeh->SetHeading(DEGTORAD(200.0f));
 											newVeh->SetStatus(STATUS_ABANDONED);
-											newVeh->m_nDoorLock = CARLOCK_UNLOCKED;
-											CWorld::Add(newVeh);
-											m_pMyVehicle = newVeh;
-											if (m_pMyVehicle) {
-												m_pMyVehicle->RegisterReference((CEntity **) &m_pMyVehicle);
-												m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-												SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
-											}
+											PlaceStolenCar(this, newVeh);
 										}
 									}
 								}
