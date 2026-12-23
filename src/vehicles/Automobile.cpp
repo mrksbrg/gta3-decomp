@@ -1037,33 +1037,34 @@ CAutomobile::ScanForCrimes(void)
 				CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetWantedLevelNoDrop(1);
 }
 
-bool
-CAutomobile::HasCarStoppedBecauseOfLight(void)
+static bool
+IsLightOnLinkTo(CAutomobile *car, int32 node)
 {
 	int i;
 
+	if(car->AutoPilot.m_nCurrentRouteNode && node){
+		CPathNode *curnode = &ThePaths.m_pathNodes[car->AutoPilot.m_nCurrentRouteNode];
+		for(i = 0; i < curnode->numLinks; i++)
+			if(ThePaths.ConnectedNode(curnode->firstLink + i) == node)
+				break;
+		if(i < curnode->numLinks &&
+		   ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[curnode->firstLink + i]].trafficLightType & 3)
+			return true;
+	}
+	return false;
+}
+
+bool
+CAutomobile::HasCarStoppedBecauseOfLight(void)
+{
 	if(GetStatus() != STATUS_SIMPLE && GetStatus() != STATUS_PHYSICS)
 		return false;
 
-	if(AutoPilot.m_nCurrentRouteNode && AutoPilot.m_nNextRouteNode){
-		CPathNode *curnode = &ThePaths.m_pathNodes[AutoPilot.m_nCurrentRouteNode];
-		for(i = 0; i < curnode->numLinks; i++)
-			if(ThePaths.ConnectedNode(curnode->firstLink + i) == AutoPilot.m_nNextRouteNode)
-				break;
-		if(i < curnode->numLinks &&
-		   ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[curnode->firstLink + i]].trafficLightType & 3)
-			return true;
-	}
+	if(IsLightOnLinkTo(this, AutoPilot.m_nNextRouteNode))
+		return true;
 
-	if(AutoPilot.m_nCurrentRouteNode && AutoPilot.m_nPrevRouteNode){
-		CPathNode *curnode = &ThePaths.m_pathNodes[AutoPilot.m_nCurrentRouteNode];
-		for(i = 0; i < curnode->numLinks; i++)
-			if(ThePaths.ConnectedNode(curnode->firstLink + i) == AutoPilot.m_nPrevRouteNode)
-				break;
-		if(i < curnode->numLinks &&
-		   ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[curnode->firstLink + i]].trafficLightType & 3)
-			return true;
-	}
+	if(IsLightOnLinkTo(this, AutoPilot.m_nPrevRouteNode))
+		return true;
 
 	return false;
 }
