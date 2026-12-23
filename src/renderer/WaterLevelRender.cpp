@@ -185,6 +185,15 @@ RenderHugeSectorsAtStartY(bool bUseCamStartY, const CVector2D &camPos, float fHu
 	}
 }
 
+static void
+WrapTextureOffsets(void)
+{
+	if ( TEXTURE_ADDU >= 1.0f )
+		TEXTURE_ADDU = 0.0f;
+	if ( TEXTURE_ADDV >= 1.0f )
+		TEXTURE_ADDV = 0.0f;
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -222,10 +231,7 @@ CWaterLevel::RenderWater()
 #endif
 	}
 	
-	if ( TEXTURE_ADDU >= 1.0f )
-		TEXTURE_ADDU = 0.0f;
-	if ( TEXTURE_ADDV >= 1.0f )
-		TEXTURE_ADDV = 0.0f;
+	WrapTextureOffsets();
 	
 	WavesCalculatedThisFrame = false;
 
