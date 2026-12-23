@@ -490,6 +490,13 @@ ScreenDroplets::NewTrace(ScreenDroplets::ScreenDropMoving *moving)
 	}
 }
 
+static bool
+IsDropOffScreen(ScreenDroplets::ScreenDrop *drop)
+{
+	return drop->x < 0.0f || drop->y < 0.0f ||
+	       drop->x > SCREEN_WIDTH || drop->y > SCREEN_HEIGHT;
+}
+
 void
 ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 {
@@ -531,8 +538,7 @@ ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 			drop->y += dy * d;
 		}
 
-		if(drop->x < 0.0f || drop->y < 0.0f ||
-		   drop->x > SCREEN_WIDTH || drop->y > SCREEN_HEIGHT){
+		if(IsDropOffScreen(drop)){
 			moving->drop = nil;
 			ms_numDropsMoving--;
 		}
