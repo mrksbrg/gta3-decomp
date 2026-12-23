@@ -1242,3 +1242,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPed::ReactToAttack,src/peds/PedReact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedReact.cpp: CPed::ReactToAttack differs; CPed::ReactToAttack is new
 2026-12-24,,P,FightOrFleeAttacker,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPed::ReactToPointGun,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::ReactToAttack,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,

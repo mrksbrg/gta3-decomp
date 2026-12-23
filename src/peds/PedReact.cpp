@@ -261,13 +261,19 @@ IsPlayerHitByPed(CPed *ped, CEntity *attacker)
 	return ped->IsPlayer() && attacker->IsPed();
 }
 
+static void
+AttackAsPlayer(CPed *ped, CEntity *attacker)
+{
+	ped->InformMyGangOfAttack(attacker);
+	ped->SetLookFlag(attacker, true);
+	ped->SetLookTimer(700);
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
 	if (IsPlayerHitByPed(this, attacker)) {
-		InformMyGangOfAttack(attacker);
-		SetLookFlag(attacker, true);
-		SetLookTimer(700);
+		AttackAsPlayer(this, attacker);
 		return;
 	}
 
