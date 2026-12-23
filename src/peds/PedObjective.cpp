@@ -451,6 +451,14 @@ FleeFromVictim(CPed *ped, CPed *victim)
 	}
 }
 
+static void
+PutGunAway(CPed *ped)
+{
+	eWeaponType weaponType = ped->GetWeapon()->m_eWeaponType;
+	if (weaponType != WEAPONTYPE_UNARMED && weaponType != WEAPONTYPE_BASEBALLBAT)
+		ped->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1428,9 +1436,7 @@ CPed::ProcessObjective(void)
 									FleeFromVictim(this, victim);
 								}
 							} else {
-								eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-								if (weaponType != WEAPONTYPE_UNARMED && weaponType != WEAPONTYPE_BASEBALLBAT)
-									SetCurrentWeapon(WEAPONTYPE_UNARMED);
+								PutGunAway(this);
 
 								CAnimBlendAssociation *newReloadAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_AK_RELOAD, 8.0f);
 								newReloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
