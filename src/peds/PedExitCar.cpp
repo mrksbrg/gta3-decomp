@@ -257,6 +257,12 @@ AddYardieDoorSmoke(CVehicle *veh, uint32 doorNode)
 }
 
 // Seperate function in VC, more logical. Not sure is it inlined in III.
+static bool
+IsSpeederUpsideDown(CVehicle *boat)
+{
+	return boat->GetModelIndex() == MI_SPEEDER && boat->IsUpsideDown();
+}
+
 void
 CPed::SetExitBoat(CVehicle *boat)
 {
@@ -264,7 +270,7 @@ CPed::SetExitBoat(CVehicle *boat)
 	SetPedState(PED_IDLE);
 	CVector firstPos = GetPosition();
 	CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
-	if (boat->GetModelIndex() == MI_SPEEDER && boat->IsUpsideDown()) {
+	if (IsSpeederUpsideDown(boat)) {
 		m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_CRAWLOUT_LHS, 8.0f);
 		m_pVehicleAnim->SetFinishCallback(PedSetOutCarCB, this);
 		m_vehDoor = CAR_DOOR_RF;
