@@ -406,15 +406,21 @@ CPlayerPed::ProcessAnimGroups(void)
 	}
 }
 
+static bool
+IsBetween(float angle, float minAngle, float maxAngle)
+{
+	return angle > minAngle && angle < maxAngle;
+}
+
 static void
 LookWhereCameraLooks(CPlayerPed *player)
 {
 	player->m_lookTimer = 0;
 	float camAngle = CGeneral::LimitRadianAngle(TheCamera.Cams[TheCamera.ActiveCam].Front.Heading());
 	float angleBetweenPlayerAndCam = Abs(camAngle - player->m_fRotationCur);
-	if (player->m_nPedState != PED_ATTACK && angleBetweenPlayerAndCam > DEGTORAD(30.0f) && angleBetweenPlayerAndCam < DEGTORAD(330.0f)) {
+	if (player->m_nPedState != PED_ATTACK && IsBetween(angleBetweenPlayerAndCam, DEGTORAD(30.0f), DEGTORAD(330.0f))) {
 
-		if (angleBetweenPlayerAndCam > DEGTORAD(150.0f) && angleBetweenPlayerAndCam < DEGTORAD(210.0f)) {
+		if (IsBetween(angleBetweenPlayerAndCam, DEGTORAD(150.0f), DEGTORAD(210.0f))) {
 			float rightTurnAngle = CGeneral::LimitRadianAngle(player->m_fRotationCur - DEGTORAD(150.0f));
 			float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + player->m_fRotationCur);
 			if (player->m_fLookDirection == 999999.0f)
