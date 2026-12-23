@@ -66,6 +66,27 @@ CAntennas::RegisterOne(uint32 id, CVector dir, CVector position, float length)
 
 static RwIm3DVertex vertexbufferA[2];
 
+static void
+RenderSegment(CAntenna &antenna, int j)
+{
+	RwIm3DVertexSetRGBA(&vertexbufferA[0], 200, 200, 200, 100);
+	RwIm3DVertexSetPos(&vertexbufferA[0],
+		antenna.pos[j].x,
+		antenna.pos[j].y,
+		antenna.pos[j].z);
+	RwIm3DVertexSetRGBA(&vertexbufferA[1], 200, 200, 200, 100);
+	RwIm3DVertexSetPos(&vertexbufferA[1],
+		antenna.pos[j+1].x,
+		antenna.pos[j+1].y,
+		antenna.pos[j+1].z);
+
+	// LittleTest();
+	if(RwIm3DTransform(vertexbufferA, 2, nil, 0)){
+		RwIm3DRenderLine(0, 1);
+		RwIm3DEnd();
+	}
+}
+
 void
 CAntennas::Render(void)
 {
@@ -83,22 +104,7 @@ CAntennas::Render(void)
 		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
 
 		for(j = 0; j < 5; j++){
-			RwIm3DVertexSetRGBA(&vertexbufferA[0], 200, 200, 200, 100);
-			RwIm3DVertexSetPos(&vertexbufferA[0],
-				aAntennas[i].pos[j].x,
-				aAntennas[i].pos[j].y,
-				aAntennas[i].pos[j].z);
-			RwIm3DVertexSetRGBA(&vertexbufferA[1], 200, 200, 200, 100);
-			RwIm3DVertexSetPos(&vertexbufferA[1],
-				aAntennas[i].pos[j+1].x,
-				aAntennas[i].pos[j+1].y,
-				aAntennas[i].pos[j+1].z);
-
-			// LittleTest();
-			if(RwIm3DTransform(vertexbufferA, 2, nil, 0)){
-				RwIm3DRenderLine(0, 1);
-				RwIm3DEnd();
-			}
+			RenderSegment(aAntennas[i], j);
 		}
 	}
 
