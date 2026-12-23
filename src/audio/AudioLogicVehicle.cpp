@@ -1386,6 +1386,14 @@ TakeCounterAndAdvance(uint8 &counter, uint8 first, uint8 last)
 	return taken;
 }
 
+static uint32
+FindHydraulicFrequency(int16 event)
+{
+	if (event == SOUND_CAR_HYDRAULIC_1)
+		return 15600;
+	return 13118;
+}
+
 void
 cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
@@ -1527,10 +1535,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			break;
 		case SOUND_CAR_HYDRAULIC_1:
 		case SOUND_CAR_HYDRAULIC_2:
-			if (event == SOUND_CAR_HYDRAULIC_1)
-				m_sQueueSample.m_nFrequency = 15600;
-			else
-				m_sQueueSample.m_nFrequency = 13118;
+			m_sQueueSample.m_nFrequency = FindHydraulicFrequency(event);
 			m_sQueueSample.m_nSampleIndex = SFX_SUSPENSION_FAST_MOVE;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 51;
