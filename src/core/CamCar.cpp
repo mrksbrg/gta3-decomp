@@ -148,6 +148,14 @@ IsOnlyCarUnderRoof(bool FoundRoofCenter, bool FoundCamRoof, bool FoundRoofSide1,
 	return FoundRoofCenter && !FoundCamRoof && (FoundRoofSide1 || FoundRoofSide2);
 }
 
+static float
+WrapAngle(float Angle)
+{
+	while(Angle >= PI) Angle -= 2*PI;
+	while(Angle < -PI) Angle += 2*PI;
+	return Angle;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -184,8 +192,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 	if(m_bCollisionChecksOn){	// there's another variable (on PC) but it's uninitialised
 		float CarAlpha = CGeneral::GetATanOfXY(CamTargetEntity->GetForward().Magnitude2D(), CamTargetEntity->GetForward().z);
 		// this shouldn't be necessary....
-		while(CarAlpha >= PI) CarAlpha -= 2*PI;
-		while(CarAlpha < -PI) CarAlpha += 2*PI;
+		CarAlpha = WrapAngle(CarAlpha);
 
 		while(Beta >= PI) Beta -= 2*PI;
 		while(Beta < -PI) Beta += 2*PI;
