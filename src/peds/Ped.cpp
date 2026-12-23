@@ -5390,6 +5390,16 @@ CPed::TurnBody(void)
 	return turnDone;
 }
 
+static bool
+IsHoldingLongGun(CPed *ped)
+{
+	return ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_M16
+		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_AK47
+		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE
+		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER
+		|| ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN;
+}
+
 void
 CPed::SetSeek(CVector pos, float distanceToCountDone)
 {
@@ -5397,11 +5407,7 @@ CPed::SetSeek(CVector pos, float distanceToCountDone)
 		|| (m_nPedState == PED_SEEK_POS && m_vecSeekPos.x == pos.x && m_vecSeekPos.y == pos.y))
 		return;
 
-	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_M16
-		|| GetWeapon()->m_eWeaponType == WEAPONTYPE_AK47
-		|| GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE
-		|| GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER
-		|| GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) {
+	if (IsHoldingLongGun(this)) {
 		ClearPointGunAt();
 	}
 
