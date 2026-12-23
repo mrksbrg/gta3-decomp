@@ -160,6 +160,21 @@ InitStreamInfoAndLists(void)
 	CStreaming::ms_endRequestedList.m_next = nil;
 }
 
+static void
+InitChannels(void)
+{
+	int i;
+
+	CStreaming::ms_channel[0].state = CHANNELSTATE_IDLE;
+	CStreaming::ms_channel[1].state = CHANNELSTATE_IDLE;
+	for(i = 0; i < 4; i++){
+		CStreaming::ms_channel[0].streamIds[i] = -1;
+		CStreaming::ms_channel[0].offsets[i] = -1;
+		CStreaming::ms_channel[1].streamIds[i] = -1;
+		CStreaming::ms_channel[1].offsets[i] = -1;
+	}
+}
+
 void
 CStreaming::Init2(void)
 {
@@ -178,14 +193,7 @@ CStreaming::Init2(void)
 
 	// init channels
 
-	ms_channel[0].state = CHANNELSTATE_IDLE;
-	ms_channel[1].state = CHANNELSTATE_IDLE;
-	for(i = 0; i < 4; i++){
-		ms_channel[0].streamIds[i] = -1;
-		ms_channel[0].offsets[i] = -1;
-		ms_channel[1].streamIds[i] = -1;
-		ms_channel[1].offsets[i] = -1;
-	}
+	InitChannels();
 
 	// init stream info, mark things that are already loaded
 
