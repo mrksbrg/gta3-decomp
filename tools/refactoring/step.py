@@ -48,6 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cppscan  # noqa: E402
 import gate  # noqa: E402
+import callcheck  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
@@ -169,6 +170,11 @@ def main():
 
     low = ready.blocked(files)
     unready = [] if a.recipe == "S" else ready.unready(files)
+    if a.recipe == "A":  # a caller may do with a test of its changed calls
+        reasons = {u: callcheck.allowed(a.function, u[0], u[1], found) for u in unready if u[1] != a.function}
+        for u in [u for u, why in reasons.items() if why is None]:
+            say("calls", "ok, %s: every fault in its changed calls was noticed" % u[1])
+        unready = [u[:2] + (u[2] + "; " + reasons[u] if reasons.get(u) else u[2],) for u in unready if reasons.get(u, "") is not None]
     if unready and a.recipe in REPLAYED:
         say("tests", "FAIL: " + "; ".join("%s: %s" % u[1:] for u in unready[:5]))
         return 1

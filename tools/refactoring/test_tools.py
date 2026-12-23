@@ -5,6 +5,7 @@ that opens a window, and nothing outside a temporary folder is written.
     python tools/refactoring/test_tools.py
 """
 
+import json
 import os
 import shutil
 import subprocess
@@ -65,10 +66,12 @@ int main(int c, char **v) {
 	FILE *env = fopen("environment.txt", "r"); int shift = 0;
 	if (env) { fscanf(env, "%d", &shift); fclose(env); }
 	if (NOSTART) { FILE *n = fopen("starts.txt", "a+"); int k = 0; fseek(n, 0, 0); while (fgetc(n) != EOF) k++; fputc('x', n); fclose(n); if (k < NOSTART) return 1; }
+	int bug = BUG;
+	if (ONCE) { FILE *n = fopen("odd.txt", "a+"); int k = 0; fseek(n, 0, 0); while (fgetc(n) != EOF) k++; fputc('x', n); fclose(n); bug = ONCE == 1 ? k == 0 : k % 7 == 0; }
 	FILE *t = fopen(trace, "w"), *e = expect ? fopen(expect, "r") : 0;
 	for (i = 0; i < 10; i++) {
 		char line[64], want[64];
-		sprintf(line, "%d,%d\n", i, i * seed + shift + (i == 6 ? BUG : 0));
+		sprintf(line, "%d,%d\n", i, i * seed + shift + (i == 6 ? bug : 0));
 		fputs(line, t);
 		if (e && (!fgets(want, 64, e) || strcmp(line, want))) { fprintf(t, "# diverged at frame %d\n", i); return 0; }
 	}
@@ -464,6 +467,40 @@ class Step(unittest.TestCase):
         self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))
 
 
+class Calls(unittest.TestCase):
+    def test_faults(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "mutation"))
+        import calls
+        kinds = [calls.kind(p) for p in ("float x", "float y", "uint8 r", "int16 i", "const CVector &v", "bool b = false", "float &t", "float z")]
+        self.assertEqual(kinds, ["float", "float", "integer", "integer", "CVector", "bool", "reference to float", "float"])
+        make, skip = calls.faults(kinds, ["a", "a", "r", "g", "v", "c", "t", "0.0f"])
+        self.assertEqual(make, [("swap", 2, 3), ("not", 5, 5)])
+        self.assertEqual([i for i, _ in skip], [0, 4, 6, 7])
+        text = "f(a, g(b, c),\n\td)"
+        self.assertEqual([text[a:b] for a, b in calls.spans(text, 2)], ["a", "g(b, c)", "d"])
+
+    def test_list_fits_the_source(self):
+        import zipfile
+        with zipfile.ZipFile(os.path.join(machine.REPO, "tools", "mutation", "plans", "2026-12-23", "calls.zip")) as z:
+            for n in [n for n in z.namelist() if n.startswith("mutants_")]:
+                for m in json.loads(z.read(n).decode()):
+                    data = guard.git("show", tested.SOURCE + ":" + m["file"]).replace("\r\n", "\n").replace("\n", "\r\n").encode()
+                    self.assertEqual(data[m["offset"]:m["offset"] + m["length"]].decode(), m["original"])
+
+    def test_a_call_needs_every_fault_noticed(self):
+        import callcheck
+        line = lambda n, at: reach.Line("src/x.cpp", n, "C::Go", {"r"}, "", "", at)  # noqa: E731
+        row = lambda i, s: dict(id=i, status=s, op=i)  # noqa: E731
+        res = {("C::F", "src/x.cpp", 10, 12): [row("a", "killed"), row("b", "killed")],
+               ("C::F", "src/x.cpp", 20, 20): [row("c", "killed"), row("d", "survived")]}
+        ask = lambda found, fine={}: callcheck.allowed("C::F", "src/x.cpp", "C::Go", found, res, fine)  # noqa: E731
+        self.assertIsNone(ask([line(1, 10), line(2, 12)]))
+        self.assertIn("1 of 2 faults", ask([line(1, 10), line(9, 20)]))
+        self.assertIsNone(ask([line(9, 20)], {"d": "both are always 1"}))
+        for found in ([line(3, 13)], [line(3, None)], []):
+            self.assertTrue(ask(found))
+
+
 class Lanes(unittest.TestCase):
     """gate.py pending and combine on a small repository of its own, without the game."""
     def setUp(self):
@@ -506,11 +543,13 @@ class Lanes(unittest.TestCase):
 
     def combine(self, *branches, **kw):
         from unittest import mock
+        same = mock.MagicMock(return_value=kw.get("differ", []))
+        self.compared = same
         tree = os.path.join(self.dir, "wt")
         self.git("checkout", "-q", "shared")
         played = []
 
-        def run_all(exe, runs, cov, tag):
+        def run_all(exe, runs, cov, tag, changes):
             text = open(os.path.join(tree, "src", "a.cpp")).read()
             played.append(list(runs))
             return [(r, "FAIL" if "BAD" in text or "L1" in text and "L2" in text and kw.get("together") else "ok", "") for r in runs]
@@ -523,6 +562,7 @@ class Lanes(unittest.TestCase):
         with mock.patch.multiple(gate, need_replay=lambda: None, run_all=run_all, prepare_worktree=prepare), \
                 mock.patch.object(gate.covmap, "load", lambda: {"runs": {"s1_seed1": "x", "s2_seed1": "x"}}), \
                 mock.patch.object(gate.guard, "git", self.quiet), \
+                mock.patch.multiple(gate.identical, Compiler=mock.MagicMock(), check_commits=same), \
                 mock.patch.object(gate.identical, "message", lambda c: self.git("log", "-1", "--format=%B", c)), \
                 mock.patch.object(machine, "build", lambda *a, **k: (True, [], [])), mock.patch("builtins.print"):
             code = gate.combine(list(branches), tree, "shared")
@@ -557,6 +597,21 @@ class Lanes(unittest.TestCase):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
         self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
         self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01", together=True)[::2], (1, 3))
+
+    def test_compiled_code_is_compared_once(self):
+        self.git("checkout", "-q", "-B", "campaign/mac-01", "shared")
+        made = []
+        for text in ("L1\n\n\n\n\ntwo\n", "L1\n\n\n\n\nL3\n"):
+            self.write("src/a.cpp", text)
+            made.append(self.commit("refactor(a): x\n\nReplay: with the batch\nEvidence: identical code, pending"))
+        self.git("branch", "campaign/mac-split-01", made[0])  # part of the other: checked with it
+        both = "campaign/mac-01", "campaign/mac-split-01"
+        code, _, played = self.combine(*both, differ=[(made[1], "f differs")])
+        self.assertEqual((code, played, self.compared.call_args[0][1]), (1, 1, made))
+        self.assertIn("`%s` | refactor(a): x | identical code | passed" % made[0], self.results("mac"))
+        self.assertIn("refused: f differs", self.results("mac"))
+        self.assertEqual(self.combine(*both)[0], 1)  # still refused, without comparing again
+        self.assertFalse(self.compared.called)
 
     def test_conflict_is_replayed_alone(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
@@ -649,8 +704,8 @@ class Gate(unittest.TestCase):
             f.write(STUB)
         env = dict(os.environ, PATH=r"C:\msys64\mingw64\bin;" + os.environ["PATH"])
         for name, bug, crash, nostart in (("good", 0, 0, 0), ("bad", 1, 0, 0), ("crash", 0, 1, 0), ("flaky", 0, 0, 2),
-                                          ("dead", 0, 0, 99)):
-            subprocess.run([GCC, "-w", "-static", "-DBUG=%d" % bug, "-DCRASH=%d" % crash, "-DNOSTART=%d" % nostart,
+                                          ("dead", 0, 0, 99), ("once", 0, 0, 0), ("rarely", 0, 0, 0)):
+            subprocess.run([GCC, "-w", "-static", "-DONCE=%d" % {"once": 1, "rarely": 2}.get(name, 0), "-DBUG=%d" % bug, "-DCRASH=%d" % crash, "-DNOSTART=%d" % nostart,
                             os.path.join(cls.tmp, "stub.c"), "-o", os.path.join(cls.tmp, name + ".exe")], check=True, env=env)
 
     @classmethod
@@ -658,24 +713,21 @@ class Gate(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def setUp(self):
-        self.old = machine.GAME_DIR, machine.STATE, gate.BASE_DIR, gate.BASE_EXE
+        self.old = machine.GAME_DIR, machine.STATE, gate.BASE_DIR, gate.BASE_EXE, gate.ODD
         self.dir = tempfile.mkdtemp(dir=self.tmp)
         machine.GAME_DIR = machine.STATE = self.dir
         gate.BASE_DIR = os.path.join(self.dir, "baseline")
+        gate.ODD = os.path.join(self.dir, "odd-runs.csv")
         gate.BASE_EXE = os.path.join(gate.BASE_DIR, "re3_baseline.exe")
         os.makedirs(gate.BASE_DIR)
         shutil.copyfile(os.path.join(self.tmp, "good.exe"), gate.BASE_EXE)
         self.cov = {"runs": {"s%d_seed%d" % (k, s): "newgame" for k in (1, 2, 3) for s in (1, 2, 3)}}
 
     def tearDown(self):
-        machine.GAME_DIR, machine.STATE, gate.BASE_DIR, gate.BASE_EXE = self.old
+        machine.GAME_DIR, machine.STATE, gate.BASE_DIR, gate.BASE_EXE, gate.ODD = self.old
 
     def go(self, exe):
-        out = os.path.join(self.dir, "out")
-        os.makedirs(out, exist_ok=True)
-        import concurrent.futures
-        with concurrent.futures.ThreadPoolExecutor(4) as pool:
-            res = list(pool.map(lambda r: gate.check_run(r, "newgame", os.path.join(self.tmp, exe + ".exe"), out), self.cov["runs"]))
+        res = gate.run_all(os.path.join(self.tmp, exe + ".exe"), list(self.cov["runs"]), self.cov, "test")
         return gate.verdict(res), res
 
     def test_pass(self):
@@ -686,6 +738,25 @@ class Gate(unittest.TestCase):
         v, res = self.go("bad")
         self.assertEqual(v, "FAIL")
         self.assertIn("frame 6", res[0][2])
+
+    def test_a_difference_has_to_come_back(self):
+        self.cov = {"runs": {"s1_seed1": "newgame"}}
+        self.go("good")
+        v, res = self.go("once")
+        self.assertEqual(v, "PASS")
+        self.assertIn("differed once: diverged at frame 6; again 0 of 20, base 0 of 20", res[0][2])
+        with open(gate.ODD) as f:  # it stays visible
+            self.assertIn(",1,1,diverged at frame 6,0,0,20,", f.read())
+        os.remove(os.path.join(self.dir, "odd.txt"))
+        v, res = self.go("once")  # the second in the same scenario of the same changes
+        self.assertEqual(v, "FAIL")
+
+    def test_a_rare_difference_is_a_failure(self):
+        self.cov = {"runs": {"s1_seed1": "newgame"}}
+        self.go("good")
+        v, res = self.go("rarely")
+        self.assertEqual(v, "FAIL")
+        self.assertRegex(res[0][2], r"again [1-9]\d* of 20, base 0 of 20")
 
     def test_crash(self):
         self.assertEqual(self.go("crash")[0], "FAIL")
