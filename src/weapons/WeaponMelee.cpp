@@ -1,0 +1,203 @@
+#include "common.h"
+#include "Weapon.h"
+#include "AnimBlendAssociation.h"
+#include "AudioManager.h"
+#include "BulletInfo.h"
+#include "Camera.h"
+#include "Coronas.h"
+#include "DMAudio.h"
+#include "Explosion.h"
+#include "General.h"
+#include "Glass.h"
+#include "Heli.h"
+#include "ModelIndices.h"
+#include "Object.h"
+#include "Pad.h"
+#include "Particle.h"
+#include "Ped.h"
+#include "PointLights.h"
+#include "Pools.h"
+#include "ProjectileInfo.h"
+#include "RpAnimBlend.h"
+#include "ShotInfo.h"
+#include "SpecialFX.h"
+#include "Stats.h"
+#include "TempColModels.h"
+#include "Timer.h"
+#include "Automobile.h"
+#include "Boat.h"
+#include "WaterLevel.h"
+#include "WeaponInfo.h"
+#include "World.h"
+#include "SaveBuf.h"
+
+static bool
+CanBeHitByMelee(CPed *victimPed)
+{
+	return victimPed->bUsesCollision || victimPed->Dead() || victimPed->Driving();
+}
+
+static bool
+IsKnockedDown(float victimPedHealth, bool isBat, CPed *victimPed)
+{
+	return victimPed->m_fHealth > 0.0f
+		&& (victimPed->m_fHealth < 20.0f && victimPedHealth > 20.0f || isBat && !victimPed->IsPlayer());
+}
+
+static bool
+IsSecondBatSwing(bool isBat, bool anim2Playing)
+{
+	return isBat && anim2Playing;
+}
+
+bool
+CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
+{
+	ASSERT(shooter!=nil);
+
+	CWeaponInfo *info = GetInfo();
+
+	bool anim2Playing = false;
+	if ( RpAnimBlendClumpGetAssociation(shooter->GetClump(), info->m_Anim2ToPlay) )
+		anim2Playing = true;
+
+	ASSERT(shooter->IsPed());
+
+	CPed *shooterPed = (CPed*)shooter;
+
+	for ( int32 i = 0; i < shooterPed->m_numNearPeds; i++ )
+	{
+		CPed *victimPed = shooterPed->m_nearPeds[i];
+		ASSERT(victimPed!=nil);
+
+		if ( (victimPed->m_nPedType != shooterPed->m_nPedType || victimPed == shooterPed->m_pSeekTarget)
+				&& victimPed != shooterPed->m_leader || !(CGeneral::GetRandomNumber() & 31) )
+		{
+			bool collided = false;
+
+			CColModel *victimPedCol = &CTempColModels::ms_colModelPed1;
+			if ( victimPed->OnGround() || !victimPed->IsPedHeadAbovePos(-0.3f) )
+				victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
+
+
+			float victimPedRadius = victimPed->GetBoundRadius() + info->m_fRadius;
+			if ( CanBeHitByMelee(victimPed) )
+			{
+				CVector victimPedPos = victimPed->GetPosition();
+				if ( SQR(victimPedRadius) > (victimPedPos-fireSource).MagnitudeSqr() )
+				{
+					CVector collisionDist;
+
+					int32 s = 0;
+					while ( s < victimPedCol->numSpheres )
+					{
+						CColSphere *sphere = &victimPedCol->spheres[s];
+						collisionDist = victimPedPos+sphere->center-fireSource;
+
+						if ( SQR(sphere->radius + info->m_fRadius) > collisionDist.MagnitudeSqr() )
+						{
+							collided = true;
+							break;
+						}
+						s++;
+					}
+
+					if ( !(victimPed->IsPlayer() && victimPed->GetPedState() == PED_GETUP) )
+					{
+						if ( collided )
+						{
+							float victimPedHealth = victimPed->m_fHealth;
+							CVector bloodPos = fireSource + (collisionDist*0.7f);
+
+							CVector2D posOffset(shooterPed->GetPosition().x-victimPedPos.x, shooterPed->GetPosition().y-victimPedPos.y);
+
+							int32 localDir = victimPed->GetLocalDirection(posOffset);
+
+							bool isBat = m_eWeaponType == WEAPONTYPE_BASEBALLBAT;
+
+							if ( !victimPed->DyingOrDead() )
+								victimPed->ReactToAttack(shooterPed);
+
+							uint8 hitLevel = HITLEVEL_HIGH;
+							if ( isBat && victimPed->OnGround() )
+								hitLevel = HITLEVEL_GROUND;
+
+							victimPed->StartFightDefend(localDir, hitLevel, 10);
+
+							if ( !victimPed->DyingOrDead() )
+							{
+								if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
+									victimPed->InflictDamage(shooterPed, m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
+								else if ( shooterPed->IsPlayer() && ((CPlayerPed*)shooterPed)->m_bAdrenalineActive )
+									victimPed->InflictDamage(shooterPed, m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+								else
+								{
+									if ( victimPed->IsPlayer() && isBat ) // wtf, it's not fair
+										victimPed->InflictDamage(shooterPed, m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+									else
+										victimPed->InflictDamage(shooterPed, m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
+								}
+							}
+
+							if ( CGame::nastyGame )
+							{
+								if ( victimPed->GetIsOnScreen() )
+								{
+									CVector dir = collisionDist * RecipSqrt(1.0f, 10.0f*collisionDist.MagnitudeSqr());
+
+									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+
+									if ( isBat )
+									{
+										dir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+										dir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+										CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+
+										dir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+										dir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+										CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+									}
+								}
+							}
+
+							if ( !victimPed->OnGround() )
+							{
+								if ( IsKnockedDown(victimPedHealth, isBat, victimPed) )
+								{
+									posOffset.Normalise();
+									victimPed->bIsStanding = false;
+									victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+
+									if ( isBat && victimPed->IsPlayer() )
+										victimPed->SetFall(3000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+									else
+										victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+
+									shooterPed->m_pSeekTarget = victimPed;
+									shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
+								}
+							}
+							else if (victimPed->Dying() && !anim2Playing)
+							{
+								posOffset.Normalise();
+								victimPed->bIsStanding = false;
+								victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+							}
+
+							m_eWeaponState = WEAPONSTATE_MELEE_MADECONTACT;
+
+							if ( victimPed->m_nPedType == PEDTYPE_COP )
+								CEventList::RegisterEvent(EVENT_ASSAULT_POLICE, EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
+							else
+								CEventList::RegisterEvent(EVENT_ASSAULT,        EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return true;
+}

@@ -53,6 +53,34 @@ CProjectileInfo::GetProjectileInfo(int32 id)
 	return &gaProjectileInfo[id];
 }
 
+static void
+PlaceThrownProjectile(CMatrix &matrix, float angle, const CVector &pos)
+{
+	matrix.SetTranslate(0.0f, 0.0f, 0.0f);
+	matrix.RotateZ(angle);
+	matrix.GetPosition() += pos;
+}
+
+static void
+CreateProjectile(eWeaponType weapon, int i)
+{
+	switch (weapon)
+	{
+	case WEAPONTYPE_ROCKETLAUNCHER:
+		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_MISSILE);
+		break;
+	case WEAPONTYPE_FLAMETHROWER:
+		break;
+	case WEAPONTYPE_MOLOTOV:
+		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_MOLOTOV);
+		break;
+	case WEAPONTYPE_GRENADE:
+		CProjectileInfo::ms_apProjectile[i] = new CProjectile(MI_GRENADE);
+		break;
+	default: break;
+	}
+}
+
 bool
 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
 {
@@ -99,9 +127,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 		if (scale < 0.2f)
 			scale = 0.2f;
 		float angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
-		matrix.SetTranslate(0.0f, 0.0f, 0.0f);
-		matrix.RotateZ(angle);
-		matrix.GetPosition() += pos;
+		PlaceThrownProjectile(matrix, angle, pos);
 		velocity.x = -1.0f * scale * Sin(angle);
 		velocity.y = scale * Cos(angle);
 		velocity.z = (0.2f * speed + 0.4f) * scale;
@@ -114,9 +140,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 		if (speed != 0.0f)
 			scale = 0.22f * speed + 0.15f;
 		float angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
-		matrix.SetTranslate(0.0f, 0.0f, 0.0f);
-		matrix.RotateZ(angle);
-		matrix.GetPosition() += pos;
+		PlaceThrownProjectile(matrix, angle, pos);
 		SpecialCollisionResponseCase = COLLRESPONSE_UNKNOWN5;
 		velocity.x = -1.0f * scale * Sin(angle);
 		velocity.y = scale * Cos(angle);
@@ -137,21 +161,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	if (i == ARRAY_SIZE(gaProjectileInfo))
 		return false;
 
-	switch (weapon)
-	{
-	case WEAPONTYPE_ROCKETLAUNCHER:
-		ms_apProjectile[i] = new CProjectile(MI_MISSILE);
-		break;
-	case WEAPONTYPE_FLAMETHROWER:
-		break;
-	case WEAPONTYPE_MOLOTOV:
-		ms_apProjectile[i] = new CProjectile(MI_MOLOTOV);
-		break;
-	case WEAPONTYPE_GRENADE:
-		ms_apProjectile[i] = new CProjectile(MI_GRENADE);
-		break;
-	default: break;
-	}
+	CreateProjectile(weapon, i);
 
 	if (ms_apProjectile[i] == nil)
 		return false;
@@ -214,6 +224,14 @@ IsPedGone(CPed *ped)
 	return ped != nil && ped->IsPed() && !ped->IsPointerValid();
 }
 
+static bool
+HasProjectileHit(CVector &pos, int i)
+{
+	return CProjectileInfo::ms_apProjectile[i]->bHasCollided
+		|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, true, true, true, true, false, false)
+		|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos));
+}
+
 void
 CProjectileInfo::Update()
 {
@@ -259,9 +277,7 @@ CProjectileInfo::Update()
 				if (gaProjectileInfo[i].m_pSource == nil 
 					|| ((gaProjectileInfo[i].m_vecPos - gaProjectileInfo[i].m_pSource->GetPosition()).MagnitudeSqr() >= 2.0f))
 				{
-					if (ms_apProjectile[i]->bHasCollided
-						|| !CWorld::GetIsLineOfSightClear(gaProjectileInfo[i].m_vecPos, pos, true, true, true, true, false, false)
-						|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (CHeli::TestRocketCollision(&pos) || CPlane::TestRocketCollision(&pos))) {
+					if (HasProjectileHit(pos, i)) {
 						RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
 					}
 				}

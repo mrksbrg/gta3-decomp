@@ -190,6 +190,23 @@ CdStreamShutdown(void)
 
 
 
+static void
+SetUpRequest(CdReadInfo *pChannel, void *buffer, uint32 offset, uint32 size)
+{
+	pChannel->nStatus = STREAM_NONE;
+	pChannel->nSectorOffset = _GET_OFFSET(offset);
+	pChannel->nSectorsToRead = size;
+	pChannel->pBuffer = buffer;
+	pChannel->bLocked = 0;
+}
+
+static void
+WakeStreamThread(void)
+{
+	if ( !ReleaseSemaphore(gCdStreamSema, 1, nil) )
+		printf("Signal Sema Error\n");
+}
+
 int32
 CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 {
@@ -215,16 +232,11 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 		if ( pChannel->nSectorsToRead != 0 || pChannel->bReading )
 			return STREAM_NONE;
 		
-		pChannel->nStatus = STREAM_NONE;
-		pChannel->nSectorOffset = _GET_OFFSET(offset);
-		pChannel->nSectorsToRead = size;
-		pChannel->pBuffer = buffer;
-		pChannel->bLocked = 0;
+		SetUpRequest(pChannel, buffer, offset, size);
 		
 		AddToQueue(&gChannelRequestQ, channel);
 
-		if ( !ReleaseSemaphore(gCdStreamSema, 1, nil) )
-			printf("Signal Sema Error\n");
+		WakeStreamThread();
 
 #ifdef REPLAY_HARNESS
 		// Harness mode: finish the read now, so the order in which models arrive (and
@@ -267,6 +279,27 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 		return STREAM_SUCCESS;
 }
 
+static int32
+GetAsyncStatus(CdReadInfo *pChannel)
+{
+	if ( pChannel->bReading )
+		return STREAM_READING;
+	
+	if ( pChannel->nSectorsToRead != 0 )
+		return STREAM_WAITING;
+	
+	if ( pChannel->nStatus != STREAM_NONE )
+	{
+		int32 status = pChannel->nStatus;
+		
+		pChannel->nStatus = STREAM_NONE;
+		
+		return status;
+	}
+	
+	return STREAM_NONE;
+}
+
 int32
 CdStreamGetStatus(int32 channel)
 {
@@ -275,24 +308,7 @@ CdStreamGetStatus(int32 channel)
 	ASSERT( pChannel != nil );
 	
 	if ( _gbCdStreamAsync )
-	{
-		if ( pChannel->bReading )
-			return STREAM_READING;
-		
-		if ( pChannel->nSectorsToRead != 0 )
-			return STREAM_WAITING;
-		
-		if ( pChannel->nStatus != STREAM_NONE )
-		{
-			int32 status = pChannel->nStatus;
-			
-			pChannel->nStatus = STREAM_NONE;
-			
-			return status;
-		}
-		
-		return STREAM_NONE;
-	}
+		return GetAsyncStatus(pChannel);
 	
 	if ( _gbCdStreamOverlapped )
 	{

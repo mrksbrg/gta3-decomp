@@ -88,6 +88,15 @@ CColModel::GetTrianglePoint(CVector &v, int i) const
 }
 
 static void
+FreeSpheres(CColModel *model)
+{
+	model->numSpheres = 0;
+	if(model->spheres)
+		RwFree(model->spheres);
+	model->spheres = nil;
+}
+
+static void
 CopySpheres(CColModel *model, const CColModel &other)
 {
 	int i;
@@ -102,10 +111,7 @@ CopySpheres(CColModel *model, const CColModel &other)
 		for(i = 0; i < model->numSpheres; i++)
 			model->spheres[i] = other.spheres[i];
 	}else{
-		model->numSpheres = 0;
-		if(model->spheres)
-			RwFree(model->spheres);
-		model->spheres = nil;
+		FreeSpheres(model);
 	}
 }
 
@@ -120,6 +126,72 @@ CopyVertices(CColModel *model, const CColModel &other, int numVerts)
 		model->vertices = (CompressedVector*)RwMalloc(numVerts*sizeof(CompressedVector));
 		for(i = 0; i < numVerts; i++)
 			model->vertices[i] = other.vertices[i];
+	}
+}
+
+static void
+RemoveMesh(CColModel *model)
+{
+	model->numTriangles = 0;
+	if(model->triangles)
+		RwFree(model->triangles);
+	model->triangles = nil;
+	if(model->vertices)
+		RwFree(model->vertices);
+	model->vertices = nil;
+}
+
+static void
+ResizeTriangles(CColModel *model, const CColModel &other)
+{
+	if(model->numTriangles != other.numTriangles){
+		model->numTriangles = other.numTriangles;
+		if(model->triangles)
+			RwFree(model->triangles);
+		model->triangles = (CColTriangle*)RwMalloc(model->numTriangles*sizeof(CColTriangle));
+	}
+}
+
+static void
+CopyUsedBoxes(CColModel *model, const CColModel &other)
+{
+	int i;
+
+	if(model->numBoxes != other.numBoxes){
+		model->numBoxes = other.numBoxes;
+		if(model->boxes)
+			RwFree(model->boxes);
+		model->boxes = (CColBox*)RwMalloc(model->numBoxes*sizeof(CColBox));
+	}
+	for(i = 0; i < model->numBoxes; i++)
+		model->boxes[i] = other.boxes[i];
+}
+
+static void
+FreeLines(CColModel *model)
+{
+	model->numLines = 0;
+	if(model->lines)
+		RwFree(model->lines);
+	model->lines = nil;
+}
+
+static void
+FreeBoxes(CColModel *model)
+{
+	model->numBoxes = 0;
+	if(model->boxes)
+		RwFree(model->boxes);
+	model->boxes = nil;
+}
+
+static void
+CopyBoxes(CColModel *model, const CColModel &other)
+{
+	if(other.numBoxes){
+		CopyUsedBoxes(model, other);
+	}else{
+		FreeBoxes(model);
 	}
 }
 
@@ -146,28 +218,11 @@ CColModel::operator=(const CColModel &other)
 		for(i = 0; i < numLines; i++)
 			lines[i] = other.lines[i];
 	}else{
-		numLines = 0;
-		if(lines)
-			RwFree(lines);
-		lines = nil;
+		FreeLines(this);
 	}
 
 	// copy boxes
-	if(other.numBoxes){
-		if(numBoxes != other.numBoxes){
-			numBoxes = other.numBoxes;
-			if(boxes)
-				RwFree(boxes);
-			boxes = (CColBox*)RwMalloc(numBoxes*sizeof(CColBox));
-		}
-		for(i = 0; i < numBoxes; i++)
-			boxes[i] = other.boxes[i];
-	}else{
-		numBoxes = 0;
-		if(boxes)
-			RwFree(boxes);
-		boxes = nil;
-	}
+	CopyBoxes(this, other);
 
 	// copy mesh
 	if(other.numTriangles){
@@ -185,22 +240,11 @@ CColModel::operator=(const CColModel &other)
 		CopyVertices(this, other, numVerts);
 
 		// copy triangles
-		if(numTriangles != other.numTriangles){
-			numTriangles = other.numTriangles;
-			if(triangles)
-				RwFree(triangles);
-			triangles = (CColTriangle*)RwMalloc(numTriangles*sizeof(CColTriangle));
-		}
+		ResizeTriangles(this, other);
 		for(i = 0; i < numTriangles; i++)
 			triangles[i] = other.triangles[i];
 	}else{
-		numTriangles = 0;
-		if(triangles)
-			RwFree(triangles);
-		triangles = nil;
-		if(vertices)
-			RwFree(vertices);
-		vertices = nil;
+		RemoveMesh(this);
 	}
 	return *this;
 }

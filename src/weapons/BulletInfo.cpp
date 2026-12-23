@@ -136,6 +136,23 @@ static void PlayHitByGunAnim(CPed* pPed)
 	}
 }
 
+static void
+AddVehicleHitEffects(eWeaponType weaponType, CEntity *pSource, CVehicle *pVehicle, const CColPoint &point)
+{
+	if (weaponType == WEAPONTYPE_FLAMETHROWER) // huh?
+		gFireManager.StartFire(pVehicle, pSource, 0.8f, true);
+	else {
+		for (int j = 0; j < NUM_VEHICLE_SPARKS; j++)
+			CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal / 20);
+	}
+}
+
+static bool
+IsPedOrVehicle(CEntity *pHitEntity)
+{
+	return pHitEntity->IsPed() || pHitEntity->IsVehicle();
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -164,7 +181,7 @@ void CBulletInfo::Update(void)
 		CColPoint point;
 		CEntity* pHitEntity;
 		if (CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, point, pHitEntity, true, true, true, true, true, true)) {
-			if (pBullet->m_pSource && (pHitEntity->IsPed() || pHitEntity->IsVehicle()))
+			if (pBullet->m_pSource && IsPedOrVehicle(pHitEntity))
 				CStats::InstantHitsHitByPlayer++;
 			if (pHitEntity->IsPed()) {
 				CPed* pPed = (CPed*)pHitEntity;
@@ -201,12 +218,7 @@ void CBulletInfo::Update(void)
 			else if (pHitEntity->IsVehicle()) {
 				CVehicle* pVehicle = (CVehicle*)pHitEntity;
 				pVehicle->InflictDamage(pBullet->m_pSource, pBullet->m_eWeaponType, pBullet->m_nDamage);
-				if (pBullet->m_eWeaponType == WEAPONTYPE_FLAMETHROWER) // huh?
-					gFireManager.StartFire(pVehicle, pBullet->m_pSource, 0.8f, true);
-				else {
-					for (int j = 0; j < NUM_VEHICLE_SPARKS; j++)
-						CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal / 20);
-				}
+				AddVehicleHitEffects(pBullet->m_eWeaponType, pBullet->m_pSource, pVehicle, point);
 #ifdef FIX_BUGS
 				pBullet->m_bInUse = false;
 #ifdef SQUEEZE_PERFORMANCE
