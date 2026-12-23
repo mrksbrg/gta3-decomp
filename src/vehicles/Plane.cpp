@@ -131,6 +131,21 @@ DestroyCesna(CPlane *plane)
 	plane->FlagToDestroyWhenNextProcessed();
 }
 
+static void
+SwitchToLODModel(CPlane *plane, CVehicleModelInfo *mi)
+{
+	if(plane->m_rwObject && RwObjectGetType(plane->m_rwObject) == rpCLUMP){
+		plane->DeleteRwObject();
+		if(mi->m_planeLodId != -1){
+			PUSH_MEMID(MEMID_WORLD);
+			plane->m_rwObject = CModelInfo::GetModelInfo(mi->m_planeLodId)->CreateInstance();
+			POP_MEMID();
+			if(plane->m_rwObject)
+				plane->GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)plane->m_rwObject)));
+		}
+	}
+}
+
 // There's a LOT of copy and paste in here. Maybe this could be refactored somehow
 void
 CPlane::ProcessControl(void)
@@ -555,16 +570,7 @@ CPlane::ProcessControl(void)
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 	if(m_isFarAway){
 		// Switch to LOD model
-		if(m_rwObject && RwObjectGetType(m_rwObject) == rpCLUMP){
-			DeleteRwObject();
-			if(mi->m_planeLodId != -1){
-				PUSH_MEMID(MEMID_WORLD);
-				m_rwObject = CModelInfo::GetModelInfo(mi->m_planeLodId)->CreateInstance();
-				POP_MEMID();
-				if(m_rwObject)
-					GetMatrix().AttachRW(RwFrameGetMatrix(RpAtomicGetFrame((RpAtomic*)m_rwObject)));
-			}
-		}
+		SwitchToLODModel(this, mi);
 	}else if(CStreaming::HasModelLoaded(GetModelIndex())){
 		if(m_rwObject && RwObjectGetType(m_rwObject) == rpATOMIC){
 			// Get rid of LOD model
