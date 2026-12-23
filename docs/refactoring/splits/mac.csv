@@ -30,3 +30,5 @@ src/control/ScriptCommands200.cpp,src/control/Script.cpp,bbce179ca1
 src/control/GaragesDoors.cpp,src/control/Garages.cpp,fec22fad59
 src/control/GaragesSave.cpp,src/control/Garages.cpp,fec22fad59
 src/control/GaragesTest.cpp,src/control/Garages.cpp,fec22fad59
+src/renderer/SpecialFXLights.cpp,src/renderer/SpecialFX.cpp,31c8484da3
+src/renderer/SpecialFXMarkers.cpp,src/renderer/SpecialFX.cpp,31c8484da3
