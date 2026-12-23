@@ -654,6 +654,13 @@ IsVictimOutOfReach(CPed *ped)
 	return ped->m_pedInObjective->IsPlayer() || ped->m_pedInObjective->bInVehicle || ped->m_pedInObjective->m_fHealth <= 0.0f;
 }
 
+static bool
+IsVictimFleeing(CPed *ped)
+{
+	return ped->m_pedInObjective->m_nPedState == PED_FLEE_ENTITY && ped->m_fleeFrom == ped
+		|| ped->m_pedInObjective->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE && ped->m_pedInObjective->m_pedInObjective == ped;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1726,8 +1733,7 @@ CPed::ProcessObjective(void)
 						SetMoveState(PEDMOVE_SPRINT);
 						return;
 					}
-					if (m_pedInObjective->m_nPedState == PED_FLEE_ENTITY && m_fleeFrom == this
-						|| m_pedInObjective->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE && m_pedInObjective->m_pedInObjective == this) {
+					if (IsVictimFleeing(this)) {
 						ClearObjective();
 						SetFindPathAndFlee(m_pedInObjective, 15000, true);
 						return;
