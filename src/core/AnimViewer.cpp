@@ -208,13 +208,9 @@ NextModelId(int modelId, int wantedChange)
 		if (modelId < 0 || modelId >= MODELINFOSIZE) {
 			tryCount--;
 			wantedChange = -wantedChange;
-		} else if (CanModelBeShown(modelId)) {
-			CBaseModelInfo *model = CModelInfo::GetModelInfo(modelId);
-			if (model)
-			{
-				//int type = model->m_type;
-				return modelId;
-			}
+		} else if (CanModelBeShown(modelId) && CModelInfo::GetModelInfo(modelId)) {
+			//int type = model->m_type;
+			return modelId;
 		}
 	}
 	return ogModelId;
