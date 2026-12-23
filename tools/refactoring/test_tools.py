@@ -22,6 +22,7 @@ import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
+import reach  # noqa: E402
 import ready  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
@@ -295,6 +296,21 @@ class Deal(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class BacklogSplits(unittest.TestCase):
+    def test_split_files_get_a_row(self):
+        from unittest import mock
+        t = {"task": "G005", "file": "src/vehicles/Automobile.cpp", "owner": "lap2", "phase": "2", "baseline": "1.00",
+             "loc": "4000", "line_coverage": "0.7"}
+        new = "src/vehicles/Door.cpp"  # stands for a split-off file: it exists
+        with open(os.path.join(machine.REPO, new), "rb") as f:
+            loc = sum(1 for _ in f)
+        with mock.patch.object(splits, "load", lambda tip=None: {new: {"original": t["file"]},
+                                                                "src/vehicles/Gone.cpp": {"original": t["file"]}}):
+            rows = backlog.with_splits([t])
+        self.assertEqual([(r["task"], r["file"], r["owner"], r["loc"]) for r in rows],
+                         [("G005", t["file"], "lap2", str(4000 - loc)), ("G005a", new, "lap2", str(loc))])
+
+
 class Plan(unittest.TestCase):
     COV = {"runs": {"s1_seed1": "newgame", "s2_seed1": "menu"}, "files": {
         "src/a.cpp": {"CFoo::Tick@5": {"regions": 2, "runs": {"s1_seed1": "3"}},
@@ -395,6 +411,112 @@ class Splits(unittest.TestCase):
 
 
 GCC = r"C:\msys64\mingw64\bin\gcc.exe"
+
+
+class Step(unittest.TestCase):
+    """step.py from outside, with every tool it calls replaced."""
+    def go(self, verdict, reason="", recipe="G", windows=True):
+        from unittest import mock
+        import step
+        f = "src/a.cpp"
+        same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
+        with mock.patch.multiple(step, check_scope=lambda *a: None, Scorer=mock.MagicMock(), fmt=str), \
+                mock.patch.multiple(step.guard, changed_files=lambda: [f], check=lambda *a, **k: (True, []),
+                                    before_after=lambda *a: ("x", "y"), git=lambda *a: ""), \
+                mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: []), \
+                mock.patch.multiple(step.machine, WINDOWS=windows, CAN_REPLAY=windows, build=lambda **k: (True, [], [])), \
+                mock.patch.object(step.series, "problem", lambda *a: None), \
+                mock.patch.object(step.splits, "check_split", lambda f: (None, "moved")), \
+                mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
+                mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
+                                    check=same), \
+                mock.patch.object(step.gate, "step", return_value=("PASS", "PASS", [])) as replay, \
+                mock.patch.object(sys, "argv", ["step.py", "--recipe", recipe, "--function", "A::B"]):
+            step.Scorer.return_value.before_after.return_value = (5.0, 6.0)
+            with mock.patch("builtins.print"):
+                code = step.main()
+            return code, same.called, replay.called
+
+    def test_surviving_mutants_need_identical_code(self):
+        self.assertEqual(self.go("FAIL"), (0, True, False))
+        self.assertEqual(self.go("FAIL", "A::B differs"), (1, True, False))
+
+    def test_pending_without_the_compiler(self):
+        self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
+
+    def test_killed_mutants_need_a_replay(self):
+        self.assertEqual(self.go("ok"), (0, False, True))
+
+    def test_split_stays_refused(self):
+        self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))
+
+
+class Reach(unittest.TestCase):
+    SRC = ("void\nC::Draw(int a, int b, int c, int d, int e)\n{\n\tif(a)\n\t\tone(b);\n\telse\n\t\ttwo(c);\n#ifdef X\n\tthree(d);\n#endif\n}\n"
+           "void\nC::Call(void)\n{\n\tDraw(1, 2, 3, 4, 5);\n}\n")
+    REGIONS = {"C::Draw@3": [[[3, 1, 11, 2], [5, 3, 5, 10], [7, 3, 7, 10]], [[8, 1, 10, 7]]], "C::Call@14": [[[14, 1, 16, 2]], []]}
+    ENTRIES = {"C::Draw@3": {"regions": 3, "runs": {"r1": "3", "r2": "1"}}, "C::Call@14": {"regions": 1, "runs": {"r2": "1"}}}
+
+    def look(self, *changes, **kw):
+        after = self.SRC
+        for a, b in changes:
+            self.assertIn(a, after)
+            after = after.replace(a, b)
+        return reach.look("a.cpp", kw.get("before", self.SRC), after, self.SRC, self.ENTRIES, self.REGIONS)
+
+    def test_lines(self):
+        def runs(*c):
+            return [(l.line, sorted(l.runs)) for l in self.look(*c)]
+        self.assertEqual(runs(("one(b)", "one(s.b)")), [(5, ["r1"])])
+        self.assertEqual(runs(("two(c)", "two(s.c)")), [(7, [])])  # never executed
+        self.assertEqual(runs(("three(d)", "three(s.d)")), [(9, [])])  # switched off, although its function runs
+        self.assertEqual(runs(("int a, int b", "S &s")), [(2, ["r1", "r2"])])  # the header
+        self.assertEqual(runs(("Draw(1, 2, 3, 4, 5)", "Draw(s)")), [(15, ["r2"])])
+
+    def test_earlier_step(self):
+        before = self.SRC.replace("one(b)", "uno(b)")
+        after = before.replace("uno(b)", "uno(s.b)")
+        line, = reach.look("a.cpp", before, after, self.SRC, self.ENTRIES, self.REGIONS)
+        self.assertEqual((line.runs, line.why), (set(), "changed by an earlier step"))
+
+    def test_enough(self):
+        found = self.look(("one(b)", "one(s.b)"), ("Draw(1, 2, 3, 4, 5)", "Draw(s)"))
+        self.assertEqual(sorted(reach.enough([], found)), ["r1", "r2"])
+        self.assertEqual(reach.enough(["r9", "r1", "r2"], found), ["r9", "r1", "r2"])
+
+    def limits(self, *changes):
+        after = self.SRC
+        for a, b in changes:
+            after = after.replace(a, b)
+        return reach.limits([], texts={"a.cpp": (self.SRC, after)})
+
+    def test_limits(self):
+        head, call, five = "int a, int b, int c, int d, int e", "Draw(1, 2, 3, 4, 5)", "struct S { int a, b, c, d, e; };\n"
+        self.assertEqual(self.limits((head, "const S &s"), (call, "Draw(s)"), ("void\nC::Draw", five + "void\nC::Draw")), [])
+        for change, why in ((((head, "S s, int b, int c, int d, int e"), (call, "Draw(s, 2, 3, 4, 5)")), "still has 5"),
+                            (((head, "S s"),), "still called with 5"),
+                            (((head, "S s, int e"), (call, "Draw(s, i++)")), "changes a variable"),
+                            (((head, "S s, int e"), (call, "Draw(S(myrand()), myrand())")), "several random"),
+                            (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { S(int a, int b, int c, int d, int e) {} };\nvoid\nC::Draw")), "constructor"),
+                            (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { int a; void f() { if(a) a = 1; } };\nvoid\nC::Draw")), "only store")):
+            self.assertIn(why, " ".join(self.limits(*change)), change)
+
+
+class Score(unittest.TestCase):
+    def test_line_endings_do_not_count(self):
+        import guard as g
+        import score
+        try:
+            s = score.Scorer()
+        except Exception as e:
+            self.skipTest("no cs-mcp here: %s" % e)
+        try:
+            rel = "src/objects/Object.cpp"
+            text = g.git("show", "c00f8a95:" + rel).replace("\r\n", "\n")
+            unix = s.score_text(rel, text)
+            self.assertEqual(unix, s.score_text(rel, text.replace("\n", "\r\n")))
+        finally:
+            s.close()
 
 
 @unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")

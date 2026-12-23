@@ -253,11 +253,15 @@ def need_replay():
         raise RuntimeError("no baseline build: run gate.py init on the campaign's base commit")
 
 
-def step(exe, base="HEAD", at_most=8):
-    """The per-step check of an already built executable. Returns (verdict, summary, results)."""
+def step(exe, base="HEAD", at_most=8, must=()):
+    """The per-step check of an already built executable. Returns (verdict, summary, results).
+    `must`: lines (reach.py) of which every one has to be executed by a chosen run."""
     need_replay()
     cov = covmap.load()
     runs, hit, total, note = plan(changed(base), cov, at_most)
+    if must:
+        import reach
+        runs = sorted(reach.enough(runs, must), key=parse)
     results = run_all(exe, runs, cov)
     v = verdict(results)
     summary = "%s, %d runs" % (v, len(runs)) + (", %d/%d regions" % (hit, total) if total else "")
