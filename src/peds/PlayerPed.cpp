@@ -573,6 +573,12 @@ WasLookingBehind()
 		&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND;
 }
 
+static bool
+IsLookingWhileSprinting(CPlayerPed *player)
+{
+	return player->m_nMoveState == PEDMOVE_SPRINT && player->bIsLooking;
+}
+
 static void
 LookBehindOrStopLooking(CPlayerPed *player, CPad *padUsed)
 {
@@ -582,7 +588,7 @@ LookBehindOrStopLooking(CPlayerPed *player, CPad *padUsed)
 			LookWhereCameraLooks(player);
 		}
 	}
-	if (player->m_nMoveState == PEDMOVE_SPRINT && player->bIsLooking) {
+	if (IsLookingWhileSprinting(player)) {
 		player->ClearLookFlag();
 		player->SetLookTimer(250);
 	}
