@@ -60,14 +60,20 @@ CWorld::RemoveFallenPeds(void)
 	}
 }
 
+static bool
+MustCarBeKept(CVehicle *veh)
+{
+	return veh->VehicleCreatedBy == MISSION_VEHICLE || veh == FindPlayerVehicle() ||
+		(veh->pDriver && veh->pDriver->IsPlayer());
+}
+
 static void
 ReturnFallenCar(int poolIndex)
 {
 	CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
 	if(veh) {
 		if(veh->GetPosition().z < MAP_Z_LOW_LIMIT) {
-			if(veh->VehicleCreatedBy == MISSION_VEHICLE || veh == FindPlayerVehicle() ||
-			   (veh->pDriver && veh->pDriver->IsPlayer())) {
+			if(MustCarBeKept(veh)) {
 				int closestNode = ThePaths.FindNodeClosestToCoors(veh->GetPosition(), PATH_CAR,
 				                                                  999999.9f, false, false);
 				CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
