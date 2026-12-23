@@ -467,6 +467,15 @@ ServiceTrackOrChangeChannel(cMusicManager *manager)
 	}
 }
 
+static void
+RememberRadioOfCar(cMusicManager *manager)
+{
+	if (manager->m_bPreviousPlayerInCar) {
+		if (manager->m_nNextTrack != STREAMED_SOUND_RADIO_POLICE)
+			manager->m_nRadioInCar = manager->m_nNextTrack;
+	}
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -512,10 +521,7 @@ cMusicManager::ServiceGameMode()
 	if (AudioManager.m_bWasPaused)
 		m_bPreviousPlayerInCar = FALSE;
 	if (!m_bPlayerInCar) {
-		if (m_bPreviousPlayerInCar) {
-			if (m_nNextTrack != STREAMED_SOUND_RADIO_POLICE)
-				m_nRadioInCar = m_nNextTrack;
-		}
+		RememberRadioOfCar(this);
 		ServiceAmbience();
 		return;
 	}
