@@ -135,6 +135,21 @@ LowerFrequency(cAudioManager *manager)
 		manager->m_sQueueSample.m_nFrequency += noise;
 }
 
+static void
+AddReflection(cAudioManager *manager, uint32 oldCounter, uint8 emittingVolume, uint32 i)
+{
+	manager->m_sQueueSample.m_nVolume = manager->ComputeVolume(emittingVolume, manager->m_sQueueSample.m_MaxDistance, manager->m_sQueueSample.m_fDistance);
+	if (manager->m_sQueueSample.m_nVolume > emittingVolume >> 4) {
+		manager->m_sQueueSample.m_nCounter = oldCounter + ((i + 1) << 8);
+		if (manager->m_sQueueSample.m_nLoopCount > 0) {
+			LowerFrequency(manager);
+		}
+		manager->m_sQueueSample.m_nPriority += 20;
+		manager->m_sQueueSample.m_vecPos = manager->m_avecReflectionsPos[i];
+		manager->AddSampleToRequestedQueue();
+	}
+}
+
 void
 cAudioManager::AddReflectionsToRequestedQueue()
 {
@@ -149,16 +164,7 @@ cAudioManager::AddReflectionsToRequestedQueue()
 			if (m_sQueueSample.m_nReflectionDelay > 5) {
 				m_sQueueSample.m_fDistance = m_afReflectionsDistances[i];
 				SET_EMITTING_VOLUME(emittingVolume);
-				m_sQueueSample.m_nVolume = ComputeVolume(emittingVolume, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-				if (m_sQueueSample.m_nVolume > emittingVolume >> 4) {
-					m_sQueueSample.m_nCounter = oldCounter + ((i + 1) << 8);
-					if (m_sQueueSample.m_nLoopCount > 0) {
-						LowerFrequency(this);
-					}
-					m_sQueueSample.m_nPriority += 20;
-					m_sQueueSample.m_vecPos = m_avecReflectionsPos[i];
-					AddSampleToRequestedQueue();
-				}
+				AddReflection(this, oldCounter, emittingVolume, i);
 			}
 		}
 	}
