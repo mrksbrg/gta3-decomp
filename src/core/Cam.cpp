@@ -801,10 +801,19 @@ IsNearPedAlive(CPed *Player, int i)
 	return Player->m_nearPeds[i] && Player->m_nearPeds[i]->GetPedState() != PED_DEAD;
 }
 
+static void
+ClipClosePed(float fDist)
+{
+	float Near = DEFAULT_NEAR - (1.25f - fDist);
+	if(Near < 0.05f)
+		Near = 0.05f;
+	RwCameraSetNearClipPlane(Scene.camera, Near);
+}
+
 void
 CCam::ClipIfPedInFrontOfPlayer(void)
 {
-	float FwdAngle, PedAngle, DeltaAngle, fDist, Near;
+	float FwdAngle, PedAngle, DeltaAngle, fDist;
 	CVector vDist;
 	CPed *Player;
 	bool found = false;
@@ -828,10 +837,7 @@ CCam::ClipIfPedInFrontOfPlayer(void)
 		if(Abs(DeltaAngle) < HALFPI){
 			fDist = vDist.Magnitude2D();
 			if(fDist < 1.25f){
-				Near = DEFAULT_NEAR - (1.25f - fDist);
-				if(Near < 0.05f)
-					Near = 0.05f;
-				RwCameraSetNearClipPlane(Scene.camera, Near);
+				ClipClosePed(fDist);
 			}
 		}
 	}
