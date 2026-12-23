@@ -268,13 +268,19 @@ CPed::SelectGunIfArmed(void)
 	return false;
 }
 
+static bool
+IsIndifferentToGuns(CPed *ped)
+{
+	return ped->IsPlayer() || !ped->IsPedInControl() || ped->CharCreatedBy == MISSION_CHAR;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
 	CPed *pedWithGun = (CPed*)entWithGun;
 	int waitTime;
 
-	if (IsPlayer() || !IsPedInControl() || CharCreatedBy == MISSION_CHAR)
+	if (IsIndifferentToGuns(this))
 		return;
 
 	if (m_leader == pedWithGun)
