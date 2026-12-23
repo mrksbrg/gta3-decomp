@@ -229,6 +229,15 @@ LoseHealthInCollision(CAutomobile *car, float impulse, float damageMultiplier)
 	ReduceHealthByCollision(car, damage);
 }
 
+static void
+DamageFrontBumper(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+{
+	if(car->Damage.ApplyDamage(COMPONENT_BUMPER_FRONT, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		car->SetBumperDamage(CAR_BUMP_FRONT, VEHBUMPER_FRONT);
+		doubleMoney = true;
+	}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -281,10 +290,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			case CAR_PIECE_BUMP_FRONT:
 				GetComponentWorldPosition(CAR_BUMP_FRONT, pos);
 				dmgDrawCarCollidingParticles(pos, impulse);
-				if(Damage.ApplyDamage(COMPONENT_BUMPER_FRONT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-					SetBumperDamage(CAR_BUMP_FRONT, VEHBUMPER_FRONT);
-					doubleMoney = true;
-				}
+				DamageFrontBumper(this, impulse, impulseMult, doubleMoney);
 				if(IsBonnetExposed(this)){
 			case CAR_PIECE_BONNET:
 					GetComponentWorldPosition(CAR_BONNET, pos);
