@@ -31,4 +31,4 @@ lap2-029,src/control/PathFind.cpp,function CPathFind::PreparePathDataForType,202
 lap2-030,src/control/PathFind.cpp,function CPathFind::PreparePathData,2026-12-23 17:36,6145b3fb18,1.17,2,2026-12-23 17:37,6437ec5606,1.18,kept
 lap2-031,src/peds/PlayerPed.cpp,function CPlayerPed::SetRealMoveAnim,2026-12-23 17:38,666a9d7beb,1.23,5,2026-12-23 17:39,d68c376c88,1.24,kept
 lap2-032,src/objects/ObjectData.cpp,function CObjectData::Initialise,2026-12-23 17:39,c191f8da97,9.58,1,2026-12-23 17:39,4fc0d25ce2,9.6,kept
-lap2-033,src/extras/debugmenu.cpp,function findMenu,2026-12-23 18:04,a2882ad884,6.23,,,,,open
+lap2-033,src/extras/debugmenu.cpp,function findMenu,2026-12-23 18:04,a2882ad884,6.23,1,2026-12-23 18:05,08a3d2b78c,6.61,kept
