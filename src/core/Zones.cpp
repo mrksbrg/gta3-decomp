@@ -268,17 +268,23 @@ CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
 	return true;
 }
 
+static bool
+SticksOutOf(CZone *inner, CZone *outer)
+{
+	return inner->minx < outer->minx ||
+	       inner->maxx > outer->maxx ||
+	       inner->miny < outer->miny ||
+	       inner->maxy > outer->maxy ||
+	       inner->minz < outer->minz ||
+	       inner->maxz > outer->maxz;
+}
+
 bool
 CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone *inner, CZone *outer)
 {
 	char tmp[100];
 
-	if(inner->minx < outer->minx ||
-	   inner->maxx > outer->maxx ||
-	   inner->miny < outer->miny ||
-	   inner->maxy > outer->maxy ||
-	   inner->minz < outer->minz ||
-	   inner->maxz > outer->maxz){
+	if(SticksOutOf(inner, outer)){
 		CVector vmin(inner->minx, inner->miny, inner->minz);
 		if(PointLiesWithinZone(&vmin, outer))
 			sprintf(tmp, "Overlapping zones %s and %s\n",
