@@ -96,6 +96,28 @@ GetDoorOfPed(CPed *ped)
 	return door;
 }
 
+static int
+GetPadOfPlayer(CPed *ped)
+{
+	int padNo;
+	switch (ped->m_nPedType) {
+		case PEDTYPE_PLAYER1:
+			padNo = 0;
+			break;
+		case PEDTYPE_PLAYER2:
+			padNo = 1;
+			break;
+		case PEDTYPE_PLAYER3:
+			padNo = 2;
+			break;
+		case PEDTYPE_PLAYER4:
+			padNo = 3;
+			break;
+	}
+
+	return padNo;
+}
+
 void
 CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -138,20 +160,7 @@ CPed::PedAnimStepOutCarCB(CAnimBlendAssociation* animAssoc, void* arg)
 	if (ped->IsPlayer()) {
 
 		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
-		switch (ped->m_nPedType) {
-			case PEDTYPE_PLAYER1:
-				padNo = 0;
-				break;
-			case PEDTYPE_PLAYER2:
-				padNo = 1;
-				break;
-			case PEDTYPE_PLAYER3:
-				padNo = 2;
-				break;
-			case PEDTYPE_PLAYER4:
-				padNo = 3;
-				break;
-		}
+		padNo = GetPadOfPlayer(ped);
 		CPad* pad = CPad::GetPad(padNo);
 		bool engineIsIntact = HasHighEngineStatus(veh);
 		if (ShouldLeaveDoorOpen(veh, pad, engineIsIntact)) {
