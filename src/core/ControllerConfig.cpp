@@ -628,44 +628,51 @@ void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAc
 	m_aSettings[action][MOUSE].m_ContSetOrder = numOfSettings + 1;
 }
 
+static int32
+FillSettingOrder(CControllerConfigManager *self, const e_ControllerAction &action, int32 i, int32 conttype)
+{
+	bool isexist = false;
+	for (int32 j = 0; j < MAX_CONTROLLERTYPES; j++)
+	{
+		if (self->m_aSettings[action][j].m_ContSetOrder == i)
+			isexist = true;
+	}
+
+	bool init = false;
+
+	if (!isexist)
+	{
+		for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++)
+		{
+			int32 setorder = self->m_aSettings[action][k].m_ContSetOrder;
+			if (setorder > i && setorder != 0)
+			{
+				if (init)
+				{
+					if (setorder < self->m_aSettings[action][conttype].m_ContSetOrder)
+						conttype = k;
+				}
+				else
+				{
+					init = true;
+					conttype = k;
+				}
+			}
+		}
+
+		if (init)
+			self->m_aSettings[action][conttype].m_ContSetOrder = i;
+	}
+	return conttype;
+}
+
 void CControllerConfigManager::ResetSettingOrder(e_ControllerAction action)
 {
 	int32 conttype = KEYBOARD;
 
 	for (int32 i = SETORDER_1; i < MAX_SETORDERS; i++)
 	{
-		bool isexist = false;
-		for (int32 j = 0; j < MAX_CONTROLLERTYPES; j++)
-		{
-			if (m_aSettings[action][j].m_ContSetOrder == i)
-				isexist = true;
-		}
-
-		bool init = false;
-
-		if (!isexist)
-		{
-			for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++)
-			{
-				int32 setorder = m_aSettings[action][k].m_ContSetOrder;
-				if (setorder > i && setorder != 0)
-				{
-					if (init)
-					{
-						if (setorder < m_aSettings[action][conttype].m_ContSetOrder)
-							conttype = k;
-					}
-					else
-					{
-						init = true;
-						conttype = k;
-					}
-				}
-			}
-
-			if (init)
-				m_aSettings[action][conttype].m_ContSetOrder = i;
-		}
+		conttype = FillSettingOrder(this, action, i, conttype);
 	}
 }
 
