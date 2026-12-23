@@ -12,6 +12,35 @@
 /*
  *****************************************************************************
  */
+static void
+MapKeyDownToPadTwo(CPad *pad1, RwInt32 c)
+{
+	if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 128;
+	if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = -128;
+	if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 128;
+	if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = -128;
+	if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 128;
+	if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = -128;
+	if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 128;
+	if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = -128;
+	if ( c == 'Z' ) pad1->PCTempKeyState.LeftShoulder1 = 255;
+	if ( c == 'X' ) pad1->PCTempKeyState.LeftShoulder2 = 255;
+	if ( c == 'C' ) pad1->PCTempKeyState.RightShoulder1 = 255;
+	if ( c == 'V' ) pad1->PCTempKeyState.RightShoulder2 = 255;
+	if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 255;
+	if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 255;
+	if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 255;
+	if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 255;
+	if ( c == 'B' ) pad1->PCTempKeyState.Start = 255;
+	if ( c == 'N' ) pad1->PCTempKeyState.Select = 255;
+	if ( c == 'M' ) pad1->PCTempKeyState.Square = 255;
+	if ( c == ',' ) pad1->PCTempKeyState.Triangle = 255;
+	if ( c == '.' ) pad1->PCTempKeyState.Cross = 255;
+	if ( c == '/' ) pad1->PCTempKeyState.Circle = 255;
+	if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 255;
+	if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 255;
+}
+
 static RsEventStatus 
 HandleKeyDown(RsKeyStatus *keyStatus)
 {
@@ -318,32 +347,7 @@ HandleKeyDown(RsKeyStatus *keyStatus)
 		}
 		
 		if ( CPad::m_bMapPadOneToPadTwo )
-		{
-			if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 128;
-			if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = -128;
-			if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 128;
-			if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = -128;
-			if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 128;
-			if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = -128;
-			if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 128;
-			if ( c == 'H' ) pad1->PCTempKeyState.RightStickY = -128;
-			if ( c == 'Z' ) pad1->PCTempKeyState.LeftShoulder1 = 255;
-			if ( c == 'X' ) pad1->PCTempKeyState.LeftShoulder2 = 255;
-			if ( c == 'C' ) pad1->PCTempKeyState.RightShoulder1 = 255;
-			if ( c == 'V' ) pad1->PCTempKeyState.RightShoulder2 = 255;
-			if ( c == 'O' ) pad1->PCTempKeyState.DPadUp = 255;
-			if ( c == 'L' ) pad1->PCTempKeyState.DPadDown = 255;
-			if ( c == 'K' ) pad1->PCTempKeyState.DPadLeft = 255;
-			if ( c == ';' ) pad1->PCTempKeyState.DPadRight = 255;
-			if ( c == 'B' ) pad1->PCTempKeyState.Start = 255;
-			if ( c == 'N' ) pad1->PCTempKeyState.Select = 255;
-			if ( c == 'M' ) pad1->PCTempKeyState.Square = 255;
-			if ( c == ',' ) pad1->PCTempKeyState.Triangle = 255;
-			if ( c == '.' ) pad1->PCTempKeyState.Cross = 255;
-			if ( c == '/' ) pad1->PCTempKeyState.Circle = 255;
-			if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 255;
-			if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 255;
-		}
+			MapKeyDownToPadTwo(pad1, c);
 	}
 	
 	return rsEVENTPROCESSED;
