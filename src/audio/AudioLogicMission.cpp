@@ -139,11 +139,17 @@ cAudioManager::SetMissionAudioLocation(float x, float y, float z)
 	}
 }
 
+static bool
+IsMissionAudioReadyToPlay(cAudioManager *audio)
+{
+	return audio->m_bIsInitialised && audio->m_nMissionAudioSampleIndex != NO_SAMPLE && audio->m_nMissionAudioLoadingStatus == LOADING_STATUS_LOADED &&
+		audio->m_nMissionAudioPlayStatus == PLAY_STATUS_STOPPED;
+}
+
 void
 cAudioManager::PlayLoadedMissionAudio()
 {
-	if (m_bIsInitialised && m_nMissionAudioSampleIndex != NO_SAMPLE && m_nMissionAudioLoadingStatus == LOADING_STATUS_LOADED &&
-	    m_nMissionAudioPlayStatus == PLAY_STATUS_STOPPED)
+	if (IsMissionAudioReadyToPlay(this))
 		m_bIsMissionAudioAllowedToPlay = TRUE;
 }
 
