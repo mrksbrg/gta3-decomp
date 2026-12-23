@@ -537,31 +537,40 @@ bool CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()
 	return (CarsCollectedMilitaryCrane & 0x7F) == 0x7F;
 }
 
-bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier)
+static bool
+TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 {
-	bool bAngleMovementFinished, bOffsetMovementFinished, bHeightMovementFinished;
-	float fHookAngleDelta = fAngleToTarget - m_fHookAngle;
+	bool bAngleMovementFinished;
+	float fHookAngleDelta = fAngleToTarget - crane->m_fHookAngle;
 	while (fHookAngleDelta > PI)
 		fHookAngleDelta -= TWOPI;
 	while (fHookAngleDelta < -PI)
 		fHookAngleDelta += TWOPI;
 	float fHookAngleChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_ANGLE_MOVEMENT_SPEED;
 	if (Abs(fHookAngleDelta) < fHookAngleChangeThisFrame) {
-		m_fHookAngle = fAngleToTarget;
+		crane->m_fHookAngle = fAngleToTarget;
 		bAngleMovementFinished = true;
 	} else {
 		if (fHookAngleDelta < 0.0f) {
-			m_fHookAngle -= fHookAngleChangeThisFrame;
-			if (m_fHookAngle < 0.0f)
-				m_fHookAngle += TWOPI;
+			crane->m_fHookAngle -= fHookAngleChangeThisFrame;
+			if (crane->m_fHookAngle < 0.0f)
+				crane->m_fHookAngle += TWOPI;
 		}
 		else {
-			m_fHookAngle += fHookAngleChangeThisFrame;
-			if (m_fHookAngle > TWOPI)
-				m_fHookAngle -= TWOPI;
+			crane->m_fHookAngle += fHookAngleChangeThisFrame;
+			if (crane->m_fHookAngle > TWOPI)
+				crane->m_fHookAngle -= TWOPI;
 		}
 		bAngleMovementFinished = false;
 	}
+
+	return bAngleMovementFinished;
+}
+
+bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier)
+{
+	bool bAngleMovementFinished, bOffsetMovementFinished, bHeightMovementFinished;
+	bAngleMovementFinished = TurnHook(this, fAngleToTarget, fSpeedMultiplier);
 	float fHookOffsetDelta = fDistanceToTarget - m_fHookOffset;
 	float fHookOffsetChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_OFFSET_MOVEMENT_SPEED;
 	if (Abs(fHookOffsetDelta) < fHookOffsetChangeThisFrame) {
