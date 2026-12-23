@@ -5468,6 +5468,13 @@ CanChangeMoveState(CPed *ped, eMoveState nextMove)
 			|| (ped->m_nPedState != PED_FLEE_POS && ped->m_nPedState != PED_FLEE_ENTITY && ped->m_objective != OBJECTIVE_GOTO_CHAR_ON_FOOT && ped->m_nWaitState == WAITSTATE_FALSE);
 }
 
+static bool
+IsSeekingOnFoot(CPed *ped)
+{
+	return ped->m_nPedState != PED_EXIT_TRAIN && ped->m_nPedState != PED_ENTER_TRAIN && ped->m_nPedState != PED_SEEK_IN_BOAT &&
+			ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_SOLICIT_VEHICLE && !ped->bDuckAndCover;
+}
+
 bool
 CPed::Seek(void)
 {
@@ -5476,8 +5483,7 @@ CPed::Seek(void)
 
 	if (m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
 
-		if (m_nPedState != PED_EXIT_TRAIN && m_nPedState != PED_ENTER_TRAIN && m_nPedState != PED_SEEK_IN_BOAT &&
-			m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && m_objective != OBJECTIVE_SOLICIT_VEHICLE && !bDuckAndCover) {
+		if (IsSeekingOnFoot(this)) {
 			
 			if ((!m_pedInObjective || !m_pedInObjective->bInVehicle)
 				&& !((CTimer::GetFrameCounter() + (m_randomSeed % 256) + 17) & 7)) {
