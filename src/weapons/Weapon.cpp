@@ -114,6 +114,32 @@ UsesUpAmmo(CWeapon *weapon, bool isPlayer)
 	return weapon->m_nAmmoTotal > 0 && (weapon->m_nAmmoTotal < 25000 || isPlayer);
 }
 
+static void
+RegisterShot(CWeapon *weapon, CEntity *shooter)
+{
+	bool isPlayer = false;
+
+	if (shooter->IsPed())
+	{
+		CPed* shooterPed = (CPed*)shooter;
+
+		shooterPed->bIsShooting = true;
+
+		if (shooterPed->IsPlayer())
+			isPlayer = true;
+
+		DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+	}
+
+	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
+	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
+
+	if (weapon->m_eWeaponState == WEAPONSTATE_READY && weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+		DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
+
+	weapon->m_eWeaponState = WEAPONSTATE_FIRING;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -264,27 +290,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 		if (fired)
 		{
-			bool isPlayer = false;
-
-			if (shooter->IsPed())
-			{
-				CPed* shooterPed = (CPed*)shooter;
-
-				shooterPed->bIsShooting = true;
-
-				if (shooterPed->IsPlayer())
-					isPlayer = true;
-
-				DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
-			}
-
-			if (m_nAmmoInClip > 0) m_nAmmoInClip--;
-			if (UsesUpAmmo(this, isPlayer)) m_nAmmoTotal--;
-
-			if (m_eWeaponState == WEAPONSTATE_READY && m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-				DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
-
-			m_eWeaponState = WEAPONSTATE_FIRING;
+			RegisterShot(this, shooter);
 
 			if (m_nAmmoInClip == 0)
 			{
