@@ -116,3 +116,4 @@ lap1-114,src/core/Pad.cpp,function CControllerState::CheckForInput,2026-12-23 18
 lap1-115,src/core/Pad.cpp,function EditModifierKeys,2026-12-23 18:23,e343533f72,2.6,2,2026-12-23 18:23,9b33724373,2.68,kept
 lap1-116,src/core/Pad.cpp,function EditNavigationKeys,2026-12-23 18:23,549b6b4609,2.68,1,2026-12-23 18:24,3f89a5dc23,2.74,kept
 lap1-117,src/core/Pad.cpp,function EditPadDigitKeys,2026-12-23 18:24,1e711266ef,2.74,1,2026-12-23 18:24,a983fd986c,2.82,kept
+lap1-118,src/core/Pad.cpp,function EditCharAndFunctionKeys,2026-12-23 18:24,eb9e6b1344,2.82,,,,,open
