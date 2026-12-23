@@ -241,62 +241,68 @@ int32 CStats::FindCriminalRatingNumber()
 	return rating;
 }
 
+static uint32
+GetSizeOfStats(void)
+{
+	return sizeof(CStats::PeopleKilledByPlayer) +
+		sizeof(CStats::PeopleKilledByOthers) +
+		sizeof(CStats::CarsExploded) +
+		sizeof(CStats::RoundsFiredByPlayer) +
+		sizeof(CStats::PedsKilledOfThisType) +
+		sizeof(CStats::HelisDestroyed) +
+		sizeof(CStats::ProgressMade) +
+		sizeof(CStats::TotalProgressInGame) +
+		sizeof(CStats::KgsOfExplosivesUsed) +
+		sizeof(CStats::InstantHitsFiredByPlayer) +
+		sizeof(CStats::InstantHitsHitByPlayer) +
+		sizeof(CStats::CarsCrushed) +
+		sizeof(CStats::HeadsPopped) +
+		sizeof(CStats::TimesArrested) +
+		sizeof(CStats::TimesDied) +
+		sizeof(CStats::DaysPassed) +
+		sizeof(CStats::mmRain) +
+		sizeof(CStats::MaximumJumpDistance) +
+		sizeof(CStats::MaximumJumpHeight) +
+		sizeof(CStats::MaximumJumpFlips) +
+		sizeof(CStats::MaximumJumpSpins) +
+		sizeof(CStats::BestStuntJump) +
+		sizeof(CStats::NumberOfUniqueJumpsFound) +
+		sizeof(CStats::TotalNumberOfUniqueJumps) +
+		sizeof(CStats::MissionsGiven) +
+		sizeof(CStats::MissionsPassed) +
+		sizeof(CStats::PassengersDroppedOffWithTaxi) +
+		sizeof(CStats::MoneyMadeWithTaxi) +
+		sizeof(CStats::IndustrialPassed) +
+		sizeof(CStats::CommercialPassed) +
+		sizeof(CStats::SuburbanPassed) +
+		sizeof(CStats::ElBurroTime) +
+		sizeof(CStats::DistanceTravelledOnFoot) +
+		sizeof(CStats::DistanceTravelledInVehicle) +
+		sizeof(CStats::Record4x4One) +
+		sizeof(CStats::Record4x4Two) +
+		sizeof(CStats::Record4x4Three) +
+		sizeof(CStats::Record4x4Mayhem) +
+		sizeof(CStats::LivesSavedWithAmbulance) +
+		sizeof(CStats::CriminalsCaught) +
+		sizeof(CStats::HighestLevelAmbulanceMission) +
+		sizeof(CStats::FiresExtinguished) +
+		sizeof(CStats::LongestFlightInDodo) +
+		sizeof(CStats::TimeTakenDefuseMission) +
+		sizeof(CStats::NumberKillFrenziesPassed) +
+		sizeof(CStats::TotalNumberKillFrenzies) +
+		sizeof(CStats::TotalNumberMissions) +
+		sizeof(CStats::FastestTimes) +
+		sizeof(CStats::HighestScores) +
+		sizeof(CStats::KillsSinceLastCheckpoint) +
+		sizeof(CStats::TotalLegitimateKills) +
+		sizeof(CStats::LastMissionPassedName);
+}
+
 void CStats::SaveStats(uint8 *buf, uint32 *size)
 {
 	CheckPointReachedSuccessfully();
 	uint8 *buf_start = buf;
-	*size = sizeof(PeopleKilledByPlayer) +
-		sizeof(PeopleKilledByOthers) +
-		sizeof(CarsExploded) +
-		sizeof(RoundsFiredByPlayer) +
-		sizeof(PedsKilledOfThisType) +
-		sizeof(HelisDestroyed) +
-		sizeof(ProgressMade) +
-		sizeof(TotalProgressInGame) +
-		sizeof(KgsOfExplosivesUsed) +
-		sizeof(InstantHitsFiredByPlayer) +
-		sizeof(InstantHitsHitByPlayer) +
-		sizeof(CarsCrushed) +
-		sizeof(HeadsPopped) +
-		sizeof(TimesArrested) +
-		sizeof(TimesDied) +
-		sizeof(DaysPassed) +
-		sizeof(mmRain) +
-		sizeof(MaximumJumpDistance) +
-		sizeof(MaximumJumpHeight) +
-		sizeof(MaximumJumpFlips) +
-		sizeof(MaximumJumpSpins) +
-		sizeof(BestStuntJump) +
-		sizeof(NumberOfUniqueJumpsFound) +
-		sizeof(TotalNumberOfUniqueJumps) +
-		sizeof(MissionsGiven) +
-		sizeof(MissionsPassed) +
-		sizeof(PassengersDroppedOffWithTaxi) +
-		sizeof(MoneyMadeWithTaxi) +
-		sizeof(IndustrialPassed) +
-		sizeof(CommercialPassed) +
-		sizeof(SuburbanPassed) +
-		sizeof(ElBurroTime) +
-		sizeof(DistanceTravelledOnFoot) +
-		sizeof(DistanceTravelledInVehicle) +
-		sizeof(Record4x4One) +
-		sizeof(Record4x4Two) +
-		sizeof(Record4x4Three) +
-		sizeof(Record4x4Mayhem) +
-		sizeof(LivesSavedWithAmbulance) +
-		sizeof(CriminalsCaught) +
-		sizeof(HighestLevelAmbulanceMission) +
-		sizeof(FiresExtinguished) +
-		sizeof(LongestFlightInDodo) +
-		sizeof(TimeTakenDefuseMission) +
-		sizeof(NumberKillFrenziesPassed) +
-		sizeof(TotalNumberKillFrenzies) +
-		sizeof(TotalNumberMissions) +
-		sizeof(FastestTimes) +
-		sizeof(HighestScores) +
-		sizeof(KillsSinceLastCheckpoint) +
-		sizeof(TotalLegitimateKills) +
-		sizeof(LastMissionPassedName);
+	*size = GetSizeOfStats();
 
 #define CopyToBuf(buf, data) memcpy(buf, &data, sizeof(data)); buf += sizeof(data);
 	CopyToBuf(buf, PeopleKilledByPlayer);
