@@ -689,6 +689,71 @@ CShadows::SetRenderModeForShadowType(uint8 ShadowType)
 	}
 }
 
+static void
+CastAndMarkStoredShadow(int32 j)
+{
+	float fWidth  = Abs(CShadows::asShadowsStored[j].m_vecFront.x) + Abs(CShadows::asShadowsStored[j].m_vecSide.x);
+	float fHeight = Abs(CShadows::asShadowsStored[j].m_vecFront.y) + Abs(CShadows::asShadowsStored[j].m_vecSide.y);
+
+	CVector shadowPos = CShadows::asShadowsStored[j].m_vecPos;
+
+	float fStartX = shadowPos.x - fWidth;
+	float fEndX   = shadowPos.x + fWidth;
+	float fStartY = shadowPos.y - fHeight;
+	float fEndY   = shadowPos.y + fHeight;
+
+	int32 nStartX = Max(CWorld::GetSectorIndexX(fStartX), 0);
+	int32 nStartY = Max(CWorld::GetSectorIndexY(fStartY), 0);
+	int32 nEndX   = Min(CWorld::GetSectorIndexX(fEndX), NUMSECTORS_X-1);
+	int32 nEndY   = Min(CWorld::GetSectorIndexY(fEndY), NUMSECTORS_Y-1);
+
+	CWorld::AdvanceCurrentScanCode();
+
+	for ( int32 y = nStartY; y <= nEndY; y++ )
+	{
+		for ( int32 x = nStartX; x <= nEndX; x++ )
+		{
+			CSector *pCurSector = CWorld::GetSector(x, y);
+
+			ASSERT(pCurSector != NULL);
+
+			CShadows::CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS],
+					fStartX, fStartY,
+					fEndX, fEndY,
+					&shadowPos,
+					CShadows::asShadowsStored[j].m_vecFront.x,
+					CShadows::asShadowsStored[j].m_vecFront.y,
+					CShadows::asShadowsStored[j].m_vecSide.x,
+					CShadows::asShadowsStored[j].m_vecSide.y,
+					CShadows::asShadowsStored[j].m_nIntensity,
+					CShadows::asShadowsStored[j].m_nRed,
+					CShadows::asShadowsStored[j].m_nGreen,
+					CShadows::asShadowsStored[j].m_nBlue,
+					CShadows::asShadowsStored[j].m_fZDistance,
+					CShadows::asShadowsStored[j].m_fScale,
+					NULL);
+
+			CShadows::CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
+					fStartX, fStartY,
+					fEndX, fEndY,
+					&shadowPos,
+					CShadows::asShadowsStored[j].m_vecFront.x,
+					CShadows::asShadowsStored[j].m_vecFront.y,
+					CShadows::asShadowsStored[j].m_vecSide.x,
+					CShadows::asShadowsStored[j].m_vecSide.y,
+					CShadows::asShadowsStored[j].m_nIntensity,
+					CShadows::asShadowsStored[j].m_nRed,
+					CShadows::asShadowsStored[j].m_nGreen,
+					CShadows::asShadowsStored[j].m_nBlue,
+					CShadows::asShadowsStored[j].m_fZDistance,
+					CShadows::asShadowsStored[j].m_fScale,
+					NULL);
+		}
+	}
+
+	CShadows::asShadowsStored[j].m_nFlags.bRendered = true;
+}
+
 void
 CShadows::RenderStoredShadows(void)
 {
@@ -718,66 +783,7 @@ CShadows::RenderStoredShadows(void)
 				if ( asShadowsStored[i].m_ShadowType   == asShadowsStored[j].m_ShadowType
 					&& asShadowsStored[i].m_pTexture == asShadowsStored[j].m_pTexture )
 				{
-					float fWidth  = Abs(asShadowsStored[j].m_vecFront.x) + Abs(asShadowsStored[j].m_vecSide.x);
-					float fHeight = Abs(asShadowsStored[j].m_vecFront.y) + Abs(asShadowsStored[j].m_vecSide.y);
-
-					CVector shadowPos = asShadowsStored[j].m_vecPos;
-
-					float fStartX = shadowPos.x - fWidth;
-					float fEndX   = shadowPos.x + fWidth;
-					float fStartY = shadowPos.y - fHeight;
-					float fEndY   = shadowPos.y + fHeight;
-
-					int32 nStartX = Max(CWorld::GetSectorIndexX(fStartX), 0);
-					int32 nStartY = Max(CWorld::GetSectorIndexY(fStartY), 0);
-					int32 nEndX   = Min(CWorld::GetSectorIndexX(fEndX), NUMSECTORS_X-1);
-					int32 nEndY   = Min(CWorld::GetSectorIndexY(fEndY), NUMSECTORS_Y-1);
-
-					CWorld::AdvanceCurrentScanCode();
-
-					for ( int32 y = nStartY; y <= nEndY; y++ )
-					{
-						for ( int32 x = nStartX; x <= nEndX; x++ )
-						{
-							CSector *pCurSector = CWorld::GetSector(x, y);
-
-							ASSERT(pCurSector != NULL);
-
-							CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS],
-									fStartX, fStartY,
-									fEndX, fEndY,
-									&shadowPos,
-									asShadowsStored[j].m_vecFront.x,
-									asShadowsStored[j].m_vecFront.y,
-									asShadowsStored[j].m_vecSide.x,
-									asShadowsStored[j].m_vecSide.y,
-									asShadowsStored[j].m_nIntensity,
-									asShadowsStored[j].m_nRed,
-									asShadowsStored[j].m_nGreen,
-									asShadowsStored[j].m_nBlue,
-									asShadowsStored[j].m_fZDistance,
-									asShadowsStored[j].m_fScale,
-									NULL);
-
-							CastShadowSectorList(pCurSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP],
-									fStartX, fStartY,
-									fEndX, fEndY,
-									&shadowPos,
-									asShadowsStored[j].m_vecFront.x,
-									asShadowsStored[j].m_vecFront.y,
-									asShadowsStored[j].m_vecSide.x,
-									asShadowsStored[j].m_vecSide.y,
-									asShadowsStored[j].m_nIntensity,
-									asShadowsStored[j].m_nRed,
-									asShadowsStored[j].m_nGreen,
-									asShadowsStored[j].m_nBlue,
-									asShadowsStored[j].m_fZDistance,
-									asShadowsStored[j].m_fScale,
-									NULL);
-						}
-					}
-
-					asShadowsStored[j].m_nFlags.bRendered = true;
+					CastAndMarkStoredShadow(j);
 				}
 			}
 
