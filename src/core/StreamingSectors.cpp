@@ -485,6 +485,12 @@ CStreaming::DeleteRwObjectsInSectorList(CPtrList &list)
 	}
 }
 
+static bool
+IsObjectUnused(CEntity *e)
+{
+	return e->m_rwObject && !e->bStreamingDontDelete && !e->bImBeingRendered;
+}
+
 void
 CStreaming::DeleteRwObjectsInOverlapSectorList(CPtrList &list, int32 x, int32 y)
 {
@@ -493,7 +499,7 @@ CStreaming::DeleteRwObjectsInOverlapSectorList(CPtrList &list, int32 x, int32 y)
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(e->m_rwObject && !e->bStreamingDontDelete && !e->bImBeingRendered){
+		if(IsObjectUnused(e)){
 			// Now this is pretty weird...
 			if(Abs(CWorld::GetSectorIndexX(e->GetPosition().x) - x) >= 2.0f)
 //			{
