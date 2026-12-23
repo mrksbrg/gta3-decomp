@@ -11,6 +11,21 @@
 #include "World.h"
 #include "Entity.h"
 
+static void
+InitEntity(cAudioManager *manager, uint32 i, eAudioType type, void *entity)
+{
+	manager->m_asAudioEntities[i].m_bIsUsed = TRUE;
+	manager->m_asAudioEntities[i].m_bStatus = FALSE;
+	manager->m_asAudioEntities[i].m_nType = type;
+	manager->m_asAudioEntities[i].m_pEntity = entity;
+	manager->m_asAudioEntities[i].m_awAudioEvent[0] = SOUND_NO_SOUND;
+	manager->m_asAudioEntities[i].m_awAudioEvent[1] = SOUND_NO_SOUND;
+	manager->m_asAudioEntities[i].m_awAudioEvent[2] = SOUND_NO_SOUND;
+	manager->m_asAudioEntities[i].m_awAudioEvent[3] = SOUND_NO_SOUND;
+	manager->m_asAudioEntities[i].m_AudioEvents = 0;
+	manager->m_aAudioEntityOrderList[manager->m_nAudioEntitiesCount++] = i;
+}
+
 int32
 cAudioManager::CreateEntity(eAudioType type, void *entity)
 {
@@ -61,16 +76,7 @@ cAudioManager::CreateEntity(eAudioType type, void *entity)
 				continue;
 #endif
 
-			m_asAudioEntities[i].m_bIsUsed = TRUE;
-			m_asAudioEntities[i].m_bStatus = FALSE;
-			m_asAudioEntities[i].m_nType = type;
-			m_asAudioEntities[i].m_pEntity = entity;
-			m_asAudioEntities[i].m_awAudioEvent[0] = SOUND_NO_SOUND;
-			m_asAudioEntities[i].m_awAudioEvent[1] = SOUND_NO_SOUND;
-			m_asAudioEntities[i].m_awAudioEvent[2] = SOUND_NO_SOUND;
-			m_asAudioEntities[i].m_awAudioEvent[3] = SOUND_NO_SOUND;
-			m_asAudioEntities[i].m_AudioEvents = 0;
-			m_aAudioEntityOrderList[m_nAudioEntitiesCount++] = i;
+			InitEntity(this, i, type, entity);
 			return i;
 		}
 	}
