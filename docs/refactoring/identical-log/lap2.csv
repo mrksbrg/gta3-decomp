@@ -167,3 +167,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,D,CCollision::TestLineBox,src/collision/Collision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/Collision.cpp: CCollision::TestLineBox differs
 2026-12-23,,E,CPed::PedAnimGetInCB,src/peds/PedEnterCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,ReduceHealthByCollision,src/vehicles/CarDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CPed::LineUpPedWithCar,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::LineUpPedWithCar differs; SetRotationAtDoor is new
