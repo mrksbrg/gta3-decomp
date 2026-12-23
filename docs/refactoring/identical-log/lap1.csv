@@ -372,3 +372,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CFileLoader::LoadClumpFile,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,SetLevelForChaos,src/core/Wanted.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Wanted.cpp: CWanted::UpdateWantedLevel differs
 2026-12-23,,E,CPlayerInfo::Process,src/core/PlayerInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PlayerInfo.cpp: CPlayerInfo::Process differs
+2026-12-23,,E,CPlayerInfo::Process,src/core/PlayerInfo.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PlayerInfo.cpp: EnterClosestCar is new; CPlayerInfo::Process differs; CPlayerInfo::Process is gone

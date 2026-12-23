@@ -353,6 +353,16 @@ ProcessRemoteMode(CPlayerInfo *info)
 	}
 }
 
+static void
+EnterClosestCar(CPlayerInfo *info, CVehicle *carBelow, float lastCloseness, bool weAreOnBoat)
+{
+	if (!weAreOnBoat) {
+		FindClosestCar(info, lastCloseness, carBelow);
+	}
+	// carBelow is now closest vehicle
+	EnterCar(info, carBelow, weAreOnBoat);
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -418,11 +428,7 @@ CPlayerInfo::Process(void)
 					}
 				}
 				// Find closest car
-				if (!weAreOnBoat) {
-					FindClosestCar(this, lastCloseness, carBelow);
-				}
-				// carBelow is now closest vehicle
-				EnterCar(this, carBelow, weAreOnBoat);
+				EnterClosestCar(this, carBelow, lastCloseness, weAreOnBoat);
 			}
 		}
 	}
