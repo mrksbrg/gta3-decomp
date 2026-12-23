@@ -5,3 +5,4 @@ mac-003,src/modelinfo/PedModelInfo.cpp,smell nested handling of nodes with a fra
 mac-004,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:10,740dc1389a,3.26,0,2026-12-23 17:10,c567de9a59,3.26,undone
 mac-005,src/audio/AudioLogicScriptObject.cpp,smell nested and complex functions,2026-12-23 17:10,343d9f5997,3.72,9,2026-12-23 17:11,92c2d484aa,4.07,kept
 mac-006,src/text/Pager.cpp,smell nested and complex functions,2026-12-23 17:16,df748f2a79,7.66,2,2026-12-23 17:16,f130178261,8.15,kept
+mac-007,src/audio/AudioLogicVehicle.cpp,smell nested and complex functions,2026-12-23 17:36,4b9a6ab25c,3.51,,,,,open
