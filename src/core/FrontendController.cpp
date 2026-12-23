@@ -58,6 +58,18 @@ const char* controllerTypesPaths[] = {
 	"MODELS/FRONTEND_NSW.TXD",
 };
 
+static bool
+IsControllerTxdMissing(int8 type)
+{
+	bool bTxdMissing = true;
+	if (controllerTypesPaths[type])
+		if (int file = CFileMgr::OpenFile(controllerTypesPaths[type])) {
+			CFileMgr::CloseFile(file);
+			bTxdMissing = false;
+		}
+	return bTxdMissing;
+}
+
 static int
 ReplaceControllerTxd(CMenuManager *menu, int8 type)
 {
@@ -70,12 +82,7 @@ ReplaceControllerTxd(CMenuManager *menu, int8 type)
 		CTxdStore::RemoveTxd(frontend_controller);
 
 	// Find the new txd to load
-	bool bTxdMissing = true;
-	if (controllerTypesPaths[type])
-		if (int file = CFileMgr::OpenFile(controllerTypesPaths[type])) {
-			CFileMgr::CloseFile(file);
-			bTxdMissing = false;
-		}
+	bool bTxdMissing = IsControllerTxdMissing(type);
 
 	int txdSlot = -1;
 
