@@ -129,6 +129,12 @@ CPointLights::RemoveLightsAffectingObject(void)
 
 float FogSizes[8] = { 1.3f, 2.0f, 1.7f, 2.0f, 1.4f, 2.1f, 1.5f, 2.3f };
 
+static bool
+IsInFogBeam(float dot, float linedistsq)
+{
+	return dot > 0.0f && dot < FOG_AREA_LENGTH && linedistsq < sq(FOG_AREA_WIDTH);
+}
+
 void
 CPointLights::RenderFogEffect(void)
 {
@@ -198,7 +204,7 @@ CPointLights::RenderFogEffect(void)
 					float dot = dx*aLights[i].dir.x + dy*aLights[i].dir.y;
 					float distsq = sq(dx) + sq(dy);
 					float linedistsq = distsq - sq(dot);
-					if(dot > 0.0f && dot < FOG_AREA_LENGTH && linedistsq < sq(FOG_AREA_WIDTH)){
+					if(IsInFogBeam(dot, linedistsq)){
 						CVector fogcoors(xi, yi, aLights[i].coors.z + 10.0f);
 						if(CWorld::ProcessVerticalLine(fogcoors, fogcoors.z - 20.0f,
 								point, entity, true, false, false, false, true, false, nil)){
@@ -211,7 +217,7 @@ CPointLights::RenderFogEffect(void)
 							dot = dx*aLights[i].dir.x + dy*aLights[i].dir.y + dz*aLights[i].dir.z;
 							distsq = sq(dx) + sq(dy) + sq(dz);
 							linedistsq = distsq - sq(dot);
-							if(dot > 0.0f && dot < FOG_AREA_LENGTH && linedistsq < sq(FOG_AREA_WIDTH)){
+							if(IsInFogBeam(dot, linedistsq)){
 								float intensity = 158.0f * fogginess;
 								// more intensity the smaller the angle
 								intensity *= dot/Sqrt(distsq);
