@@ -859,6 +859,15 @@ VaryParticleByType(tParticleType type, CParticle *pParticle, tParticleSystemData
 	}
 }
 
+static void
+WrapParticleRotation(CParticle *pParticle)
+{
+	if ( pParticle->m_nRotation >= 360 )
+		pParticle->m_nRotation -= 360;
+	else if ( pParticle->m_nRotation < 0 )
+		pParticle->m_nRotation += 360;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -943,10 +952,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	pParticle->m_nRotation = nRotation;
 	
 // PC only
-	if ( pParticle->m_nRotation >= 360 )
-		pParticle->m_nRotation -= 360;
-	else if ( pParticle->m_nRotation < 0 )
-		pParticle->m_nRotation += 360;
+	WrapParticleRotation(pParticle);
 	
 	if ( nRotationSpeed != 0 )
 		pParticle->m_nRotationStep = nRotationSpeed;
@@ -1476,10 +1482,7 @@ void CParticle::Update()
 			{
 				particle->m_nRotation += particle->m_nRotationStep;
 				
-				if ( particle->m_nRotation >= 360 )
-					particle->m_nRotation -= 360;
-				else if ( particle->m_nRotation < 0 )
-					particle->m_nRotation += 360;
+				WrapParticleRotation(particle);
 			}
 			
 			if ( particle->m_fCurrentZRadius != 0.0f )
