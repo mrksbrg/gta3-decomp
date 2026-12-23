@@ -674,6 +674,19 @@ FindCamPosAheadOfPlayer(CVector &camPos, CVector &playerSpeed)
 	camPos += 8.0f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
 }
 
+static void
+PlaceCamAboveGround(CVector &camPos, bool &foundGround, float &ground)
+{
+	ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
+	if(foundGround)
+		camPos.z = ground + 1.5f;
+	else{
+		ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
+		if(foundGround)
+			camPos.z = ground + 1.5f;
+	}
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -706,14 +719,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
 			return false;
 
-		ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
-		if(foundGround)
-			camPos.z = ground + 1.5f;
-		else{
-			ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
-			if(foundGround)
-				camPos.z = ground + 1.5f;
-		}
+		PlaceCamAboveGround(camPos, foundGround, ground);
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 

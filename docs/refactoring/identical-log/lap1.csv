@@ -519,3 +519,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,E,CWorld::ClearForRestart,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CStreaming::ProcessLoadingChannel,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,E,CCamera::TakeControl,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-23,,E,CCamera::TryToStartNewCamMode,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
