@@ -6,6 +6,12 @@
 #include "Ped.h"
 #include "Automobile.h"
 
+static bool
+HasOpened(CDoor &door, float wasClosed)
+{
+	return wasClosed && door.RetAngleWhenClosed() != door.m_fAngle;
+}
+
 void
 CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 {
@@ -22,7 +28,7 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 
 	Doors[door].Open(openRatio);
 
-	if(wasClosed && Doors[door].RetAngleWhenClosed() != Doors[door].m_fAngle){
+	if(HasOpened(Doors[door], wasClosed)){
 		// door opened
 		HideAllComps();
 		// turn off angle cull for swinging door
