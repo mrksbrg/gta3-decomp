@@ -1574,20 +1574,21 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			if (bLoop) {
-				m_sQueueSample.m_nLoopCount = 0;
-				m_sQueueSample.m_bStatic = FALSE;
-			} else {
-				m_sQueueSample.m_nLoopCount = 1;
-				m_sQueueSample.m_bStatic = TRUE;
-			}
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			SET_EMITTING_VOLUME(Vol);
-			m_sQueueSample.m_bReverb = TRUE;
-			m_sQueueSample.m_bIs2D = FALSE;
-			AddSampleToRequestedQueue();
+		if (!(m_sQueueSample.m_nVolume > 0))
+			continue;
+
+		if (bLoop) {
+			m_sQueueSample.m_nLoopCount = 0;
+			m_sQueueSample.m_bStatic = FALSE;
+		} else {
+			m_sQueueSample.m_nLoopCount = 1;
+			m_sQueueSample.m_bStatic = TRUE;
 		}
+		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+		SET_EMITTING_VOLUME(Vol);
+		m_sQueueSample.m_bReverb = TRUE;
+		m_sQueueSample.m_bIs2D = FALSE;
+		AddSampleToRequestedQueue();
 	}
 }
 
