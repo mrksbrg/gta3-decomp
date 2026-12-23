@@ -294,13 +294,6 @@ ZoomPedCam(CCam *cam, const CVector &TargetCoors)
 	cam->Source.z += (TheCamera.m_fPedZoomValueSmooth - 1.0f)*0.5f + cam->m_fCloseInPedHeightOffset;
 }
 
-static void
-PlacePedCamAtBeta(CCam *cam, const CVector &TargetCoors, float RotDistance)
-{
-	cam->Source.x = TargetCoors.x + RotDistance * Cos(cam->Beta);
-	cam->Source.y = TargetCoors.y + RotDistance * Sin(cam->Beta);
-}
-
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -558,7 +551,8 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 			BetaSpeed = 0.0f;
 		}
 
-		PlacePedCamAtBeta(this, TargetCoors, RotDistance);
+		Source.x = TargetCoors.x + RotDistance * Cos(Beta);
+		Source.y = TargetCoors.y + RotDistance * Sin(Beta);
 
 		// Check if we can stop rotating
 		StopRotationAtTarget(this, FixedTargetOrientation, PickedASide);
