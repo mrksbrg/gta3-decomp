@@ -95,6 +95,12 @@ SetLanes(CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, int start, in
 	tempnodes[TempListLength].numRightLanes = objectpathinfo[start + j].numRightLanes;
 }
 
+static bool
+HasUnknownLanes(CPathFind *paths, int link)
+{
+	return paths->m_carPathLinks[link].numLeftLanes == -1;
+}
+
 static void
 SpreadNumberOfLanes(CPathFind *paths)
 {
@@ -113,16 +119,16 @@ SpreadNumberOfLanes(CPathFind *paths)
 			l1 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink];
 			l2 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink+1];
 
-			if(paths->m_carPathLinks[l1].numLeftLanes == -1 &&
-			   paths->m_carPathLinks[l2].numLeftLanes != -1){
+			if(HasUnknownLanes(paths, l1) &&
+			   !HasUnknownLanes(paths, l2)){
 				done = 0;
 				CopyNumberOfLanes(paths, l2, l1, i);
-			}else if(paths->m_carPathLinks[l1].numLeftLanes != -1 &&
-			         paths->m_carPathLinks[l2].numLeftLanes == -1){
+			}else if(!HasUnknownLanes(paths, l1) &&
+			         HasUnknownLanes(paths, l2)){
 				done = 0;
 				CopyNumberOfLanes(paths, l1, l2, i);
-			}else if(paths->m_carPathLinks[l1].numLeftLanes == -1 &&
-			         paths->m_carPathLinks[l2].numLeftLanes == -1)
+			}else if(HasUnknownLanes(paths, l1) &&
+			         HasUnknownLanes(paths, l2))
 				done = 0;
 		}
 	}
