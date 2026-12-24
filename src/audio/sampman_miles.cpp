@@ -2493,6 +2493,22 @@ MeasureSampleData(void)
 	rewind(fpSampleDataHandle);
 }
 
+static void
+FindSampleBanks(const tSample *samples, int32 &nBank)
+{
+	for ( int32 i = 0; i < TOTAL_AUDIO_SAMPLES; i++ )
+	{
+#ifdef FIX_BUGS
+		if (nBank >= MAX_SFX_BANKS) break;
+#endif
+		if ( BankStartOffset[nBank] == BankStartOffset[SFX_BANK_0] + i )
+		{
+			nSampleBankDiscStartOffset[nBank] = samples[i].nOffset;
+			nBank++;
+		}
+	}
+}
+
 bool8
 cSampleManager::InitialiseSampleBanks(void)
 {
@@ -2518,17 +2534,7 @@ cSampleManager::InitialiseSampleBanks(void)
 	fclose(fpSampleDescHandle);
 	fpSampleDescHandle = NULL;
 	
-	for ( int32 i = 0; i < TOTAL_AUDIO_SAMPLES; i++ )
-	{
-#ifdef FIX_BUGS
-		if (nBank >= MAX_SFX_BANKS) break;
-#endif
-		if ( BankStartOffset[nBank] == BankStartOffset[SFX_BANK_0] + i )
-		{
-			nSampleBankDiscStartOffset[nBank] = m_aSamples[i].nOffset;
-			nBank++;
-		}
-	}
+	FindSampleBanks(m_aSamples, nBank);
 
 	nSampleBankSize[SFX_BANK_0] = nSampleBankDiscStartOffset[SFX_BANK_PED_COMMENTS] - nSampleBankDiscStartOffset[SFX_BANK_0];
 	nSampleBankSize[SFX_BANK_PED_COMMENTS] = _nSampleDataEndOffset                       - nSampleBankDiscStartOffset[SFX_BANK_PED_COMMENTS];
