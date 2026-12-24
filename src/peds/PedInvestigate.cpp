@@ -340,6 +340,13 @@ FindInvestigatingAnim(CPed *ped)
 	return animAssoc;
 }
 
+static void
+WalkOn(CPed *ped)
+{
+	if(ped->m_nMoveState == PEDMOVE_NONE || ped->m_nMoveState == PEDMOVE_STILL)
+		ped->SetMoveState(PEDMOVE_WALK);
+}
+
 void
 CPed::ClearInvestigateEvent(void)
 {
@@ -352,6 +359,5 @@ CPed::ClearInvestigateEvent(void)
 	m_pEventEntity = nil;
 	ClearLookFlag();
 	RestorePreviousState();
-	if(m_nMoveState == PEDMOVE_NONE || m_nMoveState == PEDMOVE_STILL)
-		SetMoveState(PEDMOVE_WALK);
+	WalkOn(this);
 }
