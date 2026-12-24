@@ -1683,3 +1683,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CExplosion::AddExplosion,src/weapons/Explosion.cpp src/weapons/ExplosionAdd.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::StartFightAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPopulation::AddPedInCar,src/peds/PopulationInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,

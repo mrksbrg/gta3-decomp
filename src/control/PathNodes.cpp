@@ -170,6 +170,15 @@ IsBetween(float dist, float minDist, float maxDist)
 	return minDist < dist && dist < maxDist;
 }
 
+static void
+SeesCreationCoors(const CVector &pos, CMatrix *camMatrix, bool &visible)
+{
+	if(camMatrix)
+		visible = TheCamera.IsSphereVisible(pos, 2.0f, camMatrix);
+	else
+		visible = TheCamera.IsSphereVisible(pos, 2.0f);
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -201,10 +210,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 				float dist = Distance2D(pos, x, y);
 
 				bool visible;
-				if(camMatrix)
-					visible = TheCamera.IsSphereVisible(pos, 2.0f, camMatrix);
-				else
-					visible = TheCamera.IsSphereVisible(pos, 2.0f);
+				SeesCreationCoors(pos, camMatrix, visible);
 				if(!visible){
 					minDist = minDistOffScreen;
 					maxDist = maxDistOffScreen;
