@@ -170,11 +170,19 @@ ReportGrenade(const CVector &pos)
 	CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
 }
 
+static void
+LightMolotov(const CVector &pos, bool &bDontExplode)
+{
+	CVector posGround = pos;
+	bool found;
+	posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, &found);
+	StartFireOnGround(found, posGround, bDontExplode);
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
 	CVector pPosn;
-	CVector posGround;
 
 	RwRGBA colorMedium = colMedExpl;
 	bool bDontExplode = false;
@@ -231,10 +239,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fPower = 0.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 3000;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		bool found;
-		posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, &found);
-		StartFireOnGround(found, posGround, bDontExplode);
+		LightMolotov(pos, bDontExplode);
 		break;
 	}
 	case EXPLOSION_ROCKET:
