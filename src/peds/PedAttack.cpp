@@ -242,6 +242,13 @@ CanAttackStandingPed(CPed *ped, CWeaponInfo *ourWeapon)
 }
 
 static void
+ForgetAttackButton(CPlayerPed *player)
+{
+	player->m_fAttackButtonCounter = 0.0f;
+	player->m_bHaveTargetSelected = false;
+}
+
+static void
 StartAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
 {
 	weaponAnimAssoc->SetFinishCallback(CPed::FinishedAttackCB, ped);
@@ -251,8 +258,7 @@ StartAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
 		weaponAnimAssoc->SetCurrentTime(0.0f);
 
 	if (ped->IsPlayer()) {
-		((CPlayerPed*)ped)->m_fAttackButtonCounter = 0.0f;
-		((CPlayerPed*)ped)->m_bHaveTargetSelected = false;
+		ForgetAttackButton((CPlayerPed*)ped);
 	}
 }
 
