@@ -138,6 +138,18 @@ RemoveMovieActors(void)
 	}
 }
 
+static void
+RemoveMovieVehicles(void)
+{
+	for (int i = 0; i < CSceneEdit::NUM_VEHICLES_IN_MOVIE; i++) {
+		if (CSceneEdit::pVehicles[i]) {
+			CWorld::Remove(CSceneEdit::pVehicles[i]);
+			delete CSceneEdit::pVehicles[i];
+			CSceneEdit::pVehicles[i] = nil;
+		}
+	}
+}
+
 void CSceneEdit::ReInitialise(void)
 {
 	m_nVehiclemodelId = MI_INFERNUS;
@@ -159,13 +171,7 @@ void CSceneEdit::ReInitialise(void)
 	m_nNumActors = 0;
 	m_nNumVehicles = 0;
 	RemoveMovieActors();
-	for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
-		if (pVehicles[i]) {
-			CWorld::Remove(pVehicles[i]);
-			delete pVehicles[i];
-			pVehicles[i] = nil;
-		}
-	}
+	RemoveMovieVehicles();
 	for (int i = 0; i < NUM_COMMANDS_IN_MOVIE; i++) {
 		Movie[i].m_nCommandId = MOVIE_DO_NOTHING;
 		Movie[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
