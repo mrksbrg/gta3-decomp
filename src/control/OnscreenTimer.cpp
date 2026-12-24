@@ -65,14 +65,20 @@ COnscreenTimer::ClearCounter(uint32 offset)
 	}
 }
 
+static void
+ResetTimer(COnscreenTimerEntry &entry)
+{
+	entry.m_nTimerOffset = 0;
+	entry.m_aTimerText[0] = '\0';
+	entry.m_bTimerProcessed = false;
+}
+
 void
 COnscreenTimer::ClearClock(uint32 offset)
 {
 	for(uint32 i = 0; i < NUMONSCREENTIMERENTRIES; i++)
 		if(offset == m_sEntries[i].m_nTimerOffset) {
-			m_sEntries[i].m_nTimerOffset = 0;
-			m_sEntries[i].m_aTimerText[0] = '\0';
-			m_sEntries[i].m_bTimerProcessed = false;
+			ResetTimer(m_sEntries[i]);
 		}
 }
 
