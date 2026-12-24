@@ -47,6 +47,12 @@ RwTexture *gpWaterTex;
 RwRaster *gpWaterRaster;
 
 
+static bool
+IsWaterPointInsideMap(const CVector &worldPos)
+{
+	return (worldPos.x > WORLD_MIN_X && worldPos.x < WORLD_MAX_X) && (worldPos.y > WORLD_MIN_Y && worldPos.y < WORLD_MAX_Y);
+}
+
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -152,7 +158,7 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 						{
 							CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
 
-							if ((worldPos.x > WORLD_MIN_X && worldPos.x < WORLD_MAX_X) && (worldPos.y > WORLD_MIN_Y && worldPos.y < WORLD_MAX_Y) &&
+							if (IsWaterPointInsideMap(worldPos) &&
 							    (!WaterLevelAccordingToRectangles(worldPos.x, worldPos.y) || TestVisibilityForFineWaterBlocks(worldPos)))
 								continue;
 
