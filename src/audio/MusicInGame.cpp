@@ -241,6 +241,33 @@ RetuneRadio()
 	AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
 }
 
+static void
+ChangeStationOnRequest()
+{
+	if (CPad::GetPad(0)->ChangeStationJustDown()) {
+		RetuneRadio();
+		// This needs loop, and this is not the right place. Now done elsewhere.
+#ifndef FIX_BUGS
+		if (SampleManager.IsMP3RadioChannelAvailable()) {
+			if (gNumRetunePresses > RADIO_OFF)
+				gNumRetunePresses -= RADIO_OFF;
+		}
+#endif
+	}
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+	else if(!CPad::GetPad(0)->ArePlayerControlsDisabled() && (CPad::GetPad(0)->GetMouseWheelDownJustDown() || CPad::GetPad(0)->GetMouseWheelUpJustDown())) {
+		int scrollNext = ControlsManager.GetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION, MOUSE);
+		int scrollPrev = scrollNext == rsMOUSEWHEELUPBUTTON ? rsMOUSEWHEELDOWNBUTTON : scrollNext == rsMOUSEWHEELDOWNBUTTON ? rsMOUSEWHEELUPBUTTON : -1;
+
+		if (scrollPrev != -1 && !ControlsManager.IsAnyVehicleActionAssignedToMouseKey(scrollPrev)) {
+			gRetuneCounter = 30;
+			gNumRetunePresses--;
+			AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
+		}
+	}
+#endif
+}
+
 void
 cMusicManager::ServiceGameMode()
 {
@@ -254,28 +281,7 @@ cMusicManager::ServiceGameMode()
 	if (m_bPlayerInCar) {
 		if (CanUseRadio(this)) {
 
-				if (CPad::GetPad(0)->ChangeStationJustDown()) {
-					RetuneRadio();
-					// This needs loop, and this is not the right place. Now done elsewhere.
-#ifndef FIX_BUGS
-					if (SampleManager.IsMP3RadioChannelAvailable()) {
-						if (gNumRetunePresses > RADIO_OFF)
-							gNumRetunePresses -= RADIO_OFF;
-					}
-#endif
-				}
-#ifdef RADIO_SCROLL_TO_PREV_STATION
-				else if(!CPad::GetPad(0)->ArePlayerControlsDisabled() && (CPad::GetPad(0)->GetMouseWheelDownJustDown() || CPad::GetPad(0)->GetMouseWheelUpJustDown())) {
-					int scrollNext = ControlsManager.GetControllerKeyAssociatedWithAction(VEHICLE_CHANGE_RADIO_STATION, MOUSE);
-					int scrollPrev = scrollNext == rsMOUSEWHEELUPBUTTON ? rsMOUSEWHEELDOWNBUTTON : scrollNext == rsMOUSEWHEELDOWNBUTTON ? rsMOUSEWHEELUPBUTTON : -1;
-
-					if (scrollPrev != -1 && !ControlsManager.IsAnyVehicleActionAssignedToMouseKey(scrollPrev)) {
-						gRetuneCounter = 30;
-						gNumRetunePresses--;
-						AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, SOUND_FRONTEND_RADIO_CHANGE, 1.0f);
-					}
-				}
-#endif
+				ChangeStationOnRequest();
 		}
 	} else {
 		nFramesSinceCutsceneEnded = -1;
