@@ -37,6 +37,23 @@ CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *ent)
 	}
 }
 
+static void
+ReturnOrRemoveFallenPed(CPed *ped)
+{
+	if(ped->GetPosition().z < MAP_Z_LOW_LIMIT) {
+		if(ped->CharCreatedBy != RANDOM_CHAR || ped->IsPlayer()) {
+			int closestNode = ThePaths.FindNodeClosestToCoors(ped->GetPosition(), PATH_PED,
+			                                                  999999.9f, false, false);
+			CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
+			newPos.z += 2.0f;
+			ped->Teleport(newPos);
+			ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+		} else {
+			CPopulation::RemovePed(ped);
+		}
+	}
+}
+
 void
 CWorld::RemoveFallenPeds(void)
 {
@@ -44,18 +61,7 @@ CWorld::RemoveFallenPeds(void)
 	for(int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 		CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
 		if(ped) {
-			if(ped->GetPosition().z < MAP_Z_LOW_LIMIT) {
-				if(ped->CharCreatedBy != RANDOM_CHAR || ped->IsPlayer()) {
-					int closestNode = ThePaths.FindNodeClosestToCoors(ped->GetPosition(), PATH_PED,
-					                                                  999999.9f, false, false);
-					CVector newPos = ThePaths.m_pathNodes[closestNode].GetPosition();
-					newPos.z += 2.0f;
-					ped->Teleport(newPos);
-					ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-				} else {
-					CPopulation::RemovePed(ped);
-				}
-			}
+			ReturnOrRemoveFallenPed(ped);
 		}
 	}
 }
