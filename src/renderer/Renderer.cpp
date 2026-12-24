@@ -1074,6 +1074,17 @@ SetPolyToFarCorners(RwV2d *poly, CVector *vectors)
 	poly[2].y = CWorld::GetSectorY(vectors[CORNER_FAR_TOPRIGHT].y);
 }
 
+static void
+ScanPriorityAndLodSectors(RwV2d *poly, CVector *vectors)
+{
+	SetPolyToPriorityCorners(poly, vectors);
+	CRenderer::ScanSectorPoly(poly, 3, CRenderer::ScanSectorList_Priority);
+
+	// below LOD
+	SetPolyToLODCorners(poly, vectors);
+	CRenderer::ScanSectorPoly(poly, 3, CRenderer::ScanSectorList);
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1149,12 +1160,7 @@ CRenderer::ScanWorld(void)
 		}else{
 			if(f > LOD_DISTANCE){
 				// priority
-				SetPolyToPriorityCorners(poly, vectors);
-				ScanSectorPoly(poly, 3, ScanSectorList_Priority);
-
-				// below LOD
-				SetPolyToLODCorners(poly, vectors);
-				ScanSectorPoly(poly, 3, ScanSectorList);
+				ScanPriorityAndLodSectors(poly, vectors);
 			}else{
 				SetPolyToFarCorners(poly, vectors);
 				ScanSectorPoly(poly, 3, ScanSectorList);
