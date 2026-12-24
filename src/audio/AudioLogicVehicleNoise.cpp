@@ -481,6 +481,12 @@ FindFixedWheelSkidValue(float gasPedalAudio, cTransmission *transmission, float 
 	return relativeVelChange;
 }
 
+static float
+FindTurnSkidValue(CAutomobile *automobile)
+{
+	return Min(1.0f, Abs(automobile->m_vecTurnSpeed.z) * 20.0f);
+}
+
 float
 cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
 {
@@ -504,7 +510,7 @@ cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobil
 		break;
 	}
 
-	return Max(relativeVelChange, Min(1.0f, Abs(automobile->m_vecTurnSpeed.z) * 20.0f));
+	return Max(relativeVelChange, FindTurnSkidValue(automobile));
 }
 
 float
@@ -515,7 +521,7 @@ cAudioManager::GetVehicleNonDriveWheelSkidValue(uint8 wheel, CAutomobile *automo
 	if (automobile->m_aWheelState[wheel] == WHEEL_STATE_SKIDDING)
 		relativeVelChange = Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
 
-	return Max(relativeVelChange, Min(1.0f, Abs(automobile->m_vecTurnSpeed.z) * 20.0f));
+	return Max(relativeVelChange, FindTurnSkidValue(automobile));
 }
 
 static bool
