@@ -65,6 +65,22 @@ cAudioManager::AddReflectionsToRequestedQueue()
 	}
 }
 
+static void
+UpdateReflectionAbove(cAudioManager *manager)
+{
+	CVector camPos;
+	CColPoint colpoint;
+	CEntity *ent;
+
+	camPos = TheCamera.GetPosition();
+	manager->m_avecReflectionsPos[4] = camPos;
+	manager->m_avecReflectionsPos[4].z += 50.0f;
+	if (CWorld::ProcessVerticalLine(camPos, manager->m_avecReflectionsPos[4].z, colpoint, ent, true, false, false, false, true, false, nil))
+		manager->m_afReflectionsDistances[4] = colpoint.point.z - camPos.z;
+	else
+		manager->m_afReflectionsDistances[4] = 50.0f;
+}
+
 void
 cAudioManager::UpdateReflections()
 {
@@ -105,13 +121,7 @@ cAudioManager::UpdateReflections()
 		else
 			m_afReflectionsDistances[3] = 50.0f;
 	} else if ((m_FrameCounter + 4) % 8 == 0) {
-		camPos = TheCamera.GetPosition();
-		m_avecReflectionsPos[4] = camPos;
-		m_avecReflectionsPos[4].z += 50.0f;
-		if (CWorld::ProcessVerticalLine(camPos, m_avecReflectionsPos[4].z, colpoint, ent, true, false, false, false, true, false, nil))
-			m_afReflectionsDistances[4] = colpoint.point.z - camPos.z;
-		else
-			m_afReflectionsDistances[4] = 50.0f;
+		UpdateReflectionAbove(this);
 	}
 }
 #endif // AUDIO_REFLECTIONS
