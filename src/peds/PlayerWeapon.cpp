@@ -344,6 +344,14 @@ AttackWhilePressed(CPlayerPed *player, CPad *padUsed, CWeaponInfo *weaponInfo)
 	}
 }
 
+#ifdef FREE_CAM
+static bool
+LocksOnTarget(CWeaponInfo *weaponInfo)
+{
+	return (CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE) || (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson);
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -429,7 +437,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			FollowTarget(this, padUsed);
 		}
 #ifdef FREE_CAM
-		else if ((CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE) || (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson)) {
+		else if (LocksOnTarget(weaponInfo)) {
 #else
 		else if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && !CCamera::m_bUseMouse3rdPerson) {
 #endif
