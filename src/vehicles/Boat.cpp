@@ -293,6 +293,13 @@ LeaveWake(CBoat *boat)
 		boat->AddWakePoint(boat->GetPosition());
 }
 
+static void
+SlowDownInWater(CBoat *boat, bool onLand)
+{
+	if(!onLand && boat->bBoatInWater)
+		boat->ApplyWaterResistance();
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -509,8 +516,7 @@ CBoat::ProcessControl(void)
 		// Slow down or push down boat as it approaches the world limits
 		SlowDownAtWorldLimits(this);
 
-		if(!onLand && bBoatInWater)
-			ApplyWaterResistance();
+		SlowDownInWater(this, onLand);
 
 		// No idea what exactly is going on here besides drag in YZ
 		SlowDownTurning(this);
