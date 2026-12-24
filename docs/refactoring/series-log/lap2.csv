@@ -349,4 +349,4 @@ lap2-347,src/vehicles/Boat.cpp,smell ProcessControl is long,2026-12-24 23:36,df4
 lap2-348,src/renderer/HudDraw.cpp,smell Draw is long and has complex methods,2026-12-24 23:54,5245bd0a5c,5.66,2,2026-12-24 23:55,d5908f2410,5.75,kept
 lap2-349,src/weapons/WeaponCar.cpp,smell FireInstantHitFromCar is long and deeply nested,2026-12-24 23:58,6e9d83b0bf,8.78,2,2026-12-24 23:59,a91ab6f4ab,9.44,kept
 lap2-350,src/peds/PedAttack.cpp,smell Attack has complex conditions,2026-12-25 00:16,a859fcf759,7.32,1,2026-12-25 00:16,2606d1129c,7.57,kept
-lap2-351,src/peds/PlayerWeapon.cpp,smell AttackWithSelectedWeapon has a complex condition,2026-12-25 00:17,1ff58263d9,7.67,,,,,open
+lap2-351,src/peds/PlayerWeapon.cpp,smell AttackWithSelectedWeapon has a complex condition,2026-12-25 00:17,1ff58263d9,7.67,1,2026-12-25 00:17,22954499d1,7.91,kept
