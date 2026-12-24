@@ -325,11 +325,18 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	return true;
 }
 
-void
-CAutomobile::SetBusDoorTimer(uint32 timer, uint8 type)
+static uint32
+GetMinimumTimer(uint32 timer)
 {
 	if(timer < 1000)
 		timer = 1000;
+	return timer;
+}
+
+void
+CAutomobile::SetBusDoorTimer(uint32 timer, uint8 type)
+{
+	timer = GetMinimumTimer(timer);
 	if(type == 0)
 		// open and close
 		m_nBusDoorTimerStart = CTimer::GetTimeInMilliseconds();
