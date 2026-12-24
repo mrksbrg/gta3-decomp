@@ -846,6 +846,21 @@ DeleteHeliThatFlewAway(int i)
 	}
 }
 
+static void
+UpdateScriptHeli()
+{
+	if(CHeli::ScriptHeliOn){
+		if(CStreaming::HasModelLoaded(MI_CHOPPER) && CHeli::pHelis[HELI_SCRIPT] == nil){
+			CHeli::pHelis[HELI_SCRIPT] = CHeli::GenerateHeli(false);
+			CHeli::pHelis[HELI_SCRIPT]->m_heliType = HELI_TYPE_SCRIPT;
+		}else
+			CStreaming::RequestModel(MI_CHOPPER, 0);
+	}else{
+		if(CHeli::pHelis[HELI_SCRIPT])
+			CHeli::pHelis[HELI_SCRIPT]->m_heliStatus = HELI_STATUS_FLY_AWAY;
+	}
+}
+
 void
 CHeli::UpdateHelis(void)
 {
@@ -874,16 +889,7 @@ CHeli::UpdateHelis(void)
 	}
 
 	// Handle script heli
-	if(ScriptHeliOn){
-		if(CStreaming::HasModelLoaded(MI_CHOPPER) && pHelis[HELI_SCRIPT] == nil){
-			pHelis[HELI_SCRIPT] = GenerateHeli(false);
-			pHelis[HELI_SCRIPT]->m_heliType = HELI_TYPE_SCRIPT;
-		}else
-			CStreaming::RequestModel(MI_CHOPPER, 0);
-	}else{
-		if(pHelis[HELI_SCRIPT])
-			pHelis[HELI_SCRIPT]->m_heliStatus = HELI_STATUS_FLY_AWAY;
-	}
+	UpdateScriptHeli();
 
 	// Handle Catalina's heli
 	if(CatalinaHeliOn){
