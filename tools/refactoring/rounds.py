@@ -80,10 +80,15 @@ def branches():
     return out, left
 
 
+FROZEN = os.path.join(machine.REPO, "docs", "refactoring", "frozen.txt")  # one tip a line, then what it is
+
+
 def frozen():
     """Branches that wait for a merge, which happens one by one: those whose tip is the head of a pull
-    request, and those whose lane works on a newer branch. They are played by themselves too."""
+    request, those whose lane works on a newer branch, and those listed in FROZEN with that tip.
+    They are played by themselves too."""
     refs, newest, out = guard.git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/campaign").split(), {}, []
+    listed = re.findall(r"(?m)^([0-9a-f]{7,40})\b", open(FROZEN, encoding="utf-8").read()) if os.path.exists(FROZEN) else []
     heads = {l.split()[0] for l in (guard.git("ls-remote", "origin", "refs/pull/*/head") or "").splitlines() if l.strip()}
     number = lambda b: re.search(r"/([a-z]+\d*)-(\d+)$", b)  # noqa: E731
     named = [(b, number(b).group(1), int(number(b).group(2))) for b in refs if number(b) and b != "origin/" + SHARED]
@@ -91,7 +96,8 @@ def frozen():
         newest[lane] = max(n, newest.get(lane, 0))
     for b, lane, n in named:
         tip = guard.git("rev-parse", b).strip()
-        if lane != "win" and guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is None and (n < newest[lane] or tip in heads):
+        said = any(tip.startswith(t) for t in listed)
+        if lane != "win" and guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is None and (n < newest[lane] or tip in heads or said):
             out.append(b)
     return out
 

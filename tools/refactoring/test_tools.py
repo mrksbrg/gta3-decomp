@@ -789,6 +789,87 @@ class Replayed(unittest.TestCase):
         known = {n: replayed.Known(frozenset(r.split()), True) for n, r in state.items()}
         return {l.text: " ".join(sorted(l.runs)) for l in replayed.carry("a.cpp", old, new, known)[1]}
 
+    def history(self, tip, contains):
+        """The state of a.cpp at `tip`: the first map says r1 for every line, the newer one r2."""
+        import replayed
+        first, new, gone = "int\nf()\n{\n\tone();\n}\n", "int\nf()\n{\n\tone();\n\ttwo();\n}\n", "int x;\n"
+        texts = {replayed.tested.SOURCE: first, "gone": gone, "new": new, "tip": new.replace("one", "three")}
+
+        def git(*a):
+            if a[0] == "merge-base":
+                return "" if contains else None
+            return {replayed.tested.SOURCE: "gone\nnew\ntip\n", "new": "tip\n"}[a[-3].split("..")[0]] if a[0] == "log" else None
+        maps = {name: ({"a.cpp": {"f@3": {"regions": 1, "runs": {run: "1"}}}}, {"a.cpp": {"f@3": [[[3, 1, 9, 2]], []]}})
+                for name, run in (("first", "r1"), ("newer", "r2"))}
+        for f in (replayed.state, replayed.start_of, replayed.history):
+            f.cache_clear()
+        try:
+            with mock.patch.multiple(replayed, show=lambda c, rel: texts[c], newer=lambda: ("new",) + maps["newer"], coverage=lambda: maps["first"]), \
+                    mock.patch.object(replayed.guard, "git", git), mock.patch.object(replayed.splits, "load", lambda tip: {}):
+                return {n: "".join(k.runs) for n, k in replayed.state("a.cpp", tip).items()}
+        finally:
+            for f in (replayed.state, replayed.start_of, replayed.history):
+                f.cache_clear()
+
+    def test_newer_map(self):
+        """A version that contains the commit of the newer map is followed from there. Others are
+        followed from the first one, where a function that was gone for a while is unknown."""
+        self.assertEqual({n: r for n, r in self.history("tip", True).items() if n in (4, 5)}, {4: "r2", 5: "r2"})
+        self.assertEqual("".join(self.history("tip", False).get(n, "") for n in (4, 5)), "")
+
+    def test_preprocessor(self):
+        """An #if between `if` and `else` is read as the build does; where it is not known what the
+        build compiles, the function stays unreadable. A branch it leaves out proves nothing."""
+        import replayed
+        source = "int\nf()\n{\n#ifdef A\n\tif(one())\n#else\n\tif(two())\n#endif\n\t\tthree();\n\telse\n\t\tfour();\n\tfive();\n}\n"
+        regions = {"f@3": [[[3, 1, 13, 2]], [[6, 1, 8, 7]]]}
+        known = replayed.used("a.cpp", source, regions)
+        self.assertEqual(known, {"ifdef A": True, "else , after ifdef A": False})
+        with mock.patch.object(replayed, "switches", lambda: ({"a.cpp": known}, {})):
+            text = replayed.compiled_text(source, "a.cpp")
+            self.assertEqual(text.count("\n"), source.count("\n"))
+            self.assertIn("one()", text)
+            self.assertNotIn("two()", text)
+            replayed.Parser(text, 1).body()
+            for new, line in ((source.replace("three", "do_three"), "do_three();"), (source.replace("two()", "too()"), "if(too())")):
+                state = {n: "r1" for n in (1, 2, 3, 4, 5, 6, 8, 9, 12, 13)}
+                self.assertEqual(self.go(new, state, source).get("\x01" + line, self.go(new, state, source).get(line)), "r1" if "three" in line else "")
+        with mock.patch.object(replayed, "switches", lambda: ({}, {})):
+            self.assertRaises(replayed.Unreadable, replayed.Parser(replayed.compiled_text(source, "a.cpp"), 1).body)
+        nested = source.replace("\tif(two())\n", "#ifdef B\n\tif(two())\n#endif\n")
+        self.assertNotIn("ifdef B", replayed.used("a.cpp", nested, {"f@3": [[[3, 1, 15, 2]], [[6, 1, 10, 7]]]}))
+
+    def test_local_types(self):
+        import replayed
+        for body, fine in (("enum { A, B };\n\tone();", True), ("struct { int a; } x;\n\tone();", True), ("INITSAVEBUF\n\tone();", True),
+                           ("struct S { int f() { return 1; } };\n\tone();", False), ("MAYBE(HIGH)\n\tone()\n", False)):
+            p = replayed.Parser("void\nf()\n{\n\t%s\n}\n" % body, 1)
+            if fine:
+                p.body()
+            else:
+                self.assertRaises(replayed.Unreadable, p.body)
+
+    def test_handed_over(self):
+        """Handing a variable that may be unset to a new helper is refused, unless every run read it before."""
+        import unset
+        head = "int g(int);\nint f(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n"
+        old = head + "\treturn a > 1 && g(d);\n}\n"
+        helper = "static bool\nh(int a, int%s d)\n{\n\treturn a > 1 && g(d);\n}\n"
+        new = head.replace("int f", helper % "" + "int f") + "\treturn h(a, d);\n}\n"
+        always = head + "\tif(g(d) && a)\n\t\treturn 1;\n\treturn a > 1 && g(d);\n}\n"
+
+        def go(before, after):
+            texts = {"old": before, "new": after}
+            with mock.patch.object(unset, "warned", lambda cc, root, rel: {"f": ["d"], "k": ["d"]}), \
+                    mock.patch.object(unset.identical, "read", lambda root, rel: texts[root]):
+                return unset.handed_over(mock.Mock(compiles=lambda rel: True), "old", "new", "a.cpp")
+        self.assertEqual(len(go(old, new)), 1)
+        self.assertEqual(go(old, new.replace("int d)", "int &d)")), [])  # by reference
+        self.assertEqual(go(always, always.replace("int f", helper % "" + "int f").replace("return a > 1 && g(d);\n}\n", "return h(a, d);\n}\n").replace("h(a, d);\n}\nint f", "a > 1 && g(d);\n}\nint f")), [])
+        self.assertEqual(go(old, old.replace("a > 1 && g(d)", "a >= 2 && g(d)")), [])  # hands it to nobody new
+        back = "static int\nk(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n\treturn d;\n}\n"
+        self.assertEqual(len(go(old, "int g(int);\n" + back + "int f(int a)\n{\n\tint d = k(a);\n\treturn a > 1 && g(d);\n}\n")), 1)
+
     def test_helper(self):
         new = "static void\nh(int a)\n{\n\ttwo(a);\n\tthree(a);\n}\n\n" + self.OLD.replace("\t\ttwo(a);\n\t\tthree(a);\n", "\t\th(a);\n")
         self.assertEqual(self.go(new), {"static void": "r1", "h(int a)": "r1", "two(a);": "r1", "three(a);": "r1", "h(a);": "r1"})
