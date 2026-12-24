@@ -1435,3 +1435,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,cMusicManager::ChangeRadioChannel,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,cMusicManager::SetRadioChannelByScript,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,cMusicManager::DisplayRadioStationName,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,

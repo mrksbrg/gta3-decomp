@@ -54,6 +54,12 @@ ClearPathNodes(CPedPathNode *pathNodesList)
 	}
 }
 
+static bool
+HasReachedStart(CPedPathNode *pPreviousNode, CPedPathNode *pStartPathNode)
+{
+	return pPreviousNode && pPreviousNode == pStartPathNode;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -123,7 +129,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 				break;
 		}
 
-		if (pPreviousNode && pPreviousNode == pStartPathNode)
+		if (HasReachedStart(pPreviousNode, pStartPathNode))
 			break;
 	}
 	if (pathNodeIndex == 414)
