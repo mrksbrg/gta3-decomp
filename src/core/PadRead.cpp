@@ -114,6 +114,15 @@ FindMouseDirections(int32 &signX, int32 &signy)
 			signX = -1;
 	}
 }
+
+static void
+SetMouseWheel(CMouseControllerState &state, int32 wheel)
+{
+	if ( wheel > 0 )
+		state.WHEELUP = 1;
+	else if ( wheel < 0 )
+		state.WHEELDN = 1;
+}
 #endif
 
 void CPad::UpdateMouse()
@@ -143,10 +152,7 @@ void CPad::UpdateMouse()
 			PCTempMouseControllerState.MXB1 = state.rgbButtons[3] & 128;
 			PCTempMouseControllerState.MXB2 = state.rgbButtons[4] & 128;
 
-			if ( state.lZ > 0 )
-				PCTempMouseControllerState.WHEELUP = 1;
-			else if ( state.lZ < 0 )
-				PCTempMouseControllerState.WHEELDN = 1;
+			SetMouseWheel(PCTempMouseControllerState, state.lZ);
 
 			OldMouseControllerState = NewMouseControllerState;
 			NewMouseControllerState = PCTempMouseControllerState;

@@ -945,3 +945,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,335cb159a2,S,"split src/core/WorldLineOfSightClear.cpp, src/core/WorldVerticalLine.cpp off",src/core/WorldLineOfSight.cpp src/core/WorldLineOfSightClear.cpp src/core/WorldVerticalLine.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CRadar::SetCoordBlip,src/core/Radar.cpp src/core/RadarBlips.cpp src/core/RadarCoords.cpp src/core/RadarMap.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPad::UpdateMouse,src/core/PadRead.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPad::UpdateMouse,src/core/PadRead.cpp,identical,19.44.35230,d06a7ceb3560,
