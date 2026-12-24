@@ -109,3 +109,6 @@ freeroam,cesna,cesna=drop,planes
 # Police helicopters that hover, shoot and are shot down.
 freeroam,car=rhino,helis
 # leave out: s77_seed2 s77_seed3
+# The memory for models is full: models behind the camera are removed.
+freeroam,memory
+# leave out: s78_seed2 s78_seed3

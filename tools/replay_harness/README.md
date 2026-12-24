@@ -78,7 +78,9 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `planes`: the game's time is set forward six times, to a little before a plane takes off, lands or
     comes to the end of its path and starts again (use it with 3000 frames, `cesna` and `cesna=drop`);
     `helis`: police helicopters come, hover, look for the player under a roof and shoot, and one is
-    shot down (use it with 3000 frames and a car).
+    shot down (use it with 3000 frames and a car);
+    `memory`: every 40 frames the player turns a quarter and the game removes models behind the camera, as
+    when the memory for models is full, until a little, much or more than there is has been freed.
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are

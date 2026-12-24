@@ -2475,6 +2475,40 @@ UpdateHelis(void)
 	}
 }
 
+// "memory": every 40 frames the player is turned a quarter, and two frames later the game removes models behind
+// the camera, as it does when the memory for models is full. How much it has to free goes from almost nothing to
+// more than there is, so that each of its steps is the last one at times.
+static bool gMemory;
+
+static void
+UpdateMemory(void)
+{
+	enum { EVERY = 40, DELETE_AFTER = 2 };
+	static const size_t toFree[] = { 1, 256*1024, 2*1024*1024, 8*1024*1024, 0 };
+	static int32 round;
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil)
+		return;
+	if(frame % EVERY == 0){
+		if(!player->bInVehicle){
+			float heading = HALFPI*(round % 4) - HALFPI + 0.2f;
+			player->m_fRotationCur = player->m_fRotationDest = heading;
+			player->SetHeading(heading);
+		}
+		TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+	}
+	if(frame % EVERY != DELETE_AFTER)
+		return;
+	size_t before = CStreaming::ms_memoryUsed;
+	size_t amount = toFree[round / 4 % ARRAY_SIZE(toFree)];
+	CStreaming::DeleteRwObjectsBehindCamera(amount == 0 || amount > before ? 0 : before - amount);
+	if(gTrace)
+		fprintf(gTrace, "# memory: frame %d, camera %.1f %.1f, to free %u, freed %u\n", gFrame,
+			TheCamera.GetForward().x, TheCamera.GetForward().y, (uint32)amount, (uint32)(before - CStreaming::ms_memoryUsed));
+	round++;
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -2869,6 +2903,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "cubes") == 0){
 		gCubes = true;
+		return true;
+	}
+	if(strcmp(tok, "memory") == 0){
+		gMemory = true;
 		return true;
 	}
 	if(strcmp(tok, "helis") == 0){
@@ -3466,6 +3504,8 @@ CHarness::EndFrame(void)
 			UpdatePlaneTime();
 		if(gHelis)
 			UpdateHelis();
+		if(gMemory)
+			UpdateMemory();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
