@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 22:10 TWO OUTPUTS ARE ALLOWED NOW, recipe E, point 4: a helper may write two outer variables that the function uses afterwards (both by reference, or one returned), a buffer to be filled counted as one. Its name has to say its one purpose in full, without "and". Three or more: skip the block. Accepted steps with two outputs stay. Copies that differ in two or three values are recipe M, not D; `RememberFirst` in the PedAttack files stays as it is.
 - 2026-12-24 21:38 NOT READY: campaign/mac-05 at e2161ee3ee2f1cccb432feca10d47ff9c6c9d837 passed 133 of 133, but holds the commits to undo above or below this line
 - 2026-12-24 21:27 FAILED: undo 767a47581aa980e360dd96a23db837557839bfc1, refused: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs
 - 2026-12-24 20:41 CHECKS ARE FAST AGAIN, take the tools of campaign/win-01 (files only, no merge). Since 5c099ff5 each check read the table of the splits again for every one of 322 files, over a minute in all. It is read once per commit now, and files are read with one `git` process, not one each.
@@ -279,6 +280,17 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 22:09 IDENTICAL `17c3c8200aec26a40adc4ef0dec3e90972f5c968` refactor(GaragesDoors): simplify CGarage::RefreshDoorPointers
+- 2026-12-24 22:09 IDENTICAL `a3fef001882d9364ceed7baa8bc2c23fe8afd2ac` refactor(GaragesTest): simplify CGarage::IsStaticPlayerCarEntirelyInside
+- 2026-12-24 22:08 IDENTICAL `def39048ad88666dfffdbf9602368339257494db` refactor(GaragesTest): simplify CGarage::CountCarsWithCenterPointWithinGarage
+- 2026-12-24 22:08 IDENTICAL `c8fc753ff51ffed2fa1827b63db16cb7b1042d33` refactor(Script5): simplify CTheScripts::ClearSpaceForMissionEntity
+- 2026-12-24 22:07 IDENTICAL `f74af66fbd0fe5e032015f158cbb7bb2587dd6ca` refactor(SpecialFXMarkers): simplify C3dMarkers::PlaceMarker
+- 2026-12-24 21:59 NOT IDENTICAL `ae29a2bd13e6769c18f07eac0e38b4192e300b19` refactor(AudioLogicPedTalkSpecial): simplify cAudioManager::GetSpecialCharacterTalkSfx: not the same code in src/audio/AudioLogicPedTalkSpecial.cpp: GetOtherCharacterTalkSfx is new; cAudioManager::GetSpecialCharacterTalkSfx differs
+- 2026-12-24 21:58 NOT IDENTICAL `2072cfe35b2d56e5c41934379553508c15ffa394` refactor(SampleBanks): simplify cSampleManager::LoadPedComment: not the same code in src/audio/SampleBanks.cpp: cSampleManager::LoadPedComment differs
+- 2026-12-24 21:56 NOT IDENTICAL `4f3ff4f6806cba7a6f7e824005165ae28f4a999f` refactor(GaragesSave): simplify CGarage::TidyUpGarageClose: not the same code in src/control/GaragesSave.cpp: CGarage::TidyUpGarageClose differs
+- 2026-12-24 21:54 NOT IDENTICAL `687b15e0ccfab97f322dfa5fad94dbe0d910875a` refactor(GaragesSave): simplify CGarage::RestoreCarsForThisHideout: not the same code in src/control/GaragesSave.cpp: CGarage::RestoreCarsForThisHideout differs; CGarage::RestoreCarsForThisHideout is gone
+- 2026-12-24 21:52 NOT IDENTICAL `e5ece6b3286f830c9417f40d4780f549c7824884` refactor(AudioLogicBoatAndPlane): simplify cAudioManager::ProcessBoatEngine: not the same code in src/audio/AudioLogicBoatAndPlane.cpp: cAudioManager::ProcessBoatEngine differs; SetBoatEngineSample is new
+- 2026-12-24 21:50 NOT IDENTICAL `7be8005b00de908bc0b869e8f61da5753530b919` refactor(GaragesSave): simplify CGarage::TidyUpGarageClose: not the same code in src/control/GaragesSave.cpp: CGarage::TidyUpGarageClose differs
 - 2026-12-24 21:49 NOT IDENTICAL `946f9163801e792690481e4d19cb6b5bb51712d8` refactor(GaragesTest): simplify CGarage::IsAnyOtherPedTouchingGarage: not the same code in src/control/GaragesTest.cpp: CGarage::IsAnyOtherCarTouchingGarage differs; CGarage::IsAnyOtherPedTouchingGarage differs; IsAnySphereTouching is new
 - 2026-12-24 21:45 IDENTICAL `0d096d1e17d7283ffa0b91da870b7f6d9b80e2ca` refactor(GaragesTest): simplify CGarage::IsAnyOtherCarTouchingGarage
 - 2026-12-24 21:43 IDENTICAL `5ed1f799ef44beaca322ce2331b025793d2db136` refactor(GaragesDoors): simplify CGarage::FindDoorsEntitiesSectorList

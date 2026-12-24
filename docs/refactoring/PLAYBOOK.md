@@ -69,8 +69,13 @@ Each bump is a missing function.
    function, pass `this` as a pointer parameter if the members it uses are public. Only
    if they are not, declare a private member function.
 3. Pass every variable it reads as a parameter. Return the single value it produces.
-4. If the block writes to more than one outer variable, **skip it**. Do not invent an
-   out-parameter struct.
+4. A block may write at most **two** outer variables that the function uses afterwards: both
+   passed by reference, or one returned and one by reference. A buffer that the caller hands over
+   to be filled counts as one of them. The helper needs one purpose that its name says in full, such
+   as `FindNodesOfType(type, firstNode, lastNode)` or `ReadLine(line, bp, buflen)`. If the name would
+   need "and", or says nothing (`Part2`, `DoStuff`), **skip it**. Three or more: **skip it**, and do not
+   invent an out-parameter struct. The proof is the usual one; `early.py` checks that the two references
+   cannot be the same variable, or change something that the helper still reads.
 5. A block that contains `return`, or a `break`, `continue` or `goto` that leaves it, is
    not a block: skip it. A `static` local stays with the only code that uses it.
    **One exception:** the jump may become a `return` in the helper if all of this holds:
@@ -657,3 +662,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 19:03 | win | `early.py` looks up in src/ what cannot write, and fills in macros. `replayed.py` gives the reason of `logic.py`. | Asked by the lanes: three false alarms in Radar.cpp, ZoneCullTest.cpp and ZoneCullIndices.cpp. |
 | 2026-12-24 19:36 | win | Recipe H: a helper that a split has copied may be shared through a small header, and a step may not change one copy alone (`step.py` warns). A series may cover all files with a copy. `sampman_miles.cpp` is compared with AUDIO_MSS. | Asked by lane lap2: four copies of `CheckForPedsOnGroundToAttack` had drifted apart; a file that the played build leaves empty could not be compared. |
 | 2026-12-24 20:50 | win | Recipe H: lines and calls that no run executes are accepted if the helper runs through every file that calls it, because the compiled code of all copies and callers is identical. `early.py`: a function that only reads may also be called with arguments. | `CheckForPedsOnGroundToAttack`: no run attacks a ped on the ground. False alarm for `GetSector(x, y)` in a step of lane lap1. |
+| 2026-12-24 22:10 | win | Recipe E, point 4: a block may write two outer variables, passed by reference, or one returned and one by reference, if the helper has one purpose that its name says. Three or more: skip it, as before. | Asked by the lanes. One output was the limit; four accepted steps already had two, and they stay. `step.py` will count the outputs of new helpers later. |

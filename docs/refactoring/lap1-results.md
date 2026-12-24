@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 22:10 TWO OUTPUTS ARE ALLOWED NOW, recipe E, point 4: a helper may write two outer variables that the function uses afterwards (both by reference, or one returned), a buffer to be filled counted as one. Its name has to say its one purpose in full, without "and". Three or more: skip the block. Accepted steps with two outputs stay. Copies that differ in two or three values are recipe M, not D; `RememberFirst` in the PedAttack files stays as it is.
 - 2026-12-24 21:19 PASSED: campaign/lap1-07 at 239e99d02a and campaign/lap2-13 at 2e53d7bf3c, merged together with master 3c39672163, 133 of 133
 - 2026-12-24 21:07 `everyswitch.py` on campaign/lap1-07 merged with master 3c396721 (tree 1c9b60d4): 184 settings, 3489 compilations, nothing broken. By itself the branch has 6 settings that do not compile (Script, PedModelInfo, Renderer, ShadowsEntity, ProjectileAdd); master has the repairs, so there is nothing to do.
 - 2026-12-24 21:02 PASSED: campaign/lap1-07 at 239e99d02a245c0d6120649b4a04aad70b8e8ebd, merged with master 3c39672163e76173fe1caad9c44a78b0e9db6c04, 133 of 133, the merged src/ is tree 1c9b60d453e5c9c6727f2873ae52e32d19604535
