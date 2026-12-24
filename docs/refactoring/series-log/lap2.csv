@@ -182,3 +182,4 @@ lap2-180,src/peds/PlayerControl.cpp,smell conditions about the camera have no na
 lap2-181,src/peds/PedFight.cpp,smell conditions of a fight have no names,2026-12-24 16:04,5f6ccb87bc,5.34,2,2026-12-24 16:04,0b42e75056,5.65,kept
 lap2-182,src/peds/PlayerMove.cpp,smell conditions of a landing have no names,2026-12-24 16:04,0449456311,7.83,1,2026-12-24 16:05,0b89aa28ac,8.08,kept
 lap2-183,src/entities/PhysicalShift.cpp,smell CanAlwaysShift asks too much at once,2026-12-24 16:05,d5fd899dba,6.88,2,2026-12-24 16:05,d78865e482,7.53,kept
+lap2-184,src/vehicles/CarPreRender.cpp,smell conditions about the wheels have no names,2026-12-24 16:05,06b8bbe251,5.47,,,,,open
