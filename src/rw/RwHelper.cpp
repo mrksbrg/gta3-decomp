@@ -426,6 +426,21 @@ GetOriginalSize(RwVideoMode &videoMode, RwRect &origSize, RwCamera *camera)
 	origSize.h = RwRasterGetHeight(RwCameraGetRaster(camera));
 }
 
+static void
+SetViewWindowFromPixels(RwV2d &vw, RwRect *rect, RwReal viewWindow)
+{
+	if (rect->w > rect->h)
+	{
+		vw.x = viewWindow;
+		vw.y = (rect->h * viewWindow) / rect->w;
+	}
+	else
+	{
+		vw.x = (rect->w * viewWindow) / rect->h;
+		vw.y = viewWindow;
+	}
+}
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -535,16 +550,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 		else
 		{
 			/* derive from pixel ratios */
-			if (rect->w > rect->h)
-			{
-				vw.x = viewWindow;
-				vw.y = (rect->h * viewWindow) / rect->w;
-			}
-			else
-			{
-				vw.x = (rect->w * viewWindow) / rect->h;
-				vw.y = viewWindow;
-			}
+			SetViewWindowFromPixels(vw, rect, viewWindow);
 		}
 
 		RwCameraSetViewWindow(camera, &vw);
