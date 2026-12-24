@@ -688,15 +688,16 @@ def check_split(cc, old, new, files, texts, base, tip):
     order of several random calls in one expression, which order.py compares as optimised."""
     import order
     import splits
-    added = [f for f in files if texts[f][0] is None]
+    shared = [f for f in files if texts[f][0] is None and f.endswith(".h")]  # one new header at most
+    added = [f for f in files if texts[f][0] is None and f not in shared]
     originals = [f for f in files if f.endswith((".cpp", ".c")) and f not in added]
-    if len(originals) != 1 or not all(cc.compiles(f) for f in added + originals):
-        raise Refused("%s is new: only a split of one compiled file into itself and new ones can be compared" % added[0])
+    if len(originals) != 1 or not added or not all(cc.compiles(f) for f in added + originals):
+        raise Refused("%s is new: only a split of one compiled file into itself and new ones can be compared" % (added + shared)[0])
     original, together = originals[0], originals + added
-    problem = splits.pure_move(texts[original][0], [texts[f][1] for f in together])
+    problem = splits.split_problem(original, texts[original][0], texts[original][1], {f: texts[f][1] for f in added + shared}, tip)
     if problem:
         raise Refused(problem)
-    headers = [f for f in files if f not in together]
+    headers = [f for f in files if f not in together + shared]
     rest = check(cc, headers, base, tip, skip=together) if headers else ""
     with concurrent.futures.ThreadPoolExecutor(machine.JOBS) as pool:
         job = lambda root, f: compile_text(cc, f, neutral(preprocess(cc, root, f)), pieces, " /Od")  # noqa: E731

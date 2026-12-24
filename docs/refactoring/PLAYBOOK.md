@@ -193,7 +193,7 @@ early split needs its own decision.
 1. Group functions that share a `static` variable or an obvious theme.
 2. Move the group, unchanged, to a new `.cpp` beside the original
    (`Ped.cpp` -> `PedWander.cpp`), with the includes it needs. Declarations stay in the
-   existing header.
+   existing header. Those that stood in the `.cpp` and that both files need go to one new header, see below.
 3. premake globs the sources; `step.py` regenerates the project for new files.
 4. Declare a global that both files use with `extern` in the new file. A `#define` may be repeated there
    with exactly the same text. A `static` function that
@@ -214,6 +214,22 @@ or if other files use it before main, because the linker decides the order of fi
 start-up through an address stored in a variable would escape this.) On a Mac this check is left pending
 for the computer that replays. `python tools/refactoring/identical.py range --all COMMIT^..COMMIT`
 does it for any split.
+
+**One new header for shared declarations** (since 2026-12-24 12:40). If both files need an `enum`, `struct`,
+`union` or `typedef`, an `inline` or `static inline` function, or a `#define` that one of these uses, move them
+to one small header beside the original, such as `RendererShared.h`. Rules, all checked by `step.py`:
+
+- `#pragma once` or an include guard, the includes that the declarations need, and nothing else.
+- Every declaration word for word as it was, in the same order, under the same `#if`, and gone from the `.cpp`.
+- No variables, also no `static` or `const` ones, no `static` data in the functions or structs, and no use of
+  names that the original declares itself and keeps.
+- Every file that needs it includes it once, as the last `#include` at the top. At least two files of the
+  split do, and no other file.
+- No other file in `src/` declares a type or an inline function of that name, or has a file of that name.
+- The compiled code of such a split is always compared, whatever the file's mutation score. On a Mac that
+  is left pending for the computer that replays.
+
+A `static` function that is not `inline` is copied, as in point 4, not moved to the header.
 
 Do not split if a `static` function or variable would have to lose its `static`.
 
@@ -529,3 +545,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 11:45 | win | Recipe S: a constant that stays in the original may read one that both files have (`SLIDERON_COLOR = SELECTEDMENUOPTION_COLOR`). In every file the constant that is read must come first. A failed assertion ends a run and goes to its trace. | The check took the original's own start-up code for another file's. The order was not checked before: a constant that reads a later one gets zeros. All 134 splits made so far pass. A window waited for a click, and after Ignore the run went on. |
 | 2026-12-24 11:50 | win | Recipes A and M: `reach.py` follows lines through earlier steps and reads the newer coverage map, with the code of `replayed.py`. The rule is the same: runs execute every changed line, each caller's too. | It refused every line that an earlier step had written. Runs that only the coverage builds play this way no longer count, as for *Replayed lines*. Checked on the steps of these recipes so far: 141 more of their lines are known to be executed, and none is lost. |
 | 2026-12-24 12:00 | win | Recipe S: several splits in a row may repeat the same constants. In the check of what runs before main, a name that belongs to one file (`static`, or a `const` without `extern`) is another thing than the same name in another file. | The second split of `Frontend.cpp` was refused because of the colours that the first had copied. A constant that files share, and a call into the new file before main, are still refused. The earlier splits that move a global with a constructor pass again. |
+| 2026-12-24 12:40 | win | Recipe S may move enums, structs, typedefs, inline functions and the #defines they use, which both files need, to one new header, unchanged. The compiled code of such a split is always compared. | Splits of AudioLogicVehicle, AudioLogicScriptObject and Renderer were refused only because both halves need such declarations. Tried on all three: accepted with the header, refused with one changed enum value or another order. All 130 earlier splits pass as before. |

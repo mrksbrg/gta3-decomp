@@ -131,6 +131,9 @@ def unprotected_lines(recipe, function, files):
 
 def splits_untested(files):
     """Why a split needs more than the replay, or None."""
+    for f in files:
+        if f.endswith(".h") and guard.git("cat-file", "-e", "HEAD:" + f) is None:
+            return "%s is a new header" % f
     scores = ready.file_scores(ready.measure())
     for f in files:
         if f.endswith((".cpp", ".c")) and guard.git("cat-file", "-e", "HEAD:" + f) is not None:
