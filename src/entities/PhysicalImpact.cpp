@@ -159,6 +159,15 @@ DampHitVehicle(CPhysical *B, const CColPoint &colpoint, CVector &fB, CVector &po
 		pointposB *= 0.8f;
 }
 
+static void
+PushHeavyBody(CPhysical *B, const CVector &fB, const CVector &pointposB, bool ispedcontactB)
+{
+	if(!B->bInfiniteMass && !ispedcontactB){
+		B->ApplyMoveForce(fB);
+		B->ApplyTurnForce(fB, pointposB);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -289,10 +298,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
 			CVector fB = colpoint.normal*(-impulseB/massFactorB);
 			PushPed(A, fA, ispedcontactB);
-			if(!B->bInfiniteMass && !ispedcontactB){
-				B->ApplyMoveForce(fB);
-				B->ApplyTurnForce(fB, pointposB);
-			}
+			PushHeavyBody(B, fB, pointposB, ispedcontactB);
 			return true;
 		}
 	}else if(B->bPedPhysics){
