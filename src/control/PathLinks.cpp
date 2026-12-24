@@ -362,6 +362,51 @@ FindIndexInSegment(CPathFind *paths, int oldNumPathNodes, int i)
 	return iseg;
 }
 
+static void
+LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, int oldNumPathNodes, int i)
+{
+	int j;
+	int iseg, jseg;
+	int istart, jstart;
+	float dist;
+
+	// Find i inside path segment
+	iseg = FindIndexInSegment(paths, oldNumPathNodes, i);
+
+	istart = 12 * paths->m_mapObjects[paths->m_pathNodes[i].objectIndex]->GetModelIndex();
+	// Add links to other internal nodes
+	for(j = Max(oldNumPathNodes, i-12); j < Min(paths->m_numPathNodes, i+12); j++){
+		if(paths->m_pathNodes[i].objectIndex != paths->m_pathNodes[j].objectIndex || i == j)
+			continue;
+		// N.B.: in every path segment, the externals have to be at the end
+		jseg = j-i + iseg;
+
+		jstart = 12 * paths->m_mapObjects[paths->m_pathNodes[j].objectIndex]->GetModelIndex();
+		if(objectpathinfo[istart + iseg].next == jseg ||
+		   objectpathinfo[jstart + jseg].next == iseg){
+			// Found a link between i and jConnectionSetCrossesRoad
+			// NB this clears the flags in MIAMI
+			paths->m_connections[paths->m_numConnections] = j;
+			dist = (paths->m_pathNodes[i].GetPosition() - paths->m_pathNodes[j].GetPosition()).Magnitude();
+			paths->m_distances[paths->m_numConnections] = dist;
+
+			if(type == PATH_CAR){
+				ConnectInternalCarNodes(paths, i, j);
+			}else{
+				// Crosses road
+				if(objectpathinfo[istart + iseg].next == jseg && objectpathinfo[istart + iseg].crossing ||
+				   objectpathinfo[jstart + jseg].next == iseg && objectpathinfo[jstart + jseg].crossing)
+					paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = true;
+				else
+					paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
+			}
+
+			paths->m_pathNodes[i].numLinks++;
+			paths->m_numConnections++;
+		}
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -372,8 +417,6 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	int next;
 	int oldNumPathNodes, oldNumLinks;
 	float dist;
-	int iseg, jseg;
-	int istart, jstart;
 	static CVector CoorsXFormed;
 
 #ifndef MASTER
@@ -483,41 +526,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		}
 
 
-		// Find i inside path segment
-		iseg = FindIndexInSegment(this, oldNumPathNodes, i);
-
-		istart = 12 * m_mapObjects[m_pathNodes[i].objectIndex]->GetModelIndex();
-		// Add links to other internal nodes
-		for(j = Max(oldNumPathNodes, i-12); j < Min(m_numPathNodes, i+12); j++){
-			if(m_pathNodes[i].objectIndex != m_pathNodes[j].objectIndex || i == j)
-				continue;
-			// N.B.: in every path segment, the externals have to be at the end
-			jseg = j-i + iseg;
-
-			jstart = 12 * m_mapObjects[m_pathNodes[j].objectIndex]->GetModelIndex();
-			if(objectpathinfo[istart + iseg].next == jseg ||
-			   objectpathinfo[jstart + jseg].next == iseg){
-				// Found a link between i and jConnectionSetCrossesRoad
-				// NB this clears the flags in MIAMI
-				m_connections[m_numConnections] = j;
-				dist = (m_pathNodes[i].GetPosition() - m_pathNodes[j].GetPosition()).Magnitude();
-				m_distances[m_numConnections] = dist;
-
-				if(type == PATH_CAR){
-					ConnectInternalCarNodes(this, i, j);
-				}else{
-					// Crosses road
-					if(objectpathinfo[istart + iseg].next == jseg && objectpathinfo[istart + iseg].crossing ||
-					   objectpathinfo[jstart + jseg].next == iseg && objectpathinfo[jstart + jseg].crossing)
-						m_connectionFlags[m_numConnections].bCrossesRoad = true;
-					else
-						m_connectionFlags[m_numConnections].bCrossesRoad = false;
-				}
-
-				m_pathNodes[i].numLinks++;
-				m_numConnections++;
-			}
-		}
+		LinkToInternalNodes(this, type, objectpathinfo, oldNumPathNodes, i);
 	}
 
 	if(type == PATH_CAR){
