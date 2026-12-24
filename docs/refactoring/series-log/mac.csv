@@ -100,3 +100,4 @@ mac-098,src/math/Matrix.cpp,smell many function arguments,2026-12-24 11:41,0f13f
 mac-099,src/extras/custompipes.cpp,smell nested and complex functions,2026-12-24 11:44,c632da218d,8.79,2,2026-12-24 11:44,a5529e9683,9.07,kept
 mac-100,src/renderer/Rubbish.cpp,function CRubbish::StirUp,2026-12-24 11:45,0e6d57d115,9.53,3,2026-12-24 11:46,a894eae066,9.84,kept
 mac-101,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,2026-12-24 11:54,df63b1aef8,8.67,1,2026-12-24 11:55,3387983d9f,8.67,undone
+mac-102,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,2026-12-24 11:58,1125dc88bc,8.67,,,,,open
