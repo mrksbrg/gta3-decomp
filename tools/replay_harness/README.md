@@ -85,7 +85,10 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     then in every frame if it is time for another (use it with 3000 frames and a car);
     `cams`: every 60 frames the camera gets the next of 30 modes, with the switch of the debug menu, also
     modes that no mission uses (use it with 3000 frames, on foot and in a car);
-    `colpolys`: the collision shapes are drawn instead of the models.
+    `colpolys`: the collision shapes are drawn instead of the models;
+    `islands=medium|high`: island loading is set to medium or high, in memory only and before the map is
+    loaded, and every 300 frames the player on foot is on the next island (use it with 2000 frames; it
+    takes about 140 or 190 MB more memory than a run without it).
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are

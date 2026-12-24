@@ -161,6 +161,8 @@ operator delete(void *p) noexcept
 static char gScenario[256];
 static int32 gScenarioFrame = 30;
 static bool gFreeroam;
+// "islands=medium|high": how the game loads the three islands. In memory only, from the start on.
+static int8 gIslands = -1;
 
 static FILE *gTrace;
 static int32 gFrame;
@@ -2751,6 +2753,34 @@ ReadEmptyIni(void)
 #endif
 }
 
+// "islands=medium|high": every 300 frames the player is on the next island. The game finds out
+// itself that the level is another one, as when crossing a bridge; every second time the scene
+// is loaded at once, as after a script moves the player.
+static void
+GoToNextIsland(void)
+{
+	static const CVector places[] = {
+		CVector(400.0f, -700.0f, 20.0f), CVector(-1110.0f, -88.0f, 20.0f), CVector(905.0f, -686.0f, 20.0f)
+	};
+	static int32 next;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	CVector place = places[next % ARRAY_SIZE(places)];
+	bool atOnce = next % 2 != 0;
+	next++;
+	if(atOnce)
+		ScenarioTeleport(place);
+	else{
+		int32 node = ThePaths.FindNodeClosestToCoors(place, 0, 400.0f, false, false);
+		if(node < 0)
+			return;
+		player->Teleport(ThePaths.m_pathNodes[node].GetPosition() + CVector(0.0f, 0.0f, 1.0f));
+	}
+	if(gTrace)
+		fprintf(gTrace, "# islands: frame %d to %.0f,%.0f%s\n", gFrame, place.x, place.y, atOnce ? " at once" : "");
+}
+
 // "route": every 200 frames the player on foot walks to a point 15 to 40 m away on the path the
 // game searches, as after the script command CHAR_FOLLOW_PATH.
 static bool gRoute;
@@ -2987,6 +3017,8 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "ini=empty") == 0) // done at the start
 		return true;
+	if(strcmp(tok, "islands=medium") == 0 || strcmp(tok, "islands=high") == 0) // set at the start
+		return gIslands >= 0;
 	if(strcmp(tok, "hold") == 0){
 		if(FindPlayerPed() == nil)
 			return false;
@@ -3246,6 +3278,14 @@ CHarness::ParseArg(const char *arg)
 		gFreeroam = strstr(gScenario, "freeroam") != nil;
 		if(strstr(gScenario, "ini=empty"))
 			ReadEmptyIni();
+#ifdef NO_ISLAND_LOADING
+		if(strstr(gScenario, "islands=medium"))
+			gIslands = CMenuManager::ISLAND_LOADING_MEDIUM;
+		else if(strstr(gScenario, "islands=high"))
+			gIslands = CMenuManager::ISLAND_LOADING_HIGH;
+		if(gIslands >= 0)
+			ApplySettingsOverrides();
+#endif
 		return true;
 	}
 	if(strncmp(arg, "-harness-scenario-frame=", 24) == 0){
@@ -3294,6 +3334,10 @@ CHarness::ApplySettingsOverrides(void)
 	CMenuManager::m_PrefsSfxVolume = 0;
 	CMenuManager::m_PrefsMusicVolume = 0;
 	CMenuManager::m_ControlMethod = CONTROL_STANDARD;
+#ifdef NO_ISLAND_LOADING
+	if(gIslands >= 0)
+		CMenuManager::m_PrefsIslandLoading = gIslands;
+#endif
 	gbNoMovies = true;
 }
 
@@ -3614,6 +3658,8 @@ CHarness::EndFrame(void)
 			StandBesideWall();
 		if(gHold)
 			HoldWeapon();
+		if(gIslands >= 0 && gFrame > gScenarioFrame && gFrame % 300 == 0)
+			GoToNextIsland();
 		if(gRoute && gFrame % 200 == 0)
 			WalkRoute();
 		if(gFate)

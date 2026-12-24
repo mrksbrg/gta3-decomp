@@ -121,3 +121,8 @@ freeroam,cams,colpolys
 # The same in a car, with the models drawn.
 freeroam,car=taxi,cams
 # leave out: s81_seed2 s81_seed3
+# From island to island with island loading on medium, then on high.
+freeroam,islands=medium
+# leave out: s82_seed2 s82_seed3
+freeroam,islands=high
+# leave out: s83_seed2 s83_seed3
