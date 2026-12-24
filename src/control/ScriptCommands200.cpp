@@ -24,6 +24,13 @@ CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
 }
 
+static void
+DontCleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
+{
+	if (script->m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.RemoveEntityFromList(handle, type);
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -327,8 +334,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 			CWorld::RemoveReferencesToDeletedObject(pObj);
 			delete pObj;
 		}
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_OBJECT);
+		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_OBJECT);
 		return 0;
 	}
 	case COMMAND_ADD_SCORE:
