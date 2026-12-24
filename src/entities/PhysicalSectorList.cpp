@@ -374,6 +374,13 @@ PassThroughPed(CPhysical *A, CPhysical *B, bool &skipCollision, bool &altcollisi
 		altcollision = true;
 }
 
+static void
+PassThroughLight(CPhysical *A, CObject *light, CPhysical *other, bool &skipCollision)
+{
+	PassThrough(A, skipCollision);
+	light->m_pCollidingEntity = other;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -422,11 +429,9 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			if(B->IsBuilding())
 				skipCollision = false;
 			else if(IsFallenStreetLightHit(A, B)){
-				PassThrough(A, skipCollision);
-				Aobj->m_pCollidingEntity = B;
+				PassThroughLight(A, Aobj, B, skipCollision);
 			}else if(IsPassingFallenStreetLight(A, B)){
-				PassThrough(A, skipCollision);
-				Bobj->m_pCollidingEntity = A;
+				PassThroughLight(A, Bobj, A, skipCollision);
 			}else if(A->IsObject() && B->IsVehicle()){
 				SkipVehicleAtObject(A, B, Aobj, skipCollision);
 			}else if(B->IsObject() && A->IsVehicle()){
