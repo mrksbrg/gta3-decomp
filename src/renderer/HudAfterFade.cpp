@@ -153,9 +153,38 @@ StartHelpMessageFade(void)
 }
 
 static void
-StepOddJobResult(void)
+SlideOddJobResultIn(void)
 {
 	float fStep;
+
+	if (OddJob2XOffset <= 2.0f) {
+		OddJob2Timer = 0;
+		OddJob2On = 2;
+	}
+	else {
+		fStep = Min(40.0f, OddJob2XOffset / 6.0f);
+		OddJob2XOffset = OddJob2XOffset - fStep;
+	}
+}
+
+static void
+SlideOddJobResultOut(void)
+{
+	float fStep;
+
+	fStep = Max(30.0f, OddJob2XOffset / 5.0f);
+
+	OddJob2XOffset = OddJob2XOffset - fStep;
+
+	if (OddJob2XOffset < -380.0f) {
+		OddJob2OffTimer = 5000.0f;
+		OddJob2On = 0;
+	}
+}
+
+static void
+StepOddJobResult(void)
+{
 
 	switch (OddJob2On) {
 		case 0:
@@ -163,14 +192,7 @@ StepOddJobResult(void)
 			OddJob2XOffset = 380.0f;
 			break;
 		case 1:
-			if (OddJob2XOffset <= 2.0f) {
-				OddJob2Timer = 0;
-				OddJob2On = 2;
-			}
-			else {
-				fStep = Min(40.0f, OddJob2XOffset / 6.0f);
-				OddJob2XOffset = OddJob2XOffset - fStep;
-			}
+			SlideOddJobResultIn();
 			break;
 		case 2:
 			OddJob2Timer += CTimer::GetTimeStepInMilliseconds();
@@ -179,14 +201,7 @@ StepOddJobResult(void)
 			}
 			break;
 		case 3:
-			fStep = Max(30.0f, OddJob2XOffset / 5.0f);
-
-			OddJob2XOffset = OddJob2XOffset - fStep;
-
-			if (OddJob2XOffset < -380.0f) {
-				OddJob2OffTimer = 5000.0f;
-				OddJob2On = 0;
-			}
+			SlideOddJobResultOut();
 			break;
 		default:
 			break;
@@ -293,6 +308,37 @@ HasBeenReadLongEnough()
 }
 
 static void
+FadeHelpMessageIn(void)
+{
+	CHud::m_HelpMessageFadeTimer += 2 * CTimer::GetTimeStepInMilliseconds();
+	if (CHud::m_HelpMessageFadeTimer > 0) {
+		CHud::m_HelpMessageState = 1;
+		CHud::m_HelpMessageFadeTimer = 0;
+	}
+}
+
+static void
+FadeHelpMessageOut(void)
+{
+	CHud::m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
+	if (CHud::m_HelpMessageFadeTimer < 0) {
+		CHud::m_HelpMessageState = 0;
+		CHud::m_HelpMessageFadeTimer = 0;
+	}
+}
+
+static void
+FadeToNextHelpMessage(void)
+{
+	CHud::m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
+	if (CHud::m_HelpMessageFadeTimer < 0) {
+		CHud::m_HelpMessageState = 2;
+		CHud::m_HelpMessageFadeTimer = 0;
+		CMessages::WideStringCopy(CHud::m_HelpMessageToPrint, CHud::m_LastHelpMessage, HELP_MSG_LENGTH);
+	}
+}
+
+static void
 StepHelpMessageFade(float &fAlpha)
 {
 	switch (CHud::m_HelpMessageState) {
@@ -305,28 +351,15 @@ StepHelpMessageFade(float &fAlpha)
 		}
 		break;
 	case 2:
-		CHud::m_HelpMessageFadeTimer += 2 * CTimer::GetTimeStepInMilliseconds();
-		if (CHud::m_HelpMessageFadeTimer > 0) {
-			CHud::m_HelpMessageState = 1;
-			CHud::m_HelpMessageFadeTimer = 0;
-		}
+		FadeHelpMessageIn();
 		fAlpha = CHud::m_HelpMessageFadeTimer / 1000.0f * 225.0f;
 		break;
 	case 3:
-		CHud::m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
-		if (CHud::m_HelpMessageFadeTimer < 0) {
-			CHud::m_HelpMessageState = 0;
-			CHud::m_HelpMessageFadeTimer = 0;
-		}
+		FadeHelpMessageOut();
 		fAlpha = CHud::m_HelpMessageFadeTimer / 1000.0f * 225.0f;
 		break;
 	case 4:
-		CHud::m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
-		if (CHud::m_HelpMessageFadeTimer < 0) {
-			CHud::m_HelpMessageState = 2;
-			CHud::m_HelpMessageFadeTimer = 0;
-			CMessages::WideStringCopy(CHud::m_HelpMessageToPrint, CHud::m_LastHelpMessage, HELP_MSG_LENGTH);
-		}
+		FadeToNextHelpMessage();
 		fAlpha = CHud::m_HelpMessageFadeTimer / 1000.0f * 225.0f;
 		break;
 	default:

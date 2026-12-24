@@ -1,0 +1,223 @@
+#include "common.h"
+#include <time.h>
+#include "soundlist.h"
+#include "MusicManager.h"
+#include "AudioManager.h"
+#include "ControllerConfig.h"
+#include "Camera.h"
+#include "Font.h"
+#include "Hud.h"
+#include "ModelIndices.h"
+#include "Replay.h"
+#include "Pad.h"
+#include "Text.h"
+#include "Timer.h"
+#include "World.h"
+#include "sampman.h"
+
+#ifdef GTA_PS2
+#include <libcdvd.h>
+#endif
+
+extern int32 gNumRetunePresses;
+extern int32 gRetuneCounter;
+
+static void
+CountStationsForward(const int curRadio, int8 &pRetune, int8 gStreamedSound)
+{
+	int8 gRetuneCounter;
+
+	gRetuneCounter = gNumRetunePresses;
+	pRetune = curRadio;
+
+	if(gStreamedSound == STREAMED_SOUND_WATER_AMBIENT)
+		pRetune = STREAMED_SOUND_CITY_AMBIENT; // which is RADIO_OFF
+
+	while(gRetuneCounter) {
+		if(pRetune == RADIO_OFF) {
+			pRetune = HEAD_RADIO;
+		} else if(pRetune < USERTRACK) {
+			pRetune = pRetune + 1;
+		}
+		if(pRetune == USERTRACK) pRetune = RADIO_OFF;
+
+		--gRetuneCounter;
+	}
+}
+
+static void
+SetStationNameStyle()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_HEADING);
+	CFont::SetCentreOn();
+	// Reminder: Game doesn't have "scaling" at all, it just stretches, and it's team's decision here to not let centered text occupy all the screen.
+	//				Disable ASPECT_RATIO_SCALE and it'll go back to default behaviour; stretching.
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+}
+
+static bool
+CanShowStationName(cMusicManager *manager)
+{
+	return !CTimer::GetIsPaused() && !TheCamera.m_WideScreenOn && manager->PlayerInCar();
+}
+
+static bool
+IsSwitchingToMp3Player(cMusicManager *manager)
+{
+	return manager->m_nNextTrack == STREAMED_SOUND_RADIO_MP3_PLAYER && manager->m_nPlayingTrack != STREAMED_SOUND_RADIO_MP3_PLAYER;
+}
+
+static bool
+HasJustEnteredCar(cMusicManager *manager)
+{
+	return manager->m_bPlayerInCar && !manager->m_bPreviousPlayerInCar;
+}
+
+static void
+SetStationNameColour()
+{
+	if(gNumRetunePresses)
+		CFont::SetColor(CRGBA(102, 133, 143, 255));
+	else
+		CFont::SetColor(CRGBA(147, 196, 211, 255));
+}
+
+static bool
+IsNewStation(cMusicManager *manager, wchar *string, wchar *pCurrentStation)
+{
+	return pCurrentStation != string ||
+			IsSwitchingToMp3Player(manager);
+}
+
+void
+cMusicManager::DisplayRadioStationName()
+{
+	int8 pRetune;
+	int8 gStreamedSound;
+	int8 gRetuneCounter;
+	static wchar *pCurrentStation = nil;
+	static uint8 cDisplay = 0;
+
+	if(CanShowStationName(this) &&
+	   !CReplay::IsPlayingBack()) {
+		if(HasJustEnteredCar(this))
+			pCurrentStation = nil;
+
+#ifdef FIX_BUGS
+		const int curRadio = GetCarTuning();
+#else
+		const int curRadio = m_nNextTrack;
+#endif
+
+#ifdef RADIO_SCROLL_TO_PREV_STATION
+		if(gNumRetunePresses < 0) {
+			gStreamedSound = curRadio;
+
+			gRetuneCounter = gNumRetunePresses;
+			pRetune = gStreamedSound;
+
+			while(gRetuneCounter < 0) {
+				if(pRetune == HEAD_RADIO) {
+					pRetune = RADIO_OFF;
+				} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
+					pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
+				} else
+					pRetune--;
+
+				++gRetuneCounter;
+			}
+		} else
+#endif
+		if(SampleManager.IsMP3RadioChannelAvailable()) {
+			gStreamedSound = curRadio;
+
+			if(gStreamedSound == STREAMED_SOUND_CITY_AMBIENT ||
+			   gStreamedSound == STREAMED_SOUND_WATER_AMBIENT) { // which means OFF
+				gStreamedSound = NUM_RADIOS;
+			} else if(gStreamedSound > STREAMED_SOUND_RADIO_MP3_PLAYER)
+				return;
+
+			pRetune = gNumRetunePresses + gStreamedSound;
+
+#ifdef FIX_BUGS
+			while(pRetune > NUM_RADIOS)
+				pRetune -= (NUM_RADIOS + 1);
+#endif
+			if(pRetune == NUM_RADIOS) {
+				pRetune = RADIO_OFF;
+			}
+#ifndef FIX_BUGS
+			else if(pRetune > NUM_RADIOS) {
+				pRetune = pRetune - (NUM_RADIOS + 1);
+			}
+#endif
+		} else {
+			gStreamedSound = curRadio;
+			pRetune = gNumRetunePresses + gStreamedSound;
+
+			if(pRetune >= USERTRACK) {
+				CountStationsForward(curRadio, pRetune, gStreamedSound);
+			}
+		}
+
+		wchar *string;
+
+		switch(pRetune) {
+		case HEAD_RADIO: string = TheText.Get("FEA_FM0"); break;
+		case DOUBLE_CLEF: string = TheText.Get("FEA_FM1"); break;
+		case JAH_RADIO: string = TheText.Get("FEA_FM2"); break;
+		case RISE_FM: string = TheText.Get("FEA_FM3"); break;
+		case LIPS_106: string = TheText.Get("FEA_FM4"); break;
+		case GAME_FM: string = TheText.Get("FEA_FM5"); break;
+		case MSX_FM: string = TheText.Get("FEA_FM6"); break;
+		case FLASHBACK: string = TheText.Get("FEA_FM7"); break;
+		case CHATTERBOX: string = TheText.Get("FEA_FM8"); break;
+		case USERTRACK:
+			if (!SampleManager.IsMP3RadioChannelAvailable())
+				return;
+			string = TheText.Get("FEA_FM9"); break;
+#ifdef RADIO_OFF_TEXT
+		case RADIO_OFF: {
+			extern wchar WideErrorString[];
+
+			string = TheText.Get("FEA_FMN");
+			if(string == WideErrorString) {
+				pCurrentStation = nil;
+				return;
+			}
+			break;
+		}
+#endif
+		default: return;
+		};
+
+		if(IsNewStation(this, string, pCurrentStation)) {
+			pCurrentStation = string;
+			cDisplay = 60;
+		} else {
+			if(cDisplay == 0) return;
+#ifdef FIX_BUGS
+			cDisplay -= CTimer::GetLogicalFramesPassed();
+#else
+			cDisplay--;
+#endif
+		}
+
+		SetStationNameStyle();
+#ifdef FIX_BUGS
+		CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y(2.0f), pCurrentStation);
+#else
+		CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, SCREEN_SCALE_Y(22.0f) + 2.0f, pCurrentStation);
+#endif
+
+		SetStationNameColour();
+
+		CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
+		CFont::DrawFonts();
+	}
+}

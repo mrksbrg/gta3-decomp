@@ -192,10 +192,22 @@ StopPlayingTrack(cMusicManager *manager)
 	}
 }
 
+static void
+KeepAmbiencePlaying(cMusicManager *manager)
+{
+	uint8 volume;
+
+	manager->ComputeAmbienceVol(FALSE, volume);
+	SampleManager.SetStreamedVolumeAndPan(volume, 63, TRUE);
+	if (manager->m_bVerifyAmbienceTrackStartedToPlay) {
+		if (SampleManager.IsStreamPlaying())
+			manager->m_bVerifyAmbienceTrackStartedToPlay = FALSE;
+	} else manager->ServiceTrack();
+}
+
 void
 cMusicManager::ServiceAmbience()
 {
-	uint8 volume;
 
 	if (m_bAnnouncementInProgress) {
 		m_nAnnouncement = NO_TRACK;
@@ -220,12 +232,7 @@ cMusicManager::ServiceAmbience()
 	m_nNextTrack = TheCamera.DistanceToWater <= 45.0f ? STREAMED_SOUND_WATER_AMBIENT : STREAMED_SOUND_CITY_AMBIENT;
 
 	if (m_nNextTrack == m_nPlayingTrack) {
-		ComputeAmbienceVol(FALSE, volume);
-		SampleManager.SetStreamedVolumeAndPan(volume, 63, TRUE);
-		if (m_bVerifyAmbienceTrackStartedToPlay) {
-			if (SampleManager.IsStreamPlaying())
-				m_bVerifyAmbienceTrackStartedToPlay = FALSE;
-		} else ServiceTrack();
+		KeepAmbiencePlaying(this);
 	} else {
 		StopPlayingTrack(this);
 		StartAmbience(this);

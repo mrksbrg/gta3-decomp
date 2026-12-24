@@ -264,6 +264,15 @@ KeepHardestHit(float impulseA, float impulseB, float &maxImpulseA, float &maxImp
 	if(impulseB > maxImpulseB) maxImpulseB = impulseB;
 }
 
+static void
+ReportCollisionSound(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
+{
+	float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+	float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+
+	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -443,10 +452,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
-
-						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 					}
 				}else if(A->bHasContacted){
 					CVector savedMoveFriction = A->m_vecMoveFriction;
@@ -465,10 +471,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
-
-						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
 						RubTogether(A, B, aColPoints[i], numCollisions);
 					}
@@ -491,10 +494,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
-
-						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
 						RubTogether(A, B, aColPoints[i], numCollisions);
 					}
@@ -513,10 +513,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
-
-						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
+						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
 						RubTogether(A, B, aColPoints[i], numCollisions);
 					}

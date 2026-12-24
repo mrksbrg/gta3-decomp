@@ -83,6 +83,15 @@ ApplyRotationAndTranslation(AnimBlendFrameData *frame, CVector &pos, CQuaternion
 	}
 }
 
+static void
+ExtractVelocityNonSkinned(AnimBlendFrameData *frame, void *arg)
+{
+	if(frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION_3D)
+		FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(frame, arg);
+	else
+		FrameUpdateCallBackWithVelocityExtractionNonSkinned(frame, arg);
+}
+
 void
 FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 {
@@ -95,10 +104,7 @@ FrameUpdateCallBackNonSkinned(AnimBlendFrameData *frame, void *arg)
 
 	if(frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION &&
 	   gpAnimBlendClump->velocity2d){
-		if(frame->flag & AnimBlendFrameData::VELOCITY_EXTRACTION_3D)
-			FrameUpdateCallBackWith3dVelocityExtractionNonSkinned(frame, arg);
-		else
-			FrameUpdateCallBackWithVelocityExtractionNonSkinned(frame, arg);
+		ExtractVelocityNonSkinned(frame, arg);
 		return;
 	}
 

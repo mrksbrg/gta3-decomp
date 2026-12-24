@@ -61,6 +61,15 @@ const CVector vecHeliResistance(0.81f, 0.85f, 0.99f);
 const CVector vecRCHeliResistance(0.92f, 0.92f, 0.998f);
 const float fSpinSpeedRes = 20.0f;
 
+static void
+ChooseHeliMoveResistance(CVehicle *vehicle, CVector &vecMoveResistance)
+{
+	if (vehicle->GetModelIndex() == MI_MIAMI_SPARROW)
+		vecMoveResistance = vecHeliMoveRes;
+	else
+		vecMoveResistance = vecRCHeliMoveRes;
+}
+
 void
 CVehicle::FlyingControl(eFlightModel flightModel)
 {
@@ -215,10 +224,7 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 	case FLIGHT_MODEL_HELI:
 	{
 		CVector vecMoveResistance;
-		if (GetModelIndex() == MI_MIAMI_SPARROW)
-			vecMoveResistance = vecHeliMoveRes;
-		else
-			vecMoveResistance = vecRCHeliMoveRes;
+		ChooseHeliMoveResistance(this, vecMoveResistance);
 		float rmX = Pow(vecMoveResistance.x, CTimer::GetTimeStep());
 		float rmY = Pow(vecMoveResistance.y, CTimer::GetTimeStep());
 		float rmZ = Pow(vecMoveResistance.z, CTimer::GetTimeStep());

@@ -68,12 +68,17 @@ IsBetween(float time, float start, float end)
 	return time > start && time < end;
 }
 
+inline void OpenDoorFurther(CAutomobile *car, uint32 component, eDoors door, float ratio)
+{
+	if(car->Doors[door].GetAngleOpenRatio() < ratio)
+		car->OpenDoor(component, door, ratio);
+}
+
 inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
 	if(IsBetween(time, start, end)){
 		float ratio = (time - start)/(end - start);
-		if(car->Doors[door].GetAngleOpenRatio() < ratio)
-			car->OpenDoor(component, door, ratio);
+		OpenDoorFurther(car, component, door, ratio);
 	}else if(time > end){
 		car->OpenDoor(component, door, 1.0f);
 	}
@@ -95,8 +100,7 @@ inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eD
 	if(IsBetween(time, start, mid)){
 		// open
 		float ratio = (time - start)/(mid - start);
-		if(car->Doors[door].GetAngleOpenRatio() < ratio)
-			car->OpenDoor(component, door, ratio);
+		OpenDoorFurther(car, component, door, ratio);
 	}else if(IsBetween(time, mid, end)){
 		// close
 		float ratio = 1.0f - (time - mid)/(end - mid);

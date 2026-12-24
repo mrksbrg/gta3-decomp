@@ -299,20 +299,23 @@ FastWideStringComparison(wchar *str1, wchar *str2)
 }
 
 static void
+MoveBriefMessagesUp(uint16 &i)
+{
+	for (; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i+1].m_pText != nil; i++) {
+		CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
+	}
+	CMessages::BriefMessages[i].m_pText = nil;
+}
+
+static void
 RemoveBriefMessage(uint16 i)
 {
 	if (i != 0) {
 		CMessages::BriefMessages[i].m_pText = nil;
-		for (; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i+1].m_pText != nil; i++) {
-			CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
-		}
-		CMessages::BriefMessages[i].m_pText = nil;
+		MoveBriefMessagesUp(i);
 	} else {
 		CMessages::BriefMessages[0].m_pText = nil;
-		for (; i < NUMBRIEFMESSAGES-1 && CMessages::BriefMessages[i+1].m_pText != nil; i++) {
-			CMessages::BriefMessages[i] = CMessages::BriefMessages[i + 1];
-		}
-		CMessages::BriefMessages[i].m_pText = nil;
+		MoveBriefMessagesUp(i);
 		CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
 		if (CMessages::BriefMessages[0].m_pText != nil)
 			CMessages::AddToPreviousBriefArray(

@@ -70,6 +70,21 @@ IsStuckInTheAir(CPlayerPed *player)
 	return player->bUsesCollision && !player->bHitSteepSlope && (!player->bHitSomethingLastFrame || player->m_vecDamageNormal.z > 0.6f) && player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
 }
 
+static void
+MoveInTheAir(CPlayerPed *player)
+{
+	if (player->bIsInTheAir) {
+		if (IsStuckInTheAir(player)) {
+
+			float angleSin = Sin(player->m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(player->m_fRotationCur))) o_O
+			float angleCos = Cos(player->m_fRotationCur);
+			player->ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
+		}
+	} else if (player->bIsLanding) {
+		player->m_fMoveSpeed = 0.0f;
+	}
+}
+
 void
 CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 {
@@ -85,16 +100,7 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 	}
 
 	if (m_nPedState == PED_JUMP) {
-		if (bIsInTheAir) {
-			if (IsStuckInTheAir(this)) {
-
-				float angleSin = Sin(m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
-				float angleCos = Cos(m_fRotationCur);
-				ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
-			}
-		} else if (bIsLanding) {
-			m_fMoveSpeed = 0.0f;
-		}
+		MoveInTheAir(this);
 	}
 	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint()) {
 		m_nMoveState = PEDMOVE_SPRINT;

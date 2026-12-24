@@ -158,6 +158,16 @@ InflictMeleeDamage(CWeapon *weapon, CWeaponInfo *info, CPed *shooterPed, CPed *v
 	}
 }
 
+static void
+DefendFromMelee(CPed *victimPed, int32 localDir, bool isBat)
+{
+	uint8 hitLevel = HITLEVEL_HIGH;
+	if ( isBat && victimPed->OnGround() )
+		hitLevel = HITLEVEL_GROUND;
+
+	victimPed->StartFightDefend(localDir, hitLevel, 10);
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -225,11 +235,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 							if ( !victimPed->DyingOrDead() )
 								victimPed->ReactToAttack(shooterPed);
 
-							uint8 hitLevel = HITLEVEL_HIGH;
-							if ( isBat && victimPed->OnGround() )
-								hitLevel = HITLEVEL_GROUND;
-
-							victimPed->StartFightDefend(localDir, hitLevel, 10);
+							DefendFromMelee(victimPed, localDir, isBat);
 
 							if ( !victimPed->DyingOrDead() )
 							{

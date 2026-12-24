@@ -467,6 +467,27 @@ EndObjectiveIfOver(CPed *ped)
 	}
 }
 
+static void
+StayCloseToPed(CPed *ped, float distWithTargetSc, float safeDistance)
+{
+	if (distWithTargetSc <= safeDistance) {
+		ped->bScriptObjectiveCompleted = true;
+		if (ped->m_nPedState != PED_ATTACK) {
+			ped->SetIdle();
+			ped->m_pLookTarget = ped->m_pedInObjective;
+			ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+			ped->TurnBody();
+		}
+		if (distWithTargetSc > 2.0f)
+			ped->SetMoveState(ped->m_pedInObjective->m_nMoveState);
+		else
+			ped->SetMoveState(PEDMOVE_STILL);
+	} else {
+		ped->SetSeek(ped->m_pedInObjective, safeDistance);
+		RunAfterLeader(ped, distWithTargetSc);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -959,22 +980,7 @@ CPed::ProcessObjective(void)
 
 					float distWithTargetSc = distWithTarget.Magnitude();
 					if (m_nPedStateTimer < CTimer::GetTimeInMilliseconds()) {
-						if (distWithTargetSc <= safeDistance) {
-							bScriptObjectiveCompleted = true;
-							if (m_nPedState != PED_ATTACK) {
-								SetIdle();
-								m_pLookTarget = m_pedInObjective;
-								m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-								TurnBody();
-							}
-							if (distWithTargetSc > 2.0f)
-								SetMoveState(m_pedInObjective->m_nMoveState);
-							else
-								SetMoveState(PEDMOVE_STILL);
-						} else {
-							SetSeek(m_pedInObjective, safeDistance);
-							RunAfterLeader(this, distWithTargetSc);
-						}
+						StayCloseToPed(this, distWithTargetSc, safeDistance);
 					}
 				} else {
 					SetObjective(OBJECTIVE_NONE);

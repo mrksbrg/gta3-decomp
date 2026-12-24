@@ -17,90 +17,6 @@ CPathFind::CalcNodeCoors(int16 x, int16 y, int16 z, int id, CVector *out)
 	*out = m_mapObjects[id]->GetMatrix() * pos;
 }
 
-/* String together connected nodes in a list by a flood fill algorithm */
-static void
-AddNodeToGroup(CPathFind *paths, int l, uint16 n, CPathNode *&node)
-{
-	if(paths->m_pathNodes[l].group == 0){
-		paths->m_pathNodes[l].group = n;
-		if(paths->m_pathNodes[l].group == 0)
-			paths->m_pathNodes[l].group = INT8_MIN;
-		paths->m_pathNodes[l].SetNext(node);
-		node = &paths->m_pathNodes[l];
-	}
-}
-
-static int
-FindUnvisitedNode(CPathFind *paths, int start, int end)
-{
-	int i;
-
-	for(i = start; paths->m_pathNodes[i].group && i < end; i++);
-	return i;
-}
-
-void
-CPathFind::CountFloodFillGroups(uint8 type)
-{
-	int start, end;
-	int i, l;
-	uint16 n;
-	CPathNode *node, *prev;
-
-	switch(type){
-	case PATH_CAR:
-		start = 0;
-		end = m_numCarPathNodes;
-		break;
-	case PATH_PED:
-		start = m_numCarPathNodes;
-		end = start + m_numPedPathNodes;
-		break;
-	}
-
-	for(i = start; i < end; i++)
-		m_pathNodes[i].group = 0;
-
-	n = 0;
-	for(;;){
-		n++;
-		if(n > 1500){
-			i = FindUnvisitedNode(this, start, end);
-			printf("NumNodes:%d Accounted for:%d\n", end - start, i - start);
-		}
-
-		// Look for unvisited node
-		i = FindUnvisitedNode(this, start, end);
-		if(i == end)
-			break;
-
-		node = &m_pathNodes[i];
-		node->SetNext(nil);
-		node->group = n;
-
-		if(node->numLinks == 0){
-			if(type == PATH_CAR)
-				printf("Single car node: %f %f %f (%d)\n",
-					node->GetX(), node->GetY(), node->GetZ(), m_mapObjects[node->objectIndex]->GetModelIndex());
-			else
-				printf("Single ped node: %f %f %f\n",
-					node->GetX(), node->GetY(), node->GetZ());
-		}
-
-		while(node){
-			prev = node;
-			node = node->GetNext();
-			for(i = 0; i < prev->numLinks; i++){
-				l = ConnectedNode(prev->firstLink + i);
-				AddNodeToGroup(this, l, n, node);
-			}
-		}
-	}
-
-	m_numGroups[type] = n-1;
-	printf("GraphType:%d. FloodFill groups:%d\n", type, n);
-}
-
 int32 TempListLength;
 
 static void
@@ -117,12 +33,41 @@ CopyNumberOfLanes(CPathFind *paths, int from, int to, int node)
 	paths->m_carPathLinks[to].pathNodeIndex = node;
 }
 
+static void
+SetDefaultLanes(CPathFind *paths)
+{
+	int i, j, k;
+
+	for(i = 0; i < paths->m_numPathNodes; i++)
+		for(j = 0; j < paths->m_pathNodes[i].numLinks; j++){
+			k = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink + j];
+			if(paths->m_carPathLinks[k].numLeftLanes < 0)
+				paths->m_carPathLinks[k].numLeftLanes = 1;
+			if(paths->m_carPathLinks[k].numRightLanes < 0)
+				paths->m_carPathLinks[k].numRightLanes = 1;
+		}
+}
+
+static void
+RemovePedNodeFromMapObject(CPathFind *path, int i, int j, int k)
+{
+	int l;
+
+	if(path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k] == i){
+		// remove this one
+		for(l = k; l < 12-1; l++)
+			path->m_mapObjects[j]->m_nodeIndices[PATH_PED][l] = path->m_mapObjects[j]->m_nodeIndices[PATH_PED][l+1];
+		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][11] = -1;
+	}else if(path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k] > i)
+		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k]--;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
 {
 	static CVector CoorsXFormed;
-	int i, j, k, l;
+	int i, j, k;
 	int l1, l2;
 	int start;
 	float posx, posy;
@@ -419,14 +364,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		}
 
 		// Fall back to default values for number of lanes
-		for(i = 0; i < m_numPathNodes; i++)
-			for(j = 0; j < m_pathNodes[i].numLinks; j++){
-				k = m_carPathConnections[m_pathNodes[i].firstLink + j];
-				if(m_carPathLinks[k].numLeftLanes < 0)
-					m_carPathLinks[k].numLeftLanes = 1;
-				if(m_carPathLinks[k].numRightLanes < 0)
-					m_carPathLinks[k].numRightLanes = 1;
-			}
+		SetDefaultLanes(this);
 	}
 
 	// Set flags for car nodes
@@ -471,13 +409,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 			// Also in treadables
 			for(j = 0; j < m_numMapObjects; j++)
 				for(k = 0; k < 12; k++){
-					if(m_mapObjects[j]->m_nodeIndices[PATH_PED][k] == i){
-						// remove this one
-						for(l = k; l < 12-1; l++)
-							m_mapObjects[j]->m_nodeIndices[PATH_PED][l] = m_mapObjects[j]->m_nodeIndices[PATH_PED][l+1];
-						m_mapObjects[j]->m_nodeIndices[PATH_PED][11] = -1;
-					}else if(m_mapObjects[j]->m_nodeIndices[PATH_PED][k] > i)
-						m_mapObjects[j]->m_nodeIndices[PATH_PED][k]--;
+					RemovePedNodeFromMapObject(this, i, j, k);
 				}
 
 			i--;
