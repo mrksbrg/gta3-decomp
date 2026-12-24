@@ -242,6 +242,15 @@ LoadVariableSpace(uint8 *&buf, uint32 varSpace)
 		ReadSaveBuf(&CTheScripts::ScriptSpace[i], buf);
 }
 
+static void
+LoadRunningScripts(uint8 *&buf)
+{
+	uint32 runningScripts;
+	ReadSaveBuf(&runningScripts, buf);
+	for (uint32 i = 0; i < runningScripts; i++)
+		CTheScripts::StartNewScript(0)->Load(buf);
+}
+
 void CTheScripts::LoadAllScripts(uint8* buf, uint32 size)
 {
 	Init();
@@ -320,10 +329,7 @@ INITSAVEBUF
 	ReadSaveBuf(&tmp16, buf);
 	script_assert(tmp16 == NumberOfMissionScripts);
 	SkipSaveBuf(buf, 2);
-	uint32 runningScripts;
-	ReadSaveBuf(&runningScripts, buf);
-	for (uint32 i = 0; i < runningScripts; i++)
-		StartNewScript(0)->Load(buf);
+	LoadRunningScripts(buf);
 VALIDATESAVEBUF(size)
 }
 
