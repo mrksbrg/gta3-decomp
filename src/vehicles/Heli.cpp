@@ -339,6 +339,20 @@ MoveSearchLight(CHeli *heli)
 	heli->m_fSearchLightY = heli->m_aSearchLightHistoryY[heli->m_nHeliId + 2] * f2 + heli->m_aSearchLightHistoryY[heli->m_nHeliId + 2 - 1] * f1;
 }
 
+static void
+MoveTowardsSpeed(CHeli *heli, const CVector2D &targetSpeed)
+{
+	CVector2D speedDir = targetSpeed - heli->m_vecMoveSpeed;
+	float speedDiff = speedDir.Magnitude();
+	if(speedDiff != 0.0f)
+		speedDir /= speedDiff;
+	else
+		speedDir.x = 1.0f;
+	ApproachSpeed(heli, targetSpeed, speedDir, speedDiff);
+	heli->GetMatrix().GetPosition().x += heli->m_vecMoveSpeed.x*CTimer::GetTimeStep();
+	heli->GetMatrix().GetPosition().y += heli->m_vecMoveSpeed.y*CTimer::GetTimeStep();
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -546,15 +560,7 @@ CHeli::ProcessControl(void)
 			m_vecMoveSpeed.y *= f;
 		}
 
-	CVector2D speedDir = targetSpeed - m_vecMoveSpeed;
-	float speedDiff = speedDir.Magnitude();
-	if(speedDiff != 0.0f)
-		speedDir /= speedDiff;
-	else
-		speedDir.x = 1.0f;
-	ApproachSpeed(this, targetSpeed, speedDir, speedDiff);
-	GetMatrix().GetPosition().x += m_vecMoveSpeed.x*CTimer::GetTimeStep();
-	GetMatrix().GetPosition().y += m_vecMoveSpeed.y*CTimer::GetTimeStep();
+	MoveTowardsSpeed(this, targetSpeed);
 
 	// Find z target
 	UpdateHeight(this);
