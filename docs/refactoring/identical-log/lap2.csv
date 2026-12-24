@@ -1926,3 +1926,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectorList.cpp: CPhysical::ProcessCollisionSectorList differs
 2026-12-24,,E,CPed::StartFightDefend,src/peds/PedFightHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CTrain::ReadAndInterpretTrackFile,src/vehicles/TrainTrackFile.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/TrainTrackFile.cpp: CTrain::ReadAndInterpretTrackFile differs
+2026-12-24,,E,CPhysical::RemoveAndAdd,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,"src/entities/PhysicalSectors.cpp CPhysical::RemoveAndAdd: `list` may be unset where InsertIntoList() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-24,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerMove.cpp: CPlayerPed::SetRealMoveAnim differs
