@@ -360,6 +360,12 @@ KnockDownWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLo
 	collideWith->SetFall(3000, animToPlay, 0);
 }
 
+static bool
+IsStandingStill(CPed *ped)
+{
+	return ped->m_nMoveState == PEDMOVE_NONE || ped->m_nMoveState == PEDMOVE_STILL;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -457,7 +463,7 @@ CPed::CollideWithPed(CPed *collideWith)
 		if (!IsPedInControl())
 			return;
 
-		if (collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL)
+		if (IsStandingStill(collideWith))
 			return;
 
 		ReactWhileStanding(this, collideWith, weAreMissionChar, heLooksToUs);
