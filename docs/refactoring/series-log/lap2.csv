@@ -166,4 +166,4 @@ lap2-164,src/entities/PhysicalImpact.cpp,smell ApplyCollision has many branches,
 lap2-165,src/peds/PedFightStrike.cpp,smell FightStrike does everything in one function,2026-12-24 13:53,9cbfafe87f,7.47,2,2026-12-24 13:54,e64eaf4dad,7.47,undone
 lap2-166,src/entities/PhysicalSectors.cpp,smell RemoveAndAdd has many branches,2026-12-24 13:55,fdff31bfef,8.45,0,2026-12-24 13:56,c145f4a6d4,8.45,undone
 lap2-167,src/control/PathWander.cpp,smell The search for an object and the next node are long,2026-12-24 14:02,10857e3ff7,7.9,4,2026-12-24 14:03,69d4b3176d,8.41,kept
-lap2-168,src/weapons/ExplosionAdd.cpp,smell AddExplosion is long and has many branches,2026-12-24 14:10,9e6d98cad8,8.36,,,,,open
+lap2-168,src/weapons/ExplosionAdd.cpp,smell AddExplosion is long and has many branches,2026-12-24 14:10,9e6d98cad8,8.36,4,2026-12-24 14:11,5075d2d1de,8.97,kept
