@@ -123,6 +123,13 @@ SetStationNameColour()
 		CFont::SetColor(CRGBA(147, 196, 211, 255));
 }
 
+static bool
+IsNewStation(cMusicManager *manager, wchar *string, wchar *pCurrentStation)
+{
+	return pCurrentStation != string ||
+			IsSwitchingToMp3Player(manager);
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -225,8 +232,7 @@ cMusicManager::DisplayRadioStationName()
 		default: return;
 		};
 
-		if(pCurrentStation != string ||
-			IsSwitchingToMp3Player(this)) {
+		if(IsNewStation(this, string, pCurrentStation)) {
 			pCurrentStation = string;
 			cDisplay = 60;
 		} else {
