@@ -566,6 +566,15 @@ StartNewVehicleName()
 }
 
 static void
+FadeInWastedBusted()
+{
+	BigMessageAlpha[2] += (CTimer::GetTimeStepInMilliseconds() * 0.4f);
+
+	if (BigMessageAlpha[2] > 255.0f)
+		BigMessageAlpha[2] = 255.0f;
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -1198,10 +1207,7 @@ void CHud::Draw()
 		// WastedBustedText
 		if (m_BigMessage[2][0]) {
 			if (BigMessageInUse[2] != 0.0f) {
-				BigMessageAlpha[2] += (CTimer::GetTimeStepInMilliseconds() * 0.4f);
-
-				if (BigMessageAlpha[2] > 255.0f)
-					BigMessageAlpha[2] = 255.0f;
+				FadeInWastedBusted();
 
 				CFont::SetBackgroundOff();
 
