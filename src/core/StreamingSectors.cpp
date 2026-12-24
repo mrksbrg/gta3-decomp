@@ -102,6 +102,12 @@ IsNotTemporaryObject(CEntity *e)
 	return !e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT;
 }
 
+static bool
+IsShownAtThisTime(CTimeModelInfo *mi)
+{
+	return mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff());
+}
+
 void
 CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax)
 {
@@ -120,7 +126,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 		if(!e->bStreamingDontDelete && !e->bIsSubway &&
 		   (IsNotTemporaryObject(e))){
 			CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
-			if (mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff())) {
+			if (IsShownAtThisTime(mi)) {
 				lodDistSq = sq(mi->GetLargestLodDistance());
 				lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
 				pos = CVector2D(e->GetPosition());
