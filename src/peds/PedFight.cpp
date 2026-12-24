@@ -278,6 +278,24 @@ IsMoveUnderWay(CPed *ped, float animTime, FightMove &curMove)
 	return curMove.startFireTime > 0.0f && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime;
 }
 
+static void
+ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	if (ped->IsPlayer() && !nPlayerInComboMove) {
+		if (curMove.comboFollowOnTime > 0.0f && ped->m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime) {
+
+			// Notice that it increases fight move index, because we're in combo!
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[++ped->m_curFightMove].animId, 8.0f);
+			animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+			animAssoc->SetCurrentTime(0.1f * animAssoc->hierarchy->totalLength);
+			ped->m_fightButtonPressure = 0;
+			nPlayerInComboMove = 1;
+		}
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -364,17 +382,7 @@ CPed::Fight(void)
 				SetSpeedAfterStrike(this, currentAssoc);
 			}
 
-			if (IsPlayer() && !nPlayerInComboMove) {
-				if (curMove.comboFollowOnTime > 0.0f && m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime) {
-
-					// Notice that it increases fight move index, because we're in combo!
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[++m_curFightMove].animId, 8.0f);
-					animAssoc->SetFinishCallback(FinishFightMoveCB, this);
-					animAssoc->SetCurrentTime(0.1f * animAssoc->hierarchy->totalLength);
-					m_fightButtonPressure = 0;
-					nPlayerInComboMove = 1;
-				}
-			}
+			ContinueCombo(this, animTime, curMove);
 		} else {
 			if (IsMoveUnderWay(this, animTime, curMove)) {
 				SetSpeedOfMoveWithoutHit(this, currentAssoc);
