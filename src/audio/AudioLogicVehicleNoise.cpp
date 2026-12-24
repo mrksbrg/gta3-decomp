@@ -761,6 +761,12 @@ cAudioManager::ProcessTrainNoise(cVehicleParams& params)
 	return TRUE;
 }
 
+static bool
+IsMovingInWater(cVehicleParams& params, float velocityChange)
+{
+	return velocityChange > 0.0005f && ((CBoat*)params.m_pVehicle)->bBoatInWater;
+}
+
 bool8
 cAudioManager::ProcessBoatMovingOverWater(cVehicleParams& params)
 {
@@ -770,7 +776,7 @@ cAudioManager::ProcessBoatMovingOverWater(cVehicleParams& params)
 
 	if (params.m_fDistance < SQR(BOAT_MOVING_OVER_WATER_MAX_DIST)) {
 		velocityChange = Abs(params.m_fVelocityChange);
-		if (velocityChange > 0.0005f && ((CBoat*)params.m_pVehicle)->bBoatInWater) {
+		if (IsMovingInWater(params, velocityChange)) {
 			velocityChange = Min(0.75f, velocityChange);
 			multiplier = (velocityChange - 0.0005f) / (1499.0f / 2000.0f);
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
