@@ -309,6 +309,12 @@ IsPartOfValue(int c)
 	return c != '\0' && c != '\t' && c != '\n';
 }
 
+static bool
+IsInLine(int c)
+{
+	return c != '\0' && c != '\n';
+}
+
 char*
 ReadTweakValueTable(char *fp, InterpolatedValue &interp)
 {
@@ -321,7 +327,7 @@ ReadTweakValueTable(char *fp, InterpolatedValue &interp)
 	while(c != '\0' && line < 24){
 		field = 0;
 		if(c != '\0' && c != '#'){
-			while(c != '\0' && c != '\n' && field < NUMWEATHERS){
+			while(IsInLine(c) && field < NUMWEATHERS){
 				p = buf;
 				while(c != '\0' && c == '\t')
 					c = *fp++;
