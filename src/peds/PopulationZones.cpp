@@ -249,11 +249,27 @@ MoveCarsOutOfAbandonedZones()
 	}
 }
 
-void
-CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
+static void
+MovePedOutOfAbandonedZone(CPed *ped)
 {
 	eLevelName level;
 	int zone;
+
+	if (IsPedOutsideZones(ped)) {
+
+		CVector pedPos(ped->GetPosition());
+		CPopulation::FindCollisionZoneForCoors(&pedPos, &zone, &level);
+
+		// Level 0 is transition zones, and we don't wanna touch peds on transition zones.
+		if (IsInAbandonedZone(level, pedPos)) {
+			MoveOrRemovePed(ped);
+		}
+	}
+}
+
+void
+CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
+{
 	int frame = CTimer::GetFrameCounter() & 7;
 	if (frame == 1) {
 		MoveCarsOutOfAbandonedZones();
@@ -262,16 +278,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 
 			CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
-			if (IsPedOutsideZones(ped)) {
-
-				CVector pedPos(ped->GetPosition());
-				CPopulation::FindCollisionZoneForCoors(&pedPos, &zone, &level);
-
-				// Level 0 is transition zones, and we don't wanna touch peds on transition zones.
-				if (IsInAbandonedZone(level, pedPos)) {
-					MoveOrRemovePed(ped);
-				}
-			}
+			MovePedOutOfAbandonedZone(ped);
 		}
 	}
 }

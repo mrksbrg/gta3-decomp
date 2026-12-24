@@ -147,6 +147,68 @@ SwitchToLODModel(CPlane *plane, CVehicleModelInfo *mi)
 }
 
 // There's a LOT of copy and paste in here. Maybe this could be refactored somehow
+struct CFlightPath
+{
+	CPlaneNode *pathNodes;
+	int numPathNodes;
+	float totalLengthOfFlightPath;
+};
+
+// returns where the part of the path that begins at curPathNode ends
+static float
+FindNextPathNode(const CFlightPath &path, int curPathNode, int &nextTrackNode)
+{
+	float pos2;
+	nextTrackNode = curPathNode + 1;
+	if(nextTrackNode < path.numPathNodes)
+		pos2 = path.pathNodes[nextTrackNode].t;
+	else{
+		nextTrackNode = 0;
+		pos2 = path.totalLengthOfFlightPath;
+	}
+	return pos2;
+}
+
+static CVector
+InterpolateNodes(const CPlaneNode &node, const CPlaneNode &nextNode, float pathPosition, float dist)
+{
+	float f = (pathPosition - node.t)/dist;
+	return (1.0f - f)*node.p + f*nextNode.p;
+}
+
+static void
+SetPlaneAxes(CMatrix &matrix, CVector right, const CVector &fwd)
+{
+	right.Normalise();
+	CVector up = CrossProduct(right, fwd);
+	matrix.GetRight() = right;
+	matrix.GetUp() = up;
+	matrix.GetForward() = fwd;
+}
+
+static void
+SwitchToHighDetailModel(CPlane *plane)
+{
+	if(plane->m_rwObject && RwObjectGetType(plane->m_rwObject) == rpATOMIC){
+		// Get rid of LOD model
+		plane->GetMatrix().Detach();
+		if(plane->m_rwObject){	// useless check
+			if(RwObjectGetType(plane->m_rwObject) == rpATOMIC){	// useless check
+				RwFrame *f = RpAtomicGetFrame((RpAtomic*)plane->m_rwObject);
+				RpAtomicDestroy((RpAtomic*)plane->m_rwObject);
+				RwFrameDestroy(f);
+			}
+			plane->m_rwObject = nil;
+		}
+	}
+	// Set high detail model
+	if(plane->m_rwObject == nil){
+		int id = plane->GetModelIndex();
+		plane->m_modelIndex = -1;
+		plane->SetModelIndex(id);
+	}
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -270,6 +332,7 @@ CPlane::ProcessControl(void)
 	// Update plane position and speed
 	if(GetModelIndex() == MI_AIRTRAIN || !m_isFarAway || ((CTimer::GetFrameCounter() + m_randomSeed) & 7) == 0){
 		if(GetModelIndex() == MI_AIRTRAIN){
+			CFlightPath path = { pPathNodes, NumPathNodes, TotalLengthOfFlightPath };
 			float pathPositionRear = PlanePathPosition[m_nPlaneId] - 30.0f;
 			if(pathPositionRear < 0.0f)
 				pathPositionRear += TotalLengthOfFlightPath;
@@ -297,24 +360,13 @@ CPlane::ProcessControl(void)
 
 			// Advance current node to appropriate position
 			float pos1, pos2;
-			int nextTrackNode = m_nCurPathNode + 1;
+			int nextTrackNode;
 			pos1 = pPathNodes[m_nCurPathNode].t;
-			if(nextTrackNode < NumPathNodes)
-				pos2 = pPathNodes[nextTrackNode].t;
-			else{
-				nextTrackNode = 0;
-				pos2 = TotalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
 			while(pathPositionRear < pos1 || pathPositionRear > pos2){
 				m_nCurPathNode = (m_nCurPathNode+1) % NumPathNodes;
-				nextTrackNode = m_nCurPathNode + 1;
 				pos1 = pPathNodes[m_nCurPathNode].t;
-				if(nextTrackNode < NumPathNodes)
-					pos2 = pPathNodes[nextTrackNode].t;
-				else{
-					nextTrackNode = 0;
-					pos2 = TotalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
 			}
 			bool bothOnGround = pPathNodes[m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
 			if(PlanePathPosition[m_nPlaneId] >= LandingPoint && OldPlanePathPosition[m_nPlaneId] < LandingPoint)
@@ -322,68 +374,43 @@ CPlane::ProcessControl(void)
 			float dist = pPathNodes[nextTrackNode].t - pPathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			float f = (pathPositionRear - pPathNodes[m_nCurPathNode].t)/dist;
-			CVector posRear = (1.0f - f)*pPathNodes[m_nCurPathNode].p + f*pPathNodes[nextTrackNode].p;
+			CVector posRear = InterpolateNodes(pPathNodes[m_nCurPathNode], pPathNodes[nextTrackNode], pathPositionRear, dist);
 
 			// Same for the front
 			float pathPositionFront = pathPositionRear + 60.0f;
 			if(pathPositionFront > TotalLengthOfFlightPath)
 				pathPositionFront -= TotalLengthOfFlightPath;
 			int curPathNodeFront = m_nCurPathNode;
-			int nextPathNodeFront = curPathNodeFront + 1;
+			int nextPathNodeFront;
 			pos1 = pPathNodes[curPathNodeFront].t;
-			if(nextPathNodeFront < NumPathNodes)
-				pos2 = pPathNodes[nextPathNodeFront].t;
-			else{
-				nextPathNodeFront = 0;
-				pos2 = TotalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
 			while(pathPositionFront < pos1 || pathPositionFront > pos2){
 				curPathNodeFront = (curPathNodeFront+1) % NumPathNodes;
-				nextPathNodeFront = curPathNodeFront + 1;
 				pos1 = pPathNodes[curPathNodeFront].t;
-				if(nextPathNodeFront < NumPathNodes)
-					pos2 = pPathNodes[nextPathNodeFront].t;
-				else{
-					nextPathNodeFront = 0;
-					pos2 = TotalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
 			}
 			dist = pPathNodes[nextPathNodeFront].t - pPathNodes[curPathNodeFront].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			f = (pathPositionFront - pPathNodes[curPathNodeFront].t)/dist;
-			CVector posFront = (1.0f - f)*pPathNodes[curPathNodeFront].p + f*pPathNodes[nextPathNodeFront].p;
+			CVector posFront = InterpolateNodes(pPathNodes[curPathNodeFront], pPathNodes[nextPathNodeFront], pathPositionFront, dist);
 
 			// And for another point 60 units in front of the plane, used to calculate roll
 			float pathPositionFront2 = pathPositionFront + 60.0f;
 			if(pathPositionFront2 > TotalLengthOfFlightPath)
 				pathPositionFront2 -= TotalLengthOfFlightPath;
 			int curPathNodeFront2 = m_nCurPathNode;
-			int nextPathNodeFront2 = curPathNodeFront2 + 1;
+			int nextPathNodeFront2;
 			pos1 = pPathNodes[curPathNodeFront2].t;
-			if(nextPathNodeFront2 < NumPathNodes)
-				pos2 = pPathNodes[nextPathNodeFront2].t;
-			else{
-				nextPathNodeFront2 = 0;
-				pos2 = TotalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
 			while(pathPositionFront2 < pos1 || pathPositionFront2 > pos2){
 				curPathNodeFront2 = (curPathNodeFront2+1) % NumPathNodes;
-				nextPathNodeFront2 = curPathNodeFront2 + 1;
 				pos1 = pPathNodes[curPathNodeFront2].t;
-				if(nextPathNodeFront2 < NumPathNodes)
-					pos2 = pPathNodes[nextPathNodeFront2].t;
-				else{
-					nextPathNodeFront2 = 0;
-					pos2 = TotalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
 			}
 			dist = pPathNodes[nextPathNodeFront2].t - pPathNodes[curPathNodeFront2].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			f = (pathPositionFront2 - pPathNodes[curPathNodeFront2].t)/dist;
-			CVector posFront2 = (1.0f - f)*pPathNodes[curPathNodeFront2].p + f*pPathNodes[nextPathNodeFront2].p;
+			CVector posFront2 = InterpolateNodes(pPathNodes[curPathNodeFront2], pPathNodes[nextPathNodeFront2], pathPositionFront2, dist);
 
 			// Now set matrix
 			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
@@ -400,11 +427,7 @@ CPlane::ProcessControl(void)
 			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
 			if(!bothOnGround)
 				right.z += 3.0f*roll.z;
-			right.Normalise();
-			CVector up = CrossProduct(right, fwd);
-			GetMatrix().GetRight() = right;
-			GetMatrix().GetUp() = up;
-			GetMatrix().GetForward() = fwd;
+			SetPlaneAxes(GetMatrix(), right, fwd);
 
 			// Set speed
 			m_vecMoveSpeed = fwd*PlanePathSpeed[m_nPlaneId]/60.0f;
@@ -448,94 +471,59 @@ CPlane::ProcessControl(void)
 			}
 
 			// Advance current node to appropriate position
+			CFlightPath path = { pathNodes, numPathNodes, totalLengthOfFlightPath };
 			float pathPositionRear = planePathPosition - 10.0f;
 			if(pathPositionRear < 0.0f)
 				pathPositionRear += totalLengthOfFlightPath;
 			float pos1, pos2;
-			int nextTrackNode = m_nCurPathNode + 1;
+			int nextTrackNode;
 			pos1 = pathNodes[m_nCurPathNode].t;
-			if(nextTrackNode < numPathNodes)
-				pos2 = pathNodes[nextTrackNode].t;
-			else{
-				nextTrackNode = 0;
-				pos2 = totalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
 			while(pathPositionRear < pos1 || pathPositionRear > pos2){
 				m_nCurPathNode = (m_nCurPathNode+1) % numPathNodes;
-				nextTrackNode = m_nCurPathNode + 1;
 				pos1 = pathNodes[m_nCurPathNode].t;
-				if(nextTrackNode < numPathNodes)
-					pos2 = pathNodes[nextTrackNode].t;
-				else{
-					nextTrackNode = 0;
-					pos2 = totalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
 			}
 			float dist = pathNodes[nextTrackNode].t - pathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			float f = (pathPositionRear - pathNodes[m_nCurPathNode].t)/dist;
-			CVector posRear = (1.0f - f)*pathNodes[m_nCurPathNode].p + f*pathNodes[nextTrackNode].p;
+			CVector posRear = InterpolateNodes(pathNodes[m_nCurPathNode], pathNodes[nextTrackNode], pathPositionRear, dist);
 
 			// Same for the front
 			float pathPositionFront = pathPositionRear + 20.0f;
 			if(pathPositionFront > totalLengthOfFlightPath)
 				pathPositionFront -= totalLengthOfFlightPath;
 			int curPathNodeFront = m_nCurPathNode;
-			int nextPathNodeFront = curPathNodeFront + 1;
+			int nextPathNodeFront;
 			pos1 = pathNodes[curPathNodeFront].t;
-			if(nextPathNodeFront < numPathNodes)
-				pos2 = pathNodes[nextPathNodeFront].t;
-			else{
-				nextPathNodeFront = 0;
-				pos2 = totalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
 			while(pathPositionFront < pos1 || pathPositionFront > pos2){
 				curPathNodeFront = (curPathNodeFront+1) % numPathNodes;
-				nextPathNodeFront = curPathNodeFront + 1;
 				pos1 = pathNodes[curPathNodeFront].t;
-				if(nextPathNodeFront < numPathNodes)
-					pos2 = pathNodes[nextPathNodeFront].t;
-				else{
-					nextPathNodeFront = 0;
-					pos2 = totalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
 			}
 			dist = pathNodes[nextPathNodeFront].t - pathNodes[curPathNodeFront].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			f = (pathPositionFront - pathNodes[curPathNodeFront].t)/dist;
-			CVector posFront = (1.0f - f)*pathNodes[curPathNodeFront].p + f*pathNodes[nextPathNodeFront].p;
+			CVector posFront = InterpolateNodes(pathNodes[curPathNodeFront], pathNodes[nextPathNodeFront], pathPositionFront, dist);
 
 			// And for another point 30 units in front of the plane, used to calculate roll
 			float pathPositionFront2 = pathPositionFront + 30.0f;
 			if(pathPositionFront2 > totalLengthOfFlightPath)
 				pathPositionFront2 -= totalLengthOfFlightPath;
 			int curPathNodeFront2 = m_nCurPathNode;
-			int nextPathNodeFront2 = curPathNodeFront2 + 1;
+			int nextPathNodeFront2;
 			pos1 = pathNodes[curPathNodeFront2].t;
-			if(nextPathNodeFront2 < numPathNodes)
-				pos2 = pathNodes[nextPathNodeFront2].t;
-			else{
-				nextPathNodeFront2 = 0;
-				pos2 = totalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
 			while(pathPositionFront2 < pos1 || pathPositionFront2 > pos2){
 				curPathNodeFront2 = (curPathNodeFront2+1) % numPathNodes;
-				nextPathNodeFront2 = curPathNodeFront2 + 1;
 				pos1 = pathNodes[curPathNodeFront2].t;
-				if(nextPathNodeFront2 < numPathNodes)
-					pos2 = pathNodes[nextPathNodeFront2].t;
-				else{
-					nextPathNodeFront2 = 0;
-					pos2 = totalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
 			}
 			dist = pathNodes[nextPathNodeFront2].t - pathNodes[curPathNodeFront2].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			f = (pathPositionFront2 - pathNodes[curPathNodeFront2].t)/dist;
-			CVector posFront2 = (1.0f - f)*pathNodes[curPathNodeFront2].p + f*pathNodes[nextPathNodeFront2].p;
+			CVector posFront2 = InterpolateNodes(pathNodes[curPathNodeFront2], pathNodes[nextPathNodeFront2], pathPositionFront2, dist);
 
 			// Now set matrix
 			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
@@ -547,11 +535,7 @@ CPlane::ProcessControl(void)
 			CVector roll = CrossProduct(fwd, fwd2);
 			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
 			right.z += 3.0f*roll.z;
-			right.Normalise();
-			CVector up = CrossProduct(right, fwd);
-			GetMatrix().GetRight() = right;
-			GetMatrix().GetUp() = up;
-			GetMatrix().GetForward() = fwd;
+			SetPlaneAxes(GetMatrix(), right, fwd);
 
 			// Set speed
 			m_vecMoveSpeed = fwd*planePathSpeed/60.0f;
@@ -572,24 +556,7 @@ CPlane::ProcessControl(void)
 		// Switch to LOD model
 		SwitchToLODModel(this, mi);
 	}else if(CStreaming::HasModelLoaded(GetModelIndex())){
-		if(m_rwObject && RwObjectGetType(m_rwObject) == rpATOMIC){
-			// Get rid of LOD model
-			GetMatrix().Detach();
-			if(m_rwObject){	// useless check
-				if(RwObjectGetType(m_rwObject) == rpATOMIC){	// useless check
-					RwFrame *f = RpAtomicGetFrame((RpAtomic*)m_rwObject);
-					RpAtomicDestroy((RpAtomic*)m_rwObject);
-					RwFrameDestroy(f);
-				}
-				m_rwObject = nil;
-			}
-		}
-		// Set high detail model
-		if(m_rwObject == nil){
-			int id = GetModelIndex();
-			m_modelIndex = -1;
-			SetModelIndex(id);
-		}
+		SwitchToHighDetailModel(this);
 	}else{
 		CStreaming::RequestModel(GetModelIndex(), STREAMFLAGS_DEPENDENCY);
 	}

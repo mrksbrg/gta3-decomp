@@ -109,6 +109,35 @@ SkipBlanks(const char *line, int &cursor)
 		++cursor;
 }
 
+static int
+LoadPedGroup(const char *line, int nextPedGroup)
+{
+	char modelName[256];
+	int cursor = 0;
+	int i;
+	for (i = 0; i < NUMMODELSPERPEDGROUP; i++) {
+		SkipBlanks(line, cursor);
+
+		if (line[cursor] == '#')
+			break;
+
+		// find next whitespace
+		int nextWhitespace;
+		for (nextWhitespace = cursor; line[nextWhitespace] > ' '; ++nextWhitespace)
+			;
+
+		if (cursor == nextWhitespace)
+			break;
+		
+		// read until next whitespace
+		strncpy(modelName, &line[cursor], nextWhitespace - cursor);
+		modelName[nextWhitespace - cursor] = '\0';
+		CModelInfo::GetModelInfo(modelName, &CPopulation::ms_pPedGroups[nextPedGroup].models[i]);
+		cursor = nextWhitespace;
+	}
+	return i;
+}
+
 void
 CPopulation::LoadPedGroups()
 {
@@ -116,7 +145,6 @@ CPopulation::LoadPedGroups()
 	char line[1024];
 	int nextPedGroup = 0;
 	// char unused[16]; // non-existence of that in mobile kinda verifies that
-	char modelName[256];
 
 	CFileMgr::ChangeDir("\\DATA\\");
 	fd = CFileMgr::OpenFile("PEDGRP.DAT", "r");
@@ -131,28 +159,7 @@ CPopulation::LoadPedGroups()
 				line[end] = ' ';
 		}
 		line[end] = '\0';
-		int cursor = 0;
-		int i;
-		for (i = 0; i < NUMMODELSPERPEDGROUP; i++) {
-			SkipBlanks(line, cursor);
-
-			if (line[cursor] == '#')
-				break;
-
-			// find next whitespace
-			int nextWhitespace;
-			for (nextWhitespace = cursor; line[nextWhitespace] > ' '; ++nextWhitespace)
-				;
-
-			if (cursor == nextWhitespace)
-				break;
-			
-			// read until next whitespace
-			strncpy(modelName, &line[cursor], nextWhitespace - cursor);
-			modelName[nextWhitespace - cursor] = '\0';
-			CModelInfo::GetModelInfo(modelName, &ms_pPedGroups[nextPedGroup].models[i]);
-			cursor = nextWhitespace;
-		}
+		int i = LoadPedGroup(line, nextPedGroup);
 		if (i == NUMMODELSPERPEDGROUP)
 			nextPedGroup++;
 	}

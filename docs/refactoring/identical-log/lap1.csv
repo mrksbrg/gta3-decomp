@@ -812,3 +812,41 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CMenuManager::PrintMap,src/core/Frontend.cpp src/core/FrontendBackground.cpp src/core/FrontendMap.cpp src/core/FrontendTextures.cpp,refused,19.44.35230,d06a7ceb3560,"not the same code after the split of src/core/Frontend.cpp: HEADER_COLOR is there 2 times: src/core/Frontend.cpp, src/core/FrontendMap.cpp"
 2026-12-24,,S,CMenuManager::LoadAllTextures,src/core/Frontend.cpp src/core/FrontendBackground.cpp src/core/FrontendTextures.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CControllerConfigManager::GetIsKeyboardKeyJustDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsKeyboardKeyJustDown differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/Plane.cpp:150 is outside functions and no plain declaration: struct CFlightPath
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,P,CPlane::TestRocketCollision,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/Plane.cpp:942 is a preprocessor line or switched off in this build, so the comparison cannot see the change: plane->GetModelIndex() != MI_AIRTRAIN && plane->GetModelIndex() == MI_DEADDODO &&"
+2026-12-24,,P,CVehicle::CanBeDeleted,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::CanBeDeleted,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::GetNextCarTuning,src/audio/RadioStation.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/RadioStation.cpp:175 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-24,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/PolRadioChannel.cpp:109 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {"
+2026-12-24,,E,CPopulation::UpdatePedCount,src/peds/PopulationPedCount.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/VehiclePhysics.cpp:86 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-24,,E,cMusicManager::DisplayRadioStationName,src/audio/RadioDisplay.cpp,refused,19.44.35230,d06a7ceb3560,src/audio/RadioDisplay.cpp:108 is outside functions and no plain declaration: #ifdef RADIO_SCROLL_TO_PREV_STATION
+2026-12-24,,E,cMusicManager::ServiceGameMode,src/audio/MusicInGame.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/MusicInGame.cpp:314 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_PC"
+2026-12-24,,E,CCollision::LoadCollisionWhenINeedIt,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::Update,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::ProcessSphereBox,src/collision/CollisionSphere.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,cAudioManager::SetupSuspectLastSeenReport,src/audio/PolRadioSuspect.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-24,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::LoadPedGroups,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::LoadPedGroups differs
+2026-12-24,,E,CPopulation::AddPedInCar,src/peds/PopulationInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/PopulationZones.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::CanPedExitCar,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::CanPedExitCar,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-24,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs

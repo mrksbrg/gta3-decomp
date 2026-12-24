@@ -155,3 +155,7 @@ lap1-153,src/renderer/Particle.cpp,function CParticle::Initialise,2026-12-24 08:
 lap1-154,src/renderer/Particle.cpp,function CParticle::Shutdown,2026-12-24 08:54,3ddf8f71ec,7.51,1,2026-12-24 08:55,feeeed01bf,7.51,undone
 lap1-155,src/core/PadMenu.cpp,smell Code Duplication: the four checks whether the stick was just pushed,2026-12-24 10:32,cbcc2c7ec9,7.55,2,2026-12-24 10:33,809a3002c3,8.03,kept
 lap1-156,src/core/FrontendButtons.cpp,function CMenuManager::ProcessButtonPresses,2026-12-24 10:41,c60db83ff5,2.43,8,2026-12-24 10:45,cfdd5ef579,2.52,kept
+lap1-148,src/vehicles/VehicleAccess.cpp,function CVehicle::ShufflePassengersToMakeSpace,2026-12-24 08:57,276115e5d1,8.09,4,2026-12-24 08:57,c52106ed07,8.47,kept
+lap1-149,src/vehicles/Heli.cpp,function CHeli::UpdateHelis,2026-12-24 09:06,599eb5e83c,5.26,2,2026-12-24 09:06,76cdcb497d,5.57,kept
+lap1-150,src/vehicles/VehicleAccess.cpp,function CVehicle::CanPedExitCar,2026-12-24 09:09,2f97c66d7f,8.47,2,2026-12-24 09:09,24f799499d,8.61,kept
+lap1-151,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-24 09:16,f21207db29,9.13,2,2026-12-24 09:17,392908db71,9.26,kept
