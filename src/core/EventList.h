@@ -57,6 +57,7 @@ public:
 	static void Update(void);
 	static void RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout);
 	static void RegisterEvent(eEventType type, CVector posn, int32 timeout);
+	static int TakeFreeEventSlot(void);
 	static bool GetEvent(eEventType type, int32 *event);
 	static void ClearEvent(int32 event);
 	static bool FindClosestEvent(eEventType type, CVector posn, int32 *event);
