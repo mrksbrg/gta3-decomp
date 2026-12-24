@@ -142,3 +142,4 @@ lap2-140,src/peds/PedDamage.cpp,smell InflictDamage does everything in one funct
 lap2-141,src/peds/PedObjective.cpp,smell ProcessObjective handles every objective in one function,2026-12-24 12:05,87b73117ec,3.37,20,2026-12-24 12:09,193004b2ed,3.4,kept
 lap2-142,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many branches,2026-12-24 12:09,1424bf50e7,6.23,2,2026-12-24 12:09,69aa3b7462,6.45,kept
 lap2-143,src/entities/PhysicalImpact.cpp,smell ApplyCollision does everything in one function,2026-12-24 12:10,cfb0f9158c,5.8,7,2026-12-24 12:14,45737c119a,5.96,kept
+lap2-144,src/entities/PhysicalSectorList.cpp,smell ProcessCollisionSectorList does everything in one function,2026-12-24 12:14,2fd4bc6f53,6.71,,,,,open
