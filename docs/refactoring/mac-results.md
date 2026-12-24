@@ -17,6 +17,9 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 09:25 PASSED: campaign/mac-pr-04 at b12c1326c1e48526ff3018426c86af46f04448d4, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
+- 2026-12-24 09:16 NOT READY: campaign/mac-04 at 0f21b1cb4e1357b1689356239ec836a280ec75d9 passed 112 of 112, but holds the commits to undo above or below this line
+- 2026-12-24 09:08 FAILED: undo 0f21b1cb4e1357b1689356239ec836a280ec75d9, refused: not the same code in src/control/Garages.cpp: CGarage::Update differs
 - 2026-12-24 08:17 MOVED to lap1: Shadows.cpp, ShadowsPermanent.cpp, Particle.cpp, ParticleUpdate.cpp (src/renderer) and src/rw/VisibilityPlugins.cpp. Change nothing in them any more; if you have steps there that are not pushed, say so before lap1 starts. ShadowsStatic, ShadowsEntity, ShadowsCast, ParticleAdd and ParticleRender stay with mac; each has its own row in backlog.csv now.
 - 2026-12-24 07:56 DOES A REPLAY NOTICE A WRONG 2D DRAWING? Tested with four planted faults in Hud.cpp, one run each. Noticed in every frame: the money text one pixel to the right, and its colour off by 1 of 255. NOT noticed: another weapon's picture in the same place, and a wrong render state (transparency off). So a trace proves positions, sizes, colours and the order of the drawings, but neither the texture nor RwRenderStateSet. For HudDraw.cpp and every other file that draws: steps that move or change the choice of a sprite or texture, or a render state, or the order of a state and a drawing, need identical code (identical.py) or stay undone; steps about texts, numbers, rectangles and colours can count on the replay where a run executes the line.
 - 2026-12-24 08:18 PASSED: campaign/lap2-08 at 0915da01bb and campaign/mac-04 at d58ff5dcc5, merged together with master b8e6ab6d70, 112 of 112
@@ -776,3 +779,7 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `7facb43116c12576a803087be32602e80f2139ac` | refactor(screendroplets): simplify ScreenDroplets::MoveDrop | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..3767db9ff913707614adedf80f76120fcae0318d` | 605 commits | all 112 runs, merged with 4d23a51410 | passed |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..d58ff5dcc5bbb87b27c0c6b6a3ca7cd64599fcde` | 607 commits | all 112 runs, merged with 0915da01bb | passed |
+| `f69cb7effe40b585facc13eb2262df4115e95e94` | refactor(GaragesControl): simplify CGarage::OpenThisGarage | identical code | passed |
+| `0f21b1cb4e1357b1689356239ec836a280ec75d9` | refactor(Garages): simplify CGarage::RemoveCarsBlockingDoorNotInside | text and compiled code | refused: not the same code in src/control/Garages.cpp: CGarage::Update differs |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..0f21b1cb4e1357b1689356239ec836a280ec75d9` | 610 commits | all 112 runs, merged with master only | passed |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..b12c1326c1e48526ff3018426c86af46f04448d4` | 605 commits | all 112 runs, merged with master only | passed |
