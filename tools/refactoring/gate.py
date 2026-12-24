@@ -108,6 +108,24 @@ def outcome(trace):
     return "same" if any(l.startswith("# end frames=") for l in marks) else "incomplete"
 
 
+DRAWS = ".draws.csv"  # beside a trace: textures, render states and the vertices of 3D draws
+
+
+def draws_differ(expect, trace):
+    """Where the draws of two runs with equal traces part, or None. A build whose harness does not
+    write them is not compared. A * in the expected file stands for anything: there the original
+    game itself draws differently from run to run (see tools/replay_harness/draws_baseline.py)."""
+    if not os.path.exists(expect + DRAWS) or not os.path.exists(trace + DRAWS):
+        return None
+    with open(expect + DRAWS) as a, open(trace + DRAWS) as b:
+        old, new = a.read().split("\n"), b.read().split("\n")
+    for x, y in zip(old, new):
+        names = [n for n, p, q in zip(old[0].split(","), x.split(","), y.split(",")) if p != q and p != "*"]
+        if names:
+            return "draws otherwise at frame %s (%s)" % (x.split(",")[0], ", ".join(names))
+    return None if len(old) == len(new) else "draws otherwise: %d and %d frames" % (len(old) - 2, len(new) - 2)
+
+
 def play(exe, scenario, seed, trace, expect=None, timeout=120):
     """One run. About 2 in 100 starts end before the game writes anything (cause unknown,
     seen 2026-12-23; the same run then works). That says nothing about the code, so it is
@@ -116,7 +134,7 @@ def play(exe, scenario, seed, trace, expect=None, timeout=120):
     for attempt in range(3):
         r = play_once(exe, scenario, seed, trace, expect, timeout)
         if r != "timeout" and os.path.exists(trace):
-            return r
+            return expect and r == "same" and draws_differ(expect, trace) or r
         with open(os.path.join(machine.STATE, "failed_starts.log"), "a") as f:
             f.write("%s seed %d of %s: %s\n" % (scenario, seed, exe, r))
         if r == "timeout":
@@ -125,8 +143,9 @@ def play(exe, scenario, seed, trace, expect=None, timeout=120):
 
 
 def play_once(exe, scenario, seed, trace, expect, timeout):
-    if os.path.exists(trace):
-        os.remove(trace)
+    for old in (trace, trace + DRAWS):
+        if os.path.exists(old):
+            os.remove(old)
     with Slot() as k:
         # each slot has its own copy of the executable and its own, emptied, user files
         game_exe = os.path.join(machine.GAME_DIR, "re3_gate_slot%d.exe" % k)
@@ -170,6 +189,8 @@ def check_run(run, scenario, exe, out):
         r = play(BASE_EXE, scenario, seed, tmp)
         if r == "same":
             os.replace(tmp, base)
+            if os.path.exists(tmp + DRAWS):
+                os.replace(tmp + DRAWS, base + DRAWS)
         return r
     if not os.path.exists(base):
         r = record()

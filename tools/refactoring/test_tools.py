@@ -1620,6 +1620,35 @@ class Score(unittest.TestCase):
 
 @unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")
 class Gate(unittest.TestCase):
+    def test_other_textures_or_render_states_differ(self):
+        head = "frame,state2d,state3d,vertices3d,n_draw3d\n"
+        with tempfile.TemporaryDirectory() as d:
+            old, new = os.path.join(d, "old.csv"), os.path.join(d, "new.csv")
+
+            def write(path, text):
+                with open(path + gate.DRAWS, "w") as f:
+                    f.write(head + text)
+            self.assertIsNone(gate.draws_differ(old, new))  # an older harness writes none
+            write(old, "0,a,b,c,1\n1,a,b,c,1\n")
+            write(new, "0,a,b,c,1\n1,a,b,c,1\n")
+            self.assertIsNone(gate.draws_differ(old, new))
+            write(new, "0,a,b,c,1\n1,x,b,y,1\n")
+            self.assertEqual(gate.draws_differ(old, new), "draws otherwise at frame 1 (state2d, vertices3d)")
+            write(new, "0,a,b,c,1\n")
+            self.assertIn("draws otherwise", gate.draws_differ(old, new))
+            write(old, "0,a,b,c,1\n1,a,*,*,*\n")  # the original itself varies there
+            write(new, "0,a,b,c,1\n1,a,x,y,2\n")
+            self.assertIsNone(gate.draws_differ(old, new))
+            write(new, "0,a,b,c,1\n1,x,x,y,2\n")
+            self.assertEqual(gate.draws_differ(old, new), "draws otherwise at frame 1 (state2d)")
+
+    def test_places_where_the_original_varies(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
+        import draws_baseline
+        self.assertEqual(draws_baseline.merge(["f,a,b\n0,1,2\n1,3,4\n", "f,a,b\n0,1,2\n1,3,5\n"]), "f,a,b\n0,1,2\n1,3,*\n")
+        with self.assertRaises(ValueError):
+            draws_baseline.merge(["f,a\n0,1\n", "f,a\n0,1\n1,1\n"])
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp(prefix="gta3gate_")
