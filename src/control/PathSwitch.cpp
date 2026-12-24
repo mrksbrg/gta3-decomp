@@ -109,20 +109,26 @@ LimitAngleToFullTurn(float &angle)
 	while(angle > TWOPI) angle -= TWOPI;
 }
 
+static void
+FindNodesOfType(CPathFind *paths, uint8 type, int &firstNode, int &lastNode)
+{
+	// this is NOT PATH_CAR
+	if(type != 0){
+		firstNode = 0;
+		lastNode = paths->m_numCarPathNodes;
+	}else{
+		firstNode = paths->m_numCarPathNodes;
+		lastNode = paths->m_numPathNodes;
+	}
+}
+
 void
 CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
 {
 	int i;
 	int firstNode, lastNode;
 
-	// this is NOT PATH_CAR
-	if(type != 0){
-		firstNode = 0;
-		lastNode = m_numCarPathNodes;
-	}else{
-		firstNode = m_numCarPathNodes;
-		lastNode = m_numPathNodes;
-	}
+	FindNodesOfType(this, type, firstNode, lastNode);
 
 	SortHeights(z1, z2);
 
