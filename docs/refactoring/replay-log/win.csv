@@ -48,3 +48,5 @@ date,lane,base,tip,commits,runs,result
 2026-12-24,win,283cccdd2b,30dcccbb76,682,112,PASS
 2026-12-24,win,283cccdd2b,8d26eb14b0,798,112,PASS
 2026-12-24,win,7856e93a04,7812ee0a21,41,112,PASS
+2026-12-24,win,283cccdd2b,8af7085e8f,862,112,PASS
+2026-12-24,win,7856e93a04,e815e5f42a,402,112,PASS
