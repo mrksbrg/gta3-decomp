@@ -80,13 +80,19 @@ IsWreckOldAndOutOfSight(CVehicle* pVehicle)
 }
 
 static void
+DeleteCar(CVehicle* pVehicle)
+{
+	CWorld::Remove(pVehicle);
+	delete pVehicle;
+}
+
+static void
 FadeOutOrDelete(CVehicle* pVehicle)
 {
 	if (pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle)) {
 		pVehicle->bFadeOut = true;
 	}else{
-		CWorld::Remove(pVehicle);
-		delete pVehicle;
+		DeleteCar(pVehicle);
 	}
 }
 
@@ -142,8 +148,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 	/* BUG: this variable is initialized only in if-block below but can be used outside of it. */
 	if (IsCarRemovable(pVehicle)){
 		if (HasFadedOut(pVehicle)){
-			CWorld::Remove(pVehicle);
-			delete pVehicle;
+			DeleteCar(pVehicle);
 			return;
 		}
 		float distanceToPlayer = (pVehicle->GetPosition() - vecPlayerPos).Magnitude2D();
@@ -154,12 +159,10 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 		}
 	}
 	if (IsStuckCarRemovable(pVehicle, vecPlayerPos)){
-		CWorld::Remove(pVehicle);
-		delete pVehicle;
+		DeleteCar(pVehicle);
 		return;
 	}
 	if (!IsWreckRemovable(pVehicle, vecPlayerPos))
 		return;
-	CWorld::Remove(pVehicle);
-	delete pVehicle;
+	DeleteCar(pVehicle);
 }
