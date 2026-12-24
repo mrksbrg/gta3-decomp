@@ -236,6 +236,13 @@ RiseSmoothly(CPed *ped, CVector &neededPos, float currentZ)
 	neededPos.z = (neededPos.z - currentZ) / (ped->m_pVehicleAnim->GetTimeLeft() / adjustedTimeStep) + currentZ;
 }
 
+static void
+PlaceAtSeat(CPed *ped, const CVector &neededPos)
+{
+	ped->SetPosition(neededPos);
+	ped->SetHeading(ped->m_fRotationCur);
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -403,8 +410,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	TurnTowardsCar(this, stillGettingInOut, veh, neededPos);
 
 	if (seatPosMult > 0.2f || vehIsUpsideDown) {
-		SetPosition(neededPos);
-		SetHeading(m_fRotationCur);
+		PlaceAtSeat(this, neededPos);
 	} else {
 		PlaceAtDoor(this, veh);
 	}
