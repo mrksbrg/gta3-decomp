@@ -394,13 +394,19 @@ StorePlayerPedShadows(void)
 	}
 }
 
+static bool
+IsLightCastingExtraShadows(int32 i)
+{
+	return CPointLights::aLights[i].type == CPointLights::LIGHT_POINT
+		&& CPointLights::aLights[i].castExtraShadows;
+}
+
 static void
 StorePlayerCarShadows(CVehicle *pCar)
 {
 	for ( int32 i = 0; i < CPointLights::NumLights; i++ )
 	{
-		if (  CPointLights::aLights[i].type == CPointLights::LIGHT_POINT
-			&& CPointLights::aLights[i].castExtraShadows
+		if (  IsLightCastingExtraShadows(i)
 			&& IsPointLightLit(i) )
 		{
 			StorePlayerCarShadowFromLight(pCar, i);
