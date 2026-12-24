@@ -400,6 +400,14 @@ LoadCollectedCounters(uint8 *&buf)
 	ReadSaveBuf(&CGarages::PoliceCarsCollected, buf);
 }
 
+static void
+ResetMessageTimesAndCamera(void)
+{
+	CGarages::MessageEndTime = 0;
+	CGarages::bCamShouldBeOutisde = false;
+	CGarages::MessageStartTime = 0;
+}
+
 void CGarages::Load(uint8* buf, uint32 size)
 {
 #ifdef FIX_GARAGE_SIZE
@@ -468,7 +476,5 @@ void CGarages::Load(uint8* buf, uint32 size)
 	VALIDATESAVEBUF(size);
 #endif
 
-	MessageEndTime = 0;
-	bCamShouldBeOutisde = false;
-	MessageStartTime = 0;
+	ResetMessageTimesAndCamera();
 }
