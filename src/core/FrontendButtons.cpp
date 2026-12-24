@@ -410,6 +410,17 @@ SelectRadioUnderMouse(CMenuManager *menu)
 	OutputDebugString("FRONTEND RADIO STATION CHANGED");
 }
 
+static void
+MoveDown(CMenuManager *menu, bool goDown)
+{
+	if (goDown && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
+		menu->m_nCurrOption++;
+		if (menu->m_nCurrOption == NUM_MENUROWS || (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action == MENUACTION_NOTHING)) {
+			menu->m_nCurrOption = 0;
+		}
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -599,12 +610,7 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 
 	int prevOption = m_nCurrOption;
-	if (goDown && (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
-		m_nCurrOption++;
-		if (m_nCurrOption == NUM_MENUROWS || (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action == MENUACTION_NOTHING)) {
-			m_nCurrOption = 0;
-		}
-	}
+	MoveDown(this, goDown);
 	if (goUp && (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
 		if (m_nCurrOption == (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL)) {
 			while (m_nCurrOption != NUM_MENUROWS - 1
