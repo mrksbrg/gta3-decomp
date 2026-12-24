@@ -116,3 +116,4 @@ lap2-114,src/vehicles/CarDamage.cpp,smell complex methods,2026-12-24 02:33,9114c
 lap2-115,src/renderer/HudAfterFade.cpp,smell complex methods,2026-12-24 02:41,43bc575567,8.12,5,2026-12-24 02:42,9971d81570,9.12,kept
 lap2-116,src/renderer/GlassPane.cpp,smell Small functions for the parts of falling glass,2026-12-24 03:19,f0d2d0438e,7.11,3,2026-12-24 03:20,917525d2a5,7.56,kept
 lap2-117,src/weapons/WeaponFire.cpp,smell Small functions for the kinds of shots,2026-12-24 03:20,dad36db871,8.11,4,2026-12-24 03:20,16888733da,8.63,kept
+lap2-118,src/peds/PlayerProcess.cpp,smell Small functions for looking around and standing still,2026-12-24 03:20,7fb5dc2006,7.24,,,,,open
