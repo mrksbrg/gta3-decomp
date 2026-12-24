@@ -170,6 +170,12 @@ IsAimedWithMouse(CEntity *shooter)
 	return shooter == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam();
 }
 
+static bool
+GotUpJustNow(CPed *ped)
+{
+	return ped->m_getUpTimer > (CTimer::GetTimeInMilliseconds() - 3000);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -257,7 +263,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 				posOffset.Normalise();
 
-				if ( victimPed->m_getUpTimer > (CTimer::GetTimeInMilliseconds() - 3000) )
+				if ( GotUpJustNow(victimPed) )
 					cantStandup = false;
 
 				if ( victimPed->bIsStanding && cantStandup )
