@@ -355,6 +355,13 @@ IsDriverDoorOpen(CPlayerPed *player)
 }
 
 static void
+RunAroundIn1stPerson(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed)
+		player->PlayerControl1stPersonRunAround(padUsed);
+}
+
+static void
 MoveOnFoot(CPlayerPed *player, CPad *padUsed)
 {
 	if (TheCamera.Cams[0].Using3rdPersonMouseCam()
@@ -362,8 +369,7 @@ MoveOnFoot(CPlayerPed *player, CPad *padUsed)
 		&& !CCamera::bFreeCam
 #endif
 		) {
-		if (padUsed)
-			player->PlayerControl1stPersonRunAround(padUsed);
+		RunAroundIn1stPerson(player, padUsed);
 
 	} else if (player->m_nPedState == PED_FIGHT) {
 		if (padUsed)
