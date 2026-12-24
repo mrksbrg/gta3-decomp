@@ -144,6 +144,13 @@ IsCarOnLand(CEntity *victim, bool isBoat)
 	return victim != nil && !isBoat;
 }
 
+static void
+ShakeCameraAndPad(const CVector &pos)
+{
+	TheCamera.CamShake(0.6f, pos.x, pos.y, pos.z);
+	CPad::GetPad(0)->StartShake_Distance(300, 128, pos.x, pos.y, pos.z);
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -287,7 +294,6 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	if (explosion.m_fPower != 0.0f && explosion.m_nParticlesExpireTime == 0)
 		CWorld::TriggerExplosion(pos, explosion.m_fRadius, explosion.m_fPower, culprit, (type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK || type == EXPLOSION_MINE || type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB));
 
-	TheCamera.CamShake(0.6f, pos.x, pos.y, pos.z);
-	CPad::GetPad(0)->StartShake_Distance(300, 128, pos.x, pos.y, pos.z);
+	ShakeCameraAndPad(pos);
 	return true;
 }
