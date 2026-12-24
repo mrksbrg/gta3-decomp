@@ -34,6 +34,15 @@ AllocateGeometries(rpGeometryList *geomlist)
 	return true;
 }
 
+static bool
+ReadGeometryOfList(RwStream *stream, rpGeometryList *geomlist, int i, RwUInt32 &version)
+{
+	if(!RwStreamFindChunk(stream, rwID_GEOMETRY, nil, &version))
+		return false;
+	geomlist->geometries[i] = RpGeometryStreamRead(stream);
+	return geomlist->geometries[i] != nil;
+}
+
 rpGeometryList*
 GeometryListStreamRead1(RwStream *stream, rpGeometryList *geomlist)
 {
@@ -54,10 +63,7 @@ GeometryListStreamRead1(RwStream *stream, rpGeometryList *geomlist)
 		return nil;
 
 	for(i = 0; i < numberGeometrys; i++){
-		if(!RwStreamFindChunk(stream, rwID_GEOMETRY, nil, &version))
-			return nil;
-		geomlist->geometries[i] = RpGeometryStreamRead(stream);
-		if(geomlist->geometries[i] == nil)
+		if(!ReadGeometryOfList(stream, geomlist, i, version))
 			return nil;
 	}
 
@@ -71,10 +77,7 @@ GeometryListStreamRead2(RwStream *stream, rpGeometryList *geomlist)
 	RwUInt32 version;
 
 	for(i = numberGeometrys; i < geomlist->numGeoms; i++){
-		if(!RwStreamFindChunk(stream, rwID_GEOMETRY, nil, &version))
-			return nil;
-		geomlist->geometries[i] = RpGeometryStreamRead(stream);
-		if(geomlist->geometries[i] == nil)
+		if(!ReadGeometryOfList(stream, geomlist, i, version))
 			return nil;
 	}
 
