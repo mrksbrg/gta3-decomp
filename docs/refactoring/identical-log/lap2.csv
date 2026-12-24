@@ -2483,3 +2483,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::SetExitCar,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalCollision.cpp: DivideStepOfObject is new; CPhysical::ProcessCollision differs
+2026-12-24,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearch.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathSearch.cpp: CPathFind::DoPathSearch differs; CPathFind::FindNodeClosestToCoors differs
+2026-12-24,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearch.cpp,identical,19.44.35230,d06a7ceb3560,
