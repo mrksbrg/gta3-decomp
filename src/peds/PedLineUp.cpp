@@ -286,6 +286,12 @@ FindLineUpPos(CPed *ped, CVehicle *veh, PedLineUpPhase phase, float seatPosMult)
 	return neededPos;
 }
 
+static float
+GetPlayedShare(CAnimBlendAssociation *anim)
+{
+	return anim->currentTime / anim->hierarchy->totalLength;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -352,7 +358,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 			case ANIM_STD_CRAWLOUT_RHS:
 			case ANIM_STD_VAN_GET_OUT_REAR_LHS:
 			case ANIM_STD_VAN_GET_OUT_REAR_RHS:
-				seatPosMult = m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength;
+				seatPosMult = GetPlayedShare(m_pVehicleAnim);
 				break;
 			case ANIM_STD_CAR_GET_IN_RHS:
 			case ANIM_STD_CAR_GET_IN_LHS:
