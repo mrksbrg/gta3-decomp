@@ -372,6 +372,12 @@ IsStandingStill(CPed *ped)
 	return ped->m_nMoveState == PEDMOVE_NONE || ped->m_nMoveState == PEDMOVE_STILL;
 }
 
+static bool
+GivesWayTo(CPed *collideWith, bool weAreMissionChar, bool heIsMissionChar)
+{
+	return heIsMissionChar || !weAreMissionChar && collideWith->m_nMoveState != PEDMOVE_STILL;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -404,7 +410,7 @@ CPed::CollideWithPed(CPed *collideWith)
 
 				if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 
-					if (heIsMissionChar || !weAreMissionChar && collideWith->m_nMoveState != PEDMOVE_STILL) {
+					if (GivesWayTo(collideWith, weAreMissionChar, heIsMissionChar)) {
 
 						if (weAreMissionChar && (m_nPedState == PED_SEEK_POS || m_nPedState == PED_SEEK_ENTITY)) {
 
