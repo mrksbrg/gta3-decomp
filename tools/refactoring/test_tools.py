@@ -1206,6 +1206,150 @@ class Frozen(unittest.TestCase):
             self.assertEqual([b.split("/")[-1] for b in rounds.frozen()], ["lap2-01", "mac-02"])
 
 
+class Early(unittest.TestCase):
+    """An argument is read once, at the call; the old text read it at each use."""
+    F = "void F(CObj *a, const CVector &p, CVector &out, int n)\n{\n%s}\n"
+    USE = "static void\nUse(%s)\n{\n%s}\n"
+
+    def differ(self, old, new, helper):
+        import logic
+        return logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (self.F % old, helper + "\n" + self.F % new)})
+
+    def refused(self, *a):
+        found = self.differ(*a)
+        self.assertTrue(found and "at its call, before" in found[0], found)
+
+    def accepted(self, *a):
+        self.assertEqual(self.differ(*a), [])
+
+    def test_an_object_built_once_for_all_rounds(self):
+        old = "\tfor(int i = 0; i < n; i++)\n\t\tScan(i, CColLine(p, a->to), out);\n\tDone();\n"
+        self.refused(old, "\tUse(n, CColLine(p, a->to), out);\n\tDone();\n",
+                     self.USE % ("int n, const CColLine &line, CVector &out", "\tfor(int i = 0; i < n; i++)\n\t\tScan(i, line, out);\n"))
+        self.accepted(old, "\tUse(n, p, a, out);\n\tDone();\n",
+                      self.USE % ("int n, const CVector &p, CObj *a, CVector &out", "\tfor(int i = 0; i < n; i++)\n\t\tScan(i, CColLine(p, a->to), out);\n"))
+
+    def test_the_patch_of_2026_12_24(self):
+        """Two walks over a column of sectors: Sector() writes to `point`, of which `point1` may be a part."""
+        import logic
+        path = "src/core/WorldLineOfSight.cpp"
+        old = "void CWorld::Look(const CVector &point1, const CVector &point2, CColPoint &point, float &dist, int x, int y1, int y2)\n{\n#define LOSARGS CColLine(point1, point2), point, dist\n%s\tDone();\n}\n"
+        loops = "\tif(y1 < y2)\n\t\tfor(int y = y1; y <= y2; y++) Sector(*GetSector(x, y), LOSARGS);\n\telse\n\t\tfor(int y = y1; y >= y2; y--) Sector(*GetSector(x, y), LOSARGS);\n"
+        for given, kind, fine in (("line", "const CColLine &line", 0), ("CColLine(point1, point2)", "const CVector &point1, const CVector &point2", 1)):
+            helper = "static void\nScanColumn(int x, int y1, int y2, %s, CColPoint &point, float &dist)\n{\n%s}\n" % (kind, loops.replace("LOSARGS", given + ", point, dist"))
+            call = "\tScanColumn(x, y1, y2, %s, point, dist);\n" % ("CColLine(point1, point2)" if not fine else "point1, point2")
+            found = logic.check([path], texts_of={path: (old % loops, helper + old % call)})
+            if fine:
+                self.assertEqual(found, [])
+            else:
+                self.assertIn("ScanColumn gets `CColLine ( point1 , point2 )` at its call", found[0])
+
+    def test_a_member_and_what_stands_between(self):
+        for between, fine in (("\tif(a->c == n)\n\t\treturn;\n", 1), ("\tif(Abs(a->c) > 2)\n\t\treturn;\n", 1), ("\tOther();\n", 0), ("\ta->c = 1;\n", 0),
+                              ("\tms_count++;\n", 0), ("\tout.x = 0.0f;\n", 0), ("\t*a->q = 2;\n", 0), ("\tif(Find(a))\n\t\treturn;\n", 0)):
+            with self.subTest(between):
+                (self.accepted if fine else self.refused)(between + "\tShow(a->b);\n", "\tUse(a, n, out, a->b);\n",
+                                                          self.USE % ("CObj *a, int n, CVector &out, int b", between + "\tShow(b);\n"))
+
+    def test_the_first_use_and_a_later_one(self):
+        self.accepted("\tShow(a->b);\n", "\tUse(a->b);\n", self.USE % ("int b", "\tShow(b);\n"))
+        self.refused("\tShow(a->b);\n\tShow(a->b);\n", "\tUse(a->b);\n", self.USE % ("int b", "\tShow(b);\n\tShow(b);\n"))
+
+    def test_a_reference_to_a_place(self):
+        helper = self.USE % ("const int &b", "\tOther();\n\tShow(b);\n")
+        self.accepted("\tOther();\n\tShow(a->b);\n", "\tUse(a->b);\n", helper)  # read at each use, as before
+        self.refused("\tOther();\n\tShow(a->b + 1);\n", "\tUse(a->b + 1);\n", helper)  # a value of its own
+        self.refused("\tOther();\n\tShow(m_p->b);\n", "\tUse(m_p->b);\n", helper)  # which object it is, is read at the call
+
+    def test_a_reference_of_the_caller(self):
+        helper = self.USE % ("float x", "\tOther();\n\tShow(x);\n")
+        self.refused("\tOther();\n\tShow(p.x);\n", "\tUse(p.x);\n", helper)
+        self.accepted("\tCVector v = p;\n\tOther();\n\tShow(v.x);\n", "\tCVector v = p;\n\tUse(v.x);\n", helper)
+
+    def test_a_local_variable_that_the_helper_sets(self):
+        self.refused("\tint k = 1;\n\tk++;\n\tShow(k + 1);\n\tShow(k);\n", "\tint k = 1;\n\tUse(k, k + 1);\n\tShow(k);\n",
+                     self.USE % ("int &k, int m", "\tk++;\n\tShow(m);\n"))
+
+    def test_a_copy_handed_on(self):
+        self.refused("\tOther();\n\tShow(a->b);\n", "\tUse(a->b);\n",
+                     "static void\nInner(int c)\n{\n\tOther();\n\tShow(c);\n}\n" + self.USE % ("int b", "\tInner(b);\n"))
+
+    def test_a_helper_that_only_returns(self):
+        helper = "static bool\nIsSo(%s)\n{\n\treturn %s && b == 1;\n}\n"
+        self.accepted("\tif(n && a->b == 1)\n\t\tOther();\n", "\tif(IsSo(n, a->b))\n\t\tOther();\n", helper % ("int n, int b", "n"))
+        self.refused("\tif(Find() && a->b == 1)\n\t\tOther();\n", "\tif(IsSo(a->b))\n\t\tOther();\n", helper % ("int b", "Find()"))
+
+    def test_a_call_beside_it(self):
+        """Which argument is read first is open."""
+        self.refused("\tShow(Find(), a->b);\n", "\tUse(a->b);\n", self.USE % ("int b", "\tShow(Find(), b);\n"))
+
+    def test_both_versions(self):
+        import logic
+        helper, body = self.USE % ("int b", "\tOther();\n\tShow(b);\n"), "void F(CObj *a)\n{\n%s}\n"
+        ways = "\tif(%sa->c)\n\t\tUse(a->b);\n\telse\n\t\tUse(a->b);\n"
+        check = lambda a, b: logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (a, b)})  # noqa: E731
+        self.assertEqual(check(helper + body % ("\tUse(a->b);\n" + ways % ""), helper + body % ("\tUse(a->b);\n" + ways % "")), [])
+        self.assertIn("got", check(helper + body % "\tUse(a->b);\n", body % "\tOther();\n\tShow(a->b);\n")[0])
+
+
+class Trials(unittest.TestCase):
+    """Drafts on campaign/<lane>-try: one line each, under a heading of their own."""
+    TEXT = "# mac\n\n## Rounds, newest first\n\n- PASSED: a\n- FAILED: b\n\n| commit | what | by | result |\n|---|---|---|---|\n| `%s` | x | y | passed |\n" % ("a" * 40)
+
+    def test_lines_and_heading(self):
+        import trials
+        with tempfile.TemporaryDirectory() as d:
+            name = os.path.join(d, "mac-results.md")
+            with open(name, "w") as f:
+                f.write(self.TEXT)
+            with mock.patch.object(trials, "path", lambda lane: name), mock.patch.object(gate, "one_line", lambda c: c[:9] + " a step"):
+                trials.write("mac", "b" * 40, "")
+                trials.write("mac", "c" * 40, "not the same\n code | in F")
+            text = open(name).read()
+            before, lines, after = trials.section(text)
+            self.assertEqual([re.search("(NOT )?IDENTICAL `(.)", l).group(0) for l in lines.splitlines()], ["NOT IDENTICAL `c", "IDENTICAL `b"])
+            self.assertIn("a step: not the same code | in F\n", lines)
+            self.assertEqual(before.replace(trials.HEADING, "") + after.lstrip("\n"), self.TEXT)
+            with mock.patch.object(gate.machine, "REPO", d), mock.patch.object(gate, "RESULTS", "%s-results.md"):
+                self.assertEqual(gate.known("mac"), {"a" * 40: "passed"})  # a trial is no result of the lane's step
+
+    def test_which_commits(self):
+        import trials
+        asked = []
+
+        def git(*a):
+            if a[0] == "for-each-ref":
+                return "origin/campaign/mac-05\norigin/campaign/mac-try\norigin/campaign/mac-try-2\norigin/campaign/lap1-06\n"
+            asked.append(a)
+            return "b" * 40 + "\n" + "d" * 40 + "\n"
+        with tempfile.TemporaryDirectory() as d:
+            name = os.path.join(d, "r.md")
+            with open(name, "w") as f:
+                f.write(trials.HEADING + "- x IDENTICAL `%s` a\n" % ("b" * 40))
+            with mock.patch.object(trials, "path", lambda lane: name), mock.patch.object(trials.guard, "git", git):
+                self.assertEqual(trials.waiting(), {"mac": ["d" * 40]})
+        self.assertIn("^origin/campaign/mac-05", asked[0])
+        self.assertIn("origin/campaign/mac-try-2", asked[0])
+        self.assertNotIn("^origin/campaign/mac-try", asked[0])
+
+    def test_an_error_is_an_answer(self):
+        import trials
+        with mock.patch.object(trials.identical, "check_commits", side_effect=RuntimeError("no build")):
+            self.assertIn("no build", trials.compared(None, "c"))
+        with mock.patch.object(trials.identical, "check_commits", return_value=[]), mock.patch.object(trials.wrapped, "in_commit", return_value="other settings"):
+            self.assertEqual(trials.compared(None, "c"), "other settings")
+
+    def test_a_trial_branch_hides_no_lane_and_is_not_played(self):
+        import rounds
+
+        def git(*a):
+            if a[0] == "for-each-ref":
+                return "origin/campaign/mac-05\norigin/campaign/mac-try-6"
+            return "x\n" if a[0] == "merge-base" and gate.MAIN not in a else None
+        with mock.patch.object(rounds.guard, "git", git), mock.patch.object(gate, "pending", lambda b: ["c"]), mock.patch.object(gate, "known", lambda lane: {}):
+            self.assertEqual(rounds.branches(), (["origin/campaign/mac-05"], {}))
+
+
 class Wrapped(unittest.TestCase):
     """A helper taken out of an #if block stands inside an #if of its own."""
     G = "void G(int a)\n{\n#ifdef PORT\n%s#endif\n\tB(a);\n}\n"

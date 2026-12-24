@@ -82,6 +82,32 @@ IsInsideBox(int xpos, int ypos, int zpos)
 	return xpos == 0 && ypos == 0 && zpos == 0;
 }
 
+static bool
+ProcessSphereInsideBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float mindistsq)
+{
+	CVector p;
+	CVector dist;
+
+	p = (box.min + box.max)*0.5f;
+
+	dist = sph.center - p;
+	float lensq = dist.MagnitudeSqr();
+	if(lensq < mindistsq){
+		point.normal = dist * (1.0f/Sqrt(lensq));
+		point.point = sph.center - point.normal;
+#ifndef VU_COLLISION
+		point.surfaceA = sph.surface;
+		point.pieceA = sph.piece;
+		point.surfaceB = box.surface;
+		point.pieceB = box.piece;
+#endif
+
+		SetDepthInsideBox(sph, box, dist, point);
+		return true;
+	}
+	return false;
+}
+
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -112,23 +138,7 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 
 	if(IsInsideBox(xpos, ypos, zpos)){
 		// sphere is inside the box
-		p = (box.min + box.max)*0.5f;
-
-		dist = sph.center - p;
-		float lensq = dist.MagnitudeSqr();
-		if(lensq < mindistsq){
-			point.normal = dist * (1.0f/Sqrt(lensq));
-			point.point = sph.center - point.normal;
-#ifndef VU_COLLISION
-			point.surfaceA = sph.surface;
-			point.pieceA = sph.piece;
-			point.surfaceB = box.surface;
-			point.pieceB = box.piece;
-#endif
-
-			SetDepthInsideBox(sph, box, dist, point);
-			return true;
-		}
+		return ProcessSphereInsideBox(sph, box, point, mindistsq);
 	}else{
 		// sphere is outside.
 		// closest point on box:

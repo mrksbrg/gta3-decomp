@@ -77,6 +77,19 @@ BlockWheelWhenMoving(tWheelState *wheelState, float contactSpeedFwd)
 		*wheelState = WHEEL_STATE_FIXED;
 }
 
+static void
+HoldWhenNotBraking(CVehicle *veh, bool bBraking, float &brake)
+{
+	if(!bBraking){
+		if(veh->m_fGasPedal < 0.01f){
+			HoldWithHandbrake(veh, brake);
+#ifdef FIX_BUGS
+			brake *= CTimer::GetTimeStepFix();
+#endif
+		}
+	}
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -141,14 +154,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		//fwd *= CTimer::GetTimeStepFix();
 #endif
 
-		if(!bBraking){
-			if(m_fGasPedal < 0.01f){
-				HoldWithHandbrake(this, brake);
-#ifdef FIX_BUGS
-				brake *= CTimer::GetTimeStepFix();
-#endif
-			}
-		}
+		HoldWhenNotBraking(this, bBraking, brake);
 
 		if(brake > adhesion){
 			BlockWheelWhenMoving(wheelState, contactSpeedFwd);
