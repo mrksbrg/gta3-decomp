@@ -284,13 +284,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 			pos = pPed->GetPosition();
 		float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]);
 		heading += HALFPI;
-		if (heading > TWOPI)
-			heading -= TWOPI;
-		if (!pVehicle) {
-			pPed->m_fRotationCur = heading;
-			pPed->m_fRotationDest = heading;
-			pPed->SetHeading(heading);
-		}
+		TurnPedIfOnFoot(pPed, pVehicle, heading);
 		return 0;
 	}
 	case COMMAND_STORE_WANTED_LEVEL:
