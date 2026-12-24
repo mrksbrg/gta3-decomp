@@ -148,6 +148,22 @@ PlayEcho(CPed *ped)
 	}
 }
 
+static void
+HitWithMeleeWeapon(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
+{
+	if (weaponAnimAssoc->animId == ANIM_STD_WEAPON_BAT_V || weaponAnimAssoc->animId == ANIM_STD_WEAPON_BAT_H) {
+		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_WEAPON_BAT_ATTACK, 1.0f);
+	} else if (weaponAnimAssoc->animId == ANIM_STD_PARTIAL_PUNCH) {
+		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
+	}
+
+	weaponAnimAssoc->speed = 0.5f;
+
+	if (ped->bIsAttacking || CTimer::GetTimeInMilliseconds() < ped->m_shootTimer) {
+		weaponAnimAssoc->callbackType = 0;
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -268,17 +284,7 @@ CPed::Attack(void)
 				return;
 			}
 		} else {
-			if (weaponAnimAssoc->animId == ANIM_STD_WEAPON_BAT_V || weaponAnimAssoc->animId == ANIM_STD_WEAPON_BAT_H) {
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_BAT_ATTACK, 1.0f);
-			} else if (weaponAnimAssoc->animId == ANIM_STD_PARTIAL_PUNCH) {
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
-			}
-
-			weaponAnimAssoc->speed = 0.5f;
-
-			if (bIsAttacking || CTimer::GetTimeInMilliseconds() < m_shootTimer) {
-				weaponAnimAssoc->callbackType = 0;
-			}
+			HitWithMeleeWeapon(this, weaponAnimAssoc);
 		}
 
 		attackShouldContinue = false;

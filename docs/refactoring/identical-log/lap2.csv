@@ -1613,3 +1613,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CheckForPedsOnGroundToAttack,src/peds/PedStartAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartAttack.cpp: CheckForPedsOnGroundToAttack differs; CGeneral::LimitRadianAngle is new
 2026-12-24,,P,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartFight.cpp: CheckForPedsOnGroundToAttack differs
+2026-12-24,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
