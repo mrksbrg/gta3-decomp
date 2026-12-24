@@ -193,6 +193,26 @@ IsMomentOfPumping(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime)
 }
 
 static void
+DropShell(CPed *ped, CVector &firePos)
+{
+	ped->TransformToNode(firePos, PED_HANDR);
+
+	CVector gunshellPos(
+		firePos.x - 0.6f * ped->GetForward().x,
+		firePos.y - 0.6f * ped->GetForward().y,
+		firePos.z - 0.15f * ped->GetUp().z
+	);
+
+	CVector2D gunshellRot(
+		ped->GetRight().x,
+		ped->GetRight().y
+	);
+
+	gunshellRot.Normalise();
+	ped->GetWeapon()->AddGunshell(ped, gunshellPos, gunshellRot, 0.025f);
+}
+
+static void
 EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc)
 {
 	float weaponAnimTime;
@@ -202,21 +222,7 @@ EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weap
 	firePos = ourWeapon->m_vecFireOffset;
 
 	if (IsMomentOfPumping(weaponAnimAssoc, weaponAnimTime)) {
-		ped->TransformToNode(firePos, PED_HANDR);
-
-		CVector gunshellPos(
-			firePos.x - 0.6f * ped->GetForward().x,
-			firePos.y - 0.6f * ped->GetForward().y,
-			firePos.z - 0.15f * ped->GetUp().z
-		);
-
-		CVector2D gunshellRot(
-			ped->GetRight().x,
-			ped->GetRight().y
-		);
-
-		gunshellRot.Normalise();
-		ped->GetWeapon()->AddGunshell(ped, gunshellPos, gunshellRot, 0.025f);
+		DropShell(ped, firePos);
 	}
 }
 
