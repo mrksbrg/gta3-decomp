@@ -70,6 +70,17 @@ SetPedals(CAutomobile *car, float speed, float acceleration)
 	}
 }
 
+static void
+TurnFrontWheels(CAutomobile *car)
+{
+	static float fValue;	// why static?
+	if(car->m_fSteerInput < 0.0f)
+		fValue = -sq(car->m_fSteerInput);
+	else
+		fValue = sq(car->m_fSteerInput);
+	car->m_fSteerAngle = DEGTORAD(car->pHandling->fSteeringLock) * fValue;
+}
+
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
@@ -110,12 +121,7 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 	SetPedals(this, speed, acceleration);
 
 	// Actually turn wheels
-	static float fValue;	// why static?
-	if(m_fSteerInput < 0.0f)
-		fValue = -sq(m_fSteerInput);
-	else
-		fValue = sq(m_fSteerInput);
-	m_fSteerAngle = DEGTORAD(pHandling->fSteeringLock) * fValue;
+	TurnFrontWheels(this);
 
 	if(bComedyControls){
 #if 0	// old comedy controls from PS2 - same as bike's
