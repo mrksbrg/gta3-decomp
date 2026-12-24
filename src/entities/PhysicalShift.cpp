@@ -68,6 +68,20 @@ IsUnderFallenStreetLight(CPhysical *A, CPhysical *B)
 		IsStreetLight(B->GetModelIndex());
 }
 
+static bool
+CanAlwaysShift(CPhysical *A, CPhysical *B, CObject *Bobj)
+{
+	bool canshift;
+
+	if(B->IsBuilding() ||
+	   B->IsObject() && B->bInfiniteMass ||
+	   A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged)
+		canshift = true;
+	else
+		canshift = false;
+	return canshift;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -100,12 +114,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			Bobj = (CObject*)B;
 			skipShift = false;
 
-			if(B->IsBuilding() ||
-			   B->IsObject() && B->bInfiniteMass ||
-			   A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged)
-				canshift = true;
-			else
-				canshift = false;
+			canshift = CanAlwaysShift(A, B, Bobj);
 
 			if(B == A ||
 			   B->m_scanCode == CWorld::GetCurrentScanCode() ||
