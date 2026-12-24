@@ -229,6 +229,15 @@ PickLink(CPathNode &node)
 	return node.firstLink + CGeneral::GetRandomNumber() % node.numLinks;
 }
 
+static CVector
+PickPositionBetween(CPathFind *paths, int32 node1, int32 node2, float *pPositionBetweenNodes)
+{
+	float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
+	*pPositionBetweenNodes = f2;
+	CVector pos = GetPositionBetween(paths, node1, node2, f2);
+	return pos;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -250,9 +259,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 			if(IsEitherDisabled(this, node1, node2))
 				continue;
 
-			float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
-			*pPositionBetweenNodes = f2;
-			CVector pos = GetPositionBetween(this, node1, node2, f2);
+			CVector pos = PickPositionBetween(this, node1, node2, pPositionBetweenNodes);
 			if(!(Distance2D(pos, x, y) < maxDist+20.0f))
 				continue;
 
