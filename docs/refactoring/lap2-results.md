@@ -4,6 +4,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 07:36 PASSED: campaign/lap2-09 at 4d23a5141060222cbd75d99be09b35d7a7f36852, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
+- 2026-12-24 07:27 PASSED: campaign/lap2-09 at 4d23a51410 and campaign/mac-04 at 3767db9ff9, merged together with master b8e6ab6d70, 112 of 112
 - 2026-12-24 07:06 CHECKED: the undone steps in campaign/lap2-09 at 4d23a514. What is left in CarRender rests on measured lines (100 runs, 6 for the middle wheels, 3 for the Dodo). What is left in WeaponImpact does too: both calls AddSparks(point, 16) replace loops whose bodies 18 and 17 runs executed. The four new steps with replayed lines (b0c27f71, 94e20832, c7593dcc, 62726e37) hold as well. lap2-08 is left out, lap2-09 takes its place
 - 2026-12-24 06:37 Clang build of campaign/lap2-08 at 0915da01: all ten boat runs (s10, s11, s25) reach the end, and so do the other 102. They play as the original's baseline does, apart from runs that master's clang build plays otherwise too; two runs differed once (s3_seed3, s31_seed1) and not in 6 and 4 repeats
 - 2026-12-24 06:24 replayed.py reads functions with `#if` now. At master b8e6ab6d all seven that you named can be read: CPed::Fight, CPed::CollideWithPed, CPed::SetObjective, CPlayerPed::ProcessPlayerWeapon, CPhysical::ApplyCollisionAlt, CPopulation::ManagePopulation and CBoat::ProcessControl. A changed line inside an `#if` counts only if that very line was measured. Merge campaign/win-01 to get it
@@ -93,3 +95,5 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `32e3e8c7d1e6354f825bae0644e5eb8e8a1786be` | refactor(PedFightStrike): simplify CPed::FightStrike | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
 | `95b67f195681024a4b5e4cb6685680a0df9e3e62` | refactor(CarRender): simplify CAutomobile::Render | replayed lines, checked again | reverted where it was not proven, by 5e3bf3ce; what is left was measured |
 | `ae985a5828928b15f60b8b307ab332dee9e37d46` | refactor(CarRender): simplify CAutomobile::Render | replayed lines, checked again | reverted where it was not proven, by 5e3bf3ce; what is left was measured |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..4d23a5141060222cbd75d99be09b35d7a7f36852` | 1024 commits | all 112 runs, merged with 3767db9ff9 | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..4d23a5141060222cbd75d99be09b35d7a7f36852` | 1024 commits | all 112 runs, merged with master only | passed |

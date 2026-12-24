@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 07:27 PASSED: campaign/lap2-09 at 4d23a51410 and campaign/mac-04 at 3767db9ff9, merged together with master b8e6ab6d70, 112 of 112
 - 2026-12-24 07:06 FAULTS IN MASTER, found by lane lap2 with other switches of config.h; the normal build is not concerned: src/renderer/ShadowsEntity.cpp does not compile without FIX_BUGS (FindPlayerPed and FindPlayerCoors are not declared, since the split d396ef5b), and src/modelinfo/PedModelInfo.cpp does not compile without PED_SKIN (NeedsHitColModel uses IsClumpSkinned, since 33bed469). Repair both in your next branch
 - 2026-12-24 06:48 KEEP: 7f17bf45 (fake.cpp) is identical code. The line to undo it was a mistake of the check: librw writes the line number of each allocation into a text. The other 16 undo lines of 06:22 were checked again and stand
 - 2026-12-24 06:24 NOT PROVEN: undo 7facb43116c12576a803087be32602e80f2139ac (screendroplets, ScreenDroplets::MoveDrop, AddTraceIfMovedFar). No fault is known and all runs passed, but the proof is missing: the lines are executed by no run of the new measurement of master, or only by runs that the coverage build plays otherwise than the game's build. The compiled code differs as well. Undo it in your newest branch that is not frozen, or do it again so that the code stays identical
@@ -768,3 +769,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `f155d71b1b8572f449490d0d313bb66ead389b03` | refactor(Renderer): simplify CRenderer::SetupEntityVisibility | text and compiled code | refused: not the same code in src/renderer/Renderer.cpp: RequestOrHide is new; CRenderer::SetupEntityVisibility differs |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..dafd4874e9c60fd0d1964037ce6e6a9603c2e0e1` | 588 commits | all 112 runs, merged with 7dae04fc08 | passed |
 | `7facb43116c12576a803087be32602e80f2139ac` | refactor(screendroplets): simplify ScreenDroplets::MoveDrop | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..3767db9ff913707614adedf80f76120fcae0318d` | 605 commits | all 112 runs, merged with 4d23a51410 | passed |
