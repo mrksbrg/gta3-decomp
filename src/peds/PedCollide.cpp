@@ -253,10 +253,7 @@ TurnAwayFromPed(CPed *ped, CPed *collideWith, const CVector &posDiff)
 		TurnToFreeSide(ped, posDiff);
 	} else {
 		// He's on our right side
-		if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f)
-			collideWith->m_fRotationCur -= collideWith->m_headingRate;
-		else
-			collideWith->m_fRotationCur += collideWith->m_headingRate;
+		TurnToFreeSide(collideWith, posDiff);
 	}
 }
 
