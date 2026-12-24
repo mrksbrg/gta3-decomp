@@ -352,14 +352,20 @@ RemovePoint(int j)
 	NumTestPoints--;
 }
 
+static bool
+IsSamePoint(int i, int j)
+{
+	return aTestPointsX[j] == aTestPointsX[i] &&
+	       aTestPointsY[j] == aTestPointsY[i] &&
+	       aTestPointsZ[j] == aTestPointsZ[i];
+}
+
 static void
 RemoveDuplicatePoints(void)
 {
 	for(int i = 0; i < NumTestPoints; i++)
 		for(int j = i+1; j < NumTestPoints; j++)
-			if(aTestPointsX[j] == aTestPointsX[i] &&
-			   aTestPointsY[j] == aTestPointsY[i] &&
-			   aTestPointsZ[j] == aTestPointsZ[i]){
+			if(IsSamePoint(i, j)){
 				// get rid of [j]
 				RemovePoint(j);
 			}

@@ -998,3 +998,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,MarkNeighbours,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: MarkNeighbours differs
 2026-12-24,,E,MarkFreePoints,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,RemoveDuplicatePoints,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,RemoveDuplicatePoints,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
