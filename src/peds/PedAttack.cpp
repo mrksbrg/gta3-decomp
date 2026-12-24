@@ -274,6 +274,22 @@ CPed::SetAttack(CEntity *victim)
 	SetLookTimer(100);
 }
 
+static void
+GetFirePos(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc, CVector &firePos)
+{
+	firePos = ourWeapon->m_vecFireOffset;
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT) {
+		if (weaponAnimAssoc->animId == ourWeapon->m_Anim2ToPlay)
+			firePos.z = 0.7f * ourWeapon->m_fRadius - 1.0f;
+
+		firePos = ped->GetMatrix() * firePos;
+	} else if (ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
+		ped->TransformToNode(firePos, weaponAnimAssoc->animId == ANIM_STD_KICKGROUND ? PED_FOOTR : PED_HANDR);
+	} else {
+		firePos = ped->GetMatrix() * firePos;
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -370,17 +386,7 @@ CPed::Attack(void)
 			weaponAnimAssoc->speed = 1.0f;
 
 	} else {
-		firePos = ourWeapon->m_vecFireOffset;
-		if (GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT) {
-			if (weaponAnimAssoc->animId == ourWeapon->m_Anim2ToPlay)
-				firePos.z = 0.7f * ourWeapon->m_fRadius - 1.0f;
-
-			firePos = GetMatrix() * firePos;
-		} else if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
-			TransformToNode(firePos, weaponAnimAssoc->animId == ANIM_STD_KICKGROUND ? PED_FOOTR : PED_HANDR);
-		} else {
-			firePos = GetMatrix() * firePos;
-		}
+		GetFirePos(this, ourWeapon, weaponAnimAssoc, firePos);
 			
 		GetWeapon()->Fire(this, &firePos);
 
