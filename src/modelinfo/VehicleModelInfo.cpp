@@ -980,13 +980,28 @@ IsSectionEnd(const char *line, int start)
 	return line[start] == 'e' && line[start + 1] == 'n' && line[start + 2] == 'd';
 }
 
+static void
+CleanColourLine(char *line, int start)
+{
+	int end;
+
+	// find end of line
+	for(end = start; ; end++){
+		if(line[end] == '\0' || line[end] == '\n')
+			break;
+		if(line[end] == ',' || line[end] == '\r')
+			line[end] = ' ';
+	}
+	line[end] = '\0';
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
 	int fd;
 	int i;
 	char line[1024];
-	int start, end;
+	int start;
 	int section, numCols;
 	enum {
 		NONE,
@@ -1009,14 +1024,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 		for(start = 0; ; start++)
 			if(line[start] > ' ' || line[start] == '\0' || line[start] == '\n')
 				break;
-		// find end of line
-		for(end = start; ; end++){
-			if(line[end] == '\0' || line[end] == '\n')
-				break;
-			if(line[end] == ',' || line[end] == '\r')
-				line[end] = ' ';
-		}
-		line[end] = '\0';
+		CleanColourLine(line, start);
 
 		// empty line
 		if(line[start] == '#' || line[start] == '\0')
