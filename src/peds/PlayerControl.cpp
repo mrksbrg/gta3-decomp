@@ -294,6 +294,24 @@ IsFreeMouseCam()
 }
 #endif
 
+static void
+SprintOrJump(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->m_nPedState == PED_JUMP) {
+		MoveInJump(player);
+	}
+
+	if (CanSprintNow(player, padUsed)) {
+		player->m_nMoveState = PEDMOVE_SPRINT;
+	}
+	if (player->m_nPedState != PED_FIGHT)
+		player->SetRealMoveAnim();
+
+	if (CanJumpNow(player, padUsed)) {
+		JumpNow(player);
+	}
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -329,17 +347,5 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 		m_fMoveSpeed = 0.0f;
 	}
 
-	if (m_nPedState == PED_JUMP) {
-		MoveInJump(this);
-	}
-
-	if (CanSprintNow(this, padUsed)) {
-		m_nMoveState = PEDMOVE_SPRINT;
-	}
-	if (m_nPedState != PED_FIGHT)
-		SetRealMoveAnim();
-
-	if (CanJumpNow(this, padUsed)) {
-		JumpNow(this);
-	}
+	SprintOrJump(this, padUsed);
 }
