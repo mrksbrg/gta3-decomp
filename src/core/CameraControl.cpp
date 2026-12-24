@@ -389,6 +389,12 @@ IsGarageCamPositionNeeded(CCamera *cam)
 	       cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
 }
 
+static bool
+IsInterpolationOfScriptStarting(CCamera *cam)
+{
+	return cam->m_uiTransitionState == 0 && cam->m_bStartInterScript && cam->m_iTypeOfSwitch == INTERPOLATION;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1112,7 +1118,7 @@ CCamera::CamControl(void)
 		}
 	}else{
 		// not following player
-		if(m_uiTransitionState == 0 && m_bStartInterScript && m_iTypeOfSwitch == INTERPOLATION){
+		if(IsInterpolationOfScriptStarting(this)){
 			ReqMode = m_iModeToGoTo;
 			StartTransition(ReqMode);
 			pTargetEntity->RegisterReference(&pTargetEntity);
