@@ -1155,6 +1155,12 @@ CRenderer::RequestObjectsInFrustum(void)
 	}
 }
 
+static bool
+IsVehicleOrPed(CEntity *ent)
+{
+	return ent->IsVehicle() || ent->IsPed();
+}
+
 void
 CRenderer::InsertEntityIntoList(CEntity *ent)
 {
@@ -1164,7 +1170,7 @@ CRenderer::InsertEntityIntoList(CEntity *ent)
 
 #ifdef NEW_RENDERER
 	// TODO: there are more flags being checked here
-	if(gbNewRenderer && (ent->IsVehicle() || ent->IsPed()))
+	if(gbNewRenderer && (IsVehicleOrPed(ent)))
 		ms_aVisibleVehiclePtrs[ms_nNoOfVisibleVehicles++] = ent;
 	else if(gbNewRenderer && ent->IsBuilding()){
 		EntityInfo info;
