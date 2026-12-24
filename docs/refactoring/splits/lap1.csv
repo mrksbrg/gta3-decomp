@@ -79,3 +79,6 @@ src/core/WorldFindInCube.cpp,src/core/WorldFind.cpp,86ebf22808
 src/core/WorldTestSphere.cpp,src/core/WorldFind.cpp,86ebf22808
 src/core/WorldLineOfSightClear.cpp,src/core/WorldLineOfSight.cpp,7e1a765839
 src/core/WorldVerticalLine.cpp,src/core/WorldLineOfSight.cpp,7e1a765839
+src/core/CamFight.cpp,src/core/Cam.cpp,d5bd257244
+src/core/CamHeight.cpp,src/core/Cam.cpp,d5bd257244
+src/core/CamLook.cpp,src/core/Cam.cpp,d5bd257244
