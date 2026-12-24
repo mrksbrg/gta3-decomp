@@ -8,6 +8,17 @@
 #include "ControllerConfig.h"
 #include "Font.h"
 
+static void
+ShowNoNumbers(uint16 style, int32 i)
+{
+	CMessages::BIGMessages[style].m_Stack[i].m_nNumber[0] = -1;
+	CMessages::BIGMessages[style].m_Stack[i].m_nNumber[1] = -1;
+	CMessages::BIGMessages[style].m_Stack[i].m_nNumber[2] = -1;
+	CMessages::BIGMessages[style].m_Stack[i].m_nNumber[3] = -1;
+	CMessages::BIGMessages[style].m_Stack[i].m_nNumber[4] = -1;
+	CMessages::BIGMessages[style].m_Stack[i].m_nNumber[5] = -1;
+}
+
 void
 CMessages::AddBigMessageQ(wchar *msg, uint32 time, uint16 style)
 {
@@ -26,12 +37,7 @@ CMessages::AddBigMessageQ(wchar *msg, uint32 time, uint16 style)
 	BIGMessages[style].m_Stack[i].m_nFlag = 0;
 	BIGMessages[style].m_Stack[i].m_nTime = time;
 	BIGMessages[style].m_Stack[i].m_nStartTime = CTimer::GetTimeInMilliseconds();
-	BIGMessages[style].m_Stack[i].m_nNumber[0] = -1;
-	BIGMessages[style].m_Stack[i].m_nNumber[1] = -1;
-	BIGMessages[style].m_Stack[i].m_nNumber[2] = -1;
-	BIGMessages[style].m_Stack[i].m_nNumber[3] = -1;
-	BIGMessages[style].m_Stack[i].m_nNumber[4] = -1;
-	BIGMessages[style].m_Stack[i].m_nNumber[5] = -1;
+	ShowNoNumbers(style, i);
 	BIGMessages[style].m_Stack[i].m_pString = nil;
 }
 
