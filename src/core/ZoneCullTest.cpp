@@ -360,6 +360,35 @@ RemoveDuplicatePoints(void)
 }
 
 static void
+MarkNeighbours(CCullZone *zone, int x, int y, int z)
+{
+	float pX = x*StepX + zone->minx;
+	float pY = y*StepY + zone->miny;
+	float pZ = z*StepZ + zone->minz;
+
+	if(x > 0 && !(MEM(x-1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ)))
+		MEM(x-1, y, z) |= FLAG_FREE;
+	if(x < ElementsX-1 && !(MEM(x+1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ)))
+		MEM(x+1, y, z) |= FLAG_FREE;
+
+	if(y > 0 && !(MEM(x, y-1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ)))
+		MEM(x, y-1, z) |= FLAG_FREE;
+	if(y < ElementsY-1 && !(MEM(x, y+1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ)))
+		MEM(x, y+1, z) |= FLAG_FREE;
+
+	if(z > 0 && !(MEM(x, y, z-1) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ)))
+		MEM(x, y, z-1) |= FLAG_FREE;
+	if(z < ElementsZ-1 && !(MEM(x, y, z+1) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ)))
+		MEM(x, y, z+1) |= FLAG_FREE;
+}
+
+static void
 MarkFreePoints(CCullZone *zone)
 {
 	bool notDoneYet;
@@ -371,30 +400,7 @@ MarkFreePoints(CCullZone *zone)
 					if(!(MEM(x, y, z) & FLAG_FREE) || MEM(x, y, z) & FLAG_PROCESSED)
 						continue;
 
-					float pX = x*StepX + zone->minx;
-					float pY = y*StepY + zone->miny;
-					float pZ = z*StepZ + zone->minz;
-
-					if(x > 0 && !(MEM(x-1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ)))
-						MEM(x-1, y, z) |= FLAG_FREE;
-					if(x < ElementsX-1 && !(MEM(x+1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ)))
-						MEM(x+1, y, z) |= FLAG_FREE;
-
-					if(y > 0 && !(MEM(x, y-1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ)))
-						MEM(x, y-1, z) |= FLAG_FREE;
-					if(y < ElementsY-1 && !(MEM(x, y+1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ)))
-						MEM(x, y+1, z) |= FLAG_FREE;
-
-					if(z > 0 && !(MEM(x, y, z-1) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ)))
-						MEM(x, y, z-1) |= FLAG_FREE;
-					if(z < ElementsZ-1 && !(MEM(x, y, z+1) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ)))
-						MEM(x, y, z+1) |= FLAG_FREE;
+					MarkNeighbours(zone, x, y, z);
 
 					notDoneYet = true;
 					MEM(x, y, z) |= FLAG_PROCESSED;
