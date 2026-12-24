@@ -536,11 +536,18 @@ def snapshot(commit):
     return root
 
 
+def age(folder):
+    try:
+        return os.path.getmtime(folder)
+    except OSError:  # another thread has just deleted it
+        return 0
+
+
 def prune(keep=6):
     """Deletes this tool's oldest source folders."""
     if os.path.isdir(WORK):
         dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(r"src_[0-9a-f]{16}$", d)]
-        for d in sorted(dirs, key=os.path.getmtime, reverse=True)[keep:]:
+        for d in sorted(dirs, key=age, reverse=True)[keep:]:
             shutil.rmtree(d, ignore_errors=True)
 
 
