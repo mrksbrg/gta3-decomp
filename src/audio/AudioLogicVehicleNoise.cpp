@@ -355,6 +355,12 @@ SetSkidSampleForSurface(cAudioManager *audio, uint8 surface, float skidVal, uint
 	}
 }
 
+static bool
+IsFrontWheel(uint8 wheel)
+{
+	return wheel == CARWHEEL_FRONT_LEFT || wheel == CARWHEEL_FRONT_RIGHT;
+}
+
 static float
 FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
 {
@@ -362,7 +368,7 @@ FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, c
 	case '4':
 		return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	case 'F':
-		if (wheel == CARWHEEL_FRONT_LEFT || wheel == CARWHEEL_FRONT_RIGHT)
+		if (IsFrontWheel(wheel))
 			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	case 'R':
