@@ -1180,74 +1180,6 @@ void CGarage::RemoveCarsBlockingDoorNotInside()
 	}
 }
 
-void CGarages::PrintMessages()
-{
-	if (CTimer::GetTimeInMilliseconds() > MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime) {
-#ifdef FIX_BUGS
-		CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.5f));
-#else
-		CFont::SetScale(1.2f, 1.5f);
-#endif
-		CFont::SetPropOn();
-		CFont::SetJustifyOff();
-		CFont::SetBackgroundOff();
-#ifdef FIX_BUGS
-		CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 50));
-#else
-		CFont::SetCentreSize(SCREEN_WIDTH - 50);
-#endif
-		CFont::SetCentreOn();
-		CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-
-#if defined(PS2_HUD) || defined (FIX_BUGS)
-		float y_offset = SCREEN_HEIGHT / 3; // THIS is PS2 calculation
-#else
-		float y_offset = SCREEN_HEIGHT / 2 - SCREEN_SCALE_Y(84.0f); // This is PC and results in text being written over some HUD elements
-#endif
-
-		if (MessageNumberInString2 >= 0) {
-			CMessages::InsertNumberInString(TheText.Get(MessageIDString), MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1, gUString);
-#ifdef FIX_BUGS
-			CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), y_offset - SCREEN_SCALE_Y(40.0f) + SCREEN_SCALE_Y(2.0f), gUString);
-#else
-			CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, y_offset - 40.0f + 2.0f, gUString);
-#endif
-			CFont::SetColor(CRGBA(89, 115, 150, 255));
-#ifdef FIX_BUGS
-			CFont::PrintString(SCREEN_WIDTH / 2, y_offset - SCREEN_SCALE_Y(40.0f), gUString);
-#else
-			CFont::PrintString(SCREEN_WIDTH / 2, y_offset - 40.0f, gUString);
-#endif
-		}
-		else if (MessageNumberInString >= 0) {
-			CMessages::InsertNumberInString(TheText.Get(MessageIDString), MessageNumberInString, -1, -1, -1, -1, -1, gUString);
-#ifdef FIX_BUGS
-			CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), y_offset - SCREEN_SCALE_Y(40.0f) + SCREEN_SCALE_Y(2.0f), gUString);
-#else
-			CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, y_offset - 40.0f + 2.0f, gUString);
-#endif
-
-			CFont::SetColor(CRGBA(89, 115, 150, 255));
-				
-#ifdef FIX_BUGS
-			CFont::PrintString(SCREEN_WIDTH / 2, y_offset - SCREEN_SCALE_Y(40.0f), gUString);
-#else
-			CFont::PrintString(SCREEN_WIDTH / 2, y_offset - 40.0f, gUString);
-#endif
-		}
-		else {
-#ifdef FIX_BUGS
-			CFont::PrintString(SCREEN_WIDTH / 2 - SCREEN_SCALE_X(2.0f), y_offset - SCREEN_SCALE_Y(2.0f), TheText.Get(MessageIDString));
-#else
-			CFont::PrintString(SCREEN_WIDTH / 2 - 2.0f, y_offset - 2.0f, TheText.Get(MessageIDString));
-#endif
-			CFont::SetColor(CRGBA(89, 115, 150, 255));
-			CFont::PrintString(SCREEN_WIDTH / 2, y_offset, TheText.Get(MessageIDString));
-		}
-	}
-}
-
 bool CGarages::IsCarSprayable(CVehicle * pVehicle)
 {
 	switch (pVehicle->GetModelIndex()) {
@@ -1265,25 +1197,6 @@ bool CGarages::IsCarSprayable(CVehicle * pVehicle)
 		break;
 	}
 	return true;
-}
-
-void CGarages::TriggerMessage(const char* text, int16 num1, uint16 time, int16 num2)
-{
-	if (strcmp(text, MessageIDString) == 0 &&
-		CTimer::GetTimeInMilliseconds() >= MessageStartTime &&
-		CTimer::GetTimeInMilliseconds() <= MessageEndTime) {
-		if (CTimer::GetTimeInMilliseconds() - MessageStartTime <= 500)
-			return;
-		MessageStartTime = CTimer::GetTimeInMilliseconds() - 500;
-		MessageEndTime = CTimer::GetTimeInMilliseconds() - 500 + time;
-	}
-	else {
-		strcpy(MessageIDString, text);
-		MessageStartTime = CTimer::GetTimeInMilliseconds();
-		MessageEndTime = CTimer::GetTimeInMilliseconds() + time;
-	}
-	MessageNumberInString = num1;
-	MessageNumberInString2 = num2;
 }
 
 void CGarages::SetTargetCarForMissonGarage(int16 garage, CVehicle * pVehicle)
@@ -1449,87 +1362,6 @@ void CGarage::CenterCarInGarage(CVehicle* pVehicle)
 	}
 	if (!IsEntityEntirelyInside3D(pVehicle, 0.1f))
 		pVehicle->SetPosition(pos);
-}
-
-static bool
-IsHideOutToClose(int i)
-{
-	return CGarages::aGarages[i].m_eGarageState != GS_FULLYCLOSED &&
-		(CGarages::aGarages[i].m_eGarageType != GARAGE_HIDEOUT_ONE || !CGarages::aGarages[i].IsAnyCarBlockingDoor());
-}
-
-static void
-CloseHideOutGarage(int i)
-{
-	if (IsHideOutToClose(i)) {
-		CGarages::aGarages[i].m_eGarageState = GS_FULLYCLOSED;
-		switch (CGarages::aGarages[i].m_eGarageType) {
-		case GARAGE_HIDEOUT_ONE:
-			CGarages::aGarages[i].StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse1, NUM_GARAGE_STORED_CARS);
-			CGarages::aGarages[i].RemoveCarsBlockingDoorNotInside();
-			break;
-		case GARAGE_HIDEOUT_TWO:
-			CGarages::aGarages[i].StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse2, NUM_GARAGE_STORED_CARS);
-			CGarages::aGarages[i].RemoveCarsBlockingDoorNotInside();
-			break;
-		case GARAGE_HIDEOUT_THREE:
-			CGarages::aGarages[i].StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse3, NUM_GARAGE_STORED_CARS);
-			CGarages::aGarages[i].RemoveCarsBlockingDoorNotInside();
-			break;
-		default:
-			break;
-		}
-	}
-}
-
-void CGarages::CloseHideOutGaragesBeforeSave()
-{
-	for (int i = 0; i < NUM_GARAGES; i++) {
-		if (aGarages[i].m_eGarageType != GARAGE_HIDEOUT_ONE &&
-			aGarages[i].m_eGarageType != GARAGE_HIDEOUT_TWO &&
-			aGarages[i].m_eGarageType != GARAGE_HIDEOUT_THREE)
-			continue;
-		CloseHideOutGarage(i);
-		aGarages[i].m_fDoorPos = 0.0f;
-		aGarages[i].UpdateDoorsHeight();
-	}
-}
-
-static bool
-IsPointInsideGarage(const CVector &point, int i)
-{
-	return point.x > CGarages::aGarages[i].m_fX1 && point.x < CGarages::aGarages[i].m_fX2 &&
-		point.y > CGarages::aGarages[i].m_fY1 && point.y < CGarages::aGarages[i].m_fY2 &&
-		point.z > CGarages::aGarages[i].m_fZ1 && point.z < CGarages::aGarages[i].m_fZ2;
-}
-
-bool CGarages::IsPointWithinHideOutGarage(Const CVector& point)
-{
-	for (int i = 0; i < NUM_GARAGES; i++) {
-		switch (aGarages[i].m_eGarageType) {
-		case GARAGE_HIDEOUT_ONE:
-		case GARAGE_HIDEOUT_TWO:
-		case GARAGE_HIDEOUT_THREE:
-			if (IsPointInsideGarage(point, i))
-				return true;
-		default: break;
-		}
-	}
-	return false;
-}
-
-bool CGarages::IsPointWithinAnyGarage(Const CVector& point)
-{
-	for (int i = 0; i < NUM_GARAGES; i++) {
-		switch (aGarages[i].m_eGarageType) {
-		case GARAGE_NONE:
-			continue;
-		default:
-			if (IsPointInsideGarage(point, i))
-				return true;
-		}
-	}
-	return false;
 }
 
 const CStoredCar &CStoredCar::operator=(const CStoredCar & other)

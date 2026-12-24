@@ -41,3 +41,5 @@ src/control/ScriptCommands0.cpp,src/control/Script.cpp,a32af9cc22
 src/control/GaragesCamera.cpp,src/control/Garages.cpp,c04543f16a
 src/control/GaragesCollect.cpp,src/control/Garages.cpp,c04543f16a
 src/renderer/RendererCull.cpp,src/renderer/Renderer.cpp,fd599f97fc
+src/control/GaragesHideOut.cpp,src/control/Garages.cpp,8cefbd73bb
+src/control/GaragesMessages.cpp,src/control/Garages.cpp,8cefbd73bb
