@@ -446,6 +446,16 @@ PlaySoundOfSaveCheck(CMenuManager *menu)
 	}
 }
 
+static void
+WaitForNewKey(CMenuManager *menu)
+{
+	menu->m_CurrCntrlAction = menu->GetStartOptionsCntrlConfigScreens() + menu->m_nCurrOption;
+	menu->m_bKeyIsOK = true;
+	menu->m_bWaitingForNewKeyBind = true;
+	menu->m_bStartWaitingForKeyBind = true;
+	pControlEdit = &menu->m_KeyPressedCode;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -808,11 +818,7 @@ CMenuManager::ProcessButtonPresses(void)
 					m_nCurrExLayer = HOVEROPTION_LIST;
 					break;
 				case MENUACTION_GETKEY:
-					m_CurrCntrlAction = GetStartOptionsCntrlConfigScreens() + m_nCurrOption;
-					m_bKeyIsOK = true;
-					m_bWaitingForNewKeyBind = true;
-					m_bStartWaitingForKeyBind = true;
-					pControlEdit = &m_KeyPressedCode;
+					WaitForNewKey(this);
 					break;
 				case MENUACTION_CANCELGAME:
 					DMAudio.Service();
