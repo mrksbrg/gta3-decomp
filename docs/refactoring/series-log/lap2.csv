@@ -208,3 +208,4 @@ lap2-206,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon does everything in 
 lap2-207,src/peds/PedObjective.cpp,smell ProcessObjective does everything in one function,2026-12-24 16:51,cca94037cd,3.56,1,2026-12-24 16:51,7c0daa6a7d,3.58,kept
 lap2-208,src/control/PathLinks.cpp,smell PreparePathDataForType is nested,2026-12-24 16:52,346b9af6d2,6.96,1,2026-12-24 16:52,94335ac135,7.02,kept
 lap2-209,src/peds/PedStartAttack.cpp,smell SetAttack is nested,2026-12-24 16:52,7d1e5b04ce,7.85,1,2026-12-24 16:52,38602d1b67,7.91,kept
+lap2-210,src/peds/PlayerControl.cpp,smell ProcessWeaponSwitch is one long function with gotos,2026-12-24 16:54,eea8b158ec,8.41,,,,,open
