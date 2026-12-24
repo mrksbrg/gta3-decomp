@@ -230,27 +230,6 @@ SwingAndMoveHook(CCrane *crane)
 	MoveHook(crane, vecHook);
 }
 
-static void
-ReachForCarOrGiveUp(CCrane *crane)
-{
-	if (HasLeftPickupArea(crane) ||
-		crane->m_pVehiclePickedUp->pDriver ||
-		Abs(crane->m_pVehiclePickedUp->GetMoveSpeed().x) > CAR_MOVING_SPEED_THRESHOLD ||
-		Abs(crane->m_pVehiclePickedUp->GetMoveSpeed().y) > CAR_MOVING_SPEED_THRESHOLD ||
-		Abs(crane->m_pVehiclePickedUp->GetMoveSpeed().z) > CAR_MOVING_SPEED_THRESHOLD ||
-		(FindPlayerPed()->GetPedState() == PED_ENTER_CAR
-#ifdef FIX_BUGS
-		|| FindPlayerPed()->GetPedState() == PED_CARJACK
-#endif
-		) && FindPlayerPed()->m_pSeekTarget == crane->m_pVehiclePickedUp) {
-		crane->m_pVehiclePickedUp = nil;
-		crane->m_nCraneState = CCrane::IDLE;
-	}
-	else {
-		ReachForVehicle(crane);
-	}
-}
-
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -287,7 +266,22 @@ void CCrane::Update(void)
 			break;
 		case GOING_TOWARDS_TARGET:
 			if (m_pVehiclePickedUp){
-				ReachForCarOrGiveUp(this);
+				if (HasLeftPickupArea(this) ||
+					m_pVehiclePickedUp->pDriver ||
+					Abs(m_pVehiclePickedUp->GetMoveSpeed().x) > CAR_MOVING_SPEED_THRESHOLD ||
+					Abs(m_pVehiclePickedUp->GetMoveSpeed().y) > CAR_MOVING_SPEED_THRESHOLD ||
+					Abs(m_pVehiclePickedUp->GetMoveSpeed().z) > CAR_MOVING_SPEED_THRESHOLD ||
+					(FindPlayerPed()->GetPedState() == PED_ENTER_CAR
+#ifdef FIX_BUGS
+					|| FindPlayerPed()->GetPedState() == PED_CARJACK
+#endif
+					) && FindPlayerPed()->m_pSeekTarget == m_pVehiclePickedUp) {
+					m_pVehiclePickedUp = nil;
+					m_nCraneState = IDLE;
+				}
+				else {
+					ReachForVehicle(this);
+				}
 			}
 			else
 				m_nCraneState = IDLE;
