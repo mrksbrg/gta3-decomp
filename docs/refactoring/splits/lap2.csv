@@ -89,3 +89,4 @@ src/text/MessageInsert.cpp,src/text/MessageText.cpp,24ea7db1e1
 src/weapons/ProjectileAdd.cpp,src/weapons/ProjectileInfo.cpp,5aa93adfbb
 src/vehicles/CraneMove.cpp,src/vehicles/CraneUpdate.cpp,15c5906483
 src/control/PathWander.cpp,src/control/PathNodes.cpp,fd4e585994
+src/peds/PedAttack.cpp,src/peds/PedFight.cpp,e692a84bfe

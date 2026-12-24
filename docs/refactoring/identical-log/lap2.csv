@@ -1543,3 +1543,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CProjectileInfo::AddProjectile,src/weapons/ProjectileAdd.cpp src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CCrane::GoTowardsTarget,src/vehicles/CraneMove.cpp src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPathFind::FindNextNodeWandering,src/control/PathNodes.cpp src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CPed::Attack,src/peds/PedAttack.cpp src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
