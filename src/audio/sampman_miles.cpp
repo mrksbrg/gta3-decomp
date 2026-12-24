@@ -1379,8 +1379,8 @@ cSampleManager::Initialise(void)
 	return TRUE;
 }
 
-void
-cSampleManager::Terminate(void)
+static void
+CloseStreams(void)
 {
 	for ( int32 i = 0; i < MAX_STREAMS; i++ )
 	{
@@ -1391,6 +1391,12 @@ cSampleManager::Terminate(void)
 			mp3Stream[i] = NULL;
 		}
 	}
+}
+
+void
+cSampleManager::Terminate(void)
+{
+	CloseStreams();
 	
 	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
 	{
