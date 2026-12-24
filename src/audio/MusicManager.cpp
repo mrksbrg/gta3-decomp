@@ -207,6 +207,34 @@ ChooseMusicMode(cMusicManager *musicManager, uint8 mode, uint8 &mode2)
 	return false;
 }
 
+static void
+SwitchToMusicMode(cMusicManager *musicManager, uint8 mode, uint8 mode2)
+{
+	switch (mode)
+	{
+	case MUSICMODE_FRONTEND:
+	case MUSICMODE_GAME:
+	case MUSICMODE_CUTSCENE:
+	case MUSICMODE_DISABLED:
+		StopCurrentTrack(musicManager);
+		musicManager->m_nNextTrack = NO_TRACK;
+		musicManager->m_nPlayingTrack = NO_TRACK;
+		musicManager->m_bFrontendTrackFinished = FALSE;
+		musicManager->m_bPlayInFrontend = FALSE;
+		musicManager->m_bSetNextStation = FALSE;
+		musicManager->m_bPreviousPlayerInCar = FALSE;
+		musicManager->m_bPlayerInCar = FALSE;
+		musicManager->m_bAnnouncementInProgress = FALSE;
+		musicManager->m_nTimer = musicManager->m_nLastTrackServiceTime = CTimer::GetTimeInMillisecondsPauseMode();
+		musicManager->m_bDoTrackService = FALSE;
+		musicManager->m_bIgnoreTimeDelay = TRUE;
+		musicManager->m_bVerifyAmbienceTrackStartedToPlay = FALSE;
+		musicManager->m_nMusicMode = mode2;
+		break;
+	default: return;
+	}
+}
+
 void
 cMusicManager::ChangeMusicMode(uint8 mode)
 {
@@ -219,29 +247,7 @@ cMusicManager::ChangeMusicMode(uint8 mode)
 	if (!IsModeChange(mode, mode2, m_nMusicMode))
 		return;
 
-	switch (mode)
-	{
-	case MUSICMODE_FRONTEND:
-	case MUSICMODE_GAME:
-	case MUSICMODE_CUTSCENE:
-	case MUSICMODE_DISABLED:
-		StopCurrentTrack(this);
-		m_nNextTrack = NO_TRACK;
-		m_nPlayingTrack = NO_TRACK;
-		m_bFrontendTrackFinished = FALSE;
-		m_bPlayInFrontend = FALSE;
-		m_bSetNextStation = FALSE;
-		m_bPreviousPlayerInCar = FALSE;
-		m_bPlayerInCar = FALSE;
-		m_bAnnouncementInProgress = FALSE;
-		m_nTimer = m_nLastTrackServiceTime = CTimer::GetTimeInMillisecondsPauseMode();
-		m_bDoTrackService = FALSE;
-		m_bIgnoreTimeDelay = TRUE;
-		m_bVerifyAmbienceTrackStartedToPlay = FALSE;
-		m_nMusicMode = mode2;
-		break;
-	default: return;
-	}
+	SwitchToMusicMode(this, mode, mode2);
 }
 
 
