@@ -170,6 +170,12 @@ CannotShift(CPhysical *A, CPhysical *B, bool canshift)
 		(A->bHasHitWall && !canshift);
 }
 
+static bool
+IsBodyPartAtPed(CPhysical *A, CPhysical *B)
+{
+	return IsBodyPart(A->GetModelIndex()) && B->IsPed();
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -229,9 +235,9 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 						skipShift = true;
 				} else
 					skipShift = true;
-			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed())
+			}else if(IsBodyPartAtPed(A, B))
 				skipShift = true;
-			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
+			else if(IsBodyPartAtPed(B, A))
 				skipShift = true;
 			else if(CollidesAlready(A, B))
 				skipShift = true;
