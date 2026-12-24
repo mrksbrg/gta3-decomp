@@ -161,6 +161,15 @@ PassesThroughVehicle(CObject *Aobj, CPhysical *A, CPhysical *B, bool &skipShift)
 		skipShift = true;
 }
 
+static bool
+CannotShift(CPhysical *A, CPhysical *B, bool canshift)
+{
+	return B == A ||
+		B->m_scanCode == CWorld::GetCurrentScanCode() ||
+		!B->bUsesCollision ||
+		(A->bHasHitWall && !canshift);
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -195,10 +204,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			canshift = CanAlwaysShift(A, B, Bobj);
 
-			if(B == A ||
-			   B->m_scanCode == CWorld::GetCurrentScanCode() ||
-			   !B->bUsesCollision ||
-			   (A->bHasHitWall && !canshift) ||
+			if(CannotShift(A, B, canshift) ||
 			   !B->GetIsTouching(center, radius))
 				continue;
 
