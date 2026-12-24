@@ -505,6 +505,12 @@ ExpireBigMessages(void)
 	}
 }
 
+static bool
+IsMissionToFail(bool missionFlag)
+{
+	return missionFlag && CTheScripts::FailCurrentMission == 1;
+}
+
 void CRunningScript::Process()
 {
 #ifdef USE_ADVANCED_SCRIPT_DEBUG_OUTPUT
@@ -512,7 +518,7 @@ void CRunningScript::Process()
 #endif
 	if (m_bIsMissionScript)
 		DoDeatharrestCheck();
-	if (m_bMissionFlag && CTheScripts::FailCurrentMission == 1 && m_nStackPointer == 1)
+	if (IsMissionToFail(m_bMissionFlag) && m_nStackPointer == 1)
 		SetIP(m_anStack[--m_nStackPointer]);
 	if (CTimer::GetTimeInMilliseconds() >= m_nWakeTime){
 		while (!ProcessOneCommand())
