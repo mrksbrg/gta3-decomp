@@ -749,3 +749,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CCam::LookBehind,src/core/Cam.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,LoadingIslandScreen,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: LoadingIslandScreen differs
 2026-12-24,,E,RemoveCarWithPassengers,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CStreaming::AddModelsToRequestList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -47,6 +47,14 @@ FindMaxSectorX(float xmax)
 	return ixmax;
 }
 
+static int
+FindMaxSectorY(float ymax)
+{
+	int iymax = CWorld::GetSectorIndexY(ymax);
+	if(iymax >= NUMSECTORS_Y) iymax = NUMSECTORS_Y-1;
+	return iymax;
+}
+
 static bool
 AreEnoughModelsRequested(void)
 {
@@ -72,8 +80,7 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 	ixmax = FindMaxSectorX(xmax);
 	iymin = CWorld::GetSectorIndexY(ymin);
 	if(iymin < 0) iymin = 0;
-	iymax = CWorld::GetSectorIndexY(ymax);
-	if(iymax >= NUMSECTORS_Y) iymax = NUMSECTORS_Y-1;
+	iymax = FindMaxSectorY(ymax);
 
 	CWorld::AdvanceCurrentScanCode();
 
