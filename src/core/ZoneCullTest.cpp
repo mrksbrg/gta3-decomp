@@ -233,6 +233,21 @@ SetTestPoint(int i, int x, int y, int z)
 	aTestPointsZ[i] = z;
 }
 
+static void
+AddHardcodedPoints(CCullZone *zone)
+{
+	for(int i = 0; i < ARRAY_SIZE(ExtraFudgePointsCoors); i++)
+		if(zone->PointFallsWithinZone(ExtraFudgePointsCoors[i], 0.0f)){
+			int x = ElementsX * (ExtraFudgePointsCoors[i].x-zone->minx)/(zone->maxx-zone->minx);
+			int y = ElementsY * (ExtraFudgePointsCoors[i].y-zone->miny)/(zone->maxy-zone->miny);
+			int z = ElementsZ * (ExtraFudgePointsCoors[i].z-zone->minz)/(zone->maxz-zone->minz);
+			if(MEM(x, y, z) & FLAG_FREE){
+				SetTestPoint(NumTestPoints, x, y, z);
+				NumTestPoints++;
+			}
+		}
+}
+
 void
 CCullZone::FindTestPoints()
 {
@@ -652,16 +667,7 @@ CCullZone::FindTestPoints()
 			}
 
 	// add some hardcoded test points
-	for(int i = 0; i < ARRAY_SIZE(ExtraFudgePointsCoors); i++)
-		if(PointFallsWithinZone(ExtraFudgePointsCoors[i], 0.0f)){
-			x = ElementsX * (ExtraFudgePointsCoors[i].x-minx)/(maxx-minx);
-			y = ElementsY * (ExtraFudgePointsCoors[i].y-miny)/(maxy-miny);
-			z = ElementsZ * (ExtraFudgePointsCoors[i].z-minz)/(maxz-minz);
-			if(MEM(x, y, z) & FLAG_FREE){
-				SetTestPoint(NumTestPoints, x, y, z);
-				NumTestPoints++;
-			}
-		}
+	AddHardcodedPoints(this);
 
 	// remove duplicate points
 	for(int i = 0; i < NumTestPoints; i++)
