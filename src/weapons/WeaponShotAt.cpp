@@ -56,6 +56,12 @@ IsBesideShotX(CPed *ped, float minx, float maxx)
 	return ped->GetPosition().x > minx && ped->GetPosition().x < maxx;
 }
 
+static bool
+IsBesideShotY(CPed *ped, float miny, float maxy)
+{
+	return ped->GetPosition().y > miny && ped->GetPosition().y < maxy;
+}
+
 void
 CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target)
 {
@@ -77,7 +83,7 @@ CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target
 		if ( ped )
 		{
 			if (   IsBesideShotX(ped, minx, maxx)
-				&& ped->GetPosition().y > miny && ped->GetPosition().y < maxy
+				&& IsBesideShotY(ped, miny, maxy)
 				&& IsAtShotHeight(ped, minz, maxz) )
 			{
 				MaybeDiveFromShot(ped, shooter);
