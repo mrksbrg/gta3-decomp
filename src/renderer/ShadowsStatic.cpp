@@ -314,19 +314,25 @@ CShadows::UpdateStaticShadows(void)
 	}
 }
 
+static void
+ReturnToEmptyBunchList(CPolyBunch *bunch)
+{
+	CPolyBunch *pFree = CShadows::pEmptyBunchList;
+	CShadows::pEmptyBunchList = bunch;
+
+	CPolyBunch *pUsed = bunch;
+	while (pUsed->m_pNext != NULL)
+		pUsed = pUsed->m_pNext;
+
+	pUsed->m_pNext = pFree;
+}
+
 void
 CStaticShadow::Free(void)
 {
 	if ( m_pPolyBunch != NULL )
 	{
-		CPolyBunch *pFree = CShadows::pEmptyBunchList;
-		CShadows::pEmptyBunchList = m_pPolyBunch;
-
-		CPolyBunch *pUsed = m_pPolyBunch;
-		while (pUsed->m_pNext != NULL)
-			pUsed = pUsed->m_pNext;
-
-			pUsed->m_pNext = pFree;
+		ReturnToEmptyBunchList(m_pPolyBunch);
 	}
 
 	m_pPolyBunch = NULL;
