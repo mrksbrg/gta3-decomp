@@ -187,6 +187,13 @@ SeesCreationCoors(const CVector &pos, CMatrix *camMatrix, bool &visible)
 		visible = TheCamera.IsSphereVisible(pos, 2.0f);
 }
 
+static void
+MoveABit(CVector &pos)
+{
+	pos.x += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
+	pos.y += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -214,8 +221,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 			if(!(Distance2D(pos, x, y) < maxDist+20.0f))
 				continue;
 
-			pos.x += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
-			pos.y += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
+			MoveABit(pos);
 			float dist = Distance2D(pos, x, y);
 
 			bool visible;
