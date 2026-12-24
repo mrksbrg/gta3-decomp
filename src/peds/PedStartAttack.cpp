@@ -214,6 +214,16 @@ RunAttackAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
 	animAssoc->SetFinishCallback(CPed::FinishedAttackCB, ped);
 }
 
+static void
+WaitForVictimToGetUp(CPed *ped, CEntity *victim, CPed *victimPed)
+{
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT && victimPed->m_nPedState == PED_GETUP)
+		ped->SetWaitState(WAITSTATE_SURPRISE, nil);
+
+	ped->SetLookFlag(victim, false);
+	ped->SetLookTimer(100);
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -335,9 +345,5 @@ CPed::SetAttack(CEntity *victim)
 		return;
 	}
 
-	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT && victimPed->m_nPedState == PED_GETUP)
-		SetWaitState(WAITSTATE_SURPRISE, nil);
-
-	SetLookFlag(victim, false);
-	SetLookTimer(100);
+	WaitForVictimToGetUp(this, victim, victimPed);
 }
