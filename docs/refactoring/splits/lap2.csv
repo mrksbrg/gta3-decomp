@@ -117,3 +117,5 @@ src/control/PathSearch.cpp,src/control/PathFind.cpp,3b260225e1
 src/vehicles/VehicleAccess.cpp,src/vehicles/VehicleOccupants.cpp,9d91a08861
 src/peds/PedCloseCarDoor.cpp,src/peds/PedGetInCar.cpp,e1c6903bbd
 src/peds/PedPullPedOut.cpp,src/peds/PedGetInCar.cpp,e1c6903bbd
+src/objects/ObjectDamage.cpp,src/objects/Object.cpp,660dab06fa
+src/objects/ObjectDelete.cpp,src/objects/Object.cpp,660dab06fa
