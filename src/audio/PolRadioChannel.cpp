@@ -136,6 +136,12 @@ CloseChannelAfterNoise(uint32 sample, bool8 &bChannelOpen, bool8 &processed)
 	}
 }
 
+static bool
+IsMissionAudioStarting(uint8 physicalPlayingStatus)
+{
+	return g_nMissionAudioPlayingStatus == PLAY_STATUS_PLAYING && physicalPlayingStatus == PLAY_STATUS_STOPPED;
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -181,7 +187,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 	}
 	if (g_nMissionAudioSfx != TOTAL_AUDIO_SAMPLES && !bChannelOpen) {
 		if (g_nMissionAudioPlayingStatus != PLAY_STATUS_STOPPED) {
-			if (g_nMissionAudioPlayingStatus == PLAY_STATUS_PLAYING && bMissionAudioPhysicalPlayingStatus == PLAY_STATUS_STOPPED &&
+			if (IsMissionAudioStarting(bMissionAudioPhysicalPlayingStatus) &&
 #ifdef GTA_PS2
 				SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {
 #else
