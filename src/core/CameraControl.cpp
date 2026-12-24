@@ -280,16 +280,22 @@ LeaveGarage(CCamera *cam)
 	}
 }
 
+static bool
+IsPlaceBehindPlayerNeeded(CCamera *cam, int16 ReqMode)
+{
+	return ReqMode != CCam::MODE_FOLLOWPED &&
+	       ReqMode != CCam::MODE_M16_1STPERSON &&
+	       ReqMode != CCam::MODE_SNIPER &&
+	       ReqMode != CCam::MODE_ROCKETLAUNCHER ||
+	       !cam->m_bUseMouse3rdPerson;
+}
+
 static void
 RestoreByJumpCut(CCamera *cam, int16 &ReqMode)
 {
 	if(cam->m_bRestoreByJumpCut){
 		// PS2 just sets cam->m_bCamDirectlyBehind here
-		if(ReqMode != CCam::MODE_FOLLOWPED &&
-		   ReqMode != CCam::MODE_M16_1STPERSON &&
-		   ReqMode != CCam::MODE_SNIPER &&
-		   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
-		   !cam->m_bUseMouse3rdPerson)
+		if(IsPlaceBehindPlayerNeeded(cam, ReqMode))
 			cam->SetCameraDirectlyBehindForFollowPed_CamOnAString();
 
 		ReqMode = cam->m_iModeToGoTo;
