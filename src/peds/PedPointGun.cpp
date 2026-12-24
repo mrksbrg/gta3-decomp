@@ -241,25 +241,32 @@ FadeOutPunch(CPed *ped, CAnimBlendAssociation *attackAssoc)
 	ped->ClearAttack();
 }
 
+static void
+ThrowAfterRaisingArm(CPed *ped, CAnimBlendAssociation *attackAssoc)
+{
+	CAnimBlendAssociation *newAnim;
+
+	// what?!
+	if ((!ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected) && ped->IsPlayer()) {
+		attackAssoc->blendDelta = -1000.0f;
+		newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_THROW_UNDER);
+	} else {
+		attackAssoc->blendDelta = -1000.0f;
+		newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_WEAPON_THROW);
+	}
+
+	newAnim->SetFinishCallback(CPed::FinishedAttackCB, ped);
+}
+
 void
 CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 {
-	CAnimBlendAssociation *newAnim;
 	CPed *ped = (CPed*)arg;
 
 	if (attackAssoc) {
 		switch (attackAssoc->animId) {
 			case ANIM_STD_START_THROW:
-				// what?!
-				if ((!ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected) && ped->IsPlayer()) {
-					attackAssoc->blendDelta = -1000.0f;
-					newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_THROW_UNDER);
-				} else {
-					attackAssoc->blendDelta = -1000.0f;
-					newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_WEAPON_THROW);
-				}
-
-				newAnim->SetFinishCallback(FinishedAttackCB, ped);
+				ThrowAfterRaisingArm(ped, attackAssoc);
 				return;
 
 			case ANIM_STD_PARTIAL_PUNCH:
