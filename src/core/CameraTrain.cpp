@@ -166,6 +166,27 @@ CheckTrainCamNode(CCamera *camera, CTrain *target, bool &found, uint32 &node)
 		node = 0;
 }
 
+static void
+LoadNodesOfTrainLine(CCamera *camera, CTrain *target, bool &OKtoGoBackToNodeCam)
+{
+	if(target->m_nTrackId == TRACK_ELTRAIN && !camera->m_bAboveGroundTrainNodesLoaded){
+		camera->m_bAboveGroundTrainNodesLoaded = true;
+		camera->m_bBelowGroundTrainNodesLoaded = false;
+		camera->LoadTrainCamNodes("Train");
+		camera->m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
+		OKtoGoBackToNodeCam = true;
+		camera->m_iCurrentTrainCamNode = 0;
+	}
+	if(target->m_nTrackId == TRACK_SUBWAY && !camera->m_bBelowGroundTrainNodesLoaded){
+		camera->m_bBelowGroundTrainNodesLoaded = true;
+		camera->m_bAboveGroundTrainNodesLoaded = false;
+		camera->LoadTrainCamNodes("Train2");
+		camera->m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
+		OKtoGoBackToNodeCam = true;
+		camera->m_iCurrentTrainCamNode = 0;
+	}
+}
+
 void
 CCamera::Process_Train_Camera_Control(void)
 {
@@ -175,22 +196,7 @@ CCamera::Process_Train_Camera_Control(void)
 	static bool OKtoGoBackToNodeCam = true;	// only ever set to true
 	uint32 i;
 
-	if(target->m_nTrackId == TRACK_ELTRAIN && !m_bAboveGroundTrainNodesLoaded){
-		m_bAboveGroundTrainNodesLoaded = true;
-		m_bBelowGroundTrainNodesLoaded = false;
-		LoadTrainCamNodes("Train");
-		m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
-		OKtoGoBackToNodeCam = true;
-		m_iCurrentTrainCamNode = 0;
-	}
-	if(target->m_nTrackId == TRACK_SUBWAY && !m_bBelowGroundTrainNodesLoaded){
-		m_bBelowGroundTrainNodesLoaded = true;
-		m_bAboveGroundTrainNodesLoaded = false;
-		LoadTrainCamNodes("Train2");
-		m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
-		OKtoGoBackToNodeCam = true;
-		m_iCurrentTrainCamNode = 0;
-	}
+	LoadNodesOfTrainLine(this, target, OKtoGoBackToNodeCam);
 
 	m_bTargetJustBeenOnTrain = true;
 	uint32 node = m_iCurrentTrainCamNode;
