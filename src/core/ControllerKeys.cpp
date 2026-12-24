@@ -338,33 +338,19 @@ bool CControllerConfigManager::GetIsMouseButtonDown(RsKeyCodes keycode)
 	switch (keycode)
 	{
 	case rsMOUSELEFTBUTTON:
-		if (CPad::GetPad(PAD1)->GetLeftMouse())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetLeftMouse();
 	case rsMOUSMIDDLEBUTTON:
-		if (CPad::GetPad(PAD1)->GetMiddleMouse())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetMiddleMouse();
 	case rsMOUSERIGHTBUTTON:
-		if (CPad::GetPad(PAD1)->GetRightMouse())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetRightMouse();
 	case rsMOUSEWHEELUPBUTTON:
-		if (CPad::GetPad(PAD1)->GetMouseWheelUp())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetMouseWheelUp();
 	case rsMOUSEWHEELDOWNBUTTON:
-		if (CPad::GetPad(PAD1)->GetMouseWheelDown())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetMouseWheelDown();
 	case rsMOUSEX1BUTTON:
-		if (CPad::GetPad(PAD1)->GetMouseX1())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetMouseX1();
 	case rsMOUSEX2BUTTON:
-		if (CPad::GetPad(PAD1)->GetMouseX2())
-			return true;
-		break;
+		return CPad::GetPad(PAD1)->GetMouseX2();
 	default: break;
 	}
 
