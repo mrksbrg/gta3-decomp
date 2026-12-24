@@ -339,4 +339,4 @@ lap2-337,src/peds/PedCollide.cpp,smell PushWeakPed and CollideWithPed are comple
 lap2-338,src/entities/PhysicalSectors.cpp,smell the lists of sectors are handled in the same way twice,2026-12-24 23:11,ef467be2f0,8.45,0,2026-12-24 23:11,a7f4aa63de,8.45,undone
 lap2-339,src/weapons/ExplosionUpdate.cpp,smell Update is nested,2026-12-24 23:11,eebbb0f0da,7.73,1,2026-12-24 23:12,84884d2d74,7.99,kept
 lap2-340,src/weapons/WeaponCar.cpp,smell FireInstantHitFromCar is long,2026-12-24 23:12,3f83b15527,8.75,2,2026-12-24 23:13,869a4e4e04,8.78,kept
-lap2-341,src/control/PathNodes.cpp,smell the check for closed nodes stands twice,2026-12-24 23:13,640c8befb2,7.79,,,,,open
+lap2-341,src/control/PathNodes.cpp,smell the check for closed nodes stands twice,2026-12-24 23:13,640c8befb2,7.79,1,2026-12-24 23:14,ba09568b1a,7.83,kept
