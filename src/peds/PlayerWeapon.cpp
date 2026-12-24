@@ -321,18 +321,26 @@ FinishTurnQuickly(CPlayerPed *player)
 }
 #endif
 
+static bool
+AimsInFirstPerson(CPlayerPed *player, CPad *padUsed)
+{
+	if (!player->m_pFire) {
+		if (IsFirstPersonWeapon(player)) {
+			StartFirstPersonAim(player, padUsed);
+			if (IsAimingInFirstPerson(player))
+				return true;
+		}
+	}
+	return false;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
 	CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	StopAimingWithoutTarget(this);
-	if (!m_pFire) {
-		if (IsFirstPersonWeapon(this)) {
-			StartFirstPersonAim(this, padUsed);
-			if (IsAimingInFirstPerson(this))
-				return;
-		}
-	}
+	if (AimsInFirstPerson(this, padUsed))
+		return;
 
 	if (IsAttackPressed(this, padUsed)) {
 		AttackWithSelectedWeapon(this, padUsed, weaponInfo);

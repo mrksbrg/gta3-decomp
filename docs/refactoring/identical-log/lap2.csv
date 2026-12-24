@@ -2357,3 +2357,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::StartFightAttack,src/peds/PedStartFight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartFight.cpp: CPed::StartFightAttack differs
 2026-12-24,,E,CAutomobile::VehicleDamage,src/vehicles/CarHit.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
