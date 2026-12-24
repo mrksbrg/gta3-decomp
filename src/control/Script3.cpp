@@ -35,6 +35,17 @@
 #include "Zones.h"
 #include "Wanted.h"
 
+static bool
+IsPlayerTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
+{
+	bool isTouching = false;
+	if (pPed->bInVehicle)
+		isTouching = false;
+	else if (pPed->GetHasCollidedWith(pObject))
+		isTouching = true;
+	return isTouching;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -641,11 +652,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
 		script_assert(pPed);
 		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
-		bool isTouching = false;
-		if (pPed->bInVehicle)
-			isTouching = false;
-		else if (pPed->GetHasCollidedWith(pObject))
-			isTouching = true;
+		bool isTouching = IsPlayerTouchingObjectOnFoot(pPed, pObject);
 		UpdateCompareFlag(isTouching);
 		return 0;
 	}
