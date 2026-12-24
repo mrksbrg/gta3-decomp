@@ -355,8 +355,9 @@ back to the text of another one, or shares them. `step.py` warns about it.
 `step.py` refuses it if the copies are not the same token by token or stand under an `#if`; if the function has a
 `static` variable, a default argument, or uses what a file declares for itself; if the files have other `#define`s
 before their includes; if anything else in the program has that name; if the copies, or anything else in the files,
-do not compile to the same code without optimisation; or if no run executes the helper through one of the files that call it. Lines of the
-helper, and calls, that no run executes are fine: the identical code stands for them. The full replay is still needed.
+do not compile to the same code without optimisation; or if no run executes the helper through one of the files that call it. A helper
+that no run executes may be shared in the same step as all its callers, if one of them runs through each file. Lines
+of the helper, and calls, that no run executes are fine: the identical code stands for them. The full replay is still needed.
 
 **A series for it:** `series.py open --file A.cpp --file B.cpp ... --helper <name>`, with every file that has a copy,
 may hold all these steps. It is kept if no file is lower than before and at least one is higher.
