@@ -276,6 +276,16 @@ DamageBoot(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney
 	}
 }
 
+static void
+DamageWindscreen(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+{
+	if(car->Damage.ApplyDamage(COMPONENT_PANEL_WINDSCREEN, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		uint8 oldStatus = car->Damage.GetPanelStatus(VEHPANEL_WINDSCREEN);
+		car->SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN);
+		PlayCrackOfWindscreen(car, oldStatus, doubleMoney);
+	}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -415,11 +425,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 				break;
 
 			case CAR_PIECE_WINDSCREEN:
-				if(Damage.ApplyDamage(COMPONENT_PANEL_WINDSCREEN, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-					uint8 oldStatus = Damage.GetPanelStatus(VEHPANEL_WINDSCREEN);
-					SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN);
-					PlayCrackOfWindscreen(this, oldStatus, doubleMoney);
-				}
+				DamageWindscreen(this, impulse, impulseMult, doubleMoney);
 				break;
 			}
 
