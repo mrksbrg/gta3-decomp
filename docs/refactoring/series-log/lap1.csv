@@ -146,4 +146,4 @@ lap1-144,src/core/Cam.cpp,function CCam::ClipIfPedInFrontOfPlayer,2026-12-23 18:
 lap1-145,src/core/CamPed.cpp,function CCam::Process_FollowPed,2026-12-23 18:42,fa4a7370cd,6.93,4,2026-12-23 18:43,89d9f934fd,6.99,kept
 lap1-146,src/core/CamFree.cpp,function CCam::Process_FollowPed_Rotation,2026-12-23 18:43,f6849264a8,5.16,1,2026-12-23 18:43,991ad6b56f,5.2,kept
 lap1-147,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 18:43,2967f1cd32,5.2,2,2026-12-23 18:44,14bb4dd52f,5.23,kept
-lap1-148,src/vehicles/VehicleAccess.cpp,function CVehicle::ShufflePassengersToMakeSpace,2026-12-24 08:57,276115e5d1,8.09,,,,,open
+lap1-148,src/vehicles/VehicleAccess.cpp,function CVehicle::ShufflePassengersToMakeSpace,2026-12-24 08:57,276115e5d1,8.09,4,2026-12-24 08:57,c52106ed07,8.47,kept
