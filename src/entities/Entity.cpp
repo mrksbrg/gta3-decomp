@@ -340,6 +340,16 @@ PreRenderPickup(CEntity *entity)
 	}
 }
 
+static void
+PreRenderMine(CEntity *entity)
+{
+	if(((CObject*)entity)->bIsPickup){
+		CPickups::DoMineEffects(entity);
+		entity->GetMatrix().UpdateRW();
+		entity->UpdateRwFrame();
+	}
+}
+
 void
 CEntity::PreRender(void)
 {
@@ -357,11 +367,7 @@ CEntity::PreRender(void)
 			GetMatrix().UpdateRW();
 			UpdateRwFrame();
 		}else if(IsMineModel(GetModelIndex())){
-			if(((CObject*)this)->bIsPickup){
-				CPickups::DoMineEffects(this);
-				GetMatrix().UpdateRW();
-				UpdateRwFrame();
-			}
+			PreRenderMine(this);
 		}else if(IsPickupModel(GetModelIndex())){
 			PreRenderPickup(this);
 		}else if(GetModelIndex() == MI_MISSILE){
