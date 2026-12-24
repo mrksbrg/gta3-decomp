@@ -240,6 +240,23 @@ RemovePedNode(CPathFind *paths, int i, int oldNumLinks)
 		}
 }
 
+static void
+RemoveIsolatedPedNodes(CPathFind *paths, uint8 type, int oldNumPathNodes, int oldNumLinks)
+{
+	int i;
+
+	if(type == PATH_PED)
+		for(i = oldNumPathNodes; i < paths->m_numPathNodes; i++){
+			if(paths->m_pathNodes[i].numLinks != 0)
+				continue;
+
+			RemovePedNode(paths, i, oldNumLinks);
+
+			i--;
+			paths->m_numPathNodes--;
+		}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -467,14 +484,5 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	}
 
 	// Remove isolated ped nodes
-	if(type == PATH_PED)
-		for(i = oldNumPathNodes; i < m_numPathNodes; i++){
-			if(m_pathNodes[i].numLinks != 0)
-				continue;
-
-			RemovePedNode(this, i, oldNumLinks);
-
-			i--;
-			m_numPathNodes--;
-		}
+	RemoveIsolatedPedNodes(this, type, oldNumPathNodes, oldNumLinks);
 }
