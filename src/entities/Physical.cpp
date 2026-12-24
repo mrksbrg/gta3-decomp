@@ -371,6 +371,12 @@ CPhysical::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 	return numSpheres;
 }
 
+static bool
+CanFallAsleep(CPhysical *physical)
+{
+	return physical->IsObject() || physical->IsPed() && !physical->bPedPhysics;
+}
+
 void
 CPhysical::ProcessControl(void)
 {
@@ -391,8 +397,7 @@ CPhysical::ProcessControl(void)
 	m_pDamageEntity = nil;
 
 	if(!bIsStuck){
-		if(IsObject() ||
-		   IsPed() && !bPedPhysics){
+		if(CanFallAsleep(this)){
 			m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + m_vecMoveSpeed)/2.0f;
 			m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
 			float step = CTimer::GetTimeStep() * 0.003f;
