@@ -92,6 +92,16 @@ IsOutside(float x, float length)
 	return x < 0.0f || x > length;
 }
 
+static void
+SortHeights(float &z1, float &z2)
+{
+	if(z1 > z2){
+		float tmp = z2;
+		z2 = z1;
+		z1 = tmp;
+	}
+}
+
 void
 CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
 {
@@ -107,11 +117,7 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 		lastNode = m_numPathNodes;
 	}
 
-	if(z1 > z2){
-		float tmp = z2;
-		z2 = z1;
-		z1 = tmp;
-	}
+	SortHeights(z1, z2);
 
 	// angle of vector from p2 to p1
 	float angle = CGeneral::GetRadianAngleBetweenPoints(x1, y1, x2, y2) + HALFPI;
