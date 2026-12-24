@@ -218,6 +218,12 @@ StartFadingSkidmark(CSkidmark &skidmark)
 	skidmark.m_fadeEnd = CTimer::GetTimeInMilliseconds() + 20000;
 }
 
+static bool
+IsActiveSkidmarkOf(const CSkidmark &skidmark, uintptr id)
+{
+	return skidmark.m_state == 1 && skidmark.m_id == id;
+}
+
 void
 CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
 {
@@ -229,7 +235,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 
 	// Find a skidmark to continue
 	for(i = 0; i < NUMSKIDMARKS; i++)
-		if(aSkidmarks[i].m_state == 1 && aSkidmarks[i].m_id == id)
+		if(IsActiveSkidmarkOf(aSkidmarks[i], id))
 			break;
 
 	if(i < NUMSKIDMARKS){
