@@ -200,6 +200,19 @@ JumpCutBack(CCamera *cam, int16 ReqMode)
 	cam->m_vecDoingSpecialInterPolation = false;
 }
 
+static void
+SetPlayerVisibility(CCamera *cam)
+{
+	if((cam->Cams[cam->ActiveCam].Mode == CCam::MODE_1STPERSON ||
+	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_SNIPER ||
+	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER) && cam->pTargetEntity->IsPed() ||
+	   cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FLYBY)
+		FindPlayerPed()->bIsVisible = false;
+	else
+		FindPlayerPed()->bIsVisible = true;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1039,14 +1052,7 @@ CCamera::CamControl(void)
 		Cams[ActiveCam].CamTargetEntity = pTargetEntity;
 
 	// Ped visibility
-	if((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER) && pTargetEntity->IsPed() ||
-	   Cams[ActiveCam].Mode == CCam::MODE_FLYBY)
-		FindPlayerPed()->bIsVisible = false;
-	else
-		FindPlayerPed()->bIsVisible = true;
+	SetPlayerVisibility(this);
 
 	if(!canUseObbeCam && WhoIsInControlOfTheCamera == CAMCONTROL_OBBE)
 		Restore();
