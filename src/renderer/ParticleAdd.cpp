@@ -294,6 +294,12 @@ FinishParticle(tParticleType type, CParticle *pParticle, tParticleSystemData *ps
 	psystem->m_pParticles = pParticle;
 }
 
+static bool
+CanReuseLastGround(bool bValidGroundFound, const CVector &vecPos, CVector &LastTestCoors)
+{
+	return bValidGroundFound && IsAtLastTestCoors(vecPos, LastTestCoors);
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -341,7 +347,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		static CVector LastTestCoors;
 		static float LastTestGroundZ;
 		
-		if ( bValidGroundFound && IsAtLastTestCoors(vecPos, LastTestCoors) )
+		if ( CanReuseLastGround(bValidGroundFound, vecPos, LastTestCoors) )
 		{
 			pParticle->m_fZGround = LastTestGroundZ;
 		}
