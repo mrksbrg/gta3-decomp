@@ -1033,6 +1033,15 @@ FindStartOfText(int &start, char *line)
 			break;
 }
 
+static void
+ClearColourTextures(void)
+{
+	int i;
+
+	for(i = 0; i < 256; i++)
+		CVehicleModelInfo::ms_colourTextureTable[i] = nil;
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -1052,8 +1061,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 	fd = CFileMgr::OpenFile("CARCOLS.DAT", "r");
 	CFileMgr::ChangeDir("\\");
 
-	for(i = 0; i < 256; i++)
-		ms_colourTextureTable[i] = nil;
+	ClearColourTextures();
 
 	section = 0;
 	numCols = 0;
