@@ -107,12 +107,18 @@ CanStepAway(CPed *ped, CPed *collideWith)
 		&& CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer;
 }
 
+static bool
+IsStandingOrSlow(CPed *collideWith)
+{
+	return (collideWith->IsPlayer() || collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL) &&
+		(!collideWith->IsPlayer() || ((CPlayerPed*)collideWith)->m_fMoveSpeed <= 1.0f);
+}
+
 static void
 WalkAroundOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar)
 {
 	if (weAreMissionChar || ped->m_pedStats->m_fear <= 100 - collideWith->m_pedStats->m_temper
-		|| (collideWith->IsPlayer() || collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL) &&
-		(!collideWith->IsPlayer() || ((CPlayerPed*)collideWith)->m_fMoveSpeed <= 1.0f)) {
+		|| IsStandingOrSlow(collideWith)) {
 		ped->SetDirectionToWalkAroundObject(collideWith);
 		if (!weAreMissionChar)
 			ped->Say(SOUND_PED_CHAT);
