@@ -772,3 +772,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,CControllerConfigManager::GetIsMouseButtonUp,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsMouseButtonUp differs
 2026-12-24,,G,CControllerConfigManager::GetIsKeyboardKeyJustDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsKeyboardKeyJustDown differs
 2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:194 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif"
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:194 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif"
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,

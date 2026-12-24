@@ -257,6 +257,37 @@ RestoreSoundSettings(CMenuManager *menu)
 	menu->SaveSettings();
 }
 
+static void
+PickInListScreen(CMenuManager *menu, bool &goBack)
+{
+	switch (menu->m_nCurrExLayer) {
+		default:
+			goBack = true;
+			break;
+		case HOVEROPTION_LIST:
+			if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
+				menu->m_bWaitingForNewKeyBind = true;
+				menu->m_bStartWaitingForKeyBind = true;
+				pControlEdit = &menu->m_KeyPressedCode;
+			}
+			if (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
+				strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+				CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+				menu->m_nCurrExLayer = HOVEROPTION_BACK;
+				menu->SaveSettings();
+			}
+			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+			break;
+		case HOVEROPTION_USESKIN:
+			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+			strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+			CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+			menu->m_nCurrExLayer = HOVEROPTION_BACK;
+			menu->SaveSettings();
+			break;
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -776,32 +807,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 
 		if ((m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) || (m_nCurrScreen == MENUPAGE_SKIN_SELECT)) {
-			switch (m_nCurrExLayer) {
-				default:
-					goBack = true;
-					break;
-				case HOVEROPTION_LIST:
-					if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-						m_bWaitingForNewKeyBind = true;
-						m_bStartWaitingForKeyBind = true;
-						pControlEdit = &m_KeyPressedCode;
-					}
-					if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-						strcpy(m_PrefsSkinFile, m_aSkinName);
-						CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-						m_nCurrExLayer = HOVEROPTION_BACK;
-						SaveSettings();
-					}
-					m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-					break;
-				case HOVEROPTION_USESKIN:
-					m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-					strcpy(m_PrefsSkinFile, m_aSkinName);
-					CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-					m_nCurrExLayer = HOVEROPTION_BACK;
-					SaveSettings();
-					break;
-			}
+			PickInListScreen(this, goBack);
 		} else if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu == MENUPAGE_NEW_GAME_RELOAD && m_bGameNotLoaded) {
 			DoSettingsBeforeStartingAGame();
 /*		} else if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
