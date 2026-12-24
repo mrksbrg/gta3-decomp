@@ -239,4 +239,4 @@ lap2-237,src/audio/AudioEntities.cpp,smell PlayOneShot does several things,2026-
 lap2-238,src/control/PathFloodFill.cpp,smell CountFloodFillGroups does several things,2026-12-24 19:07,5bdc11f7f5,9.68,1,2026-12-24 19:07,38e17a56a4,10.0,kept
 lap2-239,src/entities/Physical.cpp,smell ProcessControl is nested deeply,2026-12-24 19:31,a6f219aadc,9.38,0,2026-12-24 19:31,ef85947c07,9.38,undone
 lap2-240,src/peds/PedLeader.cpp,smell UpdateFromLeader does several things,2026-12-24 19:31,2ff335766f,8.49,4,2026-12-24 19:31,f3f32c789e,9.28,kept
-lap2-241,src/weapons/WeaponFire.cpp,smell Fire is nested deeply,2026-12-24 19:32,207226e430,8.63,,,,,open
+lap2-241,src/weapons/WeaponFire.cpp,smell Fire is nested deeply,2026-12-24 19:32,207226e430,8.63,0,2026-12-24 19:32,0a3efdf4d9,8.63,undone
