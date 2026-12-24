@@ -70,10 +70,16 @@ CanLookAtTargetOfLeader(CPed *ped, CEntity *lookTargetOfLeader)
 		&& lookTargetOfLeader->IsPed() && lookTargetOfLeader != ped;
 }
 
+static bool
+IsGuardingPlayer(CPed *ped)
+{
+	return ped->m_nPedState == PED_IDLE && ped->m_leader->IsPlayer();
+}
+
 static void
 AttackThreatToLeader(CPed *ped)
 {
-	if (ped->m_nPedState == PED_IDLE && ped->m_leader->IsPlayer()) {
+	if (IsGuardingPlayer(ped)) {
 		if (ped->ScanForThreats() && ped->m_threatEntity) {
 			ped->m_pLookTarget = ped->m_threatEntity;
 			ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
