@@ -466,12 +466,18 @@ KeepsRunning(CPlayerPed *player, CPad *padUsed)
 		&& padUsed && (padUsed->GetPedWalkLeftRight() != 0.0f || padUsed->GetPedWalkUpDown() != 0.0f);
 }
 
+static bool
+HasJustLanded(CAnimBlendAssociation *landAssoc)
+{
+	return landAssoc && landAssoc->currentTime == 0.0f;
+}
+
 // Cancels landing anim while running & jumping? I think
 void
 CPlayerPed::RunningLand(CPad *padUsed)
 {
 	CAnimBlendAssociation *landAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FALL_LAND);
-	if (landAssoc && landAssoc->currentTime == 0.0f && KeepsRunning(this, padUsed)) {
+	if (HasJustLanded(landAssoc) && KeepsRunning(this, padUsed)) {
 
 		landAssoc->blendDelta = -1000.0f;
 		landAssoc->flags |= ASSOC_DELETEFADEDOUT;
