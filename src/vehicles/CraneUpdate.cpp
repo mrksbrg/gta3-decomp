@@ -221,6 +221,15 @@ FinishDropoff(CCrane *crane)
 	crane->m_nTimeForNextCheck = CTimer::GetTimeInMilliseconds() + 10000;
 }
 
+static void
+SwingAndMoveHook(CCrane *crane)
+{
+	CVector vecHook;
+	crane->CalcHookCoordinates(&vecHook.x, &vecHook.y, &vecHook.z);
+	SwingHookTowards(crane, vecHook);
+	MoveHook(crane, vecHook);
+}
+
 void CCrane::Update(void)
 {
 	if (CReplay::IsPlayingBack())
@@ -303,10 +312,7 @@ void CCrane::Update(void)
 		default:
 			break;
 		}
-		CVector vecHook;
-		CalcHookCoordinates(&vecHook.x, &vecHook.y, &vecHook.z);
-		SwingHookTowards(this, vecHook);
-		MoveHook(this, vecHook);
+		SwingAndMoveHook(this);
 	}
 	else {
 		SwingHook(this);
