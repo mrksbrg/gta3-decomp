@@ -626,6 +626,16 @@ StopToAim(CPed *ped)
 }
 
 static void
+FollowTarget(CPed *ped, float maxDistToKeep, bool killPlayerInNoPoliceZone)
+{
+	if (CanStartSeekingTarget(ped, killPlayerInNoPoliceZone)) {
+		ped->Say(SOUND_PED_ATTACK);
+		ped->SetSeek(ped->m_pedInObjective, maxDistToKeep);
+		ped->bIsRunning = true;
+	}
+}
+
+static void
 AimOrFollowTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool killPlayerInNoPoliceZone)
 {
 	if (distWithTargetSc <= maxDistToKeep) {
@@ -633,11 +643,7 @@ AimOrFollowTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool k
 		ped->bIsPointingGunAt = true;
 		StopToAim(ped);
 	} else {
-		if (CanStartSeekingTarget(ped, killPlayerInNoPoliceZone)) {
-			ped->Say(SOUND_PED_ATTACK);
-			ped->SetSeek(ped->m_pedInObjective, maxDistToKeep);
-			ped->bIsRunning = true;
-		}
+		FollowTarget(ped, maxDistToKeep, killPlayerInNoPoliceZone);
 	}
 }
 
