@@ -105,14 +105,6 @@ FindRetunedStation(int8 curRadio, int8 &pRetune, int8 &gStreamedSound)
 	}
 }
 
-static void
-TurnOffAfterLastStation(int8 &pRetune)
-{
-	if(pRetune == NUM_RADIOS) {
-		pRetune = RADIO_OFF;
-	}
-}
-
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -167,7 +159,9 @@ cMusicManager::DisplayRadioStationName()
 			while(pRetune > NUM_RADIOS)
 				pRetune -= (NUM_RADIOS + 1);
 #endif
-			TurnOffAfterLastStation(pRetune);
+			if(pRetune == NUM_RADIOS) {
+				pRetune = RADIO_OFF;
+			}
 #ifndef FIX_BUGS
 			else if(pRetune > NUM_RADIOS) {
 				pRetune = pRetune - (NUM_RADIOS + 1);
