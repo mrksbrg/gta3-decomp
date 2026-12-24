@@ -224,13 +224,20 @@ ConnectInternalCarNodes(CPathFind *paths, int i, int j)
 }
 
 static void
+CloseGapInNodes(CPathFind *paths, int i)
+{
+int j;
+	for(j = i; j < paths->m_numPathNodes-1; j++)
+		paths->m_pathNodes[j] = paths->m_pathNodes[j+1];
+}
+
+static void
 RemovePedNode(CPathFind *paths, int i, int oldNumLinks)
 {
 	int j, k;
 
 	// Remove node
-	for(j = i; j < paths->m_numPathNodes-1; j++)
-		paths->m_pathNodes[j] = paths->m_pathNodes[j+1];
+	CloseGapInNodes(paths, i);
 
 	// Fix links
 	for(j = oldNumLinks; j < paths->m_numConnections; j++){
