@@ -111,6 +111,34 @@ MoveWithCarAndSplatter(CPed *ped, CVehicle *car, uint8 &damageDir)
 		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_SPLATTER, 0.0f);
 }
 
+static void
+BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
+{
+	ped->bIsStanding = false;
+	uint8 fallDirection = ped->GetLocalDirection(-car->m_vecMoveSpeed);
+	float damage;
+	if (ped->IsPlayer() && car->GetModelIndex() == MI_TRAIN)
+		damage = 150.0f;
+	else
+		damage = 30.0f;
+
+	ped->InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, fallDirection);
+	ped->SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
+
+	if (ped->OnGround() && !ped->m_pCollidingEntity &&
+	    (!ped->IsPlayer() || ped->bHasHitWall || car->GetModelIndex() == MI_TRAIN || ped->m_vecDamageNormal.z < -0.8f)) {
+
+		ped->m_pCollidingEntity = car;
+	}
+
+	ped->bKnockedUpIntoAir = false;
+	if (SlowsDownWithCar(ped, car)) {
+		ped->m_vecMoveSpeed = car->m_vecMoveSpeed * 0.75f;
+	}
+	ped->m_vecMoveSpeed.z = 0.0f;
+	distVec.Normalise();
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -269,29 +297,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 	} else if (m_vecDamageNormal.z < -0.8f && impulse > 3.0f
 		|| impulse > 6.0f && (!IsPlayer() || impulse > 10.0f)) {
 
-		bIsStanding = false;
-		uint8 fallDirection = GetLocalDirection(-car->m_vecMoveSpeed);
-		float damage;
-		if (IsPlayer() && car->GetModelIndex() == MI_TRAIN)
-			damage = 150.0f;
-		else
-			damage = 30.0f;
-	
-		InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, fallDirection);
-		SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
-
-		if (OnGround() && !m_pCollidingEntity &&
-		    (!IsPlayer() || bHasHitWall || car->GetModelIndex() == MI_TRAIN || m_vecDamageNormal.z < -0.8f)) {
-
-			m_pCollidingEntity = car;
-		}
-
-		bKnockedUpIntoAir = false;
-		if (SlowsDownWithCar(this, car)) {
-			m_vecMoveSpeed = car->m_vecMoveSpeed * 0.75f;
-		}
-		m_vecMoveSpeed.z = 0.0f;
-		distVec.Normalise();
+		BeKnockedOverByCar(this, car, distVec);
 #ifdef VC_PED_PORTS
 		distVec *= Min(car->m_fMass / 1400.0f, 1.0f);
 #endif
