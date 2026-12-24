@@ -70,6 +70,15 @@ PlaceCamAtHead(CCam *cam)
 	cam->Source.y -= 0.19f*Sin(cam->m_fInitialPlayerOrientation);
 }
 
+static void
+LimitRocketAim(CCam *cam)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+	if(cam->Alpha > DEGTORAD(60.0f)) cam->Alpha = DEGTORAD(60.0f);
+	if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -121,10 +130,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	{
 		TurnAimWithStick(this, LookLeftRight, LookUpDown);
 	}
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
-	if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
-	if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
+	LimitRocketAim(this);
 
 	FindAimTarget(this, TargetCoors);
 	Front = TargetCoors - Source;
