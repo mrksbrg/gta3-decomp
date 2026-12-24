@@ -279,6 +279,13 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 21:49 NOT IDENTICAL `946f9163801e792690481e4d19cb6b5bb51712d8` refactor(GaragesTest): simplify CGarage::IsAnyOtherPedTouchingGarage: not the same code in src/control/GaragesTest.cpp: CGarage::IsAnyOtherCarTouchingGarage differs; CGarage::IsAnyOtherPedTouchingGarage differs; IsAnySphereTouching is new
+- 2026-12-24 21:45 IDENTICAL `0d096d1e17d7283ffa0b91da870b7f6d9b80e2ca` refactor(GaragesTest): simplify CGarage::IsAnyOtherCarTouchingGarage
+- 2026-12-24 21:43 IDENTICAL `5ed1f799ef44beaca322ce2331b025793d2db136` refactor(GaragesDoors): simplify CGarage::FindDoorsEntitiesSectorList
+- 2026-12-24 21:43 IDENTICAL `74fcbb68d8c70ae2046ae81b2ae134524afa7cac` refactor(GaragesDoors): simplify CGarage::RefreshDoorPointers
+- 2026-12-24 21:42 IDENTICAL `07c7cc4933a2b26f18b03febd896e116a7067d1e` refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199
+- 2026-12-24 21:41 NOT IDENTICAL `060ac4aaeff60f765fa3b1fa12114eb26739ab10` refactor(SampleBanks): simplify cSampleManager::LoadPedComment: not the same code in src/audio/SampleBanks.cpp: cSampleManager::LoadPedComment differs
+- 2026-12-24 21:40 IDENTICAL `a2f1be2e2e7e4985f214e509f92a8a61a5f043ea` refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject
 - 2026-12-24 21:38 NOT IDENTICAL `f4119b04e5f31b0a9ffe2e048cb4eb1d192d759f` refactor(AudioLogicBoatAndPlane): simplify cAudioManager::ProcessBoatEngine: not the same code in src/audio/AudioLogicBoatAndPlane.cpp: cAudioManager::ProcessBoatEngine differs; SetBoatEngineSample is new
 - 2026-12-24 21:27 NOT IDENTICAL `185d44951e2911c68011165efe88fbd065d42554` refactor(GaragesSave): simplify CGarage::RestoreCarsForThisHideout: not the same code in src/control/GaragesSave.cpp: CGarage::RestoreCarsForThisHideout differs; CGarage::RestoreCarsForThisHideout is gone
 - 2026-12-24 21:27 NOT IDENTICAL `60db0bc646c7ea1f3e10778504d32d6ad139a773` refactor(RadioStation): simplify cMusicManager::GetRadioInCar: not the same code in src/audio/RadioStation.cpp: cMusicManager::GetRadioInCar differs; cMusicManager::GetRadioInCar is gone
