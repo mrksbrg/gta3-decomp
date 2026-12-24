@@ -316,11 +316,32 @@ IsHoldingPosition(CHeli *heli)
 	return heli->m_heliStatus == HELI_STATUS_HOVER || heli->m_heliStatus == HELI_STATUS_HOVER2 || heli->m_heliStatus == HELI_STATUS_SHOT_DOWN;
 }
 
+static void
+MoveSearchLight(CHeli *heli)
+{
+	// Update search light history once every 1000ms
+	int timeDiff = CTimer::GetTimeInMilliseconds() - heli->m_nSearchLightTimer;
+	while (timeDiff > 1000) {
+		for (int i = 5; i > 0; i--) {
+			heli->m_aSearchLightHistoryX[i] = heli->m_aSearchLightHistoryX[i - 1];
+			heli->m_aSearchLightHistoryY[i] = heli->m_aSearchLightHistoryY[i - 1];
+		}
+		heli->m_aSearchLightHistoryX[0] = FindPlayerCoors().x + FindPlayerSpeed().x * 50.0f * (heli->m_nHeliId + 2);
+		heli->m_aSearchLightHistoryY[0] = FindPlayerCoors().y + FindPlayerSpeed().y * 50.0f * (heli->m_nHeliId + 2);
+
+		timeDiff -= 1000;
+		heli->m_nSearchLightTimer += 1000;
+	}
+	assert(timeDiff <= 1000);
+	float f1 = timeDiff / 1000.0f;
+	float f2 = 1.0f - f1;
+	heli->m_fSearchLightX = heli->m_aSearchLightHistoryX[heli->m_nHeliId + 2] * f2 + heli->m_aSearchLightHistoryX[heli->m_nHeliId + 2 - 1] * f1;
+	heli->m_fSearchLightY = heli->m_aSearchLightHistoryY[heli->m_nHeliId + 2] * f2 + heli->m_aSearchLightHistoryY[heli->m_nHeliId + 2 - 1] * f1;
+}
+
 void
 CHeli::ProcessControl(void)
 {
-	int i;
-
 	if(gbModelViewer)
 		return;
 
@@ -559,24 +580,7 @@ CHeli::ProcessControl(void)
 	if(HasSearchLightOff(this))
 		m_fSearchLightIntensity = 0.0f;
 	else {
-		// Update search light history once every 1000ms
-		int timeDiff = CTimer::GetTimeInMilliseconds() - m_nSearchLightTimer;
-		while (timeDiff > 1000) {
-			for (i = 5; i > 0; i--) {
-				m_aSearchLightHistoryX[i] = m_aSearchLightHistoryX[i - 1];
-				m_aSearchLightHistoryY[i] = m_aSearchLightHistoryY[i - 1];
-			}
-			m_aSearchLightHistoryX[0] = FindPlayerCoors().x + FindPlayerSpeed().x * 50.0f * (m_nHeliId + 2);
-			m_aSearchLightHistoryY[0] = FindPlayerCoors().y + FindPlayerSpeed().y * 50.0f * (m_nHeliId + 2);
-
-			timeDiff -= 1000;
-			m_nSearchLightTimer += 1000;
-		}
-		assert(timeDiff <= 1000);
-		float f1 = timeDiff / 1000.0f;
-		float f2 = 1.0f - f1;
-		m_fSearchLightX = m_aSearchLightHistoryX[m_nHeliId + 2] * f2 + m_aSearchLightHistoryX[m_nHeliId + 2 - 1] * f1;
-		m_fSearchLightY = m_aSearchLightHistoryY[m_nHeliId + 2] * f2 + m_aSearchLightHistoryY[m_nHeliId + 2 - 1] * f1;
+		MoveSearchLight(this);
 
 		float searchLightDist = (CVector2D(m_fSearchLightX, m_fSearchLightY) - GetPosition()).Magnitude();
 		if (searchLightDist > 60.0f)

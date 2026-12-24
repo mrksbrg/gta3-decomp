@@ -916,3 +916,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CFileLoader::LoadObjectInstance,src/core/FileLoaderScene.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FileLoaderScene.cpp: CBuilding::CBuilding is gone; AddBuilding is new; CFileLoader::LoadObjectInstance differs; CFileLoader::LoadObjectInstance is gone
 2026-12-24,,E,CFileLoader::LoadObjectInstance,src/core/FileLoaderScene.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FileLoaderScene.cpp: CFileLoader::LoadObjectInstance differs
 2026-12-24,,S,DebugMenuPopulate,src/core/re3.cpp src/core/re3DebugMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,DisplayGameDebugText,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/main.cpp: DisplayGameDebugText differs; FindDebugZone is new
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: AimSearchLight is new; CHeli::ProcessControl differs; CHeli::ProcessControl is new
+2026-12-24,,E,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
