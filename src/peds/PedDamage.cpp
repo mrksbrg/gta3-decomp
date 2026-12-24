@@ -123,6 +123,13 @@ IsHitFromRight(ePedPieceTypes pedPiece, int random)
 		|| pedPiece == PEDPIECE_MID && random == 2;
 }
 
+static bool
+IsNotHitFromRight(ePedPieceTypes pedPiece, int random)
+{
+	return (pedPiece != PEDPIECE_RIGHTARM || random <= 1)
+		&& (pedPiece != PEDPIECE_MID || random != 2);
+}
+
 static void
 FindAnimOfHitFromFront(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
 {
@@ -141,8 +148,7 @@ FindAnimOfHitFromBack(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
 {
 	if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
 		&& (pedPiece != PEDPIECE_MID || random != 1)) {
-		if ((pedPiece != PEDPIECE_RIGHTARM || random <= 1)
-			&& (pedPiece != PEDPIECE_MID || random != 2)) {
+		if (IsNotHitFromRight(pedPiece, random)) {
 			dieAnim = ANIM_STD_HIGHIMPACT_BACK;
 		} else {
 			dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
