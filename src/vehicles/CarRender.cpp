@@ -93,6 +93,22 @@ TurnWheels(CAutomobile *car, CVehicleModelInfo *mi)
 	}
 }
 
+static void
+TurnPropellerAndRudder(CAutomobile *car, CMatrix &mat)
+{
+	CVector pos;
+
+	// Rotate propeller
+	if(car->m_aCarNodes[CAR_WINDSCREEN]){
+		RotatePropeller(car, mat, pos);
+	}
+
+	// Rudder
+	if(car->Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING && car->m_aCarNodes[CAR_BOOT]){
+		TurnRudder(car, mat, pos);
+	}
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -151,15 +167,7 @@ CAutomobile::Render(void)
 			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle);
 		DrawWheel(m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
 
-		// Rotate propeller
-		if(m_aCarNodes[CAR_WINDSCREEN]){
-			RotatePropeller(this, mat, pos);
-		}
-
-		// Rudder
-		if(Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING && m_aCarNodes[CAR_BOOT]){
-			TurnRudder(this, mat, pos);
-		}
+		TurnPropellerAndRudder(this, mat);
 
 		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
 		ProcessSwingingDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
