@@ -372,6 +372,12 @@ PlaceOnGround(CPed *ped)
 	}
 }
 
+static bool
+IsNoPlayer(CPed *ped)
+{
+	return ped->m_nPedType != PEDTYPE_PLAYER1 && ped->m_nPedType != PEDTYPE_PLAYER2;
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -411,7 +417,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 					if (ped->CanBeDeleted()) {
 						CWorld::Remove(ped);
 						delete ped;
-					} else if (ped->m_nPedType != PEDTYPE_PLAYER1 && ped->m_nPedType != PEDTYPE_PLAYER2) {
+					} else if (IsNoPlayer(ped)) {
 						ped->SetPosition(RegenerationPoint_a);
 
 						PlaceOnGround(ped);
