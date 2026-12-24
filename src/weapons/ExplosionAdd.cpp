@@ -151,6 +151,17 @@ ShakeCameraAndPad(const CVector &pos)
 	CPad::GetPad(0)->StartShake_Distance(300, 128, pos.x, pos.y, pos.z);
 }
 
+static void
+ReportCarExplosion(CEntity *victim, const CVector &pos, bool &isBoat)
+{
+	if (victim != nil) {
+		if (IsBoat(victim))
+			isBoat = true;
+		CEventList::RegisterEvent(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, victim, nil, 1000);
+	} else 
+		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -236,12 +247,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 4250;
 		explosion.m_fPropagationRate = 0.5f;
 		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
-		if (explosion.m_pVictimEntity != nil) {
-			if (IsBoat(explosion.m_pVictimEntity))
-				explosion.m_bIsBoat = true;
-			CEventList::RegisterEvent(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, explosion.m_pVictimEntity, nil, 1000);
-		} else 
-			CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
+		ReportCarExplosion(explosion.m_pVictimEntity, pos, explosion.m_bIsBoat);
 
 		if (IsCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat)) {
 			AddCarExplosionParticles(explosion.m_pVictimEntity, color);
