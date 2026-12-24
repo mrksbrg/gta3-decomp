@@ -2054,3 +2054,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,StartAttackAnim,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,EjectShotgunShell,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,RaiseArmWhenAiming,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,FindSecondAttackAnim,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
