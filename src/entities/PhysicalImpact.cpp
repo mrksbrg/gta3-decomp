@@ -137,6 +137,17 @@ PushPed(CPhysical *A, CVector &fA, bool ispedcontactB)
 	}
 }
 
+static float
+GetBounce(CPhysical *A)
+{
+	float eA;
+	if(A->bHasHitWall)
+		eA = -1.0f;
+	else
+		eA = -(1.0f + A->m_fElasticity);
+	return eA;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -189,10 +200,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 			speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
 			if(speedA < 0.0f){
 				if(B->IsObject()){
-					if(A->bHasHitWall)
-						eA = -1.0f;
-					else
-						eA = -(1.0f + A->m_fElasticity);
+					eA = GetBounce(A);
 					impulseA = eA * speedA * A->GetMass(pointposA, colpoint.normal);
 					impulseB = impulseA;
 
