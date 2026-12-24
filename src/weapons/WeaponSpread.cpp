@@ -164,6 +164,12 @@ TraceMissedShot(CVector *fireSource, const CVector &target, CWeaponInfo *info)
 	CBulletTraces::AddTrace(fireSource, &traceTarget);
 }
 
+static bool
+IsAimedWithMouse(CEntity *shooter)
+{
+	return shooter == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam();
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -189,7 +195,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 		CColPoint point;
 		CEntity *victim;
 
-		if ( shooter == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam() )
+		if ( IsAimedWithMouse(shooter) )
 		{
 			CVector Left;
 #ifdef FREE_CAM
