@@ -81,6 +81,7 @@ def check(job):
         return run, "not repeatable: " + r
     if not os.path.exists(base):
         shutil.copyfile(tmp + ".csv", base)
+        shutil.copyfile(tmp + ".csv" + gate.DRAWS, base + gate.DRAWS)
     raw = os.path.join(a.cov_dir, "run_" + run)
     r = play(COV_EXE, run, scenario, raw + ".csv", profile=raw + ".tmp")
     if r != "same" or not os.path.exists(raw + ".tmp"):

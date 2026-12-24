@@ -49,13 +49,24 @@ def play(job):
     return run, "ok"
 
 
+def rows(path):
+    with open(path, errors="replace") as f:
+        return [l.strip().split(",") for l in f if not l.startswith("#")]
+
+
+def same_play(a, b):
+    """Two traces with the same game, frame by frame. The hash of the 2D draws may differ, but not
+    their number: clang rounds some coordinates otherwise, in the original just the same."""
+    if a[0] != b[0] or len(a) != len(b):
+        return False
+    k = a[0].index("draw2d")
+    return all(x[:k] + x[k + 1:] == y[:k] + y[k + 1:] for x, y in zip(a, b))
+
+
 def otherwise(runs, out):
     """The runs that this build, made with clang, does not play as the baseline does."""
-    def rows(path):
-        with open(path, errors="replace") as f:
-            return [l for l in f if not l.startswith("#")]
     base = {r: os.path.join(gate.BASE_DIR, "%s_%s_f%d.csv" % (r, hashlib.sha1(s.encode()).hexdigest()[:8], gate.FRAMES)) for r, s in runs.items()}
-    return sorted(r for r in runs if rows(os.path.join(out, "run_%s.csv" % r)) != rows(base[r]))
+    return sorted(r for r in runs if not same_play(rows(os.path.join(out, "run_%s.csv" % r)), rows(base[r])))
 
 
 def export(job):
