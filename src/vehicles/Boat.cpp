@@ -192,6 +192,13 @@ DriftWithoutDriver(CBoat *boat)
 	boat->m_fGasPedal = 0.0f;
 }
 
+static bool
+IsNearCamera(CBoat *boat)
+{
+	return Abs(boat->GetPosition().x - TheCamera.GetPosition().x) < 200.0f &&
+	   Abs(boat->GetPosition().y - TheCamera.GetPosition().y) < 200.0f;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -288,8 +295,7 @@ CBoat::ProcessControl(void)
 
 	// Damage particles
 	if(m_fHealth <= 600.0f && GetStatus() != STATUS_WRECKED &&
-	   Abs(GetPosition().x - TheCamera.GetPosition().x) < 200.0f &&
-	   Abs(GetPosition().y - TheCamera.GetPosition().y) < 200.0f){
+	   IsNearCamera(this)){
 		float speedSq = m_vecMoveSpeed.MagnitudeSqr();
 		CVector smokeDir = 0.8f*m_vecMoveSpeed;
 		CVector smokePos;
