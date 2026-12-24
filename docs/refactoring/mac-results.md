@@ -285,6 +285,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 22:50 IDENTICAL `d6a9143aad45264633587927a75f876092be8f72` refactor(Script4World): simplify CTheScripts::AddToInvisibilitySwapArray
 - 2026-12-24 22:16 NOT IDENTICAL `29b4319a5430b7d065330d14b879cb5f98a8cf4d` refactor(custompipes): simplify ReadTweakValueLine: not the same code in src/extras/custompipes.cpp: CustomPipes::ReadTweakValueTable differs
 - 2026-12-24 22:16 NOT IDENTICAL `ee53d4fcc9ca2c7a68142ccbd4c83b5e032ea9e0` refactor(WaterLevel): simplify CWaterLevel::Initialise: not the same code in src/renderer/WaterLevel.cpp: CWaterLevel::Initialise differs; CWaterLevel::Initialise is new; IsWaterPointBlocked is new
 - 2026-12-24 22:16 IDENTICAL `6eaa02e7c229daf791c10bf0f1571163f312cd5a` refactor(events): simplify HandlePadButtonUp
