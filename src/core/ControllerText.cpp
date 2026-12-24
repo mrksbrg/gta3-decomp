@@ -703,6 +703,26 @@ AddSeparator(uint16 leight, int32 nums, wchar *&text, int32 &sets)
 	}
 }
 
+static void
+AppendKeysOfAction(CControllerConfigManager *self, uint16 action, wchar *text, uint16 leight)
+{
+	int32 nums = self->GetNumOfSettingsForAction((e_ControllerAction)action);
+
+	int32 sets = 0;
+
+	for (int32 i = SETORDER_1; i < MAX_SETORDERS; i++)
+	{
+		wchar *textorder = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)action, (eContSetOrder)i);
+		if (textorder != NULL)
+		{
+			uint16 len = CMessages::GetWideStringLength(text);
+			CMessages::WideStringCopy(&text[len], textorder, leight - len);
+
+			AddSeparator(leight, nums, text, sets);
+		}
+	}
+}
+
 void CControllerConfigManager::GetWideStringOfCommandKeys(uint16 action, wchar *text, uint16 leight)
 {
 #ifdef DETECT_PAD_INPUT_SWITCH
@@ -755,21 +775,7 @@ void CControllerConfigManager::GetWideStringOfCommandKeys(uint16 action, wchar *
 	}
 #endif
 
-	int32 nums = GetNumOfSettingsForAction((e_ControllerAction)action);
-
-	int32 sets = 0;
-
-	for (int32 i = SETORDER_1; i < MAX_SETORDERS; i++)
-	{
-		wchar *textorder = ControlsManager.GetControllerSettingTextWithOrderNumber((e_ControllerAction)action, (eContSetOrder)i);
-		if (textorder != NULL)
-		{
-			uint16 len = CMessages::GetWideStringLength(text);
-			CMessages::WideStringCopy(&text[len], textorder, leight - len);
-
-			AddSeparator(leight, nums, text, sets);
-		}
-	}
+	AppendKeysOfAction(this, action, text, leight);
 }
 
 bool CControllerConfigManager::GetIsActionAButtonCombo(e_ControllerAction action)
