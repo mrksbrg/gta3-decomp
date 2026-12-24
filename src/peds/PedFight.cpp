@@ -185,6 +185,15 @@ FaceVictim(CPed *ped, CPed *nearPed, float nextAngle)
 	}
 }
 
+static void
+KickOnGround(CPed *ped, CPed *pedOnGround, float angleForGroundKick)
+{
+	ped->m_fRotationCur = ped->m_fRotationDest;
+	ped->m_lookTimer = 0;
+	ped->SetLookFlag(pedOnGround, true);
+	ped->SetLookTimer(1500);
+}
+
 void
 CPed::Fight(void)
 {
@@ -468,10 +477,7 @@ CPed::Fight(void)
 			if (kickGround && IsPlayer()) {
 				m_fRotationDest = angleForGroundKick;
 				nextFightMove = FIGHTMOVE_GROUNDKICK;
-				m_fRotationCur = m_fRotationDest;
-				m_lookTimer = 0;
-				SetLookFlag(pedOnGround, true);
-				SetLookTimer(1500);
+				KickOnGround(this, pedOnGround, angleForGroundKick);
 			} else if (goForward) {
 				nextFightMove = FIGHTMOVE_SHUFFLE_F;
 			} else {
