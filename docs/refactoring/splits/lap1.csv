@@ -27,3 +27,9 @@ src/core/FrontendController.cpp,src/core/Frontend.cpp,2efa80b0cd
 src/core/FrontendInput.cpp,src/core/Frontend.cpp,2efa80b0cd
 src/core/FrontendSettings.cpp,src/core/Frontend.cpp,2efa80b0cd
 src/core/FrontendStats.cpp,src/core/Frontend.cpp,2efa80b0cd
+src/core/PadCamera.cpp,src/core/Pad.cpp,3c50931054
+src/core/PadCar.cpp,src/core/Pad.cpp,3c50931054
+src/core/PadCheats.cpp,src/core/Pad.cpp,3c50931054
+src/core/PadMenu.cpp,src/core/Pad.cpp,3c50931054
+src/core/PadOnFoot.cpp,src/core/Pad.cpp,3c50931054
+src/core/PadRead.cpp,src/core/Pad.cpp,3c50931054
