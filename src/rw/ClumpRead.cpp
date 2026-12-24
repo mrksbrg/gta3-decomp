@@ -169,10 +169,16 @@ RpClumpGtaStreamRead1(RwStream *stream)
 }
 
 static void
-AbandonClump(RpClump *clump)
+DeinitializeLists(void)
 {
 	GeometryListDeinitialize(&gGeomList);
 	rwFrameListDeinitialize(&gFrameList);
+}
+
+static void
+AbandonClump(RpClump *clump)
+{
+	DeinitializeLists();
 	RpClumpDestroy(clump);
 }
 
@@ -212,15 +218,13 @@ RpClumpGtaStreamRead2(RwStream *stream)
 		RpClumpAddAtomic(clump, atomic);
 	}
 
-	GeometryListDeinitialize(&gGeomList);
-	rwFrameListDeinitialize(&gFrameList);
+	DeinitializeLists();
 	return clump;
 }
 
 void
 RpClumpGtaCancelStream(void)
 {
-	GeometryListDeinitialize(&gGeomList);
-	rwFrameListDeinitialize(&gFrameList);
+	DeinitializeLists();
 	gFrameList.numFrames = 0;
 }
