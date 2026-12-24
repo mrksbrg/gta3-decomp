@@ -158,6 +158,12 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 	return false;
 }
 
+static bool
+IsEitherDisabled(CPathFind *paths, int32 node1, int32 node2)
+{
+	return paths->m_pathNodes[node1].bDisabled || paths->m_pathNodes[node2].bDisabled;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -176,7 +182,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 			if(ConnectionCrossesRoad(link))
 				continue;
 			node2 = ConnectedNode(link);
-			if(m_pathNodes[node1].bDisabled || m_pathNodes[node2].bDisabled)
+			if(IsEitherDisabled(this, node1, node2))
 				continue;
 
 			float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
