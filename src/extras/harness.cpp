@@ -2233,6 +2233,40 @@ WriteCrashReport(FILE *f, EXCEPTION_POINTERS *info)
 	WriteStack(f);
 }
 
+// A failed assertion opens a window and waits for a click; after Ignore the game goes on. In a run
+// nobody may be there, and nobody's click may decide: it goes to the trace, and the run ends.
+extern "C" void *__imp_MessageBoxA;
+
+static int WINAPI
+NoMessageBox(HWND, LPCSTR text, LPCSTR title, UINT)
+{
+	char line[600];
+	int32 n = 0;
+	for(const char *c = text ? text : ""; *c && n < (int32)sizeof(line) - 1; c++)
+		line[n++] = *c == '\n' || *c == '\r' ? ' ' : *c;
+	line[n] = '\0';
+	FILE *f = fopen("harness_crash.txt", "w");
+	FILE *files[] = { gTrace, f };
+	for(int32 i = 0; i < 2; i++)
+		if(files[i]){
+			fprintf(files[i], "# crash: %s at frame %d: %s\n", title ? title : "a message", gFrame, line);
+			WriteStack(files[i]);
+			fclose(files[i]);
+		}
+	TerminateProcess(GetCurrentProcess(), 3);
+	return 0;
+}
+
+static void
+HookMessageBox(void)
+{
+	DWORD old;
+	if(VirtualProtect(&__imp_MessageBoxA, sizeof(void*), PAGE_READWRITE, &old)){
+		__imp_MessageBoxA = (void*)NoMessageBox;
+		VirtualProtect(&__imp_MessageBoxA, sizeof(void*), old, &old);
+	}
+}
+
 static LONG WINAPI
 HarnessCrashFilter(EXCEPTION_POINTERS *info)
 {
@@ -2279,6 +2313,7 @@ CHarness::ParseArg(const char *arg)
 #endif
 #ifdef _WIN32
 		SetUnhandledExceptionFilter(HarnessCrashFilter);
+		HookMessageBox();
 		SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
 #endif
 		// The settings file was already read when the command line is parsed.
