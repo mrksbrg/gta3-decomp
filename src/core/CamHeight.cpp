@@ -43,6 +43,21 @@ ShouldCheckRoadHeight(CCam *cam, bool Inside, bool OnRoad, bool PreviouslyFailed
 		cam->m_fCloseInPedHeightOffset < 0.0001f && !Inside;
 }
 
+static bool
+IsOnRoadSurface(CEntity *target)
+{
+	bool OnRoad = false;
+	switch(((CPhysical*)target)->m_nSurfaceTouched)
+	case SURFACE_GRASS:
+	case SURFACE_GRAVEL:
+	case SURFACE_MUD_DRY:
+	case SURFACE_THICK_METAL_PLATE:
+	case SURFACE_RUBBER:
+	case SURFACE_STEEP_CLIFF:
+		OnRoad = true;
+	return OnRoad;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -194,16 +209,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 		if(Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM ||
 		   Mode == MODE_SYPHON || Mode == MODE_SYPHON_CRIM_IN_FRONT || Mode == MODE_SPECIAL_FIXED_FOR_SYPHON){
 			bool Inside = false;
-			bool OnRoad = false;
-
-			switch(((CPhysical*)CamTargetEntity)->m_nSurfaceTouched)
-			case SURFACE_GRASS:
-			case SURFACE_GRAVEL:
-			case SURFACE_MUD_DRY:
-			case SURFACE_THICK_METAL_PLATE:
-			case SURFACE_RUBBER:
-			case SURFACE_STEEP_CLIFF:
-				OnRoad = true;
+			bool OnRoad = IsOnRoadSurface(CamTargetEntity);
 
 			if(CCullZones::PlayerNoRain())
 				Inside = true;

@@ -946,3 +946,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CRadar::SetCoordBlip,src/core/Radar.cpp src/core/RadarBlips.cpp src/core/RadarCoords.cpp src/core/RadarMap.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPad::UpdateMouse,src/core/PadRead.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPad::UpdateMouse,src/core/PadRead.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,a353af6e8b,S,"split src/core/CamFight.cpp, src/core/CamHeight.cpp, src/core/CamLook.cpp off",src/core/Cam.cpp src/core/CamFight.cpp src/core/CamHeight.cpp src/core/CamLook.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPools::SaveVehiclePool,src/core/PoolsSave.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/PoolsSave.cpp: CPools::SaveVehiclePool differs
+2026-12-24,,D,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamHeight.cpp: MinHeightAboveRoad in KeepCamAbove is new; MinHeightAboveRoad in CCam::ProcessSpecialHeightRoutines is gone; CCam::ProcessSpecialHeightRoutines differs
+2026-12-24,,E,CCam::ProcessSpecialHeightRoutines,src/core/CamHeight.cpp,identical,19.44.35230,d06a7ceb3560,
