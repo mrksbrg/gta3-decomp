@@ -327,6 +327,14 @@ PlayHitSoundOfWeapon(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
 	}
 }
 
+static void
+StopFlamethrower(CAnimBlendAssociation *weaponAnimAssoc)
+{
+	weaponAnimAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
+	weaponAnimAssoc->blendDelta = -4.0f;
+}
+
 void
 CPed::Attack(void)
 {
@@ -542,9 +550,7 @@ CPed::Attack(void)
 
 			// Fun fact: removing this part leds to reloading flamethrower
 			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && weaponAnimAssoc->IsRunning()) {
-				weaponAnimAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
-				weaponAnimAssoc->blendDelta = -4.0f;
+				StopFlamethrower(weaponAnimAssoc);
 			}
 		}
 	}
