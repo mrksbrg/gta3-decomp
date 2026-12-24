@@ -334,6 +334,20 @@ WantsNoFight(CPed *ped, CPed *collideWith, bool weAreMissionChar)
 		|| HasReasonToAvoidFight(ped, collideWith, weAreMissionChar);
 }
 
+static void
+GoAroundOrAttack(CPed *ped, CPed *collideWith, bool weAreMissionChar)
+{
+	if (WantsNoFight(ped, collideWith, weAreMissionChar)) {
+		GoAroundPed(ped, collideWith);
+	} else {
+		AttackPedInWay(ped, collideWith);
+#ifdef VC_PED_PORTS
+		ped->m_fRotationCur = 0.3f + ped->m_fRotationCur;
+		ped->m_fRotationDest = ped->m_fRotationCur;
+#endif
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -382,15 +396,7 @@ CPed::CollideWithPed(CPed *collideWith)
 							WalkAroundOrStepAside(this, collideWith, weAreMissionChar);
 						}
 					} else {
-						if (WantsNoFight(this, collideWith, weAreMissionChar)) {
-							GoAroundPed(this, collideWith);
-						} else {
-							AttackPedInWay(this, collideWith);
-#ifdef VC_PED_PORTS
-							m_fRotationCur = 0.3f + m_fRotationCur;
-							m_fRotationDest = m_fRotationCur;
-#endif
-						}
+						GoAroundOrAttack(this, collideWith, weAreMissionChar);
 						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(250, 450);
 					}
 				}
