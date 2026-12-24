@@ -297,6 +297,19 @@ CollideOnce(CPtrList &list)
 	}
 }
 
+static void
+ShiftEntities(CPtrList &list)
+{
+	CWorld::bSecondShift = false;
+	for(CPtrNode *node = list.first; node; node = node->next) {
+		ShiftOrMarkStuck(node);
+	}
+	CWorld::bSecondShift = true;
+	for(CPtrNode *node = list.first; node; node = node->next) {
+		ShiftOrStopEntity(node);
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -336,14 +349,7 @@ CWorld::Process(void)
 				CEntity *movingEnt = (CEntity *)node->item;
 				CollideAgainOrMarkStuck(movingEnt);
 			}
-			bSecondShift = false;
-			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-				ShiftOrMarkStuck(node);
-			}
-			bSecondShift = true;
-			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-				ShiftOrStopEntity(node);
-			}
+			ShiftEntities(ms_listMovingEntityPtrs);
 		}
 		ProcessPedsInVehicles(ms_listMovingEntityPtrs);
 		CMessages::Process();
