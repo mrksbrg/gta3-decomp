@@ -207,6 +207,15 @@ IsPlayerOrCar(CPlayerPed *player, CEntity *damagedBy)
 	return damagedBy == player || damagedBy == FindPlayerVehicle();
 }
 
+static void
+RememberDamage(CPed *ped, CPlayerPed *player, eWeaponType method)
+{
+	if (player == ped)
+		CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss = CTimer::GetTimeInMilliseconds();
+
+	ped->m_lastWepDam = method;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -397,10 +406,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	}
 
 	if (healthImpact != 0.0f) {
-		if (player == this)
-			CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss = CTimer::GetTimeInMilliseconds();
-
-		m_lastWepDam = method;
+		RememberDamage(this, player, method);
 	}
 
 	if (m_fHealth - healthImpact >= 1.0f && !willLinger) {
