@@ -353,22 +353,30 @@ SupportLeader(CPed *ped)
 	}
 }
 
+static bool
+HasNoLeaderNearby(CPed *ped)
+{
+	if (!ped->m_leader)
+		return true;
+
+	CVector leaderDist;
+	MeasureDistToLeader(ped, leaderDist);
+
+	if (leaderDist.Magnitude() > 30.0f) {
+		LeaveLeader(ped);
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
 	if (CTimer::GetTimeInMilliseconds() <= m_objectiveTimer)
 		return;
 
-	if (!m_leader)
+	if (HasNoLeaderNearby(this))
 		return;
-
-	CVector leaderDist;
-	MeasureDistToLeader(this, leaderDist);
-
-	if (leaderDist.Magnitude() > 30.0f) {
-		LeaveLeader(this);
-		return;
-	}
 
 	if (IsPedInControl()) {
 		if (m_nWaitState == WAITSTATE_PLAYANIM_TAXI)
