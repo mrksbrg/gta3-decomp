@@ -243,6 +243,16 @@ StepOutOfWay(CPed *ped, CPed *collideWith)
 	ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
 }
 
+static void
+PunchWhoIsInTheWay(CPed *collideWith, const CVector &posDiff, bool heIsMissionChar)
+{
+	if (!heIsMissionChar) {
+		CVector2D posDiff2D(posDiff);
+		int direction = collideWith->GetLocalDirection(posDiff2D);
+		collideWith->StartFightDefend(direction, HITLEVEL_HIGH, 5);
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -335,11 +345,7 @@ CPed::CollideWithPed(CPed *collideWith)
 #ifdef VC_PED_PORTS
 							m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 2000;
 #endif
-							if (!heIsMissionChar) {
-								CVector2D posDiff2D(posDiff);
-								int direction = collideWith->GetLocalDirection(posDiff2D);
-								collideWith->StartFightDefend(direction, HITLEVEL_HIGH, 5);
-							}
+							PunchWhoIsInTheWay(collideWith, posDiff, heIsMissionChar);
 						}
 					}
 				}
