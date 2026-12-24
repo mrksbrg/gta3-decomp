@@ -1872,3 +1872,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CAutomobile::HydraulicControl,src/vehicles/CarHydraulics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CAutomobile::DoDriveByShootings,src/vehicles/CarWeapons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarWeapons.cpp: CAutomobile::DoDriveByShootings differs; CAutomobile::DoDriveByShootings is gone; StopAiming is new
 2026-12-24,,E,CAutomobile::FireTruckControl,src/vehicles/CarWeapons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CAutomobile::DoDriveByShootings,src/vehicles/CarWeapons.cpp,identical,19.44.35230,d06a7ceb3560,

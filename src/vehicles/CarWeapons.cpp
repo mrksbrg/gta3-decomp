@@ -210,6 +210,15 @@ StopAiming(CPed *driver, AnimationId animId)
 		anim->blendDelta = -1000.0f;
 }
 
+static void
+ShootFromWindow(CAutomobile *car, CWeapon *weapon, bool lookingLeft)
+{
+	if(CPad::GetPad(0)->GetCarGunFired() && CTimer::GetTimeInMilliseconds() > weapon->m_nTimer){
+		weapon->FireFromCar(car, lookingLeft);
+		weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 70;
+	}
+}
+
 void
 CAutomobile::DoDriveByShootings(void)
 {
@@ -251,10 +260,7 @@ CAutomobile::DoDriveByShootings(void)
 				anim->SetRun();
 		}
 
-		if(CPad::GetPad(0)->GetCarGunFired() && CTimer::GetTimeInMilliseconds() > weapon->m_nTimer){
-			weapon->FireFromCar(this, lookingLeft);
-			weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 70;
-		}
+		ShootFromWindow(this, weapon, lookingLeft);
 	}else{
 		weapon->Reload();
 		StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_LEFT);
