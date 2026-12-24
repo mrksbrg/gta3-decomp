@@ -959,6 +959,12 @@ IsSectionEnd(const char *line, int start)
 	return line[start] == 'e' && line[start + 1] == 'n' && line[start + 2] == 'd';
 }
 
+static bool
+IsTextOrEndOfLine(char c)
+{
+	return c > ' ' || c == '\0' || c == '\n';
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -986,7 +992,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 	while(CFileMgr::ReadLine(fd, line, sizeof(line))){
 		// find first valid character in line
 		for(start = 0; ; start++)
-			if(line[start] > ' ' || line[start] == '\0' || line[start] == '\n')
+			if(IsTextOrEndOfLine(line[start]))
 				break;
 		// find end of line
 		for(end = start; ; end++){
