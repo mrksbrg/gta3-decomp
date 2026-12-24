@@ -302,21 +302,27 @@ LeadsToClosedNode(CPathFind *paths, CPathNode *node, int next)
 }
 
 static void
+FindDirectionInWest(const CVector2D &nodeDir, uint8 *nextDir)
+{
+	if(2.0f*Abs(nodeDir.y) < -nodeDir.x)
+		*nextDir = 6;	// west
+	else if(-2.0f*nodeDir.x < nodeDir.y)
+		*nextDir = 0;	// north
+	else if(2.0f*nodeDir.x > nodeDir.y)
+		*nextDir = 4;	// south
+	else if(nodeDir.y > 0.0f)
+		*nextDir = 7;	// north west
+	else
+		*nextDir = 5;	// south west`
+}
+
+static void
 FindDirectionOfNode(const CVector2D &nodeDir, uint8 *nextDir)
 {
 	// direction is 0, 2, 4, 6 for north, east, south, west
 	// this could be done simpler...
 	if(nodeDir.x < 0.0f){
-		if(2.0f*Abs(nodeDir.y) < -nodeDir.x)
-			*nextDir = 6;	// west
-		else if(-2.0f*nodeDir.x < nodeDir.y)
-			*nextDir = 0;	// north
-		else if(2.0f*nodeDir.x > nodeDir.y)
-			*nextDir = 4;	// south
-		else if(nodeDir.y > 0.0f)
-			*nextDir = 7;	// north west
-		else
-			*nextDir = 5;	// south west`
+		FindDirectionInWest(nodeDir, nextDir);
 	}else{
 		if(2.0f*Abs(nodeDir.y) < nodeDir.x)
 			*nextDir = 2;	// east
