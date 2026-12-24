@@ -133,6 +133,15 @@ FinishEditingName(CMenuManager *menu)
 	menu->SaveSettings();
 }
 
+static void
+StopShakingInTime()
+{
+	if (TimeToStopPadShaking && TimeToStopPadShaking < CTimer::GetTimeInMillisecondsPauseMode()) {
+		CPad::StopPadsShaking();
+		TimeToStopPadShaking = 0;
+	}
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -250,10 +259,7 @@ CMenuManager::Process(void)
 		}
 
 		// Reset pad shaking.
-		if (TimeToStopPadShaking && TimeToStopPadShaking < CTimer::GetTimeInMillisecondsPauseMode()) {
-			CPad::StopPadsShaking();
-			TimeToStopPadShaking = 0;
-		}
+		StopShakingInTime();
 
 	} else {
 		UnloadTextures();
