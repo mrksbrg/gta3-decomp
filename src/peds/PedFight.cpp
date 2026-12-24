@@ -414,6 +414,14 @@ HurtPedOnGround(CPed *nearPed, bool &canAffectMultiplePeople, int &nextFightMove
 	}
 }
 
+static void
+ChooseMoveNextToPed(bool punchOnly, int &nextFightMove)
+{
+	nextFightMove += 2; // Makes it 6 or 7
+	if (punchOnly)
+		nextFightMove = FIGHTMOVE_PUNCHJAB;
+}
+
 void
 CPed::Fight(void)
 {
@@ -545,9 +553,7 @@ CPed::Fight(void)
 								goForward = true;
 							}
 						} else {
-							nextFightMove += 2; // Makes it 6 or 7
-							if (punchOnly)
-								nextFightMove = FIGHTMOVE_PUNCHJAB;
+							ChooseMoveNextToPed(punchOnly, nextFightMove);
 
 							canAffectMultiplePeople = false;
 						}
