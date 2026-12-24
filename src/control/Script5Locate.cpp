@@ -8,6 +8,15 @@
 #include "main.h"
 
 static bool
+IsWithinDistance2D(const CVector &pos, float X, float Y, float dX, float dY)
+{
+	return X - dX <= pos.x &&
+		X + dX >= pos.x &&
+		Y - dY <= pos.y &&
+		Y + dY >= pos.y;
+}
+
+static bool
 IsStoppedLocatePlayerCommand(int32 command)
 {
 	switch (command) {
@@ -66,17 +75,11 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 		result = false;
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		} else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		if (in_area) {
 			switch (command) {
@@ -163,18 +166,12 @@ void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 			Z - dZ <= pos.z &&
 			Z + dZ >= pos.z;
 	}
 	else {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y;
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 	}
 	if (in_area) {
 		switch (command) {
@@ -252,18 +249,12 @@ void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 			Z - dZ <= pos.z &&
 			Z + dZ >= pos.z;
 	}
 	else {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y;
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 	}
 	if (in_area) {
 		switch (command) {
@@ -356,18 +347,12 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 		result = false;
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		if (in_area) {
 			switch (command) {
@@ -456,18 +441,12 @@ void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 			Z - dZ <= pos.z &&
 			Z + dZ >= pos.z;
 	}
 	else {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y;
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 	}
 	if (in_area) {
 		switch (command) {
@@ -546,18 +525,12 @@ void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 			Z - dZ <= pos.z &&
 			Z + dZ >= pos.z;
 	}
 	else {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y;
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 	}
 	if (in_area) {
 		switch (command) {
@@ -633,18 +606,12 @@ void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 	result = false;
 	bool in_area;
 	if (b3D) {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y &&
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 			Z - dZ <= pos.z &&
 			Z + dZ >= pos.z;
 	}
 	else {
-		in_area = X - dX <= pos.x &&
-			X + dX >= pos.x &&
-			Y - dY <= pos.y &&
-			Y + dY >= pos.y;
+		in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 	}
 	if (in_area) {
 		switch (command) {
@@ -723,18 +690,12 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 		result = false;
 		bool in_area;
 		if (b3D) {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y &&
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY) &&
 				Z - dZ <= pos.z &&
 				Z + dZ >= pos.z;
 		}
 		else {
-			in_area = X - dX <= pos.x &&
-				X + dX >= pos.x &&
-				Y - dY <= pos.y &&
-				Y + dY >= pos.y;
+			in_area = IsWithinDistance2D(pos, X, Y, dX, dY);
 		}
 		result = in_area;
 	}
