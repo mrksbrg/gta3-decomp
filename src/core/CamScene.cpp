@@ -714,6 +714,17 @@ IsStickMoved(float StickX, float StickY)
 	return StickX != 0.0 || StickY != 0.0f;
 }
 
+static void
+FindStickAngle(float StickX, float StickY, float &StickAngle)
+{
+	if(IsStickMoved(StickX, StickY)){
+		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
+		while(StickAngle >= PI) StickAngle -= 2*PI;
+		while(StickAngle < -PI) StickAngle += 2*PI;
+	}else
+		StickAngle = 1000.0f;
+}
+
 void
 CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -746,12 +757,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 	float StickX = CPad::GetPad(0)->GetLeftStickX();
 	float StickY = CPad::GetPad(0)->GetLeftStickY();
 	float StickAngle;
-	if(IsStickMoved(StickX, StickY)){
-		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
-		while(StickAngle >= PI) StickAngle -= 2*PI;
-		while(StickAngle < -PI) StickAngle += 2*PI;
-	}else
-		StickAngle = 1000.0f;
+	FindStickAngle(StickX, StickY, StickAngle);
 
 	if(Abs(StickAngle-AngleToBinned) > DEGTORAD(15.0f)){
 		DontBind = true;
