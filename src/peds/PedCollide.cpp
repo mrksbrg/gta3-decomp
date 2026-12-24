@@ -159,6 +159,18 @@ PushToTheRight(CPed *ped, CPed *collideWith)
 }
 
 static AnimationId
+PushToTheLeft(CPed *ped, CPed *collideWith)
+{
+	AnimationId animToPlay;
+	PushSideways(ped, ped->GetRight() * -1.0f);
+	if (IsNotRunning(collideWith))
+		animToPlay = ANIM_STD_HIT_RIGHT;
+	else
+		animToPlay = ANIM_STD_HITBYGUN_RIGHT;
+	return animToPlay;
+}
+
+static AnimationId
 PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
 {
 	AnimationId animToPlay;
@@ -166,11 +178,7 @@ PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksT
 	if (heLooksToUs && DotProduct(posDiff,collideWith->GetRight()) > 0.0f) {
 		animToPlay = PushToTheRight(ped, collideWith);
 	} else if (heLooksToUs) {
-		PushSideways(ped, ped->GetRight() * -1.0f);
-		if (IsNotRunning(collideWith))
-			animToPlay = ANIM_STD_HIT_RIGHT;
-		else
-			animToPlay = ANIM_STD_HITBYGUN_RIGHT;
+		animToPlay = PushToTheLeft(ped, collideWith);
 	} else {
 		if (IsNotRunning(collideWith))
 			animToPlay = ANIM_STD_HIT_BACK;
