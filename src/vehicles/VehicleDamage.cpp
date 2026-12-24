@@ -219,6 +219,16 @@ IsProofAgainst(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver
 	return false;
 }
 
+static void
+FleeIfCruising(CVehicle *vehicle)
+{
+	if (IsCruisingRandomly(vehicle)) {
+		if (vehicle->m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
+			FleeInCar(vehicle);
+		}
+	}
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -230,11 +240,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 	if (IsProofAgainst(this, weaponType, bFrightensDriver))
 		return;
 	if (m_fHealth > 0.0f) {
-		if (IsCruisingRandomly(this)) {
-			if (m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
-				FleeInCar(this);
-			}
-		}
+		FleeIfCruising(this);
 		m_nLastWeaponDamage = weaponType;
 		float oldHealth = m_fHealth;
 		if (m_fHealth > damage) {
