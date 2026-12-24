@@ -145,6 +145,16 @@ StartAttackState(CPed *ped, CWeaponInfo *curWeapon)
 	ped->SetPedState(PED_ATTACK);
 }
 
+static bool
+IsAimedWithoutScope(CPed *ped, CWeaponInfo *curWeapon)
+{
+	return (curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT;
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -248,11 +258,7 @@ CPed::SetAttack(CEntity *victim)
 			CPad::GetPad(0)->ResetAverageWeapon();
 
 		uint8 pointBlankStatus;
-		if ((curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT || GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT
+		if (IsAimedWithoutScope(this, curWeapon)
 			&& (pointBlankStatus = CheckForPointBlankPeds(victimPed)) != NO_POINT_BLANK_PED) {
 			ClearAimFlag();
 
