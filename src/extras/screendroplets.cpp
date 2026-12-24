@@ -516,6 +516,13 @@ IsDropOffScreen(ScreenDroplets::ScreenDrop *drop)
 	       drop->x > SCREEN_WIDTH || drop->y > SCREEN_HEIGHT;
 }
 
+static void
+AddTraceIfMovedFar(ScreenDroplets::ScreenDropMoving *moving)
+{
+	if(moving->dist > 20.0f && moving->drop->color.a > 100)
+		ScreenDroplets::NewTrace(moving);
+}
+
 void
 ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 {
@@ -531,8 +538,7 @@ ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 		if(ms_screenMoveDist > 0.5f && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON){
 			// movement when camera turns
 			moving->dist += ms_screenMoveDist;
-			if(moving->dist > 20.0f && drop->color.a > 100)
-				NewTrace(moving);
+			AddTraceIfMovedFar(moving);
 
 			drop->x -= ms_screenMoveDelta.x;
 			drop->y += ms_screenMoveDelta.y;
@@ -551,8 +557,7 @@ ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 				dy /= sum;
 			}
 			moving->dist += d;
-			if(moving->dist > 20.0f && drop->color.a > 100)
-				NewTrace(moving);
+			AddTraceIfMovedFar(moving);
 			drop->x += dx * d;
 			drop->y += dy * d;
 		}
