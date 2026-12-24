@@ -333,3 +333,4 @@ lap2-331,src/control/PathLinks.cpp,smell a complex condition about crossings,202
 lap2-332,src/weapons/WeaponCar.cpp,smell FireInstantHitFromCar is nested,2026-12-24 22:57,aeea9e29f6,8.75,0,2026-12-24 22:57,9e2e711dd3,8.75,undone
 lap2-333,src/weapons/ExplosionUpdate.cpp,smell Update is nested,2026-12-24 22:57,c8696dc4ba,7.73,0,2026-12-24 22:58,acc8895354,7.73,undone
 lap2-334,src/peds/PedCollide.cpp,smell PushWeakPed and CollideWithPed are complex,2026-12-24 22:58,3f49db1d0c,6.1,2,2026-12-24 22:59,19777c2e59,5.83,undone
+lap2-335,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB is long,2026-12-24 22:59,4e0360534f,9.45,,,,,open
