@@ -1138,3 +1138,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CFire::ProcessFire,src/core/Fire.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCam::Process_FollowPed_WithBinding,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CopyUsedIndices is new; CCullZones::TidyUpAndMergeLists differs; ??_C@_0BA@KJJCHOJK@CopyUsedIndices@ is new; ??_C@_0CA@MMJAMEBH@CCullZones?3?3TidyUpAndMergeLists@ is gone and 2 more
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; ShowMarkerForDebugging is new
