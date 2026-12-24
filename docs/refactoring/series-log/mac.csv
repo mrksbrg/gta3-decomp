@@ -69,3 +69,4 @@ mac-067,src/renderer/Weather.cpp,smell nested and complex functions,2026-12-24 0
 mac-068,src/control/CarCtrlModels.cpp,smell nested and complex functions,2026-12-24 03:42,5c8c5e2f48,8.69,4,2026-12-24 03:43,9b3249b819,9.26,kept
 mac-069,src/audio/AudioLogicVehicleNoise.cpp,smell nested and complex functions,2026-12-24 03:43,2ba59b0ea3,8.95,7,2026-12-24 03:44,aa10811df9,9.53,kept
 mac-070,src/rw/ClumpRead.cpp,smell nested and complex functions,2026-12-24 03:44,3c41aab1d4,8.81,5,2026-12-24 03:44,cb3cb2eab8,9.84,kept
+mac-071,src/audio/AudioLogic.cpp,smell nested and complex functions,2026-12-24 03:44,249d727d61,8.72,,,,,open
