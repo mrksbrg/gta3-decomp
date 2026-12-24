@@ -242,6 +242,21 @@ IsUpJustPressed(void)
 	return CPad::GetPad(0)->GetUpJustDown() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown();
 }
 
+static void
+RestoreSoundSettings(CMenuManager *menu)
+{
+	menu->m_PrefsSfxVolume = 102;
+	menu->m_PrefsSpeakers = 0;
+	menu->m_PrefsMusicVolume = 102;
+	menu->m_PrefsStereoMono = 0;
+	menu->m_PrefsRadioStation = HEAD_RADIO;
+	DMAudio.SetMusicMasterVolume(102);
+	DMAudio.SetEffectsMasterVolume(menu->m_PrefsSfxVolume);
+	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
+	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
+	menu->SaveSettings();
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1024,16 +1039,7 @@ CMenuManager::ProcessButtonPresses(void)
 					break;
 				case MENUACTION_RESTOREDEF:
 					if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
-						m_PrefsSfxVolume = 102;
-						m_PrefsSpeakers = 0;
-						m_PrefsMusicVolume = 102;
-						m_PrefsStereoMono = 0;
-						m_PrefsRadioStation = HEAD_RADIO;
-						DMAudio.SetMusicMasterVolume(102);
-						DMAudio.SetEffectsMasterVolume(m_PrefsSfxVolume);
-						DMAudio.SetRadioInCar(m_PrefsRadioStation);
-						DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-						SaveSettings();
+						RestoreSoundSettings(this);
 					} else if (m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
 						m_PrefsFrameLimiter = true;
 						m_PrefsBrightness = 256;
