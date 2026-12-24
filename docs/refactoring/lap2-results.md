@@ -4,6 +4,10 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 08:18 NOT READY: campaign/lap2-08 at 0915da01bbe5970a8c573de8a8c4e6f922d68e8e passed 112 of 112, but holds the commits to undo above or below this line
+- 2026-12-24 08:18 PLAYED, BUT NOT READY: campaign/lap2-08 at 0915da01bb and campaign/mac-04 at d58ff5dcc5, merged together with master b8e6ab6d70, 112 of 112
+- 2026-12-24 08:08 FAILED: undo 239413fd86a362c0016154dd2dcc1178271e0600, refused: replayed lines, but no run that counts executes them, and the compiled code differs
+- 2026-12-24 08:08 FAILED: undo 32e3e8c7d1e6354f825bae0644e5eb8e8a1786be, refused: replayed lines, but no run that counts executes them, and the compiled code differs
 - 2026-12-24 07:42 UNBROKEN BLOCKS: replayed.py accepts each line of a block that moved unchanged into a new helper, also a single `continue;` or `}while(cont);`. The block must have stood in the old function once and unbroken, no jump may leave it, one call (`Help(...);` or `x = Help(...);`) must stand in its place, keep the brackets of an `if` around it, and nothing else in the function may change except declarations without a value at its top. So one block for each step. Each line still has to be measured. The helper may begin with such declarations and end with a `return`. Tried on PathLinks.cpp at 4d23a514 (the search for nearestId): accepted, refused before. Merge campaign/win-01
 - 2026-12-24 07:39 step.py now refuses a new function that sets its own copy of a variable (declared again in it) while the caller still reads the old one (the colPoint case). All 3529 steps of all lanes were searched: no accepted step loses a value. Merge campaign/win-01
 - 2026-12-24 07:39 switches.py is in campaign/win-01 and runs with Python 3.7 too. At 4d23a514 it names only the two known files, ShadowsEntity.cpp and PedModelInfo.cpp. Still to do: unbroken blocks moved into a helper (PathLinks.cpp), and whether a replay notices a wrong 2D drawing
@@ -100,3 +104,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `ae985a5828928b15f60b8b307ab332dee9e37d46` | refactor(CarRender): simplify CAutomobile::Render | replayed lines, checked again | reverted where it was not proven, by 5e3bf3ce; what is left was measured |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..4d23a5141060222cbd75d99be09b35d7a7f36852` | 1024 commits | all 112 runs, merged with 3767db9ff9 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..4d23a5141060222cbd75d99be09b35d7a7f36852` | 1024 commits | all 112 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..0915da01bbe5970a8c573de8a8c4e6f922d68e8e` | 998 commits | all 112 runs, merged with d58ff5dcc5 | passed |

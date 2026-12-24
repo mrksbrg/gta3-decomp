@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 08:18 PASSED: campaign/lap2-08 at 0915da01bb and campaign/mac-04 at d58ff5dcc5, merged together with master b8e6ab6d70, 112 of 112
 - 2026-12-24 07:39 step.py now refuses a new function that sets its own copy of a variable (declared again in it) while the caller still reads the old one (the colPoint case). All 3529 steps of all lanes were searched: no accepted step loses a value. Merge campaign/win-01
 - 2026-12-24 07:39 ShadowsEntity.cpp misses FindPlayerVehicle as well without FIX_BUGS, besides FindPlayerPed and FindPlayerCoors
 - 2026-12-24 07:27 PASSED: campaign/lap2-09 at 4d23a51410 and campaign/mac-04 at 3767db9ff9, merged together with master b8e6ab6d70, 112 of 112
@@ -772,3 +773,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..dafd4874e9c60fd0d1964037ce6e6a9603c2e0e1` | 588 commits | all 112 runs, merged with 7dae04fc08 | passed |
 | `7facb43116c12576a803087be32602e80f2139ac` | refactor(screendroplets): simplify ScreenDroplets::MoveDrop | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..3767db9ff913707614adedf80f76120fcae0318d` | 605 commits | all 112 runs, merged with 4d23a51410 | passed |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..d58ff5dcc5bbb87b27c0c6b6a3ca7cd64599fcde` | 607 commits | all 112 runs, merged with 0915da01bb | passed |
