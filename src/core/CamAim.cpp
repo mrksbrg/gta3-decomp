@@ -689,7 +689,6 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 		return;
 
 	static bool FailedTestTwelveFramesAgo = false;
-	RwV3d HeadPos;
 	CVector TargetCoors;
 	TargetCoors = CameraTarget;
 
@@ -697,11 +696,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 
 	ResetSniperCam(this, FailedTestTwelveFramesAgo, TargetFOV);
 
-	((CPed*)CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
-	Source = HeadPos;
-	Source.z += 0.1f;
-	Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
-	Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
+	PlaceCamAtHead(this);
 
 	// Look around
 	float LookLeftRight, LookUpDown;
