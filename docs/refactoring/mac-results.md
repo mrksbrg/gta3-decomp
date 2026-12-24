@@ -271,6 +271,10 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 20:22 IDENTICAL `ab94fbc7a68a6ec63b58cfb99b8b2bae9132008b` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName
+- 2026-12-24 20:21 IDENTICAL `3d48882672df885a28a62bef9bd5a9cc0f5822c0` refactor(Script): simplify CTheScripts::Process
+- 2026-12-24 20:20 IDENTICAL `ffaf70c46bcc0289bcc0cd2647e8234d49ad12f9` refactor(AnimManager): simplify ReadSequence
+- 2026-12-24 20:20 NOT IDENTICAL `0ef7e27fefb7dba239fe5b9a1c4e3c4a63399d8d` refactor(Rubbish): simplify CRubbish::StirUp: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs
 - 2026-12-24 20:00 IDENTICAL `4aee4a22ed1aba58d9bec8aed383d2572107a3b7` refactor(RadioStation): simplify cMusicManager::GetNextCarTuning
 - 2026-12-24 19:59 NOT IDENTICAL `3f16c12637f70f5edcd373ba06de23352aa81d98` refactor(RwHelper): simplify CameraSize: not the same code in src/rw/RwHelper.cpp: CameraSize differs; CameraSize is gone; ResizeCameraRasters is new
 - 2026-12-24 19:58 IDENTICAL `ff7cb3cd61a83f84ccf24133992893f292d65a9a` refactor(ParticleRender): simplify CParticle::Render
