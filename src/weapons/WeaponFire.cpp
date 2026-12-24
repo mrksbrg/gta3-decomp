@@ -99,6 +99,15 @@ FireAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired
 }
 
 static void
+ThrowAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+	float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
+
+	fired = weapon->FireProjectile(shooter, source, power);
+}
+
+static void
 ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 {
 	if ( shooter == FindPlayerPed() )
@@ -109,10 +118,7 @@ ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 	}
 	else if ( HasSeekTarget(shooter) )
 	{
-		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
-		float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
-
-		fired = weapon->FireProjectile(shooter, source, power);
+		ThrowAtSeekTarget(weapon, shooter, source, fired);
 	}
 	else
 		fired = weapon->FireProjectile(shooter, source, 0.3f);
