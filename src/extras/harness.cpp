@@ -22,6 +22,7 @@
 #include "Streaming.h"
 #include "Frontend.h"
 #include "PlayerSkin.h"
+#include "Particle.h"
 #include "Radar.h"
 #include "Hud.h"
 #include "Messages.h"
@@ -775,6 +776,25 @@ HoldKey(int32 key, bool button, CMouseControllerState &mouse)
 	for(int32 i = 0; i < ARRAY_SIZE(named); i++)
 		if(named[i].key == key)
 			*named[i].state = 255;
+}
+
+// "probe": asks in every frame for every key and mouse button whether it is down and whether it has just
+// been pressed. The game itself asks for a few only. The answers become part of the player's hash.
+static bool gProbe;
+static uint64 gAnswers;
+
+static void
+ProbeKeys(void)
+{
+	gAnswers = 1469598103934665603ULL;
+	for(int32 key = 0; key <= rsNULL; key++){
+		if(key == 256)
+			key = rsESC;
+		int32 answer = ControlsManager.GetIsKeyboardKeyDown((RsKeyCodes)key) | ControlsManager.GetIsKeyboardKeyJustDown((RsKeyCodes)key) << 1;
+		if(key <= rsMOUSEX2BUTTON)
+			answer |= ControlsManager.GetIsMouseButtonDown((RsKeyCodes)key) << 2 | ControlsManager.GetIsMouseButtonUp((RsKeyCodes)key) << 3;
+		gAnswers = (gAnswers ^ (uint64)(answer + key*16)) * 1099511628211ULL;
+	}
 }
 
 static void
@@ -1604,6 +1624,61 @@ NextHud(void)
 	}
 }
 
+// "icons": a car, a person (on foot or in the car) and an object, each marked on the radar with the
+// icon of a bomb shop, a save place, a spray shop and a weapon shop in turn; also with the scripts'
+// debug switch on, which draws the markers in the world. And drops of rain on the screen.
+static bool gIcons;
+enum { ICON_STEP = 60 };
+
+static void
+SetIcons(int32 round)
+{
+	static const int32 aIcons[] = { RADAR_SPRITE_BOMB, RADAR_SPRITE_SAVE, RADAR_SPRITE_SPRAY, RADAR_SPRITE_WEAPON };
+	static const eBlipDisplay aShown[] = { BLIP_DISPLAY_BOTH, BLIP_DISPLAY_BLIP_ONLY, BLIP_DISPLAY_MARKER_ONLY };
+	CPlayerPed *player = FindPlayerPed();
+	for(int32 i = 0; i < gNumBlips; i++)
+		CRadar::ClearBlip(gBlips[i]);
+	gNumBlips = 0;
+	CTheScripts::DbgFlag = round % 2 == 1;
+	eBlipDisplay shown = aShown[round / 2 % 3];
+	CVehicle *car = SpawnParkedCar(MI_IDAHO, PlaceAround(player, 14.0f + round % 3 * 40.0f, -0.5f));
+	if(car){
+		car->VehicleCreatedBy = MISSION_VEHICLE; // stays
+		AddBlip(CRadar::SetEntityBlip(BLIP_CAR, CPools::GetVehiclePool()->GetIndex(car), round % 7, shown), round);
+	}
+	CPed *ped = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 8.0f, 0.4f));
+	if(ped){
+		ped->CharCreatedBy = MISSION_CHAR;
+		if(car && round % 3 == 1)
+			ped->WarpPedIntoCar(car);
+		AddBlip(CRadar::SetEntityBlip(BLIP_CHAR, CPools::GetPedPool()->GetIndex(ped), (round + 1) % 7, shown), round + 1);
+	}
+	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++){
+		CObject *object = CPools::GetObjectPool()->GetSlot(i);
+		if(object){
+			AddBlip(CRadar::SetEntityBlip(BLIP_OBJECT, CPools::GetObjectPool()->GetIndex(object), (round + 2) % 7, shown), round + 2);
+			break;
+		}
+	}
+	AddBlip(CRadar::SetCoordBlip(BLIP_COORD, PlaceAround(player, 30.0f, 1.0f), (round + 3) % 7, shown), round + 3);
+	for(int32 i = 0; i < gNumBlips; i++)
+		if(round % 9 != 8) // and without an icon
+			CRadar::SetBlipSprite(gBlips[i], aIcons[(round + i) % ARRAY_SIZE(aIcons)]);
+}
+
+static void
+NextIcons(void)
+{
+	int32 t = gFrame - gScenarioFrame - 1;
+	if(t < 0 || FindPlayerPed() == nil)
+		return;
+	if(t % ICON_STEP == 0)
+		SetIcons(t / ICON_STEP);
+	if(t % 5 == 0)
+		CParticle::AddParticle(PARTICLE_RAINDROP_2D, CVector(40.0f + t * 7 % 500, 30.0f + t * 11 % 350, 0.0f), CVector(0.0f, 0.0f, 0.0f), nil,
+			0.7f, 0, t % 10 == 0 ? 0 : t % 360, 0, 200);
+}
+
 static void
 AddRoute(int16 route, CVector pos)
 {
@@ -1907,6 +1982,14 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "input=keys") == 0){
 		gKeyWalk = gUseKeys = true;
+		return true;
+	}
+	if(strcmp(tok, "icons") == 0){
+		gIcons = true;
+		return true;
+	}
+	if(strcmp(tok, "probe") == 0){
+		gProbe = true;
 		return true;
 	}
 	if(strcmp(tok, "hud") == 0){
@@ -2535,6 +2618,44 @@ CHarness::OnGameInitialise(void)
 #endif
 }
 
+// What this file last gave to the game as the mouse.
+static CMouseControllerState gOldMouseSet, gNewMouseSet;
+
+static bool
+SameMouse(const CMouseControllerState &a, const CMouseControllerState &b)
+{
+	return a.LMB == b.LMB && a.RMB == b.RMB && a.MMB == b.MMB && a.WHEELUP == b.WHEELUP && a.WHEELDN == b.WHEELDN &&
+		a.MXB1 == b.MXB1 && a.MXB2 == b.MXB2 && a.x == b.x && a.y == b.y;
+}
+
+// The game's mouse of the frame before. If its window is in the foreground, CPad::UpdateMouse has just
+// moved that to the old state and put the computer's real mouse in its place, which must not get into
+// a run (seen 2026-12-24: somebody clicked). If nothing was touched, it is still the new state.
+static CMouseControllerState
+MouseBefore(void)
+{
+	if(SameMouse(CPad::OldMouseControllerState, gOldMouseSet) && SameMouse(CPad::NewMouseControllerState, gNewMouseSet))
+		return CPad::NewMouseControllerState;
+	return CPad::OldMouseControllerState;
+}
+
+#ifdef TEST_REAL_MOUSE
+// As if the window were in the foreground in some frames, with a hand on the mouse.
+static void
+FakeRealMouse(void)
+{
+	uint32 r = gFrame * 2654435761u >> 7;
+	if(r % 3 == 0)
+		return;
+	CMouseControllerState real;
+	real.LMB = r & 8; real.RMB = r & 16; real.MMB = r & 32; real.WHEELUP = r & 64; real.WHEELDN = r & 128;
+	real.x = (float)(r >> 9 & 31) - 15.0f;
+	real.y = (float)(r >> 14 & 31) - 15.0f;
+	CPad::OldMouseControllerState = CPad::NewMouseControllerState;
+	CPad::NewMouseControllerState = CPad::PCTempMouseControllerState = real;
+}
+#endif
+
 void
 CHarness::InjectInput(void)
 {
@@ -2546,8 +2667,13 @@ CHarness::InjectInput(void)
 	pad->PCTempKeyState = genPad;
 	pad->PCTempJoyState.Clear();
 	pad->PCTempMouseState.Clear();
-	CPad::OldMouseControllerState = CPad::NewMouseControllerState;
+#ifdef TEST_REAL_MOUSE
+	FakeRealMouse();
+#endif
+	CPad::OldMouseControllerState = MouseBefore();
 	CPad::NewMouseControllerState = genMouse;
+	gOldMouseSet = CPad::OldMouseControllerState;
+	gNewMouseSet = genMouse;
 	CPad::PCTempMouseControllerState = genMouse;
 	memset(&CPad::OldKeyState, 0, sizeof(CPad::OldKeyState));
 	memset(&CPad::NewKeyState, 0, sizeof(CPad::NewKeyState));
@@ -2563,6 +2689,8 @@ CHarness::InjectInput(void)
 		CPad::TempKeyState = gKeys;
 	}
 	CPad::IsAffectedByController = gPadMode > 0;
+	if(gProbe)
+		ProbeKeys();
 	Jitter();
 }
 
@@ -2607,6 +2735,8 @@ CHarness::EndFrame(void)
 			TypeCheats();
 		if(gHud)
 			NextHud();
+		if(gIcons)
+			NextIcons();
 	}
 
 	int32 nPeds, nVehicles, nObjects;
@@ -2614,6 +2744,8 @@ CHarness::EndFrame(void)
 	uint64 vehicles = HashVehicles(nVehicles);
 	uint64 objects = HashObjects(nObjects);
 	uint64 player = HashPlayer();
+	if(gProbe)
+		player ^= gAnswers;
 	uint64 script = HashScript();
 	uint64 camera = HashCamera();
 	uint64 world = HashWorld();

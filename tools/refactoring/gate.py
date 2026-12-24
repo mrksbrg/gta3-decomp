@@ -114,10 +114,11 @@ DRAWS = ".draws.csv"  # beside a trace: textures, render states and the vertices
 
 def draws_differ(expect, trace):
     """Where the draws of two runs with equal traces part, or None. A build whose harness does not
-    write them is not compared. A * in the expected file stands for anything: there the original
+    write them proves nothing about what is drawn, so it does not pass. A * in the expected file stands for anything: there the original
     game itself draws differently from run to run (see tools/replay_harness/draws_baseline.py)."""
-    if not os.path.exists(expect + DRAWS) or not os.path.exists(trace + DRAWS):
-        return None
+    for path, what in ((expect, "the baseline has"), (trace, "this build wrote")):
+        if not os.path.exists(path + DRAWS):
+            return "%s no draws file: the newest harness is needed (merge campaign/win-01)" % what
     with open(expect + DRAWS) as a, open(trace + DRAWS) as b:
         old, new = a.read().split("\n"), b.read().split("\n")
     for x, y in zip(old, new):
