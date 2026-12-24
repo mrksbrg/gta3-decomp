@@ -530,6 +530,29 @@ WrapBeta(CCam *cam)
 	while(cam->Beta < -PI) cam->Beta += 2*PI;
 }
 
+static void
+SwayHead(CCam *cam, CVector &HeadPos, const CVector &InitialHeadPos)
+{
+	cam->m_vecBufferedPlayerBodyOffset.y = HeadPos.y;
+
+	if(TheCamera.m_bHeadBob){
+		cam->m_vecBufferedPlayerBodyOffset.x =
+			TheCamera.m_fGaitSwayBuffer * cam->m_vecBufferedPlayerBodyOffset.x +
+			(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.x;
+		cam->m_vecBufferedPlayerBodyOffset.z =
+			TheCamera.m_fGaitSwayBuffer * cam->m_vecBufferedPlayerBodyOffset.z +
+			(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.z;
+		HeadPos = (cam->CamTargetEntity->GetMatrix() * cam->m_vecBufferedPlayerBodyOffset);
+	}else{
+		float HeadDelta = (HeadPos - InitialHeadPos).Magnitude2D();
+		CVector Fwd = cam->CamTargetEntity->GetForward();
+		Fwd.z = 0.0f;
+		Fwd.Normalise();
+		HeadPos = HeadDelta*1.23f*Fwd + cam->CamTargetEntity->GetPosition();
+		HeadPos.z += 0.59f;
+	}
+}
+
 void
 CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
 {
@@ -563,24 +586,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 			InitialHeadPos = HeadPos;
 		}
 
-		m_vecBufferedPlayerBodyOffset.y = HeadPos.y;
-
-		if(TheCamera.m_bHeadBob){
-			m_vecBufferedPlayerBodyOffset.x =
-				TheCamera.m_fGaitSwayBuffer * m_vecBufferedPlayerBodyOffset.x +
-				(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.x;
-			m_vecBufferedPlayerBodyOffset.z =
-				TheCamera.m_fGaitSwayBuffer * m_vecBufferedPlayerBodyOffset.z +
-				(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.z;
-			HeadPos = (CamTargetEntity->GetMatrix() * m_vecBufferedPlayerBodyOffset);
-		}else{
-			float HeadDelta = (HeadPos - InitialHeadPos).Magnitude2D();
-			CVector Fwd = CamTargetEntity->GetForward();
-			Fwd.z = 0.0f;
-			Fwd.Normalise();
-			HeadPos = HeadDelta*1.23f*Fwd + CamTargetEntity->GetPosition();
-			HeadPos.z += 0.59f;
-		}
+		SwayHead(this, HeadPos, InitialHeadPos);
 		Source = HeadPos;
 
 		// unused:

@@ -620,3 +620,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CStreaming::AddToLoadedVehiclesList,src/core/StreamingTraffic.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CMenuOnOff::Draw,src/core/FrontEndControls.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCam::Process_1rstPersonPedOnPC,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
