@@ -17,6 +17,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 21:38 NOT READY: campaign/mac-05 at e2161ee3ee2f1cccb432feca10d47ff9c6c9d837 passed 133 of 133, but holds the commits to undo above or below this line
+- 2026-12-24 21:27 FAILED: undo 767a47581aa980e360dd96a23db837557839bfc1, refused: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs
 - 2026-12-24 20:41 CHECKS ARE FAST AGAIN, take the tools of campaign/win-01 (files only, no merge). Since 5c099ff5 each check read the table of the splits again for every one of 322 files, over a minute in all. It is read once per commit now, and files are read with one `git` process, not one each.
 - 2026-12-24 19:28 NEW IN THE PLAYBOOK, recipe E, point 5: a block or loop whose jumps out are all the same `return <constant>;`, or all a bare `return;`, may be extracted. The helper returns `bool`: true there and false at its end, and the call reads `if(Helper(...)) return <constant>;` or `if(Helper(...)) return;`. No other jump enters or leaves the block, and the compiled code has to be identical, under the other settings too if an `#if` is involved. Replayed lines are not enough: use `--identical`.
 - 2026-12-24 19:12 PASSED: campaign/lap2-11 at e6f944c432 and campaign/mac-04 at 05fcebf7bd and campaign/lap1-06 at c3cfe8af3b and campaign/lap2-12 at 6470e1e9e5, merged together with master 363f68f9c2, 133 of 133, the merged src/ is tree 7433386e0ce2485a0dfcf46af778ad18222024da
@@ -982,3 +984,16 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..75c61f592de25bd5eacd60da96585c6c5b21d3a3` | 250 commits | all 133 runs, merged with c3cfe8af3b | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..05fcebf7bdd4e6bdda140d280934600d333e6268` | 151 commits | all 133 runs, merged with e6f944c432, c3cfe8af3b | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..05fcebf7bdd4e6bdda140d280934600d333e6268` | 151 commits | all 133 runs, merged with e6f944c432, c3cfe8af3b, 6470e1e9e5 | passed |
+| `a0b0575a69a877a9371259fb05dd7f27356fa04c` | refactor(Clouds): simplify CClouds::Render | identical code | passed |
+| `d31e78c7841fdf5b72ddc30eff64431d9c3bcf96` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::PreprocessHierarchy | identical code | passed |
+| `0710e41667364d2ab46fd0ed1e249485e8ac831f` | refactor(Weather): simplify UpdateRain | identical code | passed |
+| `82484911c985fd4ec22f87b52a093db28b03ca41` | refactor(Script5): simplify CTheScripts::UpdateObjectIndices | identical code | passed |
+| `d5d11c5a8dd0d40589203510c6039b76a829d154` | refactor(Renderer): simplify CRenderer::ScanWorld | identical code | passed |
+| `2b63f5dea5681858871d3bda84af8670045f3653` | refactor(ParticleRender): simplify CParticle::Render | identical code | passed |
+| `7d7eb765f7c692ba894c212be94fb48f1476ba98` | refactor(RadioStation): simplify cMusicManager::GetNextCarTuning | identical code | passed |
+| `811351b616c9ad2a6944bae0818277b267cab3de` | refactor(AnimManager): simplify ReadSequence | identical code | passed |
+| `1e1e1fd790c78def49fe5db566d4d5cd7d7adf00` | refactor(Script): simplify CTheScripts::Process | identical code | passed |
+| `e4c66d9e5e5ed64b677064cd3c5d6cdf8c27b87e` | refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName | identical code | passed |
+| `1d022ab2cf586cd60c6cba32a7e8f23c40b7e767` | refactor(RwHelper): simplify CameraSize | identical code | passed |
+| `6b7a2583ea8519ac393e38292f0aed19ef9f3c4b` | refactor(CollisionTestLine): simplify CCollision::TestVerticalLineBox | identical code | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..e2161ee3ee2f1cccb432feca10d47ff9c6c9d837` | 115 commits | all 133 runs, merged with master only | passed |
