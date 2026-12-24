@@ -107,6 +107,15 @@ GetMolotovScale(float speed)
 	return scale;
 }
 
+static float
+GetGrenadeScale(float speed)
+{
+	float scale = 0.0f;
+	if (speed != 0.0f)
+		scale = 0.22f * speed + 0.15f;
+	return scale;
+}
+
 bool
 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
 {
@@ -156,9 +165,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	case WEAPONTYPE_GRENADE:
 	{
 		time = CTimer::GetTimeInMilliseconds() + 2000;
-		float scale = 0.0f;
-		if (speed != 0.0f)
-			scale = 0.22f * speed + 0.15f;
+		float scale = GetGrenadeScale(speed);
 		float angle = PlaceInFrontOfThrower(matrix, ped, pos);
 		SpecialCollisionResponseCase = COLLRESPONSE_UNKNOWN5;
 		velocity.x = -1.0f * scale * Sin(angle);
