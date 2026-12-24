@@ -76,6 +76,15 @@ RequestSpecialModelForPed(CRunningScript *runningScript)
 	CWorld::Remove(pPed);
 }
 
+static void
+SwapBoundsIfReversed(float &inf, float &sup, int32 infParam, int32 supParam)
+{
+	if (inf > sup) {
+		inf = *(float*)&ScriptParams[infParam];
+		sup = *(float*)&ScriptParams[supParam];
+	}
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -364,18 +373,9 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		float supX = *(float*)&ScriptParams[3];
 		float supY = *(float*)&ScriptParams[4];
 		float supZ = *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
-		}
-		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
-		}
-		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
-		}
+		SwapBoundsIfReversed(infX, supX, 3, 0);
+		SwapBoundsIfReversed(infY, supY, 4, 1);
+		SwapBoundsIfReversed(infZ, supZ, 5, 2);
 		int16 total;
 		CWorld::FindObjectsIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil,
 			!!ScriptParams[6], !!ScriptParams[7], !!ScriptParams[8], !!ScriptParams[9], !!ScriptParams[10]);
