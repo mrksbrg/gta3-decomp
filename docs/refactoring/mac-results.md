@@ -27,9 +27,9 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 - 2026-12-24 03:13 FAILED: undo 1aeea5c7b5f06deb70e10514be9f5e5bf0262585, not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead differs; RwTexDictionaryGtaStreamRead is gone
 - 2026-12-24 03:13 FAILED: undo 8cefbd73bb3337bfbef8d62c47d18ab7b1a236af, not the same code in src/control/Script3Commands600.cpp: CreateMissionObject is new; CRunningScript::ProcessCommands600To699 differs; CRunningScript::ProcessCommands600To699 is new; CRunningScript::ProcessCommands600To699 is gone
 - 2026-12-24 03:13 FAILED: undo 9541d336c5e5fa96236c86f863c2186596f4efff, not the same code in src/control/Script5.cpp: CRunningScript::DoDeatharrestCheck differs
-- 2026-12-24 02:06 PASSED: campaign/mac-04 at 578a99d0b4cccefaeed17d46a9dcb33545733f85, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 97 of 97
+- 2026-12-24 02:06 PASSED: campaign/mac-04 at 578a99d0b4cccefaeed17d46a9dcb33545733f85, not by itself, only together with the branch named in the next line, 97 of 97
 - 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76 and campaign/mac-04 at 578a99d0b4, merged together with master b8e6ab6d70, 97 of 97
-- 2026-12-24 01:02 PASSED: campaign/mac-04 at 66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
+- 2026-12-24 01:02 PASSED: campaign/mac-04 at 66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5, not by itself, only together with the branch named in the next line, 91 of 91
 - 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751 and campaign/mac-04 at 66d4cb321f, merged together with master b8e6ab6d70, 91 of 91
 - 2026-12-24 00:36 NOT READY: campaign/mac-04 at c4599a92d8ebdbd7cb09f58992a15197a78f90cc passed 91 of 91, but holds the commits to undo above or below this line
 - 2026-12-24 00:36 PASSED: campaign/lap2-04 at b91f531166 and campaign/mac-04 at c4599a92d8, merged together with master b8e6ab6d70, 91 of 91

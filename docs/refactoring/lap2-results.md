@@ -2,17 +2,17 @@
 
 ## Rounds, newest first
 
-- 2026-12-24 03:17 PASSED: campaign/lap2-06 at 8d26eb14b0308971aa2a7d1b73cca62b5dde1405, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
+- 2026-12-24 03:17 PASSED: campaign/lap2-06 at 8d26eb14b0308971aa2a7d1b73cca62b5dde1405, not by itself, only together with the branch named in the next line, 112 of 112
 - 2026-12-24 03:17 PASSED: campaign/lap2-06 at 8d26eb14b0 and campaign/mac-04 at f8f92d53ec, merged together with master b8e6ab6d70, 112 of 112
-- 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76de8f0372d10ea3a0b846fbc881786c, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 97 of 97
+- 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76de8f0372d10ea3a0b846fbc881786c, not by itself, only together with the branch named in the next line, 97 of 97
 - 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76 and campaign/mac-04 at 578a99d0b4, merged together with master b8e6ab6d70, 97 of 97
 - 2026-12-24 01:30 PASSED: campaign/lap2-04 at c88ab694ffdd1010f0b99ce5b4d1c7c7083233f0, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
-- 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751ae5891111d35d37845f26e4566d1da, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
+- 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751ae5891111d35d37845f26e4566d1da, not by itself, only together with the branch named in the next line, 91 of 91
 - 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751 and campaign/mac-04 at 66d4cb321f, merged together with master b8e6ab6d70, 91 of 91
-- 2026-12-24 00:36 PASSED: campaign/lap2-04 at b91f5311663e36dcc765fb6fbff02277799e9ce1, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
+- 2026-12-24 00:36 PASSED: campaign/lap2-04 at b91f5311663e36dcc765fb6fbff02277799e9ce1, not by itself, only together with the branch named in the next line, 91 of 91
 - 2026-12-24 00:36 PASSED: campaign/lap2-04 at b91f531166 and campaign/mac-04 at c4599a92d8, merged together with master b8e6ab6d70, 91 of 91
 - 2026-12-23 23:57 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347, merged with master b8e6ab6d (tree 5a9a2ab2), 91 of 91
-- 2026-12-24 00:00 PASSED: campaign/lap2-04 at d5358aced930eca1ac1261935c17d7e9b03c3256, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
+- 2026-12-24 00:00 PASSED: campaign/lap2-04 at d5358aced930eca1ac1261935c17d7e9b03c3256, not by itself, only together with the branch named in the next line, 91 of 91
 - 2026-12-24 00:00 PASSED: campaign/lap2-04 at d5358aced9 and campaign/mac-04 at 94b2f59c19, merged together with master b8e6ab6d70, 91 of 91
 - 2026-12-23 23:52 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347, merged with master 85b9ed0b, 91 of 91
 - 2026-12-23 23:52 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347 and campaign/lap1-02 at 5973128d, merged together with master 85b9ed0b (tree 5d0be756), 91 of 91
