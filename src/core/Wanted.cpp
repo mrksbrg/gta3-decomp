@@ -316,40 +316,46 @@ CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesnt
 	UpdateWantedLevel();
 }
 
+static bool
+IsChaosBetween(CWanted *wanted, int32 low, int32 high)
+{
+	return wanted->m_nChaos >= low && wanted->m_nChaos < high;
+}
+
 static void
 SetLevelForChaos(CWanted *wanted)
 {
-	if (wanted->m_nChaos >= 0 && wanted->m_nChaos < 40) {
+	if (IsChaosBetween(wanted, 0, 40)) {
 		wanted->m_nWantedLevel = 0;
 		wanted->m_MaximumLawEnforcerVehicles = 0;
 		wanted->m_MaxCops = 0;
 		wanted->m_RoadblockDensity = 0;
 	}
-	else if (wanted->m_nChaos >= 40 && wanted->m_nChaos < 200) {
+	else if (IsChaosBetween(wanted, 40, 200)) {
 		wanted->m_nWantedLevel = 1;
 		wanted->m_MaximumLawEnforcerVehicles = 1;
 		wanted->m_MaxCops = 1;
 		wanted->m_RoadblockDensity = 0;
 	}
-	else if (wanted->m_nChaos >= 200 && wanted->m_nChaos < 400) {
+	else if (IsChaosBetween(wanted, 200, 400)) {
 		wanted->m_nWantedLevel = 2;
 		wanted->m_MaximumLawEnforcerVehicles = 2;
 		wanted->m_MaxCops = 3;
 		wanted->m_RoadblockDensity = 0;
 	}
-	else if (wanted->m_nChaos >= 400 && wanted->m_nChaos < 800) {
+	else if (IsChaosBetween(wanted, 400, 800)) {
 		wanted->m_nWantedLevel = 3;
 		wanted->m_MaximumLawEnforcerVehicles = 2;
 		wanted->m_MaxCops = 4;
 		wanted->m_RoadblockDensity = 4;
 	}
-	else if (wanted->m_nChaos >= 800 && wanted->m_nChaos < 1600) {
+	else if (IsChaosBetween(wanted, 800, 1600)) {
 		wanted->m_nWantedLevel = 4;
 		wanted->m_MaximumLawEnforcerVehicles = 2;
 		wanted->m_MaxCops = 6;
 		wanted->m_RoadblockDensity = 8;
 	}
-	else if (wanted->m_nChaos >= 1600 && wanted->m_nChaos < 3200) {
+	else if (IsChaosBetween(wanted, 1600, 3200)) {
 		wanted->m_nWantedLevel = 5;
 		wanted->m_MaximumLawEnforcerVehicles = 3;
 		wanted->m_MaxCops = 8;

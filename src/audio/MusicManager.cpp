@@ -56,62 +56,72 @@ InitialiseTracks(cMusicManager *manager, int pos)
 	}
 }
 
+static int
+ChoosePositionFromClock()
+{
+	int pos;
+
+#ifdef GTA_PS2
+	sceCdCLOCK rtc;
+	if(sceCdReadClock(&rtc) == 1){
+		if(rtc.second == 0)
+			rtc.second = AudioManager.m_anRandomTable[0];
+		if(rtc.minute == 0)
+			rtc.minute = AudioManager.m_anRandomTable[1];
+		if(rtc.hour == 0)
+			rtc.hour = AudioManager.m_anRandomTable[2];
+		if(rtc.day == 0)
+			rtc.day = AudioManager.m_anRandomTable[3];
+		if(rtc.month == 0)
+			rtc.month = AudioManager.m_anRandomTable[4];
+		if(rtc.year == 0)
+			rtc.year = AudioManager.m_anRandomTable[0];
+		pos = rtc.year * rtc.month * rtc.day * rtc.hour *
+			rtc.minute * rtc.minute *
+			rtc.second * rtc.second;
+	}else
+		pos = AudioManager.m_anRandomTable[0];
+#else
+	time_t timevalue = time(0);
+	if (timevalue == -1) {
+		pos = AudioManager.m_anRandomTable[0];
+	} else {
+		tm *pTm = localtime(&timevalue);
+		if (pTm->tm_sec == 0)
+			pTm->tm_sec = AudioManager.m_anRandomTable[0];
+		if (pTm->tm_min == 0)
+			pTm->tm_min = AudioManager.m_anRandomTable[1];
+		if (pTm->tm_hour == 0)
+			pTm->tm_hour = AudioManager.m_anRandomTable[2];
+		if (pTm->tm_mday == 0)
+			pTm->tm_mday = AudioManager.m_anRandomTable[3];
+		if (pTm->tm_mon == 0)
+			pTm->tm_mon = AudioManager.m_anRandomTable[4];
+		if (pTm->tm_year == 0)
+			pTm->tm_year = AudioManager.m_anRandomTable[3];
+		if (pTm->tm_wday == 0)
+			pTm->tm_wday = AudioManager.m_anRandomTable[2];
+		pos = pTm->tm_yday
+			* pTm->tm_wday
+			* pTm->tm_year
+			* pTm->tm_mon
+			* pTm->tm_mday
+			* pTm->tm_hour * pTm->tm_hour
+			* pTm->tm_min * pTm->tm_min
+			* pTm->tm_sec * pTm->tm_sec * pTm->tm_sec * pTm->tm_sec;
+	}
+#endif
+
+	return pos;
+}
+
 bool8
 cMusicManager::Initialise()
 {
 	int pos;
 
 	if (!IsInitialised()) {
-#ifdef GTA_PS2
-		sceCdCLOCK rtc;
-		if(sceCdReadClock(&rtc) == 1){
-			if(rtc.second == 0)
-				rtc.second = AudioManager.m_anRandomTable[0];
-			if(rtc.minute == 0)
-				rtc.minute = AudioManager.m_anRandomTable[1];
-			if(rtc.hour == 0)
-				rtc.hour = AudioManager.m_anRandomTable[2];
-			if(rtc.day == 0)
-				rtc.day = AudioManager.m_anRandomTable[3];
-			if(rtc.month == 0)
-				rtc.month = AudioManager.m_anRandomTable[4];
-			if(rtc.year == 0)
-				rtc.year = AudioManager.m_anRandomTable[0];
-			pos = rtc.year * rtc.month * rtc.day * rtc.hour *
-				rtc.minute * rtc.minute *
-				rtc.second * rtc.second;
-		}else
-			pos = AudioManager.m_anRandomTable[0];
-#else
-		time_t timevalue = time(0);
-		if (timevalue == -1) {
-			pos = AudioManager.m_anRandomTable[0];
-		} else {
-			tm *pTm = localtime(&timevalue);
-			if (pTm->tm_sec == 0)
-				pTm->tm_sec = AudioManager.m_anRandomTable[0];
-			if (pTm->tm_min == 0)
-				pTm->tm_min = AudioManager.m_anRandomTable[1];
-			if (pTm->tm_hour == 0)
-				pTm->tm_hour = AudioManager.m_anRandomTable[2];
-			if (pTm->tm_mday == 0)
-				pTm->tm_mday = AudioManager.m_anRandomTable[3];
-			if (pTm->tm_mon == 0)
-				pTm->tm_mon = AudioManager.m_anRandomTable[4];
-			if (pTm->tm_year == 0)
-				pTm->tm_year = AudioManager.m_anRandomTable[3];
-			if (pTm->tm_wday == 0)
-				pTm->tm_wday = AudioManager.m_anRandomTable[2];
-			pos = pTm->tm_yday
-				* pTm->tm_wday
-				* pTm->tm_year
-				* pTm->tm_mon
-				* pTm->tm_mday
-				* pTm->tm_hour * pTm->tm_hour
-				* pTm->tm_min * pTm->tm_min
-				* pTm->tm_sec * pTm->tm_sec * pTm->tm_sec * pTm->tm_sec;
-		}
-#endif
+		pos = ChoosePositionFromClock();
 
 		InitialiseTracks(this, pos);
 

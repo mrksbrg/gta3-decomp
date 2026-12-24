@@ -176,19 +176,14 @@ IsCruisingRandomly(CVehicle *vehicle)
 		vehicle->AutoPilot.m_nCarMission == MISSION_CRUISE;
 }
 
-void
-CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
+static bool
+IsProofAgainst(CVehicle *vehicle, eWeaponType weaponType, bool &bFrightensDriver)
 {
-	if (!bCanBeDamaged)
-		return;
-	if (IsProtectedFrom(this, damagedBy))
-		return;
-	bool bFrightensDriver = false;
 	switch (weaponType) {
 	case WEAPONTYPE_UNARMED:
 	case WEAPONTYPE_BASEBALLBAT:
-		if (bMeleeProof)
-			return;
+		if (vehicle->bMeleeProof)
+			return true;
 		break;
 	case WEAPONTYPE_COLT45:
 	case WEAPONTYPE_UZI:
@@ -198,35 +193,54 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 	case WEAPONTYPE_SNIPERRIFLE:
 	case WEAPONTYPE_TOTAL_INVENTORY_WEAPONS:
 	case WEAPONTYPE_UZI_DRIVEBY:
-		if (bBulletProof)
-			return;
+		if (vehicle->bBulletProof)
+			return true;
 		bFrightensDriver = true;
 		break;
 	case WEAPONTYPE_ROCKETLAUNCHER:
 	case WEAPONTYPE_MOLOTOV:
 	case WEAPONTYPE_GRENADE:
 	case WEAPONTYPE_EXPLOSION:
-		if (bExplosionProof)
-			return;
+		if (vehicle->bExplosionProof)
+			return true;
 		bFrightensDriver = true;
 		break;
 	case WEAPONTYPE_FLAMETHROWER:
-		if (bFireProof)
-			return;
+		if (vehicle->bFireProof)
+			return true;
 		break;
 	case WEAPONTYPE_RAMMEDBYCAR:
-		if (bCollisionProof)
-			return;
+		if (vehicle->bCollisionProof)
+			return true;
 		break;
 	default:
 		break;
 	}
-	if (m_fHealth > 0.0f) {
-		if (IsCruisingRandomly(this)) {
-			if (m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
-				FleeInCar(this);
-			}
+	return false;
+}
+
+static void
+FleeIfCruising(CVehicle *vehicle)
+{
+	if (IsCruisingRandomly(vehicle)) {
+		if (vehicle->m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
+			FleeInCar(vehicle);
 		}
+	}
+}
+
+void
+CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
+{
+	if (!bCanBeDamaged)
+		return;
+	if (IsProtectedFrom(this, damagedBy))
+		return;
+	bool bFrightensDriver = false;
+	if (IsProofAgainst(this, weaponType, bFrightensDriver))
+		return;
+	if (m_fHealth > 0.0f) {
+		FleeIfCruising(this);
 		m_nLastWeaponDamage = weaponType;
 		float oldHealth = m_fHealth;
 		if (m_fHealth > damage) {

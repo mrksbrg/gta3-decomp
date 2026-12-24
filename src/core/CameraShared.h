@@ -1,0 +1,23 @@
+#pragma once
+
+enum
+{
+	// car
+	OBBE_WHEEL,
+	OBBE_1,
+	OBBE_2,
+	OBBE_3,
+	OBBE_1STPERSON,	// unused
+	OBBE_5,
+	OBBE_ONSTRING,
+	OBBE_COPCAR,
+	OBBE_COPCAR_WHEEL,
+	// ped
+	OBBE_9,
+	OBBE_10,
+	OBBE_11,
+	OBBE_12,
+	OBBE_13,
+
+	OBBE_INVALID
+};

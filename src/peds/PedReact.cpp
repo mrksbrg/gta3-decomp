@@ -163,6 +163,14 @@ DropMoneyAround(CPed *ped, int money)
 	}
 }
 
+static bool
+PutsHandsUp(CPed *ped, CPed *pedWithGun)
+{
+	return ped->m_nPedType != PEDTYPE_COP
+		&& CanReactToGun(ped, pedWithGun)
+		&& IsNotAimingYet(ped);
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -204,9 +212,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 			}
 		}
 
-		if (m_nPedType != PEDTYPE_COP
-			&& CanReactToGun(this, pedWithGun)
-			&& IsNotAimingYet(this)) {
+		if (PutsHandsUp(this, pedWithGun)) {
 
 			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
@@ -322,6 +328,20 @@ CanRespond(CPed *ped)
 	return ped->IsPedInControl() && (ped->CharCreatedBy != MISSION_CHAR || ped->bRespondsToThreats);
 }
 
+#ifdef VC_PED_PORTS
+static void
+DriveAwayFromAttacker(CPed *ped)
+{
+	if (IsRandomCarCruising(ped->m_pMyVehicle)) {
+
+		CCarCtrl::SwitchVehicleToRealPhysics(ped->m_pMyVehicle);
+		ped->m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+		ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * ped->m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity;
+		ped->m_pMyVehicle->SetStatus(STATUS_PHYSICS);
+	}
+}
+#endif
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -333,13 +353,7 @@ CPed::ReactToAttack(CEntity *attacker)
 #ifdef VC_PED_PORTS
 	if (IsInCarBeingDriven(this)) {
 
-		if (IsRandomCarCruising(m_pMyVehicle)) {
-
-			CCarCtrl::SwitchVehicleToRealPhysics(m_pMyVehicle);
-			m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-			m_pMyVehicle->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity;
-			m_pMyVehicle->SetStatus(STATUS_PHYSICS);
-		}
+		DriveAwayFromAttacker(this);
 	} else
 #endif
 	if (CanRespond(this)) {

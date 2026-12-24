@@ -102,6 +102,29 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
 	return state;
 }
 
+#if defined RW_D3D9 || defined RWLIBS
+static void
+FindMouseDirections(int32 &signX, int32 &signy)
+{
+	if ( !FrontEndMenuManager.m_bMenuActive )
+	{
+		if ( MousePointerStateHelper.bInvertVertically )
+			signy = -1;
+		if ( MousePointerStateHelper.bInvertHorizontally )
+			signX = -1;
+	}
+}
+
+static void
+SetMouseWheel(CMouseControllerState &state, int32 wheel)
+{
+	if ( wheel > 0 )
+		state.WHEELUP = 1;
+	else if ( wheel < 0 )
+		state.WHEELDN = 1;
+}
+#endif
+
 void CPad::UpdateMouse()
 {
 #if defined RW_D3D9 || defined RWLIBS
@@ -117,13 +140,7 @@ void CPad::UpdateMouse()
 			int32 signX = 1;
 			int32 signy = 1;
 
-			if ( !FrontEndMenuManager.m_bMenuActive )
-			{
-				if ( MousePointerStateHelper.bInvertVertically )
-					signy = -1;
-				if ( MousePointerStateHelper.bInvertHorizontally )
-					signX = -1;
-			}
+			FindMouseDirections(signX, signy);
 
 			PCTempMouseControllerState.Clear();
 
@@ -135,10 +152,7 @@ void CPad::UpdateMouse()
 			PCTempMouseControllerState.MXB1 = state.rgbButtons[3] & 128;
 			PCTempMouseControllerState.MXB2 = state.rgbButtons[4] & 128;
 
-			if ( state.lZ > 0 )
-				PCTempMouseControllerState.WHEELUP = 1;
-			else if ( state.lZ < 0 )
-				PCTempMouseControllerState.WHEELDN = 1;
+			SetMouseWheel(PCTempMouseControllerState, state.lZ);
 
 			OldMouseControllerState = NewMouseControllerState;
 			NewMouseControllerState = PCTempMouseControllerState;

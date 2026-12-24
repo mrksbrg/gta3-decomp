@@ -1,0 +1,9 @@
+#pragma once
+
+enum
+{
+	CESNA_STATUS_NONE,	// doesn't even exist
+	CESNA_STATUS_FLYING,
+	CESNA_STATUS_DESTROYED,
+	CESNA_STATUS_LANDED,
+};

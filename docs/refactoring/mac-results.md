@@ -17,6 +17,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 19:12 PASSED: campaign/lap2-11 at e6f944c432 and campaign/mac-04 at 05fcebf7bd and campaign/lap1-06 at c3cfe8af3b and campaign/lap2-12 at 6470e1e9e5, merged together with master 363f68f9c2, 133 of 133, the merged src/ is tree 7433386e0ce2485a0dfcf46af778ad18222024da
+- 2026-12-24 18:50 PASSED: campaign/lap2-11 at e6f944c432 and campaign/mac-04 at 05fcebf7bd and campaign/lap1-06 at c3cfe8af3b, merged together with master 363f68f9c2, 133 of 133, the merged src/ is tree a53727a110762db989faf940edee0db1974a4401
 - 2026-12-24 18:08 THE TRIAL BRANCH IS WATCHED: new commits of campaign/mac-try, campaign/mac-try-2 and so on are compared about every 15 minutes, but not while a replay round is going. The answers stand under "Trials, newest first", one line a commit: IDENTICAL, NOT IDENTICAL or "not compared" with the reason.
 - 2026-12-24 18:05 NEW CHECK in `logic.py`, take the tools of campaign/win-01 (files only, no merge): A helper reads its arguments once, at the call. If the old text read a member, a global, an array element or something behind a pointer or reference later, or anew in each round of a loop, and anything in between can write (a store that is not to a plain local variable, or a call that is not known to write nothing), the step is refused as "replayed lines". Give the helper the object instead (`Use(a)` and `a->b` inside), or let it build the value where it was built (`CColLine(p, q)` inside the loop, from `p` and `q` by reference). Identical code still passes. All steps so far with replayed lines are judged: none has to be undone.
 - 2026-12-24 18:12 NOT READY: campaign/mac-05 at 75c61f592de25bd5eacd60da96585c6c5b21d3a3 passed 133 of 133, but holds the commits to undo above or below this line
@@ -932,3 +934,5 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `d206d3622ab65b5ddb5aaf17f7ec3e4f4ea838f7` | refactor(CraneUpdate): simplify CCrane::Update | identical code | passed |
 | `e6f445c53711c473de0985cedb23479a93c667d4` | refactor(RadioStation): simplify cMusicManager::PlayerInCar | text and compiled code | refused: not the same code in src/audio/RadioStation.cpp: cMusicManager::PlayerInCar differs |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..75c61f592de25bd5eacd60da96585c6c5b21d3a3` | 250 commits | all 133 runs, merged with c3cfe8af3b | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..05fcebf7bdd4e6bdda140d280934600d333e6268` | 151 commits | all 133 runs, merged with e6f944c432, c3cfe8af3b | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..05fcebf7bdd4e6bdda140d280934600d333e6268` | 151 commits | all 133 runs, merged with e6f944c432, c3cfe8af3b, 6470e1e9e5 | passed |

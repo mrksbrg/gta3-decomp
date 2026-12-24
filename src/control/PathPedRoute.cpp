@@ -10,6 +10,15 @@
 #define MIN_PED_ROUTE_DISTANCE 23.8f
 
 static void
+AddBlockadesOfSector(CSector *pSector, CPedPathNode (*pathNodes)[40], CVector &vecSectorStartPos)
+{
+	CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], pathNodes, &vecSectorStartPos);
+	CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pathNodes, &vecSectorStartPos);
+	CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], pathNodes, &vecSectorStartPos);
+	CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], pathNodes, &vecSectorStartPos);
+}
+
+static void
 AddBlockades(CPedPathNode (*pathNodes)[40], CVector &vecSectorStartPos, const CVector2D &vecSectorEndPos)
 {
 	const int32 nStartX = Max(CWorld::GetSectorIndexX(vecSectorStartPos.x), 0);
@@ -19,10 +28,7 @@ AddBlockades(CPedPathNode (*pathNodes)[40], CVector &vecSectorStartPos, const CV
 	for (int32 y = nStartY; y <= nEndY; y++) {
 		for (int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = CWorld::GetSector(x, y);
-			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], pathNodes, &vecSectorStartPos);
-			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pathNodes, &vecSectorStartPos);
-			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], pathNodes, &vecSectorStartPos);
-			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], pathNodes, &vecSectorStartPos);
+			AddBlockadesOfSector(pSector, pathNodes, vecSectorStartPos);
 		}
 	}
 }
@@ -108,6 +114,47 @@ ResetNodes(CPedPathNode (*pathNodes)[40])
 	}
 }
 
+static bool
+HasNodeBelowRight(const uint8 nodeIdX, const uint8 nodeIdY)
+{
+	return nodeIdX < 39 && nodeIdY > 0;
+}
+
+static bool
+HasNodeBelowLeft(const uint8 nodeIdX, const uint8 nodeIdY)
+{
+	return nodeIdX > 0 && nodeIdY > 0;
+}
+
+static void
+SetRoutePoint(CVector &point, const CVector &vecSectorStartPos, CPedPathNode *pPathNode)
+{
+	point = vecSectorStartPos;
+	point.x += pPathNode->nodeIdX * 0.7f;
+	point.y += pPathNode->nodeIdY * 0.7f;
+}
+
+static int32
+SearchStart(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedPathNode *pStartPathNode)
+{
+	int32 pathNodeIndex = 0;
+	CPedPathNode *pPreviousNode = nil;
+	for (; pathNodeIndex < 414; pathNodeIndex++)
+	{
+		pPreviousNode = pathNodesList[pathNodeIndex].prev;
+		while (pPreviousNode && pPreviousNode != pStartPathNode) {
+			AddNodesAround(pathNodes, pathNodesList, pPreviousNode, pathNodeIndex);
+			pPreviousNode = pPreviousNode->prev;
+			if (!pPreviousNode)
+				break;
+		}
+
+		if (HasReachedStart(pPreviousNode, pStartPathNode))
+			break;
+	}
+	return pathNodeIndex;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -135,21 +182,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	CPedPathNode *pStartPathNode = &pathNodes[nodeStartX][nodeStartY];
 	CPedPathNode *pEndPathNode = &pathNodes[nodeEndX][nodeEndY];
 	StartPathList(pEndPathNode, pathNodesList);
-	int32 pathNodeIndex = 0;
-	CPedPathNode *pPreviousNode = nil;
-	for (; pathNodeIndex < 414; pathNodeIndex++)
-	{
-		pPreviousNode = pathNodesList[pathNodeIndex].prev;
-		while (pPreviousNode && pPreviousNode != pStartPathNode) {
-			AddNodesAround(pathNodes, pathNodesList, pPreviousNode, pathNodeIndex);
-			pPreviousNode = pPreviousNode->prev;
-			if (!pPreviousNode)
-				break;
-		}
-
-		if (HasReachedStart(pPreviousNode, pStartPathNode))
-			break;
-	}
+	int32 pathNodeIndex = SearchStart(pathNodes, pathNodesList, pStartPathNode);
 	if (pathNodeIndex == 414)
 		return false;
 	CPedPathNode *pPathNode = pStartPathNode;
@@ -164,17 +197,15 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 			pPathNode = &pathNodes[nodeIdX][nodeIdY - 1];
 		else if (nodeIdY > 39 && pathNodes[nodeIdX][nodeIdY + 1].id + 5 == pPathNode->id) 
 			pPathNode = &pathNodes[nodeIdX][nodeIdY + 1];
-		else if (nodeIdX > 0 && nodeIdY > 0 && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id)
+		else if (HasNodeBelowLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY - 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX - 1][nodeIdY - 1];
 		else if (HasNodeAboveLeft(nodeIdX, nodeIdY) && pathNodes[nodeIdX - 1][nodeIdY + 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX - 1][nodeIdY + 1];
-		else if (nodeIdX < 39 && nodeIdY > 0 && pathNodes[nodeIdX + 1][nodeIdY - 1].id + 7 == pPathNode->id)
+		else if (HasNodeBelowRight(nodeIdX, nodeIdY) && pathNodes[nodeIdX + 1][nodeIdY - 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX + 1][nodeIdY - 1];
 		else if (HasNodeAboveRight(nodeIdX, nodeIdY) && pathNodes[nodeIdX + 1][nodeIdY + 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX + 1][nodeIdY + 1];
-		pointPoses[*pointsFound] = vecSectorStartPos;
-		pointPoses[*pointsFound].x += pPathNode->nodeIdX * 0.7f;
-		pointPoses[*pointsFound].y += pPathNode->nodeIdY * 0.7f;
+		SetRoutePoint(pointPoses[*pointsFound], vecSectorStartPos, pPathNode);
 	}
 	return true;
 }

@@ -73,6 +73,14 @@ CMenuManager::BuildStatLine(Const char *text, void *stat, bool itsFloat, void *s
 	AsciiToUnicode(gString2, gUString2);
 }
 
+static int
+FindPercentCompleted(void)
+{
+	int percentCompleted = (CStats::TotalProgressInGame == 0 ? 0 :
+		CStats::ProgressMade * 100.0f / (CGame::nastyGame ? CStats::TotalProgressInGame : CStats::TotalProgressInGame - 1));
+	percentCompleted = Min(percentCompleted, 100);	return percentCompleted;
+}
+
 // rowIdx 99999 returns total numbers of rows. otherwise it returns 0.
 int
 CMenuManager::ConstructStatLine(int rowIdx)
@@ -121,9 +129,8 @@ CMenuManager::ConstructStatLine(int rowIdx)
 		return 0;
 	}
 
-	int percentCompleted = (CStats::TotalProgressInGame == 0 ? 0 :
-		CStats::ProgressMade * 100.0f / (CGame::nastyGame ? CStats::TotalProgressInGame : CStats::TotalProgressInGame - 1));
-	percentCompleted = Min(percentCompleted, 100);
+	int percentCompleted = FindPercentCompleted();
+
 
 	switch (rowIdx) {
 		// 0 is the heading text above
