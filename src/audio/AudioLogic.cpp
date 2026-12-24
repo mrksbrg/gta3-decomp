@@ -117,36 +117,36 @@ cAudioManager::PreInitialiseGameSpecificSetup()
 	BankStartOffset[SFX_BANK_PED_COMMENTS] = SAMPLEBANK_PED_START;
 }
 
+static void
+ActivateEntity(cAudioManager *audio, int32 entity)
+{
+	if (entity >= 0)
+		audio->SetEntityStatus(entity, TRUE);
+}
+
 void
 cAudioManager::PostInitialiseGameSpecificSetup()
 {
 	m_nFireAudioEntity = CreateEntity(AUDIOTYPE_FIRE, &gFireManager);
-	if (m_nFireAudioEntity >= 0)
-		SetEntityStatus(m_nFireAudioEntity, TRUE);
+	ActivateEntity(this, m_nFireAudioEntity);
 
 	m_nCollisionEntity = CreateEntity(AUDIOTYPE_COLLISION, (void *)1);
-	if (m_nCollisionEntity >= 0)
-		SetEntityStatus(m_nCollisionEntity, TRUE);
+	ActivateEntity(this, m_nCollisionEntity);
 
 	m_nFrontEndEntity = CreateEntity(AUDIOTYPE_FRONTEND, (void *)1);
-	if (m_nFrontEndEntity >= 0)
-		SetEntityStatus(m_nFrontEndEntity, TRUE);
+	ActivateEntity(this, m_nFrontEndEntity);
 
 	m_nProjectileEntity = CreateEntity(AUDIOTYPE_PROJECTILE, (void *)1);
-	if (m_nProjectileEntity >= 0)
-		SetEntityStatus(m_nProjectileEntity, TRUE);
+	ActivateEntity(this, m_nProjectileEntity);
 
 	m_nWaterCannonEntity = CreateEntity(AUDIOTYPE_WATERCANNON, (void *)1);
-	if (m_nWaterCannonEntity >= 0)
-		SetEntityStatus(m_nWaterCannonEntity, TRUE);
+	ActivateEntity(this, m_nWaterCannonEntity);
 
 	m_nPoliceChannelEntity = CreateEntity(AUDIOTYPE_POLICERADIO, (void *)1);
-	if (m_nPoliceChannelEntity >= 0)
-		SetEntityStatus(m_nPoliceChannelEntity, TRUE);
+	ActivateEntity(this, m_nPoliceChannelEntity);
 
 	m_nBridgeEntity = CreateEntity(AUDIOTYPE_BRIDGE, (void *)1);
-	if (m_nBridgeEntity >= 0)
-		SetEntityStatus(m_nBridgeEntity, TRUE);
+	ActivateEntity(this, m_nBridgeEntity);
 
 	m_nMissionAudioSampleIndex = NO_SAMPLE;
 	m_nMissionAudioLoadingStatus = LOADING_STATUS_NOT_LOADED;
