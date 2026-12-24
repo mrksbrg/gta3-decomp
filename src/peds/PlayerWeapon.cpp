@@ -334,6 +334,16 @@ AimsInFirstPerson(CPlayerPed *player, CPad *padUsed)
 	return false;
 }
 
+static void
+AttackWhilePressed(CPlayerPed *player, CPad *padUsed, CWeaponInfo *weaponInfo)
+{
+	if (IsAttackPressed(player, padUsed)) {
+		AttackWithSelectedWeapon(player, padUsed, weaponInfo);
+	} else {
+		StopAttacking(player);
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -342,11 +352,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	if (AimsInFirstPerson(this, padUsed))
 		return;
 
-	if (IsAttackPressed(this, padUsed)) {
-		AttackWithSelectedWeapon(this, padUsed, weaponInfo);
-	} else {
-		StopAttacking(this);
-	}
+	AttackWhilePressed(this, padUsed, weaponInfo);
 
 #ifdef FREE_CAM
 	static int8 changedHeadingRate = 0;
