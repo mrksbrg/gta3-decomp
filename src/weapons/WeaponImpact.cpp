@@ -165,6 +165,12 @@ ShakePad()
 	CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 }
 
+static bool
+CannotFlinch(CPed *victimPed)
+{
+	return !victimPed->IsPedInControl() || victimPed->bIsDucking;
+}
+
 static void
 ReportShotPed(CPed *victimPed, CEntity *victim, CEntity *shooter)
 {
@@ -208,7 +214,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 					victimPed->ReactToAttack(shooter);
 
-					if ( !victimPed->IsPedInControl() || victimPed->bIsDucking )
+					if ( CannotFlinch(victimPed) )
 					{
 						victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
 					}
