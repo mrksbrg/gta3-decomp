@@ -148,6 +148,16 @@ ClumpAtomicStreamRead(RwStream *stream, rwFrameList *frmList, rpGeometryList *ge
 	return atomic;
 }
 
+static bool
+ReadFrameList(RwStream *stream, RwUInt32 &version)
+{
+	if(!RwStreamFindChunk(stream, rwID_FRAMELIST, nil, &version))
+		return false;
+	if(rwFrameListStreamRead(stream, &gFrameList) == nil)
+		return false;
+	return true;
+}
+
 bool
 RpClumpGtaStreamRead1(RwStream *stream)
 {
@@ -165,9 +175,7 @@ RpClumpGtaStreamRead1(RwStream *stream)
 			return false;
 	}
 
-	if(!RwStreamFindChunk(stream, rwID_FRAMELIST, nil, &version))
-		return false;
-	if(rwFrameListStreamRead(stream, &gFrameList) == nil)
+	if(!ReadFrameList(stream, version))
 		return false;
 
 	if(!RwStreamFindChunk(stream, rwID_GEOMETRYLIST, nil, &version)){
