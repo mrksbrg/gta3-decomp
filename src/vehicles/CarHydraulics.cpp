@@ -30,6 +30,16 @@ KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, int wheel, float height
 	}
 }
 
+static void
+GrowForLowWheels(CColModel *colModel, float minz)
+{
+	if(minz < colModel->boundingBox.min.z)
+		colModel->boundingBox.min.z = minz;
+	float radius = Max(colModel->boundingBox.min.Magnitude(), colModel->boundingBox.max.Magnitude());
+	if(colModel->boundingSphere.radius < radius)
+		colModel->boundingSphere.radius = radius;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -117,11 +127,7 @@ CAutomobile::HydraulicControl(void)
 		// Adjust col model
 		mi->GetWheelPosn(0, pos);
 		float minz = pos.z + extendedLowerLimit - wheelRadius;
-		if(minz < specialColModel->boundingBox.min.z)
-			specialColModel->boundingBox.min.z = minz;
-		float radius = Max(specialColModel->boundingBox.min.Magnitude(), specialColModel->boundingBox.max.Magnitude());
-		if(specialColModel->boundingSphere.radius < radius)
-			specialColModel->boundingSphere.radius = radius;
+		GrowForLowWheels(specialColModel, minz);
 		return;
 	}
 
