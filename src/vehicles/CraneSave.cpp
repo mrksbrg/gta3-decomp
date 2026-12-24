@@ -84,15 +84,6 @@ void CCranes::Save(uint8* buf, uint32* size)
 	VALIDATESAVEBUF(*size);
 }
 
-#ifdef COMPATIBLE_SAVES
-static void
-LoadPickedUpVehicle(uint8 *&buf, int32 &tmp, int i)
-{
-	ReadSaveBuf(&tmp, buf);
-	CCranes::aCranes[i].m_pVehiclePickedUp = tmp != 0 ? CPools::GetVehiclePool()->GetSlot(tmp - 1) : nil;
-}
-#endif
-
 void CCranes::Load(uint8* buf, uint32 size)
 {
 	INITSAVEBUF
@@ -125,7 +116,8 @@ void CCranes::Load(uint8* buf, uint32 size)
 		ReadSaveBuf(&aCranes[i].m_vecHookInitPos, buf);
 		ReadSaveBuf(&aCranes[i].m_vecHookCurPos, buf);
 		ReadSaveBuf(&aCranes[i].m_vecHookVelocity, buf);
-		LoadPickedUpVehicle(buf, tmp, i);
+		ReadSaveBuf(&tmp, buf);
+		aCranes[i].m_pVehiclePickedUp = tmp != 0 ? CPools::GetVehiclePool()->GetSlot(tmp - 1) : nil;
 		ReadSaveBuf(&aCranes[i].m_nTimeForNextCheck, buf);
 		ReadSaveBuf(&aCranes[i].m_nCraneStatus, buf);
 		ReadSaveBuf(&aCranes[i].m_nCraneState, buf);
