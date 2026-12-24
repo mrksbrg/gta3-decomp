@@ -69,13 +69,19 @@ IsUnderFallenStreetLight(CPhysical *A, CPhysical *B)
 }
 
 static bool
+IsPedAtWholeObject(CPhysical *A, CPhysical *B, CObject *Bobj)
+{
+	return A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged;
+}
+
+static bool
 CanAlwaysShift(CPhysical *A, CPhysical *B, CObject *Bobj)
 {
 	bool canshift;
 
 	if(B->IsBuilding() ||
 	   B->IsObject() && B->bInfiniteMass ||
-	   A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged)
+	   IsPedAtWholeObject(A, B, Bobj))
 		canshift = true;
 	else
 		canshift = false;
