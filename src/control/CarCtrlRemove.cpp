@@ -73,10 +73,16 @@ IsCarRemovable(CVehicle* pVehicle)
 }
 
 static bool
+IsCarVisible(CVehicle* pVehicle)
+{
+	return pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle);
+}
+
+static bool
 IsWreckOldAndOutOfSight(CVehicle* pVehicle)
 {
 	return CTimer::GetTimeInMilliseconds() > pVehicle->m_nTimeOfDeath + 60000 &&
-		!(pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle));
+		!IsCarVisible(pVehicle);
 }
 
 static void
@@ -89,7 +95,7 @@ DeleteCar(CVehicle* pVehicle)
 static void
 FadeOutOrDelete(CVehicle* pVehicle)
 {
-	if (pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle)) {
+	if (IsCarVisible(pVehicle)) {
 		pVehicle->bFadeOut = true;
 	}else{
 		DeleteCar(pVehicle);
