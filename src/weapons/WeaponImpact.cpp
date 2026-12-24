@@ -109,12 +109,18 @@ LeaveCoverSpot(CEntity *shooter, CEntity *victim)
 	}
 }
 
+static bool
+CanBeUprooted(CObject *victimObject)
+{
+	return victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f;
+}
+
 static void
 PushHitObject(CColPoint *point, CObject *victimObject)
 {
 	if ( !victimObject->bInfiniteMass )
 	{
-		if ( victimObject->GetIsStatic() && victimObject->m_fUprootLimit <= 0.0f )
+		if ( CanBeUprooted(victimObject) )
 		{
 			victimObject->SetIsStatic(false);
 			victimObject->AddToMovingList();
