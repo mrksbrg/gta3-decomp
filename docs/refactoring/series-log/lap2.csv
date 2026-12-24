@@ -304,3 +304,4 @@ lap2-302,src/vehicles/CarRender.cpp,smell CAutomobile::Render is complex,2026-12
 lap2-303,src/weapons/WeaponProjectile.cpp,smell CWeapon::FireProjectile is complex,2026-12-24 21:51,b565a764b4,8.81,2,2026-12-24 21:51,a272e50dd8,9.24,kept
 lap2-304,src/weapons/WeaponRound.cpp,smell FireOneInstantHitRound is complex,2026-12-24 21:51,91a5e3d889,8.98,1,2026-12-24 21:51,5093d02cc4,9.38,kept
 lap2-305,src/weapons/ExplosionAdd.cpp,smell CExplosion::AddExplosion is complex,2026-12-24 21:51,54b0fef171,8.97,2,2026-12-24 21:52,04cf77e128,9.05,kept
+lap2-306,src/peds/PedChat.cpp,smell CPed::Say is complex,2026-12-24 21:55,df68915383,7.9,,,,,open
