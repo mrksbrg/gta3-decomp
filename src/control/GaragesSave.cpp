@@ -35,6 +35,14 @@ void CStoredCar::StoreCar(CVehicle* pVehicle)
 		m_nCarBombType = ((CAutomobile*)pVehicle)->m_bombType;
 }
 
+static void
+SetDirectionOfVehicle(CVehicle *pVehicle, const CVector &vecAngle)
+{
+	pVehicle->GetForward() = vecAngle;
+	pVehicle->GetRight() = CVector(vecAngle.y, -vecAngle.x, 0.0f);
+	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+}
+
 CVehicle* CStoredCar::RestoreCar()
 {
 	CStreaming::RequestModel(m_nModelIndex, STREAMFLAGS_DEPENDENCY);
@@ -59,9 +67,7 @@ CVehicle* CStoredCar::RestoreCar()
 #endif
 	pVehicle->SetPosition(m_vecPos);
 	pVehicle->SetStatus(STATUS_ABANDONED);
-	pVehicle->GetForward() = m_vecAngle;
-	pVehicle->GetRight() = CVector(m_vecAngle.y, -m_vecAngle.x, 0.0f);
-	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
+	SetDirectionOfVehicle(pVehicle, m_vecAngle);
 	pVehicle->pDriver = nil;
 	pVehicle->m_currentColour1 = m_nPrimaryColor;
 	pVehicle->m_currentColour2 = m_nSecondaryColor;
