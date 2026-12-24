@@ -448,10 +448,11 @@ class Settings(unittest.TestCase):
     HEAD = "#include \"../core/config.h\"\nvoid A(int); void B(int); int C(int);\n"
     FIX = "#ifdef FIX\n\tA(%s);\n#else\n\tB(%s);\n#endif\n"
 
-    def go(self, before, after, config=CONFIG):
+    def go(self, before, after, config=CONFIG, moved=False):
         """(the usual rule refuses it, the reason that stays, what was compared)"""
         cc = compiler()
-        with tempfile.TemporaryDirectory() as d:
+        os.makedirs(identical.WORK, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=identical.WORK) as d:  # the system's may have a short name, which visible() does not know
             roots, texts, normal, rel = [], [self.HEAD + before, self.HEAD + after], [], "src/x/a.cpp"
             for name, text in zip(("old", "new"), texts):
                 root = os.path.join(d, name)
@@ -461,7 +462,10 @@ class Settings(unittest.TestCase):
                 roots.append(root)
                 normal.append(identical.visible(identical.preprocess(cc, root, rel), root)[rel.upper()])
             usual = identical.first_change(*[identical.unseen(t, s) for t, s in zip(texts, normal)])
-            return (usual is not None,) + settings.check(cc, roots[0], roots[1], rel, texts, normal)
+            if moved:
+                self.assertIsNone(usual)
+                self.assertTrue(identical.moved_unseen(*texts, normal))
+            return (usual is not None,) + settings.check(cc, roots[0], roots[1], rel, texts, normal, moved)
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_accepted(self):
@@ -508,11 +512,32 @@ class Settings(unittest.TestCase):
         value = "void F(int a)\n{\n#if LEVEL > 1\n\tA(%s);\n#endif\n\tC(a);\n}\n"
         refused("compared by its value: LEVEL", value % 1, value % 2)
 
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_block_moved_right_above(self):
+        """The lines behind the #if stay in the same order, but they are in another function."""
+        def moved(block, parameters, arguments, **more):
+            old = "void G(int a, int b)\n{\n\tint n = a + b;\n" + block + "\tC(n);\n}\n"
+            new = "static void Help(%s)\n{\n" % parameters + block + "}\n\nvoid G(int a, int b)\n{\n\tint n = a + b;\n\tHelp(%s);\n\tC(n);\n}\n" % arguments
+            return self.go(old, new, moved=True, **more)[1:]
+        self.assertEqual(moved(self.FIX % ("a", "a"), "int a", "a"), ("", "the same with 1 other settings of FIX"))
+        # the other branch uses something the helper does not have, or gets another value
+        self.assertIn("does not compile with FIX off after", moved(self.FIX % ("a", "n"), "int a", "a")[0])
+        self.assertIn("not the same code in src/x/a.cpp with FIX off", moved(self.FIX % ("a", "n"), "int a, int n", "a, a")[0])
+        # what did not compile before the step is named, and the rest is compared all the same
+        ps2 = "#ifdef PS2\n\tB(a);\n#endif\n"
+        said = settings.NOT_COMPARED + "src/x/a.cpp with "
+        self.assertEqual(moved(ps2 + self.FIX % ("a", "a"), "int a", "a"), ("", "the same with 1 other settings of FIX, PS2; " + said + "PS2 on"))
+        self.assertIn("does not compile with FIX off after", moved(ps2 + self.FIX % ("a", "n"), "int a", "a")[0])
+        self.assertEqual(moved("#if LEVEL > 1\n\tA(a);\n#else\n\tB(a);\n#endif\n", "int a", "a"), ("", settings.NOT_COMPARED + "src/x/a.cpp, a switch that is compared by its value: LEVEL"))
+        self.assertIsNone(identical.moved_unseen("int F()\n{\n#ifdef A\n\tB();\n#endif\n}\n", "int F()\n{\n\tC();\n#ifdef A\n\tB();\n#endif\n}\n", ({1, 2, 6}, {1, 2, 3, 7})))
+
     def test_too_many(self):
         conditions = ["defined(S%d)" % i for i in range(6)]
         with self.assertRaises(settings.identical.Refused):
             settings.combinations(conditions, self.CONFIG, set())
         self.assertEqual(len(settings.combinations(conditions[:2], self.CONFIG, {"S0"})), 3)
+        one = settings.combinations(conditions, self.CONFIG, {"S0"}, True)
+        self.assertEqual((len(one), one[0]["S0"], one[1]), (6, False, {"S0": True, "S1": True, "S2": False, "S3": False, "S4": False, "S5": False}))
         self.assertEqual(settings.names("defined(A) || !defined B && GTA_VERSION < GTA3_PC_11"), ({"A", "B"}, {"GTA_VERSION", "GTA3_PC_11"}))
 
 
@@ -1008,6 +1033,7 @@ class Splits(unittest.TestCase):
                             (lambda t: t + "static const char *names;\n", "pointer is not constant")):
             self.assertIn(why, go(change) or "", change("|" + self.CONSTANTS))
         self.assertIn("new", go(second=lambda t: t.replace("(1, 0x20)", "(1, 0x21)")))  # another value
+        self.assertIsNone(go(second=lambda t: t.replace("const C ONE(1, 0x20);", "#ifdef Y\nconst C ONE(1, 0x20);\n#endif")))  # one more #if
         self.assertIn("another value, type or #if", go(second=lambda t: t.replace("#ifdef X\n", "").replace("#else\nconst C THREE = C(5, 6);\n#endif\n", "")))
         for bad, why in (("Keep(&ONE);", "address"), ("Keep(&(ONE));", "address"), ("Change((C&)ONE);", "cast to a reference"),
                          ("const_cast<C&>(ONE).r = 1;", "const_cast"), ("const C &c = ONE;", "reference")):
@@ -1041,12 +1067,12 @@ GCC = r"C:\msys64\mingw64\bin\gcc.exe"
 
 class MovedWarnings(unittest.TestCase):
     """A warning that moved with its line into a split-off file is not new."""
-    def fresh(self, said, new="int f()\n{\n\tint n = strlen(s);\n\tint m = strlen(t);\n}\n", known=("src/a.cpp C4267: 'x'",), rows=None):
-        old = "int g();\nint f()\n{\n\tint n = strlen(s);\n}\n"
+    def fresh(self, said, new="int f()\n{\n\tint n = strlen(s);\n\tint m = strlen(t);\n}\n", known=("src/a.cpp C4267: 'x'",), rows=None, had=1):
+        old = "int g();\nint f()\n{\n\tint n = strlen(s);\n\tint k = strlen(u);\n}\n"
         rows = rows or {"src/b.cpp": {"new_file": "src/b.cpp", "original": "src/a.cpp", "before": "abc"}}
         with mock.patch.multiple(splits, load=lambda tip=None: rows, text_of=lambda f, tip=None: new), \
                 mock.patch.object(splits.guard, "git", lambda *a: old if a == ("show", "abc:src/a.cpp") else None):
-            return splits.new_warnings(sorted({w for w, _ in said if w not in known}), said, set(known))
+            return splits.new_warnings(sorted({w for w, _ in said if w not in known}), said, set(known), count=lambda *a: had)
 
     def test_moved(self):
         key = "src/b.cpp C4267: 'x'"
@@ -1054,6 +1080,11 @@ class MovedWarnings(unittest.TestCase):
         self.assertEqual(self.fresh([(key, 4)]), [key])             # another line, which the original did not have
         self.assertEqual(self.fresh([(key, 3), (key, 4)]), [key])   # a second one of the same number
         self.assertEqual(self.fresh([(key, 3), ("src/a.cpp C4267: 'x'", 9)]), [key])  # one more than before in both files
+        self.assertEqual(self.fresh([(key, 3), ("src/a.cpp C4267: 'x'", 9)], had=2), [])  # the original had both
+        two = "int f()\n{\n\tint n = strlen(s);\n\tint k = strlen(u);\n}\n"
+        self.assertEqual(self.fresh([(key, 3), (key, 4)], new=two, had=2), [])
+        self.assertEqual(self.fresh([(key, 3), (key, 4), ("src/a.cpp C4267: 'x'", 9)], new=two, had=2), [key])
+        self.assertEqual(self.fresh([(key, 3), (key, 4)], had=2), [key])  # as many, but one on a line it did not have
         self.assertEqual(self.fresh([(key, 3)], known=("src/a.cpp C4244: 'x'",)), [key])
         self.assertEqual(self.fresh([(key, 3)], rows={"src/c.cpp": {"original": "src/a.cpp", "before": "abc"}}), [key])
         self.assertEqual(self.fresh([(key, 3)], new="int f()\n{\n\tint n = 1 + strlen(s);\n}\n"), [key])
