@@ -126,6 +126,14 @@ WantsNextPedZoom(CCamera *cam)
 	       !cam->m_WideScreenOn && !cam->m_bFailedCullZoneTestPreviously;
 }
 
+static bool
+IsTopDownOrFirstPersonMode(int16 mode)
+{
+	return mode == CCam::MODE_TOPDOWN ||
+	       mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_TOP_DOWN_PED;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -813,9 +821,7 @@ CCamera::CamControl(void)
 		}
 		// Going from top down to vehicle
 		else if(ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT){
-			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-			   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED)
+			if(IsTopDownOrFirstPersonMode(Cams[ActiveCam].Mode))
 				switchByJumpCut = true;
 		}else if(ReqMode == CCam::MODE_FIXED){
 			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN)
