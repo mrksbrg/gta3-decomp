@@ -345,6 +345,14 @@ StopFightOfPlayer(CPed *ped, CAnimBlendAssociation *currentAssoc)
 		ped->EndFight(ENDFIGHT_FAST);
 }
 
+static void
+CheckIdleFight(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		ped->EndFight(ENDFIGHT_NORMAL);
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -603,9 +611,7 @@ CPed::Fight(void)
 		EndFight(ENDFIGHT_FAST);
 
 	} else if (m_curFightMove == FIGHTMOVE_IDLE) {
-		if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-			EndFight(ENDFIGHT_NORMAL);
-		}
+		CheckIdleFight(this);
 
 	} else {
 		WaitForNextMove(this);
