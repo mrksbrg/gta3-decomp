@@ -133,15 +133,6 @@ SetSkidTexture(RwTexture *const &tex, RwTexture *&lastTex)
 	}
 }
 
-static uint32
-FindSkidmarkFade(const CSkidmark &skidmark)
-{
-	if(skidmark.m_state == 1 || CTimer::GetTimeInMilliseconds() < skidmark.m_fadeStart)
-		return 255;
-	else
-		return 255*(skidmark.m_fadeEnd - CTimer::GetTimeInMilliseconds()) / (skidmark.m_fadeEnd - skidmark.m_fadeStart);
-}
-
 void
 CSkidmarks::Render(void)
 {
@@ -168,7 +159,10 @@ CSkidmarks::Render(void)
 		}
 
 		uint32 fade, alpha;
-		fade = FindSkidmarkFade(aSkidmarks[i]);
+		if(aSkidmarks[i].m_state == 1 || CTimer::GetTimeInMilliseconds() < aSkidmarks[i].m_fadeStart)
+			fade = 255;
+		else
+			fade = 255*(aSkidmarks[i].m_fadeEnd - CTimer::GetTimeInMilliseconds()) / (aSkidmarks[i].m_fadeEnd - aSkidmarks[i].m_fadeStart);
 
 		for(j = 0; j <= aSkidmarks[i].m_last; j++){
 			alpha = 128;
