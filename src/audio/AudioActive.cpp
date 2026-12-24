@@ -89,87 +89,88 @@ cAudioManager::ProcessActiveQueues()
 
 	for (uint8 i = 0; i < m_nRequestedCount[m_nActiveQueue]; i++) {
 		tSound &sample = m_aRequestedQueue[m_nActiveQueue][m_aRequestedOrderList[m_nActiveQueue][i]];
-		if (sample.m_nSampleIndex != NO_SAMPLE) {
-			for (uint8 j = 0; j < m_nActiveSamples; j++) {
-				if (IsSameSample(sample, m_asActiveSamples[j])) {
-					if (sample.m_nLoopCount > 0) {
+		if (!(sample.m_nSampleIndex != NO_SAMPLE))
+			continue;
+
+		for (uint8 j = 0; j < m_nActiveSamples; j++) {
+			if (IsSameSample(sample, m_asActiveSamples[j])) {
+				if (sample.m_nLoopCount > 0) {
 #if GTA_VERSION >= GTA3_PC_10
-						if (m_FrameCounter & 1)
-							flag = !!(j & 1);
-						else
-							flag = !(j & 1);
-						if (flag && !SampleManager.GetChannelUsedFlag(j)) {
+					if (m_FrameCounter & 1)
+						flag = !!(j & 1);
+					else
+						flag = !(j & 1);
+					if (flag && !SampleManager.GetChannelUsedFlag(j)) {
 #else
-						if (m_asActiveSamples[j].unk != 0)
-							m_asActiveSamples[j].unk--;
-						else if (SampleManager.GetChannelUsedFlag(j))
-							m_asActiveSamples[j].unk = m_nTimeSpent * SampleManager.GetSampleLength(m_asActiveSamples[j].m_nSampleIndex) / m_asActiveSamples[j].m_nFrequency;
-						else {
+					if (m_asActiveSamples[j].unk != 0)
+						m_asActiveSamples[j].unk--;
+					else if (SampleManager.GetChannelUsedFlag(j))
+						m_asActiveSamples[j].unk = m_nTimeSpent * SampleManager.GetSampleLength(m_asActiveSamples[j].m_nSampleIndex) / m_asActiveSamples[j].m_nFrequency;
+					else {
 #endif
-							MarkAsFinished(sample, m_asActiveSamples[j]);
-							continue;
-						}
+						MarkAsFinished(sample, m_asActiveSamples[j]);
+						continue;
 					}
-					sample.m_bIsBeingPlayed = TRUE;
-					m_asActiveSamples[j].m_bIsBeingPlayed = TRUE;
-					sample.m_nVolumeChange = -1;
-					if (!sample.m_bStatic) {
-						if (sample.m_bIs2D) {
-							emittingVol = m_bDoubleVolume ? 2 * Min(63, sample.WORKING_VOLUME_FIELD) : sample.WORKING_VOLUME_FIELD;
+				}
+				sample.m_bIsBeingPlayed = TRUE;
+				m_asActiveSamples[j].m_bIsBeingPlayed = TRUE;
+				sample.m_nVolumeChange = -1;
+				if (!sample.m_bStatic) {
+					if (sample.m_bIs2D) {
+						emittingVol = m_bDoubleVolume ? 2 * Min(63, sample.WORKING_VOLUME_FIELD) : sample.WORKING_VOLUME_FIELD;
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-							SampleManager.SetChannelFrequency(j, sample.m_nFrequency * timeScale);
+						SampleManager.SetChannelFrequency(j, sample.m_nFrequency * timeScale);
 #else
-							SampleManager.SetChannelFrequency(j, sample.m_nFrequency);
+						SampleManager.SetChannelFrequency(j, sample.m_nFrequency);
 #endif
 #ifdef EXTERNAL_3D_SOUND
-							SampleManager.SetChannelEmittingVolume(j, emittingVol);
+						SampleManager.SetChannelEmittingVolume(j, emittingVol);
 #else
-							SampleManager.SetChannelPan(j, sample.m_nPan);
-							SampleManager.SetChannelVolume(j, emittingVol);
+						SampleManager.SetChannelPan(j, sample.m_nPan);
+						SampleManager.SetChannelVolume(j, emittingVol);
 #endif
-						} else {
-							position2 = sample.m_fDistance;
-							position1 = m_asActiveSamples[j].m_fDistance;
-							m_asActiveSamples[j].m_fDistance = sample.m_fDistance;
-							sample.m_nFrequency = ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
-							if (sample.m_nFrequency != m_asActiveSamples[j].m_nFrequency) {
-								uint32 freq = Clamp2((int32)sample.m_nFrequency, (int32)m_asActiveSamples[j].m_nFrequency, 6000);
-								m_asActiveSamples[j].m_nFrequency = freq;
+					} else {
+						position2 = sample.m_fDistance;
+						position1 = m_asActiveSamples[j].m_fDistance;
+						m_asActiveSamples[j].m_fDistance = sample.m_fDistance;
+						sample.m_nFrequency = ComputeDopplerEffectedFrequency(sample.m_nFrequency, position1, position2, sample.m_fSpeedMultiplier);
+						if (sample.m_nFrequency != m_asActiveSamples[j].m_nFrequency) {
+							uint32 freq = Clamp2((int32)sample.m_nFrequency, (int32)m_asActiveSamples[j].m_nFrequency, 6000);
+							m_asActiveSamples[j].m_nFrequency = freq;
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-								SampleManager.SetChannelFrequency(j, freq * timeScale);
+							SampleManager.SetChannelFrequency(j, freq * timeScale);
 #else
-								SampleManager.SetChannelFrequency(j, freq);
+							SampleManager.SetChannelFrequency(j, freq);
 #endif
-							}
+						}
 
 #ifdef EXTERNAL_3D_SOUND
-							if (sample.m_nEmittingVolume != m_asActiveSamples[j].m_nEmittingVolume) {
-								vol = Clamp2((int8)sample.m_nEmittingVolume, (int8)m_asActiveSamples[j].m_nEmittingVolume, 10);
-								SampleManager.SetChannelEmittingVolume(j, m_bDoubleVolume ? 2 * Min(63, vol) : vol);
-								m_asActiveSamples[j].m_nEmittingVolume = vol;
-							}
-							TranslateEntity(&sample.m_vecPos, &position);
-							SampleManager.SetChannel3DPosition(j, position.x, position.y, position.z);
-							SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
-#else
-							if (sample.m_nVolume != m_asActiveSamples[j].m_nVolume) {
-								vol = Clamp2((int8)sample.m_nVolume, (int8)m_asActiveSamples[j].m_nVolume, 10);
-								m_asActiveSamples[j].m_nVolume = vol;
-							}
-							SampleManager.SetChannelVolume(j, m_bDoubleVolume ? 2 * Min(63, m_asActiveSamples[j].m_nVolume) : m_asActiveSamples[j].m_nVolume);
-							TranslateEntity(&sample.m_vecPos, &position);
-							sample.m_nPan = ComputePan(sample.m_MaxDistance, &position);
-							if (sample.m_nPan != m_asActiveSamples[j].m_nPan)
-								m_asActiveSamples[j].m_nPan = Clamp2((int8)sample.m_nPan, (int8)m_asActiveSamples[j].m_nPan, 10);
-							SampleManager.SetChannelPan(j, m_asActiveSamples[j].m_nPan);
-#endif
+						if (sample.m_nEmittingVolume != m_asActiveSamples[j].m_nEmittingVolume) {
+							vol = Clamp2((int8)sample.m_nEmittingVolume, (int8)m_asActiveSamples[j].m_nEmittingVolume, 10);
+							SampleManager.SetChannelEmittingVolume(j, m_bDoubleVolume ? 2 * Min(63, vol) : vol);
+							m_asActiveSamples[j].m_nEmittingVolume = vol;
 						}
-						SampleManager.SetChannelReverbFlag(j, sample.m_bReverb);
-						break;
+						TranslateEntity(&sample.m_vecPos, &position);
+						SampleManager.SetChannel3DPosition(j, position.x, position.y, position.z);
+						SampleManager.SetChannel3DDistances(j, sample.m_MaxDistance, 0.25f * sample.m_MaxDistance);
+#else
+						if (sample.m_nVolume != m_asActiveSamples[j].m_nVolume) {
+							vol = Clamp2((int8)sample.m_nVolume, (int8)m_asActiveSamples[j].m_nVolume, 10);
+							m_asActiveSamples[j].m_nVolume = vol;
+						}
+						SampleManager.SetChannelVolume(j, m_bDoubleVolume ? 2 * Min(63, m_asActiveSamples[j].m_nVolume) : m_asActiveSamples[j].m_nVolume);
+						TranslateEntity(&sample.m_vecPos, &position);
+						sample.m_nPan = ComputePan(sample.m_MaxDistance, &position);
+						if (sample.m_nPan != m_asActiveSamples[j].m_nPan)
+							m_asActiveSamples[j].m_nPan = Clamp2((int8)sample.m_nPan, (int8)m_asActiveSamples[j].m_nPan, 10);
+						SampleManager.SetChannelPan(j, m_asActiveSamples[j].m_nPan);
+#endif
 					}
-					sample.m_bIsBeingPlayed = FALSE;
-					m_asActiveSamples[j].m_bIsBeingPlayed = FALSE;
+					SampleManager.SetChannelReverbFlag(j, sample.m_bReverb);
+					break;
 				}
+				sample.m_bIsBeingPlayed = FALSE;
+				m_asActiveSamples[j].m_bIsBeingPlayed = FALSE;
 			}
 		}
 	}
