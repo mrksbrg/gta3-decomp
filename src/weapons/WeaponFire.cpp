@@ -1,0 +1,328 @@
+#include "common.h"
+#include "Weapon.h"
+#include "AnimBlendAssociation.h"
+#include "AudioManager.h"
+#include "BulletInfo.h"
+#include "Camera.h"
+#include "Coronas.h"
+#include "DMAudio.h"
+#include "Explosion.h"
+#include "General.h"
+#include "Glass.h"
+#include "Heli.h"
+#include "ModelIndices.h"
+#include "Object.h"
+#include "Pad.h"
+#include "Particle.h"
+#include "Ped.h"
+#include "PointLights.h"
+#include "Pools.h"
+#include "ProjectileInfo.h"
+#include "RpAnimBlend.h"
+#include "ShotInfo.h"
+#include "SpecialFX.h"
+#include "Stats.h"
+#include "TempColModels.h"
+#include "Timer.h"
+#include "Automobile.h"
+#include "Boat.h"
+#include "WaterLevel.h"
+#include "WeaponInfo.h"
+#include "World.h"
+#include "SaveBuf.h"
+
+static bool
+IsPlayerInFirstPerson(CEntity *shooter)
+{
+	return (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_HELICANNON_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON )
+		&& shooter == FindPlayerPed();
+}
+
+static bool
+UsesUpAmmo(CWeapon *weapon, bool isPlayer)
+{
+	return weapon->m_nAmmoTotal > 0 && (weapon->m_nAmmoTotal < 25000 || isPlayer);
+}
+
+static bool
+IsReadyFlamethrower(CWeapon *weapon)
+{
+	return weapon->m_eWeaponState == WEAPONSTATE_READY && weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER;
+}
+
+static void
+RegisterShot(CWeapon *weapon, CEntity *shooter)
+{
+	bool isPlayer = false;
+
+	if (shooter->IsPed())
+	{
+		CPed* shooterPed = (CPed*)shooter;
+
+		shooterPed->bIsShooting = true;
+
+		if (shooterPed->IsPlayer())
+			isPlayer = true;
+
+		DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+	}
+
+	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
+	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
+
+	if (IsReadyFlamethrower(weapon))
+		DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
+
+	weapon->m_eWeaponState = WEAPONSTATE_FIRING;
+}
+
+static bool
+HasSeekTarget(CEntity *shooter)
+{
+	return shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil;
+}
+
+static void
+FireAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( HasSeekTarget(shooter) )
+	{
+		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+
+		if ( distToTarget > 8.0f || ((CPed*)shooter)->IsPlayer() )
+			fired = weapon->FireProjectile(shooter, source, 0.0f);
+		else
+			fired = false;
+	}
+	else
+		fired = weapon->FireProjectile(shooter, source, 0.0f);
+}
+
+static void
+ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( shooter == FindPlayerPed() )
+	{
+		fired = weapon->FireProjectile(shooter, source, ((CPlayerPed*)shooter)->m_fAttackButtonCounter*0.0375f);
+		if ( weapon->m_eWeaponType == WEAPONTYPE_GRENADE )
+			CStats::KgsOfExplosivesUsed++;
+	}
+	else if ( HasSeekTarget(shooter) )
+	{
+		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+		float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
+
+		fired = weapon->FireProjectile(shooter, source, power);
+	}
+	else
+		fired = weapon->FireProjectile(shooter, source, 0.3f);
+}
+
+static bool
+IsPlayerAimingM16(CEntity *shooter)
+{
+	return TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON && shooter == FindPlayerPed();
+}
+
+static void
+FireM16(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( IsPlayerAimingM16(shooter) )
+		fired = weapon->FireM16_1stPerson(shooter);
+	else
+		fired = weapon->FireInstantHit(shooter, source);
+}
+
+static void
+StartMelee(CWeapon *weapon, CEntity *shooter, CVector *source)
+{
+	if ( weapon->m_eWeaponState != WEAPONSTATE_FIRING )
+	{
+		weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + weapon->GetInfo()->m_nReload;
+		weapon->m_eWeaponState = WEAPONSTATE_FIRING;
+	}
+
+	weapon->FireMelee(shooter, *source);
+}
+
+static void
+CountShotOfPlayer(CWeapon *weapon, CEntity *shooter)
+{
+	weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
+	if (shooter == FindPlayerPed())
+		CStats::RoundsFiredByPlayer++;
+}
+
+static void
+FireHeliCannon(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( IsPlayerInFirstPerson(shooter) )
+	{
+		fired = weapon->FireM16_1stPerson(shooter);
+	}
+	else
+		fired = weapon->FireInstantHit(shooter, source);
+}
+
+static bool
+CannotFire(CWeapon *weapon)
+{
+	return weapon->m_eWeaponState != WEAPONSTATE_READY && weapon->m_eWeaponState != WEAPONSTATE_FIRING;
+}
+
+static void
+MoveSourceSideways(CEntity *shooter, CVector *source)
+{
+	float heading = RADTODEG(shooter->GetForward().Heading());
+	float angle   = DEGTORAD(heading);
+	(*source).x += -Sin(angle) * 0.15f;
+	(*source).y +=  Cos(angle) * 0.15f;
+}
+
+bool
+CWeapon::Fire(CEntity *shooter, CVector *fireSource)
+{
+	ASSERT(shooter!=nil);
+
+	CVector fireOffset(0.0f, 0.0f, 0.6f);
+	CVector *source = fireSource;
+
+	if (!fireSource)
+	{
+		fireOffset = shooter->GetMatrix() * fireOffset;
+#ifdef FIX_BUGS
+		static CVector tmp;
+		tmp = fireOffset;
+		source = &tmp;
+#else
+		source = &fireOffset;
+#endif
+		
+	}
+	if ( m_bAddRotOffset )
+	{
+		MoveSourceSideways(shooter, source);
+	}
+
+	if ( CannotFire(this) )
+		return false;
+
+	bool fired;
+
+	if ( GetInfo()->m_eWeaponFire != WEAPON_FIRE_MELEE )
+	{
+		if ( m_nAmmoInClip <= 0 )
+			return false;
+
+		switch ( m_eWeaponType )
+		{
+			case WEAPONTYPE_SHOTGUN:
+			{
+				fired = FireShotgun(shooter, source);
+
+				break;
+			}
+
+			case WEAPONTYPE_COLT45:
+			case WEAPONTYPE_UZI:
+			case WEAPONTYPE_AK47:
+			{
+				fired = FireInstantHit(shooter, source);
+
+				break;
+			}
+
+			case WEAPONTYPE_SNIPERRIFLE:
+			{
+				fired = FireSniper(shooter);
+
+				break;
+			}
+
+			case WEAPONTYPE_M16:
+			{
+				FireM16(this, shooter, source, fired);
+
+				break;
+			}
+
+			case WEAPONTYPE_ROCKETLAUNCHER:
+			{
+				FireAtSeekTarget(this, shooter, source, fired);
+
+				break;
+			}
+
+			case WEAPONTYPE_MOLOTOV:
+			case WEAPONTYPE_GRENADE:
+			{
+				ThrowProjectile(this, shooter, source, fired);
+
+				break;
+			}
+
+			case WEAPONTYPE_FLAMETHROWER:
+			{
+				fired = FireAreaEffect(shooter, source);
+
+				break;
+			}
+
+			case WEAPONTYPE_DETONATOR:
+			{
+				CWorld::UseDetonator(shooter);
+				m_nAmmoTotal  = 1;
+				m_nAmmoInClip = m_nAmmoTotal;
+				fired = true;
+
+				break;
+			}
+
+			case WEAPONTYPE_HELICANNON:
+			{
+				FireHeliCannon(this, shooter, source, fired);
+
+				break;
+			}
+
+			default:
+			{
+				debug("Unknown weapon type, Weapon.cpp");
+				break;
+			}
+		}
+
+		if (fired)
+		{
+			RegisterShot(this, shooter);
+
+			if (m_nAmmoInClip == 0)
+			{
+				if (m_nAmmoTotal == 0)
+					return true;
+
+				m_eWeaponState = WEAPONSTATE_RELOADING;
+				m_nTimer = CTimer::GetTimeInMilliseconds() + GetInfo()->m_nReload;
+
+				if (shooter == FindPlayerPed())
+				{
+					if (CWorld::Players[CWorld::PlayerInFocus].m_bFastReload)
+						m_nTimer = CTimer::GetTimeInMilliseconds() + GetInfo()->m_nReload / 4;
+				}
+
+				return true;
+			}
+
+			CountShotOfPlayer(this, shooter);
+		}
+	}
+	else
+	{
+		StartMelee(this, shooter, source);
+	}
+
+	if ( m_eWeaponType == WEAPONTYPE_UNARMED || m_eWeaponType == WEAPONTYPE_BASEBALLBAT )
+		return true;
+	else
+		return fired;
+}

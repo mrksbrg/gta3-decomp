@@ -1573,3 +1573,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CPed::SetAttack,src/peds/PedAttack.cpp src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPed::StartFightAttack,src/peds/PedFight.cpp src/peds/PedFightData.cpp src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CCranes::FindCarInSectorList,src/vehicles/CranePickUp.cpp src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CWeapon::Fire,src/weapons/Weapon.cpp src/weapons/WeaponFire.cpp src/weapons/WeaponShotAt.cpp,identical,19.44.35230,d06a7ceb3560,
