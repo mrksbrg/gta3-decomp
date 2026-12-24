@@ -109,6 +109,21 @@ GetMassFactorOfHitBody(CPhysical *A, CPhysical *B, bool &ispedcontactB)
 	return massFactorB;
 }
 
+static void
+DampVehicleImpulse(CPhysical *A, const CColPoint &colpoint, CVector &fA, CVector &pointposA)
+{
+	fA.x *= 1.4f;
+	fA.y *= 1.4f;
+	if(colpoint.normal.z < 0.7f)
+		fA.z *= 0.3f;
+	if(A->GetStatus() == STATUS_PLAYER)
+		pointposA *= 0.8f;
+	if(CWorld::bNoMoreCollisionTorque){
+		A->ApplyFrictionMoveForce(fA*-0.3f);
+		A->ApplyFrictionTurnForce(fA*-0.3f, pointposA);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -294,16 +309,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
 			CVector fB = colpoint.normal*(-impulseB/massFactorB);
 			if(A->IsVehicle() && !A->bHasHitWall){
-				fA.x *= 1.4f;
-				fA.y *= 1.4f;
-				if(colpoint.normal.z < 0.7f)
-					fA.z *= 0.3f;
-				if(A->GetStatus() == STATUS_PLAYER)
-					pointposA *= 0.8f;
-				if(CWorld::bNoMoreCollisionTorque){
-					A->ApplyFrictionMoveForce(fA*-0.3f);
-					A->ApplyFrictionTurnForce(fA*-0.3f, pointposA);
-				}
+				DampVehicleImpulse(A, colpoint, fA, pointposA);
 			}
 			if(B->IsVehicle() && !B->bHasHitWall){
 				fB.x *= 1.4f;
