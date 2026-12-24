@@ -441,6 +441,15 @@ SetViewWindowFromPixels(RwV2d &vw, RwRect *rect, RwReal viewWindow)
 	}
 }
 
+static void
+UseCurrentSize(RwCamera *camera, RwRect &r, RwRect *&rect)
+{
+	r.w = RwRasterGetWidth(RwCameraGetRaster(camera));
+	r.h = RwRasterGetHeight(RwCameraGetRaster(camera));
+	r.x = r.y = 0;
+	rect = &r;
+}
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -472,10 +481,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 				/*
 				rect not specified - reuse current values
 				*/
-				r.w = RwRasterGetWidth(RwCameraGetRaster(camera));
-				r.h = RwRasterGetHeight(RwCameraGetRaster(camera));
-				r.x = r.y = 0;
-				rect = &r;
+				UseCurrentSize(camera, r, rect);
 			}
 		}
 
