@@ -388,6 +388,32 @@ BlowUpRcBanditIfLost(CAutomobile *car)
 	}
 }
 
+static void
+MoveAgainWhileColliding(CAutomobile *car)
+{
+	int i;
+	if(!car->bVehicleColProcessed){
+		CMatrix mat(car->GetMatrix());
+		car->bIsStuck = false;
+		car->bHasContacted = false;
+		car->bIsInSafePosition = false;
+		car->bWasPostponed = false;
+		car->bHasHitWall = false;
+		car->m_fDistanceTravelled = 0.0f;
+		car->m_bIsVehicleBeingShifted = false;
+		car->bSkipLineCol = false;
+		car->ApplyMoveSpeed();
+		car->ApplyTurnSpeed();
+		for(i = 0; car->CheckCollision() && i < 5; i++){
+			car->GetMatrix() = mat;
+			car->ApplyMoveSpeed();
+			car->ApplyTurnSpeed();
+		}
+		car->bIsInSafePosition = true;
+		car->bIsStuck = false;			
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -655,26 +681,7 @@ CAutomobile::ProcessControl(void)
 	}else{
 
 		// This has to be done if ProcessEntityCollision wasn't called
-		if(!bVehicleColProcessed){
-			CMatrix mat(GetMatrix());
-			bIsStuck = false;
-			bHasContacted = false;
-			bIsInSafePosition = false;
-			bWasPostponed = false;
-			bHasHitWall = false;
-			m_fDistanceTravelled = 0.0f;
-			m_bIsVehicleBeingShifted = false;
-			bSkipLineCol = false;
-			ApplyMoveSpeed();
-			ApplyTurnSpeed();
-			for(i = 0; CheckCollision() && i < 5; i++){
-				GetMatrix() = mat;
-				ApplyMoveSpeed();
-				ApplyTurnSpeed();
-			}
-			bIsInSafePosition = true;
-			bIsStuck = false;			
-		}
+		MoveAgainWhileColliding(this);
 
 		CPhysical::ProcessControl();
 
