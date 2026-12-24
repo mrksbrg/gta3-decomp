@@ -177,29 +177,28 @@ CStreaming::LoadInitialVehicles(void)
 }
 
 static void
+StreamCarWithPeds(bool required, int32 car, int32 ped)
+{
+	if(required){
+		CStreaming::RequestModel(car, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(ped, STREAMFLAGS_DONT_REMOVE);
+	}else{
+		CStreaming::SetModelIsDeletable(car);
+		if(!CStreaming::HasModelLoaded(car))
+			CStreaming::SetModelIsDeletable(ped);
+	}
+}
+
+static void
 StreamSwat(void)
 {
-	if(FindPlayerPed()->m_pWanted->AreSwatRequired()){
-		CStreaming::RequestModel(MI_ENFORCER, STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestModel(MI_SWAT, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		CStreaming::SetModelIsDeletable(MI_ENFORCER);
-		if(!CStreaming::HasModelLoaded(MI_ENFORCER))
-			CStreaming::SetModelIsDeletable(MI_SWAT);
-	}
+	StreamCarWithPeds(FindPlayerPed()->m_pWanted->AreSwatRequired(), MI_ENFORCER, MI_SWAT);
 }
 
 static void
 StreamFbi(void)
 {
-	if(FindPlayerPed()->m_pWanted->AreFbiRequired()){
-		CStreaming::RequestModel(MI_FBICAR, STREAMFLAGS_DONT_REMOVE);
-		CStreaming::RequestModel(MI_FBI, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		CStreaming::SetModelIsDeletable(MI_FBICAR);
-		if(!CStreaming::HasModelLoaded(MI_FBICAR))
-			CStreaming::SetModelIsDeletable(MI_FBI);
-	}
+	StreamCarWithPeds(FindPlayerPed()->m_pWanted->AreFbiRequired(), MI_FBICAR, MI_FBI);
 }
 
 static void
