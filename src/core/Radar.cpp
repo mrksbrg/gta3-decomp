@@ -510,51 +510,39 @@ void CRadar::DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float 
 	sprite->Draw(curPosn[3].x, curPosn[3].y, curPosn[2].x, curPosn[2].y, curPosn[0].x, curPosn[0].y, curPosn[1].x, curPosn[1].y, CRGBA(255, 255, 255, alpha));
 }
 
+static uint32
+ChooseByBrightness(bool bright, uint32 brightColour, uint32 darkColour)
+{
+	if (bright)
+		return brightColour;
+	else
+		return darkColour;
+}
+
 uint32 CRadar::GetRadarTraceColour(uint32 color, bool bright)
 {
 	uint32 c;
 	switch (color) {
 	case RADAR_TRACE_RED:
-		if (bright)
-			c = 0x712B49FF;
-		else
-			c = 0x7F0000FF;
+		c = ChooseByBrightness(bright, 0x712B49FF, 0x7F0000FF);
 		break;
 	case RADAR_TRACE_GREEN:
-		if (bright)
-			c = 0x5FA06AFF;
-		else
-			c = 0x007F00FF;
+		c = ChooseByBrightness(bright, 0x5FA06AFF, 0x007F00FF);
 		break;
 	case RADAR_TRACE_LIGHT_BLUE:
-		if (bright)
-			c = 0x80A7F3FF;
-		else
-			c = 0x00007FFF;
+		c = ChooseByBrightness(bright, 0x80A7F3FF, 0x00007FFF);
 		break;
 	case RADAR_TRACE_GRAY:
-		if (bright)
-			c = 0xE1E1E1FF;
-		else
-			c = 0x7F7F7FFF;
+		c = ChooseByBrightness(bright, 0xE1E1E1FF, 0x7F7F7FFF);
 		break;
 	case RADAR_TRACE_YELLOW:
-		if (bright)
-			c = 0xFFFF00FF;
-		else
-			c = 0x7F7F00FF;
+		c = ChooseByBrightness(bright, 0xFFFF00FF, 0x7F7F00FF);
 		break;
 	case RADAR_TRACE_MAGENTA:
-		if (bright)
-			c = 0xFF00FFFF;
-		else
-			c = 0x7F007FFF;
+		c = ChooseByBrightness(bright, 0xFF00FFFF, 0x7F007FFF);
 		break;
 	case RADAR_TRACE_CYAN:
-		if (bright)
-			c = 0x00FFFFFF;
-		else
-			c = 0x007F7FFF;
+		c = ChooseByBrightness(bright, 0x00FFFFFF, 0x007F7FFF);
 		break;
 	default:
 		c = color;
