@@ -51,11 +51,16 @@ IsArrestedOrDead(PedState pedState)
 	return pedState == PED_ARRESTED || pedState == PED_DEAD || pedState == PED_DIE;
 }
 
+static bool
+IsPlayerArrestedOrDead(void)
+{
+	return IsArrestedOrDead(FindPlayerPed()->m_nPedState);
+}
+
 uint32
 cAudioManager::GetCopTalkSfx(uint16 sound)
 {
 	uint32 sfx;
-	PedState pedState;
 	static uint32 lastSfx = NO_SAMPLE;
 
 	switch (sound) {
@@ -63,8 +68,7 @@ cAudioManager::GetCopTalkSfx(uint16 sound)
 		GetPhrase(sfx, lastSfx, SFX_COP_VOICE_1_ARREST_1, 6);
 		break;
 	case SOUND_PED_PURSUIT_COP:
-		pedState = FindPlayerPed()->m_nPedState;
-		if (IsArrestedOrDead(pedState))
+		if (IsPlayerArrestedOrDead())
 			return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_COP_VOICE_1_CHASE_1, 7);
 		break;
@@ -79,7 +83,6 @@ uint32
 cAudioManager::GetSwatTalkSfx(uint16 sound)
 {
 	uint32 sfx;
-	PedState pedState;
 	static uint32 lastSfx = NO_SAMPLE;
 
 	switch (sound) {
@@ -87,8 +90,7 @@ cAudioManager::GetSwatTalkSfx(uint16 sound)
 		GetPhrase(sfx, lastSfx, SFX_SWAT_VOICE_1_CHASE_1, 6);
 		break;
 	case SOUND_PED_PURSUIT_SWAT:
-		pedState = FindPlayerPed()->m_nPedState;
-		if (IsArrestedOrDead(pedState))
+		if (IsPlayerArrestedOrDead())
 			return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_SWAT_VOICE_1_CHASE_1, 6);
 		break;
@@ -103,7 +105,6 @@ uint32
 cAudioManager::GetFBITalkSfx(uint16 sound)
 {
 	uint32 sfx;
-	PedState pedState;
 	static uint32 lastSfx = NO_SAMPLE;
 
 	switch (sound) {
@@ -111,8 +112,7 @@ cAudioManager::GetFBITalkSfx(uint16 sound)
 		GetPhrase(sfx, lastSfx, SFX_FBI_VOICE_1_CHASE_1, 6);
 		break;
 	case SOUND_PED_PURSUIT_FBI:
-		pedState = FindPlayerPed()->m_nPedState;
-		if (IsArrestedOrDead(pedState))
+		if (IsPlayerArrestedOrDead())
 			return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_FBI_VOICE_1_CHASE_1, 6);
 		break;
@@ -127,13 +127,11 @@ uint32
 cAudioManager::GetArmyTalkSfx(uint16 sound)
 {
 	uint32 sfx;
-	PedState pedState;
 	static uint32 lastSfx = NO_SAMPLE;
 
 	switch(sound) {
 	case SOUND_PED_PURSUIT_ARMY:
-		pedState = FindPlayerPed()->m_nPedState;
-		if(IsArrestedOrDead(pedState)) return NO_SAMPLE;
+		if (IsPlayerArrestedOrDead()) return NO_SAMPLE;
 		GetPhrase(sfx, lastSfx, SFX_ARMY_VOICE_1_CHASE_1, 15);
 		break;
 	default: return GetGenericMaleTalkSfx(sound);
