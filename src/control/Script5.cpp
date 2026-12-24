@@ -164,21 +164,6 @@ SaveSizesOfScripts(uint8 *&buf, uint32 runningScripts)
 	WriteSaveBuf(buf, runningScripts);
 }
 
-static void
-FindSwappedBuilding(CBuilding *pBuilding, uint32 &type, uint32 &handle)
-{
-	if (!pBuilding) {
-		type = 0;
-		handle = 0;
-	} else if (pBuilding->GetIsATreadable()) {
-		type = 1;
-		handle = CPools::GetTreadablePool()->GetJustIndex_NoFreeAssert((CTreadable*)pBuilding) + 1;
-	} else {
-		type = 2;
-		handle = CPools::GetBuildingPool()->GetJustIndex_NoFreeAssert(pBuilding) + 1;
-	}
-}
-
 void CTheScripts::SaveAllScripts(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -205,7 +190,16 @@ INITSAVEBUF
 	for (uint32 i = 0; i < MAX_NUM_BUILDING_SWAPS; i++) {
 		CBuilding* pBuilding = BuildingSwapArray[i].m_pBuilding;
 		uint32 type, handle;
-		FindSwappedBuilding(pBuilding, type, handle);
+		if (!pBuilding) {
+			type = 0;
+			handle = 0;
+		} else if (pBuilding->GetIsATreadable()) {
+			type = 1;
+			handle = CPools::GetTreadablePool()->GetJustIndex_NoFreeAssert((CTreadable*)pBuilding) + 1;
+		} else {
+			type = 2;
+			handle = CPools::GetBuildingPool()->GetJustIndex_NoFreeAssert(pBuilding) + 1;
+		}
 		WriteSaveBuf(buf, type);
 		WriteSaveBuf(buf, handle);
 		WriteSaveBuf(buf, BuildingSwapArray[i].m_nNewModel);
