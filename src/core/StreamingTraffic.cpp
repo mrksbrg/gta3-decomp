@@ -99,40 +99,48 @@ FindFreeVehicleSlot(void)
 	return i;
 }
 
+static bool
+MakeRoomForVehicle(void)
+{
+	int i;
+	int id;
+
+	// find vehicle we can remove
+	for(i = 0; i < MAXVEHICLESLOADED; i++){
+		id = CStreaming::ms_vehiclesLoaded[CStreaming::ms_lastVehicleDeleted];
+		if(IsVehicleUnused(id))
+			goto found;
+		CStreaming::ms_lastVehicleDeleted++;
+		if(CStreaming::ms_lastVehicleDeleted == MAXVEHICLESLOADED)
+			CStreaming::ms_lastVehicleDeleted = 0;
+	}
+	id = -1;
+found:
+	if(id == -1){
+		// didn't find anything, try a free slot
+		id = CStreaming::GetAvailableVehicleSlot();
+		if(id == -1)
+			return false;
+		CStreaming::ms_lastVehicleDeleted = id;
+		// this is more than we wanted actually
+		CStreaming::ms_numVehiclesLoaded++;
+	}else
+		CStreaming::RemoveModel(id);
+	return true;
+}
+
 bool
 CStreaming::AddToLoadedVehiclesList(int32 modelId)
 {
 	int i;
-	int id;
 
 	if(ms_numVehiclesLoaded < desiredNumVehiclesLoaded){
 		// still room for vehicles
 		i = FindFreeVehicleSlot();
 		assert(ms_vehiclesLoaded[ms_lastVehicleDeleted] == -1);
 		ms_numVehiclesLoaded++;
-	}else{
-		// find vehicle we can remove
-		for(i = 0; i < MAXVEHICLESLOADED; i++){
-			id = ms_vehiclesLoaded[ms_lastVehicleDeleted];
-			if(IsVehicleUnused(id))
-				goto found;
-			ms_lastVehicleDeleted++;
-			if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
-				ms_lastVehicleDeleted = 0;
-		}
-		id = -1;
-found:
-		if(id == -1){
-			// didn't find anything, try a free slot
-			id = GetAvailableVehicleSlot();
-			if(id == -1)
-				return false;	// still no luck
-			ms_lastVehicleDeleted = id;
-			// this is more than we wanted actually
-			ms_numVehiclesLoaded++;
-		}else
-			RemoveModel(id);
-	}
+	}else if(!MakeRoomForVehicle())
+		return false;	// still no luck
 
 	ms_vehiclesLoaded[ms_lastVehicleDeleted++] = modelId;
 	if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
