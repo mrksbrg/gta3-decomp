@@ -110,6 +110,15 @@ CanBeHurt(CPed *victimPed, CEntity *victim, CAutomobile *shooter)
 	return !victimPed->DyingOrDead() && victim != (CEntity *)shooter;
 }
 
+static void
+FlashOrShake(const CVector &source)
+{
+	if ( !TheCamera.GetLookingLRBFirstPerson() )
+		CParticle::AddParticle(PARTICLE_GUNFLASH, source, CVector(0.0f, 0.0f, 0.0f));
+	else
+		CamShakeNoPos(&TheCamera, 0.01f);
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -156,10 +165,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 
 	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, FindPlayerPed(), FindPlayerPed(), 1000);
 
-	if ( !TheCamera.GetLookingLRBFirstPerson() )
-		CParticle::AddParticle(PARTICLE_GUNFLASH, source, CVector(0.0f, 0.0f, 0.0f));
-	else
-		CamShakeNoPos(&TheCamera, 0.01f);
+	FlashOrShake(source);
 
 	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_VEHICLE, shooter, FindPlayerPed(), 1000);
 
