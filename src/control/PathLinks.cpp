@@ -311,6 +311,34 @@ MergeWithNearestNode(CPathFind *paths, CTempNode *tempnodes, int nearestId, cons
 	tempnodes[nearestId].dirY = dy/mag;
 }
 
+static void
+AddInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, CVector &CoorsXFormed)
+{
+	int i, j;
+	int start;
+	int tileStart;
+
+	for(i = 0; i < paths->m_numMapObjects; i++){
+		tileStart = paths->m_numPathNodes;
+		start = 12 * paths->m_mapObjects[i]->GetModelIndex();
+		for(j = 0; j < 12; j++){
+			if(objectpathinfo[start + j].type == NodeTypeIntern){
+				paths->CalcNodeCoors(
+					objectpathinfo[start + j].x,
+					objectpathinfo[start + j].y,
+					objectpathinfo[start + j].z,
+					i,
+					&CoorsXFormed);
+				paths->m_pathNodes[paths->m_numPathNodes].SetPosition(CoorsXFormed);
+				paths->m_pathNodes[paths->m_numPathNodes].objectIndex = i;
+				paths->m_pathNodes[paths->m_numPathNodes].unkBits = 1;
+				paths->m_mapObjects[i]->m_nodeIndices[type][j] = paths->m_numPathNodes;
+				paths->m_numPathNodes++;
+			}
+		}
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -323,7 +351,6 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	float dist;
 	int iseg, jseg;
 	int istart, jstart;
-	int tileStart;
 	static CVector CoorsXFormed;
 
 #ifndef MASTER
@@ -352,25 +379,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 			m_mapObjects[i]->m_nodeIndices[type][j] = -1;
 
 	// Calculate internal nodes, store them and connect them to defining object
-	for(i = 0; i < m_numMapObjects; i++){
-		tileStart = m_numPathNodes;
-		start = 12 * m_mapObjects[i]->GetModelIndex();
-		for(j = 0; j < 12; j++){
-			if(objectpathinfo[start + j].type == NodeTypeIntern){
-				CalcNodeCoors(
-					objectpathinfo[start + j].x,
-					objectpathinfo[start + j].y,
-					objectpathinfo[start + j].z,
-					i,
-					&CoorsXFormed);
-				m_pathNodes[m_numPathNodes].SetPosition(CoorsXFormed);
-				OBJECTINDEX(m_numPathNodes) = i;
-				m_pathNodes[m_numPathNodes].unkBits = 1;
-				m_mapObjects[i]->m_nodeIndices[type][j] = m_numPathNodes;
-				m_numPathNodes++;
-			}
-		}
-	}
+	AddInternalNodes(this, type, objectpathinfo, CoorsXFormed);
 
 
 	// Insert external nodes into TempList
