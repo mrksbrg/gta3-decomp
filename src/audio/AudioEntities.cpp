@@ -129,7 +129,7 @@ cAudioManager::SetEntityStatus(int32 id, bool8 status)
 void *
 cAudioManager::GetEntityPointer(int32 id)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+	if (IsEntityUsed(this, id))
 		return m_asAudioEntities[id].m_pEntity;
 	return NULL;
 }
@@ -202,29 +202,33 @@ HasLessPriority(uint16 other, uint16 sound)
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
-	if (m_bIsInitialised) {
-		if (IsEntityIndex(index)) {
-			tAudioEntity &entity = m_asAudioEntities[index];
-			if (entity.m_bIsUsed) {
-				if (sound < SOUND_TOTAL_SOUNDS) {
-					if (entity.m_nType == AUDIOTYPE_SCRIPTOBJECT) {
-						AddScriptObjectSound(this, entity, index, sound);
-					} else {
-						int32 i = 0;
-						while (TRUE) {
-							if (i >= entity.m_AudioEvents) {
-								AddAudioEvent(sound, vol, i, entity);
-								return;
-							}
-							if (HasLessPriority(entity.m_awAudioEvent[i], sound))
-								break;
-							i++;
-						}
-						InsertAudioEvent(sound, vol, i, entity);
-					}
-				}
+	if (!m_bIsInitialised)
+		return;
+
+	if (!IsEntityIndex(index))
+		return;
+
+	tAudioEntity &entity = m_asAudioEntities[index];
+	if (!entity.m_bIsUsed)
+		return;
+
+	if (sound >= SOUND_TOTAL_SOUNDS)
+		return;
+
+	if (entity.m_nType == AUDIOTYPE_SCRIPTOBJECT) {
+		AddScriptObjectSound(this, entity, index, sound);
+	} else {
+		int32 i = 0;
+		while (TRUE) {
+			if (i >= entity.m_AudioEvents) {
+				AddAudioEvent(sound, vol, i, entity);
+				return;
 			}
+			if (HasLessPriority(entity.m_awAudioEvent[i], sound))
+				break;
+			i++;
 		}
+		InsertAudioEvent(sound, vol, i, entity);
 	}
 }
 

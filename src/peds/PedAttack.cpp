@@ -22,11 +22,43 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static bool
+IsInReachOfKick(float angleDiff, float distance)
+{
+	return (distance < 0.8f && angleDiff < DEGTORAD(75.0f))
+		|| (distance < 1.3f && angleDiff < DEGTORAD(55.0f))
+		|| (distance < 1.7f && angleDiff < DEGTORAD(35.0f))
+		|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
+}
+
+static void
+GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
+{
+	float angleToFace;
+
+	angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+		currentPed->GetPosition().x, currentPed->GetPosition().y,
+		attacker->GetPosition().x, attacker->GetPosition().y);
+
+	angleToFace = CGeneral::LimitRadianAngle(angleToFace);
+	attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
+
+	angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
+
+	if (angleDiff > PI)
+		angleDiff = 2 * PI - angleDiff;
+}
+
+static bool
+LiesInReach(float angleDiff, float distance)
+{
+	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
 	PedOnGroundState stateToReturn;
-	float angleToFace;
 	CPed *currentPed = nil;
 	PedState currentPedState;
 	CPed *pedOnTheFloor = nil;
@@ -48,48 +80,36 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		CVector posDifference = currentPed->GetPosition() - attacker->GetPosition();
 		distance = posDifference.Magnitude();
 
-		if (distance < 2.0f) {
-			angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-				currentPed->GetPosition().x, currentPed->GetPosition().y,
-				attacker->GetPosition().x, attacker->GetPosition().y);
+		if (!(distance < 2.0f))
+			continue;
 
-			angleToFace = CGeneral::LimitRadianAngle(angleToFace);
-			attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
+		GetAngleFromAttackerTo(attacker, currentPed, angleDiff);
 
-			angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
+		currentPedState = currentPed->m_nPedState;
 
-			if (angleDiff > PI)
-				angleDiff = 2 * PI - angleDiff;
-
-			currentPedState = currentPed->m_nPedState;
-
-			if (currentPed->OnGroundOrGettingUp()) {
-				if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
-					if (currentPedState == PED_DEAD) {
-						foundDead = 1;
-						if (!deadPed)
-							deadPed = currentPed;
-					} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-						foundOnTheFloor = 1;
-						if (!pedOnTheFloor)
-							pedOnTheFloor = currentPed;
-					}
+		if (currentPed->OnGroundOrGettingUp()) {
+			if (LiesInReach(angleDiff, distance)) {
+				if (currentPedState == PED_DEAD) {
+					foundDead = 1;
+					if (!deadPed)
+						deadPed = currentPed;
+				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
+					foundOnTheFloor = 1;
+					if (!pedOnTheFloor)
+						pedOnTheFloor = currentPed;
 				}
-			} else if ((distance < 0.8f && angleDiff < DEGTORAD(75.0f))
-						|| (distance < 1.3f && angleDiff < DEGTORAD(55.0f))
-						|| (distance < 1.7f && angleDiff < DEGTORAD(35.0f))
-						|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f))) {
+			}
+		} else if (IsInReachOfKick(angleDiff, distance)) {
 
-				// Either this condition or below one was probably returning 4 early in development. See Fight().
+			// Either this condition or below one was probably returning 4 early in development. See Fight().
+			foundBelow = 1;
+			pedBelow = currentPed;
+			break;
+		} else {
+			if (angleDiff < DEGTORAD(75.0f)) {
 				foundBelow = 1;
-				pedBelow = currentPed;
-				break;
-			} else {
-				if (angleDiff < DEGTORAD(75.0f)) {
-					foundBelow = 1;
-					if (!pedBelow)
-						pedBelow = currentPed;
-				}
+				if (!pedBelow)
+					pedBelow = currentPed;
 			}
 		}
 	}
@@ -164,6 +184,12 @@ HitWithMeleeWeapon(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
 	}
 }
 
+static bool
+IsMomentOfPumping(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime)
+{
+	return weaponAnimTime > 1.0f && weaponAnimTime - weaponAnimAssoc->timeStep <= 1.0f && weaponAnimAssoc->IsRunning();
+}
+
 static void
 EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc)
 {
@@ -173,7 +199,7 @@ EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weap
 	weaponAnimTime = weaponAnimAssoc->currentTime;
 	firePos = ourWeapon->m_vecFireOffset;
 
-	if (weaponAnimTime > 1.0f && weaponAnimTime - weaponAnimAssoc->timeStep <= 1.0f && weaponAnimAssoc->IsRunning()) {
+	if (IsMomentOfPumping(weaponAnimAssoc, weaponAnimTime)) {
 		ped->TransformToNode(firePos, PED_HANDR);
 
 		CVector gunshellPos(
@@ -192,12 +218,113 @@ EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weap
 	}
 }
 
+static void
+ChooseReloadAnim(int32 weaponAnim, AnimationId &reloadAnim)
+{
+	if (weaponAnim == ANIM_STD_WEAPON_HGUN_BODY)
+		reloadAnim = ANIM_STD_HGUN_RELOAD;
+	else if (weaponAnim == ANIM_STD_WEAPON_AK_BODY)
+		reloadAnim = ANIM_STD_AK_RELOAD;
+}
+
+static bool
+CanStartAttackAnim(CPed *ped, CWeaponInfo *ourWeapon)
+{
+	return ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE || !ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected;
+}
+
+static bool
+CanAttackStandingPed(CPed *ped, CWeaponInfo *ourWeapon)
+{
+	return !CGame::nastyGame || ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(ped, nil) < PED_ON_THE_FLOOR;
+}
+
+static void
+StartAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
+{
+	weaponAnimAssoc->SetFinishCallback(CPed::FinishedAttackCB, ped);
+	weaponAnimAssoc->SetRun();
+
+	if (weaponAnimAssoc->currentTime == weaponAnimAssoc->hierarchy->totalLength)
+		weaponAnimAssoc->SetCurrentTime(0.0f);
+
+	if (ped->IsPlayer()) {
+		((CPlayerPed*)ped)->m_fAttackButtonCounter = 0.0f;
+		((CPlayerPed*)ped)->m_bHaveTargetSelected = false;
+	}
+}
+
+static void
+RaiseArmWhenAiming(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, float &weaponAnimTime, CWeaponInfo *ourWeapon)
+{
+	float animStart;
+
+	animStart = ourWeapon->m_fAnimLoopStart;
+	weaponAnimTime = weaponAnimAssoc->currentTime;
+	if (weaponAnimTime > animStart && weaponAnimTime - weaponAnimAssoc->timeStep <= animStart) {
+		if (ourWeapon->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
+			ped->m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
+		else
+			ped->m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
+	}
+}
+
+static bool
+IsNotMomentOfFiring(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime, float delayBetweenAnimAndFire)
+{
+	return weaponAnimTime <= delayBetweenAnimAndFire || weaponAnimTime - weaponAnimAssoc->timeStep > delayBetweenAnimAndFire || !weaponAnimAssoc->IsRunning();
+}
+
+static void
+FireAndDropEmptyWeapon(CPed *ped, CWeaponInfo *ourWeapon, CVector &firePos)
+{
+	ped->GetWeapon()->Fire(ped, &firePos);
+
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_MOLOTOV || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_GRENADE) {
+		ped->RemoveWeaponModel(ourWeapon->m_nModelId);
+	}
+	if (!ped->GetWeapon()->m_nAmmoTotal && ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE && FindPlayerPed() != ped) {
+		ped->SelectGunIfArmed();
+	}
+}
+
+static bool
+IsAtEndOfAttackAnim(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime, float animLoopEnd, CWeaponInfo *ourWeapon)
+{
+	return weaponAnimTime > animLoopEnd || !weaponAnimAssoc->IsRunning() && ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE;
+}
+
+static bool
+KeepsAttacking(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime, float animLoopEnd)
+{
+	return weaponAnimTime - 2.0f * weaponAnimAssoc->timeStep <= animLoopEnd
+		&& (ped->bIsAttacking || CTimer::GetTimeInMilliseconds() < ped->m_shootTimer)
+		&& ped->GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING;
+}
+
+static void
+FinishShooting(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
+{
+	ped->ClearAimFlag();
+
+	// Echoes of bullets, at the end of the attack. (Bug: doesn't play while reloading)
+	if (weaponAnimAssoc->currentTime - weaponAnimAssoc->timeStep <= ourWeapon->m_fAnimLoopEnd) {
+		PlayEcho(ped);
+	}
+
+	// Fun fact: removing this part leds to reloading flamethrower
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && weaponAnimAssoc->IsRunning()) {
+		weaponAnimAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
+		weaponAnimAssoc->blendDelta = -4.0f;
+	}
+}
+
 void
 CPed::Attack(void)
 {
 	CAnimBlendAssociation *weaponAnimAssoc;
 	int32 weaponAnim;
-	float animStart;
 	float weaponAnimTime;
 	float animLoopEnd;
 	CWeaponInfo *ourWeapon;
@@ -215,10 +342,7 @@ CPed::Attack(void)
 	delayBetweenAnimAndFire = ourWeapon->m_fAnimFrameFire;
 	weaponAnim = ourWeapon->m_AnimToPlay;
 
-	if (weaponAnim == ANIM_STD_WEAPON_HGUN_BODY)
-		reloadAnim = ANIM_STD_HGUN_RELOAD;
-	else if (weaponAnim == ANIM_STD_WEAPON_AK_BODY)
-		reloadAnim = ANIM_STD_AK_RELOAD;
+	ChooseReloadAnim(weaponAnim, reloadAnim);
 
 	if (reloadAnim != ANIM_STD_NUM)
 		reloadAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), reloadAnim);
@@ -248,24 +372,15 @@ CPed::Attack(void)
 
 		if (!weaponAnimAssoc) {
 			if (attackShouldContinue) {
-				if (ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE || !IsPlayer() || ((CPlayerPed*)this)->m_bHaveTargetSelected) {
-					if (!CGame::nastyGame || ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(this, nil) < PED_ON_THE_FLOOR) {
+				if (CanStartAttackAnim(this, ourWeapon)) {
+					if (CanAttackStandingPed(this, ourWeapon)) {
 						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
 					}
 					else {
 						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
 					}
 
-					weaponAnimAssoc->SetFinishCallback(FinishedAttackCB, this);
-					weaponAnimAssoc->SetRun();
-
-					if (weaponAnimAssoc->currentTime == weaponAnimAssoc->hierarchy->totalLength)
-						weaponAnimAssoc->SetCurrentTime(0.0f);
-
-					if (IsPlayer()) {
-						((CPlayerPed*)this)->m_fAttackButtonCounter = 0.0f;
-						((CPlayerPed*)this)->m_bHaveTargetSelected = false;
-					}
+					StartAttackAnim(this, weaponAnimAssoc);
 				}
 			} else
 				FinishedAttackCB(nil, this);
@@ -274,30 +389,16 @@ CPed::Attack(void)
 		}
 	}
 
-	animStart = ourWeapon->m_fAnimLoopStart;
-	weaponAnimTime = weaponAnimAssoc->currentTime;
-	if (weaponAnimTime > animStart && weaponAnimTime - weaponAnimAssoc->timeStep <= animStart) {
-		if (ourWeapon->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
-			m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
-		else
-			m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
-	}
+	RaiseArmWhenAiming(this, weaponAnimAssoc, weaponAnimTime, ourWeapon);
 
-	if (weaponAnimTime <= delayBetweenAnimAndFire || weaponAnimTime - weaponAnimAssoc->timeStep > delayBetweenAnimAndFire || !weaponAnimAssoc->IsRunning()) {
+	if (IsNotMomentOfFiring(weaponAnimAssoc, weaponAnimTime, delayBetweenAnimAndFire)) {
 		if (weaponAnimAssoc->speed < 1.0f)
 			weaponAnimAssoc->speed = 1.0f;
 
 	} else {
 		GetFirePos(this, ourWeapon, weaponAnimAssoc, firePos);
 			
-		GetWeapon()->Fire(this, &firePos);
-
-		if (GetWeapon()->m_eWeaponType == WEAPONTYPE_MOLOTOV || GetWeapon()->m_eWeaponType == WEAPONTYPE_GRENADE) {
-			RemoveWeaponModel(ourWeapon->m_nModelId);
-		}
-		if (!GetWeapon()->m_nAmmoTotal && ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE && FindPlayerPed() != this) {
-			SelectGunIfArmed();
-		}
+		FireAndDropEmptyWeapon(this, ourWeapon, firePos);
 
 		if (GetWeapon()->m_eWeaponState != WEAPONSTATE_MELEE_MADECONTACT) {
 			// If reloading just began, start the animation
@@ -341,11 +442,9 @@ CPed::Attack(void)
 	weaponAnimTime = weaponAnimAssoc->currentTime;
 
 	// Anim loop end, either start the loop again or finish the attack
-	if (weaponAnimTime > animLoopEnd || !weaponAnimAssoc->IsRunning() && ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE) {
+	if (IsAtEndOfAttackAnim(weaponAnimAssoc, weaponAnimTime, animLoopEnd, ourWeapon)) {
 
-		if (weaponAnimTime - 2.0f * weaponAnimAssoc->timeStep <= animLoopEnd
-			&& (bIsAttacking || CTimer::GetTimeInMilliseconds() < m_shootTimer)
-			&& GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING) {
+		if (KeepsAttacking(this, weaponAnimAssoc, weaponAnimTime, animLoopEnd)) {
 
 			weaponAnim = weaponAnimAssoc->animId;
 			if (ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(this, nil) < PED_ON_THE_FLOOR) {
@@ -376,19 +475,7 @@ CPed::Attack(void)
 			((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
 #endif
 		} else {
-			ClearAimFlag();
-
-			// Echoes of bullets, at the end of the attack. (Bug: doesn't play while reloading)
-			if (weaponAnimAssoc->currentTime - weaponAnimAssoc->timeStep <= ourWeapon->m_fAnimLoopEnd) {
-				PlayEcho(this);
-			}
-
-			// Fun fact: removing this part leds to reloading flamethrower
-			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && weaponAnimAssoc->IsRunning()) {
-				weaponAnimAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
-				weaponAnimAssoc->blendDelta = -4.0f;
-			}
+			FinishShooting(this, weaponAnimAssoc, ourWeapon);
 		}
 	}
 	if (weaponAnimAssoc->currentTime > delayBetweenAnimAndFire)

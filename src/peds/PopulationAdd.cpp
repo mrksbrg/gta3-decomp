@@ -26,131 +26,6 @@
 #define MIN_CREATION_DIST		40.0f // not for start of the game (look at the GeneratePedsAtStartOfGame)
 #define CREATION_RANGE			10.0f // added over the MIN_CREATION_DIST.
 
-int32
-CPopulation::ChooseCivilianOccupation(int32 group)
-{
-	return ms_pPedGroups[group].models[CGeneral::GetRandomNumberInRange(0, NUMMODELSPERPEDGROUP)];
-}
-
-// returns eCopType
-int32
-CPopulation::ChoosePolicePedOccupation()
-{
-	CGeneral::GetRandomNumber();
-	return COP_STREET;
-}
-
-int
-CPopulation::ChooseGangOccupation(int gangId)
-{
-	int8 modelOverride = CGangs::GetGangPedModelOverride(gangId);
-
-	// All gangs have 2 models
-	int firstGangModel = 2 * gangId + MI_GANG01;
-
-	// GetRandomNumberInRange never returns max. value
-	if (modelOverride == -1)
-		return CGeneral::GetRandomNumberInRange(firstGangModel, firstGangModel + 2);
-
-	if (modelOverride != 0)
-		return firstGangModel + 1;
-	else
-		return firstGangModel;
-}
-
-// More speed = wider area to spawn peds
-float
-CPopulation::PedCreationDistMultiplier()
-{
-	CVehicle *veh = FindPlayerVehicle();
-	if (!veh)
-		return 1.0f;
-
-	float vehSpeed = veh->m_vecMoveSpeed.Magnitude2D();
-	return Clamp(vehSpeed - 0.1f + 1.0f, 1.0f, 1.5f);
-}
-
-CPed*
-CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
-{
-	switch (pedType) {
-		case PEDTYPE_CIVMALE:
-		case PEDTYPE_CIVFEMALE:
-		{
-			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
-			if (ms_bGivePedsWeapons) {
-				eWeaponType weapon = (eWeaponType)CGeneral::GetRandomNumberInRange(WEAPONTYPE_UNARMED, WEAPONTYPE_DETONATOR);
-				if (weapon != WEAPONTYPE_UNARMED) {
-					ped->SetCurrentWeapon(ped->GiveWeapon(weapon, 25001));
-				}
-			}
-			return ped;
-		}
-		case PEDTYPE_COP:
-		{
-			CCopPed *ped = new CCopPed((eCopType)miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
-			return ped;
-		}
-		case PEDTYPE_GANG1:
-		case PEDTYPE_GANG2:
-		case PEDTYPE_GANG3:
-		case PEDTYPE_GANG4:
-		case PEDTYPE_GANG5:
-		case PEDTYPE_GANG6:
-		case PEDTYPE_GANG7:
-		case PEDTYPE_GANG8:
-		case PEDTYPE_GANG9:
-		{
-			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
-
-			uint32 weapon;
-			if (CGeneral::GetRandomNumberInRange(0, 100) >= 50)
-				weapon = ped->GiveWeapon((eWeaponType)CGangs::GetGangInfo(pedType - PEDTYPE_GANG1)->m_Weapon2, 25001);
-			else
-				weapon = ped->GiveWeapon((eWeaponType)CGangs::GetGangInfo(pedType - PEDTYPE_GANG1)->m_Weapon1, 25001);
-			ped->SetCurrentWeapon(weapon);
-			return ped;
-		}
-		case PEDTYPE_EMERGENCY:
-		{
-			CEmergencyPed *ped = new CEmergencyPed(PEDTYPE_EMERGENCY);
-		    ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
-			return ped;
-		}
-		case PEDTYPE_FIREMAN:
-		{
-			CEmergencyPed *ped = new CEmergencyPed(PEDTYPE_FIREMAN);
-		    ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
-			return ped;
-		}
-		case PEDTYPE_CRIMINAL:
-		case PEDTYPE_PROSTITUTE:
-		{
-			CCivilianPed *ped = new CCivilianPed(pedType, miOrCopType);
-			ped->SetPosition(coors);
-			ped->SetOrientation(0.0f, 0.0f, 0.0f);
-			CWorld::Add(ped);
-			return ped;
-		}
-		default:
-			Error("Unknown ped type, AddPed, Population.cpp");
-			return nil;
-	}
-}
-
 static int
 GetGangSize(int randVal)
 {
@@ -236,124 +111,126 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 	float maxPossiblePedsForArea = (zoneInfo.pedDensity + zoneInfo.carDensity) * playerInfo->m_fRoadDensity * PedDensityMultiplier * CIniFile::PedNumberMultiplier;
 	maxPossiblePedsForArea = Min(maxPossiblePedsForArea, MaxNumberOfPedsInUse);
 
-	if (ms_nTotalPeds < maxPossiblePedsForArea || addCop) {
-		int decisionThreshold = CGeneral::GetRandomNumberInRange(0, 1000);
-		if (decisionThreshold < zoneInfo.copDensity || addCop) {
-			pedTypeToAdd = PEDTYPE_COP;
-			modelToAdd = ChoosePolicePedOccupation();
-		} else {
-			int16 density = zoneInfo.copDensity;
-			for (int i = 0; i < NUM_GANGS; i++) {
-				density += zoneInfo.gangDensity[i];
-				if (decisionThreshold < density) {
-					pedTypeToAdd = PEDTYPE_GANG1 + i;
-					break;
-				}
+	if (!(ms_nTotalPeds < maxPossiblePedsForArea || addCop))
+		return;
 
-				if (i == NUM_GANGS - 1) {
-					modelToAdd = ChooseCivilianOccupation(zoneInfo.pedGroup);
-					if (modelToAdd == -1)
-						return;
-					pedTypeToAdd = ((CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd))->m_pedType;
-				}
-
+	int decisionThreshold = CGeneral::GetRandomNumberInRange(0, 1000);
+	if (decisionThreshold < zoneInfo.copDensity || addCop) {
+		pedTypeToAdd = PEDTYPE_COP;
+		modelToAdd = ChoosePolicePedOccupation();
+	} else {
+		int16 density = zoneInfo.copDensity;
+		for (int i = 0; i < NUM_GANGS; i++) {
+			density += zoneInfo.gangDensity[i];
+			if (decisionThreshold < density) {
+				pedTypeToAdd = PEDTYPE_GANG1 + i;
+				break;
 			}
-		}
-		if (!addCop && m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
-			pedTypeToAdd = m_AllRandomPedsThisType;
 
-		if (IsGangPedType(pedTypeToAdd)) {
-			int randVal = CGeneral::GetRandomNumber() % 100;
-			if (randVal < 50)
+			if (i != NUM_GANGS - 1)
+				continue;
+
+			modelToAdd = ChooseCivilianOccupation(zoneInfo.pedGroup);
+			if (modelToAdd == -1)
 				return;
+			pedTypeToAdd = ((CPedModelInfo*)CModelInfo::GetModelInfo(modelToAdd))->m_pedType;
 
-			pedAmount = GetGangSize(randVal);
-		} else
-			pedAmount = 1;
+		}
+	}
+	if (!addCop && m_AllRandomPedsThisType > PEDTYPE_PLAYER1)
+		pedTypeToAdd = m_AllRandomPedsThisType;
 
-		CVector generatedCoors;
-		int node1, node2;
-		float randomPos;
-		bool foundCoors = !!ThePaths.GeneratePedCreationCoors(playerCentreOfWorld.x, playerCentreOfWorld.y, minDist, maxDist, minDistOffScreen, maxDistOffScreen,
-			&generatedCoors, &node1, &node2, &randomPos, nil);
-
-		if (!foundCoors)
+	if (IsGangPedType(pedTypeToAdd)) {
+		int randVal = CGeneral::GetRandomNumber() % 100;
+		if (randVal < 50)
 			return;
 
-		for (int i = 0; i < pedAmount; ++i) {
-			if (IsGangPedType(pedTypeToAdd))
-				modelToAdd = ChooseGangOccupation(pedTypeToAdd - PEDTYPE_GANG1);
+		pedAmount = GetGangSize(randVal);
+	} else
+		pedAmount = 1;
 
-			if (pedTypeToAdd == PEDTYPE_COP) {
-				// Unused code, ChoosePolicePedOccupation returns COP_STREET. Spawning FBI/SWAT/Army done in somewhere else.
-				if (modelToAdd == COP_STREET) {
-					if (!CModelInfo::GetModelInfo(MI_COP)->GetRwObject())
-						return;
+	CVector generatedCoors;
+	int node1, node2;
+	float randomPos;
+	bool foundCoors = !!ThePaths.GeneratePedCreationCoors(playerCentreOfWorld.x, playerCentreOfWorld.y, minDist, maxDist, minDistOffScreen, maxDistOffScreen,
+		&generatedCoors, &node1, &node2, &randomPos, nil);
 
-				} else if (modelToAdd == COP_FBI) {
-					if (!CModelInfo::GetModelInfo(MI_FBI)->GetRwObject())
-						return;
+	if (!foundCoors)
+		return;
 
-				} else if (modelToAdd == COP_SWAT) {
-					if (!CModelInfo::GetModelInfo(MI_SWAT)->GetRwObject())
-						return;
+	for (int i = 0; i < pedAmount; ++i) {
+		if (IsGangPedType(pedTypeToAdd))
+			modelToAdd = ChooseGangOccupation(pedTypeToAdd - PEDTYPE_GANG1);
 
-				} else if (modelToAdd == COP_ARMY && !CModelInfo::GetModelInfo(MI_ARMY)->GetRwObject()) {
+		if (pedTypeToAdd == PEDTYPE_COP) {
+			// Unused code, ChoosePolicePedOccupation returns COP_STREET. Spawning FBI/SWAT/Army done in somewhere else.
+			if (modelToAdd == COP_STREET) {
+				if (!CModelInfo::GetModelInfo(MI_COP)->GetRwObject())
 					return;
-				}
-			} else if (!CModelInfo::GetModelInfo(modelToAdd)->GetRwObject()) {
+
+			} else if (modelToAdd == COP_FBI) {
+				if (!CModelInfo::GetModelInfo(MI_FBI)->GetRwObject())
+					return;
+
+			} else if (modelToAdd == COP_SWAT) {
+				if (!CModelInfo::GetModelInfo(MI_SWAT)->GetRwObject())
+					return;
+
+			} else if (modelToAdd == COP_ARMY && !CModelInfo::GetModelInfo(MI_ARMY)->GetRwObject()) {
 				return;
 			}
-			generatedCoors.z += 0.7f;
-
-			// What? How can this not be met?
-			if (i < pedAmount) {
-				//rand()
-				if (gangLeader) {
-					PlaceNearGangLeader(gangLeader, i, generatedCoors);
-				}
-			}
-			if (!CPedPlacement::IsPositionClearForPed(&generatedCoors))
-				break;
-
-			// Why no love for last gang member?!
-			if (i + 1 < pedAmount) {
-				bool foundGround;
-				float groundZ = CWorld::FindGroundZFor3DCoord(generatedCoors.x, generatedCoors.y, 2.0f + generatedCoors.z, &foundGround) + 0.7f;
-				if (!foundGround)
-					return;
-
-				generatedCoors.z = Max(generatedCoors.z, groundZ);
-			}
-			bool farEnoughToAdd = true;
-			CheckDistanceWhenVisible(farEnoughToAdd, generatedCoors, playerCentreOfWorld);
-			if (!farEnoughToAdd)
-				break;
-			CPed *newPed = AddPed((ePedType)pedTypeToAdd, modelToAdd, generatedCoors);
-			newPed->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
-
-			if (i != 0) {
-				// Gang member
-				newPed->SetLeader(gangLeader);
-#if !defined(FIX_BUGS) && GTA_VERSION >= GTA3_PC_10
-				// seems to be a miami leftover (this code is not on PS2) but gang peds end up just being frozen
-				newPed->SetPedState(PED_UNKNOWN);
-				gangLeader->SetPedState(PED_UNKNOWN);
-				newPed->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(
-					gangLeader->GetPosition().x, gangLeader->GetPosition().y,
-					newPed->GetPosition().x, newPed->GetPosition().y);
-				newPed->m_fRotationDest = newPed->m_fRotationCur;
-#endif
-			} else {
-				gangLeader = newPed;
-			}
-			CVisibilityPlugins::SetClumpAlpha(newPed->GetClump(), 0);
-			/*
-			// Pointless, this is already a for loop
-			if (i + 1 > pedAmount)
-				break;
-			if (pedAmount <= 1)
-				break; */
+		} else if (!CModelInfo::GetModelInfo(modelToAdd)->GetRwObject()) {
+			return;
 		}
+		generatedCoors.z += 0.7f;
+
+		// What? How can this not be met?
+		if (i < pedAmount) {
+			//rand()
+			if (gangLeader) {
+				PlaceNearGangLeader(gangLeader, i, generatedCoors);
+			}
+		}
+		if (!CPedPlacement::IsPositionClearForPed(&generatedCoors))
+			break;
+
+		// Why no love for last gang member?!
+		if (i + 1 < pedAmount) {
+			bool foundGround;
+			float groundZ = CWorld::FindGroundZFor3DCoord(generatedCoors.x, generatedCoors.y, 2.0f + generatedCoors.z, &foundGround) + 0.7f;
+			if (!foundGround)
+				return;
+
+			generatedCoors.z = Max(generatedCoors.z, groundZ);
+		}
+		bool farEnoughToAdd = true;
+		CheckDistanceWhenVisible(farEnoughToAdd, generatedCoors, playerCentreOfWorld);
+		if (!farEnoughToAdd)
+			break;
+		CPed *newPed = AddPed((ePedType)pedTypeToAdd, modelToAdd, generatedCoors);
+		newPed->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
+
+		if (i != 0) {
+			// Gang member
+			newPed->SetLeader(gangLeader);
+#if !defined(FIX_BUGS) && GTA_VERSION >= GTA3_PC_10
+			// seems to be a miami leftover (this code is not on PS2) but gang peds end up just being frozen
+			newPed->SetPedState(PED_UNKNOWN);
+			gangLeader->SetPedState(PED_UNKNOWN);
+			newPed->m_fRotationCur = CGeneral::GetRadianAngleBetweenPoints(
+				gangLeader->GetPosition().x, gangLeader->GetPosition().y,
+				newPed->GetPosition().x, newPed->GetPosition().y);
+			newPed->m_fRotationDest = newPed->m_fRotationCur;
+#endif
+		} else {
+			gangLeader = newPed;
+		}
+		CVisibilityPlugins::SetClumpAlpha(newPed->GetClump(), 0);
+		/*
+		// Pointless, this is already a for loop
+		if (i + 1 > pedAmount)
+			break;
+		if (pedAmount <= 1)
+			break; */
 	}
 }

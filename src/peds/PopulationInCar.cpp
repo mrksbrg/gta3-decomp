@@ -46,6 +46,23 @@ IsModelMissing(bool imSureThatModelIsLoaded, int model)
 	return !imSureThatModelIsLoaded && !((CPedModelInfo*)CModelInfo::GetModelInfo(model))->GetRwObject();
 }
 
+static void
+ArmUnlessCop(CPed *newPed, int pedType)
+{
+	// what??
+	if (pedType != PEDTYPE_COP) {
+		newPed->SetCurrentWeapon(WEAPONTYPE_COLT45);
+		newPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(newPed->GetWeapon()->m_eWeaponType)->m_nModelId);
+	}
+}
+
+static void
+FindGangOfCar(CVehicle *car, int &gangOfPed)
+{
+	while (gangOfPed < NUM_GANGS && CGangs::GetGangInfo(gangOfPed)->m_nVehicleMI != car->GetModelIndex())
+		gangOfPed++;
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -100,8 +117,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 			int gangOfPed = 0;
 			imSureThatModelIsLoaded = false;
 
-			while (gangOfPed < NUM_GANGS && CGangs::GetGangInfo(gangOfPed)->m_nVehicleMI != car->GetModelIndex())
-				gangOfPed++;
+			FindGangOfCar(car, gangOfPed);
 
 			if (gangOfPed < NUM_GANGS) {
 				pedType = gangOfPed + PEDTYPE_GANG1;
@@ -122,11 +138,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 	CPed *newPed = CPopulation::AddPed((ePedType)pedType, preferredModel, car->GetPosition());
 	newPed->bUsesCollision = false;
 
-	// what??
-	if (pedType != PEDTYPE_COP) {
-		newPed->SetCurrentWeapon(WEAPONTYPE_COLT45);
-		newPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(newPed->GetWeapon()->m_eWeaponType)->m_nModelId);
-	}
+	ArmUnlessCop(newPed, pedType);
 	
 	// Miami leftover
 	if (car->m_vehType == VEHICLE_TYPE_BIKE) {

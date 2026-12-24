@@ -168,23 +168,24 @@ CEntity::DeleteRwObject(void)
 	RwFrame *f;
 
 	GetMatrix().Detach();
-	if(m_rwObject){
-		if(RwObjectGetType(m_rwObject) == rpATOMIC){
-			f = RpAtomicGetFrame((RpAtomic*)m_rwObject);
-			RpAtomicDestroy((RpAtomic*)m_rwObject);
-			RwFrameDestroy(f);
-		}else if(RwObjectGetType(m_rwObject) == rpCLUMP){
+	if(!m_rwObject)
+		return;
+
+	if(RwObjectGetType(m_rwObject) == rpATOMIC){
+		f = RpAtomicGetFrame((RpAtomic*)m_rwObject);
+		RpAtomicDestroy((RpAtomic*)m_rwObject);
+		RwFrameDestroy(f);
+	}else if(RwObjectGetType(m_rwObject) == rpCLUMP){
 #ifdef PED_SKIN
-			if(IsClumpSkinned((RpClump*)m_rwObject))
-				RpClumpForAllAtomics((RpClump*)m_rwObject, AtomicRemoveAnimFromSkinCB, nil);
+		if(IsClumpSkinned((RpClump*)m_rwObject))
+			RpClumpForAllAtomics((RpClump*)m_rwObject, AtomicRemoveAnimFromSkinCB, nil);
 #endif
-			RpClumpDestroy((RpClump*)m_rwObject);
-		}
-		m_rwObject = nil;
-		CModelInfo::GetModelInfo(m_modelIndex)->RemoveRef();
-		if(IsBuilding())
-			gBuildings--;
+		RpClumpDestroy((RpClump*)m_rwObject);
 	}
+	m_rwObject = nil;
+	CModelInfo::GetModelInfo(m_modelIndex)->RemoveRef();
+	if(IsBuilding())
+		gBuildings--;
 }
 
 CRect

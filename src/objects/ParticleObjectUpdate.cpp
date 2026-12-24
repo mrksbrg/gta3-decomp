@@ -135,7 +135,7 @@ EmitSplashesAround(CParticleObject *pobj)
 }
 
 static bool
-IsParticleCreated(int8 creationChance, int32 randVal)
+IsParticleCreated(int8 creationChance, const int32 &randVal)
 {
 	return creationChance == 0
 		|| randVal == 0 && creationChance < 0
@@ -687,22 +687,20 @@ void CParticleObject::UpdateClose(void)
 				
 				default:
 				{
-					if ( this->m_fRandVal != 0.0f )
-					{
-						for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
-						{
-							CVector vel = this->m_vecTarget;
-							
-							AddParticleWithRandomVelocity(this, vel);
-						}
-					}
-					else
-					{
+					if (this->m_fRandVal == 0.0f) {
 						for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
 						{
 							CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), this->m_vecTarget, NULL,
 								this->m_fSize, this->m_Color);
 						}
+						break;
+					}
+
+					for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
+					{
+						CVector vel = this->m_vecTarget;
+						
+						AddParticleWithRandomVelocity(this, vel);
 					}
 					
 					break;

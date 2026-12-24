@@ -52,6 +52,14 @@ IsInRange(float x, float min, float max)
 	return min <= x && x <= max;
 }
 
+static bool
+IsInArea(const CVector &pos, float x1, float x2, float y1, float y2, float z1, float z2)
+{
+	return IsInRange(pos.x, x1, x2) &&
+		   IsInRange(pos.y, y1, y2) &&
+		   IsInRange(pos.z, z1, z2);
+}
+
 void
 CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
 {
@@ -59,9 +67,7 @@ CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1
 
 	for(i = 0; i < m_numCarPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsInRange(pos.x, x1, x2) &&
-		   IsInRange(pos.y, y1, y2) &&
-		   IsInRange(pos.z, z1, z2) &&
+		if(IsInArea(pos, x1, x2, y1, y2, z1, z2) &&
 			disable != m_pathNodes[i].bDisabled)
 			SwitchOffNodeAndNeighbours(i, disable);
 	}
@@ -74,12 +80,33 @@ CPathFind::SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsInRange(pos.x, x1, x2) &&
-		   IsInRange(pos.y, y1, y2) &&
-		   IsInRange(pos.z, z1, z2) &&
+		if(IsInArea(pos, x1, x2, y1, y2, z1, z2) &&
 			disable != m_pathNodes[i].bDisabled)
 			SwitchOffNodeAndNeighbours(i, disable);
 	}
+}
+
+static bool
+IsOutside(float x, float length)
+{
+	return x < 0.0f || x > length;
+}
+
+static void
+SortHeights(float &z1, float &z2)
+{
+	if(z1 > z2){
+		float tmp = z2;
+		z2 = z1;
+		z1 = tmp;
+	}
+}
+
+static void
+LimitAngleToFullTurn(float &angle)
+{
+	while(angle < 0.0f) angle += TWOPI;
+	while(angle > TWOPI) angle -= TWOPI;
 }
 
 void
@@ -97,16 +124,11 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 		lastNode = m_numPathNodes;
 	}
 
-	if(z1 > z2){
-		float tmp = z2;
-		z2 = z1;
-		z1 = tmp;
-	}
+	SortHeights(z1, z2);
 
 	// angle of vector from p2 to p1
 	float angle = CGeneral::GetRadianAngleBetweenPoints(x1, y1, x2, y2) + HALFPI;
-	while(angle < 0.0f) angle += TWOPI;
-	while(angle > TWOPI) angle -= TWOPI;
+	LimitAngleToFullTurn(angle);
 	// vector from p1 to p2
 	CVector2D v12(x2 - x1, y2 - y1);
 	float len12 = v12.Magnitude();
@@ -123,10 +145,10 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 			continue;
 		CVector2D d(pos.x - x1, pos.y - y1);
 		float dot = DotProduct2D(d, v12);
-		if(dot < 0.0f || dot > len12)
+		if(IsOutside(dot, len12))
 			continue;
 		dot = DotProduct2D(d, v23);
-		if(dot < 0.0f || dot > length)
+		if(IsOutside(dot, length))
 			continue;
 		if(m_pathNodes[i].bDisabled != disable)
 			SwitchOffNodeAndNeighbours(i, disable);
@@ -148,6 +170,14 @@ CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId)
 		}
 }
 
+static bool
+IsStrictlyInsideArea(const CVector &pos, float x1, float x2, float y1, float y2, float z1, float z2)
+{
+	return IsBetween(pos.x, x1, x2) &&
+		   IsBetween(pos.y, y1, y2) &&
+		   IsBetween(pos.z, z1, z2);
+}
+
 void
 CPathFind::MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2)
 {
@@ -155,9 +185,7 @@ CPathFind::MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, 
 
 	for(i = 0; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsBetween(pos.x, x1, x2) &&
-		   IsBetween(pos.y, y1, y2) &&
-		   IsBetween(pos.z, z1, z2))
+		if(IsStrictlyInsideArea(pos, x1, x2, y1, y2, z1, z2))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }
@@ -169,9 +197,7 @@ CPathFind::PedMarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y
 
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(IsBetween(pos.x, x1, x2) &&
-		   IsBetween(pos.y, y1, y2) &&
-		   IsBetween(pos.z, z1, z2))
+		if(IsStrictlyInsideArea(pos, x1, x2, y1, y2, z1, z2))
 			MarkRoadsBetweenLevelsNodeAndNeighbours(i);
 	}
 }

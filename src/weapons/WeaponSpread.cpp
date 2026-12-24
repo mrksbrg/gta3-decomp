@@ -194,158 +194,156 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 			ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		}
 
-		if ( victim )
+		if (!victim) {
+			CVector traceTarget = *fireSource;
+			traceTarget += (target - (*fireSource)) * Min(info->m_fRange, 30.0f) / info->m_fRange;
+			CBulletTraces::AddTrace(fireSource, &traceTarget);
+			continue;
+		}
+
+		CGlass::WasGlassHitByBullet(victim, point.point);
+
+		CBulletTraces::AddTrace(fireSource, &point.point);
+
+		if ( victim->IsPed() )
 		{
-			CGlass::WasGlassHitByBullet(victim, point.point);
-
-			CBulletTraces::AddTrace(fireSource, &point.point);
-
-			if ( victim->IsPed() )
+			CPed *victimPed = (CPed *)victim;
+			if ( IsHitByShotgun(shooter, victimPed, point, victim) )
 			{
-				CPed *victimPed = (CPed *)victim;
-				if ( IsHitByShotgun(shooter, victimPed, point, victim) )
+				bool cantStandup = true;
+
+				CVector pos = victimPed->GetPosition();
+
+				CVector2D posOffset((*fireSource).x-pos.x, (*fireSource).y-pos.y);
+				int32 localDir = victimPed->GetLocalDirection(posOffset);
+
+				victimPed->ReactToAttack(FindPlayerPed());
+
+				posOffset.Normalise();
+
+				if ( victimPed->m_getUpTimer > (CTimer::GetTimeInMilliseconds() - 3000) )
+					cantStandup = false;
+
+				if ( victimPed->bIsStanding && cantStandup )
 				{
-					bool cantStandup = true;
+					victimPed->bIsStanding = false;
 
-					CVector pos = victimPed->GetPosition();
+					victimPed->ApplyMoveForce(posOffset.x*-6.0f, posOffset.y*-6.0f, 5.0f);
+				}
+				else
+					victimPed->ApplyMoveForce(posOffset.x*-2.0f, posOffset.y*-2.0f, 0.0f);
 
-					CVector2D posOffset((*fireSource).x-pos.x, (*fireSource).y-pos.y);
-					int32 localDir = victimPed->GetLocalDirection(posOffset);
+				if ( cantStandup )
+					victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
 
-					victimPed->ReactToAttack(FindPlayerPed());
+				victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
 
-					posOffset.Normalise();
+				if ( victimPed->m_nPedType == PEDTYPE_COP )
+					CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+				else
+					CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
 
-					if ( victimPed->m_getUpTimer > (CTimer::GetTimeInMilliseconds() - 3000) )
-						cantStandup = false;
+				if ( CGame::nastyGame )
+				{
+					uint8 bloodAmount = 8;
+					if ( m_eWeaponType == WEAPONTYPE_SHOTGUN )
+						bloodAmount = 32;
 
-					if ( victimPed->bIsStanding && cantStandup )
+					CVector dir = (point.point - victim->GetPosition()) * 0.01f;
+					dir.z = 0.01f;
+
+					if ( victimPed->GetIsOnScreen() )
 					{
-						victimPed->bIsStanding = false;
-
-						victimPed->ApplyMoveForce(posOffset.x*-6.0f, posOffset.y*-6.0f, 5.0f);
-					}
-					else
-						victimPed->ApplyMoveForce(posOffset.x*-2.0f, posOffset.y*-2.0f, 0.0f);
-
-					if ( cantStandup )
-						victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
-
-					victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
-
-					if ( victimPed->m_nPedType == PEDTYPE_COP )
-						CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
-					else
-						CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
-
-					if ( CGame::nastyGame )
-					{
-						uint8 bloodAmount = 8;
-						if ( m_eWeaponType == WEAPONTYPE_SHOTGUN )
-							bloodAmount = 32;
-
-						CVector dir = (point.point - victim->GetPosition()) * 0.01f;
-						dir.z = 0.01f;
-
-						if ( victimPed->GetIsOnScreen() )
-						{
-							for ( uint8 i = 0; i < bloodAmount; i++ )
-								CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point, dir);
-						}
+						for ( uint8 i = 0; i < bloodAmount; i++ )
+							CParticle::AddParticle(PARTICLE_BLOOD_SMALL, point.point, dir);
 					}
 				}
 			}
-			else
-			{
-				switch ( victim->GetType() )
-				{
-					case ENTITY_TYPE_VEHICLE:
-					{
-						((CVehicle *)victim)->InflictDamage(shooter, m_eWeaponType, info->m_nDamage);
-
-						for ( int32 i = 0; i < 16; i++ )
-							CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal*0.05f);
-
-#ifndef FIX_BUGS
-						CVector dist = point.point - (*fireSource);
-						CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
-						CVector smokePos = *fireSource + offset;
-#else
-					    CVector smokePos = point.point;
-#endif
-
-						CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
-
-						break;
-					}
-
-					case ENTITY_TYPE_BUILDING:
-					case ENTITY_TYPE_OBJECT:
-					{
-						for ( int32 i = 0; i < 16; i++ )
-							CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal*0.05f);
-
-#ifndef FIX_BUGS
-						CVector dist = point.point - (*fireSource);
-						CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
-					    CVector smokePos = *fireSource + offset;
-#else
-					    CVector smokePos = point.point;
-#endif
-
-						smokePos.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-						smokePos.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-						smokePos.z += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-
-						CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
-
-						if ( victim->IsObject() )
-						{
-							PushObjectWithShot(victim, point);
-						}
-
-						break;
-					}
-					default: break;
-				}
-			}
-
+		}
+		else
+		{
 			switch ( victim->GetType() )
 			{
-				case ENTITY_TYPE_BUILDING:
-				{
-					PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
-					break;
-				}
 				case ENTITY_TYPE_VEHICLE:
 				{
-					DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+					((CVehicle *)victim)->InflictDamage(shooter, m_eWeaponType, info->m_nDamage);
+
+					for ( int32 i = 0; i < 16; i++ )
+						CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal*0.05f);
+
+#ifndef FIX_BUGS
+					CVector dist = point.point - (*fireSource);
+					CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
+					CVector smokePos = *fireSource + offset;
+#else
+				    CVector smokePos = point.point;
+#endif
+
+					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+
 					break;
 				}
-				case ENTITY_TYPE_PED:
-				{
-					DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-					((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
-					break;
-				}
+
+				case ENTITY_TYPE_BUILDING:
 				case ENTITY_TYPE_OBJECT:
 				{
-					PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
-					break;
-				}
-				case ENTITY_TYPE_DUMMY:
-				{
-					PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
+					for ( int32 i = 0; i < 16; i++ )
+						CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal*0.05f);
+
+#ifndef FIX_BUGS
+					CVector dist = point.point - (*fireSource);
+					CVector offset = dist - Max(0.2f*dist.Magnitude(), 2.0f) * CVector(shootRot.x, shootRot.y, 0.0f);
+				    CVector smokePos = *fireSource + offset;
+#else
+				    CVector smokePos = point.point;
+#endif
+
+					smokePos.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+					smokePos.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+					smokePos.z += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+
+					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+
+					if ( victim->IsObject() )
+					{
+						PushObjectWithShot(victim, point);
+					}
+
 					break;
 				}
 				default: break;
 			}
 		}
-		else
+
+		switch ( victim->GetType() )
 		{
-			CVector traceTarget = *fireSource;
-			traceTarget += (target - (*fireSource)) * Min(info->m_fRange, 30.0f) / info->m_fRange;
-			CBulletTraces::AddTrace(fireSource, &traceTarget);
+			case ENTITY_TYPE_BUILDING:
+			{
+				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
+				break;
+			}
+			case ENTITY_TYPE_VEHICLE:
+			{
+				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+				break;
+			}
+			case ENTITY_TYPE_PED:
+			{
+				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
+				((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
+				break;
+			}
+			case ENTITY_TYPE_OBJECT:
+			{
+				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
+				break;
+			}
+			case ENTITY_TYPE_DUMMY:
+			{
+				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
+				break;
+			}
+			default: break;
 		}
 	}
 

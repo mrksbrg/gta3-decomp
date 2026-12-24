@@ -25,13 +25,13 @@ ShouldFallToGround(CVehicle *veh, bool vehIsUpsideDown)
 }
 
 static bool
-ShouldSnapToGround(CPed *ped, int vehAnim)
+ShouldSnapToGround(CPed *ped, const int &vehAnim)
 {
 	return ped->m_pVehicleAnim && vehAnim != ANIM_STD_VAN_GET_IN_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS && vehAnim != ANIM_STD_VAN_GET_IN_REAR_RHS;
 }
 
 static bool
-IsPlayingGetInAnim(CPed *ped, int vehAnim)
+IsPlayingGetInAnim(CPed *ped, const int &vehAnim)
 {
 	return ped->m_pVehicleAnim &&
 	       (vehAnim == ANIM_STD_CAR_GET_IN_RHS || vehAnim == ANIM_STD_CAR_GET_IN_LO_RHS || vehAnim == ANIM_STD_CAR_GET_IN_LHS || vehAnim == ANIM_STD_CAR_GET_IN_LO_LHS
@@ -95,7 +95,7 @@ FindGroundOrWaterZ(CVehicle *veh, CVector &autoZPos)
 }
 
 static bool
-ShouldSinkSmoothly(CPed *ped, CVector &neededPos, float currentZ, int vehAnim)
+ShouldSinkSmoothly(CPed *ped, CVector &neededPos, float currentZ, const int &vehAnim)
 {
 	return neededPos.z < currentZ && ped->m_pVehicleAnim && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS;
 }
@@ -127,15 +127,21 @@ SetRotationAtRightDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 }
 
 static void
-SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+TurnLikeCar(CPed *ped, CVehicle *veh, bool vehIsUpsideDown, float turnInBus)
 {
 	if (vehIsUpsideDown) {
 		ped->m_fRotationDest = veh->GetForward().Heading();
 	} else if (veh->bIsBus) {
-		ped->m_fRotationDest = -0.5f * PI + veh->GetForward().Heading();
+		ped->m_fRotationDest = turnInBus + veh->GetForward().Heading();
 	} else {
 		ped->m_fRotationDest = veh->GetForward().Heading();
 	}
+}
+
+static void
+SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	TurnLikeCar(ped, veh, vehIsUpsideDown, -0.5f * PI);
 }
 
 static bool
@@ -147,13 +153,7 @@ IsAtRightDoor(CPed *ped)
 static void
 SetRotationWithoutDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 {
-	if (vehIsUpsideDown) {
-		ped->m_fRotationDest = veh->GetForward().Heading();
-	} else if (veh->bIsBus) {
-		ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
-	} else {
-		ped->m_fRotationDest = veh->GetForward().Heading();
-	}
+	TurnLikeCar(ped, veh, vehIsUpsideDown, 0.5f * PI);
 }
 
 static void

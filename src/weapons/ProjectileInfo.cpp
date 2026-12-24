@@ -119,6 +119,37 @@ AddRocketSmoke(int i)
 	}
 }
 
+static void
+FlyRocket(int i)
+{
+	CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+	CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
+	if (HasProjectileHit(pos, i)) {
+		CProjectileInfo::RemoveProjectile(&gaProjectileInfo[i], CProjectileInfo::ms_apProjectile[i]);
+	}
+	CWorld::pIgnoreEntity = nil;
+}
+
+static void
+FlyUntilHit(int i)
+{
+	if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
+		FlyRocket(i);
+	} else if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV) {
+		CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+		CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
+
+		if (gaProjectileInfo[i].m_pSource == nil 
+			|| ((gaProjectileInfo[i].m_vecPos - gaProjectileInfo[i].m_pSource->GetPosition()).MagnitudeSqr() >= 2.0f))
+		{
+			if (HasProjectileHit(pos, i)) {
+				CProjectileInfo::RemoveProjectile(&gaProjectileInfo[i], CProjectileInfo::ms_apProjectile[i]);
+			}
+		}
+		CWorld::pIgnoreEntity = nil;
+	}
+}
+
 void
 CProjectileInfo::Update()
 {
@@ -145,26 +176,7 @@ CProjectileInfo::Update()
 		AddRocketSmoke(i);
 
 		if (CTimer::GetTimeInMilliseconds() <= gaProjectileInfo[i].m_nExplosionTime) {
-			if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
-				CVector pos = ms_apProjectile[i]->GetPosition();
-				CWorld::pIgnoreEntity = ms_apProjectile[i];
-				if (HasProjectileHit(pos, i)) {
-					RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
-				}
-				CWorld::pIgnoreEntity = nil;
-			} else if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV) {
-				CVector pos = ms_apProjectile[i]->GetPosition();
-				CWorld::pIgnoreEntity = ms_apProjectile[i];
-
-				if (gaProjectileInfo[i].m_pSource == nil 
-					|| ((gaProjectileInfo[i].m_vecPos - gaProjectileInfo[i].m_pSource->GetPosition()).MagnitudeSqr() >= 2.0f))
-				{
-					if (HasProjectileHit(pos, i)) {
-						RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
-					}
-				}
-				CWorld::pIgnoreEntity = nil;
-			}
+			FlyUntilHit(i);
 		} else {
 			RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
 		}
@@ -194,20 +206,23 @@ CProjectileInfo::IsProjectileInRange(float x1, float x2, float y1, float y2, flo
 {
 	bool result = false;
 	for (int i = 0; i < ARRAY_SIZE(ms_apProjectile); i++) {
-		if (gaProjectileInfo[i].m_bInUse) {
-			if (IsOfExplosiveKind(i)) {
-				const CVector &pos = ms_apProjectile[i]->GetPosition();
-				if (pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2) {
-					result = true;
-					if (remove) {
+		if (!gaProjectileInfo[i].m_bInUse)
+			continue;
+
+		if (!IsOfExplosiveKind(i))
+			continue;
+
+		const CVector &pos = ms_apProjectile[i]->GetPosition();
+		if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))
+			continue;
+
+		result = true;
+		if (remove) {
 #ifdef SQUEEZE_PERFORMANCE
-						projectileInUse--;
+			projectileInUse--;
 #endif
 
-						DeleteProjectile(i);
-					}
-				}
-			}
+			DeleteProjectile(i);
 		}
 	}
 	return result;

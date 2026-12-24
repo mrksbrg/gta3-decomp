@@ -20,6 +20,13 @@ CannotReportCollisions(cAudioManager *manager)
 	return !manager->m_bIsInitialised || manager->m_nCollisionEntity < 0 || manager->m_bIsPaused;
 }
 
+static bool
+IsNotWorthReporting(cAudioManager *manager, float collisionPower, float velocity)
+{
+	return CannotReportCollisions(manager) ||
+		IsTooWeakToHear(collisionPower, velocity);
+}
+
 void
 cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower,
                                float velocity)
@@ -28,8 +35,7 @@ cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface
 	CVector v1;
 	CVector v2;
 
-	if(CannotReportCollisions(this) ||
-	   IsTooWeakToHear(collisionPower, velocity))
+	if(IsNotWorthReporting(this, collisionPower, velocity))
 		return;
 
 	if(entity1->IsBuilding()) {
@@ -99,6 +105,34 @@ AddToNewCollisions(cAudioManager *manager, int index, int &j, bool8 *abRepeatedC
 	}
 }
 
+static bool
+IsSameCollision(cAudioManager *manager, int index, int j)
+{
+	return (manager->m_sCollisionManager.m_asCollisions1[index].m_pEntity1 == manager->m_sCollisionManager.m_asCollisions2[j].m_pEntity1)
+		&& (manager->m_sCollisionManager.m_asCollisions1[index].m_pEntity2 == manager->m_sCollisionManager.m_asCollisions2[j].m_pEntity2)
+		&& (manager->m_sCollisionManager.m_asCollisions1[index].m_bSurface1 == manager->m_sCollisionManager.m_asCollisions2[j].m_bSurface1)
+		&& (manager->m_sCollisionManager.m_asCollisions1[index].m_bSurface2 == manager->m_sCollisionManager.m_asCollisions2[j].m_bSurface2);
+}
+
+static void
+ForgetEndedCollisions(cAudioManager *manager, bool8 *abRepeatedCollision2)
+{
+	int i;
+
+	for (i = 0; i < NUMAUDIOCOLLISIONS; i++) {
+		if (!abRepeatedCollision2[i]) {
+			manager->m_sCollisionManager.m_asCollisions2[i].m_pEntity1 = nil;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_pEntity2 = nil;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_bSurface1 = SURFACE_DEFAULT;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_bSurface2 = SURFACE_DEFAULT;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_fIntensity2 = 0.0f;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_fIntensity1 = 0.0f;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
+			manager->m_sCollisionManager.m_asCollisions2[i].m_fDistance = 0.0f;
+		}
+	}
+}
+
 void
 cAudioManager::ServiceCollisions()
 {
@@ -114,10 +148,7 @@ cAudioManager::ServiceCollisions()
 	for (i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++) {
 		for (j = 0; j < NUMAUDIOCOLLISIONS; j++) {
 			int index = m_sCollisionManager.m_bIndicesTable[i];
-			if ((m_sCollisionManager.m_asCollisions1[index].m_pEntity1 == m_sCollisionManager.m_asCollisions2[j].m_pEntity1)
-				&& (m_sCollisionManager.m_asCollisions1[index].m_pEntity2 == m_sCollisionManager.m_asCollisions2[j].m_pEntity2)
-				&& (m_sCollisionManager.m_asCollisions1[index].m_bSurface1 == m_sCollisionManager.m_asCollisions2[j].m_bSurface1)
-				&& (m_sCollisionManager.m_asCollisions1[index].m_bSurface2 == m_sCollisionManager.m_asCollisions2[j].m_bSurface2)
+			if (IsSameCollision(this, index, j)
 				) {
 				abRepeatedCollision1[index] = TRUE;
 				abRepeatedCollision2[j] = TRUE;
@@ -128,18 +159,7 @@ cAudioManager::ServiceCollisions()
 		}
 	}
 
-	for (i = 0; i < NUMAUDIOCOLLISIONS; i++) {
-		if (!abRepeatedCollision2[i]) {
-			m_sCollisionManager.m_asCollisions2[i].m_pEntity1 = nil;
-			m_sCollisionManager.m_asCollisions2[i].m_pEntity2 = nil;
-			m_sCollisionManager.m_asCollisions2[i].m_bSurface1 = SURFACE_DEFAULT;
-			m_sCollisionManager.m_asCollisions2[i].m_bSurface2 = SURFACE_DEFAULT;
-			m_sCollisionManager.m_asCollisions2[i].m_fIntensity2 = 0.0f;
-			m_sCollisionManager.m_asCollisions2[i].m_fIntensity1 = 0.0f;
-			m_sCollisionManager.m_asCollisions2[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
-			m_sCollisionManager.m_asCollisions2[i].m_fDistance = 0.0f;
-		}
-	}
+	ForgetEndedCollisions(this, abRepeatedCollision2);
 
 	for (i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++) {
 		int index = m_sCollisionManager.m_bIndicesTable[i];

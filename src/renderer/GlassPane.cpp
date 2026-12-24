@@ -59,21 +59,27 @@ const CVector2D CoorsWithTriangle[NUM_GLASSTRIANGLES][3] =
 	}
 };
 
+static void
+MoveAndTurn(CFallingGlassPane *pane)
+{
+	// Apply MoveSpeed
+	pane->GetPosition()    += pane->m_vecMoveSpeed * CTimer::GetTimeStep();
+
+	// Apply Gravity
+	pane->m_vecMoveSpeed.z -= 0.02f         *  CTimer::GetTimeStep();
+
+	// Apply TurnSpeed
+	pane->GetRight()   += CrossProduct(pane->m_vecTurn, pane->GetRight());
+	pane->GetForward() += CrossProduct(pane->m_vecTurn, pane->GetForward());
+	pane->GetUp()      += CrossProduct(pane->m_vecTurn, pane->GetUp());
+}
+
 void
 CFallingGlassPane::Update(void)
 {
 	if ( CTimer::GetTimeInMilliseconds() >= m_nTimer )
 	{
-		// Apply MoveSpeed
-		GetPosition()    += m_vecMoveSpeed * CTimer::GetTimeStep();
-
-		// Apply Gravity
-		m_vecMoveSpeed.z -= 0.02f         *  CTimer::GetTimeStep();
-
-		// Apply TurnSpeed
-		GetRight()   += CrossProduct(m_vecTurn, GetRight());
-		GetForward() += CrossProduct(m_vecTurn, GetForward());
-		GetUp()      += CrossProduct(m_vecTurn, GetUp());
+		MoveAndTurn(this);
 
 		if ( GetPosition().z < m_fGroundZ )
 		{
@@ -136,6 +142,28 @@ SetHiLightTexCoords(void)
 	RwIm3DVertexSetV    (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 2], 0.6f);
 }
 
+static void
+AddShatteredTriangle()
+{
+	TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 0] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 0;
+	TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 1] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 1;
+	TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 2] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 2;
+	TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 3] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 0;
+	TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 4] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 2;
+	TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 5] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 1;
+
+	TempBufferIndicesStoredShattered  += 6;
+	TempBufferVerticesStoredShattered += 3;
+}
+
+static void
+SetHiLightColour(uint8 color)
+{
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 0], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 1], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 2], color, color, color, color);
+}
+
 void
 CFallingGlassPane::Render(void)
 {
@@ -158,9 +186,7 @@ CFallingGlassPane::Render(void)
 
 	// HiLight Polys
 
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 0], color, color, color, color);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 1], color, color, color, color);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 2], color, color, color, color);
+	SetHiLightColour(color);
 
 	SetHiLightTexCoords();
 
@@ -203,15 +229,7 @@ CFallingGlassPane::Render(void)
 		RwIm3DVertexSetPos  (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 1], v1.x, v1.y, v1.z);
 		RwIm3DVertexSetPos  (&TempBufferRenderVertices[TempBufferVerticesStoredShattered + 2], v2.x, v2.y, v2.z);
 
-		TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 0] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 0;
-		TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 1] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 1;
-		TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 2] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 2;
-		TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 3] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 0;
-		TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 4] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 2;
-		TempBufferRenderIndexList[TempBufferIndicesStoredShattered + 5] = TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET + 1;
-
-		TempBufferIndicesStoredShattered  += 6;
-		TempBufferVerticesStoredShattered += 3;
+		AddShatteredTriangle();
 	}
 }
 

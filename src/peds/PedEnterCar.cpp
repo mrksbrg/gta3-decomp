@@ -38,7 +38,7 @@ IsCarJackedOrPedAnimated(CPed *ped, CVehicle *car)
 }
 
 static bool
-CannotEnterCar(CPed *ped, CVehicle *car, uint8 doorFlag, eDoors door)
+CannotEnterCar(CPed *ped, CVehicle *car, uint8 doorFlag, const eDoors &door)
 {
 	return IsUnableToEnterCar(ped)
 		|| IsDoorInUse(car, doorFlag)
@@ -265,14 +265,15 @@ CPed::QuitEnteringCar(void)
 
 	EndVehicleAnim(this);
 	
-	if (veh) {
+	if (!veh)
+		return;
+
 #ifdef VC_PED_PORTS
-		if (veh->AutoPilot.m_nCruiseSpeed == 0 && veh->VehicleCreatedBy == RANDOM_VEHICLE)
+	if (veh->AutoPilot.m_nCruiseSpeed == 0 && veh->VehicleCreatedBy == RANDOM_VEHICLE)
 #else
-		if (veh->AutoPilot.m_nCruiseSpeed == 0)
+	if (veh->AutoPilot.m_nCruiseSpeed == 0)
 #endif
-			veh->AutoPilot.m_nCruiseSpeed = 17;
-	}
+		veh->AutoPilot.m_nCruiseSpeed = 17;
 }
 
 static void

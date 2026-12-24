@@ -273,6 +273,21 @@ ReportCollisionSound(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impu
 	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 }
 
+static bool
+IsTouchingRcBandit(CPhysical *A, CPhysical *B)
+{
+	return A->GetModelIndex() == MI_RCBANDIT && (B->IsPed() || B->IsVehicle()) ||
+		B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle());
+}
+
+static bool
+IsPassingFallenStreetLight(CPhysical *A, CPhysical *B)
+{
+	return (A->IsVehicle() || A->IsPed()) &&
+		B->GetUp().z < 0.66f &&
+		IsStreetLight(B->GetModelIndex());
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -332,9 +347,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				skipCollision = true;
 				A->bSkipLineCol = true;
 				Aobj->m_pCollidingEntity = B;
-			}else if((A->IsVehicle() || A->IsPed()) &&
-			  B->GetUp().z < 0.66f &&
-			  IsStreetLight(B->GetModelIndex())){
+			}else if(IsPassingFallenStreetLight(A, B)){
 				skipCollision = true;
 				A->bSkipLineCol = true;
 				Bobj->m_pCollidingEntity = A;
@@ -354,8 +367,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(B->IsPed() && Bped->m_pCollidingEntity == A){
 				skipCollision = true;
 				A->bSkipLineCol = true;
-			}else if(A->GetModelIndex() == MI_RCBANDIT && (B->IsPed() || B->IsVehicle()) ||
-			         B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle())){
+			}else if(IsTouchingRcBandit(A, B)){
 				skipCollision = true;
 				A->bSkipLineCol = true;
 			}else if(IsPedAtUprootableObject(A, B, Bobj))

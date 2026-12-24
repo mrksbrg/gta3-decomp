@@ -479,6 +479,30 @@ ShowPedInBus(CPed *ped, CVehicle *veh)
 		ped->bRenderPedInCar = true;
 }
 
+static bool
+IsDriverSeatTaken(CVehicle *veh)
+{
+	return veh->pDriver || veh->m_nGettingInFlags & CAR_DOOR_FLAG_LF;
+}
+
+static bool
+IsRearLeftSeatTaken(CVehicle *veh)
+{
+	return veh->pPassengers[1] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_LR;
+}
+
+static bool
+IsFrontPassengerSeatTaken(CVehicle *veh)
+{
+	return veh->pPassengers[0] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF;
+}
+
+static bool
+IsRearRightSeatTaken(CVehicle *veh)
+{
+	return veh->pPassengers[2] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_RR;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -521,81 +545,82 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 		RestorePreviousObjective();
 		return;
 	}
-	if (CanUseExitDoor(this, veh, someoneExitsFromOurExitDoor)) {
-		// Again, unused...
-		// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
-		bool thereIsRoom = veh->IsRoomForPedToLeaveCar(optedDoorNode, nil);
-		if (veh->IsOnItsSide()) {
-			teleportNeeded = true;
-		} else if (!thereIsRoom) {
-			bool trySideSeat = false;
-			CPed *pedOnSideSeat = nil;
-			switch (optedDoorNode) {
-				case CAR_DOOR_RF:
-					if (veh->pDriver || veh->m_nGettingInFlags & CAR_DOOR_FLAG_LF) {
-						pedOnSideSeat = veh->pDriver;
-						trySideSeat = true;
-					} else
-						optedDoorNode = CAR_DOOR_LF;
+	if (!CanUseExitDoor(this, veh, someoneExitsFromOurExitDoor))
+		return;
 
-					break;
-				case CAR_DOOR_RR:
-					if (veh->pPassengers[1] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_LR) {
-						pedOnSideSeat = veh->pPassengers[1];
-						trySideSeat = true;
-					} else
-						optedDoorNode = CAR_DOOR_LR;
+	// Again, unused...
+	// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
+	bool thereIsRoom = veh->IsRoomForPedToLeaveCar(optedDoorNode, nil);
+	if (veh->IsOnItsSide()) {
+		teleportNeeded = true;
+	} else if (!thereIsRoom) {
+		bool trySideSeat = false;
+		CPed *pedOnSideSeat = nil;
+		switch (optedDoorNode) {
+			case CAR_DOOR_RF:
+				if (IsDriverSeatTaken(veh)) {
+					pedOnSideSeat = veh->pDriver;
+					trySideSeat = true;
+				} else
+					optedDoorNode = CAR_DOOR_LF;
 
-					break;
-				case CAR_DOOR_LF:
-					if (veh->pPassengers[0] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_RF) {
-						pedOnSideSeat = veh->pPassengers[0];
-						trySideSeat = true;
-					} else
-						optedDoorNode = CAR_DOOR_RF;
+				break;
+			case CAR_DOOR_RR:
+				if (IsRearLeftSeatTaken(veh)) {
+					pedOnSideSeat = veh->pPassengers[1];
+					trySideSeat = true;
+				} else
+					optedDoorNode = CAR_DOOR_LR;
 
-					break;
-				case CAR_DOOR_LR:
-					if (veh->pPassengers[2] || veh->m_nGettingInFlags & CAR_DOOR_FLAG_RR) {
-						pedOnSideSeat = (CPed*)veh->pPassengers[2];
-						trySideSeat = true;
-					} else
-						optedDoorNode = CAR_DOOR_RR;
+				break;
+			case CAR_DOOR_LF:
+				if (IsFrontPassengerSeatTaken(veh)) {
+					pedOnSideSeat = veh->pPassengers[0];
+					trySideSeat = true;
+				} else
+					optedDoorNode = CAR_DOOR_RF;
 
-					break;
-				default:
-					break;
-			}
-			if (trySideSeat) {
-				if (CannotUseSideSeat(this, pedOnSideSeat))
-					return;
+				break;
+			case CAR_DOOR_LR:
+				if (IsRearRightSeatTaken(veh)) {
+					pedOnSideSeat = (CPed*)veh->pPassengers[2];
+					trySideSeat = true;
+				} else
+					optedDoorNode = CAR_DOOR_RR;
 
-				optedDoorNode = GetDoorOnOtherSide(optedDoorNode);
-			}
-			// ...
-			// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
-			if (!veh->IsRoomForPedToLeaveCar(optedDoorNode, nil)) {
-				if (IsRandomPed(this))
-					return;
-
-				teleportNeeded = true;
-			}
+				break;
+			default:
+				break;
 		}
-		ChooseMovementAfterExit(this);
+		if (trySideSeat) {
+			if (CannotUseSideSeat(this, pedOnSideSeat))
+				return;
 
-		ReplaceWeaponWhenExitingVehicle();
-		bUsesCollision = false;
-		m_pSeekTarget = veh;
-		StartExitingCar(this, optedDoorNode);
-		SetMoveState(PEDMOVE_NONE);
-		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
-		RemoveInCarAnims();
-		veh->AutoPilot.m_nCruiseSpeed = 0;
-		LeaveCar(this, veh, teleportNeeded, isLow);
-		bChangedSeat = false;
-		ShowPedInBus(this, veh);
+			optedDoorNode = GetDoorOnOtherSide(optedDoorNode);
+		}
+		// ...
+		// CVector exitPos = GetPositionToOpenCarDoor(veh, optedDoorNode);
+		if (!veh->IsRoomForPedToLeaveCar(optedDoorNode, nil)) {
+			if (IsRandomPed(this))
+				return;
 
-		SetRadioStation();
-		AbandonCarAsDriver(this, veh);
+			teleportNeeded = true;
+		}
 	}
+	ChooseMovementAfterExit(this);
+
+	ReplaceWeaponWhenExitingVehicle();
+	bUsesCollision = false;
+	m_pSeekTarget = veh;
+	StartExitingCar(this, optedDoorNode);
+	SetMoveState(PEDMOVE_NONE);
+	CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
+	RemoveInCarAnims();
+	veh->AutoPilot.m_nCruiseSpeed = 0;
+	LeaveCar(this, veh, teleportNeeded, isLow);
+	bChangedSeat = false;
+	ShowPedInBus(this, veh);
+
+	SetRadioStation();
+	AbandonCarAsDriver(this, veh);
 }

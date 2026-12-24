@@ -24,6 +24,19 @@ IsBetween(float angle, float minAngle, float maxAngle)
 }
 
 static void
+TurnHeadAsFarAsPossible(CPlayerPed *player, float &camAngle)
+{
+	float rightTurnAngle = CGeneral::LimitRadianAngle(player->m_fRotationCur - DEGTORAD(150.0f));
+	float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + player->m_fRotationCur);
+	if (player->m_fLookDirection == 999999.0f)
+		camAngle = rightTurnAngle;
+	else if (Abs(rightTurnAngle - player->m_fLookDirection) < Abs(leftTurnAngle - player->m_fLookDirection))
+		camAngle = rightTurnAngle;
+	else
+		camAngle = leftTurnAngle;
+}
+
+static void
 LookWhereCameraLooks(CPlayerPed *player)
 {
 	player->m_lookTimer = 0;
@@ -32,14 +45,7 @@ LookWhereCameraLooks(CPlayerPed *player)
 	if (player->m_nPedState != PED_ATTACK && IsBetween(angleBetweenPlayerAndCam, DEGTORAD(30.0f), DEGTORAD(330.0f))) {
 
 		if (IsBetween(angleBetweenPlayerAndCam, DEGTORAD(150.0f), DEGTORAD(210.0f))) {
-			float rightTurnAngle = CGeneral::LimitRadianAngle(player->m_fRotationCur - DEGTORAD(150.0f));
-			float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + player->m_fRotationCur);
-			if (player->m_fLookDirection == 999999.0f)
-				camAngle = rightTurnAngle;
-			else if (Abs(rightTurnAngle - player->m_fLookDirection) < Abs(leftTurnAngle - player->m_fLookDirection))
-				camAngle = rightTurnAngle;
-			else
-				camAngle = leftTurnAngle;
+			TurnHeadAsFarAsPossible(player, camAngle);
 		}
 		player->SetLookFlag(camAngle, true);
 		player->SetLookTimer(CTimer::GetTimeStepInMilliseconds() * 5.0f);
@@ -80,33 +86,51 @@ IsBoat(CVehicle *veh)
 }
 
 static void
+SearchBoat(CPlayerPed *player)
+{
+	CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(player->GetPosition(), 7.0f, nil,
+							false, true, false, false, false, false);
+	if (IsBoat(nearVeh))
+		player->bTryingToReachDryLand = true;
+	else
+		player->bTryingToReachDryLand = false;
+}
+
+static void
 LookForBoatNearby(CPlayerPed *player)
 {
 	if (IsStandingOnBoat(player)) {
 		player->bTryingToReachDryLand = true;
 	} else if (!(((uint8)CTimer::GetFrameCounter() + player->m_randomSeed) & 0xF)) {
-		CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(player->GetPosition(), 7.0f, nil,
-								false, true, false, false, false, false);
-		if (IsBoat(nearVeh))
-			player->bTryingToReachDryLand = true;
-		else
-			player->bTryingToReachDryLand = false;
+		SearchBoat(player);
 	}
+}
+
+static void
+RunSpeedTimer(CPlayerPed *player)
+{
+	if (player->m_nSpeedTimer) {
+		if (CTimer::GetTimeInMilliseconds() > player->m_nSpeedTimer)
+			player->m_bSpeedTimerFlag = true;
+	} else {
+		player->m_nSpeedTimer = CTimer::GetTimeInMilliseconds() + 500;
+	}
+}
+
+static void
+StopSpeedTimer(CPlayerPed *player)
+{
+	player->m_nSpeedTimer = 0;
+	player->m_bSpeedTimerFlag = false;
 }
 
 static void
 CheckHowLongPlayerStandsStill(CPlayerPed *player)
 {
 	if (player->m_vecMoveSpeed.Magnitude2D() < 0.1f) {
-		if (player->m_nSpeedTimer) {
-			if (CTimer::GetTimeInMilliseconds() > player->m_nSpeedTimer)
-				player->m_bSpeedTimerFlag = true;
-		} else {
-			player->m_nSpeedTimer = CTimer::GetTimeInMilliseconds() + 500;
-		}
+		RunSpeedTimer(player);
 	} else {
-		player->m_nSpeedTimer = 0;
-		player->m_bSpeedTimerFlag = false;
+		StopSpeedTimer(player);
 	}
 }
 
@@ -331,6 +355,13 @@ IsDriverDoorOpen(CPlayerPed *player)
 }
 
 static void
+RunAroundIn1stPerson(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed)
+		player->PlayerControl1stPersonRunAround(padUsed);
+}
+
+static void
 MoveOnFoot(CPlayerPed *player, CPad *padUsed)
 {
 	if (TheCamera.Cams[0].Using3rdPersonMouseCam()
@@ -338,8 +369,7 @@ MoveOnFoot(CPlayerPed *player, CPad *padUsed)
 		&& !CCamera::bFreeCam
 #endif
 		) {
-		if (padUsed)
-			player->PlayerControl1stPersonRunAround(padUsed);
+		RunAroundIn1stPerson(player, padUsed);
 
 	} else if (player->m_nPedState == PED_FIGHT) {
 		if (padUsed)

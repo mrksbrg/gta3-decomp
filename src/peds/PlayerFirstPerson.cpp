@@ -26,42 +26,43 @@ CanJumpNow(CPlayerPed *player, CPad *padUsed)
 		&& padUsed->JumpJustDown() && player->m_nPedState != PED_JUMP;
 }
 
+static void
+UpdateScope(CPlayerPed *player, CPad *padUsed)
+{
+	player->ProcessWeaponSwitch(padUsed);
+	TheCamera.PlayerExhaustion = (1.0f - (player->m_fCurrentStamina - -150.0f) / 300.0f) * 0.9f + 0.1f;
+
+	if (!padUsed->GetTarget()) {
+		player->RestorePreviousState();
+		TheCamera.ClearPlayerWeaponMode();
+	}
+}
+
+static void
+UpdateScopedWeapon(CPlayerPed *player, bool fires)
+{
+	if (fires) {
+		CVector firePos(0.0f, 0.0f, 0.6f);
+		firePos = player->GetMatrix() * firePos;
+		player->GetWeapon()->Fire(player, &firePos);
+	}
+	player->GetWeapon()->Update(player->m_audioEntityId);
+}
+
 void
 CPlayerPed::PlayerControlSniper(CPad *padUsed)
 {
-	ProcessWeaponSwitch(padUsed);
-	TheCamera.PlayerExhaustion = (1.0f - (m_fCurrentStamina - -150.0f) / 300.0f) * 0.9f + 0.1f;
+	UpdateScope(this, padUsed);
 
-	if (!padUsed->GetTarget()) {
-		RestorePreviousState();
-		TheCamera.ClearPlayerWeaponMode();
-	}
-
-	if (padUsed->WeaponJustDown()) {
-		CVector firePos(0.0f, 0.0f, 0.6f);
-		firePos = GetMatrix() * firePos;
-		GetWeapon()->Fire(this, &firePos);
-	}
-	GetWeapon()->Update(m_audioEntityId);
+	UpdateScopedWeapon(this, padUsed->WeaponJustDown());
 }
 
 void
 CPlayerPed::PlayerControlM16(CPad *padUsed)
 {
-	ProcessWeaponSwitch(padUsed);
-	TheCamera.PlayerExhaustion = (1.0f - (m_fCurrentStamina - -150.0f) / 300.0f) * 0.9f + 0.1f;
+	UpdateScope(this, padUsed);
 
-	if (!padUsed->GetTarget()) {
-		RestorePreviousState();
-		TheCamera.ClearPlayerWeaponMode();
-	}
-
-	if (padUsed->GetWeapon()) {
-		CVector firePos(0.0f, 0.0f, 0.6f);
-		firePos = GetMatrix() * firePos;
-		GetWeapon()->Fire(this, &firePos);
-	}
-	GetWeapon()->Update(m_audioEntityId);
+	UpdateScopedWeapon(this, padUsed->GetWeapon());
 }
 
 static bool
@@ -82,6 +83,22 @@ MoveInTheAir(CPlayerPed *player)
 		}
 	} else if (player->bIsLanding) {
 		player->m_fMoveSpeed = 0.0f;
+	}
+}
+
+static void
+JumpOrDiveWhenAsked(CPlayerPed *player, CPad *padUsed)
+{
+	if (CanJumpNow(player, padUsed)) {
+		player->ClearAttack();
+		player->ClearWeaponTarget();
+		if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
+			player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
+			player->m_nEvadeAmount = 0;
+			player->m_pEvadingFrom = nil;
+		} else {
+			player->SetJump();
+		}
 	}
 }
 
@@ -108,15 +125,5 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 	if (m_nPedState != PED_FIGHT)
 		SetRealMoveAnim();
 
-	if (CanJumpNow(this, padUsed)) {
-		ClearAttack();
-		ClearWeaponTarget();
-		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
-			SetEvasiveDive((CPhysical*)m_pEvadingFrom, 1);
-			m_nEvadeAmount = 0;
-			m_pEvadingFrom = nil;
-		} else {
-			SetJump();
-		}
-	}
+	JumpOrDiveWhenAsked(this, padUsed);
 }

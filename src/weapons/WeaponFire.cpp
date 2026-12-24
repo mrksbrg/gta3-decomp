@@ -51,6 +51,24 @@ IsReadyFlamethrower(CWeapon *weapon)
 }
 
 static void
+MarkPedAsShooting(CPed *shooterPed, bool &isPlayer)
+{
+	shooterPed->bIsShooting = true;
+
+	if (shooterPed->IsPlayer())
+		isPlayer = true;
+
+	DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+}
+
+static void
+UseUpAmmo(CWeapon *weapon, bool isPlayer)
+{
+	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
+	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
+}
+
+static void
 RegisterShot(CWeapon *weapon, CEntity *shooter)
 {
 	bool isPlayer = false;
@@ -59,16 +77,10 @@ RegisterShot(CWeapon *weapon, CEntity *shooter)
 	{
 		CPed* shooterPed = (CPed*)shooter;
 
-		shooterPed->bIsShooting = true;
-
-		if (shooterPed->IsPlayer())
-			isPlayer = true;
-
-		DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+		MarkPedAsShooting(shooterPed, isPlayer);
 	}
 
-	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
-	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
+	UseUpAmmo(weapon, isPlayer);
 
 	if (IsReadyFlamethrower(weapon))
 		DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
@@ -99,6 +111,15 @@ FireAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired
 }
 
 static void
+ThrowAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+	float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
+
+	fired = weapon->FireProjectile(shooter, source, power);
+}
+
+static void
 ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 {
 	if ( shooter == FindPlayerPed() )
@@ -109,10 +130,7 @@ ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 	}
 	else if ( HasSeekTarget(shooter) )
 	{
-		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
-		float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
-
-		fired = weapon->FireProjectile(shooter, source, power);
+		ThrowAtSeekTarget(weapon, shooter, source, fired);
 	}
 	else
 		fired = weapon->FireProjectile(shooter, source, 0.3f);
@@ -190,6 +208,14 @@ StartReload(CWeapon *weapon, CEntity *shooter)
 		if (CWorld::Players[CWorld::PlayerInFocus].m_bFastReload)
 			weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + weapon->GetInfo()->m_nReload / 4;
 	}
+}
+
+static void
+SetOffDetonator(CWeapon *weapon, CEntity *shooter)
+{
+	CWorld::UseDetonator(shooter);
+	weapon->m_nAmmoTotal  = 1;
+	weapon->m_nAmmoInClip = weapon->m_nAmmoTotal;
 }
 
 bool
@@ -283,9 +309,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_DETONATOR:
 			{
-				CWorld::UseDetonator(shooter);
-				m_nAmmoTotal  = 1;
-				m_nAmmoInClip = m_nAmmoTotal;
+				SetOffDetonator(this, shooter);
 				fired = true;
 
 				break;

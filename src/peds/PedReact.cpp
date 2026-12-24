@@ -142,6 +142,27 @@ DropMoney(CPed *ped, float pickupX, float pickupY, int moneyPerPickup)
 	}
 }
 
+static void
+WarnGangOrColleagues(CPed *ped, CPed *pedWithGun)
+{
+	if (ped->IsGangMember() || IsMedicOrFireman(ped)) {
+		ped->RegisterThreatWithGangPeds(pedWithGun);
+	}
+}
+
+static void
+DropMoneyAround(CPed *ped, int money)
+{
+	int pickupCount = money / 40 + 1;
+	int moneyPerPickup = money / pickupCount;
+
+	for (int i = 0; i < pickupCount; i++) {
+		float pickupX = 1.5f * Sin((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + ped->GetPosition().x;
+		float pickupY = 1.5f * Cos((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + ped->GetPosition().y;
+		DropMoney(ped, pickupX, pickupY, moneyPerPickup);
+	}
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -171,9 +192,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		LookAtGunman(this, pedWithGun);
 
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
-		if (IsGangMember() || IsMedicOrFireman(this)) {
-			RegisterThreatWithGangPeds(pedWithGun);
-		}
+		WarnGangOrColleagues(this, pedWithGun);
 
 		if (m_nPedType == PEDTYPE_COP) {
 			if (pedWithGun->IsPlayer()) {
@@ -196,14 +215,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 
 			if (DropsMoneyFor(this, pedWithGun)) {
 				int money = CGeneral::GetRandomNumberInRange(100, 300);
-				int pickupCount = money / 40 + 1;
-				int moneyPerPickup = money / pickupCount;
-
-				for (int i = 0; i < pickupCount; i++) {
-					float pickupX = 1.5f * Sin((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().x;
-					float pickupY = 1.5f * Cos((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().y;
-					DropMoney(this, pickupX, pickupY, moneyPerPickup);
-				}
+				DropMoneyAround(this, money);
 				bRichFromMugging = false;
 			}
 		}

@@ -97,19 +97,26 @@ FreeSpheres(CColModel *model)
 }
 
 static void
-CopySpheres(CColModel *model, const CColModel &other)
+ResizeAndCopySpheres(CColModel *model, const CColModel &other)
 {
 	int i;
 
+	if(model->numSpheres != other.numSpheres){
+		model->numSpheres = other.numSpheres;
+		if(model->spheres)
+			RwFree(model->spheres);
+		model->spheres = (CColSphere*)RwMalloc(model->numSpheres*sizeof(CColSphere));
+	}
+	for(i = 0; i < model->numSpheres; i++)
+		model->spheres[i] = other.spheres[i];
+}
+
+static void
+CopySpheres(CColModel *model, const CColModel &other)
+{
+
 	if(other.numSpheres){
-		if(model->numSpheres != other.numSpheres){
-			model->numSpheres = other.numSpheres;
-			if(model->spheres)
-				RwFree(model->spheres);
-			model->spheres = (CColSphere*)RwMalloc(model->numSpheres*sizeof(CColSphere));
-		}
-		for(i = 0; i < model->numSpheres; i++)
-			model->spheres[i] = other.spheres[i];
+		ResizeAndCopySpheres(model, other);
 	}else{
 		FreeSpheres(model);
 	}
@@ -195,6 +202,23 @@ CopyBoxes(CColModel *model, const CColModel &other)
 	}
 }
 
+static void
+CopyLines(CColModel *model, const CColModel &other, int &i)
+{
+	if(other.numLines){
+		if(model->numLines != other.numLines){
+			model->numLines = other.numLines;
+			if(model->lines)
+				RwFree(model->lines);
+			model->lines = (CColLine*)RwMalloc(model->numLines*sizeof(CColLine));
+		}
+		for(i = 0; i < model->numLines; i++)
+			model->lines[i] = other.lines[i];
+	}else{
+		FreeLines(model);
+	}
+}
+
 CColModel&
 CColModel::operator=(const CColModel &other)
 {
@@ -208,18 +232,7 @@ CColModel::operator=(const CColModel &other)
 	CopySpheres(this, other);
 
 	// copy lines
-	if(other.numLines){
-		if(numLines != other.numLines){
-			numLines = other.numLines;
-			if(lines)
-				RwFree(lines);
-			lines = (CColLine*)RwMalloc(numLines*sizeof(CColLine));
-		}
-		for(i = 0; i < numLines; i++)
-			lines[i] = other.lines[i];
-	}else{
-		FreeLines(this);
-	}
+	CopyLines(this, other, i);
 
 	// copy boxes
 	CopyBoxes(this, other);

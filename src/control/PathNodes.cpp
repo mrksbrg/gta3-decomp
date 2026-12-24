@@ -36,13 +36,14 @@ CPathFind::FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, floa
 			dY = m_pathNodes[i].GetY() - coors.y;
 			dist = Abs(dX) + Abs(dY) +
 			       3.0f*Abs(m_pathNodes[i].GetZ() - coors.z);
+			if(!(dist < closestDist))
+				break;
+
+			NormalizeXY(dX, dY);
+			dist -= (dX*dirX + dY*dirY - 1.0f)*20.0f;
 			if(dist < closestDist){
-				NormalizeXY(dX, dY);
-				dist -= (dX*dirX + dY*dirY - 1.0f)*20.0f;
-				if(dist < closestDist){
-					closestDist = dist;
-					closestNode = i;
-				}
+				closestDist = dist;
+				closestNode = i;
 			}
 			break;
 		}
@@ -119,37 +120,38 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 		if(m_pathNodes[node1].bDisabled && !ignoreDisabled)
 			continue;
 		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), x, y);
-		if(dist1 < spawnDist + 60.0f){
-			d1 = dist1 - spawnDist;
-			for(j = 0; j < m_pathNodes[node1].numLinks; j++){
-				node2 = ConnectedNode(m_pathNodes[node1].firstLink + j);
-				if(m_pathNodes[node2].bDisabled && !ignoreDisabled)
-					continue;
-				dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
-				d2 = dist2 - spawnDist;
-				if(d1*d2 < 0.0f){
-					// nodes are on different sides of spawn distance
-					float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
-					float f1 = 1.0f - f2;
-					*pPositionBetweenNodes = f2;
-					CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
-					CVector2D dist2d(pos.x - x, pos.y - y);
-					dist2d.Normalise();	// done manually in the game
-					float dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
-					if(forward){
-						if(dot > angleLimit){
-							*pNode1 = node1;
-							*pNode2 = node2;
-							*pPosition = pos;
-							return true;
-						}
-					}else{
-						if(dot <= angleLimit){
-							*pNode1 = node1;
-							*pNode2 = node2;
-							*pPosition = pos;
-							return true;
-						}
+		if(!(dist1 < spawnDist + 60.0f))
+			continue;
+
+		d1 = dist1 - spawnDist;
+		for(j = 0; j < m_pathNodes[node1].numLinks; j++){
+			node2 = ConnectedNode(m_pathNodes[node1].firstLink + j);
+			if(m_pathNodes[node2].bDisabled && !ignoreDisabled)
+				continue;
+			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
+			d2 = dist2 - spawnDist;
+			if(d1*d2 < 0.0f){
+				// nodes are on different sides of spawn distance
+				float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
+				float f1 = 1.0f - f2;
+				*pPositionBetweenNodes = f2;
+				CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
+				CVector2D dist2d(pos.x - x, pos.y - y);
+				dist2d.Normalise();	// done manually in the game
+				float dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
+				if(forward){
+					if(dot > angleLimit){
+						*pNode1 = node1;
+						*pNode2 = node2;
+						*pPosition = pos;
+						return true;
+					}
+				}else{
+					if(dot <= angleLimit){
+						*pNode1 = node1;
+						*pNode2 = node2;
+						*pPosition = pos;
+						return true;
 					}
 				}
 			}
@@ -168,6 +170,15 @@ static bool
 IsBetween(float dist, float minDist, float maxDist)
 {
 	return minDist < dist && dist < maxDist;
+}
+
+static void
+SeesCreationCoors(const CVector &pos, CMatrix *camMatrix, bool &visible)
+{
+	if(camMatrix)
+		visible = TheCamera.IsSphereVisible(pos, 2.0f, camMatrix);
+	else
+		visible = TheCamera.IsSphereVisible(pos, 2.0f);
 }
 
 bool
@@ -201,10 +212,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 				float dist = Distance2D(pos, x, y);
 
 				bool visible;
-				if(camMatrix)
-					visible = TheCamera.IsSphereVisible(pos, 2.0f, camMatrix);
-				else
-					visible = TheCamera.IsSphereVisible(pos, 2.0f);
+				SeesCreationCoors(pos, camMatrix, visible);
 				if(!visible){
 					minDist = minDistOffScreen;
 					maxDist = maxDistOffScreen;

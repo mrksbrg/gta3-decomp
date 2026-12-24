@@ -123,7 +123,7 @@ PutCloserNodeInList(CPathFind *paths, int next, int dist, int &numNodesToBeClear
 }
 
 static void
-SetFirstNode(CPathNode *curNode, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes)
+SetFirstNode(CPathNode *const &curNode, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes)
 {
 	if(maxNumNodes == 0){
 		*pNumNodes = 0;
@@ -134,16 +134,22 @@ SetFirstNode(CPathNode *curNode, CPathNode **nodes, int16 *pNumNodes, int16 maxN
 }
 
 static void
+AddLinkedNodeToList(CPathFind *paths, CPathNode *node, int j, int &numNodesToBeCleared)
+{
+	int next = paths->ConnectedNode(node->firstLink + j);
+	int dist = node->distance + paths->m_distances[node->firstLink + j];
+	if(dist < paths->m_pathNodes[next].distance){
+		PutCloserNodeInList(paths, next, dist, numNodesToBeCleared);
+	}
+}
+
+static void
 AddLinkedNodesToList(CPathFind *paths, CPathNode *node, int &numNodesToBeCleared)
 {
 	int j;
 
 	for(j = 0; j < node->numLinks; j++){
-		int next = paths->ConnectedNode(node->firstLink + j);
-		int dist = node->distance + paths->m_distances[node->firstLink + j];
-		if(dist < paths->m_pathNodes[next].distance){
-			PutCloserNodeInList(paths, next, dist, numNodesToBeCleared);
-		}
+		AddLinkedNodeToList(paths, node, j, numNodesToBeCleared);
 	}
 }
 

@@ -142,6 +142,12 @@ AnnounceCrime(cAudioManager *manager, cAMCrime &crime)
 	manager->m_sPoliceRadioQueue.Add(SFX_IN);
 }
 
+static bool
+IsKnownAudioZone(int16 audioZoneId)
+{
+	return audioZoneId >= 0 && audioZoneId < NUMAUDIOZONES;
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -171,7 +177,7 @@ cAudioManager::SetupCrimeReport()
 
 	if (i == ARRAY_SIZE(m_aCrimes)) return FALSE;
 	audioZoneId = CTheZones::FindAudioZone(&m_aCrimes[i].position);
-	if (audioZoneId >= 0 && audioZoneId < NUMAUDIOZONES) {
+	if (IsKnownAudioZone(audioZoneId)) {
 		zone = CTheZones::GetAudioZone(audioZoneId);
 		for (int j = 0; j < NUMAUDIOZONES; j++) {
 			if (strcmp(zone->name, ZoneSfx[j].m_aName) == 0) {
@@ -281,51 +287,54 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 
 	if (!m_bIsInitialised) return;
 
-	if (MusicManager.m_nMusicMode != MUSICMODE_CUTSCENE && POLICE_RADIO_QUEUE_MAX_SAMPLES - m_sPoliceRadioQueue.m_nSamplesInQueue > 9) {
-		audioZone = CTheZones::FindAudioZone(&vec);
-		if (audioZone >= 0 && audioZone < NUMAUDIOZONES) {
-			zone = CTheZones::GetAudioZone(audioZone);
-			for (int i = 0; i < NUMAUDIOZONES; i++) {
-				if (strcmp(zone->name, ZoneSfx[i].m_aName) == 0) {
-					sample = ZoneSfx[i].m_nSampleIndex;
-					m_sPoliceRadioQueue.Add(m_anRandomTable[4] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
-					m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_SUSPECT);
-					m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_LAST_SEEN);
-					m_sPoliceRadioQueue.Add(SFX_IN);
-					if (IsNorthernShoresideVale(zone, sample)) {
-						m_sPoliceRadioQueue.Add(SFX_NORTH);
-						m_sPoliceRadioQueue.Add(SFX_EAST);
-					} else {
-						rangeX = zone->maxx - zone->minx;
-						rangeY = zone->maxy - zone->miny;
-						halfX = 0.5f * rangeX + zone->minx;
-						halfY = 0.5f * rangeY + zone->miny;
-						quarterX = 0.25f * rangeX;
-						quarterY = 0.25f * rangeY;
+	if (MusicManager.m_nMusicMode == MUSICMODE_CUTSCENE || POLICE_RADIO_QUEUE_MAX_SAMPLES - m_sPoliceRadioQueue.m_nSamplesInQueue <= 9)
+		return;
 
-						if (vec.y > halfY + quarterY) {
-							m_sPoliceRadioQueue.Add(SFX_NORTH);
-							processed = TRUE;
-						} else if (vec.y < halfY - quarterY) {
-							m_sPoliceRadioQueue.Add(SFX_SOUTH);
-							processed = TRUE;
-						}
+	audioZone = CTheZones::FindAudioZone(&vec);
+	if (audioZone < 0 || audioZone >= NUMAUDIOZONES)
+		return;
 
-						if (vec.x > halfX + quarterX)
-							m_sPoliceRadioQueue.Add(SFX_EAST);
-						else if (vec.x < halfX - quarterX)
-							m_sPoliceRadioQueue.Add(SFX_WEST);
-						else if (!processed)
-							m_sPoliceRadioQueue.Add(SFX_CENTRAL);
-					}
-					m_sPoliceRadioQueue.Add(sample);
-					m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
-					m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
-					gSpecialSuspectLastSeenReport = TRUE;
-					break;
-				}
+	zone = CTheZones::GetAudioZone(audioZone);
+	for (int i = 0; i < NUMAUDIOZONES; i++) {
+		if (strcmp(zone->name, ZoneSfx[i].m_aName) != 0)
+			continue;
+
+		sample = ZoneSfx[i].m_nSampleIndex;
+		m_sPoliceRadioQueue.Add(m_anRandomTable[4] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
+		m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_SUSPECT);
+		m_sPoliceRadioQueue.Add(SFX_POLICE_RADIO_LAST_SEEN);
+		m_sPoliceRadioQueue.Add(SFX_IN);
+		if (IsNorthernShoresideVale(zone, sample)) {
+			m_sPoliceRadioQueue.Add(SFX_NORTH);
+			m_sPoliceRadioQueue.Add(SFX_EAST);
+		} else {
+			rangeX = zone->maxx - zone->minx;
+			rangeY = zone->maxy - zone->miny;
+			halfX = 0.5f * rangeX + zone->minx;
+			halfY = 0.5f * rangeY + zone->miny;
+			quarterX = 0.25f * rangeX;
+			quarterY = 0.25f * rangeY;
+
+			if (vec.y > halfY + quarterY) {
+				m_sPoliceRadioQueue.Add(SFX_NORTH);
+				processed = TRUE;
+			} else if (vec.y < halfY - quarterY) {
+				m_sPoliceRadioQueue.Add(SFX_SOUTH);
+				processed = TRUE;
 			}
+
+			if (vec.x > halfX + quarterX)
+				m_sPoliceRadioQueue.Add(SFX_EAST);
+			else if (vec.x < halfX - quarterX)
+				m_sPoliceRadioQueue.Add(SFX_WEST);
+			else if (!processed)
+				m_sPoliceRadioQueue.Add(SFX_CENTRAL);
 		}
+		m_sPoliceRadioQueue.Add(sample);
+		m_sPoliceRadioQueue.Add(m_anRandomTable[2] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
+		m_sPoliceRadioQueue.Add(TOTAL_AUDIO_SAMPLES);
+		gSpecialSuspectLastSeenReport = TRUE;
+		break;
 	}
 }
 

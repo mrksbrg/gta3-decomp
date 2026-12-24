@@ -39,6 +39,44 @@ SetSlipState(tWheelState *wheelState, bool bDriving, float contactSpeedFwd)
 	}
 }
 
+static void
+HoldWithHandbrake(CVehicle *veh, float &brake)
+{
+	if(veh->GetModelIndex() == MI_RCBANDIT)
+		brake = 0.2f * mod_HandlingManager.fWheelFriction / veh->pHandling->fMass;
+	else
+		brake = mod_HandlingManager.fWheelFriction / veh->pHandling->fMass;
+}
+
+static void
+KeepWithinLimit(float limit, float &force)
+{
+	if(force > 0.0f){
+		if(force > limit)
+			force = limit;
+	}else{
+		if(force < -limit)
+			force = -limit;
+	}
+}
+
+static void
+PushCarAtWheel(CVehicle *veh, const CVector &direction, float speed, CVector &wheelContactPoint)
+{
+	float impulse = speed*veh->m_fMass;
+	float turnImpulse = speed*veh->GetMass(wheelContactPoint, direction);
+
+	veh->ApplyMoveForce(impulse * direction);
+	veh->ApplyTurnForce(turnImpulse * direction, wheelContactPoint);
+}
+
+static void
+BlockWheelWhenMoving(tWheelState *wheelState, float contactSpeedFwd)
+{
+	if(Abs(contactSpeedFwd) > 0.005f)
+		*wheelState = WHEEL_STATE_FIXED;
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -93,13 +131,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		fwd = thrust;
 
 		// limit sideways force (why?)
-		if(right > 0.0f){
-			if(right > adhesion)
-				right = adhesion;
-		}else{
-			if(right < -adhesion)
-				right = -adhesion;
-		}
+		KeepWithinLimit(adhesion, right);
 	}else if(contactSpeedFwd != 0.0f){
 		fwd = -contactSpeedFwd/wheelsOnGround;
 #ifdef FIX_BUGS
@@ -111,10 +143,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 
 		if(!bBraking){
 			if(m_fGasPedal < 0.01f){
-				if(GetModelIndex() == MI_RCBANDIT)
-					brake = 0.2f * mod_HandlingManager.fWheelFriction / pHandling->fMass;
-				else
-					brake = mod_HandlingManager.fWheelFriction / pHandling->fMass;
+				HoldWithHandbrake(this, brake);
 #ifdef FIX_BUGS
 				brake *= CTimer::GetTimeStepFix();
 #endif
@@ -122,16 +151,9 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		}
 
 		if(brake > adhesion){
-			if(Abs(contactSpeedFwd) > 0.005f)
-				*wheelState = WHEEL_STATE_FIXED;
+			BlockWheelWhenMoving(wheelState, contactSpeedFwd);
 		}else {
-			if(fwd > 0.0f){
-				if(fwd > brake)
-					fwd = brake;
-			}else{
-				if(fwd < -brake)
-					fwd = -brake;
-			}
+			KeepWithinLimit(brake, fwd);
 		}
 	}
 
@@ -150,11 +172,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		float speed = direction.Magnitude();
 		direction.Normalise();
 
-		float impulse = speed*m_fMass;
-		float turnImpulse = speed*GetMass(wheelContactPoint, direction);
-
-		ApplyMoveForce(impulse * direction);
-		ApplyTurnForce(turnImpulse * direction, wheelContactPoint);
+		PushCarAtWheel(this, direction, speed, wheelContactPoint);
 	}
 }
 

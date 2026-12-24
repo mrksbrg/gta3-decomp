@@ -374,7 +374,8 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				}
 				case ENTITY_TYPE_OBJECT:
 				{
-					AddSparks(point, 8);
+					for ( int32 i = 0; i < 8; i++ )
+						CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
 
 					CObject *victimObject = (CObject *)victim;
 

@@ -49,6 +49,12 @@ GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
 		angleDiff = 2 * PI - angleDiff;
 }
 
+static bool
+LiesInReach(float angleDiff, float distance)
+{
+	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -74,35 +80,36 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		CVector posDifference = currentPed->GetPosition() - attacker->GetPosition();
 		distance = posDifference.Magnitude();
 
-		if (distance < 2.0f) {
-			GetAngleFromAttackerTo(attacker, currentPed, angleDiff);
+		if (!(distance < 2.0f))
+			continue;
 
-			currentPedState = currentPed->m_nPedState;
+		GetAngleFromAttackerTo(attacker, currentPed, angleDiff);
 
-			if (currentPed->OnGroundOrGettingUp()) {
-				if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
-					if (currentPedState == PED_DEAD) {
-						foundDead = 1;
-						if (!deadPed)
-							deadPed = currentPed;
-					} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-						foundOnTheFloor = 1;
-						if (!pedOnTheFloor)
-							pedOnTheFloor = currentPed;
-					}
+		currentPedState = currentPed->m_nPedState;
+
+		if (currentPed->OnGroundOrGettingUp()) {
+			if (LiesInReach(angleDiff, distance)) {
+				if (currentPedState == PED_DEAD) {
+					foundDead = 1;
+					if (!deadPed)
+						deadPed = currentPed;
+				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
+					foundOnTheFloor = 1;
+					if (!pedOnTheFloor)
+						pedOnTheFloor = currentPed;
 				}
-			} else if (IsInFront(distance, angleDiff)) {
+			}
+		} else if (IsInFront(distance, angleDiff)) {
 
-				// Either this condition or below one was probably returning 4 early in development. See Fight().
+			// Either this condition or below one was probably returning 4 early in development. See Fight().
+			foundBelow = 1;
+			pedBelow = currentPed;
+			break;
+		} else {
+			if (angleDiff < DEGTORAD(75.0f)) {
 				foundBelow = 1;
-				pedBelow = currentPed;
-				break;
-			} else {
-				if (angleDiff < DEGTORAD(75.0f)) {
-					foundBelow = 1;
-					if (!pedBelow)
-						pedBelow = currentPed;
-				}
+				if (!pedBelow)
+					pedBelow = currentPed;
 			}
 		}
 	}
@@ -133,6 +140,108 @@ CanPunchWhileMoving(CPed *ped)
 	return ped->m_nPedState != PED_FIGHT && ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL && !(ped->m_pedStats->m_flags & STAT_SHOPPING_BAGS);
 }
 
+static void
+StartAttackState(CPed *ped, CWeaponInfo *curWeapon)
+{
+	if (!curWeapon->IsFlagSet(WEAPONFLAG_CANAIM))
+		ped->m_pSeekTarget = nil;
+
+	if (ped->m_nPedState != PED_AIM_GUN)
+		ped->SetStoredState();
+
+	ped->SetPedState(PED_ATTACK);
+}
+
+static bool
+IsAimedWithoutScope(CPed *ped, CWeaponInfo *curWeapon)
+{
+	return (curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
+		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT;
+}
+
+static void
+FadeOutAnim(CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc) {
+		animAssoc->blendDelta = -1000.0f;
+		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	}
+}
+
+static void
+SeekVictim(CPed *ped, CEntity *victim)
+{
+	ped->m_pSeekTarget = victim;
+	if (ped->m_pSeekTarget)
+		ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+}
+
+static void
+AttackAfterReload(CPed *ped)
+{
+	if (!ped->IsPlayer() || ped->m_nPedState != PED_ATTACK || ((CPlayerPed*)ped)->m_bHaveTargetSelected)
+		ped->bIsAttacking = false;
+	else
+		ped->bIsAttacking = true;
+}
+
+static void
+LookAtVictim(CPed *ped, CEntity *victim)
+{
+	ped->m_pLookTarget = victim;
+	if (victim) {
+		ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+		ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+	}
+}
+
+static bool
+CanAttackVictim(CPed *ped, CPed *victimPed)
+{
+	return ped->IsPlayer() || !victimPed || victimPed->IsPedInControl();
+}
+
+static void
+RunAttackAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->SetRun();
+	if (animAssoc->currentTime == animAssoc->hierarchy->totalLength)
+		animAssoc->SetCurrentTime(0.0f);
+
+	animAssoc->SetFinishCallback(CPed::FinishedAttackCB, ped);
+}
+
+static void
+WaitForVictimToGetUp(CPed *ped, CEntity *victim, CPed *victimPed)
+{
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT && victimPed->m_nPedState == PED_GETUP)
+		ped->SetWaitState(WAITSTATE_SURPRISE, nil);
+
+	ped->SetLookFlag(victim, false);
+	ped->SetLookTimer(100);
+}
+
+static bool
+HasToWaitWithAttack(CPed *ped)
+{
+	return ped->m_attackTimer > CTimer::GetTimeInMilliseconds() || ped->m_nWaitState == WAITSTATE_SURPRISE;
+}
+
+static bool
+IsPlayerAimingWithMouse(CPed *ped)
+{
+	return FindPlayerPed() == ped && TheCamera.Cams[0].Using3rdPersonMouseCam();
+}
+
+static bool
+IsNpcWithGun(CPed *ped, CWeaponInfo *curWeapon)
+{
+	return curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT && !ped->IsPlayer();
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -141,12 +250,9 @@ CPed::SetAttack(CEntity *victim)
 		victimPed = (CPed*)victim;
 
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_BIGGUN);
-	if (animAssoc) {
-		animAssoc->blendDelta = -1000.0f;
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-	}
+	FadeOutAnim(animAssoc);
 
-	if (m_attackTimer > CTimer::GetTimeInMilliseconds() || m_nWaitState == WAITSTATE_SURPRISE)
+	if (HasToWaitWithAttack(this))
 		return;
 
 	if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_HGUN_RELOAD)) {
@@ -155,16 +261,13 @@ CPed::SetAttack(CEntity *victim)
 	}
 
 	if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_AK_RELOAD)) {
-		if (!IsPlayer() || m_nPedState != PED_ATTACK || ((CPlayerPed*)this)->m_bHaveTargetSelected)
-			bIsAttacking = false;
-		else
-			bIsAttacking = true;
+		AttackAfterReload(this);
 
 		return;
 	}
 
 	CWeaponInfo *curWeapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-	if (curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT && !IsPlayer()) {
+	if (IsNpcWithGun(this, curWeapon)) {
 		if (GetWeapon()->HitsGround(this, nil, victim))
 			return;
 	}
@@ -189,9 +292,7 @@ CPed::SetAttack(CEntity *victim)
 		return;
 	}
 
-	m_pSeekTarget = victim;
-	if (m_pSeekTarget)
-		m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
+	SeekVictim(this, victim);
 
 	if (curWeapon->IsFlagSet(WEAPONFLAG_CANAIM)) {
 		CVector aimPos = GetRight() * 0.1f + GetForward() * 0.2f + GetPosition();
@@ -199,11 +300,7 @@ CPed::SetAttack(CEntity *victim)
 		if (obstacle)
 			return;
 
-		m_pLookTarget = victim;
-		if (victim) {
-			m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-			m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
-		}
+		LookAtVictim(this, victim);
 
 		if (m_pLookTarget) {
 			SetAimFlag(m_pLookTarget);
@@ -214,7 +311,7 @@ CPed::SetAttack(CEntity *victim)
 #endif
 			SetAimFlag(m_fRotationCur);
 
-			if (FindPlayerPed() == this && TheCamera.Cams[0].Using3rdPersonMouseCam())
+			if (IsPlayerAimingWithMouse(this))
 				((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
 		}
 	}
@@ -231,16 +328,12 @@ CPed::SetAttack(CEntity *victim)
 		return;
 	}
 
-	if (IsPlayer() || !victimPed || victimPed->IsPedInControl()) {
+	if (CanAttackVictim(this, victimPed)) {
 		if (IsPlayer())
 			CPad::GetPad(0)->ResetAverageWeapon();
 
 		uint8 pointBlankStatus;
-		if ((curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT || GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
-			&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT
+		if (IsAimedWithoutScope(this, curWeapon)
 			&& (pointBlankStatus = CheckForPointBlankPeds(victimPed)) != NO_POINT_BLANK_PED) {
 			ClearAimFlag();
 
@@ -248,13 +341,7 @@ CPed::SetAttack(CEntity *victim)
 			if (pointBlankStatus == POINT_BLANK_FOR_WANTED_PED || !victimPed)
 				StartFightAttack(200);
 		} else {
-			if (!curWeapon->IsFlagSet(WEAPONFLAG_CANAIM))
-				m_pSeekTarget = nil;
-
-			if (m_nPedState != PED_AIM_GUN)
-				SetStoredState();
-
-			SetPedState(PED_ATTACK);
+			StartAttackState(this, curWeapon);
 			SetMoveState(PEDMOVE_NONE);
 			if (bCrouchWhenShooting) {
 				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
@@ -271,18 +358,10 @@ CPed::SetAttack(CEntity *victim)
 				}
 			}
 
-			animAssoc->SetRun();
-			if (animAssoc->currentTime == animAssoc->hierarchy->totalLength)
-				animAssoc->SetCurrentTime(0.0f);
-
-			animAssoc->SetFinishCallback(FinishedAttackCB, this);
+			RunAttackAnim(this, animAssoc);
 		}
 		return;
 	}
 
-	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT && victimPed->m_nPedState == PED_GETUP)
-		SetWaitState(WAITSTATE_SURPRISE, nil);
-
-	SetLookFlag(victim, false);
-	SetLookTimer(100);
+	WaitForVictimToGetUp(this, victim, victimPed);
 }

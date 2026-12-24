@@ -55,11 +55,37 @@ FightMove tFightMoves[NUM_FIGHTMOVES] = {
 	{ANIM_STD_FIGHT_2IDLE, 0.0f, 0.0f, 0.0f, 0.0f, HITLEVEL_NULL, 0, 0},
 };
 
+static void
+GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
+{
+	float angleToFace;
+
+	angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+		currentPed->GetPosition().x, currentPed->GetPosition().y,
+		attacker->GetPosition().x, attacker->GetPosition().y);
+
+	angleToFace = CGeneral::LimitRadianAngle(angleToFace);
+	attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
+
+	angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
+
+	if (angleDiff > PI)
+		angleDiff = 2 * PI - angleDiff;
+}
+
+static bool
+IsInReachOfKick(float angleDiff, float distance)
+{
+	return (distance < 0.8f && angleDiff < DEGTORAD(75.0f))
+		|| (distance < 1.3f && angleDiff < DEGTORAD(55.0f))
+		|| (distance < 1.7f && angleDiff < DEGTORAD(35.0f))
+		|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
 	PedOnGroundState stateToReturn;
-	float angleToFace;
 	CPed *currentPed = nil;
 	PedState currentPedState;
 	CPed *pedOnTheFloor = nil;
@@ -81,48 +107,36 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		CVector posDifference = currentPed->GetPosition() - attacker->GetPosition();
 		distance = posDifference.Magnitude();
 
-		if (distance < 2.0f) {
-			angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-				currentPed->GetPosition().x, currentPed->GetPosition().y,
-				attacker->GetPosition().x, attacker->GetPosition().y);
+		if (!(distance < 2.0f))
+			continue;
 
-			angleToFace = CGeneral::LimitRadianAngle(angleToFace);
-			attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
+		GetAngleFromAttackerTo(attacker, currentPed, angleDiff);
 
-			angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
+		currentPedState = currentPed->m_nPedState;
 
-			if (angleDiff > PI)
-				angleDiff = 2 * PI - angleDiff;
-
-			currentPedState = currentPed->m_nPedState;
-
-			if (currentPed->OnGroundOrGettingUp()) {
-				if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
-					if (currentPedState == PED_DEAD) {
-						foundDead = 1;
-						if (!deadPed)
-							deadPed = currentPed;
-					} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-						foundOnTheFloor = 1;
-						if (!pedOnTheFloor)
-							pedOnTheFloor = currentPed;
-					}
+		if (currentPed->OnGroundOrGettingUp()) {
+			if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
+				if (currentPedState == PED_DEAD) {
+					foundDead = 1;
+					if (!deadPed)
+						deadPed = currentPed;
+				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
+					foundOnTheFloor = 1;
+					if (!pedOnTheFloor)
+						pedOnTheFloor = currentPed;
 				}
-			} else if ((distance < 0.8f && angleDiff < DEGTORAD(75.0f))
-						|| (distance < 1.3f && angleDiff < DEGTORAD(55.0f))
-						|| (distance < 1.7f && angleDiff < DEGTORAD(35.0f))
-						|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f))) {
+			}
+		} else if (IsInReachOfKick(angleDiff, distance)) {
 
-				// Either this condition or below one was probably returning 4 early in development. See Fight().
+			// Either this condition or below one was probably returning 4 early in development. See Fight().
+			foundBelow = 1;
+			pedBelow = currentPed;
+			break;
+		} else {
+			if (angleDiff < DEGTORAD(75.0f)) {
 				foundBelow = 1;
-				pedBelow = currentPed;
-				break;
-			} else {
-				if (angleDiff < DEGTORAD(75.0f)) {
-					foundBelow = 1;
-					if (!pedBelow)
-						pedBelow = currentPed;
-				}
+				if (!pedBelow)
+					pedBelow = currentPed;
 			}
 		}
 	}
@@ -192,6 +206,94 @@ KickOnGround(CPed *ped, CPed *pedOnGround, float angleForGroundKick)
 	ped->m_lookTimer = 0;
 	ped->SetLookFlag(pedOnGround, true);
 	ped->SetLookTimer(1500);
+}
+
+static void
+SetSpeedAfterStrike(CPed *ped, CAnimBlendAssociation *currentAssoc)
+{
+	if (ped->IsPlayer())
+		currentAssoc->speed = 1.0f;
+	else
+		currentAssoc->speed = 0.8f;
+}
+
+static void
+SetSpeedOfMoveWithoutHit(CPed *ped, CAnimBlendAssociation *currentAssoc)
+{
+	if (ped->IsPlayer())
+		currentAssoc->speed = 1.3f;
+	else
+		currentAssoc->speed = 0.8f;
+}
+
+static void
+ChooseKick(bool hasShoppingBags, bool canRoundhouse, int &nextFightMove)
+{
+	nextFightMove = FIGHTMOVE_KICK;
+	if (hasShoppingBags) {
+		nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+	} else if (canRoundhouse && CGeneral::GetRandomNumber() & 1) {
+		nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+	}
+}
+
+static void
+FightWithShoppingBags(float fightingPedDist, int &nextFightMove)
+{
+	if (fightingPedDist >= 1.7f)
+		nextFightMove = FIGHTMOVE_SHUFFLE_F;
+	else
+		nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+}
+
+static void
+FightWithFistsOnly(float fightingPedDist, int &nextFightMove)
+{
+	if (fightingPedDist >= 1.3f)
+		nextFightMove = FIGHTMOVE_SHUFFLE_F;
+	else
+		nextFightMove = FIGHTMOVE_PUNCHJAB;
+}
+
+static void
+ChooseKickOrStep(float fightingPedDist, bool canKick, bool canRoundhouse, int &nextFightMove)
+{
+	if (fightingPedDist < 1.7f && canKick) {
+		nextFightMove = FIGHTMOVE_KICK;
+		if (canRoundhouse && CGeneral::GetRandomNumber() & 1)
+			nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+
+	} else if (fightingPedDist < 2.0f && canKick) {
+		nextFightMove += 5; // Makes it 9 or 10
+
+	} else {
+		nextFightMove = FIGHTMOVE_SHUFFLE_F;
+
+	}
+}
+
+static bool
+IsMoveUnderWay(CPed *ped, float animTime, FightMove &curMove)
+{
+	return curMove.startFireTime > 0.0f && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime;
+}
+
+static void
+ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	if (ped->IsPlayer() && !nPlayerInComboMove) {
+		if (curMove.comboFollowOnTime > 0.0f && ped->m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime) {
+
+			// Notice that it increases fight move index, because we're in combo!
+			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[++ped->m_curFightMove].animId, 8.0f);
+			animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+			animAssoc->SetCurrentTime(0.1f * animAssoc->hierarchy->totalLength);
+			ped->m_fightButtonPressure = 0;
+			nPlayerInComboMove = 1;
+		}
+	}
 }
 
 void
@@ -277,29 +379,13 @@ CPed::Fight(void)
 
 		if (curMove.hitLevel != HITLEVEL_NULL) {
 			if (animTime > curMove.endFireTime) {
-				if (IsPlayer())
-					currentAssoc->speed = 1.0f;
-				else
-					currentAssoc->speed = 0.8f;
+				SetSpeedAfterStrike(this, currentAssoc);
 			}
 
-			if (IsPlayer() && !nPlayerInComboMove) {
-				if (curMove.comboFollowOnTime > 0.0f && m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime) {
-
-					// Notice that it increases fight move index, because we're in combo!
-					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[++m_curFightMove].animId, 8.0f);
-					animAssoc->SetFinishCallback(FinishFightMoveCB, this);
-					animAssoc->SetCurrentTime(0.1f * animAssoc->hierarchy->totalLength);
-					m_fightButtonPressure = 0;
-					nPlayerInComboMove = 1;
-				}
-			}
+			ContinueCombo(this, animTime, curMove);
 		} else {
-			if (curMove.startFireTime > 0.0f && m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime) {
-				if (IsPlayer())
-					currentAssoc->speed = 1.3f;
-				else
-					currentAssoc->speed = 0.8f;
+			if (IsMoveUnderWay(this, animTime, curMove)) {
+				SetSpeedOfMoveWithoutHit(this, currentAssoc);
 			}
 		}
 	} else if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
@@ -361,12 +447,7 @@ CPed::Fight(void)
 								&& neededTurn < DEGTORAD(35.0f)
 								&& (canKick || hasShoppingBags)) {
 
-								nextFightMove = FIGHTMOVE_KICK;
-								if (hasShoppingBags) {
-									nextFightMove = FIGHTMOVE_ROUNDHOUSE;
-								} else if (canRoundhouse && CGeneral::GetRandomNumber() & 1) {
-									nextFightMove = FIGHTMOVE_ROUNDHOUSE;
-								}
+								ChooseKick(hasShoppingBags, canRoundhouse, nextFightMove);
 								canAffectMultiplePeople = false;
 							} else if (nearPedDist < 2.0f && neededTurn < DEGTORAD(30.0f) && canKick) {
 								canAffectMultiplePeople = false;
@@ -416,16 +497,10 @@ CPed::Fight(void)
 
 			float fightingPedDist = (m_pedInObjective->GetPosition() - GetPosition()).Magnitude();
 			if (hasShoppingBags) {
-				if (fightingPedDist >= 1.7f)
-					nextFightMove = FIGHTMOVE_SHUFFLE_F;
-				else
-					nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+				FightWithShoppingBags(fightingPedDist, nextFightMove);
 
 			} else if (punchOnly) {
-				if (fightingPedDist >= 1.3f)
-					nextFightMove = FIGHTMOVE_SHUFFLE_F;
-				else
-					nextFightMove = FIGHTMOVE_PUNCHJAB;
+				FightWithFistsOnly(fightingPedDist, nextFightMove);
 
 			} else if (fightingPedDist >= 3.0f) {
 				nextFightMove = FIGHTMOVE_STDPUNCH;
@@ -446,18 +521,7 @@ CPed::Fight(void)
 
 						if (fightingPedDist >= 1.3f) {
 
-							if (fightingPedDist < 1.7f && canKick) {
-								nextFightMove = FIGHTMOVE_KICK;
-								if (canRoundhouse && CGeneral::GetRandomNumber() & 1)
-									nextFightMove = FIGHTMOVE_ROUNDHOUSE;
-
-							} else if (fightingPedDist < 2.0f && canKick) {
-								nextFightMove += 5; // Makes it 9 or 10
-
-							} else {
-								nextFightMove = FIGHTMOVE_SHUFFLE_F;
-
-							}
+							ChooseKickOrStep(fightingPedDist, canKick, canRoundhouse, nextFightMove);
 						} else {
 							nextFightMove += 2; // Makes it 6 or 7
 						}

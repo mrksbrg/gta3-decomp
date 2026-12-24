@@ -198,30 +198,31 @@ cMusicManager::ChangeMusicMode(uint8 mode)
 	default: return;
 	}
 
-	if (IsModeChange(mode, mode2, m_nMusicMode)) {
-		switch (mode)
-		{
-		case MUSICMODE_FRONTEND:
-		case MUSICMODE_GAME:
-		case MUSICMODE_CUTSCENE:
-		case MUSICMODE_DISABLED:
-			StopCurrentTrack(this);
-			m_nNextTrack = NO_TRACK;
-			m_nPlayingTrack = NO_TRACK;
-			m_bFrontendTrackFinished = FALSE;
-			m_bPlayInFrontend = FALSE;
-			m_bSetNextStation = FALSE;
-			m_bPreviousPlayerInCar = FALSE;
-			m_bPlayerInCar = FALSE;
-			m_bAnnouncementInProgress = FALSE;
-			m_nTimer = m_nLastTrackServiceTime = CTimer::GetTimeInMillisecondsPauseMode();
-			m_bDoTrackService = FALSE;
-			m_bIgnoreTimeDelay = TRUE;
-			m_bVerifyAmbienceTrackStartedToPlay = FALSE;
-			m_nMusicMode = mode2;
-			break;
-		default: return;
-		}
+	if (!IsModeChange(mode, mode2, m_nMusicMode))
+		return;
+
+	switch (mode)
+	{
+	case MUSICMODE_FRONTEND:
+	case MUSICMODE_GAME:
+	case MUSICMODE_CUTSCENE:
+	case MUSICMODE_DISABLED:
+		StopCurrentTrack(this);
+		m_nNextTrack = NO_TRACK;
+		m_nPlayingTrack = NO_TRACK;
+		m_bFrontendTrackFinished = FALSE;
+		m_bPlayInFrontend = FALSE;
+		m_bSetNextStation = FALSE;
+		m_bPreviousPlayerInCar = FALSE;
+		m_bPlayerInCar = FALSE;
+		m_bAnnouncementInProgress = FALSE;
+		m_nTimer = m_nLastTrackServiceTime = CTimer::GetTimeInMillisecondsPauseMode();
+		m_bDoTrackService = FALSE;
+		m_bIgnoreTimeDelay = TRUE;
+		m_bVerifyAmbienceTrackStartedToPlay = FALSE;
+		m_nMusicMode = mode2;
+		break;
+	default: return;
 	}
 }
 

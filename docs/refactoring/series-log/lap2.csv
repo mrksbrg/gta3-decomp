@@ -114,3 +114,16 @@ lap2-112,src/control/PathFloodFill.cpp,smell Two helpers for counting the groups
 lap2-113,src/control/PathFloodFill.cpp,smell Two helpers for counting the groups of linked nodes,2026-12-24 02:21,fc37b7603f,9.53,1,2026-12-24 02:22,f31c78df59,9.53,undone
 lap2-114,src/vehicles/CarDamage.cpp,smell complex methods,2026-12-24 02:33,9114c941bf,9.38,2,2026-12-24 02:34,c3040c965f,9.38,undone
 lap2-115,src/renderer/HudAfterFade.cpp,smell complex methods,2026-12-24 02:41,43bc575567,8.12,5,2026-12-24 02:42,9971d81570,9.12,kept
+lap2-116,src/renderer/GlassPane.cpp,smell Small functions for the parts of falling glass,2026-12-24 03:19,f0d2d0438e,7.11,3,2026-12-24 03:20,917525d2a5,7.56,kept
+lap2-117,src/weapons/WeaponFire.cpp,smell Small functions for the kinds of shots,2026-12-24 03:20,dad36db871,8.11,4,2026-12-24 03:20,16888733da,8.63,kept
+lap2-118,src/peds/PlayerProcess.cpp,smell Small functions for looking around and standing still,2026-12-24 03:20,7fb5dc2006,7.24,4,2026-12-24 03:21,5609624390,7.7,kept
+lap2-119,src/text/MessagesClear.cpp,smell Small functions for adding and removing messages,2026-12-24 03:24,16458d6ffb,9.24,2,2026-12-24 03:24,be619c3332,9.84,kept
+lap2-120,src/collision/ColModel.cpp,smell complex method,2026-12-24 04:21,30545165a5,9.53,2,2026-12-24 04:21,ce233addf5,10.0,kept
+lap2-121,src/audio/AudioCollision.cpp,smell complex methods,2026-12-24 04:21,74abad52f8,8.67,3,2026-12-24 04:22,527dc99c2f,9.38,kept
+lap2-122,src/peds/PlayerFirstPerson.cpp,smell code duplication,2026-12-24 04:29,ffe5029ca6,9.68,3,2026-12-24 04:29,c03434cdca,10.0,kept
+lap2-123,src/vehicles/CarRender.cpp,smell complex method,2026-12-24 04:29,5c6c28a0f1,8.32,5,2026-12-24 04:31,2904fe4ee7,8.56,kept
+lap2-124,src/peds/PopulationZones.cpp,smell overall code complexity,2026-12-24 05:18,11b4ed27eb,8.41,2,2026-12-24 05:18,86d37be7d0,8.41,undone
+lap2-125,src/peds/PedFight.cpp,smell overall code complexity,2026-12-24 05:20,a67507f3e0,3.87,8,2026-12-24 05:22,718bcf8b4f,4.03,kept
+lap2-126,src/objects/ParticleObjectUpdate.cpp,smell overall code complexity,2026-12-24 06:12,8e0c5f4591,7.13,2,2026-12-24 06:12,7c1c9682c9,7.14,kept
+lap2-127,src/peds/PedPointGun.cpp,smell overall code complexity,2026-12-24 06:33,42c54900e9,8.41,5,2026-12-24 06:34,b0c27f71c6,8.95,kept
+lap2-128,src/vehicles/VehiclePhysics.cpp,smell overall code complexity,2026-12-24 06:44,c56f81aecd,7.92,2,2026-12-24 06:44,f7a17e76ed,8.45,kept

@@ -1258,15 +1258,15 @@ char cSampleManager::GetCDAudioDriveLetter(void)
 void
 cSampleManager::UpdateEffectsVolume(void)
 {
-	if ( _bSampmanInitialised )
+	if (!_bSampmanInitialised)
+		return;
+
+	for ( int32 i = 0; i < NUM_CHANNELS; i++ )
 	{
-		for ( int32 i = 0; i < NUM_CHANNELS; i++ )
+		if ( GetChannelUsedFlag(i) )
 		{
-			if ( GetChannelUsedFlag(i) )
-			{
-				if ( nChannelVolume[i] != 0 )
-					aChannel[i].SetVolume(m_nEffectsFadeVolume*nChannelVolume[i]*m_nEffectsVolume >> 14);
-			}
+			if ( nChannelVolume[i] != 0 )
+				aChannel[i].SetVolume(m_nEffectsFadeVolume*nChannelVolume[i]*m_nEffectsVolume >> 14);
 		}
 	}
 }

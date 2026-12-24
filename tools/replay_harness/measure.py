@@ -1,0 +1,116 @@
+#!/usr/bin/env python
+"""Measures what the harness runs execute in a newer version of the game (Windows).
+
+    python tools/replay_harness/measure.py COMMIT --worktree FOLDER --out FOLDER [--built]
+
+Builds COMMIT with coverage in the worktree, with the harness of campaign/win-01, plays every run
+of the coverage map and writes docs/refactoring/covmap-newer.json.gz and covregions-newer.json.gz.
+replayed.py starts from them for every version that contains COMMIT, instead of following each line
+from the first map (tested.SOURCE) through all commits since. The first map stays: the choice of
+runs, the mutation tests and older versions go by it.
+
+Runs already in --out are not played again. `--built`: the worktree holds the coverage build.
+"""
+
+import argparse
+import concurrent.futures
+import gzip
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "refactoring")]
+import covmap  # noqa: E402
+import gate  # noqa: E402
+import guard  # noqa: E402
+import machine  # noqa: E402
+import new_runs  # noqa: E402
+import replayed  # noqa: E402
+
+
+def build(worktree, commit):
+    gate.prepare_worktree(worktree, commit)
+    subprocess.run(["git", "checkout", "--quiet", gate.SHARED, "--"] + list(gate.HARNESS) + ["tools"], cwd=worktree, check=True)
+    subprocess.run([os.path.join(worktree, "premake5.exe"), "vs2019", "--with-librw"], cwd=worktree, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["sh", "tools/replay_harness/coverage_build.sh"], cwd=worktree, check=True, stdout=subprocess.DEVNULL)
+
+
+def play(job):
+    exe, run, scenario, out = job
+    raw = os.path.join(out, "run_%s" % run)
+    if not os.path.exists(raw + ".profraw"):
+        r = new_runs.play(exe, run, scenario, raw + ".csv", profile=raw + ".tmp")
+        if r != "same" or not os.path.exists(raw + ".tmp"):
+            return run, r
+        os.replace(raw + ".tmp", raw + ".profraw")
+    return run, "ok"
+
+
+def otherwise(runs, out):
+    """The runs that this build, made with clang, does not play as the baseline does."""
+    def rows(path):
+        with open(path, errors="replace") as f:
+            return [l for l in f if not l.startswith("#")]
+    base = {r: os.path.join(gate.BASE_DIR, "%s_%s_f%d.csv" % (r, hashlib.sha1(s.encode()).hexdigest()[:8], gate.FRAMES)) for r, s in runs.items()}
+    return sorted(r for r in runs if rows(os.path.join(out, "run_%s.csv" % r)) != rows(base[r]))
+
+
+def export(job):
+    run, exe, out, worktree = job
+    covmap.REPO = worktree  # the paths in the profile
+    covmap.export_run((os.path.join(out, "run_%s.profraw" % run), exe, os.path.join(out, run + ".json")))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("commit")
+    p.add_argument("--worktree", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--built", action="store_true")
+    p.add_argument("--patched", action="append", default=[], metavar="FILE", help="changed in the worktree on purpose, line for line, "
+                   "for example to set a variable that clang takes the liberty with")
+    a = p.parse_args()
+    commit, out, worktree = guard.git("rev-parse", a.commit).strip(), os.path.abspath(a.out).replace("\\", "/"), os.path.abspath(a.worktree)
+    os.makedirs(out, exist_ok=True)
+    if not a.built:
+        build(worktree, commit)
+    names = subprocess.check_output(["git", "diff", "--name-only", commit, "--", "src"], cwd=worktree, universal_newlines=True).split()
+    if [f for f in names if f not in gate.HARNESS and f not in a.patched]:
+        raise SystemExit("the worktree is not at %s: %s" % (commit[:10], names))
+    for f in a.patched:
+        if len(replayed.show(commit, f).split("\n")) != len(open(os.path.join(worktree, f), encoding="utf-8", errors="replace").read().split("\n")):
+            raise SystemExit("the patch of %s moves lines" % f)
+    exe, runs = os.path.join(worktree, "bin", "coverage", "re3.exe"), covmap.load()["runs"]
+    bad = 0
+    with concurrent.futures.ThreadPoolExecutor(machine.GAMES) as pool:
+        for run, r in pool.map(play, [(exe, r, runs[r], out) for r in sorted(runs, key=gate.parse)]):
+            if r != "ok":
+                print("%s: %s" % (run, r), flush=True)
+                bad += 1
+    if bad:
+        return 1
+    print("all %d runs played" % len(runs), flush=True)
+    with concurrent.futures.ProcessPoolExecutor(6) as pool:
+        list(pool.map(export, [(r, exe, out, worktree) for r in runs]))
+    odd = otherwise(runs, out)
+    print("%d runs play otherwise than the baseline, so they prove nothing: %s" % (len(odd), " ".join(odd)))
+    files = {}
+    for run in runs:
+        for path, functions in json.load(open(os.path.join(out, run + ".json"))).items():
+            for name, (n, mask) in functions.items():
+                e = files.setdefault(path, {}).setdefault(name, {"regions": n, "runs": {}})
+                if mask != "0":
+                    e["runs"][run] = mask
+    regions = json.load(open(os.path.join(out, "regions.json")))
+    for path, data in ((replayed.NEWER[0], {"commit": commit, "patched": a.patched, "otherwise": odd, "runs": runs, "files": files}), (replayed.NEWER[1], {"commit": commit, "files": regions})):
+        with open(path, "wb") as fh:
+            fh.write(gzip.compress(json.dumps(data, sort_keys=True, separators=(",", ":")).encode(), 9))
+    print("%d files, %d functions, %d executed" % (len(files), sum(map(len, files.values())), sum(bool(e["runs"]) for f in files.values() for e in f.values())))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

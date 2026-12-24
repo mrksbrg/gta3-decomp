@@ -312,6 +312,18 @@ FlyToNextDamPoint(CHeli *heli, const CVector &target)
 	}
 }
 
+static bool
+HasSearchLightOff(CHeli *heli)
+{
+	return heli->m_heliStatus == HELI_STATUS_FLY_AWAY || heli->m_heliType == HELI_TYPE_CATALINA || CCullZones::PlayerNoRain();
+}
+
+static bool
+IsHoldingPosition(CHeli *heli)
+{
+	return heli->m_heliStatus == HELI_STATUS_HOVER || heli->m_heliStatus == HELI_STATUS_HOVER2 || heli->m_heliStatus == HELI_STATUS_SHOT_DOWN;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -469,7 +481,7 @@ CHeli::ProcessControl(void)
 		speed = 0.7f;
 	else
 		speed = 0.4f;
-	if(m_heliStatus == HELI_STATUS_HOVER || m_heliStatus == HELI_STATUS_HOVER2 || m_heliStatus == HELI_STATUS_SHOT_DOWN)
+	if(IsHoldingPosition(this))
 		speed = 0.0f;
 
 	if(fTargetDist != 0.0f)
@@ -552,7 +564,7 @@ CHeli::ProcessControl(void)
 	SetHeliMatrix(this);
 
 	// Search light and shooting
-	if(m_heliStatus == HELI_STATUS_FLY_AWAY || m_heliType == HELI_TYPE_CATALINA || CCullZones::PlayerNoRain())
+	if(HasSearchLightOff(this))
 		m_fSearchLightIntensity = 0.0f;
 	else {
 		// Update search light history once every 1000ms

@@ -100,6 +100,112 @@ TurnDamageAround(uint8 &damageDir)
 		damageDir = damageDir - 4;
 }
 
+static void
+MoveWithCarAndSplatter(CPed *ped, CVehicle *car, uint8 &damageDir)
+{
+	ped->m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
+	ped->m_vecMoveSpeed.z = 0.0f;
+	if (damageDir == 1 || damageDir == 3)
+		damageDir = 2;
+	if (CGame::nastyGame)
+		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_SPLATTER, 0.0f);
+}
+
+static bool
+LiesFreely(CPed *ped)
+{
+	return ped->OnGround() && !ped->m_pCollidingEntity;
+}
+
+static void
+BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
+{
+	ped->bIsStanding = false;
+	uint8 fallDirection = ped->GetLocalDirection(-car->m_vecMoveSpeed);
+	float damage;
+	if (ped->IsPlayer() && car->GetModelIndex() == MI_TRAIN)
+		damage = 150.0f;
+	else
+		damage = 30.0f;
+
+	ped->InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, fallDirection);
+	ped->SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
+
+	if (LiesFreely(ped) &&
+	    (!ped->IsPlayer() || ped->bHasHitWall || car->GetModelIndex() == MI_TRAIN || ped->m_vecDamageNormal.z < -0.8f)) {
+
+		ped->m_pCollidingEntity = car;
+	}
+
+	ped->bKnockedUpIntoAir = false;
+	if (SlowsDownWithCar(ped, car)) {
+		ped->m_vecMoveSpeed = car->m_vecMoveSpeed * 0.75f;
+	}
+	ped->m_vecMoveSpeed.z = 0.0f;
+	distVec.Normalise();
+}
+
+static void
+StayUnderCar(CPed *ped, CVehicle *car, PedNode nodeToDamage)
+{
+	if (DiesUnderCar(ped)) {
+		ped->m_pCollidingEntity = car;
+	}
+	if (nodeToDamage == PED_MID)
+		ped->bKnockedUpIntoAir = true;
+	else
+		ped->bKnockedUpIntoAir = false;
+}
+
+static bool
+IsHardHit(CPed *ped, float impulse)
+{
+	return impulse > 6.0f && (!ped->IsPlayer() || impulse > 10.0f);
+}
+
+static bool
+IsHitFromAbove(CPed *ped, float impulse)
+{
+	return ped->m_vecDamageNormal.z < -0.8f && impulse > 3.0f;
+}
+
+static void
+FindPieceToDamage(PedNode nodeToDamage, ePedPieceTypes &pieceToDamage)
+{
+	switch (nodeToDamage) {
+		case PED_HEAD:
+			pieceToDamage = PEDPIECE_HEAD;
+			break;
+		case PED_UPPERARML:
+			pieceToDamage = PEDPIECE_LEFTARM;
+			break;
+		case PED_UPPERARMR:
+			pieceToDamage = PEDPIECE_RIGHTARM;
+			break;
+		default:
+			pieceToDamage = PEDPIECE_MID;
+			break;
+	}
+}
+
+static void
+ReportHitAndRun(CPed *ped, CVehicle *car)
+{
+	if (car->pDriver) {
+		CEventList::RegisterEvent((ped->m_nPedType == PEDTYPE_COP ? EVENT_HIT_AND_RUN_COP : EVENT_HIT_AND_RUN), EVENT_ENTITY_PED, ped, car->pDriver, 1000);
+	}
+}
+
+static void
+LoseFooting(CPed *ped, CVehicle *car, uint8 &damageDir)
+{
+	if (car == FindPlayerVehicle()) {
+		ShakePadOfDriver(car);
+	}
+	ped->bIsStanding = false;
+	damageDir = ped->GetLocalDirection(-ped->m_vecMoveSpeed);
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -130,11 +236,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		killMethod = WEAPONTYPE_RAMMEDBYCAR;
 		uint8 randVal = CGeneral::GetRandomNumber() & 3;
 
-		if (car == FindPlayerVehicle()) {
-			ShakePadOfDriver(car);
-		}
-		bIsStanding = false;
-		damageDir = GetLocalDirection(-m_vecMoveSpeed);
+		LoseFooting(this, car, damageDir);
 		vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex());
 		vehColModel = vehModel->GetColModel();
 		float carRightAndDistDotProd = DotProduct(distVec, car->GetRight());
@@ -142,12 +244,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		if (car->GetModelIndex() == MI_TRAIN) {
 			killMethod = WEAPONTYPE_RUNOVERBYCAR;
 			nodeToDamage = PED_HEAD;
-			m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
-			m_vecMoveSpeed.z = 0.0f;
-			if (damageDir == 1 || damageDir == 3)
-				damageDir = 2;
-			if (CGame::nastyGame)
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_SPLATTER, 0.0f);
+			MoveWithCarAndSplatter(this, car, damageDir);
 
 		// Car doesn't look to us
 		} else if (DotProduct(car->m_vecMoveSpeed, car->GetForward()) >= 0.0f){
@@ -162,12 +259,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 				if (Abs(DotProduct(distVec, car->GetForward())) < 0.85f * vehColModel->boundingBox.max.y) {
 					killMethod = WEAPONTYPE_RUNOVERBYCAR;
-					m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
-					m_vecMoveSpeed.z = 0.0f;
-					if (damageDir == 1 || damageDir == 3)
-						damageDir = 2;
-					if (CGame::nastyGame)
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_SPLATTER, 0.0f);
+					MoveWithCarAndSplatter(this, car, damageDir);
 
 				}
 			} else {
@@ -177,13 +269,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 				if (HitsFrontOfCar(carFrontAndDistDotProd, randVal)) {
 					killMethod = WEAPONTYPE_RUNOVERBYCAR;
 					nodeToDamage = PED_HEAD;
-					m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
-					m_vecMoveSpeed.z = 0.0f;
-					if (damageDir == 1 || damageDir == 3)
-						damageDir = 2;
-
-					if (CGame::nastyGame)
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_SPLATTER, 0.0f);
+					MoveWithCarAndSplatter(this, car, damageDir);
 
 				} else {
 					nodeToDamage = PED_MID;
@@ -234,34 +320,13 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 			}
 		}
 
-		if (car->pDriver) {
-			CEventList::RegisterEvent((m_nPedType == PEDTYPE_COP ? EVENT_HIT_AND_RUN_COP : EVENT_HIT_AND_RUN), EVENT_ENTITY_PED, this, car->pDriver, 1000);
-		}
+		ReportHitAndRun(this, car);
 
 		ePedPieceTypes pieceToDamage;
-		switch (nodeToDamage) {
-			case PED_HEAD:
-				pieceToDamage = PEDPIECE_HEAD;
-				break;
-			case PED_UPPERARML:
-				pieceToDamage = PEDPIECE_LEFTARM;
-				break;
-			case PED_UPPERARMR:
-				pieceToDamage = PEDPIECE_RIGHTARM;
-				break;
-			default:
-				pieceToDamage = PEDPIECE_MID;
-				break;
-		}
+		FindPieceToDamage(nodeToDamage, pieceToDamage);
 		InflictDamage(car, killMethod, 1000.0f, pieceToDamage, damageDir);
 
-		if (DiesUnderCar(this)) {
-			m_pCollidingEntity = car;
-		}
-		if (nodeToDamage == PED_MID)
-			bKnockedUpIntoAir = true;
-		else
-			bKnockedUpIntoAir = false;
+		StayUnderCar(this, car, nodeToDamage);
 
 		distVec.Normalise();
 
@@ -271,32 +336,10 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		car->ApplyMoveForce(distVec * -100.0f);
 		Say(SOUND_PED_DEFEND);
 
-	} else if (m_vecDamageNormal.z < -0.8f && impulse > 3.0f
-		|| impulse > 6.0f && (!IsPlayer() || impulse > 10.0f)) {
+	} else if (IsHitFromAbove(this, impulse)
+		|| IsHardHit(this, impulse)) {
 
-		bIsStanding = false;
-		uint8 fallDirection = GetLocalDirection(-car->m_vecMoveSpeed);
-		float damage;
-		if (IsPlayer() && car->GetModelIndex() == MI_TRAIN)
-			damage = 150.0f;
-		else
-			damage = 30.0f;
-	
-		InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, fallDirection);
-		SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
-
-		if (OnGround() && !m_pCollidingEntity &&
-		    (!IsPlayer() || bHasHitWall || car->GetModelIndex() == MI_TRAIN || m_vecDamageNormal.z < -0.8f)) {
-
-			m_pCollidingEntity = car;
-		}
-
-		bKnockedUpIntoAir = false;
-		if (SlowsDownWithCar(this, car)) {
-			m_vecMoveSpeed = car->m_vecMoveSpeed * 0.75f;
-		}
-		m_vecMoveSpeed.z = 0.0f;
-		distVec.Normalise();
+		BeKnockedOverByCar(this, car, distVec);
 #ifdef VC_PED_PORTS
 		distVec *= Min(car->m_fMass / 1400.0f, 1.0f);
 #endif

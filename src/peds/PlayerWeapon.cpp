@@ -25,12 +25,6 @@ CanSpray(eWeaponType weapon)
 }
 
 static bool
-IsMouseAiming()
-{
-	return CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam();
-}
-
-static bool
 IsFacingFreely(CPlayerPed *player)
 {
 	return player->m_nPedState == PED_ATTACK && !player->m_pPointGunAt;
@@ -42,7 +36,7 @@ CPlayerPed::DoWeaponSmoothSpray(void)
 	if (IsFacingFreely(this)) {
 		eWeaponType weapon = GetWeapon()->m_eWeaponType;
 #ifdef FREE_CAM
-		if(IsMouseAiming() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI))
+		if(CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI))
 			return false;
 #endif
 		if (CanSpray(weapon) || weapon == WEAPONTYPE_HELICANNON)
@@ -161,24 +155,6 @@ IsNotPointingGun(CPlayerPed *player)
 }
 
 static void
-RememberCamera(CPlayerPed *player)
-{
-	player->m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
-	player->m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
-	player->m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
-}
-
-static void
-AimWithCamera(CPlayerPed *player)
-{
-	float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-
-	player->SetAimFlag(limitedCam);
-	player->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
-	player->m_bFreeAimActive = true;
-}
-
-static void
 MarkTargetPos(CPlayerPed *player, CVector &markPos)
 {
 	if (player->bCanPointGunAtTarget) {
@@ -195,6 +171,12 @@ LookWithCamera(CPlayerPed *player)
 	player->SetHeading(player->m_fRotationCur);
 }
 
+static bool
+IsPedInVehicle(CPlayerPed *player)
+{
+	return player->m_pPointGunAt->IsPed() && ((CPed*)player->m_pPointGunAt)->bInVehicle;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -206,7 +188,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				SetStoredState();
 				SetPedState(PED_SNIPER_MODE);
 #ifdef FREE_CAM
-				if (IsMouseAiming()) {
+				if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
 					LookWithCamera(this);
 				}
 #endif
@@ -258,7 +240,9 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			if (TurnsWhileAiming(weaponInfo, padUsed)) {
 				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
-				RememberCamera(this);
+				m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
+				m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
+				m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
 
 				// On this one we can rotate arm.
 				if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
@@ -303,7 +287,11 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	if (pointedGun == 1) {
 		if (m_nPedState == PED_ATTACK) {
 			if (!padUsed->GetWeapon() && (m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY) == 0) {
-				AimWithCamera(this);
+				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+
+				SetAimFlag(limitedCam);
+				((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+				m_bFreeAimActive = true;
 			}
 		} else {
 			pointedGun = 0;
@@ -321,7 +309,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #else
 				|| CCamera::m_bUseMouse3rdPerson
 #endif
-				|| m_pPointGunAt->IsPed() && ((CPed*)m_pPointGunAt)->bInVehicle) {
+				|| IsPedInVehicle(this)) {
 				ClearWeaponTarget();
 				return;
 			}
