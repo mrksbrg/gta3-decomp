@@ -280,6 +280,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 22:08 IDENTICAL `def39048ad88666dfffdbf9602368339257494db` refactor(GaragesTest): simplify CGarage::CountCarsWithCenterPointWithinGarage
 - 2026-12-24 22:08 IDENTICAL `c8fc753ff51ffed2fa1827b63db16cb7b1042d33` refactor(Script5): simplify CTheScripts::ClearSpaceForMissionEntity
 - 2026-12-24 22:07 IDENTICAL `f74af66fbd0fe5e032015f158cbb7bb2587dd6ca` refactor(SpecialFXMarkers): simplify C3dMarkers::PlaceMarker
 - 2026-12-24 21:59 NOT IDENTICAL `ae29a2bd13e6769c18f07eac0e38b4192e300b19` refactor(AudioLogicPedTalkSpecial): simplify cAudioManager::GetSpecialCharacterTalkSfx: not the same code in src/audio/AudioLogicPedTalkSpecial.cpp: GetOtherCharacterTalkSfx is new; cAudioManager::GetSpecialCharacterTalkSfx differs
