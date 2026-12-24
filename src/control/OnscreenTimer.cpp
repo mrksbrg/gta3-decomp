@@ -8,6 +8,15 @@
 #include "Script.h"
 #include "OnscreenTimer.h"
 
+static void
+ClearTexts(COnscreenTimerEntry &entry)
+{
+	for(uint32 j = 0; j < 10; j++) {
+		entry.m_aTimerText[j] = '\0';
+		entry.m_aCounterText[j] = '\0';
+	}
+}
+
 void
 COnscreenTimer::Init()
 {
@@ -16,10 +25,7 @@ COnscreenTimer::Init()
 		m_sEntries[i].m_nTimerOffset = 0;
 		m_sEntries[i].m_nCounterOffset = 0;
 
-		for(uint32 j = 0; j < 10; j++) {
-			m_sEntries[i].m_aTimerText[j] = '\0';
-			m_sEntries[i].m_aCounterText[j] = '\0';
-		}
+		ClearTexts(m_sEntries[i]);
 
 		m_sEntries[i].m_nType = COUNTER_DISPLAY_NUMBER;
 		m_sEntries[i].m_bTimerProcessed = false;
