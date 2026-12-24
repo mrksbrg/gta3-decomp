@@ -53,6 +53,21 @@ IsWaterPointInsideMap(const CVector &worldPos)
 	return (worldPos.x > WORLD_MIN_X && worldPos.x < WORLD_MAX_X) && (worldPos.y > WORLD_MIN_Y && worldPos.y < WORLD_MAX_Y);
 }
 
+static void
+LoadWaterTexture(void)
+{
+	CTxdStore::PushCurrentTxd();
+
+	int32 slot = CTxdStore::FindTxdSlot("particle");
+	CTxdStore::SetCurrentTxd(slot);
+	
+	if ( gpWaterTex == nil )
+		gpWaterTex = RwTextureRead("water_old", nil);
+	gpWaterRaster = RwTextureGetRaster(gpWaterTex);
+	
+	CTxdStore::PopCurrentTxd();
+}
+
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -218,16 +233,7 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 	}
 #endif
 	
-	CTxdStore::PushCurrentTxd();
-
-	int32 slot = CTxdStore::FindTxdSlot("particle");
-	CTxdStore::SetCurrentTxd(slot);
-	
-	if ( gpWaterTex == nil )
-		gpWaterTex = RwTextureRead("water_old", nil);
-	gpWaterRaster = RwTextureGetRaster(gpWaterTex);
-	
-	CTxdStore::PopCurrentTxd();
+	LoadWaterTexture();
 
 	CreateWavyAtomic();
 	FreeBoatWakeArray();
