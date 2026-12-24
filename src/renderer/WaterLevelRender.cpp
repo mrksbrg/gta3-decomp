@@ -294,6 +294,54 @@ CWaterLevel::FindHeightOfHugeSector(int32 x, int32 y)
 }
 
 void
+CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
+{
+	float fLargeX = WATER_FROM_LARGE_SECTOR_X(x);
+	float fLargeY = WATER_FROM_LARGE_SECTOR_Y(y);
+	float fZ;
+	
+	// WS
+	if ( aWaterFineBlockList[2*x+0][2*y+0] >= 0 )
+	{
+		float fSmallX = fLargeX;
+		float fSmallY = fLargeY;
+		
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+0][2*y+0] ];
+		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+	}
+	
+	// SE
+	if ( aWaterFineBlockList[2*x+1][2*y+0] >= 0 )
+	{
+		float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
+		float fSmallY = fLargeY;
+		
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+1][2*y+0] ];
+		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+	}
+	
+	// WN
+	if ( aWaterFineBlockList[2*x+0][2*y+1] >= 0 )
+	{
+		float fSmallX = fLargeX;
+		float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
+		
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+0][2*y+1] ];
+		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+	}
+	
+	//NE
+	if ( aWaterFineBlockList[2*x+1][2*y+1] >= 0 )
+	{
+		float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
+		float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
+		
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+1][2*y+1] ];
+		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+	}
+}
+
+void
 CWaterLevel::RenderWater()
 {
 //"Custom" Don't Render Water Toggle
@@ -438,47 +486,7 @@ CWaterLevel::RenderWater()
 
 						if ( fLargeSectorDistToCamSqr < SQR(176.0f) )
 						{						
-							float fZ;
-							
-							// WS
-							if ( aWaterFineBlockList[2*x2+0][2*y2+0] >= 0 )
-							{
-								float fSmallX = fLargeX;
-								float fSmallY = fLargeY;
-								
-								fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+0][2*y2+0] ];
-								RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
-							}
-							
-							// SE
-							if ( aWaterFineBlockList[2*x2+1][2*y2+0] >= 0 )
-							{
-								float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
-								float fSmallY = fLargeY;
-								
-								fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+1][2*y2+0] ];
-								RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
-							}
-							
-							// WN
-							if ( aWaterFineBlockList[2*x2+0][2*y2+1] >= 0 )
-							{
-								float fSmallX = fLargeX;
-								float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
-								
-								fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+0][2*y2+1] ];
-								RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
-							}
-							
-							//NE
-							if ( aWaterFineBlockList[2*x2+1][2*y2+1] >= 0 )
-							{
-								float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
-								float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
-								
-								fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+1][2*y2+1] ];
-								RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
-							}
+							RenderSmallSectors(x2, y2, camPos, fWavySectorMaxRenderDistSqr, color);
 						}
 						else
 						{
