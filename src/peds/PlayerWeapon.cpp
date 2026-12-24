@@ -271,6 +271,23 @@ AttackWithSelectedWeapon(CPlayerPed *player, CPad *padUsed, CWeaponInfo *weaponI
 	}
 }
 
+static void
+StartFirstPersonAim(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed->TargetJustDown()) {
+		player->SetStoredState();
+		player->SetPedState(PED_SNIPER_MODE);
+#ifdef FREE_CAM
+		if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
+			LookWithCamera(player);
+		}
+#endif
+		SetFirstPersonCamera(player);
+
+		StandStill(player);
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -278,18 +295,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	StopAimingWithoutTarget(this);
 	if (!m_pFire) {
 		if (IsFirstPersonWeapon(this)) {
-			if (padUsed->TargetJustDown()) {
-				SetStoredState();
-				SetPedState(PED_SNIPER_MODE);
-#ifdef FREE_CAM
-				if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
-					LookWithCamera(this);
-				}
-#endif
-				SetFirstPersonCamera(this);
-
-				StandStill(this);
-			}
+			StartFirstPersonAim(this, padUsed);
 			if (IsAimingInFirstPerson(this))
 				return;
 		}
