@@ -180,7 +180,7 @@ RenderCloudHighlights(float rot_cos, float rot_sin, const RwV3d &campos, bool *b
 }
 
 static void
-RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
+RenderStars(int starintens, const RwV3d &campos)
 {
 	int i;
 	RwV3d worldpos;
@@ -218,6 +218,17 @@ RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
 				szx*5.0f, szy*5.0f, brightness, brightness, brightness, 255, 1.0f/screenpos.z, 255);
 		}
 	}
+}
+
+static void
+RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
+{
+	int i;
+	RwV3d worldpos;
+	RwV3d screenpos;
+	float szx;
+	float szy;
+	RenderStars(starintens, campos);
 
 	// Low clouds
 	float lowcloudintensity = 1.0f - Max(CWeather::Foggyness, CWeather::CloudCoverage);
