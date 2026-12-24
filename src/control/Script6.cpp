@@ -43,6 +43,22 @@ CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
 }
 
+static void
+StartOrEndIntro(void)
+{
+	if (ScriptParams[0]) {
+		CGame::playingIntro = true;
+		CStreaming::RemoveCurrentZonesModels();
+	} else {
+		CGame::playingIntro = false;
+		DMAudio.ChangeMusicMode(MUSICMODE_GAME);
+		int mi;
+		CModelInfo::GetModelInfo("bridgefukb", &mi);
+		CStreaming::RequestModel(mi, STREAMFLAGS_DEPENDENCY);
+		CStreaming::LoadAllRequestedModels(false);
+	}
+}
+
 int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 {
 #if GTA_VERSION <= GTA3_PS2_160
@@ -637,17 +653,7 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 		return 0;
 	case COMMAND_SET_INTRO_IS_PLAYING:
 		CollectParameters(&m_nIp, 1);
-		if (ScriptParams[0]) {
-			CGame::playingIntro = true;
-			CStreaming::RemoveCurrentZonesModels();
-		} else {
-			CGame::playingIntro = false;
-			DMAudio.ChangeMusicMode(MUSICMODE_GAME);
-			int mi;
-			CModelInfo::GetModelInfo("bridgefukb", &mi);
-			CStreaming::RequestModel(mi, STREAMFLAGS_DEPENDENCY);
-			CStreaming::LoadAllRequestedModels(false);
-		}
+		StartOrEndIntro();
 		return 0;
 	case COMMAND_SET_PLAYER_HOOKER:
 	{
