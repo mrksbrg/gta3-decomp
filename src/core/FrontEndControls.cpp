@@ -14,18 +14,24 @@
 #define Y(x) SCREEN_SCALE_Y(Y_NTSC_TO_DEFAULT(x))
 #define YF(x) Y(Y_PAL_TO_NTSC(x))
 
+static void
+SetTextStyle(const CShadowInfo &shadow)
+{
+	if(shadow.m_bRightJustify)
+		CFont::SetRightJustifyOn();
+	if(shadow.m_bDropShadow){
+		CFont::SetDropShadowPosition(shadow.m_shadowOffset.x);
+		CFont::SetDropColor(shadow.m_shadowColor);
+	}
+}
+
 void
 CPlaceableShText::Draw(float x, float y)
 {
 	if(m_text == nil)
 		return;
 
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOn();
-	if(m_bDropShadow){
-		CFont::SetDropShadowPosition(m_shadowOffset.x);
-		CFont::SetDropColor(m_shadowColor);
-	}
+	SetTextStyle(*this);
 	CFont::SetColor(m_color);
 	CFont::PrintString(x+m_position.x, y+m_position.y, m_text);
 	if(m_bDropShadow)
@@ -40,12 +46,7 @@ CPlaceableShText::Draw(const CRGBA &color, float x, float y)
 	if(m_text == nil)
 		return;
 
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOn();
-	if(m_bDropShadow){
-		CFont::SetDropShadowPosition(m_shadowOffset.x);
-		CFont::SetDropColor(m_shadowColor);
-	}
+	SetTextStyle(*this);
 	CFont::SetColor(color);
 	CFont::PrintString(x+m_position.x, y+m_position.y, m_text);
 	if(m_bDropShadow)
@@ -60,12 +61,7 @@ CPlaceableShTextTwoLines::Draw(float x, float y)
 	if(m_line1.m_text == nil && m_line2.m_text == nil)
 		return;
 
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOn();
-	if(m_bDropShadow){
-		CFont::SetDropShadowPosition(m_shadowOffset.x);
-		CFont::SetDropColor(m_shadowColor);
-	}
+	SetTextStyle(*this);
 
 	if(m_line1.m_text){
 		CFont::SetColor(m_line1.m_color);
@@ -88,12 +84,7 @@ CPlaceableShTextTwoLines::Draw(const CRGBA &color, float x, float y)
 	if(m_line1.m_text == nil && m_line2.m_text == nil)
 		return;
 
-	if(m_bRightJustify)
-		CFont::SetRightJustifyOn();
-	if(m_bDropShadow){
-		CFont::SetDropShadowPosition(m_shadowOffset.x);
-		CFont::SetDropColor(m_shadowColor);
-	}
+	SetTextStyle(*this);
 
 	if(m_line1.m_text){
 		CFont::SetColor(color);
