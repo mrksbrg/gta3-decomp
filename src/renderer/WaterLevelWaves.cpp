@@ -356,58 +356,58 @@ CWaterLevel::AllocateBoatWakeArray()
 
 	for ( int32 geom = 0; geom < MAX_BOAT_WAKES; geom++ )
 	{
-		if ( apGeomArray[geom] == nil )
+		if ( !(apGeomArray[geom] == nil) )
+			continue;
+
+		apGeomArray[geom] = RpGeometryCreate(9*9, 8*8*2, rpGEOMETRYTRISTRIP
+														| rpGEOMETRYPRELIT
+														| rpGEOMETRYMODULATEMATERIALCOLOR
+														| rpGEOMETRYTEXTURED);
+		ASSERT(apGeomArray[geom] != nil);
+
+		RpTriangle *geomTriangles = RpGeometryGetTriangles(apGeomArray[geom]);
+		
+		ASSERT( geomTriangles != nil );
+
+		for ( int32 i = 0; i < 8; i++ )
 		{
-			apGeomArray[geom] = RpGeometryCreate(9*9, 8*8*2, rpGEOMETRYTRISTRIP
-															| rpGEOMETRYPRELIT
-															| rpGEOMETRYMODULATEMATERIALCOLOR
-															| rpGEOMETRYTEXTURED);
-			ASSERT(apGeomArray[geom] != nil);
-
-			RpTriangle *geomTriangles = RpGeometryGetTriangles(apGeomArray[geom]);
-			
-			ASSERT( geomTriangles != nil );
-
-			for ( int32 i = 0; i < 8; i++ )
+			for ( int32 j = 0; j < 8; j++ )
 			{
-				for ( int32 j = 0; j < 8; j++ )
-				{
-					
-					/*  
-						[B]       [C]
-						 ***********
-						 *       * *
-						 *     *   *
-						 *   *     *
-						 * *       *
-						 ***********
-						[A]       [D]
-					*/
-					
-					
-					RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
-						&geomTriangles[2 * 8*i + 2*j + 0], /*A*/i*9+j+0, /*B*/i*9+j+1,   /*C*/i*9+j+9+1);
-					
-					RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
-						&geomTriangles[2 * 8*i + 2*j + 1], /*A*/i*9+j+0, /*C*/i*9+j+9+1, /*D*/i*9+j+9  );
+				
+				/*  
+					[B]       [C]
+					 ***********
+					 *       * *
+					 *     *   *
+					 *   *     *
+					 * *       *
+					 ***********
+					[A]       [D]
+				*/
+				
+				
+				RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
+					&geomTriangles[2 * 8*i + 2*j + 0], /*A*/i*9+j+0, /*B*/i*9+j+1,   /*C*/i*9+j+9+1);
+				
+				RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
+					&geomTriangles[2 * 8*i + 2*j + 1], /*A*/i*9+j+0, /*C*/i*9+j+9+1, /*D*/i*9+j+9  );
 
-					RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 0], wavyMaterial);
-					
-					RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 1], wavyMaterial);
-				}
+				RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 0], wavyMaterial);
+				
+				RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 1], wavyMaterial);
 			}
-
-			RpMorphTarget *geomMorphTarget = RpGeometryGetMorphTarget(apGeomArray[geom], 0);
-			RwV3d         *geomVertices    = RpMorphTargetGetVertices(geomMorphTarget);
-			
-			ASSERT( geomMorphTarget != nil );
-			ASSERT( geomVertices != nil );
-
-			InitBoatWakeVertices(geomVertices);
-
-			RpMorphTargetSetBoundingSphere(geomMorphTarget, RpMorphTargetGetBoundingSphere(wavyMorphTarget));			
-			RpGeometryUnlock(apGeomArray[geom]);
 		}
+
+		RpMorphTarget *geomMorphTarget = RpGeometryGetMorphTarget(apGeomArray[geom], 0);
+		RwV3d         *geomVertices    = RpMorphTargetGetVertices(geomMorphTarget);
+		
+		ASSERT( geomMorphTarget != nil );
+		ASSERT( geomVertices != nil );
+
+		InitBoatWakeVertices(geomVertices);
+
+		RpMorphTargetSetBoundingSphere(geomMorphTarget, RpMorphTargetGetBoundingSphere(wavyMorphTarget));			
+		RpGeometryUnlock(apGeomArray[geom]);
 	}
 
 	POP_MEMID();
