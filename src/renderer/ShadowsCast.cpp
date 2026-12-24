@@ -313,6 +313,29 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 	return numVerts;
 }
 
+static void
+SetShadowPoints(CVector *Points, CEntity *pEntity, CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY)
+{
+	float fFrontRight    = DotProduct2D(CVector2D(fFrontX, fFrontY),     pEntity->GetRight());
+	float fFrontForward  = DotProduct2D(CVector2D(fFrontX, fFrontY),     pEntity->GetForward());
+	float fSideRight     = DotProduct2D(CVector2D(fSideX, fSideY),       pEntity->GetRight());
+	float fSideForward   = DotProduct2D(CVector2D(fSideX, fSideY),       pEntity->GetForward());
+	float fLengthRight   = DotProduct2D(*pPosn - pEntity->GetPosition(), pEntity->GetRight());
+	float fLengthForward = DotProduct2D(*pPosn - pEntity->GetPosition(), pEntity->GetForward());
+
+	Points[0].x = (fLengthRight   + fFrontRight  )  - fSideRight;
+	Points[0].y = (fLengthForward + fFrontForward)  - fSideForward;
+
+	Points[1].x = fSideRight      + (fLengthRight   + fFrontRight);
+	Points[1].y = fSideForward    + (fLengthForward + fFrontForward);
+                                  
+	Points[2].x = fSideRight      + (fLengthRight   - fFrontRight);
+	Points[2].y = fSideForward    + (fLengthForward - fFrontForward);
+
+	Points[3].x = (fLengthRight   - fFrontRight)    - fSideRight;
+	Points[3].y = (fLengthForward - fFrontForward)  - fSideForward;
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -342,24 +365,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 	
 	CCollision::CalculateTrianglePlanes(pCol);
 
-	float fFrontRight    = DotProduct2D(CVector2D(fFrontX, fFrontY),     pEntity->GetRight());
-	float fFrontForward  = DotProduct2D(CVector2D(fFrontX, fFrontY),     pEntity->GetForward());
-	float fSideRight     = DotProduct2D(CVector2D(fSideX, fSideY),       pEntity->GetRight());
-	float fSideForward   = DotProduct2D(CVector2D(fSideX, fSideY),       pEntity->GetForward());
-	float fLengthRight   = DotProduct2D(*pPosn - pEntity->GetPosition(), pEntity->GetRight());
-	float fLengthForward = DotProduct2D(*pPosn - pEntity->GetPosition(), pEntity->GetForward());
-
-	Points[0].x = (fLengthRight   + fFrontRight  )  - fSideRight;
-	Points[0].y = (fLengthForward + fFrontForward)  - fSideForward;
-
-	Points[1].x = fSideRight      + (fLengthRight   + fFrontRight);
-	Points[1].y = fSideForward    + (fLengthForward + fFrontForward);
-                                  
-	Points[2].x = fSideRight      + (fLengthRight   - fFrontRight);
-	Points[2].y = fSideForward    + (fLengthForward - fFrontForward);
-
-	Points[3].x = (fLengthRight   - fFrontRight)    - fSideRight;
-	Points[3].y = (fLengthForward - fFrontForward)  - fSideForward;
+	SetShadowPoints(Points, pEntity, pPosn, fFrontX, fFrontY, fSideX, fSideY);
 
 	float MinX = Min(Min(Points[0].x, Points[1].x), Min(Points[2].x, Points[3].x));
 	float MaxX = Max(Max(Points[0].x, Points[1].x), Max(Points[2].x, Points[3].x));
