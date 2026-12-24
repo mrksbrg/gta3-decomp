@@ -69,3 +69,4 @@ src/audio/AudioCollisionSound.cpp,src/audio/AudioCollision.cpp,f1db8fa457
 src/peds/PlayerFirstPerson.cpp,src/peds/PlayerControl.cpp,316954ff2d
 src/vehicles/BoatWake.cpp,src/vehicles/Boat.cpp,5cbaf9df64
 src/weapons/WeaponProjectile.cpp,src/weapons/WeaponSpread.cpp,2ba7ebfa5c
+src/collision/CollisionTestLine.cpp,src/collision/CollisionTest.cpp,30dcccbb76
