@@ -335,15 +335,22 @@ bool CCrane::RotateCarriedCarProperly()
 	return false;
 }
 
+static float
+LimitToHalfTurn(float fHookAngleDelta)
+{
+	while (fHookAngleDelta > PI)
+		fHookAngleDelta -= TWOPI;
+	while (fHookAngleDelta < -PI)
+		fHookAngleDelta += TWOPI;
+	return fHookAngleDelta;
+}
+
 static bool
 TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 {
 	bool bAngleMovementFinished;
 	float fHookAngleDelta = fAngleToTarget - crane->m_fHookAngle;
-	while (fHookAngleDelta > PI)
-		fHookAngleDelta -= TWOPI;
-	while (fHookAngleDelta < -PI)
-		fHookAngleDelta += TWOPI;
+	fHookAngleDelta = LimitToHalfTurn(fHookAngleDelta);
 	float fHookAngleChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_ANGLE_MOVEMENT_SPEED;
 	if (Abs(fHookAngleDelta) < fHookAngleChangeThisFrame) {
 		crane->m_fHookAngle = fAngleToTarget;
