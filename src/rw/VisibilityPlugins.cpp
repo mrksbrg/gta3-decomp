@@ -293,11 +293,13 @@ CVisibilityPlugins::RenderAlphaAtomics(void)
 		RENDERCALLBACK(node->item.atomic);
 }
 
+#ifdef EXTENDED_PIPELINES
 static bool
 IsHiddenInReflections(CEntity *e)
 {
 	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
 }
+#endif
 
 void
 CVisibilityPlugins::RenderFadingEntities(void)

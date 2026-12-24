@@ -242,6 +242,18 @@ IsUpJustPressed(void)
 	return CPad::GetPad(0)->GetUpJustDown() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown();
 }
 
+static bool
+IsRightJustPressed(void)
+{
+	return CPad::GetPad(0)->GetRightJustDown() || CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetDPadRightJustDown();
+}
+
+static bool
+IsLeftJustPressed(void)
+{
+	return CPad::GetPad(0)->GetLeftJustDown() || CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown();
+}
+
 static void
 RestoreSoundSettings(CMenuManager *menu)
 {
@@ -1072,7 +1084,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 	}
 
-	if (CPad::GetPad(0)->GetRightJustDown() || CPad::GetPad(0)->GetAnaloguePadRight() || CPad::GetPad(0)->GetDPadRightJustDown()) {
+	if (IsRightJustPressed()) {
 		m_bShowMouse = false;
 		increase = true;
 	} else if (
@@ -1085,7 +1097,7 @@ CMenuManager::ProcessButtonPresses(void)
 		m_bShowMouse = true;
 	}
 
-	if (CPad::GetPad(0)->GetLeftJustDown() || CPad::GetPad(0)->GetAnaloguePadLeft() || CPad::GetPad(0)->GetDPadLeftJustDown()) {
+	if (IsLeftJustPressed()) {
 		m_bShowMouse = false;
 		decrease = true;
 	} else if (

@@ -225,6 +225,347 @@ AllocateTestGrid(CCullZone *zone)
 	memset(pMem, 0, Memsize);
 }
 
+static void
+SetTestPoint(int i, int x, int y, int z)
+{
+	aTestPointsX[i] = x;
+	aTestPointsY[i] = y;
+	aTestPointsZ[i] = z;
+}
+
+static void
+AddHardcodedPoints(CCullZone *zone)
+{
+	for(int i = 0; i < ARRAY_SIZE(ExtraFudgePointsCoors); i++)
+		if(zone->PointFallsWithinZone(ExtraFudgePointsCoors[i], 0.0f)){
+			int x = ElementsX * (ExtraFudgePointsCoors[i].x-zone->minx)/(zone->maxx-zone->minx);
+			int y = ElementsY * (ExtraFudgePointsCoors[i].y-zone->miny)/(zone->maxy-zone->miny);
+			int z = ElementsZ * (ExtraFudgePointsCoors[i].z-zone->minz)/(zone->maxz-zone->minz);
+			if(MEM(x, y, z) & FLAG_FREE){
+				SetTestPoint(NumTestPoints, x, y, z);
+				NumTestPoints++;
+			}
+		}
+}
+
+static void
+FindBoundPointsAtX(int x, bool &done)
+{
+	done = false;
+	int minA = 10000;
+	int minB = 10000;
+	int maxA = -10000;
+	int maxB = -10000;
+	for(int y = 0; y < ElementsY; y++)
+		for(int z = 0; z < ElementsZ; z++)
+			if(MEM(x, y, z) & FLAG_FREE){
+				if(y + z < minA){
+					minA = y + z;
+					SetTestPoint(NumTestPoints, x, y, z);
+				}
+				if(y + z > maxA){
+					maxA = y + z;
+					SetTestPoint(NumTestPoints+1, x, y, z);
+				}
+				if(y - z < minB){
+					minB = y - z;
+					SetTestPoint(NumTestPoints+2, x, y, z);
+				}
+				if(y - z > maxB){
+					maxB = y - z;
+					SetTestPoint(NumTestPoints+3, x, y, z);
+				}
+				done = true;
+			}
+}
+
+static void
+FindBoundPointsAtY(int y, bool &done)
+{
+	done = false;
+	int minA = 10000;
+	int minB = 10000;
+	int maxA = -10000;
+	int maxB = -10000;
+	for(int x = 0; x < ElementsX; x++)
+		for(int z = 0; z < ElementsZ; z++)
+			if(MEM(x, y, z) & FLAG_FREE){
+				if(x + z < minA){
+					minA = x + z;
+					SetTestPoint(NumTestPoints, x, y, z);
+				}
+				if(x + z > maxA){
+					maxA = x + z;
+					SetTestPoint(NumTestPoints+1, x, y, z);
+				}
+				if(x - z < minB){
+					minB = x - z;
+					SetTestPoint(NumTestPoints+2, x, y, z);
+				}
+				if(x - z > maxB){
+					maxB = x - z;
+					SetTestPoint(NumTestPoints+3, x, y, z);
+				}
+				done = true;
+			}
+}
+
+static void
+FindBoundPointsAtZ(int z, bool &done)
+{
+	done = false;
+	int minA = 10000;
+	int minB = 10000;
+	int maxA = -10000;
+	int maxB = -10000;
+	for(int x = 0; x < ElementsX; x++)
+		for(int y = 0; y < ElementsY; y++)
+			if(MEM(x, y, z) & FLAG_FREE){
+				if(x + y < minA){
+					minA = x + y;
+					SetTestPoint(NumTestPoints, x, y, z);
+				}
+				if(x + y > maxA){
+					maxA = x + y;
+					SetTestPoint(NumTestPoints+1, x, y, z);
+				}
+				if(x - y < minB){
+					minB = x - y;
+					SetTestPoint(NumTestPoints+2, x, y, z);
+				}
+				if(x - y > maxB){
+					maxB = x - y;
+					SetTestPoint(NumTestPoints+3, x, y, z);
+				}
+				done = true;
+			}
+}
+
+static void
+RemovePoint(int j)
+{
+	for(int k = j; k < NumTestPoints-1; k++){
+		aTestPointsX[k] = aTestPointsX[k+1];
+		aTestPointsY[k] = aTestPointsY[k+1];
+		aTestPointsZ[k] = aTestPointsZ[k+1];
+	}
+	NumTestPoints--;
+}
+
+static bool
+IsSamePoint(int i, int j)
+{
+	return aTestPointsX[j] == aTestPointsX[i] &&
+	       aTestPointsY[j] == aTestPointsY[i] &&
+	       aTestPointsZ[j] == aTestPointsZ[i];
+}
+
+static void
+RemoveDuplicatePoints(void)
+{
+	for(int i = 0; i < NumTestPoints; i++)
+		for(int j = i+1; j < NumTestPoints; j++)
+			if(IsSamePoint(i, j)){
+				// get rid of [j]
+				RemovePoint(j);
+			}
+}
+
+static void
+MarkNeighbours(CCullZone *zone, int x, int y, int z)
+{
+	float pX = x*StepX + zone->minx;
+	float pY = y*StepY + zone->miny;
+	float pZ = z*StepZ + zone->minz;
+
+	if(x > 0){
+		if(!(MEM(x-1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ)))
+			MEM(x-1, y, z) |= FLAG_FREE;
+	}
+	if(x < ElementsX-1){
+		if(!(MEM(x+1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ)))
+			MEM(x+1, y, z) |= FLAG_FREE;
+	}
+
+	if(y > 0){
+		if(!(MEM(x, y-1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ)))
+			MEM(x, y-1, z) |= FLAG_FREE;
+	}
+	if(y < ElementsY-1){
+		if(!(MEM(x, y+1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ)))
+			MEM(x, y+1, z) |= FLAG_FREE;
+	}
+
+	if(z > 0){
+		if(!(MEM(x, y, z-1) & (FLAG_FREE | FLAG_PROCESSED)) &&
+		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ)))
+			MEM(x, y, z-1) |= FLAG_FREE;
+	}
+	if(z < ElementsZ-1){
+		if(!(MEM(x, y, z+1) & (FLAG_FREE | FLAG_PROCESSED)) &&
+		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ)))
+			MEM(x, y, z+1) |= FLAG_FREE;
+	}
+}
+
+static void
+MarkFreeColumn(CCullZone *zone, int x, int y, bool &notDoneYet)
+{
+	for(int z = 0; z < ElementsZ; z++){
+		if(!(MEM(x, y, z) & FLAG_FREE) || MEM(x, y, z) & FLAG_PROCESSED)
+			continue;
+
+		MarkNeighbours(zone, x, y, z);
+
+		notDoneYet = true;
+		MEM(x, y, z) |= FLAG_PROCESSED;
+	}
+}
+
+static void
+MarkFreePoints(CCullZone *zone)
+{
+	bool notDoneYet;
+	do{
+		notDoneYet = false;
+		for(int x = 0; x < ElementsX; x++){
+			for(int y = 0; y < ElementsY; y++){
+				MarkFreeColumn(zone, x, y, notDoneYet);
+			}
+		}
+	}while(notDoneYet);
+}
+
+static void
+GrowBoundsYZ(int y, int z)
+{
+	if(y < MinValY) MinValY = y;
+	if(z < MinValZ) MinValZ = z;
+	if(y > MaxValY) MaxValY = y;
+	if(z > MaxValZ) MaxValZ = z;
+}
+
+static void
+PickPointsAtX(int x)
+{
+	for(Point1 = 0; Point1 < 2; Point1++)
+		for(Point2 = 0; Point2 < 2; Point2++){
+			NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
+			NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
+			if(MEM(x, NewPointY, NewPointZ) & FLAG_FREE){
+				SetTestPoint(NumTestPoints, x, NewPointY, NewPointZ);
+				NumTestPoints++;
+			}
+		}
+}
+
+static void
+AddTestPointsAtX(int x)
+{
+	int y, z;
+
+	MinValY = 999999;
+	MinValZ = 999999;
+	MaxValY = 0;
+	MaxValZ = 0;
+	for(y = 0; y < ElementsY; y++)
+		for(z = 0; z < ElementsZ; z++)
+			if(MEM(x, y, z) & FLAG_FREE){
+				GrowBoundsYZ(y, z);
+			}
+	// pick 4 points in the found bounds and add new test points
+	if(MaxValY != 0 && MaxValZ != 0)
+		PickPointsAtX(x);
+}
+
+static void
+GrowBoundsXZ(int x, int z)
+{
+	if(x < MinValX) MinValX = x;
+	if(z < MinValZ) MinValZ = z;
+	if(x > MaxValX) MaxValX = x;
+	if(z > MaxValZ) MaxValZ = z;
+}
+
+static void
+PickPointsAtY(int y)
+{
+	for(Point1 = 0; Point1 < 2; Point1++)
+		for(Point2 = 0; Point2 < 2; Point2++){
+			NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
+			NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
+			if(MEM(NewPointX, y, NewPointZ) & FLAG_FREE){
+				SetTestPoint(NumTestPoints, NewPointX, y, NewPointZ);
+				NumTestPoints++;
+			}
+		}
+}
+
+static void
+AddTestPointsAtY(int y)
+{
+	int x, z;
+
+	MinValX = 999999;
+	MinValZ = 999999;
+	MaxValX = 0;
+	MaxValZ = 0;
+	for(x = 0; x < ElementsX; x++)
+		for(z = 0; z < ElementsZ; z++)
+			if(MEM(x, y, z) & FLAG_FREE){
+				GrowBoundsXZ(x, z);
+			}
+	// pick 4 points in the found bounds and add new test points
+	if(MaxValX != 0 && MaxValZ != 0)
+		PickPointsAtY(y);
+}
+
+static void
+GrowBoundsXY(int x, int y)
+{
+	if(x < MinValX) MinValX = x;
+	if(y < MinValY) MinValY = y;
+	if(x > MaxValX) MaxValX = x;
+	if(y > MaxValY) MaxValY = y;
+}
+
+static void
+PickPointsAtZ(int z)
+{
+	for(Point1 = 0; Point1 < 2; Point1++)
+		for(Point2 = 0; Point2 < 2; Point2++){
+			NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
+			NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
+			if(MEM(NewPointX, NewPointY, z) & FLAG_FREE){
+				SetTestPoint(NumTestPoints, NewPointX, NewPointY, z);
+				NumTestPoints++;
+			}
+		}
+}
+
+static void
+AddTestPointsAtZ(int z)
+{
+	int x, y;
+
+	MinValX = 999999;
+	MinValY = 999999;
+	MaxValX = 0;
+	MaxValY = 0;
+	for(x = 0; x < ElementsX; x++)
+		for(y = 0; y < ElementsY; y++)
+			if(MEM(x, y, z) & FLAG_FREE){
+				GrowBoundsXY(x, y);
+			}
+	// pick 4 points in the found bounds and add new test points
+	if(MaxValX != 0 && MaxValY != 0)
+		PickPointsAtZ(z);
+}
+
 void
 CCullZone::FindTestPoints()
 {
@@ -245,51 +586,10 @@ CCullZone::FindTestPoints()
 
 	// NB: we just assume the start position is free here!
 	MEM(x, y, z) |= FLAG_FREE;
-	aTestPointsX[NumTestPoints] = x;
-	aTestPointsY[NumTestPoints] = y;
-	aTestPointsZ[NumTestPoints] = z;
+	SetTestPoint(NumTestPoints, x, y, z);
 	NumTestPoints++;
 
-	bool notDoneYet;
-	do{
-		notDoneYet = false;
-		for(x = 0; x < ElementsX; x++){
-			for(y = 0; y < ElementsY; y++){
-				for(z = 0; z < ElementsZ; z++){
-					if(!(MEM(x, y, z) & FLAG_FREE) || MEM(x, y, z) & FLAG_PROCESSED)
-						continue;
-
-					float pX = x*StepX + minx;
-					float pY = y*StepY + miny;
-					float pZ = z*StepZ + minz;
-
-					if(x > 0 && !(MEM(x-1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !TestLine(CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ)))
-						MEM(x-1, y, z) |= FLAG_FREE;
-					if(x < ElementsX-1 && !(MEM(x+1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !TestLine(CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ)))
-						MEM(x+1, y, z) |= FLAG_FREE;
-
-					if(y > 0 && !(MEM(x, y-1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !TestLine(CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ)))
-						MEM(x, y-1, z) |= FLAG_FREE;
-					if(y < ElementsY-1 && !(MEM(x, y+1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !TestLine(CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ)))
-						MEM(x, y+1, z) |= FLAG_FREE;
-
-					if(z > 0 && !(MEM(x, y, z-1) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ)))
-						MEM(x, y, z-1) |= FLAG_FREE;
-					if(z < ElementsZ-1 && !(MEM(x, y, z+1) & (FLAG_FREE | FLAG_PROCESSED)) &&
-					   !TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ)))
-						MEM(x, y, z+1) |= FLAG_FREE;
-
-					notDoneYet = true;
-					MEM(x, y, z) |= FLAG_PROCESSED;
-				}
-			}
-		}
-	}while(notDoneYet);
+	MarkFreePoints(this);
 
 	bool done;
 
@@ -298,40 +598,7 @@ CCullZone::FindTestPoints()
 	// increase x, bounds in y and z
 	x = 0;
 	do{
-		done = false;
-		int minA = 10000;
-		int minB = 10000;
-		int maxA = -10000;
-		int maxB = -10000;
-		for(y = 0; y < ElementsY; y++)
-			for(z = 0; z < ElementsZ; z++)
-				if(MEM(x, y, z) & FLAG_FREE){
-					if(y + z < minA){
-						minA = y + z;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
-					}
-					if(y + z > maxA){
-						maxA = y + z;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
-					}
-					if(y - z < minB){
-						minB = y - z;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
-					}
-					if(y - z > maxB){
-						maxB = y - z;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
-					}
-					done = true;
-				}
+		FindBoundPointsAtX(x, done);
 		x++;
 	}while(!done);
 	NumTestPoints += 4;
@@ -339,40 +606,7 @@ CCullZone::FindTestPoints()
 	// decrease x, bounds in y and z
 	x = ElementsX-1;
 	do{
-		done = false;
-		int minA = 10000;
-		int minB = 10000;
-		int maxA = -10000;
-		int maxB = -10000;
-		for(y = 0; y < ElementsY; y++)
-			for(z = 0; z < ElementsZ; z++)
-				if(MEM(x, y, z) & FLAG_FREE){
-					if(y + z < minA){
-						minA = y + z;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
-					}
-					if(y + z > maxA){
-						maxA = y + z;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
-					}
-					if(y - z < minB){
-						minB = y - z;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
-					}
-					if(y - z > maxB){
-						maxB = y - z;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
-					}
-					done = true;
-				}
+		FindBoundPointsAtX(x, done);
 		x--;
 	}while(!done);
 	NumTestPoints += 4;
@@ -380,40 +614,7 @@ CCullZone::FindTestPoints()
 	// increase y, bounds in x and z
 	y = 0;
 	do{
-		done = false;
-		int minA = 10000;
-		int minB = 10000;
-		int maxA = -10000;
-		int maxB = -10000;
-		for(x = 0; x < ElementsX; x++)
-			for(z = 0; z < ElementsZ; z++)
-				if(MEM(x, y, z) & FLAG_FREE){
-					if(x + z < minA){
-						minA = x + z;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
-					}
-					if(x + z > maxA){
-						maxA = x + z;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
-					}
-					if(x - z < minB){
-						minB = x - z;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
-					}
-					if(x - z > maxB){
-						maxB = x - z;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
-					}
-					done = true;
-				}
+		FindBoundPointsAtY(y, done);
 		y++;
 	}while(!done);
 	NumTestPoints += 4;
@@ -421,40 +622,7 @@ CCullZone::FindTestPoints()
 	// decrease y, bounds in x and z
 	y = ElementsY-1;
 	do{
-		done = false;
-		int minA = 10000;
-		int minB = 10000;
-		int maxA = -10000;
-		int maxB = -10000;
-		for(x = 0; x < ElementsX; x++)
-			for(z = 0; z < ElementsZ; z++)
-				if(MEM(x, y, z) & FLAG_FREE){
-					if(x + z < minA){
-						minA = x + z;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
-					}
-					if(x + z > maxA){
-						maxA = x + z;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
-					}
-					if(x - z < minB){
-						minB = x - z;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
-					}
-					if(x - z > maxB){
-						maxB = x - z;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
-					}
-					done = true;
-				}
+		FindBoundPointsAtY(y, done);
 		y--;
 	}while(!done);
 	NumTestPoints += 4;
@@ -462,40 +630,7 @@ CCullZone::FindTestPoints()
 	// increase z, bounds in x and y
 	z = 0;
 	do{
-		done = false;
-		int minA = 10000;
-		int minB = 10000;
-		int maxA = -10000;
-		int maxB = -10000;
-		for(x = 0; x < ElementsX; x++)
-			for(y = 0; y < ElementsY; y++)
-				if(MEM(x, y, z) & FLAG_FREE){
-					if(x + y < minA){
-						minA = x + y;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
-					}
-					if(x + y > maxA){
-						maxA = x + y;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
-					}
-					if(x - y < minB){
-						minB = x - y;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
-					}
-					if(x - y > maxB){
-						maxB = x - y;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
-					}
-					done = true;
-				}
+		FindBoundPointsAtZ(z, done);
 		z++;
 	}while(!done);
 	NumTestPoints += 4;
@@ -503,40 +638,7 @@ CCullZone::FindTestPoints()
 	// decrease z, bounds in x and y
 	z = ElementsZ-1;
 	do{
-		done = false;
-		int minA = 10000;
-		int minB = 10000;
-		int maxA = -10000;
-		int maxB = -10000;
-		for(x = 0; x < ElementsX; x++)
-			for(y = 0; y < ElementsY; y++)
-				if(MEM(x, y, z) & FLAG_FREE){
-					if(x + y < minA){
-						minA = x + y;
-						aTestPointsX[NumTestPoints] = x;
-						aTestPointsY[NumTestPoints] = y;
-						aTestPointsZ[NumTestPoints] = z;
-					}
-					if(x + y > maxA){
-						maxA = x + y;
-						aTestPointsX[NumTestPoints+1] = x;
-						aTestPointsY[NumTestPoints+1] = y;
-						aTestPointsZ[NumTestPoints+1] = z;
-					}
-					if(x - y < minB){
-						minB = x - y;
-						aTestPointsX[NumTestPoints+2] = x;
-						aTestPointsY[NumTestPoints+2] = y;
-						aTestPointsZ[NumTestPoints+2] = z;
-					}
-					if(x - y > maxB){
-						maxB = x - y;
-						aTestPointsX[NumTestPoints+3] = x;
-						aTestPointsY[NumTestPoints+3] = y;
-						aTestPointsZ[NumTestPoints+3] = z;
-					}
-					done = true;
-				}
+		FindBoundPointsAtZ(z, done);
 		z--;
 	}while(!done);
 	NumTestPoints += 4;
@@ -544,195 +646,28 @@ CCullZone::FindTestPoints()
 	// divide the axis aligned bounding planes into 4 and place some test points
 
 	// x = 0 plane
-	MinValY = 999999;
-	MinValZ = 999999;
-	MaxValY = 0;
-	MaxValZ = 0;
-	for(y = 0; y < ElementsY; y++)
-		for(z = 0; z < ElementsZ; z++)
-			if(MEM(0, y, z) & FLAG_FREE){
-				if(y < MinValY) MinValY = y;
-				if(z < MinValZ) MinValZ = z;
-				if(y > MaxValY) MaxValY = y;
-				if(z > MaxValZ) MaxValZ = z;
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValY != 0 && MaxValZ != 0)
-		for(Point1 = 0; Point1 < 2; Point1++)
-			for(Point2 = 0; Point2 < 2; Point2++){
-				NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-				if(MEM(0, NewPointY, NewPointZ) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = 0;
-					aTestPointsY[NumTestPoints] = NewPointY;
-					aTestPointsZ[NumTestPoints] = NewPointZ;
-					NumTestPoints++;
-				}
-			}
+	AddTestPointsAtX(0);
 
 	// x = ElementsX-1 plane
-	MinValY = 999999;
-	MinValZ = 999999;
-	MaxValY = 0;
-	MaxValZ = 0;
-	for(y = 0; y < ElementsY; y++)
-		for(z = 0; z < ElementsZ; z++)
-			if(MEM(ElementsX-1, y, z) & FLAG_FREE){
-				if(y < MinValY) MinValY = y;
-				if(z < MinValZ) MinValZ = z;
-				if(y > MaxValY) MaxValY = y;
-				if(z > MaxValZ) MaxValZ = z;
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValY != 0 && MaxValZ != 0)
-		for(Point1 = 0; Point1 < 2; Point1++)
-			for(Point2 = 0; Point2 < 2; Point2++){
-				NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-				if(MEM(ElementsX-1, NewPointY, NewPointZ) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = ElementsX-1;
-					aTestPointsY[NumTestPoints] = NewPointY;
-					aTestPointsZ[NumTestPoints] = NewPointZ;
-					NumTestPoints++;
-				}
-			}
+	AddTestPointsAtX(ElementsX-1);
 
 	// y = 0 plane
-	MinValX = 999999;
-	MinValZ = 999999;
-	MaxValX = 0;
-	MaxValZ = 0;
-	for(x = 0; x < ElementsX; x++)
-		for(z = 0; z < ElementsZ; z++)
-			if(MEM(x, 0, z) & FLAG_FREE){
-				if(x < MinValX) MinValX = x;
-				if(z < MinValZ) MinValZ = z;
-				if(x > MaxValX) MaxValX = x;
-				if(z > MaxValZ) MaxValZ = z;
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValX != 0 && MaxValZ != 0)
-		for(Point1 = 0; Point1 < 2; Point1++)
-			for(Point2 = 0; Point2 < 2; Point2++){
-				NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
-				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-				if(MEM(NewPointX, 0, NewPointZ) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = NewPointX;
-					aTestPointsY[NumTestPoints] = 0;
-					aTestPointsZ[NumTestPoints] = NewPointZ;
-					NumTestPoints++;
-				}
-			}
+	AddTestPointsAtY(0);
 
 	// y = ElementsY-1 plane
-	MinValX = 999999;
-	MinValZ = 999999;
-	MaxValX = 0;
-	MaxValZ = 0;
-	for(x = 0; x < ElementsX; x++)
-		for(z = 0; z < ElementsZ; z++)
-			if(MEM(x, ElementsY-1, z) & FLAG_FREE){
-				if(x < MinValX) MinValX = x;
-				if(z < MinValZ) MinValZ = z;
-				if(x > MaxValX) MaxValX = x;
-				if(z > MaxValZ) MaxValZ = z;
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValX != 0 && MaxValZ != 0)
-		for(Point1 = 0; Point1 < 2; Point1++)
-			for(Point2 = 0; Point2 < 2; Point2++){
-				NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
-				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-				if(MEM(NewPointX, ElementsY-1, NewPointZ) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = NewPointX;
-					aTestPointsY[NumTestPoints] = ElementsY-1;
-					aTestPointsZ[NumTestPoints] = NewPointZ;
-					NumTestPoints++;
-				}
-			}
+	AddTestPointsAtY(ElementsY-1);
 
 	// z = 0 plane
-	MinValX = 999999;
-	MinValY = 999999;
-	MaxValX = 0;
-	MaxValY = 0;
-	for(x = 0; x < ElementsX; x++)
-		for(y = 0; y < ElementsY; y++)
-			if(MEM(x, y, 0) & FLAG_FREE){
-				if(x < MinValX) MinValX = x;
-				if(y < MinValY) MinValY = y;
-				if(x > MaxValX) MaxValX = x;
-				if(y > MaxValY) MaxValY = y;
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValX != 0 && MaxValY != 0)
-		for(Point1 = 0; Point1 < 2; Point1++)
-			for(Point2 = 0; Point2 < 2; Point2++){
-				NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
-				NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-				if(MEM(NewPointX, NewPointY, 0) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = NewPointX;
-					aTestPointsY[NumTestPoints] = NewPointY;
-					aTestPointsZ[NumTestPoints] = 0;
-					NumTestPoints++;
-				}
-			}
+	AddTestPointsAtZ(0);
 
 	// z = ElementsZ-1 plane
-	MinValX = 999999;
-	MinValY = 999999;
-	MaxValX = 0;
-	MaxValY = 0;
-	for(x = 0; x < ElementsX; x++)
-		for(y = 0; y < ElementsY; y++)
-			if(MEM(x, y, ElementsZ-1) & FLAG_FREE){
-				if(x < MinValX) MinValX = x;
-				if(y < MinValY) MinValY = y;
-				if(x > MaxValX) MaxValX = x;
-				if(y > MaxValY) MaxValY = y;
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValX != 0 && MaxValY != 0)
-		for(Point1 = 0; Point1 < 2; Point1++)
-			for(Point2 = 0; Point2 < 2; Point2++){
-				NewPointX = (Point1 + 0.5f)*(MaxValX - MinValX)*0.5f + MinValX;
-				NewPointY = (Point2 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-				if(MEM(NewPointX, NewPointY, ElementsZ-1) & FLAG_FREE){
-					aTestPointsX[NumTestPoints] = NewPointX;
-					aTestPointsY[NumTestPoints] = NewPointY;
-					aTestPointsZ[NumTestPoints] = ElementsZ-1;
-					NumTestPoints++;
-				}
-			}
+	AddTestPointsAtZ(ElementsZ-1);
 
 	// add some hardcoded test points
-	for(int i = 0; i < ARRAY_SIZE(ExtraFudgePointsCoors); i++)
-		if(PointFallsWithinZone(ExtraFudgePointsCoors[i], 0.0f)){
-			x = ElementsX * (ExtraFudgePointsCoors[i].x-minx)/(maxx-minx);
-			y = ElementsY * (ExtraFudgePointsCoors[i].y-miny)/(maxy-miny);
-			z = ElementsZ * (ExtraFudgePointsCoors[i].z-minz)/(maxz-minz);
-			if(MEM(x, y, z) & FLAG_FREE){
-				aTestPointsX[NumTestPoints] = x;
-				aTestPointsY[NumTestPoints] = y;
-				aTestPointsZ[NumTestPoints] = z;
-				NumTestPoints++;
-			}
-		}
+	AddHardcodedPoints(this);
 
 	// remove duplicate points
-	for(int i = 0; i < NumTestPoints; i++)
-		for(int j = i+1; j < NumTestPoints; j++)
-			if(aTestPointsX[j] == aTestPointsX[i] &&
-			   aTestPointsY[j] == aTestPointsY[i] &&
-			   aTestPointsZ[j] == aTestPointsZ[i]){
-				// get rid of [j]
-				for(int k = j; k < NumTestPoints-1; k++){
-					aTestPointsX[k] = aTestPointsX[k+1];
-					aTestPointsY[k] = aTestPointsY[k+1];
-					aTestPointsZ[k] = aTestPointsZ[k+1];
-				}
-				NumTestPoints--;
-			}
+	RemoveDuplicatePoints();
 
 	// convert points to floating point
 	for(int i = 0; i < NumTestPoints; i++){

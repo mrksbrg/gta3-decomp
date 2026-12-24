@@ -62,6 +62,43 @@ const CRGBA HEADER_COLOR(0, 0, 0, 255);
 		fMapSize *= z2; \
 	} while(0) \
 
+static void
+MoveCrosshair(CMenuManager *menu, CVector2D &crosshair)
+{
+	if (menu->m_nMenuFadeAlpha != 255 && !menu->m_bShowMouse) {
+		crosshair.x = SCREEN_WIDTH / 2;
+		crosshair.y = SCREEN_HEIGHT / 2;
+	} else if (menu->m_bShowMouse) {
+		crosshair.x = menu->m_nMousePosX;
+		crosshair.y = menu->m_nMousePosY;
+	}
+}
+
+static void
+PlaceMarker(CVector2D &crosshair)
+{
+	if (crosshair.y > CMenuManager::fMapCenterY - CMenuManager::fMapSize && crosshair.y < CMenuManager::fMapCenterY + CMenuManager::fMapSize &&
+		crosshair.x > CMenuManager::fMapCenterX - CMenuManager::fMapSize && crosshair.x < CMenuManager::fMapCenterX + CMenuManager::fMapSize) {
+
+		float diffX = CMenuManager::fMapCenterX - CMenuManager::fMapSize, diffY = CMenuManager::fMapCenterY - CMenuManager::fMapSize;
+		float x = ((crosshair.x - diffX) / (CMenuManager::fMapSize * 2)) * 4000.0f - 2000.0f;
+		float y = 2000.0f - ((crosshair.y - diffY) / (CMenuManager::fMapSize * 2)) * 4000.0f;
+		CRadar::ToggleTargetMarker(x, y);
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	}
+}
+
+static void
+CenterMapOnPlayer(void)
+{
+	CVector2D radarSpacePlayer;
+	CVector2D screenSpacePlayer;
+	CRadar::TransformRealWorldPointToRadarSpace(radarSpacePlayer, CVector2D(FindPlayerCoors()));
+	CRadar::TransformRadarPointToScreenSpace(screenSpacePlayer, radarSpacePlayer);
+	CMenuManager::fMapCenterX = (-screenSpacePlayer.x) + SCREEN_WIDTH / 2;
+	CMenuManager::fMapCenterY = (-screenSpacePlayer.y) + SCREEN_HEIGHT / 2;
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -71,12 +108,7 @@ CMenuManager::PrintMap(void)
 
 	if (m_nMenuFadeAlpha < 255 && fMapCenterX == 0.f && fMapCenterY == 0.f) {
 		// Just entered. We need to do these transformations in here, because Radar knows whether map is active or not
-		CVector2D radarSpacePlayer;
-		CVector2D screenSpacePlayer;
-		CRadar::TransformRealWorldPointToRadarSpace(radarSpacePlayer, CVector2D(FindPlayerCoors()));
-		CRadar::TransformRadarPointToScreenSpace(screenSpacePlayer, radarSpacePlayer);
-		fMapCenterX = (-screenSpacePlayer.x) + SCREEN_WIDTH / 2;
-		fMapCenterY = (-screenSpacePlayer.y) + SCREEN_HEIGHT / 2;
+		CenterMapOnPlayer();
 	}
 
 	// Because fMapSize is half of the map length, and map consists of 3x3 tiles.
@@ -137,13 +169,7 @@ CMenuManager::PrintMap(void)
 	CRadar::DrawBlips();
 	static CVector2D mapCrosshair;
 
-	if (m_nMenuFadeAlpha != 255 && !m_bShowMouse) {
-		mapCrosshair.x = SCREEN_WIDTH / 2;
-		mapCrosshair.y = SCREEN_HEIGHT / 2;
-	} else if (m_bShowMouse) {
-		mapCrosshair.x = m_nMousePosX;
-		mapCrosshair.y = m_nMousePosY;
-	}
+	MoveCrosshair(this, mapCrosshair);
 
 	CSprite2d::DrawRect(CRect(mapCrosshair.x - MENU_X(1.0f), 0.0f,
 		mapCrosshair.x + MENU_X(1.0f), SCREEN_HEIGHT),
@@ -155,15 +181,7 @@ CMenuManager::PrintMap(void)
 	// Adding marker
 	if (m_nMenuFadeAlpha >= 255) {
 		if (CPad::GetPad(0)->GetRightMouseJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
-			if (mapCrosshair.y > fMapCenterY - fMapSize && mapCrosshair.y < fMapCenterY + fMapSize &&
-				mapCrosshair.x > fMapCenterX - fMapSize && mapCrosshair.x < fMapCenterX + fMapSize) {
-
-				float diffX = fMapCenterX - fMapSize, diffY = fMapCenterY - fMapSize;
-				float x = ((mapCrosshair.x - diffX) / (fMapSize * 2)) * 4000.0f - 2000.0f;
-				float y = 2000.0f - ((mapCrosshair.y - diffY) / (fMapSize * 2)) * 4000.0f;
-				CRadar::ToggleTargetMarker(x, y);
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			}
+			PlaceMarker(mapCrosshair);
 		}
 	}
 

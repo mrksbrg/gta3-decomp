@@ -42,6 +42,18 @@ LoadingScreenLoadingFile(const char *filename)
 	LoadingScreen("Loading the Game", gString, nil);
 }
 
+static void
+LoadObjectsOnce(bool &objectsLoaded)
+{
+	if(!objectsLoaded){
+		PUSH_MEMID(MEMID_DEF_MODELS);
+		CModelInfo::ConstructMloClumps();
+		POP_MEMID();
+		CObjectData::Initialise("DATA\\OBJECT.DAT");
+		objectsLoaded = true;
+	}
+}
+
 void
 CFileLoader::LoadLevel(const char *filename)
 {
@@ -106,13 +118,7 @@ CFileLoader::LoadLevel(const char *filename)
 			LoadingScreenLoadingFile(line + 4);
 			LoadObjectTypes(line + 4);
 		}else if(strncmp(line, "IPL", 3) == 0){
-			if(!objectsLoaded){
-				PUSH_MEMID(MEMID_DEF_MODELS);
-				CModelInfo::ConstructMloClumps();
-				POP_MEMID();
-				CObjectData::Initialise("DATA\\OBJECT.DAT");
-				objectsLoaded = true;
-			}
+			LoadObjectsOnce(objectsLoaded);
 			PUSH_MEMID(MEMID_WORLD);
 			LoadingScreenLoadingFile(line + 4);
 			LoadScene(line + 4);
@@ -250,12 +256,42 @@ LoadColLines(uint8 *&buf, CColModel &model)
 		model.lines = nil;
 }
 
+static void
+LoadColBoxes(uint8 *&buf, CColModel &model)
+{
+	if(model.numBoxes > 0){
+		model.boxes = (CColBox*)RwMalloc(model.numBoxes*sizeof(CColBox));
+		REGISTER_MEMPTR(&model.boxes);
+		for(int i = 0; i < model.numBoxes; i++){
+			model.boxes[i].Set(*(CVector*)buf, *(CVector*)(buf+12), buf[24], buf[25]);
+			buf += 28;
+		}
+	}else
+		model.boxes = nil;
+}
+
 static bool
 IsVertexTooFar(uint8 *buf)
 {
 	return Abs(*(float*)buf) >= 256.0f ||
 	       Abs(*(float*)(buf+4)) >= 256.0f ||
 	       Abs(*(float*)(buf+8)) >= 256.0f;
+}
+
+static void
+LoadColVertices(uint8 *&buf, CColModel &model, int32 numVertices, char *modelname)
+{
+	if(numVertices > 0){
+		model.vertices = (CompressedVector*)RwMalloc(numVertices*sizeof(CompressedVector));
+		REGISTER_MEMPTR(&model.vertices);
+		for(int i = 0; i < numVertices; i++){
+			model.vertices[i].Set(*(float*)buf, *(float*)(buf+4), *(float*)(buf+8));
+			if(IsVertexTooFar(buf))
+				printf("%s:Collision volume too big\n", modelname);
+			buf += 12;
+		}
+	}else
+		model.vertices = nil;
 }
 
 void
@@ -283,29 +319,11 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 
 	model.numBoxes = *(int16*)buf;
 	buf += 4;
-	if(model.numBoxes > 0){
-		model.boxes = (CColBox*)RwMalloc(model.numBoxes*sizeof(CColBox));
-		REGISTER_MEMPTR(&model.boxes);
-		for(i = 0; i < model.numBoxes; i++){
-			model.boxes[i].Set(*(CVector*)buf, *(CVector*)(buf+12), buf[24], buf[25]);
-			buf += 28;
-		}
-	}else
-		model.boxes = nil;
+	LoadColBoxes(buf, model);
 
 	int32 numVertices = *(int16*)buf;
 	buf += 4;
-	if(numVertices > 0){
-		model.vertices = (CompressedVector*)RwMalloc(numVertices*sizeof(CompressedVector));
-		REGISTER_MEMPTR(&model.vertices);
-		for(i = 0; i < numVertices; i++){
-			model.vertices[i].Set(*(float*)buf, *(float*)(buf+4), *(float*)(buf+8));
-			if(IsVertexTooFar(buf))
-				printf("%s:Collision volume too big\n", modelname);
-			buf += 12;
-		}
-	}else
-		model.vertices = nil;
+	LoadColVertices(buf, model, numVertices, modelname);
 
 	model.numTriangles = *(int16*)buf;
 	buf += 4;
