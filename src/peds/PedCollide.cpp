@@ -413,6 +413,12 @@ MakeRoomIfSeen(CPed *ped, CPed *collideWith, bool heLooksToUs)
 	}
 }
 
+static bool
+IsSlowEnoughToGiveWay(CPed *ped)
+{
+	return !ped->IsPlayer() || ((CPlayerPed*)ped)->m_fMoveSpeed <= 1.8f;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -433,7 +439,7 @@ CPed::CollideWithPed(CPed *collideWith)
 
 	if (IsWalkingSomewhere(this)) {
 
-		if ((!IsPlayer() || ((CPlayerPed*)this)->m_fMoveSpeed <= 1.8f)
+		if (IsSlowEnoughToGiveWay(this)
 			&& (IsPlayer() || heIsMissionChar && weAreMissionChar || IsNotRunning(this)
 #ifdef VC_PED_PORTS
 				|| m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && m_pedInObjective == collideWith
