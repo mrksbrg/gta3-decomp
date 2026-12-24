@@ -142,6 +142,14 @@ IsNotPointingGun(CPlayerPed *player)
 	return player->m_nPedState != PED_ATTACK && player->m_nPedState != PED_AIM_GUN;
 }
 
+static void
+RememberCamera(CPlayerPed *player)
+{
+	player->m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
+	player->m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
+	player->m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -206,9 +214,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			if (TurnsWhileAiming(weaponInfo, padUsed)) {
 				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
-				m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
-				m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
-				m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
+				RememberCamera(this);
 
 				// On this one we can rotate arm.
 				if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
