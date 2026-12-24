@@ -102,3 +102,4 @@ mac-100,src/renderer/Rubbish.cpp,function CRubbish::StirUp,2026-12-24 11:45,0e6d
 mac-101,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,2026-12-24 11:54,df63b1aef8,8.67,1,2026-12-24 11:55,3387983d9f,8.67,undone
 mac-102,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,2026-12-24 11:58,1125dc88bc,8.67,3,2026-12-24 11:59,55ae2644b0,9.24,kept
 mac-103,src/renderer/Clouds.cpp,smell nested and complex functions,2026-12-24 12:01,b0439be24b,8.46,2,2026-12-24 12:01,33bed7cb94,9.09,kept
+mac-104,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:06,56e1c726ba,5.47,,,,,open
