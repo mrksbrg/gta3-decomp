@@ -98,6 +98,15 @@ IsAnyFirstPersonMode(int16 mode)
 	       mode == CCam::MODE_HELICANNON_1STPERSON;
 }
 
+static bool
+WantsToLeaveFirstPerson(CCamera *cam)
+{
+	return CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetPedWalkUpDown() ||
+	       CPad::GetPad(0)->GetSquare() || CPad::GetPad(0)->GetTriangle() ||
+	       CPad::GetPad(0)->GetCross() || CPad::GetPad(0)->GetCircle() ||
+	       CTimer::GetTimeInMilliseconds() - cam->m_uiFirstPersonCamLastInputTime > 2850.0f;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -400,10 +409,7 @@ CCamera::CamControl(void)
 					m_bFirstPersonBeingUsed = true;
 				}else if(m_bFirstPersonBeingUsed){
 					// Or if we want to go back to 3rd person
-					if(CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetPedWalkUpDown() ||
-					   CPad::GetPad(0)->GetSquare() || CPad::GetPad(0)->GetTriangle() ||
-					   CPad::GetPad(0)->GetCross() || CPad::GetPad(0)->GetCircle() ||
-					   CTimer::GetTimeInMilliseconds() - m_uiFirstPersonCamLastInputTime > 2850.0f)
+					if(WantsToLeaveFirstPerson(this))
 						m_bFirstPersonBeingUsed = false;
 				}
 			}else
