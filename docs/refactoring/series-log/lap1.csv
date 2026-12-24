@@ -149,4 +149,4 @@ lap1-147,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 18:
 lap1-148,src/vehicles/VehicleAccess.cpp,function CVehicle::ShufflePassengersToMakeSpace,2026-12-24 08:57,276115e5d1,8.09,4,2026-12-24 08:57,c52106ed07,8.47,kept
 lap1-149,src/vehicles/Heli.cpp,function CHeli::UpdateHelis,2026-12-24 09:06,599eb5e83c,5.26,2,2026-12-24 09:06,76cdcb497d,5.57,kept
 lap1-150,src/vehicles/VehicleAccess.cpp,function CVehicle::CanPedExitCar,2026-12-24 09:09,2f97c66d7f,8.47,2,2026-12-24 09:09,24f799499d,8.61,kept
-lap1-151,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-24 09:16,f21207db29,9.13,,,,,open
+lap1-151,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-24 09:16,f21207db29,9.13,2,2026-12-24 09:17,392908db71,9.26,kept
