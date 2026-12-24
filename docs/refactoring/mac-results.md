@@ -17,6 +17,9 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 09:25 PASSED: campaign/mac-pr-04 at b12c1326c1e48526ff3018426c86af46f04448d4, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
+- 2026-12-24 09:16 NOT READY: campaign/mac-04 at 0f21b1cb4e1357b1689356239ec836a280ec75d9 passed 112 of 112, but holds the commits to undo above or below this line
+- 2026-12-24 09:08 FAILED: undo 0f21b1cb4e1357b1689356239ec836a280ec75d9, refused: not the same code in src/control/Garages.cpp: CGarage::Update differs
 - 2026-12-24 08:17 MOVED to lap1: Shadows.cpp, ShadowsPermanent.cpp, Particle.cpp, ParticleUpdate.cpp (src/renderer) and src/rw/VisibilityPlugins.cpp. Change nothing in them any more; if you have steps there that are not pushed, say so before lap1 starts. ShadowsStatic, ShadowsEntity, ShadowsCast, ParticleAdd and ParticleRender stay with mac; each has its own row in backlog.csv now.
 - 2026-12-24 09:25 MORE RUNS, AND A CORRECTION. (1) Seven more runs, 119 in all: every page of the menu, binding every key, playing with every key and button, the cheats. They execute 3,155 more places (48,522 to 51,677 of 78,806), most of them in Frontend and ControllerConfig; both coverage maps have them. (2) Correction of the line of 07:56: its planted wrong render state changed nothing on the screen, as the icon is drawn that way anyway, so it proved nothing. New faults (a wrong texture filter, wrong fog, a wrong weapon picture) really were missed by the trace. Replays can now compare textures and render states too, but this is still being tried on the original and on three versions: UNTIL A LINE HERE SAYS SO, DRAWING STEPS DO NOT COUNT ON REPLAYS and the rule of 07:56 stays.
 - 2026-12-24 09:25 KEEP these drawing steps, their differences were read (same textures and render states in the same order): in master 860749ef, 69b05418, 51873d03, 8b83f5da, dc217cfc, 26ee7171; in pull request 16 4d82e679, 319d7f89, 7d8a5b6b.
@@ -778,3 +781,7 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `7facb43116c12576a803087be32602e80f2139ac` | refactor(screendroplets): simplify ScreenDroplets::MoveDrop | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..3767db9ff913707614adedf80f76120fcae0318d` | 605 commits | all 112 runs, merged with 4d23a51410 | passed |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..d58ff5dcc5bbb87b27c0c6b6a3ca7cd64599fcde` | 607 commits | all 112 runs, merged with 0915da01bb | passed |
+| `f69cb7effe40b585facc13eb2262df4115e95e94` | refactor(GaragesControl): simplify CGarage::OpenThisGarage | identical code | passed |
+| `0f21b1cb4e1357b1689356239ec836a280ec75d9` | refactor(Garages): simplify CGarage::RemoveCarsBlockingDoorNotInside | text and compiled code | refused: not the same code in src/control/Garages.cpp: CGarage::Update differs |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..0f21b1cb4e1357b1689356239ec836a280ec75d9` | 610 commits | all 112 runs, merged with master only | passed |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..b12c1326c1e48526ff3018426c86af46f04448d4` | 605 commits | all 112 runs, merged with master only | passed |
