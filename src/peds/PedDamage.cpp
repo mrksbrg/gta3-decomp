@@ -174,6 +174,27 @@ LoseArmour(CPed *ped, CPlayerPed *player, float &healthImpact)
 	TakeDamageFromArmour(ped, healthImpact);
 }
 
+static bool
+IsNotDownYet(CPed *ped, AnimationId &dieAnim, float &dieDelta, float &dieSpeed)
+{
+	bool detectDieAnim = true;
+	if (ped->m_nPedState == PED_FALL || ped->m_nPedState == PED_GETUP) {
+		if (!ped->IsPedHeadAbovePos(-0.3f)) {
+			if (RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_FRONTAL))
+				dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
+			else
+				dieAnim = ANIM_STD_HIT_FLOOR;
+			dieDelta *= 2.0f;
+			dieSpeed = 0.5f;
+			detectDieAnim = false;
+		} else if (ped->m_nPedState == PED_FALL) {
+			dieAnim = ANIM_STD_NUM;
+			detectDieAnim = false;
+		}
+	}
+	return detectDieAnim;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -208,21 +229,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	else
 		healthImpact = damage * m_pedStats->m_defendWeakness;
 
-	bool detectDieAnim = true;
-	if (m_nPedState == PED_FALL || m_nPedState == PED_GETUP) {
-		if (!IsPedHeadAbovePos(-0.3f)) {
-			if (RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL))
-				dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
-			else
-				dieAnim = ANIM_STD_HIT_FLOOR;
-			dieDelta *= 2.0f;
-			dieSpeed = 0.5f;
-			detectDieAnim = false;
-		} else if (m_nPedState == PED_FALL) {
-			dieAnim = ANIM_STD_NUM;
-			detectDieAnim = false;
-		}
-	}
+	bool detectDieAnim = IsNotDownYet(this, dieAnim, dieDelta, dieSpeed);
 	if (detectDieAnim) {
 		switch (method) {
 			case WEAPONTYPE_UNARMED:
