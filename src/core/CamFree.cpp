@@ -877,6 +877,12 @@ IgnoreMovementUnlessForward(uint8 nextDirectionIsForward, float &xMovement, floa
 	}
 }
 
+static CVector
+FindPosBehind(const CVector &TargetCoors, const CVector &nextFront, float distance)
+{
+	return TargetCoors - nextFront * distance;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1142,13 +1148,9 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	float nextFrontY = -(Sin(Beta) * Cos(nextAlpha));
 	float nextFrontZ = Sin(nextAlpha);
 
-	m_aTargetHistoryPosOne.x = TargetCoors.x - nextFrontX * nextDistance;
-	m_aTargetHistoryPosOne.y = TargetCoors.y - nextFrontY * nextDistance;
-	m_aTargetHistoryPosOne.z = TargetCoors.z - nextFrontZ * nextDistance;
-
-	m_aTargetHistoryPosTwo.x = TargetCoors.x - nextFrontX * newDistance;
-	m_aTargetHistoryPosTwo.y = TargetCoors.y - nextFrontY * newDistance;
-	m_aTargetHistoryPosTwo.z = TargetCoors.z - nextFrontZ * newDistance;
+	CVector nextFront(nextFrontX, nextFrontY, nextFrontZ);
+	m_aTargetHistoryPosOne = FindPosBehind(TargetCoors, nextFront, nextDistance);
+	m_aTargetHistoryPosTwo = FindPosBehind(TargetCoors, nextFront, newDistance);
 
 	// SA calls SetColVarsVehicle in here
 	if (nextDirectionIsForward) {
