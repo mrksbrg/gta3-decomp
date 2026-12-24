@@ -468,6 +468,16 @@ SetStyleOfIntroText(intro_text_line &line)
 	CFont::SetFontStyle(FONT_LOCALE(line.m_nFont));
 }
 
+static void
+SlideBigMessageIn()
+{
+	BigMessageX[0] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
+	BigMessageAlpha[0] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
+
+	if (BigMessageAlpha[0] > 255.0f)
+		BigMessageAlpha[0] = 255.0f;
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1139,11 +1149,7 @@ void CHud::Draw()
 					FadeOutBigMessage();
 				}
 				else {
-					BigMessageX[0] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
-					BigMessageAlpha[0] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
-
-					if (BigMessageAlpha[0] > 255.0f)
-						BigMessageAlpha[0] = 255.0f;
+					SlideBigMessageIn();
 				}
 				CFont::SetColor(CRGBA(0, 0, 0, BigMessageAlpha[0]));
 
