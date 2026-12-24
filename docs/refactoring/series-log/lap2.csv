@@ -281,4 +281,4 @@ lap2-279,src/peds/PedPointGun.cpp,smell ClearAttack and FinishedAttackCB are com
 lap2-280,src/peds/PedGetInCar.cpp,smell PedAnimGetInCB is bumpy,2026-12-24 20:38,13bbfe3456,9.43,1,2026-12-24 20:38,43c42307e2,9.53,kept
 lap2-281,src/control/PathSwitch.cpp,smell SwitchRoadsInAngledArea is complex,2026-12-24 20:38,45a7fd8de2,8.28,3,2026-12-24 20:39,7d31c901b0,8.54,kept
 lap2-282,src/renderer/HudDraw.cpp,smell CHud::Draw has complex conditionals,2026-12-24 20:50,0e38b8e6fd,4.89,2,2026-12-24 20:52,d18addbdab,5.18,kept
-lap2-283,src/audio/sampman_miles.cpp,"smell duplicated code, and Initialise and _FindMP3s are complex",2026-12-24 20:54,292230a7ba,2.18,,,,,open
+lap2-283,src/audio/sampman_miles.cpp,"smell duplicated code, and Initialise and _FindMP3s are complex",2026-12-24 20:54,292230a7ba,2.18,10,2026-12-24 20:56,90da58e80d,2.34,kept
