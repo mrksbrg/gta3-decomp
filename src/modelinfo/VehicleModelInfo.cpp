@@ -733,6 +733,12 @@ struct editableMatCBData
 	int32 numMats2;
 };
 
+static bool
+IsFirstEditableColour(const RwRGBA *col)
+{
+	return col->red == 0x3C && col->green == 0xFF && col->blue == 0;
+}
+
 RpMaterial*
 CVehicleModelInfo::GetEditableMaterialListCB(RpMaterial *material, void *data)
 {
@@ -742,7 +748,7 @@ CVehicleModelInfo::GetEditableMaterialListCB(RpMaterial *material, void *data)
 
 	cbdata = (editableMatCBData*)data;
 	col = RpMaterialGetColor(material);
-	if(col->red == 0x3C && col->green == 0xFF && col->blue == 0){
+	if(IsFirstEditableColour(col)){
 		cbdata->vehicle->m_materials1[cbdata->numMats1++] = material;
 		RpMaterialSetColor(material, &white);
 	}else if(col->red == 0xFF && col->green == 0 && col->blue == 0xAF){
