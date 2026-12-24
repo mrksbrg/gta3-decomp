@@ -218,6 +218,13 @@ SinkSmoothly(CPed *ped, CVector &neededPos, float currentZ)
 	neededPos.z = currentZ - (currentZ - neededPos.z) / (ped->m_pVehicleAnim->GetTimeLeft() / adjustedTimeStep);
 }
 
+static void
+SnapToGround(CPed *ped, CVector &neededPos, const CVector &autoZPos)
+{
+	neededPos.z = autoZPos.z;
+	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -353,8 +360,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 #endif
 			currentZ = GetPosition().z;
 			if (ShouldSnapToGround(this, vehAnim)) {
-				neededPos.z = autoZPos.z;
-				m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+				SnapToGround(this, neededPos, autoZPos);
 			} else if (ShouldSinkSmoothly(this, neededPos, currentZ, vehAnim)) {
 				SinkSmoothly(this, neededPos, currentZ);
 			}
