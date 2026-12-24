@@ -676,6 +676,15 @@ DrawM16Sight(CRect &rect)
 }
 
 static void
+ForgetVehicleName()
+{
+	CHud::m_pLastVehicleName = nil;
+	CHud::m_VehicleState = 0;
+	CHud::m_VehicleFadeTimer = 0;
+	CHud::m_VehicleNameTimer = 0;
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -1045,10 +1054,7 @@ void CHud::Draw()
 			}
 		}
 		else {
-			m_pLastVehicleName = nil;
-			m_VehicleState = 0;
-			m_VehicleFadeTimer = 0;
-			m_VehicleNameTimer = 0;
+			ForgetVehicleName();
 		}
 
 		/*
