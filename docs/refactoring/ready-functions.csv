@@ -1,4 +1,11 @@
 file,function,tested,killed,covered_score,unreached
+src/audio/AudioCollision.cpp,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,24,22,0.92,0
+src/audio/AudioCollision.cpp,cAudioManager::SetUpOneShotCollisionSound,23,22,0.96,0
+src/audio/AudioCollision.cpp,cAudioManager::ServiceCollisions,19,18,0.95,0
+src/audio/AudioCollision.cpp,cAudioCollisionManager::AddCollisionToRequestedQueue,9,9,1.00,0
+src/audio/AudioCollision.cpp,cAudioManager::ReportCollision,7,4,0.57,0
+src/audio/AudioCollision.cpp,cAudioManager::GetCollisionRatio,6,4,0.67,0
+src/audio/AudioCollision.cpp,cAudioManager::SetUpLoopingCollisionSound,5,4,0.80,0
 src/audio/AudioLogic.cpp,cAudioManager::ProcessPlayersVehicleEngine,104,76,0.73,27
 src/audio/AudioLogic.cpp,cAudioManager::ProcessVehicleEngine,69,59,0.86,0
 src/audio/AudioLogic.cpp,cAudioManager::ProcessPedOneShots,63,60,0.95,37
@@ -37,6 +44,7 @@ src/audio/AudioLogic.cpp,cAudioManager::SetupPedComments,6,6,1.00,15
 src/audio/AudioLogic.cpp,cAudioManager::HasAirBrakes,5,5,1.00,0
 src/audio/AudioLogic.cpp,cAudioManager::SetupJumboFlySound,5,3,0.60,0
 src/audio/AudioLogic.cpp,cAudioManager::UsesReverseWarning,5,5,1.00,0
+src/collision/TempColModels.cpp,CTempColModels::Initialise,16,12,0.75,0
 src/control/CarCtrl.cpp,CCarCtrl::GenerateOneRandomCar,179,133,0.74,0
 src/control/CarCtrl.cpp,CCarCtrl::TestCollisionBetween2MovingRects,112,94,0.84,0
 src/control/CarCtrl.cpp,CCarCtrl::SteerAICarWithPhysicsFollowPath,69,54,0.78,1
@@ -167,6 +175,9 @@ src/peds/PedExitCar.cpp,CPed::PositionPedOutOfCollision,16,10,0.62,1
 src/peds/PedExitCar.cpp,CPed::PedAnimStepOutCarCB,9,7,0.78,1
 src/peds/PedExitCar.cpp,CPed::SetExitBoat,7,4,0.57,2
 src/peds/PedObjective.cpp,CPed::ProcessObjective,193,140,0.73,293
+src/peds/PedType.cpp,CPedType::LoadPedData,43,31,0.72,0
+src/peds/PedType.cpp,CPedStats::LoadPedStats,21,15,0.71,0
+src/peds/PedType.cpp,CPedType::FindPedType,21,20,0.95,0
 src/renderer/Coronas.cpp,CCoronas::Render,137,113,0.82,0
 src/renderer/Coronas.cpp,CCoronas::RenderReflections,47,38,0.81,0
 src/renderer/Coronas.cpp,CCoronas::RegisterCorona,15,12,0.80,0
@@ -208,3 +219,9 @@ src/vehicles/CarPhysics.cpp,CAutomobile::ProcessEntityCollision,27,21,0.78,7
 src/vehicles/CarPhysics.cpp,CAutomobile::SetupSuspensionLines,25,23,0.92,3
 src/vehicles/CarRender.cpp,CAutomobile::AddWheelDirtAndWater,7,6,0.86,10
 src/vehicles/CarUpdate.cpp,CAutomobile::ProcessControl,342,219,0.64,108
+src/vehicles/HandlingMgr.cpp,cHandlingDataMgr::ConvertDataToGameUnits,27,22,0.81,0
+src/vehicles/HandlingMgr.cpp,cHandlingDataMgr::LoadHandlingData,12,10,0.83,0
+src/vehicles/Transmission.cpp,cTransmission::CalculateDriveAcceleration,40,29,0.72,0
+src/vehicles/Transmission.cpp,cTransmission::InitGearRatios,14,13,0.93,0
+src/vehicles/Transmission.cpp,cTransmission::CalculateGearForSimpleCar,8,4,0.50,0
+src/weapons/WeaponInfo.cpp,CWeaponInfo::LoadWeaponData,22,17,0.77,0
