@@ -119,3 +119,5 @@ src/peds/PedCloseCarDoor.cpp,src/peds/PedGetInCar.cpp,e1c6903bbd
 src/peds/PedPullPedOut.cpp,src/peds/PedGetInCar.cpp,e1c6903bbd
 src/objects/ObjectDamage.cpp,src/objects/Object.cpp,660dab06fa
 src/objects/ObjectDelete.cpp,src/objects/Object.cpp,660dab06fa
+src/vehicles/CarBusDoors.cpp,src/vehicles/CarDoors.cpp,6488b27838
+src/vehicles/CarDoorAnim.cpp,src/vehicles/CarDoors.cpp,6488b27838
