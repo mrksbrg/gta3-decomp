@@ -170,11 +170,35 @@ SetWheelSurfaceAndFindAdhesion(CAutomobile *car, int32 wheel, float traction)
 	return adhesion;
 }
 
+static void
+ProcessSimpleCar(CAutomobile *car)
+{
+	int i;
+	float wheelRot;
+
+	CCarAI::UpdateCarAI(car);
+	car->CPhysical::ProcessControl();
+	CCarCtrl::UpdateCarOnRails(car);
+
+	car->m_nWheelsOnGround = 4;
+	car->m_nDriveWheelsOnGroundPrev = car->m_nDriveWheelsOnGround;
+	car->m_nDriveWheelsOnGround = 4;
+
+	car->pHandling->Transmission.CalculateGearForSimpleCar(car->AutoPilot.m_fMaxTrafficSpeed/50.0f, car->m_nCurrentGear);
+
+	wheelRot = car->ProcessWheelRotation(WHEEL_STATE_NORMAL, car->GetForward(), car->m_vecMoveSpeed, 0.35f);
+	for(i = 0; i < 4; i++)
+		car->m_aWheelRotation[i] += wheelRot;
+
+	car->PlayHornIfNecessary();
+	car->ReduceHornCounter();
+	car->bVehicleColProcessed = false;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
 	int i;
-	float wheelRot;
 	CColModel *colModel;
 	float brake = 0.0f;
 
@@ -316,23 +340,7 @@ CAutomobile::ProcessControl(void)
 		break;
 
 	case STATUS_SIMPLE:
-		CCarAI::UpdateCarAI(this);
-		CPhysical::ProcessControl();
-		CCarCtrl::UpdateCarOnRails(this);
-
-		m_nWheelsOnGround = 4;
-		m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
-		m_nDriveWheelsOnGround = 4;
-
-		pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.m_fMaxTrafficSpeed/50.0f, m_nCurrentGear);
-
-		wheelRot = ProcessWheelRotation(WHEEL_STATE_NORMAL, GetForward(), m_vecMoveSpeed, 0.35f);
-		for(i = 0; i < 4; i++)
-			m_aWheelRotation[i] += wheelRot;
-
-		PlayHornIfNecessary();
-		ReduceHornCounter();
-		bVehicleColProcessed = false;
+		ProcessSimpleCar(this);
 		// that's all we do for simple vehicles
 		return;
 
