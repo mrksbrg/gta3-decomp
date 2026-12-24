@@ -279,6 +279,16 @@ ResetBigModelChannel(void)
 	CStreaming::ms_channel[1].state = CHANNELSTATE_IDLE;
 }
 
+static void
+NoteChannelError(int32 ch, int status)
+{
+	if(status != STREAM_READING && status != STREAM_WAITING){
+		CStreaming::ms_channelError = ch;
+		CStreaming::ms_channel[ch].state = CHANNELSTATE_ERROR;
+		CStreaming::ms_channel[ch].status = status;
+	}
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
@@ -289,11 +299,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 	status = CdStreamGetStatus(ch);
 	if(status != STREAM_NONE){
 		// busy
-		if(status != STREAM_READING && status != STREAM_WAITING){
-			ms_channelError = ch;
-			ms_channel[ch].state = CHANNELSTATE_ERROR;
-			ms_channel[ch].status = status;
-		}
+		NoteChannelError(ch, status);
 		return false;
 	}
 
