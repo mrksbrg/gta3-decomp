@@ -1220,6 +1220,14 @@ def folders(base, tip):
     return roots
 
 
+def fewer_gotos(before, after):
+    """"goto x" for a jump that a step turns into something else, or "". Recipe E allows that only with
+    identical code: runs that execute a line do not show where a jump that was not taken would go."""
+    old, new = [re.findall(r"\bgoto\s+\w+", cppscan.blank(t or "")) for t in (before, after)]
+    left = collections.Counter(old) - collections.Counter(new)
+    return sorted(left or old)[0] if len(new) < len(old) else ""
+
+
 def check(files, base="HEAD", tip=None, every_unset=True):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning."""
@@ -1244,6 +1252,9 @@ def check(files, base="HEAD", tip=None, every_unset=True):
                 seen = enums.hoisted(before, seen, enums.reader(roots()[0], roots()[1], f))
         except enums.Refused as e:
             problems.append("%s, %s" % (f, e))
+        jump = fewer_gotos(before, after)
+        if jump:
+            problems.append("%s: `%s` became something else, so it needs identical code" % (f, " ".join(jump.split())))
         odd = outside(before, seen)
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))

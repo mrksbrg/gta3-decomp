@@ -73,6 +73,13 @@ Each bump is a missing function.
    out-parameter struct.
 5. A block that contains `return`, or a `break`, `continue` or `goto` that leaves it, is
    not a block: skip it. A `static` local stays with the only code that uses it.
+   **One exception:** the jump may become a `return` in the helper if all of this holds:
+   - it goes exactly to where the code goes on after the block: a `goto` to the statement right
+     after the call, or a `return` at the end of a `void` function;
+   - no other jump enters or leaves the block;
+   - the compiled code of the build that is played is identical, and under the other settings too
+     if an `#if` is involved. Replayed lines are not enough. `step.py` demands it for every step
+     that leaves fewer `goto`s; for a `return` you have to see to it yourself (`--identical`).
 
 ```cpp
 // before
@@ -585,3 +592,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 15:45 | win | New `#if` and `#endif` lines outside functions are allowed around new `static` helpers, under exactly the conditions of the block they come from (`wrapped.py`, for `identical.py`, `replayed.py`, `step.py` and `gate.py`). The other settings are compared, too; on a Mac this waits for the Windows computer that replays. | The rule of 14:30 asks for such an `#if`, but the checks refused it. Tried on `PedDamage.cpp` at campaign/lap2-11: `ReactIfOther(driverOfVeh, this, damagedBy)` and `LetPassengersReact(this, damagedBy)` pass with `VC_PED_PORTS` off and on, two others compile to other code with it on. |
 | 2026-12-24 16:13 | win | Recipe S: if one `#if` without `#else` encloses the whole original and every part, the new shared header is included under it and repeats it. A helper inside its own `#if`: an older `#endif` is no longer taken for the new one, and a switch set by the build, not by `config.h`, no longer refuses a helper that the normal build compiles. | `sampman_oal.cpp` is one `#ifdef AUDIO_OAL`, so no split of it could share a header. `PadRead.cpp` was refused for an `#endif` of the function above, and then for RW_D3D9. |
 | 2026-12-24 16:35 | win | Two more runs (133 in all): the ambulance mission of the story script, and the computation of what the cull zones hide. The newer coverage map is that of master 363f68f9. | They execute 1,229 more places in the code (54,497 to 55,726 of 78,806), most of them in `ZoneCull.cpp` and `AudioLogic.cpp`. Each repeats exactly. The other 131 runs play the same with the longer harness. |
+| 2026-12-24 17:03 | win | Recipe E, point 5: a jump that leaves the block may become a `return` in the helper, if it goes exactly to where the code goes on after the block, no other jump enters or leaves the block, and the compiled code is identical. `step.py` asks for identical code whenever a step leaves fewer `goto`s. | Loops that end with `goto done;` could not be extracted, although the compiler can prove such a step. |
