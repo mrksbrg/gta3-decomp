@@ -108,6 +108,13 @@ IsNearFloor(CGarage *garage, CEntity *pEntity, float fMargin)
 		pEntity->GetPosition().y > garage->m_fY1 - fMargin && pEntity->GetPosition().y < garage->m_fY2 + fMargin;
 }
 
+static bool
+IsSphereWithinMargin2D(CGarage *pGarage, CVector pos, float radius, float fMargin)
+{
+	return pos.x + radius > pGarage->m_fX1 - fMargin && pos.x - radius < pGarage->m_fX2 + fMargin &&
+		pos.y + radius > pGarage->m_fY1 - fMargin && pos.y - radius < pGarage->m_fY2 + fMargin;
+}
+
 bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
 {
 	if (IsNearFloor(this, pEntity, fMargin))
@@ -116,8 +123,7 @@ bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
 		float radius = pColModel->spheres[i].radius;
-		if (pos.x + radius > m_fX1 - fMargin && pos.x - radius < m_fX2 + fMargin &&
-			pos.y + radius > m_fY1 - fMargin && pos.y - radius < m_fY2 + fMargin)
+		if (IsSphereWithinMargin2D(this, pos, radius, fMargin))
 			return false;
 	}
 	return true;
