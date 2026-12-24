@@ -380,6 +380,19 @@ DrawPager()
 	CFont::PrintString(SCREEN_SCALE_X(52.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(54.0f), CHud::m_PagerMessage);
 }
 
+static void
+PrintWastedBusted()
+{
+	CFont::SetPropOn();
+	CFont::SetRightJustifyOn();
+	CFont::SetFontStyle(FONT_HEADING);
+
+	CFont::SetColor(CRGBA(0, 0, 0, BigMessageAlpha[2]*0.75f));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f) + SCREEN_SCALE_X_FIX(4.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y) + SCREEN_SCALE_Y(4.0f), CHud::m_BigMessage[2]);
+	CFont::SetColor(CRGBA(WASTEDBUSTED_COLOR.r, WASTEDBUSTED_COLOR.g, WASTEDBUSTED_COLOR.b, BigMessageAlpha[2]));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y), CHud::m_BigMessage[2]);
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1159,14 +1172,7 @@ void CHud::Draw()
 				else
 					CFont::SetScale(SCREEN_SCALE_X_PC(2.0f), SCREEN_SCALE_Y_PC(2.0f));
 
-				CFont::SetPropOn();
-				CFont::SetRightJustifyOn();
-				CFont::SetFontStyle(FONT_HEADING);
-
-				CFont::SetColor(CRGBA(0, 0, 0, BigMessageAlpha[2]*0.75f));
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f) + SCREEN_SCALE_X_FIX(4.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y) + SCREEN_SCALE_Y(4.0f), m_BigMessage[2]);
-				CFont::SetColor(CRGBA(WASTEDBUSTED_COLOR.r, WASTEDBUSTED_COLOR.g, WASTEDBUSTED_COLOR.b, BigMessageAlpha[2]));
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y), m_BigMessage[2]);
+				PrintWastedBusted();
 			}
 			else {
 				BigMessageAlpha[2] = 0.0f;
