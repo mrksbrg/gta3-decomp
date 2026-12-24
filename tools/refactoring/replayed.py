@@ -1260,6 +1260,10 @@ def check(files, base="HEAD", tip=None, every_unset=True):
     for l in gone + new:
         if not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))
+    if not problems and gone + new:  # executed is not enough: it also has to say the same
+        import logic
+        if not logic.was_read(tip):
+            problems += ["the logic is not certainly the same: " + d for d in logic.check(files, base, tip)]
     return problems, gone, new
 
 
