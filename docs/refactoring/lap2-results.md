@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 19:28 NEW IN THE PLAYBOOK, recipe E, point 5: a block or loop whose jumps out are all the same `return <constant>;`, or all a bare `return;`, may be extracted. The helper returns `bool`: true there and false at its end, and the call reads `if(Helper(...)) return <constant>;` or `if(Helper(...)) return;`. No other jump enters or leaves the block, and the compiled code has to be identical, under the other settings too if an `#if` is involved. Replayed lines are not enough: use `--identical`. `CAutomobile::RcbanditCheck1CarWheels` in CarRcbandit.cpp (9.53 to 10.00) may be committed this way, and the drafts that waited for this rule.
 - 2026-12-24 19:12 PASSED: campaign/lap2-11 at e6f944c432 and campaign/mac-04 at 05fcebf7bd and campaign/lap1-06 at c3cfe8af3b and campaign/lap2-12 at 6470e1e9e5, merged together with master 363f68f9c2, 133 of 133, the merged src/ is tree 7433386e0ce2485a0dfcf46af778ad18222024da
 - 2026-12-24 18:50 PASSED: campaign/lap2-11 at e6f944c432 and campaign/mac-04 at 05fcebf7bd and campaign/lap1-06 at c3cfe8af3b, merged together with master 363f68f9c2, 133 of 133, the merged src/ is tree a53727a110762db989faf940edee0db1974a4401
 - 2026-12-24 18:32 PASSED: campaign/lap2-12 at 6470e1e9e5e86cb442cd87f2a389d766804e3c46, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 133 of 133, the merged src/ is tree b3f873b68a61bc7e35b31f5892eef9ef8dc27a6b

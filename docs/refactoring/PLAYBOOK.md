@@ -80,6 +80,13 @@ Each bump is a missing function.
    - the compiled code of the build that is played is identical, and under the other settings too
      if an `#if` is involved. Replayed lines are not enough. `step.py` demands it for every step
      that leaves fewer `goto`s; for a `return` you have to see to it yourself (`--identical`).
+   **And one more:** a block or loop may be extracted if every jump out of it is the same
+   `return <constant>;` of the function, or if every one is a bare `return;`. The helper returns `bool`:
+   true at those places and false at its end. The call reads `if(Helper(...)) return <constant>;`, or
+   `if(Helper(...)) return;`.
+   - No other jump enters or leaves the block; `break` and `continue` only for loops inside it.
+   - The compiled code is identical, under the other settings too if an `#if` is involved
+     (`--identical`). Replayed lines are not enough.
 
 ```cpp
 // before
@@ -608,3 +615,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 17:03 | win | Recipe E, point 5: a jump that leaves the block may become a `return` in the helper, if it goes exactly to where the code goes on after the block, no other jump enters or leaves the block, and the compiled code is identical. `step.py` asks for identical code whenever a step leaves fewer `goto`s. | Loops that end with `goto done;` could not be extracted, although the compiler can prove such a step. |
 | 2026-12-24 17:37 | win | `replayed.py`: where the logic of old and new is the same, the runs of an old statement count for the new one at its place. | Two shapes were refused although runs execute them: one-line loops around a call, and both ways of a condition whose text changes. Compared with a measurement of the later version on 36,271 lines: none is called executed that was not, apart from five places where the runs themselves differed (the clock, a key pressed at the computer) or the helper has another use there. All 609 earlier steps are judged as before. |
 | 2026-12-24 18:05 | win | `early.py`, asked by `logic.py`: an argument that is read at the call, before something can write what the old text read later, is refused. | `scan-column.patch` (171f374b, withdrawn) built the line of a search once per column instead of per sector. A caller gives a part of the result as the start of the line, so the search would have gone on from another point. All 635 steps with replayed lines were judged again: 20 are refused by the rule and were read by hand with their callers, as were those that cannot be compared. None can get another value (`read-steps.csv`). |
+| 2026-12-24 19:28 | win | Recipe E, point 5: a block may be extracted if every jump out of it is the same `return <constant>;`, or every one a bare `return;`, with identical code. | Asked by lane lap2: `CAutomobile::RcbanditCheck1CarWheels`, 9.53 to 10.00. |
