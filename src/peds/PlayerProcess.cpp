@@ -330,6 +330,26 @@ IsDriverDoorOpen(CPlayerPed *player)
 	return player->m_pMyVehicle->IsCar() && ((CAutomobile*)player->m_pMyVehicle)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) == DOOR_STATUS_SWINGING;
 }
 
+static void
+MoveOnFoot(CPlayerPed *player, CPad *padUsed)
+{
+	if (TheCamera.Cams[0].Using3rdPersonMouseCam()
+#ifdef FREE_CAM
+		&& !CCamera::bFreeCam
+#endif
+		) {
+		if (padUsed)
+			player->PlayerControl1stPersonRunAround(padUsed);
+
+	} else if (player->m_nPedState == PED_FIGHT) {
+		if (padUsed)
+			player->PlayerControlFighter(padUsed);
+
+	} else if (padUsed) {
+		player->PlayerControlZelda(padUsed);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -393,21 +413,7 @@ CPlayerPed::ProcessControl(void)
 		case PED_FIGHT:
 		case PED_AIM_GUN:
 			if (!RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_BLOCK)) {
-				if (TheCamera.Cams[0].Using3rdPersonMouseCam()
-#ifdef FREE_CAM
-					&& !CCamera::bFreeCam
-#endif
-					) {
-					if (padUsed)
-						PlayerControl1stPersonRunAround(padUsed);
-
-				} else if (m_nPedState == PED_FIGHT) {
-					if (padUsed)
-						PlayerControlFighter(padUsed);
-
-				} else if (padUsed) {
-					PlayerControlZelda(padUsed);
-				}
+				MoveOnFoot(this, padUsed);
 			}
 			UseWeaponIfInControl(this, padUsed);
 			break;
