@@ -1891,3 +1891,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CPhysical::ApplyTurnForce is new; CBoat::ProcessControl differs
 2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
 2026-12-24,,E,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs; ??_C@_0P@FCLCFGEP@FlinchWhenShot@ is new
+2026-12-24,,E,CPed::KillPedWithCar,src/peds/PedHitByCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedHitByCar.cpp: CPed::KillPedWithCar differs

@@ -206,6 +206,17 @@ LoseFooting(CPed *ped, CVehicle *car, uint8 &damageDir)
 	damageDir = ped->GetLocalDirection(-ped->m_vecMoveSpeed);
 }
 
+static void
+FindThrowDirection(CVehicle *car, CVector &distVec, uint8 &damageDir, float unknown)
+{
+	// After this point, distVec isn't distVec anymore.
+	distVec = car->m_vecMoveSpeed;
+	distVec.Normalise();
+	distVec *= 0.2 * unknown;
+
+	JumpOverCar(distVec, damageDir, unknown);
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -305,12 +316,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 					// TODO: What are we doing down here?
 					float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
 
-					// After this point, distVec isn't distVec anymore.
-					distVec = car->m_vecMoveSpeed;
-					distVec.Normalise();
-					distVec *= 0.2 * unknown;
-
-					JumpOverCar(distVec, damageDir, unknown);
+					FindThrowDirection(car, distVec, damageDir, unknown);
 
 					m_vecMoveSpeed = distVec;
 					TurnDamageAround(damageDir);
