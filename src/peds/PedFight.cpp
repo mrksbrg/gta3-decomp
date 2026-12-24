@@ -386,6 +386,15 @@ ChooseMoveByDistance(float fightingPedDist, bool canKick, bool canRoundhouse, in
 	}
 }
 
+static bool
+IsSafeOnGround(CPed *ped, float distance)
+{
+	return !CGame::nastyGame
+		|| distance >= 1.3f
+		|| ped->m_pedInObjective->IsPlayer()
+		|| ped->m_pedInObjective->m_nPedState != PED_DEAD && ped->m_pedInObjective->IsPedHeadAbovePos(-0.3f);
+}
+
 void
 CPed::Fight(void)
 {
@@ -576,10 +585,7 @@ CPed::Fight(void)
 
 						ChooseMoveByDistance(fightingPedDist, canKick, canRoundhouse, nextFightMove);
 					}
-				} else if (!CGame::nastyGame
-					|| fightingPedDist >= 1.3f
-					|| m_pedInObjective->IsPlayer()
-					|| m_pedInObjective->m_nPedState != PED_DEAD && m_pedInObjective->IsPedHeadAbovePos(-0.3f)) {
+				} else if (IsSafeOnGround(this, fightingPedDist)) {
 					nextFightMove = FIGHTMOVE_IDLE;
 				} else {
 					nextFightMove = FIGHTMOVE_GROUNDKICK;
