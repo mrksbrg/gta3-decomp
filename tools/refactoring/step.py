@@ -212,6 +212,9 @@ def main():
         say("tests", untested + ", so every function has to compile to the same code after the split")
         low = []
     unready = [] if a.recipe == "S" else ready.unready(files)
+    if a.recipe != "S":  # Recipe E, 5: a test that notices faults does not see where the jump went
+        jumps = [(f, replayed.fewer_gotos(*guard.before_after(f))) for f in files]
+        unready += [(f, a.function, "`%s` became something else" % j) for f, j in jumps if j]
     if block:
         unready, low = [(files[0], a.function, "no run can execute what never was compiled")], []
     if a.recipe == "A":  # a caller may do with a test of its changed calls
@@ -351,7 +354,7 @@ def main():
             say("settings", "FAIL: " + why)
             return 1
         if there:
-            say("settings", "ok, the same under the other settings of the #if" if machine.WINDOWS
+            say("settings", "ok, no difference under the other settings of the #if that compile here" if machine.WINDOWS
                 else "pending: a Windows computer compares the other settings of the #if later")
 
     if evidence in ("", identical.PENDING):  # the compiled code does not show that it is harmless

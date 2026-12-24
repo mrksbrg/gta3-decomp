@@ -73,6 +73,13 @@ Each bump is a missing function.
    out-parameter struct.
 5. A block that contains `return`, or a `break`, `continue` or `goto` that leaves it, is
    not a block: skip it. A `static` local stays with the only code that uses it.
+   **One exception:** the jump may become a `return` in the helper if all of this holds:
+   - it goes exactly to where the code goes on after the block: a `goto` to the statement right
+     after the call, or a `return` at the end of a `void` function;
+   - no other jump enters or leaves the block;
+   - the compiled code of the build that is played is identical, and under the other settings too
+     if an `#if` is involved. Replayed lines are not enough. `step.py` demands it for every step
+     that leaves fewer `goto`s; for a `return` you have to see to it yourself (`--identical`).
 
 ```cpp
 // before
@@ -224,7 +231,9 @@ to one small header beside the original, such as `RendererShared.h`. Rules, all 
 - No variables, also no `static` or `const` ones, no `static` data in the functions or structs, and no use of
   names that the original declares itself and keeps.
 - Every file that needs it includes it once, as the last `#include` at the top. At least two files of the
-  split do, and no other file.
+  split do, and no other file. The `#include` stands under no `#if`. Only if one `#if` without `#else` encloses
+  the whole original and every `.cpp` file of the split (`#ifdef AUDIO_OAL` in `sampman_oal.cpp`), it stands
+  under that one, and the header repeats that `#ifdef` and `#endif` around its declarations, inside its guard.
 - No other file in `src/` declares a type or an inline function of that name, or has a file of that name.
 - The compiled code of such a split is always compared, whatever the file's mutation score. On a Mac that
   is left pending for the computer that replays.
@@ -465,7 +474,7 @@ python tools/refactoring/replayed.py                       # only this check: wh
   code for it, all lines with the variable are executed, and, where it is new or moved into a helper
   or a loop, the next use sets it whole (`x = ...;`). Passing it to a function first is not enough.
   Declarations need the Windows compiler, so on a Mac they still need identical code.
-- **Measured again:** `covmap-newer.json.gz` holds the coverage of master b8e6ab6d. The tool starts from it
+- **Measured again:** `covmap-newer.json.gz` holds the coverage of master 363f68f9. The tool starts from it
   for every version that contains that commit, so merge master to profit. Runs that the coverage
   build (clang) plays otherwise than the game's build prove nothing and are left out.
 - **`#if` inside a function** is read as the build compiles it. A changed line between `#if` and
@@ -581,3 +590,6 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 15:20 | win | `replayed.py` also compares the logic of old and new, with the helpers filled in (`logic.py`), and refuses a step where it is not certainly the same. Older steps: `read-steps.csv`. | It accepted `while(!IsFieldSeparator(*line))` for a condition that also tested for the end of the line, because runs execute it. Of the 602 steps accepted before, 538 are the same by the new check and 64 by reading; none was wrong. |
 | 2026-12-24 15:20 | win | Recipe S, shared header: C++ keywords never count as names that the original declares, unless a `#define` replaces them. | `struct { ... } providers[N];` is not understood, so every word in it counted as declared, `char` and `struct` too. A split of `sampman_oal.cpp` was refused. |
 | 2026-12-24 15:45 | win | New `#if` and `#endif` lines outside functions are allowed around new `static` helpers, under exactly the conditions of the block they come from (`wrapped.py`, for `identical.py`, `replayed.py`, `step.py` and `gate.py`). The other settings are compared, too; on a Mac this waits for the Windows computer that replays. | The rule of 14:30 asks for such an `#if`, but the checks refused it. Tried on `PedDamage.cpp` at campaign/lap2-11: `ReactIfOther(driverOfVeh, this, damagedBy)` and `LetPassengersReact(this, damagedBy)` pass with `VC_PED_PORTS` off and on, two others compile to other code with it on. |
+| 2026-12-24 16:13 | win | Recipe S: if one `#if` without `#else` encloses the whole original and every part, the new shared header is included under it and repeats it. A helper inside its own `#if`: an older `#endif` is no longer taken for the new one, and a switch set by the build, not by `config.h`, no longer refuses a helper that the normal build compiles. | `sampman_oal.cpp` is one `#ifdef AUDIO_OAL`, so no split of it could share a header. `PadRead.cpp` was refused for an `#endif` of the function above, and then for RW_D3D9. |
+| 2026-12-24 16:35 | win | Two more runs (133 in all): the ambulance mission of the story script, and the computation of what the cull zones hide. The newer coverage map is that of master 363f68f9. | They execute 1,229 more places in the code (54,497 to 55,726 of 78,806), most of them in `ZoneCull.cpp` and `AudioLogic.cpp`. Each repeats exactly. The other 131 runs play the same with the longer harness. |
+| 2026-12-24 17:03 | win | Recipe E, point 5: a jump that leaves the block may become a `return` in the helper, if it goes exactly to where the code goes on after the block, no other jump enters or leaves the block, and the compiled code is identical. `step.py` asks for identical code whenever a step leaves fewer `goto`s. | Loops that end with `goto done;` could not be extracted, although the compiler can prove such a step. |

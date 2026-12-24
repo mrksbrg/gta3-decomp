@@ -1005,6 +1005,30 @@ class Splits(unittest.TestCase):
         self.refused("a line outside the functions is gone", "#pragma once\n" + self.KINDS + self.ROAD)
         self.refused("may hold types", "#pragma once\n" + all_of_it + "extern int count;\n")
 
+    def test_shared_header_in_a_file_that_is_one_if(self):
+        """sampman_oal.cpp stands inside #ifdef AUDIO_OAL as a whole."""
+        def wrap(text, a="#ifdef AL\n", b="#endif\n"):
+            return "// a comment\n\n" + a + text + b
+        body, use = self.KINDS + self.DATA + self.ROAD, self.HEAD + '#include "CarShared.h"\n'
+        old, one, two = wrap(self.HEAD + body + self.OWN + self.ONE + self.TWO), wrap(use + self.OWN + self.ONE), wrap(use + self.TWO)
+        good = "#pragma once\n#ifdef AL\n" + body + "#endif\n"
+        self.assertIsNone(self.shared(good, old, one, two))
+        self.assertIsNone(self.shared("#ifndef CAR_SHARED_H\n#define CAR_SHARED_H\n#ifdef AL\n" + body + "#endif\n#endif\n", old, one, two))
+        self.refused("under other #if conditions", "#pragma once\n" + body, old, one, two)  # the header says it, too
+        # the #include outside the condition, under one more, or not the last one
+        self.refused("under no #if but the one around", good, old, one, wrap(self.HEAD + '#ifdef X\n#include "CarShared.h"\n#endif\n' + self.TWO))
+        self.refused("under no #if", good, old, one, '#include "CarShared.h"\n' + wrap(self.HEAD + self.TWO))
+        self.refused("under no #if but the one around", good, old, one, wrap('#include "CarShared.h"\n' + self.HEAD + self.TWO))
+        # one function outside, another condition in one half, an #else, two blocks of the same condition
+        out = wrap(self.HEAD + body + self.ONE + self.TWO) + self.OWN
+        self.refused("under no #if", good, out, wrap(use + self.ONE) + self.OWN, two)
+        self.assertIsNotNone(self.shared(good, old, one, wrap(use + self.TWO, "#ifndef AL\n")))
+        for end in ("#else\n#endif\n", "#else\n" + self.OWN.replace("three", "four") + "#endif\n", "#endif\n#ifdef AL\n#endif\n"):
+            self.assertEqual(splits.enclosing(wrap(self.TWO, b=end)), ())
+        self.assertIsNotNone(self.shared(good, wrap(self.HEAD + body + self.OWN + self.ONE + self.TWO, b="#else\n#endif\n"),
+                                         wrap(use + self.OWN + self.ONE, b="#else\n#endif\n"), two))
+        self.assertEqual(splits.enclosing(old), ("ifdef AL",))
+
     def test_shared_header_is_used_by_the_split_only(self):
         good, use = "#pragma once\n" + self.KINDS + self.DATA + self.ROAD, self.HEAD + '#include "CarShared.h"\n'
         for text in ("struct tData { int other; };\n", "class tData\n{\npublic:\n\tint a;\n};\n", "typedef int tData;\n",
@@ -1212,8 +1236,19 @@ class Wrapped(unittest.TestCase):
         for switch in ("PORT", "FIX"):  # off and on in the normal build
             self.assertEqual(go(old, new, switch), "")
             self.assertIn("not the same code", go(old, new.replace("\tB(a);", "\tB(a + 1);"), switch))  # shows where the helper is off
+        # an older function between two #ifs right above: its #endif is not taken for the new one
+        above = "void F(int a)\n{\n#ifdef PORT\n\tC(a);\n#else\n\tC(a + 1);\n#endif\n}\n"
+        for switch in ("PORT", "FIX"):
+            self.assertEqual(go(above + old, above + new, switch), "")
+            below = "".join(above.replace("F(", "F%d(" % n).replace("C(a)", "C(%d)" % n) for n in range(3))
+            self.assertEqual(go(above + old + below, above + new + below, switch), "")
         self.assertIn("not the same code", go(old, new.replace("a > 1", "a > 2"), "PORT"))  # no run plays it: the same code everywhere
         self.assertEqual(go(old, new.replace("a > 1", "a > 2"), "FIX"), "")  # that is for the proof of the normal build
+        # a switch that is not set in config.h can be turned on, but not off: only a helper that the normal build compiles can do without
+        self.assertEqual(go(old, new, "__OTHER__"), "")
+        self.assertIn("not the same code", go(old, new.replace("a > 1", "a > 2"), "__OTHER__"))
+        self.assertEqual(go(old, new, "_MSC_VER"), "")
+        self.assertNotEqual(go(old, new.replace("#endif\n\n", "#endif\n#ifdef __OTHER__\nint x;\n#endif\n"), "_MSC_VER"), "")
 
 
 class Logic(unittest.TestCase):
@@ -1822,13 +1857,13 @@ class Replayed(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y")):
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
         with mock.patch.multiple(step, check_scope=lambda *a: None, Scorer=mock.MagicMock(), fmt=str), \
                 mock.patch.multiple(step.guard, changed_files=lambda: [f], check=lambda *a, **k: (True, []),
-                                    before_after=lambda *a: ("x", "y"), git=lambda *a: ""), \
+                                    before_after=lambda *a: texts, git=lambda *a: ""), \
                 mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: list(unready)), \
                 mock.patch.multiple(step.machine, WINDOWS=windows, REPLAYS_HERE=windows and here, build=lambda **k: (True, [], [])), \
                 mock.patch.object(step.series, "problem", lambda *a: None), \
@@ -1948,6 +1983,24 @@ class Step(unittest.TestCase):
                 self.go("no mutants", recipe="N", args=["--commit"])
                 commit = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0]
                 self.assertIn("Approval: the owner, " + block.approved, commit[-1])
+
+    def test_a_goto_that_becomes_a_return(self):
+        """It needs identical code, however good the tests of the function are."""
+        import replayed
+        old = "void\nf(int a)\n{\n\tif(a){\n\t\tif(a > 1) goto done;\n\t\tone();\n\t}\ndone:\n\ttwo();\n}\n"
+        new = "static void\ng(int a)\n{\n\tif(a > 1) return;\n\tone();\n}\n\nvoid\nf(int a)\n{\n\tif(a)\n\t\tg(a);\n\ttwo();\n}\n"
+        self.assertEqual(replayed.fewer_gotos(old, new), "goto done")
+        self.assertEqual(replayed.fewer_gotos(old, old.replace("one", "three") + "// goto x\n"), "")
+        self.assertEqual(replayed.fewer_gotos(old + "// goto x\n", old), "")
+        self.assertEqual(self.go("ok", "it differs", texts=(old, old)), (0, True, True))
+        self.assertEqual(self.go("ok", "it differs", texts=(old, new)), (1, True, False))
+        self.assertEqual(self.go("ok", texts=(old, new)), (0, True, False))
+        self.assertEqual(self.go("ok", texts=(old, new), windows=False), (0, False, False))
+        self.assertIn("pending: a Windows computer", self.said)
+        with mock.patch.object(replayed, "show", lambda c, f: old), mock.patch.object(replayed.splits, "text_of", lambda f, c: new), \
+                mock.patch.object(replayed, "state", lambda f, c: {n: replayed.Known(frozenset({"r1"}), True, frozenset({"r1"})) for n in range(1, 11)}), \
+                mock.patch.object(replayed, "folders", lambda *a: lambda: None), mock.patch.object(replayed, "used_elsewhere", lambda *a: False):
+            self.assertIn("src/a.cpp: `goto done` became something else, so it needs identical code", replayed.check(["src/a.cpp"])[0])
 
     def test_split_stays_refused(self):
         self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))

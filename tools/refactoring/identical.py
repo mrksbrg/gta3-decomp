@@ -886,8 +886,10 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
     more = ""
     if dark or moved:
         import settings
+        import wrapped
         for f, why in list(dark.items()) + list(moved.items()):
-            reason, found = settings.check(cc, old, new, f, texts[f], (seen[0][f.upper()], seen[1][f.upper()]), f in moved)
+            lines = seen[0][f.upper()], seen[1][f.upper()]
+            reason, found = settings.check(cc, old, new, f, texts[f], lines, f in moved or wrapped.only_these(texts[f], lines))
             if reason:
                 raise Refused("%s. Other settings do not prove it either: %s" % (why, reason))
             more += "; %s: %s" % (f, found)
