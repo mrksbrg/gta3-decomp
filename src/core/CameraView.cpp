@@ -180,6 +180,15 @@ CCamera::IsSphereVisible(const CVector &center, float radius)
 #endif
 }
 
+static bool
+IsPartlyInsideAllPlanes(const int *frustumTests)
+{
+	for(int i = 0; i < 6; i++)
+		if(frustumTests[i] == 8)
+			return false;		// Box is completely outside of one plane
+	return true;
+}
+
 bool
 CCamera::IsBoxVisible(CVUVECTOR *box, const CMatrix *mat)
 {
@@ -205,8 +214,5 @@ CCamera::IsBoxVisible(CVUVECTOR *box, const CMatrix *mat)
 //		if(box[i].y*m_vecFrustumNormals[2].y + box[i].z*m_vecFrustumNormals[2].z > 0.0f) frustumTests[4]++;
 //		if(box[i].y*m_vecFrustumNormals[3].y + box[i].z*m_vecFrustumNormals[3].z > 0.0f) frustumTests[5]++;
 	}
-	for(i = 0; i < 6; i++)
-		if(frustumTests[i] == 8)
-			return false;		// Box is completely outside of one plane
-	return true;
+	return IsPartlyInsideAllPlanes(frustumTests);
 }
