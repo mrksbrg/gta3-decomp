@@ -140,6 +140,16 @@ AimAtThreat(CEntity *shooter, CPed *shooterPed, CVector &target)
 		target = threatAttack->GetPosition();
 }
 
+static void
+AimAlongGun(CPed *shooterPed, CWeaponInfo *info, CVector &target)
+{
+	target.x = info->m_fRange;
+	target.y = 0.0f;
+	target.z = 0.0f;
+
+	shooterPed->TransformToNode(target, PED_HANDR);
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -199,11 +209,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		}
 		else
 		{
-			target.x = info->m_fRange;
-			target.y = 0.0f;
-			target.z = 0.0f;
-
-			shooterPed->TransformToNode(target, PED_HANDR);
+			AimAlongGun(shooterPed, info, target);
 
 			ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		}
