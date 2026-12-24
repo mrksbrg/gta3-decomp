@@ -149,6 +149,20 @@ SetMusicFadeVolume(CCamera *camera)
 	}
 }
 
+static void
+SetFadeOutOfMusic(CCamera *camera, float fade)
+{
+#ifdef PS2_MENU
+	if(camera->m_bMoveCamToAvoidGeom || TheMemoryCard.StillToFadeOut){
+#else
+	if(camera->m_bMoveCamToAvoidGeom || StillToFadeOut){
+#endif
+		camera->m_fFLOATingFadeMusic = 256.0f;
+		camera->m_bMoveCamToAvoidGeom = false;
+	}else
+		camera->m_fFLOATingFadeMusic = 255.0f*fade/camera->m_fTimeToFadeMusic;
+}
+
 void
 CCamera::ProcessMusicFade(void)
 {
@@ -172,15 +186,7 @@ CCamera::ProcessMusicFade(void)
 			if(m_fTimeToFadeMusic == 0.0f)
 				m_fTimeToFadeMusic = 1.0f;
 
-#ifdef PS2_MENU
-			if(m_bMoveCamToAvoidGeom || TheMemoryCard.StillToFadeOut){
-#else
-			if(m_bMoveCamToAvoidGeom || StillToFadeOut){
-#endif
-				m_fFLOATingFadeMusic = 256.0f;
-				m_bMoveCamToAvoidGeom = false;
-			}else
-				m_fFLOATingFadeMusic = 255.0f*fade/m_fTimeToFadeMusic;
+			SetFadeOutOfMusic(this, fade);
 
 			SetMusicFadeVolume(this);
 		}
