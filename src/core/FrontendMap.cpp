@@ -103,6 +103,17 @@ KeepMapOnScreen(void)
 	CMenuManager::fMapCenterY = Min(CMenuManager::fMapCenterY, CMenuManager::fMapSize); // To not show beyond north border
 }
 
+static void
+CenterMapOnPlayer(void)
+{
+	CVector2D radarSpacePlayer;
+	CVector2D screenSpacePlayer;
+	CRadar::TransformRealWorldPointToRadarSpace(radarSpacePlayer, CVector2D(FindPlayerCoors()));
+	CRadar::TransformRadarPointToScreenSpace(screenSpacePlayer, radarSpacePlayer);
+	CMenuManager::fMapCenterX = (-screenSpacePlayer.x) + SCREEN_WIDTH / 2;
+	CMenuManager::fMapCenterY = (-screenSpacePlayer.y) + SCREEN_HEIGHT / 2;
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -112,12 +123,7 @@ CMenuManager::PrintMap(void)
 
 	if (m_nMenuFadeAlpha < 255 && fMapCenterX == 0.f && fMapCenterY == 0.f) {
 		// Just entered. We need to do these transformations in here, because Radar knows whether map is active or not
-		CVector2D radarSpacePlayer;
-		CVector2D screenSpacePlayer;
-		CRadar::TransformRealWorldPointToRadarSpace(radarSpacePlayer, CVector2D(FindPlayerCoors()));
-		CRadar::TransformRadarPointToScreenSpace(screenSpacePlayer, radarSpacePlayer);
-		fMapCenterX = (-screenSpacePlayer.x) + SCREEN_WIDTH / 2;
-		fMapCenterY = (-screenSpacePlayer.y) + SCREEN_HEIGHT / 2;
+		CenterMapOnPlayer();
 	}
 
 	// Because fMapSize is half of the map length, and map consists of 3x3 tiles.
