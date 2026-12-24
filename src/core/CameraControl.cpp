@@ -50,6 +50,27 @@ IsObbeCamForbidden(CCamera *cam, int16 ReqMode)
 	       cam->m_bJustCameOutOfGarage || cam->m_bPlayerIsInGarage;
 }
 
+static bool
+NeedsJumpCutToFollowPed(int16 mode)
+{
+	return mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_SNIPER ||
+	       mode == CCam::MODE_ROCKETLAUNCHER ||
+	       mode == CCam::MODE_ARRESTCAM_ONE ||
+	       mode == CCam::MODE_ARRESTCAM_TWO ||
+	       mode == CCam::MODE_M16_1STPERSON ||
+	       mode == CCam::MODE_PED_DEAD_BABY ||
+	       mode == CCam::MODE_PILLOWS_PAPS ||
+	       mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       mode == CCam::MODE_TOPDOWN ||
+	       mode == CCam::MODE_TOP_DOWN_PED;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -793,22 +814,7 @@ CCamera::CamControl(void)
 					switchByJumpCut = true;
 			}
 		}else if(ReqMode == CCam::MODE_FOLLOWPED){
-			if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ARRESTCAM_ONE ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ARRESTCAM_TWO ||
-			   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY ||
-			   Cams[ActiveCam].Mode == CCam::MODE_PILLOWS_PAPS ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-			   Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
+			if(NeedsJumpCutToFollowPed(Cams[ActiveCam].Mode)){
 				if(!m_bJustCameOutOfGarage){
 					if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
 					   Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
