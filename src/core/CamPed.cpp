@@ -517,6 +517,46 @@ ResetRotation(CCam *cam, float &FixedTargetOrientation, bool &PreviouslyObscured
 	PreviouslyObscured = false;
 }
 
+static void
+RotateToFixedTarget(CCam *cam, float &FixedTargetOrientation, float MaxSpeed, float Acceleration)
+{
+	cam->m_bFixingBeta = true;
+
+	FixedTargetOrientation = WrapPedAngle(FixedTargetOrientation);
+
+	cam->Beta = WrapPedAngle(cam->Beta);
+
+
+/*
+	// This is inlined WellBufferMe
+	DeltaBeta = FixedTargetOrientation - cam->Beta;
+	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+
+	float ReqSpeed = DeltaBeta * MaxSpeed;
+	// Add or subtract absolute depending on sign, genius!
+	if(ReqSpeed - cam->BetaSpeed > 0.0f)
+		cam->BetaSpeed += SpeedStep * Abs(ReqSpeed - cam->BetaSpeed) * CTimer::GetTimeStep();
+	else
+		cam->BetaSpeed -= SpeedStep * Abs(ReqSpeed - cam->BetaSpeed) * CTimer::GetTimeStep();
+	// this would be simpler:
+	// cam->BetaSpeed += SpeedStep * (ReqSpeed - cam->BetaSpeed) * CTimer::ms_fTimeStep;
+
+	if(ReqSpeed < 0.0f && cam->BetaSpeed < ReqSpeed)
+		cam->BetaSpeed = ReqSpeed;
+	else if(ReqSpeed > 0.0f && cam->BetaSpeed > ReqSpeed)
+		cam->BetaSpeed = ReqSpeed;
+
+	cam->Beta += cam->BetaSpeed * Min(10.0f, CTimer::GetTimeStep());
+*/
+	WellBufferMe(FixedTargetOrientation, &cam->Beta, &cam->BetaSpeed, MaxSpeed, Acceleration, true);
+
+	if(cam->ResetStatics){
+		cam->Beta = FixedTargetOrientation;
+		cam->BetaSpeed = 0.0f;
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -670,41 +710,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	m_fDistanceBeforeChanges = RotDistance;
 
 	if(Rotating){
-		m_bFixingBeta = true;
-
-		FixedTargetOrientation = WrapPedAngle(FixedTargetOrientation);
-
-		Beta = WrapPedAngle(Beta);
-
-
-/*
-		// This is inlined WellBufferMe
-		DeltaBeta = FixedTargetOrientation - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-
-		float ReqSpeed = DeltaBeta * MaxSpeed;
-		// Add or subtract absolute depending on sign, genius!
-		if(ReqSpeed - BetaSpeed > 0.0f)
-			BetaSpeed += SpeedStep * Abs(ReqSpeed - BetaSpeed) * CTimer::GetTimeStep();
-		else
-			BetaSpeed -= SpeedStep * Abs(ReqSpeed - BetaSpeed) * CTimer::GetTimeStep();
-		// this would be simpler:
-		// BetaSpeed += SpeedStep * (ReqSpeed - BetaSpeed) * CTimer::ms_fTimeStep;
-
-		if(ReqSpeed < 0.0f && BetaSpeed < ReqSpeed)
-			BetaSpeed = ReqSpeed;
-		else if(ReqSpeed > 0.0f && BetaSpeed > ReqSpeed)
-			BetaSpeed = ReqSpeed;
-
-		Beta += BetaSpeed * Min(10.0f, CTimer::GetTimeStep());
-*/
-		WellBufferMe(FixedTargetOrientation, &Beta, &BetaSpeed, MaxSpeed, Acceleration, true);
-
-		if(ResetStatics){
-			Beta = FixedTargetOrientation;
-			BetaSpeed = 0.0f;
-		}
+		RotateToFixedTarget(this, FixedTargetOrientation, MaxSpeed, Acceleration);
 
 		Source.x = TargetCoors.x + RotDistance * Cos(Beta);
 		Source.y = TargetCoors.y + RotDistance * Sin(Beta);
