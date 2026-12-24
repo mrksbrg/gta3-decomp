@@ -528,6 +528,20 @@ BeginMP3List(const WIN32_FIND_DATA &fd, const S32 &total_ms)
 }
 
 static void
+KeepLinkOfFirstMP3(const bool8 &bShortcut, const char *filepath)
+{
+	if ( bShortcut )
+	{
+		_pMP3List->pLinkPath = new char[MAX_PATH*2];
+		strcpy(_pMP3List->pLinkPath, filepath);
+	}
+	else
+	{
+		_pMP3List->pLinkPath = NULL;
+	}
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -607,15 +621,7 @@ _FindMP3s(void)
 		
 		pList = _pMP3List;
 		
-		if ( bShortcut )
-		{
-			_pMP3List->pLinkPath = new char[MAX_PATH*2];
-			strcpy(_pMP3List->pLinkPath, filepath);
-		}
-		else
-		{
-			_pMP3List->pLinkPath = NULL;
-		}
+		KeepLinkOfFirstMP3(bShortcut, filepath);
 		
 		if ( f ) fprintf(f, " - OK\n");
 		
@@ -689,15 +695,7 @@ _FindMP3s(void)
 					
 					BeginMP3List(fd, total_ms);
 					
-					if ( bShortcut )
-					{
-						_pMP3List->pLinkPath = new char [MAX_PATH*2];
-						strcpy(_pMP3List->pLinkPath, filepath);
-					}
-					else
-					{
-						_pMP3List->pLinkPath = NULL;
-					}
+					KeepLinkOfFirstMP3(bShortcut, filepath);
 					
 					pList = _pMP3List;
 					
