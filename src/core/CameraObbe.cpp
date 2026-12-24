@@ -257,6 +257,13 @@ WatchPlayerFrom(CCamera *camera, const CVector &camPos)
 	camera->TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
 }
 
+static bool
+IsBehindPlayerSameWay(CVehicle *veh, float dx, float dy)
+{
+	return dx*FindPlayerVehicle()->GetForward().x + dy*FindPlayerVehicle()->GetForward().y < 0.0f &&
+		veh->GetForward().x*FindPlayerVehicle()->GetForward().x + veh->GetForward().y*FindPlayerVehicle()->GetForward().y > 0.8f;
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -375,8 +382,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 				float dy = veh->GetPosition().y - FindPlayerCoors().y;
 				float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
 				if(dist < 30.0f){
-					if(dx*FindPlayerVehicle()->GetForward().x + dy*FindPlayerVehicle()->GetForward().y < 0.0f &&
-					   veh->GetForward().x*FindPlayerVehicle()->GetForward().x + veh->GetForward().y*FindPlayerVehicle()->GetForward().y > 0.8f){
+					if(IsBehindPlayerSameWay(veh, dx, dy)){
 						TakeControl(veh, CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
 						return true;
 					}
@@ -403,8 +409,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 				float dy = veh->GetPosition().y - FindPlayerCoors().y;
 				float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
 				if(dist < 30.0f){
-					if(dx*FindPlayerVehicle()->GetForward().x + dy*FindPlayerVehicle()->GetForward().y < 0.0f &&
-					   veh->GetForward().x*FindPlayerVehicle()->GetForward().x + veh->GetForward().y*FindPlayerVehicle()->GetForward().y > 0.8f){
+					if(IsBehindPlayerSameWay(veh, dx, dy)){
 						target = Multiply3x3(veh->GetMatrix(), CVector(-1.4f, -2.3f, 0.3f));
 						target += veh->GetPosition();
 						if(!CWorld::GetIsLineOfSightClear(veh->GetPosition(), target, true, false, false, false, false, false, false))
