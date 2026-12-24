@@ -243,6 +243,19 @@ PlaceAtSeat(CPed *ped, const CVector &neededPos)
 	ped->SetHeading(ped->m_fRotationCur);
 }
 
+static CVector
+FindLineUpPos(CPed *ped, CVehicle *veh, PedLineUpPhase phase, float seatPosMult)
+{
+	CVector neededPos;
+
+	if (phase == LINE_UP_TO_CAR_2) {
+		neededPos = ped->GetPosition();
+	} else {
+		neededPos = ped->GetPositionToOpenCarDoor(veh, ped->m_vehDoor, seatPosMult);
+	}
+	return neededPos;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -350,11 +363,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 	CVector neededPos;
 
-	if (phase == LINE_UP_TO_CAR_2) {
-		neededPos = GetPosition();
-	} else {
-		neededPos = GetPositionToOpenCarDoor(veh, m_vehDoor, seatPosMult);
-	}
+	neededPos = FindLineUpPos(this, veh, phase, seatPosMult);
 
 	CVector autoZPos = neededPos;
 
