@@ -137,14 +137,22 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 }
 
 static void
+ChooseFirstPunch(CPed *ped)
+{
+	if (ped->m_pedStats->m_flags & STAT_SHOPPING_BAGS) {
+		ped->m_curFightMove = FIGHTMOVE_ROUNDHOUSE;
+	} else {
+		ped->m_curFightMove = FIGHTMOVE_STDPUNCH;
+	}
+}
+
+static void
 ChooseFirstMove(CPed *ped, CPed *&pedOnGround)
 {
 	if (ped->IsPlayer() && CheckForPedsOnGroundToAttack(ped, &pedOnGround) > PED_IN_FRONT_OF_ATTACKER) {
 		ped->m_curFightMove = FIGHTMOVE_GROUNDKICK;
-	} else if (ped->m_pedStats->m_flags & STAT_SHOPPING_BAGS) {
-		ped->m_curFightMove = FIGHTMOVE_ROUNDHOUSE;
 	} else {
-		ped->m_curFightMove = FIGHTMOVE_STDPUNCH;
+		ChooseFirstPunch(ped);
 	}
 }
 
