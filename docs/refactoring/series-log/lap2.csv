@@ -81,4 +81,4 @@ lap2-079,src/weapons/ProjectileInfo.cpp,smell overall code complexity,2026-12-24
 lap2-080,src/vehicles/VehicleDamage.cpp,smell overall code complexity,2026-12-24 01:01,0da057f6c6,8.44,4,2026-12-24 01:02,fe281b11e1,8.98,kept
 lap2-081,src/vehicles/CarDoors.cpp,smell overall code complexity,2026-12-24 01:02,119b625f82,8.25,2,2026-12-24 01:02,823bb6995e,8.78,kept
 lap2-082,src/peds/PedLeader.cpp,smell overall code complexity,2026-12-24 01:03,c88ab694ff,6.45,19,2026-12-24 01:06,a2f11c9ca6,6.98,kept
-lap2-083,src/peds/PopulationObjects.cpp,smell overall code complexity,2026-12-24 01:06,1d0c92d3c3,6.69,,,,,open
+lap2-083,src/peds/PopulationObjects.cpp,smell overall code complexity,2026-12-24 01:06,1d0c92d3c3,6.69,12,2026-12-24 01:08,08f4f3c068,6.74,kept
