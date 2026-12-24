@@ -1881,3 +1881,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: CPedPath::CalcPedRoute differs; ResetNodes is new
 2026-12-24,,G,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPathFind::GeneratePedCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,

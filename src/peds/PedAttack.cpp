@@ -320,6 +320,26 @@ FinishShooting(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *o
 	}
 }
 
+static void
+StartOrFinishAttack(CPed *ped, CWeaponInfo *ourWeapon, bool attackShouldContinue)
+{
+	CAnimBlendAssociation *weaponAnimAssoc;
+
+	if (attackShouldContinue) {
+		if (CanStartAttackAnim(ped, ourWeapon)) {
+			if (CanAttackStandingPed(ped, ourWeapon)) {
+				weaponAnimAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
+			}
+			else {
+				weaponAnimAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
+			}
+
+			StartAttackAnim(ped, weaponAnimAssoc);
+		}
+	} else
+		CPed::FinishedAttackCB(nil, ped);
+}
+
 void
 CPed::Attack(void)
 {
@@ -371,19 +391,7 @@ CPed::Attack(void)
 		}
 
 		if (!weaponAnimAssoc) {
-			if (attackShouldContinue) {
-				if (CanStartAttackAnim(this, ourWeapon)) {
-					if (CanAttackStandingPed(this, ourWeapon)) {
-						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
-					}
-					else {
-						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
-					}
-
-					StartAttackAnim(this, weaponAnimAssoc);
-				}
-			} else
-				FinishedAttackCB(nil, this);
+			StartOrFinishAttack(this, ourWeapon, attackShouldContinue);
 
 			return;
 		}
