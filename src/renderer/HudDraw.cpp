@@ -264,6 +264,12 @@ DrawWeaponIcon(int32 WeaponType)
 		1.0f);
 }
 
+static bool
+IsAmmoShown(int32 WeaponType)
+{
+	return !CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT;
+}
+
 static void
 DrawAmmo(int32 WeaponType, wchar *sPrint)
 {
@@ -275,7 +281,7 @@ DrawAmmo(int32 WeaponType, wchar *sPrint)
 	CFont::SetPropOn();
 	CFont::SetFontStyle(FONT_BANK);
 
-	if (!CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
+	if (IsAmmoShown(WeaponType)) {
 		CFont::SetColor(AMMO_COLOR);
 		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(AMMO_X), SCREEN_SCALE_Y(73.0f), sPrint);
 	}
