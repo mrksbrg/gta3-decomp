@@ -103,26 +103,26 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 		source = *fireSource - DotProduct(source, shooter->GetForward()) * shooter->GetForward();
 	}
 
-	if ( !CWorld::GetIsLineOfSightClear(source, target, true, true, false, true, false, false, false) )
-	{
-		if ( m_eWeaponType != WEAPONTYPE_GRENADE )
-			CProjectileInfo::RemoveNotAdd(shooter, m_eWeaponType, *fireSource);
-		else
-		{
-			if ( shooter->IsPed() )
-			{
-				source    = shooter->GetPosition() - shooter->GetForward();
-				source.z -= 0.4f;
+	if (CWorld::GetIsLineOfSightClear(source, target, true, true, false, true, false, false, false)) {
+		CProjectileInfo::AddProjectile(shooter, m_eWeaponType, *fireSource, power);
+		return true;
+	}
 
-				if ( !CWorld::TestSphereAgainstWorld(source, 0.5f, nil, false, false, true, false, false, false) )
-					CProjectileInfo::AddProjectile(shooter, m_eWeaponType, source, 0.0f);
-				else
-					CProjectileInfo::RemoveNotAdd(shooter, m_eWeaponType, *fireSource);
-			}
+	if ( m_eWeaponType != WEAPONTYPE_GRENADE )
+		CProjectileInfo::RemoveNotAdd(shooter, m_eWeaponType, *fireSource);
+	else
+	{
+		if ( shooter->IsPed() )
+		{
+			source    = shooter->GetPosition() - shooter->GetForward();
+			source.z -= 0.4f;
+
+			if ( !CWorld::TestSphereAgainstWorld(source, 0.5f, nil, false, false, true, false, false, false) )
+				CProjectileInfo::AddProjectile(shooter, m_eWeaponType, source, 0.0f);
+			else
+				CProjectileInfo::RemoveNotAdd(shooter, m_eWeaponType, *fireSource);
 		}
 	}
-	else
-		CProjectileInfo::AddProjectile(shooter, m_eWeaponType, *fireSource, power);
 
 	return true;
 }
