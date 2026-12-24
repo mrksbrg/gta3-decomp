@@ -126,6 +126,39 @@ UpdateParticleZRadius(CParticle *particle, tParticleSystemData *psystem)
 	}
 }
 
+static void
+SplashWheelWater(CParticle *particle)
+{
+	int32 randVal = CGeneral::GetRandomNumber();
+
+	if ( randVal & 1 )
+	{
+		if ( (randVal % 5) == 0 )
+		{
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASH,
+						CVector
+						(
+							particle->m_vecPosition.x,
+							particle->m_vecPosition.y,
+							0.05f + particle->m_fZGround
+						),
+						CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+		}
+		else
+		{
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
+						CVector
+						(
+							particle->m_vecPosition.x,
+							particle->m_vecPosition.y,
+							0.05f + particle->m_fZGround
+						),
+						CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+		}
+
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -262,34 +295,7 @@ void CParticle::Update()
 								{
 									bRemoveParticle = true;
 									
-									int32 randVal = CGeneral::GetRandomNumber();
-									
-									if ( randVal & 1 )
-									{
-										if ( (randVal % 5) == 0 )
-										{
-											AddParticle(PARTICLE_RAIN_SPLASH,
-														CVector
-														(
-															particle->m_vecPosition.x,
-															particle->m_vecPosition.y,
-															0.05f + particle->m_fZGround
-														),
-														CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
-										}
-										else
-										{
-											AddParticle(PARTICLE_RAIN_SPLASHUP,
-														CVector
-														(
-															particle->m_vecPosition.x,
-															particle->m_vecPosition.y,
-															0.05f + particle->m_fZGround
-														),
-														CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
-										}
-										
-									}
+									SplashWheelWater(particle);
 									continue;
 								}
 								break;
