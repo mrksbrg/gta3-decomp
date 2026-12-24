@@ -17,6 +17,13 @@
 #include "Wanted.h"
 #include "Zones.h"
 
+static void
+CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
+{
+	if (script->m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -308,8 +315,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		CWorld::Add(pObj);
 		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pObj);
 		StoreParameters(&m_nIp, 1);
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_OBJECT);
+		CleanUpAfterMission(this, ScriptParams[0], CLEANUP_OBJECT);
 		return 0;
 	}
 	case COMMAND_DELETE_OBJECT:
