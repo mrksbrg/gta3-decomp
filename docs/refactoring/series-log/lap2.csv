@@ -323,4 +323,4 @@ lap2-321,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cp
 lap2-322,src/peds/PedInvestigate.cpp,smell InvestigateEvent is complex,2026-12-24 22:34,18fb057d7c,7.92,1,2026-12-24 22:35,d2a1470563,8.32,kept
 lap2-323,src/audio/AudioCollision.cpp,smell AddCollisionToRequestedQueue is nested,2026-12-24 22:35,e968edfedd,9.53,1,2026-12-24 22:35,92a9ebf859,9.68,kept
 lap2-324,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is complex,2026-12-24 22:35,6e98126681,8.77,1,2026-12-24 22:36,d5a985236e,8.89,kept
-lap2-325,src/control/PathPedRoute.cpp,smell AddNodesAround has the same block twice,2026-12-24 22:53,0e1fd7f49d,8.44,,,,,open
+lap2-325,src/control/PathPedRoute.cpp,smell AddNodesAround has the same block twice,2026-12-24 22:53,0e1fd7f49d,8.44,1,2026-12-24 22:53,e3f3b3ef84,8.79,kept
