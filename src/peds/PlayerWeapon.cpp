@@ -177,6 +177,20 @@ IsPedInVehicle(CPlayerPed *player)
 	return player->m_pPointGunAt->IsPed() && ((CPed*)player->m_pPointGunAt)->bInVehicle;
 }
 
+static void
+AttackWithoutTarget(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->m_currentWeapon != WEAPONTYPE_UNARMED) {
+		CountAttackButton(player, padUsed);
+		player->SetAttack(nil);
+	} else if (padUsed->WeaponJustDown()) {
+		if (player->m_fMoveSpeed < 1.0f)
+			player->StartFightAttack(padUsed->GetWeapon());
+		else
+			player->SetAttack(nil);
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -211,14 +225,8 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				else
 #endif
 					SetAttack(m_pPointGunAt);
-			} else if (m_currentWeapon != WEAPONTYPE_UNARMED) {
-				CountAttackButton(this, padUsed);
-				SetAttack(nil);
-			} else if (padUsed->WeaponJustDown()) {
-				if (m_fMoveSpeed < 1.0f)
-					StartFightAttack(padUsed->GetWeapon());
-				else
-					SetAttack(nil);
+			} else {
+				AttackWithoutTarget(this, padUsed);
 			}
 		}
 	} else {
