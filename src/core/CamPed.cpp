@@ -508,6 +508,15 @@ KeepPickedSide(CCam *cam, float AngleToGoTo, float &FixedTargetOrientation, floa
 	cam->Rotating = true;
 }
 
+static void
+ResetRotation(CCam *cam, float &FixedTargetOrientation, bool &PreviouslyObscured)
+{
+	cam->Rotating = false;
+	cam->m_bCollisionChecksOn = true;
+	FixedTargetOrientation = 0.0f;
+	PreviouslyObscured = false;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -548,10 +557,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	FOV = DefaultFOV;
 
 	if(ResetStatics){
-		Rotating = false;
-		m_bCollisionChecksOn = true;
-		FixedTargetOrientation = 0.0f;
-		PreviouslyObscured = false;
+		ResetRotation(this, FixedTargetOrientation, PreviouslyObscured);
 		PickedASide = false;
 		StartedCountingForGoDown = false;
 		AngleToGoTo = 0.0f;
