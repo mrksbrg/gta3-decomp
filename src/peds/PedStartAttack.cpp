@@ -236,6 +236,12 @@ IsPlayerAimingWithMouse(CPed *ped)
 	return FindPlayerPed() == ped && TheCamera.Cams[0].Using3rdPersonMouseCam();
 }
 
+static bool
+IsNpcWithGun(CPed *ped, CWeaponInfo *curWeapon)
+{
+	return curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT && !ped->IsPlayer();
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -261,7 +267,7 @@ CPed::SetAttack(CEntity *victim)
 	}
 
 	CWeaponInfo *curWeapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-	if (curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT && !IsPlayer()) {
+	if (IsNpcWithGun(this, curWeapon)) {
 		if (GetWeapon()->HitsGround(this, nil, victim))
 			return;
 	}
