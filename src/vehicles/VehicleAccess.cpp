@@ -146,6 +146,12 @@ IsSomeoneGettingInOrOut(CVehicle *vehicle)
 	return vehicle->m_nNumGettingIn || vehicle->m_nGettingOutFlags;
 }
 
+static bool
+IsNeededInCar(CPed *ped)
+{
+	return ped->CharCreatedBy == MISSION_CHAR || IsNotDrivingOrDead(ped);
+}
+
 bool
 CVehicle::CanBeDeleted(void)
 {
@@ -156,18 +162,14 @@ CVehicle::CanBeDeleted(void)
 
 	if(pDriver){
 		// This looks like it was inlined
-		if(pDriver->CharCreatedBy == MISSION_CHAR)
-			return false;
-		if(IsNotDrivingOrDead(pDriver))
+		if(IsNeededInCar(pDriver))
 			return false;
 	}
 
 	for(i = 0; i < ARRAY_SIZE(pPassengers); i++){
 		// Same check as above
 		if(pPassengers[i]){
-			if(pPassengers[i]->CharCreatedBy == MISSION_CHAR)
-				return false;
-			if(IsNotDrivingOrDead(pPassengers[i]))
+			if(IsNeededInCar(pPassengers[i]))
 				return false;
 		}
 		// and then again... probably because something was inlined
