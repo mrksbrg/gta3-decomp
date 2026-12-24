@@ -23,132 +23,144 @@
 #include "Shadows.h"
 #include "Bike.h"
 
+static void
+DecreasePedCount(ePedType pedType)
+{
+	switch (pedType) {
+		case PEDTYPE_PLAYER1:
+		case PEDTYPE_PLAYER2:
+		case PEDTYPE_PLAYER3:
+		case PEDTYPE_PLAYER4:
+		case PEDTYPE_UNUSED1:
+		case PEDTYPE_SPECIAL:
+			return;
+		case PEDTYPE_CIVMALE:
+			--CPopulation::ms_nNumCivMale;
+			break;
+		case PEDTYPE_CIVFEMALE:
+			--CPopulation::ms_nNumCivFemale;
+			break;
+		case PEDTYPE_COP:
+			--CPopulation::ms_nNumCop;
+			break;
+		case PEDTYPE_GANG1:
+			--CPopulation::ms_nNumGang1;
+			break;
+		case PEDTYPE_GANG2:
+			--CPopulation::ms_nNumGang2;
+			break;
+		case PEDTYPE_GANG3:
+			--CPopulation::ms_nNumGang3;
+			break;
+		case PEDTYPE_GANG4:
+			--CPopulation::ms_nNumGang4;
+			break;
+		case PEDTYPE_GANG5:
+			--CPopulation::ms_nNumGang5;
+			break;
+		case PEDTYPE_GANG6:
+			--CPopulation::ms_nNumGang6;
+			break;
+		case PEDTYPE_GANG7:
+			--CPopulation::ms_nNumGang7;
+			break;
+		case PEDTYPE_GANG8:
+			--CPopulation::ms_nNumGang8;
+			break;
+		case PEDTYPE_GANG9:
+			--CPopulation::ms_nNumGang9;
+			break;
+		case PEDTYPE_EMERGENCY:
+		case PEDTYPE_FIREMAN:
+			--CPopulation::ms_nNumEmergency;
+			break;
+		case PEDTYPE_CRIMINAL:
+			--CPopulation::ms_nNumCivMale;
+			break;
+		case PEDTYPE_PROSTITUTE:
+			--CPopulation::ms_nNumCivFemale;
+			break;
+		case PEDTYPE_UNUSED2:
+			--CPopulation::ms_nNumDummy;
+			break;
+		default:
+			Error("Unknown ped type, UpdatePedCount, Population.cpp");
+			break;
+	}
+}
+
+static void
+IncreasePedCount(ePedType pedType)
+{
+	switch (pedType) {
+		case PEDTYPE_PLAYER1:
+		case PEDTYPE_PLAYER2:
+		case PEDTYPE_PLAYER3:
+		case PEDTYPE_PLAYER4:
+		case PEDTYPE_UNUSED1:
+		case PEDTYPE_SPECIAL:
+			return;
+		case PEDTYPE_CIVMALE:
+			++CPopulation::ms_nNumCivMale;
+			break;
+		case PEDTYPE_CIVFEMALE:
+			++CPopulation::ms_nNumCivFemale;
+			break;
+		case PEDTYPE_COP:
+			++CPopulation::ms_nNumCop;
+			break;
+		case PEDTYPE_GANG1:
+			++CPopulation::ms_nNumGang1;
+			break;
+		case PEDTYPE_GANG2:
+			++CPopulation::ms_nNumGang2;
+			break;
+		case PEDTYPE_GANG3:
+			++CPopulation::ms_nNumGang3;
+			break;
+		case PEDTYPE_GANG4:
+			++CPopulation::ms_nNumGang4;
+			break;
+		case PEDTYPE_GANG5:
+			++CPopulation::ms_nNumGang5;
+			break;
+		case PEDTYPE_GANG6:
+			++CPopulation::ms_nNumGang6;
+			break;
+		case PEDTYPE_GANG7:
+			++CPopulation::ms_nNumGang7;
+			break;
+		case PEDTYPE_GANG8:
+			++CPopulation::ms_nNumGang8;
+			break;
+		case PEDTYPE_GANG9:
+			++CPopulation::ms_nNumGang9;
+			break;
+		case PEDTYPE_EMERGENCY:
+		case PEDTYPE_FIREMAN:
+			++CPopulation::ms_nNumEmergency;
+			break;
+		case PEDTYPE_CRIMINAL:
+			++CPopulation::ms_nNumCivMale;
+			break;
+		case PEDTYPE_PROSTITUTE:
+			++CPopulation::ms_nNumCivFemale;
+			break;
+		case PEDTYPE_UNUSED2:
+			++CPopulation::ms_nNumDummy;
+			break;
+		default:
+			Error("Unknown ped type, UpdatePedCount, Population.cpp");
+			break;
+	}
+}
+
 void
 CPopulation::UpdatePedCount(ePedType pedType, bool decrease)
 {
 	if (decrease) {
-		switch (pedType) {
-			case PEDTYPE_PLAYER1:
-			case PEDTYPE_PLAYER2:
-			case PEDTYPE_PLAYER3:
-			case PEDTYPE_PLAYER4:
-			case PEDTYPE_UNUSED1:
-			case PEDTYPE_SPECIAL:
-				return;
-			case PEDTYPE_CIVMALE:
-				--ms_nNumCivMale;
-				break;
-			case PEDTYPE_CIVFEMALE:
-				--ms_nNumCivFemale;
-				break;
-			case PEDTYPE_COP:
-				--ms_nNumCop;
-				break;
-			case PEDTYPE_GANG1:
-				--ms_nNumGang1;
-				break;
-			case PEDTYPE_GANG2:
-				--ms_nNumGang2;
-				break;
-			case PEDTYPE_GANG3:
-				--ms_nNumGang3;
-				break;
-			case PEDTYPE_GANG4:
-				--ms_nNumGang4;
-				break;
-			case PEDTYPE_GANG5:
-				--ms_nNumGang5;
-				break;
-			case PEDTYPE_GANG6:
-				--ms_nNumGang6;
-				break;
-			case PEDTYPE_GANG7:
-				--ms_nNumGang7;
-				break;
-			case PEDTYPE_GANG8:
-				--ms_nNumGang8;
-				break;
-			case PEDTYPE_GANG9:
-				--ms_nNumGang9;
-				break;
-			case PEDTYPE_EMERGENCY:
-			case PEDTYPE_FIREMAN:
-				--ms_nNumEmergency;
-				break;
-			case PEDTYPE_CRIMINAL:
-				--ms_nNumCivMale;
-				break;
-			case PEDTYPE_PROSTITUTE:
-				--ms_nNumCivFemale;
-				break;
-			case PEDTYPE_UNUSED2:
-				--ms_nNumDummy;
-				break;
-			default:
-				Error("Unknown ped type, UpdatePedCount, Population.cpp");
-				break;
-		}
+		DecreasePedCount(pedType);
 	} else {
-		switch (pedType) {
-			case PEDTYPE_PLAYER1:
-			case PEDTYPE_PLAYER2:
-			case PEDTYPE_PLAYER3:
-			case PEDTYPE_PLAYER4:
-			case PEDTYPE_UNUSED1:
-			case PEDTYPE_SPECIAL:
-				return;
-			case PEDTYPE_CIVMALE:
-				++ms_nNumCivMale;
-				break;
-			case PEDTYPE_CIVFEMALE:
-				++ms_nNumCivFemale;
-				break;
-			case PEDTYPE_COP:
-				++ms_nNumCop;
-				break;
-			case PEDTYPE_GANG1:
-				++ms_nNumGang1;
-				break;
-			case PEDTYPE_GANG2:
-				++ms_nNumGang2;
-				break;
-			case PEDTYPE_GANG3:
-				++ms_nNumGang3;
-				break;
-			case PEDTYPE_GANG4:
-				++ms_nNumGang4;
-				break;
-			case PEDTYPE_GANG5:
-				++ms_nNumGang5;
-				break;
-			case PEDTYPE_GANG6:
-				++ms_nNumGang6;
-				break;
-			case PEDTYPE_GANG7:
-				++ms_nNumGang7;
-				break;
-			case PEDTYPE_GANG8:
-				++ms_nNumGang8;
-				break;
-			case PEDTYPE_GANG9:
-				++ms_nNumGang9;
-				break;
-			case PEDTYPE_EMERGENCY:
-			case PEDTYPE_FIREMAN:
-				++ms_nNumEmergency;
-				break;
-			case PEDTYPE_CRIMINAL:
-				++ms_nNumCivMale;
-				break;
-			case PEDTYPE_PROSTITUTE:
-				++ms_nNumCivFemale;
-				break;
-			case PEDTYPE_UNUSED2:
-				++ms_nNumDummy;
-				break;
-			default:
-				Error("Unknown ped type, UpdatePedCount, Population.cpp");
-				break;
-		}
+		IncreasePedCount(pedType);
 	}
 }

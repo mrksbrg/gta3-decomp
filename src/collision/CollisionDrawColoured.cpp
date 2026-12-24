@@ -29,12 +29,60 @@ IsSeeThroughSurface(int s)
 		s == SURFACE_TRANSPARENT_STONE || s == SURFACE_SCAFFOLD_POLE;
 }
 
+static void
+FlickerIfSeeThrough(int s, int &r, int &g, int &b)
+{
+	if(IsSeeThroughSurface(s))
+		if(CTimer::GetFrameCounter() & 1){
+			r = 0;
+			g = 0;
+			b = 0;
+		}
+}
+
+static void
+SetColourOfSurface(int s, int &r, int &g, int &b)
+{
+	float f = (s & 0xF)/32.0f + 0.5f;
+	switch(CSurfaceTable::GetAdhesionGroup(s)){
+	case ADHESIVE_RUBBER:
+		r = f * 255.0f;
+		g = 0;
+		b = 0;
+		break;
+	case ADHESIVE_HARD:
+		r = f*255.0f;
+		g = f*255.0f;
+		b = f*128.0f;
+		break;
+	case ADHESIVE_ROAD:
+		r = f*128.0f;
+		g = f*128.0f;
+		b = f*128.0f;
+		break;
+	case ADHESIVE_LOOSE:
+		r = 0;
+		g = f * 255.0f;
+		b = 0;
+		break;
+	case ADHESIVE_WET:
+		r = 0;
+		g = 0;
+		b = f * 255.0f;
+		break;
+	default:
+		// this doesn't make much sense
+		r *= f;
+		g *= f;
+		b *= f;
+	}
+}
+
 void
 CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel, int32 id)
 {
 	int i;
 	int s;
-	float f;
 	CVector verts[8];
 	CVector min, max;
 	int r, g, b;
@@ -62,46 +110,9 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 		b = 0;
 
 		s = colModel.triangles[i].surface;
-		f = (s & 0xF)/32.0f + 0.5f;
-		switch(CSurfaceTable::GetAdhesionGroup(s)){
-		case ADHESIVE_RUBBER:
-			r = f * 255.0f;
-			g = 0;
-			b = 0;
-			break;
-		case ADHESIVE_HARD:
-			r = f*255.0f;
-			g = f*255.0f;
-			b = f*128.0f;
-			break;
-		case ADHESIVE_ROAD:
-			r = f*128.0f;
-			g = f*128.0f;
-			b = f*128.0f;
-			break;
-		case ADHESIVE_LOOSE:
-			r = 0;
-			g = f * 255.0f;
-			b = 0;
-			break;
-		case ADHESIVE_WET:
-			r = 0;
-			g = 0;
-			b = f * 255.0f;
-			break;
-		default:
-			// this doesn't make much sense
-			r *= f;
-			g *= f;
-			b *= f;
-		}
+		SetColourOfSurface(s, r, g, b);
 
-		if(IsSeeThroughSurface(s))
-			if(CTimer::GetFrameCounter() & 1){
-				r = 0;
-				g = 0;
-				b = 0;
-			}
+		FlickerIfSeeThrough(s, r, g, b);
 
 		if(s > SURFACE_METAL_GATE){
 			r = CGeneral::GetRandomNumber();
@@ -142,46 +153,9 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 		verts[7] = mat * CVector(max.x, max.y, max.z);
 
 		s = colModel.boxes[i].surface;
-		f = (s & 0xF)/32.0f + 0.5f;
-		switch(CSurfaceTable::GetAdhesionGroup(s)){
-		case ADHESIVE_RUBBER:
-			r = f * 255.0f;
-			g = 0;
-			b = 0;
-			break;
-		case ADHESIVE_HARD:
-			r = f*255.0f;
-			g = f*255.0f;
-			b = f*128.0f;
-			break;
-		case ADHESIVE_ROAD:
-			r = f*128.0f;
-			g = f*128.0f;
-			b = f*128.0f;
-			break;
-		case ADHESIVE_LOOSE:
-			r = 0;
-			g = f * 255.0f;
-			b = 0;
-			break;
-		case ADHESIVE_WET:
-			r = 0;
-			g = 0;
-			b = f * 255.0f;
-			break;
-		default:
-			// this doesn't make much sense
-			r *= f;
-			g *= f;
-			b *= f;
-		}
+		SetColourOfSurface(s, r, g, b);
 
-		if(IsSeeThroughSurface(s))
-			if(CTimer::GetFrameCounter() & 1){
-				r = 0;
-				g = 0;
-				b = 0;
-			}
+		FlickerIfSeeThrough(s, r, g, b);
 
 		RenderBuffer::StartStoring(36, 8, &iptr, &vptr);
 		RwIm3DVertexSetRGBA(&vptr[0], r, g, b, 255);

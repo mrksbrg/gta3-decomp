@@ -63,6 +63,26 @@ FindGangOfCar(CVehicle *car, int &gangOfPed)
 		gangOfPed++;
 }
 
+static void
+SitInCar(CPed *newPed, CVehicle *car)
+{
+	// Miami leftover
+	if (car->m_vehType == VEHICLE_TYPE_BIKE) {
+		newPed->m_pVehicleAnim = CAnimManager::BlendAnimation(newPed->GetClump(), ASSOCGRP_STD, ((CBike*)car)->m_bikeSitAnimation, 100.0f);
+	} else 
+
+	// FIX: Make peds comfortable while driving car/boat
+#ifdef FIX_BUGS
+	{
+		newPed->m_pVehicleAnim = CAnimManager::BlendAnimation(newPed->GetClump(), ASSOCGRP_STD, car->GetDriverAnim(), 100.0f);
+	}
+#else
+	{
+		newPed->m_pVehicleAnim = CAnimManager::BlendAnimation(newPed->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT, 100.0f);
+	}
+#endif
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -140,21 +160,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 
 	ArmUnlessCop(newPed, pedType);
 	
-	// Miami leftover
-	if (car->m_vehType == VEHICLE_TYPE_BIKE) {
-		newPed->m_pVehicleAnim = CAnimManager::BlendAnimation(newPed->GetClump(), ASSOCGRP_STD, ((CBike*)car)->m_bikeSitAnimation, 100.0f);
-	} else 
-
-	// FIX: Make peds comfortable while driving car/boat
-#ifdef FIX_BUGS
-	{
-		newPed->m_pVehicleAnim = CAnimManager::BlendAnimation(newPed->GetClump(), ASSOCGRP_STD, car->GetDriverAnim(), 100.0f);
-	}
-#else
-	{
-		newPed->m_pVehicleAnim = CAnimManager::BlendAnimation(newPed->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SIT, 100.0f);
-	}
-#endif
+	SitInCar(newPed, car);
 	
 	newPed->StopNonPartialAnims();
 	return newPed;

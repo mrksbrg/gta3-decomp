@@ -16,6 +16,7 @@
 #include "HandlingMgr.h"
 #include "Plane.h"
 #include "MemoryHeap.h"
+#include "PlaneShared.h"
 
 CPlaneNode *pPathNodes;
 CPlaneNode *pPath2Nodes;
@@ -47,22 +48,12 @@ float PlanePath2Speed[3];
 float PlanePath3Speed;
 float PlanePath4Speed;
 
-
-enum
-{
-	CESNA_STATUS_NONE,	// doesn't even exist
-	CESNA_STATUS_FLYING,
-	CESNA_STATUS_DESTROYED,
-	CESNA_STATUS_LANDED,
-};
-
 int32 CesnaMissionStatus;
 int32 CesnaMissionStartTime;
 CPlane *pDrugRunCesna;
 int32 DropOffCesnaMissionStatus;
 int32 DropOffCesnaMissionStartTime;
 CPlane *pDropOffCesna;
-
 
 CPlane::CPlane(int32 id, uint8 CreatedBy)
  : CVehicle(CreatedBy)
@@ -147,6 +138,68 @@ SwitchToLODModel(CPlane *plane, CVehicleModelInfo *mi)
 }
 
 // There's a LOT of copy and paste in here. Maybe this could be refactored somehow
+struct CFlightPath
+{
+	CPlaneNode *pathNodes;
+	int numPathNodes;
+	float totalLengthOfFlightPath;
+};
+
+// returns where the part of the path that begins at curPathNode ends
+static float
+FindNextPathNode(const CFlightPath &path, int curPathNode, int &nextTrackNode)
+{
+	float pos2;
+	nextTrackNode = curPathNode + 1;
+	if(nextTrackNode < path.numPathNodes)
+		pos2 = path.pathNodes[nextTrackNode].t;
+	else{
+		nextTrackNode = 0;
+		pos2 = path.totalLengthOfFlightPath;
+	}
+	return pos2;
+}
+
+static CVector
+InterpolateNodes(const CPlaneNode &node, const CPlaneNode &nextNode, float pathPosition, float dist)
+{
+	float f = (pathPosition - node.t)/dist;
+	return (1.0f - f)*node.p + f*nextNode.p;
+}
+
+static void
+SetPlaneAxes(CMatrix &matrix, CVector right, const CVector &fwd)
+{
+	right.Normalise();
+	CVector up = CrossProduct(right, fwd);
+	matrix.GetRight() = right;
+	matrix.GetUp() = up;
+	matrix.GetForward() = fwd;
+}
+
+static void
+SwitchToHighDetailModel(CPlane *plane)
+{
+	if(plane->m_rwObject && RwObjectGetType(plane->m_rwObject) == rpATOMIC){
+		// Get rid of LOD model
+		plane->GetMatrix().Detach();
+		if(plane->m_rwObject){	// useless check
+			if(RwObjectGetType(plane->m_rwObject) == rpATOMIC){	// useless check
+				RwFrame *f = RpAtomicGetFrame((RpAtomic*)plane->m_rwObject);
+				RpAtomicDestroy((RpAtomic*)plane->m_rwObject);
+				RwFrameDestroy(f);
+			}
+			plane->m_rwObject = nil;
+		}
+	}
+	// Set high detail model
+	if(plane->m_rwObject == nil){
+		int id = plane->GetModelIndex();
+		plane->m_modelIndex = -1;
+		plane->SetModelIndex(id);
+	}
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -270,6 +323,7 @@ CPlane::ProcessControl(void)
 	// Update plane position and speed
 	if(GetModelIndex() == MI_AIRTRAIN || !m_isFarAway || ((CTimer::GetFrameCounter() + m_randomSeed) & 7) == 0){
 		if(GetModelIndex() == MI_AIRTRAIN){
+			CFlightPath path = { pPathNodes, NumPathNodes, TotalLengthOfFlightPath };
 			float pathPositionRear = PlanePathPosition[m_nPlaneId] - 30.0f;
 			if(pathPositionRear < 0.0f)
 				pathPositionRear += TotalLengthOfFlightPath;
@@ -297,24 +351,13 @@ CPlane::ProcessControl(void)
 
 			// Advance current node to appropriate position
 			float pos1, pos2;
-			int nextTrackNode = m_nCurPathNode + 1;
+			int nextTrackNode;
 			pos1 = pPathNodes[m_nCurPathNode].t;
-			if(nextTrackNode < NumPathNodes)
-				pos2 = pPathNodes[nextTrackNode].t;
-			else{
-				nextTrackNode = 0;
-				pos2 = TotalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
 			while(pathPositionRear < pos1 || pathPositionRear > pos2){
 				m_nCurPathNode = (m_nCurPathNode+1) % NumPathNodes;
-				nextTrackNode = m_nCurPathNode + 1;
 				pos1 = pPathNodes[m_nCurPathNode].t;
-				if(nextTrackNode < NumPathNodes)
-					pos2 = pPathNodes[nextTrackNode].t;
-				else{
-					nextTrackNode = 0;
-					pos2 = TotalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
 			}
 			bool bothOnGround = pPathNodes[m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
 			if(PlanePathPosition[m_nPlaneId] >= LandingPoint && OldPlanePathPosition[m_nPlaneId] < LandingPoint)
@@ -322,68 +365,43 @@ CPlane::ProcessControl(void)
 			float dist = pPathNodes[nextTrackNode].t - pPathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			float f = (pathPositionRear - pPathNodes[m_nCurPathNode].t)/dist;
-			CVector posRear = (1.0f - f)*pPathNodes[m_nCurPathNode].p + f*pPathNodes[nextTrackNode].p;
+			CVector posRear = InterpolateNodes(pPathNodes[m_nCurPathNode], pPathNodes[nextTrackNode], pathPositionRear, dist);
 
 			// Same for the front
 			float pathPositionFront = pathPositionRear + 60.0f;
 			if(pathPositionFront > TotalLengthOfFlightPath)
 				pathPositionFront -= TotalLengthOfFlightPath;
 			int curPathNodeFront = m_nCurPathNode;
-			int nextPathNodeFront = curPathNodeFront + 1;
+			int nextPathNodeFront;
 			pos1 = pPathNodes[curPathNodeFront].t;
-			if(nextPathNodeFront < NumPathNodes)
-				pos2 = pPathNodes[nextPathNodeFront].t;
-			else{
-				nextPathNodeFront = 0;
-				pos2 = TotalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
 			while(pathPositionFront < pos1 || pathPositionFront > pos2){
 				curPathNodeFront = (curPathNodeFront+1) % NumPathNodes;
-				nextPathNodeFront = curPathNodeFront + 1;
 				pos1 = pPathNodes[curPathNodeFront].t;
-				if(nextPathNodeFront < NumPathNodes)
-					pos2 = pPathNodes[nextPathNodeFront].t;
-				else{
-					nextPathNodeFront = 0;
-					pos2 = TotalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
 			}
 			dist = pPathNodes[nextPathNodeFront].t - pPathNodes[curPathNodeFront].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			f = (pathPositionFront - pPathNodes[curPathNodeFront].t)/dist;
-			CVector posFront = (1.0f - f)*pPathNodes[curPathNodeFront].p + f*pPathNodes[nextPathNodeFront].p;
+			CVector posFront = InterpolateNodes(pPathNodes[curPathNodeFront], pPathNodes[nextPathNodeFront], pathPositionFront, dist);
 
 			// And for another point 60 units in front of the plane, used to calculate roll
 			float pathPositionFront2 = pathPositionFront + 60.0f;
 			if(pathPositionFront2 > TotalLengthOfFlightPath)
 				pathPositionFront2 -= TotalLengthOfFlightPath;
 			int curPathNodeFront2 = m_nCurPathNode;
-			int nextPathNodeFront2 = curPathNodeFront2 + 1;
+			int nextPathNodeFront2;
 			pos1 = pPathNodes[curPathNodeFront2].t;
-			if(nextPathNodeFront2 < NumPathNodes)
-				pos2 = pPathNodes[nextPathNodeFront2].t;
-			else{
-				nextPathNodeFront2 = 0;
-				pos2 = TotalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
 			while(pathPositionFront2 < pos1 || pathPositionFront2 > pos2){
 				curPathNodeFront2 = (curPathNodeFront2+1) % NumPathNodes;
-				nextPathNodeFront2 = curPathNodeFront2 + 1;
 				pos1 = pPathNodes[curPathNodeFront2].t;
-				if(nextPathNodeFront2 < NumPathNodes)
-					pos2 = pPathNodes[nextPathNodeFront2].t;
-				else{
-					nextPathNodeFront2 = 0;
-					pos2 = TotalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
 			}
 			dist = pPathNodes[nextPathNodeFront2].t - pPathNodes[curPathNodeFront2].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			f = (pathPositionFront2 - pPathNodes[curPathNodeFront2].t)/dist;
-			CVector posFront2 = (1.0f - f)*pPathNodes[curPathNodeFront2].p + f*pPathNodes[nextPathNodeFront2].p;
+			CVector posFront2 = InterpolateNodes(pPathNodes[curPathNodeFront2], pPathNodes[nextPathNodeFront2], pathPositionFront2, dist);
 
 			// Now set matrix
 			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
@@ -400,11 +418,7 @@ CPlane::ProcessControl(void)
 			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
 			if(!bothOnGround)
 				right.z += 3.0f*roll.z;
-			right.Normalise();
-			CVector up = CrossProduct(right, fwd);
-			GetMatrix().GetRight() = right;
-			GetMatrix().GetUp() = up;
-			GetMatrix().GetForward() = fwd;
+			SetPlaneAxes(GetMatrix(), right, fwd);
 
 			// Set speed
 			m_vecMoveSpeed = fwd*PlanePathSpeed[m_nPlaneId]/60.0f;
@@ -448,94 +462,59 @@ CPlane::ProcessControl(void)
 			}
 
 			// Advance current node to appropriate position
+			CFlightPath path = { pathNodes, numPathNodes, totalLengthOfFlightPath };
 			float pathPositionRear = planePathPosition - 10.0f;
 			if(pathPositionRear < 0.0f)
 				pathPositionRear += totalLengthOfFlightPath;
 			float pos1, pos2;
-			int nextTrackNode = m_nCurPathNode + 1;
+			int nextTrackNode;
 			pos1 = pathNodes[m_nCurPathNode].t;
-			if(nextTrackNode < numPathNodes)
-				pos2 = pathNodes[nextTrackNode].t;
-			else{
-				nextTrackNode = 0;
-				pos2 = totalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
 			while(pathPositionRear < pos1 || pathPositionRear > pos2){
 				m_nCurPathNode = (m_nCurPathNode+1) % numPathNodes;
-				nextTrackNode = m_nCurPathNode + 1;
 				pos1 = pathNodes[m_nCurPathNode].t;
-				if(nextTrackNode < numPathNodes)
-					pos2 = pathNodes[nextTrackNode].t;
-				else{
-					nextTrackNode = 0;
-					pos2 = totalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, m_nCurPathNode, nextTrackNode);
 			}
 			float dist = pathNodes[nextTrackNode].t - pathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			float f = (pathPositionRear - pathNodes[m_nCurPathNode].t)/dist;
-			CVector posRear = (1.0f - f)*pathNodes[m_nCurPathNode].p + f*pathNodes[nextTrackNode].p;
+			CVector posRear = InterpolateNodes(pathNodes[m_nCurPathNode], pathNodes[nextTrackNode], pathPositionRear, dist);
 
 			// Same for the front
 			float pathPositionFront = pathPositionRear + 20.0f;
 			if(pathPositionFront > totalLengthOfFlightPath)
 				pathPositionFront -= totalLengthOfFlightPath;
 			int curPathNodeFront = m_nCurPathNode;
-			int nextPathNodeFront = curPathNodeFront + 1;
+			int nextPathNodeFront;
 			pos1 = pathNodes[curPathNodeFront].t;
-			if(nextPathNodeFront < numPathNodes)
-				pos2 = pathNodes[nextPathNodeFront].t;
-			else{
-				nextPathNodeFront = 0;
-				pos2 = totalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
 			while(pathPositionFront < pos1 || pathPositionFront > pos2){
 				curPathNodeFront = (curPathNodeFront+1) % numPathNodes;
-				nextPathNodeFront = curPathNodeFront + 1;
 				pos1 = pathNodes[curPathNodeFront].t;
-				if(nextPathNodeFront < numPathNodes)
-					pos2 = pathNodes[nextPathNodeFront].t;
-				else{
-					nextPathNodeFront = 0;
-					pos2 = totalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, curPathNodeFront, nextPathNodeFront);
 			}
 			dist = pathNodes[nextPathNodeFront].t - pathNodes[curPathNodeFront].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			f = (pathPositionFront - pathNodes[curPathNodeFront].t)/dist;
-			CVector posFront = (1.0f - f)*pathNodes[curPathNodeFront].p + f*pathNodes[nextPathNodeFront].p;
+			CVector posFront = InterpolateNodes(pathNodes[curPathNodeFront], pathNodes[nextPathNodeFront], pathPositionFront, dist);
 
 			// And for another point 30 units in front of the plane, used to calculate roll
 			float pathPositionFront2 = pathPositionFront + 30.0f;
 			if(pathPositionFront2 > totalLengthOfFlightPath)
 				pathPositionFront2 -= totalLengthOfFlightPath;
 			int curPathNodeFront2 = m_nCurPathNode;
-			int nextPathNodeFront2 = curPathNodeFront2 + 1;
+			int nextPathNodeFront2;
 			pos1 = pathNodes[curPathNodeFront2].t;
-			if(nextPathNodeFront2 < numPathNodes)
-				pos2 = pathNodes[nextPathNodeFront2].t;
-			else{
-				nextPathNodeFront2 = 0;
-				pos2 = totalLengthOfFlightPath;
-			}
+			pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
 			while(pathPositionFront2 < pos1 || pathPositionFront2 > pos2){
 				curPathNodeFront2 = (curPathNodeFront2+1) % numPathNodes;
-				nextPathNodeFront2 = curPathNodeFront2 + 1;
 				pos1 = pathNodes[curPathNodeFront2].t;
-				if(nextPathNodeFront2 < numPathNodes)
-					pos2 = pathNodes[nextPathNodeFront2].t;
-				else{
-					nextPathNodeFront2 = 0;
-					pos2 = totalLengthOfFlightPath;
-				}
+				pos2 = FindNextPathNode(path, curPathNodeFront2, nextPathNodeFront2);
 			}
 			dist = pathNodes[nextPathNodeFront2].t - pathNodes[curPathNodeFront2].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			f = (pathPositionFront2 - pathNodes[curPathNodeFront2].t)/dist;
-			CVector posFront2 = (1.0f - f)*pathNodes[curPathNodeFront2].p + f*pathNodes[nextPathNodeFront2].p;
+			CVector posFront2 = InterpolateNodes(pathNodes[curPathNodeFront2], pathNodes[nextPathNodeFront2], pathPositionFront2, dist);
 
 			// Now set matrix
 			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
@@ -547,11 +526,7 @@ CPlane::ProcessControl(void)
 			CVector roll = CrossProduct(fwd, fwd2);
 			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
 			right.z += 3.0f*roll.z;
-			right.Normalise();
-			CVector up = CrossProduct(right, fwd);
-			GetMatrix().GetRight() = right;
-			GetMatrix().GetUp() = up;
-			GetMatrix().GetForward() = fwd;
+			SetPlaneAxes(GetMatrix(), right, fwd);
 
 			// Set speed
 			m_vecMoveSpeed = fwd*planePathSpeed/60.0f;
@@ -572,24 +547,7 @@ CPlane::ProcessControl(void)
 		// Switch to LOD model
 		SwitchToLODModel(this, mi);
 	}else if(CStreaming::HasModelLoaded(GetModelIndex())){
-		if(m_rwObject && RwObjectGetType(m_rwObject) == rpATOMIC){
-			// Get rid of LOD model
-			GetMatrix().Detach();
-			if(m_rwObject){	// useless check
-				if(RwObjectGetType(m_rwObject) == rpATOMIC){	// useless check
-					RwFrame *f = RpAtomicGetFrame((RpAtomic*)m_rwObject);
-					RpAtomicDestroy((RpAtomic*)m_rwObject);
-					RwFrameDestroy(f);
-				}
-				m_rwObject = nil;
-			}
-		}
-		// Set high detail model
-		if(m_rwObject == nil){
-			int id = GetModelIndex();
-			m_modelIndex = -1;
-			SetModelIndex(id);
-		}
+		SwitchToHighDetailModel(this);
 	}else{
 		CStreaming::RequestModel(GetModelIndex(), STREAMFLAGS_DEPENDENCY);
 	}
@@ -661,377 +619,4 @@ CPlane::Render(void)
 #define CRUISE_SPEED (50.0f)
 #define TAXI_SPEED (5.0f)
 
-static void
-PlanFlight()
-{
-	float time = 0.0f;
-	float position = 0.0f;
-	// Start on ground with slow speed
-	aPlaneLineBits[0].type = 1;
-	aPlaneLineBits[0].time = time;
-	aPlaneLineBits[0].position = position;
-	aPlaneLineBits[0].speed = TAXI_SPEED;
-	aPlaneLineBits[0].acceleration = 0.0f;
-	float dist = (TakeOffPoint-600.0f) - position;
-	time += dist/TAXI_SPEED;
-	position += dist;
-
-	// Accelerate to take off
-	aPlaneLineBits[1].type = 2;
-	aPlaneLineBits[1].time = time;
-	aPlaneLineBits[1].position = position;
-	aPlaneLineBits[1].speed = TAXI_SPEED;
-	aPlaneLineBits[1].acceleration = 618.75f/600.0f;
-	time += 600.0f/((CRUISE_SPEED+TAXI_SPEED)/2.0f);
-	position += 600.0f;
-
-	// Fly at cruise speed
-	aPlaneLineBits[2].type = 1;
-	aPlaneLineBits[2].time = time;
-	aPlaneLineBits[2].position = position;
-	aPlaneLineBits[2].speed = CRUISE_SPEED;
-	aPlaneLineBits[2].acceleration = 0.0f;
-	dist = LandingPoint - TakeOffPoint;
-	time += dist/CRUISE_SPEED;
-	position += dist;
-
-	// Brake after landing
-	aPlaneLineBits[3].type = 2;
-	aPlaneLineBits[3].time = time;
-	aPlaneLineBits[3].position = position;
-	aPlaneLineBits[3].speed = CRUISE_SPEED;
-	aPlaneLineBits[3].acceleration = -618.75f/600.0f;
-	time += 600.0f/((CRUISE_SPEED+TAXI_SPEED)/2.0f);
-	position += 600.0f;
-
-	// Taxi
-	aPlaneLineBits[4].type = 1;
-	aPlaneLineBits[4].time = time;
-	aPlaneLineBits[4].position = position;
-	aPlaneLineBits[4].speed = TAXI_SPEED;
-	aPlaneLineBits[4].acceleration = 0.0f;
-	time += (TotalLengthOfFlightPath - position)/TAXI_SPEED;
-
-	// end
-	aPlaneLineBits[5].time = time;
-	TotalDurationOfFlightPath = time;
-}
-
-static void
-SpawnPlanes(int32 model)
-{
-	int i;
-
-	for(i = 0; i < 3; i++){
-		CPlane *plane = new CPlane(model, PERMANENT_VEHICLE);
-		plane->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
-		plane->SetStatus(STATUS_ABANDONED);
-		plane->bIsLocked = true;
-		plane->m_nPlaneId = i;
-		plane->m_nCurPathNode = 0;
-		CWorld::Add(plane);
-	}
-}
-
-static void
-LoadOtherFlightPaths()
-{
-	if(pPath2Nodes == nil){
-		pPath2Nodes = CPlane::LoadPath("data\\paths\\flight2.dat", NumPath2Nodes, TotalLengthOfFlightPath2, true);
-		TotalDurationOfFlightPath2 = TotalLengthOfFlightPath2/CRUISE_SPEED;
-	}
-
-	// Mission Cesna
-	if(pPath3Nodes == nil){
-		pPath3Nodes = CPlane::LoadPath("data\\paths\\flight3.dat", NumPath3Nodes, TotalLengthOfFlightPath3, false);
-		TotalDurationOfFlightPath3 = TotalLengthOfFlightPath3/CRUISE_SPEED;
-	}
-
-	// Mission Cesna
-	if(pPath4Nodes == nil){
-		pPath4Nodes = CPlane::LoadPath("data\\paths\\flight4.dat", NumPath4Nodes, TotalLengthOfFlightPath4, false);
-		TotalDurationOfFlightPath4 = TotalLengthOfFlightPath4/CRUISE_SPEED;
-	}
-}
-
-static void
-FindLandingAndTakeOffPoints()
-{
-	int i;
-
-	LandingPoint = -1.0f;
-	TakeOffPoint = -1.0f;
-	bool lastOnGround = pPathNodes[NumPathNodes-1].bOnGround;
-	for(i = 0; i < NumPathNodes; i++){
-		if(pPathNodes[i].bOnGround && !lastOnGround)
-			LandingPoint = pPathNodes[i].t;
-		else if(!pPathNodes[i].bOnGround && lastOnGround)
-			TakeOffPoint = pPathNodes[i].t;
-		lastOnGround = pPathNodes[i].bOnGround;
-	}
-}
-
-void
-CPlane::InitPlanes(void)
-{
-	int i;
-
-	CesnaMissionStatus = CESNA_STATUS_NONE;
-
-	// Jumbo
-	if(pPathNodes == nil){
-		pPathNodes = LoadPath("data\\paths\\flight.dat", NumPathNodes, TotalLengthOfFlightPath, true);
-
-		// Figure out which nodes are on ground
-		CColPoint colpoint;
-		CEntity *entity;
-		for(i = 0; i < NumPathNodes; i++){
-			if(CWorld::ProcessVerticalLine(pPathNodes[i].p, 1000.0f, colpoint, entity, true, false, false, false, true, false, nil)){
-				pPathNodes[i].p.z = colpoint.point.z;
-				pPathNodes[i].bOnGround = true;
-			}else
-				pPathNodes[i].bOnGround = false;
-		}
-
-		// Find lading and takeoff points
-		FindLandingAndTakeOffPoints();
-
-		// Animation
-		PlanFlight();
-	}
-
-	// Dodo
-	LoadOtherFlightPaths();
-
-	CStreaming::LoadAllRequestedModels(false);
-	CStreaming::RequestModel(MI_AIRTRAIN, 0);
-	CStreaming::LoadAllRequestedModels(false);
-
-	SpawnPlanes(MI_AIRTRAIN);
-
-
-	CStreaming::RequestModel(MI_DEADDODO, 0);
-	CStreaming::LoadAllRequestedModels(false);
-
-	SpawnPlanes(MI_DEADDODO);
-}
-
-void
-CPlane::Shutdown(void)
-{
-	delete[] pPathNodes;
-	delete[] pPath2Nodes;
-	delete[] pPath3Nodes;
-	delete[] pPath4Nodes;
-	pPathNodes = nil;
-	pPath2Nodes = nil;
-	pPath3Nodes = nil;
-	pPath4Nodes = nil;
-}
-
-static void
-EndPathAtLastNode(bool loop, bool isLastNode, float &l)
-{
-	if(!loop && isLastNode)
-		l = 0.0f;
-}
-
-CPlaneNode*
-CPlane::LoadPath(char const *filename, int32 &numNodes, float &totalLength, bool loop)
-{
-	int bp, lp;
-	int i;
-
-	CFileMgr::LoadFile(filename, work_buff, sizeof(work_buff), "r");
-	*gString = '\0';
-	for(bp = 0, lp = 0; work_buff[bp] != '\n'; bp++, lp++)
-		gString[lp] = work_buff[bp];
-	bp++;
-	gString[lp] = '\0';
-	sscanf(gString, "%d", &numNodes);
-	CPlaneNode *nodes = new CPlaneNode[numNodes];
-
-	for(i = 0; i < numNodes; i++){
-		*gString = '\0';
-		for(lp = 0; work_buff[bp] != '\n'; bp++, lp++)
-			gString[lp] = work_buff[bp];
-		bp++;
-		// BUG: game doesn't terminate string
-		gString[lp] = '\0';
-		sscanf(gString, "%f %f %f", &nodes[i].p.x, &nodes[i].p.y, &nodes[i].p.z);
-	}
-
-	// Calculate length of segments and path
-	totalLength = 0.0f;
-	for(i = 0; i < numNodes; i++){
-		nodes[i].t = totalLength;
-		float l = (nodes[(i+1) % numNodes].p - nodes[i].p).Magnitude2D();
-		EndPathAtLastNode(loop, i == numNodes-1, l);
-		totalLength += l;
-	}
-
-	return nodes;
-}
-
-static void
-UpdateDrugRunCesna(uint32 time)
-{
-	PlanePath3Speed = CRUISE_SPEED*TotalDurationOfFlightPath3/0x20000;
-	PlanePath3Position = PlanePath3Speed * ((time - CesnaMissionStartTime) & 0x1FFFF);
-	if(time - CesnaMissionStartTime >= 128072)
-		CesnaMissionStatus = CESNA_STATUS_LANDED;
-}
-
-static void
-UpdateDropOffCesna(uint32 time)
-{
-	PlanePath4Speed = CRUISE_SPEED*TotalDurationOfFlightPath4/0x80000;
-	PlanePath4Position = PlanePath4Speed * ((time - DropOffCesnaMissionStartTime) & 0x7FFFF);
-	if(time - DropOffCesnaMissionStartTime >= 521288)
-		DropOffCesnaMissionStatus = CESNA_STATUS_LANDED;
-}
-
-static void
-UpdateCesnas(uint32 time)
-{
-	if(CesnaMissionStatus == CESNA_STATUS_FLYING){
-		UpdateDrugRunCesna(time);
-	}
-
-	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
-		UpdateDropOffCesna(time);
-	}
-}
-
-void
-CPlane::UpdatePlanes(void)
-{
-	int i, j;
-	uint32 time;
-	float t, deltaT;
-
-	if(CReplay::IsPlayingBack())
-		return;
-
-	// Jumbo jets
-	time = CTimer::GetTimeInMilliseconds();
-	for(i = 0; i < 3; i++){
-		t = TotalDurationOfFlightPath * (float)(time & 0x7FFFF)/0x80000;
-		// find current frame
-		for(j = 0; t > aPlaneLineBits[j+1].time; j++);
-
-		OldPlanePathPosition[i] = PlanePathPosition[i];
-		deltaT = t - aPlaneLineBits[j].time;
-		switch(aPlaneLineBits[j].type){
-		case 0:	// standing still
-			PlanePathPosition[i] = aPlaneLineBits[j].position;
-			PlanePathSpeed[i] = 0.0f;
-			break;
-		case 1:	// moving with constant speed
-			PlanePathPosition[i] = aPlaneLineBits[j].position + aPlaneLineBits[j].speed*deltaT;
-			PlanePathSpeed[i] = (TotalDurationOfFlightPath*1000.0f/0x80000) * aPlaneLineBits[j].speed;
-			break;
-		case 2:	// accelerating/braking
-			PlanePathPosition[i] = aPlaneLineBits[j].position + (aPlaneLineBits[j].speed + aPlaneLineBits[j].acceleration*deltaT)*deltaT;
-			PlanePathSpeed[i] = (TotalDurationOfFlightPath*1000.0f/0x80000)*aPlaneLineBits[j].speed + 2.0f*aPlaneLineBits[j].acceleration*deltaT;
-			break;
-		}
-
-		// time offset for each plane
-		time += 0x80000/3;
-	}
-
-	time = CTimer::GetTimeInMilliseconds();
-
-	t = TotalDurationOfFlightPath2/0x80000;
-	PlanePath2Position[0] = CRUISE_SPEED * (time & 0x7FFFF)*t;
-	PlanePath2Position[1] = CRUISE_SPEED * ((time + 0x80000/3) & 0x7FFFF)*t;
-	PlanePath2Position[2] = CRUISE_SPEED * ((time + 0x80000/3*2) & 0x7FFFF)*t;
-	PlanePath2Speed[0] = CRUISE_SPEED*t;
-	PlanePath2Speed[1] = CRUISE_SPEED*t;
-	PlanePath2Speed[2] = CRUISE_SPEED*t;
-
-	UpdateCesnas(time);
-}
-
-static bool
-DoesRocketHitPlane(CVector *rocketPos, CPlane *plane)
-{
-	return !plane->m_bHasBeenHit && (*rocketPos - plane->GetPosition()).Magnitude() < 25.0f;
-}
-
-bool
-CPlane::TestRocketCollision(CVector *rocketPos)
-{
-	int i;
-
-	i = CPools::GetVehiclePool()->GetSize();
-	while(--i >= 0){
-		CPlane *plane = (CPlane*)CPools::GetVehiclePool()->GetSlot(i);
-		if(plane &&
-#ifdef EXPLODING_AIRTRAIN
-		   (plane->GetModelIndex() == MI_AIRTRAIN || plane->GetModelIndex() == MI_DEADDODO) &&
-#else
-		   plane->GetModelIndex() != MI_AIRTRAIN && plane->GetModelIndex() == MI_DEADDODO &&	// strange check
-#endif
-		   DoesRocketHitPlane(rocketPos, plane)){
-			plane->m_nFrameWhenHit = CTimer::GetFrameCounter();
-			plane->m_bHasBeenHit = true;
-			CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->RegisterCrime_Immediately(CRIME_DESTROYED_CESSNA,
-				plane->GetPosition(), i+1983, false);
-			return true;
-		}
-	}
-	return false;
-}
-
-// BUG: not in CPlane in the game
-void
-CPlane::CreateIncomingCesna(void)
-{
-	if(CesnaMissionStatus == CESNA_STATUS_FLYING){
-		CWorld::Remove(pDrugRunCesna);
-		delete pDrugRunCesna;
-		pDrugRunCesna = nil;
-	}
-	pDrugRunCesna = new CPlane(MI_DEADDODO, PERMANENT_VEHICLE);
-	pDrugRunCesna->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
-	pDrugRunCesna->SetStatus(STATUS_ABANDONED);
-	pDrugRunCesna->bIsLocked = true;
-	pDrugRunCesna->m_nPlaneId = 0;
-	pDrugRunCesna->m_nCurPathNode = 0;
-	pDrugRunCesna->m_bIsDrugRunCesna = true;
-	CWorld::Add(pDrugRunCesna);
-
-        CesnaMissionStatus = CESNA_STATUS_FLYING;
-        CesnaMissionStartTime = CTimer::GetTimeInMilliseconds();
-        printf("CPlane::CreateIncomingCesna(void)\n");
-}
-
-void
-CPlane::CreateDropOffCesna(void)
-{
-	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
-		CWorld::Remove(pDropOffCesna);
-		delete pDropOffCesna;
-		pDropOffCesna = nil;
-	}
-	pDropOffCesna = new CPlane(MI_DEADDODO, PERMANENT_VEHICLE);
-	pDropOffCesna->GetMatrix().SetTranslate(0.0f, 0.0f, 0.0f);
-	pDropOffCesna->SetStatus(STATUS_ABANDONED);
-	pDropOffCesna->bIsLocked = true;
-	pDropOffCesna->m_nPlaneId = 0;
-	pDropOffCesna->m_nCurPathNode = 0;
-	pDropOffCesna->m_bIsDropOffCesna = true;
-	CWorld::Add(pDropOffCesna);
-
-        DropOffCesnaMissionStatus = CESNA_STATUS_FLYING;
-        DropOffCesnaMissionStartTime = CTimer::GetTimeInMilliseconds();
-        printf("CPlane::CreateDropOffCesna(void)\n");
-}
-
-const CVector CPlane::FindDrugPlaneCoordinates(void) { return pDrugRunCesna->GetPosition(); }
-const CVector CPlane::FindDropOffCesnaCoordinates(void) { return pDropOffCesna->GetPosition(); }
-bool CPlane::HasCesnaLanded(void) { return CesnaMissionStatus == CESNA_STATUS_LANDED; }
-bool CPlane::HasCesnaBeenDestroyed(void) { return CesnaMissionStatus == CESNA_STATUS_DESTROYED; }
 bool CPlane::HasDropOffCesnaBeenShotDown(void) { return DropOffCesnaMissionStatus == CESNA_STATUS_DESTROYED; }

@@ -286,6 +286,7 @@ def run_all(exe, runs, cov, tag="step", changes=("HEAD",)):
 
 def run_quietly(exe, runs, cov, tag="step", changes=("HEAD",)):
     """Plays the runs. `changes`: the commits under test, for the record of odd runs."""
+    machine.need_space()
     out = os.path.join(machine.REPO, "build", "gate_out", tag)
     os.makedirs(out, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(machine.GAMES) as pool:
@@ -894,6 +895,8 @@ def main():
         sys.stdout.reconfigure(line_buffering=True)  # progress shows in a file too
     a = p.parse_args()
     try:
+        if a.cmd in ("init", "step", "range", "combine", "master"):
+            machine.need_space()
         if a.cmd == "init":
             init(a.worktree)
         elif a.cmd == "step":
