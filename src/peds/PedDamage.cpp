@@ -95,6 +95,20 @@ FindAnimOfHit(uint8 direction, AnimationId &dieAnim)
 	}
 }
 
+static void
+FlyFromCar(CEntity *damagedBy, eWeaponType method, float &dieDelta, float &dieSpeed)
+{
+	CVehicle *vehicle = (CVehicle*)damagedBy;
+	if (method == WEAPONTYPE_RAMMEDBYCAR) {
+		float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
+		dieDelta = 8.0f * vehSpeed + 4.0f;
+	} else {
+		float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
+		dieDelta = 12.0f * vehSpeed + 4.0f;
+		dieSpeed = 16.0f * vehSpeed + 1.0f;
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -317,15 +331,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 						break;
 				}
 				if (damagedBy) {
-					CVehicle *vehicle = (CVehicle*)damagedBy;
-					if (method == WEAPONTYPE_RAMMEDBYCAR) {
-						float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
-						dieDelta = 8.0f * vehSpeed + 4.0f;
-					} else {
-						float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
-						dieDelta = 12.0f * vehSpeed + 4.0f;
-						dieSpeed = 16.0f * vehSpeed + 1.0f;
-					}
+					FlyFromCar(damagedBy, method, dieDelta, dieSpeed);
 				}
 				break;
 			case WEAPONTYPE_DROWNING:
