@@ -382,6 +382,15 @@ PassThroughLight(CPhysical *A, CObject *light, CPhysical *other, bool &skipColli
 }
 
 static void
+ReportSoundOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float imp)
+{
+	float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
+	float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
+
+	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
+}
+
+static void
 ReportHitOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
 {
 	RecordDamageToFirst(A, B, colpoint, impulseA);
@@ -389,10 +398,7 @@ ReportHitOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA
 	float imp = impulseA;
 	WeakenOnRoof(A, imp);
 
-	float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-	float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
-
-	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
+	ReportSoundOnFixed(A, B, colpoint, imp);
 }
 
 bool
