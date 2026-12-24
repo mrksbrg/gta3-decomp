@@ -249,6 +249,15 @@ DetectEAX(S32 index, DWORD &result)
 	}
 }
 
+static void
+ReadSampleLimit(void)
+{
+	AIL_3D_provider_attribute(opened_provider, "Maximum supported samples", &_maxSamples);
+			
+	if ( _maxSamples > MAXCHANNELS )
+		_maxSamples = MAXCHANNELS;
+}
+
 static bool8
 set_new_provider(S32 index)
 {
@@ -291,10 +300,7 @@ set_new_provider(S32 index)
 			
 			PrepareProviderEffects(index);
 			
-			AIL_3D_provider_attribute(opened_provider, "Maximum supported samples", &_maxSamples);
-			
-			if ( _maxSamples > MAXCHANNELS )
-				_maxSamples = MAXCHANNELS;
+			ReadSampleLimit();
 			
 			SampleManager.SetSpeakerConfig(speaker_type);
 			
