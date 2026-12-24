@@ -159,16 +159,22 @@ LiesBelow(CPhysical *object, CPhysical *vehicle)
 }
 
 static void
+IgnoreVehicleAbove(CObject *Aobj, CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(LiesBelow(A, B)){
+		skipShift = true;
+		Aobj->m_pCollidingEntity = B;
+	}
+}
+
+static void
 PassesThroughVehicle(CObject *Aobj, CPhysical *A, CPhysical *B, bool &skipShift)
 {
 	if(IsUntouchedObject(Aobj)){
 		if(Aobj->m_pCollidingEntity == B)
 			Aobj->m_pCollidingEntity = nil;
 	}else if(Aobj->m_pCollidingEntity != B){
-		if(LiesBelow(A, B)){
-			skipShift = true;
-			Aobj->m_pCollidingEntity = B;
-		}
+		IgnoreVehicleAbove(Aobj, A, B, skipShift);
 	} else
 		skipShift = true;
 }
