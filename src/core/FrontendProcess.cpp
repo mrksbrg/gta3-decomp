@@ -81,6 +81,21 @@ extern bool bottomBarActive;
 			m_nMenuFadeAlpha = 0; \
 	} while(0)
 
+static void
+LoadChosenGame(CMenuManager *menu)
+{
+	if (CMenuManager::m_PrefsVsyncDisp != CMenuManager::m_PrefsVsync)
+		CMenuManager::m_PrefsVsync = CMenuManager::m_PrefsVsyncDisp;
+	DMAudio.Service();
+	menu->m_bWantToRestart = true;
+	CMenuManager::RequestFrontEndShutDown();
+	menu->m_bWantToLoad = true;
+	b_FoundRecentSavedGameWantToLoad = true;
+	DMAudio.SetEffectsFadeVol(0);
+	DMAudio.SetMusicFadeVol(0);
+	DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -141,16 +156,7 @@ CMenuManager::Process(void)
 #ifdef PC_PLAYER_CONTROLS
 				TheCamera.m_bUseMouse3rdPerson = m_ControlMethod == CONTROL_STANDARD;
 #endif
-				if (m_PrefsVsyncDisp != m_PrefsVsync)
-					m_PrefsVsync = m_PrefsVsyncDisp;
-				DMAudio.Service();
-				m_bWantToRestart = true;
-				RequestFrontEndShutDown();
-				m_bWantToLoad = true;
-				b_FoundRecentSavedGameWantToLoad = true;
-				DMAudio.SetEffectsFadeVol(0);
-				DMAudio.SetMusicFadeVol(0);
-				DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+				LoadChosenGame(this);
 			} else
 				SaveLoadFileError_SetUpErrorScreen();
 		}
