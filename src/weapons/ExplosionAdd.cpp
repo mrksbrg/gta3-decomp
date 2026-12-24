@@ -162,6 +162,14 @@ ReportCarExplosion(CEntity *victim, const CVector &pos, bool &isBoat)
 		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
 }
 
+static void
+ReportGrenade(const CVector &pos)
+{
+	CVector posGround = pos;
+	posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, nil);
+	CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -213,9 +221,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fPower = 300.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, nil);
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportGrenade(pos);
 		if (Distance(explosion.m_vecPosition, TheCamera.GetPosition()) < 40.0f)
 			CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
 		break;
