@@ -158,6 +158,19 @@ PushWithPropeller(CBoat *boat, CVector &force, const CVector &propeller, bool on
 	}
 }
 
+static void
+ShowFlames(const CVector &smokePos)
+{
+	CParticle::AddParticle(PARTICLE_CARFLAME, smokePos,
+		CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(2.25f/200.0f, 0.09f)),
+		nil, 0.9f);
+	CVector smokePos2 = smokePos;
+	smokePos2.x += CGeneral::GetRandomNumberInRange(-2.25f/4.0f, 2.25f/4.0f);
+	smokePos2.y += CGeneral::GetRandomNumberInRange(-2.25f/4.0f, 2.25f/4.0f);
+	smokePos2.z += CGeneral::GetRandomNumberInRange(2.25f/4.0f, 2.25f);
+	CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, smokePos2, CVector(0.0f, 0.0f, 0.0f));
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -286,14 +299,7 @@ CBoat::ProcessControl(void)
 
 		// On fire
 		if(m_fHealth < 150.0f){
-			CParticle::AddParticle(PARTICLE_CARFLAME, smokePos,
-				CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(2.25f/200.0f, 0.09f)),
-				nil, 0.9f);
-			CVector smokePos2 = smokePos;
-			smokePos2.x += CGeneral::GetRandomNumberInRange(-2.25f/4.0f, 2.25f/4.0f);
-			smokePos2.y += CGeneral::GetRandomNumberInRange(-2.25f/4.0f, 2.25f/4.0f);
-			smokePos2.z += CGeneral::GetRandomNumberInRange(2.25f/4.0f, 2.25f);
-			CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, smokePos2, CVector(0.0f, 0.0f, 0.0f));
+			ShowFlames(smokePos);
 
 			m_fDamage += CTimer::GetTimeStepInMilliseconds();
 			if(m_fDamage > 5000.0f)
