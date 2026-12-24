@@ -401,9 +401,11 @@ IsUpwardFlyingComponent(int32 component)
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
 static void
-SetModelOfPart(CObject *obj, uint32 type)
+SetFlyingComponentModel(CObject *obj, int32 component, uint32 type)
 {
-	switch(type){
+	if(component == CAR_WINDSCREEN){
+		obj->SetModelIndexNoCreate(MI_CAR_BONNET);
+	}else switch(type){
 	case COMPGROUP_BUMPER:
 		obj->SetModelIndexNoCreate(MI_CAR_BUMPER);
 		break;
@@ -427,15 +429,6 @@ SetModelOfPart(CObject *obj, uint32 type)
 		obj->SetModelIndexNoCreate(MI_CAR_PANEL);
 		break;
 	}
-}
-
-static void
-SetFlyingComponentModel(CObject *obj, int32 component, uint32 type)
-{
-	if(component == CAR_WINDSCREEN){
-		obj->SetModelIndexNoCreate(MI_CAR_BONNET);
-	}else
-		SetModelOfPart(obj, type);
 }
 
 static void
