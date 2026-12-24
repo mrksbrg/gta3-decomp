@@ -264,6 +264,15 @@ SetWaterRenderStates(void)
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND,     (void *)rwBLENDZERO);
 }
 
+bool
+CWaterLevel::IsWaterInHugeSector(int32 x, int32 y)
+{
+	return aWaterBlockList[2*x+0][2*y+0] >= 0
+	       || aWaterBlockList[2*x+1][2*y+0] >= 0
+	       || aWaterBlockList[2*x+0][2*y+1] >= 0
+	       || aWaterBlockList[2*x+1][2*y+1] >= 0;
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -343,10 +352,7 @@ CWaterLevel::RenderWater()
 	{
 		for ( int32 y = nStartY; y <= nEndY; y++ )
 		{
-			if ( !(aWaterBlockList[2*x+0][2*y+0] >= 0
-				|| aWaterBlockList[2*x+1][2*y+0] >= 0
-				|| aWaterBlockList[2*x+0][2*y+1] >= 0
-				|| aWaterBlockList[2*x+1][2*y+1] >= 0) )
+			if ( !IsWaterInHugeSector(x, y) )
 				continue;
 
 			float fX = WATER_FROM_HUGE_SECTOR_X(x);

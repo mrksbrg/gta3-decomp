@@ -79,6 +79,8 @@ class CWaterLevel
 	static RpGeometry *apGeomArray[MAX_BOAT_WAKES];
 	static int16       nGeomUsed;
 
+	static bool    IsWaterInHugeSector(int32 x, int32 y);
+
 public:
 	static void    Initialise(Const char *pWaterDat); // out of class in III PC and later because of SecuROM
 	static void    Shutdown();
