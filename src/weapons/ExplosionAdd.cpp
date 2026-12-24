@@ -199,6 +199,12 @@ IsNearCamera(const CVector &pos)
 	return Distance(pos, TheCamera.GetPosition()) < 40.0f;
 }
 
+static bool
+HurtsNow(float power, uint32 particlesExpireTime)
+{
+	return power != 0.0f && particlesExpireTime == 0;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -326,7 +332,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		return false;
 	}
 
-	if (explosion.m_fPower != 0.0f && explosion.m_nParticlesExpireTime == 0)
+	if (HurtsNow(explosion.m_fPower, explosion.m_nParticlesExpireTime))
 		CWorld::TriggerExplosion(pos, explosion.m_fRadius, explosion.m_fPower, culprit, (type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK || type == EXPLOSION_MINE || type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB));
 
 	ShakeCameraAndPad(pos);
