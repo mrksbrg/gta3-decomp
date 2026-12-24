@@ -271,6 +271,15 @@ IsBombShop(CGarage *garage)
 	       garage->m_eGarageType == GARAGE_BOMBSHOP3;
 }
 
+static void
+LeaveGarage(CCamera *cam)
+{
+	if(cam->m_bPlayerIsInGarage){
+		cam->m_bJustCameOutOfGarage = true;
+		cam->m_bPlayerIsInGarage = false;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -428,17 +437,11 @@ CCamera::CamControl(void)
 								m_bPlayerIsInGarage = true;
 							}
 						}else{
-							if(m_bPlayerIsInGarage){
-								m_bJustCameOutOfGarage = true;
-								m_bPlayerIsInGarage = false;
-							}
+							LeaveGarage(this);
 							ReqMode = CCam::MODE_CAM_ON_A_STRING;
 						}
 					}else{
-						if(m_bPlayerIsInGarage){
-							m_bJustCameOutOfGarage = true;
-							m_bPlayerIsInGarage = false;
-						}
+						LeaveGarage(this);
 						m_bGarageFixedCamPositionSet = false;
 						ReqMode = CCam::MODE_CAM_ON_A_STRING;
 					}
@@ -722,17 +725,11 @@ CCamera::CamControl(void)
 						m_bPlayerIsInGarage = true;
 					}
 				}else{
-					if(m_bPlayerIsInGarage){
-						m_bJustCameOutOfGarage = true;
-						m_bPlayerIsInGarage = false;
-					}
+					LeaveGarage(this);
 					ReqMode = CCam::MODE_FOLLOWPED;
 				}
 			}else{
-				if(m_bPlayerIsInGarage){
-					m_bJustCameOutOfGarage = true;
-					m_bPlayerIsInGarage = false;
-				}
+				LeaveGarage(this);
 				m_bGarageFixedCamPositionSet = false;
 			}
 
