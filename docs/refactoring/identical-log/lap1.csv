@@ -1235,3 +1235,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerSetupScreen differs
 2026-12-24,,P,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CRadar::LoadTextures differs
+2026-12-24,,D,CWorld::ClearCarsFromArea,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,
