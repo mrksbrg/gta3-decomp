@@ -691,22 +691,30 @@ CVehicleModelInfo::GetWheelPosn(int32 n, CVector &pos)
 }
 
 
+static int32
+ChooseComponentNotUsedByRules(uint32 rules, int32 numComps)
+{
+	int32 comp = -1;
+	int32 comps[8];
+	int32 n;
+
+	n = GetListOfComponentsNotUsedByRules(rules, numComps, comps);
+	if(n)
+		comp = comps[(int)CGeneral::GetRandomNumberInRange(0, n)];
+	return comp;
+}
+
 int32
 CVehicleModelInfo::ChooseComponent(void)
 {
 	int32 comp;
-	int32 comps[8];
-	int32 n;
 
 	comp = -1;
 	if(ms_compsToUse[0] == -2){
 		if(COMPRULE_RULE(m_compRules) && IsValidCompRule(COMPRULE_RULE(m_compRules)))
 			comp = ::ChooseComponent(COMPRULE_RULE(m_compRules), COMPRULE_COMPS(m_compRules));
-		else if(CGeneral::GetRandomNumberInRange(0, 3) < 2){
-			n = GetListOfComponentsNotUsedByRules(m_compRules, m_numComps, comps);
-			if(n)
-				comp = comps[(int)CGeneral::GetRandomNumberInRange(0, n)];
-		}
+		else if(CGeneral::GetRandomNumberInRange(0, 3) < 2)
+			comp = ChooseComponentNotUsedByRules(m_compRules, m_numComps);
 	}else{
 		comp = ms_compsToUse[0];
 		ms_compsToUse[0] = -2;
