@@ -288,6 +288,22 @@ StartFirstPersonAim(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+#ifdef FREE_CAM
+static void
+PointGunWithCamera(CPlayerPed *player, float limitedCam)
+{
+	player->SetAimFlag(limitedCam);
+#ifdef VC_PED_PORTS
+	player->SetLookTimer(INT32_MAX); // removing this makes head move for real, but I experinced some bugs.
+#endif
+	((CPlayerPed*)player)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+	if (IsNotPointingGun(player)) {
+		// This is a seperate ped state just for pointing gun. Used for target button
+		player->SetPointGunAt(nil);
+	}
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -328,15 +344,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 					pointedGun = 2;
 					m_bFreeAimActive = true;
 					SetLookFlag(limitedCam, true);
-					SetAimFlag(limitedCam);
-#ifdef VC_PED_PORTS
-					SetLookTimer(INT32_MAX); // removing this makes head move for real, but I experinced some bugs.
-#endif
-					((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
-					if (IsNotPointingGun(this)) {
-						// This is a seperate ped state just for pointing gun. Used for target button
-						SetPointGunAt(nil);
-					}
+					PointGunWithCamera(this, limitedCam);
 				} else {
 					m_fRotationDest = limitedCam;
 					changedHeadingRate = 2;
