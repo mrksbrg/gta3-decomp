@@ -88,11 +88,17 @@ CheckForDeadEnd(CPathFind *paths, int i, int &cont)
 	}
 }
 
+static void
+SetLanes(CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, int start, int j)
+{
+	tempnodes[TempListLength].numLeftLanes = objectpathinfo[start + j].numLeftLanes;
+	tempnodes[TempListLength].numRightLanes = objectpathinfo[start + j].numRightLanes;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
 {
-	static CVector CoorsXFormed;
 	int i, j, k;
 	int l1, l2;
 	int start;
@@ -107,6 +113,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	int istart, jstart;
 	int done, cont;
 	int tileStart;
+	static CVector CoorsXFormed;
 
 #ifndef MASTER
 	for (i = 0; i < m_numMapObjects-1; i++)
@@ -198,8 +205,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				// link to connecting internal node
 				tempnodes[TempListLength].link1 = m_mapObjects[i]->m_nodeIndices[type][next];
 				if(type == PATH_CAR){
-					tempnodes[TempListLength].numLeftLanes = objectpathinfo[start + j].numLeftLanes;
-					tempnodes[TempListLength].numRightLanes = objectpathinfo[start + j].numRightLanes;
+					SetLanes(tempnodes, objectpathinfo, start, j);
 				}
 				tempnodes[TempListLength++].linkState = 1;
 			}else{
