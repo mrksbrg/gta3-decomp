@@ -287,6 +287,10 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 23:39 IDENTICAL `d50bb935dc456e29e6019e11993e03bc8943f18b` refactor(SpecialFX): simplify CMotionBlurStreaks::RegisterStreak
+- 2026-12-24 23:39 NOT IDENTICAL `f4c545708bc61e81145fdc6aaa1839a31faf5f1f` refactor(Skidmarks): simplify CSkidmarks::Render: not the same code in src/renderer/Skidmarks.cpp: CSkidmarks::Render differs; RenderSkidmark is new
+- 2026-12-24 23:38 NOT IDENTICAL `6d5ecd292e5bcb2f7af89d927f75d6d60a92a93a` refactor(RendererSectorLists): simplify CRenderer::ScanSectorList_Priority: not the same code in src/renderer/RendererSectorLists.cpp: CRenderer::ScanSectorList_Priority differs
+- 2026-12-24 23:35 IDENTICAL `11d398f558b49caa2e4acc7cc13418aac6ce6e7a` refactor(WaterLevelWaves): simplify CWaterLevel::AllocateBoatWakeArray
 - 2026-12-24 23:21 IDENTICAL `93b41438f8be1484ccb61741f847f26938fdd4ec` refactor(ParticleAdd): simplify CEntity::AddSteamsFromGround
 - 2026-12-24 23:21 NOT IDENTICAL `730156910046a61dbd505eff7da92df29e8dcc05` refactor(AudioLogicVehicle): simplify cAudioManager::ProcessSpecial: src/audio/AudioLogicVehicle.cpp:133 is a preprocessor line or switched off in this build, so the comparison cannot see the change: else {. Other settings do not prove it either: src/audio/AudioLogicVehicle.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
 - 2026-12-24 23:20 NOT IDENTICAL `ceb8beff3c9fd5ddfde6e7d547587928539669d7` refactor(WaterLevelRender): simplify CWaterLevel::RenderWater: src/renderer/WaterLevelRender.cpp:319 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevelRender.cpp with FIX_BUGS off: CWaterLevel::RenderWater differs
