@@ -463,6 +463,20 @@ IsFirstAttackAnim(int32 weaponAnim, CWeaponInfo *ourWeapon)
 	return weaponAnim != ourWeapon->m_Anim2ToPlay || weaponAnim == ANIM_STD_RBLOCK_SHOOT;
 }
 
+static bool
+DucksOrReloads(CPed *ped, CAnimBlendAssociation *reloadAnimAssoc)
+{
+	if (ped->bIsDucking)
+		return true;
+
+	if (reloadAnimAssoc) {
+		StopWhileReloading(ped);
+
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::Attack(void)
 {
@@ -489,14 +503,8 @@ CPed::Attack(void)
 
 	FindReloadAnim(this, reloadAnim, reloadAnimAssoc);
 
-	if (bIsDucking)
+	if (DucksOrReloads(this, reloadAnimAssoc))
 		return;
-
-	if (reloadAnimAssoc) {
-		StopWhileReloading(this);
-
-		return;
-	}
 
 	if (CTimer::GetTimeInMilliseconds() < m_shootTimer)
 		attackShouldContinue = true;
