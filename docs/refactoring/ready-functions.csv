@@ -105,11 +105,11 @@ src/core/Cam.cpp,CCam::Process_1stPerson,8,8,1.00,34
 src/core/Cam.cpp,CCam::Process_Cam_On_A_String,8,8,1.00,0
 src/core/Cam.cpp,CCam::FixCamWhenObscuredByVehicle,6,5,0.83,0
 src/core/Cam.cpp,CCam::Process_Player_Fallen_Water,6,6,1.00,0
-src/core/World.cpp,CWorld::GetIsLineOfSightClear,28,14,0.50,0
-src/core/World.cpp,CWorld::TriggerExplosionSectorList,18,13,0.72,0
-src/core/World.cpp,CWorld::Process,14,11,0.79,0
-src/core/World.cpp,CWorld::ClearExcitingStuffFromArea,7,5,0.71,0
-src/core/World.cpp,CWorld::RepositionOneObject,7,6,0.86,0
+src/core/World.cpp,CWorld::GetIsLineOfSightClear,30,16,0.53,0
+src/core/World.cpp,CWorld::TriggerExplosionSectorList,19,14,0.74,0
+src/core/World.cpp,CWorld::Process,16,13,0.81,0
+src/core/World.cpp,CWorld::ClearExcitingStuffFromArea,8,6,0.75,0
+src/core/World.cpp,CWorld::RepositionOneObject,8,7,0.88,0
 src/core/World.cpp,CWorld::FindObjectsKindaColliding,5,5,1.00,0
 src/peds/Ped.cpp,CPed::ProcessControl,325,188,0.58,93
 src/peds/Ped.cpp,CPed::SetDirectionToWalkAroundObject,125,77,0.62,19
