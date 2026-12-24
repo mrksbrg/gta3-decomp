@@ -359,6 +359,23 @@ UpdateMousePosition(CMenuManager *menu)
 	if (menu->m_nMousePosY > SCREEN_HEIGHT) menu->m_nMousePosY = SCREEN_HEIGHT;
 }
 
+static void
+SelectAudioHardware(CMenuManager *menu)
+{
+	int selectedProvider = menu->m_nPrefsAudio3DProviderIndex;
+	if (selectedProvider != -1) {
+		menu->m_nPrefsAudio3DProviderIndex = DMAudio.SetCurrent3DProvider(menu->m_nPrefsAudio3DProviderIndex);
+		if (selectedProvider == menu->m_nPrefsAudio3DProviderIndex) {
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			menu->SetHelperText(0);
+		} else {
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
+			menu->SetHelperText(4);
+		}
+		menu->SaveSettings();
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -779,18 +796,7 @@ CMenuManager::ProcessButtonPresses(void)
 				    break;
 				case MENUACTION_AUDIOHW:
 				{
-					int selectedProvider = m_nPrefsAudio3DProviderIndex;
-					if (selectedProvider != -1) {
-						m_nPrefsAudio3DProviderIndex = DMAudio.SetCurrent3DProvider(m_nPrefsAudio3DProviderIndex);
-						if (selectedProvider == m_nPrefsAudio3DProviderIndex) {
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-							SetHelperText(0);
-						} else {
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-							SetHelperText(4);
-						}
-						SaveSettings();
-					}
+					SelectAudioHardware(this);
 					break;
 				}
 				case MENUACTION_SPEAKERCONF:
