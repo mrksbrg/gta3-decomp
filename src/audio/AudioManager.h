@@ -502,6 +502,7 @@ public:
 	void ProcessFrontEnd();
 	void ProcessCrane();
 	void ProcessProjectiles();
+	void ProcessProjectile(uint8 i);
 	void ProcessGarages();
 	void ProcessFireHydrant();
 

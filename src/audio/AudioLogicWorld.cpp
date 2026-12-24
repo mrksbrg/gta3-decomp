@@ -533,38 +533,44 @@ SetProjectileSample(cAudioManager *audio, eWeaponType weaponType, uint8 &Vol)
 }
 
 void
-cAudioManager::ProcessProjectiles()
+cAudioManager::ProcessProjectile(uint8 i)
 {
 	uint8 Vol;
 
+	if (!CProjectileInfo::GetProjectileInfo(i)->m_bInUse)
+		return;
+
+	if (!SetProjectileSample(this, CProjectileInfo::GetProjectileInfo(i)->m_eWeaponType, Vol))
+		return;
+
+	m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+	m_sQueueSample.m_nFramesToPlay = 3;
+	m_sQueueSample.m_vecPos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+	float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
+		return;
+
+	m_sQueueSample.m_fDistance = Sqrt(distSquared);
+	m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
+	if (!(m_sQueueSample.m_nVolume > 0))
+		return;
+
+	m_sQueueSample.m_nCounter = i;
+	m_sQueueSample.m_bIs2D = FALSE;
+	m_sQueueSample.m_nLoopCount = 0;
+	SET_EMITTING_VOLUME(Vol);
+	SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
+	m_sQueueSample.m_bStatic = FALSE;
+	m_sQueueSample.m_bReverb = TRUE;
+	SET_SOUND_REFLECTION(FALSE);
+	AddSampleToRequestedQueue();
+}
+
+void
+cAudioManager::ProcessProjectiles()
+{
 	for (uint8 i = 0; i < NUM_PROJECTILES; i++) {
-		if (!CProjectileInfo::GetProjectileInfo(i)->m_bInUse)
-			continue;
-
-		if (!SetProjectileSample(this, CProjectileInfo::GetProjectileInfo(i)->m_eWeaponType, Vol))
-			continue;
-
-		m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-		m_sQueueSample.m_nFramesToPlay = 3;
-		m_sQueueSample.m_vecPos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
-		float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if (!(distSquared < SQR(m_sQueueSample.m_MaxDistance)))
-			continue;
-
-		m_sQueueSample.m_fDistance = Sqrt(distSquared);
-		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
-		if (!(m_sQueueSample.m_nVolume > 0))
-			continue;
-
-		m_sQueueSample.m_nCounter = i;
-		m_sQueueSample.m_bIs2D = FALSE;
-		m_sQueueSample.m_nLoopCount = 0;
-		SET_EMITTING_VOLUME(Vol);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		m_sQueueSample.m_bStatic = FALSE;
-		m_sQueueSample.m_bReverb = TRUE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
+		ProcessProjectile(i);
 	}
 }
 
