@@ -128,6 +128,16 @@ void CWaterCannon::Update_NewInput(CVector *pos, CVector *dir)
 	m_abUsed[m_nCur]       = true;
 }
 
+static void
+DrawWaterCannonVertices(void)
+{
+	if ( RwIm3DTransform(WaterCannonVertices, WATERCANNONVERTS, NULL, rwIM3D_VERTEXUV) )
+	{
+		RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, WaterCannonIndexList, WATERCANNONINDEXES);
+		RwIm3DEnd();
+	}
+}
+
 void CWaterCannon::Render(void)
 {
 	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void *)FALSE);
@@ -182,11 +192,7 @@ void CWaterCannon::Render(void)
 			
 			LittleTest();
 
-			if ( RwIm3DTransform(WaterCannonVertices, WATERCANNONVERTS, NULL, rwIM3D_VERTEXUV) )
-			{
-				RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, WaterCannonIndexList, WATERCANNONINDEXES);
-				RwIm3DEnd();
-			}
+			DrawWaterCannonVertices();
 		}
 		
 		pointA = pointB--;
