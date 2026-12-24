@@ -151,6 +151,23 @@ IsPoliceRadioChannel(uint32 nChannel)
 }
 #endif
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+SetReverbOfChannel(uint32 nChannel, bool8 nReverbFlag, bool8 b2d)
+{
+	if ( nReverbFlag != FALSE )
+	{
+		if ( !b2d )
+			AIL_set_3D_sample_effects_level(opened_samples[nChannel], _fEffectsLevel);
+	}
+	else
+	{
+		if ( !b2d )
+			AIL_set_3D_sample_effects_level(opened_samples[nChannel], 0.0f);
+	}
+}
+#endif
+
 void
 cSampleManager::SetChannelReverbFlag(uint32 nChannel, bool8 nReverbFlag)
 {
@@ -159,16 +176,7 @@ cSampleManager::SetChannelReverbFlag(uint32 nChannel, bool8 nReverbFlag)
 	
 	if ( usingEAX )
 	{
-		if ( nReverbFlag != FALSE )
-		{
-			if ( !b2d )
-				AIL_set_3D_sample_effects_level(opened_samples[nChannel], _fEffectsLevel);
-		}
-		else
-		{
-			if ( !b2d )
-				AIL_set_3D_sample_effects_level(opened_samples[nChannel], 0.0f);
-		}
+		SetReverbOfChannel(nChannel, nReverbFlag, b2d);
 	}
 #endif
 }
