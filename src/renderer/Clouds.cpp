@@ -411,6 +411,12 @@ DrawHorizonStripe(int16 topred, int16 topgreen, int16 topblue, int16 botred, int
 	}
 }
 
+static bool
+IsGradientOnScreen(float topedge)
+{
+	return CClouds::ms_horizonZ > 0.0f && topedge < SCREEN_HEIGHT;
+}
+
 void
 CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 	int16 botred, int16 botgreen, int16 botblue, int16 alpha)
@@ -428,7 +434,7 @@ CClouds::RenderBackground(int16 topred, int16 topgreen, int16 topblue,
 		float gradheight = SCREEN_HEIGHT/2.0f;
 		float topedge = ms_horizonZ - gradheight;
 		float botpos, toppos;
-		if(ms_horizonZ > 0.0f && topedge < SCREEN_HEIGHT){
+		if(IsGradientOnScreen(topedge)){
 			ms_colourTop.r = topred;
 			ms_colourTop.g = topgreen;
 			ms_colourTop.b = topblue;
