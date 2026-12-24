@@ -796,6 +796,16 @@ ThreatenVictim(CPed *ped)
 	newReloadAssoc->flags |= ASSOC_FADEOUTWHENDONE;
 }
 
+static void
+WalkToVictim(CPed *ped)
+{
+	ped->SetSeek(ped->m_pedInObjective, 1.0f);
+	CAnimBlendAssociation *walkAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_WALK);
+
+	if (walkAssoc)
+		walkAssoc->speed = 1.3f;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1576,11 +1586,7 @@ CPed::ProcessObjective(void)
 							ThreatenVictim(this);
 						}
 					} else {
-						SetSeek(m_pedInObjective, 1.0f);
-						CAnimBlendAssociation *walkAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_WALK);
-
-						if (walkAssoc)
-							walkAssoc->speed = 1.3f;
+						WalkToVictim(this);
 					}
 				} else {
 					ClearObjective();
