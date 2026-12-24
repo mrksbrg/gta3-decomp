@@ -286,6 +286,13 @@ IsDamagedByCollision(CBoat *boat, float collisionDamage)
 }
 #endif
 
+static void
+LeaveWake(CBoat *boat)
+{
+	if(boat->bBoatInWater)
+		boat->AddWakePoint(boat->GetPosition());
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -415,8 +422,7 @@ CBoat::ProcessControl(void)
 
 		// Handle boat moving forward
 		if(IsUnderWay(this)){
-			if(bBoatInWater)
-				AddWakePoint(GetPosition());
+			LeaveWake(this);
 
 			float steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward());
 			if (GetModelIndex() == MI_GHOST)
