@@ -111,6 +111,17 @@ SelectPreviousWeapon(CPlayerPed *player)
 	}
 }
 
+static void
+SelectWeaponToFallBackTo(CPlayerPed *player)
+{
+	for (player->m_nSelectedWepSlot = player->m_currentWeapon - 1; player->m_nSelectedWepSlot >= 0; --player->m_nSelectedWepSlot) {
+		if (IsWeaponToFallBackTo(player)) {
+			return;
+		}
+	}
+	player->m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -135,12 +146,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 			if (IsAimingThroughScope())
 				return;
 
-			for (m_nSelectedWepSlot = m_currentWeapon - 1; m_nSelectedWepSlot >= 0; --m_nSelectedWepSlot) {
-				if (IsWeaponToFallBackTo(this)) {
-					goto switchDetectDone;
-				}
-			}
-			m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
+			SelectWeaponToFallBackTo(this);
 		}
 	}
 
