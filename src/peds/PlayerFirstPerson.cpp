@@ -38,17 +38,23 @@ UpdateScope(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+UpdateScopedWeapon(CPlayerPed *player, bool fires)
+{
+	if (fires) {
+		CVector firePos(0.0f, 0.0f, 0.6f);
+		firePos = player->GetMatrix() * firePos;
+		player->GetWeapon()->Fire(player, &firePos);
+	}
+	player->GetWeapon()->Update(player->m_audioEntityId);
+}
+
 void
 CPlayerPed::PlayerControlSniper(CPad *padUsed)
 {
 	UpdateScope(this, padUsed);
 
-	if (padUsed->WeaponJustDown()) {
-		CVector firePos(0.0f, 0.0f, 0.6f);
-		firePos = GetMatrix() * firePos;
-		GetWeapon()->Fire(this, &firePos);
-	}
-	GetWeapon()->Update(m_audioEntityId);
+	UpdateScopedWeapon(this, padUsed->WeaponJustDown());
 }
 
 void
@@ -56,12 +62,7 @@ CPlayerPed::PlayerControlM16(CPad *padUsed)
 {
 	UpdateScope(this, padUsed);
 
-	if (padUsed->GetWeapon()) {
-		CVector firePos(0.0f, 0.0f, 0.6f);
-		firePos = GetMatrix() * firePos;
-		GetWeapon()->Fire(this, &firePos);
-	}
-	GetWeapon()->Update(m_audioEntityId);
+	UpdateScopedWeapon(this, padUsed->GetWeapon());
 }
 
 static bool
