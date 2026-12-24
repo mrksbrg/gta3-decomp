@@ -319,3 +319,4 @@ lap2-317,src/weapons/WeaponMelee.cpp,smell CWeapon::FireMelee is bumpy,2026-12-2
 lap2-318,src/entities/PhysicalCollision.cpp,smell CPhysical::ProcessCollision is bumpy,2026-12-24 22:13,78f0b6ca2e,8.87,1,2026-12-24 22:13,dcca02fee7,9.04,kept
 lap2-319,src/control/PathSearch.cpp,smell CPathFind::FindNodeClosestToCoors is bumpy,2026-12-24 22:13,41512f5b2c,8.69,1,2026-12-24 22:14,3084aebdd8,8.86,kept
 lap2-320,src/weapons/WeaponRound.cpp,smell FireOneInstantHitRound is complex,2026-12-24 22:20,83b922e514,9.38,1,2026-12-24 22:20,62e6e17bb7,10.0,kept
+lap2-321,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cpp src/peds/PedStartFight.cpp,helper CheckForPedsOnGroundToAttack,2026-12-24 22:21,23577a0d65,7.1 6.23 8.36 8.85,,,,,open
