@@ -24,6 +24,18 @@
 #include "World.h"
 
 static void
+RemovePassengers(CVehicle *pVehicle)
+{
+	for(int32 j = 0; j < pVehicle->m_nNumMaxPassengers; ++j) {
+		if(pVehicle->pPassengers[j]) {
+			CPopulation::RemovePed(pVehicle->pPassengers[j]);
+			pVehicle->pPassengers[j] = nil;
+			--pVehicle->m_nNumPassengers;
+		}
+	}
+}
+
+static void
 RemoveVehicleOccupants(CVehicle *pVehicle)
 {
 	if(pVehicle->pDriver) {
@@ -92,13 +104,7 @@ CWorld::ClearExcitingStuffFromArea(const CVector &pos, float radius, bool bRemov
 static void
 RemoveCarWithPassengers(CVehicle *pVehicle)
 {
-	for(int32 j = 0; j < pVehicle->m_nNumMaxPassengers; ++j) {
-		if(pVehicle->pPassengers[j]) {
-			CPopulation::RemovePed(pVehicle->pPassengers[j]);
-			pVehicle->pPassengers[j] = nil;
-			--pVehicle->m_nNumPassengers;
-		}
-	}
+	RemovePassengers(pVehicle);
 	CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
 	CWorld::Remove(pVehicle);
 	delete pVehicle;
