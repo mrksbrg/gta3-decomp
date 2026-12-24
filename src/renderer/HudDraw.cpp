@@ -184,6 +184,366 @@ FadeOutBigMessage()
 	}
 }
 
+static void
+PrintNameAtBottom(wchar *name, float y, const CRGBA &color)
+{
+	CFont::SetRightJustifyOn();
+	CFont::SetRightJustifyWrap(0.0f);
+	CFont::SetBackGroundOnlyTextOff();
+	CFont::SetFontStyle(FONT_BANK);
+	CFont::SetColor(CRGBA(0, 0, 0, color.a));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(32.0f) + SCREEN_SCALE_X_FIX(1.0f), SCREEN_SCALE_FROM_BOTTOM(y) + SCREEN_SCALE_Y_FIX(1.0f), name);
+	CFont::SetColor(color);
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(32.0f), SCREEN_SCALE_FROM_BOTTOM(y), name);
+}
+
+static void
+DrawMoney(char *sTemp, wchar *sPrint)
+{
+	sprintf(sTemp, "$%08d", CWorld::Players[CWorld::PlayerInFocus].m_nVisibleMoney);
+	AsciiToUnicode(sTemp, sPrint);
+
+	CFont::SetPropOff();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOn();
+	CFont::SetRightJustifyWrap(0.0f);
+	CFont::SetBackGroundOnlyTextOff();
+	CFont::SetFontStyle(FONT_HEADING);
+	CFont::SetPropOff();
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(MONEY_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(43.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
+	CFont::SetColor(MONEY_COLOR);
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(MONEY_X), SCREEN_SCALE_Y(43.0f), sPrint);
+}
+
+static void
+PrintAmmoToString(int32 WeaponType, char *sTemp)
+{
+	int32 AmmoAmount = CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->m_eWeaponType)->m_nAmountofAmmunition;
+	int32 AmmoInClip = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_nAmmoInClip;
+	int32 TotalAmmo = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_nAmmoTotal;
+	int32 Ammo, Clip;
+
+	if (AmmoAmount <= 1 || AmmoAmount >= 1000)
+		sprintf(sTemp, "%d", TotalAmmo);
+	else {
+		if (WeaponType == WEAPONTYPE_FLAMETHROWER) {
+			Clip = AmmoInClip / 10;
+
+			Ammo = Min((TotalAmmo - AmmoInClip) / 10, 9999);
+		}
+		else {
+			Clip = AmmoInClip;
+
+			Ammo = Min(TotalAmmo - AmmoInClip, 9999);
+		}
+
+		sprintf(sTemp, "%d-%d", Ammo, Clip);
+	}
+}
+
+static void
+DrawWeaponIcon(int32 WeaponType)
+{
+	CHud::Sprites[WeaponType].Draw(
+		CRect(
+			SCREEN_SCALE_FROM_RIGHT(WEAPON_X),
+			SCREEN_SCALE_Y(27.0f),
+			SCREEN_SCALE_FROM_RIGHT(WEAPON_X)+SCREEN_SCALE_X(64.0f),
+			SCREEN_SCALE_Y(27.0f)+SCREEN_SCALE_Y(64.0f)),
+		CRGBA(255, 255, 255, 255),
+		0.015f,
+		0.015f,
+		1.0f,
+		0.0f,
+		0.015f,
+		1.0f,
+		1.0f,
+		1.0f);
+}
+
+static void
+DrawAmmo(int32 WeaponType, wchar *sPrint)
+{
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.4f), SCREEN_SCALE_Y(0.6f));
+	CFont::SetJustifyOff();
+	CFont::SetCentreOn();
+	CFont::SetCentreSize(SCREEN_WIDTH);
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_BANK);
+
+	if (!CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
+		CFont::SetColor(AMMO_COLOR);
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(AMMO_X), SCREEN_SCALE_Y(73.0f), sPrint);
+	}
+}
+
+static void
+DrawWantedLevel(wchar *sPrintIcon)
+{
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetJustifyOff();
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOff();
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_HEADING);
+
+	AsciiToUnicode("]", sPrintIcon);
+	
+	float fStarsX = SCREEN_SCALE_FROM_RIGHT(STARS_X);
+
+	for (int i = 0; i < 6; i++) {
+		CFont::SetColor(CRGBA(0, 0, 0, 255));
+		CFont::PrintString(fStarsX + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(87.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
+
+		if (FindPlayerPed()->m_pWanted->GetWantedLevel() > i
+			&& (CTimer::GetTimeInMilliseconds() > FindPlayerPed()->m_pWanted->m_nLastWantedLevelChange
+				+ 2000 || FRAMECOUNTER & 4)) {
+
+			CFont::SetColor(WANTED_COLOR);
+			CFont::PrintString(fStarsX, SCREEN_SCALE_Y(87.0f), sPrintIcon);
+		}
+		
+		fStarsX -= SCREEN_SCALE_X(23.0f);
+	}
+}
+
+static void
+DrawClock(char *sTemp, wchar *sPrint)
+{
+	CFont::SetJustifyOff();
+	CFont::SetCentreOff();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetBackGroundOnlyTextOff();
+	CFont::SetPropOff();
+	CFont::SetFontStyle(FONT_HEADING);
+	CFont::SetRightJustifyOn();
+	CFont::SetRightJustifyWrap(0.0f);
+
+	sprintf(sTemp, "%02d:%02d", CClock::GetHours(), CClock::GetMinutes());
+	AsciiToUnicode(sTemp, sPrint);
+
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CLOCK_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
+	CFont::SetColor(CLOCK_COLOR);
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CLOCK_X), SCREEN_SCALE_Y(22.0f), sPrint);
+}
+
+static void
+DrawCounterBar(int counter)
+{
+	CSprite2d::DrawRect
+	(
+		CRect
+		(
+			SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(100.0f) / 2 + SCREEN_SCALE_X_FIX(4.0f),
+			SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y(8.0f),
+			SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) + SCREEN_SCALE_X_FIX(4.0f),
+			SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y_PC(11.0f) + SCREEN_SCALE_Y(8.0f)
+		),
+		CRGBA(0, 106, 164, 80)
+	);
+	
+	CSprite2d::DrawRect
+	(
+		CRect
+		(
+			SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(100.0f) / 2 + SCREEN_SCALE_X_FIX(4.0f), 
+			SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y(8.0f),
+			SCREEN_SCALE_X_PC((float)counter) / 2.0f + SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(100.0f) / 2.0f + SCREEN_SCALE_X_FIX(4.0f),
+			SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y_PC(11.0f) + SCREEN_SCALE_Y(8.0f)
+		),
+		CRGBA(0, 106, 164, 255)
+	);
+}
+
+static void
+DrawPager()
+{
+	StepPager();
+	CHud::Sprites[HUD_PAGER].Draw(CRect(SCREEN_SCALE_X(26.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(27.0f), SCREEN_SCALE_X(160.0f) + SCREEN_SCALE_X(26.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(80.0f) + SCREEN_SCALE_Y(27.0f)), CRGBA(255, 255, 255, 255));		
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.84f), SCREEN_SCALE_Y(1.0f));
+	CFont::SetColor(PAGER_COLOR);
+	CFont::SetRightJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetCentreOff();
+	CFont::SetWrapx(SCREEN_STRETCH_X(DEFAULT_SCREEN_WIDTH));
+	CFont::SetJustifyOff();
+	CFont::SetPropOff();
+	CFont::SetFontStyle(FONT_PAGER);
+	CFont::PrintString(SCREEN_SCALE_X(52.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(54.0f), CHud::m_PagerMessage);
+}
+
+static void
+PrintWastedBusted()
+{
+	CFont::SetPropOn();
+	CFont::SetRightJustifyOn();
+	CFont::SetFontStyle(FONT_HEADING);
+
+	CFont::SetColor(CRGBA(0, 0, 0, BigMessageAlpha[2]*0.75f));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f) + SCREEN_SCALE_X_FIX(4.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y) + SCREEN_SCALE_Y(4.0f), CHud::m_BigMessage[2]);
+	CFont::SetColor(CRGBA(WASTEDBUSTED_COLOR.r, WASTEDBUSTED_COLOR.g, WASTEDBUSTED_COLOR.b, BigMessageAlpha[2]));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y), CHud::m_BigMessage[2]);
+}
+
+static void
+DrawSniperSight(CRect &rect)
+{
+	// Sniper
+	rect.left = SCREEN_WIDTH/2 - SCREEN_SCALE_X(210.0f);
+	rect.top = SCREEN_HEIGHT/2 - SCREEN_SCALE_Y(210.0f);
+	rect.right = SCREEN_WIDTH/2;
+	rect.bottom = SCREEN_HEIGHT/2;
+	CHud::Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.01f, 0.01f,  1.0f, 0.0f,  0.01f, 1.0f,  1.0f, 1.0f);
+
+	rect.left = SCREEN_WIDTH/2;
+	rect.top = SCREEN_HEIGHT/2 - SCREEN_SCALE_Y(210.0f);
+	rect.right = SCREEN_WIDTH/2 + SCREEN_SCALE_X(210.0f);
+	rect.bottom = SCREEN_HEIGHT/2;
+	CHud::Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.99f, 0.0f,  0.01f, 0.01f,  0.99f, 1.0f,  0.01f, 1.0f);
+
+	rect.left = SCREEN_WIDTH/2 - SCREEN_SCALE_X(210.0f);
+	rect.top = SCREEN_HEIGHT/2;
+	rect.right = SCREEN_WIDTH/2;
+	rect.bottom = SCREEN_HEIGHT/2 + SCREEN_SCALE_Y(210.0f);
+	CHud::Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.01f, 0.99f,  1.0f, 0.99f,  0.01f, 0.01f,  1.0f, 0.01f);
+
+	rect.left = SCREEN_WIDTH/2;
+	rect.top = SCREEN_HEIGHT/2;
+	rect.right = SCREEN_WIDTH/2 + SCREEN_SCALE_X(210.0f);
+	rect.bottom = SCREEN_HEIGHT/2 + SCREEN_SCALE_Y(210.0f);
+	CHud::Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.99f, 0.99f,  0.01f, 0.99f,  0.99f, 0.01f,  0.01f, 0.01f);
+}
+
+static void
+SetStyleOfIntroText(intro_text_line &line)
+{
+	if (line.m_bJustify)
+		CFont::SetJustifyOn();
+	else
+		CFont::SetJustifyOff();
+
+	if (line.m_bRightJustify)
+		CFont::SetRightJustifyOn();
+	else
+		CFont::SetRightJustifyOff();
+
+	if (line.m_bCentered)
+		CFont::SetCentreOn();
+	else
+		CFont::SetCentreOff();
+
+	CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
+	
+	CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
+	
+	if (line.m_bBackground)
+		CFont::SetBackgroundOn();
+	else
+		CFont::SetBackgroundOff();
+
+	CFont::SetBackgroundColor(line.m_sBackgroundColor);
+
+	if (line.m_bBackgroundOnly)
+		CFont::SetBackGroundOnlyTextOn();
+	else
+		CFont::SetBackGroundOnlyTextOff();
+
+	if (line.m_bTextProportional)
+		CFont::SetPropOn();
+	else
+		CFont::SetPropOff();
+
+	CFont::SetFontStyle(FONT_LOCALE(line.m_nFont));
+}
+
+static void
+SlideBigMessageIn()
+{
+	BigMessageX[0] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
+	BigMessageAlpha[0] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
+
+	if (BigMessageAlpha[0] > 255.0f)
+		BigMessageAlpha[0] = 255.0f;
+}
+
+static void
+StepFlash(bool &wasOnLastFrame, uint16 &flashTimer)
+{
+	if (!wasOnLastFrame)
+		flashTimer = 1;
+
+	wasOnLastFrame = true;
+
+	if (flashTimer) {
+		if (++flashTimer > 50)
+			flashTimer = 0;
+	}
+}
+
+static void
+DrawTimer(wchar *sTimer)
+{
+	StepFlash(TimerOnLastFrame, TimerFlashTimer);
+
+	if (FRAMECOUNTER & 4 || !TimerFlashTimer) {
+		AsciiToUnicode(CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerBuffer, sTimer);
+		CFont::SetPropOn();
+		CFont::SetBackgroundOff();
+		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+		CFont::SetRightJustifyOn();
+		CFont::SetRightJustifyWrap(0.0f);
+		CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
+		CFont::SetPropOff();
+		CFont::SetBackGroundOnlyTextOn();
+		CFont::SetColor(CRGBA(0, 0, 0, 255));
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(110.0f) + SCREEN_SCALE_Y_FIX(2.0f), sTimer);
+		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+		CFont::SetColor(TIMER_COLOR);
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET), SCREEN_SCALE_Y(110.0f), sTimer);
+
+		if (CUserDisplay::OnscnTimer.m_sEntries[0].m_aTimerText[0]) {
+			CFont::SetPropOn();
+			CFont::SetColor(CRGBA(0, 0, 0, 255));
+			CFont::SetScale(SCREEN_SCALE_X(0.8f * 0.8f), SCREEN_SCALE_Y(1.35f));
+			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(80.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(110.0f) + SCREEN_SCALE_Y_FIX(2.0f), TheText.Get(CUserDisplay::OnscnTimer.m_sEntries[0].m_aTimerText));
+			CFont::SetColor(TIMER_COLOR);
+			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(80.0f), SCREEN_SCALE_Y(110.0f), TheText.Get(CUserDisplay::OnscnTimer.m_sEntries[0].m_aTimerText));
+		}
+	}
+}
+
+static void
+FadeNameIn(uint32 &state, int32 &fadeTimer)
+{
+	fadeTimer += CTimer::GetTimeStepInMilliseconds();
+	if (fadeTimer > 1000) {
+		state = 1;
+		fadeTimer = 1000;
+	}
+}
+
+static void
+FadeNameOut(uint32 &state, int32 &fadeTimer)
+{
+	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
+	if (fadeTimer < 0) {
+		state = 0;
+		fadeTimer = 0;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -313,34 +673,7 @@ void CHud::Draw()
 					CSprite::RenderOneXLUSprite(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f), (100.0f * fMultBright), (200.0f * fMultBright), (100.0f * fMultBright), 255, 1.0f, 255);
 				}
 				else {
-					// Sniper
-					rect.left = SCREEN_WIDTH/2 - SCREEN_SCALE_X(210.0f);
-					rect.top = SCREEN_HEIGHT/2 - SCREEN_SCALE_Y(210.0f);
-					rect.right = SCREEN_WIDTH/2;
-					rect.bottom = SCREEN_HEIGHT/2;
-					Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.01f, 0.01f,  1.0f, 0.0f,  0.01f, 1.0f,  1.0f, 1.0f);
-
-					rect.left = SCREEN_WIDTH/2;
-					rect.top = SCREEN_HEIGHT/2 - SCREEN_SCALE_Y(210.0f);
-					rect.right = SCREEN_WIDTH/2 + SCREEN_SCALE_X(210.0f);
-					rect.bottom = SCREEN_HEIGHT/2;
-					Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.99f, 0.0f,  0.01f, 0.01f,  0.99f, 1.0f,  0.01f, 1.0f);
-
-					rect.left = SCREEN_WIDTH/2 - SCREEN_SCALE_X(210.0f);
-					rect.top = SCREEN_HEIGHT/2;
-					rect.right = SCREEN_WIDTH/2;
-					rect.bottom = SCREEN_HEIGHT/2 + SCREEN_SCALE_Y(210.0f);
-					Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.01f, 0.99f,  1.0f, 0.99f,  0.01f, 0.01f,  1.0f, 0.01f);
-
-					rect.left = SCREEN_WIDTH/2;
-					rect.top = SCREEN_HEIGHT/2;
-					rect.right = SCREEN_WIDTH/2 + SCREEN_SCALE_X(210.0f);
-					rect.bottom = SCREEN_HEIGHT/2 + SCREEN_SCALE_Y(210.0f);
-					Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.99f, 0.99f,  0.01f, 0.99f,  0.99f, 0.01f,  0.01f, 0.01f);
+					DrawSniperSight(rect);
 				}
 			}
 			RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
@@ -358,81 +691,21 @@ void CHud::Draw()
 		wchar sPrintIcon[16];
 		char sTemp[16];
 
-		sprintf(sTemp, "$%08d", CWorld::Players[CWorld::PlayerInFocus].m_nVisibleMoney);
-		AsciiToUnicode(sTemp, sPrint);
-
-		CFont::SetPropOff();
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetCentreOff();
-		CFont::SetRightJustifyOn();
-		CFont::SetRightJustifyWrap(0.0f);
-		CFont::SetBackGroundOnlyTextOff();
-		CFont::SetFontStyle(FONT_HEADING);
-		CFont::SetPropOff();
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(MONEY_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(43.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
-		CFont::SetColor(MONEY_COLOR);
-		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(MONEY_X), SCREEN_SCALE_Y(43.0f), sPrint);
+		DrawMoney(sTemp, sPrint);
 
 		/*
 			DrawAmmo
 		*/
-		int32 AmmoAmount = CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->m_eWeaponType)->m_nAmountofAmmunition;
-		int32 AmmoInClip = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_nAmmoInClip;
-		int32 TotalAmmo = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_nAmmoTotal;
-		int32 Ammo, Clip;
-
-		if (AmmoAmount <= 1 || AmmoAmount >= 1000)
-			sprintf(sTemp, "%d", TotalAmmo);
-		else {
-			if (WeaponType == WEAPONTYPE_FLAMETHROWER) {
-				Clip = AmmoInClip / 10;
-
-				Ammo = Min((TotalAmmo - AmmoInClip) / 10, 9999);
-			}
-			else {
-				Clip = AmmoInClip;
-
-				Ammo = Min(TotalAmmo - AmmoInClip, 9999);
-			}
-
-			sprintf(sTemp, "%d-%d", Ammo, Clip);
-		}
+		PrintAmmoToString(WeaponType, sTemp);
 
 		AsciiToUnicode(sTemp, sPrint);
 
 		/*
 			DrawWeaponIcon
 		*/
-		Sprites[WeaponType].Draw(
-			CRect(
-				SCREEN_SCALE_FROM_RIGHT(WEAPON_X),
-				SCREEN_SCALE_Y(27.0f),
-				SCREEN_SCALE_FROM_RIGHT(WEAPON_X)+SCREEN_SCALE_X(64.0f),
-				SCREEN_SCALE_Y(27.0f)+SCREEN_SCALE_Y(64.0f)),
-			CRGBA(255, 255, 255, 255),
-			0.015f,
-			0.015f,
-			1.0f,
-			0.0f,
-			0.015f,
-			1.0f,
-			1.0f,
-			1.0f);
+		DrawWeaponIcon(WeaponType);
 		
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.4f), SCREEN_SCALE_Y(0.6f));
-		CFont::SetJustifyOff();
-		CFont::SetCentreOn();
-		CFont::SetCentreSize(SCREEN_WIDTH);
-		CFont::SetPropOn();
-		CFont::SetFontStyle(FONT_BANK);
-
-		if (!CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
-			CFont::SetColor(AMMO_COLOR);
-			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(AMMO_X), SCREEN_SCALE_Y(73.0f), sPrint);
-		}
+		DrawAmmo(WeaponType, sPrint);
 
 		/*
 			DrawHealth
@@ -508,32 +781,7 @@ void CHud::Draw()
 		/*
 			DrawWantedLevel
 		*/
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetJustifyOff();
-		CFont::SetCentreOff();
-		CFont::SetRightJustifyOff();
-		CFont::SetPropOn();
-		CFont::SetFontStyle(FONT_HEADING);
-
-		AsciiToUnicode("]", sPrintIcon);
-		
-		float fStarsX = SCREEN_SCALE_FROM_RIGHT(STARS_X);
-
-		for (int i = 0; i < 6; i++) {
-			CFont::SetColor(CRGBA(0, 0, 0, 255));
-			CFont::PrintString(fStarsX + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(87.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
-
-			if (FindPlayerPed()->m_pWanted->GetWantedLevel() > i
-				&& (CTimer::GetTimeInMilliseconds() > FindPlayerPed()->m_pWanted->m_nLastWantedLevelChange
-					+ 2000 || FRAMECOUNTER & 4)) {
-
-				CFont::SetColor(WANTED_COLOR);
-				CFont::PrintString(fStarsX, SCREEN_SCALE_Y(87.0f), sPrintIcon);
-			}
-			
-			fStarsX -= SCREEN_SCALE_X(23.0f);
-		}
+		DrawWantedLevel(sPrintIcon);
 
 		/*
 			DrawZoneName
@@ -573,19 +821,11 @@ void CHud::Draw()
 					fZoneAlpha = 255.0f;
 					break;
 				case 2:
-					m_ZoneFadeTimer += CTimer::GetTimeStepInMilliseconds();
-					if (m_ZoneFadeTimer > 1000) {
-						m_ZoneState = 1;
-						m_ZoneFadeTimer = 1000;
-					}
+					FadeNameIn(m_ZoneState, m_ZoneFadeTimer);
 					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 3:
-					m_ZoneFadeTimer -= CTimer::GetTimeStepInMilliseconds();
-					if (m_ZoneFadeTimer < 0) {
-						m_ZoneState = 0;
-						m_ZoneFadeTimer = 0;
-					}
+					FadeNameOut(m_ZoneState, m_ZoneFadeTimer);
 					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 4:
@@ -618,14 +858,7 @@ void CHud::Draw()
 					else
 						CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
 
-					CFont::SetRightJustifyOn();
-					CFont::SetRightJustifyWrap(0.0f);
-					CFont::SetBackGroundOnlyTextOff();
-					CFont::SetFontStyle(FONT_BANK);
-					CFont::SetColor(CRGBA(0, 0, 0, fZoneAlpha));
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(32.0f) + SCREEN_SCALE_X_FIX(1.0f), SCREEN_SCALE_FROM_BOTTOM(ZONE_Y) + SCREEN_SCALE_Y_FIX(1.0f), m_ZoneToPrint);
-					CFont::SetColor(CRGBA(ZONE_COLOR.r, ZONE_COLOR.g, ZONE_COLOR.b, fZoneAlpha));
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(32.0f), SCREEN_SCALE_FROM_BOTTOM(ZONE_Y), m_ZoneToPrint);
+					PrintNameAtBottom(m_ZoneToPrint, ZONE_Y, CRGBA(ZONE_COLOR.r, ZONE_COLOR.g, ZONE_COLOR.b, fZoneAlpha));
 				}
 			}
 		}
@@ -667,19 +900,11 @@ void CHud::Draw()
 					fVehicleAlpha = 255.0f;
 					break;
 				case 2:
-					m_VehicleFadeTimer += CTimer::GetTimeStepInMilliseconds();
-					if (m_VehicleFadeTimer > 1000) {
-						m_VehicleState = 1;
-						m_VehicleFadeTimer = 1000;
-					}
+					FadeNameIn(m_VehicleState, m_VehicleFadeTimer);
 					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 3:
-					m_VehicleFadeTimer -= CTimer::GetTimeStepInMilliseconds();
-					if (m_VehicleFadeTimer < 0) {
-						m_VehicleState = 0;
-						m_VehicleFadeTimer = 0;
-					}
+					FadeNameOut(m_VehicleState, m_VehicleFadeTimer);
 					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 4:
@@ -712,14 +937,7 @@ void CHud::Draw()
 					else
 						CFont::SetScale(SCREEN_SCALE_X(1.2f * 0.85f), SCREEN_SCALE_Y(1.2f));
 
-					CFont::SetRightJustifyOn();
-					CFont::SetRightJustifyWrap(0.0f);
-					CFont::SetBackGroundOnlyTextOff();
-					CFont::SetFontStyle(FONT_BANK);
-					CFont::SetColor(CRGBA(0, 0, 0, fVehicleAlpha));
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(32.0f) + SCREEN_SCALE_X_FIX(1.0f), SCREEN_SCALE_FROM_BOTTOM(VEHICLE_Y) + SCREEN_SCALE_Y_FIX(1.0f), m_pVehicleNameToPrint);
-					CFont::SetColor(CRGBA(VEHICLE_COLOR.r, VEHICLE_COLOR.g, VEHICLE_COLOR.b, fVehicleAlpha));
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(32.0f), SCREEN_SCALE_FROM_BOTTOM(VEHICLE_Y), m_pVehicleNameToPrint);
+					PrintNameAtBottom(m_pVehicleNameToPrint, VEHICLE_Y, CRGBA(VEHICLE_COLOR.r, VEHICLE_COLOR.g, VEHICLE_COLOR.b, fVehicleAlpha));
 				}
 			}
 		}
@@ -733,23 +951,7 @@ void CHud::Draw()
 		/*
 			DrawClock
 		*/
-		CFont::SetJustifyOff();
-		CFont::SetCentreOff();
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetBackGroundOnlyTextOff();
-		CFont::SetPropOff();
-		CFont::SetFontStyle(FONT_HEADING);
-		CFont::SetRightJustifyOn();
-		CFont::SetRightJustifyWrap(0.0f);
-
-		sprintf(sTemp, "%02d:%02d", CClock::GetHours(), CClock::GetMinutes());
-		AsciiToUnicode(sTemp, sPrint);
-
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CLOCK_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
-		CFont::SetColor(CLOCK_COLOR);
-		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CLOCK_X), SCREEN_SCALE_Y(22.0f), sPrint);
+		DrawClock(sTemp, sPrint);
 
 		/*
 			DrawOnScreenTimer
@@ -763,52 +965,10 @@ void CHud::Draw()
 
 		if (CUserDisplay::OnscnTimer.m_bProcessed) {
 			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
-				if (!TimerOnLastFrame)
-					TimerFlashTimer = 1;
-
-				TimerOnLastFrame = true;
-
-				if (TimerFlashTimer) {
-					if (++TimerFlashTimer > 50)
-						TimerFlashTimer = 0;
-				}
-
-				if (FRAMECOUNTER & 4 || !TimerFlashTimer) {
-					AsciiToUnicode(CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerBuffer, sTimer);
-					CFont::SetPropOn();
-					CFont::SetBackgroundOff();
-					CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-					CFont::SetRightJustifyOn();
-					CFont::SetRightJustifyWrap(0.0f);
-					CFont::SetFontStyle(FONT_LOCALE(FONT_HEADING));
-					CFont::SetPropOff();
-					CFont::SetBackGroundOnlyTextOn();
-					CFont::SetColor(CRGBA(0, 0, 0, 255));
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(110.0f) + SCREEN_SCALE_Y_FIX(2.0f), sTimer);
-					CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-					CFont::SetColor(TIMER_COLOR);
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET), SCREEN_SCALE_Y(110.0f), sTimer);
-
-					if (CUserDisplay::OnscnTimer.m_sEntries[0].m_aTimerText[0]) {
-						CFont::SetPropOn();
-						CFont::SetColor(CRGBA(0, 0, 0, 255));
-						CFont::SetScale(SCREEN_SCALE_X(0.8f * 0.8f), SCREEN_SCALE_Y(1.35f));
-						CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(80.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(110.0f) + SCREEN_SCALE_Y_FIX(2.0f), TheText.Get(CUserDisplay::OnscnTimer.m_sEntries[0].m_aTimerText));
-						CFont::SetColor(TIMER_COLOR);
-						CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(80.0f), SCREEN_SCALE_Y(110.0f), TheText.Get(CUserDisplay::OnscnTimer.m_sEntries[0].m_aTimerText));
-					}
-				}
+				DrawTimer(sTimer);
 			}
 			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed) {
-				if (!CounterOnLastFrame)
-					CounterFlashTimer = 1;
-
-				CounterOnLastFrame = true;
-
-				if (CounterFlashTimer) {
-					if (++CounterFlashTimer > 50)
-						CounterFlashTimer = 0;
-				}
+				StepFlash(CounterOnLastFrame, CounterFlashTimer);
 
 				if (FRAMECOUNTER & 4 || !CounterFlashTimer) {
 					if (CUserDisplay::OnscnTimer.m_sEntries[0].m_nType == COUNTER_DISPLAY_NUMBER) {
@@ -818,29 +978,7 @@ void CHud::Draw()
 #ifdef FIX_BUGS
 						counter = Min(counter, 100);
 #endif
-						CSprite2d::DrawRect
-						(
-							CRect
-							(
-								SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(100.0f) / 2 + SCREEN_SCALE_X_FIX(4.0f),
-								SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y(8.0f),
-								SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) + SCREEN_SCALE_X_FIX(4.0f),
-								SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y_PC(11.0f) + SCREEN_SCALE_Y(8.0f)
-							),
-							CRGBA(0, 106, 164, 80)
-						);
-						
-						CSprite2d::DrawRect
-						(
-							CRect
-							(
-								SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(100.0f) / 2 + SCREEN_SCALE_X_FIX(4.0f), 
-								SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y(8.0f),
-								SCREEN_SCALE_X_PC((float)counter) / 2.0f + SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(100.0f) / 2.0f + SCREEN_SCALE_X_FIX(4.0f),
-								SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y_PC(11.0f) + SCREEN_SCALE_Y(8.0f)
-							),
-							CRGBA(0, 106, 164, 255)
-						);
+						DrawCounterBar(counter);
 					}
 
 					if (CUserDisplay::OnscnTimer.m_sEntries[0].m_aCounterText[0]) {
@@ -864,19 +1002,7 @@ void CHud::Draw()
 			PagerOn = 2;
 		}
 		if (m_PagerMessage[0] || PagerOn == 2) {
-			StepPager();
-			Sprites[HUD_PAGER].Draw(CRect(SCREEN_SCALE_X(26.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(27.0f), SCREEN_SCALE_X(160.0f) + SCREEN_SCALE_X(26.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(80.0f) + SCREEN_SCALE_Y(27.0f)), CRGBA(255, 255, 255, 255));		
-			CFont::SetBackgroundOff();
-			CFont::SetScale(SCREEN_SCALE_X(0.84f), SCREEN_SCALE_Y(1.0f));
-			CFont::SetColor(PAGER_COLOR);
-			CFont::SetRightJustifyOff();
-			CFont::SetBackgroundOff();
-			CFont::SetCentreOff();
-			CFont::SetWrapx(SCREEN_STRETCH_X(DEFAULT_SCREEN_WIDTH));
-			CFont::SetJustifyOff();
-			CFont::SetPropOff();
-			CFont::SetFontStyle(FONT_PAGER);
-			CFont::PrintString(SCREEN_SCALE_X(52.0f) - SCREEN_SCALE_X_FIX(PagerXOffset), SCREEN_SCALE_Y(54.0f), m_PagerMessage);
+			DrawPager();
 		}
 
 		/*
@@ -926,43 +1052,7 @@ void CHud::Draw()
 
 				CFont::SetColor(CTheScripts::IntroTextLines[i].m_sColor);
 
-				if (CTheScripts::IntroTextLines[i].m_bJustify)
-					CFont::SetJustifyOn();
-				else
-					CFont::SetJustifyOff();
-
-				if (CTheScripts::IntroTextLines[i].m_bRightJustify)
-					CFont::SetRightJustifyOn();
-				else
-					CFont::SetRightJustifyOff();
-
-				if (CTheScripts::IntroTextLines[i].m_bCentered)
-					CFont::SetCentreOn();
-				else
-					CFont::SetCentreOff();
-
-				CFont::SetWrapx(SCALE_AND_CENTER_X_PC(CTheScripts::IntroTextLines[i].m_fWrapX));
-				
-				CFont::SetCentreSize(SCREEN_SCALE_X_PC(CTheScripts::IntroTextLines[i].m_fCenterSize));
-				
-				if (CTheScripts::IntroTextLines[i].m_bBackground)
-					CFont::SetBackgroundOn();
-				else
-					CFont::SetBackgroundOff();
-
-				CFont::SetBackgroundColor(CTheScripts::IntroTextLines[i].m_sBackgroundColor);
-
-				if (CTheScripts::IntroTextLines[i].m_bBackgroundOnly)
-					CFont::SetBackGroundOnlyTextOn();
-				else
-					CFont::SetBackGroundOnlyTextOff();
-
-				if (CTheScripts::IntroTextLines[i].m_bTextProportional)
-					CFont::SetPropOn();
-				else
-					CFont::SetPropOff();
-
-				CFont::SetFontStyle(FONT_LOCALE(CTheScripts::IntroTextLines[i].m_nFont));
+				SetStyleOfIntroText(CTheScripts::IntroTextLines[i]);
 				
 #if defined(PS2_HUD) && !defined(FIX_BUGS)
 				CFont::PrintString(CTheScripts::IntroTextLines[i].m_fAtX, CTheScripts::IntroTextLines[i].m_fAtY, CTheScripts::IntroTextLines[i].m_Text);
@@ -1067,11 +1157,7 @@ void CHud::Draw()
 					FadeOutBigMessage();
 				}
 				else {
-					BigMessageX[0] += SCREEN_SCALE_X_FIX(CTimer::GetTimeStepInMilliseconds() * 0.3f);
-					BigMessageAlpha[0] += (CTimer::GetTimeStepInMilliseconds() * 0.3f);
-
-					if (BigMessageAlpha[0] > 255.0f)
-						BigMessageAlpha[0] = 255.0f;
+					SlideBigMessageIn();
 				}
 				CFont::SetColor(CRGBA(0, 0, 0, BigMessageAlpha[0]));
 
@@ -1112,14 +1198,7 @@ void CHud::Draw()
 				else
 					CFont::SetScale(SCREEN_SCALE_X_PC(2.0f), SCREEN_SCALE_Y_PC(2.0f));
 
-				CFont::SetPropOn();
-				CFont::SetRightJustifyOn();
-				CFont::SetFontStyle(FONT_HEADING);
-
-				CFont::SetColor(CRGBA(0, 0, 0, BigMessageAlpha[2]*0.75f));
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f) + SCREEN_SCALE_X_FIX(4.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y) + SCREEN_SCALE_Y(4.0f), m_BigMessage[2]);
-				CFont::SetColor(CRGBA(WASTEDBUSTED_COLOR.r, WASTEDBUSTED_COLOR.g, WASTEDBUSTED_COLOR.b, BigMessageAlpha[2]));
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y), m_BigMessage[2]);
+				PrintWastedBusted();
 			}
 			else {
 				BigMessageAlpha[2] = 0.0f;

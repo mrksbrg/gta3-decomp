@@ -294,7 +294,8 @@ def copied_constants(old, parts, classes=class_text):
     names = sorted(n for n in first if sum(n in p for p in found) > 1 and any(classes(kind) for _, kind, _ in first[n]))
     for n in names:
         for p in found:
-            if n in p and p[n] != first[n]:
+            if n in p and not all(any(l == line and k == kind and at[:len(cond)] == cond for l, k, cond in first[n]) for line, kind, at in p[n]):
+                # one more #if around a copy is fine: where it is switched off, a use does not compile
                 return names, "%s has another value, type or #if in one of the files" % n
         why = may_be_copied(old, n, classes)
         if why:
@@ -635,27 +636,39 @@ def check_split(files):
     return None, ", ".join(text)
 
 
-def new_warnings(fresh, said, known, tip=None):
+def warnings_before(commit, rel, message):
+    """How often the compiler gives this warning for a file as it was in `commit`."""
+    import identical
+    import unset
+    if not machine.WINDOWS:
+        return 1  # the list names it, but not how often
+    text, _ = unset.compiled(identical.Compiler(), identical.snapshot(commit), rel, "", False)
+    keys = {(machine.warning_key(l), l.split(")")[0]) for l in text.splitlines() if machine.warning_key(l)}
+    return sum(k.replace("\\", "/").partition(" C")[0].lower().endswith(rel.lower()) and k.endswith(" " + message) for k, _ in keys)
+
+
+def new_warnings(fresh, said, known, tip=None, count=warnings_before):
     """Those of `fresh` that did not come along with a line that a split moved. A warning in a
     split-off file is old if the original is listed with it, the line it points at stands word for
-    word in the original before the split, and both files together have no more of it than are
-    listed, which is one: the list has no line numbers. `said`: machine.SAID, `known`: the list."""
+    word in the original before the split, and all files of the split together have no more of it than
+    the original had: `count` compiles that. `said`: machine.SAID, `known`: the list."""
     rows, out = load(tip), []
     for w in fresh:
         rel, _, message = w.partition(" ")
         lines = {n for k, n in said if k == w}
-        files, old = {rel}, None
+        files, old, had = {rel}, None, 0
         while rel in rows and rows[rel]["original"] not in files:
             row = rows[rel]
             rel = row["original"]
             files.add(rel)
             if rel + " " + message in known:
-                old = guard.git("show", "%s:%s" % (row["before"], rel))
+                old, had = guard.git("show", "%s:%s" % (row["before"], rel)), count(row["before"], rel, message)
+                files |= {f for f in rows if rows[f]["original"] in files}
                 break
         total = sum(k.partition(" ")[0] in files and k.partition(" ")[2] == message for k, _ in said)
         text = text_of(w.partition(" ")[0], tip).replace("\r\n", "\n").split("\n")
         before = {l.strip() for l in (old or "").replace("\r\n", "\n").split("\n")}
-        if total != 1 or not all(n <= len(text) and text[n - 1].strip() in before for n in lines):
+        if not 1 <= total <= had or not all(n <= len(text) and text[n - 1].strip() in before for n in lines):
             out.append(w)
     return out
 

@@ -296,12 +296,69 @@ ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 	}
 }
 
+static void
+StopFightAnim(CAnimBlendAssociation *currentAssoc)
+{
+	if (currentAssoc) {
+		currentAssoc->blendDelta = -1000.0f;
+		currentAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		currentAssoc->flags &= ~ASSOC_RUNNING;
+	}
+}
+
+static void
+ReachForward(CPed *ped, CVector &touchingNodePos)
+{
+	if (ped->m_curFightMove == FIGHTMOVE_PUNCHJAB) {
+		touchingNodePos += 0.1f * ped->GetForward();
+	} else if (ped->m_curFightMove == FIGHTMOVE_PUNCHHOOK) {
+		touchingNodePos += 0.22f * ped->GetForward();
+	}
+}
+
+static float
+GetNeededTurn(CPed *ped, float nextAngle)
+{
+	float neededTurn = Abs(nextAngle - ped->m_fRotationCur);
+	if (neededTurn > PI)
+		neededTurn = TWOPI - neededTurn;
+	return neededTurn;
+}
+
+static float
+GetAngleTo(CPed *ped, CPed *victim)
+{
+	float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+		victim->GetPosition().x, victim->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
+
+	return CGeneral::LimitRadianAngle(angleToFace);
+}
+
+static void
+StopFightOfPlayer(CPed *ped, CAnimBlendAssociation *currentAssoc)
+{
+	StopFightAnim(currentAssoc);
+	if (ped->m_takeAStepAfterAttack)
+		ped->EndFight(ENDFIGHT_WITH_A_STEP);
+	else
+		ped->EndFight(ENDFIGHT_FAST);
+}
+
+static void
+CheckIdleFight(CPed *ped)
+{
+	if (CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		ped->EndFight(ENDFIGHT_NORMAL);
+	}
+}
+
 void
 CPed::Fight(void)
 {
 	CAnimBlendAssociation *currentAssoc, *animAssoc;
 	bool hasShoppingBags, punchOnly, canKick, canKneeHead, canRoundhouse;
-	float angleToFace, nextAngle;
+	float nextAngle;
 	bool goForward = false;
 	int nextFightMove;
 
@@ -324,15 +381,7 @@ CPed::Fight(void)
 	}
 
 	if (!bIsAttacking && IsPlayer()) {
-		if (currentAssoc) {
-			currentAssoc->blendDelta = -1000.0f;
-			currentAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			currentAssoc->flags &= ~ASSOC_RUNNING;
-		}
-		if (m_takeAStepAfterAttack)
-			EndFight(ENDFIGHT_WITH_A_STEP);
-		else
-			EndFight(ENDFIGHT_FAST);
+		StopFightOfPlayer(this, currentAssoc);
 
 	} else if (currentAssoc && m_fightState > FIGHTSTATE_MOVE_FINISHED) {
 		float animTime = currentAssoc->currentTime;
@@ -367,11 +416,7 @@ CPed::Fight(void)
 					break;
 			}
 
-			if (m_curFightMove == FIGHTMOVE_PUNCHJAB) {
-				touchingNodePos += 0.1f * GetForward();
-			} else if (m_curFightMove == FIGHTMOVE_PUNCHHOOK) {
-				touchingNodePos += 0.22f * GetForward();
-			}
+			ReachForward(this, touchingNodePos);
 			FightStrike(touchingNodePos);
 			m_fightButtonPressure = 0;
 			return;
@@ -426,16 +471,10 @@ CPed::Fight(void)
 				CPed *nearPed = m_nearPeds[i];
 				float nearPedDist = (nearPed->GetPosition() - GetPosition()).Magnitude();
 				if (nearPedDist < 3.0f) {
-					float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-						nearPed->GetPosition().x, nearPed->GetPosition().y,
-						GetPosition().x, GetPosition().y);
-
-					nextAngle = CGeneral::LimitRadianAngle(angleToFace);
+					nextAngle = GetAngleTo(this, nearPed);
 					m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 
-					float neededTurn = Abs(nextAngle - m_fRotationCur);
-					if (neededTurn > PI)
-						neededTurn = TWOPI - neededTurn;
+					float neededTurn = GetNeededTurn(this, nextAngle);
 
 					if (!nearPed->OnGroundOrGettingUp()) {
 
@@ -506,13 +545,7 @@ CPed::Fight(void)
 				nextFightMove = FIGHTMOVE_STDPUNCH;
 
 			} else {
-				angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-					m_pedInObjective->GetPosition().x,
-					m_pedInObjective->GetPosition().y,
-					GetPosition().x,
-					GetPosition().y);
-
-				nextAngle = CGeneral::LimitRadianAngle(angleToFace);
+				nextAngle = GetAngleTo(this, m_pedInObjective);
 				m_fRotationDest = nextAngle;
 				m_fRotationCur = m_fRotationDest;
 				if (!m_pedInObjective->OnGroundOrGettingUp()) {
@@ -578,9 +611,7 @@ CPed::Fight(void)
 		EndFight(ENDFIGHT_FAST);
 
 	} else if (m_curFightMove == FIGHTMOVE_IDLE) {
-		if (CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-			EndFight(ENDFIGHT_NORMAL);
-		}
+		CheckIdleFight(this);
 
 	} else {
 		WaitForNextMove(this);

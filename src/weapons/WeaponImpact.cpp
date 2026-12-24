@@ -201,6 +201,37 @@ DelayNextFlinch(CWeapon *weapon, CPlayerPed *victimPlayer)
 		victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 1000;
 }
 
+static void
+FlinchWhenShot(CPed *victimPed, int32 localDir, CWeapon *weapon)
+{
+	if ( victimPed->IsPlayer() )
+	{
+		CPlayerPed *victimPlayer = (CPlayerPed *)victimPed;
+		if ( victimPlayer->m_nHitAnimDelayTimer < CTimer::GetTimeInMilliseconds() )
+		{
+			victimPed->ClearAttackByRemovingAnim();
+
+			CAnimBlendAssociation *asoc = CAnimManager::AddAnimation(victimPed->GetClump(), ASSOCGRP_STD, AnimationId(ANIM_STD_HITBYGUN_FRONT + localDir));
+			ASSERT(asoc!=nil);
+
+			asoc->blendAmount = 0.0f;
+			asoc->blendDelta  = 8.0f;
+
+			DelayNextFlinch(weapon, victimPlayer);
+		}
+	}
+	else
+	{
+		victimPed->ClearAttackByRemovingAnim();
+
+		CAnimBlendAssociation *asoc = CAnimManager::AddAnimation(victimPed->GetClump(), ASSOCGRP_STD, AnimationId(ANIM_STD_HITBYGUN_FRONT + localDir));
+		ASSERT(asoc!=nil);
+
+		asoc->blendAmount = 0.0f;
+		asoc->blendDelta  = 8.0f;
+	}
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -253,32 +284,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 						}
 						else
 						{
-							if ( victimPed->IsPlayer() )
-							{
-								CPlayerPed *victimPlayer = (CPlayerPed *)victimPed;
-								if ( victimPlayer->m_nHitAnimDelayTimer < CTimer::GetTimeInMilliseconds() )
-								{
-									victimPed->ClearAttackByRemovingAnim();
-
-									CAnimBlendAssociation *asoc = CAnimManager::AddAnimation(victimPed->GetClump(), ASSOCGRP_STD, AnimationId(ANIM_STD_HITBYGUN_FRONT + localDir));
-									ASSERT(asoc!=nil);
-
-									asoc->blendAmount = 0.0f;
-									asoc->blendDelta  = 8.0f;
-
-									DelayNextFlinch(this, victimPlayer);
-								}
-							}
-							else
-							{
-								victimPed->ClearAttackByRemovingAnim();
-
-								CAnimBlendAssociation *asoc = CAnimManager::AddAnimation(victimPed->GetClump(), ASSOCGRP_STD, AnimationId(ANIM_STD_HITBYGUN_FRONT + localDir));
-								ASSERT(asoc!=nil);
-
-								asoc->blendAmount = 0.0f;
-								asoc->blendDelta  = 8.0f;
-							}
+							FlinchWhenShot(victimPed, localDir, this);
 
 							victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
 						}

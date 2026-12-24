@@ -39,10 +39,132 @@ CollidesAlready(CPhysical *A, CPhysical *B)
 	               B->IsPed() && ((CPed*)B)->m_pCollidingEntity == A;
 }
 
+static int
+FindDeepestCollision(CColPoint *colpoints, int numCollisions)
+{
+	int j;
+	int mostColliding;
+
+	mostColliding = 0;
+	for(j = 1; j < numCollisions; j++)
+		if (colpoints[j].GetDepth() > colpoints[mostColliding].GetDepth())
+			mostColliding = j;
+	return mostColliding;
+}
+
+static bool
+IsFallenStreetLightOn(CPhysical *A, CPhysical *B)
+{
+	return IsStreetLight(A->GetModelIndex()) &&
+		(B->IsVehicle() || B->IsPed()) &&
+		A->GetUp().z < 0.66f;
+}
+
+static bool
+IsUnderFallenStreetLight(CPhysical *A, CPhysical *B)
+{
+	return (A->IsVehicle() || A->IsPed()) &&
+		B->GetUp().z < 0.66f &&
+		IsStreetLight(B->GetModelIndex());
+}
+
+static bool
+CanAlwaysShift(CPhysical *A, CPhysical *B, CObject *Bobj)
+{
+	bool canshift;
+
+	if(B->IsBuilding() ||
+	   B->IsObject() && B->bInfiniteMass ||
+	   A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged)
+		canshift = true;
+	else
+		canshift = false;
+	return canshift;
+}
+
+static void
+ShiftOutOfAll(CVector &shift, CColPoint *colpoints, int numCollisions)
+{
+	int j;
+
+	if(CWorld::bSecondShift)
+		for(j = 0; j < numCollisions; j++)
+			shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.5f / numCollisions;
+	else
+		for(j = 0; j < numCollisions; j++)
+			shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.2f / numCollisions;
+}
+
+static bool
+IsPushedDown(CPhysical *A, const CVector &dir)
+{
+	return dir.z < 0.0f && dir.z < A->GetForward().z && dir.z < A->GetRight().z;
+}
+
+static void
+PushVehicleDown(CPhysical *A, CPhysical *B, CColPoint &colpoint, CVector &shift)
+{
+	CVector dir = A->GetPosition() - B->GetPosition();
+	dir.Normalise();
+	if(IsPushedDown(A, dir))
+		dir.z = Min(0.0f, Min(A->GetForward().z, A->GetRight().z));
+	shift += dir * colpoint.GetDepth() * 0.5f;
+}
+
+static void
+PushPedOffBoat(CColPoint &colpoint, CVector &shift)
+{
+	CVector dir = colpoint.GetNormal();
+	float f = Min(Abs(dir.z), 0.9f);
+	dir.z = 0.0f;
+	dir.Normalise();
+	shift += dir * colpoint.GetDepth() / (1.0f - f);
+}
+
+static void
+PushOffDeepest(CColPoint &colpoint, CVector &shift)
+{
+	if(CWorld::bSecondShift)
+		shift += colpoint.GetNormal() * colpoint.GetDepth() * 0.4f;
+	else
+		shift += colpoint.GetNormal() * colpoint.GetDepth() * 0.2f;
+}
+
+static bool
+IsPedOnBoat(CPhysical *A, CPhysical *B)
+{
+	return A->IsPed() && B->IsVehicle() && ((CVehicle*)B)->IsBoat();
+}
+
+static bool
+LiesBelow(CPhysical *object, CPhysical *vehicle)
+{
+	CMatrix inv;
+	CVector size = CModelInfo::GetColModel(object->GetModelIndex())->boundingBox.GetSize();
+	size = object->GetMatrix() * size;
+	return size.z < vehicle->GetPosition().z ||
+		(Invert(vehicle->GetMatrix(), inv) * size).z < 0.0f;
+}
+
+static void
+PassesThroughVehicle(CObject *Aobj, CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(IsUntouchedObject(Aobj)){
+		if(Aobj->m_pCollidingEntity == B)
+			Aobj->m_pCollidingEntity = nil;
+	}else if(Aobj->m_pCollidingEntity != B){
+		if(LiesBelow(A, B)){
+			skipShift = true;
+			Aobj->m_pCollidingEntity = B;
+		}
+	} else
+		skipShift = true;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
-	int i, j;
+	int i;
 	CPtrList *list;
 	CPtrNode *node;
 	CPhysical *A, *B;
@@ -71,12 +193,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			Bobj = (CObject*)B;
 			skipShift = false;
 
-			if(B->IsBuilding() ||
-			   B->IsObject() && B->bInfiniteMass ||
-			   A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged)
-				canshift = true;
-			else
-				canshift = false;
+			canshift = CanAlwaysShift(A, B, Bobj);
 
 			if(B == A ||
 			   B->m_scanCode == CWorld::GetCurrentScanCode() ||
@@ -89,41 +206,20 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			if(B->IsBuilding())
 				skipShift = false;
-			else if(IsStreetLight(A->GetModelIndex()) &&
-			  (B->IsVehicle() || B->IsPed()) &&
-			  A->GetUp().z < 0.66f)
+			else if(IsFallenStreetLightOn(A, B))
 				skipShift = true;
-			else if((A->IsVehicle() || A->IsPed()) &&
-			  B->GetUp().z < 0.66f &&
-			  IsStreetLight(B->GetModelIndex()))
+			else if(IsUnderFallenStreetLight(A, B))
 				skipShift = true;
 			else if(A->IsObject() && B->IsVehicle()){
 				CObject *Aobj = (CObject*)A;
-				if(IsUntouchedObject(Aobj)){
-					if(Aobj->m_pCollidingEntity == B)
-						Aobj->m_pCollidingEntity = nil;
-				}else if(Aobj->m_pCollidingEntity != B){
-					CMatrix inv;
-					CVector size = CModelInfo::GetColModel(A->GetModelIndex())->boundingBox.GetSize();
-					size = A->GetMatrix() * size;
-					if(size.z < B->GetPosition().z ||
-					   (Invert(B->GetMatrix(), inv) * size).z < 0.0f){
-						skipShift = true;
-						Aobj->m_pCollidingEntity = B;
-					}
-				} else
-					skipShift = true;
+				PassesThroughVehicle(Aobj, A, B, skipShift);
 			}else if(B->IsObject() && A->IsVehicle()){
 				CObject *Bobj = (CObject*)B;
 				if(IsUntouchedObject(Bobj)){
 					if(Bobj->m_pCollidingEntity == A)
 						Bobj->m_pCollidingEntity = nil;
 				}else if(Bobj->m_pCollidingEntity != A){
-					CMatrix inv;
-					CVector size = CModelInfo::GetColModel(B->GetModelIndex())->boundingBox.GetSize();
-					size = B->GetMatrix() * size;
-					if(size.z < A->GetPosition().z ||
-					   (Invert(A->GetMatrix(), inv) * size).z < 0.0f)
+					if(LiesBelow(B, A))
 						skipShift = true;
 				} else
 					skipShift = true;
@@ -144,30 +240,14 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			if(numCollisions <= 0)
 				continue;
 
-			mostColliding = 0;
-			for(j = 1; j < numCollisions; j++)
-				if (colpoints[j].GetDepth() > colpoints[mostColliding].GetDepth())
-					mostColliding = j;
+			mostColliding = FindDeepestCollision(colpoints, numCollisions);
 
-			if(CWorld::bSecondShift)
-				for(j = 0; j < numCollisions; j++)
-					shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.5f / numCollisions;
-			else
-				for(j = 0; j < numCollisions; j++)
-					shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.2f / numCollisions;
+			ShiftOutOfAll(shift, colpoints, numCollisions);
 
 			if(A->IsVehicle() && B->IsVehicle()){
-				CVector dir = A->GetPosition() - B->GetPosition();
-				dir.Normalise();
-				if(dir.z < 0.0f && dir.z < A->GetForward().z && dir.z < A->GetRight().z)
-					dir.z = Min(0.0f, Min(A->GetForward().z, A->GetRight().z));
-				shift += dir * colpoints[mostColliding].GetDepth() * 0.5f;
-			}else if(A->IsPed() && B->IsVehicle() && ((CVehicle*)B)->IsBoat()){
-				CVector dir = colpoints[mostColliding].GetNormal();
-				float f = Min(Abs(dir.z), 0.9f);
-				dir.z = 0.0f;
-				dir.Normalise();
-				shift += dir * colpoints[mostColliding].GetDepth() / (1.0f - f);
+				PushVehicleDown(A, B, colpoints[mostColliding], shift);
+			}else if(IsPedOnBoat(A, B)){
+				PushPedOffBoat(colpoints[mostColliding], shift);
 				boat = B;
 			}else if(B->IsPed() && A->IsVehicle() && ((CVehicle*)A)->IsBoat()){
 				CVector dir = colpoints[mostColliding].GetNormal() * -1.0f;
@@ -179,10 +259,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				if(B->IsVehicle())
 					B->ProcessEntityCollision(A, colpoints);
 			}else{
-				if(CWorld::bSecondShift)
-					shift += colpoints[mostColliding].GetNormal() * colpoints[mostColliding].GetDepth() * 0.4f;
-				else
-					shift += colpoints[mostColliding].GetNormal() * colpoints[mostColliding].GetDepth() * 0.2f;
+				PushOffDeepest(colpoints[mostColliding], shift);
 			}
 
 			doShift = true;
@@ -195,6 +272,17 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 	if(boat)
 		ProcessEntityCollision(boat, colpoints);
 	return true;
+}
+
+static bool
+ShiftOutOfSectors(CPhysical *A)
+{
+	CEntryInfoNode *node;
+
+	bool hasshifted = false;
+	for(node = A->m_entryInfoList.first; node; node = node->next)
+		hasshifted |= A->ProcessShiftSectorList(node->sector->m_lists);
+	return hasshifted;
 }
 
 void
@@ -217,9 +305,7 @@ CPhysical::ProcessShift(void)
 			m_bIsVehicleBeingShifted = true;
 
 		CEntryInfoNode *node;
-		bool hasshifted = false;
-		for(node = m_entryInfoList.first; node; node = node->next)
-			hasshifted |= ProcessShiftSectorList(node->sector->m_lists);
+		bool hasshifted = ShiftOutOfSectors(this);
 		m_bIsVehicleBeingShifted = false;
 		if(hasshifted){
 			CWorld::AdvanceCurrentScanCode();

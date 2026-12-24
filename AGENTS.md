@@ -46,7 +46,7 @@ grows. The checks of behaviour stay the same, however close a file is. New recip
   sensitive one. See the playbook, *Batches*. Nothing goes into `campaign/win-01`, and no
   pull request is opened, before its range has passed.
 - Few, large pull requests: one long-lived branch per lane, a pull request at roughly 200 to
-  300 commits or when the lane's files are finished, to `campaign/win-01` on the fork.
+  300 commits or when the lane's files are finished, to `master` on the fork.
 - Ask before pushing or opening a pull request unless the owner has said to. Never push to
   or open anything at the `upstream` remote.
 - Never commit game data (`models/`, `audio/`, `data/` of a GTA III installation).

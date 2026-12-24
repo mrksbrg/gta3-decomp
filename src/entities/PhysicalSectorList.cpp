@@ -288,6 +288,153 @@ IsPassingFallenStreetLight(CPhysical *A, CPhysical *B)
 		IsStreetLight(B->GetModelIndex());
 }
 
+static void
+ForgetCollidingEntity(CPhysical *A, CPhysical *B)
+{
+	CObject *Aobj = (CObject*)A;
+	CObject *Bobj = (CObject*)B;
+	CPed *Aped = (CPed*)A;
+	CPed *Bped = (CPed*)B;
+
+	if(A->IsObject() && Aobj->m_pCollidingEntity == B)
+		Aobj->m_pCollidingEntity = nil;
+	else if(B->IsObject() && Bobj->m_pCollidingEntity == A)
+		Bobj->m_pCollidingEntity = nil;
+	else if(IsPedInside(A, B, Aped))
+		Aped->m_pCollidingEntity = nil;
+	else if(B->IsPed() && Bped->m_pCollidingEntity == A)
+		Bped->m_pCollidingEntity = nil;
+}
+
+static void
+RecordDamageToFirst(CPhysical *A, CPhysical *B, const CColPoint &colpoint, float impulseA)
+{
+	if(impulseA > A->m_fDamageImpulse)
+		A->SetDamagedPieceRecord(colpoint.pieceA, impulseA, B, colpoint.normal);
+}
+
+static void
+RecordDamageToSecond(CPhysical *A, CPhysical *B, const CColPoint &colpoint, float impulseB)
+{
+	if(impulseB > B->m_fDamageImpulse)
+		B->SetDamagedPieceRecord(colpoint.pieceB, impulseB, A, colpoint.normal);
+}
+
+static void
+RubAgainstFixed(CPhysical *A, CColPoint &colpoint, float impulseA, int numCollisions)
+{
+	float adhesion = CSurfaceTable::GetAdhesiveLimit(colpoint) / numCollisions;
+
+	adhesion = ScaleAdhesion(A, colpoint, impulseA, adhesion);
+
+	if(A->ApplyFriction(adhesion, colpoint))
+		A->bHasContacted = true;
+}
+
+static bool
+IsFallenStreetLightHit(CPhysical *A, CPhysical *B)
+{
+	return IsStreetLightHit(A, B) &&
+		A->GetUp().z < 0.66f;
+}
+
+static void
+PassThroughSurrounding(CPhysical *A, CPed *Aped, bool &skipCollision)
+{
+	skipCollision = true;
+	if(!Aped->bKnockedUpIntoAir)
+		A->bSkipLineCol = true;
+}
+
+static void
+PassThrough(CPhysical *A, bool &skipCollision)
+{
+	skipCollision = true;
+	A->bSkipLineCol = true;
+}
+
+static void
+PassThroughPed(CPhysical *A, CPhysical *B, bool &skipCollision, bool &altcollision)
+{
+	CObject *Bobj = (CObject*)B;
+	CPed *Aped = (CPed*)A;
+	CPed *Bped = (CPed*)B;
+
+	if(IsBodyPartAtPed(A, B)){
+		skipCollision = true;
+	}else if(IsPedAtBodyPart(A, B)){
+		PassThrough(A, skipCollision);
+	}else if(IsPedInside(A, B, Aped)){
+		PassThroughSurrounding(A, Aped, skipCollision);
+	}else if(IsPedInside(B, A, Bped)){
+		PassThrough(A, skipCollision);
+	}else if(IsTouchingRcBandit(A, B)){
+		PassThrough(A, skipCollision);
+	}else if(IsPedAtUprootableObject(A, B, Bobj))
+		altcollision = true;
+}
+
+static void
+PassThroughLight(CPhysical *A, CObject *light, CPhysical *other, bool &skipCollision)
+{
+	PassThrough(A, skipCollision);
+	light->m_pCollidingEntity = other;
+}
+
+static void
+ReportSoundOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float imp)
+{
+	float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
+	float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
+
+	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
+}
+
+static void
+ReportHitOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA)
+{
+	RecordDamageToFirst(A, B, colpoint, impulseA);
+
+	float imp = impulseA;
+	WeakenOnRoof(A, imp);
+
+	ReportSoundOnFixed(A, B, colpoint, imp);
+}
+
+static void
+HurtByHit(CPhysical *A, CPhysical *B, float maxImpulseA, float maxImpulseB)
+{
+	CObject *Aobj = (CObject*)A;
+	CObject *Bobj = (CObject*)B;
+	CPed *Aped = (CPed*)A;
+	CPed *Bped = (CPed*)B;
+
+	if(IsPedHitByVehicle(A, B, Bped))
+		Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
+	else if(IsPedHitByTrain(A, B, Aped))
+		Aped->KillPedWithCar((CVehicle*)B, maxImpulseA*2.0f);
+	else if(IsObjectHitByVehicle(A, B)){
+		// BUG? not impulseA?
+		DamageObjectHitHard(Bobj, maxImpulseB);
+	}else if(IsObjectHitByVehicle(B, A)){
+		DamageObjectHitHard(Aobj, maxImpulseB);
+	}
+}
+
+static void
+AddAverageSpeed(CPhysical *A, const CVector &moveSpeed, const CVector &turnSpeed, int numResponses)
+{
+	A->m_vecMoveSpeed += moveSpeed / numResponses;
+	A->m_vecTurnSpeed += turnSpeed / numResponses;
+}
+
+static int
+CollideOnce(CPhysical *A, CPhysical *B, CColPoint *colpoints)
+{
+	B->m_scanCode = CWorld::GetCurrentScanCode();
+	return A->ProcessEntityCollision(B, colpoints);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -325,14 +472,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			if(CannotCollide(A, B))
 				continue;
 			if(!B->GetIsTouching(center, radius)){
-				if(A->IsObject() && Aobj->m_pCollidingEntity == B)
-					Aobj->m_pCollidingEntity = nil;
-				else if(B->IsObject() && Bobj->m_pCollidingEntity == A)
-					Bobj->m_pCollidingEntity = nil;
-				else if(IsPedInside(A, B, Aped))
-					Aped->m_pCollidingEntity = nil;
-				else if(B->IsPed() && Bped->m_pCollidingEntity == A)
-					Bped->m_pCollidingEntity = nil;
+				ForgetCollidingEntity(A, B);
 				continue;
 			}
 
@@ -342,36 +482,16 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 			if(B->IsBuilding())
 				skipCollision = false;
-			else if(IsStreetLightHit(A, B) &&
-			  A->GetUp().z < 0.66f){
-				skipCollision = true;
-				A->bSkipLineCol = true;
-				Aobj->m_pCollidingEntity = B;
+			else if(IsFallenStreetLightHit(A, B)){
+				PassThroughLight(A, Aobj, B, skipCollision);
 			}else if(IsPassingFallenStreetLight(A, B)){
-				skipCollision = true;
-				A->bSkipLineCol = true;
-				Bobj->m_pCollidingEntity = A;
+				PassThroughLight(A, Bobj, A, skipCollision);
 			}else if(A->IsObject() && B->IsVehicle()){
 				SkipVehicleAtObject(A, B, Aobj, skipCollision);
 			}else if(B->IsObject() && A->IsVehicle()){
 				SkipObjectAtVehicle(A, B, Bobj, skipCollision);
-			}else if(IsBodyPartAtPed(A, B)){
-				skipCollision = true;
-			}else if(IsPedAtBodyPart(A, B)){
-				skipCollision = true;
-				A->bSkipLineCol = true;
-			}else if(IsPedInside(A, B, Aped)){
-				skipCollision = true;
-				if(!Aped->bKnockedUpIntoAir)
-					A->bSkipLineCol = true;
-			}else if(B->IsPed() && Bped->m_pCollidingEntity == A){
-				skipCollision = true;
-				A->bSkipLineCol = true;
-			}else if(IsTouchingRcBandit(A, B)){
-				skipCollision = true;
-				A->bSkipLineCol = true;
-			}else if(IsPedAtUprootableObject(A, B, Bobj))
-				altcollision = true;
+			}else
+				PassThroughPed(A, B, skipCollision, altcollision);
 
 
 			if(!A->bUsesCollision || skipCollision){
@@ -381,8 +501,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 				// This is the case where B doesn't move
 
-				B->m_scanCode = CWorld::GetCurrentScanCode();
-				numCollisions = A->ProcessEntityCollision(B, aColPoints);
+				numCollisions = CollideOnce(A, B, aColPoints);
 				if(numCollisions <= 0)
 					continue;
 
@@ -396,16 +515,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						numResponses++;
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
-
-						float imp = impulseA;
-						WeakenOnRoof(A, imp);
-
-						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-						float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
-
-						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
+						ReportHitOnFixed(A, B, aColPoints[i], impulseA);
 					}
 				}else{
 					for(i = 0; i < numCollisions; i++){
@@ -414,29 +524,14 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						numResponses++;
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						ReportHitOnFixed(A, B, aColPoints[i], impulseA);
 
-						float imp = impulseA;
-						WeakenOnRoof(A, imp);
-
-						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-						float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
-
-						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
-
-						float adhesion = CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / numCollisions;
-
-						adhesion = ScaleAdhesion(A, aColPoints[i], impulseA, adhesion);
-
-						if(A->ApplyFriction(adhesion, aColPoints[i]))
-							A->bHasContacted = true;
+						RubAgainstFixed(A, aColPoints[i], impulseA, numCollisions);
 					}
 				}
 
 				if(numResponses){
-					m_vecMoveSpeed += moveSpeed / numResponses;
-					m_vecTurnSpeed += turnSpeed / numResponses;
+					AddAverageSpeed(this, moveSpeed, turnSpeed, numResponses);
 					SlowFastPlayerCar(A, moveSpeed, turnSpeed, numCollisions);
 					return true;
 				}
@@ -444,8 +539,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 				// B can move
 
-				B->m_scanCode = CWorld::GetCurrentScanCode();
-				numCollisions = A->ProcessEntityCollision(B, aColPoints);
+				numCollisions = CollideOnce(A, B, aColPoints);
 				if(numCollisions <= 0)
 					continue;
 
@@ -458,11 +552,9 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
-						if(impulseB > B->m_fDamageImpulse)
-							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
 
 						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 					}
@@ -477,11 +569,9 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
-						if(impulseB > B->m_fDamageImpulse)
-							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
 
 						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
@@ -500,11 +590,9 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
-						if(impulseB > B->m_fDamageImpulse)
-							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
 
 						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
@@ -519,11 +607,9 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
-						if(impulseB > B->m_fDamageImpulse)
-							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
 
 						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
@@ -531,16 +617,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					}
 				}
 
-				if(IsPedHitByVehicle(A, B, Bped))
-					Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
-				else if(IsPedHitByTrain(A, B, Aped))
-					Aped->KillPedWithCar((CVehicle*)B, maxImpulseA*2.0f);
-				else if(IsObjectHitByVehicle(A, B)){
-					// BUG? not impulseA?
-					DamageObjectHitHard(Bobj, maxImpulseB);
-				}else if(A->IsObject() && A->bUsesCollision && B->IsVehicle()){
-					DamageObjectHitHard(Aobj, maxImpulseB);
-				}
+				HurtByHit(A, B, maxImpulseA, maxImpulseB);
 
 				LeaveSimplePhysics(B);
 

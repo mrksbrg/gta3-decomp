@@ -135,3 +135,5 @@ src/peds/PopulationManage.cpp,src/peds/PopulationObjects.cpp,dcd199c764
 src/peds/PopulationPedCount.cpp,src/peds/PopulationZones.cpp,8ad4f66903
 src/peds/PopulationAddPed.cpp,src/peds/PopulationAdd.cpp,2b13194c2c
 src/weapons/ExplosionAdd.cpp,src/weapons/Explosion.cpp,4a5a0cd054
+src/vehicles/CarHydraulics.cpp,src/vehicles/CarInput.cpp,4d23a51410
+src/vehicles/CarWeapons.cpp,src/vehicles/CarInput.cpp,4d23a51410
