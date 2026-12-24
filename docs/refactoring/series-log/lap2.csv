@@ -90,3 +90,4 @@ lap2-088,src/weapons/ExplosionUpdate.cpp,smell deep nesting,2026-12-24 01:15,929
 lap2-089,src/audio/RadioStation.cpp,smell complex conditional,2026-12-24 01:16,ca92e4e73a,6.17,7,2026-12-24 01:17,ea6d7054de,6.25,kept
 lap2-090,src/control/PathPedRoute.cpp,smell complex conditional,2026-12-24 01:17,c372484b21,6.28,4,2026-12-24 01:17,dc640546fd,6.45,kept
 lap2-091,src/weapons/WeaponCar.cpp,smell complex conditional,2026-12-24 01:17,d1410f4b90,6.16,8,2026-12-24 01:19,4c60d4f160,6.21,kept
+lap2-092,src/peds/PopulationAdd.cpp,smell complex conditional,2026-12-24 01:19,8add519d0d,6.39,,,,,open
