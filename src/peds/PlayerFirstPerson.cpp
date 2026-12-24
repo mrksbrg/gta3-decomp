@@ -86,6 +86,22 @@ MoveInTheAir(CPlayerPed *player)
 	}
 }
 
+static void
+JumpOrDiveWhenAsked(CPlayerPed *player, CPad *padUsed)
+{
+	if (CanJumpNow(player, padUsed)) {
+		player->ClearAttack();
+		player->ClearWeaponTarget();
+		if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
+			player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
+			player->m_nEvadeAmount = 0;
+			player->m_pEvadingFrom = nil;
+		} else {
+			player->SetJump();
+		}
+	}
+}
+
 void
 CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 {
@@ -109,15 +125,5 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 	if (m_nPedState != PED_FIGHT)
 		SetRealMoveAnim();
 
-	if (CanJumpNow(this, padUsed)) {
-		ClearAttack();
-		ClearWeaponTarget();
-		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
-			SetEvasiveDive((CPhysical*)m_pEvadingFrom, 1);
-			m_nEvadeAmount = 0;
-			m_pEvadingFrom = nil;
-		} else {
-			SetJump();
-		}
-	}
+	JumpOrDiveWhenAsked(this, padUsed);
 }

@@ -1744,3 +1744,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CWeapon::DoDoomAiming,src/weapons/WeaponAiming.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CPlayerPed::PlayerControlM16,src/peds/PlayerFirstPerson.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerFirstPerson.cpp: CPlayerPed::PlayerControlM16 differs; CPlayerPed::PlayerControlSniper differs; UpdateScope is new
 2026-12-24,,D,CPlayerPed::PlayerControlSniper,src/peds/PlayerFirstPerson.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerFirstPerson.cpp: CPlayerPed::PlayerControlM16 differs; CPlayerPed::PlayerControlSniper differs; UpdateScopedWeapon is new
+2026-12-24,,E,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerFirstPerson.cpp,identical,19.44.35230,d06a7ceb3560,
