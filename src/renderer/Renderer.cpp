@@ -184,23 +184,24 @@ CRenderer::RenderRoads(void)
 
 	for(i = 0; i < ms_nNoOfVisibleEntities; i++){
 		t = (CTreadable*)ms_aVisibleEntityPtrs[i];
-		if(IsRoad(t)){
+		if(!IsRoad(t))
+			continue;
+
 #ifndef MASTER
-			if(gbShowCarRoadGroups || gbShowPedRoadGroups){
-				int ind = 0;
-				if(gbShowCarRoadGroups)
-					ind += ThePaths.m_pathNodes[t->m_nodeIndices[PATH_CAR][0]].group;
-				if(gbShowPedRoadGroups)
-					ind += ThePaths.m_pathNodes[t->m_nodeIndices[PATH_PED][0]].group;
-				SetAmbientColoursToIndicateRoadGroup(ind);
-			}
-#endif
-			RenderOneRoad(t);
-#ifndef MASTER
-			if(gbShowCarRoadGroups || gbShowPedRoadGroups)
-				ReSetAmbientAndDirectionalColours();
-#endif
+		if(gbShowCarRoadGroups || gbShowPedRoadGroups){
+			int ind = 0;
+			if(gbShowCarRoadGroups)
+				ind += ThePaths.m_pathNodes[t->m_nodeIndices[PATH_CAR][0]].group;
+			if(gbShowPedRoadGroups)
+				ind += ThePaths.m_pathNodes[t->m_nodeIndices[PATH_PED][0]].group;
+			SetAmbientColoursToIndicateRoadGroup(ind);
 		}
+#endif
+		RenderOneRoad(t);
+#ifndef MASTER
+		if(gbShowCarRoadGroups || gbShowPedRoadGroups)
+			ReSetAmbientAndDirectionalColours();
+#endif
 	}
 	POP_RENDERGROUP();
 }
