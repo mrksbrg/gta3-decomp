@@ -192,6 +192,20 @@ StandReadyToFight(CPed *ped)
 	CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
 }
 
+static void
+FacePedOnGround(CPed *ped, CPed *pedOnGround)
+{
+	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		pedOnGround->GetPosition().x, pedOnGround->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
+
+	ped->m_fRotationDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
+	ped->m_fRotationCur = ped->m_fRotationDest;
+	ped->m_lookTimer = 0;
+	ped->SetLookFlag(pedOnGround, true);
+	ped->SetLookTimer(1500);
+}
+
 void
 CPed::StartFightAttack(uint8 buttonPressure)
 {
@@ -227,15 +241,7 @@ CPed::StartFightAttack(uint8 buttonPressure)
 	ChooseFirstMove(this, pedOnGround);
 
 	if (pedOnGround && IsPlayer()) {
-		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-			pedOnGround->GetPosition().x, pedOnGround->GetPosition().y,
-			GetPosition().x, GetPosition().y);
-
-		m_fRotationDest = CGeneral::LimitRadianAngle(m_fRotationDest);
-		m_fRotationCur = m_fRotationDest;
-		m_lookTimer = 0;
-		SetLookFlag(pedOnGround, true);
-		SetLookTimer(1500);
+		FacePedOnGround(this, pedOnGround);
 	}
 	animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 4.0f);
 	animAssoc->SetFinishCallback(FinishFightMoveCB, this);
