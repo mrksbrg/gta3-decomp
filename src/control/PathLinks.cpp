@@ -257,6 +257,31 @@ RemoveIsolatedPedNodes(CPathFind *paths, uint8 type, int oldNumPathNodes, int ol
 		}
 }
 
+static int
+FindNearestFreeNode(CTempNode *tempnodes, const CVector &CoorsXFormed, float maxdist)
+{
+	int k;
+	float dx, dy;
+	float nearestDist;
+	int nearestId;
+
+	nearestId = -1;
+	nearestDist = maxdist;
+	for(k = 0; k < TempListLength; k++){
+		if(tempnodes[k].linkState != 1)
+			continue;
+		dx = tempnodes[k].pos.x - CoorsXFormed.x;
+		if(Abs(dx) < nearestDist){
+			dy = tempnodes[k].pos.y - CoorsXFormed.y;
+			if(Abs(dy) < nearestDist){
+				nearestDist = Max(Abs(dx), Abs(dy));
+				nearestId = k;
+			}
+		}
+	}
+	return nearestId;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -264,7 +289,6 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	int i, j, k;
 	int start;
 	float dx, dy, mag;
-	float nearestDist;
 	int nearestId;
 	int next;
 	int oldNumPathNodes, oldNumLinks;
@@ -336,20 +360,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				&CoorsXFormed);
 
 			// find closest unconnected node
-			nearestId = -1;
-			nearestDist = maxdist;
-			for(k = 0; k < TempListLength; k++){
-				if(tempnodes[k].linkState != 1)
-					continue;
-				dx = tempnodes[k].pos.x - CoorsXFormed.x;
-				if(Abs(dx) < nearestDist){
-					dy = tempnodes[k].pos.y - CoorsXFormed.y;
-					if(Abs(dy) < nearestDist){
-						nearestDist = Max(Abs(dx), Abs(dy));
-						nearestId = k;
-					}
-				}
-			}
+			nearestId = FindNearestFreeNode(tempnodes, CoorsXFormed, maxdist);
 
 			if(nearestId < 0){
 				// None found, add this one to temp list
