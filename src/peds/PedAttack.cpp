@@ -57,45 +57,46 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		CVector posDifference = currentPed->GetPosition() - attacker->GetPosition();
 		distance = posDifference.Magnitude();
 
-		if (distance < 2.0f) {
-			angleToFace = CGeneral::GetRadianAngleBetweenPoints(
-				currentPed->GetPosition().x, currentPed->GetPosition().y,
-				attacker->GetPosition().x, attacker->GetPosition().y);
+		if (!(distance < 2.0f))
+			continue;
 
-			angleToFace = CGeneral::LimitRadianAngle(angleToFace);
-			attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
+		angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			currentPed->GetPosition().x, currentPed->GetPosition().y,
+			attacker->GetPosition().x, attacker->GetPosition().y);
 
-			angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
+		angleToFace = CGeneral::LimitRadianAngle(angleToFace);
+		attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
 
-			if (angleDiff > PI)
-				angleDiff = 2 * PI - angleDiff;
+		angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
 
-			currentPedState = currentPed->m_nPedState;
+		if (angleDiff > PI)
+			angleDiff = 2 * PI - angleDiff;
 
-			if (currentPed->OnGroundOrGettingUp()) {
-				if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
-					if (currentPedState == PED_DEAD) {
-						foundDead = 1;
-						if (!deadPed)
-							deadPed = currentPed;
-					} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-						foundOnTheFloor = 1;
-						if (!pedOnTheFloor)
-							pedOnTheFloor = currentPed;
-					}
+		currentPedState = currentPed->m_nPedState;
+
+		if (currentPed->OnGroundOrGettingUp()) {
+			if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
+				if (currentPedState == PED_DEAD) {
+					foundDead = 1;
+					if (!deadPed)
+						deadPed = currentPed;
+				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
+					foundOnTheFloor = 1;
+					if (!pedOnTheFloor)
+						pedOnTheFloor = currentPed;
 				}
-			} else if (IsInReachOfKick(angleDiff, distance)) {
+			}
+		} else if (IsInReachOfKick(angleDiff, distance)) {
 
-				// Either this condition or below one was probably returning 4 early in development. See Fight().
+			// Either this condition or below one was probably returning 4 early in development. See Fight().
+			foundBelow = 1;
+			pedBelow = currentPed;
+			break;
+		} else {
+			if (angleDiff < DEGTORAD(75.0f)) {
 				foundBelow = 1;
-				pedBelow = currentPed;
-				break;
-			} else {
-				if (angleDiff < DEGTORAD(75.0f)) {
-					foundBelow = 1;
-					if (!pedBelow)
-						pedBelow = currentPed;
-				}
+				if (!pedBelow)
+					pedBelow = currentPed;
 			}
 		}
 	}
