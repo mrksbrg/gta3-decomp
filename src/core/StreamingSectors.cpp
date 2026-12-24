@@ -61,6 +61,15 @@ AreEnoughModelsRequested(void)
 	return CRenderer::m_loadingPriority && CStreaming::ms_numModelsRequested > 5;
 }
 
+static void
+RequestEntitiesOfSector(CSector *sect)
+{
+	CStreaming::ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
+	CStreaming::ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP]);
+	CStreaming::ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
+	CStreaming::ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
+}
+
 void
 CStreaming::AddModelsToRequestList(const CVector &pos)
 {
@@ -95,10 +104,7 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 			d = dx*dx + dy*dy;
 			sect = CWorld::GetSector(ix, iy);
 			if(d <= 1){
-				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS]);
-				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP]);
-				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_OBJECTS]);
-				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_DUMMIES]);
+				RequestEntitiesOfSector(sect);
 			}else if(d <= 4*4){
 				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS], pos.x, pos.y, xmin, ymin, xmax, ymax);
 				ProcessEntitiesInSectorList(sect->m_lists[ENTITYLIST_BUILDINGS_OVERLAP], pos.x, pos.y, xmin, ymin, xmax, ymax);
