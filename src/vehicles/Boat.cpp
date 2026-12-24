@@ -105,6 +105,19 @@ SlowDownAtWorldLimits(CBoat *boat)
 	boat->m_vecMoveSpeed.y = Max(boat->m_vecMoveSpeed.y, -(boat->GetPosition().y - -1900.0f)*0.01f);
 }
 
+static void
+LiftWithSpeed(CBoat *boat, const CVector &buoyanceImpulse, const CVector &buoyancePoint)
+{
+	float impulse;
+	if(boat->m_fGasPedal > 0.05f)
+		impulse = boat->m_vecMoveSpeed.MagnitudeSqr()*boat->pHandling->fSuspensionForceLevel*buoyanceImpulse.z*CTimer::GetTimeStep()*0.5f*boat->m_fGasPedal;
+	else
+		impulse = 0.0f;
+	impulse = Min(impulse, GRAVITY*boat->pHandling->fSuspensionDampingLevel*boat->m_fMass*CTimer::GetTimeStep());
+	boat->ApplyMoveForce(impulse*boat->GetUp());
+	boat->ApplyTurnForce(impulse*boat->GetUp(), buoyancePoint - boat->pHandling->fSuspensionBias*boat->GetForward());
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -268,14 +281,7 @@ CBoat::ProcessControl(void)
 			ApplyTurnForce(buoyanceImpulse, buoyancePoint);
 
 		if(FloatsUpright(this, onLand)){
-			float impulse;
-			if(m_fGasPedal > 0.05f)
-				impulse = m_vecMoveSpeed.MagnitudeSqr()*pHandling->fSuspensionForceLevel*buoyanceImpulse.z*CTimer::GetTimeStep()*0.5f*m_fGasPedal;
-			else
-				impulse = 0.0f;
-			impulse = Min(impulse, GRAVITY*pHandling->fSuspensionDampingLevel*m_fMass*CTimer::GetTimeStep());
-			ApplyMoveForce(impulse*GetUp());
-			ApplyTurnForce(impulse*GetUp(), buoyancePoint - pHandling->fSuspensionBias*GetForward());
+			LiftWithSpeed(this, buoyanceImpulse, buoyancePoint);
 		}
 
 		// Handle boat moving forward
