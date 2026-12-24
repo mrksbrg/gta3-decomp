@@ -245,11 +245,17 @@ RemoveDuplicatePoints(void)
 			}
 }
 
+static bool
+IsNewPointReached(CCullZone *zone, int x, int y, int z, const CVector &from, const CVector &to)
+{
+	return !(MEM(x, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	       !zone->TestLine(from, to);
+}
+
 static void
 MarkIfReached(CCullZone *zone, bool inside, int x, int y, int z, const CVector &from, const CVector &to)
 {
-	if(inside && !(MEM(x, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-	   !zone->TestLine(from, to))
+	if(inside && IsNewPointReached(zone, x, y, z, from, to))
 		MEM(x, y, z) |= FLAG_FREE;
 }
 
