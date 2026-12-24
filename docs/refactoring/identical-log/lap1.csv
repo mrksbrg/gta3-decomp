@@ -760,3 +760,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVisibilityPlugins::GetDotProductWithCameraVector,src/rw/VisibilityPlugins.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/rw/VisibilityPlugins.cpp: CVisibilityPlugins::GetDotProductWithCameraVector differs

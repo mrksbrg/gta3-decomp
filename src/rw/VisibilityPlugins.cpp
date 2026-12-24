@@ -788,6 +788,16 @@ CVisibilityPlugins::GetDistanceSquaredFromCamera(RwFrame *frame)
 	return RwV3dDotProduct(&dist, &dist);
 }
 
+static float
+AddIfSameDirection(float dot, float dotdoor)
+{
+	if(dot < 0.0f && dotdoor < 0.0f)
+		dot += dotdoor;
+	if(dot > 0.0f && dotdoor > 0.0f)
+		dot += dotdoor;
+	return dot;
+}
+
 float
 CVisibilityPlugins::GetDotProductWithCameraVector(RwMatrix *atomicMat, RwMatrix *clumpMat, uint32 flags)
 {
@@ -817,10 +827,7 @@ CVisibilityPlugins::GetDotProductWithCameraVector(RwMatrix *atomicMat, RwMatrix 
 		else
 			dotdoor = 0.0f;
 
-		if(dot < 0.0f && dotdoor < 0.0f)
-			dot += dotdoor;
-		if(dot > 0.0f && dotdoor > 0.0f)
-			dot += dotdoor;
+		dot = AddIfSameDirection(dot, dotdoor);
 	}
 
 	return dot;
