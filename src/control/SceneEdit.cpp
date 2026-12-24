@@ -343,6 +343,14 @@ HasWalkerArrived(void)
 	return !CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle && CSceneEdit::pActors[CSceneEdit::m_nActor]->m_objective == OBJECTIVE_NONE;
 }
 
+static void
+UnselectActor(void)
+{
+	CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+	CSceneEdit::m_nActor = -1;
+	CSceneEdit::m_bCommandActive = false;
+}
+
 void CSceneEdit::ProcessCommand(void)
 {
 	if (!m_bCommandActive) {
@@ -625,9 +633,7 @@ void CSceneEdit::ProcessCommand(void)
 				}
 			}
 			if (CPad::GetPad(1)->GetCircleJustDown()) {
-				pActors[m_nActor] = nil;
-				m_nActor = -1;
-				m_bCommandActive = false;
+				UnselectActor();
 			}
 		}
 		break;
@@ -650,9 +656,7 @@ void CSceneEdit::ProcessCommand(void)
 		if (CPad::GetPad(1)->GetCircleJustDown()) {
 			pVehicles[m_nVehicle] = nil;
 			m_nVehicle = -1;
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-			m_bCommandActive = false;
+			UnselectActor();
 		}
 		break;
 	case MOVIE_GET_OUT_CAR:
@@ -713,9 +717,7 @@ void CSceneEdit::ProcessCommand(void)
 			Movie[m_nNumMovieCommands++].m_nActorId = m_nActor;
 		}
 		if (CPad::GetPad(1)->GetCircleJustDown()) {
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-			m_bCommandActive = false;
+			UnselectActor();
 		}
 		break;
 	case MOVIE_POSITION_CAMERA:
