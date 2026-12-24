@@ -2456,3 +2456,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPlayerPed::ProcessAnimGroups,src/peds/PlayerAnim.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CEntity::PreRender,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CEntity::PreRender,src/entities/Entity.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/Entity.cpp: CEntity::PreRender differs; CEntity::PreRender is gone; PreRenderMineOrPickup is new
+2026-12-24,,E,CPathFind::FindRoadObjectClosestToCoors,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
