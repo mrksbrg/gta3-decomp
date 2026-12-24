@@ -88,6 +88,12 @@ IsPlayerOnBoat(void)
 	       ((CVehicle*)FindPlayerPed()->m_pCurSurface)->IsBoat();
 }
 
+static bool
+MovesUpForVehicles(CCam *cam)
+{
+	return cam->m_bCollisionChecksOn && (cam->Mode == CCam::MODE_FOLLOWPED || cam->Mode == CCam::MODE_FIGHT_CAM);
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -174,7 +180,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 
 
 		// Move camera up for vehicles in the way
-		if(m_bCollisionChecksOn && (Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM)){
+		if(MovesUpForVehicles(this)){
 			bool FoundCar = false;
 			CEntity *vehicle = nil;
 			float TestDist = DistOnGround + 1.25f;
