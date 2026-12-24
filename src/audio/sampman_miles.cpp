@@ -133,6 +133,17 @@ ListProviders(provider_stuff *pi, HPROENUM &next, U32 &n)
 }
 
 static void
+KeepProviders(const provider_stuff *pi, U32 n)
+{
+	for(U32 i=0;i<n;i++)
+	{
+		providers[i].id=pi[i].id;
+		strcpy(providers[i].name, pi[i].name);
+		SampleManager.Set3DProviderName(i, providers[i].name);
+	}
+}
+
+static void
 add_providers()
 {
 	provider_stuff pi[MAXPROVIDERS];
@@ -146,12 +157,7 @@ add_providers()
 	
 	qsort(pi,n,sizeof(pi[0]), (int(__cdecl*)(void const*, void const*))comp);
 	
-	for(i=0;i<n;i++)
-	{
-		providers[i].id=pi[i].id;
-		strcpy(providers[i].name, pi[i].name);
-		SampleManager.Set3DProviderName(i, providers[i].name);
-	}
+	KeepProviders(pi, n);
 	
 	SampleManager.SetNum3DProvidersAvailable(n);
 	
