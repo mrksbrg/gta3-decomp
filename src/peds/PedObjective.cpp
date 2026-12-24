@@ -502,6 +502,22 @@ FleeOnFoot(CPed *ped)
 	}
 }
 
+static float
+GetDistanceToKeep(CPed *ped, float &wepRange)
+{
+	float maxDistToKeep;
+	if (ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
+		maxDistToKeep = wepRange / 3.0f;
+	} else {
+		SetRangeOfUnarmedAttack(ped, wepRange);
+		maxDistToKeep = wepRange;
+	}
+	if (ped->m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds() && maxDistToKeep < 2.5f) {
+		maxDistToKeep = 2.5f;
+	}
+	return maxDistToKeep;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -709,15 +725,7 @@ CPed::ProcessObjective(void)
 			CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 			float wepRange = wepInfo->m_fRange;
 			float maxDistToKeep;
-			if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
-				maxDistToKeep = wepRange / 3.0f;
-			} else {
-				SetRangeOfUnarmedAttack(this, wepRange);
-				maxDistToKeep = wepRange;
-			}
-			if (m_pedInObjective->m_getUpTimer > CTimer::GetTimeInMilliseconds() && maxDistToKeep < 2.5f) {
-				maxDistToKeep = 2.5f;
-			}
+			maxDistToKeep = GetDistanceToKeep(this, wepRange);
 			if (ShouldFleeFromPlayersCops(this)) {
 				SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
 				break;
