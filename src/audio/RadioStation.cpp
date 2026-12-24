@@ -114,6 +114,15 @@ HasJustEnteredCar(cMusicManager *manager)
 	return manager->m_bPlayerInCar && !manager->m_bPreviousPlayerInCar;
 }
 
+static void
+SetStationNameColour()
+{
+	if(gNumRetunePresses)
+		CFont::SetColor(CRGBA(102, 133, 143, 255));
+	else
+		CFont::SetColor(CRGBA(147, 196, 211, 255));
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -236,10 +245,7 @@ cMusicManager::DisplayRadioStationName()
 		CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, SCREEN_SCALE_Y(22.0f) + 2.0f, pCurrentStation);
 #endif
 
-		if(gNumRetunePresses)
-			CFont::SetColor(CRGBA(102, 133, 143, 255));
-		else
-			CFont::SetColor(CRGBA(147, 196, 211, 255));
+		SetStationNameColour();
 
 		CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
 		CFont::DrawFonts();
