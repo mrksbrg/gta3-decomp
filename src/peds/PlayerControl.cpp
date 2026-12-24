@@ -221,9 +221,15 @@ IsNotAtWall(CPlayerPed *player)
 }
 
 static bool
+HardlyMoves(CPlayerPed *player)
+{
+	return player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
+}
+
+static bool
 IsStuckInJump(CPlayerPed *player)
 {
-	return player->bUsesCollision && !player->bHitSteepSlope && (IsNotAtWall(player)) && player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
+	return player->bUsesCollision && !player->bHitSteepSlope && (IsNotAtWall(player)) && HardlyMoves(player);
 }
 
 static bool
