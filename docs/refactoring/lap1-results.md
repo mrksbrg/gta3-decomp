@@ -2,6 +2,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 21:07 `everyswitch.py` on campaign/lap1-07 merged with master 3c396721 (tree 1c9b60d4): 184 settings, 3489 compilations, nothing broken. By itself the branch has 6 settings that do not compile (Script, PedModelInfo, Renderer, ShadowsEntity, ProjectileAdd); master has the repairs, so there is nothing to do.
+- 2026-12-24 21:02 PASSED: campaign/lap1-07 at 239e99d02a245c0d6120649b4a04aad70b8e8ebd, merged with master 3c39672163e76173fe1caad9c44a78b0e9db6c04, 133 of 133, the merged src/ is tree 1c9b60d453e5c9c6727f2873ae52e32d19604535
 - 2026-12-24 20:41 CHECKS ARE FAST AGAIN, take the tools of campaign/win-01. Since 5c099ff5 each check read the table of the splits again for every one of 322 files, over a minute in all. It is read once per commit now, and files are read with one `git` process, not one each.
 - 2026-12-24 20:41 ONE FALSE ALARM LESS in `early.py`: a function that only reads, such as `GetSector(x, y)`, may be called with arguments. `aa618cc6a` passes again.
 - 2026-12-24 19:28 NEW IN THE PLAYBOOK, recipe E, point 5: a block or loop whose jumps out are all the same `return <constant>;`, or all a bare `return;`, may be extracted. The helper returns `bool`: true there and false at its end, and the call reads `if(Helper(...)) return <constant>;` or `if(Helper(...)) return;`. No other jump enters or leaves the block, and the compiled code has to be identical, under the other settings too if an `#if` is involved. Replayed lines are not enough: use `--identical`.
@@ -136,3 +138,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c3cfe8af3b288279b51fc01f0bb01f9d6e47f211` | 164 commits | all 133 runs, merged with e6f944c432, 05fcebf7bd | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c3cfe8af3b288279b51fc01f0bb01f9d6e47f211` | 164 commits | all 133 runs, merged with e6f944c432, 05fcebf7bd, 6470e1e9e5 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..109e90874aceb72ced0f90c3977353b977a1f50d` | 32 commits | all 133 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..239e99d02a245c0d6120649b4a04aad70b8e8ebd` | 34 commits | all 133 runs, merged with master only | passed |

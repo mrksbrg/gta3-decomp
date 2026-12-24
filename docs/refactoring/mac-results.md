@@ -277,6 +277,10 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 21:17 NOT IDENTICAL `8f27865acea1ab2245022628d413673fe03fc26a` refactor(RadioStation): simplify cMusicManager::GetRadioInCar: not the same code in src/audio/RadioStation.cpp: cMusicManager::GetRadioInCar differs; cMusicManager::GetRadioInCar is gone
+- 2026-12-24 21:17 NOT IDENTICAL `462ffdc7468c0f904e272eb0911737a583abdec1` refactor(CollisionTestLine): simplify CCollision::TestLineOfSight: not the same code in src/collision/CollisionTestLine.cpp: CCollision::TestLineOfSight differs
+- 2026-12-24 21:17 IDENTICAL `c858a23ee2cc4af85168d13516f18c0ab51b78e7` refactor(CollisionTestLine): simplify CCollision::TestLineBox
+- 2026-12-24 21:17 NOT IDENTICAL `3b4ebb03d615a5beea6c1dfea3f1590441543621` refactor(CollisionLineModel): simplify CCollision::ProcessLineOfSight: src/collision/CollisionLineModel.cpp:48 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;. Other settings do not prove it either: src/collision/CollisionLineModel.cpp does not compile with VU_COLLISION on before the change, so that setting proves nothing
 - 2026-12-24 20:47 IDENTICAL `7994288482abb03b4af45708d9985d7b30bbf83c` refactor(RwHelper): simplify CameraSize
 - 2026-12-24 20:46 IDENTICAL `3628b32a895171142411f87685643ef652b56eff` Revert "refactor(RwHelper): simplify CameraSize"
 - 2026-12-24 20:45 IDENTICAL `0f863f6412749af5422e64fbe603d6c675b38562` refactor(CollisionTestLine): simplify CCollision::TestVerticalLineBox
