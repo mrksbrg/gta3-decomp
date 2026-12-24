@@ -12,28 +12,6 @@
 #include "Streaming.h"
 
 static void
-CreateMissionObject(CRunningScript *runningScript)
-{
-	runningScript->CollectParameters(&runningScript->m_nIp, 4);
-	int mi = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
-	CObject* pObj = new CObject(mi, false);
-	pObj->ObjectCreatedBy = MISSION_OBJECT;
-	CVector pos = *(CVector*)&ScriptParams[1];
-	if (pos.z <= MAP_Z_LOW_LIMIT)
-		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-	pObj->SetPosition(pos);
-	pObj->SetOrientation(0.0f, 0.0f, 0.0f);
-	pObj->GetMatrix().UpdateRW();
-	pObj->UpdateRwFrame();
-	CTheScripts::ClearSpaceForMissionEntity(pos, pObj);
-	CWorld::Add(pObj);
-	ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pObj);
-	runningScript->StoreParameters(&runningScript->m_nIp, 1);
-	if (runningScript->m_bIsMissionScript)
-		CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_OBJECT);
-}
-
-static void
 SwapBoundsIfReversed(float &inf, float &sup, int32 infParam, int32 supParam)
 {
 	if (inf > sup) {
@@ -435,7 +413,23 @@ int8 CRunningScript::ProcessCommands600To699(int32 command)
 	}
 	case COMMAND_CREATE_OBJECT_NO_OFFSET:
 	{
-		CreateMissionObject(this);
+		CollectParameters(&m_nIp, 4);
+		int mi = ScriptParams[0] >= 0 ? ScriptParams[0] : CTheScripts::UsedObjectArray[-ScriptParams[0]].index;
+		CObject* pObj = new CObject(mi, false);
+		pObj->ObjectCreatedBy = MISSION_OBJECT;
+		CVector pos = *(CVector*)&ScriptParams[1];
+		if (pos.z <= MAP_Z_LOW_LIMIT)
+			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+		pObj->SetPosition(pos);
+		pObj->SetOrientation(0.0f, 0.0f, 0.0f);
+		pObj->GetMatrix().UpdateRW();
+		pObj->UpdateRwFrame();
+		CTheScripts::ClearSpaceForMissionEntity(pos, pObj);
+		CWorld::Add(pObj);
+		ScriptParams[0] = CPools::GetObjectPool()->GetIndex(pObj);
+		StoreParameters(&m_nIp, 1);
+		if (m_bIsMissionScript)
+			CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_OBJECT);
 		return 0;
 	}
 	case COMMAND_IS_BOAT:
