@@ -4,6 +4,9 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 21:20 `everyswitch.py` on campaign/lap2-13 at 2e53d7bf (tree 25684c7d): 184 settings, 3489 compilations, nothing broken. Together with campaign/lap1-07 on master 3c396721 the src/ is tree 032ea6c0ed3d38e57a1e4147265033bcf10f3d85, which passed too, so the two can be merged in either order.
+- 2026-12-24 21:19 PASSED: campaign/lap1-07 at 239e99d02a and campaign/lap2-13 at 2e53d7bf3c, merged together with master 3c39672163, 133 of 133
+- 2026-12-24 21:12 PASSED: campaign/lap2-13 at 2e53d7bf3ca1d7bb3f599be6a51127ad1cd8be45, merged with master 3c39672163e76173fe1caad9c44a78b0e9db6c04, 133 of 133, the merged src/ is tree 25684c7d72c42d36c95c41db7cc819ae5b7f13bd
 - 2026-12-24 21:01 RECIPE H, `LiesInReach`: a helper that no run executes may be shared, if only helpers that are shared in the same step call it, in every file and under every `#if`, and one of them runs through each of the files. Everything else stays as it was: the same tokens, the same unoptimised code, no static variable, the full replay.
 - 2026-12-24 20:41 CHECKS ARE FAST AGAIN, take the tools of campaign/win-01. Since 5c099ff5 each check read the table of the splits again for every one of 322 files, over a minute in all. It is read once per commit now, and files are read with one `git` process, not one each.
 - 2026-12-24 20:41 `CheckForPedsOnGroundToAttack` MAY BE SHARED (recipe H). Lines and calls that no run executes are accepted now if the helper runs through every file that calls it: the unoptimised code of all copies and callers is compared, and stands for them. The copies must first be brought back to one text, and the full replay is still needed.
@@ -107,6 +110,8 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 
 | Commit or range | What | Checked by | Result |
 |---|---|---|---|
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..2e53d7bf3ca1d7bb3f599be6a51127ad1cd8be45` | 128 commits | all 133 runs, merged with 239e99d02a | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..2e53d7bf3ca1d7bb3f599be6a51127ad1cd8be45` | 128 commits | all 133 runs, merged with master only | passed |
 | `adcdf70934fba9d87b45b5950f2ef192806e0c55..257f80fb6640fecef7c109dc3f264049893527f3` | 194 commits | all 78 runs, merged with the shared branch only; build | passed |
 | `c861c75446e7aedd0ad95a0dda5f4fb8f1ef803a` | split of PedAI.cpp | pure move | passed |
 | `644e8a3d68a7278bf44f979ec4ef73aa00b2629e` | split of Automobile.cpp | pure move | passed |

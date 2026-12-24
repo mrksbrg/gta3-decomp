@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 21:19 PASSED: campaign/lap1-07 at 239e99d02a and campaign/lap2-13 at 2e53d7bf3c, merged together with master 3c39672163, 133 of 133
 - 2026-12-24 21:07 `everyswitch.py` on campaign/lap1-07 merged with master 3c396721 (tree 1c9b60d4): 184 settings, 3489 compilations, nothing broken. By itself the branch has 6 settings that do not compile (Script, PedModelInfo, Renderer, ShadowsEntity, ProjectileAdd); master has the repairs, so there is nothing to do.
 - 2026-12-24 21:02 PASSED: campaign/lap1-07 at 239e99d02a245c0d6120649b4a04aad70b8e8ebd, merged with master 3c39672163e76173fe1caad9c44a78b0e9db6c04, 133 of 133, the merged src/ is tree 1c9b60d453e5c9c6727f2873ae52e32d19604535
 - 2026-12-24 20:41 CHECKS ARE FAST AGAIN, take the tools of campaign/win-01. Since 5c099ff5 each check read the table of the splits again for every one of 322 files, over a minute in all. It is read once per commit now, and files are read with one `git` process, not one each.
@@ -100,6 +101,7 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 
 | Commit or range | What | Checked by | Result |
 |---|---|---|---|
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..239e99d02a245c0d6120649b4a04aad70b8e8ebd` | 34 commits | all 133 runs, merged with 2e53d7bf3c | passed |
 | `adcdf70934fba9d87b45b5950f2ef192806e0c55..30a891bb03d0ab0499e46a595a45ae1a754490fb` | 115 commits | all 78 runs, merged with the shared branch only | passed |
 | `542a3705bce45c02a59e8a4ff4ca6fa3f0da77b4..50882a6ac05f58e0be48c8fd2110f8c932dc0d9e` | 164 commits | build and all 78 runs, merged with master at 542a3705 | passed |
 | `24b9ed7b7858ebdab005e60fc7c0ff187ee2d920` | refactor(Cam): split src/core/CamFree.cpp off | pure move | passed |
