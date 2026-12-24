@@ -248,6 +248,37 @@ AddHardcodedPoints(CCullZone *zone)
 		}
 }
 
+static void
+FindBoundPointsAtX(int x, bool &done)
+{
+	done = false;
+	int minA = 10000;
+	int minB = 10000;
+	int maxA = -10000;
+	int maxB = -10000;
+	for(int y = 0; y < ElementsY; y++)
+		for(int z = 0; z < ElementsZ; z++)
+			if(MEM(x, y, z) & FLAG_FREE){
+				if(y + z < minA){
+					minA = y + z;
+					SetTestPoint(NumTestPoints, x, y, z);
+				}
+				if(y + z > maxA){
+					maxA = y + z;
+					SetTestPoint(NumTestPoints+1, x, y, z);
+				}
+				if(y - z < minB){
+					minB = y - z;
+					SetTestPoint(NumTestPoints+2, x, y, z);
+				}
+				if(y - z > maxB){
+					maxB = y - z;
+					SetTestPoint(NumTestPoints+3, x, y, z);
+				}
+				done = true;
+			}
+}
+
 void
 CCullZone::FindTestPoints()
 {
@@ -319,32 +350,7 @@ CCullZone::FindTestPoints()
 	// increase x, bounds in y and z
 	x = 0;
 	do{
-		done = false;
-		int minA = 10000;
-		int minB = 10000;
-		int maxA = -10000;
-		int maxB = -10000;
-		for(y = 0; y < ElementsY; y++)
-			for(z = 0; z < ElementsZ; z++)
-				if(MEM(x, y, z) & FLAG_FREE){
-					if(y + z < minA){
-						minA = y + z;
-						SetTestPoint(NumTestPoints, x, y, z);
-					}
-					if(y + z > maxA){
-						maxA = y + z;
-						SetTestPoint(NumTestPoints+1, x, y, z);
-					}
-					if(y - z < minB){
-						minB = y - z;
-						SetTestPoint(NumTestPoints+2, x, y, z);
-					}
-					if(y - z > maxB){
-						maxB = y - z;
-						SetTestPoint(NumTestPoints+3, x, y, z);
-					}
-					done = true;
-				}
+		FindBoundPointsAtX(x, done);
 		x++;
 	}while(!done);
 	NumTestPoints += 4;
@@ -352,32 +358,7 @@ CCullZone::FindTestPoints()
 	// decrease x, bounds in y and z
 	x = ElementsX-1;
 	do{
-		done = false;
-		int minA = 10000;
-		int minB = 10000;
-		int maxA = -10000;
-		int maxB = -10000;
-		for(y = 0; y < ElementsY; y++)
-			for(z = 0; z < ElementsZ; z++)
-				if(MEM(x, y, z) & FLAG_FREE){
-					if(y + z < minA){
-						minA = y + z;
-						SetTestPoint(NumTestPoints, x, y, z);
-					}
-					if(y + z > maxA){
-						maxA = y + z;
-						SetTestPoint(NumTestPoints+1, x, y, z);
-					}
-					if(y - z < minB){
-						minB = y - z;
-						SetTestPoint(NumTestPoints+2, x, y, z);
-					}
-					if(y - z > maxB){
-						maxB = y - z;
-						SetTestPoint(NumTestPoints+3, x, y, z);
-					}
-					done = true;
-				}
+		FindBoundPointsAtX(x, done);
 		x--;
 	}while(!done);
 	NumTestPoints += 4;
