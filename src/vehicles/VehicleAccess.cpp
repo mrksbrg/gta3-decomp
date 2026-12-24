@@ -49,6 +49,14 @@ IsSeatOpen(CVehicle *vehicle, int seat, int32 doorFlag)
 	return !vehicle->pPassengers[seat] && !(vehicle->m_nGettingInFlags & doorFlag);
 }
 
+static void
+MovePassenger(CVehicle *vehicle, int fromSeat, int toSeat, uint32 door)
+{
+	vehicle->pPassengers[toSeat] = vehicle->pPassengers[fromSeat];
+	vehicle->pPassengers[fromSeat] = nil;
+	vehicle->pPassengers[toSeat]->m_vehDoor = door;
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
@@ -56,45 +64,33 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		return false;
 	if (CanLeaveLeftRear(this)) {
 		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
-			pPassengers[2] = pPassengers[1];
-			pPassengers[1] = nil;
-			pPassengers[2]->m_vehDoor = CAR_DOOR_RR;
+			MovePassenger(this, 1, 2, CAR_DOOR_RR);
 			return true;
 		}
 		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
-			pPassengers[0] = pPassengers[1];
-			pPassengers[1] = nil;
-			pPassengers[0]->m_vehDoor = CAR_DOOR_RF;
+			MovePassenger(this, 1, 0, CAR_DOOR_RF);
 			return true;
 		}
 		return false;
 	}
 	if (CanLeaveRightRear(this)) {
 		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
-			pPassengers[1] = pPassengers[2];
-			pPassengers[2] = nil;
-			pPassengers[1]->m_vehDoor = CAR_DOOR_LR;
+			MovePassenger(this, 2, 1, CAR_DOOR_LR);
 			return true;
 		}
 		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
-			pPassengers[0] = pPassengers[2];
-			pPassengers[2] = nil;
-			pPassengers[0]->m_vehDoor = CAR_DOOR_RF;
+			MovePassenger(this, 2, 0, CAR_DOOR_RF);
 			return true;
 		}
 		return false;
 	}
 	if (CanLeaveRightFront(this)) {
 		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
-			pPassengers[1] = pPassengers[0];
-			pPassengers[0] = nil;
-			pPassengers[1]->m_vehDoor = CAR_DOOR_LR;
+			MovePassenger(this, 0, 1, CAR_DOOR_LR);
 			return true;
 		}
 		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
-			pPassengers[2] = pPassengers[0];
-			pPassengers[0] = nil;
-			pPassengers[2]->m_vehDoor = CAR_DOOR_RR;
+			MovePassenger(this, 0, 2, CAR_DOOR_RR);
 			return true;
 		}
 		return false;
