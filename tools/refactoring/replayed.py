@@ -7,9 +7,10 @@ This is the evidence "replayed lines" (PLAYBOOK.md): where runs execute every li
 passing is enough, and the compiled code may differ. One line that no run executes, or of which
 that is not known, and the step needs identical code.
 
-Changed and removed lines are looked up in the coverage map. The map belongs to an older version
-(tested.SOURCE), so the lines are followed from there through every commit since, one by one. It
-knows nothing about added lines, those of new helper functions for example. For them it has to
+Changed and removed lines are looked up in the coverage map. The map belongs to an older version,
+so the lines are followed from there through every commit since, one by one. There are two maps:
+the newer one (NEWER, measured by replay_harness/measure.py) serves every version that contains its
+commit, the first one (tested.SOURCE) all others. A map knows nothing about added lines, those of new helper functions for example. For them it has to
 follow from the lines around them, run by run:
 
   - a statement that is the same as one of the function before the step, apart from the object it
@@ -62,6 +63,7 @@ import unset  # noqa: E402
 SWITCH = True
 EVIDENCE = "Evidence: replayed lines"  # in the commit message
 OFF = "\x01"
+NEWER = tuple(os.path.join(guard.REPO, "docs", "refactoring", "%s-newer.json.gz" % n) for n in ("covmap", "covregions"))
 FEW = 0.25  # of the planted faults noticed: such a function gets a closer look
 
 Line = collections.namedtuple("Line", "file line function runs why text")
@@ -73,6 +75,10 @@ NOTHING = Known(frozenset(), False)
 
 # ---------------------------------------------------------------------------
 # the statements of a function
+
+MACRO = re.compile(r"(?:INITSAVEBUF|VALIDATESAVEBUF\s*\([^()\n]*\))[ \t]*(?=\n)")
+LOCAL_TYPE = re.compile(r"(?:enum|struct)\b(?:\s*\w+)?(?:\s*\{[^(){}]*\}[^(){};]*|\s+\**\w+[^(){};]*);")
+
 
 class Unreadable(Exception):
     pass
@@ -109,6 +115,88 @@ class Node:
         yield self
         for p in self.parts:
             yield from p.walk()
+
+
+def branches(lines):
+    """[(line, first, last, text)] of each branch of the preprocessor in `lines`, counted from 0:
+    the line of its directive, the lines it holds, and its condition."""
+    out, open_ = [], []
+    for i, l in enumerate(lines):
+        m = re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)", l)
+        if not m:
+            continue
+        if not m.group(1).startswith("if"):
+            if not open_:
+                return []  # it starts before the function
+            at, text = open_.pop()
+            out.append((at, at + 1, i - 1, text))
+        if m.group(1) != "endif":
+            word = " ".join(re.sub(r"//.*|/\*.*?\*/", "", m.group(2)).split())
+            open_.append((i, "%s %s" % (m.group(1), word) if m.group(1).startswith("if") else "%s %s, after %s" % (m.group(1), word, text)))
+    return out if not open_ else []
+
+
+def used(rel, source, regions):
+    """{condition: does the measured build compile what it holds?} for a file; those that differ from
+    place to place are left out."""
+    rows, out = cppscan.blank(source).split("\n"), collections.defaultdict(set)
+    fs = {(f.name, f.start): f for f in splits.functions(source)}
+    for key, (code, off) in regions.items():
+        name = key.split("@")[0]
+        f = next((f for (n, s), f in fs.items() if n == name and s <= code[0][0] <= f.end), None)
+        if not f:
+            continue
+        for at, a, b, text in branches(rows[f.start - 1:f.end]):
+            if any(r[0] < f.start + at < r[2] for r in off):
+                continue  # within a branch that is switched off
+            held = [n for n in range(f.start + a, f.start + b + 1) if rows[n - 1].strip() and not rows[n - 1].strip().startswith("#")]
+            skipped = [any(r[0] <= n < r[2] or n == r[2] and r[3] > len(rows[n - 1].rstrip()) for r in off) for n in held]
+            if held:
+                out[text].add(True if not any(skipped) else False if all(skipped) else None)
+    return {t: next(iter(v)) for t, v in out.items() if len(v) == 1 and None not in v}
+
+
+@functools.lru_cache(None)
+def switches():
+    """({file: used()}, the same for all files together), from the newer map."""
+    commit, _, regions = newer()
+    each, both = {}, collections.defaultdict(set)
+    for rel, r in regions.items():
+        each[rel] = used(rel, show(commit, rel), r)
+        for t, v in each[rel].items():
+            both[t].add(v)
+    return each, {t: next(iter(v)) for t, v in both.items() if len(v) == 1}
+
+
+def compiled_text(text, rel):
+    """A function's text without the preprocessor's branches of which it is known whether this build
+    compiles them: the directives go, and what they switch off."""
+    if not re.search(r"(?m)^[ \t]*#", text):
+        return text
+    each, both = switches()
+    here, lines = {**both, **each.get(rel, {})}, text.split("\n")
+    code = cppscan.blank(text).split("\n")
+    groups, open_ = [], []
+    for i, l in enumerate(code):  # each #if with its #elif, #else and #endif
+        m = re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b", l)
+        if m and m.group(1).startswith("if"):
+            open_.append([i])
+        elif m and open_:
+            open_[-1].append(i)
+            if m.group(1) == "endif":
+                groups.append(open_.pop())
+    known = {at: (a, b, here.get(t)) for at, a, b, t in branches(code)}
+    for g in groups:
+        parts = [known.get(at, (0, 0, None)) for at in g[:-1]]
+        parts = [(a, b, on if any(l.strip() for l in code[a:b + 1]) else bool(on)) for a, b, on in parts]
+        if not any(on for _, _, on in parts) and any(on is None for _, _, on in parts):
+            continue
+        for at in g:
+            lines[at] = ""
+        for a, b, on in parts:
+            if not on:  # also where another branch of the same #if is known to be compiled
+                lines[a:b + 1] = [""] * (b + 1 - a)
+    return "\n".join(lines)
 
 
 class Parser:
@@ -215,6 +303,14 @@ class Parser:
                 raise Unreadable("a label")
             self.i = m.end()
             return Node("label", self.line(at), self.line(self.i - 1), (), w)
+        m = MACRO.match(self.t, self.i)
+        if m:  # a whole statement without a semicolon
+            self.i = m.end()
+            return Node("off", self.line(at), self.line(self.i - 1))
+        m = LOCAL_TYPE.match(self.t, self.i)
+        if m:  # a type without functions, or a variable of one
+            self.i = m.end()
+            return Node("simple", self.line(at), self.line(self.i - 1), (), self.t[at:self.i])
         if w in ("else", "try", "catch", "struct", "class", "union", "enum"):
             raise Unreadable(w)
         depth = 0
@@ -564,7 +660,7 @@ def carry(rel, before, after, state):
                 kept.update(b[j:j + n])
             known.update(match(theirs, here, state))
         try:
-            trees[g.name] = Parser(seen[id(g)].text, g.start).body()
+            trees[g.name] = Parser(compiled_text(seen[id(g)].text, rel), g.start).body()
         except (Unreadable, ValueError, StopIteration, IndexError) as e:
             problems[g.name] = "its statements cannot be read (%s)" % e
     heads = {}
@@ -636,13 +732,33 @@ def coverage():
     return covmap.load()["files"], reach.load()
 
 
-def measured(rel):
-    """The state of a file at tested.SOURCE, as the runs recorded it."""
-    source = show(tested.SOURCE, rel)
+@functools.lru_cache(None)
+def newer():
+    """(commit, files, regions) of the newer map; the commit is "" if there is none."""
+    import gzip
+    import json
+    if not all(map(os.path.exists, NEWER)):
+        return "", {}, {}
+    cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
+    if cov["commit"] != regions["commit"]:
+        raise SystemExit("%s and %s belong to different commits" % NEWER)
+    return cov["commit"], cov["files"], regions["files"]
+
+
+@functools.lru_cache(None)
+def start_of(tip):
+    """The measured version that the lines of `tip` are followed from."""
+    commit = newer()[0]
+    return commit if commit and guard.git("merge-base", "--is-ancestor", commit, tip) is not None else tested.SOURCE
+
+
+def measured(rel, start):
+    """The state of a file at the version `start`, as the runs recorded it."""
+    source = show(start, rel)
     rows = source.split("\n")
     for f in splits.functions(source):
         rows[f.start - 1:f.end] = [""] * (f.end - f.start + 1)
-    cov, regions = coverage()
+    cov, regions = coverage() if start == tested.SOURCE else newer()[1:]
     here = {n: n for n in range(1, len(rows) + 1)}
     found = reach.look(rel, source, "\n".join(rows), source, cov.get(rel, {}), regions.get(rel, {}), here)
     return {l.line: Known(frozenset(l.runs), l.why != "not in this build", l.every) for l in found}
@@ -656,16 +772,16 @@ def history(rel, start, tip):
 @functools.lru_cache(None)
 def state(rel, tip):
     """{line of `rel` at `tip`: Known}."""
-    row = splits.load(tip).get(rel)
-    if row and not show(tested.SOURCE, rel):
-        commits = history(rel, tested.SOURCE, tip)
+    row, start = splits.load(tip).get(rel), start_of(tip)
+    if row and not show(start, rel):
+        commits = history(rel, start, tip)
         if not commits:
             raise splits.Unmatched("%s has no commit" % rel)
         before, text = show(row["before"], row["original"]), show(commits[0], rel)
         now, _ = carry(rel, before, text, state(row["original"], row["before"]))
         commits = commits[1:]
     else:
-        text, now, commits = show(tested.SOURCE, rel), measured(rel), history(rel, tested.SOURCE, tip)
+        text, now, commits = show(start, rel), measured(rel, start), history(rel, start, tip)
     for c in commits:
         after = show(c, rel)
         if after != text:
@@ -674,6 +790,10 @@ def state(rel, tip):
     if text != show(tip, rel):
         now, _ = carry(rel, text, show(tip, rel), now)
     return now
+
+
+def directives(text):
+    return collections.Counter(" ".join(l.split()) for l in cppscan.blank(text).split("\n") if l.lstrip().startswith("#"))
 
 
 def outside(before, after):
@@ -799,6 +919,9 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         odd = outside(before, after)
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
+        more = directives(after) - directives(before)
+        if more:
+            problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
         now = state(f, base)
         here = []
         for n, x, text in reach.changed_in_functions(before, after):
@@ -811,6 +934,8 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         if fine and len(fine) == len(here) + len(added):
             problems.append("%s: nothing changed that a run can execute, so it needs identical code" % f)
         if all(l.runs for l in gone + new):  # it takes a few seconds to compile
+            if unset.has_rule(tip) and roots():
+                problems += unset.handed_over(*(roots() + (f,)))
             problems += reads_unset(f, before, after, roots, every_unset)
     for l in gone + new:
         if not l.runs:

@@ -8,6 +8,11 @@ compiled code around it, so runs that all pass prove little. In such a function 
 step needs identical code. The compiler's warnings C4700, C4701 and C4703 find them, but not
 where the variable is passed on by reference first: those that are known are in KNOWN.
 
+Handing such a variable to a function, or returning it, is a fault of its own, even if the function
+does not look at it: another compiler may take it that this never happens and drop the code for that
+case. `handed_over` finds where a step begins to do so. The compiled code of the Windows build does
+not show it: SetEnterCar was identical there, and crashed at every boat when built with clang.
+
 `idle` finds declarations without a value (`float x;`, `CVector pos;`) for which the compiler
 makes no code: not even a constructor that does anything. They cannot be executed, so the check
 for replayed lines (replayed.py) has nothing to ask of them. This is read from an unoptimised
@@ -85,6 +90,85 @@ def functions(cc, root, rel):
         if f.name in KNOWN:
             out[f.name] = "it is known to read a variable that is not always set"
     return out
+
+
+def by_value(text, name, takers):
+    """How often each function gets the variable by value in this function, "return" included.
+    `takers`: {short name: function} of those whose parameters are known."""
+    import reach
+    text, out = cppscan.blank(text), collections.Counter()
+    for m in re.finditer(r"\b(\w+)\s*\(", text[text.find("{"):]):
+        if m.group(1) in ("if", "for", "while", "switch", "return", "sizeof", "assert"):
+            continue
+        for i, piece in enumerate(reach.pieces(text, text.find("{") + m.end())):
+            if re.match(r"\s*(\([\w\s:*]+\)\s*)?%s\s*$" % re.escape(name), piece):
+                f = takers.get(m.group(1))
+                try:
+                    if f and "&" in reach.parameters(f)[i]:
+                        continue
+                except (ValueError, IndexError):
+                    pass
+                out[m.group(1)] += 1
+    out["return"] = len(re.findall(r"\breturn\s*\(?\s*%s\s*\)?\s*;" % re.escape(name), text))
+    return out
+
+
+def always_read(text, name):
+    """Does every run that comes to the variable's declaration also read it later in this function?
+    Then a run that did not set it was at fault before."""
+    import replayed
+    try:
+        tree = replayed.Parser(text, 1).body()
+    except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+        return False
+    word = r"(?<![\w.>])%s\b(?!\s*(=(?!=)|\[|\())" % re.escape(name)
+    for block in tree.walk():
+        if block.kind != "block":
+            continue
+        declared = False
+        for n in block.parts:
+            if not declared:
+                declared = n.kind == "simple" and name in variables(" ".join(n.text.split()))
+                continue
+            if n.kind == "label":
+                break
+            first = re.split(r"&&|\|\||\?", n.text)[0] if n.kind in ("simple", "if", "switch") else ""
+            if re.search(word, re.sub(r"&\s*%s\b" % re.escape(name), "", first)):
+                return True
+            if n.leaves():
+                break
+    return False
+
+
+def handed_over(cc, old, new, rel):
+    """[why] for the variables that may be unset where a step begins to hand them to a function by
+    value, or to return them, and which the function before did not read in every case."""
+    a, b = (identical.read(root, rel) for root in (old, new))
+    if a is None or b is None or not cc.compiles(rel):
+        return []
+    fs, gs = cppscan.functions(a), cppscan.functions(b)
+    same = {(f.name, f.text) for f in fs}
+    changed = [g for g in gs if (g.name, g.text) not in same]
+    if not any(NO_VALUE.match(l.strip()) for g in changed for l in cppscan.blank(g.text).split("\n")):
+        return []
+    unsure, takers = warned(cc, new, rel), {g.name.split("::")[-1]: g for g in gs}
+    before, out = {f.name: f for f in fs}, []
+    gone = [f for f in fs if (f.name, f.text) not in {(g.name, g.text) for g in gs}]
+    for g in changed:
+        for v in unsure.get(g.name, ()):
+            origins = [before[g.name]] if g.name in before else [f for f in gone if re.search(r"\b%s\b" % re.escape(v), f.text)]
+            was = sum((by_value(f.text, v, {}) for f in origins), collections.Counter())
+            more = by_value(g.text, v, takers) - was
+            if more and not (origins and all(always_read(f.text, v) for f in origins)):
+                out.append("%s %s: `%s` may be unset where %s, and the code before did not read it in every case. "
+                           "Set it first, hand it over by reference, or leave the condition that reads it where it was"
+                           % (rel, g.name, v, "it is returned" if set(more) == {"return"} else "%s() gets it" % sorted(set(more) - {"return"})[0]))
+    return out
+
+
+def has_rule(commit):
+    """Was this rule there when the commit was made? None means the working tree."""
+    return commit is None or "def handed_over" in (guard.git("show", commit + ":tools/refactoring/unset.py") or "")
 
 
 @functools.lru_cache(None)

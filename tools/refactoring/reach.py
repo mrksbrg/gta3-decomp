@@ -70,12 +70,38 @@ def runs_at(entry, regions, line, col):
     return {run for run, mask in entry["runs"].items() if int(mask, 16) >> i & 1}
 
 
+def changed_lines(before, after):
+    """Lines of `before` within functions that are gone, changed or moved elsewhere. A function is
+    compared with the one of its name, so that a long block that moves out of it cannot make the
+    lines around it look changed. Only functions without such a partner are compared as one text.
+    Every line that stays has a line of its own afterwards."""
+    a, b = [t.replace("\r\n", "\n") for t in (before, after)]
+    fs, gs = splits.functions(a), splits.functions(b)
+    count = collections.Counter(f.name for f in fs) | collections.Counter(g.name for g in gs)
+    partner, out = {g.name: g for g in gs if count[g.name] == 1}, set()
+    rest = [[], []]
+    for f in fs:
+        g = partner.get(f.name) if count[f.name] == 1 else None
+        if g is None:
+            rest[0] += range(f.start, f.end + 1)
+        elif f.text != g.text:
+            out |= {f.start - 1 + n for n in tested.changed_lines(f.text, g.text)}
+    names = {f.name for f in fs if count[f.name] == 1}
+    for g in gs:
+        if g.name not in names:
+            rest[1] += range(g.start, g.end + 1)
+    if rest[0]:
+        x, y = a.split("\n"), b.split("\n")
+        out |= {rest[0][n - 1] for n in tested.changed_lines("\n".join(x[n - 1] for n in rest[0]), "\n".join(y[n - 1] for n in rest[1]))}
+    return out
+
+
 def changed_in_functions(before, after):
     """[(line, function, code)] of `before`: changed lines within functions that hold code."""
     code = cppscan.blank(before.replace("\r\n", "\n"), True).split("\n")
     fs = splits.functions(before)
     out = []
-    for n in sorted(tested.changed_lines(before, after)):
+    for n in sorted(changed_lines(before, after)):
         text = code[n - 1].strip()
         f = next((f for f in fs if f.start <= n <= f.end), None)
         if f and re.search(r"\w", text) and text != "else":
@@ -108,7 +134,7 @@ def look(rel, before, after, source, entries, regions, mapped=None):
             continue
         row = cppscan.blank(rows[at - 1], True)
         first = re.match(r"[\s}]*(else\b\s*)?", row).end() + 1  # "} else if(b)": b's region, not the end of the one before
-        last = max(first, len(row.rstrip().rstrip("{").rstrip()))
+        last = max(first, len(row.rstrip().rstrip("{;").rstrip()))  # the region of a case ends before the semicolon of its `break;`
         for k, e in entries.items():
             if k not in regions:
                 continue

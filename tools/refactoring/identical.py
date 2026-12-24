@@ -714,6 +714,11 @@ def check(cc, files, base="HEAD", tip=None, skip=()):
         odd = first_change(outside(a), outside(b))
         if odd:
             raise Refused("%s:%d is outside functions and no plain declaration: %s" % ((f,) + odd))
+    import unset
+    if unset.has_rule(tip):
+        for f in files:
+            for why in unset.handed_over(cc, old, new, f):
+                raise Refused(why)
     headers = [f for f in files if f.endswith(".h")]
     units = [f for f in files if cc.compiles(f)]
     idle = [f for f in files if f not in units and f not in headers]
