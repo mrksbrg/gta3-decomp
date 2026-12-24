@@ -192,4 +192,4 @@ lap2-190,src/peds/PedCollide.cpp,smell conditions when two peds meet have no nam
 lap2-191,src/peds/PedDamage.cpp,smell conditions about who did the damage have no names,2026-12-24 16:11,47304ed936,5.29,2,2026-12-24 16:12,3175b3cd52,5.47,kept
 lap2-192,src/peds/PedCollide.cpp,smell the same choices stand in several places,2026-12-24 16:17,2f12f2146e,5.34,3,2026-12-24 16:19,c42258c2b4,6.01,kept
 lap2-193,src/peds/PedObjective.cpp,smell helpers with nested blocks,2026-12-24 16:28,261e062c85,3.43,0,2026-12-24 16:28,29382b9d42,3.43,undone
-lap2-194,src/entities/PhysicalShift.cpp,smell nested blocks of a shift,2026-12-24 16:28,4c13721bca,7.53,,,,,open
+lap2-194,src/entities/PhysicalShift.cpp,smell nested blocks of a shift,2026-12-24 16:28,4c13721bca,7.53,0,2026-12-24 16:29,c1fbaeb60d,7.53,undone
