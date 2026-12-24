@@ -235,10 +235,16 @@ RequestOrRemoveModel(CTrain *train)
 	}
 }
 
+static bool
+IsUpdatedLater(CTrain *train)
+{
+	return gbModelViewer || train->m_isFarAway && (CTimer::GetFrameCounter() + train->m_nWagonId) & 0xF;
+}
+
 void
 CTrain::ProcessControl(void)
 {
-	if(gbModelViewer || m_isFarAway && (CTimer::GetFrameCounter() + m_nWagonId) & 0xF)
+	if(IsUpdatedLater(this))
 		return;
 
 	CTrainNode *trackNodes;
