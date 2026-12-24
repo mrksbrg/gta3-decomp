@@ -174,15 +174,21 @@ bool CGarage::IsEntityTouching3D(CEntity * pEntity)
 	return false;
 }
 
+static bool
+IsSphereWayOutside(CGarage *pGarage, CVector pos, float radius, float fMargin)
+{
+	return pos.x + radius + fMargin < pGarage->m_fX1 || pos.x - radius - fMargin > pGarage->m_fX2 ||
+		pos.y + radius + fMargin < pGarage->m_fY1 || pos.y - radius - fMargin > pGarage->m_fY2 ||
+		pos.z + radius + fMargin < pGarage->m_fZ1 || pos.z - radius - fMargin > pGarage->m_fZ2;
+}
+
 bool CGarage::EntityHasASphereWayOutsideGarage(CEntity * pEntity, float fMargin)
 {
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
 		float radius = pColModel->spheres[i].radius;
-		if (pos.x + radius + fMargin < m_fX1 || pos.x - radius - fMargin > m_fX2 ||
-			pos.y + radius + fMargin < m_fY1 || pos.y - radius - fMargin > m_fY2 ||
-			pos.z + radius + fMargin < m_fZ1 || pos.z - radius - fMargin > m_fZ2)
+		if (IsSphereWayOutside(this, pos, radius, fMargin))
 			return true;
 	}
 	return false;
