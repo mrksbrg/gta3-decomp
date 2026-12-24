@@ -239,6 +239,21 @@ CanAttackStandingPed(CPed *ped, CWeaponInfo *ourWeapon)
 	return !CGame::nastyGame || ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(ped, nil) < PED_ON_THE_FLOOR;
 }
 
+static void
+StartAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
+{
+	weaponAnimAssoc->SetFinishCallback(CPed::FinishedAttackCB, ped);
+	weaponAnimAssoc->SetRun();
+
+	if (weaponAnimAssoc->currentTime == weaponAnimAssoc->hierarchy->totalLength)
+		weaponAnimAssoc->SetCurrentTime(0.0f);
+
+	if (ped->IsPlayer()) {
+		((CPlayerPed*)ped)->m_fAttackButtonCounter = 0.0f;
+		((CPlayerPed*)ped)->m_bHaveTargetSelected = false;
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -300,16 +315,7 @@ CPed::Attack(void)
 						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
 					}
 
-					weaponAnimAssoc->SetFinishCallback(FinishedAttackCB, this);
-					weaponAnimAssoc->SetRun();
-
-					if (weaponAnimAssoc->currentTime == weaponAnimAssoc->hierarchy->totalLength)
-						weaponAnimAssoc->SetCurrentTime(0.0f);
-
-					if (IsPlayer()) {
-						((CPlayerPed*)this)->m_fAttackButtonCounter = 0.0f;
-						((CPlayerPed*)this)->m_bHaveTargetSelected = false;
-					}
+					StartAttackAnim(this, weaponAnimAssoc);
 				}
 			} else
 				FinishedAttackCB(nil, this);
