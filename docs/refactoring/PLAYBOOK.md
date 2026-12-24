@@ -72,7 +72,8 @@ Each bump is a missing function.
    header next to the function it came from, private where the class has private functions. No function
    of that name may exist in the class, its base classes or the classes derived from it. The header
    changes by that one declaration only, so size and layout of the class stay, and every file
-   that includes it has the same preprocessed text apart from that line. It counts as a new helper in every check.
+   that includes it has the same preprocessed text apart from that line. Take a name that occurs nowhere else under
+   `src/` or `vendor/`. It counts as a new helper in every check (`members.py`).
 3. Pass every variable it reads as a parameter. Return the single value it produces.
 4. A block may write at most **two** outer variables that the function uses afterwards: both
    passed by reference, or one returned and one by reference. A buffer that the caller hands over
@@ -261,8 +262,7 @@ A `static` function that is not `inline` is copied, as in point 4, not moved to 
 
 Do not split if a `static` function would have to lose its `static`.
 
-**A `static` variable that both files need** (approved 2026-12-24, checked by `step.py` only from the next
-version of the tools on; until then it is refused). It may lose its `static` and be declared `extern` in the
+**A `static` variable that both files need** (approved 2026-12-24, checked by `step.py`). It may lose its `static` and be declared `extern` in the
 split's one new header. All of this has to hold:
 
 - The definition stays in the original file, at its place, with the same type and initial value.
@@ -696,3 +696,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 22:14 | win | `logic.py` follows calls and returns of a helper back to the lines they came from, knows the name of an array as an address, and tells `*x = 1` from `x = 1`. Recipe S: the same `#define`, `#include`, `#undef` and `#pragma` lines may stand before the `#if` that encloses the whole file. | Asked by the lanes: `WorldLineOfSightClear.cpp`, `TempColModels.cpp`, `WorldFind.cpp`, `sampman_miles.cpp`. The claims about executed lines were compared with a later measurement: 69,366 more claims, no new wrong one. |
 | 2026-12-24 22:45 | win | Replayed lines cover several random-number calls in one expression, if the compiled code shows the same order (`drawn.py`). `step.py` counts what a new helper gives back (at most two) and in how many values the calls of a Recipe D helper differ (at most one, else Recipe M), for new steps only (`outputs.py`). | Asked by the lanes. The two known faults of this kind, dac5aef8 and 9dd344b4, are both found. In a trial, moving the rain splash of `CarPreRender.cpp` into a helper changed the order: refused. |
 | 2026-12-24 22:45 | win | Recipe S: up to ten `static` variables may become `extern` in the split's header. Recipe E, point 2: when a helper may be a member function, and what has to stay the same then. The checks follow. | Asked by the lanes: `win.cpp`, whose seven shared variables keep it in one file, and the menu, whose macros call members. |
+| 2026-12-24 23:12 | win | `step.py` and `gate.py` now check the `static` variables that a split shares, and member functions as helpers (`members.py`). The name of such a helper, or of such a variable, may not be used elsewhere. The first coverage map is new, measured in one go; five runs instead of 14 are left out of it. A file that was split, put back and split again keeps its known runs. `logic.py`: `x[i] = 1` sets no pointer `x`. | The old map was put together from pieces, some measured before the harness gave new objects cleared memory: 412 of its claims about executed lines did not agree with the later map. With the new one 213 remain, all explained: code that changed in between, the real clock, and messages to the window. |

@@ -29,6 +29,7 @@ REL = "docs/refactoring/splits.csv"
 FOLDER = "docs/refactoring/splits"  # since 2026-12-23 one file per lane: two lanes never add to the same one
 HEAD = ["new_file", "original", "before"]
 PENDING = {}  # the split step.py is checking, before its commit
+SHARED = []  # the variables that lose `static` in the split that split_problem() saw last
 
 
 class Unmatched(RuntimeError):
@@ -506,16 +507,17 @@ def used_names(text):
     return set(IDENTIFIER.findall(re.sub(r"(?m)^[ \t]*#[ \t]*include\b.*$", "", code)))
 
 
-def shared_header(path, text, old, parts):
+def shared_header(path, text, old, parts, variables=()):
     """What is wrong with the new header `path`, judged by the texts of the split alone, or None.
-    `old`: the original before; `parts`: {file: text} of the .cpp files after."""
+    `old`: the original before; `parts`: {file: text} of the .cpp files after; `variables`: those that
+    shared_variables() has found in it, and taken out of these texts."""
     name = os.path.basename(path)
     inner, macro = without_guard(text)
     if inner is None:
         return "%s needs #pragma once, or an include guard around all of it" % name
     before, mine = items(old), [i for i in items(inner) if i.kind not in ("include",) + IFS]
     first = lambda i: squeeze(i.text)[:70]  # noqa: E731
-    if not mine:
+    if not mine and not variables:
         return "%s declares nothing" % name
     last, taken = -1, set()
     for i in mine:
@@ -635,8 +637,185 @@ def same_function(item, name, text):
     return any(o.kind == "function" and name in o.names and (not item.text.startswith("static") or re.match(INLINE, o.text)) for o in items(text))
 
 
+# ---------------------------------------------------------------------------
+# static variables that both files need: they lose `static`, and the header declares them
+
+MOST_VARIABLES = 10
+VALUE = re.compile(r"(?:%s|L?\"(?:[^\"\\]|\\.)*\"|L?'(?:[^'\\]|\\.)+'|true|false|nil|[A-Z][A-Z0-9_]*|\b(?:RWSTRING|_T|TEXT)\s*(?=\(\s*\")|[-+|~{},()\s])*$" % NUMBER)
+
+
+def variables(text):
+    """[(name, how it is declared but for its value, its value or None)] of a declaration such as
+    `static int a = 1, *b, c[3] = { 0 };`, without `static` and `extern`, or None if it is not understood."""
+    text = squeeze(re.sub(r"^\s*(static|extern)\b", "", squeeze(text)))
+    if not text.endswith(";") or re.match(r'"|(const|class|typedef|using|template|volatile|thread_local)\b', text):
+        return None
+    parts, depth, at = [], 0, 0
+    code = cppscan.blank(text)  # the same length, without what is in strings
+    if len(code) != len(text):
+        return None
+    for k, c in enumerate(code):
+        depth += (c in "([{") - (c in ")]}")
+        if c in ",;" and not depth:
+            parts.append(text[at:k])
+            at = k + 1
+    m = re.match(r"\s*((?:(?:struct|enum|union|unsigned|signed|long|short)\s+)*[A-Za-z_]\w*)(?=[\s*])(.*)$", parts[0])
+    if depth or at != len(text) or not m:
+        return None
+    kind, out = m.group(1), []
+    for p in [m.group(2)] + parts[1:]:
+        v = re.match(r"\s*(\**)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]*\]\s*)*)(?:=(?!=)\s*(.*))?$", p)
+        if not v:
+            return None
+        out.append((v.group(2), "%s %s@%s" % (kind, v.group(1), re.sub(r"\s", "", v.group(3))), v.group(4)))
+    return out
+
+
+def both_branches(its, names):
+    """{name: the #if conditions around it} of those that the original defines twice, in the two branches of one
+    #if ... #else: one of the two is always there."""
+    found = collections.defaultdict(list)
+    for i in its:
+        for n in i.names & names if i.kind == "other" else ():
+            found[n].append(i.cond)
+    out = {}
+    for n, conds in found.items():
+        if len(conds) == 2 and conds[0] and conds[0][:-1] == conds[1][:-1] and conds[1][-1:] == (conds[0][-1] + " / else ",):
+            out[n] = conds[0][:-1]
+    return out
+
+
+def shared_variables(path, text, old, after, parts):
+    """(the header without its `extern` lines, the original after the split with `static` back in its place, names,
+    problem or None). The rest of the checks then sees a split in which nothing has lost its `static`."""
+    name, inner = os.path.basename(path), without_guard(text)[0]
+    its = [i for i in items(inner or "") if i.kind == "other" and re.match(r"extern\b", i.text)]
+    if not its:
+        return text, after, [], None
+    declared, back = {}, []
+    stop = lambda why: (text, after, sorted(declared), "%s: %s" % (name, why))  # noqa: E731
+    for i in its:
+        for v in variables(i.text) or [None]:
+            if v is None or v[2] is not None:
+                return stop("only plain variables without a value may be extern in it, not this: %s" % squeeze(i.text)[:70])
+            if v[0] in declared:
+                return stop("%s is there twice" % v[0])
+            declared[v[0]] = v[1], i.cond
+    if len(declared) > MOST_VARIABLES:
+        return stop("%d variables would lose `static`, at most %d may" % (len(declared), MOST_VARIABLES))
+    before, now = items(old), items(after)
+    left, last, done = dict(declared), -1, set()
+    twice = both_branches(before, set(declared))
+    for k, o in enumerate(before):
+        if o.kind != "other" or not o.names & set(declared):
+            continue
+        its = variables(o.text) if re.match(r"static\b", o.text) else None
+        if its is None:
+            return stop("%s is no plain static variable of the original: %s" % (sorted(o.names & set(declared))[0], squeeze(o.text)[:70]))
+        for n, how, value in its:
+            if n in done and n not in twice:
+                return stop("%s is declared several times in the original" % n)
+            done.add(n)
+            if n in twice:
+                left.pop(n, None)
+                if declared[n] != (how, twice[n]):
+                    return stop("%s has another type or #if than in the original" % n)
+            elif n not in left:
+                return stop("%s stands in one declaration with a variable that loses `static`, so the header has to declare it, too" % n)
+            elif left.pop(n) != (how, o.cond):
+                return stop("%s has another type or #if than in the original" % n)
+            if value is not None and not VALUE.match(value):
+                return stop("the value of %s is no constant: %s" % (n, value[:60]))
+        bare = squeeze(re.sub(r"^static\b", "", o.text))
+        there = [j for j, x in enumerate(now) if x.kind == "other" and x.cond == o.cond and squeeze(x.text) == bare]
+        if len(there) != 1:
+            return stop("the original has to keep the definition as it was, but for `static`: %s" % o.text[:70])
+        # its place: the same declarations stand before it, but for what has moved
+        above = lambda some, n: [x.text for x in some[:n] if x.kind == "other"]  # noqa: E731
+        kept = {squeeze(x.text) for x in now}
+        want = [squeeze(re.sub(r"^static\b", "", t)) for t in above(before, k)]
+        have = [squeeze(re.sub(r"^static\b", "", t)) for t in above(now, there[0])]
+        if there[0] < last or [t for t in have if t in want] != [t for t in want if t in have] or \
+                [t for t in want if (t in kept or "static " + t in kept) and t not in have]:
+            return stop("%s does not stand at its place in the original" % its[0][0])
+        last = there[0]
+        back.append(now[there[0]])
+    if left:
+        return stop("%s is no static variable of the original" % sorted(left)[0])
+    for f, t in parts.items():
+        if not re.search(r'(?m)^[ \t]*#[ \t]*include\s*"%s"' % re.escape(name), t):
+            continue
+        for g in functions(t):
+            code = re.sub(r"(?m)^[ \t]*#.*$", ";", cppscan.blank(g.text))  # `#ifdef X` is no type
+            for n in sorted(declared):
+                if re.search(DECLARES % n, code):
+                    return stop("%s is also declared in %s, %s" % (n, g.name, os.path.basename(f)))
+    for i in items(inner):
+        if i.kind != "other" and i.names & set(declared):
+            return stop("%s has two meanings in it" % sorted(i.names & set(declared))[0])
+    for n in sorted(declared):  # and the new files have no other declaration of it
+        for f, t in parts.items():
+            if any(n in o.names and (o.kind == "define" or squeeze(re.sub(r"^static\b", "", o.text)) not in {squeeze(b.text) for b in back}) for o in items(t)):
+                return stop("%s is declared in another way in %s, too" % (n, os.path.basename(f)))
+    lines = after.replace("\r\n", "\n").split("\n")
+    for i in back:
+        lines[i.start - 1] = re.sub(r"^(\s*)", r"\1static ", lines[i.start - 1], 1)
+    head = text.replace("\r\n", "\n").split("\n")
+    for i in items(inner):
+        if i.kind == "other" and re.match(r"extern\b", i.text):
+            head[i.start - 1:i.end] = [""] * (i.end - i.start + 1)
+    return "\n".join(head), "\n".join(lines), sorted(declared), None
+
+
+# a type, then the name: `int n;`, `CPed *n = p`, `(float a, int n)`, `int k, n;`
+DECLARES = r"(?<![\w.>])(?!(?:return|else|delete|new|goto|case|throw)\b)[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:\w+\s*(?:\[[^\]]*\]\s*|=[^;(){}]*)*,\s*[*&]*\s*)*%s\s*(?=[=;,()\[])"
+
+
+@functools.lru_cache(maxsize=None)
+def vendor_files():
+    """[(path, its bytes)] of the C and C++ files of vendor/"""
+    out = []
+    for folder, dirs, files in os.walk(os.path.join(machine.REPO, "vendor")):
+        dirs[:] = sorted(d for d in dirs if d not in (".git", "build", "bin", "lib"))
+        for f in sorted(files):
+            if f.lower().endswith((".h", ".hpp", ".c", ".cpp", ".inl")):
+                with open(os.path.join(folder, f), "rb") as fh:
+                    out.append((os.path.relpath(os.path.join(folder, f), machine.REPO).replace("\\", "/"), fh.read()))
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def vendor_words(names):
+    """{name: a file of vendor/ that uses it as an identifier} of these names"""
+    out = {}
+    for path, data in vendor_files():
+        for n in names:
+            if n not in out and n.encode() in data and n in used_names(data.decode("latin-1")):
+                out[n] = path
+    return out
+
+
+def name_is_taken(names, family, tip=None, find=grep, vendor=vendor_words):
+    """What else in the program has one of the names, which are visible everywhere now, or None. `family`: the files
+    of the split. A static variable, or a local one, in a file that does not include the header is its own business."""
+    there = vendor(tuple(names))
+    for n in names:
+        if n in there:
+            return "%s is a name in %s, too" % (n, there[n])
+        for f, t in sorted(find(n, tip).items()):
+            if f in family:
+                continue
+            for o in items(t):
+                if n in o.names and not (o.kind in ("other", "function") and re.match(r"static\b", o.text) and f.endswith((".cpp", ".c"))):
+                    return "%s is declared in %s, too" % (n, f)
+            if re.search(r"\bextern\b[^;{}]*\b%s\b" % n, cppscan.blank(t)) or re.search(r"(?m)^[ \t]*#[ \t]*define[ \t]+%s\b" % n, cppscan.blank(t)):
+                return "%s is declared in %s, too" % (n, f)
+    return None
+
+
 def split_problem(original, before, after, new, tip=None):
     """The whole check of one split. `new`: {new file: text}, at most one header among them."""
+    SHARED[:] = []
     headers = [f for f in new if f.endswith(".h")]
     parts = {original: after}
     parts.update((f, t) for f, t in new.items() if f not in headers)
@@ -646,10 +825,14 @@ def split_problem(original, before, after, new, tip=None):
     for h in headers:
         if os.path.dirname(h) != os.path.dirname(original) or any(os.path.dirname(f) != os.path.dirname(h) for f in parts):
             return "%s and the files of the split have to be in one folder" % h
-        problem = shared_header(h, new[h], before, parts) or elsewhere(h, new[h], set(parts), tip)
+        text, parts[original], found, problem = shared_variables(h, new[h], before, after, parts)
+        if found and not problem:
+            problem = name_is_taken(found, set(parts) | {h}, tip)
+        problem = problem or shared_header(h, text, before, parts, found) or elsewhere(h, text, set(parts), tip)
         if problem:
             return problem
-        inner.append(without_guard(new[h])[0])
+        SHARED[:] = found
+        inner.append(without_guard(text)[0])
     return pure_move(before, list(parts.values()) + inner)
 
 
@@ -674,6 +857,8 @@ def check_split(files):
     for f, t in zip(new, parts):
         if f.endswith(".h"):
             text.append("%d shared declarations moved to %s" % (sum(i.kind in ("type", "define", "function") for i in items(without_guard(t)[0])), f))
+            if SHARED:
+                text[-1] += ", which declares %d variables that were static: %s" % (len(SHARED), ", ".join(SHARED))
             continue
         both = sorted(names(t) & kept)
         text.append("%d functions moved to %s%s" % (len(functions(t)) - len(both), f,
