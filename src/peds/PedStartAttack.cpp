@@ -23,12 +23,12 @@
 #include "World.h"
 
 static bool
-IsInReachOfKick(float angleDiff, float distance)
+IsInFront(float distance, float angleDiff)
 {
 	return (distance < 0.8f && angleDiff < DEGTORAD(75.0f))
-		|| (distance < 1.3f && angleDiff < DEGTORAD(55.0f))
-		|| (distance < 1.7f && angleDiff < DEGTORAD(35.0f))
-		|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
+			|| (distance < 1.3f && angleDiff < DEGTORAD(55.0f))
+			|| (distance < 1.7f && angleDiff < DEGTORAD(35.0f))
+			|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
 }
 
 static void
@@ -103,7 +103,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 					RememberFirst(foundOnTheFloor, pedOnTheFloor, currentPed);
 				}
 			}
-		} else if (IsInReachOfKick(angleDiff, distance)) {
+		} else if (IsInFront(distance, angleDiff)) {
 
 			// Either this condition or below one was probably returning 4 early in development. See Fight().
 			foundBelow = 1;
