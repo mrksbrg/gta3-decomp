@@ -791,3 +791,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CPad::UpdateMouse,src/core/PadRead.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PadRead.cpp:160 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (MousePointerStateHelper.bInvertVertically)"
 2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,

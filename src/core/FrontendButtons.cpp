@@ -376,6 +376,15 @@ SelectAudioHardware(CMenuManager *menu)
 	}
 }
 
+static void
+ChangeAudioHardware(CMenuManager *menu, int changeValueBy)
+{
+	if (menu->m_nPrefsAudio3DProviderIndex != -1) {
+		menu->m_nPrefsAudio3DProviderIndex += changeValueBy;
+		menu->m_nPrefsAudio3DProviderIndex = Clamp(menu->m_nPrefsAudio3DProviderIndex, 0, DMAudio.GetNum3DProvidersAvailable() - 1);
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1077,10 +1086,7 @@ CMenuManager::ProcessButtonPresses(void)
 				}
 				break;
 			case MENUACTION_AUDIOHW:
-				if (m_nPrefsAudio3DProviderIndex != -1) {
-					m_nPrefsAudio3DProviderIndex += changeValueBy;
-					m_nPrefsAudio3DProviderIndex = Clamp(m_nPrefsAudio3DProviderIndex, 0, DMAudio.GetNum3DProvidersAvailable() - 1);
-				}
+				ChangeAudioHardware(this, changeValueBy);
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 				break;
 			case MENUACTION_SPEAKERCONF:
