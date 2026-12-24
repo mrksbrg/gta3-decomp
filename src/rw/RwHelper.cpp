@@ -450,6 +450,17 @@ UseCurrentSize(RwCamera *camera, RwRect &r, RwRect *&rect)
 	rect = &r;
 }
 
+#ifdef FIX_BUGS
+static void
+RestartMotionBlur(RwCamera *camera)
+{
+	if(CMBlur::BlurOn){
+		CMBlur::MotionBlurClose();
+		CMBlur::MotionBlurOpen(camera);
+	}
+}
+#endif
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -539,10 +550,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 			raster->height = zRaster->height = rect->h;
 #endif
 #ifdef FIX_BUGS
-			if(CMBlur::BlurOn){
-				CMBlur::MotionBlurClose();
-				CMBlur::MotionBlurOpen(camera);
-			}
+			RestartMotionBlur(camera);
 #endif
 		}
 
