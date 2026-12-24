@@ -547,6 +547,16 @@ TurnAtOnce(CPed *ped, float nextAngle)
 	ped->m_fRotationCur = ped->m_fRotationDest;
 }
 
+static void
+FightPedOnGround(CPed *ped, float fightingPedDist, int &nextFightMove)
+{
+	if (IsSafeOnGround(ped, fightingPedDist)) {
+		nextFightMove = FIGHTMOVE_IDLE;
+	} else {
+		nextFightMove = FIGHTMOVE_GROUNDKICK;
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -693,10 +703,8 @@ CPed::Fight(void)
 
 						ChooseMoveByDistance(fightingPedDist, canKick, canRoundhouse, nextFightMove);
 					}
-				} else if (IsSafeOnGround(this, fightingPedDist)) {
-					nextFightMove = FIGHTMOVE_IDLE;
 				} else {
-					nextFightMove = FIGHTMOVE_GROUNDKICK;
+					FightPedOnGround(this, fightingPedDist, nextFightMove);
 				}
 			}
 		}
