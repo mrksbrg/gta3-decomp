@@ -228,6 +228,12 @@ IsPedAtBodyPart(CPhysical *A, CPhysical *B)
 	return A->IsPed() && IsBodyPart(B->GetModelIndex());
 }
 
+static bool
+IsBodyPartAtPed(CPhysical *A, CPhysical *B)
+{
+	return IsBodyPart(A->GetModelIndex()) && B->IsPed();
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -297,7 +303,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				SkipVehicleAtObject(A, B, Aobj, skipCollision);
 			}else if(B->IsObject() && A->IsVehicle()){
 				SkipObjectAtVehicle(A, B, Bobj, skipCollision);
-			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed()){
+			}else if(IsBodyPartAtPed(A, B)){
 				skipCollision = true;
 			}else if(IsPedAtBodyPart(A, B)){
 				skipCollision = true;
