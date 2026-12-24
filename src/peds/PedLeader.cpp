@@ -230,6 +230,31 @@ CopyTargetOfLeader(CPed *ped)
 	}
 }
 
+static void
+LeaveCarWithLeader(CPed *ped)
+{
+	if (HasLeaderLeftCar(ped)) {
+
+		switch (ped->m_leader->m_objective) {
+			case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
+			case OBJECTIVE_ENTER_CAR_AS_DRIVER:
+				if (IsInCarOfLeader(ped))
+					break;
+
+				// fall through
+			default:
+				if (CanLeaveCar(ped)) {
+#ifdef VC_PED_PORTS
+					ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 250;
+#endif
+					ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+				}
+
+				break;
+		}
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -333,25 +358,6 @@ CPed::UpdateFromLeader(void)
 			}
 		}
 	} else if (bInVehicle) {
-		if (HasLeaderLeftCar(this)) {
-
-			switch (m_leader->m_objective) {
-				case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
-				case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-					if (IsInCarOfLeader(this))
-						break;
-
-					// fall through
-				default:
-					if (CanLeaveCar(this)) {
-#ifdef VC_PED_PORTS
-						m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 250;
-#endif
-						SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-					}
-
-					break;
-			}
-		}
+		LeaveCarWithLeader(this);
 	}
 }
