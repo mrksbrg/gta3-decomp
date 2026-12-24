@@ -77,4 +77,4 @@ mac-075,src/control/CarCtrlPath.cpp,smell nested and complex functions,2026-12-2
 mac-076,src/renderer/PointLights.cpp,function CPointLights::GenerateLightsAffectingObject,2026-12-24 03:51,e815e5f42a,7.37,2,2026-12-24 03:51,f5274b645f,7.68,kept
 mac-077,src/renderer/Renderer.cpp,smell nested and complex functions,2026-12-24 03:55,00c2e0517e,4.41,3,2026-12-24 03:55,ffc58754e8,4.45,kept
 mac-078,src/renderer/Renderer.cpp,smell nested and complex functions,2026-12-24 03:56,811e560827,4.45,4,2026-12-24 03:56,ff89d76091,4.51,kept
-mac-079,src/control/GaragesSave.cpp,smell nested and complex functions,2026-12-24 03:59,78360ae491,7.23,,,,,open
+mac-079,src/control/GaragesSave.cpp,smell nested and complex functions,2026-12-24 03:59,78360ae491,7.23,1,2026-12-24 03:59,be9d327cb0,7.23,undone
