@@ -90,6 +90,21 @@ StepBackFromAim(CCam *cam, bool FailedTestTwelveFramesAgo)
 	TurnPedWithAim(cam->Front);
 }
 
+static void
+ResetWeaponCam(CCam *cam, bool &FailedTestTwelveFramesAgo)
+{
+	if(cam->ResetStatics){
+		cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		cam->Alpha = 0.0f;
+		cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		FailedTestTwelveFramesAgo = false;
+		// static DPadVertical unused
+		// static DPadHorizontal unused
+		cam->m_bCollisionChecksOn = true;
+		cam->ResetStatics = false;
+	}
+}
+
 // Identical to M16
 void
 CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
@@ -103,16 +118,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	FOV = DefaultFOV;
 	TargetCoors = CameraTarget;
 
-	if(ResetStatics){
-		Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		Alpha = 0.0f;
-		m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		FailedTestTwelveFramesAgo = false;
-		// static DPadVertical unused
-		// static DPadHorizontal unused
-		m_bCollisionChecksOn = true;
-		ResetStatics = false;
-	}
+	ResetWeaponCam(this, FailedTestTwelveFramesAgo);
 
 	PlaceCamAtHead(this);
 
