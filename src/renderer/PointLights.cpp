@@ -96,19 +96,20 @@ CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 		else
 			intensity = 1.0f - (distNorm - 0.5f)/(1.0f - 0.5f);
 
-		if(distance != 0.0f){
-			CVector dir = dist / distance;
+		if(!(distance != 0.0f))
+			continue;
 
-			if(aLights[i].type == LIGHT_DIRECTIONAL){
-				float dot = -DotProduct(dir, aLights[i].dir);
-				intensity *= Max((dot-0.5f)*2.0f, 0.0f);
-			}
+		CVector dir = dist / distance;
 
-			if(intensity > 0.0f)
-				AddAnExtraDirectionalLight(Scene.world,
-					dir.x, dir.y, dir.z,
-					aLights[i].red*intensity, aLights[i].green*intensity, aLights[i].blue*intensity);
+		if(aLights[i].type == LIGHT_DIRECTIONAL){
+			float dot = -DotProduct(dir, aLights[i].dir);
+			intensity *= Max((dot-0.5f)*2.0f, 0.0f);
 		}
+
+		if(intensity > 0.0f)
+			AddAnExtraDirectionalLight(Scene.world,
+				dir.x, dir.y, dir.z,
+				aLights[i].red*intensity, aLights[i].green*intensity, aLights[i].blue*intensity);
 	}
 
 	return ret;
