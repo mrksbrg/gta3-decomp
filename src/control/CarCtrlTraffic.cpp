@@ -131,6 +131,13 @@ MustGiveWayToOncomingCar(CEntity *pOtherEntity, CVehicle *pVehicle, CVehicle *pO
 		pVehicle < pOtherVehicle;
 }
 
+static void
+StartAvoidingCars(CVehicle* pVehicle)
+{
+	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
+}
+
 void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pSpeed, float curSpeed)
 {
 	CVector forwardA = pVehicle->GetForward();
@@ -162,8 +169,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 				pVehicle->SetStatus(STATUS_PHYSICS);
 				SwitchVehicleToRealPhysics(pVehicle);
 			}
-			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-			pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
+			StartAvoidingCars(pVehicle);
 		}
 	}
 }
