@@ -56,6 +56,12 @@ ControlDrivenBoat(CBoat *boat)
 		boat->DoFixedMachineGuns();
 }
 
+static bool
+FloatsUpright(CBoat *boat, bool onLand)
+{
+	return !onLand && boat->bBoatInWater && boat->GetUp().z > 0.0f;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -218,7 +224,7 @@ CBoat::ProcessControl(void)
 		if(!onLand)
 			ApplyTurnForce(buoyanceImpulse, buoyancePoint);
 
-		if(!onLand && bBoatInWater && GetUp().z > 0.0f){
+		if(FloatsUpright(this, onLand)){
 			float impulse;
 			if(m_fGasPedal > 0.05f)
 				impulse = m_vecMoveSpeed.MagnitudeSqr()*pHandling->fSuspensionForceLevel*buoyanceImpulse.z*CTimer::GetTimeStep()*0.5f*m_fGasPedal;
@@ -371,7 +377,7 @@ CBoat::ProcessControl(void)
 		m_nDeltaVolumeUnderWater = (m_fVolumeUnderWater-m_fPrevVolumeUnderWater)*10000;
 
 		// Falling into water
-		if(!onLand && bBoatInWater && GetUp().z > 0.0f && m_nDeltaVolumeUnderWater > 200){
+		if(FloatsUpright(this, onLand) && m_nDeltaVolumeUnderWater > 200){
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_SPLASH, m_nDeltaVolumeUnderWater);
 
 			float speedUp = m_vecMoveSpeed.MagnitudeSqr() * m_nDeltaVolumeUnderWater * 0.0004f;
