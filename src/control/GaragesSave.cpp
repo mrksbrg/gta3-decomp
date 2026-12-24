@@ -367,6 +367,15 @@ ClearPointersOfGarage(CGarage &garage)
 	garage.field_96 = nil;
 }
 
+static void
+UpdateDoorOfGarage(CGarage &garage)
+{
+	if (garage.m_eGarageType == GARAGE_CRUSHER)
+		garage.UpdateCrusherAngle();
+	else
+		garage.UpdateDoorsHeight();
+}
+
 void CGarages::Load(uint8* buf, uint32 size)
 {
 #ifdef FIX_GARAGE_SIZE
@@ -429,10 +438,7 @@ void CGarages::Load(uint8* buf, uint32 size)
 		ClearPointersOfGarage(aGarages[i]);
 		aGarages[i].m_bRecreateDoorOnNextRefresh = true;
 		aGarages[i].RefreshDoorPointers(true);
-		if (aGarages[i].m_eGarageType == GARAGE_CRUSHER)
-			aGarages[i].UpdateCrusherAngle();
-		else
-			aGarages[i].UpdateDoorsHeight();
+		UpdateDoorOfGarage(aGarages[i]);
 	}
 #ifdef FIX_GARAGE_SIZE
 	VALIDATESAVEBUF(size);
