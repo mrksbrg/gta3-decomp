@@ -240,6 +240,15 @@ IsPedInside(CPhysical *A, CPhysical *B, CPed *Aped)
 	return A->IsPed() && Aped->m_pCollidingEntity == B;
 }
 
+static void
+RubTogether(CPhysical *A, CPhysical *B, CColPoint &colPoint, int numCollisions)
+{
+	if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(colPoint)/numCollisions, colPoint)){
+		A->bHasContacted = true;
+		B->bHasContacted = true;
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -450,10 +459,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
-						if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
-							A->bHasContacted = true;
-							B->bHasContacted = true;
-						}
+						RubTogether(A, B, aColPoints[i], numCollisions);
 					}
 
 					RestoreFriction(A, savedMoveFriction, savedTurnFriction);
@@ -482,10 +488,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
-						if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
-							A->bHasContacted = true;
-							B->bHasContacted = true;
-						}
+						RubTogether(A, B, aColPoints[i], numCollisions);
 					}
 
 					RestoreFriction(B, savedMoveFriction, savedTurnFriction);
@@ -508,10 +511,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
-						if(A->ApplyFriction(B, CSurfaceTable::GetAdhesiveLimit(aColPoints[i])/numCollisions, aColPoints[i])){
-							A->bHasContacted = true;
-							B->bHasContacted = true;
-						}
+						RubTogether(A, B, aColPoints[i], numCollisions);
 					}
 				}
 
