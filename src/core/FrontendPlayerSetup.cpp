@@ -90,6 +90,24 @@ const CRGBA SCROLLBAR_COLOR = LABEL_COLOR;
 	CFont::SetScale(MENU_X(SMALLESTTEXT_X_SCALE), MENU_Y(SMALLESTTEXT_Y_SCALE)); \
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 
+static void
+SetColorOfRow(CMenuManager *menu, int orderInVisibles)
+{
+	if (orderInVisibles == menu->m_nSelectedListRow - menu->m_nFirstVisibleRowOnList) {
+		CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
+		static int lastSelectedSkin = -1;
+		if (menu->m_nSelectedListRow != lastSelectedSkin) {
+			strcpy(menu->m_aSkinName, menu->m_pSelectedSkin->skinNameOriginal);
+			CWorld::Players[0].SetPlayerSkin(menu->m_aSkinName);
+		}
+		lastSelectedSkin = menu->m_nSelectedListRow;
+	} else if (!strcmp(menu->m_PrefsSkinFile, menu->m_pSelectedSkin->skinNameOriginal)) {
+		CFont::SetColor(CRGBA(255, 255, 155, menu->FadeIn(255)));
+	} else {
+		CFont::SetColor(CRGBA(LIST_OPTION_COLOR.r, LIST_OPTION_COLOR.g, LIST_OPTION_COLOR.b, menu->FadeIn(LIST_OPTION_COLOR.a)));
+	}
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -247,19 +265,7 @@ CMenuManager::DrawPlayerSetupScreen()
 			}
 
 			// Preview skin/change color of row when we focused on another row.
-			if (orderInVisibles == m_nSelectedListRow - m_nFirstVisibleRowOnList) {
-				CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
-				static int lastSelectedSkin = -1;
-				if (m_nSelectedListRow != lastSelectedSkin) {
-					strcpy(m_aSkinName, m_pSelectedSkin->skinNameOriginal);
-					CWorld::Players[0].SetPlayerSkin(m_aSkinName);
-				}
-				lastSelectedSkin = m_nSelectedListRow;
-			} else if (!strcmp(m_PrefsSkinFile, m_pSelectedSkin->skinNameOriginal)) {
-				CFont::SetColor(CRGBA(255, 255, 155, FadeIn(255)));
-			} else {
-				CFont::SetColor(CRGBA(LIST_OPTION_COLOR.r, LIST_OPTION_COLOR.g, LIST_OPTION_COLOR.b, FadeIn(LIST_OPTION_COLOR.a)));
-			}
+			SetColorOfRow(this, orderInVisibles);
 			wchar unicodeTemp[80];
 			AsciiToUnicode(m_pSelectedSkin->skinNameDisplayed, unicodeTemp);
 			CFont::SetRightJustifyOff();
