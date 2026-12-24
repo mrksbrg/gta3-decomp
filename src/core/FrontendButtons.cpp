@@ -434,6 +434,18 @@ MoveUp(CMenuManager *menu)
 	}
 }
 
+static void
+PlaySoundOfSaveCheck(CMenuManager *menu)
+{
+	if (Slots[aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_SaveSlot - 1] == SLOT_EMPTY) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
+	} else {
+		if (menu->m_nCurrScreen != MENUPAGE_NEW_GAME_RELOAD) {
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		}
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -651,13 +663,7 @@ CMenuManager::ProcessButtonPresses(void)
 				// This is duplicate, back button already processed below
 			}
 		} else if (option == MENUACTION_CHECKSAVE) {
-			if (Slots[aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot - 1] == SLOT_EMPTY) {
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-			} else {
-				if (m_nCurrScreen != MENUPAGE_NEW_GAME_RELOAD) {
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				}
-			}
+			PlaySoundOfSaveCheck(this);
 		} else if (option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
 			&& option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
 			&& option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
