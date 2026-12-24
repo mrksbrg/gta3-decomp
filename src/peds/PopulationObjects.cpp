@@ -99,6 +99,14 @@ CPopulation::TestRoomForDummyObject(CObject *obj)
 	return collidingObjs == 0;
 }
 
+static int
+GetFirstSectorX(CDummyObject *dummy, float radius)
+{
+	int minX = CWorld::GetSectorIndexX(dummy->GetPosition().x - radius);
+	if (minX < 0) minX = 0;
+	return minX;
+}
+
 bool
 CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 {
@@ -106,8 +114,7 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	CColModel *dummyCol = dummy->GetColModel();
 
 	float radius = dummyCol->boundingSphere.radius;
-	int minX = CWorld::GetSectorIndexX(dummy->GetPosition().x - radius);
-	if (minX < 0) minX = 0;
+	int minX = GetFirstSectorX(dummy, radius);
 	int minY = CWorld::GetSectorIndexY(dummy->GetPosition().y - radius);
 	if (minY < 0) minY = 0;
 	int maxX = CWorld::GetSectorIndexX(dummy->GetPosition().x + radius);
