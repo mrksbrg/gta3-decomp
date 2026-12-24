@@ -168,9 +168,23 @@ SlideOddJobResultIn(void)
 }
 
 static void
-StepOddJobResult(void)
+SlideOddJobResultOut(void)
 {
 	float fStep;
+
+	fStep = Max(30.0f, OddJob2XOffset / 5.0f);
+
+	OddJob2XOffset = OddJob2XOffset - fStep;
+
+	if (OddJob2XOffset < -380.0f) {
+		OddJob2OffTimer = 5000.0f;
+		OddJob2On = 0;
+	}
+}
+
+static void
+StepOddJobResult(void)
+{
 
 	switch (OddJob2On) {
 		case 0:
@@ -187,14 +201,7 @@ StepOddJobResult(void)
 			}
 			break;
 		case 3:
-			fStep = Max(30.0f, OddJob2XOffset / 5.0f);
-
-			OddJob2XOffset = OddJob2XOffset - fStep;
-
-			if (OddJob2XOffset < -380.0f) {
-				OddJob2OffTimer = 5000.0f;
-				OddJob2On = 0;
-			}
+			SlideOddJobResultOut();
 			break;
 		default:
 			break;
