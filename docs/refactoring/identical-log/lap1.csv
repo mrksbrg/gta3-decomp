@@ -359,3 +359,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-23,,P,CPad::PrintErrorMessage,src/core/Pad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CPad::EditString,src/core/Pad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-23,,P,CCam::ProcessArrestCamOne,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/Plane.cpp:150 is outside functions and no plain declaration: struct CFlightPath
