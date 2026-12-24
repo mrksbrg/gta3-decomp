@@ -222,6 +222,19 @@ PushOutOfJump(CPlayerPed *player)
 	player->ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
 }
 
+static void
+MoveInJump(CPlayerPed *player)
+{
+	if (player->bIsInTheAir) {
+		if (IsStuckInJump(player)) {
+
+			PushOutOfJump(player);
+		}
+	} else if (player->bIsLanding) {
+		player->m_fMoveSpeed = 0.0f;
+	}
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -259,14 +272,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	}
 
 	if (m_nPedState == PED_JUMP) {
-		if (bIsInTheAir) {
-			if (IsStuckInJump(this)) {
-
-				PushOutOfJump(this);
-			}
-		} else if (bIsLanding) {
-			m_fMoveSpeed = 0.0f;
-		}
+		MoveInJump(this);
 	}
 
 	if (CanSprintNow(this, padUsed)) {
