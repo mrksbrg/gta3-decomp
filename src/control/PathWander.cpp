@@ -25,29 +25,11 @@ GetRoughDistance(const CVector &vDist)
 	return Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
 }
 
-static void
-FindCloserLink(CPathFind *paths, int node1, CVector &coors, float &closestDist, CTreadable *&closestMapObj)
-{
-	int k, node2;
-
-	for(k = 0; k < paths->m_pathNodes[node1].numLinks; k++){
-		node2 = paths->ConnectedNode(paths->m_pathNodes[node1].firstLink + k);
-		float lineDist = CCollision::DistToLine(&paths->m_pathNodes[node1].GetPosition(), &paths->m_pathNodes[node2].GetPosition(), &coors);
-		if(lineDist < closestDist){
-			closestDist = lineDist;
-			if(IsCloserToFirstNode(paths, node1, node2, coors))
-				closestMapObj = paths->m_mapObjects[paths->m_pathNodes[node1].objectIndex];
-			else
-				closestMapObj = paths->m_mapObjects[paths->m_pathNodes[node2].objectIndex];
-		}
-	}
-}
-
 CTreadable*
 CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 {
-	int i, j;
-	int node1;
+	int i, j, k;
+	int node1, node2;
 	CTreadable *closestMapObj = nil;
 	float closestDist = 10000.0f;
 
@@ -63,7 +45,17 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 				if(node1 < 0)
 					break;
 				// FIX: game uses ThePaths here explicitly
-				FindCloserLink(this, node1, coors, closestDist, closestMapObj);
+				for(k = 0; k < m_pathNodes[node1].numLinks; k++){
+					node2 = ConnectedNode(m_pathNodes[node1].firstLink + k);
+					float lineDist = CCollision::DistToLine(&m_pathNodes[node1].GetPosition(), &m_pathNodes[node2].GetPosition(), &coors);
+					if(lineDist < closestDist){
+						closestDist = lineDist;
+						if(IsCloserToFirstNode(this, node1, node2, coors))
+							closestMapObj = m_mapObjects[m_pathNodes[node1].objectIndex];
+						else
+							closestMapObj = m_mapObjects[m_pathNodes[node2].objectIndex];
+					}
+				}
 			}
 	}
 	return closestMapObj;
