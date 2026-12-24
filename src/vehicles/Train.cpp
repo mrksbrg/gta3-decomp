@@ -241,6 +241,13 @@ IsUpdatedLater(CTrain *train)
 	return gbModelViewer || train->m_isFarAway && (CTimer::GetFrameCounter() + train->m_nWagonId) & 0xF;
 }
 
+static void
+WrapAroundTrack(float &position, float totalLengthOfTrack)
+{
+	if(position < 0.0f)
+		position += totalLengthOfTrack;
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -268,8 +275,7 @@ CTrain::ProcessControl(void)
 	}
 
 	float trackPositionRear = engineTrackPosition[m_nWagonGroup] - m_fWagonPosition;
-	if(trackPositionRear < 0.0f)
-		trackPositionRear += totalLengthOfTrack;
+	WrapAroundTrack(trackPositionRear, totalLengthOfTrack);
 
 	// Advance current node to appropriate position
 	float pos1, pos2;
