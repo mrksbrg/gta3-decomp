@@ -198,6 +198,12 @@ LookAtVictim(CPed *ped, CEntity *victim)
 	}
 }
 
+static bool
+CanAttackVictim(CPed *ped, CPed *victimPed)
+{
+	return ped->IsPlayer() || !victimPed || victimPed->IsPedInControl();
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -284,7 +290,7 @@ CPed::SetAttack(CEntity *victim)
 		return;
 	}
 
-	if (IsPlayer() || !victimPed || victimPed->IsPedInControl()) {
+	if (CanAttackVictim(this, victimPed)) {
 		if (IsPlayer())
 			CPad::GetPad(0)->ResetAverageWeapon();
 
