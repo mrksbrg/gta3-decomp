@@ -943,6 +943,18 @@ PressKey(const LPARAM &lParam, const WPARAM &wParam)
 		_InputTranslateShiftKeyUpDown(&ks);
 }
 
+static void
+ReleaseKey(const LPARAM &lParam, const WPARAM &wParam)
+{
+	RsKeyCodes ks;
+
+	if ( _InputTranslateKey(&ks, lParam, wParam) )
+		RsKeyboardEventHandler(rsKEYUP, &ks);
+
+	if ( wParam == VK_SHIFT )
+		_InputTranslateShiftKeyUpDown(&ks);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1071,13 +1083,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 		case WM_KEYUP:
 		{
-			RsKeyCodes ks;
-
-			if ( _InputTranslateKey(&ks, lParam, wParam) )
-				RsKeyboardEventHandler(rsKEYUP, &ks);
-
-			if ( wParam == VK_SHIFT )
-				_InputTranslateShiftKeyUpDown(&ks);
+			ReleaseKey(lParam, wParam);
 
 #ifdef FIX_BUGS
 			break;
