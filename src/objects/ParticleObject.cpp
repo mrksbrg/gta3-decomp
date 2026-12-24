@@ -81,6 +81,22 @@ CParticleObject::~CParticleObject()
 	
 }
 
+static void
+LinkAsUnused(int32 i)
+{
+	if ( i == 0 )
+		gPObjectArray[i].m_pPrev = NULL;
+	else
+		gPObjectArray[i].m_pPrev = &gPObjectArray[i - 1];
+	
+	if ( i == MAX_PARTICLEOBJECTS-1 )
+		gPObjectArray[i].m_pNext = NULL;
+	else
+		gPObjectArray[i].m_pNext = &gPObjectArray[i + 1];
+	
+	gPObjectArray[i].m_nState = POBJECTSTATE_FREE;
+}
+
 void
 CParticleObject::Initialise()
 {
@@ -91,17 +107,7 @@ CParticleObject::Initialise()
 	
 	for ( int32 i = 0; i < MAX_PARTICLEOBJECTS; i++ )
 	{
-		if ( i == 0 )
-			gPObjectArray[i].m_pPrev = NULL;
-		else
-			gPObjectArray[i].m_pPrev = &gPObjectArray[i - 1];
-		
-		if ( i == MAX_PARTICLEOBJECTS-1 )
-			gPObjectArray[i].m_pNext = NULL;
-		else
-			gPObjectArray[i].m_pNext = &gPObjectArray[i + 1];
-		
-		gPObjectArray[i].m_nState = POBJECTSTATE_FREE;
+		LinkAsUnused(i);
 	}
 }
 
@@ -186,17 +192,7 @@ CParticleObject::RemoveAllParticleObjects(void)
 	
 	for ( int32 i = 0; i < MAX_PARTICLEOBJECTS; i++ )
 	{
-		if ( i == 0 )
-			gPObjectArray[i].m_pPrev = NULL;
-		else
-			gPObjectArray[i].m_pPrev = &gPObjectArray[i - 1];
-		
-		if ( i == MAX_PARTICLEOBJECTS-1 )
-			gPObjectArray[i].m_pNext = NULL;
-		else
-			gPObjectArray[i].m_pNext = &gPObjectArray[i + 1];
-		
-		gPObjectArray[i].m_nState = POBJECTSTATE_FREE;
+		LinkAsUnused(i);
 	}
 }
 
