@@ -113,6 +113,17 @@ RegisterCriminal(int i)
 		gaEvent[i].criminal->RegisterReference((CEntity**)&gaEvent[i].criminal);
 }
 
+static bool
+ProlongSameEvent(eEventType type, eEventEntity entityType, int ref, int32 timeout)
+{
+	for(int i = 0; i < NUMEVENTS; i++)
+		if(IsSameEvent(i, type, entityType, ref)){
+			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
+			return true;
+		}
+	return false;
+}
+
 void
 CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent, CPed *criminal, int32 timeout)
 {
@@ -130,11 +141,8 @@ CEventList::RegisterEvent(eEventType type, eEventEntity entityType, CEntity *ent
 	ref = FindEntityRef(ent, entityType, copsDontCare);
 
 	// only update time if event exists already
-	for(i = 0; i < NUMEVENTS; i++)
-		if(IsSameEvent(i, type, entityType, ref)){
-			gaEvent[i].timeout = CTimer::GetTimeInMilliseconds() + timeout;
-			return;
-		}
+	if(ProlongSameEvent(type, entityType, ref, timeout))
+		return;
 
 	for(i = ms_nFirstFreeSlotIndex; i < NUMEVENTS; i++)
 		if(gaEvent[i].type == EVENT_NULL){
