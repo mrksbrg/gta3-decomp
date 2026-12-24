@@ -217,6 +217,29 @@ ConnectInternalCarNodes(CPathFind *paths, int i, int j)
 	}
 }
 
+static void
+RemovePedNode(CPathFind *paths, int i, int oldNumLinks)
+{
+	int j, k;
+
+	// Remove node
+	for(j = i; j < paths->m_numPathNodes-1; j++)
+		paths->m_pathNodes[j] = paths->m_pathNodes[j+1];
+
+	// Fix links
+	for(j = oldNumLinks; j < paths->m_numConnections; j++){
+		int node = paths->ConnectedNode(j);
+		if(node >= i)
+			paths->m_connections[j] = node-1;
+	}
+
+	// Also in treadables
+	for(j = 0; j < paths->m_numMapObjects; j++)
+		for(k = 0; k < 12; k++){
+			RemovePedNodeFromMapObject(paths, i, j, k);
+		}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -449,22 +472,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 			if(m_pathNodes[i].numLinks != 0)
 				continue;
 
-			// Remove node
-			for(j = i; j < m_numPathNodes-1; j++)
-				m_pathNodes[j] = m_pathNodes[j+1];
-
-			// Fix links
-			for(j = oldNumLinks; j < m_numConnections; j++){
-				int node = ConnectedNode(j);
-				if(node >= i)
-					m_connections[j] = node-1;
-			}
-
-			// Also in treadables
-			for(j = 0; j < m_numMapObjects; j++)
-				for(k = 0; k < 12; k++){
-					RemovePedNodeFromMapObject(this, i, j, k);
-				}
+			RemovePedNode(this, i, oldNumLinks);
 
 			i--;
 			m_numPathNodes--;
