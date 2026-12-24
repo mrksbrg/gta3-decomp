@@ -247,6 +247,13 @@ RemoveOrFadeOut(CPed *ped)
 		CPopulation::RemovePed(ped);
 }
 
+static void
+ManageDummy(CDummy *dummy, const CVector &playerPos)
+{
+	if ((dummy->GetPosition() - playerPos).Magnitude() < 80.0f)
+		CPopulation::ConvertToRealObject((CDummyObject*)dummy);
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -267,8 +274,7 @@ CPopulation::ManagePopulation(void)
 	for (int i = dummyPoolSize * frameMod32 / 32; i < dummyPoolSize * (frameMod32 + 1) / 32; i++) {
 		CDummy *dummy = CPools::GetDummyPool()->GetSlot(i);
 		if (dummy) {
-			if ((dummy->GetPosition() - playerPos).Magnitude() < 80.0f)
-				ConvertToRealObject((CDummyObject*)dummy);
+			ManageDummy(dummy, playerPos);
 		}
 	}
 

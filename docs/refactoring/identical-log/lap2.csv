@@ -1380,3 +1380,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,ManageObject,src/peds/PopulationObjects.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::ManagePopulation differs
 2026-12-24,,E,CPopulation::ConvertToRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,RemoveOldTempObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::ManagePopulation differs
