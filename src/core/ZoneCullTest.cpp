@@ -420,6 +420,20 @@ GrowBoundsYZ(int y, int z)
 }
 
 static void
+PickPointsAtX(int x)
+{
+	for(Point1 = 0; Point1 < 2; Point1++)
+		for(Point2 = 0; Point2 < 2; Point2++){
+			NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
+			NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
+			if(MEM(x, NewPointY, NewPointZ) & FLAG_FREE){
+				SetTestPoint(NumTestPoints, x, NewPointY, NewPointZ);
+				NumTestPoints++;
+			}
+		}
+}
+
+static void
 AddTestPointsAtX(int x)
 {
 	int y, z;
@@ -435,15 +449,7 @@ AddTestPointsAtX(int x)
 			}
 	// pick 4 points in the found bounds and add new test points
 	if(MaxValY != 0 && MaxValZ != 0)
-		for(Point1 = 0; Point1 < 2; Point1++)
-			for(Point2 = 0; Point2 < 2; Point2++){
-				NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-				if(MEM(x, NewPointY, NewPointZ) & FLAG_FREE){
-					SetTestPoint(NumTestPoints, x, NewPointY, NewPointZ);
-					NumTestPoints++;
-				}
-			}
+		PickPointsAtX(x);
 }
 
 static void
