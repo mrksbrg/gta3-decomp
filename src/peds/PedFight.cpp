@@ -422,6 +422,12 @@ ChooseMoveNextToPed(bool punchOnly, int &nextFightMove)
 		nextFightMove = FIGHTMOVE_PUNCHJAB;
 }
 
+static bool
+FindsOwnVictim(CPed *ped)
+{
+	return ped->IsPlayer() || !ped->m_pedInObjective;
+}
+
 void
 CPed::Fight(void)
 {
@@ -523,7 +529,7 @@ CPed::Fight(void)
 		}
 
 		// Attack isn't scripted, find the victim
-		if (IsPlayer() || !m_pedInObjective) {
+		if (FindsOwnVictim(this)) {
 
 			for (int i = 0; i < m_numNearPeds; i++) {
 
