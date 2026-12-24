@@ -306,3 +306,4 @@ lap2-304,src/weapons/WeaponRound.cpp,smell FireOneInstantHitRound is complex,202
 lap2-305,src/weapons/ExplosionAdd.cpp,smell CExplosion::AddExplosion is complex,2026-12-24 21:51,54b0fef171,8.97,2,2026-12-24 21:52,04cf77e128,9.05,kept
 lap2-306,src/peds/PedChat.cpp,smell CPed::Say is complex,2026-12-24 21:55,df68915383,7.9,0,2026-12-24 21:55,f1a742b51e,7.9,undone
 lap2-307,src/peds/PedInvestigate.cpp,smell CPed::InvestigateEvent is complex,2026-12-24 21:55,9075292010,7.9,1,2026-12-24 21:56,35361ac728,7.92,kept
+lap2-308,src/peds/PedDamage.cpp,smell CPed::InflictDamage is complex,2026-12-24 21:56,aec37608bd,5.47,,,,,open
