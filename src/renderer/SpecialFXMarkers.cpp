@@ -162,17 +162,23 @@ C3dMarkers::Render()
 }
 
 static void
+SetArrowSize(float dist, C3dMarker *pMarker, float size)
+{
+	if (dist < 25.0f) {
+		if (dist > 5.0f)
+			pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
+		else
+			pMarker->m_fStdSize = size - 0.3f * size;
+	} else {
+		pMarker->m_fStdSize = size;
+	}
+}
+
+static void
 SetMarkerSizeAndAlpha(C3dMarker *pMarker, uint16 type, float dist, float size, uint8 a)
 {
 	if (type == MARKERTYPE_ARROW) {
-		if (dist < 25.0f) {
-			if (dist > 5.0f)
-				pMarker->m_fStdSize = size - (25.0f - dist) * (0.3f * size) / 20.0f;
-			else
-				pMarker->m_fStdSize = size - 0.3f * size;
-		} else {
-			pMarker->m_fStdSize = size;
-		}
+		SetArrowSize(dist, pMarker, size);
 	} else if (type == MARKERTYPE_CYLINDER) {
 		if (dist < size + 12.0f) {
 			if (dist > size + 1.0f)
