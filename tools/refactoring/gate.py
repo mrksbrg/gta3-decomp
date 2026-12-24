@@ -52,6 +52,7 @@ import replayed  # noqa: E402
 import series  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import wrapped  # noqa: E402
 
 FRAMES = 3000
 REPEATS = 20  # of a difference, on both builds: see confirm()
@@ -567,6 +568,10 @@ def check_texts(lane, commits):
             if c not in differ:
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
         bad += [(c, "it is not certain that runs execute all its lines (replayed.py %s), and %s" % (c[:10], why)) for c, why in differ.items()]
+    for c in commits:  # a helper inside an #if of its own, whatever the proof of the step: the other settings
+        why = "" if c in dict(bad) else wrapped.in_commit(identical.Compiler(), c)
+        if why:
+            bad.append((c, "a helper inside an #if: " + why))
     for c in commits:
         if "\nRecipe: S\n" in identical.message(c):
             why = splits.recheck(c)

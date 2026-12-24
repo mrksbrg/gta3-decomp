@@ -1168,6 +1168,54 @@ class Frozen(unittest.TestCase):
             self.assertEqual([b.split("/")[-1] for b in rounds.frozen()], ["lap2-01", "mac-02"])
 
 
+class Wrapped(unittest.TestCase):
+    """A helper taken out of an #if block stands inside an #if of its own."""
+    G = "void G(int a)\n{\n#ifdef PORT\n%s#endif\n\tB(a);\n}\n"
+    BLOCK = "\tif(a > 1)\n\t\tA(a);\n"
+    HELP = "static void Help(int a)\n{\n\tif(a > 1)\n\t\tA(a);\n}\n"
+
+    def test_what_may_stand_in_it(self):
+        import wrapped
+        old, call = self.G % self.BLOCK, self.G % "\tHelp(a);\n"
+        new = "#ifdef PORT\n" + self.HELP + "#endif\n\n" + call
+        self.assertEqual(wrapped.lines(old, new), {1, 7})
+        self.assertEqual(wrapped.without(old, new), "\n" + self.HELP + "\n\n" + call)
+        self.assertIsNone(identical.first_change(identical.outside(old), identical.outside(wrapped.without(old, new))))
+        for text in ("#ifndef PORT\n" + self.HELP + "#endif\n\n" + call, "#ifdef OTHER\n#ifdef PORT\n" + self.HELP + "#endif\n#endif\n" + call,
+                     new.replace("\tB(a);", "\tHelp(a);"), "#ifdef PORT\n" + self.HELP + "#endif\n" + old):
+            self.assertRaises(wrapped.Refused, wrapped.without, old, text)
+        for text in (new.replace("static void Help", "void Help"), new.replace("#endif\n\nvoid", "#else\n#endif\n\nvoid"),
+                     new.replace("#ifdef PORT\nstatic", "#ifdef PORT\n#define N 3\nstatic"), new.replace("#ifdef PORT\nstatic", "#ifdef PORT\nint x;\nstatic")):
+            self.assertEqual(wrapped.without(old, text), text)  # left as it is: the usual checks refuse the new lines
+        there = self.HELP.replace("Help", "Old")
+        self.assertEqual(wrapped.lines(there + old, "#ifdef PORT\n" + there + self.HELP + "#endif\n" + call), set())
+        both = "#ifdef OTHER\n" + old + "#endif\n"  # the conditions further out count, too
+        self.assertEqual(wrapped.lines(both, "#ifdef OTHER\n" + new + "#endif\n"), {2, 8})
+        self.assertRaises(wrapped.Refused, wrapped.lines, both, new.replace("\n\nvoid", "\n\n#ifdef OTHER\nvoid") + "#endif\n")
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_other_settings(self):
+        """`played`: does the normal build compile the helper?"""
+        import wrapped
+
+        def go(old, new, switch):
+            cc, rel = compiler(), "src/x/a.cpp"
+            old, new = [(Settings.HEAD + t).replace("PORT", switch) for t in (old, new)]
+            os.makedirs(identical.WORK, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=identical.WORK) as d:
+                for name, text in (("old", old), ("new", new)):
+                    for f, content in (("src/core/config.h", Settings.CONFIG), (rel, text)):
+                        os.makedirs(os.path.dirname(os.path.join(d, name, f)), exist_ok=True)
+                        identical.write(os.path.join(d, name, f), content)
+                return wrapped.compare(cc, os.path.join(d, "old"), os.path.join(d, "new"), rel, (old, new))
+        old, new = self.G % self.BLOCK, "#ifdef PORT\n" + self.HELP + "#endif\n\n" + self.G % "\tHelp(a);\n"
+        for switch in ("PORT", "FIX"):  # off and on in the normal build
+            self.assertEqual(go(old, new, switch), "")
+            self.assertIn("not the same code", go(old, new.replace("\tB(a);", "\tB(a + 1);"), switch))  # shows where the helper is off
+        self.assertIn("not the same code", go(old, new.replace("a > 1", "a > 2"), "PORT"))  # no run plays it: the same code everywhere
+        self.assertEqual(go(old, new.replace("a > 1", "a > 2"), "FIX"), "")  # that is for the proof of the normal build
+
+
 class Logic(unittest.TestCase):
     """Old and new say the same at the same place, with the helpers filled in."""
     SEP = "static bool\nIsSep(char c)\n{\n\treturn c == ' ' || c == ',';\n}\n\n"
