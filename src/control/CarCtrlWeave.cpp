@@ -24,6 +24,12 @@ FindAngleSize(float angle)
 	return ABS(limitedAngle);
 }
 
+static bool
+AreBothTooFar(float angleDiffLeft, float angleDiffRight)
+{
+	return angleDiffLeft > HALFPI && angleDiffRight > HALFPI;
+}
+
 static float
 ChooseWeavingAngle(float angleToTarget, float angleForward, float angleToWeaveLeft, float angleToWeaveRight)
 {
@@ -31,7 +37,7 @@ ChooseWeavingAngle(float angleToTarget, float angleForward, float angleToWeaveLe
 	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
 	float angleDiffLeft = FindAngleSize(angleToWeaveLeft - angleToBisectActualToTarget);
 	float angleDiffRight = FindAngleSize(angleToWeaveRight - angleToBisectActualToTarget);
-	if (angleDiffLeft > HALFPI && angleDiffRight > HALFPI)
+	if (AreBothTooFar(angleDiffLeft, angleDiffRight))
 		return angleToBisectActualToTarget;
 	if (ABS(angleDiffLeft - angleDiffRight) < 0.08f)
 		return angleToWeaveRight;
