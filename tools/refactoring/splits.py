@@ -266,6 +266,28 @@ def may_be_copied(old, name, classes=class_text, seen=()):
     return None
 
 
+def kept_constants(old, new, names, classes=class_text):
+    """Constants with a constructor that are in the text `new` but not in `names`, and that hold nothing
+    but plain values, perhaps read from one of `names`: their start-up code uses only its own file."""
+    return sorted(n for n, lines in constants(new).items() if n not in names and lines == constants(old).get(n)
+                  and any(classes(kind) for _, kind, _ in lines) and may_be_copied(old, n, classes) is None)
+
+
+def read_too_early(text, classes=class_text):
+    """A constant with a constructor that reads one the same file sets up only later, or None. A file
+    sets its globals up from top to bottom, so it would read zeros."""
+    known, last = constants(text), {}
+    lines = [re.sub(r"\s+", " ", l).strip() for l in cppscan.blank(text.replace("\r\n", "\n"), True).split("\n")]
+    made = [(n, m) for n, m in ((n, CONSTANT.match(l)) for n, l in enumerate(lines)) if m and m.group("name") in known]
+    for n, m in made:
+        last[m.group("name")] = n
+    for n, m in made:
+        for other in set(re.findall(r"[A-Za-z_]\w*", m.group("args") or m.group("value") or "")) & set(known):
+            if last[other] >= n and any(classes(kind) for _, kind, _ in known[other]):
+                return "%s reads %s, which this file sets up later" % (m.group("name"), other)
+    return None
+
+
 def copied_constants(old, parts, classes=class_text):
     """(names of the constants with a constructor that more than one part has, problem or None)"""
     first, found = constants(old), [constants(p) for p in parts]
@@ -307,8 +329,8 @@ def pure_move(old, parts, classes=class_text):
             return "a line outside the functions is there twice, and its pointer is not constant: " + line
         if not harmless or (line[0] != "#" and not line.startswith("extern") and line not in a and line not in "{}};"):
             return "a line outside the functions is %s: %s" % ("there twice, so there would be two of it" if line in a else "new", line)
-    problem = copied_constants(old, parts, classes)[1]
-    return problem and "a constant with a constructor cannot be in two files: " + problem
+    problem = copied_constants(old, parts, classes)[1] or next(filter(None, (read_too_early(p, classes) for p in parts)), None)
+    return problem and "a constant with a constructor cannot be split like this: " + problem
 
 
 def check_split(files):
