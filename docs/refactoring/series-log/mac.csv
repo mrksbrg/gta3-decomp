@@ -47,3 +47,4 @@ mac-045,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,202
 mac-046,src/control/Script2Commands400.cpp,function CRunningScript::ProcessCommands400To499,2026-12-24 02:47,23a5c10a53,5.93,3,2026-12-24 02:47,5d8f66a167,5.94,kept
 mac-047,src/control/Script3.cpp,function CRunningScript::ProcessCommands500To599,2026-12-24 02:47,3fa4a232ad,6.4,2,2026-12-24 02:47,e894d84600,6.41,kept
 mac-048,src/control/Script6.cpp,function CRunningScript::ProcessCommands1100To1199,2026-12-24 02:48,991fad0596,3.77,2,2026-12-24 02:48,e7d7eed5ac,3.79,kept
+mac-049,src/control/Script6.cpp,function CRunningScript::ProcessCommands1100To1199,2026-12-24 02:50,e032feb946,3.86,,,,,open
