@@ -418,6 +418,17 @@ ApplyFirstPersonUse(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static void
+UpdateCullZoneCheck(CCamera *camera)
+{
+	camera->m_iZoneCullFrameNumWereAt++;
+	if(camera->m_iZoneCullFrameNumWereAt > camera->m_iCheckCullZoneThisNumFrames)
+		camera->m_iZoneCullFrameNumWereAt = 1;
+	camera->m_bCullZoneChecksOn = camera->m_iZoneCullFrameNumWereAt == camera->m_iCheckCullZoneThisNumFrames;
+	if(camera->m_bCullZoneChecksOn)
+		camera->m_bFailedCullZoneTestPreviously = CCullZones::CamCloseInForPlayer();
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -453,12 +464,7 @@ CCamera::CamControl(void)
 		}
 #endif
 
-	m_iZoneCullFrameNumWereAt++;
-	if(m_iZoneCullFrameNumWereAt > m_iCheckCullZoneThisNumFrames)
-		m_iZoneCullFrameNumWereAt = 1;
-	m_bCullZoneChecksOn = m_iZoneCullFrameNumWereAt == m_iCheckCullZoneThisNumFrames;
-	if(m_bCullZoneChecksOn)
-		m_bFailedCullZoneTestPreviously = CCullZones::CamCloseInForPlayer();
+	UpdateCullZoneCheck(this);
 
 	if(m_bLookingAtPlayer){
 		CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_CAMERA);
