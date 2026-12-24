@@ -550,6 +550,15 @@ CheckDataNotCorrupt(int32 slot, char *name)
 	return false;
 }
 
+static void
+LoadBigBuildingsOfLevel(void)
+{
+	CStreaming::RequestBigBuildings(CGame::currLevel);
+	CStreaming::LoadAllRequestedModels(false);
+	CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
+	CGame::TidyUpMemory(true, false);
+}
+
 bool
 RestoreForStartLoad()
 {
@@ -580,10 +589,7 @@ RestoreForStartLoad()
 		CCollision::SortOutCollisionAfterLoad();
 		ISLAND_LOADING_IS(LOW)
 		{
-			CStreaming::RequestBigBuildings(CGame::currLevel);
-			CStreaming::LoadAllRequestedModels(false);
-			CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
-			CGame::TidyUpMemory(true, false);
+			LoadBigBuildingsOfLevel();
 		}
 		if (CloseFile(file)) {
 			return true;
