@@ -122,6 +122,19 @@ CapitalizeWords(char *name, char *nameTemp)
 	}
 }
 
+static void
+DrawBackButton(CMenuManager *menu)
+{
+	for (int i = 0; i < 2; i++) {
+		CFont::PrintString(MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 3 - i), SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM - 5 - i), TheText.Get("FEDS_TB"));
+		if (menu->m_nHoverOption == HOVEROPTION_BACK) {
+			CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, menu->FadeIn(255)));
+		} else {
+			CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, menu->FadeIn(255)));
+		}
+	}
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -479,14 +492,7 @@ CMenuManager::DrawPlayerSetupScreen()
 	CFont::SetColor(CRGBA(0, 0, 0, FadeIn(90)));
 
 	// Back button
-	for (int i = 0; i < 2; i++) {
-		CFont::PrintString(MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 3 - i), SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM - 5 - i), TheText.Get("FEDS_TB"));
-		if (m_nHoverOption == HOVEROPTION_BACK) {
-			CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(255)));
-		} else {
-			CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, FadeIn(255)));
-		}
-	}
+	DrawBackButton(this);
 	CFont::SetRightJustifyOff();
 	CFont::SetColor(CRGBA(0, 0, 0, FadeIn(90)));
 
