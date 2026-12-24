@@ -56,6 +56,13 @@ ArmUnlessCop(CPed *newPed, int pedType)
 	}
 }
 
+static void
+FindGangOfCar(CVehicle *car, int &gangOfPed)
+{
+	while (gangOfPed < NUM_GANGS && CGangs::GetGangInfo(gangOfPed)->m_nVehicleMI != car->GetModelIndex())
+		gangOfPed++;
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -110,8 +117,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 			int gangOfPed = 0;
 			imSureThatModelIsLoaded = false;
 
-			while (gangOfPed < NUM_GANGS && CGangs::GetGangInfo(gangOfPed)->m_nVehicleMI != car->GetModelIndex())
-				gangOfPed++;
+			FindGangOfCar(car, gangOfPed);
 
 			if (gangOfPed < NUM_GANGS) {
 				pedType = gangOfPed + PEDTYPE_GANG1;
