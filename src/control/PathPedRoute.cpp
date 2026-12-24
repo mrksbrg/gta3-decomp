@@ -134,6 +134,27 @@ SetRoutePoint(CVector &point, const CVector &vecSectorStartPos, CPedPathNode *pP
 	point.y += pPathNode->nodeIdY * 0.7f;
 }
 
+static int32
+SearchStart(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedPathNode *pStartPathNode)
+{
+	int32 pathNodeIndex = 0;
+	CPedPathNode *pPreviousNode = nil;
+	for (; pathNodeIndex < 414; pathNodeIndex++)
+	{
+		pPreviousNode = pathNodesList[pathNodeIndex].prev;
+		while (pPreviousNode && pPreviousNode != pStartPathNode) {
+			AddNodesAround(pathNodes, pathNodesList, pPreviousNode, pathNodeIndex);
+			pPreviousNode = pPreviousNode->prev;
+			if (!pPreviousNode)
+				break;
+		}
+
+		if (HasReachedStart(pPreviousNode, pStartPathNode))
+			break;
+	}
+	return pathNodeIndex;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -161,21 +182,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	CPedPathNode *pStartPathNode = &pathNodes[nodeStartX][nodeStartY];
 	CPedPathNode *pEndPathNode = &pathNodes[nodeEndX][nodeEndY];
 	StartPathList(pEndPathNode, pathNodesList);
-	int32 pathNodeIndex = 0;
-	CPedPathNode *pPreviousNode = nil;
-	for (; pathNodeIndex < 414; pathNodeIndex++)
-	{
-		pPreviousNode = pathNodesList[pathNodeIndex].prev;
-		while (pPreviousNode && pPreviousNode != pStartPathNode) {
-			AddNodesAround(pathNodes, pathNodesList, pPreviousNode, pathNodeIndex);
-			pPreviousNode = pPreviousNode->prev;
-			if (!pPreviousNode)
-				break;
-		}
-
-		if (HasReachedStart(pPreviousNode, pStartPathNode))
-			break;
-	}
+	int32 pathNodeIndex = SearchStart(pathNodes, pathNodesList, pStartPathNode);
 	if (pathNodeIndex == 414)
 		return false;
 	CPedPathNode *pPathNode = pStartPathNode;
