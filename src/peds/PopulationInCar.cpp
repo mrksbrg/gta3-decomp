@@ -46,6 +46,16 @@ IsModelMissing(bool imSureThatModelIsLoaded, int model)
 	return !imSureThatModelIsLoaded && !((CPedModelInfo*)CModelInfo::GetModelInfo(model))->GetRwObject();
 }
 
+static void
+ArmUnlessCop(CPed *newPed, int pedType)
+{
+	// what??
+	if (pedType != PEDTYPE_COP) {
+		newPed->SetCurrentWeapon(WEAPONTYPE_COLT45);
+		newPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(newPed->GetWeapon()->m_eWeaponType)->m_nModelId);
+	}
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -122,11 +132,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 	CPed *newPed = CPopulation::AddPed((ePedType)pedType, preferredModel, car->GetPosition());
 	newPed->bUsesCollision = false;
 
-	// what??
-	if (pedType != PEDTYPE_COP) {
-		newPed->SetCurrentWeapon(WEAPONTYPE_COLT45);
-		newPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(newPed->GetWeapon()->m_eWeaponType)->m_nModelId);
-	}
+	ArmUnlessCop(newPed, pedType);
 	
 	// Miami leftover
 	if (car->m_vehType == VEHICLE_TYPE_BIKE) {
