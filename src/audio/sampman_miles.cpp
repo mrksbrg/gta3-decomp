@@ -123,6 +123,16 @@ static int __cdecl comp(const provider_stuff*s1,const provider_stuff*s2)
 }
 
 static void
+ListProviders(provider_stuff *pi, HPROENUM &next, U32 &n)
+{
+	n=0;
+	while (AIL_enumerate_3D_providers(&next, &pi[n].id, &pi[n].name) && (n<MAXPROVIDERS))
+	{
+		++n;
+	}
+}
+
+static void
 add_providers()
 {
 	provider_stuff pi[MAXPROVIDERS];
@@ -132,11 +142,7 @@ add_providers()
 	
 	HPROENUM next = HPROENUM_FIRST;
 	
-	n=0;
-	while (AIL_enumerate_3D_providers(&next, &pi[n].id, &pi[n].name) && (n<MAXPROVIDERS))
-	{
-		++n;
-	}
+	ListProviders(pi, next, n);
 	
 	qsort(pi,n,sizeof(pi[0]), (int(__cdecl*)(void const*, void const*))comp);
 	
