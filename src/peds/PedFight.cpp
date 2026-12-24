@@ -226,6 +226,17 @@ SetSpeedOfMoveWithoutHit(CPed *ped, CAnimBlendAssociation *currentAssoc)
 		currentAssoc->speed = 0.8f;
 }
 
+static void
+ChooseKick(bool hasShoppingBags, bool canRoundhouse, int &nextFightMove)
+{
+	nextFightMove = FIGHTMOVE_KICK;
+	if (hasShoppingBags) {
+		nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+	} else if (canRoundhouse && CGeneral::GetRandomNumber() & 1) {
+		nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -387,12 +398,7 @@ CPed::Fight(void)
 								&& neededTurn < DEGTORAD(35.0f)
 								&& (canKick || hasShoppingBags)) {
 
-								nextFightMove = FIGHTMOVE_KICK;
-								if (hasShoppingBags) {
-									nextFightMove = FIGHTMOVE_ROUNDHOUSE;
-								} else if (canRoundhouse && CGeneral::GetRandomNumber() & 1) {
-									nextFightMove = FIGHTMOVE_ROUNDHOUSE;
-								}
+								ChooseKick(hasShoppingBags, canRoundhouse, nextFightMove);
 								canAffectMultiplePeople = false;
 							} else if (nearPedDist < 2.0f && neededTurn < DEGTORAD(30.0f) && canKick) {
 								canAffectMultiplePeople = false;
