@@ -378,6 +378,14 @@ GivesWayTo(CPed *collideWith, bool weAreMissionChar, bool heIsMissionChar)
 	return heIsMissionChar || !weAreMissionChar && collideWith->m_nMoveState != PEDMOVE_STILL;
 }
 
+static void
+MakeRoomIfSeen(CPed *ped, CPed *collideWith, bool heLooksToUs)
+{
+	if (heLooksToUs) {
+		StepOutOfWay(ped, collideWith);
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -435,9 +443,7 @@ CPed::CollideWithPed(CPed *collideWith)
 #else
 				if (m_pedInObjective && collideWith == m_pedInObjective && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 #endif
-					if (heLooksToUs) {
-						StepOutOfWay(this, collideWith);
-					}
+					MakeRoomIfSeen(this, collideWith, heLooksToUs);
 				} else if (weDontLookToHim && IsPedInControl()) {
 
 					if (m_pedStats != collideWith->m_pedStats) {
