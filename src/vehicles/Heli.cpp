@@ -450,6 +450,13 @@ SearchForPlayer(CHeli *heli)
 	}
 }
 
+static bool
+IsCloseEnoughToHover(CHeli *heli, float fTargetDist, float targetHeight)
+{
+	return fTargetDist < 1.0f ||
+	       fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(heli->GetPosition(), FindPlayerCoors(), true, false, false, false, false, false);
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -568,8 +575,7 @@ CHeli::ProcessControl(void)
 	case HELI_STATUS_CHASE_PLAYER:{
 		float targetHeight;
 		ChooseChaseDistance(this, targetHeight);
-		if(fTargetDist < 1.0f ||
-		   fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(GetPosition(), FindPlayerCoors(), true, false, false, false, false, false))
+		if(IsCloseEnoughToHover(this, fTargetDist, targetHeight))
 			m_heliStatus = HELI_STATUS_HOVER;
 		}
 	}
