@@ -1523,3 +1523,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPed::PedAnimGetInCB,src/peds/PedGetInCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCollision::LoadCollisionWhenINeedIt,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::LoadCollisionWhenINeedIt,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
