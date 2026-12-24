@@ -78,6 +78,16 @@ SwitchesToNextWeapon(CPlayerPed *player, CPad *padUsed)
 #endif
 }
 
+static bool
+SwitchesToPreviousWeapon(CPlayerPed *player, CPad *padUsed)
+{
+#ifdef VC_PED_PORTS
+	return padUsed->CycleWeaponLeftJustDown() && !player->m_pPointGunAt && !player->bDontAllowWeaponChange;
+#else
+	return padUsed->CycleWeaponLeftJustDown() && !player->m_pPointGunAt;
+#endif
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -96,11 +106,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 			}
 			m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
 		}
-#ifdef VC_PED_PORTS
-	} else if (padUsed->CycleWeaponLeftJustDown() && !m_pPointGunAt && !bDontAllowWeaponChange) {
-#else
-	} else if (padUsed->CycleWeaponLeftJustDown() && !m_pPointGunAt) {
-#endif
+	} else if (SwitchesToPreviousWeapon(this, padUsed)) {
 		if (IsNotAimingThroughScope()) {
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; ; --m_nSelectedWepSlot) {
