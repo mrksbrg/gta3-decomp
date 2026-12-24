@@ -114,6 +114,12 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 	return stateToReturn;
 }
 
+static bool
+CanPunchWhileMoving(CPed *ped)
+{
+	return ped->m_nPedState != PED_FIGHT && ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL && !(ped->m_pedStats->m_flags & STAT_SHOPPING_BAGS);
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -152,7 +158,7 @@ CPed::SetAttack(CEntity *victim)
 
 	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
 		if (IsPlayer() ||
-			(m_nPedState != PED_FIGHT && m_nMoveState != PEDMOVE_NONE && m_nMoveState != PEDMOVE_STILL && !(m_pedStats->m_flags & STAT_SHOPPING_BAGS))) {
+			(CanPunchWhileMoving(this))) {
 
 			if (m_nPedState != PED_ATTACK) {
 				SetPedState(PED_ATTACK);
