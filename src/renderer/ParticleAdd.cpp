@@ -187,6 +187,25 @@ ClearParticleTimers(CParticle *pParticle)
 	pParticle->m_nAnimationSpeedTimer = 0;
 }
 
+static void
+SetParticleColor(CParticle *pParticle, tParticleSystemData *psystem, RwRGBA const &color)
+{
+	if ( color.alpha != 0 )
+		RwRGBAAssign(&pParticle->m_Color, &color);
+	else
+	{
+		RwRGBAAssign(&pParticle->m_Color, &psystem->m_RenderColouring);
+
+		if ( psystem->m_ColorFadeTime != 0 )
+			pParticle->m_nTimeWhenColorWillBeChanged = CTimer::GetTimeInMilliseconds() + psystem->m_ColorFadeTime;
+
+		if ( psystem->m_InitialColorVariation != 0 )
+		{
+			VaryParticleColor(pParticle, psystem);
+		}
+	}
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -233,20 +252,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	pParticle->m_vecParticleMovementOffset = CVector(0.0f, 0.0f, 0.0f);
 	pParticle->m_nTimeWhenColorWillBeChanged = 0;
 	
-	if ( color.alpha != 0 )
-		RwRGBAAssign(&pParticle->m_Color, &color);
-	else
-	{
-		RwRGBAAssign(&pParticle->m_Color, &psystem->m_RenderColouring);
-
-		if ( psystem->m_ColorFadeTime != 0 )
-			pParticle->m_nTimeWhenColorWillBeChanged = CTimer::GetTimeInMilliseconds() + psystem->m_ColorFadeTime;
-
-		if ( psystem->m_InitialColorVariation != 0 )
-		{
-			VaryParticleColor(pParticle, psystem);
-		}
-	}
+	SetParticleColor(pParticle, psystem, color);
 
 	pParticle->m_nRotation = nRotation;
 	
