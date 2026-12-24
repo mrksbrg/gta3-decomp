@@ -570,6 +570,21 @@ CCamera::Process(void)
 
 const float SOUND_DIST = 20.0f;
 
+static bool
+IsFirstPersonView(int16 mode)
+{
+	return mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_SNIPER ||
+	       mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       mode == CCam::MODE_M16_1STPERSON ||
+	       mode == CCam::MODE_ROCKETLAUNCHER;
+}
+
 void
 CCamera::UpdateSoundDistances(void)
 {
@@ -579,17 +594,7 @@ CCamera::UpdateSoundDistances(void)
 	float f;
 	int n;
 
-	if((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER) &&
-	   pTargetEntity->IsPed())
+	if(IsFirstPersonView(Cams[ActiveCam].Mode) && pTargetEntity->IsPed())
 		center = GetPosition() + 0.5f*GetForward();
 	else
 		center = GetPosition() + 5.0f*GetForward();
