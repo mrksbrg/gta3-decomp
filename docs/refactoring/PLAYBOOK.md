@@ -318,6 +318,12 @@ python tools/refactoring/gate.py range campaign/win-01..HEAD
   blocks with identical text need not behave the same: Recipe D can change the game there.
   Never rewrite the expression. `randoms.py FILE` lists them. Where no fault protects the
   function, `step.py` refuses such a step on a Mac: only a Windows computer can compare the order.
+  A split moves such expressions too. Its check compares their optimised code (`order.py`): where
+  that does not show the same order and no run executes the expression, the split is refused. Then
+  leave that function in its old file. On a Mac this check comes with the next replay round.
+- **Lost copies:** a new function that changes its own copy of a variable, which the old code reads
+  afterwards, loses the change. `step.py` refuses it (`copies.py`) unless the compiled code is
+  identical. Pass a reference, or return the new value.
 - **FAIL:** the tool names the first bad commit, by halving the range (about 7 builds for 100
   commits). Revert it with `git revert` in a commit of its own and run the range again.
   Never rewrite pushed history.
@@ -439,3 +445,7 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 | win | *Replayed lines*: a function that no test is known to protect may also change where runs execute every changed and added line. | Decided by the project owner, 2026-12-23 17:53; passed on to this lane. Weaker than identical code: the replay noticed 65% of the faults planted in executed code. |
 | 2026-12-23 20:35 | win | 13 more runs, one seed each (91 in all): peds with objectives of scripts, groups, gangs, trains, explosions of every kind, aiming, the remote-controlled car. | They execute 3,547 more places in the code (44,592 to 48,139 of 79,873). The 78 runs before them stay identical with the new harness, each new one repeats exactly, and the full set takes about 3 minutes. |
 | 2026-12-23 21:20 | win | Several random numbers in one expression: refused before the commit on a Mac if no fault protects the function. | Extracting the animation frame from `CParticle::Update` (9dd344b4) changed the order of the three calls in `CVector(random, random, random)`, seen in the compiled code; 16 of 91 runs differed. The step waited for the comparison on Windows, and others were built on it. |
+| 2026-12-23 21:55 | win | The check of a split also compares the optimised code of functions with several random numbers in one expression. | It compiled without optimisation, where such an order never changes. Of the splits checked so far, one does not show the same order: WaterLevel (`AddBirdsOverWater`). The runs execute it and passed. |
+| 2026-12-23 21:55 | win | A step whose new function changes a copy of a variable that is read afterwards is refused. | Such a mistake compiles without a warning, and only a run that reads the variable shows it. Of 1,907 steps in all lanes none had one. |
+| 2026-12-23 22:20 | win | The order check follows each random number to where it is stored. If a split changes the order, look for another grouping: move the function together with those it calls. | Splitting cars, waits and movement off Ped.cpp swapped the two numbers of the blood pool's position in `CPed::ProcessControl`, which no run executes, so 91 of 91 runs passed. Moved together with `Chat`, `SetWaitState` and `Wait` it keeps the order. |
+| 2026-12-23 22:20 | win | Replay rounds merge a lane with master only and take just the harness from the shared branch. | The shared branch now also holds refactored files of one lane. |

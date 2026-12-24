@@ -52,6 +52,56 @@ cMusicManager::PlayerInCar()
 	}
 }
 
+static void
+CountStationsForward(const int curRadio, int8 &pRetune, int8 gStreamedSound)
+{
+	int8 gRetuneCounter;
+
+	gRetuneCounter = gNumRetunePresses;
+	pRetune = curRadio;
+
+	if(gStreamedSound == STREAMED_SOUND_WATER_AMBIENT)
+		pRetune = STREAMED_SOUND_CITY_AMBIENT; // which is RADIO_OFF
+
+	while(gRetuneCounter) {
+		if(pRetune == RADIO_OFF) {
+			pRetune = HEAD_RADIO;
+		} else if(pRetune < USERTRACK) {
+			pRetune = pRetune + 1;
+		}
+		if(pRetune == USERTRACK) pRetune = RADIO_OFF;
+
+		--gRetuneCounter;
+	}
+}
+
+static void
+SetStationNameStyle()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_HEADING);
+	CFont::SetCentreOn();
+	// Reminder: Game doesn't have "scaling" at all, it just stretches, and it's team's decision here to not let centered text occupy all the screen.
+	//				Disable ASPECT_RATIO_SCALE and it'll go back to default behaviour; stretching.
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+}
+
+static bool
+CanShowStationName(cMusicManager *manager)
+{
+	return !CTimer::GetIsPaused() && !TheCamera.m_WideScreenOn && manager->PlayerInCar();
+}
+
+static bool
+IsSwitchingToMp3Player(cMusicManager *manager)
+{
+	return manager->m_nNextTrack == STREAMED_SOUND_RADIO_MP3_PLAYER && manager->m_nPlayingTrack != STREAMED_SOUND_RADIO_MP3_PLAYER;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -61,7 +111,7 @@ cMusicManager::DisplayRadioStationName()
 	static wchar *pCurrentStation = nil;
 	static uint8 cDisplay = 0;
 
-	if(!CTimer::GetIsPaused() && !TheCamera.m_WideScreenOn && PlayerInCar() &&
+	if(CanShowStationName(this) &&
 	   !CReplay::IsPlayingBack()) {
 		if(m_bPlayerInCar && !m_bPreviousPlayerInCar)
 			pCurrentStation = nil;
@@ -119,22 +169,7 @@ cMusicManager::DisplayRadioStationName()
 			pRetune = gNumRetunePresses + gStreamedSound;
 
 			if(pRetune >= USERTRACK) {
-				gRetuneCounter = gNumRetunePresses;
-				pRetune = curRadio;
-
-				if(gStreamedSound == STREAMED_SOUND_WATER_AMBIENT)
-					pRetune = STREAMED_SOUND_CITY_AMBIENT; // which is RADIO_OFF
-
-				while(gRetuneCounter) {
-					if(pRetune == RADIO_OFF) {
-						pRetune = HEAD_RADIO;
-					} else if(pRetune < USERTRACK) {
-						pRetune = pRetune + 1;
-					}
-					if(pRetune == USERTRACK) pRetune = RADIO_OFF;
-
-					--gRetuneCounter;
-				}
+				CountStationsForward(curRadio, pRetune, gStreamedSound);
 			}
 		}
 
@@ -170,7 +205,7 @@ cMusicManager::DisplayRadioStationName()
 		};
 
 		if(pCurrentStation != string ||
-			m_nNextTrack == STREAMED_SOUND_RADIO_MP3_PLAYER && m_nPlayingTrack != STREAMED_SOUND_RADIO_MP3_PLAYER) {
+			IsSwitchingToMp3Player(this)) {
 			pCurrentStation = string;
 			cDisplay = 60;
 		} else {
@@ -182,16 +217,7 @@ cMusicManager::DisplayRadioStationName()
 #endif
 		}
 
-		CFont::SetJustifyOff();
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetPropOn();
-		CFont::SetFontStyle(FONT_HEADING);
-		CFont::SetCentreOn();
-		// Reminder: Game doesn't have "scaling" at all, it just stretches, and it's team's decision here to not let centered text occupy all the screen.
-		//				Disable ASPECT_RATIO_SCALE and it'll go back to default behaviour; stretching.
-		CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
+		SetStationNameStyle();
 #ifdef FIX_BUGS
 		CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y(2.0f), pCurrentStation);
 #else

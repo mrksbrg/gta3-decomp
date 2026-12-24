@@ -19,14 +19,36 @@
 #include "Darkel.h"
 #include "SaveBuf.h"
 
+static bool
+CanLeaveLeftRear(CVehicle *vehicle)
+{
+	return vehicle->pPassengers[1] &&
+		!(vehicle->m_nGettingInFlags & CAR_DOOR_FLAG_LR) &&
+		vehicle->IsRoomForPedToLeaveCar(CAR_DOOR_LR, nil);
+}
+
+static bool
+CanLeaveRightRear(CVehicle *vehicle)
+{
+	return vehicle->pPassengers[2] &&
+		!(vehicle->m_nGettingInFlags & CAR_DOOR_FLAG_RR) &&
+		vehicle->IsRoomForPedToLeaveCar(CAR_DOOR_RR, nil);
+}
+
+static bool
+CanLeaveRightFront(CVehicle *vehicle)
+{
+	return vehicle->pPassengers[0] &&
+		!(vehicle->m_nGettingInFlags & CAR_DOOR_FLAG_RF) &&
+		vehicle->IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil);
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
 	if (m_nNumPassengers >= m_nNumMaxPassengers)
 		return false;
-	if (pPassengers[1] &&
-		!(m_nGettingInFlags & CAR_DOOR_FLAG_LR) &&
-		IsRoomForPedToLeaveCar(CAR_DOOR_LR, nil)) {
+	if (CanLeaveLeftRear(this)) {
 		if (!pPassengers[2] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RR)) {
 			pPassengers[2] = pPassengers[1];
 			pPassengers[1] = nil;
@@ -41,9 +63,7 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		}
 		return false;
 	}
-	if (pPassengers[2] &&
-		!(m_nGettingInFlags & CAR_DOOR_FLAG_RR) &&
-		IsRoomForPedToLeaveCar(CAR_DOOR_RR, nil)) {
+	if (CanLeaveRightRear(this)) {
 		if (!pPassengers[1] && !(m_nGettingInFlags & CAR_DOOR_FLAG_LR)) {
 			pPassengers[1] = pPassengers[2];
 			pPassengers[2] = nil;
@@ -58,9 +78,7 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		}
 		return false;
 	}
-	if (pPassengers[0] &&
-		!(m_nGettingInFlags & CAR_DOOR_FLAG_RF) &&
-		IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil)) {
+	if (CanLeaveRightFront(this)) {
 		if (!pPassengers[1] && !(m_nGettingInFlags & CAR_DOOR_FLAG_LR)) {
 			pPassengers[1] = pPassengers[0];
 			pPassengers[0] = nil;
@@ -156,12 +174,18 @@ CVehicle::CanBeDeleted(void)
 	return true;
 }
 
+static bool
+IsLockedForPeds(CVehicle *vehicle)
+{
+	return vehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY ||
+		vehicle->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE;
+}
+
 bool
 CVehicle::CanPedOpenLocks(CPed *ped)
 {
 	if(m_nDoorLock == CARLOCK_LOCKED ||
-	   m_nDoorLock == CARLOCK_LOCKED_INITIALLY ||
-	   m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE)
+	   IsLockedForPeds(this))
 		return false;
 	if(ped->IsPlayer() && m_nDoorLock == CARLOCK_LOCKOUT_PLAYER_ONLY)
 		return false;
@@ -308,6 +332,12 @@ CVehicle::AddPassenger(CPed *passenger)
 	return false;
 }
 
+static bool
+IsSeatFree(CVehicle *vehicle, uint8 n)
+{
+	return n < vehicle->m_nNumMaxPassengers && vehicle->pPassengers[n] == nil;
+}
+
 bool
 CVehicle::AddPassenger(CPed *passenger, uint8 n)
 {
@@ -319,7 +349,7 @@ CVehicle::AddPassenger(CPed *passenger, uint8 n)
 		passenger->GetPosition().y - GetPosition().y,
 		0.0f);
 
-	if(n < m_nNumMaxPassengers && pPassengers[n] == nil){
+	if(IsSeatFree(this, n)){
 		pPassengers[n] = passenger;
 		m_nNumPassengers++;
 		return true;

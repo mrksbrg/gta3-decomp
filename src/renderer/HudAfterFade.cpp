@@ -261,57 +261,80 @@ SetScriptTextBackground(intro_text_line &line)
 		CFont::SetPropOff();
 }
 
+static void
+StepHelpMessageFade(float &fAlpha)
+{
+	switch (CHud::m_HelpMessageState) {
+	case 1:
+		fAlpha = 225.0f;
+		CHud::m_HelpMessageFadeTimer = 600;
+		if (CHud::m_HelpMessageTimer > CHud::m_HelpMessageDisplayTime * 1000.0f || CHud::m_HelpMessageQuick && CHud::m_HelpMessageTimer > 1500.0f) {
+			CHud::m_HelpMessageFadeTimer = 600;
+			CHud::m_HelpMessageState = 3;
+		}
+		break;
+	case 2:
+		CHud::m_HelpMessageFadeTimer += 2 * CTimer::GetTimeStepInMilliseconds();
+		if (CHud::m_HelpMessageFadeTimer > 0) {
+			CHud::m_HelpMessageState = 1;
+			CHud::m_HelpMessageFadeTimer = 0;
+		}
+		fAlpha = CHud::m_HelpMessageFadeTimer / 1000.0f * 225.0f;
+		break;
+	case 3:
+		CHud::m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
+		if (CHud::m_HelpMessageFadeTimer < 0) {
+			CHud::m_HelpMessageState = 0;
+			CHud::m_HelpMessageFadeTimer = 0;
+		}
+		fAlpha = CHud::m_HelpMessageFadeTimer / 1000.0f * 225.0f;
+		break;
+	case 4:
+		CHud::m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
+		if (CHud::m_HelpMessageFadeTimer < 0) {
+			CHud::m_HelpMessageState = 2;
+			CHud::m_HelpMessageFadeTimer = 0;
+			CMessages::WideStringCopy(CHud::m_HelpMessageToPrint, CHud::m_LastHelpMessage, HELP_MSG_LENGTH);
+		}
+		fAlpha = CHud::m_HelpMessageFadeTimer / 1000.0f * 225.0f;
+		break;
+	default:
+		break;
+	}
+}
+
+static void
+StartNewHelpMessage()
+{
+	if (!CMessages::WideStringCompare(CHud::m_HelpMessage, CHud::m_LastHelpMessage, HELP_MSG_LENGTH)) {
+		StartHelpMessageFade();
+		CMessages::WideStringCopy(CHud::m_LastHelpMessage, CHud::m_HelpMessage, HELP_MSG_LENGTH);
+	}
+}
+
+static void
+FadeMissionTitle()
+{
+	if (BigMessageX[1] >= SCREEN_WIDTH - SCREEN_SCALE_X_FIX(20.0f))
+	{
+		FadeOutMissionTitle();
+	} else {
+		FadeInMissionTitle();
+	}
+}
+
 void CHud::DrawAfterFade()
 {
 	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
 		return;
 
 	if (m_HelpMessage[0]) {
-		if (!CMessages::WideStringCompare(m_HelpMessage, m_LastHelpMessage, HELP_MSG_LENGTH)) {
-			StartHelpMessageFade();
-			CMessages::WideStringCopy(m_LastHelpMessage, m_HelpMessage, HELP_MSG_LENGTH);
-		}
+		StartNewHelpMessage();
 
 		float fAlpha = 225.0f;
 
 		if (m_HelpMessageState != 0) {
-			switch (m_HelpMessageState) {
-			case 1:
-				fAlpha = 225.0f;
-				m_HelpMessageFadeTimer = 600;
-				if (m_HelpMessageTimer > m_HelpMessageDisplayTime * 1000.0f || m_HelpMessageQuick && m_HelpMessageTimer > 1500.0f) {
-					m_HelpMessageFadeTimer = 600;
-					m_HelpMessageState = 3;
-				}
-				break;
-			case 2:
-				m_HelpMessageFadeTimer += 2 * CTimer::GetTimeStepInMilliseconds();
-				if (m_HelpMessageFadeTimer > 0) {
-					m_HelpMessageState = 1;
-					m_HelpMessageFadeTimer = 0;
-				}
-				fAlpha = m_HelpMessageFadeTimer / 1000.0f * 225.0f;
-				break;
-			case 3:
-				m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
-				if (m_HelpMessageFadeTimer < 0) {
-					m_HelpMessageState = 0;
-					m_HelpMessageFadeTimer = 0;
-				}
-				fAlpha = m_HelpMessageFadeTimer / 1000.0f * 225.0f;
-				break;
-			case 4:
-				m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
-				if (m_HelpMessageFadeTimer < 0) {
-					m_HelpMessageState = 2;
-					m_HelpMessageFadeTimer = 0;
-					CMessages::WideStringCopy(m_HelpMessageToPrint, m_LastHelpMessage, HELP_MSG_LENGTH);
-				}
-				fAlpha = m_HelpMessageFadeTimer / 1000.0f * 225.0f;
-				break;
-			default:
-				break;
-			}
+			StepHelpMessageFade(fAlpha);
 
 			m_HelpMessageTimer += CTimer::GetTimeStepInMilliseconds();
 
@@ -440,12 +463,7 @@ void CHud::DrawAfterFade()
 			CFont::SetRightJustifyOn();
 			CFont::SetFontStyle(FONT_HEADING);
 			
-			if (BigMessageX[1] >= SCREEN_WIDTH - SCREEN_SCALE_X_FIX(20.0f))
-			{
-				FadeOutMissionTitle();
-			} else {
-				FadeInMissionTitle();
-			}
+			FadeMissionTitle();
 
 			CFont::SetColor(CRGBA(40, 40, 40, BigMessageAlpha[1]));
 #ifdef BETA_SLIDING_TEXT

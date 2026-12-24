@@ -90,6 +90,19 @@ CPed::IsTemporaryObjective(eObjective objective)
 		objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER;
 }
 
+static void
+ReplaceSimpleObjective(CPed *ped, eObjective newObj)
+{
+	if (ped->IsTemporaryObjective(ped->m_objective)) {
+		ped->m_prevObjective = newObj;
+	} else {
+		if (ped->m_objective != newObj)
+			ped->SetStoredObjective();
+
+		ped->m_objective = newObj;
+	}
+}
+
 void
 CPed::SetObjective(eObjective newObj)
 {
@@ -125,14 +138,7 @@ CPed::SetObjective(eObjective newObj)
 		if (m_objective == newObj)
 			return;
 
-		if (IsTemporaryObjective(m_objective)) {
-			m_prevObjective = newObj;
-		} else {
-			if (m_objective != newObj)
-				SetStoredObjective();
-
-			m_objective = newObj;
-		}
+		ReplaceSimpleObjective(this, newObj);
 		bObjectiveCompleted = false;
 
 		switch (newObj) {
@@ -146,6 +152,37 @@ CPed::SetObjective(eObjective newObj)
 				break;
 			default:
 				break;
+		}
+	}
+}
+
+static void
+ReplaceObjective(CPed *ped, eObjective newObj)
+{
+	ped->bObjectiveCompleted = false;
+	if (ped->IsTemporaryObjective(ped->m_objective) && !ped->IsTemporaryObjective(newObj)) {
+		ped->m_prevObjective = newObj;
+	} else {
+		if (ped->m_objective != newObj) {
+			if (ped->IsTemporaryObjective(newObj))
+				ped->ForceStoredObjective(newObj);
+			else
+				ped->SetStoredObjective();
+		}
+		ped->m_objective = newObj;
+	}
+}
+
+static void
+WaitForTurnToLeaveBus(CPed *ped)
+{
+	ped->m_carInObjective->RegisterReference((CEntity **)&ped->m_carInObjective);
+	if (ped->m_carInObjective->bIsBus && ped->m_leaveCarTimer == 0) {
+		for (int i = 0; i < ped->m_carInObjective->m_nNumMaxPassengers; i++) {
+			if (ped->m_carInObjective->pPassengers[i] == ped) {
+				ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 1200 * i;
+				break;
+			}
 		}
 	}
 }
@@ -213,18 +250,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 #ifdef VC_PED_PORTS
 	ClearPointGunAt();
 #endif
-	bObjectiveCompleted = false;
-	if (IsTemporaryObjective(m_objective) && !IsTemporaryObjective(newObj)) {
-		m_prevObjective = newObj;
-	} else {
-		if (m_objective != newObj) {
-			if (IsTemporaryObjective(newObj))
-				ForceStoredObjective(newObj);
-			else
-				SetStoredObjective();
-		}
-		m_objective = newObj;
-	}
+	ReplaceObjective(this, newObj);
 
 	switch (newObj) {
 		case OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT:
@@ -262,15 +288,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 #endif
 		case OBJECTIVE_FLEE_CAR:
 			m_carInObjective = (CVehicle*)entity;
-			m_carInObjective->RegisterReference((CEntity **)&m_carInObjective);
-			if (m_carInObjective->bIsBus && m_leaveCarTimer == 0) {
-				for (int i = 0; i < m_carInObjective->m_nNumMaxPassengers; i++) {
-					if (m_carInObjective->pPassengers[i] == this) {
-						m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 1200 * i;
-						break;
-					}
-				}
-			}
+			WaitForTurnToLeaveBus(this);
 
 			break;
 		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
@@ -353,6 +371,24 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	}
 }
 
+static void
+StartRouteObjective(CPed *ped, eObjective newObj, int16 routePoint, int16 routeType)
+{
+	ped->bObjectiveCompleted = false;
+	if (ped->IsTemporaryObjective(ped->m_objective)) {
+		ped->m_prevObjective = newObj;
+	} else {
+		if (ped->m_objective != newObj)
+			ped->SetStoredObjective();
+
+		ped->m_objective = newObj;
+	}
+
+	if (newObj == OBJECTIVE_FOLLOW_ROUTE) {
+		ped->SetFollowRoute(routePoint, routeType);
+	}
+}
+
 // Only used in 01E1: SET_CHAR_OBJ_FOLLOW_ROUTE opcode
 // IDA fails very badly in here, puts a fake loop and ignores SetFollowRoute call...
 void
@@ -369,19 +405,7 @@ CPed::SetObjective(eObjective newObj, int16 routePoint, int16 routeType)
 	if (m_objective == newObj && newObj == OBJECTIVE_FOLLOW_ROUTE && m_routeLastPoint == routePoint && m_routeType == routeType)
 		return;
 
-	bObjectiveCompleted = false;
-	if (IsTemporaryObjective(m_objective)) {
-		m_prevObjective = newObj;
-	} else {
-		if (m_objective != newObj)
-			SetStoredObjective();
-
-		m_objective = newObj;
-	}
-
-	if (newObj == OBJECTIVE_FOLLOW_ROUTE) {
-		SetFollowRoute(routePoint, routeType);
-	}
+	StartRouteObjective(this, newObj, routePoint, routeType);
 }
 
 void
@@ -496,13 +520,19 @@ CPed::ClearObjective(void)
 	}
 }
 
+static bool
+IsNotUsingCar(CPed *ped)
+{
+	return ped->m_objective != OBJECTIVE_LEAVE_CAR && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 void
 CPed::RestorePreviousObjective(void)
 {
 	if (m_objective == OBJECTIVE_NONE)
 		return;
 
-	if (m_objective != OBJECTIVE_LEAVE_CAR && m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER
+	if (IsNotUsingCar(this)
 #if defined VC_PED_PORTS || defined FIX_BUGS
 		&& m_nPedState != PED_CARJACK
 #endif

@@ -155,14 +155,20 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 }
 
 static void
+RemoveOldTempObject(CObject *obj)
+{
+	if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
+		CWorld::Remove(obj);
+		delete obj;
+	}
+}
+
+static void
 ManageObject(CObject *obj, const CVector &playerPos)
 {
 	if ((obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
 		(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f) {
-		if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
-			CWorld::Remove(obj);
-			delete obj;
-		}
+		RemoveOldTempObject(obj);
 	} else {
 		if (obj->ObjectCreatedBy == TEMP_OBJECT) {
 			CWorld::Remove(obj);
@@ -171,6 +177,18 @@ ManageObject(CObject *obj, const CVector &playerPos)
 			CPopulation::ConvertToDummyObject(obj);
 		}
 	}
+}
+
+static bool
+IsPedToManage(CPed *ped)
+{
+	return ped && !ped->IsPlayer() && ped->CanBeDeleted() && !ped->bInVehicle;
+}
+
+static bool
+IsTooFarAway(float dist, CPed *ped)
+{
+	return !ped->bCullExtraFarAway && CPopulation::PedCreationDistMultiplier() * PED_REMOVE_DIST * TheCamera.GenerationDistMultiplier < dist;
 }
 
 void
@@ -206,7 +224,7 @@ CPopulation::ManagePopulation(void)
 #endif
 		CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
 
-		if (ped && !ped->IsPlayer() && ped->CanBeDeleted() && !ped->bInVehicle) {
+		if (IsPedToManage(ped)) {
 			if (ped->m_nPedState == PED_DEAD && CTimer::GetTimeInMilliseconds() - ped->m_bloodyFootprintCountOrDeathTime > 60000)
 				ped->bFadeOut = true;
 
@@ -219,7 +237,7 @@ CPopulation::ManagePopulation(void)
 
 			bool pedIsFarAway = false;
 			if (PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
-				|| (!ped->bCullExtraFarAway && PedCreationDistMultiplier() * PED_REMOVE_DIST * TheCamera.GenerationDistMultiplier < dist)
+				|| IsTooFarAway(dist, ped)
 #ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
 				|| (PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT < dist
 				&& !ped->GetIsOnScreen()

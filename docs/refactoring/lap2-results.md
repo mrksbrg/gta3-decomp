@@ -2,6 +2,10 @@
 
 ## Rounds, newest first
 
+- 2026-12-23 21:47 PASSED: campaign/lap1-02 at 5973128d, campaign/lap2-02 at c9d081a6 and campaign/mac-03 at 7c40afd1, merged together with master d3956e22, 91 of 91
+- 2026-12-23 22:12 PASSED: campaign/lap2-03 at 8839c8b0e69d38453d85d9137f4bb1dcb687f26e, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
+- 2026-12-23 22:07 PASSED: campaign/lap2-03 at 3a1008fa6d84988a3000a78d68446ee0a0259517, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
+- 2026-12-23 21:35 PASSED: campaign/lap2-02 at c9d081a66fb05ce879b0158d74f092a7ae6a3426, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
 - 2026-12-23 20:56 PASSED: campaign/lap2-02 at f46e98abed519cf1d3c6c52dff050618e0a23ec4, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 91 of 91
 - 2026-12-23 19:53 PASSED: campaign/lap2-02 at e048a2887a51a8ca06a0fea928e50e1f07486591, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
 - 2026-12-23 19:48 PASSED: campaign/lap2-02 at 4cebad262ac9e73505c43a5d02c9cbad7f0ccf95, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
@@ -40,3 +44,6 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `c0761f5546c6c6e2206903ef2f505bfcad49765f..4cebad262ac9e73505c43a5d02c9cbad7f0ccf95` | 67 commits | all 78 runs, merged with a5239741b2 | passed |
 | `c0761f5546c6c6e2206903ef2f505bfcad49765f..e048a2887a51a8ca06a0fea928e50e1f07486591` | 92 commits | all 78 runs, merged with 3a2e6e0eaf | passed |
 | `e459ead7656f8a315690bb3c600596d120447c55..f46e98abed519cf1d3c6c52dff050618e0a23ec4` | 115 commits | all 91 runs, merged with the shared branch only | passed |
+| `ce46a3215fae3f66f3239e5dbbec140fce49cff6..c9d081a66fb05ce879b0158d74f092a7ae6a3426` | 224 commits | all 91 runs, merged with 3f8c912752; s21_seed3 differed once: diverged at frame 1832; again 0 of 20, base 0 of 20 | passed |
+| `9c25470b66f0a960c2b9f4abc3685c4f4428c0f4..3a1008fa6d84988a3000a78d68446ee0a0259517` | 317 commits | all 91 runs, merged with the shared branch only | passed |
+| `1973c75e3d4adca895c068816982564f8a1ec4ee..8839c8b0e69d38453d85d9137f4bb1dcb687f26e` | 347 commits | all 91 runs, merged with the shared branch only | passed |

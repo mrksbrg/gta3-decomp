@@ -176,6 +176,21 @@ GoToCover(CPed *ped)
 	return justDucked;
 }
 
+static void
+StopInCover(CPed *ped)
+{
+	ped->bKindaStayInSamePlace = true;
+	ped->bDuckAndCover = false;
+	ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
+	if (IsSeekingVehicle(ped))
+		((CVehicle*)ped->m_pSeekTarget)->m_numPedsUseItAsCover++;
+
+	ped->SetIdle();
+	ped->SetMoveState(PEDMOVE_STILL);
+	ped->SetMoveAnim();
+	LookAtPedInObjective(ped);
+}
+
 bool
 CPed::DuckAndCover(void)
 {
@@ -201,19 +216,16 @@ CPed::DuckAndCover(void)
 	if (!Seek())
 		return true;
 
-	bKindaStayInSamePlace = true;
-	bDuckAndCover = false;
-	m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-	if (IsSeekingVehicle(this))
-		((CVehicle*)m_pSeekTarget)->m_numPedsUseItAsCover++;
-	
-	SetIdle();
-	SetMoveState(PEDMOVE_STILL);
-	SetMoveAnim();
-	LookAtPedInObjective(this);
+	StopInCover(this);
 
 	m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(3000, 6000);
 	return false;
+}
+
+static bool
+IsAttackingOrAiming(CPed *ped)
+{
+	return ped->m_nPedState == PED_ATTACK || ped->m_nPedState == PED_AIM_GUN;
 }
 
 void
@@ -222,7 +234,7 @@ CPed::SetDuck(uint32 time)
 	if (bIsDucking || CTimer::GetTimeInMilliseconds() <= m_duckTimer)
 		return;
 
-	if (bCrouchWhenShooting && (m_nPedState == PED_ATTACK || m_nPedState == PED_AIM_GUN)) {
+	if (bCrouchWhenShooting && IsAttackingOrAiming(this)) {
 		CAnimBlendAssociation *duckAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_LOW);
 		if (!duckAssoc || duckAssoc->blendDelta < 0.0f) {
 			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_LOW, 4.0f);
@@ -246,6 +258,17 @@ CPed::Duck(void)
 		ClearDuck();
 }
 
+static void
+StandUpToShoot(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RBLOCK_SHOOT);
+	if (!animAssoc || animAssoc->blendDelta < 0.0f) {
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
+	}
+}
+
 void
 CPed::ClearDuck(void)
 {
@@ -265,8 +288,5 @@ CPed::ClearDuck(void)
 	if (m_nPedState != PED_ATTACK && m_nPedState != PED_AIM_GUN)
 		return;
 
-	animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RBLOCK_SHOOT);
-	if (!animAssoc || animAssoc->blendDelta < 0.0f) {
-		CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
-	}
+	StandUpToShoot(this);
 }

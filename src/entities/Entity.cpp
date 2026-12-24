@@ -287,20 +287,45 @@ IsMineModel(int32 mi)
 		mi == MI_BRIEFCASE;
 }
 
+static void
+PreRenderBuilding(CEntity *entity)
+{
+	if(entity->GetModelIndex() == MI_RAILTRACKS){
+		CShadows::StoreShadowForPole(entity, 0.0f, -10.949f, 5.0f, 8.0f, 1.0f, 0);
+		CShadows::StoreShadowForPole(entity, 0.0f, 10.949f, 5.0f, 8.0f, 1.0f, 1);
+	}else if(IsTreeModel(entity->GetModelIndex())){
+		CShadows::StoreShadowForTree(entity);
+		entity->ModifyMatrixForTreeInWind();
+	}else if(IsBannerModel(entity->GetModelIndex())){
+		entity->ModifyMatrixForBannerInWind();
+	}
+}
+
+static void
+StoreLampPostShadow(CEntity *entity)
+{
+	if(entity->GetModelIndex() == MI_TRAFFICLIGHTS){
+		CTrafficLights::DisplayActualLight(entity);
+		CShadows::StoreShadowForPole(entity, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
+	}else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS1)
+		CShadows::StoreShadowForPole(entity, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS2)
+		CShadows::StoreShadowForPole(entity, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_SINGLESTREETLIGHTS3)
+		CShadows::StoreShadowForPole(entity, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_DOUBLESTREETLIGHTS)
+		CShadows::StoreShadowForPole(entity, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
+	else if(entity->GetModelIndex() == MI_STREETLAMP1 ||
+	        entity->GetModelIndex() == MI_STREETLAMP2)
+		CShadows::StoreShadowForPole(entity, 0.0f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+}
+
 void
 CEntity::PreRender(void)
 {
 	switch(m_type){
 	case ENTITY_TYPE_BUILDING:
-		if(GetModelIndex() == MI_RAILTRACKS){
-			CShadows::StoreShadowForPole(this, 0.0f, -10.949f, 5.0f, 8.0f, 1.0f, 0);
-			CShadows::StoreShadowForPole(this, 0.0f, 10.949f, 5.0f, 8.0f, 1.0f, 1);
-		}else if(IsTreeModel(GetModelIndex())){
-			CShadows::StoreShadowForTree(this);
-			ModifyMatrixForTreeInWind();
-		}else if(IsBannerModel(GetModelIndex())){
-			ModifyMatrixForBannerInWind();
-		}
+		PreRenderBuilding(this);
 		break;
 	case ENTITY_TYPE_OBJECT:
 		if(GetModelIndex() == MI_COLLECTABLE1){
@@ -358,20 +383,7 @@ CEntity::PreRender(void)
 		}
 		// fall through
 	case ENTITY_TYPE_DUMMY:
-		if(GetModelIndex() == MI_TRAFFICLIGHTS){
-			CTrafficLights::DisplayActualLight(this);
-			CShadows::StoreShadowForPole(this, 2.957f, 0.147f, 0.0f, 16.0f, 0.4f, 0);
-		}else if(GetModelIndex() == MI_SINGLESTREETLIGHTS1)
-			CShadows::StoreShadowForPole(this, 0.744f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_SINGLESTREETLIGHTS2)
-			CShadows::StoreShadowForPole(this, 0.043f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_SINGLESTREETLIGHTS3)
-			CShadows::StoreShadowForPole(this, 1.143f, 0.145f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_DOUBLESTREETLIGHTS)
-			CShadows::StoreShadowForPole(this, 0.0f, -0.048f, 0.0f, 16.0f, 0.4f, 0);
-		else if(GetModelIndex() == MI_STREETLAMP1 ||
-		        GetModelIndex() == MI_STREETLAMP2)
-			CShadows::StoreShadowForPole(this, 0.0f, 0.0f, 0.0f, 16.0f, 0.4f, 0);
+		StoreLampPostShadow(this);
 		break;
 	}
 

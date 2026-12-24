@@ -510,6 +510,75 @@ IsDoorBusy(CPlayerPed *player, CAnimBlendAssociation *rollDoorAssoc)
 	return player->m_pMyVehicle->m_nGettingOutFlags & CAR_DOOR_FLAG_LF || rollDoorAssoc;
 }
 
+static void
+StopGettingInOnRequest(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed && !padUsed->ArePlayerControlsDisabled()) {
+		if (GivesUpGettingIn(padUsed)) {
+
+			player->RestorePreviousState();
+			if (player->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || player->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+				player->RestorePreviousObjective();
+			}
+		}
+	}
+}
+
+static void
+LookBehindOrStopLooking(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed) {
+		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
+			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
+
+			LookWhereCameraLooks(player);
+		}
+	}
+	if (player->m_nMoveState == PEDMOVE_SPRINT && player->bIsLooking) {
+		player->ClearLookFlag();
+		player->SetLookTimer(250);
+	}
+}
+
+static void
+SetSpeedToVehicle(CPlayerPed *player)
+{
+	if (player->bVehEnterDoorIsBlocked || player->bKindaStayInSamePlace) {
+		player->m_fMoveSpeed = 0.0f;
+	} else {
+		player->m_fMoveSpeed = Min(2.0f, 2.0f * (player->m_vecSeekPos - player->GetPosition()).Magnitude2D());
+	}
+}
+
+static void
+UpdateWeapon(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed && player->IsPedShootable()) {
+		player->ProcessWeaponSwitch(padUsed);
+		player->GetWeapon()->Update(player->m_audioEntityId);
+	}
+}
+
+static void
+RestoreEnergy(CPlayerPed *player)
+{
+	if (player->m_nMoveState != PEDMOVE_RUN && player->m_nMoveState != PEDMOVE_SPRINT)
+		player->RestoreSprintEnergy(1.0f);
+	else if (player->m_nMoveState == PEDMOVE_RUN)
+		player->RestoreSprintEnergy(0.3f);
+}
+
+static void
+WalkToSeekPos(CPlayerPed *player)
+{
+	SetSpeedOfMoveState(player);
+	player->SetRealMoveAnim();
+	if (player->Seek()) {
+		player->RestorePreviousState();
+		player->SetMoveState(PEDMOVE_STILL);
+	}
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -528,10 +597,7 @@ CPlayerPed::ProcessControl(void)
 	m_pWanted->Update();
 	CEntity::PruneReferences();
 
-	if (m_nMoveState != PEDMOVE_RUN && m_nMoveState != PEDMOVE_SPRINT)
-		RestoreSprintEnergy(1.0f);
-	else if (m_nMoveState == PEDMOVE_RUN)
-		RestoreSprintEnergy(0.3f);
+	RestoreEnergy(this);
 
 	if (m_nPedState == PED_DEAD) {
 		ClearWeaponTarget();
@@ -609,32 +675,15 @@ CPlayerPed::ProcessControl(void)
 
 			// fall through
 		case PED_SEEK_POS:
-			SetSpeedOfMoveState(this);
-			SetRealMoveAnim();
-			if (Seek()) {
-				RestorePreviousState();
-				SetMoveState(PEDMOVE_STILL);
-			}
+			WalkToSeekPos(this);
 			break;
 		case PED_SNIPER_MODE:
 			ControlFirstPersonWeapon(this, padUsed);
 			break;
 		case PED_SEEK_CAR:
 		case PED_SEEK_IN_BOAT:
-			if (bVehEnterDoorIsBlocked || bKindaStayInSamePlace) {
-				m_fMoveSpeed = 0.0f;
-			} else {
-				m_fMoveSpeed = Min(2.0f, 2.0f * (m_vecSeekPos - GetPosition()).Magnitude2D());
-			}
-			if (padUsed && !padUsed->ArePlayerControlsDisabled()) {
-				if (GivesUpGettingIn(padUsed)) {
-
-					RestorePreviousState();
-					if (m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-						RestorePreviousObjective();
-					}
-				}
-			}
+			SetSpeedToVehicle(this);
+			StopGettingInOnRequest(this, padUsed);
 			if (padUsed && padUsed->GetSprint())
 				m_nMoveState = PEDMOVE_SPRINT;
 			SetRealMoveAnim();
@@ -665,22 +714,9 @@ CPlayerPed::ProcessControl(void)
 		default:
 			break;
 	}
-	if (padUsed && IsPedShootable()) {
-		ProcessWeaponSwitch(padUsed);
-		GetWeapon()->Update(m_audioEntityId);
-	}
+	UpdateWeapon(this, padUsed);
 	ProcessAnimGroups();
-	if (padUsed) {
-		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
-			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
-
-			LookWhereCameraLooks(this);
-		}
-	}
-	if (m_nMoveState == PEDMOVE_SPRINT && bIsLooking) {
-		ClearLookFlag();
-		SetLookTimer(250);
-	}
+	LookBehindOrStopLooking(this, padUsed);
 
 	CheckHowLongPlayerStandsStill(this);
 

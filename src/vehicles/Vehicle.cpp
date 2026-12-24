@@ -47,6 +47,25 @@ void CVehicle::operator delete(void *p, int handle) throw() { CPools::GetVehicle
 #define DAMAGE_HEALTH_TO_CATCH_FIRE (250.0f)
 
 
+static void
+ResetAutoPilot(CVehicle *vehicle)
+{
+	if(vehicle->m_audioEntityId >= 0)
+		DMAudio.SetEntityStatus(vehicle->m_audioEntityId, TRUE);
+	vehicle->m_nRadioStation = CGeneral::GetRandomNumber() % USERTRACK;
+	vehicle->m_pCurGroundEntity = nil;
+	vehicle->m_bRainAudioCounter = 0;
+	vehicle->m_bRainSamplesCounter = 0;
+	vehicle->m_comedyControlState = 0;
+	vehicle->m_aCollPolys[0].valid = false;
+	vehicle->m_aCollPolys[1].valid = false;
+	vehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+	vehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
+	vehicle->AutoPilot.m_nTimeToStartMission = CTimer::GetTimeInMilliseconds();
+	vehicle->AutoPilot.m_bStayInCurrentLevel = false;
+	vehicle->AutoPilot.m_bIgnorePathfinding = false;
+}
+
 CVehicle::CVehicle(uint8 CreatedBy)
 {
 	int i;
@@ -108,20 +127,7 @@ CVehicle::CVehicle(uint8 CreatedBy)
 	m_nLastWeaponDamage = -1;
 	m_fMapObjectHeightAhead = m_fMapObjectHeightBehind = 0.0f;
 	m_audioEntityId = DMAudio.CreateEntity(AUDIOTYPE_PHYSICAL, this);
-	if(m_audioEntityId >= 0)
-		DMAudio.SetEntityStatus(m_audioEntityId, TRUE);
-	m_nRadioStation = CGeneral::GetRandomNumber() % USERTRACK;
-	m_pCurGroundEntity = nil;
-	m_bRainAudioCounter = 0;
-	m_bRainSamplesCounter = 0;
-	m_comedyControlState = 0;
-	m_aCollPolys[0].valid = false;
-	m_aCollPolys[1].valid = false;
-	AutoPilot.m_nCarMission = MISSION_NONE;
-	AutoPilot.m_nTempAction = TEMPACT_NONE;
-	AutoPilot.m_nTimeToStartMission = CTimer::GetTimeInMilliseconds();
-	AutoPilot.m_bStayInCurrentLevel = false;
-	AutoPilot.m_bIgnorePathfinding = false;
+	ResetAutoPilot(this);
 }
 
 CVehicle::~CVehicle()
@@ -245,14 +251,20 @@ CVehicle::IsOnItsSide(void)
 	return true;
 }
 
+static void
+StartEnforcingLaw(CVehicle *vehicle)
+{
+	if (!vehicle->bIsLawEnforcer) {
+		vehicle->bIsLawEnforcer = true;
+		CCarCtrl::NumLawEnforcerCars++;
+	}
+}
+
 void
 CVehicle::ChangeLawEnforcerState(uint8 enable)
 {
 	if (enable) {
-		if (!bIsLawEnforcer) {
-			bIsLawEnforcer = true;
-			CCarCtrl::NumLawEnforcerCars++;
-		}
+		StartEnforcingLaw(this);
 	} else {
 		if (bIsLawEnforcer) {
 			bIsLawEnforcer = false;

@@ -12,16 +12,19 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import backlog  # noqa: E402
 import covmap  # noqa: E402
+import copies  # noqa: E402
 import cppscan  # noqa: E402
 import find_blocks  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
+import order  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
 import reach  # noqa: E402
@@ -318,7 +321,6 @@ class Identical(unittest.TestCase):
         self.assertEqual(identical.split_differences(see(n + f + g), {"a.cpp": see(n + f), "b.cpp": see(n + g)}), ["n in Next is there 2 times: a.cpp, b.cpp"])
 
     def test_untested_splits(self):
-        from unittest import mock
         import step
         with mock.patch.object(ready, "measure", lambda: {}), mock.patch.object(ready, "file_scores", lambda r: {"a.cpp": 0.4, "b.cpp": 0.6}), \
                 mock.patch.object(guard, "git", lambda *a: None if "new" in a[-1] else ""), mock.patch.object(splits, "load", lambda tip=None: {}):
@@ -464,6 +466,47 @@ CFoo::Count(CPed *ped)
             self.assertEqual("int &n" in header, reference is not None, header)
 
 
+class Copies(unittest.TestCase):
+    """A new function that changes its own copy of a variable, while the caller reads the old one."""
+    OLD = "void\nCFoo::Count(CPed *ped)\n{\n\tint n = 0;\n\t%s\n}\n"
+    NEW = "static void\nStep(CPed *ped, %s)\n{\n\t%s\n}\n\n"
+
+    def lost(self, old, parameter, inside, new):
+        return [x.argument for x in copies.lost(self.OLD % old, self.NEW % (parameter, inside) + self.OLD % new)]
+
+    def test_lost(self):
+        for want, *case in (
+                (["n"], "if(ped){\n n++;\n Look(ped);\n}\nLook(n);","int n","n++; Look(ped);","if(ped)\n Step(ped, n);\nLook(n);"),  # lost
+                ([], "if(ped){\n n++;\n Look(ped);\n}\nLook(n);","int &n","n++; Look(ped);","if(ped)\n Step(ped, n);\nLook(n);"),  # ref
+                ([], "if(ped){\n n++;\n Look(n);\n}\nLook(ped);","int n","n++; Look(n);","if(ped)\n Step(ped, n);\nLook(ped);"),  # not read
+                ([], "n++;\n Look(n);\nn = 3;\nLook(n);","int n","n++; Look(n);","Step(ped, n);\nn = 3;\nLook(n);"),  # set again
+                (["n"], "while(ped->Next()){\n Look(n);\n n++;\n Look(n);\n}","int n","Look(n); n++; Look(n);","while(ped->Next()){\n Step(ped, n);\n}"),  # loop
+                (["n"], "while(ped->Next())\n Look(n++);","int n","Look(n++);","while(ped->Next())\n Step(ped, n);"),  # loop bare
+                ([], "for(n = 0; n < 3; n++)\n Look(n);\nfor(n = 0; n < 3; n++)\n Look(n);","int n","for(n = 0; n < 3; n++)\n Look(n);","Step(ped, n);\nfor(n = 0; n < 3; n++)\n Look(n);"),  # for again
+                ([], "if(ped){\n n++;\n Look(n);\n}else{\n Look(n);\n}","int n","n++; Look(n);","if(ped){\n Step(ped, n);\n}else{\n Look(n);\n}"),  # else
+                ([], "if(ped){\n n++;\n Look(n);\n return;\n}\nLook(n);","int n","n++; Look(n);","if(ped){\n Step(ped, n);\n return;\n}\nLook(n);"),  # return
+                (['ped->m_n'], "ped->m_n++;\nLook(ped);","int m","m++; Look(ped);","Step(ped, ped->m_n);"),  # member
+                ([], "int m = ped->m_n;\nm++;\nLook(m);","int m","m++; Look(m);","Step(ped, ped->m_n);"),  # local cpy
+                (['v'], "CVector v;\nv.z += 1.0f;\nLook(v);","CVector v","v.z += 1.0f;","CVector v;\nStep(ped, v);\nLook(v);"),  # vector
+                (['v'], "CVector v;\nv.Normalise();\nLook(v);","CVector v","v.Normalise();","CVector v;\nStep(ped, v);\nLook(v);"),  # normalise
+                ([], "n++;\nLook(ped);\nLook(n);","int n","n++; Look(ped); return n;","n = Step(ped, n);\nLook(n);"),  # assigned
+                (['ped'], "ped = ped->Next();\nLook(ped);\nLook(n);","int n","ped = ped->Next(); Look(ped);","Step(ped, n);\nLook(ped);"),  # pointer
+                ([], "ped->m_n++;\nLook(ped);","int n","ped->m_n++;","Step(ped, n);\nLook(ped);"),  # ptr memb
+                (['e'], "CColPoint p;\nCEntity *e;\nCWorld::ProcessLineOfSight(a, b, p, e, true);\nLook(e);","CEntity *e","CColPoint p; CWorld::ProcessLineOfSight(a, b, p, e, true);","CColPoint p;\nCEntity *e;\nStep(ped, e);\nLook(e);"),  # out ref
+                (["n"], "n++;\nLook(ped);\nn = n + 1;","int n","n++; Look(ped);","Step(ped, n);\nn = n + 1;"),  # self set
+                ([], "Look(n);\nLook(n);","int n","Look(n);","Step(ped, n);\nLook(n);"),  # reads
+                ([], "do {\n for(n = 0; n < 3; n++)\n  Look(n);\n n++;\n Look(n);\n} while(ped);", "int n", "n++; Look(n);",
+                 "do {\n for(n = 0; n < 3; n++)\n  Look(n);\n Step(ped, n);\n} while(ped);"),  # set again in every turn
+                ([], "*ped = 0;\n++ped->m_n;\nLook(&ped->m_n);\nLook(ped);", "int n", "*ped = 0; ++ped->m_n; Look(&ped->m_n);",
+                 "Step(ped, n);\nLook(ped);"),  # what a pointer points to
+                ([], "if(ped){\n n++;\n Look(ped);\n return n;\n}\nLook(n);", "int n", "n++; Look(ped); return n;",
+                 "if(ped)\n return Step(ped, n);\nLook(n);")):
+            self.assertEqual(self.lost(*case), want, case)
+        self.OLD, self.NEW = ("static " + x.replace("static ", "") for x in (self.OLD, self.NEW))  # says nothing about n
+        self.assertEqual(self.lost("n++;\nLook(n);", "int n", "n++;\nLook(n);", "Step(ped, n);"), [])
+
+
+
 class Series(unittest.TestCase):
     ROW = {"id": "win-001", "file": "src/peds/Ped.cpp", "goal": "function CPed::Wait", "start": "c00f8a95", "result": "open"}
 
@@ -507,7 +550,6 @@ class Deal(unittest.TestCase):
             shutil.copy(os.path.join(os.path.dirname(old), "BASE"), tmp)
             backlog.CSV = os.path.join(tmp, "backlog.csv")
             before = backlog.load()
-            from unittest import mock
             # as at the start: files that a lane has begun stay with it, and then nothing is even
             with mock.patch.object(guard, "git", lambda *a: ""), contextlib.redirect_stdout(io.StringIO()):
                 backlog.deal(["win", "win2", "lap1", "mac"], "2345")
@@ -528,7 +570,6 @@ class Deal(unittest.TestCase):
 
 class BacklogSplits(unittest.TestCase):
     def test_split_files_get_a_row(self):
-        from unittest import mock
         t = {"task": "G005", "file": "src/vehicles/Automobile.cpp", "owner": "lap2", "phase": "2", "baseline": "1.00",
              "loc": "4000", "line_coverage": "0.7"}
         new = "src/vehicles/Door.cpp"  # stands for a split-off file: it exists
@@ -610,6 +651,55 @@ class Plan(unittest.TestCase):
     def test_new_file_without_a_split_is_refused(self):
         with self.assertRaises(splits.Unmatched):
             gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)
+
+
+class Order(unittest.TestCase):
+    def test_what_the_language_fixes(self):
+        call = order.re.compile(r"\b%s\s*\(" % order.randoms.CALL)
+        for text, n in (("f(rand(), rand())", 2), ("rand() + x * rand()", 2), ("(a || rand() & 3) && rand() & 7", 0), ("rand() ? rand() : rand()", 0),
+                        ("a && rand() + rand()", 2), ("f(a && rand(), rand())", 2), ("(a && rand()) + rand()", 2), ("rand() + (a && rand())", 2)):
+            self.assertEqual(order.free(text, call), n, text)
+
+    def test_same_order(self):
+        old = ["mov rcx,1", "call ?myrand@@YAHXZ", "mov edi,eax", "call ?myrand@@YAHXZ", "mov dword ptr [rbp-60h],eax", "mov dword ptr [rbp-5Ch],edi", "call ?F@@YAXXZ"]
+        moved = [l.replace("-60h", "-50h").replace("-5Ch", "-4Ch") for l in old[1:]] + ["ret"]
+        swapped = [l.replace("-60h", "-0h").replace("-5Ch", "-60h").replace("-0h", "-5Ch") for l in old]
+        self.assertTrue(order.same_order(old, moved, 1))
+        self.assertFalse(order.same_order(old, swapped, 1))
+        self.assertFalse(order.same_order(old, moved, 2), "a group that is not seen shows nothing")
+        self.assertFalse(order.same_order(["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, ["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, 1))
+
+    def test_follows_the_numbers(self):
+        draw, end = "call ?myrand@@YAHXZ", "call ?F@@YAXXZ"
+        old = [draw, "mov ebx,eax", draw, "and eax,7Fh", "movd xmm0,ebx", "movd xmm2,eax", "addss xmm0,dword ptr [rdi+38h]", "addss xmm2,dword ptr [rdi+3Ch]",
+               "movss dword ptr [rbp-70h],xmm0", "movss dword ptr [rbp-6Ch],xmm2", end]
+        other = [draw, "and eax,7Fh", "movd xmm7,eax", draw, "addss xmm7,dword ptr [rsi+38h]", "movss dword ptr [rbp-60h],xmm7", "movd xmm0,eax",
+                 "addss xmm0,dword ptr [rsi+3Ch]", "movss dword ptr [rbp-5Ch],xmm0", end]
+        swapped = [l.replace("38h", "?").replace("3Ch", "38h").replace("?", "3Ch").replace("-60h", "?").replace("-5Ch", "-60h").replace("?", "-5Ch") for l in other]
+        self.assertTrue(order.same_order(old, other, 1))
+        self.assertFalse(order.same_order(old, swapped, 1))
+        self.assertFalse(order.same_order(old, other[:3] + ["pxor xmm7,xmm3"] + other[3:], 1), "an instruction it does not know")
+        self.assertFalse(order.same_order(old, other[:3] + ["jne @9"] + other[3:], 1))
+        self.assertTrue(order.same_order(old, other[:3] + ["jmp @5", "mov rax,1"] + other[3:], 1), "code of another path is skipped")
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_reads_past_the_labels_of_a_switch(self):
+        cases = "".join("case %d: g(%d); break; " % (i, i * i) for i in range(9))
+        text = "int g(int); int rand(); int f(int a) { switch(a) { %s} return g(rand() + g(rand())); }" % cases
+        code = identical.compile_text(compiler(), "src/renderer/Sprite.cpp", text.encode(), lambda b: order.instructions(compiler(), b))
+        f = next(v for k, v in code.items() if "?f@@" in k)
+        self.assertEqual(sum(bool(order.RANDOM.match(l)) for l in f), 2)
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_refused_only_if_nothing_plays_it(self):
+        text = "void F()\n{\n\tG(rand(), rand());\n}\n"
+        piece = identical.Piece("code", 1, False, False)
+        see = iter([({"?F@@YAXXZ": piece}, {}), ({"?F@@YAXXZ": piece._replace(value=2)}, {})] * 2)
+        with mock.patch.object(order.identical, "preprocess", lambda *a: b""), mock.patch.object(order.identical, "compile_text", lambda *a: next(see)):
+            with mock.patch.object(order, "runs_at", lambda *a: 3):
+                self.assertIn("left to the replays: F", order.check(None, "", "", "a.cpp", text, ["b.cpp"], "HEAD"))
+            with mock.patch.object(order, "runs_at", lambda *a: 0), self.assertRaises(identical.Refused):
+                order.check(None, "", "", "a.cpp", text, ["b.cpp"], "HEAD")
 
 
 class Splits(unittest.TestCase):
@@ -695,7 +785,6 @@ class Replayed(unittest.TestCase):
 
     def named(self, every, new=None, old=None, lines=None):
         import replayed
-        from unittest import mock
         old = old or self.COND
         reached = {n: "r1 r2" for n in range(1, old.count("\n") + 1)}
         reached.update(lines or {})
@@ -783,8 +872,7 @@ class Replayed(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=()):
-        from unittest import mock
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0):
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
@@ -800,6 +888,7 @@ class Step(unittest.TestCase):
                 mock.patch.object(step, "splits_untested", lambda f: untested), \
                 mock.patch.multiple(step.reach, lines=lambda f: [], limits=lambda f: []), \
                 mock.patch.object(step.randoms, "in_change", lambda *a: list(random)), \
+                mock.patch.object(step.copies, "in_files", lambda f: [(f[0], step.copies.Lost("A::B", 3, "Step", "n", "n"))] * lost), \
                 mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
                 mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
                                     check=same), \
@@ -833,7 +922,6 @@ class Step(unittest.TestCase):
             self.go(verdict, "it differs", lines=(), few="4 of 24 faults noticed in A::B", here=False, **kw)
             self.assertIn("WARNING: 4 of 24", self.said)
             self.assertIn("sensitive (replayed lines, 4 of 24 faults noticed in A::B)", self.said)
-            from unittest import mock
             with mock.patch.object(replayed, "SWITCH", False):
                 self.assertEqual(self.go(verdict, "it differs", lines=(), **kw), (1, True, False))
         self.assertEqual(self.go("no mutants", recipe="A", unready=[("src/a.cpp", "C::D", "x")], lines=()), (0, False, True))
@@ -841,7 +929,6 @@ class Step(unittest.TestCase):
 
     def test_commit_of_replayed_lines_on_a_mac(self):
         """No compiler, so no log of a comparison to commit with it."""
-        from unittest import mock
         import step
         why = [("src/a.cpp", "A::B", "not in ready-functions.csv")]
         with mock.patch.object(step.subprocess, "run") as run, mock.patch.object(step.gate, "pending", lambda *a: []):
@@ -854,6 +941,9 @@ class Step(unittest.TestCase):
 
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
+        self.assertEqual(self.go("FAIL", windows=False, lost=1), (1, False, False))
+        self.assertEqual(self.go("ok", lost=1), (1, False, False))
+        self.assertEqual(self.go("FAIL", lost=1), (0, True, False))  # identical code: it is not read
         # the order of random numbers changed in a step that waited for the comparison, and others built on it
         self.assertEqual(self.go("FAIL", windows=False, random=[("x", 1, 3, "x")]), (1, False, False))
 
@@ -955,7 +1045,6 @@ class Lanes(unittest.TestCase):
         return out
 
     def combine(self, *branches, **kw):
-        from unittest import mock
         same = mock.MagicMock(return_value=kw.get("differ", []))
         self.compared = same
         tree = os.path.join(self.dir, "wt")
@@ -1003,6 +1092,7 @@ class Lanes(unittest.TestCase):
         self.assertIn("passed", self.results("lap1"))
         tip = self.git("rev-parse", "campaign/lap1-01")
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
+        self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
     def test_bad_commit_is_found_in_its_lane(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
@@ -1057,7 +1147,6 @@ class Lanes(unittest.TestCase):
         self.assertIn(" PASSED: campaign/mac-01", self.results("mac"))
 
     def test_split_lists_of_two_lanes_merge(self):
-        from unittest import mock
         self.write("docs/refactoring/splits.csv", "new_file,original,before\nsrc/old.cpp,src/a.cpp,1\n")
         self.commit("an old list")
         with mock.patch.object(guard, "REPO", self.dir), mock.patch.object(guard, "git", self.quiet), \

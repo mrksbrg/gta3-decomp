@@ -46,18 +46,30 @@ CCollision::TestSphereBox(const CColSphere &sph, const CColBox &box)
 	return true;
 }
 
+static bool
+IsLineStartInBox(const CColLine &line, const CColBox &box)
+{
+	return line.p0.x > box.min.x && line.p0.x < box.max.x &&
+		line.p0.y > box.min.y && line.p0.y < box.max.y &&
+		line.p0.z > box.min.z && line.p0.z < box.max.z;
+}
+
+static bool
+IsLineEndInBox(const CColLine &line, const CColBox &box)
+{
+	return line.p1.x > box.min.x && line.p1.x < box.max.x &&
+		line.p1.y > box.min.y && line.p1.y < box.max.y &&
+		line.p1.z > box.min.z && line.p1.z < box.max.z;
+}
+
 bool
 CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 {
 	float t, x, y, z;
 	// If either line point is in the box, we have a collision
-	if(line.p0.x > box.min.x && line.p0.x < box.max.x &&
-	   line.p0.y > box.min.y && line.p0.y < box.max.y &&
-	   line.p0.z > box.min.z && line.p0.z < box.max.z)
+	if(IsLineStartInBox(line, box))
 		return true;
-	if(line.p1.x > box.min.x && line.p1.x < box.max.x &&
-	   line.p1.y > box.min.y && line.p1.y < box.max.y &&
-	   line.p1.z > box.min.z && line.p1.z < box.max.z)
+	if(IsLineEndInBox(line, box))
 		return true;
 
 	// check if points are on opposite sides of min x plane

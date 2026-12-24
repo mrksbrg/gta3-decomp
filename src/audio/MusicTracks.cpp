@@ -24,9 +24,15 @@ extern int32 gRetuneCounter;
 extern bool8 bHasStarted;
 
 static bool
+IsMusicEnabled(cMusicManager *manager)
+{
+	return manager->IsInitialised() && !manager->m_bDisabled;
+}
+
+static bool
 IsFrontEndTrackActive(cMusicManager *manager)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && manager->m_nMusicMode == MUSICMODE_FRONTEND && manager->m_nNextTrack != NO_TRACK;
+	return IsMusicEnabled(manager) && manager->m_nMusicMode == MUSICMODE_FRONTEND && manager->m_nNextTrack != NO_TRACK;
 }
 
 void
@@ -44,7 +50,7 @@ cMusicManager::StopFrontEndTrack()
 static bool
 CanPlayAnnouncement(cMusicManager *manager)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && !manager->m_bAnnouncementInProgress;
+	return IsMusicEnabled(manager) && !manager->m_bAnnouncementInProgress;
 }
 
 void
@@ -57,7 +63,18 @@ cMusicManager::PlayAnnouncement(uint8 announcement)
 static bool
 CanPlayFrontEndTrack(cMusicManager *manager, uint32 track)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && track < TOTAL_STREAMED_SOUNDS;
+	return IsMusicEnabled(manager) && track < TOTAL_STREAMED_SOUNDS;
+}
+
+static void
+CancelAnnouncement(cMusicManager *manager)
+{
+	if (manager->m_bAnnouncementInProgress) {
+		manager->m_nAnnouncement = NO_TRACK;
+		manager->m_bAnnouncementInProgress = FALSE;
+	}
+	manager->m_aTracks[manager->m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+	manager->m_aTracks[manager->m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
 }
 
 void
@@ -66,12 +83,7 @@ cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 	if (CanPlayFrontEndTrack(this, track)) {
 		if (m_nMusicMode == MUSICMODE_GAME) {
 			if (m_nNextTrack != NO_TRACK) {
-				if (m_bAnnouncementInProgress) {
-					m_nAnnouncement = NO_TRACK;
-					m_bAnnouncementInProgress = FALSE;
-				}
-				m_aTracks[m_nNextTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-				m_aTracks[m_nNextTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+				CancelAnnouncement(this);
 			}
 			SampleManager.StopStreamedFile();
 		} else if (m_nMusicMode == MUSICMODE_FRONTEND) {
@@ -98,7 +110,7 @@ cMusicManager::PlayFrontEndTrack(uint8 track, bool8 bPlayInFrontend)
 static bool
 CanPreloadCutSceneTrack(cMusicManager *manager, uint8 track)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && track < TOTAL_STREAMED_SOUNDS && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
+	return IsMusicEnabled(manager) && track < TOTAL_STREAMED_SOUNDS && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
 }
 
 void
@@ -117,7 +129,7 @@ cMusicManager::PreloadCutSceneMusic(uint8 track)
 static bool
 IsInCutsceneMode(cMusicManager *manager)
 {
-	return manager->IsInitialised() && !manager->m_bDisabled && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
+	return IsMusicEnabled(manager) && manager->m_nMusicMode == MUSICMODE_CUTSCENE;
 }
 
 void
@@ -237,15 +249,21 @@ cMusicManager::ServiceTrack()
 	}
 }
 
+static void
+FinishAnnouncement(cMusicManager *manager)
+{
+	if (!SampleManager.IsStreamPlaying()) {
+		manager->m_nAnnouncement = NO_TRACK;
+		manager->m_bAnnouncementInProgress = FALSE;
+	}
+}
+
 bool8
 cMusicManager::ServiceAnnouncement()
 {
 	static int8 cCheck = 0;
 	if (m_bAnnouncementInProgress) {
-		if (!SampleManager.IsStreamPlaying()) {
-			m_nAnnouncement = NO_TRACK;
-			m_bAnnouncementInProgress = FALSE;
-		}
+		FinishAnnouncement(this);
 		return TRUE;
 	}
 

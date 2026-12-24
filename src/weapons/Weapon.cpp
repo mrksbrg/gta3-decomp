@@ -114,6 +114,48 @@ UsesUpAmmo(CWeapon *weapon, bool isPlayer)
 	return weapon->m_nAmmoTotal > 0 && (weapon->m_nAmmoTotal < 25000 || isPlayer);
 }
 
+static void
+RegisterShot(CWeapon *weapon, CEntity *shooter)
+{
+	bool isPlayer = false;
+
+	if (shooter->IsPed())
+	{
+		CPed* shooterPed = (CPed*)shooter;
+
+		shooterPed->bIsShooting = true;
+
+		if (shooterPed->IsPlayer())
+			isPlayer = true;
+
+		DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+	}
+
+	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
+	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
+
+	if (weapon->m_eWeaponState == WEAPONSTATE_READY && weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+		DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
+
+	weapon->m_eWeaponState = WEAPONSTATE_FIRING;
+}
+
+static void
+FireAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
+	{
+		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+
+		if ( distToTarget > 8.0f || ((CPed*)shooter)->IsPlayer() )
+			fired = weapon->FireProjectile(shooter, source, 0.0f);
+		else
+			fired = false;
+	}
+	else
+		fired = weapon->FireProjectile(shooter, source, 0.0f);
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -189,17 +231,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_ROCKETLAUNCHER:
 			{
-				if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
-				{
-					float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
-
-					if ( distToTarget > 8.0f || ((CPed*)shooter)->IsPlayer() )
-						fired = FireProjectile(shooter, source, 0.0f);
-					else
-						fired = false;
-				}
-				else
-					fired = FireProjectile(shooter, source, 0.0f);
+				FireAtSeekTarget(this, shooter, source, fired);
 
 				break;
 			}
@@ -264,27 +296,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 		if (fired)
 		{
-			bool isPlayer = false;
-
-			if (shooter->IsPed())
-			{
-				CPed* shooterPed = (CPed*)shooter;
-
-				shooterPed->bIsShooting = true;
-
-				if (shooterPed->IsPlayer())
-					isPlayer = true;
-
-				DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
-			}
-
-			if (m_nAmmoInClip > 0) m_nAmmoInClip--;
-			if (UsesUpAmmo(this, isPlayer)) m_nAmmoTotal--;
-
-			if (m_eWeaponState == WEAPONSTATE_READY && m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-				DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
-
-			m_eWeaponState = WEAPONSTATE_FIRING;
+			RegisterShot(this, shooter);
 
 			if (m_nAmmoInClip == 0)
 			{
@@ -339,6 +351,34 @@ CWeapon::Reload(void)
 		m_nAmmoInClip = m_nAmmoTotal;
 }
 
+static void
+PlayShotgunReload(CWeapon *weapon, int32 audioEntity)
+{
+	if ( weapon->m_eWeaponType == WEAPONTYPE_SHOTGUN && AEHANDLE_IS_OK(audioEntity) )
+	{
+		uint32 timePassed = weapon->m_nTimer - gReloadSampleTime[WEAPONTYPE_SHOTGUN];
+		if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
+			DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
+	}
+}
+
+static void
+UpdateReloading(CWeapon *weapon, int32 audioEntity)
+{
+	if  ( AEHANDLE_IS_OK(audioEntity) && weapon->m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE )
+	{
+		uint32 timePassed = weapon->m_nTimer - gReloadSampleTime[weapon->m_eWeaponType];
+		if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
+			DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
+	}
+
+	if ( CTimer::GetTimeInMilliseconds() > weapon->m_nTimer )
+	{
+		weapon->Reload();
+		weapon->m_eWeaponState = WEAPONSTATE_READY;
+	}
+}
+
 void
 CWeapon::Update(int32 audioEntity)
 {
@@ -352,12 +392,7 @@ CWeapon::Update(int32 audioEntity)
 
 		case WEAPONSTATE_FIRING:
 		{
-			if ( m_eWeaponType == WEAPONTYPE_SHOTGUN && AEHANDLE_IS_OK(audioEntity) )
-			{
-				uint32 timePassed = m_nTimer - gReloadSampleTime[WEAPONTYPE_SHOTGUN];
-				if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
-					DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
-			}
+			PlayShotgunReload(this, audioEntity);
 
 			if ( CTimer::GetTimeInMilliseconds() > m_nTimer )
 			{
@@ -372,18 +407,7 @@ CWeapon::Update(int32 audioEntity)
 
 		case WEAPONSTATE_RELOADING:
 		{
-			if  ( AEHANDLE_IS_OK(audioEntity) && m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE )
-			{
-				uint32 timePassed = m_nTimer - gReloadSampleTime[m_eWeaponType];
-				if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
-					DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
-			}
-
-			if ( CTimer::GetTimeInMilliseconds() > m_nTimer )
-			{
-				Reload();
-				m_eWeaponState = WEAPONSTATE_READY;
-			}
+			UpdateReloading(this, audioEntity);
 
 			break;
 		}

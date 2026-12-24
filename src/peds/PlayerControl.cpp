@@ -19,25 +19,6 @@
 
 #define PAD_MOVE_TO_GAME_WORLD_MOVE 60.0f
 
-void
-CPlayerPed::PlayerControlSniper(CPad *padUsed)
-{
-	ProcessWeaponSwitch(padUsed);
-	TheCamera.PlayerExhaustion = (1.0f - (m_fCurrentStamina - -150.0f) / 300.0f) * 0.9f + 0.1f;
-
-	if (!padUsed->GetTarget()) {
-		RestorePreviousState();
-		TheCamera.ClearPlayerWeaponMode();
-	}
-
-	if (padUsed->WeaponJustDown()) {
-		CVector firePos(0.0f, 0.0f, 0.6f);
-		firePos = GetMatrix() * firePos;
-		GetWeapon()->Fire(this, &firePos);
-	}
-	GetWeapon()->Update(m_audioEntityId);
-}
-
 static bool
 IsNotInFirstPersonWeaponMode(void)
 {
@@ -120,23 +101,18 @@ switchDetectDone:
 	}
 }
 
-void
-CPlayerPed::PlayerControlM16(CPad *padUsed)
+static void
+JumpOrDive(CPlayerPed *player, CPad *padUsed)
 {
-	ProcessWeaponSwitch(padUsed);
-	TheCamera.PlayerExhaustion = (1.0f - (m_fCurrentStamina - -150.0f) / 300.0f) * 0.9f + 0.1f;
-
-	if (!padUsed->GetTarget()) {
-		RestorePreviousState();
-		TheCamera.ClearPlayerWeaponMode();
+	if (!CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown()) {
+		if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
+			player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
+			player->m_nEvadeAmount = 0;
+			player->m_pEvadingFrom = nil;
+		} else {
+			player->SetJump();
+		}
 	}
-
-	if (padUsed->GetWeapon()) {
-		CVector firePos(0.0f, 0.0f, 0.6f);
-		firePos = GetMatrix() * firePos;
-		GetWeapon()->Fire(this, &firePos);
-	}
-	GetWeapon()->Update(m_audioEntityId);
 }
 
 void
@@ -153,15 +129,7 @@ CPlayerPed::PlayerControlFighter(CPad *padUsed)
 			bIsAttacking = false;
 	}
 
-	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown()) {
-		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
-			SetEvasiveDive((CPhysical*)m_pEvadingFrom, 1);
-			m_nEvadeAmount = 0;
-			m_pEvadingFrom = nil;
-		} else {
-			SetJump();
-		}
-	}
+	JumpOrDive(this, padUsed);
 }
 
 static bool
@@ -169,52 +137,6 @@ CanJumpNow(CPlayerPed *player, CPad *padUsed)
 {
 	return !player->bIsInTheAir && !(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY))
 		&& padUsed->JumpJustDown() && player->m_nPedState != PED_JUMP;
-}
-
-void
-CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
-{
-	float leftRight = padUsed->GetPedWalkLeftRight();
-	float upDown = padUsed->GetPedWalkUpDown();
-	float padMove = CVector2D(leftRight, upDown).Magnitude();
-	float padMoveInGameUnit = padMove / PAD_MOVE_TO_GAME_WORLD_MOVE;
-	if (padMoveInGameUnit > 0.0f) {
-		m_fRotationDest = CGeneral::LimitRadianAngle(TheCamera.Orientation);
-		m_fMoveSpeed = Min(padMoveInGameUnit, 0.07f * CTimer::GetTimeStep() + m_fMoveSpeed);
-	} else {
-		m_fMoveSpeed = 0.0f;
-	}
-
-	if (m_nPedState == PED_JUMP) {
-		if (bIsInTheAir) {
-			if (bUsesCollision && !bHitSteepSlope && (!bHitSomethingLastFrame || m_vecDamageNormal.z > 0.6f)
-				&& m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && m_vecMoveSpeed.MagnitudeSqr() < 0.01f) {
-
-				float angleSin = Sin(m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
-				float angleCos = Cos(m_fRotationCur);
-				ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
-			}
-		} else if (bIsLanding) {
-			m_fMoveSpeed = 0.0f;
-		}
-	}
-	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint()) {
-		m_nMoveState = PEDMOVE_SPRINT;
-	}
-	if (m_nPedState != PED_FIGHT)
-		SetRealMoveAnim();
-
-	if (CanJumpNow(this, padUsed)) {
-		ClearAttack();
-		ClearWeaponTarget();
-		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
-			SetEvasiveDive((CPhysical*)m_pEvadingFrom, 1);
-			m_nEvadeAmount = 0;
-			m_pEvadingFrom = nil;
-		} else {
-			SetJump();
-		}
-	}
 }
 
 static bool

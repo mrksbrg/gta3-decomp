@@ -107,6 +107,31 @@ BlowUpLater(CVehicle *vehicle, CEntity *damagedBy)
 		damagedBy->RegisterReference((CEntity**)&vehicle->m_pBlowUpEntity);
 }
 
+static void
+ReactToDamage(CVehicle *vehicle, CEntity *damagedBy, float oldHealth, bool bFrightensDriver)
+{
+	if (vehicle->VehicleCreatedBy == RANDOM_VEHICLE &&
+		(DoesDriverFlee(vehicle, bFrightensDriver))) {
+		FleeIfDriving(vehicle);
+	}
+	if (oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && vehicle->m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE) {
+		if (vehicle->IsCar()) {
+			SetEngineOnFire(vehicle, damagedBy);
+		}
+	}
+}
+
+static void
+Explode(CVehicle *vehicle, CEntity *damagedBy, eWeaponType weaponType)
+{
+	if (weaponType == WEAPONTYPE_EXPLOSION) {
+		// between 1000 and 3047. Also not very nice: can't be saved by respray or cheat
+		BlowUpLater(vehicle, damagedBy);
+	}
+	else
+		vehicle->BlowUpCar(damagedBy);
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
@@ -164,24 +189,11 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 		float oldHealth = m_fHealth;
 		if (m_fHealth > damage) {
 			m_fHealth -= damage;
-			if (VehicleCreatedBy == RANDOM_VEHICLE &&
-				(DoesDriverFlee(this, bFrightensDriver))) {
-				FleeIfDriving(this);
-			}
-			if (oldHealth >= DAMAGE_HEALTH_TO_CATCH_FIRE && m_fHealth < DAMAGE_HEALTH_TO_CATCH_FIRE) {
-				if (IsCar()) {
-					SetEngineOnFire(this, damagedBy);
-				}
-			}
+			ReactToDamage(this, damagedBy, oldHealth, bFrightensDriver);
 		}
 		else {
 			m_fHealth = 0.0f;
-			if (weaponType == WEAPONTYPE_EXPLOSION) {
-				// between 1000 and 3047. Also not very nice: can't be saved by respray or cheat
-				BlowUpLater(this, damagedBy);
-			}
-			else
-				BlowUpCar(damagedBy);
+			Explode(this, damagedBy, weaponType);
 		}
 	}
 #ifdef FIX_BUGS // removing dumb case when shooting police car in player's own garage gives wanted level

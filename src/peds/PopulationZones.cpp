@@ -320,6 +320,20 @@ IsPedOutsideZones(CPed *ped)
 	return ped && ped->m_nZoneLevel == LEVEL_GENERIC && !ped->bInVehicle;
 }
 
+static void
+MoveOrRemoveCar(const CVector &vehPos, CVehicle *veh, int &movedVehicleCount, eLevelName level)
+{
+	if (IsInAbandonedZone(level, vehPos)) {
+		if (veh->bIsLocked || !veh->CanBeDeleted()) {
+			MoveVehicleToRegenerationPoint(veh, movedVehicleCount);
+			++movedVehicleCount;
+		} else {
+			CWorld::Remove(veh);
+			delete veh;
+		}
+	}
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -340,15 +354,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 					CPopulation::FindCollisionZoneForCoors(&vehPos, &zone, &level);
 
 					// Level 0 is transition zones, and we don't wanna touch cars on transition zones.
-					if (IsInAbandonedZone(level, vehPos)) {
-						if (veh->bIsLocked || !veh->CanBeDeleted()) {
-							MoveVehicleToRegenerationPoint(veh, movedVehicleCount);
-							++movedVehicleCount;
-						} else {
-							CWorld::Remove(veh);
-							delete veh;
-						}
-					}
+					MoveOrRemoveCar(vehPos, veh, movedVehicleCount, level);
 				}
 			}
 		}

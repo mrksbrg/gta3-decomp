@@ -104,6 +104,16 @@ ChaseWithNearbyCars(CPed *ped)
 	}
 }
 
+static void
+ChaseCarOfPlayer(CPed *ped, CPed *attackerPed)
+{
+	if (IsPlayerWithCar(attackerPed)) {
+		if (IsNotInToyzVan(attackerPed)) {
+			ChaseWithNearbyCars(ped);
+		}
+	}
+}
+
 void
 CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 {
@@ -127,11 +137,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 		}
 	}
 
-	if (IsPlayerWithCar(attackerPed)) {
-		if (IsNotInToyzVan(attackerPed)) {
-			ChaseWithNearbyCars(this);
-		}
-	}
+	ChaseCarOfPlayer(this, attackerPed);
 }
 
 static bool
@@ -157,6 +163,17 @@ AskToHelpAgainst(CPed *nearPed, CPed *ped, CPed *attackerPed)
 	}
 }
 
+static void
+AskNearPedsToHelp(CPed *ped, CPed *attackerPed)
+{
+	for (int i = 0; i < ped->m_numNearPeds; i++)	{
+		CPed *nearPed = ped->m_nearPeds[i];
+		if (nearPed && nearPed != ped) {
+			AskToHelpAgainst(nearPed, ped, attackerPed);
+		}
+	}
+}
+
 void
 CPed::InformMyGangOfAttack(CEntity *attacker)
 {
@@ -179,10 +196,5 @@ CPed::InformMyGangOfAttack(CEntity *attacker)
 	if (attackerPed->m_nPedType == PEDTYPE_COP)
 		return;
 
-	for (int i = 0; i < m_numNearPeds; i++)	{
-		CPed *nearPed = m_nearPeds[i];
-		if (nearPed && nearPed != this) {
-			AskToHelpAgainst(nearPed, this, attackerPed);
-		}
-	}
+	AskNearPedsToHelp(this, attackerPed);
 }

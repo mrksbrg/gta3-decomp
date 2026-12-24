@@ -247,6 +247,16 @@ IsParkedTrainHeliOrPlane(CEntity *victim)
 		|| victim->GetStatus() == STATUS_PLANE;
 }
 
+static void
+AimLowerAtDuckingPed(CEntity *victim, float &victimZ)
+{
+	if ( victim->IsPed() )
+	{
+		if ( ((CPed*)victim)->bIsDucking )
+			victimZ -= 0.8f;
+	}
+}
+
 void
 CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 {
@@ -305,11 +315,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 		float distToSource = (victim->GetPosition() - *source).Magnitude2D();
 
 		float victimZ = victim->GetPosition().z + 0.3f;
-		if ( victim->IsPed() )
-		{
-			if ( ((CPed*)victim)->bIsDucking )
-				victimZ -= 0.8f;
-		}
+		AimLowerAtDuckingPed(victim, victimZ);
 
 		(*target).z = (distToTarget / distToSource) * (victimZ - (*source).z) + (*source).z;
 	}
@@ -454,17 +460,34 @@ SplashRoundOnWater(CVector *target, const CColPoint &point)
 	}
 }
 
+static void
+AddFlashOfRound(CVector *source)
+{
+	CParticle::AddParticle(PARTICLE_GUNFLASH, *source, CVector(0.0f, 0.0f, 0.0f));
+
+	CPointLights::AddLight(CPointLights::LIGHT_POINT,
+		*source, CVector(0.0f, 0.0f, 0.0f), 5.0f,
+		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
+}
+
+static void
+SprayBlood(const CVector &pos)
+{
+	CVector dir;
+	dir.x = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+	dir.y = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+	dir.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+
+	CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
+}
+
 void
 FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 {
 	ASSERT(source!=nil);
 	ASSERT(target!=nil);
 
-	CParticle::AddParticle(PARTICLE_GUNFLASH, *source, CVector(0.0f, 0.0f, 0.0f));
-
-	CPointLights::AddLight(CPointLights::LIGHT_POINT,
-		*source, CVector(0.0f, 0.0f, 0.0f), 5.0f,
-		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
+	AddFlashOfRound(source);
 
 	CColPoint point;
 	CEntity *victim;
@@ -501,12 +524,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 					{
 						for ( int32 i = 0; i < 4; i++ )
 						{
-							CVector dir;
-							dir.x = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-							dir.y = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-							dir.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-
-							CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
+							SprayBlood(pos);
 						}
 					}
 				}

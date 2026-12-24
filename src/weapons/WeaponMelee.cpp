@@ -50,6 +50,37 @@ IsSecondBatSwing(bool isBat, bool anim2Playing)
 	return isBat && anim2Playing;
 }
 
+static void
+AddSprayedBlood(const CVector &bloodPos, CVector &dir)
+{
+	dir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+	dir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
+	CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+}
+
+static void
+AddBloodOfHit(const CVector &bloodPos, bool isBat, const CVector &collisionDist, CPed *victimPed)
+{
+	if ( CGame::nastyGame )
+	{
+		if ( victimPed->GetIsOnScreen() )
+		{
+			CVector dir = collisionDist * RecipSqrt(1.0f, 10.0f*collisionDist.MagnitudeSqr());
+
+			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+			CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
+
+			if ( isBat )
+			{
+				AddSprayedBlood(bloodPos, dir);
+
+				AddSprayedBlood(bloodPos, dir);
+			}
+		}
+	}
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -139,28 +170,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 								}
 							}
 
-							if ( CGame::nastyGame )
-							{
-								if ( victimPed->GetIsOnScreen() )
-								{
-									CVector dir = collisionDist * RecipSqrt(1.0f, 10.0f*collisionDist.MagnitudeSqr());
-
-									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
-									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
-									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
-
-									if ( isBat )
-									{
-										dir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-										dir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-										CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
-
-										dir.x += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-										dir.y += CGeneral::GetRandomNumberInRange(-0.05f, 0.05f);
-										CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
-									}
-								}
-							}
+							AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
 
 							if ( !victimPed->OnGround() )
 							{

@@ -83,6 +83,14 @@ IsEntityUsed(cAudioManager *manager, int32 id)
 	return manager->m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && manager->m_asAudioEntities[id].m_bIsUsed;
 }
 
+static void
+RemoveFromOrderList(cAudioManager *manager, uint32 i)
+{
+	if (i < NUM_AUDIOENTITIES - 1)
+		memmove(&manager->m_aAudioEntityOrderList[i], &manager->m_aAudioEntityOrderList[i + 1], sizeof(uint32) * (manager->m_nAudioEntitiesCount - (i + 1)));
+	manager->m_aAudioEntityOrderList[--manager->m_nAudioEntitiesCount] = NUM_AUDIOENTITIES;
+}
+
 void
 cAudioManager::DestroyEntity(int32 id)
 {
@@ -90,9 +98,7 @@ cAudioManager::DestroyEntity(int32 id)
 		m_asAudioEntities[id].m_bIsUsed = FALSE;
 		for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
 			if (id == m_aAudioEntityOrderList[i]) {
-				if (i < NUM_AUDIOENTITIES - 1)
-					memmove(&m_aAudioEntityOrderList[i], &m_aAudioEntityOrderList[i + 1], sizeof(uint32) * (m_nAudioEntitiesCount - (i + 1)));
-				m_aAudioEntityOrderList[--m_nAudioEntitiesCount] = NUM_AUDIOENTITIES;
+				RemoveFromOrderList(this, i);
 				return;
 			}
 		}
@@ -130,6 +136,29 @@ static Const uint8 OneShotPriority[] = {
 										1, 1, 1, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 										};
 
+static void
+AddAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
+{
+	if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS) {
+		entity.m_awAudioEvent[i] = sound;
+		entity.m_afVolume[i] = vol;
+		entity.m_AudioEvents++;
+	}
+}
+
+static void
+InsertAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
+{
+	if (i < NUM_AUDIOENTITY_EVENTS - 1) {
+		memmove(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(int16));
+		memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(float));
+	}
+	entity.m_awAudioEvent[i] = sound;
+	entity.m_afVolume[i] = vol;
+	if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS)
+		entity.m_AudioEvents++;
+}
+
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
@@ -148,25 +177,14 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 						int32 i = 0;
 						while (TRUE) {
 							if (i >= entity.m_AudioEvents) {
-								if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS) {
-									entity.m_awAudioEvent[i] = sound;
-									entity.m_afVolume[i] = vol;
-									entity.m_AudioEvents++;
-								}
+								AddAudioEvent(sound, vol, i, entity);
 								return;
 							}
 							if (OneShotPriority[entity.m_awAudioEvent[i]] > OneShotPriority[sound])
 								break;
 							i++;
 						}
-						if (i < NUM_AUDIOENTITY_EVENTS - 1) {
-							memmove(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(int16));
-							memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(float));
-						}
-						entity.m_awAudioEvent[i] = sound;
-						entity.m_afVolume[i] = vol;
-						if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS)
-							entity.m_AudioEvents++;
+						InsertAudioEvent(sound, vol, i, entity);
 					}
 				}
 			}
@@ -174,34 +192,41 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 	}
 }
 
+static void
+DestroyGameCreatedEntity(cAudioManager *manager, uint32 i)
+{
+	cAudioScriptObject *entity;
+
+	switch (manager->m_asAudioEntities[i].m_nType) {
+	case AUDIOTYPE_PHYSICAL:
+	case AUDIOTYPE_EXPLOSION:
+	case AUDIOTYPE_WEATHER:
+	case AUDIOTYPE_CRANE:
+	case AUDIOTYPE_GARAGE:
+	case AUDIOTYPE_FIREHYDRANT:
+		manager->DestroyEntity(i);
+		break;
+	case AUDIOTYPE_SCRIPTOBJECT:
+		entity = (cAudioScriptObject *)manager->m_asAudioEntities[i].m_pEntity;
+		if (entity) {
+			delete entity;
+			manager->m_asAudioEntities[i].m_pEntity = nil;
+		}
+		manager->DestroyEntity(i);
+		break;
+	default:
+		break;
+	}
+}
+
 void
 cAudioManager::DestroyAllGameCreatedEntities()
 {
-	cAudioScriptObject *entity;
 
 	if (m_bIsInitialised) {
 		for (uint32 i = 0; i < NUM_AUDIOENTITIES; i++) {
 			if (m_asAudioEntities[i].m_bIsUsed) {
-				switch (m_asAudioEntities[i].m_nType) {
-				case AUDIOTYPE_PHYSICAL:
-				case AUDIOTYPE_EXPLOSION:
-				case AUDIOTYPE_WEATHER:
-				case AUDIOTYPE_CRANE:
-				case AUDIOTYPE_GARAGE:
-				case AUDIOTYPE_FIREHYDRANT:
-					DestroyEntity(i);
-					break;
-				case AUDIOTYPE_SCRIPTOBJECT:
-					entity = (cAudioScriptObject *)m_asAudioEntities[i].m_pEntity;
-					if (entity) {
-						delete entity;
-						m_asAudioEntities[i].m_pEntity = nil;
-					}
-					DestroyEntity(i);
-					break;
-				default:
-					break;
-				}
+				DestroyGameCreatedEntity(this, i);
 			}
 		}
 		m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal = 0;

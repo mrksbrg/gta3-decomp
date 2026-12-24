@@ -45,6 +45,15 @@ HasNodeAboveLeft(const uint8 nodeIdX, const uint8 nodeIdY)
 	return nodeIdX > 0 && nodeIdY < 39;
 }
 
+static void
+ClearPathNodes(CPedPathNode *pathNodesList)
+{
+	for (int32 i = 0; i < 416; i++) {
+		pathNodesList[i].prev = nil;
+		pathNodesList[i].next = nil;
+	}
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -75,10 +84,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	if (pathType != ROUTE_NO_BLOCKADE) {
 		AddBlockades(pathNodes, vecSectorStartPos, vecSectorEndPos);
 	}
-	for (int32 i = 0; i < 416; i++) {
-		pathNodesList[i].prev = nil;
-		pathNodesList[i].next = nil;
-	}
+	ClearPathNodes(pathNodesList);
 	CPedPathNode *pStartPathNode = &pathNodes[nodeStartX][nodeStartY];
 	CPedPathNode *pEndPathNode = &pathNodes[nodeEndX][nodeEndY];
 	pEndPathNode->bBlockade = false;

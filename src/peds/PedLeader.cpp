@@ -70,6 +70,55 @@ CanLookAtTargetOfLeader(CPed *ped, CEntity *lookTargetOfLeader)
 		&& lookTargetOfLeader->IsPed() && lookTargetOfLeader != ped;
 }
 
+static void
+AttackThreatToLeader(CPed *ped)
+{
+	if (ped->m_nPedState == PED_IDLE && ped->m_leader->IsPlayer()) {
+		if (ped->ScanForThreats() && ped->m_threatEntity) {
+			ped->m_pLookTarget = ped->m_threatEntity;
+			ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+			ped->TurnBody();
+			if (ped->m_attackTimer < CTimer::GetTimeInMilliseconds() && !ped->GetWeapon()->IsTypeMelee()) {
+				ped->SetWeaponLockOnTarget(ped->m_threatEntity);
+				ped->SetAttack(ped->m_threatEntity);
+			}
+		}
+	}
+}
+
+static void
+EnterCarOfLeader(CPed *ped)
+{
+	if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+		if (ped->m_leader->m_pMyVehicle->m_nNumPassengers < ped->m_leader->m_pMyVehicle->m_nNumMaxPassengers)
+			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, ped->m_leader->m_pMyVehicle);
+	}
+}
+
+static void
+AttackTargetOfLeader(CPed *ped)
+{
+	CEntity *lookTargetOfLeader = ped->m_leader->m_pLookTarget;
+	if (CanLookAtTargetOfLeader(ped, lookTargetOfLeader)) {
+
+		ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, lookTargetOfLeader);
+		ped->SetObjectiveTimer(8000);
+		ped->SetLookFlag(ped->m_leader->m_pLookTarget, false);
+		ped->SetLookTimer(500);
+	}
+}
+
+static void
+LeaveLeader(CPed *ped)
+{
+	if (ped->IsPedInControl()) {
+		ped->SetObjective(OBJECTIVE_NONE);
+		ped->SetIdle();
+		ped->SetMoveState(PEDMOVE_STILL);
+	}
+	ped->SetLeader(nil);
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -86,12 +135,7 @@ CPed::UpdateFromLeader(void)
 		leaderDist = m_leader->GetPosition() - GetPosition();
 
 	if (leaderDist.Magnitude() > 30.0f) {
-		if (IsPedInControl()) {
-			SetObjective(OBJECTIVE_NONE);
-			SetIdle();
-			SetMoveState(PEDMOVE_STILL);
-		}
-		SetLeader(nil);
+		LeaveLeader(this);
 		return;
 	}
 
@@ -123,21 +167,11 @@ CPed::UpdateFromLeader(void)
 			}
 		}
 		if (IsLeaderDrivingAway(this)) {
-			if (m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-				if (m_leader->m_pMyVehicle->m_nNumPassengers < m_leader->m_pMyVehicle->m_nNumMaxPassengers)
-					SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_leader->m_pMyVehicle);
-			}
+			EnterCarOfLeader(this);
 		} else if (CanKeepObjective(this)) {
 
 			if (m_leader->m_nPedState == PED_ATTACK) {
-				CEntity *lookTargetOfLeader = m_leader->m_pLookTarget;
-				if (CanLookAtTargetOfLeader(this, lookTargetOfLeader)) {
-
-					SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, lookTargetOfLeader);
-					SetObjectiveTimer(8000);
-					SetLookFlag(m_leader->m_pLookTarget, false);
-					SetLookTimer(500);
-				}
+				AttackTargetOfLeader(this);
 			} else {
 				if (IsPedInControl() && m_nPedState != PED_ATTACK) {
 #ifndef VC_PED_PORTS
@@ -154,17 +188,7 @@ CPed::UpdateFromLeader(void)
 					}
 #endif
 				}
-				if (m_nPedState == PED_IDLE && m_leader->IsPlayer()) {
-					if (ScanForThreats() && m_threatEntity) {
-						m_pLookTarget = m_threatEntity;
-						m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-						TurnBody();
-						if (m_attackTimer < CTimer::GetTimeInMilliseconds() && !GetWeapon()->IsTypeMelee()) {
-							SetWeaponLockOnTarget(m_threatEntity);
-							SetAttack(m_threatEntity);
-						}
-					}
-				}
+				AttackThreatToLeader(this);
 			}
 		} else {
 			switch (m_leader->m_objective) {
@@ -253,19 +277,10 @@ CPed::SetFormation(eFormation type)
 	m_pedFormation = type;
 }
 
-CVector
-CPed::GetFormationPosition(void)
+static void
+ChooseFormationOffset(CPed *ped, CVector &formationOffset)
 {
-	if (m_pedInObjective->m_nPedState == PED_DEAD) {
-		if (!m_pedInObjective->m_pedInObjective) {
-			m_pedInObjective = nil;
-			return GetPosition();
-		}
-		m_pedInObjective = m_pedInObjective->m_pedInObjective;
-	}
-
-	CVector formationOffset;
-	switch (m_pedFormation) {
+	switch (ped->m_pedFormation) {
 		case FORMATION_REAR:
 			formationOffset = CVector(0.0f, -1.5f, 0.0f);
 			break;
@@ -294,6 +309,21 @@ CPed::GetFormationPosition(void)
 			formationOffset = CVector(0.0f, 0.0f, 0.0f);
 			break;
 	}
+}
+
+CVector
+CPed::GetFormationPosition(void)
+{
+	if (m_pedInObjective->m_nPedState == PED_DEAD) {
+		if (!m_pedInObjective->m_pedInObjective) {
+			m_pedInObjective = nil;
+			return GetPosition();
+		}
+		m_pedInObjective = m_pedInObjective->m_pedInObjective;
+	}
+
+	CVector formationOffset;
+	ChooseFormationOffset(this, formationOffset);
 	return formationOffset + m_pedInObjective->GetPosition();
 }
 

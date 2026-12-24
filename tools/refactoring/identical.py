@@ -636,7 +636,9 @@ def check_split(cc, old, new, files, texts, base, tip):
     Compiled without optimisation: only then does the code of a function depend on nothing but
     its own text and the types, macros and declarations it sees. The optimiser puts functions of
     the same file into each other and knows which registers they leave alone, so moving them
-    changes the optimised code of others, without changing what it does."""
+    changes the optimised code of others, without changing what it does. The exception is the
+    order of several random calls in one expression, which order.py compares as optimised."""
+    import order
     import splits
     added = [f for f in files if texts[f][0] is None]
     originals = [f for f in files if f.endswith((".cpp", ".c")) and f not in added]
@@ -668,13 +670,14 @@ def check_split(cc, old, new, files, texts, base, tip):
     if diff:
         raise Refused("not the same code after the split of %s: %s%s" % (
             original, "; ".join(diff[:6]), " and %d more" % (len(diff) - 6) if len(diff) > 6 else ""))
+    drawn = order.check(cc, old, new, original, texts[original][0], together, base)
     count = collections.Counter(p.what for p in before.values() if not p.anywhere)
     note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
     if copied:  # pure_move() allows it for a helper that keeps no data
         note += "; %s%d: %s" % (COPIED, len(copied), ", ".join(sorted(copied)))
     return "%d functions and %d variables of %s are once and unchanged in %d files%s%s" % (
-        count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", note)
+        count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", drawn + note)
 
 
 def check(cc, files, base="HEAD", tip=None, skip=()):

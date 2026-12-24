@@ -70,6 +70,31 @@ HasReactedOrIsTooFar(CPed *ped, CPed *pedWithGun)
 		(ped->GetPosition() - pedWithGun->GetPosition()).MagnitudeSqr2D() > 225.0f;
 }
 
+static void
+StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
+{
+	ped->m_pLookTarget = pedWithGun;
+	ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+	ped->SetMoveState(PEDMOVE_NONE);
+	if (ped->m_nPedState == PED_FLEE_ENTITY) {
+		ped->m_fleeFrom = pedWithGun;
+		ped->m_fleeFrom->RegisterReference((CEntity **) &ped->m_fleeFrom);
+	}
+}
+
+static bool
+CanReactToGun(CPed *ped, CPed *pedWithGun)
+{
+	return (ped->m_nPedState != PED_ATTACK || ped->GetWeapon()->IsTypeMelee())
+		&& (ped->m_nPedState != PED_FLEE_ENTITY || pedWithGun->IsPlayer() && ped->m_fleeFrom != pedWithGun);
+}
+
+static bool
+IsMedicOrFireman(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_EMERGENCY || ped->m_nPedType == PEDTYPE_FIREMAN;
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -101,7 +126,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		SetMoveState(PEDMOVE_NONE);
 
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
-		if (IsGangMember() || m_nPedType == PEDTYPE_EMERGENCY || m_nPedType == PEDTYPE_FIREMAN) {
+		if (IsGangMember() || IsMedicOrFireman(this)) {
 			RegisterThreatWithGangPeds(pedWithGun);
 		}
 
@@ -116,20 +141,13 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		}
 
 		if (m_nPedType != PEDTYPE_COP
-			&& (m_nPedState != PED_ATTACK || GetWeapon()->IsTypeMelee())
-			&& (m_nPedState != PED_FLEE_ENTITY || pedWithGun->IsPlayer() && m_fleeFrom != pedWithGun)
+			&& CanReactToGun(this, pedWithGun)
 			&& m_nPedState != PED_AIM_GUN && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
 
 			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
 			Say(SOUND_PED_HANDS_UP);
-			m_pLookTarget = pedWithGun;
-			m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-			SetMoveState(PEDMOVE_NONE);
-			if (m_nPedState == PED_FLEE_ENTITY) {
-				m_fleeFrom = pedWithGun;
-				m_fleeFrom->RegisterReference((CEntity **) &m_fleeFrom);
-			}
+			StopAndLookAtGunman(this, pedWithGun);
 
 			if (FindPlayerPed() == pedWithGun && bRichFromMugging) {
 				int money = CGeneral::GetRandomNumberInRange(100, 300);
