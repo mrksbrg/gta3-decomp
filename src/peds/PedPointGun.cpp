@@ -228,6 +228,22 @@ CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 		ped->ClearAttack();
 }
 
+static float
+FindTurnTo(CPed *ped, CPed *nearPed)
+{
+	float neededAngle = CGeneral::GetRadianAngleBetweenPoints(
+		nearPed->GetPosition().x, nearPed->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
+	neededAngle = CGeneral::LimitRadianAngle(neededAngle);
+	ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+
+	float neededTurn = Abs(neededAngle - ped->m_fRotationCur);
+
+	if (neededTurn > PI)
+		neededTurn = 2*PI - neededTurn;
+	return neededTurn;
+}
+
 uint8
 CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 {
@@ -245,16 +261,7 @@ CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 		if (!(diff.Magnitude() < pbDistance))
 			continue;
 
-		float neededAngle = CGeneral::GetRadianAngleBetweenPoints(
-			nearPed->GetPosition().x, nearPed->GetPosition().y,
-			GetPosition().x, GetPosition().y);
-		neededAngle = CGeneral::LimitRadianAngle(neededAngle);
-		m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
-
-		float neededTurn = Abs(neededAngle - m_fRotationCur);
-
-		if (neededTurn > PI)
-			neededTurn = 2*PI - neededTurn;
+		float neededTurn = FindTurnTo(this, nearPed);
 
 		if (nearPed->OnGroundOrGettingUp() || nearPed->m_nPedState == PED_DIVE_AWAY)
 			return NO_POINT_BLANK_PED;
