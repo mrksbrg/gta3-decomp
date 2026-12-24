@@ -277,8 +277,7 @@ CPed::InvestigateEvent(void)
 						} else {
 							animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CHAT);
 							if (animAssoc) {
-								animAssoc->blendDelta = -8.0f;
-								animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+								FadeOutAnim(animAssoc);
 								ClearInvestigateEvent();
 							} else {
 								animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_XPRESS_SCRATCH);
