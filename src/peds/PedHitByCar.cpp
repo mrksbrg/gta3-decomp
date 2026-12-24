@@ -182,6 +182,14 @@ FindPieceToDamage(PedNode nodeToDamage, ePedPieceTypes &pieceToDamage)
 	}
 }
 
+static void
+ReportHitAndRun(CPed *ped, CVehicle *car)
+{
+	if (car->pDriver) {
+		CEventList::RegisterEvent((ped->m_nPedType == PEDTYPE_COP ? EVENT_HIT_AND_RUN_COP : EVENT_HIT_AND_RUN), EVENT_ENTITY_PED, ped, car->pDriver, 1000);
+	}
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -300,9 +308,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 			}
 		}
 
-		if (car->pDriver) {
-			CEventList::RegisterEvent((m_nPedType == PEDTYPE_COP ? EVENT_HIT_AND_RUN_COP : EVENT_HIT_AND_RUN), EVENT_ENTITY_PED, this, car->pDriver, 1000);
-		}
+		ReportHitAndRun(this, car);
 
 		ePedPieceTypes pieceToDamage;
 		FindPieceToDamage(nodeToDamage, pieceToDamage);
