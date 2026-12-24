@@ -742,6 +742,14 @@ HasCrossHair(int32 WeaponType)
 }
 #endif
 
+#ifdef GTA_PC
+static bool
+IsFirstPersonRunabout(int32 Mode)
+{
+	return Mode == CCam::MODE_M16_1STPERSON_RUNABOUT || Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || Mode == CCam::MODE_SNIPER_RUNABOUT;
+}
+#endif
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -772,7 +780,7 @@ void CHud::Draw()
 		}
 		
 #ifdef GTA_PC
-		if (Mode == CCam::MODE_M16_1STPERSON_RUNABOUT || Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || Mode == CCam::MODE_SNIPER_RUNABOUT)
+		if (IsFirstPersonRunabout(Mode))
 			DrawCrossHairPC = true;
 
 		/*
