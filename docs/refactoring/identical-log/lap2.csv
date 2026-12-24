@@ -1751,3 +1751,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,cAudioManager::GetEntityPointer,src/audio/AudioEntities.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPed::SetPointGunAt,src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,

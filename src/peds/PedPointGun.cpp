@@ -22,6 +22,12 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static bool
+IsDuckingOrGettingDown(CPed *ped)
+{
+	return ped->bIsDucking || ped->m_nWaitState == WAITSTATE_PLAYANIM_DUCK;
+}
+
 void
 CPed::SetPointGunAt(CEntity *to)
 {
@@ -33,7 +39,7 @@ CPed::SetPointGunAt(CEntity *to)
 #endif
 	}
 
-	if (m_nPedState == PED_AIM_GUN || bIsDucking || m_nWaitState == WAITSTATE_PLAYANIM_DUCK)
+	if (m_nPedState == PED_AIM_GUN || IsDuckingOrGettingDown(this))
 		return;
 
 	if (m_nPedState != PED_ATTACK)
@@ -120,12 +126,6 @@ CPed::ClearPointGunAt(void)
 #ifndef VC_PED_PORTS
 	}
 #endif
-}
-
-static bool
-IsDuckingOrGettingDown(CPed *ped)
-{
-	return ped->bIsDucking || ped->m_nWaitState == WAITSTATE_PLAYANIM_DUCK;
 }
 
 void
