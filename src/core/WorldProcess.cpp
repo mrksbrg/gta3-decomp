@@ -257,6 +257,17 @@ PlaceEntitiesOfReplay(CPtrList &list)
 	}
 }
 
+static void
+CollideFourTimes(CPtrList &list)
+{
+	for(int i = 0; i < 4; i++) {
+		for(CPtrNode *node = list.first; node; node = node->next) {
+			CEntity *movingEnt = (CEntity *)node->item;
+			CollideIfNotSafe(movingEnt);
+		}
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -302,12 +313,7 @@ CWorld::Process(void)
 				CollideIfNotSafe(movingEnt);
 			}
 			bNoMoreCollisionTorque = true;
-			for(int i = 0; i < 4; i++) {
-				for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-					CEntity *movingEnt = (CEntity *)node->item;
-					CollideIfNotSafe(movingEnt);
-				}
-			}
+			CollideFourTimes(ms_listMovingEntityPtrs);
 			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
 				CEntity *movingEnt = (CEntity *)node->item;
 				CollideAgainOrMarkStuck(movingEnt);
