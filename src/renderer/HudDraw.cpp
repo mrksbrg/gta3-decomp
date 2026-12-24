@@ -717,6 +717,13 @@ IsItemShown(int32 item)
 	return CHud::m_ItemToFlash == item && FRAMECOUNTER & 8 || CHud::m_ItemToFlash != item;
 }
 
+static bool
+IsHealthShown()
+{
+	return FindPlayerPed()->m_fHealth >= 10
+		|| FindPlayerPed()->m_fHealth < 10 && FRAMECOUNTER & 8;
+}
+
 static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
@@ -886,8 +893,7 @@ void CHud::Draw()
 		if (IsItemShown(ITEM_HEALTH)
 			|| FindPlayerPed()->m_fHealth < 10
 			&& FRAMECOUNTER & 8) {
-			if (FindPlayerPed()->m_fHealth >= 10
-				|| FindPlayerPed()->m_fHealth < 10 && FRAMECOUNTER & 8) {
+			if (IsHealthShown()) {
 
 				AsciiToUnicode("{", sPrintIcon);
 #ifdef FIX_BUGS
