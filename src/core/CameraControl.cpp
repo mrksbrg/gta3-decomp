@@ -369,6 +369,13 @@ ControlOnTrain(CCamera *cam)
 	cam->Process_Train_Camera_Control();
 }
 
+static bool
+IsTopDownBlocked(int16 ReqMode)
+{
+	return ReqMode == CCam::MODE_TOPDOWN &&
+	       (CCullZones::Cam1stPersonForPlayer() || CCullZones::CamNoRain() || CCullZones::PlayerNoRain());
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -556,8 +563,7 @@ CCamera::CamControl(void)
 						m_bInATunnelAndABigVehicle = true;
 					}
 				}
-				if(ReqMode == CCam::MODE_TOPDOWN &&
-				   (CCullZones::Cam1stPersonForPlayer() || CCullZones::CamNoRain() || CCullZones::PlayerNoRain()))
+				if(IsTopDownBlocked(ReqMode))
 					ReqMode = CCam::MODE_1STPERSON;
 
 				// Smooth zoom value - ugly code
