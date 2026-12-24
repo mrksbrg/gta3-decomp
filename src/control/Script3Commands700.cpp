@@ -27,13 +27,6 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
-static void
-CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
-{
-	if (script->m_bIsMissionScript)
-		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
-}
-
 static bool
 IsPedActive(CPed *pPed)
 {
@@ -338,7 +331,8 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 			pPed->CharCreatedBy = MISSION_CHAR;
 			pPed->bRespondsToThreats = false;
 			++CPopulation::ms_nTotalMissionPeds;
-			CleanUpAfterMission(this, ped_handle, CLEANUP_CHAR);
+			if (m_bIsMissionScript)
+				CTheScripts::MissionCleanUp.AddEntityToList(ped_handle, CLEANUP_CHAR);
 		}
 		ScriptParams[0] = ped_handle;
 		StoreParameters(&m_nIp, 1);
