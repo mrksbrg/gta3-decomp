@@ -165,6 +165,28 @@ ScatterShot(CVector &target)
 						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f);
 }
 
+static void
+BleedFromShot(CPed *victimPed, CVector pos)
+{
+	pos.z += 0.8f;
+
+	if ( victimPed->GetIsOnScreen() )
+	{
+		if ( CGame::nastyGame )
+		{
+			for ( int32 i = 0; i < 4; i++ )
+			{
+				CVector dir;
+				dir.x = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+				dir.y = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+				dir.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
+
+				CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
+			}
+		}
+	}
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -237,23 +259,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 
 				victimPed->InflictDamage(shooter, WEAPONTYPE_UZI_DRIVEBY, 3*info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
 
-				pos.z += 0.8f;
-
-				if ( victimPed->GetIsOnScreen() )
-				{
-					if ( CGame::nastyGame )
-					{
-						for ( int32 i = 0; i < 4; i++ )
-						{
-							CVector dir;
-							dir.x = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-							dir.y = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-							dir.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
-
-							CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
-						}
-					}
-				}
+				BleedFromShot(victimPed, pos);
 
 				ReportShotPed(victimPed);
 			}
