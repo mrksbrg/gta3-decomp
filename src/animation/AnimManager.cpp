@@ -808,19 +808,96 @@ CAnimManager::LoadAnimFile(const char *filename)
 	CFileMgr::CloseFile(fd);
 }
 
+#define ROUNDSIZE(x) if((x) & 3) (x) += 4 - ((x)&3)
+
+struct IfpHeader {
+	char ident[4];
+	uint32 size;
+};
+
+static void
+ReadSequence(int fd, char *buf, CAnimBlendSequence *seq, IfpHeader &dgan)
+{
+	IfpHeader info, cpan, anim;
+	int l;
+	float *fbuf = (float*)buf;
+
+	// Each node has a name and key frames
+	CFileMgr::Read(fd, (char*)&cpan, sizeof(IfpHeader));
+	ROUNDSIZE(dgan.size);
+	CFileMgr::Read(fd, (char*)&anim, sizeof(IfpHeader));
+	ROUNDSIZE(anim.size);
+	CFileMgr::Read(fd, buf, anim.size);
+	int numFrames = *(int*)(buf+28);
+	seq->SetName(buf);
+#ifdef PED_SKIN
+	if(anim.size == 44)
+		seq->SetBoneTag(*(int*)(buf+40));
+#endif
+	if(numFrames == 0)
+		return;
+
+	bool hasScale = false;
+	bool hasTranslation = false;
+	CFileMgr::Read(fd, (char*)&info, sizeof(info));
+	if(!CGeneral::faststrncmp(info.ident, "KRTS", 4)) {
+		hasScale = true;
+		seq->SetNumFrames(numFrames, true);
+	}else if(!CGeneral::faststrncmp(info.ident, "KRT0", 4)) {
+		hasTranslation = true;
+		seq->SetNumFrames(numFrames, true);
+	}else if(!CGeneral::faststrncmp(info.ident, "KR00", 4)){
+		seq->SetNumFrames(numFrames, false);
+	}
+
+	for(l = 0; l < numFrames; l++){
+		if(hasScale){
+			CFileMgr::Read(fd, buf, 0x2C);
+			CQuaternion rot(fbuf[0], fbuf[1], fbuf[2], fbuf[3]);
+			rot.Invert();
+			CVector trans(fbuf[4], fbuf[5], fbuf[6]);
+
+			KeyFrameTrans *kf = (KeyFrameTrans*)seq->GetKeyFrame(l);
+			kf->rotation = rot;
+			kf->translation = trans;
+			// scaling ignored
+			kf->deltaTime = fbuf[10];	// absolute time here
+		}else if(hasTranslation){
+			CFileMgr::Read(fd, buf, 0x20);
+			CQuaternion rot(fbuf[0], fbuf[1], fbuf[2], fbuf[3]);
+			rot.Invert();
+			CVector trans(fbuf[4], fbuf[5], fbuf[6]);
+
+			KeyFrameTrans *kf = (KeyFrameTrans*)seq->GetKeyFrame(l);
+			kf->rotation = rot;
+			kf->translation = trans;
+			kf->deltaTime = fbuf[7];	// absolute time here
+		}else{
+			CFileMgr::Read(fd, buf, 0x14);
+			CQuaternion rot(fbuf[0], fbuf[1], fbuf[2], fbuf[3]);
+			rot.Invert();
+
+			KeyFrame *kf = (KeyFrame*)seq->GetKeyFrame(l);
+			kf->rotation = rot;
+			kf->deltaTime = fbuf[4];	// absolute time here
+		}
+	}
+
+	// convert absolute time to deltas
+	for(l = seq->numFrames-1; l > 0; l--){
+		KeyFrame *kf1 = seq->GetKeyFrame(l);
+		KeyFrame *kf2 = seq->GetKeyFrame(l-1);
+		kf1->deltaTime -= kf2->deltaTime;
+	}
+}
+
 void
 CAnimManager::LoadAnimFile(int fd, bool compress)
 {
-	#define ROUNDSIZE(x) if((x) & 3) (x) += 4 - ((x)&3)
-	struct IfpHeader {
-		char ident[4];
-		uint32 size;
-	};
-	IfpHeader anpk, info, name, dgan, cpan, anim;
+	IfpHeader anpk, info, name, dgan;
 	int numANPK;
 	char buf[256];
-	int i, j, k, l;
-	float *fbuf = (float*)buf;
+	int i, j, k;
 
 	CFileMgr::Read(fd, (char*)&anpk, sizeof(IfpHeader));
 	if(!CGeneral::faststrncmp(anpk.ident, "ANLF", 4)) {
@@ -865,73 +942,7 @@ CAnimManager::LoadAnimFile(int fd, bool compress)
 
 			CAnimBlendSequence *seq = hier->sequences;
 			for(k = 0; k < hier->numSequences; k++, seq++){
-				// Each node has a name and key frames
-				CFileMgr::Read(fd, (char*)&cpan, sizeof(IfpHeader));
-				ROUNDSIZE(dgan.size);
-				CFileMgr::Read(fd, (char*)&anim, sizeof(IfpHeader));
-				ROUNDSIZE(anim.size);
-				CFileMgr::Read(fd, buf, anim.size);
-				int numFrames = *(int*)(buf+28);
-				seq->SetName(buf);
-#ifdef PED_SKIN
-				if(anim.size == 44)
-					seq->SetBoneTag(*(int*)(buf+40));
-#endif
-				if(numFrames == 0)
-					continue;
-
-				bool hasScale = false;
-				bool hasTranslation = false;
-				CFileMgr::Read(fd, (char*)&info, sizeof(info));
-				if(!CGeneral::faststrncmp(info.ident, "KRTS", 4)) {
-					hasScale = true;
-					seq->SetNumFrames(numFrames, true);
-				}else if(!CGeneral::faststrncmp(info.ident, "KRT0", 4)) {
-					hasTranslation = true;
-					seq->SetNumFrames(numFrames, true);
-				}else if(!CGeneral::faststrncmp(info.ident, "KR00", 4)){
-					seq->SetNumFrames(numFrames, false);
-				}
-
-				for(l = 0; l < numFrames; l++){
-					if(hasScale){
-						CFileMgr::Read(fd, buf, 0x2C);
-						CQuaternion rot(fbuf[0], fbuf[1], fbuf[2], fbuf[3]);
-						rot.Invert();
-						CVector trans(fbuf[4], fbuf[5], fbuf[6]);
-
-						KeyFrameTrans *kf = (KeyFrameTrans*)seq->GetKeyFrame(l);
-						kf->rotation = rot;
-						kf->translation = trans;
-						// scaling ignored
-						kf->deltaTime = fbuf[10];	// absolute time here
-					}else if(hasTranslation){
-						CFileMgr::Read(fd, buf, 0x20);
-						CQuaternion rot(fbuf[0], fbuf[1], fbuf[2], fbuf[3]);
-						rot.Invert();
-						CVector trans(fbuf[4], fbuf[5], fbuf[6]);
-
-						KeyFrameTrans *kf = (KeyFrameTrans*)seq->GetKeyFrame(l);
-						kf->rotation = rot;
-						kf->translation = trans;
-						kf->deltaTime = fbuf[7];	// absolute time here
-					}else{
-						CFileMgr::Read(fd, buf, 0x14);
-						CQuaternion rot(fbuf[0], fbuf[1], fbuf[2], fbuf[3]);
-						rot.Invert();
-
-						KeyFrame *kf = (KeyFrame*)seq->GetKeyFrame(l);
-						kf->rotation = rot;
-						kf->deltaTime = fbuf[4];	// absolute time here
-					}
-				}
-
-				// convert absolute time to deltas
-				for(l = seq->numFrames-1; l > 0; l--){
-					KeyFrame *kf1 = seq->GetKeyFrame(l);
-					KeyFrame *kf2 = seq->GetKeyFrame(l-1);
-					kf1->deltaTime -= kf2->deltaTime;
-				}
+				ReadSequence(fd, buf, seq, dgan);
 			}
 
 			hier->RemoveQuaternionFlips();
