@@ -108,11 +108,17 @@ IsCapsized(CVehicle *veh)
 }
 
 static void
+RiseAboveCapsizedBoat(CVehicle *veh, CVector &autoZPos)
+{
+	if (IsCapsized(veh))
+		autoZPos.z += 1.0f;
+}
+
+static void
 FindGroundOrWaterZ(CVehicle *veh, CVector &autoZPos)
 {
 	if (veh->bIsInWater) {
-		if (IsCapsized(veh))
-			autoZPos.z += 1.0f;
+		RiseAboveCapsizedBoat(veh, autoZPos);
 	} else {
 		CPedPlacement::FindZCoorForPed(&autoZPos);
 	}
