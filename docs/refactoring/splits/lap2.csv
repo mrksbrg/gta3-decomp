@@ -113,3 +113,4 @@ src/vehicles/CranePickUp.cpp,src/vehicles/Cranes.cpp,d41f7bf2de
 src/weapons/WeaponFire.cpp,src/weapons/Weapon.cpp,3dac1f819e
 src/weapons/WeaponShotAt.cpp,src/weapons/Weapon.cpp,3dac1f819e
 src/entities/PhysicalSectors.cpp,src/entities/Physical.cpp,f30aa78e53
+src/control/PathSearch.cpp,src/control/PathFind.cpp,3b260225e1
