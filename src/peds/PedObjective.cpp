@@ -635,6 +635,18 @@ AimOrFollowTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool k
 	}
 }
 
+static void
+FleeFromChar(CPed *ped)
+{
+	int time;
+	if (ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS)
+		time = 0;
+	else
+		time = 6000;
+
+	ped->SetFindPathAndFlee(ped->m_pedInObjective, time);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1020,13 +1032,7 @@ CPed::ProcessObjective(void)
 				if (m_nPedState == PED_DRIVING)
 					SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
 			} else if (m_nPedState != PED_FLEE_ENTITY) {
-				int time;
-				if (m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS)
-					time = 0;
-				else
-					time = 6000;
-
-				SetFindPathAndFlee(m_pedInObjective, time);
+				FleeFromChar(this);
 			}
 			break;
 		}
