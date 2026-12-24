@@ -946,6 +946,18 @@ ChooseMP3Position(const bool8 &bUseRandomTable, tm *const &localtm, tMP3Entry *r
 	}
 }
 
+static void
+MakeRootPath(char *rootPath, int32 drive)
+{
+	char latter[2];
+				
+	latter[0] = drive;
+	latter[1] = '\0';
+				
+	strcpy(rootPath, latter);
+	strcat(rootPath, ":\\");
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1091,13 +1103,7 @@ cSampleManager::Initialise(void)
 			
 			do
 			{
-				char latter[2];
-				
-				latter[0] = drive;
-				latter[1] = '\0';
-				
-				strcpy(m_szCDRomRootPath, latter);
-				strcat(m_szCDRomRootPath, ":\\");
+				MakeRootPath(m_szCDRomRootPath, drive);
 				
 				if ( GetDriveType(m_szCDRomRootPath) == DRIVE_CDROM )
 				{
