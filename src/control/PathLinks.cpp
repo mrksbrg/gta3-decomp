@@ -545,6 +545,14 @@ HasSameRotation(CTreadable *obj1, CTreadable *obj2)
 	       obj1->GetRight().z == obj2->GetRight().z && obj1->GetForward().z == obj2->GetForward().z && obj1->GetUp().z == obj2->GetUp().z;
 }
 
+static bool
+IsDoubleRoadObject(CTreadable *obj1, CTreadable *obj2)
+{
+	return obj1->GetModelIndex() == obj2->GetModelIndex() &&
+		HasSamePosition(obj1, obj2) &&
+		HasSameRotation(obj1, obj2);
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -561,9 +569,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		for (j = i+1; j < m_numMapObjects; j++) {
 			CTreadable *obj1 = m_mapObjects[i];
 			CTreadable *obj2 = m_mapObjects[j];
-			if (obj1->GetModelIndex() == obj2->GetModelIndex() &&
-				HasSamePosition(obj1, obj2) &&
-				HasSameRotation(obj1, obj2)) {
+			if (IsDoubleRoadObject(obj1, obj2)) {
 					printf("THIS IS VERY BAD INDEED. FIX IMMEDIATELY!!!\n");
 					printf("Double road objects at the following coors: %f %f %f\n", obj1->GetPosition().x, obj1->GetPosition().y, obj1->GetPosition().z);
 				}
