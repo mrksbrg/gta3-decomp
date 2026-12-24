@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 23:12 READY, take the tools of campaign/win-01: a split may share up to ten `static` variables through its new header (`extern` there, the definition stays at its place), and a helper that needs a private member or a macro such as `MENU_X` may be a member function (Recipe E, point 2). `step.py` checks both. Take names that nothing else in the program uses. Files only, no merge. A trial with the header of the skin list in `FrontendPlayerSetup.cpp` passed. Steps in `CameraControl.cpp` find their runs again.
 - 2026-12-24 22:45 SEVERAL RANDOM CALLS IN ONE EXPRESSION no longer close a function, take the tools of campaign/win-01. `step.py` reads from the optimised code whether their order stays the same (`drawn.py`, see "Replayed lines" in the playbook). Keep the expression token by token, in its function or in one new helper; runs have to execute it only if it moves. Files only, no merge. On your computer such a step is still refused, as only Windows sees the order.
 - 2026-12-24 22:45 `step.py` counts what a new helper gives back: more than two values are refused. For Recipe D, calls that differ in more than one value are refused: use Recipe M. Steps that are already accepted stay.
 - 2026-12-24 22:57 PASSED: campaign/lap2-14 at dbf8ee4149 and campaign/mac-05 at 4f75e9ce1a, merged together with master 3c39672163, 142 of 142

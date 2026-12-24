@@ -921,8 +921,8 @@ def living(first):
 
 def may_set(t, i, harmless=frozenset(), types=None):
     """May a statement set the variable at t[i]? `x = 1`, `x++`, `&x`, `x.f()`, `x[i] = 1`, and `f(x)`, unless f is one
-    of the `harmless` functions, which take no reference. `*x = 1` sets no pointer x; `types` tells it from an array."""
-    if types is not None and "*" in types.get(t[i], "").split() and "[" not in types[t[i]] and behind(t, i):
+    of the `harmless` functions, which take no reference. `*x = 1` and `x[i] = 1` set no pointer x; `types` tells it from an array."""
+    if types is not None and "*" in types.get(t[i], "").split() and "[" not in types[t[i]] and (behind(t, i) or list(t[i + 1:i + 2]) == ["["]):
         return False
     e = i + 1  # behind x.y[i].z
     while e < len(t) and t[e] in (".", "["):
