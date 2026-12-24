@@ -32,16 +32,22 @@ bool CGarages::HasThisCarBeenCollected(int16 garage, uint8 id)
 	return aGarages[garage].m_bCollectedCarsState & BIT(id);
 }
 
-bool CGarage::DoesCraigNeedThisCar(int32 mi)
+static bool
+IsCarStillMissing(int32 mi, int ct)
 {
-	if (mi == MI_CORPSE)
-		mi = MI_MANANA;
-	int ct = CGarages::GetCarsCollectedIndexForGarageType(m_eGarageType);
 	for (int i = 0; i < TOTAL_COLLECTCARS_CARS; i++) {
 		if (mi == gaCarsToCollectInCraigsGarages[ct][i])
 			return (CGarages::CarTypesCollected[ct] & BIT(i)) == 0;
 	}
 	return false;
+}
+
+bool CGarage::DoesCraigNeedThisCar(int32 mi)
+{
+	if (mi == MI_CORPSE)
+		mi = MI_MANANA;
+	int ct = CGarages::GetCarsCollectedIndexForGarageType(m_eGarageType);
+	return IsCarStillMissing(mi, ct);
 }
 
 bool CGarage::HasCraigCollectedThisCar(int32 mi)
