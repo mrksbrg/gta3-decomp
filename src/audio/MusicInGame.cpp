@@ -23,6 +23,18 @@ extern int32 gNumRetunePresses;
 extern int32 gRetuneCounter;
 
 static void
+FindPanOfCameraTarget(uint8 volume, uint8 &pan)
+{
+	if (volume > 0) {
+		CVector panVec;
+		AudioManager.TranslateEntity(&TheCamera.pTargetEntity->GetPosition(), &panVec);
+		pan = AudioManager.ComputePan(55.0f, &panVec);
+	} else {
+		pan = 0;
+	}
+}
+
+static void
 SetSlowMotionVolume()
 {
 	uint8 volume;
@@ -34,13 +46,7 @@ SetSlowMotionVolume()
 		uint8 pan;
 		if (AudioManager.ShouldDuckMissionAudio())
 			volume /= 4;
-		if (volume > 0) {
-			CVector panVec;
-			AudioManager.TranslateEntity(&TheCamera.pTargetEntity->GetPosition(), &panVec);
-			pan = AudioManager.ComputePan(55.0f, &panVec);
-		} else {
-			pan = 0;
-		}
+		FindPanOfCameraTarget(volume, pan);
 		if (gRetuneCounter)
 			volume /= 4;
 		SampleManager.SetStreamedVolumeAndPan(volume, pan, FALSE);
