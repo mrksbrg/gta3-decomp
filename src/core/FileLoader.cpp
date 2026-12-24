@@ -42,6 +42,18 @@ LoadingScreenLoadingFile(const char *filename)
 	LoadingScreen("Loading the Game", gString, nil);
 }
 
+static void
+LoadObjectsOnce(bool &objectsLoaded)
+{
+	if(!objectsLoaded){
+		PUSH_MEMID(MEMID_DEF_MODELS);
+		CModelInfo::ConstructMloClumps();
+		POP_MEMID();
+		CObjectData::Initialise("DATA\\OBJECT.DAT");
+		objectsLoaded = true;
+	}
+}
+
 void
 CFileLoader::LoadLevel(const char *filename)
 {
@@ -106,13 +118,7 @@ CFileLoader::LoadLevel(const char *filename)
 			LoadingScreenLoadingFile(line + 4);
 			LoadObjectTypes(line + 4);
 		}else if(strncmp(line, "IPL", 3) == 0){
-			if(!objectsLoaded){
-				PUSH_MEMID(MEMID_DEF_MODELS);
-				CModelInfo::ConstructMloClumps();
-				POP_MEMID();
-				CObjectData::Initialise("DATA\\OBJECT.DAT");
-				objectsLoaded = true;
-			}
+			LoadObjectsOnce(objectsLoaded);
 			PUSH_MEMID(MEMID_WORLD);
 			LoadingScreenLoadingFile(line + 4);
 			LoadScene(line + 4);
