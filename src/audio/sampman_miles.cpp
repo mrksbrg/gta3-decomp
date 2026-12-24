@@ -517,6 +517,17 @@ CheckShortcut(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE *f)
 }
 
 static void
+BeginMP3List(const WIN32_FIND_DATA &fd, const S32 &total_ms)
+{
+	nNumMP3s = 1;
+	
+	strcpy(_pMP3List->aFilename, fd.cFileName);
+	
+	_pMP3List->nTrackLength = total_ms;
+	_pMP3List->pNext = NULL;
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -592,13 +603,7 @@ _FindMP3s(void)
 			return;
 		}
 		
-		nNumMP3s = 1;
-		
-		strcpy(_pMP3List->aFilename, fd.cFileName);
-		
-		_pMP3List->nTrackLength = total_ms;
-		
-		_pMP3List->pNext = NULL;
+		BeginMP3List(fd, total_ms);
 		
 		pList = _pMP3List;
 		
@@ -682,12 +687,7 @@ _FindMP3s(void)
 					if ( _pMP3List  == NULL)
 						break;
 					
-					nNumMP3s = 1;
-					
-					strcpy(_pMP3List->aFilename, fd.cFileName);
-					
-					_pMP3List->nTrackLength = total_ms;
-					_pMP3List->pNext = NULL;
+					BeginMP3List(fd, total_ms);
 					
 					if ( bShortcut )
 					{
