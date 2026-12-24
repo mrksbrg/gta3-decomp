@@ -212,6 +212,12 @@ IsUnderWay(CBoat *boat)
 	return Abs(boat->m_fGasPedal) > 0.05f || boat->m_vecMoveSpeed.Magnitude2D() > 0.01f;
 }
 
+static bool
+IsFarFromPlayer(CBoat *boat)
+{
+	return (boat->GetPosition() - CWorld::Players[CWorld::PlayerInFocus].GetPos()).Magnitude() > 150.0f;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -270,7 +276,7 @@ CBoat::ProcessControl(void)
 	case STATUS_ABANDONED:
 	case STATUS_WRECKED:
 		DriftWithoutDriver(this);
-		if((GetPosition() - CWorld::Players[CWorld::PlayerInFocus].GetPos()).Magnitude() > 150.0f){
+		if(IsFarFromPlayer(this)){
 			m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 			return;
