@@ -144,3 +144,4 @@ src/vehicles/BoatExplosion.cpp,src/vehicles/Boat.cpp,c97d6bb17a
 src/vehicles/BoatInput.cpp,src/vehicles/Boat.cpp,c97d6bb17a
 src/vehicles/BoatRender.cpp,src/vehicles/Boat.cpp,c97d6bb17a
 src/vehicles/BoatSetup.cpp,src/vehicles/Boat.cpp,c97d6bb17a
+src/audio/sampman_milesChannels.cpp,src/audio/sampman_miles.cpp,a84c543209
