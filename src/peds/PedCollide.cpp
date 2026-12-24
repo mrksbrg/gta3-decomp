@@ -287,6 +287,22 @@ HitWhileAttacking(CPed *ped)
 		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
 }
 
+static void
+PushStrongPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
+{
+	CAnimBlendAssociation *animAssoc;
+	AnimationId animToPlay;
+
+	animToPlay = PushPedAside(ped, collideWith, posDiff, heLooksToUs);
+
+	if (collideWith->IsPedInControl() && CTimer::GetTimeInMilliseconds() > collideWith->m_nPedStateTimer) {
+		animAssoc = CAnimManager::BlendAnimation(collideWith->GetClump(), ASSOCGRP_STD, animToPlay, 8.0f);
+		animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+		collideWith->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 1000;
+		HitWhileAttacking(ped);
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -386,14 +402,7 @@ CPed::CollideWithPed(CPed *collideWith)
 		|| m_pedStats->m_defendWeakness <= collideWith->m_pedStats->m_defendWeakness
 #endif
 		) {
-			animToPlay = PushPedAside(this, collideWith, posDiff, heLooksToUs);
-
-			if (collideWith->IsPedInControl() && CTimer::GetTimeInMilliseconds() > collideWith->m_nPedStateTimer) {
-				animAssoc = CAnimManager::BlendAnimation(collideWith->GetClump(), ASSOCGRP_STD, animToPlay, 8.0f);
-				animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-				collideWith->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 1000;
-				HitWhileAttacking(this);
-			}
+			PushStrongPed(this, collideWith, posDiff, heLooksToUs);
 		} else {
 			animToPlay = PushWeakPed(this, collideWith, posDiff, heLooksToUs);
 
