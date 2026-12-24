@@ -119,6 +119,12 @@ LeaveLeader(CPed *ped)
 	ped->SetLeader(nil);
 }
 
+static bool
+MustGetOut(CPed *ped)
+{
+	return ped->m_objective != OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT && ped->m_objective != OBJECTIVE_LEAVE_CAR;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -151,7 +157,7 @@ CPed::UpdateFromLeader(void)
 		if (!m_leader->bInVehicle) {
 			if (m_leader->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
 				if (bInVehicle) {
-					if (m_objective != OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT && m_objective != OBJECTIVE_LEAVE_CAR)
+					if (MustGetOut(this))
 						SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
 
 					return;
