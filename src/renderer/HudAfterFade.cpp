@@ -406,6 +406,18 @@ CountDownOddJobPause()
 		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
 }
 
+static void
+StartMissionTitle(void)
+{
+	BigMessageAlpha[1] = 0.0f;
+#ifdef FIX_BUGS
+	BigMessageX[1] = SCREEN_SCALE_FROM_RIGHT(DEFAULT_SCREEN_WIDTH + 60.0f);
+#else
+	BigMessageX[1] = -60.0f;
+#endif
+	BigMessageInUse[1] = 1.0f;
+}
+
 void CHud::DrawAfterFade()
 {
 	if (IsHidden())
@@ -559,13 +571,7 @@ void CHud::DrawAfterFade()
 #endif
 		}
 		else {
-			BigMessageAlpha[1] = 0.0f;
-#ifdef FIX_BUGS
-			BigMessageX[1] = SCREEN_SCALE_FROM_RIGHT(DEFAULT_SCREEN_WIDTH + 60.0f);
-#else
-			BigMessageX[1] = -60.0f;
-#endif
-			BigMessageInUse[1] = 1.0f;
+			StartMissionTitle();
 		}
 	}
 	else {

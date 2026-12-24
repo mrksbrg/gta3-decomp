@@ -2316,3 +2316,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CAutomobile::ProcessControlInputs,src/vehicles/CarInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarInput.cpp: CAutomobile::ProcessControlInputs differs; CAutomobile::ProcessControlInputs is gone; SteerAndPedal is new
 2026-12-24,,E,CAutomobile::ProcessControlInputs,src/vehicles/CarInput.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPlayerPed::ProcessAnimGroups,src/peds/PlayerAnim.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHud::DrawAfterFade,src/renderer/HudAfterFade.cpp,identical,19.44.35230,d06a7ceb3560,
