@@ -63,3 +63,13 @@ These change how a value is written, and the result is the same.
 | c5e4c631 in `src/renderer/HudDraw.cpp` | the transparency of a name at the bottom becomes a whole number once, and both colours use it | before, it became the same whole number twice |
 | 2211bcb8 in `src/vehicles/CarDamage.cpp` | `doubleMoney` is also written when a wing is not damaged, with `false` | it is still `false` there: one hit damages one part |
 | 85da33e8 in `src/vehicles/CarHit.cpp` | the same step, on the code after the split | the same |
+
+## Clean up later
+
+These steps are in master. Their helpers write to three variables of the caller, which is more
+than Recipe E, point 4, allows. The behaviour is unchanged, so nothing was undone.
+
+| Step | Helper | What to improve |
+| --- | --- | --- |
+| 26052e6b7 in `src/peds/PedDamage.cpp` | `IsNotDownYet` (`dieAnim`, `dieDelta`, `dieSpeed`) | fewer outputs, and a name that says that it chooses how the ped dies |
+| eb2e70154 in `src/renderer/HeliRender.cpp` | `ChooseDustColour` (`r`, `g`, `b`) | fewer outputs, for example one colour |

@@ -222,6 +222,27 @@ FindNearestStartNode(CPathFind *paths, uint8 type, CTreadable *startObj, const C
 	return minDist;
 }
 
+static void
+FindDistancesFromTarget(CPathFind *paths, CTreadable *startObj, int32 startNodeId, int32 targetNodeId, int numPathsToTry, int &numNodesToBeCleared)
+{
+	int i;
+
+	int numPathsFound = 0;
+	if(IsTargetOnStart(paths, startObj, startNodeId, targetNodeId))
+		numPathsFound++;
+	for(i = 0; numPathsFound < numPathsToTry; i = (i+1) & 0x1FF){
+		CPathNode *node;
+		for(node = paths->m_searchNodes[i].GetNext(); node; node = node->GetNext()){
+			if(IsStartNode(paths, node, startObj, startNodeId))
+				numPathsFound++;
+
+			AddLinkedNodesToList(paths, node, numNodesToBeCleared);
+
+			paths->RemoveNodeFromList(node);
+		}
+	}
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -272,20 +293,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 
 	// Dijkstra's algorithm
 	// Find distances
-	int numPathsFound = 0;
-	if(IsTargetOnStart(this, startObj, startNodeId, targetNodeId))
-		numPathsFound++;
-	for(i = 0; numPathsFound < numPathsToTry; i = (i+1) & 0x1FF){
-		CPathNode *node;
-		for(node = m_searchNodes[i].GetNext(); node; node = node->GetNext()){
-			if(IsStartNode(this, node, startObj, startNodeId))
-				numPathsFound++;
-
-			AddLinkedNodesToList(this, node, numNodesToBeCleared);
-
-			RemoveNodeFromList(node);
-		}
-	}
+	FindDistancesFromTarget(this, startObj, startNodeId, targetNodeId, numPathsToTry, numNodesToBeCleared);
 
 	// Find out whence to start tracing back
 	CPathNode *curNode;

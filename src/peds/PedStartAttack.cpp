@@ -368,6 +368,35 @@ AimAtLookTarget(CPed *ped)
 	}
 }
 
+static bool
+IsGroundInTheWay(CPed *ped, CEntity *victim, CWeaponInfo *curWeapon)
+{
+	if (IsNpcWithGun(ped, curWeapon)) {
+		if (ped->GetWeapon()->HitsGround(ped, nil, victim))
+			return true;
+	}
+	return false;
+}
+
+static bool
+IsNotReadyToAttack(CPed *ped)
+{
+	if (HasToWaitWithAttack(ped))
+		return true;
+
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HGUN_RELOAD)) {
+		ped->bIsAttacking = false;
+		return true;
+	}
+
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_AK_RELOAD)) {
+		AttackAfterReload(ped);
+
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -376,25 +405,12 @@ CPed::SetAttack(CEntity *victim)
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_BIGGUN);
 	FadeOutAnim(animAssoc);
 
-	if (HasToWaitWithAttack(this))
+	if (IsNotReadyToAttack(this))
 		return;
-
-	if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_HGUN_RELOAD)) {
-		bIsAttacking = false;
-		return;
-	}
-
-	if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_AK_RELOAD)) {
-		AttackAfterReload(this);
-
-		return;
-	}
 
 	CWeaponInfo *curWeapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-	if (IsNpcWithGun(this, curWeapon)) {
-		if (GetWeapon()->HitsGround(this, nil, victim))
-			return;
-	}
+	if (IsGroundInTheWay(this, victim, curWeapon))
+		return;
 
 	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_UNARMED) {
 		PunchOrFight(this, curWeapon);

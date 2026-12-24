@@ -348,14 +348,20 @@ CannotSeekBoat(CPed *ped, CVehicle *boat)
 	return ped->m_nPedState == PED_SEEK_IN_BOAT || boat->pDriver;
 }
 
+static bool
+MustNotSeekBoat(CPed *ped, CVehicle *boat)
+{
+	return CannotSeekBoat(ped, boat)
+#if defined VC_PED_PORTS || defined FIX_BUGS
+		|| !ped->IsPedInControl()
+#endif
+		;
+}
+
 void
 CPed::SetSeekBoatPosition(CVehicle *boat)
 {
-	if (CannotSeekBoat(this, boat)
-#if defined VC_PED_PORTS || defined FIX_BUGS
-		|| !IsPedInControl()
-#endif
-		)
+	if (MustNotSeekBoat(this, boat))
 		return;
 
 	SetStoredState();

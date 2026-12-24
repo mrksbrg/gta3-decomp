@@ -409,6 +409,12 @@ IsSlowerThan(CPhysical *body, float minspeed)
 	          Abs(body->m_vecMoveSpeed.z) < minspeed*2.0f;
 }
 
+static bool
+IsSlowAtFixedEntity(CPhysical *A, CEntity *B)
+{
+	return !(A->m_vecMoveSpeed.MagnitudeSqr() > 0.1 || !(B->IsBuilding() || ((CPhysical*)B)->bInfiniteMass));
+}
+
 bool
 CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
@@ -446,7 +452,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 			vImpulse = colpoint.normal*impulse;
 			if(IsVehicle() &&
 			   (!bHasHitWall ||
-			    !(m_vecMoveSpeed.MagnitudeSqr() > 0.1 || !(B->IsBuilding() || ((CPhysical*)B)->bInfiniteMass))))
+			    IsSlowAtFixedEntity(this, B)))
 				moveSpeed += vImpulse * 1.2f * (1.0f/m_fMass);
 			else
 				moveSpeed += vImpulse * (1.0f/m_fMass);

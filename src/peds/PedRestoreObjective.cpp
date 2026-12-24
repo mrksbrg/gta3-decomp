@@ -108,17 +108,23 @@ IsNotUsingCar(CPed *ped)
 	return ped->m_objective != OBJECTIVE_LEAVE_CAR && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
 }
 
+static bool
+IsNotUsingOrStealingCar(CPed *ped)
+{
+	return IsNotUsingCar(ped)
+#if defined VC_PED_PORTS || defined FIX_BUGS
+		&& ped->m_nPedState != PED_CARJACK
+#endif
+		;
+}
+
 void
 CPed::RestorePreviousObjective(void)
 {
 	if (m_objective == OBJECTIVE_NONE)
 		return;
 
-	if (IsNotUsingCar(this)
-#if defined VC_PED_PORTS || defined FIX_BUGS
-		&& m_nPedState != PED_CARJACK
-#endif
-		)
+	if (IsNotUsingOrStealingCar(this))
 		m_pedInObjective = nil;
 
 	if (m_objective == OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT) {

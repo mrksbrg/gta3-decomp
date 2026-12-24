@@ -351,6 +351,44 @@ PreRenderMine(CEntity *entity)
 	}
 }
 
+static void
+PreRenderMissile(CEntity *entity)
+{
+	CVector pos = entity->GetPosition();
+	float flicker = (CGeneral::GetRandomNumber() & 0xF)/(float)0x10;
+	CShadows::StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE,
+		gpShadowExplosionTex, &pos,
+		8.0f, 0.0f, 0.0f, -8.0f,
+		255, 200.0f*flicker, 160.0f*flicker, 120.0f*flicker,
+		20.0f, false, 1.0f);
+	CPointLights::AddLight(CPointLights::LIGHT_POINT,
+		pos, CVector(0.0f, 0.0f, 0.0f),
+		8.0f,
+		1.0f*flicker,
+		0.8f*flicker,
+		0.6f*flicker,
+		CPointLights::FOG_NONE, true);
+	CCoronas::RegisterCorona((uintptr)entity,
+		255.0f*flicker, 220.0f*flicker, 190.0f*flicker, 255,
+		pos, 6.0f*flicker, 80.0f, gpCoronaTexture[CCoronas::TYPE_STAR],
+		CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+}
+
+static void
+PreRenderMineOrPickup(CEntity *entity)
+{
+	if(IsMineModel(entity->GetModelIndex())){
+		PreRenderMine(entity);
+	}else if(IsPickupModel(entity->GetModelIndex())){
+		PreRenderPickup(entity);
+	}else if(entity->GetModelIndex() == MI_MISSILE){
+		PreRenderMissile(entity);
+	}else if(IsGlass(entity->GetModelIndex())){
+		entity->PreRenderForGlassWindow();
+	}
+}
+
 void
 CEntity::PreRender(void)
 {
@@ -367,33 +405,7 @@ CEntity::PreRender(void)
 			CPickups::DoMoneyEffects(this);
 			GetMatrix().UpdateRW();
 			UpdateRwFrame();
-		}else if(IsMineModel(GetModelIndex())){
-			PreRenderMine(this);
-		}else if(IsPickupModel(GetModelIndex())){
-			PreRenderPickup(this);
-		}else if(GetModelIndex() == MI_MISSILE){
-			CVector pos = GetPosition();
-			float flicker = (CGeneral::GetRandomNumber() & 0xF)/(float)0x10;
-			CShadows::StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE,
-				gpShadowExplosionTex, &pos,
-				8.0f, 0.0f, 0.0f, -8.0f,
-				255, 200.0f*flicker, 160.0f*flicker, 120.0f*flicker,
-				20.0f, false, 1.0f);
-			CPointLights::AddLight(CPointLights::LIGHT_POINT,
-				pos, CVector(0.0f, 0.0f, 0.0f),
-				8.0f,
-				1.0f*flicker,
-				0.8f*flicker,
-				0.6f*flicker,
-				CPointLights::FOG_NONE, true);
-			CCoronas::RegisterCorona((uintptr)this,
-				255.0f*flicker, 220.0f*flicker, 190.0f*flicker, 255,
-				pos, 6.0f*flicker, 80.0f, gpCoronaTexture[CCoronas::TYPE_STAR],
-				CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-				CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-		}else if(IsGlass(GetModelIndex())){
-			PreRenderForGlassWindow();
-		}
+		}else PreRenderMineOrPickup(this);
 		// fall through
 	case ENTITY_TYPE_DUMMY:
 		StoreLampPostShadow(this);

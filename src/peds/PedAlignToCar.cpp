@@ -53,14 +53,20 @@ PlayOpenRightDoorAnim(CPed *ped, bool itsVan, bool itsBus)
 }
 
 static void
-QuickJackDriver(CPed *ped, CVehicle *veh)
+DragDriverOut(CPed *ped, CVehicle *veh)
 {
-	ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_QUICKJACK);
-	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
 	veh->pDriver->SetBeingDraggedFromCar(veh, ped->m_vehDoor, true);
 
 	if (veh->pDriver->IsGangMember())
 		veh->pDriver->RegisterThreatWithGangPeds(ped);
+}
+
+static void
+QuickJackDriver(CPed *ped, CVehicle *veh)
+{
+	ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_QUICKJACK);
+	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
+	DragDriverOut(ped, veh);
 }
 
 static void
@@ -74,6 +80,27 @@ static bool
 IsDoorOpenAlready(CVehicle *veh, eDoors enterDoor)
 {
 	return veh->IsDoorMissing(enterDoor) || veh->IsDoorFullyOpen(enterDoor);
+}
+
+static bool
+QuickJacksDriver(CPed *ped, CVehicle *veh)
+{
+	if (WantsSeatOfDriver(ped, veh)) {
+
+		if (CanQuickJackDriver(veh)) {
+
+			QuickJackDriver(ped, veh);
+			return true;
+		}
+	}
+	return false;
+}
+
+static void
+CancelEnteringCar(CPed *ped)
+{
+	ped->bCancelEnteringCar = true;
+	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimDoorOpenCB, ped);
 }
 
 void
@@ -170,14 +197,8 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_OPEN_LHS);
 		} else {
 
-			if (WantsSeatOfDriver(ped, veh)) {
-
-				if (CanQuickJackDriver(veh)) {
-
-					QuickJackDriver(ped, veh);
-					return;
-				}
-			}
+			if (QuickJacksDriver(ped, veh))
+				return;
 			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_OPEN_DOOR_LHS);
 		}
 		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorOpenCB, ped);
@@ -185,7 +206,6 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 	} else {
 		PlayLockedDoorAnim(ped, enterDoor);
 
-		ped->bCancelEnteringCar = true;
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorOpenCB, ped);
+		CancelEnteringCar(ped);
 	}
 }

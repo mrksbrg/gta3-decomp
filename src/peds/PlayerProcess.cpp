@@ -404,6 +404,20 @@ JumpAsPlayer(CPlayerPed *player, CPad *padUsed)
 		player->PlayerControlZelda(padUsed);
 }
 
+static bool
+IsOutOfAction(CPlayerPed *player)
+{
+	if (player->m_nPedState == PED_DEAD) {
+		player->ClearWeaponTarget();
+		return true;
+	}
+	if (player->m_nPedState == PED_DIE) {
+		LieDying(player);
+		return true;
+	}
+	return false;
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -420,14 +434,8 @@ CPlayerPed::ProcessControl(void)
 
 	RestoreEnergy(this);
 
-	if (m_nPedState == PED_DEAD) {
-		ClearWeaponTarget();
+	if (IsOutOfAction(this))
 		return;
-	}
-	if (m_nPedState == PED_DIE) {
-		LieDying(this);
-		return;
-	}
 	if (IsStayingInCar(this)) {
 		if (IsDriverDoorOpen(this)) {
 			CAnimBlendAssociation *rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS);
