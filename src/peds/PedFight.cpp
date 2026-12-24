@@ -316,6 +316,15 @@ ReachForward(CPed *ped, CVector &touchingNodePos)
 	}
 }
 
+static float
+GetNeededTurn(CPed *ped, float nextAngle)
+{
+	float neededTurn = Abs(nextAngle - ped->m_fRotationCur);
+	if (neededTurn > PI)
+		neededTurn = TWOPI - neededTurn;
+	return neededTurn;
+}
+
 void
 CPed::Fight(void)
 {
@@ -445,9 +454,7 @@ CPed::Fight(void)
 					nextAngle = CGeneral::LimitRadianAngle(angleToFace);
 					m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 
-					float neededTurn = Abs(nextAngle - m_fRotationCur);
-					if (neededTurn > PI)
-						neededTurn = TWOPI - neededTurn;
+					float neededTurn = GetNeededTurn(this, nextAngle);
 
 					if (!nearPed->OnGroundOrGettingUp()) {
 
