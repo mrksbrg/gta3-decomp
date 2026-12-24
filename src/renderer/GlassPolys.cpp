@@ -229,6 +229,16 @@ CGlass::RenderHiLightPolys(void)
 	}
 }
 
+static void
+DrawShatteredPolys(void)
+{
+	if ( RwIm3DTransform(&TempBufferRenderVertices[TEMPBUFFERVERTSHATTEREDOFFSET], TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET, nil, rwIM3D_VERTEXUV) )
+	{
+		RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, &TempBufferRenderIndexList[TEMPBUFFERINDEXSHATTEREDOFFSET], TempBufferIndicesStoredShattered - TEMPBUFFERINDEXSHATTEREDOFFSET);
+		RwIm3DEnd();
+	}
+}
+
 void
 CGlass::RenderShatteredPolys(void)
 {
@@ -240,11 +250,7 @@ CGlass::RenderShatteredPolys(void)
 
 		LittleTest();
 
-		if ( RwIm3DTransform(&TempBufferRenderVertices[TEMPBUFFERVERTSHATTEREDOFFSET], TempBufferVerticesStoredShattered - TEMPBUFFERVERTSHATTEREDOFFSET, nil, rwIM3D_VERTEXUV) )
-		{
-			RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, &TempBufferRenderIndexList[TEMPBUFFERINDEXSHATTEREDOFFSET], TempBufferIndicesStoredShattered - TEMPBUFFERINDEXSHATTEREDOFFSET);
-			RwIm3DEnd();
-		}
+		DrawShatteredPolys();
 
 		TempBufferIndicesStoredShattered  = TEMPBUFFERINDEXSHATTEREDOFFSET;
 		TempBufferVerticesStoredShattered = TEMPBUFFERVERTSHATTEREDOFFSET;
