@@ -71,6 +71,15 @@ HitsFrontOfCar(float carFrontAndDistDotProd, uint8 randVal)
 	return (carFrontAndDistDotProd <= 0.1 || randVal == 1) && randVal != 0;
 }
 
+static void
+JumpOverCar(CVector &distVec, uint8 damageDir, float unknown)
+{
+	if (damageDir != 1 && damageDir != 3)
+		distVec.z += unknown;
+	else
+		distVec.z += 1.5f * unknown;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -195,10 +204,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 					distVec.Normalise();
 					distVec *= 0.2 * unknown;
 
-					if (damageDir != 1 && damageDir != 3)
-						distVec.z += unknown;
-					else
-						distVec.z += 1.5f * unknown;
+					JumpOverCar(distVec, damageDir, unknown);
 
 					m_vecMoveSpeed = distVec;
 					damageDir += 2;
