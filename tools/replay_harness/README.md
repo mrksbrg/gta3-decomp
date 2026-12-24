@@ -63,7 +63,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `input=keys`: play with each key and button in turn; `cheats`: type the cheats;
     `hud`: everything scripts put on the screen and the radar.
     `fate`: every 350 frames the player is arrested, killed or fails a critical mission, on foot and
-    in a car, at different wanted levels, with restart points and ways out as scripts set them. The settings file is never written and saves go to the run's own folder
+    in a car, at different wanted levels, with restart points and ways out as scripts set them.
+    `views`: look behind from eight directions with the camera behind and in front of the player,
+    then give the camera to a script and back; `roofs`: the car on roads where the camera has only
+    a roof above it; `garage`: in and out of six garages added behind doors of the map;
+    `carview=cinema`: the cinematic camera. The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
   written as `#` comment lines in the trace. `scenarios.txt` is the standard suite.

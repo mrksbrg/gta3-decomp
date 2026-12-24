@@ -86,3 +86,11 @@ freeroam,hud
 # Arrest, death and a failed critical mission, with the restart points and the ways out of scripts.
 freeroam,fate
 # leave out: s66_seed2 s66_seed3
+# Looking behind, cameras of scripts, low roofs, garages and the cinematic camera.
+freeroam,car=taxi,views
+freeroam,freecam,controls=classic,views
+freeroam,car=taxi,roofs
+freeroam,freecam,car=taxi,garage
+freeroam,at=shoreside,car=taxi,garage
+freeroam,car=taxi,carview=cinema
+# leave out: s67_seed2 s67_seed3 s68_seed2 s68_seed3 s69_seed2 s69_seed3 s70_seed2 s70_seed3 s71_seed2 s71_seed3 s72_seed2 s72_seed3

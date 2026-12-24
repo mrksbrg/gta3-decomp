@@ -55,6 +55,7 @@
 #include "General.h"
 
 #include "TxdStore.h"
+#include "Garages.h"
 #include <vector>
 #include <algorithm>
 #include <string>
@@ -858,6 +859,33 @@ FarOut(int16 stick)
 	return stick > 0 ? 86 + stick / 4 : -86 + stick / 4;
 }
 
+// "views": looks behind from eight directions, with the camera behind and in front of the player, and
+// then gives the camera to a script and back, as POINT_CAMERA_AT_... and RESTORE_CAMERA do.
+enum { VIEW_LOOKS = 16, VIEW_LOOK_FRAMES = 30, VIEW_SCRIPTS = 8, VIEW_SCRIPT_FRAMES = 60,
+	VIEW_CYCLE = VIEW_LOOKS*VIEW_LOOK_FRAMES + VIEW_SCRIPTS*VIEW_SCRIPT_FRAMES };
+static bool gViews;
+
+static int32
+ViewFrame(void)
+{
+	return gFrame - gScenarioFrame - 1;
+}
+
+static void
+HoldLookBehind(CControllerState &pad, CMouseControllerState &mouse)
+{
+	int32 frame = ViewFrame() % VIEW_CYCLE;
+	if(!gViews || frame < 0 || frame >= VIEW_LOOKS*VIEW_LOOK_FRAMES)
+		return;
+	pad.Clear();
+	mouse.Clear();
+	if(frame % VIEW_LOOK_FRAMES < 8)
+		return;
+	pad.LeftShoulder2 = 255; // in a car
+	pad.RightShoulder2 = 255;
+	pad.RightShock = 255; // on foot
+}
+
 static void
 GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 {
@@ -978,6 +1006,7 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 		pad.Circle = gGen.age % 25 > 4 ? 255 : 0;
 		break;
 	}
+	HoldLookBehind(pad, mouse);
 }
 
 // ---------------------------------------------------------------------------
@@ -1867,6 +1896,211 @@ UpdateFate(void)
 	gFateDue = false;
 }
 
+static void
+TurnPlayer(float heading)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player->bInVehicle){
+		CVehicle *veh = player->m_pMyVehicle;
+		veh->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+		veh->SetTurnSpeed(0.0f, 0.0f, 0.0f);
+		veh->SetOrientation(0.0f, 0.0f, heading);
+		return;
+	}
+	player->m_fRotationCur = player->m_fRotationDest = heading;
+	player->SetHeading(heading);
+}
+
+static void
+GiveCameraToScript(int32 step, int32 cycle)
+{
+	CEntity *target = FindPlayerEntity();
+	CPlayerPed *player = FindPlayerPed();
+	int16 follow = player->bInVehicle ? CCam::MODE_CAM_ON_A_STRING : CCam::MODE_FOLLOWPED;
+	CVector pos = target->GetPosition();
+	switch(step){
+	case 0:
+		TheCamera.SetCamPositionForFixedMode(pos + CVector(8.0f, 8.0f, 4.0f), CVector(0.0f, 0.0f, 0.0f));
+		TheCamera.TakeControl(target, CCam::MODE_FIXED, INTERPOLATION, CAMCONTROL_SCRIPT);
+		break;
+	case 1:
+		TheCamera.Restore();
+		break;
+	case 2:
+		TheCamera.SetCamPositionForFixedMode(pos + CVector(-10.0f, 5.0f, 6.0f), CVector(0.0f, 0.0f, 0.0f));
+		TheCamera.TakeControlNoEntity(pos + CVector(0.0f, 20.0f, 0.0f), JUMP_CUT, CAMCONTROL_SCRIPT);
+		break;
+	case 3:
+		TheCamera.RestoreWithJumpCut();
+		break;
+	case 4:
+		TheCamera.SetParametersForScriptInterpolation(20.0f, 30.0f, 1500);
+		TheCamera.TakeControl(target, follow, INTERPOLATION, CAMCONTROL_SCRIPT);
+		break;
+	case 5:
+		if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+			TheCamera.SetZoomValueFollowPedScript(cycle % 4);
+		else if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING)
+			TheCamera.SetZoomValueCamStringScript(cycle % 4);
+		break;
+	case 6:
+		TheCamera.Restore();
+		break;
+	case 7: // somebody between the player and the camera
+		if(!player->bInVehicle)
+			SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 0.8f, PI));
+		TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+		break;
+	}
+}
+
+static void
+UpdateViews(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = ViewFrame();
+	if(frame < 0 || player == nil || player->DyingOrDead())
+		return;
+	int32 cycle = frame / VIEW_CYCLE;
+	frame %= VIEW_CYCLE;
+	if(frame < VIEW_LOOKS*VIEW_LOOK_FRAMES){
+		if(frame % VIEW_LOOK_FRAMES != 0)
+			return;
+		int32 look = frame / VIEW_LOOK_FRAMES;
+		TurnPlayer(DEGTORAD(45.0f)*(look / 2) + 0.1f);
+		if(look & 1)
+			TheCamera.SetCameraDirectlyInFrontForFollowPed_CamOnAString();
+		else
+			TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+		return;
+	}
+	frame -= VIEW_LOOKS*VIEW_LOOK_FRAMES;
+	if(frame % VIEW_SCRIPT_FRAMES == 0)
+		GiveCameraToScript(frame / VIEW_SCRIPT_FRAMES, cycle);
+}
+
+// "roofs": every 100 frames the player's car stands at another place of the road where a camera
+// behind it has no ground below, but something above: beside and under bridges.
+struct RoofSpot { CVector pos; float heading; };
+static bool gRoofs;
+static std::vector<RoofSpot> gRoofSpots;
+
+static void
+FindRoofSpots(void)
+{
+	for(int32 i = 0; i < ThePaths.m_numCarPathNodes; i++){
+		CVector pos = ThePaths.m_pathNodes[i].GetPosition();
+		if(CTheZones::GetLevelFromPosition(&pos) != CGame::currLevel)
+			continue;
+		for(int32 k = 0; k < 8; k++){
+			float angle = DEGTORAD(45.0f*k);
+			CVector cam = pos + CVector(9.0f*Sin(angle), -9.0f*Cos(angle), 3.0f);
+			bool ground, roof, over;
+			CWorld::FindGroundZFor3DCoord(cam.x, cam.y, cam.z, &ground);
+			if(ground)
+				continue;
+			CWorld::FindRoofZFor3DCoord(cam.x, cam.y, cam.z, &roof);
+			CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z + 0.5f, &over);
+			if(!roof || over)
+				continue;
+			RoofSpot spot = { pos, angle };
+			gRoofSpots.push_back(spot);
+			break;
+		}
+	}
+	if(gTrace)
+		fprintf(gTrace, "# roofs: %d places\n", (int32)gRoofSpots.size());
+}
+
+static void
+UpdateRoofs(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = ViewFrame();
+	if(frame < 0 || frame % 100 != 0 || player == nil || !player->bInVehicle)
+		return;
+	if(frame == 0)
+		FindRoofSpots();
+	if(gRoofSpots.empty())
+		return;
+	const RoofSpot &spot = gRoofSpots[frame / 100 * 7 % gRoofSpots.size()];
+	CVehicle *veh = player->m_pMyVehicle;
+	CStreaming::LoadScene(spot.pos);
+	veh->Teleport(spot.pos + CVector(0.0f, 0.0f, 1.0f));
+	TurnPlayer(spot.heading);
+	TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+}
+
+// "garage": garages of different kinds are added behind doors of the map, as the script command
+// SET_GARAGE does. Every 240 frames the player is put into the next one, and out again after half of them.
+static bool gInGarages;
+static std::vector<CVector> gGaragePlaces;
+
+static void
+AddGarageBehind(CEntity *door)
+{
+	static const uint8 types[] = { GARAGE_RESPRAY, GARAGE_BOMBSHOP1, GARAGE_COLLECTCARS_1, GARAGE_HIDEOUT_ONE, GARAGE_BOMBSHOP2, GARAGE_MISSION_KEEPCAR };
+	uint32 no = gGaragePlaces.size();
+	if(door == nil || no >= ARRAY_SIZE(types) || !CGarages::IsModelIndexADoor(door->GetModelIndex()))
+		return;
+	CVector pos = door->GetPosition();
+	if(CTheZones::GetLevelFromPosition(&pos) != CGame::currLevel)
+		return;
+	for(uint32 i = 0; i < no; i++)
+		if((gGaragePlaces[i] - pos).Magnitude2D() < 25.0f)
+			return;
+	for(int32 k = 0; k < 4; k++){
+		CVector in = k & 1 ? door->GetRight() : door->GetForward();
+		in = pos + in*(k & 2 ? -5.0f : 5.0f);
+		bool ground, roof;
+		float z = CWorld::FindGroundZFor3DCoord(in.x, in.y, pos.z, &ground);
+		float top = CWorld::FindRoofZFor3DCoord(in.x, in.y, z + 1.0f, &roof);
+		if(!ground || !roof || pos.z - z > 5.0f || top - z > 12.0f)
+			continue;
+		CGarages::AddOne(CVector(in.x - 5.0f, in.y - 5.0f, z - 0.5f), CVector(in.x + 5.0f, in.y + 5.0f, z + 5.0f), types[no], -1);
+		in.z = z + 1.0f;
+		gGaragePlaces.push_back(in);
+		return;
+	}
+}
+
+static void
+AddGarages(void)
+{
+	CDummyPool *dummies = CPools::GetDummyPool();
+	for(int32 i = 0; i < dummies->GetSize(); i++)
+		AddGarageBehind(dummies->GetSlot(i));
+	CObjectPool *objects = CPools::GetObjectPool();
+	for(int32 i = 0; i < objects->GetSize(); i++)
+		AddGarageBehind(objects->GetSlot(i));
+	if(gTrace)
+		fprintf(gTrace, "# garages: %d added\n", (int32)gGaragePlaces.size());
+}
+
+static void
+UpdateGarages(void)
+{
+	CEntity *ent = FindPlayerEntity();
+	int32 frame = ViewFrame();
+	if(frame < 0 || frame % 120 != 0 || ent == nil)
+		return;
+	if(frame == 0)
+		AddGarages();
+	if(gGaragePlaces.empty())
+		return;
+	CVector pos = gGaragePlaces[frame / 240 % gGaragePlaces.size()];
+	if(frame % 240 != 0){
+		int32 node = ThePaths.FindNodeClosestToCoors(pos, 0, 400.0f, false, false);
+		if(node < 0)
+			return;
+		pos = ThePaths.m_pathNodes[node].GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+	}
+	CWorld::Players[CWorld::PlayerInFocus].m_nMoney = 5000;
+	CStreaming::LoadScene(pos);
+	ent->Teleport(pos);
+	TurnPlayer(0.0f);
+}
+
 // "ini=empty": the settings are read again from a file that has none of them.
 static void
 ReadEmptyIni(void)
@@ -2135,6 +2369,22 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "route") == 0){
 		gRoute = true;
+		return true;
+	}
+	if(strcmp(tok, "views") == 0){
+		gViews = true;
+		return true;
+	}
+	if(strcmp(tok, "roofs") == 0){
+		gRoofs = true;
+		return true;
+	}
+	if(strcmp(tok, "garage") == 0){
+		gInGarages = true;
+		return true;
+	}
+	if(strcmp(tok, "carview=cinema") == 0){
+		TheCamera.CarZoomIndicator = CAM_ZOOM_CINEMATIC;
 		return true;
 	}
 	if(strcmp(tok, "carview=far") == 0 || strcmp(tok, "carview=top") == 0){
@@ -2700,6 +2950,12 @@ CHarness::EndFrame(void)
 			WalkRoute();
 		if(gFate)
 			UpdateFate();
+		if(gViews)
+			UpdateViews();
+		if(gRoofs)
+			UpdateRoofs();
+		if(gInGarages)
+			UpdateGarages();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
