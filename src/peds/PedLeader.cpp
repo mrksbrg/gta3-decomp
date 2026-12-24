@@ -315,6 +315,27 @@ FollowObjectiveOfLeader(CPed *ped)
 	}
 }
 
+static bool
+GetsOutOrLeavesLeader(CPed *ped)
+{
+	if (!ped->m_leader->bInVehicle) {
+		if (ped->m_leader->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+			if (ped->bInVehicle) {
+				if (MustGetOut(ped))
+					ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+
+				return true;
+			}
+			StopEnteringCar(ped);
+		}
+		if (IsRandomProstitute(ped)) {
+			ped->SetLeader(nil);
+			return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -341,21 +362,8 @@ CPed::UpdateFromLeader(void)
 			SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
 			return;
 		}
-		if (!m_leader->bInVehicle) {
-			if (m_leader->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-				if (bInVehicle) {
-					if (MustGetOut(this))
-						SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-
-					return;
-				}
-				StopEnteringCar(this);
-			}
-			if (IsRandomProstitute(this)) {
-				SetLeader(nil);
-				return;
-			}
-		}
+		if (GetsOutOrLeavesLeader(this))
+			return;
 		if (IsLeaderDrivingAway(this)) {
 			EnterCarOfLeader(this);
 		} else if (CanKeepObjective(this)) {
