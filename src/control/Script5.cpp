@@ -46,6 +46,16 @@ void CRunningScript::UpdateCompareFlag(bool flag)
 	m_nAndOrState--;
 }
 
+static void
+AddMessageOfContact(int16 contact, int16 &messageId, bool &found)
+{
+	int contactFlagOffset = CTheScripts::OnAMissionForContactFlag[contact];
+	if (contactFlagOffset && CTheScripts::ScriptSpace[contactFlagOffset] == 1) {
+		messageId += CTheScripts::BaseBriefIdForContact[contact];
+		found = true;
+	}
+}
+
 void CRunningScript::DoDeatharrestCheck()
 {
 	if (!m_bDeatharrestEnabled)
@@ -75,11 +85,7 @@ void CRunningScript::DoDeatharrestCheck()
 	messageId += CGeneral::GetRandomNumberInRange(0, 5);
 	bool found = false;
 	for (int16 contact = 0; !found && contact < MAX_NUM_CONTACTS; contact++) {
-		int contactFlagOffset = CTheScripts::OnAMissionForContactFlag[contact];
-		if (contactFlagOffset && CTheScripts::ScriptSpace[contactFlagOffset] == 1) {
-			messageId += CTheScripts::BaseBriefIdForContact[contact];
-			found = true;
-		}
+		AddMessageOfContact(contact, messageId, found);
 	}
 	if (!found)
 		messageId = 8001;
