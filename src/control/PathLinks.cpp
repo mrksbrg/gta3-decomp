@@ -313,12 +313,13 @@ FindNearestFreeNode(CTempNode *tempnodes, const CVector &CoorsXFormed, float max
 		if(tempnodes[k].linkState != 1)
 			continue;
 		dx = tempnodes[k].pos.x - CoorsXFormed.x;
-		if(Abs(dx) < nearestDist){
-			dy = tempnodes[k].pos.y - CoorsXFormed.y;
-			if(Abs(dy) < nearestDist){
-				nearestDist = Max(Abs(dx), Abs(dy));
-				nearestId = k;
-			}
+		if(!(Abs(dx) < nearestDist))
+			continue;
+
+		dy = tempnodes[k].pos.y - CoorsXFormed.y;
+		if(Abs(dy) < nearestDist){
+			nearestDist = Max(Abs(dx), Abs(dy));
+			nearestId = k;
 		}
 	}
 	return nearestId;
