@@ -114,10 +114,16 @@ switchDetectDone:
 	}
 }
 
+static bool
+HasToEvade(CPlayerPed *player)
+{
+	return player->m_nEvadeAmount != 0 && player->m_pEvadingFrom;
+}
+
 static void
 EvadeOrJump(CPlayerPed *player)
 {
-	if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
+	if (HasToEvade(player)) {
 		player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
 		player->m_nEvadeAmount = 0;
 		player->m_pEvadingFrom = nil;
