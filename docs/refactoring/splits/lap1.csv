@@ -87,3 +87,4 @@ src/core/RadarCoords.cpp,src/core/Radar.cpp,a353af6e8b
 src/core/RadarMap.cpp,src/core/Radar.cpp,a353af6e8b
 src/core/RadarMarkers.cpp,src/core/Radar.cpp,300fae31ce
 src/core/RadarSprites.cpp,src/core/Radar.cpp,300fae31ce
+src/core/FrontendControllerBound.cpp,src/core/FrontendControllerSetup.cpp,bcf9474a8f
