@@ -444,6 +444,12 @@ StartChosenMove(CPed *ped, int nextFightMove)
 	ped->m_fightState = FIGHTSTATE_NO_MOVE;
 }
 
+static bool
+IsPlayerNotAttacking(CPed *ped)
+{
+	return !ped->bIsAttacking && ped->IsPlayer();
+}
+
 void
 CPed::Fight(void)
 {
@@ -471,7 +477,7 @@ CPed::Fight(void)
 			break;
 	}
 
-	if (!bIsAttacking && IsPlayer()) {
+	if (IsPlayerNotAttacking(this)) {
 		StopFightOfPlayer(this, currentAssoc);
 
 	} else if (currentAssoc && m_fightState > FIGHTSTATE_MOVE_FINISHED) {
