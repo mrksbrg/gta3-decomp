@@ -159,6 +159,20 @@ SplashWheelWater(CParticle *particle)
 	}
 }
 
+static void
+ShowNextFrame(CParticle *particle, tParticleSystemData *psystem)
+{
+	particle->m_nAnimationSpeedTimer = 0;
+
+	if ( ++particle->m_nCurrentFrame > psystem->m_nFinalAnimationFrame )
+	{
+		if ( psystem->Flags & CYCLE_ANIM )
+			particle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
+		else
+			--particle->m_nCurrentFrame;
+	}	
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -458,15 +472,7 @@ void CParticle::Update()
 			{
 				if ( particle->m_nAnimationSpeedTimer > psystem->m_nAnimationSpeed )
 				{
-					particle->m_nAnimationSpeedTimer = 0;
-					
-					if ( ++particle->m_nCurrentFrame > psystem->m_nFinalAnimationFrame )
-					{
-						if ( psystem->Flags & CYCLE_ANIM )
-							particle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
-						else
-							--particle->m_nCurrentFrame;
-					}	
+					ShowNextFrame(particle, psystem);
 				}
 				else
 					++particle->m_nAnimationSpeedTimer;
