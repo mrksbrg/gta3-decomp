@@ -72,7 +72,24 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `ambulance` (without `freeroam`): the first story mission is ended, and the ambulance mission of
     the story script started as a player does, with the button in an ambulance; the ambulance is then
     put beside every patient and at the hospital; `zones`: the game computes what three pairs of
-    neighbouring cull zones hide, as it does without its finished zone file. The settings file is never written and saves go to the run's own folder
+    neighbouring cull zones hide, as it does without its finished zone file;
+    `cubes`: every 10 frames the world is searched in cubes at and beside the player, for each kind
+    of entity and for those of scripts, as two script commands do;
+    `planes`: the game's time is set forward six times, to a little before a plane takes off, lands or
+    comes to the end of its path and starts again (use it with 3000 frames, `cesna` and `cesna=drop`);
+    `helis`: police helicopters come, hover, look for the player under a roof and shoot, and one is
+    shot down (use it with 3000 frames and a car);
+    `memory`: every 40 frames the player turns a quarter and the game removes models behind the camera, as
+    when the memory for models is full, until a little, much or more than there is has been freed;
+    `obbe`: the cinematic camera is asked for each of its 14 positions, also those the game never uses, and
+    then in every frame if it is time for another (use it with 3000 frames and a car);
+    `cams`: every 60 frames the camera gets the next of 30 modes, with the switch of the debug menu, also
+    modes that no mission uses (use it with 3000 frames, on foot and in a car);
+    `colpolys`: the collision shapes are drawn instead of the models;
+    `islands=medium|high`: island loading is set to medium or high, in memory only and before the map is
+    loaded, and every 300 frames the player on foot is on the next island (use it with 2000 frames; it
+    takes about 140 or 190 MB more memory than a run without it).
+    The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
   written as `#` comment lines in the trace. `scenarios.txt` is the standard suite.

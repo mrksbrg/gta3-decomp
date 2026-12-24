@@ -103,3 +103,21 @@ ambulance
 # The computation of what the cull zones hide.
 freeroam,zones
 # leave out: s76_seed2 s76_seed3 s77_seed2 s77_seed3
+# The searches in cubes that scripts do.
+freeroam,cubes
+# Planes at the ends of their paths, taking off and landing.
+freeroam,cesna,cesna=drop,planes
+# Police helicopters that hover, shoot and are shot down.
+freeroam,car=rhino,helis
+# The memory for models is full: models behind the camera are removed.
+freeroam,memory
+# All positions of the cinematic camera.
+freeroam,car=taxi,obbe
+# All modes of the camera on foot, also those that no mission uses, with the collision shapes drawn.
+freeroam,cams,colpolys
+# The same in a car, with the models drawn.
+freeroam,car=taxi,cams
+# From island to island with island loading on medium, then on high.
+freeroam,islands=medium
+freeroam,islands=high
+# leave out: s78_seed2 s78_seed3 s79_seed2 s79_seed3 s80_seed2 s80_seed3 s81_seed2 s81_seed3 s82_seed2 s82_seed3 s83_seed2 s83_seed3 s84_seed2 s84_seed3 s85_seed2 s85_seed3 s86_seed2 s86_seed3

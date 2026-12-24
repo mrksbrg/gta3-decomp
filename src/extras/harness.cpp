@@ -18,6 +18,7 @@
 #include "Clock.h"
 #include "Weather.h"
 #include "Camera.h"
+#include "Renderer.h"
 #include "Timer.h"
 #include "Streaming.h"
 #include "Frontend.h"
@@ -52,6 +53,7 @@
 #include "Train.h"
 #include "PedRoutes.h"
 #include "Plane.h"
+#include "Heli.h"
 #include "Explosion.h"
 #include "main.h"
 #include "General.h"
@@ -170,6 +172,8 @@ operator delete(void *p) noexcept
 static char gScenario[256];
 static int32 gScenarioFrame = 30;
 static bool gFreeroam;
+// "islands=medium|high": how the game loads the three islands. In memory only, from the start on.
+static int8 gIslands = -1;
 
 static FILE *gTrace;
 static int32 gFrame;
@@ -501,12 +505,30 @@ HashCamera(void)
 static Hasher gZoneHash;
 static bool gZones;
 
+// "cubes": what the searches in cubes find
+static Hasher gCubeHash;
+static bool gCubes;
+
+// "obbe": what the cinematic camera answers
+static Hasher gObbeHash;
+static bool gObbe;
+
+// "cams": what the camera sees in each of its modes
+static Hasher gCamsHash;
+static bool gCams;
+
 static uint64
 HashWorld(void)
 {
 	Hasher hs;
+	if(gObbe)
+		hs.U64(gObbeHash.h);
+	if(gCams)
+		hs.U64(gCamsHash.h);
 	if(gZones)
 		hs.U64(gZoneHash.h);
+	if(gCubes)
+		hs.U64(gCubeHash.h);
 	hs.U32(CClock::ms_nGameClockHours);
 	hs.U32(CClock::ms_nGameClockMinutes);
 	hs.U32(CClock::ms_nGameClockSeconds);
@@ -2348,6 +2370,355 @@ UpdateZones(void)
 	zone += 40;
 }
 
+// "cubes": every 10 frames the world is searched in cubes at and beside the player, as the script commands
+// IS_AREA_OCCUPIED and IS_POINT_OBSCURED_BY_A_MISSION_ENTITY do. For the second, every other person, car
+// and object counts as made by a script, but only during the search. Nothing else in the game changes.
+static void
+MarkEveryOther(std::vector<uint8> &created)
+{
+	created.clear();
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++){
+		CPed *ped = CPools::GetPedPool()->GetSlot(i);
+		if(ped == nil)
+			continue;
+		created.push_back(ped->CharCreatedBy);
+		ped->CharCreatedBy = i & 1 ? MISSION_CHAR : RANDOM_CHAR;
+	}
+	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++){
+		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(i);
+		if(veh == nil)
+			continue;
+		created.push_back(veh->VehicleCreatedBy);
+		veh->VehicleCreatedBy = i & 1 ? MISSION_VEHICLE : RANDOM_VEHICLE;
+	}
+	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++){
+		CObject *object = CPools::GetObjectPool()->GetSlot(i);
+		if(object == nil)
+			continue;
+		created.push_back(object->ObjectCreatedBy);
+		object->ObjectCreatedBy = i & 1 ? MISSION_OBJECT : GAME_OBJECT;
+	}
+}
+
+static void
+UnmarkAll(const std::vector<uint8> &created)
+{
+	size_t n = 0;
+	for(int32 i = 0; i < CPools::GetPedPool()->GetSize(); i++)
+		if(CPools::GetPedPool()->GetSlot(i))
+			CPools::GetPedPool()->GetSlot(i)->CharCreatedBy = created[n++];
+	for(int32 i = 0; i < CPools::GetVehiclePool()->GetSize(); i++)
+		if(CPools::GetVehiclePool()->GetSlot(i))
+			CPools::GetVehiclePool()->GetSlot(i)->VehicleCreatedBy = created[n++];
+	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++)
+		if(CPools::GetObjectPool()->GetSlot(i))
+			CPools::GetObjectPool()->GetSlot(i)->ObjectCreatedBy = created[n++];
+}
+
+static void
+HashFound(CEntity **found, int16 num)
+{
+	gCubeHash.I32(num);
+	for(int32 i = 0; i < num; i++){
+		gCubeHash.I32(EntityRef(found[i]));
+		gCubeHash.Vec(found[i]->GetPosition());
+	}
+}
+
+static void
+UpdateCubes(void)
+{
+	enum { MAX_FOUND = 32 };
+	static const float sizes[] = { 2.0f, 8.0f, 25.0f, 70.0f };
+	static int32 round, foundAny, foundMission;
+	if(gFrame % 10 != 0 || FindPlayerPed() == nil)
+		return;
+	CEntity *found[MAX_FOUND];
+	int16 num;
+	float size = sizes[round % ARRAY_SIZE(sizes)];
+	float angle = DEGTORAD(45.0f)*(round / ARRAY_SIZE(sizes));
+	CVector half(size, size, round % 3 == 0 ? 1.0f : size);
+	CVector pos = FindPlayerCoors();
+	if(round & 1)
+		pos += CVector(1.5f*size*Cos(angle), 1.5f*size*Sin(angle), round % 5 - 2.0f);
+
+	for(int32 kind = 0; kind < 6; kind++){ // one kind at a time, then all of them
+		bool all = kind == 5;
+		CWorld::FindObjectsIntersectingCube(pos - half, pos + half, &num, MAX_FOUND, found,
+			all || kind == 0, all || kind == 1, all || kind == 2, all || kind == 3, all || kind == 4);
+		HashFound(found, num);
+		foundAny += num;
+	}
+	CWorld::FindObjectsIntersectingCube(pos - half, pos + half, &num, 2, nil, true, true, true, true, true); // as scripts do
+	gCubeHash.I32(num);
+
+	std::vector<uint8> created;
+	MarkEveryOther(created);
+	for(int32 kind = 0; kind < 4; kind++){
+		bool all = kind == 3;
+		CWorld::FindMissionEntitiesIntersectingCube(pos - half, pos + half, &num, MAX_FOUND, found,
+			all || kind == 0, all || kind == 1, all || kind == 2);
+		HashFound(found, num);
+		foundMission += num;
+	}
+	CWorld::FindMissionEntitiesIntersectingCube(pos - half, pos + half, &num, 2, nil, true, true, true);
+	gCubeHash.I32(num);
+	UnmarkAll(created);
+
+	round++;
+	if(gTrace && round % 50 == 0)
+		fprintf(gTrace, "# cubes: %d in frame %d, found %d and %d of scripts\n", round, gFrame, foundAny, foundMission);
+}
+
+// "planes": the places of the planes on their paths follow from the time alone, and a round takes nearly nine
+// minutes. So the time is set forward, to a little before one of the three airtrains comes to the end of its
+// path (as a dodo does then), takes off or lands. The planes of the drug missions land on the way.
+// The last piece of the path takes an airtrain some frames, but a dodo only 11 milliseconds, and it is moved in
+// every eighth frame: the last three times are such that this frame falls into the piece, for one of the three
+// points on the path that the game looks at each.
+extern CPlaneInterpolationLine aPlaneLineBits[6];
+extern float TotalDurationOfFlightPath;
+static bool gPlanes;
+
+static void
+UpdatePlaneTime(void)
+{
+	enum { ROUND = 0x80000, THIRD = ROUND/3 };
+	static const struct { int32 frame, line, before; } jumps[] = { // line: which part of the airtrain's round begins
+		{ 60, 0, 28000 }, { 960, 2, 5000 }, { 1300, 3, 5000 }, { 1650, 0, 9994 }, { 2600, 0, 4954 }, { 2830, 0, -424 }
+	};
+	for(int32 i = 0; i < ARRAY_SIZE(jumps); i++){
+		if(gFrame != jumps[i].frame)
+			continue;
+		uint32 now = CTimer::GetTimeInMilliseconds();
+		uint32 moment = (uint32)(aPlaneLineBits[jumps[i].line].time/TotalDurationOfFlightPath*ROUND) % THIRD;
+		uint32 then = now - now % THIRD + moment;
+		while(then < now + jumps[i].before)
+			then += THIRD;
+		uint32 forward = then - jumps[i].before - now;
+		CTimer::SetTimeInMilliseconds(now + forward);
+		CTimer::SetTimeInMillisecondsNonClipped(CTimer::GetTimeInMillisecondsNonClipped() + forward);
+		// A car on its curve is where the time since it entered the curve puts it: it stays there.
+		for(int32 k = 0; k < CPools::GetVehiclePool()->GetSize(); k++)
+			if(CPools::GetVehiclePool()->GetSlot(k))
+				CPools::GetVehiclePool()->GetSlot(k)->AutoPilot.m_nTimeEnteredCurve += forward;
+		if(gTrace)
+			fprintf(gTrace, "# planes: frame %d, time %u to %u\n", gFrame, now, now + forward);
+	}
+}
+
+// "helis": the player sits in a car that nothing damages, and is wanted at levels that change, so that police
+// helicopters come, hover and shoot. In between the car stands under a roof, where they cannot see him. Then
+// one of them is hit by a rocket, so late that the run ends before it is gone: then the game picks the colours of
+// the debris from beyond the end of a table, and they differ in every run. Use it with 3000 frames and a car.
+static bool gHelis;
+static CVector gHeliOpenPlace, gHeliRoofPlace;
+
+static void
+FindHeliPlaces(CVehicle *veh)
+{
+	float best = sq(400.0f);
+	gHeliOpenPlace = gHeliRoofPlace = veh->GetPosition();
+	for(int32 i = 0; i < ThePaths.m_numCarPathNodes; i++){
+		CVector pos = ThePaths.m_pathNodes[i].GetPosition();
+		float dist = (pos - gHeliOpenPlace).MagnitudeSqr2D();
+		bool roof;
+		if(dist >= best || CTheZones::GetLevelFromPosition(&pos) != CGame::currLevel)
+			continue;
+		CWorld::FindRoofZFor3DCoord(pos.x, pos.y, pos.z + 1.0f, &roof);
+		if(!roof)
+			continue;
+		best = dist;
+		gHeliRoofPlace = pos + CVector(0.0f, 0.0f, 1.0f);
+	}
+	if(gTrace)
+		fprintf(gTrace, "# helis: a roof %.1f m away\n", Sqrt(best));
+}
+
+static void
+UpdateHelis(void)
+{
+	static const struct { int32 frame, wanted; } levels[] = {
+		{ 0, 6 }, { 1500, 5 }, { 2350, 4 }, { 2600, 3 }, { 2850, 0 }
+	};
+	enum { UNDER_ROOF = 1000, IN_OPEN = 1500, ROCKET = 2600 };
+	static int32 status[NUM_HELIS];
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil || !player->bInVehicle)
+		return;
+	CVehicle *veh = player->m_pMyVehicle;
+	if(frame == 0){
+		FindHeliPlaces(veh);
+		// the game asks for it only while nothing in view waits for its own model
+		CStreaming::RequestModel(MI_CHOPPER, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::LoadAllRequestedModels(false);
+	}
+	veh->bBulletProof = veh->bFireProof = veh->bCollisionProof = veh->bMeleeProof = veh->bExplosionProof = true;
+	veh->m_nDoorLock = CARLOCK_LOCKED_PLAYER_INSIDE;
+	if(frame == UNDER_ROOF || frame == IN_OPEN){
+		CVector pos = frame == UNDER_ROOF ? gHeliRoofPlace : gHeliOpenPlace;
+		CStreaming::LoadScene(pos);
+		veh->Teleport(pos);
+	}
+	veh->SetMoveSpeed(0.0f, 0.0f, veh->GetMoveSpeed().z);
+	for(int32 i = ARRAY_SIZE(levels) - 1; i >= 0; i--)
+		if(frame >= levels[i].frame){
+			if(player->m_pWanted->m_nWantedLevel != levels[i].wanted)
+				player->SetWantedLevel(levels[i].wanted);
+			break;
+		}
+	for(int32 i = 0; i < NUM_HELIS; i++){
+		CHeli *heli = CHeli::pHelis[i];
+		int32 now = heli ? heli->m_heliStatus + 1 : 0;
+		if(gTrace && now != status[i])
+			fprintf(gTrace, "# helis: frame %d, helicopter %d from %d to %d\n", gFrame, i, status[i], now);
+		status[i] = now;
+	}
+	if(frame == ROCKET && CHeli::pHelis[HELI_RANDOM0]){
+		CVector pos = CHeli::pHelis[HELI_RANDOM0]->GetPosition();
+		CHeli::TestRocketCollision(&pos);
+	}
+}
+
+// "memory": every 40 frames the player is turned a quarter, and two frames later the game removes models behind
+// the camera, as it does when the memory for models is full. How much it has to free goes from almost nothing to
+// more than there is, so that each of its steps is the last one at times.
+static bool gMemory;
+
+static void
+UpdateMemory(void)
+{
+	enum { EVERY = 40, DELETE_AFTER = 2 };
+	static const size_t toFree[] = { 1, 256*1024, 2*1024*1024, 8*1024*1024, 0 };
+	static int32 round;
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil)
+		return;
+	if(frame % EVERY == 0){
+		if(!player->bInVehicle){
+			float heading = HALFPI*(round % 4) - HALFPI + 0.2f;
+			player->m_fRotationCur = player->m_fRotationDest = heading;
+			player->SetHeading(heading);
+		}
+		TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+	}
+	if(frame % EVERY != DELETE_AFTER)
+		return;
+	size_t before = CStreaming::ms_memoryUsed;
+	size_t amount = toFree[round / 4 % ARRAY_SIZE(toFree)];
+	CStreaming::DeleteRwObjectsBehindCamera(amount == 0 || amount > before ? 0 : before - amount);
+	if(gTrace)
+		fprintf(gTrace, "# memory: frame %d, camera %.1f %.1f, to free %u, freed %u\n", gFrame,
+			TheCamera.GetForward().x, TheCamera.GetForward().y, (uint32)amount, (uint32)(before - CStreaming::ms_memoryUsed));
+	round++;
+}
+
+// "obbe": the player drives, and every 60 frames the cinematic camera is asked for the next of its 14 positions,
+// those that the game uses and those that it does not. A police car stands behind the player for the two that need
+// one. In every frame after that the camera is asked if it is time for another position: at first as it is, then with
+// a camera far behind, one too close, one below the ground, and at last when the time is up. Use it with 3000
+// frames and a car.
+static CVehicle *gObbePoliceCar;
+
+static void
+PlaceObbePoliceCar(CVehicle *veh)
+{
+	if(gObbePoliceCar == nil){
+		CStreaming::RequestModel(MI_POLICE, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::LoadAllRequestedModels(false);
+		gObbePoliceCar = new CAutomobile(MI_POLICE, MISSION_VEHICLE);
+		gObbePoliceCar->SetStatus(STATUS_ABANDONED);
+		gObbePoliceCar->bIsLawEnforcer = true;
+		gObbePoliceCar->bExplosionProof = gObbePoliceCar->bFireProof = gObbePoliceCar->bBulletProof = true;
+		gObbePoliceCar->SetPosition(veh->GetPosition() + CVector(0.0f, 0.0f, 20.0f));
+		CWorld::Add(gObbePoliceCar);
+	}
+	gObbePoliceCar->Teleport(veh->GetPosition() - 12.0f*veh->GetForward() + CVector(0.0f, 0.0f, 1.0f));
+	gObbePoliceCar->SetHeading(veh->GetForward().Heading());
+	FindPlayerPed()->SetWantedLevel(1);
+}
+
+static void
+UpdateObbe(void)
+{
+	enum { NUM_MODES = 14, EVERY = 60, FAR_BEHIND = 40, TOO_CLOSE = 45, BELOW = 50, TIME_UP = 55 };
+	enum { COPCAR = 7, COPCAR_WHEEL = 8 };
+	static bool started;
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil || !player->bInVehicle)
+		return;
+	CVehicle *veh = player->m_pMyVehicle;
+	int32 mode = frame / EVERY % NUM_MODES;
+	int32 step = frame % EVERY;
+	int32 now = CTimer::GetTimeInMilliseconds();
+	veh->bBulletProof = veh->bFireProof = veh->bCollisionProof = veh->bMeleeProof = veh->bExplosionProof = true;
+	veh->m_nDoorLock = CARLOCK_LOCKED_PLAYER_INSIDE;
+	if(step == 0){
+		if(mode == COPCAR || mode == COPCAR_WHEEL)
+			PlaceObbePoliceCar(veh);
+		// Every other time from below the ground, where the game looks for a roof instead.
+		CVector pos = veh->GetPosition();
+		if(frame / (EVERY*NUM_MODES) & 1)
+			veh->SetPosition(pos - CVector(0.0f, 0.0f, 9.0f));
+		started = TheCamera.TryToStartNewCamMode(mode);
+		veh->SetPosition(pos);
+		gObbeHash.I32(started);
+		gObbeHash.I32(TheCamera.WhoIsInControlOfTheCamera);
+		gObbeHash.Vec(TheCamera.m_vecFixedModeSource);
+		if(gTrace)
+			fprintf(gTrace, "# obbe: frame %d, position %d: %s\n", gFrame, mode, started ? "yes" : "no");
+		return;
+	}
+	if(step == FAR_BEHIND){
+		veh->SetMoveSpeed(0.4f*veh->GetForward());
+		TheCamera.m_vecFixedModeSource = veh->GetPosition() - 32.0f*veh->GetForward() + CVector(0.0f, 0.0f, 4.0f);
+	}
+	if(step == TOO_CLOSE)
+		TheCamera.m_vecFixedModeSource = veh->GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+	if(step == BELOW)
+		TheCamera.m_vecFixedModeSource = veh->GetPosition() - CVector(0.0f, 0.0f, 10.0f);
+	bool over = TheCamera.IsItTimeForNewcam(mode, step >= TIME_UP ? now - 6000 : now);
+	gObbeHash.I32(over);
+	if(gTrace && step % 5 == 0)
+		fprintf(gTrace, "# obbe: frame %d, position %d, step %d: %s\n", gFrame, mode, step, over ? "over" : "goes on");
+}
+
+// "cams": every 60 frames the switch of the debug menu asks for the next mode of the camera, also for those that no
+// mission uses. Modes that need a path from a file or a second pad are left out. Every sixth mode is the normal one, so
+// that the camera also comes back. The answers of the camera go into the hash. Use it with 3000 frames, on foot
+// and in a car.
+static void
+UpdateCams(void)
+{
+	enum { EVERY = 60 };
+	static const uint8 modes[] = {
+		CCam::MODE_REACTION, CCam::MODE_FOLLOW_PED_WITH_BIND, CCam::MODE_CHRIS, CCam::MODE_CIRCLE, CCam::MODE_BILL,
+		CCam::MODE_SPECIAL_FIXED_FOR_SYPHON, CCam::MODE_PED_DEAD_BABY, CCam::MODE_ARRESTCAM_ONE, CCam::MODE_ARRESTCAM_TWO, CCam::MODE_FIXED,
+		CCam::MODE_CAM_ON_TRAIN_ROOF, CCam::MODE_CAM_RUNNING_SIDE_TRAIN, CCam::MODE_BLOOD_ON_THE_TRACKS, CCam::MODE_IM_THE_PASSENGER_WOOWOO, CCam::MODE_PLAYER_FALLEN_WATER,
+		CCam::MODE_SYPHON, CCam::MODE_SYPHON_CRIM_IN_FRONT, CCam::MODE_FIGHT_CAM, CCam::MODE_TOP_DOWN_PED, CCam::MODE_TOPDOWN,
+		CCam::MODE_SNIPER, CCam::MODE_ROCKETLAUNCHER, CCam::MODE_M16_1STPERSON, CCam::MODE_1STPERSON, CCam::MODE_1STPERSON_RUNABOUT,
+		CCam::MODE_SNIPER_RUNABOUT, CCam::MODE_ROCKETLAUNCHER_RUNABOUT, CCam::MODE_M16_1STPERSON_RUNABOUT, CCam::MODE_FIGHT_CAM_RUNABOUT, CCam::MODE_BEHINDBOAT,
+	};
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil)
+		return;
+	if(frame % EVERY == 0){
+		int32 n = frame / EVERY % (ARRAY_SIZE(modes) * 6 / 5);
+		DebugCamMode = n % 6 == 5 ? CCam::MODE_NONE : modes[n - n/6];
+		if(gTrace)
+			fprintf(gTrace, "# cams: frame %d, mode %d\n", gFrame, DebugCamMode);
+	}
+	const CCam &cam = TheCamera.Cams[TheCamera.ActiveCam];
+	gCamsHash.I32(cam.Mode);
+	gCamsHash.Vec(cam.Source);
+	gCamsHash.Vec(cam.Front);
+	gCamsHash.Vec(TheCamera.GetPosition());
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -2471,6 +2842,34 @@ ReadEmptyIni(void)
 	SetCurrentDirectoryA(gStartDir);
 	CHarness::ApplySettingsOverrides();
 #endif
+}
+
+// "islands=medium|high": every 300 frames the player is on the next island. The game finds out
+// itself that the level is another one, as when crossing a bridge; every second time the scene
+// is loaded at once, as after a script moves the player.
+static void
+GoToNextIsland(void)
+{
+	static const CVector places[] = {
+		CVector(400.0f, -700.0f, 20.0f), CVector(-1110.0f, -88.0f, 20.0f), CVector(905.0f, -686.0f, 20.0f)
+	};
+	static int32 next;
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle)
+		return;
+	CVector place = places[next % ARRAY_SIZE(places)];
+	bool atOnce = next % 2 != 0;
+	next++;
+	if(atOnce)
+		ScenarioTeleport(place);
+	else{
+		int32 node = ThePaths.FindNodeClosestToCoors(place, 0, 400.0f, false, false);
+		if(node < 0)
+			return;
+		player->Teleport(ThePaths.m_pathNodes[node].GetPosition() + CVector(0.0f, 0.0f, 1.0f));
+	}
+	if(gTrace)
+		fprintf(gTrace, "# islands: frame %d to %.0f,%.0f%s\n", gFrame, place.x, place.y, atOnce ? " at once" : "");
 }
 
 // "route": every 200 frames the player on foot walks to a point 15 to 40 m away on the path the
@@ -3000,6 +3399,8 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "ini=empty") == 0) // done at the start
 		return true;
+	if(strcmp(tok, "islands=medium") == 0 || strcmp(tok, "islands=high") == 0) // set at the start
+		return gIslands >= 0;
 	if(strcmp(tok, "hold") == 0){
 		if(FindPlayerPed() == nil)
 			return false;
@@ -3029,6 +3430,35 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "zones") == 0){
 		gZones = true;
+		return true;
+	}
+	if(strcmp(tok, "cubes") == 0){
+		gCubes = true;
+		return true;
+	}
+	if(strcmp(tok, "memory") == 0){
+		gMemory = true;
+		return true;
+	}
+	if(strcmp(tok, "cams") == 0){
+		gCams = true;
+		return true;
+	}
+	if(strcmp(tok, "colpolys") == 0){
+		// the collision shapes instead of the models, as in the debug menu
+		gbShowCollisionPolys = true;
+		return true;
+	}
+	if(strcmp(tok, "obbe") == 0){
+		gObbe = true;
+		return true;
+	}
+	if(strcmp(tok, "helis") == 0){
+		gHelis = true;
+		return true;
+	}
+	if(strcmp(tok, "planes") == 0){
+		gPlanes = true;
 		return true;
 	}
 	if(strcmp(tok, "ambulance") == 0){
@@ -3265,6 +3695,14 @@ CHarness::ParseArg(const char *arg)
 		gFreeroam = strstr(gScenario, "freeroam") != nil;
 		if(strstr(gScenario, "ini=empty"))
 			ReadEmptyIni();
+#ifdef NO_ISLAND_LOADING
+		if(strstr(gScenario, "islands=medium"))
+			gIslands = CMenuManager::ISLAND_LOADING_MEDIUM;
+		else if(strstr(gScenario, "islands=high"))
+			gIslands = CMenuManager::ISLAND_LOADING_HIGH;
+		if(gIslands >= 0)
+			ApplySettingsOverrides();
+#endif
 		return true;
 	}
 	if(strncmp(arg, "-harness-scenario-frame=", 24) == 0){
@@ -3313,6 +3751,10 @@ CHarness::ApplySettingsOverrides(void)
 	CMenuManager::m_PrefsSfxVolume = 0;
 	CMenuManager::m_PrefsMusicVolume = 0;
 	CMenuManager::m_ControlMethod = CONTROL_STANDARD;
+#ifdef NO_ISLAND_LOADING
+	if(gIslands >= 0)
+		CMenuManager::m_PrefsIslandLoading = gIslands;
+#endif
 	gbNoMovies = true;
 }
 
@@ -3678,6 +4120,8 @@ CHarness::EndFrame(void)
 			StandBesideWall();
 		if(gHold)
 			HoldWeapon();
+		if(gIslands >= 0 && gFrame > gScenarioFrame && gFrame % 300 == 0)
+			GoToNextIsland();
 		if(gRoute && gFrame % 200 == 0)
 			WalkRoute();
 		if(gFate)
@@ -3692,6 +4136,18 @@ CHarness::EndFrame(void)
 			UpdateAmbulance();
 		if(gZones)
 			UpdateZones();
+		if(gCubes)
+			UpdateCubes();
+		if(gPlanes)
+			UpdatePlaneTime();
+		if(gHelis)
+			UpdateHelis();
+		if(gMemory)
+			UpdateMemory();
+		if(gObbe)
+			UpdateObbe();
+		if(gCams)
+			UpdateCams();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
