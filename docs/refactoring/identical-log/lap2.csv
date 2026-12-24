@@ -1637,3 +1637,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,StepHelpMessageFade,src/renderer/HudAfterFade.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPlayerPed::SetRealMoveAnim,src/peds/PlayerMove.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,FrameUpdateCallBackNonSkinned,src/animation/FrameUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::DrawColModel,src/collision/CollisionDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionDraw.cpp: CCollision::DrawColModel differs; DrawEdgesOfBoundingBox is new
+2026-12-24,,E,CCollision::DrawColModel,src/collision/CollisionDraw.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionDraw.cpp: CCollision::DrawColModel differs; DrawEdgesOfBox is new
