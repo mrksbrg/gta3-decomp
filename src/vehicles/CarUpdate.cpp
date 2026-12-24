@@ -223,6 +223,19 @@ ResetCollision(CAutomobile *car)
 	car->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
 }
 
+static void
+UpdateWheelPositions(CAutomobile *car, CColModel *colModel)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		float wheelPos = colModel->lines[i].p0.z;
+		if(car->m_aSuspensionSpringRatio[i] > 0.0f)
+			wheelPos -= car->m_aSuspensionSpringRatio[i]*car->m_aSuspensionSpringLength[i];
+		car->m_aWheelPosition[i] += (wheelPos - car->m_aWheelPosition[i])*0.75f;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -895,12 +908,7 @@ CAutomobile::ProcessControl(void)
 			m_aWheelRotation[CARWHEEL_REAR_RIGHT] += m_aWheelSpeed[CARWHEEL_REAR_RIGHT];
 		}
 
-		for(i = 0; i < 4; i++){
-			float wheelPos = colModel->lines[i].p0.z;
-			if(m_aSuspensionSpringRatio[i] > 0.0f)
-				wheelPos -= m_aSuspensionSpringRatio[i]*m_aSuspensionSpringLength[i];
-			m_aWheelPosition[i] += (wheelPos - m_aWheelPosition[i])*0.75f;
-		}
+		UpdateWheelPositions(this, colModel);
 		for(i = 0; i < 4; i++)
 			m_aWheelState[i] = WheelState[i];
 
