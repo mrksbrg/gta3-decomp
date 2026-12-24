@@ -124,6 +124,15 @@ C3dMarkers::Init()
 	CTxdStore::PopCurrentTxd();
 }
 
+static void
+DestroyMarkerClumps(RpClump **clumps)
+{
+	for (int i = 0; i < NUMMARKERTYPES; i++) {
+		if (clumps[i] != nil)
+			RpClumpDestroy(clumps[i]);
+	}
+}
+
 void
 C3dMarkers::Shutdown()
 {
@@ -132,10 +141,7 @@ C3dMarkers::Shutdown()
 			m_aMarkerArray[i].DeleteMarkerObject();
 	}
 
-	for (int i = 0; i < NUMMARKERTYPES; i++) {
-		if (m_pRpClumpArray[i] != nil)
-			RpClumpDestroy(m_pRpClumpArray[i]);
-	}
+	DestroyMarkerClumps(m_pRpClumpArray);
 }
 
 void
