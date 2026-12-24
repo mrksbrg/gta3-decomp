@@ -331,10 +331,16 @@ UpdateFirstPersonUse(CCamera *cam)
 	}
 }
 
+static bool
+IsOutsideCamWantedOnFoot(CCamera *cam, bool stairs)
+{
+	return (CGarages::CameraShouldBeOutside() || stairs) && cam->m_bLookingAtPlayer && cam->m_bGarageFixedCamPositionSet;
+}
+
 static void
 ChooseModeOnFootInGarage(CCamera *cam, int16 &ReqMode, bool stairs)
 {
-	if((CGarages::CameraShouldBeOutside() || stairs) && cam->m_bLookingAtPlayer && cam->m_bGarageFixedCamPositionSet){
+	if(IsOutsideCamWantedOnFoot(cam, stairs)){
 		if(cam->pToGarageWeAreIn || stairs){
 			ReqMode = CCam::MODE_FIXED;
 			cam->m_bPlayerIsInGarage = true;
