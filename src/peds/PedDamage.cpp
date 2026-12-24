@@ -265,6 +265,17 @@ IsTornApart(CPed *ped, float healthImpact)
 		1.0f + healthImpact > ped->m_fArmour + ped->m_fHealth;
 }
 
+static float
+CalcHealthImpact(CPed *ped, float damage)
+{
+	float healthImpact;
+	if (ped->IsPlayer())
+		healthImpact = damage * 0.33f;
+	else
+		healthImpact = damage * ped->m_pedStats->m_defendWeakness;
+	return healthImpact;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -294,10 +305,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		return false;
 
 	float healthImpact;
-	if (IsPlayer())
-		healthImpact = damage * 0.33f;
-	else
-		healthImpact = damage * m_pedStats->m_defendWeakness;
+	healthImpact = CalcHealthImpact(this, damage);
 
 	bool detectDieAnim = IsNotDownYet(this, dieAnim, dieDelta, dieSpeed);
 	if (detectDieAnim) {
