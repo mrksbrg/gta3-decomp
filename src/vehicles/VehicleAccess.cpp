@@ -268,6 +268,18 @@ IsTurningFast(CVehicle *vehicle)
 	   Abs(vehicle->m_vecTurnSpeed.z) > 0.01f;
 }
 
+static bool
+IsStandingStill(CVehicle *vehicle)
+{
+	// can't exit when car is moving too fast
+	if(vehicle->m_vecMoveSpeed.MagnitudeSqr() >= 0.005f)
+		return false;
+	// if car is slow enough, check turn speed
+	if(IsTurningAtAll(vehicle))
+		return false;
+	return true;
+}
+
 bool
 CVehicle::CanPedExitCar(void)
 {
@@ -287,12 +299,6 @@ CVehicle::CanPedExitCar(void)
 	}else{
 		// What is this? just > replaced by >= ??
 
-		// can't exit when car is moving too fast
-		if(m_vecMoveSpeed.MagnitudeSqr() >= 0.005f)
-			return false;
-		// if car is slow enough, check turn speed
-		if(IsTurningAtAll(this))
-			return false;
-		return true;
+		return IsStandingStill(this);
 	}
 }
