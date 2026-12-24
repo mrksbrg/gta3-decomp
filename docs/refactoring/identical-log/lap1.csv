@@ -1184,3 +1184,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCamera::Process,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
