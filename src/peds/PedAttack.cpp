@@ -317,16 +317,6 @@ ReachWithArm(CPed *ped, CWeaponInfo *ourWeapon)
 		ped->m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
 }
 
-static void
-PlayHitSoundOfWeapon(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
-{
-	if (weaponAnimAssoc->animId == ANIM_STD_WEAPON_BAT_V || weaponAnimAssoc->animId == ANIM_STD_WEAPON_BAT_H) {
-		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_WEAPON_BAT_ATTACK, 1.0f);
-	} else if (weaponAnimAssoc->animId == ANIM_STD_PARTIAL_PUNCH) {
-		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
-	}
-}
-
 void
 CPed::Attack(void)
 {
@@ -444,7 +434,11 @@ CPed::Attack(void)
 				return;
 			}
 		} else {
-			PlayHitSoundOfWeapon(this, weaponAnimAssoc);
+			if (weaponAnimAssoc->animId == ANIM_STD_WEAPON_BAT_V || weaponAnimAssoc->animId == ANIM_STD_WEAPON_BAT_H) {
+				DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_BAT_ATTACK, 1.0f);
+			} else if (weaponAnimAssoc->animId == ANIM_STD_PARTIAL_PUNCH) {
+				DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
+			}
 
 			weaponAnimAssoc->speed = 0.5f;
 
