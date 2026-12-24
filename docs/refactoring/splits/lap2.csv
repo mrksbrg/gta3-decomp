@@ -124,3 +124,4 @@ src/vehicles/CarDoorAnim.cpp,src/vehicles/CarDoors.cpp,6488b27838
 src/collision/CollisionDrawColoured.cpp,src/collision/CollisionDraw.cpp,95ae095249
 src/weapons/WeaponAiming.cpp,src/weapons/WeaponCar.cpp,1177bc6313
 src/weapons/WeaponRound.cpp,src/weapons/WeaponCar.cpp,1177bc6313
+src/vehicles/CraneSave.cpp,src/vehicles/Cranes.cpp,c340da02c0

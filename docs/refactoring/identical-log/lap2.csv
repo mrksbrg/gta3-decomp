@@ -1653,3 +1653,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CObject::ObjectDamage,src/objects/Object.cpp src/objects/ObjectDamage.cpp src/objects/ObjectDelete.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CCollision::DrawColModel_Coloured,src/collision/CollisionDraw.cpp src/collision/CollisionDrawColoured.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CWeapon::FireInstantHitFromCar,src/weapons/WeaponAiming.cpp src/weapons/WeaponCar.cpp src/weapons/WeaponRound.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CCranes::Save,src/vehicles/CraneSave.cpp src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
