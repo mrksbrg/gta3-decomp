@@ -588,6 +588,14 @@ RestartStep(CAnimBlendAssociation *animAssoc)
 	animAssoc->SetRun();
 }
 
+static void
+ForgetAttack(CPed *ped)
+{
+	ped->m_fightState = FIGHTSTATE_NO_MOVE;
+	ped->m_fightButtonPressure = 0;
+	ped->m_takeAStepAfterAttack = false;
+}
+
 void
 CPed::Fight(void)
 {
@@ -765,9 +773,7 @@ CPed::Fight(void)
 			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 32.0f);
 		}
 		animAssoc->SetFinishCallback(FinishFightMoveCB, this);
-		m_fightState = FIGHTSTATE_NO_MOVE;
-		m_fightButtonPressure = 0;
-		m_takeAStepAfterAttack = false;
+		ForgetAttack(this);
 
 	} else if (m_takeAStepAfterAttack) {
 		EndFight(ENDFIGHT_FAST);
