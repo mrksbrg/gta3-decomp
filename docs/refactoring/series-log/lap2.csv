@@ -159,4 +159,4 @@ lap2-157,src/control/PathNodes.cpp,smell Two functions pick random places on roa
 lap2-158,src/peds/PedDamage.cpp,smell FindAnimOfCarHit is hard to read,2026-12-24 13:05,ce159b9f2d,4.16,9,2026-12-24 13:08,c6a6a5e7bb,5.06,kept
 lap2-159,src/peds/PedCollide.cpp,smell CollideWithPed has many branches,2026-12-24 13:15,d90eed83c3,4.24,10,2026-12-24 13:19,a549eb8a73,4.39,kept
 lap2-160,src/peds/PedFight.cpp,smell Fight has many branches,2026-12-24 13:23,a0a763107f,4.21,4,2026-12-24 13:25,a0ff5c4024,4.46,kept
-lap2-161,src/peds/PedStartAttack.cpp,smell SetAttack does everything in one function,2026-12-24 13:43,150ee29873,7.42,,,,,open
+lap2-161,src/peds/PedStartAttack.cpp,smell SetAttack does everything in one function,2026-12-24 13:43,150ee29873,7.42,5,2026-12-24 13:45,364eca7e10,7.49,kept
