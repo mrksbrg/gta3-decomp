@@ -98,18 +98,18 @@ cAudioManager::ProcessJumbo(cVehicleParams& params)
 			ProcessJumboTakeOff(plane);
 			return;
 		}
-		if (LandingPoint - 350.0f < position) {
-			if (position > LandingPoint) {
-				if (plane->m_fSpeed > 0.103344f)
-					ProcessJumboDecel(plane);
-				else
-					ProcessJumboTaxi();
-			}
+		if (!(LandingPoint - 350.0f < position)) {
+			ProcessJumboFlying();
+			return;
+		}
+		if (position > LandingPoint) {
+			if (plane->m_fSpeed > 0.103344f)
+				ProcessJumboDecel(plane);
 			else
-				ProcessJumboLanding(plane);
+				ProcessJumboTaxi();
 		}
 		else
-			ProcessJumboFlying();
+			ProcessJumboLanding(plane);
 	} else {
 		if (plane->m_fSpeed > 0.103344f)
 			ProcessJumboAccel(plane);
