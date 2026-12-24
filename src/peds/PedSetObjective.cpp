@@ -195,6 +195,16 @@ ChangeObjective(CPed *ped, eObjective newObj)
 	ped->m_objective = newObj;
 }
 
+static void
+StartObjectiveNowOrLater(CPed *ped, eObjective newObj)
+{
+	if (ped->IsTemporaryObjective(ped->m_objective)) {
+		ped->m_prevObjective = newObj;
+	} else {
+		ChangeObjective(ped, newObj);
+	}
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest)
 {
@@ -266,9 +276,5 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 		default: break;
 	}
 
-	if (IsTemporaryObjective(m_objective)) {
-		m_prevObjective = newObj;
-	} else {
-		ChangeObjective(this, newObj);
-	}
+	StartObjectiveNowOrLater(this, newObj);
 }
