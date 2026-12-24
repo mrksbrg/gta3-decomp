@@ -114,11 +114,17 @@ IsStandingOrSlow(CPed *collideWith)
 		(!collideWith->IsPlayer() || ((CPlayerPed*)collideWith)->m_fMoveSpeed <= 1.0f);
 }
 
+static bool
+IsBraveEnough(CPed *ped, CPed *collideWith, bool weAreMissionChar)
+{
+	return weAreMissionChar || ped->m_pedStats->m_fear <= 100 - collideWith->m_pedStats->m_temper
+		|| IsStandingOrSlow(collideWith);
+}
+
 static void
 WalkAroundOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar)
 {
-	if (weAreMissionChar || ped->m_pedStats->m_fear <= 100 - collideWith->m_pedStats->m_temper
-		|| IsStandingOrSlow(collideWith)) {
+	if (IsBraveEnough(ped, collideWith, weAreMissionChar)) {
 		ped->SetDirectionToWalkAroundObject(collideWith);
 		if (!weAreMissionChar)
 			ped->Say(SOUND_PED_CHAT);
