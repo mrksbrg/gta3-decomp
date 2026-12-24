@@ -48,3 +48,10 @@ freeroam,followers,acts=walk
 freeroam,armed,weapon=m16,input=aim,acts=crime
 # leave out: s27_seed2 s27_seed3 s28_seed2 s28_seed3 s29_seed2 s29_seed3 s30_seed2 s30_seed3 s31_seed2 s31_seed3 s32_seed2 s32_seed3 s33_seed2 s33_seed3
 # leave out: s34_seed2 s34_seed3 s35_seed2 s35_seed3 s36_seed2 s36_seed3 s37_seed2 s37_seed3 s38_seed2 s38_seed3 s39_seed2 s39_seed3
+# From here added 2026-12-24: shooting from a car, a shotgun that stays in the hand, a searched path.
+freeroam,armed,weapon=uzi,car=taxi,input=driveby
+freeroam,armed,weapon=uzi,car=police,input=driveby,wanted=2,carview=top
+freeroam,armed,weapon=shotgun,hold,controls=classic,peds,input=aim
+freeroam,armed,weapon=shotgun,hold,route,wanted=1
+freeroam,armed,weapon=shotgun,controls=classic,input=aim
+# leave out: s40_seed2 s40_seed3 s41_seed2 s41_seed3 s42_seed1 s43_seed2 s43_seed3 s44_seed2 s44_seed3
