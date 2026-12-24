@@ -1315,6 +1315,21 @@ cSampleManager::SetMonoMode(uint8 nMode)
 	m_nMonoMode = nMode;
 }
 
+static bool8
+ResetChannelToSample(CChannel &channel, uintptr addr, const tSample &sample)
+{
+	channel.Reset();
+	if ( channel.HasSource() )
+	{	
+		channel.SetSampleData   ((void*)addr, sample.nSize, sample.nFrequency);
+		channel.SetLoopPoints   (0, -1);
+		channel.SetPitch        (1.0f);
+		return TRUE;
+	}
+	
+	return FALSE;
+}
+
 bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
@@ -1361,16 +1376,7 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 		StopChannel(nChannel);
 	}
 	
-	aChannel[nChannel].Reset();
-	if ( aChannel[nChannel].HasSource() )
-	{	
-		aChannel[nChannel].SetSampleData   ((void*)addr, m_aSamples[nSfx].nSize, m_aSamples[nSfx].nFrequency);
-		aChannel[nChannel].SetLoopPoints   (0, -1);
-		aChannel[nChannel].SetPitch        (1.0f);
-		return TRUE;
-	}
-	
-	return FALSE;
+	return ResetChannelToSample(aChannel[nChannel], addr, m_aSamples[nSfx]);
 }
 
 static bool
