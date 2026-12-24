@@ -168,6 +168,15 @@ IsTooFarToCreate(tParticleSystemData *psystem, CVector const &vecPos)
 	return psystem->m_fCreateRange != 0.0f && psystem->m_fCreateRange < ( TheCamera.GetPosition() - vecPos ).MagnitudeSqr();
 }
 
+static void
+SetParticleFrame(CParticle *pParticle, tParticleSystemData *psystem, int32 nCurFrame)
+{
+	if ( nCurFrame != 0 )
+		pParticle->m_nCurrentFrame = nCurFrame;
+	else
+		pParticle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -205,10 +214,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	pParticle->m_nCurrentZRotation = psystem->m_nZRotationInitialAngle;
 	pParticle->m_fCurrentZRadius = psystem->m_fInitialZRadius;
 	
-	if ( nCurFrame != 0 )
-		pParticle->m_nCurrentFrame = nCurFrame;
-	else
-		pParticle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
+	SetParticleFrame(pParticle, psystem, nCurFrame);
 	
 	pParticle->m_nFadeToBlackTimer = 0;
 	pParticle->m_nFadeAlphaTimer = 0;
