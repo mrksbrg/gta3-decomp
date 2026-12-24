@@ -335,6 +335,33 @@ Same evidence as Recipe A, without its exception for callers: every changed line
 
 ---
 
+## Recipe H - Share a Copied Helper
+
+**Use when:** a split (Recipe S, point 4) has copied a `static` function, and the copies have to stay one function.
+`python tools/refactoring/copied.py` lists them; [`copied-helpers.md`](copied-helpers.md) says which ones are true
+copies and which only share a name.
+
+**A step may not change one copy of such a function**, unless it changes all of them the same way, brings a copy
+back to the text of another one, or shares them. `step.py` warns about it.
+
+**How:** first bring the copies back to the same text with ordinary steps, each proven as usual. Then, in one step:
+
+1. One copy loses `static`. Its text stays as it is. The other copies are deleted.
+2. A small new header beside the files, with `#pragma once`, declares the function and nothing else. Every file that
+   had a copy includes it once, as its last `#include`. A later step may add a declaration to that header.
+3. Nothing else changes. If the helper calls another copied helper, share both in the same step, or that one first.
+4. `step.py --recipe H --function <the helper> --commit`. It is a sensitive step.
+
+`step.py` refuses it if the copies are not the same token by token or stand under an `#if`; if the function has a
+`static` variable, a default argument, or uses what a file declares for itself; if the files have other `#define`s
+before their includes; if anything else in the program has that name; if the copies, or anything else in the files,
+do not compile to the same code without optimisation; or if no run executes one of its lines or one of its calls.
+
+**A series for it:** `series.py open --file A.cpp --file B.cpp ... --helper <name>`, with every file that has a copy,
+may hold all these steps. It is kept if no file is lower than before and at least one is higher.
+
+---
+
 ## The verification loop
 
 After **every** step, before committing, one command:
@@ -482,6 +509,13 @@ python tools/refactoring/replayed.py                       # only this check: wh
   step is refused as "replayed lines". Give the helper the object instead (`Use(a)` and `a->b` inside), or let
   it build the value where it was built (`CColLine(p, q)` inside the loop, from `p` and `q` by reference).
   Identical code still passes. A `const &` does not mean that nobody changes the value.
+  What counts as no write is looked up in src/: a function of which every definition only reads, and a store
+  to a plain number by its name, which cannot change something with another name. The file's macros are filled in.
+- **Values read where they used to be skipped** (`early.py` too). The call reads its arguments even where the
+  helper does not use them. If the old text read `a->b`, `list[i]` or `x / n`, or called a function, only behind
+  a condition, `a` may be nil and the game crashes, perhaps in a situation that no run has. Such a step is refused
+  as "replayed lines", unless the same pointer was read or tested on every way to the call, or is read on every
+  way after it. Give the helper the object, and read the member inside.
 - **The same place in the logic.** Where that comparison finds old and new the same, it also says which old
   statement stands where a new line stands now. A run that executed all of the old one executes the new one,
   also in a helper, under other names or as `x = Find(y);`. So two things pass that did not: a one-line loop whose body is a call
@@ -497,8 +531,9 @@ python tools/refactoring/replayed.py                       # only this check: wh
 - **Measured again:** `covmap-newer.json.gz` holds the coverage of master 363f68f9. The tool starts from it
   for every version that contains that commit, so merge master to profit. Runs that the coverage
   build (clang) plays otherwise than the game's build prove nothing and are left out.
-- **`#if` inside a function** is read as the build compiles it. A changed line between `#if` and
-  `#endif` counts only if that very line was measured; nothing is concluded from its neighbours.
+- **`#if` inside a function** is read as the build compiles it. A changed line in a
+  branch that the build is known to compile counts like any other. Where that is not known, or the branch
+  is off, it counts only if that very line was measured; nothing is concluded from its neighbours.
   A step that adds, removes or changes a preprocessor line needs identical code. The exception is an
   `#if` around a new helper (`wrapped.py`): a `static` helper taken out of an `#if` block stands inside
   the same `#if`, word for word, with nothing else in it but other new helpers, and is used only under
@@ -616,3 +651,6 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 17:37 | win | `replayed.py`: where the logic of old and new is the same, the runs of an old statement count for the new one at its place. | Two shapes were refused although runs execute them: one-line loops around a call, and both ways of a condition whose text changes. Compared with a measurement of the later version on 36,271 lines: none is called executed that was not, apart from five places where the runs themselves differed (the clock, a key pressed at the computer) or the helper has another use there. All 609 earlier steps are judged as before. |
 | 2026-12-24 18:05 | win | `early.py`, asked by `logic.py`: an argument that is read at the call, before something can write what the old text read later, is refused. | `scan-column.patch` (171f374b, withdrawn) built the line of a search once per column instead of per sector. A caller gives a part of the result as the start of the line, so the search would have gone on from another point. All 635 steps with replayed lines were judged again: 20 are refused by the rule and were read by hand with their callers, as were those that cannot be compared. None can get another value (`read-steps.csv`). |
 | 2026-12-24 19:28 | win | Recipe E, point 5: a block may be extracted if every jump out of it is the same `return <constant>;`, or every one a bare `return;`, with identical code. | Asked by lane lap2: `CAutomobile::RcbanditCheck1CarWheels`, 9.53 to 10.00. |
+| 2026-12-24 18:40 | win | `early.py` also refuses arguments that the old text read only behind a condition. `logic.py` reads a `case` inside an `if` and a `switch` without braces, so 83 of the 85 steps that it could not compare can be; the other 2 are read by hand. `replayed.py`: lines in a branch that is known to be compiled count like others; an inner `#if` says nothing about the branch around it; an empty table of switches is never stored. | Asked by the lanes: a nil pointer there would crash the game in a situation no run has; CHud::Draw was refused although runs execute its lines; a test had stored an empty table. |
+| 2026-12-24 19:03 | win | `early.py` looks up in src/ what cannot write, and fills in macros. `replayed.py` gives the reason of `logic.py`. | Asked by the lanes: three false alarms in Radar.cpp, ZoneCullTest.cpp and ZoneCullIndices.cpp. |
+| 2026-12-24 19:36 | win | Recipe H: a helper that a split has copied may be shared through a small header, and a step may not change one copy alone (`step.py` warns). A series may cover all files with a copy. `sampman_miles.cpp` is compared with AUDIO_MSS. | Asked by lane lap2: four copies of `CheckForPedsOnGroundToAttack` had drifted apart; a file that the played build leaves empty could not be compared. |
