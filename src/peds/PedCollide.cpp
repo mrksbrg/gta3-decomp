@@ -107,6 +107,142 @@ CanStepAway(CPed *ped, CPed *collideWith)
 		&& CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer;
 }
 
+static void
+WalkAroundOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar)
+{
+	if (weAreMissionChar || ped->m_pedStats->m_fear <= 100 - collideWith->m_pedStats->m_temper
+		|| (collideWith->IsPlayer() || collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL) &&
+		(!collideWith->IsPlayer() || ((CPlayerPed*)collideWith)->m_fMoveSpeed <= 1.0f)) {
+		ped->SetDirectionToWalkAroundObject(collideWith);
+		if (!weAreMissionChar)
+			ped->Say(SOUND_PED_CHAT);
+	} else {
+		ped->SetEvasiveStep(collideWith, 2);
+	}
+}
+
+static void
+PushSideways(CPed *ped, CVector moveForce)
+{
+	moveForce.z += 0.1f;
+	ped->ApplyMoveForce(moveForce);
+}
+
+static bool
+IsNotRunning(CPed *ped)
+{
+	return ped->m_nMoveState != PEDMOVE_RUN && ped->m_nMoveState != PEDMOVE_SPRINT;
+}
+
+static AnimationId
+PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
+{
+	AnimationId animToPlay;
+	// He looks us and we're not at his right side
+	if (heLooksToUs && DotProduct(posDiff,collideWith->GetRight()) > 0.0f) {
+		PushSideways(ped, ped->GetRight());
+		if (IsNotRunning(collideWith))
+			animToPlay = ANIM_STD_HIT_LEFT;
+		else
+			animToPlay = ANIM_STD_HITBYGUN_LEFT;
+	} else if (heLooksToUs) {
+		PushSideways(ped, ped->GetRight() * -1.0f);
+		if (IsNotRunning(collideWith))
+			animToPlay = ANIM_STD_HIT_RIGHT;
+		else
+			animToPlay = ANIM_STD_HITBYGUN_RIGHT;
+	} else {
+		if (IsNotRunning(collideWith))
+			animToPlay = ANIM_STD_HIT_BACK;
+		else
+			animToPlay = ANIM_STD_HITBYGUN_BACK;
+	}
+	return animToPlay;
+}
+
+static bool
+IsAfraidOfWalker(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heLooksToUs)
+{
+	return !weAreMissionChar && heLooksToUs && ped->m_pedStats->m_fear > 100 - collideWith->m_pedStats->m_temper;
+}
+
+static void
+ReactWhileStanding(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heLooksToUs)
+{
+	int waitTime;
+	if (ped->m_nPedType != collideWith->m_nPedType || ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE) {
+
+		if (IsAfraidOfWalker(ped, collideWith, weAreMissionChar, heLooksToUs)) {
+
+			if (CGeneral::GetRandomNumber() & 1 && CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer){
+				ped->SetEvasiveStep(collideWith, 2);
+				ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
+			} else if (collideWith->m_nMoveState > PEDMOVE_WALK) {
+				waitTime = 2000;
+				ped->SetWaitState(WAITSTATE_PLAYANIM_DUCK, &waitTime);
+			}
+		}
+	} else if (heLooksToUs
+		&& CanStepAway(ped, collideWith)) {
+
+		ped->SetEvasiveStep(collideWith, 1);
+		ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
+	}
+}
+
+static void
+LookAtPed(CPed *ped, CPed *collideWith)
+{
+	ped->SetLookFlag(collideWith, true);
+	ped->SetLookTimer(800);
+}
+
+static AnimationId
+PushWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
+{
+	AnimationId animToPlay;
+	// We're at his right side
+	if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
+		PushSideways(ped, ped->GetRight() * -1.0f);
+		if (heLooksToUs)
+			animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
+		else
+			animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
+	} else {
+		PushSideways(ped, ped->GetRight());
+		if (heLooksToUs)
+			animToPlay = ANIM_STD_HIGHIMPACT_LEFT;
+		else
+			animToPlay = ANIM_STD_SPINFORWARD_LEFT;
+	}
+	return animToPlay;
+}
+
+static void
+TurnAwayFromPed(CPed *ped, CPed *collideWith, const CVector &posDiff)
+{
+	if (collideWith->IsPlayer()) {
+		// He's on our right side
+		if (DotProduct(posDiff,ped->GetRight()) <= 0.0f)
+			ped->m_fRotationCur -= ped->m_headingRate;
+		else
+			ped->m_fRotationCur += ped->m_headingRate;
+	} else {
+		// He's on our right side
+		if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f)
+			collideWith->m_fRotationCur -= collideWith->m_headingRate;
+		else
+			collideWith->m_fRotationCur += collideWith->m_headingRate;
+	}
+}
+
+static void
+StepOutOfWay(CPed *ped, CPed *collideWith)
+{
+	ped->SetEvasiveStep(collideWith, 1);
+	ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -153,15 +289,7 @@ CPed::CollideWithPed(CPed *collideWith)
 								SetDirectionToWalkAroundObject(collideWith);
 							}
 						} else {
-							if (weAreMissionChar || m_pedStats->m_fear <= 100 - collideWith->m_pedStats->m_temper
-								|| (collideWith->IsPlayer() || collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL) &&
-								(!collideWith->IsPlayer() || ((CPlayerPed*)collideWith)->m_fMoveSpeed <= 1.0f)) {
-								SetDirectionToWalkAroundObject(collideWith);
-								if (!weAreMissionChar)
-									Say(SOUND_PED_CHAT);
-							} else {
-								SetEvasiveStep(collideWith, 2);
-							}
+							WalkAroundOrStepAside(this, collideWith, weAreMissionChar);
 						}
 					} else {
 						if (m_pedStats->m_temper <= m_pedStats->m_fear
@@ -186,8 +314,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				if (m_pedInObjective && collideWith == m_pedInObjective && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 #endif
 					if (heLooksToUs) {
-						SetEvasiveStep(collideWith, 1);
-						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
+						StepOutOfWay(this, collideWith);
 					}
 				} else if (weDontLookToHim && IsPedInControl()) {
 
@@ -199,19 +326,7 @@ CPed::CollideWithPed(CPed *collideWith)
 #endif						
 							) {
 
-							if (collideWith->IsPlayer()) {
-								// He's on our right side
-								if (DotProduct(posDiff,GetRight()) <= 0.0f)
-									m_fRotationCur -= m_headingRate;
-								else
-									m_fRotationCur += m_headingRate;
-							} else {
-								// He's on our right side
-								if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f)
-									collideWith->m_fRotationCur -= collideWith->m_headingRate;
-								else
-									collideWith->m_fRotationCur += collideWith->m_headingRate;
-							}
+							TurnAwayFromPed(this, collideWith, posDiff);
 						} else {
 							SetLookFlag(collideWith, false);
 							TurnBody();
@@ -234,29 +349,7 @@ CPed::CollideWithPed(CPed *collideWith)
 		|| m_pedStats->m_defendWeakness <= collideWith->m_pedStats->m_defendWeakness
 #endif
 		) {
-			// He looks us and we're not at his right side
-			if (heLooksToUs && DotProduct(posDiff,collideWith->GetRight()) > 0.0f) {
-				CVector moveForce = GetRight();
-				moveForce.z += 0.1f;
-				ApplyMoveForce(moveForce);
-				if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
-					animToPlay = ANIM_STD_HIT_LEFT;
-				else
-					animToPlay = ANIM_STD_HITBYGUN_LEFT;
-			} else if (heLooksToUs) {
-				CVector moveForce = GetRight() * -1.0f;
-				moveForce.z += 0.1f;
-				ApplyMoveForce(moveForce);
-				if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
-					animToPlay = ANIM_STD_HIT_RIGHT;
-				else
-					animToPlay = ANIM_STD_HITBYGUN_RIGHT;
-			} else {
-				if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
-					animToPlay = ANIM_STD_HIT_BACK;
-				else
-					animToPlay = ANIM_STD_HITBYGUN_BACK;
-			}
+			animToPlay = PushPedAside(this, collideWith, posDiff, heLooksToUs);
 
 			if (collideWith->IsPedInControl() && CTimer::GetTimeInMilliseconds() > collideWith->m_nPedStateTimer) {
 				animAssoc = CAnimManager::BlendAnimation(collideWith->GetClump(), ASSOCGRP_STD, animToPlay, 8.0f);
@@ -266,24 +359,7 @@ CPed::CollideWithPed(CPed *collideWith)
 					DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
 			}
 		} else {
-			// We're at his right side
-			if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
-				CVector moveForce = GetRight() * -1.0f;
-				moveForce.z += 0.1f;
-				ApplyMoveForce(moveForce);
-				if (heLooksToUs)
-					animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
-				else
-					animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
-			} else {
-				CVector moveForce = GetRight();
-				moveForce.z += 0.1f;
-				ApplyMoveForce(moveForce);
-				if (heLooksToUs)
-					animToPlay = ANIM_STD_HIGHIMPACT_LEFT;
-				else
-					animToPlay = ANIM_STD_SPINFORWARD_LEFT;
-			}
+			animToPlay = PushWeakPed(this, collideWith, posDiff, heLooksToUs);
 
 			if (m_nPedState == PED_ATTACK && collideWith->IsPedInControl())
 				DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
@@ -297,28 +373,10 @@ CPed::CollideWithPed(CPed *collideWith)
 		if (collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL)
 			return;
 
-		if (m_nPedType != collideWith->m_nPedType || m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE) {
-
-			if (!weAreMissionChar && heLooksToUs && m_pedStats->m_fear > 100 - collideWith->m_pedStats->m_temper) {
-
-				if (CGeneral::GetRandomNumber() & 1 && CTimer::GetTimeInMilliseconds() < m_nPedStateTimer){
-					SetEvasiveStep(collideWith, 2);
-					m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
-				} else if (collideWith->m_nMoveState > PEDMOVE_WALK) {
-					waitTime = 2000;
-					SetWaitState(WAITSTATE_PLAYANIM_DUCK, &waitTime);
-				}
-			}
-		} else if (heLooksToUs
-			&& CanStepAway(this, collideWith)) {
-
-			SetEvasiveStep(collideWith, 1);
-			m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
-		}
+		ReactWhileStanding(this, collideWith, weAreMissionChar, heLooksToUs);
 	}
 
 	if (IsPlayer()) {
-		SetLookFlag(collideWith, true);
-		SetLookTimer(800);
+		LookAtPed(this, collideWith);
 	}
 }

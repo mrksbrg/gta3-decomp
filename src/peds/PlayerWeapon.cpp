@@ -88,13 +88,19 @@ SetFirstPersonCamera(CPlayerPed *player)
 }
 
 static void
+ChangeTarget(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed->ShiftTargetLeftJustDown())
+		player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, true);
+	if (padUsed->ShiftTargetRightJustDown())
+		player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, false);
+}
+
+static void
 FollowTarget(CPlayerPed *player, CPad *padUsed)
 {
 	if (player->m_pPointGunAt) {
-		if (padUsed->ShiftTargetLeftJustDown())
-			player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, true);
-		if (padUsed->ShiftTargetRightJustDown())
-			player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, false);
+		ChangeTarget(player, padUsed);
 	}
 	TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SYPHON, 0, 0);
 	TheCamera.UpdateAimingCoors(player->m_pPointGunAt->GetPosition());
@@ -177,6 +183,50 @@ IsPedInVehicle(CPlayerPed *player)
 	return player->m_pPointGunAt->IsPed() && ((CPed*)player->m_pPointGunAt)->bInVehicle;
 }
 
+static void
+AttackWithoutTarget(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->m_currentWeapon != WEAPONTYPE_UNARMED) {
+		CountAttackButton(player, padUsed);
+		player->SetAttack(nil);
+	} else if (padUsed->WeaponJustDown()) {
+		if (player->m_fMoveSpeed < 1.0f)
+			player->StartFightAttack(padUsed->GetWeapon());
+		else
+			player->SetAttack(nil);
+	}
+}
+
+#ifdef FREE_CAM
+static bool
+TurnsWithCamera(CPlayerPed *player)
+{
+	return CCamera::m_bUseMouse3rdPerson && CCamera::bFreeCam &&
+		CanUseSelectedWeapon(player);
+}
+
+static void
+RememberCamera(CPlayerPed *player)
+{
+	player->m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
+	player->m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
+	player->m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
+}
+#endif
+
+static bool
+IsAiming(CPlayerPed *player, CPad *padUsed)
+{
+	return padUsed->GetTarget() && CanUseSelectedWeapon(player);
+}
+
+static void
+StandStill(CPlayerPed *player)
+{
+	player->m_fMoveSpeed = 0.0f;
+	CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -194,8 +244,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 #endif
 				SetFirstPersonCamera(this);
 
-				m_fMoveSpeed = 0.0f;
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
+				StandStill(this);
 			}
 			if (IsAimingInFirstPerson(this))
 				return;
@@ -211,14 +260,8 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				else
 #endif
 					SetAttack(m_pPointGunAt);
-			} else if (m_currentWeapon != WEAPONTYPE_UNARMED) {
-				CountAttackButton(this, padUsed);
-				SetAttack(nil);
-			} else if (padUsed->WeaponJustDown()) {
-				if (m_fMoveSpeed < 1.0f)
-					StartFightAttack(padUsed->GetWeapon());
-				else
-					SetAttack(nil);
+			} else {
+				AttackWithoutTarget(this, padUsed);
 			}
 		}
 	} else {
@@ -232,17 +275,14 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	if (pointedGun == 2) pointedGun = 1;
 
 	// Rotate player/arm when shooting. We don't have auto-rotation anymore
-	if (CCamera::m_bUseMouse3rdPerson && CCamera::bFreeCam &&
-		CanUseSelectedWeapon(this)) {
+	if (TurnsWithCamera(this)) {
 
 		// Weapons except throwable and melee ones
 		if (CanAimFreely(weaponInfo)) {
 			if (TurnsWhileAiming(weaponInfo, padUsed)) {
 				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
-				m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
-				m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
-				m_cachedCamUp = TheCamera.Cams[TheCamera.ActiveCam].Up;
+				RememberCamera(this);
 
 				// On this one we can rotate arm.
 				if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) {
@@ -300,7 +340,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	}
 #endif
 
-	if (padUsed->GetTarget() && CanUseSelectedWeapon(this)) {
+	if (IsAiming(this, padUsed)) {
 		if (m_pPointGunAt) {
 			// what??
 			if (!m_pPointGunAt

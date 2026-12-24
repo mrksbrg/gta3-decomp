@@ -143,3 +143,29 @@ lap2-141,src/peds/PedObjective.cpp,smell ProcessObjective handles every objectiv
 lap2-142,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many branches,2026-12-24 12:09,1424bf50e7,6.23,2,2026-12-24 12:09,69aa3b7462,6.45,kept
 lap2-143,src/entities/PhysicalImpact.cpp,smell ApplyCollision does everything in one function,2026-12-24 12:10,cfb0f9158c,5.8,7,2026-12-24 12:14,45737c119a,5.96,kept
 lap2-144,src/entities/PhysicalSectorList.cpp,smell ProcessCollisionSectorList does everything in one function,2026-12-24 12:14,2fd4bc6f53,6.71,12,2026-12-24 12:18,b08589f74a,7.77,kept
+lap2-145,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon does everything in one function,2026-12-24 12:29,546444fd1d,6.17,6,2026-12-24 12:31,1955e07c20,6.39,kept
+lap2-146,src/peds/PedAttack.cpp,smell Attack does everything in one function,2026-12-24 12:36,685ac59afb,6.56,15,2026-12-24 12:38,d943488f43,7.06,kept
+lap2-147,src/peds/PedStartAttack.cpp,smell SetAttack does everything in one function,2026-12-24 12:39,ec95909fa1,6.87,9,2026-12-24 12:40,c6dbbbf2be,7.42,kept
+lap2-148,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does everything in one function,2026-12-24 12:41,a54d16b4c7,7.05,14,2026-12-24 12:44,80ac7c0518,7.52,kept
+lap2-149,src/peds/PlayerControl.cpp,smell ProcessWeaponSwitch has many branches,2026-12-24 12:46,ae26b99290,7.32,7,2026-12-24 12:47,b1f7e1b6b4,8.15,kept
+lap2-150,src/control/PathPedRoute.cpp,smell CalcPedRoute has many branches,2026-12-24 12:47,7d455fb277,7.41,5,2026-12-24 12:48,3abde03eba,8.16,kept
+lap2-151,src/peds/PedEnterCar.cpp,smell PlayAlignAnim does two things,2026-12-24 12:52,3f9b39c6f6,9.84,1,2026-12-24 12:53,218f034fd2,10.0,kept
+lap2-152,src/peds/PedLeader.cpp,smell UpdateFromLeader has many branches,2026-12-24 12:53,af1b5ad161,7.84,2,2026-12-24 12:56,f5e401be48,7.84,undone
+lap2-153,src/peds/PedReact.cpp,smell ReactToPointGun has many branches,2026-12-24 12:56,95f8f8c963,8.45,2,2026-12-24 12:57,3991e36127,8.45,undone
+lap2-154,src/peds/PlayerMove.cpp,smell SetRealMoveAnim has many branches,2026-12-24 12:57,a7d7cd3cc8,7.79,1,2026-12-24 12:58,490f300da2,7.83,kept
+lap2-155,src/peds/PlayerProcess.cpp,smell ProcessControl has many branches,2026-12-24 12:58,42484150fc,7.81,3,2026-12-24 12:59,23f2d37051,7.88,kept
+lap2-156,src/peds/PedSetObjective.cpp,smell The same objective code stands in several functions,2026-12-24 13:00,2f3f17f0d9,8.06,4,2026-12-24 13:00,b50c33ef03,8.11,kept
+lap2-157,src/control/PathNodes.cpp,smell Two functions pick random places on roads and pavements,2026-12-24 13:01,921612e61c,7.11,9,2026-12-24 13:04,af263f5225,7.79,kept
+lap2-158,src/peds/PedDamage.cpp,smell FindAnimOfCarHit is hard to read,2026-12-24 13:05,ce159b9f2d,4.16,9,2026-12-24 13:08,c6a6a5e7bb,5.06,kept
+lap2-159,src/peds/PedCollide.cpp,smell CollideWithPed has many branches,2026-12-24 13:15,d90eed83c3,4.24,10,2026-12-24 13:19,a549eb8a73,4.39,kept
+lap2-160,src/peds/PedFight.cpp,smell Fight has many branches,2026-12-24 13:23,a0a763107f,4.21,4,2026-12-24 13:25,a0ff5c4024,4.46,kept
+lap2-161,src/peds/PedStartAttack.cpp,smell SetAttack does everything in one function,2026-12-24 13:43,150ee29873,7.42,5,2026-12-24 13:45,364eca7e10,7.49,kept
+lap2-162,src/peds/PedType.cpp,smell LoadPedData does everything in one function,2026-12-24 13:45,327e15de78,7.72,1,2026-12-24 13:45,470a61055d,7.79,kept
+lap2-163,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many branches,2026-12-24 13:45,1a4f0031c2,6.45,3,2026-12-24 13:46,a68184ae4f,6.92,kept
+lap2-164,src/entities/PhysicalImpact.cpp,smell ApplyCollision has many branches,2026-12-24 13:48,7e5a0f4d2c,5.96,6,2026-12-24 13:51,838de9fd32,6.14,kept
+lap2-165,src/peds/PedFightStrike.cpp,smell FightStrike does everything in one function,2026-12-24 13:53,9cbfafe87f,7.47,2,2026-12-24 13:54,e64eaf4dad,7.47,undone
+lap2-166,src/entities/PhysicalSectors.cpp,smell RemoveAndAdd has many branches,2026-12-24 13:55,fdff31bfef,8.45,0,2026-12-24 13:56,c145f4a6d4,8.45,undone
+lap2-167,src/control/PathWander.cpp,smell The search for an object and the next node are long,2026-12-24 14:02,10857e3ff7,7.9,4,2026-12-24 14:03,69d4b3176d,8.41,kept
+lap2-168,src/weapons/ExplosionAdd.cpp,smell AddExplosion is long and has many branches,2026-12-24 14:10,9e6d98cad8,8.36,4,2026-12-24 14:11,5075d2d1de,8.97,kept
+lap2-169,src/renderer/HudDraw.cpp,smell Draw does every part of the HUD in one function,2026-12-24 14:23,9bc6afb28e,3.91,13,2026-12-24 14:33,62edd3929c,4.02,kept
+lap2-170,src/peds/PedFight.cpp,"smell Fight chooses, starts and ends every move in one function",2026-12-24 14:33,8b4de2e714,4.46,10,2026-12-24 14:35,549714d526,5.34,kept

@@ -36,6 +36,10 @@ follow from the lines around them, run by run:
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
   - a helper is executed when its call is, and the other way around
+  - where the logic of old and new is the same (logic.py), a run that executed an old statement
+    executes the new one that stands at its place, also inside a helper and under another text:
+    `Walk(x, y1, y2)` for five loops. If it can stand at several places, only what they share counts,
+    and each of the old statements that it replaces has to be executed by some run
   - a `case` label, alone on its line and only once in the function, is reached as before, if the same
     `switch` holds it, that is reached, and the statement in front of the label leaves the switch in
     both versions, so that nothing falls through into it
@@ -57,6 +61,8 @@ Nothing else counts. `SWITCH` turns this kind of evidence off for all machines.
 import collections
 import difflib
 import functools
+import hashlib
+import json
 import re
 import sys
 import os
@@ -64,12 +70,14 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import copies  # noqa: E402
 import cppscan  # noqa: E402
+import enums  # noqa: E402
 import guard  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 import unset  # noqa: E402
+import wrapped  # noqa: E402
 
 SWITCH = True
 EVIDENCE = "Evidence: replayed lines"  # in the commit message
@@ -169,14 +177,31 @@ def used(rel, source, regions):
 
 @functools.lru_cache(None)
 def switches():
-    """({file: used()}, the same for all files together), from the newer map."""
+    """({file: used()}, the same for all files together), from the newer map. It takes half a minute, so
+    build/ keeps it for this map and these tools."""
+    key = hashlib.sha1()
+    for path in list(NEWER) + [m.__file__ for m in (sys.modules[__name__], cppscan, splits)]:
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                key.update(hashlib.sha1(f.read()).digest())
+    kept = os.path.join(guard.REPO, "build", "switches-%s.json" % key.hexdigest()[:16])
+    try:
+        with open(kept, encoding="utf-8") as f:
+            return tuple(json.load(f))
+    except (OSError, ValueError):
+        pass
     commit, _, regions = newer()
     each, both = {}, collections.defaultdict(set)
     for rel, r in regions.items():
         each[rel] = used(rel, show(commit, rel), r)
         for t, v in each[rel].items():
             both[t].add(v)
-    return each, {t: next(iter(v)) for t, v in both.items() if len(v) == 1}
+    out = each, {t: next(iter(v)) for t, v in both.items() if len(v) == 1}
+    os.makedirs(os.path.dirname(kept), exist_ok=True)
+    with open("%s.%d" % (kept, os.getpid()), "w", encoding="utf-8") as f:
+        json.dump(out, f)
+    os.replace("%s.%d" % (kept, os.getpid()), kept)
+    return out
 
 
 def compiled_text(text, rel):
@@ -360,6 +385,8 @@ def code_lines(function):
 
 DECLARATION = re.compile(r"(?:(?:static|const|unsigned|struct)\s+)*[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)[A-Za-z_]\w*(?:\[[^\]]*\])?\s*(?:[=;,(]|$)")
 SHORT = re.compile(r"&&|\|\||\?")
+# a line whose end may never run although the line is reached: `if(a) one();`, `for(i = 0; i < n; i++)`
+PARTLY = re.compile(r"\bfor\s*\(|\b(?:if|while|switch)\s*\(.*;[\s}]*$")
 
 
 def says_nothing(line):
@@ -611,7 +638,7 @@ def match(old, new, state):
                     continue
                 if n_new[y[j + k]] <= n_old[y[j + k]] or i2 - i >= 3:
                     was = state.get(a[i + k], NOTHING)
-                    out[b[j + k]] = Known(was.runs, was.exact and n_new[y[j + k]] == n_old[y[j + k]])
+                    out[b[j + k]] = Known(was.runs, was.exact and n_new[y[j + k]] == n_old[y[j + k]], was.every)
         elif op == "replace" and i2 - i == j2 - j == 1 and OFF not in old[a[i]] + new[b[j]] and 0 < i and i2 < len(a) and 0 < j and j2 < len(b) \
                 and bool(reach.JUMPS.search(old[a[i]])) == bool(reach.JUMPS.search(new[b[j]])):
             out[b[j]] = Known(state.get(a[i], NOTHING).runs, False)
@@ -631,9 +658,26 @@ def one_call(line, gone):
         and text.count("{") == text.count("}") and text.count("(") == text.count(")") and text.rstrip().endswith((";", "}"))
 
 
-def settle(trees, known, calls):
+# a jump without a value, or with a constant one, leaves nothing to compare: `if(a) return;` in one line
+JUMP = re.compile(r"\b(?:break|continue|goto)\b|\breturn\b\s*(?:\(?\s*(?:true|false|TRUE|FALSE|nil|NULL|nullptr|[-\d.]+f?)\s*\)?\s*)?;")
+
+
+def same_place(rel, before, after, state):
+    """{line of `after`: runs that execute all of it}, from the old statements that stand at the same
+    place in the logic (logic.executed). Nothing for a function whose logic is not certainly the same."""
+    import logic
+    found, rows = {}, cppscan.blank(after).split("\n")
+    try:
+        logic.check([rel], texts_of={rel: (before, after)}, runs_of=lambda l: state.get(l, NOTHING).every, lines=found)
+    except (ValueError, IndexError, KeyError, RecursionError):
+        return {}
+    return {l: frozenset().union(*r) for l, r in found.items()
+            if not JUMP.search(rows[l - 1]) or re.fullmatch(r"\s*return\b[^;]*;\s*", rows[l - 1])}
+
+
+def settle(trees, known, calls, more=None):
     """Spreads what is known about lines over the statements, until nothing changes. `trees`:
-    {function: its block}, `known`: {line: Known}, `calls`: {helper: [(Node, certain)]}."""
+    {function: its block}, `known`: {line: Known}, `calls`: {helper: [(Node, certain)]}, `more`: see same_place()."""
     nodes = [n for t in trees.values() for n in t.walk()]
     claims = {}
     for n in nodes:
@@ -669,6 +713,9 @@ def settle(trees, known, calls):
             for p in n.parts:
                 if id(p) in claims:
                     p.runs = set(claims[id(p)])
+    for n in nodes if more else ():
+        if n.kind not in ("block", "off"):
+            n.runs = n.runs.union(*[more.get(l, ()) for l in range(n.first, n.last + 1)])
     changed = True
 
     def add(node, runs):
@@ -764,8 +811,10 @@ FREE = re.compile(r"(?:(?:const|unsigned|struct)\s+)*[A-Za-z_][\w:<>]*(?:\s*[*]+
 
 def rows_of(function):
     """[(line number, text without white space, `this->` and class names)] of a function's body, without
-    the declarations that set nothing at its top. Lines with only a bracket count."""
-    rows = cppscan.blank(function.text, True).split("\n")
+    the declarations that set nothing at its top, and without enums, which make no code. Lines with
+    only a bracket count."""
+    text = enums.ENUM.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), cppscan.blank(function.text, True))
+    rows = text.split("\n")
     head = next((i for i, l in enumerate(rows) if "{" in l), len(rows))
     out = [(function.start + i, l.strip()) for i, l in enumerate(rows) if i > head and l.strip()]
     while out and FREE.fullmatch(out[0][1]) and not re.match(r"(return|goto|delete)\b", out[0][1]):
@@ -813,6 +862,43 @@ def moved_blocks(fs, changed, seen, state):
     return out
 
 
+def signature(function):
+    """The types of the parameters, or None if they cannot be read."""
+    try:
+        given = [re.sub(r"\s+", " ", p.split("=")[0]).strip() for p in reach.parameters(function)]
+    except (ValueError, IndexError):
+        return None
+    given = [re.sub(r"(?<=[\s*&])[A-Za-z_]\w*(?=\s*(?:\[[^\]]*\])*$)", "", p) for p in given]
+    return ",".join(re.sub(r"\s*([*&\[\]])\s*", r"\1", p).strip() for p in given)
+
+
+def told_apart(fs, gs):
+    """(fs, gs, {name: name in the file}, names that stand for several functions). Functions of one name
+    get their parameters into it. Where these are the same too, for example under #if and #else, they
+    get names that match nothing in the other version."""
+    count = collections.Counter(f.name for f in fs) | collections.Counter(g.name for g in gs)
+    plain, unclear = {}, set()
+
+    def names(functions, side):
+        out = [f if count[f.name] == 1 else f._replace(name="%s(%s)" % (f.name, signature(f))) for f in functions]
+        return out, collections.Counter(f.name for f in out), side
+    both = [names(fs, "before"), names(gs, "after")]
+    result = []
+    for (new, _, side), old in zip(both, (fs, gs)):
+        here = []
+        for k, (f, o) in enumerate(zip(new, old)):
+            if count[o.name] > 1 and (max(n[f.name] for _, n, _ in both) > 1 or signature(o) is None):
+                f = f._replace(name="%s %s %d" % (f.name, side, k))
+                unclear.add(f.name)
+            plain[f.name] = o.name
+            here.append(f)
+        result.append(here)
+    return result[0], result[1], plain, unclear
+
+
+UNCLEAR = "another function in this file has the same name and parameters, so its lines cannot be followed"
+
+
 def carry(rel, before, after, state, source=None):
     """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known},
     `source`: the file of `before`, if `rel` was split off from it."""
@@ -832,6 +918,12 @@ def carry(rel, before, after, state, source=None):
             changed.append(g)
     if not changed:
         return out, []
+    # from here on every function has a name of its own, also one of several overloads
+    places = [f.start for f in changed]
+    fs, gs, plain_name, unclear = told_apart(fs, gs)
+    changed = [g for g in gs if g.start in places]
+    count = collections.Counter(f.name for f in fs) | collections.Counter(g.name for g in gs)
+    old = {f.name: f for f in fs}
     now = {g.name for g in gs}
     theirs = [f for f in fs if f.name not in now or any(g.name == f.name for g in changed)]
     was, asked = {}, conditions(theirs, state, source)
@@ -897,9 +989,23 @@ def carry(rel, before, after, state, source=None):
     if reached:
         known.update(reached)
         settle(trees, known, calls)
-    by_line, every = {}, {}
+    first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, {})
+    if source == rel and any(not l.runs and l.why != UNCLEAR for l in first[1]):
+        more = same_place(rel, before, after, state)
+        if more:
+            settle(trees, known, calls, more)
+            first = follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more)
+    out.update(first[0])
+    return out, first[1]
+
+
+def follow(changed, trees, known, moved, kept, asked, behind, heads, unclear, problems, rel, plain_name, more):
+    """The last part of carry(): what the settled statements say about each line."""
+    out, by_line, every, partly = {}, {}, {}, set()
     for tree in trees.values():
         for n in tree.walk():
+            if re.match(r"for\b", n.text or ""):
+                partly |= set(range(n.first, n.last + 1))
             if n.kind not in ("block", "off"):
                 whole, full = n.runs, {}
                 if SHORT.search(n.text):  # the head is reached, but is all of it evaluated?
@@ -909,11 +1015,15 @@ def carry(rel, before, after, state, source=None):
                         full.update({l: n.runs & behind[id(n), l] for l in range(n.first, n.last + 1) if (id(n), l) in behind})
                         every.update({l: full.get(l, ()) for l in range(n.first, n.last + 1)})
                 for l in range(n.first, n.last + 1):
-                    here = whole | full.get(l, set()) | (known[l].runs if SHORT.search(n.text) and l in known else set())
+                    here = whole | full.get(l, set()) | (known[l].runs if SHORT.search(n.text) and l in known else set()) | set(more.get(l, ()))
                     by_line[l] = by_line[l] & here if l in by_line else set(here)
     new = []
     for g in changed:
         for n, t in sorted(code_lines(g).items()):
+            if g.name in unclear:
+                out[n] = NOTHING
+                new.append(Line(rel, n, plain_name[g.name], frozenset(), UNCLEAR, t.lstrip(OFF)))
+                continue
             if t.startswith(OFF):  # between #if and #endif: only what is known of this very line
                 r = known.get(n, NOTHING).runs
             elif n <= heads[g.name] and not re.search(r"\{.*\w", t):  # its head: executed when it is entered
@@ -921,14 +1031,19 @@ def carry(rel, before, after, state, source=None):
             else:
                 r = by_line[n] if n in by_line else known.get(n, NOTHING).runs
             r, t = frozenset(r), t.lstrip(OFF)
+            if n in partly or PARTLY.search(t):  # reached is not enough: what was known of this line, or nothing
+                every[n] = every.get(n, known.get(n, NOTHING).every) if SHORT.search(t) else known.get(n, NOTHING).every
+            if n in more:
+                r |= more[n]
+                every[n] = frozenset(every.get(n, ())) | more[n]
             if n in moved:
                 r = moved[n].runs
-                if SHORT.search(t):
+                if SHORT.search(t) or n in partly or PARTLY.search(t):
                     every[n] = moved[n].every
             out[n] = Known(r, n in known and known[n].exact and known[n].runs == r,
                            frozenset(every.get(n, ())) & r if SHORT.search(t) or n in every else r)
             if n not in kept:
-                new.append(Line(rel, n, g.name, r, "" if r else problems.get(g.name, "it is not certain that a run executes it"), t))
+                new.append(Line(rel, n, plain_name[g.name], r, "" if r else problems.get(g.name, "it is not certain that a run executes it"), t))
     return out, new
 
 
@@ -964,7 +1079,6 @@ def coverage():
 def newer():
     """(commit, files, regions) of the newer map; the commit is "" if there is none."""
     import gzip
-    import json
     if not all(map(os.path.exists, NEWER)):
         return "", {}, {}
     cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
@@ -1005,8 +1119,13 @@ def state(rel, tip):
         commits = history(rel, start, tip)
         if not commits:
             raise splits.Unmatched("%s has no commit" % rel)
-        before, text = show(row["before"], row["original"]), show(commits[0], rel)
-        now, _ = carry(rel, before, text, state(row["original"], row["before"]), row["original"])
+        # the commit before the split; the record names one that is gone if the branch was rebased since
+        parent = guard.git("rev-parse", "--verify", "--quiet", commits[0] + "^") or ""
+        parent = parent.strip()
+        before, text = show(parent, row["original"]), show(commits[0], rel)
+        if not before:
+            raise splits.Unmatched("%s: %s is not in the commit before its split" % (rel, row["original"]))
+        now, _ = carry(rel, before, text, state(row["original"], parent), row["original"])
         commits = commits[1:]
     else:
         text, now, commits = show(start, rel), measured(rel, start), history(rel, start, tip)
@@ -1164,6 +1283,14 @@ def folders(base, tip):
     return roots
 
 
+def fewer_gotos(before, after):
+    """"goto x" for a jump that a step turns into something else, or "". Recipe E allows that only with
+    identical code: runs that execute a line do not show where a jump that was not taken would go."""
+    old, new = [re.findall(r"\bgoto\s+\w+", cppscan.blank(t or "")) for t in (before, after)]
+    left = collections.Counter(old) - collections.Counter(new)
+    return sorted(left or old)[0] if len(new) < len(old) else ""
+
+
 def check(files, base="HEAD", tip=None, every_unset=True):
     """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
     `every_unset`: refuse also functions that read an unset variable only according to a warning."""
@@ -1175,10 +1302,26 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         if not before or not after:
             problems.append("%s is new or gone" % f)
             continue
-        odd = outside(before, without_plain_structs(before, after, lambda name, f=f: used_elsewhere(name, f, tip)))
+        try:
+            plain = wrapped.without(before, after) if f.endswith(".cpp") else after
+            why = wrapped.compare(*(roots() + (f, (before, after)))) if plain != after and roots() else ""
+        except wrapped.Refused as e:
+            plain, why = after, str(e)
+        if why:
+            problems.append("%s, a helper inside an #if: %s" % (f, why))
+        seen = without_plain_structs(before, plain, lambda name, f=f: used_elsewhere(name, f, tip))
+        try:
+            if f.endswith(".cpp") and enums.found(seen) and roots():
+                seen = enums.hoisted(before, seen, enums.reader(roots()[0], roots()[1], f))
+        except enums.Refused as e:
+            problems.append("%s, %s" % (f, e))
+        jump = fewer_gotos(before, after)
+        if jump:
+            problems.append("%s: `%s` became something else, so it needs identical code" % (f, " ".join(jump.split())))
+        odd = outside(before, seen)
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
-        more = directives(after) - directives(before)
+        more = directives(plain) - directives(before)
         if more:
             problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
         now = state(f, base)
@@ -1199,6 +1342,10 @@ def check(files, base="HEAD", tip=None, every_unset=True):
     for l in gone + new:
         if not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))
+    if not problems and gone + new:  # executed is not enough: it also has to say the same
+        import logic
+        if not logic.was_read(tip):
+            problems += ["the logic is not certainly the same: " + d for d in logic.check(files, base, tip)]
     return problems, gone, new
 
 

@@ -85,3 +85,21 @@ freeroam,icons
 freeroam,input=keys,probe
 # seed 5: 61
 # leave out: s60_seed2 s60_seed3 s61_seed1 s61_seed3 s62_seed2 s62_seed3 s63_seed1 s63_seed3 s64_seed3 s65_seed2 s65_seed3 s66_seed2 s66_seed3 s67_seed2 s67_seed3
+# Save, load (also a broken, a cut-off and an empty slot), delete, and a new game; in a folder that the run makes and removes.
+freeroam,saves
+# leave out: s68_seed3
+# Arrest, death and a failed critical mission, with the restart points and the ways out of scripts.
+freeroam,fate
+# Looking behind, cameras of scripts, low roofs, garages and the cinematic camera.
+freeroam,car=taxi,views
+freeroam,freecam,controls=classic,views
+freeroam,car=taxi,roofs
+freeroam,freecam,car=taxi,garage
+freeroam,at=shoreside,car=taxi,garage
+freeroam,car=taxi,carview=cinema
+# leave out: s69_seed2 s69_seed3 s70_seed2 s70_seed3 s71_seed2 s71_seed3 s72_seed2 s72_seed3 s73_seed2 s73_seed3 s74_seed2 s74_seed3 s75_seed2 s75_seed3
+# The ambulance mission of the story script.
+ambulance
+# The computation of what the cull zones hide.
+freeroam,zones
+# leave out: s76_seed2 s76_seed3 s77_seed2 s77_seed3

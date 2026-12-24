@@ -161,6 +161,21 @@ PassesThroughVehicle(CObject *Aobj, CPhysical *A, CPhysical *B, bool &skipShift)
 		skipShift = true;
 }
 
+static bool
+CannotShift(CPhysical *A, CPhysical *B, bool canshift)
+{
+	return B == A ||
+		B->m_scanCode == CWorld::GetCurrentScanCode() ||
+		!B->bUsesCollision ||
+		(A->bHasHitWall && !canshift);
+}
+
+static bool
+IsBodyPartAtPed(CPhysical *A, CPhysical *B)
+{
+	return IsBodyPart(A->GetModelIndex()) && B->IsPed();
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -195,10 +210,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			canshift = CanAlwaysShift(A, B, Bobj);
 
-			if(B == A ||
-			   B->m_scanCode == CWorld::GetCurrentScanCode() ||
-			   !B->bUsesCollision ||
-			   (A->bHasHitWall && !canshift) ||
+			if(CannotShift(A, B, canshift) ||
 			   !B->GetIsTouching(center, radius))
 				continue;
 
@@ -223,9 +235,9 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 						skipShift = true;
 				} else
 					skipShift = true;
-			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed())
+			}else if(IsBodyPartAtPed(A, B))
 				skipShift = true;
-			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
+			else if(IsBodyPartAtPed(B, A))
 				skipShift = true;
 			else if(CollidesAlready(A, B))
 				skipShift = true;
@@ -249,7 +261,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			}else if(IsPedOnBoat(A, B)){
 				PushPedOffBoat(colpoints[mostColliding], shift);
 				boat = B;
-			}else if(B->IsPed() && A->IsVehicle() && ((CVehicle*)A)->IsBoat()){
+			}else if(IsPedOnBoat(B, A)){
 				CVector dir = colpoints[mostColliding].GetNormal() * -1.0f;
 				float f = Min(Abs(dir.z), 0.9f);
 				dir.z = 0.0f;

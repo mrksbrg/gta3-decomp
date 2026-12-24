@@ -534,6 +534,147 @@ FadeNameIn(uint32 &state, int32 &fadeTimer)
 	}
 }
 
+static bool
+IsRadarVisible()
+{
+	return CHud::m_ItemToFlash == ITEM_RADAR && FRAMECOUNTER & 8 || CHud::m_ItemToFlash != ITEM_RADAR;
+}
+
+static void
+StartNewVehicleName()
+{
+	if (CHud::m_pVehicleName != CHud::m_pLastVehicleName) {
+		switch (CHud::m_VehicleState) {
+		case 0:
+			CHud::m_VehicleState = 2;
+			CHud::m_pVehicleNameToPrint = CHud::m_pVehicleName;
+			CHud::m_VehicleNameTimer = 0;
+			CHud::m_VehicleFadeTimer = 0;
+			break;
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+			CHud::m_VehicleNameTimer = 0;
+			CHud::m_VehicleState = 4;
+			break;
+		default:
+			break;
+		}
+		CHud::m_pLastVehicleName = CHud::m_pVehicleName;
+	}
+}
+
+static void
+FadeInWastedBusted()
+{
+	BigMessageAlpha[2] += (CTimer::GetTimeStepInMilliseconds() * 0.4f);
+
+	if (BigMessageAlpha[2] > 255.0f)
+		BigMessageAlpha[2] = 255.0f;
+}
+
+static void
+SetStyleOfHealth()
+{
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetJustifyOff();
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyWrap(0.0f);
+	CFont::SetRightJustifyOn();
+	CFont::SetPropOff();
+	CFont::SetFontStyle(FONT_HEADING);
+}
+
+static void
+ResetTimerFlash()
+{
+	if (!CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed)
+		TimerOnLastFrame = false;
+	if (!CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed)
+		CounterOnLastFrame = false;
+}
+
+static void
+PrintCounterText()
+{
+	if (CUserDisplay::OnscnTimer.m_sEntries[0].m_aCounterText[0]) {
+		CFont::SetPropOn();
+		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+		CFont::SetColor(CRGBA(0, 0, 0, 255));
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(61.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y_FIX(2.0f), TheText.Get(CUserDisplay::OnscnTimer.m_sEntries[0].m_aCounterText));
+		CFont::SetColor(COUNTER_COLOR);
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(61.0f), SCREEN_SCALE_Y(132.0f), TheText.Get(CUserDisplay::OnscnTimer.m_sEntries[0].m_aCounterText));
+	}
+}
+
+static bool
+IsTextBeforeFade(int i)
+{
+	return CTheScripts::IntroTextLines[i].m_Text[0] && CTheScripts::IntroTextLines[i].m_bTextBeforeFade;
+}
+
+static void
+SetStyleOfSubtitles()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetBackgroundColor(CRGBA(0, 0, 0, 128));
+	CFont::SetScale(SCREEN_SCALE_X_PC(0.48f), SCREEN_SCALE_Y_PC(1.12f));
+	CFont::SetCentreOn();
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+}
+
+static void
+SetStyleOfMissionResult()
+{
+	CFont::SetPropOn();
+	CFont::SetCentreOn();
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 25));
+	CFont::SetColor(CRGBA(255, 255, 0, 255));
+	CFont::SetFontStyle(FONT_HEADING);
+}
+
+static void
+RestoreAfterCrossHair()
+{
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
+static void
+BlendRocketSight()
+{
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpRocketSightTex));
+}
+
+static void
+StartMissionResult()
+{
+	BigMessageAlpha[0] = 0.0f;
+	BigMessageX[0] = SCALE_AND_CENTER_X_FIX(-60.0f);
+	BigMessageInUse[0] = 1.0f;
+}
+
+static void
+DrawM16Sight(CRect &rect)
+{
+	rect.left = (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(32.0f);
+	rect.top = (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(32.0f);
+	rect.right = (SCREEN_WIDTH / 2) + SCREEN_SCALE_X(32.0f);
+	rect.bottom = (SCREEN_HEIGHT / 2) + SCREEN_SCALE_Y(32.0f);
+	CHud::Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+}
+
 static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
@@ -640,12 +781,7 @@ void CHud::Draw()
 #endif
 					)
 				{
-					rect.left = (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(32.0f);
-					rect.top = (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(32.0f);
-					rect.right = (SCREEN_WIDTH / 2) + SCREEN_SCALE_X(32.0f);
-					rect.bottom = (SCREEN_HEIGHT / 2) + SCREEN_SCALE_Y(32.0f);
-					Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+					DrawM16Sight(rect);
 				}
 #ifdef GTA_PC
 				else if (Mode == CCam::MODE_1STPERSON_RUNABOUT) {
@@ -664,21 +800,14 @@ void CHud::Draw()
 #endif
 					)
 				{
-					RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-					RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-					RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-					RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-					RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-					RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpRocketSightTex));
+					BlendRocketSight();
 					CSprite::RenderOneXLUSprite(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f), (100.0f * fMultBright), (200.0f * fMultBright), (100.0f * fMultBright), 255, 1.0f, 255);
 				}
 				else {
 					DrawSniperSight(rect);
 				}
 			}
-			RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-			RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-			RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+			RestoreAfterCrossHair();
 		}
 		else {
 			SpriteBrightness = 0;
@@ -710,14 +839,7 @@ void CHud::Draw()
 		/*
 			DrawHealth
 		*/
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetJustifyOff();
-		CFont::SetCentreOff();
-		CFont::SetRightJustifyWrap(0.0f);
-		CFont::SetRightJustifyOn();
-		CFont::SetPropOff();
-		CFont::SetFontStyle(FONT_HEADING);
+		SetStyleOfHealth();
 
 		if (m_ItemToFlash == ITEM_HEALTH && FRAMECOUNTER & 8
 			|| m_ItemToFlash != ITEM_HEALTH
@@ -869,26 +991,7 @@ void CHud::Draw()
 		if (m_pVehicleName) {
 			float fVehicleAlpha = 0.0f;
 
-			if (m_pVehicleName != m_pLastVehicleName) {
-				switch (m_VehicleState) {
-				case 0:
-					m_VehicleState = 2;
-					m_pVehicleNameToPrint = m_pVehicleName;
-					m_VehicleNameTimer = 0;
-					m_VehicleFadeTimer = 0;
-					break;
-				case 1:
-				case 2:
-				case 3:
-				case 4:
-					m_VehicleNameTimer = 0;
-					m_VehicleState = 4;
-					break;
-				default:
-					break;
-				}
-				m_pLastVehicleName = m_pVehicleName;
-			}
+			StartNewVehicleName();
 
 			if (m_VehicleState) {
 				switch (m_VehicleState) {
@@ -958,10 +1061,7 @@ void CHud::Draw()
 		*/
 		wchar sTimer[16];
 
-		if (!CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed)
-			TimerOnLastFrame = false;
-		if (!CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed)
-			CounterOnLastFrame = false;
+		ResetTimerFlash();
 
 		if (CUserDisplay::OnscnTimer.m_bProcessed) {
 			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
@@ -981,14 +1081,7 @@ void CHud::Draw()
 						DrawCounterBar(counter);
 					}
 
-					if (CUserDisplay::OnscnTimer.m_sEntries[0].m_aCounterText[0]) {
-						CFont::SetPropOn();
-						CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-						CFont::SetColor(CRGBA(0, 0, 0, 255));
-						CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(61.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(132.0f) + SCREEN_SCALE_Y_FIX(2.0f), TheText.Get(CUserDisplay::OnscnTimer.m_sEntries[0].m_aCounterText));
-						CFont::SetColor(COUNTER_COLOR);
-						CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(TIMER_RIGHT_OFFSET) - SCREEN_SCALE_X(61.0f), SCREEN_SCALE_Y(132.0f), TheText.Get(CUserDisplay::OnscnTimer.m_sEntries[0].m_aCounterText));
-					}
+					PrintCounterText();
 				}
 			}
 		}
@@ -1008,7 +1101,7 @@ void CHud::Draw()
 		/*
 			DrawRadar
 		*/
-		if (m_ItemToFlash == ITEM_RADAR && FRAMECOUNTER & 8 || m_ItemToFlash != ITEM_RADAR) {
+		if (IsRadarVisible()) {
 			CRadar::DrawMap();
 			CRect rect(0.0f, 0.0f, SCREEN_SCALE_X(RADAR_WIDTH), SCREEN_SCALE_Y(RADAR_HEIGHT));
 			rect.Translate(SCREEN_SCALE_X_FIX(RADAR_LEFT), SCREEN_SCALE_FROM_BOTTOM(RADAR_BOTTOM + RADAR_HEIGHT));
@@ -1043,7 +1136,7 @@ void CHud::Draw()
 	*/
 	if (!CTimer::GetIsUserPaused()) {
 		for (int i = 0; i < ARRAY_SIZE(CTheScripts::IntroTextLines); i++) {
-			if (CTheScripts::IntroTextLines[i].m_Text[0] && CTheScripts::IntroTextLines[i].m_bTextBeforeFade) {
+			if (IsTextBeforeFade(i)) {
 				CFont::SetScale(SCREEN_SCALE_X_PC(CTheScripts::IntroTextLines[i].m_fScaleX), SCREEN_SCALE_Y_PC(CTheScripts::IntroTextLines[i].m_fScaleY) 
 #if !defined(PS2_HUD) || defined(FIX_BUGS)
 					* 0.5f
@@ -1091,13 +1184,7 @@ void CHud::Draw()
 			DrawSubtitles
 		*/
 		if (m_Message[0] && !m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
-			CFont::SetJustifyOff();
-			CFont::SetBackgroundOff();
-			CFont::SetBackgroundColor(CRGBA(0, 0, 0, 128));
-			CFont::SetScale(SCREEN_SCALE_X_PC(0.48f), SCREEN_SCALE_Y_PC(1.12f));
-			CFont::SetCentreOn();
-			CFont::SetPropOn();
-			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+			SetStyleOfSubtitles();
 
 #ifdef XBOX_SUBTITLES
 			float radarBulge = SCREEN_SCALE_X(45.0f) + SCREEN_SCALE_X(16.0f);
@@ -1139,11 +1226,7 @@ void CHud::Draw()
 				else
 					CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
 				
-				CFont::SetPropOn();
-				CFont::SetCentreOn();
-				CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 25));
-				CFont::SetColor(CRGBA(255, 255, 0, 255));
-				CFont::SetFontStyle(FONT_HEADING);
+				SetStyleOfMissionResult();
 
 				// Appearently sliding text in here was abandoned very early, since this text is centered now.
 #ifdef FIX_BUGS
@@ -1174,9 +1257,7 @@ void CHud::Draw()
 #endif
 			}
 			else {
-				BigMessageAlpha[0] = 0.0f;
-				BigMessageX[0] = SCALE_AND_CENTER_X_FIX(-60.0f);
-				BigMessageInUse[0] = 1.0f;
+				StartMissionResult();
 			}
 		}
 		else {
@@ -1186,10 +1267,7 @@ void CHud::Draw()
 		// WastedBustedText
 		if (m_BigMessage[2][0]) {
 			if (BigMessageInUse[2] != 0.0f) {
-				BigMessageAlpha[2] += (CTimer::GetTimeStepInMilliseconds() * 0.4f);
-
-				if (BigMessageAlpha[2] > 255.0f)
-					BigMessageAlpha[2] = 255.0f;
+				FadeInWastedBusted();
 
 				CFont::SetBackgroundOff();
 

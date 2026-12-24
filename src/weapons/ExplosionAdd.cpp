@@ -179,6 +179,32 @@ LightMolotov(const CVector &pos, bool &bDontExplode)
 	StartFireOnGround(found, posGround, bDontExplode);
 }
 
+static void
+BurnCarOnLand(CEntity *victim, bool isBoat, const RwRGBA &color)
+{
+	if (IsCarOnLand(victim, isBoat)) {
+		AddCarExplosionParticles(victim, color);
+	}
+}
+
+static uint32
+GetParticlesExpireTime(uint32 lifetime)
+{
+	return lifetime != 0 ? CTimer::GetTimeInMilliseconds() + lifetime : 0;
+}
+
+static bool
+IsNearCamera(const CVector &pos)
+{
+	return Distance(pos, TheCamera.GetPosition()) < 40.0f;
+}
+
+static bool
+HurtsNow(float power, uint32 particlesExpireTime)
+{
+	return power != 0.0f && particlesExpireTime == 0;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -221,7 +247,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	explosion.m_nIteration = 1;
 	explosion.m_nActiveCounter = 1;
 	explosion.m_bIsBoat = false;
-	explosion.m_nParticlesExpireTime = lifetime != 0 ? CTimer::GetTimeInMilliseconds() + lifetime : 0;
+	explosion.m_nParticlesExpireTime = GetParticlesExpireTime(lifetime);
 	switch (type)
 	{
 	case EXPLOSION_GRENADE:
@@ -230,7 +256,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
 		ReportGrenade(pos);
-		if (Distance(explosion.m_vecPosition, TheCamera.GetPosition()) < 40.0f)
+		if (IsNearCamera(explosion.m_vecPosition))
 			CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
 		break;
 	case EXPLOSION_MOLOTOV:
@@ -248,7 +274,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
 		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 250);
-		if (Distance(explosion.m_vecPosition, TheCamera.GetPosition()) < 40.0f)
+		if (IsNearCamera(explosion.m_vecPosition))
 			CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
 		break;
 	case EXPLOSION_CAR:
@@ -260,9 +286,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
 		ReportCarExplosion(explosion.m_pVictimEntity, pos, explosion.m_bIsBoat);
 
-		if (IsCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat)) {
-			AddCarExplosionParticles(explosion.m_pVictimEntity, color);
-		}
+		BurnCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat, color);
 		break;
 	case EXPLOSION_HELI:
 		explosion.m_fRadius = 6.0f;
@@ -308,7 +332,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		return false;
 	}
 
-	if (explosion.m_fPower != 0.0f && explosion.m_nParticlesExpireTime == 0)
+	if (HurtsNow(explosion.m_fPower, explosion.m_nParticlesExpireTime))
 		CWorld::TriggerExplosion(pos, explosion.m_fRadius, explosion.m_fPower, culprit, (type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK || type == EXPLOSION_MINE || type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB));
 
 	ShakeCameraAndPad(pos);

@@ -380,6 +380,30 @@ MoveOnFoot(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+LieDying(CPlayerPed *player)
+{
+	player->ClearWeaponTarget();
+	if (CTimer::GetTimeInMilliseconds() > player->m_bloodyFootprintCountOrDeathTime + 4000)
+		player->SetDead();
+}
+
+static void
+MoveAndAttackOnFoot(CPlayerPed *player, CPad *padUsed)
+{
+	if (!RpAnimBlendClumpGetFirstAssociation(player->GetClump(), ASSOC_BLOCK)) {
+		MoveOnFoot(player, padUsed);
+	}
+	UseWeaponIfInControl(player, padUsed);
+}
+
+static void
+JumpAsPlayer(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed)
+		player->PlayerControlZelda(padUsed);
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -401,9 +425,7 @@ CPlayerPed::ProcessControl(void)
 		return;
 	}
 	if (m_nPedState == PED_DIE) {
-		ClearWeaponTarget();
-		if (CTimer::GetTimeInMilliseconds() > m_bloodyFootprintCountOrDeathTime + 4000)
-			SetDead();
+		LieDying(this);
 		return;
 	}
 	if (IsStayingInCar(this)) {
@@ -442,10 +464,7 @@ CPlayerPed::ProcessControl(void)
 		case PED_ATTACK:
 		case PED_FIGHT:
 		case PED_AIM_GUN:
-			if (!RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_BLOCK)) {
-				MoveOnFoot(this, padUsed);
-			}
-			UseWeaponIfInControl(this, padUsed);
+			MoveAndAttackOnFoot(this, padUsed);
 			break;
 		case PED_SEEK_ENTITY:
 			m_vecSeekPos = m_pSeekTarget->GetPosition();
@@ -462,8 +481,7 @@ CPlayerPed::ProcessControl(void)
 			WalkToVehicle(this, padUsed);
 			break;
 		case PED_JUMP:
-			if (padUsed)
-				PlayerControlZelda(padUsed);
+			JumpAsPlayer(this, padUsed);
 			if (bIsLanding)
 				break;
 

@@ -137,6 +137,63 @@ PushPed(CPhysical *A, CVector &fA, bool ispedcontactB)
 	}
 }
 
+static float
+GetBounce(CPhysical *A)
+{
+	float eA;
+	if(A->bHasHitWall)
+		eA = -1.0f;
+	else
+		eA = -(1.0f + A->m_fElasticity);
+	return eA;
+}
+
+static void
+DampHitVehicle(CPhysical *B, const CColPoint &colpoint, CVector &fB, CVector &pointposB)
+{
+	fB.x *= 1.4f;
+	fB.y *= 1.4f;
+	if(-colpoint.normal.z < 0.7f)
+		fB.z *= 0.3f;
+	if(B->GetStatus() == STATUS_PLAYER)
+		pointposB *= 0.8f;
+}
+
+static void
+PushHeavyBody(CPhysical *B, const CVector &fB, const CVector &pointposB, bool ispedcontactB)
+{
+	if(!B->bInfiniteMass && !ispedcontactB){
+		B->ApplyMoveForce(fB);
+		B->ApplyTurnForce(fB, pointposB);
+	}
+}
+
+static void
+PushHittingBody(CPhysical *A, const CVector &fA, const CVector &pointposA)
+{
+	if(!A->bInfiniteMass){
+		A->ApplyMoveForce(fA);
+		A->ApplyTurnForce(fA, pointposA);
+	}
+}
+
+static void
+PushBackHeavyBody(CPhysical *A, CVector &fA, const CVector &pointposA, bool ispedcontactA)
+{
+	if(!A->bInfiniteMass && !ispedcontactA){
+		if(fA.z < 0.0f) fA.z = 0.0f;
+		A->ApplyMoveForce(fA);
+		A->ApplyTurnForce(fA, pointposA);
+	}
+}
+
+static bool
+IsTornLoose(CPhysical *A, CPhysical *B, CObject *Bobj, float impulseA)
+{
+	return (impulseA > Bobj->m_fUprootLimit || A->bIsStuck) &&
+		!B->bInfiniteMass;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -189,10 +246,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 			speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
 			if(speedA < 0.0f){
 				if(B->IsObject()){
-					if(A->bHasHitWall)
-						eA = -1.0f;
-					else
-						eA = -(1.0f + A->m_fElasticity);
+					eA = GetBounce(A);
 					impulseA = eA * speedA * A->GetMass(pointposA, colpoint.normal);
 					impulseB = impulseA;
 
@@ -207,8 +261,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 						}
 					}
 
-					if((impulseA > Bobj->m_fUprootLimit || A->bIsStuck) &&
-					   !B->bInfiniteMass){
+					if(IsTornLoose(A, B, Bobj, impulseA)){
 						if(IsGlass(B->GetModelIndex()))
 							CGlass::WindowRespondsToCollision(B, impulseA, A->m_vecMoveSpeed, colpoint.point, false);
 						else
@@ -270,10 +323,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
 			CVector fB = colpoint.normal*(-impulseB/massFactorB);
 			PushPed(A, fA, ispedcontactB);
-			if(!B->bInfiniteMass && !ispedcontactB){
-				B->ApplyMoveForce(fB);
-				B->ApplyTurnForce(fB, pointposB);
-			}
+			PushHeavyBody(B, fB, pointposB, ispedcontactB);
 			return true;
 		}
 	}else if(B->bPedPhysics){
@@ -291,11 +341,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
 			CVector fB = colpoint.normal*(-impulseB/massFactorB);
-			if(!A->bInfiniteMass && !ispedcontactA){
-				if(fA.z < 0.0f) fA.z = 0.0f;
-				A->ApplyMoveForce(fA);
-				A->ApplyTurnForce(fA, pointposA);
-			}
+			PushBackHeavyBody(A, fA, pointposA, ispedcontactA);
 			PushBackPed(B, fB, speedA, ispedcontactA);
 			return true;
 		}
@@ -318,12 +364,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 				DampVehicleImpulse(A, colpoint, fA, pointposA);
 			}
 			if(B->IsVehicle() && !B->bHasHitWall){
-				fB.x *= 1.4f;
-				fB.y *= 1.4f;
-				if(-colpoint.normal.z < 0.7f)
-					fB.z *= 0.3f;
-				if(B->GetStatus() == STATUS_PLAYER)
-					pointposB *= 0.8f;
+				DampHitVehicle(B, colpoint, fB, pointposB);
 				if(CWorld::bNoMoreCollisionTorque){
 #ifdef FIX_BUGS
 					B->ApplyFrictionMoveForce(fB*-0.3f);
@@ -334,10 +375,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 #endif
 				}
 			}
-			if(!A->bInfiniteMass){
-				A->ApplyMoveForce(fA);
-				A->ApplyTurnForce(fA, pointposA);
-			}
+			PushHittingBody(A, fA, pointposA);
 			PushBody(B, fB, pointposB);
 			return true;
 		}

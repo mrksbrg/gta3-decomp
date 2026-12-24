@@ -109,21 +109,59 @@ FlyFromCar(CEntity *damagedBy, eWeaponType method, float &dieDelta, float &dieSp
 	}
 }
 
+static bool
+IsNotHitFromLeft(ePedPieceTypes pedPiece, int random)
+{
+	return (pedPiece != PEDPIECE_LEFTARM || random <= 1)
+		&& (pedPiece != PEDPIECE_MID || random != 1);
+}
+
+static bool
+IsHitFromRight(ePedPieceTypes pedPiece, int random)
+{
+	return pedPiece == PEDPIECE_RIGHTARM && random > 1
+		|| pedPiece == PEDPIECE_MID && random == 2;
+}
+
+static bool
+IsNotHitFromRight(ePedPieceTypes pedPiece, int random)
+{
+	return (pedPiece != PEDPIECE_RIGHTARM || random <= 1)
+		&& (pedPiece != PEDPIECE_MID || random != 2);
+}
+
+static void
+FindAnimOfHitFromFront(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
+{
+	if (IsNotHitFromLeft(pedPiece, random)) {
+		if (IsHitFromRight(pedPiece, random))
+	
+			dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+		else
+			dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
+	} else
+		dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
+}
+
+static void
+FindAnimOfHitFromBack(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
+{
+	if (IsNotHitFromLeft(pedPiece, random)) {
+		if (IsNotHitFromRight(pedPiece, random)) {
+			dieAnim = ANIM_STD_HIGHIMPACT_BACK;
+		} else {
+			dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
+		}
+	} else
+		dieAnim = ANIM_STD_SPINFORWARD_LEFT;
+}
+
 static void
 FindAnimOfCarHit(CPed *ped, ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
 {
 	switch (random) {
 		case 0:
-			if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-				&& (pedPiece != PEDPIECE_MID || random != 1)) {
-				if (pedPiece == PEDPIECE_RIGHTARM && random > 1
-					|| pedPiece == PEDPIECE_MID && random == 2)
-			
-					dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-				else
-					dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-			} else
-				dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
+			FindAnimOfHitFromFront(pedPiece, random, dieAnim);
 
 			break;
 		case 1:
@@ -133,16 +171,7 @@ FindAnimOfCarHit(CPed *ped, ePedPieceTypes pedPiece, int random, AnimationId &di
 				dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
 			break;
 		case 2:
-			if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-				&& (pedPiece != PEDPIECE_MID || random != 1)) {
-				if ((pedPiece != PEDPIECE_RIGHTARM || random <= 1)
-					&& (pedPiece != PEDPIECE_MID || random != 2)) {
-					dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-				} else {
-					dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
-				}
-			} else
-				dieAnim = ANIM_STD_SPINFORWARD_LEFT;
+			FindAnimOfHitFromBack(pedPiece, random, dieAnim);
 			break;
 		case 3:
 			if (ped->m_nPedState == PED_DIVE_AWAY)
@@ -229,6 +258,30 @@ RegisterDeath(CPed *ped, CEntity *damagedBy, CPlayerPed *player, eWeaponType met
 	}
 }
 
+static bool
+IsTornApart(CPed *ped, float healthImpact)
+{
+	return CGame::nastyGame && !ped->IsPlayer() && !ped->bInVehicle &&
+		1.0f + healthImpact > ped->m_fArmour + ped->m_fHealth;
+}
+
+static float
+CalcHealthImpact(CPed *ped, float damage)
+{
+	float healthImpact;
+	if (ped->IsPlayer())
+		healthImpact = damage * 0.33f;
+	else
+		healthImpact = damage * ped->m_pedStats->m_defendWeakness;
+	return healthImpact;
+}
+
+static bool
+IsUntouchable(CPed *ped, eWeaponType method)
+{
+	return !ped->bUsesCollision && method != WEAPONTYPE_DROWNING;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -250,7 +303,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	if (DyingOrDead())
 		return false;
 
-	if (!bUsesCollision && method != WEAPONTYPE_DROWNING)
+	if (IsUntouchable(this, method))
 		return false;
 
 	if (bOnlyDamagedByPlayer && !IsPlayerOrCar(player, damagedBy) &&
@@ -258,10 +311,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		return false;
 
 	float healthImpact;
-	if (IsPlayer())
-		healthImpact = damage * 0.33f;
-	else
-		healthImpact = damage * m_pedStats->m_defendWeakness;
+	healthImpact = CalcHealthImpact(this, damage);
 
 	bool detectDieAnim = IsNotDownYet(this, dieAnim, dieDelta, dieSpeed);
 	if (detectDieAnim) {
@@ -370,8 +420,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bExplosionProof)
 					return false;
 
-				if (CGame::nastyGame && !IsPlayer() && !bInVehicle &&
-					1.0f + healthImpact > m_fArmour + m_fHealth) {
+				if (IsTornApart(this, healthImpact)) {
 
 					random = CGeneral::GetRandomNumber();
 					RemoveSomeBodyParts(this, direction, willLinger, random);

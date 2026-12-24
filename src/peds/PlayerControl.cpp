@@ -54,6 +54,20 @@ IsWeaponToFallBackTo(CPlayerPed *player)
 	return player->m_nSelectedWepSlot == WEAPONTYPE_BASEBALLBAT && player->HasWeapon(WEAPONTYPE_BASEBALLBAT) || player->GetWeapon(player->m_nSelectedWepSlot).m_nAmmoTotal > 0 && player->m_nSelectedWepSlot != WEAPONTYPE_MOLOTOV && player->m_nSelectedWepSlot != WEAPONTYPE_GRENADE;
 }
 
+static void
+TakeSelectedWeapon(CPlayerPed *player)
+{
+	if (IsNotFighting(player->m_nPedState))
+		player->MakeChangesForNewWeapon(player->m_nSelectedWepSlot);
+}
+
+static void
+SkipToLastWeapon(CPlayerPed *player)
+{
+	if (player->m_nSelectedWepSlot < WEAPONTYPE_UNARMED)
+		player->m_nSelectedWepSlot = WEAPONTYPE_DETONATOR;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -84,8 +98,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 		if (IsNotAimingThroughScope()) {
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; ; --m_nSelectedWepSlot) {
-				if (m_nSelectedWepSlot < WEAPONTYPE_UNARMED)
-					m_nSelectedWepSlot = WEAPONTYPE_DETONATOR;
+				SkipToLastWeapon(this);
 
 				if (HasWeapon(m_nSelectedWepSlot) && GetWeapon(m_nSelectedWepSlot).HasWeaponAmmoToBeUsed()) {
 					goto switchDetectDone;
@@ -109,8 +122,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 
 switchDetectDone:
 	if (m_nSelectedWepSlot != m_currentWeapon) {
-		if (IsNotFighting(m_nPedState))
-			MakeChangesForNewWeapon(m_nSelectedWepSlot);
+		TakeSelectedWeapon(this);
 	}
 }
 
@@ -121,21 +133,33 @@ HasToEvade(CPlayerPed *player)
 }
 
 static void
+Evade(CPlayerPed *player)
+{
+	player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
+	player->m_nEvadeAmount = 0;
+	player->m_pEvadingFrom = nil;
+}
+
+static void
 EvadeOrJump(CPlayerPed *player)
 {
 	if (HasToEvade(player)) {
-		player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
-		player->m_nEvadeAmount = 0;
-		player->m_pEvadingFrom = nil;
+		Evade(player);
 	} else {
 		player->SetJump();
 	}
 }
 
 static bool
+HasHeavyWeapon(CPlayerPed *player)
+{
+	return CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY);
+}
+
+static bool
 CanStartJump(CPlayerPed *player, CPad *padUsed)
 {
-	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown();
+	return !HasHeavyWeapon(player) && padUsed->JumpJustDown();
 }
 
 static void
@@ -172,7 +196,7 @@ CPlayerPed::PlayerControlFighter(CPad *padUsed)
 static bool
 CanJumpNow(CPlayerPed *player, CPad *padUsed)
 {
-	return !player->bIsInTheAir && !(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY))
+	return !player->bIsInTheAir && !(HasHeavyWeapon(player))
 		&& padUsed->JumpJustDown() && player->m_nPedState != PED_JUMP;
 }
 
@@ -197,15 +221,27 @@ TurnWhileSpraying(CPlayerPed *player, bool doSmoothSpray, float leftRight, float
 }
 
 static bool
+IsNotAtWall(CPlayerPed *player)
+{
+	return !player->bHitSomethingLastFrame || player->m_vecDamageNormal.z > 0.6f;
+}
+
+static bool
+HardlyMoves(CPlayerPed *player)
+{
+	return player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
+}
+
+static bool
 IsStuckInJump(CPlayerPed *player)
 {
-	return player->bUsesCollision && !player->bHitSteepSlope && (!player->bHitSomethingLastFrame || player->m_vecDamageNormal.z > 0.6f) && player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
+	return player->bUsesCollision && !player->bHitSteepSlope && (IsNotAtWall(player)) && HardlyMoves(player);
 }
 
 static bool
 CanSprintNow(CPlayerPed *player, CPad *padUsed)
 {
-	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint();
+	return !HasHeavyWeapon(player) && padUsed->GetSprint();
 }
 
 static bool
@@ -243,6 +279,13 @@ JumpNow(CPlayerPed *player)
 	EvadeOrJump(player);
 }
 
+static void
+SpeedUp(CPlayerPed *player, float padMoveInGameUnit)
+{
+	float maxAcc = 0.07f * CTimer::GetTimeStep();
+	player->m_fMoveSpeed = Min(padMoveInGameUnit, player->m_fMoveSpeed + maxAcc);
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -272,8 +315,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 		float neededTurn = CGeneral::LimitRadianAngle(padHeading - camOrientation);
 		TurnWhileSpraying(this, doSmoothSpray, leftRight, neededTurn);
 
-		float maxAcc = 0.07f * CTimer::GetTimeStep();
-		m_fMoveSpeed = Min(padMoveInGameUnit, m_fMoveSpeed + maxAcc);
+		SpeedUp(this, padMoveInGameUnit);
 
 	} else {
 		m_fMoveSpeed = 0.0f;
