@@ -120,6 +120,12 @@ ReportAssault(CPed *shooterPed, CPed *victimPed)
 		CEventList::RegisterEvent(EVENT_ASSAULT,        EVENT_ENTITY_PED, victimPed, shooterPed, 2000);
 }
 
+static bool
+IsOnAdrenaline(CPed *shooterPed)
+{
+	return shooterPed->IsPlayer() && ((CPlayerPed*)shooterPed)->m_bAdrenalineActive;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -197,7 +203,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 							{
 								if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
 									victimPed->InflictDamage(shooterPed, m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
-								else if ( shooterPed->IsPlayer() && ((CPlayerPed*)shooterPed)->m_bAdrenalineActive )
+								else if ( IsOnAdrenaline(shooterPed) )
 									victimPed->InflictDamage(shooterPed, m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
 								else
 								{
