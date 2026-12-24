@@ -656,6 +656,24 @@ RideWithFriend(CPed *ped)
 	}
 }
 
+static void
+GoToRoutePoint(CPed *ped, CVector &distWithTarget)
+{
+	distWithTarget = ped->m_nextRoutePointPos - ped->GetPosition();
+	distWithTarget.z = 0.0f;
+	if (sq(ped->m_distanceToCountSeekDone) >= distWithTarget.MagnitudeSqr()) {
+		ped->bObjectiveCompleted = true;
+		ped->bScriptObjectiveCompleted = true;
+		ped->SetMoveState(PEDMOVE_STILL);
+	} else if (CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer || ped->m_nPedState != PED_SEEK_POS) {
+		if (ped->bUsePedNodeSeek) {
+			CVector bestCoords(0.0f, 0.0f, 0.0f);
+			SeekRoutePointOverPathNodes(ped, bestCoords);
+		}
+		ped->SetSeek(ped->m_vecSeekPos, ped->m_distanceToCountSeekDone);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1314,19 +1332,7 @@ CPed::ProcessObjective(void)
 			if (MustLeaveCarToWalk(this)) {
 				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
 			} else {
-				distWithTarget = m_nextRoutePointPos - GetPosition();
-				distWithTarget.z = 0.0f;
-				if (sq(m_distanceToCountSeekDone) >= distWithTarget.MagnitudeSqr()) {
-					bObjectiveCompleted = true;
-					bScriptObjectiveCompleted = true;
-					SetMoveState(PEDMOVE_STILL);
-				} else if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer || m_nPedState != PED_SEEK_POS) {
-					if (bUsePedNodeSeek) {
-						CVector bestCoords(0.0f, 0.0f, 0.0f);
-						SeekRoutePointOverPathNodes(this, bestCoords);
-					}
-					SetSeek(m_vecSeekPos, m_distanceToCountSeekDone);
-				}
+				GoToRoutePoint(this, distWithTarget);
 			}
 
 			break;
