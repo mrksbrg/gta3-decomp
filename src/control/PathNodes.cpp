@@ -235,6 +235,12 @@ IsNearEnough(float fDist, float closestDist)
 	return fDist < 200.0f || fDist < closestDist;
 }
 
+static bool
+IsCloserToFirstNode(CPathFind *paths, int node1, int node2, const CVector &coors)
+{
+	return (coors - paths->m_pathNodes[node1].GetPosition()).MagnitudeSqr() < (coors - paths->m_pathNodes[node2].GetPosition()).MagnitudeSqr();
+}
+
 CTreadable*
 CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 {
@@ -260,7 +266,7 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 					float lineDist = CCollision::DistToLine(&m_pathNodes[node1].GetPosition(), &m_pathNodes[node2].GetPosition(), &coors);
 					if(lineDist < closestDist){
 						closestDist = lineDist;
-						if((coors - m_pathNodes[node1].GetPosition()).MagnitudeSqr() < (coors - m_pathNodes[node2].GetPosition()).MagnitudeSqr())
+						if(IsCloserToFirstNode(this, node1, node2, coors))
 							closestMapObj = m_mapObjects[m_pathNodes[node1].objectIndex];
 						else
 							closestMapObj = m_mapObjects[m_pathNodes[node2].objectIndex];
