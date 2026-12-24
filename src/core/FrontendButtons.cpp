@@ -491,6 +491,19 @@ ChangeSpeakers(CMenuManager *menu, int changeValueBy)
 	}
 }
 
+static bool
+HasPlainOptionSound(int option)
+{
+	return option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
+	       && option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
+	       && option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
+	       && option != MENUACTION_MOUSESENS && option != MENUACTION_SCREENRES
+#ifdef CUSTOM_FRONTEND_OPTIONS
+	       && option != MENUACTION_CFO_SLIDER
+#endif
+	       ;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -709,16 +722,7 @@ CMenuManager::ProcessButtonPresses(void)
 			}
 		} else if (option == MENUACTION_CHECKSAVE) {
 			PlaySoundOfSaveCheck(this);
-		} else if (option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
-			&& option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
-			&& option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
-			&& option != MENUACTION_MOUSESENS && option != MENUACTION_SCREENRES
-#ifdef CUSTOM_FRONTEND_OPTIONS
-				&& option != MENUACTION_CFO_SLIDER
-#endif
-				)
-		{
-
+		} else if (HasPlainOptionSound(option)) {
 			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
 		}
 
