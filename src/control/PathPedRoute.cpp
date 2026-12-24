@@ -120,6 +120,14 @@ HasNodeBelowLeft(const uint8 nodeIdX, const uint8 nodeIdY)
 	return nodeIdX > 0 && nodeIdY > 0;
 }
 
+static void
+SetRoutePoint(CVector &point, const CVector &vecSectorStartPos, CPedPathNode *pPathNode)
+{
+	point = vecSectorStartPos;
+	point.x += pPathNode->nodeIdX * 0.7f;
+	point.y += pPathNode->nodeIdY * 0.7f;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -184,9 +192,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 			pPathNode = &pathNodes[nodeIdX + 1][nodeIdY - 1];
 		else if (HasNodeAboveRight(nodeIdX, nodeIdY) && pathNodes[nodeIdX + 1][nodeIdY + 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX + 1][nodeIdY + 1];
-		pointPoses[*pointsFound] = vecSectorStartPos;
-		pointPoses[*pointsFound].x += pPathNode->nodeIdX * 0.7f;
-		pointPoses[*pointsFound].y += pPathNode->nodeIdY * 0.7f;
+		SetRoutePoint(pointPoses[*pointsFound], vecSectorStartPos, pPathNode);
 	}
 	return true;
 }
