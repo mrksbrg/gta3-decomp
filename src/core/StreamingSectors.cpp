@@ -128,6 +128,13 @@ IsStreamable(CEntity *e)
 		(IsNotTemporaryObject(e));
 }
 
+static void
+RequestIfNotHidden(CEntity *e)
+{
+	if(CRenderer::IsEntityCullZoneVisible(e))
+		CStreaming::RequestModel(e->GetModelIndex(), 0);
+}
+
 void
 CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax)
 {
@@ -154,8 +161,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 		if(xmin < pos.x && pos.x < xmax &&
 		   ymin < pos.y && pos.y < ymax &&
 		   (CVector2D(x, y) - pos).MagnitudeSqr() < lodDistSq)
-			if(CRenderer::IsEntityCullZoneVisible(e))
-				RequestModel(e->GetModelIndex(), 0);
+			RequestIfNotHidden(e);
 	}
 }
 
