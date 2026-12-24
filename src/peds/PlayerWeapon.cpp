@@ -304,6 +304,23 @@ PointGunWithCamera(CPlayerPed *player, float limitedCam)
 }
 #endif
 
+#ifdef FREE_CAM
+static void
+FinishTurnQuickly(CPlayerPed *player)
+{
+	player->m_fRotationCur = CGeneral::LimitRadianAngle(player->m_fRotationCur);
+	float limitedRotDest = player->m_fRotationDest;
+
+	if (player->m_fRotationCur - PI > player->m_fRotationDest) {
+		limitedRotDest += 2 * PI;
+	} else if (PI + player->m_fRotationCur < player->m_fRotationDest) {
+		limitedRotDest -= 2 * PI;
+	}
+
+	player->m_fRotationCur += (limitedRotDest - player->m_fRotationCur) / 2;
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -352,16 +369,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 
 					// Anim. fix for shotgun, ak47 and m16 (we must finish rot. it quickly)
 					if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && padUsed->WeaponJustDown()) {
-						m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
-						float limitedRotDest = m_fRotationDest;
-
-						if (m_fRotationCur - PI > m_fRotationDest) {
-							limitedRotDest += 2 * PI;
-						} else if (PI + m_fRotationCur < m_fRotationDest) {
-							limitedRotDest -= 2 * PI;
-						}
-
-						m_fRotationCur += (limitedRotDest - m_fRotationCur) / 2;
+						FinishTurnQuickly(this);
 					}
 				}
 			}
