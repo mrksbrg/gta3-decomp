@@ -134,4 +134,4 @@ lap2-132,src/peds/PedHitByCar.cpp,smell smaller helpers for a ped hit by a car,2
 lap2-133,src/weapons/WeaponSpread.cpp,smell FireShotgun does everything in one function,2026-12-24 10:54,bde0bae023,7.67,11,2026-12-24 10:57,aa431c687b,7.81,kept
 lap2-134,src/weapons/WeaponInstantHit.cpp,smell FireInstantHit does everything in one function,2026-12-24 11:00,019abe2562,7.95,7,2026-12-24 11:03,c12bb9a6d3,8.05,kept
 lap2-135,src/weapons/ExplosionAdd.cpp,smell AddExplosion does everything in one function,2026-12-24 11:16,8b655062be,8.14,7,2026-12-24 11:19,b524689d78,8.36,kept
-lap2-136,src/renderer/HudDraw.cpp,smell CHud::Draw draws the whole screen in one function,2026-12-24 11:36,9b2acebf57,3.67,,,,,open
+lap2-136,src/renderer/HudDraw.cpp,smell CHud::Draw draws the whole screen in one function,2026-12-24 11:36,9b2acebf57,3.67,13,2026-12-24 11:45,7c043a801f,3.81,kept
