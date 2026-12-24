@@ -442,6 +442,18 @@ SetOddJobResultFont(void)
 	CFont::SetPropOn();
 }
 
+static void
+SetScriptTextBox(intro_text_line &line)
+{
+	SetScriptTextAlignment(line);
+
+	CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
+	CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
+			
+	SetScriptTextBackground(line);
+
+}
+
 void CHud::DrawAfterFade()
 {
 	if (IsHidden())
@@ -498,13 +510,7 @@ void CHud::DrawAfterFade()
 #endif
 				);
 			CFont::SetColor(line.m_sColor);
-			SetScriptTextAlignment(line);
-
-			CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
-			CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
-			
-			SetScriptTextBackground(line);
-
+			SetScriptTextBox(line);
 			CFont::SetFontStyle(line.m_nFont);
 #if defined(PS2_HUD) && !defined(FIX_BUGS)
 			CFont::PrintString(line.m_fAtX, line.m_fAtY, line.m_Text);
