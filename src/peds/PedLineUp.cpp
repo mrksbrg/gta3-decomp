@@ -180,6 +180,15 @@ MaySitAlready(CPed *ped, PedLineUpPhase phase)
 	return !ped->bChangedSeat && phase != LINE_UP_TO_CAR_2;
 }
 
+static void
+PlaceAtDoor(CPed *ped, CVehicle *veh)
+{
+	CMatrix vehDoorMat(veh->GetMatrix());
+	vehDoorMat.GetPosition() += Multiply3x3(vehDoorMat, ped->GetLocalPositionToOpenCarDoor(veh, ped->m_vehDoor, 0.0f));
+	// VC couch anims are inverted, so they're fixing it here.
+	ped->GetMatrix() = vehDoorMat;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -358,10 +367,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 		SetPosition(neededPos);
 		SetHeading(m_fRotationCur);
 	} else {
-		CMatrix vehDoorMat(veh->GetMatrix());
-		vehDoorMat.GetPosition() += Multiply3x3(vehDoorMat, GetLocalPositionToOpenCarDoor(veh, m_vehDoor, 0.0f));
-		// VC couch anims are inverted, so they're fixing it here.
-		GetMatrix() = vehDoorMat;
+		PlaceAtDoor(this, veh);
 	}
 
 }
