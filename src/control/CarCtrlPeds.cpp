@@ -96,10 +96,16 @@ MayPedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 		pPed->CharCreatedBy == RANDOM_CHAR;
 }
 
+static bool
+IsPedEvading(CPed* pPed)
+{
+	return pPed->GetPedState() == PED_STEP_AWAY || pPed->GetPedState() == PED_DIVE_AWAY;
+}
+
 static void
 MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotVelocity, float distanceUntilHit, float movementTowardsPedPerSecond, float sideLength, float sidewaysDistance, float frontSafe)
 {
-	if (pPed->GetPedState() == PED_STEP_AWAY || pPed->GetPedState() == PED_DIVE_AWAY)
+	if (IsPedEvading(pPed))
 		return;
 	if (distanceUntilHit < movementTowardsPedPerSecond){
 		/* Very close. Time to evade. */
