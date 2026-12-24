@@ -2509,3 +2509,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: ??_C@_0BP@PDMPPHPP@CWeapon?3?3FireInstantHitFromCar@ is gone; ??_C@_0P@CGJGAAHO@FlinchFromShot@ is new; CWeapon::FireInstantHitFromCar differs
 2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPathFind::NewGenerateCarCreationCoors,src/control/PathNodes.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathNodes.cpp: CPathFind::NewGenerateCarCreationCoors differs
+2026-12-24,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
