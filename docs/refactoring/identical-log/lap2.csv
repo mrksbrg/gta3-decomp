@@ -2430,3 +2430,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,cSampleManager::StopChannel,src/audio/sampman_milesChannels.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cSampleManager::SetChannelReverbFlag,src/audio/sampman_milesChannels.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,SetReverbLevel,src/audio/sampman_milesChannels.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cSampleManager::UpdateReverb,src/audio/sampman_milesChannels.cpp,identical,19.44.35230,d06a7ceb3560,

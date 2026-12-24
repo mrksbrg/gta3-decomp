@@ -107,6 +107,22 @@ SetReverbLevel(float fRatio)
 }
 #endif
 
+#ifdef EXTERNAL_3D_SOUND
+static float
+GetReverbRatioOfPlace(float x, float y, float z)
+{
+	float normy = norm(y, 5.0f, 40.0f);
+	float normx = norm(x, 5.0f, 40.0f);
+	float normz = norm(z, 5.0f, 40.0f);
+
+	float fRatio;
+	
+	fRatio = GetReverbRatio(normx, normy, normz);
+	
+	return fRatio;
+}
+#endif
+
 bool8
 cSampleManager::UpdateReverb(void)
 {
@@ -127,13 +143,7 @@ cSampleManager::UpdateReverb(void)
 	float z = 0.0f;
 #endif
 	
-	float normy = norm(y, 5.0f, 40.0f);
-	float normx = norm(x, 5.0f, 40.0f);
-	float normz = norm(z, 5.0f, 40.0f);
-
-	float fRatio;
-	
-	fRatio = GetReverbRatio(normx, normy, normz);
+	float fRatio = GetReverbRatioOfPlace(x, y, z);
 	
 	fRatio = Clamp(fRatio, usingEAX3==1 ? 0.0f : 0.30f, 1.0f);
 	
