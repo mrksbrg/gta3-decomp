@@ -224,6 +224,12 @@ WaitForVictimToGetUp(CPed *ped, CEntity *victim, CPed *victimPed)
 	ped->SetLookTimer(100);
 }
 
+static bool
+HasToWaitWithAttack(CPed *ped)
+{
+	return ped->m_attackTimer > CTimer::GetTimeInMilliseconds() || ped->m_nWaitState == WAITSTATE_SURPRISE;
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -234,7 +240,7 @@ CPed::SetAttack(CEntity *victim)
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_BIGGUN);
 	FadeOutAnim(animAssoc);
 
-	if (m_attackTimer > CTimer::GetTimeInMilliseconds() || m_nWaitState == WAITSTATE_SURPRISE)
+	if (HasToWaitWithAttack(this))
 		return;
 
 	if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_HGUN_RELOAD)) {
