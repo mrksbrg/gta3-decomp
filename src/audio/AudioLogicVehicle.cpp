@@ -372,18 +372,24 @@ FindEngineModificator(cVehicleParams &params, CAutomobile *automobile, cTransmis
 	return modificator;
 }
 
+static void
+SetSimpleEngineSample(float modificator, cAudioManager *audio, cVehicleParams &params, uint32 &freq)
+{
+	if (modificator < 0.02f) {
+		audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
+		freq = modificator * 10000 + 22050;
+		audio->m_sQueueSample.m_nCounter = 52;
+	} else {
+		audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
+		audio->m_sQueueSample.m_nCounter = 2;
+	}
+}
+
 static uint32
 SetVehicleEngineSample(cAudioManager *audio, cVehicleParams &params, CAutomobile *automobile, float modificator, uint32 freq)
 {
 	if (automobile->GetStatus() == STATUS_SIMPLE) {
-		if (modificator < 0.02f) {
-			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-			freq = modificator * 10000 + 22050;
-			audio->m_sQueueSample.m_nCounter = 52;
-		} else {
-			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
-			audio->m_sQueueSample.m_nCounter = 2;
-		}
+		SetSimpleEngineSample(modificator, audio, params, freq);
 	} else {
 		if (automobile->m_fGasPedal < 0.05f) {
 			audio->m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
