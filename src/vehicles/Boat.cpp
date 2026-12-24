@@ -62,6 +62,23 @@ FloatsUpright(CBoat *boat, bool onLand)
 	return !onLand && boat->bBoatInWater && boat->GetUp().z > 0.0f;
 }
 
+static void
+SlowDownTurning(CBoat *boat)
+{
+	float fx = Pow(boat->m_vecTurnRes.x, CTimer::GetTimeStep());
+	float fy = Pow(boat->m_vecTurnRes.y, CTimer::GetTimeStep());
+	float fz = Pow(boat->m_vecTurnRes.z, CTimer::GetTimeStep());
+	boat->m_vecTurnSpeed = Multiply3x3(boat->m_vecTurnSpeed, boat->GetMatrix());	// invert - to local space
+	// TODO: figure boat out
+	float magic = 1.0f/(1000.0f * SQR(boat->m_vecTurnSpeed.x) + 1.0f) * fx;
+	boat->m_vecTurnSpeed.y *= fy;
+	boat->m_vecTurnSpeed.z *= fz;
+	float forceUp = (magic - 1.0f) * boat->m_vecTurnSpeed.x * boat->m_fTurnMass;
+	boat->m_vecTurnSpeed = Multiply3x3(boat->GetMatrix(), boat->m_vecTurnSpeed);	// back to world
+	CVector com = Multiply3x3(boat->GetMatrix(), boat->m_vecCentreOfMass);
+	boat->ApplyTurnForce(CVector(0.0f, 0.0f, forceUp), com + boat->GetForward());
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -361,18 +378,7 @@ CBoat::ProcessControl(void)
 			ApplyWaterResistance();
 
 		// No idea what exactly is going on here besides drag in YZ
-		float fx = Pow(m_vecTurnRes.x, CTimer::GetTimeStep());
-		float fy = Pow(m_vecTurnRes.y, CTimer::GetTimeStep());
-		float fz = Pow(m_vecTurnRes.z, CTimer::GetTimeStep());
-		m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());	// invert - to local space
-		// TODO: figure this out
-		float magic = 1.0f/(1000.0f * SQR(m_vecTurnSpeed.x) + 1.0f) * fx;
-		m_vecTurnSpeed.y *= fy;
-		m_vecTurnSpeed.z *= fz;
-		float forceUp = (magic - 1.0f) * m_vecTurnSpeed.x * m_fTurnMass;
-		m_vecTurnSpeed = Multiply3x3(GetMatrix(), m_vecTurnSpeed);	// back to world
-		CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
-		ApplyTurnForce(CVector(0.0f, 0.0f, forceUp), com + GetForward());
+		SlowDownTurning(this);
 
 		m_nDeltaVolumeUnderWater = (m_fVolumeUnderWater-m_fPrevVolumeUnderWater)*10000;
 
