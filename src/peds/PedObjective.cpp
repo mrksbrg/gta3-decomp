@@ -786,6 +786,16 @@ RobVictim(CPed *ped, const CVector &distWithTarget)
 	FleeFromVictim(ped, victim);
 }
 
+static void
+ThreatenVictim(CPed *ped)
+{
+	PutGunAway(ped);
+
+	CAnimBlendAssociation *newReloadAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_AK_RELOAD, 8.0f);
+	newReloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	newReloadAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1563,11 +1573,7 @@ CPed::ProcessObjective(void)
 								RobVictim(this, distWithTarget);
 							}
 						} else {
-							PutGunAway(this);
-
-							CAnimBlendAssociation *newReloadAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_AK_RELOAD, 8.0f);
-							newReloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
-							newReloadAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+							ThreatenVictim(this);
 						}
 					} else {
 						SetSeek(m_pedInObjective, 1.0f);
