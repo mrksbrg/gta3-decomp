@@ -83,19 +83,25 @@ cAudioManager::Initialise()
 	}
 }
 
+static void
+ForgetAudioEntities(cAudioManager *manager)
+{
+	for (uint32 i = 0; i < NUM_AUDIOENTITIES; i++) {
+		manager->m_asAudioEntities[i].m_bIsUsed = FALSE;
+		manager->m_aAudioEntityOrderList[i] = NUM_AUDIOENTITIES;
+	}
+
+	manager->m_nAudioEntitiesCount = 0;
+	manager->m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal = 0;
+}
+
 void
 cAudioManager::Terminate()
 {
 	if (m_bIsInitialised) {
 		MusicManager.Terminate();
 
-		for (uint32 i = 0; i < NUM_AUDIOENTITIES; i++) {
-			m_asAudioEntities[i].m_bIsUsed = FALSE;
-			m_aAudioEntityOrderList[i] = NUM_AUDIOENTITIES;
-		}
-
-		m_nAudioEntitiesCount = 0;
-		m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal = 0;
+		ForgetAudioEntities(this);
 		PreTerminateGameSpecificShutdown();
 
 		for (uint32 i = 0; i < MAX_SFX_BANKS; i++) {

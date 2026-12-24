@@ -36,13 +36,14 @@ CPathFind::FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, floa
 			dY = m_pathNodes[i].GetY() - coors.y;
 			dist = Abs(dX) + Abs(dY) +
 			       3.0f*Abs(m_pathNodes[i].GetZ() - coors.z);
+			if(!(dist < closestDist))
+				break;
+
+			NormalizeXY(dX, dY);
+			dist -= (dX*dirX + dY*dirY - 1.0f)*20.0f;
 			if(dist < closestDist){
-				NormalizeXY(dX, dY);
-				dist -= (dX*dirX + dY*dirY - 1.0f)*20.0f;
-				if(dist < closestDist){
-					closestDist = dist;
-					closestNode = i;
-				}
+				closestDist = dist;
+				closestNode = i;
 			}
 			break;
 		}
@@ -119,43 +120,65 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 		if(m_pathNodes[node1].bDisabled && !ignoreDisabled)
 			continue;
 		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), x, y);
-		if(dist1 < spawnDist + 60.0f){
-			d1 = dist1 - spawnDist;
-			for(j = 0; j < m_pathNodes[node1].numLinks; j++){
-				node2 = ConnectedNode(m_pathNodes[node1].firstLink + j);
-				if(m_pathNodes[node2].bDisabled && !ignoreDisabled)
-					continue;
-				dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
-				d2 = dist2 - spawnDist;
-				if(d1*d2 < 0.0f){
-					// nodes are on different sides of spawn distance
-					float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
-					float f1 = 1.0f - f2;
-					*pPositionBetweenNodes = f2;
-					CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
-					CVector2D dist2d(pos.x - x, pos.y - y);
-					dist2d.Normalise();	// done manually in the game
-					float dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
-					if(forward){
-						if(dot > angleLimit){
-							*pNode1 = node1;
-							*pNode2 = node2;
-							*pPosition = pos;
-							return true;
-						}
-					}else{
-						if(dot <= angleLimit){
-							*pNode1 = node1;
-							*pNode2 = node2;
-							*pPosition = pos;
-							return true;
-						}
+		if(!(dist1 < spawnDist + 60.0f))
+			continue;
+
+		d1 = dist1 - spawnDist;
+		for(j = 0; j < m_pathNodes[node1].numLinks; j++){
+			node2 = ConnectedNode(m_pathNodes[node1].firstLink + j);
+			if(m_pathNodes[node2].bDisabled && !ignoreDisabled)
+				continue;
+			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
+			d2 = dist2 - spawnDist;
+			if(d1*d2 < 0.0f){
+				// nodes are on different sides of spawn distance
+				float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
+				float f1 = 1.0f - f2;
+				*pPositionBetweenNodes = f2;
+				CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
+				CVector2D dist2d(pos.x - x, pos.y - y);
+				dist2d.Normalise();	// done manually in the game
+				float dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
+				if(forward){
+					if(dot > angleLimit){
+						*pNode1 = node1;
+						*pNode2 = node2;
+						*pPosition = pos;
+						return true;
+					}
+				}else{
+					if(dot <= angleLimit){
+						*pNode1 = node1;
+						*pNode2 = node2;
+						*pPosition = pos;
+						return true;
 					}
 				}
 			}
 		}
 	}
 	return false;
+}
+
+static bool
+IsEitherDisabled(CPathFind *paths, int32 node1, int32 node2)
+{
+	return paths->m_pathNodes[node1].bDisabled || paths->m_pathNodes[node2].bDisabled;
+}
+
+static bool
+IsBetween(float dist, float minDist, float maxDist)
+{
+	return minDist < dist && dist < maxDist;
+}
+
+static void
+SeesCreationCoors(const CVector &pos, CMatrix *camMatrix, bool &visible)
+{
+	if(camMatrix)
+		visible = TheCamera.IsSphereVisible(pos, 2.0f, camMatrix);
+	else
+		visible = TheCamera.IsSphereVisible(pos, 2.0f);
 }
 
 bool
@@ -176,7 +199,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 			if(ConnectionCrossesRoad(link))
 				continue;
 			node2 = ConnectedNode(link);
-			if(m_pathNodes[node1].bDisabled || m_pathNodes[node2].bDisabled)
+			if(IsEitherDisabled(this, node1, node2))
 				continue;
 
 			float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
@@ -189,15 +212,12 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 				float dist = Distance2D(pos, x, y);
 
 				bool visible;
-				if(camMatrix)
-					visible = TheCamera.IsSphereVisible(pos, 2.0f, camMatrix);
-				else
-					visible = TheCamera.IsSphereVisible(pos, 2.0f);
+				SeesCreationCoors(pos, camMatrix, visible);
 				if(!visible){
 					minDist = minDistOffScreen;
 					maxDist = maxDistOffScreen;
 				}
-				if(minDist < dist && dist < maxDist){
+				if(IsBetween(dist, minDist, maxDist)){
 					*pNode1 = node1;
 					*pNode2 = node2;
 					*pPosition = pos;
@@ -215,115 +235,4 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 		}
 	}
 	return false;
-}
-
-CTreadable*
-CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
-{
-	int i, j, k;
-	int node1, node2;
-	CTreadable *closestMapObj = nil;
-	float closestDist = 10000.0f;
-
-	for(i = 0; i < m_numMapObjects; i++){
-		CTreadable *mapObj = m_mapObjects[i];
-		if(mapObj->m_nodeIndices[type][0] < 0)
-			continue;
-		CVector vDist = mapObj->GetPosition() - coors;
-		float fDist = Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
-		if(fDist < 200.0f || fDist < closestDist)
-			for(j = 0; j < 12; j++){
-				node1 = mapObj->m_nodeIndices[type][j];
-				if(node1 < 0)
-					break;
-				// FIX: game uses ThePaths here explicitly
-				for(k = 0; k < m_pathNodes[node1].numLinks; k++){
-					node2 = ConnectedNode(m_pathNodes[node1].firstLink + k);
-					float lineDist = CCollision::DistToLine(&m_pathNodes[node1].GetPosition(), &m_pathNodes[node2].GetPosition(), &coors);
-					if(lineDist < closestDist){
-						closestDist = lineDist;
-						if((coors - m_pathNodes[node1].GetPosition()).MagnitudeSqr() < (coors - m_pathNodes[node2].GetPosition()).MagnitudeSqr())
-							closestMapObj = m_mapObjects[m_pathNodes[node1].objectIndex];
-						else
-							closestMapObj = m_mapObjects[m_pathNodes[node2].objectIndex];
-					}
-				}
-			}
-	}
-	return closestMapObj;
-}
-
-void
-CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
-{
-	int i;
-	CPathNode *node;
-
-	if(lastNode == nil || (node = *lastNode) == nil || (coors - (*lastNode)->GetPosition()).MagnitudeSqr() > 7.0f){
-		// need to find the node we're coming from
-		node = nil;
-		CTreadable *obj = FindRoadObjectClosestToCoors(coors, type);
-		float nodeDist = 1000000000.0f;
-		for(i = 0; i < 12; i++){
-			if(obj->m_nodeIndices[type][i] < 0)
-				break;
-			float dist = (coors - m_pathNodes[obj->m_nodeIndices[type][i]].GetPosition()).MagnitudeSqr();
-			if(dist < nodeDist){
-				nodeDist = dist;
-				node = &m_pathNodes[obj->m_nodeIndices[type][i]];
-			}
-		}
-	}
-
-	CVector2D vCurDir(Sin(curDir*PI/4.0f), Cos(curDir * PI / 4.0f));
-	*nextNode = 0;
-	float bestDot = -999999.0f;
-	for(i = 0; i < node->numLinks; i++){
-		int next = ConnectedNode(node->firstLink+i);
-		if(!node->bDisabled && m_pathNodes[next].bDisabled)
-			continue;
-		CVector pedCoors = coors;
-		pedCoors.z += 1.0f;
-		CVector nodeCoors = m_pathNodes[next].GetPosition();
-		nodeCoors.z += 1.0f;
-		if(!CWorld::GetIsLineOfSightClear(pedCoors, nodeCoors, true, false, false, false, false, false))
-			continue;
-		CVector2D nodeDir = m_pathNodes[next].GetPosition() - node->GetPosition();
-		nodeDir.Normalise();
-		float dot = DotProduct2D(nodeDir, vCurDir);
-		if(dot >= bestDot){
-			*nextNode = &m_pathNodes[next];
-			bestDot = dot;
-
-			// direction is 0, 2, 4, 6 for north, east, south, west
-			// this could be done simpler...
-			if(nodeDir.x < 0.0f){
-				if(2.0f*Abs(nodeDir.y) < -nodeDir.x)
-					*nextDir = 6;	// west
-				else if(-2.0f*nodeDir.x < nodeDir.y)
-					*nextDir = 0;	// north
-				else if(2.0f*nodeDir.x > nodeDir.y)
-					*nextDir = 4;	// south
-				else if(nodeDir.y > 0.0f)
-					*nextDir = 7;	// north west
-				else
-					*nextDir = 5;	// south west`
-			}else{
-				if(2.0f*Abs(nodeDir.y) < nodeDir.x)
-					*nextDir = 2;	// east
-				else if(2.0f*nodeDir.x < nodeDir.y)
-					*nextDir = 0;	// north
-				else if(-2.0f*nodeDir.x > nodeDir.y)
-					*nextDir = 4;	// south
-				else if(nodeDir.y > 0.0f)
-					*nextDir = 1;	// north east
-				else
-					*nextDir = 3;	// south east`
-			}
-		}
-	}
-	if(*nextNode == nil){
-		*nextDir = 0;
-		*nextNode = node;
-	}
 }

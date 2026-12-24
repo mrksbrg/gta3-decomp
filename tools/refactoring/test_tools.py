@@ -72,6 +72,7 @@ int main(int c, char **v) {
 	if (NOSTART) { FILE *n = fopen("starts.txt", "a+"); int k = 0; fseek(n, 0, 0); while (fgetc(n) != EOF) k++; fputc('x', n); fclose(n); if (k < NOSTART) return 1; }
 	int bug = BUG;
 	if (ONCE) { FILE *n = fopen("odd.txt", "a+"); int k = 0; fseek(n, 0, 0); while (fgetc(n) != EOF) k++; fputc('x', n); fclose(n); bug = ONCE == 1 ? k == 0 : k % 7 == 0; }
+	if (!NODRAWS) { char name[600]; sprintf(name, "%s.draws.csv", trace); FILE *d = fopen(name, "w"); fprintf(d, "frame,state2d\n0,%d\n", OTHERDRAWS); fclose(d); }
 	FILE *t = fopen(trace, "w"), *e = expect ? fopen(expect, "r") : 0;
 	for (i = 0; i < 10; i++) {
 		char line[64], want[64];
@@ -328,6 +329,24 @@ class Identical(unittest.TestCase):
         self.assertEqual(identical.early_use(graph(own, late), objects), [])
         stored = see(v + "extern V one; float Use() { return one.x; } float (*Pick())() { return Use; } float (*use)() = Pick();")
         self.assertEqual(identical.early_use(graph(own, stored), objects), [])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split_with_copied_constants(self):
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        c = "struct C { int r, g; C(int r, int g) : r(r), g(g) { } }; const C ONE(1, 2); const C TWO(ONE.r, 3); const C THREE = TWO; "
+        f, g, names = "int F() { return ONE.r + TWO.g; } ", "int G() { return THREE.r; } ", ("ONE", "TWO", "THREE")
+        a, b = see(c + f), see(c + g)
+        self.assertEqual(identical.split_differences(see(c + f + g), {"a.cpp": a, "b.cpp": b}, (), names), [])
+        self.assertTrue(identical.split_differences(see(c + f + g), {"a.cpp": a, "b.cpp": b}))
+        self.assertTrue(identical.split_differences(see(c + f + g), {"a.cpp": a, "b.cpp": see(c.replace("(1, 2)", "(1, 4)") + g)}, (), names))
+        objects, problems = identical.early_objects(b, names)
+        self.assertEqual((len(objects), problems), (3, []))
+        self.assertTrue(identical.early_objects(b)[1])  # one uses another
+        graph = lambda *ps: {n: identical.runs(n, p, {"?G@@YAHXZ"}) for q in ps for n, p in q.items()}  # noqa: E731
+        self.assertEqual(identical.early_use(graph(b), objects), [])
+        self.assertEqual(len(identical.early_use(graph(b, see("int G(); int now = G();")), objects)), 1)  # used before main
+        self.assertEqual(len(identical.early_use(graph(see(c + g + "int now = THREE.r; ")), objects)), 1)
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_static_variable_of_a_copied_function(self):
@@ -767,6 +786,41 @@ class Splits(unittest.TestCase):
         self.assertIsNone(splits.pure_move(self.OLD, [rest, "extern float b;\n" + good]))
         self.assertIn("twice", splits.pure_move(self.OLD, ["static int a;\n" + rest, good]))
 
+    RGB = " public: struct { int r, g; }; C(void) { } C(int r, int g) : r(r), g(g) { } bool operator ==(const C &o) { return r == o.r; } "
+    CONSTANTS = "const C ONE(1, 0x20);\nconst C TWO = ONE;\n#ifdef X\nconst C THREE(TWO.r, TWO.g);\n#else\nconst C THREE = C(5, 6);\n#endif\n#define SHOW(x) Use(x, THREE.r)\n"
+
+    def test_constants_in_two_files(self):
+        """A constant whose constructor only stores plain values may be in both files, others not."""
+        classes = lambda name: {"C": (self.RGB,), "D": (" D(int a) { n = a; count++; } ",)}.get(name, ())  # noqa: E731
+        f, g = "void\nf(void)\n{\n\tUse(ONE);\n}\n", "void\ng(void)\n{\n\tUse(THREE);\n}\n"
+
+        def go(change=lambda t: t, second=lambda t: t, one=f, two=g):
+            c = change(self.CONSTANTS)
+            return splits.pure_move(c + one + two, [c + one, second(c) + two], classes)
+        self.assertIsNone(go())
+        self.assertIsNone(go(lambda t: t.replace("const C", "static const C")))
+        for change, why in ((lambda t: t.replace("const C ONE", "C ONE"), "twice"),  # not constant
+                            (lambda t: t.replace("(1, 0x20)", "(1, Count())"), "computed"), (lambda t: t.replace("(1, 0x20)", "(1, n)"), "not a constant"),
+                            (lambda t: t.replace("const C ONE(1, 0x20)", "const D ONE(1)"), "does more than store"),
+                            (lambda t: "const D FOUR(1);\n" + t, "does more than store"),
+                            (lambda t: t + "C *where = Find(ONE);\n", "twice"),
+                            (lambda t: t + "#define ADDRESS &ONE\n", "address"), (lambda t: t + "#define ALSO ONE\n", "outside the functions"),
+                            (lambda t: t + "static const char *names;\n", "pointer is not constant")):
+            self.assertIn(why, go(change) or "", change("|" + self.CONSTANTS))
+        self.assertIn("new", go(second=lambda t: t.replace("(1, 0x20)", "(1, 0x21)")))  # another value
+        self.assertIn("another value, type or #if", go(second=lambda t: t.replace("#ifdef X\n", "").replace("#else\nconst C THREE = C(5, 6);\n#endif\n", "")))
+        for bad, why in (("Keep(&ONE);", "address"), ("Keep(&(ONE));", "address"), ("Change((C&)ONE);", "cast to a reference"),
+                         ("const_cast<C&>(ONE).r = 1;", "const_cast"), ("const C &c = ONE;", "reference")):
+            self.assertIn(why, go(one=f.replace("Use(ONE);", bad)) or "", bad)
+        self.assertIsNone(go(one=f.replace("Use(ONE);", "if(a && ONE.r > 2) Use(ONE);")))
+
+    def test_what_only_stores(self):
+        self.assertTrue(splits.only_stores("C", (self.RGB,)))
+        for bad in (self.RGB.replace("g(g) { }", "g(g) { n++; }"), self.RGB.replace("g(g)", "g(r)"), self.RGB.replace("g(g)", "g(g + 1)"), self.RGB + "~C();",
+                    self.RGB + "C(const C &o);", self.RGB.replace("int g)", "int &g)"), ": B" + self.RGB, self.RGB + "virtual void f();", " C(void) { } "):
+            self.assertFalse(splits.only_stores("C", (bad,)), bad)
+        self.assertFalse(splits.only_stores("C", (self.RGB, self.RGB)))
+
     def test_mapping(self):
         source = "int z;\n" + self.A + self.B + "void\nh(void)\n{\n\tone();\n\ttwo();\n}\n"
         moved = "void\nh(void)\n{\n\tnew1();\n\ttwo();\n}\n" + self.A
@@ -838,6 +892,32 @@ class Replayed(unittest.TestCase):
         finally:
             for f in (replayed.state, replayed.start_of, replayed.history):
                 f.cache_clear()
+
+    KEYS = ("bool\nf(int k)\n{\n\tone(k);\n\tswitch (k)\n\t{\n\tcase A:\n\t\tif (two(k))\n\t\t\treturn true;\n\t\tbreak;\n"
+            "\tcase B:\n\t\tif (three(k))\n\t\t\treturn true;\n\t\tbreak;\n\t}\n\treturn false;\n}\n")
+
+    def test_case_labels(self):
+        """`return E;` in a case is executed as often as the case was entered, if nothing falls into it."""
+        state = {n: "r1" if n in (7, 8, 10) else "r2" if n in (11, 12, 14) else "" if n in (9, 13) else "r1 r2" for n in range(1, 18)}
+        first = "\t\tif (two(k))\n\t\t\treturn true;\n\t\tbreak;\n"
+        second = "\t\tif (three(k))\n\t\t\treturn true;\n\t\tbreak;\n"
+        a, b = "return two(k);", "return three(k);"
+        both = self.KEYS.replace(first, "\t\t%s\n" % a).replace(second, "\t\t%s\n" % b)
+        self.assertEqual(self.go(both, state, self.KEYS), {a: "r1", b: "r2"})
+        # a case that nobody entered stays unknown
+        self.assertEqual(self.go(both, {n: "" if n == 11 else r for n, r in state.items()}, self.KEYS)[b], "")
+        # falling through before the step, or after it
+        falls = self.KEYS.replace(first, first.replace("\t\tbreak;\n", "\t\tfour(k);\n"))
+        self.assertEqual(self.go(falls.replace(second, "\t\t%s\n" % b).replace("two(k))\n\t\t\treturn true", "six(k))\n\t\t\tseven(k)"), state, falls)[b], "")
+        self.assertEqual(self.go(falls.replace(second, "\t\t%s\n" % b), state, self.KEYS)[b], "")
+        # another switch expression, the same label in two switches, a second label in front of it
+        self.assertEqual(self.go(both.replace("switch (k)", "switch (k + 1)"), state, self.KEYS)[b], "")
+        twice = lambda t: t.replace("\treturn false;", "\tswitch (k) {\n\tcase B:\n\t\tbreak;\n\t}\n\treturn false;")  # noqa: E731
+        self.assertEqual(self.go(twice(both), state, twice(self.KEYS))[b], "")
+        two = lambda t: t.replace("\tcase B:", "\tcase C:\n\tcase B:")  # noqa: E731
+        self.assertEqual(self.go(two(both), state, two(self.KEYS))[b], "")
+        # nothing known to reach the switch any more
+        self.assertEqual(self.go(both.replace("\tone(k);\n", "\tif (five(k))\n\t\treturn false;\n"), state, self.KEYS)[b], "")
 
     def test_newer_map(self):
         """A version that contains the commit of the newer map is followed from there. Others are
@@ -1275,22 +1355,40 @@ class Step(unittest.TestCase):
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
         self.assertEqual(self.go("FAIL", windows=False, lost=1), (1, False, False))
-        self.assertEqual(self.go("ok", lost=1), (1, False, False))
+        self.assertEqual(self.go("ok", "it differs", lost=1), (1, True, False))
+        self.assertEqual(self.go("ok", windows=False, lost=1), (1, False, False))
         self.assertEqual(self.go("FAIL", lost=1), (0, True, False))  # identical code: it is not read
         # the order of random numbers changed in a step that waited for the comparison, and others built on it
         self.assertEqual(self.go("FAIL", windows=False, random=[("x", 1, 3, "x")]), (1, False, False))
 
     def test_killed_mutants_need_a_replay(self):
-        self.assertEqual(self.go("ok"), (0, False, True))
+        self.assertEqual(self.go("ok", "it differs"), (0, True, True))
+        self.assertEqual(self.go("ok", "it differs", here=False), (0, True, False))
+        self.assertIn("pending", self.said)
+
+    def test_identical_code_of_a_ready_function_needs_none(self):
+        import step
+        for here in (True, False):
+            self.assertEqual(self.go("ok", here=here), (0, True, False))
+            self.assertIn("with the batch, identical code", self.said)
+            self.assertNotIn("pending", self.said)
+        self.assertEqual(self.go("ok", windows=False), (0, False, False))
+        self.assertIn("pending", self.said)
+        with mock.patch.object(step.subprocess, "run") as run:
+            self.go("ok", here=False, args=["--commit"])
+            commit = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0]
+            self.assertIn("Replay: with the batch, identical code", commit[-1])
+            self.assertIn("Evidence: ", commit[-1])
 
     def test_sensitive_steps_wait_where_no_replay_runs(self):
         for kw, why in ((dict(recipe="S"), "split"), (dict(recipe="A"), "recipe A"), (dict(recipe="M"), "recipe M"),
                         (dict(random=[("x", 1, 2, "x")]), "random numbers")):
-            self.assertEqual(self.go("ok", here=False, **kw), (0, False, False))
+            compared = why == "random numbers"
+            self.assertEqual(self.go("ok", "it differs", here=False, **kw), (0, compared, False))
             self.assertIn("pending, sensitive (%s)" % why, self.said)
             # the computer that replays does it at once, whatever the options say
-            self.assertEqual(self.go("ok", args=["--defer-replay"], **kw), (0, False, True))
-        self.assertEqual(self.go("ok", here=False), (0, False, False))
+            self.assertEqual(self.go("ok", "it differs", args=["--defer-replay"], **kw), (0, compared, True))
+        self.assertEqual(self.go("ok", "it differs", here=False), (0, True, False))
         self.assertNotIn("sensitive", self.said)
 
     def test_untested_split_needs_the_compiler_too(self):
@@ -1299,8 +1397,78 @@ class Step(unittest.TestCase):
         self.assertEqual(self.go("ok", recipe="S", untested="no score", windows=False), (0, False, False))
         self.assertIn("pending: a Windows computer", self.said)
 
+    def test_never_compiled_code_needs_identical_code(self):
+        import step
+        block = step.dead.APPROVED[0]
+        with mock.patch.object(step.dead, "check", mock.MagicMock(side_effect=step.dead.Refused("not on the list"))):
+            self.assertEqual(self.go("no mutants", recipe="N"), (1, False, False))
+        with mock.patch.object(step.dead, "check", lambda *a, **k: block):
+            self.assertEqual(self.go("no mutants", recipe="N"), (0, True, False))
+            self.assertEqual(self.go("no mutants", "it differs", recipe="N", lines=()), (1, True, False))  # no replay instead
+            self.assertEqual(self.go("no mutants", recipe="N", windows=False, lines=()), (0, False, False))
+            self.assertIn("pending: a Windows computer", self.said)
+            with mock.patch.object(step.subprocess, "run") as run:
+                self.go("no mutants", recipe="N", args=["--commit"])
+                commit = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0]
+                self.assertIn("Approval: the owner, " + block.approved, commit[-1])
+
     def test_split_stays_refused(self):
         self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))
+
+
+class Dead(unittest.TestCase):
+    """Recipe N: only approved lines that no build setting compiles may go."""
+    TEXT = ("#ifndef PS2\n#define TIDY // f\nvoid\ng()\n{\n#ifndef TIDY\n\tzero();\n#endif\n}\n\nvoid\nf(int a)\n{\n#ifndef TIDY\n\tone(a);\n"
+            "#else\n\ttwo(a);\n#endif\n#ifdef PC\n\tthree(a);\n#endif\n}\n#if 0 // old\nvoid\nh()\n{\n\tfour();\n}\n#endif\n#endif\n")
+
+    def go(self, old, new, macro="TIDY", text=None, count=1, before=None):
+        import dead
+        self.assertEqual((before or self.TEXT).count(old), count)
+        try:
+            dead.compare(before or self.TEXT, (before or self.TEXT).replace(old, new), dead.Block("f" if macro else "h", "a.cpp", macro, text, "x"))
+        except dead.Refused as e:
+            return str(e)
+        return ""
+
+    IF = "#ifndef TIDY\n\tone(a);\n#else\n\ttwo(a);\n#endif\n"
+    OLD = "#if 0 // old\nvoid\nh()\n{\n\tfour();\n}\n#endif\n"
+
+    def test_dead_lines(self):
+        self.assertEqual(self.go(self.IF, "\ttwo(a);\n"), "")
+        self.assertEqual(self.go(self.IF, "#ifdef TIDY\n\ttwo(a);\n#endif\n"), "")
+        self.assertEqual(self.go(self.OLD, "", None, "h()"), "")
+        import dead
+        lines = dead.reader(dead.Block("f", "a.cpp", "TIDY", None, "x"))("a.cpp", self.TEXT).split("\n")
+        self.assertEqual((len(lines), lines[14], lines[16]), (self.TEXT.count("\n") + 1, "", "\ttwo(a);"))
+
+    def test_everything_else(self):
+        self.assertIn("line 17 is compiled", self.go(self.IF, ""))  # the compiled half too
+        self.assertIn("is compiled", self.go("#ifdef PC\n\tthree(a);\n#endif\n", ""))  # another setting compiles it
+        self.assertIn("outside f", self.go("#ifndef TIDY\n\tzero();\n#endif\n", ""))
+        self.assertIn("a new line", self.go("\tone(a);\n", "\tfive(a);\n"))
+        self.assertIn("nothing is deleted", self.go("a", "a", count=self.TEXT.count("a")))
+        self.assertTrue(self.go(self.OLD, "", None, "k()"))  # another #if 0 than the approved one
+        self.assertTrue(self.go("#define TIDY // f\n", ""))  # still used
+        self.assertIn("may not be defined", self.go(self.IF, "\ttwo(a);\n", before="#ifdef X\n#define TIDY\n#endif\n" + self.TEXT.replace("#define TIDY // f\n", "")))
+        self.assertIn("more than a test", self.go("three", "x", before=self.TEXT.replace("#ifdef PC", "#if defined(PC) || defined(TIDY)")))
+
+    def test_list(self):
+        import dead
+        texts = {"HEAD": self.TEXT, "tip": self.TEXT.replace(self.IF, "\ttwo(a);\n")}
+        found = {}
+
+        def git(*a):
+            return texts[a[1].split(":")[0]] if a[0] == "show" else found.get(a[-3] if "include" not in " ".join(a) else "include", None)
+        with mock.patch.object(dead.guard, "git", git), mock.patch.object(dead.splits, "root", lambda f, tip=None: "old.cpp"):
+            with self.assertRaisesRegex(dead.Refused, "on the list"):
+                dead.check(["a.cpp"], tip="tip")
+            with mock.patch.object(dead, "APPROVED", (dead.Block("f", "old.cpp", "TIDY", None, "x"),)):
+                self.assertEqual(dead.check(["a.cpp"], tip="tip").function, "f")
+                with self.assertRaisesRegex(dead.Refused, "one file"):
+                    dead.check(["a.cpp", "b.cpp"], tip="tip")
+                with mock.patch.object(dead, "elsewhere", mock.MagicMock(side_effect=dead.Refused("TIDY is also in b.h"))):
+                    with self.assertRaisesRegex(dead.Refused, "also in b.h"):
+                        dead.check(["a.cpp"], tip="tip")
 
 
 class Calls(unittest.TestCase):
@@ -1620,6 +1788,45 @@ class Score(unittest.TestCase):
 
 @unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")
 class Gate(unittest.TestCase):
+    def test_other_textures_or_render_states_differ(self):
+        head = "frame,state2d,state3d,vertices3d,n_draw3d\n"
+        with tempfile.TemporaryDirectory() as d:
+            old, new = os.path.join(d, "old.csv"), os.path.join(d, "new.csv")
+
+            def write(path, text):
+                with open(path + gate.DRAWS, "w") as f:
+                    f.write(head + text)
+            self.assertIn("the baseline has no draws file", gate.draws_differ(old, new))
+            write(old, "0,a,b,c,1\n1,a,b,c,1\n")
+            self.assertIn("this build wrote no draws file", gate.draws_differ(old, new))  # an older harness proves nothing
+            write(new, "0,a,b,c,1\n1,a,b,c,1\n")
+            self.assertIsNone(gate.draws_differ(old, new))
+            write(new, "0,a,b,c,1\n1,x,b,y,1\n")
+            self.assertEqual(gate.draws_differ(old, new), "draws otherwise at frame 1 (state2d, vertices3d)")
+            write(new, "0,a,b,c,1\n")
+            self.assertIn("draws otherwise", gate.draws_differ(old, new))
+            write(old, "0,a,b,c,1\n1,a,*,*,*\n")  # the original itself varies there
+            write(new, "0,a,b,c,1\n1,a,x,y,2\n")
+            self.assertIsNone(gate.draws_differ(old, new))
+            write(new, "0,a,b,c,1\n1,x,x,y,2\n")
+            self.assertEqual(gate.draws_differ(old, new), "draws otherwise at frame 1 (state2d)")
+
+    def test_a_clang_build_may_round_a_drawing(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
+        import measure
+        a = [l.split(",") for l in ("frame,peds,draw2d,n_draw2d", "0,p,d,3", "1,p,d,3")]
+        play = lambda *l: a[:1] + [x.split(",") for x in l]  # noqa: E731
+        self.assertTrue(measure.same_play(a, play("0,p,d,3", "1,p,x,3")))
+        for other in (play("0,p,d,3", "1,q,d,3"), play("0,p,d,3", "1,p,x,4"), play("0,p,d,3")):
+            self.assertFalse(measure.same_play(a, other))
+
+    def test_places_where_the_original_varies(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
+        import draws_baseline
+        self.assertEqual(draws_baseline.merge(["f,a,b\n0,1,2\n1,3,4\n", "f,a,b\n0,1,2\n1,3,5\n"]), "f,a,b\n0,1,2\n1,3,*\n")
+        with self.assertRaises(ValueError):
+            draws_baseline.merge(["f,a\n0,1\n", "f,a\n0,1\n1,1\n"])
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp(prefix="gta3gate_")
@@ -1627,8 +1834,8 @@ class Gate(unittest.TestCase):
             f.write(STUB)
         env = dict(os.environ, PATH=r"C:\msys64\mingw64\bin;" + os.environ["PATH"])
         for name, bug, crash, nostart in (("good", 0, 0, 0), ("bad", 1, 0, 0), ("crash", 0, 1, 0), ("flaky", 0, 0, 2),
-                                          ("dead", 0, 0, 99), ("once", 0, 0, 0), ("rarely", 0, 0, 0)):
-            subprocess.run([GCC, "-w", "-static", "-DONCE=%d" % {"once": 1, "rarely": 2}.get(name, 0), "-DBUG=%d" % bug, "-DCRASH=%d" % crash, "-DNOSTART=%d" % nostart,
+                                          ("dead", 0, 0, 99), ("once", 0, 0, 0), ("rarely", 0, 0, 0), ("nodraws", 0, 0, 0), ("otherdraws", 0, 0, 0)):
+            subprocess.run([GCC, "-w", "-static", "-DNODRAWS=%d" % (name == "nodraws"), "-DOTHERDRAWS=%d" % (name == "otherdraws"), "-DONCE=%d" % {"once": 1, "rarely": 2}.get(name, 0), "-DBUG=%d" % bug, "-DCRASH=%d" % crash, "-DNOSTART=%d" % nostart,
                             os.path.join(cls.tmp, "stub.c"), "-o", os.path.join(cls.tmp, name + ".exe")], check=True, env=env)
 
     @classmethod
@@ -1661,6 +1868,13 @@ class Gate(unittest.TestCase):
         v, res = self.go("bad")
         self.assertEqual(v, "FAIL")
         self.assertIn("frame 6", res[0][2])
+
+    def test_draws_are_a_part_of_the_verdict(self):
+        self.go("good")
+        for exe, why in (("nodraws", "this build wrote no draws file"), ("otherdraws", "draws otherwise at frame 0 (state2d)")):
+            v, res = self.go(exe)
+            self.assertEqual(v, "FAIL")
+            self.assertIn(why, res[0][2])
 
     def test_a_difference_has_to_come_back(self):
         self.cov = {"runs": {"s1_seed1": "newgame"}}

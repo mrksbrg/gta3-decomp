@@ -45,17 +45,17 @@ files, so lanes never edit the same code.
 1. **A file has one owner**, the lane in `backlog.csv`; `step.py` refuses other files.
    `backlog.py deal win lap1 lap2 mac` shares out the files nobody has started. Deal only
    on `campaign/win-01`, commit it alone, and let every lane pull before going on.
-2. **`campaign/win-01` is the shared branch and holds only replayed work.** Lane branches may
-   be pushed with pending commits. One lane, the integrator, merges
-   the others. Pending commits are first replayed by the desktop, all waiting lanes at once:
-   `gate.py combine <lane branch>...` merges them with this branch in a test folder, builds once
+2. **`campaign/win-01` is the shared branch and holds only tools, instructions and results.**
+   Refactored code goes from the lane's branch to `master`, once it has passed the replay. Lane
+   branches may be pushed with pending commits. Pending commits are first replayed by the desktop, all waiting lanes at once:
+   `gate.py combine <lane branch>...` merges them with `master` in a test folder, builds once
    and plays every run. If that fails it replays each lane alone and names the first bad commit,
    which its own lane fixes. The results are in `<lane>-results.md` and `replay-log/`, and
    `gate.py pending` lists what still waits. A lane pushes every 30 to 50 commits, and at once
    after a split or another sensitive step. A pull request's last commit gets a check of its own.
 3. **Few, large pull requests.** A lane works on one long-lived branch and pushes it
    regularly. It opens a pull request at roughly 200 to 300 commits, or when its files are
-   finished; never one per file or function. Pull requests go to `campaign/win-01` on the
+   finished; never one per file or function. Pull requests go to `master` on the
    fork, never to `upstream`, and the desktop replays the whole branch before one is opened.
    Merge with *Create a merge commit*, never squash: the single steps are the study's data.
 4. **A shared header** belongs to the owner of the `.cpp` with the same name. A step that

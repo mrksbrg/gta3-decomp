@@ -22,6 +22,28 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static bool
+HasEnded(CAnimBlendAssociation *animAssoc)
+{
+	return !animAssoc || animAssoc->blendDelta < 0.0f;
+}
+
+static bool
+IsDuckingOrGettingDown(CPed *ped)
+{
+	return ped->bIsDucking || ped->m_nWaitState == WAITSTATE_PLAYANIM_DUCK;
+}
+
+static void
+SetAimingState(CPed *ped)
+{
+	if (ped->m_nPedState != PED_ATTACK)
+		ped->SetStoredState();
+
+	ped->SetPedState(PED_AIM_GUN);
+	ped->bIsPointingGunAt = true;
+}
+
 void
 CPed::SetPointGunAt(CEntity *to)
 {
@@ -33,14 +55,10 @@ CPed::SetPointGunAt(CEntity *to)
 #endif
 	}
 
-	if (m_nPedState == PED_AIM_GUN || bIsDucking || m_nWaitState == WAITSTATE_PLAYANIM_DUCK)
+	if (m_nPedState == PED_AIM_GUN || IsDuckingOrGettingDown(this))
 		return;
 
-	if (m_nPedState != PED_ATTACK)
-		SetStoredState();
-
-	SetPedState(PED_AIM_GUN);
-	bIsPointingGunAt = true;
+	SetAimingState(this);
 	CWeaponInfo *curWeapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	SetMoveState(PEDMOVE_NONE);
 
@@ -51,7 +69,7 @@ CPed::SetPointGunAt(CEntity *to)
 	else
 		aimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), curWeapon->m_AnimToPlay);
 
-	if (!aimAssoc || aimAssoc->blendDelta < 0.0f) {
+	if (HasEnded(aimAssoc)) {
 		if (bCrouchWhenShooting)
 			aimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_Anim2ToPlay, 4.0f);
 		else
@@ -64,22 +82,28 @@ CPed::SetPointGunAt(CEntity *to)
 		Say(SOUND_PED_ATTACK);
 }
 
+static void
+AimWithArmIfPossible(CPed *ped, CWeaponInfo *weaponInfo)
+{
+	if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
+		ped->m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
+	else
+		ped->m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
+}
+
 void
 CPed::PointGunAt(void)
 {
 	CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	CAnimBlendAssociation *weaponAssoc = RpAnimBlendClumpGetAssociation(GetClump(), weaponInfo->m_AnimToPlay);
-	if (!weaponAssoc || weaponAssoc->blendDelta < 0.0f)
+	if (HasEnded(weaponAssoc))
 		weaponAssoc = RpAnimBlendClumpGetAssociation(GetClump(), weaponInfo->m_Anim2ToPlay);
 
 	if (weaponAssoc && weaponAssoc->currentTime > weaponInfo->m_fAnimLoopStart) {
 		weaponAssoc->SetCurrentTime(weaponInfo->m_fAnimLoopStart);
 		weaponAssoc->flags &= ~ASSOC_RUNNING;
 
-		if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
-			m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
-		else
-			m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
+		AimWithArmIfPossible(this, weaponInfo);
 	}
 }
 
@@ -91,7 +115,7 @@ FadeOutAimAnim(CPed *ped)
 
 	weaponInfo = CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType);
 	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), weaponInfo->m_AnimToPlay);
-	if (!animAssoc || animAssoc->blendDelta < 0.0f) {
+	if (HasEnded(animAssoc)) {
 		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), weaponInfo->m_Anim2ToPlay);
 	}
 	if (animAssoc) {
@@ -125,7 +149,7 @@ CPed::ClearPointGunAt(void)
 void
 CPed::ClearAttack(void)
 {
-	if (m_nPedState != PED_ATTACK || bIsDucking || m_nWaitState == WAITSTATE_PLAYANIM_DUCK)
+	if (m_nPedState != PED_ATTACK || IsDuckingOrGettingDown(this))
 		return;
 
 #ifdef VC_PED_PORTS
@@ -147,10 +171,31 @@ CPed::ClearAttack(void)
 	}
 }
 
+static void
+FadeOutAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAssoc)
+{
+	weaponAssoc->blendDelta = -8.0f;
+	weaponAssoc->flags &= ~ASSOC_RUNNING;
+	weaponAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	weaponAssoc->SetDeleteCallback(CPed::FinishedAttackCB, ped);
+}
+
+static bool
+NeedsUnderarmThrow(CAnimBlendAssociation *weaponAssoc, CWeaponInfo *weapon)
+{
+	return !weaponAssoc && weapon->IsFlagSet(WEAPONFLAG_THROW);
+}
+
+static bool
+CannotStopAttack(CPed *ped)
+{
+	return ped->m_nPedState != PED_ATTACK || ped->bIsDucking;
+}
+
 void
 CPed::ClearAttackByRemovingAnim(void)
 {
-	if (m_nPedState != PED_ATTACK || bIsDucking)
+	if (CannotStopAttack(this))
 		return;
 
 	CWeaponInfo *weapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
@@ -158,7 +203,7 @@ CPed::ClearAttackByRemovingAnim(void)
 	if (!weaponAssoc) {
 		weaponAssoc = RpAnimBlendClumpGetAssociation(GetClump(), weapon->m_Anim2ToPlay);
 
-		if (!weaponAssoc && weapon->IsFlagSet(WEAPONFLAG_THROW))
+		if (NeedsUnderarmThrow(weaponAssoc, weapon))
 			weaponAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_THROW_UNDER);
 
 		if (!weaponAssoc) {
@@ -166,16 +211,31 @@ CPed::ClearAttackByRemovingAnim(void)
 			return;
 		}
 	}
-	weaponAssoc->blendDelta = -8.0f;
-	weaponAssoc->flags &= ~ASSOC_RUNNING;
-	weaponAssoc->flags |= ASSOC_DELETEFADEDOUT;
-	weaponAssoc->SetDeleteCallback(FinishedAttackCB, this);
+	FadeOutAttackAnim(this, weaponAssoc);
+}
+
+static void
+TakeNextGrenade(CPed *ped)
+{
+	CWeaponInfo *currentWeapon;
+
+	if (ped->GetWeapon()->m_nAmmoTotal > 0) {
+		currentWeapon = CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType);
+		ped->AddWeaponModel(currentWeapon->m_nModelId);
+	}
+}
+
+static void
+FadeOutPunch(CPed *ped, CAnimBlendAssociation *attackAssoc)
+{
+	attackAssoc->blendDelta = -8.0f;
+	attackAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	ped->ClearAttack();
 }
 
 void
 CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 {
-	CWeaponInfo *currentWeapon;
 	CAnimBlendAssociation *newAnim;
 	CPed *ped = (CPed*)arg;
 
@@ -195,17 +255,12 @@ CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 				return;
 
 			case ANIM_STD_PARTIAL_PUNCH:
-				attackAssoc->blendDelta = -8.0f;
-				attackAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				ped->ClearAttack();
+				FadeOutPunch(ped, attackAssoc);
 				return;
 
 			case ANIM_STD_WEAPON_THROW:
 			case ANIM_STD_THROW_UNDER:
-				if (ped->GetWeapon()->m_nAmmoTotal > 0) {
-					currentWeapon = CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType);
-					ped->AddWeaponModel(currentWeapon->m_nModelId);
-				}
+				TakeNextGrenade(ped);
 				break;
 			default:
 				break;
@@ -214,6 +269,34 @@ CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 	
 	if (!ped->bIsAttacking)
 		ped->ClearAttack();
+}
+
+static float
+FindTurnTo(CPed *ped, CPed *nearPed)
+{
+	float neededAngle = CGeneral::GetRadianAngleBetweenPoints(
+		nearPed->GetPosition().x, nearPed->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
+	neededAngle = CGeneral::LimitRadianAngle(neededAngle);
+	ped->m_fRotationCur = CGeneral::LimitRadianAngle(ped->m_fRotationCur);
+
+	float neededTurn = Abs(neededAngle - ped->m_fRotationCur);
+
+	if (neededTurn > PI)
+		neededTurn = 2*PI - neededTurn;
+	return neededTurn;
+}
+
+static bool
+IsOutOfTheWay(CPed *nearPed)
+{
+	return nearPed->OnGroundOrGettingUp() || nearPed->m_nPedState == PED_DIVE_AWAY;
+}
+
+static bool
+IsSomeoneElse(CPed *pedToVerify, CPed *nearPed)
+{
+	return pedToVerify && pedToVerify != nearPed;
 }
 
 uint8
@@ -226,33 +309,25 @@ CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 	for (int i = 0; i < m_numNearPeds; i++)	{
 		CPed *nearPed = m_nearPeds[i];
 
-		if (!pedToVerify || pedToVerify == nearPed) {
+		if (IsSomeoneElse(pedToVerify, nearPed))
+			continue;
 
-			CVector diff = nearPed->GetPosition() - GetPosition();
-			if (diff.Magnitude() < pbDistance) {
+		CVector diff = nearPed->GetPosition() - GetPosition();
+		if (!(diff.Magnitude() < pbDistance))
+			continue;
 
-				float neededAngle = CGeneral::GetRadianAngleBetweenPoints(
-					nearPed->GetPosition().x, nearPed->GetPosition().y,
-					GetPosition().x, GetPosition().y);
-				neededAngle = CGeneral::LimitRadianAngle(neededAngle);
-				m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
+		float neededTurn = FindTurnTo(this, nearPed);
 
-				float neededTurn = Abs(neededAngle - m_fRotationCur);
+		if (IsOutOfTheWay(nearPed))
+			return NO_POINT_BLANK_PED;
 
-				if (neededTurn > PI)
-					neededTurn = 2*PI - neededTurn;
+		if (!(neededTurn < CAN_SEE_ENTITY_ANGLE_THRESHOLD))
+			continue;
 
-				if (nearPed->OnGroundOrGettingUp() || nearPed->m_nPedState == PED_DIVE_AWAY)
-					return NO_POINT_BLANK_PED;
-
-				if (neededTurn < CAN_SEE_ENTITY_ANGLE_THRESHOLD) {
-					if (pedToVerify == nearPed)
-						return POINT_BLANK_FOR_WANTED_PED;
-					else
-						return POINT_BLANK_FOR_SOMEONE_ELSE;
-				}
-			}
-		}
+		if (pedToVerify == nearPed)
+			return POINT_BLANK_FOR_WANTED_PED;
+		else
+			return POINT_BLANK_FOR_SOMEONE_ELSE;
 	}
 	return NO_POINT_BLANK_PED;
 }

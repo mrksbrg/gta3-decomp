@@ -1,7 +1,37 @@
 # Results of the checks of lane lap2
 
+**Moved to lane lap1 on 2026-12-24:** `src/vehicles/HandlingMgr.cpp`. Push or drop uncommitted work in it first, and change nothing in it afterwards.
+
 ## Rounds, newest first
 
+- 2026-12-24 06:24 replayed.py reads functions with `#if` now. At master b8e6ab6d all seven that you named can be read: CPed::Fight, CPed::CollideWithPed, CPed::SetObjective, CPlayerPed::ProcessPlayerWeapon, CPhysical::ApplyCollisionAlt, CPopulation::ManagePopulation and CBoat::ProcessControl. A changed line inside an `#if` counts only if that very line was measured. Merge campaign/win-01 to get it
+- 2026-12-24 06:24 NOT PROVEN: undo, the newest first, 95b67f195681024a4b5e4cb6685680a0df9e3e62 and ae985a5828928b15f60b8b307ab332dee9e37d46 (CarRender, CAutomobile::Render): the front wheels of the Rhino are never drawn in a run that counts. No fault is known and all runs passed, but the proof is missing: the lines are executed by no run of the new measurement of master, or only by runs that the coverage build plays otherwise than the game's build. The compiled code differs as well. Undo it in your newest branch that is not frozen, or do it again so that the code stays identical
+- 2026-12-24 06:24 NOT PROVEN: undo 182393b354716537c0cc555d9fab584bba8f9d00 (WeaponImpact, CWeapon::DoBulletImpact, the AddSparks with 8), 239413fd86a362c0016154dd2dcc1178271e0600 (VehicleDamage, MakeOccupantsFlee, the passengers) and 32e3e8c7d1e6354f825bae0644e5eb8e8a1786be (PedFightStrike, CPed::FightStrike, `unk2 = 101`). No fault is known and all runs passed, but the proof is missing: the lines are executed by no run of the new measurement of master, or only by runs that the coverage build plays otherwise than the game's build. The compiled code differs as well. Undo it in your newest branch that is not frozen, or do it again so that the code stays identical
+- 2026-12-24 06:20 REPAIRED in campaign/lap2-08 at 0915da01: the six helpers that got a variable that may be unset by value (0366c9f1, d51b78c1, 4e891af2, c354ca24, db8a1d2d, 1ad93c13) are undone or changed there. The "undo 0366c9f1" line below is done with that
+- 2026-12-24 06:42 PASSED: campaign/lap2-07 at 7dae04fc083120c44d883b309411a1b7ed1bdc13, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
+- 2026-12-24 06:32 PASSED: campaign/lap2-07 at 7dae04fc08 and campaign/mac-04 at dafd4874e9, merged together with master b8e6ab6d70, 112 of 112
+- 2026-12-24 05:37 FAULT IN MASTER: undo 0366c9f135205646e72370fe1797ad11fa2abacc (PedEnterCar, CPed::SetEnterCar) in your newest branch that is not frozen; frozen branches stay as they are. For a boat `door` is never set. The old condition read it only with a door flag; the new helper CannotEnterCar gets it handed over always, which is undefined behaviour: built with clang, the game crashes when the player enters a boat. If the revert conflicts, keep `doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door)` as a condition of its own in SetEnterCar and leave `door` out of the helper. The Windows code is identical, so the check could not see it
+- 2026-12-24 04:09 PASSED: campaign/lap2-07 at 8af7085e8f and campaign/mac-04 at e815e5f42a, merged together with master b8e6ab6d70, 112 of 112
+- 2026-12-24 03:49 PASSED: campaign/lap2-06 at 8d26eb14b0308971aa2a7d1b73cca62b5dde1405, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
+- 2026-12-24 03:44 PASSED: campaign/lap2-05 at 30dcccbb76de8f0372d10ea3a0b846fbc881786c, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
+- 2026-12-24 03:17 PASSED: campaign/lap2-06 at 8d26eb14b0308971aa2a7d1b73cca62b5dde1405, not by itself, only together with the branch named in the next line, 112 of 112
+- 2026-12-24 03:17 PASSED: campaign/lap2-06 at 8d26eb14b0 and campaign/mac-04 at f8f92d53ec, merged together with master b8e6ab6d70, 112 of 112
+- 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76de8f0372d10ea3a0b846fbc881786c, not by itself, only together with the branch named in the next line, 97 of 97
+- 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76 and campaign/mac-04 at 578a99d0b4, merged together with master b8e6ab6d70, 97 of 97
+- 2026-12-24 01:30 PASSED: campaign/lap2-04 at c88ab694ffdd1010f0b99ce5b4d1c7c7083233f0, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
+- 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751ae5891111d35d37845f26e4566d1da, not by itself, only together with the branch named in the next line, 91 of 91
+- 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751 and campaign/mac-04 at 66d4cb321f, merged together with master b8e6ab6d70, 91 of 91
+- 2026-12-24 00:36 PASSED: campaign/lap2-04 at b91f5311663e36dcc765fb6fbff02277799e9ce1, not by itself, only together with the branch named in the next line, 91 of 91
+- 2026-12-24 00:36 PASSED: campaign/lap2-04 at b91f531166 and campaign/mac-04 at c4599a92d8, merged together with master b8e6ab6d70, 91 of 91
+- 2026-12-23 23:57 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347, merged with master b8e6ab6d (tree 5a9a2ab2), 91 of 91
+- 2026-12-24 00:00 PASSED: campaign/lap2-04 at d5358aced930eca1ac1261935c17d7e9b03c3256, not by itself, only together with the branch named in the next line, 91 of 91
+- 2026-12-24 00:00 PASSED: campaign/lap2-04 at d5358aced9 and campaign/mac-04 at 94b2f59c19, merged together with master b8e6ab6d70, 91 of 91
+- 2026-12-23 23:52 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347, merged with master 85b9ed0b, 91 of 91
+- 2026-12-23 23:52 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347 and campaign/lap1-02 at 5973128d, merged together with master 85b9ed0b (tree 5d0be756), 91 of 91
+- 2026-12-23 22:24 PASSED: campaign/lap2-03 at 3d6b393726779d1f11876f61906febd228cfb6a7, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
+- 2026-12-23 21:47 PASSED: campaign/lap1-02 at 5973128d, campaign/lap2-02 at c9d081a6 and campaign/mac-03 at 7c40afd1, merged together with master d3956e22, 91 of 91
+- 2026-12-23 22:12 PASSED: campaign/lap2-03 at 8839c8b0e69d38453d85d9137f4bb1dcb687f26e, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
+- 2026-12-23 22:07 PASSED: campaign/lap2-03 at 3a1008fa6d84988a3000a78d68446ee0a0259517, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
 - 2026-12-23 21:35 PASSED: campaign/lap2-02 at c9d081a66fb05ce879b0158d74f092a7ae6a3426, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
 - 2026-12-23 20:56 PASSED: campaign/lap2-02 at f46e98abed519cf1d3c6c52dff050618e0a23ec4, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 91 of 91
 - 2026-12-23 19:53 PASSED: campaign/lap2-02 at e048a2887a51a8ca06a0fea928e50e1f07486591, merged with master 1254fa783c157597a9b0be02d4aba87f5edd0498, 78 of 78
@@ -42,3 +72,17 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `c0761f5546c6c6e2206903ef2f505bfcad49765f..e048a2887a51a8ca06a0fea928e50e1f07486591` | 92 commits | all 78 runs, merged with 3a2e6e0eaf | passed |
 | `e459ead7656f8a315690bb3c600596d120447c55..f46e98abed519cf1d3c6c52dff050618e0a23ec4` | 115 commits | all 91 runs, merged with the shared branch only | passed |
 | `ce46a3215fae3f66f3239e5dbbec140fce49cff6..c9d081a66fb05ce879b0158d74f092a7ae6a3426` | 224 commits | all 91 runs, merged with 3f8c912752; s21_seed3 differed once: diverged at frame 1832; again 0 of 20, base 0 of 20 | passed |
+| `9c25470b66f0a960c2b9f4abc3685c4f4428c0f4..3a1008fa6d84988a3000a78d68446ee0a0259517` | 317 commits | all 91 runs, merged with the shared branch only | passed |
+| `1973c75e3d4adca895c068816982564f8a1ec4ee..8839c8b0e69d38453d85d9137f4bb1dcb687f26e` | 347 commits | all 91 runs, merged with the shared branch only | passed |
+| `1973c75e3d4adca895c068816982564f8a1ec4ee..3d6b393726779d1f11876f61906febd228cfb6a7` | 356 commits | all 91 runs, merged with 84b5d586db | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..d5358aced930eca1ac1261935c17d7e9b03c3256` | 217 commits | all 91 runs, merged with 94b2f59c19 | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..b91f5311663e36dcc765fb6fbff02277799e9ce1` | 260 commits | all 91 runs, merged with c4599a92d8 | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..4c0b9a7751ae5891111d35d37845f26e4566d1da` | 169 commits | all 91 runs, merged with 66d4cb321f | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c88ab694ffdd1010f0b99ce5b4d1c7c7083233f0` | 481 commits | all 91 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..30dcccbb76de8f0372d10ea3a0b846fbc881786c` | 682 commits | all 97 runs, merged with 578a99d0b4 | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..8d26eb14b0308971aa2a7d1b73cca62b5dde1405` | 798 commits | all 112 runs, merged with f8f92d53ec | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..30dcccbb76de8f0372d10ea3a0b846fbc881786c` | 682 commits | all 112 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..8d26eb14b0308971aa2a7d1b73cca62b5dde1405` | 798 commits | all 112 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..8af7085e8fa8d5698d9f3781dbe6b2f1aedb9f81` | 862 commits | all 112 runs, merged with e815e5f42a | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..7dae04fc083120c44d883b309411a1b7ed1bdc13` | 976 commits | all 112 runs, merged with dafd4874e9 | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..7dae04fc083120c44d883b309411a1b7ed1bdc13` | 976 commits | all 112 runs, merged with master only | passed |
