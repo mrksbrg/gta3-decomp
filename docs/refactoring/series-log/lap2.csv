@@ -342,4 +342,4 @@ lap2-340,src/weapons/WeaponCar.cpp,smell FireInstantHitFromCar is long,2026-12-2
 lap2-341,src/control/PathNodes.cpp,smell the check for closed nodes stands twice,2026-12-24 23:13,640c8befb2,7.79,1,2026-12-24 23:14,ba09568b1a,7.83,kept
 lap2-342,src/peds/PedDamage.cpp,smell InflictDamage has a complex condition,2026-12-24 23:14,c086b5473f,5.53,1,2026-12-24 23:14,9455ae128f,5.54,kept
 lap2-343,src/peds/PedObjective.cpp,smell ProcessObjective is nested,2026-12-24 23:14,e8b850ed63,3.58,1,2026-12-24 23:15,7d01ba4944,3.59,kept
-lap2-344,src/vehicles/CarPreRender.cpp,smell the coronas of the taillights stand twice,2026-12-24 23:15,255ef9c8b4,5.47,,,,,open
+lap2-344,src/vehicles/CarPreRender.cpp,smell the coronas of the taillights stand twice,2026-12-24 23:15,255ef9c8b4,5.47,0,2026-12-24 23:15,adef4be1f3,5.47,undone
