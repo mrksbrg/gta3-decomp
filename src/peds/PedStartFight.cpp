@@ -183,6 +183,15 @@ FadeOutAtOnce(CAnimBlendAssociation *animAssoc)
 	animAssoc->blendDelta = -1000.0f;
 }
 
+static void
+StandReadyToFight(CPed *ped)
+{
+	ped->SetMoveState(PEDMOVE_NONE);
+	ped->m_nStoredMoveState = PEDMOVE_NONE;
+
+	CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
+}
+
 void
 CPed::StartFightAttack(uint8 buttonPressure)
 {
@@ -212,10 +221,7 @@ CPed::StartFightAttack(uint8 buttonPressure)
 		RestoreHeadingRate();
 	}
 
-	SetMoveState(PEDMOVE_NONE);
-	m_nStoredMoveState = PEDMOVE_NONE;
-
-	CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
+	StandReadyToFight(this);
 
 	CPed *pedOnGround = nil;
 	ChooseFirstMove(this, pedOnGround);
