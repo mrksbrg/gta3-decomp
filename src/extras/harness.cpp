@@ -488,10 +488,11 @@ enum eAction
 	ACT_LOOK_BEHIND,	// R3 held: look behind on foot
 	ACT_AIM,		// aim held while the mouse moves, with the zoom buttons and single shots
 	ACT_STICK,		// right stick far out while standing
+	ACT_DRIVEBY,		// in a car: look left or right and fire, a second each, while driving
 	NUM_ACTIONS
 };
 
-static int32 aActionWeights[NUM_ACTIONS] = { 1, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0 };
+static int32 aActionWeights[NUM_ACTIONS] = { 1, 4, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0 };
 
 static struct
 {
@@ -688,6 +689,15 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 	case ACT_STICK:
 		pad.RightStickX = FarOut(gGen.stickX);
 		pad.RightStickY = FarOut(gGen.stickY + 64);
+		break;
+	case ACT_DRIVEBY:
+		pad.LeftStickX = gGen.stickX / 4;
+		pad.Cross = 255;
+		if((gGen.age / 25 + (gGen.stickX < 0)) & 1)
+			pad.LeftShoulder2 = 255;
+		else
+			pad.RightShoulder2 = 255;
+		pad.Circle = gGen.age % 25 > 4 ? 255 : 0;
 		break;
 	}
 }
@@ -1213,6 +1223,26 @@ NextAct(void)
 	}
 }
 
+// "route": every 200 frames the player on foot walks to a point 15 to 40 m away on the path the
+// game searches, as after the script command CHAR_FOLLOW_PATH.
+static bool gRoute;
+static int32 gRouteNo;
+
+static void
+WalkRoute(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	if(player == nil || player->bInVehicle || player->m_fHealth <= 0.0f)
+		return;
+	float dist = 15.0f + 5.0f * (gRouteNo % 6);
+	float angle = DEGTORAD(135.0f * gRouteNo);
+	gRouteNo++;
+	CVector to = player->GetPosition() + CVector(dist * Cos(angle), dist * Sin(angle), 0.0f);
+	to.z = CWorld::FindGroundZForCoord(to.x, to.y);
+	player->ClearAll();
+	player->SetFollowPath(to);
+}
+
 // "blasts": every 40 frames an explosion of the next kind, 25 m from the player, as scripts and
 // weapons make them. The last kind fills all places for explosions at once.
 static bool gBlasts;
@@ -1384,6 +1414,15 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "input=stick") == 0){
 		aActionWeights[ACT_STICK] = 10;
+		return true;
+	}
+	if(strcmp(tok, "input=driveby") == 0){
+		aActionWeights[ACT_DRIVEBY] = 12;
+		aActionWeights[ACT_ENTER_EXIT] = 0;
+		return true;
+	}
+	if(strcmp(tok, "route") == 0){
+		gRoute = true;
 		return true;
 	}
 	if(strcmp(tok, "carview=far") == 0 || strcmp(tok, "carview=top") == 0){
@@ -1726,6 +1765,8 @@ CHarness::EndFrame(void)
 			UpdateTrain();
 		if(gEscort)
 			UpdateEscort();
+		if(gRoute && gFrame % 200 == 0)
+			WalkRoute();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
