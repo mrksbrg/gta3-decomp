@@ -68,6 +68,26 @@ SkipToLastWeapon(CPlayerPed *player)
 		player->m_nSelectedWepSlot = WEAPONTYPE_DETONATOR;
 }
 
+static bool
+SwitchesToNextWeapon(CPlayerPed *player, CPad *padUsed)
+{
+#ifdef VC_PED_PORTS
+	return padUsed->CycleWeaponRightJustDown() && !player->m_pPointGunAt && !player->bDontAllowWeaponChange;
+#else
+	return padUsed->CycleWeaponRightJustDown() && !player->m_pPointGunAt;
+#endif
+}
+
+static bool
+SwitchesToPreviousWeapon(CPlayerPed *player, CPad *padUsed)
+{
+#ifdef VC_PED_PORTS
+	return padUsed->CycleWeaponLeftJustDown() && !player->m_pPointGunAt && !player->bDontAllowWeaponChange;
+#else
+	return padUsed->CycleWeaponLeftJustDown() && !player->m_pPointGunAt;
+#endif
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -75,11 +95,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 	if (CDarkel::FrenzyOnGoing())
 		goto switchDetectDone;
 
-#ifdef VC_PED_PORTS
-	if (padUsed->CycleWeaponRightJustDown() && !m_pPointGunAt && !bDontAllowWeaponChange) {
-#else
-	if (padUsed->CycleWeaponRightJustDown() && !m_pPointGunAt) {
-#endif
+	if (SwitchesToNextWeapon(this, padUsed)) {
 
 		if (IsNotInFirstPersonWeaponMode()) {
 
@@ -90,11 +106,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 			}
 			m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
 		}
-#ifdef VC_PED_PORTS
-	} else if (padUsed->CycleWeaponLeftJustDown() && !m_pPointGunAt && !bDontAllowWeaponChange) {
-#else
-	} else if (padUsed->CycleWeaponLeftJustDown() && !m_pPointGunAt) {
-#endif
+	} else if (SwitchesToPreviousWeapon(this, padUsed)) {
 		if (IsNotAimingThroughScope()) {
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; ; --m_nSelectedWepSlot) {
@@ -286,6 +298,32 @@ SpeedUp(CPlayerPed *player, float padMoveInGameUnit)
 	player->m_fMoveSpeed = Min(padMoveInGameUnit, player->m_fMoveSpeed + maxAcc);
 }
 
+#ifdef FREE_CAM
+static bool
+IsFreeMouseCam()
+{
+	return CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam();
+}
+#endif
+
+static void
+SprintOrJump(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->m_nPedState == PED_JUMP) {
+		MoveInJump(player);
+	}
+
+	if (CanSprintNow(player, padUsed)) {
+		player->m_nMoveState = PEDMOVE_SPRINT;
+	}
+	if (player->m_nPedState != PED_FIGHT)
+		player->SetRealMoveAnim();
+
+	if (CanJumpNow(player, padUsed)) {
+		JumpNow(player);
+	}
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -304,7 +342,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	}
 
 #ifdef FREE_CAM
-	if(CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam() && doSmoothSpray) {
+	if(IsFreeMouseCam() && doSmoothSpray) {
 		padMoveInGameUnit = 0.0f;
 		smoothSprayWithoutMove = false;
 	}
@@ -321,17 +359,5 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 		m_fMoveSpeed = 0.0f;
 	}
 
-	if (m_nPedState == PED_JUMP) {
-		MoveInJump(this);
-	}
-
-	if (CanSprintNow(this, padUsed)) {
-		m_nMoveState = PEDMOVE_SPRINT;
-	}
-	if (m_nPedState != PED_FIGHT)
-		SetRealMoveAnim();
-
-	if (CanJumpNow(this, padUsed)) {
-		JumpNow(this);
-	}
+	SprintOrJump(this, padUsed);
 }

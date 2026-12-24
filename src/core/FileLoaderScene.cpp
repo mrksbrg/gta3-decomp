@@ -44,17 +44,28 @@ SkipPathNode(int &pathIndex)
 		pathIndex = -1;
 }
 
+enum {
+	NONE,
+	INST,
+	ZONE,
+	CULL,
+	PICK,
+	PATH,
+};
+
+static void
+FindSection(const char *line, int &section)
+{
+	if(isLine4(line, 'i','n','s','t')) section = INST;
+	else if(isLine4(line, 'z','o','n','e')) section = ZONE;
+	else if(isLine4(line, 'c','u','l','l')) section = CULL;
+	else if(isLine4(line, 'p','i','c','k')) section = PICK;
+	else if(isLine4(line, 'p','a','t','h')) section = PATH;
+}
+
 void
 CFileLoader::LoadScene(const char *filename)
 {
-	enum {
-		NONE,
-		INST,
-		ZONE,
-		CULL,
-		PICK,
-		PATH,
-	};
 	char *line;
 	int fd;
 	int section;
@@ -71,11 +82,7 @@ CFileLoader::LoadScene(const char *filename)
 			continue;
 
 		if(section == NONE){
-			if(isLine4(line, 'i','n','s','t')) section = INST;
-			else if(isLine4(line, 'z','o','n','e')) section = ZONE;
-			else if(isLine4(line, 'c','u','l','l')) section = CULL;
-			else if(isLine4(line, 'p','i','c','k')) section = PICK;
-			else if(isLine4(line, 'p','a','t','h')) section = PATH;
+			FindSection(line, section);
 		}else if(isLine3(line, 'e','n','d')){
 			section = NONE;
 		}else switch(section){
@@ -121,6 +128,39 @@ SetBuildingFlags(CEntity *entity, CSimpleModelInfo *mi)
 	}
 }
 
+static void
+AddBuilding(int id, CSimpleModelInfo *mi, RwMatrix *xform)
+{
+	CEntity *entity;
+
+	if(ThePaths.IsPathObject(id)){
+		entity = new CTreadable;
+		ThePaths.RegisterMapObject((CTreadable*)entity);
+	}else
+		entity = new CBuilding;
+	entity->SetModelIndexNoCreate(id);
+	entity->GetMatrix() = CMatrix(xform);
+	entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
+	SetBuildingFlags(entity, mi);
+	if(mi->GetLargestLodDistance() < 2.0f)
+		entity->bIsVisible = false;
+	CWorld::Add(entity);
+}
+
+static void
+AddDummyObject(int id, RwMatrix *xform)
+{
+	CEntity *entity;
+
+	entity = new CDummyObject;
+	entity->SetModelIndexNoCreate(id);
+	entity->GetMatrix() = CMatrix(xform);
+	CWorld::Add(entity);
+	if(IsGlass(entity->GetModelIndex()))
+		entity->bIsVisible = false;
+	entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
+}
+
 void
 CFileLoader::LoadObjectInstance(const char *line)
 {
@@ -130,7 +170,6 @@ CFileLoader::LoadObjectInstance(const char *line)
 	float angle;
 	CSimpleModelInfo *mi;
 	RwMatrix *xform;
-	CEntity *entity;
 	if(sscanf(line, "%d %s %f %f %f %f %f %f %f %f %f %f",
 	          &id, name,
 	          &trans.x, &trans.y, &trans.z,
@@ -148,28 +187,10 @@ CFileLoader::LoadObjectInstance(const char *line)
 	RwMatrixRotate(xform, &axis, angle, rwCOMBINEREPLACE);
 	RwMatrixTranslate(xform, &trans, rwCOMBINEPOSTCONCAT);
 
-	if(mi->GetObjectID() == -1){
-		if(ThePaths.IsPathObject(id)){
-			entity = new CTreadable;
-			ThePaths.RegisterMapObject((CTreadable*)entity);
-		}else
-			entity = new CBuilding;
-		entity->SetModelIndexNoCreate(id);
-		entity->GetMatrix() = CMatrix(xform);
-		entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
-		SetBuildingFlags(entity, mi);
-		if(mi->GetLargestLodDistance() < 2.0f)
-			entity->bIsVisible = false;
-		CWorld::Add(entity);
-	}else{
-		entity = new CDummyObject;
-		entity->SetModelIndexNoCreate(id);
-		entity->GetMatrix() = CMatrix(xform);
-		CWorld::Add(entity);
-		if(IsGlass(entity->GetModelIndex()))
-			entity->bIsVisible = false;
-		entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
-	}
+	if(mi->GetObjectID() == -1)
+		AddBuilding(id, mi, xform);
+	else
+		AddDummyObject(id, xform);
 
 	RwMatrixDestroy(xform);
 }

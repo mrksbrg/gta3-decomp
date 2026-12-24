@@ -1,0 +1,64 @@
+diff --git a/src/core/FileLoaderObjects.cpp b/src/core/FileLoaderObjects.cpp
+index f1a657f15..2b6b65a4f 100644
+--- a/src/core/FileLoaderObjects.cpp
++++ b/src/core/FileLoaderObjects.cpp
+@@ -487,20 +487,33 @@ LoadPathNode(const char *line, int id, int pathType, int &pathIndex)
+ 		pathIndex = -1;
+ }
+ 
++enum {
++	NONE,
++	OBJS,
++	MLO,
++	TOBJ,
++	HIER,
++	CARS,
++	PEDS,
++	PATH,
++	TWODFX
++};
++
++static void
++FindSection(const char *line, int &section)
++{
++	if(isLine4(line, 'o','b','j','s')) section = OBJS;
++	else if(isLine4(line, 't','o','b','j')) section = TOBJ;
++	else if(isLine4(line, 'h','i','e','r')) section = HIER;
++	else if(isLine4(line, 'c','a','r','s')) section = CARS;
++	else if(isLine4(line, 'p','e','d','s')) section = PEDS;
++	else if(isLine4(line, 'p','a','t','h')) section = PATH;
++	else if(isLine4(line, '2','d','f','x')) section = TWODFX;
++}
++
+ void
+ CFileLoader::LoadObjectTypes(const char *filename)
+ {
+-	enum {
+-		NONE,
+-		OBJS,
+-		MLO,
+-		TOBJ,
+-		HIER,
+-		CARS,
+-		PEDS,
+-		PATH,
+-		TWODFX
+-	};
+ 	char *line;
+ 	int fd;
+ 	int section;
+@@ -520,13 +533,7 @@ CFileLoader::LoadObjectTypes(const char *filename)
+ 			continue;
+ 
+ 		if(section == NONE){
+-			if(isLine4(line, 'o','b','j','s')) section = OBJS;
+-			else if(isLine4(line, 't','o','b','j')) section = TOBJ;
+-			else if(isLine4(line, 'h','i','e','r')) section = HIER;
+-			else if(isLine4(line, 'c','a','r','s')) section = CARS;
+-			else if(isLine4(line, 'p','e','d','s')) section = PEDS;
+-			else if(isLine4(line, 'p','a','t','h')) section = PATH;
+-			else if(isLine4(line, '2','d','f','x')) section = TWODFX;
++			FindSection(line, section);
+ 		}else if(isLine3(line, 'e','n','d')){
+ 			section = section == MLO ? OBJS : NONE;
+ 		}else switch(section){

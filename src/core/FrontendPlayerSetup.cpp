@@ -90,6 +90,66 @@ const CRGBA SCROLLBAR_COLOR = LABEL_COLOR;
 	CFont::SetScale(MENU_X(SMALLESTTEXT_X_SCALE), MENU_Y(SMALLESTTEXT_Y_SCALE)); \
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 
+static void
+SetColorOfRow(CMenuManager *menu, int orderInVisibles)
+{
+	if (orderInVisibles == menu->m_nSelectedListRow - menu->m_nFirstVisibleRowOnList) {
+		CFont::SetColor(CRGBA(255, 255, 255, menu->FadeIn(255)));
+		static int lastSelectedSkin = -1;
+		if (menu->m_nSelectedListRow != lastSelectedSkin) {
+			strcpy(menu->m_aSkinName, menu->m_pSelectedSkin->skinNameOriginal);
+			CWorld::Players[0].SetPlayerSkin(menu->m_aSkinName);
+		}
+		lastSelectedSkin = menu->m_nSelectedListRow;
+	} else if (!strcmp(menu->m_PrefsSkinFile, menu->m_pSelectedSkin->skinNameOriginal)) {
+		CFont::SetColor(CRGBA(255, 255, 155, menu->FadeIn(255)));
+	} else {
+		CFont::SetColor(CRGBA(LIST_OPTION_COLOR.r, LIST_OPTION_COLOR.g, LIST_OPTION_COLOR.b, menu->FadeIn(LIST_OPTION_COLOR.a)));
+	}
+}
+
+static void
+CapitalizeWords(char *name, char *nameTemp)
+{
+	for (int l = 0; name[l] != '\0'; ++l) {
+		if (!strncmp(&name[l], " ", 1)) {
+			if (name[l + 1]) {
+				strncpy(nameTemp, &name[l + 1], 1);
+				strupr(nameTemp);
+				strncpy(&name[l + 1], nameTemp, 1);
+			}
+		}
+	}
+}
+
+static void
+DrawBackButton(CMenuManager *menu)
+{
+	for (int i = 0; i < 2; i++) {
+		CFont::PrintString(MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 3 - i), SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM - 5 - i), TheText.Get("FEDS_TB"));
+		if (menu->m_nHoverOption == HOVEROPTION_BACK) {
+			CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, menu->FadeIn(255)));
+		} else {
+			CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, menu->FadeIn(255)));
+		}
+	}
+}
+
+static void
+AddSkin(CMenuManager *menu, WIN32_FIND_DATA &FindFileData, int &nextSkinId)
+{
+	SYSTEMTIME SystemTime;
+	menu->m_pSelectedSkin->nextSkin = new tSkinInfo;
+	menu->m_pSelectedSkin = menu->m_pSelectedSkin->nextSkin;
+	menu->m_pSelectedSkin->skinId = nextSkinId;
+	strcpy(menu->m_pSelectedSkin->skinNameOriginal, FindFileData.cFileName);
+	strcpy(menu->m_pSelectedSkin->skinNameDisplayed, FindFileData.cFileName);
+	FileTimeToSystemTime(&FindFileData.ftLastWriteTime, &SystemTime);
+	GetDateFormat(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &SystemTime, 0, menu->m_pSelectedSkin->date, 255);
+	++nextSkinId;
+	menu->m_pSelectedSkin->nextSkin = nil;
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -114,19 +174,10 @@ CMenuManager::DrawPlayerSetupScreen()
 		m_pSelectedSkin->nextSkin = nil;
 
 		WIN32_FIND_DATA FindFileData;
-		SYSTEMTIME SystemTime;
 		HANDLE handle = FindFirstFile("skins\\*.bmp", &FindFileData);
 		for (int i = 1; handle != INVALID_HANDLE_VALUE && i; i = FindNextFile(handle, &FindFileData)) {
 			if (strcmp(FindFileData.cFileName, DEFAULT_SKIN_NAME) != 0) {
-				m_pSelectedSkin->nextSkin = new tSkinInfo;
-				m_pSelectedSkin = m_pSelectedSkin->nextSkin;
-				m_pSelectedSkin->skinId = nextSkinId;
-				strcpy(m_pSelectedSkin->skinNameOriginal, FindFileData.cFileName);
-				strcpy(m_pSelectedSkin->skinNameDisplayed, FindFileData.cFileName);
-				FileTimeToSystemTime(&FindFileData.ftLastWriteTime, &SystemTime);
-				GetDateFormat(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &SystemTime, 0, m_pSelectedSkin->date, 255);
-				++nextSkinId;
-				m_pSelectedSkin->nextSkin = nil;
+				AddSkin(this, FindFileData, nextSkinId);
 			}
 		}
 		FindClose(handle);
@@ -169,15 +220,7 @@ CMenuManager::DrawPlayerSetupScreen()
 			}
 
 			// Make letters after whitespace uppercase
-			for (int l = 0; m_pSelectedSkin->skinNameDisplayed[l] != '\0'; ++l) {
-				if (!strncmp(&m_pSelectedSkin->skinNameDisplayed[l], " ", 1)) {
-					if (m_pSelectedSkin->skinNameDisplayed[l + 1]) {
-						strncpy(nameTemp, &m_pSelectedSkin->skinNameDisplayed[l + 1], 1);
-						strupr(nameTemp);
-						strncpy(&m_pSelectedSkin->skinNameDisplayed[l + 1], nameTemp, 1);
-					}
-				}
-			}
+			CapitalizeWords(m_pSelectedSkin->skinNameDisplayed, nameTemp);
 		}
 		OutputDebugString("Finished enumerating skin files.");
 		m_bSkinsEnumerated = true;
@@ -247,19 +290,7 @@ CMenuManager::DrawPlayerSetupScreen()
 			}
 
 			// Preview skin/change color of row when we focused on another row.
-			if (orderInVisibles == m_nSelectedListRow - m_nFirstVisibleRowOnList) {
-				CFont::SetColor(CRGBA(255, 255, 255, FadeIn(255)));
-				static int lastSelectedSkin = -1;
-				if (m_nSelectedListRow != lastSelectedSkin) {
-					strcpy(m_aSkinName, m_pSelectedSkin->skinNameOriginal);
-					CWorld::Players[0].SetPlayerSkin(m_aSkinName);
-				}
-				lastSelectedSkin = m_nSelectedListRow;
-			} else if (!strcmp(m_PrefsSkinFile, m_pSelectedSkin->skinNameOriginal)) {
-				CFont::SetColor(CRGBA(255, 255, 155, FadeIn(255)));
-			} else {
-				CFont::SetColor(CRGBA(LIST_OPTION_COLOR.r, LIST_OPTION_COLOR.g, LIST_OPTION_COLOR.b, FadeIn(LIST_OPTION_COLOR.a)));
-			}
+			SetColorOfRow(this, orderInVisibles);
 			wchar unicodeTemp[80];
 			AsciiToUnicode(m_pSelectedSkin->skinNameDisplayed, unicodeTemp);
 			CFont::SetRightJustifyOff();
@@ -467,14 +498,7 @@ CMenuManager::DrawPlayerSetupScreen()
 	CFont::SetColor(CRGBA(0, 0, 0, FadeIn(90)));
 
 	// Back button
-	for (int i = 0; i < 2; i++) {
-		CFont::PrintString(MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 3 - i), SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM - 5 - i), TheText.Get("FEDS_TB"));
-		if (m_nHoverOption == HOVEROPTION_BACK) {
-			CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(255)));
-		} else {
-			CFont::SetColor(CRGBA(MENUOPTION_COLOR.r, MENUOPTION_COLOR.g, MENUOPTION_COLOR.b, FadeIn(255)));
-		}
-	}
+	DrawBackButton(this);
 	CFont::SetRightJustifyOff();
 	CFont::SetColor(CRGBA(0, 0, 0, FadeIn(90)));
 

@@ -69,13 +69,25 @@ IsUnderFallenStreetLight(CPhysical *A, CPhysical *B)
 }
 
 static bool
+IsPedAtWholeObject(CPhysical *A, CPhysical *B, CObject *Bobj)
+{
+	return A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged;
+}
+
+static bool
+IsImmovable(CPhysical *B)
+{
+	return B->IsBuilding() ||
+		B->IsObject() && B->bInfiniteMass;
+}
+
+static bool
 CanAlwaysShift(CPhysical *A, CPhysical *B, CObject *Bobj)
 {
 	bool canshift;
 
-	if(B->IsBuilding() ||
-	   B->IsObject() && B->bInfiniteMass ||
-	   A->IsPed() && B->IsObject() && B->GetIsStatic() && !Bobj->bHasBeenDamaged)
+	if(IsImmovable(B) ||
+	   IsPedAtWholeObject(A, B, Bobj))
 		canshift = true;
 	else
 		canshift = false;
@@ -147,16 +159,22 @@ LiesBelow(CPhysical *object, CPhysical *vehicle)
 }
 
 static void
+IgnoreVehicleAbove(CObject *Aobj, CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(LiesBelow(A, B)){
+		skipShift = true;
+		Aobj->m_pCollidingEntity = B;
+	}
+}
+
+static void
 PassesThroughVehicle(CObject *Aobj, CPhysical *A, CPhysical *B, bool &skipShift)
 {
 	if(IsUntouchedObject(Aobj)){
 		if(Aobj->m_pCollidingEntity == B)
 			Aobj->m_pCollidingEntity = nil;
 	}else if(Aobj->m_pCollidingEntity != B){
-		if(LiesBelow(A, B)){
-			skipShift = true;
-			Aobj->m_pCollidingEntity = B;
-		}
+		IgnoreVehicleAbove(Aobj, A, B, skipShift);
 	} else
 		skipShift = true;
 }
@@ -168,12 +186,6 @@ CannotShift(CPhysical *A, CPhysical *B, bool canshift)
 		B->m_scanCode == CWorld::GetCurrentScanCode() ||
 		!B->bUsesCollision ||
 		(A->bHasHitWall && !canshift);
-}
-
-static bool
-IsBodyPartAtPed(CPhysical *A, CPhysical *B)
-{
-	return IsBodyPart(A->GetModelIndex()) && B->IsPed();
 }
 
 bool
@@ -235,9 +247,9 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 						skipShift = true;
 				} else
 					skipShift = true;
-			}else if(IsBodyPartAtPed(A, B))
+			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed())
 				skipShift = true;
-			else if(IsBodyPartAtPed(B, A))
+			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
 				skipShift = true;
 			else if(CollidesAlready(A, B))
 				skipShift = true;
@@ -297,6 +309,15 @@ ShiftOutOfSectors(CPhysical *A)
 	return hasshifted;
 }
 
+static void
+StartShift(CPhysical *physical)
+{
+	CWorld::AdvanceCurrentScanCode();
+
+	if(physical->IsVehicle())
+		physical->m_bIsVehicleBeingShifted = true;
+}
+
 void
 CPhysical::ProcessShift(void)
 {
@@ -311,10 +332,7 @@ CPhysical::ProcessShift(void)
 		ApplyTurnSpeed();
 		GetMatrix().Reorthogonalise();
 
-		CWorld::AdvanceCurrentScanCode();
-
-		if(IsVehicle())
-			m_bIsVehicleBeingShifted = true;
+		StartShift(this);
 
 		CEntryInfoNode *node;
 		bool hasshifted = ShiftOutOfSectors(this);

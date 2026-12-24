@@ -213,14 +213,26 @@ CRubbish::BlowSheetBehindCar(COneSheet *sheet, CVehicle *veh, float speed, float
 	}
 }
 
+static bool
+IsNearCamera(CVehicle *veh)
+{
+	return Abs(veh->GetPosition().x - TheCamera.GetPosition().x) < 20.0f &&
+	       Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f;
+}
+
+static float
+FindSpeedToCheck(float distSide, const CVector2D &size, float speed)
+{
+	return distSide < size.x ? speed : speed*0.5f;
+}
+
 void
 CRubbish::StirUp(CVehicle *veh)
 {
 	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
 		return;
 
-	if(!(Abs(veh->GetPosition().x - TheCamera.GetPosition().x) < 20.0f &&
-	   Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f))
+	if(!IsNearCamera(veh))
 		return;
 	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
 		return;
@@ -242,7 +254,7 @@ CRubbish::StirUp(CVehicle *veh)
 			float distSide = Abs(DotProduct2D(carToSheet, veh->GetRight()));
 			if(distSide < 1.5*size.x){
 				// Check with higher speed for sheet directly behind car
-				float speedToCheck = distSide < size.x ? speed : speed*0.5f;
+				float speedToCheck = FindSpeedToCheck(distSide, size, speed);
 				BlowSheetBehindCar(sheet, veh, speed, speedToCheck);
 			}
 		}
@@ -367,6 +379,31 @@ StartMovingSheet(int i, COneSheet *aSheets, COneSheet &startMoversList)
 	}
 }
 
+static void
+MoveSheets(COneSheet &StartMoversList, COneSheet &EndMoversList, COneSheet &StartStaticsList)
+{
+	COneSheet *sheet = StartMoversList.m_next;
+	while(sheet != &EndMoversList){
+		uint32 currentTime = CTimer::GetTimeInMilliseconds() - sheet->m_moveStart;
+		if(currentTime < sheet->m_moveDuration){
+			AnimateSheet(sheet, currentTime);
+			sheet = sheet->m_next;
+		}else{
+			// End of animation, back into statics list
+			sheet->m_basePos.x += sheet->m_xDist;
+			sheet->m_basePos.y += sheet->m_yDist;
+			sheet->m_basePos.z = sheet->m_targetZ;
+			sheet->m_state = 1;
+			sheet->m_isVisible = sheet->m_targetIsVisible;
+
+			COneSheet *next = sheet->m_next;
+			sheet->RemoveFromList();
+			sheet->AddToList(&StartStaticsList);
+			sheet = next;
+		}
+	}
+}
+
 void
 CRubbish::Update(void)
 {
@@ -396,26 +433,7 @@ CRubbish::Update(void)
 	}
 
 	// Process animation
-	sheet = StartMoversList.m_next;
-	while(sheet != &EndMoversList){
-		uint32 currentTime = CTimer::GetTimeInMilliseconds() - sheet->m_moveStart;
-		if(currentTime < sheet->m_moveDuration){
-			AnimateSheet(sheet, currentTime);
-			sheet = sheet->m_next;
-		}else{
-			// End of animation, back into statics list
-			sheet->m_basePos.x += sheet->m_xDist;
-			sheet->m_basePos.y += sheet->m_yDist;
-			sheet->m_basePos.z = sheet->m_targetZ;
-			sheet->m_state = 1;
-			sheet->m_isVisible = sheet->m_targetIsVisible;
-
-			COneSheet *next = sheet->m_next;
-			sheet->RemoveFromList();
-			sheet->AddToList(&StartStaticsList);
-			sheet = next;
-		}
-	}
+	MoveSheets(StartMoversList, EndMoversList, StartStaticsList);
 
 	// Stir up a sheet by wind
 	// FRAMETIME

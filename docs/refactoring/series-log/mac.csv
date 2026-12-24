@@ -88,3 +88,22 @@ mac-086,src/extras/custompipes.cpp,function ReadTweakValueTable,2026-12-24 05:00
 mac-087,src/renderer/Rubbish.cpp,function RenderSheetsOfType,2026-12-24 05:00,2d39b2184b,9.38,2,2026-12-24 05:00,0f21be15ae,9.53,kept
 mac-088,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 05:04,fe695f17f9,5.48,3,2026-12-24 05:04,587cffc9f8,5.49,kept
 mac-089,src/extras/postfx.cpp,smell nested and complex functions,2026-12-24 05:10,13e0cbd3f9,8.06,3,2026-12-24 05:11,4389e38bdd,8.58,kept
+mac-090,src/audio/AudioLogicScriptObject.cpp,function cAudioManager::ProcessOneShotScriptObject,2026-12-24 10:22,5871d3f017,4.81,4,2026-12-24 10:23,3a25235651,4.82,kept
+mac-091,src/control/SceneEditSelect.cpp,smell nested and complex functions,2026-12-24 10:23,6db995b300,9.38,2,2026-12-24 10:24,ae504bd927,10.0,kept
+mac-092,src/renderer/Sprite2d.cpp,function CSprite2d::SetVertices,2026-12-24 11:23,64f96ced33,8.54,3,2026-12-24 11:23,47e47aa826,9.09,kept
+mac-093,src/modelinfo/VehicleModelInfo.cpp,function CVehicleModelInfo::SetAtomicRendererCB_BigVehicle,2026-12-24 11:24,965387d68b,8.34,2,2026-12-24 11:24,a8d940279e,8.47,kept
+mac-094,src/renderer/WaterLevelWaves.cpp,smell many function arguments,2026-12-24 11:38,24824ba8bc,9.09,0,2026-12-24 11:38,80de399d36,9.09,undone
+mac-095,src/renderer/WaterLevelRender.cpp,smell many function arguments,2026-12-24 11:38,1528c1a4b7,7.73,0,2026-12-24 11:38,3439af2b06,7.73,undone
+mac-096,src/renderer/Clouds.cpp,smell many function arguments,2026-12-24 11:38,23b0df2508,8.46,0,2026-12-24 11:38,4a24ad3116,8.46,undone
+mac-097,src/renderer/ParticleRender.cpp,smell many function arguments,2026-12-24 11:38,0d97c7ac8d,8.63,0,2026-12-24 11:38,ef67696c4b,8.63,undone
+mac-098,src/math/Matrix.cpp,smell many function arguments,2026-12-24 11:41,0f13fc0f93,8.4,0,2026-12-24 11:42,41ecfdb977,8.4,undone
+mac-099,src/extras/custompipes.cpp,smell nested and complex functions,2026-12-24 11:44,c632da218d,8.79,2,2026-12-24 11:44,a5529e9683,9.07,kept
+mac-100,src/renderer/Rubbish.cpp,function CRubbish::StirUp,2026-12-24 11:45,0e6d57d115,9.53,3,2026-12-24 11:46,a894eae066,9.84,kept
+mac-101,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,2026-12-24 11:54,df63b1aef8,8.67,1,2026-12-24 11:55,3387983d9f,8.67,undone
+mac-102,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,2026-12-24 11:58,1125dc88bc,8.67,3,2026-12-24 11:59,55ae2644b0,9.24,kept
+mac-103,src/renderer/Clouds.cpp,smell nested and complex functions,2026-12-24 12:01,b0439be24b,8.46,2,2026-12-24 12:01,33bed7cb94,9.09,kept
+mac-104,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:06,56e1c726ba,5.47,0,2026-12-24 12:07,5b5dcb9d42,5.47,undone
+mac-105,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:07,1942d5baf2,5.47,5,2026-12-24 12:08,dd03ceaaf1,6.8,kept
+mac-106,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:09,2103c1de38,6.8,3,2026-12-24 12:10,5d4571f161,7.19,kept
+mac-107,src/renderer/ShadowsStatic.cpp,function CShadows::StoreStaticShadow,2026-12-24 12:13,cb38031a6a,8.83,2,2026-12-24 12:13,ec4c5db821,9.24,kept
+mac-108,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 13:54,65fb1cd97e,1.55,9,2026-12-24 13:57,db1378e7ab,1.59,kept

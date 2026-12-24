@@ -264,6 +264,12 @@ DrawWeaponIcon(int32 WeaponType)
 		1.0f);
 }
 
+static bool
+IsAmmoShown(int32 WeaponType)
+{
+	return !CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT;
+}
+
 static void
 DrawAmmo(int32 WeaponType, wchar *sPrint)
 {
@@ -275,10 +281,18 @@ DrawAmmo(int32 WeaponType, wchar *sPrint)
 	CFont::SetPropOn();
 	CFont::SetFontStyle(FONT_BANK);
 
-	if (!CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
+	if (IsAmmoShown(WeaponType)) {
 		CFont::SetColor(AMMO_COLOR);
 		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(AMMO_X), SCREEN_SCALE_Y(73.0f), sPrint);
 	}
+}
+
+static bool
+IsStarLit(int i)
+{
+	return FindPlayerPed()->m_pWanted->GetWantedLevel() > i
+		&& (CTimer::GetTimeInMilliseconds() > FindPlayerPed()->m_pWanted->m_nLastWantedLevelChange
+			+ 2000 || FRAMECOUNTER & 4);
 }
 
 static void
@@ -300,9 +314,7 @@ DrawWantedLevel(wchar *sPrintIcon)
 		CFont::SetColor(CRGBA(0, 0, 0, 255));
 		CFont::PrintString(fStarsX + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(87.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
 
-		if (FindPlayerPed()->m_pWanted->GetWantedLevel() > i
-			&& (CTimer::GetTimeInMilliseconds() > FindPlayerPed()->m_pWanted->m_nLastWantedLevelChange
-				+ 2000 || FRAMECOUNTER & 4)) {
+		if (IsStarLit(i)) {
 
 			CFont::SetColor(WANTED_COLOR);
 			CFont::PrintString(fStarsX, SCREEN_SCALE_Y(87.0f), sPrintIcon);
@@ -676,6 +688,43 @@ DrawM16Sight(CRect &rect)
 }
 
 static void
+ForgetVehicleName()
+{
+	CHud::m_pLastVehicleName = nil;
+	CHud::m_VehicleState = 0;
+	CHud::m_VehicleFadeTimer = 0;
+	CHud::m_VehicleNameTimer = 0;
+}
+
+static void
+StepPagerState()
+{
+	if (!CHud::m_PagerMessage[0] && PagerOn == 1) {
+		PagerSoundPlayed = false;
+		PagerOn = 2;
+	}
+}
+
+static bool
+IsIconShownAfterLoss(uint32 timeOfLoss, uint32 blinkFrames)
+{
+	return !timeOfLoss || CTimer::GetTimeInMilliseconds() > timeOfLoss + 2000 || FRAMECOUNTER & blinkFrames;
+}
+
+static bool
+IsItemShown(int32 item)
+{
+	return CHud::m_ItemToFlash == item && FRAMECOUNTER & 8 || CHud::m_ItemToFlash != item;
+}
+
+static bool
+IsHealthShown()
+{
+	return FindPlayerPed()->m_fHealth >= 10
+		|| FindPlayerPed()->m_fHealth < 10 && FRAMECOUNTER & 8;
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -841,12 +890,10 @@ void CHud::Draw()
 		*/
 		SetStyleOfHealth();
 
-		if (m_ItemToFlash == ITEM_HEALTH && FRAMECOUNTER & 8
-			|| m_ItemToFlash != ITEM_HEALTH
+		if (IsItemShown(ITEM_HEALTH)
 			|| FindPlayerPed()->m_fHealth < 10
 			&& FRAMECOUNTER & 8) {
-			if (FindPlayerPed()->m_fHealth >= 10
-				|| FindPlayerPed()->m_fHealth < 10 && FRAMECOUNTER & 8) {
+			if (IsHealthShown()) {
 
 				AsciiToUnicode("{", sPrintIcon);
 #ifdef FIX_BUGS
@@ -858,14 +905,14 @@ void CHud::Draw()
 				CFont::SetColor(CRGBA(0, 0, 0, 255));
 				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
 
-				if (!CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss || CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss + 2000 || FRAMECOUNTER & 4)
+				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss, 4))
 					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(56.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
 				
 				CFont::SetColor(HEALTH_COLOR);
 
 				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X), SCREEN_SCALE_Y(65.0f), sPrint);
 
-				if (!CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss || CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss + 2000 || FRAMECOUNTER & 4)
+				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss, 4))
 					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(56.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
 			}
 		}
@@ -873,7 +920,7 @@ void CHud::Draw()
 		/*
 			DrawArmour
 		*/
-		if (m_ItemToFlash == ITEM_ARMOUR && FRAMECOUNTER & 8 || m_ItemToFlash != ITEM_ARMOUR) {
+		if (IsItemShown(ITEM_ARMOUR)) {
 			CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
 			if (FindPlayerPed()->m_fArmour > 1.0f) {
 				AsciiToUnicode("[", sPrintIcon);
@@ -887,14 +934,14 @@ void CHud::Draw()
 				CFont::SetColor(CRGBA(0, 0, 0, 255));
 				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
 
-				if (!CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss || CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss + 2000 || FRAMECOUNTER & 4)
+				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 4))
 					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
 
 				CFont::SetColor(ARMOUR_COLOR);
 
 				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f), SCREEN_SCALE_Y(65.0f), sPrint);
 
-				if (!CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss || CTimer::GetTimeInMilliseconds() > CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss + 2000 || FRAMECOUNTER & 1) {					
+				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 1)) {					
 					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
 				}
 			}
@@ -1045,10 +1092,7 @@ void CHud::Draw()
 			}
 		}
 		else {
-			m_pLastVehicleName = nil;
-			m_VehicleState = 0;
-			m_VehicleFadeTimer = 0;
-			m_VehicleNameTimer = 0;
+			ForgetVehicleName();
 		}
 
 		/*
@@ -1090,10 +1134,7 @@ void CHud::Draw()
 		/*
 			DrawPager
 		*/
-		if (!m_PagerMessage[0] && PagerOn == 1) {
-			PagerSoundPlayed = false;
-			PagerOn = 2;
-		}
+		StepPagerState();
 		if (m_PagerMessage[0] || PagerOn == 2) {
 			DrawPager();
 		}

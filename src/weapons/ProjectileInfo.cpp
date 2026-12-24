@@ -201,6 +201,12 @@ DeleteProjectile(int i)
 	delete CProjectileInfo::ms_apProjectile[i];
 }
 
+static bool
+IsBetween(float value, float min, float max)
+{
+	return value >= min && value <= max;
+}
+
 bool
 CProjectileInfo::IsProjectileInRange(float x1, float x2, float y1, float y2, float z1, float z2, bool remove)
 {
@@ -213,7 +219,7 @@ CProjectileInfo::IsProjectileInRange(float x1, float x2, float y1, float y2, flo
 			continue;
 
 		const CVector &pos = ms_apProjectile[i]->GetPosition();
-		if (!(pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2))
+		if (!(IsBetween(pos.x, x1, x2) && IsBetween(pos.y, y1, y2) && IsBetween(pos.z, z1, z2)))
 			continue;
 
 		result = true;

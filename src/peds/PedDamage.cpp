@@ -245,10 +245,16 @@ RememberDamage(CPed *ped, CPlayerPed *player, eWeaponType method)
 	ped->m_lastWepDam = method;
 }
 
+static bool
+IsKillByPlayer(CPlayerPed *player, CEntity *damagedBy)
+{
+	return damagedBy == player || damagedBy && damagedBy == FindPlayerVehicle();
+}
+
 static void
 RegisterDeath(CPed *ped, CEntity *damagedBy, CPlayerPed *player, eWeaponType method, bool headShot)
 {
-	if (damagedBy == player || damagedBy && damagedBy == FindPlayerVehicle()) {
+	if (IsKillByPlayer(player, damagedBy)) {
 
 		// There are PlayerInfo stuff here in VC
 		CDarkel::RegisterKillByPlayer(ped, method, headShot);
@@ -282,6 +288,29 @@ IsUntouchable(CPed *ped, eWeaponType method)
 	return !ped->bUsesCollision && method != WEAPONTYPE_DROWNING;
 }
 
+static bool
+LoseLimb(CPed *ped, PedNode limb, uint8 direction)
+{
+	ped->RemoveBodyPart(limb, direction);
+	return true;
+}
+
+#ifdef VC_PED_PORTS
+static void
+TellWitness(CPed *ped, CPed *witness, CEntity *damagedBy)
+{
+	if (witness && witness != ped && damagedBy)
+		witness->ReactToAttack(damagedBy);
+}
+#endif
+
+static bool
+IsProtectedFrom(CPed *ped, CPlayerPed *player, CEntity *damagedBy, eWeaponType method)
+{
+	return ped->bOnlyDamagedByPlayer && !IsPlayerOrCar(player, damagedBy) &&
+		!CanHurtAnyPed(method);
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -306,8 +335,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	if (IsUntouchable(this, method))
 		return false;
 
-	if (bOnlyDamagedByPlayer && !IsPlayerOrCar(player, damagedBy) &&
-		!CanHurtAnyPed(method))
+	if (IsProtectedFrom(this, player, damagedBy, method))
 		return false;
 
 	float healthImpact;
@@ -385,23 +413,19 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 							break;
 						case PEDPIECE_LEFTARM:
 							dieAnim = ANIM_STD_KO_SHOT_ARM_L;
-							RemoveBodyPart(PED_UPPERARML, direction);
-							willLinger = true;
+							willLinger = LoseLimb(this, PED_UPPERARML, direction);
 							break;
 						case PEDPIECE_RIGHTARM:
 							dieAnim = ANIM_STD_KO_SHOT_ARM_R;
-							RemoveBodyPart(PED_UPPERARMR, direction);
-							willLinger = true;
+							willLinger = LoseLimb(this, PED_UPPERARMR, direction);
 							break;
 						case PEDPIECE_LEFTLEG:
 							dieAnim = ANIM_STD_KO_SHOT_LEG_L;
-							RemoveBodyPart(PED_UPPERLEGL, direction);
-							willLinger = true;
+							willLinger = LoseLimb(this, PED_UPPERLEGL, direction);
 							break;
 						case PEDPIECE_RIGHTLEG:
 							dieAnim = ANIM_STD_KO_SHOT_LEG_R;
-							RemoveBodyPart(PED_UPPERLEGR, direction);
-							willLinger = true;
+							willLinger = LoseLimb(this, PED_UPPERLEGR, direction);
 							break;
 						case PEDPIECE_HEAD:
 							dieAnim = ANIM_STD_KO_SHOT_FACE;
@@ -507,13 +531,11 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				}
 				for (int i = 0; i < ARRAY_SIZE(m_pMyVehicle->pPassengers); i++) {
 					CPed* passenger = m_pMyVehicle->pPassengers[i];
-					if (passenger && passenger != this && damagedBy)
-						passenger->ReactToAttack(damagedBy);
+					TellWitness(this, passenger, damagedBy);
 				}
 
 				CPed *driverOfVeh = m_pMyVehicle->pDriver;
-				if (driverOfVeh && driverOfVeh != this && damagedBy)
-					driverOfVeh->ReactToAttack(damagedBy);
+				TellWitness(this, driverOfVeh, damagedBy);
 
 				if (damagedBy == FindPlayerPed() || damagedBy && damagedBy == FindPlayerVehicle()) {
 					CDarkel::RegisterKillByPlayer(this, method, headShot);

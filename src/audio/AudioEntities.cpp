@@ -26,6 +26,38 @@ InitEntity(cAudioManager *manager, uint32 i, eAudioType type, void *entity)
 	manager->m_aAudioEntityOrderList[manager->m_nAudioEntitiesCount++] = i;
 }
 
+#ifdef FIX_BUGS
+static bool
+IsInList(const int32 *entities, uint32 count, int32 entity)
+{
+	bool found = false;
+	for (uint8 k = 0; k < count; k++) {
+		if (entities[k] == entity) {
+			found = true;
+			break;
+		}
+	}
+	return found;
+}
+#endif
+
+#ifdef FIX_BUGS
+static void
+ListStillUsedEntities(cAudioManager *manager, int32 *stillUsedEntities, uint32 &stillUsedEntitiesCount)
+{
+	for (uint8 i = 0; i < NUM_SOUND_QUEUES; i++)
+		for (uint8 j = 0; j < manager->m_nRequestedCount[i]; j++) {
+			tSound &sound = manager->m_aRequestedQueue[i][manager->m_aRequestedOrderList[i][j]];
+			if (sound.m_nEntityIndex < 0) continue;
+			if (!manager->m_asAudioEntities[sound.m_nEntityIndex].m_bIsUsed) {
+				bool found = IsInList(stillUsedEntities, stillUsedEntitiesCount, sound.m_nEntityIndex);
+				if (!found)
+					stillUsedEntities[stillUsedEntitiesCount++] = sound.m_nEntityIndex;
+			}
+		}
+}
+#endif
+
 int32
 cAudioManager::CreateEntity(eAudioType type, void *entity)
 {
@@ -42,36 +74,14 @@ cAudioManager::CreateEntity(eAudioType type, void *entity)
 	int32 stillUsedEntities[NUM_CHANNELS_GENERIC * NUM_SOUND_QUEUES];
 	uint32 stillUsedEntitiesCount = 0;
 
-	for (uint8 i = 0; i < NUM_SOUND_QUEUES; i++)
-		for (uint8 j = 0; j < m_nRequestedCount[i]; j++) {
-			tSound &sound = m_aRequestedQueue[i][m_aRequestedOrderList[i][j]];
-			if (sound.m_nEntityIndex < 0) continue;
-			if (!m_asAudioEntities[sound.m_nEntityIndex].m_bIsUsed) {
-				bool found = false;
-				for (uint8 k = 0; k < stillUsedEntitiesCount; k++) {
-					if (stillUsedEntities[k] == sound.m_nEntityIndex) {
-						found = true;
-						break;
-					}
-				}
-				if (!found)
-					stillUsedEntities[stillUsedEntitiesCount++] = sound.m_nEntityIndex;
-			}
-		}
+	ListStillUsedEntities(this, stillUsedEntities, stillUsedEntitiesCount);
 #endif
 
 	for (uint32 i = 0; i < NUM_AUDIOENTITIES; i++) {
 		if (!m_asAudioEntities[i].m_bIsUsed) {
 #ifdef FIX_BUGS
 			// skip if ID is still used by queued sample
-			bool skip = false;
-			for (uint8 j = 0; j < stillUsedEntitiesCount; j++) {
-				if (stillUsedEntities[j] == i) {
-					//debug("audio entity %i still used, skipping\n", i);
-					skip = true;
-					break;
-				}
-			}
+			bool skip = IsInList(stillUsedEntities, stillUsedEntitiesCount, i);
 			if (skip)
 				continue;
 #endif

@@ -187,10 +187,16 @@ SeekVictim(CPed *ped, CEntity *victim)
 		ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
 }
 
+static bool
+MayStopAttack(CPed *ped)
+{
+	return !ped->IsPlayer() || ped->m_nPedState != PED_ATTACK || ((CPlayerPed*)ped)->m_bHaveTargetSelected;
+}
+
 static void
 AttackAfterReload(CPed *ped)
 {
-	if (!ped->IsPlayer() || ped->m_nPedState != PED_ATTACK || ((CPlayerPed*)ped)->m_bHaveTargetSelected)
+	if (MayStopAttack(ped))
 		ped->bIsAttacking = false;
 	else
 		ped->bIsAttacking = true;
@@ -340,6 +346,28 @@ AimAhead(CPed *ped)
 		AimWithMouse((CPlayerPed*)ped);
 }
 
+#ifdef FIX_BUGS
+static bool
+AimsFlamethrowerWithMouse(CPed *ped)
+{
+	return ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && TheCamera.Cams[0].Using3rdPersonMouseCam() && ped == FindPlayerPed();
+}
+#endif
+
+static void
+AimAtLookTarget(CPed *ped)
+{
+	if (ped->m_pLookTarget) {
+		ped->SetAimFlag(ped->m_pLookTarget);
+#ifdef FREE_CAM
+	} else if (ped != FindPlayerPed() || !((CPlayerPed*)ped)->m_bFreeAimActive) {
+#else
+	} else {
+#endif
+		AimAhead(ped);
+	}
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -381,19 +409,11 @@ CPed::SetAttack(CEntity *victim)
 
 		LookAtVictim(this, victim);
 
-		if (m_pLookTarget) {
-			SetAimFlag(m_pLookTarget);
-#ifdef FREE_CAM
-		} else if (this != FindPlayerPed() || !((CPlayerPed*)this)->m_bFreeAimActive) {
-#else
-		} else {
-#endif
-			AimAhead(this);
-		}
+		AimAtLookTarget(this);
 	}
 #ifdef FIX_BUGS
 	// fix aiming for flamethrower while using PC controls
-	else if (GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && TheCamera.Cams[0].Using3rdPersonMouseCam() && this == FindPlayerPed())
+	else if (AimsFlamethrowerWithMouse(this))
 	{
 		SetAimFlag(m_fRotationCur);
 		((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();

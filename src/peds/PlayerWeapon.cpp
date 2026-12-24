@@ -30,13 +30,21 @@ IsFacingFreely(CPlayerPed *player)
 	return player->m_nPedState == PED_ATTACK && !player->m_pPointGunAt;
 }
 
+#ifdef FREE_CAM
+static bool
+IsAimedWithMouse(eWeaponType weapon)
+{
+	return CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI);
+}
+#endif
+
 bool
 CPlayerPed::DoWeaponSmoothSpray(void)
 {
 	if (IsFacingFreely(this)) {
 		eWeaponType weapon = GetWeapon()->m_eWeaponType;
 #ifdef FREE_CAM
-		if(CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI))
+		if(IsAimedWithMouse(weapon))
 			return false;
 #endif
 		if (CanSpray(weapon) || weapon == WEAPONTYPE_HELICANNON)
@@ -227,6 +235,92 @@ StandStill(CPlayerPed *player)
 	CAnimManager::BlendAnimation(player->GetClump(), ASSOCGRP_STD, ANIM_STD_IDLE, 1000.0f);
 }
 
+static void
+MarkTarget(CPlayerPed *player)
+{
+	if (player->m_pPointGunAt) {
+#ifndef VC_PED_PORTS
+		CVector markPos = player->m_pPointGunAt->GetPosition();
+#else
+		CVector markPos;
+		if (player->m_pPointGunAt->IsPed()) {
+			((CPed*)player->m_pPointGunAt)->m_pedIK.GetComponentPosition(markPos, PED_MID);
+		} else {
+			markPos = player->m_pPointGunAt->GetPosition();
+		}
+#endif
+		MarkTargetPos(player, markPos);
+	}
+	player->m_bHasLockOnTarget = player->m_pPointGunAt != nil;
+}
+
+static void
+AttackWithSelectedWeapon(CPlayerPed *player, CPad *padUsed, CWeaponInfo *weaponInfo)
+{
+	if (player->m_nSelectedWepSlot == player->m_currentWeapon) {
+		if (player->m_pPointGunAt) {
+#ifdef FREE_CAM
+			if (CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE && player->m_fMoveSpeed < 1.0f)
+				player->StartFightAttack(padUsed->GetWeapon());
+			else
+#endif
+				player->SetAttack(player->m_pPointGunAt);
+		} else {
+			AttackWithoutTarget(player, padUsed);
+		}
+	}
+}
+
+static void
+StartFirstPersonAim(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed->TargetJustDown()) {
+		player->SetStoredState();
+		player->SetPedState(PED_SNIPER_MODE);
+#ifdef FREE_CAM
+		if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
+			LookWithCamera(player);
+		}
+#endif
+		SetFirstPersonCamera(player);
+
+		StandStill(player);
+	}
+}
+
+#ifdef FREE_CAM
+static void
+PointGunWithCamera(CPlayerPed *player, float limitedCam)
+{
+	player->SetAimFlag(limitedCam);
+#ifdef VC_PED_PORTS
+	player->SetLookTimer(INT32_MAX); // removing this makes head move for real, but I experinced some bugs.
+#endif
+	((CPlayerPed*)player)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+	if (IsNotPointingGun(player)) {
+		// This is a seperate ped state just for pointing gun. Used for target button
+		player->SetPointGunAt(nil);
+	}
+}
+#endif
+
+#ifdef FREE_CAM
+static void
+FinishTurnQuickly(CPlayerPed *player)
+{
+	player->m_fRotationCur = CGeneral::LimitRadianAngle(player->m_fRotationCur);
+	float limitedRotDest = player->m_fRotationDest;
+
+	if (player->m_fRotationCur - PI > player->m_fRotationDest) {
+		limitedRotDest += 2 * PI;
+	} else if (PI + player->m_fRotationCur < player->m_fRotationDest) {
+		limitedRotDest -= 2 * PI;
+	}
+
+	player->m_fRotationCur += (limitedRotDest - player->m_fRotationCur) / 2;
+}
+#endif
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -234,36 +328,14 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	StopAimingWithoutTarget(this);
 	if (!m_pFire) {
 		if (IsFirstPersonWeapon(this)) {
-			if (padUsed->TargetJustDown()) {
-				SetStoredState();
-				SetPedState(PED_SNIPER_MODE);
-#ifdef FREE_CAM
-				if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
-					LookWithCamera(this);
-				}
-#endif
-				SetFirstPersonCamera(this);
-
-				StandStill(this);
-			}
+			StartFirstPersonAim(this, padUsed);
 			if (IsAimingInFirstPerson(this))
 				return;
 		}
 	}
 
 	if (IsAttackPressed(this, padUsed)) {
-		if (m_nSelectedWepSlot == m_currentWeapon) {
-			if (m_pPointGunAt) {
-#ifdef FREE_CAM
-				if (CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE && m_fMoveSpeed < 1.0f)
-					StartFightAttack(padUsed->GetWeapon());
-				else
-#endif
-					SetAttack(m_pPointGunAt);
-			} else {
-				AttackWithoutTarget(this, padUsed);
-			}
-		}
+		AttackWithSelectedWeapon(this, padUsed, weaponInfo);
 	} else {
 		StopAttacking(this);
 	}
@@ -289,15 +361,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 					pointedGun = 2;
 					m_bFreeAimActive = true;
 					SetLookFlag(limitedCam, true);
-					SetAimFlag(limitedCam);
-#ifdef VC_PED_PORTS
-					SetLookTimer(INT32_MAX); // removing this makes head move for real, but I experinced some bugs.
-#endif
-					((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
-					if (IsNotPointingGun(this)) {
-						// This is a seperate ped state just for pointing gun. Used for target button
-						SetPointGunAt(nil);
-					}
+					PointGunWithCamera(this, limitedCam);
 				} else {
 					m_fRotationDest = limitedCam;
 					changedHeadingRate = 2;
@@ -305,16 +369,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 
 					// Anim. fix for shotgun, ak47 and m16 (we must finish rot. it quickly)
 					if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && padUsed->WeaponJustDown()) {
-						m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
-						float limitedRotDest = m_fRotationDest;
-
-						if (m_fRotationCur - PI > m_fRotationDest) {
-							limitedRotDest += 2 * PI;
-						} else if (PI + m_fRotationCur < m_fRotationDest) {
-							limitedRotDest -= 2 * PI;
-						}
-
-						m_fRotationCur += (limitedRotDest - m_fRotationCur) / 2;
+						FinishTurnQuickly(this);
 					}
 				}
 			}
@@ -371,18 +426,5 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		ClearWeaponTarget();
 	}
 
-	if (m_pPointGunAt) {
-#ifndef VC_PED_PORTS
-		CVector markPos = m_pPointGunAt->GetPosition();
-#else
-		CVector markPos;
-		if (m_pPointGunAt->IsPed()) {
-			((CPed*)m_pPointGunAt)->m_pedIK.GetComponentPosition(markPos, PED_MID);
-		} else {
-			markPos = m_pPointGunAt->GetPosition();
-		}
-#endif
-		MarkTargetPos(this, markPos);
-	}
-	m_bHasLockOnTarget = m_pPointGunAt != nil;
+	MarkTarget(this);
 }

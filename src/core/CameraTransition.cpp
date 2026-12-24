@@ -192,6 +192,16 @@ SetStartOfInterpolation(CCamera *camera)
 		camera->m_fStartingBetaForInterPol = camera->Cams[camera->ActiveCam].m_fTrueBeta;
 	}
 }
+
+static void
+UseScriptInterpolation(CCamera *camera)
+{
+	if(!camera->m_bLookingAtPlayer && camera->m_bScriptParametersSetForInterPol){
+		camera->m_fFractionInterToStopMoving = camera->m_fScriptPercentageInterToStopMoving;
+		camera->m_fFractionInterToStopCatchUp = camera->m_fScriptPercentageInterToCatchUp;
+		camera->m_uiTransitionDuration = camera->m_fScriptTimeForInterPolation;
+	}
+}
 #endif
 
 void
@@ -489,11 +499,7 @@ CCamera::StartTransition(int16 newMode)
 	m_fBetaSpeedAtStartInter = Cams[ActiveCam].m_fBetaSpeedOverOneFrame;
 	m_fFOVSpeedAtStartInter = Cams[ActiveCam].m_fFovSpeedOverOneFrame;
 	Cams[ActiveCam].ResetStatics = true;
-	if(!m_bLookingAtPlayer && m_bScriptParametersSetForInterPol){
-		m_fFractionInterToStopMoving = m_fScriptPercentageInterToStopMoving;
-		m_fFractionInterToStopCatchUp = m_fScriptPercentageInterToCatchUp;
-		m_uiTransitionDuration = m_fScriptTimeForInterPolation;
-	}
+	UseScriptInterpolation(this);
 #endif
 }
 

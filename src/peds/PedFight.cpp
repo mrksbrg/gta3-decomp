@@ -82,6 +82,20 @@ IsInReachOfKick(float angleDiff, float distance)
 		|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
 }
 
+static void
+RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
+{
+	found = 1;
+	if (!firstPed)
+		firstPed = currentPed;
+}
+
+static bool
+LiesInReach(float angleDiff, float distance)
+{
+	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -115,15 +129,11 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		currentPedState = currentPed->m_nPedState;
 
 		if (currentPed->OnGroundOrGettingUp()) {
-			if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
+			if (LiesInReach(angleDiff, distance)) {
 				if (currentPedState == PED_DEAD) {
-					foundDead = 1;
-					if (!deadPed)
-						deadPed = currentPed;
+					RememberFirst(foundDead, deadPed, currentPed);
 				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-					foundOnTheFloor = 1;
-					if (!pedOnTheFloor)
-						pedOnTheFloor = currentPed;
+					RememberFirst(foundOnTheFloor, pedOnTheFloor, currentPed);
 				}
 			}
 		} else if (IsInReachOfKick(angleDiff, distance)) {
@@ -134,9 +144,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 			break;
 		} else {
 			if (angleDiff < DEGTORAD(75.0f)) {
-				foundBelow = 1;
-				if (!pedBelow)
-					pedBelow = currentPed;
+				RememberFirst(foundBelow, pedBelow, currentPed);
 			}
 		}
 	}
@@ -278,13 +286,19 @@ IsMoveUnderWay(CPed *ped, float animTime, FightMove &curMove)
 	return curMove.startFireTime > 0.0f && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime;
 }
 
+static bool
+WantsNextComboMove(CPed *ped, const FightMove &curMove, float animTime)
+{
+	return curMove.comboFollowOnTime > 0.0f && ped->m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime;
+}
+
 static void
 ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 {
 	CAnimBlendAssociation *animAssoc;
 
 	if (ped->IsPlayer() && !nPlayerInComboMove) {
-		if (curMove.comboFollowOnTime > 0.0f && ped->m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime) {
+		if (WantsNextComboMove(ped, curMove, animTime)) {
 
 			// Notice that it increases fight move index, because we're in combo!
 			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[++ped->m_curFightMove].animId, 8.0f);
@@ -354,14 +368,20 @@ CheckIdleFight(CPed *ped)
 }
 
 static void
+ContinueStrike(CPed *ped, CAnimBlendAssociation *currentAssoc, float animTime, FightMove &curMove)
+{
+	if (animTime > curMove.endFireTime) {
+		SetSpeedAfterStrike(ped, currentAssoc);
+	}
+
+	ContinueCombo(ped, animTime, curMove);
+}
+
+static void
 ContinueMove(CPed *ped, CAnimBlendAssociation *currentAssoc, float animTime, FightMove &curMove)
 {
 	if (curMove.hitLevel != HITLEVEL_NULL) {
-		if (animTime > curMove.endFireTime) {
-			SetSpeedAfterStrike(ped, currentAssoc);
-		}
-
-		ContinueCombo(ped, animTime, curMove);
+		ContinueStrike(ped, currentAssoc, animTime, curMove);
 	} else {
 		if (IsMoveUnderWay(ped, animTime, curMove)) {
 			SetSpeedOfMoveWithoutHit(ped, currentAssoc);
@@ -454,6 +474,12 @@ static bool
 IsStriking(CPed *ped, float animTime, FightMove &curMove)
 {
 	return curMove.hitLevel != HITLEVEL_NULL && animTime > curMove.startFireTime && animTime <= curMove.endFireTime && ped->m_fightState >= FIGHTSTATE_NO_MOVE;
+}
+
+static bool
+ShouldStepAfterAttack(CPed *ped)
+{
+	return ped->m_takeAStepAfterAttack && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F;
 }
 
 void
@@ -657,7 +683,7 @@ CPed::Fight(void)
 		}
 
 		StartChosenMove(this, nextFightMove);
-	} else if (m_takeAStepAfterAttack && m_curFightMove != FIGHTMOVE_SHUFFLE_F
+	} else if (ShouldStepAfterAttack(this)
 #ifndef FIX_BUGS
 		&& CheckForPedsOnGroundToAttack(this, nil) == 4) {
 #else

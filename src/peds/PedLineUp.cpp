@@ -310,6 +310,28 @@ GetRemainingShare(CAnimBlendAssociation *anim)
 	return anim->GetTimeLeft() / anim->hierarchy->totalLength;
 }
 
+static void
+LowerToGround(CPed *ped, CVector &neededPos, CVector &autoZPos, const int &vehAnim)
+{
+	float currentZ = ped->GetPosition().z;
+	if (ShouldSnapToGround(ped, vehAnim)) {
+		SnapToGround(ped, neededPos, autoZPos);
+	} else if (ShouldSinkSmoothly(ped, neededPos, currentZ, vehAnim)) {
+		SinkSmoothly(ped, neededPos, currentZ);
+	}
+}
+
+static void
+RaiseToSeat(CPed *ped, CVector &neededPos, CVector &autoZPos, const int &vehAnim)
+{
+	float currentZ = ped->GetPosition().z;
+	if (IsPlayingGetInAnim(ped, vehAnim)) {
+		RiseSmoothly(ped, neededPos, currentZ);
+	} else if (ped->EnteringCar()) {
+		neededPos.z = Max(currentZ, autoZPos.z);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -438,12 +460,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 			neededPos.z += (autoZPos.z - neededPos.z) * zBlend;
 		} else {
 #endif
-			currentZ = GetPosition().z;
-			if (ShouldSnapToGround(this, vehAnim)) {
-				SnapToGround(this, neededPos, autoZPos);
-			} else if (ShouldSinkSmoothly(this, neededPos, currentZ, vehAnim)) {
-				SinkSmoothly(this, neededPos, currentZ);
-			}
+			LowerToGround(this, neededPos, autoZPos, vehAnim);
 #ifdef VC_PED_PORTS
 		}
 #endif
@@ -458,11 +475,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 					neededPos.z = (neededPos.z - currentZ) * zBlend + currentZ;
 				} else {
 #endif
-					if (IsPlayingGetInAnim(this, vehAnim)) {
-						RiseSmoothly(this, neededPos, currentZ);
-					} else if (EnteringCar()) {
-						neededPos.z = Max(currentZ, autoZPos.z);
-					}
+					RaiseToSeat(this, neededPos, autoZPos, vehAnim);
 #ifdef VC_PED_PORTS
 				}
 #endif

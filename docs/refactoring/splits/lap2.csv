@@ -137,3 +137,10 @@ src/peds/PopulationAddPed.cpp,src/peds/PopulationAdd.cpp,2b13194c2c
 src/weapons/ExplosionAdd.cpp,src/weapons/Explosion.cpp,4a5a0cd054
 src/vehicles/CarHydraulics.cpp,src/vehicles/CarInput.cpp,4d23a51410
 src/vehicles/CarWeapons.cpp,src/vehicles/CarInput.cpp,4d23a51410
+src/renderer/FluffClocks.cpp,src/renderer/Fluff.cpp,92e0893f39
+src/renderer/FluffScrollBar.cpp,src/renderer/Fluff.cpp,92e0893f39
+src/renderer/FluffShared.h,src/renderer/Fluff.cpp,92e0893f39
+src/vehicles/BoatExplosion.cpp,src/vehicles/Boat.cpp,c97d6bb17a
+src/vehicles/BoatInput.cpp,src/vehicles/Boat.cpp,c97d6bb17a
+src/vehicles/BoatRender.cpp,src/vehicles/Boat.cpp,c97d6bb17a
+src/vehicles/BoatSetup.cpp,src/vehicles/Boat.cpp,c97d6bb17a

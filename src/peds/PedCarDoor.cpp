@@ -285,6 +285,12 @@ CPed::GetPositionToOpenCarDoor(CVehicle *veh, uint32 component, float offset)
 	return veh->GetPosition() + doorPos;
 }
 
+static bool
+IsRearDoorOfVan(CVehicle *veh, uint32 component)
+{
+	return veh->bIsVan && (component == CAR_DOOR_LR || component == CAR_DOOR_RR);
+}
+
 CVector
 CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatPosMult)
 {
@@ -294,7 +300,7 @@ CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatP
 	float seatOffset;
 
 	vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(veh->GetModelIndex());
-	if (veh->bIsVan && (component == CAR_DOOR_LR || component == CAR_DOOR_RR)) {
+	if (IsRearDoorOfVan(veh, component)) {
 		seatOffset = 0.0f;
 		vehDoorOffset = vecPedVanRearDoorAnimOffset;
 	} else {

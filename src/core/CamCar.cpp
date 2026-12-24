@@ -108,6 +108,20 @@ ResetWeeCarCam(CCam *cam, float &RoadHeightFix, float &RoadHeightFixSpeed)
 	}
 }
 
+static void
+KeepAboveRoad(CCam *cam, float RoadZ, float &TargetZOffSet, bool &PreviouslyFailedRoadHeightCheck)
+{
+	if(cam->Source.z - RoadZ < 0.9f){
+		PreviouslyFailedRoadHeightCheck = true;
+		TargetZOffSet = RoadZ + 0.9f - cam->Source.z;
+	}else{
+		if(cam->m_bCollisionChecksOn)
+			PreviouslyFailedRoadHeightCheck = false;
+		else
+			TargetZOffSet = 0.0f;
+	}
+}
+
 void
 CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 {
@@ -137,15 +151,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		}
 
 		if(FoundRoad){
-			if(Source.z - RoadZ < 0.9f){
-				PreviouslyFailedRoadHeightCheck = true;
-				TargetZOffSet = RoadZ + 0.9f - Source.z;
-			}else{
-				if(m_bCollisionChecksOn)
-					PreviouslyFailedRoadHeightCheck = false;
-				else
-					TargetZOffSet = 0.0f;
-			}
+			KeepAboveRoad(this, RoadZ, TargetZOffSet, PreviouslyFailedRoadHeightCheck);
 		}else{
 			if(CWorld::ProcessVerticalLine(Source, 1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
 			   ent->IsBuilding()){

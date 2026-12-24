@@ -87,13 +87,13 @@ CPedModelInfo::findLimbsCb(RpAtomic *atomic, void *data)
 	}
 	return atomic;
 }
-#endif
 
 static bool
 NeedsHitColModel(CColModel *hitColModel, RpClump *clump)
 {
 	return hitColModel == nil && !IsClumpSkinned(clump);
 }
+#endif
 
 void
 CPedModelInfo::SetClump(RpClump *clump)

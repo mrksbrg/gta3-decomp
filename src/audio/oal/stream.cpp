@@ -1594,21 +1594,7 @@ void CStream::SetLoopCount(int32 count)
 void CStream::SetPlay(bool state)
 {
 	if ( !HasSource() ) return;
-	if ( state )
-	{
-		ALint sourceState = AL_PLAYING;
-		alGetSourcei(m_pAlSources[0], AL_SOURCE_STATE, &sourceState);
-		if (sourceState != AL_PLAYING )
-			alSourcePlay(m_pAlSources[0]);
-
-		sourceState = AL_PLAYING;
-		alGetSourcei(m_pAlSources[1], AL_SOURCE_STATE, &sourceState);
-		if (sourceState != AL_PLAYING)
-			alSourcePlay(m_pAlSources[1]);
-
-		m_bActive = true;
-	}
-	else
+	if ( !state )
 	{
 		ALint sourceState = AL_STOPPED;
 		alGetSourcei(m_pAlSources[0], AL_SOURCE_STATE, &sourceState);
@@ -1621,7 +1607,20 @@ void CStream::SetPlay(bool state)
 			alSourceStop(m_pAlSources[1]);
 
 		m_bActive = false;
+		return;
 	}
+
+	ALint sourceState = AL_PLAYING;
+	alGetSourcei(m_pAlSources[0], AL_SOURCE_STATE, &sourceState);
+	if (sourceState != AL_PLAYING )
+		alSourcePlay(m_pAlSources[0]);
+
+	sourceState = AL_PLAYING;
+	alGetSourcei(m_pAlSources[1], AL_SOURCE_STATE, &sourceState);
+	if (sourceState != AL_PLAYING)
+		alSourcePlay(m_pAlSources[1]);
+
+	m_bActive = true;
 }
 
 void CStream::Start()

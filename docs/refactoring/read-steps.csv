@@ -1,0 +1,85 @@
+commit,file,held_by,why_the_check_cannot_tell,why_it_is_the_same
+633724a8517b2b05b49272787182856db5a6ef5f,src/entities/PhysicalShift.cpp,lap2-11,the operands of one && are swapped,"IsPed and IsBodyPart only read, so the order of the two makes no difference"
+2e3ebf38a7de50b50f904f1c6d4923dc00485eb1,src/peds/PedCollide.cpp,lap2-11,a local copy became a parameter given by value,"the helper adds 0.1 to its own copy, as before to the local one; right and -right as before"
+34b98766563e9d7a25e7217181686e236839b996,src/control/PathNodes.cpp,lap2-11,a local copy became a parameter given by value,the helper normalises its own copy; same two factors of the dot product
+2930238760324882328286faf41499a29ceb1472,src/extras/custompipes.cpp,mac-04,a value is set to 0 later,field = 0 moved behind a test of c that does not use field
+2dfd9a0c33d43b9d67a65c688cd9dd15fbc185fd,src/peds/PedStartAttack.cpp,lap2-11,a pointer is tested through a helper's bool,obstacle != nil is what the if tested; same place and arguments
+631542b92e05bad4fb08415c6c59f0c0f2ab134a,src/extras/custompipes.cpp,mac-04,a value is set to 0 later,field = 0 moved behind a test of c that does not use field
+dc7356a63afecf36972a78443c57bada791fef6e,src/entities/PhysicalImpact.cpp,master,the operands of one + are swapped,"elasticity of A + of B, now for B of B + of A: the sum of two floats is the same either way"
+dd03ceaaf12d0117a47530391dc9adabec63d0a5,src/renderer/ShadowsCast.cpp,mac-04,three helpers became one with a struct of constants,"edge AB: 0 and 10, BC: 10 and 0, CA: 0 and 10 are the offsets that stood in the three; the first corner is List[firstIn] in all"
+ed87d8bafeaaf28af8508340de9c5eace49acf23,src/renderer/ShadowsCast.cpp,mac-04,a constant became a parameter,"the count is 4, so in is 4 and in-1 the 3 that stood there"
+f30c63afdd52ec187df339a1cd9c403c3a05fb6a,src/renderer/ShadowsCast.cpp,mac-04,"start and dist are set before the loop, not in it","always the same two points; the loop runs four times, and nothing else reads them"
+dcb782c9dea7ede881e2226a2f1d8998cc85b67f,src/renderer/ShadowsCast.cpp,mac-04,"start and dist are set before the loop, not in it",always the same two points; without a turn of the loop vertType2 stays 0 and the closing edge never crosses
+8d899fa888ec80198932ad0317f4bb9f4ce3732a,src/renderer/ShadowsCast.cpp,mac-04,"start and dist are set before the loop, not in it",always the same two points; without a turn of the loop vertType3 stays 0 and the closing edge never crosses
+26052e6b7fe1649117e065ed23c6f8f272839614,src/peds/PedDamage.cpp,master,the helper sets variables of its caller,"same tests and values in the same order; animation, delta and speed are references"
+c5e4c631e546527601e6260031b60a1f526fc611,src/renderer/HudDraw.cpp,master,alpha goes through a CRGBA,"CRGBA stores the same uint8 that it was converted to before; position, font and order the same"
+47e47aa8265c5920b37911db5cde59b37c7a7b86,src/renderer/Sprite2d.cpp,mac-04,values go through two structs,"each of the six vertices gets the same position, depth, colour and texture place, read one by one"
+dce316ea6fa6b279d2441fee269fc1a5a5341890,src/renderer/Sprite2d.cpp,mac-04,values go through two structs,"each of the four vertices gets the same position, depth, colour and texture place, read one by one"
+5c86e9a5ee7c7eabb9e576307382da66035c7026,src/renderer/Sprite2d.cpp,mac-04,values go through two structs,"each of the four vertices gets the same position, depth, colour and texture place, read one by one"
+64f96ced33723fb24f84278c00beaf66933a7b6e,src/control/CarCtrlPath.cpp,mac-04,two assignments changed places,nextLink = 0 and newNextNode do not depend on each other; the loop is the same
+a777a6882e7aa3dda5eaf432369298025bc38d68,src/renderer/WaterLevelRender.cpp,mac-04,the corner of the sector is calculated again,the same two macros of the same x and y; the four blocks are word for word the same
+d093ae5883edd0627b215f150283f68198b1d6f2,src/renderer/WaterLevelRender.cpp,mac-04,four helpers became one with a size and an alpha,"sizes and texture lengths 1, 2, 4 and 8 as before; the two large ones give alpha 255 through a copy of the colour"
+85da33e8ee7d7c16315a08efab63406a15aa4e64,src/vehicles/CarHit.cpp,master,"doubleMoney is assigned, not only set to true","it is false at this place, as nothing before the switch sets it; pos starts as 0, 0, 0 in both"
+0faa4dfb15f048ece8ccd54e9772b4ec7c9ca99c,src/text/Pager.cpp,mac-04,a loop with continue instead of else,"pos < 0 writes a space and goes on, as the else did"
+d72a15e0020a21cc88e839c42cc2ee1c3c0290cb,src/modelinfo/VehicleModelInfo.cpp,mac-04,a helper returns the component,comp was -1 before; same random numbers in the same order
+6057badacbe49507f08141bfada693afeceb6ca1,src/entities/PhysicalShift.cpp,master,a condition became a helper's result,same three operands in the same order
+89b04254014ceb8c8c72a65563016afbfba6f4f8,src/control/PathLinks.cpp,master,a macro is written out,OBJECTINDEX(n) is m_pathNodes[n].objectIndex; same loop
+35b809351a7804c740aa74243fd7ab3bdb01ff39,src/control/PathLinks.cpp,master,a macro is written out,OBJECTINDEX(n) is m_pathNodes[n].objectIndex; start and tileStart are not read afterwards before they are set
+d8663b46b9695b4d0ca03788b109ffd3bcf6858c,src/vehicles/Plane.cpp,lap1-05,the end of a path section comes from a helper,"next node or 0, and its place or the length of the path, as before; the order against pos1 = ... makes no difference"
+3c50931054b328876215c920d929774440fef285,src/vehicles/HandlingMgr.cpp,master,HandlingData[id] is read through GetHandlingData,the function returns the address of that element; handling is a reference
+3aa5809d4b163a9383cba196626bc8c357d86368,src/core/WorldLineOfSight.cpp,master,the same end of both branches stands once after them,word for word the same block; y1 and y2 are declared outside of the branches
+ee27f7282317142f3b358ddfeae1fd8a8945ddee,src/core/WorldLineOfSight.cpp,master,the same end of both branches stands once after them,word for word the same block; y1 and y2 are declared outside of the branches
+73b43e066eb772d8771aa7c80f87ee979300d159,src/core/CamAim.cpp,master,two helpers inside each other,"same tests, points and results in the same order"
+085e114c3c846dbd198180b4e68c0ba541dc3ee1,src/core/CamAim.cpp,master,a helper with another one in it,"same tests, points and results in the same order"
+2d39b2184b2dd437b9c5cadef41c76700c54c2ea,src/modelinfo/VehicleModelInfo.cpp,master,a loop moved into a helper,the same statements in the same order; atomic is set again before the second loop reads it
+bd95be56847e5f4bc12641efb3df257cb51bfc27,src/vehicles/TrainTrackFile.cpp,master,a block became a call of an existing helper,"ReadLineOfTrack does the same; bp = 0 stands before *gString = 0 now, which makes no difference"
+96758192aa5be1ed79c3b1eba2f7ba9766de978a,src/control/CarCtrlPath.cpp,master,an int16 goes to an int32 parameter,it was converted to int in the index anyway
+818d6cc54ecfccb8a912d496ed99b0b99407cc78,src/renderer/Timecycle.cpp,master,the angle is calculated after the reference is taken,the reference is only an address; same formulas in the same order
+7facb43116c12576a803087be32602e80f2139ac,src/extras/screendroplets.cpp,master,an alias is written out,"drop is moving->drop, and nothing between changes moving->drop"
+d11ee698687d1cfd07a8bea7745330bfb377a3ba,src/weapons/WeaponInstantHit.cpp,master,an int32 goes to a bool parameter,shooterMoving is only true or false
+cd1a6d66e1f756d6dd5fe19f3c8b0c9791111147,src/weapons/WeaponInstantHit.cpp,master,an int32 goes to a bool parameter,shooterMoving is only true or false; the one random number stands at the same place
+7d8a5b6bb09286c7c96a05962542ca84e22b078a,src/renderer/Clouds.cpp,master,local variables became the helper's own,"the part after the call sets screenpos, worldpos, szx, szy and i before it reads them"
+32e3e8c7d1e6354f825bae0644e5eb8e8a1786be,src/peds/PedFightStrike.cpp,master,an int goes to a uint8 and one to a float parameter,"StartFightDefend takes a uint8 anyway, and the damage is a small whole number"
+d5ccf397889c9cbf170bbc2caaeaa85b19eab4c1,src/core/Zones.cpp,master,both branches became one helper,"gonext was true in the first and false in the second, so true stays or is set exactly without a next zone"
+d81d018bc75d12dc78f602cc3a1c9b1d304ab1a9,src/core/Cam.cpp,master,a case label inside a block cannot be read,same operands in the same order
+83b51bff5643fe9be04bb91faab4773c1022f8c7,src/core/Cam.cpp,master,a case label inside a block cannot be read,same operands in the same order
+8804aa04ca8bc9219ba66c4de75ed355bc603eb1,src/core/CamFree.cpp,master,a flag comes from a helper,same two tests in the same order
+dfc83c7ff3240db4f2a6a2c92cd7ce1d0ae154ae,src/renderer/Clouds.cpp,master,local variables became the helper's own,word for word the same loop; they are set before they are read
+51873d037df9d606e5a4aac5a1ddbfb6de1e29bb,src/renderer/Clouds.cpp,master,local variables became the helper's own,word for word the same loop; they are set before they are read
+1bf99d8038dc2d0c8a9a905e7b34cc1102f12290,src/renderer/RendererEntity.cpp,master,a flag comes from a helper,the same calls in the same order; resetLights is set by the first of them
+6d88db3cec2e695bd7eae2a6c4dedf0def1b1ad3,src/renderer/ParticleRender.cpp,master,a flag goes through a helper,"canDraw comes back unchanged or false, as before"
+1cd6806f6ae07f692d392a6b0f67308d221cbea2,src/control/CarCtrlPath.cpp,master,"four products are calculated after a call, not before it","ChooseLaneToChaseCar only sets lanes, which the products do not use"
+0eb0f54a840524213938f3dc1f4880745eb1a717,src/audio/oal/stream.cpp,master,the helper sets a variable of its caller,insertBufsAfterCheck is a reference; buffers is copied into the queue as before
+cfc72c6e1202f5388b7d2fd5407dedddc8ef352a,src/core/References.cpp,master,"a pool's address is read once, not several times",PruneReferences does not replace the pools
+66f53d65b8b91d3e3ade216885c88e602cd7a616,src/control/PathNodes.cpp,lap2-11,1 - f2 is calculated after a store,*pPositionBetweenNodes = f2 does not change f2; same two products and one sum
+049426eaff380e804ef8515ef8fa6d111e99cd7b,src/extras/postfx.cpp,master,an array and three numbers are read again after the call,word for word the same four corners; the helper gets the array itself
+2151bf92b66e8e08ef45f6c24a81b91fd9a1bbac,src/renderer/WaterLevelRender.cpp,mac-04,fZ may be unset in both,"same four tests; the call is only reached where one of them holds, so fZ is set"
+490df261aa66f6b8c689218d33e15ba72708fdcd,src/control/PathSearch.cpp,master,the helper sets a variable of its caller,curNode is a reference; same loop and same smallest distance
+5798b68cd9dd807e7bbc3a508cd8114239aaeaae,src/renderer/Clouds.cpp,mac-04,a struct is returned by the helper,same three formulas; sine and cosine are given in the order of the parameters
+610929bce57008289732fe90d78bb5bc1e1c7d39,src/renderer/Clouds.cpp,master,local variables became the helper's own,the part after the call sets them before it reads them
+84686623dc0dd7ed390729f39e3392748ba79dbb,src/entities/PhysicalSectorList.cpp,master,the array of collision points is given element by element,same three statements for the same element
+8474e558922c3a4b6db2b27a43ed767e32dd8e5b,src/save/GenericGameStorage.cpp,mac-05,the helper reads its own copy of the block size,same bytes and same loop; bytes_processed is a reference
+8c67dc163e4175a30d5f4910ddaf3e4faad867aa,src/renderer/Rubbish.cpp,master,foundGround became the helper's own,"FindGroundZFor3DCoord sets it before it is read, as before; same array and list"
+9453ad72b760d31fd73088cff411f86298f0394d,src/weapons/WeaponSpread.cpp,master,the helper sets a variable of its caller,target is a reference; same two branches
+ae711ac790626a7d9c5f889637b5e528a591a597,src/renderer/WaterLevelWaves.cpp,master,the array of colours is given to the helper,same two branches for the same element
+d69d35547ec16bc708f4c143469c2c6d139dbba9,src/vehicles/Train.cpp,master,the helper writes through pointers of its caller,same loop; t is not read afterwards
+f02403874d5c519b83bdfae54750dc8497dd8f03,src/audio/sampman_oal.cpp,mac-05,"an argument is read once at the call, before something that might write",the argument is the address of an array
+56b3773a6ef4a7e1811637cd1be44b05dacf81e5,src/core/ZoneCullTest.cpp,lap1-06,"an argument is read once at the call, before something that might write",ElementsZ is set before and not by SetTestPoint or MEM
+ec9be44a4a22a84a16afd5431ee0a1a158383bf8,src/core/ZoneCullTest.cpp,lap1-06,"an argument is read once at the call, before something that might write",ElementsY is set before and not by SetTestPoint or MEM
+990c0a0c92fc0977d297ce12d0917e0cbf46d234,src/core/ZoneCullTest.cpp,lap1-06,"an argument is read once at the call, before something that might write",ElementsX is set before and not by SetTestPoint or MEM
+e1064bfd66311834ded7fc528fadda508dfed63b,src/core/ZoneCullTest.cpp,lap1-06,"an argument is read once at the call, before something that might write","the stores go to the arrays of test points, not to the counters or sizes"
+57c7d33c5b729e8fa75671474a6a1f3d882502a1,src/modelinfo/VehicleModelInfo.cpp,mac-05,"an argument is read once at the call, before something that might write",IsVehicleOfModel only compares
+516b915494ca650725f633117d3f6691488598bb,src/core/FrontendPlayerSetup.cpp,lap1-06,"an argument is read once at the call, before something that might write",the argument is the address of an array; its pointer is not written
+20509d6ed5ce8bf9dca18b3cbbe0cae859893935,src/control/PathPedRoute.cpp,lap2-11,"an argument is read once at the call, before something that might write",the only caller gives an array and a counter that do not overlap
+41af511c7b4305851cf0dc2a0e72c02a7de8198f,src/weapons/ExplosionAdd.cpp,master,"an argument is read once at the call, before something that might write",particles and random numbers do not write gaExplosion
+e56b16077cdf60f2da95347358283092d52297b5,src/collision/TempColModels.cpp,lap1-05,"an argument is read once at the call, before something that might write",the address and the size of an array
+2bf418e782e105075e0cc3ccf0dd0b81154515a8,src/vehicles/Plane.cpp,lap1-05,"an argument is read once at the call, before something that might write","the argument is a reference to the matrix, read at each use"
+f5ead7159b1b974e671388be3d6b2c583fa63358,src/vehicles/CarWeapons.cpp,master,"an argument is read once at the call, before something that might write",looking up an animation and setting its blendDelta do not change pDriver
+95b67f195681024a4b5e4cb6685680a0df9e3e62,src/vehicles/CarRender.cpp,master,"an argument is read once at the call, before something that might write",Attach writes only to the local matrix
+ae985a5828928b15f60b8b307ab332dee9e37d46,src/vehicles/CarRender.cpp,master,"an argument is read once at the call, before something that might write","Scale, Translate and UpdateRW do not change the array of frames"
+bfb4797c5235643bce6b1319835de9057b927116,src/renderer/ShadowsStatic.cpp,master,"an argument is read once at the call, before something that might write","the store goes to the list of free bunches, not to the shadow"
+239413fd86a362c0016154dd2dcc1178271e0600,src/vehicles/VehicleDamage.cpp,master,"an argument is read once at the call, before something that might write","the store sets a flag of the occupant, not the array of passengers"
+4791cc7855838c6a82683b4a829a05cceb5b85cc,src/renderer/WaterLevelRender.cpp,master,"an argument is read once at the call, before something that might write",GetPosition and IsBirdWeather only read
+fad23e951c0561bf5b9381c2e0aa903025dee68a,src/renderer/Renderer.cpp,master,"an argument is read once at the call, before something that might write",the argument is the address of an array
+77d2f5c8df792f2352eac3285d2fb217d0dad909,src/renderer/Renderer.cpp,master,"an argument is read once at the call, before something that might write",the argument is the address of an array
+0633f634156077c932bbf3c1329cee30a958f49c,src/renderer/Rubbish.cpp,master,"an argument is read once at the call, before something that might write",only CRubbish::Update and Init set RubbishVisibility
