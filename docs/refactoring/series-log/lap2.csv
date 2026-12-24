@@ -264,4 +264,4 @@ lap2-262,src/entities/PhysicalShift.cpp,smell The mean complexity of the functio
 lap2-263,src/vehicles/CarDoorAnim.cpp,smell The door helpers repeat each other,2026-12-24 20:03,07d652386e,7.88,3,2026-12-24 20:03,3d0a9434b7,8.12,kept
 lap2-264,src/weapons/WeaponFire.cpp,smell Fire is long and bumpy,2026-12-24 20:09,71f50c3350,9.22,1,2026-12-24 20:09,73e44f0f83,9.39,kept
 lap2-265,src/peds/PedInvestigate.cpp,smell InvestigateEvent is long and deeply nested,2026-12-24 20:10,b7328d24f1,7.58,16,2026-12-24 20:12,4459dbaae3,7.83,kept
-lap2-266,src/peds/PedStartFight.cpp,smell The mean complexity of the functions is high,2026-12-24 20:12,ef8fe8297c,8.54,,,,,open
+lap2-266,src/peds/PedStartFight.cpp,smell The mean complexity of the functions is high,2026-12-24 20:12,ef8fe8297c,8.54,8,2026-12-24 20:14,1e117100c0,8.78,kept
