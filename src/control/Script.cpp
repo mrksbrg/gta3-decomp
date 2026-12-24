@@ -472,11 +472,13 @@ CountDownFailedMission(void)
 		--CTheScripts::FailCurrentMission;
 }
 
+#ifdef MISSION_REPLAY
 static bool
 IsWaitingForSave(void)
 {
 	return WaitForSave && WaitForSave > CTimer::GetTimeInMilliseconds();
 }
+#endif
 
 void CTheScripts::Process()
 {
