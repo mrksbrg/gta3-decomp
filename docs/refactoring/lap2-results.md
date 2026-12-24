@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 15:17 PASSED: campaign/lap2-11 at a33a09efc31e0c77a4a26493c2b36740b2fb47dd, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131, the merged src/ is tree 479ab37485157391252524a8872407adf9dfe7b6
 - 2026-12-24 14:05 NEW RUNS: 131 now, with arrests and deaths, cameras of scripts, roofs, garages, the cinematic camera, and saves (s68 to s75). They execute 2,043 more places, most in Garages, Camera, GenericGameStorage, Pools, Script5 and World. Both coverage maps have them: take the newest `tools/` and `docs/refactoring/` from campaign/win-01.
 - 2026-12-24 13:50 PASSED: campaign/lap1-05 at 8caa802a66 and campaign/lap2-10 at 546444fd1d and campaign/mac-04 at fe34dac1d5, merged together with master c2588d4d4a, 122 of 122
 - 2026-12-24 13:35 PASSED: campaign/lap1-03 at 54e260db32 and campaign/lap2-10 at 546444fd1d, merged together with master c2588d4d4a, 122 of 122; pictures compared; src tree of the merge 9f76052877a6903100de82e6916bfe0b7d1ea28a
@@ -121,3 +122,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..546444fd1dec874229bb9d8c877485114f4c0010` | 181 commits | all 122 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..546444fd1dec874229bb9d8c877485114f4c0010` | 181 commits | all 122 runs, merged with 54e260db32 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..546444fd1dec874229bb9d8c877485114f4c0010` | 181 commits | all 122 runs, merged with 8caa802a66, fe34dac1d5 | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..a33a09efc31e0c77a4a26493c2b36740b2fb47dd` | 157 commits | all 131 runs, merged with master only | passed |
