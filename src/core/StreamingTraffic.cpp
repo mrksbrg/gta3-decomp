@@ -213,10 +213,32 @@ StreamLawEnforcement(void)
 	StreamArmy();
 }
 
+static void
+RequestAnotherCar(int &modelQualityClass, int &timeBeforeNextLoad)
+{
+	int i, model;
+
+	for(i = 1; i <= 10; i++){
+		model =  CCarCtrl::ChooseCarModel(modelQualityClass);
+		modelQualityClass++;
+		if(modelQualityClass >= CCarCtrl::TOTAL_CUSTOM_CLASSES)
+			modelQualityClass = 0;
+
+		// check if we want to load this model
+		if(CStreaming::ms_aInfoForModel[model].m_loadState == STREAMSTATE_NOTLOADED &&
+		   ((CVehicleModelInfo*)CModelInfo::GetModelInfo(model))->m_level & (1 << (CGame::currLevel-1)))
+			break;
+	}
+
+	if(i <= 10){
+		CStreaming::RequestModel(model, STREAMFLAGS_DEPENDENCY);
+		timeBeforeNextLoad = 500;
+	}
+}
+
 void
 CStreaming::StreamVehiclesAndPeds(void)
 {
-	int i, model;
 	static int timeBeforeNextLoad = 0;
 	static int modelQualityClass = 0;
 
@@ -238,22 +260,7 @@ CStreaming::StreamVehiclesAndPeds(void)
 	if(timeBeforeNextLoad >= 0)
 		timeBeforeNextLoad--;
 	else if(ms_numVehiclesLoaded <= desiredNumVehiclesLoaded){
-		for(i = 1; i <= 10; i++){
-			model =  CCarCtrl::ChooseCarModel(modelQualityClass);
-			modelQualityClass++;
-			if(modelQualityClass >= CCarCtrl::TOTAL_CUSTOM_CLASSES)
-				modelQualityClass = 0;
-
-			// check if we want to load this model
-			if(ms_aInfoForModel[model].m_loadState == STREAMSTATE_NOTLOADED &&
-			   ((CVehicleModelInfo*)CModelInfo::GetModelInfo(model))->m_level & (1 << (CGame::currLevel-1)))
-				break;
-		}
-
-		if(i <= 10){
-			RequestModel(model, STREAMFLAGS_DEPENDENCY);
-			timeBeforeNextLoad = 500;
-		}
+		RequestAnotherCar(modelQualityClass, timeBeforeNextLoad);
 	}
 }
 
