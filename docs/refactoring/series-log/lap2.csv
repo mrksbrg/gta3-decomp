@@ -292,3 +292,4 @@ lap2-290,src/renderer/HudDraw.cpp,smell CHud::Draw is very complex,2026-12-24 21
 lap2-291,src/audio/sampman_miles.cpp,"smell _FindMP3s is complex, duplicated code",2026-12-24 21:28,495ea06e76,3.62,8,2026-12-24 21:30,5299319a72,3.99,kept
 lap2-292,src/peds/PedRestoreObjective.cpp,smell A condition with an #if in it,2026-12-24 21:31,f71ee53731,8.94,1,2026-12-24 21:32,fc931a8b45,9.23,kept
 lap2-293,src/peds/PedCloseCarDoor.cpp,"smell PedAnimDoorCloseCB is complex, a condition with an #if in it",2026-12-24 21:32,12352f4697,9.16,1,2026-12-24 21:32,a0611a89af,9.45,kept
+lap2-294,src/peds/PedCarDoor.cpp,smell A condition with an #if in it,2026-12-24 21:32,0cbfd9de8d,8.95,,,,,open
