@@ -132,6 +132,18 @@ LinkTreadableIfClose(CBuilding *building, int i, int j, CTreadable *treadable)
 }
 
 static void
+LinkCloseTreadables(CBuilding *building, CSimpleModelInfo *nonlod, int i)
+{
+	for (int j = CPools::GetTreadablePool()->GetSize()-1; j >= 0; j--) {
+		CTreadable *treadable = CPools::GetTreadablePool()->GetSlot(j);
+		if (treadable == nil || treadable->bIsBIGBuilding) continue;
+		if (CModelInfo::GetModelInfo(treadable->GetModelIndex()) == nonlod) {
+			LinkTreadableIfClose(building, i, j, treadable);
+		}
+	}
+}
+
+static void
 LinkCloseEntities(CBuilding *building, CSimpleModelInfo *nonlod, int i)
 {
 	for (int j = CPools::GetBuildingPool()->GetSize()-1; j >= 0; j--) {
@@ -142,13 +154,7 @@ LinkCloseEntities(CBuilding *building, CSimpleModelInfo *nonlod, int i)
 		}
 	}
 
-	for (int j = CPools::GetTreadablePool()->GetSize()-1; j >= 0; j--) {
-		CTreadable *treadable = CPools::GetTreadablePool()->GetSlot(j);
-		if (treadable == nil || treadable->bIsBIGBuilding) continue;
-		if (CModelInfo::GetModelInfo(treadable->GetModelIndex()) == nonlod) {
-			LinkTreadableIfClose(building, i, j, treadable);
-		}
-	}
+	LinkCloseTreadables(building, nonlod, i);
 }
 
 void
