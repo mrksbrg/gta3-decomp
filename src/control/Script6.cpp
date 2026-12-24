@@ -779,6 +779,15 @@ IsPedAtOtherHeight(CPed *pPed, const CVector &pos)
 		pos.z + PED_FIND_Z_OFFSET < pPed->GetPosition().z;
 }
 
+static int
+FindZoneAndSkipLabel(CRunningScript *script, char *label)
+{
+	int zone = CTheZones::FindZoneByLabelAndReturnIndex(label);
+	if (zone != -1)
+		script->m_nIp += KEY_LENGTH_IN_SCRIPT;
+	return zone;
+}
+
 int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 {
 	char tmp[48];
@@ -1147,9 +1156,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 	{
 		char zone[KEY_LENGTH_IN_SCRIPT];
 		strncpy(zone, (const char*)&CTheScripts::ScriptSpace[m_nIp], KEY_LENGTH_IN_SCRIPT);
-		int nZone = CTheZones::FindZoneByLabelAndReturnIndex(zone);
-		if (nZone != -1)
-			m_nIp += KEY_LENGTH_IN_SCRIPT;
+		int nZone = FindZoneAndSkipLabel(this, zone);
 		CZone* pZone = CTheZones::GetZone(nZone);
 		int ped_handle = -1;
 		CVector pos = FindPlayerCoors();
