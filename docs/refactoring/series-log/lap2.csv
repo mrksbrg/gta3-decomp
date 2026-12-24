@@ -124,4 +124,4 @@ lap2-122,src/peds/PlayerFirstPerson.cpp,smell code duplication,2026-12-24 04:29,
 lap2-123,src/vehicles/CarRender.cpp,smell complex method,2026-12-24 04:29,5c6c28a0f1,8.32,5,2026-12-24 04:31,2904fe4ee7,8.56,kept
 lap2-124,src/peds/PopulationZones.cpp,smell overall code complexity,2026-12-24 05:18,11b4ed27eb,8.41,2,2026-12-24 05:18,86d37be7d0,8.41,undone
 lap2-125,src/peds/PedFight.cpp,smell overall code complexity,2026-12-24 05:20,a67507f3e0,3.87,8,2026-12-24 05:22,718bcf8b4f,4.03,kept
-lap2-126,src/objects/ParticleObjectUpdate.cpp,smell overall code complexity,2026-12-24 06:12,8e0c5f4591,7.13,,,,,open
+lap2-126,src/objects/ParticleObjectUpdate.cpp,smell overall code complexity,2026-12-24 06:12,8e0c5f4591,7.13,2,2026-12-24 06:12,7c1c9682c9,7.14,kept
