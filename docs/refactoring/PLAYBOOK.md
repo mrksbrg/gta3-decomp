@@ -362,9 +362,15 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
   42% of the extractions and 27% of the deduplications were identical. A helper must disappear
   into its caller by itself. Do not add `inline` or `__forceinline` for it, and no other tricks:
   readability comes first. If it does not come out identical, revert.
-- **Refused as well**, since the comparison cannot see it: a change in code that `#if` switches
-  off in this build, in a preprocessor line, or in a function that leaves nothing in the object
-  file.
+- **Refused as well**, since the comparison cannot see it: a change in a function that leaves
+  nothing in the object file.
+- **Code behind `#if`:** a change in lines that this build switches off, or in the order of `#if` lines,
+  is accepted only if the code is identical under every other setting of the switches in and around
+  the changed functions too, each compiled before and after the step (`settings.py`, at most 32
+  settings). `GTA_VERSION` is tried once for each way the conditions can turn out. Refused: a setting that did not
+  compile before the step, `#if 0`, a changed `#define`, a changed line outside functions, a changed
+  header, and a switch that is compared by its value or that `config.h` does not decide. The rule
+  against moving code into or out of a branch stays: a helper takes the whole block with it.
 - **Limit:** the proof holds for this compiler and this build only. Another compiler, or the
   other platforms of the project, may treat the two texts differently. A branch that the compiler
   drops inside a living function (`if(false)`) is not seen either: reread your diff.

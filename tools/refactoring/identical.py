@@ -17,7 +17,8 @@ and line numbers inside asserts and traces are left out of it.
 
 The comparison cannot see code that is not compiled, so a change is refused too when
 
-  - it touches a line that an #if switches off in this build, or a preprocessor line,
+  - it touches a line that an #if switches off in this build, or a preprocessor line, unless the
+    code is the same under every other setting of those switches too (settings.py),
   - a changed function leaves no trace in the object file: a trap instruction put into it
     changes nothing. That also finds a helper that is only called from dead code,
   - it changes something outside functions that is not a plain declaration.
@@ -737,11 +738,14 @@ def check(cc, files, base="HEAD", tip=None, skip=()):
             for text in raw[side].values():
                 for name, lines in visible(text, root).items():
                     seen[side][name] |= lines
+        dark = {}  # what this build cannot see, and other settings of the switches have to
         for f, (a, b) in texts.items():
             odd = first_change(unseen(a, seen[0][f.upper()]), unseen(b, seen[1][f.upper()]))
             if odd:
-                raise Refused("%s:%d is a preprocessor line or switched off in this build, so the comparison cannot see "
-                              "the change: %s" % ((f,) + odd))
+                dark[f] = "%s:%d is a preprocessor line or switched off in this build, so the comparison cannot see " \
+                          "the change: %s" % ((f,) + odd)
+                if headers:
+                    raise Refused(dark[f])
         flat = [{f: neutral(t) for f, t in raw[side].items()} for side in (0, 1)]
         todo = [f for f in units if flat[0][f] != flat[1][f]]
         jobs = [(f, pool.submit(compile_text, cc, f, flat[0][f]), pool.submit(compile_text, cc, f, flat[1][f])) for f in todo]
@@ -753,7 +757,15 @@ def check(cc, files, base="HEAD", tip=None, skip=()):
                 raise Refused("not the same code in %s: %s" % (f, "; ".join(diff[:4]) + (" and %d more" % (len(diff) - 4) if len(diff) > 4 else "")))
         probes = [(f, fn) for f, pair in texts.items() for fn in new_functions(*pair)]
         list(pool.map(lambda p: probe(cc, new, p[0], texts[p[0]][1], p[1], objects), probes))
-    return "%d of %d files differ after preprocessing, %d functions probed" % (len(todo), len(units), len(probes))
+    more = ""
+    if dark:
+        import settings
+        for f, why in dark.items():
+            reason, found = settings.check(cc, old, new, f, texts[f], (seen[0][f.upper()], seen[1][f.upper()]))
+            if reason:
+                raise Refused("%s. Other settings do not prove it either: %s" % (why, reason))
+            more += "; %s: %s" % (f, found)
+    return "%d of %d files differ after preprocessing, %d functions probed%s" % (len(todo), len(units), len(probes), more)
 
 
 def probe(cc, root, f, text, function, objects):
