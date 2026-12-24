@@ -56,16 +56,23 @@ bool CGarage::HasCraigCollectedThisCar(int32 mi)
 	return false;
 }
 
-bool CGarage::MarkThisCarAsCollectedForCraig(int32 mi)
+static int
+FindIndexOfCarToCollect(int ct, int32 mi)
 {
-	if (mi == MI_CORPSE)
-		mi = MI_MANANA;
-	int ct = CGarages::GetCarsCollectedIndexForGarageType(m_eGarageType);
 	int index;
 	for (index = 0; index < TOTAL_COLLECTCARS_CARS; index++) {
 		if (mi == gaCarsToCollectInCraigsGarages[ct][index])
 			break;
 	}
+	return index;
+}
+
+bool CGarage::MarkThisCarAsCollectedForCraig(int32 mi)
+{
+	if (mi == MI_CORPSE)
+		mi = MI_MANANA;
+	int ct = CGarages::GetCarsCollectedIndexForGarageType(m_eGarageType);
+	int index = FindIndexOfCarToCollect(ct, mi);
 	if (index >= TOTAL_COLLECTCARS_CARS)
 		return false;
 	CGarages::CarTypesCollected[ct] |= BIT(index);
