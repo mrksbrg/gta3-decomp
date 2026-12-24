@@ -321,6 +321,17 @@ LowerToGround(CPed *ped, CVector &neededPos, CVector &autoZPos, const int &vehAn
 	}
 }
 
+static void
+RaiseToSeat(CPed *ped, CVector &neededPos, CVector &autoZPos, const int &vehAnim)
+{
+	float currentZ = ped->GetPosition().z;
+	if (IsPlayingGetInAnim(ped, vehAnim)) {
+		RiseSmoothly(ped, neededPos, currentZ);
+	} else if (ped->EnteringCar()) {
+		neededPos.z = Max(currentZ, autoZPos.z);
+	}
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -464,11 +475,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 					neededPos.z = (neededPos.z - currentZ) * zBlend + currentZ;
 				} else {
 #endif
-					if (IsPlayingGetInAnim(this, vehAnim)) {
-						RiseSmoothly(this, neededPos, currentZ);
-					} else if (EnteringCar()) {
-						neededPos.z = Max(currentZ, autoZPos.z);
-					}
+					RaiseToSeat(this, neededPos, autoZPos, vehAnim);
 #ifdef VC_PED_PORTS
 				}
 #endif
