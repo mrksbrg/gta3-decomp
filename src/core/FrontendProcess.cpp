@@ -153,6 +153,19 @@ ClearChangedKey(CMenuManager *menu)
 	StopWaitingForKey(menu);
 }
 
+static int32
+FindTypeOfControl()
+{
+	int32 TypeOfControl = KEYBOARD;
+	if (JoyButtonJustClicked)
+		TypeOfControl = JOYSTICK;
+	if (MouseButtonJustClicked)
+		TypeOfControl = MOUSE;
+	if (*pControlEdit != rsNULL)
+		TypeOfControl = KEYBOARD;
+	return TypeOfControl;
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -237,13 +250,7 @@ CMenuManager::Process(void)
 
 				JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
 
-				int32 TypeOfControl = KEYBOARD;
-				if (JoyButtonJustClicked)
-					TypeOfControl = JOYSTICK;
-				if (MouseButtonJustClicked)
-					TypeOfControl = MOUSE;
-				if (*pControlEdit != rsNULL)
-					TypeOfControl = KEYBOARD;
+				int32 TypeOfControl = FindTypeOfControl();
 
 				if (!m_bKeyIsOK) {
 					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
