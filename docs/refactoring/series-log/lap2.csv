@@ -77,3 +77,4 @@ lap2-075,src/vehicles/VehicleOccupants.cpp,smell overall code complexity,2026-12
 lap2-076,src/weapons/Weapon.cpp,smell overall code complexity,2026-12-24 00:58,edb75931f9,7.34,12,2026-12-24 00:59,fd1ff8470b,7.82,kept
 lap2-077,src/peds/PedExitCar.cpp,smell overall code complexity,2026-12-24 00:59,9bcc021512,7.74,2,2026-12-24 00:59,bd25ac5363,8.23,kept
 lap2-078,src/vehicles/CraneUpdate.cpp,smell overall code complexity,2026-12-24 01:00,3186429df0,6.55,8,2026-12-24 01:01,d9813b343c,6.95,kept
+lap2-079,src/weapons/ProjectileInfo.cpp,smell overall code complexity,2026-12-24 01:01,c466856ea1,6.87,,,,,open
