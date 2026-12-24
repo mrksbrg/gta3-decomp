@@ -184,6 +184,15 @@ AddLevelOfSector(eLevelName l, eLevelName &level, bool &multipleLevels)
 		multipleLevels = true;
 }
 
+static void
+ShowCollisionScreen()
+{
+	DMAudio.SetEffectsFadeVol(0);
+	CPad::StopPadsShaking();
+	CCollision::LoadCollisionScreen(CGame::currLevel);
+	DMAudio.Service();
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -240,10 +249,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 #endif
 		ISLAND_LOADING_IS(LOW)
 		{
-			DMAudio.SetEffectsFadeVol(0);
-			CPad::StopPadsShaking();
-			LoadCollisionScreen(CGame::currLevel);
-			DMAudio.Service();
+			ShowCollisionScreen();
 		}
 
 		CPopulation::DealWithZoneChange(ms_collisionInMemory, CGame::currLevel, false);
