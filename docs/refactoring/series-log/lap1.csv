@@ -159,4 +159,4 @@ lap1-148,src/vehicles/VehicleAccess.cpp,function CVehicle::ShufflePassengersToMa
 lap1-149,src/vehicles/Heli.cpp,function CHeli::UpdateHelis,2026-12-24 09:06,599eb5e83c,5.26,2,2026-12-24 09:06,76cdcb497d,5.57,kept
 lap1-150,src/vehicles/VehicleAccess.cpp,function CVehicle::CanPedExitCar,2026-12-24 09:09,2f97c66d7f,8.47,2,2026-12-24 09:09,24f799499d,8.61,kept
 lap1-151,src/collision/TempColModels.cpp,function CTempColModels::Initialise,2026-12-24 09:16,f21207db29,9.13,2,2026-12-24 09:17,392908db71,9.26,kept
-lap1-157,src/core/FileLoaderScene.cpp,smell LoadScene and LoadObjectInstance do everything in one function,2026-12-24 14:26,d1681a2d68,7.78,,,,,open
+lap1-157,src/core/FileLoaderScene.cpp,smell LoadScene and LoadObjectInstance do everything in one function,2026-12-24 14:26,d1681a2d68,7.78,0,2026-12-24 14:26,f9a1de9ac6,7.78,undone
