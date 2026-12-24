@@ -144,6 +144,15 @@ StartAvoidingCars(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
 }
 
+static void
+MakeCarPhysical(CVehicle* pVehicle)
+{
+	if (pVehicle->GetStatus() == STATUS_SIMPLE){
+		pVehicle->SetStatus(STATUS_PHYSICS);
+		CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+	}
+}
+
 void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pSpeed, float curSpeed)
 {
 	CVector forwardA = pVehicle->GetForward();
@@ -171,10 +180,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 		/* If cars are standing for 15 seconds, annoy one of them and make avoid cars. */
 		if (MustGiveWayToOncomingCar(pOtherEntity, pVehicle, pOtherVehicle)){ /* that comparasion though... */
 			*pSpeed = Max(curSpeed / 5, *pSpeed);
-			if (pVehicle->GetStatus() == STATUS_SIMPLE){
-				pVehicle->SetStatus(STATUS_PHYSICS);
-				SwitchVehicleToRealPhysics(pVehicle);
-			}
+			MakeCarPhysical(pVehicle);
 			StartAvoidingCars(pVehicle);
 		}
 	}
