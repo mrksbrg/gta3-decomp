@@ -648,23 +648,32 @@ def early_objects(part, constants=()):
     return objects, problems
 
 
-def early_use(whole, objects, left_out=False):
-    """Which of these globals other start-up code of the game (its merged graph) can reach.
-    `left_out`: their own start-up code is not in the graph, so all that is there counts, also
-    code of the same name in another file."""
-    others = reached(whole, [n for n in whole if START in n and (left_out or n not in objects)])
+def node(f, name, part):
+    """What the merged graph calls a name that file `f` uses. A name of the file itself (`static`, or a
+    `const` that is not `extern`) is another thing than the same name in another file."""
+    return f + "\0" + name if name in part and part[name].static else name
+
+
+def early_use(whole, objects, also=()):
+    """Which of these globals other start-up code of the game (its merged graph) can reach. `also`:
+    more start-up code that does not count as other code."""
+    others = reached(whole, [n for n in whole if START in n and n not in objects and n not in also])
     return sorted(set(objects.values()) & others)
 
 
-def whole_graph(cc, pool, root, units, own=None):
-    """`own`: {file: names of start-up code that is left out}."""
-    whole, parts = collections.defaultdict(set), list(pool.map(lambda f: compile_text(cc, f, neutral(preprocess(cc, root, f)), pieces, " /Od"), units))
-    code = {n for p in parts for n, piece in p.items() if piece.what == "code"}
-    for f, p in zip(units, parts):
+def merged(parts):
+    """The graph of all files, {file: pieces}: what runs or is read when this code runs."""
+    whole = collections.defaultdict(set)
+    shared = {n for p in parts.values() for n, piece in p.items() if piece.what == "code" and not piece.static}
+    for f, p in parts.items():
+        code = {n for n in shared if n not in p} | {n for n, piece in p.items() if piece.what == "code"}
         for n, piece in p.items():
-            if n not in (own or {}).get(f, ()):
-                whole[n] |= runs(n, piece, code)
+            whole[node(f, n, p)] |= {node(f, m, p) for m in runs(n, piece, code)}
     return whole
+
+
+def whole_graph(cc, pool, root, units):
+    return merged(dict(zip(units, pool.map(lambda f: compile_text(cc, f, neutral(preprocess(cc, root, f)), pieces, " /Od"), units))))
 
 
 COPIED = "small helpers in several files, the same code and no data of their own, "
@@ -694,22 +703,22 @@ def check_split(cc, old, new, files, texts, base, tip):
         before = pool.submit(job, old, original)
         parts = dict(zip(together, pool.map(lambda f: job(new, f), together)))
         before = before.result()
-        moved, problems, own = {}, [], {}
+        moved, problems, own = {}, [], set()
         fixed = splits.copied_constants(texts[original][0], [texts[f][1] for f in together])[0]
         for f in together:
             # what stays in the original is set up as before; of the constants with a copy, both count.
             # Others that stay may read these: pure_move() has seen that they come later in the file
             kept = splits.kept_constants(texts[f][0], texts[f][1], fixed) if f == original else []
             objects, wrong = early_objects(parts[f], fixed + kept)
-            own[f] = {s for s in objects if f != original or object_of(s, fixed + kept)}
+            own |= {node(f, s, parts[f]) for s in objects if f != original or object_of(s, fixed + kept)}
             if f == original:
                 objects, wrong = {s: o for s, o in objects.items() if object_of(s, fixed)}, []
-            moved.update(objects)
+            moved.update({node(f, s, parts[f]): node(f, o, parts[f]) for s, o in objects.items()})
             problems += wrong
         if moved and not problems:
             names = guard.git("ls-files", "src") if tip is None else guard.git("ls-tree", "-r", "--name-only", tip, "src")
             units = sorted(set(f for f in names.split() if cc.compiles(f) and os.path.exists(os.path.join(new, f))) | set(together))
-            problems = ["%s is used before main by other files" % readable(("", n)) for n in early_use(whole_graph(cc, pool, new, units, own), moved, True)]
+            problems = ["%s is used before main by other files" % n for n in sorted({readable(("", n.split("\0")[-1])) for n in early_use(whole_graph(cc, pool, new, units), moved, own)})]
     if problems:
         raise Refused("the split would change when globals are set up: " + "; ".join(problems[:4]))
     diff = split_differences(before, parts, splits.names(texts[original][0]), fixed)
