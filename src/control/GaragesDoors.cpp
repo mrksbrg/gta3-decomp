@@ -19,13 +19,13 @@ void CGarage::UpdateDoorsHeight()
 		m_pDoor1->GetMatrix().UpdateRW();
 		m_pDoor1->UpdateRwFrame();
 	}
-	if (m_pDoor2) {
-		m_pDoor2->GetMatrix().GetPosition().z = m_fDoorPos + m_fDoor2Z;
-		if (m_bRotatedDoor)
-			BuildRotatedDoorMatrix(m_pDoor2, m_fDoorPos / m_fDoorHeight);
-		m_pDoor2->GetMatrix().UpdateRW();
-		m_pDoor2->UpdateRwFrame();
-	}
+	if (!m_pDoor2)
+		return;
+	m_pDoor2->GetMatrix().GetPosition().z = m_fDoorPos + m_fDoor2Z;
+	if (m_bRotatedDoor)
+		BuildRotatedDoorMatrix(m_pDoor2, m_fDoorPos / m_fDoorHeight);
+	m_pDoor2->GetMatrix().UpdateRW();
+	m_pDoor2->UpdateRwFrame();
 }
 
 void CGarage::BuildRotatedDoorMatrix(CEntity * pDoor, float fPosition)
