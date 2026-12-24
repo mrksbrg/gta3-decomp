@@ -217,13 +217,19 @@ RunAttackAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
 }
 
 static void
+LookAt(CPed *ped, CEntity *victim)
+{
+	ped->SetLookFlag(victim, false);
+	ped->SetLookTimer(100);
+}
+
+static void
 WaitForVictimToGetUp(CPed *ped, CEntity *victim, CPed *victimPed)
 {
 	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT && victimPed->m_nPedState == PED_GETUP)
 		ped->SetWaitState(WAITSTATE_SURPRISE, nil);
 
-	ped->SetLookFlag(victim, false);
-	ped->SetLookTimer(100);
+	LookAt(ped, victim);
 }
 
 static bool
