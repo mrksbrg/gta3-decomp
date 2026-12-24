@@ -1360,7 +1360,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,AttackThreatToLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,AttackThreatToLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,AttackThreatToLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
-2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::ClearLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CanKeepObjective,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
@@ -2091,7 +2090,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,AddBlockades,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,PlayAlignAnim,src/peds/PedEnterCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedEnterCar.cpp: CPed::SetEnterCar_AllClear differs
-2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedLeader.cpp:286 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_leader->m_objective == OBJECTIVE_NONE && m_objective == OBJECTIVE_NONE"
 2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedLeader.cpp:251 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef VC_PED_PORTS"
