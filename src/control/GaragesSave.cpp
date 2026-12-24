@@ -240,6 +240,16 @@ int32 CGarages::FindMaxNumStoredCarsForGarage(uint8 type)
 	return 0;
 }
 
+static void
+SaveCarsInSafeHouses(uint8 *&buf)
+{
+	for (int i = 0; i < NUM_GARAGE_STORED_CARS; i++) {
+		WriteSaveBuf(buf, CGarages::aCarsInSafeHouse1[i]);
+		WriteSaveBuf(buf, CGarages::aCarsInSafeHouse2[i]);
+		WriteSaveBuf(buf, CGarages::aCarsInSafeHouse3[i]);
+	}
+}
+
 void CGarages::Save(uint8 * buf, uint32 * size)
 {
 #ifdef FIX_GARAGE_SIZE
@@ -261,11 +271,7 @@ void CGarages::Save(uint8 * buf, uint32 * size)
 	for (int i = 0; i < TOTAL_COLLECTCARS_GARAGES; i++)
 		WriteSaveBuf(buf, CarTypesCollected[i]);
 	WriteSaveBuf(buf, LastTimeHelpMessage);
-	for (int i = 0; i < NUM_GARAGE_STORED_CARS; i++) {
-		WriteSaveBuf(buf, aCarsInSafeHouse1[i]);
-		WriteSaveBuf(buf, aCarsInSafeHouse2[i]);
-		WriteSaveBuf(buf, aCarsInSafeHouse3[i]);
-	}
+	SaveCarsInSafeHouses(buf);
 	for (int i = 0; i < NUM_GARAGES; i++) {
 #ifdef COMPATIBLE_SAVES
 		WriteSaveBuf(buf, aGarages[i].m_eGarageType);
