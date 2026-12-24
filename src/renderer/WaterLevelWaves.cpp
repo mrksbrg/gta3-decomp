@@ -176,6 +176,26 @@ IsBoatWakeFree(RpGeometry *geometry, int32 used)
 		&& used < MAX_BOAT_WAKES;
 }
 
+static void
+SetWakeColour(RwRGBA *geomPreLights, int32 i, int32 j, RwRGBA const &color, float fWakeColor, float fDistMult)
+{
+	if ( fDistMult > 0.0f )
+	{
+		RwRGBA wakeColor;
+		
+		RwRGBAAssign(&wakeColor, &color);
+	
+		wakeColor.red   = Min(color.red   + int32(fWakeColor * fRedMult   * fDistMult), 255);
+		wakeColor.green = Min(color.green + int32(fWakeColor * fGreenMult * fDistMult), 255);
+		wakeColor.blue  = Min(color.blue  + int32(fWakeColor * fBlueMult  * fDistMult), 255);
+		
+		RwRGBAAssign(&geomPreLights[9*i+j], &wakeColor);
+	
+	}
+	else
+		RwRGBAAssign(&geomPreLights[9*i+j], &color);
+}
+
 void
 CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
 {
@@ -264,21 +284,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 
 				float fDistMult = FindWakeEffect(fVertexX, fVertexY, apBoatList);
 				
-				if ( fDistMult > 0.0f )
-				{
-					RwRGBA wakeColor;
-					
-					RwRGBAAssign(&wakeColor, &color);
-
-					wakeColor.red   = Min(color.red   + int32(fWakeColor * fRedMult   * fDistMult), 255);
-					wakeColor.green = Min(color.green + int32(fWakeColor * fGreenMult * fDistMult), 255);
-					wakeColor.blue  = Min(color.blue  + int32(fWakeColor * fBlueMult  * fDistMult), 255);
-					
-					RwRGBAAssign(&geomPreLights[9*i+j], &wakeColor);
-
-				}
-				else
-					RwRGBAAssign(&geomPreLights[9*i+j], &color);
+				SetWakeColour(geomPreLights, i, j, color, fWakeColor, fDistMult);
 				
 				
 				geomVertices[9*i+j].z = wavyVertices[9*i+j].z;
