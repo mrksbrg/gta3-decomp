@@ -577,6 +577,30 @@ CPed::Fight(void)
 	}
 }
 
+static void
+ReadHitLevel(FightMove &move, char hitLevel)
+{
+	switch (hitLevel) {
+		case 'G':
+			move.hitLevel = HITLEVEL_GROUND;
+			break;
+		case 'H':
+			move.hitLevel = HITLEVEL_HIGH;
+			break;
+		case 'L':
+			move.hitLevel = HITLEVEL_LOW;
+			break;
+		case 'M':
+			move.hitLevel = HITLEVEL_MEDIUM;
+			break;
+		case 'N':
+			move.hitLevel = HITLEVEL_NULL;
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CPed::LoadFightData(void)
 {
@@ -630,25 +654,7 @@ CPed::LoadFightData(void)
 		tFightMoves[moveId].damage = damage;
 		tFightMoves[moveId].flags = flags;
 
-		switch (hitLevel) {
-			case 'G':
-				tFightMoves[moveId].hitLevel = HITLEVEL_GROUND;
-				break;
-			case 'H':
-				tFightMoves[moveId].hitLevel = HITLEVEL_HIGH;
-				break;
-			case 'L':
-				tFightMoves[moveId].hitLevel = HITLEVEL_LOW;
-				break;
-			case 'M':
-				tFightMoves[moveId].hitLevel = HITLEVEL_MEDIUM;
-				break;
-			case 'N':
-				tFightMoves[moveId].hitLevel = HITLEVEL_NULL;
-				break;
-			default:
-				break;
-		}
+		ReadHitLevel(tFightMoves[moveId], hitLevel);
 
 		if (strcmp(animName, "null") != 0) {
 			animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, animName);
