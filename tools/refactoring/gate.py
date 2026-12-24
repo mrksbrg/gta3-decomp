@@ -48,6 +48,7 @@ import drawn  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import members  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
 import shared  # noqa: E402
@@ -574,6 +575,11 @@ def check_texts(lane, commits):
         if why:
             bad.append((c, "a helper inside an #if: " + why))
     for c in commits:
+        if "\nRecipe: S\n" not in identical.message(c):
+            try:
+                members.of(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
+            except members.Refused as e:
+                bad.append((c, "a new member function: %s" % e))
         if "\nRecipe: S\n" in identical.message(c):
             why = splits.recheck(c)
             if why:

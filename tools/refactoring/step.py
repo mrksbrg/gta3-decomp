@@ -64,6 +64,7 @@ import drawn  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import members  # noqa: E402
 import order  # noqa: E402
 import outputs  # noqa: E402
 import reach  # noqa: E402
@@ -187,6 +188,13 @@ def main():
     for name, f, left in copied.drifting(files) if a.recipe not in ("S", shared.RECIPE) else ():
         say("copied", "WARNING: %s in %s is a copy that a split has made, and %s still %s the old text. Change all copies the same way, or none "
                       "(copied.py lists them)." % (name, os.path.basename(f), ", ".join(os.path.basename(g) for g in left), "has" if len(left) == 1 else "have"))
+    try:
+        inside = members.of(files) if a.recipe != "S" else []
+    except members.Refused as e:
+        say("member", "FAIL: %s" % e)
+        return 1
+    if inside:
+        say("member", "ok, %s::%s is declared in %s, which changes nothing in other files" % (inside[0].cls, inside[0].name, os.path.basename(inside[0].header)))
     if a.recipe == "S":
         problem, moved = splits.check_split(files)
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
@@ -344,7 +352,7 @@ def main():
     elif (unready or untested or a.identical) and not machine.WINDOWS:
         evidence = identical.PENDING
         say("same", "pending: a Windows computer compares the compiled code later")
-    elif needed or machine.WINDOWS and a.recipe not in REPLAYED | {"S"} and not any(f.endswith(".h") for f in files):
+    elif needed or machine.WINDOWS and a.recipe not in REPLAYED | {"S"} and not any(f.endswith(".h") and f not in {m.header for m in inside} for f in files):
         reason = detail = ""
         try:
             cc = identical.Compiler()
@@ -442,6 +450,8 @@ def main():
         extra = [splits.save()] if a.recipe == "S" else []
         if evidence and evidence != identical.PENDING:
             extra += [log] if log else []
+        if a.recipe == "S" and splits.SHARED:
+            a.note = (a.note + "\n\n" if a.note else "") + "Variables that were static and are shared now: " + ", ".join(splits.SHARED)
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
                 "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,

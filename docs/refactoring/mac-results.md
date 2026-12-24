@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 23:12 READY, take the tools of campaign/win-01: a split may share up to ten `static` variables through its new header (`extern` there, the definition stays at its place), and a helper that needs a private member or a macro such as `MENU_X` may be a member function (Recipe E, point 2). `step.py` checks both. Take names that nothing else in the program uses. Files only, no merge. A trial with the header of the skin list in `FrontendPlayerSetup.cpp` passed. Steps in `CameraControl.cpp` find their runs again.
 - 2026-12-24 22:45 SEVERAL RANDOM CALLS IN ONE EXPRESSION no longer close a function, take the tools of campaign/win-01. `step.py` reads from the optimised code whether their order stays the same (`drawn.py`, see "Replayed lines" in the playbook). Keep the expression token by token, in its function or in one new helper; runs have to execute it only if it moves. Files only, no merge. On your computer such a step is still refused, as only Windows sees the order.
 - 2026-12-24 22:45 `step.py` counts what a new helper gives back: more than two values are refused. For Recipe D, calls that differ in more than one value are refused: use Recipe M. Steps that are already accepted stay.
 - 2026-12-24 22:57 PASSED: campaign/lap2-14 at dbf8ee4149 and campaign/mac-05 at 4f75e9ce1a, merged together with master 3c39672163, 142 of 142
@@ -286,6 +287,10 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 23:21 IDENTICAL `93b41438f8be1484ccb61741f847f26938fdd4ec` refactor(ParticleAdd): simplify CEntity::AddSteamsFromGround
+- 2026-12-24 23:21 NOT IDENTICAL `730156910046a61dbd505eff7da92df29e8dcc05` refactor(AudioLogicVehicle): simplify cAudioManager::ProcessSpecial: src/audio/AudioLogicVehicle.cpp:133 is a preprocessor line or switched off in this build, so the comparison cannot see the change: else {. Other settings do not prove it either: src/audio/AudioLogicVehicle.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
+- 2026-12-24 23:20 NOT IDENTICAL `ceb8beff3c9fd5ddfde6e7d547587928539669d7` refactor(WaterLevelRender): simplify CWaterLevel::RenderWater: src/renderer/WaterLevelRender.cpp:319 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevelRender.cpp with FIX_BUGS off: CWaterLevel::RenderWater differs
+- 2026-12-24 23:20 NOT IDENTICAL `3d3855fdfd707c08b05de78aab1b3c3595e36527` refactor(Script3Commands700): simplify ProcessCommands700To799: not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs
 - 2026-12-24 23:10 IDENTICAL `591c5665b34425ba5459341154e4d77d0688e936` refactor(Weather): simplify UpdateRain
 - 2026-12-24 23:10 IDENTICAL `456b9dcf939a030de1de5bae6006bd389e6f0ef3` refactor(Script4World): simplify CTheScripts::AddToInvisibilitySwapArray
 - 2026-12-24 23:10 NOT IDENTICAL `1697a399727d6b9974f78f413fbf879db0c55f11` refactor(Train): simplify ProcessTrainAnnouncements: not the same code in src/vehicles/Train.cpp: ProcessTrainAnnouncements differs; ProcessTrainAnnouncements is gone; CTrain::UpdateTrains differs
