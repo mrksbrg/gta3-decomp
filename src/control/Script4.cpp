@@ -85,6 +85,13 @@ SwapBoundsIfReversed(float &inf, float &sup, int32 infParam, int32 supParam)
 	}
 }
 
+static void
+PutOnGroundIfNoHeight(CVector &pos)
+{
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -788,8 +795,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
 		CVector pos = *(CVector*)&ScriptParams[1];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+		PutOnGroundIfNoHeight(pos);
 		if (pPed->bInVehicle){
 			if (pPed->m_pMyVehicle->bIsBus)
 				pPed->bRenderPedInCar = true;
