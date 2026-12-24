@@ -15,6 +15,18 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 03:17 NOT READY: campaign/mac-04 at f8f92d53ec04d8a18585e36491f638bbe638e03e passed 112 of 112, but holds the commits to undo above or below this line
+- 2026-12-24 03:17 PASSED: campaign/lap2-06 at 8d26eb14b0 and campaign/mac-04 at f8f92d53ec, merged together with master b8e6ab6d70, 112 of 112
+- 2026-12-24 03:13 FAILED: undo d7706291b15e1c3c194a4a8745a9ed07b94de10f, not the same code in src/control/ScriptCommands0.cpp: CRunningScript::ProcessCommands0To99 differs
+- 2026-12-24 03:13 FAILED: undo fe95dae3780ca67bfeb6176a7fe167b7e457e1ce, not the same code in src/control/Script6.cpp: CRunningScript::ProcessCommands1100To1199 differs
+- 2026-12-24 03:13 FAILED: undo be36b463eda236e2d864e45f681b970d87cb3348, not the same code in src/control/Script6.cpp: CRunningScript::ProcessCommands1100To1199 differs
+- 2026-12-24 03:13 FAILED: undo 624ddef1cbab53118f8e968a78038886ccc7157b, not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs
+- 2026-12-24 03:13 FAILED: undo e1e5f9e2ce5f560c4601d95dde57d968c24d5f1c, not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs
+- 2026-12-24 03:13 FAILED: undo 359f4da042596b2ea79ba0938a5140a8ed9af6b9, not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead1 differs; RwTexDictionaryGtaStreamRead differs
+- 2026-12-24 03:13 FAILED: undo 1112a2962b87eda090d7cc9853f45bd26458dadc, not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead1 differs; RwTexDictionaryGtaStreamRead1 is gone
+- 2026-12-24 03:13 FAILED: undo 1aeea5c7b5f06deb70e10514be9f5e5bf0262585, not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead differs; RwTexDictionaryGtaStreamRead is gone
+- 2026-12-24 03:13 FAILED: undo 8cefbd73bb3337bfbef8d62c47d18ab7b1a236af, not the same code in src/control/Script3Commands600.cpp: CreateMissionObject is new; CRunningScript::ProcessCommands600To699 differs; CRunningScript::ProcessCommands600To699 is new; CRunningScript::ProcessCommands600To699 is gone
+- 2026-12-24 03:13 FAILED: undo 9541d336c5e5fa96236c86f863c2186596f4efff, not the same code in src/control/Script5.cpp: CRunningScript::DoDeatharrestCheck differs
 - 2026-12-24 02:06 PASSED: campaign/mac-04 at 578a99d0b4cccefaeed17d46a9dcb33545733f85, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 97 of 97
 - 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76 and campaign/mac-04 at 578a99d0b4, merged together with master b8e6ab6d70, 97 of 97
 - 2026-12-24 01:02 PASSED: campaign/mac-04 at 66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
@@ -429,3 +441,78 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `fd599f97fc599185eae2908e88af33b3facbd065` | refactor(Garages): split src/control/GaragesCamera.cpp, src/control/GaragesCollect.cpp off | identical code | passed |
 | `578a99d0b4cccefaeed17d46a9dcb33545733f85` | refactor(Renderer): split src/renderer/RendererCull.cpp off | identical code | passed |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..578a99d0b4cccefaeed17d46a9dcb33545733f85` | 115 commits | all 97 runs, merged with 30dcccbb76 | passed |
+| `e1b7c36faa903cc9696d2187981cbda83c1a8afd` | refactor(Script3): simplify CRunningScript::ProcessCommands500To599 | identical code | passed |
+| `cb1fa2d899287251106df1e1f4f69768649147a5` | refactor(Script3): simplify CRunningScript::ProcessCommands500To599 | identical code | passed |
+| `e0b3121a44fa0082edf4d7d60689c97d42f1f289` | refactor(Script3): simplify CRunningScript::ProcessCommands500To599 | identical code | passed |
+| `d5c69786be94caae57784476faf840efff87a472` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `9c62408cc94cf544045d6e2021546c7d4806a7ed` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `64fd748f71bf5e02b730d7e3154890527ab60ed5` | refactor(Garages): split src/control/GaragesHideOut.cpp, src/control/GaragesMessages.cpp off | identical code | passed |
+| `53a257a0311062a78f4cb88552173ff30b865500` | refactor(GaragesTest): simplify CGarage::IsEntityTouching3D | identical code | passed |
+| `0e250ef38f9119fd71874f02c8b6140ac9ab29cf` | refactor(GaragesTest): simplify CGarage::IsAnyOtherCarTouchingGarage | identical code | passed |
+| `ca168ad26cc3ef017a10eaadc6606a99c0011e26` | refactor(GaragesTest): simplify CGarage::IsAnyOtherPedTouchingGarage | identical code | passed |
+| `25f2188ddf6cd6095d079839aecf8f9f6f48b829` | refactor(Script2): simplify CRunningScript::ProcessCommands300To399 | identical code | passed |
+| `1ddef18e615859b8ec79c782a3e9a674d759bfd3` | refactor(Script2): simplify CRunningScript::ProcessCommands300To399 | identical code | passed |
+| `5dc442bf7c4d24d76437318df2c9365e7323e840` | refactor(Script2): simplify CRunningScript::ProcessCommands300To399 | identical code | passed |
+| `d9cf1f55cd6baa6c323e90dce2baa1bfd13575da` | refactor(Script2): simplify CRunningScript::ProcessCommands300To399 | identical code | passed |
+| `af6bf542e0300d23d443b3e8abe79454048eda69` | refactor(Script2): simplify CRunningScript::ProcessCommands300To399 | identical code | passed |
+| `6aa4e8f6f9cf8ddb3ae9d4335eb2e9f3c0f099ae` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `c0a711a231c3043b59d414d674f01fcfb1118054` | refactor(Script3): simplify CRunningScript::ProcessCommands500To599 | identical code | passed |
+| `d695248a8f5a36e31b34589345682379947d4ffa` | refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699 | identical code | passed |
+| `dc78edfc9bd28d111fe1ad624b93b58c06c6c5a6` | refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699 | identical code | passed |
+| `8b6c61fc759d28eeba0a3416a4da5cef2a423136` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `157554b50e6c36af91eb5461c3acf7effe607868` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `df680954d90fffc7704e3dfef3d6767667b5a724` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `25a7ccf62062c3dbb7274f905094cc9b53aa90a5` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `3ab64fde733a789066ce51b852c0ca726da232af` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `edc311e5d83b52bd99d52746936ea4e36f11e344` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `e46fcb261f1ea3b47e2ac69c9d097871e33ded47` | refactor(Script4): simplify CRunningScript::ProcessCommands800To899 | identical code | passed |
+| `f6845ab6ee8ef0ab5abcaa69a82409b5c6a6934d` | refactor(Script4): simplify CRunningScript::ProcessCommands800To899 | identical code | passed |
+| `ad4bc0a4b9a9b3aff1772005d387be4c02064465` | refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `0d1c1d546af0d1ef4a2cfd7116ae21a08f6484e7` | refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `0a891292499bfe8ea1037a36588a85a0e4e6872f` | refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `bf8eb04f4771bab361620d5fae4858fe202c77f9` | refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `1613b8fb11315ee74e2ff753ee2a57d7b21d9ef4` | refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `b66a71f40bb75e2273a4905e573d07d8a6306ff9` | refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `e9896e63676fdc4169abf35cf6421e1ee99601bd` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `cebea2a31466b036865b893d928fcf57baa3b258` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `23f93cd69217f1ec4b3847d8fbdbb29c204a1e1a` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `681866e84ebbd4476acfe466e376d316f50d61e6` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `c815384f67d987557f7c4f792bb6834f16812fc1` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `a45339a59dfd9a4d3db61009f28b6d8a66298a03` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `897f6ab31d625dca10953877128a2ab29127e525` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `24ae58caad03c703b9202ee576f7d91c97be2c36` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `5d8f66a167ae42918142fe7e2fbe31d5ffa70e59` | refactor(Script2Commands400): simplify CRunningScript::ProcessCommands400To499 | identical code | passed |
+| `4296a4c20f1593bc7bcb12758cbac101791ccf81` | refactor(Script3): simplify CRunningScript::ProcessCommands500To599 | identical code | passed |
+| `e894d84600fd2eb339cc55c98f0b9c4422239efe` | refactor(Script3): simplify CRunningScript::ProcessCommands500To599 | identical code | passed |
+| `95953e0f54007a5fa4cc38dcb01b34e5d33e6b6e` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `4d9a8b602b8328fa61618d8c3f8735a1a734ed5e` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `3777ea854a912c5239b42f0b226d6ee40022ef63` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `491c4a09c8a4cc03a6b0d375c3f3512a6da27cee` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | identical code | passed |
+| `5da60ebc5b79e4b54c7562c1268ed10c8e46dda6` | refactor(Script4Commands900): simplify CRunningScript::ProcessCommands900To999 | identical code | passed |
+| `7e2c7bfe906f224a1392db1b3f57babac9b7425c` | refactor(Script6): simplify CRunningScript::ProcessCommands1000To1099 | identical code | passed |
+| `e7d7eed5aca394d4492b9055439487436b7136df` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `0cd38b264e606ebb9f33c81b6a1f0d469220af62` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `16f7c401162bdcf53e70287d649200315aecbc99` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `647f319f73f1b05984610d72aeeb56437b8e763a` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `31d2d3334bfb6f158ef5d5c934b4a2cd8d9cf656` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `2071c38b2e044d92861f1a78e1b2ee1c67367dc4` | refactor(ScriptCommands100): simplify CRunningScript::ProcessCommands100To199 | identical code | passed |
+| `86107b22367fb401604831b0f38bfa75a9b63585` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `e032feb9462910ab7f92a902bc34a1d1d36ed6ee` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `97d48c9cf258acb591d8cc84b1f6283d2376fd35` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `52ae3be0a1e937efb79cfd0686e411fb56a60c65` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `396c39dcebf2a1954b95464b41a4159c12b49b07` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `c4b829bec67e58a990617d473108de80338673c3` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | identical code | passed |
+| `defc68e10ccb34cd64e47fbc3a094bab22c51616` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `2ca79c4fcf4709fc2503131f06b3f9e258c41a7a` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `6902a2404bbcc8577e6a452e0028ec90baffded1` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `9541d336c5e5fa96236c86f863c2186596f4efff` | refactor(Script5): simplify CRunningScript::DoDeatharrestCheck | text and compiled code | refused: not the same code in src/control/Script5.cpp: CRunningScript::DoDeatharrestCheck differs |
+| `8cefbd73bb3337bfbef8d62c47d18ab7b1a236af` | refactor(Script3Commands600): simplify CRunningScript::ProcessCommands600To699 | text and compiled code | refused: not the same code in src/control/Script3Commands600.cpp: CreateMissionObject is new; CRunningScript::ProcessCommands600To699 differs; CRunningScript::ProcessCommands600To699 is new; CRunningScript::ProcessCommands600To699 is gone |
+| `1aeea5c7b5f06deb70e10514be9f5e5bf0262585` | refactor(TexRead): simplify RwTexDictionaryGtaStreamRead | text and compiled code | refused: not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead differs; RwTexDictionaryGtaStreamRead is gone |
+| `1112a2962b87eda090d7cc9853f45bd26458dadc` | refactor(TexRead): simplify RwTexDictionaryGtaStreamRead1 | text and compiled code | refused: not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead1 differs; RwTexDictionaryGtaStreamRead1 is gone |
+| `359f4da042596b2ea79ba0938a5140a8ed9af6b9` | refactor(TexRead): simplify RwTexDictionaryGtaStreamRead2 | text and compiled code | refused: not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead1 differs; RwTexDictionaryGtaStreamRead differs |
+| `e1e5f9e2ce5f560c4601d95dde57d968c24d5f1c` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | text and compiled code | refused: not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs |
+| `624ddef1cbab53118f8e968a78038886ccc7157b` | refactor(Script3Commands700): simplify CRunningScript::ProcessCommands700To799 | text and compiled code | refused: not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs |
+| `be36b463eda236e2d864e45f681b970d87cb3348` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | text and compiled code | refused: not the same code in src/control/Script6.cpp: CRunningScript::ProcessCommands1100To1199 differs |
+| `fe95dae3780ca67bfeb6176a7fe167b7e457e1ce` | refactor(Script6): simplify CRunningScript::ProcessCommands1100To1199 | text and compiled code | refused: not the same code in src/control/Script6.cpp: CRunningScript::ProcessCommands1100To1199 differs |
+| `d7706291b15e1c3c194a4a8745a9ed07b94de10f` | refactor(ScriptCommands0): simplify CRunningScript::ProcessCommands0To99 | text and compiled code | refused: not the same code in src/control/ScriptCommands0.cpp: CRunningScript::ProcessCommands0To99 differs |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..f8f92d53ec04d8a18585e36491f638bbe638e03e` | 218 commits | all 112 runs, merged with 8d26eb14b0 | passed |
