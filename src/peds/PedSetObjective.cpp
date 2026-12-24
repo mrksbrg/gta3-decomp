@@ -213,6 +213,14 @@ SeekArea(CPed *ped, CVector &dest)
 	ped->bUsePedNodeSeek = true;
 }
 
+static void
+GuardSpot(CPed *ped, const CVector &dest)
+{
+	ped->m_vecSeekPosEx = dest;
+	ped->m_distanceToCountSeekDoneEx = 5.0f;
+	ped->SetMoveState(PEDMOVE_STILL);
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest)
 {
@@ -239,9 +247,7 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 	bObjectiveCompleted = false;
 	switch (newObj) {
 		case OBJECTIVE_GUARD_SPOT:
-			m_vecSeekPosEx = dest;
-			m_distanceToCountSeekDoneEx = 5.0f;
-			SetMoveState(PEDMOVE_STILL);
+			GuardSpot(this, dest);
 			break;
 		case OBJECTIVE_GUARD_AREA:
 		case OBJECTIVE_WAIT_IN_CAR:
