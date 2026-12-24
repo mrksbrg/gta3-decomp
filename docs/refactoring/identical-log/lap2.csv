@@ -2024,3 +2024,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
 2026-12-24,,E,CPhysical::ApplyCollision,src/entities/PhysicalImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalImpact.cpp: CPhysical::ApplyCollision differs
 2026-12-24,,E,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectorList.cpp: CPhysical::ProcessCollisionSectorList differs
+2026-12-24,,E,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,identical,19.44.35230,d06a7ceb3560,

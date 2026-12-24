@@ -338,6 +338,14 @@ IsFallenStreetLightHit(CPhysical *A, CPhysical *B)
 		A->GetUp().z < 0.66f;
 }
 
+static void
+PassThroughSurrounding(CPhysical *A, CPed *Aped, bool &skipCollision)
+{
+	skipCollision = true;
+	if(!Aped->bKnockedUpIntoAir)
+		A->bSkipLineCol = true;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -403,9 +411,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				skipCollision = true;
 				A->bSkipLineCol = true;
 			}else if(IsPedInside(A, B, Aped)){
-				skipCollision = true;
-				if(!Aped->bKnockedUpIntoAir)
-					A->bSkipLineCol = true;
+				PassThroughSurrounding(A, Aped, skipCollision);
 			}else if(B->IsPed() && Bped->m_pCollidingEntity == A){
 				skipCollision = true;
 				A->bSkipLineCol = true;
