@@ -125,3 +125,4 @@ lap2-123,src/vehicles/CarRender.cpp,smell complex method,2026-12-24 04:29,5c6c28
 lap2-124,src/peds/PopulationZones.cpp,smell overall code complexity,2026-12-24 05:18,11b4ed27eb,8.41,2,2026-12-24 05:18,86d37be7d0,8.41,undone
 lap2-125,src/peds/PedFight.cpp,smell overall code complexity,2026-12-24 05:20,a67507f3e0,3.87,8,2026-12-24 05:22,718bcf8b4f,4.03,kept
 lap2-126,src/objects/ParticleObjectUpdate.cpp,smell overall code complexity,2026-12-24 06:12,8e0c5f4591,7.13,2,2026-12-24 06:12,7c1c9682c9,7.14,kept
+lap2-127,src/peds/PedPointGun.cpp,smell overall code complexity,2026-12-24 06:33,42c54900e9,8.41,,,,,open
