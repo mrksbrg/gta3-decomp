@@ -710,21 +710,27 @@ FollowRoute(CPed *ped)
 }
 
 static void
+SeekOrLeaveSolicitedCar(CPed *ped)
+{
+	if (ped->m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
+		if (!ped->bInVehicle) {
+			ped->SetObjective(OBJECTIVE_NONE);
+			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+			ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
+			if (ped->IsPedInControl())
+				ped->m_pMyVehicle = nil;
+		}
+	} else {
+		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_SOLICIT)
+			ped->SetSeekCar(ped->m_carInObjective, 0);
+	}
+}
+
+static void
 SolicitVehicle(CPed *ped)
 {
 	if (ped->m_carInObjective) {
-		if (ped->m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
-			if (!ped->bInVehicle) {
-				ped->SetObjective(OBJECTIVE_NONE);
-				ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
-				ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
-				if (ped->IsPedInControl())
-					ped->m_pMyVehicle = nil;
-			}
-		} else {
-			if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_SOLICIT)
-				ped->SetSeekCar(ped->m_carInObjective, 0);
-		}
+		SeekOrLeaveSolicitedCar(ped);
 	} else {
 		ped->RestorePreviousObjective();
 		ped->RestorePreviousState();
