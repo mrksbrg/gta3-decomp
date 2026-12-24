@@ -1405,3 +1405,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,IsNoUsableCar,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCranes::AddThisOneCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCranes::DeActivateCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCranes::ActivateCrane,src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,

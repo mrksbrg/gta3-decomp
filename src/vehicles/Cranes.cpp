@@ -179,6 +179,14 @@ FindPickupHeight(bool bIsCrusher, bool bIsMilitary, float X, float Y)
 	return Z;
 }
 
+static void
+CollectNothingYet(CCrane *pCrane)
+{
+	pCrane->m_nCraneStatus = CCrane::ACTIVATED;
+	pCrane->m_pVehiclePickedUp = nil;
+	pCrane->m_nVehiclesCollected = 0;
+}
+
 void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, float fDropOffX, float fDropOffY, float fDropOffZ, float fHeading, bool bIsCrusher, bool bIsMilitary, float fPosX, float fPosY)
 {
 	float fMinDistance = MAX_DISTANCE;
@@ -207,9 +215,7 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	pCrane->m_vecDropoffTarget.x = fDropOffX;
 	pCrane->m_vecDropoffTarget.y = fDropOffY;
 	pCrane->m_vecDropoffTarget.z = fDropOffZ;
-	pCrane->m_nCraneStatus = CCrane::ACTIVATED;
-	pCrane->m_pVehiclePickedUp = nil;
-	pCrane->m_nVehiclesCollected = 0;
+	CollectNothingYet(pCrane);
 	pCrane->m_fDropoffHeading = fHeading;
 	pCrane->m_bIsCrusher = bIsCrusher;
 	pCrane->m_bIsMilitaryCrane = bIsMilitary;
