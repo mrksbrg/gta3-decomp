@@ -325,3 +325,4 @@ lap2-323,src/audio/AudioCollision.cpp,smell AddCollisionToRequestedQueue is nest
 lap2-324,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is complex,2026-12-24 22:35,6e98126681,8.77,1,2026-12-24 22:36,d5a985236e,8.89,kept
 lap2-325,src/control/PathPedRoute.cpp,smell AddNodesAround has the same block twice,2026-12-24 22:53,0e1fd7f49d,8.44,1,2026-12-24 22:53,e3f3b3ef84,8.79,kept
 lap2-326,src/peds/PedFightStrike.cpp,smell FightStrike is complex,2026-12-24 22:53,587f769f21,7.47,0,2026-12-24 22:54,5764fcdc7c,7.47,undone
+lap2-327,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon has a complex condition,2026-12-24 22:54,5bcd2e0000,7.32,,,,,open
