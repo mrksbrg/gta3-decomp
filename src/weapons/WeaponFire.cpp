@@ -51,6 +51,17 @@ IsReadyFlamethrower(CWeapon *weapon)
 }
 
 static void
+MarkPedAsShooting(CPed *shooterPed, bool &isPlayer)
+{
+	shooterPed->bIsShooting = true;
+
+	if (shooterPed->IsPlayer())
+		isPlayer = true;
+
+	DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+}
+
+static void
 RegisterShot(CWeapon *weapon, CEntity *shooter)
 {
 	bool isPlayer = false;
@@ -59,12 +70,7 @@ RegisterShot(CWeapon *weapon, CEntity *shooter)
 	{
 		CPed* shooterPed = (CPed*)shooter;
 
-		shooterPed->bIsShooting = true;
-
-		if (shooterPed->IsPlayer())
-			isPlayer = true;
-
-		DMAudio.PlayOneShot(shooterPed->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+		MarkPedAsShooting(shooterPed, isPlayer);
 	}
 
 	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
