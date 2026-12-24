@@ -267,6 +267,15 @@ StoreLightStatus(CAutomobile *car, int *oldLightStatus)
 		oldLightStatus[i] = car->Damage.GetLightStatus((eLights)i);
 }
 
+static void
+DamageBoot(CAutomobile *car, float impulse, float impulseMult, bool &doubleMoney)
+{
+	if(car->Damage.ApplyDamage(COMPONENT_DOOR_BOOT, impulse*impulseMult, car->pHandling->fCollisionDamageMultiplier)){
+		car->SetDoorDamage(CAR_BOOT, DOOR_BOOT);
+		doubleMoney = true;
+	}
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
@@ -335,10 +344,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			case CAR_PIECE_BOOT:
 					GetComponentWorldPosition(CAR_BOOT, pos);
 					dmgDrawCarCollidingParticles(pos, impulse);
-					if(Damage.ApplyDamage(COMPONENT_DOOR_BOOT, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
-						SetDoorDamage(CAR_BOOT, DOOR_BOOT);
-						doubleMoney = true;
-					}
+					DamageBoot(this, impulse, impulseMult, doubleMoney);
 				}
 				break;
 
