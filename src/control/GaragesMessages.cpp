@@ -75,11 +75,17 @@ void CGarages::PrintMessages()
 	}
 }
 
+static bool
+IsShowingMessage(const char *text)
+{
+	return strcmp(text, CGarages::MessageIDString) == 0 &&
+		CTimer::GetTimeInMilliseconds() >= CGarages::MessageStartTime &&
+		CTimer::GetTimeInMilliseconds() <= CGarages::MessageEndTime;
+}
+
 void CGarages::TriggerMessage(const char* text, int16 num1, uint16 time, int16 num2)
 {
-	if (strcmp(text, MessageIDString) == 0 &&
-		CTimer::GetTimeInMilliseconds() >= MessageStartTime &&
-		CTimer::GetTimeInMilliseconds() <= MessageEndTime) {
+	if (IsShowingMessage(text)) {
 		if (CTimer::GetTimeInMilliseconds() - MessageStartTime <= 500)
 			return;
 		MessageStartTime = CTimer::GetTimeInMilliseconds() - 500;
