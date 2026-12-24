@@ -286,4 +286,4 @@ lap2-284,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cp
 lap2-285,src/audio/sampman_miles.cpp,smell set_new_provider and StartStreamedFile are complex,2026-12-24 21:00,fc138378e6,2.34,10,2026-12-24 21:02,67b1d6ba6c,2.66,kept
 lap2-286,src/audio/sampman_miles.cpp,smell _FindMP3s is complex and deeply nested,2026-12-24 21:03,9fca1da2aa,2.66,10,2026-12-24 21:05,a81c4d440e,2.73,kept
 lap2-287,src/audio/sampman_milesChannels.cpp,smell overall code complexity,2026-12-24 21:09,3560f2ad7a,6.89,4,2026-12-24 21:10,cc56656800,7.1,kept
-lap2-288,src/audio/sampman_milesBanks.cpp,smell complex conditional in LoadSampleBank,2026-12-24 21:10,6e432a06ca,8.81,,,,,open
+lap2-288,src/audio/sampman_milesBanks.cpp,smell complex conditional in LoadSampleBank,2026-12-24 21:10,6e432a06ca,8.81,2,2026-12-24 21:10,845d0d5423,9.38,kept
