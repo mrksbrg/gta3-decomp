@@ -488,6 +488,28 @@ CEntity::GetIsOnScreenComplex(void)
 	return TheCamera.IsBoxVisible(boundBox, &TheCamera.GetCameraMatrix());
 }
 
+static void
+GetOverlapList(CSector *s, uint32 type, CPtrList *&list)
+{
+	switch(type){
+	case ENTITY_TYPE_BUILDING:
+		list = &s->m_lists[ENTITYLIST_BUILDINGS_OVERLAP];
+		break;
+	case ENTITY_TYPE_VEHICLE:
+		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
+		break;
+	case ENTITY_TYPE_PED:
+		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
+		break;
+	case ENTITY_TYPE_OBJECT:
+		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
+		break;
+	case ENTITY_TYPE_DUMMY:
+		list = &s->m_lists[ENTITYLIST_DUMMIES_OVERLAP];
+		break;
+	}
+}
+
 static CPtrList*
 GetSectorList(CSector *s, uint32 type, bool isMiddle)
 {
@@ -509,23 +531,8 @@ GetSectorList(CSector *s, uint32 type, bool isMiddle)
 	case ENTITY_TYPE_DUMMY:
 		list = &s->m_lists[ENTITYLIST_DUMMIES];
 		break;
-	}else switch(type){
-	case ENTITY_TYPE_BUILDING:
-		list = &s->m_lists[ENTITYLIST_BUILDINGS_OVERLAP];
-		break;
-	case ENTITY_TYPE_VEHICLE:
-		list = &s->m_lists[ENTITYLIST_VEHICLES_OVERLAP];
-		break;
-	case ENTITY_TYPE_PED:
-		list = &s->m_lists[ENTITYLIST_PEDS_OVERLAP];
-		break;
-	case ENTITY_TYPE_OBJECT:
-		list = &s->m_lists[ENTITYLIST_OBJECTS_OVERLAP];
-		break;
-	case ENTITY_TYPE_DUMMY:
-		list = &s->m_lists[ENTITYLIST_DUMMIES_OVERLAP];
-		break;
-	}
+	}else
+		GetOverlapList(s, type, list);
 	return list;
 }
 
