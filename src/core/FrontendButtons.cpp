@@ -399,6 +399,17 @@ CheckUpAndDown(CMenuManager *menu, bool &goUp, bool &goDown)
 	}
 }
 
+static void
+SelectRadioUnderMouse(CMenuManager *menu)
+{
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	menu->m_PrefsRadioStation = menu->m_nHoverOption - HOVEROPTION_RADIO_0;
+	menu->SaveSettings();
+	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
+	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
+	OutputDebugString("FRONTEND RADIO STATION CHANGED");
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -445,12 +456,7 @@ CMenuManager::ProcessButtonPresses(void)
 			}
 		} else if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
 			if (m_nHoverOption >= HOVEROPTION_RADIO_0 && m_nHoverOption <= HOVEROPTION_RADIO_9) {
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = m_nHoverOption - HOVEROPTION_RADIO_0;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
+				SelectRadioUnderMouse(this);
 			} else if (m_nHoverOption == HOVEROPTION_RANDOM_ITEM
 				&& aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action != MENUACTION_RESUME) {
 				m_nCurrOption = m_nOptionMouseHovering;
