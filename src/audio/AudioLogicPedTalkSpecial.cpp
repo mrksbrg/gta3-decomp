@@ -5,6 +5,24 @@
 #include "General.h"
 #include "Ped.h"
 
+static uint32
+GetOtherCharacterTalkSfx(cAudioManager *audio, char *modelName, uint16 sound)
+{
+	if (!CGeneral::faststricmp(modelName, "cat"))
+		return audio->GetCatalinaTalkSfx(sound);
+	if (!CGeneral::faststricmp(modelName, "bomber"))
+		return audio->GetBomberTalkSfx(sound);
+	if (!CGeneral::faststricmp(modelName, "s_guard"))
+		return audio->GetSecurityGuardTalkSfx(sound);
+	if (!CGeneral::faststricmp(modelName, "chunky"))
+		return audio->GetChunkyTalkSfx(sound);
+	if (!CGeneral::faststricmp(modelName, "asuka"))
+		return audio->GetGenericFemaleTalkSfx(sound);
+	if (!CGeneral::faststricmp(modelName, "maria"))
+		return audio->GetGenericFemaleTalkSfx(sound);
+	return audio->GetGenericMaleTalkSfx(sound);
+}
+
 uint32
 cAudioManager::GetSpecialCharacterTalkSfx(uint32 modelIndex, uint16 sound)
 {
@@ -17,19 +35,7 @@ cAudioManager::GetSpecialCharacterTalkSfx(uint32 modelIndex, uint16 sound)
 		return GetMistyTalkSfx(sound);
 	if (!CGeneral::faststricmp(modelName, "ojg") || !CGeneral::faststricmp(modelName, "ojg_p"))
 		return GetOldJapTalkSfx(sound);
-	if (!CGeneral::faststricmp(modelName, "cat"))
-		return GetCatalinaTalkSfx(sound);
-	if (!CGeneral::faststricmp(modelName, "bomber"))
-		return GetBomberTalkSfx(sound);
-	if (!CGeneral::faststricmp(modelName, "s_guard"))
-		return GetSecurityGuardTalkSfx(sound);
-	if (!CGeneral::faststricmp(modelName, "chunky"))
-		return GetChunkyTalkSfx(sound);
-	if (!CGeneral::faststricmp(modelName, "asuka"))
-		return GetGenericFemaleTalkSfx(sound);
-	if (!CGeneral::faststricmp(modelName, "maria"))
-		return GetGenericFemaleTalkSfx(sound);
-	return GetGenericMaleTalkSfx(sound);
+	return GetOtherCharacterTalkSfx(this, modelName, sound);
 }
 
 uint32
