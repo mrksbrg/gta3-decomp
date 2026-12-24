@@ -60,6 +60,14 @@ TurnPedWithAim(const CVector &Front)
 }
 
 static void
+LookWhereTargetFaces(CCam *cam)
+{
+	cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+	cam->Alpha = 0.0f;
+	cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+}
+
+static void
 PlaceCamAtHead(CCam *cam)
 {
 	RwV3d HeadPos;
@@ -94,9 +102,7 @@ static void
 ResetWeaponCam(CCam *cam, bool &FailedTestTwelveFramesAgo)
 {
 	if(cam->ResetStatics){
-		cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
-		cam->Alpha = 0.0f;
-		cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		LookWhereTargetFaces(cam);
 		FailedTestTwelveFramesAgo = false;
 		// static DPadVertical unused
 		// static DPadHorizontal unused
@@ -216,9 +222,7 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 	TargetCoors = CameraTarget;
 
 	if(ResetStatics){
-		Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		Alpha = 0.0f;
-		m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
+		LookWhereTargetFaces(this);
 		FailedTestTwelveFramesAgo = false;
 		// static DPadVertical unused
 		// static DPadHorizontal unused
@@ -350,9 +354,7 @@ LookFromPedHead(CCam *cam, const CVector &CameraTarget, CVector &TargetCoors)
 	TargetCoors = CameraTarget;
 
 	if(cam->ResetStatics){
-		cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
-		cam->Alpha = 0.0f;
-		cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		LookWhereTargetFaces(cam);
 		FailedTestTwelveFramesAgo = false;
 		// static DPadVertical unused
 		// static DPadHorizontal unused
@@ -392,9 +394,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		Alpha = 0.0f;
 		m_fInitialPlayerOrientation = TargetOrientation;
 		if(CamTargetEntity->IsPed()){
-			Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-			Alpha = 0.0f;
-			m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
+			LookWhereTargetFaces(this);
 		}
 		DontLookThroughWorldFixer = 0.0f;
 	}
@@ -483,9 +483,7 @@ ResetFirstPersonView(CCam *cam, const CVector &HeadPos, float TargetOrientation)
 	cam->Alpha = 0.0f;
 	cam->m_fInitialPlayerOrientation = TargetOrientation;
 	if(cam->CamTargetEntity->IsPed()){	// useless check
-		cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
-		cam->Alpha = 0.0f;
-		cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		LookWhereTargetFaces(cam);
 		// FailedTestTwelveFramesAgo = false;
 		cam->m_bCollisionChecksOn = true;
 	}
@@ -669,9 +667,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	static float TargetFOV = 0.0f;
 
 	if(ResetStatics){
-		Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		Alpha = 0.0f;
-		m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
+		LookWhereTargetFaces(this);
 		FailedTestTwelveFramesAgo = false;
 		// static DPadVertical unused
 		// static DPadHorizontal unused
