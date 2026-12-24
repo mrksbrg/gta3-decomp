@@ -241,14 +241,6 @@ ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 
 			switch ( vertType3 )
 			{
 				case 0:
-				{
-					int32 out = numVerts++ + edge.firstOut;
-
-					CopyShadowVertex(List, Texture, out, in);
-					
-					break;
-				}
-
 				case 1:
 				{
 					int32 out = numVerts++ + edge.firstOut;
