@@ -467,6 +467,18 @@ ApplyVideoMode(CMenuManager *menu)
 	}
 }
 
+static void
+ChangeSpeakers(CMenuManager *menu, int changeValueBy)
+{
+	if (menu->m_nPrefsAudio3DProviderIndex != -1) {
+		menu->m_PrefsSpeakers -= changeValueBy;
+		menu->m_PrefsSpeakers = Clamp(menu->m_PrefsSpeakers, 0, 2);
+		DMAudio.SetSpeakerConfig(menu->m_PrefsSpeakers);
+		menu->SaveSettings();
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1132,13 +1144,7 @@ CMenuManager::ProcessButtonPresses(void)
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 				break;
 			case MENUACTION_SPEAKERCONF:
-				if (m_nPrefsAudio3DProviderIndex != -1) {
-					m_PrefsSpeakers -= changeValueBy;
-					m_PrefsSpeakers = Clamp(m_PrefsSpeakers, 0, 2);
-					DMAudio.SetSpeakerConfig(m_PrefsSpeakers);
-					SaveSettings();
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				}
+				ChangeSpeakers(this, changeValueBy);
 				break;
 			case MENUACTION_CTRLMETHOD:
 				m_ControlMethod = !m_ControlMethod;
