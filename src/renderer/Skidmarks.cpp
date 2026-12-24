@@ -186,6 +186,18 @@ CSkidmarks::Render(void)
 	POP_RENDERGROUP();
 }
 
+static void
+StartSkidmark(CSkidmark &skidmark, uintptr id, const CVector &pos)
+{
+	skidmark.m_state = 1;
+	skidmark.m_id = id;
+	skidmark.m_pos[0] = pos;
+	skidmark.m_side[0] = CVector(0.0f, 0.0f, 0.0f);
+	skidmark.m_wasUpdated = true;
+	skidmark.m_last = 0;
+	skidmark.m_lastUpdate = CTimer::GetTimeInMilliseconds() - 1000;
+}
+
 void
 CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
 {
@@ -254,13 +266,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 			break;
 	if(i < NUMSKIDMARKS){
 		// Found a free slot
-		aSkidmarks[i].m_state = 1;
-		aSkidmarks[i].m_id = id;
-		aSkidmarks[i].m_pos[0] = pos;
-		aSkidmarks[i].m_side[0] = CVector(0.0f, 0.0f, 0.0f);
-		aSkidmarks[i].m_wasUpdated = true;
-		aSkidmarks[i].m_last = 0;
-		aSkidmarks[i].m_lastUpdate = CTimer::GetTimeInMilliseconds() - 1000;
+		StartSkidmark(aSkidmarks[i], id, pos);
 		aSkidmarks[i].m_isBloody = *isBloody;
 		aSkidmarks[i].m_isMuddy = *isMuddy;
 	}else
