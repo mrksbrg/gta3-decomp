@@ -160,11 +160,17 @@ def results_so_far(tree, mutation_repo):
     if not lists:
         return
     follow(tree)
+    stopped = []
     for cmd in (["mutation", "night.py", "--collect", "--of", running] + lists, ["refactoring", "ready.py"]):
-        if subprocess.run([sys.executable, os.path.join(tree, "tools", *cmd[:2])] + cmd[2:], cwd=tree, stdout=subprocess.DEVNULL).returncode:
+        p = subprocess.run([sys.executable, os.path.join(tree, "tools", *cmd[:2])] + cmd[2:], cwd=tree,
+                           stdout=subprocess.PIPE, universal_newlines=True)
+        if p.returncode:
             say("the results could not be collected (%s)" % cmd[1])
             return
-    if publish(tree, "Mutation results so far"):
+        stopped += [l for l in p.stdout.split("\n") if "STOPPED LANE" in l]
+    for l in stopped:
+        say("mutation run, " + l)
+    if publish(tree, "Mutation results so far" + (" (%d stopped lanes)" % len(stopped) if stopped else "")):
         say("mutation results published")
 
 
