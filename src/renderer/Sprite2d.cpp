@@ -165,6 +165,34 @@ CSprite2d::Draw(float x1, float y1, float x2, float y2, float x3, float y3, floa
 // 2---3
 // |   |
 // 0---1
+struct SpriteDepth
+{
+	float screenz;
+	float z;
+	float recipz;
+};
+
+struct SpriteCorner
+{
+	float x;
+	float y;
+	float u;
+	float v;
+};
+
+static void
+SetSpriteVertex(RwIm2DVertex *vertex, const SpriteCorner &corner, const CRGBA &col, const SpriteDepth &depth)
+{
+	RwIm2DVertexSetScreenX(vertex, corner.x);
+	RwIm2DVertexSetScreenY(vertex, corner.y);
+	RwIm2DVertexSetScreenZ(vertex, depth.screenz);
+	RwIm2DVertexSetCameraZ(vertex, depth.z);
+	RwIm2DVertexSetRecipCameraZ(vertex, depth.recipz);
+	RwIm2DVertexSetIntRGBA(vertex, col.r, col.g, col.b, col.a);
+	RwIm2DVertexSetU(vertex, corner.u, depth.recipz);
+	RwIm2DVertexSetV(vertex, corner.v, depth.recipz);
+}
+
 void
 CSprite2d::SetVertices(const CRect &r, const CRGBA &c0, const CRGBA &c1, const CRGBA &c2, const CRGBA &c3, uint32 far)
 {
@@ -235,32 +263,15 @@ CSprite2d::SetVertices(const CRect &r, const CRGBA &c0, const CRGBA &c1, const C
 	// 0---1
 	// | / |
 	// 3---2
-	RwIm2DVertexSetScreenX(&maVertices[0], r.left);
-	RwIm2DVertexSetScreenY(&maVertices[0], r.top);
-	RwIm2DVertexSetScreenZ(&maVertices[0], screenz);
-	RwIm2DVertexSetCameraZ(&maVertices[0], z);
-	RwIm2DVertexSetRecipCameraZ(&maVertices[0], recipz);
-	RwIm2DVertexSetIntRGBA(&maVertices[0], c2.r, c2.g, c2.b, c2.a);
-	RwIm2DVertexSetU(&maVertices[0], u0, recipz);
-	RwIm2DVertexSetV(&maVertices[0], v0, recipz);
+	SpriteDepth depth = { screenz, z, recipz };
+	SpriteCorner corner0 = { r.left, r.top, u0, v0 };
+	SetSpriteVertex(&maVertices[0], corner0, c2, depth);
 
-	RwIm2DVertexSetScreenX(&maVertices[1], r.right);
-	RwIm2DVertexSetScreenY(&maVertices[1], r.top);
-	RwIm2DVertexSetScreenZ(&maVertices[1], screenz);
-	RwIm2DVertexSetCameraZ(&maVertices[1], z);
-	RwIm2DVertexSetRecipCameraZ(&maVertices[1], recipz);
-	RwIm2DVertexSetIntRGBA(&maVertices[1], c3.r, c3.g, c3.b, c3.a);
-	RwIm2DVertexSetU(&maVertices[1], u1, recipz);
-	RwIm2DVertexSetV(&maVertices[1], v1, recipz);
+	SpriteCorner corner1 = { r.right, r.top, u1, v1 };
+	SetSpriteVertex(&maVertices[1], corner1, c3, depth);
 
-	RwIm2DVertexSetScreenX(&maVertices[2], r.right);
-	RwIm2DVertexSetScreenY(&maVertices[2], r.bottom);
-	RwIm2DVertexSetScreenZ(&maVertices[2], screenz);
-	RwIm2DVertexSetCameraZ(&maVertices[2], z);
-	RwIm2DVertexSetRecipCameraZ(&maVertices[2], recipz);
-	RwIm2DVertexSetIntRGBA(&maVertices[2], c1.r, c1.g, c1.b, c1.a);
-	RwIm2DVertexSetU(&maVertices[2], u2, recipz);
-	RwIm2DVertexSetV(&maVertices[2], v2, recipz);
+	SpriteCorner corner2 = { r.right, r.bottom, u2, v2 };
+	SetSpriteVertex(&maVertices[2], corner2, c1, depth);
 
 	RwIm2DVertexSetScreenX(&maVertices[3], r.left);
 	RwIm2DVertexSetScreenY(&maVertices[3], r.bottom);
