@@ -897,22 +897,6 @@ SetupBigBuildingModel(CEntity *ent, CSimpleModelInfo *mi, float dist)
 	return VIS_INVISIBLE;
 }
 
-static int32
-FindBigBuildingVisibility(CEntity *ent, CSimpleModelInfo *mi, float dist)
-{
-	CSimpleModelInfo *nonLOD = mi->GetRelatedModel();
-
-	// Find out whether to draw below near distance.
-	// This is only the case if there is a non-LOD which is either not
-	// loaded or not completely faded in yet.
-	if(dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE){
-		if(IsNonLODDrawnInstead(nonLOD))
-			return VIS_INVISIBLE;
-	}
-
-	return SetupBigBuildingModel(ent, mi, dist);
-}
-
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -932,7 +916,17 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 		return ent->IsVisible() ? VIS_VISIBLE : VIS_INVISIBLE;
 
 	float dist = (ms_vecCameraPosition-ent->GetPosition()).Magnitude();
-	return FindBigBuildingVisibility(ent, mi, dist);
+	CSimpleModelInfo *nonLOD = mi->GetRelatedModel();
+
+	// Find out whether to draw below near distance.
+	// This is only the case if there is a non-LOD which is either not
+	// loaded or not completely faded in yet.
+	if(dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE){
+		if(IsNonLODDrawnInstead(nonLOD))
+			return VIS_INVISIBLE;
+	}
+
+	return SetupBigBuildingModel(ent, mi, dist);
 }
 
 void
