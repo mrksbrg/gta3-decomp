@@ -234,6 +234,12 @@ IsBodyPartAtPed(CPhysical *A, CPhysical *B)
 	return IsBodyPart(A->GetModelIndex()) && B->IsPed();
 }
 
+static bool
+IsPedInside(CPhysical *A, CPhysical *B, CPed *Aped)
+{
+	return A->IsPed() && Aped->m_pCollidingEntity == B;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -275,7 +281,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					Aobj->m_pCollidingEntity = nil;
 				else if(B->IsObject() && Bobj->m_pCollidingEntity == A)
 					Bobj->m_pCollidingEntity = nil;
-				else if(A->IsPed() && Aped->m_pCollidingEntity == B)
+				else if(IsPedInside(A, B, Aped))
 					Aped->m_pCollidingEntity = nil;
 				else if(B->IsPed() && Bped->m_pCollidingEntity == A)
 					Bped->m_pCollidingEntity = nil;
@@ -308,7 +314,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(IsPedAtBodyPart(A, B)){
 				skipCollision = true;
 				A->bSkipLineCol = true;
-			}else if(A->IsPed() && Aped->m_pCollidingEntity == B){
+			}else if(IsPedInside(A, B, Aped)){
 				skipCollision = true;
 				if(!Aped->bKnockedUpIntoAir)
 					A->bSkipLineCol = true;
