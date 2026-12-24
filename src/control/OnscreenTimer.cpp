@@ -97,14 +97,20 @@ SetEntryText(char *entryText, char *text)
 		entryText[0] = '\0';
 }
 
+static void
+StartCounter(COnscreenTimerEntry &entry, uint32 offset, uint16 type, char *text)
+{
+	entry.m_nCounterOffset = offset;
+	SetEntryText(entry.m_aCounterText, text);
+	entry.m_nType = type;
+}
+
 void
 COnscreenTimer::AddCounter(uint32 offset, uint16 type, char* text)
 {
 	for(uint32 i = 0; i < NUMONSCREENTIMERENTRIES; i++)
 		if(m_sEntries[i].m_nCounterOffset == 0) {
-			m_sEntries[i].m_nCounterOffset = offset;
-			SetEntryText(m_sEntries[i].m_aCounterText, text);
-			m_sEntries[i].m_nType = type;
+			StartCounter(m_sEntries[i], offset, type, text);
 			break;
 		}
 }
