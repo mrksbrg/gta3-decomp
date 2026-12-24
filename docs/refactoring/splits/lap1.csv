@@ -45,3 +45,5 @@ src/core/FrontendPages.cpp,src/core/Frontend.cpp,b69f9644bb
 src/core/FrontendPlayerSetup.cpp,src/core/Frontend.cpp,b69f9644bb
 src/rw/VisibilityData.cpp,src/rw/VisibilityPlugins.cpp,7f8ccf610b
 src/rw/VisibilityVehicles.cpp,src/rw/VisibilityPlugins.cpp,7f8ccf610b
+src/core/GameStart.cpp,src/core/Game.cpp,b0b1e199f2
+src/core/GameTidy.cpp,src/core/Game.cpp,b0b1e199f2
