@@ -258,6 +258,13 @@ RegisterDeath(CPed *ped, CEntity *damagedBy, CPlayerPed *player, eWeaponType met
 	}
 }
 
+static bool
+IsTornApart(CPed *ped, float healthImpact)
+{
+	return CGame::nastyGame && !ped->IsPlayer() && !ped->bInVehicle &&
+		1.0f + healthImpact > ped->m_fArmour + ped->m_fHealth;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -399,8 +406,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bExplosionProof)
 					return false;
 
-				if (CGame::nastyGame && !IsPlayer() && !bInVehicle &&
-					1.0f + healthImpact > m_fArmour + m_fHealth) {
+				if (IsTornApart(this, healthImpact)) {
 
 					random = CGeneral::GetRandomNumber();
 					RemoveSomeBodyParts(this, direction, willLinger, random);
