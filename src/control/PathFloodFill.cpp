@@ -29,6 +29,17 @@ FindUnvisitedNode(CPathFind *paths, int start, int end)
 	return i;
 }
 
+static void
+PrintSingleNode(CPathFind *paths, CPathNode *node, uint8 type)
+{
+	if(type == PATH_CAR)
+		printf("Single car node: %f %f %f (%d)\n",
+			node->GetX(), node->GetY(), node->GetZ(), paths->m_mapObjects[node->objectIndex]->GetModelIndex());
+	else
+		printf("Single ped node: %f %f %f\n",
+			node->GetX(), node->GetY(), node->GetZ());
+}
+
 void
 CPathFind::CountFloodFillGroups(uint8 type)
 {
@@ -69,12 +80,7 @@ CPathFind::CountFloodFillGroups(uint8 type)
 		node->group = n;
 
 		if(node->numLinks == 0){
-			if(type == PATH_CAR)
-				printf("Single car node: %f %f %f (%d)\n",
-					node->GetX(), node->GetY(), node->GetZ(), m_mapObjects[node->objectIndex]->GetModelIndex());
-			else
-				printf("Single ped node: %f %f %f\n",
-					node->GetX(), node->GetY(), node->GetZ());
+			PrintSingleNode(this, node, type);
 		}
 
 		while(node){
