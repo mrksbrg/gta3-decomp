@@ -658,6 +658,12 @@ IsHiddenInFirstPerson(CEntity *ent)
 	       TheCamera.m_bInATunnelAndABigVehicle;
 }
 
+static bool
+IsInvisible(CEntity *ent)
+{
+	return ent->m_rwObject == nil || !ent->bIsVisible;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -696,7 +702,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 				return VIS_OFFSCREEN;
 			}
 			// All sorts of Clumps
-			if(ent->m_rwObject == nil || !ent->bIsVisible)
+			if(IsInvisible(ent))
 				return VIS_INVISIBLE;
 			if(!ent->GetIsOnScreen())
 				return VIS_OFFSCREEN;
@@ -710,7 +716,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		}
 		if(ent->IsObject() &&
 		   ((CObject*)ent)->ObjectCreatedBy == TEMP_OBJECT){
-			if(ent->m_rwObject == nil || !ent->bIsVisible)
+			if(IsInvisible(ent))
 				return VIS_INVISIBLE;
 			return ent->GetIsOnScreen() ? VIS_VISIBLE : VIS_OFFSCREEN;
 		}
@@ -733,7 +739,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		mi->m_isDamaged = false;
 		SetEntityGeometry(ent, a);
 		mi->IncreaseAlpha();
-		if(ent->m_rwObject == nil || !ent->bIsVisible)
+		if(IsInvisible(ent))
 			return VIS_INVISIBLE;
 
 		if(!ent->GetIsOnScreen()){
@@ -778,7 +784,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 
 	SetEntityGeometry(ent, a);
 	mi->IncreaseAlpha();
-	if(ent->m_rwObject == nil || !ent->bIsVisible)
+	if(IsInvisible(ent))
 		return VIS_INVISIBLE;
 
 	if(!ent->GetIsOnScreen()){
