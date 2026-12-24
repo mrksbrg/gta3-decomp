@@ -180,6 +180,15 @@ DrawFrontWheelOfDodo(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
 	DrawWheel(car->m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
 }
 
+static void
+RotateRearRightWheel(CAutomobile *car, CMatrix &mat)
+{
+	if(car->Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
+		mat.SetRotate(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
+	else
+		mat.SetRotateX(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -195,10 +204,7 @@ CAutomobile::Render(void)
 
 	// Rear right wheel
 	PlaceWheel(m_aCarNodes[CAR_WHEEL_RB], m_aWheelPosition[CARWHEEL_REAR_RIGHT], mat, pos);
-	if(Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
-		mat.SetRotate(m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
-	else
-		mat.SetRotateX(m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
+	RotateRearRightWheel(this, mat);
 	DrawWheel(m_aCarNodes[CAR_WHEEL_RB], mat, pos, mi);
 
 	// Rear left wheel
