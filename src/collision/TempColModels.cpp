@@ -54,6 +54,17 @@ InitBoundingBoxModel()
 	CTempColModels::ms_colModelBBox.level = LEVEL_GENERIC;
 }
 
+static void
+SetSurface(CColSphere *spheres, int numSpheres, uint8 surface)
+{
+	int i;
+
+	for (i = 0; i < numSpheres; i++) {
+		spheres[i].surface = surface;
+		spheres[i].piece = 0;
+	}
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -101,10 +112,7 @@ CTempColModels::Initialise(void)
 	s_aPed2Spheres[1].center = CVector(0.0f, 0.0f, -0.9f);
 	s_aPed2Spheres[2].center = CVector(0.0f, -0.35f, -0.9f);
 
-	for (i = 0; i < ARRAY_SIZE(s_aPed2Spheres); i++) {
-		s_aPed2Spheres[i].surface = SURFACE_PED;
-		s_aPed2Spheres[i].piece = 0;
-	}
+	SetSurface(s_aPed2Spheres, ARRAY_SIZE(s_aPed2Spheres), SURFACE_PED);
 
 	ms_colModelPed2.boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
 	ms_colModelPed2.boundingBox.Set(CVector(-0.7f, -0.7f, -1.2f), CVector(0.7f, 0.7f, 0.0f));
@@ -171,10 +179,7 @@ CTempColModels::Initialise(void)
 	s_aBumperSpheres[2].center = CVector(-0.4f, 0.05f, 0.0f);
 	s_aBumperSpheres[3].center = CVector(-0.85f, -0.05f, 0.0f);
 
-	for (i = 0; i < ARRAY_SIZE(s_aBumperSpheres); i++) {
-		s_aBumperSpheres[i].surface = SURFACE_CAR_PANEL;
-		s_aBumperSpheres[i].piece = 0;
-	}
+	SetSurface(s_aBumperSpheres, ARRAY_SIZE(s_aBumperSpheres), SURFACE_CAR_PANEL);
 
 	ms_colModelBumper1.boundingSphere.Set(2.2f, CVector(0.0f, -0.6f, 0.0f));
 	ms_colModelBumper1.boundingBox.Set(CVector(-1.2f, -0.3f, -0.2f), CVector(1.2f, 0.3f, 0.2f));
@@ -191,10 +196,7 @@ CTempColModels::Initialise(void)
 	s_aPanelSpheres[2].center = CVector(-0.15f, -0.45f, 0.0f);
 	s_aPanelSpheres[3].center = CVector(-0.15f, 0.45f, 0.0f);
 
-	for (i = 0; i < ARRAY_SIZE(s_aPanelSpheres); i++) {
-		s_aPanelSpheres[i].surface = SURFACE_CAR_PANEL;
-		s_aPanelSpheres[i].piece = 0;
-	}
+	SetSurface(s_aPanelSpheres, ARRAY_SIZE(s_aPanelSpheres), SURFACE_CAR_PANEL);
 
 	ms_colModelPanel1.boundingSphere.Set(1.4f, CVector(0.0f, 0.0f, 0.0f));
 	ms_colModelPanel1.boundingBox.Set(CVector(-0.3f, -0.6f, -0.15f), CVector(0.3f, 0.6f, 0.15f));
@@ -211,10 +213,7 @@ CTempColModels::Initialise(void)
 	s_aBonnetSpheres[2].center = CVector(0.4f, 0.1f, 0.0f);
 	s_aBonnetSpheres[3].center = CVector(0.4f, 0.9f, 0.0f);
 
-	for (i = 0; i < ARRAY_SIZE(s_aBonnetSpheres); i++) {
-		s_aBonnetSpheres[i].surface = SURFACE_CAR_PANEL;
-		s_aBonnetSpheres[i].piece = 0;
-	}
+	SetSurface(s_aBonnetSpheres, ARRAY_SIZE(s_aBonnetSpheres), SURFACE_CAR_PANEL);
 
 	ms_colModelBonnet1.boundingSphere.Set(1.7f, CVector(0.0f, 0.5f, 0.0f));
 	ms_colModelBonnet1.boundingBox.Set(CVector(-0.7f, -0.2f, -0.3f), CVector(0.7f, 1.2f, 0.3f));
@@ -231,10 +230,7 @@ CTempColModels::Initialise(void)
 	s_aBootSpheres[2].center = CVector(0.4f, -0.1f, 0.0f);
 	s_aBootSpheres[3].center = CVector(0.4f, -0.6f, 0.0f);
 
-	for (i = 0; i < ARRAY_SIZE(s_aBootSpheres); i++) {
-		s_aBootSpheres[i].surface = SURFACE_CAR_PANEL;
-		s_aBootSpheres[i].piece = 0;
-	}
+	SetSurface(s_aBootSpheres, ARRAY_SIZE(s_aBootSpheres), SURFACE_CAR_PANEL);
 
 	ms_colModelBoot1.boundingSphere.Set(1.4f, CVector(0.0f, -0.4f, 0.0f));
 	ms_colModelBoot1.boundingBox.Set(CVector(-0.7f, -0.9f, -0.3f), CVector(0.7f, 0.2f, 0.3f));
