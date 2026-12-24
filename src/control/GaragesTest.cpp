@@ -188,12 +188,18 @@ bool CGarage::EntityHasASphereWayOutsideGarage(CEntity * pEntity, float fMargin)
 	return false;
 }
 
+static bool
+IsMissingOrException(CVehicle *pVehicle, CEntity *pException)
+{
+	return !pVehicle || pVehicle == pException;
+}
+
 bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
 	while (i--) {
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle || pVehicle == pException)
+		if (IsMissingOrException(pVehicle, pException))
 			continue;
 		if (!IsEntityTouching3D(pVehicle))
 			continue;
@@ -269,7 +275,7 @@ int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 	uint32 i = CPools::GetVehiclePool()->GetSize();
 	while (i--) {
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle || pVehicle == pException)
+		if (IsMissingOrException(pVehicle, pException))
 			continue;
 		if (IsCentreOverFloor(this, pVehicle) &&
 			pVehicle->GetPosition().z > m_fZ1 && pVehicle->GetPosition().z < m_fZ2)
