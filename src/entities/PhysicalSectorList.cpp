@@ -249,6 +249,14 @@ RubTogether(CPhysical *A, CPhysical *B, CColPoint &colPoint, int numCollisions)
 	}
 }
 
+static void
+StopFriction(CPhysical *physical)
+{
+	physical->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+	physical->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+	physical->bHasContacted = false;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -437,9 +445,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				}else if(A->bHasContacted){
 					CVector savedMoveFriction = A->m_vecMoveFriction;
 					CVector savedTurnFriction = A->m_vecTurnFriction;
-					A->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-					A->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-					A->bHasContacted = false;
+					StopFriction(A);
 
 					for(i = 0; i < numCollisions; i++){
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
@@ -466,9 +472,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				}else if(B->bHasContacted){
 					CVector savedMoveFriction = B->m_vecMoveFriction;
 					CVector savedTurnFriction = B->m_vecTurnFriction;
-					B->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
-					B->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-					B->bHasContacted = false;
+					StopFriction(B);
 
 					for(i = 0; i < numCollisions; i++){
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
