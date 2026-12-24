@@ -1181,6 +1181,43 @@ class Replayed(unittest.TestCase):
         nested = source.replace("\tif(two())\n", "#ifdef B\n\tif(two())\n#endif\n")
         self.assertNotIn("ifdef B", replayed.used("a.cpp", nested, {"f@3": [[[3, 1, 15, 2]], [[6, 1, 10, 7]]]}))
 
+    def test_condition_beside_an_endif(self):
+        """Conditions of a function whose `else` stands apart from two #if branches with its `if` are found as this build
+        compiles it; with an unknown switch it stays unreadable, and other branches prove nothing."""
+        import replayed
+        old = "int\nf(int a, int b)\n{\n#ifdef A\n\tif(one())\n#else\n\tif(two())\n#endif\n\t\tthree();\n\telse\n\t\tzero();\n\tif(a > 1 && b > 2)\n\t\tfour();\n" \
+              "#ifdef B\n\tif(a > 3 && b > 4)\n\t\tfive();\n#endif\n\tif(a > 5\n#ifdef B\n\t\t&& b > 6\n#endif\n\t\t)\n\t\tsix();\n\treturn 0;\n}\n"
+        lines = old.split("\n")
+        off = {n for n, l in enumerate(lines, 1) if any(x in l for x in ("two()", "a > 3", "five", "b > 6"))}
+        state = {n: replayed.Known(frozenset() if n in off else frozenset({"r1"}), True, frozenset() if n in off else frozenset({"r1"})) for n in range(1, len(lines))}
+        on = {"ifdef A": True, "else , after ifdef A": False, "ifdef B": False}
+        everywhere = {"a.cpp": on}
+        helper = "static bool\nBoth(int a, int b)\n{\n\treturn a > 1 && b > 2;\n}\n\n"
+        new = helper + old.replace("if(a > 1 && b > 2)", "if(Both(a, b))")
+        other = helper.replace("(int a, int b)", "(int x, int y)").replace("a > 1 && b > 2", "x > 1 && y > 2") + old.replace("if(a > 1 && b > 2)", "if(Both(a, b))")
+
+        def runs(after, each=everywhere, **more):
+            with mock.patch.object(replayed, "switches", lambda: (each, {})):
+                return {l.text.lstrip("\x01"): " ".join(l.runs) for l in replayed.carry("a.cpp", old, after, state, **more)[1]}
+        self.assertEqual(runs(new)["return a > 1 && b > 2;"], "r1")
+        self.assertEqual(runs(other)["return x > 1 && y > 2;"], "r1")
+        for each in ({}, {"a.cpp": {"ifdef B": False}}):  # not known what the build compiles
+            self.assertEqual(runs(new, each)["return a > 1 && b > 2;"], "")
+            self.assertEqual(runs(other, each)["return x > 1 && y > 2;"], "")
+        # split off: the switches are those of the file that the old function is in
+        both = {"b.cpp": on, "a.cpp": on}
+        self.assertEqual(runs(new, both, source="b.cpp")["return a > 1 && b > 2;"], "r1")
+        self.assertEqual(runs(new, {"a.cpp": on}, source="b.cpp")["return a > 1 && b > 2;"], "")
+        # a change in the branch that is switched off is no executed line, and goes to the #if comparison
+        self.assertEqual(runs(old.replace("a > 3 && b > 4", "a > 3 && b > 5"))["if(a > 3 && b > 5)"], "")
+        self.assertEqual(runs(helper.replace("a > 1 && b > 2", "a > 3 && b > 4") + old.replace("if(a > 3 && b > 4)", "if(Both(a, b))"))["return a > 3 && b > 4;"], "")
+        # a condition with a directive in the middle counts for nothing, whatever the build makes of it
+        with mock.patch.object(replayed, "switches", lambda: (everywhere, {})):
+            f = replayed.splits.functions(old)[0]
+            found = [c for c, _ in replayed.conditions([f], state, "a.cpp")] + list(replayed.exact_conditions(f, state, "a.cpp"))
+        self.assertTrue(any("1" in c and "2" in c for c in found))
+        self.assertFalse(any("5" in c or "3" in c for c in found))
+
     def test_local_types(self):
         import replayed
         for body, fine in (("enum { A, B };\n\tone();", True), ("struct { int a; } x;\n\tone();", True), ("INITSAVEBUF\n\tone();", True),

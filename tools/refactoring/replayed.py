@@ -447,14 +447,24 @@ def operands(node):
     return out
 
 
-def conditions(functions, state):
-    """[(condition, [runs that evaluated its operand and all else on the operand's lines])]"""
+def compiled_nodes(function, rel):
+    """The statements of a function of file `rel` as the measured build compiles it, only to find the
+    runs that evaluated them. Left out: those with a directive between their lines, as their text
+    depends on the build. That a branch which is switched off did not change is for the other checks."""
+    try:
+        nodes = list(Parser(compiled_text(function.text, rel), function.start).body().walk())
+    except (Unreadable, ValueError, StopIteration, IndexError):
+        return []
+    marks = [function.start + i for i, l in enumerate(cppscan.blank(function.text).split("\n")) if l.lstrip().startswith("#")]
+    return [n for n in nodes if not any(n.first <= m <= n.last for m in marks)]
+
+
+def conditions(functions, state, rel):
+    """[(condition, [runs that evaluated its operand and all else on the operand's lines])]. `rel`: the
+    file that these functions are in, as each file has its own switches."""
     out = []
     for f in functions:
-        try:
-            nodes = list(Parser(f.text, f.start).body().walk())
-        except (Unreadable, ValueError, StopIteration, IndexError):
-            continue
+        nodes = compiled_nodes(f, rel)
         for n in nodes:
             places = operands(n) if n.kind in ("simple", "if", "loop") else None
             if places:
@@ -505,14 +515,10 @@ def entered(node, before, trees, helpers):
     return lines, into
 
 
-def exact_conditions(function, state):
+def exact_conditions(function, state, rel):
     """{condition, word for word: [for each place the runs that evaluated all of it]}"""
     out = collections.defaultdict(list)
-    try:
-        nodes = list(Parser(function.text, function.start).body().walk())
-    except (Unreadable, ValueError, StopIteration, IndexError):
-        return out
-    for n in nodes:
+    for n in compiled_nodes(function, rel):
         text = condition(n.text, True) if n.kind in ("simple", "if", "loop") else ""
         if text:
             out[text].append(frozenset.intersection(*[frozenset(state.get(l, NOTHING).every) for l in range(n.first, n.last + 1)]))
@@ -714,7 +720,8 @@ def labels(tree, lines):
 
 
 def same_labels(old, new, rel, tree, state):
-    """{line: Known} of the `case` labels of function `new` that are reached as in `old`. `tree`: the
+    """{line: Known} of the `case` labels of function `new` that are reached as in `old`, a function of
+    file `rel`. `tree`: the
     statements of `new`, settled, so that the runs that certainly reach its switches are known."""
     try:
         before = Parser(compiled_text(old.text, rel), old.start).body()
@@ -806,8 +813,10 @@ def moved_blocks(fs, changed, seen, state):
     return out
 
 
-def carry(rel, before, after, state):
-    """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known}."""
+def carry(rel, before, after, state, source=None):
+    """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known},
+    `source`: the file of `before`, if `rel` was split off from it."""
+    source = source or rel
     fs, gs = splits.functions(before), splits.functions(after)
     count = collections.Counter(f.name for f in fs) | collections.Counter(g.name for g in gs)
     old = {f.name: f for f in fs}
@@ -825,8 +834,8 @@ def carry(rel, before, after, state):
         return out, []
     now = {g.name for g in gs}
     theirs = [f for f in fs if f.name not in now or any(g.name == f.name for g in changed)]
-    was, asked = {}, conditions(theirs, state)
-    exact = {f.name: exact_conditions(f, state) for f in theirs if count[f.name] == 1}
+    was, asked = {}, conditions(theirs, state, source)
+    exact = {f.name: exact_conditions(f, state, source) for f in theirs if count[f.name] == 1}
     for f in theirs:
         was.update(code_lines(f))
     known, trees, problems, kept, mine = {}, {}, {}, set(), {}
@@ -883,7 +892,7 @@ def carry(rel, before, after, state):
     reached = {}
     for g in changed:
         if count[g.name] == 1 and g.name in old and g.name in trees:
-            reached.update(same_labels(old[g.name], g, rel, trees[g.name], state))
+            reached.update(same_labels(old[g.name], g, source, trees[g.name], state))
     reached = {n: k for n, k in reached.items() if n not in known}
     if reached:
         known.update(reached)
@@ -997,7 +1006,7 @@ def state(rel, tip):
         if not commits:
             raise splits.Unmatched("%s has no commit" % rel)
         before, text = show(row["before"], row["original"]), show(commits[0], rel)
-        now, _ = carry(rel, before, text, state(row["original"], row["before"]))
+        now, _ = carry(rel, before, text, state(row["original"], row["before"]), row["original"])
         commits = commits[1:]
     else:
         text, now, commits = show(start, rel), measured(rel, start), history(rel, start, tip)
