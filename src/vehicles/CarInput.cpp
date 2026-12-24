@@ -96,6 +96,24 @@ StopForCutscene(CAutomobile *car)
 		car->m_vecMoveSpeed *= 0.28f/speed;
 }
 
+#ifdef GTA_PC_CONTROLS
+static void
+SteerWithMouse(CAutomobile *car, uint8 pad)
+{
+	if(CPad::GetPad(pad)->GetMouseX() != 0.0f){
+		car->m_fSteerInput += fMouseSteerSens*CPad::GetPad(pad)->GetMouseX();
+		nLastControlInput = 2;
+		if(Abs(car->m_fSteerInput) < fMouseCentreRange)
+			car->m_fSteerInput *= Pow(fMouseCentreMult, CTimer::GetTimeStep());
+	}else if(CPad::GetPad(pad)->GetSteeringLeftRight() || nLastControlInput != 2){
+		// mouse hasn't move, steer with pad like below
+		car->m_fSteerInput += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - car->m_fSteerInput)*
+			0.2f*CTimer::GetTimeStep();
+		nLastControlInput = 0;
+	}
+}
+#endif
+
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
@@ -109,17 +127,7 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 	// Steer left/right
 #ifdef GTA_PC_CONTROLS
 	if(CCamera::m_bUseMouse3rdPerson && !CVehicle::m_bDisableMouseSteering){
-		if(CPad::GetPad(pad)->GetMouseX() != 0.0f){
-			m_fSteerInput += fMouseSteerSens*CPad::GetPad(pad)->GetMouseX();
-			nLastControlInput = 2;
-			if(Abs(m_fSteerInput) < fMouseCentreRange)
-				m_fSteerInput *= Pow(fMouseCentreMult, CTimer::GetTimeStep());
-		}else if(CPad::GetPad(pad)->GetSteeringLeftRight() || nLastControlInput != 2){
-			// mouse hasn't move, steer with pad like below
-			m_fSteerInput += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - m_fSteerInput)*
-				0.2f*CTimer::GetTimeStep();
-			nLastControlInput = 0;
-		}
+		SteerWithMouse(this, pad);
 	}else
 #endif
 	{
