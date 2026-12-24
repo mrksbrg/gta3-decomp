@@ -1007,6 +1007,12 @@ CleanColourLine(char *line, int start)
 	line[end] = '\0';
 }
 
+static bool
+IsStartOfText(char *line, int start)
+{
+	return line[start] > ' ' || line[start] == '\0' || line[start] == '\n';
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -1034,7 +1040,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 	while(CFileMgr::ReadLine(fd, line, sizeof(line))){
 		// find first valid character in line
 		for(start = 0; ; start++)
-			if(line[start] > ' ' || line[start] == '\0' || line[start] == '\n')
+			if(IsStartOfText(line, start))
 				break;
 		CleanColourLine(line, start);
 
