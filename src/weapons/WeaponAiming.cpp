@@ -55,6 +55,16 @@ SeesOther(CPed *shooterPed, CEntity *victim)
 	return (CEntity*)shooterPed != victim && shooterPed->CanSeeEntity(victim, DEGTORAD(22.5f));
 }
 
+static void
+KeepIfClosest(float dist, int32 i, float &closestEntityDist, int16 &closestEntity)
+{
+	if ( dist < closestEntityDist )
+	{
+		closestEntityDist = dist;
+		closestEntity = i;
+	}
+}
+
 void
 CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 {
@@ -94,11 +104,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 				{
 					float entityDist = Sqrt(SQR(distToVictim) + SQR(distToVictimZ));
 
-					if ( entityDist < closestEntityDist )
-					{
-						closestEntityDist = entityDist;
-						closestEntity = i;
-					}
+					KeepIfClosest(entityDist, i, closestEntityDist, closestEntity);
 				}
 			}
 		}

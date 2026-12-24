@@ -1689,3 +1689,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,cMusicManager::DisplayRadioStationName,src/audio/RadioDisplay.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cMusicManager::GetNextCarTuning,src/audio/RadioStation.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::DoDoomAiming,src/weapons/WeaponAiming.cpp,identical,19.44.35230,d06a7ceb3560,
