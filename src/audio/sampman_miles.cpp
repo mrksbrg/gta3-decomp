@@ -879,6 +879,16 @@ AllocateSamples2D(void)
 	}
 }
 
+static void
+PlaceMP3sInStream(void)
+{
+	for ( tMP3Entry *e = _pMP3List; e != NULL; e = e->pNext )
+	{
+		e->nTrackStreamPos = nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER];
+		nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] += e->nTrackLength;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1250,11 +1260,7 @@ cSampleManager::Initialise(void)
 		{
 			nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] = 0;
 			
-			for ( tMP3Entry *e = _pMP3List; e != NULL; e = e->pNext )
-			{
-				e->nTrackStreamPos = nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER];
-				nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] += e->nTrackLength;
-			}
+			PlaceMP3sInStream();
 			
 			time_t t = time(NULL);
 			tm *localtm;
