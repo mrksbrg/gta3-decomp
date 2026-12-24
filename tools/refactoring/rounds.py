@@ -9,6 +9,7 @@ On the computer that replays for all lanes, also while a mutation run is going. 
   2. checks the text and compiled code of what rests on them, and pauses the mutation run, if there
      is one (night.py --pause)
   3. runs gate.py combine: one build with all branches merged, and all runs. If that fails, each lane alone, down to the first bad commit
+     Then each branch that waits for its merge by itself with the newest master, if it wasn't yet
   4. lets the mutation run go on
   5. commits <lane>-results.md and the replay log and pushes them to campaign/win-01
 Between the rounds, every 20 minutes, the mutation results so far are published the same way, with
@@ -79,6 +80,24 @@ def branches():
     return out, left
 
 
+def frozen():
+    """Branches that wait for a merge, which happens one by one: those whose tip is the head of a pull
+    request, those whose lane works on a newer branch, and those without a new commit for half an
+    hour. They are played by themselves too."""
+    refs, newest, out = guard.git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/campaign").split(), {}, []
+    heads = {l.split()[0] for l in (guard.git("ls-remote", "origin", "refs/pull/*/head") or "").splitlines() if l.strip()}
+    number = lambda b: re.search(r"/([a-z]+\d*)-(\d+)$", b)  # noqa: E731
+    named = [(b, number(b).group(1), int(number(b).group(2))) for b in refs if number(b) and b != "origin/" + SHARED]
+    for _, lane, n in named:
+        newest[lane] = max(n, newest.get(lane, 0))
+    for b, lane, n in named:
+        tip = guard.git("rev-parse", b).strip()
+        if lane != "win" and guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is None and (
+                n < newest[lane] or tip in heads or time.time() - int(guard.git("show", "-s", "--format=%ct", tip)) > 1800):
+            out.append(b)
+    return out
+
+
 def follow(tree):
     """Brings the copy to the newest tools."""
     git(tree, "fetch", "--quiet", "origin")
@@ -138,10 +157,13 @@ def one_round(tree, mutation_repo):
     new_main = bool(main) and not gate.tree_passed(main)  # merged in another way than it was tested
     for b, why in left.items():
         say("left out: %s %s" % (b, why))
-    if not todo and not new_main:
+    owed = [b for b in frozen() if b not in left and not gate.alone(b)]
+    if len(todo) == 1:
+        owed = [b for b in owed if b not in todo]  # it is played by itself anyway
+    if not todo and not new_main and not owed:
         say("nothing to replay")
         return 0
-    say("round: " + ", ".join((["master"] if new_main else []) + todo))
+    say("round: " + ", ".join((["master"] if new_main else []) + todo + [b + " by itself" for b in owed]))
     prepare(tree)
     combine = [sys.executable, "-u", os.path.join(HERE, "gate.py"), "combine"]
     if todo:
@@ -158,6 +180,10 @@ def one_round(tree, mutation_repo):
             rc = 3 if rc == 1 else rc
         elif todo:
             rc = subprocess.run(combine + todo).returncode
+        if owed and rc in (0, 3):
+            for b in owed:
+                one = subprocess.run(combine + [b]).returncode
+                rc = one if one not in (0, 3) else max(rc, one)
     finally:
         subprocess.run(night + ["--resume"])
         say("paused for %.0fs" % (time.time() - paused))

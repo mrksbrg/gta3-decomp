@@ -549,6 +549,12 @@ def tree_passed(src, note=None):
     return True
 
 
+def alone(branch):
+    """Has this branch passed by itself, merged with the newest master?"""
+    tree = (guard.git("merge-tree", "--write-tree", MAIN, branch) or "").split("\n")[0]
+    return bool(tree) and tree_passed((guard.git("rev-parse", tree + ":src") or "?").strip())
+
+
 def check_master(worktree):
     """Plays the main branch, unless its game code is the merge of a round that passed."""
     need_replay()
@@ -671,7 +677,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
                                        universal_newlines=True).stdout.strip(), " and ".join(c[:10] for c in changes))
         return verdict(res), [r for r in res if r[1] != "ok"]
 
-    def passed(b, how):
+    def passed(b, how, by_itself=True):
         how += "; " + "; ".join(odd) if odd else ""
         l = lanes[b]
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "PASS")
@@ -685,7 +691,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         elif still_open:
             announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
                 name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
-        else:
+        elif by_itself:  # otherwise the line that names them all says it
             announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d" % (name, l["tip"], master, len(everything), len(everything)))
 
     start()
@@ -709,7 +715,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
                         all_of_them, master[:10], len(everything), len(everything)))
             for b in together:
                 passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
-                    lanes[o]["tip"][:10] for o in together if o != b) or "master only"))
+                    lanes[o]["tip"][:10] for o in together if o != b) or "master only"), len(together) == 1)
         else:
             alone = together + alone
             single = (v, failing) if len(together) == 1 else None  # it was alone already

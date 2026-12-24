@@ -698,6 +698,27 @@ class Names(unittest.TestCase):
             self.assertEqual(covmap.short_name(raw), name)
 
 
+class Frozen(unittest.TestCase):
+    """Which branches a round plays by themselves."""
+    def test_frozen(self):
+        import rounds
+        import time
+        now, new = int(time.time()), {"lap2-01": 9, "lap2-02": 9, "mac-01": 9, "mac-02": 9, "lap1-01": 7200, "win-01": 7200, "win-02": 7200}
+
+        def git(*a):
+            if a[0] == "for-each-ref":
+                return "\n".join("origin/campaign/" + b for b in new)
+            if a[0] == "ls-remote":
+                return "origin/campaign/mac-02\trefs/pull/7/head\n"
+            if a[0] == "rev-parse":
+                return a[1] + "\n"
+            if a[0] == "merge-base":
+                return "" if "origin/campaign/mac-01" in a else None  # in master
+            return str(now - new[a[-1].split("/")[-1]])
+        with mock.patch.object(rounds.guard, "git", git):
+            self.assertEqual([b.split("/")[-1] for b in rounds.frozen()], ["lap2-01", "mac-02", "lap1-01"])
+
+
 class Replayed(unittest.TestCase):
     """What follows about the lines of a step from what runs executed before it."""
     OLD = "void\nf(int a)\n{\n\tone(a);\n\tif(a > 1){\n\t\ttwo(a);\n\t\tthree(a);\n\t}\n\tfour(a);\n}\n"
@@ -1115,6 +1136,9 @@ class Lanes(unittest.TestCase):
                          (0, {"campaign/lap1-01": 0, "campaign/lap2-01": 0}, 1))  # docs conflict, src does not
         self.assertIn("passed", self.results("lap1"))
         tip = self.git("rev-parse", "campaign/lap1-01")
+        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s and campaign/lap2-01 at \w+, merged together" % tip[:10])
+        self.assertNotIn(", merged with master", self.results("lap1"))  # that is for a branch played by itself
+        self.combine("campaign/lap1-01")
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
         self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
