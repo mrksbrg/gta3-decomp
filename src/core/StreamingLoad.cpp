@@ -170,6 +170,15 @@ MustModelWait(int haveBigFile, int havePed, int streamId)
 		TxdNotLoaded(CModelInfo::GetModelInfo(streamId)->GetTxdSlot());
 }
 
+static void
+NoteKindOfModel(int streamId, int &haveBigFile, int &havePed)
+{
+	if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED)
+		havePed = 1;
+	if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE)
+		haveBigFile = 1;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -242,10 +251,7 @@ CStreaming::RequestModelStream(int32 ch)
 			break;
 		}
 		if(streamId < STREAM_OFFSET_TXD){
-			if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED)
-				havePed = 1;
-			if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE)
-				haveBigFile = 1;
+			NoteKindOfModel(streamId, haveBigFile, havePed);
 		}else{
 			if(size > 200)
 				haveBigFile = 1;
