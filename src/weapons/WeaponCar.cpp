@@ -138,6 +138,17 @@ ShowShotFromCar(CVehicle *shooter, const CVector &source)
 		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
 }
 
+static void
+FlinchFromShot(CPed *victimPed, int32 localDir)
+{
+	victimPed->ClearAttackByRemovingAnim();
+
+	CAnimBlendAssociation *asoc = CAnimManager::AddAnimation(victimPed->GetClump(), ASSOCGRP_STD, AnimationId(ANIM_STD_HITBYGUN_FRONT + localDir));
+	ASSERT(asoc!=nil);
+	asoc->blendAmount = 0.0f;
+	asoc->blendDelta  = 8.0f;
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -208,12 +219,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 				int32 localDir = victimPed->GetLocalDirection(posOffset);
 
 				victimPed->ReactToAttack(FindPlayerPed());
-				victimPed->ClearAttackByRemovingAnim();
-
-				CAnimBlendAssociation *asoc = CAnimManager::AddAnimation(victimPed->GetClump(), ASSOCGRP_STD, AnimationId(ANIM_STD_HITBYGUN_FRONT + localDir));
-				ASSERT(asoc!=nil);
-				asoc->blendAmount = 0.0f;
-				asoc->blendDelta  = 8.0f;
+				FlinchFromShot(victimPed, localDir);
 
 				victimPed->InflictDamage(shooter, WEAPONTYPE_UZI_DRIVEBY, 3*info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
 
