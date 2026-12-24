@@ -766,9 +766,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_HAS_MODEL_LOADED:
 	{
 		CollectParameters(&m_nIp, 1);
-		int model = ScriptParams[0];
-		if (model < 0)
-			model = CTheScripts::UsedObjectArray[-model].index;
+		int model = GetModelFromParam(ScriptParams[0]);
 		UpdateCompareFlag(CStreaming::HasModelLoaded(model));
 		return 0;
 	}
