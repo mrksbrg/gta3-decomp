@@ -149,4 +149,4 @@ lap1-147,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 18:
 lap1-148,src/core/StreamingTraffic.cpp,function StreamLawEnforcement,2026-12-23 23:24,b7f4452d7d,7.93,3,2026-12-23 23:24,88c8924932,8.05,kept
 lap1-149,src/core/StreamingLoad.cpp,function CStreaming::ProcessLoadingChannel,2026-12-24 01:57,7b1eb552d5,5.64,3,2026-12-24 01:58,2c9ab050de,5.72,kept
 lap1-150,src/core/StreamingTraffic.cpp,function MakeRoomForVehicle,2026-12-24 02:18,297e04c309,8.48,2,2026-12-24 02:18,c69005d9fc,8.62,kept
-lap1-151,src/core/main.cpp,function DisplayGameDebugText,2026-12-24 04:38,413b1f3d51,3.55,,,,,open
+lap1-151,src/core/main.cpp,function DisplayGameDebugText,2026-12-24 04:38,413b1f3d51,3.55,2,2026-12-24 04:38,8ee7b4eef4,3.7,kept
