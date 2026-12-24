@@ -227,11 +227,17 @@ SetScreenColour(int32 r, int32 g, int32 b, int32 a)
 	RwIm2DVertexSetIntRGBA(&Vertex[3], r, g, b, a);
 }
 
+static void
+SetUpOverlay(RwRaster *raster)
+{
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+}
+
 void
 CPostFX::RenderOverlayBlur(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 {
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pFrontBuffer);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	SetUpOverlay(pFrontBuffer);
 
 	SetScreenColour(r, g, b, a);
 
@@ -263,8 +269,7 @@ CPostFX::RenderOverlaySimple(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 void
 CPostFX::RenderOverlaySniper(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 {
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pFrontBuffer);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	SetUpOverlay(pFrontBuffer);
 
 	RwIm2DVertexSetIntRGBA(&Vertex[0], r, g, b, 80);
 	RwIm2DVertexSetIntRGBA(&Vertex[1], r, g, b, 80);
@@ -335,8 +340,7 @@ CPostFX::RenderMotionBlur(RwCamera *cam, uint32 blur)
 	if(blur == 0)
 		return;
 
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pFrontBuffer);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	SetUpOverlay(pFrontBuffer);
 	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
