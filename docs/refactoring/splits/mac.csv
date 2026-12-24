@@ -49,3 +49,5 @@ src/audio/AudioLogicScriptObjectShared.h,src/audio/AudioLogicScriptObject.cpp,9e
 src/audio/AudioLogicScriptPlaces.cpp,src/audio/AudioLogicScriptObject.cpp,9e3a84192c
 src/audio/AudioLogicBoatAndPlane.cpp,src/audio/AudioLogicVehicle.cpp,5ea76feaee
 src/audio/AudioLogicVehicleShared.h,src/audio/AudioLogicVehicle.cpp,5ea76feaee
+src/renderer/RendererSectorLists.cpp,src/renderer/Renderer.cpp,604fb2ae67
+src/renderer/RendererShared.h,src/renderer/Renderer.cpp,604fb2ae67
