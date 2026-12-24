@@ -2382,3 +2382,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedLeader.cpp: ActWithLeader is new; CPed::UpdateFromLeader differs
 2026-12-24,,E,CPed::RegisterThreatWithGangPeds,src/peds/PedGang.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,IsAttackIgnored,src/peds/PedGang.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedGang.cpp: CPed::RegisterThreatWithGangPeds differs
