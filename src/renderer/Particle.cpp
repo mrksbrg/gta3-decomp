@@ -315,6 +315,13 @@ LoadParticleTextureSequences(void)
 	LoadTextures(gpRainDropTex, gpRainDropRaster, RaindropFiles);
 }
 
+static void
+LoadTexture(RwTexture *&texture, RwRaster *&raster, const char *name)
+{
+	texture = RwTextureRead(name, nil);
+	raster = RwTextureGetRaster(texture);
+}
+
 void CParticle::Initialise()
 {
 	ReloadConfig();
@@ -353,8 +360,7 @@ void CParticle::Initialise()
 	
 	LoadTextures(gpCarSplashTex, gpCarSplashRaster, CarsplashFiles);
 
-	gpFlame1Tex = RwTextureRead("flame1", NULL);
-	gpFlame1Raster = RwTextureGetRaster(gpFlame1Tex);
+	LoadTexture(gpFlame1Tex, gpFlame1Raster, "flame1");
 
 	gpFlame5Tex = RwTextureRead("flame5", nil);
 	
@@ -366,41 +372,29 @@ void CParticle::Initialise()
 	gpFlame5Raster = RwTextureGetRaster(gpFlame1Tex);	// copy-paste bug ?
 #endif
 
-	gpRainDropSmallTex = RwTextureRead("rainsmall", nil);
-	gpRainDropSmallRaster = RwTextureGetRaster(gpRainDropSmallTex);
+	LoadTexture(gpRainDropSmallTex, gpRainDropSmallRaster, "rainsmall");
 
-	gpBloodTex = RwTextureRead("blood", nil);
-	gpBloodRaster = RwTextureGetRaster(gpBloodTex);
+	LoadTexture(gpBloodTex, gpBloodRaster, "blood");
 
-	gpLeafTex = RwTextureRead("gameleaf01_64", nil);
-	gpLeafRaster = RwTextureGetRaster(gpLeafTex);
+	LoadTexture(gpLeafTex, gpLeafRaster, "gameleaf01_64");
 
-	gpCloudTex1 = RwTextureRead("cloud3", nil);
-	gpCloudRaster1 = RwTextureGetRaster(gpCloudTex1);
+	LoadTexture(gpCloudTex1, gpCloudRaster1, "cloud3");
 
-	gpCloudTex4 = RwTextureRead("cloudmasked", nil);
-	gpCloudRaster4 = RwTextureGetRaster(gpCloudTex4);
+	LoadTexture(gpCloudTex4, gpCloudRaster4, "cloudmasked");
 
-	gpBloodSmallTex = RwTextureRead("bloodsplat2", nil);
-	gpBloodSmallRaster = RwTextureGetRaster(gpBloodSmallTex);
+	LoadTexture(gpBloodSmallTex, gpBloodSmallRaster, "bloodsplat2");
 
-	gpGungeTex = RwTextureRead("gunge", nil);
-	gpGungeRaster = RwTextureGetRaster(gpGungeTex);
+	LoadTexture(gpGungeTex, gpGungeRaster, "gunge");
 
-	gpCollisionSmokeTex = RwTextureRead("collisionsmoke", nil);
-	gpCollisionSmokeRaster = RwTextureGetRaster(gpCollisionSmokeTex);
+	LoadTexture(gpCollisionSmokeTex, gpCollisionSmokeRaster, "collisionsmoke");
 
-	gpBulletHitTex = RwTextureRead("bullethitsmoke", nil);
-	gpBulletHitRaster = RwTextureGetRaster(gpBulletHitTex);
+	LoadTexture(gpBulletHitTex, gpBulletHitRaster, "bullethitsmoke");
 
-	gpGunShellTex = RwTextureRead("gunshell", nil);
-	gpGunShellRaster = RwTextureGetRaster(gpGunShellTex);
+	LoadTexture(gpGunShellTex, gpGunShellRaster, "gunshell");
 
-	gpWakeOldTex = RwTextureRead("wake_old", nil);
-	gpWakeOldRaster = RwTextureGetRaster(gpWakeOldTex);
+	LoadTexture(gpWakeOldTex, gpWakeOldRaster, "wake_old");
 
-	gpPointlightTex = RwTextureRead("pointlight", nil);
-	gpPointlightRaster = RwTextureGetRaster(gpPointlightTex);
+	LoadTexture(gpPointlightTex, gpPointlightRaster, "pointlight");
 	
 	CTxdStore::PopCurrentTxd();
 	
