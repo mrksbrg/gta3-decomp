@@ -28,6 +28,34 @@
 #include "Replay.h"
 #endif
 
+static void
+ChooseDustColour(uint8 surface, uint8 &r, uint8 &g, uint8 &b)
+{
+	switch(surface){
+	default:
+	case SURFACE_TARMAC:
+		r = 10;
+		g = 10;
+		b = 10;
+		break;
+	case SURFACE_GRASS:
+		r = 10;
+		g = 6;
+		b = 3;
+		break;
+	case SURFACE_GRAVEL:
+		r = 10;
+		g = 8;
+		b = 7;
+		break;
+	case SURFACE_MUD_DRY:
+		r = 10;
+		g = 6;
+		b = 3;
+		break;
+	}
+}
+
 void
 CHeli::PreRender(void)
 {
@@ -51,29 +79,7 @@ CHeli::PreRender(void)
 		else
 			m_fHeliDustZ[frm] = -101.0f;
 
-		switch(point.surfaceB){
-		default:
-		case SURFACE_TARMAC:
-			r = 10;
-			g = 10;
-			b = 10;
-			break;
-		case SURFACE_GRASS:
-			r = 10;
-			g = 6;
-			b = 3;
-			break;
-		case SURFACE_GRAVEL:
-			r = 10;
-			g = 8;
-			b = 7;
-			break;
-		case SURFACE_MUD_DRY:
-			r = 10;
-			g = 6;
-			b = 3;
-			break;
-		}
+		ChooseDustColour(point.surfaceB, r, g, b);
 		RwRGBA col = { r, g, b, 32 };
 #ifdef FIX_BUGS
 		pos.z = m_fHeliDustZ[frm];
