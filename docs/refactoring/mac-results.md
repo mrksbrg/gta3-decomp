@@ -15,6 +15,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 04:12 KEEP: abc64ff1, 74fdb146, e1c4cb9a and 6c77ce94 (ParticleAdd.cpp) are identical code. The lines to undo them were a mistake of the check: a static variable only got another internal name
 - 2026-12-24 04:09 NOT READY: campaign/mac-04 at e815e5f42a7ff8f593f1efbe24bdc33ebc0fee58 passed 112 of 112, but holds the commits to undo above or below this line
 - 2026-12-24 04:09 PASSED: campaign/lap2-07 at 8af7085e8f and campaign/mac-04 at e815e5f42a, merged together with master b8e6ab6d70, 112 of 112
 - 2026-12-24 04:05 FAILED: undo 4119457786381e1f93b4450d5bbf1a0ed56f7ea4, refused: not the same code in src/rw/ClumpRead.cpp: AbandonClump is gone; DeinitializeLists is new; RpClumpGtaCancelStream differs; RpClumpGtaCancelStream is gone and 1 more
