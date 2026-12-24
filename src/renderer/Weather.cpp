@@ -277,6 +277,13 @@ UpdateFoggyness(void)
 		CWeather::Foggyness += CWeather::InterpolationValue;
 }
 
+static void
+SkipToNextWeather(void)
+{
+	CWeather::NewWeatherType = (CWeather::NewWeatherType + 1) % CWeather::WEATHER_TOTAL;
+	CWeather::OldWeatherType = CWeather::NewWeatherType;
+}
+
 void CWeather::Update(void)
 {
 	float fNewInterpolation = CClock::GetMinutes() * 1.0f / 60;
@@ -300,8 +307,7 @@ void CWeather::Update(void)
 	}
 	InterpolationValue = fNewInterpolation;
 	if (CPad::GetPad(1)->GetRightShockJustDown()) {
-		NewWeatherType = (NewWeatherType + 1) % WEATHER_TOTAL;
-		OldWeatherType = NewWeatherType;
+		SkipToNextWeather();
 	}
 
 	// Lightning
