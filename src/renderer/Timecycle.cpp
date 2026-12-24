@@ -233,6 +233,16 @@ IsFogReduced(void)
 		!CWeather::bScriptsForceRain && (CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CCutsceneMgr::IsRunning());
 }
 
+static void
+UpdateSunDirection(CVector &sunPos)
+{
+	float sunAngle = 2*PI*(CClock::GetMinutes() + CClock::GetHours()*60)/(24*60);
+	sunPos.x = Sin(sunAngle);
+	sunPos.y = 1.0f;
+	sunPos.z = 0.2f - Cos(sunAngle);
+	sunPos.Normalise();
+}
+
 void
 CTimeCycle::Update(void)
 {
@@ -317,12 +327,8 @@ CTimeCycle::Update(void)
 
 	m_CurrentStoredValue = (m_CurrentStoredValue+1)&0xF;
 
-	float sunAngle = 2*PI*(CClock::GetMinutes() + CClock::GetHours()*60)/(24*60);
 	CVector &sunPos = GetSunDirection();
-	sunPos.x = Sin(sunAngle);
-	sunPos.y = 1.0f;
-	sunPos.z = 0.2f - Cos(sunAngle);
-	sunPos.Normalise();
+	UpdateSunDirection(sunPos);
 
 	CShadows::CalcPedShadowValues(sunPos, 
 		&m_fShadowFrontX[m_CurrentStoredValue], &m_fShadowFrontY[m_CurrentStoredValue],
