@@ -127,6 +127,17 @@ ReportExplosion(const CVector &pos)
 	CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
 }
 
+static void
+AddCarExplosionParticles(CEntity *victim, const RwRGBA &color)
+{
+	int rn = (CGeneral::GetRandomNumber() & 1) + 2;
+	for (int i = 0; i < rn; i++) {
+		CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, victim->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 3.5f, colMedExpl);
+		CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, victim->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
+	}
+	AddCarJetExplosions(victim);
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -220,12 +231,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 			CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
 
 		if (explosion.m_pVictimEntity != nil && !explosion.m_bIsBoat) {
-			int rn = (CGeneral::GetRandomNumber() & 1) + 2;
-			for (int i = 0; i < rn; i++) {
-				CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, explosion.m_pVictimEntity->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 3.5f, colMedExpl);
-				CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_pVictimEntity->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
-			}
-			AddCarJetExplosions(explosion.m_pVictimEntity);
+			AddCarExplosionParticles(explosion.m_pVictimEntity, color);
 		}
 		break;
 	case EXPLOSION_HELI:
