@@ -254,11 +254,17 @@ SetParticleBlendState(tParticleSystemData *psystem)
 	}
 }
 
+static bool
+NeedsOtherBlendState(tParticleSystemData *psystem, uint32 flags)
+{
+	return (flags & DRAW_OPAQUE) != (psystem->Flags & DRAW_OPAQUE)
+		|| (flags & DRAW_DARK) != (psystem->Flags & DRAW_DARK);
+}
+
 static void
 SwitchBlendStateAndTexture(tParticleSystemData *psystem, RwRaster **frames, uint32 &flags, RwRaster *&prevFrame)
 {
-	if ( (flags & DRAW_OPAQUE) != (psystem->Flags & DRAW_OPAQUE)
-		|| (flags & DRAW_DARK) != (psystem->Flags & DRAW_DARK) )
+	if ( NeedsOtherBlendState(psystem, flags) )
 	{
 		CSprite::FlushSpriteBuffer();
 		
