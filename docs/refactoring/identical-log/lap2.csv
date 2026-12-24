@@ -2194,3 +2194,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: CWeapon::DoBulletImpact differs
 2026-12-24,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::CollideWithPed,src/peds/PedCollide.cpp,identical,19.44.35230,d06a7ceb3560,

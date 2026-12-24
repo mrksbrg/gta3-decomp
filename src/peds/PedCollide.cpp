@@ -321,6 +321,12 @@ IsToldToGoToPed(CPed *ped)
 	return ped->m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && ped->m_objective != OBJECTIVE_GOTO_CHAR_ON_FOOT;
 }
 
+static bool
+IsPlayerOnPhone(CPed *ped)
+{
+	return ped->IsPlayer() && ped->m_nPedState == PED_MAKE_CALL;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -332,7 +338,7 @@ CPed::CollideWithPed(CPed *collideWith)
 	CVector posDiff = collideWith->GetPosition() - GetPosition();
 	int waitTime = 0;
 
-	if (!weAreMissionChar && collideWith->IsPlayer() && collideWith->m_nPedState == PED_MAKE_CALL) {
+	if (!weAreMissionChar && IsPlayerOnPhone(collideWith)) {
 		FleeFromPlayer(this, collideWith);
 		return;
 	}
