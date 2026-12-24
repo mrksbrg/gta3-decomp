@@ -674,6 +674,18 @@ GoToRoutePoint(CPed *ped, CVector &distWithTarget)
 	}
 }
 
+static void
+AttackOrApproachIntruder(CPed *ped, float distWithTargetSc)
+{
+	if (ped->m_nPedState != PED_SEEK_ENTITY && distWithTargetSc >= 2.0f) {
+		ped->SetSeek(ped->m_pedInObjective, 1.0f);
+	} else {
+		ped->SetAttack(ped->m_pedInObjective);
+		ped->SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 1500.0f));
+	}
+	ped->SetAttackTimer(1000);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1349,13 +1361,7 @@ CPed::ProcessObjective(void)
 				if (distWithTargetSc >= 20.0f) {
 					RestorePreviousObjective();
 				} else if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
-					if (m_nPedState != PED_SEEK_ENTITY && distWithTargetSc >= 2.0f) {
-						SetSeek(m_pedInObjective, 1.0f);
-					} else {
-						SetAttack(m_pedInObjective);
-						SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 1500.0f));
-					}
-					SetAttackTimer(1000);
+					AttackOrApproachIntruder(this, distWithTargetSc);
 				}
 			} else {
 				RestorePreviousObjective();
