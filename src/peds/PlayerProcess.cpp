@@ -24,6 +24,19 @@ IsBetween(float angle, float minAngle, float maxAngle)
 }
 
 static void
+TurnHeadAsFarAsPossible(CPlayerPed *player, float &camAngle)
+{
+	float rightTurnAngle = CGeneral::LimitRadianAngle(player->m_fRotationCur - DEGTORAD(150.0f));
+	float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + player->m_fRotationCur);
+	if (player->m_fLookDirection == 999999.0f)
+		camAngle = rightTurnAngle;
+	else if (Abs(rightTurnAngle - player->m_fLookDirection) < Abs(leftTurnAngle - player->m_fLookDirection))
+		camAngle = rightTurnAngle;
+	else
+		camAngle = leftTurnAngle;
+}
+
+static void
 LookWhereCameraLooks(CPlayerPed *player)
 {
 	player->m_lookTimer = 0;
@@ -32,14 +45,7 @@ LookWhereCameraLooks(CPlayerPed *player)
 	if (player->m_nPedState != PED_ATTACK && IsBetween(angleBetweenPlayerAndCam, DEGTORAD(30.0f), DEGTORAD(330.0f))) {
 
 		if (IsBetween(angleBetweenPlayerAndCam, DEGTORAD(150.0f), DEGTORAD(210.0f))) {
-			float rightTurnAngle = CGeneral::LimitRadianAngle(player->m_fRotationCur - DEGTORAD(150.0f));
-			float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + player->m_fRotationCur);
-			if (player->m_fLookDirection == 999999.0f)
-				camAngle = rightTurnAngle;
-			else if (Abs(rightTurnAngle - player->m_fLookDirection) < Abs(leftTurnAngle - player->m_fLookDirection))
-				camAngle = rightTurnAngle;
-			else
-				camAngle = leftTurnAngle;
+			TurnHeadAsFarAsPossible(player, camAngle);
 		}
 		player->SetLookFlag(camAngle, true);
 		player->SetLookTimer(CTimer::GetTimeStepInMilliseconds() * 5.0f);
