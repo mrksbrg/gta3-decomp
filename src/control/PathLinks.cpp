@@ -475,10 +475,16 @@ SetNumberOfLanes(CPathFind *paths)
 	SetDefaultLanes(paths);
 }
 
+static bool
+HasLanesInBothDirections(const CTempNode &node)
+{
+	return node.numLeftLanes != 0 && node.numRightLanes != 0;
+}
+
 static void
 KeepOneWayRoad(CTempNode *tempnodes, int nearestId, CPathInfoForObject *objectpathinfo, int start, int j)
 {
-	if(tempnodes[nearestId].numLeftLanes != 0 && tempnodes[nearestId].numRightLanes != 0 &&
+	if(HasLanesInBothDirections(tempnodes[nearestId]) &&
 	   (objectpathinfo[start + j].numLeftLanes == 0 || objectpathinfo[start + j].numRightLanes == 0)){
 		// why switch left and right here?
 		tempnodes[nearestId].numLeftLanes = objectpathinfo[start + j].numRightLanes;
