@@ -904,11 +904,7 @@ void CHud::Draw()
 					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 3:
-					m_VehicleFadeTimer -= CTimer::GetTimeStepInMilliseconds();
-					if (m_VehicleFadeTimer < 0) {
-						m_VehicleState = 0;
-						m_VehicleFadeTimer = 0;
-					}
+					FadeNameOut(m_VehicleState, m_VehicleFadeTimer);
 					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 4:
