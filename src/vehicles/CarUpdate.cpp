@@ -328,6 +328,17 @@ FindContactSpeedsAndLeaveGround(CAutomobile *car, CVector *contactPoints, CVecto
 	}
 }
 
+static void
+ShakeBySuspension(CAutomobile *car, int i, float &suspShake)
+{
+	float suspChange = car->m_aSuspensionSpringRatioPrev[i] - car->m_aSuspensionSpringRatio[i];
+	if(suspChange > 0.3f){
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_JUMP, suspChange);
+		if(suspChange > suspShake)
+			suspShake = suspChange;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -1100,12 +1111,7 @@ CAutomobile::ProcessControl(void)
 	float suspShake = 0.0f;
 	float surfShake = 0.0f;
 	for(i = 0; i < 4; i++){
-		float suspChange = m_aSuspensionSpringRatioPrev[i] - m_aSuspensionSpringRatio[i];
-		if(suspChange > 0.3f){
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_JUMP, suspChange);
-			if(suspChange > suspShake)
-				suspShake = suspChange;
-		}
+		ShakeBySuspension(this, i, suspShake);
 
 		uint8 surf = m_aWheelColPoints[i].surfaceB;
 		if(surf == SURFACE_GRAVEL || surf == SURFACE_WATER || surf == SURFACE_HEDGE){
