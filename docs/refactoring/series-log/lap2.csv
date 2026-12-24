@@ -291,4 +291,4 @@ lap2-289,src/peds/PedAttack.cpp src/peds/PedFight.cpp src/peds/PedStartAttack.cp
 lap2-290,src/renderer/HudDraw.cpp,smell CHud::Draw is very complex,2026-12-24 21:17,6d450b8a4d,5.18,7,2026-12-24 21:20,0b07e7057c,5.66,kept
 lap2-291,src/audio/sampman_miles.cpp,"smell _FindMP3s is complex, duplicated code",2026-12-24 21:28,495ea06e76,3.62,8,2026-12-24 21:30,5299319a72,3.99,kept
 lap2-292,src/peds/PedRestoreObjective.cpp,smell A condition with an #if in it,2026-12-24 21:31,f71ee53731,8.94,1,2026-12-24 21:32,fc931a8b45,9.23,kept
-lap2-293,src/peds/PedCloseCarDoor.cpp,"smell PedAnimDoorCloseCB is complex, a condition with an #if in it",2026-12-24 21:32,12352f4697,9.16,,,,,open
+lap2-293,src/peds/PedCloseCarDoor.cpp,"smell PedAnimDoorCloseCB is complex, a condition with an #if in it",2026-12-24 21:32,12352f4697,9.16,1,2026-12-24 21:32,a0611a89af,9.45,kept
