@@ -50,4 +50,4 @@ mac-048,src/control/Script6.cpp,function CRunningScript::ProcessCommands1100To11
 mac-049,src/control/Script6.cpp,function CRunningScript::ProcessCommands1100To1199,2026-12-24 02:50,e032feb946,3.86,3,2026-12-24 02:50,396c39dceb,3.87,kept
 mac-050,src/control/CarCtrl.cpp,function CCarCtrl::RegisterVehicleOfInterest,2026-12-24 03:15,e46f713ca1,9.84,2,2026-12-24 03:15,f4a9dc5462,10.0,kept
 mac-051,src/renderer/Skidmarks.cpp,smell nested and complex functions,2026-12-24 03:27,d6d7d1f9a8,8.2,8,2026-12-24 03:27,fafc7d0ac4,8.81,kept
-mac-052,src/control/CarCtrlPeds.cpp,smell nested and complex functions,2026-12-24 03:28,7e47d876e5,8.47,,,,,open
+mac-052,src/control/CarCtrlPeds.cpp,smell nested and complex functions,2026-12-24 03:28,7e47d876e5,8.47,3,2026-12-24 03:28,73dfc078ee,9.02,kept
