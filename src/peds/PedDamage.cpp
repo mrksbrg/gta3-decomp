@@ -311,6 +311,23 @@ IsProtectedFrom(CPed *ped, CPlayerPed *player, CEntity *damagedBy, eWeaponType m
 		!CanHurtAnyPed(method);
 }
 
+#ifdef VC_PED_PORTS
+static void
+StopCarOfDeadDriver(CPed *ped)
+{
+	if (ped->m_pMyVehicle->IsCar() && ped->m_pMyVehicle->pDriver == ped) {
+		if (ped->m_pMyVehicle->GetStatus() == STATUS_SIMPLE) {
+			ped->m_pMyVehicle->SetStatus(STATUS_PHYSICS);
+			CCarCtrl::SwitchVehicleToRealPhysics(ped->m_pMyVehicle);
+		}
+		ped->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
+		ped->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
+		ped->m_pMyVehicle->AutoPilot.m_nTempAction = TEMPACT_HANDBRAKESTRAIGHT;
+		ped->m_pMyVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
+	}
+}
+#endif
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -504,16 +521,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		if (method != WEAPONTYPE_DROWNING) {
 #ifdef VC_PED_PORTS
 			if (m_pMyVehicle) {
-				if (m_pMyVehicle->IsCar() && m_pMyVehicle->pDriver == this) {
-					if (m_pMyVehicle->GetStatus() == STATUS_SIMPLE) {
-						m_pMyVehicle->SetStatus(STATUS_PHYSICS);
-						CCarCtrl::SwitchVehicleToRealPhysics(m_pMyVehicle);
-					}
-					m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
-					m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
-					m_pMyVehicle->AutoPilot.m_nTempAction = TEMPACT_HANDBRAKESTRAIGHT;
-					m_pMyVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
-				}
+				StopCarOfDeadDriver(this);
 				if (m_pMyVehicle->CanPedExitCar()) {
 					SetObjective(OBJECTIVE_LEAVE_CAR_AND_DIE, m_pMyVehicle);
 				} else {
