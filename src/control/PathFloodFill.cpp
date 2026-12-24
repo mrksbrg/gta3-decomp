@@ -51,6 +51,14 @@ AddNeighboursToGroup(CPathFind *paths, CPathNode *prev, uint16 n, CPathNode *&no
 	}
 }
 
+static void
+WarnOfSingleNode(CPathFind *paths, CPathNode *node, uint8 type)
+{
+	if(node->numLinks == 0){
+		PrintSingleNode(paths, node, type);
+	}
+}
+
 void
 CPathFind::CountFloodFillGroups(uint8 type)
 {
@@ -90,9 +98,7 @@ CPathFind::CountFloodFillGroups(uint8 type)
 		node->SetNext(nil);
 		node->group = n;
 
-		if(node->numLinks == 0){
-			PrintSingleNode(this, node, type);
-		}
+		WarnOfSingleNode(this, node, type);
 
 		while(node){
 			prev = node;
