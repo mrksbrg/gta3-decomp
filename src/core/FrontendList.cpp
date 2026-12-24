@@ -149,6 +149,12 @@ IsUseSkinSelected(int screen, int layer)
 	return screen == MENUPAGE_SKIN_SELECT && layer == HOVEROPTION_USESKIN;
 }
 
+static bool
+IsDeleteBindingPressed(CMenuManager *menu)
+{
+	return CPad::GetPad(0)->GetBackspaceJustDown() && menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS && !menu->field_535;
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -168,7 +174,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 		optionSelected = true;
 	}
 #endif
-	if (CPad::GetPad(0)->GetBackspaceJustDown() && m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS && !field_535) {
+	if (IsDeleteBindingPressed(this)) {
 		if (m_nCurrExLayer == HOVEROPTION_LIST) {
 			m_nHoverOption = HOVEROPTION_NOT_HOVERING;
 			m_bWaitingForNewKeyBind = true;
