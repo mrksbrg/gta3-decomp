@@ -456,6 +456,15 @@ SetPedZoom(CCamera *camera)
 		camera->m_fPedZoomValue = 2.9f;
 }
 
+static void
+ShowPlayer(CCamera *camera)
+{
+	if(camera->m_bLookingAtPlayer){
+		CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_CAMERA);
+		FindPlayerPed()->bIsVisible = true;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -493,10 +502,7 @@ CCamera::CamControl(void)
 
 	UpdateCullZoneCheck(this);
 
-	if(m_bLookingAtPlayer){
-		CPad::GetPad(0)->SetEnablePlayerControls(PLAYERCONTROL_CAMERA);
-		FindPlayerPed()->bIsVisible = true;
-	}
+	ShowPlayer(this);
 
 	if(!CTimer::GetIsPaused()){
 		float CloseInCarHeightTarget = 0.0f;
