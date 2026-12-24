@@ -342,6 +342,12 @@ DriveAwayFromAttacker(CPed *ped)
 }
 #endif
 
+static bool
+DucksInDanger(CPed *ped)
+{
+	return ped->bCrouchWhenShooting || ped->bKindaStayInSamePlace;
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -366,7 +372,7 @@ CPed::ReactToAttack(CEntity *attacker)
 					m_duckAndCoverTimer = CTimer::GetTimeInMilliseconds();
 					return;
 				}
-			} else if (bCrouchWhenShooting || bKindaStayInSamePlace) {
+			} else if (DucksInDanger(this)) {
 				SetDuck(CGeneral::GetRandomNumberInRange(1000, 3000));
 				return;
 			}
