@@ -174,6 +174,17 @@ IsJunction(int numIntern, int numExtern)
 	return numIntern > 1 && numExtern != 2;
 }
 
+static void
+ForgetConnections(CPathFind *paths)
+{
+	int i;
+
+	paths->m_numConnections = 0;
+
+	for(i = 0; i < PATHNODESIZE; i++)
+		paths->m_pathNodes[i].unkBits = 0;
+}
+
 void
 CPathFind::PreparePathData(void)
 {
@@ -188,10 +199,7 @@ CPathFind::PreparePathData(void)
 		){
 		tempNodes = new CTempNode[NUMTEMPNODES];
 
-		m_numConnections = 0;
-
-		for(i = 0; i < PATHNODESIZE; i++)
-			m_pathNodes[i].unkBits = 0;
+		ForgetConnections(this);
 
 		for(i = 0; i < PATHNODESIZE; i++){
 			numExtern = 0;
