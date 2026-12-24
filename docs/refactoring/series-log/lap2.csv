@@ -326,3 +326,4 @@ lap2-324,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is complex,2026-12-24 2
 lap2-325,src/control/PathPedRoute.cpp,smell AddNodesAround has the same block twice,2026-12-24 22:53,0e1fd7f49d,8.44,1,2026-12-24 22:53,e3f3b3ef84,8.79,kept
 lap2-326,src/peds/PedFightStrike.cpp,smell FightStrike is complex,2026-12-24 22:53,587f769f21,7.47,0,2026-12-24 22:54,5764fcdc7c,7.47,undone
 lap2-327,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon has a complex condition,2026-12-24 22:54,5bcd2e0000,7.32,1,2026-12-24 22:54,8a37abd612,7.67,kept
+lap2-328,src/peds/PedAttack.cpp,smell Attack has a complex condition,2026-12-24 22:55,a263e1df38,7.1,,,,,open
