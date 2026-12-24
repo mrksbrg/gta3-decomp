@@ -739,6 +739,12 @@ IsFirstEditableColour(const RwRGBA *col)
 	return col->red == 0x3C && col->green == 0xFF && col->blue == 0;
 }
 
+static bool
+IsSecondEditableColour(const RwRGBA *col)
+{
+	return col->red == 0xFF && col->green == 0 && col->blue == 0xAF;
+}
+
 RpMaterial*
 CVehicleModelInfo::GetEditableMaterialListCB(RpMaterial *material, void *data)
 {
@@ -751,7 +757,7 @@ CVehicleModelInfo::GetEditableMaterialListCB(RpMaterial *material, void *data)
 	if(IsFirstEditableColour(col)){
 		cbdata->vehicle->m_materials1[cbdata->numMats1++] = material;
 		RpMaterialSetColor(material, &white);
-	}else if(col->red == 0xFF && col->green == 0 && col->blue == 0xAF){
+	}else if(IsSecondEditableColour(col)){
 		cbdata->vehicle->m_materials2[cbdata->numMats2++] = material;
 		RpMaterialSetColor(material, &white);
 	}
