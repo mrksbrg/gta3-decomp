@@ -109,6 +109,52 @@ FlyFromCar(CEntity *damagedBy, eWeaponType method, float &dieDelta, float &dieSp
 	}
 }
 
+static void
+FindAnimOfCarHit(CPed *ped, ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
+{
+	switch (random) {
+		case 0:
+			if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
+				&& (pedPiece != PEDPIECE_MID || random != 1)) {
+				if (pedPiece == PEDPIECE_RIGHTARM && random > 1
+					|| pedPiece == PEDPIECE_MID && random == 2)
+			
+					dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+				else
+					dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
+			} else
+				dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
+
+			break;
+		case 1:
+			if (ped->m_nPedState == PED_DIVE_AWAY)
+				dieAnim = ANIM_STD_SPINFORWARD_LEFT;
+			else
+				dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
+			break;
+		case 2:
+			if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
+				&& (pedPiece != PEDPIECE_MID || random != 1)) {
+				if ((pedPiece != PEDPIECE_RIGHTARM || random <= 1)
+					&& (pedPiece != PEDPIECE_MID || random != 2)) {
+					dieAnim = ANIM_STD_HIGHIMPACT_BACK;
+				} else {
+					dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
+				}
+			} else
+				dieAnim = ANIM_STD_SPINFORWARD_LEFT;
+			break;
+		case 3:
+			if (ped->m_nPedState == PED_DIVE_AWAY)
+				dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
+			else
+				dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+			break;
+		default:
+			break;
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -289,47 +335,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					return false;
 
 				random = CGeneral::GetRandomNumber() & 3;
-				switch (random) {
-					case 0:
-						if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-							&& (pedPiece != PEDPIECE_MID || random != 1)) {
-							if (pedPiece == PEDPIECE_RIGHTARM && random > 1
-								|| pedPiece == PEDPIECE_MID && random == 2)
-						
-								dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-							else
-								dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-						} else
-							dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-
-						break;
-					case 1:
-						if (m_nPedState == PED_DIVE_AWAY)
-							dieAnim = ANIM_STD_SPINFORWARD_LEFT;
-						else
-							dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-						break;
-					case 2:
-						if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-							&& (pedPiece != PEDPIECE_MID || random != 1)) {
-							if ((pedPiece != PEDPIECE_RIGHTARM || random <= 1)
-								&& (pedPiece != PEDPIECE_MID || random != 2)) {
-								dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-							} else {
-								dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
-							}
-						} else
-							dieAnim = ANIM_STD_SPINFORWARD_LEFT;
-						break;
-					case 3:
-						if (m_nPedState == PED_DIVE_AWAY)
-							dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
-						else
-							dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-						break;
-					default:
-						break;
-				}
+				FindAnimOfCarHit(this, pedPiece, random, dieAnim);
 				if (damagedBy) {
 					FlyFromCar(damagedBy, method, dieDelta, dieSpeed);
 				}
