@@ -20,6 +20,16 @@
 #define HYDRAULIC_UPPER_EXT (-0.12f)
 #define HYDRAULIC_LOWER_EXT (0.14f)
 
+static void
+KeepWheelAtHeight(CAutomobile *car, CColModel *colModel, int wheel, float height)
+{
+	if(car->m_aSuspensionSpringRatio[wheel] < 1.0f){
+		car->m_aSuspensionSpringRatio[wheel] = (colModel->lines[wheel].p0.z - height)/car->m_aSuspensionLineLength[wheel];
+		if(car->m_aSuspensionSpringRatio[wheel] > 1.0f)
+			car->m_aSuspensionSpringRatio[wheel] = 1.0f;
+	}
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -100,11 +110,7 @@ CAutomobile::HydraulicControl(void)
 			m_aSuspensionSpringLength[i] = normalSpringLength;
 			m_aSuspensionLineLength[i] = normalLineLength;
 
-			if(m_aSuspensionSpringRatio[i] < 1.0f){
-				m_aSuspensionSpringRatio[i] = (specialColModel->lines[i].p0.z - wheelPositions[i])/m_aSuspensionLineLength[i];
-				if(m_aSuspensionSpringRatio[i] > 1.0f)
-					m_aSuspensionSpringRatio[i] = 1.0f;
-			}
+			KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 		}
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 
@@ -173,11 +179,7 @@ CAutomobile::HydraulicControl(void)
 				m_aSuspensionSpringLength[i] = normalSpringLength;
 				m_aSuspensionLineLength[i] = normalLineLength;
 
-				if(m_aSuspensionSpringRatio[i] < 1.0f){
-					m_aSuspensionSpringRatio[i] = (specialColModel->lines[i].p0.z - wheelPositions[i])/m_aSuspensionLineLength[i];
-					if(m_aSuspensionSpringRatio[i] > 1.0f)
-						m_aSuspensionSpringRatio[i] = 1.0f;
-				}
+				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 			}
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 		}else{
@@ -194,11 +196,7 @@ CAutomobile::HydraulicControl(void)
 				m_aSuspensionSpringLength[i] = extendedSpringLength;
 				m_aSuspensionLineLength[i] = extendedLineLength;
 
-				if(m_aSuspensionSpringRatio[i] < 1.0f){
-					m_aSuspensionSpringRatio[i] = (specialColModel->lines[i].p0.z - wheelPositions[i])/m_aSuspensionLineLength[i];
-					if(m_aSuspensionSpringRatio[i] > 1.0f)
-						m_aSuspensionSpringRatio[i] = 1.0f;
-				}
+				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 
 				setPrevRatio = true;
 				m_aWheelPosition[i] -= 0.05f;
@@ -289,11 +287,7 @@ CAutomobile::HydraulicControl(void)
 				m_aSuspensionSpringLength[i] = springLength;
 				m_aSuspensionLineLength[i] = lineLength;
 
-				if(m_aSuspensionSpringRatio[i] < 1.0f){
-					m_aSuspensionSpringRatio[i] = (specialColModel->lines[i].p0.z - wheelPositions[i])/m_aSuspensionLineLength[i];
-					if(m_aSuspensionSpringRatio[i] > 1.0f)
-						m_aSuspensionSpringRatio[i] = 1.0f;
-				}
+				KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 			}
 		}
 
