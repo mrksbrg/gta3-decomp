@@ -234,6 +234,14 @@ bool CGarage::IsAnyOtherPedTouchingGarage(CPed * pException)
 	return false;
 }
 
+static bool
+IsSphereOutside(CGarage *pGarage, CVector pos, float radius)
+{
+	return pos.x + radius < pGarage->m_fX1 || pos.x - radius > pGarage->m_fX2 ||
+		pos.y + radius < pGarage->m_fY1 || pos.y - radius > pGarage->m_fY2 ||
+		pos.z + radius < pGarage->m_fZ1 || pos.z - radius > pGarage->m_fZ2;
+}
+
 bool CGarage::IsAnyCarBlockingDoor()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -247,9 +255,7 @@ bool CGarage::IsAnyCarBlockingDoor()
 		for (int i = 0; i < pColModel->numSpheres; i++) {
 			CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
 			float radius = pColModel->spheres[i].radius;
-			if (pos.x + radius < m_fX1 || pos.x - radius > m_fX2 ||
-				pos.y + radius < m_fY1 || pos.y - radius > m_fY2 ||
-				pos.z + radius < m_fZ1 || pos.z - radius > m_fZ2)
+			if (IsSphereOutside(this, pos, radius))
 				return true;
 		}
 	}
