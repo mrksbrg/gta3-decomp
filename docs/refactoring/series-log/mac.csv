@@ -37,4 +37,4 @@ mac-035,src/control/Script5.cpp,smell nested and complex functions,2026-12-23 22
 mac-036,src/skel/events.cpp,function HandleKeyUp,2026-12-24 00:02,77562b2795,5.27,2,2026-12-24 00:02,8469fa6dc1,5.31,kept
 mac-037,src/control/Script5Locate.cpp,smell nested and complex functions,2026-12-24 00:07,ae3163712d,3.34,3,2026-12-24 00:07,d549f96e91,3.52,kept
 mac-038,src/renderer/SpecialFXLights.cpp,smell nested and complex functions,2026-12-24 02:37,ca168ad26c,7.31,2,2026-12-24 02:37,4ecaefe5c0,7.77,kept
-mac-039,src/rw/TexRead.cpp,smell nested and complex functions,2026-12-24 02:41,088f12d161,8.01,,,,,open
+mac-039,src/rw/TexRead.cpp,smell nested and complex functions,2026-12-24 02:41,088f12d161,8.01,0,2026-12-24 02:41,e7d1c3adba,8.01,undone
