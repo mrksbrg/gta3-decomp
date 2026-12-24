@@ -32,9 +32,10 @@
 #include "SaveBuf.h"
 
 static bool
-IsParkedTrainHeliOrPlane(CEntity *victim)
+IsTrainHeliOrPlane(CEntity *victim)
 {
-	return victim->GetStatus() == STATUS_TRAIN_NOT_MOVING
+	return victim->GetStatus() == STATUS_TRAIN_MOVING
+		|| victim->GetStatus() == STATUS_TRAIN_NOT_MOVING
 		|| victim->GetStatus() == STATUS_HELI
 		|| victim->GetStatus() == STATUS_PLANE;
 }
@@ -94,8 +95,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 
 		if ( SeesOther(shooterPed, victim) )
 		{
-			if ( !(victim->GetStatus() == STATUS_TRAIN_MOVING
-				|| IsParkedTrainHeliOrPlane(victim)) )
+			if ( !IsTrainHeliOrPlane(victim) )
 			{
 				float distToVictim   = (shooterPed->GetPosition()-victim->GetPosition()).Magnitude2D();
 				float distToVictimZ  = Abs(shooterPed->GetPosition().z-victim->GetPosition().z);
@@ -123,15 +123,6 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 
 		(*target).z = (distToTarget / distToSource) * (victimZ - (*source).z) + (*source).z;
 	}
-}
-
-static bool
-IsTrainHeliOrPlane(CEntity *victim)
-{
-	return victim->GetStatus() == STATUS_TRAIN_MOVING
-		|| victim->GetStatus() == STATUS_TRAIN_NOT_MOVING
-		|| victim->GetStatus() == STATUS_HELI
-		|| victim->GetStatus() == STATUS_PLANE;
 }
 
 static bool
