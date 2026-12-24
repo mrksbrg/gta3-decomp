@@ -324,29 +324,37 @@ IsPartOfValue(int c)
 	return c != '\0' && c != '\t' && c != '\n';
 }
 
+static void
+ReadTweakValueLine(char *&fp, int &c, InterpolatedValue &interp, int line)
+{
+	char buf[24], *p;
+	int field;
+
+	field = 0;
+	while(c != '\0' && c != '\n' && field < NUMWEATHERS){
+		p = buf;
+		while(c != '\0' && c == '\t')
+			c = *fp++;
+		*p++ = c;
+		while(c = *fp++, IsPartOfValue(c))
+			*p++ = c;
+		*p++ = '\0';
+		interp.Read(buf, line, field);
+		field++;
+	}
+}
+
 char*
 ReadTweakValueTable(char *fp, InterpolatedValue &interp)
 {
-	char buf[24], *p;
 	int c;
-	int line, field;
+	int line;
 
 	line = 0;
 	c = *fp++;
 	while(c != '\0' && line < 24){
-		field = 0;
 		if(c != '\0' && c != '#'){
-			while(c != '\0' && c != '\n' && field < NUMWEATHERS){
-				p = buf;
-				while(c != '\0' && c == '\t')
-					c = *fp++;
-				*p++ = c;
-				while(c = *fp++, IsPartOfValue(c))
-					*p++ = c;
-				*p++ = '\0';
-				interp.Read(buf, line, field);
-				field++;
-			}
+			ReadTweakValueLine(fp, c, interp, line);
 			line++;
 		}
 		while(c != '\0' && c != '\n')
