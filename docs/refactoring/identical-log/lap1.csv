@@ -1021,3 +1021,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,src/core/WorldLineOfSightClear.cpp:27 is outside functions and no plain declaration: struct ClearSearch {
 2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
 2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSightClear.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSightClear.cpp: CWorld::GetIsLineOfSightClear differs; IsColumnClear is new
+2026-12-24,,D,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::ProcessLineOfSight differs; ScanColumn is new
