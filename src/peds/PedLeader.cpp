@@ -70,9 +70,15 @@ CanKeepObjective(CPed *ped)
 }
 
 static bool
+IsLeaderOnFoot(CPed *ped)
+{
+	return !ped->m_leader->bInVehicle || ped->m_leader->m_nPedState == PED_EXIT_CAR;
+}
+
+static bool
 HasLeaderLeftCar(CPed *ped)
 {
-	return (!ped->m_leader->bInVehicle || ped->m_leader->m_nPedState == PED_EXIT_CAR) && ped->m_objective != OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT;
+	return (IsLeaderOnFoot(ped)) && ped->m_objective != OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT;
 }
 
 static bool

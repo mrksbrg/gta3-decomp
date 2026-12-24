@@ -1365,3 +1365,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::ClearLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CanKeepObjective,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,HasLeaderLeftCar,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
