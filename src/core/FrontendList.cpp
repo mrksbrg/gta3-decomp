@@ -155,6 +155,32 @@ IsDeleteBindingPressed(CMenuManager *menu)
 	return CPad::GetPad(0)->GetBackspaceJustDown() && menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS && !menu->field_535;
 }
 
+static void
+ClickOnPage(CMenuManager *menuManager, bool &goBack)
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
+		switch (menuManager->m_nHoverOption) {
+			case HOVEROPTION_BACK:
+				goBack = true;
+				break;
+			case HOVEROPTION_PAGEUP:
+				menuManager->PageUpList(true);
+				break;
+			case HOVEROPTION_PAGEDOWN:
+				menuManager->PageDownList(true);
+				break;
+			case HOVEROPTION_USESKIN:
+				if (menuManager->m_nSkinsTotal > 0) {
+					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+					menuManager->m_pSelectedSkin = menuManager->m_pSkinListHead.nextSkin;
+					strcpy(CMenuManager::m_PrefsSkinFile, menuManager->m_aSkinName);
+					CWorld::Players[0].SetPlayerSkin(CMenuManager::m_PrefsSkinFile);
+					menuManager->SaveSettings();
+				}
+		}
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -317,27 +343,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	}
 #endif
 
-	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-		switch (m_nHoverOption) {
-			case HOVEROPTION_BACK:
-				goBack = true;
-				break;
-			case HOVEROPTION_PAGEUP:
-				PageUpList(true);
-				break;
-			case HOVEROPTION_PAGEDOWN:
-				PageDownList(true);
-				break;
-			case HOVEROPTION_USESKIN:
-				if (m_nSkinsTotal > 0) {
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-					m_pSelectedSkin = m_pSkinListHead.nextSkin;
-					strcpy(m_PrefsSkinFile, m_aSkinName);
-					CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-					SaveSettings();
-				}
-		}
-	}
+	ClickOnPage(this, goBack);
 
 	if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
 		switch (m_nHoverOption) {
