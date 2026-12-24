@@ -62,6 +62,9 @@ def cs_mcp():
     return exe
 
 
+SAID = []  # [(warning_key, line number)] of the last build
+
+
 def build(tree=REPO, configuration="Release", platform=WIN_PLATFORM, regenerate=False, rebuild=False):
     """Builds re3. Returns (ok, errors, warnings). regenerate: after adding a file."""
     if WINDOWS:
@@ -84,7 +87,8 @@ def build(tree=REPO, configuration="Release", platform=WIN_PLATFORM, regenerate=
     errors = [l.strip() for l in lines if re.search(r"\berror\b[ :]", l)]
     if p.returncode and not errors:
         errors = lines[-10:]
-    return p.returncode == 0, errors, sorted({w for w in map(warning_key, lines) if w})
+    SAID[:] = sorted({(warning_key(l), int(re.search(r"\.(?:cpp|c|h)[:(](\d+)", l).group(1))) for l in lines if warning_key(l)})
+    return p.returncode == 0, errors, sorted({w for w, _ in SAID})
 
 
 def warning_key(line):

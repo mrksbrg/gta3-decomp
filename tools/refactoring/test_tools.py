@@ -1039,6 +1039,34 @@ class Splits(unittest.TestCase):
 GCC = r"C:\msys64\mingw64\bin\gcc.exe"
 
 
+class MovedWarnings(unittest.TestCase):
+    """A warning that moved with its line into a split-off file is not new."""
+    def fresh(self, said, new="int f()\n{\n\tint n = strlen(s);\n\tint m = strlen(t);\n}\n", known=("src/a.cpp C4267: 'x'",), rows=None):
+        old = "int g();\nint f()\n{\n\tint n = strlen(s);\n}\n"
+        rows = rows or {"src/b.cpp": {"new_file": "src/b.cpp", "original": "src/a.cpp", "before": "abc"}}
+        with mock.patch.multiple(splits, load=lambda tip=None: rows, text_of=lambda f, tip=None: new), \
+                mock.patch.object(splits.guard, "git", lambda *a: old if a == ("show", "abc:src/a.cpp") else None):
+            return splits.new_warnings(sorted({w for w, _ in said if w not in known}), said, set(known))
+
+    def test_moved(self):
+        key = "src/b.cpp C4267: 'x'"
+        self.assertEqual(self.fresh([(key, 3)]), [])
+        self.assertEqual(self.fresh([(key, 4)]), [key])             # another line, which the original did not have
+        self.assertEqual(self.fresh([(key, 3), (key, 4)]), [key])   # a second one of the same number
+        self.assertEqual(self.fresh([(key, 3), ("src/a.cpp C4267: 'x'", 9)]), [key])  # one more than before in both files
+        self.assertEqual(self.fresh([(key, 3)], known=("src/a.cpp C4244: 'x'",)), [key])
+        self.assertEqual(self.fresh([(key, 3)], rows={"src/c.cpp": {"original": "src/a.cpp", "before": "abc"}}), [key])
+        self.assertEqual(self.fresh([(key, 3)], new="int f()\n{\n\tint n = 1 + strlen(s);\n}\n"), [key])
+        self.assertEqual(self.fresh([]), [])
+
+    def test_the_line_of_a_warning(self):
+        said = "  F:\\x\\src\\core\\re3.cpp(12,3): warning C4267: 'x' [F:\\x\\build\\re3.vcxproj]\n"
+        done = mock.MagicMock(returncode=0, stdout=said * 2)
+        with mock.patch.object(machine.subprocess, "run", return_value=done), mock.patch.object(machine.os.path, "exists", lambda p: True):
+            self.assertEqual(machine.build("x")[2], ["src/core/re3.cpp C4267: 'x'"])
+        self.assertEqual(machine.SAID, [("src/core/re3.cpp C4267: 'x'", 12)])
+
+
 class Names(unittest.TestCase):
     def test_static_functions_are_in_the_map(self):
         import covmap

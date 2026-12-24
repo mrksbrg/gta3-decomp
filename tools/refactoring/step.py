@@ -290,7 +290,7 @@ def main():
         print("\n".join(errors[:10]))
         return 1
     known = set(open(WARNINGS, encoding="utf-8").read().splitlines()) if os.path.exists(WARNINGS) else None
-    fresh = [w for w in warnings if known is not None and w not in known]
+    fresh = splits.new_warnings([w for w in warnings if known is not None and w not in known], machine.SAID, known)
     say("build", "FAIL: new warnings" if fresh else "ok" + ("" if known is not None else " (no warning baseline here)"))
     if fresh:
         print("\n".join(fresh[:10]))
