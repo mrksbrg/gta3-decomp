@@ -88,6 +88,14 @@ SetStaticShadowPlace(CStaticShadow &shadow, const CVector *pPosn, float fFrontX,
 	shadow.m_vecSide.y        = fSideY;
 }
 
+static void
+MarkStaticShadowAsNew(CStaticShadow &shadow, bool bTempShadow)
+{
+	shadow.m_bJustCreated     = true;
+	shadow.m_bTemp            = bTempShadow;
+	shadow.m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -148,9 +156,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 			aStaticShadows[nSlot].m_nId              = nID;
 			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
 			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
-			aStaticShadows[nSlot].m_bJustCreated     = true;
-			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+			MarkStaticShadowAsNew(aStaticShadows[nSlot], bTempShadow);
 
 			GeneratePolysForStaticShadow(nSlot);
 		}
@@ -164,9 +170,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 			aStaticShadows[nSlot].m_nId              = nID;
 			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
 			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
-			aStaticShadows[nSlot].m_bJustCreated     = true;
-			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+			MarkStaticShadowAsNew(aStaticShadows[nSlot], bTempShadow);
 
 			GeneratePolysForStaticShadow(nSlot);
 		}
