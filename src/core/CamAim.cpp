@@ -680,6 +680,15 @@ LimitSniperAngles(CCam *cam)
 	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
 }
 
+static void
+MoveToTargetZoom(CCam *cam, float TargetFOV)
+{
+	if(Abs(TargetFOV - cam->FOV) > 0.5f)
+		WellBufferMe(TargetFOV, &cam->FOV, &cam->FOVSpeed, 0.5f, 0.25f, false);
+	else
+		cam->FOVSpeed = 0.0f;
+}
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -771,10 +780,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 			FOVSpeed = 0.0f;
 		}
 	}else{
-		if(Abs(TargetFOV - FOV) > 0.5f)
-			WellBufferMe(TargetFOV, &FOV, &FOVSpeed, 0.5f, 0.25f, false);
-		else
-			FOVSpeed = 0.0f;
+		MoveToTargetZoom(this, TargetFOV);
 	}
 
 	TheCamera.SetMotionBlur(180, 255, 180, 120, MOTION_BLUR_SNIPER);
