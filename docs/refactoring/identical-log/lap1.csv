@@ -889,3 +889,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
 2026-12-24,,E,CFileLoader::LoadObjectTypes,src/core/FileLoaderObjects.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FileLoaderObjects.cpp:490 is outside functions and no plain declaration: enum {
 2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::ServiceGameMode,src/audio/MusicInGame.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/MusicInGame.cpp:314 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_PC. Other settings do not prove it either: src/audio/MusicInGame.cpp does not compile with GTA_PC off before the change, so that setting proves nothing"
+2026-12-24,,E,cMusicManager::Initialise,src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
