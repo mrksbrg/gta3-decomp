@@ -248,8 +248,8 @@ CBrightLights::Render(void)
 	NumBrightLights = 0;
 }
 
-void
-CBrightLights::RenderOutGeometryBuffer(void)
+static void
+RenderAndClearTempBuffer(void)
 {
 	if(TempBufferIndicesStored != 0){
 		LittleTest();
@@ -260,6 +260,12 @@ CBrightLights::RenderOutGeometryBuffer(void)
 		TempBufferVerticesStored = 0;
 		TempBufferIndicesStored = 0;
 	}
+}
+
+void
+CBrightLights::RenderOutGeometryBuffer(void)
+{
+	RenderAndClearTempBuffer();
 }
 
 void
