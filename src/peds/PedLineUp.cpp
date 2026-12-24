@@ -332,6 +332,19 @@ RaiseToSeat(CPed *ped, CVector &neededPos, CVector &autoZPos, const int &vehAnim
 	}
 }
 
+static bool
+StaysSeated(CPed *ped, PedLineUpPhase phase)
+{
+	if (MaySitAlready(ped, phase)) {
+		if (IsPlayingSitAnim(ped)) {
+			ped->SetPedPositionInCar();
+			return true;
+		}
+		ped->bChangedSeat = true;
+	}
+	return false;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -344,13 +357,8 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	if (CReplay::IsPlayingBack())
 		return;
 
-	if (MaySitAlready(this, phase)) {
-		if (IsPlayingSitAnim(this)) {
-			SetPedPositionInCar();
-			return;
-		}
-		bChangedSeat = true;
-	}
+	if (StaysSeated(this, phase))
+		return;
 	if (phase == LINE_UP_TO_CAR_START) {
 		StopMoving(this);
 	}
