@@ -244,6 +244,12 @@ FindTurnTo(CPed *ped, CPed *nearPed)
 	return neededTurn;
 }
 
+static bool
+IsOutOfTheWay(CPed *nearPed)
+{
+	return nearPed->OnGroundOrGettingUp() || nearPed->m_nPedState == PED_DIVE_AWAY;
+}
+
 uint8
 CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 {
@@ -263,7 +269,7 @@ CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 
 		float neededTurn = FindTurnTo(this, nearPed);
 
-		if (nearPed->OnGroundOrGettingUp() || nearPed->m_nPedState == PED_DIVE_AWAY)
+		if (IsOutOfTheWay(nearPed))
 			return NO_POINT_BLANK_PED;
 
 		if (!(neededTurn < CAN_SEE_ENTITY_ANGLE_THRESHOLD))
