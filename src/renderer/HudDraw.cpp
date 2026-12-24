@@ -264,6 +264,23 @@ DrawWeaponIcon(int32 WeaponType)
 		1.0f);
 }
 
+static void
+DrawAmmo(int32 WeaponType, wchar *sPrint)
+{
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.4f), SCREEN_SCALE_Y(0.6f));
+	CFont::SetJustifyOff();
+	CFont::SetCentreOn();
+	CFont::SetCentreSize(SCREEN_WIDTH);
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_BANK);
+
+	if (!CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
+		CFont::SetColor(AMMO_COLOR);
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(AMMO_X), SCREEN_SCALE_Y(73.0f), sPrint);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -452,18 +469,7 @@ void CHud::Draw()
 		*/
 		DrawWeaponIcon(WeaponType);
 		
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.4f), SCREEN_SCALE_Y(0.6f));
-		CFont::SetJustifyOff();
-		CFont::SetCentreOn();
-		CFont::SetCentreSize(SCREEN_WIDTH);
-		CFont::SetPropOn();
-		CFont::SetFontStyle(FONT_BANK);
-
-		if (!CDarkel::FrenzyOnGoing() && WeaponType != WEAPONTYPE_UNARMED && WeaponType != WEAPONTYPE_BASEBALLBAT) {
-			CFont::SetColor(AMMO_COLOR);
-			CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(AMMO_X), SCREEN_SCALE_Y(73.0f), sPrint);
-		}
+		DrawAmmo(WeaponType, sPrint);
 
 		/*
 			DrawHealth
