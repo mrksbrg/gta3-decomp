@@ -206,6 +206,12 @@ IsSeenFromAbove(void)
 		TheCamera.WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
 }
 
+static bool
+IsUnderWay(CBoat *boat)
+{
+	return Abs(boat->m_fGasPedal) > 0.05f || boat->m_vecMoveSpeed.Magnitude2D() > 0.01f;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -356,7 +362,7 @@ CBoat::ProcessControl(void)
 		}
 
 		// Handle boat moving forward
-		if(Abs(m_fGasPedal) > 0.05f || m_vecMoveSpeed.Magnitude2D() > 0.01f){
+		if(IsUnderWay(this)){
 			if(bBoatInWater)
 				AddWakePoint(GetPosition());
 
