@@ -174,6 +174,7 @@ FaceSameWayAsPlayer(CCamera *camera)
 		camera->Cams[camera->ActiveCam].Beta = Atan2(PLAYER->GetForward().x, PLAYER->GetForward().y);
 }
 
+#ifndef PS2_CAM_TRANSITION
 static void
 SetStartOfInterpolation(CCamera *camera)
 {
@@ -191,6 +192,7 @@ SetStartOfInterpolation(CCamera *camera)
 		camera->m_fStartingBetaForInterPol = camera->Cams[camera->ActiveCam].m_fTrueBeta;
 	}
 }
+#endif
 
 void
 CCamera::StartTransition(int16 newMode)
