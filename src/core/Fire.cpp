@@ -114,6 +114,17 @@ IsCar(CVehicle *veh)
 	return veh && veh->IsVehicle() && veh->IsCar();
 }
 
+static bool
+CanPlayerCatchFire(CFire *fire)
+{
+	return !FindPlayerVehicle() &&
+#ifdef FIX_BUGS
+		FindPlayerPed() && 
+#endif
+		!FindPlayerPed()->m_pFire && !(FindPlayerPed()->bFireProof)
+		&& ((FindPlayerPed()->GetPosition() - fire->m_vecPos).MagnitudeSqr() < 2.0f);
+}
+
 void
 CFire::ProcessFire(void)
 {
@@ -148,12 +159,7 @@ CFire::ProcessFire(void)
 			}
 		}
 	}
-	if (!FindPlayerVehicle() &&
-#ifdef FIX_BUGS
-		FindPlayerPed() && 
-#endif
-		!FindPlayerPed()->m_pFire && !(FindPlayerPed()->bFireProof)
-		&& ((FindPlayerPed()->GetPosition() - m_vecPos).MagnitudeSqr() < 2.0f)) {
+	if (CanPlayerCatchFire(this)) {
 		FindPlayerPed()->DoStuffToGoOnFire();
 		gFireManager.StartFire(FindPlayerPed(), m_pSource, 0.8f, 1);
 	}
