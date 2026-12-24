@@ -320,6 +320,20 @@ PressCarAndTurretButtons(CControllerConfigManager *self, int32 button, CControll
 	}
 }
 
+static bool
+IsPlayerInFlyingCar(void)
+{
+	return FindPlayerVehicle() && (FindPlayerVehicle()->IsVehicle() && (
+	       FindPlayerVehicle()->GetModelIndex() == MI_DODO
+#ifdef FIX_BUGS
+	       || CVehicle::bAllDodosCheat
+#ifdef ALLCARSHELI_CHEAT
+	       || bAllCarCheat
+#endif
+#endif
+	       ));
+}
+
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 button, eControllerType type, CControllerState &state)
 {
 #ifdef BIND_VEHICLE_FIREWEAPON
@@ -339,15 +353,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(int32 
 	PressCarAndTurretButtons(this, button, state, type);
 	
 	bool isDodo = false;
-	if (FindPlayerVehicle() && (FindPlayerVehicle()->IsVehicle() && (
-		FindPlayerVehicle()->GetModelIndex() == MI_DODO
-#ifdef FIX_BUGS
-		|| CVehicle::bAllDodosCheat
-#ifdef ALLCARSHELI_CHEAT
-		|| bAllCarCheat
-#endif
-#endif
-		)))
+	if (IsPlayerInFlyingCar())
 	{
 		isDodo = true;
 	}
