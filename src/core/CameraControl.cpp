@@ -156,6 +156,27 @@ JumpCutToMode(CCamera *cam, int16 ReqMode)
 	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
 }
 
+static void
+JumpCutOfScript(CCamera *cam)
+{
+	cam->m_uiTransitionState = 0;
+	cam->m_vecDoingSpecialInterPolation = false;
+	cam->Cams[cam->ActiveCam].Mode = cam->m_iModeToGoTo;
+	cam->m_bJust_Switched = true;
+	cam->Cams[cam->ActiveCam].ResetStatics = true;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
+	cam->Cams[cam->ActiveCam].CamTargetEntity = cam->pTargetEntity;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeSource = cam->m_vecFixedModeSource;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeUpOffSet = cam->m_vecFixedModeUpOffSet;
+	cam->Cams[cam->ActiveCam].m_bCamLookingAtVector = cam->m_bLookingAtVector;
+	cam->Cams[cam->ActiveCam].m_vecLastAboveWaterCamPosition = cam->Cams[(cam->ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
+	cam->m_bJust_Switched = true;
+	cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	cam->CarZoomValueSmooth = cam->CarZoomValue;
+	cam->m_fPedZoomValueSmooth = cam->m_fPedZoomValue;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1002,22 +1023,7 @@ CCamera::CamControl(void)
 			pTargetEntity->RegisterReference(&pTargetEntity);
 			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
 		}else if(m_bStartInterScript && m_iTypeOfSwitch == JUMP_CUT){
-			m_uiTransitionState = 0;
-			m_vecDoingSpecialInterPolation = false;
-			Cams[ActiveCam].Mode = m_iModeToGoTo;
-			m_bJust_Switched = true;
-			Cams[ActiveCam].ResetStatics = true;
-			Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-			Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-			Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-			Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-			Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-			Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
-			m_bJust_Switched = true;
-			pTargetEntity->RegisterReference(&pTargetEntity);
-			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-			CarZoomValueSmooth = CarZoomValue;
-			m_fPedZoomValueSmooth = m_fPedZoomValue;
+			JumpCutOfScript(this);
 		}
 	}
 
