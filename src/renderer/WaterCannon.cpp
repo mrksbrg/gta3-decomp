@@ -20,15 +20,9 @@ RwImVertexIndex WaterCannonIndexList[WATERCANNONINDEXES];
 
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 
-void CWaterCannon::Init(void)
+static void
+SetWaterCannonTextureCoords(void)
 {
-	m_nId = 0;
-	m_nCur = 0;
-	m_nTimeCreated = CTimer::GetTimeInMilliseconds();
-	
-	for ( int32 i = 0; i < NUM_SEGMENTPOINTS; i++ )
-		m_abUsed[i] = false;
-	
 	RwIm3DVertexSetU(&WaterCannonVertices[0], 0.0f);
 	RwIm3DVertexSetV(&WaterCannonVertices[0], 0.0f);
 	
@@ -40,6 +34,18 @@ void CWaterCannon::Init(void)
 	
 	RwIm3DVertexSetU(&WaterCannonVertices[3], 1.0f);
 	RwIm3DVertexSetV(&WaterCannonVertices[3], 0.0f);
+}
+
+void CWaterCannon::Init(void)
+{
+	m_nId = 0;
+	m_nCur = 0;
+	m_nTimeCreated = CTimer::GetTimeInMilliseconds();
+	
+	for ( int32 i = 0; i < NUM_SEGMENTPOINTS; i++ )
+		m_abUsed[i] = false;
+	
+	SetWaterCannonTextureCoords();
 	
 	WaterCannonIndexList[0]  = 0;
 	WaterCannonIndexList[1]  = 1;
