@@ -70,3 +70,4 @@ src/core/FrontEndControlsTwoLines.cpp,src/core/FrontEndControls.cpp,6e352a32a9
 src/core/ZoneCullIndices.cpp,src/core/ZoneCull.cpp,8a15e68d2f
 src/core/ZoneCullTest.cpp,src/core/ZoneCull.cpp,8a15e68d2f
 src/core/re3DebugMenu.cpp,src/core/re3.cpp,e0b32a6fb6
+src/core/ControllerConfigConflicts.cpp,src/core/ControllerConfig.cpp,dbecc31e9e
