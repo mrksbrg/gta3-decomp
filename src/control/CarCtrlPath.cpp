@@ -567,6 +567,12 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 	return false;
 }
 
+static bool
+HasNoDirection(const CVector2D& forward)
+{
+	return forward.x == 0.0f && forward.y == 0.0f;
+}
+
 void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
 {
 	pVehicle->AutoPilot.m_nPrevRouteNode = pVehicle->AutoPilot.m_nCurrentRouteNode = pVehicle->AutoPilot.m_nNextRouteNode = 0;
@@ -588,7 +594,7 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
 		return;
 	CVector2D forward = pVehicle->GetForward();
 	CPathNode* pPrevNode = &ThePaths.m_pathNodes[prevNodeId];
-	if (forward.x == 0.0f && forward.y == 0.0f)
+	if (HasNoDirection(forward))
 		forward.x = 1.0f;
 	if (DotProduct2D(pNode->GetPosition() - pPrevNode->GetPosition(), forward) < 0.0f){
 		int tmp;
