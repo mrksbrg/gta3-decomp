@@ -46,6 +46,16 @@ void CSceneEdit::SaveMovie(void)
 	m_bCommandActive = false;
 }
 
+static void
+RemoveVehicle(CVehicle*& pVehicle)
+{
+	if (pVehicle) {
+		CWorld::Remove(pVehicle);
+		delete pVehicle;
+		pVehicle = nil;
+	}
+}
+
 void CSceneEdit::InitPlayback(void)
 {
 	m_nVehiclemodelId = MI_INFERNUS;
@@ -67,11 +77,7 @@ void CSceneEdit::InitPlayback(void)
 	}
 	m_nCurrentActor = 0;
 	for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
-		if (pVehicles[i]) {
-			CWorld::Remove(pVehicles[i]);
-			delete pVehicles[i];
-			pVehicles[i] = nil;
-		}
+		RemoveVehicle(pVehicles[i]);
 	}
 	m_nCurrentVehicle = 0;
 	m_vecGotoPosition = CVector(0.0f, 0.0f, 0.0f);
