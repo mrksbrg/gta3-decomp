@@ -1099,17 +1099,6 @@ CRenderer::ScanWorld(void)
 #endif
 }
 
-static void
-SetLODViewTriangle(RwV2d *poly, const RwV3d *vectors)
-{
-	poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
-	poly[0].y = CWorld::GetSectorY(vectors[CORNER_CAM].y);
-	poly[1].x = CWorld::GetSectorX(vectors[CORNER_LOD_LEFT].x);
-	poly[1].y = CWorld::GetSectorY(vectors[CORNER_LOD_LEFT].y);
-	poly[2].x = CWorld::GetSectorX(vectors[CORNER_LOD_RIGHT].x);
-	poly[2].y = CWorld::GetSectorY(vectors[CORNER_LOD_RIGHT].y);
-}
-
 void
 CRenderer::RequestObjectsInFrustum(void)
 {
@@ -1165,7 +1154,7 @@ CRenderer::RequestObjectsInFrustum(void)
 			for(int y = y1; y <= y2; y++)
 				ScanSectorList_RequestModels(CWorld::GetSector(x1, y)->m_lists);
 	}else{
-		SetLODViewTriangle(poly, vectors);
+		SetPolyToLODCorners(poly, vectors);
 		ScanSectorPoly(poly, 3, ScanSectorList_RequestModels);
 	}
 }
