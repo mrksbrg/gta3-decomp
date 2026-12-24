@@ -381,7 +381,7 @@ CPed::CollideWithPed(CPed *collideWith)
 	if (IsWalkingSomewhere(this)) {
 
 		if ((!IsPlayer() || ((CPlayerPed*)this)->m_fMoveSpeed <= 1.8f)
-			&& (IsPlayer() || heIsMissionChar && weAreMissionChar || m_nMoveState != PEDMOVE_RUN && m_nMoveState != PEDMOVE_SPRINT
+			&& (IsPlayer() || heIsMissionChar && weAreMissionChar || IsNotRunning(this)
 #ifdef VC_PED_PORTS
 				|| m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && m_pedInObjective == collideWith
 				|| collideWith->m_objective == OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && collideWith->m_pedInObjective == this
