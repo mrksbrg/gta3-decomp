@@ -69,6 +69,18 @@ RaiseCamForZoom(CCam *cam)
 		cam->m_fRoadOffSet += 0.95f;
 }
 
+static float
+FindHeightAbovePlayer(CPed *Ped, CPed *Player)
+{
+	float PedZDist = 0.0f;
+	if(Ped->bIsStanding)
+		PedZDist = Ped->GetPosition().z - Player->GetPosition().z;
+	// Ignore if too distant
+	if(PedZDist > 1.2f || PedZDist < -1.2f)
+		PedZDist = 0.0f;
+	return PedZDist;
+}
+
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -129,12 +141,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 					// Ped is close to camera, move up
 
 					// Z Distance between player and close ped
-					PedZDist = 0.0f;
-					if(Ped->bIsStanding)
-						PedZDist = Ped->GetPosition().z - Player->GetPosition().z;
-					// Ignore if too distant
-					if(PedZDist > 1.2f || PedZDist < -1.2f)
-						PedZDist = 0.0f;
+					PedZDist = FindHeightAbovePlayer(Ped, Player);
 
 					float DistScale = (2.1f - dist)/2.1f;
 					if(Mode == MODE_FOLLOWPED){
