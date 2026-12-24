@@ -272,16 +272,36 @@ RenderDirectionalFog(const CRegisteredPointLight &light, float fogginess)
 	}
 }
 
-void
-CPointLights::RenderFogEffect(void)
+static void
+RenderPointFog(const CRegisteredPointLight &light, float fogginess)
 {
-	int i;
-	float fogginess;
 	CColPoint point;
 	CEntity *entity;
 	float xmin, ymin;
 	float xmax, ymax;
 	int16 xi, yi;
+
+	if(CWorld::ProcessVerticalLine(light.coors, light.coors.z - 20.0f,
+			point, entity, true, false, false, false, true, false, nil)){
+
+		xmin = light.coors.x - FOG_AREA_RADIUS;
+		ymin = light.coors.y - FOG_AREA_RADIUS;
+		xmax = light.coors.x + FOG_AREA_RADIUS;
+		ymax = light.coors.y + FOG_AREA_RADIUS;
+
+		for(xi = (int16)xmin - (int16)xmin % 2; xi <= (int16)xmax + 2; xi += 2){
+			for(yi = (int16)ymin - (int16)ymin % 2; yi <= (int16)ymax + 2; yi += 2){
+				RenderFogNearLight(light, fogginess, xi, yi, point.point.z);
+			}
+		}
+	}
+}
+
+void
+CPointLights::RenderFogEffect(void)
+{
+	int i;
+	float fogginess;
 
 	PUSH_RENDERGROUP("CPointLights::RenderFogEffect");
 
@@ -302,20 +322,7 @@ CPointLights::RenderFogEffect(void)
 		if(aLights[i].type == LIGHT_DIRECTIONAL){
 			RenderDirectionalFog(aLights[i], fogginess);
 		}else if(aLights[i].type == LIGHT_POINT || aLights[i].type == LIGHT_FOGONLY || aLights[i].type == LIGHT_FOGONLY_ALWAYS){
-			if(CWorld::ProcessVerticalLine(aLights[i].coors, aLights[i].coors.z - 20.0f,
-					point, entity, true, false, false, false, true, false, nil)){
-
-				xmin = aLights[i].coors.x - FOG_AREA_RADIUS;
-				ymin = aLights[i].coors.y - FOG_AREA_RADIUS;
-				xmax = aLights[i].coors.x + FOG_AREA_RADIUS;
-				ymax = aLights[i].coors.y + FOG_AREA_RADIUS;
-
-				for(xi = (int16)xmin - (int16)xmin % 2; xi <= (int16)xmax + 2; xi += 2){
-					for(yi = (int16)ymin - (int16)ymin % 2; yi <= (int16)ymax + 2; yi += 2){
-						RenderFogNearLight(aLights[i], fogginess, xi, yi, point.point.z);
-					}
-				}
-			}
+			RenderPointFog(aLights[i], fogginess);
 		}
 	}
 
