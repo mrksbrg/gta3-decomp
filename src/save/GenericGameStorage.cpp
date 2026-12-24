@@ -118,6 +118,19 @@ SaveTimeStepAndWeather(uint8 *&buf)
 	WriteDataToBufferPointer(buf, CWeather::WeatherTypeInList);
 }
 
+static void
+SaveCameraPositionAndClock(uint8 *&buf)
+{
+	WriteDataToBufferPointer(buf, CGame::currLevel);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
+	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
+	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
+	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
+	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
+	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
+}
+
 bool
 GenericSave(int file)
 {
@@ -165,14 +178,7 @@ GenericSave(int file)
 #else
 	WriteDataToBufferPointer(buf, SIZE_OF_ONE_GAME_IN_BYTES);
 #endif
-	WriteDataToBufferPointer(buf, CGame::currLevel);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().x);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().y);
-	WriteDataToBufferPointer(buf, TheCamera.GetPosition().z);
-	WriteDataToBufferPointer(buf, CClock::ms_nMillisecondsPerGameMinute);
-	WriteDataToBufferPointer(buf, CClock::ms_nLastClockTick);
-	WriteDataToBufferPointer(buf, CClock::ms_nGameClockHours);
-	WriteDataToBufferPointer(buf, CClock::ms_nGameClockMinutes);
+	SaveCameraPositionAndClock(buf);
 	currPad = CPad::GetPad(0);
 	WriteDataToBufferPointer(buf, currPad->Mode);
 	WriteDataToBufferPointer(buf, CTimer::m_snTimeInMilliseconds);
