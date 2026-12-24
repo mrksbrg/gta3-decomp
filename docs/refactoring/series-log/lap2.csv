@@ -203,4 +203,4 @@ lap2-201,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose does everything 
 lap2-202,src/peds/PedFight.cpp,smell ContinueMove has two branches with blocks,2026-12-24 16:33,8343cbb65b,5.65,1,2026-12-24 16:34,46cacc841f,5.74,kept
 lap2-203,src/peds/PlayerControl.cpp,smell PlayerControlZelda does everything in one function,2026-12-24 16:34,d0c64dde07,8.25,1,2026-12-24 16:34,e105bfc60f,8.41,kept
 lap2-204,src/peds/PedSetObjective.cpp,smell SetObjective does everything in one function,2026-12-24 16:34,7c26224ee6,8.15,0,2026-12-24 16:34,b7ea86f9a8,8.15,undone
-lap2-205,src/peds/PedLeader.cpp,smell UpdateFromLeader is deeply nested,2026-12-24 16:50,e5e18e1ff8,7.84,,,,,open
+lap2-205,src/peds/PedLeader.cpp,smell UpdateFromLeader is deeply nested,2026-12-24 16:50,e5e18e1ff8,7.84,2,2026-12-24 16:50,208e232911,8.49,kept
