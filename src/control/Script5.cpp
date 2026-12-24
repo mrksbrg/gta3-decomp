@@ -585,6 +585,15 @@ void CTheScripts::ReadObjectNamesFromScript()
 	}
 }
 
+static void
+SetIndexIfNamed(char *name, int i, bool &found, int j)
+{
+	if (strcmp(name, CTheScripts::UsedObjectArray[i].name) == 0) {
+		found = true;
+		CTheScripts::UsedObjectArray[i].index = j;
+	}
+}
+
 void CTheScripts::UpdateObjectIndices()
 {
 	char name[USED_OBJECT_NAME_LENGTH];
@@ -602,10 +611,7 @@ void CTheScripts::UpdateObjectIndices()
 			for (int k = 0; k < USED_OBJECT_NAME_LENGTH; k++)
 #endif
 				name[k] = toupper(name[k]);
-			if (strcmp(name, UsedObjectArray[i].name) == 0) {
-				found = true;
-				UsedObjectArray[i].index = j;
-			}
+			SetIndexIfNamed(name, i, found, j);
 		}
 		if (!found) {
 			sprintf(error, "CTheScripts::UpdateObjectIndices - Couldn't find %s", UsedObjectArray[i].name);
