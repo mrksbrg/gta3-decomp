@@ -268,6 +268,43 @@ class Identical(unittest.TestCase):
 
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split_with_lambdas_of_the_library(self):
+        cc = compiler()
+        whole = "#include <string>\n%s"
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", (whole % t).encode(), identical.pieces, " /Od")  # noqa: E731
+        types = "typedef std::string S; int use(int (*)(int)); "
+        f = "void F(S &s) { s.append(\"abc\", 3); s.push_back('x'); } "
+        g = "void G(S &s) { s.append(\"abcd\", 4); } "
+        own = "int H(int n) { return use([](int a) { return a * 3; }) + n; } "
+        # the numbers are those of one compiled file: another lambda before it changes them
+        first = "inline int Before(int n) { return use([](int a) { return a + 1; }) + n; } int B(int n) { return Before(n); } "
+        whole = "#include <stddef.h>\nint use(int (*)(int)); " + first + "\n#include <string>\n%s"
+        old = see(types + f + g + own)
+        whole = "#include <string>\n%s"
+        new = see(types + g + own)
+        lambdas = lambda x: sorted(set(identical.LAMBDA.findall(" ".join(x))))  # noqa: E731
+        self.assertTrue([n for n in new if "basic_string" in n and lambdas([n])])
+        self.assertNotEqual([n for n in new if "Reallocate_grow" in n and n not in old], [])
+        a, b = identical.library_lambdas(old), identical.library_lambdas(new)
+        shared = [n for n in b if "lambda_std_" in n]
+        self.assertTrue(shared)
+        for n in shared:
+            self.assertEqual(a[n], b[n])
+        # a lambda of the game keeps its number, also in a function that takes a type of std::
+        game = identical.library_lambdas(see(types + "void K(S &s) { use([](int a) { return a * 7; }); } "))
+        self.assertTrue([n for n in game if n.startswith("??R<lambda_") and "std_" not in n])
+        self.assertFalse(identical.in_std("?K@@YAXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z"))
+        # other code in the lambda: another name, so the function that uses it is refused
+        l = "??R" + lambdas([next(n for n in new if "Reallocate_grow_by" in n)])[0]
+        l = next(n for n in new if n.startswith(l))
+        p = new[l]
+        broken = dict(new)
+        broken[l] = p._replace(value={k: (v[0], v[1][:-1] + b"\x90") + tuple(v[2:]) for k, v in p.value.items()})
+        self.assertFalse(any(d.startswith("lambda") for d in identical.split_differences(new, {"b.cpp": new})))
+        self.assertEqual(identical.split_differences(new, {"b.cpp": new}), [])
+        self.assertNotEqual(identical.split_differences(new, {"b.cpp": broken}), [])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_split(self):
         cc = compiler()
         see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
@@ -1000,6 +1037,12 @@ class Splits(unittest.TestCase):
                      "static inline int next(void) { return 1; }\n", "#define N 3\nstruct S { int n[N]; };\n"):
             self.assertIsNone(self.shared("#pragma once\n" + text, old=self.HEAD + text + tail, one=use + self.OWN + self.ONE), text)
         size = "#define N 3\n", "struct S { int n[N]; };\n"
+        # an unnamed struct with a variable declares no keyword; its other words stay on the strict side
+        array, entry = "struct\n{\n\tconst char *id;\n\tint sources;\n}list[4];\n", "struct S { char file[8]; int %s; };\n"
+        self.assertIsNone(self.shared("#pragma once\n" + entry % "length", old=self.HEAD + entry % "length" + array + tail, one=use + array + self.OWN + self.ONE))
+        self.refused("itself: sources", "#pragma once\n" + entry % "sources", old=self.HEAD + entry % "sources" + array + tail, one=use + array + self.OWN + self.ONE)
+        odd = "#define char short\n"  # a keyword that a macro replaces is another matter
+        self.refused("itself: char", "#pragma once\n" + entry % "length", old=self.HEAD + entry % "length" + odd + tail, one=use + odd + self.OWN + self.ONE)
         self.refused("itself: N", "#pragma once\n" + size[1], old=self.HEAD + size[0] + size[1] + tail, one=use + size[0] + self.OWN + self.ONE)
         self.refused("before it was declared", "#pragma once\n" + size[0] + size[1], old=self.HEAD + "#ifdef N\n#endif\n" + size[0] + size[1] + tail)
         self.refused("before an #include", "#pragma once\n" + size[0] + size[1], old=size[0] + size[1] + self.HEAD + tail)
@@ -1123,6 +1166,91 @@ class Frozen(unittest.TestCase):
             return "" if "origin/campaign/mac-01" in a else None  # merge-base: that one is in master
         with mock.patch.object(rounds.guard, "git", git):
             self.assertEqual([b.split("/")[-1] for b in rounds.frozen()], ["lap2-01", "mac-02"])
+
+
+class Logic(unittest.TestCase):
+    """Old and new say the same at the same place, with the helpers filled in."""
+    SEP = "static bool\nIsSep(char c)\n{\n\treturn c == ' ' || c == ',';\n}\n\n"
+    LOOPS = "void\nRead(char *line)\n{\n\twhile(%s)\n\t\tline++;\n\tUse(line);\n}\n"
+    F = "void\nf(P *p, int a)\n{\n\tint n = a;\n\tif(p && a > 1){\n\t\tone(p);\n\t\ttwo(n);\n\t}else\n\t\tthree(p);\n\tfour(n);\n}\n"
+
+    def differs(self, old, new):
+        import logic
+        import replayed
+        with mock.patch.object(replayed, "show", lambda commit, f: {"old": old, "new": new}[commit]):
+            return logic.check(["a.cpp"], "old", "new")
+
+    def test_a_lost_operand(self):
+        """An existing helper that lacks one of the operands: runs execute the line all the same."""
+        old = self.SEP + "bool\nAny(char *s)\n{\n\treturn IsSep(*s);\n}\n\n" + self.LOOPS % "!(*line == ' ' || *line == ',' || *line == '\\n')"
+        for now, bad in (("!IsSep(*line)", True), ("!IsSep(*line) && !(*line == '\\n')", False), ("!(IsSep(*line) || *line == '\\n')", False),
+                         ("!IsSep(*line) && *line != '\\n'", False), ("!IsSep(*line) || !(*line == '\\n')", True), ("IsSep(*line) && !(*line == '\\n')", True)):
+            new = old.replace("!(*line == ' ' || *line == ',' || *line == '\\n')", now)
+            self.assertEqual(bool(self.differs(old, new)), bad, (now, self.differs(old, new)))
+
+    def test_the_same_in_other_words(self):
+        both = "static void\nBoth(P *q, int k)\n{\n\tone(q);\n\ttwo(k);\n}\n\n"
+        is_ = "static bool\nIs(P *q, int k)\n{\n\tif(!q)\n\t\treturn false;\n\treturn k > 1;\n}\n\n"
+        for a, b in (("if(p && a > 1){", "if(!(!p || !(a > 1))){"),
+                     ("\tif(p && a > 1){\n\t\tone(p);\n\t\ttwo(n);\n\t}else\n\t\tthree(p);\n", "\tif(!p || !(a > 1))\n\t\tthree(p);\n\telse{\n\t\tone(p);\n\t\ttwo(n);\n\t}\n"),
+                     ("\t\tone(p);\n\t\ttwo(n);\n", "\t\tBoth(p, n);\n"), ("int n = a;", "int m = a;"), ("if(p && a > 1){", "if(Is(p, a)){")):
+            self.assertIn(a, self.F)
+            new = self.F.replace(a, b)
+            if "int m" in b:
+                new = new.replace("(n)", "(m)")
+            new = (both if "Both" in b else is_ if "Is" in b else "") + new
+            self.assertEqual(self.differs(self.F, new), [], b)
+
+    def test_not_the_same(self):
+        for a, b in (("p && a > 1", "a > 1 && p"), ("p && a > 1", "p"), ("p && a > 1", "p || a > 1"), ("a > 1", "a > 2"), ("a > 1", "a >= 1"),
+                     ("\t\tone(p);\n\t\ttwo(n);\n", "\t\ttwo(n);\n\t\tone(p);\n"), ("\t\tone(p);\n", ""), ("two(n)", "two(a + 1)"),
+                     ("\t}else\n\t\tthree(p);\n", "\t}\n\tthree(p);\n"), ("three(p)", "three(p), one(p)")):
+            self.assertIn(a, self.F)
+            self.assertTrue(self.differs(self.F, self.F.replace(a, b)), b)
+        # a helper that changes its own copy, where the caller's variable changed before
+        old = "void\ng(int a)\n{\n\ta++;\n\tone(a);\n\ttwo(a);\n}\n"
+        for sign, bad in (("int k", True), ("int &k", False)):
+            new = "static void\nAdd(%s)\n{\n\tk++;\n\tone(k);\n}\n\nvoid\ng(int a)\n{\n\tAdd(a);\n\ttwo(a);\n}\n" % sign
+            self.assertEqual(bool(self.differs(old, new)), bad, sign)
+        # a variable without a value may find its partner at its first use, one that held something may not
+        old = "void\ng(void)\n{\n\tint v;\n\tGet(v);\n\tone(v);\n\t%s\n}\n"
+        self.assertEqual(self.differs(old % "", (old % "").replace("v)", "w)").replace("int v", "int w")), [])
+        self.assertTrue(self.differs(old % "two(v);", (old % "two(w);").replace("int v;", "int v;\n\tint w;")))
+        self.assertTrue(self.differs(self.F, self.F.replace("one(p);", "one(p;")))  # what cannot be read is not the same
+
+    def test_an_enum_that_moves_out(self):
+        """`FindSection`: the enum goes to file level, the helper sets the caller's variable."""
+        enum, helper = "enum { NONE, OBJS };\n", "static void\nFind(char *s, int &section)\n{\n\tif(IsObjs(s)) section = OBJS;\n}\n\n"
+        old = "void\nLoad(char *s)\n{\n\t" + enum + "\tint section = NONE;\n\tif(IsObjs(s)) section = OBJS;\n\tUse(section);\n}\n"
+        body = old.replace("\t" + enum, "").replace("if(IsObjs(s)) section = OBJS;", "Find(s, section);")
+        self.assertEqual(self.differs(old, enum + "\n" + helper + body), [])
+        self.assertTrue(self.differs(old, enum.replace("NONE, OBJS", "OBJS, NONE") + "\n" + helper + body))
+        self.assertTrue(self.differs(old, helper + body))
+        self.assertTrue(self.differs(old, enum + "\n" + helper.replace("int &section", "int section") + body))
+
+    def test_steps_that_were_read(self):
+        import logic
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "read.csv")
+            with open(path, "w") as f:
+                f.write("commit,file\nabc1,a.cpp\n")
+            with mock.patch.object(logic.guard, "git", lambda *a: {"abc": "abc1\n"}.get(a[-1])):
+                self.assertTrue(logic.was_read("abc", path))
+                self.assertFalse(logic.was_read("def", path))
+                self.assertFalse(logic.was_read(None, path))
+
+    def test_replayed_asks_for_it(self):
+        """Runs execute every line, and still the step is refused; one on the list is not."""
+        import logic
+        import replayed
+        line = replayed.Line("a.cpp", 5, "f", frozenset(["r1"]), "", "if(p)")
+        for found, read, bad in ((["x"], False, 1), ([], False, 0), (["x"], True, 0)):
+            with mock.patch.object(replayed, "show", lambda c, f: self.F), mock.patch.object(replayed.splits, "text_of", lambda f, t: self.F), \
+                    mock.patch.object(replayed, "state", lambda f, b: {}), mock.patch.object(replayed, "folders", lambda b, t: lambda: None), \
+                    mock.patch.object(replayed.unset, "has_rule", lambda t: False), mock.patch.object(replayed, "reads_unset", lambda *a: []), \
+                    mock.patch.object(replayed, "carry", lambda *a: ([], [line])), mock.patch.object(replayed, "cannot_run", lambda *a: []), \
+                    mock.patch.object(logic, "check", lambda *a: found), mock.patch.object(logic, "was_read", lambda t: read):
+                self.assertEqual(len(replayed.check(["a.cpp"], "HEAD", "HEAD")[0]), bad)
 
 
 class Replayed(unittest.TestCase):
@@ -2194,6 +2322,52 @@ class Reach(unittest.TestCase):
                             (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { S(int a, int b, int c, int d, int e) {} };\nvoid\nC::Draw")), "constructor"),
                             (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { int a; void f() { if(a) a = 1; } };\nvoid\nC::Draw")), "only store")):
             self.assertIn(why, " ".join(self.limits(*change)), change)
+
+
+class Enums(unittest.TestCase):
+    OLD = "#include \"a.h\"\nvoid\nf(int s)\n{\n\tenum { NONE, OBJS = 4, LAST = OBJS };\n\tif(s == NONE)\n\t\tone(OBJS);\n}\n\nvoid\ng(void)\n{\n\ttwo();\n}\n"
+    ENUM = "enum { NONE, OBJS = 4, LAST = OBJS };\n"
+
+    def go(self, new, old=None, header="int two();"):
+        import enums
+        return enums.hoisted(old or self.OLD, new, lambda text: header + text)
+
+    def moved(self, enum=None, old=None):
+        return (old or self.OLD).replace("\tenum { NONE, OBJS = 4, LAST = OBJS };\n", "").replace("void\nf(int s)", (enum or self.ENUM) + "\nvoid\nf(int s)")
+
+    def test_a_moved_enum_is_no_change(self):
+        self.assertNotIn("enum", self.go(self.moved()))
+        self.assertEqual(len(self.moved()), len(self.go(self.moved())))
+        # a new enum that comes from no function is for the other checks
+        self.assertIn("MORE", self.go(self.OLD.replace("void\ng", "enum { MORE };\nvoid\ng")))
+
+    def refused(self, why, *a, **k):
+        import enums
+        with self.assertRaisesRegex(enums.Refused, why):
+            self.go(*a, **k)
+
+    def test_another_value_or_order(self):
+        self.refused("not the same", self.moved(self.ENUM.replace("4", "5")))
+        self.refused("not the same", self.moved("enum { OBJS = 4, NONE, LAST = OBJS };\n"))
+        old = self.OLD.replace("= 4", "= FOUR")
+        self.refused("depends on FOUR", self.moved(self.ENUM.replace("= 4", "= FOUR"), old).replace("\tenum { NONE, OBJS = FOUR, LAST = OBJS };\n", ""), old)
+
+    def test_a_name_that_exists_elsewhere(self):
+        self.refused("OBJS exists elsewhere", self.moved(), header="struct S { int OBJS; };")
+        old = self.OLD.replace("two();", "two(NONE);")
+        self.refused("NONE exists elsewhere", self.moved(old=old), old)
+        self.assertNotIn("enum", self.go(self.moved(), header='char *s = "NONE";'))
+
+    def test_two_functions_with_the_same_enum(self):
+        old = self.OLD.replace("\ttwo();", "\tenum { NONE, OBJS = 4, LAST = OBJS };\n\ttwo(NONE);")
+        both = self.moved(old=old)
+        self.assertNotIn("enum", self.go(both, old))
+        one = both.replace("\ttwo(NONE);", "\tenum { NONE, OBJS = 4, LAST = OBJS };\n\ttwo(NONE);")
+        self.assertEqual(1, self.go(one, old).count("enum"))
+        self.refused("still in the function", self.ENUM + self.OLD)
+
+    def test_conditions(self):
+        self.refused("other #if conditions", self.moved("#ifdef X\n" + self.ENUM + "#endif\n"))
 
 
 class EverySwitch(unittest.TestCase):
