@@ -219,20 +219,21 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 				minDist = minDistOffScreen;
 				maxDist = maxDistOffScreen;
 			}
-			if(IsBetween(dist, minDist, maxDist)){
-				*pNode1 = node1;
-				*pNode2 = node2;
-				*pPosition = pos;
+			if(!IsBetween(dist, minDist, maxDist))
+				continue;
 
-				bool found;
-				float groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z+2.0f, &found);
-				if(!found)
-					return false;
-				if(Abs(groundZ - pos.z) > 3.0f)
-					return false;
-				pPosition->z = groundZ;
-				return true;
-			}
+			*pNode1 = node1;
+			*pNode2 = node2;
+			*pPosition = pos;
+
+			bool found;
+			float groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z+2.0f, &found);
+			if(!found)
+				return false;
+			if(Abs(groundZ - pos.z) > 3.0f)
+				return false;
+			pPosition->z = groundZ;
+			return true;
 		}
 	}
 	return false;
