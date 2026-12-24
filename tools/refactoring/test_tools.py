@@ -349,11 +349,48 @@ class Identical(unittest.TestCase):
         self.assertEqual(len(identical.early_use(graph(see(c + g + "int now = THREE.r; ")), objects)), 1)
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_constants_of_the_same_name(self):
+        """a.cpp was split into itself and b.cpp. Both have ONE; TWO is in a.cpp only and reads ONE."""
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        kind = "struct C { int r, g; C(int r, int g) : r(r), g(g) { } }; "
+        c = kind + "const C ONE(1, 2); "
+        a, b = see(c + "const C TWO = ONE; int F() { return TWO.r; } "), see(c + "int G() { return ONE.r; } ")
+
+        def used(third, own=True, b=b, names=("ONE",)):
+            parts, moved = {"a.cpp": a, "b.cpp": b, "c.cpp": see(third)}, {}
+            for f in ("a.cpp", "b.cpp"):
+                objects, problems = identical.early_objects(parts[f], ("ONE", "TWO"))
+                self.assertEqual(problems, [])
+                moved.update({identical.node(f, s, parts[f]): identical.node(f, o, parts[f]) for s, o in objects.items() if identical.object_of(s, names) or f == "b.cpp"})
+            stays = {identical.node("a.cpp", n, a) for n in a if identical.START in n}
+            return [n.replace("\0", " ") for n in identical.early_use(identical.merged(parts), moved, stays if own else ())]
+        self.assertEqual(used("int H() { return 1; }"), [])
+        self.assertEqual([n[:5] for n in used("int H() { return 1; }", False)], ["a.cpp"])  # TWO's own start-up code reads it
+        # an earlier split has a copy too, with start-up code of its own
+        self.assertEqual(used(c + "const C TWO = ONE; int H() { return TWO.r + ONE.g; }"), [])
+        self.assertEqual(used(c + "static int Mine() { return ONE.r; } int now = Mine();"), [])
+        # another file really uses one of them before main, also in code with a name that is in a.cpp too
+        self.assertEqual([n[:5] for n in used("int G(); int now = G();")], ["b.cpp"])
+        self.assertEqual([n[:5] for n in used(kind + "int G(); const C TWO(G(), 1); int H() { return TWO.r; }")], ["b.cpp"])
+        self.assertEqual([n[:5] for n in used(c + "int G(); int now = G() + ONE.r;")], ["b.cpp"])
+        # a shared one is one thing for all files, whether a header or the file says `extern`
+        shared = see(kind + "extern const C ALL; const C ALL(1, 2); int G() { return ALL.r; }")
+        reads = kind + "extern const C ALL; int now = ALL.r;"
+        self.assertEqual(len(used(reads, b=shared)), 1)
+        self.assertEqual(used(kind + "const C ALL(3, 4); int now = ALL.r;", b=shared), [])  # its own of that name
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_static_variable_of_a_copied_function(self):
         cc = compiler()
         see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
         n, f, g = "static int Next() { static int n; return ++n; } ", "int F() { return Next(); } ", "int G() { return Next(); } "
         self.assertEqual(identical.split_differences(see(n + f + g), {"a.cpp": see(n + f), "b.cpp": see(n + g)}), ["n in Next is there 2 times: a.cpp, b.cpp"])
+
+    def test_table_of_files(self):
+        text = ready.file_table([["b.cpp", "f", 3, 1, "0.33", 0], ["b.cpp", "g", 1, 0, "0.00", 0], ["a.cpp", "h", 2, 2, "1.00", 0]])
+        self.assertIn("2 files, 6 faults tested, 3 noticed (50%), 1 files under 50%.", text)
+        self.assertLess(text.index("| b.cpp | 4 | 1 | 25% |"), text.index("| a.cpp | 2 | 2 | 100% |"))
 
     def test_untested_splits(self):
         import step
@@ -813,6 +850,12 @@ class Splits(unittest.TestCase):
                          ("const_cast<C&>(ONE).r = 1;", "const_cast"), ("const C &c = ONE;", "reference")):
             self.assertIn(why, go(one=f.replace("Use(ONE);", bad)) or "", bad)
         self.assertIsNone(go(one=f.replace("Use(ONE);", "if(a && ONE.r > 2) Use(ONE);")))
+        one, two = "const C ONE(1, 0x20);\n", "const C TWO = ONE;\n"  # copied in another order it would read zeros
+        self.assertIn("sets up later", go(second=lambda t: t.replace(one + two, two + one)) or "")
+        self.assertIsNone(splits.pure_move(self.CONSTANTS + f + f.replace("f(", "h("), [self.CONSTANTS + f, one + f.replace("f(", "h(")], classes))
+        names = splits.copied_constants(self.CONSTANTS, [self.CONSTANTS, one], classes)[0]
+        self.assertEqual((names, splits.kept_constants(self.CONSTANTS, self.CONSTANTS, names, classes)), (["ONE"], ["THREE", "TWO"]))
+        self.assertEqual(splits.kept_constants(self.CONSTANTS, self.CONSTANTS.replace("TWO = ONE", "TWO(1, 2)"), names, classes), ["THREE"])
 
     def test_what_only_stores(self):
         self.assertTrue(splits.only_stores("C", (self.RGB,)))
@@ -1745,6 +1788,54 @@ class Reach(unittest.TestCase):
         self.assertEqual(line.runs, {"r2"})
         self.assertEqual(reach.in_place("a = 1;\nb;\n", "if(x) a = 1;\nb;\n"), {})
         self.assertEqual(reach.in_place("a;\nb;\n", "c;\nd;\nb;\n"), {})
+
+    def through_steps(self, texts, after, newer=None):
+        """reach.lines() for a step after the versions `texts`, the first of which was measured. `newer`:
+        (number of the version, entries) of a second map."""
+        import replayed
+        names = [reach.tested.SOURCE] + ["v%d" % i for i in range(1, len(texts))]
+
+        def git(*a):
+            if a[0] == "rev-parse":
+                return names[-1] + "\n"
+            if a[0] == "log":
+                return "\n".join(names[names.index(a[-3].split("..")[0]) + 1:])
+            return texts[0] if a[0] == "show" else "" if a[0] == "merge-base" and newer else None
+        second = (names[newer[0]], {"a.cpp": newer[1]}, {"a.cpp": self.REGIONS}) if newer else ("", {}, {})
+        caches = (replayed.state, replayed.start_of, replayed.history)
+        for f in caches:
+            f.cache_clear()
+        try:
+            with mock.patch.multiple(replayed, show=lambda c, rel: texts[names.index(c)], newer=lambda: second,
+                                     coverage=lambda: ({"a.cpp": self.ENTRIES}, {"a.cpp": self.REGIONS})), \
+                    mock.patch.multiple(guard, git=git, before_after=lambda f, base: (texts[-1], after)), \
+                    mock.patch.multiple(splits, load=lambda tip=None: {}, root=lambda f, tip=None: f):
+                return [(l.text, sorted(l.runs)) for l in reach.lines(["a.cpp"])]
+        finally:
+            for f in caches:
+                f.cache_clear()
+
+    def test_follows_earlier_steps(self):
+        call = "\tDraw(1, 2, 3, 4, 5);\n"
+        first = self.SRC.replace(call, "\tint n = 1;\n\tDraw(n, 2, 3, 4, 5);\n").replace("two(c)", "duo(c)")
+        second = first.replace("Draw(n, 2,", "Draw(n, 2 * n,")
+        self.assertEqual(self.through_steps([self.SRC, first, second], second.replace("Draw(n, 2 * n, 3, 4, 5)", "Draw(s)")),
+                         [("Draw(n, 2 * n, 3, 4, 5);", ["r2"])])
+        # what no run executed stays so, also when a step has rewritten it
+        self.assertEqual(self.through_steps([self.SRC, first], first.replace("duo(c)", "duo(s.c)")), [("duo(c);", [])])
+        # a caller that no run executes: refused, whoever wrote its line
+        entries = dict(self.ENTRIES, **{"C::Call@14": {"regions": 1, "runs": {}}})
+        with mock.patch.object(Reach, "ENTRIES", entries):
+            for texts in ([self.SRC], [self.SRC, first]):
+                line = "Draw(1, 2, 3, 4, 5)" if len(texts) == 1 else "Draw(n, 2, 3, 4, 5)"
+                self.assertEqual(self.through_steps(texts, texts[-1].replace(line, "Draw(s)")), [(line + ";", [])])
+
+    def test_reads_the_newer_map(self):
+        """A later run executes two(c), and none the caller: the newer map decides where it is part of the branch."""
+        newer = {"C::Draw@3": {"regions": 3, "runs": {"r3": "5"}}, "C::Call@14": {"regions": 1, "runs": {}}}
+        texts, after = [self.SRC, self.SRC], self.SRC.replace("two(c)", "two(s.c)").replace("Draw(1, 2, 3, 4, 5)", "Draw(s)")
+        self.assertEqual(self.through_steps(texts, after), [("two(c);", []), ("Draw(1, 2, 3, 4, 5);", ["r2"])])
+        self.assertEqual(self.through_steps(texts, after, (1, newer)), [("two(c);", ["r3"]), ("Draw(1, 2, 3, 4, 5);", [])])
 
     def test_enough(self):
         found = self.look(("one(b)", "one(s.b)"), ("Draw(1, 2, 3, 4, 5)", "Draw(s)"))
