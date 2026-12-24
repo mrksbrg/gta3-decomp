@@ -165,6 +165,15 @@ DieInVehicle(CPed *ped, CPlayerPed *player)
 	ped->SetDie(ANIM_STD_NUM, 4.0f, 0.0f);
 }
 
+static void
+LoseArmour(CPed *ped, CPlayerPed *player, float &healthImpact)
+{
+	if (player == ped)
+		CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss = CTimer::GetTimeInMilliseconds();
+
+	TakeDamageFromArmour(ped, healthImpact);
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -365,10 +374,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	}
 
 	if (m_fArmour != 0.0f && method != WEAPONTYPE_DROWNING) {
-		if (player == this)
-			CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss = CTimer::GetTimeInMilliseconds();
-
-		TakeDamageFromArmour(this, healthImpact);
+		LoseArmour(this, player, healthImpact);
 	}
 
 	if (healthImpact != 0.0f) {
