@@ -348,11 +348,22 @@ GoAroundOrAttack(CPed *ped, CPed *collideWith, bool weAreMissionChar)
 	}
 }
 
+static void
+KnockDownWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
+{
+	AnimationId animToPlay;
+	animToPlay = PushWeakPed(ped, collideWith, posDiff, heLooksToUs);
+
+	if (ped->m_nPedState == PED_ATTACK && collideWith->IsPedInControl())
+		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
+
+	collideWith->SetFall(3000, animToPlay, 0);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
 	CAnimBlendAssociation *animAssoc;
-	AnimationId animToPlay;
 
 	bool weAreMissionChar = CharCreatedBy == MISSION_CHAR;
 	bool heIsMissionChar = collideWith->CharCreatedBy == MISSION_CHAR;
@@ -440,12 +451,7 @@ CPed::CollideWithPed(CPed *collideWith)
 		) {
 			PushStrongPed(this, collideWith, posDiff, heLooksToUs);
 		} else {
-			animToPlay = PushWeakPed(this, collideWith, posDiff, heLooksToUs);
-
-			if (m_nPedState == PED_ATTACK && collideWith->IsPedInControl())
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
-
-			collideWith->SetFall(3000, animToPlay, 0);
+			KnockDownWeakPed(this, collideWith, posDiff, heLooksToUs);
 		}
 	} else {
 		if (!IsPedInControl())
