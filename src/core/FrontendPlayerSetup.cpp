@@ -108,6 +108,20 @@ SetColorOfRow(CMenuManager *menu, int orderInVisibles)
 	}
 }
 
+static void
+CapitalizeWords(char *name, char *nameTemp)
+{
+	for (int l = 0; name[l] != '\0'; ++l) {
+		if (!strncmp(&name[l], " ", 1)) {
+			if (name[l + 1]) {
+				strncpy(nameTemp, &name[l + 1], 1);
+				strupr(nameTemp);
+				strncpy(&name[l + 1], nameTemp, 1);
+			}
+		}
+	}
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -187,15 +201,7 @@ CMenuManager::DrawPlayerSetupScreen()
 			}
 
 			// Make letters after whitespace uppercase
-			for (int l = 0; m_pSelectedSkin->skinNameDisplayed[l] != '\0'; ++l) {
-				if (!strncmp(&m_pSelectedSkin->skinNameDisplayed[l], " ", 1)) {
-					if (m_pSelectedSkin->skinNameDisplayed[l + 1]) {
-						strncpy(nameTemp, &m_pSelectedSkin->skinNameDisplayed[l + 1], 1);
-						strupr(nameTemp);
-						strncpy(&m_pSelectedSkin->skinNameDisplayed[l + 1], nameTemp, 1);
-					}
-				}
-			}
+			CapitalizeWords(m_pSelectedSkin->skinNameDisplayed, nameTemp);
 		}
 		OutputDebugString("Finished enumerating skin files.");
 		m_bSkinsEnumerated = true;
