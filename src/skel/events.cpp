@@ -10,12 +10,18 @@
 
 
 static void
-PressStickKeys(RwInt32 c, CPad *pad1)
+PressLeftStickKeys(RwInt32 c, CPad *pad1)
 {
 	if ( c == 'D' ) pad1->PCTempKeyState.LeftStickX = 128;
 	if ( c == 'A' ) pad1->PCTempKeyState.LeftStickX = -128;
 	if ( c == 'W' ) pad1->PCTempKeyState.LeftStickY = 128;
 	if ( c == 'S' ) pad1->PCTempKeyState.LeftStickY = -128;
+}
+
+static void
+PressStickKeys(RwInt32 c, CPad *pad1)
+{
+	PressLeftStickKeys(c, pad1);
 	if ( c == 'J' ) pad1->PCTempKeyState.RightStickX = 128;
 	if ( c == 'G' ) pad1->PCTempKeyState.RightStickX = -128;
 	if ( c == 'Y' ) pad1->PCTempKeyState.RightStickY = 128;
