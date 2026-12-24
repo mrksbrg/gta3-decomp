@@ -130,6 +130,12 @@ TurnsWhileAiming(CWeaponInfo *weaponInfo, CPad *padUsed)
 	return (padUsed->GetTarget() && weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) || padUsed->GetWeapon();
 }
 
+static bool
+CanAimFreely(CWeaponInfo *weaponInfo)
+{
+	return weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) || weaponInfo->IsFlagSet(WEAPONFLAG_1ST_PERSON) || weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS);
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -190,7 +196,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		CanUseSelectedWeapon(this)) {
 
 		// Weapons except throwable and melee ones
-		if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) || weaponInfo->IsFlagSet(WEAPONFLAG_1ST_PERSON) || weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS)) {
+		if (CanAimFreely(weaponInfo)) {
 			if (TurnsWhileAiming(weaponInfo, padUsed)) {
 				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
