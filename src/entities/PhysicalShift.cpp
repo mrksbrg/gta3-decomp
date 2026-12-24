@@ -318,6 +318,20 @@ StartShift(CPhysical *physical)
 		physical->m_bIsVehicleBeingShifted = true;
 }
 
+static bool
+GoesBackAfterShift(CPhysical *physical, const CMatrix &matrix)
+{
+	CEntryInfoNode *node;
+
+	CWorld::AdvanceCurrentScanCode();
+	for(node = physical->m_entryInfoList.first; node; node = node->next)
+		if(physical->ProcessCollisionSectorList(node->sector->m_lists)){
+			physical->GetMatrix() = matrix;
+			return true;
+		}
+	return false;
+}
+
 void
 CPhysical::ProcessShift(void)
 {
@@ -334,16 +348,11 @@ CPhysical::ProcessShift(void)
 
 		StartShift(this);
 
-		CEntryInfoNode *node;
 		bool hasshifted = ShiftOutOfSectors(this);
 		m_bIsVehicleBeingShifted = false;
 		if(hasshifted){
-			CWorld::AdvanceCurrentScanCode();
-			for(node = m_entryInfoList.first; node; node = node->next)
-				if(ProcessCollisionSectorList(node->sector->m_lists)){
-					GetMatrix() = matrix;
-					return;
-				}
+			if(GoesBackAfterShift(this, matrix))
+				return;
 		}
 		bIsStuck = false;
 		bIsInSafePosition = true;
