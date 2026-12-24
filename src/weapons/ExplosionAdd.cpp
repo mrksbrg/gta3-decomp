@@ -138,6 +138,12 @@ AddCarExplosionParticles(CEntity *victim, const RwRGBA &color)
 	AddCarJetExplosions(victim);
 }
 
+static bool
+IsCarOnLand(CEntity *victim, bool isBoat)
+{
+	return victim != nil && !isBoat;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -230,7 +236,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		} else 
 			CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
 
-		if (explosion.m_pVictimEntity != nil && !explosion.m_bIsBoat) {
+		if (IsCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat)) {
 			AddCarExplosionParticles(explosion.m_pVictimEntity, color);
 		}
 		break;
