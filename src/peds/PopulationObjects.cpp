@@ -221,6 +221,12 @@ HasFadedOut(CPed *ped)
 	return ped->bFadeOut && CVisibilityPlugins::GetClumpAlpha(ped->GetClump()) == 0;
 }
 
+static bool
+IsBodyLeft(CPed *ped)
+{
+	return ped->m_nPedState == PED_DEAD && !ped->bFadeOut;
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -283,7 +289,7 @@ CPopulation::ManagePopulation(void)
 			if (!pedIsFarAway)
 				continue;
 
-			if (ped->m_nPedState == PED_DEAD && !ped->bFadeOut) {
+			if (IsBodyLeft(ped)) {
 				CVector pedPos = ped->GetPosition();
 
 				float randAngle = (uint8) CGeneral::GetRandomNumber() * (3.14f / 128.0f); // Not PI, 3.14
