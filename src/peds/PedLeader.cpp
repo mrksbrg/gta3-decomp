@@ -315,14 +315,20 @@ FollowObjectiveOfLeader(CPed *ped)
 	}
 }
 
+static void
+GetOutIfNeeded(CPed *ped)
+{
+	if (MustGetOut(ped))
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+}
+
 static bool
 GetsOutOrLeavesLeader(CPed *ped)
 {
 	if (!ped->m_leader->bInVehicle) {
 		if (ped->m_leader->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
 			if (ped->bInVehicle) {
-				if (MustGetOut(ped))
-					ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+				GetOutIfNeeded(ped);
 
 				return true;
 			}
