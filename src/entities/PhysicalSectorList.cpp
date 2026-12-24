@@ -416,7 +416,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				PassThrough(A, skipCollision);
 			}else if(IsPedInside(A, B, Aped)){
 				PassThroughSurrounding(A, Aped, skipCollision);
-			}else if(B->IsPed() && Bped->m_pCollidingEntity == A){
+			}else if(IsPedInside(B, A, Bped)){
 				PassThrough(A, skipCollision);
 			}else if(IsTouchingRcBandit(A, B)){
 				PassThrough(A, skipCollision);
