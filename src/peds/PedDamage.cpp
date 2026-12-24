@@ -195,6 +195,12 @@ IsNotDownYet(CPed *ped, AnimationId &dieAnim, float &dieDelta, float &dieSpeed)
 	return detectDieAnim;
 }
 
+static bool
+CanHurtAnyPed(eWeaponType method)
+{
+	return method == WEAPONTYPE_DROWNING || method == WEAPONTYPE_EXPLOSION;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -220,7 +226,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		return false;
 
 	if (bOnlyDamagedByPlayer && damagedBy != player && damagedBy != FindPlayerVehicle() &&
-		method != WEAPONTYPE_DROWNING && method != WEAPONTYPE_EXPLOSION)
+		!CanHurtAnyPed(method))
 		return false;
 
 	float healthImpact;
