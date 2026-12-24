@@ -354,6 +354,20 @@ AimsFlamethrowerWithMouse(CPed *ped)
 }
 #endif
 
+static void
+AimAtLookTarget(CPed *ped)
+{
+	if (ped->m_pLookTarget) {
+		ped->SetAimFlag(ped->m_pLookTarget);
+#ifdef FREE_CAM
+	} else if (ped != FindPlayerPed() || !((CPlayerPed*)ped)->m_bFreeAimActive) {
+#else
+	} else {
+#endif
+		AimAhead(ped);
+	}
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -395,15 +409,7 @@ CPed::SetAttack(CEntity *victim)
 
 		LookAtVictim(this, victim);
 
-		if (m_pLookTarget) {
-			SetAimFlag(m_pLookTarget);
-#ifdef FREE_CAM
-		} else if (this != FindPlayerPed() || !((CPlayerPed*)this)->m_bFreeAimActive) {
-#else
-		} else {
-#endif
-			AimAhead(this);
-		}
+		AimAtLookTarget(this);
 	}
 #ifdef FIX_BUGS
 	// fix aiming for flamethrower while using PC controls
