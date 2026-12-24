@@ -41,12 +41,18 @@ CRenderer::RenderOneRoad(CEntity *e)
 	}
 }
 
+static bool
+IsPedDriving(CPed *ped)
+{
+	return ped && ped->m_nPedState == PED_DRIVING;
+}
+
 static void
 RenderPedsInVehicle(CVehicle *veh)
 {
 	int i;
 
-	if(veh->pDriver && veh->pDriver->m_nPedState == PED_DRIVING)
+	if(IsPedDriving(veh->pDriver))
 		veh->pDriver->Render();
 	for(i = 0; i < 8; i++)
 		if(veh->pPassengers[i] && veh->pPassengers[i]->m_nPedState == PED_DRIVING)
