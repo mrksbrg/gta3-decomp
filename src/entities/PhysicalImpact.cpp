@@ -148,6 +148,17 @@ GetBounce(CPhysical *A)
 	return eA;
 }
 
+static void
+DampHitVehicle(CPhysical *B, const CColPoint &colpoint, CVector &fB, CVector &pointposB)
+{
+	fB.x *= 1.4f;
+	fB.y *= 1.4f;
+	if(-colpoint.normal.z < 0.7f)
+		fB.z *= 0.3f;
+	if(B->GetStatus() == STATUS_PLAYER)
+		pointposB *= 0.8f;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -326,12 +337,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 				DampVehicleImpulse(A, colpoint, fA, pointposA);
 			}
 			if(B->IsVehicle() && !B->bHasHitWall){
-				fB.x *= 1.4f;
-				fB.y *= 1.4f;
-				if(-colpoint.normal.z < 0.7f)
-					fB.z *= 0.3f;
-				if(B->GetStatus() == STATUS_PLAYER)
-					pointposB *= 0.8f;
+				DampHitVehicle(B, colpoint, fB, pointposB);
 				if(CWorld::bNoMoreCollisionTorque){
 #ifdef FIX_BUGS
 					B->ApplyFrictionMoveForce(fB*-0.3f);
