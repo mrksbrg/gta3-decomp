@@ -81,6 +81,12 @@ AddBloodOfHit(const CVector &bloodPos, bool isBat, const CVector &collisionDist,
 	}
 }
 
+static bool
+IsLyingLow(CPed *victimPed)
+{
+	return victimPed->OnGround() || !victimPed->IsPedHeadAbovePos(-0.3f);
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -107,7 +113,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 			bool collided = false;
 
 			CColModel *victimPedCol = &CTempColModels::ms_colModelPed1;
-			if ( victimPed->OnGround() || !victimPed->IsPedHeadAbovePos(-0.3f) )
+			if ( IsLyingLow(victimPed) )
 				victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
 
 
