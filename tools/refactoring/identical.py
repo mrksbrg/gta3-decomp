@@ -87,7 +87,7 @@ class Refused(Exception):
 
 class Compiler:
     """Read from the build's own records, so that it cannot differ from the build."""
-    homes = {}  # {a file split off one of OTHER: that one}, see learn()
+    homes = None  # {a file split off one of OTHER: that one}, see learn()
 
     def __init__(self, tree=machine.REPO):
         logs = os.path.join(tree, "build", "obj", machine.WIN_PLATFORM, "Release", "re3", "re3.tlog")
@@ -136,7 +136,10 @@ class Compiler:
         return rel.upper() in self.flags or bool(self.usual) and rel.endswith(".cpp")
 
     def home(self, rel):
-        """The file of OTHER whose options this one has, or None."""
+        """The file of OTHER whose options this one has, or None. Who has not called learn() gets the splits
+        that this checkout has recorded."""
+        if self.homes is None and rel not in OTHER:
+            self.learn([])
         return rel if rel in OTHER else self.homes.get(rel)
 
     def learn(self, files, tip=None, original=None):
@@ -144,6 +147,7 @@ class Compiler:
         split of `original` all its `files`."""
         import splits
         rows = splits.load(tip)
+        self.homes = self.homes or {}
         homes = {f: other_home(f, tip, rows) for f in rows}
         if original and (other_home(original, tip) or self.home(original)):
             homes.update((f, other_home(original, tip) or self.home(original)) for f in files)

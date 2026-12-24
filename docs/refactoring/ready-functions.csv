@@ -132,6 +132,8 @@ src/core/Cam.cpp,CCam::Process_Cam_On_A_String,8,8,1.00,0
 src/core/Cam.cpp,CCam::FixCamWhenObscuredByVehicle,6,5,0.83,0
 src/core/Cam.cpp,CCam::Process_Player_Fallen_Water,6,6,1.00,0
 src/core/EventList.cpp,CEventList::ReportCrimeForEvent,5,5,1.00,0
+src/core/FileLoader.cpp,CFileLoader::LoadLevel,7,5,0.71,0
+src/core/FileLoader.cpp,CFileLoader::LoadCollisionModel,6,5,0.83,0
 src/core/SurfaceTable.cpp,CSurfaceTable::Initialise,16,16,1.00,0
 src/core/World.cpp,CWorld::GetIsLineOfSightClear,30,16,0.53,0
 src/core/World.cpp,CWorld::TriggerExplosionSectorList,19,14,0.74,0

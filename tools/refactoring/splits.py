@@ -455,10 +455,16 @@ def items(text):
     return out
 
 
+def preamble(text):
+    """[(kind, text)] of the #define, #include, #undef and #pragma lines before anything else in a file."""
+    its = [(i.kind, i.text) for i in items(text)]
+    return its[:next((n for n, i in enumerate(its) if i[0] not in ("define", "include", "undef", "pragma")), len(its))]
+
+
 def enclosing(text):
-    """The one #if condition around everything in a file, as items() gives it: (condition,), or () if
-    something stands outside it or it has an #else."""
-    its = items(text)
+    """The one #if condition around everything in a file but its preamble(), as items() gives it: (condition,),
+    or () if something else stands outside it or it has an #else."""
+    its = items(text)[len(preamble(text)):]
     if len(its) < 3 or its[0].kind not in ("if", "ifdef", "ifndef") or its[-1].kind != "endif":
         return ()
     c = its[1].cond[:1]
@@ -559,7 +565,7 @@ def shared_header(path, text, old, parts):
         if before[k].kind == "define" and includes and before[k].start < includes[-1].start:
             return "%s stands before an #include in the original, which might see it" % first(before[k])
     users, around_all = 0, enclosing(old)  # a file that is one single #if keeps it: around the #include, too
-    if any(enclosing(t) != around_all for t in parts.values()):
+    if any(enclosing(t) != around_all or preamble(t) != preamble(old) for t in parts.values()):
         around_all = ()
     for f, t in parts.items():
         its = items(t)
