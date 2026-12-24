@@ -534,6 +534,16 @@ FadeNameIn(uint32 &state, int32 &fadeTimer)
 	}
 }
 
+static void
+FadeNameOut(uint32 &state, int32 &fadeTimer)
+{
+	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
+	if (fadeTimer < 0) {
+		state = 0;
+		fadeTimer = 0;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -815,11 +825,7 @@ void CHud::Draw()
 					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 3:
-					m_ZoneFadeTimer -= CTimer::GetTimeStepInMilliseconds();
-					if (m_ZoneFadeTimer < 0) {
-						m_ZoneState = 0;
-						m_ZoneFadeTimer = 0;
-					}
+					FadeNameOut(m_ZoneState, m_ZoneFadeTimer);
 					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 4:
