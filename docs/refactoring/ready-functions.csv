@@ -94,6 +94,8 @@ src/control/CarCtrl.cpp,CCarCtrl::FindSpeedMultiplier,8,7,0.88,0
 src/control/CarCtrl.cpp,CCarCtrl::JoinCarWithRoadSystemGotoCoors,7,7,1.00,0
 src/control/Curves.cpp,CCurves::CalcCurvePoint,33,33,1.00,0
 src/control/Curves.cpp,CCurves::CalcSpeedScaleFactor,14,13,0.93,0
+src/control/GameLogic.cpp,CGameLogic::Update,16,11,0.69,0
+src/control/GameLogic.cpp,CGameLogic::RestorePlayerStuffDuringResurrection,6,4,0.67,0
 src/control/PathFind.cpp,CPathFind::PreparePathDataForType,40,30,0.75,0
 src/control/PathFind.cpp,CPathFind::DoPathSearch,21,17,0.81,0
 src/control/PathFind.cpp,CPathFind::NewGenerateCarCreationCoors,7,4,0.57,0
@@ -141,6 +143,10 @@ src/entities/Physical.cpp,CPhysical::ProcessCollision,14,11,0.79,0
 src/entities/Physical.cpp,CPhysical::ProcessCollisionSectorList_SimpleCar,13,7,0.54,0
 src/entities/Physical.cpp,CPhysical::ProcessShiftSectorList,11,9,0.82,0
 src/entities/Physical.cpp,CPhysical::ProcessControl,5,4,0.80,0
+src/math/Matrix.cpp,operator*,35,35,1.00,0
+src/math/Matrix.cpp,CMatrix::RotateZ,16,10,0.62,0
+src/math/Matrix.cpp,CMatrix::SetRotate,12,9,0.75,0
+src/math/Matrix.cpp,Invert,6,6,1.00,0
 src/objects/ObjectData.cpp,CObjectData::Initialise,22,19,0.86,0
 src/peds/Ped.cpp,CPed::ProcessControl,325,188,0.58,93
 src/peds/Ped.cpp,CPed::SetDirectionToWalkAroundObject,125,77,0.62,19
@@ -202,7 +208,7 @@ src/peds/PedCarJack.cpp,CPed::SetBeingDraggedFromCar,13,9,0.69,0
 src/peds/PedCarJack.cpp,CPed::SetCarJack,10,8,0.80,0
 src/peds/PedCarJack.cpp,CPed::BeingDraggedFromCar,8,4,0.50,0
 src/peds/PedCarJack.cpp,CPed::PedSetDraggedOutCarPositionCB,7,6,0.86,13
-src/peds/PedChat.cpp,CPed::Say,13,10,0.77,0
+src/peds/PedChat.cpp,CPed::Say,22,18,0.82,0
 src/peds/PedChat.cpp,CPed::ServiceTalking,12,12,1.00,0
 src/peds/PedEnterCar.cpp,CPed::PedAnimGetInCB,32,19,0.59,10
 src/peds/PedEnterCar.cpp,CPed::PedAnimDoorOpenCB,28,20,0.71,18
@@ -249,8 +255,8 @@ src/renderer/Sprite.cpp,CSprite::RenderOneXLUSprite,49,44,0.90,0
 src/renderer/Sprite.cpp,CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension,39,39,1.00,0
 src/renderer/Sprite.cpp,CSprite::RenderBufferedOneXLUSprite2D,11,11,1.00,0
 src/renderer/Sprite.cpp,CSprite::CalcScreenCoors,9,7,0.78,0
-src/renderer/Timecycle.cpp,CTimeCycle::Update,32,20,0.62,0
-src/renderer/Timecycle.cpp,CTimeCycle::Initialise,13,12,0.92,0
+src/renderer/Timecycle.cpp,CTimeCycle::Update,33,21,0.64,0
+src/renderer/Timecycle.cpp,CTimeCycle::Initialise,16,15,0.94,0
 src/rw/TxdStore.cpp,CTxdStore::GameShutdown,5,3,0.60,0
 src/vehicles/Automobile.cpp,CAutomobile::PreRender,338,211,0.62,31
 src/vehicles/Automobile.cpp,CAutomobile::CAutomobile,34,24,0.71,7
