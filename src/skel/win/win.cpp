@@ -922,6 +922,15 @@ ResizeCamera(const LPARAM &lParam, BOOL &noMemory, const HWND &window)
 	}
 }
 
+static void
+RedrawPlayingGame(void)
+{
+	if (RwInitialised && gGameState == GS_PLAYING_GAME)
+	{
+		RsEventHandler(rsIDLE, (void *)TRUE);
+	}
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -963,10 +972,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 			/* redraw window */
 
-			if (RwInitialised && gGameState == GS_PLAYING_GAME)
-			{
-				RsEventHandler(rsIDLE, (void *)TRUE);
-			}
+			RedrawPlayingGame();
 
 			/* Manually resize window */
 			rect.left = rect.top = 0;
