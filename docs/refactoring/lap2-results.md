@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 05:37 FAULT IN MASTER: undo 0366c9f135205646e72370fe1797ad11fa2abacc (PedEnterCar, CPed::SetEnterCar) in your newest branch that is not frozen; frozen branches stay as they are. For a boat `door` is never set. The old condition read it only with a door flag; the new helper CannotEnterCar gets it handed over always, which is undefined behaviour: built with clang, the game crashes when the player enters a boat. If the revert conflicts, keep `doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door)` as a condition of its own in SetEnterCar and leave `door` out of the helper. The Windows code is identical, so the check could not see it
 - 2026-12-24 04:09 PASSED: campaign/lap2-07 at 8af7085e8f and campaign/mac-04 at e815e5f42a, merged together with master b8e6ab6d70, 112 of 112
 - 2026-12-24 03:49 PASSED: campaign/lap2-06 at 8d26eb14b0308971aa2a7d1b73cca62b5dde1405, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
 - 2026-12-24 03:44 PASSED: campaign/lap2-05 at 30dcccbb76de8f0372d10ea3a0b846fbc881786c, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
