@@ -318,6 +318,16 @@ FadeHelpMessageIn(void)
 }
 
 static void
+FadeHelpMessageOut(void)
+{
+	CHud::m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
+	if (CHud::m_HelpMessageFadeTimer < 0) {
+		CHud::m_HelpMessageState = 0;
+		CHud::m_HelpMessageFadeTimer = 0;
+	}
+}
+
+static void
 StepHelpMessageFade(float &fAlpha)
 {
 	switch (CHud::m_HelpMessageState) {
@@ -334,11 +344,7 @@ StepHelpMessageFade(float &fAlpha)
 		fAlpha = CHud::m_HelpMessageFadeTimer / 1000.0f * 225.0f;
 		break;
 	case 3:
-		CHud::m_HelpMessageFadeTimer -= 2 * CTimer::GetTimeStepInMilliseconds();
-		if (CHud::m_HelpMessageFadeTimer < 0) {
-			CHud::m_HelpMessageState = 0;
-			CHud::m_HelpMessageFadeTimer = 0;
-		}
+		FadeHelpMessageOut();
 		fAlpha = CHud::m_HelpMessageFadeTimer / 1000.0f * 225.0f;
 		break;
 	case 4:
