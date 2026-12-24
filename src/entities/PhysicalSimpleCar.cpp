@@ -17,6 +17,12 @@
 #include "Physical.h"
 #include "Bike.h"
 
+static bool
+CanCollideWith(CPhysical *A, CPhysical *B, CVUVECTOR &center, float radius)
+{
+	return B != A && B->m_scanCode != CWorld::GetCurrentScanCode() && B->bUsesCollision && B->GetIsTouching(center, radius);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 {
@@ -49,10 +55,7 @@ CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 		CPtrNode *listnode;
 		for(listnode = list->first; listnode; listnode = listnode->next){
 			B = (CPhysical*)listnode->item;
-			if(B != A &&
-			   B->m_scanCode != CWorld::GetCurrentScanCode() &&
-			   B->bUsesCollision &&
-			   B->GetIsTouching(center, radius)){
+			if(CanCollideWith(A, B, center, radius)){
 				B->m_scanCode = CWorld::GetCurrentScanCode();
 				numCollisions = A->ProcessEntityCollision(B, aColPoints);
 				if(numCollisions > 0)
