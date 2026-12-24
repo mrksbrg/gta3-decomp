@@ -281,6 +281,37 @@ DrawAmmo(int32 WeaponType, wchar *sPrint)
 	}
 }
 
+static void
+DrawWantedLevel(wchar *sPrintIcon)
+{
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetJustifyOff();
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyOff();
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_HEADING);
+
+	AsciiToUnicode("]", sPrintIcon);
+	
+	float fStarsX = SCREEN_SCALE_FROM_RIGHT(STARS_X);
+
+	for (int i = 0; i < 6; i++) {
+		CFont::SetColor(CRGBA(0, 0, 0, 255));
+		CFont::PrintString(fStarsX + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(87.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
+
+		if (FindPlayerPed()->m_pWanted->GetWantedLevel() > i
+			&& (CTimer::GetTimeInMilliseconds() > FindPlayerPed()->m_pWanted->m_nLastWantedLevelChange
+				+ 2000 || FRAMECOUNTER & 4)) {
+
+			CFont::SetColor(WANTED_COLOR);
+			CFont::PrintString(fStarsX, SCREEN_SCALE_Y(87.0f), sPrintIcon);
+		}
+		
+		fStarsX -= SCREEN_SCALE_X(23.0f);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -545,32 +576,7 @@ void CHud::Draw()
 		/*
 			DrawWantedLevel
 		*/
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetJustifyOff();
-		CFont::SetCentreOff();
-		CFont::SetRightJustifyOff();
-		CFont::SetPropOn();
-		CFont::SetFontStyle(FONT_HEADING);
-
-		AsciiToUnicode("]", sPrintIcon);
-		
-		float fStarsX = SCREEN_SCALE_FROM_RIGHT(STARS_X);
-
-		for (int i = 0; i < 6; i++) {
-			CFont::SetColor(CRGBA(0, 0, 0, 255));
-			CFont::PrintString(fStarsX + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(87.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
-
-			if (FindPlayerPed()->m_pWanted->GetWantedLevel() > i
-				&& (CTimer::GetTimeInMilliseconds() > FindPlayerPed()->m_pWanted->m_nLastWantedLevelChange
-					+ 2000 || FRAMECOUNTER & 4)) {
-
-				CFont::SetColor(WANTED_COLOR);
-				CFont::PrintString(fStarsX, SCREEN_SCALE_Y(87.0f), sPrintIcon);
-			}
-			
-			fStarsX -= SCREEN_SCALE_X(23.0f);
-		}
+		DrawWantedLevel(sPrintIcon);
 
 		/*
 			DrawZoneName
