@@ -130,6 +130,18 @@ LookAtDeadPed(CPed *ped, CAnimBlendAssociation *animAssoc)
 	}
 }
 
+static bool
+StopsBehindOthers(CPed *ped)
+{
+	for (int i = 0; i < ped->m_numNearPeds; i++) {
+		if ((ped->m_eventOrThreat - ped->m_nearPeds[i]->GetPosition()).MagnitudeSqr() < sq(0.4f)) {
+			ped->SetMoveState(PEDMOVE_STILL);
+			return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -278,12 +290,8 @@ CPed::InvestigateEvent(void)
 			return;
 		}
 
-		for (int i = 0; i < m_numNearPeds; i++) {
-			if ((m_eventOrThreat - m_nearPeds[i]->GetPosition()).MagnitudeSqr() < sq(0.4f)) {
-				SetMoveState(PEDMOVE_STILL);
-				return;
-			}
-		}
+		if (StopsBehindOthers(this))
+			return;
 
 		SetMoveState(PEDMOVE_WALK);
 	}
