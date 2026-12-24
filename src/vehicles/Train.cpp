@@ -299,8 +299,7 @@ CTrain::ProcessControl(void)
 		}
 	}
 	float dist = trackNodes[nextTrackNode].t - trackNodes[m_nCurTrackNode].t;
-	if(dist < 0.0f)
-		dist += totalLengthOfTrack;
+	WrapAroundTrack(dist, totalLengthOfTrack);
 	float f = (trackPositionRear - trackNodes[m_nCurTrackNode].t)/dist;
 	CVector posRear = (1.0f - f)*trackNodes[m_nCurTrackNode].p + f*trackNodes[nextTrackNode].p;
 
@@ -329,8 +328,7 @@ CTrain::ProcessControl(void)
 		}
 	}
 	dist = trackNodes[nextTrackNodeFront].t - trackNodes[curTrackNodeFront].t;
-	if(dist < 0.0f)
-		dist += totalLengthOfTrack;
+	WrapAroundTrack(dist, totalLengthOfTrack);
 	f = (trackPositionFront - trackNodes[curTrackNodeFront].t)/dist;
 	CVector posFront = (1.0f - f)*trackNodes[curTrackNodeFront].p + f*trackNodes[nextTrackNodeFront].p;
 
