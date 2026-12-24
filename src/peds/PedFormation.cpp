@@ -124,6 +124,12 @@ IsAtOtherLevel(const CVector &zCorrectedPos, const CVector &warpToPos, const CVe
 	return Abs(zCorrectedPos.z - warpToPos.z) >= 3.0f && Abs(zCorrectedPos.z - appropriatePos.z) >= 3.0f;
 }
 
+static void
+WaitAfterWarp(CPed *ped)
+{
+	ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 3000;
+}
+
 bool
 CPed::WarpPedToNearLeaderOffScreen(void)
 {
@@ -152,7 +158,7 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 			Teleport(appropriatePos);
 		}
 	}
-	m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 3000;
+	WaitAfterWarp(this);
 	return teleported;
 }
 
@@ -184,6 +190,6 @@ CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 			Teleport(appropriatePos);
 		}
 	}
-	m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 3000;
+	WaitAfterWarp(this);
 	return teleported;
 }
