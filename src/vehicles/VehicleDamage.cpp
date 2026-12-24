@@ -111,12 +111,18 @@ FleeInCar(CVehicle *vehicle)
 }
 
 static void
-BlowUpLater(CVehicle *vehicle, CEntity *damagedBy)
+RememberWhoBlowsUp(CVehicle *vehicle, CEntity *damagedBy)
 {
-	vehicle->m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
 	vehicle->m_pBlowUpEntity = damagedBy;
 	if (damagedBy)
 		damagedBy->RegisterReference((CEntity**)&vehicle->m_pBlowUpEntity);
+}
+
+static void
+BlowUpLater(CVehicle *vehicle, CEntity *damagedBy)
+{
+	vehicle->m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
+	RememberWhoBlowsUp(vehicle, damagedBy);
 }
 
 static bool
