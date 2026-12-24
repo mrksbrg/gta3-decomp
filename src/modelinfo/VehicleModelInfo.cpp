@@ -709,19 +709,19 @@ CVehicleModelInfo::ChooseSecondComponent(void)
 	int32 n;
 
 	comp = -1;
-	if(ms_compsToUse[1] == -2){
-		if(COMPRULE2_RULE(m_compRules) && IsValidCompRule(COMPRULE2_RULE(m_compRules)))
-			comp = ::ChooseComponent(COMPRULE2_RULE(m_compRules), COMPRULE2_COMPS(m_compRules));
-		else if(HasValidFirstCompRule(m_compRules) &&
-		        CGeneral::GetRandomNumberInRange(0, 3) < 2){
-
-			n = GetListOfComponentsNotUsedByRules(m_compRules, m_numComps, comps);
-			if(n)
-				comp = comps[(int)CGeneral::GetRandomNumberInRange(0, n)];
-		}
-	}else{
+	if(!(ms_compsToUse[1] == -2)){
 		comp = ms_compsToUse[1];
 		ms_compsToUse[1] = -2;
+		return comp;
+	}
+	if(COMPRULE2_RULE(m_compRules) && IsValidCompRule(COMPRULE2_RULE(m_compRules)))
+		comp = ::ChooseComponent(COMPRULE2_RULE(m_compRules), COMPRULE2_COMPS(m_compRules));
+	else if(HasValidFirstCompRule(m_compRules) &&
+	        CGeneral::GetRandomNumberInRange(0, 3) < 2){
+
+		n = GetListOfComponentsNotUsedByRules(m_compRules, m_numComps, comps);
+		if(n)
+			comp = comps[(int)CGeneral::GetRandomNumberInRange(0, n)];
 	}
 	return comp;
 }
