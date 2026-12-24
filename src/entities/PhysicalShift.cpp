@@ -114,12 +114,18 @@ IsPushedDown(CPhysical *A, const CVector &dir)
 }
 
 static void
-PushVehicleDown(CPhysical *A, CPhysical *B, CColPoint &colpoint, CVector &shift)
+TurnDownwards(CPhysical *A, CVector &dir)
 {
-	CVector dir = A->GetPosition() - B->GetPosition();
 	dir.Normalise();
 	if(IsPushedDown(A, dir))
 		dir.z = Min(0.0f, Min(A->GetForward().z, A->GetRight().z));
+}
+
+static void
+PushVehicleDown(CPhysical *A, CPhysical *B, CColPoint &colpoint, CVector &shift)
+{
+	CVector dir = A->GetPosition() - B->GetPosition();
+	TurnDownwards(A, dir);
 	shift += dir * colpoint.GetDepth() * 0.5f;
 }
 
