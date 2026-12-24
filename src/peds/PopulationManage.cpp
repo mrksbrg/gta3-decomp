@@ -168,59 +168,60 @@ CPopulation::ManagePopulation(void)
 #endif
 		CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
 
-		if (IsPedToManage(ped)) {
-			FadeOutOldBody(ped);
+		if (!IsPedToManage(ped))
+			continue;
 
-			if (HasFadedOut(ped)) {
-				RemovePed(ped);
-				continue;
-			}
+		FadeOutOldBody(ped);
 
-			float dist = (ped->GetPosition() - playerPos).Magnitude2D();
-
-			bool pedIsFarAway = false;
-			if (PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
-				|| IsTooFarAway(dist, ped)
-#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
-				|| (PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT < dist
-				&& !ped->GetIsOnScreen()
-				&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER
-				&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER_RUNABOUT
-				&& !TheCamera.Cams[TheCamera.ActiveCam].LookingLeft
-				&& !TheCamera.Cams[TheCamera.ActiveCam].LookingRight
-				&& !TheCamera.Cams[TheCamera.ActiveCam].LookingBehind)
-#endif
-				)
-				pedIsFarAway = true;
-
-			if (!pedIsFarAway)
-				continue;
-
-			if (IsBodyLeft(ped)) {
-				CVector pedPos = ped->GetPosition();
-
-				float randAngle = (uint8) CGeneral::GetRandomNumber() * (3.14f / 128.0f); // Not PI, 3.14
-				switch (CGeneral::GetRandomNumber() % 3) {
-					case 0:
-						CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline1Tex, &pedPos,
-							0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
-							255, 255, 255, 255, 4.0f, 40000, 1.0f);
-						break;
-					case 1:
-						CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline2Tex, &pedPos,
-							0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
-							255, 255, 255, 255, 4.0f, 40000, 1.0f);
-						break;
-					case 2:
-						CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline3Tex, &pedPos,
-							0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
-							255, 255, 255, 255, 4.0f, 40000, 1.0f);
-						break;
-					default:
-						break;
-				}
-			}
-			RemoveOrFadeOut(ped);
+		if (HasFadedOut(ped)) {
+			RemovePed(ped);
+			continue;
 		}
+
+		float dist = (ped->GetPosition() - playerPos).Magnitude2D();
+
+		bool pedIsFarAway = false;
+		if (PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
+			|| IsTooFarAway(dist, ped)
+#ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
+			|| (PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT < dist
+			&& !ped->GetIsOnScreen()
+			&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER
+			&& TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER_RUNABOUT
+			&& !TheCamera.Cams[TheCamera.ActiveCam].LookingLeft
+			&& !TheCamera.Cams[TheCamera.ActiveCam].LookingRight
+			&& !TheCamera.Cams[TheCamera.ActiveCam].LookingBehind)
+#endif
+			)
+			pedIsFarAway = true;
+
+		if (!pedIsFarAway)
+			continue;
+
+		if (IsBodyLeft(ped)) {
+			CVector pedPos = ped->GetPosition();
+
+			float randAngle = (uint8) CGeneral::GetRandomNumber() * (3.14f / 128.0f); // Not PI, 3.14
+			switch (CGeneral::GetRandomNumber() % 3) {
+				case 0:
+					CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline1Tex, &pedPos,
+						0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
+						255, 255, 255, 255, 4.0f, 40000, 1.0f);
+					break;
+				case 1:
+					CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline2Tex, &pedPos,
+						0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
+						255, 255, 255, 255, 4.0f, 40000, 1.0f);
+					break;
+				case 2:
+					CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline3Tex, &pedPos,
+						0.9f * Cos(randAngle), 0.9f * Sin(randAngle), 0.9f * Sin(randAngle), -0.9f * Cos(randAngle),
+						255, 255, 255, 255, 4.0f, 40000, 1.0f);
+					break;
+				default:
+					break;
+			}
+		}
+		RemoveOrFadeOut(ped);
 	}
 }
