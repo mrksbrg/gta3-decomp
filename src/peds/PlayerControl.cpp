@@ -215,9 +215,15 @@ TurnWhileSpraying(CPlayerPed *player, bool doSmoothSpray, float leftRight, float
 }
 
 static bool
+IsNotAtWall(CPlayerPed *player)
+{
+	return !player->bHitSomethingLastFrame || player->m_vecDamageNormal.z > 0.6f;
+}
+
+static bool
 IsStuckInJump(CPlayerPed *player)
 {
-	return player->bUsesCollision && !player->bHitSteepSlope && (!player->bHitSomethingLastFrame || player->m_vecDamageNormal.z > 0.6f) && player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
+	return player->bUsesCollision && !player->bHitSteepSlope && (IsNotAtWall(player)) && player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
 }
 
 static bool
