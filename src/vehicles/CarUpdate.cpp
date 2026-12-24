@@ -373,6 +373,21 @@ ProcessPlayerControl(CAutomobile *car, bool playerRemote)
 	}
 }
 
+static void
+BlowUpRcBanditIfLost(CAutomobile *car)
+{
+	if(car->GetModelIndex() == MI_RCBANDIT){
+		CVector pos = car->GetPosition();
+		// FindPlayerCoors unused
+		if(IsRcBanditLost(car, pos)){
+			if(CPopulation::IsPointInSafeZone(&pos))
+				CGarages::TriggerMessage("HM2_5", -1, 5000, -1);
+			CRemote::TakeRemoteControlledCarFromPlayer();
+			car->BlowUpCar(FindPlayerPed());
+		}
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -490,16 +505,7 @@ CAutomobile::ProcessControl(void)
 			CRemote::TakeRemoteControlledCarFromPlayer();
 		}
 
-		if(GetModelIndex() == MI_RCBANDIT){
-			CVector pos = GetPosition();
-			// FindPlayerCoors unused
-			if(IsRcBanditLost(this, pos)){
-				if(CPopulation::IsPointInSafeZone(&pos))
-					CGarages::TriggerMessage("HM2_5", -1, 5000, -1);
-				CRemote::TakeRemoteControlledCarFromPlayer();
-				BlowUpCar(FindPlayerPed());
-			}
-		}
+		BlowUpRcBanditIfLost(this);
 
 		if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle == this)
 			playerRemote = true;
