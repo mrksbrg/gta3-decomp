@@ -929,15 +929,7 @@ void CHud::Draw()
 
 		if (CUserDisplay::OnscnTimer.m_bProcessed) {
 			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerProcessed) {
-				if (!TimerOnLastFrame)
-					TimerFlashTimer = 1;
-
-				TimerOnLastFrame = true;
-
-				if (TimerFlashTimer) {
-					if (++TimerFlashTimer > 50)
-						TimerFlashTimer = 0;
-				}
+				StepFlash(TimerOnLastFrame, TimerFlashTimer);
 
 				if (FRAMECOUNTER & 4 || !TimerFlashTimer) {
 					AsciiToUnicode(CUserDisplay::OnscnTimer.m_sEntries[0].m_bTimerBuffer, sTimer);
