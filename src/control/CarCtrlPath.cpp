@@ -138,6 +138,13 @@ SwitchToRandomLane(CVehicle* pVehicle)
 }
 
 static void
+LimitNextLane(CVehicle* pVehicle, int8 lanesOnNextNode)
+{
+	pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
+	pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
+}
+
+static void
 ChooseNextLane(CVehicle* pVehicle, int8 lanesOnNextNode, CPathNode* pCurPathNode, CPathNode* pNextPathNode)
 {
 	if (lanesOnNextNode >= 0){
@@ -148,8 +155,7 @@ ChooseNextLane(CVehicle* pVehicle, int8 lanesOnNextNode, CPathNode* pCurPathNode
 				SwitchToRandomLane(pVehicle);
 			}
 		}
-		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
-		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
+		LimitNextLane(pVehicle, lanesOnNextNode);
 	}else{
 		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
 	}
@@ -472,8 +478,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 				SwitchToRandomLane(pVehicle);
 			}
 		}
-		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
-		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
+		LimitNextLane(pVehicle, lanesOnNextNode);
 	}
 	else {
 		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
@@ -526,8 +531,7 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 			else
 				pVehicle->AutoPilot.m_nNextLane -= 1;
 		}
-		pVehicle->AutoPilot.m_nNextLane = Min(lanesOnNextNode - 1, pVehicle->AutoPilot.m_nNextLane);
-		pVehicle->AutoPilot.m_nNextLane = Max(0, pVehicle->AutoPilot.m_nNextLane);
+		LimitNextLane(pVehicle, lanesOnNextNode);
 	}
 	else {
 		pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane;
