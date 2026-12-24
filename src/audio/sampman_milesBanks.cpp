@@ -110,6 +110,16 @@ cSampleManager::_GetPedCommentSlot(uint32 nComment)
 	return -1;
 }
 
+static void
+RememberPedComment(uint32 nComment)
+{
+	nPedSlotSfxAddr[nCurrentPedSlot] = nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE*nCurrentPedSlot;
+	nPedSlotSfx    [nCurrentPedSlot] = nComment;
+	
+	if ( ++nCurrentPedSlot >= MAX_PEDSFX )
+		nCurrentPedSlot = 0;
+}
+
 bool8
 cSampleManager::LoadPedComment(uint32 nComment)
 {
@@ -144,11 +154,7 @@ cSampleManager::LoadPedComment(uint32 nComment)
 	if ( fread((void *)(nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE*nCurrentPedSlot), 1, m_aSamples[nComment].nSize, fpSampleDataHandle) != m_aSamples[nComment].nSize )
 		return FALSE;
 	
-	nPedSlotSfxAddr[nCurrentPedSlot] = nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE*nCurrentPedSlot;
-	nPedSlotSfx    [nCurrentPedSlot] = nComment;
-	
-	if ( ++nCurrentPedSlot >= MAX_PEDSFX )
-		nCurrentPedSlot = 0;
+	RememberPedComment(nComment);
 	
 	return TRUE;
 }
