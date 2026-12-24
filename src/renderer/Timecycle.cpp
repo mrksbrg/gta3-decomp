@@ -252,6 +252,14 @@ UpdateFogReduction(int32 &fogReduction)
 		fogReduction = Max(fogReduction-1, 0);
 }
 
+static void
+NormaliseColour(float &red, float &green, float &blue)
+{
+	red /= 255.0f;
+	green /= 255.0f;
+	blue /= 255.0f;
+}
+
 void
 CTimeCycle::Update(void)
 {
@@ -279,16 +287,12 @@ CTimeCycle::Update(void)
 	m_fCurrentAmbientRed = INTERP(m_nAmbientRed);
 	m_fCurrentAmbientGreen = INTERP(m_nAmbientGreen);
 	m_fCurrentAmbientBlue = INTERP(m_nAmbientBlue);
-	m_fCurrentAmbientRed /= 255.0f;
-	m_fCurrentAmbientGreen /= 255.0f;
-	m_fCurrentAmbientBlue /= 255.0f;
+	NormaliseColour(m_fCurrentAmbientRed, m_fCurrentAmbientGreen, m_fCurrentAmbientBlue);
 
 	m_fCurrentDirectionalRed = INTERP(m_nDirectionalRed);
 	m_fCurrentDirectionalGreen = INTERP(m_nDirectionalGreen);
 	m_fCurrentDirectionalBlue = INTERP(m_nDirectionalBlue);
-	m_fCurrentDirectionalRed /= 255.0f;
-	m_fCurrentDirectionalGreen /= 255.0f;
-	m_fCurrentDirectionalBlue /= 255.0f;
+	NormaliseColour(m_fCurrentDirectionalRed, m_fCurrentDirectionalGreen, m_fCurrentDirectionalBlue);
 
 	m_nCurrentSunCoreRed = INTERP(m_nSunCoreRed);
 	m_nCurrentSunCoreGreen = INTERP(m_nSunCoreGreen);
