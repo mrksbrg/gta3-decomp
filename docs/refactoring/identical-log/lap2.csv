@@ -2433,3 +2433,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,cSampleManager::UpdateReverb,src/audio/sampman_milesChannels.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,cSampleManager::LoadSampleBank,src/audio/sampman_milesBanks.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cSampleManager::LoadPedComment,src/audio/sampman_milesBanks.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
