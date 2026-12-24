@@ -312,6 +312,104 @@ ClipShadowAtEdgeCA(CVector *List, CVector *Texture, const CVector &PointC, const
 	return numVerts3;
 }
 
+static int32
+ClipShadowAtEdgeBC(CVector *List, CVector *Texture, const CVector &PointB, const CVector &PointC, int32 numVerts1)
+{
+	const CVector2D start = PointB;
+	const CVector2D dist  = PointC - PointB;
+
+	int32 numVerts2 = 0;
+	int16 vertType2 = 0;
+	for ( int32 j = 0; j < numVerts1; j++ )
+	{
+		int32 in = j + 10;
+		float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
+
+		if ( cp > 0.0f )
+		{
+			switch ( vertType2 )
+			{
+				case 0:
+				{
+					int32 out = numVerts2++;
+
+					CopyShadowVertex(List, Texture, out, in);
+					
+					break;
+				}
+
+				case 1:
+				{
+					int32 out = numVerts2++;
+
+					CopyShadowVertex(List, Texture, out, in);
+					
+					break;
+				}
+
+				case 2:
+				{
+					float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
+					float Compl = 1.0f - Scale;
+
+					int32 out1 = numVerts2++;
+					int32 out2 = numVerts2++;
+
+					MixShadowVertices(List, Texture, out1, in, Compl, Scale);
+
+					CopyShadowVertex(List, Texture, out2, in);
+					
+					break;
+				}
+			}
+
+			vertType2 = 1;
+		}
+		else
+		{
+			switch ( vertType2 )
+			{
+				case 1:
+				{
+					float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
+					float Compl = 1.0f - Scale;
+
+					int32 out = numVerts2++;
+
+					MixShadowVertices(List, Texture, out, in, Compl, Scale);
+					
+					break;
+				}
+			}
+
+			vertType2 = 2;
+		}
+	}
+
+	float cp1 = CrossProduct2D(CVector2D(List[10]) - start, dist);
+	if ( DoesClosingEdgeCross(cp1, vertType2) )
+	{
+		int32 in = numVerts1 + 10;
+
+		float cp2 = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
+
+		float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
+		float Compl = 1.0f - Scale;
+
+		int32 out = numVerts2++;
+
+		Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[10].x;
+		Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[10].y;
+		List[out].x    = Compl*List[in-1].x    + Scale*List[10].x;
+		List[out].y    = Compl*List[in-1].y    + Scale*List[10].y;
+	}
+	return numVerts2;
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -493,100 +591,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 				}
 			}
 
-			int32 numVerts2 = 0;
-			int16 vertType2 = 0;
-			{						
-				for ( int32 j = 0; j < numVerts1; j++ )
-				{
-					start = PointB;
-					dist  = PointC - PointB;
-				
-					int32 in = j + 10;
-					float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
-
-					if ( cp > 0.0f )
-					{
-						switch ( vertType2 )
-						{
-							case 0:
-							{
-								int32 out = numVerts2++;
-
-								CopyShadowVertex(List, Texture, out, in);
-								
-								break;
-							}
-
-							case 1:
-							{
-								int32 out = numVerts2++;
-
-								CopyShadowVertex(List, Texture, out, in);
-								
-								break;
-							}
-
-							case 2:
-							{
-								float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-								float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-								float Compl = 1.0f - Scale;
-
-								int32 out1 = numVerts2++;
-								int32 out2 = numVerts2++;
-
-								MixShadowVertices(List, Texture, out1, in, Compl, Scale);
-
-								CopyShadowVertex(List, Texture, out2, in);
-								
-								break;
-							}
-						}
-
-						vertType2 = 1;
-					}
-					else
-					{
-						switch ( vertType2 )
-						{
-							case 1:
-							{
-								float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-								float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-								float Compl = 1.0f - Scale;
-
-								int32 out = numVerts2++;
-
-								MixShadowVertices(List, Texture, out, in, Compl, Scale);
-								
-								break;
-							}
-						}
-
-						vertType2 = 2;
-					}
-				}
-
-				float cp1 = CrossProduct2D(CVector2D(List[10]) - start, dist);
-				if ( DoesClosingEdgeCross(cp1, vertType2) )
-				{
-					int32 in = numVerts1 + 10;
-
-					float cp2 = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-					float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
-					float Compl = 1.0f - Scale;
-
-					int32 out = numVerts2++;
-
-					Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[10].x;
-					Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[10].y;
-					List[out].x    = Compl*List[in-1].x    + Scale*List[10].x;
-					List[out].y    = Compl*List[in-1].y    + Scale*List[10].y;
-				}
-			}
+			int32 numVerts2 = ClipShadowAtEdgeBC(List, Texture, PointB, PointC, numVerts1);
 
 			int32 numVerts3 = ClipShadowAtEdgeCA(List, Texture, PointC, PointA, numVerts2);
 				
