@@ -118,6 +118,16 @@ LiftWithSpeed(CBoat *boat, const CVector &buoyanceImpulse, const CVector &buoyan
 	boat->ApplyTurnForce(impulse*boat->GetUp(), buoyancePoint - boat->pHandling->fSuspensionBias*boat->GetForward());
 }
 
+static void
+SteerWithoutGas(CBoat *boat, float propellerDepth, float steerSin, const CVector &propeller)
+{
+	float force = 50.0f*DotProduct(boat->m_vecMoveSpeed, boat->GetForward());
+	force = Min(force, 10.0f);
+	CVector propellerForce = propellerDepth * Multiply3x3(boat->GetMatrix(), force*CVector(-steerSin, 0.0f, 0.0f));
+	boat->ApplyMoveForce(propellerForce * CTimer::GetTimeStep()*0.5f);
+	boat->ApplyTurnForce(propellerForce * CTimer::GetTimeStep()*0.5f, propeller);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -390,11 +400,7 @@ CBoat::ProcessControl(void)
 						}
 					}
 				}else if(!onLand){
-					float force = 50.0f*DotProduct(m_vecMoveSpeed, GetForward());
-					force = Min(force, 10.0f);
-					CVector propellerForce = propellerDepth * Multiply3x3(GetMatrix(), force*CVector(-steerSin, 0.0f, 0.0f));
-					ApplyMoveForce(propellerForce * CTimer::GetTimeStep()*0.5f);
-					ApplyTurnForce(propellerForce * CTimer::GetTimeStep()*0.5f, propeller);
+					SteerWithoutGas(this, propellerDepth, steerSin, propeller);
 				}
 			}else
 				bPropellerInWater = false;
