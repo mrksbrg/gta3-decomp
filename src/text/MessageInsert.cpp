@@ -65,6 +65,14 @@ IsMissing(wchar *str1, wchar *str2)
 	return !str1 || !str2;
 }
 
+static void
+InsertString(wchar *str2, int32 str2_size, wchar *tempstr, uint16 &i)
+{
+	for (int j = 0; j < str2_size; j++) {
+		tempstr[i++] = str2[j];
+	}
+}
+
 void
 CMessages::InsertStringInString(wchar *str1, wchar *str2)
 {
@@ -87,9 +95,7 @@ CMessages::InsertStringInString(wchar *str1, wchar *str2)
 			if (*_str1 == '~' && *(_str1 + 1) == 'a' && *(_str1 + 2) == '~') {
 #endif
 			_str1 += 3;
-			for (int j = 0; j < str2_size; j++) {
-				tempstr[i++] = str2[j];
-			}
+			InsertString(str2, str2_size, tempstr, i);
 		} else {
 			tempstr[i++] = *(_str1++);
 		}
