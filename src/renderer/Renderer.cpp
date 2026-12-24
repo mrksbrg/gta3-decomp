@@ -1143,6 +1143,19 @@ IsLookingFromAbove(void)
 	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED;
 }
 
+static void
+FindSectorsOfArea(const CRect &rect, int &x1, int &x2, int &y1, int &y2)
+{
+	x1 = CWorld::GetSectorIndexX(rect.left);
+	if(x1 < 0) x1 = 0;
+	x2 = CWorld::GetSectorIndexX(rect.right);
+	if(x2 >= NUMSECTORS_X-1) x2 = NUMSECTORS_X-1;
+	y1 = CWorld::GetSectorIndexY(rect.top);
+	if(y1 < 0) y1 = 0;
+	y2 = CWorld::GetSectorIndexY(rect.bottom);
+	if(y2 >= NUMSECTORS_Y-1) y2 = NUMSECTORS_Y-1;
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1188,14 +1201,7 @@ CRenderer::ScanWorld(void)
 		CRect rect;
 		int x1, x2, y1, y2;
 		ContainFarCorners(rect, vectors);
-		x1 = CWorld::GetSectorIndexX(rect.left);
-		if(x1 < 0) x1 = 0;
-		x2 = CWorld::GetSectorIndexX(rect.right);
-		if(x2 >= NUMSECTORS_X-1) x2 = NUMSECTORS_X-1;
-		y1 = CWorld::GetSectorIndexY(rect.top);
-		if(y1 < 0) y1 = 0;
-		y2 = CWorld::GetSectorIndexY(rect.bottom);
-		if(y2 >= NUMSECTORS_Y-1) y2 = NUMSECTORS_Y-1;
+		FindSectorsOfArea(rect, x1, x2, y1, y2);
 		for(; x1 <= x2; x1++)
 			for(int y = y1; y <= y2; y++)
 				ScanSectorList(CWorld::GetSector(x1, y)->m_lists);
@@ -1256,14 +1262,7 @@ CRenderer::RequestObjectsInFrustum(void)
 		rect.ContainPoint(vectors[CORNER_FAR_BOTRIGHT]);
 		LimitFrustumVector(vectors[CORNER_FAR_BOTLEFT], vectors[CORNER_CAM], -100.0f);
 		rect.ContainPoint(vectors[CORNER_FAR_BOTLEFT]);
-		x1 = CWorld::GetSectorIndexX(rect.left);
-		if(x1 < 0) x1 = 0;
-		x2 = CWorld::GetSectorIndexX(rect.right);
-		if(x2 >= NUMSECTORS_X-1) x2 = NUMSECTORS_X-1;
-		y1 = CWorld::GetSectorIndexY(rect.top);
-		if(y1 < 0) y1 = 0;
-		y2 = CWorld::GetSectorIndexY(rect.bottom);
-		if(y2 >= NUMSECTORS_Y-1) y2 = NUMSECTORS_Y-1;
+		FindSectorsOfArea(rect, x1, x2, y1, y2);
 		for(; x1 <= x2; x1++)
 			for(int y = y1; y <= y2; y++)
 				ScanSectorList_RequestModels(CWorld::GetSector(x1, y)->m_lists);
