@@ -81,15 +81,21 @@ GetReverbRatio(float normx, float normy, float normz)
 
 #ifdef EXTERNAL_3D_SOUND
 static void
+SetReverbEAX3(float fRatio)
+{
+	if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
+	{
+		AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &EAX3Params);
+		_fEffectsLevel = 1.0f - fRatio * 0.5f;
+	}
+}
+
+static void
 SetReverbLevel(float fRatio)
 {
 	if ( usingEAX3 )
 	{
-		if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
-		{
-			AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &EAX3Params);
-			_fEffectsLevel = 1.0f - fRatio * 0.5f;
-		}
+		SetReverbEAX3(fRatio);
 	}
 	else
 	{
