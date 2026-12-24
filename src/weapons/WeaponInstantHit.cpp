@@ -170,6 +170,17 @@ AimAtFullRange(CVector *fireSource, CWeaponInfo *info, CVector &target)
 	target += *fireSource;
 }
 
+static void
+CountShotOfPlayer(CEntity *shooter, CVector *fireSource, CVector &target)
+{
+	if ( shooter == FindPlayerPed() )
+	{
+		CStats::InstantHitsFiredByPlayer++;
+		if ( !(CTimer::GetFrameCounter() & 3) )
+			CWeapon::MakePedsJumpAtShot((CPhysical*)shooter, fireSource, &target);
+	}
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -318,12 +329,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, shooter, (CPed *)shooter, 1000);
 
-	if ( shooter == FindPlayerPed() )
-	{
-		CStats::InstantHitsFiredByPlayer++;
-		if ( !(CTimer::GetFrameCounter() & 3) )
-			MakePedsJumpAtShot((CPhysical*)shooter, fireSource, &target);
-	}
+	CountShotOfPlayer(shooter, fireSource, target);
 
 	switch ( m_eWeaponType )
 	{
