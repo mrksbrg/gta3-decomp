@@ -285,6 +285,16 @@ RenderStarsAndLowClouds(int starintens, const RwV3d &campos)
 	}
 }
 
+static void
+RenderRainbowStripe(RwV3d &worldpos, RwV3d &screenpos, float &szx, float &szy, int i)
+{
+	if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
+		CSprite::RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
+			2.0f*szx, 50.0*szy,
+			BowRed[i]*CWeather::Rainbow, BowGreen[i]*CWeather::Rainbow, BowBlue[i]*CWeather::Rainbow,
+			255, 1.0f/screenpos.z, 255);
+}
+
 void
 CClouds::Render(void)
 {
@@ -338,11 +348,7 @@ CClouds::Render(void)
 		for(i = 0; i < 6; i++){
 			RwV3d pos = { i*1.5f, 100.0f, 5.0f };
 			RwV3dAdd(&worldpos, &campos, &pos);
-			if(CSprite::CalcScreenCoors(worldpos, &screenpos, &szx, &szy, false))
-				CSprite::RenderBufferedOneXLUSprite(screenpos.x, screenpos.y, screenpos.z,
-					2.0f*szx, 50.0*szy,
-					BowRed[i]*CWeather::Rainbow, BowGreen[i]*CWeather::Rainbow, BowBlue[i]*CWeather::Rainbow,
-					255, 1.0f/screenpos.z, 255);
+			RenderRainbowStripe(worldpos, screenpos, szx, szy, i);
 
 		}
 		CSprite::FlushSpriteBuffer();
