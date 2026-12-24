@@ -251,6 +251,16 @@ CanAttackStandingPed(CPed *ped)
 		|| CheckForPedsOnGroundToAttack(ped, nil) < PED_ON_THE_FLOOR;
 }
 
+static void
+FightAtPointBlank(CPed *ped, CPed *victimPed, uint8 pointBlankStatus)
+{
+	ped->ClearAimFlag();
+
+	// This condition is pointless
+	if (pointBlankStatus == POINT_BLANK_FOR_WANTED_PED || !victimPed)
+		ped->StartFightAttack(200);
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -344,11 +354,7 @@ CPed::SetAttack(CEntity *victim)
 		uint8 pointBlankStatus;
 		if (IsAimedWithoutScope(this, curWeapon)
 			&& (pointBlankStatus = CheckForPointBlankPeds(victimPed)) != NO_POINT_BLANK_PED) {
-			ClearAimFlag();
-
-			// This condition is pointless
-			if (pointBlankStatus == POINT_BLANK_FOR_WANTED_PED || !victimPed)
-				StartFightAttack(200);
+			FightAtPointBlank(this, victimPed, pointBlankStatus);
 		} else {
 			StartAttackState(this, curWeapon);
 			SetMoveState(PEDMOVE_NONE);
