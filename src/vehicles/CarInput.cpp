@@ -81,6 +81,21 @@ TurnFrontWheels(CAutomobile *car)
 	car->m_fSteerAngle = DEGTORAD(car->pHandling->fSteeringLock) * fValue;
 }
 
+static void
+StopForCutscene(CAutomobile *car)
+{
+	car->m_fBrakePedal = 1.0f;
+	car->bIsHandbrakeOn = true;
+	car->m_fGasPedal = 0.0f;
+
+	FindPlayerPed()->KeepAreaAroundPlayerClear();
+
+	// slow down car immediately
+	float speed = car->m_vecMoveSpeed.Magnitude();
+	if(speed > 0.28f)
+		car->m_vecMoveSpeed *= 0.28f/speed;
+}
+
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
@@ -162,15 +177,6 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 	// Brake if player isn't in control
 	// BUG: game always uses pad 0 here
 	if(CPad::GetPad(pad)->ArePlayerControlsDisabled()){
-		m_fBrakePedal = 1.0f;
-		bIsHandbrakeOn = true;
-		m_fGasPedal = 0.0f;
-
-		FindPlayerPed()->KeepAreaAroundPlayerClear();
-
-		// slow down car immediately
-		speed = m_vecMoveSpeed.Magnitude();
-		if(speed > 0.28f)
-			m_vecMoveSpeed *= 0.28f/speed;
+		StopForCutscene(this);
 	}
 }
