@@ -114,6 +114,21 @@ SteerWithMouse(CAutomobile *car, uint8 pad)
 }
 #endif
 
+static void
+Steer(CAutomobile *car, uint8 pad)
+{
+#ifdef GTA_PC_CONTROLS
+	if(CCamera::m_bUseMouse3rdPerson && !CVehicle::m_bDisableMouseSteering){
+		SteerWithMouse(car, pad);
+	}else
+#endif
+	{
+		car->m_fSteerInput += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - car->m_fSteerInput)*
+			0.2f*CTimer::GetTimeStep();
+		nLastControlInput = 0;
+	}
+}
+
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
@@ -125,16 +140,7 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 		bIsHandbrakeOn = !!CPad::GetPad(pad)->GetHandBrake();
 
 	// Steer left/right
-#ifdef GTA_PC_CONTROLS
-	if(CCamera::m_bUseMouse3rdPerson && !CVehicle::m_bDisableMouseSteering){
-		SteerWithMouse(this, pad);
-	}else
-#endif
-	{
-		m_fSteerInput += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - m_fSteerInput)*
-			0.2f*CTimer::GetTimeStep();
-		nLastControlInput = 0;
-	}
+	Steer(this, pad);
 	m_fSteerInput = Clamp(m_fSteerInput, -1.0f, 1.0f);
 
 	// Accelerate/Brake
