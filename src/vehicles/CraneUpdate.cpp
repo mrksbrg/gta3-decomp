@@ -89,6 +89,13 @@ TurnHookForwards(CCrane *crane, float angle)
 }
 
 static void
+KeepHookAnglePositive(CCrane *crane)
+{
+	if (crane->m_fHookAngle < 0.0f)
+		crane->m_fHookAngle += TWOPI;
+}
+
+static void
 SwingHook(CCrane *crane)
 {
 	int16 rnd = (crane->m_pCraneEntity->m_randomSeed + (CTimer::GetTimeInMilliseconds() >> 11)) & 0xF;
@@ -96,8 +103,7 @@ SwingHook(CCrane *crane)
 	// a bit awkward: why there are 4 periods for -= and 6 for +=? is it a bug?
 	if (rnd < 4) {
 		crane->m_fHookAngle -= OSCILLATION_SPEED * CTimer::GetTimeStep();
-		if (crane->m_fHookAngle < 0.0f)
-			crane->m_fHookAngle += TWOPI;
+		KeepHookAnglePositive(crane);
 	}
 	else if (rnd > 5 && rnd < 12) {
 		TurnHookForwards(crane, OSCILLATION_SPEED * CTimer::GetTimeStep());
@@ -327,8 +333,7 @@ TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 	} else {
 		if (fHookAngleDelta < 0.0f) {
 			crane->m_fHookAngle -= fHookAngleChangeThisFrame;
-			if (crane->m_fHookAngle < 0.0f)
-				crane->m_fHookAngle += TWOPI;
+			KeepHookAnglePositive(crane);
 		}
 		else {
 			TurnHookForwards(crane, fHookAngleChangeThisFrame);
