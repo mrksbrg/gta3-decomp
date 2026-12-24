@@ -397,6 +397,13 @@ MoveAndAttackOnFoot(CPlayerPed *player, CPad *padUsed)
 	UseWeaponIfInControl(player, padUsed);
 }
 
+static void
+JumpAsPlayer(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed)
+		player->PlayerControlZelda(padUsed);
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -474,8 +481,7 @@ CPlayerPed::ProcessControl(void)
 			WalkToVehicle(this, padUsed);
 			break;
 		case PED_JUMP:
-			if (padUsed)
-				PlayerControlZelda(padUsed);
+			JumpAsPlayer(this, padUsed);
 			if (bIsLanding)
 				break;
 
