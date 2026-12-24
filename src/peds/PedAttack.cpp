@@ -164,6 +164,34 @@ HitWithMeleeWeapon(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
 	}
 }
 
+static void
+EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc)
+{
+	float weaponAnimTime;
+	CVector firePos;
+
+	weaponAnimTime = weaponAnimAssoc->currentTime;
+	firePos = ourWeapon->m_vecFireOffset;
+
+	if (weaponAnimTime > 1.0f && weaponAnimTime - weaponAnimAssoc->timeStep <= 1.0f && weaponAnimAssoc->IsRunning()) {
+		ped->TransformToNode(firePos, PED_HANDR);
+
+		CVector gunshellPos(
+			firePos.x - 0.6f * ped->GetForward().x,
+			firePos.y - 0.6f * ped->GetForward().y,
+			firePos.z - 0.15f * ped->GetUp().z
+		);
+
+		CVector2D gunshellRot(
+			ped->GetRight().x,
+			ped->GetRight().y
+		);
+
+		gunshellRot.Normalise();
+		ped->GetWeapon()->AddGunshell(ped, gunshellPos, gunshellRot, 0.025f);
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -291,26 +319,7 @@ CPed::Attack(void)
 	}
 
 	if (GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) {
-		weaponAnimTime = weaponAnimAssoc->currentTime;
-		firePos = ourWeapon->m_vecFireOffset;
-
-		if (weaponAnimTime > 1.0f && weaponAnimTime - weaponAnimAssoc->timeStep <= 1.0f && weaponAnimAssoc->IsRunning()) {
-			TransformToNode(firePos, PED_HANDR);
-
-			CVector gunshellPos(
-				firePos.x - 0.6f * GetForward().x,
-				firePos.y - 0.6f * GetForward().y,
-				firePos.z - 0.15f * GetUp().z
-			);
-
-			CVector2D gunshellRot(
-				GetRight().x,
-				GetRight().y
-			);
-
-			gunshellRot.Normalise();
-			GetWeapon()->AddGunshell(this, gunshellPos, gunshellRot, 0.025f);
-		}
+		EjectShotgunShell(this, ourWeapon, weaponAnimAssoc);
 	}
 #ifdef VC_PED_PORTS
 	if (IsPlayer()) {
