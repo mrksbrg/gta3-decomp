@@ -154,6 +154,30 @@ PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksT
 	return animToPlay;
 }
 
+static void
+ReactWhileStanding(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heLooksToUs)
+{
+	int waitTime;
+	if (ped->m_nPedType != collideWith->m_nPedType || ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE) {
+
+		if (!weAreMissionChar && heLooksToUs && ped->m_pedStats->m_fear > 100 - collideWith->m_pedStats->m_temper) {
+
+			if (CGeneral::GetRandomNumber() & 1 && CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer){
+				ped->SetEvasiveStep(collideWith, 2);
+				ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
+			} else if (collideWith->m_nMoveState > PEDMOVE_WALK) {
+				waitTime = 2000;
+				ped->SetWaitState(WAITSTATE_PLAYANIM_DUCK, &waitTime);
+			}
+		}
+	} else if (heLooksToUs
+		&& CanStepAway(ped, collideWith)) {
+
+		ped->SetEvasiveStep(collideWith, 1);
+		ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -310,24 +334,7 @@ CPed::CollideWithPed(CPed *collideWith)
 		if (collideWith->m_nMoveState == PEDMOVE_NONE || collideWith->m_nMoveState == PEDMOVE_STILL)
 			return;
 
-		if (m_nPedType != collideWith->m_nPedType || m_nPedType == PEDTYPE_CIVMALE || m_nPedType == PEDTYPE_CIVFEMALE) {
-
-			if (!weAreMissionChar && heLooksToUs && m_pedStats->m_fear > 100 - collideWith->m_pedStats->m_temper) {
-
-				if (CGeneral::GetRandomNumber() & 1 && CTimer::GetTimeInMilliseconds() < m_nPedStateTimer){
-					SetEvasiveStep(collideWith, 2);
-					m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
-				} else if (collideWith->m_nMoveState > PEDMOVE_WALK) {
-					waitTime = 2000;
-					SetWaitState(WAITSTATE_PLAYANIM_DUCK, &waitTime);
-				}
-			}
-		} else if (heLooksToUs
-			&& CanStepAway(this, collideWith)) {
-
-			SetEvasiveStep(collideWith, 1);
-			m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
-		}
+		ReactWhileStanding(this, collideWith, weAreMissionChar, heLooksToUs);
 	}
 
 	if (IsPlayer()) {
