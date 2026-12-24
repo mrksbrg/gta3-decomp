@@ -786,3 +786,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,CMenuManager::ScrollDownListByOne,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CPad::GetPedWalkLeftRight,src/core/PadOnFoot.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPad::GetAnaloguePadUp,src/core/PadMenu.cpp,identical,19.44.35230,d06a7ceb3560,
