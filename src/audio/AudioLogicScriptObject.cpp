@@ -226,6 +226,16 @@ SetShellOnSoftGroundSample(cAudioManager *audio)
 	audio->m_sQueueSample.m_nPriority = 18;
 }
 
+static uint8
+SetShellRangeAndChooseVolume(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GUNSHELL_MAX_DIST;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_bIs2D = FALSE;
+	return audio->m_anRandomTable[2] % 20 + SCRIPT_OBJECT_GUNSHELL_VOLUME;
+}
+
 void
 cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
@@ -291,19 +301,11 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		} else {
 			SetShellOnHardGroundSample(this);
 		}
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GUNSHELL_MAX_DIST;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
-		Vol = m_anRandomTable[2] % 20 + SCRIPT_OBJECT_GUNSHELL_VOLUME;
+		Vol = SetShellRangeAndChooseVolume(this);
 		break;
 	case SCRIPT_SOUND_GUNSHELL_DROP_SOFT:
 		SetShellOnSoftGroundSample(this);
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GUNSHELL_MAX_DIST;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
-		Vol = m_anRandomTable[2] % 20 + SCRIPT_OBJECT_GUNSHELL_VOLUME;
+		Vol = SetShellRangeAndChooseVolume(this);
 		break;
 	case SCRIPT_SOUND_BULLET_HIT_GROUND_1:
 	case SCRIPT_SOUND_BULLET_HIT_GROUND_2:
