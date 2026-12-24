@@ -156,6 +156,14 @@ AddShatteredTriangle()
 	TempBufferVerticesStoredShattered += 3;
 }
 
+static void
+SetHiLightColour(uint8 color)
+{
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 0], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 1], color, color, color, color);
+	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 2], color, color, color, color);
+}
+
 void
 CFallingGlassPane::Render(void)
 {
@@ -178,9 +186,7 @@ CFallingGlassPane::Render(void)
 
 	// HiLight Polys
 
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 0], color, color, color, color);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 1], color, color, color, color);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredHiLight + 2], color, color, color, color);
+	SetHiLightColour(color);
 
 	SetHiLightTexCoords();
 
