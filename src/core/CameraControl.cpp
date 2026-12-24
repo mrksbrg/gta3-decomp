@@ -401,6 +401,17 @@ IsInGarageCamZone(CCamera *cam, bool disableGarageCam, bool stairs)
 	return !disableGarageCam && (CGarages::IsPointInAGarageCameraZone(cam->pTargetEntity->GetPosition()) || stairs);
 }
 
+static void
+ApplyFirstPersonUse(CCamera *cam, int16 &ReqMode)
+{
+	if(!FindPlayerPed()->IsPedInControl() || FindPlayerPed()->m_fMoveSpeed > 0.0f)
+		cam->m_bFirstPersonBeingUsed = false;
+	if(cam->m_bFirstPersonBeingUsed){
+		ReqMode = CCam::MODE_1STPERSON;
+		CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_CAMERA);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -671,12 +682,7 @@ CCamera::CamControl(void)
 			}else
 				m_bFirstPersonBeingUsed = false;
 
-			if(!FindPlayerPed()->IsPedInControl() || FindPlayerPed()->m_fMoveSpeed > 0.0f)
-				m_bFirstPersonBeingUsed = false;
-			if(m_bFirstPersonBeingUsed){
-				ReqMode = CCam::MODE_1STPERSON;
-				CPad::GetPad(0)->SetDisablePlayerControls(PLAYERCONTROL_CAMERA);
-			}
+			ApplyFirstPersonUse(this, ReqMode);
 
 			// Zoom value
 			if(PedZoomIndicator == CAM_ZOOM_1)
