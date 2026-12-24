@@ -300,6 +300,18 @@ ApproachSpeed(CHeli *heli, const CVector2D &targetSpeed, const CVector2D &speedD
 	}
 }
 
+static void
+FlyToNextDamPoint(CHeli *heli, const CVector &target)
+{
+	if((target - heli->GetPosition()).Magnitude() < 9.0f){
+		PathPoint++;
+		if(PathPoint >= 6){
+			heli->m_pathState = 10;
+			PathPoint = 0;
+		}
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -352,13 +364,7 @@ CHeli::ProcessControl(void)
 			target.x = DamPathX[PathPoint];
 			target.y = DamPathY[PathPoint];
 			target.z = DamPathZ[PathPoint];
-			if((target - GetPosition()).Magnitude() < 9.0f){
-				PathPoint++;
-				if(PathPoint >= 6){
-					m_pathState = 10;
-					PathPoint = 0;
-				}
-			}
+			FlyToNextDamPoint(this, target);
 			break;
 		case 10:
 			target.x = ShortPathX[PathPoint];
