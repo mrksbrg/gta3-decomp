@@ -341,6 +341,24 @@ ChangeLanguage(CMenuManager *menu, int32 language)
 	menu->SaveSettings();
 }
 
+static void
+UpdateMousePosition(CMenuManager *menu)
+{
+	if (!menu->m_bShowMouse && (menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY)) {
+		menu->m_bShowMouse = true;
+	}
+
+	menu->m_nMouseOldPosX = menu->m_nMousePosX;
+	menu->m_nMouseOldPosY = menu->m_nMousePosY;
+	menu->m_nMousePosX = menu->m_nMouseTempPosX;
+	menu->m_nMousePosY = menu->m_nMouseTempPosY;
+
+	if (menu->m_nMousePosX < 0) menu->m_nMousePosX = 0;
+	if (menu->m_nMousePosX > SCREEN_WIDTH) menu->m_nMousePosX = SCREEN_WIDTH;
+	if (menu->m_nMousePosY < 0) menu->m_nMousePosY = 0;
+	if (menu->m_nMousePosY > SCREEN_HEIGHT) menu->m_nMousePosY = SCREEN_HEIGHT;
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -368,19 +386,7 @@ CMenuManager::ProcessButtonPresses(void)
 	}
 #endif
 
-	if (!m_bShowMouse && (m_nMouseOldPosX != m_nMousePosX || m_nMouseOldPosY != m_nMousePosY)) {
-		m_bShowMouse = true;
-	}
-
-	m_nMouseOldPosX = m_nMousePosX;
-	m_nMouseOldPosY = m_nMousePosY;
-	m_nMousePosX = m_nMouseTempPosX;
-	m_nMousePosY = m_nMouseTempPosY;
-
-	if (m_nMousePosX < 0) m_nMousePosX = 0;
-	if (m_nMousePosX > SCREEN_WIDTH) m_nMousePosX = SCREEN_WIDTH;
-	if (m_nMousePosY < 0) m_nMousePosY = 0;
-	if (m_nMousePosY > SCREEN_HEIGHT) m_nMousePosY = SCREEN_HEIGHT;
+	UpdateMousePosition(this);
 
 	if (hasNativeList(m_nCurrScreen)) {
 		// Not split to seperate function in III as in VC, but we need it for scrollable pages :)
