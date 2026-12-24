@@ -258,6 +258,19 @@ IsSphereOutside(CGarage *pGarage, CVector pos, float radius)
 		pos.z + radius < pGarage->m_fZ1 || pos.z - radius > pGarage->m_fZ2;
 }
 
+static bool
+IsAnySphereOutside(CGarage *self, CVehicle *pVehicle)
+{
+	CColModel* pColModel = pVehicle->GetColModel();
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		if (IsSphereOutside(self, pos, radius))
+			return true;
+	}
+	return false;
+}
+
 bool CGarage::IsAnyCarBlockingDoor()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -267,13 +280,8 @@ bool CGarage::IsAnyCarBlockingDoor()
 			continue;
 		if (!IsEntityTouching3D(pVehicle))
 			continue;
-		CColModel* pColModel = pVehicle->GetColModel();
-		for (int i = 0; i < pColModel->numSpheres; i++) {
-			CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
-			if (IsSphereOutside(this, pos, radius))
-				return true;
-		}
+		if(IsAnySphereOutside(this, pVehicle))
+			return true;
 	}
 	return false;
 }
