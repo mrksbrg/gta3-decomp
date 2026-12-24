@@ -398,6 +398,12 @@ int8 cSampleManager::GetCurrent3DProviderIndex(void)
 	return curprovider;
 }
 
+static bool
+SwitchBackToProvider(int savedprovider, uint8 numProviders)
+{
+	return savedprovider != -1 && savedprovider < numProviders && set_new_provider(savedprovider);
+}
+
 int8 cSampleManager::SetCurrent3DProvider(uint8 nProvider)
 {
 	int savedprovider = curprovider;
@@ -406,7 +412,7 @@ int8 cSampleManager::SetCurrent3DProvider(uint8 nProvider)
 
 	if ( set_new_provider(nProvider) )
 		return curprovider;
-	else if ( savedprovider != -1 && savedprovider < m_nNumberOfProviders && set_new_provider(savedprovider) )
+	else if ( SwitchBackToProvider(savedprovider, m_nNumberOfProviders) )
 		return curprovider;
 	else
 		return curprovider;
