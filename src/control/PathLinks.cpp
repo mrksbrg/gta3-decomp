@@ -344,6 +344,15 @@ CalcCoorsOfNode(CPathFind *paths, const CPathInfoForObject &node, int id, CVecto
 }
 
 static void
+AddInternalNode(CPathFind *paths, uint8 type, int i, int j)
+{
+	paths->m_pathNodes[paths->m_numPathNodes].objectIndex = i;
+	paths->m_pathNodes[paths->m_numPathNodes].unkBits = 1;
+	paths->m_mapObjects[i]->m_nodeIndices[type][j] = paths->m_numPathNodes;
+	paths->m_numPathNodes++;
+}
+
+static void
 AddInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, CVector &CoorsXFormed)
 {
 	int i, j;
@@ -357,10 +366,7 @@ AddInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinf
 			if(objectpathinfo[start + j].type == NodeTypeIntern){
 				CalcCoorsOfNode(paths, objectpathinfo[start + j], i, &CoorsXFormed);
 				paths->m_pathNodes[paths->m_numPathNodes].SetPosition(CoorsXFormed);
-				paths->m_pathNodes[paths->m_numPathNodes].objectIndex = i;
-				paths->m_pathNodes[paths->m_numPathNodes].unkBits = 1;
-				paths->m_mapObjects[i]->m_nodeIndices[type][j] = paths->m_numPathNodes;
-				paths->m_numPathNodes++;
+				AddInternalNode(paths, type, i, j);
 			}
 		}
 	}
