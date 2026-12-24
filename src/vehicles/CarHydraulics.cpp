@@ -247,9 +247,7 @@ CAutomobile::HydraulicControl(void)
 				m_aSuspensionLineLength[i] = lineLength;
 
 				if(m_aSuspensionSpringRatio[i] < 1.0f){
-					m_aSuspensionSpringRatio[i] = (specialColModel->lines[i].p0.z - wheelPositions[i])/m_aSuspensionLineLength[i];
-					if(m_aSuspensionSpringRatio[i] > 1.0f)
-						m_aSuspensionSpringRatio[i] = 1.0f;
+					KeepWheelAtHeight(this, specialColModel, i, wheelPositions[i]);
 					m_aWheelPosition[i] -= (oldZ - specialColModel->lines[i].p1.z)*0.3f;
 				}
 			}
