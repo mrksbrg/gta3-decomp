@@ -84,4 +84,4 @@ mac-082,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 
 mac-083,src/rw/ClumpRead.cpp,smell nested and complex functions,2026-12-24 04:55,c50d83724a,9.24,2,2026-12-24 04:55,c2732e90d3,9.84,kept
 mac-084,src/control/SceneEditSelect.cpp,smell nested and complex functions,2026-12-24 04:59,2e97404d97,9.38,3,2026-12-24 04:59,317683ccfa,10.0,kept
 mac-085,src/control/OnscreenTimer.cpp,smell nested and complex functions,2026-12-24 04:59,a557ffdc54,9.38,6,2026-12-24 04:59,8bee4d2183,10.0,kept
-mac-086,src/extras/custompipes.cpp,function ReadTweakValueTable,2026-12-24 05:00,51225ed6ff,8.54,,,,,open
+mac-086,src/extras/custompipes.cpp,function ReadTweakValueTable,2026-12-24 05:00,51225ed6ff,8.54,2,2026-12-24 05:00,12a27eb0ab,8.81,kept
