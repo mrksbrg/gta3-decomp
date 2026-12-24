@@ -102,6 +102,13 @@ SortHeights(float &z1, float &z2)
 	}
 }
 
+static void
+LimitAngleToFullTurn(float &angle)
+{
+	while(angle < 0.0f) angle += TWOPI;
+	while(angle > TWOPI) angle -= TWOPI;
+}
+
 void
 CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
 {
@@ -121,8 +128,7 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 
 	// angle of vector from p2 to p1
 	float angle = CGeneral::GetRadianAngleBetweenPoints(x1, y1, x2, y2) + HALFPI;
-	while(angle < 0.0f) angle += TWOPI;
-	while(angle > TWOPI) angle -= TWOPI;
+	LimitAngleToFullTurn(angle);
 	// vector from p1 to p2
 	CVector2D v12(x2 - x1, y2 - y1);
 	float len12 = v12.Magnitude();
