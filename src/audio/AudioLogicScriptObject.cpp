@@ -236,6 +236,19 @@ SetShellRangeAndChooseVolume(cAudioManager *audio)
 	return audio->m_anRandomTable[2] % 20 + SCRIPT_OBJECT_GUNSHELL_VOLUME;
 }
 
+static uint8
+SetLightBreakSampleAndChooseVolume(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GLASS_LIGHT_BREAK_MAX_DIST;
+	audio->m_sQueueSample.m_nSampleIndex = (audio->m_anRandomTable[4] & 3) + SFX_GLASS_SHARD_1;
+	audio->m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(2000) + 19000;
+	audio->m_sQueueSample.m_nPriority = 9;
+	audio->m_sQueueSample.m_fSpeedMultiplier = 0.0f;
+	audio->m_sQueueSample.m_bIs2D = FALSE;
+	return audio->RandomDisplacement(11) + SCRIPT_OBJECT_GLASS_LIGHT_BREAK_VOLUME;
+}
+
 void
 cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
@@ -364,14 +377,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		SET_SOUND_REFLECTION(TRUE);
 		break;
 	case SCRIPT_SOUND_GLASS_LIGHT_BREAK:
-		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GLASS_LIGHT_BREAK_MAX_DIST;
-		m_sQueueSample.m_nSampleIndex = (m_anRandomTable[4] & 3) + SFX_GLASS_SHARD_1;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_nFrequency = RandomDisplacement(2000) + 19000;
-		m_sQueueSample.m_nPriority = 9;
-		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
-		m_sQueueSample.m_bIs2D = FALSE;
-		Vol = RandomDisplacement(11) + SCRIPT_OBJECT_GLASS_LIGHT_BREAK_VOLUME;
+		Vol = SetLightBreakSampleAndChooseVolume(this);
 		break;
 	case SCRIPT_SOUND_INJURED_PED_MALE_OUCH_S:
 	case SCRIPT_SOUND_INJURED_PED_MALE_OUCH_L:
