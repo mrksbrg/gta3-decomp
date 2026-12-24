@@ -71,6 +71,7 @@ import ready  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 import unset  # noqa: E402
+import wrapped  # noqa: E402
 
 SWITCH = True
 EVIDENCE = "Evidence: replayed lines"  # in the commit message
@@ -1230,7 +1231,14 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         if not before or not after:
             problems.append("%s is new or gone" % f)
             continue
-        seen = without_plain_structs(before, after, lambda name, f=f: used_elsewhere(name, f, tip))
+        try:
+            plain = wrapped.without(before, after) if f.endswith(".cpp") else after
+            why = wrapped.compare(*(roots() + (f, (before, after)))) if plain != after and roots() else ""
+        except wrapped.Refused as e:
+            plain, why = after, str(e)
+        if why:
+            problems.append("%s, a helper inside an #if: %s" % (f, why))
+        seen = without_plain_structs(before, plain, lambda name, f=f: used_elsewhere(name, f, tip))
         try:
             if f.endswith(".cpp") and enums.found(seen) and roots():
                 seen = enums.hoisted(before, seen, enums.reader(roots()[0], roots()[1], f))
@@ -1239,7 +1247,7 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         odd = outside(before, seen)
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
-        more = directives(after) - directives(before)
+        more = directives(plain) - directives(before)
         if more:
             problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
         now = state(f, base)
