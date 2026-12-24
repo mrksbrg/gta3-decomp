@@ -288,6 +288,24 @@ IsPassingFallenStreetLight(CPhysical *A, CPhysical *B)
 		IsStreetLight(B->GetModelIndex());
 }
 
+static void
+ForgetCollidingEntity(CPhysical *A, CPhysical *B)
+{
+	CObject *Aobj = (CObject*)A;
+	CObject *Bobj = (CObject*)B;
+	CPed *Aped = (CPed*)A;
+	CPed *Bped = (CPed*)B;
+
+	if(A->IsObject() && Aobj->m_pCollidingEntity == B)
+		Aobj->m_pCollidingEntity = nil;
+	else if(B->IsObject() && Bobj->m_pCollidingEntity == A)
+		Bobj->m_pCollidingEntity = nil;
+	else if(IsPedInside(A, B, Aped))
+		Aped->m_pCollidingEntity = nil;
+	else if(B->IsPed() && Bped->m_pCollidingEntity == A)
+		Bped->m_pCollidingEntity = nil;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -325,14 +343,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			if(CannotCollide(A, B))
 				continue;
 			if(!B->GetIsTouching(center, radius)){
-				if(A->IsObject() && Aobj->m_pCollidingEntity == B)
-					Aobj->m_pCollidingEntity = nil;
-				else if(B->IsObject() && Bobj->m_pCollidingEntity == A)
-					Bobj->m_pCollidingEntity = nil;
-				else if(IsPedInside(A, B, Aped))
-					Aped->m_pCollidingEntity = nil;
-				else if(B->IsPed() && Bped->m_pCollidingEntity == A)
-					Bped->m_pCollidingEntity = nil;
+				ForgetCollidingEntity(A, B);
 				continue;
 			}
 
