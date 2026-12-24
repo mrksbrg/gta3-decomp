@@ -215,6 +215,18 @@ SetParticleLifeSpan(CParticle *pParticle, tParticleSystemData *psystem, int32 nL
 		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + psystem->m_nLifeSpan;
 }
 
+static void
+SetParticleRotationStep(CParticle *pParticle, tParticleSystemData *psystem, int32 nRotationSpeed)
+{
+	if ( nRotationSpeed != 0 )
+		pParticle->m_nRotationStep = nRotationSpeed;
+	else
+		pParticle->m_nRotationStep = psystem->m_nRotationSpeed;
+	
+	if ( CGeneral::GetRandomNumber() & 1 )
+		pParticle->m_nRotationStep = -pParticle->m_nRotationStep;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -265,13 +277,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 // PC only
 	WrapParticleRotation(pParticle);
 	
-	if ( nRotationSpeed != 0 )
-		pParticle->m_nRotationStep = nRotationSpeed;
-	else
-		pParticle->m_nRotationStep = psystem->m_nRotationSpeed;
-	
-	if ( CGeneral::GetRandomNumber() & 1 )
-		pParticle->m_nRotationStep = -pParticle->m_nRotationStep;
+	SetParticleRotationStep(pParticle, psystem, nRotationSpeed);
 	
 	pParticle->m_vecScreenPosition.x = 0.0f; // bug ?
 	
