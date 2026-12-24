@@ -212,6 +212,14 @@ GiveSelectedWeapon(void)
 	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetCurrentWeapon(CSceneEdit::m_nWeaponType);
 }
 
+static void
+CancelWeaponSelection(void)
+{
+	CSceneEdit::pActors[CSceneEdit::m_nActor]->ClearWeapons();
+	CSceneEdit::m_nWeaponType = WEAPONTYPE_UNARMED;
+	CSceneEdit::m_bCommandActive = false;
+}
+
 bool CSceneEdit::SelectWeapon(void)
 {
 	if (m_nWeaponType == WEAPONTYPE_UNARMED) {
@@ -231,9 +239,7 @@ bool CSceneEdit::SelectWeapon(void)
 		return true;
 	}
 	if (CPad::GetPad(1)->GetCircleJustDown()) {
-		pActors[m_nActor]->ClearWeapons();
-		m_nWeaponType = WEAPONTYPE_UNARMED;
-		m_bCommandActive = false;
+		CancelWeaponSelection();
 		return false;
 	}
 	return false;
