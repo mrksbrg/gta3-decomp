@@ -272,6 +272,13 @@ SaveCarsInSafeHouses(uint8 *&buf)
 	}
 }
 
+static void
+SaveCarTypesCollected(uint8 *&buf)
+{
+	for (int i = 0; i < TOTAL_COLLECTCARS_GARAGES; i++)
+		WriteSaveBuf(buf, CGarages::CarTypesCollected[i]);
+}
+
 void CGarages::Save(uint8 * buf, uint32 * size)
 {
 #ifdef FIX_GARAGE_SIZE
@@ -290,8 +297,7 @@ void CGarages::Save(uint8 * buf, uint32 * size)
 	WriteSaveBuf(buf, CarsCollected);
 	WriteSaveBuf(buf, BankVansCollected);
 	WriteSaveBuf(buf, PoliceCarsCollected);
-	for (int i = 0; i < TOTAL_COLLECTCARS_GARAGES; i++)
-		WriteSaveBuf(buf, CarTypesCollected[i]);
+	SaveCarTypesCollected(buf);
 	WriteSaveBuf(buf, LastTimeHelpMessage);
 	SaveCarsInSafeHouses(buf);
 	for (int i = 0; i < NUM_GARAGES; i++) {
