@@ -630,3 +630,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CAnimViewer::Update,src/core/AnimViewer.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,SortCops,src/core/Wanted.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CWorld::Process,src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWorld::Process,src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,

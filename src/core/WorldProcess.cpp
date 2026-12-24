@@ -268,6 +268,19 @@ CollideFourTimes(CPtrList &list)
 	}
 }
 
+static void
+ProcessPostponedEntities(CPtrList &list)
+{
+	CWorld::bForceProcessControl = true;
+	for(CPtrNode *node = list.first; node; node = node->next) {
+		CPhysical *movingEnt = (CPhysical *)node->item;
+		if(movingEnt->bWasPostponed) {
+			ProcessControlOfEntity(movingEnt);
+		}
+	}
+	CWorld::bForceProcessControl = false;
+}
+
 void
 CWorld::Process(void)
 {
@@ -296,14 +309,7 @@ CWorld::Process(void)
 			CPhysical *movingEnt = (CPhysical *)node->item;
 			ProcessControlOfEntity(movingEnt);
 		}
-		bForceProcessControl = true;
-		for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-			CPhysical *movingEnt = (CPhysical *)node->item;
-			if(movingEnt->bWasPostponed) {
-				ProcessControlOfEntity(movingEnt);
-			}
-		}
-		bForceProcessControl = false;
+		ProcessPostponedEntities(ms_listMovingEntityPtrs);
 		if(CReplay::IsPlayingBack()) {
 			PlaceEntitiesOfReplay(ms_listMovingEntityPtrs);
 		} else {
