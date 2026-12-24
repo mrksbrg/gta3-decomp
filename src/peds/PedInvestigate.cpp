@@ -216,6 +216,22 @@ SeekEvent(CPed *ped)
 	ped->Seek();
 }
 
+static void
+GoToEvent(CPed *ped, float distSqr)
+{
+	SeekEvent(ped);
+
+	if (RunsToEvent(ped, distSqr))
+		return;
+	if (WalksToEvent(ped, distSqr))
+		return;
+
+	if (StopsBehindOthers(ped))
+		return;
+
+	ped->SetMoveState(PEDMOVE_WALK);
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -331,17 +347,7 @@ CPed::InvestigateEvent(void)
 				return;
 		}
 	} else {
-		SeekEvent(this);
-
-		if (RunsToEvent(this, distSqr))
-			return;
-		if (WalksToEvent(this, distSqr))
-			return;
-
-		if (StopsBehindOthers(this))
-			return;
-
-		SetMoveState(PEDMOVE_WALK);
+		GoToEvent(this, distSqr);
 	}
 }
 
