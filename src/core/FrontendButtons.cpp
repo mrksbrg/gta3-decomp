@@ -310,6 +310,28 @@ ChangeRadioStation(CMenuManager *menu, int changeValueBy)
 	OutputDebugString("FRONTEND RADIO STATION CHANGED");
 }
 
+static void
+ChangeVideoMode(CMenuManager *menu, int changeValueBy)
+{
+	RwChar** videoMods = _psGetVideoModeList();
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+	if (changeValueBy > 0) {
+		do {
+			++menu->m_nDisplayVideoMode;
+
+			if (menu->m_nDisplayVideoMode >= _psGetNumVideModes())
+				menu->m_nDisplayVideoMode = 0;
+		} while (!videoMods[menu->m_nDisplayVideoMode]);
+	} else {
+		do {
+			--menu->m_nDisplayVideoMode;
+
+			if (menu->m_nDisplayVideoMode < 0)
+				menu->m_nDisplayVideoMode = _psGetNumVideModes() - 1;
+		} while (!videoMods[menu->m_nDisplayVideoMode]);
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1351,23 +1373,7 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 			case MENUACTION_SCREENRES:
 				if (m_bGameNotLoaded) {
-					RwChar** videoMods = _psGetVideoModeList();
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					if (changeValueBy > 0) {
-						do {
-							++m_nDisplayVideoMode;
-
-							if (m_nDisplayVideoMode >= _psGetNumVideModes())
-								m_nDisplayVideoMode = 0;
-						} while (!videoMods[m_nDisplayVideoMode]);
-					} else {
-						do {
-							--m_nDisplayVideoMode;
-
-							if (m_nDisplayVideoMode < 0)
-								m_nDisplayVideoMode = _psGetNumVideModes() - 1;
-						} while (!videoMods[m_nDisplayVideoMode]);
-					}
+					ChangeVideoMode(this, changeValueBy);
 				}
 				break;
 			case MENUACTION_AUDIOHW:
