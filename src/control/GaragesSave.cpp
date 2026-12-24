@@ -334,6 +334,14 @@ LoadCarsInSafeHouses(uint8 *&buf)
 	}
 }
 
+static bool
+LoadFlag(uint8 *&buf)
+{
+	int32 tempInt;
+	ReadSaveBuf(&tempInt, buf);
+	return tempInt ? true : false;
+}
+
 void CGarages::Load(uint8* buf, uint32 size)
 {
 #ifdef FIX_GARAGE_SIZE
@@ -344,11 +352,8 @@ void CGarages::Load(uint8* buf, uint32 size)
 #endif
 	CloseHideOutGaragesBeforeSave();
 	ReadSaveBuf(&NumGarages, buf);
-	int32 tempInt;
-	ReadSaveBuf(&tempInt, buf);
-	BombsAreFree = tempInt ? true : false;
-	ReadSaveBuf(&tempInt, buf);
-	RespraysAreFree = tempInt ? true : false;
+	BombsAreFree = LoadFlag(buf);
+	RespraysAreFree = LoadFlag(buf);
 	ReadSaveBuf(&CarsCollected, buf);
 	ReadSaveBuf(&BankVansCollected, buf);
 	ReadSaveBuf(&PoliceCarsCollected, buf);
