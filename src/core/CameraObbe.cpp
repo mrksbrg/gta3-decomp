@@ -250,6 +250,13 @@ IsOtherPoliceCar(CVehicle *veh)
 	return veh->IsCar() && veh != FindPlayerVehicle() && veh->bIsLawEnforcer;
 }
 
+static void
+WatchPlayerFrom(CCamera *camera, const CVector &camPos)
+{
+	camera->SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
+	camera->TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -290,8 +297,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(fwd.Magnitude() < 1.6f)
 			return true;
 
-		SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
-		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_2:
 		if(IsPlayerInBoat())
@@ -318,8 +324,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(fwd.Magnitude() < 1.6f)
 			return true;
 
-		SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
-		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_3:
 		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 8.0f);
@@ -327,8 +332,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
-		SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
-		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_1STPERSON:
 		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
@@ -347,8 +351,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
-		SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
-		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_ONSTRING:
 		TakeControl(FindPlayerEntity(), CCam::MODE_CAM_ON_A_STRING, JUMP_CUT, CAMCONTROL_OBBE);
@@ -433,8 +436,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
-		SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
-		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_10:
 		camPos = FindPlayerCoors();
@@ -447,8 +449,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
-		SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
-		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_11:
 		camPos = FindPlayerCoors();
@@ -461,8 +462,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
-		SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
-		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_12:
 		camPos = FindPlayerCoors();
@@ -475,8 +475,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
-		SetCamPositionForFixedMode(camPos, CVector(0.0f, 0.0f, 0.0f));
-		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
+		WatchPlayerFrom(this, camPos);
 		return true;
 	case OBBE_13:
 #ifdef FIX_BUGS
