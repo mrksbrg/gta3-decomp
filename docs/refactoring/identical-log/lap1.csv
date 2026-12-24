@@ -860,3 +860,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CPlane::InitPlanes,src/vehicles/Plane.cpp src/vehicles/PlaneCesna.cpp src/vehicles/PlanePaths.cpp src/vehicles/PlaneShared.h,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CHeli::UpdateHelis,src/vehicles/Heli.cpp src/vehicles/HeliHits.cpp src/vehicles/HeliShared.h src/vehicles/HeliUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CFileLoader::LoadScene,src/core/FileLoader.cpp src/core/FileLoaderModels.cpp src/core/FileLoaderObjects.cpp src/core/FileLoaderReload.cpp src/core/FileLoaderScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,LoadingScreen,src/core/main.cpp src/core/mainDebug.cpp src/core/mainRender.cpp src/core/mainSplash.cpp,refused,19.44.35230,d06a7ceb3560,the split would change when globals are set up: ZonePrint is set up before main with the help of ??0CRect@@QEAA@MMMM@Z
