@@ -203,11 +203,10 @@ UpdateCloudCoverage(void)
 		CWeather::CloudCoverage += CWeather::InterpolationValue;
 }
 
-static void
-UpdateRain(void)
-{
 #ifndef VC_RAIN_NERF
-	float fNewRain;
+static void
+FindNewRain(float &fNewRain)
+{
 	if (CWeather::NewWeatherType == WEATHER_RAINY) {
 		// if raining for >1 hour, values: 0, 0.33, 0.66, 0.99, switching every ~16.5s
 		fNewRain = ((uint16)CTimer::GetTimeInMilliseconds() >> 14) * 0.33f;
@@ -222,6 +221,15 @@ UpdateRain(void)
 	}
 	else
 		fNewRain = 0.0f;
+}
+#endif
+
+static void
+UpdateRain(void)
+{
+#ifndef VC_RAIN_NERF
+	float fNewRain;
+	FindNewRain(fNewRain);
 	if (CWeather::Rain != fNewRain) { // ok to use comparasion
 		if (CWeather::Rain < fNewRain)
 			CWeather::Rain = Min(fNewRain, CWeather::Rain + RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
