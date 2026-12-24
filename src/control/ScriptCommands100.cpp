@@ -31,6 +31,13 @@ CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
 }
 
+static void
+DontCleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
+{
+	if (script->m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.RemoveEntityFromList(handle, type);
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -407,8 +414,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 			delete ped;
 			--CPopulation::ms_nTotalMissionPeds;
 		}
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
+		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
 		return 0;
 	}
 	case COMMAND_CHAR_WANDER_DIR:
