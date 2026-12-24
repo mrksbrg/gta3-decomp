@@ -53,6 +53,12 @@ ShakePadOfDriver(CVehicle *car)
 	CPad::GetPad(0)->StartShake(40000 / shakeFreq, shakeFreq);
 }
 
+static bool
+IsRunOver(CPed *ped, CVehicle *car, float impulse)
+{
+	return (impulse > 12.0f || car->GetModelIndex() == MI_TRAIN) && !ped->IsPlayer();
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -78,7 +84,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 	CVector distVec = GetPosition() - car->GetPosition();
 
-	if ((impulse > 12.0f || car->GetModelIndex() == MI_TRAIN) && !IsPlayer()) {
+	if (IsRunOver(this, car, impulse)) {
 		nodeToDamage = PED_TORSO;
 		killMethod = WEAPONTYPE_RAMMEDBYCAR;
 		uint8 randVal = CGeneral::GetRandomNumber() & 3;
