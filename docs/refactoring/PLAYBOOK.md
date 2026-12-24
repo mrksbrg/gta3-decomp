@@ -67,7 +67,12 @@ Each bump is a missing function.
 1. Find one nested block.
 2. Cut it into a new `static` function directly above the current one. In a member
    function, pass `this` as a pointer parameter if the members it uses are public. Only
-   if they are not, declare a private member function.
+   if they are not, or if it uses a macro that calls a member (`MENU_X` calls `StretchX` when
+   `ASPECT_RATIO_SCALE` is off), it becomes a member function. That one is not virtual, and is declared in the class's
+   header next to the function it came from, private where the class has private functions. No function
+   of that name may exist in the class, its base classes or the classes derived from it. The header
+   changes by that one declaration only, so size and layout of the class stay, and every file
+   that includes it has the same preprocessed text apart from that line. It counts as a new helper in every check.
 3. Pass every variable it reads as a parameter. Return the single value it produces.
 4. A block may write at most **two** outer variables that the function uses afterwards: both
    passed by reference, or one returned and one by reference. A buffer that the caller hands over
@@ -254,7 +259,21 @@ to one small header beside the original, such as `RendererShared.h`. Rules, all 
 
 A `static` function that is not `inline` is copied, as in point 4, not moved to the header.
 
-Do not split if a `static` function or variable would have to lose its `static`.
+Do not split if a `static` function would have to lose its `static`.
+
+**A `static` variable that both files need** (approved 2026-12-24, checked by `step.py` only from the next
+version of the tools on; until then it is refused). It may lose its `static` and be declared `extern` in the
+split's one new header. All of this has to hold:
+
+- The definition stays in the original file, at its place, with the same type and initial value.
+- The initial value is a constant, or there is none, and the type has no constructor or destructor: nothing
+  moves at start-up.
+- No other variable, function, macro or type with external linkage in the whole program has its name, under any
+  `#if` setting, the vendor headers that these files include among them. No file that includes the header
+  declares the name locally or in another way.
+- The unoptimised code of all functions is identical, apart from the linkage of the symbol.
+- At most ten variables a split, all listed in the commit message. A full replay, as for each split.
+- Not for constants (point 4), and not for a `static` variable inside a function.
 
 Mutants, coverage and ready functions stay recorded under the original file. The tools find
 them through these lists, by function name and unchanged line text, and refuse a function
@@ -561,7 +580,15 @@ python tools/refactoring/replayed.py                       # only this check: wh
 - The commit says `Evidence: replayed lines, N changed or added lines, ...` and `Replay: pending,
   sensitive (replayed lines)`. `gate.py range` and `combine` then play all runs. It is not done before
   they passed.
-- **Not covered:** two random-number calls in one expression, code that `#if` switches off, splits.
+- **Several random-number calls in one expression** (since 2026-12-24 22:45): covered if `drawn.py` sees in the
+  optimised code of the played build that their order stays the same. Each such expression stands token by
+  token as before, in its function or in exactly one new helper; no random call is new or gone; the order is
+  the same at every place the compiler puts it. If the expression moves into a helper, a run has to execute it;
+  if it stays in its function, it need not. An expression that an `#if` switches off in the played build has to
+  stay as it is, in its function. Never split it over two variables. Calls whose order C++ fixes itself
+  (`&&`, `||`, `?:`, the comma operator, separate statements or declarations) are no such case. Needs Windows: on
+  a Mac such a step is refused, as before. `python tools/refactoring/drawn.py COMMIT` shows it.
+- **Not covered:** code that `#if` switches off, splits.
 - Where fewer than a quarter of the planted faults in the function were noticed, `step.py` warns
   and writes the count into the commit. Reread such a diff twice.
 - A file's 50% bar no longer closes it: its functions go by these two kinds of evidence.
@@ -667,3 +694,5 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 22:10 | win | Recipe E, point 4: a block may write two outer variables, passed by reference, or one returned and one by reference, if the helper has one purpose that its name says. Three or more: skip it, as before. | Asked by the lanes. One output was the limit; four accepted steps already had two, and they stay. `step.py` will count the outputs of new helpers later. |
 | 2026-12-24 22:00 | win | Nine more runs (142 in all): searches in cubes, planes at the ends of their paths, police helicopters, full memory for models, all positions of the cinematic camera, all camera modes on foot and in a car, collision shapes, island loading on medium and high. The newer coverage map is that of master 3c396721. | They execute 905 more places in the code (55,726 to 56,631 of 78,806), most of them in `Cam.cpp`, `Camera.cpp`, `Streaming.cpp`, `World.cpp` and `Heli.cpp`. Each repeats exactly. The other 133 runs play the same with the longer harness. |
 | 2026-12-24 22:14 | win | `logic.py` follows calls and returns of a helper back to the lines they came from, knows the name of an array as an address, and tells `*x = 1` from `x = 1`. Recipe S: the same `#define`, `#include`, `#undef` and `#pragma` lines may stand before the `#if` that encloses the whole file. | Asked by the lanes: `WorldLineOfSightClear.cpp`, `TempColModels.cpp`, `WorldFind.cpp`, `sampman_miles.cpp`. The claims about executed lines were compared with a later measurement: 69,366 more claims, no new wrong one. |
+| 2026-12-24 22:45 | win | Replayed lines cover several random-number calls in one expression, if the compiled code shows the same order (`drawn.py`). `step.py` counts what a new helper gives back (at most two) and in how many values the calls of a Recipe D helper differ (at most one, else Recipe M), for new steps only (`outputs.py`). | Asked by the lanes. The two known faults of this kind, dac5aef8 and 9dd344b4, are both found. In a trial, moving the rain splash of `CarPreRender.cpp` into a helper changed the order: refused. |
+| 2026-12-24 22:45 | win | Recipe S: up to ten `static` variables may become `extern` in the split's header. Recipe E, point 2: when a helper may be a member function, and what has to stay the same then. The checks follow. | Asked by the lanes: `win.cpp`, whose seven shared variables keep it in one file, and the menu, whose macros call members. |
