@@ -257,3 +257,4 @@ lap2-255,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB does several things,202
 lap2-256,src/objects/ParticleObjectUpdate.cpp,smell The mean complexity of the functions is high,2026-12-24 19:47,3faedc8016,7.19,3,2026-12-24 19:48,ec70405328,7.19,undone
 lap2-257,src/objects/ParticleObjectUpdate.cpp,smell The mean complexity of the functions is high,2026-12-24 19:49,675477a923,7.19,4,2026-12-24 19:49,e0dcfebf88,7.64,kept
 lap2-258,src/vehicles/CarInput.cpp,smell ProcessControlInputs does several things,2026-12-24 19:49,be97c891c0,9.25,4,2026-12-24 19:50,e0295e96d0,9.36,kept
+lap2-259,src/peds/PlayerAnim.cpp,smell ProcessAnimGroups has a complex condition,2026-12-24 19:50,ca04610147,9.38,,,,,open
