@@ -128,6 +128,15 @@ FindInActiveQueue(cAudioManager *manager, tSound &sample, bool8 *toProcess, uint
 	}
 }
 
+static void
+LowerReleasingPriority(cAudioManager *manager, tSound &sample)
+{
+	if (manager->m_bReduceReleasingPriority) {
+		if (sample.m_nPriority < 20)
+			sample.m_nPriority++;
+	}
+}
+
 void
 cAudioManager::AddReleasingSounds()
 {
@@ -236,10 +245,7 @@ cAudioManager::AddReleasingSounds()
 				}
 				sample.m_nFramesToPlay--;
 #endif
-				if (m_bReduceReleasingPriority) {
-					if (sample.m_nPriority < 20)
-						sample.m_nPriority++;
-				}
+				LowerReleasingPriority(this, sample);
 				sample.m_bStatic = FALSE;
 			}
 			memcpy(&m_sQueueSample, &sample, sizeof(tSound));

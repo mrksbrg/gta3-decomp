@@ -1552,3 +1552,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::QuitEnteringCar,src/peds/PedEnterCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedEnterCar.cpp:255 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)"
 2026-12-24,,E,CMessages::InsertStringInString,src/text/MessageInsert.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPathFind::DoPathSearch,src/control/PathFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathFind.cpp: CPathFind::DoPathSearch differs
+2026-12-24,,E,cAudioManager::AddReleasingSounds,src/audio/AudioQueue.cpp,identical,19.44.35230,d06a7ceb3560,
