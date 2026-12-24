@@ -281,6 +281,12 @@ LeaveFrontEndMusicAfterPause(cAudioManager *audio)
 	}
 }
 
+static bool
+IsOnFootOutsideCar(CPlayerPed *playerPed)
+{
+	return !playerPed->EnteringCar() && !playerPed->bInVehicle;
+}
+
 void
 cAudioManager::ProcessSpecial()
 {
@@ -306,7 +312,7 @@ cAudioManager::ProcessSpecial()
 		LeaveFrontEndMusicAfterPause(this);
 		CPlayerPed *playerPed = FindPlayerPed();
 		if (playerPed) {
-			if(!playerPed->EnteringCar() && !playerPed->bInVehicle)
+			if(IsOnFootOutsideCar(playerPed))
 				SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 #ifdef GTA_PS2
 			else {

@@ -1120,6 +1120,19 @@ ContainFarCorners(CRect &rect, CVector *vectors)
 	rect.ContainPoint(vectors[CORNER_FAR_BOTLEFT]);
 }
 
+static void
+ScanSubwayOrSectorsInView(RwV2d *poly, CVector *vectors, float f)
+{
+	CVehicle *train = FindPlayerTrain();
+	if(train && train->GetPosition().z < 0.0f){
+		SetPolyToLODCorners(poly, vectors);
+		CRenderer::ScanSectorPoly(poly, 3, CRenderer::ScanSectorList_Subway);
+	}else{
+		ScanSectorsInView(poly, vectors, f);
+		ScanBigBuildings();
+	}
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1181,14 +1194,7 @@ CRenderer::ScanWorld(void)
 			for(int y = y1; y <= y2; y++)
 				ScanSectorList(CWorld::GetSector(x1, y)->m_lists);
 	}else{
-		CVehicle *train = FindPlayerTrain();
-		if(train && train->GetPosition().z < 0.0f){
-			SetPolyToLODCorners(poly, vectors);
-			ScanSectorPoly(poly, 3, ScanSectorList_Subway);
-		}else{
-			ScanSectorsInView(poly, vectors, f);
-			ScanBigBuildings();
-		}
+		ScanSubwayOrSectorsInView(poly, vectors, f);
 	}
 
 #ifndef MASTER
