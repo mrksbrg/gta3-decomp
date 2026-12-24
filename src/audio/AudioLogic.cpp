@@ -194,8 +194,8 @@ ResetPedSoundTimers(cAudioManager *audio, CPed *ped, uint32 timer)
 	}
 }
 
-void
-cAudioManager::ResetAudioLogicTimers(uint32 timer)
+static void
+ResetNextSoundTimes(uint32 timer)
 {
 	gPornNextTime = timer;
 	gNextCryTime = timer;
@@ -206,6 +206,12 @@ cAudioManager::ResetAudioLogicTimers(uint32 timer)
 	gAirportNextTime = timer;
 	gDocksNextTime = timer;
 	gCinemaNextTime = timer;
+}
+
+void
+cAudioManager::ResetAudioLogicTimers(uint32 timer)
+{
+	ResetNextSoundTimes(timer);
 	for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
 		if (m_asAudioEntities[m_aAudioEntityOrderList[i]].m_nType == AUDIOTYPE_PHYSICAL) {
 			CPed *ped = (CPed *)m_asAudioEntities[m_aAudioEntityOrderList[i]].m_pEntity;
