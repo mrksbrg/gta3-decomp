@@ -2149,6 +2149,16 @@ cSampleManager::StopChannel(uint32 nChannel)
 #endif
 }
 
+static void
+CloseStream(uint8 nStream)
+{
+	if ( mp3Stream[nStream] )
+	{
+		AIL_pause_stream(mp3Stream[nStream], 1);
+		AIL_close_stream(mp3Stream[nStream]);
+	}
+}
+
 void
 cSampleManager::PreloadStreamedFile(uint8 nFile, uint8 nStream)
 {
@@ -2156,11 +2166,7 @@ cSampleManager::PreloadStreamedFile(uint8 nFile, uint8 nStream)
 	{
 		if ( nFile < TOTAL_STREAMED_SOUNDS )
 		{
-			if ( mp3Stream[nStream] )
-			{
-				AIL_pause_stream(mp3Stream[nStream], 1);
-				AIL_close_stream(mp3Stream[nStream]);
-			}
+			CloseStream(nStream);
 			
 			char filepath[MAX_PATH];
 #ifdef PS2_AUDIO_PATHS
@@ -2232,11 +2238,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 	if ( !m_bInitialised || nFile >= TOTAL_STREAMED_SOUNDS )
 		return FALSE;
 
-	if ( mp3Stream[nStream] )
-	{
-		AIL_pause_stream(mp3Stream[nStream], 1);
-		AIL_close_stream(mp3Stream[nStream]);
-	}
+	CloseStream(nStream);
 	if ( nFile == STREAMED_SOUND_RADIO_MP3_PLAYER )
 	{
 		do
