@@ -628,6 +628,16 @@ SetStyleOfSubtitles()
 }
 
 static void
+SetStyleOfMissionResult()
+{
+	CFont::SetPropOn();
+	CFont::SetCentreOn();
+	CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 25));
+	CFont::SetColor(CRGBA(255, 255, 0, 255));
+	CFont::SetFontStyle(FONT_HEADING);
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -1190,11 +1200,7 @@ void CHud::Draw()
 				else
 					CFont::SetScale(SCREEN_SCALE_X_PC(1.8f), SCREEN_SCALE_Y_PC(1.8f));
 				
-				CFont::SetPropOn();
-				CFont::SetCentreOn();
-				CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 25));
-				CFont::SetColor(CRGBA(255, 255, 0, 255));
-				CFont::SetFontStyle(FONT_HEADING);
+				SetStyleOfMissionResult();
 
 				// Appearently sliding text in here was abandoned very early, since this text is centered now.
 #ifdef FIX_BUGS
