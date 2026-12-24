@@ -83,6 +83,21 @@ IsFirstPersonOrArrestMode(int16 ReqMode)
 	       ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO;
 }
 
+static bool
+IsAnyFirstPersonMode(int16 mode)
+{
+	return mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_SNIPER ||
+	       mode == CCam::MODE_ROCKETLAUNCHER ||
+	       mode == CCam::MODE_M16_1STPERSON ||
+	       mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -822,16 +837,7 @@ CCamera::CamControl(void)
 		}else if(ReqMode == CCam::MODE_FOLLOWPED){
 			if(NeedsJumpCutToFollowPed(Cams[ActiveCam].Mode)){
 				if(!m_bJustCameOutOfGarage){
-					if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-					   Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-					   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-					   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-					   Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON){
+					if(IsAnyFirstPersonMode(Cams[ActiveCam].Mode)){
 						float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
 						((CPed*)pTargetEntity)->m_fRotationCur = angle;
 						((CPed*)pTargetEntity)->m_fRotationDest = angle;
