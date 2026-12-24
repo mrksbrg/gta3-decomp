@@ -191,6 +191,15 @@ MeasureDistToLeader(CPed *ped, CVector &leaderDist)
 		leaderDist = ped->m_leader->GetPosition() - ped->GetPosition();
 }
 
+static void
+CopyTargetOfLeader(CPed *ped)
+{
+	if (ped->m_leader->m_pedInObjective) {
+		ped->SetObjective(ped->m_leader->m_objective, ped->m_leader->m_pedInObjective);
+		ped->m_objectiveTimer = ped->m_leader->m_objectiveTimer;
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -272,10 +281,7 @@ CPed::UpdateFromLeader(void)
 				case OBJECTIVE_KILL_CHAR_ON_FOOT:
 				case OBJECTIVE_KILL_CHAR_ANY_MEANS:
 				case OBJECTIVE_GOTO_CHAR_ON_FOOT:
-					if (m_leader->m_pedInObjective) {
-						SetObjective(m_leader->m_objective, m_leader->m_pedInObjective);
-						m_objectiveTimer = m_leader->m_objectiveTimer;
-					}
+					CopyTargetOfLeader(this);
 					break;
 				case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
 				case OBJECTIVE_ENTER_CAR_AS_DRIVER:
