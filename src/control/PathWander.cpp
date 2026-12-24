@@ -125,6 +125,13 @@ CanSeeNode(CPathFind *paths, int next, const CVector &coors)
 	return CWorld::GetIsLineOfSightClear(pedCoors, nodeCoors, true, false, false, false, false, false);
 }
 
+static void
+TurnAround(CPathNode *node, CPathNode **nextNode, uint8 *nextDir)
+{
+	*nextDir = 0;
+	*nextNode = node;
+}
+
 void
 CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
 {
@@ -157,7 +164,6 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 		}
 	}
 	if(*nextNode == nil){
-		*nextDir = 0;
-		*nextNode = node;
+		TurnAround(node, nextNode, nextDir);
 	}
 }
