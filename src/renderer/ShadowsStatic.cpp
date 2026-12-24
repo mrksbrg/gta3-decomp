@@ -50,6 +50,17 @@ SetStaticShadowLook(CStaticShadow &shadow, uint8 ShadowType, RwTexture *pTexture
 	shadow.m_fScale = fScale;
 }
 
+static int32
+FindStaticShadowSlot(uint32 nID)
+{
+	int32 nSlot;
+
+	nSlot = 0;
+	while ( nSlot < MAX_STATICSHADOWS && !(nID == CShadows::aStaticShadows[nSlot].m_nId && CShadows::aStaticShadows[nSlot].m_pPolyBunch != NULL) )
+		nSlot++;
+	return nSlot;
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -77,9 +88,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 	int32 nSlot;
 
-	nSlot = 0;
-	while ( nSlot < MAX_STATICSHADOWS && !(nID == aStaticShadows[nSlot].m_nId && aStaticShadows[nSlot].m_pPolyBunch != NULL) )
-		nSlot++;
+	nSlot = FindStaticShadowSlot(nID);
 
 	if ( nSlot < MAX_STATICSHADOWS )
 	{
