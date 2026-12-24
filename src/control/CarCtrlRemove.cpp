@@ -73,20 +73,32 @@ IsCarRemovable(CVehicle* pVehicle)
 }
 
 static bool
+IsCarVisible(CVehicle* pVehicle)
+{
+	return pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle);
+}
+
+static bool
 IsWreckOldAndOutOfSight(CVehicle* pVehicle)
 {
 	return CTimer::GetTimeInMilliseconds() > pVehicle->m_nTimeOfDeath + 60000 &&
-		!(pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle));
+		!IsCarVisible(pVehicle);
+}
+
+static void
+DeleteCar(CVehicle* pVehicle)
+{
+	CWorld::Remove(pVehicle);
+	delete pVehicle;
 }
 
 static void
 FadeOutOrDelete(CVehicle* pVehicle)
 {
-	if (pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle)) {
+	if (IsCarVisible(pVehicle)) {
 		pVehicle->bFadeOut = true;
 	}else{
-		CWorld::Remove(pVehicle);
-		delete pVehicle;
+		DeleteCar(pVehicle);
 	}
 }
 
@@ -131,6 +143,12 @@ HasFadedOut(CVehicle* pVehicle)
 	return pVehicle->bFadeOut && CVisibilityPlugins::GetClumpAlpha(pVehicle->GetClump()) == 0;
 }
 
+static bool
+IsTooFarFromPlayer(CVehicle* pVehicle, float distanceToPlayer, float threshold)
+{
+	return distanceToPlayer > threshold && !CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition());
+}
+
 void
 CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 {
@@ -142,24 +160,21 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 	/* BUG: this variable is initialized only in if-block below but can be used outside of it. */
 	if (IsCarRemovable(pVehicle)){
 		if (HasFadedOut(pVehicle)){
-			CWorld::Remove(pVehicle);
-			delete pVehicle;
+			DeleteCar(pVehicle);
 			return;
 		}
 		float distanceToPlayer = (pVehicle->GetPosition() - vecPlayerPos).Magnitude2D();
 		float threshold = FindDistanceToRemoveCar(pVehicle);
-		if (distanceToPlayer > threshold && !CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition())){
+		if (IsTooFarFromPlayer(pVehicle, distanceToPlayer, threshold)){
 			FadeOutOrDelete(pVehicle);
 			return;
 		}
 	}
 	if (IsStuckCarRemovable(pVehicle, vecPlayerPos)){
-		CWorld::Remove(pVehicle);
-		delete pVehicle;
+		DeleteCar(pVehicle);
 		return;
 	}
 	if (!IsWreckRemovable(pVehicle, vecPlayerPos))
 		return;
-	CWorld::Remove(pVehicle);
-	delete pVehicle;
+	DeleteCar(pVehicle);
 }

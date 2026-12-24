@@ -170,6 +170,12 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 	ApplyPedalsAndHandbrake(pVehicle, accel, brake, handbrake);
 }
 
+static bool
+CanTurnIntoPlayer(CVehicle* pVehicle, float targetSpeed, float distanceToTarget)
+{
+	return 12.0f * targetSpeed + 2.0f > distanceToTarget && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE;
+}
+
 static CVector2D
 FindPositionToRamPlayer(CVehicle* pVehicle, CVector2D targetPos)
 {
@@ -184,7 +190,7 @@ FindPositionToRamPlayer(CVehicle* pVehicle, CVector2D targetPos)
 			}
 			float targetSpeed = FindPlayerVehicle()->GetMoveSpeed().Magnitude();
 			float distanceToTarget = ((CVector2D)pVehicle->GetPosition() - targetPos).Magnitude();
-			if (12.0f * targetSpeed + 2.0f > distanceToTarget && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
+			if (CanTurnIntoPlayer(pVehicle, targetSpeed, distanceToTarget)){
 				pVehicle->AutoPilot.m_nTempAction = (pVehicle->m_randomSeed & 2) ? TEMPACT_TURNLEFT : TEMPACT_TURNRIGHT;
 				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 250;
 			}
@@ -553,6 +559,14 @@ StopAtBlockedPlayer(CVehicle *pVehicle, float distanceToTargetSqr)
 	}
 }
 
+static void
+StopIfTargetStopped(CVehicle *pVehicle, float targetSpeedX, float targetSpeedY)
+{
+	if (HasPoliceCarStoppedTarget(pVehicle, targetSpeedX, targetSpeedY)){
+		StopAndLeaveCar(pVehicle);
+	}
+}
+
 void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
 {
 	*pSwerve = 0.0f;
@@ -566,9 +580,7 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 		return;
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
-		if (HasPoliceCarStoppedTarget(pVehicle, targetSpeedX, targetSpeedY)){
-			StopAndLeaveCar(pVehicle);
-		}
+		StopIfTargetStopped(pVehicle, targetSpeedX, targetSpeedY);
 	}else{
 		if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
 #ifdef FIX_BUGS

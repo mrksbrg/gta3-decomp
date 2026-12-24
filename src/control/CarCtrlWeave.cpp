@@ -18,15 +18,26 @@
 #define PED_WIDTH_TO_WEAVE 0.8f
 
 static float
+FindAngleSize(float angle)
+{
+	float limitedAngle = CCarCtrl::LimitRadianAngle(angle);
+	return ABS(limitedAngle);
+}
+
+static bool
+AreBothTooFar(float angleDiffLeft, float angleDiffRight)
+{
+	return angleDiffLeft > HALFPI && angleDiffRight > HALFPI;
+}
+
+static float
 ChooseWeavingAngle(float angleToTarget, float angleForward, float angleToWeaveLeft, float angleToWeaveRight)
 {
 	float angleDiffFromActualToTarget = CCarCtrl::LimitRadianAngle(angleForward - angleToTarget);
 	float angleToBisectActualToTarget = CCarCtrl::LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
-	float angleDiffLeft = CCarCtrl::LimitRadianAngle(angleToWeaveLeft - angleToBisectActualToTarget);
-	angleDiffLeft = ABS(angleDiffLeft);
-	float angleDiffRight = CCarCtrl::LimitRadianAngle(angleToWeaveRight - angleToBisectActualToTarget);
-	angleDiffRight = ABS(angleDiffRight);
-	if (angleDiffLeft > HALFPI && angleDiffRight > HALFPI)
+	float angleDiffLeft = FindAngleSize(angleToWeaveLeft - angleToBisectActualToTarget);
+	float angleDiffRight = FindAngleSize(angleToWeaveRight - angleToBisectActualToTarget);
+	if (AreBothTooFar(angleDiffLeft, angleDiffRight))
 		return angleToBisectActualToTarget;
 	if (ABS(angleDiffLeft - angleDiffRight) < 0.08f)
 		return angleToWeaveRight;
@@ -117,27 +128,43 @@ WrapAngleBelow(float angle)
 }
 
 static void
+TurnRightWeaveAngle(float angle, float* pAngleToWeaveRight)
+{
+	*pAngleToWeaveRight = angle;
+	while (*pAngleToWeaveRight > PI)
+		*pAngleToWeaveRight -= TWOPI;
+}
+
+static void
 WidenWeaveAngles(float angleToObstacle, float lengthToEvade, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
-	float diffToLeftAngle = CCarCtrl::LimitRadianAngle(angleToObstacle - *pAngleToWeaveLeft);
-	diffToLeftAngle = ABS(diffToLeftAngle);
+	float diffToLeftAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveLeft);
 	float angleToWeave = lengthToEvade / 2;
 	if (diffToLeftAngle < angleToWeave)
 		*pAngleToWeaveLeft = WrapAngleBelow(angleToObstacle - angleToWeave);
-	float diffToRightAngle = CCarCtrl::LimitRadianAngle(angleToObstacle - *pAngleToWeaveRight);
-	diffToRightAngle = ABS(diffToRightAngle);
+	float diffToRightAngle = FindAngleSize(angleToObstacle - *pAngleToWeaveRight);
 	if (diffToRightAngle < angleToWeave){
-		*pAngleToWeaveRight = angleToObstacle + angleToWeave;
-		while (*pAngleToWeaveRight > PI)
-			*pAngleToWeaveRight -= TWOPI;
+		TurnRightWeaveAngle(angleToObstacle + angleToWeave, pAngleToWeaveRight);
 	}
+}
+
+static bool
+IsRammedPlayer(CVehicle* pVehicle, CEntity* pOtherEntity)
+{
+	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerVehicle();
+}
+
+static bool
+IsRammedCar(CVehicle* pVehicle, CEntity* pOtherEntity)
+{
+	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMCAR_CLOSE && pOtherEntity == pVehicle->AutoPilot.m_pTargetCar;
 }
 
 void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
-	if (pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerVehicle())
+	if (IsRammedPlayer(pVehicle, pOtherEntity))
 		return;
-	if (pVehicle->AutoPilot.m_nCarMission == MISSION_RAMCAR_CLOSE && pOtherEntity == pVehicle->AutoPilot.m_pTargetCar)
+	if (IsRammedCar(pVehicle, pOtherEntity))
 		return;
 	CVehicle* pOtherCar = (CVehicle*)pOtherEntity;
 	CVector2D vecDiff = pOtherCar->GetPosition() - pVehicle->GetPosition();
@@ -175,9 +202,15 @@ void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 
 }
 
+static bool
+IsRammedPlayerPed(CVehicle* pVehicle, CEntity* pOtherEntity)
+{
+	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerPed();
+}
+
 void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
-	if (pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerPed())
+	if (IsRammedPlayerPed(pVehicle, pOtherEntity))
 		return;
 	CPed* pPed = (CPed*)pOtherEntity;
 	CVector2D vecDiff = pPed->GetPosition() - pVehicle->GetPosition();

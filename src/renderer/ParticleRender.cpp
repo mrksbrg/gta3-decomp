@@ -22,6 +22,24 @@ IsSmokeOrDustParticle(tParticleType type)
 }
 #endif
 
+static float
+FindTrailRotation(CVector2D const &vecDist, float fDist)
+{
+	float fRot = Asin(vecDist.x / fDist);
+
+	float fRotation = fRot;
+
+	if ( vecDist.y < 0.0f )
+		fRotation = -1.0f * fRot + DEGTORAD(180.0f);
+
+	fRotation = RADTODEG(fRotation);
+
+	if ( fRotation < 0.0f )
+		fRotation += 360.0f;
+
+	return fRotation;
+}
+
 static void
 RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVector const &coors, float w, float h)
 {
@@ -45,17 +63,7 @@ RenderParticleScreenTrail(CParticle *particle, tParticleSystemData *psystem, CVe
 
 		fTrailLength = fDist;
 		
-		float fRot = Asin(vecDist.x / fDist);
-
-		fRotation = fRot;
-
-		if ( vecDist.y < 0.0f )
-			fRotation = -1.0f * fRot + DEGTORAD(180.0f);
-		
-		fRotation = RADTODEG(fRotation);
-
-		if ( fRotation < 0.0f )
-			fRotation += 360.0f;
+		fRotation = FindTrailRotation(vecDist, fDist);
 		
 		float fSpeed = particle->m_vecVelocity.Magnitude();
 		
@@ -98,17 +106,7 @@ RenderParticleSpeedTrail(CParticle *particle, tParticleSystemData *psystem, CVec
 		
 		fTrailLength = fDist;
 		
-		float fRot = Asin(vecDist.x / fDist);
-		
-		fRotation = fRot;
-		
-		if ( vecDist.y < 0.0f )
-			fRotation = -1.0f * fRot + DEGTORAD(180.0f);
-		
-		fRotation = RADTODEG(fRotation);
-		
-		if ( fRotation < 0.0f )
-			fRotation += 360.0f;
+		fRotation = FindTrailRotation(vecDist, fDist);
 	}
 	else
 	{
@@ -256,11 +254,25 @@ SetParticleBlendState(tParticleSystemData *psystem)
 	}
 }
 
+static bool
+NeedsOtherBlendState(tParticleSystemData *psystem, uint32 flags)
+{
+	return (flags & DRAW_OPAQUE) != (psystem->Flags & DRAW_OPAQUE)
+		|| (flags & DRAW_DARK) != (psystem->Flags & DRAW_DARK);
+}
+
+static void
+SwitchTexture(RwRaster *curFrame, RwRaster *&prevFrame)
+{
+	CSprite::FlushSpriteBuffer();
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)curFrame);
+	prevFrame = curFrame;
+}
+
 static void
 SwitchBlendStateAndTexture(tParticleSystemData *psystem, RwRaster **frames, uint32 &flags, RwRaster *&prevFrame)
 {
-	if ( (flags & DRAW_OPAQUE) != (psystem->Flags & DRAW_OPAQUE)
-		|| (flags & DRAW_DARK) != (psystem->Flags & DRAW_DARK) )
+	if ( NeedsOtherBlendState(psystem, flags) )
 	{
 		CSprite::FlushSpriteBuffer();
 		
@@ -274,9 +286,7 @@ SwitchBlendStateAndTexture(tParticleSystemData *psystem, RwRaster **frames, uint
 		RwRaster *curFrame = *frames;
 		if ( curFrame != prevFrame )
 		{
-			CSprite::FlushSpriteBuffer();
-			RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)curFrame);
-			prevFrame = curFrame;
+			SwitchTexture(curFrame, prevFrame);
 		}
 	}
 }
@@ -293,10 +303,19 @@ DrawIfTop2D(tParticleSystemData *psystem, CParticle *particle, bool canDraw)
 	return canDraw;
 }
 
-void CParticle::Render()
+static void
+RestoreRenderStates(void)
 {
-	PUSH_RENDERGROUP("CParticle::Render");
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
 
+static void
+SetParticleRenderStates(void)
+{
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
 	RwRenderStateSet(rwRENDERSTATETEXTUREPERSPECTIVE, (void *)TRUE);
 	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
@@ -304,6 +323,29 @@ void CParticle::Render()
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
 	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
+static bool
+IsDrawnAnimated(bool canDraw, tParticleSystemData *psystem)
+{
+	return canDraw && psystem->m_nFinalAnimationFrame != 0;
+}
+
+static void
+SwitchToCurrentFrame(RwRaster **frames, CParticle *particle, RwRaster *&prevFrame)
+{
+	RwRaster *curFrame = frames[particle->m_nCurrentFrame];
+	if ( prevFrame != curFrame )
+	{
+		SwitchTexture(curFrame, prevFrame);
+	}
+}
+
+void CParticle::Render()
+{
+	PUSH_RENDERGROUP("CParticle::Render");
+
+	SetParticleRenderStates();
 	
 	CSprite::InitSpriteBuffer2D();
 	
@@ -342,15 +384,9 @@ void CParticle::Render()
 			if ( particle->m_nAlpha == 0 )
 				canDraw = false;
 #endif
-			if ( canDraw && psystem->m_nFinalAnimationFrame != 0 && frames != nil )
+			if ( IsDrawnAnimated(canDraw, psystem) && frames != nil )
 			{
-				RwRaster *curFrame = frames[particle->m_nCurrentFrame];
-				if ( prevFrame != curFrame )
-				{
-					CSprite::FlushSpriteBuffer();
-					RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)curFrame);
-					prevFrame = curFrame;
-				}
+				SwitchToCurrentFrame(frames, particle, prevFrame);
 			}
 			
 			canDraw = DrawIfTop2D(psystem, particle, canDraw);
@@ -380,11 +416,7 @@ void CParticle::Render()
 
 	}
 	
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+	RestoreRenderStates();
 
 	POP_RENDERGROUP();
 }

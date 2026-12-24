@@ -11,10 +11,16 @@
 #include "Streaming.h"
 #include "Zones.h"
 
+static bool
+IsModelMissing(int32 model)
+{
+	return model == -1 || !CStreaming::HasModelLoaded(model);
+}
+
 int32
 CCarCtrl::ChooseModel(CZoneInfo* pZone, CVector* pPos, int* pClass) {
 	int32 model = -1;
-	while (model == -1 || !CStreaming::HasModelLoaded(model)){
+	while (IsModelMissing(model)){
 		int rnd = CGeneral::GetRandomNumberInRange(0, 1000);
 		if (rnd < pZone->carThreshold[0])
 			model = CCarCtrl::ChooseCarModel((*pClass = POOR));
@@ -54,6 +60,17 @@ CCarCtrl::ChooseModel(CZoneInfo* pZone, CVector* pPos, int* pClass) {
 	return model;
 }
 
+static void
+AdvanceNextCarOfRating(int32 vehclass)
+{
+	int32 total = CCarCtrl::TotalNumOfCarsOfRating[vehclass];
+	CCarCtrl::NextCarOfRating[vehclass] += CGeneral::GetRandomNumberInRange(1, total);
+	while (CCarCtrl::NextCarOfRating[vehclass] >= total)
+		CCarCtrl::NextCarOfRating[vehclass] -= total;
+	//NextCarOfRating[vehclass] %= total;
+	CCarCtrl::TotalNumOfCarsOfRating[vehclass] = total; /* why... */
+}
+
 static int32
 TakeNextCarOfRating(int32 vehclass)
 {
@@ -61,12 +78,7 @@ TakeNextCarOfRating(int32 vehclass)
 	if (CCarCtrl::TotalNumOfCarsOfRating[vehclass] == 0)
 		debug("ChooseCarModel : No cars of type %d have been declared\n", vehclass);
 	model = CCarCtrl::CarArrays[vehclass][CCarCtrl::NextCarOfRating[vehclass]];
-	int32 total = CCarCtrl::TotalNumOfCarsOfRating[vehclass];
-	CCarCtrl::NextCarOfRating[vehclass] += CGeneral::GetRandomNumberInRange(1, total);
-	while (CCarCtrl::NextCarOfRating[vehclass] >= total)
-		CCarCtrl::NextCarOfRating[vehclass] -= total;
-	//NextCarOfRating[vehclass] %= total;
-	CCarCtrl::TotalNumOfCarsOfRating[vehclass] = total; /* why... */
+	AdvanceNextCarOfRating(vehclass);
 	return model;
 }
 
@@ -116,23 +128,41 @@ CanSendFbi(void)
 		CStreaming::HasModelLoaded(MI_FBI);
 }
 
+static int32
+ChooseSwatCarModel(void)
+{
+	return ((CGeneral::GetRandomNumber() & 0xF) == 0) ? MI_ENFORCER : MI_POLICE;
+}
+
+static int32
+ChooseArmyCarModel(void)
+{
+	return CGeneral::GetRandomTrueFalse() ? MI_BARRACKS : MI_RHINO;
+}
+
 int32
 CCarCtrl::ChoosePoliceCarModel(void)
 {
 	if (CanSendSwat())
-		return ((CGeneral::GetRandomNumber() & 0xF) == 0) ? MI_ENFORCER : MI_POLICE;
+		return ChooseSwatCarModel();
 	if (CanSendFbi())
 		return MI_FBICAR;
 	if (CanSendArmy())
-		return CGeneral::GetRandomTrueFalse() ? MI_BARRACKS : MI_RHINO;
+		return ChooseArmyCarModel();
 	return MI_POLICE;
+}
+
+static bool
+AreGangCarsLoaded(int32 gang)
+{
+	return CStreaming::HasModelLoaded(MI_GANG01 + 2 * gang) &&
+		CStreaming::HasModelLoaded(MI_GANG02 + 2 * gang);
 }
 
 int32
 CCarCtrl::ChooseGangCarModel(int32 gang)
 {
-	if (CStreaming::HasModelLoaded(MI_GANG01 + 2 * gang) &&
-		CStreaming::HasModelLoaded(MI_GANG02 + 2 * gang))
+	if (AreGangCarsLoaded(gang))
 		return CGangs::GetGangVehicleModel(gang);
 	return -1;
 }

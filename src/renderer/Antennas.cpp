@@ -29,13 +29,19 @@ CAntennas::Update(void)
 }
 
 // Add a new one or update an old one
+static bool
+IsAntennaWithId(const CAntenna &antenna, uint32 id)
+{
+	return antenna.active && antenna.id == id;
+}
+
 void
 CAntennas::RegisterOne(uint32 id, CVector dir, CVector position, float length)
 {
 	int i, j;
 
 	for(i = 0; i < NUMANTENNAS; i++)
-		if(aAntennas[i].active && aAntennas[i].id == id)
+		if(IsAntennaWithId(aAntennas[i], id))
 			break;
 
 	if(i >= NUMANTENNAS){
@@ -66,6 +72,15 @@ CAntennas::RegisterOne(uint32 id, CVector dir, CVector position, float length)
 
 static RwIm3DVertex vertexbufferA[2];
 
+static void
+DrawAntennaLine(void)
+{
+	if(RwIm3DTransform(vertexbufferA, 2, nil, 0)){
+		RwIm3DRenderLine(0, 1);
+		RwIm3DEnd();
+	}
+}
+
 void
 CAntennas::Render(void)
 {
@@ -95,10 +110,7 @@ CAntennas::Render(void)
 				aAntennas[i].pos[j+1].z);
 
 			// LittleTest();
-			if(RwIm3DTransform(vertexbufferA, 2, nil, 0)){
-				RwIm3DRenderLine(0, 1);
-				RwIm3DEnd();
-			}
+			DrawAntennaLine();
 		}
 	}
 

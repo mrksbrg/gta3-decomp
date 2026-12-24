@@ -29,3 +29,62 @@ mac-027,src/audio/AudioLogicVehicle.cpp,function cAudioManager::ProcessVehicleOn
 mac-028,src/audio/AudioLogicVehicle.cpp,function ProcessFullSizeCar,2026-12-23 20:38,ef706eeaaf,4.73,2,2026-12-23 20:38,f5bf26edba,4.8,kept
 mac-029,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,2026-12-23 20:48,93f17f4b9a,5.96,2,2026-12-23 20:48,4d7fd351e9,6.01,kept
 mac-030,src/skel/events.cpp,function ReleasePadTwoKeys,2026-12-23 20:49,4791cc7855,5.3,4,2026-12-23 20:49,f85de78a18,5.71,kept
+mac-031,src/control/Script.cpp,smell nested and complex functions,2026-12-23 22:11,baf56a3b09,2.77,2,2026-12-23 22:11,ec355a6c5f,2.8,kept
+mac-032,src/control/Script.cpp,smell nested and complex functions,2026-12-23 22:11,3a05494850,2.84,2,2026-12-23 22:11,8b0fe229de,2.87,kept
+mac-033,src/control/Garages.cpp,smell nested and complex functions,2026-12-23 22:12,8155a748c2,1.095978405538938,3,2026-12-23 22:12,6d8171ef92,1.11,kept
+mac-034,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-23 22:13,ee24a5c372,3.31,3,2026-12-23 22:14,833e36befa,3.41,kept
+mac-035,src/control/Script5.cpp,smell nested and complex functions,2026-12-23 22:14,40108d8ec4,1.73,4,2026-12-23 22:14,a80d6137be,1.73,undone
+mac-036,src/skel/events.cpp,function HandleKeyUp,2026-12-24 00:02,77562b2795,5.27,2,2026-12-24 00:02,8469fa6dc1,5.31,kept
+mac-037,src/control/Script5Locate.cpp,smell nested and complex functions,2026-12-24 00:07,ae3163712d,3.34,3,2026-12-24 00:07,d549f96e91,3.52,kept
+mac-038,src/renderer/SpecialFXLights.cpp,smell nested and complex functions,2026-12-24 02:37,ca168ad26c,7.31,2,2026-12-24 02:37,4ecaefe5c0,7.77,kept
+mac-039,src/rw/TexRead.cpp,smell nested and complex functions,2026-12-24 02:41,088f12d161,8.01,0,2026-12-24 02:41,e7d1c3adba,8.01,undone
+mac-040,src/rw/TexRead.cpp,smell nested and complex functions,2026-12-24 02:43,ce30cba449,8.01,3,2026-12-24 02:43,359f4da042,8.52,kept
+mac-041,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,0af0a580f4,6.87,2,2026-12-24 02:43,1ddef18e61,6.88,kept
+mac-042,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,308352e9cf,6.88,2,2026-12-24 02:43,52ba9d2f6d,6.89,kept
+mac-043,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,cf470e85a2,6.89,3,2026-12-24 02:43,37278c49c7,6.9,kept
+mac-044,src/control/Script3Commands600.cpp,function CRunningScript::ProcessCommands600To699,2026-12-24 02:44,dc78edfc9b,7.04,2,2026-12-24 02:44,4bdff0b394,7.05,kept
+mac-045,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,2026-12-24 02:47,a45339a59d,6.04,0,2026-12-24 02:47,1c770e4f4b,6.04,undone
+mac-046,src/control/Script2Commands400.cpp,function CRunningScript::ProcessCommands400To499,2026-12-24 02:47,23a5c10a53,5.93,3,2026-12-24 02:47,5d8f66a167,5.94,kept
+mac-047,src/control/Script3.cpp,function CRunningScript::ProcessCommands500To599,2026-12-24 02:47,3fa4a232ad,6.4,2,2026-12-24 02:47,e894d84600,6.41,kept
+mac-048,src/control/Script6.cpp,function CRunningScript::ProcessCommands1100To1199,2026-12-24 02:48,991fad0596,3.77,2,2026-12-24 02:48,e7d7eed5ac,3.79,kept
+mac-049,src/control/Script6.cpp,function CRunningScript::ProcessCommands1100To1199,2026-12-24 02:50,e032feb946,3.86,3,2026-12-24 02:50,396c39dceb,3.87,kept
+mac-050,src/control/CarCtrl.cpp,function CCarCtrl::RegisterVehicleOfInterest,2026-12-24 03:15,e46f713ca1,9.84,2,2026-12-24 03:15,f4a9dc5462,10.0,kept
+mac-051,src/renderer/Skidmarks.cpp,smell nested and complex functions,2026-12-24 03:27,d6d7d1f9a8,8.2,8,2026-12-24 03:27,fafc7d0ac4,8.81,kept
+mac-052,src/control/CarCtrlPeds.cpp,smell nested and complex functions,2026-12-24 03:28,7e47d876e5,8.47,3,2026-12-24 03:28,73dfc078ee,9.02,kept
+mac-053,src/renderer/WaterCannon.cpp,smell nested and complex functions,2026-12-24 03:29,d02f47a546,8.63,3,2026-12-24 03:29,31296e2e20,9.19,kept
+mac-054,src/control/CarCtrlRemove.cpp,smell nested and complex functions,2026-12-24 03:30,794a4f0583,9.07,3,2026-12-24 03:30,007d1a0e21,9.66,kept
+mac-055,src/control/Script4World.cpp,function CTheScripts::AddToBuildingSwapArray,2026-12-24 03:30,d1bbb19dc8,8.57,2,2026-12-24 03:30,9bc06a1f31,9.12,kept
+mac-056,src/control/CarCtrlTraffic.cpp,smell nested and complex functions,2026-12-24 03:31,8831ab4a9d,8.15,3,2026-12-24 03:31,a6d534960b,8.41,kept
+mac-057,src/control/CarCtrlWeave.cpp,smell nested and complex functions,2026-12-24 03:32,da15d21d8f,7.78,6,2026-12-24 03:33,1f03efbe10,8.54,kept
+mac-058,src/renderer/ShadowsStatic.cpp,smell nested and complex functions,2026-12-24 03:33,55d450759f,7.93,3,2026-12-24 03:33,294f70a168,8.43,kept
+mac-059,src/control/CarCtrlPath.cpp,smell nested and complex functions,2026-12-24 03:33,806b0bae9a,8.42,3,2026-12-24 03:33,4eafc1f75d,8.45,kept
+mac-060,src/renderer/ParticleAdd.cpp,smell nested and complex functions,2026-12-24 03:36,17c0a286f5,8.07,1,2026-12-24 03:36,3a03c14a10,8.09,kept
+mac-061,src/renderer/ParticleRender.cpp,smell nested and complex functions,2026-12-24 03:36,a52d6dcf12,7.81,5,2026-12-24 03:37,ae19bf4dc9,8.41,kept
+mac-062,src/renderer/SpecialFXLights.cpp,smell nested and complex functions,2026-12-24 03:37,1fca109d79,7.77,7,2026-12-24 03:38,18eb754e71,8.31,kept
+mac-063,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,2026-12-24 03:38,664d7cf0e5,6.04,0,2026-12-24 03:38,e6d9b0467c,6.04,undone
+mac-064,src/renderer/ParticleAdd.cpp,function CParticle::AddParticle,2026-12-24 03:41,d346f735db,8.09,5,2026-12-24 03:41,abc64ff12b,8.78,kept
+mac-065,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,2026-12-24 03:41,7e56c353cf,6.04,0,2026-12-24 03:41,7650473b24,6.04,undone
+mac-066,src/control/Script.cpp,smell nested and complex functions,2026-12-24 03:42,363aa0d8b0,8.03,5,2026-12-24 03:42,8756fb1b80,8.25,kept
+mac-067,src/renderer/Weather.cpp,smell nested and complex functions,2026-12-24 03:42,8261936d04,7.03,3,2026-12-24 03:42,bbee286972,7.48,kept
+mac-068,src/control/CarCtrlModels.cpp,smell nested and complex functions,2026-12-24 03:42,5c8c5e2f48,8.69,4,2026-12-24 03:43,9b3249b819,9.26,kept
+mac-069,src/audio/AudioLogicVehicleNoise.cpp,smell nested and complex functions,2026-12-24 03:43,2ba59b0ea3,8.95,7,2026-12-24 03:44,aa10811df9,9.53,kept
+mac-070,src/rw/ClumpRead.cpp,smell nested and complex functions,2026-12-24 03:44,3c41aab1d4,8.81,5,2026-12-24 03:44,cb3cb2eab8,9.84,kept
+mac-071,src/audio/AudioLogic.cpp,smell nested and complex functions,2026-12-24 03:44,249d727d61,8.72,4,2026-12-24 03:45,365283124f,9.28,kept
+mac-072,src/audio/AudioLogicPedTalk.cpp,smell nested and complex functions,2026-12-24 03:45,d97b7bf66e,8.54,3,2026-12-24 03:46,71efed1f70,9.09,kept
+mac-073,src/renderer/Weather.cpp,smell nested and complex functions,2026-12-24 03:46,f249e4f25c,7.48,0,2026-12-24 03:46,de27d93f22,7.48,undone
+mac-074,src/control/CarCtrlTraffic.cpp,smell nested and complex functions,2026-12-24 03:46,83abd2dfc2,8.41,2,2026-12-24 03:46,e7fe009aea,8.95,kept
+mac-075,src/control/CarCtrlPath.cpp,smell nested and complex functions,2026-12-24 03:46,12ede9008e,8.45,3,2026-12-24 03:46,aaaf5c3758,9.0,kept
+mac-076,src/renderer/PointLights.cpp,function CPointLights::GenerateLightsAffectingObject,2026-12-24 03:51,e815e5f42a,7.37,2,2026-12-24 03:51,f5274b645f,7.68,kept
+mac-077,src/renderer/Renderer.cpp,smell nested and complex functions,2026-12-24 03:55,00c2e0517e,4.41,3,2026-12-24 03:55,ffc58754e8,4.45,kept
+mac-078,src/renderer/Renderer.cpp,smell nested and complex functions,2026-12-24 03:56,811e560827,4.45,4,2026-12-24 03:56,ff89d76091,4.51,kept
+mac-079,src/control/GaragesSave.cpp,smell nested and complex functions,2026-12-24 03:59,78360ae491,7.23,1,2026-12-24 03:59,be9d327cb0,7.23,undone
+mac-080,src/control/GaragesSave.cpp,smell nested and complex functions,2026-12-24 04:00,9ef29ce276,7.23,9,2026-12-24 04:01,0bae849ba6,7.53,kept
+mac-081,src/control/SceneEditSelect.cpp,function CSceneEdit::SelectWeapon,2026-12-24 04:33,b2132f530b,9.24,2,2026-12-24 04:33,85c8478065,9.38,kept
+mac-082,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 04:55,0d4e441555,4.45,7,2026-12-24 04:55,dec54d6230,5.48,kept
+mac-083,src/rw/ClumpRead.cpp,smell nested and complex functions,2026-12-24 04:55,c50d83724a,9.24,2,2026-12-24 04:55,c2732e90d3,9.84,kept
+mac-084,src/control/SceneEditSelect.cpp,smell nested and complex functions,2026-12-24 04:59,2e97404d97,9.38,3,2026-12-24 04:59,317683ccfa,10.0,kept
+mac-085,src/control/OnscreenTimer.cpp,smell nested and complex functions,2026-12-24 04:59,a557ffdc54,9.38,6,2026-12-24 04:59,8bee4d2183,10.0,kept
+mac-086,src/extras/custompipes.cpp,function ReadTweakValueTable,2026-12-24 05:00,51225ed6ff,8.54,2,2026-12-24 05:00,12a27eb0ab,8.81,kept
+mac-087,src/renderer/Rubbish.cpp,function RenderSheetsOfType,2026-12-24 05:00,2d39b2184b,9.38,2,2026-12-24 05:00,0f21be15ae,9.53,kept
+mac-088,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 05:04,fe695f17f9,5.48,3,2026-12-24 05:04,587cffc9f8,5.49,kept
+mac-089,src/extras/postfx.cpp,smell nested and complex functions,2026-12-24 05:10,13e0cbd3f9,8.06,3,2026-12-24 05:11,4389e38bdd,8.58,kept

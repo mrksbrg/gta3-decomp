@@ -550,6 +550,15 @@ CheckDataNotCorrupt(int32 slot, char *name)
 	return false;
 }
 
+static void
+LoadBigBuildingsOfLevel(void)
+{
+	CStreaming::RequestBigBuildings(CGame::currLevel);
+	CStreaming::LoadAllRequestedModels(false);
+	CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
+	CGame::TidyUpMemory(true, false);
+}
+
 bool
 RestoreForStartLoad()
 {
@@ -566,31 +575,28 @@ RestoreForStartLoad()
 		if (!CloseFile(file))
 			PcSaveHelper.nErrorCode = SAVESTATUS_ERR_LOAD_CLOSE;
 		return false;
+	}
+
+	uint8 *_buf = buf + sizeof(int32) + sizeof(wchar[24]) + sizeof(SYSTEMTIME) + sizeof(SIZE_OF_ONE_GAME_IN_BYTES);
+	ReadDataFromBufferPointer(_buf, CGame::currLevel);
+	ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().x);
+	ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().y);
+	ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().z);
+	ISLAND_LOADING_IS(LOW)
+	{
+		CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
+		CStreaming::RemoveUnusedBuildings(CGame::currLevel);
+	}
+	CCollision::SortOutCollisionAfterLoad();
+	ISLAND_LOADING_IS(LOW)
+	{
+		LoadBigBuildingsOfLevel();
+	}
+	if (CloseFile(file)) {
+		return true;
 	} else {
-		uint8 *_buf = buf + sizeof(int32) + sizeof(wchar[24]) + sizeof(SYSTEMTIME) + sizeof(SIZE_OF_ONE_GAME_IN_BYTES);
-		ReadDataFromBufferPointer(_buf, CGame::currLevel);
-		ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().x);
-		ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().y);
-		ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().z);
-		ISLAND_LOADING_IS(LOW)
-		{
-			CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
-			CStreaming::RemoveUnusedBuildings(CGame::currLevel);
-		}
-		CCollision::SortOutCollisionAfterLoad();
-		ISLAND_LOADING_IS(LOW)
-		{
-			CStreaming::RequestBigBuildings(CGame::currLevel);
-			CStreaming::LoadAllRequestedModels(false);
-			CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
-			CGame::TidyUpMemory(true, false);
-		}
-		if (CloseFile(file)) {
-			return true;
-		} else {
-			PcSaveHelper.nErrorCode = SAVESTATUS_ERR_LOAD_CLOSE;
-			return false;
-		}
+		PcSaveHelper.nErrorCode = SAVESTATUS_ERR_LOAD_CLOSE;
+		return false;
 	}
 }
 
@@ -652,6 +658,13 @@ enum
 	SAVE_TYPE_GCC = 8,
 };
 
+static bool
+IsCrusherGarageArea(float fX1, float fX2, float fY1, float fY2)
+{
+	return fX1 == CRUSHER_GARAGE_X1 && fX2 == CRUSHER_GARAGE_X2 &&
+		fY1 == CRUSHER_GARAGE_Y1 && fY2 == CRUSHER_GARAGE_Y2;
+}
+
 uint8
 GetSaveType(char *savename)
 {
@@ -704,14 +717,23 @@ GetSaveType(char *savename)
 	ReadBuf(buf, fZ1);
 	ReadBuf(buf, fZ2);
 
-	if (fX1 == CRUSHER_GARAGE_X1 && fX2 == CRUSHER_GARAGE_X2 &&
-		fY1 == CRUSHER_GARAGE_Y1 && fY2 == CRUSHER_GARAGE_Y2 &&
+	if (IsCrusherGarageArea(fX1, fX2, fY1, fY2) &&
 		fZ1 == CRUSHER_GARAGE_Z1 && fZ2 == CRUSHER_GARAGE_Z2)
 		save_type |= SAVE_TYPE_MSVC;
 	else
 		save_type |= SAVE_TYPE_GCC;
 
 	return save_type;
+}
+
+static uint32
+FindGaragesBlockSize(uint8 save_type)
+{
+	if (save_type & SAVE_TYPE_32_BIT && save_type & SAVE_TYPE_GCC)
+		return 5040;
+	if (save_type & SAVE_TYPE_64_BIT && save_type & SAVE_TYPE_GCC)
+		return 5808;
+	return 5880;
 }
 
 static void
@@ -728,12 +750,7 @@ FixGarages(uint8 save_type, uint8 *buf, uint8 *buf2, uint32 *size)
 	uint32 read;
 	uint32 written = 5240;
 
-	if (save_type & SAVE_TYPE_32_BIT && save_type & SAVE_TYPE_GCC)
-		read = 5040;
-	else if (save_type & SAVE_TYPE_64_BIT && save_type & SAVE_TYPE_GCC)
-		read = 5808;
-	else
-		read = 5880;
+	read = FindGaragesBlockSize(save_type);
 
 	uint32 ptrsize = save_type & SAVE_TYPE_32_BIT ? 4 : 8;
 
@@ -1153,6 +1170,12 @@ fail:;
 void DisplaySaveResult(int unk, char* name)
 {}
 
+static bool
+IsOnMissionOrPassedNone(void)
+{
+	return CTheScripts::IsPlayerOnAMission() || CStats::LastMissionPassedName[0] == '\0';
+}
+
 bool SaveGameForPause(int type)
 {
 	if (AllowMissionReplay != MISSION_RETRY_STAGE_NORMAL)
@@ -1160,7 +1183,7 @@ bool SaveGameForPause(int type)
 	if (type != SAVE_TYPE_QUICKSAVE_FOR_MISSION_REPLAY && WaitForSave > CTimer::GetTimeInMilliseconds())
 		return false;
 	WaitForSave = 0;
-	if (gGameState != GS_PLAYING_GAME || CTheScripts::IsPlayerOnAMission() || CStats::LastMissionPassedName[0] == '\0') {
+	if (gGameState != GS_PLAYING_GAME || IsOnMissionOrPassedNone()) {
 		DisplaySaveResult(3, CStats::LastMissionPassedName);
 		return false;
 	}

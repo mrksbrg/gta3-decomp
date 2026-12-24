@@ -68,6 +68,12 @@ MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanc
 	}
 }
 
+static bool
+DoesPedNoticeCar(CVehicle* pVehicle, float visibilityAngle)
+{
+	return visibilityAngle < HALFPI || pVehicle->m_nCarHornTimer;
+}
+
 static void
 MakePedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 {
@@ -80,7 +86,7 @@ MakePedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 	float visibilityAngle = ABS(angleCarToPed - pPed->m_headingRate);
 	if (visibilityAngle > PI)
 		visibilityAngle = TWOPI - visibilityAngle;
-	if (visibilityAngle < HALFPI || pVehicle->m_nCarHornTimer){
+	if (DoesPedNoticeCar(pVehicle, visibilityAngle)){
 		/* if ped sees the danger or if car horn is on */
 		pPed->SetFlee(pVehicle, 2000);
 		pPed->bUsePedNodeSeek = false;
@@ -96,10 +102,16 @@ MayPedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 		pPed->CharCreatedBy == RANDOM_CHAR;
 }
 
+static bool
+IsPedEvading(CPed* pPed)
+{
+	return pPed->GetPedState() == PED_STEP_AWAY || pPed->GetPedState() == PED_DIVE_AWAY;
+}
+
 static void
 MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotVelocity, float distanceUntilHit, float movementTowardsPedPerSecond, float sideLength, float sidewaysDistance, float frontSafe)
 {
-	if (pPed->GetPedState() == PED_STEP_AWAY || pPed->GetPedState() == PED_DIVE_AWAY)
+	if (IsPedEvading(pPed))
 		return;
 	if (distanceUntilHit < movementTowardsPedPerSecond){
 		/* Very close. Time to evade. */
@@ -112,12 +124,18 @@ MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotV
 	}
 }
 
+static bool
+DoesDriverBrakeForOthers(CVehicle* pVehicle)
+{
+	return pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS ||
+		pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_SLOW_DOWN_FOR_CARS;
+}
+
 static void
 BrakeForPedAhead(CVehicle* pVehicle, float distanceUntilHit, float* pSpeed, float curSpeed)
 {
 	if (distanceUntilHit < 10.0f){
-		if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS ||
-		  pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_SLOW_DOWN_FOR_CARS){
+		if (DoesDriverBrakeForOthers(pVehicle)){
 			*pSpeed = Min(*pSpeed, ABS(distanceUntilHit - 1.0f) * 0.1f * curSpeed);
 			pVehicle->AutoPilot.m_bSlowedDownBecauseOfPeds = true;
 			if (distanceUntilHit < 2.0f){

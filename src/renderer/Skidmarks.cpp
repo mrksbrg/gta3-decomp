@@ -14,10 +14,36 @@ RwTexture *gpSkidTex;
 RwTexture *gpSkidBloodTex;
 RwTexture *gpSkidMudTex;
 
+static void
+FillSkidmarkIndexList(void)
+{
+	int ix = 0;
+	for(int i = 0; i < SKIDMARK_LENGTH; i++){
+		SkidmarkIndexList[i*6+0] = ix+0;
+		SkidmarkIndexList[i*6+1] = ix+2;
+		SkidmarkIndexList[i*6+2] = ix+1;
+		SkidmarkIndexList[i*6+3] = ix+1;
+		SkidmarkIndexList[i*6+4] = ix+2;
+		SkidmarkIndexList[i*6+5] = ix+3;
+		ix += 2;
+	}
+}
+
+static void
+SetSkidmarkTextureCoords(void)
+{
+	for(int i = 0; i < SKIDMARK_LENGTH; i++){
+		RwIm3DVertexSetU(&SkidmarkVertices[i*2 + 0], 0.0f);
+		RwIm3DVertexSetV(&SkidmarkVertices[i*2 + 0], i*5.01f);
+		RwIm3DVertexSetU(&SkidmarkVertices[i*2 + 1], 1.0f);
+		RwIm3DVertexSetV(&SkidmarkVertices[i*2 + 1], i*5.01f);
+	}
+}
+
 void
 CSkidmarks::Init(void)
 {
-	int i, ix, slot;
+	int i, slot;
 	CTxdStore::PushCurrentTxd();
 	slot = CTxdStore::FindTxdSlot("particle");
 	CTxdStore::SetCurrentTxd(slot);
@@ -31,23 +57,9 @@ CSkidmarks::Init(void)
 		aSkidmarks[i].m_wasUpdated = false;
 	}
 
-	ix = 0;
-	for(i = 0; i < SKIDMARK_LENGTH; i++){
-		SkidmarkIndexList[i*6+0] = ix+0;
-		SkidmarkIndexList[i*6+1] = ix+2;
-		SkidmarkIndexList[i*6+2] = ix+1;
-		SkidmarkIndexList[i*6+3] = ix+1;
-		SkidmarkIndexList[i*6+4] = ix+2;
-		SkidmarkIndexList[i*6+5] = ix+3;
-		ix += 2;
-	}
+	FillSkidmarkIndexList();
 
-	for(i = 0; i < SKIDMARK_LENGTH; i++){
-		RwIm3DVertexSetU(&SkidmarkVertices[i*2 + 0], 0.0f);
-		RwIm3DVertexSetV(&SkidmarkVertices[i*2 + 0], i*5.01f);
-		RwIm3DVertexSetU(&SkidmarkVertices[i*2 + 1], 1.0f);
-		RwIm3DVertexSetV(&SkidmarkVertices[i*2 + 1], i*5.01f);
-	}
+	SetSkidmarkTextureCoords();
 }
 
 void
@@ -88,19 +100,19 @@ CSkidmarks::Update(void)
 	for(i = 0; i < NUMSKIDMARKS; i++){
 		switch(aSkidmarks[i].m_state){
 		case 1:
-			if(!aSkidmarks[i].m_wasUpdated){
-				// Didn't continue this one last time, so finish it and set fade times
-				aSkidmarks[i].m_state = 2;
-				if(aSkidmarks[i].m_last < 4){
-					aSkidmarks[i].m_fadeStart = t1;
-					aSkidmarks[i].m_fadeEnd = t2;
-				}else if(aSkidmarks[i].m_last < 9){
-					aSkidmarks[i].m_fadeStart = t2;
-					aSkidmarks[i].m_fadeEnd = t3;
-				}else{
-					aSkidmarks[i].m_fadeStart = t3;
-					aSkidmarks[i].m_fadeEnd = t4;
-				}
+			if(aSkidmarks[i].m_wasUpdated)
+				break;
+			// Didn't continue this one last time, so finish it and set fade times
+			aSkidmarks[i].m_state = 2;
+			if(aSkidmarks[i].m_last < 4){
+				aSkidmarks[i].m_fadeStart = t1;
+				aSkidmarks[i].m_fadeEnd = t2;
+			}else if(aSkidmarks[i].m_last < 9){
+				aSkidmarks[i].m_fadeStart = t2;
+				aSkidmarks[i].m_fadeEnd = t3;
+			}else{
+				aSkidmarks[i].m_fadeStart = t3;
+				aSkidmarks[i].m_fadeEnd = t4;
 			}
 			break;
 		case 2:
@@ -110,6 +122,36 @@ CSkidmarks::Update(void)
 		}
 		aSkidmarks[i].m_wasUpdated = false;
 	}
+}
+
+static void
+SetSkidTexture(RwTexture *const &tex, RwTexture *&lastTex)
+{
+	if(lastTex != tex){
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(tex));
+		lastTex = tex;
+	}
+}
+
+static void
+DrawSkidmarkVertices(const CSkidmark &skidmark)
+{
+	LittleTest();
+	if(RwIm3DTransform(SkidmarkVertices, 2*(skidmark.m_last+1), nil, rwIM3D_VERTEXUV)){
+		RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList, 6*skidmark.m_last);
+		RwIm3DEnd();
+	}
+}
+
+static void
+SetSkidmarkVertices(const CSkidmark &skidmark, int j, uint32 alpha)
+{
+	CVector p1 = skidmark.m_pos[j] + skidmark.m_side[j];
+	CVector p2 = skidmark.m_pos[j] - skidmark.m_side[j];
+	RwIm3DVertexSetRGBA(&SkidmarkVertices[j*2+0], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&SkidmarkVertices[j*2+0], p1.x, p1.y, p1.z+0.1f);
+	RwIm3DVertexSetRGBA(&SkidmarkVertices[j*2+1], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&SkidmarkVertices[j*2+1], p2.x, p2.y, p2.z+0.1f);
 }
 
 void
@@ -130,20 +172,11 @@ CSkidmarks::Render(void)
 			continue;
 
 		if(aSkidmarks[i].m_isBloody){
-			if(lastTex != gpSkidBloodTex){
-				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpSkidBloodTex));
-				lastTex = gpSkidBloodTex;
-			}
+			SetSkidTexture(gpSkidBloodTex, lastTex);
 		}else if(aSkidmarks[i].m_isMuddy){
-			if(lastTex != gpSkidMudTex){
-				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpSkidMudTex));
-				lastTex = gpSkidMudTex;
-			}
+			SetSkidTexture(gpSkidMudTex, lastTex);
 		}else{
-			if(lastTex != gpSkidTex){
-				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpSkidTex));
-				lastTex = gpSkidTex;
-			}
+			SetSkidTexture(gpSkidTex, lastTex);
 		}
 
 		uint32 fade, alpha;
@@ -158,19 +191,10 @@ CSkidmarks::Render(void)
 				alpha = 0;
 			alpha = alpha*fade/256;
 
-			CVector p1 = aSkidmarks[i].m_pos[j] + aSkidmarks[i].m_side[j];
-			CVector p2 = aSkidmarks[i].m_pos[j] - aSkidmarks[i].m_side[j];
-			RwIm3DVertexSetRGBA(&SkidmarkVertices[j*2+0], 255, 255, 255, alpha);
-			RwIm3DVertexSetPos(&SkidmarkVertices[j*2+0], p1.x, p1.y, p1.z+0.1f);
-			RwIm3DVertexSetRGBA(&SkidmarkVertices[j*2+1], 255, 255, 255, alpha);
-			RwIm3DVertexSetPos(&SkidmarkVertices[j*2+1], p2.x, p2.y, p2.z+0.1f);
+			SetSkidmarkVertices(aSkidmarks[i], j, alpha);
 		}
 
-		LittleTest();
-		if(RwIm3DTransform(SkidmarkVertices, 2*(aSkidmarks[i].m_last+1), nil, rwIM3D_VERTEXUV)){
-			RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList, 6*aSkidmarks[i].m_last);
-			RwIm3DEnd();
-		}
+		DrawSkidmarkVertices(aSkidmarks[i]);
 	}
 
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
@@ -178,6 +202,24 @@ CSkidmarks::Render(void)
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 
 	POP_RENDERGROUP();
+}
+
+static void
+StartSkidmark(CSkidmark &skidmark, uintptr id, const CVector &pos)
+{
+	skidmark.m_state = 1;
+	skidmark.m_id = id;
+	skidmark.m_pos[0] = pos;
+	skidmark.m_side[0] = CVector(0.0f, 0.0f, 0.0f);
+	skidmark.m_wasUpdated = true;
+	skidmark.m_last = 0;
+	skidmark.m_lastUpdate = CTimer::GetTimeInMilliseconds() - 1000;
+}
+
+static bool
+IsActiveSkidmarkOf(const CSkidmark &skidmark, uintptr id)
+{
+	return skidmark.m_state == 1 && skidmark.m_id == id;
 }
 
 void
@@ -191,7 +233,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 
 	// Find a skidmark to continue
 	for(i = 0; i < NUMSKIDMARKS; i++)
-		if(aSkidmarks[i].m_state == 1 && aSkidmarks[i].m_id == id)
+		if(IsActiveSkidmarkOf(aSkidmarks[i], id))
 			break;
 
 	if(i < NUMSKIDMARKS){
@@ -248,13 +290,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 			break;
 	if(i < NUMSKIDMARKS){
 		// Found a free slot
-		aSkidmarks[i].m_state = 1;
-		aSkidmarks[i].m_id = id;
-		aSkidmarks[i].m_pos[0] = pos;
-		aSkidmarks[i].m_side[0] = CVector(0.0f, 0.0f, 0.0f);
-		aSkidmarks[i].m_wasUpdated = true;
-		aSkidmarks[i].m_last = 0;
-		aSkidmarks[i].m_lastUpdate = CTimer::GetTimeInMilliseconds() - 1000;
+		StartSkidmark(aSkidmarks[i], id, pos);
 		aSkidmarks[i].m_isBloody = *isBloody;
 		aSkidmarks[i].m_isMuddy = *isMuddy;
 	}else
