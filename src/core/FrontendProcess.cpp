@@ -96,6 +96,15 @@ LoadChosenGame(CMenuManager *menu)
 	DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
 }
 
+static void
+StopWaitingForKey(CMenuManager *menu)
+{
+	pControlEdit = nil;
+	menu->m_bWaitingForNewKeyBind = false;
+	menu->m_KeyPressedCode = -1;
+	menu->m_bStartWaitingForKeyBind = false;
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -206,10 +215,7 @@ CMenuManager::Process(void)
 
 				if (!m_bKeyIsOK) {
 					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-					pControlEdit = nil;
-					m_bWaitingForNewKeyBind = false;
-					m_KeyPressedCode = -1;
-					m_bStartWaitingForKeyBind = false;
+					StopWaitingForKey(this);
 				} else if (!m_bKeyChangeNotProcessed) {
 					if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
 						CheckCodesForControls(TypeOfControl);
@@ -221,10 +227,7 @@ CMenuManager::Process(void)
 						ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)m_CurrCntrlAction, (eControllerType)i);
 					m_bKeyIsOK = false;
 					m_bKeyChangeNotProcessed = false;
-					pControlEdit = nil;
-					m_bWaitingForNewKeyBind = false;
-					m_KeyPressedCode = -1;
-					m_bStartWaitingForKeyBind = false;
+					StopWaitingForKey(this);
 				}
 			}
 		}
