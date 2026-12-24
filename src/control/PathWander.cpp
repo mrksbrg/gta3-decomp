@@ -138,6 +138,12 @@ TurnAround(CPathNode *node, CPathNode **nextNode, uint8 *nextDir)
 	*nextNode = node;
 }
 
+static CVector2D
+GetDirectionVector(uint8 curDir)
+{
+	return CVector2D(Sin(curDir*PI/4.0f), Cos(curDir * PI / 4.0f));
+}
+
 void
 CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
 {
@@ -150,7 +156,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 		FindNodeOfClosestObject(this, type, coors, node);
 	}
 
-	CVector2D vCurDir(Sin(curDir*PI/4.0f), Cos(curDir * PI / 4.0f));
+	CVector2D vCurDir = GetDirectionVector(curDir);
 	*nextNode = 0;
 	float bestDot = -999999.0f;
 	for(i = 0; i < node->numLinks; i++){
