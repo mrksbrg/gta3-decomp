@@ -157,6 +157,14 @@ TraceMiss(CWeaponInfo *info, CVector &source, const CVector &target)
 	CBulletTraces::AddTrace(&source, &traceTarget);
 }
 
+static void
+ScatterShot(CVector &target)
+{
+	target += CVector(float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
+						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
+						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f);
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -195,9 +203,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 		MoveShotBack(shooter, source, target);
 	}
 
-	target += CVector(float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
-						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
-						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f);
+	ScatterShot(target);
 
 	DoDriveByAutoAiming(FindPlayerPed(), &source, &target);
 
