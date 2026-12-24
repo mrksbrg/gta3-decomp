@@ -233,6 +233,21 @@ HasToReload(CWeapon *weapon, CEntity *shooter)
 	return false;
 }
 
+static bool
+EndsWithReload(CWeapon *weapon, CEntity *shooter, const bool &fired)
+{
+	if (fired)
+	{
+		RegisterShot(weapon, shooter);
+
+		if (HasToReload(weapon, shooter))
+			return true;
+
+		CountShotOfPlayer(weapon, shooter);
+	}
+	return false;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -344,15 +359,8 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 			}
 		}
 
-		if (fired)
-		{
-			RegisterShot(this, shooter);
-
-			if (HasToReload(this, shooter))
-				return true;
-
-			CountShotOfPlayer(this, shooter);
-		}
+		if (EndsWithReload(this, shooter, fired))
+			return true;
 	}
 	else
 	{
