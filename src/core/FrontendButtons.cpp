@@ -332,6 +332,15 @@ ChangeVideoMode(CMenuManager *menu, int changeValueBy)
 	}
 }
 
+static void
+ChangeLanguage(CMenuManager *menu, int32 language)
+{
+	menu->m_PrefsLanguage = language;
+	menu->m_bFrontEnd_ReloadObrTxtGxt = true;
+	menu->InitialiseChangedLanguageSettings();
+	menu->SaveSettings();
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -892,34 +901,19 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 					break;
 				case MENUACTION_LANG_ENG:
-					m_PrefsLanguage = LANGUAGE_AMERICAN;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_AMERICAN);
 					break;
 				case MENUACTION_LANG_FRE:
-					m_PrefsLanguage = LANGUAGE_FRENCH;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_FRENCH);
 					break;
 				case MENUACTION_LANG_GER:
-					m_PrefsLanguage = LANGUAGE_GERMAN;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_GERMAN);
 					break;
 				case MENUACTION_LANG_ITA:
-					m_PrefsLanguage = LANGUAGE_ITALIAN;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_ITALIAN);
 					break;
 				case MENUACTION_LANG_SPA:
-					m_PrefsLanguage = LANGUAGE_SPANISH;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_SPANISH);
 					break;
 				case MENUACTION_POPULATESLOTS_CHANGEMENU:
 					PcSaveHelper.PopulateSlotInfo();
