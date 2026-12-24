@@ -276,12 +276,6 @@ IsNorthernShoresideVale(CZone *zone, uint32 sample)
 		strcmp(zone->name, SubZo3Label) == 0);
 }
 
-static bool
-IsZoneUnknown(int16 audioZone)
-{
-	return audioZone < 0 || audioZone >= NUMAUDIOZONES;
-}
-
 void
 cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 {
@@ -303,7 +297,7 @@ cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
 		return;
 
 	audioZone = CTheZones::FindAudioZone(&vec);
-	if (IsZoneUnknown(audioZone))
+	if (audioZone < 0 || audioZone >= NUMAUDIOZONES)
 		return;
 
 	zone = CTheZones::GetAudioZone(audioZone);
