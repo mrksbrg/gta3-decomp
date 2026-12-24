@@ -137,6 +137,12 @@ IsInCarOfLeader(CPed *ped)
 	return ped->m_pMyVehicle == ped->m_leader->m_pMyVehicle || ped->m_pMyVehicle == ped->m_leader->m_carInObjective;
 }
 
+static bool
+CanLeaveCar(CPed *ped)
+{
+	return ped->m_pMyVehicle && ped->m_objective != OBJECTIVE_LEAVE_CAR;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -259,7 +265,7 @@ CPed::UpdateFromLeader(void)
 
 					// fall through
 				default:
-					if (m_pMyVehicle && m_objective != OBJECTIVE_LEAVE_CAR) {
+					if (CanLeaveCar(this)) {
 #ifdef VC_PED_PORTS
 						m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 250;
 #endif
