@@ -1765,3 +1765,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,cAudioManager::PlaySuspectLastSeen,src/audio/PolRadio.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPathFind::NewGenerateCarCreationCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPedPath::AddBlockade,src/control/PathPedRoute.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CEntity::DeleteRwObject,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
