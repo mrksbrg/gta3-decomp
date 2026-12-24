@@ -428,6 +428,19 @@ ResetTextCommands()
 	}
 }
 
+static void
+ProcessActiveScripts(float timeStep)
+{
+	CRunningScript* script = CTheScripts::pActiveScripts;
+	while (script != nil){
+		CRunningScript* next = script->GetNext();
+		++CTheScripts::ScriptsUpdated;
+		script->UpdateTimers(timeStep);
+		script->Process();
+		script = next;
+	}
+}
+
 void CTheScripts::Process()
 {
 	if (CReplay::IsPlayingBack())
@@ -483,14 +496,7 @@ void CTheScripts::Process()
 	LogBeforeScriptProcessing();
 #endif
 
-	CRunningScript* script = pActiveScripts;
-	while (script != nil){
-		CRunningScript* next = script->GetNext();
-		++ScriptsUpdated;
-		script->UpdateTimers(timeStep);
-		script->Process();
-		script = next;
-	}
+	ProcessActiveScripts(timeStep);
 	DbgFlag = false;
 
 #ifdef USE_ADVANCED_SCRIPT_DEBUG_OUTPUT
