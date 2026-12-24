@@ -816,7 +816,7 @@ CCamera::CamControl(void)
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
 		// Going into top down modes normally needs a jump cut (but see below)
-		if(ReqMode == CCam::MODE_TOPDOWN || ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_TOP_DOWN_PED){
+		if(IsTopDownOrFirstPersonMode(ReqMode)){
 			switchByJumpCut = true;
 		}
 		// Going from top down to vehicle
