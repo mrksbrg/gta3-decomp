@@ -170,10 +170,16 @@ DropWhenPlayerIsFarAway(CCrane *crane, float fDistanceFromPlayer)
 	}
 }
 
+static bool
+CarriesNoFreeVehicle(CCrane *crane)
+{
+	return !crane->m_pVehiclePickedUp || crane->m_pVehiclePickedUp->pDriver;
+}
+
 static void
 LetGoOfDrivenVehicle(CCrane *crane)
 {
-	if (!crane->m_pVehiclePickedUp || crane->m_pVehiclePickedUp->pDriver) {
+	if (CarriesNoFreeVehicle(crane)) {
 		crane->m_pVehiclePickedUp = nil;
 		crane->m_nCraneState = CCrane::IDLE;
 	}
