@@ -375,3 +375,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPopulation::UpdatePedCount,src/peds/PopulationPedCount.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/VehiclePhysics.cpp:86 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
 2026-12-24,,E,cMusicManager::DisplayRadioStationName,src/audio/RadioDisplay.cpp,refused,19.44.35230,d06a7ceb3560,src/audio/RadioDisplay.cpp:108 is outside functions and no plain declaration: #ifdef RADIO_SCROLL_TO_PREV_STATION
+2026-12-24,,E,cMusicManager::ServiceGameMode,src/audio/MusicInGame.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/MusicInGame.cpp:314 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_PC"
