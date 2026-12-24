@@ -64,6 +64,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import copies  # noqa: E402
 import cppscan  # noqa: E402
+import enums  # noqa: E402
 import guard  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
@@ -764,8 +765,10 @@ FREE = re.compile(r"(?:(?:const|unsigned|struct)\s+)*[A-Za-z_][\w:<>]*(?:\s*[*]+
 
 def rows_of(function):
     """[(line number, text without white space, `this->` and class names)] of a function's body, without
-    the declarations that set nothing at its top. Lines with only a bracket count."""
-    rows = cppscan.blank(function.text, True).split("\n")
+    the declarations that set nothing at its top, and without enums, which make no code. Lines with
+    only a bracket count."""
+    text = enums.ENUM.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), cppscan.blank(function.text, True))
+    rows = text.split("\n")
     head = next((i for i, l in enumerate(rows) if "{" in l), len(rows))
     out = [(function.start + i, l.strip()) for i, l in enumerate(rows) if i > head and l.strip()]
     while out and FREE.fullmatch(out[0][1]) and not re.match(r"(return|goto|delete)\b", out[0][1]):
@@ -1227,7 +1230,13 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         if not before or not after:
             problems.append("%s is new or gone" % f)
             continue
-        odd = outside(before, without_plain_structs(before, after, lambda name, f=f: used_elsewhere(name, f, tip)))
+        seen = without_plain_structs(before, after, lambda name, f=f: used_elsewhere(name, f, tip))
+        try:
+            if f.endswith(".cpp") and enums.found(seen) and roots():
+                seen = enums.hoisted(before, seen, enums.reader(roots()[0], roots()[1], f))
+        except enums.Refused as e:
+            problems.append("%s, %s" % (f, e))
+        odd = outside(before, seen)
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
         more = directives(after) - directives(before)

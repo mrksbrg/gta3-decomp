@@ -2196,6 +2196,52 @@ class Reach(unittest.TestCase):
             self.assertIn(why, " ".join(self.limits(*change)), change)
 
 
+class Enums(unittest.TestCase):
+    OLD = "#include \"a.h\"\nvoid\nf(int s)\n{\n\tenum { NONE, OBJS = 4, LAST = OBJS };\n\tif(s == NONE)\n\t\tone(OBJS);\n}\n\nvoid\ng(void)\n{\n\ttwo();\n}\n"
+    ENUM = "enum { NONE, OBJS = 4, LAST = OBJS };\n"
+
+    def go(self, new, old=None, header="int two();"):
+        import enums
+        return enums.hoisted(old or self.OLD, new, lambda text: header + text)
+
+    def moved(self, enum=None, old=None):
+        return (old or self.OLD).replace("\tenum { NONE, OBJS = 4, LAST = OBJS };\n", "").replace("void\nf(int s)", (enum or self.ENUM) + "\nvoid\nf(int s)")
+
+    def test_a_moved_enum_is_no_change(self):
+        self.assertNotIn("enum", self.go(self.moved()))
+        self.assertEqual(len(self.moved()), len(self.go(self.moved())))
+        # a new enum that comes from no function is for the other checks
+        self.assertIn("MORE", self.go(self.OLD.replace("void\ng", "enum { MORE };\nvoid\ng")))
+
+    def refused(self, why, *a, **k):
+        import enums
+        with self.assertRaisesRegex(enums.Refused, why):
+            self.go(*a, **k)
+
+    def test_another_value_or_order(self):
+        self.refused("not the same", self.moved(self.ENUM.replace("4", "5")))
+        self.refused("not the same", self.moved("enum { OBJS = 4, NONE, LAST = OBJS };\n"))
+        old = self.OLD.replace("= 4", "= FOUR")
+        self.refused("depends on FOUR", self.moved(self.ENUM.replace("= 4", "= FOUR"), old).replace("\tenum { NONE, OBJS = FOUR, LAST = OBJS };\n", ""), old)
+
+    def test_a_name_that_exists_elsewhere(self):
+        self.refused("OBJS exists elsewhere", self.moved(), header="struct S { int OBJS; };")
+        old = self.OLD.replace("two();", "two(NONE);")
+        self.refused("NONE exists elsewhere", self.moved(old=old), old)
+        self.assertNotIn("enum", self.go(self.moved(), header='char *s = "NONE";'))
+
+    def test_two_functions_with_the_same_enum(self):
+        old = self.OLD.replace("\ttwo();", "\tenum { NONE, OBJS = 4, LAST = OBJS };\n\ttwo(NONE);")
+        both = self.moved(old=old)
+        self.assertNotIn("enum", self.go(both, old))
+        one = both.replace("\ttwo(NONE);", "\tenum { NONE, OBJS = 4, LAST = OBJS };\n\ttwo(NONE);")
+        self.assertEqual(1, self.go(one, old).count("enum"))
+        self.refused("still in the function", self.ENUM + self.OLD)
+
+    def test_conditions(self):
+        self.refused("other #if conditions", self.moved("#ifdef X\n" + self.ENUM + "#endif\n"))
+
+
 class EverySwitch(unittest.TestCase):
     CONFIG = "#define GTA3_PC_10 1\n#define GTA3_PC_11 2\n#define GTA_VERSION GTA3_PC_11\n#define FIX_BUGS // yes\n#ifndef VANILLA_DEFINES\n#endif // VANILLA_DEFINES\n"
 

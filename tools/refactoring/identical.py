@@ -764,7 +764,12 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
     for f, (a, b) in texts.items():
         if a is None or b is None:
             raise Refused("%s is new or deleted: only changes inside existing files can be compared" % f)
-        odd = first_change(outside(a), outside(b))
+        import enums
+        try:
+            plain = enums.hoisted(a, b, enums.reader(cc, old, f)) if f.endswith(".cpp") else b
+        except enums.Refused as e:
+            raise Refused("%s, %s" % (f, e))
+        odd = first_change(outside(a), outside(plain))
         if odd:
             raise Refused("%s:%d is outside functions and no plain declaration: %s" % ((f,) + odd))
     import unset
