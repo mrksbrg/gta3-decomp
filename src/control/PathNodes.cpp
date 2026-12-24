@@ -131,6 +131,12 @@ GetCrossingBetween(float d1, float d2)
 	return Abs(d1)/(Abs(d1) + Abs(d2));
 }
 
+static int32
+PickCarNode(CPathFind *paths)
+{
+	return (CGeneral::GetRandomNumber()>>3) % paths->m_numCarPathNodes;
+}
+
 bool
 CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
 {
@@ -142,7 +148,7 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 		return false;
 
 	for(i = 0; i < 500; i++){
-		node1 = (CGeneral::GetRandomNumber()>>3) % m_numCarPathNodes;
+		node1 = PickCarNode(this);
 		if(m_pathNodes[node1].bDisabled && !ignoreDisabled)
 			continue;
 		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), x, y);
