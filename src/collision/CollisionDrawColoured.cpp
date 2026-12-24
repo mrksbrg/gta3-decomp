@@ -29,6 +29,17 @@ IsSeeThroughSurface(int s)
 		s == SURFACE_TRANSPARENT_STONE || s == SURFACE_SCAFFOLD_POLE;
 }
 
+static void
+FlickerIfSeeThrough(int s, int &r, int &g, int &b)
+{
+	if(IsSeeThroughSurface(s))
+		if(CTimer::GetFrameCounter() & 1){
+			r = 0;
+			g = 0;
+			b = 0;
+		}
+}
+
 void
 CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel, int32 id)
 {
@@ -96,12 +107,7 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 			b *= f;
 		}
 
-		if(IsSeeThroughSurface(s))
-			if(CTimer::GetFrameCounter() & 1){
-				r = 0;
-				g = 0;
-				b = 0;
-			}
+		FlickerIfSeeThrough(s, r, g, b);
 
 		if(s > SURFACE_METAL_GATE){
 			r = CGeneral::GetRandomNumber();
@@ -176,12 +182,7 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 			b *= f;
 		}
 
-		if(IsSeeThroughSurface(s))
-			if(CTimer::GetFrameCounter() & 1){
-				r = 0;
-				g = 0;
-				b = 0;
-			}
+		FlickerIfSeeThrough(s, r, g, b);
 
 		RenderBuffer::StartStoring(36, 8, &iptr, &vptr);
 		RwIm3DVertexSetRGBA(&vptr[0], r, g, b, 255);
