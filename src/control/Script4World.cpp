@@ -35,13 +35,19 @@ void CTheScripts::DrawScriptSpheres()
 	}
 }
 
+static void
+FindFreeScriptSphere(int16 &i)
+{
+	for (i = 0; i < MAX_NUM_SCRIPT_SPHERES; i++) {
+		if (!CTheScripts::ScriptSphereArray[i].m_bInUse)
+			break;
+	}
+}
+
 int32 CTheScripts::AddScriptSphere(int32 id, CVector pos, float radius)
 {
 	int16 i = 0;
-	for (i = 0; i < MAX_NUM_SCRIPT_SPHERES; i++) {
-		if (!ScriptSphereArray[i].m_bInUse)
-			break;
-	}
+	FindFreeScriptSphere(i);
 #ifdef FIX_BUGS
 	if (i == MAX_NUM_SCRIPT_SPHERES)
 		return -1;
