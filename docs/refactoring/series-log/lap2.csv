@@ -317,3 +317,4 @@ lap2-315,src/vehicles/CraneSave.cpp,smell CCranes::Load is complex,2026-12-24 22
 lap2-316,src/peds/PedStartExitCar.cpp,smell CPed::SetExitCar is complex,2026-12-24 22:12,8907a2a38b,9.14,1,2026-12-24 22:12,c4765f722c,9.27,kept
 lap2-317,src/weapons/WeaponMelee.cpp,smell CWeapon::FireMelee is bumpy,2026-12-24 22:13,927e533128,8.51,1,2026-12-24 22:13,405d26e405,8.56,kept
 lap2-318,src/entities/PhysicalCollision.cpp,smell CPhysical::ProcessCollision is bumpy,2026-12-24 22:13,78f0b6ca2e,8.87,1,2026-12-24 22:13,dcca02fee7,9.04,kept
+lap2-319,src/control/PathSearch.cpp,smell CPathFind::FindNodeClosestToCoors is bumpy,2026-12-24 22:13,41512f5b2c,8.69,,,,,open
