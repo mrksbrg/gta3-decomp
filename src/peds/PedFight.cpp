@@ -450,6 +450,12 @@ IsPlayerNotAttacking(CPed *ped)
 	return !ped->bIsAttacking && ped->IsPlayer();
 }
 
+static bool
+IsStriking(CPed *ped, float animTime, FightMove &curMove)
+{
+	return curMove.hitLevel != HITLEVEL_NULL && animTime > curMove.startFireTime && animTime <= curMove.endFireTime && ped->m_fightState >= FIGHTSTATE_NO_MOVE;
+}
+
 void
 CPed::Fight(void)
 {
@@ -483,7 +489,7 @@ CPed::Fight(void)
 	} else if (currentAssoc && m_fightState > FIGHTSTATE_MOVE_FINISHED) {
 		float animTime = currentAssoc->currentTime;
 		FightMove &curMove = tFightMoves[m_curFightMove];
-		if (curMove.hitLevel != HITLEVEL_NULL && animTime > curMove.startFireTime && animTime <= curMove.endFireTime && m_fightState >= FIGHTSTATE_NO_MOVE) {
+		if (IsStriking(this, animTime, curMove)) {
 
 			CVector touchingNodePos(0.0f, 0.0f, 0.0f);
 
