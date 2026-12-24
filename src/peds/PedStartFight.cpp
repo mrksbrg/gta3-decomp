@@ -206,6 +206,15 @@ FacePedOnGround(CPed *ped, CPed *pedOnGround)
 	ped->SetLookTimer(1500);
 }
 
+static void
+StartCombo(CPed *ped)
+{
+	ped->bIsAttacking = true;
+
+	if (ped->IsPlayer())
+		nPlayerInComboMove = 0;
+}
+
 void
 CPed::StartFightAttack(uint8 buttonPressure)
 {
@@ -247,8 +256,5 @@ CPed::StartFightAttack(uint8 buttonPressure)
 	animAssoc->SetFinishCallback(FinishFightMoveCB, this);
 	m_fightState = FIGHTSTATE_NO_MOVE;
 	m_takeAStepAfterAttack = false;
-	bIsAttacking = true;
-
-	if (IsPlayer())
-		nPlayerInComboMove = 0;
+	StartCombo(this);
 }
