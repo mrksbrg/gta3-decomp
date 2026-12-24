@@ -124,6 +124,19 @@ DampVehicleImpulse(CPhysical *A, const CColPoint &colpoint, CVector &fA, CVector
 	}
 }
 
+static void
+PushPed(CPhysical *A, CVector &fA, bool ispedcontactB)
+{
+	if(!A->bInfiniteMass){
+		if(fA.z < 0.0f) fA.z = 0.0f;
+		if(ispedcontactB){
+			fA.x *= 2.0f;
+			fA.y *= 2.0f;
+		}
+		A->ApplyMoveForce(fA);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -256,14 +269,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
 			CVector fB = colpoint.normal*(-impulseB/massFactorB);
-			if(!A->bInfiniteMass){
-				if(fA.z < 0.0f) fA.z = 0.0f;
-				if(ispedcontactB){
-					fA.x *= 2.0f;
-					fA.y *= 2.0f;
-				}
-				A->ApplyMoveForce(fA);
-			}
+			PushPed(A, fA, ispedcontactB);
 			if(!B->bInfiniteMass && !ispedcontactB){
 				B->ApplyMoveForce(fB);
 				B->ApplyTurnForce(fB, pointposB);
