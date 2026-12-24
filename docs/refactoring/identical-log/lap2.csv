@@ -1725,3 +1725,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CHeli::ProcessControl,src/vehicles/Heli.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Heli.cpp: CHeli::ProcessControl differs
 2026-12-24,,P,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs
+2026-12-24,,P,CPed::SetExitCar,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,

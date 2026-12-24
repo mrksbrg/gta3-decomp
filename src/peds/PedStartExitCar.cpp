@@ -479,6 +479,12 @@ ShowPedInBus(CPed *ped, CVehicle *veh)
 		ped->bRenderPedInCar = true;
 }
 
+static bool
+IsDriverSeatTaken(CVehicle *veh)
+{
+	return veh->pDriver || veh->m_nGettingInFlags & CAR_DOOR_FLAG_LF;
+}
+
 // wantedDoorNode = 0 means that func. will determine it
 void
 CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
@@ -532,7 +538,7 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 			CPed *pedOnSideSeat = nil;
 			switch (optedDoorNode) {
 				case CAR_DOOR_RF:
-					if (veh->pDriver || veh->m_nGettingInFlags & CAR_DOOR_FLAG_LF) {
+					if (IsDriverSeatTaken(veh)) {
 						pedOnSideSeat = veh->pDriver;
 						trySideSeat = true;
 					} else
