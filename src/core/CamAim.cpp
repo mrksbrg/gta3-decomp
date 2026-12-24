@@ -559,6 +559,15 @@ SwayHead(CCam *cam, CVector &HeadPos, const CVector &InitialHeadPos)
 	}
 }
 
+static void
+ResetViewIfRequested(CCam *cam, const CVector &HeadPos, CVector &InitialHeadPos, float TargetOrientation)
+{
+	if(cam->ResetStatics){
+		ResetFirstPersonView(cam, HeadPos, TargetOrientation);
+		InitialHeadPos = HeadPos;
+	}
+}
+
 void
 CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
 {
@@ -587,10 +596,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 		}
 */
 
-		if(ResetStatics){
-			ResetFirstPersonView(this, HeadPos, TargetOrientation);
-			InitialHeadPos = HeadPos;
-		}
+		ResetViewIfRequested(this, HeadPos, InitialHeadPos, TargetOrientation);
 
 		SwayHead(this, HeadPos, InitialHeadPos);
 		Source = HeadPos;
