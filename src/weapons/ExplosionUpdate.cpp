@@ -60,6 +60,16 @@ HasBurningCar(CEntity *victim, bool isBoat)
 	return victim != nil && !isBoat;
 }
 
+static void
+AddFlamesToCar(CEntity *victim, RwRGBA &color)
+{
+	CVector pos = victim->GetPosition();
+	for (int i = 0; i < (CGeneral::GetRandomNumber() & 1) + 1; i++) {
+		CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, CVector(0.0f, 0.0f, 0.0f), nil, 3.5f, color);
+		CParticle::AddParticle(PARTICLE_EXPLOSION_LARGE, pos, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
+	}
+}
+
 void
 CExplosion::Update()
 {
@@ -126,11 +136,7 @@ CExplosion::Update()
 						}
 						if (CTimer::GetTimeInMilliseconds() > explosion.m_fStartTime) {
 							explosion.m_fStartTime = CTimer::GetTimeInMilliseconds() + 125 + (CGeneral::GetRandomNumber() & 0x7F);
-							CVector pos = explosion.m_pVictimEntity->GetPosition();
-							for (int i = 0; i < (CGeneral::GetRandomNumber() & 1) + 1; i++) {
-								CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, CVector(0.0f, 0.0f, 0.0f), nil, 3.5f, color);
-								CParticle::AddParticle(PARTICLE_EXPLOSION_LARGE, pos, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
-							}
+							AddFlamesToCar(explosion.m_pVictimEntity, color);
 						}
 					}
 					if (CTimer::GetFrameCounter() & 1) {
