@@ -429,6 +429,22 @@ UpdateCullZoneCheck(CCamera *camera)
 		camera->m_bFailedCullZoneTestPreviously = CCullZones::CamCloseInForPlayer();
 }
 
+static void
+SwitchToNextPedZoom(CCamera *camera)
+{
+	if(WantsNextPedZoom(camera)){
+#ifdef GTA_PC_CONTROLS
+		if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
+			if(camera->PedZoomIndicator == CAM_ZOOM_TOPDOWN)
+				camera->PedZoomIndicator = CAM_ZOOM_1;
+			else
+				camera->PedZoomIndicator = CAM_ZOOM_TOPDOWN;
+		}else
+#endif
+			camera->PedZoomIndicator--;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -653,17 +669,7 @@ CCamera::CamControl(void)
 		// Ped target
 		else if(pTargetEntity->IsPed()){
 			// Change user selected mode
-			if(WantsNextPedZoom(this)){
-#ifdef GTA_PC_CONTROLS
-				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
-					if(PedZoomIndicator == CAM_ZOOM_TOPDOWN)
-						PedZoomIndicator = CAM_ZOOM_1;
-					else
-						PedZoomIndicator = CAM_ZOOM_TOPDOWN;
-				}else
-#endif
-					PedZoomIndicator--;
-			}
+			SwitchToNextPedZoom(this);
 			if(CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
 			   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
 			   !m_WideScreenOn && !m_bFailedCullZoneTestPreviously){
