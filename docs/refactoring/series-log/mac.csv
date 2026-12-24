@@ -71,3 +71,4 @@ mac-069,src/audio/AudioLogicVehicleNoise.cpp,smell nested and complex functions,
 mac-070,src/rw/ClumpRead.cpp,smell nested and complex functions,2026-12-24 03:44,3c41aab1d4,8.81,5,2026-12-24 03:44,cb3cb2eab8,9.84,kept
 mac-071,src/audio/AudioLogic.cpp,smell nested and complex functions,2026-12-24 03:44,249d727d61,8.72,4,2026-12-24 03:45,365283124f,9.28,kept
 mac-072,src/audio/AudioLogicPedTalk.cpp,smell nested and complex functions,2026-12-24 03:45,d97b7bf66e,8.54,3,2026-12-24 03:46,71efed1f70,9.09,kept
+mac-073,src/renderer/Weather.cpp,smell nested and complex functions,2026-12-24 03:46,f249e4f25c,7.48,,,,,open
