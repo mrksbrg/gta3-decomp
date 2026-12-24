@@ -52,6 +52,14 @@ FindDeepestCollision(CColPoint *colpoints, int numCollisions)
 	return mostColliding;
 }
 
+static bool
+IsFallenStreetLightOn(CPhysical *A, CPhysical *B)
+{
+	return IsStreetLight(A->GetModelIndex()) &&
+		(B->IsVehicle() || B->IsPed()) &&
+		A->GetUp().z < 0.66f;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -102,9 +110,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			if(B->IsBuilding())
 				skipShift = false;
-			else if(IsStreetLight(A->GetModelIndex()) &&
-			  (B->IsVehicle() || B->IsPed()) &&
-			  A->GetUp().z < 0.66f)
+			else if(IsFallenStreetLightOn(A, B))
 				skipShift = true;
 			else if((A->IsVehicle() || A->IsPed()) &&
 			  B->GetUp().z < 0.66f &&
