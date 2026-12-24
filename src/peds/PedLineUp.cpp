@@ -77,11 +77,17 @@ FallTowardsGround(CPed *ped, CVector &neededPos, CVector &autoZPos)
 	}
 }
 
+static bool
+IsCapsized(CVehicle *veh)
+{
+	return veh->m_vehType == VEHICLE_TYPE_BOAT && veh->IsUpsideDown();
+}
+
 static void
 FindGroundOrWaterZ(CVehicle *veh, CVector &autoZPos)
 {
 	if (veh->bIsInWater) {
-		if (veh->m_vehType == VEHICLE_TYPE_BOAT && veh->IsUpsideDown())
+		if (IsCapsized(veh))
 			autoZPos.z += 1.0f;
 	} else {
 		CPedPlacement::FindZCoorForPed(&autoZPos);
