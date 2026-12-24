@@ -226,15 +226,23 @@ FindSpeedToCheck(float distSide, const CVector2D &size, float speed)
 	return distSide < size.x ? speed : speed*0.5f;
 }
 
+static bool
+CanNotStirUp(CVehicle *veh)
+{
+	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
+		return true;
+
+	if(!IsNearCamera(veh))
+		return true;
+	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
+		return true;
+	return false;
+}
+
 void
 CRubbish::StirUp(CVehicle *veh)
 {
-	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
-		return;
-
-	if(!IsNearCamera(veh))
-		return;
-	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
+	if(CanNotStirUp(veh))
 		return;
 	float speed = veh->GetMoveSpeed().Magnitude2D();
 	if(!(speed > 0.05f))
