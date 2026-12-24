@@ -1342,6 +1342,12 @@ AddInvisibleEntityIfNear(CEntity *ent, const CVector &ms_vecCameraPosition, int3
 		ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
 }
 
+static bool
+IsStreamableRoad(CEntity *ent)
+{
+	return IsRoad(ent) && !CStreaming::ms_disableStreaming;
+}
+
 void
 CRenderer::ScanSectorList(CPtrList *lists)
 {
@@ -1379,7 +1385,7 @@ CRenderer::ScanSectorList(CPtrList *lists)
 				EntitiesRendered++;
 				CountRenderedEntity(ent);
 #endif
-			}else if(IsRoad(ent) && !CStreaming::ms_disableStreaming){
+			}else if(IsStreamableRoad(ent)){
 				if(SetupEntityVisibility(ent) == VIS_STREAMME)
 					RequestModelUnlessPriority(ent);
 			}else{
@@ -1419,12 +1425,6 @@ AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 
 		RequestModelWithPriority(ent);
 		break;
 	}
-}
-
-static bool
-IsStreamableRoad(CEntity *ent)
-{
-	return IsRoad(ent) && !CStreaming::ms_disableStreaming;
 }
 
 void
