@@ -92,6 +92,14 @@ DiesUnderCar(CPed *ped)
 	return ped->DyingOrDead() && ped->bIsPedDieAnimPlaying && !ped->m_pCollidingEntity;
 }
 
+static void
+TurnDamageAround(uint8 &damageDir)
+{
+	damageDir += 2;
+	if (damageDir > 3)
+		damageDir = damageDir - 4;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -219,9 +227,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 					JumpOverCar(distVec, damageDir, unknown);
 
 					m_vecMoveSpeed = distVec;
-					damageDir += 2;
-					if (damageDir > 3)
-						damageDir = damageDir - 4;
+					TurnDamageAround(damageDir);
 
 					ThrowBonnet(car);
 				}
