@@ -717,12 +717,12 @@ void SaveINISettings()
 			if (option.m_Action == MENUACTION_NOTHING)
 				break;
 				
-			if (option.m_Action < MENUACTION_NOTHING && option.m_CFO->save) {
-				if (option.m_Action == MENUACTION_CFO_SLIDER)
-					StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(float*)option.m_CFO->value);
-				else
-					StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(int8*)option.m_CFO->value);
-			}
+			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
+				continue;
+			if (option.m_Action == MENUACTION_CFO_SLIDER)
+				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(float*)option.m_CFO->value);
+			else
+				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(int8*)option.m_CFO->value);
 		}
 	}
 #endif
