@@ -267,6 +267,13 @@ LimitFarClip(float &farClip, int32 fogReduction)
 		farClip = Max(farClip, fogReduction/64.0f * 650.0f);
 }
 
+static void
+UpdateMotionBlur(float red, float green, float blue, float alpha)
+{
+	if(TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE)
+		TheCamera.SetMotionBlur(red, green, blue, alpha, MOTION_BLUR_LIGHT_SCENE);
+}
+
 void
 CTimeCycle::Update(void)
 {
@@ -336,8 +343,7 @@ CTimeCycle::Update(void)
 	m_fCurrentBlurBlue = INTERP(m_fBlurBlue);
 	m_fCurrentBlurAlpha = INTERP(m_fBlurAlpha);
 
-	if(TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE)
-		TheCamera.SetMotionBlur(m_fCurrentBlurRed, m_fCurrentBlurGreen, m_fCurrentBlurBlue, m_fCurrentBlurAlpha, MOTION_BLUR_LIGHT_SCENE);
+	UpdateMotionBlur(m_fCurrentBlurRed, m_fCurrentBlurGreen, m_fCurrentBlurBlue, m_fCurrentBlurAlpha);
 
 	LimitFarClip(m_fCurrentFarClip, m_FogReduction);
 	m_nCurrentFogColourRed = (m_nCurrentSkyTopRed + 2*m_nCurrentSkyBottomRed) / 3;
