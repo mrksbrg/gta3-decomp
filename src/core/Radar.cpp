@@ -589,6 +589,16 @@ CRadar::Initialise()
 		gRadarTxdIds[i] = CTxdStore::FindTxdSlot(gRadarTexNames[i]);
 }
 
+#ifdef MENU_MAP
+static bool
+IsWaypointPixelClear(int x2, int y2)
+{
+	return (y2 >= 4 && x2 >= 4) // square in the center is transparent
+		|| (x2 < 2 && y2 == 0) // two pixels on each side of first/last line are transparent
+		|| (x2 < 1 && y2 == 1); // one pixel on each side of second to first/last line is transparent
+}
+#endif
+
 void
 CRadar::LoadTextures()
 {
@@ -630,9 +640,7 @@ CRadar::LoadTextures()
 			{
 				int x2 = x < 8 ? x : 7 - (x & 7);
 				int y2 = y < 8 ? y : 7 - (y & 7);
-				if ((y2 >= 4 && x2 >= 4) // square in the center is transparent
-					|| (x2 < 2 && y2 == 0) // two pixels on each side of first/last line are transparent
-					|| (x2 < 1 && y2 == 1)) // one pixel on each side of second to first/last line is transparent
+				if (IsWaypointPixelClear(x2, y2))
 					pixels[x + y * 16] = 0;
 				else if((x2 == 2 && y2 >= 2)|| (y2 == 2 && x2 >= 2) )// colored square inside
 #ifdef RW_GL3
