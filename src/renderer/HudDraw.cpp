@@ -575,6 +575,19 @@ FadeInWastedBusted()
 }
 
 static void
+SetStyleOfHealth()
+{
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetJustifyOff();
+	CFont::SetCentreOff();
+	CFont::SetRightJustifyWrap(0.0f);
+	CFont::SetRightJustifyOn();
+	CFont::SetPropOff();
+	CFont::SetFontStyle(FONT_HEADING);
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -750,14 +763,7 @@ void CHud::Draw()
 		/*
 			DrawHealth
 		*/
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetJustifyOff();
-		CFont::SetCentreOff();
-		CFont::SetRightJustifyWrap(0.0f);
-		CFont::SetRightJustifyOn();
-		CFont::SetPropOff();
-		CFont::SetFontStyle(FONT_HEADING);
+		SetStyleOfHealth();
 
 		if (m_ItemToFlash == ITEM_HEALTH && FRAMECOUNTER & 8
 			|| m_ItemToFlash != ITEM_HEALTH
