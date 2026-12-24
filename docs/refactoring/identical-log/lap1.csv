@@ -1081,3 +1081,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CStreaming::GetNextFileOnCd,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,FindBoundPointsAtX,src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::MessageScreen,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCullZone::TestEntityVisibilityFromCullZone,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::TestEntityVisibilityFromCullZone differs
+2026-12-24,,D,CCullZone::TestEntityVisibilityFromCullZone,src/core/ZoneCullTest.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullTest.cpp: CCullZone::TestEntityVisibilityFromCullZone differs
+2026-12-24,,P,CPlane::TestRocketCollision,src/vehicles/PlaneCesna.cpp,identical,19.44.35230,d06a7ceb3560,
