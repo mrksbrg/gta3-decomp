@@ -1213,6 +1213,36 @@ class Shared(unittest.TestCase):
             idle = {f: t.replace("return Twice(1, p)", "return 1") if f == "b.cpp" else t for f, t in old.items()}
             self.assertEqual(shared.executed(idle, there, lambda f: ran(everything if f == "a.cpp" else ()))[0], [], "b.cpp never calls it")
 
+    def test_a_helper_under_its_caller(self):
+        """LiesInReach: no run executes it, and only CheckForPedsOnGroundToAttack calls it, which is shared, too."""
+        import replayed
+        import shared
+        low = "static int\nLow(int a)\n{\n\treturn a;\n}\n\n"
+        old, new, header = self.texts()
+        change = lambda t: t.replace("return a * 2", "return Low(a) * 2")  # noqa: E731
+        old = {f: change(t).replace(self.TOP, self.TOP + low) for f, t in old.items()}
+        new = {f: change(t).replace("aShared.h\"\n", "aShared.h\"\n" + (low.replace("static ", "") if f == "a.cpp" else "")) for f, t in new.items()}
+        header += "int Low(int a);\n"
+        self.assertEqual(self.problems(old, new, header), "")
+        line = lambda f, s: old[f][:old[f].index(s)].count("\n") + 1  # noqa: E731
+
+        def go(old, *runs):
+            there = shared.in_text(old, new, header)[1]
+            self.assertEqual(len(there), 2)
+            ran = {f: {n: replayed.Known(frozenset({"r1"}), True, frozenset({"r1"})) for g, n in runs if g == f} for f in old}
+            return [(f, why) for f, _, why in shared.executed(old, there, ran.get)[0]]
+        with mock.patch.object(replayed, "compiled_text", lambda t, rel: t):
+            a, b = [(f, line(f, "if(ped)")) for f in ("a.cpp", "b.cpp")]
+            self.assertEqual(go(old, a, b), [], "Twice runs through both, Low through none")
+            self.assertEqual(go(old, a), [("b.cpp", "no run executes Low through this file"), ("b.cpp", "no run executes Twice through this file")])
+            more = dict(old, **{"b.cpp": old["b.cpp"] + "int\nH(void)\n{\n\treturn Low(3);\n}\n"})
+            self.assertEqual(go(more, a, b), [("b.cpp", "no run executes Low through this file")], "one more caller")
+            off = dict(old, **{"b.cpp": old["b.cpp"] + "#ifdef X\nint\nH(void)\n{\n\treturn Low(3);\n}\n#endif\n"})
+            self.assertEqual(go(off, a, b), [("b.cpp", "no run executes Low through this file")], "also under an #if")
+        self.assertIn("copies are not the same", self.problems(dict(old, **{"b.cpp": old["b.cpp"].replace("return a;", "return +a;")}), new, header))
+        find = lambda n: {"c.cpp": "int H(void) { return Low(3); }"} if n == "Low" else {}  # noqa: E731
+        self.assertTrue(shared.elsewhere({"Low", "Twice"}, set(old), find), "a caller in another file")
+
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_the_compiled_copies(self):
         import shared
