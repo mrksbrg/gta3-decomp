@@ -225,11 +225,50 @@ CTheZones::InsertZoneIntoZoneHierarchy(CZone *zone)
 	InsertZoneIntoZoneHierRecursive(zone, &ZoneArray[0]);
 }
 
-bool
-CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
+static int
+CountChildrenInside(CZone *inner, CZone *outer)
+{
+	int n;
+	CZone *child;
+
+	n = 0;
+	for(child = outer->child; child; child = child->next)
+		if(CTheZones::ZoneIsEntirelyContainedWithinOtherZone(child, inner))
+			n++;
+	return n;
+}
+
+static void
+InsertAsChild(CZone *inner, CZone *outer)
 {
 	int n;
 	CZone *child, *next, *insert;
+
+	// count number of outer's children contained within inner
+	n = CountChildrenInside(inner, outer);
+	inner->next = outer->child;
+	inner->parent = outer;
+	outer->child = inner;
+	// move children from outer to inner
+	if(n){
+		insert = inner;
+		for(child = inner->next; child; child = next){
+			next = child->next;
+			if(CTheZones::ZoneIsEntirelyContainedWithinOtherZone(child,inner)){
+				insert->next = child->next;
+				child->parent = inner;
+				child->next = inner->child;
+				inner->child = child;
+			}else
+				insert = child;
+		}
+	}
+}
+
+bool
+CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
+{
+	CZone *child;
 
 	// return false if inner was not inserted into outer
 	if(outer == nil ||
@@ -242,30 +281,20 @@ CTheZones::InsertZoneIntoZoneHierRecursive(CZone *inner, CZone *outer)
 			return true;
 
 	// insert inner as child of outer
-	// count number of outer's children contained within inner
-	n = 0;
-	for(child = outer->child; child; child = child->next)
-		if(ZoneIsEntirelyContainedWithinOtherZone(child, inner))
-			n++;
-	inner->next = outer->child;
-	inner->parent = outer;
-	outer->child = inner;
-	// move children from outer to inner
-	if(n){
-		insert = inner;
-		for(child = inner->next; child; child = next){
-			next = child->next;
-			if(ZoneIsEntirelyContainedWithinOtherZone(child,inner)){
-				insert->next = child->next;
-				child->parent = inner;
-				child->next = inner->child;
-				inner->child = child;
-			}else
-				insert = child;
-		}
-	}
+	InsertAsChild(inner, outer);
 
 	return true;
+}
+
+static bool
+SticksOutOf(CZone *inner, CZone *outer)
+{
+	return inner->minx < outer->minx ||
+	       inner->maxx > outer->maxx ||
+	       inner->miny < outer->miny ||
+	       inner->maxy > outer->maxy ||
+	       inner->minz < outer->minz ||
+	       inner->maxz > outer->maxz;
 }
 
 bool
@@ -273,12 +302,7 @@ CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone *inner, CZone *outer)
 {
 	char tmp[100];
 
-	if(inner->minx < outer->minx ||
-	   inner->maxx > outer->maxx ||
-	   inner->miny < outer->miny ||
-	   inner->maxy > outer->maxy ||
-	   inner->minz < outer->minz ||
-	   inner->maxz > outer->maxz){
+	if(SticksOutOf(inner, outer)){
 		CVector vmin(inner->minx, inner->miny, inner->minz);
 		if(PointLiesWithinZone(&vmin, outer))
 			sprintf(tmp, "Overlapping zones %s and %s\n",
@@ -453,6 +477,20 @@ CTheZones::GetZoneInfoForTimeOfDay(const CVector *pos, CZoneInfo *info)
 	CheckZoneInfo(info);
 }
 
+static void
+SetCarThreshold(CZoneInfo *info, int i, int16 num, int16 oldNum)
+{
+	if(num != -1) info->carThreshold[i] = info->carThreshold[i-1] + num;
+	else          info->carThreshold[i] = info->carThreshold[i-1] + oldNum;
+}
+
+static void
+SetGangThreshold(CZoneInfo *info, int i, int16 num, int16 oldNum)
+{
+	if(num != -1) info->gangThreshold[i] = info->gangThreshold[i-1] + num;
+	else          info->gangThreshold[i] = info->gangThreshold[i-1] + oldNum;
+}
+
 void
 CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	int16 gang0Num, int16 gang1Num, int16 gang2Num,
@@ -487,38 +525,31 @@ CTheZones::SetZoneCarInfo(uint16 zoneid, uint8 day, int16 carDensity,
 	int16 oldGang8Num = info->gangThreshold[8] - info->gangThreshold[7];
 
 	if(car0Num != -1) info->carThreshold[0] = car0Num;
-	if(car1Num != -1) info->carThreshold[1] = info->carThreshold[0] + car1Num;
-	else              info->carThreshold[1] = info->carThreshold[0] + oldCar1Num;
-	if(car2Num != -1) info->carThreshold[2] = info->carThreshold[1] + car2Num;
-	else              info->carThreshold[2] = info->carThreshold[1] + oldCar2Num;
-	if(car3Num != -1) info->carThreshold[3] = info->carThreshold[2] + car3Num;
-	else              info->carThreshold[3] = info->carThreshold[2] + oldCar3Num;
-	if(car4Num != -1) info->carThreshold[4] = info->carThreshold[3] + car4Num;
-	else              info->carThreshold[4] = info->carThreshold[3] + oldCar4Num;
-	if(car5Num != -1) info->carThreshold[5] = info->carThreshold[4] + car5Num;
-	else              info->carThreshold[5] = info->carThreshold[4] + oldCar5Num;
+	SetCarThreshold(info, 1, car1Num, oldCar1Num);
+	SetCarThreshold(info, 2, car2Num, oldCar2Num);
+	SetCarThreshold(info, 3, car3Num, oldCar3Num);
+	SetCarThreshold(info, 4, car4Num, oldCar4Num);
+	SetCarThreshold(info, 5, car5Num, oldCar5Num);
 	if(copNum != -1) info->copThreshold = info->carThreshold[5] + copNum;
 	else             info->copThreshold = info->carThreshold[5] + oldCopNum;
 	if(gang0Num != -1) info->gangThreshold[0] = info->copThreshold + gang0Num;
 	else               info->gangThreshold[0] = info->copThreshold + oldGang0Num;
-	if(gang1Num != -1) info->gangThreshold[1] = info->gangThreshold[0] + gang1Num;
-	else               info->gangThreshold[1] = info->gangThreshold[0] + oldGang1Num;
-	if(gang2Num != -1) info->gangThreshold[2] = info->gangThreshold[1] + gang2Num;
-	else               info->gangThreshold[2] = info->gangThreshold[1] + oldGang2Num;
-	if(gang3Num != -1) info->gangThreshold[3] = info->gangThreshold[2] + gang3Num;
-	else               info->gangThreshold[3] = info->gangThreshold[2] + oldGang3Num;
-	if(gang4Num != -1) info->gangThreshold[4] = info->gangThreshold[3] + gang4Num;
-	else               info->gangThreshold[4] = info->gangThreshold[3] + oldGang4Num;
-	if(gang5Num != -1) info->gangThreshold[5] = info->gangThreshold[4] + gang5Num;
-	else               info->gangThreshold[5] = info->gangThreshold[4] + oldGang5Num;
-	if(gang6Num != -1) info->gangThreshold[6] = info->gangThreshold[5] + gang6Num;
-	else               info->gangThreshold[6] = info->gangThreshold[5] + oldGang6Num;
-	if(gang7Num != -1) info->gangThreshold[7] = info->gangThreshold[6] + gang7Num;
-	else               info->gangThreshold[7] = info->gangThreshold[6] + oldGang7Num;
-	if(gang8Num != -1) info->gangThreshold[8] = info->gangThreshold[7] + gang8Num;
-	else               info->gangThreshold[8] = info->gangThreshold[7] + oldGang8Num;
+	SetGangThreshold(info, 1, gang1Num, oldGang1Num);
+	SetGangThreshold(info, 2, gang2Num, oldGang2Num);
+	SetGangThreshold(info, 3, gang3Num, oldGang3Num);
+	SetGangThreshold(info, 4, gang4Num, oldGang4Num);
+	SetGangThreshold(info, 5, gang5Num, oldGang5Num);
+	SetGangThreshold(info, 6, gang6Num, oldGang6Num);
+	SetGangThreshold(info, 7, gang7Num, oldGang7Num);
+	SetGangThreshold(info, 8, gang8Num, oldGang8Num);
 
 	CheckZoneInfo(info);
+}
+
+static void
+SetIfGiven(uint16 &value, int16 newValue)
+{
+	if(newValue != -1) value = newValue;
 }
 
 void
@@ -531,17 +562,17 @@ CTheZones::SetZonePedInfo(uint16 zoneid, uint8 day, int16 pedDensity,
 	CZoneInfo *info;
 	zone = GetZone(zoneid);
 	info = &ZoneInfoArray[day ? zone->zoneinfoDay : zone->zoneinfoNight];
-	if(pedDensity != -1) info->pedDensity = pedDensity;
-	if(copDensity != -1) info->copDensity = copDensity;
-	if(gang0Density != -1) info->gangDensity[0] = gang0Density;
-	if(gang1Density != -1) info->gangDensity[1] = gang1Density;
-	if(gang2Density != -1) info->gangDensity[2] = gang2Density;
-	if(gang3Density != -1) info->gangDensity[3] = gang3Density;
-	if(gang4Density != -1) info->gangDensity[4] = gang4Density;
-	if(gang5Density != -1) info->gangDensity[5] = gang5Density;
-	if(gang6Density != -1) info->gangDensity[6] = gang6Density;
-	if(gang7Density != -1) info->gangDensity[7] = gang7Density;
-	if(gang8Density != -1) info->gangDensity[8] = gang8Density;
+	SetIfGiven(info->pedDensity, pedDensity);
+	SetIfGiven(info->copDensity, copDensity);
+	SetIfGiven(info->gangDensity[0], gang0Density);
+	SetIfGiven(info->gangDensity[1], gang1Density);
+	SetIfGiven(info->gangDensity[2], gang2Density);
+	SetIfGiven(info->gangDensity[3], gang3Density);
+	SetIfGiven(info->gangDensity[4], gang4Density);
+	SetIfGiven(info->gangDensity[5], gang5Density);
+	SetIfGiven(info->gangDensity[6], gang6Density);
+	SetIfGiven(info->gangDensity[7], gang7Density);
+	SetIfGiven(info->gangDensity[8], gang8Density);
 }
 
 void

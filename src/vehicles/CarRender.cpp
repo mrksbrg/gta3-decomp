@@ -22,10 +22,167 @@ RotateRhinoTurret(CAutomobile *car)
 	m.UpdateRW();
 }
 
+static void
+RenderWheelForCheat(RwFrame *wheel)
+{
+	if(CVehicle::bWheelsOnlyCheat)
+		RpAtomicRender((RpAtomic*)GetFirstObject(wheel));
+}
+
+static void
+RotatePropeller(CAutomobile *car, CMatrix &mat, CVector &pos)
+{
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WINDSCREEN]));
+	pos = mat.GetPosition();
+	mat.SetRotateY(car->m_fPropellerRotation);
+	mat.Translate(pos);
+	mat.UpdateRW();
+
+	car->m_fPropellerRotation += car->m_fGasPedal != 0.0f ? TWOPI/13.0f : TWOPI/26.0f;
+	if(car->m_fPropellerRotation > TWOPI)
+		car->m_fPropellerRotation -= TWOPI;
+}
+
+static void
+TurnRudder(CAutomobile *car, CMatrix &mat, CVector &pos)
+{
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_BOOT]));
+	pos = mat.GetPosition();
+	mat.SetRotate(0.0f, 0.0f, -car->m_fSteerAngle);
+	mat.Rotate(0.0f, Sin(car->m_fSteerAngle)*DEGTORAD(22.0f), 0.0f);
+	mat.Translate(pos);
+	mat.UpdateRW();
+}
+
+static void
+DrawWheel(RwFrame *wheel, CMatrix &mat, const CVector &pos, CVehicleModelInfo *mi)
+{
+	mat.Scale(mi->m_wheelScale);
+	mat.Translate(pos);
+	mat.UpdateRW();
+	RenderWheelForCheat(wheel);
+}
+
+static void
+PlaceWheel(RwFrame *wheel, float height, CMatrix &mat, CVector &pos)
+{
+	mat.Attach(RwFrameGetMatrix(wheel));
+	pos.x = mat.GetPosition().x;
+	pos.y = mat.GetPosition().y;
+	pos.z = height;
+}
+
+static void
+TurnWheels(CAutomobile *car, CVehicleModelInfo *mi)
+{
+	int i;
+	CVector contactPoints[4];	// relative to model
+	CVector contactSpeeds[4];	// speed at contact points
+	CVector frontWheelFwd = Multiply3x3(car->GetMatrix(), CVector(-Sin(car->m_fSteerAngle), Cos(car->m_fSteerAngle), 0.0f));
+	CVector rearWheelFwd = car->GetForward();
+	for(i = 0; i < 4; i++){
+		if (car->m_aWheelTimer[i] > 0.0f) {
+			contactPoints[i] = car->m_aWheelColPoints[i].point - car->GetPosition();
+			contactSpeeds[i] = car->GetSpeed(contactPoints[i]);
+			if (i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
+				car->m_aWheelSpeed[i] = car->ProcessWheelRotation(car->m_aWheelState[i], frontWheelFwd, contactSpeeds[i], 0.5f*mi->m_wheelScale);
+			else
+				car->m_aWheelSpeed[i] = car->ProcessWheelRotation(car->m_aWheelState[i], rearWheelFwd, contactSpeeds[i], 0.5f*mi->m_wheelScale);
+			car->m_aWheelRotation[i] += car->m_aWheelSpeed[i];
+		}
+	}
+}
+
+static void
+TurnPropellerAndRudder(CAutomobile *car, CMatrix &mat)
+{
+	CVector pos;
+
+	// Rotate propeller
+	if(car->m_aCarNodes[CAR_WINDSCREEN]){
+		RotatePropeller(car, mat, pos);
+	}
+
+	// Rudder
+	if(car->Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING && car->m_aCarNodes[CAR_BOOT]){
+		TurnRudder(car, mat, pos);
+	}
+}
+
+static void
+DrawFrontWheelsOfTank(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
+{
+	CVector pos;
+
+	// Front right wheel
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_RF]));
+	pos.x = mat.GetPosition().x;
+	pos.y = mat.GetPosition().y;
+	pos.z = car->m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
+	// no damaged wheels or steering
+	mat.SetRotate(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, 0.0f);
+	mat.Scale(mi->m_wheelScale);
+	mat.Translate(pos);
+	mat.UpdateRW();
+	RenderWheelForCheat(car->m_aCarNodes[CAR_WHEEL_RF]);
+
+	// Front left wheel
+	mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_LF]));
+	pos.x = mat.GetPosition().x;
+	pos.y = mat.GetPosition().y;
+	pos.z = car->m_aWheelPosition[CARWHEEL_FRONT_LEFT];
+	// no damaged wheels or steering
+	mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI);
+	mat.Scale(mi->m_wheelScale);
+	mat.Translate(pos);
+	mat.UpdateRW();
+	RenderWheelForCheat(car->m_aCarNodes[CAR_WHEEL_LF]);
+}
+
+static void
+DrawMiddleWheels(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
+{
+	CVector pos;
+
+	// Mid right wheel
+	if(car->m_aCarNodes[CAR_WHEEL_RM]){
+		PlaceWheel(car->m_aCarNodes[CAR_WHEEL_RM], car->m_aWheelPosition[CARWHEEL_REAR_RIGHT], mat, pos);
+		if(car->Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
+			mat.SetRotate(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
+		else
+			mat.SetRotateX(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
+		DrawWheel(car->m_aCarNodes[CAR_WHEEL_RM], mat, pos, mi);
+	}
+
+	// Mid left wheel
+	if(!car->m_aCarNodes[CAR_WHEEL_LM])
+		return;
+
+	PlaceWheel(car->m_aCarNodes[CAR_WHEEL_LM], car->m_aWheelPosition[CARWHEEL_REAR_LEFT], mat, pos);
+	if(car->Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
+		mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT]));
+	else
+		mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
+	DrawWheel(car->m_aCarNodes[CAR_WHEEL_LM], mat, pos, mi);
+}
+
+static void
+DrawFrontWheelOfDodo(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
+{
+	CVector pos;
+
+	// Front wheel
+	PlaceWheel(car->m_aCarNodes[CAR_WHEEL_RF], car->m_aWheelPosition[CARWHEEL_FRONT_RIGHT], mat, pos);
+	if(car->Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
+		mat.SetRotate(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, car->m_fSteerAngle+0.3f*Sin(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT]));
+	else
+		mat.SetRotate(car->m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, car->m_fSteerAngle);
+	DrawWheel(car->m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
+}
+
 void
 CAutomobile::Render(void)
 {
-	int i;
 	CMatrix mat;
 	CVector pos;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
@@ -34,183 +191,51 @@ CAutomobile::Render(void)
 		RotateRhinoTurret(this);
 	}
 
-	CVector contactPoints[4];	// relative to model
-	CVector contactSpeeds[4];	// speed at contact points
-	CVector frontWheelFwd = Multiply3x3(GetMatrix(), CVector(-Sin(m_fSteerAngle), Cos(m_fSteerAngle), 0.0f));
-	CVector rearWheelFwd = GetForward();
-	for(i = 0; i < 4; i++){
-		if (m_aWheelTimer[i] > 0.0f) {
-			contactPoints[i] = m_aWheelColPoints[i].point - GetPosition();
-			contactSpeeds[i] = GetSpeed(contactPoints[i]);
-			if (i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
-				m_aWheelSpeed[i] = ProcessWheelRotation(m_aWheelState[i], frontWheelFwd, contactSpeeds[i], 0.5f*mi->m_wheelScale);
-			else
-				m_aWheelSpeed[i] = ProcessWheelRotation(m_aWheelState[i], rearWheelFwd, contactSpeeds[i], 0.5f*mi->m_wheelScale);
-			m_aWheelRotation[i] += m_aWheelSpeed[i];
-		}
-	}
+	TurnWheels(this, mi);
 
 	// Rear right wheel
-	mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RB]));
-	pos.x = mat.GetPosition().x;
-	pos.y = mat.GetPosition().y;
-	pos.z = m_aWheelPosition[CARWHEEL_REAR_RIGHT];
+	PlaceWheel(m_aCarNodes[CAR_WHEEL_RB], m_aWheelPosition[CARWHEEL_REAR_RIGHT], mat, pos);
 	if(Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
 		mat.SetRotate(m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
 	else
 		mat.SetRotateX(m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
-	mat.Scale(mi->m_wheelScale);
-	mat.Translate(pos);
-	mat.UpdateRW();
-	if(CVehicle::bWheelsOnlyCheat)
-		RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_RB]));
+	DrawWheel(m_aCarNodes[CAR_WHEEL_RB], mat, pos, mi);
 
 	// Rear left wheel
-	mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LB]));
-	pos.x = mat.GetPosition().x;
-	pos.y = mat.GetPosition().y;
-	pos.z = m_aWheelPosition[CARWHEEL_REAR_LEFT];
+	PlaceWheel(m_aCarNodes[CAR_WHEEL_LB], m_aWheelPosition[CARWHEEL_REAR_LEFT], mat, pos);
 	if(Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
 		mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-m_aWheelRotation[CARWHEEL_REAR_LEFT]));
 	else
 		mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
-	mat.Scale(mi->m_wheelScale);
-	mat.Translate(pos);
-	mat.UpdateRW();
-	if(CVehicle::bWheelsOnlyCheat)
-		RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_LB]));
+	DrawWheel(m_aCarNodes[CAR_WHEEL_LB], mat, pos, mi);
 
-	// Mid right wheel
-	if(m_aCarNodes[CAR_WHEEL_RM]){
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RM]));
-		pos.x = mat.GetPosition().x;
-		pos.y = mat.GetPosition().y;
-		pos.z = m_aWheelPosition[CARWHEEL_REAR_RIGHT];
-		if(Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
-			mat.SetRotate(m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
-		else
-			mat.SetRotateX(m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
-		mat.Scale(mi->m_wheelScale);
-		mat.Translate(pos);
-		mat.UpdateRW();
-		if(CVehicle::bWheelsOnlyCheat)
-			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_RM]));
-	}
-
-	// Mid left wheel
-	if(m_aCarNodes[CAR_WHEEL_LM]){
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]));
-		pos.x = mat.GetPosition().x;
-		pos.y = mat.GetPosition().y;
-		pos.z = m_aWheelPosition[CARWHEEL_REAR_LEFT];
-		if(Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
-			mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-m_aWheelRotation[CARWHEEL_REAR_LEFT]));
-		else
-			mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
-		mat.Scale(mi->m_wheelScale);
-		mat.Translate(pos);
-		mat.UpdateRW();
-		if(CVehicle::bWheelsOnlyCheat)
-			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_LM]));
-	}
+	DrawMiddleWheels(this, mat, mi);
 
 	if(GetModelIndex() == MI_DODO){
-		// Front wheel
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]));
-		pos.x = mat.GetPosition().x;
-		pos.y = mat.GetPosition().y;
-		pos.z = m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
-		if(Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
-			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle+0.3f*Sin(m_aWheelRotation[CARWHEEL_FRONT_RIGHT]));
-		else
-			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle);
-		mat.Scale(mi->m_wheelScale);
-		mat.Translate(pos);
-		mat.UpdateRW();
-		if(CVehicle::bWheelsOnlyCheat)
-			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_RF]));
+		DrawFrontWheelOfDodo(this, mat, mi);
 
-		// Rotate propeller
-		if(m_aCarNodes[CAR_WINDSCREEN]){
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WINDSCREEN]));
-			pos = mat.GetPosition();
-			mat.SetRotateY(m_fPropellerRotation);
-			mat.Translate(pos);
-			mat.UpdateRW();
-
-			m_fPropellerRotation += m_fGasPedal != 0.0f ? TWOPI/13.0f : TWOPI/26.0f;
-			if(m_fPropellerRotation > TWOPI)
-				m_fPropellerRotation -= TWOPI;
-		}
-
-		// Rudder
-		if(Damage.GetDoorStatus(DOOR_BOOT) != DOOR_STATUS_MISSING && m_aCarNodes[CAR_BOOT]){
-			mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_BOOT]));
-			pos = mat.GetPosition();
-			mat.SetRotate(0.0f, 0.0f, -m_fSteerAngle);
-			mat.Rotate(0.0f, Sin(m_fSteerAngle)*DEGTORAD(22.0f), 0.0f);
-			mat.Translate(pos);
-			mat.UpdateRW();
-		}
+		TurnPropellerAndRudder(this, mat);
 
 		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
 		ProcessSwingingDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT);
 	}else if(GetModelIndex() == MI_RHINO){
-		// Front right wheel
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]));
-		pos.x = mat.GetPosition().x;
-		pos.y = mat.GetPosition().y;
-		pos.z = m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
-		// no damaged wheels or steering
-		mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, 0.0f);
-		mat.Scale(mi->m_wheelScale);
-		mat.Translate(pos);
-		mat.UpdateRW();
-		if(CVehicle::bWheelsOnlyCheat)
-			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_RF]));
-
-		// Front left wheel
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LF]));
-		pos.x = mat.GetPosition().x;
-		pos.y = mat.GetPosition().y;
-		pos.z = m_aWheelPosition[CARWHEEL_FRONT_LEFT];
-		// no damaged wheels or steering
-		mat.SetRotate(-m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI);
-		mat.Scale(mi->m_wheelScale);
-		mat.Translate(pos);
-		mat.UpdateRW();
-		if(CVehicle::bWheelsOnlyCheat)
-			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]));
+		DrawFrontWheelsOfTank(this, mat, mi);
 	}else{
 		// Front right wheel
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]));
-		pos.x = mat.GetPosition().x;
-		pos.y = mat.GetPosition().y;
-		pos.z = m_aWheelPosition[CARWHEEL_FRONT_RIGHT];
+		PlaceWheel(m_aCarNodes[CAR_WHEEL_RF], m_aWheelPosition[CARWHEEL_FRONT_RIGHT], mat, pos);
 		if(Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
 			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle+0.3f*Sin(m_aWheelRotation[CARWHEEL_FRONT_RIGHT]));
 		else
 			mat.SetRotate(m_aWheelRotation[CARWHEEL_FRONT_RIGHT], 0.0f, m_fSteerAngle);
-		mat.Scale(mi->m_wheelScale);
-		mat.Translate(pos);
-		mat.UpdateRW();
-		if(CVehicle::bWheelsOnlyCheat)
-			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_RF]));
+		DrawWheel(m_aCarNodes[CAR_WHEEL_RF], mat, pos, mi);
 
 		// Front left wheel
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LF]));
-		pos.x = mat.GetPosition().x;
-		pos.y = mat.GetPosition().y;
-		pos.z = m_aWheelPosition[CARWHEEL_FRONT_LEFT];
+		PlaceWheel(m_aCarNodes[CAR_WHEEL_LF], m_aWheelPosition[CARWHEEL_FRONT_LEFT], mat, pos);
 		if(Damage.GetWheelStatus(CARWHEEL_FRONT_LEFT) == WHEEL_STATUS_BURST)
 			mat.SetRotate(-m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI+m_fSteerAngle+0.3f*Sin(-m_aWheelRotation[CARWHEEL_FRONT_LEFT]));
 		else
 			mat.SetRotate(-m_aWheelRotation[CARWHEEL_FRONT_LEFT], 0.0f, PI+m_fSteerAngle);
-		mat.Scale(mi->m_wheelScale);
-		mat.Translate(pos);
-		mat.UpdateRW();
-		if(CVehicle::bWheelsOnlyCheat)
-			RpAtomicRender((RpAtomic*)GetFirstObject(m_aCarNodes[CAR_WHEEL_LF]));
+		DrawWheel(m_aCarNodes[CAR_WHEEL_LF], mat, pos, mi);
 
 		ProcessSwingingDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT);
 		ProcessSwingingDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT);

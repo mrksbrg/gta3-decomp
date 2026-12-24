@@ -150,6 +150,31 @@ void CMovingThings::Shutdown()
 		aDigitalClocks[i].SetVisibility(false);
 }
 
+static void
+UpdateScrollBars(void)
+{
+	int16 i;
+
+	for (i = 0; i < ARRAY_SIZE(aScrollBars); ++i)
+	{
+		if (aScrollBars[i].IsVisible() || (CTimer::GetFrameCounter() + i) % 8 == 0)
+			aScrollBars[i].Update();
+	}
+}
+
+static void
+UpdateScrollBarsAndTowerClocks()
+{
+	int16 i;
+
+	UpdateScrollBars();
+	for (i = 0; i < ARRAY_SIZE(aTowerClocks); ++i)
+	{
+		if (aTowerClocks[i].IsVisible() || (CTimer::GetFrameCounter() + i) % 8 == 0)
+			aTowerClocks[i].Update();
+	}
+}
+
 void CMovingThings::Update()
 {
 	int16 i;
@@ -169,16 +194,7 @@ void CMovingThings::Update()
 	}
 #endif
 
-	for (i = 0; i < ARRAY_SIZE(aScrollBars); ++i)
-	{
-		if (aScrollBars[i].IsVisible() || (CTimer::GetFrameCounter() + i) % 8 == 0)
-			aScrollBars[i].Update();
-	}
-	for (i = 0; i < ARRAY_SIZE(aTowerClocks); ++i)
-	{
-		if (aTowerClocks[i].IsVisible() || (CTimer::GetFrameCounter() + i) % 8 == 0)
-			aTowerClocks[i].Update();
-	}
+	UpdateScrollBarsAndTowerClocks();
 	for (i = 0; i < ARRAY_SIZE(aDigitalClocks); ++i)
 	{
 		if (aDigitalClocks[i].IsVisible() || (CTimer::GetFrameCounter() + i) % 8 == 0)
@@ -208,22 +224,34 @@ void CMovingThings::Render()
 	POP_RENDERGROUP();
 }
 
+static void
+ShowMovingThing(CMovingThing *self)
+{
+	if (self->m_nHidden == 1) {
+		self->AddToList(&CMovingThings::StartCloseList);
+		self->m_nHidden = 0;
+	}
+}
+
 // ---------- CMovingThing ----------
+static void
+HideMovingThing(CMovingThing *self)
+{
+	if (self->m_nHidden == 0) {
+		self->RemoveFromList();
+		self->m_nHidden = 1;
+	}
+}
+
 void CMovingThing::Update()
 {
 	m_pEntity->GetMatrix().UpdateRW();
 	m_pEntity->UpdateRwFrame();
 	
 	if (SQR(m_pEntity->GetPosition().x - TheCamera.GetPosition().x) + SQR(m_pEntity->GetPosition().y - TheCamera.GetPosition().y) < 40000.0f) {
-		if (m_nHidden == 1) {
-			AddToList(&CMovingThings::StartCloseList);
-			m_nHidden = 0;
-		}
+		ShowMovingThing(this);
 	} else {
-		if (m_nHidden == 0) {
-			RemoveFromList();
-			m_nHidden = 1;
-		}
+		HideMovingThing(this);
 	}
 }
 
@@ -288,27 +316,39 @@ const char* FindTimeMessage()
 }
 
 char String_DigitalClock[] = "12:34";
+static void
+ShowTemperature()
+{
+	// they didn't use rad2deg here because of 3.14
+	int temperature = 13.0f - 6.0f * Cos((CClock::GetMinutes() + 60.0f * CClock::GetHours()) / (4.0f * 180.0f / 3.14f) - 1.0f);
+	String_DigitalClock[0] = '0' + temperature / 10;
+	if (String_DigitalClock[0] == '0')
+		String_DigitalClock[0] = ' ';
+	String_DigitalClock[1] = '0' + temperature % 10;
+	String_DigitalClock[2] = ' ';
+	String_DigitalClock[3] = '@';
+	String_DigitalClock[4] = 'C';
+}
+
+static void
+ShowTime()
+{
+	String_DigitalClock[0] = '0' + CClock::GetHours() / 10;
+	String_DigitalClock[1] = '0' + CClock::GetHours() % 10;
+	String_DigitalClock[2] = CTimer::GetTimeInMilliseconds() & 0x200 ? ':' : ' ';
+	String_DigitalClock[3] = '0' + CClock::GetMinutes() / 10;
+	String_DigitalClock[4] = '0' + CClock::GetMinutes() % 10;
+}
+
 const char* FindDigitalClockMessage()
 {
 	if (((CTimer::GetTimeInMilliseconds() >> 10) & 7) < 6)
 	{
-		String_DigitalClock[0] = '0' + CClock::GetHours() / 10;
-		String_DigitalClock[1] = '0' + CClock::GetHours() % 10;
-		String_DigitalClock[2] = CTimer::GetTimeInMilliseconds() & 0x200 ? ':' : ' ';
-		String_DigitalClock[3] = '0' + CClock::GetMinutes() / 10;
-		String_DigitalClock[4] = '0' + CClock::GetMinutes() % 10;
+		ShowTime();
 	}
 	else
 	{
-		// they didn't use rad2deg here because of 3.14
-		int temperature = 13.0f - 6.0f * Cos((CClock::GetMinutes() + 60.0f * CClock::GetHours()) / (4.0f * 180.0f / 3.14f) - 1.0f);
-		String_DigitalClock[0] = '0' + temperature / 10;
-		if (String_DigitalClock[0] == '0')
-			String_DigitalClock[0] = ' ';
-		String_DigitalClock[1] = '0' + temperature % 10;
-		String_DigitalClock[2] = ' ';
-		String_DigitalClock[3] = '@';
-		String_DigitalClock[4] = 'C';
+		ShowTemperature();
 	}
 	return String_DigitalClock;
 }
@@ -336,6 +376,281 @@ void CScrollBar::Init(CVector position, uint8 type, float sizeX, float sizeY, fl
 	m_fScale   = scale;
 }
 
+static void
+PickWeatherMessage(const char *&message)
+{
+	if (CWeather::Foggyness > 0.5f)
+		message = "POOR VISIBILITY !   ";
+	else if (CWeather::WetRoads > 0.5f)
+		message = "ROADS ARE SLIPPERY !   ";
+	else
+		message = "ENJOY YOUR TRIP   ";
+}
+
+static void
+PickTrafficMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 8)
+		{
+		case 0:
+			message = "DRIVE CAREFULLY . . .   ";
+			break;
+		case 1:
+			message = "RECENT WAVE OF CARJACKINGS. KEEP YOUR DOORS LOCKED !!!  ";
+			break;
+		case 2:
+			message = "CHECK YOUR SPEED . . .  ";
+			break;
+		case 3:
+			message = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
+			break;
+		case 4:
+			PickWeatherMessage(message);
+			break;
+		case 5:
+			message = FindTunnelMessage();
+			break;
+		case 6:
+			message = FindBridgeMessage();
+			break;
+		case 7:
+			message = FindTimeMessage();
+			break;
+		}
+	}
+}
+
+static void
+PickEntertainmentMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 12)
+		{
+		case 0:
+			message = " )69TH STREET) STILL HOLDS TOP POSITION THIS MONTH AT THE BOX-OFFICE WITH )MY FAIR LADYBOY) JUST CREEPING UP BEHIND.   ";
+			break;
+		case 1:
+			message = " TALKING OF )FANNIE). THERE IS STILL TIME TO CATCH THIS LOVELY FAMILY MUSICAL, ABOUT THE ORPHAN WHO IS SO EASILY TAKEN IN BY ANY MAN WITH LOADS OF MONEY.  ";
+			break;
+		case 2:
+			message = " DO NOT MISS  )GTA3, THE MUSICAL) . . . ";
+			break;
+		case 3:
+			message =
+				" STILL RUNNING ARE )RATS) AND )GUYS AND DOGS), BETWEEN THEN THEY SHOULD HAVE THE LEGS TO LAST TILL THE AND OF THE YEAR. . . "
+				" ALSO FOR FOUR LEGGED FANS, THE STAGE VERSION OF THE GRITTY REALISTIC )SATERDAY NIGHT BEAVER) OPENED LAST WEEKEND,"
+				" AND I FOR ONE CERTAINLY ENJOYED THAT.  ";
+			break;
+		case 4:
+			message =
+				" NOW SHOWING STATE-WIDE, ARNOLD STEELONE, HOLLYWOODS BEST LIVING SPECIAL EFFECT, APPEARS AGAIN AS A HALF_MAN,"
+				" HALF ANDROID IN THE HALF-BAKED ROMP, )TOP DOWN CITY). AN HOMAGE TO HIS EARLIER TWO MULTI_MILLION MAKING MOVIES,"
+				" IN WHICH HE PLAYED TWO-DEE, AN OUT OF CONTROL MONSTER, INTENT ON CORRUPTING CIVILISATION!   ";
+			break;
+		case 5:
+			message =
+				" ALSO APPEARING THIS WEEK )HALF-COCKED) SEES CHUCK SCHWARTZ UP TO HIS USUAL NONSENSE AS HE TAKES ON HALF OF LIBERTY CITY"
+				" IN AN ATTEMPT TO SAVE HIS CROSS-DRESSING LADY-BOY SIDEKICK, )MISS PING-PONG), FROM A GANG OF RUTHLESS COSMETIC SURGEONS.    ";
+			break;
+		case 6:
+			message =
+				" STILL SHOWING: )SOLDIERS OF MISFORTUNE), ATTROCIOUS ACTING WHICH SEES BOYZ 2 GIRLZ) TRANSITION FROM THE CHARTS TO THE BIG SCREEN,"
+				" AT LEAST THEY ALL DIE AT THE END. . . ";
+			break;
+		case 7:
+			message =
+				" )BADFELLAS) IS STILL GOING STRONG WITH CROWDS ALMOST BEING PUSHED INTO CINEMAS TO SEE THIS ONE."
+				" ANOTHER ONE WORTH LOOKING INTO IS )THE TUNNEL).    ";
+			break;
+		case 8:
+			message = FindTunnelMessage();
+			break;
+		case 9:
+			message = FindBridgeMessage();
+			break;
+		case 10:
+			message = FindTimeMessage();
+			break;
+		case 11:
+			message = "WWW.ROCKSTARGAMES.COM    ";
+			break;
+		}
+	}
+}
+
+static void
+PickRandomAirportDoorsMessage(const char *&message)
+{
+	switch (CGeneral::GetRandomNumber() % 4)
+	{
+	case 0:
+		message = "WELCOME TO LIBERTY CITY . . .   ";
+		break;
+	case 1:
+		message = "PLEASE HAVE YOUR PASSPORT READY . . .   ";
+		break;
+	case 2:
+		message = "PLACE KEYS, FIREARMS, CHANGE AND OTHER METAL OBJECTS ON THE TRAY PLEASE . . .  ";
+		break;
+	case 3:
+		message = FindTimeMessage();
+		break;
+	}
+}
+
+static void
+PickAirportDoorsMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		PickRandomAirportDoorsMessage(message);
+	}
+}
+
+static void
+PickAirportFrontMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 4)
+		{
+		case 0:
+			message = "WELCOME TO FRANCIS INTERNATIONAL AIRPORT . . .  ";
+			break;
+		case 1:
+			message = "PLEASE DO NOT LEAVE LUGGAGE UNATTENDED . . .  ";
+			break;
+		case 2:
+			message = "FOLLOW 1 FOR LONG AND SHORT TERM PARKING  ";
+			break;
+		case 3:
+			message = FindTimeMessage();
+			break;
+		}
+	}
+}
+
+static void
+PickStoreMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 10)
+		{
+		case 0:
+			message = "WWW.ROCKSTARGAMES.COM    ";
+			break;
+		case 1:
+			message = "GTA3   OUT NOW . . . ";
+			break;
+		case 2:
+			message = "OUR STUFF IS  CHEAP CHEAP CHEAP      ";
+			break;
+		case 3:
+			message = "BUY 12 CDS GET ONE FREE . . . ";
+			break;
+		case 4:
+			message = "APPEARING IN SHOP SOON, )THE BLOODY CHOPPERS), WITH THEIR NEW ALBUM, )IS THAT MY DAUGHTER?) ";
+			break;
+		case 5:
+			message = "THIS MONTH IS OUR CRAZY CLEAROUT MONTH, EVERYTHING MUST GO, CDS, DVDS, STAFF, EVEN OUR CARPETS!    ";
+			break;
+		case 6:
+			message =
+				"OUT THIS WEEK: THE THEME TUNE TO )BOYS TO GIRLS) FIRST MOVIE )SOLDIERS OF MISFORTUNE), "
+				"THE SINGLE )LET ME IN YOU)RE BODY-BAG) IS TAKEN FROM THE SOUNDTRACK ALBUM, )BOOT CAMP BOYS). "
+				"ALSO INCLUDES THE SMASH SINGLE, )PRAY IT GOES OK).    ";
+			break;
+		case 7:
+			message =
+				"ALBUMS OUT THIS WEEK: MARYDANCING, )MUTHA O) CHRIST), FEATURING THE SINGLE )WASH HIM OFF), "
+				"ALSO CRAIG GRAYS) DEBUT, )FADE AWAY), INCLUDES THE SINGLE OF THE SAME NAME. . . ";
+			break;
+		case 8:
+			message =
+				"ON THE FILM FRONT, A NELY COMPILED COMPILATION OF ARNOLD STEELONES GREATEST MOVIES ON DVD. "
+				"THE PACK INCLUDES THE EARLY )BY-CEP), THE CULT CLASSIC )FUTURE ANNHILATOR), AND THE HILARIOUS CROSS-DRESSING COMEDY )SISTERS). "
+				"ONE FOR ALL THE FAMILY. . . ";
+			break;
+		case 9:
+			message = FindTimeMessage();
+			break;
+		}
+	}
+}
+
+static void
+PickLastUsedCarsMessage(const char *&message)
+{
+	if (CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_FRENCH || CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_GERMAN)
+		message = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
+	else
+		message = "HTTP:((ROCKSTARGAMES.COM(GRANDTHEFTAUTO3(CAPITALAUTOS    ";
+}
+
+static void
+PickUsedCarsMessage(const char *previousMessage, const char *&message)
+{
+	while (previousMessage == message)
+	{
+		switch (CGeneral::GetRandomNumber() % 11)
+		{
+		case 0:
+			message = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
+			break;
+		case 1:
+			message = "THAT)S RIGHT, HERE AT )CAPITAL AUTO SALES) OUR VEHICLES ARE SO GOOD THAT THEY PRACTICALLY DRIVE THEMSELVES OFF OUR LOT . . .   ";
+			break;
+		case 2:
+			message = "EASY CREDIT ON ALL CARS . . .   ";
+			break;
+		case 3:
+			message = "FEEL LIKE A STUD IN ONE OF OUR STALLIONS OR TEST-DRIVE OUR BANSHEE, IT)S A REAL STEAL!!!   ";
+			break;
+		case 4:
+			message = "TRY OUR HARDY PERENNIAL, IT)LL LAST YOU THE WHOLE YEAR. OUR BOBCATS AIN)T NO PUSSIES EITHER!!!   ";
+			break;
+		case 5:
+			message = "IF IT)S A GUARANTEE YOU'RE AFTER, GO SOMEWHERE ELSE, )CAPITAL) CARS ARE THAT GOOD THEY DON)T NEED GUARANTEES!!!   ";
+			break;
+		case 6:
+			message = "TOP DOLLAR OFFERED FOR YOUR OLD WHEELS, NOT YOUR CAR, JUST IT)S WHEELS. . .   ";
+			break;
+		case 7:
+			message = "THAT)S RIGHT WE)RE CAR SILLY. TEST DRIVE ANY CAR, YOU WON)T WANT TO BRING IT BACK!!!   ";
+			break;
+		case 8:
+			message = "FREE FLUFFY DICE WITH ALL PURCHASES. . .";
+			break;
+		case 9:
+			PickLastUsedCarsMessage(message);
+			break;
+		case 10:
+			message = FindTimeMessage();
+			break;
+		}
+	}
+}
+
+static void
+SetScrollBarIntensity(float distanceFromCamera, float &intensity)
+{
+	if (distanceFromCamera < 75.0f)
+		intensity = 1.0f;
+	else
+		intensity = 1.0f - 4.0f * (distanceFromCamera - 75.0f) / 100.0f;
+}
+
+static void
+ScrollMessageBar(uint8 *messageBar, int size)
+{
+	for (int i = 0; i < size-1; i++)
+		messageBar[i] = messageBar[i + 1];
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -347,10 +662,7 @@ void CScrollBar::Update()
 
 	m_bVisible = true;
 
-	if (distanceFromCamera < 75.0f)
-		m_fIntensity = 1.0f;
-	else
-		m_fIntensity = 1.0f - 4.0f * (distanceFromCamera - 75.0f) / 100.0f;
+	SetScrollBarIntensity(distanceFromCamera, m_fIntensity);
 
 	m_Counter = (m_Counter + 1) % 8;
 		
@@ -393,227 +705,22 @@ void CScrollBar::Update()
 			}
 			break;
 		case SCROLL_TRAFFIC:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 8)
-				{
-				case 0:
-					m_pMessage = "DRIVE CAREFULLY . . .   ";
-					break;
-				case 1:
-					m_pMessage = "RECENT WAVE OF CARJACKINGS. KEEP YOUR DOORS LOCKED !!!  ";
-					break;
-				case 2:
-					m_pMessage = "CHECK YOUR SPEED . . .  ";
-					break;
-				case 3:
-					m_pMessage = "KEEP YOUR EYES ON THE ROAD AND NOT ON THIS SIGN  ";
-					break;
-				case 4:
-					if (CWeather::Foggyness > 0.5f)
-						m_pMessage = "POOR VISIBILITY !   ";
-					else if (CWeather::WetRoads > 0.5f)
-						m_pMessage = "ROADS ARE SLIPPERY !   ";
-					else
-						m_pMessage = "ENJOY YOUR TRIP   ";
-					break;
-				case 5:
-					m_pMessage = FindTunnelMessage();
-					break;
-				case 6:
-					m_pMessage = FindBridgeMessage();
-					break;
-				case 7:
-					m_pMessage = FindTimeMessage();
-					break;
-				}
-			}
+			PickTrafficMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_ENTERTAINMENT:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 12)
-				{
-				case 0:
-					m_pMessage = " )69TH STREET) STILL HOLDS TOP POSITION THIS MONTH AT THE BOX-OFFICE WITH )MY FAIR LADYBOY) JUST CREEPING UP BEHIND.   ";
-					break;
-				case 1:
-					m_pMessage = " TALKING OF )FANNIE). THERE IS STILL TIME TO CATCH THIS LOVELY FAMILY MUSICAL, ABOUT THE ORPHAN WHO IS SO EASILY TAKEN IN BY ANY MAN WITH LOADS OF MONEY.  ";
-					break;
-				case 2:
-					m_pMessage = " DO NOT MISS  )GTA3, THE MUSICAL) . . . ";
-					break;
-				case 3:
-					m_pMessage =
-						" STILL RUNNING ARE )RATS) AND )GUYS AND DOGS), BETWEEN THEN THEY SHOULD HAVE THE LEGS TO LAST TILL THE AND OF THE YEAR. . . "
-						" ALSO FOR FOUR LEGGED FANS, THE STAGE VERSION OF THE GRITTY REALISTIC )SATERDAY NIGHT BEAVER) OPENED LAST WEEKEND,"
-						" AND I FOR ONE CERTAINLY ENJOYED THAT.  ";
-					break;
-				case 4:
-					m_pMessage =
-						" NOW SHOWING STATE-WIDE, ARNOLD STEELONE, HOLLYWOODS BEST LIVING SPECIAL EFFECT, APPEARS AGAIN AS A HALF_MAN,"
-						" HALF ANDROID IN THE HALF-BAKED ROMP, )TOP DOWN CITY). AN HOMAGE TO HIS EARLIER TWO MULTI_MILLION MAKING MOVIES,"
-						" IN WHICH HE PLAYED TWO-DEE, AN OUT OF CONTROL MONSTER, INTENT ON CORRUPTING CIVILISATION!   ";
-					break;
-				case 5:
-					m_pMessage =
-						" ALSO APPEARING THIS WEEK )HALF-COCKED) SEES CHUCK SCHWARTZ UP TO HIS USUAL NONSENSE AS HE TAKES ON HALF OF LIBERTY CITY"
-						" IN AN ATTEMPT TO SAVE HIS CROSS-DRESSING LADY-BOY SIDEKICK, )MISS PING-PONG), FROM A GANG OF RUTHLESS COSMETIC SURGEONS.    ";
-					break;
-				case 6:
-					m_pMessage =
-						" STILL SHOWING: )SOLDIERS OF MISFORTUNE), ATTROCIOUS ACTING WHICH SEES BOYZ 2 GIRLZ) TRANSITION FROM THE CHARTS TO THE BIG SCREEN,"
-						" AT LEAST THEY ALL DIE AT THE END. . . ";
-					break;
-				case 7:
-					m_pMessage =
-						" )BADFELLAS) IS STILL GOING STRONG WITH CROWDS ALMOST BEING PUSHED INTO CINEMAS TO SEE THIS ONE."
-						" ANOTHER ONE WORTH LOOKING INTO IS )THE TUNNEL).    ";
-					break;
-				case 8:
-					m_pMessage = FindTunnelMessage();
-					break;
-				case 9:
-					m_pMessage = FindBridgeMessage();
-					break;
-				case 10:
-					m_pMessage = FindTimeMessage();
-					break;
-				case 11:
-					m_pMessage = "WWW.ROCKSTARGAMES.COM    ";
-					break;
-				}
-			}
+			PickEntertainmentMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_AIRPORT_DOORS:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 4)
-				{
-				case 0:
-					m_pMessage = "WELCOME TO LIBERTY CITY . . .   ";
-					break;
-				case 1:
-					m_pMessage = "PLEASE HAVE YOUR PASSPORT READY . . .   ";
-					break;
-				case 2:
-					m_pMessage = "PLACE KEYS, FIREARMS, CHANGE AND OTHER METAL OBJECTS ON THE TRAY PLEASE . . .  ";
-					break;
-				case 3:
-					m_pMessage = FindTimeMessage();
-					break;
-				}
-			}
+			PickAirportDoorsMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_AIRPORT_FRONT:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 4)
-				{
-				case 0:
-					m_pMessage = "WELCOME TO FRANCIS INTERNATIONAL AIRPORT . . .  ";
-					break;
-				case 1:
-					m_pMessage = "PLEASE DO NOT LEAVE LUGGAGE UNATTENDED . . .  ";
-					break;
-				case 2:
-					m_pMessage = "FOLLOW 1 FOR LONG AND SHORT TERM PARKING  ";
-					break;
-				case 3:
-					m_pMessage = FindTimeMessage();
-					break;
-				}
-			}
+			PickAirportFrontMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_STORE:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 10)
-				{
-				case 0:
-					m_pMessage = "WWW.ROCKSTARGAMES.COM    ";
-					break;
-				case 1:
-					m_pMessage = "GTA3   OUT NOW . . . ";
-					break;
-				case 2:
-					m_pMessage = "OUR STUFF IS  CHEAP CHEAP CHEAP      ";
-					break;
-				case 3:
-					m_pMessage = "BUY 12 CDS GET ONE FREE . . . ";
-					break;
-				case 4:
-					m_pMessage = "APPEARING IN SHOP SOON, )THE BLOODY CHOPPERS), WITH THEIR NEW ALBUM, )IS THAT MY DAUGHTER?) ";
-					break;
-				case 5:
-					m_pMessage = "THIS MONTH IS OUR CRAZY CLEAROUT MONTH, EVERYTHING MUST GO, CDS, DVDS, STAFF, EVEN OUR CARPETS!    ";
-					break;
-				case 6:
-					m_pMessage =
-						"OUT THIS WEEK: THE THEME TUNE TO )BOYS TO GIRLS) FIRST MOVIE )SOLDIERS OF MISFORTUNE), "
-						"THE SINGLE )LET ME IN YOU)RE BODY-BAG) IS TAKEN FROM THE SOUNDTRACK ALBUM, )BOOT CAMP BOYS). "
-						"ALSO INCLUDES THE SMASH SINGLE, )PRAY IT GOES OK).    ";
-					break;
-				case 7:
-					m_pMessage =
-						"ALBUMS OUT THIS WEEK: MARYDANCING, )MUTHA O) CHRIST), FEATURING THE SINGLE )WASH HIM OFF), "
-						"ALSO CRAIG GRAYS) DEBUT, )FADE AWAY), INCLUDES THE SINGLE OF THE SAME NAME. . . ";
-					break;
-				case 8:
-					m_pMessage =
-						"ON THE FILM FRONT, A NELY COMPILED COMPILATION OF ARNOLD STEELONES GREATEST MOVIES ON DVD. "
-						"THE PACK INCLUDES THE EARLY )BY-CEP), THE CULT CLASSIC )FUTURE ANNHILATOR), AND THE HILARIOUS CROSS-DRESSING COMEDY )SISTERS). "
-						"ONE FOR ALL THE FAMILY. . . ";
-					break;
-				case 9:
-					m_pMessage = FindTimeMessage();
-					break;
-				}
-			}
+			PickStoreMessage(previousMessage, m_pMessage);
 			break;
 		case SCROLL_USED_CARS:
-			while (previousMessage == m_pMessage)
-			{
-				switch (CGeneral::GetRandomNumber() % 11)
-				{
-				case 0:
-					m_pMessage = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
-					break;
-				case 1:
-					m_pMessage = "THAT)S RIGHT, HERE AT )CAPITAL AUTO SALES) OUR VEHICLES ARE SO GOOD THAT THEY PRACTICALLY DRIVE THEMSELVES OFF OUR LOT . . .   ";
-					break;
-				case 2:
-					m_pMessage = "EASY CREDIT ON ALL CARS . . .   ";
-					break;
-				case 3:
-					m_pMessage = "FEEL LIKE A STUD IN ONE OF OUR STALLIONS OR TEST-DRIVE OUR BANSHEE, IT)S A REAL STEAL!!!   ";
-					break;
-				case 4:
-					m_pMessage = "TRY OUR HARDY PERENNIAL, IT)LL LAST YOU THE WHOLE YEAR. OUR BOBCATS AIN)T NO PUSSIES EITHER!!!   ";
-					break;
-				case 5:
-					m_pMessage = "IF IT)S A GUARANTEE YOU'RE AFTER, GO SOMEWHERE ELSE, )CAPITAL) CARS ARE THAT GOOD THEY DON)T NEED GUARANTEES!!!   ";
-					break;
-				case 6:
-					m_pMessage = "TOP DOLLAR OFFERED FOR YOUR OLD WHEELS, NOT YOUR CAR, JUST IT)S WHEELS. . .   ";
-					break;
-				case 7:
-					m_pMessage = "THAT)S RIGHT WE)RE CAR SILLY. TEST DRIVE ANY CAR, YOU WON)T WANT TO BRING IT BACK!!!   ";
-					break;
-				case 8:
-					m_pMessage = "FREE FLUFFY DICE WITH ALL PURCHASES. . .";
-					break;
-				case 9:
-					if (CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_FRENCH || CMenuManager::m_PrefsLanguage == CMenuManager::LANGUAGE_GERMAN)
-						m_pMessage = "QUICK, TAKE A LOOK AT OUR CURRENT STOCK )CAUSE THESE AUTOS ARE MOVIN) FAST . . .  ";
-					else
-						m_pMessage = "HTTP:((ROCKSTARGAMES.COM(GRANDTHEFTAUTO3(CAPITALAUTOS    ";
-					break;
-				case 10:
-					m_pMessage = FindTimeMessage();
-					break;
-				}
-			}
+			PickUsedCarsMessage(previousMessage, m_pMessage);
 			break;
 		}
 
@@ -622,8 +729,7 @@ void CScrollBar::Update()
 	}
 
 	// Scroll
-	for (int i = 0; i < ARRAY_SIZE(m_MessageBar)-1; i++)
-		m_MessageBar[i] = m_MessageBar[i + 1];
+	ScrollMessageBar(m_MessageBar, ARRAY_SIZE(m_MessageBar));
 	m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = m_Counter < 5 ? ScrollCharSet[m_pMessage[m_MessageCurrentChar] - ' '][m_Counter] : 0;
 
 	// Introduce some random displaying glitches; signs aren't supposed to be perfect :P
@@ -633,6 +739,18 @@ void CScrollBar::Update()
 	case 0xE3: m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = 0xE3;              break;
 	case 0x64: m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = ~m_MessageBar[ARRAY_SIZE(m_MessageBar)-1]; break;
 	}
+}
+
+static void
+SetScrollBarRenderStates()
+{
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RwTextureGetRaster(gpCoronaTexture[0]));
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
 }
 
 void CScrollBar::Render()
@@ -648,13 +766,7 @@ void CScrollBar::Render()
 	uint8 b = m_fIntensity * m_uBlue;
 
 	// Set render states
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RwTextureGetRaster(gpCoronaTexture[0]));
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
+	SetScrollBarRenderStates();
 
 	CVector coronaCoord, screenCoord;
 	float screenW, screenH;
@@ -730,6 +842,29 @@ void CTowerClock::Update()
 }
 
 RwIm3DVertex TempV[4];
+static void
+DrawClockHands()
+{
+	if (RwIm3DTransform(TempV, 4, nil, 0))
+	{
+		RwIm3DRenderLine(0, 1);
+		RwIm3DRenderLine(2, 3);
+		RwIm3DEnd();
+	}
+}
+
+static void
+SetClockRenderStates()
+{
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDINVSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     nil);
+}
+
 void CTowerClock::Render()
 {
 	if (TheCamera.IsSphereVisible(m_Position, m_fScale))
@@ -739,13 +874,7 @@ void CTowerClock::Render()
 		float angleMinute = 2.0f * (float)PI * (CClock::GetSeconds() + 60.0f * CClock::GetMinutes()) / 3600.0f;
 
 		// Prepare render states
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDINVSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
-		RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     nil);
+		SetClockRenderStates();
 
 		// Set vertices colors
 		RwIm3DVertexSetRGBA(&TempV[0], m_uRed, m_uGreen, m_uBlue, (uint8)(m_fIntensity * 255.0f));
@@ -772,12 +901,7 @@ void CTowerClock::Render()
 		LittleTest();
 
 		// Draw lines
-		if (RwIm3DTransform(TempV, 4, nil, 0))
-		{
-			RwIm3DRenderLine(0, 1);
-			RwIm3DRenderLine(2, 3);
-			RwIm3DEnd();
-		}
+		DrawClockHands();
 	}
 }
 
@@ -843,23 +967,23 @@ void CDigitalClock::Render()
 			{
 				for (int j = 0; j < 5; ++j) // for each row of coronas
 				{
-					if (ScrollCharSet[clockMessage[c] - ' '][i] & (1 << j))
-					{
-						coronaCoord.x = m_Position.x + (8 * c + i) * m_Size.x * m_fScale / 8.0f;
-						coronaCoord.y = m_Position.y + (8 * c + i) * m_Size.y * m_fScale / 8.0f;
-						coronaCoord.z = m_Position.z + j * m_fScale / 8.0f;
+					if (!(ScrollCharSet[clockMessage[c] - ' '][i] & (1 << j)))
+						continue;
 
-						if (CSprite::CalcScreenCoors(coronaCoord, &screenCoord, &screenW, &screenH, true))
-						{
-							CSprite::RenderBufferedOneXLUSprite(
-								screenCoord.x, screenCoord.y, screenCoord.z,
-								screenW * m_fScale * 0.12f,
-								screenW * m_fScale * 0.12f,
-								r, g, b,
-								255,
-								1.0f / screenCoord.z,
-								255);
-						}
+					coronaCoord.x = m_Position.x + (8 * c + i) * m_Size.x * m_fScale / 8.0f;
+					coronaCoord.y = m_Position.y + (8 * c + i) * m_Size.y * m_fScale / 8.0f;
+					coronaCoord.z = m_Position.z + j * m_fScale / 8.0f;
+
+					if (CSprite::CalcScreenCoors(coronaCoord, &screenCoord, &screenW, &screenH, true))
+					{
+						CSprite::RenderBufferedOneXLUSprite(
+							screenCoord.x, screenCoord.y, screenCoord.z,
+							screenW * m_fScale * 0.12f,
+							screenW * m_fScale * 0.12f,
+							r, g, b,
+							255,
+							1.0f / screenCoord.z,
+							255);
 					}
 				}
 			}

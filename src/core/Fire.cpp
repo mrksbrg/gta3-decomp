@@ -37,11 +37,86 @@ CFire::CFire()
 
 CFire::~CFire() {}
 
+static void
+MoveFlamesToHeadlights(CVehicle *veh, CEntity *entity, CVector &firePos)
+{
+	CVehicleModelInfo *mi = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->GetModelIndex()));
+	CVector ModelInfo = mi->m_positions[CAR_POS_HEADLIGHTS];
+	ModelInfo = entity->GetMatrix() * ModelInfo;
+
+	firePos.x = ModelInfo.x;
+	firePos.y = ModelInfo.y;
+	firePos.z = ModelInfo.z + 0.15f;
+}
+
+static void
+BurnPlayer(CFire *fire)
+{
+	float fDamagePlayer = 1.2f * CTimer::GetTimeStep();
+
+	((CPlayerPed *)fire->m_pEntity)->InflictDamage(
+		(CPlayerPed *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER,
+			fDamagePlayer, PEDPIECE_TORSO, 0);
+}
+
+static void
+BurnOtherPed(CFire *fire)
+{
+	float fDamagePeds = 1.2f * CTimer::GetTimeStep();
+
+	if (((CPlayerPed *)fire->m_pEntity)->InflictDamage(
+		(CPlayerPed *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER,
+		fDamagePeds, PEDPIECE_TORSO, 0)) {
+		fire->m_pEntity->bRenderScorched = true;
+	}
+}
+
+static void
+BurnPed(CFire *fire, CPed *ped)
+{
+	if (ped->bInVehicle && ped->m_pMyVehicle) {
+		if (ped->m_pMyVehicle->IsCar())
+			ped->m_pMyVehicle->m_fHealth = 75.0f;
+	} else if (fire->m_pEntity == (CPed *)FindPlayerPed()) {
+		BurnPlayer(fire);
+	} else {
+		BurnOtherPed(fire);
+	}
+}
+
+static void
+AddCarFlame(CFire *fire, const CVector &firePos)
+{
+	CParticle::AddParticle(PARTICLE_CARFLAME, firePos,
+		CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.0125f, 0.1f) * fire->m_fStrength),
+			0, fire->m_fStrength, 0, 0, 0, 0);
+
+	CGeneral::GetRandomNumber(); CGeneral::GetRandomNumber(); CGeneral::GetRandomNumber(); /* unsure why these three rands are called */
+
+	CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, firePos,
+		CVector(0.0f, 0.0f, 0.0f), 0, 0.0f, 0, 0, 0, 0);
+}
+
+static int16
+RestartFlame(CFire *fire)
+{
+	int16 nRandNumber;
+	if (CTimer::GetTimeInMilliseconds() > fire->m_nStartTime)
+		fire->m_nStartTime = CTimer::GetTimeInMilliseconds() + 400;
+
+	nRandNumber = CGeneral::GetRandomNumber() & 127;
+	return nRandNumber;
+}
+
+static bool
+IsCar(CVehicle *veh)
+{
+	return veh && veh->IsVehicle() && veh->IsCar();
+}
+
 void
 CFire::ProcessFire(void)
 {
-	float fDamagePlayer;
-	float fDamagePeds;
 	float fDamageVehicle;
 	int16 nRandNumber;
 	float fGreen;
@@ -61,24 +136,7 @@ CFire::ProcessFire(void)
 			}
 			if (ped->m_nMoveState != PEDMOVE_RUN)
 				m_vecPos.z -= 1.0f;
-			if (ped->bInVehicle && ped->m_pMyVehicle) {
-				if (ped->m_pMyVehicle->IsCar())
-					ped->m_pMyVehicle->m_fHealth = 75.0f;
-			} else if (m_pEntity == (CPed *)FindPlayerPed()) {
-				fDamagePlayer = 1.2f * CTimer::GetTimeStep();
-
-				((CPlayerPed *)m_pEntity)->InflictDamage(
-					(CPlayerPed *)m_pSource, WEAPONTYPE_FLAMETHROWER,
-						fDamagePlayer, PEDPIECE_TORSO, 0);
-			} else {
-				fDamagePeds = 1.2f * CTimer::GetTimeStep();
-
-				if (((CPlayerPed *)m_pEntity)->InflictDamage(
-					(CPlayerPed *)m_pSource, WEAPONTYPE_FLAMETHROWER,
-					fDamagePeds, PEDPIECE_TORSO, 0)) {
-					m_pEntity->bRenderScorched = true;
-				}
-			}
+			BurnPed(this, ped);
 		} else if (m_pEntity->IsVehicle()) {
 			if (veh->m_pCarFire != this) {
 				Extinguish();
@@ -103,30 +161,14 @@ CFire::ProcessFire(void)
 		m_nNextTimeToAddFlames = CTimer::GetTimeInMilliseconds() + 80;
 		firePos = m_vecPos;
 
-		if (veh && veh->IsVehicle() && veh->IsCar()) {
-			CVehicleModelInfo *mi = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(veh->GetModelIndex()));
-			CVector ModelInfo = mi->m_positions[CAR_POS_HEADLIGHTS];
-			ModelInfo = m_pEntity->GetMatrix() * ModelInfo;
-
-			firePos.x = ModelInfo.x;
-			firePos.y = ModelInfo.y;
-			firePos.z = ModelInfo.z + 0.15f;
+		if (IsCar(veh)) {
+			MoveFlamesToHeadlights(veh, m_pEntity, firePos);
 		}
 
-		CParticle::AddParticle(PARTICLE_CARFLAME, firePos,
-			CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.0125f, 0.1f) * m_fStrength),
-				0, m_fStrength, 0, 0, 0, 0);
-
-		CGeneral::GetRandomNumber(); CGeneral::GetRandomNumber(); CGeneral::GetRandomNumber(); /* unsure why these three rands are called */
-
-		CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, firePos,
-			CVector(0.0f, 0.0f, 0.0f), 0, 0.0f, 0, 0, 0, 0);
+		AddCarFlame(this, firePos);
 	}
 	if (CTimer::GetTimeInMilliseconds() < m_nExtinguishTime || m_bIsScriptFire) {
-		if (CTimer::GetTimeInMilliseconds() > m_nStartTime)
-			m_nStartTime = CTimer::GetTimeInMilliseconds() + 400;
-
-		nRandNumber = CGeneral::GetRandomNumber() & 127;
+		nRandNumber = RestartFlame(this);
 		lightpos.x = m_vecPos.x;
 		lightpos.y = m_vecPos.y;
 		lightpos.z = m_vecPos.z + 5.0f;
@@ -154,22 +196,23 @@ CFire::ReportThisFire(void)
 void
 CFire::Extinguish(void)
 {
-	if (m_bIsOngoing) {
-		if (!m_bIsScriptFire)
-			gFireManager.m_nTotalFires--;
+	if (!m_bIsOngoing)
+		return;
 
-		m_nExtinguishTime = 0;
-		m_bIsOngoing = false;
+	if (!m_bIsScriptFire)
+		gFireManager.m_nTotalFires--;
 
-		if (m_pEntity) {
-			if (m_pEntity->IsPed()) {
-				((CPed *)m_pEntity)->RestorePreviousState();
-				((CPed *)m_pEntity)->m_pFire = nil;
-			} else if (m_pEntity->IsVehicle()) {
-				((CVehicle *)m_pEntity)->m_pCarFire = nil;
-			}
-			m_pEntity = nil;
+	m_nExtinguishTime = 0;
+	m_bIsOngoing = false;
+
+	if (m_pEntity) {
+		if (m_pEntity->IsPed()) {
+			((CPed *)m_pEntity)->RestorePreviousState();
+			((CPed *)m_pEntity)->m_pFire = nil;
+		} else if (m_pEntity->IsVehicle()) {
+			((CVehicle *)m_pEntity)->m_pCarFire = nil;
 		}
+		m_pEntity = nil;
 	}
 }
 
@@ -194,58 +237,93 @@ CFireManager::StartFire(CVector pos, float size, bool propagation)
 	}
 }
 
-CFire *
-CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
+static bool
+CanCatchFire(CEntity *entityOnFire)
 {
 	CPed *ped = (CPed *)entityOnFire;
 	CVehicle *veh = (CVehicle *)entityOnFire;
 
 	if (entityOnFire->IsPed()) {
 		if (ped->m_pFire)
-			return nil;
+			return false;
 		if (!ped->IsPedInControl())
-			return nil;
+			return false;
 	} else if (entityOnFire->IsVehicle()) {
 		if (veh->m_pCarFire)
-			return nil;
+			return false;
 		if (veh->IsCar() &&  ((CAutomobile *)veh)->Damage.GetEngineStatus() >= 225)
-			return nil;
+			return false;
 	}
+	return true;
+}
+
+static void
+ReactToFire(CPed *ped, CEntity *entityOnFire, CEntity *fleeFrom)
+{
+	if (ped != FindPlayerPed()) {
+		if (fleeFrom) {
+			ped->SetFlee(fleeFrom, 10000);
+		} else {
+			CVector2D pos = entityOnFire->GetPosition();
+			ped->SetFlee(pos, 10000);
+			ped->m_fleeFrom = nil;
+		}
+		ped->bDrawLast = false;
+		ped->SetMoveState(PEDMOVE_SPRINT);
+		ped->SetMoveAnim();
+		ped->SetPedState(PED_ON_FIRE);
+	}
+}
+
+static void
+RegisterPedOnFire(CPed *ped, CEntity *entityOnFire, CEntity *fleeFrom)
+{
+	if (fleeFrom) {
+		if (ped->m_nPedType == PEDTYPE_COP) {
+			CEventList::RegisterEvent(EVENT_COP_SET_ON_FIRE, EVENT_ENTITY_PED,
+				entityOnFire, (CPed *)fleeFrom, 10000);
+		} else {
+			CEventList::RegisterEvent(EVENT_PED_SET_ON_FIRE, EVENT_ENTITY_PED,
+				entityOnFire, (CPed *)fleeFrom, 10000);
+		}
+	}
+}
+
+static void
+RegisterCarOnFire(CEntity *entityOnFire, CEntity *fleeFrom)
+{
+	if (fleeFrom) {
+		CEventList::RegisterEvent(EVENT_CAR_SET_ON_FIRE, EVENT_ENTITY_VEHICLE,
+			entityOnFire, (CPed *)fleeFrom, 10000);
+	}
+}
+
+static void
+SetVehicleOnFire(CEntity *entityOnFire, CFire *fire, CEntity *fleeFrom, CVehicle *veh)
+{
+	if (entityOnFire->IsVehicle()) {
+		veh->m_pCarFire = fire;
+		RegisterCarOnFire(entityOnFire, fleeFrom);
+	}
+}
+
+CFire *
+CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
+{
+	CPed *ped = (CPed *)entityOnFire;
+	CVehicle *veh = (CVehicle *)entityOnFire;
+
+	if (!CanCatchFire(entityOnFire))
+		return nil;
 	CFire *fire = GetNextFreeFire();
 
 	if (fire) {
 		if (entityOnFire->IsPed()) {
 			ped->m_pFire = fire;
-			if (ped != FindPlayerPed()) {
-				if (fleeFrom) {
-					ped->SetFlee(fleeFrom, 10000);
-				} else {
-					CVector2D pos = entityOnFire->GetPosition();
-					ped->SetFlee(pos, 10000);
-					ped->m_fleeFrom = nil;
-				}
-				ped->bDrawLast = false;
-				ped->SetMoveState(PEDMOVE_SPRINT);
-				ped->SetMoveAnim();
-				ped->SetPedState(PED_ON_FIRE);
-			}
-			if (fleeFrom) {
-				if (ped->m_nPedType == PEDTYPE_COP) {
-					CEventList::RegisterEvent(EVENT_COP_SET_ON_FIRE, EVENT_ENTITY_PED,
-						entityOnFire, (CPed *)fleeFrom, 10000);
-				} else {
-					CEventList::RegisterEvent(EVENT_PED_SET_ON_FIRE, EVENT_ENTITY_PED,
-						entityOnFire, (CPed *)fleeFrom, 10000);
-				}
-			}
+			ReactToFire(ped, entityOnFire, fleeFrom);
+			RegisterPedOnFire(ped, entityOnFire, fleeFrom);
 		} else {
-			if (entityOnFire->IsVehicle()) {
-				veh->m_pCarFire = fire;
-				if (fleeFrom) {
-					CEventList::RegisterEvent(EVENT_CAR_SET_ON_FIRE, EVENT_ENTITY_VEHICLE,
-						entityOnFire, (CPed *)fleeFrom, 10000);
-				}
-			}
+			SetVehicleOnFire(entityOnFire, fire, fleeFrom, veh);
 		}
 
 		fire->m_bIsOngoing = true;
@@ -359,10 +437,19 @@ CFireManager::ExtinguishPoint(CVector point, float range)
 	}
 }
 
-int32
-CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strength, bool propagation)
+static void
+EndFireOfVehicle(CVehicle *veh)
 {
-	CFire *fire;
+	if (veh->m_pCarFire)
+		veh->m_pCarFire->Extinguish();
+	if (veh->IsCar() && ((CAutomobile *)veh)->Damage.GetEngineStatus() >= 225) {
+		((CAutomobile *)veh)->Damage.SetEngineStatus(215);
+	}
+}
+
+static void
+EndFireOf(CEntity *target)
+{
 	CPed *ped = (CPed *)target;
 	CVehicle *veh = (CVehicle *)target;
 
@@ -371,13 +458,40 @@ CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strengt
 			if (ped->m_pFire)
 				ped->m_pFire->Extinguish();
 		} else if (target->IsVehicle()) {
-			if (veh->m_pCarFire)
-				veh->m_pCarFire->Extinguish();
-			if (veh->IsCar() && ((CAutomobile *)veh)->Damage.GetEngineStatus() >= 225) {
-				((CAutomobile *)veh)->Damage.SetEngineStatus(215);
-			}
+			EndFireOfVehicle(veh);
 		}
 	}
+}
+
+static void
+SetTargetOnFire(CEntity *target, CFire *fire)
+{
+	CPed *ped = (CPed *)target;
+	CVehicle *veh = (CVehicle *)target;
+
+	if (target) {
+		if (target->IsPed()) {
+			ped->m_pFire = fire;
+			if (target != FindPlayerPed()) {
+				CVector2D pos = target->GetPosition();
+				ped->SetFlee(pos, 10000);
+				ped->SetMoveAnim();
+				ped->SetPedState(PED_ON_FIRE);
+			}
+		} else if (target->IsVehicle()) {
+			veh->m_pCarFire = fire;
+		}
+	}
+}
+
+int32
+CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strength, bool propagation)
+{
+	CFire *fire;
+	CPed *ped = (CPed *)target;
+	CVehicle *veh = (CVehicle *)target;
+
+	EndFireOf(target);
 
 	fire = GetNextFreeFire();
 	fire->m_bIsOngoing = true;
@@ -393,19 +507,7 @@ CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strengt
 	fire->m_pSource = nil;
 	fire->m_nNextTimeToAddFlames = 0;
 	fire->m_fStrength = strength;
-	if (target) {
-		if (target->IsPed()) {
-			ped->m_pFire = fire;
-			if (target != FindPlayerPed()) {
-				CVector2D pos = target->GetPosition();
-				ped->SetFlee(pos, 10000);
-				ped->SetMoveAnim();
-				ped->SetPedState(PED_ON_FIRE);
-			}
-		} else if (target->IsVehicle()) {
-			veh->m_pCarFire = fire;
-		}
-	}
+	SetTargetOnFire(target, fire);
 	return fire - m_aFires;
 }
 

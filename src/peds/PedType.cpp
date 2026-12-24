@@ -40,6 +40,34 @@ CPedType::Shutdown(void)
 	debug("CPedType shut down\n");
 }
 
+static bool
+IsReturnOrComma(char *buf, ssize_t bp)
+{
+	return buf[bp] == '\r' || buf[bp] == ',';
+}
+
+static bool
+IsBeforeLineEnd(char *line, int lp)
+{
+	return line[lp] != '\n' && line[lp] != '\0';
+}
+
+static void
+SkipWord(char *line, int &lp)
+{
+	while(line[lp] != ' ' && IsBeforeLineEnd(line, lp))
+		lp++;
+	// skip white space
+	while(line[lp] == ' ')
+		lp++;
+}
+
+static bool
+IsSeparator(char *buf, ssize_t bp)
+{
+	return IsReturnOrComma(buf, bp) || buf[bp] == '\t';
+}
+
 void
 CPedType::LoadPedData(void)
 {
@@ -62,7 +90,7 @@ CPedType::LoadPedData(void)
 	for(bp = 0; bp < buflen; ){
 		// read file line by line
 		for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
-			if(buf[bp] == '\r' || buf[bp] == ',' || buf[bp] == '\t')
+			if(IsSeparator(buf, bp))
 				line[linelen++] = ' ';
 			else
 				line[linelen++] = buf[bp];
@@ -85,12 +113,7 @@ CPedType::LoadPedData(void)
 			lp += 7;
 			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
 				flags |= FindPedFlag(word);
-				// skip word
-				while(line[lp] != ' ' && line[lp] != '\n' && line[lp] != '\0')
-					lp++;
-				// skip white space
-				while(line[lp] == ' ')
-					lp++;
+				SkipWord(line, lp);
 			}
 			ms_apPedType[type]->m_threats = flags;
 		}else if(strcmp(word, "Avoid") == 0){
@@ -98,12 +121,7 @@ CPedType::LoadPedData(void)
 			lp += 6;
 			while(sscanf(&line[lp], "%s", word) == 1 && lp <= linelen){
 				flags |= FindPedFlag(word);
-				// skip word
-				while(line[lp] != ' ' && line[lp] != '\n' && line[lp] != '\0')
-					lp++;
-				// skip white space
-				while(line[lp] == ' ')
-					lp++;
+				SkipWord(line, lp);
 			}
 			ms_apPedType[type]->m_avoid = flags;
 		}else{
@@ -204,114 +222,4 @@ INITSAVEBUF
 	for(int i = 0; i < NUM_PEDTYPES; i++)
 		ReadSaveBuf(ms_apPedType[i], buf);
 VALIDATESAVEBUF(size)
-}
-
-void
-CPedStats::Initialise(void)
-{
-	int i;
-
-	debug("Initialising CPedStats...\n");
-	for(i = 0; i < NUM_PEDSTATS; i++){
-		ms_apPedStats[i] = new CPedStats;
-		ms_apPedStats[i]->m_type = PEDSTAT_PLAYER;
-		ms_apPedStats[i]->m_name[8] = 'R';	// WHAT?
-		ms_apPedStats[i]->m_fleeDistance = 20.0f;
-		ms_apPedStats[i]->m_headingChangeRate = 15.0f;
-		ms_apPedStats[i]->m_fear = 50;
-		ms_apPedStats[i]->m_temper = 50;
-		ms_apPedStats[i]->m_lawfulness = 50;
-		ms_apPedStats[i]->m_sexiness = 50;
-		ms_apPedStats[i]->m_attackStrength = 1.0f;
-		ms_apPedStats[i]->m_defendWeakness = 1.0f;
-		ms_apPedStats[i]->m_flags = 0;
-	}
-	debug("Loading pedstats data...\n");
-	CPedStats::LoadPedStats();
-	debug("CPedStats ready\n");
-}
-
-void
-CPedStats::Shutdown(void)
-{
-	int i;
-	debug("Shutting down CPedStats...\n");
-	for(i = 0; i < NUM_PEDSTATS; i++)
-		delete ms_apPedStats[i];
-	debug("CPedStats shut down\n");
-}
-
-void
-CPedStats::LoadPedStats(void)
-{
-	char *buf;
-	char line[256];
-	char name[32];
-	ssize_t bp, buflen;
-	int lp, linelen;
-	int type;
-	float fleeDist, headingChangeRate, attackStrength, defendWeakness;
-	int fear, temper, lawfullness, sexiness, flags;
-
-	type = 0;
-	buf = new char[16 * 1024];
-
-	CFileMgr::SetDir("DATA");
-	buflen = CFileMgr::LoadFile("PEDSTATS.DAT", (uint8*)buf, 16 * 1024, "r");
-	CFileMgr::SetDir("");
-
-	for(bp = 0; bp < buflen; ){
-		// read file line by line
-		for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
-			if(buf[bp] == '\r' || buf[bp] == ',' || buf[bp] == '\t')
-				line[linelen++] = ' ';
-			else
-				line[linelen++] = buf[bp];
-		}
-		bp++;
-		line[linelen] = '\0';
-
-		// skip white space
-		for(lp = 0; line[lp] <= ' '; lp++);
-
-		if(lp >= linelen ||		// FIX: game uses == here, but this is safer if we have empty lines
-		   line[lp] == '#')
-			continue;
-
-		sscanf(&line[lp], "%s %f %f %d %d %d %d %f %f %d",
-			name,
-			&fleeDist,
-			&headingChangeRate,
-			&fear,
-			&temper,
-			&lawfullness,
-			&sexiness,
-			&attackStrength,
-			&defendWeakness,
-			&flags);
-		ms_apPedStats[type]->m_type = (ePedStats)type;
-		strncpy(ms_apPedStats[type]->m_name, name, 24);	// FIX: game uses strcpy
-		ms_apPedStats[type]->m_fleeDistance = fleeDist;
-		ms_apPedStats[type]->m_headingChangeRate = headingChangeRate;
-		ms_apPedStats[type]->m_fear = fear;
-		ms_apPedStats[type]->m_temper = temper;
-		ms_apPedStats[type]->m_lawfulness = lawfullness;
-		ms_apPedStats[type]->m_sexiness = sexiness;
-		ms_apPedStats[type]->m_attackStrength = attackStrength;
-		ms_apPedStats[type]->m_defendWeakness = defendWeakness;
-		ms_apPedStats[type]->m_flags = flags;
-		type++;
-	}
-
-	delete[] buf;
-}
-
-ePedStats
-CPedStats::GetPedStatType(char *name)
-{
-	for(uint16 type = 0; type < NUM_PEDSTATS; type++)
-		if(!CGeneral::faststrcmp(ms_apPedStats[type]->m_name, name))
-			return (ePedStats) type;
-
-	return NUM_PEDSTATS;
 }

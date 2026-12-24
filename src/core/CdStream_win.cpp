@@ -190,6 +190,29 @@ CdStreamShutdown(void)
 
 
 
+static void
+SetUpRequest(CdReadInfo *pChannel, void *buffer, uint32 offset, uint32 size)
+{
+	pChannel->nStatus = STREAM_NONE;
+	pChannel->nSectorOffset = _GET_OFFSET(offset);
+	pChannel->nSectorsToRead = size;
+	pChannel->pBuffer = buffer;
+	pChannel->bLocked = 0;
+}
+
+static void
+WakeStreamThread(void)
+{
+	if ( !ReleaseSemaphore(gCdStreamSema, 1, nil) )
+		printf("Signal Sema Error\n");
+}
+
+static bool
+IsChannelBusy(CdReadInfo *pChannel)
+{
+	return pChannel->nSectorsToRead != 0 || pChannel->bReading;
+}
+
 int32
 CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 {
@@ -212,19 +235,14 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 	
 	if ( _gbCdStreamAsync )
 	{
-		if ( pChannel->nSectorsToRead != 0 || pChannel->bReading )
+		if (IsChannelBusy(pChannel))
 			return STREAM_NONE;
 		
-		pChannel->nStatus = STREAM_NONE;
-		pChannel->nSectorOffset = _GET_OFFSET(offset);
-		pChannel->nSectorsToRead = size;
-		pChannel->pBuffer = buffer;
-		pChannel->bLocked = 0;
+		SetUpRequest(pChannel, buffer, offset, size);
 		
 		AddToQueue(&gChannelRequestQ, channel);
 
-		if ( !ReleaseSemaphore(gCdStreamSema, 1, nil) )
-			printf("Signal Sema Error\n");
+		WakeStreamThread();
 
 #ifdef REPLAY_HARNESS
 		// Harness mode: finish the read now, so the order in which models arrive (and
@@ -267,6 +285,27 @@ CdStreamRead(int32 channel, void *buffer, uint32 offset, uint32 size)
 		return STREAM_SUCCESS;
 }
 
+static int32
+GetAsyncStatus(CdReadInfo *pChannel)
+{
+	if ( pChannel->bReading )
+		return STREAM_READING;
+	
+	if ( pChannel->nSectorsToRead != 0 )
+		return STREAM_WAITING;
+	
+	if ( pChannel->nStatus != STREAM_NONE )
+	{
+		int32 status = pChannel->nStatus;
+		
+		pChannel->nStatus = STREAM_NONE;
+		
+		return status;
+	}
+	
+	return STREAM_NONE;
+}
+
 int32
 CdStreamGetStatus(int32 channel)
 {
@@ -275,24 +314,7 @@ CdStreamGetStatus(int32 channel)
 	ASSERT( pChannel != nil );
 	
 	if ( _gbCdStreamAsync )
-	{
-		if ( pChannel->bReading )
-			return STREAM_READING;
-		
-		if ( pChannel->nSectorsToRead != 0 )
-			return STREAM_WAITING;
-		
-		if ( pChannel->nStatus != STREAM_NONE )
-		{
-			int32 status = pChannel->nStatus;
-			
-			pChannel->nStatus = STREAM_NONE;
-			
-			return status;
-		}
-		
-		return STREAM_NONE;
-	}
+		return GetAsyncStatus(pChannel);
 	
 	if ( _gbCdStreamOverlapped )
 	{
@@ -397,6 +419,61 @@ RemoveFirstInQueue(Queue *queue)
 	queue->head = (queue->head + 1) % queue->size;
 }
 
+static void
+WakeWaitingReader(CdReadInfo *pChannel)
+{
+	if ( pChannel->bLocked )
+	{
+		ASSERT( pChannel->pDoneSemaphore != nil );
+		// Deadlock fix 2
+#ifdef FIX_BUGS
+		pChannel->bLocked = 0;
+#endif
+		ReleaseSemaphore(pChannel->pDoneSemaphore, 1, NULL);
+	}
+}
+
+static void
+ReadAndWait(CdReadInfo *pChannel)
+{
+	SetFilePointer(pChannel->hFile, pChannel->nSectorOffset * CDSTREAM_SECTOR_SIZE, nil, FILE_BEGIN);
+
+	DWORD NumberOfBytesRead;
+	if ( ReadFile(pChannel->hFile,
+			pChannel->pBuffer,
+			pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE,
+			&NumberOfBytesRead,
+			NULL) )
+	{
+		pChannel->nStatus = STREAM_NONE;
+	}
+}
+
+static void
+ReadOverlapped(CdReadInfo *pChannel)
+{
+	DWORD NumberOfBytesTransferred;
+	
+	if ( ReadFile(pChannel->hFile,
+			pChannel->pBuffer,
+			pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE,
+			NULL,
+			&pChannel->Overlapped) )
+	{
+		pChannel->nStatus = STREAM_NONE;
+	}
+	// Beware: This is blocking call (because of last parameter)
+	else if ( GetLastError() == ERROR_IO_PENDING
+			&& GetOverlappedResult(pChannel->hFile, &pChannel->Overlapped, &NumberOfBytesTransferred, TRUE) )
+	{
+		pChannel->nStatus = STREAM_NONE;
+	}
+	else
+	{
+		pChannel->nStatus = STREAM_ERROR;
+	}
+}
+
 DWORD
 WINAPI CdStreamThread(LPVOID lpThreadParameter)
 {
@@ -423,43 +500,14 @@ WINAPI CdStreamThread(LPVOID lpThreadParameter)
 				ASSERT(pChannel->hFile != nil );
 				ASSERT(pChannel->pBuffer != nil );
 				
-				DWORD NumberOfBytesTransferred;
-				
-				if ( ReadFile(pChannel->hFile,
-						pChannel->pBuffer,
-						pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE,
-						NULL,
-						&pChannel->Overlapped) )
-				{
-					pChannel->nStatus = STREAM_NONE;
-				}
-				// Beware: This is blocking call (because of last parameter)
-				else if ( GetLastError() == ERROR_IO_PENDING
-						&& GetOverlappedResult(pChannel->hFile, &pChannel->Overlapped, &NumberOfBytesTransferred, TRUE) )
-				{
-					pChannel->nStatus = STREAM_NONE;
-				}
-				else
-				{
-					pChannel->nStatus = STREAM_ERROR;
-				}
+				ReadOverlapped(pChannel);
 			}
 			else
 			{
 				ASSERT(pChannel->hFile != nil );
 				ASSERT(pChannel->pBuffer != nil );
 				
-				SetFilePointer(pChannel->hFile, pChannel->nSectorOffset * CDSTREAM_SECTOR_SIZE, nil, FILE_BEGIN);
-
-				DWORD NumberOfBytesRead;
-				if ( ReadFile(pChannel->hFile,
-						pChannel->pBuffer,
-						pChannel->nSectorsToRead * CDSTREAM_SECTOR_SIZE,
-						&NumberOfBytesRead,
-						NULL) )
-				{
-					pChannel->nStatus = STREAM_NONE;
-				}
+				ReadAndWait(pChannel);
 			}
 		}
 		
@@ -467,15 +515,7 @@ WINAPI CdStreamThread(LPVOID lpThreadParameter)
 		
 		pChannel->nSectorsToRead = 0;
 		
-		if ( pChannel->bLocked )
-		{
-			ASSERT( pChannel->pDoneSemaphore != nil );
-			// Deadlock fix 2
-#ifdef FIX_BUGS
-			pChannel->bLocked = 0;
-#endif
-			ReleaseSemaphore(pChannel->pDoneSemaphore, 1, NULL);
-		}
+		WakeWaitingReader(pChannel);
 		
 		pChannel->bReading = false;
 	}

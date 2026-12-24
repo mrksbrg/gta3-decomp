@@ -1,0 +1,438 @@
+#include "common.h"
+
+#include "main.h"
+#include "Draw.h"
+#include "World.h"
+#include "Vehicle.h"
+#include "Train.h"
+#include "Automobile.h"
+#include "Ped.h"
+#include "PlayerPed.h"
+#include "Wanted.h"
+#include "Pad.h"
+#include "ControllerConfig.h"
+#include "General.h"
+#include "ZoneCull.h"
+#include "SurfaceTable.h"
+#include "WaterLevel.h"
+#include "World.h"
+#include "Garages.h"
+#include "Replay.h"
+#include "CutsceneMgr.h"
+#include "Renderer.h"
+#include "MBlur.h"
+#include "Text.h"
+#include "Hud.h"
+#include "DMAudio.h"
+#include "FileMgr.h"
+#include "Frontend.h"
+#include "SceneEdit.h"
+#include "Pools.h"
+#include "Debug.h"
+#include "GenericGameStorage.h"
+#include "MemoryCard.h"
+#include "Camera.h"
+
+#define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
+
+/*
+ * On PS2 the transition happens between Cams[0] and Cams[1].
+ * On PC the whole system has been changed.
+ */
+void
+CCamera::StartTransition(int16 newMode)
+{
+	bool switchSyphonMode = false;
+	bool switchPedToCar = false;
+	bool switchFromFight = false;
+	bool switchFromFixed = false;
+	bool switch1stPersonToVehicle = false;
+	float betaOffset, targetBeta, camBeta, deltaBeta;
+	int door;
+	bool vehicleVertical;
+
+#ifndef PS2_CAM_TRANSITION
+	m_bItsOkToLookJustAtThePlayer = false;
+	m_fFractionInterToStopMoving = 0.25f;
+	m_fFractionInterToStopCatchUp = 0.75f;
+
+	if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+	   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
+	   Cams[ActiveCam].Mode == CCam::MODE_SYPHON ||
+	   Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
+		if(newMode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+		   newMode == CCam::MODE_FOLLOWPED ||
+		   newMode == CCam::MODE_SYPHON ||
+		   newMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+			m_bItsOkToLookJustAtThePlayer = true;
+		if(newMode == CCam::MODE_CAM_ON_A_STRING)
+			switchPedToCar = true;
+	}
+#endif
+
+	if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT && newMode == CCam::MODE_SYPHON)
+		switchSyphonMode = true;
+	if(Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM && newMode == CCam::MODE_FOLLOWPED)
+		switchFromFight = true;
+#ifndef PS2_CAM_TRANSITION
+	if(Cams[ActiveCam].Mode == CCam::MODE_FIXED)
+		switchFromFixed = true;
+#endif
+
+	m_bUseTransitionBeta = false;
+
+	if((Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
+	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	    Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	    Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+	    Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT) &&
+	   pTargetEntity->IsPed()){
+		float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
+		((CPed*)pTargetEntity)->m_fRotationCur = angle;
+		((CPed*)pTargetEntity)->m_fRotationDest = angle;
+	}
+
+#ifdef PS2_CAM_TRANSITION
+	ActiveCam = (ActiveCam+1)%2;
+	Cams[ActiveCam].Init();
+	Cams[ActiveCam].Mode = newMode;
+#endif
+
+	Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
+	Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+	Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
+	Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
+	Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
+
+	if(newMode == CCam::MODE_SNIPER ||
+	   newMode == CCam::MODE_ROCKETLAUNCHER ||
+	   newMode == CCam::MODE_M16_1STPERSON ||
+	   newMode == CCam::MODE_SNIPER_RUNABOUT ||
+	   newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	   newMode == CCam::MODE_1STPERSON_RUNABOUT ||
+	   newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	   newMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	   newMode == CCam::MODE_HELICANNON_1STPERSON)
+		Cams[ActiveCam].Alpha = 0.0f;
+
+	// PS2 also copies values to ActiveCam here
+	switch(Cams[ActiveCam].Mode)
+	case CCam::MODE_SNIPER_RUNABOUT:
+	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
+	case CCam::MODE_1STPERSON_RUNABOUT:
+	case CCam::MODE_M16_1STPERSON_RUNABOUT:
+	case CCam::MODE_FIGHT_CAM_RUNABOUT:
+		if(newMode == CCam::MODE_CAM_ON_A_STRING || newMode == CCam::MODE_BEHINDBOAT)
+			switch1stPersonToVehicle = true;
+
+	switch(newMode){
+	case CCam::MODE_BEHINDCAR:
+#ifdef PS2_CAM_TRANSITION
+		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
+		Cams[ActiveCam].Beta = Cams[(ActiveCam+1)%2].Beta;
+#endif
+		Cams[ActiveCam].BetaSpeed = 0.0f;
+		break;
+
+	case CCam::MODE_BEHINDBOAT:
+#ifdef PS2_CAM_TRANSITION
+		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
+		Cams[ActiveCam].Beta = Cams[(ActiveCam+1)%2].Beta;
+#endif
+		Cams[ActiveCam].BetaSpeed = 0.0f;
+		break;
+
+	case CCam::MODE_FOLLOWPED:
+		// Getting out of vehicle normally
+		betaOffset = DEGTORAD(55.0f);
+#ifdef PS2_CAM_TRANSITION
+		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
+#endif
+		if(m_bJustCameOutOfGarage){
+			m_bUseTransitionBeta = true;
+/*
+			// weird logic...
+			if(CMenuManager::m_ControlMethod == CONTROL_CLASSIC)
+				Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
+			else if(Cams[ActiveCam].Front.x != 0.0f && Cams[ActiveCam].Front.y != 0.0f)	// && is wrong here
+				Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
+			else
+				Cams[ActiveCam].m_fTransitionBeta = 0.0f;
+*/
+			// this is better:
+			if(Cams[ActiveCam].Front.x != 0.0f || Cams[ActiveCam].Front.y != 0.0f)
+#ifdef PS2_CAM_TRANSITION
+				Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[(ActiveCam+1)%2].Front.x, Cams[(ActiveCam+1)%2].Front.y) + PI;
+#else
+				Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) + PI;
+#endif
+			else
+				Cams[ActiveCam].m_fTransitionBeta = 0.0f;
+		}
+		if(m_bTargetJustCameOffTrain)
+			m_bCamDirectlyInFront = true;
+#ifdef PS2_CAM_TRANSITION
+		if(Cams[(ActiveCam+1)%2].Mode != CCam::MODE_CAM_ON_A_STRING)
+#else
+		if(Cams[ActiveCam].Mode != CCam::MODE_CAM_ON_A_STRING)
+#endif
+			break;
+		m_bUseTransitionBeta = true;
+		vehicleVertical = false;
+		if(((CPed*)pTargetEntity)->m_carInObjective &&
+		   ((CPed*)pTargetEntity)->m_carInObjective->GetForward().x == 0.0f &&
+		   ((CPed*)pTargetEntity)->m_carInObjective->GetForward().y == 0.0f)
+			vehicleVertical = true;
+		if(vehicleVertical){
+			Cams[ActiveCam].m_fTransitionBeta = 0.0f;
+			break;
+		}
+#ifdef PS2_CAM_TRANSITION
+		camBeta = CGeneral::GetATanOfXY(Cams[(ActiveCam+1)%2].Front.x, Cams[(ActiveCam+1)%2].Front.y);
+#else
+		camBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+#endif
+		if(((CPed*)pTargetEntity)->m_carInObjective)
+			targetBeta = CGeneral::GetATanOfXY(((CPed*)pTargetEntity)->m_carInObjective->GetForward().x, ((CPed*)pTargetEntity)->m_carInObjective->GetForward().y);
+		else
+			targetBeta = camBeta;
+		deltaBeta = targetBeta - camBeta;
+		while(deltaBeta >= PI) deltaBeta -= 2*PI;
+		while(deltaBeta < -PI) deltaBeta += 2*PI;
+		deltaBeta = Abs(deltaBeta);
+
+		door = FindPlayerPed()->m_vehDoor;
+		if(deltaBeta > HALFPI){
+			if(((CPed*)pTargetEntity)->m_carInObjective){
+				if(((CPed*)pTargetEntity)->m_carInObjective->IsUpsideDown()){
+					if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+						betaOffset = -DEGTORAD(95.0f);
+				}else{
+					if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+						betaOffset = -DEGTORAD(95.0f);
+				}
+			}
+			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
+		}else{
+			if(((CPed*)pTargetEntity)->m_carInObjective){
+				if(((CPed*)pTargetEntity)->m_carInObjective->IsUpsideDown()){
+					if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+						betaOffset = -DEGTORAD(55.0f);
+					else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+						betaOffset = DEGTORAD(95.0f);
+				}else{
+					if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+						betaOffset = -DEGTORAD(55.0f);
+					else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+						betaOffset = DEGTORAD(95.0f);
+				}
+			}
+			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
+		}
+		break;
+
+	case CCam::MODE_SNIPER:
+	case CCam::MODE_ROCKETLAUNCHER:
+	case CCam::MODE_M16_1STPERSON:
+	case CCam::MODE_SNIPER_RUNABOUT:
+	case CCam::MODE_ROCKETLAUNCHER_RUNABOUT:
+	case CCam::MODE_1STPERSON_RUNABOUT:
+	case CCam::MODE_M16_1STPERSON_RUNABOUT:
+	case CCam::MODE_FIGHT_CAM_RUNABOUT:
+	case CCam::MODE_HELICANNON_1STPERSON:
+		if(FindPlayerVehicle())
+			Cams[ActiveCam].Beta = Atan2(FindPlayerVehicle()->GetForward().x, FindPlayerVehicle()->GetForward().y);
+		else
+			Cams[ActiveCam].Beta = Atan2(PLAYER->GetForward().x, PLAYER->GetForward().y);
+		break;
+
+	case CCam::MODE_SYPHON:
+#ifdef PS2_CAM_TRANSITION
+		Cams[ActiveCam].Beta = Cams[(ActiveCam+1)%2].Beta;
+		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
+#endif
+		Cams[ActiveCam].Alpha = 0.0f;
+		Cams[ActiveCam].AlphaSpeed = 0.0f;
+		break;
+
+	case CCam::MODE_CAM_ON_A_STRING:
+		// Get into vehicle
+		betaOffset = DEGTORAD(57.0f);
+#ifdef PS2_CAM_TRANSITION
+		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
+#endif
+		if(!m_bLookingAtPlayer || m_bJustCameOutOfGarage)
+			break;
+		m_bUseTransitionBeta = true;
+		targetBeta = CGeneral::GetATanOfXY(pTargetEntity->GetForward().x, pTargetEntity->GetForward().y);
+#ifdef PS2_CAM_TRANSITION
+		camBeta = CGeneral::GetATanOfXY(Cams[(ActiveCam+1)%2].Front.x, Cams[(ActiveCam+1)%2].Front.y);
+#else
+		camBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+#endif
+		deltaBeta = targetBeta - camBeta;
+		while(deltaBeta >= PI) deltaBeta -= 2*PI;
+		while(deltaBeta < -PI) deltaBeta += 2*PI;
+		deltaBeta = Abs(deltaBeta);
+#ifndef PS2_CAM_TRANSITION
+		switchFromFixed = Cams[ActiveCam].Mode == CCam::MODE_FIXED;
+		if(switchFromFixed){
+			Cams[ActiveCam].m_fTransitionBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+			break;
+		}
+#endif
+
+		door = FindPlayerPed()->m_vehDoor;
+		if(deltaBeta > HALFPI){
+			if(((CVehicle*)pTargetEntity)->IsUpsideDown()){
+				if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)	// BUG: game checks LF twice
+					betaOffset = -DEGTORAD(57.0f);
+			}else{
+				if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+					betaOffset = -DEGTORAD(57.0f);
+			}
+			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
+		}else{
+			if(((CVehicle*)pTargetEntity)->IsUpsideDown()){
+				if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+					betaOffset = -DEGTORAD(57.0f);
+				else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+					betaOffset = DEGTORAD(57.0f);
+			}else{
+				if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+					betaOffset = -DEGTORAD(57.0f);
+				else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+					betaOffset = DEGTORAD(57.0f);
+			}
+			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
+		}
+		break;
+
+	case CCam::MODE_PED_DEAD_BABY:
+#ifdef PS2_CAM_TRANSITION
+		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
+#endif
+		Cams[ActiveCam].Alpha = DEGTORAD(15.0f);
+		break;
+
+#ifdef PS2_CAM_TRANSITION
+	case CCam::MODE_PLAYER_FALLEN_WATER:
+		Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
+		break;
+#endif
+
+	case CCam::MODE_FIGHT_CAM:
+#ifdef PS2_CAM_TRANSITION
+		Cams[ActiveCam].Source = Cams[(ActiveCam+1)%2].Source;
+#endif
+		Cams[ActiveCam].Beta = 0.0f;
+		Cams[ActiveCam].BetaSpeed = 0.0f;
+		Cams[ActiveCam].Alpha = 0.0f;
+		Cams[ActiveCam].AlphaSpeed = 0.0f;
+		break;
+	}
+
+#ifndef PS2_CAM_TRANSITION
+	Cams[ActiveCam].Init();
+	Cams[ActiveCam].Mode = newMode;
+
+	m_uiTransitionDuration = 1350;
+	if(switchSyphonMode)
+		m_uiTransitionDuration = 1800;
+	else if(switchFromFight)
+		m_uiTransitionDuration = 750;
+	else if(switchPedToCar){
+		m_fFractionInterToStopMoving = 0.2f;
+		m_fFractionInterToStopCatchUp = 0.8f;
+		m_uiTransitionDuration = 950;
+	}else if(switchFromFixed){
+		m_fFractionInterToStopMoving = 0.05f;
+		m_fFractionInterToStopCatchUp = 0.95f;
+	}else if(switch1stPersonToVehicle){
+		m_fFractionInterToStopMoving = 0.0f;
+		m_fFractionInterToStopCatchUp = 1.0f;
+		m_uiTransitionDuration = 1;
+	}else
+		m_uiTransitionDuration = 1350;	// already set above
+#else
+	if(switchSyphonMode)
+		m_uiTransitionDuration = 1800;
+	else if(switchFromFight)
+		m_uiTransitionDuration = 750;
+	else
+		m_uiTransitionDuration = 1350;
+#endif
+	m_uiTransitionState = 1;
+	m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
+	m_uiTransitionJUSTStarted = 1;
+#ifndef PS2_CAM_TRANSITION
+	if(m_vecDoingSpecialInterPolation){
+		m_cvecStartingSourceForInterPol = SourceDuringInter;
+		m_cvecStartingTargetForInterPol = TargetDuringInter;
+		m_cvecStartingUpForInterPol = UpDuringInter;
+		m_fStartingAlphaForInterPol = m_fAlphaDuringInterPol;
+		m_fStartingBetaForInterPol = m_fBetaDuringInterPol;
+	}else{
+		m_cvecStartingSourceForInterPol = Cams[ActiveCam].Source;
+		m_cvecStartingTargetForInterPol = Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter;
+		m_cvecStartingUpForInterPol = Cams[ActiveCam].Up;
+		m_fStartingAlphaForInterPol = Cams[ActiveCam].m_fTrueAlpha;
+		m_fStartingBetaForInterPol = Cams[ActiveCam].m_fTrueBeta;
+	}
+	Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
+	Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
+	Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
+	Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
+	Cams[ActiveCam].Mode = newMode;	// already done above
+	Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+	m_uiTransitionState = 1;	// these three already done above
+	m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
+	m_uiTransitionJUSTStarted = 1;
+	m_fStartingFOVForInterPol = Cams[ActiveCam].FOV;
+	m_cvecSourceSpeedAtStartInter = Cams[ActiveCam].m_cvecSourceSpeedOverOneFrame;
+	m_cvecTargetSpeedAtStartInter = Cams[ActiveCam].m_cvecTargetSpeedOverOneFrame;
+	m_cvecUpSpeedAtStartInter = Cams[ActiveCam].m_cvecUpOverOneFrame;
+	m_fAlphaSpeedAtStartInter = Cams[ActiveCam].m_fAlphaSpeedOverOneFrame;
+	m_fBetaSpeedAtStartInter = Cams[ActiveCam].m_fBetaSpeedOverOneFrame;
+	m_fFOVSpeedAtStartInter = Cams[ActiveCam].m_fFovSpeedOverOneFrame;
+	Cams[ActiveCam].ResetStatics = true;
+	if(!m_bLookingAtPlayer && m_bScriptParametersSetForInterPol){
+		m_fFractionInterToStopMoving = m_fScriptPercentageInterToStopMoving;
+		m_fFractionInterToStopCatchUp = m_fScriptPercentageInterToCatchUp;
+		m_uiTransitionDuration = m_fScriptTimeForInterPolation;
+	}
+#endif
+}
+
+void
+CCamera::StartTransitionWhenNotFinishedInter(int16 mode)
+{
+#ifdef PS2_CAM_TRANSITION
+	m_vecOldSourceForInter = GetPosition();
+	m_vecOldFrontForInter = GetForward();
+	m_vecOldUpForInter = GetUp();
+	m_vecOldFOVForInter = CDraw::GetFOV();
+#endif
+	m_vecDoingSpecialInterPolation = true;
+	StartTransition(mode);
+}
+
+#ifndef PS2_CAM_TRANSITION
+void
+CCamera::StoreValuesDuringInterPol(CVector &source, CVector &target, CVector &up, float &FOV)
+{
+	SourceDuringInter = source;
+	TargetDuringInter = target;
+	UpDuringInter = up;
+	FOVDuringInter = FOV;
+	CVector Dist = source - TargetDuringInter;
+	float DistOnGround = Dist.Magnitude2D();
+	m_fBetaDuringInterPol = CGeneral::GetATanOfXY(Dist.x, Dist.y);
+	m_fAlphaDuringInterPol = CGeneral::GetATanOfXY(DistOnGround, Dist.z);
+}
+
+#endif

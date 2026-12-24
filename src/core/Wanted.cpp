@@ -75,39 +75,45 @@ CWanted::NumOfHelisRequired()
 	}
 }
 
+static void
+SetChaosForLevel(CWanted *wanted, int32 level)
+{
+	wanted->ClearQdCrimes();
+	switch (level) {
+	case 0:
+		wanted->m_nChaos = 0;
+		break;
+	case 1:
+		wanted->m_nChaos = 60;
+		break;
+	case 2:
+		wanted->m_nChaos = 220;
+		break;
+	case 3:
+		wanted->m_nChaos = 420;
+		break;
+	case 4:
+		wanted->m_nChaos = 820;
+		break;
+	case 5:
+		wanted->m_nChaos = 1620;
+		break;
+	case 6:
+		wanted->m_nChaos = 3220;
+		break;
+	default:
+		break;
+	}
+	wanted->UpdateWantedLevel();
+}
+
 void
 CWanted::SetWantedLevel(int32 level)
 {
 	if (level > MaximumWantedLevel)
 		level = MaximumWantedLevel;
 
-	ClearQdCrimes();
-	switch (level) {
-	case 0:
-		m_nChaos = 0;
-		break;
-	case 1:
-		m_nChaos = 60;
-		break;
-	case 2:
-		m_nChaos = 220;
-		break;
-	case 3:
-		m_nChaos = 420;
-		break;
-	case 4:
-		m_nChaos = 820;
-		break;
-	case 5:
-		m_nChaos = 1620;
-		break;
-	case 6:
-		m_nChaos = 3220;
-		break;
-	default:
-		break;
-	}
-	UpdateWantedLevel();
+	SetChaosForLevel(this, level);
 }
 
 void
@@ -176,6 +182,22 @@ CWanted::ClearQdCrimes()
 		m_aCrimes[i].m_nType = CRIME_NONE;
 }
 
+static bool
+IsSameCrime(const CCrimeBeingQd &crime, eCrimeType type, int32 id)
+{
+	return crime.m_nType == type && crime.m_nId == id;
+}
+
+static int
+FindFreeCrime(CWanted *wanted)
+{
+	int i;
+	for(i = 0; i < 16; i++)
+		if(wanted->m_aCrimes[i].m_nType == CRIME_NONE)
+			break;
+	return i;
+}
+
 // returns whether the crime had been reported already
 bool
 CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool reported, bool policeDoesntCare)
@@ -183,7 +205,7 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 	int i;
 
 	for(i = 0; i < 16; i++)
-		if(m_aCrimes[i].m_nType == type && m_aCrimes[i].m_nId == id){
+		if(IsSameCrime(m_aCrimes[i], type, id)){
 			if(m_aCrimes[i].m_bReported)
 				return true;
 			if(reported)
@@ -191,9 +213,7 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 			return false;
 		}
 
-	for(i = 0; i < 16; i++)
-		if(m_aCrimes[i].m_nType == CRIME_NONE)
-			break;
+	i = FindFreeCrime(this);
 	if(i < 16){
 		m_aCrimes[i].m_nType = type;
 		m_aCrimes[i].m_nId = id;
@@ -205,22 +225,38 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 	return false;
 }
 
-void
-CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare)
+static float
+GetCrimeSensitivity(CWanted *wanted)
+{
+	float sensitivity;
+
+	if(CDarkel::FrenzyOnGoing())
+		sensitivity = wanted->m_fCrimeSensitivity*0.3f;
+	else
+		sensitivity = wanted->m_fCrimeSensitivity;
+	return sensitivity;
+}
+
+static float
+GetChaosOfCrime(CWanted *wanted, bool policeDoesntCare)
 {
 	float sensitivity, chaos;
 	int wantedLevelDrop;
 
-	if(CDarkel::FrenzyOnGoing())
-		sensitivity = m_fCrimeSensitivity*0.3f;
-	else
-		sensitivity = m_fCrimeSensitivity;
+	sensitivity = GetCrimeSensitivity(wanted);
 
 	wantedLevelDrop = Min(CCullZones::GetWantedLevelDrop(), 100);
 
 	chaos = (1.0f - wantedLevelDrop/100.0f) * sensitivity;
 	if (policeDoesntCare)
 		chaos *= 0.333f;
+	return chaos;
+}
+
+void
+CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare)
+{
+	float chaos = GetChaosOfCrime(this, policeDoesntCare);
 	switch(type){
 	case CRIME_POSSESSION_GUN:
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
@@ -280,6 +316,53 @@ CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesnt
 	UpdateWantedLevel();
 }
 
+static void
+SetLevelForChaos(CWanted *wanted)
+{
+	if (wanted->m_nChaos >= 0 && wanted->m_nChaos < 40) {
+		wanted->m_nWantedLevel = 0;
+		wanted->m_MaximumLawEnforcerVehicles = 0;
+		wanted->m_MaxCops = 0;
+		wanted->m_RoadblockDensity = 0;
+	}
+	else if (wanted->m_nChaos >= 40 && wanted->m_nChaos < 200) {
+		wanted->m_nWantedLevel = 1;
+		wanted->m_MaximumLawEnforcerVehicles = 1;
+		wanted->m_MaxCops = 1;
+		wanted->m_RoadblockDensity = 0;
+	}
+	else if (wanted->m_nChaos >= 200 && wanted->m_nChaos < 400) {
+		wanted->m_nWantedLevel = 2;
+		wanted->m_MaximumLawEnforcerVehicles = 2;
+		wanted->m_MaxCops = 3;
+		wanted->m_RoadblockDensity = 0;
+	}
+	else if (wanted->m_nChaos >= 400 && wanted->m_nChaos < 800) {
+		wanted->m_nWantedLevel = 3;
+		wanted->m_MaximumLawEnforcerVehicles = 2;
+		wanted->m_MaxCops = 4;
+		wanted->m_RoadblockDensity = 4;
+	}
+	else if (wanted->m_nChaos >= 800 && wanted->m_nChaos < 1600) {
+		wanted->m_nWantedLevel = 4;
+		wanted->m_MaximumLawEnforcerVehicles = 2;
+		wanted->m_MaxCops = 6;
+		wanted->m_RoadblockDensity = 8;
+	}
+	else if (wanted->m_nChaos >= 1600 && wanted->m_nChaos < 3200) {
+		wanted->m_nWantedLevel = 5;
+		wanted->m_MaximumLawEnforcerVehicles = 3;
+		wanted->m_MaxCops = 8;
+		wanted->m_RoadblockDensity = 10;
+	}
+	else if (wanted->m_nChaos >= 3200) {
+		wanted->m_nWantedLevel = 6;
+		wanted->m_MaximumLawEnforcerVehicles = 3;
+		wanted->m_MaxCops = 10;
+		wanted->m_RoadblockDensity = 12;
+	}
+}
+
 void
 CWanted::UpdateWantedLevel()
 {
@@ -288,134 +371,131 @@ CWanted::UpdateWantedLevel()
 	if (m_nChaos > nMaximumWantedLevel)
 		m_nChaos = nMaximumWantedLevel;
 
-	if (m_nChaos >= 0 && m_nChaos < 40) {
-		m_nWantedLevel = 0;
-		m_MaximumLawEnforcerVehicles = 0;
-		m_MaxCops = 0;
-		m_RoadblockDensity = 0;
-	}
-	else if (m_nChaos >= 40 && m_nChaos < 200) {
-		m_nWantedLevel = 1;
-		m_MaximumLawEnforcerVehicles = 1;
-		m_MaxCops = 1;
-		m_RoadblockDensity = 0;
-	}
-	else if (m_nChaos >= 200 && m_nChaos < 400) {
-		m_nWantedLevel = 2;
-		m_MaximumLawEnforcerVehicles = 2;
-		m_MaxCops = 3;
-		m_RoadblockDensity = 0;
-	}
-	else if (m_nChaos >= 400 && m_nChaos < 800) {
-		m_nWantedLevel = 3;
-		m_MaximumLawEnforcerVehicles = 2;
-		m_MaxCops = 4;
-		m_RoadblockDensity = 4;
-	}
-	else if (m_nChaos >= 800 && m_nChaos < 1600) {
-		m_nWantedLevel = 4;
-		m_MaximumLawEnforcerVehicles = 2;
-		m_MaxCops = 6;
-		m_RoadblockDensity = 8;
-	}
-	else if (m_nChaos >= 1600 && m_nChaos < 3200) {
-		m_nWantedLevel = 5;
-		m_MaximumLawEnforcerVehicles = 3;
-		m_MaxCops = 8;
-		m_RoadblockDensity = 10;
-	}
-	else if (m_nChaos >= 3200) {
-		m_nWantedLevel = 6;
-		m_MaximumLawEnforcerVehicles = 3;
-		m_MaxCops = 10;
-		m_RoadblockDensity = 12;
-	}
+	SetLevelForChaos(this);
 
 	if (CurrWantedLevel != m_nWantedLevel)
 		m_nLastWantedLevelChange = CTimer::GetTimeInMilliseconds();
+}
+
+static bool
+IsPoliceCarNear(CVehicle *vehicle, const CVector &posn, float radius)
+{
+	return vehicle &&
+	       vehicle->bIsLawEnforcer &&
+	       IsPoliceVehicleModel(vehicle->GetModelIndex()) &&
+	       vehicle != FindPlayerVehicle() &&
+	       vehicle->GetStatus() != STATUS_ABANDONED && vehicle->GetStatus() != STATUS_WRECKED &&
+	       (posn - vehicle->GetPosition()).Magnitude() < radius;
+}
+
+static bool
+IsCopNear(CPed *ped, const CVector &posn, float radius)
+{
+	return ped &&
+		IsPolicePedModel(ped->GetModelIndex()) &&
+		(posn - ped->GetPosition()).Magnitude() < radius;
+}
+
+static int
+AddIfCopNear(int i, const CVector &posn, float radius, int numPolice)
+{
+	CPed *ped;
+	ped = CPools::GetPedPool()->GetSlot(i);
+	if(IsCopNear(ped, posn, radius))
+		numPolice++;
+	return numPolice;
 }
 
 int32
 CWanted::WorkOutPolicePresence(CVector posn, float radius)
 {
 	int i;
-	CPed *ped;
 	CVehicle *vehicle;
 	int numPolice = 0;
 
 	i = CPools::GetPedPool()->GetSize();
 	while(--i >= 0){
-		ped = CPools::GetPedPool()->GetSlot(i);
-		if(ped &&
-		   IsPolicePedModel(ped->GetModelIndex()) &&
-		   (posn - ped->GetPosition()).Magnitude() < radius)
-			numPolice++;
+		numPolice = AddIfCopNear(i, posn, radius, numPolice);
 	}
 
 	i = CPools::GetVehiclePool()->GetSize();
 	while(--i >= 0){
 		vehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if(vehicle &&
-		   vehicle->bIsLawEnforcer &&
-		   IsPoliceVehicleModel(vehicle->GetModelIndex()) &&
-		   vehicle != FindPlayerVehicle() &&
-		   vehicle->GetStatus() != STATUS_ABANDONED && vehicle->GetStatus() != STATUS_WRECKED &&
-		   (posn - vehicle->GetPosition()).Magnitude() < radius)
+		if(IsPoliceCarNear(vehicle, posn, radius))
 			numPolice++;
 	}
 
 	return numPolice;
 }
 
+static void
+SortCops(CWanted *wanted)
+{
+	bool fixed = true;
+	for (int i = 0; i < ARRAY_SIZE(wanted->m_pCops); i++) {
+		if (!wanted->m_pCops[i]) {
+			for (int j = i; j < ARRAY_SIZE(wanted->m_pCops); j++) {
+				if (wanted->m_pCops[j]) {
+					wanted->m_pCops[i] = wanted->m_pCops[j];
+					wanted->m_pCops[j] = nil;
+					fixed = false;
+					break;
+				}
+			}
+			if (fixed)
+				break;
+		}
+	}
+}
+
+static int
+CountCops(CWanted *wanted, bool &orderMessedUp)
+{
+	int currCopNum = 0;
+	bool foundEmptySlot = false;
+	for (int i = 0; i < ARRAY_SIZE(wanted->m_pCops); i++) {
+		if (wanted->m_pCops[i]) {
+			++currCopNum;
+			if (foundEmptySlot)
+				orderMessedUp = true;
+		} else {
+			foundEmptySlot = true;
+		}
+	}
+	return currCopNum;
+}
+
+static void
+UpdateLevelOfChaos(CWanted *wanted)
+{
+	if (wanted->m_nWantedLevel > 1) {
+		wanted->m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
+	} else {
+		float radius = 18.0f;
+		CVector playerPos = FindPlayerCoors();
+		if (CWanted::WorkOutPolicePresence(playerPos, radius) == 0) {
+			wanted->m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
+			wanted->m_nChaos = Max(0, wanted->m_nChaos - 1);
+			wanted->UpdateWantedLevel();
+		}
+	}
+	wanted->UpdateCrimesQ();
+}
+
 void
 CWanted::Update(void)
 {
 	if (CTimer::GetTimeInMilliseconds() - m_nLastUpdateTime > 1000) {
-		if (m_nWantedLevel > 1) {
-			m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
-		} else {
-			float radius = 18.0f;
-			CVector playerPos = FindPlayerCoors();
-			if (WorkOutPolicePresence(playerPos, radius) == 0) {
-				m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
-				m_nChaos = Max(0, m_nChaos - 1);
-				UpdateWantedLevel();
-			}
-		}
-		UpdateCrimesQ();
+		UpdateLevelOfChaos(this);
 		bool orderMessedUp = false;
-		int currCopNum = 0;
-		bool foundEmptySlot = false;
-		for (int i = 0; i < ARRAY_SIZE(m_pCops); i++) {
-			if (m_pCops[i]) {
-				++currCopNum;
-				if (foundEmptySlot)
-					orderMessedUp = true;
-			} else {
-				foundEmptySlot = true;
-			}
-		}
+		int currCopNum = CountCops(this, orderMessedUp);
 		if (currCopNum != m_CurrentCops) {
 			printf("CopPursuit total messed up: re-setting\n");
 			m_CurrentCops = currCopNum;
 		}
 		if (orderMessedUp) {
 			printf("CopPursuit pointer list messed up: re-sorting\n");
-			bool fixed = true;
-			for (int i = 0; i < ARRAY_SIZE(m_pCops); i++) {
-				if (!m_pCops[i]) {
-					for (int j = i; j < ARRAY_SIZE(m_pCops); j++) {
-						if (m_pCops[j]) {
-							m_pCops[i] = m_pCops[j];
-							m_pCops[j] = nil;
-							fixed = false;
-							break;
-						}
-					}
-					if (fixed)
-						break;
-				}
-			}
+			SortCops(this);
 		}
 	}
 }

@@ -129,23 +129,45 @@ CCullZones::LoadTempFile(void)
 	return false;
 }
 
+static void
+WriteTempFile(int fd)
+{
+	CFileMgr::Write(fd, (char*)&CCullZones::NumCullZones, sizeof(CCullZones::NumCullZones));
+	CFileMgr::Write(fd, (char*)CCullZones::aZones, sizeof(CCullZones::aZones));
+	CFileMgr::Write(fd, (char*)&CCullZones::NumAttributeZones, sizeof(CCullZones::NumAttributeZones));
+	CFileMgr::Write(fd, (char*)&CCullZones::aAttributeZones, sizeof(CCullZones::aAttributeZones));
+	CFileMgr::Write(fd, (char*)pTempArrayIndices, NUMTEMPINDICES*sizeof(uint16));
+	CFileMgr::Write(fd, (char*)&TempEntityIndicesUsed, sizeof(TempEntityIndicesUsed));
+	CFileMgr::Write(fd, (char*)&CCullZones::aPointersToBigBuildingsForBuildings, sizeof(CCullZones::aPointersToBigBuildingsForBuildings));
+	CFileMgr::Write(fd, (char*)&CCullZones::aPointersToBigBuildingsForTreadables, sizeof(CCullZones::aPointersToBigBuildingsForTreadables));
+	CFileMgr::CloseFile(fd);
+}
+
 void
 CCullZones::SaveTempFile(void)
 {
 	int fd = CFileMgr::OpenFileForWriting("cullzone.tmp");
 	if (fd != 0) {
-		CFileMgr::Write(fd, (char*)&NumCullZones, sizeof(NumCullZones));
-		CFileMgr::Write(fd, (char*)aZones, sizeof(aZones));
-		CFileMgr::Write(fd, (char*)&NumAttributeZones, sizeof(NumAttributeZones));
-		CFileMgr::Write(fd, (char*)&aAttributeZones, sizeof(aAttributeZones));
-		CFileMgr::Write(fd, (char*)pTempArrayIndices, NUMTEMPINDICES*sizeof(uint16));
-		CFileMgr::Write(fd, (char*)&TempEntityIndicesUsed, sizeof(TempEntityIndicesUsed));
-		CFileMgr::Write(fd, (char*)&aPointersToBigBuildingsForBuildings, sizeof(aPointersToBigBuildingsForBuildings));
-		CFileMgr::Write(fd, (char*)&aPointersToBigBuildingsForTreadables, sizeof(aPointersToBigBuildingsForTreadables));
-		CFileMgr::CloseFile(fd);
+		WriteTempFile(fd);
 	}
 }
 
+
+static void
+LinkBuildingIfClose(CBuilding *building, CBuilding *building2, int i, int j)
+{
+	if ((building2->GetPosition() - building->GetPosition()).Magnitude() < 5.0f) {
+		CCullZones::aPointersToBigBuildingsForBuildings[j] = i;
+	}
+}
+
+static void
+LinkTreadableIfClose(CBuilding *building, int i, int j, CTreadable *treadable)
+{
+	if ((treadable->GetPosition() - building->GetPosition()).Magnitude() < 5.0f) {
+		CCullZones::aPointersToBigBuildingsForTreadables[j] = i;
+	}
+}
 
 void
 CCullZones::BuildListForBigBuildings()
@@ -160,9 +182,7 @@ CCullZones::BuildListForBigBuildings()
 			CBuilding *building2 = CPools::GetBuildingPool()->GetSlot(j);
 			if (building2 == nil || building2->bIsBIGBuilding) continue;
 			if (CModelInfo::GetModelInfo(building2->GetModelIndex()) == nonlod) {
-				if ((building2->GetPosition() - building->GetPosition()).Magnitude() < 5.0f) {
-					aPointersToBigBuildingsForBuildings[j] = i;
-				}
+				LinkBuildingIfClose(building, building2, i, j);
 			}
 		}
 
@@ -170,9 +190,7 @@ CCullZones::BuildListForBigBuildings()
 			CTreadable *treadable = CPools::GetTreadablePool()->GetSlot(j);
 			if (treadable == nil || treadable->bIsBIGBuilding) continue;
 			if (CModelInfo::GetModelInfo(treadable->GetModelIndex()) == nonlod) {
-				if ((treadable->GetPosition() - building->GetPosition()).Magnitude() < 5.0f) {
-					aPointersToBigBuildingsForTreadables[j] = i;
-				}
+				LinkTreadableIfClose(building, i, j, treadable);
 			}
 		}
 	}
@@ -310,6 +328,14 @@ CCullZones::FindCullZoneForCoors(CVector coors)
 	return -1;
 }
 
+static bool
+IsInAttributeZone(const CVector &coors, const CAttributeZone &zone)
+{
+	return coors.x >= zone.minx && coors.x <= zone.maxx &&
+	       coors.y >= zone.miny && coors.y <= zone.maxy &&
+	       coors.z >= zone.minz && coors.z <= zone.maxz;
+}
+
 int32
 CCullZones::FindAttributesForCoors(CVector coors, int32 *wantedLevel)
 {
@@ -320,9 +346,7 @@ CCullZones::FindAttributesForCoors(CVector coors, int32 *wantedLevel)
 		*wantedLevel = 0;
 	attribs = 0;
 	for(i = 0; i < NumAttributeZones; i++)
-		if(coors.x >= aAttributeZones[i].minx && coors.x <= aAttributeZones[i].maxx &&
-		   coors.y >= aAttributeZones[i].miny && coors.y <= aAttributeZones[i].maxy &&
-		   coors.z >= aAttributeZones[i].minz && coors.z <= aAttributeZones[i].maxz){
+		if(IsInAttributeZone(coors, aAttributeZones[i])){
 			attribs |= aAttributeZones[i].attributes;
 			if(wantedLevel)
 				*wantedLevel = Max(*wantedLevel, aAttributeZones[i].wantedLevel);
@@ -339,9 +363,7 @@ CCullZones::FindZoneWithStairsAttributeForPlayer(void)
 	coors = FindPlayerCoors();
 	for(i = 0; i < NumAttributeZones; i++)
 		if(aAttributeZones[i].attributes & ATTRZONE_STAIRS &&
-		   coors.x >= aAttributeZones[i].minx && coors.x <= aAttributeZones[i].maxx &&
-		   coors.y >= aAttributeZones[i].miny && coors.y <= aAttributeZones[i].maxy &&
-		   coors.z >= aAttributeZones[i].minz && coors.z <= aAttributeZones[i].maxz)
+		   IsInAttributeZone(coors, aAttributeZones[i]))
 			return &aAttributeZones[i];
 	return nil;
 }
@@ -468,6 +490,16 @@ CCullZones::CompressIndicesArray()
 }
 
 // Get three random indices for this group of a zone
+static int
+CountUsedIndices(int32 start, int32 size)
+{
+	int numIndices = 0;
+	for(int i = 0; i < size; i++)
+		if(pTempArrayIndices[start + i] != 0xFFFF)
+			numIndices++;
+	return numIndices;
+}
+
 bool
 CCullZones::PickRandomSetForGroup(int32 zone, int32 group, uint16 *set)
 {
@@ -478,10 +510,7 @@ CCullZones::PickRandomSetForGroup(int32 zone, int32 group, uint16 *set)
 	if(size <= 0)
 		return false;
 
-	int numIndices = 0;
-	for(int i = 0; i < size; i++)
-		if(pTempArrayIndices[start + i] != 0xFFFF)
-			numIndices++;
+	int numIndices = CountUsedIndices(start, size);
 	if(numIndices < 3)
 		return false;
 
@@ -500,6 +529,19 @@ CCullZones::PickRandomSetForGroup(int32 zone, int32 group, uint16 *set)
 	return true;
 }
 
+static int
+CountMatches(int32 start, int32 size, uint16 *set)
+{
+	int n = 0;
+	for (int j = 0; j < size; j++) {
+		for (int k = 0; k < 3; k++) {
+			if (pTempArrayIndices[start+j] == set[k])
+				n++;
+		}
+	}
+	return n;
+}
+
 bool
 CCullZones::DoWeHaveMoreThanXOccurencesOfSet(int32 count, uint16 *set)
 {
@@ -514,13 +556,7 @@ CCullZones::DoWeHaveMoreThanXOccurencesOfSet(int32 count, uint16 *set)
 			if(size <= 0) continue;
 
 			// check if the set is a subset of the group
-			int n = 0;
-			for (int j = 0; j < size; j++) {
-				for (int k = 0; k < 3; k++) {
-					if (pTempArrayIndices[start+j] == set[k])
-						n++;
-				}
-			}
+			int n = CountMatches(start, size, set);
 			// yes it is
 			if(n == 3){
 				curCount++;
@@ -545,13 +581,7 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 			if(size <= 0) continue;
 
 			// check if the set is a subset of the group
-			int n = 0;
-			for(int j = 0; j < size; j++){
-				for(int k = 0; k < 3; k++){
-					if(pTempArrayIndices[start+j] == set[k])
-						n++;
-				}
-			}
+			int n = CountMatches(start, size, set);
 
 			// yes it is, so replace it
 			if(n == 3){
@@ -572,6 +602,24 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 		}
 }
 
+static void
+CountIndicesOfZone(int i, int &j)
+{
+	CCullZones::aZones[i].m_numBuildings = 0;
+	CCullZones::aZones[i].m_numTreadablesPlus10m = 0;
+	CCullZones::aZones[i].m_numTreadables = 0;
+
+	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[0]; k++)
+		if(pTempArrayIndices[j++] != 0xFFFF)
+			CCullZones::aZones[i].m_numBuildings++;
+	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[1]; k++)
+		if(pTempArrayIndices[j++] != 0xFFFF)
+			CCullZones::aZones[i].m_numTreadablesPlus10m++;
+	for(int k = 0; k < CCullZones::aZones[i].m_groupIndexCount[2]; k++)
+		if(pTempArrayIndices[j++] != 0xFFFF)
+			CCullZones::aZones[i].m_numTreadables++;
+}
+
 void
 CCullZones::TidyUpAndMergeLists(uint16 *extraIndices, int32 numExtraIndices)
 {
@@ -589,19 +637,7 @@ CCullZones::TidyUpAndMergeLists(uint16 *extraIndices, int32 numExtraIndices)
 				start++;
 
 		aZones[i].m_indexStart = start;
-		aZones[i].m_numBuildings = 0;
-		aZones[i].m_numTreadablesPlus10m = 0;
-		aZones[i].m_numTreadables = 0;
-
-		for(int k = 0; k < aZones[i].m_groupIndexCount[0]; k++)
-			if(pTempArrayIndices[j++] != 0xFFFF)
-				aZones[i].m_numBuildings++;
-		for(int k = 0; k < aZones[i].m_groupIndexCount[1]; k++)
-			if(pTempArrayIndices[j++] != 0xFFFF)
-				aZones[i].m_numTreadablesPlus10m++;
-		for(int k = 0; k < aZones[i].m_groupIndexCount[2]; k++)
-			if(pTempArrayIndices[j++] != 0xFFFF)
-				aZones[i].m_numTreadables++;
+		CountIndicesOfZone(i, j);
 	}
 
 	// Now copy the actually used indices
@@ -656,18 +692,24 @@ CCullZone::DoStuffLeavingZone_OneBuilding(uint16 i)
 	}
 }
 
+static void
+ShowTreadable(uint16 i)
+{
+	int16 bb;
+	CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = false;
+	CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled2 = false;
+	bb = CCullZones::aPointersToBigBuildingsForTreadables[i];
+	if(bb != -1)
+		CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = false;
+}
+
 void
 CCullZone::DoStuffLeavingZone_OneTreadableBoth(uint16 i)
 {
-	int16 bb;
 	int j;
 
 	if(i < NUMUNCOMPRESSED){
-		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled = false;
-		CPools::GetTreadablePool()->GetSlot(i)->bZoneCulled2 = false;
-		bb = CCullZones::aPointersToBigBuildingsForTreadables[i];
-		if(bb != -1)
-			CPools::GetBuildingPool()->GetSlot(bb)->bZoneCulled = false;
+		ShowTreadable(i);
 	}else{
 		i -= NUMUNCOMPRESSED;
 		for(j = 0; j < 3; j++)

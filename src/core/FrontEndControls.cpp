@@ -234,6 +234,13 @@ CMenuPictureAndText::AddPicture(CSprite2d *sprite, float positionX, float positi
 	m_sprites[i].m_sprite.m_color = color;
 }
 
+static void
+SetTextScale(bool bSetTextScale, const CVector2D &textScale)
+{
+	if(bSetTextScale)
+		CFont::SetScale(textScale.x, textScale.y);
+}
+
 void
 CMenuPictureAndText::Draw(CRGBA const &,CRGBA const &, float x, float y)
 {
@@ -242,15 +249,13 @@ CMenuPictureAndText::Draw(CRGBA const &,CRGBA const &, float x, float y)
 	for(i = 0; i < m_numSprites; i++)
 		m_sprites[i].Draw(m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 	for(i = 0; i < m_numTexts; i++)
 		if(m_bWrap)
 			m_texts[i].DrawShWrap(m_position.x+x, m_position.y+y, m_wrapX, m_oldWrapx);
 		else
 			m_texts[i].Draw(m_position.x+x, m_position.y+y);
-	if(m_bSetTextScale)
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
+	SetTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
@@ -316,20 +321,27 @@ CMenuMultiChoice::SetNewOldTextScale(bool bTextScale, const CVector2D &newScale,
 	m_bSetTitleTextScale = bTitleTextScale;
 }
 
+static void
+RestoreTextScale(bool bSetTextScale, const CVector2D &oldTextScale)
+{
+	if(bSetTextScale){
+		CFont::DrawFonts();
+		CFont::SetScale(oldTextScale.x, oldTextScale.y);
+	}
+}
+
 void
 CMenuMultiChoice::Draw(CRGBA const &optionHighlight ,CRGBA const &titleHighlight, float x, float y)
 {
 	int i;
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_cursor == -1)
 		m_title.Draw(m_position.x+x, m_position.y+y);
 	else
 		m_title.Draw(titleHighlight, m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	if(m_cursor == -1)
 		for(i = 0; i < m_numOptions; i++)
@@ -342,10 +354,7 @@ CMenuMultiChoice::Draw(CRGBA const &optionHighlight ,CRGBA const &titleHighlight
 				m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 		}
 
-	if(m_bSetTextScale){
-		CFont::DrawFonts();
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
-	}
+	RestoreTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
@@ -353,12 +362,10 @@ CMenuMultiChoice::DrawNormal(float x, float y)
 {
 	int i;
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	m_title.Draw(m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	for(i = 0; i < m_numOptions; i++)
 		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
@@ -374,15 +381,13 @@ CMenuMultiChoice::DrawHighlighted(CRGBA const &titleHighlight, float x, float y)
 {
 	int i;
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_cursor == -1)
 		m_title.Draw(m_position.x+x, m_position.y+y);
 	else
 		m_title.Draw(titleHighlight, m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	for(i = 0; i < m_numOptions; i++)
 		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
@@ -813,15 +818,13 @@ CMenuMultiChoiceTwoLines::Draw(CRGBA const &optionHighlight ,CRGBA const &titleH
 {
 	int i;
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_cursor == -1)
 		m_title.Draw(m_position.x+x, m_position.y+y);
 	else
 		m_title.Draw(titleHighlight, m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	if(m_cursor == -1)
 		for(i = 0; i < m_numOptions; i++)
@@ -834,10 +837,7 @@ CMenuMultiChoiceTwoLines::Draw(CRGBA const &optionHighlight ,CRGBA const &titleH
 				m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 		}
 
-	if(m_bSetTextScale){
-		CFont::DrawFonts();
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
-	}
+	RestoreTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
@@ -845,12 +845,10 @@ CMenuMultiChoiceTwoLines::DrawNormal(float x, float y)
 {
 	int i;
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	m_title.Draw(m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	for(i = 0; i < m_numOptions; i++)
 		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
@@ -866,15 +864,13 @@ CMenuMultiChoiceTwoLines::DrawHighlighted(CRGBA const &titleHighlight, float x, 
 {
 	int i;
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_cursor == -1)
 		m_title.Draw(m_position.x+x, m_position.y+y);
 	else
 		m_title.Draw(titleHighlight, m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	for(i = 0; i < m_numOptions; i++)
 		m_options[i].Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
@@ -1054,15 +1050,13 @@ CMenuOnOff::Draw(CRGBA const &optionHighlight, CRGBA const &titleHighlight, floa
 		m_options[1].m_text = TheText.Get("FEM_ON");
 	}
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_bActive)
 		m_title.Draw(titleHighlight, m_position.x+x, m_position.y+y);
 	else
 		m_title.Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	if(m_bActive){
 		if(m_title.m_bSelected)
@@ -1076,8 +1070,7 @@ CMenuOnOff::Draw(CRGBA const &optionHighlight, CRGBA const &titleHighlight, floa
 			m_options[0].Draw(m_position.x+x, m_position.y+y);
 	}
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
+	SetTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
@@ -1091,20 +1084,17 @@ CMenuOnOff::DrawNormal(float x, float y)
 		m_options[1].m_text = TheText.Get("FEM_ON");
 	}
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	m_title.Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	if(m_title.m_bSelected)
 		m_options[1].Draw(m_position.x+x, m_position.y+y);
 	else
 		m_options[0].Draw(m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
+	SetTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
@@ -1118,23 +1108,20 @@ CMenuOnOff::DrawHighlighted(CRGBA const &titleHighlight, float x, float y)
 		m_options[1].m_text = TheText.Get("FEM_ON");
 	}
 
-	if(m_bSetTextScale && m_bSetTitleTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale && m_bSetTitleTextScale, m_textScale);
 	if(m_bActive)
 		m_title.Draw(titleHighlight, m_position.x+x, m_position.y+y);
 	else
 		m_title.Draw(CRGBA(0,0,0,0), m_position.x+x, m_position.y+y, false);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_textScale.x, m_textScale.y);
+	SetTextScale(m_bSetTextScale, m_textScale);
 
 	if(m_title.m_bSelected)
 		m_options[1].Draw(m_position.x+x, m_position.y+y);
 	else
 		m_options[0].Draw(m_position.x+x, m_position.y+y);
 
-	if(m_bSetTextScale)
-		CFont::SetScale(m_oldTextScale.x, m_oldTextScale.y);
+	SetTextScale(m_bSetTextScale, m_oldTextScale);
 }
 
 void
@@ -1211,6 +1198,29 @@ CMenuSlider::AddTitle(wchar *text, float positionX, float positionY)
 
 static CRGBA SELECTED_TEXT_COLOR_0(255, 182, 48, 255);
 
+static void
+DrawSolidBar(CMenuSlider *slider, const CRGBA &leftCol, float x, float y)
+{
+	CRGBA shadowCol = slider->m_box.GetShadowColor();
+	float f = slider->m_value/1000.0f;
+	CVector2D boxPos = slider->m_box.m_position + slider->m_position + CVector2D(x,y);
+	if(slider->m_box.m_bDropShadow)
+		CSprite2d::DrawRect(
+			CRect(boxPos.x + X(slider->m_box.m_shadowOffset.x),
+			      boxPos.y + Y(slider->m_box.m_shadowOffset.y),
+			      boxPos.x + X(slider->m_box.m_shadowOffset.x) + slider->m_size[0].x,
+			      boxPos.y + Y(slider->m_box.m_shadowOffset.y) + slider->m_size[0].y),
+			shadowCol);
+	CSprite2d::DrawRect(
+		CRect(boxPos.x, boxPos.y,
+		      boxPos.x + slider->m_size[0].x, boxPos.y + slider->m_size[0].y),
+		slider->m_colors[1]);
+	CSprite2d::DrawRect(
+		CRect(boxPos.x, boxPos.y,
+		      boxPos.x + slider->m_size[0].x*f, boxPos.y + slider->m_size[0].y),
+		leftCol);
+}
+
 void
 CMenuSlider::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -1224,24 +1234,7 @@ CMenuSlider::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, flo
 
 		if(m_style == 1){
 			// solid bar
-			CRGBA shadowCol = m_box.GetShadowColor();
-			float f = m_value/1000.0f;
-			CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
-			if(m_box.m_bDropShadow)
-				CSprite2d::DrawRect(
-					CRect(boxPos.x + X(m_box.m_shadowOffset.x),
-					      boxPos.y + Y(m_box.m_shadowOffset.y),
-					      boxPos.x + X(m_box.m_shadowOffset.x) + m_size[0].x,
-					      boxPos.y + Y(m_box.m_shadowOffset.y) + m_size[0].y),
-					shadowCol);
-			CSprite2d::DrawRect(
-				CRect(boxPos.x, boxPos.y,
-				      boxPos.x + m_size[0].x, boxPos.y + m_size[0].y),
-				m_colors[1]);
-			CSprite2d::DrawRect(
-				CRect(boxPos.x, boxPos.y,
-				      boxPos.x + m_size[0].x*f, boxPos.y + m_size[0].y),
-				selectionCol);
+			DrawSolidBar(this, selectionCol, x, y);
 		}else if(m_style == 0){
 			// ticks...
 			CVector2D boxPos = m_box.m_position + m_position + CVector2D(x,y);
@@ -1536,6 +1529,20 @@ CMenuLineLister::AddTextLine(wchar *left, wchar *right)
 	return true;
 }
 
+static int
+LimitAlpha(int alpha)
+{
+	if(alpha < 0) alpha = 0;
+	if(alpha > 255) alpha = 255;
+	return alpha;
+}
+
+static bool
+IsOutsideLine(float position, int line, float lineSpacing)
+{
+	return position < line*lineSpacing || position >= (line+1)*lineSpacing;
+}
+
 void
 CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight, float x, float y)
 {
@@ -1552,7 +1559,7 @@ CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight,
 	}
 	// this is a weird condition....
 	for(i = 0;
-	    m_scrollPosition < i*m_lineSpacing || m_scrollPosition >= (i+1)*m_lineSpacing;
+	    IsOutsideLine(m_scrollPosition, i, m_lineSpacing);
 	    i++);
 
 	float screenPos = 0.0f;
@@ -1564,9 +1571,7 @@ CMenuLineLister::Draw(const CRGBA &optionHighlight, const CRGBA &titleHighlight,
 		else
 			m_lineFade[i] = 4.0f*Abs(m_scrollSpeed);
 		int newAlpha = m_lineAlphas[i] + m_lineFade[i];
-		if(newAlpha < 0) newAlpha = 0;
-		if(newAlpha > 255) newAlpha = 255;
-		m_lineAlphas[i] = newAlpha;
+		m_lineAlphas[i] = LimitAlpha(newAlpha);
 
 		uint8 alpha = m_linesLeft[i].m_shadowColor.alpha;
 

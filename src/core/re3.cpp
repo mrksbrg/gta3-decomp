@@ -325,6 +325,75 @@ const char *iniKeyboardButtons[] = {"ESC","F1","F2","F3","F4","F5","F6","F7","F8
 	"PADENTER", "SCROLL","PAUSE","BACKSP","TAB","CAPSLK","ENTER","LSHIFT","RSHIFT","SHIFT","LCTRL","RCTRL","LALT",
 	"RALT", "LWIN", "RWIN", "APPS", "NULL"};
 
+static int
+FindKey(char *binding, int contType)
+{
+	int contKey;
+	if (contType == JOYSTICK) {
+		char *temp;
+		contKey = strtol(binding, &temp, 0);
+
+	} else if (contType == KEYBOARD || contType == OPTIONAL_EXTRA) {
+		if (strlen(binding) == 1) {
+			contKey = binding[0];
+		} else if(strcmp(binding, "SPC") == 0) {
+			contKey = ' ';
+		} else {
+			for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
+				if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
+					contKey = 1000 + k;
+					break;
+				}
+			}
+		}
+	} else if (contType == MOUSE) {
+		for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
+			if(strcmp(binding, iniMouseButtons[k]) == 0) {
+				contKey = 1 + k;
+				break;
+			}
+		}
+	}
+	return contKey;
+}
+
+static void
+LoadBindingsOfAction(int32 i, char *value)
+{
+	for (char *binding = strtok(value,", "); binding != nil; binding = strtok(nil, ", ")) {
+		int contType = -1;
+		for (int32 k = 0; k < ARRAY_SIZE(iniControllerTypes); k++) {
+			int len = strlen(iniControllerTypes[k]);
+			if (strncmp(binding, iniControllerTypes[k], len) == 0) {
+				contType = k;
+				binding += len;
+				break;
+			}
+		}
+		if (contType == -1)
+			continue;
+
+		int contKey = FindKey(binding, contType);
+		
+		ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)i, contKey, (eControllerType)contType);
+	}
+}
+
+static void
+LoadBindings(void)
+{
+	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++) {
+		char value[128];
+		if (ReadIniIfExists("Bindings", iniControllerActions[i], value, 128)) {
+			for (int32 j = 0; j < MAX_CONTROLLERTYPES; j++){
+				ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)i, (eControllerType)j);
+			}
+
+			LoadBindingsOfAction(i, value);
+		}
+	}
+}
+
 void LoadINIControllerSettings()
 {
 #ifdef DETECT_JOYSTICK_MENU
@@ -367,56 +436,25 @@ void LoadINIControllerSettings()
 		ControlsManager.ms_padButtonsInited = cfg.get("Bindings").size() != 0 ? 16 : 0;
 	}
 
-	for (int32 i = 0; i < MAX_CONTROLLERACTIONS; i++) {
-		char value[128];
-		if (ReadIniIfExists("Bindings", iniControllerActions[i], value, 128)) {
-			for (int32 j = 0; j < MAX_CONTROLLERTYPES; j++){
-				ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)i, (eControllerType)j);
-			}
+	LoadBindings();
+}
 
-			for (char *binding = strtok(value,", "); binding != nil; binding = strtok(nil, ", ")) {
-				int contType = -1;
-				for (int32 k = 0; k < ARRAY_SIZE(iniControllerTypes); k++) {
-					int len = strlen(iniControllerTypes[k]);
-					if (strncmp(binding, iniControllerTypes[k], len) == 0) {
-						contType = k;
-						binding += len;
-						break;
-					}
-				}
-				if (contType == -1)
-					continue;
+static void
+PrintBinding(int32 i, int32 k, char *next)
+{
+	if (k == JOYSTICK) {
+		snprintf(next, 32, "%s%d,", iniControllerTypes[k], ControlsManager.m_aSettings[i][k].m_Key);
 
-				int contKey;
-				if (contType == JOYSTICK) {
-					char *temp;
-					contKey = strtol(binding, &temp, 0);
+	} else if (k == KEYBOARD || k == OPTIONAL_EXTRA) {
+		if (ControlsManager.m_aSettings[i][k].m_Key == ' ')
+			snprintf(next, 32, "%sSPC,", iniControllerTypes[k]);
+		else if (ControlsManager.m_aSettings[i][k].m_Key < 256)
+			snprintf(next, 32, "%s%c,", iniControllerTypes[k], ControlsManager.m_aSettings[i][k].m_Key);
+		else
+			snprintf(next, 32, "%s%s,", iniControllerTypes[k], iniKeyboardButtons[ControlsManager.m_aSettings[i][k].m_Key - 1000]);
 
-				} else if (contType == KEYBOARD || contType == OPTIONAL_EXTRA) {
-					if (strlen(binding) == 1) {
-						contKey = binding[0];
-					} else if(strcmp(binding, "SPC") == 0) {
-						contKey = ' ';
-					} else {
-						for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
-							if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
-								contKey = 1000 + k;
-								break;
-							}
-						}
-					}
-				} else if (contType == MOUSE) {
-					for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
-						if(strcmp(binding, iniMouseButtons[k]) == 0) {
-							contKey = 1 + k;
-							break;
-						}
-					}
-				}
-				
-				ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)i, contKey, (eControllerType)contType);
-			}
-		}
+	} else if (k == MOUSE) {
+		snprintf(next, 32, "%s%s,", iniControllerTypes[k], iniMouseButtons[ControlsManager.m_aSettings[i][k].m_Key - 1]);
 	}
 }
 
@@ -436,20 +474,7 @@ void SaveINIControllerSettings()
 			for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++){
 				if (ControlsManager.m_aSettings[i][k].m_ContSetOrder == j) {
 					char next[32];
-					if (k == JOYSTICK) {
-						snprintf(next, 32, "%s%d,", iniControllerTypes[k], ControlsManager.m_aSettings[i][k].m_Key);
-
-					} else if (k == KEYBOARD || k == OPTIONAL_EXTRA) {
-						if (ControlsManager.m_aSettings[i][k].m_Key == ' ')
-							snprintf(next, 32, "%sSPC,", iniControllerTypes[k]);
-						else if (ControlsManager.m_aSettings[i][k].m_Key < 256)
-							snprintf(next, 32, "%s%c,", iniControllerTypes[k], ControlsManager.m_aSettings[i][k].m_Key);
-						else
-							snprintf(next, 32, "%s%s,", iniControllerTypes[k], iniKeyboardButtons[ControlsManager.m_aSettings[i][k].m_Key - 1000]);
-
-					} else if (k == MOUSE) {
-						snprintf(next, 32, "%s%s,", iniControllerTypes[k], iniMouseButtons[ControlsManager.m_aSettings[i][k].m_Key - 1]);
-					}
+					PrintBinding(i, k, next);
 					strcat(value, next);
 					break;
 				}
@@ -474,6 +499,36 @@ void SaveINIControllerSettings()
 	ini.write(cfg);
 }
 
+static void
+LoadScreenSettings(void)
+{
+	ReadIniIfExists("Audio", "DynamicAcoustics", &FrontEndMenuManager.m_PrefsDMA);
+	ReadIniIfExists("Display", "Brightness", &FrontEndMenuManager.m_PrefsBrightness);
+	ReadIniIfExists("Display", "DrawDistance", &FrontEndMenuManager.m_PrefsLOD);
+	ReadIniIfExists("Display", "Subtitles", &FrontEndMenuManager.m_PrefsShowSubtitles);
+	ReadIniIfExists("Graphics", "AspectRatio", &FrontEndMenuManager.m_PrefsUseWideScreen);
+	ReadIniIfExists("Graphics", "VSync", &FrontEndMenuManager.m_PrefsVsyncDisp);
+	ReadIniIfExists("Graphics", "FrameLimiter", &FrontEndMenuManager.m_PrefsFrameLimiter);
+	ReadIniIfExists("Graphics", "Trails", &CMBlur::BlurOn);
+	ReadIniIfExists("General", "SkinFile", FrontEndMenuManager.m_PrefsSkinFile, 256);
+	ReadIniIfExists("Controller", "Method", &FrontEndMenuManager.m_ControlMethod);
+	ReadIniIfExists("General", "Language", &FrontEndMenuManager.m_PrefsLanguage);
+}
+
+static void
+LoadInputAndSoundSettings(void)
+{
+	ReadIniIfExists("Controller", "HeadBob1stPerson", &TheCamera.m_bHeadBob);
+	ReadIniIfExists("Controller", "VerticalMouseSens", &TheCamera.m_fMouseAccelVertical);
+	ReadIniIfExists("Controller", "HorizantalMouseSens", &TheCamera.m_fMouseAccelHorzntl);
+	ReadIniIfExists("Controller", "InvertMouseVertically", &MousePointerStateHelper.bInvertVertically);
+	ReadIniIfExists("Controller", "DisableMouseSteering", &CVehicle::m_bDisableMouseSteering);
+	ReadIniIfExists("Controller", "Vibration", &FrontEndMenuManager.m_PrefsUseVibration);
+	ReadIniIfExists("Audio", "SfxVolume", &FrontEndMenuManager.m_PrefsSfxVolume);
+	ReadIniIfExists("Audio", "MusicVolume", &FrontEndMenuManager.m_PrefsMusicVolume);
+	ReadIniIfExists("Audio", "Radio", &FrontEndMenuManager.m_PrefsRadioStation);
+}
+
 bool LoadINISettings()
 {
 	if (!ini.read(cfg))
@@ -488,30 +543,12 @@ bool LoadINISettings()
 #else
 	ReadIniIfExists("Graphics", "VideoMode", &FrontEndMenuManager.m_nDisplayVideoMode);
 #endif
-	ReadIniIfExists("Controller", "HeadBob1stPerson", &TheCamera.m_bHeadBob);
-	ReadIniIfExists("Controller", "VerticalMouseSens", &TheCamera.m_fMouseAccelVertical);
-	ReadIniIfExists("Controller", "HorizantalMouseSens", &TheCamera.m_fMouseAccelHorzntl);
-	ReadIniIfExists("Controller", "InvertMouseVertically", &MousePointerStateHelper.bInvertVertically);
-	ReadIniIfExists("Controller", "DisableMouseSteering", &CVehicle::m_bDisableMouseSteering);
-	ReadIniIfExists("Controller", "Vibration", &FrontEndMenuManager.m_PrefsUseVibration);
-	ReadIniIfExists("Audio", "SfxVolume", &FrontEndMenuManager.m_PrefsSfxVolume);
-	ReadIniIfExists("Audio", "MusicVolume", &FrontEndMenuManager.m_PrefsMusicVolume);
-	ReadIniIfExists("Audio", "Radio", &FrontEndMenuManager.m_PrefsRadioStation);
+	LoadInputAndSoundSettings();
 #ifdef EXTERNAL_3D_SOUND
 	ReadIniIfExists("Audio", "SpeakerType", &FrontEndMenuManager.m_PrefsSpeakers);
 	ReadIniIfExists("Audio", "Provider", &FrontEndMenuManager.m_nPrefsAudio3DProviderIndex);
 #endif
-	ReadIniIfExists("Audio", "DynamicAcoustics", &FrontEndMenuManager.m_PrefsDMA);
-	ReadIniIfExists("Display", "Brightness", &FrontEndMenuManager.m_PrefsBrightness);
-	ReadIniIfExists("Display", "DrawDistance", &FrontEndMenuManager.m_PrefsLOD);
-	ReadIniIfExists("Display", "Subtitles", &FrontEndMenuManager.m_PrefsShowSubtitles);
-	ReadIniIfExists("Graphics", "AspectRatio", &FrontEndMenuManager.m_PrefsUseWideScreen);
-	ReadIniIfExists("Graphics", "VSync", &FrontEndMenuManager.m_PrefsVsyncDisp);
-	ReadIniIfExists("Graphics", "FrameLimiter", &FrontEndMenuManager.m_PrefsFrameLimiter);
-	ReadIniIfExists("Graphics", "Trails", &CMBlur::BlurOn);
-	ReadIniIfExists("General", "SkinFile", FrontEndMenuManager.m_PrefsSkinFile, 256);
-	ReadIniIfExists("Controller", "Method", &FrontEndMenuManager.m_ControlMethod);
-	ReadIniIfExists("General", "Language", &FrontEndMenuManager.m_PrefsLanguage);
+	LoadScreenSettings();
 
 #ifdef EXTENDED_COLOURFILTER
 	ReadIniIfExists("CustomPipesValues", "PostFXIntensity", &CPostFX::Intensity);
@@ -552,19 +589,20 @@ bool LoadINISettings()
 				break;
 				
 			// CFO check
-			if (option.m_Action < MENUACTION_NOTHING && option.m_CFO->save) {
-				// Migrate from old .ini to new .ini
-				// Old values can only be int8, new ones can contain float if it is slider
-				if (migrate && ReadIniIfExists("FrontendOptions", option.m_CFO->save, (int8*)option.m_CFO->value))
-					cfg["FrontendOptions"].remove(option.m_CFO->save);
-				else if (option.m_Action == MENUACTION_CFO_SLIDER)
-					ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (float*)option.m_CFO->value);
-				else
-					ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (int8*)option.m_CFO->value);
+			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
+				continue;
 
-				if (option.m_Action == MENUACTION_CFO_SELECT) {
-					option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value;
-				}
+			// Migrate from old .ini to new .ini
+			// Old values can only be int8, new ones can contain float if it is slider
+			if (migrate && ReadIniIfExists("FrontendOptions", option.m_CFO->save, (int8*)option.m_CFO->value))
+				cfg["FrontendOptions"].remove(option.m_CFO->save);
+			else if (option.m_Action == MENUACTION_CFO_SLIDER)
+				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (float*)option.m_CFO->value);
+			else
+				ReadIniIfExists(option.m_CFO->saveCat, option.m_CFO->save, (int8*)option.m_CFO->value);
+
+			if (option.m_Action == MENUACTION_CFO_SELECT) {
+				option.m_CFOSelect->lastSavedValue = option.m_CFOSelect->displayedValue = *(int8*)option.m_CFO->value;
 			}
 		}
 	}
@@ -880,59 +918,90 @@ SETTWEAKPATH("TEST");
 TWEAKSWITCH(CWeather::NewWeatherType, 0, 3, wt, NULL);
 */
 
+static void
+AddWeatherAndCheatMenus(void)
+{
+	static const char *weathers[] = {
+		"Sunny", "Cloudy", "Rainy", "Foggy"
+	};
+	DebugMenuEntry *e;
+	e = DebugMenuAddVar("Time & Weather", "Current Hour", &CClock::GetHoursRef(), nil, 1, 0, 23, nil);
+	DebugMenuEntrySetWrap(e, true);
+	e = DebugMenuAddVar("Time & Weather", "Current Minute", &CClock::GetMinutesRef(),
+		[](){ CWeather::InterpolationValue = CClock::GetMinutes()/60.0f; }, 1, 0, 59, nil);
+		DebugMenuEntrySetWrap(e, true);
+	e = DebugMenuAddVar("Time & Weather", "Old Weather", (int16*)&CWeather::OldWeatherType, nil, 1, 0, 3, weathers);
+	DebugMenuEntrySetWrap(e, true);
+	e = DebugMenuAddVar("Time & Weather", "New Weather", (int16*)&CWeather::NewWeatherType, nil, 1, 0, 3, weathers);
+	DebugMenuEntrySetWrap(e, true);
+	DebugMenuAddVar("Time & Weather", "Wind", (float*)&CWeather::Wind, nil, 0.1f, 0.0f, 1.0f);
+	DebugMenuAddVar("Time & Weather", "Time scale", (float*)&CTimer::GetTimeScale(), nil, 0.1f, 0.0f, 10.0f);
+
+	DebugMenuAddCmd("Cheats", "Weapons", WeaponCheat);
+	DebugMenuAddCmd("Cheats", "Money", MoneyCheat);
+	DebugMenuAddCmd("Cheats", "Health", HealthCheat);
+	DebugMenuAddCmd("Cheats", "Wanted level up", WantedLevelUpCheat);
+	DebugMenuAddCmd("Cheats", "Wanted level down", WantedLevelDownCheat);
+	DebugMenuAddCmd("Cheats", "Tank", TankCheat);
+	DebugMenuAddCmd("Cheats", "Blow up cars", BlowUpCarsCheat);
+	DebugMenuAddCmd("Cheats", "Change player", ChangePlayerCheat);
+	DebugMenuAddCmd("Cheats", "Mayhem", MayhemCheat);
+	DebugMenuAddCmd("Cheats", "Everybody attacks player", EverybodyAttacksPlayerCheat);
+	DebugMenuAddCmd("Cheats", "Weapons for all", WeaponsForAllCheat);
+	DebugMenuAddCmd("Cheats", "Fast time", FastTimeCheat);
+	DebugMenuAddCmd("Cheats", "Slow time", SlowTimeCheat);
+	DebugMenuAddCmd("Cheats", "Armour", ArmourCheat);
+	DebugMenuAddCmd("Cheats", "Sunny weather", SunnyWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Cloudy weather", CloudyWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Rainy weather", RainyWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Foggy weather", FoggyWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Fast weather", FastWeatherCheat);
+	DebugMenuAddCmd("Cheats", "Only render wheels", OnlyRenderWheelsCheat);
+	DebugMenuAddCmd("Cheats", "Chitty chitty bang bang", ChittyChittyBangBangCheat);
+	DebugMenuAddCmd("Cheats", "Strong grip", StrongGripCheat);
+	DebugMenuAddCmd("Cheats", "Nasty limbs", NastyLimbsCheat);
+}
+
+static void
+AddDebugRenderMenu(void)
+{
+	DebugMenuAddVarBool8("Debug Render", "Show Ped Paths", &gbShowPedPaths, nil);
+	DebugMenuAddVarBool8("Debug Render", "Show Car Paths", &gbShowCarPaths, nil);
+	DebugMenuAddVarBool8("Debug Render", "Show Car Path Links", &gbShowCarPathsLinks, nil);
+	DebugMenuAddVarBool8("Debug Render", "Show Ped Road Groups", &gbShowPedRoadGroups, nil);
+	DebugMenuAddVarBool8("Debug Render", "Show Car Road Groups", &gbShowCarRoadGroups, nil);
+	DebugMenuAddVarBool8("Debug Render", "Show Collision Lines", &gbShowCollisionLines, nil);
+	DebugMenuAddVarBool8("Debug Render", "Show Collision Polys", &gbShowCollisionPolys, nil);
+	DebugMenuAddVarBool8("Debug Render", "Don't render Buildings", &gbDontRenderBuildings, nil);
+	DebugMenuAddVarBool8("Debug Render", "Don't render Big Buildings", &gbDontRenderBigBuildings, nil);
+	DebugMenuAddVarBool8("Debug Render", "Don't render Peds", &gbDontRenderPeds, nil);
+	DebugMenuAddVarBool8("Debug Render", "Don't render Vehicles", &gbDontRenderVehicles, nil);
+	DebugMenuAddVarBool8("Debug Render", "Don't render Objects", &gbDontRenderObjects, nil);
+	DebugMenuAddVarBool8("Debug Render", "Don't Render Water", &gbDontRenderWater, nil);
+}
+
+static bool
+IsUnspawnableCar(int spawnCarId)
+{
+	return spawnCarId == MI_TRAIN ||
+		spawnCarId == MI_CHOPPER ||
+		spawnCarId == MI_AIRTRAIN ||
+		spawnCarId == MI_DEADDODO ||
+		spawnCarId == MI_ESCAPE;
+}
+
 void
 DebugMenuPopulate(void)
 {
 	if(1){
-		static const char *weathers[] = {
-			"Sunny", "Cloudy", "Rainy", "Foggy"
-		};
 		DebugMenuEntry *e;
-		e = DebugMenuAddVar("Time & Weather", "Current Hour", &CClock::GetHoursRef(), nil, 1, 0, 23, nil);
-		DebugMenuEntrySetWrap(e, true);
-		e = DebugMenuAddVar("Time & Weather", "Current Minute", &CClock::GetMinutesRef(),
-			[](){ CWeather::InterpolationValue = CClock::GetMinutes()/60.0f; }, 1, 0, 59, nil);
-			DebugMenuEntrySetWrap(e, true);
-		e = DebugMenuAddVar("Time & Weather", "Old Weather", (int16*)&CWeather::OldWeatherType, nil, 1, 0, 3, weathers);
-		DebugMenuEntrySetWrap(e, true);
-		e = DebugMenuAddVar("Time & Weather", "New Weather", (int16*)&CWeather::NewWeatherType, nil, 1, 0, 3, weathers);
-		DebugMenuEntrySetWrap(e, true);
-		DebugMenuAddVar("Time & Weather", "Wind", (float*)&CWeather::Wind, nil, 0.1f, 0.0f, 1.0f);
-		DebugMenuAddVar("Time & Weather", "Time scale", (float*)&CTimer::GetTimeScale(), nil, 0.1f, 0.0f, 10.0f);
-
-		DebugMenuAddCmd("Cheats", "Weapons", WeaponCheat);
-		DebugMenuAddCmd("Cheats", "Money", MoneyCheat);
-		DebugMenuAddCmd("Cheats", "Health", HealthCheat);
-		DebugMenuAddCmd("Cheats", "Wanted level up", WantedLevelUpCheat);
-		DebugMenuAddCmd("Cheats", "Wanted level down", WantedLevelDownCheat);
-		DebugMenuAddCmd("Cheats", "Tank", TankCheat);
-		DebugMenuAddCmd("Cheats", "Blow up cars", BlowUpCarsCheat);
-		DebugMenuAddCmd("Cheats", "Change player", ChangePlayerCheat);
-		DebugMenuAddCmd("Cheats", "Mayhem", MayhemCheat);
-		DebugMenuAddCmd("Cheats", "Everybody attacks player", EverybodyAttacksPlayerCheat);
-		DebugMenuAddCmd("Cheats", "Weapons for all", WeaponsForAllCheat);
-		DebugMenuAddCmd("Cheats", "Fast time", FastTimeCheat);
-		DebugMenuAddCmd("Cheats", "Slow time", SlowTimeCheat);
-		DebugMenuAddCmd("Cheats", "Armour", ArmourCheat);
-		DebugMenuAddCmd("Cheats", "Sunny weather", SunnyWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Cloudy weather", CloudyWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Rainy weather", RainyWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Foggy weather", FoggyWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Fast weather", FastWeatherCheat);
-		DebugMenuAddCmd("Cheats", "Only render wheels", OnlyRenderWheelsCheat);
-		DebugMenuAddCmd("Cheats", "Chitty chitty bang bang", ChittyChittyBangBangCheat);
-		DebugMenuAddCmd("Cheats", "Strong grip", StrongGripCheat);
-		DebugMenuAddCmd("Cheats", "Nasty limbs", NastyLimbsCheat);
+		AddWeatherAndCheatMenus();
 
 		static int spawnCarId = MI_LANDSTAL;
 		e = DebugMenuAddVar("Spawn", "Spawn Car ID", &spawnCarId, nil, 1, MI_LANDSTAL, MI_GHOST, carnames);
 		DebugMenuEntrySetWrap(e, true);
 		DebugMenuAddCmd("Spawn", "Spawn Car", [](){
-			if(spawnCarId == MI_TRAIN ||
-			   spawnCarId == MI_CHOPPER ||
-			   spawnCarId == MI_AIRTRAIN ||
-			   spawnCarId == MI_DEADDODO ||
-			   spawnCarId == MI_ESCAPE)
+			if(IsUnspawnableCar(spawnCarId))
 				return;
 			SpawnCar(spawnCarId);
 		});
@@ -1021,19 +1090,7 @@ extern bool gbRenderWorld2;
 		DebugMenuAddVarBool8("Render", "Neo Road Gloss enable", &CustomPipes::GlossEnable, nil);
 		DebugMenuAddVar("Render", "Mult", &CustomPipes::GlossMult, nil, 0.1f, 0, 1.0f);
 #endif
-		DebugMenuAddVarBool8("Debug Render", "Show Ped Paths", &gbShowPedPaths, nil);
-		DebugMenuAddVarBool8("Debug Render", "Show Car Paths", &gbShowCarPaths, nil);
-		DebugMenuAddVarBool8("Debug Render", "Show Car Path Links", &gbShowCarPathsLinks, nil);
-		DebugMenuAddVarBool8("Debug Render", "Show Ped Road Groups", &gbShowPedRoadGroups, nil);
-		DebugMenuAddVarBool8("Debug Render", "Show Car Road Groups", &gbShowCarRoadGroups, nil);
-		DebugMenuAddVarBool8("Debug Render", "Show Collision Lines", &gbShowCollisionLines, nil);
-		DebugMenuAddVarBool8("Debug Render", "Show Collision Polys", &gbShowCollisionPolys, nil);
-		DebugMenuAddVarBool8("Debug Render", "Don't render Buildings", &gbDontRenderBuildings, nil);
-		DebugMenuAddVarBool8("Debug Render", "Don't render Big Buildings", &gbDontRenderBigBuildings, nil);
-		DebugMenuAddVarBool8("Debug Render", "Don't render Peds", &gbDontRenderPeds, nil);
-		DebugMenuAddVarBool8("Debug Render", "Don't render Vehicles", &gbDontRenderVehicles, nil);
-		DebugMenuAddVarBool8("Debug Render", "Don't render Objects", &gbDontRenderObjects, nil);
-		DebugMenuAddVarBool8("Debug Render", "Don't Render Water", &gbDontRenderWater, nil);
+		AddDebugRenderMenu();
 
 		
 #ifdef DRAW_GAME_VERSION_TEXT

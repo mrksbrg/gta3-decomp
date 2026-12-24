@@ -220,6 +220,18 @@ void CTimer::Shutdown(void)
 	;
 }
 #ifdef FIX_BUGS
+static void
+LimitTimeStep(float &timeStep, uint32 &time, uint32 previousTime)
+{
+	if ( !CRecordDataForGame::IsPlayingBack() )
+	{
+		timeStep = Min(3.0f, timeStep);
+
+		if ( (time - previousTime) > 60 )
+			time = previousTime + 60;
+	}
+}
+
 void CTimer::Update(void)
 {
 	static double frameTimeLogical = 0.0;
@@ -301,13 +313,7 @@ void CTimer::Update(void)
 
 	ms_fTimeStepNonClipped = ms_fTimeStep;
 	
-	if ( !CRecordDataForGame::IsPlayingBack() )
-	{
-		ms_fTimeStep = Min(3.0f, ms_fTimeStep);
-
-		if ( (m_snTimeInMilliseconds - m_snPreviousTimeInMilliseconds) > 60 )
-			m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 60;
-	}
+	LimitTimeStep(ms_fTimeStep, m_snTimeInMilliseconds, m_snPreviousTimeInMilliseconds);
   
 	if ( CRecordDataForChase::IsRecording() )
 	{

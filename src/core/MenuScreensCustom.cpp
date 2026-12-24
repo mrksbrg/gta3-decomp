@@ -30,6 +30,17 @@
 #include "CarCtrl.h"
 #include "Population.h"
 
+static void
+LoadCollisionOfOtherIslands()
+{
+	if (CGame::currLevel != LEVEL_INDUSTRIAL)
+		CFileLoader::LoadCollisionFromDatFile(LEVEL_INDUSTRIAL);
+	if (CGame::currLevel != LEVEL_COMMERCIAL)
+		CFileLoader::LoadCollisionFromDatFile(LEVEL_COMMERCIAL);
+	if (CGame::currLevel != LEVEL_SUBURBAN)
+		CFileLoader::LoadCollisionFromDatFile(LEVEL_SUBURBAN);
+}
+
 // Menu screens array is at the bottom of the file.
 
 #ifdef PC_MENU
@@ -179,12 +190,7 @@ void IslandLoadingAfterChange(int8 before, int8 after) {
 		    if (after == FrontEndMenuManager.ISLAND_LOADING_HIGH)
 			    CStreaming::RemoveIslandsNotUsed(LEVEL_GENERIC);
 		    if (before == FrontEndMenuManager.ISLAND_LOADING_LOW) {
-			    if (CGame::currLevel != LEVEL_INDUSTRIAL)
-				    CFileLoader::LoadCollisionFromDatFile(LEVEL_INDUSTRIAL);
-			    if (CGame::currLevel != LEVEL_COMMERCIAL)
-				    CFileLoader::LoadCollisionFromDatFile(LEVEL_COMMERCIAL);
-			    if (CGame::currLevel != LEVEL_SUBURBAN)
-				    CFileLoader::LoadCollisionFromDatFile(LEVEL_SUBURBAN);
+			    LoadCollisionOfOtherIslands();
 			    CCollision::bAlreadyLoaded = true;
 			    FrontEndMenuManager.m_PrefsIslandLoading = after;
 			    CStreaming::RequestBigBuildings(CGame::currLevel);
@@ -228,47 +234,77 @@ void GraphicsGoBack() {
 	FrontEndMenuManager.m_nDisplayMSAALevel = FrontEndMenuManager.m_nPrefsMSAALevel;
 }
 
+static void
+WrapMSAALevel(void)
+{
+	int i = 0;
+	int maxAA = RwD3D8EngineGetMaxMultiSamplingLevels();
+	while (maxAA != 1) {
+		i++;
+		maxAA >>= 1;
+	}
+
+	if (FrontEndMenuManager.m_nDisplayMSAALevel < 0)
+		FrontEndMenuManager.m_nDisplayMSAALevel = i;
+	else if (FrontEndMenuManager.m_nDisplayMSAALevel > i)
+		FrontEndMenuManager.m_nDisplayMSAALevel = 0;
+}
+
+static void
+ApplyMSAALevel(void)
+{
+	if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
+		FrontEndMenuManager.m_nPrefsMSAALevel = FrontEndMenuManager.m_nDisplayMSAALevel;
+		_psSelectScreenVM(FrontEndMenuManager.m_nPrefsVideoMode);
+		FrontEndMenuManager.SetHelperText(0);
+		FrontEndMenuManager.SaveSettings();
+	}
+}
+
+static void
+RevertMSAALevel(void)
+{
+	if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
+		FrontEndMenuManager.m_nDisplayMSAALevel = FrontEndMenuManager.m_nPrefsMSAALevel;
+		FrontEndMenuManager.SetHelperText(3);
+	}
+}
+
+static void
+StepMSAALevel(int8 action)
+{
+	if (FrontEndMenuManager.m_bGameNotLoaded) {
+		FrontEndMenuManager.m_nDisplayMSAALevel += (action == FEOPTION_ACTION_RIGHT ? 1 : -1);
+
+		WrapMSAALevel();
+	}
+}
+
 void MultiSamplingButtonPress(int8 action) {
 	if (action == FEOPTION_ACTION_SELECT) {
-		if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
-			FrontEndMenuManager.m_nPrefsMSAALevel = FrontEndMenuManager.m_nDisplayMSAALevel;
-			_psSelectScreenVM(FrontEndMenuManager.m_nPrefsVideoMode);
-			FrontEndMenuManager.SetHelperText(0);
-			FrontEndMenuManager.SaveSettings();
-		}
+		ApplyMSAALevel();
 	} else if (action == FEOPTION_ACTION_LEFT || action == FEOPTION_ACTION_RIGHT) {
-		if (FrontEndMenuManager.m_bGameNotLoaded) {
-			FrontEndMenuManager.m_nDisplayMSAALevel += (action == FEOPTION_ACTION_RIGHT ? 1 : -1);
-
-			int i = 0;
-			int maxAA = RwD3D8EngineGetMaxMultiSamplingLevels();
-			while (maxAA != 1) {
-				i++;
-				maxAA >>= 1;
-			}
-
-			if (FrontEndMenuManager.m_nDisplayMSAALevel < 0)
-				FrontEndMenuManager.m_nDisplayMSAALevel = i;
-			else if (FrontEndMenuManager.m_nDisplayMSAALevel > i)
-				FrontEndMenuManager.m_nDisplayMSAALevel = 0;
-		}
+		StepMSAALevel(action);
 	} else if (action == FEOPTION_ACTION_FOCUSLOSS) {
-		if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
-			FrontEndMenuManager.m_nDisplayMSAALevel = FrontEndMenuManager.m_nPrefsMSAALevel;
-			FrontEndMenuManager.SetHelperText(3);
-		}
+		RevertMSAALevel();
+	}
+}
+
+static void
+UpdateMSAAHelperText(void)
+{
+	if (FrontEndMenuManager.m_nDisplayMSAALevel == FrontEndMenuManager.m_nPrefsMSAALevel) {
+		if (FrontEndMenuManager.m_nHelperTextMsgId == 1) // Press enter to apply
+			FrontEndMenuManager.ResetHelperText();
+	} else {
+		FrontEndMenuManager.SetHelperText(1);
 	}
 }
 
 wchar* MultiSamplingDraw(bool *disabled, bool userHovering) {
 	static wchar unicodeTemp[64];
 	if (userHovering) {
-		if (FrontEndMenuManager.m_nDisplayMSAALevel == FrontEndMenuManager.m_nPrefsMSAALevel) {
-			if (FrontEndMenuManager.m_nHelperTextMsgId == 1) // Press enter to apply
-				FrontEndMenuManager.ResetHelperText();
-		} else {
-			FrontEndMenuManager.SetHelperText(1);
-		}
+		UpdateMSAAHelperText();
 	} else {
 		if (FrontEndMenuManager.m_nDisplayMSAALevel != FrontEndMenuManager.m_nPrefsMSAALevel) {
 			FrontEndMenuManager.m_nDisplayMSAALevel = FrontEndMenuManager.m_nPrefsMSAALevel;

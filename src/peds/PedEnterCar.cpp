@@ -12,757 +12,11 @@
 #include "DMAudio.h"
 #include "PlayerPed.h"
 
-static bool
-CanQuickJackDriver(CVehicle *veh)
-{
-	return !veh->bLowVehicle
-	       && veh->pDriver->CharCreatedBy != MISSION_CHAR
-	       && veh->pDriver->m_nPedState == PED_DRIVING;
-}
-
 static void
-PlayLockedDoorAnim(CPed *ped, eDoors enterDoor)
+StopAnim(CAnimBlendAssociation *animAssoc)
 {
-	if (enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT)
-		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CARDOOR_LOCKED_RHS);
-	else
-		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CARDOOR_LOCKED_LHS);
-}
-
-static bool
-WantsSeatOfDriver(CPed *ped, CVehicle *veh)
-{
-	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER && veh->pDriver;
-}
-
-void
-CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
-{
-	CPed *ped = (CPed*)arg;
-
-	CVehicle *veh = ped->m_pMyVehicle;
 	if (animAssoc)
 		animAssoc->blendDelta = -1000.0f;
-
-	if (!ped->IsNotInWreckedVehicle())
-		return;
-
-	if (!ped->EnteringCar()) {
-#ifdef VC_PED_PORTS
-		if (ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
-
-		return;
-	}
-	if (ped->m_fHealth == 0.0f) {
-		ped->QuitEnteringCar();
-		return;
-	}
-	bool itsVan = !!veh->bIsVan;
-	bool itsBus = !!veh->bIsBus;
-#ifdef FIX_BUGS
-	bool itsLow = !!veh->bLowVehicle;
-#endif
-	eDoors enterDoor;
-	AnimationId enterAnim;
-
-	switch (ped->m_vehDoor) {
-		case CAR_DOOR_RF:
-			itsVan = false;
-			enterDoor = DOOR_FRONT_RIGHT;
-			break;
-		case CAR_DOOR_RR:
-			enterDoor = DOOR_REAR_RIGHT;
-			break;
-		case CAR_DOOR_LF:
-			itsVan = false;
-			enterDoor = DOOR_FRONT_LEFT;
-			break;
-		case CAR_DOOR_LR:
-			enterDoor = DOOR_REAR_LEFT;
-			break;
-		default:
-			break;
-	}
-
-	if (veh->IsDoorMissing(enterDoor) || veh->IsDoorFullyOpen(enterDoor)) {
-
-		veh->AutoPilot.m_nCruiseSpeed = 0;
-		if (ped->m_nPedState == PED_CARJACK) {
-			ped->PedAnimDoorOpenCB(nil, ped);
-			return;
-		}
-		if (enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT) {
-			if (itsVan) {
-				enterAnim = ANIM_STD_VAN_GET_IN_REAR_RHS;
-			} else if (itsBus) {
-				enterAnim = ANIM_STD_COACH_GET_IN_RHS;
-#ifdef FIX_BUGS
-			} else if (itsLow) {
-				enterAnim = ANIM_STD_CAR_GET_IN_LO_RHS;
-#endif
-			} else {
-				enterAnim = ANIM_STD_CAR_GET_IN_RHS;
-			}
-		} else if (itsVan) {
-			enterAnim = ANIM_STD_VAN_GET_IN_REAR_LHS;
-		} else if (itsBus) {
-			enterAnim = ANIM_STD_COACH_GET_IN_LHS;
-#ifdef FIX_BUGS
-		} else if (itsLow) {
-			enterAnim = ANIM_STD_CAR_GET_IN_LO_LHS;
-#endif
-		} else {
-			enterAnim = ANIM_STD_CAR_GET_IN_LHS;
-		}
-		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, enterAnim);
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
-
-	} else if (veh->CanPedOpenLocks(ped)) {
-
-		veh->AutoPilot.m_nCruiseSpeed = 0;
-		if (enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT) {
-			if (itsVan) {
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_VAN_OPEN_DOOR_REAR_RHS);
-			} else if (itsBus) {
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_OPEN_RHS);
-			} else {
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_OPEN_DOOR_RHS);
-			}
-		} else if (itsVan) {
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_VAN_OPEN_DOOR_REAR_LHS);
-		} else if (itsBus) {
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_OPEN_LHS);
-		} else {
-
-			if (WantsSeatOfDriver(ped, veh)) {
-
-				if (CanQuickJackDriver(veh)) {
-
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_QUICKJACK);
-					ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
-					veh->pDriver->SetBeingDraggedFromCar(veh, ped->m_vehDoor, true);
-
-					if (veh->pDriver->IsGangMember())
-						veh->pDriver->RegisterThreatWithGangPeds(ped);
-					return;
-				}
-			}
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_OPEN_DOOR_LHS);
-		}
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorOpenCB, ped);
-
-	} else {
-		PlayLockedDoorAnim(ped, enterDoor);
-
-		ped->bCancelEnteringCar = true;
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorOpenCB, ped);
-	}
-}
-
-static bool
-CanNoLongerEnterCar(CPed *ped, CPed *pedInSeat)
-{
-	return ped->m_fHealth == 0.0f || CPad::GetPad(0)->ArePlayerControlsDisabled() && pedInSeat && pedInSeat->IsPlayer();
-}
-
-#ifdef CANCELLABLE_CAR_ENTER
-static bool
-CanLeaveDoorSwinging(CPed *ped, CVehicle *veh, eDoors door)
-{
-	return !veh->IsDoorMissing(door) && veh->CanPedOpenLocks(ped) && veh->IsCar();
-}
-#endif
-
-static CPed*
-GetPedAtDoor(CPed *ped, CVehicle *veh)
-{
-	CPed *pedToDragOut = nil;
-	switch (ped->m_vehDoor) {
-		case CAR_DOOR_RF: pedToDragOut = veh->pPassengers[0]; break;
-		case CAR_DOOR_RR: pedToDragOut = veh->pPassengers[2]; break;
-		case CAR_DOOR_LF: pedToDragOut = veh->pDriver; break;
-		case CAR_DOOR_LR: pedToDragOut = veh->pPassengers[1]; break;
-		default: assert(0);
-	}
-	return pedToDragOut;
-}
-
-static void
-GetWantedForTryingCopCar(CPed *ped, CVehicle *veh)
-{
-	if (ped->IsPlayer()) {
-		if (veh->pDriver) {
-			if (veh->pDriver->m_nPedType == PEDTYPE_COP) {
-				FindPlayerPed()->SetWantedLevelNoDrop(1);
-			}
-		}
-	}
-}
-
-static void
-FallAwayFromCar(CPed *ped)
-{
-	if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR)
-		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_LEFT, false);
-	else
-		ped->SetFall(1000, ANIM_STD_HIGHIMPACT_RIGHT, false);
-}
-
-static void
-StartDraggingOut(CPed *ped, CVehicle *veh, CPed *pedToDragOut)
-{
-	if (pedToDragOut) {
-		pedToDragOut->SetBeingDraggedFromCar(veh, ped->m_vehDoor, false);
-		if (pedToDragOut->IsGangMember())
-			pedToDragOut->RegisterThreatWithGangPeds(ped);
-	}
-}
-
-static void
-GiveUpOnUpsideDownCar(CPed *ped, bool vehUpsideDown)
-{
-	if (vehUpsideDown) {
-		ped->QuitEnteringCar();
-		if (ped->m_nPedType == PEDTYPE_COP)
-			((CCopPed*)ped)->SetArrestPlayer(ped->m_pedInObjective);
-	}
-}
-
-static CPed*
-DragOutOnLeftSide(CPed *ped, CPed *pedToDragOut, bool isLow)
-{
-	if (pedToDragOut) {
-		if (pedToDragOut->m_nPedState != PED_DRIVING || pedToDragOut->bDontDragMeOutCar) {
-
-			// BUG: Player freezes in that condition due to its objective isn't restored. It's an unfinished feature, used in VC.
-			ped->QuitEnteringCar();
-			pedToDragOut = nil;
-		} else {
-			if (isLow)
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_PULL_OUT_PED_LO_LHS);
-			else
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_PULL_OUT_PED_LHS);
-			
-			ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimPullPedOutCB, ped);
-		}
-	} else {
-		if (isLow)
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
-		else
-			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
-
-		ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
-	}
-	return pedToDragOut;
-}
-
-void
-CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
-{
-	CPed* ped = (CPed*)arg;
-
-	CVehicle* veh = ped->m_pMyVehicle;
-
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
-
-	if (!ped->IsNotInWreckedVehicle())
-		return;
-
-	if (!ped->EnteringCar()) {
-#ifdef VC_PED_PORTS
-		if (ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
-
-		return;
-	}
-
-	eDoors door;
-	CPed *pedInSeat = nil;
-	switch (ped->m_vehDoor) {
-		case CAR_DOOR_RF: door = DOOR_FRONT_RIGHT; pedInSeat = veh->pPassengers[0]; break;
-		case CAR_DOOR_RR: door = DOOR_REAR_RIGHT; pedInSeat = veh->pPassengers[2]; break;
-		case CAR_DOOR_LF: door = DOOR_FRONT_LEFT; pedInSeat = veh->pDriver; break;
-		case CAR_DOOR_LR: door = DOOR_REAR_LEFT; pedInSeat = veh->pPassengers[1]; break;
-		default: assert(0);
-	}
-
-	if (CanNoLongerEnterCar(ped, pedInSeat)) {
-		ped->QuitEnteringCar();
-		return;
-	}
-
-	bool isVan = veh->bIsVan;
-	bool isBus = veh->bIsBus;
-	bool isLow = veh->bLowVehicle;
-	bool vehUpsideDown = veh->IsUpsideDown();
-	if (ped->bCancelEnteringCar) {
-		GetWantedForTryingCopCar(ped, veh);
-#ifdef CANCELLABLE_CAR_ENTER
-		if (CanLeaveDoorSwinging(ped, veh, door)) {
-			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
-		}
-#endif
-		ped->QuitEnteringCar();
-		ped->RestorePreviousObjective();
-		ped->bCancelEnteringCar = false;
-		return;
-	}
-	if (!veh->IsDoorMissing(door) && veh->IsCar()) {
-		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
-	}
-
-	if (veh->m_vecMoveSpeed.Magnitude() > 0.2f) {
-		ped->QuitEnteringCar();
-		FallAwayFromCar(ped);
-		
-		return;
-	}
-	veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_OPEN_DOOR_LHS, 1.0f);
-
-	if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_RF)
-		isVan = false;
-
-	if (ped->m_nPedState != PED_CARJACK || isBus) {
-		AnimationId animToPlay;
-		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
-
-			if (isVan) {
-				animToPlay = ANIM_STD_VAN_GET_IN_REAR_RHS;
-			} else if (isBus) {
-				animToPlay = ANIM_STD_COACH_GET_IN_RHS;
-			} else if (isLow) {
-				animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
-			} else {
-				animToPlay = ANIM_STD_CAR_GET_IN_RHS;
-			}
-		} else if (isVan) {
-			animToPlay = ANIM_STD_VAN_GET_IN_REAR_LHS;
-		} else if (isBus) {
-			animToPlay = ANIM_STD_COACH_GET_IN_LHS;
-		} else if (isLow) {
-			animToPlay = ANIM_STD_CAR_GET_IN_LO_LHS;
-		} else {
-			animToPlay = ANIM_STD_CAR_GET_IN_LHS;
-		}
-		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
-	} else {
-		CPed *pedToDragOut = GetPedAtDoor(ped, veh);
-
-		GiveUpOnUpsideDownCar(ped, vehUpsideDown);
-
-		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
-			if (pedToDragOut && !pedToDragOut->bDontDragMeOutCar) {
-				if (pedToDragOut->m_nPedState != PED_DRIVING) {
-					ped->QuitEnteringCar();
-					pedToDragOut = nil;
-				} else {
-					if (isLow)
-						ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_PULL_OUT_PED_LO_RHS);
-					else
-						ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_PULL_OUT_PED_RHS);
-
-					ped->m_pVehicleAnim->SetFinishCallback(PedAnimPullPedOutCB, ped);
-				}
-			} else if (ped->m_nPedType == PEDTYPE_COP) {
-				ped->QuitEnteringCar();
-				if (ped->m_pedInObjective && ped->m_pedInObjective->m_nPedState == PED_DRIVING) {
-					veh->SetStatus(STATUS_PLAYER_DISABLED);
-					((CCopPed*)ped)->SetArrestPlayer(ped->m_pedInObjective);
-				} else if (!veh->IsDoorMissing(DOOR_FRONT_RIGHT)) {
-					((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_SWINGING);
-				}
-			} else {
-				// BUG: Probably we will sit on top of the passenger if his m_ped_flagF4 is true.
-				if (isLow)
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LO_LHS);
-				else
-					ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_GET_IN_LHS);
-
-				ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
-			}
-		} else {
-			pedToDragOut = DragOutOnLeftSide(ped, pedToDragOut, isLow);
-		}
-
-		StartDraggingOut(ped, veh, pedToDragOut);
-	}
-
-	if (veh->pDriver && ped) {
-		veh->pDriver->SetLookFlag(ped, true);
-		veh->pDriver->SetLookTimer(1000);
-	}
-	return;
-}
-
-static bool
-HasMovementInput(CPad *pad)
-{
-	return pad->GetTarget()
-	       || pad->NewState.LeftStickX
-	       || pad->NewState.LeftStickY
-	       || pad->NewState.DPadUp
-	       || pad->NewState.DPadDown
-	       || pad->NewState.DPadLeft
-	       || pad->NewState.DPadRight;
-}
-
-void
-CPed::PedAnimPullPedOutCB(CAnimBlendAssociation* animAssoc, void* arg)
-{
-	CPed* ped = (CPed*)arg;
-
-	CVehicle* veh = ped->m_pMyVehicle;
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
-
-	if (!ped->EnteringCar()) {
-		ped->QuitEnteringCar();
-		return;
-	}
-
-	if (!ped->IsNotInWreckedVehicle())
-		return;
-
-#ifdef CANCELLABLE_CAR_ENTER
-	if (ped->bCancelEnteringCar) {
-		ped->QuitEnteringCar();
-		ped->RestorePreviousObjective();
-		ped->bCancelEnteringCar = false;
-		return;
-	}
-#endif
-
-	bool isLow = !!veh->bLowVehicle;
-
-	int padNo;
-	if (ped->IsPlayer()) {
-
-		// BUG? This will cause crash if m_nPedType is bigger then 1, there are only 2 pads
-		switch (ped->m_nPedType) {
-			case PEDTYPE_PLAYER1:
-				padNo = 0;
-				break;
-			case PEDTYPE_PLAYER2:
-				padNo = 1;
-				break;
-			case PEDTYPE_PLAYER3:
-				padNo = 2;
-				break;
-			case PEDTYPE_PLAYER4:
-				padNo = 3;
-				break;
-		}
-		CPad *pad = CPad::GetPad(padNo);
-
-		if (!pad->ArePlayerControlsDisabled()) {
-
-			if (HasMovementInput(pad)) {
-				ped->QuitEnteringCar();
-				ped->RestorePreviousObjective();
-				return;
-			}
-		}
-	}
-
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-		AnimationId animToPlay;
-		if (ped->m_vehDoor != CAR_DOOR_LF && ped->m_vehDoor != CAR_DOOR_LR) {
-			if (isLow)
-				animToPlay = ANIM_STD_CAR_GET_IN_LO_RHS;
-			else
-				animToPlay = ANIM_STD_CAR_GET_IN_RHS;
-		} else if (isLow) {
-			animToPlay = ANIM_STD_CAR_GET_IN_LO_LHS;
-		} else {
-			animToPlay = ANIM_STD_CAR_GET_IN_LHS;
-		}
-		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimGetInCB, ped);
-	} else {
-		ped->QuitEnteringCar();
-	}
-}
-
-static bool
-IsPlayerBeingArrested(CPed *ped)
-{
-	return ped->IsPlayer() && ped->bGonnaKillTheCarJacker && ((CPlayerPed*)ped)->m_pArrestingCop;
-}
-
-static bool
-IsPlayerDrivingOffAtOnce(CPed *ped, CVehicle *veh)
-{
-	return ped->IsPlayer() && ped->m_vehDoor == CAR_DOOR_LF
-	       && (Pads[0].GetAccelerate() >= 255.0f || Pads[0].GetBrake() >= 255.0f)
-	       && veh->IsCar();
-}
-
-static bool
-ShouldRemoveDriver(CPed *ped, CPed *driver)
-{
-	return driver && (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK);
-}
-
-static bool
-WillDriverFlee(CPed *driver, CVehicle *veh)
-{
-	return driver->m_pedStats->m_temper <= driver->m_pedStats->m_fear
-	       || driver->CharCreatedBy == MISSION_CHAR
-	       || veh->VehicleCreatedBy == MISSION_VEHICLE;
-}
-
-static void
-MakeDriverFleeOrFight(CPed *ped, CVehicle *veh, CPed *driver)
-{
-	if (!driver->IsPlayer()) {
-		driver->bUsePedNodeSeek = true;
-		driver->m_pLastPathNode = nil;
-		if (WillDriverFlee(driver, veh)) {
-			driver->bFleeAfterExitingCar = true;
-		} else {
-			driver->bGonnaKillTheCarJacker = true;
-			veh->pDriver->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped);
-
-			if (veh->pDriver->m_nPedType == PEDTYPE_COP && ped->IsPlayer()) {
-				FindPlayerPed()->SetWantedLevelNoDrop(1);
-			}
-		}
-	}
-}
-
-static bool
-ShouldLeaveBusAgain(CPed *ped)
-{
-	return ped->m_nPedType == PEDTYPE_COP
-		|| ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT
-		|| ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
-}
-
-static AnimationId
-ChooseCloseDoorAnim(eDoors enterDoor, bool isVan, bool isLow)
-{
-	AnimationId animToPlay;
-	if (enterDoor != DOOR_FRONT_LEFT && enterDoor != DOOR_REAR_LEFT) {
-		if (isVan) {
-			animToPlay = ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS;
-		} else if (isLow) {
-			animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LO_RHS;
-		} else {
-			animToPlay = ANIM_STD_CAR_CLOSE_DOOR_RHS;
-		}
-	} else if (isVan) {
-		animToPlay = ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS;
-	} else if (isLow) {
-		animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LO_LHS;
-	} else {
-		animToPlay = ANIM_STD_CAR_CLOSE_DOOR_LHS;
-	}
-	return animToPlay;
-}
-
-static void
-GetArrestedInCar(CPed *ped, CVehicle *veh)
-{
-	CPed::PedSetInCarCB(nil, ped);
-	ped->m_nLastPedState = ped->m_nPedState;
-	ped->SetPedState(PED_ARRESTED);
-	ped->bGonnaKillTheCarJacker = false;
-	if (veh) {
-		veh->m_nNumGettingIn = 0;
-		veh->m_nGettingInFlags = 0;	
-		veh->bIsHandbrakeOn = true;
-		veh->SetStatus(STATUS_PLAYER_DISABLED);
-	}
-}
-
-static void
-TakeOverBus(CPed *ped, CVehicle *veh, CPed *driver)
-{
-	driver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-	if (driver->IsPlayer()) {
-		veh->bIsHandbrakeOn = true;
-		veh->SetStatus(STATUS_PLAYER_DISABLED);
-	}
-	driver->bBusJacked = true;
-	veh->bIsBeingCarJacked = false;
-	CPed::PedSetInCarCB(nil, ped);
-	if (ShouldLeaveBusAgain(ped)) {
-		ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-	}
-	ped->m_leaveCarTimer = CTimer::GetTimeInMilliseconds() + 400;
-}
-
-void
-CPed::PedAnimGetInCB(CAnimBlendAssociation *animAssoc, void *arg)
-{
-	CPed *ped = (CPed*) arg;
-
-	CVehicle *veh = ped->m_pMyVehicle;
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
-
-	if (!ped->IsNotInWreckedVehicle() || ped->DyingOrDead())
-		return;
-
-	if (!ped->EnteringCar()) {
-#ifdef VC_PED_PORTS
-		if(ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
-		return;
-	}
-
-	if (IsPlayerBeingArrested(ped)) {
-		GetArrestedInCar(ped, veh);
-		return;
-	}
-	if (IsPlayerDrivingOffAtOnce(ped, veh)) {
-		if (((CAutomobile*)veh)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) != DOOR_STATUS_MISSING)
-			((CAutomobile*)veh)->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_SWINGING);
-
-		PedSetInCarCB(nil, ped);
-		return;
-	}
-	bool isVan = !!veh->bIsVan;
-	bool isBus = !!veh->bIsBus;
-	bool isLow = !!veh->bLowVehicle;
-	eDoors enterDoor;
-	switch (ped->m_vehDoor) {
-		case CAR_DOOR_RF:
-			isVan = false;
-			enterDoor = DOOR_FRONT_RIGHT;
-			break;
-		case CAR_DOOR_RR:
-			enterDoor = DOOR_REAR_RIGHT;
-			break;
-		case CAR_DOOR_LF:
-			isVan = false;
-			enterDoor = DOOR_FRONT_LEFT;
-			break;
-		case CAR_DOOR_LR:
-			enterDoor = DOOR_REAR_LEFT;
-			break;
-		default:
-			break;
-	}
-	if (!veh->IsDoorMissing(enterDoor)) {
-		if (veh->IsCar())
-			((CAutomobile*)veh)->Damage.SetDoorStatus(enterDoor, DOOR_STATUS_SWINGING);
-	}
-	CPed *driver = veh->pDriver;
-	if (ShouldRemoveDriver(ped, driver)) {
-		if (veh->bIsBus) {
-			TakeOverBus(ped, veh, driver);
-			return;
-		}
-		if (driver != ped && ped->m_vehDoor != CAR_DOOR_LF) {
-			MakeDriverFleeOrFight(ped, veh, driver);
-			if ((ped->m_nPedType != PEDTYPE_EMERGENCY || veh->pDriver->m_nPedType != PEDTYPE_EMERGENCY)
-				&& (ped->m_nPedType != PEDTYPE_COP || veh->pDriver->m_nPedType != PEDTYPE_COP)) {
-				veh->pDriver->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-				veh->pDriver->Say(SOUND_PED_CAR_JACKED);
-#ifdef VC_PED_PORTS
-				veh->pDriver->SetRadioStation();
-#endif
-			} else {
-				ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
-			}
-		}
-	}
-	if (veh->IsDoorMissing(enterDoor) || isBus) {
-		PedAnimDoorCloseCB(nil, ped);
-	} else {
-		AnimationId animToPlay;
-		animToPlay = ChooseCloseDoorAnim(enterDoor, isVan, isLow);
-		ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, animToPlay);
-		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorCloseCB, ped);
-	}
-}
-
-static bool
-CanSitDownAtOnce(CPed *ped, CAutomobile *veh, eDoors door)
-{
-	return door == DOOR_FRONT_LEFT || ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || veh->bIsBus;
-}
-
-void
-CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
-{
-	CPed *ped = (CPed*)arg;
-
-	CAutomobile *veh = (CAutomobile*)(ped->m_pMyVehicle);
-	
-	if (!ped->IsNotInWreckedVehicle() || ped->DyingOrDead())
-		return;
-
-	if (ped->EnteringCar()) {
-		bool isLow = !!veh->bLowVehicle;
-
-		if (!veh->bIsBus)
-			veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_CLOSE_DOOR_LHS, 1.0f);
-
-		eDoors door;
-		switch (ped->m_vehDoor) {
-			case CAR_DOOR_RF: door = DOOR_FRONT_RIGHT; break;
-			case CAR_DOOR_RR: door = DOOR_REAR_RIGHT; break;
-			case CAR_DOOR_LF: door = DOOR_FRONT_LEFT; break;
-			case CAR_DOOR_LR: door = DOOR_REAR_LEFT; break;
-			default: assert(0);
-		}
-
-		if (veh->Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING)
-			veh->Damage.SetDoorStatus(door, DOOR_STATUS_OK);
-
-		if (CanSitDownAtOnce(ped, veh, door)) {
-			PedSetInCarCB(nil, ped);
-		} else if (ped->m_vehDoor == CAR_DOOR_RF
-				&& (veh->m_nGettingInFlags & CAR_DOOR_FLAG_LF ||
-					(veh->pDriver != nil && 
-						(veh->pDriver->m_objective != OBJECTIVE_LEAVE_CAR
-#ifdef VC_PED_PORTS
-							&& veh->pDriver->m_objective != OBJECTIVE_LEAVE_CAR_AND_DIE
-#endif
-							|| !veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil))))) {
-
-			if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
-#if defined VC_PED_PORTS || defined FIX_BUGS
-				|| ped->m_nPedState == PED_CARJACK
-#endif
-				)
-				veh->bIsBeingCarJacked = false;
-
-			ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
-			PedSetInCarCB(nil, ped);
-
-			ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
-			if (!ped->IsPlayer())
-				ped->bFleeAfterExitingCar = true;
-
-			ped->bUsePedNodeSeek = true;
-			ped->m_pNextPathNode = nil;
-
-		} else {
-			if (animAssoc)
-				animAssoc->blendDelta = -1000.0f;
-
-			if (isLow)
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_LO_RHS);
-			else
-				ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_SHUFFLE_RHS);
-
-			ped->m_pVehicleAnim->SetFinishCallback(PedSetInCarCB, ped);
-		}
-	} else {
-#ifdef VC_PED_PORTS
-		if (ped->m_nPedState != PED_DRIVING)
-#endif
-			ped->QuitEnteringCar();
-	}
 }
 
 static bool
@@ -781,6 +35,15 @@ static bool
 IsCarJackedOrPedAnimated(CPed *ped, CVehicle *car)
 {
 	return car->bIsBeingCarJacked || ped->m_pVehicleAnim;
+}
+
+static bool
+CannotEnterCar(CPed *ped, CVehicle *car, uint8 doorFlag, const eDoors &door)
+{
+	return IsUnableToEnterCar(ped)
+		|| IsDoorInUse(car, doorFlag)
+		|| IsCarJackedOrPedAnimated(ped, car)
+		|| doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door);
 }
 
 void
@@ -813,10 +76,7 @@ CPed::SetEnterCar(CVehicle *car, uint32 unused)
 				doorFlag = CAR_DOOR_FLAG_UNKNOWN;
 				break;
 		}
-		if (IsUnableToEnterCar(this)
-			|| IsDoorInUse(car, doorFlag)
-			|| IsCarJackedOrPedAnimated(this, car)
-			|| doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door))
+		if (CannotEnterCar(this, car, doorFlag, door))
 			SetMoveState(PEDMOVE_STILL);
 		else
 			SetEnterCar_AllClear(car, m_vehDoor, doorFlag);
@@ -846,23 +106,35 @@ PlayAlignAnim(CPed *ped, float zDiff)
 	}
 }
 
+static void
+StartEnteringCar(CPed *ped, CVehicle *car, uint32 doorNode)
+{
+	ped->m_pSeekTarget = car;
+	ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+	ped->m_vehDoor = doorNode;
+	ped->SetPedState(PED_ENTER_CAR);
+	if (WillPullDriverOut(ped, car)) {
+		car->bIsBeingCarJacked = true;
+	}
+}
+
+static void
+PrepareToEnterCar(CPed *ped, CVehicle *car, uint32 doorFlag)
+{
+	ped->RemoveWeaponWhenEnteringVehicle();
+	car->m_nGettingInFlags |= doorFlag;
+	ped->bVehEnterDoorIsBlocked = false;
+	if (ped->m_nPedState != PED_SEEK_CAR && ped->m_nPedState != PED_SEEK_IN_BOAT)
+		ped->SetStoredState();
+}
+
 void
 CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 {
 	float zDiff = 0.0f;
-	RemoveWeaponWhenEnteringVehicle();
-	car->m_nGettingInFlags |= doorFlag;
-	bVehEnterDoorIsBlocked = false;
-	if (m_nPedState != PED_SEEK_CAR && m_nPedState != PED_SEEK_IN_BOAT)
-		SetStoredState();
+	PrepareToEnterCar(this, car, doorFlag);
 
-	m_pSeekTarget = car;
-	m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
-	m_vehDoor = doorNode;
-	SetPedState(PED_ENTER_CAR);
-	if (WillPullDriverOut(this, car)) {
-		car->bIsBeingCarJacked = true;
-	}
+	StartEnteringCar(this, car, doorNode);
 
 	m_pMyVehicle = (CVehicle*)m_pSeekTarget;
 	m_pMyVehicle->RegisterReference((CEntity**) &m_pMyVehicle);
@@ -899,22 +171,28 @@ CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 	}
 }
 
+static void
+OpenDoorAndLineUp(CPed *ped)
+{
+	CVehicle *veh = (CVehicle*)ped->m_pSeekTarget;
+
+	// Not used.
+	// CVector posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor);
+
+	if (veh->CanPedOpenLocks(ped)) {
+		if (ped->m_vehDoor && ped->m_pVehicleAnim) {
+			veh->ProcessOpenDoor(ped->m_vehDoor, ped->m_pVehicleAnim->animId, ped->m_pVehicleAnim->currentTime);
+		}
+	}
+	ped->bIsInTheAir = false;
+	ped->LineUpPedWithCar(LINE_UP_TO_CAR_START);
+}
+
 void
 CPed::EnterCar(void)
 {
 	if (IsNotInWreckedVehicle() && m_fHealth > 0.0f) {
-		CVehicle *veh = (CVehicle*)m_pSeekTarget;
-
-		// Not used.
-		// CVector posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor);
-
-		if (veh->CanPedOpenLocks(this)) {
-			if (m_vehDoor && m_pVehicleAnim) {
-				veh->ProcessOpenDoor(m_vehDoor, m_pVehicleAnim->animId, m_pVehicleAnim->currentTime);
-			}
-		}
-		bIsInTheAir = false;
-		LineUpPedWithCar(LINE_UP_TO_CAR_START);
+		OpenDoorAndLineUp(this);
 	} else {
 		QuitEnteringCar();
 		SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
@@ -931,24 +209,47 @@ FadeOutVehicleAnim(CPed *ped)
 	}
 }
 
+static void
+StopGettingIntoCar(CPed *ped, CVehicle *veh)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_nPedState == PED_CARJACK)
+		veh->bIsBeingCarJacked = false;
+
+	if (veh->m_nNumGettingIn != 0)
+		veh->m_nNumGettingIn--;
+}
+
+static void
+ReturnToIdleAnim(CPed *ped)
+{
+	if (ped->m_pVehicleAnim)
+		ped->m_pVehicleAnim->blendDelta = -1000.0f;
+
+	ped->RestartNonPartialAnims();
+
+	if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_IDLE))
+		CAnimManager::BlendAnimation(ped->GetClump(), ped->m_animGroup, ANIM_STD_IDLE, 100.0f);
+}
+
+static void
+EndVehicleAnim(CPed *ped)
+{
+	if (ped->DyingOrDead()) {
+		FadeOutVehicleAnim(ped);
+	} else
+		ped->SetIdle();
+
+	ped->m_pVehicleAnim = nil;
+}
+
 void
 CPed::QuitEnteringCar(void)
 {
 	CVehicle *veh = m_pMyVehicle;
-	if (m_pVehicleAnim)
-		m_pVehicleAnim->blendDelta = -1000.0f;
-	
-	RestartNonPartialAnims();
-
-	if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE))
-		CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 100.0f);
+	ReturnToIdleAnim(this);
 	
 	if (veh) {
-		if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_nPedState == PED_CARJACK)
-			veh->bIsBeingCarJacked = false;
-
-		if (veh->m_nNumGettingIn != 0)
-			veh->m_nNumGettingIn--;
+		StopGettingIntoCar(this, veh);
 
 #ifdef VC_PED_PORTS
 		if (m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER)
@@ -962,20 +263,26 @@ CPed::QuitEnteringCar(void)
 
 	ReplaceWeaponWhenExitingVehicle();
 
-	if (DyingOrDead()) {
-		FadeOutVehicleAnim(this);
-	} else
-		SetIdle();
-
-	m_pVehicleAnim = nil;
+	EndVehicleAnim(this);
 	
-	if (veh) {
+	if (!veh)
+		return;
+
 #ifdef VC_PED_PORTS
-		if (veh->AutoPilot.m_nCruiseSpeed == 0 && veh->VehicleCreatedBy == RANDOM_VEHICLE)
+	if (veh->AutoPilot.m_nCruiseSpeed == 0 && veh->VehicleCreatedBy == RANDOM_VEHICLE)
 #else
-		if (veh->AutoPilot.m_nCruiseSpeed == 0)
+	if (veh->AutoPilot.m_nCruiseSpeed == 0)
 #endif
-			veh->AutoPilot.m_nCruiseSpeed = 17;
+		veh->AutoPilot.m_nCruiseSpeed = 17;
+}
+
+static void
+CloseRollingDoor(CAutomobile *veh)
+{
+	if (veh->bLowVehicle) {
+		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS, 1.0f);
+	} else {
+		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, 1.0f);
 	}
 }
 
@@ -986,14 +293,9 @@ CPed::PedAnimDoorCloseRollingCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 	CAutomobile* veh = (CAutomobile*)(ped->m_pMyVehicle);
 
-	if (animAssoc)
-		animAssoc->blendDelta = -1000.0f;
+	StopAnim(animAssoc);
 
-	if (veh->bLowVehicle) {
-		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS, 1.0f);
-	} else {
-		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, 1.0f);
-	}
+	CloseRollingDoor(veh);
 
 	veh->m_nGettingOutFlags &= ~CAR_DOOR_FLAG_LF;
 

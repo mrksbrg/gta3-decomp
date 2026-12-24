@@ -120,9 +120,15 @@ void RequestMapSection(int32 x, int32 y)
 	CStreaming::RequestTxd(gRadarTxdIds[x + RADAR_NUM_TILES * y], STREAMFLAGS_DONT_REMOVE | STREAMFLAGS_DEPENDENCY);
 }
 
+static bool
+IsOnMap(int32 x, int32 y)
+{
+	return x >= 0 && x <= RADAR_NUM_TILES - 1 && y >= 0 && y <= RADAR_NUM_TILES - 1;
+}
+
 void RemoveMapSection(int32 x, int32 y)
 {
-	if (x >= 0 && x <= RADAR_NUM_TILES - 1 && y >= 0 && y <= RADAR_NUM_TILES - 1)
+	if (IsOnMap(x, y))
 		CStreaming::RemoveTxd(gRadarTxdIds[x + RADAR_NUM_TILES * y]);
 }
 
@@ -437,6 +443,52 @@ bool CRadar::DisplayThisBlip(int32 counter)
 	}
 }
 
+static void
+PlaceCarMarker(int i)
+{
+	CEntity *entity = CPools::GetVehiclePool()->GetAt(CRadar::ms_RadarTrace[i].m_nEntityHandle);
+	if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+		CVector pos = entity->GetPosition();
+		pos.z += 1.2f * CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.max.z + 2.5f;
+		C3dMarkers::PlaceMarker(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 2.5f, 0, 128, 255, 255, 1024, 0.2f, 5);
+	}
+}
+
+static void
+PlacePedMarker(int i)
+{
+	CEntity *entity = CPools::GetPedPool()->GetAt(CRadar::ms_RadarTrace[i].m_nEntityHandle);
+	if (entity != nil) {
+		if (((CPed*)entity)->InVehicle())
+			entity = ((CPed * )entity)->m_pMyVehicle;
+	}
+	if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+		CVector pos = entity->GetPosition();
+		pos.z += 3.0f;
+		C3dMarkers::PlaceMarker(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 1.5f, 0, 128, 255, 255, 1024, 0.2f, 5);
+	}
+}
+
+static void
+PlaceObjectMarker(int i)
+{
+	CEntity *entity = CPools::GetObjectPool()->GetAt(CRadar::ms_RadarTrace[i].m_nEntityHandle);
+	if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
+		CVector pos = entity->GetPosition();
+		pos.z += CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.max.z + 1.0f + 1.0f;
+		C3dMarkers::PlaceMarker(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 1.0f, 0, 128, 255, 255, 1024, 0.2f, 5);
+	}
+}
+
+static void
+PlaceContactPointMarker(int i)
+{
+	if (!CTheScripts::IsPlayerOnAMission()) {
+		if (CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || CRadar::ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY)
+			C3dMarkers::PlaceMarkerSet(i | (CRadar::ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_CYLINDER, CRadar::ms_RadarTrace[i].m_vecPos, 2.0f, 0, 128, 255, 128, 2048, 0.2f, 0);
+	}
+}
+
 void CRadar::Draw3dMarkers()
 {
 	for (int i = 0; i < NUMRADARBLIPS; i++) {
@@ -444,49 +496,38 @@ void CRadar::Draw3dMarkers()
 			switch (ms_RadarTrace[i].m_eBlipType) {
 			case BLIP_CAR:
 			{
-				CEntity *entity = CPools::GetVehiclePool()->GetAt(ms_RadarTrace[i].m_nEntityHandle);
-				if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
-					CVector pos = entity->GetPosition();
-					pos.z += 1.2f * CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.max.z + 2.5f;
-					C3dMarkers::PlaceMarker(i | (ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 2.5f, 0, 128, 255, 255, 1024, 0.2f, 5);
-				}
+				PlaceCarMarker(i);
 				break;
 			}
 			case BLIP_CHAR:
 			{
-				CEntity *entity = CPools::GetPedPool()->GetAt(ms_RadarTrace[i].m_nEntityHandle);
-				if (entity != nil) {
-					if (((CPed*)entity)->InVehicle())
-						entity = ((CPed * )entity)->m_pMyVehicle;
-				}
-				if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
-					CVector pos = entity->GetPosition();
-					pos.z += 3.0f;
-					C3dMarkers::PlaceMarker(i | (ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 1.5f, 0, 128, 255, 255, 1024, 0.2f, 5);
-				}
+				PlacePedMarker(i);
 				break;
 			}
 			case BLIP_OBJECT:
 			{
-				CEntity *entity = CPools::GetObjectPool()->GetAt(ms_RadarTrace[i].m_nEntityHandle);
-				if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY) {
-					CVector pos = entity->GetPosition();
-					pos.z += CModelInfo::GetColModel(entity->GetModelIndex())->boundingBox.max.z + 1.0f + 1.0f;
-					C3dMarkers::PlaceMarker(i | (ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_ARROW, pos, 1.0f, 0, 128, 255, 255, 1024, 0.2f, 5);
-				}
+				PlaceObjectMarker(i);
 				break;
 			}
 			case BLIP_COORD:
 				break;
 			case BLIP_CONTACT_POINT:
-				if (!CTheScripts::IsPlayerOnAMission()) {
-					if (ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[i].m_eBlipDisplay == BLIP_DISPLAY_MARKER_ONLY)
-						C3dMarkers::PlaceMarkerSet(i | (ms_RadarTrace[i].m_BlipIndex << 16), MARKERTYPE_CYLINDER, ms_RadarTrace[i].m_vecPos, 2.0f, 0, 128, 255, 128, 2048, 0.2f, 0);
-				}
+				PlaceContactPointMarker(i);
 				break;
 			}
 		}
 	}
+}
+
+static void
+SetBlipRenderStates()
+{
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 }
 
 void CRadar::DrawBlips()
@@ -496,12 +537,7 @@ void CRadar::DrawBlips()
 		|| CMenuManager::bMenuMapActive
 #endif
 		) {
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+		SetBlipRenderStates();
 
 		CVector2D out;
 		CVector2D in = CVector2D(0.0f, 0.0f);
@@ -1350,11 +1386,17 @@ void CRadar::StreamRadarSections(const CVector &posn)
 	StreamRadarSections(Floor((2000.0f + posn.x) / 500.0f), Ceil(7.0f - (2000.0f + posn.y) / 500.0f));
 }
 
+static bool
+IsSectionNear(int i, int j, int32 x, int32 y)
+{
+	return (i >= x - 1 && i <= x + 1) && (j >= y - 1 && j <= y + 1);
+}
+
 void CRadar::StreamRadarSections(int32 x, int32 y)
 {
 	for (int i = 0; i < RADAR_NUM_TILES; ++i) {
 		for (int j = 0; j < RADAR_NUM_TILES; ++j) {
-			if ((i >= x - 1 && i <= x + 1) && (j >= y - 1 && j <= y + 1))
+			if (IsSectionNear(i, j, x, y))
 				RequestMapSection(i, j);
 			else
 				RemoveMapSection(i, j);

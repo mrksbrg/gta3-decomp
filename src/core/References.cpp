@@ -42,15 +42,22 @@ CEntity::RegisterReference(CEntity **pent)
 	}
 }
 
+static void
+ClearPointersTo(CEntity *entity)
+{
+	CReference *ref;
+	for(ref = entity->m_pFirstReference; ref; ref = ref->next)
+		if(*ref->pentity == entity)
+			*ref->pentity = nil;
+}
+
 // Clear all references to this entity
 void
 CEntity::ResolveReferences(void)
 {
 	CReference *ref;
 	// clear pointers to this entity
-	for(ref = m_pFirstReference; ref; ref = ref->next)
-		if(*ref->pentity == this)
-			*ref->pentity = nil;
+	ClearPointersTo(this);
 	// free list
 	if(m_pFirstReference){
 		for(ref = m_pFirstReference; ref->next; ref = ref->next)
@@ -97,30 +104,24 @@ CReferences::RemoveReferencesToPlayer(void)
 #endif
 }
 
-void
-CReferences::PruneAllReferencesInWorld(void)
+template<typename T> static void
+PruneReferencesInPool(T *pool)
 {
 	int i;
 	CEntity *e;
 
-	i = CPools::GetPedPool()->GetSize();
+	i = pool->GetSize();
 	while(--i >= 0){
-		e = CPools::GetPedPool()->GetSlot(i);
+		e = pool->GetSlot(i);
 		if(e)
 			e->PruneReferences();
 	}
+}
 
-	i = CPools::GetVehiclePool()->GetSize();
-	while(--i >= 0){
-		e = CPools::GetVehiclePool()->GetSlot(i);
-		if(e)
-			e->PruneReferences();
-	}
-
-	i = CPools::GetObjectPool()->GetSize();
-	while(--i >= 0){
-		e = CPools::GetObjectPool()->GetSlot(i);
-		if(e)
-			e->PruneReferences();
-	}
+void
+CReferences::PruneAllReferencesInWorld(void)
+{
+	PruneReferencesInPool(CPools::GetPedPool());
+	PruneReferencesInPool(CPools::GetVehiclePool());
+	PruneReferencesInPool(CPools::GetObjectPool());
 }

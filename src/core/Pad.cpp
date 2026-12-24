@@ -149,6 +149,20 @@ void BlowUpCarsCheat()
 	}
 }
 
+static int
+ChooseRandomPlayerModel()
+{
+	int modelId;
+
+	do
+	{
+		do
+			modelId = CGeneral::GetRandomNumberInRange(0, MI_CAS_WOM+1);
+		while (!CModelInfo::GetModelInfo(modelId));
+	} while (modelId >= MI_SPECIAL01 && modelId <= MI_SPECIAL04 || modelId == MI_TAXI_D);
+	return modelId;
+}
+
 void ChangePlayerCheat()
 {
 	int modelId;
@@ -157,12 +171,7 @@ void ChangePlayerCheat()
 		CHud::SetHelpMessage(TheText.Get("CHEAT1"), true);
 		CPlayerPed *ped = FindPlayerPed();
 		AssocGroupId AnimGrp = ped->m_animGroup;
-		do
-		{
-			do
-				modelId = CGeneral::GetRandomNumberInRange(0, MI_CAS_WOM+1);
-			while (!CModelInfo::GetModelInfo(modelId));
-		} while (modelId >= MI_SPECIAL01 && modelId <= MI_SPECIAL04 || modelId == MI_TAXI_D);
+		modelId = ChooseRandomPlayerModel();
 
 		uint8 flags = CStreaming::ms_aInfoForModel[modelId].m_flags;
 		ped->DeleteRwObject();
@@ -349,14 +358,38 @@ void AltDodoCheat(void)
 }
 #endif
 
+static bool
+IsAnyStickMoved(const CControllerState &state)
+{
+	return !!state.RightStickX || !!state.RightStickY || !!state.LeftStickX || !!state.LeftStickY;
+}
+
+static bool
+IsAnyDPadButtonPressed(const CControllerState &state)
+{
+	return !!state.DPadUp || !!state.DPadDown || !!state.DPadLeft || !!state.DPadRight;
+}
+
+static bool
+IsAnyActionButtonPressed(const CControllerState &state)
+{
+	return !!state.Triangle || !!state.Cross || !!state.Circle || !!state.Square;
+}
+
+static bool
+IsAnyShoulderButtonPressed(const CControllerState &state)
+{
+	return !!state.LeftShoulder1 || !!state.LeftShoulder2 || !!state.RightShoulder1 || !!state.RightShoulder2;
+}
+
 bool
 CControllerState::CheckForInput(void)
 {
-	return !!RightStickX || !!RightStickY || !!LeftStickX || !!LeftStickY
-		|| !!DPadUp || !!DPadDown || !!DPadLeft || !!DPadRight
-		|| !!Triangle || !!Cross || !!Circle || !!Square
+	return IsAnyStickMoved(*this)
+		|| IsAnyDPadButtonPressed(*this)
+		|| IsAnyActionButtonPressed(*this)
 		|| !!Start || !!Select
-		|| !!LeftShoulder1 || !!LeftShoulder2 || !!RightShoulder1 || !!RightShoulder2
+		|| IsAnyShoulderButtonPressed(*this)
 		|| !!LeftShock || !!RightShock;
 }
 
@@ -1040,7 +1073,57 @@ void CPad::AddToPCCheatString(char c)
 
 #ifdef XINPUT
 int CPad::XInputJoy1 = 0;
+static bool
+IsJustDown(int16 now, int16 before)
+{
+	return !!(now && !before);
+}
+
 int CPad::XInputJoy2 = 1;
+static void
+ReadXinputPadAndShoulders(CControllerState &joyState, const XINPUT_STATE &xstate)
+{
+	joyState.DPadLeft = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) ? 255 : 0;
+	joyState.DPadRight = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) ? 255 : 0;
+	joyState.DPadUp = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_UP) ? 255 : 0;
+	joyState.LeftShock = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_THUMB) ? 255 : 0;
+	joyState.LeftShoulder1 = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_SHOULDER) ? 255 : 0;
+	joyState.LeftShoulder2 = xstate.Gamepad.bLeftTrigger;
+	joyState.RightShock = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB) ? 255 : 0;
+	joyState.RightShoulder1 = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER) ? 255 : 0;
+	joyState.RightShoulder2 = xstate.Gamepad.bRightTrigger;
+}
+
+static void
+ReadXinputButtons(CControllerState &joyState, const XINPUT_STATE &xstate)
+{
+	joyState.Circle = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_B) ? 255 : 0;
+	joyState.Cross = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_A) ? 255 : 0;
+	joyState.Square = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_X) ? 255 : 0;
+	joyState.Triangle = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_Y) ? 255 : 0;
+	joyState.DPadDown = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_DOWN) ? 255 : 0;
+	ReadXinputPadAndShoulders(joyState, xstate);
+}
+
+static void
+ReadXinputSticks(CControllerState &joyState, const XINPUT_STATE &xstate)
+{
+	float lx = (float)xstate.Gamepad.sThumbLX / (float)0x7FFF;
+	float ly = (float)xstate.Gamepad.sThumbLY / (float)0x7FFF;
+	float rx = (float)xstate.Gamepad.sThumbRX / (float)0x7FFF;
+	float ry = (float)xstate.Gamepad.sThumbRY / (float)0x7FFF;
+
+	if (Abs(lx) > 0.3f || Abs(ly) > 0.3f) {
+		joyState.LeftStickX = (int32)(lx * 128.0f);
+		joyState.LeftStickY = (int32)(-ly * 128.0f);
+	}
+
+	if (Abs(rx) > 0.3f || Abs(ry) > 0.3f) {
+		joyState.RightStickX = (int32)(rx * 128.0f);
+		joyState.RightStickY = (int32)(-ry * 128.0f);
+	}
+}
+
 void CPad::AffectFromXinput(uint32 pad)
 {
 	pad = pad == 0 ? XInputJoy1 : XInputJoy2;
@@ -1051,39 +1134,13 @@ void CPad::AffectFromXinput(uint32 pad)
 	memset(&xstate, 0, sizeof(XINPUT_STATE));
 	if (XInputGetState(pad, &xstate) == ERROR_SUCCESS)
 	{
-		PCTempJoyState.Circle = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_B) ? 255 : 0;
-		PCTempJoyState.Cross = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_A) ? 255 : 0;
-		PCTempJoyState.Square = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_X) ? 255 : 0;
-		PCTempJoyState.Triangle = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_Y) ? 255 : 0;
-		PCTempJoyState.DPadDown = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_DOWN) ? 255 : 0;
-		PCTempJoyState.DPadLeft = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) ? 255 : 0;
-		PCTempJoyState.DPadRight = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) ? 255 : 0;
-		PCTempJoyState.DPadUp = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_UP) ? 255 : 0;
-		PCTempJoyState.LeftShock = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_THUMB) ? 255 : 0;
-		PCTempJoyState.LeftShoulder1 = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_SHOULDER) ? 255 : 0;
-		PCTempJoyState.LeftShoulder2 = xstate.Gamepad.bLeftTrigger;
-		PCTempJoyState.RightShock = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB) ? 255 : 0;
-		PCTempJoyState.RightShoulder1 = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER) ? 255 : 0;
-		PCTempJoyState.RightShoulder2 = xstate.Gamepad.bRightTrigger;
+		ReadXinputButtons(PCTempJoyState, xstate);
 
 		PCTempJoyState.Select = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_BACK) ? 255 : 0;
 #ifdef REGISTER_START_BUTTON
 		PCTempJoyState.Start = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_START) ? 255 : 0;
 #endif
-		float lx = (float)xstate.Gamepad.sThumbLX / (float)0x7FFF;
-		float ly = (float)xstate.Gamepad.sThumbLY / (float)0x7FFF;
-		float rx = (float)xstate.Gamepad.sThumbRX / (float)0x7FFF;
-		float ry = (float)xstate.Gamepad.sThumbRY / (float)0x7FFF;
-
-		if (Abs(lx) > 0.3f || Abs(ly) > 0.3f) {
-			PCTempJoyState.LeftStickX = (int32)(lx * 128.0f);
-			PCTempJoyState.LeftStickY = (int32)(-ly * 128.0f);
-		}
-
-		if (Abs(rx) > 0.3f || Abs(ry) > 0.3f) {
-			PCTempJoyState.RightStickX = (int32)(rx * 128.0f);
-			PCTempJoyState.RightStickY = (int32)(-ry * 128.0f);
-		}
+		ReadXinputSticks(PCTempJoyState, xstate);
 
 		XINPUT_VIBRATION VibrationState;
 
@@ -1885,28 +1942,28 @@ bool CPad::HornJustDown(void)
 	{
 		case 0:
 		{
-			return !!(NewState.LeftShock && !OldState.LeftShock);
+			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
 
 			break;
 		}
 
 		case 1:
 		{
-			return !!(NewState.LeftShoulder1 && !OldState.LeftShoulder1);
+			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!(NewState.RightShoulder1 && !OldState.RightShoulder1);
+			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.LeftShock && !OldState.LeftShock);
+			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
 
 			break;
 		}
@@ -1954,14 +2011,14 @@ bool CPad::CarGunJustDown(void)
 		case 1:
 		case 2:
 		{
-			return !!(NewState.Circle && !OldState.Circle);
+			return IsJustDown(NewState.Circle, OldState.Circle);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.RightShoulder1 && !OldState.RightShoulder1);
+			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
 
 			break;
 		}
@@ -2079,14 +2136,14 @@ bool CPad::ExitVehicleJustDown(void)
 		case 1:
 		case 3:
 		{
-			return !!(NewState.Triangle && !OldState.Triangle);
+			return IsJustDown(NewState.Triangle, OldState.Triangle);
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!(NewState.LeftShoulder1 && !OldState.LeftShoulder1);
+			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
 
 			break;
 		}
@@ -2138,21 +2195,21 @@ bool CPad::WeaponJustDown(void)
 		case 0:
 		case 1:
 		{
-			return !!(NewState.Circle && !OldState.Circle);
+			return IsJustDown(NewState.Circle, OldState.Circle);
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!(NewState.Cross && !OldState.Cross);
+			return IsJustDown(NewState.Cross, OldState.Cross);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.RightShoulder1 && !OldState.RightShoulder1);
+			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
 
 			break;
 		}
@@ -2207,14 +2264,14 @@ bool CPad::CycleCameraModeUpJustDown(void)
 		case 2:
 		case 3:
 		{
-			return !!(NewState.Select && !OldState.Select);
+			return IsJustDown(NewState.Select, OldState.Select);
 
 			break;
 		}
 
 		case 1:
 		{
-			return !!(NewState.DPadUp && !OldState.DPadUp);
+			return IsJustDown(NewState.DPadUp, OldState.DPadUp);
 
 			break;
 		}
@@ -2238,7 +2295,7 @@ bool CPad::CycleCameraModeDownJustDown(void)
 
 		case 1:
 		{
-			return !!(NewState.DPadDown && !OldState.DPadDown);
+			return IsJustDown(NewState.DPadDown, OldState.DPadDown);
 
 			break;
 		}
@@ -2256,28 +2313,28 @@ bool CPad::ChangeStationJustDown(void)
 	{
 		case 0:
 		{
-			return !!(NewState.LeftShoulder1 && !OldState.LeftShoulder1);
+			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
 
 			break;
 		}
 
 		case 1:
 		{
-			return !!(NewState.Select && !OldState.Select);
+			return IsJustDown(NewState.Select, OldState.Select);
 
 			break;
 		}
 
 		case 2:
 		{
-			return !!(NewState.LeftShock && !OldState.LeftShock);
+			return IsJustDown(NewState.LeftShock, OldState.LeftShock);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.Circle && !OldState.Circle);
+			return IsJustDown(NewState.Circle, OldState.Circle);
 
 			break;
 		}
@@ -2292,7 +2349,7 @@ bool CPad::CycleWeaponLeftJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.LeftShoulder2 && !OldState.LeftShoulder2);
+	return IsJustDown(NewState.LeftShoulder2, OldState.LeftShoulder2);
 }
 
 bool CPad::CycleWeaponRightJustDown(void)
@@ -2300,7 +2357,7 @@ bool CPad::CycleWeaponRightJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.RightShoulder2 && !OldState.RightShoulder2);
+	return IsJustDown(NewState.RightShoulder2, OldState.RightShoulder2);
 }
 
 bool CPad::GetTarget(void)
@@ -2341,14 +2398,14 @@ bool CPad::TargetJustDown(void)
 		case 1:
 		case 2:
 		{
-			return !!(NewState.RightShoulder1 && !OldState.RightShoulder1);
+			return IsJustDown(NewState.RightShoulder1, OldState.RightShoulder1);
 
 			break;
 		}
 
 		case 3:
 		{
-			return !!(NewState.LeftShoulder1 && !OldState.LeftShoulder1);
+			return IsJustDown(NewState.LeftShoulder1, OldState.LeftShoulder1);
 
 			break;
 		}
@@ -2362,7 +2419,7 @@ bool CPad::JumpJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.Square && !OldState.Square);
+	return IsJustDown(NewState.Square, OldState.Square);
 }
 
 bool CPad::GetSprint(void)
@@ -2397,7 +2454,7 @@ bool CPad::ShiftTargetLeftJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.LeftShoulder2 && !OldState.LeftShoulder2);
+	return IsJustDown(NewState.LeftShoulder2, OldState.LeftShoulder2);
 }
 
 bool CPad::ShiftTargetRightJustDown(void)
@@ -2405,7 +2462,7 @@ bool CPad::ShiftTargetRightJustDown(void)
 	if ( ArePlayerControlsDisabled() )
 		return false;
 
-	return !!(NewState.RightShoulder2 && !OldState.RightShoulder2);
+	return IsJustDown(NewState.RightShoulder2, OldState.RightShoulder2);
 }
 
 #ifdef FIX_BUGS
@@ -2805,9 +2862,15 @@ void CPad::ResetAverageWeapon(void)
 	AverageEntries = 1;
 }
 
+static bool
+ShouldShowNoController(void)
+{
+	return CPad::bDisplayNoControllerMessage && !CGame::playingIntro && !FrontEndMenuManager.m_bMenuActive;
+}
+
 void CPad::PrintErrorMessage(void)
 {
-	if ( bDisplayNoControllerMessage && !CGame::playingIntro && !FrontEndMenuManager.m_bMenuActive )
+	if (ShouldShowNoController())
 	{
 #ifdef FIX_BUGS
 		CFont::SetScale(SCREEN_SCALE_X(0.85f), SCREEN_SCALE_Y(1.0f));
@@ -2888,6 +2951,38 @@ void CPad::ResetCheats(void)
 }
 
 #ifdef GTA_PC_CONTROLS
+static void
+DeleteLastChar(char *pStr, int32 pos)
+{
+	if ( CPad::GetPad(0)->GetDeleteJustDown() || CPad::GetPad(0)->GetBackspaceJustDown() )
+	{
+		if ( pos > 0 )
+			pStr[pos - 1] = '\0';
+	}
+}
+
+static void
+TypeLetter(int32 i, int32 nSize, char *&pStr, int32 &pos)
+{
+	if ( CPad::GetPad(0)->GetCharJustDown(i + 'A') && pos < nSize - 1 )
+	{
+		pStr[pos++] = i + 'A';
+		pStr[pos] = '\0';
+	}
+
+	if ( CPad::GetPad(0)->GetCharJustDown(i + 'a') && pos < nSize - 1 )
+	{
+		pStr[pos++] = i + 'a';
+		pStr[pos] = '\0';
+	}
+}
+
+static bool
+IsEditFinished(void)
+{
+	return CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetUpJustDown() || CPad::GetPad(0)->GetDownJustDown();
+}
+
 char *CPad::EditString(char *pStr, int32 nSize)
 {
 	int32 pos = (int32)strlen(pStr);
@@ -2895,17 +2990,7 @@ char *CPad::EditString(char *pStr, int32 nSize)
 	// letters
 	for ( int32 i = 0; i < ('Z' - 'A' + 1); i++ )
 	{
-		if ( GetPad(0)->GetCharJustDown(i + 'A') && pos < nSize - 1 )
-		{
-			pStr[pos++] = i + 'A';
-			pStr[pos] = '\0';
-		}
-
-		if ( GetPad(0)->GetCharJustDown(i + 'a') && pos < nSize - 1 )
-		{
-			pStr[pos++] = i + 'a';
-			pStr[pos] = '\0';
-		}
+		TypeLetter(i, nSize, pStr, pos);
 	}
 
 	// numbers
@@ -2927,166 +3012,222 @@ char *CPad::EditString(char *pStr, int32 nSize)
 
 
 	// del
-	if ( GetPad(0)->GetDeleteJustDown() || GetPad(0)->GetBackspaceJustDown() )
-	{
-		if ( pos > 0 )
-			pStr[pos - 1] = '\0';
-	}
+	DeleteLastChar(pStr, pos);
 
 	// extenter/up/down
-	if ( GetPad(0)->GetReturnJustDown() || GetPad(0)->GetUpJustDown() || GetPad(0)->GetDownJustDown() )
+	if (IsEditFinished())
 		return nil;
 
 	return pStr;
+}
+
+static void
+EditFunctionKeys(int32 *pRsKeys)
+{
+	for ( int32 i = 0; i < 12; i++ )
+	{
+		if ( CPad::GetPad(0)->GetFJustDown(i) )
+			*pRsKeys = i + rsF1;
+	}
+}
+
+static void
+EditCharAndFunctionKeys(int32 *pRsKeys)
+{
+	for ( int32 i = 0; i < 255; i++ )
+	{
+		if ( CPad::GetPad(0)->GetCharJustDown(i) )
+			*pRsKeys = i;
+	}
+
+	EditFunctionKeys(pRsKeys);
+}
+
+static void
+EditArrowKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetUpJustDown() )
+		*pRsKeys = rsUP;
+
+	if ( CPad::GetPad(0)->GetDownJustDown() )
+		*pRsKeys = rsDOWN;
+
+	if ( CPad::GetPad(0)->GetLeftJustDown() )
+		*pRsKeys = rsLEFT;
+
+	if ( CPad::GetPad(0)->GetRightJustDown() )
+		*pRsKeys = rsRIGHT;
+}
+
+static void
+EditNavigationKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetEscapeJustDown() )
+		*pRsKeys = rsESC;
+
+	if ( CPad::GetPad(0)->GetInsertJustDown() )
+		*pRsKeys = rsINS;
+
+	if ( CPad::GetPad(0)->GetDeleteJustDown() )
+		*pRsKeys = rsDEL;
+
+	if ( CPad::GetPad(0)->GetHomeJustDown() )
+		*pRsKeys = rsHOME;
+
+	if ( CPad::GetPad(0)->GetEndJustDown() )
+		*pRsKeys = rsEND;
+
+	if ( CPad::GetPad(0)->GetPageUpJustDown() )
+		*pRsKeys = rsPGUP;
+
+	if ( CPad::GetPad(0)->GetPageDownJustDown() )
+		*pRsKeys = rsPGDN;
+
+	EditArrowKeys(pRsKeys);
+}
+
+static void
+EditPadOperatorKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetScrollLockJustDown() )
+		*pRsKeys = rsSCROLL;
+
+	if ( CPad::GetPad(0)->GetPauseJustDown() )
+		*pRsKeys = rsPAUSE;
+
+	if ( CPad::GetPad(0)->GetNumLockJustDown() )
+		*pRsKeys = rsNUMLOCK;
+
+	if ( CPad::GetPad(0)->GetDivideJustDown() )
+		*pRsKeys = rsDIVIDE;
+
+	if ( CPad::GetPad(0)->GetTimesJustDown() )
+		*pRsKeys = rsTIMES;
+
+	if ( CPad::GetPad(0)->GetMinusJustDown() )
+		*pRsKeys = rsMINUS;
+
+	if ( CPad::GetPad(0)->GetPlusJustDown() )
+		*pRsKeys = rsPLUS;
+}
+
+static void
+EditHighPadDigitKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetPad6JustDown() )
+		*pRsKeys = rsPADRIGHT;
+
+	if ( CPad::GetPad(0)->GetPad7JustDown() )
+		*pRsKeys = rsPADHOME;
+
+	if ( CPad::GetPad(0)->GetPad8JustDown() )
+		*pRsKeys = rsPADUP;
+
+	if ( CPad::GetPad(0)->GetPad9JustDown() )
+		*pRsKeys = rsPADPGUP;
+
+	if ( CPad::GetPad(0)->GetPad0JustDown() )
+		*pRsKeys = rsPADINS;
+}
+
+static void
+EditPadDigitKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetPadEnterJustDown() )
+		*pRsKeys = rsPADENTER;
+
+	if ( CPad::GetPad(0)->GetPadDelJustDown() )
+		*pRsKeys = rsPADDEL;
+
+	if ( CPad::GetPad(0)->GetPad1JustDown() )
+		*pRsKeys = rsPADEND;
+
+	if ( CPad::GetPad(0)->GetPad2JustDown() )
+		*pRsKeys = rsPADDOWN;
+
+	if ( CPad::GetPad(0)->GetPad3JustDown() )
+		*pRsKeys = rsPADPGDN;
+
+	if ( CPad::GetPad(0)->GetPad4JustDown() )
+		*pRsKeys = rsPADLEFT;
+
+	if ( CPad::GetPad(0)->GetPad5JustDown() )
+		*pRsKeys = rsPAD5;
+
+	EditHighPadDigitKeys(pRsKeys);
+}
+
+static void
+EditShiftAndCtrlKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetLeftShiftJustDown() )
+		*pRsKeys = rsLSHIFT;
+
+	if ( CPad::GetPad(0)->GetShiftJustDown() )
+		*pRsKeys = rsSHIFT;
+
+	if ( CPad::GetPad(0)->GetRightShiftJustDown() )
+		*pRsKeys = rsRSHIFT;
+
+	if ( CPad::GetPad(0)->GetLeftCtrlJustDown() )
+		*pRsKeys = rsLCTRL;
+
+	if ( CPad::GetPad(0)->GetRightCtrlJustDown() )
+		*pRsKeys = rsRCTRL;
+}
+
+static void
+EditAltAndWinKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetLeftAltJustDown() )
+		*pRsKeys = rsLALT;
+
+	if ( CPad::GetPad(0)->GetRightAltJustDown() )
+		*pRsKeys = rsRALT;
+
+	if ( CPad::GetPad(0)->GetLeftWinJustDown() )
+		*pRsKeys = rsLWIN;
+
+	if ( CPad::GetPad(0)->GetRightWinJustDown() )
+		*pRsKeys = rsRWIN;
+
+	if ( CPad::GetPad(0)->GetAppsJustDown() )
+		*pRsKeys = rsAPPS;
+}
+
+static void
+EditModifierKeys(int32 *pRsKeys)
+{
+	if ( CPad::GetPad(0)->GetBackspaceJustDown() )
+		*pRsKeys = rsBACKSP;
+
+	if ( CPad::GetPad(0)->GetTabJustDown() )
+		*pRsKeys = rsTAB;
+
+	if ( CPad::GetPad(0)->GetCapsLockJustDown() )
+		*pRsKeys = rsCAPSLK;
+
+	if ( CPad::GetPad(0)->GetReturnJustDown() )
+		*pRsKeys = rsENTER;
+
+	EditShiftAndCtrlKeys(pRsKeys);
+
+	EditAltAndWinKeys(pRsKeys);
 }
 
 int32 *CPad::EditCodesForControls(int32 *pRsKeys, int32 nSize)
 {
 	*pRsKeys = rsNULL;
 
-	for ( int32 i = 0; i < 255; i++ )
-	{
-		if ( GetPad(0)->GetCharJustDown(i) )
-			*pRsKeys = i;
-	}
+	EditCharAndFunctionKeys(pRsKeys);
 
-	for ( int32 i = 0; i < 12; i++ )
-	{
-		if ( GetPad(0)->GetFJustDown(i) )
-			*pRsKeys = i + rsF1;
-	}
+	EditNavigationKeys(pRsKeys);
 
-	if ( GetPad(0)->GetEscapeJustDown() )
-		*pRsKeys = rsESC;
+	EditPadOperatorKeys(pRsKeys);
 
-	if ( GetPad(0)->GetInsertJustDown() )
-		*pRsKeys = rsINS;
+	EditPadDigitKeys(pRsKeys);
 
-	if ( GetPad(0)->GetDeleteJustDown() )
-		*pRsKeys = rsDEL;
-
-	if ( GetPad(0)->GetHomeJustDown() )
-		*pRsKeys = rsHOME;
-
-	if ( GetPad(0)->GetEndJustDown() )
-		*pRsKeys = rsEND;
-
-	if ( GetPad(0)->GetPageUpJustDown() )
-		*pRsKeys = rsPGUP;
-
-	if ( GetPad(0)->GetPageDownJustDown() )
-		*pRsKeys = rsPGDN;
-
-	if ( GetPad(0)->GetUpJustDown() )
-		*pRsKeys = rsUP;
-
-	if ( GetPad(0)->GetDownJustDown() )
-		*pRsKeys = rsDOWN;
-
-	if ( GetPad(0)->GetLeftJustDown() )
-		*pRsKeys = rsLEFT;
-
-	if ( GetPad(0)->GetRightJustDown() )
-		*pRsKeys = rsRIGHT;
-
-	if ( GetPad(0)->GetScrollLockJustDown() )
-		*pRsKeys = rsSCROLL;
-
-	if ( GetPad(0)->GetPauseJustDown() )
-		*pRsKeys = rsPAUSE;
-
-	if ( GetPad(0)->GetNumLockJustDown() )
-		*pRsKeys = rsNUMLOCK;
-
-	if ( GetPad(0)->GetDivideJustDown() )
-		*pRsKeys = rsDIVIDE;
-
-	if ( GetPad(0)->GetTimesJustDown() )
-		*pRsKeys = rsTIMES;
-
-	if ( GetPad(0)->GetMinusJustDown() )
-		*pRsKeys = rsMINUS;
-
-	if ( GetPad(0)->GetPlusJustDown() )
-		*pRsKeys = rsPLUS;
-
-	if ( GetPad(0)->GetPadEnterJustDown() )
-		*pRsKeys = rsPADENTER;
-
-	if ( GetPad(0)->GetPadDelJustDown() )
-		*pRsKeys = rsPADDEL;
-
-	if ( GetPad(0)->GetPad1JustDown() )
-		*pRsKeys = rsPADEND;
-
-	if ( GetPad(0)->GetPad2JustDown() )
-		*pRsKeys = rsPADDOWN;
-
-	if ( GetPad(0)->GetPad3JustDown() )
-		*pRsKeys = rsPADPGDN;
-
-	if ( GetPad(0)->GetPad4JustDown() )
-		*pRsKeys = rsPADLEFT;
-
-	if ( GetPad(0)->GetPad5JustDown() )
-		*pRsKeys = rsPAD5;
-
-	if ( GetPad(0)->GetPad6JustDown() )
-		*pRsKeys = rsPADRIGHT;
-
-	if ( GetPad(0)->GetPad7JustDown() )
-		*pRsKeys = rsPADHOME;
-
-	if ( GetPad(0)->GetPad8JustDown() )
-		*pRsKeys = rsPADUP;
-
-	if ( GetPad(0)->GetPad9JustDown() )
-		*pRsKeys = rsPADPGUP;
-
-	if ( GetPad(0)->GetPad0JustDown() )
-		*pRsKeys = rsPADINS;
-
-	if ( GetPad(0)->GetBackspaceJustDown() )
-		*pRsKeys = rsBACKSP;
-
-	if ( GetPad(0)->GetTabJustDown() )
-		*pRsKeys = rsTAB;
-
-	if ( GetPad(0)->GetCapsLockJustDown() )
-		*pRsKeys = rsCAPSLK;
-
-	if ( GetPad(0)->GetReturnJustDown() )
-		*pRsKeys = rsENTER;
-
-	if ( GetPad(0)->GetLeftShiftJustDown() )
-		*pRsKeys = rsLSHIFT;
-
-	if ( GetPad(0)->GetShiftJustDown() )
-		*pRsKeys = rsSHIFT;
-
-	if ( GetPad(0)->GetRightShiftJustDown() )
-		*pRsKeys = rsRSHIFT;
-
-	if ( GetPad(0)->GetLeftCtrlJustDown() )
-		*pRsKeys = rsLCTRL;
-
-	if ( GetPad(0)->GetRightCtrlJustDown() )
-		*pRsKeys = rsRCTRL;
-
-	if ( GetPad(0)->GetLeftAltJustDown() )
-		*pRsKeys = rsLALT;
-
-	if ( GetPad(0)->GetRightAltJustDown() )
-		*pRsKeys = rsRALT;
-
-	if ( GetPad(0)->GetLeftWinJustDown() )
-		*pRsKeys = rsLWIN;
-
-	if ( GetPad(0)->GetRightWinJustDown() )
-		*pRsKeys = rsRWIN;
-
-	if ( GetPad(0)->GetAppsJustDown() )
-		*pRsKeys = rsAPPS;
+	EditModifierKeys(pRsKeys);
 
 	return pRsKeys;
 }

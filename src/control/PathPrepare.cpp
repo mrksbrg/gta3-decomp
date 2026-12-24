@@ -1,0 +1,302 @@
+#include "common.h"
+#include "General.h"
+#include "FileMgr.h"	// only needed for empty function
+#include "Camera.h"
+#include "Vehicle.h"
+#include "World.h"
+#include "Lines.h"	// for debug
+#include "PathFind.h"
+
+#define NUMTEMPNODES 4000
+#define NUMDETACHED_CARS 100
+#define NUMDETACHED_PEDS 50
+
+extern CPathInfoForObject *InfoForTileCars;
+extern CPathInfoForObject *InfoForTilePeds;
+extern CTempDetachedNode *DetachedNodesCars;
+extern CTempDetachedNode *DetachedNodesPeds;
+
+void
+CPathFind::AllocatePathFindInfoMem(int16 numPathGroups)
+{
+	delete[] InfoForTileCars;
+	InfoForTileCars = nil;
+	delete[] InfoForTilePeds;
+	InfoForTilePeds = nil;
+
+	// NB: MIAMI doesn't use numPathGroups here but hardcodes 4500
+	InfoForTileCars = new CPathInfoForObject[12*numPathGroups];
+	memset(InfoForTileCars, 0, 12*numPathGroups*sizeof(CPathInfoForObject));
+	InfoForTilePeds = new CPathInfoForObject[12*numPathGroups];
+	memset(InfoForTilePeds, 0, 12*numPathGroups*sizeof(CPathInfoForObject));
+
+	// unused
+	delete[] DetachedNodesCars;
+	DetachedNodesCars = nil;
+	delete[] DetachedNodesPeds;
+	DetachedNodesPeds = nil;
+	DetachedNodesCars = new CTempDetachedNode[NUMDETACHED_CARS];
+	memset(DetachedNodesCars, 0, NUMDETACHED_CARS*sizeof(CTempDetachedNode));
+	DetachedNodesPeds = new CTempDetachedNode[NUMDETACHED_PEDS];
+	memset(DetachedNodesPeds, 0, NUMDETACHED_PEDS*sizeof(CTempDetachedNode));
+}
+
+void
+CPathFind::RegisterMapObject(CTreadable *mapObject)
+{
+	m_mapObjects[m_numMapObjects++] = mapObject;
+}
+
+static void
+WarnAboutSamePedNodes(int16 id, int16 x, int16 y, int j)
+{
+	if(x == InfoForTilePeds[j].x && y == InfoForTilePeds[j].y){
+		printf("^^^^^^^^^^^^^ AARON IS TOO CHICKEN TO EAT MEAT!\n");
+		printf("Several ped nodes on one road segment have identical coordinates (%d==%d && %d==%d)\n",
+			x, InfoForTilePeds[j].x, y, InfoForTilePeds[j].y);
+		printf("Modelindex of cullprit: %d\n\n", id);
+	}
+}
+
+void
+CPathFind::StoreNodeInfoPed(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, bool crossing)
+{
+	int i, j;
+
+	i = id*12 + node;
+	InfoForTilePeds[i].type = type;
+	InfoForTilePeds[i].next = next;
+	InfoForTilePeds[i].x = x;
+	InfoForTilePeds[i].y = y;
+	InfoForTilePeds[i].z = z;
+	InfoForTilePeds[i].numLeftLanes = 0;
+	InfoForTilePeds[i].numRightLanes = 0;
+	InfoForTilePeds[i].crossing = crossing;
+
+	if(type)
+		for(i = 0; i < node; i++){
+			j = id*12 + i;
+			WarnAboutSamePedNodes(id, x, y, j);
+		}
+}
+
+void
+CPathFind::StoreNodeInfoCar(int16 id, int16 node, int8 type, int8 next, int16 x, int16 y, int16 z, int16 width, int8 numLeft, int8 numRight)
+{
+	int i, j;
+
+	i = id*12 + node;
+	InfoForTileCars[i].type = type;
+	InfoForTileCars[i].next = next;
+	InfoForTileCars[i].x = x;
+	InfoForTileCars[i].y = y;
+	InfoForTileCars[i].z = z;
+	InfoForTileCars[i].numLeftLanes = numLeft;
+	InfoForTileCars[i].numRightLanes = numRight;
+
+
+	if(type)
+		for(i = 0; i < node; i++){
+			j = id*12 + i;
+			if(x == InfoForTileCars[j].x && y == InfoForTileCars[j].y){
+				printf("^^^^^^^^^^^^^ AARON IS TOO CHICKEN TO EAT MEAT!\n");
+				printf("Several car nodes on one road segment have identical coordinates (%d==%d && %d==%d)\n",
+					x, InfoForTileCars[j].x, y, InfoForTileCars[j].y);
+				printf("Modelindex of cullprit: %d\n\n", id);
+			}
+		}
+}
+
+bool
+CPathFind::LoadPathFindData(void)
+{
+	CFileMgr::SetDir("");
+	return false;
+}
+
+static void
+SetEastWestFlag(uint8 &objectFlags, float maxX, float maxY)
+{
+	if(maxX > maxY)
+		objectFlags |= ObjectEastWest;
+	else
+		objectFlags &= ~ObjectEastWest;
+}
+
+static void
+WarnAboutLanes(int i, int j)
+{
+	if(InfoForTileCars[i*12 + j].numLeftLanes < 0)
+		printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
+	if(InfoForTileCars[i*12 + j].numRightLanes < 0)
+		printf("ILLEGAL BLOCK. NEGATIVE NUMBER OF LANES (Obj:%d)\n", i);
+	if(InfoForTileCars[i*12 + j].numLeftLanes + InfoForTileCars[i*12 + j].numRightLanes <= 0)
+		printf("ILLEGAL BLOCK. NO LANES IN NODE (Obj:%d)\n", i);
+}
+
+static void
+CheckNumberOfLanes(void)
+{
+	int i, j;
+
+	for(i = 0; i < PATHNODESIZE; i++)
+		for(j = 0; j < 12; j++)
+			if(InfoForTileCars[i*12 + j].type == NodeTypeExtern){
+				// MIAMI has MI:%d here but no argument for it
+				WarnAboutLanes(i, j);
+			}
+}
+
+static void
+DeletePathInfo()
+{
+	delete[] InfoForTileCars;
+	InfoForTileCars = nil;
+	delete[] InfoForTilePeds;
+	InfoForTilePeds = nil;
+
+	delete[] DetachedNodesCars;
+	DetachedNodesCars = nil;
+	delete[] DetachedNodesPeds;
+	DetachedNodesPeds = nil;
+}
+
+static bool
+IsTileInfoAllocated()
+{
+	return InfoForTileCars && InfoForTilePeds &&
+		DetachedNodesCars && DetachedNodesPeds;
+}
+
+static bool
+IsJunction(int numIntern, int numExtern)
+{
+	return numIntern > 1 && numExtern != 2;
+}
+
+static void
+ForgetConnections(CPathFind *paths)
+{
+	int i;
+
+	paths->m_numConnections = 0;
+
+	for(i = 0; i < PATHNODESIZE; i++)
+		paths->m_pathNodes[i].unkBits = 0;
+}
+
+void
+CPathFind::PreparePathData(void)
+{
+	int i, j, k;
+	int numExtern, numIntern, numLanes;
+	float maxX, maxY;
+	CTempNode *tempNodes;
+
+	printf("PreparePathData\n");
+	if(!CPathFind::LoadPathFindData() &&	// empty
+	   IsTileInfoAllocated()
+		){
+		tempNodes = new CTempNode[NUMTEMPNODES];
+
+		ForgetConnections(this);
+
+		for(i = 0; i < PATHNODESIZE; i++){
+			numExtern = 0;
+			numIntern = 0;
+			for(j = 0; j < 12; j++){
+				if(InfoForTileCars[i*12 + j].type == NodeTypeExtern)
+					numExtern++;
+				if(InfoForTileCars[i*12 + j].type == NodeTypeIntern)
+					numIntern++;
+			}
+			if(IsJunction(numIntern, numExtern))
+				printf("ILLEGAL BLOCK. MORE THAN 1 INTERNALS AND NOT 2 EXTERNALS (Modelindex:%d)\n", i);
+		}
+
+		CheckNumberOfLanes();
+
+		m_numPathNodes = 0;
+		PreparePathDataForType(PATH_CAR, tempNodes, InfoForTileCars, 1.0f, DetachedNodesCars, NUMDETACHED_CARS);
+		m_numCarPathNodes = m_numPathNodes;
+		PreparePathDataForType(PATH_PED, tempNodes, InfoForTilePeds, 1.0f, DetachedNodesPeds, NUMDETACHED_PEDS);
+		m_numPedPathNodes = m_numPathNodes - m_numCarPathNodes;
+
+		// TODO: figure out what exactly is going on here
+		// Some roads seem to get a west/east flag
+		for(i = 0; i < m_numMapObjects; i++){
+			numExtern = 0;
+			numIntern = 0;
+			numLanes = 0;
+			maxX = 0.0f;
+			maxY = 0.0f;
+			for(j = 0; j < 12; j++){
+				k = m_mapObjects[i]->GetModelIndex()*12 + j;
+				if(InfoForTileCars[k].type == NodeTypeExtern){
+					numExtern++;
+					numLanes = Max(numLanes, InfoForTileCars[k].numLeftLanes + InfoForTileCars[k].numRightLanes);
+					maxX = Max(maxX, Abs(InfoForTileCars[k].x));
+					maxY = Max(maxY, Abs(InfoForTileCars[k].y));
+				}else if(InfoForTileCars[k].type == NodeTypeIntern)
+					numIntern++;
+			}
+
+			if(numIntern == 1 && numExtern == 2){
+				if(numLanes < 4){
+					if((i & 7) == 4){		// 1/8 probability
+						m_objectFlags[i] |= UseInRoadBlock;
+						SetEastWestFlag(m_objectFlags[i], maxX, maxY);
+					}
+				}else{
+					m_objectFlags[i] |= UseInRoadBlock;
+					SetEastWestFlag(m_objectFlags[i], maxX, maxY);
+				}
+			}
+		}
+
+		delete[] tempNodes;
+
+		CountFloodFillGroups(PATH_CAR);
+		CountFloodFillGroups(PATH_PED);
+
+		DeletePathInfo();
+	}
+	printf("Done with PreparePathData\n");
+}
+
+static bool
+IsLinkedNodeNear(CPathNode &node, float x, float y)
+{
+	return Abs(node.GetX() - x) < 80.0f &&
+		Abs(node.GetY() - y) < 80.0f &&
+		node.numLinks > 0;
+}
+
+float
+CPathFind::CalcRoadDensity(float x, float y)
+{
+	int i, j;
+	float density = 0.0f;
+
+	for(i = 0; i < m_numCarPathNodes; i++){
+		if(IsLinkedNodeNear(m_pathNodes[i], x, y)){
+			for(j = 0; j < m_pathNodes[i].numLinks; j++){
+				int next = ConnectedNode(m_pathNodes[i].firstLink + j);
+				float dist = (m_pathNodes[i].GetPosition() - m_pathNodes[next].GetPosition()).Magnitude2D();
+				next = m_carPathConnections[m_pathNodes[i].firstLink + j];
+				density += m_carPathLinks[next].numLeftLanes * dist;
+				density += m_carPathLinks[next].numRightLanes * dist;
+
+				if(m_carPathLinks[next].numLeftLanes < 0)
+					printf("Link from object %d to %d (MIs)\n",
+						m_mapObjects[m_pathNodes[i].objectIndex]->GetModelIndex(),
+						m_mapObjects[m_pathNodes[ConnectedNode(m_pathNodes[i].firstLink + j)].objectIndex]->GetModelIndex());
+				if(m_carPathLinks[next].numRightLanes < 0)
+					printf("Link from object %d to %d (MIs)\n",
+						m_mapObjects[m_pathNodes[i].objectIndex]->GetModelIndex(),
+						m_mapObjects[m_pathNodes[ConnectedNode(m_pathNodes[i].firstLink + j)].objectIndex]->GetModelIndex());
+			}
+		}
+	}
+	return density/2500.0f;
+}
