@@ -156,6 +156,12 @@ SetRotationWithoutDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
 	TurnLikeCar(ped, veh, vehIsUpsideDown, 0.5f * PI);
 }
 
+static bool
+IsAtLeftDoor(CPed *ped)
+{
+	return ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR;
+}
+
 static void
 SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
 {
@@ -164,7 +170,7 @@ SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
 
 	if (IsAtRightDoor(ped)) {
 		SetRotationAtRightDoor(ped, veh, vehIsUpsideDown);
-	} else if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
+	} else if (IsAtLeftDoor(ped)) {
 		SetRotationAtLeftDoor(ped, veh, vehIsUpsideDown);
 	} else {
 		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
