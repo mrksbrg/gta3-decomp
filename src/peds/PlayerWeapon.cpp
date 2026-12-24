@@ -88,13 +88,19 @@ SetFirstPersonCamera(CPlayerPed *player)
 }
 
 static void
+ChangeTarget(CPlayerPed *player, CPad *padUsed)
+{
+	if (padUsed->ShiftTargetLeftJustDown())
+		player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, true);
+	if (padUsed->ShiftTargetRightJustDown())
+		player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, false);
+}
+
+static void
 FollowTarget(CPlayerPed *player, CPad *padUsed)
 {
 	if (player->m_pPointGunAt) {
-		if (padUsed->ShiftTargetLeftJustDown())
-			player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, true);
-		if (padUsed->ShiftTargetRightJustDown())
-			player->FindNextWeaponLockOnTarget(player->m_pPointGunAt, false);
+		ChangeTarget(player, padUsed);
 	}
 	TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SYPHON, 0, 0);
 	TheCamera.UpdateAimingCoors(player->m_pPointGunAt->GetPosition());
