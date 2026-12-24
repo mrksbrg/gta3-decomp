@@ -132,10 +132,16 @@ EvadeOrJump(CPlayerPed *player)
 	}
 }
 
+static bool
+CanStartJump(CPlayerPed *player, CPad *padUsed)
+{
+	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown();
+}
+
 static void
 JumpOrDive(CPlayerPed *player, CPad *padUsed)
 {
-	if (!CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown()) {
+	if (CanStartJump(player, padUsed)) {
 		EvadeOrJump(player);
 	}
 }
