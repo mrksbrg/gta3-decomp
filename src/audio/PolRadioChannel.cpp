@@ -119,6 +119,17 @@ GetMessageFrequency(cAudioManager *manager, uint32 sample, bool8 &bChannelOpen)
 	return freq;
 }
 
+static void
+CloseChannelAfterNoise(uint32 sample, bool8 &bChannelOpen, bool8 &processed)
+{
+	if (gSpecialSuspectLastSeenReport) {
+		gSpecialSuspectLastSeenReport = FALSE;
+	} else if (IsNoiseOrNothing(sample)) {
+		bChannelOpen = FALSE;
+		processed = TRUE;
+	}
+}
+
 void
 cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 {
@@ -207,12 +218,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 		if (IsPoliceRadioSilent() && m_sPoliceRadioQueue.m_nSamplesInQueue != 0) {
 			sample = m_sPoliceRadioQueue.Remove();
 			if (wantedLevel == 0) {
-				if (gSpecialSuspectLastSeenReport) {
-					gSpecialSuspectLastSeenReport = FALSE;
-				} else if (IsNoiseOrNothing(sample)) {
-					bChannelOpen = FALSE;
-					processed = TRUE;
-				}
+				CloseChannelAfterNoise(sample, bChannelOpen, processed);
 			}
 			if (sample == TOTAL_AUDIO_SAMPLES) {
 				if (!processed) cWait = 30;
