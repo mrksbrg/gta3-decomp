@@ -86,17 +86,23 @@ IsBoat(CVehicle *veh)
 }
 
 static void
+SearchBoat(CPlayerPed *player)
+{
+	CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(player->GetPosition(), 7.0f, nil,
+							false, true, false, false, false, false);
+	if (IsBoat(nearVeh))
+		player->bTryingToReachDryLand = true;
+	else
+		player->bTryingToReachDryLand = false;
+}
+
+static void
 LookForBoatNearby(CPlayerPed *player)
 {
 	if (IsStandingOnBoat(player)) {
 		player->bTryingToReachDryLand = true;
 	} else if (!(((uint8)CTimer::GetFrameCounter() + player->m_randomSeed) & 0xF)) {
-		CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(player->GetPosition(), 7.0f, nil,
-								false, true, false, false, false, false);
-		if (IsBoat(nearVeh))
-			player->bTryingToReachDryLand = true;
-		else
-			player->bTryingToReachDryLand = false;
+		SearchBoat(player);
 	}
 }
 
