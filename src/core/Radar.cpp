@@ -213,6 +213,18 @@ FindPlaceOnRadar(const CVector2D &pos, CVector2D &in, CVector2D &out)
 	return dist;
 }
 
+static void
+DrawNorthSprite(CVector2D &in, CVector2D &out)
+{
+	CVector2D vec2d;
+	vec2d.x = vec2DRadarOrigin.x;
+	vec2d.y = M_SQRT2 * CRadar::m_radarRange + vec2DRadarOrigin.y;
+	CRadar::TransformRealWorldPointToRadarSpace(in, vec2d);
+	CRadar::LimitRadarPoint(in);
+	CRadar::TransformRadarPointToScreenSpace(out, in);
+	CRadar::DrawRadarSprite(RADAR_SPRITE_NORTH, out.x, out.y, 255);
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -241,13 +253,7 @@ void CRadar::DrawBlips()
 
 			DrawRotatingRadarSprite(&CentreSprite, out.x, out.y, angle, 255);
 
-			CVector2D vec2d;
-			vec2d.x = vec2DRadarOrigin.x;
-			vec2d.y = M_SQRT2 * m_radarRange + vec2DRadarOrigin.y;
-			TransformRealWorldPointToRadarSpace(in, vec2d);
-			LimitRadarPoint(in);
-			TransformRadarPointToScreenSpace(out, in);
-			DrawRadarSprite(RADAR_SPRITE_NORTH, out.x, out.y, 255);
+			DrawNorthSprite(in, out);
 #ifdef MENU_MAP
 		}
 #endif
