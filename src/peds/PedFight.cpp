@@ -237,6 +237,15 @@ ChooseKick(bool hasShoppingBags, bool canRoundhouse, int &nextFightMove)
 	}
 }
 
+static void
+FightWithShoppingBags(float fightingPedDist, int &nextFightMove)
+{
+	if (fightingPedDist >= 1.7f)
+		nextFightMove = FIGHTMOVE_SHUFFLE_F;
+	else
+		nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+}
+
 void
 CPed::Fight(void)
 {
@@ -448,10 +457,7 @@ CPed::Fight(void)
 
 			float fightingPedDist = (m_pedInObjective->GetPosition() - GetPosition()).Magnitude();
 			if (hasShoppingBags) {
-				if (fightingPedDist >= 1.7f)
-					nextFightMove = FIGHTMOVE_SHUFFLE_F;
-				else
-					nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+				FightWithShoppingBags(fightingPedDist, nextFightMove);
 
 			} else if (punchOnly) {
 				if (fightingPedDist >= 1.3f)
