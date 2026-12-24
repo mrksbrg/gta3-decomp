@@ -377,6 +377,13 @@ AimFreely(CPlayerPed *player)
 	player->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
 }
 
+static void
+StopWhileReloading(CPed *ped)
+{
+	if (!ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected)
+		ped->ClearAttack();
+}
+
 void
 CPed::Attack(void)
 {
@@ -408,8 +415,7 @@ CPed::Attack(void)
 		return;
 
 	if (reloadAnimAssoc) {
-		if (!IsPlayer() || ((CPlayerPed*)this)->m_bHaveTargetSelected)
-			ClearAttack();
+		StopWhileReloading(this);
 
 		return;
 	}
