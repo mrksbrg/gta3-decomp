@@ -42,14 +42,20 @@ _GetWavyDrawDist()
 }
 
 static void
+ChooseSideAlongX(bool *bUseCamStartX, bool *bUseCamEndX)
+{
+	if ( TheCamera.GetForward().x > 0.0f )
+		*bUseCamStartX = true;
+	else
+		*bUseCamEndX = true;
+}
+
+static void
 ChooseSidesInView(bool *bUseCamStartX, bool *bUseCamEndX, bool *bUseCamStartY, bool *bUseCamEndY)
 {
 	if ( Abs(TheCamera.GetForward().x) > Abs(TheCamera.GetForward().y) )
 	{
-		if ( TheCamera.GetForward().x > 0.0f )
-			*bUseCamStartX = true;
-		else
-			*bUseCamEndX = true;
+		ChooseSideAlongX(bUseCamStartX, bUseCamEndX);
 	}
 	else
 	{
@@ -205,6 +211,59 @@ AddBirdsInGoodWeather(bool wavesCalculatedThisFrame)
 	}
 }
 
+static void
+RenderHugeSectorsAtSides(bool bUseCamStartX, bool bUseCamEndX, const CVector2D &camPos, float fHugeSectorMaxRenderDistSqr, const RwRGBA &color)
+{
+	for ( int32 y = 5; y < 21; y++ )
+	{
+		for ( int32 x = 0; x < 5; x++ )
+		{
+			float fX = WATER_SIGN_X(float(x) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
+			float fX2 = WATER_SIGN_X(float(x) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
+			float fY = WATER_SIGN_Y(float(y) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
+			
+			if ( !bUseCamStartX )
+			{
+				CVector2D vecExtraHugeSectorCentre
+				(
+					fX + EXTRAHUGE_SECTOR_SIZE/2,
+					fY + EXTRAHUGE_SECTOR_SIZE/2
+				);
+				
+				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
+			}
+			
+			if ( !bUseCamEndX )
+			{
+				CVector2D vecExtraHugeSectorCentre
+				(
+					-(fX2 + EXTRAHUGE_SECTOR_SIZE/2),
+					fY + EXTRAHUGE_SECTOR_SIZE/2
+				);
+				
+				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
+			}
+		}
+	}
+}
+
+static void
+SetWaterColour(RwRGBA &color)
+{
+	color.red   = uint32((CTimeCycle::GetDirectionalRed()   * 0.5f + CTimeCycle::GetAmbientRed()  ) * 255.0f);
+	color.green = uint32((CTimeCycle::GetDirectionalGreen() * 0.5f + CTimeCycle::GetAmbientGreen()) * 255.0f);
+	color.blue  = uint32((CTimeCycle::GetDirectionalBlue()  * 0.5f + CTimeCycle::GetAmbientBlue() ) * 255.0f);
+}
+
+static void
+SetWaterRenderStates(void)
+{
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)gpWaterRaster);
+	RwRenderStateSet(rwRENDERSTATEFOGENABLE,     (void *)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND,      (void *)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND,     (void *)rwBLENDZERO);
+}
+
 void
 CWaterLevel::RenderWater()
 {
@@ -248,17 +307,12 @@ CWaterLevel::RenderWater()
 
 	RwRGBA color = { 0, 0, 0, 255 };
 	
-	color.red   = uint32((CTimeCycle::GetDirectionalRed()   * 0.5f + CTimeCycle::GetAmbientRed()  ) * 255.0f);
-	color.green = uint32((CTimeCycle::GetDirectionalGreen() * 0.5f + CTimeCycle::GetAmbientGreen()) * 255.0f);
-	color.blue  = uint32((CTimeCycle::GetDirectionalBlue()  * 0.5f + CTimeCycle::GetAmbientBlue() ) * 255.0f);
+	SetWaterColour(color);
 
 	TempBufferVerticesStored = 0;
 	TempBufferIndicesStored = 0;
 	
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)gpWaterRaster);
-	RwRenderStateSet(rwRENDERSTATEFOGENABLE,     (void *)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND,      (void *)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND,     (void *)rwBLENDZERO);
+	SetWaterRenderStates();
 	
 	CVector2D camPos
 	(
@@ -449,37 +503,7 @@ CWaterLevel::RenderWater()
 
 	RenderHugeSectorsAtStartY(bUseCamStartY, camPos, fHugeSectorMaxRenderDistSqr, color);
 	
-	for ( int32 y = 5; y < 21; y++ )
-	{
-		for ( int32 x = 0; x < 5; x++ )
-		{
-			float fX = WATER_SIGN_X(float(x) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
-			float fX2 = WATER_SIGN_X(float(x) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
-			float fY = WATER_SIGN_Y(float(y) * EXTRAHUGE_SECTOR_SIZE) - 1280.0f;
-			
-			if ( !bUseCamStartX )
-			{
-				CVector2D vecExtraHugeSectorCentre
-				(
-					fX + EXTRAHUGE_SECTOR_SIZE/2,
-					fY + EXTRAHUGE_SECTOR_SIZE/2
-				);
-				
-				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
-			}
-			
-			if ( !bUseCamEndX )
-			{
-				CVector2D vecExtraHugeSectorCentre
-				(
-					-(fX2 + EXTRAHUGE_SECTOR_SIZE/2),
-					fY + EXTRAHUGE_SECTOR_SIZE/2
-				);
-				
-				RenderExtraHugeSector(vecExtraHugeSectorCentre, camPos, fHugeSectorMaxRenderDistSqr, color);
-			}
-		}
-	}
+	RenderHugeSectorsAtSides(bUseCamStartX, bUseCamEndX, camPos, fHugeSectorMaxRenderDistSqr, color);
 
 	RenderAndEmptyRenderBuffer();
 	

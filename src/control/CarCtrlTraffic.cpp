@@ -9,11 +9,23 @@
 
 #define DISTANCE_TO_SCAN_FOR_DANGER 11.0f
 
+static bool
+DoesDriverIgnoreTraffic(CVehicle* pVehicle)
+{
+	return pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS ||
+		pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_PLOUGH_THROUGH;
+}
+
+static bool
+DoesDriverStopForCars(CVehicle* pVehicle)
+{
+	return pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS;
+}
+
 float
 CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 {
-	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS ||
-		pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_PLOUGH_THROUGH)
+	if (DoesDriverIgnoreTraffic(pVehicle))
 		return pVehicle->AutoPilot.m_nCruiseSpeed;
 	float left = pVehicle->GetPosition().x - DISTANCE_TO_SCAN_FOR_DANGER;
 	float right = pVehicle->GetPosition().x + DISTANCE_TO_SCAN_FOR_DANGER;
@@ -40,7 +52,7 @@ CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 		}
 	}
 	pVehicle->bWarnedPeds = true;
-	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS)
+	if (DoesDriverStopForCars(pVehicle))
 		return maxSpeed;
 	return (maxSpeed + pVehicle->AutoPilot.m_nCruiseSpeed) / 2;
 }
@@ -88,11 +100,17 @@ IsScannedOrWithoutCollision(CEntity* pEntity)
 	return pEntity->m_scanCode == CWorld::GetCurrentScanCode() || !pEntity->bUsesCollision;
 }
 
+static bool
+IsNoOtherCarToCheck(CVehicle* pVehicle, CVehicle* pTestVehicle)
+{
+	return pVehicle == pTestVehicle || IsScannedOrWithoutCollision(pTestVehicle);
+}
+
 void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
-		if (pVehicle == pTestVehicle || IsScannedOrWithoutCollision(pTestVehicle))
+		if (IsNoOtherCarToCheck(pVehicle, pTestVehicle))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector boundCenter = pTestVehicle->GetBoundCentre();
@@ -117,6 +135,22 @@ MustGiveWayToOncomingCar(CEntity *pOtherEntity, CVehicle *pVehicle, CVehicle *pO
 	return pOtherEntity != FindPlayerVehicle() &&
 		DotProduct2D(pVehicle->GetForward(), pOtherVehicle->GetForward()) < -0.5f &&
 		pVehicle < pOtherVehicle;
+}
+
+static void
+StartAvoidingCars(CVehicle* pVehicle)
+{
+	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
+	pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
+}
+
+static void
+MakeCarPhysical(CVehicle* pVehicle)
+{
+	if (pVehicle->GetStatus() == STATUS_SIMPLE){
+		pVehicle->SetStatus(STATUS_PHYSICS);
+		CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+	}
 }
 
 void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pSpeed, float curSpeed)
@@ -146,12 +180,8 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 		/* If cars are standing for 15 seconds, annoy one of them and make avoid cars. */
 		if (MustGiveWayToOncomingCar(pOtherEntity, pVehicle, pOtherVehicle)){ /* that comparasion though... */
 			*pSpeed = Max(curSpeed / 5, *pSpeed);
-			if (pVehicle->GetStatus() == STATUS_SIMPLE){
-				pVehicle->SetStatus(STATUS_PHYSICS);
-				SwitchVehicleToRealPhysics(pVehicle);
-			}
-			pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-			pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 1000;
+			MakeCarPhysical(pVehicle);
+			StartAvoidingCars(pVehicle);
 		}
 	}
 }

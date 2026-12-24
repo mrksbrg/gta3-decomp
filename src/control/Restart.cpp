@@ -118,6 +118,19 @@ CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, f
 	}
 }
 
+static void
+SetPoliceRestartPoint(int closestPoint, CVector *outPos, const CVector &pos, float *outHeading)
+{
+	if (closestPoint == NUM_RESTART_POINTS) {
+		printf("Couldn't find a police restart zone near the player\n");
+		*outPos = ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, PATH_PED, 999999.9f)].GetPosition();
+		*outHeading = 0.0f;
+	} else {
+		*outPos = CRestart::PoliceRestartPoints[closestPoint];
+		*outHeading = CRestart::PoliceRestartHeadings[closestPoint];
+	}
+}
+
 void
 CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, float *outHeading)
 {
@@ -155,14 +168,7 @@ CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, flo
 	}
 
 	// if we still didn't find anything, find closest path node
-	if (closestPoint == NUM_RESTART_POINTS) {
-		printf("Couldn't find a police restart zone near the player\n");
-		*outPos = ThePaths.m_pathNodes[ThePaths.FindNodeClosestToCoors(pos, PATH_PED, 999999.9f)].GetPosition();
-		*outHeading = 0.0f;
-	} else {
-		*outPos = PoliceRestartPoints[closestPoint];
-		*outHeading = PoliceRestartHeadings[closestPoint];
-	}
+	SetPoliceRestartPoint(closestPoint, outPos, pos, outHeading);
 }
 
 void

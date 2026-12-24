@@ -145,6 +145,15 @@ ContinueLightningBurst(void)
 }
 
 static void
+StartLightningBurst(void)
+{
+	CWeather::LightningBurst = true;
+	CWeather::LightningStart = CTimer::GetFrameCounter();
+	CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+	CWeather::LightningFlash = true;
+}
+
+static void
 UpdateLightningBurst(void)
 {
 	if (CWeather::LightningBurst) {
@@ -156,10 +165,7 @@ UpdateLightningBurst(void)
 			CWeather::LightningFlash = false;
 		}
 		else {
-			CWeather::LightningBurst = true;
-			CWeather::LightningStart = CTimer::GetFrameCounter();
-			CWeather::LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-			CWeather::LightningFlash = true;
+			StartLightningBurst();
 		}
 	}
 }
@@ -244,6 +250,15 @@ UpdateRain(void)
 }
 
 static void
+SetWetRoadsAfterRain(void)
+{
+	if (CWeather::NewWeatherType == WEATHER_RAINY)
+		CWeather::WetRoads = CWeather::InterpolationValue;
+	else
+		CWeather::WetRoads = 0.0f;
+}
+
+static void
 UpdateWetRoads(void)
 {
 	if (CWeather::OldWeatherType == WEATHER_RAINY) {
@@ -253,10 +268,7 @@ UpdateWetRoads(void)
 			CWeather::WetRoads = 1.0f - CWeather::InterpolationValue;
 	}
 	else {
-		if (CWeather::NewWeatherType == WEATHER_RAINY)
-			CWeather::WetRoads = CWeather::InterpolationValue;
-		else
-			CWeather::WetRoads = 0.0f;
+		SetWetRoadsAfterRain();
 	}
 }
 
@@ -269,6 +281,13 @@ UpdateFoggyness(void)
 		CWeather::Foggyness = 0.0f;
 	if (CWeather::NewWeatherType == WEATHER_FOGGY)
 		CWeather::Foggyness += CWeather::InterpolationValue;
+}
+
+static void
+SkipToNextWeather(void)
+{
+	CWeather::NewWeatherType = (CWeather::NewWeatherType + 1) % CWeather::WEATHER_TOTAL;
+	CWeather::OldWeatherType = CWeather::NewWeatherType;
 }
 
 void CWeather::Update(void)
@@ -294,8 +313,7 @@ void CWeather::Update(void)
 	}
 	InterpolationValue = fNewInterpolation;
 	if (CPad::GetPad(1)->GetRightShockJustDown()) {
-		NewWeatherType = (NewWeatherType + 1) % WEATHER_TOTAL;
-		OldWeatherType = NewWeatherType;
+		SkipToNextWeather();
 	}
 
 	// Lightning
@@ -451,11 +469,9 @@ void CWeather::AddRain()
 	}
 }
 
-void RenderOneRainStreak(CVector pos, CVector unused, int intensity, bool scale, float distance)
+static void
+SetRainStreakIndices(void)
 {
-	static float RandomTex;
-	static float RandomTexX;
-	static float RandomTexY;
 	TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
 	TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 2;
 	TempBufferRenderIndexList[TempBufferIndicesStored + 2] = TempBufferVerticesStored + 1;
@@ -468,6 +484,14 @@ void RenderOneRainStreak(CVector pos, CVector unused, int intensity, bool scale,
 	TempBufferRenderIndexList[TempBufferIndicesStored + 9] = TempBufferVerticesStored + 2;
 	TempBufferRenderIndexList[TempBufferIndicesStored + 10] = TempBufferVerticesStored + 3;
 	TempBufferRenderIndexList[TempBufferIndicesStored + 11] = TempBufferVerticesStored + 4;
+}
+
+void RenderOneRainStreak(CVector pos, CVector unused, int intensity, bool scale, float distance)
+{
+	static float RandomTex;
+	static float RandomTexX;
+	static float RandomTexY;
+	SetRainStreakIndices();
 	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + 0], 0, 0, 0, 0);
 	RwIm3DVertexSetPos(&TempBufferRenderVertices[TempBufferVerticesStored + 0], pos.x + 11.0f * TheCamera.GetUp().x, pos.y + 11.0f * TheCamera.GetUp().y, pos.z + 11.0f * TheCamera.GetUp().z);
 	RwIm3DVertexSetRGBA(&TempBufferRenderVertices[TempBufferVerticesStored + 1], 0, 0, 0, 0);

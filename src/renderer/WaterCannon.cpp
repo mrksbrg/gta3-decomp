@@ -20,15 +20,9 @@ RwImVertexIndex WaterCannonIndexList[WATERCANNONINDEXES];
 
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 
-void CWaterCannon::Init(void)
+static void
+SetWaterCannonTextureCoords(void)
 {
-	m_nId = 0;
-	m_nCur = 0;
-	m_nTimeCreated = CTimer::GetTimeInMilliseconds();
-	
-	for ( int32 i = 0; i < NUM_SEGMENTPOINTS; i++ )
-		m_abUsed[i] = false;
-	
 	RwIm3DVertexSetU(&WaterCannonVertices[0], 0.0f);
 	RwIm3DVertexSetV(&WaterCannonVertices[0], 0.0f);
 	
@@ -40,7 +34,11 @@ void CWaterCannon::Init(void)
 	
 	RwIm3DVertexSetU(&WaterCannonVertices[3], 1.0f);
 	RwIm3DVertexSetV(&WaterCannonVertices[3], 0.0f);
-	
+}
+
+static void
+FillWaterCannonIndexList(void)
+{
 	WaterCannonIndexList[0]  = 0;
 	WaterCannonIndexList[1]  = 1;
 	WaterCannonIndexList[2]  = 2;
@@ -56,6 +54,20 @@ void CWaterCannon::Init(void)
 	WaterCannonIndexList[9]  = 1;
 	WaterCannonIndexList[10] = 2;
 	WaterCannonIndexList[11] = 3;
+}
+
+void CWaterCannon::Init(void)
+{
+	m_nId = 0;
+	m_nCur = 0;
+	m_nTimeCreated = CTimer::GetTimeInMilliseconds();
+	
+	for ( int32 i = 0; i < NUM_SEGMENTPOINTS; i++ )
+		m_abUsed[i] = false;
+	
+	SetWaterCannonTextureCoords();
+	
+	FillWaterCannonIndexList();
 }
 
 static void
@@ -116,6 +128,16 @@ void CWaterCannon::Update_NewInput(CVector *pos, CVector *dir)
 	m_abUsed[m_nCur]       = true;
 }
 
+static void
+DrawWaterCannonVertices(void)
+{
+	if ( RwIm3DTransform(WaterCannonVertices, WATERCANNONVERTS, NULL, rwIM3D_VERTEXUV) )
+	{
+		RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, WaterCannonIndexList, WATERCANNONINDEXES);
+		RwIm3DEnd();
+	}
+}
+
 void CWaterCannon::Render(void)
 {
 	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void *)FALSE);
@@ -170,11 +192,7 @@ void CWaterCannon::Render(void)
 			
 			LittleTest();
 
-			if ( RwIm3DTransform(WaterCannonVertices, WATERCANNONVERTS, NULL, rwIM3D_VERTEXUV) )
-			{
-				RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, WaterCannonIndexList, WATERCANNONINDEXES);
-				RwIm3DEnd();
-			}
+			DrawWaterCannonVertices();
 		}
 		
 		pointA = pointB--;
@@ -225,40 +243,36 @@ void CWaterCannon::PushPeds(void)
   
 	for ( int32 i = 0; i < NUM_SEGMENTPOINTS; i++ )
 	{
-		if ( m_abUsed[i] )
-		{
-			minx = Min(minx, m_avecPos[i].x);
-			maxx = Max(maxx, m_avecPos[i].x);
-			
-			miny = Min(miny, m_avecPos[i].y);
-			maxy = Max(maxy, m_avecPos[i].y);
-			
-			minz = Min(minz, m_avecPos[i].z);
-			maxz = Max(maxz, m_avecPos[i].z);
-		}
+		if (!m_abUsed[i])
+			continue;
+		minx = Min(minx, m_avecPos[i].x);
+		maxx = Max(maxx, m_avecPos[i].x);
+		
+		miny = Min(miny, m_avecPos[i].y);
+		maxy = Max(maxy, m_avecPos[i].y);
+		
+		minz = Min(minz, m_avecPos[i].z);
+		maxz = Max(maxz, m_avecPos[i].z);
 	}
 	
 	for ( int32 i = CPools::GetPedPool()->GetSize() - 1; i >= 0; i--)
 	{
 		CPed *ped = CPools::GetPedPool()->GetSlot(i);
-		if ( ped )
+		if (!ped)
+			continue;
+		if (!IsPedInBox(ped, minx, maxx, miny, maxy, minz, maxz))
+			continue;
+		for ( int32 j = 0; j < NUM_SEGMENTPOINTS; j++ )
 		{
-			if ( IsPedInBox(ped, minx, maxx, miny, maxy, minz, maxz) )
+			if (!m_abUsed[j])
+				continue;
+			CVector dist = m_avecPos[j] - ped->GetPosition();
+			
+			if ( dist.MagnitudeSqr() < 5.0f )
 			{
-				for ( int32 j = 0; j < NUM_SEGMENTPOINTS; j++ )
-				{
-					if ( m_abUsed[j] )
-					{
-						CVector dist = m_avecPos[j] - ped->GetPosition();
-						
-						if ( dist.MagnitudeSqr() < 5.0f )
-						{
-							PushPed(ped, m_avecVelocity[j]);
-							
-							j = NUM_SEGMENTPOINTS;
-						}
-					}
-				}
+				PushPed(ped, m_avecVelocity[j]);
+				
+				j = NUM_SEGMENTPOINTS;
 			}
 		}
 	}	

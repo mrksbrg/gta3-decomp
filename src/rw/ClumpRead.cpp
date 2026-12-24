@@ -21,6 +21,28 @@ static rpGeometryList gGeomList;
 static rwFrameList gFrameList;
 static RpClumpChunkInfo gClumpInfo;
 
+static bool
+AllocateGeometries(rpGeometryList *geomlist)
+{
+	if(geomlist->numGeoms > 0){
+		geomlist->geometries = (RpGeometry**)RwMalloc(geomlist->numGeoms * sizeof(RpGeometry*));
+		if(geomlist->geometries == nil)
+			return false;
+		memset(geomlist->geometries, 0, geomlist->numGeoms * sizeof(RpGeometry*));
+	}else
+		geomlist->geometries = nil;
+	return true;
+}
+
+static bool
+ReadGeometryOfList(RwStream *stream, rpGeometryList *geomlist, int i, RwUInt32 &version)
+{
+	if(!RwStreamFindChunk(stream, rwID_GEOMETRY, nil, &version))
+		return false;
+	geomlist->geometries[i] = RpGeometryStreamRead(stream);
+	return geomlist->geometries[i] != nil;
+}
+
 rpGeometryList*
 GeometryListStreamRead1(RwStream *stream, rpGeometryList *geomlist)
 {
@@ -37,19 +59,11 @@ GeometryListStreamRead1(RwStream *stream, rpGeometryList *geomlist)
 
 	numberGeometrys = numGeoms/2;
 	geomlist->numGeoms = numGeoms;
-	if(geomlist->numGeoms > 0){
-		geomlist->geometries = (RpGeometry**)RwMalloc(geomlist->numGeoms * sizeof(RpGeometry*));
-		if(geomlist->geometries == nil)
-			return nil;
-		memset(geomlist->geometries, 0, geomlist->numGeoms * sizeof(RpGeometry*));
-	}else
-		geomlist->geometries = nil;
+	if(!AllocateGeometries(geomlist))
+		return nil;
 
 	for(i = 0; i < numberGeometrys; i++){
-		if(!RwStreamFindChunk(stream, rwID_GEOMETRY, nil, &version))
-			return nil;
-		geomlist->geometries[i] = RpGeometryStreamRead(stream);
-		if(geomlist->geometries[i] == nil)
+		if(!ReadGeometryOfList(stream, geomlist, i, version))
 			return nil;
 	}
 
@@ -63,29 +77,38 @@ GeometryListStreamRead2(RwStream *stream, rpGeometryList *geomlist)
 	RwUInt32 version;
 
 	for(i = numberGeometrys; i < geomlist->numGeoms; i++){
-		if(!RwStreamFindChunk(stream, rwID_GEOMETRY, nil, &version))
-			return nil;
-		geomlist->geometries[i] = RpGeometryStreamRead(stream);
-		if(geomlist->geometries[i] == nil)
+		if(!ReadGeometryOfList(stream, geomlist, i, version))
 			return nil;
 	}
 
 	return geomlist;
 }
 
-void
-GeometryListDeinitialize(rpGeometryList *geomlist)
+static void
+DestroyGeometries(rpGeometryList *geomlist)
 {
 	int i;
 
 	for(i = 0; i < geomlist->numGeoms; i++)
 		if(geomlist->geometries[i])
 			RpGeometryDestroy(geomlist->geometries[i]);
+}
 
+static void
+FreeGeometryArray(rpGeometryList *geomlist)
+{
 	if(geomlist->numGeoms){
 		RwFree(geomlist->geometries);
 		geomlist->numGeoms = 0;
 	}
+}
+
+void
+GeometryListDeinitialize(rpGeometryList *geomlist)
+{
+	DestroyGeometries(geomlist);
+
+	FreeGeometryArray(geomlist);
 }
 
 RpAtomic*
@@ -134,6 +157,16 @@ ClumpAtomicStreamRead(RwStream *stream, rwFrameList *frmList, rpGeometryList *ge
 	return atomic;
 }
 
+static bool
+ReadFrameList(RwStream *stream, RwUInt32 &version)
+{
+	if(!RwStreamFindChunk(stream, rwID_FRAMELIST, nil, &version))
+		return false;
+	if(rwFrameListStreamRead(stream, &gFrameList) == nil)
+		return false;
+	return true;
+}
+
 bool
 RpClumpGtaStreamRead1(RwStream *stream)
 {
@@ -151,9 +184,7 @@ RpClumpGtaStreamRead1(RwStream *stream)
 			return false;
 	}
 
-	if(!RwStreamFindChunk(stream, rwID_FRAMELIST, nil, &version))
-		return false;
-	if(rwFrameListStreamRead(stream, &gFrameList) == nil)
+	if(!ReadFrameList(stream, version))
 		return false;
 
 	if(!RwStreamFindChunk(stream, rwID_GEOMETRYLIST, nil, &version)){

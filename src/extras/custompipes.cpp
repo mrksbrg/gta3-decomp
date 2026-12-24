@@ -303,6 +303,12 @@ InterpolatedLight::Read(char *s, int line, int field)
 	data[line][field] = Color(r/255.0f, g/255.0f, b/255.0f, a/100.0f);
 }
 
+static bool
+IsPartOfValue(int c)
+{
+	return c != '\0' && c != '\t' && c != '\n';
+}
+
 char*
 ReadTweakValueTable(char *fp, InterpolatedValue &interp)
 {
@@ -320,7 +326,7 @@ ReadTweakValueTable(char *fp, InterpolatedValue &interp)
 				while(c != '\0' && c == '\t')
 					c = *fp++;
 				*p++ = c;
-				while(c = *fp++, c != '\0' && c != '\t' && c != '\n')
+				while(c = *fp++, IsPartOfValue(c))
 					*p++ = c;
 				*p++ = '\0';
 				interp.Read(buf, line, field);

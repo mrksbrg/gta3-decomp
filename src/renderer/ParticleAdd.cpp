@@ -162,6 +162,119 @@ AddParticlePositionError(CParticle *pParticle, tParticleSystemData *psystem)
 		pParticle->m_vecPosition.z += psystem->m_fPositionRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
 }
 
+static bool
+IsTooFarToCreate(tParticleSystemData *psystem, CVector const &vecPos)
+{
+	return psystem->m_fCreateRange != 0.0f && psystem->m_fCreateRange < ( TheCamera.GetPosition() - vecPos ).MagnitudeSqr();
+}
+
+static void
+SetParticleFrame(CParticle *pParticle, tParticleSystemData *psystem, int32 nCurFrame)
+{
+	if ( nCurFrame != 0 )
+		pParticle->m_nCurrentFrame = nCurFrame;
+	else
+		pParticle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
+}
+
+static void
+ClearParticleTimers(CParticle *pParticle)
+{
+	pParticle->m_nFadeToBlackTimer = 0;
+	pParticle->m_nFadeAlphaTimer = 0;
+	pParticle->m_nZRotationTimer = 0;
+	pParticle->m_nZRadiusTimer = 0;
+	pParticle->m_nAnimationSpeedTimer = 0;
+}
+
+static void
+SetParticleColor(CParticle *pParticle, tParticleSystemData *psystem, RwRGBA const &color)
+{
+	if ( color.alpha != 0 )
+		RwRGBAAssign(&pParticle->m_Color, &color);
+	else
+	{
+		RwRGBAAssign(&pParticle->m_Color, &psystem->m_RenderColouring);
+
+		if ( psystem->m_ColorFadeTime != 0 )
+			pParticle->m_nTimeWhenColorWillBeChanged = CTimer::GetTimeInMilliseconds() + psystem->m_ColorFadeTime;
+
+		if ( psystem->m_InitialColorVariation != 0 )
+		{
+			VaryParticleColor(pParticle, psystem);
+		}
+	}
+}
+
+static void
+SetParticleLifeSpan(CParticle *pParticle, tParticleSystemData *psystem, int32 nLifeSpan)
+{
+	if ( nLifeSpan != 0 )
+		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + nLifeSpan;
+	else
+		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + psystem->m_nLifeSpan;
+}
+
+static void
+SetParticleRotationStep(CParticle *pParticle, tParticleSystemData *psystem, int32 nRotationSpeed)
+{
+	if ( nRotationSpeed != 0 )
+		pParticle->m_nRotationStep = nRotationSpeed;
+	else
+		pParticle->m_nRotationStep = psystem->m_nRotationSpeed;
+	
+	if ( CGeneral::GetRandomNumber() & 1 )
+		pParticle->m_nRotationStep = -pParticle->m_nRotationStep;
+}
+
+static void
+SetInitialLook(CParticle *pParticle, tParticleSystemData *psystem, int32 nLifeSpan, int32 nCurFrame)
+{
+	pParticle->m_fSize = psystem->m_fDefaultInitialRadius;
+	pParticle->m_fExpansionRate = psystem->m_fExpansionRate;
+	
+	SetParticleLifeSpan(pParticle, psystem, nLifeSpan);
+
+	pParticle->m_nColorIntensity = psystem->m_nFadeToBlackInitialIntensity;
+	pParticle->m_nAlpha = psystem->m_nFadeAlphaInitialIntensity;
+	pParticle->m_nCurrentZRotation = psystem->m_nZRotationInitialAngle;
+	pParticle->m_fCurrentZRadius = psystem->m_fInitialZRadius;
+	
+	SetParticleFrame(pParticle, psystem, nCurFrame);
+}
+
+static void
+SetInitialMotion(CParticle *pParticle, const CVector &vecPos, const CVector &vecDir)
+{
+	ClearParticleTimers(pParticle);
+	pParticle->m_fZGround = 0.0f;
+	pParticle->m_vecPosition = vecPos;
+	pParticle->m_vecVelocity = vecDir;
+	pParticle->m_vecParticleMovementOffset = CVector(0.0f, 0.0f, 0.0f);
+	pParticle->m_nTimeWhenColorWillBeChanged = 0;
+}
+
+static void
+FinishParticle(tParticleType type, CParticle *pParticle, tParticleSystemData *psystem, float fSize)
+{
+	VaryParticleByType(type, pParticle, psystem);
+	
+	if ( fSize != 0.0f )
+		pParticle->m_fSize = fSize;
+	
+	CParticle::m_pUnusedListHead = pParticle->m_pNext;
+
+	pParticle->m_pNext = psystem->m_pParticles;
+
+	psystem->m_pParticles = pParticle;
+}
+
+static bool
+CanReuseLastGround(bool bValidGroundFound, const CVector &vecPos, CVector &LastTestCoors)
+{
+	return bValidGroundFound && IsAtLastTestCoors(vecPos, LastTestCoors);
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -182,66 +295,22 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	tParticleSystemData *psystem = &mod_ParticleSystemManager.m_aParticles[type];
 	
-	if ( psystem->m_fCreateRange != 0.0f && psystem->m_fCreateRange < ( TheCamera.GetPosition() - vecPos ).MagnitudeSqr() )
+	if ( IsTooFarToCreate(psystem, vecPos) )
 		return nil;
 	
 	
-	pParticle->m_fSize = psystem->m_fDefaultInitialRadius;
-	pParticle->m_fExpansionRate = psystem->m_fExpansionRate;
+	SetInitialLook(pParticle, psystem, nLifeSpan, nCurFrame);
 	
-	if ( nLifeSpan != 0 )
-		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + nLifeSpan;
-	else
-		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + psystem->m_nLifeSpan;
-
-	pParticle->m_nColorIntensity = psystem->m_nFadeToBlackInitialIntensity;
-	pParticle->m_nAlpha = psystem->m_nFadeAlphaInitialIntensity;
-	pParticle->m_nCurrentZRotation = psystem->m_nZRotationInitialAngle;
-	pParticle->m_fCurrentZRadius = psystem->m_fInitialZRadius;
+	SetInitialMotion(pParticle, vecPos, vecDir);
 	
-	if ( nCurFrame != 0 )
-		pParticle->m_nCurrentFrame = nCurFrame;
-	else
-		pParticle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
-	
-	pParticle->m_nFadeToBlackTimer = 0;
-	pParticle->m_nFadeAlphaTimer = 0;
-	pParticle->m_nZRotationTimer = 0;
-	pParticle->m_nZRadiusTimer = 0;
-	pParticle->m_nAnimationSpeedTimer = 0;
-	pParticle->m_fZGround = 0.0f;
-	pParticle->m_vecPosition = vecPos;
-	pParticle->m_vecVelocity = vecDir;
-	pParticle->m_vecParticleMovementOffset = CVector(0.0f, 0.0f, 0.0f);
-	pParticle->m_nTimeWhenColorWillBeChanged = 0;
-	
-	if ( color.alpha != 0 )
-		RwRGBAAssign(&pParticle->m_Color, &color);
-	else
-	{
-		RwRGBAAssign(&pParticle->m_Color, &psystem->m_RenderColouring);
-
-		if ( psystem->m_ColorFadeTime != 0 )
-			pParticle->m_nTimeWhenColorWillBeChanged = CTimer::GetTimeInMilliseconds() + psystem->m_ColorFadeTime;
-
-		if ( psystem->m_InitialColorVariation != 0 )
-		{
-			VaryParticleColor(pParticle, psystem);
-		}
-	}
+	SetParticleColor(pParticle, psystem, color);
 
 	pParticle->m_nRotation = nRotation;
 	
 // PC only
 	WrapParticleRotation(pParticle);
 	
-	if ( nRotationSpeed != 0 )
-		pParticle->m_nRotationStep = nRotationSpeed;
-	else
-		pParticle->m_nRotationStep = psystem->m_nRotationSpeed;
-	
-	if ( CGeneral::GetRandomNumber() & 1 )
-		pParticle->m_nRotationStep = -pParticle->m_nRotationStep;
+	SetParticleRotationStep(pParticle, psystem, nRotationSpeed);
 	
 	pParticle->m_vecScreenPosition.x = 0.0f; // bug ?
 	
@@ -272,7 +341,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		static CVector LastTestCoors;
 		static float LastTestGroundZ;
 		
-		if ( bValidGroundFound && IsAtLastTestCoors(vecPos, LastTestCoors) )
+		if ( CanReuseLastGround(bValidGroundFound, vecPos, LastTestCoors) )
 		{
 			pParticle->m_fZGround = LastTestGroundZ;
 		}
@@ -319,16 +388,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		pParticle->m_fZGround = Z_Ground;
 	}
 	
-	VaryParticleByType(type, pParticle, psystem);
-	
-	if ( fSize != 0.0f )
-		pParticle->m_fSize = fSize;
-	
-	m_pUnusedListHead = pParticle->m_pNext;
-
-	pParticle->m_pNext = psystem->m_pParticles;
-
-	psystem->m_pParticles = pParticle;
+	FinishParticle(type, pParticle, psystem, fSize);
 	
 	return pParticle;
 }
