@@ -250,6 +250,13 @@ HasProjectileHit(CVector &pos, int i)
 		|| gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER && (HitsAircraft(pos));
 }
 
+static void
+ForgetPedThatIsGone(CPed *ped, int i)
+{
+	if (IsPedGone(ped))
+		gaProjectileInfo[i].m_pSource = nil;
+}
+
 void
 CProjectileInfo::Update()
 {
@@ -262,8 +269,7 @@ CProjectileInfo::Update()
 		if (!gaProjectileInfo[i].m_bInUse) continue;
 
 		CPed *ped = (CPed*)gaProjectileInfo[i].m_pSource;
-		if (IsPedGone(ped))
-			gaProjectileInfo[i].m_pSource = nil;
+		ForgetPedThatIsGone(ped, i);
 
 		if (ms_apProjectile[i] == nil) {
 #ifdef SQUEEZE_PERFORMANCE
