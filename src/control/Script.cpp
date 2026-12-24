@@ -409,6 +409,15 @@ ResetIntroTextsAndRectangles(void)
 	CTheScripts::NumberOfIntroRectanglesThisFrame = 0;
 }
 
+static void
+CountDownToMakePlayerUnsafe()
+{
+	if (CTheScripts::CountdownToMakePlayerUnsafe){
+		if (--CTheScripts::CountdownToMakePlayerUnsafe == 0)
+			CWorld::Players[0].MakePlayerSafe(false);
+	}
+}
+
 void CTheScripts::Process()
 {
 	if (CReplay::IsPlayingBack())
@@ -421,10 +430,7 @@ void CTheScripts::Process()
 	DrawScriptSpheres();
 	if (FailCurrentMission)
 		--FailCurrentMission;
-	if (CountdownToMakePlayerUnsafe){
-		if (--CountdownToMakePlayerUnsafe == 0)
-			CWorld::Players[0].MakePlayerSafe(false);
-	}
+	CountDownToMakePlayerUnsafe();
 	if (UseTextCommands){
 		ResetIntroTextsAndRectangles();
 		if (UseTextCommands == 1)
