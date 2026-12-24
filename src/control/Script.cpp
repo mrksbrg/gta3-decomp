@@ -396,6 +396,19 @@ CRunningScript* CTheScripts::StartNewScript(uint32 ip)
 	return pNew;
 }
 
+static void
+ResetIntroTextsAndRectangles(void)
+{
+	for (int i = 0; i < MAX_NUM_INTRO_TEXT_LINES; i++)
+		CTheScripts::IntroTextLines[i].Reset();
+	CTheScripts::NumberOfIntroTextLinesThisFrame = 0;
+	for (int i = 0; i < MAX_NUM_INTRO_RECTANGLES; i++){
+		CTheScripts::IntroRectangles[i].m_bIsUsed = false;
+		CTheScripts::IntroRectangles[i].m_bBeforeFade = false;
+	}
+	CTheScripts::NumberOfIntroRectanglesThisFrame = 0;
+}
+
 void CTheScripts::Process()
 {
 	if (CReplay::IsPlayingBack())
@@ -413,14 +426,7 @@ void CTheScripts::Process()
 			CWorld::Players[0].MakePlayerSafe(false);
 	}
 	if (UseTextCommands){
-		for (int i = 0; i < MAX_NUM_INTRO_TEXT_LINES; i++)
-			IntroTextLines[i].Reset();
-		NumberOfIntroTextLinesThisFrame = 0;
-		for (int i = 0; i < MAX_NUM_INTRO_RECTANGLES; i++){
-			IntroRectangles[i].m_bIsUsed = false;
-			IntroRectangles[i].m_bBeforeFade = false;
-		}
-		NumberOfIntroRectanglesThisFrame = 0;
+		ResetIntroTextsAndRectangles();
 		if (UseTextCommands == 1)
 			UseTextCommands = 0;
 	}
