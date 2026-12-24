@@ -74,6 +74,44 @@ IsStreamableRoad(CEntity *ent)
 }
 
 void
+CRenderer::ScanSectorEntity(CEntity *ent)
+{
+	if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+		return;	// already seen
+	ent->m_scanCode = CWorld::GetCurrentScanCode();
+
+	if(IsEntityCullZoneVisible(ent)){
+		switch(SetupEntityVisibility(ent)){
+		case VIS_VISIBLE:
+			InsertEntityIntoList(ent);
+			break;
+		case VIS_INVISIBLE:
+			if(!IsGlass(ent->GetModelIndex()))
+				break;
+			// fall through
+		case VIS_OFFSCREEN:
+			AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
+			break;
+		case VIS_STREAMME:
+			if(!CStreaming::ms_disableStreaming)
+				RequestModelUnlessPriority(ent);
+			break;
+		}
+#ifndef MASTER
+		EntitiesRendered++;
+		CountRenderedEntity(ent);
+#endif
+	}else if(IsStreamableRoad(ent)){
+		if(SetupEntityVisibility(ent) == VIS_STREAMME)
+			RequestModelUnlessPriority(ent);
+	}else{
+#ifndef MASTER
+		EntitiesNotRendered++;
+#endif
+	}
+}
+
+void
 CRenderer::ScanSectorList(CPtrList *lists)
 {
 	CPtrNode *node;
@@ -85,39 +123,7 @@ CRenderer::ScanSectorList(CPtrList *lists)
 		list = &lists[i];
 		for(node = list->first; node; node = node->next){
 			ent = (CEntity*)node->item;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
-				continue;	// already seen
-			ent->m_scanCode = CWorld::GetCurrentScanCode();
-
-			if(IsEntityCullZoneVisible(ent)){
-				switch(SetupEntityVisibility(ent)){
-				case VIS_VISIBLE:
-					InsertEntityIntoList(ent);
-					break;
-				case VIS_INVISIBLE:
-					if(!IsGlass(ent->GetModelIndex()))
-						break;
-					// fall through
-				case VIS_OFFSCREEN:
-					AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
-					break;
-				case VIS_STREAMME:
-					if(!CStreaming::ms_disableStreaming)
-						RequestModelUnlessPriority(ent);
-					break;
-				}
-#ifndef MASTER
-				EntitiesRendered++;
-				CountRenderedEntity(ent);
-#endif
-			}else if(IsStreamableRoad(ent)){
-				if(SetupEntityVisibility(ent) == VIS_STREAMME)
-					RequestModelUnlessPriority(ent);
-			}else{
-#ifndef MASTER
-				EntitiesNotRendered++;
-#endif
-			}
+			ScanSectorEntity(ent);
 		}
 	}
 }
