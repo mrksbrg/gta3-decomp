@@ -123,6 +123,12 @@ AddSparks(CColPoint *point, int32 count)
 		CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
 }
 
+static bool
+KnocksOver(CWeapon *weapon)
+{
+	return weapon->m_eWeaponType == WEAPONTYPE_SHOTGUN || weapon->m_eWeaponType == WEAPONTYPE_HELICANNON;
+}
+
 static void
 SprayBlood(CColPoint *point, uint8 bloodAmount, CVector &dir, CPed *victimPed)
 {
@@ -175,7 +181,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 					}
 					else
 					{
-						if ( m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_HELICANNON )
+						if ( KnocksOver(this) )
 						{
 							posOffset.Normalise();
 							victimPed->bIsStanding = false;
@@ -229,7 +235,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 					if ( CGame::nastyGame )
 					{
 						uint8 bloodAmount = 8;
-						if ( m_eWeaponType == WEAPONTYPE_SHOTGUN || m_eWeaponType == WEAPONTYPE_HELICANNON )
+						if ( KnocksOver(this) )
 							bloodAmount = 32;
 
 						CVector dir = (point->point - victim->GetPosition()) * 0.01f;
