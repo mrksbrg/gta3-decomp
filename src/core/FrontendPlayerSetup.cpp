@@ -196,6 +196,13 @@ CMenuManager::IsMouseOnUseSkin()
 	    && m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM - 26);
 }
 
+bool
+CMenuManager::IsMouseOnSkinList()
+{
+	return m_nMousePosX > MENU_X_LEFT_ALIGNED(PLAYERSETUP_LIST_LEFT) && m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT)
+	    && m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP + 1) && m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM);
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -508,8 +515,7 @@ CMenuManager::DrawPlayerSetupScreen()
 #endif
 			m_nHoverOption = HOVEROPTION_HOLDING_SCROLLBAR;
 
-		} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(PLAYERSETUP_LIST_LEFT) && m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT)
-			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP + 1) && m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM)) {
+		} else if (IsMouseOnSkinList()) {
 			m_nHoverOption = HOVEROPTION_LIST;
 
 		} else {

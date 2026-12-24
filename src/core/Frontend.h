@@ -788,6 +788,7 @@ public:
 	void DrawFrontEndSaveZone();
 #endif
 	bool IsMouseOnUseSkin();
+	bool IsMouseOnSkinList();
 	void DrawPlayerSetupScreen();
 	int FadeIn(int alpha);
 	void FilterOutColorMarkersFromString(wchar*, CRGBA &);
