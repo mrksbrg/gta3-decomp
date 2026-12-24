@@ -142,6 +142,20 @@ StopsBehindOthers(CPed *ped)
 	return false;
 }
 
+static bool
+WalksToEvent(CPed *ped, float distSqr)
+{
+	if (ped->m_eventType <= EVENT_EXPLOSION || ped->m_eventType >= EVENT_SHOPSTALL) {
+		ped->SetMoveState(PEDMOVE_WALK);
+		return true;
+	}
+	if (distSqr > sq(1.2f)) {
+		ped->SetMoveState(PEDMOVE_WALK);
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -281,14 +295,8 @@ CPed::InvestigateEvent(void)
 				return;
 			}
 		}
-		if (m_eventType <= EVENT_EXPLOSION || m_eventType >= EVENT_SHOPSTALL) {
-			SetMoveState(PEDMOVE_WALK);
+		if (WalksToEvent(this, distSqr))
 			return;
-		}
-		if (distSqr > sq(1.2f)) {
-			SetMoveState(PEDMOVE_WALK);
-			return;
-		}
 
 		if (StopsBehindOthers(this))
 			return;

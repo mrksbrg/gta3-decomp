@@ -2336,3 +2336,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs
 2026-12-24,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs; __real@447a0000 is new; __real@44bb8000 is new; __real@451c4000 is new
 2026-12-24,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
