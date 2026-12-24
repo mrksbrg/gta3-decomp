@@ -414,6 +414,23 @@ MoveAgainWhileColliding(CAutomobile *car)
 	}
 }
 
+static void
+StopAfterStaticFrames(CAutomobile *car, bool makeStatic, bool &skipPhysics)
+{
+	car->m_nStaticFrames++;
+
+	if(car->m_nStaticFrames > 10 || makeStatic)
+		if(!CCarCtrl::MapCouldMoveInThisArea(car->GetPosition().x, car->GetPosition().y)){
+			if(!makeStatic || car->m_nStaticFrames > 10)
+				car->m_nStaticFrames = 10;
+
+			skipPhysics = true;
+
+			car->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+			car->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+		}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -592,18 +609,7 @@ CAutomobile::ProcessControl(void)
 		m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
 
 		if(IsAlmostStatic(this, moveSpeedLimit, turnSpeedLimit, distanceLimit, makeStatic)){
-			m_nStaticFrames++;
-
-			if(m_nStaticFrames > 10 || makeStatic)
-				if(!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y)){
-					if(!makeStatic || m_nStaticFrames > 10)
-						m_nStaticFrames = 10;
-
-					skipPhysics = true;
-
-					m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-					m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-				}
+			StopAfterStaticFrames(this, makeStatic, skipPhysics);
 		}else
 			m_nStaticFrames = 0;
 	}
