@@ -388,6 +388,12 @@ ForgetNodesOfObjects(CPathFind *paths, uint8 type)
 			paths->m_mapObjects[i]->m_nodeIndices[type][j] = -1;
 }
 
+static bool
+AreInSameObject(CPathFind *paths, int i, int j)
+{
+	return paths->m_pathNodes[i].objectIndex == paths->m_pathNodes[j].objectIndex;
+}
+
 static int
 FindIndexInSegment(CPathFind *paths, int oldNumPathNodes, int i)
 {
@@ -396,7 +402,7 @@ FindIndexInSegment(CPathFind *paths, int oldNumPathNodes, int i)
 
 	iseg = 0;
 	for(j = Max(oldNumPathNodes, i-12); j < i; j++)
-		if(paths->m_pathNodes[j].objectIndex == paths->m_pathNodes[i].objectIndex)
+		if(AreInSameObject(paths, j, i))
 			iseg++;
 	return iseg;
 }
@@ -428,7 +434,7 @@ LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpath
 	istart = 12 * paths->m_mapObjects[paths->m_pathNodes[i].objectIndex]->GetModelIndex();
 	// Add links to other internal nodes
 	for(j = Max(oldNumPathNodes, i-12); j < Min(paths->m_numPathNodes, i+12); j++){
-		if(paths->m_pathNodes[i].objectIndex != paths->m_pathNodes[j].objectIndex || i == j)
+		if(!AreInSameObject(paths, i, j) || i == j)
 			continue;
 		// N.B.: in every path segment, the externals have to be at the end
 		jseg = j-i + iseg;
