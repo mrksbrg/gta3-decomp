@@ -280,6 +280,13 @@ ManageDummies(int frameMod32, const CVector &playerPos)
 	}
 }
 
+static void
+FadeOutOldBody(CPed *ped)
+{
+	if (IsLongDead(ped))
+		ped->bFadeOut = true;
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -307,8 +314,7 @@ CPopulation::ManagePopulation(void)
 		CPed *ped = CPools::GetPedPool()->GetSlot(poolIndex);
 
 		if (IsPedToManage(ped)) {
-			if (IsLongDead(ped))
-				ped->bFadeOut = true;
+			FadeOutOldBody(ped);
 
 			if (HasFadedOut(ped)) {
 				RemovePed(ped);
