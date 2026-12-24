@@ -229,12 +229,20 @@ FleeIfCruising(CVehicle *vehicle)
 	}
 }
 
+static bool
+CannotBeDamagedBy(CVehicle *vehicle, CEntity *damagedBy)
+{
+	if (!vehicle->bCanBeDamaged)
+		return true;
+	if (IsProtectedFrom(vehicle, damagedBy))
+		return true;
+	return false;
+}
+
 void
 CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
 {
-	if (!bCanBeDamaged)
-		return;
-	if (IsProtectedFrom(this, damagedBy))
+	if (CannotBeDamagedBy(this, damagedBy))
 		return;
 	bool bFrightensDriver = false;
 	if (IsProofAgainst(this, weaponType, bFrightensDriver))
