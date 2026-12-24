@@ -191,6 +191,48 @@ RenderFogInBeam(const CRegisteredPointLight &light, float fogginess, int16 xi, i
 	}
 }
 
+static void
+RenderFogNearLight(const CRegisteredPointLight &light, float fogginess, int16 xi, int16 yi, float groundZ)
+{
+	CVector spriteCoors;
+	float spritew, spriteh;
+
+	// Some kind of pseudo random number?
+	int r = (xi ^ yi)>>1 & 0xF;
+	if((r & 1) == 0)
+		return;
+
+	float dx = xi - light.coors.x;
+	float dy = yi - light.coors.y;
+	float lightdist = Sqrt(sq(dx) + sq(dy));
+	if(!(lightdist < FOG_AREA_RADIUS))
+		return;
+	dx = xi - TheCamera.GetPosition().x;
+	dy = yi - TheCamera.GetPosition().y;
+	float camdist = Sqrt(sq(dx) + sq(dy));
+	if(!(camdist < MAX_DIST))
+		return;
+	float intensity;
+	// distance fade
+	if(camdist < MAX_DIST/2)
+		intensity = 1.0f;
+	else
+		intensity = 1.0f - (camdist - MAX_DIST/2) / (MAX_DIST/2);
+	intensity *= 132.0f * fogginess;
+	// more intensity the closer to light source
+	intensity *= 1.0f - sq(lightdist / FOG_AREA_RADIUS);
+
+	CVector fogcoors(xi, yi, groundZ + 1.6f);
+	if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
+		float rotation = (CTimer::GetTimeInMilliseconds()&0x3FFF) * 2*3.14f / 0x4000;
+		float size = FogSizes[r>>1];
+		CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
+			spritew * size, spriteh * size,
+			light.red * intensity, light.green * intensity, light.blue * intensity,
+			intensity, 1/spriteCoors.z, rotation, 255);
+	}
+}
+
 void
 CPointLights::RenderFogEffect(void)
 {
@@ -201,8 +243,6 @@ CPointLights::RenderFogEffect(void)
 	float xmin, ymin;
 	float xmax, ymax;
 	int16 xi, yi;
-	CVector spriteCoors;
-	float spritew, spriteh;
 
 	PUSH_RENDERGROUP("CPointLights::RenderFogEffect");
 
@@ -264,40 +304,7 @@ CPointLights::RenderFogEffect(void)
 
 				for(xi = (int16)xmin - (int16)xmin % 2; xi <= (int16)xmax + 2; xi += 2){
 					for(yi = (int16)ymin - (int16)ymin % 2; yi <= (int16)ymax + 2; yi += 2){
-						// Some kind of pseudo random number?
-						int r = (xi ^ yi)>>1 & 0xF;
-						if((r & 1) == 0)
-							continue;
-
-						float dx = xi - aLights[i].coors.x;
-						float dy = yi - aLights[i].coors.y;
-						float lightdist = Sqrt(sq(dx) + sq(dy));
-						if(!(lightdist < FOG_AREA_RADIUS))
-							continue;
-						dx = xi - TheCamera.GetPosition().x;
-						dy = yi - TheCamera.GetPosition().y;
-						float camdist = Sqrt(sq(dx) + sq(dy));
-						if(!(camdist < MAX_DIST))
-							continue;
-						float intensity;
-						// distance fade
-						if(camdist < MAX_DIST/2)
-							intensity = 1.0f;
-						else
-							intensity = 1.0f - (camdist - MAX_DIST/2) / (MAX_DIST/2);
-						intensity *= 132.0f * fogginess;
-						// more intensity the closer to light source
-						intensity *= 1.0f - sq(lightdist / FOG_AREA_RADIUS);
-
-						CVector fogcoors(xi, yi, point.point.z + 1.6f);
-						if(CSprite::CalcScreenCoors(fogcoors, &spriteCoors, &spritew, &spriteh, true)){
-							float rotation = (CTimer::GetTimeInMilliseconds()&0x3FFF) * 2*3.14f / 0x4000;
-							float size = FogSizes[r>>1];
-							CSprite::RenderOneXLUSprite_Rotate_Aspect(spriteCoors.x, spriteCoors.y, spriteCoors.z,
-								spritew * size, spriteh * size,
-								aLights[i].red * intensity, aLights[i].green * intensity, aLights[i].blue * intensity,
-								intensity, 1/spriteCoors.z, rotation, 255);
-						}
+						RenderFogNearLight(aLights[i], fogginess, xi, yi, point.point.z);
 					}
 				}
 			}
