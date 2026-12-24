@@ -193,4 +193,4 @@ lap2-191,src/peds/PedDamage.cpp,smell conditions about who did the damage have n
 lap2-192,src/peds/PedCollide.cpp,smell the same choices stand in several places,2026-12-24 16:17,2f12f2146e,5.34,3,2026-12-24 16:19,c42258c2b4,6.01,kept
 lap2-193,src/peds/PedObjective.cpp,smell helpers with nested blocks,2026-12-24 16:28,261e062c85,3.43,0,2026-12-24 16:28,29382b9d42,3.43,undone
 lap2-194,src/entities/PhysicalShift.cpp,smell nested blocks of a shift,2026-12-24 16:28,4c13721bca,7.53,0,2026-12-24 16:29,c1fbaeb60d,7.53,undone
-lap2-195,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose does everything in one function,2026-12-24 16:29,b15c719971,7.14,,,,,open
+lap2-195,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose does everything in one function,2026-12-24 16:29,b15c719971,7.14,0,2026-12-24 16:29,ddfd247ee5,7.14,undone
