@@ -179,6 +179,15 @@ SeekVictim(CPed *ped, CEntity *victim)
 		ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
 }
 
+static void
+AttackAfterReload(CPed *ped)
+{
+	if (!ped->IsPlayer() || ped->m_nPedState != PED_ATTACK || ((CPlayerPed*)ped)->m_bHaveTargetSelected)
+		ped->bIsAttacking = false;
+	else
+		ped->bIsAttacking = true;
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -198,10 +207,7 @@ CPed::SetAttack(CEntity *victim)
 	}
 
 	if (RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_AK_RELOAD)) {
-		if (!IsPlayer() || m_nPedState != PED_ATTACK || ((CPlayerPed*)this)->m_bHaveTargetSelected)
-			bIsAttacking = false;
-		else
-			bIsAttacking = true;
+		AttackAfterReload(this);
 
 		return;
 	}
