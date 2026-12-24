@@ -94,3 +94,4 @@ mac-092,src/renderer/Sprite2d.cpp,function CSprite2d::SetVertices,2026-12-24 11:
 mac-093,src/modelinfo/VehicleModelInfo.cpp,function CVehicleModelInfo::SetAtomicRendererCB_BigVehicle,2026-12-24 11:24,965387d68b,8.34,2,2026-12-24 11:24,a8d940279e,8.47,kept
 mac-094,src/renderer/WaterLevelWaves.cpp,smell many function arguments,2026-12-24 11:38,24824ba8bc,9.09,0,2026-12-24 11:38,80de399d36,9.09,undone
 mac-095,src/renderer/WaterLevelRender.cpp,smell many function arguments,2026-12-24 11:38,1528c1a4b7,7.73,0,2026-12-24 11:38,3439af2b06,7.73,undone
+mac-096,src/renderer/Clouds.cpp,smell many function arguments,2026-12-24 11:38,23b0df2508,8.46,,,,,open
