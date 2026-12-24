@@ -48,6 +48,31 @@ ReadHitLevel(FightMove &move, char hitLevel)
 	}
 }
 
+static void
+ReadLine(char *line, size_t &bp, size_t buflen)
+{
+	int linelen;
+
+	for (linelen = 0; work_buff[bp] != '\n' && bp < buflen; bp++) {
+		line[linelen++] = work_buff[bp];
+	}
+	bp++;
+	line[linelen] = '\0';
+}
+
+static void
+FindFightAnim(FightMove &move, const char *animName)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	if (strcmp(animName, "null") != 0) {
+		animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, animName);
+		move.animId = (AnimationId)animAssoc->animId;
+	} else {
+		move.animId = ANIM_STD_WALK;
+	}
+}
+
 void
 CPed::LoadFightData(void)
 {
@@ -56,20 +81,14 @@ CPed::LoadFightData(void)
 	char line[256], moveName[32], animName[32], hitLevel;
 	int moveId = 0;
 
-	CAnimBlendAssociation *animAssoc;
-
 	size_t bp, buflen;
-	int lp, linelen;
+	int lp;
 
 	buflen = CFileMgr::LoadFile("DATA\\fistfite.dat", work_buff, sizeof(work_buff), "r");
 
 	for (bp = 0; bp < buflen; ) {
 		// read file line by line
-		for (linelen = 0; work_buff[bp] != '\n' && bp < buflen; bp++) {
-			line[linelen++] = work_buff[bp];
-		}
-		bp++;
-		line[linelen] = '\0';
+		ReadLine(line, bp, buflen);
 
 		// skip white space
 		for (lp = 0; line[lp] <= ' ' && line[lp] != '\0'; lp++);
@@ -103,12 +122,7 @@ CPed::LoadFightData(void)
 
 		ReadHitLevel(tFightMoves[moveId], hitLevel);
 
-		if (strcmp(animName, "null") != 0) {
-			animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, animName);
-			tFightMoves[moveId].animId = (AnimationId)animAssoc->animId;
-		} else {
-			tFightMoves[moveId].animId = ANIM_STD_WALK;
-		}
+		FindFightAnim(tFightMoves[moveId], animName);
 		moveId++;
 	}
 }

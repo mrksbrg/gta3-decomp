@@ -82,6 +82,15 @@ TurnFrontWheels(CAutomobile *car)
 }
 
 static void
+SlowDownAtOnce(CAutomobile *car)
+{
+	// slow down car immediately
+	float speed = car->m_vecMoveSpeed.Magnitude();
+	if(speed > 0.28f)
+		car->m_vecMoveSpeed *= 0.28f/speed;
+}
+
+static void
 StopForCutscene(CAutomobile *car)
 {
 	car->m_fBrakePedal = 1.0f;
@@ -90,21 +99,24 @@ StopForCutscene(CAutomobile *car)
 
 	FindPlayerPed()->KeepAreaAroundPlayerClear();
 
-	// slow down car immediately
-	float speed = car->m_vecMoveSpeed.Magnitude();
-	if(speed > 0.28f)
-		car->m_vecMoveSpeed *= 0.28f/speed;
+	SlowDownAtOnce(car);
 }
 
 #ifdef GTA_PC_CONTROLS
 static void
+FollowMouse(CAutomobile *car, uint8 pad)
+{
+	car->m_fSteerInput += fMouseSteerSens*CPad::GetPad(pad)->GetMouseX();
+	nLastControlInput = 2;
+	if(Abs(car->m_fSteerInput) < fMouseCentreRange)
+		car->m_fSteerInput *= Pow(fMouseCentreMult, CTimer::GetTimeStep());
+}
+
+static void
 SteerWithMouse(CAutomobile *car, uint8 pad)
 {
 	if(CPad::GetPad(pad)->GetMouseX() != 0.0f){
-		car->m_fSteerInput += fMouseSteerSens*CPad::GetPad(pad)->GetMouseX();
-		nLastControlInput = 2;
-		if(Abs(car->m_fSteerInput) < fMouseCentreRange)
-			car->m_fSteerInput *= Pow(fMouseCentreMult, CTimer::GetTimeStep());
+		FollowMouse(car, pad);
 	}else if(CPad::GetPad(pad)->GetSteeringLeftRight() || nLastControlInput != 2){
 		// mouse hasn't move, steer with pad like below
 		car->m_fSteerInput += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - car->m_fSteerInput)*
@@ -129,28 +141,42 @@ Steer(CAutomobile *car, uint8 pad)
 	}
 }
 
-void
-CAutomobile::ProcessControlInputs(uint8 pad)
+static void
+SteerAndPedal(CAutomobile *car, uint8 pad)
 {
-	float speed = DotProduct(m_vecMoveSpeed, GetForward());
+	float speed = DotProduct(car->m_vecMoveSpeed, car->GetForward());
 
 	if(CPad::GetPad(pad)->GetExitVehicle())
-		bIsHandbrakeOn = true;
+		car->bIsHandbrakeOn = true;
 	else
-		bIsHandbrakeOn = !!CPad::GetPad(pad)->GetHandBrake();
+		car->bIsHandbrakeOn = !!CPad::GetPad(pad)->GetHandBrake();
 
 	// Steer left/right
-	Steer(this, pad);
-	m_fSteerInput = Clamp(m_fSteerInput, -1.0f, 1.0f);
+	Steer(car, pad);
+	car->m_fSteerInput = Clamp(car->m_fSteerInput, -1.0f, 1.0f);
 
 	// Accelerate/Brake
 	float acceleration = (CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake())/255.0f;
-	if(GetModelIndex() == MI_DODO && acceleration < 0.0f)
+	if(car->GetModelIndex() == MI_DODO && acceleration < 0.0f)
 		acceleration *= 0.3f;
-	SetPedals(this, speed, acceleration);
+	SetPedals(car, speed, acceleration);
 
 	// Actually turn wheels
-	TurnFrontWheels(this);
+	TurnFrontWheels(car);
+}
+
+static void
+StopWithoutControl(CAutomobile *car, uint8 pad)
+{
+	if(CPad::GetPad(pad)->ArePlayerControlsDisabled()){
+		StopForCutscene(car);
+	}
+}
+
+void
+CAutomobile::ProcessControlInputs(uint8 pad)
+{
+	SteerAndPedal(this, pad);
 
 	if(bComedyControls){
 #if 0	// old comedy controls from PS2 - same as bike's
@@ -190,7 +216,5 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 
 	// Brake if player isn't in control
 	// BUG: game always uses pad 0 here
-	if(CPad::GetPad(pad)->ArePlayerControlsDisabled()){
-		StopForCutscene(this);
-	}
+	StopWithoutControl(this, pad);
 }

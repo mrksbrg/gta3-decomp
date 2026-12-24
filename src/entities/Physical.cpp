@@ -233,6 +233,31 @@ CanFallAsleep(CPhysical *physical)
 	return physical->IsObject() || physical->IsPed() && !physical->bPedPhysics;
 }
 
+static bool
+FallsAsleep(CPhysical *physical)
+{
+	if(CanFallAsleep(physical)){
+		physical->m_vecMoveSpeedAvg = (physical->m_vecMoveSpeedAvg + physical->m_vecMoveSpeed)/2.0f;
+		physical->m_vecTurnSpeedAvg = (physical->m_vecTurnSpeedAvg + physical->m_vecTurnSpeed)/2.0f;
+		float step = CTimer::GetTimeStep() * 0.003f;
+		if(physical->m_vecMoveSpeedAvg.MagnitudeSqr() < step*step &&
+		   physical->m_vecTurnSpeedAvg.MagnitudeSqr() < step*step){
+			physical->m_nStaticFrames++;
+			if(physical->m_nStaticFrames > 10){
+				physical->m_nStaticFrames = 10;
+				physical->SetIsStatic(true);
+				physical->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+				physical->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+				physical->m_vecMoveFriction = physical->m_vecMoveSpeed;
+				physical->m_vecTurnFriction = physical->m_vecTurnSpeed;
+				return true;
+			}
+		}else 
+			physical->m_nStaticFrames = 0;
+	}
+	return false;
+}
+
 void
 CPhysical::ProcessControl(void)
 {
@@ -253,25 +278,8 @@ CPhysical::ProcessControl(void)
 	m_pDamageEntity = nil;
 
 	if(!bIsStuck){
-		if(CanFallAsleep(this)){
-			m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + m_vecMoveSpeed)/2.0f;
-			m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
-			float step = CTimer::GetTimeStep() * 0.003f;
-			if(m_vecMoveSpeedAvg.MagnitudeSqr() < step*step &&
-			   m_vecTurnSpeedAvg.MagnitudeSqr() < step*step){
-				m_nStaticFrames++;
-				if(m_nStaticFrames > 10){
-					m_nStaticFrames = 10;
-					SetIsStatic(true);
-					m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-					m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-					m_vecMoveFriction = m_vecMoveSpeed;
-					m_vecTurnFriction = m_vecTurnSpeed;
-					return;
-				}
-			}else 
-				m_nStaticFrames = 0;
-		}
+		if(FallsAsleep(this))
+			return;
 	}
 	ApplyGravity();
 	ApplyFriction();

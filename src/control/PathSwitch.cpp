@@ -109,20 +109,39 @@ LimitAngleToFullTurn(float &angle)
 	while(angle > TWOPI) angle -= TWOPI;
 }
 
+static void
+FindNodesOfType(CPathFind *paths, uint8 type, int &firstNode, int &lastNode)
+{
+	// this is NOT PATH_CAR
+	if(type != 0){
+		firstNode = 0;
+		lastNode = paths->m_numCarPathNodes;
+	}else{
+		firstNode = paths->m_numCarPathNodes;
+		lastNode = paths->m_numPathNodes;
+	}
+}
+
+static bool
+IsAboveOrBelow(const CVector &pos, float z1, float z2)
+{
+	return pos.z < z1 || pos.z > z2;
+}
+
+static void
+SwitchNodeIfNeeded(CPathFind *paths, int i, bool disable)
+{
+	if(paths->m_pathNodes[i].bDisabled != disable)
+		paths->SwitchOffNodeAndNeighbours(i, disable);
+}
+
 void
 CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
 {
 	int i;
 	int firstNode, lastNode;
 
-	// this is NOT PATH_CAR
-	if(type != 0){
-		firstNode = 0;
-		lastNode = m_numCarPathNodes;
-	}else{
-		firstNode = m_numCarPathNodes;
-		lastNode = m_numPathNodes;
-	}
+	FindNodesOfType(this, type, firstNode, lastNode);
 
 	SortHeights(z1, z2);
 
@@ -141,7 +160,7 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 	bool disable = mode == SWITCH_OFF;
 	for(i = firstNode; i < lastNode; i++){
 		CVector pos = m_pathNodes[i].GetPosition();
-		if(pos.z < z1 || pos.z > z2)
+		if(IsAboveOrBelow(pos, z1, z2))
 			continue;
 		CVector2D d(pos.x - x1, pos.y - y1);
 		float dot = DotProduct2D(d, v12);
@@ -150,8 +169,7 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 		dot = DotProduct2D(d, v23);
 		if(IsOutside(dot, length))
 			continue;
-		if(m_pathNodes[i].bDisabled != disable)
-			SwitchOffNodeAndNeighbours(i, disable);
+		SwitchNodeIfNeeded(this, i, disable);
 	}
 }
 

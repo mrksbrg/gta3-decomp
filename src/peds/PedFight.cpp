@@ -170,6 +170,15 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 }
 
 static void
+RestartFinishedMove(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (ped->m_fightState == FIGHTSTATE_MOVE_FINISHED && animAssoc->currentTime != 0.0f) {
+		animAssoc->SetCurrentTime(0.0f);
+		animAssoc->SetRun();
+	}
+}
+
+static void
 StartFightMove(CPed *ped, int nextFightMove)
 {
 	CAnimBlendAssociation *animAssoc;
@@ -178,10 +187,7 @@ StartFightMove(CPed *ped, int nextFightMove)
 	animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 4.0f);
 
 	animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
-	if (ped->m_fightState == FIGHTSTATE_MOVE_FINISHED && animAssoc->currentTime != 0.0f) {
-		animAssoc->SetCurrentTime(0.0f);
-		animAssoc->SetRun();
-	}
+	RestartFinishedMove(ped, animAssoc);
 	ped->m_fightButtonPressure = 0;
 }
 
@@ -293,6 +299,15 @@ WantsNextComboMove(CPed *ped, const FightMove &curMove, float animTime)
 }
 
 static void
+JoinComboMove(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+	animAssoc->SetCurrentTime(0.1f * animAssoc->hierarchy->totalLength);
+	ped->m_fightButtonPressure = 0;
+	nPlayerInComboMove = 1;
+}
+
+static void
 ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 {
 	CAnimBlendAssociation *animAssoc;
@@ -302,10 +317,7 @@ ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 
 			// Notice that it increases fight move index, because we're in combo!
 			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[++ped->m_curFightMove].animId, 8.0f);
-			animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
-			animAssoc->SetCurrentTime(0.1f * animAssoc->hierarchy->totalLength);
-			ped->m_fightButtonPressure = 0;
-			nPlayerInComboMove = 1;
+			JoinComboMove(ped, animAssoc);
 		}
 	}
 }
@@ -415,11 +427,16 @@ IsSafeOnGround(CPed *ped, float distance)
 		|| ped->m_pedInObjective->m_nPedState != PED_DEAD && ped->m_pedInObjective->IsPedHeadAbovePos(-0.3f);
 }
 
+static bool
+IsFewStepsAway(float distance)
+{
+	return distance > 0.8f && distance < 3.0f;
+}
+
 static void
 GoForwardToPed(float nearPedDist, float neededTurn, bool &goForward)
 {
-	if (nearPedDist > 0.8f
-		&& nearPedDist < 3.0f
+	if (IsFewStepsAway(nearPedDist)
 		&& neededTurn < DEGTORAD(30.0f)) {
 		goForward = true;
 	}
@@ -482,6 +499,97 @@ ShouldStepAfterAttack(CPed *ped)
 	return ped->m_takeAStepAfterAttack && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F;
 }
 
+static bool
+StrikesDuringMove(CPed *ped, float animTime, FightMove &curMove)
+{
+	if (IsStriking(ped, animTime, curMove)) {
+
+		CVector touchingNodePos(0.0f, 0.0f, 0.0f);
+
+		switch (ped->m_curFightMove) {
+			case FIGHTMOVE_STDPUNCH:
+			case FIGHTMOVE_PUNCHHOOK:
+			case FIGHTMOVE_BODYBLOW:
+				ped->TransformToNode(touchingNodePos, PED_HANDR);
+				break;
+			case FIGHTMOVE_IDLE:
+			case FIGHTMOVE_SHUFFLE_F:
+				break;
+			case FIGHTMOVE_KNEE:
+				ped->TransformToNode(touchingNodePos, PED_LOWERLEGR);
+				break;
+			case FIGHTMOVE_HEADBUTT:
+				ped->TransformToNode(touchingNodePos, PED_HEAD);
+				break;
+			case FIGHTMOVE_PUNCHJAB:
+				ped->TransformToNode(touchingNodePos, PED_HANDL);
+				break;
+			case FIGHTMOVE_KICK:
+			case FIGHTMOVE_LONGKICK:
+			case FIGHTMOVE_ROUNDHOUSE:
+			case FIGHTMOVE_GROUNDKICK:
+				ped->TransformToNode(touchingNodePos, PED_FOOTR);
+				break;
+		}
+
+		ReachForward(ped, touchingNodePos);
+		ped->FightStrike(touchingNodePos);
+		ped->m_fightButtonPressure = 0;
+		return true;
+	}
+	return false;
+}
+
+static void
+TurnAtOnce(CPed *ped, float nextAngle)
+{
+	ped->m_fRotationDest = nextAngle;
+	ped->m_fRotationCur = ped->m_fRotationDest;
+}
+
+static void
+FightPedOnGround(CPed *ped, float fightingPedDist, int &nextFightMove)
+{
+	if (IsSafeOnGround(ped, fightingPedDist)) {
+		nextFightMove = FIGHTMOVE_IDLE;
+	} else {
+		nextFightMove = FIGHTMOVE_GROUNDKICK;
+	}
+}
+
+static void
+StepOrPunch(bool goForward, int &nextFightMove)
+{
+	if (goForward) {
+		nextFightMove = FIGHTMOVE_SHUFFLE_F;
+	} else {
+		nextFightMove = FIGHTMOVE_STDPUNCH;
+	}
+}
+
+static void
+LeaveFight(CPed *ped)
+{
+	ped->m_curFightMove = FIGHTMOVE_NULL;
+	ped->RestorePreviousState();
+}
+
+static void
+RestartStep(CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->SetCurrentTime(0.0f);
+	animAssoc->blendDelta = 4.0f;
+	animAssoc->SetRun();
+}
+
+static void
+ForgetAttack(CPed *ped)
+{
+	ped->m_fightState = FIGHTSTATE_NO_MOVE;
+	ped->m_fightButtonPressure = 0;
+	ped->m_takeAStepAfterAttack = false;
+}
+
 void
 CPed::Fight(void)
 {
@@ -495,8 +603,7 @@ CPed::Fight(void)
 		case FIGHTMOVE_NULL:
 			return;
 		case FIGHTMOVE_IDLE2NORM:
-			m_curFightMove = FIGHTMOVE_NULL;
-			RestorePreviousState();
+			LeaveFight(this);
 
 			// FIX: Uninitialized
 			currentAssoc = nil;
@@ -515,41 +622,8 @@ CPed::Fight(void)
 	} else if (currentAssoc && m_fightState > FIGHTSTATE_MOVE_FINISHED) {
 		float animTime = currentAssoc->currentTime;
 		FightMove &curMove = tFightMoves[m_curFightMove];
-		if (IsStriking(this, animTime, curMove)) {
-
-			CVector touchingNodePos(0.0f, 0.0f, 0.0f);
-
-			switch (m_curFightMove) {
-				case FIGHTMOVE_STDPUNCH:
-				case FIGHTMOVE_PUNCHHOOK:
-				case FIGHTMOVE_BODYBLOW:
-					TransformToNode(touchingNodePos, PED_HANDR);
-					break;
-				case FIGHTMOVE_IDLE:
-				case FIGHTMOVE_SHUFFLE_F:
-					break;
-				case FIGHTMOVE_KNEE:
-					TransformToNode(touchingNodePos, PED_LOWERLEGR);
-					break;
-				case FIGHTMOVE_HEADBUTT:
-					TransformToNode(touchingNodePos, PED_HEAD);
-					break;
-				case FIGHTMOVE_PUNCHJAB:
-					TransformToNode(touchingNodePos, PED_HANDL);
-					break;
-				case FIGHTMOVE_KICK:
-				case FIGHTMOVE_LONGKICK:
-				case FIGHTMOVE_ROUNDHOUSE:
-				case FIGHTMOVE_GROUNDKICK:
-					TransformToNode(touchingNodePos, PED_FOOTR);
-					break;
-			}
-
-			ReachForward(this, touchingNodePos);
-			FightStrike(touchingNodePos);
-			m_fightButtonPressure = 0;
+		if (StrikesDuringMove(this, animTime, curMove))
 			return;
-		}
 
 		ContinueMove(this, currentAssoc, animTime, curMove);
 	} else if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
@@ -654,18 +728,15 @@ CPed::Fight(void)
 
 			} else {
 				nextAngle = GetAngleTo(this, m_pedInObjective);
-				m_fRotationDest = nextAngle;
-				m_fRotationCur = m_fRotationDest;
+				TurnAtOnce(this, nextAngle);
 				if (!m_pedInObjective->OnGroundOrGettingUp()) {
 
 					if (fightingPedDist >= 0.8f || !canKneeHead) {
 
 						ChooseMoveByDistance(fightingPedDist, canKick, canRoundhouse, nextFightMove);
 					}
-				} else if (IsSafeOnGround(this, fightingPedDist)) {
-					nextFightMove = FIGHTMOVE_IDLE;
 				} else {
-					nextFightMove = FIGHTMOVE_GROUNDKICK;
+					FightPedOnGround(this, fightingPedDist, nextFightMove);
 				}
 			}
 		}
@@ -675,10 +746,8 @@ CPed::Fight(void)
 				m_fRotationDest = angleForGroundKick;
 				nextFightMove = FIGHTMOVE_GROUNDKICK;
 				KickOnGround(this, pedOnGround, angleForGroundKick);
-			} else if (goForward) {
-				nextFightMove = FIGHTMOVE_SHUFFLE_F;
 			} else {
-				nextFightMove = FIGHTMOVE_STDPUNCH;
+				StepOrPunch(goForward, nextFightMove);
 			}
 		}
 
@@ -693,16 +762,12 @@ CPed::Fight(void)
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId);
 
 		if (animAssoc) {
-			animAssoc->SetCurrentTime(0.0f);
-			animAssoc->blendDelta = 4.0f;
-			animAssoc->SetRun();
+			RestartStep(animAssoc);
 		} else {
 			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 32.0f);
 		}
 		animAssoc->SetFinishCallback(FinishFightMoveCB, this);
-		m_fightState = FIGHTSTATE_NO_MOVE;
-		m_fightButtonPressure = 0;
-		m_takeAStepAfterAttack = false;
+		ForgetAttack(this);
 
 	} else if (m_takeAStepAfterAttack) {
 		EndFight(ENDFIGHT_FAST);

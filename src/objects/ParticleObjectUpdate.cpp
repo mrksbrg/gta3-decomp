@@ -28,6 +28,26 @@ LeaveCloseList(CParticleObject *pobj)
 }
 
 static void
+AddFireballSmoke(CParticleObject *pobj)
+{
+	CVector pos = pobj->GetPosition(); // pobj->m_pParticle->m_vecPosition ?
+	CVector vel = pobj->m_vecTarget;
+	float size  = pobj->m_fSize;
+		
+	CVector veloffset   = 0.35f*vel;
+	CVector fireballvel = vel;
+		
+	for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
+	{
+		fireballvel.x += CGeneral::GetRandomNumberInRange(-veloffset.x, veloffset.x);
+		fireballvel.y += CGeneral::GetRandomNumberInRange(-veloffset.y, veloffset.y);
+		fireballvel.z += CGeneral::GetRandomNumberInRange(-veloffset.z, veloffset.z);
+
+		CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, size);
+	}
+}
+
+static void
 EmitFireballAndSmoke(CParticleObject *pobj)
 {
 	if ( pobj->m_pParticle == NULL )
@@ -42,21 +62,7 @@ EmitFireballAndSmoke(CParticleObject *pobj)
 	}
 	else
 	{
-		CVector pos = pobj->GetPosition(); // pobj->m_pParticle->m_vecPosition ?
-		CVector vel = pobj->m_vecTarget;
-		float size  = pobj->m_fSize;
-		
-		CVector veloffset   = 0.35f*vel;
-		CVector fireballvel = vel;
-		
-		for ( int32 i = 0; i < pobj->m_nNumEffectCycles; i++ )
-		{
-			fireballvel.x += CGeneral::GetRandomNumberInRange(-veloffset.x, veloffset.x);
-			fireballvel.y += CGeneral::GetRandomNumberInRange(-veloffset.y, veloffset.y);
-			fireballvel.z += CGeneral::GetRandomNumberInRange(-veloffset.z, veloffset.z);
-
-			CParticle::AddParticle(PARTICLE_FIREBALL_SMOKE, pos, fireballvel, NULL, size);
-		}
+		AddFireballSmoke(pobj);
 	}
 }
 
@@ -109,6 +115,21 @@ EmitFireTrail(CParticleObject *pobj)
 }
 
 static void
+AddSmallOrLargeSplash(CParticleObject *pobj, const CVector &splashpos)
+{
+	if ( CGeneral::GetRandomNumber() & 1 )
+	{
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASH,   splashpos, CVector(0.0f, 0.0f, 0.0f),
+			NULL, 0.1f,  pobj->m_Color);
+	}
+	else
+	{
+		CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashpos, CVector(0.0f, 0.0f, 0.0f),
+			NULL, 0.12f, pobj->m_Color);
+	}
+}
+
+static void
 EmitSplashesAround(CParticleObject *pobj)
 {
 	CVector pos = pobj->GetPosition();
@@ -121,16 +142,7 @@ EmitSplashesAround(CParticleObject *pobj)
 		splashpos.x += CGeneral::GetRandomNumberInRange(-size, size);
 		splashpos.y += CGeneral::GetRandomNumberInRange(-size, size);
 
-		if ( CGeneral::GetRandomNumber() & 1 )
-		{
-			CParticle::AddParticle(PARTICLE_RAIN_SPLASH,   splashpos, CVector(0.0f, 0.0f, 0.0f),
-				NULL, 0.1f,  pobj->m_Color);
-		}
-		else
-		{
-			CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP, splashpos, CVector(0.0f, 0.0f, 0.0f),
-				NULL, 0.12f, pobj->m_Color);
-		}
+		AddSmallOrLargeSplash(pobj, splashpos);
 	}
 }
 
@@ -172,6 +184,18 @@ AddParticleWithRandomVelocity(CParticleObject *self, CVector &vel)
 }
 
 static void
+AddSmokeAroundFlame(const CVector &pos, const CVector &vel, float size)
+{
+	CVector smokepos = pos;
+	
+	smokepos.x += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
+	smokepos.y += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
+	smokepos.z += CGeneral::GetRandomNumberInRange(0.625f* size, 3.5f  *size);
+	
+	CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, smokepos, vel);
+}
+
+static void
 AddFlameAndSmoke(const CVector &pos, const CVector &vel, float size, const CVector &flamevel)
 {
 	float flamesize = 0.8f*size;
@@ -181,13 +205,7 @@ AddFlameAndSmoke(const CVector &pos, const CVector &vel, float size, const CVect
 
 	for ( int32 i = 0; i < 4; i++ )
 	{
-		CVector smokepos = pos;
-	
-		smokepos.x += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
-		smokepos.y += CGeneral::GetRandomNumberInRange(0.625f*-size, 0.625f*size);
-		smokepos.z += CGeneral::GetRandomNumberInRange(0.625f* size, 3.5f  *size);
-	
-		CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, smokepos, vel);
+		AddSmokeAroundFlame(pos, vel, size);
 	}
 }
 
@@ -243,6 +261,18 @@ EmitGunflash(CParticleObject *object)
 }
 
 static void
+AddSmokeAboveFire(const CVector &pos, const CVector &vel, float size)
+{
+	CVector possmoke = pos;
+
+	possmoke.x += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
+	possmoke.y += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
+	possmoke.z += CGeneral::GetRandomNumberInRange(0.625f* size, size*2.5f);
+
+	CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, possmoke, vel);
+}
+
+static void
 AddFireWithSmoke(CParticleObject *self)
 {
 	CVector pos = self->GetPosition();
@@ -258,26 +288,28 @@ AddFireWithSmoke(CParticleObject *self)
 	CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, size);
 
 
-	CVector possmoke = pos;
+	AddSmokeAboveFire(pos, vel, size);
+}
 
-	possmoke.x += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
-	possmoke.y += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
-	possmoke.z += CGeneral::GetRandomNumberInRange(0.625f* size, size*2.5f);
-
-	CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, possmoke, vel);
+static bool
+HasLeftCloseRange(CParticleObject *self)
+{
+	if ( !CGame::playingIntro )
+	{
+		if ( (self->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(100.0f) )
+		{
+			LeaveCloseList(self);
+			
+			return true;
+		}
+	}
+	return false;
 }
 
 void CParticleObject::UpdateClose(void)
 {
-	if ( !CGame::playingIntro )
-	{
-		if ( (this->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(100.0f) )
-		{
-			LeaveCloseList(this);
-			
-			return;
-		}
-	}
+	if ( HasLeftCloseRange(this) )
+		return;
 	
 	if ( ++this->m_nFrameCounter >= this->m_nSkipFrames )
     {

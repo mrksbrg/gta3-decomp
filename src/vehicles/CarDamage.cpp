@@ -634,6 +634,17 @@ IsSwingingBoot(eDoors door, int status)
 	return door == DOOR_BOOT && status == DOOR_STATUS_SWINGING;
 }
 
+static void
+SpawnFlyingDoor(CAutomobile *car, int32 component, eDoors door)
+{
+	if(door == DOOR_BONNET)
+		car->SpawnFlyingComponent(component, COMPGROUP_BONNET);
+	else if(door == DOOR_BOOT)
+		car->SpawnFlyingComponent(component, COMPGROUP_BOOT);
+	else
+		car->SpawnFlyingComponent(component, COMPGROUP_DOOR);
+}
+
 void
 CAutomobile::SetDoorDamage(int32 component, eDoors door, bool noFlyingComponents)
 {
@@ -660,12 +671,7 @@ CAutomobile::SetDoorDamage(int32 component, eDoors door, bool noFlyingComponents
 		break;
 	case DOOR_STATUS_MISSING:
 		if(!noFlyingComponents){
-			if(door == DOOR_BONNET)
-				SpawnFlyingComponent(component, COMPGROUP_BONNET);
-			else if(door == DOOR_BOOT)
-				SpawnFlyingComponent(component, COMPGROUP_BOOT);
-			else
-				SpawnFlyingComponent(component, COMPGROUP_DOOR);
+			SpawnFlyingDoor(this, component, door);
 		}
 		// hide both
 		SetComponentVisibility(m_aCarNodes[component], ATOMIC_FLAG_NONE);

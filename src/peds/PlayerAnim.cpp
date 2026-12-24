@@ -46,6 +46,12 @@ HoldsRocketLauncher(CPlayerPed *player)
 }
 
 #ifdef PC_PLAYER_CONTROLS
+static bool
+IsWalkingSideways(CPlayerPed *player)
+{
+	return player->m_fWalkAngle <= -DEGTORAD(50.0f) || player->m_fWalkAngle >= DEGTORAD(50.0f);
+}
+
 static void
 ChooseStrafeAnimGroup(CPlayerPed *player, AssocGroupId &groupToSet)
 {
@@ -76,7 +82,7 @@ CPlayerPed::ProcessAnimGroups(void)
 	AssocGroupId groupToSet;
 
 #ifdef PC_PLAYER_CONTROLS
-	if ((m_fWalkAngle <= -DEGTORAD(50.0f) || m_fWalkAngle >= DEGTORAD(50.0f))
+	if (IsWalkingSideways(this)
 		&& TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam()
 		&& CanStrafeOrMouseControl()) {
 

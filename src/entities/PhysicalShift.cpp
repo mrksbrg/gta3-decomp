@@ -114,12 +114,18 @@ IsPushedDown(CPhysical *A, const CVector &dir)
 }
 
 static void
-PushVehicleDown(CPhysical *A, CPhysical *B, CColPoint &colpoint, CVector &shift)
+TurnDownwards(CPhysical *A, CVector &dir)
 {
-	CVector dir = A->GetPosition() - B->GetPosition();
 	dir.Normalise();
 	if(IsPushedDown(A, dir))
 		dir.z = Min(0.0f, Min(A->GetForward().z, A->GetRight().z));
+}
+
+static void
+PushVehicleDown(CPhysical *A, CPhysical *B, CColPoint &colpoint, CVector &shift)
+{
+	CVector dir = A->GetPosition() - B->GetPosition();
+	TurnDownwards(A, dir);
 	shift += dir * colpoint.GetDepth() * 0.5f;
 }
 
@@ -188,6 +194,27 @@ CannotShift(CPhysical *A, CPhysical *B, bool canshift)
 		(A->bHasHitWall && !canshift);
 }
 
+static void
+PassesThroughObject(CObject *Bobj, CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(IsUntouchedObject(Bobj)){
+		if(Bobj->m_pCollidingEntity == A)
+			Bobj->m_pCollidingEntity = nil;
+	}else if(Bobj->m_pCollidingEntity != A){
+		if(LiesBelow(B, A))
+			skipShift = true;
+	} else
+		skipShift = true;
+}
+
+static void
+MoveAndHitBoat(CPhysical *physical, const CVector &shift, CEntity *boat, CColPoint *colpoints)
+{
+	physical->GetMatrix().Translate(shift);
+	if(boat)
+		physical->ProcessEntityCollision(boat, colpoints);
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -239,14 +266,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				PassesThroughVehicle(Aobj, A, B, skipShift);
 			}else if(B->IsObject() && A->IsVehicle()){
 				CObject *Bobj = (CObject*)B;
-				if(IsUntouchedObject(Bobj)){
-					if(Bobj->m_pCollidingEntity == A)
-						Bobj->m_pCollidingEntity = nil;
-				}else if(Bobj->m_pCollidingEntity != A){
-					if(LiesBelow(B, A))
-						skipShift = true;
-				} else
-					skipShift = true;
+				PassesThroughObject(Bobj, A, B, skipShift);
 			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed())
 				skipShift = true;
 			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
@@ -292,9 +312,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 	if(!doShift)
 		return false;
-	GetMatrix().Translate(shift);
-	if(boat)
-		ProcessEntityCollision(boat, colpoints);
+	MoveAndHitBoat(this, shift, boat, colpoints);
 	return true;
 }
 
@@ -318,13 +336,33 @@ StartShift(CPhysical *physical)
 		physical->m_bIsVehicleBeingShifted = true;
 }
 
+static bool
+GoesBackAfterShift(CPhysical *physical, const CMatrix &matrix)
+{
+	CEntryInfoNode *node;
+
+	CWorld::AdvanceCurrentScanCode();
+	for(node = physical->m_entryInfoList.first; node; node = node->next)
+		if(physical->ProcessCollisionSectorList(node->sector->m_lists)){
+			physical->GetMatrix() = matrix;
+			return true;
+		}
+	return false;
+}
+
+static void
+SetSafePosition(CPhysical *physical)
+{
+	physical->bIsStuck = false;
+	physical->bIsInSafePosition = true;
+}
+
 void
 CPhysical::ProcessShift(void)
 {
 	m_fDistanceTravelled = 0.0f;
 	if(GetStatus() == STATUS_SIMPLE){
-		bIsStuck = false;
-		bIsInSafePosition = true;
+		SetSafePosition(this);
 		RemoveAndAdd();
 	}else{
 		CMatrix matrix(GetMatrix());
@@ -334,19 +372,13 @@ CPhysical::ProcessShift(void)
 
 		StartShift(this);
 
-		CEntryInfoNode *node;
 		bool hasshifted = ShiftOutOfSectors(this);
 		m_bIsVehicleBeingShifted = false;
 		if(hasshifted){
-			CWorld::AdvanceCurrentScanCode();
-			for(node = m_entryInfoList.first; node; node = node->next)
-				if(ProcessCollisionSectorList(node->sector->m_lists)){
-					GetMatrix() = matrix;
-					return;
-				}
+			if(GoesBackAfterShift(this, matrix))
+				return;
 		}
-		bIsStuck = false;
-		bIsInSafePosition = true;
+		SetSafePosition(this);
 		m_fDistanceTravelled = (GetPosition() - matrix.GetPosition()).Magnitude();
 		RemoveAndAdd();
 	}

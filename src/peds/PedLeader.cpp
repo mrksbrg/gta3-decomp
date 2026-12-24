@@ -275,22 +275,120 @@ WalkWithLeader(CPed *ped)
 	}
 }
 
+static void
+FollowObjectiveOfLeader(CPed *ped)
+{
+	switch (ped->m_leader->m_objective) {
+		case OBJECTIVE_WAIT_ON_FOOT:
+		case OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE:
+		case OBJECTIVE_WAIT_IN_CAR:
+		case OBJECTIVE_FOLLOW_ROUTE:
+			ped->SetObjective(ped->m_leader->m_objective);
+			ped->m_objectiveTimer = ped->m_leader->m_objectiveTimer;
+			break;
+		case OBJECTIVE_GUARD_SPOT:
+			ped->SetObjective(OBJECTIVE_GUARD_SPOT, ped->m_leader->m_vecSeekPosEx);
+			ped->m_objectiveTimer = ped->m_leader->m_objectiveTimer;
+			break;
+		case OBJECTIVE_KILL_CHAR_ON_FOOT:
+		case OBJECTIVE_KILL_CHAR_ANY_MEANS:
+		case OBJECTIVE_GOTO_CHAR_ON_FOOT:
+			CopyTargetOfLeader(ped);
+			break;
+		case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
+		case OBJECTIVE_ENTER_CAR_AS_DRIVER:
+			if (ped->m_leader->m_carInObjective) {
+				ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, ped->m_leader->m_carInObjective);
+				return;
+			}
+			break;
+		case OBJECTIVE_GUARD_ATTACK:
+			return;
+		case OBJECTIVE_HAIL_TAXI:
+			ped->m_leader = nil;
+			ped->SetObjective(OBJECTIVE_NONE);
+			break;
+		default:
+			ped->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, ped->m_leader);
+			ped->SetObjectiveTimer(0);
+			break;
+	}
+}
+
+static void
+GetOutIfNeeded(CPed *ped)
+{
+	if (MustGetOut(ped))
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+}
+
+static bool
+GetsOutOrLeavesLeader(CPed *ped)
+{
+	if (!ped->m_leader->bInVehicle) {
+		if (ped->m_leader->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+			if (ped->bInVehicle) {
+				GetOutIfNeeded(ped);
+
+				return true;
+			}
+			StopEnteringCar(ped);
+		}
+		if (IsRandomProstitute(ped)) {
+			ped->SetLeader(nil);
+			return true;
+		}
+	}
+	return false;
+}
+
+static void
+SupportLeader(CPed *ped)
+{
+	if (ped->m_leader->m_nPedState == PED_ATTACK) {
+		AttackTargetOfLeader(ped);
+	} else {
+		WalkWithLeader(ped);
+		AttackThreatToLeader(ped);
+	}
+}
+
+static bool
+HasNoLeaderNearby(CPed *ped)
+{
+	if (!ped->m_leader)
+		return true;
+
+	CVector leaderDist;
+	MeasureDistToLeader(ped, leaderDist);
+
+	if (leaderDist.Magnitude() > 30.0f) {
+		LeaveLeader(ped);
+		return true;
+	}
+	return false;
+}
+
+static void
+ActWithLeader(CPed *ped)
+{
+	if (IsLeaderDrivingAway(ped)) {
+		EnterCarOfLeader(ped);
+	} else if (CanKeepObjective(ped)) {
+		SupportLeader(ped);
+	} else {
+		FollowObjectiveOfLeader(ped);
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
 	if (CTimer::GetTimeInMilliseconds() <= m_objectiveTimer)
 		return;
 
-	if (!m_leader)
+	if (HasNoLeaderNearby(this))
 		return;
-
-	CVector leaderDist;
-	MeasureDistToLeader(this, leaderDist);
-
-	if (leaderDist.Magnitude() > 30.0f) {
-		LeaveLeader(this);
-		return;
-	}
 
 	if (IsPedInControl()) {
 		if (m_nWaitState == WAITSTATE_PLAYANIM_TAXI)
@@ -301,68 +399,9 @@ CPed::UpdateFromLeader(void)
 			SetObjective(OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE);
 			return;
 		}
-		if (!m_leader->bInVehicle) {
-			if (m_leader->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
-				if (bInVehicle) {
-					if (MustGetOut(this))
-						SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-
-					return;
-				}
-				StopEnteringCar(this);
-			}
-			if (IsRandomProstitute(this)) {
-				SetLeader(nil);
-				return;
-			}
-		}
-		if (IsLeaderDrivingAway(this)) {
-			EnterCarOfLeader(this);
-		} else if (CanKeepObjective(this)) {
-
-			if (m_leader->m_nPedState == PED_ATTACK) {
-				AttackTargetOfLeader(this);
-			} else {
-				WalkWithLeader(this);
-				AttackThreatToLeader(this);
-			}
-		} else {
-			switch (m_leader->m_objective) {
-				case OBJECTIVE_WAIT_ON_FOOT:
-				case OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE:
-				case OBJECTIVE_WAIT_IN_CAR:
-				case OBJECTIVE_FOLLOW_ROUTE:
-					SetObjective(m_leader->m_objective);
-					m_objectiveTimer = m_leader->m_objectiveTimer;
-					break;
-				case OBJECTIVE_GUARD_SPOT:
-					SetObjective(OBJECTIVE_GUARD_SPOT, m_leader->m_vecSeekPosEx);
-					m_objectiveTimer = m_leader->m_objectiveTimer;
-					break;
-				case OBJECTIVE_KILL_CHAR_ON_FOOT:
-				case OBJECTIVE_KILL_CHAR_ANY_MEANS:
-				case OBJECTIVE_GOTO_CHAR_ON_FOOT:
-					CopyTargetOfLeader(this);
-					break;
-				case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
-				case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-					if (m_leader->m_carInObjective) {
-						SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_leader->m_carInObjective);
-						return;
-					}
-					break;
-				case OBJECTIVE_GUARD_ATTACK:
-					return;
-				case OBJECTIVE_HAIL_TAXI:
-					m_leader = nil;
-					SetObjective(OBJECTIVE_NONE);
-					break;
-				default:
-					SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, m_leader);
-					SetObjectiveTimer(0);
-					break;
-			}
-		}
+		if (GetsOutOrLeavesLeader(this))
+			return;
+		ActWithLeader(this);
 	} else if (bInVehicle) {
 		LeaveCarWithLeader(this);
 	}

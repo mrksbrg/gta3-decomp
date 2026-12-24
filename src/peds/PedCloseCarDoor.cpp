@@ -39,17 +39,23 @@ SwingDoorWhileClosing(CPed *ped, CAutomobile *veh)
 }
 
 static void
-SitDownAndLeaveAgain(CPed *ped, CVehicle *veh)
+LeaveCarAgain(CPed *ped, CVehicle *veh)
 {
-	ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
-	CPed::PedSetInCarCB(nil, ped);
-
 	ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 	if (!ped->IsPlayer())
 		ped->bFleeAfterExitingCar = true;
 
 	ped->bUsePedNodeSeek = true;
 	ped->m_pNextPathNode = nil;
+}
+
+static void
+SitDownAndLeaveAgain(CPed *ped, CVehicle *veh)
+{
+	ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
+	CPed::PedSetInCarCB(nil, ped);
+
+	LeaveCarAgain(ped, veh);
 }
 
 static bool
@@ -62,6 +68,17 @@ IsDriverSeatTaken(CAutomobile *veh)
 				&& veh->pDriver->m_objective != OBJECTIVE_LEAVE_CAR_AND_DIE
 #endif
 				|| !veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)));
+}
+
+static void
+EndCarJacking(CPed *ped, CAutomobile *veh)
+{
+	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
+#if defined VC_PED_PORTS || defined FIX_BUGS
+		|| ped->m_nPedState == PED_CARJACK
+#endif
+		)
+		veh->bIsBeingCarJacked = false;
 }
 
 void
@@ -94,12 +111,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 			PedSetInCarCB(nil, ped);
 		} else if (ped->m_vehDoor == CAR_DOOR_RF && IsDriverSeatTaken(veh)) {
 
-			if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
-#if defined VC_PED_PORTS || defined FIX_BUGS
-				|| ped->m_nPedState == PED_CARJACK
-#endif
-				)
-				veh->bIsBeingCarJacked = false;
+			EndCarJacking(ped, veh);
 
 			SitDownAndLeaveAgain(ped, veh);
 

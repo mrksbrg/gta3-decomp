@@ -146,6 +146,15 @@ CPed::ClearPointGunAt(void)
 #endif
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsPlayerAimingInFirstPerson(CPed *ped)
+{
+	return FindPlayerPed() == ped && (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
+		TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER);
+}
+#endif
+
 void
 CPed::ClearAttack(void)
 {
@@ -154,8 +163,7 @@ CPed::ClearAttack(void)
 
 #ifdef VC_PED_PORTS
 	// VC uses CCamera::Using1stPersonWeaponMode
-	if (FindPlayerPed() == this && (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
-		TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER)) {
+	if (IsPlayerAimingInFirstPerson(this)) {
 		SetPointGunAt(nil);
 	} else
 #endif
@@ -233,25 +241,32 @@ FadeOutPunch(CPed *ped, CAnimBlendAssociation *attackAssoc)
 	ped->ClearAttack();
 }
 
+static void
+ThrowAfterRaisingArm(CPed *ped, CAnimBlendAssociation *attackAssoc)
+{
+	CAnimBlendAssociation *newAnim;
+
+	// what?!
+	if ((!ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected) && ped->IsPlayer()) {
+		attackAssoc->blendDelta = -1000.0f;
+		newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_THROW_UNDER);
+	} else {
+		attackAssoc->blendDelta = -1000.0f;
+		newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_WEAPON_THROW);
+	}
+
+	newAnim->SetFinishCallback(CPed::FinishedAttackCB, ped);
+}
+
 void
 CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 {
-	CAnimBlendAssociation *newAnim;
 	CPed *ped = (CPed*)arg;
 
 	if (attackAssoc) {
 		switch (attackAssoc->animId) {
 			case ANIM_STD_START_THROW:
-				// what?!
-				if ((!ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected) && ped->IsPlayer()) {
-					attackAssoc->blendDelta = -1000.0f;
-					newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_THROW_UNDER);
-				} else {
-					attackAssoc->blendDelta = -1000.0f;
-					newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_WEAPON_THROW);
-				}
-
-				newAnim->SetFinishCallback(FinishedAttackCB, ped);
+				ThrowAfterRaisingArm(ped, attackAssoc);
 				return;
 
 			case ANIM_STD_PARTIAL_PUNCH:
@@ -299,12 +314,19 @@ IsSomeoneElse(CPed *pedToVerify, CPed *nearPed)
 	return pedToVerify && pedToVerify != nearPed;
 }
 
+static float
+GetPointBlankDistance(CPed *ped)
+{
+	float pbDistance = 1.1f;
+	if (ped->GetWeapon()->IsType2Handed())
+		pbDistance = 1.6f;
+	return pbDistance;
+}
+
 uint8
 CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 {
-	float pbDistance = 1.1f;
-	if (GetWeapon()->IsType2Handed())
-		pbDistance = 1.6f;
+	float pbDistance = GetPointBlankDistance(this);
 
 	for (int i = 0; i < m_numNearPeds; i++)	{
 		CPed *nearPed = m_nearPeds[i];

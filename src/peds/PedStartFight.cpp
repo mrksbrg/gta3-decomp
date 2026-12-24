@@ -131,14 +131,31 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 }
 
 static void
+ChooseFirstPunch(CPed *ped)
+{
+	if (ped->m_pedStats->m_flags & STAT_SHOPPING_BAGS) {
+		ped->m_curFightMove = FIGHTMOVE_ROUNDHOUSE;
+	} else {
+		ped->m_curFightMove = FIGHTMOVE_STDPUNCH;
+	}
+}
+
+static void
 ChooseFirstMove(CPed *ped, CPed *&pedOnGround)
 {
 	if (ped->IsPlayer() && CheckForPedsOnGroundToAttack(ped, &pedOnGround) > PED_IN_FRONT_OF_ATTACKER) {
 		ped->m_curFightMove = FIGHTMOVE_GROUNDKICK;
-	} else if (ped->m_pedStats->m_flags & STAT_SHOPPING_BAGS) {
-		ped->m_curFightMove = FIGHTMOVE_ROUNDHOUSE;
 	} else {
-		ped->m_curFightMove = FIGHTMOVE_STDPUNCH;
+		ChooseFirstPunch(ped);
+	}
+}
+
+static void
+StopWaiting(CPed *ped)
+{
+	if (ped->m_nWaitState != WAITSTATE_FALSE) {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+		ped->RestoreHeadingRate();
 	}
 }
 
@@ -148,12 +165,57 @@ StartFightState(CPed *ped)
 	if (ped->m_nPedState != PED_AIM_GUN)
 		ped->SetStoredState();
 
-	if (ped->m_nWaitState != WAITSTATE_FALSE) {
-		ped->m_nWaitState = WAITSTATE_FALSE;
-		ped->RestoreHeadingRate();
-	}
+	StopWaiting(ped);
 
 	ped->SetPedState(PED_FIGHT);
+}
+
+static void
+FadeOutAtOnce(CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	animAssoc->blendDelta = -1000.0f;
+}
+
+static void
+StandReadyToFight(CPed *ped)
+{
+	ped->SetMoveState(PEDMOVE_NONE);
+	ped->m_nStoredMoveState = PEDMOVE_NONE;
+
+	CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
+}
+
+static void
+FacePedOnGround(CPed *ped, CPed *pedOnGround)
+{
+	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		pedOnGround->GetPosition().x, pedOnGround->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
+
+	ped->m_fRotationDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
+	ped->m_fRotationCur = ped->m_fRotationDest;
+	ped->m_lookTimer = 0;
+	ped->SetLookFlag(pedOnGround, true);
+	ped->SetLookTimer(1500);
+}
+
+static void
+StartCombo(CPed *ped)
+{
+	ped->bIsAttacking = true;
+
+	if (ped->IsPlayer())
+		nPlayerInComboMove = 0;
+}
+
+static CAnimBlendAssociation*
+FindRunStop(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP1);
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP2);
+	return animAssoc;
 }
 
 void
@@ -173,45 +235,27 @@ CPed::StartFightAttack(uint8 buttonPressure)
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_STARTWALK);
 
 	if (animAssoc) {
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-		animAssoc->blendDelta = -1000.0f;
+		FadeOutAtOnce(animAssoc);
 	}
 
-	animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
-	if (!animAssoc)
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
+	animAssoc = FindRunStop(this);
 
 	if (animAssoc) {
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-		animAssoc->blendDelta = -1000.0f;
+		FadeOutAtOnce(animAssoc);
 		RestoreHeadingRate();
 	}
 
-	SetMoveState(PEDMOVE_NONE);
-	m_nStoredMoveState = PEDMOVE_NONE;
-
-	CAnimManager::AddAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_FIGHT_IDLE)->blendAmount = 1.0f;
+	StandReadyToFight(this);
 
 	CPed *pedOnGround = nil;
 	ChooseFirstMove(this, pedOnGround);
 
 	if (pedOnGround && IsPlayer()) {
-		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-			pedOnGround->GetPosition().x, pedOnGround->GetPosition().y,
-			GetPosition().x, GetPosition().y);
-
-		m_fRotationDest = CGeneral::LimitRadianAngle(m_fRotationDest);
-		m_fRotationCur = m_fRotationDest;
-		m_lookTimer = 0;
-		SetLookFlag(pedOnGround, true);
-		SetLookTimer(1500);
+		FacePedOnGround(this, pedOnGround);
 	}
 	animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 4.0f);
 	animAssoc->SetFinishCallback(FinishFightMoveCB, this);
 	m_fightState = FIGHTSTATE_NO_MOVE;
 	m_takeAStepAfterAttack = false;
-	bIsAttacking = true;
-
-	if (IsPlayer())
-		nPlayerInComboMove = 0;
+	StartCombo(this);
 }

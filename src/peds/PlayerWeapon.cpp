@@ -321,24 +321,38 @@ FinishTurnQuickly(CPlayerPed *player)
 }
 #endif
 
+static bool
+AimsInFirstPerson(CPlayerPed *player, CPad *padUsed)
+{
+	if (!player->m_pFire) {
+		if (IsFirstPersonWeapon(player)) {
+			StartFirstPersonAim(player, padUsed);
+			if (IsAimingInFirstPerson(player))
+				return true;
+		}
+	}
+	return false;
+}
+
+static void
+AttackWhilePressed(CPlayerPed *player, CPad *padUsed, CWeaponInfo *weaponInfo)
+{
+	if (IsAttackPressed(player, padUsed)) {
+		AttackWithSelectedWeapon(player, padUsed, weaponInfo);
+	} else {
+		StopAttacking(player);
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
 	CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	StopAimingWithoutTarget(this);
-	if (!m_pFire) {
-		if (IsFirstPersonWeapon(this)) {
-			StartFirstPersonAim(this, padUsed);
-			if (IsAimingInFirstPerson(this))
-				return;
-		}
-	}
+	if (AimsInFirstPerson(this, padUsed))
+		return;
 
-	if (IsAttackPressed(this, padUsed)) {
-		AttackWithSelectedWeapon(this, padUsed, weaponInfo);
-	} else {
-		StopAttacking(this);
-	}
+	AttackWhilePressed(this, padUsed, weaponInfo);
 
 #ifdef FREE_CAM
 	static int8 changedHeadingRate = 0;

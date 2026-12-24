@@ -406,6 +406,54 @@ CountDownOddJobPause()
 		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
 }
 
+static void
+StartMissionTitle(void)
+{
+	BigMessageAlpha[1] = 0.0f;
+#ifdef FIX_BUGS
+	BigMessageX[1] = SCREEN_SCALE_FROM_RIGHT(DEFAULT_SCREEN_WIDTH + 60.0f);
+#else
+	BigMessageX[1] = -60.0f;
+#endif
+	BigMessageInUse[1] = 1.0f;
+}
+
+static void
+SetMissionTitleFont(void)
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+
+	if (CGame::frenchGame || FrontEndMenuManager.m_PrefsLanguage == CMenuManager::LANGUAGE_SPANISH)
+		CFont::SetScale(SCREEN_SCALE_X_PC(0.884f), SCREEN_SCALE_Y_PC(1.36f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.04f), SCREEN_SCALE_Y_PC(1.6f));
+
+	CFont::SetPropOn();
+}
+
+static void
+SetOddJobResultFont(void)
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(1.0f), SCREEN_SCALE_Y(1.2f));
+	CFont::SetCentreOn();
+	CFont::SetPropOn();
+}
+
+static void
+SetScriptTextBox(intro_text_line &line)
+{
+	SetScriptTextAlignment(line);
+
+	CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
+	CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
+			
+	SetScriptTextBackground(line);
+
+}
+
 void CHud::DrawAfterFade()
 {
 	if (IsHidden())
@@ -462,13 +510,7 @@ void CHud::DrawAfterFade()
 #endif
 				);
 			CFont::SetColor(line.m_sColor);
-			SetScriptTextAlignment(line);
-
-			CFont::SetWrapx(SCALE_AND_CENTER_X_PC(line.m_fWrapX));
-			CFont::SetCentreSize(SCREEN_SCALE_X_PC(line.m_fCenterSize));
-			
-			SetScriptTextBackground(line);
-
+			SetScriptTextBox(line);
 			CFont::SetFontStyle(line.m_nFont);
 #if defined(PS2_HUD) && !defined(FIX_BUGS)
 			CFont::PrintString(line.m_fAtX, line.m_fAtY, line.m_Text);
@@ -497,11 +539,7 @@ void CHud::DrawAfterFade()
 		StepOddJobResult();
 
 		if (!m_BigMessage[1][0]) {
-			CFont::SetJustifyOff();
-			CFont::SetBackgroundOff();
-			CFont::SetScale(SCREEN_SCALE_X(1.0f), SCREEN_SCALE_Y(1.2f));
-			CFont::SetCentreOn();
-			CFont::SetPropOn();
+			SetOddJobResultFont();
 			// Not bug, we just want these kind of texts to be wrapped at the center.
 #ifdef ASPECT_RATIO_SCALE
 			CFont::SetCentreSize(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH - 20.0f));
@@ -528,15 +566,7 @@ void CHud::DrawAfterFade()
 	*/
 	if (m_BigMessage[1][0]) {
 		if (BigMessageInUse[1] != 0.0f) {
-			CFont::SetJustifyOff();
-			CFont::SetBackgroundOff();
-
-			if (CGame::frenchGame || FrontEndMenuManager.m_PrefsLanguage == CMenuManager::LANGUAGE_SPANISH)
-				CFont::SetScale(SCREEN_SCALE_X_PC(0.884f), SCREEN_SCALE_Y_PC(1.36f));
-			else
-				CFont::SetScale(SCREEN_SCALE_X_PC(1.04f), SCREEN_SCALE_Y_PC(1.6f));
-
-			CFont::SetPropOn();
+			SetMissionTitleFont();
 #ifdef FIX_BUGS
 			CFont::SetRightJustifyWrap(SCREEN_SCALE_FROM_RIGHT(DEFAULT_SCREEN_WIDTH + 500.0f));
 #else
@@ -559,13 +589,7 @@ void CHud::DrawAfterFade()
 #endif
 		}
 		else {
-			BigMessageAlpha[1] = 0.0f;
-#ifdef FIX_BUGS
-			BigMessageX[1] = SCREEN_SCALE_FROM_RIGHT(DEFAULT_SCREEN_WIDTH + 60.0f);
-#else
-			BigMessageX[1] = -60.0f;
-#endif
-			BigMessageInUse[1] = 1.0f;
+			StartMissionTitle();
 		}
 	}
 	else {
