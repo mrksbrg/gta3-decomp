@@ -411,6 +411,15 @@ MarkFreePoints(CCullZone *zone)
 }
 
 static void
+GrowBoundsYZ(int y, int z)
+{
+	if(y < MinValY) MinValY = y;
+	if(z < MinValZ) MinValZ = z;
+	if(y > MaxValY) MaxValY = y;
+	if(z > MaxValZ) MaxValZ = z;
+}
+
+static void
 AddTestPointsAtX(int x)
 {
 	int y, z;
@@ -422,10 +431,7 @@ AddTestPointsAtX(int x)
 	for(y = 0; y < ElementsY; y++)
 		for(z = 0; z < ElementsZ; z++)
 			if(MEM(x, y, z) & FLAG_FREE){
-				if(y < MinValY) MinValY = y;
-				if(z < MinValZ) MinValZ = z;
-				if(y > MaxValY) MaxValY = y;
-				if(z > MaxValZ) MaxValZ = z;
+				GrowBoundsYZ(y, z);
 			}
 	// pick 4 points in the found bounds and add new test points
 	if(MaxValY != 0 && MaxValZ != 0)
