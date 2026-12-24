@@ -490,6 +490,7 @@ public:
 	void ProcessSawMillLoop();
 	void ProcessLaunderetteScriptObject(uint8 sound);
 	void ProcessShopScriptObject(uint8 sound);
+	void ProcessShopLoop();
 	void ProcessAirportScriptObject(uint8 sound);
 	void ProcessCinemaScriptObject(uint8 sound);
 	void ProcessDocksScriptObject(uint8 sound);
