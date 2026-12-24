@@ -101,15 +101,21 @@ CCullZones::ForceCullZoneCoors(CVector coors)
 	}
 }
 
+static bool
+IsInCullZone(const CVector &coors, const CCullZone &zone)
+{
+	return coors.x >= zone.minx && coors.x <= zone.maxx &&
+	       coors.y >= zone.miny && coors.y <= zone.maxy &&
+	       coors.z >= zone.minz && coors.z <= zone.maxz;
+}
+
 int32
 CCullZones::FindCullZoneForCoors(CVector coors)
 {
 	int i;
 
 	for(i = 0; i < NumCullZones; i++)
-		if(coors.x >= aZones[i].minx && coors.x <= aZones[i].maxx &&
-		   coors.y >= aZones[i].miny && coors.y <= aZones[i].maxy &&
-		   coors.z >= aZones[i].minz && coors.z <= aZones[i].maxz)
+		if(IsInCullZone(coors, aZones[i]))
 			return i;
 	return -1;
 }
