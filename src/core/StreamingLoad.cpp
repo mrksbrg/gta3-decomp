@@ -303,6 +303,17 @@ ReleaseSlotOrQueueSecondPart(int32 ch, int i, int id)
 		CStreaming::ms_channel[ch].streamIds[i] = -1;
 }
 
+static void
+DropVehicle(int id)
+{
+	// can't load vehicle
+	CStreaming::RemoveModel(id);
+	if(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE)
+		CStreaming::ReRequestModel(id);
+	else if(CTxdStore::GetNumRefs(CModelInfo::GetModelInfo(id)->GetTxdSlot()) == 0)
+		CStreaming::RemoveTxd(CModelInfo::GetModelInfo(id)->GetTxdSlot());
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
@@ -334,12 +345,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			   ms_numVehiclesLoaded >= desiredNumVehiclesLoaded &&
 			   !RemoveLoadedVehicle() &&
 			   ((ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 || GetAvailableVehicleSlot() == -1)){
-				// can't load vehicle
-				RemoveModel(id);
-				if(ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE)
-					ReRequestModel(id);
-				else if(CTxdStore::GetNumRefs(CModelInfo::GetModelInfo(id)->GetTxdSlot()) == 0)
-					RemoveTxd(CModelInfo::GetModelInfo(id)->GetTxdSlot());
+				DropVehicle(id);
 			}else{
 				MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
 				ConvertBufferToObject(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[i]*CDSTREAM_SECTOR_SIZE],
