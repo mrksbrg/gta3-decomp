@@ -105,6 +105,15 @@ AddToNewCollisions(cAudioManager *manager, int index, int &j, bool8 *abRepeatedC
 	}
 }
 
+static bool
+IsSameCollision(cAudioManager *manager, int index, int j)
+{
+	return (manager->m_sCollisionManager.m_asCollisions1[index].m_pEntity1 == manager->m_sCollisionManager.m_asCollisions2[j].m_pEntity1)
+		&& (manager->m_sCollisionManager.m_asCollisions1[index].m_pEntity2 == manager->m_sCollisionManager.m_asCollisions2[j].m_pEntity2)
+		&& (manager->m_sCollisionManager.m_asCollisions1[index].m_bSurface1 == manager->m_sCollisionManager.m_asCollisions2[j].m_bSurface1)
+		&& (manager->m_sCollisionManager.m_asCollisions1[index].m_bSurface2 == manager->m_sCollisionManager.m_asCollisions2[j].m_bSurface2);
+}
+
 void
 cAudioManager::ServiceCollisions()
 {
@@ -120,10 +129,7 @@ cAudioManager::ServiceCollisions()
 	for (i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++) {
 		for (j = 0; j < NUMAUDIOCOLLISIONS; j++) {
 			int index = m_sCollisionManager.m_bIndicesTable[i];
-			if ((m_sCollisionManager.m_asCollisions1[index].m_pEntity1 == m_sCollisionManager.m_asCollisions2[j].m_pEntity1)
-				&& (m_sCollisionManager.m_asCollisions1[index].m_pEntity2 == m_sCollisionManager.m_asCollisions2[j].m_pEntity2)
-				&& (m_sCollisionManager.m_asCollisions1[index].m_bSurface1 == m_sCollisionManager.m_asCollisions2[j].m_bSurface1)
-				&& (m_sCollisionManager.m_asCollisions1[index].m_bSurface2 == m_sCollisionManager.m_asCollisions2[j].m_bSurface2)
+			if (IsSameCollision(this, index, j)
 				) {
 				abRepeatedCollision1[index] = TRUE;
 				abRepeatedCollision2[j] = TRUE;
