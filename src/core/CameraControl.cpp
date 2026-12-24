@@ -465,6 +465,14 @@ ShowPlayer(CCamera *camera)
 	}
 }
 
+static bool
+WantsPreviousPedZoom(CCamera *camera)
+{
+	return CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
+	       (camera->m_bLookingAtPlayer || camera->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
+	       !camera->m_WideScreenOn && !camera->m_bFailedCullZoneTestPreviously;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -687,9 +695,7 @@ CCamera::CamControl(void)
 		else if(pTargetEntity->IsPed()){
 			// Change user selected mode
 			SwitchToNextPedZoom(this);
-			if(CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
-			   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
-			   !m_WideScreenOn && !m_bFailedCullZoneTestPreviously){
+			if(WantsPreviousPedZoom(this)){
 #ifdef GTA_PC_CONTROLS
 				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
 					if(PedZoomIndicator == CAM_ZOOM_TOPDOWN)
