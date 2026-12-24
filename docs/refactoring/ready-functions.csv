@@ -16,6 +16,7 @@ src/animation/AnimManager.cpp,CAnimManager::LoadAnimFiles,9,9,1.00,0
 src/animation/CutsceneMgr.cpp,CCutsceneMgr::DeleteCutsceneData,14,7,0.50,0
 src/animation/CutsceneMgr.cpp,CCutsceneMgr::SetupCutsceneToStart,12,11,0.92,0
 src/animation/CutsceneMgr.cpp,CCutsceneMgr::Update,7,5,0.71,0
+src/animation/RpAnimBlend.cpp,RpAnimBlendClumpUpdateAnimations,7,6,0.86,0
 src/audio/AudioCollision.cpp,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,24,22,0.92,0
 src/audio/AudioCollision.cpp,cAudioManager::SetUpOneShotCollisionSound,23,22,0.96,0
 src/audio/AudioCollision.cpp,cAudioManager::ServiceCollisions,19,18,0.95,0
@@ -130,6 +131,7 @@ src/core/Cam.cpp,CCam::Process_1stPerson,8,8,1.00,34
 src/core/Cam.cpp,CCam::Process_Cam_On_A_String,8,8,1.00,0
 src/core/Cam.cpp,CCam::FixCamWhenObscuredByVehicle,6,5,0.83,0
 src/core/Cam.cpp,CCam::Process_Player_Fallen_Water,6,6,1.00,0
+src/core/EventList.cpp,CEventList::RegisterEvent,7,4,0.57,0
 src/core/World.cpp,CWorld::GetIsLineOfSightClear,30,16,0.53,0
 src/core/World.cpp,CWorld::TriggerExplosionSectorList,19,14,0.74,0
 src/core/World.cpp,CWorld::Process,16,13,0.81,0
@@ -255,8 +257,10 @@ src/renderer/Sprite.cpp,CSprite::RenderOneXLUSprite,49,44,0.90,0
 src/renderer/Sprite.cpp,CSprite::RenderBufferedOneXLUSprite2D_Rotate_Dimension,39,39,1.00,0
 src/renderer/Sprite.cpp,CSprite::RenderBufferedOneXLUSprite2D,11,11,1.00,0
 src/renderer/Sprite.cpp,CSprite::CalcScreenCoors,9,7,0.78,0
+src/renderer/Sprite2d.cpp,CSprite2d::SetVertices,29,22,0.76,0
 src/renderer/Timecycle.cpp,CTimeCycle::Update,33,21,0.64,0
 src/renderer/Timecycle.cpp,CTimeCycle::Initialise,16,15,0.94,0
+src/rw/ClumpRead.cpp,GeometryListStreamRead1,8,7,0.88,0
 src/rw/TxdStore.cpp,CTxdStore::GameShutdown,5,3,0.60,0
 src/vehicles/Automobile.cpp,CAutomobile::PreRender,338,211,0.62,31
 src/vehicles/Automobile.cpp,CAutomobile::CAutomobile,34,24,0.71,7
