@@ -1592,3 +1592,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,refused,19.44.35230,d06a7ceb3560,src/peds/PlayerWeapon.cpp:198 is outside functions and no plain declaration: #ifdef FREE_CAM
 2026-12-24,,P,cAudioManager::ProcessActiveQueues,src/audio/AudioActive.cpp,refused,19.44.35230,d06a7ceb3560,src/audio/AudioActive.cpp:57 is outside functions and no plain declaration: #ifdef AUDIO_REFLECTIONS
 2026-12-24,,E,cAudioManager::ProcessActiveQueues,src/audio/AudioActive.cpp,refused,19.44.35230,d06a7ceb3560,src/audio/AudioActive.cpp:319 is outside functions and no plain declaration: #ifdef EXTERNAL_3D_SOUND
+2026-12-24,,E,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathLinks.cpp: CPathFind::PreparePathDataForType differs

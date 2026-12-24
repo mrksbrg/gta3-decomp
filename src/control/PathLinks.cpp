@@ -33,6 +33,21 @@ CopyNumberOfLanes(CPathFind *paths, int from, int to, int node)
 	paths->m_carPathLinks[to].pathNodeIndex = node;
 }
 
+static void
+SetDefaultLanes(CPathFind *paths)
+{
+	int i, j, k;
+
+	for(i = 0; i < paths->m_numPathNodes; i++)
+		for(j = 0; j < paths->m_pathNodes[i].numLinks; j++){
+			k = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink + j];
+			if(paths->m_carPathLinks[k].numLeftLanes < 0)
+				paths->m_carPathLinks[k].numLeftLanes = 1;
+			if(paths->m_carPathLinks[k].numRightLanes < 0)
+				paths->m_carPathLinks[k].numRightLanes = 1;
+		}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -335,14 +350,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		}
 
 		// Fall back to default values for number of lanes
-		for(i = 0; i < m_numPathNodes; i++)
-			for(j = 0; j < m_pathNodes[i].numLinks; j++){
-				k = m_carPathConnections[m_pathNodes[i].firstLink + j];
-				if(m_carPathLinks[k].numLeftLanes < 0)
-					m_carPathLinks[k].numLeftLanes = 1;
-				if(m_carPathLinks[k].numRightLanes < 0)
-					m_carPathLinks[k].numRightLanes = 1;
-			}
+		SetDefaultLanes(this);
 	}
 
 	// Set flags for car nodes
