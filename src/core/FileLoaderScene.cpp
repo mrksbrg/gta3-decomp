@@ -121,6 +121,25 @@ SetBuildingFlags(CEntity *entity, CSimpleModelInfo *mi)
 	}
 }
 
+static void
+AddBuilding(int id, CSimpleModelInfo *mi, RwMatrix *xform)
+{
+	CEntity *entity;
+
+	if(ThePaths.IsPathObject(id)){
+		entity = new CTreadable;
+		ThePaths.RegisterMapObject((CTreadable*)entity);
+	}else
+		entity = new CBuilding;
+	entity->SetModelIndexNoCreate(id);
+	entity->GetMatrix() = CMatrix(xform);
+	entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
+	SetBuildingFlags(entity, mi);
+	if(mi->GetLargestLodDistance() < 2.0f)
+		entity->bIsVisible = false;
+	CWorld::Add(entity);
+}
+
 void
 CFileLoader::LoadObjectInstance(const char *line)
 {
@@ -149,18 +168,7 @@ CFileLoader::LoadObjectInstance(const char *line)
 	RwMatrixTranslate(xform, &trans, rwCOMBINEPOSTCONCAT);
 
 	if(mi->GetObjectID() == -1){
-		if(ThePaths.IsPathObject(id)){
-			entity = new CTreadable;
-			ThePaths.RegisterMapObject((CTreadable*)entity);
-		}else
-			entity = new CBuilding;
-		entity->SetModelIndexNoCreate(id);
-		entity->GetMatrix() = CMatrix(xform);
-		entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
-		SetBuildingFlags(entity, mi);
-		if(mi->GetLargestLodDistance() < 2.0f)
-			entity->bIsVisible = false;
-		CWorld::Add(entity);
+		AddBuilding(id, mi, xform);
 	}else{
 		entity = new CDummyObject;
 		entity->SetModelIndexNoCreate(id);
