@@ -177,6 +177,16 @@ PushHittingBody(CPhysical *A, const CVector &fA, const CVector &pointposA)
 	}
 }
 
+static void
+PushBackHeavyBody(CPhysical *A, CVector &fA, const CVector &pointposA, bool ispedcontactA)
+{
+	if(!A->bInfiniteMass && !ispedcontactA){
+		if(fA.z < 0.0f) fA.z = 0.0f;
+		A->ApplyMoveForce(fA);
+		A->ApplyTurnForce(fA, pointposA);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -325,11 +335,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
 			CVector fB = colpoint.normal*(-impulseB/massFactorB);
-			if(!A->bInfiniteMass && !ispedcontactA){
-				if(fA.z < 0.0f) fA.z = 0.0f;
-				A->ApplyMoveForce(fA);
-				A->ApplyTurnForce(fA, pointposA);
-			}
+			PushBackHeavyBody(A, fA, pointposA, ispedcontactA);
 			PushBackPed(B, fB, speedA, ispedcontactA);
 			return true;
 		}
