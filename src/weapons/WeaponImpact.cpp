@@ -129,6 +129,12 @@ KnocksOver(CWeapon *weapon)
 	return weapon->m_eWeaponType == WEAPONTYPE_SHOTGUN || weapon->m_eWeaponType == WEAPONTYPE_HELICANNON;
 }
 
+static bool
+CanBeHurtBy(CPed *victimPed, CEntity *victim, CEntity *shooter)
+{
+	return !victimPed->DyingOrDead() && victim != shooter;
+}
+
 static void
 SprayBlood(CColPoint *point, uint8 bloodAmount, CVector &dir, CPed *victimPed)
 {
@@ -164,7 +170,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		if ( victim->IsPed() && ((CPed*)shooter)->m_nPedType != ((CPed*)victim)->m_nPedType || ((CPed*)shooter)->m_nPedType == PEDTYPE_PLAYER2 )
 		{
 			CPed *victimPed = (CPed *)victim;
-			if ( !victimPed->DyingOrDead() && victim != shooter )
+			if ( CanBeHurtBy(victimPed, victim, shooter) )
 			{
 				if ( victimPed->DoesLOSBulletHitPed(*point) )
 				{
