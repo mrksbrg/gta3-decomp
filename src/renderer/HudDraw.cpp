@@ -218,6 +218,32 @@ DrawMoney(char *sTemp, wchar *sPrint)
 	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(MONEY_X), SCREEN_SCALE_Y(43.0f), sPrint);
 }
 
+static void
+PrintAmmoToString(int32 WeaponType, char *sTemp)
+{
+	int32 AmmoAmount = CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->m_eWeaponType)->m_nAmountofAmmunition;
+	int32 AmmoInClip = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_nAmmoInClip;
+	int32 TotalAmmo = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_nAmmoTotal;
+	int32 Ammo, Clip;
+
+	if (AmmoAmount <= 1 || AmmoAmount >= 1000)
+		sprintf(sTemp, "%d", TotalAmmo);
+	else {
+		if (WeaponType == WEAPONTYPE_FLAMETHROWER) {
+			Clip = AmmoInClip / 10;
+
+			Ammo = Min((TotalAmmo - AmmoInClip) / 10, 9999);
+		}
+		else {
+			Clip = AmmoInClip;
+
+			Ammo = Min(TotalAmmo - AmmoInClip, 9999);
+		}
+
+		sprintf(sTemp, "%d-%d", Ammo, Clip);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -397,27 +423,7 @@ void CHud::Draw()
 		/*
 			DrawAmmo
 		*/
-		int32 AmmoAmount = CWeaponInfo::GetWeaponInfo(FindPlayerPed()->GetWeapon()->m_eWeaponType)->m_nAmountofAmmunition;
-		int32 AmmoInClip = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_nAmmoInClip;
-		int32 TotalAmmo = FindPlayerPed()->m_weapons[FindPlayerPed()->m_currentWeapon].m_nAmmoTotal;
-		int32 Ammo, Clip;
-
-		if (AmmoAmount <= 1 || AmmoAmount >= 1000)
-			sprintf(sTemp, "%d", TotalAmmo);
-		else {
-			if (WeaponType == WEAPONTYPE_FLAMETHROWER) {
-				Clip = AmmoInClip / 10;
-
-				Ammo = Min((TotalAmmo - AmmoInClip) / 10, 9999);
-			}
-			else {
-				Clip = AmmoInClip;
-
-				Ammo = Min(TotalAmmo - AmmoInClip, 9999);
-			}
-
-			sprintf(sTemp, "%d-%d", Ammo, Clip);
-		}
+		PrintAmmoToString(WeaponType, sTemp);
 
 		AsciiToUnicode(sTemp, sPrint);
 
