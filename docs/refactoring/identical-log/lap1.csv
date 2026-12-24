@@ -666,3 +666,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,Idle,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,Render2dStuff,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,DisplayGameDebugText,src/core/main.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,IsStreetObject,src/core/World.cpp,identical,19.44.35230,d06a7ceb3560,
