@@ -158,37 +158,25 @@ cAudioManager::PostInitialiseGameSpecificSetup()
 	ResetAudioLogicTimers(CTimer::GetTimeInMilliseconds());
 }
 
+static void
+DestroyEntityIfCreated(cAudioManager *audio, int32 &entity)
+{
+	if (entity >= 0) {
+		audio->DestroyEntity(entity);
+		entity = AEHANDLE_NONE;
+	}
+}
+
 void
 cAudioManager::PreTerminateGameSpecificShutdown()
 {
-	if (m_nBridgeEntity >= 0) {
-		DestroyEntity(m_nBridgeEntity);
-		m_nBridgeEntity = AEHANDLE_NONE;
-	}
-	if (m_nPoliceChannelEntity >= 0) {
-		DestroyEntity(m_nPoliceChannelEntity);
-		m_nPoliceChannelEntity = AEHANDLE_NONE;
-	}
-	if (m_nWaterCannonEntity >= 0) {
-		DestroyEntity(m_nWaterCannonEntity);
-		m_nWaterCannonEntity = AEHANDLE_NONE;
-	}
-	if (m_nFireAudioEntity >= 0) {
-		DestroyEntity(m_nFireAudioEntity);
-		m_nFireAudioEntity = AEHANDLE_NONE;
-	}
-	if (m_nCollisionEntity >= 0) {
-		DestroyEntity(m_nCollisionEntity);
-		m_nCollisionEntity = AEHANDLE_NONE;
-	}
-	if (m_nFrontEndEntity >= 0) {
-		DestroyEntity(m_nFrontEndEntity);
-		m_nFrontEndEntity = AEHANDLE_NONE;
-	}
-	if (m_nProjectileEntity >= 0) {
-		DestroyEntity(m_nProjectileEntity);
-		m_nProjectileEntity = AEHANDLE_NONE;
-	}
+	DestroyEntityIfCreated(this, m_nBridgeEntity);
+	DestroyEntityIfCreated(this, m_nPoliceChannelEntity);
+	DestroyEntityIfCreated(this, m_nWaterCannonEntity);
+	DestroyEntityIfCreated(this, m_nFireAudioEntity);
+	DestroyEntityIfCreated(this, m_nCollisionEntity);
+	DestroyEntityIfCreated(this, m_nFrontEndEntity);
+	DestroyEntityIfCreated(this, m_nProjectileEntity);
 }
 
 void
