@@ -346,6 +346,14 @@ DealWithTxdWriteError(uint32 num, uint32 count, const char *text)
 #define STREAMTELL(str) filesys->rwftell((str)->Type.file.fpFile)
 #endif
 
+static void
+LoadTxdNow(int32 i)
+{
+	CStreaming::RequestTxd(i, STREAMFLAGS_KEEP_IN_MEMORY);
+	CStreaming::RequestModelStream(0);
+	CStreaming::FlushChannels();
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -399,9 +407,7 @@ CreateTxdImageForVideoCard()
 			continue;
 #endif
 
-		CStreaming::RequestTxd(i, STREAMFLAGS_KEEP_IN_MEMORY);
-		CStreaming::RequestModelStream(0);
-		CStreaming::FlushChannels();
+		LoadTxdNow(i);
 
 		char filename[64];
 		sprintf(filename, "%s.txd", CTxdStore::GetTxdName(i));
