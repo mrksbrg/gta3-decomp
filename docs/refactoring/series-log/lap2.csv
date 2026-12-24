@@ -309,3 +309,4 @@ lap2-307,src/peds/PedInvestigate.cpp,smell CPed::InvestigateEvent is complex,202
 lap2-308,src/peds/PedDamage.cpp,smell CPed::InflictDamage is complex,2026-12-24 21:56,aec37608bd,5.47,2,2026-12-24 21:57,4c27a7dafa,5.53,kept
 lap2-309,src/entities/PhysicalCollision.cpp,smell CPhysical::ProcessCollision is complex,2026-12-24 21:57,06eb108962,8.65,1,2026-12-24 21:57,054d93cc05,8.87,kept
 lap2-310,src/audio/AudioCollision.cpp,smell cAudioManager::ServiceCollisions is bumpy,2026-12-24 21:59,0678622cfc,9.38,1,2026-12-24 22:00,0689fc98da,9.53,kept
+lap2-311,src/weapons/ProjectileAdd.cpp,smell CProjectileInfo::AddProjectile is long,2026-12-24 22:00,70925ed265,9.54,,,,,open
