@@ -384,6 +384,13 @@ StopWhileReloading(CPed *ped)
 		ped->ClearAttack();
 }
 
+static void
+RestoreAnimSpeed(CAnimBlendAssociation *weaponAnimAssoc)
+{
+	if (weaponAnimAssoc->speed < 1.0f)
+		weaponAnimAssoc->speed = 1.0f;
+}
+
 void
 CPed::Attack(void)
 {
@@ -436,8 +443,7 @@ CPed::Attack(void)
 	RaiseArmWhenAiming(this, weaponAnimAssoc, weaponAnimTime, ourWeapon);
 
 	if (IsNotMomentOfFiring(weaponAnimAssoc, weaponAnimTime, delayBetweenAnimAndFire)) {
-		if (weaponAnimAssoc->speed < 1.0f)
-			weaponAnimAssoc->speed = 1.0f;
+		RestoreAnimSpeed(weaponAnimAssoc);
 
 	} else {
 		GetFirePos(this, ourWeapon, weaponAnimAssoc, firePos);
