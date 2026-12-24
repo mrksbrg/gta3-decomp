@@ -101,6 +101,12 @@ RemoveVehicle(CVehicle *pVehicle)
 }
 
 static bool
+IsNotCar(CVehicle *pVehicle)
+{
+	return !pVehicle || !pVehicle->IsCar();
+}
+
+static bool
 IsVehicleInside(CGarage *garage, CVehicle *pVehicle)
 {
 	return pVehicle->GetPosition().x > garage->m_fX1 && pVehicle->GetPosition().x < garage->m_fX2 &&
@@ -173,7 +179,7 @@ void CGarage::TidyUpGarage()
 	while (--i) {
 #endif
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle || !pVehicle->IsCar())
+		if (IsNotCar(pVehicle))
 			continue;
 		if (IsVehicleInside(this, pVehicle)) {
 			DeleteWreckedCar(pVehicle);
@@ -196,7 +202,7 @@ void CGarage::TidyUpGarageClose()
 	while (--i) {
 #endif
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
-		if (!pVehicle || !pVehicle->IsCar())
+		if (IsNotCar(pVehicle))
 			continue;
 		if (IsNotWreckInGarage(this, pVehicle))
 			continue;
