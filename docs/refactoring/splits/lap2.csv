@@ -130,3 +130,4 @@ src/vehicles/TrainRender.cpp,src/vehicles/Train.cpp,ddda99760a
 src/vehicles/TrainTrackFile.cpp,src/vehicles/Train.cpp,ddda99760a
 src/weapons/BulletSniper.cpp,src/weapons/BulletInfo.cpp,3c3e01cafb
 src/peds/PedSetEntityObjective.cpp,src/peds/PedSetObjective.cpp,51dbaa2ec0
+src/text/MessagesClear.cpp,src/text/Messages.cpp,edce4b069d

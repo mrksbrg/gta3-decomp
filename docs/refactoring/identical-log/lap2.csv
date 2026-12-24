@@ -1656,3 +1656,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CCranes::Save,src/vehicles/CraneSave.cpp src/vehicles/Cranes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CTrain::ReadAndInterpretTrackFile,src/vehicles/Train.cpp src/vehicles/TrainPassengers.cpp src/vehicles/TrainRender.cpp src/vehicles/TrainTrackFile.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CBulletInfo::TestForSniperBullet,src/weapons/BulletInfo.cpp src/weapons/BulletSniper.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CMessages::ClearThisPrint,src/text/Messages.cpp src/text/MessagesClear.cpp,identical,19.44.35230,d06a7ceb3560,
