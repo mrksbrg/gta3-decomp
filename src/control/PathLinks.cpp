@@ -243,9 +243,18 @@ int j;
 }
 
 static void
+RemovePedNodeFromMapObjects(CPathFind *paths, int i)
+{
+int j, k;
+	for(j = 0; j < paths->m_numMapObjects; j++)
+		for(k = 0; k < 12; k++){
+			RemovePedNodeFromMapObject(paths, i, j, k);
+		}
+}
+
+static void
 RemovePedNode(CPathFind *paths, int i, int oldNumLinks)
 {
-	int j, k;
 
 	// Remove node
 	CloseGapInNodes(paths, i);
@@ -254,10 +263,7 @@ RemovePedNode(CPathFind *paths, int i, int oldNumLinks)
 	RenumberConnections(paths, i, oldNumLinks);
 
 	// Also in treadables
-	for(j = 0; j < paths->m_numMapObjects; j++)
-		for(k = 0; k < 12; k++){
-			RemovePedNodeFromMapObject(paths, i, j, k);
-		}
+	RemovePedNodeFromMapObjects(paths, i);
 }
 
 static void
