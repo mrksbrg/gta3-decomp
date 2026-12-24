@@ -467,6 +467,12 @@ CMoneyMessages::RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8
 CRGBA FoamColour(255, 255, 255, 255);
 uint32 CSpecialParticleStuff::BoatFromStart;
 
+static bool
+IsOutsideInnerBox(float fw, float innerFw, float rg, float innerRg)
+{
+	return fw > innerFw || rg > innerRg;
+}
+
 void
 CSpecialParticleStuff::CreateFoamAroundObject(CMatrix* pMatrix, float innerFw, float innerRg, float innerUp, int32 particles)
 {
@@ -493,7 +499,7 @@ CSpecialParticleStuff::CreateFoamAroundObject(CMatrix* pMatrix, float innerFw, f
 		float up = Abs(DotProduct(pMatrix->GetUp(), pos - pMatrix->GetPosition()));
 		if (up >= outerUp)
 			continue;
-		if (fw > innerFw || rg > innerRg || up > innerUp) {
+		if (IsOutsideInnerBox(fw, innerFw, rg, innerRg) || up > innerUp) {
 			CParticle::AddParticle(PARTICLE_STEAM2, pos, CVector(0.0f, 0.0f, 0.0f), nil, 4.0f, FoamColour, 1, 0, 0, 0);
 			particles--;
 		}
