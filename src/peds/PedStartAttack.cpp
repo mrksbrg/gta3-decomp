@@ -188,6 +188,16 @@ AttackAfterReload(CPed *ped)
 		ped->bIsAttacking = true;
 }
 
+static void
+LookAtVictim(CPed *ped, CEntity *victim)
+{
+	ped->m_pLookTarget = victim;
+	if (victim) {
+		ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
+		ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+	}
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -246,11 +256,7 @@ CPed::SetAttack(CEntity *victim)
 		if (obstacle)
 			return;
 
-		m_pLookTarget = victim;
-		if (victim) {
-			m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-			m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
-		}
+		LookAtVictim(this, victim);
 
 		if (m_pLookTarget) {
 			SetAimFlag(m_pLookTarget);
