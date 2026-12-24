@@ -118,6 +118,25 @@ DrawTopOfMap(CMenuManager *menuManager, float halfTile)
 	}
 }
 
+static void
+DrawMiddleOfMap(CMenuManager *menuManager, float halfTile)
+{
+	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX - CMenuManager::fMapSize || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - halfTile) {
+		CMenuManager::m_aMapSprites[MAPMID1].Draw(CRect(CMenuManager::fMapCenterX - CMenuManager::fMapSize, CMenuManager::fMapCenterY - halfTile,
+			CMenuManager::fMapCenterX - halfTile, CMenuManager::fMapCenterY + halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
+	}
+
+	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX - halfTile || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - halfTile) {
+		CMenuManager::m_aMapSprites[MAPMID2].Draw(CRect(CMenuManager::fMapCenterX - halfTile, CMenuManager::fMapCenterY - halfTile,
+			CMenuManager::fMapCenterX + halfTile, CMenuManager::fMapCenterY + halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
+	}
+
+	if (SCREEN_WIDTH >= CMenuManager::fMapCenterX + halfTile || SCREEN_HEIGHT >= CMenuManager::fMapCenterY - halfTile) {
+		CMenuManager::m_aMapSprites[MAPMID3].Draw(CRect(CMenuManager::fMapCenterX + halfTile, CMenuManager::fMapCenterY - halfTile,
+			CMenuManager::fMapCenterX + CMenuManager::fMapSize, CMenuManager::fMapCenterY + halfTile), CRGBA(255, 255, 255, menuManager->FadeIn(255)));
+	}
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -142,20 +161,7 @@ CMenuManager::PrintMap(void)
 
 	DrawTopOfMap(this, halfTile);
 
-	if (SCREEN_WIDTH >= fMapCenterX - fMapSize || SCREEN_HEIGHT >= fMapCenterY - halfTile) {
-		m_aMapSprites[MAPMID1].Draw(CRect(fMapCenterX - fMapSize, fMapCenterY - halfTile,
-			fMapCenterX - halfTile, fMapCenterY + halfTile), CRGBA(255, 255, 255, FadeIn(255)));
-	}
-
-	if (SCREEN_WIDTH >= fMapCenterX - halfTile || SCREEN_HEIGHT >= fMapCenterY - halfTile) {
-		m_aMapSprites[MAPMID2].Draw(CRect(fMapCenterX - halfTile, fMapCenterY - halfTile,
-			fMapCenterX + halfTile, fMapCenterY + halfTile), CRGBA(255, 255, 255, FadeIn(255)));
-	}
-
-	if (SCREEN_WIDTH >= fMapCenterX + halfTile || SCREEN_HEIGHT >= fMapCenterY - halfTile) {
-		m_aMapSprites[MAPMID3].Draw(CRect(fMapCenterX + halfTile, fMapCenterY - halfTile,
-			fMapCenterX + fMapSize, fMapCenterY + halfTile), CRGBA(255, 255, 255, FadeIn(255)));
-	}
+	DrawMiddleOfMap(this, halfTile);
 
 	if (SCREEN_WIDTH >= fMapCenterX - fMapSize || SCREEN_HEIGHT >= fMapCenterY + halfTile) {
 		m_aMapSprites[MAPBOT1].Draw(CRect(fMapCenterX - fMapSize, fMapCenterY + halfTile,
