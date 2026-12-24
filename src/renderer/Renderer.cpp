@@ -722,6 +722,14 @@ SetupLoadedEntity(CSimpleModelInfo *mi, CEntity *ent, float dist)
 	return VIS_VISIBLE;
 }
 
+static int32
+SetupTemporaryObject(CEntity *ent)
+{
+	if(IsInvisible(ent))
+		return VIS_INVISIBLE;
+	return ent->GetIsOnScreen() ? VIS_VISIBLE : VIS_OFFSCREEN;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -772,9 +780,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 			return VIS_VISIBLE;
 		}
 		if(IsTemporaryObject(ent)){
-			if(IsInvisible(ent))
-				return VIS_INVISIBLE;
-			return ent->GetIsOnScreen() ? VIS_VISIBLE : VIS_OFFSCREEN;
+			return SetupTemporaryObject(ent);
 		}
 	}
 
