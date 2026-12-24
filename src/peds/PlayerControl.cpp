@@ -48,6 +48,12 @@ IsNotAimingThroughScope()
 	return TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER && TheCamera.PlayerWeaponMode.Mode != CCam::MODE_ROCKETLAUNCHER;
 }
 
+static bool
+IsWeaponToFallBackTo(CPlayerPed *player)
+{
+	return player->m_nSelectedWepSlot == WEAPONTYPE_BASEBALLBAT && player->HasWeapon(WEAPONTYPE_BASEBALLBAT) || player->GetWeapon(player->m_nSelectedWepSlot).m_nAmmoTotal > 0 && player->m_nSelectedWepSlot != WEAPONTYPE_MOLOTOV && player->m_nSelectedWepSlot != WEAPONTYPE_GRENADE;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -93,8 +99,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 				return;
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; m_nSelectedWepSlot >= 0; --m_nSelectedWepSlot) {
-				if (m_nSelectedWepSlot == WEAPONTYPE_BASEBALLBAT && HasWeapon(WEAPONTYPE_BASEBALLBAT)
-					|| GetWeapon(m_nSelectedWepSlot).m_nAmmoTotal > 0 && m_nSelectedWepSlot != WEAPONTYPE_MOLOTOV && m_nSelectedWepSlot != WEAPONTYPE_GRENADE) {
+				if (IsWeaponToFallBackTo(this)) {
 					goto switchDetectDone;
 				}
 			}
