@@ -39,6 +39,19 @@ CollidesAlready(CPhysical *A, CPhysical *B)
 	               B->IsPed() && ((CPed*)B)->m_pCollidingEntity == A;
 }
 
+static int
+FindDeepestCollision(CColPoint *colpoints, int numCollisions)
+{
+	int j;
+	int mostColliding;
+
+	mostColliding = 0;
+	for(j = 1; j < numCollisions; j++)
+		if (colpoints[j].GetDepth() > colpoints[mostColliding].GetDepth())
+			mostColliding = j;
+	return mostColliding;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -144,10 +157,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			if(numCollisions <= 0)
 				continue;
 
-			mostColliding = 0;
-			for(j = 1; j < numCollisions; j++)
-				if (colpoints[j].GetDepth() > colpoints[mostColliding].GetDepth())
-					mostColliding = j;
+			mostColliding = FindDeepestCollision(colpoints, numCollisions);
 
 			if(CWorld::bSecondShift)
 				for(j = 0; j < numCollisions; j++)
