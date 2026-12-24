@@ -857,6 +857,17 @@ PlaceCamBehindCar(CCam *cam, CVehicle *car)
 	TurnCamBehindCar(cam, car);
 }
 
+static void
+ApplyCarCamAngles(CCam *cam, float &lastAlpha, float &lastBeta)
+{
+	// Prevent unsignificant angle changes
+	IgnoreTinyAngleChange(cam->Alpha, lastAlpha);
+
+	IgnoreTinyAngleChange(cam->Beta, lastBeta);
+
+	SetFrontAndDirections(cam);
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1114,12 +1125,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	LimitCarCamAlpha(this, -CARCAM_SET[camSetArrPos][14], maxAlphaAllowed);
 
-	// Prevent unsignificant angle changes
-	IgnoreTinyAngleChange(Alpha, lastAlpha);
-
-	IgnoreTinyAngleChange(Beta, lastBeta);
-
-	SetFrontAndDirections(this);
+	ApplyCarCamAngles(this, lastAlpha, lastBeta);
 
 	Source = TargetCoors - newDistance * Front;
 
