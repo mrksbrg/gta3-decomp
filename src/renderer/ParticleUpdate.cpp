@@ -173,6 +173,31 @@ ShowNextFrame(CParticle *particle, tParticleSystemData *psystem)
 	}	
 }
 
+static void
+AnimateParticle(CParticle *particle, tParticleSystemData *psystem)
+{
+	UpdateParticleZRotation(particle, psystem);
+
+	UpdateParticleZRadius(particle, psystem);
+
+	if ( psystem->m_nAnimationSpeed != 0 )
+	{
+		if ( particle->m_nAnimationSpeedTimer > psystem->m_nAnimationSpeed )
+		{
+			ShowNextFrame(particle, psystem);
+		}
+		else
+			++particle->m_nAnimationSpeedTimer;
+	}
+
+	if ( particle->m_nRotationStep != 0 )
+	{
+		particle->m_nRotation += particle->m_nRotationStep;
+
+		WrapParticleRotation(particle);
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -464,26 +489,7 @@ void CParticle::Update()
 					++particle->m_nFadeAlphaTimer;
 			}
 			
-			UpdateParticleZRotation(particle, psystem);
-			
-			UpdateParticleZRadius(particle, psystem);
-
-			if ( psystem->m_nAnimationSpeed != 0 )
-			{
-				if ( particle->m_nAnimationSpeedTimer > psystem->m_nAnimationSpeed )
-				{
-					ShowNextFrame(particle, psystem);
-				}
-				else
-					++particle->m_nAnimationSpeedTimer;
-			}
-			
-			if ( particle->m_nRotationStep != 0 )
-			{
-				particle->m_nRotation += particle->m_nRotationStep;
-				
-				WrapParticleRotation(particle);
-			}
+			AnimateParticle(particle, psystem);
 			
 			if ( particle->m_fCurrentZRadius != 0.0f )
 			{
