@@ -390,12 +390,18 @@ FindIndexInSegment(CPathFind *paths, int oldNumPathNodes, int i)
 }
 
 static void
+SetLinkLength(CPathFind *paths, int i, int node)
+{
+	float dist = (paths->m_pathNodes[i].GetPosition() - paths->m_pathNodes[node].GetPosition()).Magnitude();
+	paths->m_distances[paths->m_numConnections] = dist;
+}
+
+static void
 LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, int oldNumPathNodes, int i)
 {
 	int j;
 	int iseg, jseg;
 	int istart, jstart;
-	float dist;
 
 	// Find i inside path segment
 	iseg = FindIndexInSegment(paths, oldNumPathNodes, i);
@@ -414,8 +420,7 @@ LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpath
 			// Found a link between i and jConnectionSetCrossesRoad
 			// NB this clears the flags in MIAMI
 			paths->m_connections[paths->m_numConnections] = j;
-			dist = (paths->m_pathNodes[i].GetPosition() - paths->m_pathNodes[j].GetPosition()).Magnitude();
-			paths->m_distances[paths->m_numConnections] = dist;
+			SetLinkLength(paths, i, j);
 
 			if(type == PATH_CAR){
 				ConnectInternalCarNodes(paths, i, j);
@@ -438,7 +443,6 @@ static void
 LinkToExternalNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, int i)
 {
 	int j;
-	float dist;
 
 	for(j = 0; j < TempListLength; j++){
 		if(tempnodes[j].linkState != 2)
@@ -453,8 +457,7 @@ LinkToExternalNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, int i)
 		else
 			continue;
 
-		dist = (paths->m_pathNodes[i].GetPosition() - paths->m_pathNodes[paths->ConnectedNode(paths->m_numConnections)].GetPosition()).Magnitude();
-		paths->m_distances[paths->m_numConnections] = dist;
+		SetLinkLength(paths, i, paths->ConnectedNode(paths->m_numConnections));
 		paths->m_connectionFlags[paths->m_numConnections].flags = 0;
 
 		if(type == PATH_CAR){
