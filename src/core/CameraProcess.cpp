@@ -69,12 +69,6 @@ MustUpdateTarget(CCamera *camera)
 	return camera->m_bLookingAtPlayer || camera->m_bTargetJustBeenOnTrain || camera->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
 }
 
-static bool
-IsInTippedCar(int mode)
-{
-	return mode == CCam::MODE_1STPERSON && FindPlayerVehicle() && FindPlayerVehicle()->GetUp().z < 0.2f;
-}
-
 void
 CCamera::Process(void)
 {
@@ -498,7 +492,7 @@ CCamera::Process(void)
 
 	if(shakeOffset > 0.0f && m_BlurType != MOTION_BLUR_SNIPER)
 		SetMotionBlurAlpha(Min((int)(shakeStrength*255.0f) + 25, 150));
-	if(IsInTippedCar(Cams[ActiveCam].Mode))
+	if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON && FindPlayerVehicle() && FindPlayerVehicle()->GetUp().z < 0.2f)
 		SetMotionBlur(230, 230, 230, 215, MOTION_BLUR_LIGHT_SCENE);
 
 	CalculateDerivedValues();
