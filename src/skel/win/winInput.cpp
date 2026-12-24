@@ -176,6 +176,41 @@ FindPadDevice(RwInt32 padID)
 	return pPad;
 }
 
+static HRESULT
+SendPadEvents(const DIJOYSTATE2 &js, LPDIRECTINPUTDEVICE8 *pPad, const RwInt32 &padID)
+{
+	RsPadButtonStatus bs;
+	bs.padID = padID;
+
+	RsPadEventHandler(rsPADBUTTONUP, (void *)&bs);
+	
+	bool deviceAvailable = (*pPad) != nil;
+	
+	if ( deviceAvailable )
+	{
+		ReadSticks(js, bs.padID);
+	}
+	
+	{
+		if (CPad::m_bMapPadOneToPadTwo)
+			bs.padID = 1;
+		
+		RsPadEventHandler(rsPADBUTTONUP,   (void *)&bs);
+		RsPadEventHandler(rsPADBUTTONDOWN, (void *)&bs);
+	}
+	
+	{
+		if (CPad::m_bMapPadOneToPadTwo)
+			bs.padID = 1;
+		
+		CPad *pad = CPad::GetPad(bs.padID);
+
+		CopySticksToPad(pad);
+	}
+	
+	return S_OK;
+}
+
 HRESULT CapturePad(RwInt32 padID)
 {
 	HRESULT		hr;
@@ -227,36 +262,7 @@ HRESULT CapturePad(RwInt32 padID)
 		memcpy(&ControlsManager.m_NewState, &js, sizeof(DIJOYSTATE2));
 	}
 
-	RsPadButtonStatus bs;
-	bs.padID = padID;
-
-	RsPadEventHandler(rsPADBUTTONUP, (void *)&bs);
-	
-	bool deviceAvailable = (*pPad) != nil;
-	
-	if ( deviceAvailable )
-	{
-		ReadSticks(js, bs.padID);
-	}
-	
-	{
-		if (CPad::m_bMapPadOneToPadTwo)
-			bs.padID = 1;
-		
-		RsPadEventHandler(rsPADBUTTONUP,   (void *)&bs);
-		RsPadEventHandler(rsPADBUTTONDOWN, (void *)&bs);
-	}
-	
-	{
-		if (CPad::m_bMapPadOneToPadTwo)
-			bs.padID = 1;
-		
-		CPad *pad = CPad::GetPad(bs.padID);
-
-		CopySticksToPad(pad);
-	}
-	
-	return S_OK;
+	return SendPadEvents(js, pPad, padID);
 }
 
 void _InputInitialiseJoys()
