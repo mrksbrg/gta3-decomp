@@ -521,6 +521,12 @@ AddBlockToCheckSum(int32 blocksize, uint32 &bytes_processed)
 	}
 }
 
+static bool
+IsMoreToCheck(uint32 bytes_processed, int32 blocknum)
+{
+	return SIZE_OF_ONE_GAME_IN_BYTES - sizeof(uint32) > bytes_processed && blocknum < 40;
+}
+
 bool
 CheckDataNotCorrupt(int32 slot, char *name)
 {
@@ -539,7 +545,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 	if (file == 0)
 		return false;
 	strcpy(name, filename);
-	while (SIZE_OF_ONE_GAME_IN_BYTES - sizeof(uint32) > bytes_processed && blocknum < 40) {
+	while (IsMoreToCheck(bytes_processed, blocknum)) {
 		int32 blocksize;
 		if (!ReadDataFromFile(file, (uint8*)&blocksize, sizeof(blocksize))) {
 			CloseFile(file);
