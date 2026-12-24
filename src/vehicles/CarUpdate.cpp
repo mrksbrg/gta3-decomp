@@ -431,6 +431,16 @@ StopAfterStaticFrames(CAutomobile *car, bool makeStatic, bool &skipPhysics)
 		}
 }
 
+static void
+SetHornTimer(CAutomobile *car)
+{
+	if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
+	   Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-2) % CPad::HORNHISTORY_SIZE])
+		car->m_nCarHornTimer = 1;
+	else
+		car->m_nCarHornTimer = 0;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -1041,11 +1051,7 @@ CAutomobile::ProcessControl(void)
 				}
 			}else if(UsesSiren(GetModelIndex())){
 				if(Pads[0].bHornHistory[Pads[0].iCurrHornHistory]){
-					if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
-					   Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-2) % CPad::HORNHISTORY_SIZE])
-						m_nCarHornTimer = 1;
-					else
-						m_nCarHornTimer = 0;
+					SetHornTimer(this);
 				}else if(Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+CPad::HORNHISTORY_SIZE-1) % CPad::HORNHISTORY_SIZE] &&
 				         !Pads[0].bHornHistory[(Pads[0].iCurrHornHistory+1) % CPad::HORNHISTORY_SIZE]){
 					m_nCarHornTimer = 0;
