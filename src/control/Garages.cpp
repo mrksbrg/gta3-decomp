@@ -1586,6 +1586,30 @@ IsHideOutToClose(int i)
 		(CGarages::aGarages[i].m_eGarageType != GARAGE_HIDEOUT_ONE || !CGarages::aGarages[i].IsAnyCarBlockingDoor());
 }
 
+static void
+CloseHideOutGarage(int i)
+{
+	if (IsHideOutToClose(i)) {
+		CGarages::aGarages[i].m_eGarageState = GS_FULLYCLOSED;
+		switch (CGarages::aGarages[i].m_eGarageType) {
+		case GARAGE_HIDEOUT_ONE:
+			CGarages::aGarages[i].StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse1, NUM_GARAGE_STORED_CARS);
+			CGarages::aGarages[i].RemoveCarsBlockingDoorNotInside();
+			break;
+		case GARAGE_HIDEOUT_TWO:
+			CGarages::aGarages[i].StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse2, NUM_GARAGE_STORED_CARS);
+			CGarages::aGarages[i].RemoveCarsBlockingDoorNotInside();
+			break;
+		case GARAGE_HIDEOUT_THREE:
+			CGarages::aGarages[i].StoreAndRemoveCarsForThisHideout(CGarages::aCarsInSafeHouse3, NUM_GARAGE_STORED_CARS);
+			CGarages::aGarages[i].RemoveCarsBlockingDoorNotInside();
+			break;
+		default:
+			break;
+		}
+	}
+}
+
 void CGarages::CloseHideOutGaragesBeforeSave()
 {
 	for (int i = 0; i < NUM_GARAGES; i++) {
@@ -1593,25 +1617,7 @@ void CGarages::CloseHideOutGaragesBeforeSave()
 			aGarages[i].m_eGarageType != GARAGE_HIDEOUT_TWO &&
 			aGarages[i].m_eGarageType != GARAGE_HIDEOUT_THREE)
 			continue;
-		if (IsHideOutToClose(i)) {
-			aGarages[i].m_eGarageState = GS_FULLYCLOSED;
-			switch (aGarages[i].m_eGarageType) {
-			case GARAGE_HIDEOUT_ONE:
-				aGarages[i].StoreAndRemoveCarsForThisHideout(aCarsInSafeHouse1, NUM_GARAGE_STORED_CARS);
-				aGarages[i].RemoveCarsBlockingDoorNotInside();
-				break;
-			case GARAGE_HIDEOUT_TWO:
-				aGarages[i].StoreAndRemoveCarsForThisHideout(aCarsInSafeHouse2, NUM_GARAGE_STORED_CARS);
-				aGarages[i].RemoveCarsBlockingDoorNotInside();
-				break;
-			case GARAGE_HIDEOUT_THREE:
-				aGarages[i].StoreAndRemoveCarsForThisHideout(aCarsInSafeHouse3, NUM_GARAGE_STORED_CARS);
-				aGarages[i].RemoveCarsBlockingDoorNotInside();
-				break;
-			default:
-				break;
-			}
-		}
+		CloseHideOutGarage(i);
 		aGarages[i].m_fDoorPos = 0.0f;
 		aGarages[i].UpdateDoorsHeight();
 	}
