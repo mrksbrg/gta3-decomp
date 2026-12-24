@@ -121,6 +121,15 @@ PushPedOffBoat(CColPoint &colpoint, CVector &shift)
 	shift += dir * colpoint.GetDepth() / (1.0f - f);
 }
 
+static void
+PushOffDeepest(CColPoint &colpoint, CVector &shift)
+{
+	if(CWorld::bSecondShift)
+		shift += colpoint.GetNormal() * colpoint.GetDepth() * 0.4f;
+	else
+		shift += colpoint.GetNormal() * colpoint.GetDepth() * 0.2f;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -236,10 +245,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				if(B->IsVehicle())
 					B->ProcessEntityCollision(A, colpoints);
 			}else{
-				if(CWorld::bSecondShift)
-					shift += colpoints[mostColliding].GetNormal() * colpoints[mostColliding].GetDepth() * 0.4f;
-				else
-					shift += colpoints[mostColliding].GetNormal() * colpoints[mostColliding].GetDepth() * 0.2f;
+				PushOffDeepest(colpoints[mostColliding], shift);
 			}
 
 			doShift = true;
