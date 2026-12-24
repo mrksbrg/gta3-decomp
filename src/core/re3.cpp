@@ -433,12 +433,12 @@ void LoadINIControllerSettings()
 		}
 
 		for (int i = 0; i <= 3; i++) {
-			if (XInputGetState(i, &xstate) == ERROR_SUCCESS) {
-				if (CPad::XInputJoy1 == -1)
-					CPad::XInputJoy1 = i;
-				else if (CPad::XInputJoy2 == -1 && i != CPad::XInputJoy1)
-					CPad::XInputJoy2 = i;
-			}
+			if (XInputGetState(i, &xstate) != ERROR_SUCCESS)
+				continue;
+			if (CPad::XInputJoy1 == -1)
+				CPad::XInputJoy1 = i;
+			else if (CPad::XInputJoy2 == -1 && i != CPad::XInputJoy1)
+				CPad::XInputJoy2 = i;
 		}
 
 		// There is no plug event on XInput, so let's leave XInputJoy1/2 as 0/1 respectively, and hotplug will be possible.
