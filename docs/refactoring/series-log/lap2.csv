@@ -96,4 +96,4 @@ lap2-094,src/peds/PlayerControl.cpp,smell complex conditional,2026-12-24 01:20,0
 lap2-095,src/control/PathNodes.cpp,smell complex conditional,2026-12-24 01:22,803e0d32ce,5.39,7,2026-12-24 01:23,24e4fcd479,5.82,kept
 lap2-096,src/text/MessageText.cpp,smell complex conditional,2026-12-24 01:23,dee73ac11e,5.44,3,2026-12-24 01:24,598ff3b1c4,5.68,kept
 lap2-097,src/peds/PedLineUp.cpp,smell complex conditional,2026-12-24 01:24,75899f2e58,6.61,6,2026-12-24 01:25,0f0ca42748,6.64,kept
-lap2-098,src/weapons/WeaponSpread.cpp,smell deep nesting,2026-12-24 01:25,0e50015bcf,7.43,,,,,open
+lap2-098,src/weapons/WeaponSpread.cpp,smell deep nesting,2026-12-24 01:25,0e50015bcf,7.43,1,2026-12-24 01:25,090895e160,7.22,undone
