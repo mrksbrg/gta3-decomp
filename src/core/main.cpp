@@ -676,13 +676,19 @@ IsFrenchOrGermanGame(void)
 	return CGame::frenchGame || CGame::germanGame;
 }
 
+static bool
+HasBothLines(const char *str1, const char *str2)
+{
+	return str1 && str2;
+}
+
 void
 LoadingScreen(const char *str1, const char *str2, const char *splashscreen)
 {
 	CSprite2d *splash;
 
 #ifdef DISABLE_LOADING_SCREEN
-	if (str1 && str2)
+	if (HasBothLines(str1, str2))
 		return;
 #endif
 
