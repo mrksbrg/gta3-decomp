@@ -191,6 +191,24 @@ FindSharedActionTexts(wchar *(&actionTexts)[31])
 	actionTexts[17] = TheText.Get("FEC_TAR");
 }
 
+static void
+FindClassicActionTexts(wchar *(&actionTexts)[31])
+{
+	actionTexts[18] = TheText.Get("FEC_TFL");
+	actionTexts[19] = TheText.Get("FEC_TFR");
+	actionTexts[20] = TheText.Get("FEC_TFU");
+	actionTexts[21] = TheText.Get("FEC_TFD");
+	actionTexts[22] = TheText.Get("FEC_LBA");
+	actionTexts[23] = TheText.Get("FEC_LOL");
+	actionTexts[24] = TheText.Get("FEC_LOR");
+	actionTexts[25] = TheText.Get("FEC_LUD");
+	actionTexts[26] = TheText.Get("FEC_LDU");
+	actionTexts[27] = TheText.Get("FEC_NTR");
+	actionTexts[28] = TheText.Get("FEC_PTT");
+	actionTexts[29] = TheText.Get("FEC_CEN");
+	actionTexts[30] = nil;
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -215,19 +233,7 @@ CMenuManager::DrawControllerSetupScreen()
 	wchar *actionTexts[31];
 	FindSharedActionTexts(actionTexts);
 	if (m_ControlMethod == CONTROL_CLASSIC) {
-		actionTexts[18] = TheText.Get("FEC_TFL");
-		actionTexts[19] = TheText.Get("FEC_TFR");
-		actionTexts[20] = TheText.Get("FEC_TFU");
-		actionTexts[21] = TheText.Get("FEC_TFD");
-		actionTexts[22] = TheText.Get("FEC_LBA");
-		actionTexts[23] = TheText.Get("FEC_LOL");
-		actionTexts[24] = TheText.Get("FEC_LOR");
-		actionTexts[25] = TheText.Get("FEC_LUD");
-		actionTexts[26] = TheText.Get("FEC_LDU");
-		actionTexts[27] = TheText.Get("FEC_NTR");
-		actionTexts[28] = TheText.Get("FEC_PTT");
-		actionTexts[29] = TheText.Get("FEC_CEN");
-		actionTexts[30] = nil;
+		FindClassicActionTexts(actionTexts);
 	} else {
 		actionTexts[18] = TheText.Get("FEC_TFL");
 		actionTexts[19] = TheText.Get("FEC_TFR");
