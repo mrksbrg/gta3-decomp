@@ -428,6 +428,13 @@ AddAverageSpeed(CPhysical *A, const CVector &moveSpeed, const CVector &turnSpeed
 	A->m_vecTurnSpeed += turnSpeed / numResponses;
 }
 
+static int
+CollideOnce(CPhysical *A, CPhysical *B, CColPoint *colpoints)
+{
+	B->m_scanCode = CWorld::GetCurrentScanCode();
+	return A->ProcessEntityCollision(B, colpoints);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -494,8 +501,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 				// This is the case where B doesn't move
 
-				B->m_scanCode = CWorld::GetCurrentScanCode();
-				numCollisions = A->ProcessEntityCollision(B, aColPoints);
+				numCollisions = CollideOnce(A, B, aColPoints);
 				if(numCollisions <= 0)
 					continue;
 
@@ -533,8 +539,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 				// B can move
 
-				B->m_scanCode = CWorld::GetCurrentScanCode();
-				numCollisions = A->ProcessEntityCollision(B, aColPoints);
+				numCollisions = CollideOnce(A, B, aColPoints);
 				if(numCollisions <= 0)
 					continue;
 
