@@ -50,3 +50,6 @@ src/core/GameTidy.cpp,src/core/Game.cpp,b0b1e199f2
 src/vehicles/PlaneCesna.cpp,src/vehicles/Plane.cpp,afe7476281
 src/vehicles/PlanePaths.cpp,src/vehicles/Plane.cpp,afe7476281
 src/vehicles/PlaneShared.h,src/vehicles/Plane.cpp,afe7476281
+src/vehicles/HeliHits.cpp,src/vehicles/Heli.cpp,2ab92ce6ba
+src/vehicles/HeliShared.h,src/vehicles/Heli.cpp,2ab92ce6ba
+src/vehicles/HeliUpdate.cpp,src/vehicles/Heli.cpp,2ab92ce6ba

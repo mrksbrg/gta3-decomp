@@ -858,3 +858,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CVisibilityPlugins::PluginAttach,src/rw/VisibilityData.cpp src/rw/VisibilityPlugins.cpp src/rw/VisibilityVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CGame::TidyUpMemory,src/core/Game.cpp src/core/GameStart.cpp src/core/GameTidy.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPlane::InitPlanes,src/vehicles/Plane.cpp src/vehicles/PlaneCesna.cpp src/vehicles/PlanePaths.cpp src/vehicles/PlaneShared.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CHeli::UpdateHelis,src/vehicles/Heli.cpp src/vehicles/HeliHits.cpp src/vehicles/HeliShared.h src/vehicles/HeliUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
