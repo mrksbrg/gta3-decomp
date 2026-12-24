@@ -5,7 +5,6 @@ that opens a window, and nothing outside a temporary folder is written.
     python tools/refactoring/test_tools.py
 """
 
-import concurrent.futures
 import json
 import os
 import shutil
@@ -350,26 +349,36 @@ class Identical(unittest.TestCase):
         self.assertEqual(len(identical.early_use(graph(see(c + g + "int now = THREE.r; ")), objects)), 1)
 
     @unittest.skipUnless(compiler(), "no Windows build here")
-    def test_split_with_a_constant_that_stays(self):
-        """TWO is in the original only and reads ONE, which both files have."""
-        cc, real = compiler(), identical.compile_text
-        c = "struct C { int r, g; C(int r, int g) : r(r), g(g) { } }; const C ONE(1, 2); "
-        a, b = c + "const C TWO = ONE; int F() { return TWO.r; } ", c + "int G() { return ONE.r; } "
+    def test_constants_of_the_same_name(self):
+        """a.cpp was split into itself and b.cpp. Both have ONE; TWO is in a.cpp only and reads ONE."""
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
+        kind = "struct C { int r, g; C(int r, int g) : r(r), g(g) { } }; "
+        c = kind + "const C ONE(1, 2); "
+        a, b = see(c + "const C TWO = ONE; int F() { return TWO.r; } "), see(c + "int G() { return ONE.r; } ")
 
-        def used(third, left_out=True):
-            texts = {"a.cpp": a, "b.cpp": b, "c.cpp": third}
-            with mock.patch.object(identical, "preprocess", lambda cc, root, f: texts[f]), mock.patch.object(identical, "neutral", lambda t: t.encode()), \
-                    mock.patch.object(identical, "compile_text", lambda cc, f, *more: real(cc, "src/renderer/Sprite.cpp", *more)), \
-                    concurrent.futures.ThreadPoolExecutor(3) as pool:
-                see = lambda t: identical.compile_text(cc, "", t.encode(), identical.pieces, " /Od")  # noqa: E731
-                stays, both = identical.early_objects(see(a), ("ONE", "TWO"))[0], identical.early_objects(see(b), ("ONE",))[0]
-                self.assertEqual((len(stays), len(both)), (2, 1))
-                own = {"a.cpp": set(stays), "b.cpp": set(both)} if left_out else {}
-                return identical.early_use(identical.whole_graph(cc, pool, "", sorted(texts), own), both, left_out)
+        def used(third, own=True, b=b, names=("ONE",)):
+            parts, moved = {"a.cpp": a, "b.cpp": b, "c.cpp": see(third)}, {}
+            for f in ("a.cpp", "b.cpp"):
+                objects, problems = identical.early_objects(parts[f], ("ONE", "TWO"))
+                self.assertEqual(problems, [])
+                moved.update({identical.node(f, s, parts[f]): identical.node(f, o, parts[f]) for s, o in objects.items() if identical.object_of(s, names) or f == "b.cpp"})
+            stays = {identical.node("a.cpp", n, a) for n in a if identical.START in n}
+            return [n.replace("\0", " ") for n in identical.early_use(identical.merged(parts), moved, stays if own else ())]
         self.assertEqual(used("int H() { return 1; }"), [])
-        self.assertEqual(len(used("int H() { return 1; }", False)), 1)  # as it was: TWO's own start-up code counted
-        self.assertEqual(len(used("int G(); int now = G();")), 1)  # another file really uses it before main
-        self.assertEqual(len(used("struct C { int r, g; C(int r, int g) : r(r), g(g) { } }; int G(); const C TWO(G(), 1); int H() { return TWO.r; }")), 1)  # also under the name of the one that stays
+        self.assertEqual([n[:5] for n in used("int H() { return 1; }", False)], ["a.cpp"])  # TWO's own start-up code reads it
+        # an earlier split has a copy too, with start-up code of its own
+        self.assertEqual(used(c + "const C TWO = ONE; int H() { return TWO.r + ONE.g; }"), [])
+        self.assertEqual(used(c + "static int Mine() { return ONE.r; } int now = Mine();"), [])
+        # another file really uses one of them before main, also in code with a name that is in a.cpp too
+        self.assertEqual([n[:5] for n in used("int G(); int now = G();")], ["b.cpp"])
+        self.assertEqual([n[:5] for n in used(kind + "int G(); const C TWO(G(), 1); int H() { return TWO.r; }")], ["b.cpp"])
+        self.assertEqual([n[:5] for n in used(c + "int G(); int now = G() + ONE.r;")], ["b.cpp"])
+        # a shared one is one thing for all files, whether a header or the file says `extern`
+        shared = see(kind + "extern const C ALL; const C ALL(1, 2); int G() { return ALL.r; }")
+        reads = kind + "extern const C ALL; int now = ALL.r;"
+        self.assertEqual(len(used(reads, b=shared)), 1)
+        self.assertEqual(used(kind + "const C ALL(3, 4); int now = ALL.r;", b=shared), [])  # its own of that name
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_static_variable_of_a_copied_function(self):
