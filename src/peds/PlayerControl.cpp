@@ -214,6 +214,14 @@ WantsToMove(float padMoveInGameUnit, bool smoothSprayWithoutMove)
 	return padMoveInGameUnit > 0.0f || smoothSprayWithoutMove;
 }
 
+static void
+PushOutOfJump(CPlayerPed *player)
+{
+	float angleSin = Sin(player->m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
+	float angleCos = Cos(player->m_fRotationCur);
+	player->ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -254,9 +262,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 		if (bIsInTheAir) {
 			if (IsStuckInJump(this)) {
 
-				float angleSin = Sin(m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
-				float angleCos = Cos(m_fRotationCur);
-				ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
+				PushOutOfJump(this);
 			}
 		} else if (bIsLanding) {
 			m_fMoveSpeed = 0.0f;
