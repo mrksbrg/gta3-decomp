@@ -826,21 +826,27 @@ cAudioManager::ProcessBridgeMotor()
 	}
 }
 
+static bool
+HasBridgeGoneFromTo(int oldState, int state)
+{
+	return CBridge::State == state && CBridge::OldState == oldState;
+}
+
 void
 cAudioManager::ProcessBridgeOneShots()
 {
 	float maxDist;
 
-	if (CBridge::State == STATE_LIFT_PART_IS_UP && CBridge::OldState == STATE_LIFT_PART_MOVING_UP) {
+	if (HasBridgeGoneFromTo(STATE_LIFT_PART_MOVING_UP, STATE_LIFT_PART_IS_UP)) {
 		maxDist = BRIDGE_MOTOR_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_COL_CONTAINER_1;
-	} else if (CBridge::State == STATE_LIFT_PART_IS_DOWN && CBridge::OldState == STATE_LIFT_PART_MOVING_DOWN) {
+	} else if (HasBridgeGoneFromTo(STATE_LIFT_PART_MOVING_DOWN, STATE_LIFT_PART_IS_DOWN)) {
 		maxDist = BRIDGE_MOTOR_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_COL_CONTAINER_1;
-	} else if (CBridge::State == STATE_LIFT_PART_MOVING_UP && CBridge::OldState == STATE_LIFT_PART_ABOUT_TO_MOVE_UP) {
+	} else if (HasBridgeGoneFromTo(STATE_LIFT_PART_ABOUT_TO_MOVE_UP, STATE_LIFT_PART_MOVING_UP)) {
 		maxDist = BRIDGE_MOTOR_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_COL_CONTAINER_1;
-	} else if (CBridge::State == STATE_LIFT_PART_MOVING_DOWN && CBridge::OldState == STATE_LIFT_PART_IS_UP) {
+	} else if (HasBridgeGoneFromTo(STATE_LIFT_PART_IS_UP, STATE_LIFT_PART_MOVING_DOWN)) {
 		maxDist = BRIDGE_MOTOR_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_COL_CONTAINER_1;
 	} else return;
