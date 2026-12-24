@@ -650,7 +650,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
     cov, lanes, bad, odd = covmap.load(), {}, [], []  # odd: runs that differed once
     for b in branches:
         tip = guard.git("rev-parse", "--verify", "--quiet", b + "^{commit}")
-        name = re.search(r"([a-z]+\d*)(-split)?-\d+$", b)
+        name = re.search(r"([a-z]+\d*)(-split|-pr)?-\d+$", b)
         if not tip or not name:
             raise RuntimeError("not a lane's branch: " + b)
         tip = tip.strip()
