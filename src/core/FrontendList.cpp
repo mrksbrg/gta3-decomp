@@ -143,6 +143,12 @@ IsDownPressed(void)
 	return CPad::GetPad(0)->GetDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown();
 }
 
+static bool
+IsUseSkinSelected(int screen, int layer)
+{
+	return screen == MENUPAGE_SKIN_SELECT && layer == HOVEROPTION_USESKIN;
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -199,7 +205,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 			case HOVEROPTION_USESKIN:
 				m_nCurrExLayer = HOVEROPTION_BACK;
 		}
-		if (((m_nCurrScreen == MENUPAGE_SKIN_SELECT) && (m_nCurrExLayer == HOVEROPTION_USESKIN)) && strcmp(m_aSkinName, m_PrefsSkinFile) == 0) {
+		if (IsUseSkinSelected(m_nCurrScreen, m_nCurrExLayer) && strcmp(m_aSkinName, m_PrefsSkinFile) == 0) {
 			m_nCurrExLayer = HOVEROPTION_BACK;
 		}
 		if ((m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) && (m_nCurrExLayer == HOVEROPTION_USESKIN)) {
