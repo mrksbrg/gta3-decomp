@@ -79,3 +79,4 @@ src/vehicles/CarBuoyancy.cpp,src/vehicles/CarPhysics.cpp,86f6f07182
 src/vehicles/CarRcbandit.cpp,src/vehicles/CarPhysics.cpp,86f6f07182
 src/vehicles/CarTyres.cpp,src/vehicles/CarPhysics.cpp,86f6f07182
 src/vehicles/HeliRender.cpp,src/vehicles/Heli.cpp,9c0ff813d6
+src/objects/ParticleObjectUpdate.cpp,src/objects/ParticleObject.cpp,e5f295a0cb
