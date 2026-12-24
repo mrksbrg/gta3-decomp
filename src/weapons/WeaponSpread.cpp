@@ -212,6 +212,14 @@ PlaySoundOfPedHit(CEntity *victim)
 	((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
 }
 
+static void
+MoveSmokeABit(CVector &smokePos)
+{
+	smokePos.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+	smokePos.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+	smokePos.z += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -363,9 +371,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				    CVector smokePos = point.point;
 #endif
 
-					smokePos.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-					smokePos.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
-					smokePos.z += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
+					MoveSmokeABit(smokePos);
 
 					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
 
