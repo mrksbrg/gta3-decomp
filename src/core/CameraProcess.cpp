@@ -69,6 +69,12 @@ TurnOtherCamBack(CCamera *camera)
 	}
 }
 
+static bool
+MustUpdateTarget(CCamera *camera)
+{
+	return camera->m_bLookingAtPlayer || camera->m_bTargetJustBeenOnTrain || camera->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
+}
+
 void
 CCamera::Process(void)
 {
@@ -86,7 +92,7 @@ CCamera::Process(void)
 	m_RealPreviousCameraPosition = GetPosition();
 
 	// Update target entity
-	if(m_bLookingAtPlayer || m_bTargetJustBeenOnTrain || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE)
+	if(MustUpdateTarget(this))
 		UpdateTargetEntity();
 	if(pTargetEntity == nil)
 		pTargetEntity = FindPlayerPed();
