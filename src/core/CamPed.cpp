@@ -500,6 +500,14 @@ MeasureObscuredFromAngle(CCam *cam, float AngleToGoTo, const CVector &PlayerPos,
 	MeasureObscuredFraction(cam, PlayerPos, RotatedSource);
 }
 
+static void
+KeepPickedSide(CCam *cam, float AngleToGoTo, float &FixedTargetOrientation, float TargetOrientation)
+{
+	if(AngleToGoTo == 0.0f)
+		FixedTargetOrientation = TargetOrientation + PI;
+	cam->Rotating = true;
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -587,9 +595,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		Beta = OriginalBeta;
 
 		if(PickedASide){
-			if(AngleToGoTo == 0.0f)
-				FixedTargetOrientation = TargetOrientation + PI;
-			Rotating = true;
+			KeepPickedSide(this, AngleToGoTo, FixedTargetOrientation, TargetOrientation);
 		}else{
 			FixedTargetOrientation = TargetOrientation + PI + AngleToGoTo;
 			Rotating = true;
