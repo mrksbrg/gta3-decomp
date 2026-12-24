@@ -237,6 +237,13 @@ CopyObjectiveOfLeader(CPed *ped)
 	ped->m_objectiveTimer = ped->m_leader->m_objectiveTimer;
 }
 
+static void
+GuardSpotOfLeader(CPed *ped)
+{
+	ped->SetObjective(OBJECTIVE_GUARD_SPOT, ped->m_leader->m_vecSeekPosEx);
+	ped->m_objectiveTimer = ped->m_leader->m_objectiveTimer;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -311,8 +318,7 @@ CPed::UpdateFromLeader(void)
 					CopyObjectiveOfLeader(this);
 					break;
 				case OBJECTIVE_GUARD_SPOT:
-					SetObjective(OBJECTIVE_GUARD_SPOT, m_leader->m_vecSeekPosEx);
-					m_objectiveTimer = m_leader->m_objectiveTimer;
+					GuardSpotOfLeader(this);
 					break;
 				case OBJECTIVE_KILL_CHAR_ON_FOOT:
 				case OBJECTIVE_KILL_CHAR_ANY_MEANS:
