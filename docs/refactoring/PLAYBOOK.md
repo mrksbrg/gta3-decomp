@@ -141,6 +141,10 @@ switch, a case may do `return 5;` instead. `x` must have the type that the funct
 `break` must be the switch's own. A case that sets nothing must still return the first value of
 `x`. The step needs the same proof as any other.
 
+`if(E) return true; break;` in a case may become `return E;` when `E` is a real `bool` (not a number
+or a pointer), only `return false;` follows the switch, the `break` is the switch's own, and no case
+falls through into this one or out of it. The same proof is needed.
+
 ---
 
 ## Recipe P - Named Predicate
@@ -488,3 +492,7 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 09:20 | win | Seven more short runs (119 in all): every page of the menu, binding every key, playing with every key and button, the cheats. | They execute 3,155 more places in the code (48,522 to 51,677 of 78,806), most of them in `Frontend*.cpp` and `ControllerConfig.cpp`. The 112 runs before them stay identical with the longer harness; each new run repeats exactly, also with disturbed timing. |
 | 2026-12-24 09:20 | win | The harness fills the memory of new objects with zeros. | The original reads some fields that it never sets, so about one start in ten went its own way in one new run (3 of 32). With a fixed value all 48 repeats agree. |
 | 2026-12-24 09:20 | win | The harness writes textures, render states and the vertices of 3D effects to a file beside the trace (`<trace>.draws.csv`), and `gate.py` can compare it. **Not in force yet:** drawing steps count on the replay again only when the results files say so. | The trace missed a wrong weapon picture, a wrong texture filter and wrong fog; the new file shows each of them in 2,999 of 3,000 frames. Not covered: models (cars, people, buildings) and the settings of shaders. The trails of bullets are left out, as the original draws them differently from run to run (`CWeapon::FireInstantHit` gives a shot that hits nothing an end point that was never set): a step in `CBulletTraces` needs identical code. |
+| 2026-12-24 09:35 | win | On Windows, `step.py` compares the compiled code of every step that touches no header (splits and Recipes A and M apart), also for ready functions. The same code is recorded in the commit and needs no replay of its own. | Such steps were marked "Replay: pending" although the compiler had nothing to change, and they filled the rounds. Where the code differs, nothing changes for a ready function. |
+| 2026-12-24 09:35 | win | Recipe G: `if(E) return true; break;` may become `return E;` under four conditions. | Asked for by a lane; the plain `return` is one path less to read. |
+| 2026-12-24 09:35 | win | One more short run (120 in all): everything that scripts put on the screen and the radar, from markers in all colours to the pager. | It executes 537 more places in the code (51,677 to 52,214 of 78,806), most of them in `Hud.cpp`, `Messages.cpp`, `Radar.cpp` and `Pager.cpp`. It repeats exactly, also with disturbed timing. |
+| 2026-12-24 09:42 | win | In the newer coverage map, a run counts when the clang build plays the same game, also if the hash of its 2D draws differs while their number is the same. | Clang rounds some coordinates otherwise. In 16 of the 17 runs left out so far, today's master and the original play exactly the same when both are built with clang. Eleven of them differ only in that hash and count now; six stay out. |
