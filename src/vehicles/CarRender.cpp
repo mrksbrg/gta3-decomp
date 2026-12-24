@@ -127,6 +127,32 @@ DrawFrontWheelsOfTank(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
 	DrawWheel(car->m_aCarNodes[CAR_WHEEL_LF], mat, pos, mi);
 }
 
+static void
+DrawMiddleWheels(CAutomobile *car, CMatrix &mat, CVehicleModelInfo *mi)
+{
+	CVector pos;
+
+	// Mid right wheel
+	if(car->m_aCarNodes[CAR_WHEEL_RM]){
+		PlaceWheel(car->m_aCarNodes[CAR_WHEEL_RM], car->m_aWheelPosition[CARWHEEL_REAR_RIGHT], mat, pos);
+		if(car->Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
+			mat.SetRotate(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
+		else
+			mat.SetRotateX(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
+		DrawWheel(car->m_aCarNodes[CAR_WHEEL_RM], mat, pos, mi);
+	}
+
+	// Mid left wheel
+	if(car->m_aCarNodes[CAR_WHEEL_LM]){
+		PlaceWheel(car->m_aCarNodes[CAR_WHEEL_LM], car->m_aWheelPosition[CARWHEEL_REAR_LEFT], mat, pos);
+		if(car->Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
+			mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT]));
+		else
+			mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
+		DrawWheel(car->m_aCarNodes[CAR_WHEEL_LM], mat, pos, mi);
+	}
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -156,25 +182,7 @@ CAutomobile::Render(void)
 		mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
 	DrawWheel(m_aCarNodes[CAR_WHEEL_LB], mat, pos, mi);
 
-	// Mid right wheel
-	if(m_aCarNodes[CAR_WHEEL_RM]){
-		PlaceWheel(m_aCarNodes[CAR_WHEEL_RM], m_aWheelPosition[CARWHEEL_REAR_RIGHT], mat, pos);
-		if(Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
-			mat.SetRotate(m_aWheelRotation[CARWHEEL_REAR_RIGHT], 0.0f, 0.3f*Sin(m_aWheelRotation[CARWHEEL_REAR_RIGHT]));
-		else
-			mat.SetRotateX(m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
-		DrawWheel(m_aCarNodes[CAR_WHEEL_RM], mat, pos, mi);
-	}
-
-	// Mid left wheel
-	if(m_aCarNodes[CAR_WHEEL_LM]){
-		PlaceWheel(m_aCarNodes[CAR_WHEEL_LM], m_aWheelPosition[CARWHEEL_REAR_LEFT], mat, pos);
-		if(Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
-			mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-m_aWheelRotation[CARWHEEL_REAR_LEFT]));
-		else
-			mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
-		DrawWheel(m_aCarNodes[CAR_WHEEL_LM], mat, pos, mi);
-	}
+	DrawMiddleWheels(this, mat, mi);
 
 	if(GetModelIndex() == MI_DODO){
 		// Front wheel
