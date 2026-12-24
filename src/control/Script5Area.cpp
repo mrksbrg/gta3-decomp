@@ -117,12 +117,12 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 	UpdateCompareFlag(result);
 	if (debug)
 		CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, infX, infY, supX, supY, b3D ? (infZ + supZ) / 2 : MAP_Z_LOW_LIMIT);
-	if (CTheScripts::DbgFlag) {
-		if (b3D)
-			CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
-		else
-			CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
-	}
+	if (!CTheScripts::DbgFlag)
+		return;
+	if (b3D)
+		CTheScripts::DrawDebugCube(infX, infY, infZ, supX, supY, supZ);
+	else
+		CTheScripts::DrawDebugSquare(infX, infY, supX, supY);
 }
 
 void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
