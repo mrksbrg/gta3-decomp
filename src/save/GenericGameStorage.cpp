@@ -250,6 +250,25 @@ GenericSave(int file)
 	return true;
 }
 
+static void
+LoadTimeStepAndWeather(uint8 *&buf)
+{
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeStep);
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
+	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
+	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
+	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nSecond);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nMinute);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nHour);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nDay);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nMonth);
+	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nYear);
+	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
+}
+
 bool
 GenericLoad()
 {
@@ -291,20 +310,7 @@ GenericLoad()
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStep);
 	ReadDataFromBufferPointer(buf, CTimer::ms_fTimeStepNonClipped);
 	ReadDataFromBufferPointer(buf, CTimer::m_FrameCounter);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeStep);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fFramesPerUpdate);
-	ReadDataFromBufferPointer(buf, CTimeStep::ms_fTimeScale);
-	ReadDataFromBufferPointer(buf, CWeather::OldWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::NewWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::ForcedWeatherType);
-	ReadDataFromBufferPointer(buf, CWeather::InterpolationValue);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nSecond);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nMinute);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nHour);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nDay);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nMonth);
-	ReadDataFromBufferPointer(buf, CompileDateAndTime.m_nYear);
-	ReadDataFromBufferPointer(buf, CWeather::WeatherTypeInList);
+	LoadTimeStepAndWeather(buf);
 #ifdef COMPATIBLE_SAVES
 	// converted to float for compatibility with original format
 	// TODO: maybe remove this? not really gonna break anything vital
