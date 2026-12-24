@@ -86,6 +86,31 @@ CheckFirstDoor(CGarage *self, bool &bNeedToFindDoorEntities)
 	}
 }
 
+static void
+CheckSecondDoor(CGarage *self, bool &bNeedToFindDoorEntities)
+{
+	if (self->m_bDoor2IsDummy) {
+		if (CPools::GetDummyPool()->GetIsFree(CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)self->m_pDoor2)))
+			bNeedToFindDoorEntities = true;
+		else {
+			if (self->m_bDoor2PoolIndex != (CPools::GetDummyPool()->GetIndex((CDummy*)self->m_pDoor2) & 0x7F))
+				bNeedToFindDoorEntities = true;
+			if (!CGarages::IsModelIndexADoor(self->m_pDoor2->GetModelIndex()))
+				bNeedToFindDoorEntities = true;
+		}
+	}
+	else {
+		if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)self->m_pDoor2)))
+			bNeedToFindDoorEntities = true;
+		else {
+			if (self->m_bDoor2PoolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)self->m_pDoor2) & 0x7F))
+				bNeedToFindDoorEntities = true;
+			if (!CGarages::IsModelIndexADoor(self->m_pDoor2->GetModelIndex()))
+				bNeedToFindDoorEntities = true;
+		}
+	}
+}
+
 void CGarage::RefreshDoorPointers(bool bCreate)
 {
 	bool bNeedToFindDoorEntities = bCreate || m_bRecreateDoorOnNextRefresh;
@@ -94,26 +119,7 @@ void CGarage::RefreshDoorPointers(bool bCreate)
 		CheckFirstDoor(this, bNeedToFindDoorEntities);
 	}
 	if (m_pDoor2) {
-		if (m_bDoor2IsDummy) {
-			if (CPools::GetDummyPool()->GetIsFree(CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)m_pDoor2)))
-				bNeedToFindDoorEntities = true;
-			else {
-				if (m_bDoor2PoolIndex != (CPools::GetDummyPool()->GetIndex((CDummy*)m_pDoor2) & 0x7F))
-					bNeedToFindDoorEntities = true;
-				if (!CGarages::IsModelIndexADoor(m_pDoor2->GetModelIndex()))
-					bNeedToFindDoorEntities = true;
-			}
-		}
-		else {
-			if (CPools::GetObjectPool()->GetIsFree(CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)m_pDoor2)))
-				bNeedToFindDoorEntities = true;
-			else {
-				if (m_bDoor2PoolIndex != (CPools::GetObjectPool()->GetIndex((CObject*)m_pDoor2) & 0x7F))
-					bNeedToFindDoorEntities = true;
-				if (!CGarages::IsModelIndexADoor(m_pDoor2->GetModelIndex()))
-					bNeedToFindDoorEntities = true;
-			}
-		}
+		CheckSecondDoor(this, bNeedToFindDoorEntities);
 	}
 	if (bNeedToFindDoorEntities)
 		FindDoorsEntities();
