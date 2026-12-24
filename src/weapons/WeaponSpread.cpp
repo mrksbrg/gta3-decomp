@@ -205,6 +205,13 @@ AimShotAhead(CWeapon *weapon, CEntity *shooter, CVector *fireSource, const CVect
 	}
 }
 
+static void
+PlaySoundOfPedHit(CEntity *victim)
+{
+	DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
+	((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -387,8 +394,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 			}
 			case ENTITY_TYPE_PED:
 			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-				((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
+				PlaySoundOfPedHit(victim);
 				break;
 			}
 			case ENTITY_TYPE_OBJECT:
