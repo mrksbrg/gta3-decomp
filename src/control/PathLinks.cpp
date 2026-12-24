@@ -95,12 +95,44 @@ SetLanes(CTempNode *tempnodes, CPathInfoForObject *objectpathinfo, int start, in
 	tempnodes[TempListLength].numRightLanes = objectpathinfo[start + j].numRightLanes;
 }
 
+static void
+SpreadNumberOfLanes(CPathFind *paths)
+{
+	int i, k;
+	int l1, l2;
+	int done;
+
+	done = 0;
+	// Set number of lanes for all nodes somehow
+	// very strange code
+	for(k = 0; !done && k < 10; k++){
+		done = 1;
+		for(i = 0; i < paths->m_numPathNodes; i++){
+			if(paths->m_pathNodes[i].numLinks != 2)
+				continue;
+			l1 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink];
+			l2 = paths->m_carPathConnections[paths->m_pathNodes[i].firstLink+1];
+
+			if(paths->m_carPathLinks[l1].numLeftLanes == -1 &&
+			   paths->m_carPathLinks[l2].numLeftLanes != -1){
+				done = 0;
+				CopyNumberOfLanes(paths, l2, l1, i);
+			}else if(paths->m_carPathLinks[l1].numLeftLanes != -1 &&
+			         paths->m_carPathLinks[l2].numLeftLanes == -1){
+				done = 0;
+				CopyNumberOfLanes(paths, l1, l2, i);
+			}else if(paths->m_carPathLinks[l1].numLeftLanes == -1 &&
+			         paths->m_carPathLinks[l2].numLeftLanes == -1)
+				done = 0;
+		}
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
 {
 	int i, j, k;
-	int l1, l2;
 	int start;
 	float posx, posy;
 	float dx, dy, mag;
@@ -111,7 +143,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	float dist;
 	int iseg, jseg;
 	int istart, jstart;
-	int done, cont;
+	int cont;
 	int tileStart;
 	static CVector CoorsXFormed;
 
@@ -367,30 +399,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	}
 
 	if(type == PATH_CAR){
-		done = 0;
-		// Set number of lanes for all nodes somehow
-		// very strange code
-		for(k = 0; !done && k < 10; k++){
-			done = 1;
-			for(i = 0; i < m_numPathNodes; i++){
-				if(m_pathNodes[i].numLinks != 2)
-					continue;
-				l1 = m_carPathConnections[m_pathNodes[i].firstLink];
-				l2 = m_carPathConnections[m_pathNodes[i].firstLink+1];
-
-				if(m_carPathLinks[l1].numLeftLanes == -1 &&
-				   m_carPathLinks[l2].numLeftLanes != -1){
-					done = 0;
-					CopyNumberOfLanes(this, l2, l1, i);
-				}else if(m_carPathLinks[l1].numLeftLanes != -1 &&
-				         m_carPathLinks[l2].numLeftLanes == -1){
-					done = 0;
-					CopyNumberOfLanes(this, l1, l2, i);
-				}else if(m_carPathLinks[l1].numLeftLanes == -1 &&
-				         m_carPathLinks[l2].numLeftLanes == -1)
-					done = 0;
-			}
-		}
+		SpreadNumberOfLanes(this);
 
 		// Fall back to default values for number of lanes
 		SetDefaultLanes(this);
