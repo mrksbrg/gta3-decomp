@@ -478,6 +478,20 @@ SlideBigMessageIn()
 		BigMessageAlpha[0] = 255.0f;
 }
 
+static void
+StepFlash(bool &wasOnLastFrame, uint16 &flashTimer)
+{
+	if (!wasOnLastFrame)
+		flashTimer = 1;
+
+	wasOnLastFrame = true;
+
+	if (flashTimer) {
+		if (++flashTimer > 50)
+			flashTimer = 0;
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -952,15 +966,7 @@ void CHud::Draw()
 				}
 			}
 			if (CUserDisplay::OnscnTimer.m_sEntries[0].m_bCounterProcessed) {
-				if (!CounterOnLastFrame)
-					CounterFlashTimer = 1;
-
-				CounterOnLastFrame = true;
-
-				if (CounterFlashTimer) {
-					if (++CounterFlashTimer > 50)
-						CounterFlashTimer = 0;
-				}
+				StepFlash(CounterOnLastFrame, CounterFlashTimer);
 
 				if (FRAMECOUNTER & 4 || !CounterFlashTimer) {
 					if (CUserDisplay::OnscnTimer.m_sEntries[0].m_nType == COUNTER_DISPLAY_NUMBER) {
