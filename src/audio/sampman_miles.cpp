@@ -865,6 +865,20 @@ ResetStreams(void)
 	}
 }
 
+static void
+AllocateSamples2D(void)
+{
+	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
+	{
+		opened_2dsamples[i] = AIL_allocate_sample_handle(DIG);
+		if ( opened_2dsamples[i] )
+		{
+			AIL_init_sample(opened_2dsamples[i]);
+			AIL_set_sample_type(opened_2dsamples[i], DIG_F_MONO_16, DIG_PCM_SIGN);
+		}
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1192,15 +1206,7 @@ cSampleManager::Initialise(void)
 		ResetStreams();
 	}
 	
-	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
-	{
-		opened_2dsamples[i] = AIL_allocate_sample_handle(DIG);
-		if ( opened_2dsamples[i] )
-		{
-			AIL_init_sample(opened_2dsamples[i]);
-			AIL_set_sample_type(opened_2dsamples[i], DIG_F_MONO_16, DIG_PCM_SIGN);
-		}
-	}
+	AllocateSamples2D();
 	
 	TRACE("providerset");
 	{
