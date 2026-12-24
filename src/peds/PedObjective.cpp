@@ -806,10 +806,16 @@ WalkToVictim(CPed *ped)
 		walkAssoc->speed = 1.3f;
 }
 
+static bool
+CanClearObjective(CPed *ped)
+{
+	return ped->bClearObjective && (ped->IsPedInControl() || ped->m_nPedState == PED_DRIVING);
+}
+
 void
 CPed::ProcessObjective(void)
 {
-	if (bClearObjective && (IsPedInControl() || m_nPedState == PED_DRIVING)) {
+	if (CanClearObjective(this)) {
 		ClearObjective();
 		bClearObjective = false;
 	}
