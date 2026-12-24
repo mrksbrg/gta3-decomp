@@ -530,7 +530,9 @@ def by_lines(commit):
         return None
     if any(randoms.in_change(guard.git("show", "%s^:%s" % (commit, f)) or "", guard.git("show", "%s:%s" % (commit, f)) or "") for f in files):
         return None
-    problems, gone, new = replayed.check(files, commit + "^", commit)
+    # a step made before the lane had this rule is not measured by it
+    rule = guard.git("cat-file", "-t", commit + ":tools/refactoring/unset.py") is not None
+    problems, gone, new = replayed.check(files, commit + "^", commit, every_unset=rule)
     return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
 
 

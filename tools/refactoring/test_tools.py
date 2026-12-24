@@ -732,6 +732,78 @@ class Replayed(unittest.TestCase):
         new = self.OLD.replace("\tone(a);\n\tif(a > 1){\n", "\tif(a > 1){\n\t\tone(a);\n").replace("\t}\n", "\t}else{\n\t\tone(a);\n\t}\n")
         self.assertEqual(self.go(new, {n: "" if n in (6, 7) else "r1" for n in range(1, 11)}).get("one(a);", ""), "")
 
+    def cannot_run(self, new, old=None, missed=(), code=False):
+        """The added lines that are fine without a run. All lines of `old` are executed, those of
+        `new` too, except the ones in `missed`; `code`: the compiler makes code for declarations."""
+        import replayed
+        import unset
+        old = old or self.OLD
+        rows, was = new.split("\n"), old.split("\n")
+        some = replayed.Known(frozenset(["r1"]), True)
+        now = {n: some for n in range(1, len(was) + 1)}
+        then = {n: some for n, l in enumerate(rows, 1) if l.strip() not in missed and l.strip() not in was
+                and not replayed.ELSE.match(l.strip()) and not unset.variables(l.strip())}
+        then.update({n: some for n, l in enumerate(rows, 1) if l in was and l.strip() not in missed and not unset.variables(l.strip())})
+        lines = [replayed.Line("a.cpp", n, "", then[n].runs if n in then else frozenset(), "", l.strip())
+                 for n, l in enumerate(rows, 1) if l.strip() not in ("", "{", "}") and (l not in was or n not in then)]
+        with mock.patch.object(unset, "idle", lambda *a: not code):
+            return {l.text for l in replayed.cannot_run("a.cpp", old, new, now, then, [], lines, lambda: (None, "", ""))}
+
+    def test_else_needs_both_ways(self):
+        new = self.OLD.replace("\t}\n\tfour(a);\n", "\t} else {\n\t\tfour(a);\n\t}\n")
+        self.assertEqual(self.cannot_run(new), {"} else {"})
+        self.assertEqual(self.cannot_run(new, missed=("four(a);",)), set())
+        self.assertEqual(self.cannot_run(new, missed=("three(a);",)), set())
+        self.assertEqual(self.cannot_run(new.replace("else {", "else if(a){")), set())
+
+    def test_declaration_without_a_value(self):
+        new = self.OLD.replace("\tone(a);\n", "\tint b;\n\tb = one(a);\n\tsix(b);\n")
+        self.assertEqual(self.cannot_run(new), {"int b;"})
+        self.assertEqual(self.cannot_run(new, code=True), set())  # a constructor
+        self.assertEqual(self.cannot_run(new, missed=("six(b);",)), set())
+        self.assertEqual(self.cannot_run(new.replace("b = one(a)", "one(b)")), set())  # reads it, for all we know
+        self.assertEqual(self.cannot_run(new.replace("int b;", "int b = 0;")), set())
+        self.assertEqual(self.cannot_run(new.replace("\tfour(a);", "\t{ int b = 1; four(b); }")), set())
+
+    def test_declaration_that_hides_another_variable(self):
+        old = self.OLD.replace("one(a)", "b = one(a)")
+        self.assertEqual(self.cannot_run(old.replace("\tb = ", "\tint b;\n\tb = "), old), set())
+
+    def test_declaration_moves(self):
+        old = "void\nf(int a)\n{\n\tint b;\n\twhile(a--){\n\t\tif(a > 3)\n\t\t\tb = a;\n\t\tone(b);\n\t}\n}\n"
+        self.assertEqual(self.cannot_run(old.replace("\tint b;\n", "").replace("(a--){\n", "(a--){\n\t\tint b;\n"), old), set())  # it kept its value
+        always = old.replace("\t\tif(a > 3)\n\t", "")
+        self.assertEqual(self.cannot_run(always.replace("\tint b;\n", "").replace("(a--){\n", "(a--){\n\t\tint b;\n"), always), {"int b;"})
+        self.assertEqual(self.cannot_run(old.replace("\tint b;\n", "\tone(a);\n\tint b;\n"), old), {"int b;"})
+        helper = "static void\nh(int a)\n{\n\tint b;\n\tif(a > 3)\n\t\tb = a;\n\tone(b);\n}\n\nvoid\nf(int a)\n{\n\twhile(a--)\n\t\th(a);\n}\n"
+        self.assertEqual(self.cannot_run(helper, old), set())
+        self.assertEqual(self.cannot_run(helper.replace("\tif(a > 3)\n\t", ""), always), {"int b;"})
+
+    def test_variables(self):
+        from unset import variables
+        self.assertEqual(variables("CVector source, target;"), ["source", "target"])
+        self.assertEqual(variables("char *a[3], b[N];"), ["a", "b"])
+        for line in ("static int a;", "return a;", "default: break;", "delete a;", "a = b;", "f(a);", "int a = 1;", "goto end;", "case A::B: x y;"):
+            self.assertEqual(variables(line), [], line)
+        self.assertEqual(variables("A::B c;"), ["c"])
+
+    def test_code_that_does_nothing(self):
+        import unset
+        code = {"??0A": [(0, "mov qword ptr [rsp+8],rcx"), (5, "mov rax,qword ptr [rsp+8]"), (10, "ret")],
+                "??0B": [(0, "lea rcx,[x]"), (5, "call ??0A"), (10, "ret")],
+                "??0C": [(0, "mov rax,qword ptr [rsp+8]"), (5, "mov dword ptr [rax],0"), (10, "ret")], "f": [(0, "ret")]}
+        self.assertEqual([unset.empty(code, n) for n in ("??0A", "??0B", "??0C", "f", "??0D")], [True, True, False, False, False])
+
+    def test_function_that_reads_unset(self):
+        import replayed
+        import unset
+        new = self.OLD.replace("one(a)", "six(a)")
+        with mock.patch.object(unset, "functions", lambda cc, root, f: {"f": "`x` may be read before it is set", "g": "other"}):
+            for code, bad in (({"old": 1, "new": 2}, 1), ({"old": 1, "new": 1}, 0)):
+                with mock.patch.object(unset, "code_of", lambda cc, root, f: {"f": [code[root]]}):
+                    self.assertEqual(len(replayed.reads_unset("a.cpp", self.OLD, new, lambda: (None, "old", "new"))), bad)
+        self.assertEqual(replayed.reads_unset("a.cpp", self.OLD, new, lambda: None), [])
+
     COND = "void\nf(CCar *c)\n{\n\tone(c);\n\tif(c->a > 1 || c->b){\n\t\ttwo(c);\n\t}\n}\n"
     NAMED = ("static bool\nh(CCar *c)\n{\n\treturn c->a > 1 || c->b;\n}\n\n" + COND).replace("if(c->a > 1 || c->b)", "if(h(c))")
 

@@ -28,6 +28,17 @@ follow from the lines around them, run by run:
     condition but never the statement after it
   - a helper is executed when its call is, and the other way around
 
+Two kinds of lines cannot be executed themselves:
+
+  - an `else` without a condition: the code lines before and after it have to be executed instead,
+    so that runs take both ways
+  - a declaration without a value that the compiler makes no code for (unset.py), if the function
+    declares the name once, all lines with the variable are executed, and, where the declaration
+    is new or has moved into a helper or a loop, nothing can read the variable before it is set
+
+A function that may read a variable before it is set (unset.py) needs identical code, as the value
+depends on the code around it: a step that changes such a function has no evidence here.
+
 Nothing else counts. `SWITCH` turns this kind of evidence off for all machines.
 """
 
@@ -39,12 +50,14 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import copies  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import unset  # noqa: E402
 
 SWITCH = True
 EVIDENCE = "Evidence: replayed lines"  # in the commit message
@@ -669,10 +682,115 @@ def outside(before, after):
     return identical.first_change(identical.outside(before), identical.outside(after))
 
 
-def check(files, base="HEAD", tip=None):
-    """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line."""
+ELSE = re.compile(r"[{}\s]*else[{}\s]*$")
+
+
+def both_ways(lines, runs, n):
+    """Are the code lines around an `else` executed? `lines`: {line: text} of the function."""
+    before, after = [k for k in lines if k < n], [k for k in lines if k > n]
+    return bool(before and after and runs(max(before)) and runs(min(after)))
+
+
+def declared(text, name):
+    """How often the function's text declares the variable, its parameters included."""
+    return len(re.findall(r"(?<![\w.>])(?!(?:return|else|delete|new|goto|case|throw)\b)[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:\w+\s*(?:\[[^\]]*\]\s*)*,\s*[*&]*\s*)*%s\s*(?=[=;,()\[])" % name, text))
+
+
+def place(text, at):
+    """How many loops are around this position?"""
+    return len(copies.loops(text, at))
+
+
+def free_declaration(names, f, n, theirs, runs, compiled):
+    """Why a declaration without a value in line `n` of function `f` needs a run, or "". `theirs`:
+    the changed functions of the other version, or None if the line is a removed one. `compiled`:
+    does the compiler make code for it?"""
+    text = cppscan.blank(f.text)
+    lines, at = code_lines(f), sum(len(l) + 1 for l in text.split("\n")[:n - f.start])
+    for v in names:
+        if declared(text, v) != 1:
+            return "`%s` is declared several times" % v
+        use = copies.use(v)
+        if any(use.search(t) and k != n and not runs(k) for k, t in lines.items() if k > f.start):
+            return "not all lines with `%s` are executed" % v
+        if theirs is None:
+            continue
+        others = [(g, cppscan.blank(g.text)) for g in theirs]
+        if any(use.search(t[t.find("{"):]) and not declared(t, v) for _, t in others):
+            return "`%s` was another variable" % v
+        same = [t for g, t in others if g.name == f.name and declared(t, v) == 1]
+        old = re.search(r"[\w>][\s*]+(?:\w+\s*,\s*[*]*\s*)*%s\s*[;,\[]" % v, same[0]) if same else None
+        if not old or place(same[0], old.start()) != place(text, at):
+            end = text.find(";", at) + 1
+            if copies.reads(copies.onwards(text, end, len(text)), v):
+                return "`%s` may be read before it is set" % v
+    return "the compiler makes code for it" if compiled() else ""
+
+
+def cannot_run(f, before, after, now, then, gone, new, roots):
+    """The lines of `gone` and `new` that nothing can execute and that are fine without. `now`,
+    `then`: {line: Known} before and after; `roots`: () -> (compiler, folder before, folder after)."""
+    out = set()
+    fs, gs = splits.functions(before), splits.functions(after)
+    mine = [x for x in fs if not any(x.name == y.name and x.text == y.text for y in gs)]
+    for lines, functions, state, theirs, side in ((gone, fs, now, None, 1), (new, gs, then, mine, 2)):
+        runs = lambda k, state=state: state.get(k, NOTHING).runs  # noqa: E731
+        for l in lines:
+            if l.runs:
+                continue
+            g = next((g for g in functions if g.start <= l.line <= g.end), None)
+            text, names = l.text.lstrip(OFF), unset.variables(l.text.lstrip(OFF))
+            if g and ELSE.match(text):
+                if both_ways(code_lines(g), runs, l.line):
+                    out.add(l)
+            elif g and names:
+                def compiled(side=side, n=l.line):
+                    found = roots()
+                    return not found or not unset.idle(found[0], found[side], f, n)
+                if not free_declaration(names, g, l.line, theirs, runs, compiled):
+                    out.add(l)
+    return out
+
+
+def reads_unset(f, before, after, roots, every=True):
+    """[why] for the changed functions that may read a variable before it is set and do not keep
+    their compiled code."""
+    fs, gs = splits.functions(before), splits.functions(after)
+    kept = {(x.name, x.text) for x in fs} & {(x.name, x.text) for x in gs}
+    changed = {x.name for x in fs + gs if (x.name, x.text) not in kept}
+    found = roots() if changed else None
+    if not found:
+        return []
+    cc, old, new = found
+    odd = dict(unset.functions(cc, new, f))
+    odd.update(unset.functions(cc, old, f))
+    odd = {k: v for k, v in odd.items() if k in changed and (every or k in unset.KNOWN)}
+    if not odd:
+        return []
+    a, b = (unset.code_of(cc, root, f) for root in (old, new))
+    return ["%s %s: %s, so it needs identical code" % (f, k, why) for k, why in sorted(odd.items()) if not a.get(k) or a.get(k) != b.get(k)]
+
+
+def folders(base, tip):
+    """A function for (compiler, folder of `base`, folder of `tip`), or None where there is no build to ask."""
+    @functools.lru_cache(None)
+    def roots():
+        import identical
+        import machine
+        try:
+            cc = unset.compiler()
+        except (RuntimeError, OSError):
+            return None
+        return cc, identical.snapshot(base), identical.snapshot(tip) if tip else machine.REPO
+    return roots
+
+
+def check(files, base="HEAD", tip=None, every_unset=True):
+    """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
+    `every_unset`: refuse also functions that read an unset variable only according to a warning."""
     problems, gone, new = [], [], []
     base = guard.git("rev-parse", base).strip()
+    roots = folders(base, tip)
     for f in files:
         before, after = show(base, f), clean(splits.text_of(f, tip))
         if not before or not after:
@@ -682,10 +800,18 @@ def check(files, base="HEAD", tip=None):
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
         now = state(f, base)
+        here = []
         for n, x, text in reach.changed_in_functions(before, after):
             r = now.get(n, NOTHING).runs
-            gone.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
-        new += carry(f, before, after, now)[1]
+            here.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
+        then, added = carry(f, before, after, now)
+        fine = cannot_run(f, before, after, now, then, here, added, roots)
+        gone += [l for l in here if l not in fine]
+        new += [l for l in added if l not in fine]
+        if fine and len(fine) == len(here) + len(added):
+            problems.append("%s: nothing changed that a run can execute, so it needs identical code" % f)
+        if all(l.runs for l in gone + new):  # it takes a few seconds to compile
+            problems += reads_unset(f, before, after, roots, every_unset)
     for l in gone + new:
         if not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))
