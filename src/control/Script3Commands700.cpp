@@ -171,8 +171,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 	{
 		CollectParameters(&m_nIp, 3);
 		CVector pos = *(CVector*)&ScriptParams[0];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+		PutOnGroundIfNoHeight(pos);
 		ScriptParams[0] = gFireManager.StartScriptFire(pos, nil, 0.8f, 1);
 		StoreParameters(&m_nIp, 1);
 		return 0;
