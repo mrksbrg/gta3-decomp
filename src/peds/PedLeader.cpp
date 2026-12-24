@@ -57,9 +57,15 @@ IsLeaderDrivingAway(CPed *ped)
 }
 
 static bool
+HasToldToWait(CPed *ped)
+{
+	return ped->m_leader->IsPlayer() && ped->m_leader->m_objective == OBJECTIVE_WAIT_ON_FOOT;
+}
+
+static bool
 CanKeepObjective(CPed *ped)
 {
-	return ped->m_leader->m_objective == OBJECTIVE_NONE || (ped->m_leader->IsPlayer() && ped->m_leader->m_objective == OBJECTIVE_WAIT_ON_FOOT)
+	return ped->m_leader->m_objective == OBJECTIVE_NONE || (HasToldToWait(ped))
 		|| ped->m_objective == ped->m_leader->m_objective;
 }
 
