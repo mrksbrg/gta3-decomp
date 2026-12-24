@@ -89,3 +89,4 @@ src/core/RadarMarkers.cpp,src/core/Radar.cpp,300fae31ce
 src/core/RadarSprites.cpp,src/core/Radar.cpp,300fae31ce
 src/core/FrontendControllerBound.cpp,src/core/FrontendControllerSetup.cpp,bcf9474a8f
 src/core/CameraSound.cpp,src/core/CameraProcess.cpp,7a87f982d7
+src/core/ZoneCullPoints.cpp,src/core/ZoneCullTest.cpp,4643aba70a
