@@ -87,13 +87,13 @@ CPager::Display()
 			outstr1);
 		for (; i < m_nNumDisplayLetters; i++) {
 			int pos = m_messages[0].m_nCurrentPosition + i;
-			if (pos >= 0) {
-				if (!outstr1[pos]) break;
-
-				outstr2[i] = outstr1[pos];
-			} else {
+			if (pos < 0) {
 				outstr2[i] = ' ';
+				continue;
 			}
+			if (!outstr1[pos]) break;
+
+			outstr2[i] = outstr1[pos];
 		}
 	}
 	outstr2[i] = '\0';
