@@ -1222,3 +1222,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
 2026-12-24,,P,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
 2026-12-24,,P,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CCam::Process_Sniper,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
