@@ -112,13 +112,14 @@ CClumpModelInfo::SetClump(RpClump *clump)
 		}
 		RpHAnimHierarchySetFlags(hier, (RpHAnimHierarchyFlag)(rpHANIMHIERARCHYUPDATEMODELLINGMATRICES|rpHANIMHIERARCHYUPDATELTMS));
 	}
-	if(strcmp(GetModelName(), "playerh") == 0){
-		// playerh is incompatible with the xbox player skin
-		// so check if player model is skinned and only apply skin to head if it isn't
-		CPedModelInfo *body = (CPedModelInfo*)CModelInfo::GetModelInfo(MI_PLAYER);
-		if(!(body->m_clump && IsClumpSkinned(body->m_clump)))
-			RpClumpForAllAtomics(clump, SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderPlayerCB);
-	}
+	if(!(strcmp(GetModelName(), "playerh") == 0))
+		return;
+
+	// playerh is incompatible with the xbox player skin
+	// so check if player model is skinned and only apply skin to head if it isn't
+	CPedModelInfo *body = (CPedModelInfo*)CModelInfo::GetModelInfo(MI_PLAYER);
+	if(!(body->m_clump && IsClumpSkinned(body->m_clump)))
+		RpClumpForAllAtomics(clump, SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderPlayerCB);
 #else
 #ifdef GTA_PC
 	if(strcmp(GetModelName(), "playerh") == 0)
