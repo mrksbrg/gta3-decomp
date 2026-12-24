@@ -263,6 +263,14 @@ NeedsJumpCutToGarage(int16 mode, bool stairs)
 	       mode == CCam::MODE_1STPERSON_RUNABOUT;
 }
 
+static bool
+IsBombShop(CGarage *garage)
+{
+	return garage->m_eGarageType == GARAGE_BOMBSHOP1 ||
+	       garage->m_eGarageType == GARAGE_BOMBSHOP2 ||
+	       garage->m_eGarageType == GARAGE_BOMBSHOP3;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -989,9 +997,7 @@ CCamera::CamControl(void)
 		if(ReqMode != Cams[ActiveCam].Mode && Cams[ActiveCam].CamTargetEntity == nil)
 			switchByJumpCut = true;
 		if(m_bPlayerIsInGarage && pToGarageWeAreIn){
-			if(pToGarageWeAreIn->m_eGarageType == GARAGE_BOMBSHOP1 ||
-			   pToGarageWeAreIn->m_eGarageType == GARAGE_BOMBSHOP2 ||
-			   pToGarageWeAreIn->m_eGarageType == GARAGE_BOMBSHOP3){
+			if(IsBombShop(pToGarageWeAreIn)){
 				if(pTargetEntity->IsVehicle() && pTargetEntity->GetModelIndex() == MI_MRWHOOP &&
 				   ReqMode != Cams[ActiveCam].Mode)
 					switchByJumpCut = true;
