@@ -248,6 +248,33 @@ WrapAroundTrack(float &position, float totalLengthOfTrack)
 		position += totalLengthOfTrack;
 }
 
+static void
+HitStuffNear(CTrain *self, const CVector &front)
+{
+	int x, xmin, xmax;
+	int y, ymin, ymax;
+
+	xmin = CWorld::GetSectorIndexX(front.x - 3.0f);
+	if(xmin < 0) xmin = 0;
+	xmax = CWorld::GetSectorIndexX(front.x + 3.0f);
+	if(xmax > NUMSECTORS_X-1) xmax = NUMSECTORS_X-1;
+	ymin = CWorld::GetSectorIndexY(front.y - 3.0f);
+	if(ymin < 0) ymin = 0;
+	ymax = CWorld::GetSectorIndexY(front.y + 3.0f);
+	if(ymax > NUMSECTORS_Y-1) ymax = NUMSECTORS_X-1;
+
+	CWorld::AdvanceCurrentScanCode();
+
+	for(y = ymin; y <= ymax; y++)
+		for(x = xmin; x <= xmax; x++){
+			CSector *s = CWorld::GetSector(x, y);
+			self->TrainHitStuff(s->m_lists[ENTITYLIST_VEHICLES]);
+			self->TrainHitStuff(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
+			self->TrainHitStuff(s->m_lists[ENTITYLIST_PEDS]);
+			self->TrainHitStuff(s->m_lists[ENTITYLIST_PEDS_OVERLAP]);
+		}
+}
+
 void
 CTrain::ProcessControl(void)
 {
@@ -344,28 +371,7 @@ CTrain::ProcessControl(void)
 	if(m_bIsFirstWagon && GetStatus()== STATUS_TRAIN_MOVING){
 		CVector front = GetPosition() + GetForward()*GetColModel()->boundingBox.max.y + m_vecMoveSpeed*CTimer::GetTimeStep();
 
-		int x, xmin, xmax;
-		int y, ymin, ymax;
-
-		xmin = CWorld::GetSectorIndexX(front.x - 3.0f);
-		if(xmin < 0) xmin = 0;
-		xmax = CWorld::GetSectorIndexX(front.x + 3.0f);
-		if(xmax > NUMSECTORS_X-1) xmax = NUMSECTORS_X-1;
-		ymin = CWorld::GetSectorIndexY(front.y - 3.0f);
-		if(ymin < 0) ymin = 0;
-		ymax = CWorld::GetSectorIndexY(front.y + 3.0f);
-		if(ymax > NUMSECTORS_Y-1) ymax = NUMSECTORS_X-1;
-
-		CWorld::AdvanceCurrentScanCode();
-
-		for(y = ymin; y <= ymax; y++)
-			for(x = xmin; x <= xmax; x++){
-				CSector *s = CWorld::GetSector(x, y);
-				TrainHitStuff(s->m_lists[ENTITYLIST_VEHICLES]);
-				TrainHitStuff(s->m_lists[ENTITYLIST_VEHICLES_OVERLAP]);
-				TrainHitStuff(s->m_lists[ENTITYLIST_PEDS]);
-				TrainHitStuff(s->m_lists[ENTITYLIST_PEDS_OVERLAP]);
-			}
+		HitStuffNear(this, front);
 	}
 }
 
