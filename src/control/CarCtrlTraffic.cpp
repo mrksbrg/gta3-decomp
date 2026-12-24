@@ -124,12 +124,6 @@ HaveCarsBlockedEachOther(CEntity* pOtherEntity, CVehicle* pOtherVehicle, CVehicl
 }
 
 static bool
-WillCollide(float proximity)
-{
-	return proximity >= 0.0f && proximity < 1.0f;
-}
-
-static bool
 MustGiveWayToOncomingCar(CEntity *pOtherEntity, CVehicle *pVehicle, CVehicle *pOtherVehicle)
 {
 	return pOtherEntity != FindPlayerVehicle() &&
@@ -171,7 +165,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 	float proximityA = TestCollisionBetween2MovingRects(pOtherVehicle, pVehicle, projectionX, projectionY, &forwardA, &forwardB, 0);
 	float proximityB = TestCollisionBetween2MovingRects(pVehicle, pOtherVehicle, -projectionX, -projectionY, &forwardB, &forwardA, 1);
 	float minProximity = Min(proximityA, proximityB);
-	if (WillCollide(minProximity)){
+	if (minProximity >= 0.0f && minProximity < 1.0f){
 		minProximity = Max(0.0f, (minProximity - 0.2f) * 1.25f);
 		pVehicle->AutoPilot.m_bSlowedDownBecauseOfCars = true;
 		*pSpeed = Min(*pSpeed, minProximity * curSpeed);
