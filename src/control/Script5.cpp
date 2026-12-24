@@ -636,6 +636,22 @@ SetIndexIfNamed(char *name, int i, bool &found, int j)
 	}
 }
 
+static void
+CompareNameOfModel(char *name, int i, bool &found, int j)
+{
+	CBaseModelInfo* pModel = CModelInfo::GetModelInfo(j);
+	if (!pModel)
+		return;
+	strcpy(name, pModel->GetModelName());
+#ifdef FIX_BUGS
+	for (int k = 0; k < USED_OBJECT_NAME_LENGTH && name[k]; k++)
+#else
+	for (int k = 0; k < USED_OBJECT_NAME_LENGTH; k++)
+#endif
+		name[k] = toupper(name[k]);
+	SetIndexIfNamed(name, i, found, j);
+}
+
 void CTheScripts::UpdateObjectIndices()
 {
 	char name[USED_OBJECT_NAME_LENGTH];
@@ -643,17 +659,7 @@ void CTheScripts::UpdateObjectIndices()
 	for (int i = 1; i < NumberOfUsedObjects; i++) {
 		bool found = false;
 		for (int j = 0; j < MODELINFOSIZE && !found; j++) {
-			CBaseModelInfo* pModel = CModelInfo::GetModelInfo(j);
-			if (!pModel)
-				continue;
-			strcpy(name, pModel->GetModelName());
-#ifdef FIX_BUGS
-			for (int k = 0; k < USED_OBJECT_NAME_LENGTH && name[k]; k++)
-#else
-			for (int k = 0; k < USED_OBJECT_NAME_LENGTH; k++)
-#endif
-				name[k] = toupper(name[k]);
-			SetIndexIfNamed(name, i, found, j);
+			CompareNameOfModel(name, i, found, j);
 		}
 		if (!found) {
 			sprintf(error, "CTheScripts::UpdateObjectIndices - Couldn't find %s", UsedObjectArray[i].name);
