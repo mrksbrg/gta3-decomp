@@ -250,6 +250,15 @@ UpdateRain(void)
 }
 
 static void
+SetWetRoadsAfterRain(void)
+{
+	if (CWeather::NewWeatherType == WEATHER_RAINY)
+		CWeather::WetRoads = CWeather::InterpolationValue;
+	else
+		CWeather::WetRoads = 0.0f;
+}
+
+static void
 UpdateWetRoads(void)
 {
 	if (CWeather::OldWeatherType == WEATHER_RAINY) {
@@ -259,10 +268,7 @@ UpdateWetRoads(void)
 			CWeather::WetRoads = 1.0f - CWeather::InterpolationValue;
 	}
 	else {
-		if (CWeather::NewWeatherType == WEATHER_RAINY)
-			CWeather::WetRoads = CWeather::InterpolationValue;
-		else
-			CWeather::WetRoads = 0.0f;
+		SetWetRoadsAfterRain();
 	}
 }
 
