@@ -87,3 +87,4 @@ mac-085,src/control/OnscreenTimer.cpp,smell nested and complex functions,2026-12
 mac-086,src/extras/custompipes.cpp,function ReadTweakValueTable,2026-12-24 05:00,51225ed6ff,8.54,2,2026-12-24 05:00,12a27eb0ab,8.81,kept
 mac-087,src/renderer/Rubbish.cpp,function RenderSheetsOfType,2026-12-24 05:00,2d39b2184b,9.38,2,2026-12-24 05:00,0f21be15ae,9.53,kept
 mac-088,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 05:04,fe695f17f9,5.48,3,2026-12-24 05:04,587cffc9f8,5.49,kept
+mac-089,src/extras/postfx.cpp,smell nested and complex functions,2026-12-24 05:10,13e0cbd3f9,8.06,,,,,open
