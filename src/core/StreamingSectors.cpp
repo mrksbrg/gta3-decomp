@@ -130,19 +130,19 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 			continue;
 
 		e->m_scanCode = CWorld::GetCurrentScanCode();
-		if(IsStreamable(e)){
-			CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
-			if (IsShownAtThisTime(mi)) {
-				lodDistSq = sq(mi->GetLargestLodDistance());
-				lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
-				pos = CVector2D(e->GetPosition());
-				if(xmin < pos.x && pos.x < xmax &&
-				   ymin < pos.y && pos.y < ymax &&
-				   (CVector2D(x, y) - pos).MagnitudeSqr() < lodDistSq)
-					if(CRenderer::IsEntityCullZoneVisible(e))
-						RequestModel(e->GetModelIndex(), 0);
-			}
-		}
+		if(!IsStreamable(e))
+			continue;
+		CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
+		if (!IsShownAtThisTime(mi))
+			continue;
+		lodDistSq = sq(mi->GetLargestLodDistance());
+		lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
+		pos = CVector2D(e->GetPosition());
+		if(xmin < pos.x && pos.x < xmax &&
+		   ymin < pos.y && pos.y < ymax &&
+		   (CVector2D(x, y) - pos).MagnitudeSqr() < lodDistSq)
+			if(CRenderer::IsEntityCullZoneVisible(e))
+				RequestModel(e->GetModelIndex(), 0);
 	}
 }
 
