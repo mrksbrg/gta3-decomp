@@ -164,6 +164,14 @@ FadeOutAnim(CAnimBlendAssociation *animAssoc)
 	}
 }
 
+static void
+SeekVictim(CPed *ped, CEntity *victim)
+{
+	ped->m_pSeekTarget = victim;
+	if (ped->m_pSeekTarget)
+		ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -217,9 +225,7 @@ CPed::SetAttack(CEntity *victim)
 		return;
 	}
 
-	m_pSeekTarget = victim;
-	if (m_pSeekTarget)
-		m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
+	SeekVictim(this, victim);
 
 	if (curWeapon->IsFlagSet(WEAPONFLAG_CANAIM)) {
 		CVector aimPos = GetRight() * 0.1f + GetForward() * 0.2f + GetPosition();
