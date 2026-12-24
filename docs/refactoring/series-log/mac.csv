@@ -39,3 +39,4 @@ mac-037,src/control/Script5Locate.cpp,smell nested and complex functions,2026-12
 mac-038,src/renderer/SpecialFXLights.cpp,smell nested and complex functions,2026-12-24 02:37,ca168ad26c,7.31,2,2026-12-24 02:37,4ecaefe5c0,7.77,kept
 mac-039,src/rw/TexRead.cpp,smell nested and complex functions,2026-12-24 02:41,088f12d161,8.01,0,2026-12-24 02:41,e7d1c3adba,8.01,undone
 mac-040,src/rw/TexRead.cpp,smell nested and complex functions,2026-12-24 02:43,ce30cba449,8.01,3,2026-12-24 02:43,359f4da042,8.52,kept
+mac-041,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,0af0a580f4,6.87,,,,,open
