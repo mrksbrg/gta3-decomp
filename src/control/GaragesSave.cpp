@@ -376,6 +376,13 @@ UpdateDoorOfGarage(CGarage &garage)
 		garage.UpdateDoorsHeight();
 }
 
+static void
+LoadCarTypesCollected(uint8 *&buf)
+{
+	for (int i = 0; i < TOTAL_COLLECTCARS_GARAGES; i++)
+		ReadSaveBuf(&CGarages::CarTypesCollected[i], buf);
+}
+
 void CGarages::Load(uint8* buf, uint32 size)
 {
 #ifdef FIX_GARAGE_SIZE
@@ -391,8 +398,7 @@ void CGarages::Load(uint8* buf, uint32 size)
 	ReadSaveBuf(&CarsCollected, buf);
 	ReadSaveBuf(&BankVansCollected, buf);
 	ReadSaveBuf(&PoliceCarsCollected, buf);
-	for (int i = 0; i < TOTAL_COLLECTCARS_GARAGES; i++)
-		ReadSaveBuf(&CarTypesCollected[i], buf);
+	LoadCarTypesCollected(buf);
 	ReadSaveBuf(&LastTimeHelpMessage, buf);
 	LoadCarsInSafeHouses(buf);
 	for (int i = 0; i < NUM_GARAGES; i++) {
