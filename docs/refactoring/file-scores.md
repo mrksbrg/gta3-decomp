@@ -4,13 +4,14 @@ Written by `tools/refactoring/ready.py` from `function-scores.csv`. Tested: faul
 executes. Noticed: the replay differed. The replays here did not compare pictures, so faults that only
 change a drawing count as not noticed.
 
-76 files, 12319 faults tested, 7631 noticed (61%), 25 files under 50%.
+78 files, 12486 faults tested, 7700 noticed (61%), 26 files under 50%.
 
 | File | Tested | Noticed | Share |
 | --- | ---: | ---: | ---: |
 | src/control/Bridge.cpp | 24 | 0 | 0% |
+| src/renderer/SpecialFX.cpp | 19 | 0 | 0% |
+| src/rw/VisibilityPlugins.cpp | 50 | 3 | 6% |
 | src/renderer/Shadows.cpp | 75 | 6 | 8% |
-| src/rw/VisibilityPlugins.cpp | 25 | 2 | 8% |
 | src/renderer/Skidmarks.cpp | 131 | 15 | 11% |
 | src/extras/custompipes.cpp | 111 | 13 | 11% |
 | src/rw/Lights.cpp | 42 | 6 | 14% |
@@ -21,8 +22,8 @@ change a drawing count as not noticed.
 | src/renderer/WaterLevel.cpp | 75 | 21 | 28% |
 | src/modelinfo/ModelInfo.cpp | 96 | 27 | 28% |
 | src/core/Accident.cpp | 10 | 3 | 30% |
-| src/renderer/Weather.cpp | 38 | 12 | 31% |
 | src/extras/screendroplets.cpp | 150 | 52 | 34% |
+| src/renderer/Weather.cpp | 67 | 24 | 35% |
 | src/core/Streaming.cpp | 150 | 55 | 36% |
 | src/core/References.cpp | 19 | 7 | 36% |
 | src/fakerw/fake.cpp | 62 | 23 | 37% |
@@ -35,12 +36,13 @@ change a drawing count as not noticed.
 | src/core/Frontend.cpp | 330 | 158 | 47% |
 | src/modelinfo/PedModelInfo.cpp | 20 | 10 | 50% |
 | src/modelinfo/TimeModelInfo.cpp | 4 | 2 | 50% |
-| src/modelinfo/VehicleModelInfo.cpp | 51 | 26 | 50% |
 | src/math/Matrix.cpp | 150 | 77 | 51% |
 | src/animation/CutsceneMgr.cpp | 77 | 40 | 51% |
 | src/core/Zones.cpp | 75 | 39 | 52% |
+| src/modelinfo/VehicleModelInfo.cpp | 75 | 39 | 52% |
 | src/core/EventList.cpp | 32 | 17 | 53% |
 | src/collision/ColTriangle.cpp | 13 | 7 | 53% |
+| src/renderer/Renderer.cpp | 37 | 20 | 54% |
 | src/peds/PedFight.cpp | 150 | 82 | 54% |
 | src/audio/DMAudio.cpp | 30 | 17 | 56% |
 | src/control/TrafficLights.cpp | 171 | 97 | 56% |
@@ -48,7 +50,6 @@ change a drawing count as not noticed.
 | src/control/GameLogic.cpp | 108 | 62 | 57% |
 | src/core/CdStream_win.cpp | 22 | 13 | 59% |
 | src/peds/PedIK.cpp | 25 | 15 | 60% |
-| src/renderer/Particle.cpp | 5 | 3 | 60% |
 | src/control/PathFind.cpp | 150 | 91 | 60% |
 | src/peds/PlayerPed.cpp | 150 | 92 | 61% |
 | src/core/World.cpp | 150 | 93 | 62% |
@@ -59,6 +60,7 @@ change a drawing count as not noticed.
 | src/animation/RpAnimBlend.cpp | 37 | 24 | 64% |
 | src/core/Cam.cpp | 1166 | 766 | 65% |
 | src/renderer/Coronas.cpp | 297 | 202 | 68% |
+| src/renderer/Particle.cpp | 38 | 26 | 68% |
 | src/control/CarCtrl.cpp | 1066 | 734 | 68% |
 | src/vehicles/DamageManager.cpp | 49 | 34 | 69% |
 | src/entities/Physical.cpp | 150 | 107 | 71% |
