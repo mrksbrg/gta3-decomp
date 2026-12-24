@@ -178,4 +178,4 @@ lap2-176,src/peds/PedCollide.cpp,smell CollideWithPed asks too much at once,2026
 lap2-177,src/peds/PedDamage.cpp,smell one way to tell the others in the car,2026-12-24 15:57,5882223489,5.22,1,2026-12-24 15:57,508b775efe,5.29,kept
 lap2-178,src/renderer/HudDraw.cpp,smell conditions of what the HUD shows have names,2026-12-24 15:57,15db3017d2,4.04,5,2026-12-24 15:59,221a373f9d,4.89,kept
 lap2-179,src/peds/PlayerWeapon.cpp,smell conditions about the camera and the weapon have no names,2026-12-24 16:03,0d8f0457c7,6.39,1,2026-12-24 16:03,7e62eedc78,6.68,kept
-lap2-180,src/peds/PlayerControl.cpp,smell conditions about the camera have no names,2026-12-24 16:04,3c549671c5,8.15,,,,,open
+lap2-180,src/peds/PlayerControl.cpp,smell conditions about the camera have no names,2026-12-24 16:04,3c549671c5,8.15,1,2026-12-24 16:04,a421a9040d,8.25,kept
