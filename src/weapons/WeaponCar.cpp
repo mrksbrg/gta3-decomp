@@ -149,6 +149,14 @@ FlinchFromShot(CPed *victimPed, int32 localDir)
 	asoc->blendDelta  = 8.0f;
 }
 
+static void
+TraceMiss(CWeaponInfo *info, CVector &source, const CVector &target)
+{
+	float norm = 30.0f/info->m_fRange;
+	CVector traceTarget = (target-source)*norm + source;
+	CBulletTraces::AddTrace(&source, &traceTarget);
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -282,9 +290,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 	}
 	else
 	{
-		float norm = 30.0f/info->m_fRange;
-		CVector traceTarget = (target-source)*norm + source;
-		CBulletTraces::AddTrace(&source, &traceTarget);
+		TraceMiss(info, source, target);
 	}
 
 	if ( shooter == FindPlayerVehicle() )
