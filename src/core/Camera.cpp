@@ -326,6 +326,24 @@ IsPlayerEnteringCar(void)
 }
 #endif
 
+static void
+FollowCarAtDoor(CCamera *camera, bool enteringCar, bool cantOpen)
+{
+	if((IsPlayerAtCarDoor()) && !cantOpen){
+		if(!enteringCar && camera->CarZoomIndicator != CAM_ZOOM_1STPRS)
+#ifdef GTA_PS2_STUFF
+// dunno if this has any amazing effects
+		{
+#endif
+			camera->pTargetEntity = PLAYER->m_pMyVehicle;
+		if(PLAYER->m_pMyVehicle == nil)
+			camera->pTargetEntity = PLAYER;
+#ifdef GTA_PS2_STUFF
+		}
+#endif
+	}
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
@@ -353,19 +371,7 @@ CCamera::UpdateTargetEntity(void)
 
 	FollowCarBeingEntered(this, cantOpen, enteringCar);
 
-	if((IsPlayerAtCarDoor()) && !cantOpen){
-		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS)
-#ifdef GTA_PS2_STUFF
-// dunno if this has any amazing effects
-		{
-#endif
-			pTargetEntity = PLAYER->m_pMyVehicle;
-		if(PLAYER->m_pMyVehicle == nil)
-			pTargetEntity = PLAYER;
-#ifdef GTA_PS2_STUFF
-		}
-#endif
-	}
+	FollowCarAtDoor(this, enteringCar, cantOpen);
 
 	FollowPlayerOutOfCar(this);
 }
