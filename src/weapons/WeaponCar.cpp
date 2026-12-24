@@ -372,6 +372,12 @@ IsBurntOut(CEntity *victim)
 	return victim->IsVehicle() && victim->bRenderScorched;
 }
 
+static bool
+IsOutsideTank(CEntity *victim, CEntity *shooter, CEntity *driver)
+{
+	return shooter != victim && driver != victim;
+}
+
 void
 CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CVector *target)
 {
@@ -399,7 +405,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 
 		ASSERT(victim!=nil);
 
-		if ( shooter != victim && driver != victim )
+		if ( IsOutsideTank(victim, shooter, driver) )
 		{
 			if ( !IsTrainHeliOrPlane(victim) )
 			{
