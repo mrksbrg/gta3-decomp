@@ -2301,3 +2301,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CWeapon::Fire,src/weapons/WeaponFire.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::LineUpPedWithCar,src/peds/PedLineUp.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::PedAnimAlignCB,src/peds/PedAlignToCar.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedAlignToCar.cpp CPed::PedAnimAlignCB: `enterDoor` may be unset where GiveUpAtLockedDoor() gets it, and the code before did not read it in every case. Set it first, hand it over by reference, or leave the condition that reads it where it was"
+2026-12-24,,E,QuickJackDriver,src/peds/PedAlignToCar.cpp,identical,19.44.35230,d06a7ceb3560,
