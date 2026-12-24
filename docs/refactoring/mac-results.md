@@ -287,6 +287,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 23:21 IDENTICAL `93b41438f8be1484ccb61741f847f26938fdd4ec` refactor(ParticleAdd): simplify CEntity::AddSteamsFromGround
 - 2026-12-24 23:21 NOT IDENTICAL `730156910046a61dbd505eff7da92df29e8dcc05` refactor(AudioLogicVehicle): simplify cAudioManager::ProcessSpecial: src/audio/AudioLogicVehicle.cpp:133 is a preprocessor line or switched off in this build, so the comparison cannot see the change: else {. Other settings do not prove it either: src/audio/AudioLogicVehicle.cpp does not compile with GTA_PS2 on before the change, so that setting proves nothing
 - 2026-12-24 23:20 NOT IDENTICAL `ceb8beff3c9fd5ddfde6e7d547587928539669d7` refactor(WaterLevelRender): simplify CWaterLevel::RenderWater: src/renderer/WaterLevelRender.cpp:319 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifndef MASTER. Other settings do not prove it either: not the same code in src/renderer/WaterLevelRender.cpp with FIX_BUGS off: CWaterLevel::RenderWater differs
 - 2026-12-24 23:20 NOT IDENTICAL `3d3855fdfd707c08b05de78aab1b3c3595e36527` refactor(Script3Commands700): simplify ProcessCommands700To799: not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs
