@@ -572,6 +572,12 @@ SetNearClipNearSource(CCamera *camera, CVector &fwd)
 		camera->SetNearClipScript(Max(fwd.Magnitude()*0.5f, 0.05f));
 }
 
+static bool
+HasNoWheelCam(CVehicle *veh)
+{
+	return veh->IsBoat() || veh->GetModelIndex() == MI_RHINO;
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -585,7 +591,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	case OBBE_WHEEL:
 		veh = FindPlayerVehicle();
 		if(veh){
-			if(veh->IsBoat() || veh->GetModelIndex() == MI_RHINO)
+			if(HasNoWheelCam(veh))
 				return true;
 			if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false, false, false, false, false))
 				return true;
