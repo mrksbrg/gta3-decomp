@@ -115,6 +115,14 @@ TakeLookOfRestingSheet(CVector &pos, COneSheet *sheet, uint32 &alpha)
 }
 
 static void
+FadeSheetByDistance(float camDist, uint32 &alpha, int rubbishVisibility)
+{
+	if(camDist >= RUBBISH_FADE_DIST)
+		alpha -= alpha*(camDist-RUBBISH_FADE_DIST)/(RUBBISH_MAX_DIST-RUBBISH_FADE_DIST);
+	alpha = (rubbishVisibility*alpha)/256;
+}
+
+static void
 RenderSheetsOfType(int type, COneSheet *sheets, int rubbishVisibility)
 {
 	COneSheet *sheet;
@@ -136,9 +144,7 @@ RenderSheetsOfType(int type, COneSheet *sheets, int rubbishVisibility)
 
 		float camDist = (pos - TheCamera.GetPosition()).Magnitude2D();
 		if(camDist < RUBBISH_MAX_DIST){
-			if(camDist >= RUBBISH_FADE_DIST)
-				alpha -= alpha*(camDist-RUBBISH_FADE_DIST)/(RUBBISH_MAX_DIST-RUBBISH_FADE_DIST);
-			alpha = (rubbishVisibility*alpha)/256;
+			FadeSheetByDistance(camDist, alpha, rubbishVisibility);
 
 			AddSheetToBuffer(sheet, pos, alpha);
 		}
