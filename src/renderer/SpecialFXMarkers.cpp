@@ -199,6 +199,15 @@ FindMarkerByIdentifier(uint32 identifier)
 	return pMarker;
 }
 
+static void
+SetPulsingAlpha(C3dMarker *pMarker, uint8 a, float someSin)
+{
+	if (someSin > 0.0f)
+		pMarker->m_Color.alpha = (float)a * 0.7f * someSin + a;
+	else
+		pMarker->m_Color.alpha = (float)a * 0.4f * someSin + a;
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
@@ -242,10 +251,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 		if (type == MARKERTYPE_ARROW) {
 			pos.z += 0.25f * pMarker->m_fStdSize * someSin;
 		} else if (type == MARKERTYPE_0) {
-			if (someSin > 0.0f)
-				pMarker->m_Color.alpha = (float)a * 0.7f * someSin + a;
-			else
-				pMarker->m_Color.alpha = (float)a * 0.4f * someSin + a;
+			SetPulsingAlpha(pMarker, a, someSin);
 		}
 		if (pMarker->m_nRotateRate) {
 			CVector pos = pMarker->m_Matrix.GetPosition();
