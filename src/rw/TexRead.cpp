@@ -72,6 +72,13 @@ destroyTexture(RwTexture *texture, void *data)
 	return texture;
 }
 
+static void
+DestroyTexDictionary(RwTexDictionary *texDict)
+{
+	RwTexDictionaryForAllTextures(texDict, destroyTexture, nil);
+	RwTexDictionaryDestroy(texDict);
+}
+
 RwTexDictionary*
 RwTexDictionaryGtaStreamRead(RwStream *stream)
 {
@@ -92,8 +99,7 @@ RwTexDictionaryGtaStreamRead(RwStream *stream)
 	while(numTextures--){
 		tex = RwTextureGtaStreamRead(stream);
 		if(tex == nil){
-			RwTexDictionaryForAllTextures(texDict, destroyTexture, nil);
-			RwTexDictionaryDestroy(texDict);
+			DestroyTexDictionary(texDict);
 			return nil;
 		}
 		RwTexDictionaryAddTexture(texDict, tex);
@@ -131,8 +137,7 @@ RwTexDictionaryGtaStreamRead1(RwStream *stream)
 
 		tex = RwTextureGtaStreamRead(stream);
 		if(tex == nil){
-			RwTexDictionaryForAllTextures(texDict, destroyTexture, nil);
-			RwTexDictionaryDestroy(texDict);
+			DestroyTexDictionary(texDict);
 			return nil;
 		}
 		RwTexDictionaryAddTexture(texDict, tex);
@@ -154,8 +159,7 @@ RwTexDictionaryGtaStreamRead2(RwStream *stream, RwTexDictionary *texDict)
 	while(numberTextures--){
 		tex = RwTextureGtaStreamRead(stream);
 		if(tex == nil){
-			RwTexDictionaryForAllTextures(texDict, destroyTexture, nil);
-			RwTexDictionaryDestroy(texDict);
+			DestroyTexDictionary(texDict);
 			return nil;
 		}
 		RwTexDictionaryAddTexture(texDict, tex);
