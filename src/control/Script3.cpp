@@ -57,6 +57,18 @@ IsCharTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
 	return isTouching;
 }
 
+static void
+TurnPedIfOnFoot(CPed *pPed, CVehicle *pVehicle, float heading)
+{
+	if (heading > TWOPI)
+		heading -= TWOPI;
+	if (!pVehicle) {
+		pPed->m_fRotationCur = heading;
+		pPed->m_fRotationDest = heading;
+		pPed->SetHeading(heading);
+	}
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -188,13 +200,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CVector2D sourcePos = pSourcePed->bInVehicle ? pVehicle->GetPosition() : pSourcePed->GetPosition();
 		CVector2D targetPos = pTargetPed->bInVehicle ? pTargetPed->m_pMyVehicle->GetPosition() : pTargetPed->GetPosition();
 		float angle = CGeneral::GetATanOfXY(sourcePos.x - targetPos.x, sourcePos.y - targetPos.y) + HALFPI;
-		if (angle > TWOPI)
-			angle -= TWOPI;
-		if (!pVehicle) {
-			pSourcePed->m_fRotationCur = angle;
-			pSourcePed->m_fRotationDest = angle;
-			pSourcePed->SetHeading(angle);
-		}
+		TurnPedIfOnFoot(pSourcePed, pVehicle, angle);
 		return 0;
 	}
 	case COMMAND_TURN_CHAR_TO_FACE_PLAYER:
