@@ -196,6 +196,14 @@ CAutomobile::TankControl(void)
 	}
 }
 
+static void
+StopAiming(CPed *driver, AnimationId animId)
+{
+	CAnimBlendAssociation *anim = RpAnimBlendClumpGetAssociation(driver->GetClump(), animId);
+	if(anim)
+		anim->blendDelta = -1000.0f;
+}
+
 void
 CAutomobile::DoDriveByShootings(void)
 {
@@ -222,18 +230,14 @@ CAutomobile::DoDriveByShootings(void)
 
 	if(lookingLeft || lookingRight){
 		if(lookingLeft){
-			anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-			if(anim)
-				anim->blendDelta = -1000.0f;
+			StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
 			anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
 			if(anim == nil || anim->blendDelta < 0.0f)
 				CAnimManager::AddAnimation(pDriver->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVEBY_LEFT);
 			else
 				anim->SetRun();
 		}else if(pDriver->m_pMyVehicle->pPassengers[0] == nil || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON){
-			anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-			if(anim)
-				anim->blendDelta = -1000.0f;
+			StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_LEFT);
 			anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
 			if(anim == nil || anim->blendDelta < 0.0f)
 				CAnimManager::AddAnimation(pDriver->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_DRIVEBY_RIGHT);
@@ -247,12 +251,8 @@ CAutomobile::DoDriveByShootings(void)
 		}
 	}else{
 		weapon->Reload();
-		anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_LEFT);
-		if(anim)
-			anim->blendDelta = -1000.0f;
-		anim = RpAnimBlendClumpGetAssociation(pDriver->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
-		if(anim)
-			anim->blendDelta = -1000.0f;
+		StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_LEFT);
+		StopAiming(pDriver, ANIM_STD_CAR_DRIVEBY_RIGHT);
 	}
 
 	// TODO: what is this?
