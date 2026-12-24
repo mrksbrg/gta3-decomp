@@ -23,6 +23,12 @@ IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, float fFrontX, float 
 	       && fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
 }
 
+static bool
+IsFadingWithDistance(float fDistToCam, float fDrawDistance)
+{
+	return fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f)));
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -37,7 +43,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 	{
 		float fDistToCam = Sqrt(fDistToCamSqr);
 
-		if ( fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f))) )
+		if ( IsFadingWithDistance(fDistToCam, fDrawDistance) )
 		{
 			//fDistToCam == 0             -> 4
 			//fDistToCam == fDrawDistance -> 0
