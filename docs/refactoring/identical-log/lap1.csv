@@ -1146,3 +1146,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CVehicle::CanBeDeleted,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CStreaming::AddModelsToRequestList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,identical,19.44.35230,d06a7ceb3560,
