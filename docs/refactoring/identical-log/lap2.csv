@@ -1334,3 +1334,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,ShouldLeaveDoorOpen,src/peds/PedExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,SwingHook,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,ReachForVehicle,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,DeliverVehicle,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
