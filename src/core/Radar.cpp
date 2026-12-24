@@ -1547,6 +1547,15 @@ CRadar::InitFrontEndMap()
 	m_radarRange = 1000.0f; // doesn't mean anything, just affects the calculation in TransformRadarPointToScreenSpace
 }
 
+static void
+SwitchBlink(uint32 &lastChange, bool &show)
+{
+	if (CTimer::GetTimeInMillisecondsPauseMode() - lastChange > 500) {
+		lastChange = CTimer::GetTimeInMillisecondsPauseMode();
+		show = !show;
+	}
+}
+
 void
 CRadar::DrawYouAreHereSprite(float x, float y)
 {
@@ -1554,10 +1563,7 @@ CRadar::DrawYouAreHereSprite(float x, float y)
 	static bool show = true;
 
 	if (show) {
-		if (CTimer::GetTimeInMillisecondsPauseMode() - lastChange > 500) {
-			lastChange = CTimer::GetTimeInMillisecondsPauseMode();
-			show = !show;
-		}
+		SwitchBlink(lastChange, show);
 	} else {
 		if (CTimer::GetTimeInMillisecondsPauseMode() - lastChange > 200) {
 			lastChange = CTimer::GetTimeInMillisecondsPauseMode();
