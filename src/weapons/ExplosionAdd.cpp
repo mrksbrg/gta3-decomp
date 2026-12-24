@@ -118,11 +118,71 @@ IsBoat(CEntity *entity)
 	return entity->IsVehicle() && ((CVehicle*)entity)->IsBoat();
 }
 
+static void
+ReportExplosion(const CVector &pos)
+{
+	CVector posGround = pos;
+	//posGround.z = 
+		CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
+	CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+}
+
+static void
+AddCarExplosionParticles(CEntity *victim, const RwRGBA &color)
+{
+	int rn = (CGeneral::GetRandomNumber() & 1) + 2;
+	for (int i = 0; i < rn; i++) {
+		CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, victim->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 3.5f, colMedExpl);
+		CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, victim->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
+	}
+	AddCarJetExplosions(victim);
+}
+
+static bool
+IsCarOnLand(CEntity *victim, bool isBoat)
+{
+	return victim != nil && !isBoat;
+}
+
+static void
+ShakeCameraAndPad(const CVector &pos)
+{
+	TheCamera.CamShake(0.6f, pos.x, pos.y, pos.z);
+	CPad::GetPad(0)->StartShake_Distance(300, 128, pos.x, pos.y, pos.z);
+}
+
+static void
+ReportCarExplosion(CEntity *victim, const CVector &pos, bool &isBoat)
+{
+	if (victim != nil) {
+		if (IsBoat(victim))
+			isBoat = true;
+		CEventList::RegisterEvent(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, victim, nil, 1000);
+	} else 
+		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
+}
+
+static void
+ReportGrenade(const CVector &pos)
+{
+	CVector posGround = pos;
+	posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, nil);
+	CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+}
+
+static void
+LightMolotov(const CVector &pos, bool &bDontExplode)
+{
+	CVector posGround = pos;
+	bool found;
+	posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, &found);
+	StartFireOnGround(found, posGround, bDontExplode);
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
 	CVector pPosn;
-	CVector posGround;
 
 	RwRGBA colorMedium = colMedExpl;
 	bool bDontExplode = false;
@@ -169,9 +229,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fPower = 300.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, nil);
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportGrenade(pos);
 		if (Distance(explosion.m_vecPosition, TheCamera.GetPosition()) < 40.0f)
 			CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
 		break;
@@ -181,10 +239,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fPower = 0.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 3000;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		bool found;
-		posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, &found);
-		StartFireOnGround(found, posGround, bDontExplode);
+		LightMolotov(pos, bDontExplode);
 		break;
 	}
 	case EXPLOSION_ROCKET:
@@ -203,20 +258,10 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 4250;
 		explosion.m_fPropagationRate = 0.5f;
 		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
-		if (explosion.m_pVictimEntity != nil) {
-			if (IsBoat(explosion.m_pVictimEntity))
-				explosion.m_bIsBoat = true;
-			CEventList::RegisterEvent(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, explosion.m_pVictimEntity, nil, 1000);
-		} else 
-			CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 1000);
+		ReportCarExplosion(explosion.m_pVictimEntity, pos, explosion.m_bIsBoat);
 
-		if (explosion.m_pVictimEntity != nil && !explosion.m_bIsBoat) {
-			int rn = (CGeneral::GetRandomNumber() & 1) + 2;
-			for (int i = 0; i < rn; i++) {
-				CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, explosion.m_pVictimEntity->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 3.5f, colMedExpl);
-				CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_pVictimEntity->GetPosition(), CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
-			}
-			AddCarJetExplosions(explosion.m_pVictimEntity);
+		if (IsCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat)) {
+			AddCarExplosionParticles(explosion.m_pVictimEntity, color);
 		}
 		break;
 	case EXPLOSION_HELI:
@@ -233,10 +278,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fPower = 150.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		//posGround.z = 
-			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportExplosion(pos);
 		break;
 	case EXPLOSION_BARREL:
 		explosion.m_fRadius = 7.0f;
@@ -244,30 +286,21 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
 		AddBarrelExplosionParticles(pos, colorMedium);
-		posGround = pos;
-		//posGround.z = 
-			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportExplosion(pos);
 		break;
 	case EXPLOSION_TANK_GRENADE:
 		explosion.m_fRadius = 10.0f;
 		explosion.m_fPower = 150.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		//posGround.z = 
-			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportExplosion(pos);
 		break;
 	case EXPLOSION_HELI_BOMB:
 		explosion.m_fRadius = 8.0f;
 		explosion.m_fPower = 50.0f;
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
-		posGround = pos;
-		//posGround.z = 
-			CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z + 4.0f, nil); // BUG? result is unused
-		CEventList::RegisterEvent(EVENT_EXPLOSION, posGround, 250);
+		ReportExplosion(pos);
 		break;
 	}
 	if (bDontExplode) {
@@ -278,7 +311,6 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	if (explosion.m_fPower != 0.0f && explosion.m_nParticlesExpireTime == 0)
 		CWorld::TriggerExplosion(pos, explosion.m_fRadius, explosion.m_fPower, culprit, (type == EXPLOSION_ROCKET || type == EXPLOSION_CAR_QUICK || type == EXPLOSION_MINE || type == EXPLOSION_BARREL || type == EXPLOSION_TANK_GRENADE || type == EXPLOSION_HELI_BOMB));
 
-	TheCamera.CamShake(0.6f, pos.x, pos.y, pos.z);
-	CPad::GetPad(0)->StartShake_Distance(300, 128, pos.x, pos.y, pos.z);
+	ShakeCameraAndPad(pos);
 	return true;
 }

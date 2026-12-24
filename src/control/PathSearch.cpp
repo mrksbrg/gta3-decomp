@@ -204,6 +204,24 @@ IsTargetOnStart(CPathFind *paths, CTreadable *startObj, int32 startNodeId, int32
 	return startNodeId < 0 && paths->m_mapObjects[paths->m_pathNodes[targetNodeId].objectIndex] == startObj;
 }
 
+static int
+FindNearestStartNode(CPathFind *paths, uint8 type, CTreadable *startObj, const CVector &start, CPathNode *&curNode, int16 *pNumNodes)
+{
+	int i;
+	int minDist = MAX_DIST;
+	*pNumNodes = 1;
+	for(i = 0; i < 12; i++){
+		if(startObj->m_nodeIndices[type][i] < 0)
+			break;
+		int dist = (paths->m_pathNodes[startObj->m_nodeIndices[type][i]].GetPosition() - start).Magnitude();
+		if(paths->m_pathNodes[startObj->m_nodeIndices[type][i]].distance + dist < minDist){
+			minDist = paths->m_pathNodes[startObj->m_nodeIndices[type][i]].distance + dist;
+			curNode = &paths->m_pathNodes[startObj->m_nodeIndices[type][i]];
+		}
+	}
+	return minDist;
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -272,17 +290,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 	// Find out whence to start tracing back
 	CPathNode *curNode;
 	if(startNodeId < 0){
-		int minDist = MAX_DIST;
-		*pNumNodes = 1;
-		for(i = 0; i < 12; i++){
-			if(startObj->m_nodeIndices[type][i] < 0)
-				break;
-			int dist = (m_pathNodes[startObj->m_nodeIndices[type][i]].GetPosition() - start).Magnitude();
-			if(m_pathNodes[startObj->m_nodeIndices[type][i]].distance + dist < minDist){
-				minDist = m_pathNodes[startObj->m_nodeIndices[type][i]].distance + dist;
-				curNode = &m_pathNodes[startObj->m_nodeIndices[type][i]];
-			}
-		}
+		int minDist = FindNearestStartNode(this, type, startObj, start, curNode, pNumNodes);
 		SetFirstNode(curNode, nodes, pNumNodes, maxNumNodes);
 		StoreDistance(pDist, minDist);
 	}else

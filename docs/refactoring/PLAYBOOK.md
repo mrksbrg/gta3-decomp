@@ -141,6 +141,10 @@ switch, a case may do `return 5;` instead. `x` must have the type that the funct
 `break` must be the switch's own. A case that sets nothing must still return the first value of
 `x`. The step needs the same proof as any other.
 
+`if(E) return true; break;` in a case may become `return E;` when `E` is a real `bool` (not a number
+or a pointer), only `return false;` follows the switch, the `break` is the switch's own, and no case
+falls through into this one or out of it. The same proof is needed.
+
 ---
 
 ## Recipe P - Named Predicate
@@ -189,11 +193,14 @@ early split needs its own decision.
 1. Group functions that share a `static` variable or an obvious theme.
 2. Move the group, unchanged, to a new `.cpp` beside the original
    (`Ped.cpp` -> `PedWander.cpp`), with the includes it needs. Declarations stay in the
-   existing header.
+   existing header. Those that stood in the `.cpp` and that both files need go to one new header, see below.
 3. premake globs the sources; `step.py` regenerates the project for new files.
 4. Declare a global that both files use with `extern` in the new file. A `#define` may be repeated there
    with exactly the same text. A `static` function that
    both call may be copied, unchanged, if it holds no `static` data itself.
+   So may a `const` with a constructor (the menu's colours) if the constructor only stores its
+   arguments, all values are plain numbers or other such constants, the line and the `#if` around
+   it are the same in both files, nobody takes its address, and nothing uses it before main.
 5. Commit with `step.py --recipe S --function <a moved function> --commit`. It checks that
    every function and line moved unchanged and under the same `#if` conditions, replays at
    once, and records the split in `docs/refactoring/splits/<lane>.csv`.
@@ -208,12 +215,48 @@ start-up through an address stored in a variable would escape this.) On a Mac th
 for the computer that replays. `python tools/refactoring/identical.py range --all COMMIT^..COMMIT`
 does it for any split.
 
+**One new header for shared declarations** (since 2026-12-24 12:40). If both files need an `enum`, `struct`,
+`union` or `typedef`, an `inline` or `static inline` function, or a `#define` that one of these uses, move them
+to one small header beside the original, such as `RendererShared.h`. Rules, all checked by `step.py`:
+
+- `#pragma once` or an include guard, the includes that the declarations need, and nothing else.
+- Every declaration word for word as it was, in the same order, under the same `#if`, and gone from the `.cpp`.
+- No variables, also no `static` or `const` ones, no `static` data in the functions or structs, and no use of
+  names that the original declares itself and keeps.
+- Every file that needs it includes it once, as the last `#include` at the top. At least two files of the
+  split do, and no other file.
+- No other file in `src/` declares a type or an inline function of that name, or has a file of that name.
+- The compiled code of such a split is always compared, whatever the file's mutation score. On a Mac that
+  is left pending for the computer that replays.
+
+A `static` function that is not `inline` is copied, as in point 4, not moved to the header.
+
 Do not split if a `static` function or variable would have to lose its `static`.
 
 Mutants, coverage and ready functions stay recorded under the original file. The tools find
 them through these lists, by function name and unchanged line text, and refuse a function
 they cannot trace. Run `ready.py` after a split: it lists the moved functions under their new
 file. A file's 50% bar stays that of the original.
+
+---
+
+## Recipe N - Never-Compiled Code
+
+**Use when:** a function is large because of code that no build setting compiles.
+
+**Only for blocks that the owner has approved.** They are listed in `APPROVED` in
+`tools/refactoring/dead.py`; at the moment two: the `#if 0` version of
+`CStreaming::LoadAllRequestedModels`, and what `TIDY_UP_PBP` switches off in
+`CMenuManager::ProcessButtonPresses`. Another block needs a new approval first.
+
+**How:** delete the lines, with the `#` lines of this one condition. Add nothing and change nothing
+else. Then `step.py --recipe N --function CMenuManager::ProcessButtonPresses --commit`.
+
+It passes only if the macro is defined in that same file and nothing else can decide it, if the file
+is the same line by line once the condition is decided, and if the compiled code is identical. A
+replay does not count instead. `python tools/refactoring/dead.py` says beforehand whether it fits.
+Delete within the approved function only: another function's `#ifdef TIDY_UP_PBP` stays, and so
+does the `#define` while something uses it.
 
 ---
 
@@ -358,9 +401,17 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
   42% of the extractions and 27% of the deduplications were identical. A helper must disappear
   into its caller by itself. Do not add `inline` or `__forceinline` for it, and no other tricks:
   readability comes first. If it does not come out identical, revert.
-- **Refused as well**, since the comparison cannot see it: a change in code that `#if` switches
-  off in this build, in a preprocessor line, or in a function that leaves nothing in the object
-  file.
+- **Refused as well**, since the comparison cannot see it: a change in a function that leaves
+  nothing in the object file.
+- **Code behind `#if`:** a change in lines that this build switches off, or in the order of `#if` lines,
+  is accepted only if the code is identical under every other setting of the switches in and around
+  the changed functions too, each compiled before and after the step (`settings.py`, at most 32
+  settings). `GTA_VERSION` is tried once for each way the conditions can turn out. Refused: a setting that did not
+  compile before the step, `#if 0`, a changed `#define`, a changed line outside functions, a changed
+  header, and a switch that is compared by its value or that `config.h` does not decide. A block that goes unchanged into
+  another function, such as a helper right above, is compared as well; a setting that did not compile before the step
+  either is then named in the commit (`Not-compared:`), and a person has to read that block. The rule
+  against moving code into or out of a branch stays: a helper takes the whole block with it.
 - **Limit:** the proof holds for this compiler and this build only. Another compiler, or the
   other platforms of the project, may treat the two texts differently. A branch that the compiler
   drops inside a living function (`if(false)`) is not seen either: reread your diff.
@@ -394,7 +445,10 @@ python tools/refactoring/replayed.py                       # only this check: wh
   a statement before or after an executed one in the same block, a helper whose call is executed,
   a guard's `return` that a run must have taken. **A named condition** counts where the same condition
   stood before and the runs evaluated all its operands: `a || b` where no run gets to `b` needs
-  identical code, and of a condition over several lines each line counts by itself. The rules are in `replayed.py`. When they decide
+  identical code, and of a condition over several lines each line counts by itself. A one-line helper
+  whose parameters have other names (`return f > min && f < max;`) counts if every call of it, with its arguments
+  filled in, is word for word a condition that stood in the same function before, as often as before,
+  and at each of those places a run evaluated all of it. The rules are in `replayed.py`. When they decide
   nothing, the answer is no. Compared with a new measurement of the code of 2026-12-23 17:55, on 6,287
   lines that the campaign had written: 4,043 called executed and right, none that no run executes
   (one template could not be compared), and 825 executed lines that it could not tell.
@@ -485,3 +539,22 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 02:20 | win | Seven more short runs (104 in all): controller setups 1 to 3 on foot and in cars, a start without settings, the chase camera that scripts use under roofs and on slopes, a wall beside the rocket launcher. | They execute 287 more places in the code (47,852 to 48,139 of 78,806), among them the cheat codes in `Pad.cpp`, the roof branches of `CCam::WorkOutCamHeightWeeCar` and the lowrider's hydraulics. The 97 runs before them stay identical with the longer harness; each new run repeats exactly, also with disturbed timing. |
 | 2026-12-24 02:25 | win | Eight more short runs (112 in all): fire engine, ambulance, coach, bus, a train and a plane with the view turned, police chases with a rifle or petrol bombs. | They execute 383 more places in the code (48,139 to 48,522 of 78,806), among them the change of islands in `Collision.cpp` and `CPed::Solicit`. Each repeats exactly, also with disturbed timing. The harness is unchanged. |
 | 2026-12-24 03:25 | win | `PASSED: <branch> at <commit>, merged with master` in a results file now means: played by itself with that master. A branch that was only played together with others is named in one line with them. | Pull requests are merged one at a time. A branch that is in a pull request, or has a newer one after it is played by itself in the next round, and again when master has moved. |
+| 2026-12-24 09:20 | win | Seven more short runs (119 in all): every page of the menu, binding every key, playing with every key and button, the cheats. | They execute 3,155 more places in the code (48,522 to 51,677 of 78,806), most of them in `Frontend*.cpp` and `ControllerConfig.cpp`. The 112 runs before them stay identical with the longer harness; each new run repeats exactly, also with disturbed timing. |
+| 2026-12-24 09:20 | win | The harness fills the memory of new objects with zeros. | The original reads some fields that it never sets, so about one start in ten went its own way in one new run (3 of 32). With a fixed value all 48 repeats agree. |
+| 2026-12-24 09:20 | win | The harness writes textures, render states and the vertices of 3D effects to a file beside the trace (`<trace>.draws.csv`), and `gate.py` can compare it. In force since 24 December, 11:05. | The trace missed a wrong weapon picture, a wrong texture filter and wrong fog; the new file shows each of them in 2,999 of 3,000 frames. Not covered: models (cars, people, buildings) and the settings of shaders. The trails of bullets are left out, as the original draws them differently from run to run (`CWeapon::FireInstantHit` gives a shot that hits nothing an end point that was never set): a step in `CBulletTraces` needs identical code. |
+| 2026-12-24 09:35 | win | On Windows, `step.py` compares the compiled code of every step that touches no header (splits and Recipes A and M apart), also for ready functions. The same code is recorded in the commit and needs no replay of its own. | Such steps were marked "Replay: pending" although the compiler had nothing to change, and they filled the rounds. Where the code differs, nothing changes for a ready function. |
+| 2026-12-24 09:35 | win | Recipe G: `if(E) return true; break;` may become `return E;` under four conditions. | Asked for by a lane; the plain `return` is one path less to read. |
+| 2026-12-24 09:35 | win | One more short run (120 in all): everything that scripts put on the screen and the radar, from markers in all colours to the pager. | It executes 537 more places in the code (51,677 to 52,214 of 78,806), most of them in `Hud.cpp`, `Messages.cpp`, `Radar.cpp` and `Pager.cpp`. It repeats exactly, also with disturbed timing. |
+| 2026-12-24 09:42 | win | In the newer coverage map, a run counts when the clang build plays the same game, also if the hash of its 2D draws differs while their number is the same. | Clang rounds some coordinates otherwise. In 16 of the 17 runs left out so far, today's master and the original play exactly the same when both are built with clang. Eleven of them differ only in that hash and count now; six stay out. |
+| 2026-12-24 10:10 | win | `replayed.py`: a `case` label counts as reached as before if it is alone on its line and there once, its `switch` is the same and is reached, and nothing falls through into it. | `return E;` for `if(E) return true; break;` was refused although runs enter the case. Cases that no run enters are still refused. |
+| 2026-12-24 10:10 | win | Recipe N: delete never-compiled code, from a fixed list of approved blocks, with identical code only. | The owner approved two blocks. |
+| 2026-12-24 10:10 | win | In the first coverage map, the two cheat runs `s64` no longer prove that a line is executed. | They play otherwise when the original is built with clang, and were missing in the list of such runs since 09:31. |
+| 2026-12-24 11:05 | win | Drawing steps count on the replay again: `gate.py` compares the draws files, and fails a build that wrote none. | The original three times, master and two lanes' branches draw the same in all runs. |
+| 2026-12-24 11:05 | win | Two more runs (122 in all): radar icons on cars, people and objects; every key asked for. | They execute 236 more places, among them all of `GetIsKeyboardKeyJustDown`. |
+| 2026-12-24 11:05 | win | The computer's own mouse stays out of a run. | In one of the first plays of the run that asks for every key, the player differed for 26 frames; most likely the real mouse reached the game, whose window was in the foreground. With pretended clicks, 3 of 9 runs differed before and none after the change. |
+| 2026-12-24 11:10 | win | Recipe S: a `const` whose constructor only stores plain values may be in both files. A `static const char *` that is copied is refused also where the compiled code is not compared. | `Frontend.cpp` could not be split because of its 15 colours. Checked in the text and, for files without enough mutation evidence, in the compiled code. |
+| 2026-12-24 11:45 | win | Recipe S: a constant that stays in the original may read one that both files have (`SLIDERON_COLOR = SELECTEDMENUOPTION_COLOR`). In every file the constant that is read must come first. A failed assertion ends a run and goes to its trace. | The check took the original's own start-up code for another file's. The order was not checked before: a constant that reads a later one gets zeros. All 134 splits made so far pass. A window waited for a click, and after Ignore the run went on. |
+| 2026-12-24 11:50 | win | Recipes A and M: `reach.py` follows lines through earlier steps and reads the newer coverage map, with the code of `replayed.py`. The rule is the same: runs execute every changed line, each caller's too. | It refused every line that an earlier step had written. Runs that only the coverage builds play this way no longer count, as for *Replayed lines*. Checked on the steps of these recipes so far: 141 more of their lines are known to be executed, and none is lost. |
+| 2026-12-24 12:00 | win | Recipe S: several splits in a row may repeat the same constants. In the check of what runs before main, a name that belongs to one file (`static`, or a `const` without `extern`) is another thing than the same name in another file. | The second split of `Frontend.cpp` was refused because of the colours that the first had copied. A constant that files share, and a call into the new file before main, are still refused. The earlier splits that move a global with a constructor pass again. |
+| 2026-12-24 12:40 | win | Recipe S may move enums, structs, typedefs, inline functions and the #defines they use, which both files need, to one new header, unchanged. The compiled code of such a split is always compared. | Splits of AudioLogicVehicle, AudioLogicScriptObject and Renderer were refused only because both halves need such declarations. Tried on all three: accepted with the header, refused with one changed enum value or another order. All 130 earlier splits pass as before. |
+| 2026-12-24 13:50 | win | Three gaps in the checks: (1) a whole `#if` block that moves into a helper right above its function is compared under the other settings too; (2) in a split, a warning that moved with its line is not new, counted against the original before the split; (3) a constant with a constructor may stand in a new file inside one more `#if` than in the original. | (1) The order of the lines in the file stayed the same, so a step passed although its other half no longer compiled. (2) and (3) refused splits that were right (`re3.cpp`, `Frontend.cpp`). |

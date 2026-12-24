@@ -74,3 +74,14 @@ freeroam,controls=classic,armed,weapon=m16,pad=1,wanted=3,acts=car,carview=top
 freeroam,car=bus,pad=1,wanted=4,carview=far
 freeroam,cesna,input=look
 # leave out: s52_seed2 s52_seed3 s53_seed2 s53_seed3 s54_seed2 s54_seed3 s55_seed2 s55_seed3 s56_seed2 s56_seed3 s57_seed2 s57_seed3 s58_seed2 s58_seed3 s59_seed2 s59_seed3
+# The menu's pages, every key and mouse button, and the cheats.
+freeroam,car=taxi,menu=tour
+freeroam,menu=tour
+freeroam,menu=keys
+freeroam,car=taxi,input=keys
+freeroam,cheats
+freeroam,hud
+freeroam,icons
+freeroam,input=keys,probe
+# seed 5: 61
+# leave out: s60_seed2 s60_seed3 s61_seed1 s61_seed3 s62_seed2 s62_seed3 s63_seed1 s63_seed3 s64_seed3 s65_seed2 s65_seed3 s66_seed2 s66_seed3 s67_seed2 s67_seed3

@@ -336,6 +336,17 @@ SprintOrStartSprint(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAn
 	}
 }
 
+static void
+StartWalking(CPlayerPed *player, CAnimBlendAssociation *&curWalkStartAssoc)
+{
+	if (curWalkStartAssoc) {
+		curWalkStartAssoc->blendAmount = 1.0f;
+		curWalkStartAssoc->blendDelta = 0.0f;
+	} else {
+		curWalkStartAssoc = CAnimManager::AddAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_STARTWALK);
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -399,12 +410,7 @@ CPlayerPed::SetRealMoveAnim(void)
 
 		} else {
 			if (curIdleAssoc) {
-				if (curWalkStartAssoc) {
-					curWalkStartAssoc->blendAmount = 1.0f;
-					curWalkStartAssoc->blendDelta = 0.0f;
-				} else {
-					curWalkStartAssoc = CAnimManager::AddAnimation(GetClump(), m_animGroup, ANIM_STD_STARTWALK);
-				}
+				StartWalking(this, curWalkStartAssoc);
 				RestartWalkAndRun(curWalkAssoc, curRunAssoc);
 
 				DeleteIdleAnims(this, curIdleAssoc, curSprintAssoc);

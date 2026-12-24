@@ -58,6 +58,85 @@ PushBody(CPhysical *B, const CVector &fB, const CVector &pointposB)
 	}
 }
 
+static float
+GetSpeedAfterHit(CPhysical *A, CPhysical *B, float speedA, float speedSum)
+{
+	float eA;
+
+	if(A->bHasHitWall)
+		eA = speedSum;
+	else
+		eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+	return eA;
+}
+
+static bool
+IsPlayerPushingWreck(CPhysical *A, CPhysical *B)
+{
+	return A->IsPed() && ((CPed*)A)->IsPlayer() && B->IsVehicle() &&
+	       (B->GetStatus() == STATUS_ABANDONED || B->GetStatus() == STATUS_WRECKED || A->bHasHitWall);
+}
+
+static float
+GetMassFactorAgainst(CPhysical *A, CPhysical *B, bool &ispedcontactA)
+{
+	float massFactorA;
+
+	if(B->bPedPhysics){
+		massFactorA = 10.0f;
+		if(B->IsPed() && ((CPed*)B)->m_pCurrentPhysSurface == A)
+			ispedcontactA = true;
+	}else
+		massFactorA = A->bIsHeavy ? 2.0f : 1.0f;
+	return massFactorA;
+}
+
+static float
+GetMassFactorOfHitBody(CPhysical *A, CPhysical *B, bool &ispedcontactB)
+{
+	float massFactorB;
+
+	if(A->bPedPhysics){
+		if(IsPlayerPushingWreck(A, B))
+			massFactorB = 2200.0f / B->m_fMass;
+		else
+			massFactorB = 10.0f;
+
+		if(A->IsPed() && ((CPed*)A)->m_pCurrentPhysSurface == B)
+			ispedcontactB = true;
+	}else
+		massFactorB = B->bIsHeavy ? 2.0f : 1.0f;
+	return massFactorB;
+}
+
+static void
+DampVehicleImpulse(CPhysical *A, const CColPoint &colpoint, CVector &fA, CVector &pointposA)
+{
+	fA.x *= 1.4f;
+	fA.y *= 1.4f;
+	if(colpoint.normal.z < 0.7f)
+		fA.z *= 0.3f;
+	if(A->GetStatus() == STATUS_PLAYER)
+		pointposA *= 0.8f;
+	if(CWorld::bNoMoreCollisionTorque){
+		A->ApplyFrictionMoveForce(fA*-0.3f);
+		A->ApplyFrictionTurnForce(fA*-0.3f, pointposA);
+	}
+}
+
+static void
+PushPed(CPhysical *A, CVector &fA, bool ispedcontactB)
+{
+	if(!A->bInfiniteMass){
+		if(fA.z < 0.0f) fA.z = 0.0f;
+		if(ispedcontactB){
+			fA.x *= 2.0f;
+			fA.y *= 2.0f;
+		}
+		A->ApplyMoveForce(fA);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -69,25 +148,10 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 	bool ispedcontactB = false;
 
 	float massFactorA;
-	if(B->bPedPhysics){
-		massFactorA = 10.0f;
-		if(B->IsPed() && ((CPed*)B)->m_pCurrentPhysSurface == A)
-			ispedcontactA = true;
-	}else
-		massFactorA = A->bIsHeavy ? 2.0f : 1.0f;
+	massFactorA = GetMassFactorAgainst(A, B, ispedcontactA);
 
 	float massFactorB;
-	if(A->bPedPhysics){
-		if(A->IsPed() && ((CPed*)A)->IsPlayer() && B->IsVehicle() &&
-		   (B->GetStatus() == STATUS_ABANDONED || B->GetStatus() == STATUS_WRECKED || A->bHasHitWall))
-			massFactorB = 2200.0f / B->m_fMass;
-		else
-			massFactorB = 10.0f;
-
-		if(A->IsPed() && ((CPed*)A)->m_pCurrentPhysSurface == B)
-			ispedcontactB = true;
-	}else
-		massFactorB = B->bIsHeavy ? 2.0f : 1.0f;
+	massFactorB = GetMassFactorOfHitBody(A, B, ispedcontactB);
 
 	float speedA, speedB;
 	if(B->GetIsStatic()){
@@ -184,10 +248,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float speedSum = Max(0.0f, DotProduct(B->m_vecMoveSpeed, colpoint.normal));
 		// A has moved into B
 		if(speedA < speedSum){
-			if(A->bHasHitWall)
-				eA = speedSum;
-			else
-				eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
 			impulseA = (eA-speedA) * A->m_fMass * massFactorA;
 			if(!A->bInfiniteMass)
 				A->ApplyMoveForce(colpoint.normal*(impulseA/massFactorA));
@@ -202,26 +263,13 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
 		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
-			if(A->bHasHitWall)
-				eA = speedSum;
-			else
-				eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
-			if(B->bHasHitWall)
-				eB = speedSum;
-			else
-				eB = speedSum - (speedB - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
 			impulseA = (eA - speedA) * mA;
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
 			CVector fB = colpoint.normal*(-impulseB/massFactorB);
-			if(!A->bInfiniteMass){
-				if(fA.z < 0.0f) fA.z = 0.0f;
-				if(ispedcontactB){
-					fA.x *= 2.0f;
-					fA.y *= 2.0f;
-				}
-				A->ApplyMoveForce(fA);
-			}
+			PushPed(A, fA, ispedcontactB);
 			if(!B->bInfiniteMass && !ispedcontactB){
 				B->ApplyMoveForce(fB);
 				B->ApplyTurnForce(fB, pointposB);
@@ -237,14 +285,8 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float mB = B->m_fMass*massFactorB;
 		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
-			if(A->bHasHitWall)
-				eA = speedSum;
-			else
-				eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
-			if(B->bHasHitWall)
-				eB = speedSum;
-			else
-				eB = speedSum - (speedB - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
 			impulseA = (eA - speedA) * mA;
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
@@ -266,29 +308,14 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
 		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
-			if(A->bHasHitWall)
-				eA = speedSum;
-			else
-				eA = speedSum - (speedA - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
-			if(B->bHasHitWall)
-				eB = speedSum;
-			else
-				eB = speedSum - (speedB - speedSum) * (A->m_fElasticity+B->m_fElasticity)/2.0f;
+			eA = GetSpeedAfterHit(A, B, speedA, speedSum);
+			eB = GetSpeedAfterHit(B, A, speedB, speedSum);
 			impulseA = (eA - speedA) * mA;
 			impulseB = -(eB - speedB) * mB;
 			CVector fA = colpoint.normal*(impulseA/massFactorA);
 			CVector fB = colpoint.normal*(-impulseB/massFactorB);
 			if(A->IsVehicle() && !A->bHasHitWall){
-				fA.x *= 1.4f;
-				fA.y *= 1.4f;
-				if(colpoint.normal.z < 0.7f)
-					fA.z *= 0.3f;
-				if(A->GetStatus() == STATUS_PLAYER)
-					pointposA *= 0.8f;
-				if(CWorld::bNoMoreCollisionTorque){
-					A->ApplyFrictionMoveForce(fA*-0.3f);
-					A->ApplyFrictionTurnForce(fA*-0.3f, pointposA);
-				}
+				DampVehicleImpulse(A, colpoint, fA, pointposA);
 			}
 			if(B->IsVehicle() && !B->bHasHitWall){
 				fB.x *= 1.4f;

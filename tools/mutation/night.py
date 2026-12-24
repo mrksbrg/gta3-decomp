@@ -182,6 +182,32 @@ def bring_tools(tree):
             shutil.copyfile(path, os.path.join(tree, "tools", folder, os.path.basename(path)))
 
 
+DRIVER = "src/extras/harness.cpp"  # the test driver: no mutant is in it
+
+
+def no_windows(text):
+    """The driver of the plan's game code, changed so that a failed assertion ends the run as a crash.
+    Without this a window waits for a click, and a click on Ignore lets the game go on. The hook is
+    that of today's driver; in a run without a failed assertion it does nothing."""
+    today = open(os.path.join(HERE, "..", "..", DRIVER), encoding="utf-8").read()
+    first = today.index("// A failed assertion opens a window")
+    last = today.index("\n}\n", today.index("HookMessageBox(void)", first)) + 3
+    place, start = "LONG WINAPI\nHarnessCrashFilter(", "SetUnhandledExceptionFilter(HarnessCrashFilter);\n"
+    if text.count(place) != 1 or text.count(start) != 1:
+        raise SystemExit("the driver of %s is not as expected: %s" % (SOURCE, DRIVER))
+    at = text.rindex("static ", 0, text.index(place) + 1)
+    text = text[:at] + today[first:last] + "\n" + text[at:]
+    return text.replace(start, start + "\t\tHookMessageBox();\n")
+
+
+def bring_driver(tree):
+    path = os.path.join(tree, *DRIVER.split("/"))
+    with open(path, encoding="utf-8") as f:
+        text = no_windows(f.read())
+    with open(path, "w", encoding="utf-8", newline="\r\n") as f:
+        f.write(text)
+
+
 def split_name(text):
     """"queue:150" -> ("queue", 150); 0 = all of its mutants."""
     name, _, most = text.partition(":")
@@ -310,11 +336,12 @@ def main():
             progress(out[n], n, a.lanes)
         return 0
     if os.path.exists(tree):
-        git("checkout", "--quiet", "--", "tools", cwd=tree)  # what bring_tools() put there
+        git("checkout", "--quiet", "--", "tools", DRIVER, cwd=tree)  # what bring_tools() and bring_driver() put there
     gate.prepare_worktree(tree, start_commit())
     if git("status", "--porcelain", "--", "src", cwd=tree).stdout.strip():
         raise SystemExit("%s has changes in src/" % tree)
     bring_tools(tree)
+    bring_driver(tree)
     ready = {n: unpack(tree, *split_name(n)) for n in a.lists}
     ok, errors, _ = machine.build(tree, regenerate=True)
     if not ok:

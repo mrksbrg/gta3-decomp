@@ -58,6 +58,10 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
   - `menu`: open the pause menu and switch input to single taps of D-pad, Cross,
     Triangle, Circle and Start, so the run wanders through the menu pages (and sometimes
     resumes, restarts or quits)
+  - `menu=tour`: open every page of the menu in turn, with random buttons, keys, mouse
+    positions and clicks; `menu=keys`: bind every key and mouse button on the keyboard page;
+    `input=keys`: play with each key and button in turn; `cheats`: type the cheats;
+    `hud`: everything scripts put on the screen and the radar. The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
   written as `#` comment lines in the trace. `scenarios.txt` is the standard suite.
@@ -66,6 +70,17 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
 - `-harness-jitter=MS`: sleep a random 0..MS ms at several points of every frame, seeded
   from the wall clock. A correct harness writes the same trace anyway; use it for the
   self-check (`compare.py --jitter 3`).
+- `-harness-fill=N`: new objects get memory filled with the byte N instead of 0. The game reads
+  some fields that it never sets; without a fixed value about one start in ten went its own way.
+- `<trace>.draws.csv` is written beside every trace: per frame a hash of the texture names and
+  render states of the 2D draws, the same for the immediate-mode 3D draws (shadows, particles,
+  glass, water), and a hash of the vertices of those. Bullet trails are left out: the original
+  draws them differently from run to run. `gate.py` compares it and
+  refuses a build that wrote none. `draws_baseline.py` installs the baseline's files and marks what varies in the original. With `-harness-detail` the detail log has one `T2` or `T3` line per draw. Models
+  (atomics) are not covered.
+- The computer's own mouse stays out of a run, also when a game window comes to the foreground and
+  somebody clicks (since 2026-12-24; `TEST_REAL_MOUSE` in `harness.cpp` builds a game that
+  pretends this). `icons` puts radar icons on cars, people and objects; `probe` asks about every key.
 - `-harness-stack-draw=FRAME:CALL`: write the call stack of one 2D draw to
   `harness_stack.txt` (with the detail log's `D` lines, this finds who draws what).
 - `-harness-detail`: also writes `<trace>.detail.txt` with, per frame, each running
@@ -230,7 +245,9 @@ mission scripts (`Script*.cpp` 17-35%), `Garages.cpp` 26%, `save/`.
 - **Coverage.** About 49% of lines with the scenario suite (see Coverage). Missions, the
   menu, garages and saving are barely reached; save-game starts (`-harness-load`, untested)
   or menu driving would be needed.
-- **Not in the trace:** 3D rendering (only 2D draws are hashed). Audio is checked as requests; the mixing, streaming and radio code
+- **Not in the trace:** models (cars, people, buildings); of the drawing, only the 2D and
+  immediate-mode 3D draws are compared, the latter and all textures and render states in
+  `<trace>.draws.csv`. Audio is checked as requests; the mixing, streaming and radio code
   in the sample manager and music manager is not.
 - **The menu (`Frontend.cpp`, 20% covered).** The random walk reaches the pages near the
   top of the menu; deep option pages, the load/delete flows (the user-files folder is

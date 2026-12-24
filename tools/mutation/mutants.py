@@ -31,6 +31,7 @@ build/re3.vcxproj (Release, win-amd64-librw_d3d9-oal), so run premake first.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -76,10 +77,12 @@ def dump_ast(path):
     open(rsp, "w").write(" ".join(compile_flags()))
     open(cmdf, "w").write('@call "%s" >nul\r\n@"%s" @"%s" -fsyntax-only -Xclang -ast-dump=json "%s" > "%s"\r\n'
                           % (VCVARS, CLANG_CL, rsp, path, out))
-    subprocess.run(["cmd", "/c", cmdf], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    with open(out, encoding="utf-8") as f:
-        ast = json.load(f)
-    return ast
+    try:
+        subprocess.run(["cmd", "/c", cmdf], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        with open(out, encoding="utf-8") as f:
+            return json.load(f)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)  # about 90 MB for every file
 
 
 class Walker:

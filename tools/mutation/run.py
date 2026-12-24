@@ -165,16 +165,55 @@ def run_game(exe, game_dir, args, timeout):
     return timed_out, seconds
 
 
+MEMORY = 3 << 30  # bytes for one game, which needs less than half a gigabyte
+
+
+def limit_memory(proc, size=MEMORY):
+    """A fault in a loop can ask for memory without end: on 2026-12-24 one game took 18 GB and the
+    computer stood still for minutes. Over the limit the game gets no more and crashes. Returns the
+    handle of the limit, which has to stay open while the game runs, or None."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    from ctypes import wintypes
+
+    class Limits(ctypes.Structure):  # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+        _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                    ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                    ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                    ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD), ("SchedulingClass", wintypes.DWORD),
+                    ("IoInfo", ctypes.c_uint64 * 6), ("ProcessMemoryLimit", ctypes.c_size_t), ("JobMemoryLimit", ctypes.c_size_t),
+                    ("PeakProcessMemoryUsed", ctypes.c_size_t), ("PeakJobMemoryUsed", ctypes.c_size_t)]
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateJobObjectW.restype = wintypes.HANDLE
+    k.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+    k.SetInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    k.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    k.CloseHandle.argtypes = [wintypes.HANDLE]
+    job, limits = k.CreateJobObjectW(None, None), Limits(LimitFlags=0x100, ProcessMemoryLimit=size)
+    if job and k.SetInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits)) \
+            and k.AssignProcessToJobObject(job, int(proc._handle)):
+        return lambda: k.CloseHandle(job)
+    if job:
+        k.CloseHandle(job)
+    print("no memory limit: error %d" % ctypes.get_last_error())
+    return None
+
+
 def run_game_once(exe, game_dir, args, timeout):
     start = time.time()
+    proc = subprocess.Popen([exe] + args, cwd=game_dir, env=GAME_ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    release = limit_memory(proc)
     try:
-        subprocess.run([exe] + args, cwd=game_dir, timeout=timeout, env=GAME_ENV,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        proc.wait(timeout)
         timed_out = False
     except subprocess.TimeoutExpired:
-        subprocess.run(["taskkill", "/F", "/IM", os.path.basename(exe)], stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL)
+        proc.kill()  # this one, never by name
+        proc.wait()
         timed_out = True
+    finally:
+        if release:
+            release()
     return timed_out, time.time() - start
 
 
