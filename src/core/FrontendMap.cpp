@@ -88,6 +88,21 @@ PlaceMarker(CVector2D &crosshair)
 	}
 }
 
+static void
+KeepMapOnScreen(void)
+{
+	if (CMenuManager::fMapCenterX - CMenuManager::fMapSize > SCREEN_WIDTH / 2)
+		CMenuManager::fMapCenterX = CMenuManager::fMapSize + SCREEN_WIDTH / 2;
+
+	if (CMenuManager::fMapCenterX + CMenuManager::fMapSize < SCREEN_WIDTH / 2)
+		CMenuManager::fMapCenterX = SCREEN_WIDTH / 2 - CMenuManager::fMapSize;
+
+	if (CMenuManager::fMapCenterY + CMenuManager::fMapSize < SCREEN_HEIGHT - MENU_Y(60.0f))
+		CMenuManager::fMapCenterY = SCREEN_HEIGHT - MENU_Y(60.0f) - CMenuManager::fMapSize;
+	
+	CMenuManager::fMapCenterY = Min(CMenuManager::fMapCenterY, CMenuManager::fMapSize); // To not show beyond north border
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -210,16 +225,7 @@ CMenuManager::PrintMap(void)
 			ZOOM(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, true);
 	}
 	
-	if (fMapCenterX - fMapSize > SCREEN_WIDTH / 2)
-		fMapCenterX = fMapSize + SCREEN_WIDTH / 2;
-
-	if (fMapCenterX + fMapSize < SCREEN_WIDTH / 2)
-		fMapCenterX = SCREEN_WIDTH / 2 - fMapSize;
-
-	if (fMapCenterY + fMapSize < SCREEN_HEIGHT - MENU_Y(60.0f))
-		fMapCenterY = SCREEN_HEIGHT - MENU_Y(60.0f) - fMapSize;
-	
-	fMapCenterY = Min(fMapCenterY, fMapSize); // To not show beyond north border
+	KeepMapOnScreen();
 
 	bMenuMapActive = false;
 
