@@ -833,6 +833,19 @@ ConvertTimesToDeltas(CAnimBlendSequence *seq)
 	}
 }
 
+static bool
+NameSequenceAndCheckIfEmpty(CAnimBlendSequence *seq, char *buf, IfpHeader &anim, int numFrames)
+{
+	seq->SetName(buf);
+#ifdef PED_SKIN
+	if(anim.size == 44)
+		seq->SetBoneTag(*(int*)(buf+40));
+#endif
+	if(numFrames == 0)
+		return true;
+	return false;
+}
+
 static void
 ReadSequence(int fd, char *buf, CAnimBlendSequence *seq, IfpHeader &dgan)
 {
@@ -847,12 +860,7 @@ ReadSequence(int fd, char *buf, CAnimBlendSequence *seq, IfpHeader &dgan)
 	ROUNDSIZE(anim.size);
 	CFileMgr::Read(fd, buf, anim.size);
 	int numFrames = *(int*)(buf+28);
-	seq->SetName(buf);
-#ifdef PED_SKIN
-	if(anim.size == 44)
-		seq->SetBoneTag(*(int*)(buf+40));
-#endif
-	if(numFrames == 0)
+	if(NameSequenceAndCheckIfEmpty(seq, buf, anim, numFrames))
 		return;
 
 	bool hasScale = false;
