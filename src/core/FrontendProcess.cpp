@@ -182,6 +182,15 @@ UseNewKey(CMenuManager *menu, int32 TypeOfControl)
 	}
 }
 
+static void
+ServiceAudioWithoutGame(CMenuManager *menu)
+{
+	if (!menu->m_bWantToRestart) {
+		if (menu->m_bGameNotLoaded)
+			DMAudio.Service();
+	}
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -289,10 +298,7 @@ CMenuManager::Process(void)
 		m_bWaitingForNewKeyBind = false;
 	}
 
-	if (!m_bWantToRestart) {
-		if (m_bGameNotLoaded)
-			DMAudio.Service();
-	}
+	ServiceAudioWithoutGame(this);
 }
 
 void
