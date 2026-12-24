@@ -145,12 +145,6 @@ FindReach(CPed *ped, CPed *nearPed)
 	return maxDistanceToBeBeaten;
 }
 
-static bool
-IsOnTheFloor(CPed *nearPed)
-{
-	return nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f);
-}
-
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -186,7 +180,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 					ourCol = ((CPedModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->AnimatePedColModelSkinned(GetClump());
 				else
 #endif
-				if (IsOnTheFloor(nearPed)) {
+				if (nearPed->OnGround() || !nearPed->IsPedHeadAbovePos(-0.3f)) {
 					ourCol = &CTempColModels::ms_colModelPedGroundHit;
 				} else {
 #ifdef ANIMATE_PED_COL_MODEL
