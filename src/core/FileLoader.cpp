@@ -1882,6 +1882,12 @@ CFileLoader::ReloadObjectTypes(const char *filename)
 	CFileMgr::CloseFile(fd);
 }
 
+static bool
+IsSameSimpleModel(CSimpleModelInfo *mi, const char *model, int numObjs)
+{
+	return mi->GetModelType() == MITYPE_SIMPLE && !strcmp(mi->GetModelName(), model) && mi->m_numAtomics == numObjs;
+}
+
 void
 CFileLoader::ReloadObject(const char *line)
 {
@@ -1914,7 +1920,7 @@ CFileLoader::ReloadObject(const char *line)
 #ifdef FIX_BUGS
 		mi &&
 #endif
-	    mi->GetModelType() == MITYPE_SIMPLE && !strcmp(mi->GetModelName(), model) && mi->m_numAtomics == numObjs) {
+	    IsSameSimpleModel(mi, model, numObjs)) {
 		mi->SetLodDistances(dist);
 		SetModelInfoFlags(mi, flags);
 	} else {
