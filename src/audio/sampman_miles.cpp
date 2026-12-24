@@ -197,6 +197,23 @@ LimitSamples3D(S32 index)
 		_maxSamples = MAXCHANNELS;
 }
 
+static void
+PrepareProviderEffects(S32 index)
+{
+	if ( usingEAX3 )
+	{
+		OutputDebugString("DOING SPECIAL EAX 3 STUFF!");
+		AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &FinishEAX3);
+	}
+	else if ( usingEAX )
+	{
+		AIL_set_3D_room_type(opened_provider, ENVIRONMENT_CAVE);
+				
+		if ( !strcmp(providers[index].name, "Miles Fast 2D Positional Audio") )
+			_usingMilesFast2D = TRUE;
+	}
+}
+
 static bool8
 set_new_provider(S32 index)
 {
@@ -248,18 +265,7 @@ set_new_provider(S32 index)
 				usingEAX=(((S32)result)!=-1)?1:0; // will be something other than -1 on EAX				
 			}
 			
-			if ( usingEAX3 )
-			{
-				OutputDebugString("DOING SPECIAL EAX 3 STUFF!");
-				AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &FinishEAX3);
-			}
-			else if ( usingEAX )
-			{
-				AIL_set_3D_room_type(opened_provider, ENVIRONMENT_CAVE);
-				
-				if ( !strcmp(providers[index].name, "Miles Fast 2D Positional Audio") )
-					_usingMilesFast2D = TRUE;
-			}
+			PrepareProviderEffects(index);
 			
 			AIL_3D_provider_attribute(opened_provider, "Maximum supported samples", &_maxSamples);
 			
