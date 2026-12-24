@@ -353,6 +353,16 @@ RestoreAfterTrain(CCamera *cam)
 	}
 }
 
+static void
+ControlOnTrain(CCamera *cam)
+{
+	if(!cam->m_bTargetJustBeenOnTrain){
+		cam->m_bInitialNodeFound = false;
+		cam->m_bInitialNoNodeStaticsSet = false;
+	}
+	cam->Process_Train_Camera_Control();
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -409,11 +419,7 @@ CCamera::CamControl(void)
 		// Vehicle target
 		if(pTargetEntity->IsVehicle()){
 			if(((CVehicle*)pTargetEntity)->IsTrain()){
-				if(!m_bTargetJustBeenOnTrain){
-					m_bInitialNodeFound = false;
-					m_bInitialNoNodeStaticsSet = false;
-				}
-				Process_Train_Camera_Control();
+				ControlOnTrain(this);
 			}else{
 				if(((CVehicle*)pTargetEntity)->IsBoat())
 					boatTarget = true;
