@@ -380,6 +380,14 @@ MoveOnFoot(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static void
+LieDying(CPlayerPed *player)
+{
+	player->ClearWeaponTarget();
+	if (CTimer::GetTimeInMilliseconds() > player->m_bloodyFootprintCountOrDeathTime + 4000)
+		player->SetDead();
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -401,9 +409,7 @@ CPlayerPed::ProcessControl(void)
 		return;
 	}
 	if (m_nPedState == PED_DIE) {
-		ClearWeaponTarget();
-		if (CTimer::GetTimeInMilliseconds() > m_bloodyFootprintCountOrDeathTime + 4000)
-			SetDead();
+		LieDying(this);
 		return;
 	}
 	if (IsStayingInCar(this)) {
