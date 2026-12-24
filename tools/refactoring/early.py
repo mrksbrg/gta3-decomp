@@ -76,13 +76,19 @@ def without_casts(t):
     return out
 
 
+def marked(x, of):
+    from logic import At
+    return At(x, None, True, of)
+
+
 def fill(t, macros, deep=0):
     """The tokens with the file's own macros filled in: `MEM(x, y, z) |= 1` is `pMem[...] |= 1`."""
     if not macros or deep > 5 or not any(x in macros for x in t):
         return t
     out, i, t = [], 0, list(t)
     while i < len(t):
-        parameters, body = macros.get(t[i], (None, None))
+        name = t[i]
+        parameters, body = macros.get(name, (None, None))
         if body is None or parameters is not None and t[i + 1:i + 2] != ["("]:
             out.append(t[i])
             i += 1
@@ -101,8 +107,9 @@ def fill(t, macros, deep=0):
                 i += 1
                 continue
             given, i = dict(zip(parameters, parts)), e
-        for x in body:
-            out += given.get(x, [x])
+        of = getattr(name, "of", ())
+        for x in body:  # what stands for an argument of a call still does
+            out += given.get(x) or [marked(x, of) if of else x]
         i += 1
     return fill(out, macros, deep + 1)
 
@@ -138,12 +145,17 @@ def kept(places):
     return [KEPT[guard.REPO, p] for p in places]
 
 
+DECLARES = re.compile(r"\s*(?:(?:static|extern|const|volatile|struct|class)\s+)*(?!return\b|delete\b|case\b|goto\b|else\b|new\b|throw\b)"
+                      r"[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:const\s+)?(?:\w+\s*::\s*)*(?:[^;(){}=]*,[\s*&]*)?$")
+
+
 class Source:
     """What src/ says about functions and variables. `tip`: a commit, or None for the files as they are;
     `texts`: further texts, of the step itself."""
 
     def __init__(self, tip, texts):
         self.tip, self.texts, self.found, self.free, self.plain = tip, tuple(t or "" for t in texts), {}, {}, {}
+        self.arrays, self.own = {}, {}
 
     def files(self, name):
         """The texts that hold a name, without comments."""
@@ -197,6 +209,32 @@ class Source:
                 bodies += 1
         return bodies > 0
 
+    def is_array(self, name):
+        """Is everything in src/ that is declared with this name an array? Then the name alone is an address, which
+        nothing can change; only the elements can."""
+        if name not in self.arrays:
+            seen, fine = 0, True
+            for text in self.files(name):
+                fine &= not re.search(r"#[ \t]*define[ \t]+%s\b" % name, text)
+                text = re.sub(r"(?m)^[ \t]*#.*$", ";", text)
+                for m in re.finditer(r"\b%s\b" % name, text):
+                    before = text[max(text.rfind(c, 0, m.start()) for c in ";{}(") + 1:m.start()]
+                    before = re.sub(r"^\s*(?:public|private|protected|else)\s*:?", "", before)
+                    if DECLARES.match(before):
+                        parameter = text[max(text.rfind(c, 0, m.start()) for c in ";{}(")] == "("  # `T a[]` is a pointer there
+                        fine &= bool(re.match(r"\s*\[", text[m.end():m.end() + 80])) and not parameter
+                        seen += 1
+            self.arrays[name] = fine and seen > 0
+        return self.arrays[name]
+
+    def arrays_in(self, text):
+        """The names of a file's own arrays that it also uses without an index."""
+        if text not in self.own:
+            plain = cppscan.blank(text or "", True)
+            names = {m.group(1) for m in re.finditer(r"(?m)^(?:(?:static|const)\s+)*[A-Za-z_][\w:]*\s*(?:\*\s*)?\b(\w+)\s*\[", plain)}
+            self.own[text] = frozenset(n for n in names if re.search(r"[(,]\s*%s\s*[,)]" % n, plain) and self.is_array(n))
+        return self.own[text]
+
     def is_plain(self, name, array, pointer=False):
         """Is everything in src/ that is declared with this name a number (or an array of numbers)? Then a store to it
         changes nothing with another name. Not what stands in a union. `pointer`: or a pointer, whose own value is meant."""
@@ -229,7 +267,7 @@ class Source:
                 elif pointer and not array and re.match(r"\s*(?:(?:static|extern|const)\s+)*\w+\s*\*+\s*(?:\w+\s*::\s*)*$", before) and not re.match(r"\s*[\[(]", then) \
                         and not re.match(r"\s*(?:return|delete|case|else|new|throw)\b", before):
                     seen += 1
-                elif re.match(r"\s*(?:(?:static|extern|const|volatile|struct|class)\s+)*(?!return\b|delete\b|case\b|goto\b|else\b|new\b|throw\b)[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:const\s+)?(?:\w+\s*::\s*)*(?:[^;(){}=]*,[\s*&]*)?$", before):
+                elif DECLARES.match(before):
                     return False  # something else has this name, or a pointer
         return seen > 0
 
@@ -260,7 +298,7 @@ def reads(t, types, refs, free):
                     calls.add(x)
         elif before in (".", "->"):
             pass  # of what stands before it
-        elif not CONSTANT.match(x):
+        elif not CONSTANT.match(x) and (x not in free or then == "["):  # in `free`: an array, so an address
             memory = True
     return memory, names, calls
 

@@ -69,8 +69,13 @@ Each bump is a missing function.
    function, pass `this` as a pointer parameter if the members it uses are public. Only
    if they are not, declare a private member function.
 3. Pass every variable it reads as a parameter. Return the single value it produces.
-4. If the block writes to more than one outer variable, **skip it**. Do not invent an
-   out-parameter struct.
+4. A block may write at most **two** outer variables that the function uses afterwards: both
+   passed by reference, or one returned and one by reference. A buffer that the caller hands over
+   to be filled counts as one of them. The helper needs one purpose that its name says in full, such
+   as `FindNodesOfType(type, firstNode, lastNode)` or `ReadLine(line, bp, buflen)`. If the name would
+   need "and", or says nothing (`Part2`, `DoStuff`), **skip it**. Three or more: **skip it**, and do not
+   invent an out-parameter struct. The proof is the usual one; `early.py` checks that the two references
+   cannot be the same variable, or change something that the helper still reads.
 5. A block that contains `return`, or a `break`, `continue` or `goto` that leaves it, is
    not a block: skip it. A `static` local stays with the only code that uses it.
    **One exception:** the jump may become a `return` in the helper if all of this holds:
@@ -241,6 +246,8 @@ to one small header beside the original, such as `RendererShared.h`. Rules, all 
   split do, and no other file. The `#include` stands under no `#if`. Only if one `#if` without `#else` encloses
   the whole original and every `.cpp` file of the split (`#ifdef AUDIO_OAL` in `sampman_oal.cpp`), it stands
   under that one, and the header repeats that `#ifdef` and `#endif` around its declarations, inside its guard.
+  Before that `#if` may stand `#define`, `#include`, `#undef` and `#pragma` lines, if they are the same in the original
+  and every part, in the same order (`sampman_miles.cpp`). Nothing may stand after its `#endif`.
 - No other file in `src/` declares a type or an inline function of that name, or has a file of that name.
 - The compiled code of such a split is always compared, whatever the file's mutation score. On a Mac that
   is left pending for the computer that replays.
@@ -530,7 +537,7 @@ python tools/refactoring/replayed.py                       # only this check: wh
   code for it, all lines with the variable are executed, and, where it is new or moved into a helper
   or a loop, the next use sets it whole (`x = ...;`). Passing it to a function first is not enough.
   Declarations need the Windows compiler, so on a Mac they still need identical code.
-- **Measured again:** `covmap-newer.json.gz` holds the coverage of master 363f68f9. The tool starts from it
+- **Measured again:** `covmap-newer.json.gz` holds the coverage of master 3c396721. The tool starts from it
   for every version that contains that commit, so merge master to profit. Runs that the coverage
   build (clang) plays otherwise than the game's build prove nothing and are left out.
 - **`#if` inside a function** is read as the build compiles it. A changed line in a
@@ -657,3 +664,6 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 19:03 | win | `early.py` looks up in src/ what cannot write, and fills in macros. `replayed.py` gives the reason of `logic.py`. | Asked by the lanes: three false alarms in Radar.cpp, ZoneCullTest.cpp and ZoneCullIndices.cpp. |
 | 2026-12-24 19:36 | win | Recipe H: a helper that a split has copied may be shared through a small header, and a step may not change one copy alone (`step.py` warns). A series may cover all files with a copy. `sampman_miles.cpp` is compared with AUDIO_MSS. | Asked by lane lap2: four copies of `CheckForPedsOnGroundToAttack` had drifted apart; a file that the played build leaves empty could not be compared. |
 | 2026-12-24 20:50 | win | Recipe H: lines and calls that no run executes are accepted if the helper runs through every file that calls it, because the compiled code of all copies and callers is identical. `early.py`: a function that only reads may also be called with arguments. | `CheckForPedsOnGroundToAttack`: no run attacks a ped on the ground. False alarm for `GetSector(x, y)` in a step of lane lap1. |
+| 2026-12-24 22:10 | win | Recipe E, point 4: a block may write two outer variables, passed by reference, or one returned and one by reference, if the helper has one purpose that its name says. Three or more: skip it, as before. | Asked by the lanes. One output was the limit; four accepted steps already had two, and they stay. `step.py` will count the outputs of new helpers later. |
+| 2026-12-24 22:00 | win | Nine more runs (142 in all): searches in cubes, planes at the ends of their paths, police helicopters, full memory for models, all positions of the cinematic camera, all camera modes on foot and in a car, collision shapes, island loading on medium and high. The newer coverage map is that of master 3c396721. | They execute 905 more places in the code (55,726 to 56,631 of 78,806), most of them in `Cam.cpp`, `Camera.cpp`, `Streaming.cpp`, `World.cpp` and `Heli.cpp`. Each repeats exactly. The other 133 runs play the same with the longer harness. |
+| 2026-12-24 22:14 | win | `logic.py` follows calls and returns of a helper back to the lines they came from, knows the name of an array as an address, and tells `*x = 1` from `x = 1`. Recipe S: the same `#define`, `#include`, `#undef` and `#pragma` lines may stand before the `#if` that encloses the whole file. | Asked by the lanes: `WorldLineOfSightClear.cpp`, `TempColModels.cpp`, `WorldFind.cpp`, `sampman_miles.cpp`. The claims about executed lines were compared with a later measurement: 69,366 more claims, no new wrong one. |
