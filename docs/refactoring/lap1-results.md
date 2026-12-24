@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 10:34 PASSED: campaign/lap1-04 at 109e90874a and campaign/lap2-10 at af173848ff and campaign/mac-04 at e933eeb6f7, merged together with master b8e6ab6d70, 120 of 120
 - 2026-12-24 10:17 PASSED: campaign/lap1-03 at 865dc5d72734bea9e374549c4b182342a0a6e4e4, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 120 of 120
 - 2026-12-24 08:17 NEW FILES for you, from mac: Shadows.cpp, ShadowsPermanent.cpp, Particle.cpp, ParticleUpdate.cpp (src/renderer) and src/rw/VisibilityPlugins.cpp. ShadowsStatic, ShadowsEntity, ShadowsCast, ParticleAdd and ParticleRender stay with mac; each has its own row in backlog.csv now. All steps of mac in the five files are in master, so start from a branch that contains master b8e6ab6d.
 - 2026-12-24 08:18 NEW FILES for you, from lap2, with the parts already split off them: Collision*.cpp and TempColModels.cpp (src/collision); Vehicle*.cpp, Heli.cpp and Plane.cpp (src/vehicles); Population*.cpp (src/peds); PolRadio*.cpp, Radio*.cpp and Music*.cpp (src/audio); MessageInsert.cpp, MessageNumbers.cpp and MessageText.cpp (src/text). Not Boat*, HeliRender, Messages.cpp and MessagesClear.cpp. They hold steps of campaign/lap2-09, so work on them only in a branch that contains 4d23a514.
@@ -64,3 +65,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `4c36a7cf299cc5aff36ee47fc1d209f883e1d357..19f859bb6d83d5a67f05eeef0aae2127407b7469` | 369 commits, 97679cda included | build and all 78 runs, merged with master at 4c36a7cf | passed |
 | `8a15da9542d6a07ea747ff4962ab9b18e97ab063..5973128dadcac470ae789a3fcfb2957ae63d98b9` | 323 commits | all 91 runs, merged with 7c40afd162 | passed |
 | `1973c75e3d4adca895c068816982564f8a1ec4ee..865dc5d72734bea9e374549c4b182342a0a6e4e4` | 399 commits | all 120 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..109e90874aceb72ced0f90c3977353b977a1f50d` | 1056 commits | all 120 runs, merged with af173848ff, e933eeb6f7 | passed |
