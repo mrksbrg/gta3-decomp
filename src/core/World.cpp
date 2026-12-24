@@ -450,14 +450,22 @@ IsPavementFurniture(int16 modelId)
 }
 
 static bool
+IsRoadworkObject(int16 modelId)
+{
+	return modelId == MI_TRAFFICCONE ||
+		modelId == MI_DUMP1 ||
+		modelId == MI_ROADWORKBARRIER1;
+}
+
+static bool
 IsStreetObject(int16 modelId)
 {
 	return IsStreetLight(modelId) || IsTreeModel(modelId) || IsPavementFurniture(modelId) ||
-		modelId == MI_TRAFFICCONE || modelId == MI_DUMP1 || modelId == MI_ROADWORKBARRIER1 ||
-		modelId == MI_BUSSIGN1 || modelId == MI_NOPARKINGSIGN1 || modelId == MI_PHONESIGN ||
-		modelId == MI_TAXISIGN || modelId == MI_FISHSTALL01 || modelId == MI_FISHSTALL02 ||
-		modelId == MI_FISHSTALL03 || modelId == MI_FISHSTALL04 || modelId == MI_BAGELSTAND2 ||
-		modelId == MI_FIRE_HYDRANT || modelId == MI_BOLLARDLIGHT || modelId == MI_PARKTABLE;
+		IsRoadworkObject(modelId) || modelId == MI_BUSSIGN1 || modelId == MI_NOPARKINGSIGN1 ||
+		modelId == MI_PHONESIGN || modelId == MI_TAXISIGN || modelId == MI_FISHSTALL01 ||
+		modelId == MI_FISHSTALL02 || modelId == MI_FISHSTALL03 || modelId == MI_FISHSTALL04 ||
+		modelId == MI_BAGELSTAND2 || modelId == MI_FIRE_HYDRANT || modelId == MI_BOLLARDLIGHT ||
+		modelId == MI_PARKTABLE;
 }
 
 void
