@@ -213,6 +213,12 @@ MayReachArea(CVector *pPosition, const float fBoundRadius, const CVector &vecBou
 		vecBoundCentre.x - fBoundRadius <= pPosition->x + 28.0f;
 }
 
+static bool
+IsWithinLength(const float fBoundMinY, const float fBoundMaxY, float fDotProduct)
+{
+	return fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct;
+}
+
 void 
 CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
@@ -234,7 +240,7 @@ CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *p
 					CVector2D point(pointX, pointY);
 					if (fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))) {
 						float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
-						if (fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct)
+						if (IsWithinLength(fBoundMinY, fBoundMaxY, fDotProduct))
 							pathNodes[x][y].bBlockade = true;
 					}
 				}
