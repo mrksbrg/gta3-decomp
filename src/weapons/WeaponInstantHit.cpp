@@ -97,6 +97,36 @@ ShowUziShot(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector2D &a
 	weapon->AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.015f);
 }
 
+static void
+ShowColtShot(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector2D &ahead, const CVector &vel, bool shooterMoving)
+{
+	CPointLights::AddLight(CPointLights::LIGHT_POINT,
+			*fireSource, CVector(0.0f, 0.0f, 0.0f), 5.0f,
+			1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
+
+	CVector gunflashPos = *fireSource;
+
+	if ( shooterMoving )
+		gunflashPos += CVector(1.5f*vel.x, 1.5f*vel.y, 0.0f);
+
+	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.06f);
+	gunflashPos += CVector(0.06f*ahead.x, 0.06f*ahead.y, 0.0f);
+	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.04f);
+	gunflashPos += CVector(0.04f*ahead.x, 0.04f*ahead.y, 0.0f);
+	CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
+
+	CVector gunsmokePos = *fireSource;
+	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*0.10f, ahead.y*0.10f, 0.0f), nil, 0.005f);
+	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*0.15f, ahead.y*0.15f, 0.0f), nil, 0.015f);
+	CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*0.20f, ahead.y*0.20f, 0.0f), nil, 0.025f);
+
+	CVector gunshellPos = *fireSource;
+	gunshellPos -= CVector(0.2f*ahead.x, 0.2f*ahead.y, 0.0f);
+	CVector dir = CrossProduct(CVector(ahead.x, ahead.y, 0.0f), CVector(0.0f, 0.0f, 5.0f));
+	dir.Normalise2D();
+	weapon->AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.015f);
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -380,31 +410,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 		case WEAPONTYPE_COLT45:
 		{
-			CPointLights::AddLight(CPointLights::LIGHT_POINT,
-					*fireSource, CVector(0.0f, 0.0f, 0.0f), 5.0f,
-					1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
-
-			CVector gunflashPos = *fireSource;
-
-			if ( shooterMoving )
-				gunflashPos += CVector(1.5f*vel.x, 1.5f*vel.y, 0.0f);
-
-			CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.06f);
-			gunflashPos += CVector(0.06f*ahead.x, 0.06f*ahead.y, 0.0f);
-			CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.04f);
-			gunflashPos += CVector(0.04f*ahead.x, 0.04f*ahead.y, 0.0f);
-			CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
-
-			CVector gunsmokePos = *fireSource;
-			CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*0.10f, ahead.y*0.10f, 0.0f), nil, 0.005f);
-			CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*0.15f, ahead.y*0.15f, 0.0f), nil, 0.015f);
-			CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*0.20f, ahead.y*0.20f, 0.0f), nil, 0.025f);
-
-			CVector gunshellPos = *fireSource;
-			gunshellPos -= CVector(0.2f*ahead.x, 0.2f*ahead.y, 0.0f);
-			CVector dir = CrossProduct(CVector(ahead.x, ahead.y, 0.0f), CVector(0.0f, 0.0f, 5.0f));
-			dir.Normalise2D();
-			AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.015f);
+			ShowColtShot(this, shooter, fireSource, ahead, vel, shooterMoving);
 
 			break;
 		}
