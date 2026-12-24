@@ -39,6 +39,15 @@ SetSlipState(tWheelState *wheelState, bool bDriving, float contactSpeedFwd)
 	}
 }
 
+static void
+HoldWithHandbrake(CVehicle *veh, float &brake)
+{
+	if(veh->GetModelIndex() == MI_RCBANDIT)
+		brake = 0.2f * mod_HandlingManager.fWheelFriction / veh->pHandling->fMass;
+	else
+		brake = mod_HandlingManager.fWheelFriction / veh->pHandling->fMass;
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -111,10 +120,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 
 		if(!bBraking){
 			if(m_fGasPedal < 0.01f){
-				if(GetModelIndex() == MI_RCBANDIT)
-					brake = 0.2f * mod_HandlingManager.fWheelFriction / pHandling->fMass;
-				else
-					brake = mod_HandlingManager.fWheelFriction / pHandling->fMass;
+				HoldWithHandbrake(this, brake);
 #ifdef FIX_BUGS
 				brake *= CTimer::GetTimeStepFix();
 #endif
