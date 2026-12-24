@@ -269,6 +269,12 @@ RaiseArmWhenAiming(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, float &wea
 	}
 }
 
+static bool
+IsNotMomentOfFiring(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime, float delayBetweenAnimAndFire)
+{
+	return weaponAnimTime <= delayBetweenAnimAndFire || weaponAnimTime - weaponAnimAssoc->timeStep > delayBetweenAnimAndFire || !weaponAnimAssoc->IsRunning();
+}
+
 void
 CPed::Attack(void)
 {
@@ -340,7 +346,7 @@ CPed::Attack(void)
 
 	RaiseArmWhenAiming(this, weaponAnimAssoc, weaponAnimTime, ourWeapon);
 
-	if (weaponAnimTime <= delayBetweenAnimAndFire || weaponAnimTime - weaponAnimAssoc->timeStep > delayBetweenAnimAndFire || !weaponAnimAssoc->IsRunning()) {
+	if (IsNotMomentOfFiring(weaponAnimAssoc, weaponAnimTime, delayBetweenAnimAndFire)) {
 		if (weaponAnimAssoc->speed < 1.0f)
 			weaponAnimAssoc->speed = 1.0f;
 
