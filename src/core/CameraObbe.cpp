@@ -70,6 +70,12 @@ HasNoWheelCam(CVehicle *veh)
 	return veh->IsBoat() || veh->GetModelIndex() == MI_RHINO;
 }
 
+static bool
+IsPlayerInBoat(void)
+{
+	return FindPlayerVehicle() && FindPlayerVehicle()->IsBoat();
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -93,7 +99,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		SetNearClipScript(0.6f);
 		return false;
 	case OBBE_1:
-		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
+		if(IsPlayerInBoat())
 			return true;
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
 			return true;
@@ -109,7 +115,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 			return true;
 		return false;
 	case OBBE_2:
-		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
+		if(IsPlayerInBoat())
 			return true;
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
 			return true;
@@ -136,7 +142,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	case OBBE_1STPERSON:
 		return CTimer::GetTimeInMilliseconds() > t+3000;
 	case OBBE_5:
-		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
+		if(IsPlayerInBoat())
 			return true;
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
 			return true;
@@ -153,7 +159,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	case OBBE_COPCAR:
 		return CTimer::GetTimeInMilliseconds() > t+2000 && !FindPlayerVehicle()->GetIsOnScreen();
 	case OBBE_COPCAR_WHEEL:
-		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
+		if(IsPlayerInBoat())
 			return true;
 		if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false, false, false, false, false))
 			return true;
@@ -268,7 +274,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		return true;
 	case OBBE_1:
 		FindCamPosAheadOfPlayer(camPos, playerSpeed, 20.0f, 3.0f);
-		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
+		if(IsPlayerInBoat())
 			return false;
 
 		PlaceCamAboveGround(camPos, foundGround, ground);
@@ -288,7 +294,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
 	case OBBE_2:
-		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
+		if(IsPlayerInBoat())
 			return false;
 		FindCamPosAheadOfPlayer(camPos, playerSpeed, 16.0f, 2.5f);
 
@@ -356,7 +362,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 			return false;
 		if(FindPlayerVehicle() == nil)
 			return false;
-		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
+		if(IsPlayerInBoat())
 			return false;
 		i = CPools::GetVehiclePool()->GetSize();
 		while(--i >= 0){
@@ -384,7 +390,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 			return false;
 		if(FindPlayerVehicle() == nil)
 			return false;
-		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
+		if(IsPlayerInBoat())
 			return false;
 		i = CPools::GetVehiclePool()->GetSize();
 		while(--i >= 0){
