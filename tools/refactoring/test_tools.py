@@ -355,6 +355,11 @@ class Identical(unittest.TestCase):
         n, f, g = "static int Next() { static int n; return ++n; } ", "int F() { return Next(); } ", "int G() { return Next(); } "
         self.assertEqual(identical.split_differences(see(n + f + g), {"a.cpp": see(n + f), "b.cpp": see(n + g)}), ["n in Next is there 2 times: a.cpp, b.cpp"])
 
+    def test_table_of_files(self):
+        text = ready.file_table([["b.cpp", "f", 3, 1, "0.33", 0], ["b.cpp", "g", 1, 0, "0.00", 0], ["a.cpp", "h", 2, 2, "1.00", 0]])
+        self.assertIn("2 files, 6 faults tested, 3 noticed (50%), 1 files under 50%.", text)
+        self.assertLess(text.index("| b.cpp | 4 | 1 | 25% |"), text.index("| a.cpp | 2 | 2 | 100% |"))
+
     def test_untested_splits(self):
         import step
         with mock.patch.object(ready, "measure", lambda: {}), mock.patch.object(ready, "file_scores", lambda r: {"a.cpp": 0.4, "b.cpp": 0.6}), \
