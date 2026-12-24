@@ -61,6 +61,17 @@ FindStaticShadowSlot(uint32 nID)
 	return nSlot;
 }
 
+static int32
+FindFreeStaticShadowSlot(void)
+{
+	int32 nSlot;
+
+	nSlot = 0;
+	while ( nSlot < MAX_STATICSHADOWS && CShadows::aStaticShadows[nSlot].m_pPolyBunch != NULL )
+		nSlot++;
+	return nSlot;
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -134,9 +145,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 	}
 	else
 	{
-		nSlot = 0;
-		while ( nSlot < MAX_STATICSHADOWS && aStaticShadows[nSlot].m_pPolyBunch != NULL )
-			nSlot++;
+		nSlot = FindFreeStaticShadowSlot();
 
 		if ( nSlot != MAX_STATICSHADOWS )
 		{
