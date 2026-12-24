@@ -358,6 +358,12 @@ CanStreamTraffic(bool requestedSubway)
 		!CRenderer::m_loadingPriority;
 }
 
+static bool
+IsTrainUnderground(CEntity *train)
+{
+	return train && train->GetPosition().z < 0.0f;
+}
+
 void
 CStreaming::Update(void)
 {
@@ -381,7 +387,7 @@ CStreaming::Update(void)
 		return;
 
 	train = FindPlayerTrain();
-	if(train && train->GetPosition().z < 0.0f){
+	if(IsTrainUnderground(train)){
 		RequestSubway();
 		requestedSubway = true;
 	}else if(!ms_disableStreaming)
