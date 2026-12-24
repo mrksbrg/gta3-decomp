@@ -178,6 +178,13 @@ ReactWhileStanding(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heL
 	}
 }
 
+static void
+LookAtPed(CPed *ped, CPed *collideWith)
+{
+	ped->SetLookFlag(collideWith, true);
+	ped->SetLookTimer(800);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -338,7 +345,6 @@ CPed::CollideWithPed(CPed *collideWith)
 	}
 
 	if (IsPlayer()) {
-		SetLookFlag(collideWith, true);
-		SetLookTimer(800);
+		LookAtPed(this, collideWith);
 	}
 }
