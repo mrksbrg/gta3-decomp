@@ -407,6 +407,38 @@ LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpath
 	}
 }
 
+static void
+LinkToExternalNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, int i)
+{
+	int j;
+	float dist;
+
+	for(j = 0; j < TempListLength; j++){
+		if(tempnodes[j].linkState != 2)
+			continue;
+
+		// Add link to other side of the external
+		// NB this clears the flags in MIAMI
+		if(tempnodes[j].link1 == i)
+			paths->m_connections[paths->m_numConnections] = tempnodes[j].link2;
+		else if(tempnodes[j].link2 == i)
+			paths->m_connections[paths->m_numConnections] = tempnodes[j].link1;
+		else
+			continue;
+
+		dist = (paths->m_pathNodes[i].GetPosition() - paths->m_pathNodes[paths->ConnectedNode(paths->m_numConnections)].GetPosition()).Magnitude();
+		paths->m_distances[paths->m_numConnections] = dist;
+		paths->m_connectionFlags[paths->m_numConnections].flags = 0;
+
+		if(type == PATH_CAR){
+			ConnectCarNodeToExternal(paths, tempnodes, i, j);
+		}
+
+		paths->m_pathNodes[i].numLinks++;
+		paths->m_numConnections++;
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -416,7 +448,6 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	int nearestId;
 	int next;
 	int oldNumPathNodes, oldNumLinks;
-	float dist;
 	static CVector CoorsXFormed;
 
 #ifndef MASTER
@@ -500,31 +531,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		m_pathNodes[i].firstLink = m_numConnections;
 
 		// See if node connects to external nodes
-		for(j = 0; j < TempListLength; j++){
-			if(tempnodes[j].linkState != 2)
-				continue;
-
-			// Add link to other side of the external
-			// NB this clears the flags in MIAMI
-			if(tempnodes[j].link1 == i)
-				m_connections[m_numConnections] = tempnodes[j].link2;
-			else if(tempnodes[j].link2 == i)
-				m_connections[m_numConnections] = tempnodes[j].link1;
-			else
-				continue;
-
-			dist = (m_pathNodes[i].GetPosition() - m_pathNodes[ConnectedNode(m_numConnections)].GetPosition()).Magnitude();
-			m_distances[m_numConnections] = dist;
-			m_connectionFlags[m_numConnections].flags = 0;
-
-			if(type == PATH_CAR){
-				ConnectCarNodeToExternal(this, tempnodes, i, j);
-			}
-
-			m_pathNodes[i].numLinks++;
-			m_numConnections++;
-		}
-
+		LinkToExternalNodes(this, type, tempnodes, i);
 
 		LinkToInternalNodes(this, type, objectpathinfo, oldNumPathNodes, i);
 	}
