@@ -405,19 +405,19 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		int32 numVerts2 = ClipShadowAtEdge(List, Texture, edgeBC, numVerts1);
 		int32 numVerts3 = ClipShadowAtEdge(List, Texture, edgeCA, numVerts2);
 			
-		if ( numVerts3 >= 3 )
-		{
-			PlaceShadowPolyOnTriangle(pEntity, pColTriPlanes, i, PointA, numVerts3, List);
+		if ( !(numVerts3 >= 3) )
+			continue;
 
-			
-			if ( ppPolyBunch != NULL )
-			{
-				StoreShadowPolyBunch(ppPolyBunch, numVerts3, List, Texture);
-			}
-			else
-			{
-				AddShadowPolyToBuffer(numVerts3, List, Texture, nIntensity, nRed, nGreen, nBlue, fScale);
-			}
+		PlaceShadowPolyOnTriangle(pEntity, pColTriPlanes, i, PointA, numVerts3, List);
+
+		
+		if ( ppPolyBunch != NULL )
+		{
+			StoreShadowPolyBunch(ppPolyBunch, numVerts3, List, Texture);
+		}
+		else
+		{
+			AddShadowPolyToBuffer(numVerts3, List, Texture, nIntensity, nRed, nGreen, nBlue, fScale);
 		}
 	}
 }
