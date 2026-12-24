@@ -53,6 +53,16 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static void
+SwapIfReversed(float &inf, float &sup)
+{
+	if (inf > sup) {
+		float tmp = inf;
+		inf = sup;
+		sup = tmp;
+	}
+}
+
 int8 CRunningScript::ProcessCommands900To999(int32 command)
 {
 	char str[52];
@@ -122,21 +132,9 @@ int8 CRunningScript::ProcessCommands900To999(int32 command)
 		float supY = *(float*)&ScriptParams[1] + *(float*)&ScriptParams[4];
 		float infZ = *(float*)&ScriptParams[2] - *(float*)&ScriptParams[5];
 		float supZ = *(float*)&ScriptParams[2] + *(float*)&ScriptParams[5];
-		if (infX > supX) {
-			float tmp = infX;
-			infX = supX;
-			supX = tmp;
-		}
-		if (infY > supY) {
-			float tmp = infY;
-			infY = supY;
-			supY = tmp;
-		}
-		if (infZ > supZ) {
-			float tmp = infZ;
-			infZ = supZ;
-			supZ = tmp;
-		}
+		SwapIfReversed(infX, supX);
+		SwapIfReversed(infY, supY);
+		SwapIfReversed(infZ, supZ);
 		int16 total;
 		CWorld::FindMissionEntitiesIntersectingCube(CVector(infX, infY, infZ), CVector(supX, supY, supZ), &total, 2, nil, true, true, true);
 		UpdateCompareFlag(total > 0);
