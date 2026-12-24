@@ -36,6 +36,16 @@ FindList(CPtrList *lists, int listtype)
 	return list;
 }
 
+static void
+SwitchToRealPhysics(CPhysical *B)
+{
+	if(B->GetStatus() == STATUS_SIMPLE){
+		B->SetStatus(STATUS_PHYSICS);
+		if(B->IsVehicle())
+			CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)B);
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 {
@@ -181,11 +191,7 @@ collision:
 		}
 	}
 
-	if(B->GetStatus() == STATUS_SIMPLE){
-		B->SetStatus(STATUS_PHYSICS);
-		if(B->IsVehicle())
-			CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)B);
-	}
+	SwitchToRealPhysics(B);
 
 	return true;
 }
