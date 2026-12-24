@@ -310,6 +310,15 @@ ShiftEntities(CPtrList &list)
 	}
 }
 
+static void
+CollideAgainOrMarkEntitiesStuck(CPtrList &list)
+{
+	for(CPtrNode *node = list.first; node; node = node->next) {
+		CEntity *movingEnt = (CEntity *)node->item;
+		CollideAgainOrMarkStuck(movingEnt);
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -345,10 +354,7 @@ CWorld::Process(void)
 			CollideOnce(ms_listMovingEntityPtrs);
 			bNoMoreCollisionTorque = true;
 			CollideFourTimes(ms_listMovingEntityPtrs);
-			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-				CEntity *movingEnt = (CEntity *)node->item;
-				CollideAgainOrMarkStuck(movingEnt);
-			}
+			CollideAgainOrMarkEntitiesStuck(ms_listMovingEntityPtrs);
 			ShiftEntities(ms_listMovingEntityPtrs);
 		}
 		ProcessPedsInVehicles(ms_listMovingEntityPtrs);
