@@ -289,6 +289,15 @@ LoseLimb(CPed *ped, PedNode limb, uint8 direction)
 	return true;
 }
 
+#ifdef VC_PED_PORTS
+static void
+TellWitness(CPed *ped, CPed *witness, CEntity *damagedBy)
+{
+	if (witness && witness != ped && damagedBy)
+		witness->ReactToAttack(damagedBy);
+}
+#endif
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -510,13 +519,11 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				}
 				for (int i = 0; i < ARRAY_SIZE(m_pMyVehicle->pPassengers); i++) {
 					CPed* passenger = m_pMyVehicle->pPassengers[i];
-					if (passenger && passenger != this && damagedBy)
-						passenger->ReactToAttack(damagedBy);
+					TellWitness(this, passenger, damagedBy);
 				}
 
 				CPed *driverOfVeh = m_pMyVehicle->pDriver;
-				if (driverOfVeh && driverOfVeh != this && damagedBy)
-					driverOfVeh->ReactToAttack(damagedBy);
+				TellWitness(this, driverOfVeh, damagedBy);
 
 				if (damagedBy == FindPlayerPed() || damagedBy && damagedBy == FindPlayerVehicle()) {
 					CDarkel::RegisterKillByPlayer(this, method, headShot);
