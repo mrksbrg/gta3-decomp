@@ -52,6 +52,14 @@ DontCleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.RemoveEntityFromList(handle, type);
 }
 
+static void
+KeepPlayerSafeForNow()
+{
+	CTheScripts::CountdownToMakePlayerUnsafe = 50;
+	if (CTheScripts::DelayMakingPlayerUnsafeThisTime)
+		CTheScripts::DelayMakingPlayerUnsafeThisTime--;
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -190,9 +198,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
 		if (ScriptParams[1]){
 			if (CGame::playingIntro || CTheScripts::DelayMakingPlayerUnsafeThisTime){
-				CTheScripts::CountdownToMakePlayerUnsafe = 50;
-				if (CTheScripts::DelayMakingPlayerUnsafeThisTime)
-					CTheScripts::DelayMakingPlayerUnsafeThisTime--;
+				KeepPlayerSafeForNow();
 			}else{
 				pPlayer->MakePlayerSafe(false);
 			}
