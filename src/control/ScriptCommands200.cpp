@@ -47,6 +47,34 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static void
+StoreMissionVehicle(int handle, CVehicle *pCurrent)
+{
+	CTheScripts::StoreVehicleIndex = handle;
+	switch (pCurrent->VehicleCreatedBy){
+	case RANDOM_VEHICLE:
+		pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
+		CCarCtrl::NumMissionCars++;
+		CCarCtrl::NumRandomCars--;
+		CTheScripts::StoreVehicleWasRandom = true;
+		CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+		break;
+	case PARKED_VEHICLE:
+		pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
+		CCarCtrl::NumMissionCars++;
+		CCarCtrl::NumParkedCars--;
+		CTheScripts::StoreVehicleWasRandom = true;
+		CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
+		break;
+	case MISSION_VEHICLE:
+	case PERMANENT_VEHICLE:
+		CTheScripts::StoreVehicleWasRandom = false;
+		break;
+	default:
+		break;
+	}
+}
+
 int8 CRunningScript::ProcessCommands200To299(int32 command)
 {
 	switch (command) {
@@ -121,29 +149,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 				}
 			}
 
-			CTheScripts::StoreVehicleIndex = handle;
-			switch (pCurrent->VehicleCreatedBy){
-			case RANDOM_VEHICLE:
-				pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
-				CCarCtrl::NumMissionCars++;
-				CCarCtrl::NumRandomCars--;
-				CTheScripts::StoreVehicleWasRandom = true;
-				CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
-				break;
-			case PARKED_VEHICLE:
-				pCurrent->VehicleCreatedBy = MISSION_VEHICLE;
-				CCarCtrl::NumMissionCars++;
-				CCarCtrl::NumParkedCars--;
-				CTheScripts::StoreVehicleWasRandom = true;
-				CTheScripts::MissionCleanUp.AddEntityToList(CTheScripts::StoreVehicleIndex, CLEANUP_CAR);
-				break;
-			case MISSION_VEHICLE:
-			case PERMANENT_VEHICLE:
-				CTheScripts::StoreVehicleWasRandom = false;
-				break;
-			default:
-				break;
-			}
+			StoreMissionVehicle(handle, pCurrent);
 		}
 		ScriptParams[0] = CTheScripts::StoreVehicleIndex;
 		StoreParameters(&m_nIp, 1);
