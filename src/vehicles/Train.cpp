@@ -504,20 +504,21 @@ ProcessTrainAnnouncements(void)
 					PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
 					break;
 				}
-			} else {
-				float postDist = StationDist[i] + 10.0f;
+				continue;
+			}
+
+			float postDist = StationDist[i] + 10.0f;
 #ifdef FIX_BUGS
-				if (postDist > TotalLengthOfTrack)
-					postDist -= TotalLengthOfTrack;
+			if (postDist > TotalLengthOfTrack)
+				postDist -= TotalLengthOfTrack;
 #else
-				if (postDist < 0.0f) // does this even make sense here?
-					postDist += TotalLengthOfTrack;
+			if (postDist < 0.0f) // does this even make sense here?
+				postDist += TotalLengthOfTrack;
 #endif
-				if (EngineTrackPosition[j] > StationDist[i] && EngineTrackPosition[j] < postDist) {
-					bTrainArrivalAnnounced[i] = false;
-					PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
-					break;
-				}
+			if (EngineTrackPosition[j] > StationDist[i] && EngineTrackPosition[j] < postDist) {
+				bTrainArrivalAnnounced[i] = false;
+				PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
+				break;
 			}
 		}
 	}
