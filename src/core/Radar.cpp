@@ -195,6 +195,15 @@ IsShownNow(int blipId)
 	return CRadar::ms_RadarTrace[blipId].m_eBlipType != BLIP_CONTACT_POINT || !CTheScripts::IsPlayerOnAMission();
 }
 
+static bool
+HasPlaceSprite(int blipId)
+{
+	return CRadar::ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_BOMB ||
+		CRadar::ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_SAVE ||
+		CRadar::ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_SPRAY ||
+		CRadar::ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_WEAPON;
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -248,8 +257,7 @@ void CRadar::DrawBlips()
 				case BLIP_CAR:
 				case BLIP_CHAR:
 				case BLIP_OBJECT:
-					if (ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_BOMB || ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_SAVE
-						|| ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_SPRAY || ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_WEAPON) {
+					if (HasPlaceSprite(blipId)) {
 
 						switch (ms_RadarTrace[blipId].m_eBlipType) {
 							case BLIP_CAR:
@@ -352,8 +360,7 @@ void CRadar::DrawBlips()
 				case BLIP_CAR:
 				case BLIP_CHAR:
 				case BLIP_OBJECT:
-					if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_BOMB && ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_SAVE
-						&& ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_SPRAY && ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_WEAPON) {
+					if (!HasPlaceSprite(blipId)) {
 
 						switch (ms_RadarTrace[blipId].m_eBlipType) {
 							case BLIP_CAR:

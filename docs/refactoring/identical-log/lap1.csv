@@ -1038,8 +1038,11 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CStreaming::RequestBigBuildings,src/core/StreamingIslands.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/StreamingIslands.cpp: CStreaming::RequestBigBuildings differs
 2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
 2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
-2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; ShowMarkerForDebugging is new
 2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; FindBlipEntity is new
 2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is new; CRadar::DrawBlips differs; ShowMarkerForDebugging is new
+2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips is gone; CRadar::DrawBlips differs; FindBlipEntity is new
 2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
 2026-12-24,,D,CRadar::DrawBlips,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Radar.cpp: CRadar::DrawBlips differs
