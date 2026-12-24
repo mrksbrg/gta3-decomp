@@ -209,6 +209,22 @@ HasLessPriority(uint16 other, uint16 sound)
 	return OneShotPriority[other] > OneShotPriority[sound];
 }
 
+static void
+AddEventByPriority(tAudioEntity &entity, uint16 sound, float vol)
+{
+	int32 i = 0;
+	while (TRUE) {
+		if (i >= entity.m_AudioEvents) {
+			AddAudioEvent(sound, vol, i, entity);
+			return;
+		}
+		if (HasLessPriority(entity.m_awAudioEvent[i], sound))
+			break;
+		i++;
+	}
+	InsertAudioEvent(sound, vol, i, entity);
+}
+
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
@@ -228,17 +244,7 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 	if (entity.m_nType == AUDIOTYPE_SCRIPTOBJECT) {
 		AddScriptObjectSound(this, entity, index, sound);
 	} else {
-		int32 i = 0;
-		while (TRUE) {
-			if (i >= entity.m_AudioEvents) {
-				AddAudioEvent(sound, vol, i, entity);
-				return;
-			}
-			if (HasLessPriority(entity.m_awAudioEvent[i], sound))
-				break;
-			i++;
-		}
-		InsertAudioEvent(sound, vol, i, entity);
+		AddEventByPriority(entity, sound, vol);
 	}
 }
 
