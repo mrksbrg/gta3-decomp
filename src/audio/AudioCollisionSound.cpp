@@ -92,67 +92,69 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 			ratio = Min(1.f, 2.f * ratio);
 		}
 		emittingVol = 40 * ratio;
-		if(emittingVol) {
-			m_sQueueSample.m_fDistance = Sqrt(col.m_fDistance);
-			m_sQueueSample.m_nVolume =
-			    ComputeVolume(emittingVol, COLLISION_MAX_DIST, m_sQueueSample.m_fDistance);
-			if(m_sQueueSample.m_nVolume > 0) {
-				m_sQueueSample.m_nSampleIndex = gOneShotCol[s1];
-				switch(m_sQueueSample.m_nSampleIndex) {
-				case SFX_COL_TARMAC_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 5;
-					break;
-				case SFX_COL_CAR_PANEL_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[0] % 6;
-					break;
-				case SFX_COL_LAMP_POST_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 2;
-					break;
-				case SFX_COL_METAL_CHAIN_FENCE_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 4;
-					break;
-				case SFX_COL_PED_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[4] % 5;
-					break;
-				case SFX_COL_WOOD_CRATES_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[4] % 4;
-					break;
-				case SFX_COL_WOOD_BENCH_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 4;
-					break;
-				case SFX_COL_VEG_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[2] % 5;
-					break;
-				case SFX_COL_NEWS_VENDOR_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[2] % 3;
-					break;
-				case SFX_COL_CAR_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 5;
-					break;
-				case SFX_COL_CARDBOARD_1:
-					m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 2;
-					break;
-				default: break;
-				}
-				SetCollisionFrequency(m_sQueueSample, s1);
-				m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 16);
-				m_sQueueSample.m_nCounter = counter++;
-				if(counter >= 255) counter = 28;
-				m_sQueueSample.m_vecPos = col.m_vecPosition;
-				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-				m_sQueueSample.m_bIs2D = FALSE;
-				m_sQueueSample.m_nPriority = 11;
-				m_sQueueSample.m_nLoopCount = 1;
-				SET_EMITTING_VOLUME(emittingVol);
-				RESET_LOOP_OFFSETS
-				m_sQueueSample.m_fSpeedMultiplier = 4.0f;
-				m_sQueueSample.m_MaxDistance = COLLISION_MAX_DIST;
-				m_sQueueSample.m_bStatic = TRUE;
-				m_sQueueSample.m_bReverb = TRUE;
-				SET_SOUND_REFLECTION(FALSE);
-				AddSampleToRequestedQueue();
-			}
+		if(!emittingVol)
+			continue;
+
+		m_sQueueSample.m_fDistance = Sqrt(col.m_fDistance);
+		m_sQueueSample.m_nVolume =
+		    ComputeVolume(emittingVol, COLLISION_MAX_DIST, m_sQueueSample.m_fDistance);
+		if(m_sQueueSample.m_nVolume == 0)
+			continue;
+
+		m_sQueueSample.m_nSampleIndex = gOneShotCol[s1];
+		switch(m_sQueueSample.m_nSampleIndex) {
+		case SFX_COL_TARMAC_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 5;
+			break;
+		case SFX_COL_CAR_PANEL_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[0] % 6;
+			break;
+		case SFX_COL_LAMP_POST_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 2;
+			break;
+		case SFX_COL_METAL_CHAIN_FENCE_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 4;
+			break;
+		case SFX_COL_PED_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[4] % 5;
+			break;
+		case SFX_COL_WOOD_CRATES_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[4] % 4;
+			break;
+		case SFX_COL_WOOD_BENCH_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 4;
+			break;
+		case SFX_COL_VEG_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[2] % 5;
+			break;
+		case SFX_COL_NEWS_VENDOR_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[2] % 3;
+			break;
+		case SFX_COL_CAR_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[1] % 5;
+			break;
+		case SFX_COL_CARDBOARD_1:
+			m_sQueueSample.m_nSampleIndex += m_anRandomTable[3] % 2;
+			break;
+		default: break;
 		}
+		SetCollisionFrequency(m_sQueueSample, s1);
+		m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency / 16);
+		m_sQueueSample.m_nCounter = counter++;
+		if(counter >= 255) counter = 28;
+		m_sQueueSample.m_vecPos = col.m_vecPosition;
+		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
+		m_sQueueSample.m_bIs2D = FALSE;
+		m_sQueueSample.m_nPriority = 11;
+		m_sQueueSample.m_nLoopCount = 1;
+		SET_EMITTING_VOLUME(emittingVol);
+		RESET_LOOP_OFFSETS
+		m_sQueueSample.m_fSpeedMultiplier = 4.0f;
+		m_sQueueSample.m_MaxDistance = COLLISION_MAX_DIST;
+		m_sQueueSample.m_bStatic = TRUE;
+		m_sQueueSample.m_bReverb = TRUE;
+		SET_SOUND_REFLECTION(FALSE);
+		AddSampleToRequestedQueue();
 	}
 }
 
