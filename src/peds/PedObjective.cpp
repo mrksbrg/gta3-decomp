@@ -616,6 +616,25 @@ ShootAtTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep)
 	ped->bObstacleShowedUpDuringKillObjective = false;
 }
 
+static void
+AimOrFollowTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool killPlayerInNoPoliceZone)
+{
+	if (distWithTargetSc <= maxDistToKeep) {
+		ped->SetMoveState(PEDMOVE_STILL);
+		ped->bIsPointingGunAt = true;
+		if (ped->m_nPedState != PED_AIM_GUN && !ped->bDuckAndCover) {
+			ped->m_attackTimer = CTimer::GetTimeInMilliseconds();
+			ped->SetIdle();
+		}
+	} else {
+		if (CanStartSeekingTarget(ped, killPlayerInNoPoliceZone)) {
+			ped->Say(SOUND_PED_ATTACK);
+			ped->SetSeek(ped->m_pedInObjective, maxDistToKeep);
+			ped->bIsRunning = true;
+		}
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -974,20 +993,7 @@ CPed::ProcessObjective(void)
 						}
 					}
 					ChooseDistanceBehindObstacle(this, maxDistToKeep);
-					if (distWithTargetSc <= maxDistToKeep) {
-						SetMoveState(PEDMOVE_STILL);
-						bIsPointingGunAt = true;
-						if (m_nPedState != PED_AIM_GUN && !bDuckAndCover) {
-							m_attackTimer = CTimer::GetTimeInMilliseconds();
-							SetIdle();
-						}
-					} else {
-						if (CanStartSeekingTarget(this, killPlayerInNoPoliceZone)) {
-							Say(SOUND_PED_ATTACK);
-							SetSeek(m_pedInObjective, maxDistToKeep);
-							bIsRunning = true;
-						}
-					}
+					AimOrFollowTarget(this, distWithTargetSc, maxDistToKeep, killPlayerInNoPoliceZone);
 				}
 			}
 
