@@ -166,7 +166,7 @@ add_providers()
 }
 
 static void
-release_existing()
+ReleaseSamples3D(void)
 {
 	for ( U32 i = 0; i < _maxSamples; i++ )
 	{
@@ -176,6 +176,12 @@ release_existing()
 			opened_samples[i] = NULL;
 		}
 	}
+}
+
+static void
+release_existing()
+{
+	ReleaseSamples3D();
 
 	if ( opened_provider )
 	{
