@@ -99,3 +99,9 @@ mac-097,src/renderer/ParticleRender.cpp,smell many function arguments,2026-12-24
 mac-098,src/math/Matrix.cpp,smell many function arguments,2026-12-24 11:41,0f13fc0f93,8.4,0,2026-12-24 11:42,41ecfdb977,8.4,undone
 mac-099,src/extras/custompipes.cpp,smell nested and complex functions,2026-12-24 11:44,c632da218d,8.79,2,2026-12-24 11:44,a5529e9683,9.07,kept
 mac-100,src/renderer/Rubbish.cpp,function CRubbish::StirUp,2026-12-24 11:45,0e6d57d115,9.53,3,2026-12-24 11:46,a894eae066,9.84,kept
+mac-101,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,2026-12-24 11:54,df63b1aef8,8.67,1,2026-12-24 11:55,3387983d9f,8.67,undone
+mac-102,src/audio/AudioLogicAircraft.cpp,function cAudioManager::ProcessJumbo,2026-12-24 11:58,1125dc88bc,8.67,3,2026-12-24 11:59,55ae2644b0,9.24,kept
+mac-103,src/renderer/Clouds.cpp,smell nested and complex functions,2026-12-24 12:01,b0439be24b,8.46,2,2026-12-24 12:01,33bed7cb94,9.09,kept
+mac-104,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:06,56e1c726ba,5.47,0,2026-12-24 12:07,5b5dcb9d42,5.47,undone
+mac-105,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:07,1942d5baf2,5.47,5,2026-12-24 12:08,dd03ceaaf1,6.8,kept
+mac-106,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:09,2103c1de38,6.8,3,2026-12-24 12:10,5d4571f161,7.19,kept
