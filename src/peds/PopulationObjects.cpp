@@ -227,6 +227,15 @@ IsBodyLeft(CPed *ped)
 	return ped->m_nPedState == PED_DEAD && !ped->bFadeOut;
 }
 
+static void
+RemoveOrFadeOut(CPed *ped)
+{
+	if (ped->GetIsOnScreen())
+		ped->bFadeOut = true;
+	else
+		CPopulation::RemovePed(ped);
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -313,10 +322,7 @@ CPopulation::ManagePopulation(void)
 						break;
 				}
 			}
-			if (ped->GetIsOnScreen())
-				ped->bFadeOut = true;
-			else
-				RemovePed(ped);
+			RemoveOrFadeOut(ped);
 		}
 	}
 }
