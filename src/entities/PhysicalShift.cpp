@@ -95,6 +95,12 @@ ShiftOutOfAll(CVector &shift, CColPoint *colpoints, int numCollisions)
 			shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.2f / numCollisions;
 }
 
+static bool
+IsPushedDown(CPhysical *A, const CVector &dir)
+{
+	return dir.z < 0.0f && dir.z < A->GetForward().z && dir.z < A->GetRight().z;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -198,7 +204,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 			if(A->IsVehicle() && B->IsVehicle()){
 				CVector dir = A->GetPosition() - B->GetPosition();
 				dir.Normalise();
-				if(dir.z < 0.0f && dir.z < A->GetForward().z && dir.z < A->GetRight().z)
+				if(IsPushedDown(A, dir))
 					dir.z = Min(0.0f, Min(A->GetForward().z, A->GetRight().z));
 				shift += dir * colpoints[mostColliding].GetDepth() * 0.5f;
 			}else if(A->IsPed() && B->IsVehicle() && ((CVehicle*)B)->IsBoat()){
