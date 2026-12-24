@@ -95,6 +95,19 @@ AddNodesAround(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedP
 		CPedPath::AddNodeToPathList(&pathNodes[nodeIdX][nodeIdY + 1], pathNodeIndex + 5, pathNodesList);
 }
 
+static void
+ResetNodes(CPedPathNode (*pathNodes)[40])
+{
+	for (int32 x = 0; x < 40; x++) {
+		for (int32 y = 0; y < 40; y++) {
+			pathNodes[x][y].bBlockade = false;
+			pathNodes[x][y].id = INT16_MAX;
+			pathNodes[x][y].nodeIdX = x;
+			pathNodes[x][y].nodeIdY = y;
+		}
+	}
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -113,14 +126,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 		return false;
 	CPedPathNode pathNodes[40][40]; 
 	CPedPathNode pathNodesList[416];
-	for (int32 x = 0; x < 40; x++) {
-		for (int32 y = 0; y < 40; y++) {
-			pathNodes[x][y].bBlockade = false;
-			pathNodes[x][y].id = INT16_MAX;
-			pathNodes[x][y].nodeIdX = x;
-			pathNodes[x][y].nodeIdY = y;
-		}
-	}
+	ResetNodes(pathNodes);
 	CWorld::AdvanceCurrentScanCode();
 	if (pathType != ROUTE_NO_BLOCKADE) {
 		AddBlockades(pathNodes, vecSectorStartPos, vecSectorEndPos);
