@@ -331,6 +331,13 @@ RubAgainstFixed(CPhysical *A, CColPoint &colpoint, float impulseA, int numCollis
 		A->bHasContacted = true;
 }
 
+static bool
+IsFallenStreetLightHit(CPhysical *A, CPhysical *B)
+{
+	return IsStreetLightHit(A, B) &&
+		A->GetUp().z < 0.66f;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -378,8 +385,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 			if(B->IsBuilding())
 				skipCollision = false;
-			else if(IsStreetLightHit(A, B) &&
-			  A->GetUp().z < 0.66f){
+			else if(IsFallenStreetLightHit(A, B)){
 				skipCollision = true;
 				A->bSkipLineCol = true;
 				Aobj->m_pCollidingEntity = B;
