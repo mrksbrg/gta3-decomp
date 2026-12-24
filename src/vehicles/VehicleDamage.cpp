@@ -76,10 +76,16 @@ IsPoliceCarHitByPlayer(CVehicle *vehicle, CEntity *damagedBy)
 }
 
 static bool
+IsScaredByShots(CVehicle *vehicle, bool bFrightensDriver)
+{
+	return bFrightensDriver && vehicle->m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE;
+}
+
+static bool
 DoesDriverFlee(CVehicle *vehicle, bool bFrightensDriver)
 {
 	return vehicle->m_fHealth < DAMAGE_HEALTH_TO_FLEE_ALWAYS ||
-		bFrightensDriver && vehicle->m_randomSeed > DAMAGE_FLEE_ON_FOOT_PROBABILITY_VALUE;
+		IsScaredByShots(vehicle, bFrightensDriver);
 }
 
 static bool
