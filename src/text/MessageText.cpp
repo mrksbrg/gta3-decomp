@@ -91,14 +91,19 @@ HasSameTextAndLastNumber(wchar *text, int32 n6, wchar *string, int32 i)
 		&& CMessages::PreviousBriefs[i].m_pString == string;
 }
 
+static bool
+HasSameMiddleNumbers(int32 n4, int32 n5, int32 i)
+{
+	return CMessages::PreviousBriefs[i].m_nNumber[3] == n4 && CMessages::PreviousBriefs[i].m_nNumber[4] == n5;
+}
+
 void
 CMessages::AddToPreviousBriefArray(wchar *text, int32 n1, int32 n2, int32 n3, int32 n4, int32 n5, int32 n6, wchar *string)
 {
 	int32 i = 0;
 	for (i = 0; i < NUMPREVIOUSBRIEFS && PreviousBriefs[i].m_pText != nil; i++) {
 		if (HasSameFirstNumbers(n1, n2, n3, i)
-			&& PreviousBriefs[i].m_nNumber[3] == n4
-			&& PreviousBriefs[i].m_nNumber[4] == n5
+			&& HasSameMiddleNumbers(n4, n5, i)
 			&& HasSameTextAndLastNumber(text, n6, string, i))
 			return;
 	}
