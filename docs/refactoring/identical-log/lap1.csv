@@ -906,3 +906,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CFireManager::FindFurthestFire_NeverMindFireMen,src/core/Fire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFireManager::FindFurthestFire_NeverMindFireMen differs
 2026-12-24,,D,CWorld::FindObjectsIntersectingCubeSectorList,src/core/WorldFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldFind.cpp: CWorld::FindMissionEntitiesIntersectingCube differs; CWorld::FindMissionEntitiesIntersectingCubeSectorList differs; CWorld::FindObjectsIntersectingCube differs; IsEntityInCube is new
 2026-12-24,,E,CCam::WorkOutCamHeightWeeCar,src/core/CamCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamCar.cpp: CCam::WorkOutCamHeightWeeCar differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,E,CHeli::UpdateHelis,src/vehicles/HeliUpdate.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -242,10 +242,28 @@ UpdateCatalinasHeli()
 	}
 }
 
+static void
+AddHeliDebris(const CVector &pos, CRGBA *colors, int &nFrameGen)
+{
+	CVector dir;
+	for(int j = 0; j < 40; j++){
+		dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+		dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
+		dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
+		int rotSpeed = CGeneral::GetRandomNumberInRange(10, 30);
+		if(CGeneral::GetRandomNumber() & 1)
+			rotSpeed = -rotSpeed;
+		int f = ++nFrameGen & 3;
+		CParticle::AddParticle(PARTICLE_HELI_DEBRIS, pos, dir,
+			nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
+			colors[nFrameGen], rotSpeed, 0, f, 0);
+	}
+}
+
 void
 CHeli::UpdateHelis(void)
 {
-	int i, j;
+	int i;
 
 	// Spawn new police helis
 	int numHelisRequired = 
@@ -291,19 +309,7 @@ CHeli::UpdateHelis(void)
 			SetExplosionColors(colors);
 
 			CVector pos = pHelis[i]->GetPosition();
-			CVector dir;
-			for(j = 0; j < 40; j++){
-				dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
-				dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
-				dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
-				int rotSpeed = CGeneral::GetRandomNumberInRange(10, 30);
-				if(CGeneral::GetRandomNumber() & 1)
-					rotSpeed = -rotSpeed;
-				int f = ++nFrameGen & 3;
-				CParticle::AddParticle(PARTICLE_HELI_DEBRIS, pos, dir,
-					nil, CGeneral::GetRandomNumberInRange(0.1f, 1.0f),
-					colors[nFrameGen], rotSpeed, 0, f, 0);
-			}
+			AddHeliDebris(pos, colors, nFrameGen);
 
 			CExplosion::AddExplosion(nil, nil, EXPLOSION_HELI, pos, 0);
 
