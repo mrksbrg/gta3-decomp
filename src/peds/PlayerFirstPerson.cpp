@@ -26,16 +26,22 @@ CanJumpNow(CPlayerPed *player, CPad *padUsed)
 		&& padUsed->JumpJustDown() && player->m_nPedState != PED_JUMP;
 }
 
+static void
+UpdateScope(CPlayerPed *player, CPad *padUsed)
+{
+	player->ProcessWeaponSwitch(padUsed);
+	TheCamera.PlayerExhaustion = (1.0f - (player->m_fCurrentStamina - -150.0f) / 300.0f) * 0.9f + 0.1f;
+
+	if (!padUsed->GetTarget()) {
+		player->RestorePreviousState();
+		TheCamera.ClearPlayerWeaponMode();
+	}
+}
+
 void
 CPlayerPed::PlayerControlSniper(CPad *padUsed)
 {
-	ProcessWeaponSwitch(padUsed);
-	TheCamera.PlayerExhaustion = (1.0f - (m_fCurrentStamina - -150.0f) / 300.0f) * 0.9f + 0.1f;
-
-	if (!padUsed->GetTarget()) {
-		RestorePreviousState();
-		TheCamera.ClearPlayerWeaponMode();
-	}
+	UpdateScope(this, padUsed);
 
 	if (padUsed->WeaponJustDown()) {
 		CVector firePos(0.0f, 0.0f, 0.6f);
@@ -48,13 +54,7 @@ CPlayerPed::PlayerControlSniper(CPad *padUsed)
 void
 CPlayerPed::PlayerControlM16(CPad *padUsed)
 {
-	ProcessWeaponSwitch(padUsed);
-	TheCamera.PlayerExhaustion = (1.0f - (m_fCurrentStamina - -150.0f) / 300.0f) * 0.9f + 0.1f;
-
-	if (!padUsed->GetTarget()) {
-		RestorePreviousState();
-		TheCamera.ClearPlayerWeaponMode();
-	}
+	UpdateScope(this, padUsed);
 
 	if (padUsed->GetWeapon()) {
 		CVector firePos(0.0f, 0.0f, 0.6f);
