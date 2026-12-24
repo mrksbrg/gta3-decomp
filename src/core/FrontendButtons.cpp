@@ -504,6 +504,18 @@ HasPlainOptionSound(int option)
 	       ;
 }
 
+static bool
+IsLeftHeld(void)
+{
+	return CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetPedWalkLeftRight() < 0 || CPad::GetPad(0)->GetDPadLeft();
+}
+
+static bool
+IsRightHeld(void)
+{
+	return CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetPedWalkLeftRight() > 0 || CPad::GetPad(0)->GetDPadRight();
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1074,13 +1086,13 @@ CMenuManager::ProcessButtonPresses(void)
 	int changeValueBy = 0;
 	bool decrease = false;
 	bool increase = assumeIncrease;
-	if (CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetPedWalkLeftRight() < 0 || CPad::GetPad(0)->GetDPadLeft()) {
+	if (IsLeftHeld()) {
 		static uint32 lastSliderDecrease = 0;
 		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderDecrease > 150) {
 			CheckSliderMovement(-1);
 			lastSliderDecrease = CTimer::GetTimeInMillisecondsPauseMode();
 		}
-	} else if (CPad::GetPad(0)->GetRight() || CPad::GetPad(0)->GetPedWalkLeftRight() > 0 || CPad::GetPad(0)->GetDPadRight()) {
+	} else if (IsRightHeld()) {
 		static uint32 lastSliderIncrease = 0;
 		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderIncrease > 150) {
 			CheckSliderMovement(1);
