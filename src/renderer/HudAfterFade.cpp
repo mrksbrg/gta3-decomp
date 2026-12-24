@@ -418,6 +418,20 @@ StartMissionTitle(void)
 	BigMessageInUse[1] = 1.0f;
 }
 
+static void
+SetMissionTitleFont(void)
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+
+	if (CGame::frenchGame || FrontEndMenuManager.m_PrefsLanguage == CMenuManager::LANGUAGE_SPANISH)
+		CFont::SetScale(SCREEN_SCALE_X_PC(0.884f), SCREEN_SCALE_Y_PC(1.36f));
+	else
+		CFont::SetScale(SCREEN_SCALE_X_PC(1.04f), SCREEN_SCALE_Y_PC(1.6f));
+
+	CFont::SetPropOn();
+}
+
 void CHud::DrawAfterFade()
 {
 	if (IsHidden())
@@ -540,15 +554,7 @@ void CHud::DrawAfterFade()
 	*/
 	if (m_BigMessage[1][0]) {
 		if (BigMessageInUse[1] != 0.0f) {
-			CFont::SetJustifyOff();
-			CFont::SetBackgroundOff();
-
-			if (CGame::frenchGame || FrontEndMenuManager.m_PrefsLanguage == CMenuManager::LANGUAGE_SPANISH)
-				CFont::SetScale(SCREEN_SCALE_X_PC(0.884f), SCREEN_SCALE_Y_PC(1.36f));
-			else
-				CFont::SetScale(SCREEN_SCALE_X_PC(1.04f), SCREEN_SCALE_Y_PC(1.6f));
-
-			CFont::SetPropOn();
+			SetMissionTitleFont();
 #ifdef FIX_BUGS
 			CFont::SetRightJustifyWrap(SCREEN_SCALE_FROM_RIGHT(DEFAULT_SCREEN_WIDTH + 500.0f));
 #else
