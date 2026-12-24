@@ -323,6 +323,13 @@ FollowCarBeingEntered(CCamera *camera, bool cantOpen, bool enteringCar)
 }
 
 #ifndef GTA_PS2_STUFF
+static void
+KeepTargetOfActiveCam(CCamera *camera)
+{
+	if(camera->Cams[camera->ActiveCam].CamTargetEntity != camera->pTargetEntity)
+		camera->Cams[camera->ActiveCam].CamTargetEntity = camera->pTargetEntity;
+}
+
 static bool
 IsPlayerEnteringCar(void)
 {
@@ -368,8 +375,7 @@ CCamera::UpdateTargetEntity(void)
 			enteringCar = true;
 
 		if(!enteringCar)
-			if(Cams[ActiveCam].CamTargetEntity != pTargetEntity)
-				Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+			KeepTargetOfActiveCam(this);
 #endif
 	}
 
