@@ -5,6 +5,7 @@ that opens a window, and nothing outside a temporary folder is written.
     python tools/refactoring/test_tools.py
 """
 
+import concurrent.futures
 import json
 import os
 import shutil
@@ -347,6 +348,28 @@ class Identical(unittest.TestCase):
         self.assertEqual(identical.early_use(graph(b), objects), [])
         self.assertEqual(len(identical.early_use(graph(b, see("int G(); int now = G();")), objects)), 1)  # used before main
         self.assertEqual(len(identical.early_use(graph(see(c + g + "int now = THREE.r; ")), objects)), 1)
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split_with_a_constant_that_stays(self):
+        """TWO is in the original only and reads ONE, which both files have."""
+        cc, real = compiler(), identical.compile_text
+        c = "struct C { int r, g; C(int r, int g) : r(r), g(g) { } }; const C ONE(1, 2); "
+        a, b = c + "const C TWO = ONE; int F() { return TWO.r; } ", c + "int G() { return ONE.r; } "
+
+        def used(third, left_out=True):
+            texts = {"a.cpp": a, "b.cpp": b, "c.cpp": third}
+            with mock.patch.object(identical, "preprocess", lambda cc, root, f: texts[f]), mock.patch.object(identical, "neutral", lambda t: t.encode()), \
+                    mock.patch.object(identical, "compile_text", lambda cc, f, *more: real(cc, "src/renderer/Sprite.cpp", *more)), \
+                    concurrent.futures.ThreadPoolExecutor(3) as pool:
+                see = lambda t: identical.compile_text(cc, "", t.encode(), identical.pieces, " /Od")  # noqa: E731
+                stays, both = identical.early_objects(see(a), ("ONE", "TWO"))[0], identical.early_objects(see(b), ("ONE",))[0]
+                self.assertEqual((len(stays), len(both)), (2, 1))
+                own = {"a.cpp": set(stays), "b.cpp": set(both)} if left_out else {}
+                return identical.early_use(identical.whole_graph(cc, pool, "", sorted(texts), own), both, left_out)
+        self.assertEqual(used("int H() { return 1; }"), [])
+        self.assertEqual(len(used("int H() { return 1; }", False)), 1)  # as it was: TWO's own start-up code counted
+        self.assertEqual(len(used("int G(); int now = G();")), 1)  # another file really uses it before main
+        self.assertEqual(len(used("struct C { int r, g; C(int r, int g) : r(r), g(g) { } }; int G(); const C TWO(G(), 1); int H() { return TWO.r; }")), 1)  # also under the name of the one that stays
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_static_variable_of_a_copied_function(self):
@@ -818,6 +841,12 @@ class Splits(unittest.TestCase):
                          ("const_cast<C&>(ONE).r = 1;", "const_cast"), ("const C &c = ONE;", "reference")):
             self.assertIn(why, go(one=f.replace("Use(ONE);", bad)) or "", bad)
         self.assertIsNone(go(one=f.replace("Use(ONE);", "if(a && ONE.r > 2) Use(ONE);")))
+        one, two = "const C ONE(1, 0x20);\n", "const C TWO = ONE;\n"  # copied in another order it would read zeros
+        self.assertIn("sets up later", go(second=lambda t: t.replace(one + two, two + one)) or "")
+        self.assertIsNone(splits.pure_move(self.CONSTANTS + f + f.replace("f(", "h("), [self.CONSTANTS + f, one + f.replace("f(", "h(")], classes))
+        names = splits.copied_constants(self.CONSTANTS, [self.CONSTANTS, one], classes)[0]
+        self.assertEqual((names, splits.kept_constants(self.CONSTANTS, self.CONSTANTS, names, classes)), (["ONE"], ["THREE", "TWO"]))
+        self.assertEqual(splits.kept_constants(self.CONSTANTS, self.CONSTANTS.replace("TWO = ONE", "TWO(1, 2)"), names, classes), ["THREE"])
 
     def test_what_only_stores(self):
         self.assertTrue(splits.only_stores("C", (self.RGB,)))
@@ -1750,6 +1779,54 @@ class Reach(unittest.TestCase):
         self.assertEqual(line.runs, {"r2"})
         self.assertEqual(reach.in_place("a = 1;\nb;\n", "if(x) a = 1;\nb;\n"), {})
         self.assertEqual(reach.in_place("a;\nb;\n", "c;\nd;\nb;\n"), {})
+
+    def through_steps(self, texts, after, newer=None):
+        """reach.lines() for a step after the versions `texts`, the first of which was measured. `newer`:
+        (number of the version, entries) of a second map."""
+        import replayed
+        names = [reach.tested.SOURCE] + ["v%d" % i for i in range(1, len(texts))]
+
+        def git(*a):
+            if a[0] == "rev-parse":
+                return names[-1] + "\n"
+            if a[0] == "log":
+                return "\n".join(names[names.index(a[-3].split("..")[0]) + 1:])
+            return texts[0] if a[0] == "show" else "" if a[0] == "merge-base" and newer else None
+        second = (names[newer[0]], {"a.cpp": newer[1]}, {"a.cpp": self.REGIONS}) if newer else ("", {}, {})
+        caches = (replayed.state, replayed.start_of, replayed.history)
+        for f in caches:
+            f.cache_clear()
+        try:
+            with mock.patch.multiple(replayed, show=lambda c, rel: texts[names.index(c)], newer=lambda: second,
+                                     coverage=lambda: ({"a.cpp": self.ENTRIES}, {"a.cpp": self.REGIONS})), \
+                    mock.patch.multiple(guard, git=git, before_after=lambda f, base: (texts[-1], after)), \
+                    mock.patch.multiple(splits, load=lambda tip=None: {}, root=lambda f, tip=None: f):
+                return [(l.text, sorted(l.runs)) for l in reach.lines(["a.cpp"])]
+        finally:
+            for f in caches:
+                f.cache_clear()
+
+    def test_follows_earlier_steps(self):
+        call = "\tDraw(1, 2, 3, 4, 5);\n"
+        first = self.SRC.replace(call, "\tint n = 1;\n\tDraw(n, 2, 3, 4, 5);\n").replace("two(c)", "duo(c)")
+        second = first.replace("Draw(n, 2,", "Draw(n, 2 * n,")
+        self.assertEqual(self.through_steps([self.SRC, first, second], second.replace("Draw(n, 2 * n, 3, 4, 5)", "Draw(s)")),
+                         [("Draw(n, 2 * n, 3, 4, 5);", ["r2"])])
+        # what no run executed stays so, also when a step has rewritten it
+        self.assertEqual(self.through_steps([self.SRC, first], first.replace("duo(c)", "duo(s.c)")), [("duo(c);", [])])
+        # a caller that no run executes: refused, whoever wrote its line
+        entries = dict(self.ENTRIES, **{"C::Call@14": {"regions": 1, "runs": {}}})
+        with mock.patch.object(Reach, "ENTRIES", entries):
+            for texts in ([self.SRC], [self.SRC, first]):
+                line = "Draw(1, 2, 3, 4, 5)" if len(texts) == 1 else "Draw(n, 2, 3, 4, 5)"
+                self.assertEqual(self.through_steps(texts, texts[-1].replace(line, "Draw(s)")), [(line + ";", [])])
+
+    def test_reads_the_newer_map(self):
+        """A later run executes two(c), and none the caller: the newer map decides where it is part of the branch."""
+        newer = {"C::Draw@3": {"regions": 3, "runs": {"r3": "5"}}, "C::Call@14": {"regions": 1, "runs": {}}}
+        texts, after = [self.SRC, self.SRC], self.SRC.replace("two(c)", "two(s.c)").replace("Draw(1, 2, 3, 4, 5)", "Draw(s)")
+        self.assertEqual(self.through_steps(texts, after), [("two(c);", []), ("Draw(1, 2, 3, 4, 5);", ["r2"])])
+        self.assertEqual(self.through_steps(texts, after, (1, newer)), [("two(c);", ["r3"]), ("Draw(1, 2, 3, 4, 5);", [])])
 
     def test_enough(self):
         found = self.look(("one(b)", "one(s.b)"), ("Draw(1, 2, 3, 4, 5)", "Draw(s)"))

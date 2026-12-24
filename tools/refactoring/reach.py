@@ -4,10 +4,11 @@
     python tools/refactoring/reach.py            # the working tree against HEAD
 
 Those recipes change the compiled code, and more than one function at once. They are allowed
-only where runs execute all of it. Every changed or removed line inside a function is traced
-to the version the coverage map belongs to (tested.SOURCE) and has to lie in a region that a
-run executes. A line in code that this build switches off, or that cannot be traced because an
-earlier step changed it (other than one statement for one), counts as not reached. That covers the changed call sites too.
+only where runs execute all of it. Every changed or removed line inside a function has to be one
+that a run executes; that covers the changed call sites too. What the runs execute comes from
+replayed.py: it follows the lines from the coverage map (the newer one where the branch contains
+its version) through every step since. A line in code that this build switches off, or of which it
+is not certain that a run executes it, counts as not reached.
 
 It also checks what can be checked of the recipes' limits:
 
@@ -156,14 +157,21 @@ def look(rel, before, after, source, entries, regions, mapped=None):
 
 
 def lines(files, base="HEAD"):
-    import covmap
-    cov, regions, out = covmap.load(), load(), []
+    """[Line] for what a step changes. Their runs are those of replayed.state(); `at` is the line of
+    the first map's version, by which callcheck.py finds the tested calls, or None."""
+    import replayed
+    commit, out = guard.git("rev-parse", base).strip(), []
     for f in files:
         before, after = guard.before_after(f, base)
         root = splits.root(f)
         source = guard.git("show", "%s:%s" % (tested.SOURCE, root)) or ""
-        mapped = splits.mapping(f, before, source) if root != f else None
-        out += look(f, before, after, source, cov["files"].get(root, {}), regions.get(root, {}), mapped)
+        mapped = splits.mapping(f, before, source) if root != f else tested.mapping(source, before)
+        mapped = {**in_place(source, before), **mapped}
+        now = replayed.state(f, commit)
+        for n, function, text in changed_in_functions(before, after):
+            known = now.get(n, replayed.NOTHING)
+            out.append(Line(f, n, function.name, set(known.runs), "" if known.runs else "no run is known to execute it",
+                            text, mapped.get(n), frozenset(known.every)))
     return out
 
 

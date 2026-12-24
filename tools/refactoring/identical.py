@@ -648,18 +648,22 @@ def early_objects(part, constants=()):
     return objects, problems
 
 
-def early_use(whole, objects):
-    """Which of these globals other start-up code of the game (its merged graph) can reach."""
-    others = reached(whole, [n for n in whole if START in n and n not in objects])
+def early_use(whole, objects, left_out=False):
+    """Which of these globals other start-up code of the game (its merged graph) can reach.
+    `left_out`: their own start-up code is not in the graph, so all that is there counts, also
+    code of the same name in another file."""
+    others = reached(whole, [n for n in whole if START in n and (left_out or n not in objects)])
     return sorted(set(objects.values()) & others)
 
 
-def whole_graph(cc, pool, root, units):
+def whole_graph(cc, pool, root, units, own=None):
+    """`own`: {file: names of start-up code that is left out}."""
     whole, parts = collections.defaultdict(set), list(pool.map(lambda f: compile_text(cc, f, neutral(preprocess(cc, root, f)), pieces, " /Od"), units))
     code = {n for p in parts for n, piece in p.items() if piece.what == "code"}
-    for p in parts:
+    for f, p in zip(units, parts):
         for n, piece in p.items():
-            whole[n] |= runs(n, piece, code)
+            if n not in (own or {}).get(f, ()):
+                whole[n] |= runs(n, piece, code)
     return whole
 
 
@@ -690,18 +694,22 @@ def check_split(cc, old, new, files, texts, base, tip):
         before = pool.submit(job, old, original)
         parts = dict(zip(together, pool.map(lambda f: job(new, f), together)))
         before = before.result()
-        moved, problems = {}, []
+        moved, problems, own = {}, [], {}
         fixed = splits.copied_constants(texts[original][0], [texts[f][1] for f in together])[0]
         for f in together:
-            objects, wrong = early_objects(parts[f], fixed)
-            if f == original:  # what stays there is set up as before; of the constants with a copy, both count
+            # what stays in the original is set up as before; of the constants with a copy, both count.
+            # Others that stay may read these: pure_move() has seen that they come later in the file
+            kept = splits.kept_constants(texts[f][0], texts[f][1], fixed) if f == original else []
+            objects, wrong = early_objects(parts[f], fixed + kept)
+            own[f] = {s for s in objects if f != original or object_of(s, fixed + kept)}
+            if f == original:
                 objects, wrong = {s: o for s, o in objects.items() if object_of(s, fixed)}, []
             moved.update(objects)
             problems += wrong
         if moved and not problems:
             names = guard.git("ls-files", "src") if tip is None else guard.git("ls-tree", "-r", "--name-only", tip, "src")
             units = sorted(set(f for f in names.split() if cc.compiles(f) and os.path.exists(os.path.join(new, f))) | set(together))
-            problems = ["%s is used before main by other files" % readable(("", n)) for n in early_use(whole_graph(cc, pool, new, units), moved)]
+            problems = ["%s is used before main by other files" % readable(("", n)) for n in early_use(whole_graph(cc, pool, new, units, own), moved, True)]
     if problems:
         raise Refused("the split would change when globals are set up: " + "; ".join(problems[:4]))
     diff = split_differences(before, parts, splits.names(texts[original][0]), fixed)
