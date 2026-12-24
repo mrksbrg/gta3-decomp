@@ -17,6 +17,13 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 11:29 NOT READY: campaign/mac-04 at cc2683decc88e6a49a5f77e99d0566f5d6d35735 passed 122 of 122, but holds the commits to undo above or below this line
+- 2026-12-24 11:23 FAILED: undo 4d2a8b2941c60822fc69b1764b7f6ce127a9be9f, refused: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessBridge differs; cAudioManager::ProcessBridgeOneShots differs
+- 2026-12-24 11:23 FAILED: undo ae504bd9278ddc195b32d36be37b082d8b6d730e, refused: not the same code in src/control/SceneEditSelect.cpp: CSceneEdit::SelectActor2 differs
+- 2026-12-24 11:23 FAILED: undo 55b0ff0fd6b0a2f791dd9000c22bff42c98c144d, refused: not the same code in src/control/SceneEditSelect.cpp: CSceneEdit::SelectActor2 differs
+- 2026-12-24 11:23 FAILED: undo 5871d3f0175b684c16e1d38d15e3e66263c1471e, refused: not the same code in src/control/CarCtrlSteer.cpp: CCarCtrl::SteerAICarWithPhysicsFollowPath differs
+- 2026-12-24 11:23 FAILED: undo 3c110d718e56ce884669d26757640bf957645a28, refused: not the same code in src/renderer/Clouds.cpp: CClouds::RenderBackground differs
+- 2026-12-24 11:23 FAILED: undo 0f6cb6a128183e59f9f320ebe3df95cdf30f66e9, refused: not the same code in src/audio/AudioLogicVehicle.cpp: cAudioManager::ProcessBoatEngine differs; SetFastBoatEngineSample is new
 - 2026-12-24 11:05 DRAWING STEPS COUNT ON REPLAYS AGAIN. MERGE campaign/win-01 first. Every replay now also compares, frame by frame, the textures and render states of all 2D and immediate-mode 3D draws and the vertices of 3D effects (shadows, particles, glass, water) with the original. The original plays the same three times, and master b8e6ab6d, campaign/lap2-09 and campaign/mac-04 at d58ff5dc draw the same in all their runs. NOT compared, so these still need identical code or a reader of the difference: models (cars, people, buildings), the settings of shaders, and the trails of bullets (CBulletTraces). The usual rule stays: a run has to execute the changed lines. A build without the newest harness writes no such data, and gate.py now fails it instead of passing it; rounds put the newest harness in by themselves. Two more runs, 122 in all: radar icons on cars, people and objects (s66), and every key asked for (s67: all 192 places of GetIsKeyboardKeyJustDown). Maps measured again.
 - 2026-12-24 11:05 RENDER STATE STEPS in master, does a run execute them? Yes, all lines of the new helpers: 0633f634 (Rubbish), 51873d03 and dfc83c7f (Clouds), d13c554b (ParticleRender), dc217cfc (Shadows), 049426ea (postfx, the corners of the screen), in 115 or 116 runs each. 6d88db3c (DrawIfTop2D) too, since the new run s66 draws such particles; before that, two of its lines were executed by none. Its compiled code is identical anyway, so it stays.
 - 2026-12-24 10:34 PASSED: campaign/lap1-04 at 109e90874a and campaign/lap2-10 at af173848ff and campaign/mac-04 at e933eeb6f7, merged together with master b8e6ab6d70, 120 of 120
@@ -791,3 +798,18 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..0f21b1cb4e1357b1689356239ec836a280ec75d9` | 610 commits | all 112 runs, merged with master only | passed |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..b12c1326c1e48526ff3018426c86af46f04448d4` | 605 commits | all 112 runs, merged with master only | passed |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..e933eeb6f7026f5deef887e9a6ea560ba959a5db` | 611 commits | all 120 runs, merged with 109e90874a, af173848ff | passed |
+| `b9b808702bef208577cc0fc17ac275dae23cdc11` | refactor(postfx): simplify CPostFX::Close | identical code | passed |
+| `205f80e9bc6815ebc019d0b5cba156b720cf4026` | refactor(CarCtrlPath): simplify CCarCtrl::PickNextNodeToChaseCar | identical code | passed |
+| `01a048cdf79da9ed04d9e7df6321e6c0b83a1c65` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject | identical code | passed |
+| `3a252356514948cec06166616f45791010dbbf1a` | refactor(AudioLogicScriptObject): simplify cAudioManager::ProcessOneShotScriptObject | identical code | passed |
+| `d32578af8322dfc0a63c37dea603fe314abe3820` | refactor(GaragesTest): simplify CGarage::IsAnyOtherPedTouchingGarage | identical code | passed |
+| `f712fee3c03768a2b732bf0e7d91181965a65761` | refactor(Pager): simplify CPager::Process | identical code | passed |
+| `43580fe28adc64356991638d5a4ab4df15932cdf` | refactor(SceneEditPlay): simplify CSceneEdit::PlayBack | identical code | passed |
+| `2a45673bf81cf25e862fbda6e057dcc9339f5392` | refactor(Renderer): simplify CRenderer::SetupBigBuildingVisibility | identical code | passed |
+| `0f6cb6a128183e59f9f320ebe3df95cdf30f66e9` | refactor(AudioLogicVehicle): simplify cAudioManager::ProcessBoatEngine | text and compiled code | refused: not the same code in src/audio/AudioLogicVehicle.cpp: cAudioManager::ProcessBoatEngine differs; SetFastBoatEngineSample is new |
+| `3c110d718e56ce884669d26757640bf957645a28` | refactor(Clouds): simplify CClouds::RenderBackground | text and compiled code | refused: not the same code in src/renderer/Clouds.cpp: CClouds::RenderBackground differs |
+| `5871d3f0175b684c16e1d38d15e3e66263c1471e` | refactor(CarCtrlSteer): simplify FindSpeedMultiplierForDrivingStyle | text and compiled code | refused: not the same code in src/control/CarCtrlSteer.cpp: CCarCtrl::SteerAICarWithPhysicsFollowPath differs |
+| `55b0ff0fd6b0a2f791dd9000c22bff42c98c144d` | refactor(SceneEditSelect): simplify SelectNextActor2 | text and compiled code | refused: not the same code in src/control/SceneEditSelect.cpp: CSceneEdit::SelectActor2 differs |
+| `ae504bd9278ddc195b32d36be37b082d8b6d730e` | refactor(SceneEditSelect): simplify ShowPreviousActor2 | text and compiled code | refused: not the same code in src/control/SceneEditSelect.cpp: CSceneEdit::SelectActor2 differs |
+| `4d2a8b2941c60822fc69b1764b7f6ce127a9be9f` | refactor(AudioLogicWorld): simplify cAudioManager::ProcessBridgeOneShots | text and compiled code | refused: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessBridge differs; cAudioManager::ProcessBridgeOneShots differs |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..cc2683decc88e6a49a5f77e99d0566f5d6d35735` | 36 commits | all 122 runs, merged with master only | passed |
