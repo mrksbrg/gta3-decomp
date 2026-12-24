@@ -348,9 +348,11 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 	return true;
 }
 
-static void
-ClearConnectedBlocks(bool (*isConnected)[MAX_SMALL_SECTORS])
+void
+CWaterLevel::RemoveIsolatedWater()
 {
+	bool (*isConnected)[MAX_SMALL_SECTORS] = new bool[MAX_SMALL_SECTORS][MAX_SMALL_SECTORS];
+
 	for (int32 x = 0; x < MAX_SMALL_SECTORS; x++)
 	{
 		for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
@@ -358,14 +360,6 @@ ClearConnectedBlocks(bool (*isConnected)[MAX_SMALL_SECTORS])
 			isConnected[x][y] = false;
 		}
 	}
-}
-
-void
-CWaterLevel::RemoveIsolatedWater()
-{
-	bool (*isConnected)[MAX_SMALL_SECTORS] = new bool[MAX_SMALL_SECTORS][MAX_SMALL_SECTORS];
-
-	ClearConnectedBlocks(isConnected);
 
 	isConnected[0][0] = true;
 	bool keepGoing;
