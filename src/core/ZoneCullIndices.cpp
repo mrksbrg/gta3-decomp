@@ -408,10 +408,7 @@ CountIndicesOfZone(int i, int &j)
 void
 CCullZones::TidyUpAndMergeLists(uint16 *extraIndices, int32 numExtraIndices)
 {
-	int numTempIndices = 0;
-	for(int i = 0; i < TempEntityIndicesUsed; i++)
-		if(pTempArrayIndices[i] != 0xFFFF)
-			numTempIndices++;
+	int numTempIndices = CountUsedIndices(0, TempEntityIndicesUsed);
 
 	// Fix up zone ranges such that there are no holes
 	for(int i = 0; i < NumCullZones; i++){

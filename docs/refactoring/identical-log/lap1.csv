@@ -887,3 +887,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses is in a header or not compiled alone, so it cannot be checked that the build contains it"
 2026-12-24,,D,IsChangeInputReleased,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: IsMouseWheelMoved is new; CMenuManager::ProcessButtonPresses differs
 2026-12-24,,D,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-24,,E,CFileLoader::LoadObjectTypes,src/core/FileLoaderObjects.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FileLoaderObjects.cpp:490 is outside functions and no plain declaration: enum {
+2026-12-24,,D,CCullZones::TidyUpAndMergeLists,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
