@@ -683,6 +683,15 @@ LookBehindFromCar(CCam *cam)
 #endif
 }
 
+static void
+NoteIfCamWasInFront(CCam *cam, float DeltaBeta)
+{
+	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+	if(cam->DirectionWasLooking != LOOKING_BEHIND)
+		cam->LookBehindCamWasInFront = DeltaBeta <= -HALFPI || DeltaBeta >= HALFPI;
+}
+
 void
 CCam::LookBehind(void)
 {
@@ -701,10 +710,7 @@ CCam::LookBehind(void)
 		TargetFwd.Normalise();
 		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
 		DeltaBeta = TargetOrientation - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-		if(DirectionWasLooking != LOOKING_BEHIND)
-			LookBehindCamWasInFront = DeltaBeta <= -HALFPI || DeltaBeta >= HALFPI;
+		NoteIfCamWasInFront(this, DeltaBeta);
 		if(LookBehindCamWasInFront)
 			TargetOrientation += PI;
 		Source.x = Dist*Cos(TargetOrientation) + TargetCoors.x;
