@@ -1339,3 +1339,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,TurnHook,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCrane::RotateCarriedCarProperly,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCrane::GoTowardsTarget,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCrane::GoTowardsHeightTarget,src/vehicles/CraneUpdate.cpp,identical,19.44.35230,d06a7ceb3560,

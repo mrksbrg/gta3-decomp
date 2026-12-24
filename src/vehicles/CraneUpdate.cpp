@@ -402,6 +402,15 @@ bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, floa
 	return bAngleMovementFinished && bOffsetMovementFinished && bHeightMovementFinished;
 }
 
+static void
+MoveHookHeight(CCrane *crane, float fHookHeightDelta, float fHookHeightChangeThisFrame)
+{
+	if (fHookHeightDelta < 0.0f)
+		crane->m_fHookHeight -= fHookHeightChangeThisFrame;
+	else
+		crane->m_fHookHeight += fHookHeightChangeThisFrame;
+}
+
 bool CCrane::GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier)
 {
 	bool bHeightMovementFinished;
@@ -411,10 +420,7 @@ bool CCrane::GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier)
 		m_fHookHeight = fTargetHeight;
 		bHeightMovementFinished = true;
 	} else {
-		if (fHookHeightDelta < 0.0f)
-			m_fHookHeight -= fHookHeightChangeThisFrame;
-		else
-			m_fHookHeight += fHookHeightChangeThisFrame;
+		MoveHookHeight(this, fHookHeightDelta, fHookHeightChangeThisFrame);
 		bHeightMovementFinished = false;
 	}
 	return bHeightMovementFinished;
