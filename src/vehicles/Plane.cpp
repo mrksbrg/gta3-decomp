@@ -829,6 +829,13 @@ CPlane::Shutdown(void)
 	pPath4Nodes = nil;
 }
 
+static void
+EndPathAtLastNode(bool loop, bool isLastNode, float &l)
+{
+	if(!loop && isLastNode)
+		l = 0.0f;
+}
+
 CPlaneNode*
 CPlane::LoadPath(char const *filename, int32 &numNodes, float &totalLength, bool loop)
 {
@@ -859,8 +866,7 @@ CPlane::LoadPath(char const *filename, int32 &numNodes, float &totalLength, bool
 	for(i = 0; i < numNodes; i++){
 		nodes[i].t = totalLength;
 		float l = (nodes[(i+1) % numNodes].p - nodes[i].p).Magnitude2D();
-		if(!loop && i == numNodes-1)
-			l = 0.0f;
+		EndPathAtLastNode(loop, i == numNodes-1, l);
 		totalLength += l;
 	}
 

@@ -46,6 +46,14 @@ InitCutsceneObjects(void)
 	}
 }
 
+static void
+InitBoundingBoxModel()
+{
+	CTempColModels::ms_colModelBBox.boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+	CTempColModels::ms_colModelBBox.boundingBox.Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
+	CTempColModels::ms_colModelBBox.level = LEVEL_GENERIC;
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -57,9 +65,7 @@ CTempColModels::Initialise(void)
 
 	int i;
 
-	ms_colModelBBox.boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
-	ms_colModelBBox.boundingBox.Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
-	ms_colModelBBox.level = LEVEL_GENERIC;
+	InitBoundingBoxModel();
 
 	InitCutsceneObjects();
 

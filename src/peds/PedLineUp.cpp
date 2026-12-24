@@ -1,0 +1,391 @@
+#include "common.h"
+#include "harness.h"
+#include "main.h"
+#include "RpAnimBlend.h"
+#include "Ped.h"
+#include "AnimBlendAssociation.h"
+#include "General.h"
+#include "Replay.h"
+#include "PedPlacement.h"
+#include "Automobile.h"
+#include "HandlingMgr.h"
+
+#ifdef VC_PED_PORTS
+static bool
+IsBus(CVehicle *veh)
+{
+	return veh && veh->IsCar() && veh->bIsBus;
+}
+#endif
+
+static bool
+ShouldFallToGround(CVehicle *veh, bool vehIsUpsideDown)
+{
+	return !veh->bIsBus || (veh->bIsBus && vehIsUpsideDown);
+}
+
+static bool
+ShouldSnapToGround(CPed *ped, const int &vehAnim)
+{
+	return ped->m_pVehicleAnim && vehAnim != ANIM_STD_VAN_GET_IN_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS && vehAnim != ANIM_STD_VAN_GET_IN_REAR_RHS;
+}
+
+static bool
+IsPlayingGetInAnim(CPed *ped, const int &vehAnim)
+{
+	return ped->m_pVehicleAnim &&
+	       (vehAnim == ANIM_STD_CAR_GET_IN_RHS || vehAnim == ANIM_STD_CAR_GET_IN_LO_RHS || vehAnim == ANIM_STD_CAR_GET_IN_LHS || vehAnim == ANIM_STD_CAR_GET_IN_LO_LHS
+	       || vehAnim == ANIM_STD_QUICKJACK || vehAnim == ANIM_STD_VAN_GET_IN_REAR_LHS || vehAnim == ANIM_STD_VAN_GET_IN_REAR_RHS);
+}
+
+static void
+TurnGraduallyToDest(CPed *ped, CVector &neededPos)
+{
+	float limitedDest = CGeneral::LimitRadianAngle(ped->m_fRotationDest);
+	float timeUntilStateChange = (ped->m_nPedStateTimer - CTimer::GetTimeInMilliseconds())/600.0f;
+
+	if (timeUntilStateChange <= 0.0f) {
+		ped->m_vecOffsetSeek.x = 0.0f;
+		ped->m_vecOffsetSeek.y = 0.0f;
+	}
+	ped->m_vecOffsetSeek.z = 0.0f;
+
+	neededPos -= timeUntilStateChange * ped->m_vecOffsetSeek;
+
+	if (PI + ped->m_fRotationCur < limitedDest) {
+		limitedDest -= 2 * PI;
+	} else if (ped->m_fRotationCur - PI > limitedDest) {
+		limitedDest += 2 * PI;
+	}
+	ped->m_fRotationCur -= (ped->m_fRotationCur - limitedDest) * (1.0f - timeUntilStateChange);
+}
+
+static void
+FallTowardsGround(CPed *ped, CVector &neededPos, CVector &autoZPos)
+{
+	float nextZSpeed = ped->m_vecMoveSpeed.z - GRAVITY * CTimer::GetTimeStep();
+
+	// If we're not in ground at next step, apply animation
+	if (neededPos.z + nextZSpeed >= autoZPos.z) {
+		ped->m_vecMoveSpeed.z = nextZSpeed;
+		ped->ApplyMoveSpeed();
+		// Removing below line breaks the animation
+		neededPos.z = ped->GetPosition().z;
+	} else {
+		neededPos.z = autoZPos.z;
+		ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	}
+}
+
+static bool
+IsCapsized(CVehicle *veh)
+{
+	return veh->m_vehType == VEHICLE_TYPE_BOAT && veh->IsUpsideDown();
+}
+
+static void
+FindGroundOrWaterZ(CVehicle *veh, CVector &autoZPos)
+{
+	if (veh->bIsInWater) {
+		if (IsCapsized(veh))
+			autoZPos.z += 1.0f;
+	} else {
+		CPedPlacement::FindZCoorForPed(&autoZPos);
+	}
+}
+
+static bool
+ShouldSinkSmoothly(CPed *ped, CVector &neededPos, float currentZ, const int &vehAnim)
+{
+	return neededPos.z < currentZ && ped->m_pVehicleAnim && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS;
+}
+
+static bool
+IsPlayingSitAnim(CPed *ped)
+{
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT))
+		return true;
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_LO))
+		return true;
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_P))
+		return true;
+	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT_P_LO))
+		return true;
+	return false;
+}
+
+static void
+SetRotationAtRightDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	if (vehIsUpsideDown) {
+		ped->m_fRotationDest = -PI + veh->GetForward().Heading();
+	} else if (veh->bIsBus) {
+		ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
+	} else {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	}
+}
+
+static void
+TurnLikeCar(CPed *ped, CVehicle *veh, bool vehIsUpsideDown, float turnInBus)
+{
+	if (vehIsUpsideDown) {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	} else if (veh->bIsBus) {
+		ped->m_fRotationDest = turnInBus + veh->GetForward().Heading();
+	} else {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	}
+}
+
+static void
+SetRotationAtLeftDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	TurnLikeCar(ped, veh, vehIsUpsideDown, -0.5f * PI);
+}
+
+static bool
+IsAtRightDoor(CPed *ped)
+{
+	return ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR;
+}
+
+static void
+SetRotationWithoutDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	TurnLikeCar(ped, veh, vehIsUpsideDown, 0.5f * PI);
+}
+
+static void
+SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
+{
+	if (veh->GetUp().z <= -0.8f)
+		vehIsUpsideDown = true;
+
+	if (IsAtRightDoor(ped)) {
+		SetRotationAtRightDoor(ped, veh, vehIsUpsideDown);
+	} else if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
+		SetRotationAtLeftDoor(ped, veh, vehIsUpsideDown);
+	} else {
+		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
+
+		SetRotationWithoutDoor(ped, veh, vehIsUpsideDown);
+	}
+}
+
+static void
+TurnTowardsCar(CPed *ped, bool stillGettingInOut, CVehicle *veh, CVector &neededPos)
+{
+	if (CTimer::GetTimeInMilliseconds() < ped->m_nPedStateTimer)
+		stillGettingInOut = veh->m_vehType != VEHICLE_TYPE_BOAT || ped->bOnBoat;
+
+	if (!stillGettingInOut) {
+		ped->m_fRotationCur = ped->m_fRotationDest;
+	} else {
+		TurnGraduallyToDest(ped, neededPos);
+	}
+}
+
+static bool
+IsGettingOut(PedLineUpPhase phase)
+{
+	return phase == LINE_UP_TO_CAR_END || phase == LINE_UP_TO_CAR_2;
+}
+
+static bool
+MaySitAlready(CPed *ped, PedLineUpPhase phase)
+{
+	return !ped->bChangedSeat && phase != LINE_UP_TO_CAR_2;
+}
+
+static void
+PlaceAtDoor(CPed *ped, CVehicle *veh)
+{
+	CMatrix vehDoorMat(veh->GetMatrix());
+	vehDoorMat.GetPosition() += Multiply3x3(vehDoorMat, ped->GetLocalPositionToOpenCarDoor(veh, ped->m_vehDoor, 0.0f));
+	// VC couch anims are inverted, so they're fixing it here.
+	ped->GetMatrix() = vehDoorMat;
+}
+
+void
+CPed::LineUpPedWithCar(PedLineUpPhase phase)
+{
+	bool vehIsUpsideDown = false;
+	bool stillGettingInOut = false;
+	int vehAnim;
+	float seatPosMult = 0.0f;
+	float currentZ;
+	float adjustedTimeStep;
+
+	if (CReplay::IsPlayingBack())
+		return;
+
+	if (MaySitAlready(this, phase)) {
+		if (IsPlayingSitAnim(this)) {
+			SetPedPositionInCar();
+			return;
+		}
+		bChangedSeat = true;
+	}
+	if (phase == LINE_UP_TO_CAR_START) {
+		m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+	}
+	CVehicle *veh = m_pMyVehicle;
+
+	// Not quite right, IsUpsideDown func. checks for <= -0.9f.
+	SetRotationAtDoor(this, vehIsUpsideDown, veh);
+
+	if (!bInVehicle)
+		seatPosMult = 1.0f;
+
+#ifdef VC_PED_PORTS
+	bool multExtractedFromAnim = false;
+	bool multExtractedFromAnimBus = false;
+	float zBlend;
+#endif
+	if (m_pVehicleAnim) {
+		vehAnim = m_pVehicleAnim->animId;
+
+		switch (vehAnim) {
+			case ANIM_STD_JACKEDCAR_RHS:
+			case ANIM_STD_JACKEDCAR_LO_RHS:
+			case ANIM_STD_JACKEDCAR_LHS:
+			case ANIM_STD_JACKEDCAR_LO_LHS:
+			case ANIM_STD_VAN_GET_IN_REAR_LHS:
+			case ANIM_STD_VAN_GET_IN_REAR_RHS:
+#ifdef VC_PED_PORTS
+				multExtractedFromAnim = true;
+				zBlend = Max(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength - 0.3f, 0.0f) / (1.0f - 0.3f);
+				// fall through
+#endif
+			case ANIM_STD_QUICKJACKED:
+			case ANIM_STD_GETOUT_LHS:
+			case ANIM_STD_GETOUT_LO_LHS:
+			case ANIM_STD_GETOUT_RHS:
+			case ANIM_STD_GETOUT_LO_RHS:
+#ifdef VC_PED_PORTS
+				if (!multExtractedFromAnim) {
+					multExtractedFromAnim = true;
+					zBlend = Max(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength - 0.5f, 0.0f) / (1.0f - 0.5f);
+				}
+				// fall through
+#endif
+			case ANIM_STD_CRAWLOUT_LHS:
+			case ANIM_STD_CRAWLOUT_RHS:
+			case ANIM_STD_VAN_GET_OUT_REAR_LHS:
+			case ANIM_STD_VAN_GET_OUT_REAR_RHS:
+				seatPosMult = m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength;
+				break;
+			case ANIM_STD_CAR_GET_IN_RHS:
+			case ANIM_STD_CAR_GET_IN_LHS:
+#ifdef VC_PED_PORTS
+				if (IsBus(veh)) {
+					multExtractedFromAnimBus = true;
+					zBlend = Min(m_pVehicleAnim->currentTime / m_pVehicleAnim->hierarchy->totalLength, 0.5f) / 0.5f;
+				}
+				// fall through
+#endif
+			case ANIM_STD_QUICKJACK:
+			case ANIM_STD_CAR_GET_IN_LO_LHS:
+			case ANIM_STD_CAR_GET_IN_LO_RHS:
+			case ANIM_STD_BOAT_DRIVE:
+				seatPosMult = m_pVehicleAnim->GetTimeLeft() / m_pVehicleAnim->hierarchy->totalLength;
+				break;
+			case ANIM_STD_CAR_CLOSE_DOOR_LHS:
+			case ANIM_STD_CAR_CLOSE_DOOR_LO_LHS:
+			case ANIM_STD_CAR_CLOSE_DOOR_RHS:
+			case ANIM_STD_CAR_CLOSE_DOOR_LO_RHS:
+			case ANIM_STD_CAR_SHUFFLE_RHS:
+			case ANIM_STD_CAR_SHUFFLE_LO_RHS:
+				seatPosMult = 0.0f;
+				break;
+			case ANIM_STD_CAR_CLOSE_LHS:
+			case ANIM_STD_CAR_CLOSE_RHS:
+			case ANIM_STD_COACH_OPEN_LHS:
+			case ANIM_STD_COACH_OPEN_RHS:
+			case ANIM_STD_COACH_GET_IN_LHS:
+			case ANIM_STD_COACH_GET_IN_RHS:
+			case ANIM_STD_COACH_GET_OUT_LHS:
+				seatPosMult = 1.0f;
+				break;
+			default:
+				break;
+		}
+	}
+
+	CVector neededPos;
+
+	if (phase == LINE_UP_TO_CAR_2) {
+		neededPos = GetPosition();
+	} else {
+		neededPos = GetPositionToOpenCarDoor(veh, m_vehDoor, seatPosMult);
+	}
+
+	CVector autoZPos = neededPos;
+
+	FindGroundOrWaterZ(veh, autoZPos);
+
+	if (IsGettingOut(phase)) {
+		neededPos.z = GetPosition().z;
+
+		// Getting out
+		if (ShouldFallToGround(veh, vehIsUpsideDown)) {
+			FallTowardsGround(this, neededPos, autoZPos);
+		}
+	}
+
+	if (autoZPos.z > neededPos.z) {
+#ifdef VC_PED_PORTS
+		if (multExtractedFromAnim) {
+			neededPos.z += (autoZPos.z - neededPos.z) * zBlend;
+		} else {
+#endif
+			currentZ = GetPosition().z;
+			if (ShouldSnapToGround(this, vehAnim)) {
+				neededPos.z = autoZPos.z;
+				m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+			} else if (ShouldSinkSmoothly(this, neededPos, currentZ, vehAnim)) {
+				adjustedTimeStep = Max(m_pVehicleAnim->timeStep, 0.1f);
+
+				// Smoothly change ped position
+				neededPos.z = currentZ - (currentZ - neededPos.z) / (m_pVehicleAnim->GetTimeLeft() / adjustedTimeStep);
+			}
+#ifdef VC_PED_PORTS
+		}
+#endif
+	} else {
+		// We may need to raise up the ped
+		if (phase == LINE_UP_TO_CAR_START) {
+			currentZ = GetPosition().z;
+
+			if (neededPos.z > currentZ) {
+#ifdef VC_PED_PORTS
+				if (multExtractedFromAnimBus) {
+					neededPos.z = (neededPos.z - currentZ) * zBlend + currentZ;
+				} else {
+#endif
+					if (IsPlayingGetInAnim(this, vehAnim)) {
+						adjustedTimeStep = Max(m_pVehicleAnim->timeStep, 0.1f);
+
+						// Smoothly change ped position
+						neededPos.z = (neededPos.z - currentZ) / (m_pVehicleAnim->GetTimeLeft() / adjustedTimeStep) + currentZ;
+					} else if (EnteringCar()) {
+						neededPos.z = Max(currentZ, autoZPos.z);
+					}
+#ifdef VC_PED_PORTS
+				}
+#endif
+			}
+		}
+	}
+
+	TurnTowardsCar(this, stillGettingInOut, veh, neededPos);
+
+	if (seatPosMult > 0.2f || vehIsUpsideDown) {
+		SetPosition(neededPos);
+		SetHeading(m_fRotationCur);
+	} else {
+		PlaceAtDoor(this, veh);
+	}
+
+}

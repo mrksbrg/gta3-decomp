@@ -45,6 +45,31 @@ HasNodeAboveLeft(const uint8 nodeIdX, const uint8 nodeIdY)
 	return nodeIdX > 0 && nodeIdY < 39;
 }
 
+static void
+ClearPathNodes(CPedPathNode *pathNodesList)
+{
+	for (int32 i = 0; i < 416; i++) {
+		pathNodesList[i].prev = nil;
+		pathNodesList[i].next = nil;
+	}
+}
+
+static bool
+HasReachedStart(CPedPathNode *pPreviousNode, CPedPathNode *pStartPathNode)
+{
+	return pPreviousNode && pPreviousNode == pStartPathNode;
+}
+
+static void
+StartPathList(CPedPathNode *pEndPathNode, CPedPathNode *pathNodesList)
+{
+	pEndPathNode->bBlockade = false;
+	pEndPathNode->id = 0;
+	pEndPathNode->prev = nil;
+	pEndPathNode->next = pathNodesList;
+	pathNodesList[0].prev = pEndPathNode;
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -75,17 +100,10 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	if (pathType != ROUTE_NO_BLOCKADE) {
 		AddBlockades(pathNodes, vecSectorStartPos, vecSectorEndPos);
 	}
-	for (int32 i = 0; i < 416; i++) {
-		pathNodesList[i].prev = nil;
-		pathNodesList[i].next = nil;
-	}
+	ClearPathNodes(pathNodesList);
 	CPedPathNode *pStartPathNode = &pathNodes[nodeStartX][nodeStartY];
 	CPedPathNode *pEndPathNode = &pathNodes[nodeEndX][nodeEndY];
-	pEndPathNode->bBlockade = false;
-	pEndPathNode->id = 0;
-	pEndPathNode->prev = nil;
-	pEndPathNode->next = pathNodesList;
-	pathNodesList[0].prev = pEndPathNode;
+	StartPathList(pEndPathNode, pathNodesList);
 	int32 pathNodeIndex = 0;
 	CPedPathNode *pPreviousNode = nil;
 	for (; pathNodeIndex < 414; pathNodeIndex++)
@@ -117,7 +135,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 				break;
 		}
 
-		if (pPreviousNode && pPreviousNode == pStartPathNode)
+		if (HasReachedStart(pPreviousNode, pStartPathNode))
 			break;
 	}
 	if (pathNodeIndex == 414)
@@ -179,13 +197,19 @@ CPedPath::AddNodeToList(CPedPathNode *pNode, int16 index, CPedPathNode *pList)
 	pNode->id = index;
 }
 
+static bool
+IsNewObstacle(CEntity *pEntity)
+{
+	return pEntity->m_scanCode != CWorld::GetCurrentScanCode() && pEntity->bUsesCollision;
+}
+
 void
 CPedPath::AddBlockadeSectorList(CPtrList& list, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
 	CPtrNode* listNode = list.first;
 	while (listNode) {
 		CEntity* pEntity = (CEntity*)listNode->item;
-		if (pEntity->m_scanCode != CWorld::GetCurrentScanCode() && pEntity->bUsesCollision) {
+		if (IsNewObstacle(pEntity)) {
 			pEntity->m_scanCode = CWorld::GetCurrentScanCode();
 			AddBlockade(pEntity, pathNodes, pPosition);
 		}
@@ -201,6 +225,12 @@ MayReachArea(CVector *pPosition, const float fBoundRadius, const CVector &vecBou
 		vecBoundCentre.x - fBoundRadius <= pPosition->x + 28.0f;
 }
 
+static bool
+IsWithinLength(const float fBoundMinY, const float fBoundMaxY, float fDotProduct)
+{
+	return fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct;
+}
+
 void 
 CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
@@ -212,19 +242,19 @@ CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *p
 	const float fDistanceY = pPosition->y - pEntity->GetMatrix().GetPosition().y;
 	const float fBoundRadius = pEntity->GetBoundRadius();
 	CVector vecBoundCentre = pEntity->GetBoundCentre();
-	if (MayReachArea(pPosition, fBoundRadius, vecBoundCentre) &&
-		vecBoundCentre.y - fBoundRadius <= pPosition->y + 28.0f) {
-		for (int16 x = 0; x < 40; x++) {
-			const float pointX = x * 0.7f + fDistanceX;
-			for (int16 y = 0; y < 40; y++) {
-				if (!pathNodes[x][y].bBlockade) {
-					const float pointY = y * 0.7f + fDistanceY;
-					CVector2D point(pointX, pointY);
-					if (fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))) {
-						float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
-						if (fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct)
-							pathNodes[x][y].bBlockade = true;
-					}
+	if (!(MayReachArea(pPosition, fBoundRadius, vecBoundCentre) && vecBoundCentre.y - fBoundRadius <= pPosition->y + 28.0f))
+		return;
+
+	for (int16 x = 0; x < 40; x++) {
+		const float pointX = x * 0.7f + fDistanceX;
+		for (int16 y = 0; y < 40; y++) {
+			if (!pathNodes[x][y].bBlockade) {
+				const float pointY = y * 0.7f + fDistanceY;
+				CVector2D point(pointX, pointY);
+				if (fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))) {
+					float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
+					if (IsWithinLength(fBoundMinY, fBoundMaxY, fDotProduct))
+						pathNodes[x][y].bBlockade = true;
 				}
 			}
 		}

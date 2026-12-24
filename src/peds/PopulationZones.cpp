@@ -44,136 +44,6 @@ const RegenerationPoint aSafeZones[] = {
 };
 
 void
-CPopulation::UpdatePedCount(ePedType pedType, bool decrease)
-{
-	if (decrease) {
-		switch (pedType) {
-			case PEDTYPE_PLAYER1:
-			case PEDTYPE_PLAYER2:
-			case PEDTYPE_PLAYER3:
-			case PEDTYPE_PLAYER4:
-			case PEDTYPE_UNUSED1:
-			case PEDTYPE_SPECIAL:
-				return;
-			case PEDTYPE_CIVMALE:
-				--ms_nNumCivMale;
-				break;
-			case PEDTYPE_CIVFEMALE:
-				--ms_nNumCivFemale;
-				break;
-			case PEDTYPE_COP:
-				--ms_nNumCop;
-				break;
-			case PEDTYPE_GANG1:
-				--ms_nNumGang1;
-				break;
-			case PEDTYPE_GANG2:
-				--ms_nNumGang2;
-				break;
-			case PEDTYPE_GANG3:
-				--ms_nNumGang3;
-				break;
-			case PEDTYPE_GANG4:
-				--ms_nNumGang4;
-				break;
-			case PEDTYPE_GANG5:
-				--ms_nNumGang5;
-				break;
-			case PEDTYPE_GANG6:
-				--ms_nNumGang6;
-				break;
-			case PEDTYPE_GANG7:
-				--ms_nNumGang7;
-				break;
-			case PEDTYPE_GANG8:
-				--ms_nNumGang8;
-				break;
-			case PEDTYPE_GANG9:
-				--ms_nNumGang9;
-				break;
-			case PEDTYPE_EMERGENCY:
-			case PEDTYPE_FIREMAN:
-				--ms_nNumEmergency;
-				break;
-			case PEDTYPE_CRIMINAL:
-				--ms_nNumCivMale;
-				break;
-			case PEDTYPE_PROSTITUTE:
-				--ms_nNumCivFemale;
-				break;
-			case PEDTYPE_UNUSED2:
-				--ms_nNumDummy;
-				break;
-			default:
-				Error("Unknown ped type, UpdatePedCount, Population.cpp");
-				break;
-		}
-	} else {
-		switch (pedType) {
-			case PEDTYPE_PLAYER1:
-			case PEDTYPE_PLAYER2:
-			case PEDTYPE_PLAYER3:
-			case PEDTYPE_PLAYER4:
-			case PEDTYPE_UNUSED1:
-			case PEDTYPE_SPECIAL:
-				return;
-			case PEDTYPE_CIVMALE:
-				++ms_nNumCivMale;
-				break;
-			case PEDTYPE_CIVFEMALE:
-				++ms_nNumCivFemale;
-				break;
-			case PEDTYPE_COP:
-				++ms_nNumCop;
-				break;
-			case PEDTYPE_GANG1:
-				++ms_nNumGang1;
-				break;
-			case PEDTYPE_GANG2:
-				++ms_nNumGang2;
-				break;
-			case PEDTYPE_GANG3:
-				++ms_nNumGang3;
-				break;
-			case PEDTYPE_GANG4:
-				++ms_nNumGang4;
-				break;
-			case PEDTYPE_GANG5:
-				++ms_nNumGang5;
-				break;
-			case PEDTYPE_GANG6:
-				++ms_nNumGang6;
-				break;
-			case PEDTYPE_GANG7:
-				++ms_nNumGang7;
-				break;
-			case PEDTYPE_GANG8:
-				++ms_nNumGang8;
-				break;
-			case PEDTYPE_GANG9:
-				++ms_nNumGang9;
-				break;
-			case PEDTYPE_EMERGENCY:
-			case PEDTYPE_FIREMAN:
-				++ms_nNumEmergency;
-				break;
-			case PEDTYPE_CRIMINAL:
-				++ms_nNumCivMale;
-				break;
-			case PEDTYPE_PROSTITUTE:
-				++ms_nNumCivFemale;
-				break;
-			case PEDTYPE_UNUSED2:
-				++ms_nNumDummy;
-				break;
-			default:
-				Error("Unknown ped type, UpdatePedCount, Population.cpp");
-				break;
-		}
-	}
-}
-
-void
 CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool forceIndustrialZone)
 {
 	bZoneChangeHasHappened = true;
@@ -320,6 +190,65 @@ IsPedOutsideZones(CPed *ped)
 	return ped && ped->m_nZoneLevel == LEVEL_GENERIC && !ped->bInVehicle;
 }
 
+static void
+MoveOrRemoveCar(const CVector &vehPos, CVehicle *veh, int &movedVehicleCount, eLevelName level)
+{
+	if (IsInAbandonedZone(level, vehPos)) {
+		if (veh->bIsLocked || !veh->CanBeDeleted()) {
+			MoveVehicleToRegenerationPoint(veh, movedVehicleCount);
+			++movedVehicleCount;
+		} else {
+			CWorld::Remove(veh);
+			delete veh;
+		}
+	}
+}
+
+static void
+MoveOrRemovePed(CPed *ped)
+{
+	if (ped->CanBeDeleted()) {
+		CWorld::Remove(ped);
+		delete ped;
+	} else if (ped->m_nPedType != PEDTYPE_PLAYER1 && ped->m_nPedType != PEDTYPE_PLAYER2) {
+		ped->SetPosition(CPopulation::RegenerationPoint_a);
+
+		bool foundGround;
+		float groundZ = CWorld::FindGroundZFor3DCoord(ped->GetPosition().x, ped->GetPosition().y,
+			ped->GetPosition().z + 2.0f, &foundGround);
+
+		if (foundGround) {
+			ped->GetMatrix().GetPosition().z = 1.0f + groundZ;
+			//ped->GetPosition().z += 0.0f;
+			CTheScripts::ClearSpaceForMissionEntity(ped->GetPosition(), ped);
+		}
+	}
+}
+
+static void
+MoveCarsOutOfAbandonedZones()
+{
+	eLevelName level;
+	int zone;
+	int movedVehicleCount = 0;
+	int poolSize = CPools::GetVehiclePool()->GetSize();
+	for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
+
+		CVehicle* veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
+		if (IsCarOutsideZones(veh)) {
+
+			if(IsDrivenByRandomPed(veh)) {
+
+				CVector vehPos(veh->GetPosition());
+				CPopulation::FindCollisionZoneForCoors(&vehPos, &zone, &level);
+
+				// Level 0 is transition zones, and we don't wanna touch cars on transition zones.
+				MoveOrRemoveCar(vehPos, veh, movedVehicleCount, level);
+			}
+		}
+	}
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -327,31 +256,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 	int zone;
 	int frame = CTimer::GetFrameCounter() & 7;
 	if (frame == 1) {
-		int movedVehicleCount = 0;
-		int poolSize = CPools::GetVehiclePool()->GetSize();
-		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
-
-			CVehicle* veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
-			if (IsCarOutsideZones(veh)) {
-
-				if(IsDrivenByRandomPed(veh)) {
-
-					CVector vehPos(veh->GetPosition());
-					CPopulation::FindCollisionZoneForCoors(&vehPos, &zone, &level);
-
-					// Level 0 is transition zones, and we don't wanna touch cars on transition zones.
-					if (IsInAbandonedZone(level, vehPos)) {
-						if (veh->bIsLocked || !veh->CanBeDeleted()) {
-							MoveVehicleToRegenerationPoint(veh, movedVehicleCount);
-							++movedVehicleCount;
-						} else {
-							CWorld::Remove(veh);
-							delete veh;
-						}
-					}
-				}
-			}
-		}
+		MoveCarsOutOfAbandonedZones();
 	} else if (frame == 5) {
 		int poolSize = CPools::GetPedPool()->GetSize();
 		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
@@ -364,22 +269,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 
 				// Level 0 is transition zones, and we don't wanna touch peds on transition zones.
 				if (IsInAbandonedZone(level, pedPos)) {
-					if (ped->CanBeDeleted()) {
-						CWorld::Remove(ped);
-						delete ped;
-					} else if (ped->m_nPedType != PEDTYPE_PLAYER1 && ped->m_nPedType != PEDTYPE_PLAYER2) {
-						ped->SetPosition(RegenerationPoint_a);
-
-						bool foundGround;
-						float groundZ = CWorld::FindGroundZFor3DCoord(ped->GetPosition().x, ped->GetPosition().y,
-							ped->GetPosition().z + 2.0f, &foundGround);
-
-						if (foundGround) {
-							ped->GetMatrix().GetPosition().z = 1.0f + groundZ;
-							//ped->GetPosition().z += 0.0f;
-							CTheScripts::ClearSpaceForMissionEntity(ped->GetPosition(), ped);
-						}
-					}
+					MoveOrRemovePed(ped);
 				}
 			}
 		}

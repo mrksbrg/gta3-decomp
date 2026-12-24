@@ -86,16 +86,39 @@ void CHud::SetVehicleName(wchar *name)
 	m_pVehicleName = name;
 }
 
-void CHud::SetMessage(wchar *message)
+static void
+CopyMessage(wchar *message, int &i)
 {
-	int i = 0;
-	for (i = 0; i < ARRAY_SIZE(m_Message); i++) {
+	for (i = 0; i < ARRAY_SIZE(CHud::m_Message); i++) {
 		if (message[i] == 0)
 			break;
 
-		m_Message[i] = message[i];
+		CHud::m_Message[i] = message[i];
 	}
+}
+
+void CHud::SetMessage(wchar *message)
+{
+	int i = 0;
+	CopyMessage(message, i);
 	m_Message[i] = 0;
+}
+
+static void
+CopyOddJobMessage(wchar *message, int &i)
+{
+	for (i = 0; i < 128; i++) {
+		if (message[i] == 0)
+			break;
+
+		if (message[i] != LastBigMessage[5][i]) {
+			OddJob2On = 0;
+			OddJob2OffTimer = 0.0f;
+		}
+
+		CHud::m_BigMessage[5][i] = message[i];
+		LastBigMessage[5][i] = message[i];
+	}
 }
 
 void CHud::SetBigMessage(wchar *message, uint16 style)
@@ -103,18 +126,7 @@ void CHud::SetBigMessage(wchar *message, uint16 style)
 	int i = 0;
 
 	if (style == 5) {
-		for (i = 0; i < 128; i++) {
-			if (message[i] == 0)
-				break;
-
-			if (message[i] != LastBigMessage[5][i]) {
-				OddJob2On = 0;
-				OddJob2OffTimer = 0.0f;
-			}
-
-			m_BigMessage[5][i] = message[i];
-			LastBigMessage[5][i] = message[i];
-		}
+		CopyOddJobMessage(message, i);
 	} else {
 		for (i = 0; i < 128; i++) {
 			if (message[i] == 0)

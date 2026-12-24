@@ -9,6 +9,7 @@ On the computer that replays for all lanes, also while a mutation run is going. 
   2. checks the text and compiled code of what rests on them, and pauses the mutation run, if there
      is one (night.py --pause)
   3. runs gate.py combine: one build with all branches merged, and all runs. If that fails, each lane alone, down to the first bad commit
+     Then each branch that waits for its merge by itself with the newest master, if it wasn't yet
   4. lets the mutation run go on
   5. commits <lane>-results.md and the replay log and pushes them to campaign/win-01
 Between the rounds, every 20 minutes, the mutation results so far are published the same way, with
@@ -79,6 +80,36 @@ def branches():
     return out, left
 
 
+FROZEN = os.path.join(machine.REPO, "docs", "refactoring", "frozen.txt")  # one tip a line, then what it is
+
+
+def frozen():
+    """Branches that wait for a merge, which happens one by one: those whose tip is the head of a pull
+    request, those whose lane works on a newer branch, and those listed in FROZEN with that tip.
+    They are played by themselves too."""
+    refs, newest, out = guard.git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/campaign").split(), {}, []
+    listed = re.findall(r"(?m)^([0-9a-f]{7,40})\b", open(FROZEN, encoding="utf-8").read()) if os.path.exists(FROZEN) else []
+    heads = {l.split()[0] for l in (guard.git("ls-remote", "origin", "refs/pull/*/head") or "").splitlines() if l.strip()}
+    number = lambda b: re.search(r"/([a-z]+\d*)-(\d+)$", b)  # noqa: E731
+    named = [(b, number(b).group(1), int(number(b).group(2))) for b in refs if number(b) and b != "origin/" + SHARED]
+    for _, lane, n in named:
+        newest[lane] = max(n, newest.get(lane, 0))
+    for b, lane, n in named:
+        tip = guard.git("rev-parse", b).strip()
+        said = any(tip.startswith(t) for t in listed)
+        if lane != "win" and guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is None and (n < newest[lane] or tip in heads or said):
+            out.append(b)
+    return out
+
+
+def holds_refused(branch):
+    """Is a step in it that has to be undone first? Then nobody merges it as it is."""
+    results = gate.known(re.search(r"/([a-z]+\d*)", branch.split("campaign")[-1]).group(1))
+    gone = guard.git("log", "--format=%B", gate.MAIN + ".." + branch) or ""
+    commits = (guard.git("rev-list", "--no-merges", gate.MAIN + ".." + branch, "--", "src") or "").split()
+    return any(not results.get(c, "passed").startswith("passed") and "reverted" not in results[c] and "This reverts commit " + c not in gone for c in commits)
+
+
 def follow(tree):
     """Brings the copy to the newest tools."""
     git(tree, "fetch", "--quiet", "origin")
@@ -134,25 +165,37 @@ def results_so_far(tree, mutation_repo):
 def one_round(tree, mutation_repo):
     start = time.time()
     todo, left = branches()
+    main = (guard.git("rev-parse", "--verify", "--quiet", gate.MAIN + ":src") or "").strip()
+    new_main = bool(main) and not gate.tree_passed(main)  # merged in another way than it was tested
     for b, why in left.items():
         say("left out: %s %s" % (b, why))
-    if not todo:
+    owed = [b for b in frozen() if b not in left and not gate.alone(b) and not holds_refused(b)]
+    if len(todo) == 1:
+        owed = [b for b in owed if b not in todo]  # it is played by itself anyway
+    if not todo and not new_main and not owed:
         say("nothing to replay")
         return 0
-    say("round: " + ", ".join(todo))
+    say("round: " + ", ".join((["master"] if new_main else []) + todo + [b + " by itself" for b in owed]))
     prepare(tree)
     combine = [sys.executable, "-u", os.path.join(HERE, "gate.py"), "combine"]
-    subprocess.run(combine + ["--texts-only"] + todo)  # compiles only, so nothing has to pause for it
+    if todo:
+        subprocess.run(combine + ["--texts-only"] + todo)  # compiles only, so nothing has to pause for it
     say("texts and compiled code checked after %.0fs" % (time.time() - start))
     night = [sys.executable, os.path.join(mutation_repo, "tools", "mutation", "night.py")]
-    paused = time.time()
+    os.environ[gate.NIGHT] = night[1]  # merging and building go on beside it
     try:
-        quiet = subprocess.run(night + ["--pause"]).returncode == 0
-        say("the mutation run %s after %.0fs" % ("is quiet" if quiet else "is NOT quiet", time.time() - start))
-        rc = subprocess.run(combine + todo).returncode
+        rc = subprocess.run(combine[:-1] + ["master"]).returncode if new_main else 0
+        if rc:
+            say("master itself does not pass, so the lanes wait: see win-results.md")
+            rc = 3 if rc == 1 else rc
+        elif todo:
+            rc = subprocess.run(combine + todo).returncode
+        if owed and rc in (0, 3):
+            for b in owed:
+                one = subprocess.run(combine + [b]).returncode
+                rc = one if one not in (0, 3) else max(rc, one)
     finally:
-        subprocess.run(night + ["--resume"])
-        say("paused for %.0fs" % (time.time() - paused))
+        subprocess.run(night + ["--resume"], stdout=subprocess.DEVNULL)
     say("%s after %.0fs" % ({0: "all passed", 3: "FAILED or refused, see the results files"}.get(rc, "ERROR, nothing is proven"), time.time() - start))
     publish(tree, "Replay round: %d branches, %s" % (len(todo), {0: "passed", 3: "not all passed"}.get(rc, "no result")))
     say("done after %.0fs" % (time.time() - start))
