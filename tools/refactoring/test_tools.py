@@ -1292,6 +1292,64 @@ class Early(unittest.TestCase):
         self.assertIn("got", check(helper + body % "\tUse(a->b);\n", body % "\tOther();\n\tShow(a->b);\n")[0])
 
 
+class Trials(unittest.TestCase):
+    """Drafts on campaign/<lane>-try: one line each, under a heading of their own."""
+    TEXT = "# mac\n\n## Rounds, newest first\n\n- PASSED: a\n- FAILED: b\n\n| commit | what | by | result |\n|---|---|---|---|\n| `%s` | x | y | passed |\n" % ("a" * 40)
+
+    def test_lines_and_heading(self):
+        import trials
+        with tempfile.TemporaryDirectory() as d:
+            name = os.path.join(d, "mac-results.md")
+            with open(name, "w") as f:
+                f.write(self.TEXT)
+            with mock.patch.object(trials, "path", lambda lane: name), mock.patch.object(gate, "one_line", lambda c: c[:9] + " a step"):
+                trials.write("mac", "b" * 40, "")
+                trials.write("mac", "c" * 40, "not the same\n code | in F")
+            text = open(name).read()
+            before, lines, after = trials.section(text)
+            self.assertEqual([re.search("(NOT )?IDENTICAL `(.)", l).group(0) for l in lines.splitlines()], ["NOT IDENTICAL `c", "IDENTICAL `b"])
+            self.assertIn("a step: not the same code | in F\n", lines)
+            self.assertEqual(before.replace(trials.HEADING, "") + after.lstrip("\n"), self.TEXT)
+            with mock.patch.object(gate.machine, "REPO", d), mock.patch.object(gate, "RESULTS", "%s-results.md"):
+                self.assertEqual(gate.known("mac"), {"a" * 40: "passed"})  # a trial is no result of the lane's step
+
+    def test_which_commits(self):
+        import trials
+        asked = []
+
+        def git(*a):
+            if a[0] == "for-each-ref":
+                return "origin/campaign/mac-05\norigin/campaign/mac-try\norigin/campaign/mac-try-2\norigin/campaign/lap1-06\n"
+            asked.append(a)
+            return "b" * 40 + "\n" + "d" * 40 + "\n"
+        with tempfile.TemporaryDirectory() as d:
+            name = os.path.join(d, "r.md")
+            with open(name, "w") as f:
+                f.write(trials.HEADING + "- x IDENTICAL `%s` a\n" % ("b" * 40))
+            with mock.patch.object(trials, "path", lambda lane: name), mock.patch.object(trials.guard, "git", git):
+                self.assertEqual(trials.waiting(), {"mac": ["d" * 40]})
+        self.assertIn("^origin/campaign/mac-05", asked[0])
+        self.assertIn("origin/campaign/mac-try-2", asked[0])
+        self.assertNotIn("^origin/campaign/mac-try", asked[0])
+
+    def test_an_error_is_an_answer(self):
+        import trials
+        with mock.patch.object(trials.identical, "check_commits", side_effect=RuntimeError("no build")):
+            self.assertIn("no build", trials.compared(None, "c"))
+        with mock.patch.object(trials.identical, "check_commits", return_value=[]), mock.patch.object(trials.wrapped, "in_commit", return_value="other settings"):
+            self.assertEqual(trials.compared(None, "c"), "other settings")
+
+    def test_a_trial_branch_hides_no_lane_and_is_not_played(self):
+        import rounds
+
+        def git(*a):
+            if a[0] == "for-each-ref":
+                return "origin/campaign/mac-05\norigin/campaign/mac-try-6"
+            return "x\n" if a[0] == "merge-base" and gate.MAIN not in a else None
+        with mock.patch.object(rounds.guard, "git", git), mock.patch.object(gate, "pending", lambda b: ["c"]), mock.patch.object(gate, "known", lambda lane: {}):
+            self.assertEqual(rounds.branches(), (["origin/campaign/mac-05"], {}))
+
+
 class Wrapped(unittest.TestCase):
     """A helper taken out of an #if block stands inside an #if of its own."""
     G = "void G(int a)\n{\n#ifdef PORT\n%s#endif\n\tB(a);\n}\n"
