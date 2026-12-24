@@ -61,6 +61,13 @@ TakeSelectedWeapon(CPlayerPed *player)
 		player->MakeChangesForNewWeapon(player->m_nSelectedWepSlot);
 }
 
+static void
+SkipToLastWeapon(CPlayerPed *player)
+{
+	if (player->m_nSelectedWepSlot < WEAPONTYPE_UNARMED)
+		player->m_nSelectedWepSlot = WEAPONTYPE_DETONATOR;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -91,8 +98,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 		if (IsNotAimingThroughScope()) {
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; ; --m_nSelectedWepSlot) {
-				if (m_nSelectedWepSlot < WEAPONTYPE_UNARMED)
-					m_nSelectedWepSlot = WEAPONTYPE_DETONATOR;
+				SkipToLastWeapon(this);
 
 				if (HasWeapon(m_nSelectedWepSlot) && GetWeapon(m_nSelectedWepSlot).HasWeaponAmmoToBeUsed()) {
 					goto switchDetectDone;
