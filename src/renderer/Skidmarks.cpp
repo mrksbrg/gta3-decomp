@@ -210,6 +210,14 @@ StartSkidmark(CSkidmark &skidmark, uintptr id, const CVector &pos)
 	skidmark.m_lastUpdate = CTimer::GetTimeInMilliseconds() - 1000;
 }
 
+static void
+StartFadingSkidmark(CSkidmark &skidmark)
+{
+	skidmark.m_state = 2;
+	skidmark.m_fadeStart = CTimer::GetTimeInMilliseconds() + 10000;
+	skidmark.m_fadeEnd = CTimer::GetTimeInMilliseconds() + 20000;
+}
+
 void
 CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
 {
@@ -229,9 +237,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 
 		if(aSkidmarks[i].m_isBloody != *isBloody){
 			// Blood-status changed, end this one
-			aSkidmarks[i].m_state = 2;
-			aSkidmarks[i].m_fadeStart = CTimer::GetTimeInMilliseconds() + 10000;
-			aSkidmarks[i].m_fadeEnd = CTimer::GetTimeInMilliseconds() + 20000;
+			StartFadingSkidmark(aSkidmarks[i]);
 			return;
 		}
 
@@ -246,9 +252,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 
 		if(aSkidmarks[i].m_last >= SKIDMARK_LENGTH-1){
 			// No space to continue, end it
-			aSkidmarks[i].m_state = 2;
-			aSkidmarks[i].m_fadeStart = CTimer::GetTimeInMilliseconds() + 10000;
-			aSkidmarks[i].m_fadeEnd = CTimer::GetTimeInMilliseconds() + 20000;
+			StartFadingSkidmark(aSkidmarks[i]);
 			*isBloody = false;	// stpo blood marks at end
 			return;
 		}
