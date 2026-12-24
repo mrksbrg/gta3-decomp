@@ -198,6 +198,9 @@ early split needs its own decision.
 4. Declare a global that both files use with `extern` in the new file. A `#define` may be repeated there
    with exactly the same text. A `static` function that
    both call may be copied, unchanged, if it holds no `static` data itself.
+   So may a `const` with a constructor (the menu's colours) if the constructor only stores its
+   arguments, all values are plain numbers or other such constants, the line and the `#if` around
+   it are the same in both files, nobody takes its address, and nothing uses it before main.
 5. Commit with `step.py --recipe S --function <a moved function> --commit`. It checks that
    every function and line moved unchanged and under the same `#if` conditions, replays at
    once, and records the split in `docs/refactoring/splits/<lane>.csv`.
@@ -218,6 +221,26 @@ Mutants, coverage and ready functions stay recorded under the original file. The
 them through these lists, by function name and unchanged line text, and refuse a function
 they cannot trace. Run `ready.py` after a split: it lists the moved functions under their new
 file. A file's 50% bar stays that of the original.
+
+---
+
+## Recipe N - Never-Compiled Code
+
+**Use when:** a function is large because of code that no build setting compiles.
+
+**Only for blocks that the owner has approved.** They are listed in `APPROVED` in
+`tools/refactoring/dead.py`; at the moment two: the `#if 0` version of
+`CStreaming::LoadAllRequestedModels`, and what `TIDY_UP_PBP` switches off in
+`CMenuManager::ProcessButtonPresses`. Another block needs a new approval first.
+
+**How:** delete the lines, with the `#` lines of this one condition. Add nothing and change nothing
+else. Then `step.py --recipe N --function CMenuManager::ProcessButtonPresses --commit`.
+
+It passes only if the macro is defined in that same file and nothing else can decide it, if the file
+is the same line by line once the condition is decided, and if the compiled code is identical. A
+replay does not count instead. `python tools/refactoring/dead.py` says beforehand whether it fits.
+Delete within the approved function only: another function's `#ifdef TIDY_UP_PBP` stays, and so
+does the `#define` while something uses it.
 
 ---
 
@@ -491,8 +514,15 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 03:25 | win | `PASSED: <branch> at <commit>, merged with master` in a results file now means: played by itself with that master. A branch that was only played together with others is named in one line with them. | Pull requests are merged one at a time. A branch that is in a pull request, or has a newer one after it is played by itself in the next round, and again when master has moved. |
 | 2026-12-24 09:20 | win | Seven more short runs (119 in all): every page of the menu, binding every key, playing with every key and button, the cheats. | They execute 3,155 more places in the code (48,522 to 51,677 of 78,806), most of them in `Frontend*.cpp` and `ControllerConfig.cpp`. The 112 runs before them stay identical with the longer harness; each new run repeats exactly, also with disturbed timing. |
 | 2026-12-24 09:20 | win | The harness fills the memory of new objects with zeros. | The original reads some fields that it never sets, so about one start in ten went its own way in one new run (3 of 32). With a fixed value all 48 repeats agree. |
-| 2026-12-24 09:20 | win | The harness writes textures, render states and the vertices of 3D effects to a file beside the trace (`<trace>.draws.csv`), and `gate.py` can compare it. **Not in force yet:** drawing steps count on the replay again only when the results files say so. | The trace missed a wrong weapon picture, a wrong texture filter and wrong fog; the new file shows each of them in 2,999 of 3,000 frames. Not covered: models (cars, people, buildings) and the settings of shaders. The trails of bullets are left out, as the original draws them differently from run to run (`CWeapon::FireInstantHit` gives a shot that hits nothing an end point that was never set): a step in `CBulletTraces` needs identical code. |
+| 2026-12-24 09:20 | win | The harness writes textures, render states and the vertices of 3D effects to a file beside the trace (`<trace>.draws.csv`), and `gate.py` can compare it. In force since 24 December, 11:05. | The trace missed a wrong weapon picture, a wrong texture filter and wrong fog; the new file shows each of them in 2,999 of 3,000 frames. Not covered: models (cars, people, buildings) and the settings of shaders. The trails of bullets are left out, as the original draws them differently from run to run (`CWeapon::FireInstantHit` gives a shot that hits nothing an end point that was never set): a step in `CBulletTraces` needs identical code. |
 | 2026-12-24 09:35 | win | On Windows, `step.py` compares the compiled code of every step that touches no header (splits and Recipes A and M apart), also for ready functions. The same code is recorded in the commit and needs no replay of its own. | Such steps were marked "Replay: pending" although the compiler had nothing to change, and they filled the rounds. Where the code differs, nothing changes for a ready function. |
 | 2026-12-24 09:35 | win | Recipe G: `if(E) return true; break;` may become `return E;` under four conditions. | Asked for by a lane; the plain `return` is one path less to read. |
 | 2026-12-24 09:35 | win | One more short run (120 in all): everything that scripts put on the screen and the radar, from markers in all colours to the pager. | It executes 537 more places in the code (51,677 to 52,214 of 78,806), most of them in `Hud.cpp`, `Messages.cpp`, `Radar.cpp` and `Pager.cpp`. It repeats exactly, also with disturbed timing. |
 | 2026-12-24 09:42 | win | In the newer coverage map, a run counts when the clang build plays the same game, also if the hash of its 2D draws differs while their number is the same. | Clang rounds some coordinates otherwise. In 16 of the 17 runs left out so far, today's master and the original play exactly the same when both are built with clang. Eleven of them differ only in that hash and count now; six stay out. |
+| 2026-12-24 10:10 | win | `replayed.py`: a `case` label counts as reached as before if it is alone on its line and there once, its `switch` is the same and is reached, and nothing falls through into it. | `return E;` for `if(E) return true; break;` was refused although runs enter the case. Cases that no run enters are still refused. |
+| 2026-12-24 10:10 | win | Recipe N: delete never-compiled code, from a fixed list of approved blocks, with identical code only. | The owner approved two blocks. |
+| 2026-12-24 10:10 | win | In the first coverage map, the two cheat runs `s64` no longer prove that a line is executed. | They play otherwise when the original is built with clang, and were missing in the list of such runs since 09:31. |
+| 2026-12-24 11:05 | win | Drawing steps count on the replay again: `gate.py` compares the draws files, and fails a build that wrote none. | The original three times, master and two lanes' branches draw the same in all runs. |
+| 2026-12-24 11:05 | win | Two more runs (122 in all): radar icons on cars, people and objects; every key asked for. | They execute 236 more places, among them all of `GetIsKeyboardKeyJustDown`. |
+| 2026-12-24 11:05 | win | The computer's own mouse stays out of a run. | In one of the first plays of the run that asks for every key, the player differed for 26 frames; most likely the real mouse reached the game, whose window was in the foreground. With pretended clicks, 3 of 9 runs differed before and none after the change. |
+| 2026-12-24 11:10 | win | Recipe S: a `const` whose constructor only stores plain values may be in both files. A `static const char *` that is copied is refused also where the compiled code is not compared. | `Frontend.cpp` could not be split because of its 15 colours. Checked in the text and, for files without enough mutation evidence, in the compiled code. |

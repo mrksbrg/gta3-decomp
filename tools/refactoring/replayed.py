@@ -33,6 +33,9 @@ follow from the lines around them, run by run:
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
   - a helper is executed when its call is, and the other way around
+  - a `case` label, alone on its line and only once in the function, is reached as before, if the same
+    `switch` holds it, that is reached, and the statement in front of the label leaves the switch in
+    both versions, so that nothing falls through into it
 
 Two kinds of lines cannot be executed themselves:
 
@@ -619,6 +622,38 @@ def settle(trees, known, calls):
                     add(places[0][0], trees[name].runs)
 
 
+def labels(tree, lines):
+    """{text of a label: (its line, its switch)} for the `case` labels that only their switch leads to:
+    alone on their line, once in the function, and nothing falls through into them. `lines`: code_lines()."""
+    texts = {n: "".join(t.split()) for n, t in lines.items()}
+    often, out = collections.Counter(texts.values()), {}
+    for s in tree.walk():
+        parts = s.parts[0].parts if s.kind == "switch" and s.parts[0].kind == "block" else []
+        for i, p in enumerate(parts):
+            t = texts.get(p.first, "")
+            if p.kind != "label" or p.text != "case" or p.first != p.last or not t.startswith("case") or not t.endswith(":"):
+                continue
+            if often[t] == 1 and (i == 0 or parts[i - 1].ends_away()) and all(q.first > p.last for q in parts[i + 1:i + 2]):
+                out[t] = p.first, s
+    return out
+
+
+def same_labels(old, new, rel, tree, state):
+    """{line: Known} of the `case` labels of function `new` that are reached as in `old`. `tree`: the
+    statements of `new`, settled, so that the runs that certainly reach its switches are known."""
+    try:
+        before = Parser(compiled_text(old.text, rel), old.start).body()
+    except (Unreadable, ValueError, StopIteration, IndexError):
+        return {}
+    was, out = labels(before, code_lines(old)), {}
+    for t, (n, s) in labels(tree, code_lines(new)).items():
+        if t in was and "".join(was[t][1].text.split()) == "".join(s.text.split()):
+            runs = state.get(was[t][0], NOTHING).runs & frozenset(s.runs)
+            if runs:
+                out[n] = Known(runs, False)
+    return out
+
+
 def as_member(helper, texts):
     """The text of a new function with `this` instead of the parameter that every call gives
     `this` for: `foo(car)` in it was `foo(this)` before."""
@@ -760,6 +795,14 @@ def carry(rel, before, after, state):
                 for h, r in into.items():
                     trees[h].runs |= r
     settle(trees, known, calls)
+    reached = {}
+    for g in changed:
+        if count[g.name] == 1 and g.name in old and g.name in trees:
+            reached.update(same_labels(old[g.name], g, rel, trees[g.name], state))
+    reached = {n: k for n, k in reached.items() if n not in known}
+    if reached:
+        known.update(reached)
+        settle(trees, known, calls)
     by_line, every = {}, {}
     for tree in trees.values():
         for n in tree.walk():
@@ -809,7 +852,7 @@ def show(commit, rel):
 
 # The coverage builds are made with clang, and in these runs the first one plays otherwise than the
 # build that is tested. What only they execute may never run there.
-OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s6_seed1 s6_seed2 s6_seed3 s22_seed1 s22_seed2 s22_seed3 s28_seed1 s29_seed1 s56_seed1".split())
+OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s6_seed1 s6_seed2 s6_seed3 s22_seed1 s22_seed2 s22_seed3 s28_seed1 s29_seed1 s56_seed1 s64_seed1 s64_seed2".split())
 
 
 def without(files, runs):

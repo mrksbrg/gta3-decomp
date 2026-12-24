@@ -43,6 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import covmap  # noqa: E402
 import cppscan  # noqa: E402
+import dead  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import randoms  # noqa: E402
@@ -113,10 +114,11 @@ DRAWS = ".draws.csv"  # beside a trace: textures, render states and the vertices
 
 def draws_differ(expect, trace):
     """Where the draws of two runs with equal traces part, or None. A build whose harness does not
-    write them is not compared. A * in the expected file stands for anything: there the original
+    write them proves nothing about what is drawn, so it does not pass. A * in the expected file stands for anything: there the original
     game itself draws differently from run to run (see tools/replay_harness/draws_baseline.py)."""
-    if not os.path.exists(expect + DRAWS) or not os.path.exists(trace + DRAWS):
-        return None
+    for path, what in ((expect, "the baseline has"), (trace, "this build wrote")):
+        if not os.path.exists(path + DRAWS):
+            return "%s no draws file: the newest harness is needed (merge campaign/win-01)" % what
     with open(expect + DRAWS) as a, open(trace + DRAWS) as b:
         old, new = a.read().split("\n"), b.read().split("\n")
     for x, y in zip(old, new):
@@ -569,13 +571,18 @@ def check_texts(lane, commits):
             why = splits.recheck(c)
             if why:
                 bad.append((c, "not a pure move: " + why))
+        if dead.is_one(identical.message(c)) and c not in same:  # those are looked at with their compiled code
+            try:
+                dead.check(guard.git("diff", "--name-only", c + "^", c, "--", "src").split(), c + "^", c)
+            except (dead.Refused, splits.Unmatched) as e:
+                bad.append((c, "it deletes more than approved never-compiled code: %s" % e))
     return bad
 
 
 def by_lines(commit):
     """The evidence "replayed lines" for a commit whose compiled code changed, or None."""
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
-    if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit):
+    if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit) or dead.is_one(identical.message(commit)):
         return None
     if any(randoms.in_change(guard.git("show", "%s^:%s" % (commit, f)) or "", guard.git("show", "%s:%s" % (commit, f)) or "") for f in files):
         return None
