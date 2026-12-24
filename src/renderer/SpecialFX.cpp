@@ -219,6 +219,15 @@ CMotionBlurStreaks::Update(void)
 			aStreaks[i].Update();
 }
 
+bool
+CMotionBlurStreaks::FindFreeStreak(int &i)
+{
+	for(i = 0; aStreaks[i].m_id != 0; i++)
+		if(i == NUMMBLURSTREAKS-1)
+			return false;
+	return true;
+}
+
 void
 CMotionBlurStreaks::RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVector p1, CVector p2)
 {
@@ -236,9 +245,8 @@ CMotionBlurStreaks::RegisterStreak(uintptr id, uint8 r, uint8 g, uint8 b, CVecto
 		}
 	}
 	// Find free slot
-	for(i = 0; aStreaks[i].m_id != 0; i++)
-		if(i == NUMMBLURSTREAKS-1)
-			return;
+	if(!FindFreeStreak(i))
+		return;
 	// Create a new streak
 	aStreaks[i].m_id = id;
 	aStreaks[i].m_red = r;
