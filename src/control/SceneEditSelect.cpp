@@ -210,15 +210,6 @@ SelectPreviousWeaponType(void)
 }
 
 static void
-GiveSelectedWeapon(void)
-{
-	CSceneEdit::pActors[CSceneEdit::m_nActor]->ClearWeapons();
-	CSceneEdit::pActors[CSceneEdit::m_nActor]->GiveWeapon((eWeaponType)CSceneEdit::m_nWeaponType, 1000);
-	CSceneEdit::pActors[CSceneEdit::m_nActor]->AddWeaponModel(CWeaponInfo::GetWeaponInfo(CSceneEdit::pActors[CSceneEdit::m_nActor]->GetWeapon()->m_eWeaponType)->m_nModelId);
-	CSceneEdit::pActors[CSceneEdit::m_nActor]->SetCurrentWeapon(CSceneEdit::m_nWeaponType);
-}
-
-static void
 CancelWeaponSelection(void)
 {
 	CSceneEdit::pActors[CSceneEdit::m_nActor]->ClearWeapons();
@@ -234,11 +225,17 @@ bool CSceneEdit::SelectWeapon(void)
 	}
 	if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
 		SelectNextWeaponType();
-		GiveSelectedWeapon();
+		pActors[m_nActor]->ClearWeapons();
+		pActors[m_nActor]->GiveWeapon((eWeaponType)m_nWeaponType, 1000);
+		pActors[m_nActor]->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pActors[m_nActor]->GetWeapon()->m_eWeaponType)->m_nModelId);
+		pActors[m_nActor]->SetCurrentWeapon(m_nWeaponType);
 	}
 	else if (CPad::GetPad(1)->GetRightShoulder1JustDown()){
 		SelectPreviousWeaponType();
-		GiveSelectedWeapon();
+		pActors[m_nActor]->ClearWeapons();
+		pActors[m_nActor]->GiveWeapon((eWeaponType)m_nWeaponType, 1000);
+		pActors[m_nActor]->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pActors[m_nActor]->GetWeapon()->m_eWeaponType)->m_nModelId);
+		pActors[m_nActor]->SetCurrentWeapon(m_nWeaponType);
 	}
 	if (CPad::GetPad(1)->GetTriangleJustDown()) {
 		m_bCommandActive = false;
