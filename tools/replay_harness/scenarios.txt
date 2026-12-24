@@ -115,3 +115,9 @@ freeroam,memory
 # All positions of the cinematic camera.
 freeroam,car=taxi,obbe
 # leave out: s79_seed2 s79_seed3
+# All modes of the camera on foot, also those that no mission uses, with the collision shapes drawn.
+freeroam,cams,colpolys
+# leave out: s80_seed2 s80_seed3
+# The same in a car, with the models drawn.
+freeroam,car=taxi,cams
+# leave out: s81_seed2 s81_seed3

@@ -18,6 +18,7 @@
 #include "Clock.h"
 #include "Weather.h"
 #include "Camera.h"
+#include "Renderer.h"
 #include "Timer.h"
 #include "Streaming.h"
 #include "Frontend.h"
@@ -499,12 +500,18 @@ static bool gCubes;
 static Hasher gObbeHash;
 static bool gObbe;
 
+// "cams": what the camera sees in each of its modes
+static Hasher gCamsHash;
+static bool gCams;
+
 static uint64
 HashWorld(void)
 {
 	Hasher hs;
 	if(gObbe)
 		hs.U64(gObbeHash.h);
+	if(gCams)
+		hs.U64(gCamsHash.h);
 	if(gZones)
 		hs.U64(gZoneHash.h);
 	if(gCubes)
@@ -2586,6 +2593,39 @@ UpdateObbe(void)
 		fprintf(gTrace, "# obbe: frame %d, position %d, step %d: %s\n", gFrame, mode, step, over ? "over" : "goes on");
 }
 
+// "cams": every 60 frames the switch of the debug menu asks for the next mode of the camera, also for those that no
+// mission uses. Modes that need a path from a file or a second pad are left out. Every sixth mode is the normal one, so
+// that the camera also comes back. The answers of the camera go into the hash. Use it with 3000 frames, on foot
+// and in a car.
+static void
+UpdateCams(void)
+{
+	enum { EVERY = 60 };
+	static const uint8 modes[] = {
+		CCam::MODE_REACTION, CCam::MODE_FOLLOW_PED_WITH_BIND, CCam::MODE_CHRIS, CCam::MODE_CIRCLE, CCam::MODE_BILL,
+		CCam::MODE_SPECIAL_FIXED_FOR_SYPHON, CCam::MODE_PED_DEAD_BABY, CCam::MODE_ARRESTCAM_ONE, CCam::MODE_ARRESTCAM_TWO, CCam::MODE_FIXED,
+		CCam::MODE_CAM_ON_TRAIN_ROOF, CCam::MODE_CAM_RUNNING_SIDE_TRAIN, CCam::MODE_BLOOD_ON_THE_TRACKS, CCam::MODE_IM_THE_PASSENGER_WOOWOO, CCam::MODE_PLAYER_FALLEN_WATER,
+		CCam::MODE_SYPHON, CCam::MODE_SYPHON_CRIM_IN_FRONT, CCam::MODE_FIGHT_CAM, CCam::MODE_TOP_DOWN_PED, CCam::MODE_TOPDOWN,
+		CCam::MODE_SNIPER, CCam::MODE_ROCKETLAUNCHER, CCam::MODE_M16_1STPERSON, CCam::MODE_1STPERSON, CCam::MODE_1STPERSON_RUNABOUT,
+		CCam::MODE_SNIPER_RUNABOUT, CCam::MODE_ROCKETLAUNCHER_RUNABOUT, CCam::MODE_M16_1STPERSON_RUNABOUT, CCam::MODE_FIGHT_CAM_RUNABOUT, CCam::MODE_BEHINDBOAT,
+	};
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil)
+		return;
+	if(frame % EVERY == 0){
+		int32 n = frame / EVERY % (ARRAY_SIZE(modes) * 6 / 5);
+		DebugCamMode = n % 6 == 5 ? CCam::MODE_NONE : modes[n - n/6];
+		if(gTrace)
+			fprintf(gTrace, "# cams: frame %d, mode %d\n", gFrame, DebugCamMode);
+	}
+	const CCam &cam = TheCamera.Cams[TheCamera.ActiveCam];
+	gCamsHash.I32(cam.Mode);
+	gCamsHash.Vec(cam.Source);
+	gCamsHash.Vec(cam.Front);
+	gCamsHash.Vec(TheCamera.GetPosition());
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -2984,6 +3024,15 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "memory") == 0){
 		gMemory = true;
+		return true;
+	}
+	if(strcmp(tok, "cams") == 0){
+		gCams = true;
+		return true;
+	}
+	if(strcmp(tok, "colpolys") == 0){
+		// the collision shapes instead of the models, as in the debug menu
+		gbShowCollisionPolys = true;
 		return true;
 	}
 	if(strcmp(tok, "obbe") == 0){
@@ -3589,6 +3638,8 @@ CHarness::EndFrame(void)
 			UpdateMemory();
 		if(gObbe)
 			UpdateObbe();
+		if(gCams)
+			UpdateCams();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)

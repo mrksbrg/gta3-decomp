@@ -82,7 +82,10 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `memory`: every 40 frames the player turns a quarter and the game removes models behind the camera, as
     when the memory for models is full, until a little, much or more than there is has been freed;
     `obbe`: the cinematic camera is asked for each of its 14 positions, also those the game never uses, and
-    then in every frame if it is time for another (use it with 3000 frames and a car).
+    then in every frame if it is time for another (use it with 3000 frames and a car);
+    `cams`: every 60 frames the camera gets the next of 30 modes, with the switch of the debug menu, also
+    modes that no mission uses (use it with 3000 frames, on foot and in a car);
+    `colpolys`: the collision shapes are drawn instead of the models.
     The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
