@@ -128,6 +128,12 @@ PushSideways(CPed *ped, CVector moveForce)
 	ped->ApplyMoveForce(moveForce);
 }
 
+static bool
+IsNotRunning(CPed *ped)
+{
+	return ped->m_nMoveState != PEDMOVE_RUN && ped->m_nMoveState != PEDMOVE_SPRINT;
+}
+
 static AnimationId
 PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
 {
@@ -135,18 +141,18 @@ PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksT
 	// He looks us and we're not at his right side
 	if (heLooksToUs && DotProduct(posDiff,collideWith->GetRight()) > 0.0f) {
 		PushSideways(ped, ped->GetRight());
-		if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
+		if (IsNotRunning(collideWith))
 			animToPlay = ANIM_STD_HIT_LEFT;
 		else
 			animToPlay = ANIM_STD_HITBYGUN_LEFT;
 	} else if (heLooksToUs) {
 		PushSideways(ped, ped->GetRight() * -1.0f);
-		if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
+		if (IsNotRunning(collideWith))
 			animToPlay = ANIM_STD_HIT_RIGHT;
 		else
 			animToPlay = ANIM_STD_HITBYGUN_RIGHT;
 	} else {
-		if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
+		if (IsNotRunning(collideWith))
 			animToPlay = ANIM_STD_HIT_BACK;
 		else
 			animToPlay = ANIM_STD_HITBYGUN_BACK;
