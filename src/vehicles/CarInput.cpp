@@ -141,28 +141,34 @@ Steer(CAutomobile *car, uint8 pad)
 	}
 }
 
-void
-CAutomobile::ProcessControlInputs(uint8 pad)
+static void
+SteerAndPedal(CAutomobile *car, uint8 pad)
 {
-	float speed = DotProduct(m_vecMoveSpeed, GetForward());
+	float speed = DotProduct(car->m_vecMoveSpeed, car->GetForward());
 
 	if(CPad::GetPad(pad)->GetExitVehicle())
-		bIsHandbrakeOn = true;
+		car->bIsHandbrakeOn = true;
 	else
-		bIsHandbrakeOn = !!CPad::GetPad(pad)->GetHandBrake();
+		car->bIsHandbrakeOn = !!CPad::GetPad(pad)->GetHandBrake();
 
 	// Steer left/right
-	Steer(this, pad);
-	m_fSteerInput = Clamp(m_fSteerInput, -1.0f, 1.0f);
+	Steer(car, pad);
+	car->m_fSteerInput = Clamp(car->m_fSteerInput, -1.0f, 1.0f);
 
 	// Accelerate/Brake
 	float acceleration = (CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake())/255.0f;
-	if(GetModelIndex() == MI_DODO && acceleration < 0.0f)
+	if(car->GetModelIndex() == MI_DODO && acceleration < 0.0f)
 		acceleration *= 0.3f;
-	SetPedals(this, speed, acceleration);
+	SetPedals(car, speed, acceleration);
 
 	// Actually turn wheels
-	TurnFrontWheels(this);
+	TurnFrontWheels(car);
+}
+
+void
+CAutomobile::ProcessControlInputs(uint8 pad)
+{
+	SteerAndPedal(this, pad);
 
 	if(bComedyControls){
 #if 0	// old comedy controls from PS2 - same as bike's
