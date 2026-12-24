@@ -136,6 +136,16 @@ IsPedOnBoat(CPhysical *A, CPhysical *B)
 	return A->IsPed() && B->IsVehicle() && ((CVehicle*)B)->IsBoat();
 }
 
+static bool
+LiesBelow(CPhysical *object, CPhysical *vehicle)
+{
+	CMatrix inv;
+	CVector size = CModelInfo::GetColModel(object->GetModelIndex())->boundingBox.GetSize();
+	size = object->GetMatrix() * size;
+	return size.z < vehicle->GetPosition().z ||
+		(Invert(vehicle->GetMatrix(), inv) * size).z < 0.0f;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -191,11 +201,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 					if(Aobj->m_pCollidingEntity == B)
 						Aobj->m_pCollidingEntity = nil;
 				}else if(Aobj->m_pCollidingEntity != B){
-					CMatrix inv;
-					CVector size = CModelInfo::GetColModel(A->GetModelIndex())->boundingBox.GetSize();
-					size = A->GetMatrix() * size;
-					if(size.z < B->GetPosition().z ||
-					   (Invert(B->GetMatrix(), inv) * size).z < 0.0f){
+					if(LiesBelow(A, B)){
 						skipShift = true;
 						Aobj->m_pCollidingEntity = B;
 					}
@@ -207,11 +213,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 					if(Bobj->m_pCollidingEntity == A)
 						Bobj->m_pCollidingEntity = nil;
 				}else if(Bobj->m_pCollidingEntity != A){
-					CMatrix inv;
-					CVector size = CModelInfo::GetColModel(B->GetModelIndex())->boundingBox.GetSize();
-					size = B->GetMatrix() * size;
-					if(size.z < A->GetPosition().z ||
-					   (Invert(A->GetMatrix(), inv) * size).z < 0.0f)
+					if(LiesBelow(B, A))
 						skipShift = true;
 				} else
 					skipShift = true;
