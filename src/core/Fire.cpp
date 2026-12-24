@@ -155,12 +155,26 @@ BurnEntity(CFire *fire, CPed *ped, CVehicle *veh)
 	return false;
 }
 
+static void
+LightUpFire(CFire *fire, int16 nRandNumber, CVector &lightpos)
+{
+	float fGreen;
+	float fRed;
+
+	if (!fire->m_pEntity) {
+		CShadows::StoreStaticShadow((uintptr)fire, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &lightpos, 7.0f, 0.0f, 0.0f, -7.0f, 0, nRandNumber / 2,
+		                            nRandNumber / 2, 0, 10.0f, 1.0f, 40.0f, 0, 0.0f);
+	}
+	fGreen = nRandNumber / 128.f;
+	fRed = nRandNumber / 128.f;
+
+	CPointLights::AddLight(CPointLights::LIGHT_POINT, fire->m_vecPos, CVector(0.0f, 0.0f, 0.0f), 12.0f, fRed, fGreen, 0, 0, 0);
+}
+
 void
 CFire::ProcessFire(void)
 {
 	int16 nRandNumber;
-	float fGreen;
-	float fRed;
 	CVector lightpos;
 	CVector firePos;
 	CPed *ped = (CPed *)m_pEntity;
@@ -188,14 +202,7 @@ CFire::ProcessFire(void)
 		lightpos.y = m_vecPos.y;
 		lightpos.z = m_vecPos.z + 5.0f;
 
-		if (!m_pEntity) {
-			CShadows::StoreStaticShadow((uintptr)this, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &lightpos, 7.0f, 0.0f, 0.0f, -7.0f, 0, nRandNumber / 2,
-			                            nRandNumber / 2, 0, 10.0f, 1.0f, 40.0f, 0, 0.0f);
-		}
-		fGreen = nRandNumber / 128.f;
-		fRed = nRandNumber / 128.f;
-
-		CPointLights::AddLight(CPointLights::LIGHT_POINT, m_vecPos, CVector(0.0f, 0.0f, 0.0f), 12.0f, fRed, fGreen, 0, 0, 0);
+		LightUpFire(this, nRandNumber, lightpos);
 	} else {
 		Extinguish();
 	}
