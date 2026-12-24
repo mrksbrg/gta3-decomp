@@ -53,3 +53,7 @@ src/vehicles/PlaneShared.h,src/vehicles/Plane.cpp,afe7476281
 src/vehicles/HeliHits.cpp,src/vehicles/Heli.cpp,2ab92ce6ba
 src/vehicles/HeliShared.h,src/vehicles/Heli.cpp,2ab92ce6ba
 src/vehicles/HeliUpdate.cpp,src/vehicles/Heli.cpp,2ab92ce6ba
+src/core/FileLoaderModels.cpp,src/core/FileLoader.cpp,3ca1c47e08
+src/core/FileLoaderObjects.cpp,src/core/FileLoader.cpp,3ca1c47e08
+src/core/FileLoaderReload.cpp,src/core/FileLoader.cpp,3ca1c47e08
+src/core/FileLoaderScene.cpp,src/core/FileLoader.cpp,3ca1c47e08
