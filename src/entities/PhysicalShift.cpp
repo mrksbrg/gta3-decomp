@@ -201,6 +201,14 @@ PassesThroughObject(CObject *Bobj, CPhysical *A, CPhysical *B, bool &skipShift)
 		skipShift = true;
 }
 
+static void
+MoveAndHitBoat(CPhysical *physical, const CVector &shift, CEntity *boat, CColPoint *colpoints)
+{
+	physical->GetMatrix().Translate(shift);
+	if(boat)
+		physical->ProcessEntityCollision(boat, colpoints);
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -298,9 +306,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 	if(!doShift)
 		return false;
-	GetMatrix().Translate(shift);
-	if(boat)
-		ProcessEntityCollision(boat, colpoints);
+	MoveAndHitBoat(this, shift, boat, colpoints);
 	return true;
 }
 
