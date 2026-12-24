@@ -292,6 +292,12 @@ GetPlayedShare(CAnimBlendAssociation *anim)
 	return anim->currentTime / anim->hierarchy->totalLength;
 }
 
+static float
+GetRemainingShare(CAnimBlendAssociation *anim)
+{
+	return anim->GetTimeLeft() / anim->hierarchy->totalLength;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -373,7 +379,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 			case ANIM_STD_CAR_GET_IN_LO_LHS:
 			case ANIM_STD_CAR_GET_IN_LO_RHS:
 			case ANIM_STD_BOAT_DRIVE:
-				seatPosMult = m_pVehicleAnim->GetTimeLeft() / m_pVehicleAnim->hierarchy->totalLength;
+				seatPosMult = GetRemainingShare(m_pVehicleAnim);
 				break;
 			case ANIM_STD_CAR_CLOSE_DOOR_LHS:
 			case ANIM_STD_CAR_CLOSE_DOOR_LO_LHS:
