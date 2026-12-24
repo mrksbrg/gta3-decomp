@@ -303,6 +303,18 @@ ClearUsedObjects(void)
 	CTheScripts::NumberOfUsedObjects = 0;
 }
 
+static void
+ClearScriptSpheres(void)
+{
+	for (int i = 0; i < MAX_NUM_SCRIPT_SPHERES; i++){
+		CTheScripts::ScriptSphereArray[i].m_bInUse = false;
+		CTheScripts::ScriptSphereArray[i].m_Index = 1;
+		CTheScripts::ScriptSphereArray[i].m_Id = 0;
+		CTheScripts::ScriptSphereArray[i].m_vecCenter = CVector(0.0f, 0.0f, 0.0f);
+		CTheScripts::ScriptSphereArray[i].m_fRadius = 0.0f;
+	}
+}
+
 void CTheScripts::Init()
 {
 	for (int i = 0; i < SIZE_SCRIPT_SPACE; i++)
@@ -351,13 +363,7 @@ void CTheScripts::Init()
 	DbgFlag = false;
 	DelayMakingPlayerUnsafeThisTime = 1;
 	NumScriptDebugLines = 0;
-	for (int i = 0; i < MAX_NUM_SCRIPT_SPHERES; i++){
-		ScriptSphereArray[i].m_bInUse = false;
-		ScriptSphereArray[i].m_Index = 1;
-		ScriptSphereArray[i].m_Id = 0;
-		ScriptSphereArray[i].m_vecCenter = CVector(0.0f, 0.0f, 0.0f);
-		ScriptSphereArray[i].m_fRadius = 0.0f;
-	}
+	ClearScriptSpheres();
 	ClearIntroTextsAndRectangles();
 	ClearBuildingSwapsAndInvisibilitySettings();
 
