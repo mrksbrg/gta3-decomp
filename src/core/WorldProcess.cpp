@@ -334,6 +334,15 @@ HasClump(CEntity *movingEnt)
 	return !movingEnt->bRemoveFromWorld && movingEnt->m_rwObject && RwObjectGetType(movingEnt->m_rwObject) == rpCLUMP;
 }
 
+static void
+UpdateAnimations(CEntity *movingEnt)
+{
+	RpAnimBlendClumpUpdateAnimations(movingEnt->GetClump(),
+	                                 movingEnt->IsObject()
+	                                              ? CTimer::GetTimeStepNonClippedInSeconds()
+	                                              : CTimer::GetTimeStepInSeconds());
+}
+
 void
 CWorld::Process(void)
 {
@@ -352,10 +361,7 @@ CWorld::Process(void)
 			if(movingEnt->m_rwObject && RwObjectGetType(movingEnt->m_rwObject) == rpCLUMP &&
 #endif
 			   RpAnimBlendClumpGetFirstAssociation(movingEnt->GetClump())) {
-				RpAnimBlendClumpUpdateAnimations(movingEnt->GetClump(),
-				                                 movingEnt->IsObject()
-				                                              ? CTimer::GetTimeStepNonClippedInSeconds()
-				                                              : CTimer::GetTimeStepInSeconds());
+				UpdateAnimations(movingEnt);
 			}
 		}
 		ProcessControlOfEntities(ms_listMovingEntityPtrs);

@@ -721,3 +721,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,SetRangesOfRightStick,src/skel/win/winInput.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,RenderEffects_new,src/core/main.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/main.cpp: RenderMarkersAndTransparentWorld leaves nothing in the object file, so the comparison says nothing about it"
+2026-12-24,,E,CWorld::Process,src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,
