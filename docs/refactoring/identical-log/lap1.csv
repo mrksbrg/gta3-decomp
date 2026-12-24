@@ -709,3 +709,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CStreaming::ProcessEntitiesInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CStreaming::RequestModelStream,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CWorld::Process,src/core/WorldProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CCullZones::MarkSubwayAsInvisible,src/core/ZoneCull.cpp,identical,19.44.35230,d06a7ceb3560,

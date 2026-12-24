@@ -374,6 +374,12 @@ IsSubwayTrain(CVehicle *v)
 	return v && v->IsTrain() && ((CTrain*)v)->m_nTrackId != TRACK_ELTRAIN;
 }
 
+static bool
+IsSubwayEntity(CEntity *e)
+{
+	return e && e->bIsSubway;
+}
+
 void
 CCullZones::MarkSubwayAsInvisible(bool visible)
 {
@@ -384,7 +390,7 @@ CCullZones::MarkSubwayAsInvisible(bool visible)
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetBuildingPool()->GetSlot(i);
-		if(e && e->bIsSubway)
+		if(IsSubwayEntity(e))
 			e->bIsVisible = visible;
 	}
 
