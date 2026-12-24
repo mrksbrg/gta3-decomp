@@ -813,6 +813,43 @@ def moved_blocks(fs, changed, seen, state):
     return out
 
 
+def signature(function):
+    """The types of the parameters, or None if they cannot be read."""
+    try:
+        given = [re.sub(r"\s+", " ", p.split("=")[0]).strip() for p in reach.parameters(function)]
+    except (ValueError, IndexError):
+        return None
+    given = [re.sub(r"(?<=[\s*&])[A-Za-z_]\w*(?=\s*(?:\[[^\]]*\])*$)", "", p) for p in given]
+    return ",".join(re.sub(r"\s*([*&\[\]])\s*", r"\1", p).strip() for p in given)
+
+
+def told_apart(fs, gs):
+    """(fs, gs, {name: name in the file}, names that stand for several functions). Functions of one name
+    get their parameters into it. Where these are the same too, for example under #if and #else, they
+    get names that match nothing in the other version."""
+    count = collections.Counter(f.name for f in fs) | collections.Counter(g.name for g in gs)
+    plain, unclear = {}, set()
+
+    def names(functions, side):
+        out = [f if count[f.name] == 1 else f._replace(name="%s(%s)" % (f.name, signature(f))) for f in functions]
+        return out, collections.Counter(f.name for f in out), side
+    both = [names(fs, "before"), names(gs, "after")]
+    result = []
+    for (new, _, side), old in zip(both, (fs, gs)):
+        here = []
+        for k, (f, o) in enumerate(zip(new, old)):
+            if count[o.name] > 1 and (max(n[f.name] for _, n, _ in both) > 1 or signature(o) is None):
+                f = f._replace(name="%s %s %d" % (f.name, side, k))
+                unclear.add(f.name)
+            plain[f.name] = o.name
+            here.append(f)
+        result.append(here)
+    return result[0], result[1], plain, unclear
+
+
+UNCLEAR = "another function in this file has the same name and parameters, so its lines cannot be followed"
+
+
 def carry(rel, before, after, state, source=None):
     """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known},
     `source`: the file of `before`, if `rel` was split off from it."""
@@ -832,6 +869,12 @@ def carry(rel, before, after, state, source=None):
             changed.append(g)
     if not changed:
         return out, []
+    # from here on every function has a name of its own, also one of several overloads
+    places = [f.start for f in changed]
+    fs, gs, plain_name, unclear = told_apart(fs, gs)
+    changed = [g for g in gs if g.start in places]
+    count = collections.Counter(f.name for f in fs) | collections.Counter(g.name for g in gs)
+    old = {f.name: f for f in fs}
     now = {g.name for g in gs}
     theirs = [f for f in fs if f.name not in now or any(g.name == f.name for g in changed)]
     was, asked = {}, conditions(theirs, state, source)
@@ -914,6 +957,10 @@ def carry(rel, before, after, state, source=None):
     new = []
     for g in changed:
         for n, t in sorted(code_lines(g).items()):
+            if g.name in unclear:
+                out[n] = NOTHING
+                new.append(Line(rel, n, plain_name[g.name], frozenset(), UNCLEAR, t.lstrip(OFF)))
+                continue
             if t.startswith(OFF):  # between #if and #endif: only what is known of this very line
                 r = known.get(n, NOTHING).runs
             elif n <= heads[g.name] and not re.search(r"\{.*\w", t):  # its head: executed when it is entered
@@ -928,7 +975,7 @@ def carry(rel, before, after, state, source=None):
             out[n] = Known(r, n in known and known[n].exact and known[n].runs == r,
                            frozenset(every.get(n, ())) & r if SHORT.search(t) or n in every else r)
             if n not in kept:
-                new.append(Line(rel, n, g.name, r, "" if r else problems.get(g.name, "it is not certain that a run executes it"), t))
+                new.append(Line(rel, n, plain_name[g.name], r, "" if r else problems.get(g.name, "it is not certain that a run executes it"), t))
     return out, new
 
 
@@ -1005,8 +1052,13 @@ def state(rel, tip):
         commits = history(rel, start, tip)
         if not commits:
             raise splits.Unmatched("%s has no commit" % rel)
-        before, text = show(row["before"], row["original"]), show(commits[0], rel)
-        now, _ = carry(rel, before, text, state(row["original"], row["before"]), row["original"])
+        # the commit before the split; the record names one that is gone if the branch was rebased since
+        parent = guard.git("rev-parse", "--verify", "--quiet", commits[0] + "^") or ""
+        parent = parent.strip()
+        before, text = show(parent, row["original"]), show(commits[0], rel)
+        if not before:
+            raise splits.Unmatched("%s: %s is not in the commit before its split" % (rel, row["original"]))
+        now, _ = carry(rel, before, text, state(row["original"], parent), row["original"])
         commits = commits[1:]
     else:
         text, now, commits = show(start, rel), measured(rel, start), history(rel, start, tip)
