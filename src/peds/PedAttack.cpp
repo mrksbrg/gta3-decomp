@@ -290,6 +290,24 @@ GetFirePos(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimA
 	}
 }
 
+static void
+PlayEcho(CPed *ped)
+{
+	switch (ped->GetWeapon()->m_eWeaponType) {
+		case WEAPONTYPE_UZI:
+			DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_WEAPON_UZI_BULLET_ECHO, 0.0f);
+			break;
+		case WEAPONTYPE_AK47:
+			DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_WEAPON_AK47_BULLET_ECHO, 0.0f);
+			break;
+		case WEAPONTYPE_M16:
+			DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_WEAPON_M16_BULLET_ECHO, 0.0f);
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -507,19 +525,7 @@ CPed::Attack(void)
 
 			// Echoes of bullets, at the end of the attack. (Bug: doesn't play while reloading)
 			if (weaponAnimAssoc->currentTime - weaponAnimAssoc->timeStep <= ourWeapon->m_fAnimLoopEnd) {
-				switch (GetWeapon()->m_eWeaponType) {
-					case WEAPONTYPE_UZI:
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_UZI_BULLET_ECHO, 0.0f);
-						break;
-					case WEAPONTYPE_AK47:
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_AK47_BULLET_ECHO, 0.0f);
-						break;
-					case WEAPONTYPE_M16:
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_M16_BULLET_ECHO, 0.0f);
-						break;
-					default:
-						break;
-				}
+				PlayEcho(this);
 			}
 
 			// Fun fact: removing this part leds to reloading flamethrower
