@@ -404,13 +404,5 @@ CShinyTexts::Render(void)
 void
 CShinyTexts::RenderOutGeometryBuffer(void)
 {
-	if(TempBufferIndicesStored != 0){
-		LittleTest();
-		if(RwIm3DTransform(TempBufferRenderVertices, TempBufferVerticesStored, nil, rwIM3D_VERTEXUV)){
-			RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-			RwIm3DEnd();
-		}
-		TempBufferVerticesStored = 0;
-		TempBufferIndicesStored = 0;
-	}
+	RenderAndClearTempBuffer();
 }
