@@ -118,6 +118,19 @@ CHeli::Render(void)
 	CEntity::Render();
 }
 
+static void
+FlashTailLight(CHeli *heli, CVector &back)
+{
+	if(CTimer::GetTimeInMilliseconds() & 0x100)
+		CCoronas::RegisterCorona((uintptr)heli + 2, 255, 0, 0, 255,
+			back, 1.0f, 60.0f, CCoronas::TYPE_STAR,
+			CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+	else
+		CCoronas::RegisterCorona((uintptr)heli + 2, 0, 0, 0, 255,
+			back, 1.0f, 60.0f, CCoronas::TYPE_STAR,
+			CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+}
+
 void
 CHeli::PreRenderAlways(void)
 {
@@ -143,14 +156,7 @@ CHeli::PreRenderAlways(void)
 	}
 
 	CVector back = GetMatrix() * CVector(0.0f, -9.0f, 0.0f);
-	if(CTimer::GetTimeInMilliseconds() & 0x100)
-		CCoronas::RegisterCorona((uintptr)this + 2, 255, 0, 0, 255,
-			back, 1.0f, 60.0f, CCoronas::TYPE_STAR,
-			CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
-	else
-		CCoronas::RegisterCorona((uintptr)this + 2, 0, 0, 0, 255,
-			back, 1.0f, 60.0f, CCoronas::TYPE_STAR,
-			CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
+	FlashTailLight(this, back);
 }
 
 RwObject*

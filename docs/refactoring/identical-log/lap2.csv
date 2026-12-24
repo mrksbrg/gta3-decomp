@@ -1664,3 +1664,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::ReactToPointGun,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPathFind::PreparePathData,src/control/PathPrepare.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHeli::PreRenderAlways,src/vehicles/HeliRender.cpp,identical,19.44.35230,d06a7ceb3560,
