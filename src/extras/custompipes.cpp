@@ -324,6 +324,12 @@ IsPartOfValue(int c)
 	return c != '\0' && c != '\t' && c != '\n';
 }
 
+static bool
+IsValueLeft(int c, int field)
+{
+	return c != '\0' && c != '\n' && field < NUMWEATHERS;
+}
+
 static void
 ReadTweakValueLine(char *&fp, int &c, InterpolatedValue &interp, int line)
 {
@@ -331,7 +337,7 @@ ReadTweakValueLine(char *&fp, int &c, InterpolatedValue &interp, int line)
 	int field;
 
 	field = 0;
-	while(c != '\0' && c != '\n' && field < NUMWEATHERS){
+	while(IsValueLeft(c, field)){
 		p = buf;
 		while(c != '\0' && c == '\t')
 			c = *fp++;
