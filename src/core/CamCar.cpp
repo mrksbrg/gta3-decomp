@@ -327,6 +327,12 @@ IsRoofTooLow(bool FoundRoof, float CamZ, float CamRoof2)
 	return FoundRoof && CamZ - CamRoof2 < 1.5f;
 }
 
+static bool
+IsClearAboveGround(bool FoundGround, bool CamClear)
+{
+	return FoundGround && CamClear;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -378,7 +384,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		float CamZ = TargetCoors.z + Length*Sin(Alpha + DeltaAlpha + AlphaOffset) + m_fCloseInCarHeightOffset;
 		bool FoundGround, FoundRoof;
 		float CamGround2 = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, CamZ, &FoundGround);
-		if(FoundGround && CamClear){
+		if(IsClearAboveGround(FoundGround, CamClear)){
 			if(CamZ - CamGround2 < 1.5f){
 				PreviousNearCheckNearClipSmall = true;
 				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
