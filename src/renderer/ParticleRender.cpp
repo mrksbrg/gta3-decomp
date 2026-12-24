@@ -331,6 +331,16 @@ IsDrawnAnimated(bool canDraw, tParticleSystemData *psystem)
 	return canDraw && psystem->m_nFinalAnimationFrame != 0;
 }
 
+static void
+SwitchToCurrentFrame(RwRaster **frames, CParticle *particle, RwRaster *&prevFrame)
+{
+	RwRaster *curFrame = frames[particle->m_nCurrentFrame];
+	if ( prevFrame != curFrame )
+	{
+		SwitchTexture(curFrame, prevFrame);
+	}
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -376,11 +386,7 @@ void CParticle::Render()
 #endif
 			if ( IsDrawnAnimated(canDraw, psystem) && frames != nil )
 			{
-				RwRaster *curFrame = frames[particle->m_nCurrentFrame];
-				if ( prevFrame != curFrame )
-				{
-					SwitchTexture(curFrame, prevFrame);
-				}
+				SwitchToCurrentFrame(frames, particle, prevFrame);
 			}
 			
 			canDraw = DrawIfTop2D(psystem, particle, canDraw);
