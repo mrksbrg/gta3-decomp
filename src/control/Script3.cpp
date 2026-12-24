@@ -78,6 +78,14 @@ SwapBoundsIfReversed(float &inf, float &sup, int32 infParam, int32 supParam)
 	}
 }
 
+static int32
+GetModelFromParam(int32 model)
+{
+	if (model < 0)
+		model = CTheScripts::UsedObjectArray[-model].index;
+	return model;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -751,9 +759,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_REQUEST_MODEL:
 	{
 		CollectParameters(&m_nIp, 1);
-		int model = ScriptParams[0];
-		if (model < 0)
-			model = CTheScripts::UsedObjectArray[-model].index;
+		int model = GetModelFromParam(ScriptParams[0]);
 		CStreaming::RequestModel(model, STREAMFLAGS_DEPENDENCY | STREAMFLAGS_NOFADE | STREAMFLAGS_SCRIPTOWNED);
 		return 0;
 	}
