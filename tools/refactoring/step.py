@@ -26,7 +26,10 @@ stays exactly the same (identical.py), which takes the place of checks 4 and 6. 
 passes if runs execute every changed and added line (replayed.py), and is then replayed as a
 sensitive step. Both are found out by itself. A computer without the campaign's Windows compiler
 commits a step that has only the first kind of evidence as "Evidence: identical code, pending";
-a Windows computer checks it before the merge. --identical asks for this evidence on a ready function too, as an extra.
+a Windows computer checks it before the merge. A Windows computer compares the compiled code of
+every other step too, except splits, Recipes A and M and changed headers: where it is the same, the commit says so
+and needs no replay of its own. Where it differs, nothing changes for a ready function.
+--identical asks for this evidence on a computer without that compiler.
 
 With --commit, a step that passes is committed with its measurements as trailers. On a
 computer that does not replay (machine.REPLAYS_HERE), or with --defer-replay, the commit says
@@ -96,7 +99,7 @@ def check_scope(recipe, function, files):
     if recipe not in known:
         return "recipe %s is not in PLAYBOOK.md (%s)" % (recipe, ", ".join(sorted(known)))
     own = owners()
-    own_of = {f: own.get(f, own.get(splits.root(f), machine.LANE)) for f in files}
+    own_of = {f: own.get(splits.nearest(f, own), machine.LANE) for f in files}
     foreign = [f for f in files if own_of[f] != machine.LANE]
     if recipe == "A" and own_of.get(home(function, files)) == machine.LANE:
         # callers must change with the function, in whose file ever they are
@@ -276,7 +279,8 @@ def main():
         print("\n".join(fresh[:10]))
         return 1
 
-    evidence = ""
+    evidence, proven = "", False
+    needed = bool(unready or untested or a.identical)
     if unready and a.recipe in REPLAYED:
         pass  # these recipes change the compiled code
     elif unready and not machine.WINDOWS and by_lines() and not random:
@@ -288,18 +292,23 @@ def main():
     elif (unready or untested or a.identical) and not machine.WINDOWS:
         evidence = identical.PENDING
         say("same", "pending: a Windows computer compares the compiled code later")
-    elif unready or untested or a.identical:
+    elif needed or machine.WINDOWS and a.recipe not in REPLAYED | {"S"} and not any(f.endswith(".h") for f in files):
+        reason = detail = ""
         try:
             cc = identical.Compiler()
-            reason, detail = "", identical.check(cc, files)
+            detail = identical.check(cc, files)
         except identical.Refused as e:
             reason = str(e)
         except RuntimeError as e:
             say("same", "ERROR: %s" % e)
-            return 2
-        identical.prune()
-        log = identical.log(cc, "", a.recipe, a.function, files, reason)
-        say("same", "NOT PROVEN IDENTICAL: " + reason if reason else "identical code, " + detail)
+            if needed:
+                return 2
+            reason = "not compared"  # a ready function does without
+        else:
+            identical.prune()
+        if reason != "not compared" and (needed or not reason):
+            log = identical.log(cc, "", a.recipe, a.function, files, reason)
+        say("same", ("NOT PROVEN IDENTICAL: " if needed else "not the same code, so the replay decides: ") + reason if reason else "identical code, " + detail)
         if reason and untested:
             print("nothing else protects this split: keep the functions together, or test the file first")
             return 1
@@ -310,6 +319,7 @@ def main():
             print("no test protects this function: revert, or try the step another way")
             return 1
         evidence = "" if reason else identical.trailer(cc, a.recipe == "S")
+        proven = not reason and a.recipe != "S"
         if evidence and identical.COPIED in detail:
             evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
 
@@ -333,7 +343,7 @@ def main():
         say("lines", "ok, " + evidence.split(": ", 1)[1])
         unready = []
 
-    if unready:
+    if unready or proven:
         replay, v = "with the batch, identical code", "IDENTICAL"
     elif not machine.REPLAYS_HERE or a.defer_replay and not sensitive:
         sensitive = sensitive or ("few faults noticed" if verdict == "SENSITIVE" else "")

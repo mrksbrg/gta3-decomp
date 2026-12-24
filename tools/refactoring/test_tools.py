@@ -212,6 +212,19 @@ def compiler():
 class Identical(unittest.TestCase):
     OLD = "#ifdef A\nint\nF(int a)\n{\n\treturn a;\n}\n#else\nint x;\n#endif\n"
 
+    def test_static_variables_in_other_blocks(self):
+        """A block fewer before a static variable renames it; another variable's use still shows."""
+        try:
+            cc = identical.Compiler()
+        except (RuntimeError, OSError):
+            self.skipTest("no build with this compiler here")
+        old = "int g(int*);\nint f(int a)\n{\n\tif(a){ g(0); }\n\tif(a > 2){ static int n; g(&n); }\n\tif(a > 3){ static int n; return g(&n); }\n\treturn 1;\n}\n"
+        one, two = "\tif(a > 2){ static int n; g(&n); }\n", "\tif(a > 3){ static int n; return g(&n); }\n"
+        go = lambda text: identical.compile_text(cc, "src/core/World.cpp", text.encode())  # noqa: E731
+        self.assertEqual(identical.differences(go(old), go(old.replace("if(a){ g(0); }", "if(a) g(0);"))), [])
+        shared = old.replace(one, "\tstatic int n;\n" + one.replace("static int n; ", "")).replace(two, two.replace("static int n; ", ""))
+        self.assertNotEqual(identical.differences(go(old), go(shared)), [])
+
     def test_switched_off_code(self):
         a, seen = self.OLD, {2, 3, 4, 5, 6}
         self.assertIsNone(identical.first_change(identical.unseen(a, seen), identical.unseen(a.replace("return a", "return +a"), seen)))
@@ -225,6 +238,9 @@ class Identical(unittest.TestCase):
     def test_asserts_keep_their_text(self):
         text = b'#line 5 "x.cpp"\nre3_assert("a == \\"b\\"", "f:\\\\x.cpp", 5, __FUNCTION__), n = 5;\n'
         self.assertEqual(identical.neutral(text), b're3_assert("a == \\"b\\"", "",0, __FUNCTION__), n = 5;\n')
+        # the line number that librw puts into a text; another text with a number stays as it is
+        text = b'm = New(3, 4, "file: " "R\\\\a.cpp" " line: " "369");\nf("line: " "12");\n'
+        self.assertEqual(identical.neutral(text), text.replace(b"369", b"0"))
 
     def test_visible_lines(self):
         text = b'#line 3 "C:\\\\t\\\\src\\\\a.h"\nint a;\n\nint b;\n#line 1 "C:\\\\other.h"\nint c;\n'
@@ -417,6 +433,54 @@ CFoo::Tick(CPed *ped)
         self.assertIn("	Shrink(this, far);\n", out)
         self.assertIn("	float far;\n", out[out.index("CFoo::Tick"):])
 
+    LOST = """void
+CFoo::Count(CPed *ped)
+{
+	int n = 0;
+	int k = 0;
+
+	if(ped->m_near){
+		Look("k", ped);
+		Look("k", ped);
+		Next(k);
+	}
+
+	n = n + k;
+	Look("n", n);
+}
+"""
+
+    def lost(self, text, lines):
+        function, = cppscan.functions(text)
+        block, = [b for b in find_blocks.blocks(text, function) if (b.first, b.last) == lines]
+        file = find_blocks.File.__new__(find_blocks.File)
+        file.text, compiled = text, []
+
+        def compile(new):  # like the compiler: Next takes a reference, which a const cannot be
+            compiled.append(new)
+            if "int const k" in new:
+                raise RuntimeError("error C2664")
+        file.compile = compile
+        return file.loses_a_change(block), compiled
+
+    def test_lost_change_is_refused(self):
+        lost, compiled = self.lost(self.LOST, (7, 11))
+        self.assertTrue(lost)
+        self.assertIn("(CPed *ped, int const k)", compiled[0])
+        lost, compiled = self.lost(self.LOST.replace("n + k", "n"), (7, 11))  # nobody reads it
+        self.assertFalse(lost)
+        self.assertEqual(compiled, [])
+
+    def test_set_from_itself_is_a_use(self):
+        for after, reference in (("n = n + 1;", "int &n"), ("n = 1;", None)):
+            text = self.LOST.replace("Next(k);", "n++;").replace("n = n + k;", after)
+            function, = cppscan.functions(text)
+            block, = [b for b in find_blocks.blocks(text, function) if (b.first, b.last) == (7, 11)]
+            block.statics = {"Look"}
+            out = find_blocks.extract(text, block, "Step")
+            header = out[:out.index("{")]
+            self.assertEqual("int &n" in header, reference is not None, header)
+
 
 class Copies(unittest.TestCase):
     """A new function that changes its own copy of a variable, while the caller reads the old one."""
@@ -456,6 +520,22 @@ class Copies(unittest.TestCase):
             self.assertEqual(self.lost(*case), want, case)
         self.OLD, self.NEW = ("static " + x.replace("static ", "") for x in (self.OLD, self.NEW))  # says nothing about n
         self.assertEqual(self.lost("n++;\nLook(n);", "int n", "n++;\nLook(n);", "Step(ped, n);"), [])
+
+    def test_hidden(self):
+        """The function declares the variable again, and the caller reads its own afterwards."""
+        sight = "if(CWorld::ProcessLineOfSight(a, b, p, e, true))\n Look(ped);"
+        for want, *case in (
+                (["p"], "CColPoint p;\n%s\nLook(p.z);" % sight, "int k", "CColPoint p;\n" + sight, "CColPoint p;\nStep(ped, 1);\nLook(p.z);"),
+                ([], "CColPoint p;\n%s\nLook(ped);" % sight, "int k", "CColPoint p;\n" + sight, "CColPoint p;\nStep(ped, 1);\nLook(ped);"),
+                ([], "CColPoint p;\n%s\nLook(p.z);" % sight, "CColPoint &p", sight, "CColPoint p;\nStep(ped, p);\nLook(p.z);"),
+                ([], "CColPoint p;\n%s\nLook(ped);" % sight, "int k", "CColPoint p;\n" + sight, "Step(ped, 1);\nLook(ped);"),  # moved along
+                (["m"], "int m = 0;\nif(ped)\n m = 3;\nLook(m);", "int k", "int m = 3;", "int m = 0;\nif(ped)\n Step(ped, 1);\nLook(m);"),
+                ([], "int m;\nm = 3;\nLook(m);", "int k", "int m = 3; return m;", "int m;\nm = Step(ped, 1);\nLook(m);"),
+                ([], "int m;\nm = 3;\nm = 4;\nLook(m);", "int k", "int m = 3;", "int m;\nStep(ped, 1);\nm = 4;\nLook(m);"),
+                (["m"], "int m = 0;\nwhile(ped->Next()){\n Look(m);\n m = 3;\n}", "int k", "int m;\nm = 3;", "int m = 0;\nwhile(ped->Next()){\n Look(m);\n Step(ped, 1);\n}"),
+                (["total"], "total = 3;\nLook(ped);", "int k", "int total;\ntotal = 3;", "Step(ped, 1);\nLook(ped);"),  # no variable of the function
+                ([], "int m = 0;\nif(ped){\n m = 3;\n Look(m);\n return;\n}\nLook(m);", "int k", "int m = 3;\nLook(m);", "int m = 0;\nif(ped){\n Step(ped, 1);\n return;\n}\nLook(m);")):
+            self.assertEqual(self.lost(*case), want, case)
 
 
 
@@ -532,6 +612,15 @@ class BacklogSplits(unittest.TestCase):
             rows = backlog.with_splits([t])
         self.assertEqual([(r["task"], r["file"], r["owner"], r["loc"]) for r in rows],
                          [("G005", t["file"], "lap2", str(4000 - loc)), ("G005a", new, "lap2", str(loc))])
+        with mock.patch.object(splits, "load", lambda tip=None: {"b.cpp": {"original": "a.cpp"}, "c.cpp": {"original": "b.cpp"}}):
+            self.assertEqual([splits.nearest("c.cpp", k) for k in ({"a.cpp"}, {"a.cpp", "b.cpp"}, {"d.cpp"})], ["a.cpp", "b.cpp", None])
+        # a row of its own gives a split-off file another owner; without the file it does not count
+        own = [dict(t, task="G005a", file=new, owner="mac", loc=str(loc)),
+               dict(t, task="G005b", file="src/vehicles/Gone.cpp", owner="mac", loc="7")]
+        with mock.patch.object(splits, "load", lambda tip=None: {new: {"original": t["file"]}}):
+            rows = backlog.with_splits([t] + own)
+        self.assertEqual([(r["task"], r["owner"], r["loc"]) for r in rows],
+                         [("G005", "lap2", str(4000 - loc)), ("G005a", "mac", str(loc))])
 
 
 class Plan(unittest.TestCase):
@@ -621,6 +710,19 @@ class Order(unittest.TestCase):
         self.assertFalse(order.same_order(old, moved, 2), "a group that is not seen shows nothing")
         self.assertFalse(order.same_order(["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, ["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, 1))
 
+    def test_follows_the_numbers(self):
+        draw, end = "call ?myrand@@YAHXZ", "call ?F@@YAXXZ"
+        old = [draw, "mov ebx,eax", draw, "and eax,7Fh", "movd xmm0,ebx", "movd xmm2,eax", "addss xmm0,dword ptr [rdi+38h]", "addss xmm2,dword ptr [rdi+3Ch]",
+               "movss dword ptr [rbp-70h],xmm0", "movss dword ptr [rbp-6Ch],xmm2", end]
+        other = [draw, "and eax,7Fh", "movd xmm7,eax", draw, "addss xmm7,dword ptr [rsi+38h]", "movss dword ptr [rbp-60h],xmm7", "movd xmm0,eax",
+                 "addss xmm0,dword ptr [rsi+3Ch]", "movss dword ptr [rbp-5Ch],xmm0", end]
+        swapped = [l.replace("38h", "?").replace("3Ch", "38h").replace("?", "3Ch").replace("-60h", "?").replace("-5Ch", "-60h").replace("?", "-5Ch") for l in other]
+        self.assertTrue(order.same_order(old, other, 1))
+        self.assertFalse(order.same_order(old, swapped, 1))
+        self.assertFalse(order.same_order(old, other[:3] + ["pxor xmm7,xmm3"] + other[3:], 1), "an instruction it does not know")
+        self.assertFalse(order.same_order(old, other[:3] + ["jne @9"] + other[3:], 1))
+        self.assertTrue(order.same_order(old, other[:3] + ["jmp @5", "mov rax,1"] + other[3:], 1), "code of another path is skipped")
+
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_reads_past_the_labels_of_a_switch(self):
         cases = "".join("case %d: g(%d); break; " % (i, i * i) for i in range(9))
@@ -685,6 +787,24 @@ class Names(unittest.TestCase):
             self.assertEqual(covmap.short_name(raw), name)
 
 
+class Frozen(unittest.TestCase):
+    """Which branches a round plays by themselves."""
+    def test_frozen(self):
+        import rounds
+        new = ("lap2-01", "lap2-02", "mac-01", "mac-02", "lap1-01", "win-01", "win-02")
+
+        def git(*a):
+            if a[0] == "for-each-ref":
+                return "\n".join("origin/campaign/" + b for b in new)
+            if a[0] == "ls-remote":
+                return "origin/campaign/mac-02\trefs/pull/7/head\n"
+            if a[0] == "rev-parse":
+                return a[1] + "\n"
+            return "" if "origin/campaign/mac-01" in a else None  # merge-base: that one is in master
+        with mock.patch.object(rounds.guard, "git", git):
+            self.assertEqual([b.split("/")[-1] for b in rounds.frozen()], ["lap2-01", "mac-02"])
+
+
 class Replayed(unittest.TestCase):
     """What follows about the lines of a step from what runs executed before it."""
     OLD = "void\nf(int a)\n{\n\tone(a);\n\tif(a > 1){\n\t\ttwo(a);\n\t\tthree(a);\n\t}\n\tfour(a);\n}\n"
@@ -696,6 +816,159 @@ class Replayed(unittest.TestCase):
         state = state or {n: "r1" if n in (6, 7) else "r1 r2" for n in range(1, 11)}
         known = {n: replayed.Known(frozenset(r.split()), True) for n, r in state.items()}
         return {l.text: " ".join(sorted(l.runs)) for l in replayed.carry("a.cpp", old, new, known)[1]}
+
+    def history(self, tip, contains):
+        """The state of a.cpp at `tip`: the first map says r1 for every line, the newer one r2."""
+        import replayed
+        first, new, gone = "int\nf()\n{\n\tone();\n}\n", "int\nf()\n{\n\tone();\n\ttwo();\n}\n", "int x;\n"
+        texts = {replayed.tested.SOURCE: first, "gone": gone, "new": new, "tip": new.replace("one", "three")}
+
+        def git(*a):
+            if a[0] == "merge-base":
+                return "" if contains else None
+            return {replayed.tested.SOURCE: "gone\nnew\ntip\n", "new": "tip\n"}[a[-3].split("..")[0]] if a[0] == "log" else None
+        maps = {name: ({"a.cpp": {"f@3": {"regions": 1, "runs": {run: "1"}}}}, {"a.cpp": {"f@3": [[[3, 1, 9, 2]], []]}})
+                for name, run in (("first", "r1"), ("newer", "r2"))}
+        for f in (replayed.state, replayed.start_of, replayed.history):
+            f.cache_clear()
+        try:
+            with mock.patch.multiple(replayed, show=lambda c, rel: texts[c], newer=lambda: ("new",) + maps["newer"], coverage=lambda: maps["first"]), \
+                    mock.patch.object(replayed.guard, "git", git), mock.patch.object(replayed.splits, "load", lambda tip: {}):
+                return {n: "".join(k.runs) for n, k in replayed.state("a.cpp", tip).items()}
+        finally:
+            for f in (replayed.state, replayed.start_of, replayed.history):
+                f.cache_clear()
+
+    def test_newer_map(self):
+        """A version that contains the commit of the newer map is followed from there. Others are
+        followed from the first one, where a function that was gone for a while is unknown."""
+        self.assertEqual({n: r for n, r in self.history("tip", True).items() if n in (4, 5)}, {4: "r2", 5: "r2"})
+        self.assertEqual("".join(self.history("tip", False).get(n, "") for n in (4, 5)), "")
+
+    def test_preprocessor(self):
+        """An #if between `if` and `else` is read as the build does; where it is not known what the
+        build compiles, the function stays unreadable. A branch it leaves out proves nothing."""
+        import replayed
+        source = "int\nf()\n{\n#ifdef A\n\tif(one())\n#else\n\tif(two())\n#endif\n\t\tthree();\n\telse\n\t\tfour();\n\tfive();\n}\n"
+        regions = {"f@3": [[[3, 1, 13, 2]], [[6, 1, 8, 7]]]}
+        known = replayed.used("a.cpp", source, regions)
+        self.assertEqual(known, {"ifdef A": True, "else , after ifdef A": False})
+        with mock.patch.object(replayed, "switches", lambda: ({"a.cpp": known}, {})):
+            text = replayed.compiled_text(source, "a.cpp")
+            self.assertEqual(text.count("\n"), source.count("\n"))
+            self.assertIn("one()", text)
+            self.assertNotIn("two()", text)
+            replayed.Parser(text, 1).body()
+            for new, line in ((source.replace("three", "do_three"), "do_three();"), (source.replace("two()", "too()"), "if(too())"), (source.replace("one()", "won()"), "if(won())")):
+                state = {n: "r1" for n in (1, 2, 3, 4, 5, 6, 8, 9, 12, 13)}
+                self.assertEqual(self.go(new, state, source).get("\x01" + line, self.go(new, state, source).get(line)), "r1" if "three" in line else "")
+        with mock.patch.object(replayed, "switches", lambda: ({}, {})):
+            self.assertRaises(replayed.Unreadable, replayed.Parser(replayed.compiled_text(source, "a.cpp"), 1).body)
+        nested = source.replace("\tif(two())\n", "#ifdef B\n\tif(two())\n#endif\n")
+        self.assertNotIn("ifdef B", replayed.used("a.cpp", nested, {"f@3": [[[3, 1, 15, 2]], [[6, 1, 10, 7]]]}))
+
+    def test_local_types(self):
+        import replayed
+        for body, fine in (("enum { A, B };\n\tone();", True), ("struct { int a; } x;\n\tone();", True), ("INITSAVEBUF\n\tone();", True),
+                           ("struct S { int f() { return 1; } };\n\tone();", False), ("MAYBE(HIGH)\n\tone()\n", False)):
+            p = replayed.Parser("void\nf()\n{\n\t%s\n}\n" % body, 1)
+            if fine:
+                p.body()
+            else:
+                self.assertRaises(replayed.Unreadable, p.body)
+
+    def test_handed_over(self):
+        """Handing a variable that may be unset to a new helper is refused, unless every run read it before."""
+        import unset
+        head = "int g(int);\nint f(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n"
+        old = head + "\treturn a > 1 && g(d);\n}\n"
+        helper = "static bool\nh(int a, int%s d)\n{\n\treturn a > 1 && g(d);\n}\n"
+        new = head.replace("int f", helper % "" + "int f") + "\treturn h(a, d);\n}\n"
+        always = head + "\tif(g(d) && a)\n\t\treturn 1;\n\treturn a > 1 && g(d);\n}\n"
+
+        def go(before, after):
+            texts = {"old": before, "new": after}
+            with mock.patch.object(unset, "warned", lambda cc, root, rel: {"f": ["d"], "k": ["d"]}), \
+                    mock.patch.object(unset.identical, "read", lambda root, rel: texts[root]):
+                return unset.handed_over(mock.Mock(compiles=lambda rel: True), "old", "new", "a.cpp")
+        self.assertEqual(len(go(old, new)), 1)
+        self.assertEqual(go(old, new.replace("int d)", "int &d)")), [])  # by reference
+        self.assertEqual(go(always, always.replace("int f", helper % "" + "int f").replace("return a > 1 && g(d);\n}\n", "return h(a, d);\n}\n").replace("h(a, d);\n}\nint f", "a > 1 && g(d);\n}\nint f")), [])
+        self.assertEqual(go(old, old.replace("a > 1 && g(d)", "a >= 2 && g(d)")), [])  # hands it to nobody new
+        inside = head + "\tif(%s){\n\t\tg(a);\n\t\t%s\n\t}\n\treturn 0;\n}\n"
+        self.assertEqual(go(inside % ("d > 2", "g(d + 1);"), inside % ("d > 2", "p(d);")), [])  # read just before
+        self.assertEqual(len(go(inside % ("a && d > 2", "g(d + 1);"), inside % ("a && d > 2", "p(d);"))), 1)
+        # an earlier step hands it over already: that is no read (LineUpPedWithCar)
+        chain = "static bool\nh(int a, int d)\n{\n\treturn a > 1 && g(d);\n}\n" + head + "\tif(h(a, d)){\n\t\tg(a);\n\t}else if(%s){\n\t\tg(1);\n\t}\n\treturn 0;\n}\n"
+        second = "static bool\ni(int a, int d)\n{\n\treturn a > 5 && d > 2;\n}\n"
+        self.assertEqual(len(go(chain % "a > 5 && d > 2", second + chain % "i(a, d)")), 1)
+        self.assertEqual(go(chain.replace("h(a, d)", "d > 7") % "a > 5 && d > 2", second + chain.replace("h(a, d)", "d > 7") % "i(a, d)"), [])
+        back = "static int\nk(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n\treturn d;\n}\n"
+        self.assertEqual(len(go(old, "int g(int);\n" + back + "int f(int a)\n{\n\tint d = k(a);\n\treturn a > 1 && g(d);\n}\n")), 1)
+
+    def test_guards_in_one_line(self):
+        """No run executes all of `if(b) return 2;`: that says nothing about the guard before it."""
+        old = "int\nf(int a)\n{\n\tone(a);\n\tif(a) return 1;\n\tif(b) return 2;\n\tfour(a);\n\treturn 3;\n}\n"
+        runs = {n: "" if n in (5, 6) else "r1" for n in range(1, 10)}
+        got = self.go(old.replace("a) return 1", "c) return 1"), runs, old)
+        self.assertEqual(got["if(c) return 1;"], "")
+
+    def test_statements_become_a_call(self):
+        """A helper that two branches call: each call is executed when the lines it replaces were."""
+        two = "\tif(a > %d){\n\t\ttwo(a, %d);\n\t\tif(a)\n\t\t\tsix(%d);\n\t\ttwo(a, %d);\n\t}\n"
+        old = "void\nf(int a)\n{\n\tone(a);\n" + two % (1, 1, 1, 3) + two % (2, 2, 2, 4) + "\tfour(a);\n}\n"
+        helper = "static void\nh(int a, int x, int y)\n{\n\ttwo(a, x);\n\tif(a)\n\t\tsix(x);\n\ttwo(a, y);\n}\n\n"
+        call = "\tif(a > %d){\n\t\th(a, %d, %d);\n\t}\n"
+        new = helper + "void\nf(int a)\n{\n\tone(a);\n" + call % (1, 1, 3) + call % (2, 2, 4) + "\tfour(a);\n}\n"
+        runs = {n: "r1 r2" for n in range(1, 20)}
+        runs.update({n: "r1" for n in range(6, 10)})
+        runs.update({n: "r2" for n in range(12, 16)})
+        got = self.go(new, runs, old)
+        self.assertEqual((got["h(a, 1, 3);"], got["h(a, 2, 4);"], got["two(a, x);"]), ("r1", "r2", "r1 r2"))
+        never = self.go(new, {**runs, **{n: "" for n in range(12, 16)}}, old)
+        self.assertEqual((never["h(a, 1, 3);"], never["h(a, 2, 4);"]), ("r1", ""))  # one branch without a run
+        # the line before it stands twice, or changed: then it is not certain where the call stands
+        self.assertEqual(self.go(new.replace("a > 2", "a > 1"), runs, old.replace("a > 2", "a > 1"))["h(a, 2, 4);"], "")
+        self.assertEqual(self.go(new.replace("a > 2", "a > 9"), runs, old)["h(a, 2, 4);"], "")
+        # one of the statements leaves
+        self.assertEqual(self.go(new, runs, old.replace("six(2);", "return;"))["h(a, 2, 4);"], "")
+
+    def test_new_plain_struct(self):
+        """A new struct that only stores is no obstacle; everything else about types still is."""
+        import replayed
+        old = "int table[] = { 1, 2 };\n\nvoid\nf()\n{\n\tone();\n}\n"
+        plain = "struct Args\n{\n\tconst CVector &from;\n\tCEntity *&entity;\n\tbool check, x;\n};\n\n".replace("check, x", "check")
+
+        def left(struct, elsewhere=False, before=old):
+            new = struct + old
+            return replayed.outside(before, replayed.without_plain_structs(before, new, lambda name: elsewhere))
+        self.assertIsNone(left(plain))
+        self.assertIsNotNone(left(plain, elsewhere=True))
+        self.assertIsNotNone(left(plain, before=old.replace("one", "Args")))
+        for bad in ("\tbool check = true;", "\tbool Is();", "\tArgs() {}", "\tstatic int n;", "\tvirtual void f();", "\tCMatrix mat;", "\tint a : 3;", "public:\n\tint a;"):
+            self.assertIsNotNone(left(plain.replace("\tbool check;", bad)), bad)
+        self.assertIsNotNone(left(plain.replace("struct Args", "struct Args : Base")))
+        self.assertIsNotNone(left(plain + "static int count = 3;\n"))  # what stands beside it counts
+        # declarations that make no code, and data, which does
+        self.assertIsNone(left("extern int count;\nclass CPed;\nstatic void g(int a);\n"))
+        self.assertIsNotNone(left("static int count;\n"))
+        # a struct that was there and changed
+        self.assertIsNotNone(replayed.outside(plain + old, replayed.without_plain_structs(plain + old, plain.replace("bool", "int") + old, lambda n: False)))
+
+    def test_long_block_moves_out(self):
+        """The block is longer than what stays above it: only its lines count as changed. A line that
+        changed next to it does too, and so does one of two equal lines that went."""
+        import reach
+        above, block, below = "\tone();\n\ttwo();\n", "".join("\tstep%d();\n" % i for i in range(9)), "\tlast();\n\tlast();\n"
+        old = "void\nf()\n{\n%s%s%s}\n" % (above, block, below)
+        new = "static void\nh()\n{\n%s}\n\nvoid\nf()\n{\n%s\th();\n%s}\n" % (block, above, below)
+        self.assertEqual([t for _, _, t in reach.changed_in_functions(old, new)], ["step%d();" % i for i in range(9)])
+        for a, b, gone in (("two();", "too();", ["two();"]), ("\tlast();\n\tlast();", "\tlast();", ["last();"]), ("\n\tone();\n\ttwo();", "\n\ttwo();\n\tone();", ["two();"])):
+            found = [t for _, _, t in reach.changed_in_functions(old, new.replace(a, b)) if not t.startswith("step")]
+            self.assertIn(found, (gone, ["one();"]) if "one" in b else (gone,))
+        # a line that went from its function, and stands in another one now, has changed
+        self.assertEqual([t for _, _, t in reach.changed_in_functions("void\nf()\n{\n\tone();\n\ttwo();\n}\n\nvoid\ng()\n{\n\tsix();\n}\n",
+                                                                       "void\nf()\n{\n\ttwo();\n}\n\nvoid\ng()\n{\n\tone();\n\tsix();\n}\n")], ["one();"])
 
     def test_helper(self):
         new = "static void\nh(int a)\n{\n\ttwo(a);\n\tthree(a);\n}\n\n" + self.OLD.replace("\t\ttwo(a);\n\t\tthree(a);\n", "\t\th(a);\n")
@@ -719,6 +992,78 @@ class Replayed(unittest.TestCase):
         new = self.OLD.replace("\tone(a);\n\tif(a > 1){\n", "\tif(a > 1){\n\t\tone(a);\n").replace("\t}\n", "\t}else{\n\t\tone(a);\n\t}\n")
         self.assertEqual(self.go(new, {n: "" if n in (6, 7) else "r1" for n in range(1, 11)}).get("one(a);", ""), "")
 
+    def cannot_run(self, new, old=None, missed=(), code=False):
+        """The added lines that are fine without a run. All lines of `old` are executed, those of
+        `new` too, except the ones in `missed`; `code`: the compiler makes code for declarations."""
+        import replayed
+        import unset
+        old = old or self.OLD
+        rows, was = new.split("\n"), old.split("\n")
+        some = replayed.Known(frozenset(["r1"]), True)
+        now = {n: some for n in range(1, len(was) + 1)}
+        then = {n: some for n, l in enumerate(rows, 1) if l.strip() not in missed and l.strip() not in was
+                and not replayed.ELSE.match(l.strip()) and not unset.variables(l.strip())}
+        then.update({n: some for n, l in enumerate(rows, 1) if l in was and l.strip() not in missed and not unset.variables(l.strip())})
+        lines = [replayed.Line("a.cpp", n, "", then[n].runs if n in then else frozenset(), "", l.strip())
+                 for n, l in enumerate(rows, 1) if l.strip() not in ("", "{", "}") and (l not in was or n not in then)]
+        with mock.patch.object(unset, "idle", lambda *a: not code):
+            return {l.text for l in replayed.cannot_run("a.cpp", old, new, now, then, [], lines, lambda: (None, "", ""))}
+
+    def test_else_needs_both_ways(self):
+        new = self.OLD.replace("\t}\n\tfour(a);\n", "\t} else {\n\t\tfour(a);\n\t}\n")
+        self.assertEqual(self.cannot_run(new), {"} else {"})
+        self.assertEqual(self.cannot_run(new, missed=("four(a);",)), set())
+        self.assertEqual(self.cannot_run(new, missed=("three(a);",)), set())
+        self.assertEqual(self.cannot_run(new.replace("else {", "else if(a){")), set())
+
+    def test_declaration_without_a_value(self):
+        new = self.OLD.replace("\tone(a);\n", "\tint b;\n\tb = one(a);\n\tsix(b);\n")
+        self.assertEqual(self.cannot_run(new), {"int b;"})
+        self.assertEqual(self.cannot_run(new, code=True), set())  # a constructor
+        self.assertEqual(self.cannot_run(new, missed=("six(b);",)), set())
+        self.assertEqual(self.cannot_run(new.replace("b = one(a)", "one(b)")), set())  # reads it, for all we know
+        self.assertEqual(self.cannot_run(new.replace("int b;", "int b = 0;")), set())
+        self.assertEqual(self.cannot_run(new.replace("\tfour(a);", "\t{ int b = 1; four(b); }")), set())
+
+    def test_declaration_that_hides_another_variable(self):
+        old = self.OLD.replace("one(a)", "b = one(a)")
+        self.assertEqual(self.cannot_run(old.replace("\tb = ", "\tint b;\n\tb = "), old), set())
+
+    def test_declaration_moves(self):
+        old = "void\nf(int a)\n{\n\tint b;\n\twhile(a--){\n\t\tif(a > 3)\n\t\t\tb = a;\n\t\tone(b);\n\t}\n}\n"
+        self.assertEqual(self.cannot_run(old.replace("\tint b;\n", "").replace("(a--){\n", "(a--){\n\t\tint b;\n"), old), set())  # it kept its value
+        always = old.replace("\t\tif(a > 3)\n\t", "")
+        self.assertEqual(self.cannot_run(always.replace("\tint b;\n", "").replace("(a--){\n", "(a--){\n\t\tint b;\n"), always), {"int b;"})
+        self.assertEqual(self.cannot_run(old.replace("\tint b;\n", "\tone(a);\n\tint b;\n"), old), {"int b;"})
+        helper = "static void\nh(int a)\n{\n\tint b;\n\tif(a > 3)\n\t\tb = a;\n\tone(b);\n}\n\nvoid\nf(int a)\n{\n\twhile(a--)\n\t\th(a);\n}\n"
+        self.assertEqual(self.cannot_run(helper, old), set())
+        self.assertEqual(self.cannot_run(helper.replace("\tif(a > 3)\n\t", ""), always), {"int b;"})
+
+    def test_variables(self):
+        from unset import variables
+        self.assertEqual(variables("CVector source, target;"), ["source", "target"])
+        self.assertEqual(variables("char *a[3], b[N];"), ["a", "b"])
+        for line in ("static int a;", "return a;", "default: break;", "delete a;", "a = b;", "f(a);", "int a = 1;", "goto end;", "case A::B: x y;"):
+            self.assertEqual(variables(line), [], line)
+        self.assertEqual(variables("A::B c;"), ["c"])
+
+    def test_code_that_does_nothing(self):
+        import unset
+        code = {"??0A": [(0, "mov qword ptr [rsp+8],rcx"), (5, "mov rax,qword ptr [rsp+8]"), (10, "ret")],
+                "??0B": [(0, "lea rcx,[x]"), (5, "call ??0A"), (10, "ret")],
+                "??0C": [(0, "mov rax,qword ptr [rsp+8]"), (5, "mov dword ptr [rax],0"), (10, "ret")], "f": [(0, "ret")]}
+        self.assertEqual([unset.empty(code, n) for n in ("??0A", "??0B", "??0C", "f", "??0D")], [True, True, False, False, False])
+
+    def test_function_that_reads_unset(self):
+        import replayed
+        import unset
+        new = self.OLD.replace("one(a)", "six(a)")
+        with mock.patch.object(unset, "functions", lambda cc, root, f: {"f": "`x` may be read before it is set", "g": "other"}):
+            for code, bad in (({"old": 1, "new": 2}, 1), ({"old": 1, "new": 1}, 0)):
+                with mock.patch.object(unset, "code_of", lambda cc, root, f: {"f": [code[root]]}):
+                    self.assertEqual(len(replayed.reads_unset("a.cpp", self.OLD, new, lambda: (None, "old", "new"))), bad)
+        self.assertEqual(replayed.reads_unset("a.cpp", self.OLD, new, lambda: None), [])
+
     COND = "void\nf(CCar *c)\n{\n\tone(c);\n\tif(c->a > 1 || c->b){\n\t\ttwo(c);\n\t}\n}\n"
     NAMED = ("static bool\nh(CCar *c)\n{\n\treturn c->a > 1 || c->b;\n}\n\n" + COND).replace("if(c->a > 1 || c->b)", "if(h(c))")
 
@@ -731,6 +1076,55 @@ class Replayed(unittest.TestCase):
         out, new = replayed.carry("a.cpp", old, new or self.NAMED, known)
         self.out = {n: k for n, k in out.items()}
         return {l.text: " ".join(sorted(l.runs)) for l in new}
+
+    BLOCK = "\tdo{\n\t\tcont = false;\n\t\tfor(i = 0; i < 3; i++){\n\t\t\tif(i == m_n)\n\t\t\t\tcontinue;\n\t\t\ttwo(i);\n\t\t}\n\t}while(cont);\n"
+
+    def moved(self, body=None, call="\tHelp(this);\n", old=None, rest="\tfour(a);\n", state=None):
+        old = "void\nC::f(int a)\n{\n\tint i;\n\tone(a);\n%s\tfour(a);\n}\n" % (old or self.BLOCK)
+        body = body or self.BLOCK.replace("m_n", "c->m_n")
+        new = "static void\nHelp(C *c)\n{\n\tint i;\n\tbool cont;\n%s}\n\nvoid\nC::f(int a)\n{\n\tone(a);\n%s%s}\n" % (body, call, rest)
+        return self.go(new, state or {n: "r1 r2" if n < 6 or n > 13 else "r1" for n in range(1, 40)}, old)
+
+    def test_block_moved_whole(self):
+        found = self.moved()
+        self.assertEqual((found["continue;"], found["}while(cont);"], found["two(i);"], found["Help(this);"]), ("r1",) * 4)
+
+    def test_block_moved_out_of_a_long_function(self):
+        """The rest of the function is longer than the block: compared as one text, a `continue;`
+        in the helper can be matched with nothing (PathLinks.cpp)."""
+        block = "\tfor(i = 0; i < 3; i++){\n\t\tif(i == m_n)\n\t\t\tcontinue;\n\t\ttwo(i);\n\t}\n"
+        rest = "".join("\tthing%d(a);\n\tif(a == %d)\n\t\tother%d();\n" % (i, i, i) for i in range(9)) + "\tfor(;;){\n\t\tif(a)\n\t\t\tcontinue;\n\t\tten(a);\n\t}\n"
+        state = {n: "r1" for n in range(1, 90)}
+        args = dict(body=block.replace("m_n", "c->m_n"), old=block + rest, rest=rest + "\tfour(a);\n", state=state)
+        self.assertEqual(self.moved(**args)["continue;"], "r1")
+
+    def test_block_moved_but_not_whole(self):
+        import replayed
+        real = replayed.moved_blocks
+        same = self.BLOCK.replace("m_n", "c->m_n")
+        for case in (dict(body=same.replace("two(i);", "two(i + 1);")),       # a line changed
+                     dict(body=same.replace("\t\t\ttwo(i);\n", "")),          # one is missing
+                     dict(old=self.BLOCK * 2, rest="\tfour(a);\n"),           # stood there twice
+                     dict(rest=self.BLOCK + "\tfour(a);\n"),                  # still there
+                     dict(call="\tif(a)\n\t\tHelp(this);\n"),               # under a new condition
+                     dict(call="\tHelp(this);\n\tHelp(this);\n")):
+            with mock.patch.object(replayed, "moved_blocks") as rule:
+                found = []
+                rule.side_effect = lambda *a: found.append(real(*a)) or found[-1]
+                self.moved(**case)
+            self.assertEqual(found, [{}], case)
+        never = {n: "r1" if n != 10 else "" for n in range(1, 40)}
+        self.assertEqual(self.moved(state=never)["continue;"], "")
+
+    def test_block_with_a_jump_out_of_it(self):
+        for jump in ("return;", "break;", "continue;"):
+            block = "\t\tif(a){\n\t\t\ttwo(a);\n\t\t\t%s\n\t\t}\n" % jump
+            old = "void\nC::f(int a)\n{\n\twhile(one(a)){\n%s\t\tthree(a);\n\t}\n\tfour(a);\n}\n" % block
+            new = "static void\nHelp(C *c, int a)\n{\n%s}\n\n" % block + old.replace(block, "\t\tHelp(this, a);\n")
+            import replayed
+            fs, gs = replayed.splits.functions(old), replayed.splits.functions(new)
+            state = {n: replayed.Known(frozenset(["r1"]), True) for n in range(1, 40)}
+            self.assertEqual(replayed.moved_blocks(fs, gs, {id(g): g for g in gs}, state), {}, jump)
 
     def test_named_condition(self):
         """A helper that only returns a condition: executed where the runs evaluated every operand."""
@@ -881,22 +1275,40 @@ class Step(unittest.TestCase):
     def test_pending_without_the_compiler(self):
         self.assertEqual(self.go("FAIL", windows=False), (0, False, False))
         self.assertEqual(self.go("FAIL", windows=False, lost=1), (1, False, False))
-        self.assertEqual(self.go("ok", lost=1), (1, False, False))
+        self.assertEqual(self.go("ok", "it differs", lost=1), (1, True, False))
+        self.assertEqual(self.go("ok", windows=False, lost=1), (1, False, False))
         self.assertEqual(self.go("FAIL", lost=1), (0, True, False))  # identical code: it is not read
         # the order of random numbers changed in a step that waited for the comparison, and others built on it
         self.assertEqual(self.go("FAIL", windows=False, random=[("x", 1, 3, "x")]), (1, False, False))
 
     def test_killed_mutants_need_a_replay(self):
-        self.assertEqual(self.go("ok"), (0, False, True))
+        self.assertEqual(self.go("ok", "it differs"), (0, True, True))
+        self.assertEqual(self.go("ok", "it differs", here=False), (0, True, False))
+        self.assertIn("pending", self.said)
+
+    def test_identical_code_of_a_ready_function_needs_none(self):
+        import step
+        for here in (True, False):
+            self.assertEqual(self.go("ok", here=here), (0, True, False))
+            self.assertIn("with the batch, identical code", self.said)
+            self.assertNotIn("pending", self.said)
+        self.assertEqual(self.go("ok", windows=False), (0, False, False))
+        self.assertIn("pending", self.said)
+        with mock.patch.object(step.subprocess, "run") as run:
+            self.go("ok", here=False, args=["--commit"])
+            commit = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0]
+            self.assertIn("Replay: with the batch, identical code", commit[-1])
+            self.assertIn("Evidence: ", commit[-1])
 
     def test_sensitive_steps_wait_where_no_replay_runs(self):
         for kw, why in ((dict(recipe="S"), "split"), (dict(recipe="A"), "recipe A"), (dict(recipe="M"), "recipe M"),
                         (dict(random=[("x", 1, 2, "x")]), "random numbers")):
-            self.assertEqual(self.go("ok", here=False, **kw), (0, False, False))
+            compared = why == "random numbers"
+            self.assertEqual(self.go("ok", "it differs", here=False, **kw), (0, compared, False))
             self.assertIn("pending, sensitive (%s)" % why, self.said)
             # the computer that replays does it at once, whatever the options say
-            self.assertEqual(self.go("ok", args=["--defer-replay"], **kw), (0, False, True))
-        self.assertEqual(self.go("ok", here=False), (0, False, False))
+            self.assertEqual(self.go("ok", "it differs", args=["--defer-replay"], **kw), (0, compared, True))
+        self.assertEqual(self.go("ok", "it differs", here=False), (0, True, False))
         self.assertNotIn("sensitive", self.said)
 
     def test_untested_split_needs_the_compiler_too(self):
@@ -1030,7 +1442,20 @@ class Lanes(unittest.TestCase):
                          (0, {"campaign/lap1-01": 0, "campaign/lap2-01": 0}, 1))  # docs conflict, src does not
         self.assertIn("passed", self.results("lap1"))
         tip = self.git("rev-parse", "campaign/lap1-01")
+        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s and campaign/lap2-01 at \w+, merged together" % tip[:10])
+        self.assertNotIn(", merged with master", self.results("lap1"))  # that is for a branch played by itself
+        self.combine("campaign/lap1-01")
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
+        self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
+
+    def test_the_merged_code_is_remembered(self):
+        self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.combine("campaign/lap1-01", "campaign/lap2-01")
+        self.git("checkout", "-q", "--detach", "campaign/lap1-01")
+        self.git("merge", "-q", "--no-edit", "-s", "ort", "-X", "ours", "campaign/lap2-01")
+        self.assertTrue(gate.tree_passed(self.git("rev-parse", "HEAD:src")))
+        self.assertFalse(gate.tree_passed(self.git("rev-parse", "campaign/lap1-01:src")))
 
     def test_bad_commit_is_found_in_its_lane(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
@@ -1083,6 +1508,32 @@ class Lanes(unittest.TestCase):
         self.assertEqual(self.combine("campaign/mac-01", differ=[(c, "f differs")], lines="runs execute all its 3 lines")[0], 0)
         self.assertIn("not identical, but runs execute all its 3 lines | passed", self.results("mac"))
         self.assertIn(" PASSED: campaign/mac-01", self.results("mac"))
+
+    def test_replayed_lines_are_checked_again(self):
+        """With the tools of this round, not those the lane had; and nothing says PASSED then."""
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: pending\nEvidence: replayed lines, 3 changed or added lines, x")
+        self.assertEqual(self.combine("campaign/lap1-01", lines="runs execute all its 3 lines")[0], 0)
+        self.assertFalse(self.compared.called)
+        self.assertIn(" PASSED: campaign/lap1-01", self.results("lap1"))
+        # its range has passed, and a step in it is refused later: the next round knows
+        gate.note("lap1", c, "refactor(a): x", "replayed lines, checked again", "refused: no run")
+        before = self.results("lap1").count(" PASSED: ")
+        self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01")[0], 1)
+        self.assertEqual(self.results("lap1").count(" PASSED: "), before)
+        self.assertIn(" PLAYED, BUT NOT READY: campaign/lap1-01", self.results("lap1"))
+        self.assertIn(" NOT READY: campaign/lap1-01", self.results("lap1"))
+        self.assertIn(" PASSED: ", self.results("lap2"))
+
+    def test_replayed_lines_that_no_longer_hold(self):
+        self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: pending\nEvidence: replayed lines, 3 changed or added lines, x")
+        self.assertEqual(self.combine("campaign/lap1-01", differ=[(c, "f differs")])[0], 1)
+        self.assertNotIn("PASSED", self.results("lap1"))
+        self.assertIn("it is not certain that runs execute all its lines", self.results("lap1"))
 
     def test_split_lists_of_two_lanes_merge(self):
         self.write("docs/refactoring/splits.csv", "new_file,original,before\nsrc/old.cpp,src/a.cpp,1\n")
@@ -1187,6 +1638,44 @@ class Score(unittest.TestCase):
 
 @unittest.skipUnless(machine.WINDOWS and os.path.exists(GCC), "needs Windows and MSYS2's gcc for the stub game")
 class Gate(unittest.TestCase):
+    def test_other_textures_or_render_states_differ(self):
+        head = "frame,state2d,state3d,vertices3d,n_draw3d\n"
+        with tempfile.TemporaryDirectory() as d:
+            old, new = os.path.join(d, "old.csv"), os.path.join(d, "new.csv")
+
+            def write(path, text):
+                with open(path + gate.DRAWS, "w") as f:
+                    f.write(head + text)
+            self.assertIsNone(gate.draws_differ(old, new))  # an older harness writes none
+            write(old, "0,a,b,c,1\n1,a,b,c,1\n")
+            write(new, "0,a,b,c,1\n1,a,b,c,1\n")
+            self.assertIsNone(gate.draws_differ(old, new))
+            write(new, "0,a,b,c,1\n1,x,b,y,1\n")
+            self.assertEqual(gate.draws_differ(old, new), "draws otherwise at frame 1 (state2d, vertices3d)")
+            write(new, "0,a,b,c,1\n")
+            self.assertIn("draws otherwise", gate.draws_differ(old, new))
+            write(old, "0,a,b,c,1\n1,a,*,*,*\n")  # the original itself varies there
+            write(new, "0,a,b,c,1\n1,a,x,y,2\n")
+            self.assertIsNone(gate.draws_differ(old, new))
+            write(new, "0,a,b,c,1\n1,x,x,y,2\n")
+            self.assertEqual(gate.draws_differ(old, new), "draws otherwise at frame 1 (state2d)")
+
+    def test_a_clang_build_may_round_a_drawing(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
+        import measure
+        a = [l.split(",") for l in ("frame,peds,draw2d,n_draw2d", "0,p,d,3", "1,p,d,3")]
+        play = lambda *l: a[:1] + [x.split(",") for x in l]  # noqa: E731
+        self.assertTrue(measure.same_play(a, play("0,p,d,3", "1,p,x,3")))
+        for other in (play("0,p,d,3", "1,q,d,3"), play("0,p,d,3", "1,p,x,4"), play("0,p,d,3")):
+            self.assertFalse(measure.same_play(a, other))
+
+    def test_places_where_the_original_varies(self):
+        sys.path.insert(0, os.path.join(machine.REPO, "tools", "replay_harness"))
+        import draws_baseline
+        self.assertEqual(draws_baseline.merge(["f,a,b\n0,1,2\n1,3,4\n", "f,a,b\n0,1,2\n1,3,5\n"]), "f,a,b\n0,1,2\n1,3,*\n")
+        with self.assertRaises(ValueError):
+            draws_baseline.merge(["f,a\n0,1\n", "f,a\n0,1\n1,1\n"])
+
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp(prefix="gta3gate_")

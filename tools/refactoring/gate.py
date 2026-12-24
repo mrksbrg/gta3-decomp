@@ -108,6 +108,24 @@ def outcome(trace):
     return "same" if any(l.startswith("# end frames=") for l in marks) else "incomplete"
 
 
+DRAWS = ".draws.csv"  # beside a trace: textures, render states and the vertices of 3D draws
+
+
+def draws_differ(expect, trace):
+    """Where the draws of two runs with equal traces part, or None. A build whose harness does not
+    write them is not compared. A * in the expected file stands for anything: there the original
+    game itself draws differently from run to run (see tools/replay_harness/draws_baseline.py)."""
+    if not os.path.exists(expect + DRAWS) or not os.path.exists(trace + DRAWS):
+        return None
+    with open(expect + DRAWS) as a, open(trace + DRAWS) as b:
+        old, new = a.read().split("\n"), b.read().split("\n")
+    for x, y in zip(old, new):
+        names = [n for n, p, q in zip(old[0].split(","), x.split(","), y.split(",")) if p != q and p != "*"]
+        if names:
+            return "draws otherwise at frame %s (%s)" % (x.split(",")[0], ", ".join(names))
+    return None if len(old) == len(new) else "draws otherwise: %d and %d frames" % (len(old) - 2, len(new) - 2)
+
+
 def play(exe, scenario, seed, trace, expect=None, timeout=120):
     """One run. About 2 in 100 starts end before the game writes anything (cause unknown,
     seen 2026-12-23; the same run then works). That says nothing about the code, so it is
@@ -116,7 +134,7 @@ def play(exe, scenario, seed, trace, expect=None, timeout=120):
     for attempt in range(3):
         r = play_once(exe, scenario, seed, trace, expect, timeout)
         if r != "timeout" and os.path.exists(trace):
-            return r
+            return expect and r == "same" and draws_differ(expect, trace) or r
         with open(os.path.join(machine.STATE, "failed_starts.log"), "a") as f:
             f.write("%s seed %d of %s: %s\n" % (scenario, seed, exe, r))
         if r == "timeout":
@@ -125,8 +143,9 @@ def play(exe, scenario, seed, trace, expect=None, timeout=120):
 
 
 def play_once(exe, scenario, seed, trace, expect, timeout):
-    if os.path.exists(trace):
-        os.remove(trace)
+    for old in (trace, trace + DRAWS):
+        if os.path.exists(old):
+            os.remove(old)
     with Slot() as k:
         # each slot has its own copy of the executable and its own, emptied, user files
         game_exe = os.path.join(machine.GAME_DIR, "re3_gate_slot%d.exe" % k)
@@ -170,6 +189,8 @@ def check_run(run, scenario, exe, out):
         r = play(BASE_EXE, scenario, seed, tmp)
         if r == "same":
             os.replace(tmp, base)
+            if os.path.exists(tmp + DRAWS):
+                os.replace(tmp + DRAWS, base + DRAWS)
         return r
     if not os.path.exists(base):
         r = record()
@@ -241,7 +262,27 @@ def plan(changes, cov=None, at_most=8, tip=None):
     return sorted(everywhere | set(runs), key=parse), hit, total, "; ".join(notes)
 
 
+NIGHT = "GTA3_PAUSE_FOR_REPLAY"  # night.py of the mutation run that pauses while games are compared
+
+
 def run_all(exe, runs, cov, tag="step", changes=("HEAD",)):
+    """run_quietly(), with the mutation run paused if a round asks for it. After a run that differs
+    the pause goes on, because a search follows; the round ends it."""
+    night, start = os.environ.get(NIGHT), time.time()
+    if night and subprocess.run([sys.executable, night, "--pause"], stdout=subprocess.DEVNULL).returncode:
+        print("the mutation run is NOT quiet")
+    res, played = None, time.time()
+    try:
+        res = run_quietly(exe, runs, cov, tag, changes)
+    finally:
+        if night:
+            print("%d runs in %.0fs, after %.0fs until the mutation run was quiet" % (len(runs), time.time() - played, played - start), flush=True)
+            if res is None or all(r[1] == "ok" for r in res):
+                subprocess.run([sys.executable, night, "--resume"], stdout=subprocess.DEVNULL)
+    return res
+
+
+def run_quietly(exe, runs, cov, tag="step", changes=("HEAD",)):
     """Plays the runs. `changes`: the commits under test, for the record of odd runs."""
     out = os.path.join(machine.REPO, "build", "gate_out", tag)
     os.makedirs(out, exist_ok=True)
@@ -420,6 +461,7 @@ SHARED = "origin/campaign/win-01"
 HARNESS = "src/extras/harness.cpp", "src/extras/harness.h"
 MAIN = "origin/master"  # where the pull requests go
 RESULTS = "docs/refactoring/%s-results.md"
+TREES = "docs/refactoring/replay-log/trees.csv"  # the merged game code that passed all runs
 HEAD = """# Results of the checks of lane %s
 
 Results only, oldest first. `passed`: keep. `refused` or `failed`: must be reverted.
@@ -448,6 +490,7 @@ def announce(lane, line):
     if ROUNDS not in text:
         first, rest = text.split("\n", 1)
         text = first + "\n\n" + ROUNDS + "\n" + rest.lstrip("\n")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     text = text.replace(ROUNDS, ROUNDS + "- %s %s\n" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), line), 1)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
@@ -513,6 +556,14 @@ def check_texts(lane, commits):
             if c not in differ and c not in known(lane):
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
         bad += list(differ.items())
+    # the lane may have used an older version of the tools: again with this one
+    doubtful = [c for c in commits if c not in same and replayed.rests_on_it(identical.message(c)) and not by_lines(c)]
+    if doubtful:
+        differ = dict(identical.check_commits(identical.Compiler(), doubtful))
+        for c in doubtful:
+            if c not in differ:
+                note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
+        bad += [(c, "it is not certain that runs execute all its lines (replayed.py %s), and %s" % (c[:10], why)) for c, why in differ.items()]
     for c in commits:
         if "\nRecipe: S\n" in identical.message(c):
             why = splits.recheck(c)
@@ -528,8 +579,60 @@ def by_lines(commit):
         return None
     if any(randoms.in_change(guard.git("show", "%s^:%s" % (commit, f)) or "", guard.git("show", "%s:%s" % (commit, f)) or "") for f in files):
         return None
-    problems, gone, new = replayed.check(files, commit + "^", commit)
+    # a step made before the lane had this rule is not measured by it
+    rule = guard.git("cat-file", "-t", commit + ":tools/refactoring/unset.py") is not None
+    problems, gone, new = replayed.check(files, commit + "^", commit, every_unset=rule)
     return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
+
+
+def tree_passed(src, note=None):
+    """Did all runs pass with this src/ (a git tree)? With `note`: they just did."""
+    path = os.path.join(machine.REPO, TREES)
+    known = open(path, encoding="utf-8").read().splitlines() if os.path.exists(path) else ["src,when,what"]
+    if note is None:
+        return any(l.startswith(src + ",") for l in known)
+    if not tree_passed(src):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(known + ["%s,%s,%s" % (src, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), note.replace(",", ";"))]) + "\n")
+    return True
+
+
+def alone(branch):
+    """Has this branch passed by itself, merged with the newest master?"""
+    tree = (guard.git("merge-tree", "--write-tree", MAIN, branch) or "").split("\n")[0]
+    return bool(tree) and tree_passed((guard.git("rev-parse", tree + ":src") or "?").strip())
+
+
+def check_master(worktree):
+    """Plays the main branch, unless its game code is the merge of a round that passed."""
+    need_replay()
+    tip, src = guard.git("rev-parse", MAIN).strip(), guard.git("rev-parse", MAIN + ":src").strip()
+    if tree_passed(src):
+        print("master %s: this game code has passed" % tip[:10])
+        return 0
+    if os.path.exists(os.path.join(worktree, ".git")):
+        subprocess.run(["git", "reset", "--hard", "--quiet"], cwd=worktree, check=True)
+    prepare_worktree(worktree, tip)
+    words = (guard.git("ls-tree", "--name-only", SHARED, "--", *HARNESS) or "").split()
+    if words:
+        subprocess.run(["git", "checkout", "--quiet", SHARED, "--"] + words, cwd=worktree, check=True)
+    cov = covmap.load()
+    runs = sorted(cov["runs"], key=parse)
+    ok, errors, _ = machine.build(worktree, regenerate=True)
+    if not ok:
+        announce("win", "FAILED: master at %s does not build: %s" % (tip, "; ".join(map(str, errors[:2]))))
+        return 1
+    res = run_all(os.path.join(worktree, machine.EXE), runs, cov, "combine", [tip])
+    v, failing = verdict(res), [r for r in res if r[1] != "ok"]
+    if v == "PASS":
+        tree_passed(src, "master at " + tip[:10])
+        announce("win", "PASSED: master at %s, %d of %d" % (tip, len(runs), len(runs)))
+        return 0
+    if v == "ERROR":
+        return 2
+    announce("win", "FAILED: master at %s, %d runs differ, %s first: %s" % (tip, len(failing), failing[0][0], failing[0][2]))
+    return 1
 
 
 def merge_in(worktree, commit):
@@ -541,7 +644,7 @@ def merge_in(worktree, commit):
     if git("merge", "--no-edit", "--quiet", commit).returncode == 0:
         return []
     files = git("diff", "--name-only", "--diff-filter=U").stdout.split()
-    game = [f for f in files if f.startswith("src/")]
+    game = [f for f in files if f.startswith("src/") and f not in HARNESS]  # play() takes the newest harness
     if game or not files:
         git("merge", "--abort")
         return game or ["(git refused the merge)"]
@@ -561,14 +664,14 @@ def merge_in(worktree, commit):
 
 
 def combine(branches, worktree, shared=SHARED, texts_only=False):
-    """Replays the waiting work of several lanes at once: merged with master and the shared branch, one
+    """Replays the waiting work of several lanes at once: merged with master, with the harness of the shared branch, one
     build, all runs. Only when that fails, each lane is replayed alone and searched. The merge
     is never pushed. Writes the replay log and <lane>-results.md."""
     need_replay()
     cov, lanes, bad, odd = covmap.load(), {}, [], []  # odd: runs that differed once
     for b in branches:
         tip = guard.git("rev-parse", "--verify", "--quiet", b + "^{commit}")
-        name = re.search(r"([a-z]+\d*)(-split)?-\d+$", b)
+        name = re.search(r"([a-z]+\d*)(-split|-pr)?-\d+$", b)
         if not tip or not name:
             raise RuntimeError("not a lane's branch: " + b)
         tip = tip.strip()
@@ -585,6 +688,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
     for b, l in lanes.items():
         gone = guard.git("log", "--format=%B", l["base"] + ".." + l["tip"]) or ""
         waiting = l["waiting"] = set(pending(l["tip"], shared))
+        waiting = waiting | {c for c, r in known(l["lane"]).items() if not r.startswith("passed")}  # refused after its range had passed
         for c, why in check_texts(l["lane"], [c for c in l["commits"] if "This reverts commit " + c not in gone and
                                               (c in waiting or identical.PENDING in identical.message(c))]):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
@@ -602,20 +706,28 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         main = guard.git("rev-parse", "--verify", "--quiet", MAIN)
         if os.path.exists(os.path.join(worktree, ".git")):  # a search leaves the newest harness there; the folder is the tool's own
             subprocess.run(["git", "reset", "--hard", "--quiet"], cwd=worktree, check=True)
+        # the shared branch may hold refactored files of another lane, which are no part of this check
         prepare_worktree(worktree, (main or guard.git("rev-parse", shared)).strip())
-        if main and merge_in(worktree, guard.git("rev-parse", shared).strip()):
-            raise RuntimeError("%s and %s do not merge: a conflict in game code, or files left in %s" % (MAIN, shared, worktree))
+
+    def newest_harness():
+        words = (guard.git("ls-tree", "--name-only", shared, "--", *HARNESS) or "").split()
+        if words:  # the runs may need some that the lane has not merged yet
+            subprocess.run(["git", "checkout", "--quiet", shared, "--"] + words, cwd=worktree, check=True)
 
     def play(runs, changes):
+        newest_harness()
         ok, errors, _ = machine.build(worktree, regenerate=True)
         if not ok:
             return "BUILD", errors[:3]
         res = run_all(os.path.join(worktree, machine.EXE), runs, cov, "combine", changes)
         odd.extend("%s %s" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2])
         print("".join("  %s: %s\n" % (r[0], r[2]) for r in res if r[1] == "ok" and r[2]), end="")
+        if verdict(res) == "PASS" and runs == everything:
+            tree_passed(subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, check=True,
+                                       universal_newlines=True).stdout.strip(), " and ".join(c[:10] for c in changes))
         return verdict(res), [r for r in res if r[1] != "ok"]
 
-    def passed(b, how):
+    def passed(b, how, by_itself=True):
         how += "; " + "; ".join(odd) if odd else ""
         l = lanes[b]
         log(l["base"], l["tip"], len(l["commits"]), len(everything), "PASS")
@@ -629,7 +741,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         elif still_open:
             announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
                 name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
-        else:
+        elif by_itself:  # otherwise the line that names them all says it
             announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d" % (name, l["tip"], master, len(everything), len(everything)))
 
     start()
@@ -645,9 +757,15 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         if v == "ERROR":
             return 2
         if v == "PASS":
+            if len(together) > 1:
+                master = (guard.git("rev-parse", "--verify", "--quiet", MAIN) or "?").strip()
+                all_of_them = " and ".join("%s at %s" % (re.sub("^origin/", "", b), lanes[b]["tip"][:10]) for b in together)
+                for b in together:  # a lane may open its pull request from a line that says PASSED
+                    announce(lanes[b]["lane"], "%s: %s, merged together with master %s, %d of %d" % (
+                        "PLAYED, BUT NOT READY" if lanes[b]["refused"] else "PASSED", all_of_them, master[:10], len(everything), len(everything)))
             for b in together:
                 passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
-                    lanes[o]["tip"][:10] for o in together if o != b) or "the shared branch only"))
+                    lanes[o]["tip"][:10] for o in together if o != b) or "master only"), len(together) == 1)
         else:
             alone = together + alone
             single = (v, failing) if len(together) == 1 else None  # it was alone already
@@ -656,23 +774,20 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
         l = lanes[b]
         start()
         if merge_in(worktree, l["tip"]):
-            print("CONFLICT %s with the shared branch: its lane must merge that first" % b)
-            announce(l["lane"], "NOT TESTED: %s at %s conflicts with master or campaign/win-01, merge them first" % (re.sub("^origin/", "", b), l["tip"]))
+            print("CONFLICT %s with master: its lane must merge that first" % b)
+            announce(l["lane"], "NOT TESTED: %s at %s conflicts with master, merge it first" % (re.sub("^origin/", "", b), l["tip"]))
             bad.append(b)
             continue
         v, failing = single if single and b == together[0] else play(everything, [l["tip"]])
         if v == "ERROR":
             return 2
         if v == "PASS":
-            passed(b, "all %d runs, merged with the shared branch only" % len(everything))
+            passed(b, "all %d runs, merged with master only" % len(everything))
             continue
         runs = [r[0] for r in failing] if v == "FAIL" else []
 
         def good(c):
             subprocess.run(["git", "checkout", "--detach", "--force", "--quiet", c], cwd=worktree, check=True)
-            words = (guard.git("ls-tree", "--name-only", shared, "--", *HARNESS) or "").split()
-            if words:  # the runs may need some that the lane has not merged yet
-                subprocess.run(["git", "checkout", "--quiet", shared, "--"] + words, cwd=worktree, check=True)
             return play(runs, [c])[0] in ("PASS", "UNPROTECTED")
         fresh = not_passed(l["commits"], l["tip"], shared)
         suspects = [x for x in l["commits"] if x in l["refused"]]  # their compiled code differs: look there first
@@ -690,7 +805,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             lanes[b] = dict(l, tip=earlier[-1], commits=earlier)
             start()
             if not merge_in(worktree, earlier[-1]) and play(everything, [earlier[-1]])[0] == "PASS":
-                passed(b, "all %d runs, merged with the shared branch only, without what follows" % len(everything))
+                passed(b, "all %d runs, merged with master only, without what follows" % len(everything))
     if alone and not found and set(together) & set(alone):
         print("FAIL only together: each lane passes alone, so two of them do not fit together")
         bad.append("together")
@@ -762,6 +877,8 @@ def main():
     c.add_argument("branches", nargs="+", help="such as origin/campaign/lap1-01")
     c.add_argument("--texts-only", action="store_true", help="only what needs no replay; combine does not repeat it")
     c.add_argument("--worktree", default=machine.REPO + "-verify-combine")
+    m = sub.add_parser("master")
+    m.add_argument("--worktree", default=machine.REPO + "-verify-combine")
     w = sub.add_parser("pending")
     w.add_argument("tip", nargs="?", default="HEAD")
     q = sub.add_parser("plan")
@@ -787,6 +904,8 @@ def main():
         elif a.cmd == "combine":
             rc = combine(a.branches, a.worktree, texts_only=a.texts_only)
             return 3 if rc == 1 else rc  # 1 is what a crash gives
+        elif a.cmd == "master":
+            rc = check_master(a.worktree)
         elif a.cmd == "pending":
             left = pending(a.tip)
             for c in left:

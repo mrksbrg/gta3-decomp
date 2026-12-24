@@ -7,9 +7,10 @@ This is the evidence "replayed lines" (PLAYBOOK.md): where runs execute every li
 passing is enough, and the compiled code may differ. One line that no run executes, or of which
 that is not known, and the step needs identical code.
 
-Changed and removed lines are looked up in the coverage map. The map belongs to an older version
-(tested.SOURCE), so the lines are followed from there through every commit since, one by one. It
-knows nothing about added lines, those of new helper functions for example. For them it has to
+Changed and removed lines are looked up in the coverage map. The map belongs to an older version,
+so the lines are followed from there through every commit since, one by one. There are two maps:
+the newer one (NEWER, measured by replay_harness/measure.py) serves every version that contains its
+commit, the first one (tested.SOURCE) all others. A map knows nothing about added lines, those of new helper functions for example. For them it has to
 follow from the lines around them, run by run:
 
   - a statement that is the same as one of the function before the step, apart from the object it
@@ -24,9 +25,25 @@ follow from the lines around them, run by run:
     before, or if it has only `&&` and what depends on it is executed
   - it also counts, in a helper or a caller, where the same condition stood before the step and
     the run evaluated all of it, each operand, not just the first; and it is reached now
+  - whole statements that became one call: it is executed when the first of them was, if it stands
+    right after the same line, and that line stands only once
+  - a block that moved unchanged into a new helper: each of its lines is executed as before, also
+    single ones such as `continue;`, if the block stood there once and unbroken, no jump leaves it,
+    and the caller is the old function with one call in its place
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
   - a helper is executed when its call is, and the other way around
+
+Two kinds of lines cannot be executed themselves:
+
+  - an `else` without a condition: the code lines before and after it have to be executed instead,
+    so that runs take both ways
+  - a declaration without a value that the compiler makes no code for (unset.py), if the function
+    declares the name once, all lines with the variable are executed, and, where the declaration
+    is new or has moved into a helper or a loop, nothing can read the variable before it is set
+
+A function that may read a variable before it is set (unset.py) needs identical code, as the value
+depends on the code around it: a step that changes such a function has no evidence here.
 
 Nothing else counts. `SWITCH` turns this kind of evidence off for all machines.
 """
@@ -39,16 +56,19 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import copies  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import reach  # noqa: E402
 import ready  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
+import unset  # noqa: E402
 
 SWITCH = True
 EVIDENCE = "Evidence: replayed lines"  # in the commit message
 OFF = "\x01"
+NEWER = tuple(os.path.join(guard.REPO, "docs", "refactoring", "%s-newer.json.gz" % n) for n in ("covmap", "covregions"))
 FEW = 0.25  # of the planted faults noticed: such a function gets a closer look
 
 Line = collections.namedtuple("Line", "file line function runs why text")
@@ -60,6 +80,10 @@ NOTHING = Known(frozenset(), False)
 
 # ---------------------------------------------------------------------------
 # the statements of a function
+
+MACRO = re.compile(r"(?:INITSAVEBUF|VALIDATESAVEBUF\s*\([^()\n]*\))[ \t]*(?=\n)")
+LOCAL_TYPE = re.compile(r"(?:enum|struct)\b(?:\s*\w+)?(?:\s*\{[^(){}]*\}[^(){};]*|\s+\**\w+[^(){};]*);")
+
 
 class Unreadable(Exception):
     pass
@@ -96,6 +120,88 @@ class Node:
         yield self
         for p in self.parts:
             yield from p.walk()
+
+
+def branches(lines):
+    """[(line, first, last, text)] of each branch of the preprocessor in `lines`, counted from 0:
+    the line of its directive, the lines it holds, and its condition."""
+    out, open_ = [], []
+    for i, l in enumerate(lines):
+        m = re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b(.*)", l)
+        if not m:
+            continue
+        if not m.group(1).startswith("if"):
+            if not open_:
+                return []  # it starts before the function
+            at, text = open_.pop()
+            out.append((at, at + 1, i - 1, text))
+        if m.group(1) != "endif":
+            word = " ".join(re.sub(r"//.*|/\*.*?\*/", "", m.group(2)).split())
+            open_.append((i, "%s %s" % (m.group(1), word) if m.group(1).startswith("if") else "%s %s, after %s" % (m.group(1), word, text)))
+    return out if not open_ else []
+
+
+def used(rel, source, regions):
+    """{condition: does the measured build compile what it holds?} for a file; those that differ from
+    place to place are left out."""
+    rows, out = cppscan.blank(source).split("\n"), collections.defaultdict(set)
+    fs = {(f.name, f.start): f for f in splits.functions(source)}
+    for key, (code, off) in regions.items():
+        name = key.split("@")[0]
+        f = next((f for (n, s), f in fs.items() if n == name and s <= code[0][0] <= f.end), None)
+        if not f:
+            continue
+        for at, a, b, text in branches(rows[f.start - 1:f.end]):
+            if any(r[0] < f.start + at < r[2] for r in off):
+                continue  # within a branch that is switched off
+            held = [n for n in range(f.start + a, f.start + b + 1) if rows[n - 1].strip() and not rows[n - 1].strip().startswith("#")]
+            skipped = [any(r[0] <= n < r[2] or n == r[2] and r[3] > len(rows[n - 1].rstrip()) for r in off) for n in held]
+            if held:
+                out[text].add(True if not any(skipped) else False if all(skipped) else None)
+    return {t: next(iter(v)) for t, v in out.items() if len(v) == 1 and None not in v}
+
+
+@functools.lru_cache(None)
+def switches():
+    """({file: used()}, the same for all files together), from the newer map."""
+    commit, _, regions = newer()
+    each, both = {}, collections.defaultdict(set)
+    for rel, r in regions.items():
+        each[rel] = used(rel, show(commit, rel), r)
+        for t, v in each[rel].items():
+            both[t].add(v)
+    return each, {t: next(iter(v)) for t, v in both.items() if len(v) == 1}
+
+
+def compiled_text(text, rel):
+    """A function's text without the preprocessor's branches of which it is known whether this build
+    compiles them: the directives go, and what they switch off."""
+    if not re.search(r"(?m)^[ \t]*#", text):
+        return text
+    each, both = switches()
+    here, lines = {**both, **each.get(rel, {})}, text.split("\n")
+    code = cppscan.blank(text).split("\n")
+    groups, open_ = [], []
+    for i, l in enumerate(code):  # each #if with its #elif, #else and #endif
+        m = re.match(r"\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b", l)
+        if m and m.group(1).startswith("if"):
+            open_.append([i])
+        elif m and open_:
+            open_[-1].append(i)
+            if m.group(1) == "endif":
+                groups.append(open_.pop())
+    known = {at: (a, b, here.get(t)) for at, a, b, t in branches(code)}
+    for g in groups:
+        parts = [known.get(at, (0, 0, None)) for at in g[:-1]]
+        parts = [(a, b, on if any(l.strip() for l in code[a:b + 1]) else bool(on)) for a, b, on in parts]
+        if not any(on for _, _, on in parts) and any(on is None for _, _, on in parts):
+            continue
+        for at in g:
+            lines[at] = ""
+        for a, b, on in parts:
+            if not on:  # also where another branch of the same #if is known to be compiled
+                lines[a:b + 1] = [""] * (b + 1 - a)
+    return "\n".join(lines)
 
 
 class Parser:
@@ -202,6 +308,14 @@ class Parser:
                 raise Unreadable("a label")
             self.i = m.end()
             return Node("label", self.line(at), self.line(self.i - 1), (), w)
+        m = MACRO.match(self.t, self.i)
+        if m:  # a whole statement without a semicolon
+            self.i = m.end()
+            return Node("off", self.line(at), self.line(self.i - 1))
+        m = LOCAL_TYPE.match(self.t, self.i)
+        if m:  # a type without functions, or a variable of one
+            self.i = m.end()
+            return Node("simple", self.line(at), self.line(self.i - 1), (), self.t[at:self.i])
         if w in ("else", "try", "catch", "struct", "class", "union", "enum"):
             raise Unreadable(w)
         depth = 0
@@ -417,7 +531,20 @@ def match(old, new, state):
         elif op == "replace" and i2 - i == j2 - j == 1 and OFF not in old[a[i]] + new[b[j]] and 0 < i and i2 < len(a) and 0 < j and j2 < len(b) \
                 and bool(reach.JUMPS.search(old[a[i]])) == bool(reach.JUMPS.search(new[b[j]])):
             out[b[j]] = Known(state.get(a[i], NOTHING).runs, False)
+        elif op == "replace" and i2 - i > 1 and j2 - j == 1 and 0 < i and 0 < j and one_call(new[b[j]], [old[k] for k in a[i:i2]]) \
+                and n_old[x[i - 1]] == n_new[y[j - 1]] == 1 and state.get(a[i - 1], NOTHING).runs:
+            # whole statements became one call, right after the same line, which stands only once: the
+            # call is reached exactly when the first of them was
+            out[b[j]] = Known(state.get(a[i], NOTHING).runs, False)
     return out
+
+
+def one_call(line, gone):
+    """Is the line one plain call, and were these lines whole statements that cannot leave their block?"""
+    text = "\n".join(gone)
+    return bool(re.fullmatch(r"\s*[\w:.>\-]+\(.*\);\s*", line)) and not SHORT.search(line) and OFF not in text \
+        and not re.match(r"\s*([{}]|(else|case|default)\b|\w+\s*:(?!:))", gone[0]) and not re.search(r"\b(return|goto|break|continue|case|default)\b", text) \
+        and text.count("{") == text.count("}") and text.count("(") == text.count(")") and text.rstrip().endswith((";", "}"))
 
 
 def settle(trees, known, calls):
@@ -432,7 +559,8 @@ def settle(trees, known, calls):
                 some = [known[n.first]] if n.first in known and n.first != n.last else []
         if some and n.kind not in ("block", "off"):
             claims[id(n)] = set.intersection(*[set(k.runs) for k in some])
-            if n.first == n.last and some[0].exact:
+            # `if(x) return;` in one line: its runs are those that return, not all that get there
+            if n.first == n.last and some[0].exact and not any(p.first <= n.last for p in n.parts):
                 n.exact = claims[id(n)]
     for n in nodes:
         group = []  # statements that are executed together
@@ -514,6 +642,60 @@ def as_member(helper, texts):
     return text
 
 
+FREE = re.compile(r"(?:(?:const|unsigned|struct)\s+)*[A-Za-z_][\w:<>]*(?:\s*[*]+\s*|\s+)[*\s]*\w+(?:\[[^\]]*\])*(?:\s*,\s*[*]*\w+(?:\[[^\]]*\])*)*\s*;")
+
+
+def rows_of(function):
+    """[(line number, text without white space, `this->` and class names)] of a function's body, without
+    the declarations that set nothing at its top. Lines with only a bracket count."""
+    rows = cppscan.blank(function.text, True).split("\n")
+    head = next((i for i, l in enumerate(rows) if "{" in l), len(rows))
+    out = [(function.start + i, l.strip()) for i, l in enumerate(rows) if i > head and l.strip()]
+    while out and FREE.fullmatch(out[0][1]) and not re.match(r"(return|goto|delete)\b", out[0][1]):
+        out.pop(0)
+    return [(n, re.sub(r"\s+", "", re.sub(r"\bthis\s*->|\b(?:\w+::)+", "", re.sub(r"\b(else|return|case|new|delete|goto)\s+(?=\w)", r"\1~", l)))) for n, l in out]
+
+
+def moved_blocks(fs, changed, seen, state):
+    """{line: Known} for blocks that moved whole and unchanged into a new helper, and for the calls
+    that took their places."""
+    old, out = {f.name: f for f in fs}, {}
+    for h in changed:
+        short = h.name.split("::")[-1]
+        call = re.compile(r"(?:(?:\w+(?:->|\.))*\w+=)?%s\(.*\);" % re.escape(short))
+        places = [(g, len(re.findall(r"\b%s\s*\(" % re.escape(short), cppscan.blank(g.text)))) for g in changed if g is not h]
+        places = [(g, n) for g, n in places if n]
+        if h.name in old or len(places) != 1 or places[0][1] != 1 or places[0][0].name not in old:
+            continue
+        g = places[0][0]
+        block, a, b = rows_of(seen[id(h)]), rows_of(old[g.name]), rows_of(g)
+        if not block or block.pop()[1] != "}" or not block:
+            continue
+        if re.fullmatch(r"return~?[^;]*;", block[-1][1]):
+            block.pop()
+        try:
+            parts = Parser(h.text, h.start).body().parts
+        except (Unreadable, ValueError, StopIteration, IndexError):
+            continue
+        if not block or any(p.leaves() for p in parts if block[0][0] <= p.first <= block[-1][0]):
+            continue
+        texts, whole = [t for _, t in block], [t for _, t in a]
+        at = [i for i in range(len(whole)) if whole[i:i + len(texts)] == texts]
+        there = [i for i, (_, t) in enumerate(b) if call.fullmatch(t)]
+        if len(at) != 1 or len(there) != 1 or any(t.startswith("#") for t in texts):
+            continue
+        i, j = at[0], there[0]
+        if i != j or whole[:i] != [t for _, t in b[:j]] or whole[i + len(texts):] != [t for _, t in b[j + 1:]]:
+            continue
+        if i and whole[i - 1][-1] not in ";{}:":
+            continue  # `if(x)` without brackets, or the middle of a statement
+        first = state.get(a[i][0], NOTHING)
+        out[b[j][0]] = Known(first.runs, False)
+        for k, (n, _) in enumerate(block):
+            out[n] = state.get(a[i + k][0], NOTHING)
+    return out
+
+
 def carry(rel, before, after, state):
     """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known}."""
     fs, gs = splits.functions(before), splits.functions(after)
@@ -551,9 +733,11 @@ def carry(rel, before, after, state):
                 kept.update(b[j:j + n])
             known.update(match(theirs, here, state))
         try:
-            trees[g.name] = Parser(seen[id(g)].text, g.start).body()
+            trees[g.name] = Parser(compiled_text(seen[id(g)].text, rel), g.start).body()
         except (Unreadable, ValueError, StopIteration, IndexError) as e:
             problems[g.name] = "its statements cannot be read (%s)" % e
+    moved = {n: k for n, k in moved_blocks(fs, changed, seen, state).items() if k.runs}
+    known.update(moved)
     heads = {}
     for g in changed:
         heads[g.name] = g.start + cppscan.blank(g.text).split("{")[0].count("\n")
@@ -593,11 +777,17 @@ def carry(rel, before, after, state):
     new = []
     for g in changed:
         for n, t in sorted(code_lines(g).items()):
-            if n <= heads[g.name] and not re.search(r"\{.*\w", t):  # its head: executed when it is entered
+            if t.startswith(OFF):  # between #if and #endif: only what is known of this very line
+                r = known.get(n, NOTHING).runs
+            elif n <= heads[g.name] and not re.search(r"\{.*\w", t):  # its head: executed when it is entered
                 r = trees[g.name].runs if g.name in trees else known.get(n, NOTHING).runs
             else:
                 r = by_line[n] if n in by_line else known.get(n, NOTHING).runs
             r, t = frozenset(r), t.lstrip(OFF)
+            if n in moved:
+                r = moved[n].runs
+                if SHORT.search(t):
+                    every[n] = moved[n].every
             out[n] = Known(r, n in known and known[n].exact and known[n].runs == r,
                            frozenset(every.get(n, ())) & r if SHORT.search(t) or n in every else r)
             if n not in kept:
@@ -617,19 +807,49 @@ def show(commit, rel):
     return clean(guard.git("show", "%s:%s" % (commit, rel)))
 
 
+# The coverage builds are made with clang, and in these runs the first one plays otherwise than the
+# build that is tested. What only they execute may never run there.
+OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s6_seed1 s6_seed2 s6_seed3 s22_seed1 s22_seed2 s22_seed3 s28_seed1 s29_seed1 s56_seed1".split())
+
+
+def without(files, runs):
+    """The files of a coverage map without some runs."""
+    return {f: {k: dict(e, runs={r: m for r, m in e["runs"].items() if r not in runs}) for k, e in fs.items()} for f, fs in files.items()}
+
+
 @functools.lru_cache(None)
 def coverage():
     import covmap
-    return covmap.load()["files"], reach.load()
+    return without(covmap.load()["files"], OTHERWISE), reach.load()
 
 
-def measured(rel):
-    """The state of a file at tested.SOURCE, as the runs recorded it."""
-    source = show(tested.SOURCE, rel)
+@functools.lru_cache(None)
+def newer():
+    """(commit, files, regions) of the newer map; the commit is "" if there is none."""
+    import gzip
+    import json
+    if not all(map(os.path.exists, NEWER)):
+        return "", {}, {}
+    cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
+    if cov["commit"] != regions["commit"]:
+        raise SystemExit("%s and %s belong to different commits" % NEWER)
+    return cov["commit"], without(cov["files"], set(cov["otherwise"])), regions["files"]
+
+
+@functools.lru_cache(None)
+def start_of(tip):
+    """The measured version that the lines of `tip` are followed from."""
+    commit = newer()[0]
+    return commit if commit and guard.git("merge-base", "--is-ancestor", commit, tip) is not None else tested.SOURCE
+
+
+def measured(rel, start):
+    """The state of a file at the version `start`, as the runs recorded it."""
+    source = show(start, rel)
     rows = source.split("\n")
     for f in splits.functions(source):
         rows[f.start - 1:f.end] = [""] * (f.end - f.start + 1)
-    cov, regions = coverage()
+    cov, regions = coverage() if start == tested.SOURCE else newer()[1:]
     here = {n: n for n in range(1, len(rows) + 1)}
     found = reach.look(rel, source, "\n".join(rows), source, cov.get(rel, {}), regions.get(rel, {}), here)
     return {l.line: Known(frozenset(l.runs), l.why != "not in this build", l.every) for l in found}
@@ -643,16 +863,16 @@ def history(rel, start, tip):
 @functools.lru_cache(None)
 def state(rel, tip):
     """{line of `rel` at `tip`: Known}."""
-    row = splits.load(tip).get(rel)
-    if row and not show(tested.SOURCE, rel):
-        commits = history(rel, tested.SOURCE, tip)
+    row, start = splits.load(tip).get(rel), start_of(tip)
+    if row and not show(start, rel):
+        commits = history(rel, start, tip)
         if not commits:
             raise splits.Unmatched("%s has no commit" % rel)
         before, text = show(row["before"], row["original"]), show(commits[0], rel)
         now, _ = carry(rel, before, text, state(row["original"], row["before"]))
         commits = commits[1:]
     else:
-        text, now, commits = show(tested.SOURCE, rel), measured(rel), history(rel, tested.SOURCE, tip)
+        text, now, commits = show(start, rel), measured(rel, start), history(rel, start, tip)
     for c in commits:
         after = show(c, rel)
         if after != text:
@@ -663,29 +883,182 @@ def state(rel, tip):
     return now
 
 
+def directives(text):
+    return collections.Counter(" ".join(l.split()) for l in cppscan.blank(text).split("\n") if l.lstrip().startswith("#"))
+
+
+# A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
+FIELD = re.compile(r"(?:const\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
+                   r"(?:\s+\w+|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
+STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
+
+
+def without_plain_structs(before, after, elsewhere):
+    """The text after a step without the new structs that only store: they make no code. `elsewhere`:
+    is this name used in another file? Two structs of one name in a program get mixed up."""
+    text = cppscan.blank(after)
+    for m in reversed(list(STRUCT.finditer(text))):
+        fields = [" ".join(x.split()) for x in m.group(2).split(";")]
+        if fields.pop() or not fields or not all(FIELD.fullmatch(x) for x in fields):
+            continue
+        if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
+            continue
+        after = after[:m.start()] + "\n" * after[m.start():m.end()].count("\n") + after[m.end():]
+    return after
+
+
+def used_elsewhere(name, f, tip):
+    names = guard.git("grep", "-l", "-w", "-e", name, *([tip] if tip else []) + ["--", "src"]) or ""
+    return any(n.split(":", 1)[-1] != f for n in names.split())
+
+
 def outside(before, after):
-    """A changed line outside functions that is more than a declaration, or None."""
+    """A changed line outside functions that is more than a declaration, or None. A field of a struct
+    and a global variable are more: their type and order decide what the code does."""
     import identical
-    return identical.first_change(identical.outside(before), identical.outside(after))
+
+    def data(text):
+        inside = {n for f in cppscan.functions(text) for n in range(f.start, f.end + 1)}
+        lines = [(n, " ".join(l.split())) for n, l in enumerate(cppscan.blank(text).split("\n"), 1) if n not in inside]
+        return [(n, l) for n, l in lines if l.endswith(";") and "(" not in l and not re.match(r"extern\b|using\b|(class|struct|enum|union) \w+;", l)]
+    return identical.first_change(identical.outside(before), identical.outside(after)) or identical.first_change(data(before), data(after))
 
 
-def check(files, base="HEAD", tip=None):
-    """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line."""
+ELSE = re.compile(r"[{}\s]*else[{}\s]*$")
+
+
+def both_ways(lines, runs, n):
+    """Are the code lines around an `else` executed? `lines`: {line: text} of the function."""
+    before, after = [k for k in lines if k < n], [k for k in lines if k > n]
+    return bool(before and after and runs(max(before)) and runs(min(after)))
+
+
+def declared(text, name):
+    """How often the function's text declares the variable, its parameters included."""
+    return len(re.findall(r"(?<![\w.>])(?!(?:return|else|delete|new|goto|case|throw)\b)[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:\w+\s*(?:\[[^\]]*\]\s*)*,\s*[*&]*\s*)*%s\s*(?=[=;,()\[])" % name, text))
+
+
+def place(text, at):
+    """How many loops are around this position?"""
+    return len(copies.loops(text, at))
+
+
+def free_declaration(names, f, n, theirs, runs, compiled):
+    """Why a declaration without a value in line `n` of function `f` needs a run, or "". `theirs`:
+    the changed functions of the other version, or None if the line is a removed one. `compiled`:
+    does the compiler make code for it?"""
+    text = cppscan.blank(f.text)
+    lines, at = code_lines(f), sum(len(l) + 1 for l in text.split("\n")[:n - f.start])
+    for v in names:
+        if declared(text, v) != 1:
+            return "`%s` is declared several times" % v
+        use = copies.use(v)
+        if any(use.search(t) and k != n and not runs(k) for k, t in lines.items() if k > f.start):
+            return "not all lines with `%s` are executed" % v
+        if theirs is None:
+            continue
+        others = [(g, cppscan.blank(g.text)) for g in theirs]
+        if any(use.search(t[t.find("{"):]) and not declared(t, v) for _, t in others):
+            return "`%s` was another variable" % v
+        same = [t for g, t in others if g.name == f.name and declared(t, v) == 1]
+        old = re.search(r"[\w>][\s*]+(?:\w+\s*,\s*[*]*\s*)*%s\s*[;,\[]" % v, same[0]) if same else None
+        if not old or place(same[0], old.start()) != place(text, at):
+            end = text.find(";", at) + 1
+            if copies.reads(copies.onwards(text, end, len(text)), v):
+                return "`%s` may be read before it is set" % v
+    return "the compiler makes code for it" if compiled() else ""
+
+
+def cannot_run(f, before, after, now, then, gone, new, roots):
+    """The lines of `gone` and `new` that nothing can execute and that are fine without. `now`,
+    `then`: {line: Known} before and after; `roots`: () -> (compiler, folder before, folder after)."""
+    out = set()
+    fs, gs = splits.functions(before), splits.functions(after)
+    mine = [x for x in fs if not any(x.name == y.name and x.text == y.text for y in gs)]
+    for lines, functions, state, theirs, side in ((gone, fs, now, None, 1), (new, gs, then, mine, 2)):
+        runs = lambda k, state=state: state.get(k, NOTHING).runs  # noqa: E731
+        for l in lines:
+            if l.runs:
+                continue
+            g = next((g for g in functions if g.start <= l.line <= g.end), None)
+            text, names = l.text.lstrip(OFF), unset.variables(l.text.lstrip(OFF))
+            if g and ELSE.match(text):
+                if both_ways(code_lines(g), runs, l.line):
+                    out.add(l)
+            elif g and names:
+                def compiled(side=side, n=l.line):
+                    found = roots()
+                    return not found or not unset.idle(found[0], found[side], f, n)
+                if not free_declaration(names, g, l.line, theirs, runs, compiled):
+                    out.add(l)
+    return out
+
+
+def reads_unset(f, before, after, roots, every=True):
+    """[why] for the changed functions that may read a variable before it is set and do not keep
+    their compiled code."""
+    fs, gs = splits.functions(before), splits.functions(after)
+    kept = {(x.name, x.text) for x in fs} & {(x.name, x.text) for x in gs}
+    changed = {x.name for x in fs + gs if (x.name, x.text) not in kept}
+    found = roots() if changed else None
+    if not found:
+        return []
+    cc, old, new = found
+    odd = dict(unset.functions(cc, new, f))
+    odd.update(unset.functions(cc, old, f))
+    odd = {k: v for k, v in odd.items() if k in changed and (every or k in unset.KNOWN)}
+    if not odd:
+        return []
+    a, b = (unset.code_of(cc, root, f) for root in (old, new))
+    return ["%s %s: %s, so it needs identical code" % (f, k, why) for k, why in sorted(odd.items()) if not a.get(k) or a.get(k) != b.get(k)]
+
+
+def folders(base, tip):
+    """A function for (compiler, folder of `base`, folder of `tip`), or None where there is no build to ask."""
+    @functools.lru_cache(None)
+    def roots():
+        import identical
+        import machine
+        try:
+            cc = unset.compiler()
+        except (RuntimeError, OSError):
+            return None
+        return cc, identical.snapshot(base), identical.snapshot(tip) if tip else machine.REPO
+    return roots
+
+
+def check(files, base="HEAD", tip=None, every_unset=True):
+    """-> (problems, [Line] changed or removed, [Line] added). No problems: runs execute every line.
+    `every_unset`: refuse also functions that read an unset variable only according to a warning."""
     problems, gone, new = [], [], []
     base = guard.git("rev-parse", base).strip()
+    roots = folders(base, tip)
     for f in files:
         before, after = show(base, f), clean(splits.text_of(f, tip))
         if not before or not after:
             problems.append("%s is new or gone" % f)
             continue
-        odd = outside(before, after)
+        odd = outside(before, without_plain_structs(before, after, lambda name, f=f: used_elsewhere(name, f, tip)))
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
+        more = directives(after) - directives(before)
+        if more:
+            problems.append("%s has a new preprocessor line: %s" % (f, sorted(more)[0]))
         now = state(f, base)
+        here = []
         for n, x, text in reach.changed_in_functions(before, after):
             r = now.get(n, NOTHING).runs
-            gone.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
-        new += carry(f, before, after, now)[1]
+            here.append(Line(f, n, x.name, r, "" if r else "no run is known to execute it", text))
+        then, added = carry(f, before, after, now)
+        fine = cannot_run(f, before, after, now, then, here, added, roots)
+        gone += [l for l in here if l not in fine]
+        new += [l for l in added if l not in fine]
+        if fine and len(fine) == len(here) + len(added):
+            problems.append("%s: nothing changed that a run can execute, so it needs identical code" % f)
+        if all(l.runs for l in gone + new):  # it takes a few seconds to compile
+            if unset.has_rule(tip) and roots():
+                problems += unset.handed_over(*(roots() + (f,)))
+            problems += reads_unset(f, before, after, roots, every_unset)
     for l in gone + new:
         if not l.runs:
             problems.append("%s:%d %s: %s: %s" % (l.file, l.line, l.function, l.why, l.text[:70]))

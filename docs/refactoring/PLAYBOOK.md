@@ -136,6 +136,15 @@ if(ped != nil){                          if(ped == nil)
 nested block, or the function returns a value you cannot trace, skip it. Objects with
 destructors must be destroyed at the same point.
 
+**In a switch:** where every case does `x = 5; break;` and nothing but `return x;` follows the
+switch, a case may do `return 5;` instead. `x` must have the type that the function returns, and the
+`break` must be the switch's own. A case that sets nothing must still return the first value of
+`x`. The step needs the same proof as any other.
+
+`if(E) return true; break;` in a case may become `return E;` when `E` is a real `bool` (not a number
+or a pointer), only `return false;` follows the switch, the `break` is the switch's own, and no case
+falls through into this one or out of it. The same proof is needed.
+
 ---
 
 ## Recipe P - Named Predicate
@@ -359,6 +368,12 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
 - **Limit:** the proof holds for this compiler and this build only. Another compiler, or the
   other platforms of the project, may treat the two texts differently. A branch that the compiler
   drops inside a living function (`if(false)`) is not seen either: reread your diff.
+- **Handing over a variable that may be unset is refused, even when the code is identical.** The old
+  condition `a && x == 1` reads `x` only after `a`; a helper `Is(a, x)` that gets `x` by value reads it
+  always. That is undefined behaviour: one such step made
+  the clang build crash while the Windows code stayed the same. Leave the reading of `x` where it was,
+  hand it over by reference, or set it first. The same goes for `return x;` in a new helper. That an
+  earlier step already hands it to a helper of the same file is no excuse. (`unset.py`; Windows only.)
 - **A computer without the compiler** commits such steps as `Evidence: identical code, pending`.
   `gate.py range` and `identical.py range` on a Windows computer check them and list the ones to
   revert.
@@ -387,6 +402,26 @@ python tools/refactoring/replayed.py                       # only this check: wh
   nothing, the answer is no. Compared with a new measurement of the code of 2026-12-23 17:55, on 6,287
   lines that the campaign had written: 4,043 called executed and right, none that no run executes
   (one template could not be compared), and 825 executed lines that it could not tell.
+- **Lines that cannot be executed:** a bare `else` counts if the code lines before and after it are
+  executed. A declaration without a value (`float x;`, `CVector pos;`) counts if the compiler makes no
+  code for it, all lines with the variable are executed, and, where it is new or moved into a helper
+  or a loop, the next use sets it whole (`x = ...;`). Passing it to a function first is not enough.
+  Declarations need the Windows compiler, so on a Mac they still need identical code.
+- **Measured again:** `covmap-newer.json.gz` holds the coverage of master b8e6ab6d. The tool starts from it
+  for every version that contains that commit, so merge master to profit. Runs that the coverage
+  build (clang) plays otherwise than the game's build prove nothing and are left out.
+- **`#if` inside a function** is read as the build compiles it. A changed line between `#if` and
+  `#endif` counts only if that very line was measured; nothing is concluded from its neighbours.
+  A step that adds, removes or changes a preprocessor line needs identical code.
+- **Outside functions** a step may add or remove prototypes, `extern` lines and forward declarations. A new
+  struct is fine too if it only stores: `struct Name { ... };` with fields that are numbers, CVector,
+  CVector2D, pointers or references, without functions, defaults, base class or static members, and with
+  a name that no other file under src uses. A changed field or global variable needs identical code.
+- **A function that may read a variable before it is set** needs identical code, because the value
+  depends on the code around it. `python tools/refactoring/unset.py HEAD src/x.cpp` lists them: those the
+  compiler warns about (C4700, C4701, C4703) and a short list by hand. Often it is only a `switch`
+  without a `default`; the rule holds all the same. Steps made before your lane has this version of
+  the tools are not measured by it. A Mac does not see it: the Windows computer that replays does.
 - The commit says `Evidence: replayed lines, N changed or added lines, ...` and `Replay: pending,
   sensitive (replayed lines)`. `gate.py range` and `combine` then play all runs. It is not done before
   they passed.
@@ -445,5 +480,19 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-23 | win | *Replayed lines*: a function that no test is known to protect may also change where runs execute every changed and added line. | Decided by the project owner, 2026-12-23 17:53; passed on to this lane. Weaker than identical code: the replay noticed 65% of the faults planted in executed code. |
 | 2026-12-23 20:35 | win | 13 more runs, one seed each (91 in all): peds with objectives of scripts, groups, gangs, trains, explosions of every kind, aiming, the remote-controlled car. | They execute 3,547 more places in the code (44,592 to 48,139 of 79,873). The 78 runs before them stay identical with the new harness, each new one repeats exactly, and the full set takes about 3 minutes. |
 | 2026-12-23 21:20 | win | Several random numbers in one expression: refused before the commit on a Mac if no fault protects the function. | Extracting the animation frame from `CParticle::Update` (9dd344b4) changed the order of the three calls in `CVector(random, random, random)`, seen in the compiled code; 16 of 91 runs differed. The step waited for the comparison on Windows, and others were built on it. |
-| 2026-12-23 21:55 | win | The check of a split also compares the optimised code of functions with several random numbers in one expression. | It compiled without optimisation, where such an order never changes. Of the splits checked so far, two do not show the same order: Particle (`CParticle::Update`) and WaterLevel (`AddBirdsOverWater`). The runs execute both and passed. |
+| 2026-12-23 21:55 | win | The check of a split also compares the optimised code of functions with several random numbers in one expression. | It compiled without optimisation, where such an order never changes. Of the splits checked so far, one does not show the same order: WaterLevel (`AddBirdsOverWater`). The runs execute it and passed. |
 | 2026-12-23 21:55 | win | A step whose new function changes a copy of a variable that is read afterwards is refused. | Such a mistake compiles without a warning, and only a run that reads the variable shows it. Of 1,907 steps in all lanes none had one. |
+| 2026-12-23 22:20 | win | The order check follows each random number to where it is stored. If a split changes the order, look for another grouping: move the function together with those it calls. | Splitting cars, waits and movement off Ped.cpp swapped the two numbers of the blood pool's position in `CPed::ProcessControl`, which no run executes, so 91 of 91 runs passed. Moved together with `Chat`, `SetWaitState` and `Wait` it keeps the order. |
+| 2026-12-23 22:20 | win | Replay rounds merge a lane with master only and take just the harness from the shared branch. | The shared branch now also holds refactored files of one lane. |
+| 2026-12-24 01:30 | win | Six more short runs (97 in all): shooting from a car, a shotgun that hits people and walls, a path the game searches for the player. | They execute 575 more places in the code (47,277 to 47,852 of 78,806), among them `CPedPath::CalcPedRoute` (112 of 119) and `CWeapon::FireInstantHitFromCar` (38 of 45), which no run reached. The 91 runs before them stay identical with the longer harness; each new run repeats exactly, also with disturbed timing. The mutation results so far come from the 91 runs. |
+| 2026-12-24 02:20 | win | Bare `else` lines and declarations without a value no longer stop a step by themselves. Functions that may read a variable before it is set need identical code. | Neither line can be executed. An unset variable changes with the stack around it, so passing runs prove little there: found in `CWeapon::FireInstantHit`. |
+| 2026-12-24 02:20 | win | Seven more short runs (104 in all): controller setups 1 to 3 on foot and in cars, a start without settings, the chase camera that scripts use under roofs and on slopes, a wall beside the rocket launcher. | They execute 287 more places in the code (47,852 to 48,139 of 78,806), among them the cheat codes in `Pad.cpp`, the roof branches of `CCam::WorkOutCamHeightWeeCar` and the lowrider's hydraulics. The 97 runs before them stay identical with the longer harness; each new run repeats exactly, also with disturbed timing. |
+| 2026-12-24 02:25 | win | Eight more short runs (112 in all): fire engine, ambulance, coach, bus, a train and a plane with the view turned, police chases with a rifle or petrol bombs. | They execute 383 more places in the code (48,139 to 48,522 of 78,806), among them the change of islands in `Collision.cpp` and `CPed::Solicit`. Each repeats exactly, also with disturbed timing. The harness is unchanged. |
+| 2026-12-24 03:25 | win | `PASSED: <branch> at <commit>, merged with master` in a results file now means: played by itself with that master. A branch that was only played together with others is named in one line with them. | Pull requests are merged one at a time. A branch that is in a pull request, or has a newer one after it is played by itself in the next round, and again when master has moved. |
+| 2026-12-24 09:20 | win | Seven more short runs (119 in all): every page of the menu, binding every key, playing with every key and button, the cheats. | They execute 3,155 more places in the code (48,522 to 51,677 of 78,806), most of them in `Frontend*.cpp` and `ControllerConfig.cpp`. The 112 runs before them stay identical with the longer harness; each new run repeats exactly, also with disturbed timing. |
+| 2026-12-24 09:20 | win | The harness fills the memory of new objects with zeros. | The original reads some fields that it never sets, so about one start in ten went its own way in one new run (3 of 32). With a fixed value all 48 repeats agree. |
+| 2026-12-24 09:20 | win | The harness writes textures, render states and the vertices of 3D effects to a file beside the trace (`<trace>.draws.csv`), and `gate.py` can compare it. **Not in force yet:** drawing steps count on the replay again only when the results files say so. | The trace missed a wrong weapon picture, a wrong texture filter and wrong fog; the new file shows each of them in 2,999 of 3,000 frames. Not covered: models (cars, people, buildings) and the settings of shaders. The trails of bullets are left out, as the original draws them differently from run to run (`CWeapon::FireInstantHit` gives a shot that hits nothing an end point that was never set): a step in `CBulletTraces` needs identical code. |
+| 2026-12-24 09:35 | win | On Windows, `step.py` compares the compiled code of every step that touches no header (splits and Recipes A and M apart), also for ready functions. The same code is recorded in the commit and needs no replay of its own. | Such steps were marked "Replay: pending" although the compiler had nothing to change, and they filled the rounds. Where the code differs, nothing changes for a ready function. |
+| 2026-12-24 09:35 | win | Recipe G: `if(E) return true; break;` may become `return E;` under four conditions. | Asked for by a lane; the plain `return` is one path less to read. |
+| 2026-12-24 09:35 | win | One more short run (120 in all): everything that scripts put on the screen and the radar, from markers in all colours to the pager. | It executes 537 more places in the code (51,677 to 52,214 of 78,806), most of them in `Hud.cpp`, `Messages.cpp`, `Radar.cpp` and `Pager.cpp`. It repeats exactly, also with disturbed timing. |
+| 2026-12-24 09:42 | win | In the newer coverage map, a run counts when the clang build plays the same game, also if the hash of its 2D draws differs while their number is the same. | Clang rounds some coordinates otherwise. In 16 of the 17 runs left out so far, today's master and the original play exactly the same when both are built with clang. Eleven of them differ only in that hash and count now; six stay out. |

@@ -48,3 +48,38 @@ freeroam,followers,acts=walk
 freeroam,armed,weapon=m16,input=aim,acts=crime
 # leave out: s27_seed2 s27_seed3 s28_seed2 s28_seed3 s29_seed2 s29_seed3 s30_seed2 s30_seed3 s31_seed2 s31_seed3 s32_seed2 s32_seed3 s33_seed2 s33_seed3
 # leave out: s34_seed2 s34_seed3 s35_seed2 s35_seed3 s36_seed2 s36_seed3 s37_seed2 s37_seed3 s38_seed2 s38_seed3 s39_seed2 s39_seed3
+# From here added 2026-12-24: shooting from a car, a shotgun that stays in the hand, a searched path.
+freeroam,armed,weapon=uzi,car=taxi,input=driveby
+freeroam,armed,weapon=uzi,car=police,input=driveby,wanted=2,carview=top
+freeroam,armed,weapon=shotgun,hold,controls=classic,peds,input=aim
+freeroam,armed,weapon=shotgun,hold,route,wanted=1
+freeroam,armed,weapon=shotgun,controls=classic,input=aim
+# leave out: s40_seed2 s40_seed3 s41_seed2 s41_seed3 s42_seed1 s43_seed2 s43_seed3 s44_seed2 s44_seed3
+# Controller setups, walls beside the rocket launcher, empty settings and the chase camera of scripts.
+freeroam,ini=empty,armed,weapon=uzi,car=police,pad=2,input=aim,input=look
+freeroam,at=shoreside,car=police,chase,input=look
+freeroam,at=staunton,car=yardie,chase,input=look
+freeroam,armed,weapon=sniper,hold,controls=classic,pad=3,input=aim,input=look
+freeroam,armed,weapon=rocket,hold,controls=classic,wall=right,pad=1,input=aim
+freeroam,armed,weapon=uzi,car=police,pad=3,input=aim,input=look
+freeroam,armed,weapon=m16,hold,controls=classic,pad=2,input=aim,input=look
+# leave out: s45_seed2 s45_seed3 s46_seed2 s46_seed3 s47_seed2 s47_seed3 s48_seed2 s48_seed3 s49_seed2 s49_seed3 s50_seed2 s50_seed3 s51_seed2 s51_seed3
+# Special vehicles, the change of islands, the police with a rifle or bottles, trains and planes seen from elsewhere.
+freeroam,car=firetruk,pad=2,input=driveby,blasts
+freeroam,car=ambulan,wanted=2,blasts,acts=car
+freeroam,gang,acts=crime,armed,weapon=molotov,wanted=2
+freeroam,at=staunton,car=coach,acts=car,hour=2
+freeroam,train,input=look,carview=far
+freeroam,controls=classic,armed,weapon=m16,pad=1,wanted=3,acts=car,carview=top
+freeroam,car=bus,pad=1,wanted=4,carview=far
+freeroam,cesna,input=look
+# leave out: s52_seed2 s52_seed3 s53_seed2 s53_seed3 s54_seed2 s54_seed3 s55_seed2 s55_seed3 s56_seed2 s56_seed3 s57_seed2 s57_seed3 s58_seed2 s58_seed3 s59_seed2 s59_seed3
+# The menu's pages, every key and mouse button, and the cheats.
+freeroam,car=taxi,menu=tour
+freeroam,menu=tour
+freeroam,menu=keys
+freeroam,car=taxi,input=keys
+freeroam,cheats
+freeroam,hud
+# seed 5: 61
+# leave out: s60_seed2 s60_seed3 s61_seed1 s61_seed3 s62_seed2 s62_seed3 s63_seed1 s63_seed3 s64_seed3 s65_seed2 s65_seed3
