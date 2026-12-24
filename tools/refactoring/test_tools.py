@@ -826,6 +826,92 @@ class Splits(unittest.TestCase):
     RGB = " public: struct { int r, g; }; C(void) { } C(int r, int g) : r(r), g(g) { } bool operator ==(const C &o) { return r == o.r; } "
     CONSTANTS = "const C ONE(1, 0x20);\nconst C TWO = ONE;\n#ifdef X\nconst C THREE(TWO.r, TWO.g);\n#else\nconst C THREE = C(5, 6);\n#endif\n#define SHOW(x) Use(x, THREE.r)\n"
 
+    HEAD = '#include "x.h"\n'
+    KINDS = "enum\n{\n\tOLD_DOOR, // the first\n\tNEW_DOOR = 4,\n#ifdef X\n\tBUS_DOOR,\n#endif\n};\n"
+    DATA = "struct tData {\n\tint door;\n\tfloat size[NEW_DOOR];\n};\n"
+    ROAD = "inline bool IsRoad(int e) { return e == OLD_DOOR; }\n"
+    ONE, TWO = "void\none(tData *d)\n{\n\tIsRoad(d->door);\n}\n", "void\ntwo(tData *d)\n{\n\tIsRoad(BUS_DOOR);\n}\n"
+    OWN = "static int count;\nvoid\nthree(void)\n{\n\tcount++;\n}\n"
+
+    def shared(self, header, old=None, one=None, two=None, others=None, files=()):
+        """What speaks against a split into Car.cpp and CarTwo.cpp with this CarShared.h, or None."""
+        old = self.HEAD + self.KINDS + self.DATA + self.ROAD + self.OWN + self.ONE + self.TWO if old is None else old
+        use = self.HEAD + '#include "CarShared.h"\n'
+        texts = {"src/v/Car.cpp": use + self.OWN + self.ONE if one is None else one, "src/v/CarTwo.cpp": use + self.TWO if two is None else two}
+        world = dict(texts, **{"src/v/CarShared.h": header}, **(others or {}))
+        find = lambda word, tip=None: {f: t for f, t in world.items() if word.lower() in t.lower()}  # noqa: E731
+        real = splits.elsewhere
+        with mock.patch.object(splits, "elsewhere", lambda p, t, family, tip: real(p, t, family, tip, find, list(world) + list(files))):
+            return splits.split_problem("src/v/Car.cpp", old, texts["src/v/Car.cpp"], {f: t for f, t in world.items() if f in ("src/v/CarTwo.cpp", "src/v/CarShared.h")})
+
+    def refused(self, why, *args, **more):
+        self.assertIn(why, self.shared(*args, **more) or "accepted")
+
+    def test_shared_header(self):
+        """Recipe S may move declarations that both files need to one new header."""
+        all_of_it = self.KINDS + self.DATA + self.ROAD
+        self.assertIsNone(self.shared("#pragma once\n" + all_of_it))
+        self.assertIsNone(self.shared('#pragma once\n#include "y.h"\n' + all_of_it))
+        self.assertIsNone(self.shared("#ifndef CAR_SHARED_H\n#define CAR_SHARED_H\n" + all_of_it + "#endif\n"))
+        self.refused("#pragma once, or an include guard", all_of_it)
+        self.refused("#pragma once, or an include guard", "#ifndef CAR_SHARED_H\n#define CAR_SHARED_H\n" + all_of_it + "#else\n#endif\n")
+        for a, b, why in (("NEW_DOOR = 4", "NEW_DOOR = 5", "not word for word"), ("OLD_DOOR, //", "NEW_DOOR, //", "not word for word"),
+                          ("\tint door;\n\tfloat size[NEW_DOOR];", "\tfloat size[NEW_DOOR];\n\tint door;", "not word for word"),
+                          ("#ifdef X", "#ifndef X", "not word for word"), ("e == OLD", "e != OLD", "not word for word")):
+            self.assertIn(a, all_of_it)
+            self.refused(why, "#pragma once\n" + all_of_it.replace(a, b))
+        self.refused("not in the order", "#pragma once\n" + self.ROAD + self.KINDS + self.DATA)
+        self.refused("other #if conditions", "#pragma once\n" + self.KINDS + "#ifdef Y\n" + self.DATA + "#endif\n" + self.ROAD)
+        self.refused("a line outside the functions is gone", "#pragma once\n" + self.KINDS + self.ROAD)
+        self.refused("may hold types", "#pragma once\n" + all_of_it + "extern int count;\n")
+
+    def test_shared_header_is_used_by_the_split_only(self):
+        good, use = "#pragma once\n" + self.KINDS + self.DATA + self.ROAD, self.HEAD + '#include "CarShared.h"\n'
+        for text in ("struct tData { int other; };\n", "class tData\n{\npublic:\n\tint a;\n};\n", "typedef int tData;\n",
+                     "typedef struct {\n\tint a;\n} tData;\n", "inline bool IsRoad(int e) { return false; }\n",
+                     "bool\nIsRoad(int e)\n{\n\treturn false;\n}\n"):
+            self.refused("is declared in src/w/Other.cpp, too", good, others={"src/w/Other.cpp": text})
+        for text in ("struct tData;\nvoid f(tData *d);\n", "// tData IsRoad\n", "int x = IsRoad(3);\n"):
+            self.assertIsNone(self.shared(good, others={"src/w/Other.cpp": text}))
+        self.refused("not a file of this split", good, others={"src/w/Other.cpp": '#include "../v/carshared.h"\n'})
+        self.refused("another file of that name", good, files=["src/w/carshared.h"])
+        self.refused("include guard GUARD", "#ifndef GUARD\n#define GUARD\n" + good[13:] + "#endif\n", others={"src/w/Other.cpp": "#define GUARD\n"})
+        self.refused("once, after the other #includes", good, two='#include "CarShared.h"\n' + self.HEAD + self.TWO)
+        self.refused("once, after the other #includes", good, one=use.replace('#include "Car', '#ifdef X\n#include "Car') + "#endif\n" + self.OWN + self.ONE)
+        self.refused("once, after the other #includes", good, one=self.HEAD + self.OWN + '#include "CarShared.h"\n' + self.ONE)
+        self.refused("included by 1 file", good, two=self.HEAD + self.TWO)
+        self.refused("still in Car.cpp", good, one=use + self.DATA + self.OWN + self.ONE)
+
+    def test_what_a_shared_header_may_not_hold(self):
+        use, tail = self.HEAD + '#include "CarShared.h"\n', self.OWN + self.ONE + self.TWO
+        for text, why in (("inline int\nnext(void)\n{\n\tstatic int n;\n\treturn n++;\n}\n", "static data"),
+                          ("inline int next(void) { static int n; return n++; }\n", "static data"),
+                          ("inline int next(void) { return count++; }\n", "names that the original declares itself: count"),
+                          ("static int next(void) { return 1; }\n", "only an inline function"),
+                          ("struct S { static int n; };\n", "may hold types"), ("struct S { int n; } s;\n", "may hold types"),
+                          ("struct S s = { 1 };\n", "may hold types"), ("static const int N = 3;\n", "may hold types"),
+                          ("#define N 3\n", "nothing in the header uses"), ("#define NEXT (count + 1)\nstruct S { int n[NEXT]; };\n", "itself: count"),
+                          ("#undef N\n", "may hold types")):
+            self.refused(why, "#pragma once\n" + text, old=self.HEAD + text + tail)
+        for text in ("typedef void (*tCall)(int);\n", "typedef struct {\n\tint a;\n} tPair;\n", "union U { int a; float b; };\n",
+                     "static inline int next(void) { return 1; }\n", "#define N 3\nstruct S { int n[N]; };\n"):
+            self.assertIsNone(self.shared("#pragma once\n" + text, old=self.HEAD + text + tail, one=use + self.OWN + self.ONE), text)
+        size = "#define N 3\n", "struct S { int n[N]; };\n"
+        self.refused("itself: N", "#pragma once\n" + size[1], old=self.HEAD + size[0] + size[1] + tail, one=use + size[0] + self.OWN + self.ONE)
+        self.refused("before it was declared", "#pragma once\n" + size[0] + size[1], old=self.HEAD + "#ifdef N\n#endif\n" + size[0] + size[1] + tail)
+        self.refused("before an #include", "#pragma once\n" + size[0] + size[1], old=size[0] + size[1] + self.HEAD + tail)
+        late = self.HEAD + size[1].replace("N", "3") + self.OWN + '#include "late.h"\n' + self.ONE + self.TWO  # an #include between functions
+        self.assertIsNone(self.shared("#pragma once\n" + size[1].replace("N", "3"), old=late, one=use + self.OWN + '#include "late.h"\n' + self.ONE))
+        self.refused("a second time", "#pragma once\n" + size[0] + size[1], old=self.HEAD + size[0] + size[1] + "#undef N\n" + tail)
+
+    def test_guard_accepts_a_shared_header(self):
+        old, new = self.HEAD + self.KINDS + self.ONE + self.TWO, "#ifndef H_H\n#define H_H\n" + self.KINDS + "#endif\n"
+        texts = {"a.cpp": (old, self.HEAD + self.ONE), "b.cpp": ("", self.HEAD + self.TWO), "h.h": ("", new)}
+        with mock.patch.object(guard, "before_after", lambda f, base="HEAD": texts[f]):
+            self.assertTrue(guard.check(sorted(texts), together=True)[0])
+            texts["h.h"] = ("", new.replace("4", "5"))
+            self.assertFalse(guard.check(sorted(texts), together=True)[0])
+
     def test_constants_in_two_files(self):
         """A constant whose constructor only stores plain values may be in both files, others not."""
         classes = lambda name: {"C": (self.RGB,), "D": (" D(int a) { n = a; count++; } ",)}.get(name, ())  # noqa: E731

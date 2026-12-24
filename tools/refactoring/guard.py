@@ -90,6 +90,8 @@ def check(files, base="HEAD", together=False, dedup=False):
     """Returns (ok, report lines)."""
     pairs = [(rel,) + before_after(rel, base) for rel in files]
     if together:
+        import splits  # the guard of a new header is no condition of its declarations
+        pairs = [(rel, a, b if a or not rel.endswith(".h") else splits.without_guard(b)[0] or b) for rel, a, b in pairs]
         pairs = [(" + ".join(files), "\n".join(p[1] for p in pairs), "\n".join(p[2] for p in pairs))]
     ok, lines = True, []
     for name, before, after in pairs:
