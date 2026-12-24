@@ -697,6 +697,30 @@ FollowRoute(CPed *ped)
 	}
 }
 
+static void
+SolicitVehicle(CPed *ped)
+{
+	if (ped->m_carInObjective) {
+		if (ped->m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
+			if (!ped->bInVehicle) {
+				ped->SetObjective(OBJECTIVE_NONE);
+				ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+				ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
+				if (ped->IsPedInControl())
+					ped->m_pMyVehicle = nil;
+			}
+		} else {
+			if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_SOLICIT)
+				ped->SetSeekCar(ped->m_carInObjective, 0);
+		}
+	} else {
+		ped->RestorePreviousObjective();
+		ped->RestorePreviousState();
+		if (ped->IsPedInControl())
+			ped->m_pMyVehicle = nil;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1383,25 +1407,7 @@ CPed::ProcessObjective(void)
 			FollowRoute(this);
 			break;
 		case OBJECTIVE_SOLICIT_VEHICLE:
-			if (m_carInObjective) {
-				if (m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
-					if (!bInVehicle) {
-						SetObjective(OBJECTIVE_NONE);
-						SetWanderPath(CGeneral::GetRandomNumber() & 7);
-						m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
-						if (IsPedInControl())
-							m_pMyVehicle = nil;
-					}
-				} else {
-					if (m_nPedState != PED_FLEE_ENTITY && m_nPedState != PED_SOLICIT)
-						SetSeekCar(m_carInObjective, 0);
-				}
-			} else {
-				RestorePreviousObjective();
-				RestorePreviousState();
-				if (IsPedInControl())
-					m_pMyVehicle = nil;
-			}
+			SolicitVehicle(this);
 			break;
 		case OBJECTIVE_HAIL_TAXI:
 			if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_HAILTAXI) && CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
