@@ -70,6 +70,13 @@ PushCarAtWheel(CVehicle *veh, const CVector &direction, float speed, CVector &wh
 	veh->ApplyTurnForce(turnImpulse * direction, wheelContactPoint);
 }
 
+static void
+BlockWheelWhenMoving(tWheelState *wheelState, float contactSpeedFwd)
+{
+	if(Abs(contactSpeedFwd) > 0.005f)
+		*wheelState = WHEEL_STATE_FIXED;
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -144,8 +151,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		}
 
 		if(brake > adhesion){
-			if(Abs(contactSpeedFwd) > 0.005f)
-				*wheelState = WHEEL_STATE_FIXED;
+			BlockWheelWhenMoving(wheelState, contactSpeedFwd);
 		}else {
 			KeepWithinLimit(brake, fwd);
 		}
