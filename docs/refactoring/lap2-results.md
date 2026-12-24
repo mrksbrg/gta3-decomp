@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 16:35 NEW RUNS AND A NEWER MAP, take them from campaign/win-01: 133 runs now, with the ambulance mission of the story script and the computation of cull zones. The newer map is that of master 363f68f9, used by every branch that contains it.
 - 2026-12-24 16:13 `#if` CHECK REPAIRED, take the tools of campaign/win-01 before trying helpers inside an `#if`: an older `#endif` right above could be taken for the new one, and the step was refused with "is outside the changed functions: #endif".
 - 2026-12-24 16:13 `everyswitch.py` on campaign/lap2-11 at a33a09ef: 34 compilations, nothing broken, nothing to read.
 - 2026-12-24 15:41 PASSED: campaign/lap1-05 at 0f8c2a33c0 and campaign/lap2-11 at a33a09efc3, merged together with master 363f68f9c2, 131 of 131, the merged src/ is tree f28ba0c67d0944f5023b861840f5d1dc8f3161e3 (with campaign/mac-04 at 05fcebf7bd as well it is fdca8394097dca9d56428bfa08a3e81f672edb1d, which passed at 15:28)
