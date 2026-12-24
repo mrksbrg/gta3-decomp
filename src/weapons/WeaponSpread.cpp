@@ -133,6 +133,20 @@ FindShooterAngle(CEntity *shooter, CVector *fireSource)
 	return shooterAngle;
 }
 
+static void
+AimUpOrDown(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector &target, CWeaponInfo *info)
+{
+	CPed *shooterPed = (CPed *)shooter;
+
+	if ( shooterPed->m_pPointGunAt == nil )
+		weapon->DoDoomAiming(shooter, fireSource, &target);
+	else
+	{
+		float distToTarget = (shooterPed->m_pPointGunAt->GetPosition() - (*fireSource)).Magnitude2D();
+		target.z += info->m_fRange / distToTarget * (shooterPed->m_pPointGunAt->GetPosition().z - target.z);
+	}
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -189,15 +203,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 			if ( shooter->IsPed() )
 			{
-				CPed *shooterPed = (CPed *)shooter;
-
-				if ( shooterPed->m_pPointGunAt == nil )
-					DoDoomAiming(shooter, fireSource, &target);
-				else
-				{
-					float distToTarget = (shooterPed->m_pPointGunAt->GetPosition() - (*fireSource)).Magnitude2D();
-					target.z += info->m_fRange / distToTarget * (shooterPed->m_pPointGunAt->GetPosition().z - target.z);
-				}
+				AimUpOrDown(this, shooter, fireSource, target, info);
 			}
 
 			ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
