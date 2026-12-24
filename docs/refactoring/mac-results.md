@@ -1,9 +1,11 @@
 # Results of the Windows checks of lane mac
 
+**Moved to lane lap1 on 2026-12-24:** `src/control/ScriptDebug.cpp`, `src/extras/ini.h`, `src/math/Quaternion.cpp`, `src/renderer/ParticleMgr.cpp`, `src/rw/Lights.cpp`, `src/animation/AnimBlendSequence.cpp`, `src/extras/frontendoption.cpp`, `src/animation/Bones.cpp`. Push or drop uncommitted work in them first, and change nothing in them afterwards.
+
 ## New files for this lane (2026-12-23 21:35)
 
 These files in `src/control` are yours now (`backlog.csv`): Curves, Restart, OnscreenTimer, Garages,
-Remote, SceneEdit, Script, Script2 to Script6, ScriptDebug (all `.cpp`). Not yours: GameLogic, Bridge,
+Remote, SceneEdit, Script, Script2 to Script6 (all `.cpp`). Not yours: GameLogic, Bridge,
 Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in them that are not pushed.
 
 - The replays run few lines of most of them (Garages 26%, Script5 18%, SceneEdit 3%, Remote none in the old

@@ -1,5 +1,7 @@
 # Results of the checks of lane lap2
 
+**Moved to lane lap1 on 2026-12-24:** `src/vehicles/HandlingMgr.cpp`. Push or drop uncommitted work in it first, and change nothing in it afterwards.
+
 ## Rounds, newest first
 
 - 2026-12-24 04:09 PASSED: campaign/lap2-07 at 8af7085e8f and campaign/mac-04 at e815e5f42a, merged together with master b8e6ab6d70, 112 of 112
