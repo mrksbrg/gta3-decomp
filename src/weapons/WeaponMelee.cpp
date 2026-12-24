@@ -142,6 +142,22 @@ SeekVictim(CPed *shooterPed, CPed *victimPed)
 	shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
 }
 
+static void
+InflictMeleeDamage(CWeapon *weapon, CWeaponInfo *info, CPed *shooterPed, CPed *victimPed, bool isBat, bool anim2Playing, int32 localDir)
+{
+	if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
+	else if ( IsOnAdrenaline(shooterPed) )
+		victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+	else
+	{
+		if ( IsHitByBat(victimPed, isBat) ) // wtf, it's not fair
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+		else
+			victimPed->InflictDamage(shooterPed, weapon->m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
+	}
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -217,17 +233,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 
 							if ( !victimPed->DyingOrDead() )
 							{
-								if ( shooterPed->IsPlayer() && IsSecondBatSwing(isBat, anim2Playing) )
-									victimPed->InflictDamage(shooterPed, m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
-								else if ( IsOnAdrenaline(shooterPed) )
-									victimPed->InflictDamage(shooterPed, m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
-								else
-								{
-									if ( IsHitByBat(victimPed, isBat) ) // wtf, it's not fair
-										victimPed->InflictDamage(shooterPed, m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
-									else
-										victimPed->InflictDamage(shooterPed, m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
-								}
+								InflictMeleeDamage(this, info, shooterPed, victimPed, isBat, anim2Playing, localDir);
 							}
 
 							AddBloodOfHit(bloodPos, isBat, collisionDist, victimPed);
