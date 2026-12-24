@@ -53,20 +53,14 @@ PlayOpenRightDoorAnim(CPed *ped, bool itsVan, bool itsBus)
 }
 
 static void
-DragDriverOut(CPed *ped, CVehicle *veh)
-{
-	veh->pDriver->SetBeingDraggedFromCar(veh, ped->m_vehDoor, true);
-
-	if (veh->pDriver->IsGangMember())
-		veh->pDriver->RegisterThreatWithGangPeds(ped);
-}
-
-static void
 QuickJackDriver(CPed *ped, CVehicle *veh)
 {
 	ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_QUICKJACK);
 	ped->m_pVehicleAnim->SetFinishCallback(CPed::PedAnimGetInCB, ped);
-	DragDriverOut(ped, veh);
+	veh->pDriver->SetBeingDraggedFromCar(veh, ped->m_vehDoor, true);
+
+	if (veh->pDriver->IsGangMember())
+		veh->pDriver->RegisterThreatWithGangPeds(ped);
 }
 
 static void
