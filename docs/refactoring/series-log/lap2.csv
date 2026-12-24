@@ -114,4 +114,4 @@ lap2-112,src/control/PathFloodFill.cpp,smell Two helpers for counting the groups
 lap2-113,src/control/PathFloodFill.cpp,smell Two helpers for counting the groups of linked nodes,2026-12-24 02:21,fc37b7603f,9.53,1,2026-12-24 02:22,f31c78df59,9.53,undone
 lap2-114,src/vehicles/CarDamage.cpp,smell complex methods,2026-12-24 02:33,9114c941bf,9.38,2,2026-12-24 02:34,c3040c965f,9.38,undone
 lap2-115,src/renderer/HudAfterFade.cpp,smell complex methods,2026-12-24 02:41,43bc575567,8.12,5,2026-12-24 02:42,9971d81570,9.12,kept
-lap2-116,src/renderer/GlassPane.cpp,smell Small functions for the parts of falling glass,2026-12-24 03:19,f0d2d0438e,7.11,,,,,open
+lap2-116,src/renderer/GlassPane.cpp,smell Small functions for the parts of falling glass,2026-12-24 03:19,f0d2d0438e,7.11,3,2026-12-24 03:20,917525d2a5,7.56,kept
