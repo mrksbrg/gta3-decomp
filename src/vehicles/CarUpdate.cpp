@@ -352,6 +352,12 @@ FindTraction(CAutomobile *car)
 	return traction;
 }
 
+static bool
+IsRcBanditLost(CAutomobile *car, CVector &pos)
+{
+	return car->RcbanditCheckHitWheels() || car->bIsInWater || CPopulation::IsPointInSafeZone(&pos);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -472,7 +478,7 @@ CAutomobile::ProcessControl(void)
 		if(GetModelIndex() == MI_RCBANDIT){
 			CVector pos = GetPosition();
 			// FindPlayerCoors unused
-			if(RcbanditCheckHitWheels() || bIsInWater || CPopulation::IsPointInSafeZone(&pos)){
+			if(IsRcBanditLost(this, pos)){
 				if(CPopulation::IsPointInSafeZone(&pos))
 					CGarages::TriggerMessage("HM2_5", -1, 5000, -1);
 				CRemote::TakeRemoteControlledCarFromPlayer();
