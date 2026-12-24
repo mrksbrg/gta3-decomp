@@ -99,18 +99,6 @@ SelectNextWeapon(CPlayerPed *player)
 	player->m_nSelectedWepSlot = WEAPONTYPE_UNARMED;
 }
 
-static void
-SelectPreviousWeapon(CPlayerPed *player)
-{
-	for (player->m_nSelectedWepSlot = player->m_currentWeapon - 1; ; --player->m_nSelectedWepSlot) {
-		SkipToLastWeapon(player);
-
-		if (player->HasWeapon(player->m_nSelectedWepSlot) && player->GetWeapon(player->m_nSelectedWepSlot).HasWeaponAmmoToBeUsed()) {
-			return;
-		}
-	}
-}
-
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -127,7 +115,13 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 	} else if (SwitchesToPreviousWeapon(this, padUsed)) {
 		if (IsNotAimingThroughScope()) {
 
-			SelectPreviousWeapon(this);
+			for (m_nSelectedWepSlot = m_currentWeapon - 1; ; --m_nSelectedWepSlot) {
+				SkipToLastWeapon(this);
+
+				if (HasWeapon(m_nSelectedWepSlot) && GetWeapon(m_nSelectedWepSlot).HasWeaponAmmoToBeUsed()) {
+					goto switchDetectDone;
+				}
+			}
 		}
 	// Out of ammo, switch to another weapon
 	} else if (CWeaponInfo::GetWeaponInfo((eWeaponType)m_currentWeapon)->m_eWeaponFire != WEAPON_FIRE_MELEE) {
