@@ -195,6 +195,22 @@ CountRows(CMenuManager *menuManager)
 	}
 }
 
+static void
+GoToNextLayer(CMenuManager *menuManager)
+{
+	switch (menuManager->m_nCurrExLayer) {
+		case HOVEROPTION_BACK:
+		default:
+			menuManager->m_nCurrExLayer = HOVEROPTION_LIST;
+			break;
+		case HOVEROPTION_LIST:
+			menuManager->m_nCurrExLayer = HOVEROPTION_USESKIN;
+			break;
+		case HOVEROPTION_USESKIN:
+			menuManager->m_nCurrExLayer = HOVEROPTION_BACK;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -232,17 +248,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	if (CPad::GetPad(0)->GetTabJustDown()) {
 		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 		m_bShowMouse = false;
-		switch (m_nCurrExLayer) {
-			case HOVEROPTION_BACK:
-			default:
-				m_nCurrExLayer = HOVEROPTION_LIST;
-				break;
-			case HOVEROPTION_LIST:
-				m_nCurrExLayer = HOVEROPTION_USESKIN;
-				break;
-			case HOVEROPTION_USESKIN:
-				m_nCurrExLayer = HOVEROPTION_BACK;
-		}
+		GoToNextLayer(this);
 		if (IsUseSkinSelected(m_nCurrScreen, m_nCurrExLayer) && strcmp(m_aSkinName, m_PrefsSkinFile) == 0) {
 			m_nCurrExLayer = HOVEROPTION_BACK;
 		}
