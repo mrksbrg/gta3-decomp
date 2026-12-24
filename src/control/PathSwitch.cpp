@@ -86,6 +86,12 @@ CPathFind::SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float
 	}
 }
 
+static bool
+IsOutside(float x, float length)
+{
+	return x < 0.0f || x > length;
+}
+
 void
 CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
 {
@@ -127,10 +133,10 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 			continue;
 		CVector2D d(pos.x - x1, pos.y - y1);
 		float dot = DotProduct2D(d, v12);
-		if(dot < 0.0f || dot > len12)
+		if(IsOutside(dot, len12))
 			continue;
 		dot = DotProduct2D(d, v23);
-		if(dot < 0.0f || dot > length)
+		if(IsOutside(dot, length))
 			continue;
 		if(m_pathNodes[i].bDisabled != disable)
 			SwitchOffNodeAndNeighbours(i, disable);
