@@ -172,3 +172,4 @@ lap2-170,src/peds/PedFight.cpp,"smell Fight chooses, starts and ends every move 
 lap2-171,src/peds/PedCollide.cpp,"smell CollideWithPed decides, pushes and turns both people in one function",2026-12-24 15:08,49a2d8e966,4.39,8,2026-12-24 15:09,4eaa4c64d1,4.42,kept
 lap2-172,src/peds/PedDamage.cpp,smell InflictDamage holds every kind of damage and every way to die,2026-12-24 15:18,6ba3a3c712,5.06,1,2026-12-24 15:19,b7a7ca836e,5.22,kept
 lap2-173,src/peds/PedCollide.cpp,smell simpler questions when two peds meet,2026-12-24 15:38,d19b14b6b2,4.42,2,2026-12-24 15:39,72675232ff,4.81,kept
+lap2-174,src/weapons/WeaponImpact.cpp,smell one way to make sparks,2026-12-24 15:39,e2efea639b,6.99,,,,,open
