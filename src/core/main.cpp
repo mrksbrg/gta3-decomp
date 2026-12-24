@@ -1643,6 +1643,18 @@ IsDemoOver(void)
 	return CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing();
 }
 
+static void
+PrepareRenderList(void)
+{
+	CRenderer::ConstructRenderList();
+	tbEndTimer("CnstrRenderList");
+
+	tbStartTimer(0, "PreRender");
+	CRenderer::PreRender();
+	tbEndTimer("PreRender");
+	POP_MEMID();
+}
+
 void
 Idle(void *arg)
 {
@@ -1739,13 +1751,7 @@ Idle(void *arg)
 			CRenderer::ClearForFrame();
 		}
 #endif
-		CRenderer::ConstructRenderList();
-		tbEndTimer("CnstrRenderList");
-
-		tbStartTimer(0, "PreRender");
-		CRenderer::PreRender();
-		tbEndTimer("PreRender");
-		POP_MEMID();
+		PrepareRenderList();
 
 #ifdef FIX_BUGS
 		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE); // TODO: temp? this fixes OpenGL render but there should be a better place for this
