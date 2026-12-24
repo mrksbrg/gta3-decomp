@@ -23,6 +23,33 @@ IsStaticShadowUnchanged(Const CVector *pPosn, int32 nSlot, float fFrontX, float 
 	       && fSideY  == CShadows::aStaticShadows[nSlot].m_vecSide.y;
 }
 
+static bool
+IsFadingWithDistance(float fDistToCam, float fDrawDistance)
+{
+	return fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f)));
+}
+
+static float
+FindFadeOfShadow(float fDistToCam, float fDrawDistance)
+{
+	//fDistToCam == 0             -> 4
+	//fDistToCam == fDrawDistance -> 0
+	return 1.0f - (4.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/4.0f))));
+}
+
+static void
+SetStaticShadowLook(CStaticShadow &shadow, uint8 ShadowType, RwTexture *pTexture, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance, float fScale)
+{
+	shadow.m_nType = ShadowType;
+	shadow.m_pTexture = pTexture;
+	shadow.m_nIntensity = nIntensity;
+	shadow.m_nRed = nRed;
+	shadow.m_nGreen = nGreen;
+	shadow.m_nBlue = nBlue;
+	shadow.m_fZDistance = fZDistance;
+	shadow.m_fScale = fScale;
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -33,112 +60,89 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 	float fDistToCamSqr = (*pPosn - TheCamera.GetPosition()).MagnitudeSqr2D();
 
-	if ( SQR(fDrawDistance) > fDistToCamSqr)
+	if ( !( SQR(fDrawDistance) > fDistToCamSqr ) )
+		return;
+
+	float fDistToCam = Sqrt(fDistToCamSqr);
+
+	if ( IsFadingWithDistance(fDistToCam, fDrawDistance) )
 	{
-		float fDistToCam = Sqrt(fDistToCamSqr);
+		float fMult = FindFadeOfShadow(fDistToCam, fDrawDistance);
 
-		if ( fDistToCam >= (fDrawDistance*(1.0f-(1.0f/4.0f))) )
+		nIntensity = (int32)(nIntensity * fMult);
+		nRed       = (int32)(nRed       * fMult);
+		nGreen     = (int32)(nGreen     * fMult);
+		nBlue      = (int32)(nBlue      * fMult);
+	}
+
+	int32 nSlot;
+
+	nSlot = 0;
+	while ( nSlot < MAX_STATICSHADOWS && !(nID == aStaticShadows[nSlot].m_nId && aStaticShadows[nSlot].m_pPolyBunch != NULL) )
+		nSlot++;
+
+	if ( nSlot < MAX_STATICSHADOWS )
+	{
+		if (   Abs(pPosn->x - aStaticShadows[nSlot].m_vecPosn.x) < fUpDistance
+			&& Abs(pPosn->y - aStaticShadows[nSlot].m_vecPosn.y) < fUpDistance )
 		{
-			//fDistToCam == 0             -> 4
-			//fDistToCam == fDrawDistance -> 0
-			float fMult = 1.0f - (4.0f / fDrawDistance) * (fDistToCam - (fDrawDistance*(1.0f-(1.0f/4.0f))));
-
-			nIntensity = (int32)(nIntensity * fMult);
-			nRed       = (int32)(nRed       * fMult);
-			nGreen     = (int32)(nGreen     * fMult);
-			nBlue      = (int32)(nBlue      * fMult);
+			aStaticShadows[nSlot].m_bJustCreated     = true;
+			aStaticShadows[nSlot].m_nType            = ShadowType;
+			aStaticShadows[nSlot].m_pTexture         = pTexture;
+			aStaticShadows[nSlot].m_nIntensity       = nIntensity;
+			aStaticShadows[nSlot].m_nRed             = nRed;
+			aStaticShadows[nSlot].m_nGreen           = nGreen;
+			aStaticShadows[nSlot].m_nBlue            = nBlue;
+			aStaticShadows[nSlot].m_fZDistance       = fZDistance;
+			aStaticShadows[nSlot].m_fScale           = fScale;
+			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
+			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
 		}
-
-		int32 nSlot;
-
-		nSlot = 0;
-		while ( nSlot < MAX_STATICSHADOWS && !(nID == aStaticShadows[nSlot].m_nId && aStaticShadows[nSlot].m_pPolyBunch != NULL) )
-			nSlot++;
-
-		if ( nSlot < MAX_STATICSHADOWS )
+		else if ( IsStaticShadowUnchanged(pPosn, nSlot, fFrontX, fFrontY, fSideX, fSideY) )
 		{
-			if (   Abs(pPosn->x - aStaticShadows[nSlot].m_vecPosn.x) < fUpDistance
-				&& Abs(pPosn->y - aStaticShadows[nSlot].m_vecPosn.y) < fUpDistance )
-			{
-				aStaticShadows[nSlot].m_bJustCreated     = true;
-				aStaticShadows[nSlot].m_nType            = ShadowType;
-				aStaticShadows[nSlot].m_pTexture         = pTexture;
-				aStaticShadows[nSlot].m_nIntensity       = nIntensity;
-				aStaticShadows[nSlot].m_nRed             = nRed;
-				aStaticShadows[nSlot].m_nGreen           = nGreen;
-				aStaticShadows[nSlot].m_nBlue            = nBlue;
-				aStaticShadows[nSlot].m_fZDistance       = fZDistance;
-				aStaticShadows[nSlot].m_fScale           = fScale;
-				aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-				aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
-			}
-			else if ( IsStaticShadowUnchanged(pPosn, nSlot, fFrontX, fFrontY, fSideX, fSideY) )
-			{
-				aStaticShadows[nSlot].m_bJustCreated     = true;
-				aStaticShadows[nSlot].m_nType            = ShadowType;
-				aStaticShadows[nSlot].m_pTexture         = pTexture;
-				aStaticShadows[nSlot].m_nIntensity       = nIntensity;
-				aStaticShadows[nSlot].m_nRed             = nRed;
-				aStaticShadows[nSlot].m_nGreen           = nGreen;
-				aStaticShadows[nSlot].m_nBlue            = nBlue;
-				aStaticShadows[nSlot].m_fZDistance       = fZDistance;
-				aStaticShadows[nSlot].m_fScale           = fScale;
-				aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-				aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
-			}
-			else
-			{
-				aStaticShadows[nSlot].Free();
-
-				aStaticShadows[nSlot].m_nId              = nID;
-				aStaticShadows[nSlot].m_nType            = ShadowType;
-				aStaticShadows[nSlot].m_pTexture         = pTexture;
-				aStaticShadows[nSlot].m_nIntensity       = nIntensity;
-				aStaticShadows[nSlot].m_nRed             = nRed;
-				aStaticShadows[nSlot].m_nGreen           = nGreen;
-				aStaticShadows[nSlot].m_nBlue            = nBlue;
-				aStaticShadows[nSlot].m_fZDistance       = fZDistance;
-				aStaticShadows[nSlot].m_fScale           = fScale;
-				aStaticShadows[nSlot].m_vecPosn          = *pPosn;
-				aStaticShadows[nSlot].m_vecFront.x       = fFrontX;
-				aStaticShadows[nSlot].m_vecFront.y       = fFrontY;
-				aStaticShadows[nSlot].m_vecSide.x        = fSideX;
-				aStaticShadows[nSlot].m_vecSide.y        = fSideY;
-				aStaticShadows[nSlot].m_bJustCreated     = true;
-				aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-				aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
-
-				GeneratePolysForStaticShadow(nSlot);
-			}
+			aStaticShadows[nSlot].m_bJustCreated     = true;
+			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
+			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
+			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
 		}
 		else
 		{
-			nSlot = 0;
-			while ( nSlot < MAX_STATICSHADOWS && aStaticShadows[nSlot].m_pPolyBunch != NULL )
-				nSlot++;
+			aStaticShadows[nSlot].Free();
 
-			if ( nSlot != MAX_STATICSHADOWS )
-			{
-				aStaticShadows[nSlot].m_nId              = nID;
-				aStaticShadows[nSlot].m_nType            = ShadowType;
-				aStaticShadows[nSlot].m_pTexture         = pTexture;
-				aStaticShadows[nSlot].m_nIntensity       = nIntensity;
-				aStaticShadows[nSlot].m_nRed             = nRed;
-				aStaticShadows[nSlot].m_nGreen           = nGreen;
-				aStaticShadows[nSlot].m_nBlue            = nBlue;
-				aStaticShadows[nSlot].m_fZDistance       = fZDistance;
-				aStaticShadows[nSlot].m_fScale           = fScale;
-				aStaticShadows[nSlot].m_vecPosn          = *pPosn;
-				aStaticShadows[nSlot].m_vecFront.x       = fFrontX;
-				aStaticShadows[nSlot].m_vecFront.y       = fFrontY;
-				aStaticShadows[nSlot].m_vecSide.x        = fSideX;
-				aStaticShadows[nSlot].m_vecSide.y        = fSideY;
-				aStaticShadows[nSlot].m_bJustCreated     = true;
-				aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-				aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+			aStaticShadows[nSlot].m_nId              = nID;
+			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
+			aStaticShadows[nSlot].m_vecPosn          = *pPosn;
+			aStaticShadows[nSlot].m_vecFront.x       = fFrontX;
+			aStaticShadows[nSlot].m_vecFront.y       = fFrontY;
+			aStaticShadows[nSlot].m_vecSide.x        = fSideX;
+			aStaticShadows[nSlot].m_vecSide.y        = fSideY;
+			aStaticShadows[nSlot].m_bJustCreated     = true;
+			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
+			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
 
-				GeneratePolysForStaticShadow(nSlot);
-			}
+			GeneratePolysForStaticShadow(nSlot);
+		}
+	}
+	else
+	{
+		nSlot = 0;
+		while ( nSlot < MAX_STATICSHADOWS && aStaticShadows[nSlot].m_pPolyBunch != NULL )
+			nSlot++;
+
+		if ( nSlot != MAX_STATICSHADOWS )
+		{
+			aStaticShadows[nSlot].m_nId              = nID;
+			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
+			aStaticShadows[nSlot].m_vecPosn          = *pPosn;
+			aStaticShadows[nSlot].m_vecFront.x       = fFrontX;
+			aStaticShadows[nSlot].m_vecFront.y       = fFrontY;
+			aStaticShadows[nSlot].m_vecSide.x        = fSideX;
+			aStaticShadows[nSlot].m_vecSide.y        = fSideY;
+			aStaticShadows[nSlot].m_bJustCreated     = true;
+			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
+			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+
+			GeneratePolysForStaticShadow(nSlot);
 		}
 	}
 }
@@ -314,19 +318,25 @@ CShadows::UpdateStaticShadows(void)
 	}
 }
 
+static void
+ReturnToEmptyBunchList(CPolyBunch *bunch)
+{
+	CPolyBunch *pFree = CShadows::pEmptyBunchList;
+	CShadows::pEmptyBunchList = bunch;
+
+	CPolyBunch *pUsed = bunch;
+	while (pUsed->m_pNext != NULL)
+		pUsed = pUsed->m_pNext;
+
+	pUsed->m_pNext = pFree;
+}
+
 void
 CStaticShadow::Free(void)
 {
 	if ( m_pPolyBunch != NULL )
 	{
-		CPolyBunch *pFree = CShadows::pEmptyBunchList;
-		CShadows::pEmptyBunchList = m_pPolyBunch;
-
-		CPolyBunch *pUsed = m_pPolyBunch;
-		while (pUsed->m_pNext != NULL)
-			pUsed = pUsed->m_pNext;
-
-			pUsed->m_pNext = pFree;
+		ReturnToEmptyBunchList(m_pPolyBunch);
 	}
 
 	m_pPolyBunch = NULL;

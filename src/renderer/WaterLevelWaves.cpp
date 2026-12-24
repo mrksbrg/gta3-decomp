@@ -169,6 +169,44 @@ FindWakeEffect(float fVertexX, float fVertexY, CBoat **apBoatList)
 	return fDistMult;
 }
 
+static bool
+IsBoatWakeFree(RpGeometry *geometry, int32 used)
+{
+	return geometry
+		&& used < MAX_BOAT_WAKES;
+}
+
+static void
+SetWakeColour(RwRGBA *geomPreLights, int32 i, int32 j, RwRGBA const &color, float fWakeColor, float fDistMult)
+{
+	if ( fDistMult > 0.0f )
+	{
+		RwRGBA wakeColor;
+		
+		RwRGBAAssign(&wakeColor, &color);
+	
+		wakeColor.red   = Min(color.red   + int32(fWakeColor * fRedMult   * fDistMult), 255);
+		wakeColor.green = Min(color.green + int32(fWakeColor * fGreenMult * fDistMult), 255);
+		wakeColor.blue  = Min(color.blue  + int32(fWakeColor * fBlueMult  * fDistMult), 255);
+		
+		RwRGBAAssign(&geomPreLights[9*i+j], &wakeColor);
+	
+	}
+	else
+		RwRGBAAssign(&geomPreLights[9*i+j], &color);
+}
+
+static void
+RenderAndDestroyAtomic(RpAtomic *atomic, RwV3d &pos, RwFrame *frame)
+{
+	RwFrameTranslate(RpAtomicGetFrame(atomic), &pos, rwCOMBINEREPLACE);
+
+	RpAtomicRender(atomic);
+	
+	RpAtomicDestroy(atomic);
+	RwFrameDestroy(frame);
+}
+
 void
 CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &color, bool bUnk)
 {
@@ -207,8 +245,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 	
 	static CBoat *apBoatList[4] = { nil };
 	
-	if ( apGeomArray[0]
-		&& nGeomUsed < MAX_BOAT_WAKES
+	if ( IsBoatWakeFree(apGeomArray[0], nGeomUsed)
 		&& CBoat::IsSectorAffectedByWake(
 			CVector2D(fX + (SMALL_SECTOR_SIZE / 2), fY + (SMALL_SECTOR_SIZE / 2)),
 			SMALL_SECTOR_SIZE / 2,
@@ -258,21 +295,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 
 				float fDistMult = FindWakeEffect(fVertexX, fVertexY, apBoatList);
 				
-				if ( fDistMult > 0.0f )
-				{
-					RwRGBA wakeColor;
-					
-					RwRGBAAssign(&wakeColor, &color);
-
-					wakeColor.red   = Min(color.red   + int32(fWakeColor * fRedMult   * fDistMult), 255);
-					wakeColor.green = Min(color.green + int32(fWakeColor * fGreenMult * fDistMult), 255);
-					wakeColor.blue  = Min(color.blue  + int32(fWakeColor * fBlueMult  * fDistMult), 255);
-					
-					RwRGBAAssign(&geomPreLights[9*i+j], &wakeColor);
-
-				}
-				else
-					RwRGBAAssign(&geomPreLights[9*i+j], &color);
+				SetWakeColour(geomPreLights, i, j, color, fWakeColor, fDistMult);
 				
 				
 				geomVertices[9*i+j].z = wavyVertices[9*i+j].z;
@@ -288,12 +311,7 @@ CWaterLevel::RenderOneWavySector(float fX, float fY, float fZ, RwRGBA const &col
 		pos.z = fZ;
 		pos.y = fY;
 
-		RwFrameTranslate(RpAtomicGetFrame(atomic), &pos, rwCOMBINEREPLACE);
-
-		RpAtomicRender(atomic);
-		
-		RpAtomicDestroy(atomic);
-		RwFrameDestroy(frame);
+		RenderAndDestroyAtomic(atomic, pos, frame);
 	}
 	else
 	{
@@ -344,58 +362,58 @@ CWaterLevel::AllocateBoatWakeArray()
 
 	for ( int32 geom = 0; geom < MAX_BOAT_WAKES; geom++ )
 	{
-		if ( apGeomArray[geom] == nil )
+		if ( !(apGeomArray[geom] == nil) )
+			continue;
+
+		apGeomArray[geom] = RpGeometryCreate(9*9, 8*8*2, rpGEOMETRYTRISTRIP
+														| rpGEOMETRYPRELIT
+														| rpGEOMETRYMODULATEMATERIALCOLOR
+														| rpGEOMETRYTEXTURED);
+		ASSERT(apGeomArray[geom] != nil);
+
+		RpTriangle *geomTriangles = RpGeometryGetTriangles(apGeomArray[geom]);
+		
+		ASSERT( geomTriangles != nil );
+
+		for ( int32 i = 0; i < 8; i++ )
 		{
-			apGeomArray[geom] = RpGeometryCreate(9*9, 8*8*2, rpGEOMETRYTRISTRIP
-															| rpGEOMETRYPRELIT
-															| rpGEOMETRYMODULATEMATERIALCOLOR
-															| rpGEOMETRYTEXTURED);
-			ASSERT(apGeomArray[geom] != nil);
-
-			RpTriangle *geomTriangles = RpGeometryGetTriangles(apGeomArray[geom]);
-			
-			ASSERT( geomTriangles != nil );
-
-			for ( int32 i = 0; i < 8; i++ )
+			for ( int32 j = 0; j < 8; j++ )
 			{
-				for ( int32 j = 0; j < 8; j++ )
-				{
-					
-					/*  
-						[B]       [C]
-						 ***********
-						 *       * *
-						 *     *   *
-						 *   *     *
-						 * *       *
-						 ***********
-						[A]       [D]
-					*/
-					
-					
-					RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
-						&geomTriangles[2 * 8*i + 2*j + 0], /*A*/i*9+j+0, /*B*/i*9+j+1,   /*C*/i*9+j+9+1);
-					
-					RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
-						&geomTriangles[2 * 8*i + 2*j + 1], /*A*/i*9+j+0, /*C*/i*9+j+9+1, /*D*/i*9+j+9  );
+				
+				/*  
+					[B]       [C]
+					 ***********
+					 *       * *
+					 *     *   *
+					 *   *     *
+					 * *       *
+					 ***********
+					[A]       [D]
+				*/
+				
+				
+				RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
+					&geomTriangles[2 * 8*i + 2*j + 0], /*A*/i*9+j+0, /*B*/i*9+j+1,   /*C*/i*9+j+9+1);
+				
+				RpGeometryTriangleSetVertexIndices(apGeomArray[geom],
+					&geomTriangles[2 * 8*i + 2*j + 1], /*A*/i*9+j+0, /*C*/i*9+j+9+1, /*D*/i*9+j+9  );
 
-					RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 0], wavyMaterial);
-					
-					RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 1], wavyMaterial);
-				}
+				RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 0], wavyMaterial);
+				
+				RpGeometryTriangleSetMaterial(apGeomArray[geom], &geomTriangles[2 * 8*i + 2*j + 1], wavyMaterial);
 			}
-
-			RpMorphTarget *geomMorphTarget = RpGeometryGetMorphTarget(apGeomArray[geom], 0);
-			RwV3d         *geomVertices    = RpMorphTargetGetVertices(geomMorphTarget);
-			
-			ASSERT( geomMorphTarget != nil );
-			ASSERT( geomVertices != nil );
-
-			InitBoatWakeVertices(geomVertices);
-
-			RpMorphTargetSetBoundingSphere(geomMorphTarget, RpMorphTargetGetBoundingSphere(wavyMorphTarget));			
-			RpGeometryUnlock(apGeomArray[geom]);
 		}
+
+		RpMorphTarget *geomMorphTarget = RpGeometryGetMorphTarget(apGeomArray[geom], 0);
+		RwV3d         *geomVertices    = RpMorphTargetGetVertices(geomMorphTarget);
+		
+		ASSERT( geomMorphTarget != nil );
+		ASSERT( geomVertices != nil );
+
+		InitBoatWakeVertices(geomVertices);
+
+		RpMorphTargetSetBoundingSphere(geomMorphTarget, RpMorphTargetGetBoundingSphere(wavyMorphTarget));			
+		RpGeometryUnlock(apGeomArray[geom]);
 	}
 
 	POP_MEMID();

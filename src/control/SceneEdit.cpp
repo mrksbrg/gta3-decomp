@@ -72,6 +72,12 @@ static const char* pCommandStrings[] = {
 static_assert(ARRAY_SIZE(pCommandStrings) == CSceneEdit::MOVIE_TOTAL_COMMANDS, "Scene edit: not all commands have names");
 #endif
 
+static bool
+IsCarOrBoat(CVehicleModelInfo *pVehicleInfo)
+{
+	return pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT;
+}
+
 static int32 NextValidModelId(int32 mi, int32 step)
 {
 	int32 result = -1;
@@ -92,43 +98,13 @@ static int32 NextValidModelId(int32 mi, int32 step)
 #endif
 			|| pInfo->GetModelType() == MITYPE_VEHICLE &&
 #ifdef FIX_BUGS
-			(pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT))
+			IsCarOrBoat(pVehicleInfo))
 #else // && and || priority failure it seems, also crashes on special models
 			pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT)
 #endif
 			result = i;
 	}
 	return result;
-}
-
-void CSceneEdit::LoadMovie(void)
-{
-	ReInitialise();
-	CFileMgr::SetDir("DATA");
-	int fid = CFileMgr::OpenFile("movie.dat", "r");
-#ifdef FIX_BUGS
-	if (fid >= 0)
-#endif
-	{
-		CFileMgr::Read(fid, (char*)&Movie, sizeof(Movie));
-		CFileMgr::Read(fid, (char*)&m_nNumMovieCommands, sizeof(m_nNumMovieCommands));
-		CFileMgr::CloseFile(fid);
-	}
-	CFileMgr::SetDir("");
-	m_bCommandActive = false;
-}
-
-void CSceneEdit::SaveMovie(void)
-{
-	CFileMgr::SetDir("DATA");
-	int fid = CFileMgr::OpenFileForWriting("movie.dat");
-	if (fid >= 0) {
-		CFileMgr::Write(fid, (char*)&Movie, sizeof(Movie));
-		CFileMgr::Write(fid, (char*)&m_nNumMovieCommands, sizeof(m_nNumMovieCommands));
-		CFileMgr::CloseFile(fid);
-	}
-	CFileMgr::SetDir("");
-	m_bCommandActive = false;
 }
 
 void CSceneEdit::Initialise(void)
@@ -157,37 +133,27 @@ void CSceneEdit::Initialise(void)
 	m_bDrawGotoArrow = false;
 }
 
-void CSceneEdit::InitPlayback(void)
+static void
+RemoveMovieActors(void)
 {
-	m_nVehiclemodelId = MI_INFERNUS;
-	m_nPedmodelId = MI_MALE01;
-	m_bCommandActive = false;
-	m_nNumActors = 0;
-	m_nNumVehicles = 0;
-	m_nActor = -1;
-	m_nActor2 = -1;
-	m_nVehicle = -1;
-	m_nVehicle2 = -1;
-	TheCamera.Cams[TheCamera.ActiveCam].ResetStatics = true;
-	m_vecCamHeading = TheCamera.Cams[TheCamera.ActiveCam].Front;
-	for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-		if (pActors[i]) {
-			CPopulation::RemovePed(pActors[i]);
-			pActors[i] = nil;
+	for (int i = 0; i < CSceneEdit::NUM_ACTORS_IN_MOVIE; i++) {
+		if (CSceneEdit::pActors[i]) {
+			CPopulation::RemovePed(CSceneEdit::pActors[i]);
+			CSceneEdit::pActors[i] = nil;
 		}
 	}
-	m_nCurrentActor = 0;
-	for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
-		if (pVehicles[i]) {
-			CWorld::Remove(pVehicles[i]);
-			delete pVehicles[i];
-			pVehicles[i] = nil;
+}
+
+static void
+RemoveMovieVehicles(void)
+{
+	for (int i = 0; i < CSceneEdit::NUM_VEHICLES_IN_MOVIE; i++) {
+		if (CSceneEdit::pVehicles[i]) {
+			CWorld::Remove(CSceneEdit::pVehicles[i]);
+			delete CSceneEdit::pVehicles[i];
+			CSceneEdit::pVehicles[i] = nil;
 		}
 	}
-	m_nCurrentVehicle = 0;
-	m_vecGotoPosition = CVector(0.0f, 0.0f, 0.0f);
-	m_nCurrentMovieCommand = MOVIE_DO_NOTHING;
-	m_bDrawGotoArrow = false;
 }
 
 void CSceneEdit::ReInitialise(void)
@@ -210,19 +176,8 @@ void CSceneEdit::ReInitialise(void)
 	m_nCurrentMovieCommand = MOVIE_DO_NOTHING;
 	m_nNumActors = 0;
 	m_nNumVehicles = 0;
-	for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-		if (pActors[i]) {
-			CPopulation::RemovePed(pActors[i]);
-			pActors[i] = nil;
-		}
-	}
-	for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
-		if (pVehicles[i]) {
-			CWorld::Remove(pVehicles[i]);
-			delete pVehicles[i];
-			pVehicles[i] = nil;
-		}
-	}
+	RemoveMovieActors();
+	RemoveMovieVehicles();
 	for (int i = 0; i < NUM_COMMANDS_IN_MOVIE; i++) {
 		Movie[i].m_nCommandId = MOVIE_DO_NOTHING;
 		Movie[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
@@ -251,6 +206,15 @@ void CSceneEdit::Update(void)
 		}
 		PlayBack();
 	}
+}
+
+static void
+SetCommandColour(int16 nCommandDrawn)
+{
+	if (nCommandDrawn == CSceneEdit::m_nCurrentCommand)
+		CFont::SetColor(CRGBA(156, 91, 40, 255));
+	else
+		CFont::SetColor(CRGBA(193, 164, 120, 255));
 }
 
 void CSceneEdit::Draw(void)
@@ -331,15 +295,33 @@ void CSceneEdit::Draw(void)
 #else
 		CFont::PrintString(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH-COMMAND_NAME_X_RIGHT) + SHADOW_OFFSET, SCREEN_SCALE_FROM_BOTTOM(DEFAULT_SCREEN_HEIGHT-COMMAND_NAME_Y) + SHADOW_OFFSET + i * COMMAND_NAME_HEIGHT, wstr);
 #endif
-		if (nCommandDrawn == m_nCurrentCommand)
-			CFont::SetColor(CRGBA(156, 91, 40, 255));
-		else
-			CFont::SetColor(CRGBA(193, 164, 120, 255));
+		SetCommandColour(nCommandDrawn);
 #ifdef FIX_BUGS
 		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(COMMAND_NAME_X_RIGHT), SCREEN_SCALE_Y(COMMAND_NAME_Y + i * COMMAND_NAME_HEIGHT), wstr);
 #else
 		CFont::PrintString(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH-COMMAND_NAME_X_RIGHT), SCREEN_SCALE_FROM_BOTTOM(DEFAULT_SCREEN_HEIGHT-COMMAND_NAME_Y) + i * COMMAND_NAME_HEIGHT, wstr);
 #endif
+	}
+}
+
+static void
+ProcessGetOutCommand(void)
+{
+	if (CSceneEdit::m_bActorSelected) {
+		if (CSceneEdit::pActors[CSceneEdit::m_nActor]->bInVehicle) {
+			CSceneEdit::pActors[CSceneEdit::m_nActor]->SetObjective(OBJECTIVE_LEAVE_CAR);
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands].m_nCommandId = CSceneEdit::MOVIE_GET_OUT_CAR;
+			CSceneEdit::Movie[CSceneEdit::m_nNumMovieCommands++].m_nActorId = CSceneEdit::m_nActor;
+		}
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
+	}
+	if (CPad::GetPad(1)->GetCircleJustDown()) {
+		CSceneEdit::pVehicles[CSceneEdit::m_nVehicle] = nil;
+		CSceneEdit::m_nVehicle = -1;
+		CSceneEdit::pActors[CSceneEdit::m_nActor] = nil;
+		CSceneEdit::m_nActor = -1;
+		CSceneEdit::m_bCommandActive = false;
 	}
 }
 
@@ -657,22 +639,7 @@ void CSceneEdit::ProcessCommand(void)
 		break;
 	case MOVIE_GET_OUT_CAR:
 		SelectActor();
-		if (m_bActorSelected) {
-			if (pActors[m_nActor]->bInVehicle) {
-				pActors[m_nActor]->SetObjective(OBJECTIVE_LEAVE_CAR);
-				Movie[m_nNumMovieCommands].m_nCommandId = MOVIE_GET_OUT_CAR;
-				Movie[m_nNumMovieCommands++].m_nActorId = m_nActor;
-			}
-			m_nActor = -1;
-			m_bCommandActive = false;
-		}
-		if (CPad::GetPad(1)->GetCircleJustDown()) {
-			pVehicles[m_nVehicle] = nil;
-			m_nVehicle = -1;
-			pActors[m_nActor] = nil;
-			m_nActor = -1;
-			m_bCommandActive = false;
-		}
+		ProcessGetOutCommand();
 		break;
 	case MOVIE_KILL:
 		if (!m_bActorSelected) {
@@ -780,171 +747,6 @@ void CSceneEdit::ProcessCommand(void)
 	}
 }
 
-void CSceneEdit::PlayBack(void)
-{
-	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
-	if (m_nCurrentMovieCommand >= m_nNumMovieCommands) {
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_nCurrentCommand = MOVIE_DO_NOTHING;
-			m_bRecording = true;
-			ReInitialise();
-		}
-		return;
-	}
-	switch (m_nCurrentCommand) {
-	case MOVIE_DO_NOTHING:
-	case MOVIE_MOVE_ACTOR:
-	case MOVIE_SELECT_ACTOR:
-	case MOVIE_DELETE_ACTOR:
-	case MOVIE_MOVE_VEHICLE:
-	case MOVIE_SELECT_VEHICLE:
-	case MOVIE_DELETE_VEHICLE:
-		break;
-	case MOVIE_NEW_ACTOR:
-	{
-		m_nPedmodelId = Movie[m_nCurrentMovieCommand].m_nModelIndex;
-		m_vecCurrentPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		if (!CStreaming::HasModelLoaded(m_nPedmodelId)) {
-			CStreaming::RequestModel(m_nPedmodelId, 0);
-#ifdef FIX_BUGS
-			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-			break;
-		}
-		CPed* pPed = new CCivilianPed(PEDTYPE_SPECIAL, m_nPedmodelId);
-		pPed->CharCreatedBy = MISSION_CHAR;
-		CWorld::Add(pPed);
-		pPed->SetPosition(m_vecCurrentPosition);
-		pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-		for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-			if (pActors[i] == nil) {
-				m_nActor = i;
-				pActors[i] = pPed;
-				break;
-			}
-		}
-		m_nNumActors++;
-		m_nCurrentMovieCommand++;
-		break;
-	}
-	case MOVIE_NEW_VEHICLE:
-	{
-		m_nVehiclemodelId = Movie[m_nCurrentMovieCommand].m_nModelIndex;
-		m_vecCurrentPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		if (!CStreaming::HasModelLoaded(m_nVehiclemodelId)) {
-			CStreaming::RequestModel(m_nVehiclemodelId, 0);
-#ifdef FIX_BUGS
-			CStreaming::LoadAllRequestedModels(false); // otherwise gets stuck :(
-#endif
-			break;
-		}
-		CVehicle* pVehicle = new CAutomobile(m_nVehiclemodelId, MISSION_VEHICLE);
-		pVehicle->SetStatus(STATUS_PHYSICS);
-		pVehicle->SetPosition(m_vecCurrentPosition);
-		pVehicle->SetOrientation(0.0f, 0.0f, 0.0f);
-		CWorld::Add(pVehicle);
-		for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
-			if (pVehicles[i] == nil) {
-				m_nVehicle = i;
-				pVehicles[i] = pVehicle;
-				break;
-			}
-		}
-		m_nNumVehicles++;
-		m_nCurrentMovieCommand++;
-		break;
-	}
-	case MOVIE_GIVE_WEAPON:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		m_nWeaponType = Movie[m_nCurrentMovieCommand].m_nModelIndex;
-		pActors[m_nActor]->GiveWeapon((eWeaponType)m_nWeaponType, 1000);
-		pActors[m_nActor]->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pActors[m_nActor]->GetWeapon()->m_eWeaponType)->m_nModelId);
-		pActors[m_nActor]->SetCurrentWeapon(m_nWeaponType);
-		m_nCurrentMovieCommand++;
-		break;
-	case MOVIE_GOTO:
-	case MOVIE_GOTO_WAIT:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		m_vecGotoPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		if (pActors[m_nActor]->bInVehicle) {
-			if (pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission != MISSION_GOTOCOORDS &&
-				pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission != MISSION_GOTOCOORDS_STRAIGHT) {
-				if ((pActors[m_nActor]->m_pMyVehicle->GetPosition() - m_vecGotoPosition).Magnitude() < 5.0f) {
-					if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pActors[m_nActor]->m_pMyVehicle, m_vecGotoPosition, false))
-						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;
-					else
-						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS;
-					pActors[m_nActor]->m_pMyVehicle->SetStatus(STATUS_PHYSICS);
-					pActors[m_nActor]->m_pMyVehicle->bEngineOn = true;
-					pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCruiseSpeed = Max(16, pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCruiseSpeed);
-					pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
-					if (m_nCurrentCommand != MOVIE_GOTO_WAIT)
-						++m_nCurrentMovieCommand;
-				}
-				else
-					++m_nCurrentMovieCommand;
-			}
-		}
-		else {
-			if (pActors[m_nActor]->m_objective != OBJECTIVE_GOTO_AREA_ON_FOOT) {
-				pActors[m_nActor]->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, m_vecGotoPosition);
-				++m_nCurrentMovieCommand;
-			}
-		}
-		break;
-	case MOVIE_GET_IN_CAR:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		if (!pActors[m_nActor]->bInVehicle){
-			m_nVehicle = Movie[m_nCurrentMovieCommand].m_nVehicleId;
-			pActors[m_nActor]->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, pVehicles[m_nVehicle]);
-		}
-		else
-			++m_nCurrentMovieCommand;
-		break;
-	case MOVIE_GET_OUT_CAR:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		if (pActors[m_nActor]->bInVehicle)
-			pActors[m_nActor]->SetObjective(OBJECTIVE_LEAVE_CAR);
-		else
-			++m_nCurrentMovieCommand;
-		break;
-	case MOVIE_KILL:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		m_nActor2 = Movie[m_nCurrentMovieCommand].m_nActor2Id;
-		pActors[m_nActor]->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, pActors[m_nActor2]);
-		if (pActors[m_nActor2]->GetPedState() == PED_DEAD)
-			++m_nCurrentMovieCommand;
-		break;
-	case MOVIE_FLEE:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		m_nActor2 = Movie[m_nCurrentMovieCommand].m_nActor2Id;
-		pActors[m_nActor]->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS, pActors[m_nActor2]);
-		++m_nCurrentMovieCommand;
-		break;
-	case MOVIE_WAIT:
-		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
-		pActors[m_nActor]->SetObjective(OBJECTIVE_WAIT_ON_FOOT);
-		++m_nCurrentMovieCommand;
-		break;
-	case MOVIE_POSITION_CAMERA:
-		TheCamera.Cams[TheCamera.ActiveCam].Source = Movie[m_nCurrentMovieCommand].m_vecPosition;
-		m_vecCamHeading = Movie[m_nCurrentMovieCommand].m_vecCamera;
-		TheCamera.Cams[TheCamera.ActiveCam].Front = m_vecCamHeading;
-		++m_nCurrentMovieCommand;
-		break;
-	case MOVIE_SET_CAMERA_TARGET:
-		m_bCameraFollowActor = true;
-		TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity = pActors[Movie[m_nNumMovieCommands].m_nActorId];
-		TheCamera.pTargetEntity = pActors[Movie[m_nNumMovieCommands].m_nActorId];
-		TheCamera.m_bLookingAtPlayer = false;
-		++m_nCurrentMovieCommand;
-		break;
-	case MOVIE_SELECT_CAMERA_MODE:
-		m_bCommandActive = false; // this is wrong
-		break;
-	}
-}
-
 void CSceneEdit::ClearForNewCommand(void)
 {
 	m_nActor = -1;
@@ -955,173 +757,5 @@ void CSceneEdit::ClearForNewCommand(void)
 	m_bVehicleSelected = false;
 	m_bDrawGotoArrow = false;
 }
-void CSceneEdit::SelectActor(void)
-{
-	m_bActorSelected = false;
-	if (m_nActor != -1) {
-		if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
-			CPed* pPed;
-			do {
-				if (--m_nActor < 0)
-					m_nActor = NUM_ACTORS_IN_MOVIE - 1;
-				pPed = pActors[m_nActor];
-			} while (pPed == nil);
-			TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - m_vecCamHeading;
-		}
-		else if (CPad::GetPad(1)->GetRightShoulder1JustDown()) {
-			CPed* pPed;
-			do {
-				if (++m_nActor == NUM_ACTORS_IN_MOVIE)
-					m_nActor = 0;
-				pPed = pActors[m_nActor];
-			} while (pPed == nil);
-			TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - m_vecCamHeading;
-		}
-		m_vecCurrentPosition = pActors[m_nActor]->GetPosition();
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_bActorSelected = true;
-			m_bCommandActive = false;
-		}
-		else if (CPad::GetPad(1)->GetCircleJustDown()) {
-			m_nActor = -1;
-		}
-	}
-	else if (m_nNumActors != 0) {
-		for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-			if (pActors[i] != nil) {
-				m_nActor = i;
-				break;
-			}
-		}
-		TheCamera.Cams[TheCamera.ActiveCam].Source = pActors[m_nActor]->GetPosition() - m_vecCamHeading;
-		if (m_nNumActors == 1) {
-			m_bActorSelected = true;
-			m_bCommandActive = false;
-		}
-	}
-	else {
-		m_bCommandActive = false;
-	}
-}
 
-void CSceneEdit::SelectActor2(void)
-{
-	m_bActor2Selected = false;
-	if (m_nNumActors <= 1) {
-		m_bCommandActive = false;
-		return;
-	}
-	if (m_nActor2 != -1) {
-		if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
-			CPed* pPed;
-			do {
-				if (--m_nActor2 < 0)
-					m_nActor2 = NUM_ACTORS_IN_MOVIE - 1;
-				pPed = pActors[m_nActor2];
-			} while (pPed == nil || pPed == pActors[m_nActor]);
-			TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - m_vecCamHeading;
-		}
-		else if (CPad::GetPad(1)->GetRightShoulder1JustDown()) {
-			CPed* pPed;
-			do {
-				if (++m_nActor2 == NUM_ACTORS_IN_MOVIE)
-					m_nActor2 = 0;
-				pPed = pActors[m_nActor2];
-			} while (pPed == nil || pPed == pActors[m_nActor]);
-			TheCamera.Cams[TheCamera.ActiveCam].Source = pPed->GetPosition() - m_vecCamHeading;
-		}
-		m_vecCurrentPosition = pActors[m_nActor2]->GetPosition();
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_bActor2Selected = true;
-			m_bCommandActive = false;
-		}
-		else if (CPad::GetPad(1)->GetCircleJustDown()) {
-			m_nActor2 = -1;
-		}
-	}
-	else {
-		for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-			if (pActors[i] != nil && pActors[m_nActor] != pActors[i] ) {
-				m_nActor2 = i;
-				break;
-			}
-		}
-		TheCamera.Cams[TheCamera.ActiveCam].Source = pActors[m_nActor2]->GetPosition() - m_vecCamHeading;
-	}
-}
-
-void CSceneEdit::SelectVehicle(void)
-{
-	m_bVehicleSelected = false;
-	if (m_nVehicle != -1) {
-		if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
-			CVehicle* pVehicle;
-			do {
-				if (--m_nVehicle < 0)
-					m_nVehicle = NUM_VEHICLES_IN_MOVIE - 1;
-				pVehicle = pVehicles[m_nVehicle];
-			} while (pVehicle == nil);
-		}
-		else if (CPad::GetPad(1)->GetRightShoulder1JustDown()) {
-			CVehicle* pVehicle;
-			do {
-				if (++m_nVehicle == NUM_VEHICLES_IN_MOVIE)
-					m_nVehicle = 0;
-				pVehicle = pVehicles[m_nVehicle];
-			} while (pVehicle == nil);
-		}
-		m_vecCurrentPosition = pVehicles[m_nVehicle]->GetPosition();
-		TheCamera.Cams[TheCamera.ActiveCam].Source = pVehicles[m_nVehicle]->GetPosition() - m_vecCamHeading;
-		if (CPad::GetPad(1)->GetTriangleJustDown()) {
-			m_bVehicleSelected = true;
-			m_bCommandActive = false;
-		}
-		else if (CPad::GetPad(1)->GetCircleJustDown()) {
-			m_nVehicle = -1;
-		}
-	}
-	else if (m_nNumVehicles != 0) {
-		for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-			if (pVehicles[i] != nil) {
-				m_nVehicle = i;
-				break;
-			}
-		}
-	}
-}
-
-bool CSceneEdit::SelectWeapon(void)
-{
-	if (m_nWeaponType == WEAPONTYPE_UNARMED) {
-		m_nWeaponType = WEAPONTYPE_COLT45;
-		return false;
-	}
-	if (CPad::GetPad(1)->GetLeftShoulder1JustDown()) {
-		if (++m_nWeaponType >= WEAPONTYPE_DETONATOR)
-			m_nWeaponType = WEAPONTYPE_BASEBALLBAT;
-		pActors[m_nActor]->ClearWeapons();
-		pActors[m_nActor]->GiveWeapon((eWeaponType)m_nWeaponType, 1000);
-		pActors[m_nActor]->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pActors[m_nActor]->GetWeapon()->m_eWeaponType)->m_nModelId);
-		pActors[m_nActor]->SetCurrentWeapon(m_nWeaponType);
-	}
-	else if (CPad::GetPad(1)->GetRightShoulder1JustDown()){
-		if (--m_nWeaponType <= WEAPONTYPE_UNARMED)
-			m_nWeaponType = WEAPONTYPE_GRENADE;
-		pActors[m_nActor]->ClearWeapons();
-		pActors[m_nActor]->GiveWeapon((eWeaponType)m_nWeaponType, 1000);
-		pActors[m_nActor]->AddWeaponModel(CWeaponInfo::GetWeaponInfo(pActors[m_nActor]->GetWeapon()->m_eWeaponType)->m_nModelId);
-		pActors[m_nActor]->SetCurrentWeapon(m_nWeaponType);
-	}
-	if (CPad::GetPad(1)->GetTriangleJustDown()) {
-		m_bCommandActive = false;
-		return true;
-	}
-	if (CPad::GetPad(1)->GetCircleJustDown()) {
-		pActors[m_nActor]->ClearWeapons();
-		m_nWeaponType = WEAPONTYPE_UNARMED;
-		m_bCommandActive = false;
-		return false;
-	}
-	return false;
-}
 #endif

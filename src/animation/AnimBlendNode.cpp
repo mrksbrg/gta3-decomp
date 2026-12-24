@@ -13,6 +13,12 @@ CAnimBlendNode::Init(void)
 	association = nil;
 }
 
+static float
+FindPartOfKeyFrame(KeyFrame *keyFrame, float remainingTime)
+{
+	return keyFrame->deltaTime == 0.0f ? 0.0f : (keyFrame->deltaTime - remainingTime)/keyFrame->deltaTime;
+}
+
 bool
 CAnimBlendNode::Update(CVector &trans, CQuaternion &rot, float weight)
 {
@@ -33,7 +39,7 @@ CAnimBlendNode::Update(CVector &trans, CQuaternion &rot, float weight)
 
 	KeyFrameTrans *kfA = (KeyFrameTrans*)sequence->GetKeyFrame(frameA);
 	KeyFrameTrans *kfB = (KeyFrameTrans*)sequence->GetKeyFrame(frameB);
-	float t = kfA->deltaTime == 0.0f ? 0.0f : (kfA->deltaTime - remainingTime)/kfA->deltaTime;
+	float t = FindPartOfKeyFrame(kfA, remainingTime);
 	if(sequence->type & CAnimBlendSequence::KF_TRANS){
 		trans = kfB->translation + t*(kfA->translation - kfB->translation);
 		trans *= blend;

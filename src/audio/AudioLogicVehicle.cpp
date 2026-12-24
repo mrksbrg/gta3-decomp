@@ -439,6 +439,19 @@ FindFourWheelDriveTraction(CAutomobile *automobile)
 }
 
 static float
+FindFrontWheelDriveTraction(CAutomobile *automobile)
+{
+	float traction = 0.0f;
+
+	if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
+		traction += 0.1f;
+	if (automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] == WHEEL_STATE_SPINNING)
+		traction += 0.1f;
+
+	return traction;
+}
+
+static float
 FindSpinningWheelTraction(CAutomobile *automobile, cTransmission *transmission)
 {
 	float traction = 0.0f;
@@ -448,10 +461,7 @@ FindSpinningWheelTraction(CAutomobile *automobile, cTransmission *transmission)
 		traction = FindFourWheelDriveTraction(automobile);
 		break;
 	case 'F':
-		if (automobile->m_aWheelState[CARWHEEL_FRONT_LEFT] == WHEEL_STATE_SPINNING)
-			traction += 0.1f;
-		if (automobile->m_aWheelState[CARWHEEL_FRONT_RIGHT] == WHEEL_STATE_SPINNING)
-			traction += 0.1f;
+		traction = FindFrontWheelDriveTraction(automobile);
 		break;
 	case 'R':
 		if (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] == WHEEL_STATE_SPINNING)
@@ -825,6 +835,12 @@ CountSlippingWheels(CAutomobile *automobile)
 	return wheelInUseCounter;
 }
 
+static bool
+HasLostRearGrip(CAutomobile *automobile)
+{
+	return (automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL) || (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL);
+}
+
 static bool8
 HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 {
@@ -841,7 +857,7 @@ HasLostTraction(CAutomobile *automobile, cTransmission *transmission)
 			lostTraction = TRUE;
 		break;
 	case 'R':
-		if ((automobile->m_aWheelState[CARWHEEL_REAR_LEFT] != WHEEL_STATE_NORMAL) || (automobile->m_aWheelState[CARWHEEL_REAR_RIGHT] != WHEEL_STATE_NORMAL))
+		if (HasLostRearGrip(automobile))
 			lostTraction = TRUE;
 		break;
 	default:

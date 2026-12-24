@@ -218,21 +218,33 @@ CPostFX::Close(void)
 #endif
 }
 
+static void
+SetUpOverlay(RwRaster *raster)
+{
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+}
+
+static void
+DrawOverlay(void)
+{
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+
+	RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, Vertex, 4, Index, 6);
+}
+
 void
 CPostFX::RenderOverlayBlur(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 {
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pFrontBuffer);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	SetUpOverlay(pFrontBuffer);
 
 	RwIm2DVertexSetIntRGBA(&Vertex[0], r, g, b, a);
 	RwIm2DVertexSetIntRGBA(&Vertex[1], r, g, b, a);
 	RwIm2DVertexSetIntRGBA(&Vertex[2], r, g, b, a);
 	RwIm2DVertexSetIntRGBA(&Vertex[3], r, g, b, a);
 
-	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-
-	RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, Vertex, 4, Index, 6);
+	DrawOverlay();
 }
 
 void
@@ -251,17 +263,13 @@ CPostFX::RenderOverlaySimple(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 	RwIm2DVertexSetIntRGBA(&Vertex[2], r, g, b, a);
 	RwIm2DVertexSetIntRGBA(&Vertex[3], r, g, b, a);
 
-	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-
-	RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, Vertex, 4, Index, 6);
+	DrawOverlay();
 }
 
 void
 CPostFX::RenderOverlaySniper(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 {
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pFrontBuffer);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	SetUpOverlay(pFrontBuffer);
 
 	RwIm2DVertexSetIntRGBA(&Vertex[0], r, g, b, 80);
 	RwIm2DVertexSetIntRGBA(&Vertex[1], r, g, b, 80);
@@ -332,8 +340,7 @@ CPostFX::RenderMotionBlur(RwCamera *cam, uint32 blur)
 	if(blur == 0)
 		return;
 
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pFrontBuffer);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	SetUpOverlay(pFrontBuffer);
 	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
@@ -398,6 +405,35 @@ KeepPictureForNextFrame(RwCamera *cam, int32 type)
 		CPostFX::bJustInitialised = true;
 }
 
+static void
+PrepareToRender(RwCamera *cam)
+{
+	if(CPostFX::NeedBackBuffer())
+		CPostFX::GetBackBuffer(cam);
+
+	DefinedState();
+
+	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+}
+
+static void
+RenderBlurAndRestoreStates(RwCamera *cam, uint32 bluralpha)
+{
+	if(CPostFX::MotionBlurOn)
+		if(!CPostFX::bJustInitialised)
+			CPostFX::RenderMotionBlur(cam, bluralpha);
+
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+}
+
 void
 CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blur, int32 type, uint32 bluralpha)
 {
@@ -441,15 +477,7 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 	assert(pFrontBuffer);
 	assert(pBackBuffer);
 
-	if(NeedBackBuffer())
-		GetBackBuffer(cam);
-
-	DefinedState();
-
-	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+	PrepareToRender(cam);
 
 	if(type == MOTION_BLUR_SNIPER){
 		if(!bJustInitialised)
@@ -475,16 +503,7 @@ CPostFX::Render(RwCamera *cam, uint32 red, uint32 green, uint32 blue, uint32 blu
 	}
 
 	// TODO? maybe we want this even without motion blur on sometimes?
-	if(MotionBlurOn)
-		if(!bJustInitialised)
-			RenderMotionBlur(cam, bluralpha);
-
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, nil);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+	RenderBlurAndRestoreStates(cam, bluralpha);
 
 	KeepPictureForNextFrame(cam, type);
 

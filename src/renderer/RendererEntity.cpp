@@ -41,12 +41,18 @@ CRenderer::RenderOneRoad(CEntity *e)
 	}
 }
 
+static bool
+IsPedDriving(CPed *ped)
+{
+	return ped && ped->m_nPedState == PED_DRIVING;
+}
+
 static void
 RenderPedsInVehicle(CVehicle *veh)
 {
 	int i;
 
-	if(veh->pDriver && veh->pDriver->m_nPedState == PED_DRIVING)
+	if(IsPedDriving(veh->pDriver))
 		veh->pDriver->Render();
 	for(i = 0; i < 8; i++)
 		if(veh->pPassengers[i] && veh->pPassengers[i]->m_nPedState == PED_DRIVING)
@@ -70,6 +76,18 @@ PrepareToRenderEntity(CEntity *e)
 		BACKFACE_CULLING_OFF;
 	}
 	return resetLights;
+}
+
+static void
+RenderAlphaPartsOfVehicle(CEntity *e)
+{
+	if(e->IsVehicle()){
+		BACKFACE_CULLING_OFF;
+		e->bImBeingRendered = true;
+		CVisibilityPlugins::RenderAlphaAtomics();
+		e->bImBeingRendered = false;
+		BACKFACE_CULLING_ON;
+	}
 }
 
 void
@@ -126,13 +144,7 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 #endif
 	e->Render();
 
-	if(e->IsVehicle()){
-		BACKFACE_CULLING_OFF;
-		e->bImBeingRendered = true;
-		CVisibilityPlugins::RenderAlphaAtomics();
-		e->bImBeingRendered = false;
-		BACKFACE_CULLING_ON;
-	}
+	RenderAlphaPartsOfVehicle(e);
 
 	e->RemoveLighting(resetLights);
 

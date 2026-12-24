@@ -341,18 +341,26 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
 
 
 
+static const char*
+GetFileMode(RwStreamAccessType accessType)
+{
+	switch(accessType){
+	case rwSTREAMREAD: return "rb";
+	case rwSTREAMWRITE: return "wb";
+	case rwSTREAMAPPEND: return "ab";
+	default: return nil;
+	}
+}
+
 RwStream *RwStreamOpen(RwStreamType type, RwStreamAccessType accessType, const void *pData) {
 	StreamFile *file;
 	StreamMemory *mem;
 	RwMemory *memargs;
 	const char *mode;
 
-	switch(accessType){
-	case rwSTREAMREAD: mode = "rb"; break;
-	case rwSTREAMWRITE: mode = "wb"; break;
-	case rwSTREAMAPPEND: mode = "ab"; break;
-	default: return nil;
-	}
+	mode = GetFileMode(accessType);
+	if (!mode)
+		return nil;
 
 	// oh god this is horrible. librw streams really need fixing
 	switch(type){
