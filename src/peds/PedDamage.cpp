@@ -109,11 +109,17 @@ FlyFromCar(CEntity *damagedBy, eWeaponType method, float &dieDelta, float &dieSp
 	}
 }
 
+static bool
+IsNotHitFromLeft(ePedPieceTypes pedPiece, int random)
+{
+	return (pedPiece != PEDPIECE_LEFTARM || random <= 1)
+		&& (pedPiece != PEDPIECE_MID || random != 1);
+}
+
 static void
 FindAnimOfHitFromFront(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
 {
-	if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-		&& (pedPiece != PEDPIECE_MID || random != 1)) {
+	if (IsNotHitFromLeft(pedPiece, random)) {
 		if (pedPiece == PEDPIECE_RIGHTARM && random > 1
 			|| pedPiece == PEDPIECE_MID && random == 2)
 	
