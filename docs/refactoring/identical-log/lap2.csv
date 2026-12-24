@@ -2453,3 +2453,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,EndCarJacking,src/peds/PedCloseCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::PedAnimDoorCloseCB,src/peds/PedCloseCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCloseCarDoor.cpp: CEntity::GetClump is gone; CPed::PedAnimDoorCloseCB differs; CPed::PedAnimDoorCloseCB is new
 2026-12-24,,P,CPed::SetSeekBoatPosition,src/peds/PedCarDoor.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::ProcessAnimGroups,src/peds/PlayerAnim.cpp,identical,19.44.35230,d06a7ceb3560,
