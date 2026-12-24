@@ -769,3 +769,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,N,CStreaming::LoadAllRequestedModels,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CControllerConfigManager::GetIsKeyboardKeyDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsKeyboardKeyDown differs
 2026-12-24,,G,CControllerConfigManager::GetIsMouseButtonDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsMouseButtonDown differs
+2026-12-24,,G,CControllerConfigManager::GetIsMouseButtonUp,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsMouseButtonUp differs
