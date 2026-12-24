@@ -326,6 +326,12 @@ DropVehicle(int id)
 		CStreaming::RemoveTxd(CModelInfo::GetModelInfo(id)->GetTxdSlot());
 }
 
+static bool
+IsVehicleDroppable(int32 id)
+{
+	return (CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 || CStreaming::GetAvailableVehicleSlot() == -1;
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
@@ -356,7 +362,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
 			   ms_numVehiclesLoaded >= desiredNumVehiclesLoaded &&
 			   !RemoveLoadedVehicle() &&
-			   ((ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 || GetAvailableVehicleSlot() == -1)){
+			   IsVehicleDroppable(id)){
 				DropVehicle(id);
 			}else{
 				MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
