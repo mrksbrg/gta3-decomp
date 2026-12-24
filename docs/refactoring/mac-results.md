@@ -15,6 +15,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 02:06 PASSED: campaign/mac-04 at 578a99d0b4cccefaeed17d46a9dcb33545733f85, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 97 of 97
+- 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76 and campaign/mac-04 at 578a99d0b4, merged together with master b8e6ab6d70, 97 of 97
 - 2026-12-24 01:02 PASSED: campaign/mac-04 at 66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
 - 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751 and campaign/mac-04 at 66d4cb321f, merged together with master b8e6ab6d70, 91 of 91
 - 2026-12-24 00:36 NOT READY: campaign/mac-04 at c4599a92d8ebdbd7cb09f58992a15197a78f90cc passed 91 of 91, but holds the commits to undo above or below this line
@@ -414,3 +416,16 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `5797605e71422a7c5724cce9579b8229cad4b2dd` | refactor(SceneEditSelect): simplify ChooseActorWithPad | identical code | passed |
 | `66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5` | refactor(SceneEditSelect): simplify ChooseVehicleWithPad | identical code | passed |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5` | 100 commits | all 91 runs, merged with 4c0b9a7751 | passed |
+| `fe474948cfb13edc42ddcf0f814e30762060919b` | refactor(Garages): simplify CGarages::IsPointWithinAnyGarage | identical code | passed |
+| `2f50297339964832ca146cd74db5171937929fcf` | refactor(Garages): simplify CGarage::PlayerArrestedOrDied | identical code | passed |
+| `9a48d18cf44885c52cdd312fac29a753aa8ae09e` | refactor(Garages): simplify CGarages::CloseHideOutGaragesBeforeSave | identical code | passed |
+| `acc8047958b475cd2d450c53b322c34f648c044c` | refactor(Script3): simplify CRunningScript::ProcessCommands500To599 | identical code | passed |
+| `84be6f1eade45b2940acd3b0fda976afdb13bd2f` | refactor(Script3): simplify CRunningScript::ProcessCommands500To599 | identical code | passed |
+| `9960bef4ebb2e437fde3016abe55de22136ffa3e` | refactor(events): simplify PressStickKeys | identical code | passed |
+| `fe424ef8a8504497b175c302c70451b38ccc9890` | refactor(events): simplify ReleaseStickKeys | identical code | passed |
+| `b9d9adea139edc634337889c16b0edcf9bf217af` | refactor(events): simplify HandleKeyUp | identical code | passed |
+| `031b11d928cb5d3ca01e85676bfe8865093896d3` | refactor(events): simplify HandleKeyDown | identical code | passed |
+| `c04543f16abcdaf5cda0cddd3ad02c53852fa35c` | refactor(events): simplify HandleKeyUp | identical code | passed |
+| `fd599f97fc599185eae2908e88af33b3facbd065` | refactor(Garages): split src/control/GaragesCamera.cpp, src/control/GaragesCollect.cpp off | identical code | passed |
+| `578a99d0b4cccefaeed17d46a9dcb33545733f85` | refactor(Renderer): split src/renderer/RendererCull.cpp off | identical code | passed |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..578a99d0b4cccefaeed17d46a9dcb33545733f85` | 115 commits | all 97 runs, merged with 30dcccbb76 | passed |
