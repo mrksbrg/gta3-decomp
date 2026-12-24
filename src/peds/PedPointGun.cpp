@@ -82,6 +82,15 @@ CPed::SetPointGunAt(CEntity *to)
 		Say(SOUND_PED_ATTACK);
 }
 
+static void
+AimWithArmIfPossible(CPed *ped, CWeaponInfo *weaponInfo)
+{
+	if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
+		ped->m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
+	else
+		ped->m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
+}
+
 void
 CPed::PointGunAt(void)
 {
@@ -94,10 +103,7 @@ CPed::PointGunAt(void)
 		weaponAssoc->SetCurrentTime(weaponInfo->m_fAnimLoopStart);
 		weaponAssoc->flags &= ~ASSOC_RUNNING;
 
-		if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
-			m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
-		else
-			m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
+		AimWithArmIfPossible(this, weaponInfo);
 	}
 }
 
