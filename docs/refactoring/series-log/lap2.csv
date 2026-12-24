@@ -242,3 +242,4 @@ lap2-240,src/peds/PedLeader.cpp,smell UpdateFromLeader does several things,2026-
 lap2-241,src/weapons/WeaponFire.cpp,smell Fire is nested deeply,2026-12-24 19:32,207226e430,8.63,0,2026-12-24 19:32,0a3efdf4d9,8.63,undone
 lap2-242,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is nested deeply,2026-12-24 19:32,d2596f5ffb,7.72,0,2026-12-24 19:32,29d9f18ff9,7.72,undone
 lap2-243,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does several things,2026-12-24 19:32,4b6093b248,7.6,0,2026-12-24 19:32,7a4c280674,7.6,undone
+lap2-244,src/peds/PedStartAttack.cpp,smell SetAttack does several things,2026-12-24 19:32,d69218609f,7.91,,,,,open
