@@ -209,6 +209,14 @@ UseScriptInterpolation(CCamera *camera)
 }
 #endif
 
+static bool
+IsCarInObjectiveUpright(CPed *ped)
+{
+	return ped->m_carInObjective &&
+	       ped->m_carInObjective->GetForward().x == 0.0f &&
+	       ped->m_carInObjective->GetForward().y == 0.0f;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -317,9 +325,7 @@ CCamera::StartTransition(int16 newMode)
 			break;
 		m_bUseTransitionBeta = true;
 		vehicleVertical = false;
-		if(((CPed*)pTargetEntity)->m_carInObjective &&
-		   ((CPed*)pTargetEntity)->m_carInObjective->GetForward().x == 0.0f &&
-		   ((CPed*)pTargetEntity)->m_carInObjective->GetForward().y == 0.0f)
+		if(IsCarInObjectiveUpright((CPed*)pTargetEntity))
 			vehicleVertical = true;
 		if(vehicleVertical){
 			Cams[ActiveCam].m_fTransitionBeta = 0.0f;

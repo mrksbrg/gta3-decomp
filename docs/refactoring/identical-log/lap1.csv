@@ -1230,3 +1230,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CFireManager::FindFurthestFire_NeverMindFireMen,src/core/Fire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFireManager::FindFurthestFire_NeverMindFireMen differs
 2026-12-24,,P,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsSlider.cpp: CMenuSlider::Draw differs
 2026-12-24,,P,CMenuManager::FadeIn,src/core/Frontend.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Frontend.cpp: CMenuManager::Draw differs
+2026-12-24,,P,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
