@@ -1870,6 +1870,15 @@ cSampleManager::GetStreamedFilePosition(uint8 nStream)
 	return 0;
 }
 
+static void
+LimitVolume(uint8 &vol)
+{
+	if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
+	if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
+		
+
+}
+
 void
 cSampleManager::SetStreamedVolumeAndPan(uint8 nVolume, uint8 nPan, bool8 nEffectFlag, uint8 nStream)
 {
@@ -1877,9 +1886,7 @@ cSampleManager::SetStreamedVolumeAndPan(uint8 nVolume, uint8 nPan, bool8 nEffect
 	
 	if ( m_bInitialised )
 	{
-		if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
-		if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
-		
+		LimitVolume(vol);
 		nStreamVolume[nStream] = vol;
 		nStreamPan[nStream]    = nPan;
 		
