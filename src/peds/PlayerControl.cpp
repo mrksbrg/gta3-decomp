@@ -36,6 +36,12 @@ IsNotFighting(PedState state)
 	return state != PED_ATTACK && state != PED_AIM_GUN && state != PED_FIGHT;
 }
 
+static bool
+IsAimingThroughScope()
+{
+	return TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER;
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -79,9 +85,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 	// Out of ammo, switch to another weapon
 	} else if (CWeaponInfo::GetWeaponInfo((eWeaponType)m_currentWeapon)->m_eWeaponFire != WEAPON_FIRE_MELEE) {
 		if (GetWeapon(m_currentWeapon).m_nAmmoTotal <= 0) {
-			if (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON
-				|| TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER
-				|| TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER)
+			if (IsAimingThroughScope())
 				return;
 
 			for (m_nSelectedWepSlot = m_currentWeapon - 1; m_nSelectedWepSlot >= 0; --m_nSelectedWepSlot) {
