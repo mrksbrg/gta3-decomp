@@ -5,11 +5,17 @@
 #include "General.h"
 #include "Ped.h"
 
+static bool
+IsEightBall(char *modelName)
+{
+	return !CGeneral::faststricmp(modelName, "eight") || !CGeneral::faststricmp(modelName, "eight2");
+}
+
 uint32
 cAudioManager::GetSpecialCharacterTalkSfx(uint32 modelIndex, uint16 sound)
 {
 	char *modelName = CModelInfo::GetModelInfo(modelIndex)->GetModelName();
-	if (!CGeneral::faststricmp(modelName, "eight") || !CGeneral::faststricmp(modelName, "eight2")) 
+	if (IsEightBall(modelName)) 
 		return GetEightBallTalkSfx(sound);
 	if (!CGeneral::faststricmp(modelName, "frankie"))
 		return GetSalvatoreTalkSfx(sound);
