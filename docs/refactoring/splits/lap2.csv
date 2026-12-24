@@ -109,3 +109,4 @@ src/peds/PedStartFight.cpp,src/peds/PedFight.cpp,28c2685663
 src/peds/PedAfterExit.cpp,src/peds/PedExitCar.cpp,9f3ef739d5
 src/peds/PedStartExitCar.cpp,src/peds/PedExitCar.cpp,9f3ef739d5
 src/peds/PedStepOutCar.cpp,src/peds/PedExitCar.cpp,9f3ef739d5
+src/vehicles/CranePickUp.cpp,src/vehicles/Cranes.cpp,d41f7bf2de
