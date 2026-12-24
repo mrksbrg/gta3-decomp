@@ -51,3 +51,5 @@ src/audio/AudioLogicBoatAndPlane.cpp,src/audio/AudioLogicVehicle.cpp,5ea76feaee
 src/audio/AudioLogicVehicleShared.h,src/audio/AudioLogicVehicle.cpp,5ea76feaee
 src/renderer/RendererSectorLists.cpp,src/renderer/Renderer.cpp,604fb2ae67
 src/renderer/RendererShared.h,src/renderer/Renderer.cpp,604fb2ae67
+src/audio/SampleBanks.cpp,src/audio/sampman_oal.cpp,7f27e72509
+src/audio/SampleReverb.cpp,src/audio/sampman_oal.cpp,7f27e72509
