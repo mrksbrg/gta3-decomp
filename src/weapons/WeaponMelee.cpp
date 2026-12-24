@@ -105,6 +105,12 @@ IsHitByBat(CPed *victimPed, bool isBat)
 	return victimPed->IsPlayer() && isBat;
 }
 
+static bool
+DiesOnGround(CPed *victimPed, bool anim2Playing)
+{
+	return victimPed->Dying() && !anim2Playing;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -212,7 +218,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 									shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
 								}
 							}
-							else if (victimPed->Dying() && !anim2Playing)
+							else if (DiesOnGround(victimPed, anim2Playing))
 							{
 								posOffset.Normalise();
 								victimPed->bIsStanding = false;
