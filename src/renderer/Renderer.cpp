@@ -1270,6 +1270,17 @@ IsNearCamera(float dx, float dy)
 	       dy > -65.0f && dy < 65.0f;
 }
 
+static void
+AddInvisibleEntityIfNear(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
+{
+	float dx, dy;
+	dx = ms_vecCameraPosition.x - ent->GetPosition().x;
+	dy = ms_vecCameraPosition.y - ent->GetPosition().y;
+	if(IsNearCamera(dx, dy) &&
+	   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
+		ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
+}
+
 void
 CRenderer::ScanSectorList(CPtrList *lists)
 {
@@ -1277,7 +1288,6 @@ CRenderer::ScanSectorList(CPtrList *lists)
 	CPtrList *list;
 	CEntity *ent;
 	int i;
-	float dx, dy;
 
 	for(i = 0; i < NUMSECTORENTITYLISTS; i++){
 		list = &lists[i];
@@ -1297,11 +1307,7 @@ CRenderer::ScanSectorList(CPtrList *lists)
 						break;
 					// fall through
 				case VIS_OFFSCREEN:
-					dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-					dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-					if(IsNearCamera(dx, dy) &&
-					   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
-						ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
+					AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 					break;
 				case VIS_STREAMME:
 					if(!CStreaming::ms_disableStreaming)
@@ -1337,8 +1343,6 @@ RequestModelWithPriority(CEntity *ent)
 static void
 AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
 {
-	float dx;
-	float dy;
 	switch(CRenderer::SetupEntityVisibility(ent)){
 	case VIS_VISIBLE:
 		CRenderer::InsertEntityIntoList(ent);
@@ -1348,11 +1352,7 @@ AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 
 			break;
 		// fall through
 	case VIS_OFFSCREEN:
-		dx = ms_vecCameraPosition.x - ent->GetPosition().x;
-		dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-		if(IsNearCamera(dx, dy) &&
-		   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
-			ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
+		AddInvisibleEntityIfNear(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
 		break;
 	case VIS_STREAMME:
 		RequestModelWithPriority(ent);
