@@ -71,6 +71,18 @@ NeedsJumpCutToFollowPed(int16 mode)
 	       mode == CCam::MODE_TOP_DOWN_PED;
 }
 
+static bool
+IsFirstPersonOrArrestMode(int16 ReqMode)
+{
+	return ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_M16_1STPERSON ||
+	       ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER ||
+	       ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
+	       ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -786,13 +798,7 @@ CCamera::CamControl(void)
 				switchByJumpCut = false;
 		}
 
-		if(ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_M16_1STPERSON ||
-		   ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER ||
-		   ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-		   ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-		   ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-		   ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
-		   ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO){
+		if(IsFirstPersonOrArrestMode(ReqMode)){
 			// Going into any 1st person mode is a jump cut
 			if(pTargetEntity->IsPed())
 				switchByJumpCut = true;
