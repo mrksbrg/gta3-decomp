@@ -173,11 +173,20 @@ CowerFromGunman(CPed *ped, CPed *pedWithGun)
 	LookAtGunman(ped, pedWithGun);
 }
 
+static void
+PutHandsUp(CPed *ped, CPed *pedWithGun)
+{
+	int waitTime;
+	waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
+	ped->SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
+	ped->Say(SOUND_PED_HANDS_UP);
+	StopAndLookAtGunman(ped, pedWithGun);
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
 	CPed *pedWithGun = (CPed*)entWithGun;
-	int waitTime;
 
 	if (IsIndifferentToGuns(this))
 		return;
@@ -215,10 +224,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 			&& CanReactToGun(this, pedWithGun)
 			&& IsNotAimingYet(this)) {
 
-			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
-			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
-			Say(SOUND_PED_HANDS_UP);
-			StopAndLookAtGunman(this, pedWithGun);
+			PutHandsUp(this, pedWithGun);
 
 			if (DropsMoneyFor(this, pedWithGun)) {
 				int money = CGeneral::GetRandomNumberInRange(100, 300);
