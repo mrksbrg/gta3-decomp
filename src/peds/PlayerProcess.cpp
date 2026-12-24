@@ -107,15 +107,21 @@ LookForBoatNearby(CPlayerPed *player)
 }
 
 static void
+RunSpeedTimer(CPlayerPed *player)
+{
+	if (player->m_nSpeedTimer) {
+		if (CTimer::GetTimeInMilliseconds() > player->m_nSpeedTimer)
+			player->m_bSpeedTimerFlag = true;
+	} else {
+		player->m_nSpeedTimer = CTimer::GetTimeInMilliseconds() + 500;
+	}
+}
+
+static void
 CheckHowLongPlayerStandsStill(CPlayerPed *player)
 {
 	if (player->m_vecMoveSpeed.Magnitude2D() < 0.1f) {
-		if (player->m_nSpeedTimer) {
-			if (CTimer::GetTimeInMilliseconds() > player->m_nSpeedTimer)
-				player->m_bSpeedTimerFlag = true;
-		} else {
-			player->m_nSpeedTimer = CTimer::GetTimeInMilliseconds() + 500;
-		}
+		RunSpeedTimer(player);
 	} else {
 		player->m_nSpeedTimer = 0;
 		player->m_bSpeedTimerFlag = false;
