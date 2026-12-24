@@ -127,6 +127,17 @@ void CSceneEdit::Initialise(void)
 	m_bDrawGotoArrow = false;
 }
 
+static void
+RemoveMovieActors(void)
+{
+	for (int i = 0; i < CSceneEdit::NUM_ACTORS_IN_MOVIE; i++) {
+		if (CSceneEdit::pActors[i]) {
+			CPopulation::RemovePed(CSceneEdit::pActors[i]);
+			CSceneEdit::pActors[i] = nil;
+		}
+	}
+}
+
 void CSceneEdit::ReInitialise(void)
 {
 	m_nVehiclemodelId = MI_INFERNUS;
@@ -147,12 +158,7 @@ void CSceneEdit::ReInitialise(void)
 	m_nCurrentMovieCommand = MOVIE_DO_NOTHING;
 	m_nNumActors = 0;
 	m_nNumVehicles = 0;
-	for (int i = 0; i < NUM_ACTORS_IN_MOVIE; i++) {
-		if (pActors[i]) {
-			CPopulation::RemovePed(pActors[i]);
-			pActors[i] = nil;
-		}
-	}
+	RemoveMovieActors();
 	for (int i = 0; i < NUM_VEHICLES_IN_MOVIE; i++) {
 		if (pVehicles[i]) {
 			CWorld::Remove(pVehicles[i]);
