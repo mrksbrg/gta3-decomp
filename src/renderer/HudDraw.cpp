@@ -657,6 +657,14 @@ BlendRocketSight()
 }
 
 static void
+StartMissionResult()
+{
+	BigMessageAlpha[0] = 0.0f;
+	BigMessageX[0] = SCALE_AND_CENTER_X_FIX(-60.0f);
+	BigMessageInUse[0] = 1.0f;
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -1243,9 +1251,7 @@ void CHud::Draw()
 #endif
 			}
 			else {
-				BigMessageAlpha[0] = 0.0f;
-				BigMessageX[0] = SCALE_AND_CENTER_X_FIX(-60.0f);
-				BigMessageInUse[0] = 1.0f;
+				StartMissionResult();
 			}
 		}
 		else {
