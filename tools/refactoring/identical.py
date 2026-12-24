@@ -131,7 +131,9 @@ class Compiler:
 # the file and line in these calls move with every step and are no behaviour
 STRING = rb'"(?:[^"\\\n]|\\.)*"'
 PLACES = [(re.compile(rb"(\bre3_assert\(\s*(?:" + STRING + rb"\s*)+,\s*)" + STRING + rb"\s*,\s*\d+"), rb'\1"",0'),
-          (re.compile(rb"(\bre3_trace\(\s*)" + STRING + rb"\s*,\s*\d+"), rb'\1"",0')]
+          (re.compile(rb"(\bre3_trace\(\s*)" + STRING + rb"\s*,\s*\d+"), rb'\1"",0'),
+          # librw's RWHERE, handed to every allocation: "file: " "x.cpp" " line: " "12"
+          (re.compile(rb'("file: "\s*' + STRING + rb'\s*" line: "\s*)"\d+"'), rb'\1"0"')]
 
 
 def worker():
