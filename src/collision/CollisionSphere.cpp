@@ -76,6 +76,12 @@ SetDepthInsideBox(const CColSphere &sph, const CColBox &box, const CVector &dist
 		point.depth = dz;
 }
 
+static bool
+IsInsideBox(int xpos, int ypos, int zpos)
+{
+	return xpos == 0 && ypos == 0 && zpos == 0;
+}
+
 bool
 CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
 {
@@ -104,7 +110,7 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 	           sph.center.z > box.max.z ? 2 :
 	           0;
 
-	if(xpos == 0 && ypos == 0 && zpos == 0){
+	if(IsInsideBox(xpos, ypos, zpos)){
 		// sphere is inside the box
 		p = (box.min + box.max)*0.5f;
 
