@@ -186,6 +186,15 @@ StandStillOrMoveHands(CPed *ped)
 	ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1000, 2500));
 }
 
+static void
+ChooseStallAnim(CPed *ped, AnimationId &animToPlay)
+{
+	if (ped->m_eventType == EVENT_ICECREAM)
+		animToPlay = ANIM_STD_CHAT;
+	else
+		animToPlay = ANIM_STD_XPRESS_SCRATCH;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -276,10 +285,7 @@ CPed::InvestigateEvent(void)
 						if (animAssoc) {
 							animAssoc->blendDelta = -8.0f;
 							animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-							if (m_eventType == EVENT_ICECREAM)
-								animToPlay = ANIM_STD_CHAT;
-							else
-								animToPlay = ANIM_STD_XPRESS_SCRATCH;
+							ChooseStallAnim(this, animToPlay);
 							CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, animToPlay,4.0f);
 							SetLookTimer(CGeneral::GetRandomNumberInRange(2000, 5000));
 
