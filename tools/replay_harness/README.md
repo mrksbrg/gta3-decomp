@@ -75,9 +75,12 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
 - `<trace>.draws.csv` is written beside every trace: per frame a hash of the texture names and
   render states of the 2D draws, the same for the immediate-mode 3D draws (shadows, particles,
   glass, water), and a hash of the vertices of those. Bullet trails are left out: the original
-  draws them differently from run to run. `gate.py` compares it when both builds
-  write it. `draws_baseline.py` installs the baseline's files and marks what varies in the original. With `-harness-detail` the detail log has one `T2` or `T3` line per draw. Models
+  draws them differently from run to run. `gate.py` compares it and
+  refuses a build that wrote none. `draws_baseline.py` installs the baseline's files and marks what varies in the original. With `-harness-detail` the detail log has one `T2` or `T3` line per draw. Models
   (atomics) are not covered.
+- The computer's own mouse stays out of a run, also when a game window comes to the foreground and
+  somebody clicks (since 2026-12-24; `TEST_REAL_MOUSE` in `harness.cpp` builds a game that
+  pretends this). `icons` puts radar icons on cars, people and objects; `probe` asks about every key.
 - `-harness-stack-draw=FRAME:CALL`: write the call stack of one 2D draw to
   `harness_stack.txt` (with the detail log's `D` lines, this finds who draws what).
 - `-harness-detail`: also writes `<trace>.detail.txt` with, per frame, each running

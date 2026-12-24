@@ -13,6 +13,7 @@ line text. A function they cannot trace is an error, never "nothing known".
 import collections
 import csv
 import difflib
+import functools
 import glob
 import io
 import os
@@ -130,8 +131,8 @@ def mapping(rel, before, source):
 # ---------------------------------------------------------------------------
 # the check of a split
 
-def conditions(text):
-    """[(function, the #if conditions around it)]"""
+def around(text):
+    """{line number: the #if conditions around it}"""
     lines, stack, at = cppscan.blank(text.replace("\r\n", "\n"), True).split("\n"), [], {}
     for i, l in enumerate(lines):
         at[i + 1] = tuple(stack)
@@ -145,6 +146,12 @@ def conditions(text):
             stack.pop()
         else:
             stack[-1] += " / %s %s" % (kind, rest)
+    return at
+
+
+def conditions(text):
+    """[(function, the #if conditions around it)]"""
+    at = around(text)
     return [(f, at[f.start]) for f in functions(text)]
 
 
@@ -162,7 +169,118 @@ def copyable(text):
     return text.startswith("static") and not re.search(r"\bstatic\b", cppscan.blank(text[6:]))
 
 
-def pure_move(old, parts):
+# ---------------------------------------------------------------------------
+# constants with a constructor, such as the colours of the menu: a copy in the new file is allowed
+# if nobody can tell the two apart, also not before main
+
+NUMBER = r"[-+]?(?:0[xX][0-9a-fA-F]+|\d+\.?\d*(?:[eE][-+]?\d+)?|\.\d+)[uUlLfF]*"
+CONSTANT = re.compile(r"(?:static )?const (?P<type>[A-Za-z_]\w*) (?P<name>[A-Za-z_]\w*) ?(?:\((?P<args>.*)\)|= ?(?P<value>.*?)) ?;$")
+
+
+@functools.lru_cache(maxsize=None)
+def class_text(name):
+    """The definitions of a class or struct in this copy's src/, without comments."""
+    files = (guard.git("grep", "-l", "-w", "-E", r"(class|struct)\s+%s" % name, "--", "src") or "").split()
+    found = []
+    for f in files:
+        text = cppscan.blank(text_of(f) or "")
+        for m in re.finditer(r"\b(?:class|struct)\s+%s\b\s*(:[^{;]*)?\{" % name, text):
+            depth, i = 1, m.end()
+            while depth and i < len(text):
+                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                i += 1
+            found.append((m.group(1) or "") + text[m.end():i - 1])
+    return tuple(found)
+
+
+def only_stores(name, body):
+    """Whether every constructor of this class only stores its arguments, one in each member."""
+    if len(body) != 1 or body[0].startswith(":") or re.search(r"~|\bvirtual\b", body[0]):
+        return False
+    body = re.sub(r"\s+", " ", body[0])
+    # not a constructor: a type in an argument, a return type, or a call
+    made = [m for m in re.finditer(r"(?:^|[;{}:] ?)(?:inline |constexpr |explicit )*%s ?\(([^()]*)\)(.)?" % name, body)]
+    fine = 0
+    for m in made:
+        if m.group(1).strip() in ("", "void"):
+            continue  # cannot give a constant its value: the arguments are asked for below
+        left = re.match(r" ?: ?((?:\w+ ?\( ?\w+ ?\) ?,? ?)+)\{ ?\}", body[m.end(1) + 1:])
+        params = re.findall(r"(\w+) ?(?:,|$)", m.group(1).strip())
+        stored = re.findall(r"\w+ ?\( ?(\w+) ?\)", left.group(1)) if left else None
+        if stored is None or sorted(stored) != sorted(params) or re.search(r"[&*=]", m.group(1)):
+            return False
+        fine += 1
+    return fine > 0
+
+
+def constants(text):
+    """{name: {(line, type, the #if conditions around it)}} of the constants outside the functions."""
+    at, lines = around(text), cppscan.blank(text.replace("\r\n", "\n"), True).split("\n")
+    for f in functions(text):
+        lines[f.start - 1:f.end] = [""] * (f.end - f.start + 1)
+    found = collections.defaultdict(set)
+    for n, l in enumerate(lines, 1):
+        l = re.sub(r"\s+", " ", l).strip()
+        m = CONSTANT.match(l)
+        if m and not l.startswith("extern"):
+            found[m.group("name")].add((l, m.group("type"), at[n]))
+    return dict(found)
+
+
+def may_be_copied(old, name, classes=class_text, seen=()):
+    """Why a second copy of this constant of the text `old` could be told from the first, or None."""
+    known = constants(old)
+    if name not in known or name in seen:
+        return "%s is not a constant with plain values" % name
+    for line, kind, _ in known[name]:
+        if not only_stores(kind, classes(kind)):
+            return "the constructor of %s does more than store its arguments, or is not found" % kind
+        m = CONSTANT.match(line)
+        args = m.group("args")
+        if args is None:
+            own = re.match(r"%s ?\((.*)\)$" % kind, m.group("value"))
+            args = own.group(1) if own else None
+        if args is None:
+            values = [m.group("value")]
+            if values[0] not in known or {k for _, k, _ in known[values[0]]} != {kind}:
+                return "%s gets a value that is not known: %s" % (name, line)
+        else:
+            values = [a.strip() for a in args.split(",")]
+        for v in values:
+            if re.match(NUMBER + "$", v):
+                continue
+            other = re.match(r"(\w+)(?:\.\w+)?$", v)
+            why = may_be_copied(old, other.group(1), classes, seen + (name,)) if other else "%s is computed: %s" % (name, v)
+            if why:
+                return why
+    code = cppscan.blank(old.replace("\r\n", "\n"))
+    for pattern, what in ((r"(?<!&)&\s*\(*\s*%s\b", "its address is taken"), (r"&\s*\)\s*\(*\s*%s\b", "it is cast to a reference"),
+                          (r"\bconst_cast\b[^;]*\b%s\b", "const_cast is used on it"), (r"&\s*\w+\s*=[^;=]*\b%s\b", "a reference is made to it")):
+        if re.search(pattern % name, code):
+            return "%s: %s" % (name, what)
+    fixed = {l for c in known.values() for l, _, _ in c}
+    for line in outside(old):
+        macro = re.match(r"#\s*define\b", line)  # a macro is text for later: reading a member is fine
+        if line not in fixed and re.search(r"\b%s\b%s" % (name, r"(?!\s*\.\s*\w)" if macro else ""), line):
+            return "%s is used outside the functions: %s" % (name, line)
+    return None
+
+
+def copied_constants(old, parts, classes=class_text):
+    """(names of the constants with a constructor that more than one part has, problem or None)"""
+    first, found = constants(old), [constants(p) for p in parts]
+    names = sorted(n for n in first if sum(n in p for p in found) > 1 and any(classes(kind) for _, kind, _ in first[n]))
+    for n in names:
+        for p in found:
+            if n in p and p[n] != first[n]:
+                return names, "%s has another value, type or #if in one of the files" % n
+        why = may_be_copied(old, n, classes)
+        if why:
+            return names, why
+    return names, None
+
+
+def pure_move(old, parts, classes=class_text):
     """What is wrong with splitting the text `old` into `parts`, or None."""
     key = lambda text: collections.Counter((f.name, f.text, c) for f, c in conditions(text))  # noqa: E731
     a, b = key(old), sum(map(key, parts), collections.Counter())
@@ -185,9 +303,12 @@ def pure_move(old, parts):
             return "a #define may be repeated in a new file, but only as it is in the original: " + line
     for line in (b - a):
         harmless = line[0] in "#{}" or re.match(r"(extern|const|enum|struct|typedef|class|static const)\b", line) or line == "};"
+        if line in a and re.match(r"(static )?const\b[^=(]*\*(?! ?const\b)", line):
+            return "a line outside the functions is there twice, and its pointer is not constant: " + line
         if not harmless or (line[0] != "#" and not line.startswith("extern") and line not in a and line not in "{}};"):
             return "a line outside the functions is %s: %s" % ("there twice, so there would be two of it" if line in a else "new", line)
-    return None
+    problem = copied_constants(old, parts, classes)[1]
+    return problem and "a constant with a constructor cannot be in two files: " + problem
 
 
 def check_split(files):
