@@ -111,6 +111,7 @@ def main():
     p.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     a = p.parse_args()
     cc = identical.Compiler()
+    cc.learn([], a.tip)
     shutil.rmtree(WORK, ignore_errors=True)
     unpack(a.tip, "after")
     unpack(a.base, "before")

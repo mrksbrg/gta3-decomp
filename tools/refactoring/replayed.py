@@ -695,8 +695,15 @@ def same_place(rel, before, after, state, why=None):
             why.extend(reasons)
     except (ValueError, IndexError, KeyError, RecursionError):
         return {}
-    return {l: frozenset().union(*r) for l, r in found.items()
-            if not JUMP.search(rows[l - 1]) or re.fullmatch(r"\s*return\b[^;]*;\s*", rows[l - 1])}
+    out = {l: frozenset().union(*r) for l, r in found.items() if not isinstance(l, tuple) and
+           (not JUMP.search(rows[l - 1]) or re.fullmatch(r"\s*return\b[^;]*;\s*", rows[l - 1]))}
+    for key, claims in found.items():  # `if(f()) return x;`: only if each `return` in it is accounted for
+        row = rows[key[1] - 1] if isinstance(key, tuple) else ""
+        if row and key[1] not in out and not JUMP.search(re.sub(r"\breturn\b[^;]+;", "", row)):
+            runs = [r for n, r in claims if n == len(re.findall(r"\breturn\b", row))]
+            if runs:
+                out[key[1]] = frozenset().union(*runs)
+    return out
 
 
 def settle(trees, known, calls, more=None):
