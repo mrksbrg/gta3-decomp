@@ -111,6 +111,14 @@ ForgetPedThatIsGone(CPed *ped, int i)
 		gaProjectileInfo[i].m_pSource = nil;
 }
 
+static void
+AddRocketSmoke(int i)
+{
+	if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
+		CParticle::AddParticle(PARTICLE_SMOKE, CProjectileInfo::ms_apProjectile[i]->GetPosition(), CVector(0.0f, 0.0f, 0.0f));
+	}
+}
+
 void
 CProjectileInfo::Update()
 {
@@ -134,9 +142,7 @@ CProjectileInfo::Update()
 			continue;
 		}
 
-		if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
-			CParticle::AddParticle(PARTICLE_SMOKE, ms_apProjectile[i]->GetPosition(), CVector(0.0f, 0.0f, 0.0f));
-		}
+		AddRocketSmoke(i);
 
 		if (CTimer::GetTimeInMilliseconds() <= gaProjectileInfo[i].m_nExplosionTime) {
 			if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
