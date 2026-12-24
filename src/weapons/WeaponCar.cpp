@@ -366,6 +366,12 @@ IsTrainHeliOrPlane(CEntity *victim)
 		|| victim->GetStatus() == STATUS_PLANE;
 }
 
+static bool
+IsBurntOut(CEntity *victim)
+{
+	return victim->IsVehicle() && victim->bRenderScorched;
+}
+
 void
 CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CVector *target)
 {
@@ -397,7 +403,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 		{
 			if ( !IsTrainHeliOrPlane(victim) )
 			{
-				if ( !(victim->IsVehicle() && victim->bRenderScorched) )
+				if ( !(IsBurntOut(victim)) )
 				{
 					float distToVictim  = (shooter->GetPosition()-victim->GetPosition()).Magnitude2D();
 					float distToVictimZ = Abs(shooter->GetPosition().z - (distToVictim*normZ + victim->GetPosition().z));
