@@ -395,6 +395,12 @@ IsInterpolationOfScriptStarting(CCamera *cam)
 	return cam->m_uiTransitionState == 0 && cam->m_bStartInterScript && cam->m_iTypeOfSwitch == INTERPOLATION;
 }
 
+static bool
+IsInGarageCamZone(CCamera *cam, bool disableGarageCam, bool stairs)
+{
+	return !disableGarageCam && (CGarages::IsPointInAGarageCameraZone(cam->pTargetEntity->GetPosition()) || stairs);
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -723,7 +729,7 @@ CCamera::CamControl(void)
 				   pTargetEntity->GetPosition().y < -305.0f && pTargetEntity->GetPosition().y > -390.0f)
 					disableGarageCam = true;
 			}
-			if(!disableGarageCam && (CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || stairs)){
+			if(IsInGarageCamZone(this, disableGarageCam, stairs)){
 				if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer){
 					if(pToGarageWeAreIn || stairs){
 						float ground;
