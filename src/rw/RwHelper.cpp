@@ -416,6 +416,16 @@ DestroyCameraRasters(RwCamera *camera)
 	}
 }
 
+static void
+GetOriginalSize(RwVideoMode &videoMode, RwRect &origSize, RwCamera *camera)
+{
+	RwEngineGetVideoModeInfo(&videoMode,
+							 RwEngineGetCurrentVideoMode());
+
+	origSize.w  = RwRasterGetWidth(RwCameraGetRaster(camera));
+	origSize.h = RwRasterGetHeight(RwCameraGetRaster(camera));
+}
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -427,11 +437,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 		RwRect              origSize = { 0, 0, 0, 0 };	// FIX just to make the compier happy
 		RwV2d               vw;
 
-		RwEngineGetVideoModeInfo(&videoMode,
-								 RwEngineGetCurrentVideoMode());
-
-		origSize.w  = RwRasterGetWidth(RwCameraGetRaster(camera));
-		origSize.h = RwRasterGetHeight(RwCameraGetRaster(camera));
+		GetOriginalSize(videoMode, origSize, camera);
 
 		if (!rect)
 		{
