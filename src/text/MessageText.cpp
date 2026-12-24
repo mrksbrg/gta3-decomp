@@ -42,12 +42,18 @@ wchar FixupChar(wchar c)
 	return c;
 }
 
+static bool
+HasOtherLength(uint16 len1, uint16 len2, uint16 size)
+{
+	return len1 != len2 && (len1 < size || len2 < size);
+}
+
 bool
 CMessages::WideStringCompare(wchar *str1, wchar *str2, uint16 size)
 {
 	uint16 len1 = GetWideStringLength(str1);
 	uint16 len2 = GetWideStringLength(str2);
-	if (len1 != len2 && (len1 < size || len2 < size))
+	if (HasOtherLength(len1, len2, size))
 		return false;
 
 	for (int32 i = 0; i < size && FixupChar(str1[i]) != '\0'; i++) {

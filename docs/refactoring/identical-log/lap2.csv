@@ -1466,3 +1466,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPathFind::FindRoadObjectClosestToCoors,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPathFind::FindNextNodeWandering,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,FindDirectionOfNode,src/control/PathNodes.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMessages::WideStringCompare,src/text/MessageText.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/text/MessageText.cpp: CMessages::InsertPlayerControlKeysInString differs
