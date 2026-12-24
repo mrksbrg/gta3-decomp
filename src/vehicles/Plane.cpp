@@ -176,6 +176,16 @@ InterpolateNodes(const CPlaneNode &node, const CPlaneNode &nextNode, float pathP
 	return (1.0f - f)*node.p + f*nextNode.p;
 }
 
+static void
+SetPlaneAxes(CMatrix &matrix, CVector right, const CVector &fwd)
+{
+	right.Normalise();
+	CVector up = CrossProduct(right, fwd);
+	matrix.GetRight() = right;
+	matrix.GetUp() = up;
+	matrix.GetForward() = fwd;
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -394,11 +404,7 @@ CPlane::ProcessControl(void)
 			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
 			if(!bothOnGround)
 				right.z += 3.0f*roll.z;
-			right.Normalise();
-			CVector up = CrossProduct(right, fwd);
-			GetMatrix().GetRight() = right;
-			GetMatrix().GetUp() = up;
-			GetMatrix().GetForward() = fwd;
+			SetPlaneAxes(GetMatrix(), right, fwd);
 
 			// Set speed
 			m_vecMoveSpeed = fwd*PlanePathSpeed[m_nPlaneId]/60.0f;
@@ -506,11 +512,7 @@ CPlane::ProcessControl(void)
 			CVector roll = CrossProduct(fwd, fwd2);
 			CVector right = CrossProduct(fwd, CVector(0.0f, 0.0f, 1.0f));
 			right.z += 3.0f*roll.z;
-			right.Normalise();
-			CVector up = CrossProduct(right, fwd);
-			GetMatrix().GetRight() = right;
-			GetMatrix().GetUp() = up;
-			GetMatrix().GetForward() = fwd;
+			SetPlaneAxes(GetMatrix(), right, fwd);
 
 			// Set speed
 			m_vecMoveSpeed = fwd*planePathSpeed/60.0f;
