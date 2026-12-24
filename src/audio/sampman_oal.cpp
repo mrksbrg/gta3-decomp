@@ -1022,6 +1022,19 @@ SetUpReverb(void)
 	}
 }
 
+static void
+ResetSamples(tSample *samples)
+{
+	for ( int32 i = 0; i < TOTAL_AUDIO_SAMPLES; i++ )
+	{
+		samples[i].nOffset    = 0;
+		samples[i].nSize      = 0;
+		samples[i].nFrequency = 22050;
+		samples[i].nLoopStart = 0;
+		samples[i].nLoopEnd   = -1;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1036,14 +1049,7 @@ cSampleManager::Initialise(void)
 	CStream::Initialise();
 
 	{
-		for ( int32 i = 0; i < TOTAL_AUDIO_SAMPLES; i++ )
-		{
-			m_aSamples[i].nOffset    = 0;
-			m_aSamples[i].nSize      = 0;
-			m_aSamples[i].nFrequency = 22050;
-			m_aSamples[i].nLoopStart = 0;
-			m_aSamples[i].nLoopEnd   = -1;
-		}
+		ResetSamples(m_aSamples);
 		
 		m_nEffectsVolume     = MAX_VOLUME;
 		m_nMusicVolume       = MAX_VOLUME;
