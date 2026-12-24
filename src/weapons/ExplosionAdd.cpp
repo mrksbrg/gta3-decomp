@@ -212,6 +212,14 @@ AddFlashNearCamera(const CVector &pos, const RwRGBA &color)
 		CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, pos, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
 }
 
+static void
+RememberEntity(CEntity *&reference, CEntity *entity)
+{
+	reference = entity;
+	if (entity != nil)
+		entity->RegisterReference(&reference);
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -245,12 +253,8 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	explosion.m_vecPosition = pos;
 	explosion.m_fRadius = 1.0f;
 	explosion.m_fZshift = 0.0f;
-	explosion.m_pCreatorEntity = culprit;
-	if (culprit != nil)
-		culprit->RegisterReference(&explosion.m_pCreatorEntity);
-	explosion.m_pVictimEntity = explodingEntity;
-	if (explodingEntity != nil)
-		explodingEntity->RegisterReference(&explosion.m_pVictimEntity);
+	RememberEntity(explosion.m_pCreatorEntity, culprit);
+	RememberEntity(explosion.m_pVictimEntity, explodingEntity);
 	explosion.m_nIteration = 1;
 	explosion.m_nActiveCounter = 1;
 	explosion.m_bIsBoat = false;
