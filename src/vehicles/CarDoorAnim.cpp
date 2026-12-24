@@ -17,10 +17,15 @@ inline void OpenDoorFurther(CAutomobile *car, uint32 component, eDoors door, flo
 		car->OpenDoor(component, door, ratio);
 }
 
+inline float GetMovedPart(float time, float start, float end)
+{
+	return (time - start)/(end - start);
+}
+
 inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
 	if(IsBetween(time, start, end)){
-		float ratio = (time - start)/(end - start);
+		float ratio = GetMovedPart(time, start, end);
 		OpenDoorFurther(car, component, door, ratio);
 	}else if(time > end){
 		car->OpenDoor(component, door, 1.0f);
@@ -43,7 +48,7 @@ CloseDoorFully(CAutomobile *car, uint32 component, eDoors door)
 inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
 	if(IsBetween(time, start, end)){
-		float ratio = 1.0f - (time - start)/(end - start);
+		float ratio = 1.0f - GetMovedPart(time, start, end);
 		CloseDoorFurther(car, component, door, ratio);
 	}else if(time > end){
 		CloseDoorFully(car, component, door);
@@ -54,11 +59,11 @@ inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eD
 {
 	if(IsBetween(time, start, mid)){
 		// open
-		float ratio = (time - start)/(mid - start);
+		float ratio = GetMovedPart(time, start, mid);
 		OpenDoorFurther(car, component, door, ratio);
 	}else if(IsBetween(time, mid, end)){
 		// close
-		float ratio = 1.0f - (time - mid)/(end - mid);
+		float ratio = 1.0f - GetMovedPart(time, mid, end);
 		CloseDoorFurther(car, component, door, ratio);
 	}else if(time > end){
 		CloseDoorFully(car, component, door);
