@@ -288,6 +288,12 @@ FireAndDropEmptyWeapon(CPed *ped, CWeaponInfo *ourWeapon, CVector &firePos)
 	}
 }
 
+static bool
+IsAtEndOfAttackAnim(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime, float animLoopEnd, CWeaponInfo *ourWeapon)
+{
+	return weaponAnimTime > animLoopEnd || !weaponAnimAssoc->IsRunning() && ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE;
+}
+
 void
 CPed::Attack(void)
 {
@@ -410,7 +416,7 @@ CPed::Attack(void)
 	weaponAnimTime = weaponAnimAssoc->currentTime;
 
 	// Anim loop end, either start the loop again or finish the attack
-	if (weaponAnimTime > animLoopEnd || !weaponAnimAssoc->IsRunning() && ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE) {
+	if (IsAtEndOfAttackAnim(weaponAnimAssoc, weaponAnimTime, animLoopEnd, ourWeapon)) {
 
 		if (weaponAnimTime - 2.0f * weaponAnimAssoc->timeStep <= animLoopEnd
 			&& (bIsAttacking || CTimer::GetTimeInMilliseconds() < m_shootTimer)
