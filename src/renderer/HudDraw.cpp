@@ -685,6 +685,15 @@ ForgetVehicleName()
 }
 
 static void
+StepPagerState()
+{
+	if (!CHud::m_PagerMessage[0] && PagerOn == 1) {
+		PagerSoundPlayed = false;
+		PagerOn = 2;
+	}
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -1096,10 +1105,7 @@ void CHud::Draw()
 		/*
 			DrawPager
 		*/
-		if (!m_PagerMessage[0] && PagerOn == 1) {
-			PagerSoundPlayed = false;
-			PagerOn = 2;
-		}
+		StepPagerState();
 		if (m_PagerMessage[0] || PagerOn == 2) {
 			DrawPager();
 		}
