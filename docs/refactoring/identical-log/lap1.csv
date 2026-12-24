@@ -383,3 +383,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
 2026-12-24,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::LoadPedGroups,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::LoadPedGroups differs
