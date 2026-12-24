@@ -60,13 +60,19 @@ FadeOutAnim(CAnimBlendAssociation *animAssoc)
 }
 
 static void
+TurnAround(CPed *ped)
+{
+	if (ped->m_eventType < EVENT_ASSAULT_NASTYWEAPON)
+		ped->SetWaitState(WAITSTATE_TURN180, nil);
+
+	ped->m_chatTimer = 0;
+}
+
+static void
 FinishInvestigating(CPed *ped)
 {
 	if (ped->m_chatTimer) {
-		if (ped->m_eventType < EVENT_ASSAULT_NASTYWEAPON)
-			ped->SetWaitState(WAITSTATE_TURN180, nil);
-
-		ped->m_chatTimer = 0;
+		TurnAround(ped);
 	} else {
 		ped->ClearInvestigateEvent();
 	}
