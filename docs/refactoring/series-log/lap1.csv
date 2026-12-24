@@ -168,3 +168,4 @@ lap1-162,src/core/WorldLineOfSightClear.cpp,function CWorld::GetIsLineOfSightCle
 lap1-163,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-24 23:19,9be887e440,6.82,4,2026-12-24 23:23,5acc0d5c8e,7.08,kept
 lap1-164,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:24,9f9c8b7ded,6.51,1,2026-12-24 23:25,d9fff1f1cc,6.32,undone
 lap1-165,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:25,57629624d7,6.51,3,2026-12-24 23:26,961dbbc12d,6.67,kept
+lap1-166,src/core/FrontendPlayerSetup.cpp,function CMenuManager::DrawPlayerSetupScreen,2026-12-24 23:40,ca41b3af0e,4.75,,,,,open
