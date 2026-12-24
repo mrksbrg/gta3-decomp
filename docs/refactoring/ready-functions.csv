@@ -44,6 +44,7 @@ src/audio/AudioLogic.cpp,cAudioManager::SetupPedComments,6,6,1.00,15
 src/audio/AudioLogic.cpp,cAudioManager::HasAirBrakes,5,5,1.00,0
 src/audio/AudioLogic.cpp,cAudioManager::SetupJumboFlySound,5,3,0.60,0
 src/audio/AudioLogic.cpp,cAudioManager::UsesReverseWarning,5,5,1.00,0
+src/collision/ColTriangle.cpp,CColTrianglePlane::Set,13,7,0.54,0
 src/collision/TempColModels.cpp,CTempColModels::Initialise,16,12,0.75,0
 src/control/CarCtrl.cpp,CCarCtrl::GenerateOneRandomCar,179,133,0.74,0
 src/control/CarCtrl.cpp,CCarCtrl::TestCollisionBetween2MovingRects,112,94,0.84,0
@@ -104,6 +105,12 @@ src/core/Cam.cpp,CCam::Process_1stPerson,8,8,1.00,34
 src/core/Cam.cpp,CCam::Process_Cam_On_A_String,8,8,1.00,0
 src/core/Cam.cpp,CCam::FixCamWhenObscuredByVehicle,6,5,0.83,0
 src/core/Cam.cpp,CCam::Process_Player_Fallen_Water,6,6,1.00,0
+src/core/World.cpp,CWorld::GetIsLineOfSightClear,28,14,0.50,0
+src/core/World.cpp,CWorld::TriggerExplosionSectorList,18,13,0.72,0
+src/core/World.cpp,CWorld::Process,14,11,0.79,0
+src/core/World.cpp,CWorld::ClearExcitingStuffFromArea,7,5,0.71,0
+src/core/World.cpp,CWorld::RepositionOneObject,7,6,0.86,0
+src/core/World.cpp,CWorld::FindObjectsKindaColliding,5,5,1.00,0
 src/peds/Ped.cpp,CPed::ProcessControl,325,188,0.58,93
 src/peds/Ped.cpp,CPed::SetDirectionToWalkAroundObject,125,77,0.62,19
 src/peds/Ped.cpp,CPed::Flee,73,60,0.82,2
@@ -221,7 +228,7 @@ src/vehicles/CarRender.cpp,CAutomobile::AddWheelDirtAndWater,7,6,0.86,10
 src/vehicles/CarUpdate.cpp,CAutomobile::ProcessControl,342,219,0.64,108
 src/vehicles/HandlingMgr.cpp,cHandlingDataMgr::ConvertDataToGameUnits,27,22,0.81,0
 src/vehicles/HandlingMgr.cpp,cHandlingDataMgr::LoadHandlingData,12,10,0.83,0
-src/vehicles/Transmission.cpp,cTransmission::CalculateDriveAcceleration,40,29,0.72,0
+src/vehicles/Transmission.cpp,cTransmission::CalculateDriveAcceleration,41,30,0.73,0
 src/vehicles/Transmission.cpp,cTransmission::InitGearRatios,14,13,0.93,0
 src/vehicles/Transmission.cpp,cTransmission::CalculateGearForSimpleCar,8,4,0.50,0
 src/weapons/WeaponInfo.cpp,CWeaponInfo::LoadWeaponData,22,17,0.77,0
