@@ -129,7 +129,7 @@ cAudioManager::SetEntityStatus(int32 id, bool8 status)
 void *
 cAudioManager::GetEntityPointer(int32 id)
 {
-	if (m_bIsInitialised && id >= 0 && id < NUM_AUDIOENTITIES && m_asAudioEntities[id].m_bIsUsed)
+	if (IsEntityUsed(this, id))
 		return m_asAudioEntities[id].m_pEntity;
 	return NULL;
 }
