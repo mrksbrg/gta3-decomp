@@ -723,14 +723,14 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 }
 
 static void
-FindCamPosAheadOfPlayer(CVector &camPos, CVector &playerSpeed)
+FindCamPosAheadOfPlayer(CVector &camPos, CVector &playerSpeed, float ahead, float aside)
 {
 	camPos = FindPlayerCoors();
 	playerSpeed = FindPlayerSpeed();
 	playerSpeed.z = 0.0f;
 	playerSpeed.Normalise();
-	camPos += 30.0f*playerSpeed;
-	camPos += 8.0f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
+	camPos += ahead*playerSpeed;
+	camPos += aside*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
 }
 
 static void
@@ -775,12 +775,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		TakeControl(veh, CCam::MODE_WHEELCAM, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
 	case OBBE_1:
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 20.0f*playerSpeed;
-		camPos += 3.0f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
+		FindCamPosAheadOfPlayer(camPos, playerSpeed, 20.0f, 3.0f);
 		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
 			return false;
 
@@ -803,12 +798,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 	case OBBE_2:
 		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
 			return false;
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 16.0f*playerSpeed;
-		camPos += 2.5f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
+		FindCamPosAheadOfPlayer(camPos, playerSpeed, 16.0f, 2.5f);
 
 		ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
 		if(foundGround)
@@ -834,7 +824,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
 	case OBBE_3:
-		FindCamPosAheadOfPlayer(camPos, playerSpeed);
+		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 8.0f);
 
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
@@ -846,12 +836,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
 	case OBBE_5:
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 30.0f*playerSpeed;
-		camPos += 6.0f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
+		FindCamPosAheadOfPlayer(camPos, playerSpeed, 30.0f, 6.0f);
 
 		ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
 		if(foundGround)
