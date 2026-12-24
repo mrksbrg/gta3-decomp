@@ -144,3 +144,4 @@ lap2-142,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many br
 lap2-143,src/entities/PhysicalImpact.cpp,smell ApplyCollision does everything in one function,2026-12-24 12:10,cfb0f9158c,5.8,7,2026-12-24 12:14,45737c119a,5.96,kept
 lap2-144,src/entities/PhysicalSectorList.cpp,smell ProcessCollisionSectorList does everything in one function,2026-12-24 12:14,2fd4bc6f53,6.71,12,2026-12-24 12:18,b08589f74a,7.77,kept
 lap2-145,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon does everything in one function,2026-12-24 12:29,546444fd1d,6.17,6,2026-12-24 12:31,1955e07c20,6.39,kept
+lap2-146,src/peds/PedAttack.cpp,smell Attack does everything in one function,2026-12-24 12:36,685ac59afb,6.56,,,,,open
