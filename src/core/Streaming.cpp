@@ -851,12 +851,29 @@ IsTxdUsedByModel(int streamId, int32 txdId)
 	       CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId;
 }
 
+static bool
+IsTxdUsedByChannels(int32 txdId)
+{
+	int streamId;
+	int i;
+
+	for(i = 0; i < 4; i++){
+		streamId = CStreaming::ms_channel[0].streamIds[i];
+		if(IsTxdUsedByModel(streamId, txdId))
+			return true;
+		streamId = CStreaming::ms_channel[1].streamIds[i];
+		if(IsTxdUsedByModel(streamId, txdId))
+			return true;
+	}
+
+	return false;
+}
+
 bool
 CStreaming::IsTxdUsedByRequestedModels(int32 txdId)
 {
 	CStreamingInfo *si;
 	int streamId;
-	int i;
 
 	for(si = ms_startRequestedList.m_next; si != &ms_endRequestedList; si = si->m_next){
 		streamId = si - ms_aInfoForModel;
@@ -865,16 +882,7 @@ CStreaming::IsTxdUsedByRequestedModels(int32 txdId)
 			return true;
 	}
 
-	for(i = 0; i < 4; i++){
-		streamId = ms_channel[0].streamIds[i];
-		if(IsTxdUsedByModel(streamId, txdId))
-			return true;
-		streamId = ms_channel[1].streamIds[i];
-		if(IsTxdUsedByModel(streamId, txdId))
-			return true;
-	}
-
-	return false;
+	return IsTxdUsedByChannels(txdId);
 }
 
 

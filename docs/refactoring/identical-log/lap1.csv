@@ -644,3 +644,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CCam::Process_Rocket,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_Rocket differs
 2026-12-24,,E,CCam::Process_Sniper,src/core/CamAim.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CStreaming::HaveAllBigBuildingsLoaded,src/core/StreamingIslands.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CStreaming::IsTxdUsedByRequestedModels,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
