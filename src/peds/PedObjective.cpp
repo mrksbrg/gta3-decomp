@@ -581,6 +581,24 @@ HitTarget(CPed *ped)
 	ped->bObstacleShowedUpDuringKillObjective = false;
 }
 
+static CEntity *
+FindEntityInLineOfFire(CPed *ped, CWeaponInfo *wepInfo)
+{
+	CVector target;
+	CVector ourHead = ped->GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
+	FindDirectionToTarget(ped, ourHead, target);
+	target *= wepInfo->m_fRange / target.Magnitude();
+	target += ourHead;
+
+	CColPoint foundCol;
+	CEntity *foundEnt = nil;
+
+	CWorld::bIncludeDeadPeds = true;
+	CWorld::ProcessLineOfSight(ourHead, target, foundCol, foundEnt, true, true, true, true, false, true, false);
+	CWorld::bIncludeDeadPeds = false;
+	return foundEnt;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -886,18 +904,7 @@ CPed::ProcessObjective(void)
 					HitTarget(this);
 
 				} else {
-					CVector target;
-					CVector ourHead = GetMatrix() * CVector(0.5f, 0.0f, 0.6f);
-					FindDirectionToTarget(this, ourHead, target);
-					target *= wepInfo->m_fRange / target.Magnitude();
-					target += ourHead;
-
-					CColPoint foundCol;
-					CEntity *foundEnt = nil;
-
-					CWorld::bIncludeDeadPeds = true;
-					CWorld::ProcessLineOfSight(ourHead, target, foundCol, foundEnt, true, true, true, true, false, true, false);
-					CWorld::bIncludeDeadPeds = false;
+					CEntity *foundEnt = FindEntityInLineOfFire(this, wepInfo);
 					if (foundEnt == m_pedInObjective) {
 						SetAttack(m_pedInObjective);
 						SetWeaponLockOnTarget(m_pedInObjective);
