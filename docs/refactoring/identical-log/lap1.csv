@@ -1167,3 +1167,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CountIndicesOfZone,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::TidyUpAndMergeLists differs
 2026-12-24,,E,CCullZones::ReplaceSetForAllGroups,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: CCullZones::ReplaceSetForAllGroups differs
 2026-12-24,,E,LinkCloseEntities,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: LinkCloseEntities differs; LinkCloseEntities is new; LinkCloseTreadables is new
+2026-12-24,,D,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,

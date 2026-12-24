@@ -170,15 +170,22 @@ CCullZones::BuildListForBigBuildings()
 	}
 }
 
+static CBuilding*
+GetBigBuilding(int16 bigBuilding)
+{
+	CBuilding *LODbuilding = nil;
+	if (bigBuilding != -1)
+		LODbuilding = CPools::GetBuildingPool()->GetSlot(bigBuilding);
+	return LODbuilding;
+}
+
 static void
 AddHiddenTreadablesPlus10m(int zoneId)
 {
 	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
 		CBuilding* building = CPools::GetTreadablePool()->GetSlot(i);
 		if (building != nil && CCullZones::aZones[zoneId].IsEntityCloseEnoughToZone(building, CCullZones::aPointersToBigBuildingsForTreadables[i] != -1)) {
-			CBuilding *LODbuilding = nil;
-			if (CCullZones::aPointersToBigBuildingsForTreadables[i] != -1)
-				LODbuilding = CPools::GetBuildingPool()->GetSlot(CCullZones::aPointersToBigBuildingsForTreadables[i]);
+			CBuilding *LODbuilding = GetBigBuilding(CCullZones::aPointersToBigBuildingsForTreadables[i]);
 
 			if (!CCullZones::aZones[zoneId].TestEntityVisibilityFromCullZone(building, 10.0f, LODbuilding)) {
 				assert(TempEntityIndicesUsed < NUMTEMPINDICES);
@@ -203,9 +210,7 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 	for (int i = CPools::GetBuildingPool()->GetSize() - 1; i >= 0; i--) {
 		CBuilding *building = CPools::GetBuildingPool()->GetSlot(i);
 		if (building != nil && !building->bIsBIGBuilding && aZones[zoneId].IsEntityCloseEnoughToZone(building, aPointersToBigBuildingsForBuildings[i] != -1)) {
-			CBuilding *LODbuilding = nil;
-			if (aPointersToBigBuildingsForBuildings[i] != -1)
-				LODbuilding = CPools::GetBuildingPool()->GetSlot(aPointersToBigBuildingsForBuildings[i]);
+			CBuilding *LODbuilding = GetBigBuilding(aPointersToBigBuildingsForBuildings[i]);
 
 			if (!aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
 				assert(TempEntityIndicesUsed < NUMTEMPINDICES);
@@ -235,9 +240,7 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 			}
 
 			if (!alreadyAdded) {
-				CBuilding *LODbuilding = nil;
-				if (aPointersToBigBuildingsForTreadables[i] != -1)
-					LODbuilding = CPools::GetBuildingPool()->GetSlot(aPointersToBigBuildingsForTreadables[i]);
+				CBuilding *LODbuilding = GetBigBuilding(aPointersToBigBuildingsForTreadables[i]);
 				if (!aZones[zoneId].TestEntityVisibilityFromCullZone(building, 0.0f, LODbuilding)) {
 					assert(TempEntityIndicesUsed < NUMTEMPINDICES);
 					pTempArrayIndices[TempEntityIndicesUsed++] = i;
