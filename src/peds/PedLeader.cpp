@@ -140,11 +140,17 @@ IsNotEnteringCar(CPed *ped)
 	return ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
 }
 
+static bool
+HasSeatInCarOfLeader(CPed *ped)
+{
+	return ped->m_leader->m_pMyVehicle->m_nNumPassengers < ped->m_leader->m_pMyVehicle->m_nNumMaxPassengers;
+}
+
 static void
 EnterCarOfLeader(CPed *ped)
 {
 	if (IsNotEnteringCar(ped)) {
-		if (ped->m_leader->m_pMyVehicle->m_nNumPassengers < ped->m_leader->m_pMyVehicle->m_nNumMaxPassengers)
+		if (HasSeatInCarOfLeader(ped))
 			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, ped->m_leader->m_pMyVehicle);
 	}
 }
