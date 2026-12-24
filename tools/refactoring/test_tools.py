@@ -7,6 +7,7 @@ that opens a window, and nothing outside a temporary folder is written.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1136,6 +1137,33 @@ class Replayed(unittest.TestCase):
         known = {n: replayed.Known(frozenset(r.split()), True) for n, r in state.items()}
         return {l.text: " ".join(sorted(l.runs)) for l in replayed.carry("a.cpp", old, new, known)[1]}
 
+    TWO = "void\nC::Go(int a)\n{\n\tone(a);\n}\n\nvoid\nC::Go(int a, CVector *to = nil)\n{\n\ttwo(a);\n\tthree(a);\n\tfour(a);\n}\n"
+
+    def test_overloads_are_told_apart_by_their_parameters(self):
+        state = {n: "r1" if n < 6 else "r2" for n in range(1, 14)}
+        new = self.TWO.replace("\ttwo(a);\n\tthree(a);", "\tBoth(a);").replace("void\nC::Go(int a)", "static void\nBoth(int a)\n{\n\ttwo(a);\n\tthree(a);\n}\n\nvoid\nC::Go(int a)")
+        found = self.go(new, state, self.TWO)
+        self.assertEqual("r2", found["Both(a);"])
+        self.assertEqual({"r2"}, set(found.values()))
+        # both change: each keeps its own runs
+        found = self.go(self.TWO.replace("\tone(a);", "\tone(a);\n\tfive(a);").replace("\tfour(a);", "\tfour(a);\n\tsix(a);"), state, self.TWO)
+        self.assertEqual(("r1", "r2"), (found["five(a);"], found["six(a);"]))
+
+    def test_a_condition_moves_out_of_one_overload(self):
+        """This stopped with a KeyError: the other overload has the same name."""
+        old = self.TWO.replace("\ttwo(a);", "\tif(a == 1 || a == 2)\n\t\ttwo(a);")
+        new = "static bool\nIsLow(int n)\n{\n\treturn n == 1 || n == 2;\n}\n\n" + old.replace("a == 1 || a == 2", "IsLow(a)")
+        found = self.go(new, {n: "r1" if n < 6 else "r2" for n in range(1, 15)}, old)
+        self.assertEqual("r2", found["if(IsLow(a))"])
+
+    def test_functions_that_cannot_be_told_apart_are_refused(self):
+        import replayed
+        old = "#ifdef X\nvoid\nf(int a)\n{\n\tone(a);\n}\n#else\nvoid\nf(int b)\n{\n\ttwo(b);\n}\n#endif\n"
+        known = {n: replayed.Known(frozenset(["r1"]), True) for n in range(1, 14)}
+        lines = replayed.carry("a.cpp", old, old.replace("two(b);", "two(b);\n\tthree(b);"), known)[1]
+        self.assertTrue(lines)
+        self.assertEqual({(frozenset(), replayed.UNCLEAR, "f")}, {(l.runs, l.why, l.function) for l in lines})
+
     def history(self, tip, contains):
         """The state of a.cpp at `tip`: the first map says r1 for every line, the newer one r2."""
         import replayed
@@ -1946,7 +1974,7 @@ class Lanes(unittest.TestCase):
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s and campaign/lap2-01 at \w+, merged together" % tip[:10])
         self.assertNotIn(", merged with master", self.results("lap1"))  # that is for a branch played by itself
         self.combine("campaign/lap1-01")
-        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
+        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2, the merged src/ is tree [0-9a-f]{40}\n" % tip)
         self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
 
     def test_the_merged_code_is_remembered(self):
@@ -2166,6 +2194,50 @@ class Reach(unittest.TestCase):
                             (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { S(int a, int b, int c, int d, int e) {} };\nvoid\nC::Draw")), "constructor"),
                             (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { int a; void f() { if(a) a = 1; } };\nvoid\nC::Draw")), "only store")):
             self.assertIn(why, " ".join(self.limits(*change)), change)
+
+
+class EverySwitch(unittest.TestCase):
+    CONFIG = "#define GTA3_PC_10 1\n#define GTA3_PC_11 2\n#define GTA_VERSION GTA3_PC_11\n#define FIX_BUGS // yes\n#ifndef VANILLA_DEFINES\n#endif // VANILLA_DEFINES\n"
+
+    def defined(self, *flags):
+        """What a small preprocessor (#if of names only) leaves of config.h with these flags."""
+        import everyswitch
+        on, out, taken = {f: "" for f in flags}, [True], [True]
+        for l in everyswitch.hooked(self.CONFIG, ["FIX_BUGS", "RW_D3D9", "OTHER"], ["GTA3_PC_10", "GTA3_PC_11"]).split("\n"):
+            w = l.split()
+            if l.startswith(("#if", "#elif")):
+                names = w[1:] if w[0] == "#ifdef" else ["!" + w[1]] if w[0] == "#ifndef" else re.findall(r"defined\((!?\w+)\)", l.replace("!defined(", "defined(!"))
+                yes = all((n.lstrip("!") in on) != n.startswith("!") for n in names)
+                if w[0] != "#elif":
+                    out.append(False)
+                    taken.append(False)
+                out[-1] = yes and not taken[-1]
+                taken[-1] = taken[-1] or yes
+            elif l.startswith("#else"):
+                out[-1] = not taken[-1]
+            elif l.startswith("#endif"):
+                out.pop()
+                taken.pop()
+            elif all(out) and w and w[0] == "#define":
+                on[w[1]] = " ".join(w[2:])
+            elif all(out) and w and w[0] == "#undef":
+                on.pop(w[1], None)
+        return on
+
+    def test_hooks(self):
+        self.assertEqual("GTA3_PC_11", self.defined()["GTA_VERSION"])
+        self.assertIn("FIX_BUGS", self.defined())
+        self.assertNotIn("FIX_BUGS", self.defined("OFF_FIX_BUGS"))
+        self.assertNotIn("OTHER", self.defined())
+        self.assertIn("OTHER", self.defined("ON_OTHER"))
+        self.assertNotIn("RW_D3D9", self.defined("RW_D3D9", "OFF_RW_D3D9"))
+        self.assertEqual("GTA3_PC_10", self.defined("VERSION_GTA3_PC_10")["GTA_VERSION"])
+
+    def test_names_and_errors(self):
+        import everyswitch
+        text = "#ifdef A\n#elif defined(B) && GTA_VERSION >= GTA3_PC_11\n#endif\n// #ifdef C\n#if 0\n#endif\n"
+        self.assertEqual({"A", "B", "GTA_VERSION", "GTA3_PC_11"}, everyswitch.mentioned(text))
+        self.assertEqual([(9, "C2 y")], everyswitch.new_errors([(4, "C1 x"), (9, "C2 y")], [(70, "C1 x")]))
 
 
 class Space(unittest.TestCase):

@@ -750,7 +750,9 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             announce(l["lane"], "NOT READY: %s at %s passed %d of %d, but these series are open: %s" % (
                 name, l["tip"], len(everything), len(everything), ", ".join(still_open)))
         elif by_itself:  # otherwise the line that names them all says it
-            announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d" % (name, l["tip"], master, len(everything), len(everything)))
+            tree = subprocess.run(["git", "rev-parse", "HEAD:src"], cwd=worktree, stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+            announce(l["lane"], "PASSED: %s at %s, merged with master %s, %d of %d, the merged src/ is tree %s" % (
+                name, l["tip"], master, len(everything), len(everything), tree))
 
     start()
     together, alone, single = [], [], None
