@@ -216,6 +216,19 @@ RememberDamage(CPed *ped, CPlayerPed *player, eWeaponType method)
 	ped->m_lastWepDam = method;
 }
 
+static void
+RegisterDeath(CPed *ped, CEntity *damagedBy, CPlayerPed *player, eWeaponType method, bool headShot)
+{
+	if (damagedBy == player || damagedBy && damagedBy == FindPlayerVehicle()) {
+
+		// There are PlayerInfo stuff here in VC
+		CDarkel::RegisterKillByPlayer(ped, method, headShot);
+		ped->m_threatEntity = player;
+	} else {
+		CDarkel::RegisterKillNotByPlayer(ped, method);
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -470,14 +483,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		m_fHealth = 0.0f;
 		SetDie(dieAnim, dieDelta, dieSpeed);
 
-		if (damagedBy == player || damagedBy && damagedBy == FindPlayerVehicle()) {
-
-			// There are PlayerInfo stuff here in VC
-			CDarkel::RegisterKillByPlayer(this, method, headShot);
-			m_threatEntity = player;
-		} else {
-			CDarkel::RegisterKillNotByPlayer(this, method);
-		}
+		RegisterDeath(this, damagedBy, player, method, headShot);
 		if (method == WEAPONTYPE_DROWNING)
 			bIsInTheAir = false;
 
