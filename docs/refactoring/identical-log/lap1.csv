@@ -703,3 +703,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CCam::Process_FollowPed_WithBinding,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CCamera::IsItTimeForNewcam,src/core/Camera.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CCam::WorkOutCamHeight,src/core/CamCar.cpp,identical,19.44.35230,d06a7ceb3560,

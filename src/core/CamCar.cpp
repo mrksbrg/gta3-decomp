@@ -321,6 +321,12 @@ FindDeltaAlphaUnderRoof(CCam *cam, float CamRoof2, const CVector &TargetCoors, f
 	return a - cam->Alpha;
 }
 
+static bool
+IsRoofTooLow(bool FoundRoof, float CamZ, float CamRoof2)
+{
+	return FoundRoof && CamZ - CamRoof2 < 1.5f;
+}
+
 void
 CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
 {
@@ -381,7 +387,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 			}
 		}else if(CamClear){
 			float CamRoof2 = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, CamZ, &FoundRoof);
-			if(FoundRoof && CamZ - CamRoof2 < 1.5f){
+			if(IsRoofTooLow(FoundRoof, CamZ, CamRoof2)){
 				PreviousNearCheckNearClipSmall = true;
 				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 
