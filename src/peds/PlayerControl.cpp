@@ -235,6 +235,14 @@ MoveInJump(CPlayerPed *player)
 	}
 }
 
+static void
+JumpNow(CPlayerPed *player)
+{
+	player->ClearAttack();
+	player->ClearWeaponTarget();
+	EvadeOrJump(player);
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -282,8 +290,6 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 		SetRealMoveAnim();
 
 	if (CanJumpNow(this, padUsed)) {
-		ClearAttack();
-		ClearWeaponTarget();
-		EvadeOrJump(this);
+		JumpNow(this);
 	}
 }
