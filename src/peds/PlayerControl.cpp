@@ -177,6 +177,12 @@ IsStuckInJump(CPlayerPed *player)
 	return player->bUsesCollision && !player->bHitSteepSlope && (!player->bHitSomethingLastFrame || player->m_vecDamageNormal.z > 0.6f) && player->m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && player->m_vecMoveSpeed.MagnitudeSqr() < 0.01f;
 }
 
+static bool
+CanSprintNow(CPlayerPed *player, CPad *padUsed)
+{
+	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint();
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -226,7 +232,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 		}
 	}
 
-	if (!CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint()) {
+	if (CanSprintNow(this, padUsed)) {
 		m_nMoveState = PEDMOVE_SPRINT;
 	}
 	if (m_nPedState != PED_FIGHT)
