@@ -85,6 +85,13 @@ void CSceneEdit::InitPlayback(void)
 	m_bDrawGotoArrow = false;
 }
 
+static bool
+IsGoingToCoords(CVehicle *pVehicle)
+{
+	return pVehicle->AutoPilot.m_nCarMission == MISSION_GOTOCOORDS ||
+		pVehicle->AutoPilot.m_nCarMission == MISSION_GOTOCOORDS_STRAIGHT;
+}
+
 void CSceneEdit::PlayBack(void)
 {
 	m_nCurrentCommand = Movie[m_nCurrentMovieCommand].m_nCommandId;
@@ -172,8 +179,7 @@ void CSceneEdit::PlayBack(void)
 		m_nActor = Movie[m_nCurrentMovieCommand].m_nActorId;
 		m_vecGotoPosition = Movie[m_nCurrentMovieCommand].m_vecPosition;
 		if (pActors[m_nActor]->bInVehicle) {
-			if (pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission != MISSION_GOTOCOORDS &&
-				pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission != MISSION_GOTOCOORDS_STRAIGHT) {
+			if (!IsGoingToCoords(pActors[m_nActor]->m_pMyVehicle)) {
 				if ((pActors[m_nActor]->m_pMyVehicle->GetPosition() - m_vecGotoPosition).Magnitude() < 5.0f) {
 					if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pActors[m_nActor]->m_pMyVehicle, m_vecGotoPosition, false))
 						pActors[m_nActor]->m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_GOTOCOORDS_STRAIGHT;

@@ -136,11 +136,226 @@ ShouldMakeStatic(CAutomobile *car)
 	       car->m_aSuspensionSpringRatioPrev[3] != 1.0f;
 }
 
+static void
+PushUpWithSprings(CAutomobile *car, CColModel *colModel, CVector *springDirections, CVector *contactPoints)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		if(car->m_aSuspensionSpringRatio[i] < 1.0f){
+			float bias = car->pHandling->fSuspensionBias;
+			if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
+				bias = 1.0f - bias;
+
+			car->ApplySpringCollision(car->pHandling->fSuspensionForceLevel,
+				springDirections[i], contactPoints[i],
+				car->m_aSuspensionSpringRatio[i], bias);
+			car->m_aWheelSkidmarkMuddy[i] =
+				car->m_aWheelColPoints[i].surfaceB == SURFACE_GRASS ||
+				car->m_aWheelColPoints[i].surfaceB == SURFACE_MUD_DRY ||
+				car->m_aWheelColPoints[i].surfaceB == SURFACE_SAND;
+		}else{
+			contactPoints[i] = Multiply3x3(car->GetMatrix(), colModel->lines[i].p1);
+		}
+	}
+}
+
+static float
+SetWheelSurfaceAndFindAdhesion(CAutomobile *car, int32 wheel, float traction)
+{
+	car->m_aWheelColPoints[wheel].surfaceA = SURFACE_WHEELBASE;
+	float adhesion = CSurfaceTable::GetAdhesiveLimit(car->m_aWheelColPoints[wheel])*traction;
+	if(car->GetStatus() == STATUS_PLAYER)
+		adhesion *= CSurfaceTable::GetWetMultiplier(car->m_aWheelColPoints[wheel].surfaceB);
+	return adhesion;
+}
+
+static void
+ProcessSimpleCar(CAutomobile *car)
+{
+	int i;
+	float wheelRot;
+
+	CCarAI::UpdateCarAI(car);
+	car->CPhysical::ProcessControl();
+	CCarCtrl::UpdateCarOnRails(car);
+
+	car->m_nWheelsOnGround = 4;
+	car->m_nDriveWheelsOnGroundPrev = car->m_nDriveWheelsOnGround;
+	car->m_nDriveWheelsOnGround = 4;
+
+	car->pHandling->Transmission.CalculateGearForSimpleCar(car->AutoPilot.m_fMaxTrafficSpeed/50.0f, car->m_nCurrentGear);
+
+	wheelRot = car->ProcessWheelRotation(WHEEL_STATE_NORMAL, car->GetForward(), car->m_vecMoveSpeed, 0.35f);
+	for(i = 0; i < 4; i++)
+		car->m_aWheelRotation[i] += wheelRot;
+
+	car->PlayHornIfNecessary();
+	car->ReduceHornCounter();
+	car->bVehicleColProcessed = false;
+}
+
+static void
+ReleaseControlsAndBrake(CAutomobile *car, float brakePedal, bool isHandbrakeOn)
+{
+	car->m_fBrakePedal = brakePedal;
+	car->bIsHandbrakeOn = isHandbrakeOn;
+
+	car->m_fSteerAngle = 0.0f;
+	car->m_fGasPedal = 0.0f;
+	car->m_nCarHornTimer = 0;
+}
+
+static void
+ResetCollision(CAutomobile *car)
+{
+	car->bHasContacted = false;
+	car->bIsInSafePosition = false;
+	car->bWasPostponed = false;
+	car->bHasHitWall = false;
+	car->m_nCollisionRecords = 0;
+	car->bHasCollided = false;
+	car->bVehicleColProcessed = false;
+	car->m_nDamagePieceType = 0;
+	car->m_fDamageImpulse = 0.0f;
+	car->m_pDamageEntity = nil;
+	car->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+	car->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+}
+
+static void
+UpdateWheelPositions(CAutomobile *car, CColModel *colModel)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		float wheelPos = colModel->lines[i].p0.z;
+		if(car->m_aSuspensionSpringRatio[i] > 0.0f)
+			wheelPos -= car->m_aSuspensionSpringRatio[i]*car->m_aSuspensionSpringLength[i];
+		car->m_aWheelPosition[i] += (wheelPos - car->m_aWheelPosition[i])*0.75f;
+	}
+}
+
+static void
+MoveToEngine(CAutomobile *car, CVector &damagePos)
+{
+	switch(car->Damage.GetDoorStatus(DOOR_BONNET)){
+	case DOOR_STATUS_OK:
+	case DOOR_STATUS_SMASHED:
+		// Bonnet is still there, smoke comes out at the edge
+		damagePos += vecDAMAGE_ENGINE_POS_SMALL;
+		break;
+	case DOOR_STATUS_SWINGING:
+	case DOOR_STATUS_MISSING:
+		// Bonnet is gone, smoke comes out at the engine
+		damagePos += vecDAMAGE_ENGINE_POS_BIG;
+		break;
+	}
+}
+
+static void
+ShakePad(CAutomobile *car, float suspShake, float surfShake)
+{
+	if((suspShake > 0.0f || surfShake > 0.0f) && car->GetStatus() == STATUS_PLAYER){
+		float speed = car->m_vecMoveSpeed.MagnitudeSqr();
+		if(speed > sq(0.1f)){
+			speed = Sqrt(speed);
+			if(suspShake > 0.0f){
+				uint8 freq = Min(200.0f*suspShake*speed*2000.0f/car->m_fMass + 100.0f, 250.0f);
+				CPad::GetPad(0)->StartShake(20000.0f*CTimer::GetTimeStep()/freq, freq);
+			}else{
+				uint8 freq = Min(200.0f*surfShake*speed*2000.0f/car->m_fMass + 40.0f, 150.0f);
+				CPad::GetPad(0)->StartShake(5000.0f*CTimer::GetTimeStep()/freq, freq);
+			}
+		}
+	}
+}
+
+static void
+RescaleSpringRatios(CAutomobile *car)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		// wheel radius in relation to suspension line
+		float wheelRadius = 1.0f - car->m_aSuspensionSpringLength[i]/car->m_aSuspensionLineLength[i];
+		// rescale such that 0.0 is fully compressed and 1.0 is fully extended
+		car->m_aSuspensionSpringRatio[i] = (car->m_aSuspensionSpringRatio[i]-wheelRadius)/(1.0f-wheelRadius);
+	}
+}
+
+static void
+CountWheelOnGround(CAutomobile *car, int i)
+{
+	car->m_nWheelsOnGround++;
+	switch(car->pHandling->Transmission.nDriveType){
+	case '4':
+		car->m_nDriveWheelsOnGround++;
+		break;
+	case 'F':
+		if(i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
+			car->m_nDriveWheelsOnGround++;
+		break;
+	case 'R':
+		if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
+			car->m_nDriveWheelsOnGround++;
+		break;
+	}
+}
+
+static void
+BurnUntilExplosion(CAutomobile *car)
+{
+	car->m_fFireBlowUpTimer += CTimer::GetTimeStepInMilliseconds();
+	if(car->m_fFireBlowUpTimer > 5000.0f){
+		CWorld::Players[CWorld::PlayerInFocus].AwardMoneyForExplosion(car);
+		car->BlowUpCar(car->m_pSetOnFireEntity);
+	}
+}
+
+static void
+FindContactSpeedsAndLeaveGround(CAutomobile *car, CVector *contactPoints, CVector *contactSpeeds)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		contactSpeeds[i] = car->GetSpeed(contactPoints[i]);
+		if(car->m_aGroundPhysical[i]){
+			// subtract movement of physical we're standing on
+			contactSpeeds[i] -= car->m_aGroundPhysical[i]->GetSpeed(car->m_aGroundOffset[i]);
+			car->m_aGroundPhysical[i] = nil;
+		}
+	}
+}
+
+static void
+ShakeBySuspension(CAutomobile *car, int i, float &suspShake)
+{
+	float suspChange = car->m_aSuspensionSpringRatioPrev[i] - car->m_aSuspensionSpringRatio[i];
+	if(suspChange > 0.3f){
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_JUMP, suspChange);
+		if(suspChange > suspShake)
+			suspShake = suspChange;
+	}
+}
+
+static float
+FindTraction(CAutomobile *car)
+{
+	float traction;
+	if(car->GetStatus() == STATUS_PHYSICS)
+		traction = 0.004f * car->m_fTraction;
+	else
+		traction = 0.004f;
+	traction *= car->pHandling->fTractionMultiplier / 4.0f;
+	traction /= car->m_fForceMultiplier;
+	return traction;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
 	int i;
-	float wheelRot;
 	CColModel *colModel;
 	float brake = 0.0f;
 
@@ -282,23 +497,7 @@ CAutomobile::ProcessControl(void)
 		break;
 
 	case STATUS_SIMPLE:
-		CCarAI::UpdateCarAI(this);
-		CPhysical::ProcessControl();
-		CCarCtrl::UpdateCarOnRails(this);
-
-		m_nWheelsOnGround = 4;
-		m_nDriveWheelsOnGroundPrev = m_nDriveWheelsOnGround;
-		m_nDriveWheelsOnGround = 4;
-
-		pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.m_fMaxTrafficSpeed/50.0f, m_nCurrentGear);
-
-		wheelRot = ProcessWheelRotation(WHEEL_STATE_NORMAL, GetForward(), m_vecMoveSpeed, 0.35f);
-		for(i = 0; i < 4; i++)
-			m_aWheelRotation[i] += wheelRot;
-
-		PlayHornIfNecessary();
-		ReduceHornCounter();
-		bVehicleColProcessed = false;
+		ProcessSimpleCar(this);
 		// that's all we do for simple vehicles
 		return;
 
@@ -309,30 +508,15 @@ CAutomobile::ProcessControl(void)
 		break;
 
 	case STATUS_ABANDONED:
-		m_fBrakePedal = 0.2f;
-		bIsHandbrakeOn = false;
-
-		m_fSteerAngle = 0.0f;
-		m_fGasPedal = 0.0f;
-		m_nCarHornTimer = 0;
+		ReleaseControlsAndBrake(this, 0.2f, false);
 		break;
 
 	case STATUS_WRECKED:
-		m_fBrakePedal = 0.05f;
-		bIsHandbrakeOn = true;
-
-		m_fSteerAngle = 0.0f;
-		m_fGasPedal = 0.0f;
-		m_nCarHornTimer = 0;
+		ReleaseControlsAndBrake(this, 0.05f, true);
 		break;
 
 	case STATUS_PLAYER_DISABLED:
-		m_fBrakePedal = 1.0f;
-		bIsHandbrakeOn = true;
-
-		m_fSteerAngle = 0.0f;
-		m_fGasPedal = 0.0f;
-		m_nCarHornTimer = 0;
+		ReleaseControlsAndBrake(this, 1.0f, true);
 		break;
 	default: break;
 	}
@@ -449,18 +633,7 @@ CAutomobile::ProcessControl(void)
 	}
 
 	if(skipPhysics){
-		bHasContacted = false;
-		bIsInSafePosition = false;
-		bWasPostponed = false;
-		bHasHitWall = false;
-		m_nCollisionRecords = 0;
-		bHasCollided = false;
-		bVehicleColProcessed = false;
-		m_nDamagePieceType = 0;
-		m_fDamageImpulse = 0.0f;
-		m_pDamageEntity = nil;
-		m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-		m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+		ResetCollision(this);
 	}else{
 
 		// This has to be done if ProcessEntityCollision wasn't called
@@ -490,12 +663,7 @@ CAutomobile::ProcessControl(void)
 		ProcessBuoyancy();
 
 		// Rescale spring ratios, i.e. subtract wheel radius
-		for(i = 0; i < 4; i++){
-			// wheel radius in relation to suspension line
-			float wheelRadius = 1.0f - m_aSuspensionSpringLength[i]/m_aSuspensionLineLength[i];
-			// rescale such that 0.0 is fully compressed and 1.0 is fully extended
-			m_aSuspensionSpringRatio[i] = (m_aSuspensionSpringRatio[i]-wheelRadius)/(1.0f-wheelRadius);
-		}
+		RescaleSpringRatios(this);
 
 		float fwdSpeed = Abs(DotProduct(m_vecMoveSpeed, GetForward()));
 		CVector contactPoints[4];	// relative to model
@@ -524,23 +692,7 @@ CAutomobile::ProcessControl(void)
 		}
 
 		// Make springs push up vehicle
-		for(i = 0; i < 4; i++){
-			if(m_aSuspensionSpringRatio[i] < 1.0f){
-				float bias = pHandling->fSuspensionBias;
-				if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
-					bias = 1.0f - bias;
-
-				ApplySpringCollision(pHandling->fSuspensionForceLevel,
-					springDirections[i], contactPoints[i],
-					m_aSuspensionSpringRatio[i], bias);
-				m_aWheelSkidmarkMuddy[i] =
-					m_aWheelColPoints[i].surfaceB == SURFACE_GRASS ||
-					m_aWheelColPoints[i].surfaceB == SURFACE_MUD_DRY ||
-					m_aWheelColPoints[i].surfaceB == SURFACE_SAND;
-			}else{
-				contactPoints[i] = Multiply3x3(GetMatrix(), colModel->lines[i].p1);
-			}
-		}
+		PushUpWithSprings(this, colModel, springDirections, contactPoints);
 
 		// Get speed at contact points
 		for(i = 0; i < 4; i++){
@@ -562,14 +714,7 @@ CAutomobile::ProcessControl(void)
 					springDirections[i], contactPoints[i], contactSpeeds[i]);
 
 		// Get speed at contact points again
-		for(i = 0; i < 4; i++){
-			contactSpeeds[i] = GetSpeed(contactPoints[i]);
-			if(m_aGroundPhysical[i]){
-				// subtract movement of physical we're standing on
-				contactSpeeds[i] -= m_aGroundPhysical[i]->GetSpeed(m_aGroundOffset[i]);
-				m_aGroundPhysical[i] = nil;
-			}
-		}
+		FindContactSpeedsAndLeaveGround(this, contactPoints, contactSpeeds);
 
 
 		bool gripCheat = true;
@@ -603,30 +748,11 @@ CAutomobile::ProcessControl(void)
 				m_aWheelTimer[i] = Max(m_aWheelTimer[i]-CTimer::GetTimeStep(), 0.0f);
 
 			if(m_aWheelTimer[i] > 0.0f){
-				m_nWheelsOnGround++;
-				switch(pHandling->Transmission.nDriveType){
-				case '4':
-					m_nDriveWheelsOnGround++;
-					break;
-				case 'F':
-					if(i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
-						m_nDriveWheelsOnGround++;
-					break;
-				case 'R':
-					if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
-						m_nDriveWheelsOnGround++;
-					break;
-				}
+				CountWheelOnGround(this, i);
 			}
 		}
 
-		float traction;
-		if(GetStatus() == STATUS_PHYSICS)
-			traction = 0.004f * m_fTraction;
-		else
-			traction = 0.004f;
-		traction *= pHandling->fTractionMultiplier / 4.0f;
-		traction /= m_fForceMultiplier;
+		float traction = FindTraction(this);
 		if(CVehicle::bCheat3)
 			traction *= 4.0f;
 
@@ -670,10 +796,7 @@ CAutomobile::ProcessControl(void)
 				else
 					fThrust = 0.0f;
 
-				m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_FRONT_LEFT])*traction;
-				if(GetStatus() == STATUS_PLAYER)
-					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceB);
+				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_LEFT, traction);
 				WheelState[CARWHEEL_FRONT_LEFT] = m_aWheelState[CARWHEEL_FRONT_LEFT];
 
 				if(Damage.GetWheelStatus(CARWHEEL_FRONT_LEFT) == WHEEL_STATUS_BURST)
@@ -704,10 +827,7 @@ CAutomobile::ProcessControl(void)
 				else
 					fThrust = 0.0f;
 
-				m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_FRONT_RIGHT])*traction;
-				if(GetStatus() == STATUS_PLAYER)
-					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceB);
+				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_RIGHT, traction);
 				WheelState[CARWHEEL_FRONT_RIGHT] = m_aWheelState[CARWHEEL_FRONT_RIGHT];
 
 				if(Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
@@ -785,10 +905,7 @@ CAutomobile::ProcessControl(void)
 				else
 					fThrust = 0.0f;
 
-				m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_REAR_LEFT])*traction;
-				if(GetStatus() == STATUS_PLAYER)
-					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceB);
+				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_LEFT, traction);
 				WheelState[CARWHEEL_REAR_LEFT] = m_aWheelState[CARWHEEL_REAR_LEFT];
 
 				if(Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
@@ -819,10 +936,7 @@ CAutomobile::ProcessControl(void)
 				else
 					fThrust = 0.0f;
 
-				m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_REAR_RIGHT])*traction;
-				if(GetStatus() == STATUS_PLAYER)
-					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceB);
+				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_RIGHT, traction);
 				WheelState[CARWHEEL_REAR_RIGHT] = m_aWheelState[CARWHEEL_REAR_RIGHT];
 
 				if(Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
@@ -879,12 +993,7 @@ CAutomobile::ProcessControl(void)
 			m_aWheelRotation[CARWHEEL_REAR_RIGHT] += m_aWheelSpeed[CARWHEEL_REAR_RIGHT];
 		}
 
-		for(i = 0; i < 4; i++){
-			float wheelPos = colModel->lines[i].p0.z;
-			if(m_aSuspensionSpringRatio[i] > 0.0f)
-				wheelPos -= m_aSuspensionSpringRatio[i]*m_aSuspensionSpringLength[i];
-			m_aWheelPosition[i] += (wheelPos - m_aWheelPosition[i])*0.75f;
-		}
+		UpdateWheelPositions(this, colModel);
 		for(i = 0; i < 4; i++)
 			m_aWheelState[i] = WheelState[i];
 
@@ -959,18 +1068,7 @@ CAutomobile::ProcessControl(void)
 	uint8 engineStatus = Damage.GetEngineStatus();
 	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
 
-	switch(Damage.GetDoorStatus(DOOR_BONNET)){
-	case DOOR_STATUS_OK:
-	case DOOR_STATUS_SMASHED:
-		// Bonnet is still there, smoke comes out at the edge
-		damagePos += vecDAMAGE_ENGINE_POS_SMALL;
-		break;
-	case DOOR_STATUS_SWINGING:
-	case DOOR_STATUS_MISSING:
-		// Bonnet is gone, smoke comes out at the engine
-		damagePos += vecDAMAGE_ENGINE_POS_BIG;
-		break;
-	}
+	MoveToEngine(this, damagePos);
 
 	// move fire forward if in first person
 	if(this == FindPlayerVehicle() && TheCamera.GetLookingForwardFirstPerson())
@@ -1000,11 +1098,7 @@ CAutomobile::ProcessControl(void)
 		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, CVector(0.0f, 0.0f, 0.0f), nil, 0.5f);
 
 		// Blow up car after 5 seconds
-		m_fFireBlowUpTimer += CTimer::GetTimeStepInMilliseconds();
-		if(m_fFireBlowUpTimer > 5000.0f){
-			CWorld::Players[CWorld::PlayerInFocus].AwardMoneyForExplosion(this);
-			BlowUpCar(m_pSetOnFireEntity);
-		}
+		BurnUntilExplosion(this);
 	}else
 		m_fFireBlowUpTimer = 0.0f;
 
@@ -1024,12 +1118,7 @@ CAutomobile::ProcessControl(void)
 	float suspShake = 0.0f;
 	float surfShake = 0.0f;
 	for(i = 0; i < 4; i++){
-		float suspChange = m_aSuspensionSpringRatioPrev[i] - m_aSuspensionSpringRatio[i];
-		if(suspChange > 0.3f){
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_JUMP, suspChange);
-			if(suspChange > suspShake)
-				suspShake = suspChange;
-		}
+		ShakeBySuspension(this, i, suspShake);
 
 		uint8 surf = m_aWheelColPoints[i].surfaceB;
 		if(surf == SURFACE_GRAVEL || surf == SURFACE_WATER || surf == SURFACE_HEDGE){
@@ -1049,19 +1138,7 @@ CAutomobile::ProcessControl(void)
 
 	// Shake pad
 
-	if((suspShake > 0.0f || surfShake > 0.0f) && GetStatus() == STATUS_PLAYER){
-		float speed = m_vecMoveSpeed.MagnitudeSqr();
-		if(speed > sq(0.1f)){
-			speed = Sqrt(speed);
-			if(suspShake > 0.0f){
-				uint8 freq = Min(200.0f*suspShake*speed*2000.0f/m_fMass + 100.0f, 250.0f);
-				CPad::GetPad(0)->StartShake(20000.0f*CTimer::GetTimeStep()/freq, freq);
-			}else{
-				uint8 freq = Min(200.0f*surfShake*speed*2000.0f/m_fMass + 40.0f, 150.0f);
-				CPad::GetPad(0)->StartShake(5000.0f*CTimer::GetTimeStep()/freq, freq);
-			}
-		}
-	}
+	ShakePad(this, suspShake, surfShake);
 
 	bVehicleColProcessed = false;
 

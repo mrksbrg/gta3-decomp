@@ -211,6 +211,18 @@ StatusOfResult(RwBool succeeded)
 	return succeeded ? rsEVENTPROCESSED : rsEVENTERROR;
 }
 
+static void
+QuitOnQuitEvent(RsEvent event)
+{
+	if (event == rsQUITAPP)
+	{
+		/*
+		 * Set the flag which causes the event loop to exit...
+		 */
+		RsGlobal.quit = TRUE;
+	}
+}
+
 RsEventStatus
 RsEventHandler(RsEvent event, void *param)
 {
@@ -226,13 +238,7 @@ RsEventHandler(RsEvent event, void *param)
 	 * We never allow the app to replace the quit behaviour,
 	 * only to intercept...
 	 */
-	if (event == rsQUITAPP)
-	{
-		/*
-		 * Set the flag which causes the event loop to exit...
-		 */
-		RsGlobal.quit = TRUE;
-	}
+	QuitOnQuitEvent(event);
 
 	if (es == rsEVENTNOTPROCESSED)
 	{

@@ -45,3 +45,11 @@ src/control/GaragesHideOut.cpp,src/control/Garages.cpp,8cefbd73bb
 src/control/GaragesMessages.cpp,src/control/Garages.cpp,8cefbd73bb
 src/control/GaragesControl.cpp,src/control/Garages.cpp,669d9a7f15
 src/control/GaragesSetup.cpp,src/control/Garages.cpp,669d9a7f15
+src/audio/AudioLogicScriptObjectShared.h,src/audio/AudioLogicScriptObject.cpp,9e3a84192c
+src/audio/AudioLogicScriptPlaces.cpp,src/audio/AudioLogicScriptObject.cpp,9e3a84192c
+src/audio/AudioLogicBoatAndPlane.cpp,src/audio/AudioLogicVehicle.cpp,5ea76feaee
+src/audio/AudioLogicVehicleShared.h,src/audio/AudioLogicVehicle.cpp,5ea76feaee
+src/renderer/RendererSectorLists.cpp,src/renderer/Renderer.cpp,604fb2ae67
+src/renderer/RendererShared.h,src/renderer/Renderer.cpp,604fb2ae67
+src/audio/SampleBanks.cpp,src/audio/sampman_oal.cpp,7f27e72509
+src/audio/SampleReverb.cpp,src/audio/sampman_oal.cpp,7f27e72509

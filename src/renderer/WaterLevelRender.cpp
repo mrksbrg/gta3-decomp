@@ -265,6 +265,54 @@ SetWaterRenderStates(void)
 }
 
 void
+CWaterLevel::RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color)
+{
+	float fLargeX = WATER_FROM_LARGE_SECTOR_X(x);
+	float fLargeY = WATER_FROM_LARGE_SECTOR_Y(y);
+	float fZ;
+	
+	// WS
+	if ( aWaterFineBlockList[2*x+0][2*y+0] >= 0 )
+	{
+		float fSmallX = fLargeX;
+		float fSmallY = fLargeY;
+		
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+0][2*y+0] ];
+		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+	}
+	
+	// SE
+	if ( aWaterFineBlockList[2*x+1][2*y+0] >= 0 )
+	{
+		float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
+		float fSmallY = fLargeY;
+		
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+1][2*y+0] ];
+		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+	}
+	
+	// WN
+	if ( aWaterFineBlockList[2*x+0][2*y+1] >= 0 )
+	{
+		float fSmallX = fLargeX;
+		float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
+		
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+0][2*y+1] ];
+		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+	}
+	
+	//NE
+	if ( aWaterFineBlockList[2*x+1][2*y+1] >= 0 )
+	{
+		float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
+		float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
+		
+		fZ = ms_aWaterZs[ aWaterFineBlockList[2*x+1][2*y+1] ];
+		RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
+	}
+}
+
+void
 CWaterLevel::RenderWater()
 {
 //"Custom" Don't Render Water Toggle
@@ -424,47 +472,7 @@ CWaterLevel::RenderWater()
 
 						if ( fLargeSectorDistToCamSqr < SQR(176.0f) )
 						{						
-							float fZ;
-							
-							// WS
-							if ( aWaterFineBlockList[2*x2+0][2*y2+0] >= 0 )
-							{
-								float fSmallX = fLargeX;
-								float fSmallY = fLargeY;
-								
-								fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+0][2*y2+0] ];
-								RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
-							}
-							
-							// SE
-							if ( aWaterFineBlockList[2*x2+1][2*y2+0] >= 0 )
-							{
-								float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
-								float fSmallY = fLargeY;
-								
-								fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+1][2*y2+0] ];
-								RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
-							}
-							
-							// WN
-							if ( aWaterFineBlockList[2*x2+0][2*y2+1] >= 0 )
-							{
-								float fSmallX = fLargeX;
-								float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
-								
-								fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+0][2*y2+1] ];
-								RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
-							}
-							
-							//NE
-							if ( aWaterFineBlockList[2*x2+1][2*y2+1] >= 0 )
-							{
-								float fSmallX = fLargeX + (LARGE_SECTOR_SIZE/2);
-								float fSmallY = fLargeY + (LARGE_SECTOR_SIZE/2);
-								
-								fZ = ms_aWaterZs[ aWaterFineBlockList[2*x2+1][2*y2+1] ];
-								RenderSmallSector(camPos, fSmallX, fSmallY, fZ, fWavySectorMaxRenderDistSqr, color);
-							}
+							RenderSmallSectors(x2, y2, camPos, fWavySectorMaxRenderDistSqr, color);
 						}
 						else
 						{
@@ -514,31 +522,31 @@ CWaterLevel::RenderWater()
 	POP_RENDERGROUP();
 }
 
-void
-CWaterLevel::RenderOneFlatSmallWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+static void
+RenderFlatWaterPoly(const CVector &pos, float fSize, float fTextureSize, RwRGBA const &color)
 {
 	if ( TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE-6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE-4 )
-		RenderAndEmptyRenderBuffer();
+		CWaterLevel::RenderAndEmptyRenderBuffer();
 	
 	int32 vidx = TempBufferVerticesStored;
 	
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 0], fX, fY, fZ - WATER_Z_OFFSET);
+	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 0], pos.x, pos.y, pos.z - WATER_Z_OFFSET);
 	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 0], TEXTURE_ADDU);
 	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 0], TEXTURE_ADDV);
 	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 0], color.red, color.green, color.blue, color.alpha);
 
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 1], fX, fY + SMALL_SECTOR_SIZE, fZ - WATER_Z_OFFSET);
+	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 1], pos.x, pos.y + fSize, pos.z - WATER_Z_OFFSET);
 	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDU);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDV + 1.0f);
+	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDV + fTextureSize);
 	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 1], color.red, color.green, color.blue, color.alpha);
 
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 2], fX + SMALL_SECTOR_SIZE, fY + SMALL_SECTOR_SIZE, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDU + 1.0f);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDV + 1.0f);
+	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 2], pos.x + fSize, pos.y + fSize, pos.z - WATER_Z_OFFSET);
+	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDU + fTextureSize);
+	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDV + fTextureSize);
 	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 2], color.red, color.green, color.blue, color.alpha);
 
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 3], fX + SMALL_SECTOR_SIZE, fY, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDU + 1.0f);
+	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 3], pos.x + fSize, pos.y, pos.z - WATER_Z_OFFSET);
+	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDU + fTextureSize);
 	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDV);
 	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 3], color.red, color.green, color.blue, color.alpha);
 	
@@ -554,134 +562,34 @@ CWaterLevel::RenderOneFlatSmallWaterPoly(float fX, float fY, float fZ, RwRGBA co
 	
 	TempBufferVerticesStored += 4;
 	TempBufferIndicesStored += 6;
+}
+
+void
+CWaterLevel::RenderOneFlatSmallWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
+{
+	RenderFlatWaterPoly(CVector(fX, fY, fZ), SMALL_SECTOR_SIZE, 1.0f, color);
 }
 
 void
 CWaterLevel::RenderOneFlatLargeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
 {
-	if ( TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE-6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE-4 )
-		RenderAndEmptyRenderBuffer();
-	
-	int32 vidx = TempBufferVerticesStored;
-	
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 0], fX, fY, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 0], TEXTURE_ADDU);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 0], TEXTURE_ADDV);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 0], color.red, color.green, color.blue, color.alpha);
-
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 1], fX, fY + LARGE_SECTOR_SIZE, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDU);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDV + 2.0f);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 1], color.red, color.green, color.blue, color.alpha);
-
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 2], fX + LARGE_SECTOR_SIZE, fY + LARGE_SECTOR_SIZE, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDU + 2.0f);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDV + 2.0f);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 2], color.red, color.green, color.blue, color.alpha);
-
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 3], fX + LARGE_SECTOR_SIZE, fY, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDU + 2.0f);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDV);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 3], color.red, color.green, color.blue, color.alpha);
-
-
-	int32 iidx = TempBufferIndicesStored;
-
-	TempBufferRenderIndexList[iidx + 0] = TempBufferVerticesStored + 0;
-	TempBufferRenderIndexList[iidx + 1] = TempBufferVerticesStored + 2;
-	TempBufferRenderIndexList[iidx + 2] = TempBufferVerticesStored + 1;
-	TempBufferRenderIndexList[iidx + 3] = TempBufferVerticesStored + 0;
-	TempBufferRenderIndexList[iidx + 4] = TempBufferVerticesStored + 3;
-	TempBufferRenderIndexList[iidx + 5] = TempBufferVerticesStored + 2;
-	
-	TempBufferVerticesStored += 4;
-	TempBufferIndicesStored += 6;
+	RenderFlatWaterPoly(CVector(fX, fY, fZ), LARGE_SECTOR_SIZE, 2.0f, color);
 }
 
 void
 CWaterLevel::RenderOneFlatHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
 {
-	if ( TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE-6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE-4 )
-		RenderAndEmptyRenderBuffer();
-	
-	int32 vidx = TempBufferVerticesStored;
+	RwRGBA opaque = { color.red, color.green, color.blue, 255 };
 
-	
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 0], fX, fY, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 0], TEXTURE_ADDU);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 0], TEXTURE_ADDV);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 0], color.red, color.green, color.blue, 255);
-
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 1], fX, fY + HUGE_SECTOR_SIZE, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDU);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDV + 4.0f);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 1], color.red, color.green, color.blue, 255);
-
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 2], fX + HUGE_SECTOR_SIZE, fY + HUGE_SECTOR_SIZE, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDU + 4.0f);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDV + 4.0f);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 2], color.red, color.green, color.blue, 255);
-
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 3], fX + HUGE_SECTOR_SIZE, fY, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDU + 4.0f);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDV);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 3], color.red, color.green, color.blue, 255);
-
-
-	int32 iidx = TempBufferIndicesStored;
-
-	TempBufferRenderIndexList[iidx + 0] = TempBufferVerticesStored + 0;
-	TempBufferRenderIndexList[iidx + 1] = TempBufferVerticesStored + 2;
-	TempBufferRenderIndexList[iidx + 2] = TempBufferVerticesStored + 1;
-	TempBufferRenderIndexList[iidx + 3] = TempBufferVerticesStored + 0;
-	TempBufferRenderIndexList[iidx + 4] = TempBufferVerticesStored + 3;
-	TempBufferRenderIndexList[iidx + 5] = TempBufferVerticesStored + 2;
-	
-	TempBufferVerticesStored += 4;
-	TempBufferIndicesStored += 6;
+	RenderFlatWaterPoly(CVector(fX, fY, fZ), HUGE_SECTOR_SIZE, 4.0f, opaque);
 }
 
 void
 CWaterLevel::RenderOneFlatExtraHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color)
 {
-	if ( TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE-6 || TempBufferVerticesStored >= TEMPBUFFERVERTSIZE-4 )
-		RenderAndEmptyRenderBuffer();
-	
-	int32 vidx = TempBufferVerticesStored;
+	RwRGBA opaque = { color.red, color.green, color.blue, 255 };
 
-	
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 0], fX, fY, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 0], TEXTURE_ADDU);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 0], TEXTURE_ADDV);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 0], color.red, color.green, color.blue, 255);
-
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 1], fX, fY + EXTRAHUGE_SECTOR_SIZE, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDU);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 1], TEXTURE_ADDV + 8.0f);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 1], color.red, color.green, color.blue, 255);
-
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 2], fX + EXTRAHUGE_SECTOR_SIZE, fY + EXTRAHUGE_SECTOR_SIZE, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDU + 8.0f);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 2], TEXTURE_ADDV + 8.0f);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 2], color.red, color.green, color.blue, 255);
-	
-	RwIm3DVertexSetPos  (&TempBufferRenderVertices[vidx + 3], fX + EXTRAHUGE_SECTOR_SIZE, fY, fZ - WATER_Z_OFFSET);
-	RwIm3DVertexSetU    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDU + 8.0f);
-	RwIm3DVertexSetV    (&TempBufferRenderVertices[vidx + 3], TEXTURE_ADDV);
-	RwIm3DVertexSetRGBA (&TempBufferRenderVertices[vidx + 3], color.red, color.green, color.blue, 255);
-
-
-	int32 iidx = TempBufferIndicesStored;
-
-	TempBufferRenderIndexList[iidx + 0] = TempBufferVerticesStored + 0;
-	TempBufferRenderIndexList[iidx + 1] = TempBufferVerticesStored + 2;
-	TempBufferRenderIndexList[iidx + 2] = TempBufferVerticesStored + 1;
-	TempBufferRenderIndexList[iidx + 3] = TempBufferVerticesStored + 0;
-	TempBufferRenderIndexList[iidx + 4] = TempBufferVerticesStored + 3;
-	TempBufferRenderIndexList[iidx + 5] = TempBufferVerticesStored + 2;
-	
-	TempBufferVerticesStored += 4;
-	TempBufferIndicesStored += 6;
+	RenderFlatWaterPoly(CVector(fX, fY, fZ), EXTRAHUGE_SECTOR_SIZE, 8.0f, opaque);
 }
 
 void

@@ -311,6 +311,24 @@ CVehicleModelInfo::SetAtomicRendererCB(RpAtomic *atomic, void *data)
 	return atomic;
 }
 
+static void
+SetHiDetailRendererOfBigVehicle(RpAtomic *atomic, bool alpha)
+{
+	if(alpha)
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle);
+	else
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle);
+}
+
+static void
+SetLowDetailRendererOfBigVehicle(RpAtomic *atomic, bool alpha)
+{
+	if(alpha)
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleLowDetailAlphaCB_BigVehicle);
+	else
+		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleLowDetailCB_BigVehicle);
+}
+
 RpAtomic*
 CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic *atomic, void *data)
 {
@@ -321,15 +339,9 @@ CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic *atomic, void *data)
 	alpha = false;
 	RpGeometryForAllMaterials(RpAtomicGetGeometry(atomic), HasAlphaMaterialCB, &alpha);
 	if(strstr(name, "_hi") || !CGeneral::faststrncmp(name, "extra", 5)) {
-		if(alpha)
-			CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle);
-		else
-			CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleHiDetailCB_BigVehicle);
+		SetHiDetailRendererOfBigVehicle(atomic, alpha);
 	}else if(strstr(name, "_lo")){
-		if(alpha)
-			CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleLowDetailAlphaCB_BigVehicle);
-		else
-			CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleLowDetailCB_BigVehicle);
+		SetLowDetailRendererOfBigVehicle(atomic, alpha);
 	}else if(strstr(name, "_vlo"))
 		CVisibilityPlugins::SetAtomicRenderCallback(atomic, CVisibilityPlugins::RenderVehicleReallyLowDetailCB_BigVehicle);
 	else
@@ -691,22 +703,30 @@ CVehicleModelInfo::GetWheelPosn(int32 n, CVector &pos)
 }
 
 
+static int32
+ChooseComponentNotUsedByRules(uint32 rules, int32 numComps)
+{
+	int32 comp = -1;
+	int32 comps[8];
+	int32 n;
+
+	n = GetListOfComponentsNotUsedByRules(rules, numComps, comps);
+	if(n)
+		comp = comps[(int)CGeneral::GetRandomNumberInRange(0, n)];
+	return comp;
+}
+
 int32
 CVehicleModelInfo::ChooseComponent(void)
 {
 	int32 comp;
-	int32 comps[8];
-	int32 n;
 
 	comp = -1;
 	if(ms_compsToUse[0] == -2){
 		if(COMPRULE_RULE(m_compRules) && IsValidCompRule(COMPRULE_RULE(m_compRules)))
 			comp = ::ChooseComponent(COMPRULE_RULE(m_compRules), COMPRULE_COMPS(m_compRules));
-		else if(CGeneral::GetRandomNumberInRange(0, 3) < 2){
-			n = GetListOfComponentsNotUsedByRules(m_compRules, m_numComps, comps);
-			if(n)
-				comp = comps[(int)CGeneral::GetRandomNumberInRange(0, n)];
-		}
+		else if(CGeneral::GetRandomNumberInRange(0, 3) < 2)
+			comp = ChooseComponentNotUsedByRules(m_compRules, m_numComps);
 	}else{
 		comp = ms_compsToUse[0];
 		ms_compsToUse[0] = -2;
@@ -972,13 +992,28 @@ IsSectionEnd(const char *line, int start)
 	return line[start] == 'e' && line[start + 1] == 'n' && line[start + 2] == 'd';
 }
 
+static void
+CleanColourLine(char *line, int start)
+{
+	int end;
+
+	// find end of line
+	for(end = start; ; end++){
+		if(line[end] == '\0' || line[end] == '\n')
+			break;
+		if(line[end] == ',' || line[end] == '\r')
+			line[end] = ' ';
+	}
+	line[end] = '\0';
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
 	int fd;
 	int i;
 	char line[1024];
-	int start, end;
+	int start;
 	int section, numCols;
 	enum {
 		NONE,
@@ -1001,14 +1036,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 		for(start = 0; ; start++)
 			if(line[start] > ' ' || line[start] == '\0' || line[start] == '\n')
 				break;
-		// find end of line
-		for(end = start; ; end++){
-			if(line[end] == '\0' || line[end] == '\n')
-				break;
-			if(line[end] == ',' || line[end] == '\r')
-				line[end] = ' ';
-		}
-		line[end] = '\0';
+		CleanColourLine(line, start);
 
 		// empty line
 		if(line[start] == '#' || line[start] == '\0')
