@@ -218,6 +218,23 @@ BounceIfDebris(CParticle *particle, tParticleSystemData *psystem)
 	}
 }
 
+static void
+KeepParticleAboveGround(CParticle *particle, tParticleSystemData *psystem, CVector &moveStep)
+{
+	CColPoint point;
+	CEntity *entity;
+
+	if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, point, entity, 
+										true, true, false, false, true, false, nil) )
+	{
+		if ( moveStep.z <= point.point.z )
+		{
+			moveStep.z = point.point.z;
+			BounceIfDebris(particle, psystem);
+		}
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -373,18 +390,7 @@ void CParticle::Update()
 				}
 				else if ( psystem->Flags & ZCHECK_STEP )
 				{
-					CColPoint point;
-					CEntity *entity;
-
-					if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, point, entity, 
-														true, true, false, false, true, false, nil) )
-					{
-						if ( moveStep.z <= point.point.z )
-						{
-							moveStep.z = point.point.z;
-							BounceIfDebris(particle, psystem);
-						}
-					}
+					KeepParticleAboveGround(particle, psystem, moveStep);
 				}
 				else if ( psystem->Flags & ZCHECK_BUMP )
 				{
