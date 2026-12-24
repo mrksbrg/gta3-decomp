@@ -137,14 +137,20 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 }
 
 static void
+GetFirePosOfBat(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc, CVector &firePos)
+{
+	if (weaponAnimAssoc->animId == ourWeapon->m_Anim2ToPlay)
+		firePos.z = 0.7f * ourWeapon->m_fRadius - 1.0f;
+
+	firePos = ped->GetMatrix() * firePos;
+}
+
+static void
 GetFirePos(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc, CVector &firePos)
 {
 	firePos = ourWeapon->m_vecFireOffset;
 	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT) {
-		if (weaponAnimAssoc->animId == ourWeapon->m_Anim2ToPlay)
-			firePos.z = 0.7f * ourWeapon->m_fRadius - 1.0f;
-
-		firePos = ped->GetMatrix() * firePos;
+		GetFirePosOfBat(ped, ourWeapon, weaponAnimAssoc, firePos);
 	} else if (ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
 		ped->TransformToNode(firePos, weaponAnimAssoc->animId == ANIM_STD_KICKGROUND ? PED_FOOTR : PED_HANDR);
 	} else {
