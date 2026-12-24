@@ -173,6 +173,16 @@ CPopulation::UpdatePedCount(ePedType pedType, bool decrease)
 	}
 }
 
+static void
+GuessSafeZone(eLevelName newLevel, int &safeZone)
+{
+	if (newLevel == LEVEL_INDUSTRIAL) {
+		safeZone = 0;
+	} else if (newLevel == LEVEL_SUBURBAN) {
+		safeZone = 4;
+	}
+}
+
 void
 CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool forceIndustrialZone)
 {
@@ -198,11 +208,7 @@ CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool f
 
 	// No, there should be one!
 	if (safeZone < 0) {
-		if (newLevel == LEVEL_INDUSTRIAL) {
-			safeZone = 0;
-		} else if (newLevel == LEVEL_SUBURBAN) {
-			safeZone = 4;
-		}
+		GuessSafeZone(newLevel, safeZone);
 	}
 
 	if (aSafeZones[safeZone].srcLevel == newLevel) {
