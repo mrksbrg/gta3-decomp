@@ -249,6 +249,13 @@ JumpNow(CPlayerPed *player)
 	EvadeOrJump(player);
 }
 
+static void
+SpeedUp(CPlayerPed *player, float padMoveInGameUnit)
+{
+	float maxAcc = 0.07f * CTimer::GetTimeStep();
+	player->m_fMoveSpeed = Min(padMoveInGameUnit, player->m_fMoveSpeed + maxAcc);
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -278,8 +285,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 		float neededTurn = CGeneral::LimitRadianAngle(padHeading - camOrientation);
 		TurnWhileSpraying(this, doSmoothSpray, leftRight, neededTurn);
 
-		float maxAcc = 0.07f * CTimer::GetTimeStep();
-		m_fMoveSpeed = Min(padMoveInGameUnit, m_fMoveSpeed + maxAcc);
+		SpeedUp(this, padMoveInGameUnit);
 
 	} else {
 		m_fMoveSpeed = 0.0f;
