@@ -127,6 +127,68 @@ ShowColtShot(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector2D &
 	weapon->AddGunshell(shooter, gunshellPos, CVector2D(dir.x, dir.y), 0.015f);
 }
 
+static void
+AimAtThreat(CEntity *shooter, CPed *shooterPed, CVector &target)
+{
+	CPed *threatAttack = (CPed*)shooterPed->m_pPointGunAt;
+	if ( threatAttack->IsPed() )
+	{
+		threatAttack->m_pedIK.GetComponentPosition(target, PED_MID);
+		threatAttack->ReactToPointGun(shooter);
+	}
+	else
+		target = threatAttack->GetPosition();
+}
+
+static void
+AimAlongGun(CPed *shooterPed, CWeaponInfo *info, CVector &target)
+{
+	target.x = info->m_fRange;
+	target.y = 0.0f;
+	target.z = 0.0f;
+
+	shooterPed->TransformToNode(target, PED_HANDR);
+}
+
+static bool
+IsAimedWithMouse(CEntity *shooter)
+{
+	return shooter == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam();
+}
+
+static bool
+PointsGunAtTarget(CPed *shooterPed)
+{
+	return shooterPed->m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY;
+}
+
+static void
+AimAtFullRange(CVector *fireSource, CWeaponInfo *info, CVector &target)
+{
+	target -= *fireSource;
+	target *= info->m_fRange / target.Magnitude();
+	target += *fireSource;
+}
+
+static void
+CountShotOfPlayer(CEntity *shooter, CVector *fireSource, CVector &target)
+{
+	if ( shooter == FindPlayerPed() )
+	{
+		CStats::InstantHitsFiredByPlayer++;
+		if ( !(CTimer::GetFrameCounter() & 3) )
+			CWeapon::MakePedsJumpAtShot((CPhysical*)shooter, fireSource, &target);
+	}
+}
+
+static int32
+FindSpeedOfSparks(eWeaponType weaponType)
+{
+	if ( weaponType == WEAPONTYPE_M16 )
+		return 4;
+	return 1;
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -159,7 +221,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 	if ( shooter->IsPed() && ((CPed *)shooter)->m_pPointGunAt )
 	{
 		CPed *shooterPed = (CPed *)shooter;
-		if ( shooterPed->m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY )
+		if ( PointsGunAtTarget(shooterPed) )
 		{
 			int32 accuracy   = shooterPed->m_wepAccuracy;
 			int32 inaccuracy = 100-accuracy;
@@ -167,18 +229,9 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 			if ( accuracy != 100 )
 				FindPlayerPed();	//what ?
 
-			CPed *threatAttack = (CPed*)shooterPed->m_pPointGunAt;
-			if ( threatAttack->IsPed() )
-			{
-				threatAttack->m_pedIK.GetComponentPosition(target, PED_MID);
-				threatAttack->ReactToPointGun(shooter);
-			}
-			else
-				target = threatAttack->GetPosition();
+			AimAtThreat(shooter, shooterPed, target);
 
-			target -= *fireSource;
-			target *= info->m_fRange / target.Magnitude();
-			target += *fireSource;
+			AimAtFullRange(fireSource, info, target);
 
 			if ( inaccuracy != 0 )
 			{
@@ -193,11 +246,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		}
 		else
 		{
-			target.x = info->m_fRange;
-			target.y = 0.0f;
-			target.z = 0.0f;
-
-			shooterPed->TransformToNode(target, PED_HANDR);
+			AimAlongGun(shooterPed, info, target);
 
 			ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		}
@@ -210,7 +259,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		ahead.Normalise();
 #endif
 	}
-	else if ( shooter == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam()  )
+	else if ( IsAimedWithMouse(shooter) )
 	{
 		CVector src, trgt;
 #ifdef FREE_CAM
@@ -243,9 +292,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		ProcessLineOfSight(src, trgt,point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		CWorld::bIncludeDeadPeds = false;
 
-		int32 rotSpeed = 1;
-		if ( m_eWeaponType == WEAPONTYPE_M16  )
-			rotSpeed = 4;
+		int32 rotSpeed = FindSpeedOfSparks(m_eWeaponType);
 
 		CVector bulletPos;
 		if ( CHeli::TestBulletCollision(&src, &trgt, &bulletPos, 4) )
@@ -271,9 +318,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 		ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 
-		int32 rotSpeed = 1;
-		if ( m_eWeaponType == WEAPONTYPE_M16  )
-			rotSpeed = 4;
+		int32 rotSpeed = FindSpeedOfSparks(m_eWeaponType);
 
 		CVector bulletPos;
 		if ( CHeli::TestBulletCollision(fireSource, &target, &bulletPos, 4) )
@@ -288,12 +333,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, shooter, (CPed *)shooter, 1000);
 
-	if ( shooter == FindPlayerPed() )
-	{
-		CStats::InstantHitsFiredByPlayer++;
-		if ( !(CTimer::GetFrameCounter() & 3) )
-			MakePedsJumpAtShot((CPhysical*)shooter, fireSource, &target);
-	}
+	CountShotOfPlayer(shooter, fireSource, target);
 
 	switch ( m_eWeaponType )
 	{

@@ -81,6 +81,97 @@ CCamera::CCamera(float)
 {
 }
 
+static void
+InitCams(CCamera *camera)
+{
+	camera->m_1rstPersonRunCloseToAWall = false;
+	camera->m_fPositionAlongSpline = 0.0f;
+	camera->m_bCameraJustRestored = false;
+	camera->Cams[0].Init();
+	camera->Cams[1].Init();
+	camera->Cams[2].Init();
+	camera->Cams[0].Mode = CCam::MODE_FOLLOWPED;
+	camera->Cams[1].Mode = CCam::MODE_FOLLOWPED;
+	camera->unknown = 0;
+	camera->m_bUnknown = false;
+	camera->ClearPlayerWeaponMode();
+	camera->m_bInATunnelAndABigVehicle = false;
+	camera->m_iModeObbeCamIsInForCar = OBBE_INVALID;
+	camera->Cams[0].CamTargetEntity = nil;
+	camera->Cams[1].CamTargetEntity = nil;
+	camera->Cams[2].CamTargetEntity = nil;
+	camera->Cams[0].m_fCamBufferedHeight = 0.0f;
+	camera->Cams[0].m_fCamBufferedHeightSpeed = 0.0f;
+	camera->Cams[1].m_fCamBufferedHeight = 0.0f;
+	camera->Cams[1].m_fCamBufferedHeightSpeed = 0.0f;
+	camera->Cams[0].m_bCamLookingAtVector = false;
+	camera->Cams[1].m_bCamLookingAtVector = false;
+	camera->Cams[2].m_bCamLookingAtVector = false;
+	camera->Cams[0].m_fPlayerVelocity = 0.0f;
+	camera->Cams[1].m_fPlayerVelocity = 0.0f;
+	camera->Cams[2].m_fPlayerVelocity = 0.0f;
+	camera->m_bHeadBob = false;
+	camera->m_fFractionInterToStopMoving = 0.25f;
+	camera->m_fFractionInterToStopCatchUp = 0.75f;
+	camera->m_fGaitSwayBuffer = 0.85f;
+	camera->m_bScriptParametersSetForInterPol = false;
+	camera->m_uiCamShakeStart = 0;
+	camera->m_fCamShakeForce = 0.0f;
+	camera->m_iModeObbeCamIsInForCar = OBBE_INVALID;
+	camera->m_bIgnoreFadingStuffForMusic = false;
+	camera->m_bWaitForInterpolToFinish = false;
+	camera->pToGarageWeAreIn = nil;
+	camera->pToGarageWeAreInForHackAvoidFirstPerson = nil;
+	camera->m_bPlayerIsInGarage = false;
+	camera->m_bJustCameOutOfGarage = false;
+	camera->m_fNearClipScript = DEFAULT_NEAR;
+	camera->m_bUseNearClipScript = false;
+	camera->m_vecDoingSpecialInterPolation = false;
+	camera->m_bAboveGroundTrainNodesLoaded = false;
+	camera->m_bBelowGroundTrainNodesLoaded = false;
+	camera->m_WideScreenOn = false;
+	camera->m_fFOV_Wide_Screen = 0.0f;
+	camera->m_bRestoreByJumpCut = false;
+	camera->CarZoomIndicator = CAM_ZOOM_2;
+	camera->PedZoomIndicator = CAM_ZOOM_2;
+	camera->CarZoomValueSmooth = 0.0f;
+	camera->m_fPedZoomValueSmooth = 0.0f;
+	camera->pTargetEntity = nil;
+	if(FindPlayerVehicle())
+		camera->pTargetEntity = FindPlayerVehicle();
+	else
+		camera->pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
+}
+
+static void
+InitChecksAndSpeed(CCamera *camera)
+{
+	camera->m_bCullZoneChecksOn = false;
+	camera->m_bFailedCullZoneTestPreviously = false;
+	camera->m_iCheckCullZoneThisNumFrames = 6;
+	camera->m_iZoneCullFrameNumWereAt = 0;
+	camera->m_CameraAverageSpeed = 0.0f;
+	camera->m_CameraSpeedSoFar = 0.0f;
+	camera->m_PreviousCameraPosition = CVector(0.0f, 0.0f, 0.0f);
+	camera->m_iWorkOutSpeedThisNumFrames = 4;
+	camera->m_iNumFramesSoFar = 0;
+	camera->m_bJustInitalised = true;
+	camera->m_uiTransitionState = 0;
+	camera->m_uiTimeTransitionStart = 0;
+	camera->m_bLookingAtPlayer = true;
+}
+
+static void
+ResetFade(CCamera *camera)
+{
+	camera->m_bFading = false;
+	CDraw::FadeValue = 0;
+	camera->m_fFLOATingFade = 0.0f;
+	camera->m_bMusicFading = false;
+	camera->m_fTimeToFadeMusic = 0.0f;
+	camera->m_fFLOATingFadeMusic = 0.0f;
+}
+
 void
 CCamera::Init(void)
 {
@@ -108,63 +199,7 @@ CCamera::Init(void)
 	
 	}
 	
-	m_1rstPersonRunCloseToAWall = false;
-	m_fPositionAlongSpline = 0.0f;
-	m_bCameraJustRestored = false;
-	Cams[0].Init();
-	Cams[1].Init();
-	Cams[2].Init();
-	Cams[0].Mode = CCam::MODE_FOLLOWPED;
-	Cams[1].Mode = CCam::MODE_FOLLOWPED;
-	unknown = 0;
-	m_bUnknown = false;
-	ClearPlayerWeaponMode();
-	m_bInATunnelAndABigVehicle = false;
-	m_iModeObbeCamIsInForCar = OBBE_INVALID;
-	Cams[0].CamTargetEntity = nil;
-	Cams[1].CamTargetEntity = nil;
-	Cams[2].CamTargetEntity = nil;
-	Cams[0].m_fCamBufferedHeight = 0.0f;
-	Cams[0].m_fCamBufferedHeightSpeed = 0.0f;
-	Cams[1].m_fCamBufferedHeight = 0.0f;
-	Cams[1].m_fCamBufferedHeightSpeed = 0.0f;
-	Cams[0].m_bCamLookingAtVector = false;
-	Cams[1].m_bCamLookingAtVector = false;
-	Cams[2].m_bCamLookingAtVector = false;
-	Cams[0].m_fPlayerVelocity = 0.0f;
-	Cams[1].m_fPlayerVelocity = 0.0f;
-	Cams[2].m_fPlayerVelocity = 0.0f;
-	m_bHeadBob = false;
-	m_fFractionInterToStopMoving = 0.25f;
-	m_fFractionInterToStopCatchUp = 0.75f;
-	m_fGaitSwayBuffer = 0.85f;
-	m_bScriptParametersSetForInterPol = false;
-	m_uiCamShakeStart = 0;
-	m_fCamShakeForce = 0.0f;
-	m_iModeObbeCamIsInForCar = OBBE_INVALID;
-	m_bIgnoreFadingStuffForMusic = false;
-	m_bWaitForInterpolToFinish = false;
-	pToGarageWeAreIn = nil;
-	pToGarageWeAreInForHackAvoidFirstPerson = nil;
-	m_bPlayerIsInGarage = false;
-	m_bJustCameOutOfGarage = false;
-	m_fNearClipScript = DEFAULT_NEAR;
-	m_bUseNearClipScript = false;
-	m_vecDoingSpecialInterPolation = false;
-	m_bAboveGroundTrainNodesLoaded = false;
-	m_bBelowGroundTrainNodesLoaded = false;
-	m_WideScreenOn = false;
-	m_fFOV_Wide_Screen = 0.0f;
-	m_bRestoreByJumpCut = false;
-	CarZoomIndicator = CAM_ZOOM_2;
-	PedZoomIndicator = CAM_ZOOM_2;
-	CarZoomValueSmooth = 0.0f;
-	m_fPedZoomValueSmooth = 0.0f;
-	pTargetEntity = nil;
-	if(FindPlayerVehicle())
-		pTargetEntity = FindPlayerVehicle();
-	else
-		pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].m_pPed;
+	InitCams(this);
 	m_bInitialNodeFound = false;
 	m_ScreenReductionPercentage = 0.0f;
 	m_ScreenReductionSpeed = 0.0f;
@@ -179,14 +214,7 @@ CCamera::Init(void)
 #else
 	if(!FrontEndMenuManager.m_bWantToRestart)
 #endif
-	{
-		m_bFading = false;
-		CDraw::FadeValue = 0;
-		m_fFLOATingFade = 0.0f;
-		m_bMusicFading = false;
-		m_fTimeToFadeMusic = 0.0f;
-		m_fFLOATingFadeMusic = 0.0f;
-	}
+		ResetFade(this);
 	m_bMoveCamToAvoidGeom = false;
 #ifdef PS2_MENU
 	if ( TheMemoryCard.m_bWantToLoad || FrontEndMenuManager.m_bWantToRestart )
@@ -218,19 +246,7 @@ CCamera::Init(void)
 	m_motionBlur = 0;
 	m_bGarageFixedCamPositionSet = false;
 	SetMotionBlur(255, 255, 255, 0, 0);
-	m_bCullZoneChecksOn = false;
-	m_bFailedCullZoneTestPreviously = false;
-	m_iCheckCullZoneThisNumFrames = 6;
-	m_iZoneCullFrameNumWereAt = 0;
-	m_CameraAverageSpeed = 0.0f;
-	m_CameraSpeedSoFar = 0.0f;
-	m_PreviousCameraPosition = CVector(0.0f, 0.0f, 0.0f);
-	m_iWorkOutSpeedThisNumFrames = 4;
-	m_iNumFramesSoFar = 0;
-	m_bJustInitalised = true;
-	m_uiTransitionState = 0;
-	m_uiTimeTransitionStart = 0;
-	m_bLookingAtPlayer = true;
+	InitChecksAndSpeed(this);
 #if GTA_VERSION < GTA3_PC_11 && !defined(FIX_BUGS)
 	m_fMouseAccelHorzntl = 0.0025f;
 	m_fMouseAccelVertical = 0.003f;
@@ -242,77 +258,127 @@ CCamera::Init(void)
 
 
 // What a mess!
+static bool
+ShouldFindTarget(CCamera *camera, bool obbeCam)
+{
+	return (camera->m_bLookingAtPlayer || obbeCam) && camera->m_uiTransitionState == 0 ||
+		camera->pTargetEntity == nil ||
+		camera->m_bTargetJustBeenOnTrain;
+}
+
+static bool
+IsArrestedInFirstPerson(CCamera *camera)
+{
+	return camera->pTargetEntity->IsVehicle() && camera->CarZoomIndicator == CAM_ZOOM_1STPRS && FindPlayerPed()->GetPedState() == PED_ARRESTED;
+}
+
+static bool
+CanPlayerOpenCar(void)
+{
+	return PLAYER->m_pMyVehicle &&
+		PLAYER->m_pMyVehicle->CanPedOpenLocks(PLAYER);
+}
+
+static bool
+IsPlayerAtCarDoor(void)
+{
+	return PLAYER->GetPedState() == PED_CARJACK || PLAYER->GetPedState() == PED_OPEN_DOOR;
+}
+
+static bool
+FollowTargetOfObbeCam(CCamera *camera)
+{
+	bool obbeCam = false;
+
+	if(camera->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE){
+		obbeCam = true;
+		if(camera->m_iModeObbeCamIsInForCar == OBBE_COPCAR_WHEEL || camera->m_iModeObbeCamIsInForCar == OBBE_COPCAR){
+			if(FindPlayerPed()->GetPedState() != PED_ARRESTED)
+				obbeCam = false;
+			if(FindPlayerVehicle() == nil)
+				camera->pTargetEntity = FindPlayerPed();
+		}
+	}
+	return obbeCam;
+}
+
+static void
+FollowPlayerOutOfCar(CCamera *camera)
+{
+	if(PLAYER->GetPedState() == PED_EXIT_CAR)
+		camera->pTargetEntity = FindPlayerPed();
+	if(PLAYER->GetPedState() == PED_DRAG_FROM_CAR)
+		camera->pTargetEntity = FindPlayerPed();
+	if(IsArrestedInFirstPerson(camera))
+		camera->pTargetEntity = FindPlayerPed();
+}
+
+static bool
+IsCarClosedToPlayer(void)
+{
+	bool cantOpen = true;
+	if(PLAYER &&
+	   CanPlayerOpenCar())
+		cantOpen = false;
+	return cantOpen;
+}
+
+static void
+FollowCarBeingEntered(CCamera *camera, bool cantOpen, bool enteringCar)
+{
+	if(PLAYER->GetPedState() == PED_ENTER_CAR && !cantOpen){
+		if(!enteringCar && camera->CarZoomIndicator != CAM_ZOOM_1STPRS){
+			camera->pTargetEntity = PLAYER->m_pMyVehicle;
+			if(PLAYER->m_pMyVehicle == nil)
+				camera->pTargetEntity = PLAYER;
+		}
+	}
+}
+
 void
 CCamera::UpdateTargetEntity(void)
 {
 	bool enteringCar = false;	// not on PS2 but only used as && !enteringCar so we can keep it
-	bool obbeCam = false;
+	bool obbeCam = FollowTargetOfObbeCam(this);
 
-	if(WhoIsInControlOfTheCamera == CAMCONTROL_OBBE){
-		obbeCam = true;
-		if(m_iModeObbeCamIsInForCar == OBBE_COPCAR_WHEEL || m_iModeObbeCamIsInForCar == OBBE_COPCAR){
-			if(FindPlayerPed()->GetPedState() != PED_ARRESTED)
-				obbeCam = false;
-			if(FindPlayerVehicle() == nil)
-				pTargetEntity = FindPlayerPed();
-		}
+	if(!ShouldFindTarget(this, obbeCam))
+		return;
+	if(FindPlayerVehicle())
+		pTargetEntity = FindPlayerVehicle();
+	else{
+		pTargetEntity = FindPlayerPed();
+#ifndef GTA_PS2_STUFF
+		// this keeps the camera on the player while entering cars
+		if(PLAYER->GetPedState() == PED_ENTER_CAR ||
+		   PLAYER->GetPedState() == PED_CARJACK ||
+		   PLAYER->GetPedState() == PED_OPEN_DOOR)
+			enteringCar = true;
+
+		if(!enteringCar)
+			if(Cams[ActiveCam].CamTargetEntity != pTargetEntity)
+				Cams[ActiveCam].CamTargetEntity = pTargetEntity;
+#endif
 	}
 
-	if((m_bLookingAtPlayer || obbeCam) && m_uiTransitionState == 0 ||
-	   pTargetEntity == nil ||
-	   m_bTargetJustBeenOnTrain){
-		if(FindPlayerVehicle())
-			pTargetEntity = FindPlayerVehicle();
-		else{
-			pTargetEntity = FindPlayerPed();
-#ifndef GTA_PS2_STUFF
-			// this keeps the camera on the player while entering cars
-			if(PLAYER->GetPedState() == PED_ENTER_CAR ||
-			   PLAYER->GetPedState() == PED_CARJACK ||
-			   PLAYER->GetPedState() == PED_OPEN_DOOR)
-				enteringCar = true;
+	bool cantOpen = IsCarClosedToPlayer();
 
-			if(!enteringCar)
-				if(Cams[ActiveCam].CamTargetEntity != pTargetEntity)
-					Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-#endif
-		}
+	FollowCarBeingEntered(this, cantOpen, enteringCar);
 
-		bool cantOpen = true;
-		if(PLAYER &&
-		   PLAYER->m_pMyVehicle &&
-		   PLAYER->m_pMyVehicle->CanPedOpenLocks(PLAYER))
-			cantOpen = false;
-
-		if(PLAYER->GetPedState() == PED_ENTER_CAR && !cantOpen){
-			if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS){
-				pTargetEntity = PLAYER->m_pMyVehicle;
-				if(PLAYER->m_pMyVehicle == nil)
-					pTargetEntity = PLAYER;
-			}
-		}
-
-		if((PLAYER->GetPedState() == PED_CARJACK || PLAYER->GetPedState() == PED_OPEN_DOOR) && !cantOpen){
-			if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS)
+	if((IsPlayerAtCarDoor()) && !cantOpen){
+		if(!enteringCar && CarZoomIndicator != CAM_ZOOM_1STPRS)
 #ifdef GTA_PS2_STUFF
 // dunno if this has any amazing effects
-			{
+		{
 #endif
-				pTargetEntity = PLAYER->m_pMyVehicle;
-			if(PLAYER->m_pMyVehicle == nil)
-				pTargetEntity = PLAYER;
+			pTargetEntity = PLAYER->m_pMyVehicle;
+		if(PLAYER->m_pMyVehicle == nil)
+			pTargetEntity = PLAYER;
 #ifdef GTA_PS2_STUFF
-			}
-#endif
 		}
-
-		if(PLAYER->GetPedState() == PED_EXIT_CAR)
-			pTargetEntity = FindPlayerPed();
-		if(PLAYER->GetPedState() == PED_DRAG_FROM_CAR)
-			pTargetEntity = FindPlayerPed();
-		if(pTargetEntity->IsVehicle() && CarZoomIndicator == CAM_ZOOM_1STPRS && FindPlayerPed()->GetPedState() == PED_ARRESTED)
-			pTargetEntity = FindPlayerPed();
+#endif
 	}
+
+	FollowPlayerOutOfCar(this);
 }
 
 
@@ -322,30 +388,42 @@ CCamera::UpdateTargetEntity(void)
 
 
 
+static bool
+IsScriptInControl(CCamera *camera, int32 controller)
+{
+	return controller == CAMCONTROL_OBBE && camera->WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT;
+}
+
+static void
+FollowTarget(CCamera *camera, int16 mode, CEntity *target)
+{
+	if(target){
+		if(mode == CCam::MODE_NONE){
+			// Why are we checking the old entity?
+			if(camera->pTargetEntity->IsPed())
+				mode = CCam::MODE_FOLLOWPED;
+			else if(camera->pTargetEntity->IsVehicle())
+				mode = CCam::MODE_CAM_ON_A_STRING;
+		}
+	}else if(FindPlayerVehicle())
+		target = FindPlayerVehicle();
+	else
+		target = PLAYER;
+
+	camera->m_bLookingAtVector = false;
+	camera->pTargetEntity = target;
+	camera->m_iModeToGoTo = mode;
+}
+
 void
 CCamera::TakeControl(CEntity *target, int16 mode, int16 typeOfSwitch, int32 controller)
 {
 	bool doSwitch = true;
-	if(controller == CAMCONTROL_OBBE && WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT)
+	if(IsScriptInControl(this, controller))
 		doSwitch = false;
 	if(doSwitch){
 		WhoIsInControlOfTheCamera = controller;
-		if(target){
-			if(mode == CCam::MODE_NONE){
-				// Why are we checking the old entity?
-				if(pTargetEntity->IsPed())
-					mode = CCam::MODE_FOLLOWPED;
-				else if(pTargetEntity->IsVehicle())
-					mode = CCam::MODE_CAM_ON_A_STRING;
-			}
-		}else if(FindPlayerVehicle())
-			target = FindPlayerVehicle();
-		else
-			target = PLAYER;
-
-		m_bLookingAtVector = false;
-		pTargetEntity = target;
-		m_iModeToGoTo = mode;
+		FollowTarget(this, mode, target);
 		m_iTypeOfSwitch = typeOfSwitch;
 		m_bLookingAtPlayer = false;
 		m_bStartInterScript = true;
@@ -383,6 +461,13 @@ CCamera::TakeControlWithSpline(int16 typeOfSwitch)
 	//FindPlayerPed(); // unused
 };
 
+static bool
+IsPlayerTakingCar(void)
+{
+	return PLAYER->GetPedState() == PED_ENTER_CAR ||
+		PLAYER->GetPedState() == PED_CARJACK;
+}
+
 void
 CCamera::Restore(void)
 {
@@ -404,8 +489,7 @@ CCamera::Restore(void)
 		pTargetEntity = PLAYER;
 	}
 
-	if(PLAYER->GetPedState() == PED_ENTER_CAR ||
-	   PLAYER->GetPedState() == PED_CARJACK ||
+	if(IsPlayerTakingCar() ||
 	   PLAYER->GetPedState() == PED_OPEN_DOOR){
 		m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
 		pTargetEntity = PLAYER->m_pSeekTarget;
@@ -444,8 +528,7 @@ CCamera::RestoreWithJumpCut(void)
 		pTargetEntity = PLAYER;
 	}
 
-	if(PLAYER->GetPedState() == PED_ENTER_CAR ||
-	   PLAYER->GetPedState() == PED_CARJACK ||
+	if(IsPlayerTakingCar() ||
 	   PLAYER->GetPedState() == PED_OPEN_DOOR){
 		m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
 		pTargetEntity = PLAYER->m_pSeekTarget;
@@ -478,6 +561,23 @@ CCamera::SetCamPositionForFixedMode(const CVector &Source, const CVector &UpOffS
 
 
 
+static void
+SetNearClipNearSource(CCamera *camera, CVector &fwd)
+{
+	fwd = FindPlayerCoors() - camera->m_vecFixedModeSource;
+	fwd.z = 0.0f;
+
+	if(fwd.Magnitude() < 2.0f)
+		// very close, fix near clip
+		camera->SetNearClipScript(Max(fwd.Magnitude()*0.5f, 0.05f));
+}
+
+static bool
+HasNoWheelCam(CVehicle *veh)
+{
+	return veh->IsBoat() || veh->GetModelIndex() == MI_RHINO;
+}
+
 bool
 CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 {
@@ -491,7 +591,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	case OBBE_WHEEL:
 		veh = FindPlayerVehicle();
 		if(veh){
-			if(veh->IsBoat() || veh->GetModelIndex() == MI_RHINO)
+			if(HasNoWheelCam(veh))
 				return true;
 			if(!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false, false, false, false, false))
 				return true;
@@ -522,12 +622,7 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), m_vecFixedModeSource, true, false, false, false, false, false, false))
 			return true;
 
-		fwd = FindPlayerCoors() - m_vecFixedModeSource;
-		fwd.z = 0.0f;
-
-		if(fwd.Magnitude() < 2.0f)
-			// very close, fix near clip
-			SetNearClipScript(Max(fwd.Magnitude()*0.5f, 0.05f));
+		SetNearClipNearSource(this, fwd);
 		// too far and driving away from cam
 		if(fwd.Magnitude() > 19.0f && DotProduct(FindPlayerSpeed(), fwd) > 0.0f)
 			return true;
@@ -627,6 +722,36 @@ CCamera::IsItTimeForNewcam(int32 obbeMode, int32 time)
 	}
 }
 
+static void
+FindCamPosAheadOfPlayer(CVector &camPos, CVector &playerSpeed)
+{
+	camPos = FindPlayerCoors();
+	playerSpeed = FindPlayerSpeed();
+	playerSpeed.z = 0.0f;
+	playerSpeed.Normalise();
+	camPos += 30.0f*playerSpeed;
+	camPos += 8.0f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
+}
+
+static void
+PlaceCamAboveGround(CVector &camPos, bool &foundGround, float &ground)
+{
+	ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
+	if(foundGround)
+		camPos.z = ground + 1.5f;
+	else{
+		ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
+		if(foundGround)
+			camPos.z = ground + 1.5f;
+	}
+}
+
+static bool
+IsOtherPoliceCar(CVehicle *veh)
+{
+	return veh->IsCar() && veh != FindPlayerVehicle() && veh->bIsLawEnforcer;
+}
+
 bool
 CCamera::TryToStartNewCamMode(int obbeMode)
 {
@@ -659,14 +784,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		if(FindPlayerVehicle() && FindPlayerVehicle()->IsBoat())
 			return false;
 
-		ground = CWorld::FindGroundZFor3DCoord(camPos.x, camPos.y, camPos.z+5.0f, &foundGround);
-		if(foundGround)
-			camPos.z = ground + 1.5f;
-		else{
-			ground = CWorld::FindRoofZFor3DCoord(camPos.x, camPos.y, camPos.z-5.0f, &foundGround);
-			if(foundGround)
-				camPos.z = ground + 1.5f;
-		}
+		PlaceCamAboveGround(camPos, foundGround, ground);
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
 
@@ -716,12 +834,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, JUMP_CUT, CAMCONTROL_OBBE);
 		return true;
 	case OBBE_3:
-		camPos = FindPlayerCoors();
-		playerSpeed = FindPlayerSpeed();
-		playerSpeed.z = 0.0f;
-		playerSpeed.Normalise();
-		camPos += 30.0f*playerSpeed;
-		camPos += 8.0f*CVector(playerSpeed.y, -playerSpeed.x, 0.0f);
+		FindCamPosAheadOfPlayer(camPos, playerSpeed);
 
 		if(!CWorld::GetIsLineOfSightClear(FindPlayerCoors(), camPos, true, false, false, false, false, false, false))
 			return false;
@@ -771,7 +884,7 @@ CCamera::TryToStartNewCamMode(int obbeMode)
 		i = CPools::GetVehiclePool()->GetSize();
 		while(--i >= 0){
 			veh = CPools::GetVehiclePool()->GetSlot(i);
-			if(veh && veh->IsCar() && veh != FindPlayerVehicle() && veh->bIsLawEnforcer){
+			if(veh && IsOtherPoliceCar(veh)){
 				float dx = veh->GetPosition().x - FindPlayerCoors().x;
 				float dy = veh->GetPosition().y - FindPlayerCoors().y;
 				float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
@@ -987,6 +1100,19 @@ CCamera::SetZoomValueFollowPedScript(int16 dist)
 	m_bUseScriptZoomValuePed = true;
 }
 
+static void
+SetCarZoomOfScript(CCamera *camera, int16 dist)
+{
+	{
+		switch (dist) {
+		case 0: camera->m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_1; break;
+		case 1: camera->m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_2; break;
+		case 2: camera->m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_3; break;
+		default: break;
+		}
+	}
+}
+
 void
 CCamera::SetZoomValueCamStringScript(int16 dist)
 {
@@ -1000,14 +1126,7 @@ CCamera::SetZoomValueCamStringScript(int16 dist)
 		}
 	} else
 #endif
-	{
-		switch (dist) {
-		case 0: m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_1; break;
-		case 1: m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_2; break;
-		case 2: m_fCarZoomValueScript = DEFAULT_CAR_ZOOM_VALUE_3; break;
-		default: break;
-		}
-	}
+	SetCarZoomOfScript(this, dist);
 
 	m_bUseScriptZoomValueCar = true;
 }
@@ -1035,13 +1154,19 @@ CCamera::SetNearClipScript(float clip)
 
 
 
+static bool
+CanLookAround(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_1STPERSON ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_BEHINDBOAT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED;
+}
+
 int
 CCamera::GetLookDirection(void)
 {
-	if(Cams[ActiveCam].Mode == CCam::MODE_CAM_ON_A_STRING ||
-	   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-	   Cams[ActiveCam].Mode == CCam::MODE_BEHINDBOAT ||
-	   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED)
+	if(CanLookAround(this))
 		return Cams[ActiveCam].DirectionWasLooking;
 	return LOOKING_FORWARD;
 }

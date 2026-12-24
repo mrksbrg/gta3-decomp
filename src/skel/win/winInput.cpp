@@ -162,10 +162,9 @@ ReadSticks(const DIJOYSTATE2 &js, RwInt32 padID)
 	}
 }
 
-HRESULT CapturePad(RwInt32 padID)
+static LPDIRECTINPUTDEVICE8 *
+FindPadDevice(RwInt32 padID)
 {
-	HRESULT		hr;
-	DIJOYSTATE2 js; 
 	LPDIRECTINPUTDEVICE8 *pPad = nil;
 
 	if( padID == 0 )
@@ -174,6 +173,49 @@ HRESULT CapturePad(RwInt32 padID)
 		pPad = &PSGLOBAL(joy2);
 	else
 		assert("invalid padID");
+	return pPad;
+}
+
+static HRESULT
+SendPadEvents(const DIJOYSTATE2 &js, LPDIRECTINPUTDEVICE8 *pPad, const RwInt32 &padID)
+{
+	RsPadButtonStatus bs;
+	bs.padID = padID;
+
+	RsPadEventHandler(rsPADBUTTONUP, (void *)&bs);
+	
+	bool deviceAvailable = (*pPad) != nil;
+	
+	if ( deviceAvailable )
+	{
+		ReadSticks(js, bs.padID);
+	}
+	
+	{
+		if (CPad::m_bMapPadOneToPadTwo)
+			bs.padID = 1;
+		
+		RsPadEventHandler(rsPADBUTTONUP,   (void *)&bs);
+		RsPadEventHandler(rsPADBUTTONDOWN, (void *)&bs);
+	}
+	
+	{
+		if (CPad::m_bMapPadOneToPadTwo)
+			bs.padID = 1;
+		
+		CPad *pad = CPad::GetPad(bs.padID);
+
+		CopySticksToPad(pad);
+	}
+	
+	return S_OK;
+}
+
+HRESULT CapturePad(RwInt32 padID)
+{
+	HRESULT		hr;
+	DIJOYSTATE2 js; 
+	LPDIRECTINPUTDEVICE8 *pPad = FindPadDevice(padID);
 	
 	if ( nil == (*pPad) )
 		return S_OK;
@@ -220,36 +262,7 @@ HRESULT CapturePad(RwInt32 padID)
 		memcpy(&ControlsManager.m_NewState, &js, sizeof(DIJOYSTATE2));
 	}
 
-	RsPadButtonStatus bs;
-	bs.padID = padID;
-
-	RsPadEventHandler(rsPADBUTTONUP, (void *)&bs);
-	
-	bool deviceAvailable = (*pPad) != nil;
-	
-	if ( deviceAvailable )
-	{
-		ReadSticks(js, bs.padID);
-	}
-	
-	{
-		if (CPad::m_bMapPadOneToPadTwo)
-			bs.padID = 1;
-		
-		RsPadEventHandler(rsPADBUTTONUP,   (void *)&bs);
-		RsPadEventHandler(rsPADBUTTONDOWN, (void *)&bs);
-	}
-	
-	{
-		if (CPad::m_bMapPadOneToPadTwo)
-			bs.padID = 1;
-		
-		CPad *pad = CPad::GetPad(bs.padID);
-
-		CopySticksToPad(pad);
-	}
-	
-	return S_OK;
+	return SendPadEvents(js, pPad, padID);
 }
 
 void _InputInitialiseJoys()
@@ -289,6 +302,50 @@ void _InputInitialiseJoys()
 	}
 }
 
+static void
+SetRangesOfRightStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num, DIDEVICEOBJECTINSTANCE &objInst, DIPROPRANGE &range)
+{
+	range.diph.dwObj = DIJOFS_Z;
+	if ( lpDevice != nil )
+	{
+		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_Z, DIPH_BYOFFSET ) ) )
+		{
+			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
+				return;
+			else
+				AllValidWinJoys.m_aJoys[num].m_bHasAxisZ = true; // z rightStickPos.x
+		}
+	}
+	
+	range.diph.dwObj = DIJOFS_RZ;
+	if ( lpDevice == nil )
+		return;
+	if ( FAILED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_RZ, DIPH_BYOFFSET ) ) )
+		return;
+	if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
+		return;
+	else
+		AllValidWinJoys.m_aJoys[num].m_bHasAxisR = true; // r rightStickPos.y
+}
+
+static void
+SetRangesFromAxisY(const LPDIRECTINPUTDEVICE8 &lpDevice, const INT &num, DIDEVICEOBJECTINSTANCE &objInst, DIPROPRANGE &range)
+{
+	range.diph.dwObj = DIJOFS_Y;
+	if ( lpDevice != nil )
+	{
+		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_Y, DIPH_BYOFFSET ) ) )
+		{
+			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
+				return;
+			else
+				;
+		}
+	}
+	
+	SetRangesOfRightStick(lpDevice, num, objInst, range);
+}
+
 void _InputAddJoyStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num)
 {
 	DIDEVICEOBJECTINSTANCE objInst;
@@ -316,41 +373,7 @@ void _InputAddJoyStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num)
 		}
 	}
 	
-	range.diph.dwObj = DIJOFS_Y;
-	if ( lpDevice != nil )
-	{
-		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_Y, DIPH_BYOFFSET ) ) )
-		{
-			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
-				return;
-			else
-				;
-		}
-	}
-	
-	range.diph.dwObj = DIJOFS_Z;
-	if ( lpDevice != nil )
-	{
-		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_Z, DIPH_BYOFFSET ) ) )
-		{
-			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
-				return;
-			else
-				AllValidWinJoys.m_aJoys[num].m_bHasAxisZ = true; // z rightStickPos.x
-		}
-	}
-	
-	range.diph.dwObj = DIJOFS_RZ;
-	if ( lpDevice != nil )
-	{
-		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_RZ, DIPH_BYOFFSET ) ) )
-		{
-			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
-				return;
-			else
-				AllValidWinJoys.m_aJoys[num].m_bHasAxisR = true; // r rightStickPos.y
-		}
-	}
+	SetRangesFromAxisY(lpDevice, num, objInst, range);
 }
 
 HRESULT _InputAddJoys()
@@ -465,6 +488,15 @@ BOOL CALLBACK _InputEnumDevicesCallback( const DIDEVICEINSTANCE* pdidInstance, V
 	return DIENUM_CONTINUE;
 }
 
+static void
+SetKeyOrPadKey(RsKeyCodes *rs, UINT flag, RsKeyCodes extended, RsKeyCodes other)
+{
+	if ( _InputIsExtended(flag) )
+		*rs = extended;
+	else
+		*rs = other;
+}
+
 BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 {
 	*rs = rsNULL;
@@ -480,28 +512,19 @@ BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 		
 		case VK_RETURN:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsPADENTER;
-			else
-				*rs = rsENTER;
+			SetKeyOrPadKey(rs, flag, rsPADENTER, rsENTER);
 			break;
 		}
 		
 		case VK_CONTROL:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsRCTRL;
-			else
-				*rs = rsLCTRL;
+			SetKeyOrPadKey(rs, flag, rsRCTRL, rsLCTRL);
 			break;
 		}
 		
 		case VK_MENU:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsRALT;
-			else
-				*rs = rsLALT;
+			SetKeyOrPadKey(rs, flag, rsRALT, rsLALT);
 			break;
 		}
 		
@@ -531,91 +554,61 @@ BOOL _InputTranslateKey(RsKeyCodes *rs, UINT flag, UINT key)
 		
 		case VK_PRIOR:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsPGUP;
-			else
-				*rs = rsPADPGUP;
+			SetKeyOrPadKey(rs, flag, rsPGUP, rsPADPGUP);
 			break;
 		}
 		
 		case VK_NEXT:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsPGDN;
-			else
-				*rs = rsPADPGDN;
+			SetKeyOrPadKey(rs, flag, rsPGDN, rsPADPGDN);
 			break;
 		}
 		
 		case VK_END:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsEND;
-			else
-				*rs = rsPADEND;
+			SetKeyOrPadKey(rs, flag, rsEND, rsPADEND);
 			break;
 		}
 		
 		case VK_HOME:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsHOME;
-			else
-				*rs = rsPADHOME;
+			SetKeyOrPadKey(rs, flag, rsHOME, rsPADHOME);
 			break;
 		}
 		
 		case VK_LEFT:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsLEFT;
-			else
-				*rs = rsPADLEFT;
+			SetKeyOrPadKey(rs, flag, rsLEFT, rsPADLEFT);
 			break;
 		}
 		
 		case VK_UP:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsUP;
-			else
-				*rs = rsPADUP;
+			SetKeyOrPadKey(rs, flag, rsUP, rsPADUP);
 			break;
 		}
 		
 		case VK_RIGHT:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsRIGHT;
-			else
-				*rs = rsPADRIGHT;
+			SetKeyOrPadKey(rs, flag, rsRIGHT, rsPADRIGHT);
 			break;
 		}
 		
 		case VK_DOWN:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsDOWN;
-			else
-				*rs = rsPADDOWN;
+			SetKeyOrPadKey(rs, flag, rsDOWN, rsPADDOWN);
 			break;
 		}
 		
 		case VK_INSERT:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsINS;
-			else
-				*rs = rsPADINS;
+			SetKeyOrPadKey(rs, flag, rsINS, rsPADINS);
 			break;
 		}
 		
 		case VK_DELETE:
 		{
-			if ( _InputIsExtended(flag) )
-				*rs = rsDEL;
-			else
-				*rs = rsPADDEL;
+			SetKeyOrPadKey(rs, flag, rsDEL, rsPADDEL);
 			break;
 		}
 		

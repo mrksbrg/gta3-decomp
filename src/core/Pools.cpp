@@ -237,6 +237,7 @@ IsCarOrBoat(CVehicle *pVehicle)
 	return pVehicle->IsCar() || pVehicle->IsBoat();
 }
 
+#ifdef COMPATIBLE_SAVES
 static void
 SaveVehicle(uint8 *&buf, CVehicle *pVehicle)
 {
@@ -244,6 +245,13 @@ SaveVehicle(uint8 *&buf, CVehicle *pVehicle)
 	WriteSaveBuf(buf, pVehicle->GetModelIndex());
 	WriteSaveBuf(buf, CPools::GetVehicleRef(pVehicle));
 	pVehicle->Save(buf);
+}
+#endif
+
+static bool
+IsVehicleEmpty(CVehicle *pVehicle, bool bHasPassenger)
+{
+	return !pVehicle->pDriver && !bHasPassenger;
 }
 
 void CPools::SaveVehiclePool(uint8* buf, uint32* size)
@@ -260,7 +268,7 @@ INITSAVEBUF
 #ifdef MISSION_REPLAY
 		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
 #ifdef FIX_BUGS
-		if ((!pVehicle->pDriver && !bHasPassenger) || bForceSaving) {
+		if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
 #else
 		if (!pVehicle->pDriver && !bHasPassenger) {
 #endif
@@ -480,6 +488,14 @@ INITSAVEBUF
 VALIDATESAVEBUF(size)
 }
 
+#ifdef MISSION_REPLAY
+static bool
+ShouldSavePed(CPed *pPed)
+{
+	return !pPed->bInVehicle || (pPed == CWorld::Players[CWorld::PlayerInFocus].m_pPed && IsQuickSave);
+}
+#endif
+
 void CPools::SavePedPool(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -490,7 +506,7 @@ INITSAVEBUF
 		if (!pPed)
 			continue;
 #ifdef MISSION_REPLAY
-		if ((!pPed->bInVehicle || (pPed == CWorld::Players[CWorld::PlayerInFocus].m_pPed && IsQuickSave)) && pPed->m_nPedType == PEDTYPE_PLAYER1)
+		if ((ShouldSavePed(pPed)) && pPed->m_nPedType == PEDTYPE_PLAYER1)
 #else
 		if (!pPed->bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1)
 #endif
@@ -504,7 +520,7 @@ INITSAVEBUF
 		if (!pPed)
 			continue;
 #ifdef MISSION_REPLAY
-		if ((!pPed->bInVehicle || (pPed == CWorld::Players[CWorld::PlayerInFocus].m_pPed && IsQuickSave)) && pPed->m_nPedType == PEDTYPE_PLAYER1) {
+		if ((ShouldSavePed(pPed)) && pPed->m_nPedType == PEDTYPE_PLAYER1) {
 #else
 		if (!pPed->bInVehicle && pPed->m_nPedType == PEDTYPE_PLAYER1) {
 #endif

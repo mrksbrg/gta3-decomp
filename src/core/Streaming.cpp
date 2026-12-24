@@ -121,33 +121,124 @@ CStreamingInfo::RemoveFromList(void)
 	m_prev = nil;
 }
 
+static void
+RememberIslandLOD(CBuilding *building)
+{
+	if(building->GetModelIndex() == islandLODindust) pIslandLODindustEntity = building;
+	if(building->GetModelIndex() == islandLODcomInd) pIslandLODcomIndEntity = building;
+	if(building->GetModelIndex() == islandLODcomSub) pIslandLODcomSubEntity = building;
+	if(building->GetModelIndex() == islandLODsubInd) pIslandLODsubIndEntity = building;
+	if(building->GetModelIndex() == islandLODsubCom) pIslandLODsubComEntity = building;
+}
+
+static void
+InitStreamInfoAndLists(void)
+{
+	int i;
+
+	for(i = 0; i < NUMSTREAMINFO; i++){
+		CStreaming::ms_aInfoForModel[i].m_loadState = STREAMSTATE_NOTLOADED;
+		CStreaming::ms_aInfoForModel[i].m_next = nil;
+		CStreaming::ms_aInfoForModel[i].m_prev = nil;
+		CStreaming::ms_aInfoForModel[i].m_nextID = -1;
+		CStreaming::ms_aInfoForModel[i].m_size = 0;
+		CStreaming::ms_aInfoForModel[i].m_position = 0;
+	}
+
+	CStreaming::ms_channelError = -1;
+
+	// init lists
+
+	CStreaming::ms_startLoadedList.m_next = &CStreaming::ms_endLoadedList;
+	CStreaming::ms_startLoadedList.m_prev = nil;
+	CStreaming::ms_endLoadedList.m_prev = &CStreaming::ms_startLoadedList;
+	CStreaming::ms_endLoadedList.m_next = nil;
+
+	CStreaming::ms_startRequestedList.m_next = &CStreaming::ms_endRequestedList;
+	CStreaming::ms_startRequestedList.m_prev = nil;
+	CStreaming::ms_endRequestedList.m_prev = &CStreaming::ms_startRequestedList;
+	CStreaming::ms_endRequestedList.m_next = nil;
+}
+
+static void
+InitChannels(void)
+{
+	int i;
+
+	CStreaming::ms_channel[0].state = CHANNELSTATE_IDLE;
+	CStreaming::ms_channel[1].state = CHANNELSTATE_IDLE;
+	for(i = 0; i < 4; i++){
+		CStreaming::ms_channel[0].streamIds[i] = -1;
+		CStreaming::ms_channel[0].offsets[i] = -1;
+		CStreaming::ms_channel[1].streamIds[i] = -1;
+		CStreaming::ms_channel[1].offsets[i] = -1;
+	}
+}
+
+static void
+MarkLoadedModelInfos(void)
+{
+	int i;
+
+	for(i = 0; i < MODELINFOSIZE; i++){
+		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
+		if(mi && mi->GetRwObject()){
+			CStreaming::ms_aInfoForModel[i].m_loadState = STREAMSTATE_LOADED;
+			CStreaming::ms_aInfoForModel[i].m_flags = STREAMFLAGS_DONT_REMOVE;
+			if(mi->IsSimple())
+				((CSimpleModelInfo*)mi)->m_alpha = 255;
+		}
+	}
+}
+
+static void
+MarkLoadedModels(void)
+{
+	int i;
+
+	MarkLoadedModelInfos();
+
+	for(i = 0; i < TXDSTORESIZE; i++)
+		if(CTxdStore::GetSlot(i) && CTxdStore::GetSlot(i)->texDict)
+			CStreaming::ms_aInfoForModel[i + STREAM_OFFSET_TXD].m_loadState = STREAMSTATE_LOADED;
+
+}
+
+static void
+FindIslandLODs(void)
+{
+	int i;
+
+	pIslandLODindustEntity = nil;
+	pIslandLODcomIndEntity = nil;
+	pIslandLODcomSubEntity = nil;
+	pIslandLODsubIndEntity = nil;
+	pIslandLODsubComEntity = nil;
+	islandLODindust = -1;
+	islandLODcomInd = -1;
+	islandLODcomSub = -1;
+	islandLODsubInd = -1;
+	islandLODsubCom = -1;
+        CModelInfo::GetModelInfo("IslandLODInd", &islandLODindust);
+        CModelInfo::GetModelInfo("IslandLODcomIND", &islandLODcomInd);
+        CModelInfo::GetModelInfo("IslandLODcomSUB", &islandLODcomSub);
+        CModelInfo::GetModelInfo("IslandLODsubIND", &islandLODsubInd);
+        CModelInfo::GetModelInfo("IslandLODsubCOM", &islandLODsubCom);
+
+	for(i = CPools::GetBuildingPool()->GetSize()-1; i >= 0; i--){
+		CBuilding *building = CPools::GetBuildingPool()->GetSlot(i);
+		if(building == nil)
+			continue;
+		RememberIslandLOD(building);
+	}
+}
+
 void
 CStreaming::Init2(void)
 {
 	int i;
 
-	for(i = 0; i < NUMSTREAMINFO; i++){
-		ms_aInfoForModel[i].m_loadState = STREAMSTATE_NOTLOADED;
-		ms_aInfoForModel[i].m_next = nil;
-		ms_aInfoForModel[i].m_prev = nil;
-		ms_aInfoForModel[i].m_nextID = -1;
-		ms_aInfoForModel[i].m_size = 0;
-		ms_aInfoForModel[i].m_position = 0;
-	}
-
-	ms_channelError = -1;
-
-	// init lists
-
-	ms_startLoadedList.m_next = &ms_endLoadedList;
-	ms_startLoadedList.m_prev = nil;
-	ms_endLoadedList.m_prev = &ms_startLoadedList;
-	ms_endLoadedList.m_next = nil;
-
-	ms_startRequestedList.m_next = &ms_endRequestedList;
-	ms_startRequestedList.m_prev = nil;
-	ms_endRequestedList.m_prev = &ms_startRequestedList;
-	ms_endRequestedList.m_next = nil;
+	InitStreamInfoAndLists();
 
 	// init misc
 
@@ -160,31 +251,11 @@ CStreaming::Init2(void)
 
 	// init channels
 
-	ms_channel[0].state = CHANNELSTATE_IDLE;
-	ms_channel[1].state = CHANNELSTATE_IDLE;
-	for(i = 0; i < 4; i++){
-		ms_channel[0].streamIds[i] = -1;
-		ms_channel[0].offsets[i] = -1;
-		ms_channel[1].streamIds[i] = -1;
-		ms_channel[1].offsets[i] = -1;
-	}
+	InitChannels();
 
 	// init stream info, mark things that are already loaded
 
-	for(i = 0; i < MODELINFOSIZE; i++){
-		CBaseModelInfo *mi = CModelInfo::GetModelInfo(i);
-		if(mi && mi->GetRwObject()){
-			ms_aInfoForModel[i].m_loadState = STREAMSTATE_LOADED;
-			ms_aInfoForModel[i].m_flags = STREAMFLAGS_DONT_REMOVE;
-			if(mi->IsSimple())
-				((CSimpleModelInfo*)mi)->m_alpha = 255;
-		}
-	}
-
-	for(i = 0; i < TXDSTORESIZE; i++)
-		if(CTxdStore::GetSlot(i) && CTxdStore::GetSlot(i)->texDict)
-			ms_aInfoForModel[i + STREAM_OFFSET_TXD].m_loadState = STREAMSTATE_LOADED;
-
+	MarkLoadedModels();
 
 	for(i = 0; i < MAXVEHICLESLOADED; i++)
 		ms_vehiclesLoaded[i] = -1;
@@ -232,32 +303,7 @@ CStreaming::Init2(void)
 
 	// find island LODs
 
-	pIslandLODindustEntity = nil;
-	pIslandLODcomIndEntity = nil;
-	pIslandLODcomSubEntity = nil;
-	pIslandLODsubIndEntity = nil;
-	pIslandLODsubComEntity = nil;
-	islandLODindust = -1;
-	islandLODcomInd = -1;
-	islandLODcomSub = -1;
-	islandLODsubInd = -1;
-	islandLODsubCom = -1;
-        CModelInfo::GetModelInfo("IslandLODInd", &islandLODindust);
-        CModelInfo::GetModelInfo("IslandLODcomIND", &islandLODcomInd);
-        CModelInfo::GetModelInfo("IslandLODcomSUB", &islandLODcomSub);
-        CModelInfo::GetModelInfo("IslandLODsubIND", &islandLODsubInd);
-        CModelInfo::GetModelInfo("IslandLODsubCOM", &islandLODsubCom);
-
-	for(i = CPools::GetBuildingPool()->GetSize()-1; i >= 0; i--){
-		CBuilding *building = CPools::GetBuildingPool()->GetSlot(i);
-		if(building == nil)
-			continue;
-		if(building->GetModelIndex() == islandLODindust) pIslandLODindustEntity = building;
-		if(building->GetModelIndex() == islandLODcomInd) pIslandLODcomIndEntity = building;
-		if(building->GetModelIndex() == islandLODcomSub) pIslandLODcomSubEntity = building;
-		if(building->GetModelIndex() == islandLODsubInd) pIslandLODsubIndEntity = building;
-		if(building->GetModelIndex() == islandLODsubCom) pIslandLODsubComEntity = building;
-	}
+	FindIslandLODs();
 }
 
 void
@@ -301,6 +347,23 @@ uint64 timeProcessingTXD;
 uint64 timeProcessingDFF;
 #endif
 
+static bool
+CanStreamTraffic(bool requestedSubway)
+{
+	return !CStreaming::ms_disableStreaming &&
+		!CCutsceneMgr::IsRunning() &&
+		!requestedSubway &&
+		!CGame::playingIntro &&
+		CStreaming::ms_numModelsRequested < 5 &&
+		!CRenderer::m_loadingPriority;
+}
+
+static bool
+IsTrainUnderground(CEntity *train)
+{
+	return train && train->GetPosition().z < 0.0f;
+}
+
 void
 CStreaming::Update(void)
 {
@@ -324,7 +387,7 @@ CStreaming::Update(void)
 		return;
 
 	train = FindPlayerTrain();
-	if(train && train->GetPosition().z < 0.0f){
+	if(IsTrainUnderground(train)){
 		RequestSubway();
 		requestedSubway = true;
 	}else if(!ms_disableStreaming)
@@ -332,12 +395,7 @@ CStreaming::Update(void)
 
 	DeleteFarAwayRwObjects(TheCamera.GetPosition());
 
-	if(!ms_disableStreaming &&
-	   !CCutsceneMgr::IsRunning() &&
-	   !requestedSubway &&
-	   !CGame::playingIntro &&
-	   ms_numModelsRequested < 5 &&
-	   !CRenderer::m_loadingPriority
+	if(CanStreamTraffic(requestedSubway)
 #ifdef FIX_BUGS
 		&& !CReplay::IsPlayingBack()
 #endif
@@ -398,6 +456,20 @@ CStreaming::LoadCdDirectory(void)
 	ms_imageSize /= CDSTREAM_SECTOR_SIZE;
 }
 
+static void
+TrimEntryName(const CDirectory::DirectoryInfo &direntry, char *dot)
+{
+	if(dot) *dot = '\0';
+	if(direntry.size > (uint32)CStreaming::ms_streamingBufferSize)
+		CStreaming::ms_streamingBufferSize = direntry.size;
+}
+
+static bool
+IsTxdExtension(char *dot)
+{
+	return !CGeneral::faststrcmp(dot+1, "TXD") || !CGeneral::faststrcmp(dot+1, "txd");
+}
+
 void
 CStreaming::LoadCdDirectory(const char *dirname, int n)
 {
@@ -416,9 +488,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 	while(CFileMgr::Read(fd, (char*)&direntry, sizeof(direntry))){
 		dot = strchr(direntry.name, '.');
 		assert(dot);
-		if(dot) *dot = '\0';
-		if(direntry.size > (uint32)ms_streamingBufferSize)
-			ms_streamingBufferSize = direntry.size;
+		TrimEntryName(direntry, dot);
 
 		if(!CGeneral::faststrcmp(dot+1, "DFF") || !CGeneral::faststrcmp(dot+1, "dff")){
 			if(CModelInfo::GetModelInfo(direntry.name, &modelId)){
@@ -441,7 +511,7 @@ CStreaming::LoadCdDirectory(const char *dirname, int n)
 #endif
 				lastID = -1;
 			}
-		}else if(!CGeneral::faststrcmp(dot+1, "TXD") || !CGeneral::faststrcmp(dot+1, "txd")){
+		}else if(IsTxdExtension(dot)){
 			txdId = CTxdStore::FindTxdSlot(direntry.name);
 			if(txdId == -1)
 				txdId = CTxdStore::AddTxdSlot(direntry.name);
@@ -646,19 +716,49 @@ CStreaming::DecrementRef(int32 id)
 	}
 }
 
+static void
+RemoveFromChannels(int32 id)
+{
+	int i;
+	for(i = 0; i < 4; i++){
+		if(CStreaming::ms_channel[0].streamIds[i] == id)
+			CStreaming::ms_channel[0].streamIds[i] = -1;
+		if(CStreaming::ms_channel[1].streamIds[i] == id)
+			CStreaming::ms_channel[1].streamIds[i] = -1;
+	}
+}
+
+static void
+RemoveFromQueueOrChannels(int32 id)
+{
+	if(CStreaming::ms_aInfoForModel[id].m_next){
+		// Remove from list, model is neither loaded nor requested
+		if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_INQUEUE)
+			CStreaming::DecrementRef(id);
+		CStreaming::ms_aInfoForModel[id].RemoveFromList();
+	}else if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_READING){
+		RemoveFromChannels(id);
+	}
+}
+
+static void
+DeleteModelOrTxd(int32 id)
+{
+	if(id < STREAM_OFFSET_TXD)
+		CModelInfo::GetModelInfo(id)->DeleteRwObject();
+	else
+		CTxdStore::RemoveTxd(id - STREAM_OFFSET_TXD);
+}
+
 void
 CStreaming::RemoveModel(int32 id)
 {
-	int i;
 
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_NOTLOADED)
 		return;
 
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED){
-		if(id < STREAM_OFFSET_TXD)
-			CModelInfo::GetModelInfo(id)->DeleteRwObject();
-		else
-			CTxdStore::RemoveTxd(id - STREAM_OFFSET_TXD);
+		DeleteModelOrTxd(id);
 #ifdef USE_CUSTOM_ALLOCATOR
 		UpdateMemoryUsed();
 #else
@@ -666,19 +766,7 @@ CStreaming::RemoveModel(int32 id)
 #endif
 	}
 
-	if(ms_aInfoForModel[id].m_next){
-		// Remove from list, model is neither loaded nor requested
-		if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_INQUEUE)
-			DecrementRef(id);
-		ms_aInfoForModel[id].RemoveFromList();
-	}else if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_READING){
-		for(i = 0; i < 4; i++){
-			if(ms_channel[0].streamIds[i] == id)
-				ms_channel[0].streamIds[i] = -1;
-			if(ms_channel[1].streamIds[i] == id)
-				ms_channel[1].streamIds[i] = -1;
-		}
-	}
+	RemoveFromQueueOrChannels(id);
 
 	if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_STARTED){
 		if(id < STREAM_OFFSET_TXD)
@@ -701,6 +789,15 @@ CStreaming::RemoveModel(int32 id)
 
 
 
+static bool
+IsUnused(int streamId)
+{
+	if(streamId < STREAM_OFFSET_TXD)
+		return CModelInfo::GetModelInfo(streamId)->GetNumRefs() == 0;
+	return CTxdStore::GetNumRefs(streamId - STREAM_OFFSET_TXD) == 0 &&
+	       !CStreaming::IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD);
+}
+
 bool
 CStreaming::RemoveLeastUsedModel(void)
 {
@@ -709,17 +806,9 @@ CStreaming::RemoveLeastUsedModel(void)
 
 	for(si = ms_endLoadedList.m_prev; si != &ms_startLoadedList; si = si->m_prev){
 		streamId = si - ms_aInfoForModel;
-		if(streamId < STREAM_OFFSET_TXD){
-			if (CModelInfo::GetModelInfo(streamId)->GetNumRefs() == 0) {
-				RemoveModel(streamId);
-				return true;
-			}
-		}else{
-			if(CTxdStore::GetNumRefs(streamId - STREAM_OFFSET_TXD) == 0 &&
-			   !IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD)){
-				RemoveModel(streamId);
-				return true;
-			}
+		if(IsUnused(streamId)){
+			RemoveModel(streamId);
+			return true;
 		}
 	}
 	return ms_numVehiclesLoaded > 7 && RemoveLoadedVehicle();
@@ -775,12 +864,29 @@ IsTxdUsedByModel(int streamId, int32 txdId)
 	       CModelInfo::GetModelInfo(streamId)->GetTxdSlot() == txdId;
 }
 
+static bool
+IsTxdUsedByChannels(int32 txdId)
+{
+	int streamId;
+	int i;
+
+	for(i = 0; i < 4; i++){
+		streamId = CStreaming::ms_channel[0].streamIds[i];
+		if(IsTxdUsedByModel(streamId, txdId))
+			return true;
+		streamId = CStreaming::ms_channel[1].streamIds[i];
+		if(IsTxdUsedByModel(streamId, txdId))
+			return true;
+	}
+
+	return false;
+}
+
 bool
 CStreaming::IsTxdUsedByRequestedModels(int32 txdId)
 {
 	CStreamingInfo *si;
 	int streamId;
-	int i;
 
 	for(si = ms_startRequestedList.m_next; si != &ms_endRequestedList; si = si->m_next){
 		streamId = si - ms_aInfoForModel;
@@ -789,16 +895,7 @@ CStreaming::IsTxdUsedByRequestedModels(int32 txdId)
 			return true;
 	}
 
-	for(i = 0; i < 4; i++){
-		streamId = ms_channel[0].streamIds[i];
-		if(IsTxdUsedByModel(streamId, txdId))
-			return true;
-		streamId = ms_channel[1].streamIds[i];
-		if(IsTxdUsedByModel(streamId, txdId))
-			return true;
-	}
-
-	return false;
+	return IsTxdUsedByChannels(txdId);
 }
 
 
@@ -811,12 +908,18 @@ CStreaming::IsObjectInCdImage(int32 id)
 }
 
 
+static bool
+IsFreeOfScript(int32 id)
+{
+	return (id >= STREAM_OFFSET_TXD || CModelInfo::GetModelInfo(id)->GetModelType() != MITYPE_VEHICLE) &&
+		(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_SCRIPTOWNED) == 0;
+}
+
 void
 CStreaming::SetModelIsDeletable(int32 id)
 {
 	ms_aInfoForModel[id].m_flags &= ~STREAMFLAGS_DONT_REMOVE;
-	if ((id >= STREAM_OFFSET_TXD || CModelInfo::GetModelInfo(id)->GetModelType() != MITYPE_VEHICLE) &&
-	   (ms_aInfoForModel[id].m_flags & STREAMFLAGS_SCRIPTOWNED) == 0){
+	if (IsFreeOfScript(id)){
 		if(ms_aInfoForModel[id].m_loadState != STREAMSTATE_LOADED)
 			RemoveModel(id);
 		else if(ms_aInfoForModel[id].m_next == nil)
@@ -830,12 +933,18 @@ CStreaming::SetModelTxdIsDeletable(int32 id)
 	SetModelIsDeletable(CModelInfo::GetModelInfo(id)->GetTxdSlot() + STREAM_OFFSET_TXD);
 }
 
+static bool
+CanBeRemoved(int32 id)
+{
+	return (id >= STREAM_OFFSET_TXD || CModelInfo::GetModelInfo(id)->GetModelType() != MITYPE_VEHICLE) &&
+		(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_DONT_REMOVE) == 0;
+}
+
 void
 CStreaming::SetMissionDoesntRequireModel(int32 id)
 {
 	ms_aInfoForModel[id].m_flags &= ~STREAMFLAGS_SCRIPTOWNED;
-	if ((id >= STREAM_OFFSET_TXD || CModelInfo::GetModelInfo(id)->GetModelType() != MITYPE_VEHICLE) &&
-	   (ms_aInfoForModel[id].m_flags & STREAMFLAGS_DONT_REMOVE) == 0){
+	if (CanBeRemoved(id)){
 		if(ms_aInfoForModel[id].m_loadState != STREAMSTATE_LOADED)
 			RemoveModel(id);
 		else if(ms_aInfoForModel[id].m_next == nil)
@@ -993,12 +1102,38 @@ CStreaming::UpdateForAnimViewer(void)
 }
 
 
+static void
+PrintLoadedModels(char str[128], wchar wstr[128], int &modelIndex, int &j)
+{
+	uint32 offset;
+	uint32 size;
+	if (modelIndex < NUMSTREAMINFO) {
+		int y = 24;
+		for ( ; j < 34 && modelIndex < NUMSTREAMINFO; modelIndex++) {
+			CStreamingInfo *streamingInfo = &CStreaming::ms_aInfoForModel[modelIndex];
+			CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(modelIndex);
+			if (streamingInfo->m_loadState != STREAMSTATE_LOADED || !streamingInfo->GetCdPosnAndSize(offset, size))
+				continue;
+
+			if (modelIndex >= STREAM_OFFSET_TXD)
+				sprintf(str, "txd %s, refs %d, size %dK, flags 0x%x", CTxdStore::GetTxdName(modelIndex - STREAM_OFFSET_TXD),
+				        CTxdStore::GetNumRefs(modelIndex - STREAM_OFFSET_TXD), 2 * size, streamingInfo->m_flags);
+			else
+				sprintf(str, "model %d,%s, refs%d, size%dK, flags%x", modelIndex, modelInfo->GetModelName(), modelInfo->GetNumRefs(), 2 * size,
+				        streamingInfo->m_flags);
+			AsciiToUnicode(str, wstr);
+			CFont::PrintString(24.0f, y, wstr);
+			y += 12;
+			j++;
+		}
+	}
+}
+
 void
 CStreaming::PrintStreamingBufferState()
 {
 	char str[128];
 	wchar wstr[128];
-	uint32 offset, size;
 
 	CTimer::Stop();
 	int i = 0;
@@ -1023,26 +1158,7 @@ CStreaming::PrintStreamingBufferState()
 			CFont::SetColor(CRGBA(200, 200, 200, 200));
 			CFont::SetBackGroundOnlyTextOff();
 			int modelIndex = i;
-			if (modelIndex < NUMSTREAMINFO) {
-				int y = 24;
-				for ( ; j < 34 && modelIndex < NUMSTREAMINFO; modelIndex++) {
-					CStreamingInfo *streamingInfo = &ms_aInfoForModel[modelIndex];
-					CBaseModelInfo *modelInfo = CModelInfo::GetModelInfo(modelIndex);
-					if (streamingInfo->m_loadState != STREAMSTATE_LOADED || !streamingInfo->GetCdPosnAndSize(offset, size))
-						continue;
-
-					if (modelIndex >= STREAM_OFFSET_TXD)
-						sprintf(str, "txd %s, refs %d, size %dK, flags 0x%x", CTxdStore::GetTxdName(modelIndex - STREAM_OFFSET_TXD),
-						        CTxdStore::GetNumRefs(modelIndex - STREAM_OFFSET_TXD), 2 * size, streamingInfo->m_flags);
-					else
-						sprintf(str, "model %d,%s, refs%d, size%dK, flags%x", modelIndex, modelInfo->GetModelName(), modelInfo->GetNumRefs(), 2 * size,
-						        streamingInfo->m_flags);
-					AsciiToUnicode(str, wstr);
-					CFont::PrintString(24.0f, y, wstr);
-					y += 12;
-					j++;
-				}
-			}
+			PrintLoadedModels(str, wstr, modelIndex, j);
 
 			if (CPad::GetPad(1)->GetCrossJustDown())
 				i = modelIndex;

@@ -60,6 +60,14 @@ TurnPedWithAim(const CVector &Front)
 }
 
 static void
+LookWhereTargetFaces(CCam *cam)
+{
+	cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+	cam->Alpha = 0.0f;
+	cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+}
+
+static void
 PlaceCamAtHead(CCam *cam)
 {
 	RwV3d HeadPos;
@@ -68,6 +76,72 @@ PlaceCamAtHead(CCam *cam)
 	cam->Source.z += 0.1f;
 	cam->Source.x -= 0.19f*Cos(cam->m_fInitialPlayerOrientation);
 	cam->Source.y -= 0.19f*Sin(cam->m_fInitialPlayerOrientation);
+}
+
+static void
+LimitRocketAim(CCam *cam)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+	if(cam->Alpha > DEGTORAD(60.0f)) cam->Alpha = DEGTORAD(60.0f);
+	if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+}
+
+static void
+StepBackFromAim(CCam *cam, bool FailedTestTwelveFramesAgo)
+{
+	if(FailedTestTwelveFramesAgo)
+		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+	cam->Source -= cam->Front*0.4f;
+
+	cam->GetVectorsReadyForRW();
+	TurnPedWithAim(cam->Front);
+}
+
+static void
+ResetWeaponCam(CCam *cam, bool &FailedTestTwelveFramesAgo)
+{
+	if(cam->ResetStatics){
+		LookWhereTargetFaces(cam);
+		FailedTestTwelveFramesAgo = false;
+		// static DPadVertical unused
+		// static DPadHorizontal unused
+		cam->m_bCollisionChecksOn = true;
+		cam->ResetStatics = false;
+	}
+}
+
+static void
+TestBothSidesOfAim(CCam *cam, bool &FailedTestTwelveFramesAgo)
+{
+	CVector TestPoint;
+	FindAimTestPoint(cam, TestPoint);
+	if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
+		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+		FailedTestTwelveFramesAgo = true;
+	}else{
+		TestPoint.x = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Cos(cam->Beta - DEGTORAD(35.0f)) + cam->Source.x;
+		TestPoint.y = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Sin(cam->Beta - DEGTORAD(35.0f)) + cam->Source.y;
+		TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
+		if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
+			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+			FailedTestTwelveFramesAgo = true;
+		}else
+			FailedTestTwelveFramesAgo = false;
+	}
+}
+
+static void
+TestAimForWalls(CCam *cam, const CVector &TargetCoors, bool &FailedTestTwelveFramesAgo)
+{
+	if(cam->m_bCollisionChecksOn){
+		if(!CWorld::GetIsLineOfSightClear(TargetCoors, cam->Source, true, true, false, true, false, true, true)){
+			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+			FailedTestTwelveFramesAgo = true;
+		}else{
+			TestBothSidesOfAim(cam, FailedTestTwelveFramesAgo);
+		}
+	}
 }
 
 // Identical to M16
@@ -83,16 +157,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	FOV = DefaultFOV;
 	TargetCoors = CameraTarget;
 
-	if(ResetStatics){
-		Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		Alpha = 0.0f;
-		m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		FailedTestTwelveFramesAgo = false;
-		// static DPadVertical unused
-		// static DPadHorizontal unused
-		m_bCollisionChecksOn = true;
-		ResetStatics = false;
-	}
+	ResetWeaponCam(this, FailedTestTwelveFramesAgo);
 
 	PlaceCamAtHead(this);
 
@@ -121,45 +186,16 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	{
 		TurnAimWithStick(this, LookLeftRight, LookUpDown);
 	}
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
-	if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
-	if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
+	LimitRocketAim(this);
 
 	FindAimTarget(this, TargetCoors);
 	Front = TargetCoors - Source;
 	Front.Normalise();
 	Source += Front*0.4f;
 
-	if(m_bCollisionChecksOn){
-		if(!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true)){
-			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-			FailedTestTwelveFramesAgo = true;
-		}else{
-			CVector TestPoint;
-			FindAimTestPoint(this, TestPoint);
-			if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-				FailedTestTwelveFramesAgo = true;
-			}else{
-				TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta - DEGTORAD(35.0f)) + Source.x;
-				TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta - DEGTORAD(35.0f)) + Source.y;
-				TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-				if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-					RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-					FailedTestTwelveFramesAgo = true;
-				}else
-					FailedTestTwelveFramesAgo = false;
-			}
-		}
-	}
+	TestAimForWalls(this, TargetCoors, FailedTestTwelveFramesAgo);
 
-	if(FailedTestTwelveFramesAgo)
-		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-	Source -= Front*0.4f;
-
-	GetVectorsReadyForRW();
-	TurnPedWithAim(Front);
+	StepBackFromAim(this, FailedTestTwelveFramesAgo);
 }
 
 static void
@@ -186,9 +222,7 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 	TargetCoors = CameraTarget;
 
 	if(ResetStatics){
-		Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		Alpha = 0.0f;
-		m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
+		LookWhereTargetFaces(this);
 		FailedTestTwelveFramesAgo = false;
 		// static DPadVertical unused
 		// static DPadHorizontal unused
@@ -250,37 +284,9 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 	Front.Normalise();
 	Source += Front*0.4f;
 
-	if(m_bCollisionChecksOn){
-		if(!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true)){
-			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-			FailedTestTwelveFramesAgo = true;
-		}else{
-			CVector TestPoint;
-			TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta + DEGTORAD(35.0f)) + Source.x;
-			TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta + DEGTORAD(35.0f)) + Source.y;
-			TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-			if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-				FailedTestTwelveFramesAgo = true;
-			}else{
-				TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta - DEGTORAD(35.0f)) + Source.x;
-				TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta - DEGTORAD(35.0f)) + Source.y;
-				TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-				if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-					RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-					FailedTestTwelveFramesAgo = true;
-				}else
-					FailedTestTwelveFramesAgo = false;
-			}
-		}
-	}
+	TestAimForWalls(this, TargetCoors, FailedTestTwelveFramesAgo);
 
-	if(FailedTestTwelveFramesAgo)
-		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-	Source -= Front*0.4f;
-
-	GetVectorsReadyForRW();
-	TurnPedWithAim(Front);
+	StepBackFromAim(this, FailedTestTwelveFramesAgo);
 }
 
 static void
@@ -339,6 +345,39 @@ LookAlongAngles(CCam *cam, CVector &TargetCoors)
 	cam->Source += cam->Front*0.4f;
 }
 
+static void
+LookFromPedHead(CCam *cam, const CVector &CameraTarget, CVector &TargetCoors)
+{
+	static bool FailedTestTwelveFramesAgo = false;
+	RwV3d HeadPos;
+
+	TargetCoors = CameraTarget;
+
+	if(cam->ResetStatics){
+		LookWhereTargetFaces(cam);
+		FailedTestTwelveFramesAgo = false;
+		// static DPadVertical unused
+		// static DPadHorizontal unused
+		cam->m_bCollisionChecksOn = true;
+		cam->ResetStatics = false;
+	}
+
+	((CPed*)cam->CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
+	cam->Source = HeadPos;
+	cam->Source.z += 0.1f;
+	cam->Source.x -= 0.19f*Cos(cam->m_fInitialPlayerOrientation);
+	cam->Source.y -= 0.19f*Sin(cam->m_fInitialPlayerOrientation);
+
+	LookAroundFirstPerson(cam);
+
+	LookAlongAngles(cam, TargetCoors);
+
+	TestAimForWalls(cam, TargetCoors, FailedTestTwelveFramesAgo);
+
+	if(FailedTestTwelveFramesAgo)
+		RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+}
+
 void
 CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -355,67 +394,13 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		Alpha = 0.0f;
 		m_fInitialPlayerOrientation = TargetOrientation;
 		if(CamTargetEntity->IsPed()){
-			Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-			Alpha = 0.0f;
-			m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
+			LookWhereTargetFaces(this);
 		}
 		DontLookThroughWorldFixer = 0.0f;
 	}
 
 	if(CamTargetEntity->IsPed()){
-		static bool FailedTestTwelveFramesAgo = false;
-		RwV3d HeadPos;
-
-		TargetCoors = CameraTarget;
-
-		if(ResetStatics){
-			Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-			Alpha = 0.0f;
-			m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-			FailedTestTwelveFramesAgo = false;
-			// static DPadVertical unused
-			// static DPadHorizontal unused
-			m_bCollisionChecksOn = true;
-			ResetStatics = false;
-		}
-
-		((CPed*)CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
-		Source = HeadPos;
-		Source.z += 0.1f;
-		Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
-		Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
-
-		LookAroundFirstPerson(this);
-
-		LookAlongAngles(this, TargetCoors);
-
-		if(m_bCollisionChecksOn){
-			if(!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true)){
-				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-				FailedTestTwelveFramesAgo = true;
-			}else{
-				CVector TestPoint;
-				TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta + DEGTORAD(35.0f)) + Source.x;
-				TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta + DEGTORAD(35.0f)) + Source.y;
-				TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-				if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-					RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-					FailedTestTwelveFramesAgo = true;
-				}else{
-					TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta - DEGTORAD(35.0f)) + Source.x;
-					TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta - DEGTORAD(35.0f)) + Source.y;
-					TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-					if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-						RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-						FailedTestTwelveFramesAgo = true;
-					}else
-						FailedTestTwelveFramesAgo = false;
-				}
-			}
-		}
-
-		if(FailedTestTwelveFramesAgo)
-			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
+		LookFromPedHead(this, CameraTarget, TargetCoors);
 		Source -= Front*0.4f;
 
 		GetVectorsReadyForRW();
@@ -498,9 +483,7 @@ ResetFirstPersonView(CCam *cam, const CVector &HeadPos, float TargetOrientation)
 	cam->Alpha = 0.0f;
 	cam->m_fInitialPlayerOrientation = TargetOrientation;
 	if(cam->CamTargetEntity->IsPed()){	// useless check
-		cam->Beta = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
-		cam->Alpha = 0.0f;
-		cam->m_fInitialPlayerOrientation = ((CPed*)cam->CamTargetEntity)->m_fRotationCur + HALFPI;
+		LookWhereTargetFaces(cam);
 		// FailedTestTwelveFramesAgo = false;
 		cam->m_bCollisionChecksOn = true;
 	}
@@ -515,6 +498,45 @@ TurnFirstPersonView(CCam *cam, float LookLeftRight, float LookUpDown)
 	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
 	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
 	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+}
+
+static void
+WrapBeta(CCam *cam)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+}
+
+static void
+SwayHead(CCam *cam, CVector &HeadPos, const CVector &InitialHeadPos)
+{
+	cam->m_vecBufferedPlayerBodyOffset.y = HeadPos.y;
+
+	if(TheCamera.m_bHeadBob){
+		cam->m_vecBufferedPlayerBodyOffset.x =
+			TheCamera.m_fGaitSwayBuffer * cam->m_vecBufferedPlayerBodyOffset.x +
+			(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.x;
+		cam->m_vecBufferedPlayerBodyOffset.z =
+			TheCamera.m_fGaitSwayBuffer * cam->m_vecBufferedPlayerBodyOffset.z +
+			(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.z;
+		HeadPos = (cam->CamTargetEntity->GetMatrix() * cam->m_vecBufferedPlayerBodyOffset);
+	}else{
+		float HeadDelta = (HeadPos - InitialHeadPos).Magnitude2D();
+		CVector Fwd = cam->CamTargetEntity->GetForward();
+		Fwd.z = 0.0f;
+		Fwd.Normalise();
+		HeadPos = HeadDelta*1.23f*Fwd + cam->CamTargetEntity->GetPosition();
+		HeadPos.z += 0.59f;
+	}
+}
+
+static void
+ResetViewIfRequested(CCam *cam, const CVector &HeadPos, CVector &InitialHeadPos, float TargetOrientation)
+{
+	if(cam->ResetStatics){
+		ResetFirstPersonView(cam, HeadPos, TargetOrientation);
+		InitialHeadPos = HeadPos;
+	}
 }
 
 void
@@ -545,29 +567,9 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 		}
 */
 
-		if(ResetStatics){
-			ResetFirstPersonView(this, HeadPos, TargetOrientation);
-			InitialHeadPos = HeadPos;
-		}
+		ResetViewIfRequested(this, HeadPos, InitialHeadPos, TargetOrientation);
 
-		m_vecBufferedPlayerBodyOffset.y = HeadPos.y;
-
-		if(TheCamera.m_bHeadBob){
-			m_vecBufferedPlayerBodyOffset.x =
-				TheCamera.m_fGaitSwayBuffer * m_vecBufferedPlayerBodyOffset.x +
-				(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.x;
-			m_vecBufferedPlayerBodyOffset.z =
-				TheCamera.m_fGaitSwayBuffer * m_vecBufferedPlayerBodyOffset.z +
-				(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.z;
-			HeadPos = (CamTargetEntity->GetMatrix() * m_vecBufferedPlayerBodyOffset);
-		}else{
-			float HeadDelta = (HeadPos - InitialHeadPos).Magnitude2D();
-			CVector Fwd = CamTargetEntity->GetForward();
-			Fwd.z = 0.0f;
-			Fwd.Normalise();
-			HeadPos = HeadDelta*1.23f*Fwd + CamTargetEntity->GetPosition();
-			HeadPos.z += 0.59f;
-		}
+		SwayHead(this, HeadPos, InitialHeadPos);
 		Source = HeadPos;
 
 		// unused:
@@ -597,8 +599,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 		}else
 #endif
 		TurnFirstPersonView(this, LookLeftRight, LookUpDown);
-		while(Beta >= PI) Beta -= 2*PI;
-		while(Beta < -PI) Beta += 2*PI;
+		WrapBeta(this);
 	LookWithFirstPersonPed(this);
 
 		if(Mode == MODE_SNIPER_RUNABOUT){
@@ -625,6 +626,62 @@ IsWheelButton(int ZoomInButton, int ZoomOutButton)
 	return ZoomInButton == rsMOUSEWHEELUPBUTTON || ZoomInButton == rsMOUSEWHEELDOWNBUTTON || ZoomOutButton == rsMOUSEWHEELUPBUTTON || ZoomOutButton == rsMOUSEWHEELDOWNBUTTON;
 }
 
+static void
+TurnSniperView(CCam *cam, float LookLeftRight, float LookUpDown)
+{
+	float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
+	float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+	cam->Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+	cam->Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * cam->FOV/80.0f * CTimer::GetTimeStep();
+}
+
+static void
+LimitSniperAngles(CCam *cam)
+{
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
+	if(cam->Alpha > DEGTORAD(60.0f)) cam->Alpha = DEGTORAD(60.0f);
+	else if(cam->Alpha < -DEGTORAD(89.5f)) cam->Alpha = -DEGTORAD(89.5f);
+}
+
+static void
+MoveToTargetZoom(CCam *cam, float TargetFOV)
+{
+	if(Abs(TargetFOV - cam->FOV) > 0.5f)
+		WellBufferMe(TargetFOV, &cam->FOV, &cam->FOVSpeed, 0.5f, 0.25f, false);
+	else
+		cam->FOVSpeed = 0.0f;
+}
+
+static void
+ZoomSniperWithButtons(CCam *cam, float &TargetFOV)
+{
+	if(CPad::GetPad(0)->SniperZoomOut()){
+		cam->FOV *= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+		TargetFOV = cam->FOV;
+		cam->FOVSpeed = 0.0f;
+	}else{
+		cam->FOV /= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+		TargetFOV = cam->FOV;
+		cam->FOVSpeed = 0.0f;
+	}
+}
+
+static void
+ResetSniperCam(CCam *cam, bool &FailedTestTwelveFramesAgo, float &TargetFOV)
+{
+	if(cam->ResetStatics){
+		LookWhereTargetFaces(cam);
+		FailedTestTwelveFramesAgo = false;
+		// static DPadVertical unused
+		// static DPadHorizontal unused
+		cam->m_bCollisionChecksOn = true;
+		cam->FOVSpeed = 0.0f;
+		TargetFOV = cam->FOV;
+		cam->ResetStatics = false;
+	}
+}
+
 void
 CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -632,30 +689,14 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 		return;
 
 	static bool FailedTestTwelveFramesAgo = false;
-	RwV3d HeadPos;
 	CVector TargetCoors;
 	TargetCoors = CameraTarget;
 
 	static float TargetFOV = 0.0f;
 
-	if(ResetStatics){
-		Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		Alpha = 0.0f;
-		m_fInitialPlayerOrientation = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
-		FailedTestTwelveFramesAgo = false;
-		// static DPadVertical unused
-		// static DPadHorizontal unused
-		m_bCollisionChecksOn = true;
-		FOVSpeed = 0.0f;
-		TargetFOV = FOV;
-		ResetStatics = false;
-	}
+	ResetSniperCam(this, FailedTestTwelveFramesAgo, TargetFOV);
 
-	((CPed*)CamTargetEntity)->m_pedIK.GetComponentPosition(HeadPos, PED_HEAD);
-	Source = HeadPos;
-	Source.z += 0.1f;
-	Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
-	Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
+	PlaceCamAtHead(this);
 
 	// Look around
 	float LookLeftRight, LookUpDown;
@@ -680,15 +721,9 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	}else
 #endif
 	{
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
-		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
-		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
+		TurnSniperView(this, LookLeftRight, LookUpDown);
 	}
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
-	if(Alpha > DEGTORAD(60.0f)) Alpha = DEGTORAD(60.0f);
-	else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
+	LimitSniperAngles(this);
 
 	FindAimTarget(this, TargetCoors);
 
@@ -712,20 +747,9 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 #else
 	if((CPad::GetPad(0)->SniperZoomIn() || CPad::GetPad(0)->SniperZoomOut())){
 #endif
-		if(CPad::GetPad(0)->SniperZoomOut()){
-			FOV *= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
-			TargetFOV = FOV;
-			FOVSpeed = 0.0f;
-		}else{
-			FOV /= (255.0f*CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
-			TargetFOV = FOV;
-			FOVSpeed = 0.0f;
-		}
+		ZoomSniperWithButtons(this, TargetFOV);
 	}else{
-		if(Abs(TargetFOV - FOV) > 0.5f)
-			WellBufferMe(TargetFOV, &FOV, &FOVSpeed, 0.5f, 0.25f, false);
-		else
-			FOVSpeed = 0.0f;
+		MoveToTargetZoom(this, TargetFOV);
 	}
 
 	TheCamera.SetMotionBlur(180, 255, 180, 120, MOTION_BLUR_SNIPER);
@@ -736,30 +760,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	Front.Normalise();
 	Source += Front*0.4f;
 
-	if(m_bCollisionChecksOn){
-		if(!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true)){
-			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-			FailedTestTwelveFramesAgo = true;
-		}else{
-			CVector TestPoint;
-			TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta + DEGTORAD(35.0f)) + Source.x;
-			TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta + DEGTORAD(35.0f)) + Source.y;
-			TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-			if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-				FailedTestTwelveFramesAgo = true;
-			}else{
-				TestPoint.x = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Cos(Beta - DEGTORAD(35.0f)) + Source.x;
-				TestPoint.y = 3.0f * Cos(Alpha - DEGTORAD(20.0f)) * Sin(Beta - DEGTORAD(35.0f)) + Source.y;
-				TestPoint.z = 3.0f * Sin(Alpha - DEGTORAD(20.0f)) + Source.z;
-				if(!CWorld::GetIsLineOfSightClear(TestPoint, Source, true, true, false, true, false, true, true)){
-					RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-					FailedTestTwelveFramesAgo = true;
-				}else
-					FailedTestTwelveFramesAgo = false;
-			}
-		}
-	}
+	TestAimForWalls(this, TargetCoors, FailedTestTwelveFramesAgo);
 
 	if(FailedTestTwelveFramesAgo)
 		RwCameraSetNearClipPlane(Scene.camera, 0.4f);

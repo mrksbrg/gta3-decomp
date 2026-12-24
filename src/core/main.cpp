@@ -670,18 +670,30 @@ ResetLoadingScreenBar()
 	NumberOfChunksLoaded = 0.0f;
 }
 
+static bool
+IsFrenchOrGermanGame(void)
+{
+	return CGame::frenchGame || CGame::germanGame;
+}
+
+static bool
+HasBothLines(const char *str1, const char *str2)
+{
+	return str1 && str2;
+}
+
 void
 LoadingScreen(const char *str1, const char *str2, const char *splashscreen)
 {
 	CSprite2d *splash;
 
 #ifdef DISABLE_LOADING_SCREEN
-	if (str1 && str2)
+	if (HasBothLines(str1, str2))
 		return;
 #endif
 
 #ifndef RANDOMSPLASH
-	if(CGame::frenchGame || CGame::germanGame || !CGame::nastyGame)
+	if(IsFrenchOrGermanGame() || !CGame::nastyGame)
 		splashscreen = "mainsc2";
 	else
 		splashscreen = "mainsc1";
@@ -750,6 +762,30 @@ LoadingScreen(const char *str1, const char *str2, const char *splashscreen)
 	}
 }
 
+static void
+PrintWelcome(char str[100], wchar wstr[80])
+{
+	CFont::SetFontStyle(FONT_HEADING);
+	sprintf(str, "WELCOME TO");
+	AsciiToUnicode(str, wstr);
+	CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+	CFont::SetDropShadowPosition(3);
+	CFont::SetColor(CRGBA(243, 237, 71, 255));
+}
+
+static void
+StartFrameWithSplash(CSprite2d *splash)
+{
+	CRGBA col;
+	CSprite2d::SetRecipNearClip();
+	CSprite2d::InitPerFrame();
+	CFont::InitPerFrame();
+	DefinedState();
+	col = CRGBA(255, 255, 255, 255);
+	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), col, col, col, col);
+	CFont::SetBackgroundOff();
+}
+
 void
 LoadingIslandScreen(const char *levelName)
 {
@@ -757,7 +793,6 @@ LoadingIslandScreen(const char *levelName)
 	wchar *name;
 	char str[100];
 	wchar wstr[80];
-	CRGBA col;
 
 	splash = LoadSplash(nil);
 	name = TheText.Get(levelName);
@@ -769,13 +804,7 @@ LoadingIslandScreen(const char *levelName)
 	DoRWStuffStartOfFrame(0, 0, 0, 0, 0, 0, 255);
 #endif
 
-	CSprite2d::SetRecipNearClip();
-	CSprite2d::InitPerFrame();
-	CFont::InitPerFrame();
-	DefinedState();
-	col = CRGBA(255, 255, 255, 255);
-	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), col, col, col, col);
-	CFont::SetBackgroundOff();
+	StartFrameWithSplash(splash);
 #ifdef FIX_BUGS
 	CFont::SetScale(SCREEN_SCALE_X(1.5f), SCREEN_SCALE_Y(1.5f));
 #else
@@ -788,12 +817,7 @@ LoadingIslandScreen(const char *levelName)
 #else
 	CFont::SetRightJustifyWrap(150.0f);
 #endif
-	CFont::SetFontStyle(FONT_HEADING);
-	sprintf(str, "WELCOME TO");
-	AsciiToUnicode(str, wstr);
-	CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-	CFont::SetDropShadowPosition(3);
-	CFont::SetColor(CRGBA(243, 237, 71, 255));
+	PrintWelcome(str, wstr);
 #if !defined(PS2_HUD) && defined(GTA_PC)
 	CFont::SetScale(SCREEN_SCALE_X(1.2f), SCREEN_SCALE_Y(1.2f));
 #endif
@@ -835,6 +859,31 @@ LoadingIslandScreen(const char *levelName)
 	DoRWStuffEndOfFrame();
 }
 
+static void
+WaitInSlowMode(int16 stop)
+{
+	do
+	{
+		if ( CPad::GetPad(1)->GetLeftShoulder1JustDown() || CPad::GetPad(1)->GetRightShoulder1() )
+			break;
+		
+		if ( stop )
+		{
+			CTimer::Stop();
+			stop = false;
+		}
+		
+		CPad::UpdatePads();
+		
+		RwCameraBeginUpdate(Scene.camera);
+		RwCameraEndUpdate(Scene.camera);
+		
+		if ( CPad::GetPad(1)->GetLeftShoulder1JustDown() || CPad::GetPad(1)->GetRightShoulder1() )
+			break;
+	
+	} while (!CPad::GetPad(1)->GetRightShoulder1());
+}
+
 void
 ProcessSlowMode(void)
 {  
@@ -861,26 +910,7 @@ ProcessSlowMode(void)
 	int16 networktalk = CPad::GetPad(0)->NewState.NetworkTalk;
 	int16 stop = true;
 	
-	do
-	{
-		if ( CPad::GetPad(1)->GetLeftShoulder1JustDown() || CPad::GetPad(1)->GetRightShoulder1() )
-			break;
-		
-		if ( stop )
-		{
-			CTimer::Stop();
-			stop = false;
-		}
-		
-		CPad::UpdatePads();
-		
-		RwCameraBeginUpdate(Scene.camera);
-		RwCameraEndUpdate(Scene.camera);
-		
-		if ( CPad::GetPad(1)->GetLeftShoulder1JustDown() || CPad::GetPad(1)->GetRightShoulder1() )
-			break;
-	
-	} while (!CPad::GetPad(1)->GetRightShoulder1());
+	WaitInSlowMode(stop);
 	
 	
 	CPad::GetPad(0)->OldState.LeftStickX = lX;
@@ -1139,6 +1169,34 @@ ResetFrameCounter()
 	}
 }
 
+static void
+ToggleDebugDisplays(bool &bDisplayPosn, bool &bDisplayRate)
+{
+	if ( IsPositionToggled() )
+	{
+		bDisplayPosn = !bDisplayPosn;
+	}
+
+	if ( IsRateToggled() )
+	{
+		bDisplayRate = !bDisplayRate;
+	}
+}
+
+static bool
+IsWithinWidthOfZone(const CVector &pos, int32 zone)
+{
+	return pos.x > ZonePrint[zone].rect.left
+		&& pos.x < ZonePrint[zone].rect.right;
+}
+
+static bool
+IsWithinHeightOfZone(const CVector &pos, int32 zone)
+{
+	return pos.y > ZonePrint[zone].rect.bottom
+		&& pos.y < ZonePrint[zone].rect.top;
+}
+
 void
 DisplayGameDebugText()
 {
@@ -1238,15 +1296,7 @@ DisplayGameDebugText()
 	
 	ResetFrameCounter();
   
-	if ( IsPositionToggled() )
-	{
-		bDisplayPosn = !bDisplayPosn;
-	}
-
-	if ( IsRateToggled() )
-	{
-		bDisplayRate = !bDisplayRate;
-	}
+	ToggleDebugDisplays(bDisplayPosn, bDisplayRate);
 	
 	if ( bDisplayPosn || bDisplayRate )
 	{
@@ -1255,10 +1305,8 @@ DisplayGameDebugText()
 		
 		for ( int32 i = 0; i < ARRAY_SIZE(ZonePrint)-1; i++ )
 		{
-			if ( pos.x > ZonePrint[i].rect.left
-				&& pos.x < ZonePrint[i].rect.right
-				&& pos.y > ZonePrint[i].rect.bottom
-				&& pos.y < ZonePrint[i].rect.top )
+			if ( IsWithinWidthOfZone(pos, i)
+				&& IsWithinHeightOfZone(pos, i) )
 			{
 				ZoneId = i;
 			}
@@ -1516,6 +1564,16 @@ IsScopeCamera(int cammode)
 		cammode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
 }
 
+static int
+FindWeaponOfPlayer(void)
+{
+	CPed *player = FindPlayerPed();
+	int weaponType = 0;
+	if(player)
+		weaponType = player->GetWeapon()->m_eWeaponType;
+	return weaponType;
+}
+
 void
 Render2dStuff(void)
 {
@@ -1537,10 +1595,7 @@ Render2dStuff(void)
 		)
 		TheCamera.DrawBordersForWideScreen();
 
-	CPed *player = FindPlayerPed();
-	int weaponType = 0;
-	if(player)
-		weaponType = player->GetWeapon()->m_eWeaponType;
+	int weaponType = FindWeaponOfPlayer();
 
 	bool firstPersonWeapon = false;
 	int cammode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
@@ -1629,6 +1684,35 @@ static bool
 IsDemoOver(void)
 {
 	return CGame::bDemoMode && CTimer::GetTimeInMilliseconds() > (3*60 + 30)*1000 && !CCutsceneMgr::IsCutsceneProcessing();
+}
+
+static void
+PrepareRenderList(void)
+{
+	CRenderer::ConstructRenderList();
+	tbEndTimer("CnstrRenderList");
+
+	tbStartTimer(0, "PreRender");
+	CRenderer::PreRender();
+	tbEndTimer("PreRender");
+	POP_MEMID();
+}
+
+static void
+FinishFrame(void)
+{
+	CCredits::Render();
+
+
+	if (gbShowTimebars)
+		tbDisplay();
+
+	DoRWStuffEndOfFrame();
+
+	POP_MEMID();	// MEMID_RENDER
+
+	if(g_SlowMode) 
+		ProcessSlowMode();
 }
 
 void
@@ -1727,13 +1811,7 @@ Idle(void *arg)
 			CRenderer::ClearForFrame();
 		}
 #endif
-		CRenderer::ConstructRenderList();
-		tbEndTimer("CnstrRenderList");
-
-		tbStartTimer(0, "PreRender");
-		CRenderer::PreRender();
-		tbEndTimer("PreRender");
-		POP_MEMID();
+		PrepareRenderList();
 
 #ifdef FIX_BUGS
 		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE); // TODO: temp? this fixes OpenGL render but there should be a better place for this
@@ -1819,18 +1897,7 @@ Idle(void *arg)
 	Render2dStuffAfterFade();
 	tbEndTimer("Render2dStuff-Fade");
 
-	CCredits::Render();
-
-
-	if (gbShowTimebars)
-		tbDisplay();
-
-	DoRWStuffEndOfFrame();
-
-	POP_MEMID();	// MEMID_RENDER
-
-	if(g_SlowMode) 
-		ProcessSlowMode();
+	FinishFrame();
 	return;
 
 popret:	POP_MEMID();	// MEMID_RENDER

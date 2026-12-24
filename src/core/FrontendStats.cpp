@@ -36,6 +36,23 @@
 #include "FileLoader.h"
 #include "frontendoption.h"
 
+static void
+PrintStatValues(bool itsFloat, void *stat, void *stat2)
+{
+	if (stat2) {
+		if (itsFloat) 
+			sprintf(gString2, "  %.2f %s %.2f", *(float*)stat, UnicodeToAscii(TheText.Get("FEST_OO")), *(float*)stat2);
+		else 
+			sprintf(gString2, "  %d %s %d", *(int*)stat, UnicodeToAscii(TheText.Get("FEST_OO")), *(int*)stat2);
+	} else if (stat) {
+		if (itsFloat)
+			sprintf(gString2, "  %.2f", *(float*)stat);
+		else
+			sprintf(gString2, "  %d", *(int*)stat);
+	} else
+		gString2[0] = '\0';
+}
+
 void
 CMenuManager::BuildStatLine(Const char *text, void *stat, bool itsFloat, void *stat2)
 {
@@ -50,18 +67,7 @@ CMenuManager::BuildStatLine(Const char *text, void *stat, bool itsFloat, void *s
 			sprintf(gString2, "  %d/%d", *(int*)stat, *(int*)stat2);
 	else
 #endif
-	if (stat2) {
-		if (itsFloat) 
-			sprintf(gString2, "  %.2f %s %.2f", *(float*)stat, UnicodeToAscii(TheText.Get("FEST_OO")), *(float*)stat2);
-		else 
-			sprintf(gString2, "  %d %s %d", *(int*)stat, UnicodeToAscii(TheText.Get("FEST_OO")), *(int*)stat2);
-	} else if (stat) {
-		if (itsFloat)
-			sprintf(gString2, "  %.2f", *(float*)stat);
-		else
-			sprintf(gString2, "  %d", *(int*)stat);
-	} else
-		gString2[0] = '\0';
+	PrintStatValues(itsFloat, stat, stat2);
 
 	UnicodeStrcpy(gUString, TheText.Get(text));
 	AsciiToUnicode(gString2, gUString2);

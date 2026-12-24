@@ -58,6 +58,48 @@ const char* controllerTypesPaths[] = {
 	"MODELS/FRONTEND_NSW.TXD",
 };
 
+static bool
+IsControllerTxdMissing(int8 type)
+{
+	bool bTxdMissing = true;
+	if (controllerTypesPaths[type])
+		if (int file = CFileMgr::OpenFile(controllerTypesPaths[type])) {
+			CFileMgr::CloseFile(file);
+			bTxdMissing = false;
+		}
+	return bTxdMissing;
+}
+
+static int
+ReplaceControllerTxd(CMenuManager *menu, int8 type)
+{
+	for (int i = FE_CONTROLLER; i <= FE_ARROWS4; i++)
+		menu->m_aFrontEndSprites[i].Delete();
+
+	// Unload txd
+	int frontend_controller = CTxdStore::FindTxdSlot("frontend_controller");
+	if (frontend_controller != -1)
+		CTxdStore::RemoveTxd(frontend_controller);
+
+	// Find the new txd to load
+	bool bTxdMissing = IsControllerTxdMissing(type);
+
+	int txdSlot = -1;
+
+	if (bTxdMissing)
+		// Not found, fall back to original textures
+		txdSlot = CTxdStore::FindTxdSlot("frontend");
+	else {
+		// Found, load txd
+		txdSlot = frontend_controller;
+		if (txdSlot == -1)
+			txdSlot = CTxdStore::AddTxdSlot("frontend_controller");
+		CTxdStore::LoadTxd(txdSlot, controllerTypesPaths[type]);
+		CTxdStore::AddRef(txdSlot);
+	}
+	return txdSlot;
+}
+
 void
 CMenuManager::LoadController(int8 type)
 {
@@ -77,35 +119,7 @@ CMenuManager::LoadController(int8 type)
 	}
 
 	// Unload current textures
-	for (int i = FE_CONTROLLER; i <= FE_ARROWS4; i++)
-		m_aFrontEndSprites[i].Delete();
-
-	// Unload txd
-	int frontend_controller = CTxdStore::FindTxdSlot("frontend_controller");
-	if (frontend_controller != -1)
-		CTxdStore::RemoveTxd(frontend_controller);
-
-	// Find the new txd to load
-	bool bTxdMissing = true;
-	if (controllerTypesPaths[type])
-		if (int file = CFileMgr::OpenFile(controllerTypesPaths[type])) {
-			CFileMgr::CloseFile(file);
-			bTxdMissing = false;
-		}
-
-	int txdSlot = -1;
-
-	if (bTxdMissing)
-		// Not found, fall back to original textures
-		txdSlot = CTxdStore::FindTxdSlot("frontend");
-	else {
-		// Found, load txd
-		txdSlot = frontend_controller;
-		if (txdSlot == -1)
-			txdSlot = CTxdStore::AddTxdSlot("frontend_controller");
-		CTxdStore::LoadTxd(txdSlot, controllerTypesPaths[type]);
-		CTxdStore::AddRef(txdSlot);
-	}
+	int txdSlot = ReplaceControllerTxd(this, type);
 
 	assert(txdSlot != -1);
 	// Load new textures

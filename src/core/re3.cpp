@@ -325,6 +325,29 @@ const char *iniKeyboardButtons[] = {"ESC","F1","F2","F3","F4","F5","F6","F7","F8
 	"PADENTER", "SCROLL","PAUSE","BACKSP","TAB","CAPSLK","ENTER","LSHIFT","RSHIFT","SHIFT","LCTRL","RCTRL","LALT",
 	"RALT", "LWIN", "RWIN", "APPS", "NULL"};
 
+static void
+FindNamedKey(char *binding, int &contKey)
+{
+	for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
+		if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
+			contKey = 1000 + k;
+			break;
+		}
+	}
+}
+
+static void
+FindKeyboardKey(char *binding, int &contKey)
+{
+	if (strlen(binding) == 1) {
+		contKey = binding[0];
+	} else if(strcmp(binding, "SPC") == 0) {
+		contKey = ' ';
+	} else {
+		FindNamedKey(binding, contKey);
+	}
+}
+
 static int
 FindKey(char *binding, int contType)
 {
@@ -334,18 +357,7 @@ FindKey(char *binding, int contType)
 		contKey = strtol(binding, &temp, 0);
 
 	} else if (contType == KEYBOARD || contType == OPTIONAL_EXTRA) {
-		if (strlen(binding) == 1) {
-			contKey = binding[0];
-		} else if(strcmp(binding, "SPC") == 0) {
-			contKey = ' ';
-		} else {
-			for (int32 k = 0; k < ARRAY_SIZE(iniKeyboardButtons); k++) {
-				if(strcmp(binding, iniKeyboardButtons[k]) == 0) {
-					contKey = 1000 + k;
-					break;
-				}
-			}
-		}
+		FindKeyboardKey(binding, contKey);
 	} else if (contType == MOUSE) {
 		for (int32 k = 0; k < ARRAY_SIZE(iniMouseButtons); k++) {
 			if(strcmp(binding, iniMouseButtons[k]) == 0) {
@@ -394,6 +406,16 @@ LoadBindings(void)
 	}
 }
 
+static void
+LoadPadButtonsAndBindings(void)
+{
+	if (!ReadIniIfExists("Controller", "PadButtonsInited", &ControlsManager.ms_padButtonsInited)) {
+		ControlsManager.ms_padButtonsInited = cfg.get("Bindings").size() != 0 ? 16 : 0;
+	}
+
+	LoadBindings();
+}
+
 void LoadINIControllerSettings()
 {
 #ifdef DETECT_JOYSTICK_MENU
@@ -411,12 +433,12 @@ void LoadINIControllerSettings()
 		}
 
 		for (int i = 0; i <= 3; i++) {
-			if (XInputGetState(i, &xstate) == ERROR_SUCCESS) {
-				if (CPad::XInputJoy1 == -1)
-					CPad::XInputJoy1 = i;
-				else if (CPad::XInputJoy2 == -1 && i != CPad::XInputJoy1)
-					CPad::XInputJoy2 = i;
-			}
+			if (XInputGetState(i, &xstate) != ERROR_SUCCESS)
+				continue;
+			if (CPad::XInputJoy1 == -1)
+				CPad::XInputJoy1 = i;
+			else if (CPad::XInputJoy2 == -1 && i != CPad::XInputJoy1)
+				CPad::XInputJoy2 = i;
 		}
 
 		// There is no plug event on XInput, so let's leave XInputJoy1/2 as 0/1 respectively, and hotplug will be possible.
@@ -432,11 +454,7 @@ void LoadINIControllerSettings()
 #endif
 #endif
 	// force to default GTA behaviour (never overwrite bindings on joy change/initialization) if user init'ed/set bindings before we introduced that
-	if (!ReadIniIfExists("Controller", "PadButtonsInited", &ControlsManager.ms_padButtonsInited)) {
-		ControlsManager.ms_padButtonsInited = cfg.get("Bindings").size() != 0 ? 16 : 0;
-	}
-
-	LoadBindings();
+	LoadPadButtonsAndBindings();
 }
 
 static void
@@ -458,6 +476,19 @@ PrintBinding(int32 i, int32 k, char *next)
 	}
 }
 
+static void
+AppendBindingOfOrder(char *value, int32 i, int32 j)
+{
+	for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++){
+		if (ControlsManager.m_aSettings[i][k].m_ContSetOrder == j) {
+			char next[32];
+			PrintBinding(i, k, next);
+			strcat(value, next);
+			break;
+		}
+	}
+}
+
 void SaveINIControllerSettings()
 {
 #ifdef REPLAY_HARNESS
@@ -471,14 +502,7 @@ void SaveINIControllerSettings()
 		for (int32 j = SETORDER_1; j < MAX_SETORDERS; j++){
 
 			// We respect the m_ContSetOrder, and join/implode/order the bindings according to that; using comma as seperator.
-			for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++){
-				if (ControlsManager.m_aSettings[i][k].m_ContSetOrder == j) {
-					char next[32];
-					PrintBinding(i, k, next);
-					strcat(value, next);
-					break;
-				}
-			}
+			AppendBindingOfOrder(value, i, j);
 		}
 		int len = strlen(value);
 		if (len > 0)
@@ -693,12 +717,12 @@ void SaveINISettings()
 			if (option.m_Action == MENUACTION_NOTHING)
 				break;
 				
-			if (option.m_Action < MENUACTION_NOTHING && option.m_CFO->save) {
-				if (option.m_Action == MENUACTION_CFO_SLIDER)
-					StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(float*)option.m_CFO->value);
-				else
-					StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(int8*)option.m_CFO->value);
-			}
+			if (option.m_Action >= MENUACTION_NOTHING || !option.m_CFO->save)
+				continue;
+			if (option.m_Action == MENUACTION_CFO_SLIDER)
+				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(float*)option.m_CFO->value);
+			else
+				StoreIni(option.m_CFO->saveCat, option.m_CFO->save, *(int8*)option.m_CFO->value);
 		}
 	}
 #endif

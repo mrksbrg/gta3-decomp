@@ -74,6 +74,161 @@ TakeDamageFromArmour(CPed *ped, float &healthImpact)
 	}
 }
 
+static void
+FindAnimOfHit(uint8 direction, AnimationId &dieAnim)
+{
+	switch (direction) {
+		case 0:
+			dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
+			break;
+		case 1:
+			dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
+			break;
+		case 2:
+			dieAnim = ANIM_STD_HIGHIMPACT_BACK;
+			break;
+		case 3:
+			dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+FlyFromCar(CEntity *damagedBy, eWeaponType method, float &dieDelta, float &dieSpeed)
+{
+	CVehicle *vehicle = (CVehicle*)damagedBy;
+	if (method == WEAPONTYPE_RAMMEDBYCAR) {
+		float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
+		dieDelta = 8.0f * vehSpeed + 4.0f;
+	} else {
+		float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
+		dieDelta = 12.0f * vehSpeed + 4.0f;
+		dieSpeed = 16.0f * vehSpeed + 1.0f;
+	}
+}
+
+static void
+FindAnimOfCarHit(CPed *ped, ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
+{
+	switch (random) {
+		case 0:
+			if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
+				&& (pedPiece != PEDPIECE_MID || random != 1)) {
+				if (pedPiece == PEDPIECE_RIGHTARM && random > 1
+					|| pedPiece == PEDPIECE_MID && random == 2)
+			
+					dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+				else
+					dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
+			} else
+				dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
+
+			break;
+		case 1:
+			if (ped->m_nPedState == PED_DIVE_AWAY)
+				dieAnim = ANIM_STD_SPINFORWARD_LEFT;
+			else
+				dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
+			break;
+		case 2:
+			if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
+				&& (pedPiece != PEDPIECE_MID || random != 1)) {
+				if ((pedPiece != PEDPIECE_RIGHTARM || random <= 1)
+					&& (pedPiece != PEDPIECE_MID || random != 2)) {
+					dieAnim = ANIM_STD_HIGHIMPACT_BACK;
+				} else {
+					dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
+				}
+			} else
+				dieAnim = ANIM_STD_SPINFORWARD_LEFT;
+			break;
+		case 3:
+			if (ped->m_nPedState == PED_DIVE_AWAY)
+				dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
+			else
+				dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+			break;
+		default:
+			break;
+	}
+}
+
+static void
+DieInVehicle(CPed *ped, CPlayerPed *player)
+{
+	ped->m_fHealth = 0.0f;
+	if (player == ped)
+		ped->m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
+
+	ped->SetDie(ANIM_STD_NUM, 4.0f, 0.0f);
+}
+
+static void
+LoseArmour(CPed *ped, CPlayerPed *player, float &healthImpact)
+{
+	if (player == ped)
+		CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss = CTimer::GetTimeInMilliseconds();
+
+	TakeDamageFromArmour(ped, healthImpact);
+}
+
+static bool
+IsNotDownYet(CPed *ped, AnimationId &dieAnim, float &dieDelta, float &dieSpeed)
+{
+	bool detectDieAnim = true;
+	if (ped->m_nPedState == PED_FALL || ped->m_nPedState == PED_GETUP) {
+		if (!ped->IsPedHeadAbovePos(-0.3f)) {
+			if (RpAnimBlendClumpGetFirstAssociation(ped->GetClump(), ASSOC_FRONTAL))
+				dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
+			else
+				dieAnim = ANIM_STD_HIT_FLOOR;
+			dieDelta *= 2.0f;
+			dieSpeed = 0.5f;
+			detectDieAnim = false;
+		} else if (ped->m_nPedState == PED_FALL) {
+			dieAnim = ANIM_STD_NUM;
+			detectDieAnim = false;
+		}
+	}
+	return detectDieAnim;
+}
+
+static bool
+CanHurtAnyPed(eWeaponType method)
+{
+	return method == WEAPONTYPE_DROWNING || method == WEAPONTYPE_EXPLOSION;
+}
+
+static bool
+IsPlayerOrCar(CPlayerPed *player, CEntity *damagedBy)
+{
+	return damagedBy == player || damagedBy == FindPlayerVehicle();
+}
+
+static void
+RememberDamage(CPed *ped, CPlayerPed *player, eWeaponType method)
+{
+	if (player == ped)
+		CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss = CTimer::GetTimeInMilliseconds();
+
+	ped->m_lastWepDam = method;
+}
+
+static void
+RegisterDeath(CPed *ped, CEntity *damagedBy, CPlayerPed *player, eWeaponType method, bool headShot)
+{
+	if (damagedBy == player || damagedBy && damagedBy == FindPlayerVehicle()) {
+
+		// There are PlayerInfo stuff here in VC
+		CDarkel::RegisterKillByPlayer(ped, method, headShot);
+		ped->m_threatEntity = player;
+	} else {
+		CDarkel::RegisterKillNotByPlayer(ped, method);
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -98,8 +253,8 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	if (!bUsesCollision && method != WEAPONTYPE_DROWNING)
 		return false;
 
-	if (bOnlyDamagedByPlayer && damagedBy != player && damagedBy != FindPlayerVehicle() &&
-		method != WEAPONTYPE_DROWNING && method != WEAPONTYPE_EXPLOSION)
+	if (bOnlyDamagedByPlayer && !IsPlayerOrCar(player, damagedBy) &&
+		!CanHurtAnyPed(method))
 		return false;
 
 	float healthImpact;
@@ -108,21 +263,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	else
 		healthImpact = damage * m_pedStats->m_defendWeakness;
 
-	bool detectDieAnim = true;
-	if (m_nPedState == PED_FALL || m_nPedState == PED_GETUP) {
-		if (!IsPedHeadAbovePos(-0.3f)) {
-			if (RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_FRONTAL))
-				dieAnim = ANIM_STD_HIT_FLOOR_FRONT;
-			else
-				dieAnim = ANIM_STD_HIT_FLOOR;
-			dieDelta *= 2.0f;
-			dieSpeed = 0.5f;
-			detectDieAnim = false;
-		} else if (m_nPedState == PED_FALL) {
-			dieAnim = ANIM_STD_NUM;
-			detectDieAnim = false;
-		}
-	}
+	bool detectDieAnim = IsNotDownYet(this, dieAnim, dieDelta, dieSpeed);
 	if (detectDieAnim) {
 		switch (method) {
 			case WEAPONTYPE_UNARMED:
@@ -141,22 +282,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 						dieSpeed = 0.5f;
 					}
 				} else {
-					switch (direction) {
-						case 0:
-							dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-							break;
-						case 1:
-							dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-							break;
-						case 2:
-							dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-							break;
-						case 3:
-							dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-							break;
-						default:
-							break;
-					}
+					FindAnimOfHit(direction, dieAnim);
 				}
 				break;
 			case WEAPONTYPE_BASEBALLBAT:
@@ -175,22 +301,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 						dieSpeed = 0.5f;
 					}
 				} else {
-					switch (direction) {
-						case 0:
-							dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-							break;
-						case 1:
-							dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-							break;
-						case 2:
-							dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-							break;
-						case 3:
-							dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-							break;
-						default:
-							break;
-					}
+					FindAnimOfHit(direction, dieAnim);
 				}
 				break;
 			case WEAPONTYPE_COLT45:
@@ -207,22 +318,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 
 				if (dontRemoveLimb) {
 					if (method == WEAPONTYPE_SHOTGUN) {
-						switch (direction) {
-							case 0:
-								dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-								break;
-							case 1:
-								dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-								break;
-							case 2:
-								dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-								break;
-							case 3:
-								dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-								break;
-							default:
-								break;
-						}
+						FindAnimOfHit(direction, dieAnim);
 					} else
 						dieAnim = ANIM_STD_KO_FRONT;
 
@@ -285,22 +381,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bExplosionProof)
 					return false;
 
-				switch (direction) {
-					case 0:
-						dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-						break;
-					case 1:
-						dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-						break;
-					case 2:
-						dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-						break;
-					case 3:
-						dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-						break;
-					default:
-						break;
-				}
+				FindAnimOfHit(direction, dieAnim);
 				break;
 			case WEAPONTYPE_FLAMETHROWER:
 				if (bFireProof)
@@ -314,57 +395,9 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 					return false;
 
 				random = CGeneral::GetRandomNumber() & 3;
-				switch (random) {
-					case 0:
-						if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-							&& (pedPiece != PEDPIECE_MID || random != 1)) {
-							if (pedPiece == PEDPIECE_RIGHTARM && random > 1
-								|| pedPiece == PEDPIECE_MID && random == 2)
-						
-								dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-							else
-								dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-						} else
-							dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-
-						break;
-					case 1:
-						if (m_nPedState == PED_DIVE_AWAY)
-							dieAnim = ANIM_STD_SPINFORWARD_LEFT;
-						else
-							dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-						break;
-					case 2:
-						if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-							&& (pedPiece != PEDPIECE_MID || random != 1)) {
-							if ((pedPiece != PEDPIECE_RIGHTARM || random <= 1)
-								&& (pedPiece != PEDPIECE_MID || random != 2)) {
-								dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-							} else {
-								dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
-							}
-						} else
-							dieAnim = ANIM_STD_SPINFORWARD_LEFT;
-						break;
-					case 3:
-						if (m_nPedState == PED_DIVE_AWAY)
-							dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
-						else
-							dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-						break;
-					default:
-						break;
-				}
+				FindAnimOfCarHit(this, pedPiece, random, dieAnim);
 				if (damagedBy) {
-					CVehicle *vehicle = (CVehicle*)damagedBy;
-					if (method == WEAPONTYPE_RAMMEDBYCAR) {
-						float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
-						dieDelta = 8.0f * vehSpeed + 4.0f;
-					} else {
-						float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
-						dieDelta = 12.0f * vehSpeed + 4.0f;
-						dieSpeed = 16.0f * vehSpeed + 1.0f;
-					}
+					FlyFromCar(damagedBy, method, dieDelta, dieSpeed);
 				}
 				break;
 			case WEAPONTYPE_DROWNING:
@@ -374,22 +407,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bCollisionProof)
 					return false;
 
-				switch (direction) {
-					case 0:
-						dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-						break;
-					case 1:
-						dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-						break;
-					case 2:
-						dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-						break;
-					case 3:
-						dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-						break;
-					default:
-						break;
-				}
+				FindAnimOfHit(direction, dieAnim);
 				break;
 			default:
 				break;
@@ -397,17 +415,11 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	}
 
 	if (m_fArmour != 0.0f && method != WEAPONTYPE_DROWNING) {
-		if (player == this)
-			CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss = CTimer::GetTimeInMilliseconds();
-
-		TakeDamageFromArmour(this, healthImpact);
+		LoseArmour(this, player, healthImpact);
 	}
 
 	if (healthImpact != 0.0f) {
-		if (player == this)
-			CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastHealthLoss = CTimer::GetTimeInMilliseconds();
-
-		m_lastWepDam = method;
+		RememberDamage(this, player, method);
 	}
 
 	if (m_fHealth - healthImpact >= 1.0f && !willLinger) {
@@ -465,24 +477,13 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 			m_fHealth = 1.0f;
 			return false;
 		}
-		m_fHealth = 0.0f;
-		if (player == this)
-			m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
-
-		SetDie(ANIM_STD_NUM, 4.0f, 0.0f);
+		DieInVehicle(this, player);
 		return true;
 	} else {
 		m_fHealth = 0.0f;
 		SetDie(dieAnim, dieDelta, dieSpeed);
 
-		if (damagedBy == player || damagedBy && damagedBy == FindPlayerVehicle()) {
-
-			// There are PlayerInfo stuff here in VC
-			CDarkel::RegisterKillByPlayer(this, method, headShot);
-			m_threatEntity = player;
-		} else {
-			CDarkel::RegisterKillNotByPlayer(this, method);
-		}
+		RegisterDeath(this, damagedBy, player, method, headShot);
 		if (method == WEAPONTYPE_DROWNING)
 			bIsInTheAir = false;
 

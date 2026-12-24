@@ -200,6 +200,15 @@ CreateWorld(void)
 	ASSERT(Scene.world != nil);
 }
 
+static void
+InitialiseFontAndHud(void)
+{
+	PUSH_MEMID(MEMID_TEXTURES);
+	CFont::Initialise();
+	CHud::Initialise();
+	POP_MEMID();
+}
+
 bool
 CGame::InitialiseRenderWare(void)
 {
@@ -274,10 +283,7 @@ CGame::InitialiseRenderWare(void)
 
 #if GTA_VERSION > GTA3_PS2_160
 	// in GameInit on PS2
-	PUSH_MEMID(MEMID_TEXTURES);
-	CFont::Initialise();
-	CHud::Initialise();
-	POP_MEMID();
+	InitialiseFontAndHud();
 	// TODO: define
 	CPlayerSkin::Initialise();
 #endif

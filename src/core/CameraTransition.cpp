@@ -39,6 +39,161 @@
  * On PS2 the transition happens between Cams[0] and Cams[1].
  * On PC the whole system has been changed.
  */
+static float
+FindBetaOffsetOfDoor(int door, float betaOffset)
+{
+	if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+		betaOffset = -DEGTORAD(55.0f);
+	else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+		betaOffset = DEGTORAD(95.0f);
+	return betaOffset;
+}
+
+static bool
+IsWeaponCamActive(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON;
+}
+
+static bool
+IsRunaboutOrHelicannonCamActive(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT;
+}
+
+static void
+TurnPedWithCamera(CCamera *camera)
+{
+	camera->m_bUseTransitionBeta = false;
+
+	if((IsWeaponCamActive(camera) ||
+	    IsRunaboutOrHelicannonCamActive(camera)) &&
+	   camera->pTargetEntity->IsPed()){
+		float angle = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) - HALFPI;
+		((CPed*)camera->pTargetEntity)->m_fRotationCur = angle;
+		((CPed*)camera->pTargetEntity)->m_fRotationDest = angle;
+	}
+}
+
+static bool
+IsFirstPersonMode(int16 newMode)
+{
+	return newMode == CCam::MODE_SNIPER ||
+		newMode == CCam::MODE_ROCKETLAUNCHER ||
+		newMode == CCam::MODE_M16_1STPERSON ||
+		newMode == CCam::MODE_SNIPER_RUNABOUT ||
+		newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+		newMode == CCam::MODE_1STPERSON_RUNABOUT ||
+		newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+		newMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+		newMode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
+static void
+SetFixedModeOfCam(CCamera *camera, int16 newMode)
+{
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeVector = camera->m_vecFixedModeVector;
+	camera->Cams[camera->ActiveCam].CamTargetEntity = camera->pTargetEntity;
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeSource = camera->m_vecFixedModeSource;
+	camera->Cams[camera->ActiveCam].m_cvecCamFixedModeUpOffSet = camera->m_vecFixedModeUpOffSet;
+	camera->Cams[camera->ActiveCam].m_bCamLookingAtVector = camera->m_bLookingAtVector;
+
+	if(IsFirstPersonMode(newMode))
+		camera->Cams[camera->ActiveCam].Alpha = 0.0f;
+}
+
+static bool
+IsFollowPedMode(int16 newMode)
+{
+	return newMode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+		newMode == CCam::MODE_FOLLOWPED ||
+		newMode == CCam::MODE_SYPHON ||
+		newMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+}
+
+static float
+FindBetaOffsetToEnterDoor(int door, float betaOffset)
+{
+	if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+		betaOffset = -DEGTORAD(57.0f);
+	else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+		betaOffset = DEGTORAD(57.0f);
+	return betaOffset;
+}
+
+static float
+FindBetaOfCarOfPed(CPed *ped, float camBeta)
+{
+	if(ped->m_carInObjective)
+		return CGeneral::GetATanOfXY(ped->m_carInObjective->GetForward().x, ped->m_carInObjective->GetForward().y);
+	else
+		return camBeta;
+}
+
+static float
+FindAngleBetween(float targetBeta, float camBeta)
+{
+	float deltaBeta = targetBeta - camBeta;
+	while(deltaBeta >= PI) deltaBeta -= 2*PI;
+	while(deltaBeta < -PI) deltaBeta += 2*PI;
+	return Abs(deltaBeta);
+}
+
+static bool
+IsFollowOrSyphonCamActive(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+}
+
+static float
+FindBetaOffsetToEnterDoorUpsideDown(int door, float betaOffset)
+{
+	if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+		betaOffset = -DEGTORAD(57.0f);
+	else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+		betaOffset = DEGTORAD(57.0f);
+	return betaOffset;
+}
+
+static void
+FaceSameWayAsPlayer(CCamera *camera)
+{
+	if(FindPlayerVehicle())
+		camera->Cams[camera->ActiveCam].Beta = Atan2(FindPlayerVehicle()->GetForward().x, FindPlayerVehicle()->GetForward().y);
+	else
+		camera->Cams[camera->ActiveCam].Beta = Atan2(PLAYER->GetForward().x, PLAYER->GetForward().y);
+}
+
+#ifndef PS2_CAM_TRANSITION
+static void
+SetStartOfInterpolation(CCamera *camera)
+{
+	if(camera->m_vecDoingSpecialInterPolation){
+		camera->m_cvecStartingSourceForInterPol = camera->SourceDuringInter;
+		camera->m_cvecStartingTargetForInterPol = camera->TargetDuringInter;
+		camera->m_cvecStartingUpForInterPol = camera->UpDuringInter;
+		camera->m_fStartingAlphaForInterPol = camera->m_fAlphaDuringInterPol;
+		camera->m_fStartingBetaForInterPol = camera->m_fBetaDuringInterPol;
+	}else{
+		camera->m_cvecStartingSourceForInterPol = camera->Cams[camera->ActiveCam].Source;
+		camera->m_cvecStartingTargetForInterPol = camera->Cams[camera->ActiveCam].m_cvecTargetCoorsForFudgeInter;
+		camera->m_cvecStartingUpForInterPol = camera->Cams[camera->ActiveCam].Up;
+		camera->m_fStartingAlphaForInterPol = camera->Cams[camera->ActiveCam].m_fTrueAlpha;
+		camera->m_fStartingBetaForInterPol = camera->Cams[camera->ActiveCam].m_fTrueBeta;
+	}
+}
+#endif
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -56,14 +211,8 @@ CCamera::StartTransition(int16 newMode)
 	m_fFractionInterToStopMoving = 0.25f;
 	m_fFractionInterToStopCatchUp = 0.75f;
 
-	if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-	   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
-	   Cams[ActiveCam].Mode == CCam::MODE_SYPHON ||
-	   Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
-		if(newMode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-		   newMode == CCam::MODE_FOLLOWPED ||
-		   newMode == CCam::MODE_SYPHON ||
-		   newMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON)
+	if(IsFollowOrSyphonCamActive(this)){
+		if(IsFollowPedMode(newMode))
 			m_bItsOkToLookJustAtThePlayer = true;
 		if(newMode == CCam::MODE_CAM_ON_A_STRING)
 			switchPedToCar = true;
@@ -79,22 +228,7 @@ CCamera::StartTransition(int16 newMode)
 		switchFromFixed = true;
 #endif
 
-	m_bUseTransitionBeta = false;
-
-	if((Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	    Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT) &&
-	   pTargetEntity->IsPed()){
-		float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
-		((CPed*)pTargetEntity)->m_fRotationCur = angle;
-		((CPed*)pTargetEntity)->m_fRotationDest = angle;
-	}
+	TurnPedWithCamera(this);
 
 #ifdef PS2_CAM_TRANSITION
 	ActiveCam = (ActiveCam+1)%2;
@@ -102,22 +236,7 @@ CCamera::StartTransition(int16 newMode)
 	Cams[ActiveCam].Mode = newMode;
 #endif
 
-	Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-	Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-	Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-	Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-	Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-
-	if(newMode == CCam::MODE_SNIPER ||
-	   newMode == CCam::MODE_ROCKETLAUNCHER ||
-	   newMode == CCam::MODE_M16_1STPERSON ||
-	   newMode == CCam::MODE_SNIPER_RUNABOUT ||
-	   newMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	   newMode == CCam::MODE_1STPERSON_RUNABOUT ||
-	   newMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	   newMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-	   newMode == CCam::MODE_HELICANNON_1STPERSON)
-		Cams[ActiveCam].Alpha = 0.0f;
+	SetFixedModeOfCam(this, newMode);
 
 	// PS2 also copies values to ActiveCam here
 	switch(Cams[ActiveCam].Mode)
@@ -196,10 +315,7 @@ CCamera::StartTransition(int16 newMode)
 #else
 		camBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
 #endif
-		if(((CPed*)pTargetEntity)->m_carInObjective)
-			targetBeta = CGeneral::GetATanOfXY(((CPed*)pTargetEntity)->m_carInObjective->GetForward().x, ((CPed*)pTargetEntity)->m_carInObjective->GetForward().y);
-		else
-			targetBeta = camBeta;
+		targetBeta = FindBetaOfCarOfPed((CPed*)pTargetEntity, camBeta);
 		deltaBeta = targetBeta - camBeta;
 		while(deltaBeta >= PI) deltaBeta -= 2*PI;
 		while(deltaBeta < -PI) deltaBeta += 2*PI;
@@ -225,10 +341,7 @@ CCamera::StartTransition(int16 newMode)
 					else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
 						betaOffset = DEGTORAD(95.0f);
 				}else{
-					if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-						betaOffset = -DEGTORAD(55.0f);
-					else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-						betaOffset = DEGTORAD(95.0f);
+					betaOffset = FindBetaOffsetOfDoor(door, betaOffset);
 				}
 			}
 			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
@@ -244,10 +357,7 @@ CCamera::StartTransition(int16 newMode)
 	case CCam::MODE_M16_1STPERSON_RUNABOUT:
 	case CCam::MODE_FIGHT_CAM_RUNABOUT:
 	case CCam::MODE_HELICANNON_1STPERSON:
-		if(FindPlayerVehicle())
-			Cams[ActiveCam].Beta = Atan2(FindPlayerVehicle()->GetForward().x, FindPlayerVehicle()->GetForward().y);
-		else
-			Cams[ActiveCam].Beta = Atan2(PLAYER->GetForward().x, PLAYER->GetForward().y);
+		FaceSameWayAsPlayer(this);
 		break;
 
 	case CCam::MODE_SYPHON:
@@ -274,10 +384,7 @@ CCamera::StartTransition(int16 newMode)
 #else
 		camBeta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
 #endif
-		deltaBeta = targetBeta - camBeta;
-		while(deltaBeta >= PI) deltaBeta -= 2*PI;
-		while(deltaBeta < -PI) deltaBeta += 2*PI;
-		deltaBeta = Abs(deltaBeta);
+		deltaBeta = FindAngleBetween(targetBeta, camBeta);
 #ifndef PS2_CAM_TRANSITION
 		switchFromFixed = Cams[ActiveCam].Mode == CCam::MODE_FIXED;
 		if(switchFromFixed){
@@ -298,15 +405,9 @@ CCamera::StartTransition(int16 newMode)
 			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
 		}else{
 			if(((CVehicle*)pTargetEntity)->IsUpsideDown()){
-				if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-					betaOffset = -DEGTORAD(57.0f);
-				else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-					betaOffset = DEGTORAD(57.0f);
+				betaOffset = FindBetaOffsetToEnterDoorUpsideDown(door, betaOffset);
 			}else{
-				if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-					betaOffset = -DEGTORAD(57.0f);
-				else if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-					betaOffset = DEGTORAD(57.0f);
+				betaOffset = FindBetaOffsetToEnterDoor(door, betaOffset);
 			}
 			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset;
 		}
@@ -370,19 +471,7 @@ CCamera::StartTransition(int16 newMode)
 	m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
 	m_uiTransitionJUSTStarted = 1;
 #ifndef PS2_CAM_TRANSITION
-	if(m_vecDoingSpecialInterPolation){
-		m_cvecStartingSourceForInterPol = SourceDuringInter;
-		m_cvecStartingTargetForInterPol = TargetDuringInter;
-		m_cvecStartingUpForInterPol = UpDuringInter;
-		m_fStartingAlphaForInterPol = m_fAlphaDuringInterPol;
-		m_fStartingBetaForInterPol = m_fBetaDuringInterPol;
-	}else{
-		m_cvecStartingSourceForInterPol = Cams[ActiveCam].Source;
-		m_cvecStartingTargetForInterPol = Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter;
-		m_cvecStartingUpForInterPol = Cams[ActiveCam].Up;
-		m_fStartingAlphaForInterPol = Cams[ActiveCam].m_fTrueAlpha;
-		m_fStartingBetaForInterPol = Cams[ActiveCam].m_fTrueBeta;
-	}
+	SetStartOfInterpolation(this);
 	Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
 	Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
 	Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;

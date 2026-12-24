@@ -40,6 +40,27 @@ IsRunningWhenHit(CPed *ped)
 		|| (!ped->IsPlayer() && ped->m_objective == OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE);
 }
 
+static AnimationId
+FindHitByGunAnim(uint8 direction)
+{
+	AnimationId shotAnim;
+	switch (direction) {
+		case 1:
+			shotAnim = ANIM_STD_HITBYGUN_LEFT;
+			break;
+		case 2:
+			shotAnim = ANIM_STD_HITBYGUN_BACK;
+			break;
+		case 3:
+			shotAnim = ANIM_STD_HITBYGUN_RIGHT;
+			break;
+		default:
+			shotAnim = ANIM_STD_HITBYGUN_FRONT;
+			break;
+	}
+	return shotAnim;
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -86,21 +107,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 			if (hitLevel != HITLEVEL_HIGH && hitLevel != HITLEVEL_LOW || (IsPlayer() || CGeneral::GetRandomNumber() & 1) && CGeneral::GetRandomNumber() & 7) {
 				if (IsPlayer() || CGeneral::GetRandomNumber() & 1) {
 #endif
-					AnimationId shotAnim;
-					switch (direction) {
-						case 1:
-							shotAnim = ANIM_STD_HITBYGUN_LEFT;
-							break;
-						case 2:
-							shotAnim = ANIM_STD_HITBYGUN_BACK;
-							break;
-						case 3:
-							shotAnim = ANIM_STD_HITBYGUN_RIGHT;
-							break;
-						default:
-							shotAnim = ANIM_STD_HITBYGUN_FRONT;
-							break;
-					}
+					AnimationId shotAnim = FindHitByGunAnim(direction);
 					CAnimBlendAssociation *shotAssoc = RpAnimBlendClumpGetAssociation(GetClump(), shotAnim);
 					if (!shotAssoc || shotAssoc->blendDelta < 0.0f)
 						shotAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, shotAnim, 8.0f);

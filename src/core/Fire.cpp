@@ -114,6 +114,17 @@ IsCar(CVehicle *veh)
 	return veh && veh->IsVehicle() && veh->IsCar();
 }
 
+static bool
+CanPlayerCatchFire(CFire *fire)
+{
+	return !FindPlayerVehicle() &&
+#ifdef FIX_BUGS
+		FindPlayerPed() && 
+#endif
+		!FindPlayerPed()->m_pFire && !(FindPlayerPed()->bFireProof)
+		&& ((FindPlayerPed()->GetPosition() - fire->m_vecPos).MagnitudeSqr() < 2.0f);
+}
+
 void
 CFire::ProcessFire(void)
 {
@@ -148,12 +159,7 @@ CFire::ProcessFire(void)
 			}
 		}
 	}
-	if (!FindPlayerVehicle() &&
-#ifdef FIX_BUGS
-		FindPlayerPed() && 
-#endif
-		!FindPlayerPed()->m_pFire && !(FindPlayerPed()->bFireProof)
-		&& ((FindPlayerPed()->GetPosition() - m_vecPos).MagnitudeSqr() < 2.0f)) {
+	if (CanPlayerCatchFire(this)) {
 		FindPlayerPed()->DoStuffToGoOnFire();
 		gFireManager.StartFire(FindPlayerPed(), m_pSource, 0.8f, 1);
 	}
@@ -307,6 +313,12 @@ SetVehicleOnFire(CEntity *entityOnFire, CFire *fire, CEntity *fleeFrom, CVehicle
 	}
 }
 
+static bool
+IsPlayerPed(CEntity *entityOnFire, CPed *ped)
+{
+	return entityOnFire->IsPed() && ped->IsPlayer();
+}
+
 CFire *
 CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
 {
@@ -330,7 +342,7 @@ CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength
 		fire->m_bIsScriptFire = false;
 		fire->m_vecPos = entityOnFire->GetPosition();
 
-		if (entityOnFire && entityOnFire->IsPed() && ped->IsPlayer()) {
+		if (entityOnFire && IsPlayerPed(entityOnFire, ped)) {
 			fire->m_nExtinguishTime = CTimer::GetTimeInMilliseconds() + 3333;
 		} else if (entityOnFire->IsVehicle()) {
 			fire->m_nExtinguishTime = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(4000, 5000);
@@ -363,17 +375,19 @@ CFireManager::Update(void)
 	}
 }
 
+static bool
+IsFireWithFiremen(const CFire &fire, int firemen)
+{
+	return fire.m_bIsOngoing && !fire.m_bIsScriptFire && fire.m_nFiremenPuttingOut == firemen;
+}
+
 CFire* CFireManager::FindNearestFire(CVector vecPos, float *pDistance)
 {
 	for (int i = 0; i < MAX_FIREMEN_ATTENDING; i++) {
 		int fireId = -1;
 		float minDistance = 999999;
 		for (int j = 0; j < NUM_FIRES; j++) {
-			if (!m_aFires[j].m_bIsOngoing)
-				continue;
-			if (m_aFires[j].m_bIsScriptFire)
-				continue;
-			if (m_aFires[j].m_nFiremenPuttingOut != i)
+			if (!IsFireWithFiremen(m_aFires[j], i))
 				continue;
 			float distance = (m_aFires[j].m_vecPos - vecPos).Magnitude2D();
 			if (distance < minDistance) {

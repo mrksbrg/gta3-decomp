@@ -123,6 +123,7 @@ public:
 
 	void Initialise();
 	void LoadParticleData();
+	void LoadParticleLine(char *line, tParticleSystemData *&entry, int32 &type);
 	void RangeCheck(tParticleSystemData *pData) { }
 };
 

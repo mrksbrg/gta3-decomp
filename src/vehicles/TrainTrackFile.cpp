@@ -56,6 +56,17 @@ ReadLineOfTrack(int &bp)
 	gString[lp] = '\0';
 }
 
+static void
+ReadNodesOfTrack(CTrainNode **nodes, int16 *numNodes, int &bp)
+{
+	int i;
+
+	for(i = 0; i < *numNodes; i++){
+		ReadLineOfTrack(bp);
+		sscanf(gString, "%f %f %f", &(*nodes)[i].p.x, &(*nodes)[i].p.y, &(*nodes)[i].p.z);
+	}
+}
+
 void
 CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
 		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
@@ -74,10 +85,7 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 		*numNodes = tmp;
 		*nodes = new CTrainNode[*numNodes];
 
-		for(i = 0; i < *numNodes; i++){
-			ReadLineOfTrack(bp);
-			sscanf(gString, "%f %f %f", &(*nodes)[i].p.x, &(*nodes)[i].p.y, &(*nodes)[i].p.z);
-		}
+		ReadNodesOfTrack(nodes, numNodes, bp);
 
 		// Coordinates are of one of the rails, but we want the center
 		float toCenter = rightRail ? 0.9f : -0.9f;
