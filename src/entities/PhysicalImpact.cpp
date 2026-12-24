@@ -168,6 +168,15 @@ PushHeavyBody(CPhysical *B, const CVector &fB, const CVector &pointposB, bool is
 	}
 }
 
+static void
+PushHittingBody(CPhysical *A, const CVector &fA, const CVector &pointposA)
+{
+	if(!A->bInfiniteMass){
+		A->ApplyMoveForce(fA);
+		A->ApplyTurnForce(fA, pointposA);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -354,10 +363,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 #endif
 				}
 			}
-			if(!A->bInfiniteMass){
-				A->ApplyMoveForce(fA);
-				A->ApplyTurnForce(fA, pointposA);
-			}
+			PushHittingBody(A, fA, pointposA);
 			PushBody(B, fB, pointposB);
 			return true;
 		}
