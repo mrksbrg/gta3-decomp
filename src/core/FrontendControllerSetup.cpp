@@ -209,6 +209,19 @@ FindClassicActionTexts(wchar *(&actionTexts)[31])
 	actionTexts[30] = nil;
 }
 
+static void
+FindStandardActionTexts(wchar *(&actionTexts)[31])
+{
+	actionTexts[18] = TheText.Get("FEC_TFL");
+	actionTexts[19] = TheText.Get("FEC_TFR");
+	actionTexts[20] = TheText.Get("FEC_TFU");
+	actionTexts[21] = TheText.Get("FEC_TFD");
+	actionTexts[22] = TheText.Get("FEC_LBA");
+	actionTexts[23] = TheText.Get("FEC_LOL");
+	actionTexts[24] = TheText.Get("FEC_LOR");
+	actionTexts[25] = nil;
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -235,14 +248,7 @@ CMenuManager::DrawControllerSetupScreen()
 	if (m_ControlMethod == CONTROL_CLASSIC) {
 		FindClassicActionTexts(actionTexts);
 	} else {
-		actionTexts[18] = TheText.Get("FEC_TFL");
-		actionTexts[19] = TheText.Get("FEC_TFR");
-		actionTexts[20] = TheText.Get("FEC_TFU");
-		actionTexts[21] = TheText.Get("FEC_TFD");
-		actionTexts[22] = TheText.Get("FEC_LBA");
-		actionTexts[23] = TheText.Get("FEC_LOL");
-		actionTexts[24] = TheText.Get("FEC_LOR");
-		actionTexts[25] = nil;
+		FindStandardActionTexts(actionTexts);
 	}
 
 	// Gray panel background
