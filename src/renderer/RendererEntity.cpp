@@ -78,6 +78,18 @@ PrepareToRenderEntity(CEntity *e)
 	return resetLights;
 }
 
+static void
+RenderAlphaPartsOfVehicle(CEntity *e)
+{
+	if(e->IsVehicle()){
+		BACKFACE_CULLING_OFF;
+		e->bImBeingRendered = true;
+		CVisibilityPlugins::RenderAlphaAtomics();
+		e->bImBeingRendered = false;
+		BACKFACE_CULLING_ON;
+	}
+}
+
 void
 CRenderer::RenderOneNonRoad(CEntity *e)
 {
@@ -132,13 +144,7 @@ CRenderer::RenderOneNonRoad(CEntity *e)
 #endif
 	e->Render();
 
-	if(e->IsVehicle()){
-		BACKFACE_CULLING_OFF;
-		e->bImBeingRendered = true;
-		CVisibilityPlugins::RenderAlphaAtomics();
-		e->bImBeingRendered = false;
-		BACKFACE_CULLING_ON;
-	}
+	RenderAlphaPartsOfVehicle(e);
 
 	e->RemoveLighting(resetLights);
 
