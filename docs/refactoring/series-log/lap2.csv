@@ -140,3 +140,4 @@ lap2-138,src/peds/PedFight.cpp,smell Fight does everything in one function,2026-
 lap2-139,src/renderer/HudDraw.cpp,smell CHud::Draw draws the whole screen in one function,2026-12-24 11:50,ecd0d5818e,3.81,7,2026-12-24 11:52,15dcfe51dc,3.91,kept
 lap2-140,src/peds/PedDamage.cpp,smell InflictDamage does everything in one function,2026-12-24 12:02,e8de3a393a,4.04,10,2026-12-24 12:05,76e7e2f124,4.16,kept
 lap2-141,src/peds/PedObjective.cpp,smell ProcessObjective handles every objective in one function,2026-12-24 12:05,87b73117ec,3.37,20,2026-12-24 12:09,193004b2ed,3.4,kept
+lap2-142,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many branches,2026-12-24 12:09,1424bf50e7,6.23,,,,,open
