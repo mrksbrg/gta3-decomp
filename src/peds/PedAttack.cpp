@@ -275,6 +275,19 @@ IsNotMomentOfFiring(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime
 	return weaponAnimTime <= delayBetweenAnimAndFire || weaponAnimTime - weaponAnimAssoc->timeStep > delayBetweenAnimAndFire || !weaponAnimAssoc->IsRunning();
 }
 
+static void
+FireAndDropEmptyWeapon(CPed *ped, CWeaponInfo *ourWeapon, CVector &firePos)
+{
+	ped->GetWeapon()->Fire(ped, &firePos);
+
+	if (ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_MOLOTOV || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_GRENADE) {
+		ped->RemoveWeaponModel(ourWeapon->m_nModelId);
+	}
+	if (!ped->GetWeapon()->m_nAmmoTotal && ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE && FindPlayerPed() != ped) {
+		ped->SelectGunIfArmed();
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -353,14 +366,7 @@ CPed::Attack(void)
 	} else {
 		GetFirePos(this, ourWeapon, weaponAnimAssoc, firePos);
 			
-		GetWeapon()->Fire(this, &firePos);
-
-		if (GetWeapon()->m_eWeaponType == WEAPONTYPE_MOLOTOV || GetWeapon()->m_eWeaponType == WEAPONTYPE_GRENADE) {
-			RemoveWeaponModel(ourWeapon->m_nModelId);
-		}
-		if (!GetWeapon()->m_nAmmoTotal && ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE && FindPlayerPed() != this) {
-			SelectGunIfArmed();
-		}
+		FireAndDropEmptyWeapon(this, ourWeapon, firePos);
 
 		if (GetWeapon()->m_eWeaponState != WEAPONSTATE_MELEE_MADECONTACT) {
 			// If reloading just began, start the animation
