@@ -35,6 +35,13 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static void
+ReturnBlipOfNormalSize(int handle)
+{
+	CRadar::ChangeBlipScale(handle, 3);
+	ScriptParams[0] = handle;
+}
+
 int8 CRunningScript::ProcessCommands300To399(int32 command)
 {
 	switch (command) {
@@ -620,8 +627,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		// Useless call.
 		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
 		int handle = CRadar::SetEntityBlip(BLIP_CAR, ScriptParams[0], 0, BLIP_DISPLAY_BOTH);
-		CRadar::ChangeBlipScale(handle, 3);
-		ScriptParams[0] = handle;
+		ReturnBlipOfNormalSize(handle);
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -633,8 +639,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		// Useless call.
 		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
 		int handle = CRadar::SetEntityBlip(BLIP_CHAR, ScriptParams[0], 1, BLIP_DISPLAY_BOTH);
-		CRadar::ChangeBlipScale(handle, 3);
-		ScriptParams[0] = handle;
+		ReturnBlipOfNormalSize(handle);
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -646,8 +651,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		// Useless call.
 		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
 		int handle = CRadar::SetEntityBlip(BLIP_OBJECT, ScriptParams[0], 6, BLIP_DISPLAY_BOTH);
-		CRadar::ChangeBlipScale(handle, 3);
-		ScriptParams[0] = handle;
+		ReturnBlipOfNormalSize(handle);
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -659,8 +663,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		// Useless call
 		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
 		int handle = CRadar::SetCoordBlip(BLIP_CONTACT_POINT, pos, 2, BLIP_DISPLAY_BOTH);
-		CRadar::ChangeBlipScale(handle, 3);
-		ScriptParams[0] = handle;
+		ReturnBlipOfNormalSize(handle);
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -672,8 +675,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		// Useless call
 		CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC(m_nIp));
 		int handle = CRadar::SetCoordBlip(BLIP_COORD, pos, 5, BLIP_DISPLAY_BOTH);
-		CRadar::ChangeBlipScale(handle, 3);
-		ScriptParams[0] = handle;
+		ReturnBlipOfNormalSize(handle);
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
