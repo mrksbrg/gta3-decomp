@@ -104,6 +104,12 @@ MoveShotBack(CAutomobile *shooter, CVector &source, CVector &target)
 	target -= 0.3f * shooter->GetForward();
 }
 
+static bool
+CanBeHurt(CPed *victimPed, CEntity *victim, CAutomobile *shooter)
+{
+	return !victimPed->DyingOrDead() && victim != (CEntity *)shooter;
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -176,7 +182,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 		{
 			CPed *victimPed = (CPed*)victim;
 
-			if ( !victimPed->DyingOrDead() && victim != (CEntity *)shooter )
+			if ( CanBeHurt(victimPed, victim, shooter) )
 			{
 				CVector pos = victimPed->GetPosition();
 
