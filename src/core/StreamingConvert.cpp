@@ -71,6 +71,85 @@ RegisterAtomicMemPtrsCB(RpAtomic *atomic, void *data)
 }
 
 #endif
+static void
+FinishModel(CBaseModelInfo *mi, int32 streamId)
+{
+	POP_MEMID();
+	CStreaming::UpdateMemoryUsed();
+
+	// Txd no longer needed unless we only read part of the file
+	if(CStreaming::ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED)
+		CTxdStore::RemoveRefWithoutDelete(mi->GetTxdSlot());
+}
+
+static bool
+StartLoadOfVehicle(RwStream *stream, int32 streamId)
+{
+	bool success;
+	CModelInfo::GetModelInfo(streamId)->AddRef();
+	success = CFileLoader::StartLoadClumpFile(stream, streamId);
+	if(success)
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
+	return success;
+}
+
+static bool
+IsSmallSimpleModel(CBaseModelInfo *mi, CSimpleModelInfo *smi)
+{
+	return mi->IsSimple() && !smi->m_isBigBuilding;
+}
+
+static void
+AddModelToLoadedList(CBaseModelInfo *mi, int32 streamId)
+{
+	// Vehicles and Peds not in loaded list
+	if (mi->GetModelType() != MITYPE_VEHICLE && mi->GetModelType() != MITYPE_PED) {
+		CSimpleModelInfo *smi = (CSimpleModelInfo*)mi;
+
+		// Set fading for some objects
+		if(IsSmallSimpleModel(mi, smi)){
+			if(CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_NOFADE)
+				smi->m_alpha = 255;
+			else
+				smi->m_alpha = 0;
+		}
+
+		if((CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
+			CStreaming::ms_aInfoForModel[streamId].AddToList(&CStreaming::ms_startLoadedList);
+	}
+}
+
+static void
+ReportSlowLoad(int32 streamId, uint32 timeDiff)
+{
+	if(streamId < STREAM_OFFSET_TXD)
+		debug("model %s took %d ms\n", CModelInfo::GetModelInfo(streamId)->GetModelName(), timeDiff);
+	else
+		debug("txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
+}
+
+static bool
+LoadTxd(RwStream *stream, int32 streamId, int cdsize)
+{
+	bool success;
+	if(CStreaming::ms_bLoadingBigModel || cdsize > 200){
+		success = CTxdStore::StartLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+		if(success)
+			CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
+	}else
+		success = CTxdStore::LoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+	return success;
+}
+
+static bool
+RequestAgain(int32 streamId, RwStream *stream, RwMemory &mem)
+{
+	CStreaming::RemoveModel(streamId);
+	CStreaming::ReRequestModel(streamId);
+	RwStreamClose(stream, &mem);
+	return false;
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -122,10 +201,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 #endif
 		} else if (mi->GetModelType() == MITYPE_VEHICLE) {
 			// load vehicles in two parts
-			CModelInfo::GetModelInfo(streamId)->AddRef();
-			success = CFileLoader::StartLoadClumpFile(stream, streamId);
-			if(success)
-				ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
+			success = StartLoadOfVehicle(stream, streamId);
 		}else{
 			success = CFileLoader::LoadClumpFile(stream, streamId);
 #ifdef USE_CUSTOM_ALLOCATOR
@@ -133,19 +209,11 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 				RpClumpForAllAtomics((RpClump*)mi->GetRwObject(), RegisterAtomicMemPtrsCB, nil);
 #endif
 		}
-		POP_MEMID();
-		UpdateMemoryUsed();
-
-		// Txd no longer needed unless we only read part of the file
-		if(ms_aInfoForModel[streamId].m_loadState != STREAMSTATE_STARTED)
-			CTxdStore::RemoveRefWithoutDelete(mi->GetTxdSlot());
+		FinishModel(mi, streamId);
 
 		if(!success){
 			debug("Failed to load %s\n", CModelInfo::GetModelInfo(streamId)->GetModelName());
-			RemoveModel(streamId);
-			ReRequestModel(streamId);
-			RwStreamClose(stream, &mem);
-			return false;
+			return RequestAgain(streamId, stream, mem);
 		}
 	}else{
 		// Txd
@@ -158,21 +226,13 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 		}
 
 		PUSH_MEMID(MEMID_STREAM_TEXUTRES);
-		if(ms_bLoadingBigModel || cdsize > 200){
-			success = CTxdStore::StartLoadTxd(streamId - STREAM_OFFSET_TXD, stream);
-			if(success)
-				ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_STARTED;
-		}else
-		        success = CTxdStore::LoadTxd(streamId - STREAM_OFFSET_TXD, stream);
+		success = LoadTxd(stream, streamId, cdsize);
 		POP_MEMID();
 		UpdateMemoryUsed();
 
 		if(!success){
 			debug("Failed to load %s.txd\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD));
-			RemoveModel(streamId);
-			ReRequestModel(streamId);
-			RwStreamClose(stream, &mem);
-			return false;
+			return RequestAgain(streamId, stream, mem);
 		}
 	}
 
@@ -190,21 +250,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 
 	if(streamId < STREAM_OFFSET_TXD){
 		// Model
-		// Vehicles and Peds not in loaded list
-		if (mi->GetModelType() != MITYPE_VEHICLE && mi->GetModelType() != MITYPE_PED) {
-			CSimpleModelInfo *smi = (CSimpleModelInfo*)mi;
-
-			// Set fading for some objects
-			if(mi->IsSimple() && !smi->m_isBigBuilding){
-				if(ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_NOFADE)
-					smi->m_alpha = 255;
-				else
-					smi->m_alpha = 0;
-			}
-
-			if((ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
-				ms_aInfoForModel[streamId].AddToList(&ms_startLoadedList);
-		}
+		AddModelToLoadedList(mi, streamId);
 	}else{
 		// Txd
 		if((ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
@@ -222,10 +268,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 	endTime = CTimer::GetCurrentTimeInCycles() / CTimer::GetCyclesPerMillisecond();
 	timeDiff = endTime - startTime;
 	if(timeDiff > 5){
-		if(streamId < STREAM_OFFSET_TXD)
-			debug("model %s took %d ms\n", CModelInfo::GetModelInfo(streamId)->GetModelName(), timeDiff);
-		else
-			debug("txd %s took %d ms\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD), timeDiff);
+		ReportSlowLoad(streamId, timeDiff);
 	}
 
 	return true;

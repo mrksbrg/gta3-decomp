@@ -43,6 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import covmap  # noqa: E402
 import cppscan  # noqa: E402
+import dead  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import randoms  # noqa: E402
@@ -108,6 +109,25 @@ def outcome(trace):
     return "same" if any(l.startswith("# end frames=") for l in marks) else "incomplete"
 
 
+DRAWS = ".draws.csv"  # beside a trace: textures, render states and the vertices of 3D draws
+
+
+def draws_differ(expect, trace):
+    """Where the draws of two runs with equal traces part, or None. A build whose harness does not
+    write them proves nothing about what is drawn, so it does not pass. A * in the expected file stands for anything: there the original
+    game itself draws differently from run to run (see tools/replay_harness/draws_baseline.py)."""
+    for path, what in ((expect, "the baseline has"), (trace, "this build wrote")):
+        if not os.path.exists(path + DRAWS):
+            return "%s no draws file: the newest harness is needed (merge campaign/win-01)" % what
+    with open(expect + DRAWS) as a, open(trace + DRAWS) as b:
+        old, new = a.read().split("\n"), b.read().split("\n")
+    for x, y in zip(old, new):
+        names = [n for n, p, q in zip(old[0].split(","), x.split(","), y.split(",")) if p != q and p != "*"]
+        if names:
+            return "draws otherwise at frame %s (%s)" % (x.split(",")[0], ", ".join(names))
+    return None if len(old) == len(new) else "draws otherwise: %d and %d frames" % (len(old) - 2, len(new) - 2)
+
+
 def play(exe, scenario, seed, trace, expect=None, timeout=120):
     """One run. About 2 in 100 starts end before the game writes anything (cause unknown,
     seen 2026-12-23; the same run then works). That says nothing about the code, so it is
@@ -116,7 +136,7 @@ def play(exe, scenario, seed, trace, expect=None, timeout=120):
     for attempt in range(3):
         r = play_once(exe, scenario, seed, trace, expect, timeout)
         if r != "timeout" and os.path.exists(trace):
-            return r
+            return expect and r == "same" and draws_differ(expect, trace) or r
         with open(os.path.join(machine.STATE, "failed_starts.log"), "a") as f:
             f.write("%s seed %d of %s: %s\n" % (scenario, seed, exe, r))
         if r == "timeout":
@@ -125,8 +145,9 @@ def play(exe, scenario, seed, trace, expect=None, timeout=120):
 
 
 def play_once(exe, scenario, seed, trace, expect, timeout):
-    if os.path.exists(trace):
-        os.remove(trace)
+    for old in (trace, trace + DRAWS):
+        if os.path.exists(old):
+            os.remove(old)
     with Slot() as k:
         # each slot has its own copy of the executable and its own, emptied, user files
         game_exe = os.path.join(machine.GAME_DIR, "re3_gate_slot%d.exe" % k)
@@ -170,6 +191,8 @@ def check_run(run, scenario, exe, out):
         r = play(BASE_EXE, scenario, seed, tmp)
         if r == "same":
             os.replace(tmp, base)
+            if os.path.exists(tmp + DRAWS):
+                os.replace(tmp + DRAWS, base + DRAWS)
         return r
     if not os.path.exists(base):
         r = record()
@@ -535,18 +558,31 @@ def check_texts(lane, commits):
             if c not in differ and c not in known(lane):
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
         bad += list(differ.items())
+    # the lane may have used an older version of the tools: again with this one
+    doubtful = [c for c in commits if c not in same and replayed.rests_on_it(identical.message(c)) and not by_lines(c)]
+    if doubtful:
+        differ = dict(identical.check_commits(identical.Compiler(), doubtful))
+        for c in doubtful:
+            if c not in differ:
+                note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
+        bad += [(c, "it is not certain that runs execute all its lines (replayed.py %s), and %s" % (c[:10], why)) for c, why in differ.items()]
     for c in commits:
         if "\nRecipe: S\n" in identical.message(c):
             why = splits.recheck(c)
             if why:
                 bad.append((c, "not a pure move: " + why))
+        if dead.is_one(identical.message(c)) and c not in same:  # those are looked at with their compiled code
+            try:
+                dead.check(guard.git("diff", "--name-only", c + "^", c, "--", "src").split(), c + "^", c)
+            except (dead.Refused, splits.Unmatched) as e:
+                bad.append((c, "it deletes more than approved never-compiled code: %s" % e))
     return bad
 
 
 def by_lines(commit):
     """The evidence "replayed lines" for a commit whose compiled code changed, or None."""
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
-    if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit):
+    if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit) or dead.is_one(identical.message(commit)):
         return None
     if any(randoms.in_change(guard.git("show", "%s^:%s" % (commit, f)) or "", guard.git("show", "%s:%s" % (commit, f)) or "") for f in files):
         return None
@@ -642,7 +678,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
     cov, lanes, bad, odd = covmap.load(), {}, [], []  # odd: runs that differed once
     for b in branches:
         tip = guard.git("rev-parse", "--verify", "--quiet", b + "^{commit}")
-        name = re.search(r"([a-z]+\d*)(-split)?-\d+$", b)
+        name = re.search(r"([a-z]+\d*)(-split|-pr)?-\d+$", b)
         if not tip or not name:
             raise RuntimeError("not a lane's branch: " + b)
         tip = tip.strip()
@@ -659,6 +695,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
     for b, l in lanes.items():
         gone = guard.git("log", "--format=%B", l["base"] + ".." + l["tip"]) or ""
         waiting = l["waiting"] = set(pending(l["tip"], shared))
+        waiting = waiting | {c for c, r in known(l["lane"]).items() if not r.startswith("passed")}  # refused after its range had passed
         for c, why in check_texts(l["lane"], [c for c in l["commits"] if "This reverts commit " + c not in gone and
                                               (c in waiting or identical.PENDING in identical.message(c))]):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
@@ -730,9 +767,9 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             if len(together) > 1:
                 master = (guard.git("rev-parse", "--verify", "--quiet", MAIN) or "?").strip()
                 all_of_them = " and ".join("%s at %s" % (re.sub("^origin/", "", b), lanes[b]["tip"][:10]) for b in together)
-                for b in together:
-                    announce(lanes[b]["lane"], "PASSED: %s, merged together with master %s, %d of %d" % (
-                        all_of_them, master[:10], len(everything), len(everything)))
+                for b in together:  # a lane may open its pull request from a line that says PASSED
+                    announce(lanes[b]["lane"], "%s: %s, merged together with master %s, %d of %d" % (
+                        "PLAYED, BUT NOT READY" if lanes[b]["refused"] else "PASSED", all_of_them, master[:10], len(everything), len(everything)))
             for b in together:
                 passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
                     lanes[o]["tip"][:10] for o in together if o != b) or "master only"), len(together) == 1)

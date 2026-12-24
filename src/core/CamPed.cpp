@@ -35,13 +35,13 @@ CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaO
 						checkObjects, checkDummies, true, true))
 				return a;
 		}
-		if(BetaOffset >= 0.0f){
-			ToSource = CVector(Cos(Beta + BetaOffset - a), Sin(Beta + BetaOffset - a), 0.0f)*Dist;
-			if(!CWorld::ProcessLineOfSight(Target, Target + ToSource,
-						point, ent, checkBuildings, checkVehicles, checkPeds,
-						checkObjects, checkDummies, true, true))
-				return -a;
-		}
+		if(!(BetaOffset >= 0.0f))
+			continue;
+		ToSource = CVector(Cos(Beta + BetaOffset - a), Sin(Beta + BetaOffset - a), 0.0f)*Dist;
+		if(!CWorld::ProcessLineOfSight(Target, Target + ToSource,
+					point, ent, checkBuildings, checkVehicles, checkPeds,
+					checkObjects, checkDummies, true, true))
+			return -a;
 	}
 	return 0.0f;
 }
@@ -500,6 +500,80 @@ MeasureObscuredFromAngle(CCam *cam, float AngleToGoTo, const CVector &PlayerPos,
 	MeasureObscuredFraction(cam, PlayerPos, RotatedSource);
 }
 
+static void
+KeepPickedSide(CCam *cam, float AngleToGoTo, float &FixedTargetOrientation, float TargetOrientation)
+{
+	if(AngleToGoTo == 0.0f)
+		FixedTargetOrientation = TargetOrientation + PI;
+	cam->Rotating = true;
+}
+
+static void
+ResetRotation(CCam *cam, float &FixedTargetOrientation, bool &PreviouslyObscured)
+{
+	cam->Rotating = false;
+	cam->m_bCollisionChecksOn = true;
+	FixedTargetOrientation = 0.0f;
+	PreviouslyObscured = false;
+}
+
+static void
+RotateToFixedTarget(CCam *cam, float &FixedTargetOrientation, float MaxSpeed, float Acceleration)
+{
+	cam->m_bFixingBeta = true;
+
+	FixedTargetOrientation = WrapPedAngle(FixedTargetOrientation);
+
+	cam->Beta = WrapPedAngle(cam->Beta);
+
+
+/*
+	// This is inlined WellBufferMe
+	DeltaBeta = FixedTargetOrientation - cam->Beta;
+	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+
+	float ReqSpeed = DeltaBeta * MaxSpeed;
+	// Add or subtract absolute depending on sign, genius!
+	if(ReqSpeed - cam->BetaSpeed > 0.0f)
+		cam->BetaSpeed += SpeedStep * Abs(ReqSpeed - cam->BetaSpeed) * CTimer::GetTimeStep();
+	else
+		cam->BetaSpeed -= SpeedStep * Abs(ReqSpeed - cam->BetaSpeed) * CTimer::GetTimeStep();
+	// this would be simpler:
+	// cam->BetaSpeed += SpeedStep * (ReqSpeed - cam->BetaSpeed) * CTimer::ms_fTimeStep;
+
+	if(ReqSpeed < 0.0f && cam->BetaSpeed < ReqSpeed)
+		cam->BetaSpeed = ReqSpeed;
+	else if(ReqSpeed > 0.0f && cam->BetaSpeed > ReqSpeed)
+		cam->BetaSpeed = ReqSpeed;
+
+	cam->Beta += cam->BetaSpeed * Min(10.0f, CTimer::GetTimeStep());
+*/
+	WellBufferMe(FixedTargetOrientation, &cam->Beta, &cam->BetaSpeed, MaxSpeed, Acceleration, true);
+
+	if(cam->ResetStatics){
+		cam->Beta = FixedTargetOrientation;
+		cam->BetaSpeed = 0.0f;
+	}
+}
+
+static void
+UpdatePedCamHeight(CCam *cam, const CVector &CameraTarget, bool &StartedCountingForGoDown, int &TimeIndicatedWantedToGoDown)
+{
+	float TargetZOffSet = cam->m_fRoadOffSet + cam->m_fDimensionOfHighestNearCar;
+	TargetZOffSet = Max(TargetZOffSet, cam->m_fPedBetweenCameraHeightOffset);
+	float TargetHeight = CameraTarget.z + TargetZOffSet - cam->Source.z;
+
+	if(TargetHeight > cam->m_fCamBufferedHeight){
+		// Have to go up
+		RaisePedCam(cam, TargetHeight, TargetZOffSet);
+		StartedCountingForGoDown = false;
+	}else{
+		// Have to go down
+		LowerPedCam(cam, TargetHeight, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
+	}
+}
+
 void
 CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -540,10 +614,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	FOV = DefaultFOV;
 
 	if(ResetStatics){
-		Rotating = false;
-		m_bCollisionChecksOn = true;
-		FixedTargetOrientation = 0.0f;
-		PreviouslyObscured = false;
+		ResetRotation(this, FixedTargetOrientation, PreviouslyObscured);
 		PickedASide = false;
 		StartedCountingForGoDown = false;
 		AngleToGoTo = 0.0f;
@@ -587,9 +658,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		Beta = OriginalBeta;
 
 		if(PickedASide){
-			if(AngleToGoTo == 0.0f)
-				FixedTargetOrientation = TargetOrientation + PI;
-			Rotating = true;
+			KeepPickedSide(this, AngleToGoTo, FixedTargetOrientation, TargetOrientation);
 		}else{
 			FixedTargetOrientation = TargetOrientation + PI + AngleToGoTo;
 			Rotating = true;
@@ -658,41 +727,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	m_fDistanceBeforeChanges = RotDistance;
 
 	if(Rotating){
-		m_bFixingBeta = true;
-
-		FixedTargetOrientation = WrapPedAngle(FixedTargetOrientation);
-
-		Beta = WrapPedAngle(Beta);
-
-
-/*
-		// This is inlined WellBufferMe
-		DeltaBeta = FixedTargetOrientation - Beta;
-		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-
-		float ReqSpeed = DeltaBeta * MaxSpeed;
-		// Add or subtract absolute depending on sign, genius!
-		if(ReqSpeed - BetaSpeed > 0.0f)
-			BetaSpeed += SpeedStep * Abs(ReqSpeed - BetaSpeed) * CTimer::GetTimeStep();
-		else
-			BetaSpeed -= SpeedStep * Abs(ReqSpeed - BetaSpeed) * CTimer::GetTimeStep();
-		// this would be simpler:
-		// BetaSpeed += SpeedStep * (ReqSpeed - BetaSpeed) * CTimer::ms_fTimeStep;
-
-		if(ReqSpeed < 0.0f && BetaSpeed < ReqSpeed)
-			BetaSpeed = ReqSpeed;
-		else if(ReqSpeed > 0.0f && BetaSpeed > ReqSpeed)
-			BetaSpeed = ReqSpeed;
-
-		Beta += BetaSpeed * Min(10.0f, CTimer::GetTimeStep());
-*/
-		WellBufferMe(FixedTargetOrientation, &Beta, &BetaSpeed, MaxSpeed, Acceleration, true);
-
-		if(ResetStatics){
-			Beta = FixedTargetOrientation;
-			BetaSpeed = 0.0f;
-		}
+		RotateToFixedTarget(this, FixedTargetOrientation, MaxSpeed, Acceleration);
 
 		Source.x = TargetCoors.x + RotDistance * Cos(Beta);
 		Source.y = TargetCoors.y + RotDistance * Sin(Beta);
@@ -722,18 +757,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Process height offset to avoid peds and cars
 
-	float TargetZOffSet = m_fRoadOffSet + m_fDimensionOfHighestNearCar;
-	TargetZOffSet = Max(TargetZOffSet, m_fPedBetweenCameraHeightOffset);
-	float TargetHeight = CameraTarget.z + TargetZOffSet - Source.z;
-
-	if(TargetHeight > m_fCamBufferedHeight){
-		// Have to go up
-		RaisePedCam(this, TargetHeight, TargetZOffSet);
-		StartedCountingForGoDown = false;
-	}else{
-		// Have to go down
-		LowerPedCam(this, TargetHeight, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
-	}
+	UpdatePedCamHeight(this, CameraTarget, StartedCountingForGoDown, TimeIndicatedWantedToGoDown);
 
 	FinishFollowPed(this, GoingBehind, TargetCoors);
 	PreviouslyObscured = BuildingCheckObscured;

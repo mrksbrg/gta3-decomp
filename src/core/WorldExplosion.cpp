@@ -23,18 +23,49 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static bool
+IsCarInRange(float radius, CVehicle *veh, float x, float y)
+{
+	return Abs(veh->GetPosition().x - x) < radius &&
+		Abs(veh->GetPosition().y - y) < radius;
+}
+
+static bool
+CanCarBurn(CVehicle *veh)
+{
+	return !veh->m_pCarFire && !veh->bFireProof;
+}
+
+static bool
+IsIntactCar(CVehicle *veh)
+{
+	return veh && veh->GetStatus() != STATUS_WRECKED;
+}
+
 void
 CWorld::SetCarsOnFire(float x, float y, float z, float radius, CEntity *reason)
 {
 	int poolSize = CPools::GetVehiclePool()->GetSize();
 	for(int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
-		if(veh && veh->GetStatus() != STATUS_WRECKED && !veh->m_pCarFire && !veh->bFireProof) {
-			if(Abs(veh->GetPosition().z - z) < 5.0f && Abs(veh->GetPosition().x - x) < radius &&
-			   Abs(veh->GetPosition().y - y) < radius)
+		if(IsIntactCar(veh) && CanCarBurn(veh)) {
+			if(Abs(veh->GetPosition().z - z) < 5.0f && IsCarInRange(radius, veh, x, y))
 				gFireManager.StartFire(veh, reason, 0.8f, true);
 		}
 	}
+}
+
+static bool
+CanPedCatchFire(CPed *pPed)
+{
+	return pPed && pPed->m_nPedState != PED_DEAD && !pPed->bInVehicle && !pPed->m_pFire && !pPed->bFireProof;
+}
+
+static bool
+IsPedInRange(CPed *pPed, float radius, float x, float y)
+{
+	return Abs(pPed->GetPosition().x - x) < radius &&
+		Abs(pPed->GetPosition().y - y) < radius;
 }
 
 void
@@ -43,9 +74,8 @@ CWorld::SetPedsOnFire(float x, float y, float z, float radius, CEntity *reason)
 	int32 poolSize = CPools::GetPedPool()->GetSize();
 	for(int32 i = poolSize - 1; i >= 0; i--) {
 		CPed *pPed = CPools::GetPedPool()->GetSlot(i);
-		if(pPed && pPed->m_nPedState != PED_DEAD && !pPed->bInVehicle && !pPed->m_pFire && !pPed->bFireProof) {
-			if(Abs(pPed->GetPosition().z - z) < 5.0f && Abs(pPed->GetPosition().x - x) < radius &&
-			   Abs(pPed->GetPosition().y - y) < radius)
+		if(CanPedCatchFire(pPed)) {
+			if(Abs(pPed->GetPosition().z - z) < 5.0f && IsPedInRange(pPed, radius, x, y))
 				gFireManager.StartFire(pPed, reason, 0.8f, true);
 		}
 	}
@@ -111,15 +141,21 @@ TurnEntityByExplosion(CPhysical *pEntity, const CVector &position, const CVector
 	                        0.0f, 0.0f, fPointZ);
 }
 
+static bool
+IsHarmlessObject(int16 modelId, CPhysical *pEntity)
+{
+	return pEntity->IsObject() &&
+		modelId != MI_EXPLODINGBARREL &&
+		modelId != MI_PETROLPUMP;
+}
+
 static void
 DamageUprootedObject(CPhysical *pEntity, CObject *pObject)
 {
 	int16 modelId = pEntity->GetModelIndex();
 	if(modelId != MI_FIRE_HYDRANT ||
 	   pObject->bHasBeenDamaged) {
-		if(pEntity->IsObject() &&
-		   modelId != MI_EXPLODINGBARREL &&
-		   modelId != MI_PETROLPUMP)
+		if(IsHarmlessObject(modelId, pEntity))
 			pObject->bHasBeenDamaged = true;
 	} else {
 		CVector pos = pEntity->GetPosition();
@@ -130,6 +166,71 @@ DamageUprootedObject(CPhysical *pEntity, CObject *pObject)
 	}
 }
 
+static void
+SwitchToPhysics(CPhysical *pEntity, CVehicle *pVehicle)
+{
+	if(pEntity->GetStatus() == STATUS_SIMPLE) {
+		pEntity->SetStatus(STATUS_PHYSICS);
+		CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
+	}
+}
+
+static bool
+IsNotInVehicle(CPhysical *pEntity, CPed *pPed)
+{
+	return !pEntity->IsPed() || !pPed->bInVehicle;
+}
+
+static void
+UprootObjectByExplosion(float fPower, CPhysical *pEntity, CObject *pObject, const CVector &position)
+{
+	if (fPower > pObject->m_fUprootLimit || IsFence(pObject->GetModelIndex())) {
+		if (IsGlass(pObject->GetModelIndex())) {
+			CGlass::WindowRespondsToExplosion(pObject, position);
+		} else {
+			pObject->SetIsStatic(false);
+			pObject->AddToMovingList();
+			DamageUprootedObject(pEntity, pObject);
+		}
+	}
+}
+
+static void
+ShortenBombTimer(bool bProcessVehicleBombTimer, CVehicle *pVehicle)
+{
+	if(bProcessVehicleBombTimer) {
+		if(pVehicle->m_nBombTimer) pVehicle->m_nBombTimer /= 10;
+	}
+}
+
+static void
+PushEntityByExplosion(CPhysical *pEntity, const CVector &position, CVector &vecForceDir)
+{
+	vecForceDir.z = Max(vecForceDir.z, 0.0f);
+	if(pEntity == FindPlayerPed()) vecForceDir.z = Min(vecForceDir.z, 1.0f);
+	pEntity->ApplyMoveForce(vecForceDir);
+	if(!pEntity->bPedPhysics) {
+		TurnEntityByExplosion(pEntity, position, vecForceDir);
+	}
+}
+
+static void
+DamageStaticObject(float fMagnitude, float fRadius, CPhysical *pEntity, CObject *pObject)
+{
+	if(pEntity->GetIsStatic()) {
+		float fDamageMultiplier =
+		    (fRadius - fMagnitude) * 2.0f / fRadius;
+		float fDamage = 300.0f * Min(fDamageMultiplier, 1.0f);
+		pObject->ObjectDamage(fDamage);
+	}
+}
+
+static bool
+CanExplosionHit(CPhysical *pEntity, CPed *pPed)
+{
+	return !pEntity->bExplosionProof && (IsNotInVehicle(pEntity, pPed));
+}
+
 void
 CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, float fRadius, float fPower,
                                    CEntity *pCreator, bool bProcessVehicleBombTimer)
@@ -138,69 +239,53 @@ CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &position, floa
 		CPhysical *pEntity = (CPhysical *)pNode->item;
 		CVector vecDistance = pEntity->GetPosition() - position;
 		float fMagnitude = vecDistance.Magnitude();
-		if(fRadius > fMagnitude) {
-			CWeapon::BlowUpExplosiveThings(pEntity);
-			CPed *pPed = (CPed *)pEntity;
-			CObject *pObject = (CObject *)pEntity;
-			CVehicle *pVehicle = (CVehicle *)pEntity;
-			if(!pEntity->bExplosionProof && (!pEntity->IsPed() || !pPed->bInVehicle)) {
-				if(pEntity->GetIsStatic()) {
-					if(pEntity->IsObject()) {
-						if (fPower > pObject->m_fUprootLimit || IsFence(pObject->GetModelIndex())) {
-							if (IsGlass(pObject->GetModelIndex())) {
-								CGlass::WindowRespondsToExplosion(pObject, position);
-							} else {
-								pObject->SetIsStatic(false);
-								pObject->AddToMovingList();
-								DamageUprootedObject(pEntity, pObject);
-							}
-						}
-						if(pEntity->GetIsStatic()) {
-							float fDamageMultiplier =
-							    (fRadius - fMagnitude) * 2.0f / fRadius;
-							float fDamage = 300.0f * Min(fDamageMultiplier, 1.0f);
-							pObject->ObjectDamage(fDamage);
-						}
-					} else {
-						pEntity->SetIsStatic(false);
-						pEntity->AddToMovingList();
-					}
-				}
-				if(!pEntity->GetIsStatic()) {
-					float fDamageMultiplier = Min((fRadius - fMagnitude) * 2.0f / fRadius, 1.0f);
-					CVector vecForceDir =
-					    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
-					                   Max(fMagnitude, 0.01f));
-					vecForceDir.z = Max(vecForceDir.z, 0.0f);
-					if(pEntity == FindPlayerPed()) vecForceDir.z = Min(vecForceDir.z, 1.0f);
-					pEntity->ApplyMoveForce(vecForceDir);
-					if(!pEntity->bPedPhysics) {
-						TurnEntityByExplosion(pEntity, position, vecForceDir);
-					}
-					switch(pEntity->GetType()) {
-					case ENTITY_TYPE_VEHICLE:
-						if(pEntity->GetStatus() == STATUS_SIMPLE) {
-							pEntity->SetStatus(STATUS_PHYSICS);
-							CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
-						}
-						pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
-						                        1100.0f * fDamageMultiplier);
-						if(bProcessVehicleBombTimer) {
-							if(pVehicle->m_nBombTimer) pVehicle->m_nBombTimer /= 10;
-						}
-						break;
-					case ENTITY_TYPE_PED:
-						AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
-						break;
-					case ENTITY_TYPE_OBJECT:
-						pObject->ObjectDamage(300.0f * fDamageMultiplier);
-						break;
-					default: break;
-					}
-				}
+		if(!(fRadius > fMagnitude))
+			continue;
+		CWeapon::BlowUpExplosiveThings(pEntity);
+		CPed *pPed = (CPed *)pEntity;
+		CObject *pObject = (CObject *)pEntity;
+		CVehicle *pVehicle = (CVehicle *)pEntity;
+		if(!CanExplosionHit(pEntity, pPed))
+			continue;
+		if(pEntity->GetIsStatic()) {
+			if(pEntity->IsObject()) {
+				UprootObjectByExplosion(fPower, pEntity, pObject, position);
+				DamageStaticObject(fMagnitude, fRadius, pEntity, pObject);
+			} else {
+				pEntity->SetIsStatic(false);
+				pEntity->AddToMovingList();
+			}
+		}
+		if(!pEntity->GetIsStatic()) {
+			float fDamageMultiplier = Min((fRadius - fMagnitude) * 2.0f / fRadius, 1.0f);
+			CVector vecForceDir =
+			    vecDistance * (fPower * pEntity->m_fMass / 1400.0f * fDamageMultiplier /
+			                   Max(fMagnitude, 0.01f));
+			PushEntityByExplosion(pEntity, position, vecForceDir);
+			switch(pEntity->GetType()) {
+			case ENTITY_TYPE_VEHICLE:
+				SwitchToPhysics(pEntity, pVehicle);
+				pVehicle->InflictDamage(pCreator, WEAPONTYPE_EXPLOSION,
+				                        1100.0f * fDamageMultiplier);
+				ShortenBombTimer(bProcessVehicleBombTimer, pVehicle);
+				break;
+			case ENTITY_TYPE_PED:
+				AffectPedByExplosion(pPed, pCreator, vecForceDir, fDamageMultiplier);
+				break;
+			case ENTITY_TYPE_OBJECT:
+				pObject->ObjectDamage(300.0f * fDamageMultiplier);
+				break;
+			default: break;
 			}
 		}
 	}
+}
+
+static bool
+HasRemoteBombOf(CEntity *pEntity, CAutomobile *pVehicle)
+{
+	return pVehicle && !pVehicle->m_vehType && pVehicle->m_bombType == CARBOMB_REMOTE &&
+		pVehicle->m_pBombRigger == pEntity;
 }
 
 void
@@ -209,8 +294,7 @@ CWorld::UseDetonator(CEntity *pEntity)
 	int32 i = CPools::GetVehiclePool()->GetSize();
 	while(--i >= 0) {
 		CAutomobile *pVehicle = (CAutomobile *)CPools::GetVehiclePool()->GetSlot(i);
-		if(pVehicle && !pVehicle->m_vehType && pVehicle->m_bombType == CARBOMB_REMOTE &&
-		   pVehicle->m_pBombRigger == pEntity) {
+		if(HasRemoteBombOf(pEntity, pVehicle)) {
 			pVehicle->m_bombType = CARBOMB_NONE;
 			pVehicle->m_nBombTimer = 500;
 			pVehicle->m_pBlowUpEntity = pVehicle->m_pBombRigger;

@@ -60,6 +60,14 @@ CWorld::Initialise()
 	bIncludeCarTyres = false;
 }
 
+static void
+AddToMovingListIfMoving(CEntity *ent)
+{
+	if(ent->IsBuilding() || ent->IsDummy()) return;
+
+	if(!ent->GetIsStatic()) ((CPhysical *)ent)->AddToMovingList();
+}
+
 void
 CWorld::Add(CEntity *ent)
 {
@@ -70,9 +78,7 @@ CWorld::Add(CEntity *ent)
 	else
 		ent->Add();
 
-	if(ent->IsBuilding() || ent->IsDummy()) return;
-
-	if(!ent->GetIsStatic()) ((CPhysical *)ent)->AddToMovingList();
+	AddToMovingListIfMoving(ent);
 }
 
 void
@@ -146,18 +152,33 @@ CWorld::FindGroundZForCoord(float x, float y)
 		return 20.0f;
 }
 
+static void
+SetFound(bool *found, bool value)
+{
+	if(found) *found = value;
+}
+
 float
 CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *found)
 {
 	CColPoint point;
 	CEntity *ent;
 	if(ProcessVerticalLine(CVector(x, y, z), -1000.0f, point, ent, true, false, false, false, false, false, nil)) {
-		if(found) *found = true;
+		SetFound(found, true);
 		return point.point.z;
 	} else {
-		if(found) *found = false;
+		SetFound(found, false);
 		return 0.0f;
 	}
+}
+
+static void
+ReportNoMapBelow(bool *found, float x, float y, float z)
+{
+	if(found == nil)
+		printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", x, y,
+		       z);
+	SetFound(found, false);
 }
 
 float
@@ -166,19 +187,16 @@ CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *found)
 	CColPoint point;
 	CEntity *ent;
 	if(ProcessVerticalLine(CVector(x, y, z), 1000.0f, point, ent, true, false, false, false, true, false, nil)) {
-		if(found) *found = true;
+		SetFound(found, true);
 		return point.point.z;
 	} else {
-		if(found == nil)
-			printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", x, y,
-			       z);
-		if(found) *found = false;
+		ReportNoMapBelow(found, x, y, z);
 		return 20.0f;
 	}
 }
 
-void
-CWorld::RemoveReferencesToDeletedObject(CEntity *pDeletedObject)
+static void
+RemoveReferencesOfPeds(CEntity *pDeletedObject)
 {
 	int32 i = CPools::GetPedPool()->GetSize();
 	while(--i >= 0) {
@@ -188,7 +206,13 @@ CWorld::RemoveReferencesToDeletedObject(CEntity *pDeletedObject)
 			if(pPed->m_pCurrentPhysSurface == pDeletedObject) pPed->m_pCurrentPhysSurface = nil;
 		}
 	}
-	i = CPools::GetVehiclePool()->GetSize();
+}
+
+static void
+RemoveReferencesOfPedsAndVehicles(CEntity *pDeletedObject)
+{
+	RemoveReferencesOfPeds(pDeletedObject);
+	int32 i = CPools::GetVehiclePool()->GetSize();
 	while(--i >= 0) {
 		CVehicle *pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if(pVehicle && pVehicle != pDeletedObject) {
@@ -196,7 +220,13 @@ CWorld::RemoveReferencesToDeletedObject(CEntity *pDeletedObject)
 			pVehicle->RemoveRefsToVehicle(pDeletedObject);
 		}
 	}
-	i = CPools::GetObjectPool()->GetSize();
+}
+
+void
+CWorld::RemoveReferencesToDeletedObject(CEntity *pDeletedObject)
+{
+	RemoveReferencesOfPedsAndVehicles(pDeletedObject);
+	int32 i = CPools::GetObjectPool()->GetSize();
 	while(--i >= 0) {
 		CObject *pObject = CPools::GetObjectPool()->GetSlot(i);
 		if(pObject && pObject != pDeletedObject) { pObject->RemoveRefsToEntity(pDeletedObject); }
@@ -266,37 +296,44 @@ CWorld::AddParticles(void)
 	}
 }
 
+static void
+DeleteEntitiesOfSector(int sectorIndex)
+{
+	CSector *pSector = CWorld::GetSector(sectorIndex % NUMSECTORS_X, sectorIndex / NUMSECTORS_Y);
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_BUILDINGS].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_VEHICLES].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_PEDS].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_OBJECTS].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_DUMMIES].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+}
+
 void
 CWorld::ShutDown(void)
 {
 	for(int i = 0; i < NUMSECTORS_X * NUMSECTORS_Y; i++) {
-		CSector *pSector = GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_BUILDINGS].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_VEHICLES].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_PEDS].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_OBJECTS].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_DUMMIES].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
+		DeleteEntitiesOfSector(i);
 #ifndef FIX_BUGS
+		CSector *pSector = GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
 		pSector->m_lists[ENTITYLIST_BUILDINGS].Flush();
 		pSector->m_lists[ENTITYLIST_BUILDINGS_OVERLAP].Flush();
 		pSector->m_lists[ENTITYLIST_DUMMIES].Flush();
@@ -354,6 +391,35 @@ CWorld::ShutDown(void)
 #endif
 }
 
+static bool
+IsPlaneVehicle(CVehicle *pVehicle)
+{
+	return pVehicle && pVehicle->IsVehicle() && pVehicle->IsPlane();
+}
+
+static void
+RemoveMovingEntitiesOfSector(int i)
+{
+	CSector *pSector = CWorld::GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_PEDS].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+	for(CPtrNode *pNode = CWorld::GetBigBuildingList(LEVEL_GENERIC).first; pNode; pNode = pNode->next) {
+		CVehicle *pVehicle = (CVehicle *)pNode->item;
+		if(IsPlaneVehicle(pVehicle)) {
+			CWorld::Remove(pVehicle);
+			delete pVehicle;
+		}
+	}
+	for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_VEHICLES].first; pNode; pNode = pNode->next) {
+		CEntity *pEntity = (CEntity *)pNode->item;
+		CWorld::Remove(pEntity);
+		delete pEntity;
+	}
+}
+
 void
 CWorld::ClearForRestart(void)
 {
@@ -363,24 +429,7 @@ CWorld::ClearForRestart(void)
 	CObject::DeleteAllMissionObjects();
 	CPopulation::ConvertAllObjectsToDummyObjects();
 	for(int i = 0; i < NUMSECTORS_X * NUMSECTORS_Y; i++) {
-		CSector *pSector = GetSector(i % NUMSECTORS_X, i / NUMSECTORS_Y);
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_PEDS].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
-		for(CPtrNode *pNode = GetBigBuildingList(LEVEL_GENERIC).first; pNode; pNode = pNode->next) {
-			CVehicle *pVehicle = (CVehicle *)pNode->item;
-			if(pVehicle && pVehicle->IsVehicle() && pVehicle->IsPlane()) {
-				Remove(pVehicle);
-				delete pVehicle;
-			}
-		}
-		for(CPtrNode *pNode = pSector->m_lists[ENTITYLIST_VEHICLES].first; pNode; pNode = pNode->next) {
-			CEntity *pEntity = (CEntity *)pNode->item;
-			Remove(pEntity);
-			delete pEntity;
-		}
+		RemoveMovingEntitiesOfSector(i);
 	}
 	CPools::CheckPoolsEmpty();
 }
@@ -395,18 +444,63 @@ CWorld::RepositionCertainDynamicObjects()
 	}
 }
 
+static bool
+IsPavementFurniture(int16 modelId)
+{
+	return modelId == MI_PARKINGMETER ||
+		modelId == MI_PHONEBOOTH1 ||
+		modelId == MI_WASTEBIN ||
+		modelId == MI_BIN ||
+		modelId == MI_POSTBOX1 ||
+		modelId == MI_NEWSSTAND;
+}
+
+static bool
+IsRoadworkObject(int16 modelId)
+{
+	return modelId == MI_TRAFFICCONE ||
+		modelId == MI_DUMP1 ||
+		modelId == MI_ROADWORKBARRIER1;
+}
+
+static bool
+IsSign(int16 modelId)
+{
+	return modelId == MI_BUSSIGN1 ||
+		modelId == MI_NOPARKINGSIGN1 ||
+		modelId == MI_PHONESIGN ||
+		modelId == MI_TAXISIGN;
+}
+
+static bool
+IsStall(int16 modelId)
+{
+	return modelId == MI_FISHSTALL01 ||
+		modelId == MI_FISHSTALL02 ||
+		modelId == MI_FISHSTALL03 ||
+		modelId == MI_FISHSTALL04 ||
+		modelId == MI_BAGELSTAND2;
+}
+
+static bool
+IsKerbObject(int16 modelId)
+{
+	return modelId == MI_FIRE_HYDRANT || modelId == MI_BOLLARDLIGHT;
+}
+
+static bool
+IsStreetObject(int16 modelId)
+{
+	return IsStreetLight(modelId) || IsTreeModel(modelId) || IsPavementFurniture(modelId) ||
+		IsRoadworkObject(modelId) || IsSign(modelId) || IsStall(modelId) ||
+		IsKerbObject(modelId) || modelId == MI_PARKTABLE;
+}
+
 void
 CWorld::RepositionOneObject(CEntity *pEntity)
 {
 	int16 modelId = pEntity->GetModelIndex();
-	if (IsStreetLight(modelId) || IsTreeModel(modelId) || modelId == MI_PARKINGMETER ||
-	   modelId == MI_PHONEBOOTH1 || modelId == MI_WASTEBIN || modelId == MI_BIN || modelId == MI_POSTBOX1 ||
-	   modelId == MI_NEWSSTAND || modelId == MI_TRAFFICCONE || modelId == MI_DUMP1 ||
-	   modelId == MI_ROADWORKBARRIER1 || modelId == MI_BUSSIGN1 || modelId == MI_NOPARKINGSIGN1 ||
-	   modelId == MI_PHONESIGN || modelId == MI_TAXISIGN || modelId == MI_FISHSTALL01 ||
-	   modelId == MI_FISHSTALL02 || modelId == MI_FISHSTALL03 || modelId == MI_FISHSTALL04 ||
-	   modelId == MI_BAGELSTAND2 || modelId == MI_FIRE_HYDRANT || modelId == MI_BOLLARDLIGHT ||
-	   modelId == MI_PARKTABLE) {
+	if (IsStreetObject(modelId)) {
 		CVector &position = pEntity->GetMatrix().GetPosition();
 		float fBoundingBoxMinZ = pEntity->GetColModel()->boundingBox.min.z;
 		position.z = FindGroundZFor3DCoord(position.x, position.y,

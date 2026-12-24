@@ -126,6 +126,141 @@ UpdateParticleZRadius(CParticle *particle, tParticleSystemData *psystem)
 	}
 }
 
+static void
+SplashWheelWater(CParticle *particle)
+{
+	int32 randVal = CGeneral::GetRandomNumber();
+
+	if ( randVal & 1 )
+	{
+		if ( (randVal % 5) == 0 )
+		{
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASH,
+						CVector
+						(
+							particle->m_vecPosition.x,
+							particle->m_vecPosition.y,
+							0.05f + particle->m_fZGround
+						),
+						CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+		}
+		else
+		{
+			CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
+						CVector
+						(
+							particle->m_vecPosition.x,
+							particle->m_vecPosition.y,
+							0.05f + particle->m_fZGround
+						),
+						CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
+		}
+
+	}
+}
+
+static void
+ShowNextFrame(CParticle *particle, tParticleSystemData *psystem)
+{
+	particle->m_nAnimationSpeedTimer = 0;
+
+	if ( ++particle->m_nCurrentFrame > psystem->m_nFinalAnimationFrame )
+	{
+		if ( psystem->Flags & CYCLE_ANIM )
+			particle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
+		else
+			--particle->m_nCurrentFrame;
+	}	
+}
+
+static void
+AnimateParticle(CParticle *particle, tParticleSystemData *psystem)
+{
+	UpdateParticleZRotation(particle, psystem);
+
+	UpdateParticleZRadius(particle, psystem);
+
+	if ( psystem->m_nAnimationSpeed != 0 )
+	{
+		if ( particle->m_nAnimationSpeedTimer > psystem->m_nAnimationSpeed )
+		{
+			ShowNextFrame(particle, psystem);
+		}
+		else
+			++particle->m_nAnimationSpeedTimer;
+	}
+
+	if ( particle->m_nRotationStep != 0 )
+	{
+		particle->m_nRotation += particle->m_nRotationStep;
+
+		WrapParticleRotation(particle);
+	}
+}
+
+static void
+PullParticleDown(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( -50.0f * psystem->m_fGravitationalAcceleration < particle->m_vecVelocity.z )
+		particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
+}
+
+static void
+BounceIfDebris(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( psystem->m_Type == PARTICLE_DEBRIS2 )
+	{
+		particle->m_vecVelocity.x *= 0.8f;
+		particle->m_vecVelocity.y *= 0.8f;
+		particle->m_vecVelocity.z *= -0.4f;
+		if ( particle->m_vecVelocity.z < 0.005f )
+			particle->m_vecVelocity.z = 0.0f;
+	}
+}
+
+static void
+KeepParticleAboveGround(CParticle *particle, tParticleSystemData *psystem, CVector &moveStep)
+{
+	CColPoint point;
+	CEntity *entity;
+
+	if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, point, entity, 
+										true, true, false, false, true, false, nil) )
+	{
+		if ( moveStep.z <= point.point.z )
+		{
+			moveStep.z = point.point.z;
+			BounceIfDebris(particle, psystem);
+		}
+	}
+}
+
+static void
+MoveAroundCentre(CParticle *particle, CVector &moveStep)
+{
+	if ( particle->m_fCurrentZRadius != 0.0f )
+	{
+		int32 nRot = particle->m_nCurrentZRotation % (CParticle::SIN_COS_TABLE_SIZE - 1);
+
+		float fX = (CParticle::Cos(nRot) - CParticle::Sin(nRot)) * particle->m_fCurrentZRadius;
+
+		float fY = (CParticle::Sin(nRot) + CParticle::Cos(nRot)) * particle->m_fCurrentZRadius;
+
+		moveStep -= particle->m_vecParticleMovementOffset;
+
+		moveStep += CVector(fX, fY, 0.0f);
+
+		particle->m_vecParticleMovementOffset = CVector(fX, fY, 0.0f);
+	}
+}
+
+static void
+PushParticleUp(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( -5.0f * psystem->m_fGravitationalAcceleration > particle->m_vecVelocity.z )
+		particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -217,8 +352,7 @@ void CParticle::Update()
 			
 			if ( psystem->m_fGravitationalAcceleration > 0.0f )
 			{
-				if ( -50.0f * psystem->m_fGravitationalAcceleration < particle->m_vecVelocity.z )
-					particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
+				PullParticleDown(particle, psystem);
 
 				if ( psystem->Flags & ZCHECK_FIRST )
 				{
@@ -262,34 +396,7 @@ void CParticle::Update()
 								{
 									bRemoveParticle = true;
 									
-									int32 randVal = CGeneral::GetRandomNumber();
-									
-									if ( randVal & 1 )
-									{
-										if ( (randVal % 5) == 0 )
-										{
-											AddParticle(PARTICLE_RAIN_SPLASH,
-														CVector
-														(
-															particle->m_vecPosition.x,
-															particle->m_vecPosition.y,
-															0.05f + particle->m_fZGround
-														),
-														CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
-										}
-										else
-										{
-											AddParticle(PARTICLE_RAIN_SPLASHUP,
-														CVector
-														(
-															particle->m_vecPosition.x,
-															particle->m_vecPosition.y,
-															0.05f + particle->m_fZGround
-														),
-														CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, 0, 0, 0, 0);
-										}
-										
-									}
+									SplashWheelWater(particle);
 									continue;
 								}
 								break;
@@ -309,25 +416,7 @@ void CParticle::Update()
 				}
 				else if ( psystem->Flags & ZCHECK_STEP )
 				{
-					CColPoint point;
-					CEntity *entity;
-
-					if ( CWorld::ProcessVerticalLine(particle->m_vecPosition, moveStep.z, point, entity, 
-														true, true, false, false, true, false, nil) )
-					{
-						if ( moveStep.z <= point.point.z )
-						{
-							moveStep.z = point.point.z;
-							if ( psystem->m_Type == PARTICLE_DEBRIS2 )
-							{
-								particle->m_vecVelocity.x *= 0.8f;
-								particle->m_vecVelocity.y *= 0.8f;
-								particle->m_vecVelocity.z *= -0.4f;
-								if ( particle->m_vecVelocity.z < 0.005f )
-									particle->m_vecVelocity.z = 0.0f;
-							}
-						}
-					}
+					KeepParticleAboveGround(particle, psystem, moveStep);
 				}
 				else if ( psystem->Flags & ZCHECK_BUMP )
 				{
@@ -394,8 +483,7 @@ void CParticle::Update()
 			{
 				if ( psystem->m_fGravitationalAcceleration < 0.0f )
 				{
-					if ( -5.0f * psystem->m_fGravitationalAcceleration > particle->m_vecVelocity.z )
-						particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
+					PushParticleUp(particle, psystem);
 				}
 				else
 				{
@@ -444,49 +532,9 @@ void CParticle::Update()
 					++particle->m_nFadeAlphaTimer;
 			}
 			
-			UpdateParticleZRotation(particle, psystem);
+			AnimateParticle(particle, psystem);
 			
-			UpdateParticleZRadius(particle, psystem);
-
-			if ( psystem->m_nAnimationSpeed != 0 )
-			{
-				if ( particle->m_nAnimationSpeedTimer > psystem->m_nAnimationSpeed )
-				{
-					particle->m_nAnimationSpeedTimer = 0;
-					
-					if ( ++particle->m_nCurrentFrame > psystem->m_nFinalAnimationFrame )
-					{
-						if ( psystem->Flags & CYCLE_ANIM )
-							particle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
-						else
-							--particle->m_nCurrentFrame;
-					}	
-				}
-				else
-					++particle->m_nAnimationSpeedTimer;
-			}
-			
-			if ( particle->m_nRotationStep != 0 )
-			{
-				particle->m_nRotation += particle->m_nRotationStep;
-				
-				WrapParticleRotation(particle);
-			}
-			
-			if ( particle->m_fCurrentZRadius != 0.0f )
-			{
-				int32 nRot = particle->m_nCurrentZRotation % (SIN_COS_TABLE_SIZE - 1);
-				
-				float fX = (Cos(nRot) - Sin(nRot)) * particle->m_fCurrentZRadius;
-				
-				float fY = (Sin(nRot) + Cos(nRot)) * particle->m_fCurrentZRadius;
-
-				moveStep -= particle->m_vecParticleMovementOffset;
-
-				moveStep += CVector(fX, fY, 0.0f);
-				
-				particle->m_vecParticleMovementOffset = CVector(fX, fY, 0.0f);
-			}
+			MoveAroundCentre(particle, moveStep);
 			
 			particle->m_vecPosition = moveStep;
 		}

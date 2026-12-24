@@ -1039,6 +1039,15 @@ CMenuOnOff::AddTitle(wchar *text, bool bSelected, float positionX, float positio
 	m_title.SetPosition(positionX, positionY, bRightJustify);
 }
 
+static void
+DrawSelectedOption(CMenuOnOff *menu, float x, float y)
+{
+	if(menu->m_title.m_bSelected)
+		menu->m_options[1].Draw(menu->m_position.x+x, menu->m_position.y+y);
+	else
+		menu->m_options[0].Draw(menu->m_position.x+x, menu->m_position.y+y);
+}
+
 void
 CMenuOnOff::Draw(CRGBA const &optionHighlight, CRGBA const &titleHighlight, float x, float y)
 {
@@ -1064,10 +1073,7 @@ CMenuOnOff::Draw(CRGBA const &optionHighlight, CRGBA const &titleHighlight, floa
 		else
 			m_options[0].Draw(optionHighlight, m_position.x+x, m_position.y+y);
 	}else{
-		if(m_title.m_bSelected)
-			m_options[1].Draw(m_position.x+x, m_position.y+y);
-		else
-			m_options[0].Draw(m_position.x+x, m_position.y+y);
+		DrawSelectedOption(this, x, y);
 	}
 
 	SetTextScale(m_bSetTextScale, m_oldTextScale);
@@ -1089,10 +1095,7 @@ CMenuOnOff::DrawNormal(float x, float y)
 
 	SetTextScale(m_bSetTextScale, m_textScale);
 
-	if(m_title.m_bSelected)
-		m_options[1].Draw(m_position.x+x, m_position.y+y);
-	else
-		m_options[0].Draw(m_position.x+x, m_position.y+y);
+	DrawSelectedOption(this, x, y);
 
 	SetTextScale(m_bSetTextScale, m_oldTextScale);
 }
@@ -1116,10 +1119,7 @@ CMenuOnOff::DrawHighlighted(CRGBA const &titleHighlight, float x, float y)
 
 	SetTextScale(m_bSetTextScale, m_textScale);
 
-	if(m_title.m_bSelected)
-		m_options[1].Draw(m_position.x+x, m_position.y+y);
-	else
-		m_options[0].Draw(m_position.x+x, m_position.y+y);
+	DrawSelectedOption(this, x, y);
 
 	SetTextScale(m_bSetTextScale, m_oldTextScale);
 }

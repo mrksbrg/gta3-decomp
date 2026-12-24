@@ -368,6 +368,18 @@ CCullZones::FindZoneWithStairsAttributeForPlayer(void)
 	return nil;
 }
 
+static bool
+IsSubwayTrain(CVehicle *v)
+{
+	return v && v->IsTrain() && ((CTrain*)v)->m_nTrackId != TRACK_ELTRAIN;
+}
+
+static bool
+IsSubwayEntity(CEntity *e)
+{
+	return e && e->bIsSubway;
+}
+
 void
 CCullZones::MarkSubwayAsInvisible(bool visible)
 {
@@ -378,7 +390,7 @@ CCullZones::MarkSubwayAsInvisible(bool visible)
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetBuildingPool()->GetSlot(i);
-		if(e && e->bIsSubway)
+		if(IsSubwayEntity(e))
 			e->bIsVisible = visible;
 	}
 
@@ -392,7 +404,7 @@ CCullZones::MarkSubwayAsInvisible(bool visible)
 	n = CPools::GetVehiclePool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		v = CPools::GetVehiclePool()->GetSlot(i);
-		if(v && v->IsTrain() && ((CTrain*)v)->m_nTrackId != TRACK_ELTRAIN)
+		if(IsSubwayTrain(v))
 			v->bIsVisible = visible;
 	}
 }
@@ -558,12 +570,12 @@ CCullZones::DoWeHaveMoreThanXOccurencesOfSet(int32 count, uint16 *set)
 			// check if the set is a subset of the group
 			int n = CountMatches(start, size, set);
 			// yes it is
-			if(n == 3){
-				curCount++;
-				// check if we have seen this set often enough
-				if(curCount >= count)
-					return true;
-			}
+			if(n != 3)
+				continue;
+			curCount++;
+			// check if we have seen this set often enough
+			if(curCount >= count)
+				return true;
 		}
 	}
 	return false;
@@ -584,19 +596,19 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 			int n = CountMatches(start, size, set);
 
 			// yes it is, so replace it
-			if(n == 3){
-				bool insertedSet = false;
-				for(int j = 0; j < size; j++){
-					for(int k = 0; k < 3; k++){
-						// replace first element by set, invalidate others
-						if(pTempArrayIndices[start+j] == set[k]){
-							if(!insertedSet)
-								pTempArrayIndices[start+j] = setid;
-							else
-								pTempArrayIndices[start+j] = 0xFFFF;
-							insertedSet = true;
-						}
-					}
+			if(n != 3)
+				continue;
+			bool insertedSet = false;
+			for(int j = 0; j < size; j++){
+				for(int k = 0; k < 3; k++){
+					// replace first element by set, invalidate others
+					if(pTempArrayIndices[start+j] != set[k])
+						continue;
+					if(!insertedSet)
+						pTempArrayIndices[start+j] = setid;
+					else
+						pTempArrayIndices[start+j] = 0xFFFF;
+					insertedSet = true;
 				}
 			}
 		}
@@ -978,25 +990,31 @@ int32 Point1, Point2;
 int32 NewPointX, NewPointY, NewPointZ;
 
 
+static void
+AllocateTestGrid(CCullZone *zone)
+{
+	NumTestPoints = 0;
+	ElementsX = (zone->maxx-zone->minx) < 1.0f ? 2 : (zone->maxx-zone->minx)+1.0f;
+	ElementsY = (zone->maxy-zone->miny) < 1.0f ? 2 : (zone->maxy-zone->miny)+1.0f;
+	ElementsZ = (zone->maxz-zone->minz) < 1.0f ? 2 : (zone->maxz-zone->minz)+1.0f;
+	if(ElementsX > 32) ElementsX = 32;
+	if(ElementsY > 32) ElementsY = 32;
+	if(ElementsZ > 32) ElementsZ = 32;
+	Memsize = ElementsX * ElementsY * ElementsZ;
+	StepX = (zone->maxx-zone->minx)/(ElementsX-1);
+	StepY = (zone->maxy-zone->miny)/(ElementsY-1);
+	StepZ = (zone->maxz-zone->minz)/(ElementsZ-1);
+
+	pMem = new uint8[Memsize];
+	memset(pMem, 0, Memsize);
+}
+
 void
 CCullZone::FindTestPoints()
 {
 	static int CZNumber;
 
-	NumTestPoints = 0;
-	ElementsX = (maxx-minx) < 1.0f ? 2 : (maxx-minx)+1.0f;
-	ElementsY = (maxy-miny) < 1.0f ? 2 : (maxy-miny)+1.0f;
-	ElementsZ = (maxz-minz) < 1.0f ? 2 : (maxz-minz)+1.0f;
-	if(ElementsX > 32) ElementsX = 32;
-	if(ElementsY > 32) ElementsY = 32;
-	if(ElementsZ > 32) ElementsZ = 32;
-	Memsize = ElementsX * ElementsY * ElementsZ;
-	StepX = (maxx-minx)/(ElementsX-1);
-	StepY = (maxy-miny)/(ElementsY-1);
-	StepZ = (maxz-minz)/(ElementsZ-1);
-
-	pMem = new uint8[Memsize];
-	memset(pMem, 0, Memsize);
+	AllocateTestGrid(this);
 
 	// indices of center
 	int x = ElementsX * (position.x-minx)/(maxx-minx);

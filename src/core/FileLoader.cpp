@@ -445,6 +445,12 @@ CFileLoader::LoadClumpFile(const char *filename)
 	RwStreamClose(stream, nil);
 }
 
+static bool
+FindClumpForHitCol(uint32 id, CClumpModelInfo *mi, RwStream *stream)
+{
+	return mi->GetModelType() == MITYPE_PED && id != 0 && RwStreamFindChunk(stream, rwID_CLUMP, nil, nil);
+}
+
 bool
 CFileLoader::LoadClumpFile(RwStream *stream, uint32 id)
 {
@@ -459,7 +465,7 @@ CFileLoader::LoadClumpFile(RwStream *stream, uint32 id)
 	InitClump(clump);
 	mi = (CClumpModelInfo*)CModelInfo::GetModelInfo(id);
 	mi->SetClump(clump);
-	if (mi->GetModelType() == MITYPE_PED && id != 0 && RwStreamFindChunk(stream, rwID_CLUMP, nil, nil)) {
+	if (FindClumpForHitCol(id, mi, stream)) {
 		// Read LOD ped
 		clump = RpClumpStreamRead(stream);
 		InitClump(clump);
@@ -1547,6 +1553,15 @@ CFileLoader::Load2dEffect(const char *line)
 	CTxdStore::PopCurrentTxd();
 }
 
+static void
+SkipPathNode(int &pathIndex)
+{
+	// nodes not loaded
+	pathIndex++;
+	if(pathIndex == 12)
+		pathIndex = -1;
+}
+
 void
 CFileLoader::LoadScene(const char *filename)
 {
@@ -1603,10 +1618,7 @@ CFileLoader::LoadScene(const char *filename)
 				// type not set
 				pathIndex = 0;
 			}else{
-				// nodes not loaded
-				pathIndex++;
-				if(pathIndex == 12)
-					pathIndex = -1;
+				SkipPathNode(pathIndex);
 			}
 			break;
 		}
@@ -1870,6 +1882,12 @@ CFileLoader::ReloadObjectTypes(const char *filename)
 	CFileMgr::CloseFile(fd);
 }
 
+static bool
+IsSameSimpleModel(CSimpleModelInfo *mi, const char *model, int numObjs)
+{
+	return mi->GetModelType() == MITYPE_SIMPLE && !strcmp(mi->GetModelName(), model) && mi->m_numAtomics == numObjs;
+}
+
 void
 CFileLoader::ReloadObject(const char *line)
 {
@@ -1902,7 +1920,7 @@ CFileLoader::ReloadObject(const char *line)
 #ifdef FIX_BUGS
 		mi &&
 #endif
-	    mi->GetModelType() == MITYPE_SIMPLE && !strcmp(mi->GetModelName(), model) && mi->m_numAtomics == numObjs) {
+	    IsSameSimpleModel(mi, model, numObjs)) {
 		mi->SetLodDistances(dist);
 		SetModelInfoFlags(mi, flags);
 	} else {

@@ -79,6 +79,22 @@ SetKeyForAction(int typeOfControl, e_ControllerAction action, eControllerType ty
 	}
 }
 
+static void
+CheckKeyForControls(const e_ControllerAction &action, bool &escPressed, bool &invalidKey, eControllerType &typeToSave)
+{
+	if (*pControlEdit == rsESC) {
+		escPressed = true;
+	} else if (IsBindableKey(*pControlEdit)) {
+		typeToSave = KEYBOARD;
+		if (ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
+			*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD)) {
+			typeToSave = OPTIONAL_EXTRA;
+		}
+	} else {
+		invalidKey = true;
+	}
+}
+
 void
 CMenuManager::CheckCodesForControls(int typeOfControl)
 {
@@ -90,17 +106,7 @@ CMenuManager::CheckCodesForControls(int typeOfControl)
 	e_ControllerAction action = (e_ControllerAction) m_CurrCntrlAction;
 
 	if (typeOfControl == KEYBOARD) {
-		if (*pControlEdit == rsESC) {
-			escPressed = true;
-		} else if (IsBindableKey(*pControlEdit)) {
-			typeToSave = KEYBOARD;
-			if (ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD) != rsNULL &&
-				*pControlEdit != ControlsManager.GetControllerKeyAssociatedWithAction(action, KEYBOARD)) {
-				typeToSave = OPTIONAL_EXTRA;
-			}
-		} else {
-			invalidKey = true;
-		}
+		CheckKeyForControls(action, escPressed, invalidKey, typeToSave);
 	} else if (typeOfControl == MOUSE) {
 		typeToSave = MOUSE;
 	} else if (typeOfControl == JOYSTICK) {
@@ -202,18 +208,36 @@ CMenuManager::CheckSliderMovement(int value)
 	SaveSettings();
 }
 
+static void
+ToggleVibration(void)
+{
+	CMenuManager::m_PrefsUseVibration = !CMenuManager::m_PrefsUseVibration;
+
+	if (CMenuManager::m_PrefsUseVibration) {
+		CPad::GetPad(0)->StartShake(350, 150);
+		TimeToStopPadShaking = CTimer::GetTimeInMillisecondsPauseMode() + 500;
+	}
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+}
+
+static void
+ToggleTrails(CMenuManager *menu)
+{
+	CMBlur::BlurOn = !CMBlur::BlurOn;
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	menu->SaveSettings();
+	if (CMBlur::BlurOn)
+		CMBlur::MotionBlurOpen(Scene.camera);
+	else
+		CMBlur::MotionBlurClose();
+}
+
 void
 CMenuManager::ProcessOnOffMenuOptions()
 {
 	switch (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action) {
 	case MENUACTION_CTRLVIBRATION:
-		m_PrefsUseVibration = !m_PrefsUseVibration;
-
-		if (m_PrefsUseVibration) {
-			CPad::GetPad(0)->StartShake(350, 150);
-			TimeToStopPadShaking = CTimer::GetTimeInMillisecondsPauseMode() + 500;
-		}
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		ToggleVibration();
 #ifdef FIX_BUGS
 		SaveSettings();
 #endif // !FIX_BUGS
@@ -241,13 +265,7 @@ CMenuManager::ProcessOnOffMenuOptions()
 		SaveSettings();
 		break;
 	case MENUACTION_TRAILS:
-		CMBlur::BlurOn = !CMBlur::BlurOn;
-		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-		SaveSettings();
-		if (CMBlur::BlurOn)
-			CMBlur::MotionBlurOpen(Scene.camera);
-		else
-			CMBlur::MotionBlurClose();
+		ToggleTrails(this);
 		break;
 	case MENUACTION_SUBTITLES:
 		m_PrefsShowSubtitles = !m_PrefsShowSubtitles;

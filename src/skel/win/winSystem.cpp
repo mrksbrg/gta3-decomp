@@ -213,74 +213,9 @@ IsLanguageUsed(WORD language, WORD user, WORD system, WORD layout)
 	return user == language || system == language || layout == language;
 }
 
-void InitialiseLanguage()
+static void
+SetLanguage(int32 lang)
 {
-	WORD primUserLCID	= PRIMARYLANGID(GetSystemDefaultLCID());
-	WORD primSystemLCID = PRIMARYLANGID(GetUserDefaultLCID());
-	WORD primLayout		= PRIMARYLANGID((DWORD_PTR)GetKeyboardLayout(0));
-	
-	WORD subUserLCID	= SUBLANGID(GetSystemDefaultLCID());
-	WORD subSystemLCID	= SUBLANGID(GetUserDefaultLCID());
-	WORD subLayout		= SUBLANGID((DWORD_PTR)GetKeyboardLayout(0));
-	
-	if ( IsLanguageUsed(LANG_GERMAN, primUserLCID, primSystemLCID, primLayout) )
-	{
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CGame::germanGame = true;
-	}
-	
-	if ( IsLanguageUsed(LANG_FRENCH, primUserLCID, primSystemLCID, primLayout) )
-	{
-		CGame::nastyGame = false;
-		CMenuManager::m_PrefsAllowNastyGame = false;
-		CGame::frenchGame = true;
-	}
-	
-	if (   subUserLCID	 == SUBLANG_ENGLISH_AUS
-		|| subSystemLCID == SUBLANG_ENGLISH_AUS
-		|| subLayout	 == SUBLANG_ENGLISH_AUS )
-		CGame::noProstitutes = true;
-
-#ifdef NASTY_GAME
-	CGame::nastyGame = true;
-	CMenuManager::m_PrefsAllowNastyGame = true;
-	CGame::noProstitutes = false;
-#endif
-	
-	int32 lang;
-	
-	switch ( primSystemLCID )
-	{
-		case LANG_GERMAN:
-		{
-			lang = LANG_GERMAN;
-			break;
-		}
-		case LANG_FRENCH:
-		{
-			lang = LANG_FRENCH;
-			break;
-		}
-		case LANG_SPANISH:
-		{
-			lang = LANG_SPANISH;
-			break;
-		}
-		case LANG_ITALIAN:
-		{
-			lang = LANG_ITALIAN;
-			break;
-		}
-		default:
-		{
-			lang = ( subSystemLCID == SUBLANG_ENGLISH_AUS ) ? -99 : LANG_ENGLISH;
-			break;
-		}
-	}
-	
-	CMenuManager::OS_Language = primUserLCID;
-
 	switch ( lang )
 	{
 		case LANG_GERMAN:
@@ -312,6 +247,82 @@ void InitialiseLanguage()
 
 	TheText.Unload();
 	TheText.Load();
+}
+
+static int32
+FindLanguageOfSystem(const WORD &primSystemLCID, const WORD &subSystemLCID)
+{
+	int32 lang;
+	
+	switch ( primSystemLCID )
+	{
+		case LANG_GERMAN:
+		{
+			lang = LANG_GERMAN;
+			break;
+		}
+		case LANG_FRENCH:
+		{
+			lang = LANG_FRENCH;
+			break;
+		}
+		case LANG_SPANISH:
+		{
+			lang = LANG_SPANISH;
+			break;
+		}
+		case LANG_ITALIAN:
+		{
+			lang = LANG_ITALIAN;
+			break;
+		}
+		default:
+		{
+			lang = ( subSystemLCID == SUBLANG_ENGLISH_AUS ) ? -99 : LANG_ENGLISH;
+			break;
+		}
+	}
+	return lang;
+}
+
+void InitialiseLanguage()
+{
+	WORD primUserLCID	= PRIMARYLANGID(GetSystemDefaultLCID());
+	WORD primSystemLCID = PRIMARYLANGID(GetUserDefaultLCID());
+	WORD primLayout		= PRIMARYLANGID((DWORD_PTR)GetKeyboardLayout(0));
+	
+	WORD subUserLCID	= SUBLANGID(GetSystemDefaultLCID());
+	WORD subSystemLCID	= SUBLANGID(GetUserDefaultLCID());
+	WORD subLayout		= SUBLANGID((DWORD_PTR)GetKeyboardLayout(0));
+	
+	if ( IsLanguageUsed(LANG_GERMAN, primUserLCID, primSystemLCID, primLayout) )
+	{
+		CGame::nastyGame = false;
+		CMenuManager::m_PrefsAllowNastyGame = false;
+		CGame::germanGame = true;
+	}
+	
+	if ( IsLanguageUsed(LANG_FRENCH, primUserLCID, primSystemLCID, primLayout) )
+	{
+		CGame::nastyGame = false;
+		CMenuManager::m_PrefsAllowNastyGame = false;
+		CGame::frenchGame = true;
+	}
+	
+	if ( IsLanguageUsed(SUBLANG_ENGLISH_AUS, subUserLCID, subSystemLCID, subLayout) )
+		CGame::noProstitutes = true;
+
+#ifdef NASTY_GAME
+	CGame::nastyGame = true;
+	CMenuManager::m_PrefsAllowNastyGame = true;
+	CGame::noProstitutes = false;
+#endif
+	
+	int32 lang = FindLanguageOfSystem(primSystemLCID, subSystemLCID);
+	
+	CMenuManager::OS_Language = primUserLCID;
+
+	SetLanguage(lang);
 }
 
 #endif

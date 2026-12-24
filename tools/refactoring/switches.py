@@ -82,7 +82,8 @@ def unpack(commit, where):
         d = os.path.join(WORK, name.replace(" ", "_"), where)
         os.makedirs(os.path.join(d, "build"))
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
-            t.extractall(d, filter="data")
+            # our own commit; Python before 3.8 knows no filter
+            t.extractall(d, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
         path = os.path.join(d, "src", "core", "config.h")
         with open(path, encoding="latin-1") as f:
             text = f.read()

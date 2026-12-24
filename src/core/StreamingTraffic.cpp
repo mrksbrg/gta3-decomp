@@ -39,6 +39,14 @@
 
 extern int32 desiredNumVehiclesLoaded;
 
+static bool
+CanRemoveVehicle(int id)
+{
+	return id != -1 &&
+		(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0 &&
+		CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED;
+}
+
 bool
 CStreaming::RemoveLoadedVehicle(void)
 {
@@ -49,9 +57,7 @@ CStreaming::RemoveLoadedVehicle(void)
 		if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
 			ms_lastVehicleDeleted = 0;
 		id = ms_vehiclesLoaded[ms_lastVehicleDeleted];
-		if(id != -1 &&
-		   (ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0 &&
-		   ms_aInfoForModel[id].m_loadState == STREAMSTATE_LOADED)
+		if(CanRemoveVehicle(id))
 			goto found;
 	}
 	return false;
@@ -72,47 +78,75 @@ CStreaming::GetAvailableVehicleSlot(void)
 	return -1;
 }
 
+static bool
+IsVehicleUnused(int id)
+{
+	return id != -1 &&
+		(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0;
+}
+
+static void
+GoToNextVehicleSlot(void)
+{
+	CStreaming::ms_lastVehicleDeleted++;
+	if(CStreaming::ms_lastVehicleDeleted == MAXVEHICLESLOADED)
+		CStreaming::ms_lastVehicleDeleted = 0;
+}
+
+static int
+FindFreeVehicleSlot(void)
+{
+	int i;
+	for(i = 0; i < MAXVEHICLESLOADED; i++){
+		if(CStreaming::ms_vehiclesLoaded[CStreaming::ms_lastVehicleDeleted] == -1)
+			break;
+		GoToNextVehicleSlot();
+	}
+	return i;
+}
+
+static int
+FindVehicleToRemove(void)
+{
+	for(int i = 0; i < MAXVEHICLESLOADED; i++){
+		int id = CStreaming::ms_vehiclesLoaded[CStreaming::ms_lastVehicleDeleted];
+		if(IsVehicleUnused(id))
+			return id;
+		GoToNextVehicleSlot();
+	}
+	return -1;
+}
+
+static bool
+MakeRoomForVehicle(void)
+{
+	// find vehicle we can remove
+	int id = FindVehicleToRemove();
+	if(id == -1){
+		// didn't find anything, try a free slot
+		id = CStreaming::GetAvailableVehicleSlot();
+		if(id == -1)
+			return false;
+		CStreaming::ms_lastVehicleDeleted = id;
+		// this is more than we wanted actually
+		CStreaming::ms_numVehiclesLoaded++;
+	}else
+		CStreaming::RemoveModel(id);
+	return true;
+}
+
 bool
 CStreaming::AddToLoadedVehiclesList(int32 modelId)
 {
 	int i;
-	int id;
 
 	if(ms_numVehiclesLoaded < desiredNumVehiclesLoaded){
 		// still room for vehicles
-		for(i = 0; i < MAXVEHICLESLOADED; i++){
-			if(ms_vehiclesLoaded[ms_lastVehicleDeleted] == -1)
-				break;
-			ms_lastVehicleDeleted++;
-			if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
-				ms_lastVehicleDeleted = 0;
-		}
+		i = FindFreeVehicleSlot();
 		assert(ms_vehiclesLoaded[ms_lastVehicleDeleted] == -1);
 		ms_numVehiclesLoaded++;
-	}else{
-		// find vehicle we can remove
-		for(i = 0; i < MAXVEHICLESLOADED; i++){
-			id = ms_vehiclesLoaded[ms_lastVehicleDeleted];
-			if(id != -1 &&
-			   (ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 && CModelInfo::GetModelInfo(id)->GetNumRefs() == 0)
-				goto found;
-			ms_lastVehicleDeleted++;
-			if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
-				ms_lastVehicleDeleted = 0;
-		}
-		id = -1;
-found:
-		if(id == -1){
-			// didn't find anything, try a free slot
-			id = GetAvailableVehicleSlot();
-			if(id == -1)
-				return false;	// still no luck
-			ms_lastVehicleDeleted = id;
-			// this is more than we wanted actually
-			ms_numVehiclesLoaded++;
-		}else
-			RemoveModel(id);
-	}
+	}else if(!MakeRoomForVehicle())
+		return false;	// still no luck
 
 	ms_vehiclesLoaded[ms_lastVehicleDeleted++] = modelId;
 	if(ms_lastVehicleDeleted == MAXVEHICLESLOADED)
@@ -142,49 +176,100 @@ CStreaming::LoadInitialVehicles(void)
 		RequestModel(id, STREAMFLAGS_DONT_REMOVE);
 }
 
+static void
+StreamCarWithPeds(bool required, int32 car, int32 ped)
+{
+	if(required){
+		CStreaming::RequestModel(car, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(ped, STREAMFLAGS_DONT_REMOVE);
+	}else{
+		CStreaming::SetModelIsDeletable(car);
+		if(!CStreaming::HasModelLoaded(car))
+			CStreaming::SetModelIsDeletable(ped);
+	}
+}
+
+static void
+StreamSwat(void)
+{
+	StreamCarWithPeds(FindPlayerPed()->m_pWanted->AreSwatRequired(), MI_ENFORCER, MI_SWAT);
+}
+
+static void
+StreamFbi(void)
+{
+	StreamCarWithPeds(FindPlayerPed()->m_pWanted->AreFbiRequired(), MI_FBICAR, MI_FBI);
+}
+
+static void
+StreamArmy(void)
+{
+	if(FindPlayerPed()->m_pWanted->AreArmyRequired()){
+		CStreaming::RequestModel(MI_RHINO, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(MI_BARRACKS, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(MI_ARMY, STREAMFLAGS_DONT_REMOVE);
+	}else{
+		CStreaming::SetModelIsDeletable(MI_RHINO);
+		CStreaming::SetModelIsDeletable(MI_BARRACKS);
+		if(!CStreaming::HasModelLoaded(MI_RHINO) && !CStreaming::HasModelLoaded(MI_BARRACKS))
+			CStreaming::SetModelIsDeletable(MI_ARMY);
+	}
+}
+
+static void
+StreamLawEnforcement(void)
+{
+	StreamSwat();
+
+	StreamFbi();
+
+	StreamArmy();
+}
+
+static void
+RequestAnotherCar(int &modelQualityClass, int &timeBeforeNextLoad)
+{
+	int i, model;
+
+	for(i = 1; i <= 10; i++){
+		model =  CCarCtrl::ChooseCarModel(modelQualityClass);
+		modelQualityClass++;
+		if(modelQualityClass >= CCarCtrl::TOTAL_CUSTOM_CLASSES)
+			modelQualityClass = 0;
+
+		// check if we want to load this model
+		if(CStreaming::ms_aInfoForModel[model].m_loadState == STREAMSTATE_NOTLOADED &&
+		   ((CVehicleModelInfo*)CModelInfo::GetModelInfo(model))->m_level & (1 << (CGame::currLevel-1)))
+			break;
+	}
+
+	if(i <= 10){
+		CStreaming::RequestModel(model, STREAMFLAGS_DEPENDENCY);
+		timeBeforeNextLoad = 500;
+	}
+}
+
+static bool
+IsReplayRunning(void)
+{
+	return CRecordDataForGame::IsRecording() ||
+		CRecordDataForGame::IsPlayingBack()
+#ifdef FIX_BUGS
+		|| CReplay::IsPlayingBack()
+#endif
+		;
+}
+
 void
 CStreaming::StreamVehiclesAndPeds(void)
 {
-	int i, model;
 	static int timeBeforeNextLoad = 0;
 	static int modelQualityClass = 0;
 
-	if(CRecordDataForGame::IsRecording() ||
-	   CRecordDataForGame::IsPlayingBack()
-#ifdef FIX_BUGS
-	   || CReplay::IsPlayingBack()
-#endif
-		)
+	if(IsReplayRunning())
 		return;
 
-	if(FindPlayerPed()->m_pWanted->AreSwatRequired()){
-		RequestModel(MI_ENFORCER, STREAMFLAGS_DONT_REMOVE);
-		RequestModel(MI_SWAT, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		SetModelIsDeletable(MI_ENFORCER);
-		if(!HasModelLoaded(MI_ENFORCER))
-			SetModelIsDeletable(MI_SWAT);
-	}
-
-	if(FindPlayerPed()->m_pWanted->AreFbiRequired()){
-		RequestModel(MI_FBICAR, STREAMFLAGS_DONT_REMOVE);
-		RequestModel(MI_FBI, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		SetModelIsDeletable(MI_FBICAR);
-		if(!HasModelLoaded(MI_FBICAR))
-			SetModelIsDeletable(MI_FBI);
-	}
-
-	if(FindPlayerPed()->m_pWanted->AreArmyRequired()){
-		RequestModel(MI_RHINO, STREAMFLAGS_DONT_REMOVE);
-		RequestModel(MI_BARRACKS, STREAMFLAGS_DONT_REMOVE);
-		RequestModel(MI_ARMY, STREAMFLAGS_DONT_REMOVE);
-	}else{
-		SetModelIsDeletable(MI_RHINO);
-		SetModelIsDeletable(MI_BARRACKS);
-		if(!HasModelLoaded(MI_RHINO) && !HasModelLoaded(MI_BARRACKS))
-			SetModelIsDeletable(MI_ARMY);
-	}
+	StreamLawEnforcement();
 
 	if(FindPlayerPed()->m_pWanted->NumOfHelisRequired() > 0)
 		RequestModel(MI_CHOPPER, STREAMFLAGS_DONT_REMOVE);
@@ -194,54 +279,62 @@ CStreaming::StreamVehiclesAndPeds(void)
 	if(timeBeforeNextLoad >= 0)
 		timeBeforeNextLoad--;
 	else if(ms_numVehiclesLoaded <= desiredNumVehiclesLoaded){
-		for(i = 1; i <= 10; i++){
-			model =  CCarCtrl::ChooseCarModel(modelQualityClass);
-			modelQualityClass++;
-			if(modelQualityClass >= CCarCtrl::TOTAL_CUSTOM_CLASSES)
-				modelQualityClass = 0;
-
-			// check if we want to load this model
-			if(ms_aInfoForModel[model].m_loadState == STREAMSTATE_NOTLOADED &&
-			   ((CVehicleModelInfo*)CModelInfo::GetModelInfo(model))->m_level & (1 << (CGame::currLevel-1)))
-				break;
-		}
-
-		if(i <= 10){
-			RequestModel(model, STREAMFLAGS_DEPENDENCY);
-			timeBeforeNextLoad = 500;
-		}
+		RequestAnotherCar(modelQualityClass, timeBeforeNextLoad);
 	}
 }
 
-void
-CStreaming::StreamZoneModels(const CVector &pos)
+static void
+ReleasePedOfGroup(int i)
 {
-	int i;
-	uint16 gangsToLoad, gangCarsToLoad, bit;
-	CZoneInfo info;
-
-	CTheZones::GetZoneInfoForTimeOfDay(&pos, &info);
-
-	if(info.pedGroup != ms_currentPedGrp){
-
-		// unload pevious group
-		if(ms_currentPedGrp != -1)
-			for(i = 0; i < NUMMODELSPERPEDGROUP; i++){
-				if(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i] != -1){
-					SetModelIsDeletable(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i]);
-					SetModelTxdIsDeletable(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i]);
-				}
-			}
-
-		ms_currentPedGrp = info.pedGroup;
-
-		for(i = 0; i < NUMMODELSPERPEDGROUP; i++){
-			if(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i] != -1)
-				RequestModel(CPopulation::ms_pPedGroups[ms_currentPedGrp].models[i], STREAMFLAGS_DONT_REMOVE);
-		}
+	if(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i] != -1){
+		CStreaming::SetModelIsDeletable(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i]);
+		CStreaming::SetModelTxdIsDeletable(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i]);
 	}
-	RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE);
+}
 
+static void
+RequestPedOfGroup(int i)
+{
+	if(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i] != -1)
+		CStreaming::RequestModel(CPopulation::ms_pPedGroups[CStreaming::ms_currentPedGrp].models[i], STREAMFLAGS_DONT_REMOVE);
+}
+
+static void
+StreamGangPeds(int i, uint16 gangsToLoad, uint16 bit)
+{
+	if(gangsToLoad & bit && (CStreaming::ms_loadedGangs & bit) == 0){
+		CStreaming::RequestModel(MI_GANG01 + i*2, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::RequestModel(MI_GANG01 + i*2 + 1, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::ms_loadedGangs |= bit;
+	}else if((gangsToLoad & bit) == 0 && CStreaming::ms_loadedGangs & bit){
+		CStreaming::SetModelIsDeletable(MI_GANG01 + i*2);
+		CStreaming::SetModelIsDeletable(MI_GANG01 + i*2 + 1);
+		CStreaming::SetModelTxdIsDeletable(MI_GANG01 + i*2);
+		CStreaming::SetModelTxdIsDeletable(MI_GANG01 + i*2 + 1);
+		CStreaming::ms_loadedGangs &= ~bit;
+	}
+}
+
+static void
+StreamGangCar(int i, uint16 gangCarsToLoad, uint16 bit)
+{
+	if(gangCarsToLoad & bit && (CStreaming::ms_loadedGangCars & bit) == 0){
+		CStreaming::RequestModel(CGangs::GetGangInfo(i)->m_nVehicleMI, STREAMFLAGS_DONT_REMOVE);
+	}else if((gangCarsToLoad & bit) == 0 && CStreaming::ms_loadedGangCars & bit){
+		CStreaming::SetModelIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
+		CStreaming::SetModelTxdIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
+	}
+}
+
+static bool
+AreGangsLoaded(uint16 gangCarsToLoad, uint16 gangsToLoad)
+{
+	return gangsToLoad == CStreaming::ms_loadedGangs && gangCarsToLoad == CStreaming::ms_loadedGangCars;
+}
+
+static void
+ChooseGangsOfZone(const CZoneInfo &info, uint16 &gangsToLoad, uint16 &gangCarsToLoad)
+{
 	gangsToLoad = 0;
 	gangCarsToLoad = 0;
 	if(info.gangDensity[0] != 0) gangsToLoad |= 1<<0;
@@ -262,8 +355,36 @@ CStreaming::StreamZoneModels(const CVector &pos)
 	if(info.gangThreshold[6] != info.gangThreshold[5]) gangCarsToLoad |= 1<<6;
 	if(info.gangThreshold[7] != info.gangThreshold[6]) gangCarsToLoad |= 1<<7;
 	if(info.gangThreshold[8] != info.gangThreshold[7]) gangCarsToLoad |= 1<<8;
+}
 
-	if(gangsToLoad == ms_loadedGangs && gangCarsToLoad == ms_loadedGangCars)
+void
+CStreaming::StreamZoneModels(const CVector &pos)
+{
+	int i;
+	uint16 gangsToLoad, gangCarsToLoad, bit;
+	CZoneInfo info;
+
+	CTheZones::GetZoneInfoForTimeOfDay(&pos, &info);
+
+	if(info.pedGroup != ms_currentPedGrp){
+
+		// unload pevious group
+		if(ms_currentPedGrp != -1)
+			for(i = 0; i < NUMMODELSPERPEDGROUP; i++){
+				ReleasePedOfGroup(i);
+			}
+
+		ms_currentPedGrp = info.pedGroup;
+
+		for(i = 0; i < NUMMODELSPERPEDGROUP; i++){
+			RequestPedOfGroup(i);
+		}
+	}
+	RequestModel(MI_MALE01, STREAMFLAGS_DONT_REMOVE);
+
+	ChooseGangsOfZone(info, gangsToLoad, gangCarsToLoad);
+
+	if(AreGangsLoaded(gangCarsToLoad, gangsToLoad))
 		return;
 
 	// This makes things simpler than the game does it
@@ -272,26 +393,20 @@ CStreaming::StreamZoneModels(const CVector &pos)
 	for(i = 0; i < NUM_GANGS; i++){
 		bit = 1<<i;
 
-		if(gangsToLoad & bit && (ms_loadedGangs & bit) == 0){
-			RequestModel(MI_GANG01 + i*2, STREAMFLAGS_DONT_REMOVE);
-			RequestModel(MI_GANG01 + i*2 + 1, STREAMFLAGS_DONT_REMOVE);
-			ms_loadedGangs |= bit;
-		}else if((gangsToLoad & bit) == 0 && ms_loadedGangs & bit){
-			SetModelIsDeletable(MI_GANG01 + i*2);
-			SetModelIsDeletable(MI_GANG01 + i*2 + 1);
-			SetModelTxdIsDeletable(MI_GANG01 + i*2);
-			SetModelTxdIsDeletable(MI_GANG01 + i*2 + 1);
-			ms_loadedGangs &= ~bit;
-		}
+		StreamGangPeds(i, gangsToLoad, bit);
 
-		if(gangCarsToLoad & bit && (ms_loadedGangCars & bit) == 0){
-			RequestModel(CGangs::GetGangInfo(i)->m_nVehicleMI, STREAMFLAGS_DONT_REMOVE);
-		}else if((gangCarsToLoad & bit) == 0 && ms_loadedGangCars & bit){
-			SetModelIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
-			SetModelTxdIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
-		}
+		StreamGangCar(i, gangCarsToLoad, bit);
 	}
 	ms_loadedGangCars = gangCarsToLoad;
+}
+
+static void
+ReleaseGang(int i)
+{
+	CStreaming::SetModelIsDeletable(MI_GANG01 + i*2);
+	CStreaming::SetModelIsDeletable(MI_GANG01 + i*2 + 1);
+	if(CGangs::GetGangInfo(i)->m_nVehicleMI != -1)
+		CStreaming::SetModelIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
 }
 
 void
@@ -308,10 +423,7 @@ CStreaming::RemoveCurrentZonesModels(void)
 		}
 
 	for(i = 0; i < NUM_GANGS; i++){
-		SetModelIsDeletable(MI_GANG01 + i*2);
-		SetModelIsDeletable(MI_GANG01 + i*2 + 1);
-		if(CGangs::GetGangInfo(i)->m_nVehicleMI != -1)
-			SetModelIsDeletable(CGangs::GetGangInfo(i)->m_nVehicleMI);
+		ReleaseGang(i);
 	}
 
 	ms_currentPedGrp = -1;

@@ -162,6 +162,14 @@ TiltUpVector(CCam *cam, float UpAngle)
 	return UpAngle;
 }
 
+static void
+MoveSourceAlongSpline(CCam *cam, uint32 &ArrayMarkerSource, uint32 uiTime)
+{
+	while(uiTime >= (TheCamera.m_arrPathArray[2].m_arr_PathData[ArrayMarkerSource] - TheCamera.m_arrPathArray[2].m_arr_PathData[1])*1000.0f)
+		ArrayMarkerSource += 10;
+	FindSplinePathPositionVector(&cam->Source, TheCamera.m_arrPathArray[2].m_arr_PathData, uiTime, ArrayMarkerSource);
+}
+
 void
 CCam::Process_FlyBy(const CVector&, float, float, float)
 {
@@ -195,9 +203,7 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 	if(uiTime < uiFinishTime){
 		TheCamera.m_fPositionAlongSpline = (float) uiTime / uiFinishTime;
 
-		while(uiTime >= (TheCamera.m_arrPathArray[2].m_arr_PathData[ArrayMarkerSource] - TheCamera.m_arrPathArray[2].m_arr_PathData[1])*1000.0f)
-			ArrayMarkerSource += 10;
-		FindSplinePathPositionVector(&Source, TheCamera.m_arrPathArray[2].m_arr_PathData, uiTime, ArrayMarkerSource);
+		MoveSourceAlongSpline(this, ArrayMarkerSource, uiTime);
 
 		while(uiTime >= (TheCamera.m_arrPathArray[3].m_arr_PathData[ArrayMarkerFront] - TheCamera.m_arrPathArray[3].m_arr_PathData[1])*1000.0f)
 			ArrayMarkerFront += 10;
@@ -358,46 +364,53 @@ CCam::Process_SpecialFixedForSyphon(const CVector &CameraTarget, float, float, f
 	FOV = DefaultFOV;
 }
 
-void
-CCam::ProcessPedsDeadBaby(void)
+static float
+TurnAroundDeadPed(CCam *cam)
 {
 	float Distance = 0.0f;
 	static bool SafeToRotate = false;
 	CVector TargetDist, TestPoint;
 
-	FOV = DefaultFOV;
-	TargetDist = Source - CamTargetEntity->GetPosition();
+	cam->FOV = DefaultFOV;
+	TargetDist = cam->Source - cam->CamTargetEntity->GetPosition();
 	Distance = TargetDist.Magnitude();
-	Beta = CGeneral::GetATanOfXY(TargetDist.x, TargetDist.y);
-	while(Beta >= PI) Beta -= 2*PI;
-	while(Beta < -PI) Beta += 2*PI;
+	cam->Beta = CGeneral::GetATanOfXY(TargetDist.x, TargetDist.y);
+	while(cam->Beta >= PI) cam->Beta -= 2*PI;
+	while(cam->Beta < -PI) cam->Beta += 2*PI;
 
-	if(ResetStatics){
-		TestPoint = CamTargetEntity->GetPosition() +
-			CVector(4.0f * Cos(Alpha) * Cos(Beta),
-			        4.0f * Cos(Alpha) * Sin(Beta),
-			        4.0f * Sin(Alpha));
-		bool Safe1 = CWorld::GetIsLineOfSightClear(TestPoint, CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
+	if(cam->ResetStatics){
+		TestPoint = cam->CamTargetEntity->GetPosition() +
+			CVector(4.0f * Cos(cam->Alpha) * Cos(cam->Beta),
+			        4.0f * Cos(cam->Alpha) * Sin(cam->Beta),
+			        4.0f * Sin(cam->Alpha));
+		bool Safe1 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
 
-		TestPoint = CamTargetEntity->GetPosition() +
-			CVector(4.0f * Cos(Alpha) * Cos(Beta + DEGTORAD(120.0f)),
-			        4.0f * Cos(Alpha) * Sin(Beta + DEGTORAD(120.0f)),
-			        4.0f * Sin(Alpha));
-		bool Safe2 = CWorld::GetIsLineOfSightClear(TestPoint, CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
+		TestPoint = cam->CamTargetEntity->GetPosition() +
+			CVector(4.0f * Cos(cam->Alpha) * Cos(cam->Beta + DEGTORAD(120.0f)),
+			        4.0f * Cos(cam->Alpha) * Sin(cam->Beta + DEGTORAD(120.0f)),
+			        4.0f * Sin(cam->Alpha));
+		bool Safe2 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
 
-		TestPoint = CamTargetEntity->GetPosition() +
-			CVector(4.0f * Cos(Alpha) * Cos(Beta - DEGTORAD(120.0f)),
-			        4.0f * Cos(Alpha) * Sin(Beta - DEGTORAD(120.0f)),
-			        4.0f * Sin(Alpha));
-		bool Safe3 = CWorld::GetIsLineOfSightClear(TestPoint, CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
+		TestPoint = cam->CamTargetEntity->GetPosition() +
+			CVector(4.0f * Cos(cam->Alpha) * Cos(cam->Beta - DEGTORAD(120.0f)),
+			        4.0f * Cos(cam->Alpha) * Sin(cam->Beta - DEGTORAD(120.0f)),
+			        4.0f * Sin(cam->Alpha));
+		bool Safe3 = CWorld::GetIsLineOfSightClear(TestPoint, cam->CamTargetEntity->GetPosition(), true, false, false, true, false, true, true);
 
 		SafeToRotate = Safe1 && Safe2 && Safe3;
 
-		ResetStatics = false;
+		cam->ResetStatics = false;
 	}
 
 	if(SafeToRotate)
-		WellBufferMe(Beta + DEGTORAD(175.0f), &Beta, &BetaSpeed, 0.015f, 0.007f, true);
+		WellBufferMe(cam->Beta + DEGTORAD(175.0f), &cam->Beta, &cam->BetaSpeed, 0.015f, 0.007f, true);
+	return Distance;
+}
+
+void
+CCam::ProcessPedsDeadBaby(void)
+{
+	float Distance = TurnAroundDeadPed(this);
 
 	WellBufferMe(DEGTORAD(89.5f), &Alpha, &AlphaSpeed, 0.015f, 0.07f, true);
 	WellBufferMe(35.0f, &Distance, &DistanceSpeed, 0.006f, 0.007f, false);
@@ -699,6 +712,12 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 	GetVectorsReadyForRW();
 }
 
+static bool
+IsStickMoved(float StickX, float StickY)
+{
+	return StickX != 0.0 || StickY != 0.0f;
+}
+
 void
 CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -731,7 +750,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 	float StickX = CPad::GetPad(0)->GetLeftStickX();
 	float StickY = CPad::GetPad(0)->GetLeftStickY();
 	float StickAngle;
-	if(StickX != 0.0 || StickY != 0.0f){
+	if(IsStickMoved(StickX, StickY)){
 		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
 		while(StickAngle >= PI) StickAngle -= 2*PI;
 		while(StickAngle < -PI) StickAngle += 2*PI;

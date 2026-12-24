@@ -86,40 +86,66 @@ CCamera::DrawBordersForWideScreen(void)
 		CRGBA(0, 0, 0, 255));
 }
 
+static void
+FadeIn(CCamera *camera, float fade)
+{
+	if(camera->m_fTimeToFadeOut != 0.0f){
+		camera->m_fFLOATingFade = 255.0f - 255.0f*fade/camera->m_fTimeToFadeOut;
+		if(camera->m_fFLOATingFade <= 0.0f){
+			camera->m_bFading = false;
+			CDraw::FadeValue = 0;
+			camera->m_fFLOATingFade = 0.0f;
+		}
+	}else{
+		camera->m_bFading = false;
+		CDraw::FadeValue = 0;
+		camera->m_fFLOATingFade = 0.0f;
+	}
+}
+
+static void
+UpdateFade(CCamera *camera, float fade)
+{
+	if(camera->m_iFadingDirection == FADE_IN){
+		FadeIn(camera, fade);
+	}else if(camera->m_iFadingDirection == FADE_OUT){
+		if(camera->m_fTimeToFadeOut != 0.0f){
+			camera->m_fFLOATingFade = 255.0f*fade/camera->m_fTimeToFadeOut;
+			if(camera->m_fFLOATingFade >= 255.0f){
+				camera->m_bFading = false;
+				CDraw::FadeValue = 255;
+				camera->m_fFLOATingFade = 255.0f;
+			}
+		}else{
+			camera->m_bFading = false;
+			CDraw::FadeValue = 255;
+			camera->m_fFLOATingFade = 255.0f;
+		}
+	}
+	CDraw::FadeValue = camera->m_fFLOATingFade;
+}
+
 void
 CCamera::ProcessFade(void)
 {
 	float fade = (CTimer::GetTimeInMilliseconds() - m_uiFadeTimeStarted)/1000.0f;
 	// Why even set CDraw::FadeValue if m_fFLOATingFade sets it anyway?
 	if(m_bFading){
-		if(m_iFadingDirection == FADE_IN){
-			if(m_fTimeToFadeOut != 0.0f){
-				m_fFLOATingFade = 255.0f - 255.0f*fade/m_fTimeToFadeOut;
-				if(m_fFLOATingFade <= 0.0f){
-					m_bFading = false;
-					CDraw::FadeValue = 0;
-					m_fFLOATingFade = 0.0f;
-				}
-			}else{
-				m_bFading = false;
-				CDraw::FadeValue = 0;
-				m_fFLOATingFade = 0.0f;
-			}
-		}else if(m_iFadingDirection == FADE_OUT){
-			if(m_fTimeToFadeOut != 0.0f){
-				m_fFLOATingFade = 255.0f*fade/m_fTimeToFadeOut;
-				if(m_fFLOATingFade >= 255.0f){
-					m_bFading = false;
-					CDraw::FadeValue = 255;
-					m_fFLOATingFade = 255.0f;
-				}
-			}else{
-				m_bFading = false;
-				CDraw::FadeValue = 255;
-				m_fFLOATingFade = 255.0f;
-			}
-		}
-		CDraw::FadeValue = m_fFLOATingFade;
+		UpdateFade(this, fade);
+	}
+}
+
+static void
+SetMusicFadeVolume(CCamera *camera)
+{
+	if(camera->m_fFLOATingFadeMusic > 255.0f){
+		camera->m_bMusicFading = false;
+		camera->m_fFLOATingFadeMusic = 255.0f;
+		DMAudio.SetEffectsFadeVol(0);
+		DMAudio.SetMusicFadeVol(0);
+	}else{
+		DMAudio.SetEffectsFadeVol(127 - camera->m_fFLOATingFadeMusic/255.0f * 127);
+		DMAudio.SetMusicFadeVol(127 - camera->m_fFLOATingFadeMusic/255.0f * 127);
 	}
 }
 
@@ -156,15 +182,7 @@ CCamera::ProcessMusicFade(void)
 			}else
 				m_fFLOATingFadeMusic = 255.0f*fade/m_fTimeToFadeMusic;
 
-			if(m_fFLOATingFadeMusic > 255.0f){
-				m_bMusicFading = false;
-				m_fFLOATingFadeMusic = 255.0f;
-				DMAudio.SetEffectsFadeVol(0);
-				DMAudio.SetMusicFadeVol(0);
-			}else{
-				DMAudio.SetEffectsFadeVol(127 - m_fFLOATingFadeMusic/255.0f * 127);
-				DMAudio.SetMusicFadeVol(127 - m_fFLOATingFadeMusic/255.0f * 127);
-			}
+			SetMusicFadeVolume(this);
 		}
 	}
 }
