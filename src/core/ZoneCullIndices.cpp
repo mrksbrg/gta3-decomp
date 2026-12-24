@@ -238,6 +238,32 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 
 uint16 *pExtraArrayIndices;
 
+static void
+CompressSets(int numOccurrences, uint16 *set, int &numExtraIndices)
+{
+	int attempt = 0;
+	while(attempt < 10000){
+		for(;;){
+			attempt++;
+
+			int zone = CGeneral::GetRandomNumber() % CCullZones::NumCullZones;
+			int group = CGeneral::GetRandomNumber() % 3;
+			if(!CCullZones::PickRandomSetForGroup(zone, group, set))
+				break;
+			if(!CCullZones::DoWeHaveMoreThanXOccurencesOfSet(numOccurrences, set))
+				break;
+
+			// add this set
+			attempt = 1;
+			int setId = numExtraIndices + NUMUNCOMPRESSED;
+			pExtraArrayIndices[numExtraIndices++] = set[0];
+			pExtraArrayIndices[numExtraIndices++] = set[1];
+			pExtraArrayIndices[numExtraIndices++] = set[2];
+			CCullZones::ReplaceSetForAllGroups(set, setId);
+		}
+	}
+}
+
 void
 CCullZones::CompressIndicesArray()
 {
@@ -252,27 +278,7 @@ CCullZones::CompressIndicesArray()
 			break;
 
 //printf("checking occurrences %d\n", numOccurrences);
-		int attempt = 0;
-		while(attempt < 10000){
-			for(;;){
-				attempt++;
-
-				int zone = CGeneral::GetRandomNumber() % NumCullZones;
-				int group = CGeneral::GetRandomNumber() % 3;
-				if(!PickRandomSetForGroup(zone, group, set))
-					break;
-				if(!DoWeHaveMoreThanXOccurencesOfSet(numOccurrences, set))
-					break;
-
-				// add this set
-				attempt = 1;
-				int setId = numExtraIndices + NUMUNCOMPRESSED;
-				pExtraArrayIndices[numExtraIndices++] = set[0];
-				pExtraArrayIndices[numExtraIndices++] = set[1];
-				pExtraArrayIndices[numExtraIndices++] = set[2];
-				ReplaceSetForAllGroups(set, setId);
-			}
-		}
+		CompressSets(numOccurrences, set, numExtraIndices);
 	}
 
 	TidyUpAndMergeLists(pExtraArrayIndices, numExtraIndices);
