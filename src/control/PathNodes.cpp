@@ -125,6 +125,12 @@ AreOnDifferentSides(float d1, float d2)
 	return d1*d2 < 0.0f;
 }
 
+static float
+GetCrossingBetween(float d1, float d2)
+{
+	return Abs(d1)/(Abs(d1) + Abs(d2));
+}
+
 bool
 CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
 {
@@ -152,7 +158,7 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 			d2 = dist2 - spawnDist;
 			if(AreOnDifferentSides(d1, d2)){
 				// nodes are on different sides of spawn distance
-				float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
+				float f2 = GetCrossingBetween(d1, d2);
 				*pPositionBetweenNodes = f2;
 				CVector pos = GetPositionBetween(this, node1, node2, f2);
 				float dot = GetDotWithDirection(CVector2D(pos.x - x, pos.y - y), CVector2D(dirX, dirY));
