@@ -345,6 +345,17 @@ StaysSeated(CPed *ped, PedLineUpPhase phase)
 	return false;
 }
 
+static bool
+KeepsItsPlace(CPed *ped, PedLineUpPhase phase)
+{
+	if (CReplay::IsPlayingBack())
+		return true;
+
+	if (StaysSeated(ped, phase))
+		return true;
+	return false;
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -354,10 +365,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	float seatPosMult = 0.0f;
 	float currentZ;
 
-	if (CReplay::IsPlayingBack())
-		return;
-
-	if (StaysSeated(this, phase))
+	if (KeepsItsPlace(this, phase))
 		return;
 	if (phase == LINE_UP_TO_CAR_START) {
 		StopMoving(this);
