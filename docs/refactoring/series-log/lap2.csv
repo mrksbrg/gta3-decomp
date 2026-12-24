@@ -229,4 +229,4 @@ lap2-227,src/weapons/WeaponProjectile.cpp,smell The camera modes have no name,20
 lap2-228,src/audio/AudioReflections.cpp,smell The same measurement stands in four places,2026-12-24 18:34,dc3777e715,9.53,1,2026-12-24 18:34,d43078d0ee,10.0,kept
 lap2-229,src/objects/ParticleObjectSave.cpp,smell LoadParticle is long,2026-12-24 18:34,a5efd3b96d,9.55,1,2026-12-24 18:34,ec59760652,10.0,kept
 lap2-230,src/control/PathFloodFill.cpp,smell CountFloodFillGroups does several things,2026-12-24 18:34,b3f8790e59,9.53,2,2026-12-24 18:35,110b6ca218,9.68,kept
-lap2-231,src/audio/AudioEntities.cpp,smell ListStillUsedEntities is nested deeply,2026-12-24 18:36,e5d288af5f,8.78,,,,,open
+lap2-231,src/audio/AudioEntities.cpp,smell ListStillUsedEntities is nested deeply,2026-12-24 18:36,e5d288af5f,8.78,1,2026-12-24 18:36,927339fe17,9.5,kept
