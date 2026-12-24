@@ -366,6 +366,23 @@ ChooseSpeed(CHeli *heli, float fTargetDist, float &speed)
 		speed = 0.0f;
 }
 
+static void
+TurnTowardsTarget(CHeli *heli, const CVector2D &vTargetDist, float fTargetDist)
+{
+	float targetAngularSpeed;
+	heli->m_fAngularSpeed *= Pow(0.995f, CTimer::GetTimeStep());
+	if(fTargetDist < 8.0f)
+		targetAngularSpeed = 0.0f;
+	else{
+		float rotationDiff = CGeneral::GetATanOfXY(vTargetDist.x, vTargetDist.y) - heli->m_fRotation;
+		ChooseTargetAngularSpeed(rotationDiff, targetAngularSpeed);
+	}
+	float angularSpeedDiff = targetAngularSpeed - heli->m_fAngularSpeed;
+	float angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
+	ApproachAngularSpeed(heli, targetAngularSpeed, angularSpeedDiff, angularSpeedInc);
+	heli->m_fRotation += heli->m_fAngularSpeed * CTimer::GetTimeStep();
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -572,18 +589,7 @@ CHeli::ProcessControl(void)
 	UpdateHeight(this);
 
 	// Find angular speed
-	float targetAngularSpeed;
-	m_fAngularSpeed *= Pow(0.995f, CTimer::GetTimeStep());
-	if(fTargetDist < 8.0f)
-		targetAngularSpeed = 0.0f;
-	else{
-		float rotationDiff = CGeneral::GetATanOfXY(vTargetDist.x, vTargetDist.y) - m_fRotation;
-		ChooseTargetAngularSpeed(rotationDiff, targetAngularSpeed);
-	}
-	float angularSpeedDiff = targetAngularSpeed - m_fAngularSpeed;
-	float angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
-	ApproachAngularSpeed(this, targetAngularSpeed, angularSpeedDiff, angularSpeedInc);
-	m_fRotation += m_fAngularSpeed * CTimer::GetTimeStep();
+	TurnTowardsTarget(this, vTargetDist, fTargetDist);
 
 	// Set matrix
 	SetHeliMatrix(this);
