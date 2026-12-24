@@ -383,15 +383,6 @@ LoadFlag(uint8 *&buf)
 }
 
 static void
-ClearPointersOfGarage(CGarage &garage)
-{
-	garage.m_pDoor1 = nil;
-	garage.m_pDoor2 = nil;
-	garage.m_pTarget = nil;
-	garage.field_96 = nil;
-}
-
-static void
 UpdateDoorOfGarage(CGarage &garage)
 {
 	if (garage.m_eGarageType == GARAGE_CRUSHER)
@@ -471,7 +462,10 @@ void CGarages::Load(uint8* buf, uint32 size)
 #else
 		ReadSaveBuf(&aGarages[i], buf);
 #endif
-		ClearPointersOfGarage(aGarages[i]);
+		aGarages[i].m_pDoor1 = nil;
+		aGarages[i].m_pDoor2 = nil;
+		aGarages[i].m_pTarget = nil;
+		aGarages[i].field_96 = nil;
 		aGarages[i].m_bRecreateDoorOnNextRefresh = true;
 		aGarages[i].RefreshDoorPointers(true);
 		UpdateDoorOfGarage(aGarages[i]);
