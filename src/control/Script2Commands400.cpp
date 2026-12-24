@@ -45,6 +45,13 @@ CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
 }
 
+static void
+DontCleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
+{
+	if (script->m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.RemoveEntityFromList(handle, type);
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -319,8 +326,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		CTheScripts::CleanUpThisPed(pPed);
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CHAR);
+		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
 		return 0;
 	}
 	case COMMAND_MARK_CAR_AS_NO_LONGER_NEEDED:
