@@ -222,6 +222,17 @@ FindNewRain(float &fNewRain)
 	else
 		fNewRain = 0.0f;
 }
+
+static void
+MoveRainTowards(const float &fNewRain)
+{
+	if (CWeather::Rain != fNewRain) { // ok to use comparasion
+		if (CWeather::Rain < fNewRain)
+			CWeather::Rain = Min(fNewRain, CWeather::Rain + RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
+		else
+			CWeather::Rain = Max(fNewRain, CWeather::Rain - RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
+	}
+}
 #endif
 
 static void
@@ -230,12 +241,7 @@ UpdateRain(void)
 #ifndef VC_RAIN_NERF
 	float fNewRain;
 	FindNewRain(fNewRain);
-	if (CWeather::Rain != fNewRain) { // ok to use comparasion
-		if (CWeather::Rain < fNewRain)
-			CWeather::Rain = Min(fNewRain, CWeather::Rain + RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
-		else
-			CWeather::Rain = Max(fNewRain, CWeather::Rain - RAIN_CHANGE_SPEED * CTimer::GetTimeStep());
-	}
+	MoveRainTowards(fNewRain);
 #else
 	float fNewRain;
 	if (CWeather::NewWeatherType == WEATHER_RAINY) {
