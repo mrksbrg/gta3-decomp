@@ -375,17 +375,19 @@ CFireManager::Update(void)
 	}
 }
 
+static bool
+IsFireWithFiremen(const CFire &fire, int firemen)
+{
+	return fire.m_bIsOngoing && !fire.m_bIsScriptFire && fire.m_nFiremenPuttingOut == firemen;
+}
+
 CFire* CFireManager::FindNearestFire(CVector vecPos, float *pDistance)
 {
 	for (int i = 0; i < MAX_FIREMEN_ATTENDING; i++) {
 		int fireId = -1;
 		float minDistance = 999999;
 		for (int j = 0; j < NUM_FIRES; j++) {
-			if (!m_aFires[j].m_bIsOngoing)
-				continue;
-			if (m_aFires[j].m_bIsScriptFire)
-				continue;
-			if (m_aFires[j].m_nFiremenPuttingOut != i)
+			if (!IsFireWithFiremen(m_aFires[j], i))
 				continue;
 			float distance = (m_aFires[j].m_vecPos - vecPos).Magnitude2D();
 			if (distance < minDistance) {
