@@ -125,6 +125,21 @@ FindAnimOfHitFromFront(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim
 }
 
 static void
+FindAnimOfHitFromBack(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
+{
+	if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
+		&& (pedPiece != PEDPIECE_MID || random != 1)) {
+		if ((pedPiece != PEDPIECE_RIGHTARM || random <= 1)
+			&& (pedPiece != PEDPIECE_MID || random != 2)) {
+			dieAnim = ANIM_STD_HIGHIMPACT_BACK;
+		} else {
+			dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
+		}
+	} else
+		dieAnim = ANIM_STD_SPINFORWARD_LEFT;
+}
+
+static void
 FindAnimOfCarHit(CPed *ped, ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
 {
 	switch (random) {
@@ -139,16 +154,7 @@ FindAnimOfCarHit(CPed *ped, ePedPieceTypes pedPiece, int random, AnimationId &di
 				dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
 			break;
 		case 2:
-			if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-				&& (pedPiece != PEDPIECE_MID || random != 1)) {
-				if ((pedPiece != PEDPIECE_RIGHTARM || random <= 1)
-					&& (pedPiece != PEDPIECE_MID || random != 2)) {
-					dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-				} else {
-					dieAnim = ANIM_STD_SPINFORWARD_RIGHT;
-				}
-			} else
-				dieAnim = ANIM_STD_SPINFORWARD_LEFT;
+			FindAnimOfHitFromBack(pedPiece, random, dieAnim);
 			break;
 		case 3:
 			if (ped->m_nPedState == PED_DIVE_AWAY)
