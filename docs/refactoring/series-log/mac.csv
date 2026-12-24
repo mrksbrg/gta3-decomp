@@ -80,4 +80,4 @@ mac-078,src/renderer/Renderer.cpp,smell nested and complex functions,2026-12-24 
 mac-079,src/control/GaragesSave.cpp,smell nested and complex functions,2026-12-24 03:59,78360ae491,7.23,1,2026-12-24 03:59,be9d327cb0,7.23,undone
 mac-080,src/control/GaragesSave.cpp,smell nested and complex functions,2026-12-24 04:00,9ef29ce276,7.23,9,2026-12-24 04:01,0bae849ba6,7.53,kept
 mac-081,src/control/SceneEditSelect.cpp,function CSceneEdit::SelectWeapon,2026-12-24 04:33,b2132f530b,9.24,2,2026-12-24 04:33,85c8478065,9.38,kept
-mac-082,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 04:55,0d4e441555,4.45,,,,,open
+mac-082,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 04:55,0d4e441555,4.45,7,2026-12-24 04:55,dec54d6230,5.48,kept
