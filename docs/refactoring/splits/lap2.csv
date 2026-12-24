@@ -128,3 +128,4 @@ src/vehicles/CraneSave.cpp,src/vehicles/Cranes.cpp,c340da02c0
 src/vehicles/TrainPassengers.cpp,src/vehicles/Train.cpp,ddda99760a
 src/vehicles/TrainRender.cpp,src/vehicles/Train.cpp,ddda99760a
 src/vehicles/TrainTrackFile.cpp,src/vehicles/Train.cpp,ddda99760a
+src/weapons/BulletSniper.cpp,src/weapons/BulletInfo.cpp,3c3e01cafb
