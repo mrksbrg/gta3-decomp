@@ -1015,3 +1015,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
 2026-12-24,,E,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionDrawColoured.cpp: CCollision::DrawColModel_Coloured differs
 2026-12-24,,E,CCamera::ProcessMusicFade,src/core/CameraFade.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCam::Process_FollowPed_WithBinding,src/core/CamScene.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamScene.cpp: FindLeftStickAngle is new; CCam::Process_FollowPed_WithBinding differs; CCam::Process_FollowPed_WithBinding is new; CCam::Process_ReactionCam differs and 1 more
+2026-12-24,,D,CCamera::ProcessMusicFade,src/core/CameraFade.cpp,identical,19.44.35230,d06a7ceb3560,
