@@ -696,6 +696,32 @@ RequestOrHide(float dist, CSimpleModelInfo *mi, bool request)
 	return VIS_INVISIBLE;
 }
 
+static int32
+SetupLoadedEntity(CSimpleModelInfo *mi, CEntity *ent, float dist)
+{
+	mi->IncreaseAlpha();
+	if(IsInvisible(ent))
+		return VIS_INVISIBLE;
+
+	if(!ent->GetIsOnScreen()){
+		mi->m_alpha = 255;
+		return VIS_OFFSCREEN;
+	}
+
+	if(mi->m_alpha != 255){
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = true;
+		return VIS_INVISIBLE;
+	}
+
+	if(mi->m_drawLast || ent->bDrawLast){
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = false;
+		return VIS_INVISIBLE;
+	}
+	return VIS_VISIBLE;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -764,27 +790,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	if(a){
 		mi->m_isDamaged = false;
 		SetEntityGeometry(ent, a);
-		mi->IncreaseAlpha();
-		if(IsInvisible(ent))
-			return VIS_INVISIBLE;
-
-		if(!ent->GetIsOnScreen()){
-			mi->m_alpha = 255;
-			return VIS_OFFSCREEN;
-		}
-
-		if(mi->m_alpha != 255){
-			CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-			ent->bDistanceFade = true;
-			return VIS_INVISIBLE;
-		}
-
-		if(mi->m_drawLast || ent->bDrawLast){
-			CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-			ent->bDistanceFade = false;
-			return VIS_INVISIBLE;
-		}
-		return VIS_VISIBLE;
+		return SetupLoadedEntity(mi, ent, dist);
 	}
 
 	// Object is not loaded, figure out what to do
