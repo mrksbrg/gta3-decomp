@@ -304,6 +304,12 @@ AttackAsPlayer(CPed *ped, CEntity *attacker)
 	ped->SetLookTimer(700);
 }
 
+static bool
+CanRespond(CPed *ped)
+{
+	return ped->IsPedInControl() && (ped->CharCreatedBy != MISSION_CHAR || ped->bRespondsToThreats);
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
@@ -324,7 +330,7 @@ CPed::ReactToAttack(CEntity *attacker)
 		}
 	} else
 #endif
-	if (IsPedInControl() && (CharCreatedBy != MISSION_CHAR || bRespondsToThreats)) {
+	if (CanRespond(this)) {
 		CPed *ourLeader = m_leader;
 		if (CanReactToAttacker(ourLeader, attacker)) {
 
