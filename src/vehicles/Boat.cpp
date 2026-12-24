@@ -228,6 +228,16 @@ FloatOnWater(CBoat *boat, const CVector &buoyanceImpulse, const CVector &buoyanc
 		boat->ApplyTurnForce(buoyanceImpulse, buoyancePoint);
 }
 
+static CVector
+GetPropellerForce(CBoat *boat, float propellerDepth, float steerSin, float steerCos)
+{
+	CVector forceDir = Multiply3x3(boat->GetMatrix(), CVector(-steerSin, steerCos, -Abs(boat->m_fSteerAngle)));
+	CVector force = propellerDepth * boat->m_fGasPedal * 40.0f * boat->pHandling->Transmission.fEngineAcceleration * boat->pHandling->fMass * forceDir;
+	if(force.z > 0.2f)
+		force.z = SQR(1.2f - force.z) + 0.2f;
+	return force;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -396,10 +406,7 @@ CBoat::ProcessControl(void)
 				bPropellerInWater = true;
 
 				if(Abs(m_fGasPedal) > 0.05f){
-					CVector forceDir = Multiply3x3(GetMatrix(), CVector(-steerSin, steerCos, -Abs(m_fSteerAngle)));
-					CVector force = propellerDepth * m_fGasPedal * 40.0f * pHandling->Transmission.fEngineAcceleration * pHandling->fMass * forceDir;
-					if(force.z > 0.2f)
-						force.z = SQR(1.2f - force.z) + 0.2f;
+					CVector force = GetPropellerForce(this, propellerDepth, steerSin, steerCos);
 					PushWithPropeller(this, force, propeller, onLand);
 
 					// Spray some particles
