@@ -16,16 +16,22 @@ CMessages::GetWideStringLength(wchar *src)
 	return length;
 }
 
+static void
+CopyUntilEnd(wchar *dst, wchar *src, uint16 size, int32 &i)
+{
+	while (i < size - 1) {
+		if (!src[i]) break;
+		dst[i] = src[i];
+		i++;
+	}
+}
+
 void
 CMessages::WideStringCopy(wchar *dst, wchar *src, uint16 size)
 {
 	int32 i = 0;
 	if (src) {
-		while (i < size - 1) {
-			if (!src[i]) break;
-			dst[i] = src[i];
-			i++;
-		}
+		CopyUntilEnd(dst, src, size, i);
 	} else {
 		while (i < size - 1)
 			dst[i++] = '\0';
