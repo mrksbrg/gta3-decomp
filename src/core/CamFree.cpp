@@ -883,6 +883,13 @@ FindPosBehind(const CVector &TargetCoors, const CVector &nextFront, float distan
 	return TargetCoors - nextFront * distance;
 }
 
+static void
+SlowDownUpwardMovement(float &yMovement)
+{
+	if (yMovement > 0.0)
+		yMovement = yMovement * 0.5;
+}
+
 void
 CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
 {
@@ -1063,8 +1070,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		AddSteeringToCamMovement(this, pad, car, yMovement);
 	}
 
-	if (yMovement > 0.0)
-		yMovement = yMovement * 0.5;
+	SlowDownUpwardMovement(yMovement);
 
 	bool mouseChangesBeta = false;
 
