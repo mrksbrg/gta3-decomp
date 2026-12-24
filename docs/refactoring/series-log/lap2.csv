@@ -294,4 +294,4 @@ lap2-292,src/peds/PedRestoreObjective.cpp,smell A condition with an #if in it,20
 lap2-293,src/peds/PedCloseCarDoor.cpp,"smell PedAnimDoorCloseCB is complex, a condition with an #if in it",2026-12-24 21:32,12352f4697,9.16,1,2026-12-24 21:32,a0611a89af,9.45,kept
 lap2-294,src/peds/PedCarDoor.cpp,smell A condition with an #if in it,2026-12-24 21:32,0cbfd9de8d,8.95,1,2026-12-24 21:32,03843f197f,9.24,kept
 lap2-295,src/peds/PlayerAnim.cpp,smell A complex condition,2026-12-24 21:33,c080ab2ebf,9.53,1,2026-12-24 21:33,0d82ac18dd,9.84,kept
-lap2-296,src/entities/Entity.cpp,smell CEntity::PreRender is complex,2026-12-24 21:34,3ff616ed04,9.68,,,,,open
+lap2-296,src/entities/Entity.cpp,smell CEntity::PreRender is complex,2026-12-24 21:34,3ff616ed04,9.68,2,2026-12-24 21:34,4c172d3991,10.0,kept
