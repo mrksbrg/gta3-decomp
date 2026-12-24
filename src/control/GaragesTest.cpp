@@ -15,13 +15,21 @@ IsVehicleOutsideFloor(CGarage *garage, CVehicle *pVehicle)
 		pVehicle->GetPosition().y < garage->m_fY1 || pVehicle->GetPosition().y > garage->m_fY2;
 }
 
-bool CGarage::IsStaticPlayerCarEntirelyInside()
+static bool
+IsPlayerNotDrivingCar()
 {
 	if (!FindPlayerVehicle())
-		return false;
+		return true;
 	if (!FindPlayerVehicle()->IsCar())
-		return false;
+		return true;
 	if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+		return true;
+	return false;
+}
+
+bool CGarage::IsStaticPlayerCarEntirelyInside()
+{
+	if(IsPlayerNotDrivingCar())
 		return false;
 	if (FindPlayerPed()->m_objective == OBJECTIVE_LEAVE_CAR)
 		return false;
