@@ -176,6 +176,13 @@ GotUpJustNow(CPed *ped)
 	return ped->m_getUpTimer > (CTimer::GetTimeInMilliseconds() - 3000);
 }
 
+static void
+ShakePadOfShooter(CEntity *shooter)
+{
+	if ( shooter == FindPlayerPed() )
+		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -386,8 +393,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 		}
 	}
 
-	if ( shooter == FindPlayerPed() )
-		CPad::GetPad(0)->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
+	ShakePadOfShooter(shooter);
 
 	return true;
 }
