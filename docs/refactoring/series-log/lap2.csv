@@ -199,3 +199,4 @@ lap2-197,src/peds/PlayerControl.cpp,smell PlayerControlZelda does everything in 
 lap2-198,src/peds/PedSetObjective.cpp,smell SetObjective does everything in one function,2026-12-24 16:30,8ca85720bd,8.11,1,2026-12-24 16:31,c5f61a1c8a,8.15,kept
 lap2-199,src/peds/PedObjective.cpp,smell helpers with nested blocks,2026-12-24 16:31,175fbab27c,3.43,3,2026-12-24 16:32,b80ab1b328,3.56,kept
 lap2-200,src/entities/PhysicalShift.cpp,smell nested blocks of a shift,2026-12-24 16:32,671abbe54e,7.53,2,2026-12-24 16:32,bbe79e7368,7.77,kept
+lap2-201,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose does everything in one function,2026-12-24 16:32,a035ee2402,7.14,,,,,open
