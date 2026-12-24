@@ -30,7 +30,7 @@ import covmap  # noqa: E402
 import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
-import randoms  # noqa: E402
+import order  # noqa: E402
 import replayed  # noqa: E402
 import splits  # noqa: E402
 
@@ -268,7 +268,7 @@ def check(files, base="HEAD", tip=None, replay=True):
         problems += ["there is another file with the name %s: %s" % (name, f) for f in (guard.git("ls-tree", "-r", "--name-only", tip or base) or "").split()
                      if os.path.basename(f).lower() == name.lower() and f != headers[0]]
     for f in units:
-        if randoms.in_change(before[f], after[f]):
+        if order.in_change(before[f], after[f]):
             problems.append("%s: a function that changes has two random calls in one expression" % f)
     note = ", ".join(sorted(k[0] for k in shared))
     if problems:
