@@ -244,6 +244,13 @@ IsNpcWithGun(CPed *ped, CWeaponInfo *curWeapon)
 	return curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT && !ped->IsPlayer();
 }
 
+static bool
+CanAttackStandingPed(CPed *ped)
+{
+	return ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_BASEBALLBAT
+		|| CheckForPedsOnGroundToAttack(ped, nil) < PED_ON_THE_FLOOR;
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -352,8 +359,7 @@ CPed::SetAttack(CEntity *victim)
 				if (curWeapon->m_eWeaponFire == WEAPON_FIRE_MELEE)
 					animDelta = 1000.0f;
 
-				if (GetWeapon()->m_eWeaponType != WEAPONTYPE_BASEBALLBAT
-					|| CheckForPedsOnGroundToAttack(this, nil) < PED_ON_THE_FLOOR) {
+				if (CanAttackStandingPed(this)) {
 					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, animDelta);
 				} else {
 					animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_Anim2ToPlay, animDelta);
