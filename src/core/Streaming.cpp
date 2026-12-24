@@ -777,6 +777,15 @@ CStreaming::RemoveModel(int32 id)
 
 
 
+static bool
+IsUnused(int streamId)
+{
+	if(streamId < STREAM_OFFSET_TXD)
+		return CModelInfo::GetModelInfo(streamId)->GetNumRefs() == 0;
+	return CTxdStore::GetNumRefs(streamId - STREAM_OFFSET_TXD) == 0 &&
+	       !CStreaming::IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD);
+}
+
 bool
 CStreaming::RemoveLeastUsedModel(void)
 {
@@ -785,17 +794,9 @@ CStreaming::RemoveLeastUsedModel(void)
 
 	for(si = ms_endLoadedList.m_prev; si != &ms_startLoadedList; si = si->m_prev){
 		streamId = si - ms_aInfoForModel;
-		if(streamId < STREAM_OFFSET_TXD){
-			if (CModelInfo::GetModelInfo(streamId)->GetNumRefs() == 0) {
-				RemoveModel(streamId);
-				return true;
-			}
-		}else{
-			if(CTxdStore::GetNumRefs(streamId - STREAM_OFFSET_TXD) == 0 &&
-			   !IsTxdUsedByRequestedModels(streamId - STREAM_OFFSET_TXD)){
-				RemoveModel(streamId);
-				return true;
-			}
+		if(IsUnused(streamId)){
+			RemoveModel(streamId);
+			return true;
 		}
 	}
 	return ms_numVehiclesLoaded > 7 && RemoveLoadedVehicle();
