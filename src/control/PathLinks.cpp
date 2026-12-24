@@ -145,6 +145,34 @@ FindDeadEnds(CPathFind *paths)
 	}while(cont);
 }
 
+static void
+ConnectCarNodeToExternal(CPathFind *paths, CTempNode *tempnodes, int i, int j)
+{
+	int k;
+
+	// IMPROVE: use a goto here
+	// Find existing car path link
+	for(k = 0; k < paths->m_numCarPathLinks; k++){
+		if(IsSameLink(paths, tempnodes, j, k)){
+			paths->m_carPathConnections[paths->m_numConnections] = k;
+			k = paths->m_numCarPathLinks;
+		}
+	}
+	// k is m_numCarPathLinks+1 if we found one
+	if(k == paths->m_numCarPathLinks){
+		paths->m_carPathLinks[paths->m_numCarPathLinks].dir.x = tempnodes[j].dirX;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].dir.y = tempnodes[j].dirY;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].pos.x = tempnodes[j].pos.x;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].pos.y = tempnodes[j].pos.y;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].pathNodeIndex = i;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].numLeftLanes = tempnodes[j].numLeftLanes;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].numRightLanes = tempnodes[j].numRightLanes;
+		paths->m_carPathLinks[paths->m_numCarPathLinks].trafficLightType = 0;
+		assert(paths->m_numCarPathLinks <= NUM_CARPATHLINKS);
+		paths->m_carPathConnections[paths->m_numConnections] = paths->m_numCarPathLinks++;
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -312,27 +340,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 			m_connectionFlags[m_numConnections].flags = 0;
 
 			if(type == PATH_CAR){
-				// IMPROVE: use a goto here
-				// Find existing car path link
-				for(k = 0; k < m_numCarPathLinks; k++){
-					if(IsSameLink(this, tempnodes, j, k)){
-						m_carPathConnections[m_numConnections] = k;
-						k = m_numCarPathLinks;
-					}
-				}
-				// k is m_numCarPathLinks+1 if we found one
-				if(k == m_numCarPathLinks){
-					m_carPathLinks[m_numCarPathLinks].dir.x = tempnodes[j].dirX;
-					m_carPathLinks[m_numCarPathLinks].dir.y = tempnodes[j].dirY;
-					m_carPathLinks[m_numCarPathLinks].pos.x = tempnodes[j].pos.x;
-					m_carPathLinks[m_numCarPathLinks].pos.y = tempnodes[j].pos.y;
-					m_carPathLinks[m_numCarPathLinks].pathNodeIndex = i;
-					m_carPathLinks[m_numCarPathLinks].numLeftLanes = tempnodes[j].numLeftLanes;
-					m_carPathLinks[m_numCarPathLinks].numRightLanes = tempnodes[j].numRightLanes;
-					m_carPathLinks[m_numCarPathLinks].trafficLightType = 0;
-					assert(m_numCarPathLinks <= NUM_CARPATHLINKS);
-					m_carPathConnections[m_numConnections] = m_numCarPathLinks++;
-				}
+				ConnectCarNodeToExternal(this, tempnodes, i, j);
 			}
 
 			m_pathNodes[i].numLinks++;
