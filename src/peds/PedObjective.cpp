@@ -568,6 +568,19 @@ TakeGunForSpeedingPlayer(CPed *ped)
 	}
 }
 
+static void
+HitTarget(CPed *ped)
+{
+	ped->SetMoveState(PEDMOVE_STILL);
+	ped->SetAttack(ped->m_pedInObjective);
+	ped->m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
+		ped->m_pedInObjective->GetPosition().x, ped->m_pedInObjective->GetPosition().y,
+		ped->GetPosition().x, ped->GetPosition().y);
+	ped->SetShootTimer(CGeneral::GetRandomNumberInRange(0.0f, 500.0f));
+	ped->SetAttackTimer(CGeneral::GetRandomNumberInRange(0.0f, 1500.0f));
+	ped->bObstacleShowedUpDuringKillObjective = false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -870,14 +883,7 @@ CPed::ProcessObjective(void)
 					}
 					bIsDucking = false;
 				} else if (wepRange <= 5.0f) {
-					SetMoveState(PEDMOVE_STILL);
-					SetAttack(m_pedInObjective);
-					m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
-						m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y,
-						GetPosition().x, GetPosition().y);
-					SetShootTimer(CGeneral::GetRandomNumberInRange(0.0f, 500.0f));
-					SetAttackTimer(CGeneral::GetRandomNumberInRange(0.0f, 1500.0f));
-					bObstacleShowedUpDuringKillObjective = false;
+					HitTarget(this);
 
 				} else {
 					CVector target;
