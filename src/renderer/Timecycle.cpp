@@ -129,13 +129,8 @@ ReadNextLine(char *line, int &bi)
 	bi++;
 }
 
-void
-CTimeCycle::Initialise(void)
+struct TimeCycleValues
 {
-	int w, h;
-	int bi;
-	char line[1040];
-
 	int ambR, ambG, ambB;
 	int dirR, dirG, dirB;
 	int skyTopR, skyTopG, skyTopB;
@@ -149,6 +144,37 @@ CTimeCycle::Initialise(void)
 	int fluffyTopR, fluffyTopG, fluffyTopB;
 	int fluffyBotR, fluffyBotG, fluffyBotB;
 	float blurR, blurG, blurB, blurA;
+};
+
+static void
+ReadValuesOfHour(const char *line, TimeCycleValues &values)
+{
+	sscanf(line, "%d %d %d  %d %d %d  %d %d %d  %d %d %d "
+	             "%d %d %d  %d %d %d  %f %f %f %d %d %d %f %f %f "
+	             "%d %d %d  %d %d %d  %d %d %d  %f %f %f %f",
+		&values.ambR, &values.ambG, &values.ambB,
+		 &values.dirR, &values.dirG, &values.dirB,
+		 &values.skyTopR, &values.skyTopG, &values.skyTopB,
+		 &values.skyBotR, &values.skyBotG, &values.skyBotB,
+		&values.sunCoreR, &values.sunCoreG, &values.sunCoreB,
+		 &values.sunCoronaR, &values.sunCoronaG, &values.sunCoronaB,
+		 &values.sunSz, &values.sprSz, &values.sprBght,
+		 &values.shad, &values.lightShad, &values.treeShad,
+		 &values.farClp, &values.fogSt, &values.lightGnd,
+		&values.cloudR, &values.cloudG, &values.cloudB,
+		 &values.fluffyTopR, &values.fluffyTopG, &values.fluffyTopB,
+		 &values.fluffyBotR, &values.fluffyBotG, &values.fluffyBotB,
+		 &values.blurR, &values.blurG, &values.blurB, &values.blurA);
+}
+
+void
+CTimeCycle::Initialise(void)
+{
+	int w, h;
+	int bi;
+	char line[1040];
+
+	TimeCycleValues values;
 
 	debug("Intialising CTimeCycle...\n");
 
@@ -162,63 +188,48 @@ CTimeCycle::Initialise(void)
 		for(h = 0; h < NUMHOURS; h++){
 			ReadNextLine(line, bi);
 
-			sscanf(line, "%d %d %d  %d %d %d  %d %d %d  %d %d %d "
-			             "%d %d %d  %d %d %d  %f %f %f %d %d %d %f %f %f "
-			             "%d %d %d  %d %d %d  %d %d %d  %f %f %f %f",
-				&ambR, &ambG, &ambB,
-				 &dirR, &dirG, &dirB,
-				 &skyTopR, &skyTopG, &skyTopB,
-				 &skyBotR, &skyBotG, &skyBotB,
-				&sunCoreR, &sunCoreG, &sunCoreB,
-				 &sunCoronaR, &sunCoronaG, &sunCoronaB,
-				 &sunSz, &sprSz, &sprBght,
-				 &shad, &lightShad, &treeShad,
-				 &farClp, &fogSt, &lightGnd,
-				&cloudR, &cloudG, &cloudB,
-				 &fluffyTopR, &fluffyTopG, &fluffyTopB,
-				 &fluffyBotR, &fluffyBotG, &fluffyBotB,
-				 &blurR, &blurG, &blurB, &blurA);
+			ReadValuesOfHour(line, values);
 
-			m_nAmbientRed[h][w] = ambR;
-			m_nAmbientGreen[h][w] = ambG;
-			m_nAmbientBlue[h][w] = ambB;
-			m_nDirectionalRed[h][w] = dirR;
-			m_nDirectionalGreen[h][w] = dirG;
-			m_nDirectionalBlue[h][w] = dirB;
-			m_nSkyTopRed[h][w] = skyTopR;
-			m_nSkyTopGreen[h][w] = skyTopG;
-			m_nSkyTopBlue[h][w] = skyTopB;
-			m_nSkyBottomRed[h][w] = skyBotR;
-			m_nSkyBottomGreen[h][w] = skyBotG;
-			m_nSkyBottomBlue[h][w] = skyBotB;
-			m_nSunCoreRed[h][w] = sunCoreR;
-			m_nSunCoreGreen[h][w] = sunCoreG;
-			m_nSunCoreBlue[h][w] = sunCoreB;
-			m_nSunCoronaRed[h][w] = sunCoronaR;
-			m_nSunCoronaGreen[h][w] = sunCoronaG;
-			m_nSunCoronaBlue[h][w] = sunCoronaB;
-			m_fSunSize[h][w] = sunSz;
-			m_fSpriteSize[h][w] = sprSz;
-			m_fSpriteBrightness[h][w] = sprBght;
-			m_nShadowStrength[h][w] = shad;
-			m_nLightShadowStrength[h][w] = lightShad;
-			m_nTreeShadowStrength[h][w] = treeShad;
-			m_fFarClip[h][w] = farClp;
-			m_fFogStart[h][w] = fogSt;
-			m_fLightsOnGroundBrightness[h][w] = lightGnd;
-			m_nLowCloudsRed[h][w] = cloudR;
-			m_nLowCloudsGreen[h][w] = cloudG;
-			m_nLowCloudsBlue[h][w] = cloudB;
-			m_nFluffyCloudsTopRed[h][w] = fluffyTopR;
-			m_nFluffyCloudsTopGreen[h][w] = fluffyTopG;
-			m_nFluffyCloudsTopBlue[h][w] = fluffyTopB;
-			m_nFluffyCloudsBottomRed[h][w] = fluffyBotR;
-			m_nFluffyCloudsBottomGreen[h][w] = fluffyBotG;
-			m_nFluffyCloudsBottomBlue[h][w] = fluffyBotB;
-			m_fBlurRed[h][w] = blurR;
-			m_fBlurGreen[h][w] = blurG;
-			m_fBlurBlue[h][w] = blurB;
-			m_fBlurAlpha[h][w] = blurA;
+			m_nAmbientRed[h][w] = values.ambR;
+			m_nAmbientGreen[h][w] = values.ambG;
+			m_nAmbientBlue[h][w] = values.ambB;
+			m_nDirectionalRed[h][w] = values.dirR;
+			m_nDirectionalGreen[h][w] = values.dirG;
+			m_nDirectionalBlue[h][w] = values.dirB;
+			m_nSkyTopRed[h][w] = values.skyTopR;
+			m_nSkyTopGreen[h][w] = values.skyTopG;
+			m_nSkyTopBlue[h][w] = values.skyTopB;
+			m_nSkyBottomRed[h][w] = values.skyBotR;
+			m_nSkyBottomGreen[h][w] = values.skyBotG;
+			m_nSkyBottomBlue[h][w] = values.skyBotB;
+			m_nSunCoreRed[h][w] = values.sunCoreR;
+			m_nSunCoreGreen[h][w] = values.sunCoreG;
+			m_nSunCoreBlue[h][w] = values.sunCoreB;
+			m_nSunCoronaRed[h][w] = values.sunCoronaR;
+			m_nSunCoronaGreen[h][w] = values.sunCoronaG;
+			m_nSunCoronaBlue[h][w] = values.sunCoronaB;
+			m_fSunSize[h][w] = values.sunSz;
+			m_fSpriteSize[h][w] = values.sprSz;
+			m_fSpriteBrightness[h][w] = values.sprBght;
+			m_nShadowStrength[h][w] = values.shad;
+			m_nLightShadowStrength[h][w] = values.lightShad;
+			m_nTreeShadowStrength[h][w] = values.treeShad;
+			m_fFarClip[h][w] = values.farClp;
+			m_fFogStart[h][w] = values.fogSt;
+			m_fLightsOnGroundBrightness[h][w] = values.lightGnd;
+			m_nLowCloudsRed[h][w] = values.cloudR;
+			m_nLowCloudsGreen[h][w] = values.cloudG;
+			m_nLowCloudsBlue[h][w] = values.cloudB;
+			m_nFluffyCloudsTopRed[h][w] = values.fluffyTopR;
+			m_nFluffyCloudsTopGreen[h][w] = values.fluffyTopG;
+			m_nFluffyCloudsTopBlue[h][w] = values.fluffyTopB;
+			m_nFluffyCloudsBottomRed[h][w] = values.fluffyBotR;
+			m_nFluffyCloudsBottomGreen[h][w] = values.fluffyBotG;
+			m_nFluffyCloudsBottomBlue[h][w] = values.fluffyBotB;
+			m_fBlurRed[h][w] = values.blurR;
+			m_fBlurGreen[h][w] = values.blurG;
+			m_fBlurBlue[h][w] = values.blurB;
+			m_fBlurAlpha[h][w] = values.blurA;
 		}
 
 	m_FogReduction = 0;
