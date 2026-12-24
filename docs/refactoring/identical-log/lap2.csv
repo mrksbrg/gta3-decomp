@@ -2332,3 +2332,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,ProcessDoorOpenCloseAnimation,src/vehicles/CarDoorAnim.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CWeapon::Fire,src/weapons/WeaponFire.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::SetInvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::SetInvestigateEvent differs
+2026-12-24,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,

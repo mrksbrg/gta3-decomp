@@ -81,6 +81,20 @@ ChooseIdleAnim(AnimationId &animToPlay)
 		animToPlay = ANIM_STD_XPRESS_SCRATCH;
 }
 
+static bool
+IsDoneInvestigating(CPed *ped)
+{
+	if (ped->m_nWaitState == WAITSTATE_TURN180)
+		return true;
+
+	if (CTimer::GetTimeInMilliseconds() > ped->m_chatTimer) {
+
+		FinishInvestigating(ped);
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -88,14 +102,8 @@ CPed::InvestigateEvent(void)
 	AnimationId animToPlay;
 	AssocGroupId animGroup;
 
-	if (m_nWaitState == WAITSTATE_TURN180)
+	if (IsDoneInvestigating(this))
 		return;
-
-	if (CTimer::GetTimeInMilliseconds() > m_chatTimer) {
-
-		FinishInvestigating(this);
-		return;
-	}
 
 	CVector2D vecDist = m_eventOrThreat - GetPosition();
 	float distSqr = vecDist.MagnitudeSqr();
