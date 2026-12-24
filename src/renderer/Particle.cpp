@@ -555,6 +555,13 @@ void CParticle::Initialise()
 	debug("CParticle ready");
 }
 
+template<int32 N> static void
+DestroyTextures(RwTexture *(&textures)[N])
+{
+	for ( int32 i = 0; i < N; i++ )
+		DestroyTexture(textures[i]);
+}
+
 void CParticle::Shutdown()
 {
 	debug("Shutting down CParticle...");
