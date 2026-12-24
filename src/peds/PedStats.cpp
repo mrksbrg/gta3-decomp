@@ -39,6 +39,12 @@ CPedStats::Shutdown(void)
 	debug("CPedStats shut down\n");
 }
 
+static bool
+IsSeparator(const char *buf, ssize_t bp)
+{
+	return buf[bp] == '\r' || buf[bp] == ',' || buf[bp] == '\t';
+}
+
 void
 CPedStats::LoadPedStats(void)
 {
@@ -61,7 +67,7 @@ CPedStats::LoadPedStats(void)
 	for(bp = 0; bp < buflen; ){
 		// read file line by line
 		for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
-			if(buf[bp] == '\r' || buf[bp] == ',' || buf[bp] == '\t')
+			if(IsSeparator(buf, bp))
 				line[linelen++] = ' ';
 			else
 				line[linelen++] = buf[bp];
