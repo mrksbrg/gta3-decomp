@@ -1184,6 +1184,13 @@ IsWithinWidthOfZone(const CVector &pos, int32 zone)
 		&& pos.x < ZonePrint[zone].rect.right;
 }
 
+static bool
+IsWithinHeightOfZone(const CVector &pos, int32 zone)
+{
+	return pos.y > ZonePrint[zone].rect.bottom
+		&& pos.y < ZonePrint[zone].rect.top;
+}
+
 void
 DisplayGameDebugText()
 {
@@ -1293,8 +1300,7 @@ DisplayGameDebugText()
 		for ( int32 i = 0; i < ARRAY_SIZE(ZonePrint)-1; i++ )
 		{
 			if ( IsWithinWidthOfZone(pos, i)
-				&& pos.y > ZonePrint[i].rect.bottom
-				&& pos.y < ZonePrint[i].rect.top )
+				&& IsWithinHeightOfZone(pos, i) )
 			{
 				ZoneId = i;
 			}
