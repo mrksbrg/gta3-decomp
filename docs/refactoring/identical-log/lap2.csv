@@ -1877,3 +1877,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectorList.cpp: CPhysical::ProcessCollisionSectorList differs
 2026-12-24,,D,CPhysical::ProcessCollisionSectorList,src/entities/PhysicalSectorList.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectorList.cpp: CPhysical::ProcessCollisionSectorList differs
 2026-12-24,,E,CPhysical::ProcessShiftSectorList,src/entities/PhysicalShift.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPedPath::CalcPedRoute,src/control/PathPedRoute.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathPedRoute.cpp: AddNodesAround is new; CPedPath::CalcPedRoute differs

@@ -70,6 +70,31 @@ StartPathList(CPedPathNode *pEndPathNode, CPedPathNode *pathNodesList)
 	pathNodesList[0].prev = pEndPathNode;
 }
 
+static void
+AddNodesAround(CPedPathNode (*pathNodes)[40], CPedPathNode *pathNodesList, CPedPathNode *pNode, int32 pathNodeIndex)
+{
+	const uint8 nodeIdX = pNode->nodeIdX;
+	const uint8 nodeIdY = pNode->nodeIdY;
+	if (nodeIdX > 0) {
+		CPedPath::AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY], pathNodeIndex + 5, pathNodesList);
+		if (nodeIdY > 0)
+			CPedPath::AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY - 1], pathNodeIndex + 7, pathNodesList);
+		if (nodeIdY < 39)
+			CPedPath::AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY + 1], pathNodeIndex + 7, pathNodesList);
+	}
+	if (nodeIdX < 39) {
+		CPedPath::AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY], pathNodeIndex + 5, pathNodesList);
+		if (nodeIdY > 0)
+			CPedPath::AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY - 1], pathNodeIndex + 7, pathNodesList);
+		if (nodeIdY < 39)
+			CPedPath::AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY + 1], pathNodeIndex + 7, pathNodesList);
+	}
+	if (nodeIdY > 0)
+		CPedPath::AddNodeToPathList(&pathNodes[nodeIdX][nodeIdY - 1], pathNodeIndex + 5, pathNodesList);
+	if (nodeIdY < 39)
+		CPedPath::AddNodeToPathList(&pathNodes[nodeIdX][nodeIdY + 1], pathNodeIndex + 5, pathNodesList);
+}
+
 bool 
 CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVector *pointPoses, int16 *pointsFound, int16 maxPoints)
 {
@@ -110,26 +135,7 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	{
 		pPreviousNode = pathNodesList[pathNodeIndex].prev;
 		while (pPreviousNode && pPreviousNode != pStartPathNode) {
-			const uint8 nodeIdX = pPreviousNode->nodeIdX;
-			const uint8 nodeIdY = pPreviousNode->nodeIdY;
-			if (nodeIdX > 0) {
-				AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY], pathNodeIndex + 5, pathNodesList);
-				if (nodeIdY > 0)
-					AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY - 1], pathNodeIndex + 7, pathNodesList);
-				if (nodeIdY < 39)
-					AddNodeToPathList(&pathNodes[nodeIdX - 1][nodeIdY + 1], pathNodeIndex + 7, pathNodesList);
-			}
-			if (nodeIdX < 39) {
-				AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY], pathNodeIndex + 5, pathNodesList);
-				if (nodeIdY > 0)
-					AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY - 1], pathNodeIndex + 7, pathNodesList);
-				if (nodeIdY < 39)
-					AddNodeToPathList(&pathNodes[nodeIdX + 1][nodeIdY + 1], pathNodeIndex + 7, pathNodesList);
-			}
-			if (nodeIdY > 0)
-				AddNodeToPathList(&pathNodes[nodeIdX][nodeIdY - 1], pathNodeIndex + 5, pathNodesList);
-			if (nodeIdY < 39)
-				AddNodeToPathList(&pathNodes[nodeIdX][nodeIdY + 1], pathNodeIndex + 5, pathNodesList);
+			AddNodesAround(pathNodes, pathNodesList, pPreviousNode, pathNodeIndex);
 			pPreviousNode = pPreviousNode->prev;
 			if (!pPreviousNode)
 				break;
