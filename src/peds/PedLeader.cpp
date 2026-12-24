@@ -341,6 +341,12 @@ MustStayHere(CPed *ped)
 	return ped->GetIsOnScreen() || ped->m_leaveCarTimer > CTimer::GetTimeInMilliseconds();
 }
 
+static bool
+IsAtOtherLevel(const CVector &zCorrectedPos, const CVector &warpToPos, const CVector &appropriatePos)
+{
+	return Abs(zCorrectedPos.z - warpToPos.z) >= 3.0f && Abs(zCorrectedPos.z - appropriatePos.z) >= 3.0f;
+}
+
 bool
 CPed::WarpPedToNearLeaderOffScreen(void)
 {
@@ -360,7 +366,7 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 		appropriatePos += halfNormalizedDist;
 		CPedPlacement::FindZCoorForPed(&zCorrectedPos);
 
-		if (Abs(zCorrectedPos.z - warpToPos.z) >= 3.0f && Abs(zCorrectedPos.z - appropriatePos.z) >= 3.0f)
+		if (IsAtOtherLevel(zCorrectedPos, warpToPos, appropriatePos))
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
@@ -392,7 +398,7 @@ CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 		appropriatePos += halfNormalizedDist;
 		CPedPlacement::FindZCoorForPed(&zCorrectedPos);
 
-		if (Abs(zCorrectedPos.z - warpToPos.z) >= 3.0f && Abs(zCorrectedPos.z - appropriatePos.z) >= 3.0f)
+		if (IsAtOtherLevel(zCorrectedPos, warpToPos, appropriatePos))
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
