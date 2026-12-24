@@ -77,3 +77,5 @@ src/core/CameraObbe.cpp,src/core/Camera.cpp,281438906c
 src/core/CameraShared.h,src/core/Camera.cpp,281438906c
 src/core/WorldFindInCube.cpp,src/core/WorldFind.cpp,86ebf22808
 src/core/WorldTestSphere.cpp,src/core/WorldFind.cpp,86ebf22808
+src/core/WorldLineOfSightClear.cpp,src/core/WorldLineOfSight.cpp,7e1a765839
+src/core/WorldVerticalLine.cpp,src/core/WorldLineOfSight.cpp,7e1a765839
