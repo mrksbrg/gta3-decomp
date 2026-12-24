@@ -449,6 +449,13 @@ ShowPlayer(CCamera *camera)
 	}
 }
 
+static bool
+HasVehicleFallenIntoWater(CCamera *camera, bool boatTarget)
+{
+	return camera->Cams[camera->ActiveCam].IsTargetInWater(camera->Cams[camera->ActiveCam].Source) && !boatTarget &&
+	       !camera->Cams[camera->ActiveCam].CamTargetEntity->IsPed();
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -661,8 +668,7 @@ CCamera::CamControl(void)
 				WellBufferMe(CloseInCarHeightTarget, &Cams[ActiveCam].m_fCloseInCarHeightOffset, &Cams[ActiveCam].m_fCloseInCarHeightOffsetSpeed, 0.1f, 0.25f, false);
 
 				// Fallen into water
-				if(Cams[ActiveCam].IsTargetInWater(Cams[ActiveCam].Source) && !boatTarget &&
-				   !Cams[ActiveCam].CamTargetEntity->IsPed())
+				if(HasVehicleFallenIntoWater(this, boatTarget))
 					ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
 			}
 		}
