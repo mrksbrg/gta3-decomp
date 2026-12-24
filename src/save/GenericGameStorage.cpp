@@ -489,6 +489,20 @@ GetNameOfSavedGame(int32 slot)
 	return SlotFileName[slot];
 }
 
+static void
+AddBlockToCheckSum(int32 blocksize, uint32 &bytes_processed)
+{
+	CheckSum += ((uint8*)&blocksize)[0];
+	CheckSum += ((uint8*)&blocksize)[1];
+	CheckSum += ((uint8*)&blocksize)[2];
+	CheckSum += ((uint8*)&blocksize)[3];
+	uint8 *_work_buf = work_buff;
+	for (int i = 0; i < align4bytes(blocksize); i++) {
+		CheckSum += *_work_buf++;
+		bytes_processed++;
+	}
+}
+
 bool
 CheckDataNotCorrupt(int32 slot, char *name)
 {
@@ -520,15 +534,7 @@ CheckDataNotCorrupt(int32 slot, char *name)
 			return false;
 		}
 
-		CheckSum += ((uint8*)&blocksize)[0];
-		CheckSum += ((uint8*)&blocksize)[1];
-		CheckSum += ((uint8*)&blocksize)[2];
-		CheckSum += ((uint8*)&blocksize)[3];
-		uint8 *_work_buf = work_buff;
-		for (int i = 0; i < align4bytes(blocksize); i++) {
-			CheckSum += *_work_buf++;
-			bytes_processed++;
-		}
+		AddBlockToCheckSum(blocksize, bytes_processed);
 
 		if (blocknum == 0)
 			memcpy(&level, work_buff+4, sizeof(level));
