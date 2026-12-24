@@ -60,6 +60,12 @@ RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
 		firstPed = currentPed;
 }
 
+static bool
+LiesInReach(float angleDiff, float distance)
+{
+	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -93,7 +99,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		currentPedState = currentPed->m_nPedState;
 
 		if (currentPed->OnGroundOrGettingUp()) {
-			if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
+			if (LiesInReach(angleDiff, distance)) {
 				if (currentPedState == PED_DEAD) {
 					RememberFirst(foundDead, deadPed, currentPed);
 				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
