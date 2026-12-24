@@ -91,4 +91,4 @@ mac-089,src/extras/postfx.cpp,smell nested and complex functions,2026-12-24 05:1
 mac-090,src/audio/AudioLogicScriptObject.cpp,function cAudioManager::ProcessOneShotScriptObject,2026-12-24 10:22,5871d3f017,4.81,4,2026-12-24 10:23,3a25235651,4.82,kept
 mac-091,src/control/SceneEditSelect.cpp,smell nested and complex functions,2026-12-24 10:23,6db995b300,9.38,2,2026-12-24 10:24,ae504bd927,10.0,kept
 mac-092,src/renderer/Sprite2d.cpp,function CSprite2d::SetVertices,2026-12-24 11:23,64f96ced33,8.54,3,2026-12-24 11:23,47e47aa826,9.09,kept
-mac-093,src/modelinfo/VehicleModelInfo.cpp,function CVehicleModelInfo::SetAtomicRendererCB_BigVehicle,2026-12-24 11:24,965387d68b,8.34,,,,,open
+mac-093,src/modelinfo/VehicleModelInfo.cpp,function CVehicleModelInfo::SetAtomicRendererCB_BigVehicle,2026-12-24 11:24,965387d68b,8.34,2,2026-12-24 11:24,a8d940279e,8.47,kept
