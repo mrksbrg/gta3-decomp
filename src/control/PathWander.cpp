@@ -43,11 +43,25 @@ FindCloserLink(CPathFind *paths, int node1, CVector &coors, float &closestDist, 
 	}
 }
 
+static void
+FindCloserLinkOfRoad(CPathFind *paths, int16 *nodeIndices, CVector &coors, float &closestDist, CTreadable *&closestMapObj)
+{
+	int j;
+	int node1;
+
+	for(j = 0; j < 12; j++){
+		node1 = nodeIndices[j];
+		if(node1 < 0)
+			break;
+		// FIX: game uses ThePaths here explicitly
+		FindCloserLink(paths, node1, coors, closestDist, closestMapObj);
+	}
+}
+
 CTreadable*
 CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 {
-	int i, j;
-	int node1;
+	int i;
 	CTreadable *closestMapObj = nil;
 	float closestDist = 10000.0f;
 
@@ -58,13 +72,7 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 		CVector vDist = mapObj->GetPosition() - coors;
 		float fDist = GetRoughDistance(vDist);
 		if(IsNearEnough(fDist, closestDist))
-			for(j = 0; j < 12; j++){
-				node1 = mapObj->m_nodeIndices[type][j];
-				if(node1 < 0)
-					break;
-				// FIX: game uses ThePaths here explicitly
-				FindCloserLink(this, node1, coors, closestDist, closestMapObj);
-			}
+			FindCloserLinkOfRoad(this, mapObj->m_nodeIndices[type], coors, closestDist, closestMapObj);
 	}
 	return closestMapObj;
 }
