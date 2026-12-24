@@ -312,6 +312,12 @@ MergeWithNearestNode(CPathFind *paths, CTempNode *tempnodes, int nearestId, cons
 }
 
 static void
+CalcCoorsOfNode(CPathFind *paths, const CPathInfoForObject &node, int id, CVector *out)
+{
+	paths->CalcNodeCoors(node.x, node.y, node.z, id, out);
+}
+
+static void
 AddInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, CVector &CoorsXFormed)
 {
 	int i, j;
@@ -323,12 +329,7 @@ AddInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinf
 		start = 12 * paths->m_mapObjects[i]->GetModelIndex();
 		for(j = 0; j < 12; j++){
 			if(objectpathinfo[start + j].type == NodeTypeIntern){
-				paths->CalcNodeCoors(
-					objectpathinfo[start + j].x,
-					objectpathinfo[start + j].y,
-					objectpathinfo[start + j].z,
-					i,
-					&CoorsXFormed);
+				CalcCoorsOfNode(paths, objectpathinfo[start + j], i, &CoorsXFormed);
 				paths->m_pathNodes[paths->m_numPathNodes].SetPosition(CoorsXFormed);
 				paths->m_pathNodes[paths->m_numPathNodes].objectIndex = i;
 				paths->m_pathNodes[paths->m_numPathNodes].unkBits = 1;
@@ -484,12 +485,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		for(j = 0; j < 12; j++){
 			if(objectpathinfo[start + j].type != NodeTypeExtern)
 				continue;
-			CalcNodeCoors(
-				objectpathinfo[start + j].x,
-				objectpathinfo[start + j].y,
-				objectpathinfo[start + j].z,
-				i,
-				&CoorsXFormed);
+			CalcCoorsOfNode(this, objectpathinfo[start + j], i, &CoorsXFormed);
 
 			// find closest unconnected node
 			nearestId = FindNearestFreeNode(tempnodes, CoorsXFormed, maxdist);
