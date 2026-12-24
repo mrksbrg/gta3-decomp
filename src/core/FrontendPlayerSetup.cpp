@@ -179,10 +179,16 @@ IsMouseOnBackButton(CMenuManager *menu)
 }
 
 static bool
-IsMouseOnArrowDown(CMenuManager *menu)
+IsMouseInScrollBarColumn(CMenuManager *menu)
 {
 	return menu->m_nMousePosX > MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 2)
-	       && menu->m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - PLAYERSETUP_SCROLLBAR_WIDTH - 2)
+	       && menu->m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - PLAYERSETUP_SCROLLBAR_WIDTH - 2);
+}
+
+static bool
+IsMouseOnArrowDown(CMenuManager *menu)
+{
+	return IsMouseInScrollBarColumn(menu)
 	       && menu->m_nMousePosY > SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM + PLAYERSETUP_SCROLLBUTTON_HEIGHT + 1)
 	       && menu->m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(PLAYERSETUP_LIST_BOTTOM);
 }
@@ -473,8 +479,7 @@ CMenuManager::DrawPlayerSetupScreen()
 
 			m_nHoverOption = HOVEROPTION_USESKIN;
 
-		} else if (m_nMousePosX > MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 2)
-			&& m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - PLAYERSETUP_SCROLLBAR_WIDTH - 2)
+		} else if (IsMouseInScrollBarColumn(this)
 			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_TOP)
 			&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)) {
 			if (m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
@@ -484,8 +489,7 @@ CMenuManager::DrawPlayerSetupScreen()
 			if (m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_UP && m_nHoverOption != HOVEROPTION_CLICKED_SCROLL_DOWN)
 				m_nHoverOption = HOVEROPTION_OVER_SCROLL_DOWN;
 
-		} else if (m_nMousePosX > MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 2)
-			&& m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - PLAYERSETUP_SCROLLBAR_WIDTH - 2)
+		} else if (IsMouseInScrollBarColumn(this)
 				&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 3)
 #ifdef FIX_BUGS
 				&& m_nMousePosY < MENU_Y(PLAYERSETUP_LIST_BODY_TOP + m_nScrollbarTopMargin)) {
@@ -494,8 +498,7 @@ CMenuManager::DrawPlayerSetupScreen()
 #endif
 			m_nHoverOption = HOVEROPTION_PAGEUP;
 
-		} else if (m_nMousePosX > MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - 2)
-			&& m_nMousePosX < MENU_X_RIGHT_ALIGNED(PLAYERSETUP_LIST_RIGHT - PLAYERSETUP_SCROLLBAR_WIDTH - 2)
+		} else if (IsMouseInScrollBarColumn(this)
 #ifdef FIX_BUGS
 			&& m_nMousePosY > MENU_Y(PLAYERSETUP_LIST_BODY_TOP - 8 + m_nScrollbarTopMargin + scrollbarHeight)
 #else

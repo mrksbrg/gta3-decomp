@@ -1263,3 +1263,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
 2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CMenuManager::DrawPlayerSetupScreen,src/core/Frontend.h src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
+2026-12-24,,D,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs; CMenuManager::DrawPlayerSetupScreen is new; IsMouseInScrollBarColumn is new
