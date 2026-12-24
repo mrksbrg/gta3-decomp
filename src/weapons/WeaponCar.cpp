@@ -38,12 +38,18 @@ UseRoundFromCar(CWeapon *weapon)
 	if ( weapon->m_nAmmoTotal < 25000 && weapon->m_nAmmoTotal > 0 ) weapon->m_nAmmoTotal--;
 }
 
+static bool
+CannotFire(CWeapon *weapon)
+{
+	return weapon->m_eWeaponState != WEAPONSTATE_READY && weapon->m_eWeaponState != WEAPONSTATE_FIRING;
+}
+
 bool
 CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 {
 	ASSERT(shooter!=nil);
 
-	if ( m_eWeaponState != WEAPONSTATE_READY && m_eWeaponState != WEAPONSTATE_FIRING )
+	if ( CannotFire(this) )
 		return false;
 
 	if ( m_nAmmoInClip <= 0 )
