@@ -64,12 +64,6 @@ cMusicManager::PlayerInCar()
 	return IsRadioInPlayerVehicle();
 }
 
-static bool
-IsNoTrackChosen(cMusicManager *manager)
-{
-	return manager->m_nRadioInCar == NO_TRACK || (CReplay::IsPlayingBack() && !AudioManager.m_bIsPaused);
-}
-
 uint8
 cMusicManager::GetRadioInCar(void)
 {
@@ -78,7 +72,7 @@ cMusicManager::GetRadioInCar(void)
 		CVehicle *veh = FindPlayerVehicle();
 		if (veh != nil){
 			if (UsesPoliceRadio(veh)) {
-				if (IsNoTrackChosen(this))
+				if (m_nRadioInCar == NO_TRACK || (CReplay::IsPlayingBack() && !AudioManager.m_bIsPaused))
 					return POLICE_RADIO;
 				return m_nRadioInCar;
 			} else return veh->m_nRadioStation;
