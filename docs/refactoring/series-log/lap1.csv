@@ -152,3 +152,4 @@ lap1-150,src/core/StreamingTraffic.cpp,function MakeRoomForVehicle,2026-12-24 02
 lap1-151,src/core/main.cpp,function DisplayGameDebugText,2026-12-24 04:38,413b1f3d51,3.55,2,2026-12-24 04:38,8ee7b4eef4,3.7,kept
 lap1-152,src/core/CamAim.cpp,function CCam::Process_Sniper,2026-12-24 04:39,61ef7996ee,6.63,0,2026-12-24 04:39,a748692521,6.63,undone
 lap1-153,src/renderer/Particle.cpp,function CParticle::Initialise,2026-12-24 08:53,7c90ee2aa6,7.51,2,2026-12-24 08:53,88bfb6c438,7.11,undone
+lap1-154,src/renderer/Particle.cpp,function CParticle::Shutdown,2026-12-24 08:54,3ddf8f71ec,7.51,,,,,open
