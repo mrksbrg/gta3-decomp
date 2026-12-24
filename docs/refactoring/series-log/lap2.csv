@@ -174,4 +174,4 @@ lap2-172,src/peds/PedDamage.cpp,smell InflictDamage holds every kind of damage a
 lap2-173,src/peds/PedCollide.cpp,smell simpler questions when two peds meet,2026-12-24 15:38,d19b14b6b2,4.42,2,2026-12-24 15:39,72675232ff,4.81,kept
 lap2-174,src/weapons/WeaponImpact.cpp,smell one way to make sparks,2026-12-24 15:39,e2efea639b,6.99,1,2026-12-24 15:40,57f7693d5d,7.0,kept
 lap2-175,src/renderer/HudDraw.cpp,smell smaller parts of the vehicle name and the pager,2026-12-24 15:40,d60169692a,4.02,2,2026-12-24 15:40,7463b546d4,4.04,kept
-lap2-176,src/peds/PedCollide.cpp,smell CollideWithPed asks too much at once,2026-12-24 15:48,1bb9570365,4.81,,,,,open
+lap2-176,src/peds/PedCollide.cpp,smell CollideWithPed asks too much at once,2026-12-24 15:48,1bb9570365,4.81,6,2026-12-24 15:50,d000f188f6,5.05,kept
