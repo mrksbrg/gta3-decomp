@@ -201,19 +201,6 @@ RegenerateAtDestination(int safeZone)
 	CPopulation::RegenerationFront.Normalise();
 }
 
-static void
-FindPlaceOfChange(CVector &findSafeZoneAround, bool forceIndustrialZone)
-{
-	if (forceIndustrialZone) {
-		// Commercial to industrial transition area on Callahan Bridge
-		findSafeZoneAround.x = 690.0f;
-		findSafeZoneAround.y = -920.0f;
-		findSafeZoneAround.z = 42.0f;
-	} else {
-		findSafeZoneAround = FindPlayerCoors();
-	}
-}
-
 void
 CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool forceIndustrialZone)
 {
@@ -222,7 +209,14 @@ CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool f
 	CVector findSafeZoneAround;
 	int safeZone;
 
-	FindPlaceOfChange(findSafeZoneAround, forceIndustrialZone);
+	if (forceIndustrialZone) {
+		// Commercial to industrial transition area on Callahan Bridge
+		findSafeZoneAround.x = 690.0f;
+		findSafeZoneAround.y = -920.0f;
+		findSafeZoneAround.z = 42.0f;
+	} else {
+		findSafeZoneAround = FindPlayerCoors();
+	}
 	eLevelName level;
 	FindCollisionZoneForCoors(&findSafeZoneAround, &safeZone, &level);
 
