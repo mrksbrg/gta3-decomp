@@ -114,6 +114,21 @@ DrawOtherEdgesOfBox(const CVector *verts)
 		0xFFFFFFFF, 0xFFFFFFFF);
 }
 
+static void
+DrawLine(const CMatrix &mat, const CColModel &colModel, int i, CVector *verts)
+{
+	verts[0] = colModel.lines[i].p0;
+	verts[1] = colModel.lines[i].p1;
+
+	verts[0] = mat * verts[0];
+	verts[1] = mat * verts[1];
+
+	CLines::RenderLineWithClipping(
+		verts[0].x, verts[0].y, verts[0].z,
+		verts[1].x, verts[1].y, verts[1].z,
+		0x00FFFFFF, 0x00FFFFFF);
+}
+
 void
 CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 {
@@ -231,16 +246,7 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 	}
 
 	for(i = 0; i < colModel.numLines; i++){
-		verts[0] = colModel.lines[i].p0;
-		verts[1] = colModel.lines[i].p1;
-
-		verts[0] = mat * verts[0];
-		verts[1] = mat * verts[1];
-
-		CLines::RenderLineWithClipping(
-			verts[0].x, verts[0].y, verts[0].z,
-			verts[1].x, verts[1].y, verts[1].z,
-			0x00FFFFFF, 0x00FFFFFF);
+		DrawLine(mat, colModel, i, verts);
 	}
 
 	for(i = 0; i < colModel.numBoxes; i++){
