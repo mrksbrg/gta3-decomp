@@ -154,10 +154,16 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	return true;
 }
 
+static bool
+HasExpired(CObject *obj)
+{
+	return obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime;
+}
+
 static void
 RemoveOldTempObject(CObject *obj)
 {
-	if (obj->ObjectCreatedBy == TEMP_OBJECT && CTimer::GetTimeInMilliseconds() > obj->m_nEndOfLifeTime) {
+	if (HasExpired(obj)) {
 		CWorld::Remove(obj);
 		delete obj;
 	}
