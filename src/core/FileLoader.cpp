@@ -250,6 +250,20 @@ LoadColLines(uint8 *&buf, CColModel &model)
 		model.lines = nil;
 }
 
+static void
+LoadColBoxes(uint8 *&buf, CColModel &model)
+{
+	if(model.numBoxes > 0){
+		model.boxes = (CColBox*)RwMalloc(model.numBoxes*sizeof(CColBox));
+		REGISTER_MEMPTR(&model.boxes);
+		for(int i = 0; i < model.numBoxes; i++){
+			model.boxes[i].Set(*(CVector*)buf, *(CVector*)(buf+12), buf[24], buf[25]);
+			buf += 28;
+		}
+	}else
+		model.boxes = nil;
+}
+
 static bool
 IsVertexTooFar(uint8 *buf)
 {
@@ -283,15 +297,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 
 	model.numBoxes = *(int16*)buf;
 	buf += 4;
-	if(model.numBoxes > 0){
-		model.boxes = (CColBox*)RwMalloc(model.numBoxes*sizeof(CColBox));
-		REGISTER_MEMPTR(&model.boxes);
-		for(i = 0; i < model.numBoxes; i++){
-			model.boxes[i].Set(*(CVector*)buf, *(CVector*)(buf+12), buf[24], buf[25]);
-			buf += 28;
-		}
-	}else
-		model.boxes = nil;
+	LoadColBoxes(buf, model);
 
 	int32 numVertices = *(int16*)buf;
 	buf += 4;
