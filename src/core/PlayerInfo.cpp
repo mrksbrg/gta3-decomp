@@ -519,6 +519,12 @@ IsCarInReach(CVehicle *car, float dist)
 	return dist <= 10.0f && !CCranes::IsThisCarBeingCarriedByAnyCrane(car);
 }
 
+static bool
+IsUnusableCar(CVehicle *car)
+{
+	return !car->bUsesCollision || !car->IsVehicle();
+}
+
 void
 CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, float unk2, float unk3, float unk4, float* lastCloseness, CVehicle** closestCarOutput)
 {
@@ -526,7 +532,7 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 		CVehicle *car = (CVehicle*)node->item;
 		if(car->m_scanCode == CWorld::GetCurrentScanCode())
 			continue;
-		if (!car->bUsesCollision || !car->IsVehicle())
+		if (IsUnusableCar(car))
 			continue;
 
 		car->m_scanCode = CWorld::GetCurrentScanCode();
