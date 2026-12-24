@@ -325,6 +325,12 @@ SetParticleRenderStates(void)
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 }
 
+static bool
+IsDrawnAnimated(bool canDraw, tParticleSystemData *psystem)
+{
+	return canDraw && psystem->m_nFinalAnimationFrame != 0;
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -368,7 +374,7 @@ void CParticle::Render()
 			if ( particle->m_nAlpha == 0 )
 				canDraw = false;
 #endif
-			if ( canDraw && psystem->m_nFinalAnimationFrame != 0 && frames != nil )
+			if ( IsDrawnAnimated(canDraw, psystem) && frames != nil )
 			{
 				RwRaster *curFrame = frames[particle->m_nCurrentFrame];
 				if ( prevFrame != curFrame )
