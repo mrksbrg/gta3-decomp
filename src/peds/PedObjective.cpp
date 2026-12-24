@@ -721,6 +721,16 @@ SolicitVehicle(CPed *ped)
 	}
 }
 
+static void
+HailTaxi(CPed *ped)
+{
+	if (!RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_HAILTAXI) && CTimer::GetTimeInMilliseconds() > ped->m_nWaitTimer) {
+		ped->Say(SOUND_PED_TAXI_WAIT);
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HAILTAXI, 4.0f);
+		ped->m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1410,11 +1420,7 @@ CPed::ProcessObjective(void)
 			SolicitVehicle(this);
 			break;
 		case OBJECTIVE_HAIL_TAXI:
-			if (!RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_HAILTAXI) && CTimer::GetTimeInMilliseconds() > m_nWaitTimer) {
-				Say(SOUND_PED_TAXI_WAIT);
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HAILTAXI, 4.0f);
-				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + 2000;
-			}
+			HailTaxi(this);
 			break;
 		case OBJECTIVE_CATCH_TRAIN:
 		{
