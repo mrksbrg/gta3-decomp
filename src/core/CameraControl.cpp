@@ -225,17 +225,23 @@ SmoothPedZoom(CCamera *cam)
 	}
 }
 
+static bool
+IsPlacedBehindPlayer(CCamera *cam, int16 ReqMode)
+{
+	return ReqMode != CCam::MODE_FOLLOWPED &&
+			   ReqMode != CCam::MODE_M16_1STPERSON &&
+			   ReqMode != CCam::MODE_SNIPER &&
+			   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
+			   !cam->m_bUseMouse3rdPerson;
+}
+
 static void
 SwitchToMode(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
 {
 	if(switchByJumpCut){
 		// PS2 just sets m_bCamDirectlyBehind here
 		if(!cam->m_bPlayerIsInGarage || cam->m_bJustCameOutOfGarage){
-			if(ReqMode != CCam::MODE_FOLLOWPED &&
-			   ReqMode != CCam::MODE_M16_1STPERSON &&
-			   ReqMode != CCam::MODE_SNIPER &&
-			   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
-			   !cam->m_bUseMouse3rdPerson)
+			if(IsPlacedBehindPlayer(cam, ReqMode))
 				cam->SetCameraDirectlyBehindForFollowPed_CamOnAString();
 		}
 		JumpCutToMode(cam, ReqMode);
