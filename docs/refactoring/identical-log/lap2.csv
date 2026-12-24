@@ -1529,3 +1529,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CEntity::PreRender,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cMusicManager::PlayFrontEndTrack,src/audio/MusicTracks.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cMusicManager::ServiceAmbience,src/audio/MusicTracks.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerFirstPerson.cpp,identical,19.44.35230,d06a7ceb3560,
