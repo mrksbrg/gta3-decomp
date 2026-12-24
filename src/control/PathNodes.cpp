@@ -229,6 +229,12 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 	return false;
 }
 
+static bool
+IsNearEnough(float fDist, float closestDist)
+{
+	return fDist < 200.0f || fDist < closestDist;
+}
+
 CTreadable*
 CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 {
@@ -243,7 +249,7 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 			continue;
 		CVector vDist = mapObj->GetPosition() - coors;
 		float fDist = Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
-		if(fDist < 200.0f || fDist < closestDist)
+		if(IsNearEnough(fDist, closestDist))
 			for(j = 0; j < 12; j++){
 				node1 = mapObj->m_nodeIndices[type][j];
 				if(node1 < 0)
