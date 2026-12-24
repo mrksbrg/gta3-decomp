@@ -105,21 +105,23 @@ FindFreeVehicleSlot(void)
 	return i;
 }
 
+static int
+FindVehicleToRemove(void)
+{
+	for(int i = 0; i < MAXVEHICLESLOADED; i++){
+		int id = CStreaming::ms_vehiclesLoaded[CStreaming::ms_lastVehicleDeleted];
+		if(IsVehicleUnused(id))
+			return id;
+		GoToNextVehicleSlot();
+	}
+	return -1;
+}
+
 static bool
 MakeRoomForVehicle(void)
 {
-	int i;
-	int id;
-
 	// find vehicle we can remove
-	for(i = 0; i < MAXVEHICLESLOADED; i++){
-		id = CStreaming::ms_vehiclesLoaded[CStreaming::ms_lastVehicleDeleted];
-		if(IsVehicleUnused(id))
-			goto found;
-		GoToNextVehicleSlot();
-	}
-	id = -1;
-found:
+	int id = FindVehicleToRemove();
 	if(id == -1){
 		// didn't find anything, try a free slot
 		id = CStreaming::GetAvailableVehicleSlot();
