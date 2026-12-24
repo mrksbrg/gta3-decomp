@@ -38,6 +38,24 @@ DontCleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
 		CTheScripts::MissionCleanUp.RemoveEntityFromList(handle, type);
 }
 
+static void
+LeaveVehicle(CPed *ped)
+{
+	if (ped->InVehicle()) {
+		if (ped->m_pMyVehicle->pDriver == ped) {
+			ped->m_pMyVehicle->RemoveDriver();
+			ped->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+			if (ped->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
+				ped->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
+			if (ped->m_nPedType == PEDTYPE_COP && ped->m_pMyVehicle->IsLawEnforcementVehicle())
+				ped->m_pMyVehicle->ChangeLawEnforcerState(0);
+		}
+		else {
+			ped->m_pMyVehicle->RemovePassenger(ped);
+		}
+	}
+}
+
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
 	float *fScriptVar1;
@@ -397,19 +415,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CPed* ped = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		if (ped) {
-			if (ped->InVehicle()) {
-				if (ped->m_pMyVehicle->pDriver == ped) {
-					ped->m_pMyVehicle->RemoveDriver();
-					ped->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
-					if (ped->m_pMyVehicle->m_nDoorLock == CARLOCK_LOCKED_INITIALLY)
-						ped->m_pMyVehicle->m_nDoorLock = CARLOCK_UNLOCKED;
-					if (ped->m_nPedType == PEDTYPE_COP && ped->m_pMyVehicle->IsLawEnforcementVehicle())
-						ped->m_pMyVehicle->ChangeLawEnforcerState(0);
-				}
-				else {
-					ped->m_pMyVehicle->RemovePassenger(ped);
-				}
-			}
+			LeaveVehicle(ped);
 			CWorld::RemoveReferencesToDeletedObject(ped);
 			delete ped;
 			--CPopulation::ms_nTotalMissionPeds;
