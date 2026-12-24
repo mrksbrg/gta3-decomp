@@ -1369,6 +1369,13 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 	}
 }
 
+static bool
+IsWithinSubwayRange(float dx, float dy)
+{
+	return dx > -65.0f && dx < 65.0f &&
+		dy > -65.0f && dy < 65.0f;
+}
+
 static void
 AddSubwayEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 &ms_nNoOfInVisibleEntities, CEntity **ms_aInVisibleEntityPtrs)
 {
@@ -1381,8 +1388,7 @@ AddSubwayEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, 
 	case VIS_OFFSCREEN:
 		dx = ms_vecCameraPosition.x - ent->GetPosition().x;
 		dy = ms_vecCameraPosition.y - ent->GetPosition().y;
-		if(dx > -65.0f && dx < 65.0f &&
-		   dy > -65.0f && dy < 65.0f &&
+		if(IsWithinSubwayRange(dx, dy) &&
 		   ms_nNoOfInVisibleEntities < NUMINVISIBLEENTITIES - 1)
 			ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities++] = ent;
 		break;
