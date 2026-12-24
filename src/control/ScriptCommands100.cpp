@@ -686,8 +686,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(car);
 		CVector pos = *(CVector*)&ScriptParams[1];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+		PutOnGroundIfNoHeight(pos);
 		pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
 		car->SetIsStatic(false);
 		/* Again weird usage of virtual functions. */
