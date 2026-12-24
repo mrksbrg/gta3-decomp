@@ -19,6 +19,12 @@ IsCloserToFirstNode(CPathFind *paths, int node1, int node2, const CVector &coors
 	return (coors - paths->m_pathNodes[node1].GetPosition()).MagnitudeSqr() < (coors - paths->m_pathNodes[node2].GetPosition()).MagnitudeSqr();
 }
 
+static float
+GetRoughDistance(const CVector &vDist)
+{
+	return Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
+}
+
 CTreadable*
 CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 {
@@ -32,7 +38,7 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 		if(mapObj->m_nodeIndices[type][0] < 0)
 			continue;
 		CVector vDist = mapObj->GetPosition() - coors;
-		float fDist = Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
+		float fDist = GetRoughDistance(vDist);
 		if(IsNearEnough(fDist, closestDist))
 			for(j = 0; j < 12; j++){
 				node1 = mapObj->m_nodeIndices[type][j];

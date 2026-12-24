@@ -2152,3 +2152,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CPhysical::Remove,src/entities/PhysicalSectors.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalSectors.cpp: DeleteEntries is new; CPhysical::Remove is gone; CPhysical::RemoveAndAdd differs; CPhysical::RemoveAndAdd is gone and 1 more
 2026-12-24,,E,CPathFind::FindNextNodeWandering,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPathFind::FindNextNodeWandering,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPathFind::FindRoadObjectClosestToCoors,src/control/PathWander.cpp,identical,19.44.35230,d06a7ceb3560,
