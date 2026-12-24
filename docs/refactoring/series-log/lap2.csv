@@ -146,4 +146,4 @@ lap2-144,src/entities/PhysicalSectorList.cpp,smell ProcessCollisionSectorList do
 lap2-145,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon does everything in one function,2026-12-24 12:29,546444fd1d,6.17,6,2026-12-24 12:31,1955e07c20,6.39,kept
 lap2-146,src/peds/PedAttack.cpp,smell Attack does everything in one function,2026-12-24 12:36,685ac59afb,6.56,15,2026-12-24 12:38,d943488f43,7.06,kept
 lap2-147,src/peds/PedStartAttack.cpp,smell SetAttack does everything in one function,2026-12-24 12:39,ec95909fa1,6.87,9,2026-12-24 12:40,c6dbbbf2be,7.42,kept
-lap2-148,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does everything in one function,2026-12-24 12:41,a54d16b4c7,7.05,,,,,open
+lap2-148,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does everything in one function,2026-12-24 12:41,a54d16b4c7,7.05,14,2026-12-24 12:44,80ac7c0518,7.52,kept
