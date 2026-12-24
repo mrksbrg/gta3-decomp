@@ -303,6 +303,21 @@ IsRunStopPlaying(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *
 	return (curRunStopAssoc && curRunStopAssoc->IsRunning()) || (curRunStopRAssoc && curRunStopRAssoc->IsRunning());
 }
 
+static void
+ProcessAdrenaline(CPlayerPed *player, CAnimBlendAssociation *curWalkStartAssoc, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	if (player->m_bAdrenalineActive) {
+		if (CTimer::GetTimeInMilliseconds() > player->m_nAdrenalineTime) {
+			player->m_bAdrenalineActive = false;
+			CTimer::SetTimeScale(1.0f);
+			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 1.0f);
+		} else {
+			CTimer::SetTimeScale(1.0f / 3);
+			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 2.0f);
+		}
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -413,16 +428,7 @@ CPlayerPed::SetRealMoveAnim(void)
 			}
 		}
 	}
-	if (m_bAdrenalineActive) {
-		if (CTimer::GetTimeInMilliseconds() > m_nAdrenalineTime) {
-			m_bAdrenalineActive = false;
-			CTimer::SetTimeScale(1.0f);
-			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 1.0f);
-		} else {
-			CTimer::SetTimeScale(1.0f / 3);
-			SetMoveAnimSpeeds(curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc, 2.0f);
-		}
-	}
+	ProcessAdrenaline(this, curWalkStartAssoc, curWalkAssoc, curRunAssoc, curSprintAssoc);
 }
 
 void
