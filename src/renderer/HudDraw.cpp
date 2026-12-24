@@ -393,6 +393,39 @@ PrintWastedBusted()
 	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(20.0f), SCREEN_SCALE_FROM_BOTTOM(WASTEDBUSTED_Y), CHud::m_BigMessage[2]);
 }
 
+static void
+DrawSniperSight(CRect &rect)
+{
+	// Sniper
+	rect.left = SCREEN_WIDTH/2 - SCREEN_SCALE_X(210.0f);
+	rect.top = SCREEN_HEIGHT/2 - SCREEN_SCALE_Y(210.0f);
+	rect.right = SCREEN_WIDTH/2;
+	rect.bottom = SCREEN_HEIGHT/2;
+	CHud::Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.01f, 0.01f,  1.0f, 0.0f,  0.01f, 1.0f,  1.0f, 1.0f);
+
+	rect.left = SCREEN_WIDTH/2;
+	rect.top = SCREEN_HEIGHT/2 - SCREEN_SCALE_Y(210.0f);
+	rect.right = SCREEN_WIDTH/2 + SCREEN_SCALE_X(210.0f);
+	rect.bottom = SCREEN_HEIGHT/2;
+	CHud::Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.99f, 0.0f,  0.01f, 0.01f,  0.99f, 1.0f,  0.01f, 1.0f);
+
+	rect.left = SCREEN_WIDTH/2 - SCREEN_SCALE_X(210.0f);
+	rect.top = SCREEN_HEIGHT/2;
+	rect.right = SCREEN_WIDTH/2;
+	rect.bottom = SCREEN_HEIGHT/2 + SCREEN_SCALE_Y(210.0f);
+	CHud::Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.01f, 0.99f,  1.0f, 0.99f,  0.01f, 0.01f,  1.0f, 0.01f);
+
+	rect.left = SCREEN_WIDTH/2;
+	rect.top = SCREEN_HEIGHT/2;
+	rect.right = SCREEN_WIDTH/2 + SCREEN_SCALE_X(210.0f);
+	rect.bottom = SCREEN_HEIGHT/2 + SCREEN_SCALE_Y(210.0f);
+	CHud::Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.99f, 0.99f,  0.01f, 0.99f,  0.99f, 0.01f,  0.01f, 0.01f);
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -522,34 +555,7 @@ void CHud::Draw()
 					CSprite::RenderOneXLUSprite(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, 1.0f, SCREEN_SCALE_X_PC(40.0f), SCREEN_SCALE_Y_PC(40.0f), (100.0f * fMultBright), (200.0f * fMultBright), (100.0f * fMultBright), 255, 1.0f, 255);
 				}
 				else {
-					// Sniper
-					rect.left = SCREEN_WIDTH/2 - SCREEN_SCALE_X(210.0f);
-					rect.top = SCREEN_HEIGHT/2 - SCREEN_SCALE_Y(210.0f);
-					rect.right = SCREEN_WIDTH/2;
-					rect.bottom = SCREEN_HEIGHT/2;
-					Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.01f, 0.01f,  1.0f, 0.0f,  0.01f, 1.0f,  1.0f, 1.0f);
-
-					rect.left = SCREEN_WIDTH/2;
-					rect.top = SCREEN_HEIGHT/2 - SCREEN_SCALE_Y(210.0f);
-					rect.right = SCREEN_WIDTH/2 + SCREEN_SCALE_X(210.0f);
-					rect.bottom = SCREEN_HEIGHT/2;
-					Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.99f, 0.0f,  0.01f, 0.01f,  0.99f, 1.0f,  0.01f, 1.0f);
-
-					rect.left = SCREEN_WIDTH/2 - SCREEN_SCALE_X(210.0f);
-					rect.top = SCREEN_HEIGHT/2;
-					rect.right = SCREEN_WIDTH/2;
-					rect.bottom = SCREEN_HEIGHT/2 + SCREEN_SCALE_Y(210.0f);
-					Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.01f, 0.99f,  1.0f, 0.99f,  0.01f, 0.01f,  1.0f, 0.01f);
-
-					rect.left = SCREEN_WIDTH/2;
-					rect.top = SCREEN_HEIGHT/2;
-					rect.right = SCREEN_WIDTH/2 + SCREEN_SCALE_X(210.0f);
-					rect.bottom = SCREEN_HEIGHT/2 + SCREEN_SCALE_Y(210.0f);
-					Sprites[HUD_SITESNIPER].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.99f, 0.99f,  0.01f, 0.99f,  0.99f, 0.01f,  0.01f, 0.01f);
+					DrawSniperSight(rect);
 				}
 			}
 			RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
