@@ -204,6 +204,15 @@ HasPlaceSprite(int blipId)
 		CRadar::ms_RadarTrace[blipId].m_eRadarSprite == RADAR_SPRITE_WEAPON;
 }
 
+static float
+FindPlaceOnRadar(const CVector2D &pos, CVector2D &in, CVector2D &out)
+{
+	CRadar::TransformRealWorldPointToRadarSpace(in, pos);
+	float dist = CRadar::LimitRadarPoint(in);
+	CRadar::TransformRadarPointToScreenSpace(out, in);
+	return dist;
+}
+
 void CRadar::DrawBlips()
 {
 	if ((!TheCamera.m_WideScreenOn && CHud::m_Wants_To_Draw_Hud)
@@ -287,9 +296,7 @@ void CRadar::DrawBlips()
 								}
 							}
 							if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
-								TransformRealWorldPointToRadarSpace(in, blipEntity->GetPosition());
-								float dist = LimitRadarPoint(in);
-								TransformRadarPointToScreenSpace(out, in);
+								float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
 								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
 									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
 								} else {
@@ -326,9 +333,7 @@ void CRadar::DrawBlips()
 							}
 						}
 						if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
-							TransformRealWorldPointToRadarSpace(in, ms_RadarTrace[blipId].m_vec2DPos);
-							float dist = LimitRadarPoint(in);
-							TransformRadarPointToScreenSpace(out, in);
+							float dist = FindPlaceOnRadar(ms_RadarTrace[blipId].m_vec2DPos, in, out);
 							if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE) {
 								DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
 							} else {
@@ -391,9 +396,7 @@ void CRadar::DrawBlips()
 								}
 							}
 							if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
-								TransformRealWorldPointToRadarSpace(in, blipEntity->GetPosition());
-								float dist = LimitRadarPoint(in);
-								TransformRadarPointToScreenSpace(out, in);
+								float dist = FindPlaceOnRadar(blipEntity->GetPosition(), in, out);
 								if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
 									DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
 								else
@@ -440,9 +443,7 @@ void CRadar::DrawBlips()
 							}
 						}
 						if (ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BOTH || ms_RadarTrace[blipId].m_eBlipDisplay == BLIP_DISPLAY_BLIP_ONLY) {
-							TransformRealWorldPointToRadarSpace(in, ms_RadarTrace[blipId].m_vec2DPos);
-							float dist = LimitRadarPoint(in);
-							TransformRadarPointToScreenSpace(out, in);
+							float dist = FindPlaceOnRadar(ms_RadarTrace[blipId].m_vec2DPos, in, out);
 							if (ms_RadarTrace[blipId].m_eRadarSprite != RADAR_SPRITE_NONE)
 								DrawRadarSprite(ms_RadarTrace[blipId].m_eRadarSprite, out.x, out.y, CalculateBlipAlpha(dist));
 							else
