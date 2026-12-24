@@ -65,6 +65,15 @@ StoreDoorPositions(CGarage *pGarage)
 	}
 }
 
+static void
+UpdateDoorsOfNewGarage(uint8 type, CGarage *pGarage)
+{
+	if (type == GARAGE_CRUSHER)
+		pGarage->UpdateCrusherAngle();
+	else
+		pGarage->UpdateDoorsHeight();
+}
+
 int16 CGarages::AddOne(CVector p1, CVector p2, uint8 type, int32 targetId)
 {
 	if (NumGarages >= NUM_GARAGES) {
@@ -132,10 +141,7 @@ int16 CGarages::AddOne(CVector p1, CVector p2, uint8 type, int32 targetId)
 	default:
 		assert(false);
 	}
-	if (type == GARAGE_CRUSHER)
-		pGarage->UpdateCrusherAngle();
-	else
-		pGarage->UpdateDoorsHeight();
+	UpdateDoorsOfNewGarage(type, pGarage);
 	return NumGarages++;
 }
 
