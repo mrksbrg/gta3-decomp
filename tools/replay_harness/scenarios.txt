@@ -103,3 +103,6 @@ freeroam,zones
 # The searches in cubes that scripts do.
 freeroam,cubes
 # leave out: s75_seed2 s75_seed3
+# Planes at the ends of their paths, taking off and landing.
+freeroam,cesna,cesna=drop,planes
+# leave out: s76_seed2 s76_seed3

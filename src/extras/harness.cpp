@@ -2363,6 +2363,43 @@ UpdateCubes(void)
 		fprintf(gTrace, "# cubes: %d in frame %d, found %d and %d of scripts\n", round, gFrame, foundAny, foundMission);
 }
 
+// "planes": the places of the planes on their paths follow from the time alone, and a round takes nearly nine
+// minutes. So the time is set forward, to a little before one of the three airtrains comes to the end of its
+// path (as a dodo does then), takes off or lands. The planes of the drug missions land on the way.
+// The last piece of the path takes an airtrain some frames, but a dodo only 11 milliseconds, and it is moved in
+// every eighth frame: the last three times are such that this frame falls into the piece, for one of the three
+// points on the path that the game looks at each.
+extern CPlaneInterpolationLine aPlaneLineBits[6];
+extern float TotalDurationOfFlightPath;
+static bool gPlanes;
+
+static void
+UpdatePlaneTime(void)
+{
+	enum { ROUND = 0x80000, THIRD = ROUND/3 };
+	static const struct { int32 frame, line, before; } jumps[] = { // line: which part of the airtrain's round begins
+		{ 60, 0, 28000 }, { 960, 2, 5000 }, { 1300, 3, 5000 }, { 1650, 0, 9994 }, { 2600, 0, 4954 }, { 2830, 0, -424 }
+	};
+	for(int32 i = 0; i < ARRAY_SIZE(jumps); i++){
+		if(gFrame != jumps[i].frame)
+			continue;
+		uint32 now = CTimer::GetTimeInMilliseconds();
+		uint32 moment = (uint32)(aPlaneLineBits[jumps[i].line].time/TotalDurationOfFlightPath*ROUND) % THIRD;
+		uint32 then = now - now % THIRD + moment;
+		while(then < now + jumps[i].before)
+			then += THIRD;
+		uint32 forward = then - jumps[i].before - now;
+		CTimer::SetTimeInMilliseconds(now + forward);
+		CTimer::SetTimeInMillisecondsNonClipped(CTimer::GetTimeInMillisecondsNonClipped() + forward);
+		// A car on its curve is where the time since it entered the curve puts it: it stays there.
+		for(int32 k = 0; k < CPools::GetVehiclePool()->GetSize(); k++)
+			if(CPools::GetVehiclePool()->GetSlot(k))
+				CPools::GetVehiclePool()->GetSlot(k)->AutoPilot.m_nTimeEnteredCurve += forward;
+		if(gTrace)
+			fprintf(gTrace, "# planes: frame %d, time %u to %u\n", gFrame, now, now + forward);
+	}
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -2757,6 +2794,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "cubes") == 0){
 		gCubes = true;
+		return true;
+	}
+	if(strcmp(tok, "planes") == 0){
+		gPlanes = true;
 		return true;
 	}
 	if(strcmp(tok, "ambulance") == 0){
@@ -3342,6 +3383,8 @@ CHarness::EndFrame(void)
 			UpdateZones();
 		if(gCubes)
 			UpdateCubes();
+		if(gPlanes)
+			UpdatePlaneTime();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)

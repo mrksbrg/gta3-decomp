@@ -74,7 +74,10 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `zones`: the game computes what three pairs of neighbouring cull zones hide, as it does when its
     finished zone file is missing. The file is neither read again nor written;
     `cubes`: every 10 frames the world is searched in cubes at and beside the player, for each kind
-    of entity and for those of scripts, as two script commands do. The settings file is never written and saves go to the run's own folder
+    of entity and for those of scripts, as two script commands do;
+    `planes`: the game's time is set forward six times, to a little before a plane takes off, lands or
+    comes to the end of its path and starts again (use it with 3000 frames, `cesna` and `cesna=drop`).
+    The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
   written as `#` comment lines in the trace. `scenarios.txt` is the standard suite.
