@@ -34,6 +34,16 @@ IsDuckingOrGettingDown(CPed *ped)
 	return ped->bIsDucking || ped->m_nWaitState == WAITSTATE_PLAYANIM_DUCK;
 }
 
+static void
+SetAimingState(CPed *ped)
+{
+	if (ped->m_nPedState != PED_ATTACK)
+		ped->SetStoredState();
+
+	ped->SetPedState(PED_AIM_GUN);
+	ped->bIsPointingGunAt = true;
+}
+
 void
 CPed::SetPointGunAt(CEntity *to)
 {
@@ -48,11 +58,7 @@ CPed::SetPointGunAt(CEntity *to)
 	if (m_nPedState == PED_AIM_GUN || IsDuckingOrGettingDown(this))
 		return;
 
-	if (m_nPedState != PED_ATTACK)
-		SetStoredState();
-
-	SetPedState(PED_AIM_GUN);
-	bIsPointingGunAt = true;
+	SetAimingState(this);
 	CWeaponInfo *curWeapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	SetMoveState(PEDMOVE_NONE);
 
