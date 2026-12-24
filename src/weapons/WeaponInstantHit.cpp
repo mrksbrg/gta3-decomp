@@ -181,6 +181,14 @@ CountShotOfPlayer(CEntity *shooter, CVector *fireSource, CVector &target)
 	}
 }
 
+static int32
+FindSpeedOfSparks(eWeaponType weaponType)
+{
+	if ( weaponType == WEAPONTYPE_M16 )
+		return 4;
+	return 1;
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -284,9 +292,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		ProcessLineOfSight(src, trgt,point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 		CWorld::bIncludeDeadPeds = false;
 
-		int32 rotSpeed = 1;
-		if ( m_eWeaponType == WEAPONTYPE_M16  )
-			rotSpeed = 4;
+		int32 rotSpeed = FindSpeedOfSparks(m_eWeaponType);
 
 		CVector bulletPos;
 		if ( CHeli::TestBulletCollision(&src, &trgt, &bulletPos, 4) )
@@ -312,9 +318,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 		ProcessLineOfSight(*fireSource, target, point, victim, m_eWeaponType, shooter, true, true, true, true, true, true, false);
 
-		int32 rotSpeed = 1;
-		if ( m_eWeaponType == WEAPONTYPE_M16  )
-			rotSpeed = 4;
+		int32 rotSpeed = FindSpeedOfSparks(m_eWeaponType);
 
 		CVector bulletPos;
 		if ( CHeli::TestBulletCollision(fireSource, &target, &bulletPos, 4) )
