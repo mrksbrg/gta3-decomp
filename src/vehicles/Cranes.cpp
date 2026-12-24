@@ -125,6 +125,13 @@ ResetCrane(CCrane *pCrane)
 	pCrane->m_bWasMilitaryCrane = false;
 }
 
+static void
+SwitchOnSound(CCrane *pCrane)
+{
+	if (pCrane->m_nAudioEntity >= 0)
+		DMAudio.SetEntityStatus(pCrane->m_nAudioEntity, TRUE);
+}
+
 void CCranes::AddThisOneCrane(CEntity* pEntity)
 {
 	pEntity->GetMatrix().ResetOrientation();
@@ -138,8 +145,7 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	LimitHookAngle(pCrane);
 	ResetCrane(pCrane);
 	pCrane->m_nAudioEntity = DMAudio.CreateEntity(AUDIOTYPE_CRANE, &aCranes[NumCranes]);
-	if (pCrane->m_nAudioEntity >= 0)
-		DMAudio.SetEntityStatus(pCrane->m_nAudioEntity, TRUE);
+	SwitchOnSound(pCrane);
 	pCrane->m_bIsTop = (MODELID_CRANE_1 != pEntity->GetModelIndex());
 	// Is this used to avoid military crane?
 	if (HasMagnet(pCrane, pEntity)) {
