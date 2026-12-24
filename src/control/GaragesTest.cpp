@@ -256,6 +256,13 @@ bool CGarage::IsAnyCarBlockingDoor()
 	return false;
 }
 
+static bool
+IsCentreOverFloor(CGarage *self, CVehicle *pVehicle)
+{
+	return pVehicle->GetPosition().x > self->m_fX1 && pVehicle->GetPosition().x < self->m_fX2 &&
+		pVehicle->GetPosition().y > self->m_fY1 && pVehicle->GetPosition().y < self->m_fY2;
+}
+
 int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 {
 	int32 total = 0;
@@ -264,8 +271,7 @@ int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (!pVehicle || pVehicle == pException)
 			continue;
-		if (pVehicle->GetPosition().x > m_fX1 && pVehicle->GetPosition().x < m_fX2 &&
-			pVehicle->GetPosition().y > m_fY1 && pVehicle->GetPosition().y < m_fY2 &&
+		if (IsCentreOverFloor(this, pVehicle) &&
 			pVehicle->GetPosition().z > m_fZ1 && pVehicle->GetPosition().z < m_fZ2)
 			total++;
 	}
