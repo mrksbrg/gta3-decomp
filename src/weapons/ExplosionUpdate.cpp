@@ -54,6 +54,12 @@ AddJetFlame(CEntity *victim)
 	}
 }
 
+static bool
+HasBurningCar(CEntity *victim, bool isBoat)
+{
+	return victim != nil && !isBoat;
+}
+
 void
 CExplosion::Update()
 {
@@ -114,7 +120,7 @@ CExplosion::Update()
 			case EXPLOSION_CAR:
 			case EXPLOSION_CAR_QUICK:
 				if (someTime >= 3500) {
-					if (explosion.m_pVictimEntity != nil && !explosion.m_bIsBoat) {
+					if (HasBurningCar(explosion.m_pVictimEntity, explosion.m_bIsBoat)) {
 						if ((CGeneral::GetRandomNumber() & 0xF) == 0) {
 							AddJetFlame(explosion.m_pVictimEntity);
 						}
