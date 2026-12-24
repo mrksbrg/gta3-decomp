@@ -121,23 +121,26 @@ WalkAroundOrStepAside(CPed *ped, CPed *collideWith, bool weAreMissionChar)
 	}
 }
 
+static void
+PushSideways(CPed *ped, CVector moveForce)
+{
+	moveForce.z += 0.1f;
+	ped->ApplyMoveForce(moveForce);
+}
+
 static AnimationId
 PushPedAside(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
 {
 	AnimationId animToPlay;
 	// He looks us and we're not at his right side
 	if (heLooksToUs && DotProduct(posDiff,collideWith->GetRight()) > 0.0f) {
-		CVector moveForce = ped->GetRight();
-		moveForce.z += 0.1f;
-		ped->ApplyMoveForce(moveForce);
+		PushSideways(ped, ped->GetRight());
 		if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
 			animToPlay = ANIM_STD_HIT_LEFT;
 		else
 			animToPlay = ANIM_STD_HITBYGUN_LEFT;
 	} else if (heLooksToUs) {
-		CVector moveForce = ped->GetRight() * -1.0f;
-		moveForce.z += 0.1f;
-		ped->ApplyMoveForce(moveForce);
+		PushSideways(ped, ped->GetRight() * -1.0f);
 		if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
 			animToPlay = ANIM_STD_HIT_RIGHT;
 		else
@@ -282,17 +285,13 @@ CPed::CollideWithPed(CPed *collideWith)
 		} else {
 			// We're at his right side
 			if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
-				CVector moveForce = GetRight() * -1.0f;
-				moveForce.z += 0.1f;
-				ApplyMoveForce(moveForce);
+				PushSideways(this, GetRight() * -1.0f);
 				if (heLooksToUs)
 					animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
 				else
 					animToPlay = ANIM_STD_SPINFORWARD_RIGHT;
 			} else {
-				CVector moveForce = GetRight();
-				moveForce.z += 0.1f;
-				ApplyMoveForce(moveForce);
+				PushSideways(this, GetRight());
 				if (heLooksToUs)
 					animToPlay = ANIM_STD_HIGHIMPACT_LEFT;
 				else
