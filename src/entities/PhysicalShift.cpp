@@ -75,12 +75,18 @@ IsPedAtWholeObject(CPhysical *A, CPhysical *B, CObject *Bobj)
 }
 
 static bool
+IsImmovable(CPhysical *B)
+{
+	return B->IsBuilding() ||
+		B->IsObject() && B->bInfiniteMass;
+}
+
+static bool
 CanAlwaysShift(CPhysical *A, CPhysical *B, CObject *Bobj)
 {
 	bool canshift;
 
-	if(B->IsBuilding() ||
-	   B->IsObject() && B->bInfiniteMass ||
+	if(IsImmovable(B) ||
 	   IsPedAtWholeObject(A, B, Bobj))
 		canshift = true;
 	else
