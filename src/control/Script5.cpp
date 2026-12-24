@@ -145,6 +145,19 @@ SaveVariableSpace(uint8 *&buf, uint32 varSpace)
 		WriteSaveBuf(buf, CTheScripts::ScriptSpace[i]);
 }
 
+static void
+SaveSizesOfScripts(uint8 *&buf, uint32 runningScripts)
+{
+	WriteSaveBuf(buf, CTheScripts::bUsingAMultiScriptFile);
+	WriteSaveBuf(buf, (uint8)0);
+	WriteSaveBuf(buf, (uint16)0);
+	WriteSaveBuf(buf, CTheScripts::MainScriptSize);
+	WriteSaveBuf(buf, CTheScripts::LargestMissionScriptSize);
+	WriteSaveBuf(buf, CTheScripts::NumberOfMissionScripts);
+	WriteSaveBuf(buf, (uint16)0);
+	WriteSaveBuf(buf, runningScripts);
+}
+
 void CTheScripts::SaveAllScripts(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -216,14 +229,7 @@ INITSAVEBUF
 		WriteSaveBuf(buf, type);
 		WriteSaveBuf(buf, handle);
 	}
-	WriteSaveBuf(buf, bUsingAMultiScriptFile);
-	WriteSaveBuf(buf, (uint8)0);
-	WriteSaveBuf(buf, (uint16)0);
-	WriteSaveBuf(buf, MainScriptSize);
-	WriteSaveBuf(buf, LargestMissionScriptSize);
-	WriteSaveBuf(buf, NumberOfMissionScripts);
-	WriteSaveBuf(buf, (uint16)0);
-	WriteSaveBuf(buf, runningScripts);
+	SaveSizesOfScripts(buf, runningScripts);
 	for (CRunningScript* pScript = pActiveScripts; pScript; pScript = pScript->GetNext())
 		pScript->Save(buf);
 VALIDATESAVEBUF(*size)
