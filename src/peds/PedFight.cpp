@@ -296,6 +296,16 @@ ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 	}
 }
 
+static void
+StopFightAnim(CAnimBlendAssociation *currentAssoc)
+{
+	if (currentAssoc) {
+		currentAssoc->blendDelta = -1000.0f;
+		currentAssoc->flags |= ASSOC_DELETEFADEDOUT;
+		currentAssoc->flags &= ~ASSOC_RUNNING;
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -324,11 +334,7 @@ CPed::Fight(void)
 	}
 
 	if (!bIsAttacking && IsPlayer()) {
-		if (currentAssoc) {
-			currentAssoc->blendDelta = -1000.0f;
-			currentAssoc->flags |= ASSOC_DELETEFADEDOUT;
-			currentAssoc->flags &= ~ASSOC_RUNNING;
-		}
+		StopFightAnim(currentAssoc);
 		if (m_takeAStepAfterAttack)
 			EndFight(ENDFIGHT_WITH_A_STEP);
 		else
