@@ -305,6 +305,15 @@ WantsNextComboMove(CPed *ped, const FightMove &curMove, float animTime)
 }
 
 static void
+JoinComboMove(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
+	animAssoc->SetCurrentTime(0.1f * animAssoc->hierarchy->totalLength);
+	ped->m_fightButtonPressure = 0;
+	nPlayerInComboMove = 1;
+}
+
+static void
 ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 {
 	CAnimBlendAssociation *animAssoc;
@@ -314,10 +323,7 @@ ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 
 			// Notice that it increases fight move index, because we're in combo!
 			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[++ped->m_curFightMove].animId, 8.0f);
-			animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
-			animAssoc->SetCurrentTime(0.1f * animAssoc->hierarchy->totalLength);
-			ped->m_fightButtonPressure = 0;
-			nPlayerInComboMove = 1;
+			JoinComboMove(ped, animAssoc);
 		}
 	}
 }
