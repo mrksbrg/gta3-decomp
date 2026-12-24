@@ -1635,6 +1635,19 @@ StartFromPosition(CStream *stream, uint32 position)
 	stream->Start();
 }
 
+static bool8
+StartOrCloseStream(CStream *stream, uint32 position)
+{
+	if ( stream->Setup() ) {
+		StartFromPosition(stream, position);
+
+		return TRUE;
+	} else {
+		stream->Close();
+	}
+	return FALSE;
+}
+
 static void
 MoveToNextMP3()
 {
@@ -1679,14 +1692,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					if(!stream->Open(PS2StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000))
 #endif
 						stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
-					if ( stream->Setup() ) {
-						StartFromPosition(stream, position);
-
-						return TRUE;
-					} else {
-						stream->Close();
-					}
-					return FALSE;
+					return StartOrCloseStream(stream, position);
 
 				} else {
 					OpenPreviousSong(e, nFile, nStream, filename);
@@ -1716,14 +1722,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 #endif
 							stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
 
-						if (stream->Setup()) {
-							StartFromPosition(stream, position);
-
-							return TRUE;
-						} else {
-							stream->Close();
-						}
-						return FALSE;
+						return StartOrCloseStream(stream, position);
 					}
 				}
 				OpenSong(mp3, nFile, nStream, filename);
@@ -1751,14 +1750,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 #endif
 		stream->Open(StreamedNameTable[nFile], IsThisTrackAt16KHz(nFile) ? 16000 : 32000);
 	
-	if ( stream->Setup() ) {
-		StartFromPosition(stream, position);
-		
-		return TRUE;
-	} else {
-		stream->Close();
-	}
-	return FALSE;
+	return StartOrCloseStream(stream, position);
 }
 
 void
