@@ -86,33 +86,34 @@ cAudioManager::ProcessJumbo(cVehicleParams& params)
 	CPlane *plane;
 	float position;
 
-	if (params.m_fDistance < SQR(JUMBO_MAX_DIST)) {
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		plane = (CPlane *)params.m_pVehicle;
-		DoJumboVolOffset();
-		position = PlanePathPosition[plane->m_nPlaneId];
-		if (position > TakeOffPoint) {
-			if (300.0f + TakeOffPoint < position) {
-				if (LandingPoint - 350.0f < position) {
-					if (position > LandingPoint) {
-						if (plane->m_fSpeed > 0.103344f)
-							ProcessJumboDecel(plane);
-						else
-							ProcessJumboTaxi();
-					}
+	if (!(params.m_fDistance < SQR(JUMBO_MAX_DIST)))
+		return;
+
+	CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
+	plane = (CPlane *)params.m_pVehicle;
+	DoJumboVolOffset();
+	position = PlanePathPosition[plane->m_nPlaneId];
+	if (position > TakeOffPoint) {
+		if (300.0f + TakeOffPoint < position) {
+			if (LandingPoint - 350.0f < position) {
+				if (position > LandingPoint) {
+					if (plane->m_fSpeed > 0.103344f)
+						ProcessJumboDecel(plane);
 					else
-						ProcessJumboLanding(plane);
+						ProcessJumboTaxi();
 				}
 				else
-					ProcessJumboFlying();
-			} else
-				ProcessJumboTakeOff(plane);
-		} else {
-			if (plane->m_fSpeed > 0.103344f)
-				ProcessJumboAccel(plane);
+					ProcessJumboLanding(plane);
+			}
 			else
-				ProcessJumboTaxi();
-		}
+				ProcessJumboFlying();
+		} else
+			ProcessJumboTakeOff(plane);
+	} else {
+		if (plane->m_fSpeed > 0.103344f)
+			ProcessJumboAccel(plane);
+		else
+			ProcessJumboTaxi();
 	}
 }
 
