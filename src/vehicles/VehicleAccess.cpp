@@ -49,56 +49,67 @@ IsSeatOpen(CVehicle *vehicle, int seat, int32 doorFlag)
 	return !vehicle->pPassengers[seat] && !(vehicle->m_nGettingInFlags & doorFlag);
 }
 
+static void
+MovePassenger(CVehicle *vehicle, int fromSeat, int toSeat, uint32 door)
+{
+	vehicle->pPassengers[toSeat] = vehicle->pPassengers[fromSeat];
+	vehicle->pPassengers[fromSeat] = nil;
+	vehicle->pPassengers[toSeat]->m_vehDoor = door;
+}
+
+static bool
+MoveFromLeftRear(CVehicle *vehicle)
+{
+	if (IsSeatOpen(vehicle, 2, CAR_DOOR_FLAG_RR)) {
+		MovePassenger(vehicle, 1, 2, CAR_DOOR_RR);
+		return true;
+	}
+	if (IsSeatOpen(vehicle, 0, CAR_DOOR_FLAG_RF)) {
+		MovePassenger(vehicle, 1, 0, CAR_DOOR_RF);
+		return true;
+	}
+	return false;
+}
+
+static bool
+MoveFromRightRear(CVehicle *vehicle)
+{
+	if (IsSeatOpen(vehicle, 1, CAR_DOOR_FLAG_LR)) {
+		MovePassenger(vehicle, 2, 1, CAR_DOOR_LR);
+		return true;
+	}
+	if (IsSeatOpen(vehicle, 0, CAR_DOOR_FLAG_RF)) {
+		MovePassenger(vehicle, 2, 0, CAR_DOOR_RF);
+		return true;
+	}
+	return false;
+}
+
+static bool
+MoveFromRightFront(CVehicle *vehicle)
+{
+	if (IsSeatOpen(vehicle, 1, CAR_DOOR_FLAG_LR)) {
+		MovePassenger(vehicle, 0, 1, CAR_DOOR_LR);
+		return true;
+	}
+	if (IsSeatOpen(vehicle, 2, CAR_DOOR_FLAG_RR)) {
+		MovePassenger(vehicle, 0, 2, CAR_DOOR_RR);
+		return true;
+	}
+	return false;
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
 	if (m_nNumPassengers >= m_nNumMaxPassengers)
 		return false;
-	if (CanLeaveLeftRear(this)) {
-		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
-			pPassengers[2] = pPassengers[1];
-			pPassengers[1] = nil;
-			pPassengers[2]->m_vehDoor = CAR_DOOR_RR;
-			return true;
-		}
-		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
-			pPassengers[0] = pPassengers[1];
-			pPassengers[1] = nil;
-			pPassengers[0]->m_vehDoor = CAR_DOOR_RF;
-			return true;
-		}
-		return false;
-	}
-	if (CanLeaveRightRear(this)) {
-		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
-			pPassengers[1] = pPassengers[2];
-			pPassengers[2] = nil;
-			pPassengers[1]->m_vehDoor = CAR_DOOR_LR;
-			return true;
-		}
-		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
-			pPassengers[0] = pPassengers[2];
-			pPassengers[2] = nil;
-			pPassengers[0]->m_vehDoor = CAR_DOOR_RF;
-			return true;
-		}
-		return false;
-	}
-	if (CanLeaveRightFront(this)) {
-		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
-			pPassengers[1] = pPassengers[0];
-			pPassengers[0] = nil;
-			pPassengers[1]->m_vehDoor = CAR_DOOR_LR;
-			return true;
-		}
-		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
-			pPassengers[2] = pPassengers[0];
-			pPassengers[0] = nil;
-			pPassengers[2]->m_vehDoor = CAR_DOOR_RR;
-			return true;
-		}
-		return false;
-	}
+	if (CanLeaveLeftRear(this))
+		return MoveFromLeftRear(this);
+	if (CanLeaveRightRear(this))
+		return MoveFromRightRear(this);
+	if (CanLeaveRightFront(this))
+		return MoveFromRightFront(this);
 	return false;
 }
 
@@ -146,36 +157,46 @@ IsSomeoneGettingInOrOut(CVehicle *vehicle)
 	return vehicle->m_nNumGettingIn || vehicle->m_nGettingOutFlags;
 }
 
-bool
-CVehicle::CanBeDeleted(void)
+static bool
+IsNeededInCar(CPed *ped)
+{
+	return ped->CharCreatedBy == MISSION_CHAR || IsNotDrivingOrDead(ped);
+}
+
+static bool
+IsAnyPassengerNeeded(CVehicle *vehicle)
 {
 	int i;
 
+	for(i = 0; i < ARRAY_SIZE(vehicle->pPassengers); i++){
+		// Same check as above
+		if(vehicle->pPassengers[i]){
+			if(IsNeededInCar(vehicle->pPassengers[i]))
+				return true;
+		}
+		// and then again... probably because something was inlined
+		if(vehicle->pPassengers[i]){
+			if(IsNotDrivingOrDead(vehicle->pPassengers[i]))
+				return true;
+		}
+	}
+	return false;
+}
+
+bool
+CVehicle::CanBeDeleted(void)
+{
 	if(IsSomeoneGettingInOrOut(this))
 		return false;
 
 	if(pDriver){
 		// This looks like it was inlined
-		if(pDriver->CharCreatedBy == MISSION_CHAR)
-			return false;
-		if(IsNotDrivingOrDead(pDriver))
+		if(IsNeededInCar(pDriver))
 			return false;
 	}
 
-	for(i = 0; i < ARRAY_SIZE(pPassengers); i++){
-		// Same check as above
-		if(pPassengers[i]){
-			if(pPassengers[i]->CharCreatedBy == MISSION_CHAR)
-				return false;
-			if(IsNotDrivingOrDead(pPassengers[i]))
-				return false;
-		}
-		// and then again... probably because something was inlined
-		if(pPassengers[i]){
-			if(IsNotDrivingOrDead(pPassengers[i]))
-				return false;
-		}
-	}
+	if(IsAnyPassengerNeeded(this))
+		return false;
 
 	switch(VehicleCreatedBy){
 	case RANDOM_VEHICLE: return true;
@@ -247,6 +268,30 @@ IsTurningFast(CVehicle *vehicle)
 	   Abs(vehicle->m_vecTurnSpeed.z) > 0.01f;
 }
 
+static bool
+IsStandingStill(CVehicle *vehicle)
+{
+	// can't exit when car is moving too fast
+	if(vehicle->m_vecMoveSpeed.MagnitudeSqr() >= 0.005f)
+		return false;
+	// if car is slow enough, check turn speed
+	if(IsTurningAtAll(vehicle))
+		return false;
+	return true;
+}
+
+static bool
+IsSlowEnoughToExit(CVehicle *vehicle)
+{
+	// can't exit when car is moving too fast
+	if(vehicle->m_vecMoveSpeed.MagnitudeSqr() > 0.005f)
+		return false;
+	// if car is slow enough, check turn speed
+	if(IsTurningFast(vehicle))
+		return false;
+	return true;
+}
+
 bool
 CVehicle::CanPedExitCar(void)
 {
@@ -256,22 +301,10 @@ CVehicle::CanPedExitCar(void)
 		if (IsBoat())
 			return true;
 #endif
-		// can't exit when car is moving too fast
-		if(m_vecMoveSpeed.MagnitudeSqr() > 0.005f)
-			return false;
-		// if car is slow enough, check turn speed
-		if(IsTurningFast(this))
-			return false;
-		return true;
+		return IsSlowEnoughToExit(this);
 	}else{
 		// What is this? just > replaced by >= ??
 
-		// can't exit when car is moving too fast
-		if(m_vecMoveSpeed.MagnitudeSqr() >= 0.005f)
-			return false;
-		// if car is slow enough, check turn speed
-		if(IsTurningAtAll(this))
-			return false;
-		return true;
+		return IsStandingStill(this);
 	}
 }

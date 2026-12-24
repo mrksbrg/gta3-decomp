@@ -73,6 +73,13 @@ Each bump is a missing function.
    out-parameter struct.
 5. A block that contains `return`, or a `break`, `continue` or `goto` that leaves it, is
    not a block: skip it. A `static` local stays with the only code that uses it.
+   **One exception:** the jump may become a `return` in the helper if all of this holds:
+   - it goes exactly to where the code goes on after the block: a `goto` to the statement right
+     after the call, or a `return` at the end of a `void` function;
+   - no other jump enters or leaves the block;
+   - the compiled code of the build that is played is identical, and under the other settings too
+     if an `#if` is involved. Replayed lines are not enough. `step.py` demands it for every step
+     that leaves fewer `goto`s; for a `return` you have to see to it yourself (`--identical`).
 
 ```cpp
 // before
@@ -224,7 +231,9 @@ to one small header beside the original, such as `RendererShared.h`. Rules, all 
 - No variables, also no `static` or `const` ones, no `static` data in the functions or structs, and no use of
   names that the original declares itself and keeps.
 - Every file that needs it includes it once, as the last `#include` at the top. At least two files of the
-  split do, and no other file.
+  split do, and no other file. The `#include` stands under no `#if`. Only if one `#if` without `#else` encloses
+  the whole original and every `.cpp` file of the split (`#ifdef AUDIO_OAL` in `sampman_oal.cpp`), it stands
+  under that one, and the header repeats that `#ifdef` and `#endif` around its declarations, inside its guard.
 - No other file in `src/` declares a type or an inline function of that name, or has a file of that name.
 - The compiled code of such a split is always compared, whatever the file's mutation score. On a Mac that
   is left pending for the computer that replays.
@@ -452,17 +461,43 @@ python tools/refactoring/replayed.py                       # only this check: wh
   nothing, the answer is no. Compared with a new measurement of the code of 2026-12-23 17:55, on 6,287
   lines that the campaign had written: 4,043 called executed and right, none that no run executes
   (one template could not be compared), and 825 executed lines that it could not tell.
+- **The logic has to be the same, too** (`logic.py`, part of the same check). Executed says little about a
+  condition that lost an operand. So the old and the new function are compared step by step, with the
+  helpers filled in: the same statements and the same operands in the same order. Negation, De Morgan,
+  early returns, `else`, merged and nested conditions, renamed locals make no difference. An existing
+  helper that lacks an operand of the old condition does, and so does a statement that moved, or two
+  operands that changed places. What it cannot settle needs identical code. `python tools/refactoring/logic.py`
+  shows the first difference and works on a Mac. 64 older steps that it cannot settle were read by hand:
+  `docs/refactoring/read-steps.csv`.
+- **Values read too early** (`early.py`). A helper reads its arguments once, at the call. If the old text read a member, a global, an array element or
+  something behind a pointer or reference later, or anew in each round of a loop, and anything in between can
+  write (a store that is not to a plain local variable, or a call that is not known to write nothing), the
+  step is refused as "replayed lines". Give the helper the object instead (`Use(a)` and `a->b` inside), or let
+  it build the value where it was built (`CColLine(p, q)` inside the loop, from `p` and `q` by reference).
+  Identical code still passes. A `const &` does not mean that nobody changes the value.
+- **The same place in the logic.** Where that comparison finds old and new the same, it also says which old
+  statement stands where a new line stands now. A run that executed all of the old one executes the new one,
+  also in a helper, under other names or as `x = Find(y);`. So two things pass that did not: a one-line loop whose body is a call
+  (`for(...) Look(x, y);`) moved into one helper for several places, and both ways of an `if` whose text
+  changed. Every old statement that a new one replaces has to be executed by some run. Nothing follows for a line like
+  `if(a) return;` in one line, or from an old line that runs reach but none executes to its end: a `for` whose
+  loop is always left before its third part, an `if(a) one();` that is never true.
 - **Lines that cannot be executed:** a bare `else` counts if the code lines before and after it are
   executed. A declaration without a value (`float x;`, `CVector pos;`) counts if the compiler makes no
   code for it, all lines with the variable are executed, and, where it is new or moved into a helper
   or a loop, the next use sets it whole (`x = ...;`). Passing it to a function first is not enough.
   Declarations need the Windows compiler, so on a Mac they still need identical code.
-- **Measured again:** `covmap-newer.json.gz` holds the coverage of master b8e6ab6d. The tool starts from it
+- **Measured again:** `covmap-newer.json.gz` holds the coverage of master 363f68f9. The tool starts from it
   for every version that contains that commit, so merge master to profit. Runs that the coverage
   build (clang) plays otherwise than the game's build prove nothing and are left out.
 - **`#if` inside a function** is read as the build compiles it. A changed line between `#if` and
   `#endif` counts only if that very line was measured; nothing is concluded from its neighbours.
-  A step that adds, removes or changes a preprocessor line needs identical code.
+  A step that adds, removes or changes a preprocessor line needs identical code. The exception is an
+  `#if` around a new helper (`wrapped.py`): a `static` helper taken out of an `#if` block stands inside
+  the same `#if`, word for word, with nothing else in it but other new helpers, and is used only under
+  that condition. The file is then also compared under the other settings of the switches. If the normal
+  build does not compile the helper (`VC_PED_PORTS` is off), no run can prove it, so its code has to be
+  identical with the switch on.
 - **Outside functions** a step may add or remove prototypes, `extern` lines and forward declarations. A new
   struct is fine too if it only stores: `struct Name { ... };` with fields that are numbers, CVector,
   CVector2D, pointers or references, without functions, defaults, base class or static members, and with
@@ -562,3 +597,14 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 14:10 | win | On the replay computer the tools put temporary files in `E:/gta3-temp`, one folder per run, removed at its end. Replays, rounds and mutation runs stop with a clear message when a drive they write to has less than 5 GB free. Other computers: `"temp_dir"` and `"least_space_gb"` in `build/refactoring-machine.json`; without `temp_dir` nothing changes there. | Old temporary files had filled the system drive with 26 GB. Only the environment of our own processes changes, no system setting. |
 | 2026-12-24 14:30 | win | `replayed.py` tells functions of the same name apart by the types of their parameters; those with the same types too (two versions behind `#if` and `#else`) prove nothing. The lines of a split-off file are followed from the commit before the split, also after a rebase. | It stopped at `CPed::SetObjective`, and where two overloads changed in one commit it gave one the runs of the other. |
 | 2026-12-24 14:30 | win | A helper taken out of an `#if` block stands inside the same `#if`; a split-off file is compiled with the switches it mentions, both ways, before the commit. `everyswitch.py BRANCH` (about 5 minutes, Windows) before every pull request: it turns each switch the other way, one at a time. BROKEN has to be repaired first, TO READ is for a person. | Nine files no longer compiled in another setting. The normal build, the replays and `identical.py` do not see it. |
+| 2026-12-24 15:00 | win | A step may move an enum from inside a function to file level in the same .cpp file, so that a helper can use it (`enums.py`): the same enumerators, order and values, token by token; its names stand nowhere else in the preprocessed file; the same `#if` around it. The rest of the step is judged as usual. | An enum makes no code. It opens `FindSection` in `FileLoaderObjects.cpp` and two series in `FileLoaderScene.cpp`; tried on the first with `section` given by reference (`find-section.patch`): identical code, and runs execute every line. Three other spellings, with the section returned, compile to other code. |
+| 2026-12-24 15:00 | win | Steps in a split-off file need not wait for the replay of the split, if the check of the split has passed on Windows (unoptimised, every function the same), the split moved no global with a constructor or other start-up code, and the step compiles to identical optimised code. Closed until the replay: a split that moved start-up code, drawing code or render states, or whose check was refused or is pending; and steps that rest on replayed lines. | A split that is refused takes everything on top of it with it. Every split is still replayed before a pull request. |
+| 2026-12-24 15:00 | win | Recipe S: in the check of a split, a lambda of the standard library's own headers is known by its code, not by its number in the file. The game's lambdas keep the strict check. | The compiler numbers lambdas per file, so functions of `std::string` seemed to differ, and a split of the debug menu off `re3.cpp` was refused. In `re3.cpp` this concerns six lambdas; its other 19 are the game's. Tried: renumbered is accepted, other code in the lambda is refused. |
+| 2026-12-24 15:20 | win | `replayed.py` also compares the logic of old and new, with the helpers filled in (`logic.py`), and refuses a step where it is not certainly the same. Older steps: `read-steps.csv`. | It accepted `while(!IsFieldSeparator(*line))` for a condition that also tested for the end of the line, because runs execute it. Of the 602 steps accepted before, 538 are the same by the new check and 64 by reading; none was wrong. |
+| 2026-12-24 15:20 | win | Recipe S, shared header: C++ keywords never count as names that the original declares, unless a `#define` replaces them. | `struct { ... } providers[N];` is not understood, so every word in it counted as declared, `char` and `struct` too. A split of `sampman_oal.cpp` was refused. |
+| 2026-12-24 15:45 | win | New `#if` and `#endif` lines outside functions are allowed around new `static` helpers, under exactly the conditions of the block they come from (`wrapped.py`, for `identical.py`, `replayed.py`, `step.py` and `gate.py`). The other settings are compared, too; on a Mac this waits for the Windows computer that replays. | The rule of 14:30 asks for such an `#if`, but the checks refused it. Tried on `PedDamage.cpp` at campaign/lap2-11: `ReactIfOther(driverOfVeh, this, damagedBy)` and `LetPassengersReact(this, damagedBy)` pass with `VC_PED_PORTS` off and on, two others compile to other code with it on. |
+| 2026-12-24 16:13 | win | Recipe S: if one `#if` without `#else` encloses the whole original and every part, the new shared header is included under it and repeats it. A helper inside its own `#if`: an older `#endif` is no longer taken for the new one, and a switch set by the build, not by `config.h`, no longer refuses a helper that the normal build compiles. | `sampman_oal.cpp` is one `#ifdef AUDIO_OAL`, so no split of it could share a header. `PadRead.cpp` was refused for an `#endif` of the function above, and then for RW_D3D9. |
+| 2026-12-24 16:35 | win | Two more runs (133 in all): the ambulance mission of the story script, and the computation of what the cull zones hide. The newer coverage map is that of master 363f68f9. | They execute 1,229 more places in the code (54,497 to 55,726 of 78,806), most of them in `ZoneCull.cpp` and `AudioLogic.cpp`. Each repeats exactly. The other 131 runs play the same with the longer harness. |
+| 2026-12-24 17:03 | win | Recipe E, point 5: a jump that leaves the block may become a `return` in the helper, if it goes exactly to where the code goes on after the block, no other jump enters or leaves the block, and the compiled code is identical. `step.py` asks for identical code whenever a step leaves fewer `goto`s. | Loops that end with `goto done;` could not be extracted, although the compiler can prove such a step. |
+| 2026-12-24 17:37 | win | `replayed.py`: where the logic of old and new is the same, the runs of an old statement count for the new one at its place. | Two shapes were refused although runs execute them: one-line loops around a call, and both ways of a condition whose text changes. Compared with a measurement of the later version on 36,271 lines: none is called executed that was not, apart from five places where the runs themselves differed (the clock, a key pressed at the computer) or the helper has another use there. All 609 earlier steps are judged as before. |
+| 2026-12-24 18:05 | win | `early.py`, asked by `logic.py`: an argument that is read at the call, before something can write what the old text read later, is refused. | `scan-column.patch` (171f374b, withdrawn) built the line of a search once per column instead of per sector. A caller gives a part of the result as the start of the line, so the search would have gone on from another point. All 635 steps with replayed lines were judged again: 20 are refused by the rule and were read by hand with their callers, as were those that cannot be compared. None can get another value (`read-steps.csv`). |

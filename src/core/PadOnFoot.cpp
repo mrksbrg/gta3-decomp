@@ -53,6 +53,12 @@ IsJustDown(int16 now, int16 before)
 #define CURMODE (Mode)
 #endif
 
+static int16
+FindLargerInput(int16 axis, int16 dpad)
+{
+	return Abs(axis) > Abs(dpad) ? axis : dpad;
+}
+
 int16 CPad::GetPedWalkLeftRight(void)
 {
 	if ( ArePlayerControlsDisabled() )
@@ -66,10 +72,7 @@ int16 CPad::GetPedWalkLeftRight(void)
 			int16 axis = NewState.LeftStickX;
 			int16 dpad = (NewState.DPadRight - NewState.DPadLeft) / 2;
 
-			if ( Abs(axis) > Abs(dpad) )
-				return axis;
-			else
-				return dpad;
+			return FindLargerInput(axis, dpad);
 
 			break;
 		}
@@ -99,10 +102,7 @@ int16 CPad::GetPedWalkUpDown(void)
 			int16 axis = NewState.LeftStickY;
 			int16 dpad = (NewState.DPadDown - NewState.DPadUp) / 2;
 
-			if ( Abs(axis) > Abs(dpad) )
-				return axis;
-			else
-				return dpad;
+			return FindLargerInput(axis, dpad);
 
 			break;
 		}
@@ -129,10 +129,7 @@ int16 CPad::GetAnalogueUpDown(void)
 			int16 axis = NewState.LeftStickY;
 			int16 dpad = (NewState.DPadDown - NewState.DPadUp) / 2;
 
-			if ( Abs(axis) > Abs(dpad) )
-				return axis;
-			else
-				return dpad;
+			return FindLargerInput(axis, dpad);
 
 			break;
 		}

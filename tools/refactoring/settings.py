@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import wrapped  # noqa: E402
 
 MOST = 32  # combinations of one file
 VERSION = "GTA_VERSION"
@@ -100,6 +101,8 @@ def involved(texts, unseen):
     plain = [cppscan.blank(t, True) for t in texts]
     functions = identical.new_functions(texts[1], texts[0]), identical.new_functions(texts[0], texts[1])
     out = []
+    own = wrapped.lines(*texts)  # left out before the comparison, or an older #endif may pass for the new one
+    unseen = unseen[0], [(n, t) for n, t in unseen[1] if n not in own]
     for text, mine, lines in zip(plain, functions, changed_lines(*unseen)):
         rows = text.split("\n")
         for n in sorted(lines):
@@ -145,7 +148,13 @@ def switched_on(cc, root, rel, text, switches):
         found = identical.preprocess(cc, root, rel, path)
     finally:
         os.remove(path)
-    return {s for s in switches if re.search(rb"(?m)^\s*%s%s\s*$" % (MARK.encode(), s.encode()), found)}
+    return {s for s in switches if marked(s, found)}
+
+
+def marked(switch, found):
+    """Does this preprocessed text have the line of a switch? Not with \\s, which goes on over the end of a
+    line: it took minutes for 50,000 empty lines."""
+    return bool(re.search(rb"(?m)^[ \t]*%s%s[ \t\r]*$" % (MARK.encode(), switch.encode()), found))
 
 
 def combinations(conditions, config, on, fewer=False):
@@ -208,8 +217,9 @@ def copy_of(root, name, rel, config):
     return there
 
 
-def compare(cc, roots, rel, texts, setting, on, normal, number):
-    """One setting: ({lines seen before}, {lines seen after}). `normal`: those of the normal build."""
+def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=()):
+    """One setting: ({lines seen before}, {lines seen after}). `normal`: those of the normal build.
+    `helpers`: lines of new functions (wrapped.py). Where one of them is compiled, the code need not be the same."""
     config = [identical.read(r, "src/core/config.h") for r in roots]
     says = label(setting, on)
     made, seen, objects = [], [], []
@@ -228,6 +238,8 @@ def compare(cc, roots, rel, texts, setting, on, normal, number):
                 if odd:
                     raise Unknown("%s does not stay as set with %s: another line changes it again" % (", ".join(odd), says))
             seen.append(identical.visible(raw, made[side])[rel.upper()])
+        if any(n in seen[1] for n in helpers):
+            return seen
         diff = identical.differences(*objects)
         if diff:
             raise identical.Refused("not the same code in %s with %s: %s" % (rel, says, "; ".join(diff[:4])))

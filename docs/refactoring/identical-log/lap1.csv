@@ -762,3 +762,112 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CParticle::Update,src/renderer/ParticleUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CVisibilityPlugins::GetDotProductWithCameraVector,src/rw/VisibilityPlugins.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/rw/VisibilityPlugins.cpp: CVisibilityPlugins::GetDotProductWithCameraVector differs
 2026-12-24,,D,CParticle::Shutdown,src/renderer/Particle.cpp,refused,19.44.35230,d06a7ceb3560,"src/renderer/Particle.cpp:573 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #if GTA_VERSION >= GTA3_PC_11"
+2026-12-24,,G,CControllerConfigManager::GetControllerSettingTextKeyBoard,src/core/ControllerText.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CControllerConfigManager::GetWideStringOfCommandKeys,src/core/ControllerText.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerText.cpp: AppendKeysOfAction is new; CControllerConfigManager::GetWideStringOfCommandKeys differs; CControllerConfigManager::GetWideStringOfCommandKeys is gone
+2026-12-24,,D,CControllerConfigManager::GetIsKeyBlank,src/core/ControllerConfig.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ConstructStatLine,src/core/FrontendStats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,N,CStreaming::LoadAllRequestedModels,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CControllerConfigManager::GetIsKeyboardKeyDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsKeyboardKeyDown differs
+2026-12-24,,G,CControllerConfigManager::GetIsMouseButtonDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsMouseButtonDown differs
+2026-12-24,,G,CControllerConfigManager::GetIsMouseButtonUp,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsMouseButtonUp differs
+2026-12-24,,G,CControllerConfigManager::GetIsKeyboardKeyJustDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsKeyboardKeyJustDown differs
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:194 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif"
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:194 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif"
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,src/core/FrontendButtons.cpp:335 is outside functions and no plain declaration: #ifdef CUSTOM_FRONTEND_OPTIONS
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp:194 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif"
+2026-12-24,,D,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,N,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::SwitchMenuOnAndOff,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CMenuManager::ScrollDownListByOne,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CMenuManager::ProcessList,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPad::GetPedWalkLeftRight,src/core/PadOnFoot.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPad::GetAnaloguePadUp,src/core/PadMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPad::GetAnaloguePadDown,src/core/PadMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPad::UpdateMouse,src/core/PadRead.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PadRead.cpp:160 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (MousePointerStateHelper.bInvertVertically)"
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendButtons.cpp: CMenuManager::ProcessButtonPresses differs
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/FrontendButtons.cpp: UseSelectedSkin leaves nothing in the object file, so the comparison says nothing about it"
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CMenuManager::PrintMap,src/core/Frontend.cpp src/core/FrontendBackground.cpp src/core/FrontendMap.cpp src/core/FrontendStatsPage.cpp src/core/FrontendTextures.cpp,refused,19.44.35230,d06a7ceb3560,the split would change when globals are set up: LABEL_COLOR is used before main by other files
+2026-12-24,,S,CMenuManager::PrintMap,src/core/Frontend.cpp src/core/FrontendBackground.cpp src/core/FrontendMap.cpp src/core/FrontendTextures.cpp,refused,19.44.35230,d06a7ceb3560,"not the same code after the split of src/core/Frontend.cpp: HEADER_COLOR is there 2 times: src/core/Frontend.cpp, src/core/FrontendMap.cpp"
+2026-12-24,,S,CMenuManager::LoadAllTextures,src/core/Frontend.cpp src/core/FrontendBackground.cpp src/core/FrontendTextures.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CControllerConfigManager::GetIsKeyboardKeyJustDown,src/core/ControllerKeys.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ControllerKeys.cpp: CControllerConfigManager::GetIsKeyboardKeyJustDown differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,src/vehicles/Plane.cpp:150 is outside functions and no plain declaration: struct CFlightPath
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,E,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,P,CPlane::TestRocketCollision,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/Plane.cpp:942 is a preprocessor line or switched off in this build, so the comparison cannot see the change: plane->GetModelIndex() != MI_AIRTRAIN && plane->GetModelIndex() == MI_DEADDODO &&"
+2026-12-24,,P,CVehicle::CanBeDeleted,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::CanBeDeleted,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ShufflePassengersToMakeSpace,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cMusicManager::GetNextCarTuning,src/audio/RadioStation.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/RadioStation.cpp:175 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-24,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/PolRadioChannel.cpp:109 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (SampleManager.GetChannelUsedFlag(CHANNEL_POLICE_RADIO)) {"
+2026-12-24,,E,CPopulation::UpdatePedCount,src/peds/PopulationPedCount.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,refused,19.44.35230,d06a7ceb3560,"src/vehicles/VehiclePhysics.cpp:86 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef FIX_BUGS"
+2026-12-24,,E,cMusicManager::DisplayRadioStationName,src/audio/RadioDisplay.cpp,refused,19.44.35230,d06a7ceb3560,src/audio/RadioDisplay.cpp:108 is outside functions and no plain declaration: #ifdef RADIO_SCROLL_TO_PREV_STATION
+2026-12-24,,E,cMusicManager::ServiceGameMode,src/audio/MusicInGame.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/MusicInGame.cpp:314 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_PC"
+2026-12-24,,E,CCollision::LoadCollisionWhenINeedIt,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::Update,src/collision/CollisionLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::ProcessSphereBox,src/collision/CollisionSphere.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,cAudioManager::SetupSuspectLastSeenReport,src/audio/PolRadioSuspect.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-24,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::InflictDamage,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::LoadPedGroups,src/peds/Population.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/Population.cpp: CPopulation::LoadPedGroups differs
+2026-12-24,,E,CPopulation::AddPedInCar,src/peds/PopulationInCar.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadioChannel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CHeli::UpdateHelis,src/vehicles/Heli.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/PopulationZones.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::CanPedExitCar,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CVehicle::CanPedExitCar,src/vehicles/VehicleAccess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CCollision::DrawColModel_Coloured,src/collision/CollisionDrawColoured.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-24,,E,CTempColModels::Initialise,src/collision/TempColModels.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/TempColModels.cpp: CTempColModels::Initialise differs
+2026-12-24,,S,CMenuManager::PrintMap,src/core/Frontend.cpp src/core/FrontendControllerSetup.cpp src/core/FrontendMap.cpp src/core/FrontendPages.cpp src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,"the split would change when globals are set up: CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR is set up before main with the help of ?CONTSETUP_DISABLED_HIGHLIGHTBG_COLOR@@3VCRGBA@@B, ?MENUOPTION_COLOR@@3VCRGBA@@B; CONTSETUP_HIGHLIGHTBG_COLOR is set up before main with the help of ?CONTSETUP_HIGHLIGHTBG_COLOR@@3VCRGBA@@B, ?SELECTEDMENUOPTION_COLOR@@3VCRGBA@@B; TEXT_COLOR is set up before main with the help of ?LABEL_COLOR@@3VCRGBA@@B, ?TEXT_COLOR@@3VCRGBA@@B"
+2026-12-24,,S,CMenuManager::PrintMap,src/core/Frontend.cpp src/core/FrontendControllerSetup.cpp src/core/FrontendMap.cpp src/core/FrontendPages.cpp src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,the split would change when globals are set up: SELECTEDMENUOPTION_COLOR is used before main by other files
+2026-12-24,,S,CMenuManager::PrintMap,src/core/Frontend.cpp src/core/FrontendMap.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CMenuManager::PrintStats,src/core/Frontend.cpp src/core/FrontendControllerSetup.cpp src/core/FrontendPages.cpp src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,the split would change when globals are set up: HEADER_COLOR is used before main by other files
+2026-12-24,,S,CMenuManager::PrintStats,src/core/Frontend.cpp src/core/FrontendControllerSetup.cpp src/core/FrontendPages.cpp src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CVisibilityPlugins::PluginAttach,src/rw/VisibilityData.cpp src/rw/VisibilityPlugins.cpp src/rw/VisibilityVehicles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CGame::TidyUpMemory,src/core/Game.cpp src/core/GameStart.cpp src/core/GameTidy.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CPlane::InitPlanes,src/vehicles/Plane.cpp src/vehicles/PlaneCesna.cpp src/vehicles/PlanePaths.cpp src/vehicles/PlaneShared.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CHeli::UpdateHelis,src/vehicles/Heli.cpp src/vehicles/HeliHits.cpp src/vehicles/HeliShared.h src/vehicles/HeliUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CFileLoader::LoadScene,src/core/FileLoader.cpp src/core/FileLoaderModels.cpp src/core/FileLoaderObjects.cpp src/core/FileLoaderReload.cpp src/core/FileLoaderScene.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,LoadingScreen,src/core/main.cpp src/core/mainDebug.cpp src/core/mainRender.cpp src/core/mainSplash.cpp,refused,19.44.35230,d06a7ceb3560,the split would change when globals are set up: ZonePrint is set up before main with the help of ??0CRect@@QEAA@MMMM@Z
+2026-12-24,,S,LoadingScreen,src/core/main.cpp src/core/mainMemory.cpp src/core/mainPS2.cpp src/core/mainRender.cpp src/core/mainSplash.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CMenuSlider::Draw,src/core/FrontEndControls.cpp src/core/FrontEndControlsChoice.cpp src/core/FrontEndControlsOnOff.cpp src/core/FrontEndControlsPage.cpp src/core/FrontEndControlsPictured.cpp src/core/FrontEndControlsSlider.cpp src/core/FrontEndControlsTwoLines.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CCullZone::FindTestPoints,src/core/ZoneCull.cpp src/core/ZoneCullIndices.cpp src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,SetLevelForChaos,src/core/Wanted.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Wanted.cpp: CWanted::UpdateWantedLevel differs
+2026-12-24,,P,CFireManager::FindFurthestFire_NeverMindFireMen,src/core/Fire.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Fire.cpp: CFireManager::FindFurthestFire_NeverMindFireMen differs
+2026-12-24,,E,CPad::UpdateMouse,src/core/PadRead.cpp,refused,19.44.35230,d06a7ceb3560,src/core/PadRead.cpp:105 is outside functions and no plain declaration: #if defined RW_D3D9 || defined RWLIBS
+2026-12-24,,E,CPad::UpdateMouse,src/core/PadRead.cpp,refused,19.44.35230,d06a7ceb3560,src/core/PadRead.cpp:105 is outside functions and no plain declaration: #if defined RW_D3D9 || defined RWLIBS
+2026-12-24,,E,CMousePointerStateHelper::GetMouseSetUp,src/core/PadRead.cpp,refused,19.44.35230,d06a7ceb3560,src/core/PadRead.cpp:51 is outside functions and no plain declaration: #if defined RW_D3D9 || defined RWLIBS
+2026-12-24,,E,cMusicManager::ServiceGameMode,src/audio/MusicInGame.cpp,refused,19.44.35230,d06a7ceb3560,"src/audio/MusicInGame.cpp:314 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #ifdef GTA_PC. Other settings do not prove it either: src/audio/MusicInGame.cpp does not compile with GTA_PC off before the change, so that setting proves nothing"
+2026-12-24,,E,CVehicle::ProcessWheel,src/vehicles/VehiclePhysics.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -242,6 +242,243 @@ IsUpJustPressed(void)
 	return CPad::GetPad(0)->GetUpJustDown() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown();
 }
 
+static void
+RestoreSoundSettings(CMenuManager *menu)
+{
+	menu->m_PrefsSfxVolume = 102;
+	menu->m_PrefsSpeakers = 0;
+	menu->m_PrefsMusicVolume = 102;
+	menu->m_PrefsStereoMono = 0;
+	menu->m_PrefsRadioStation = HEAD_RADIO;
+	DMAudio.SetMusicMasterVolume(102);
+	DMAudio.SetEffectsMasterVolume(menu->m_PrefsSfxVolume);
+	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
+	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
+	menu->SaveSettings();
+}
+
+static void
+PickInListScreen(CMenuManager *menu, bool &goBack)
+{
+	switch (menu->m_nCurrExLayer) {
+		default:
+			goBack = true;
+			break;
+		case HOVEROPTION_LIST:
+			if (menu->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
+				menu->m_bWaitingForNewKeyBind = true;
+				menu->m_bStartWaitingForKeyBind = true;
+				pControlEdit = &menu->m_KeyPressedCode;
+			}
+			if (menu->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
+				strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+				CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+				menu->m_nCurrExLayer = HOVEROPTION_BACK;
+				menu->SaveSettings();
+			}
+			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+			break;
+		case HOVEROPTION_USESKIN:
+			menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+			strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+			CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+			menu->m_nCurrExLayer = HOVEROPTION_BACK;
+			menu->SaveSettings();
+			break;
+	}
+}
+
+static void
+ChangeRadioStation(CMenuManager *menu, int changeValueBy)
+{
+	menu->m_PrefsRadioStation += changeValueBy;
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	if (DMAudio.IsMP3RadioChannelAvailable()) {
+		if (menu->m_PrefsRadioStation < HEAD_RADIO)
+			menu->m_PrefsRadioStation = USERTRACK;
+		if (menu->m_PrefsRadioStation > USERTRACK)
+			menu->m_PrefsRadioStation = HEAD_RADIO;
+	} else {
+		if (menu->m_PrefsRadioStation < HEAD_RADIO)
+			menu->m_PrefsRadioStation = CHATTERBOX;
+		if (menu->m_PrefsRadioStation > CHATTERBOX)
+			menu->m_PrefsRadioStation = HEAD_RADIO;
+	}
+	menu->SaveSettings();
+	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
+	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
+	OutputDebugString("FRONTEND RADIO STATION CHANGED");
+}
+
+static void
+ChangeVideoMode(CMenuManager *menu, int changeValueBy)
+{
+	RwChar** videoMods = _psGetVideoModeList();
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+	if (changeValueBy > 0) {
+		do {
+			++menu->m_nDisplayVideoMode;
+
+			if (menu->m_nDisplayVideoMode >= _psGetNumVideModes())
+				menu->m_nDisplayVideoMode = 0;
+		} while (!videoMods[menu->m_nDisplayVideoMode]);
+	} else {
+		do {
+			--menu->m_nDisplayVideoMode;
+
+			if (menu->m_nDisplayVideoMode < 0)
+				menu->m_nDisplayVideoMode = _psGetNumVideModes() - 1;
+		} while (!videoMods[menu->m_nDisplayVideoMode]);
+	}
+}
+
+static void
+ChangeLanguage(CMenuManager *menu, int32 language)
+{
+	menu->m_PrefsLanguage = language;
+	menu->m_bFrontEnd_ReloadObrTxtGxt = true;
+	menu->InitialiseChangedLanguageSettings();
+	menu->SaveSettings();
+}
+
+static void
+UpdateMousePosition(CMenuManager *menu)
+{
+	if (!menu->m_bShowMouse && (menu->m_nMouseOldPosX != menu->m_nMousePosX || menu->m_nMouseOldPosY != menu->m_nMousePosY)) {
+		menu->m_bShowMouse = true;
+	}
+
+	menu->m_nMouseOldPosX = menu->m_nMousePosX;
+	menu->m_nMouseOldPosY = menu->m_nMousePosY;
+	menu->m_nMousePosX = menu->m_nMouseTempPosX;
+	menu->m_nMousePosY = menu->m_nMouseTempPosY;
+
+	if (menu->m_nMousePosX < 0) menu->m_nMousePosX = 0;
+	if (menu->m_nMousePosX > SCREEN_WIDTH) menu->m_nMousePosX = SCREEN_WIDTH;
+	if (menu->m_nMousePosY < 0) menu->m_nMousePosY = 0;
+	if (menu->m_nMousePosY > SCREEN_HEIGHT) menu->m_nMousePosY = SCREEN_HEIGHT;
+}
+
+static void
+SelectAudioHardware(CMenuManager *menu)
+{
+	int selectedProvider = menu->m_nPrefsAudio3DProviderIndex;
+	if (selectedProvider != -1) {
+		menu->m_nPrefsAudio3DProviderIndex = DMAudio.SetCurrent3DProvider(menu->m_nPrefsAudio3DProviderIndex);
+		if (selectedProvider == menu->m_nPrefsAudio3DProviderIndex) {
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			menu->SetHelperText(0);
+		} else {
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
+			menu->SetHelperText(4);
+		}
+		menu->SaveSettings();
+	}
+}
+
+static void
+ChangeAudioHardware(CMenuManager *menu, int changeValueBy)
+{
+	if (menu->m_nPrefsAudio3DProviderIndex != -1) {
+		menu->m_nPrefsAudio3DProviderIndex += changeValueBy;
+		menu->m_nPrefsAudio3DProviderIndex = Clamp(menu->m_nPrefsAudio3DProviderIndex, 0, DMAudio.GetNum3DProvidersAvailable() - 1);
+	}
+}
+
+static void
+CheckUpAndDown(CMenuManager *menu, bool &goUp, bool &goDown)
+{
+	if (IsDownJustPressed()) {
+		menu->m_bShowMouse = false;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+		goDown = true;
+	} else if (IsUpJustPressed()) {
+		menu->m_bShowMouse = false;
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+		goUp = true;
+	}
+}
+
+static void
+SelectRadioUnderMouse(CMenuManager *menu)
+{
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	menu->m_PrefsRadioStation = menu->m_nHoverOption - HOVEROPTION_RADIO_0;
+	menu->SaveSettings();
+	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
+	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
+	OutputDebugString("FRONTEND RADIO STATION CHANGED");
+}
+
+static void
+MoveDown(CMenuManager *menu, bool goDown)
+{
+	if (goDown && (menu->m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
+		menu->m_nCurrOption++;
+		if (menu->m_nCurrOption == NUM_MENUROWS || (aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_Action == MENUACTION_NOTHING)) {
+			menu->m_nCurrOption = 0;
+		}
+	}
+}
+
+static void
+MoveUp(CMenuManager *menu)
+{
+	if (menu->m_nCurrOption == (aScreens[menu->m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL)) {
+		while (menu->m_nCurrOption != NUM_MENUROWS - 1
+			&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption + 1].m_Action != MENUACTION_NOTHING) {
+			menu->m_nCurrOption++;
+		}
+	} else {
+		menu->m_nCurrOption--;
+	}
+}
+
+static void
+PlaySoundOfSaveCheck(CMenuManager *menu)
+{
+	if (Slots[aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption].m_SaveSlot - 1] == SLOT_EMPTY) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
+	} else {
+		if (menu->m_nCurrScreen != MENUPAGE_NEW_GAME_RELOAD) {
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+		}
+	}
+}
+
+static void
+WaitForNewKey(CMenuManager *menu)
+{
+	menu->m_CurrCntrlAction = menu->GetStartOptionsCntrlConfigScreens() + menu->m_nCurrOption;
+	menu->m_bKeyIsOK = true;
+	menu->m_bWaitingForNewKeyBind = true;
+	menu->m_bStartWaitingForKeyBind = true;
+	pControlEdit = &menu->m_KeyPressedCode;
+}
+
+static void
+ApplyVideoMode(CMenuManager *menu)
+{
+	if (menu->m_nDisplayVideoMode != menu->m_nPrefsVideoMode) {
+		menu->m_nPrefsVideoMode = menu->m_nDisplayVideoMode;
+		_psSelectScreenVM(menu->m_nPrefsVideoMode);
+		menu->SetHelperText(0);
+		menu->SaveSettings();
+	}
+}
+
+static void
+ChangeSpeakers(CMenuManager *menu, int changeValueBy)
+{
+	if (menu->m_nPrefsAudio3DProviderIndex != -1) {
+		menu->m_PrefsSpeakers -= changeValueBy;
+		menu->m_PrefsSpeakers = Clamp(menu->m_PrefsSpeakers, 0, 2);
+		DMAudio.SetSpeakerConfig(menu->m_PrefsSpeakers);
+		menu->SaveSettings();
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -252,9 +489,7 @@ CMenuManager::ProcessButtonPresses(void)
 	bool optionSelected = false;
 	bool goUp = false;
 	bool goDown = false;
-#ifdef TIDY_UP_PBP
 	bool assumeIncrease = false;
-#endif
 
 #ifdef USE_DEBUG_SCRIPT_LOADER
 	if (m_nCurrScreen == MENUPAGE_START_MENU || m_nCurrScreen == MENUPAGE_NEW_GAME || m_nCurrScreen == MENUPAGE_NEW_GAME_RELOAD) {
@@ -271,272 +506,34 @@ CMenuManager::ProcessButtonPresses(void)
 	}
 #endif
 
-	if (!m_bShowMouse && (m_nMouseOldPosX != m_nMousePosX || m_nMouseOldPosY != m_nMousePosY)) {
-		m_bShowMouse = true;
-	}
-
-	m_nMouseOldPosX = m_nMousePosX;
-	m_nMouseOldPosY = m_nMousePosY;
-	m_nMousePosX = m_nMouseTempPosX;
-	m_nMousePosY = m_nMouseTempPosY;
-
-	if (m_nMousePosX < 0) m_nMousePosX = 0;
-	if (m_nMousePosX > SCREEN_WIDTH) m_nMousePosX = SCREEN_WIDTH;
-	if (m_nMousePosY < 0) m_nMousePosY = 0;
-	if (m_nMousePosY > SCREEN_HEIGHT) m_nMousePosY = SCREEN_HEIGHT;
+	UpdateMousePosition(this);
 
 	if (hasNativeList(m_nCurrScreen)) {
 		// Not split to seperate function in III as in VC, but we need it for scrollable pages :)
 		ProcessList(goBack, optionSelected);
 
 	} else if (isPlainTextScreen(m_nCurrScreen)) {
-#ifndef TIDY_UP_PBP
-		if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown() || CPad::GetPad(0)->GetLeftMouseJustDown()) {
-			optionSelected = true;
-		}
-		if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->GetBackJustUp()) {
-			if (m_nCurrScreen != MENUPAGE_START_MENU) {
-				goBack = true;
-			}
-		}
-#endif
 	} else {
-		if (IsDownJustPressed()) {
-			m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			goDown = true;
-		} else if (IsUpJustPressed()) {
-			m_bShowMouse = false;
-			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-			goUp = true;
-		}
+		CheckUpAndDown(this, goUp, goDown);
 
-#ifndef TIDY_UP_PBP
-		if ((m_nCurrOption == 0) && (m_nCurrScreen == MENUPAGE_PAUSE_MENU)) {
-			if (CPad::GetPad(0)->GetEnterJustUp() || CPad::GetPad(0)->GetCrossJustUp()) {
-				m_bShowMouse = false;
-				optionSelected = true;
-			}
-		} else {
-			if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
-				m_bShowMouse = false;
-				optionSelected = true;
-			}
-		}
-#endif
 
 		if (CPad::GetPad(0)->GetLeftMouseJustUp()) {
-#ifndef TIDY_UP_PBP
-			if (((m_nCurrOption == 0) && (m_nCurrScreen == MENUPAGE_PAUSE_MENU)) &&
-#else
 			if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action == MENUACTION_RESUME &&
-#endif
 				(m_nHoverOption == HOVEROPTION_RANDOM_ITEM)) {
 				m_nCurrOption = m_nOptionMouseHovering;
 				optionSelected = true;
 			}
 		} else if (CPad::GetPad(0)->GetLeftMouseJustDown()) {
-#ifdef TIDY_UP_PBP
 			if (m_nHoverOption >= HOVEROPTION_RADIO_0 && m_nHoverOption <= HOVEROPTION_RADIO_9) {
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = m_nHoverOption - HOVEROPTION_RADIO_0;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
+				SelectRadioUnderMouse(this);
 			} else if (m_nHoverOption == HOVEROPTION_RANDOM_ITEM
 				&& aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action != MENUACTION_RESUME) {
 				m_nCurrOption = m_nOptionMouseHovering;
 				optionSelected = true;
 			}
-#else
-			switch (m_nHoverOption) {
-			case HOVEROPTION_RADIO_0:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = HEAD_RADIO;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_1:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = DOUBLE_CLEF;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_2:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = JAH_RADIO;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_3:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = RISE_FM;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_4:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = LIPS_106;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_5:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = GAME_FM;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_6:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = MSX_FM;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_7:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = FLASHBACK;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_8:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = CHATTERBOX;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RADIO_9:
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				m_PrefsRadioStation = USERTRACK;
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
-				break;
-			case HOVEROPTION_RANDOM_ITEM:
-				if (((m_nCurrOption != 0) || (m_nCurrScreen != MENUPAGE_PAUSE_MENU)) {
-					m_nCurrOption = m_nOptionMouseHovering;
-						optionSelected = true;
-				}
-				break;
-			}
-#endif
 		}
 
 		if (CPad::GetPad(0)->GetLeftMouse()) {
-#ifndef TIDY_UP_PBP
-			switch (m_nHoverOption) {
-			case HOVEROPTION_INCREASE_BRIGHTNESS:
-				m_PrefsBrightness = m_PrefsBrightness + (512 / MENUSLIDER_LOGICAL_BARS);
-				if (m_PrefsBrightness < 0) {
-					m_PrefsBrightness = 0;
-				}
-				if (510 < m_PrefsBrightness) {
-					m_PrefsBrightness = 511;
-				}
-				SaveSettings();
-				break;
-			case HOVEROPTION_DECREASE_BRIGHTNESS:
-				m_PrefsBrightness = m_PrefsBrightness - (512 / MENUSLIDER_LOGICAL_BARS);
-				if (m_PrefsBrightness < 0) {
-					m_PrefsBrightness = 0;
-				}
-				if (510 < m_PrefsBrightness) {
-					m_PrefsBrightness = 511;
-				}
-				SaveSettings();
-				break;
-			case HOVEROPTION_INCREASE_DRAWDIST:
-				m_PrefsLOD = m_PrefsLOD + (1.0f / MENUSLIDER_LOGICAL_BARS);
-				m_PrefsLOD = min(1.8f, m_PrefsLOD);
-				CRenderer::ms_lodDistScale = m_PrefsLOD;
-				SaveSettings();
-				break;
-			case HOVEROPTION_DECREASE_DRAWDIST:
-				m_PrefsLOD = m_PrefsLOD - (1.0f / MENUSLIDER_LOGICAL_BARS);
-				m_PrefsLOD = max(0.8f, m_PrefsLOD);
-				CRenderer::ms_lodDistScale = m_PrefsLOD;
-				SaveSettings();
-				break;
-			case HOVEROPTION_INCREASE_MUSICVOLUME:
-				m_PrefsMusicVolume = m_PrefsMusicVolume + (128 / MENUSLIDER_LOGICAL_BARS);
-				m_PrefsMusicVolume = Clamp(m_PrefsMusicVolume, 0, 127);
-				DMAudio.SetMusicMasterVolume(uchar)(m_PrefsMusicVolume);
-				SaveSettings();
-				break;
-			case HOVEROPTION_DECREASE_MUSICVOLUME:
-				m_PrefsMusicVolume = m_PrefsMusicVolume - (128 / MENUSLIDER_LOGICAL_BARS);
-				if (m_PrefsMusicVolume < 0) {
-					m_PrefsMusicVolume = 0;
-				}
-				if (126 < m_PrefsMusicVolume) {
-					m_PrefsMusicVolume = 127;
-				}
-				DMAudio.SetMusicMasterVolume(uchar)(m_PrefsMusicVolume);
-				SaveSettings();
-				break;
-			case HOVEROPTION_INCREASE_SFXVOLUME:
-				m_PrefsSFXVolume = m_PrefsSFXVolume + (128 / MENUSLIDER_LOGICAL_BARS);
-				if (m_PrefsSFXVolume < 0) {
-					m_PrefsSFXVolume = 0;
-				}
-				if (126 < m_PrefsSFXVolume) {
-					m_PrefsSFXVolume = 127;
-				}
-				DMAudio.SetEffectsMasterVolume(uchar)(m_PrefsSFXVolume);
-				SaveSettings();
-				break;
-			case HOVEROPTION_DECREASE_SFXVOLUME:
-				m_PrefsSFXVolume = m_PrefsSFXVolume - (128 / MENUSLIDER_LOGICAL_BARS);
-				if (m_PrefsSFXVolume < 0) {
-					m_PrefsSFXVolume = 0;
-				}
-				if (126 < m_PrefsSFXVolume) {
-					m_PrefsSFXVolume = 127;
-				}
-				DMAudio.SetEffectsMasterVolume(uchar)(m_PrefsSFXVolume);
-				SaveSettings();
-				break;
-			case HOVEROPTION_INCREASE_MOUSESENS:
-				TheCamera.m_fMouseAccelHorzntl += 1.0f/200.0f/15.0f;	// probably because diving it to 15 instead of 16(MENUSLIDER_LOGICAL_BARS) had more accurate steps
-				TheCamera.m_fMouseAccelHorzntl = Clamp(TheCamera.m_fMouseAccelHorzntl, 1.0f / 3200, 1.0f / 200);
-#ifdef FIX_BUGS
-				TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl + 0.0005f;
-#else
-				TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl;
-#endif
-				SaveSettings();
-				break;
-			case HOVEROPTION_DECREASE_MOUSESENS:
-				TheCamera.m_fMouseAccelHorzntl -= 1.0f/200.0f/15.0f;	// probably because diving it to 15 instead of 16(MENUSLIDER_LOGICAL_BARS) had more accurate steps
-				TheCamera.m_fMouseAccelHorzntl = Clamp(TheCamera.m_fMouseAccelHorzntl, 1.0f / 3200, 1.0f / 200);
-#ifdef FIX_BUGS
-				TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl + 0.0005f;
-#else
-				TheCamera.m_fMouseAccelVertical = TheCamera.m_fMouseAccelHorzntl;
-#endif
-				SaveSettings();
-				break;
-			}
-#else
 			switch (m_nHoverOption) {
 				case HOVEROPTION_INCREASE_BRIGHTNESS:
 				case HOVEROPTION_INCREASE_DRAWDIST:
@@ -559,7 +556,6 @@ CMenuManager::ProcessButtonPresses(void)
 					CheckSliderMovement(-1);
 					break;
 			}
-#endif
 		}
 		
 #ifdef SCROLLABLE_PAGES
@@ -596,29 +592,9 @@ CMenuManager::ProcessButtonPresses(void)
 
 		}
 		
-#ifndef TIDY_UP_PBP
-		if (CPad::GetPad(0)->GetBackJustDown()) {
-			if (m_nCurrScreen != MENUPAGE_START_MENU && m_nCurrScreen != MENUPAGE_PAUSE_MENU) {
-				m_bShowMouse = false;
-				goBack = true;
-			}
-		}
-
-		if (CPad::GetPad(0)->GetEscapeJustDown()) {
-			if (m_nCurrScreen != MENUPAGE_START_MENU) {
-				m_bShowMouse = false;
-				goBack = true;
-			}
-		}
-
-		if (((goDown) || (goUp)) || (optionSelected)) {
-			goBack = false;
-		}
-#endif
 	}
 
 	// Centralized enter/back (except some conditions)
-#ifdef TIDY_UP_PBP
 	if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action != MENUACTION_RESUME) {
 		if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown() ||
 			(isPlainTextScreen(m_nCurrScreen) && CPad::GetPad(0)->GetLeftMouseJustDown())) {
@@ -649,7 +625,6 @@ CMenuManager::ProcessButtonPresses(void)
 			}
 		}
 	}
-#endif
 
 #ifdef PS2_LIKE_MENU
 	if (CPad::GetPad(0)->GetLeftMouseJustDown() && hoveredBottomBarOption != -1) {
@@ -693,21 +668,9 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 
 	int prevOption = m_nCurrOption;
-	if (goDown && (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
-		m_nCurrOption++;
-		if (m_nCurrOption == NUM_MENUROWS || (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action == MENUACTION_NOTHING)) {
-			m_nCurrOption = 0;
-		}
-	}
+	MoveDown(this, goDown);
 	if (goUp && (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
-		if (m_nCurrOption == (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL)) {
-			while (m_nCurrOption != NUM_MENUROWS - 1
-				&& aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption + 1].m_Action != MENUACTION_NOTHING) {
-				m_nCurrOption++;
-			}
-		} else {
-			m_nCurrOption--;
-		}
+		MoveUp(this);
 	}
 
 	// Hide back button
@@ -731,22 +694,9 @@ CMenuManager::ProcessButtonPresses(void)
 					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NEW_PAGE, 0);
 			} else {
 				// This is duplicate, back button already processed below
-#ifndef TIDY_UP_PBP
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_EXIT, 0);
-				if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
-					DMAudio.StopFrontEndTrack();
-					OutputDebugString("FRONTEND AUDIO TRACK STOPPED");
-				}
-#endif
 			}
 		} else if (option == MENUACTION_CHECKSAVE) {
-			if (Slots[aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_SaveSlot - 1] == SLOT_EMPTY) {
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-			} else {
-				if (m_nCurrScreen != MENUPAGE_NEW_GAME_RELOAD) {
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				}
-			}
+			PlaySoundOfSaveCheck(this);
 		} else if (option != MENUACTION_CHANGEMENU && option != MENUACTION_BRIGHTNESS && option != MENUACTION_DRAWDIST
 			&& option != MENUACTION_MUSICVOLUME && option != MENUACTION_SFXVOLUME
 			&& option != MENUACTION_CHECKSAVE && option != MENUACTION_UNK24
@@ -761,32 +711,7 @@ CMenuManager::ProcessButtonPresses(void)
 		}
 
 		if ((m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) || (m_nCurrScreen == MENUPAGE_SKIN_SELECT)) {
-			switch (m_nCurrExLayer) {
-				default:
-					goBack = true;
-					break;
-				case HOVEROPTION_LIST:
-					if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-						m_bWaitingForNewKeyBind = true;
-						m_bStartWaitingForKeyBind = true;
-						pControlEdit = &m_KeyPressedCode;
-					}
-					if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-						strcpy(m_PrefsSkinFile, m_aSkinName);
-						CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-						m_nCurrExLayer = HOVEROPTION_BACK;
-						SaveSettings();
-					}
-					m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-					break;
-				case HOVEROPTION_USESKIN:
-					m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-					strcpy(m_PrefsSkinFile, m_aSkinName);
-					CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-					m_nCurrExLayer = HOVEROPTION_BACK;
-					SaveSettings();
-					break;
-			}
+			PickInListScreen(this, goBack);
 		} else if (aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu == MENUPAGE_NEW_GAME_RELOAD && m_bGameNotLoaded) {
 			DoSettingsBeforeStartingAGame();
 /*		} else if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
@@ -799,62 +724,28 @@ CMenuManager::ProcessButtonPresses(void)
 				CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
 				SaveSettings();
 			} else {
-#ifndef TIDY_UP_PBP
-				ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
-					GetPreviousPageOption(), true, true);
-#else
 				goBack = true;
-#endif
 			}
 		} else if (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME) {
 			option = aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_Action;
 			switch (option) {
 				case MENUACTION_RADIO:
-#ifdef TIDY_UP_PBP
 					assumeIncrease = true;
-#else
-					++m_PrefsRadioStation;
-					if (DMAudio.IsMP3RadioChannelAvailable()) {
-						if (m_PrefsRadioStation > USERTRACK)
-							m_PrefsRadioStation = HEAD_RADIO;
-					} else if (m_PrefsRadioStation > CHATTERBOX) {
-						m_PrefsRadioStation = USERTRACK;
-					}
-					SaveSettings();
-					DMAudio.SetRadioInCar(m_PrefsRadioStation);
-					DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-					OutputDebugString("FRONTEND RADIO STATION CHANGED");
-#endif
 					break;
 				case MENUACTION_LANG_ENG:
-					m_PrefsLanguage = LANGUAGE_AMERICAN;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_AMERICAN);
 					break;
 				case MENUACTION_LANG_FRE:
-					m_PrefsLanguage = LANGUAGE_FRENCH;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_FRENCH);
 					break;
 				case MENUACTION_LANG_GER:
-					m_PrefsLanguage = LANGUAGE_GERMAN;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_GERMAN);
 					break;
 				case MENUACTION_LANG_ITA:
-					m_PrefsLanguage = LANGUAGE_ITALIAN;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_ITALIAN);
 					break;
 				case MENUACTION_LANG_SPA:
-					m_PrefsLanguage = LANGUAGE_SPANISH;
-					m_bFrontEnd_ReloadObrTxtGxt = true;
-					InitialiseChangedLanguageSettings();
-					SaveSettings();
+					ChangeLanguage(this, LANGUAGE_SPANISH);
 					break;
 				case MENUACTION_POPULATESLOTS_CHANGEMENU:
 					PcSaveHelper.PopulateSlotInfo();
@@ -883,14 +774,8 @@ CMenuManager::ProcessButtonPresses(void)
 					}
 					if (changeMenu) {
 						if (strcmp(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_EntryName, "FEDS_TB") == 0) {
-#ifndef TIDY_UP_PBP
-							ResetHelperText();
-							ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
-								GetPreviousPageOption(), true, true);
-#else
 							goBack = true;
 							break;
-#endif
 						} else {
 							ChangeScreen(aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption].m_TargetMenu, 0, true, true);
 						}
@@ -956,65 +841,29 @@ CMenuManager::ProcessButtonPresses(void)
 					m_nCurrExLayer = HOVEROPTION_LIST;
 					break;
 				case MENUACTION_GETKEY:
-					m_CurrCntrlAction = GetStartOptionsCntrlConfigScreens() + m_nCurrOption;
-					m_bKeyIsOK = true;
-					m_bWaitingForNewKeyBind = true;
-					m_bStartWaitingForKeyBind = true;
-					pControlEdit = &m_KeyPressedCode;
+					WaitForNewKey(this);
 					break;
 				case MENUACTION_CANCELGAME:
 					DMAudio.Service();
 					RsEventHandler(rsQUITAPP, nil);
 					break;
 				case MENUACTION_RESUME:
-#ifndef TIDY_UP_PBP
-					if (m_PrefsVsyncDisp != m_PrefsVsync) {
-						m_PrefsVsync = m_PrefsVsyncDisp;
-					}
-					RequestFrontEndShutDown();
-#else
 					goBack = true;
-#endif
 					break;
 				case MENUACTION_DONTCANCEL:
 					ChangeScreen(!m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0],
 						GetPreviousPageOption(), true, true);
 					break;
 				case MENUACTION_SCREENRES:
-					if (m_nDisplayVideoMode != m_nPrefsVideoMode) {
-						m_nPrefsVideoMode = m_nDisplayVideoMode;
-						_psSelectScreenVM(m_nPrefsVideoMode);
-						SetHelperText(0);
-						SaveSettings();
-					}
+					ApplyVideoMode(this);
 				    break;
 				case MENUACTION_AUDIOHW:
 				{
-					int selectedProvider = m_nPrefsAudio3DProviderIndex;
-					if (selectedProvider != -1) {
-						m_nPrefsAudio3DProviderIndex = DMAudio.SetCurrent3DProvider(m_nPrefsAudio3DProviderIndex);
-						if (selectedProvider == m_nPrefsAudio3DProviderIndex) {
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-							SetHelperText(0);
-						} else {
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-							SetHelperText(4);
-						}
-						SaveSettings();
-					}
+					SelectAudioHardware(this);
 					break;
 				}
 				case MENUACTION_SPEAKERCONF:
-#ifndef TIDY_UP_PBP
-					if (m_nPrefsAudio3DProviderIndex != -1) {
-						if (--m_PrefsSpeakers < 0)
-							m_PrefsSpeakers = 2;
-						DMAudio.SetSpeakerConfig(m_PrefsSpeakers);
-						SaveSettings();
-					}
-#else
 					assumeIncrease = true;
-#endif
 					break;
 				case MENUACTION_PLAYERSETUP:
 					CPlayerSkin::BeginFrontendSkinEdit();
@@ -1024,16 +873,7 @@ CMenuManager::ProcessButtonPresses(void)
 					break;
 				case MENUACTION_RESTOREDEF:
 					if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
-						m_PrefsSfxVolume = 102;
-						m_PrefsSpeakers = 0;
-						m_PrefsMusicVolume = 102;
-						m_PrefsStereoMono = 0;
-						m_PrefsRadioStation = HEAD_RADIO;
-						DMAudio.SetMusicMasterVolume(102);
-						DMAudio.SetEffectsMasterVolume(m_PrefsSfxVolume);
-						DMAudio.SetRadioInCar(m_PrefsRadioStation);
-						DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-						SaveSettings();
+						RestoreSoundSettings(this);
 					} else if (m_nCurrScreen == MENUPAGE_DISPLAY_SETTINGS) {
 						m_PrefsFrameLimiter = true;
 						m_PrefsBrightness = 256;
@@ -1103,18 +943,7 @@ CMenuManager::ProcessButtonPresses(void)
 					SetHelperText(2);
 					break;
 				case MENUACTION_CTRLMETHOD:
-#ifndef TIDY_UP_PBP
-					if (m_ControlMethod == CONTROL_CLASSIC) {
-						CCamera::m_bUseMouse3rdPerson = true;
-						m_ControlMethod = CONTROL_STANDARD;
-					} else {
-						CCamera::m_bUseMouse3rdPerson = false;
-						m_ControlMethod = CONTROL_CLASSIC;
-					}
-					SaveSettings();
-#else
 					assumeIncrease = true;
-#endif
 					break;
 				case MENUACTION_LOADRADIO:
 					ChangeScreen(MENUPAGE_SOUND_SETTINGS, 0, true, true);
@@ -1197,12 +1026,6 @@ CMenuManager::ProcessButtonPresses(void)
 			RequestFrontEndShutDown();
 		}
 		// It's now in ThingsToDoBeforeGoingBack()
-#ifndef TIDY_UP_PBP
-		else if (m_nCurrScreen == MENUPAGE_SOUND_SETTINGS) {
-			DMAudio.StopFrontEndTrack();
-			OutputDebugString("FRONTEND AUDIO TRACK STOPPED");
-		}
-#endif
 
 		int oldScreen = !m_bGameNotLoaded ? aScreens[m_nCurrScreen].m_PreviousPage[1] : aScreens[m_nCurrScreen].m_PreviousPage[0];
 		int oldOption = GetPreviousPageOption();
@@ -1234,11 +1057,7 @@ CMenuManager::ProcessButtonPresses(void)
 
 	int changeValueBy = 0;
 	bool decrease = false;
-#ifdef TIDY_UP_PBP
 	bool increase = assumeIncrease;
-#else
-	bool increase = false;
-#endif
 	if (CPad::GetPad(0)->GetLeft() || CPad::GetPad(0)->GetPedWalkLeftRight() < 0 || CPad::GetPad(0)->GetDPadLeft()) {
 		static uint32 lastSliderDecrease = 0;
 		if (CTimer::GetTimeInMillisecondsPauseMode() - lastSliderDecrease > 150) {
@@ -1298,23 +1117,7 @@ CMenuManager::ProcessButtonPresses(void)
 				break;
 #endif
 			case MENUACTION_RADIO:
-				m_PrefsRadioStation += changeValueBy;
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				if (DMAudio.IsMP3RadioChannelAvailable()) {
-					if (m_PrefsRadioStation < HEAD_RADIO)
-						m_PrefsRadioStation = USERTRACK;
-					if (m_PrefsRadioStation > USERTRACK)
-						m_PrefsRadioStation = HEAD_RADIO;
-				} else {
-					if (m_PrefsRadioStation < HEAD_RADIO)
-						m_PrefsRadioStation = CHATTERBOX;
-					if (m_PrefsRadioStation > CHATTERBOX)
-						m_PrefsRadioStation = HEAD_RADIO;
-				}
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
+				ChangeRadioStation(this, changeValueBy);
 				break;
 #ifdef ASPECT_RATIO_SCALE
 			case MENUACTION_WIDESCREEN:
@@ -1333,40 +1136,15 @@ CMenuManager::ProcessButtonPresses(void)
 #endif
 			case MENUACTION_SCREENRES:
 				if (m_bGameNotLoaded) {
-					RwChar** videoMods = _psGetVideoModeList();
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-					if (changeValueBy > 0) {
-						do {
-							++m_nDisplayVideoMode;
-
-							if (m_nDisplayVideoMode >= _psGetNumVideModes())
-								m_nDisplayVideoMode = 0;
-						} while (!videoMods[m_nDisplayVideoMode]);
-					} else {
-						do {
-							--m_nDisplayVideoMode;
-
-							if (m_nDisplayVideoMode < 0)
-								m_nDisplayVideoMode = _psGetNumVideModes() - 1;
-						} while (!videoMods[m_nDisplayVideoMode]);
-					}
+					ChangeVideoMode(this, changeValueBy);
 				}
 				break;
 			case MENUACTION_AUDIOHW:
-				if (m_nPrefsAudio3DProviderIndex != -1) {
-					m_nPrefsAudio3DProviderIndex += changeValueBy;
-					m_nPrefsAudio3DProviderIndex = Clamp(m_nPrefsAudio3DProviderIndex, 0, DMAudio.GetNum3DProvidersAvailable() - 1);
-				}
+				ChangeAudioHardware(this, changeValueBy);
 				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
 				break;
 			case MENUACTION_SPEAKERCONF:
-				if (m_nPrefsAudio3DProviderIndex != -1) {
-					m_PrefsSpeakers -= changeValueBy;
-					m_PrefsSpeakers = Clamp(m_PrefsSpeakers, 0, 2);
-					DMAudio.SetSpeakerConfig(m_PrefsSpeakers);
-					SaveSettings();
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				}
+				ChangeSpeakers(this, changeValueBy);
 				break;
 			case MENUACTION_CTRLMETHOD:
 				m_ControlMethod = !m_ControlMethod;

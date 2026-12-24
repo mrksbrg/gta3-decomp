@@ -440,6 +440,16 @@ def items(text):
     return out
 
 
+def enclosing(text):
+    """The one #if condition around everything in a file, as items() gives it: (condition,), or () if
+    something stands outside it or it has an #else."""
+    its = items(text)
+    if len(its) < 3 or its[0].kind not in ("if", "ifdef", "ifndef") or its[-1].kind != "endif":
+        return ()
+    c = its[1].cond[:1]
+    return c if all(o.cond[:1] == c for o in its[1:]) else ()
+
+
 def without_guard(text):
     """(a header without its #pragma once or include guard, the guard's macro or None); the lines keep
     their numbers. (None, None) if it has neither."""
@@ -460,10 +470,19 @@ def without_guard(text):
     return "\n".join(lines), macro
 
 
+# Nothing can declare these: a declaration that is not understood does not declare the words of its types.
+RESERVED = frozenset("""alignas alignof and and_eq asm auto bitand bitor bool break case catch char char16_t char32_t class compl
+    const constexpr const_cast continue decltype default delete do double dynamic_cast else enum explicit export extern false
+    float for friend goto if inline int long mutable namespace new noexcept not not_eq nullptr operator or or_eq private
+    protected public register reinterpret_cast return short signed sizeof static static_assert static_cast struct switch
+    template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t
+    while xor xor_eq""".split())
+
+
 def used_names(text):
     """The identifiers in a text, without those in comments, strings and #include lines."""
     code = cppscan.blank(text.replace("\r\n", "\n"))
-    return set(IDENTIFIER.findall(re.sub(r"(?m)^\s*#\s*include\b.*$", "", code)))
+    return set(IDENTIFIER.findall(re.sub(r"(?m)^[ \t]*#[ \t]*include\b.*$", "", code)))
 
 
 def shared_header(path, text, old, parts):
@@ -505,7 +524,7 @@ def shared_header(path, text, old, parts):
                 return "%s is in the header and still in %s" % (first(i), os.path.basename(f))
     # nothing that the header now sees or does earlier may make a difference
     declared = set().union(*[i.names for i in mine])
-    own = set().union(*[o.names for k, o in enumerate(before) if k not in taken]) - declared
+    own = set().union(*[o.names - (frozenset() if o.kind == "define" else RESERVED) for k, o in enumerate(before) if k not in taken]) - declared
     clash = sorted(own & used_names(inner))
     if clash:
         return "%s uses names that the original declares itself: %s" % (name, ", ".join(clash[:5]))
@@ -524,7 +543,9 @@ def shared_header(path, text, old, parts):
                 return "%s was used before it was declared in the original, line %d" % (sorted(early)[0], o.start)
         if before[k].kind == "define" and includes and before[k].start < includes[-1].start:
             return "%s stands before an #include in the original, which might see it" % first(before[k])
-    users = 0
+    users, around_all = 0, enclosing(old)  # a file that is one single #if keeps it: around the #include, too
+    if any(enclosing(t) != around_all for t in parts.values()):
+        around_all = ()
     for f, t in parts.items():
         its = items(t)
         here = [k for k, o in enumerate(its) if o.kind == "include" and re.search(r'"%s"' % re.escape(name), o.text)]
@@ -533,8 +554,9 @@ def shared_header(path, text, old, parts):
         users += 1
         k, code = here[0], [n for n, o in enumerate(its) if o.kind in ("function", "type", "other")]
         top = its[:code[0]] if code else its  # an #include further down, between functions, stays where it is
-        if len(here) > 1 or its[k].cond or k >= len(top) or any(o.kind == "include" for o in top[k + 1:]):
-            return "%s has to include %s once, after the other #includes at its top, before all code and under no #if" % (os.path.basename(f), name)
+        if len(here) > 1 or its[k].cond != around_all or k >= len(top) or any(o.kind == "include" for o in top[k + 1:]):
+            return "%s has to include %s once, after the other #includes at its top, before all code and under no #if%s" % (
+                os.path.basename(f), name, " but the one around the whole file" if around_all else "")
     if users < 2:
         return "%s is included by %d file of the split: leave the declarations in the .cpp file" % (name, users)
     return None
@@ -556,7 +578,7 @@ def elsewhere(path, text, family, tip=None, find=grep, files=None):
     if twins:
         return "%s: there is another file of that name: %s" % (name, twins[0])
     for f, t in sorted(find(name, tip).items()):
-        for inc in re.findall(r'(?m)^\s*#\s*include\s*[<"]([^">]*)[">]', cppscan.blank(t, True)):
+        for inc in re.findall(r'(?m)^[ \t]*#[ \t]*include\s*[<"]([^">]*)[">]', cppscan.blank(t, True)):
             if os.path.basename(inc).lower() == name.lower() and (f not in family or inc != name):
                 return "%s: %s includes it%s" % (name, f, " as " + inc if f in family else ", and is not a file of this split")
     inner, macro = without_guard(text)
