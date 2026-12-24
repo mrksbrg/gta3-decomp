@@ -367,11 +367,7 @@ int8 CRunningScript::ProcessCommands700To799(int32 command)
 				continue;
 			if (pPed->CharCreatedBy != RANDOM_CHAR)
 				continue;
-			if (!pPed->IsPedInControl())
-				continue;
-			if (pPed->bRemoveFromWorld)
-				continue;
-			if (pPed->bFadeOut)
+			if (!IsPedActive(pPed))
 				continue;
 			if (pPed->GetModelIndex() == MI_SCUM_WOM || pPed->GetModelIndex() == MI_SCUM_MAN)
 				continue;
