@@ -29,6 +29,7 @@ public:
 	static void Clear(void);
 	static void Update(void);
 	static void Render(void);
+	static void RenderSkidmark(int i, RwTexture *&lastTex);
 	static void RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody);
 };
 
