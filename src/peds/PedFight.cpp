@@ -255,6 +255,23 @@ FightWithFistsOnly(float fightingPedDist, int &nextFightMove)
 		nextFightMove = FIGHTMOVE_PUNCHJAB;
 }
 
+static void
+ChooseKickOrStep(float fightingPedDist, bool canKick, bool canRoundhouse, int &nextFightMove)
+{
+	if (fightingPedDist < 1.7f && canKick) {
+		nextFightMove = FIGHTMOVE_KICK;
+		if (canRoundhouse && CGeneral::GetRandomNumber() & 1)
+			nextFightMove = FIGHTMOVE_ROUNDHOUSE;
+
+	} else if (fightingPedDist < 2.0f && canKick) {
+		nextFightMove += 5; // Makes it 9 or 10
+
+	} else {
+		nextFightMove = FIGHTMOVE_SHUFFLE_F;
+
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -490,18 +507,7 @@ CPed::Fight(void)
 
 						if (fightingPedDist >= 1.3f) {
 
-							if (fightingPedDist < 1.7f && canKick) {
-								nextFightMove = FIGHTMOVE_KICK;
-								if (canRoundhouse && CGeneral::GetRandomNumber() & 1)
-									nextFightMove = FIGHTMOVE_ROUNDHOUSE;
-
-							} else if (fightingPedDist < 2.0f && canKick) {
-								nextFightMove += 5; // Makes it 9 or 10
-
-							} else {
-								nextFightMove = FIGHTMOVE_SHUFFLE_F;
-
-							}
+							ChooseKickOrStep(fightingPedDist, canKick, canRoundhouse, nextFightMove);
 						} else {
 							nextFightMove += 2; // Makes it 6 or 7
 						}
