@@ -469,6 +469,12 @@ python tools/refactoring/replayed.py                       # only this check: wh
   operands that changed places. What it cannot settle needs identical code. `python tools/refactoring/logic.py`
   shows the first difference and works on a Mac. 64 older steps that it cannot settle were read by hand:
   `docs/refactoring/read-steps.csv`.
+- **Values read too early** (`early.py`). A helper reads its arguments once, at the call. If the old text read a member, a global, an array element or
+  something behind a pointer or reference later, or anew in each round of a loop, and anything in between can
+  write (a store that is not to a plain local variable, or a call that is not known to write nothing), the
+  step is refused as "replayed lines". Give the helper the object instead (`Use(a)` and `a->b` inside), or let
+  it build the value where it was built (`CColLine(p, q)` inside the loop, from `p` and `q` by reference).
+  Identical code still passes. A `const &` does not mean that nobody changes the value.
 - **The same place in the logic.** Where that comparison finds old and new the same, it also says which old
   statement stands where a new line stands now. A run that executed all of the old one executes the new one,
   also in a helper, under other names or as `x = Find(y);`. So two things pass that did not: a one-line loop whose body is a call
@@ -601,3 +607,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 16:35 | win | Two more runs (133 in all): the ambulance mission of the story script, and the computation of what the cull zones hide. The newer coverage map is that of master 363f68f9. | They execute 1,229 more places in the code (54,497 to 55,726 of 78,806), most of them in `ZoneCull.cpp` and `AudioLogic.cpp`. Each repeats exactly. The other 131 runs play the same with the longer harness. |
 | 2026-12-24 17:03 | win | Recipe E, point 5: a jump that leaves the block may become a `return` in the helper, if it goes exactly to where the code goes on after the block, no other jump enters or leaves the block, and the compiled code is identical. `step.py` asks for identical code whenever a step leaves fewer `goto`s. | Loops that end with `goto done;` could not be extracted, although the compiler can prove such a step. |
 | 2026-12-24 17:37 | win | `replayed.py`: where the logic of old and new is the same, the runs of an old statement count for the new one at its place. | Two shapes were refused although runs execute them: one-line loops around a call, and both ways of a condition whose text changes. Compared with a measurement of the later version on 36,271 lines: none is called executed that was not, apart from five places where the runs themselves differed (the clock, a key pressed at the computer) or the helper has another use there. All 609 earlier steps are judged as before. |
+| 2026-12-24 18:05 | win | `early.py`, asked by `logic.py`: an argument that is read at the call, before something can write what the old text read later, is refused. | `scan-column.patch` (171f374b, withdrawn) built the line of a search once per column instead of per sector. A caller gives a part of the result as the start of the line, so the search would have gone on from another point. All 635 steps with replayed lines were judged again: 20 are refused by the rule and were read by hand with their callers, as were those that cannot be compared. None can get another value (`read-steps.csv`). |
