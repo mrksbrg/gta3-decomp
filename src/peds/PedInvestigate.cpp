@@ -156,6 +156,18 @@ WalksToEvent(CPed *ped, float distSqr)
 	return false;
 }
 
+static bool
+RunsToEvent(CPed *ped, float distSqr)
+{
+	if (ped->m_eventType < EVENT_ICECREAM) {
+		if (sq(5.0f + ped->m_distanceToCountSeekDone) < distSqr) {
+			ped->SetMoveState(PEDMOVE_RUN);
+			return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -289,12 +301,8 @@ CPed::InvestigateEvent(void)
 		m_vecSeekPos.z = GetPosition().z;
 		Seek();
 
-		if (m_eventType < EVENT_ICECREAM) {
-			if (sq(5.0f + m_distanceToCountSeekDone) < distSqr) {
-				SetMoveState(PEDMOVE_RUN);
-				return;
-			}
-		}
+		if (RunsToEvent(this, distSqr))
+			return;
 		if (WalksToEvent(this, distSqr))
 			return;
 
