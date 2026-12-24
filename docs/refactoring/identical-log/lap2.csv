@@ -2493,3 +2493,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
 2026-12-24,,E,CPed::FightStrike,src/peds/PedFightStrike.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFightStrike.cpp: CPed::FightStrike differs
 2026-12-24,,E,CPlayerPed::ProcessPlayerWeapon,src/peds/PlayerWeapon.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerWeapon.cpp: CPlayerPed::ProcessPlayerWeapon differs
+2026-12-24,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
