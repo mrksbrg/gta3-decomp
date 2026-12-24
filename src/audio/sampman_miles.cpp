@@ -188,6 +188,15 @@ AllocateSamples3D(void)
 	}
 }
 
+static void
+LimitSamples3D(S32 index)
+{
+	if ( !strcmp(providers[index].name, "Dolby Surround") )
+		_maxSamples = MAXCHANNELS_SURROUND;
+	else
+		_maxSamples = MAXCHANNELS;
+}
+
 static bool8
 set_new_provider(S32 index)
 {
@@ -203,10 +212,7 @@ set_new_provider(S32 index)
 	
 	if ( curprovider != -1 )
 	{
-		if ( !strcmp(providers[index].name, "Dolby Surround") )
-			_maxSamples = MAXCHANNELS_SURROUND;
-		else
-			_maxSamples = MAXCHANNELS;
+		LimitSamples3D(index);
 		
 		AIL_set_3D_provider_preference(providers[index].id, "Maximum supported samples", &_maxSamples);
 		
