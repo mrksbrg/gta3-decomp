@@ -186,12 +186,6 @@ AdvanceToNextLink(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_nCurrentLane = pVehicle->AutoPilot.m_nNextLane;
 }
 
-static bool
-HasPickedOtherNode(int attempt, CVehicle *pVehicle, int32 prevNode)
-{
-	return attempt != 0 && pVehicle->AutoPilot.m_nNextRouteNode != prevNode;
-}
-
 static int
 PickRandomOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nextLink)
 {
@@ -201,7 +195,7 @@ PickRandomOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nex
 	int attempt;
 	/* If we failed 15 times, then remove dead end and current lane limitations */
 	for (attempt = 0; attempt < ATTEMPTS_TO_FIND_NEXT_NODE; attempt++) {
-		if (HasPickedOtherNode(attempt, pVehicle, prevNode) &&
+		if (attempt != 0 && pVehicle->AutoPilot.m_nNextRouteNode != prevNode &&
 		  IsNodeOpenForCar(&ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode], pPrevPathNode, pVehicle, goingAgainstOneWayRoad))
 			break;
 		nextLink = CGeneral::GetRandomNumber() % pCurPathNode->numLinks;
