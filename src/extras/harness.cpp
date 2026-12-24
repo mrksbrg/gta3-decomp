@@ -21,6 +21,14 @@
 #include "Timer.h"
 #include "Streaming.h"
 #include "Frontend.h"
+#include "PlayerSkin.h"
+#include "Radar.h"
+#include "Hud.h"
+#include "Messages.h"
+#include "User.h"
+#include "Darkel.h"
+#include "Font.h"
+#include "ControllerConfig.h"
 #include "CutsceneMgr.h"
 #include "GenericGameStorage.h"
 #include "skeleton.h"
@@ -45,7 +53,9 @@
 #include "main.h"
 #include "General.h"
 
+#include "TxdStore.h"
 #include <vector>
+#include <algorithm>
 #include <string>
 
 #ifdef USE_PS2_RAND
@@ -117,6 +127,28 @@ Jitter(void)
 	gJitterState ^= gJitterState << 5;
 	Sleep(gJitterState % (uint32)(gJitterMaxMs + 1));
 #endif
+}
+
+// The game reads some fields of its cars, peds and other objects that it never set. Their memory is
+// zero in most runs, but about one start in ten gets used memory from the system, and then goes its
+// own way. So every "new" gives memory filled with one value: 0, or -harness-fill=N to look for such
+// reads on purpose.
+static int32 gFill;
+
+void *
+operator new(size_t size)
+{
+	void *p = malloc(size ? size : 1);
+	if(p == nil)
+		abort();
+	memset(p, gFill, size);
+	return p;
+}
+
+void
+operator delete(void *p) noexcept
+{
+	free(p);
 }
 
 // Scenario: start conditions applied once, at gScenarioFrame (after the start-up
@@ -585,6 +617,237 @@ GenMenuFrame(CControllerState &pad)
 	}
 }
 
+// "menu=tour": every page of the menu that can be opened without a memory card or another player,
+// each for a while with random buttons, keys, mouse positions and clicks. Nothing is chosen on
+// the pages that would end the game or start another one; the settings are never written, and the
+// saves go to the run's own folder.
+static bool gTour;
+static CKeyboardState gKeys, gKeysBefore; // what InjectInput gives to the game as the keyboard
+static bool gUseKeys;
+static const int16 aTourPages[] = {
+	MENUPAGE_PAUSE_MENU, MENUPAGE_STATS, MENUPAGE_BRIEFS, MENUPAGE_MAP, MENUPAGE_OPTIONS,
+	MENUPAGE_KEYBOARD_CONTROLS, MENUPAGE_SKIN_SELECT, MENUPAGE_SOUND_SETTINGS, MENUPAGE_DISPLAY_SETTINGS,
+	MENUPAGE_GRAPHICS_SETTINGS, MENUPAGE_CONTROLLER_PC, MENUPAGE_CONTROLLER_SETTINGS, MENUPAGE_MOUSE_CONTROLS,
+	MENUPAGE_DETECT_JOYSTICK, MENUPAGE_LANGUAGE_SETTINGS, MENUPAGE_NEW_GAME, MENUPAGE_CHOOSE_LOAD_SLOT,
+	MENUPAGE_CHOOSE_DELETE_SLOT, MENUPAGE_MISSION_RETRY, MENUPAGE_SAVE_FAILED, MENUPAGE_LOAD_FAILED,
+	MENUPAGE_DELETE_FAILED, MENUPAGE_KEYBOARD_CONTROLS, MENUPAGE_SKIN_SELECT
+};
+enum { TOUR_FRAMES = 110 }; // on each page
+extern int32 *pControlEdit; // of the menu: the key or the name that is being typed
+extern char *pEditString;
+
+static void
+OpenTourPage(int32 page)
+{
+	CMenuManager &menu = FrontEndMenuManager;
+	pControlEdit = nil;
+	pEditString = nil;
+	menu.m_bWaitingForNewKeyBind = false;
+	menu.m_bStartWaitingForKeyBind = false;
+	menu.ThingsToDoBeforeGoingBack();
+	if(page == MENUPAGE_SKIN_SELECT){ // as the menu's own entry does
+		CPlayerSkin::BeginFrontendSkinEdit();
+		menu.m_bSkinsEnumerated = false;
+	}
+	menu.m_nPrevScreen = menu.m_nCurrScreen;
+	menu.m_nCurrScreen = page;
+	menu.m_nCurrOption = 0;
+	menu.m_nSelectedListRow = 0;
+	menu.m_nFirstVisibleRowOnList = 0;
+	menu.m_nScrollbarTopMargin = 0;
+	menu.m_nTotalListRow = 0;
+	while(menu.m_nTotalListRow < NUM_MENUROWS && aScreens[page].m_aEntries[menu.m_nTotalListRow].m_Action != MENUACTION_NOTHING)
+		menu.m_nTotalListRow++;
+	menu.m_nCurrExLayer = HOVEROPTION_LIST;
+	menu.m_nMenuFadeAlpha = 0;
+}
+
+static void
+GenTourFrame(CControllerState &pad, CMouseControllerState &mouse)
+{
+	CMenuManager &menu = FrontEndMenuManager;
+	gKeys.Clear();
+	int32 frame = gFrame - gScenarioFrame - 20; // the menu needs some frames to open
+	if(frame < 0)
+		return;
+	if(!menu.m_bMenuActive){
+		if(frame % 10 == 0)
+			menu.RequestFrontEndStartUp();
+		return;
+	}
+	if(frame % TOUR_FRAMES == 0){
+		OpenTourPage(aTourPages[(frame / TOUR_FRAMES) % ARRAY_SIZE(aTourPages)]);
+		return;
+	}
+	if(frame % 4 != 0)
+		return; // a press needs a release
+	int32 page = menu.m_nCurrScreen;
+	bool choose = page != MENUPAGE_EXIT && page != MENUPAGE_NEW_GAME_RELOAD && page != MENUPAGE_MISSION_RETRY &&
+		page != MENUPAGE_START_MENU && page != MENUPAGE_LOADING_IN_PROGRESS;
+	int32 what = GenRange(0, 23);
+	if(menu.m_bWaitingForNewKeyBind && what < 12)
+		what = 12 + what / 2;
+	switch(what){
+	case 0: case 1: case 2: pad.DPadDown = 255; break;
+	case 3: pad.DPadUp = 255; break;
+	case 4: case 5: pad.DPadRight = 255; break;
+	case 6: pad.DPadLeft = 255; break;
+	case 7: case 8: if(choose) pad.Cross = 255; break;
+	case 9: gKeys.TAB = 255; break;
+	case 10: gKeys.PGDN = 255; break;
+	case 11: gKeys.PGUP = 255; break;
+	case 12: if(choose) gKeys.ENTER = 255; break;
+	case 13: gKeys.BACKSP = 255; break;
+	case 14: gKeys.VK_KEYS['A' + GenRange(0, 25)] = 255; break;
+	case 15: gKeys.F[GenRange(0, 11)] = 255; break;
+	case 16: gKeys.NUM5 = 255; break;
+	case 17: mouse.WHEELDN = true; break;
+	case 18: mouse.WHEELUP = true; break;
+	case 19: mouse.RMB = true; break;
+	default:
+		// the mouse moves first and clicks the next time
+		if(GenRange(0, 2) == 0 && choose)
+			mouse.LMB = true;
+		else{
+			menu.m_nMouseTempPosX = GenRange(0, RsGlobal.maximumWidth - 1);
+			menu.m_nMouseTempPosY = GenRange(0, RsGlobal.maximumHeight - 1);
+		}
+		break;
+	}
+}
+
+// "menu=keys": binds every key and every mouse button in turn on the keyboard page.
+// "input=keys": plays with the keyboard and the mouse instead of the pad; every key and button in
+// turn is bound to an action and held for some frames.
+static bool gMenuKeys, gKeyWalk;
+
+// Key K of the walk is down: number I of the keys with a name of their own, some letters, digits and
+// signs, and the mouse buttons. Returns its code, and whether it is a button.
+enum { NAMED_KEYS = rsNULL - rsESC, WALK_CHARS = 16, WALK_KEYS = NAMED_KEYS + WALK_CHARS + 7 };
+
+static int32
+WalkKey(int32 i, bool &button)
+{
+	static const char aChars[] = "ADSWQE129 ,./;[]";
+	i %= WALK_KEYS;
+	button = i >= NAMED_KEYS + WALK_CHARS;
+	if(button)
+		return i - NAMED_KEYS - WALK_CHARS + rsMOUSELEFTBUTTON;
+	return i >= NAMED_KEYS ? aChars[i - NAMED_KEYS] : rsESC + i;
+}
+
+static void
+HoldKey(int32 key, bool button, CMouseControllerState &mouse)
+{
+	CKeyboardState &k = gKeys;
+	if(button){
+		switch(key){
+		case rsMOUSELEFTBUTTON: mouse.LMB = true; break;
+		case rsMOUSMIDDLEBUTTON: mouse.MMB = true; break;
+		case rsMOUSERIGHTBUTTON: mouse.RMB = true; break;
+		case rsMOUSEWHEELUPBUTTON: mouse.WHEELUP = true; break;
+		case rsMOUSEWHEELDOWNBUTTON: mouse.WHEELDN = true; break;
+		case rsMOUSEX1BUTTON: mouse.MXB1 = true; break;
+		case rsMOUSEX2BUTTON: mouse.MXB2 = true; break;
+		}
+		return;
+	}
+	if(key < 255){
+		k.VK_KEYS[key] = 255;
+		return;
+	}
+	if(key >= rsF1 && key <= rsF12){
+		k.F[key - rsF1] = 255;
+		return;
+	}
+	const struct { int32 key; int16 *state; } named[] = {
+		{ rsESC, &k.ESC }, { rsINS, &k.INS }, { rsDEL, &k.DEL }, { rsHOME, &k.HOME }, { rsEND, &k.END },
+		{ rsPGUP, &k.PGUP }, { rsPGDN, &k.PGDN }, { rsUP, &k.UP }, { rsDOWN, &k.DOWN }, { rsLEFT, &k.LEFT },
+		{ rsRIGHT, &k.RIGHT }, { rsDIVIDE, &k.DIV }, { rsTIMES, &k.MUL }, { rsPLUS, &k.ADD }, { rsMINUS, &k.SUB },
+		{ rsPADDEL, &k.DECIMAL }, { rsPADEND, &k.NUM1 }, { rsPADDOWN, &k.NUM2 }, { rsPADPGDN, &k.NUM3 },
+		{ rsPADLEFT, &k.NUM4 }, { rsPAD5, &k.NUM5 }, { rsNUMLOCK, &k.NUMLOCK }, { rsPADRIGHT, &k.NUM6 },
+		{ rsPADHOME, &k.NUM7 }, { rsPADUP, &k.NUM8 }, { rsPADPGUP, &k.NUM9 }, { rsPADINS, &k.NUM0 },
+		{ rsPADENTER, &k.EXTENTER }, { rsSCROLL, &k.SCROLLLOCK }, { rsPAUSE, &k.PAUSE }, { rsBACKSP, &k.BACKSP },
+		{ rsTAB, &k.TAB }, { rsCAPSLK, &k.CAPSLOCK }, { rsENTER, &k.ENTER }, { rsLSHIFT, &k.LSHIFT },
+		{ rsRSHIFT, &k.RSHIFT }, { rsSHIFT, &k.SHIFT }, { rsLCTRL, &k.LCTRL }, { rsRCTRL, &k.RCTRL },
+		{ rsLALT, &k.LALT }, { rsRALT, &k.RALT }, { rsLWIN, &k.LWIN }, { rsRWIN, &k.RWIN }, { rsAPPS, &k.APPS }
+	};
+	for(int32 i = 0; i < ARRAY_SIZE(named); i++)
+		if(named[i].key == key)
+			*named[i].state = 255;
+}
+
+static void
+GenMenuKeysFrame(CControllerState &pad, CMouseControllerState &mouse)
+{
+	CMenuManager &menu = FrontEndMenuManager;
+	gKeys.Clear();
+	int32 frame = gFrame - gScenarioFrame - 20;
+	if(frame < 0)
+		return;
+	if(!menu.m_bMenuActive){
+		if(frame % 10 == 0)
+			menu.RequestFrontEndStartUp();
+		return;
+	}
+	int32 t = frame % 12, i = frame / 12;
+	bool button;
+	if(t == 0){
+		OpenTourPage(MENUPAGE_KEYBOARD_CONTROLS);
+		menu.m_nSelectedListRow = i % 25;
+		menu.m_nFirstVisibleRowOnList = 0;
+	}else if(t == 2)
+		pad.Cross = 255;
+	else if(t == 6){
+		int32 key = WalkKey(i, button);
+		HoldKey(key, button, mouse);
+	}
+}
+
+static void
+GenKeyWalkFrame(CMouseControllerState &mouse)
+{
+	gKeys.Clear();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0)
+		return;
+	if(FrontEndMenuManager.m_bMenuActive){ // Esc opened it
+		if(frame % 8 == 0)
+			FrontEndMenuManager.RequestFrontEndShutDown();
+		return;
+	}
+	int32 t = frame % 8, i = frame / 8;
+	bool button;
+	int32 key = WalkKey(i, button);
+	int32 action = i * 7 % MAX_CONTROLLERACTIONS;
+	if(action == TAKE_SCREEN_SHOT)
+		action = PED_FIREWEAPON; // no pictures on the disk
+	if(t == 0)
+		ControlsManager.SetControllerKeyAssociatedWithAction((e_ControllerAction)action, key,
+			button ? MOUSE : i & 1 ? OPTIONAL_EXTRA : KEYBOARD);
+	else if(t < 7)
+		HoldKey(key, button, mouse);
+}
+
+// "cheats": types the cheats of the PC version,
+// one every 40 frames, the harmless ones first.
+static bool gCheats;
+
+static void
+TypeCheats(void)
+{
+	static const char *const aCheats[] = {
+		"GUNSGUNSGUNS", "IFIWEREARICHMAN", "GESUNDHEIT", "MOREPOLICEPLEASE", "NOPOLICEPLEASE", "TORTOISE",
+		"TURTOISE", "SKINCANCERFORME", "ILIKESCOTLAND", "ILOVESCOTLAND", "PEASOUP", "MADWEATHER", "BOOOOORING", "TIMEFLIESWHENYOU",
+		"CORNERSLIKEMAD", "ANICESETOFWHEELS", "CHITTYCHITTYBB", "ILIKEDRESSINGUP", "ITSALLGOINGMAAAD", "NOBODYLIKESME",
+		"WEAPONSFORALL", "NASTYLIMBSCHEAT", "KANGAROO", "IWANTTOMASTERDODO", "CARSAREHELI", "GIVEUSATANK", "BANGBANGBANG"
+	};
+	int32 t = gFrame - gScenarioFrame;
+	const char *cheat = aCheats[t / 40 % ARRAY_SIZE(aCheats)];
+	if(t % 40 < (int32)strlen(cheat))
+		CPad::GetPad(0)->AddToPCCheatString(cheat[t % 40]);
+}
+
 // The camera reads the right stick beyond 85 of 128: 0 for the middle third, else beyond it.
 static int16
 FarOut(int16 stick)
@@ -603,6 +866,18 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 		return;
 	if(gMenuMode){
 		GenMenuFrame(pad);
+		return;
+	}
+	if(gMenuKeys){
+		GenMenuKeysFrame(pad, mouse);
+		return;
+	}
+	if(gKeyWalk){
+		GenKeyWalkFrame(mouse);
+		return;
+	}
+	if(gTour){
+		GenTourFrame(pad, mouse);
 		return;
 	}
 
@@ -1155,6 +1430,180 @@ SpawnParkedCar(int32 model, CVector pos)
 	return car;
 }
 
+// "hud": everything that scripts put on the screen and on the radar: markers for a person, a car, an
+// object, places and shops, near, beyond the edge, above and below, in all colours; messages of all
+// kinds, the pager, a timer and a counter as number and bar, car names, texts and rectangles of the
+// intro, low health and armour. One step every 50 frames.
+static bool gHud;
+static int32 gBlips[NUMRADARBLIPS], gNumBlips;
+enum { HUD_STEP = 50 };
+// The last two script variables: the game asserts that timers and counters are among these.
+#define HUD_TIMER ((CTheScripts::GetSizeOfVariableSpace() & ~3) - 8)
+#define HUD_COUNTER ((CTheScripts::GetSizeOfVariableSpace() & ~3) - 4)
+
+// A text that stays where it is: messages keep the pointer.
+static wchar*
+HudText(int32 i)
+{
+	static const char *const texts[] = {
+		"A plain message", "Message with numbers ~1~ and ~1~ and ~1~", "Message with ~a~ inside",
+		"~r~Red ~g~green ~b~blue ~y~yellow ~p~purple ~l~black ~h~bright ~w~white", "Press ~k~~PED_FIREWEAPON~ to fire, ~k~~VEHICLE_HORN~ to sound the horn",
+		"A long message that needs more than one line on the screen because it goes on and on with many words until it ends here",
+		"MISSION PASSED! $~1~", "WASTED!", "Pager message: come and see me, there is work for you", "Pager says ~1~ of ~1~",
+		"SECOND NAME", "FIRST NAME", "the string", "Line one~n~line two", "ODD JOB ~1~", "Help for the player: look here"
+	};
+	static wchar wide[ARRAY_SIZE(texts)][256];
+	if(wide[i][0] == 0)
+		AsciiToUnicode(texts[i], wide[i]);
+	return wide[i];
+}
+
+static void
+AddBlip(int32 blip, int32 k)
+{
+	if(blip == -1 || gNumBlips == ARRAY_SIZE(gBlips))
+		return;
+	CRadar::ChangeBlipScale(blip, 1 + k % 4);
+	CRadar::ChangeBlipBrightness(blip, k / 2 % 2);
+	gBlips[gNumBlips++] = blip;
+}
+
+static void
+SetBlips(int32 round)
+{
+	CPlayerPed *player = FindPlayerPed();
+	for(int32 i = 0; i < gNumBlips; i++)
+		CRadar::ClearBlip(gBlips[i]);
+	gNumBlips = 0;
+	eBlipDisplay both = round % 3 == 0 ? BLIP_DISPLAY_BOTH : round % 3 == 1 ? BLIP_DISPLAY_BLIP_ONLY : BLIP_DISPLAY_MARKER_ONLY;
+	CPed *ped = SpawnPed(PEDTYPE_CIVMALE, MI_MALE01, PlaceAround(player, 8.0f, 0.4f));
+	if(ped){
+		ped->CharCreatedBy = MISSION_CHAR; // stays
+		AddBlip(CRadar::SetEntityBlip(BLIP_CHAR, CPools::GetPedPool()->GetIndex(ped), round % 7, both), round);
+	}
+	CVehicle *car = SpawnParkedCar(MI_IDAHO, PlaceAround(player, 14.0f, -0.5f));
+	if(car){
+		car->VehicleCreatedBy = MISSION_VEHICLE;
+		AddBlip(CRadar::SetEntityBlip(BLIP_CAR, CPools::GetVehiclePool()->GetIndex(car), (round + 1) % 7, both), round + 1);
+	}
+	for(int32 i = 0; i < CPools::GetObjectPool()->GetSize(); i++){
+		CObject *object = CPools::GetObjectPool()->GetSlot(i);
+		if(object){
+			AddBlip(CRadar::SetEntityBlip(BLIP_OBJECT, CPools::GetObjectPool()->GetIndex(object), (round + 2) % 7, both), round + 2);
+			break;
+		}
+	}
+	const float dist[] = { 15.0f, 60.0f, 400.0f };
+	for(int32 i = 0; i < 9; i++){
+		CVector pos = PlaceAround(player, dist[i % 3], i*0.7f) + CVector(0.0f, 0.0f, (i / 3 - 1)*20.0f);
+		int32 blip = CRadar::SetCoordBlip(i % 2 ? BLIP_COORD : BLIP_CONTACT_POINT, pos, i == 8 ? 0x80FF40FF : i % 7, both);
+		AddBlip(blip, i);
+		if(i % 3 == round % 3) // shops and the people who give missions
+			CRadar::SetBlipSprite(blip, 1 + (round*3 + i) % (RADAR_SPRITE_WEAPON));
+		if(blip != -1 && i == 4)
+			CRadar::ChangeBlipColour(blip, (round + 3) % 7);
+	}
+}
+
+static void
+NextHud(void)
+{
+	int32 t = gFrame - gScenarioFrame - 1, step = t / HUD_STEP;
+	CPlayerPed *player = FindPlayerPed();
+	if(t < 0 || player == nil)
+		return;
+	// a name again and again, as CCurrentVehicle does, and the lines and rectangles of the intro
+	if(step % 6 < 4)
+		CHud::SetVehicleName(HudText(step % 6 < 2 ? 11 : 10));
+	if(step % 5 == 1 || step % 5 == 2){
+		for(int32 i = 0; i < 2; i++){
+			intro_text_line &line = CTheScripts::IntroTextLines[i];
+			line.m_fScaleX = 0.5f;
+			line.m_fScaleY = 1.0f;
+			line.m_fWrapX = 600.0f; // a text that starts beyond its edge never ends
+			line.m_bTextBeforeFade = (step + i) % 2 == 0;
+			line.m_bJustify = step % 3 == 0;
+			line.m_bRightJustify = step % 3 == 1;
+			line.m_bCentered = step % 3 == 2;
+			line.m_bBackground = step % 2 == 0;
+			line.m_bBackgroundOnly = step % 4 == 0;
+			line.m_bTextProportional = step % 4 != 1;
+			line.m_sBackgroundColor = CRGBA(20, 40, 60, 128);
+			line.m_nFont = step % 3;
+			line.m_fAtX = 200.0f;
+			line.m_fAtY = 100.0f + 100.0f*i;
+			CMessages::WideStringCopy(line.m_Text, HudText(i ? 13 : 5), 200);
+			intro_script_rectangle &rect = CTheScripts::IntroRectangles[i];
+			rect.m_bIsUsed = true;
+			rect.m_bBeforeFade = (step + i) % 2 == 0;
+			rect.m_nTextureId = -1;
+			rect.m_sRect = CRect(50.0f + 60*i, 90.0f, 100.0f + 60*i, 50.0f);
+			rect.m_sColor = CRGBA(200, 100, 50, 200);
+		}
+	}
+	if(t % HUD_STEP != 0)
+		return;
+	if(step % 6 == 0)
+		SetBlips(step / 6);
+	CHud::m_ItemToFlash = step % 10;
+	player->m_fHealth = step % 4 == 3 ? 7.0f : 90.0f;
+	player->m_fArmour = step % 3 == 0 ? 0.0f : 55.0f;
+	int32 &timer = *(int32*)&CTheScripts::ScriptSpace[HUD_TIMER];
+	int32 &counter = *(int32*)&CTheScripts::ScriptSpace[HUD_COUNTER];
+	counter = step * 7 % 120;
+	static char name[] = "KILLS", none[] = "";
+	uint16 flag = step % 3;
+	switch(step % 24){
+	case 0:
+		CMessages::AddMessage(HudText(0), 1000, flag);
+		CMessages::AddMessage(HudText(3), 1000, flag);
+		timer = 4000;
+		CUserDisplay::OnscnTimer.AddClock(HUD_TIMER, step % 48 ? none : name);
+		break;
+	case 1:
+		CMessages::AddMessageWithNumber(HudText(1), 800, flag, 1, 22, 333, -1, -1, -1);
+		CMessages::AddMessageSoon(HudText(5), 900, flag);
+		CMessages::AddMessageSoonWithNumber(HudText(1), 900, flag, 5, 6, 7, -1, -1, -1);
+		break;
+	case 2: CMessages::AddMessageJumpQWithNumber(HudText(1), 700, flag, 4, 5, 6, -1, -1, -1); break;
+	case 3: CMessages::AddMessageWithString(HudText(2), 700, flag, HudText(12)); break;
+	case 4:
+		CMessages::AddMessageJumpQWithString(HudText(2), 700, flag, HudText(12));
+		CUserDisplay::OnscnTimer.AddCounter(HUD_COUNTER, COUNTER_DISPLAY_NUMBER, name);
+		break;
+	case 5: CMessages::AddMessageJumpQ(HudText(4), 900, flag); break;
+	case 6: CMessages::AddBigMessageWithNumber(HudText(6), 1500, 0, 5000, -1, -1, -1, -1, -1); break;
+	case 7:
+		CMessages::ClearThisPrint(HudText(4));
+		CMessages::ClearThisPrint(HudText(0));
+		CUserDisplay::OnscnTimer.ClearCounter(HUD_COUNTER);
+		break;
+	case 8: CMessages::AddBigMessage(HudText(7), 1200, 2); break;
+	case 9:
+		CUserDisplay::Pager.AddMessage(HudText(8), 120, 1, 0);
+		CUserDisplay::Pager.AddMessageWithNumber(HudText(9), 3, 9, -1, -1, -1, -1, 120, 2, 0);
+		CUserDisplay::OnscnTimer.AddCounter(HUD_COUNTER, COUNTER_DISPLAY_BAR, step % 48 < 24 ? name : none);
+		break;
+	case 10: CHud::SetHelpMessage(HudText(15), false); break;
+	case 11: CHud::SetHelpMessage(HudText(4), true); break;
+	case 12: CMessages::AddBigMessage(HudText(13), 1200, 1); break;
+	case 13: CMessages::AddBigMessageQ(HudText(0), 500, 1); CMessages::AddBigMessageWithNumberQ(HudText(14), 500, 1, 3, -1, -1, -1, -1, -1); break;
+	case 14: CMessages::AddBigMessage(HudText(14), 900, 3); break;
+	case 15: CMessages::AddBigMessage(HudText(0), 900, 4); break;
+	case 16: CMessages::AddBigMessageWithNumber(HudText(14), 900, 5, 12, -1, -1, -1, -1, -1); break;
+	case 17: CMessages::ClearThisBigPrint(HudText(14)); CMessages::ClearThisBigPrint(HudText(0)); break;
+	case 18: CUserDisplay::Pager.AddMessage(HudText(0), 60, 0, 0); break;
+	case 19:
+		timer = 90000;
+		CUserDisplay::OnscnTimer.AddClock(HUD_TIMER, name);
+		break;
+	case 20: CDarkel::StartFrenzy(WEAPONTYPE_UZI, 8000, 3, -1, HudText(0), -1, -1, -1, true, false); break;
+	case 21: CUserDisplay::OnscnTimer.ClearClock(HUD_TIMER); CUserDisplay::OnscnTimer.ClearCounter(HUD_COUNTER); break;
+	case 22: CMessages::ClearMessages(); break;
+	case 23: CDarkel::ResetOnPlayerDeath(); CMessages::ClearAllMessagesDisplayedByGame(); break;
+	}
+}
+
 static void
 AddRoute(int16 route, CVector pos)
 {
@@ -1444,6 +1893,28 @@ ApplyModifier(const char *tok)
 	if(strcmp(tok, "menu") == 0){
 		gMenuMode = true;
 		FrontEndMenuManager.RequestFrontEndStartUp();
+		return true;
+	}
+	if(strcmp(tok, "menu=tour") == 0){
+		gTour = gUseKeys = true;
+		FrontEndMenuManager.RequestFrontEndStartUp();
+		return true;
+	}
+	if(strcmp(tok, "menu=keys") == 0){
+		gMenuKeys = gUseKeys = true;
+		FrontEndMenuManager.RequestFrontEndStartUp();
+		return true;
+	}
+	if(strcmp(tok, "input=keys") == 0){
+		gKeyWalk = gUseKeys = true;
+		return true;
+	}
+	if(strcmp(tok, "hud") == 0){
+		gHud = true;
+		return true;
+	}
+	if(strcmp(tok, "cheats") == 0){
+		gCheats = true;
 		return true;
 	}
 	if(strcmp(tok, "armed") == 0){
@@ -1780,6 +2251,10 @@ CHarness::ParseArg(const char *arg)
 		gJitterMaxMs = atoi(arg + 16);
 		return true;
 	}
+	if(strncmp(arg, "-harness-fill=", 14) == 0){
+		gFill = atoi(arg + 14);
+		return true;
+	}
 	if(strcmp(arg, "-harness-detail") == 0){
 		gWantDetail = true;
 		return true;
@@ -1803,6 +2278,201 @@ CHarness::ApplySettingsOverrides(void)
 	CMenuManager::m_PrefsMusicVolume = 0;
 	CMenuManager::m_ControlMethod = CONTROL_STANDARD;
 	gbNoMovies = true;
+}
+
+// <trace>.draws.csv: what the draw2d column cannot see. For every immediate-mode draw, in 2D and in
+// 3D (shadows, particles, glass, water, coronas), the texture by its name and the render states that
+// are set at that moment, and the vertices of the 3D ones. The file is separate, so that traces stay
+// comparable with older ones. The engine's own function pointers are wrapped; no game file knows.
+static FILE *gDraws;
+
+#ifdef LIBRW
+static Hasher gState2D, gState3D, gVerts3D, gBatch3D;
+static int32 gBatchSize;
+static int32 gCalls3D, gCallsState;
+static rw::Device gRealDevice;
+typedef std::pair<void*, std::string> RasterName;
+static std::vector<RasterName> gRasterNames; // sorted; of this frame, as the game loads and frees
+static bool gRasterNamesNew;
+static int32 gTxdSlot;
+
+static RwTexture*
+AddRasterName(RwTexture *texture, void*)
+{
+	char name[80];
+	snprintf(name, sizeof(name), "%s/%s", CTxdStore::GetTxdName(gTxdSlot), RwTextureGetName(texture));
+	gRasterNames.push_back(RasterName(RwTextureGetRaster(texture), name));
+	return texture;
+}
+
+static std::string
+NameOfRaster(RwRaster *raster)
+{
+	if(raster == nil)
+		return "none";
+	for(int32 pass = 0; pass < 2; pass++){
+		std::vector<RasterName>::iterator it = std::lower_bound(gRasterNames.begin(), gRasterNames.end(), RasterName(raster, ""));
+		if(it != gRasterNames.end() && it->first == raster)
+			return it->second;
+		if(gRasterNamesNew)
+			break;
+		gRasterNames.clear();
+		for(gTxdSlot = 0; gTxdSlot < TXDSTORESIZE; gTxdSlot++){
+			TxdDef *def = CTxdStore::GetSlot(gTxdSlot);
+			if(def && def->texDict)
+				RwTexDictionaryForAllTextures(def->texDict, AddRasterName, nil);
+		}
+		std::sort(gRasterNames.begin(), gRasterNames.end());
+		gRasterNamesNew = true;
+	}
+	char name[64]; // not from a texture dictionary, for example a copy of the screen
+	snprintf(name, sizeof(name), "%dx%dx%d", RwRasterGetWidth(raster), RwRasterGetHeight(raster), RwRasterGetDepth(raster));
+	return name;
+}
+
+static void
+HashDrawState(Hasher &hash, char kind)
+{
+	static const int32 states[] = {
+		rw::TEXTUREADDRESSU, rw::TEXTUREADDRESSV, rw::TEXTUREFILTER, rw::VERTEXALPHA, rw::SRCBLEND, rw::DESTBLEND,
+		rw::ZTESTENABLE, rw::ZWRITEENABLE, rw::FOGENABLE, rw::FOGCOLOR, rw::CULLMODE, rw::STENCILENABLE,
+		rw::ALPHATESTFUNC, rw::ALPHATESTREF
+	};
+	std::string name = NameOfRaster((RwRaster*)gRealDevice.getRenderState(rw::TEXTURERASTER));
+	hash.Bytes(name.c_str(), name.size() + 1);
+	if(gDetail)
+		fprintf(gDetail, "%d T%c %d %s", gFrame, kind, gCallsState, name.c_str());
+	for(int32 i = 0; i < ARRAY_SIZE(states); i++){
+		uint32 value = (uint32)(uintptr)gRealDevice.getRenderState(states[i]);
+		hash.U32(value);
+		if(gDetail)
+			fprintf(gDetail, " %x", value);
+	}
+	if(gDetail)
+		fputc('\n', gDetail);
+	gCallsState++;
+}
+
+static void
+Draw2DLine(void *verts, int32 n, int32 a, int32 b)
+{
+	HashDrawState(gState2D, '2');
+	gRealDevice.im2DRenderLine(verts, n, a, b);
+}
+
+static void
+Draw2DTriangle(void *verts, int32 n, int32 a, int32 b, int32 c)
+{
+	HashDrawState(gState2D, '2');
+	gRealDevice.im2DRenderTriangle(verts, n, a, b, c);
+}
+
+static void
+Draw2DPrimitive(rw::PrimitiveType type, void *verts, int32 n)
+{
+	HashDrawState(gState2D, '2');
+	gRealDevice.im2DRenderPrimitive(type, verts, n);
+}
+
+static void
+Draw2DIndexed(rw::PrimitiveType type, void *verts, int32 n, void *indices, int32 numIndices)
+{
+	HashDrawState(gState2D, '2');
+	gRealDevice.im2DRenderIndexedPrimitive(type, verts, n, indices, numIndices);
+}
+
+static void
+Transform3D(void *verts, int32 n, rw::Matrix *world, uint32 flags)
+{
+	gBatch3D = gVerts3D; // counts when it is drawn
+	gBatchSize = n;
+	gBatch3D.I32(n);
+	gBatch3D.U32(flags);
+	gBatch3D.Bytes(verts, (size_t)n * sizeof(RwIm3DVertex));
+	if(gDetail){
+		Hasher one;
+		one.Bytes(verts, (size_t)n * sizeof(RwIm3DVertex));
+		const RwIm3DVertex *v = (const RwIm3DVertex*)verts;
+		fprintf(gDetail, "%d V3 %d n=%d flags=%x hash=%016llx v0=%.4f,%.4f,%.4f col=%08x uv=%.4f,%.4f\n", gFrame, gCallsState, n, flags,
+			(unsigned long long)one.h, v->position.x, v->position.y, v->position.z, v->color, v->u, v->v);
+	}
+	if(world){
+		gBatch3D.Bytes(&world->right, sizeof(world->right));
+		gBatch3D.Bytes(&world->up, sizeof(world->up));
+		gBatch3D.Bytes(&world->at, sizeof(world->at));
+		gBatch3D.Bytes(&world->pos, sizeof(world->pos));
+	}
+	gRealDevice.im3DTransform(verts, n, world, flags);
+}
+
+// The trail of a bullet (CBulletTraces) that hits nothing ends at a point that the game never sets
+// (CWeapon::FireInstantHit), so it differs from run to run: left out.
+static bool
+IsBulletTrail(int32 numIndices)
+{
+	return gBatchSize == 6 && numIndices == 12 &&
+		NameOfRaster((RwRaster*)gRealDevice.getRenderState(rw::TEXTURERASTER)) == "particle/shad_exp";
+}
+
+static void
+Draw3DPrimitive(rw::PrimitiveType type)
+{
+	gCalls3D++;
+	gBatch3D.I32(type);
+	gVerts3D = gBatch3D;
+	HashDrawState(gState3D, '3');
+	gRealDevice.im3DRenderPrimitive(type);
+}
+
+static void
+Draw3DIndexed(rw::PrimitiveType type, void *indices, int32 numIndices)
+{
+	if(!IsBulletTrail(numIndices)){
+		gCalls3D++;
+		gBatch3D.I32(type);
+		gBatch3D.Bytes(indices, (size_t)numIndices * sizeof(uint16));
+		gVerts3D = gBatch3D;
+		HashDrawState(gState3D, '3');
+	}
+	gRealDevice.im3DRenderIndexedPrimitive(type, indices, numIndices);
+}
+#endif
+
+static void
+OpenDraws(void)
+{
+#ifdef LIBRW
+	char path[280];
+	snprintf(path, sizeof(path), "%s.draws.csv", gTracePath);
+	gDraws = fopen(path, "w");
+	if(gDraws)
+		fprintf(gDraws, "frame,state2d,state3d,vertices3d,n_draw3d\n");
+	rw::Device &device = rw::engine->device;
+	gRealDevice = device;
+	device.im2DRenderLine = Draw2DLine;
+	device.im2DRenderTriangle = Draw2DTriangle;
+	device.im2DRenderPrimitive = Draw2DPrimitive;
+	device.im2DRenderIndexedPrimitive = Draw2DIndexed;
+	device.im3DTransform = Transform3D;
+	device.im3DRenderPrimitive = Draw3DPrimitive;
+	device.im3DRenderIndexedPrimitive = Draw3DIndexed;
+#endif
+}
+
+static void
+WriteDraws(void)
+{
+#ifdef LIBRW
+	if(gDraws){
+		fprintf(gDraws, "%d,%016llx,%016llx,%016llx,%d\n", gFrame, (unsigned long long)gState2D.h,
+			(unsigned long long)gState3D.h, (unsigned long long)gVerts3D.h, gCalls3D);
+		fflush(gDraws);
+	}
+	gState2D = gState3D = gVerts3D = Hasher();
+	gCalls3D = gCallsState = 0;
+	gRasterNames.clear();
+	gRasterNamesNew = false;
+#endif
 }
 
 bool
@@ -1837,6 +2507,8 @@ CHarness::PrepareStart(void)
 #endif
 		fprintf(gTrace, "frame,time_ms,rng,peds,vehicles,objects,player,script,camera,world,audio,draw2d,n_peds,n_vehicles,n_objects,n_audio,n_draw2d,px,py,pz\n");
 	}
+
+	OpenDraws();
 
 	if(gWantDetail){
 		char detailPath[280];
@@ -1880,6 +2552,16 @@ CHarness::InjectInput(void)
 	memset(&CPad::OldKeyState, 0, sizeof(CPad::OldKeyState));
 	memset(&CPad::NewKeyState, 0, sizeof(CPad::NewKeyState));
 	memset(&CPad::TempKeyState, 0, sizeof(CPad::TempKeyState));
+	if(gUseKeys){
+		CPad::OldKeyState = gKeysBefore;
+		CPad::NewKeyState = gKeysBefore = gKeys;
+		if(gKeyWalk){ // as CPad::UpdatePads does for the real keyboard and mouse
+			ControlsManager.ClearSimButtonPressCheckers();
+			ControlsManager.AffectPadFromKeyBoard();
+			ControlsManager.AffectPadFromMouse();
+		}
+		CPad::TempKeyState = gKeys;
+	}
 	CPad::IsAffectedByController = gPadMode > 0;
 	Jitter();
 }
@@ -1921,6 +2603,10 @@ CHarness::EndFrame(void)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
 			NextAct();
+		if(gCheats)
+			TypeCheats();
+		if(gHud)
+			NextHud();
 	}
 
 	int32 nPeds, nVehicles, nObjects;
@@ -1959,6 +2645,7 @@ CHarness::EndFrame(void)
 	gAudioRequests = 0;
 	gDrawHash = Hasher();
 	gDrawCalls = 0;
+	WriteDraws();
 	WriteScriptDetail();
 
 	gFrame++;
@@ -2007,6 +2694,10 @@ CHarness::Shutdown(void)
 		fprintf(gTrace, "# end frames=%d\n", gFrame);
 		fclose(gTrace);
 		gTrace = nil;
+	}
+	if(gDraws){
+		fclose(gDraws);
+		gDraws = nil;
 	}
 	if(gDetail){
 		fclose(gDetail);

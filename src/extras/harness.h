@@ -41,6 +41,12 @@
 //                            escort           a police boat follows the player's boat
 //                            cesna|cesna=drop the drug plane comes in, or the one that drops packages
 //                            train            ride trains: in at one stop, out at the next
+//                            menu=tour        open every page of the menu in turn, with random buttons, keys,
+//                                             mouse positions and clicks
+//                            menu=keys        bind every key and mouse button in turn on the keyboard page
+//                            input=keys       play with keyboard and mouse: each key and button in turn, bound
+//                                             to one action after the other
+//                            cheats           type the cheats, one every 40 frames
 //                            input=look       more looking left, right and behind, also on foot
 //                            input=aim        often aim while turning, zooming and firing single shots
 //                            input=stick      often the right stick far out while standing
@@ -51,6 +57,8 @@
 //                          folder harness_userfiles/p<process id> per run
 //   -harness-expect=PATH   compare every frame with this baseline trace and stop at the
 //                          first difference ("# diverged at frame N"); for mutation testing
+//   -harness-fill=N       new objects get memory filled with the byte N instead of 0, to find
+//                          fields that the game reads and never sets
 //   -harness-detail        also write <trace>.detail.txt: scripts, changed script
 //                          variables and vehicle fields per frame, for diagnosis
 
