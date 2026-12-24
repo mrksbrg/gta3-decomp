@@ -216,4 +216,4 @@ lap2-214,src/peds/PedFight.cpp,smell CheckForPedsOnGroundToAttack is written lik
 lap2-215,src/audio/AudioEntities.cpp,smell CreateEntity searches its lists in place,2026-12-24 17:42,66a57481b8,8.35,3,2026-12-24 17:42,1628192533,8.78,kept
 lap2-216,src/peds/PlayerAnim.cpp,smell ProcessAnimGroups is deeply nested,2026-12-24 17:51,43df09e98e,8.54,2,2026-12-24 17:52,80d225fb49,9.38,kept
 lap2-217,src/peds/PlayerTarget.cpp,smell The searches for a target are deeply nested,2026-12-24 17:52,dbea03abc2,8.35,2,2026-12-24 17:52,e5cc5e67b9,8.84,kept
-lap2-218,src/weapons/ProjectileInfo.cpp,smell The range check is one long condition,2026-12-24 18:00,cb53205c08,8.41,,,,,open
+lap2-218,src/weapons/ProjectileInfo.cpp,smell The range check is one long condition,2026-12-24 18:00,cb53205c08,8.41,1,2026-12-24 18:00,e4ef153434,8.81,kept
