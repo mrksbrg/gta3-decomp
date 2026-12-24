@@ -233,6 +233,12 @@ CanStartAttackAnim(CPed *ped, CWeaponInfo *ourWeapon)
 	return ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE || !ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected;
 }
 
+static bool
+CanAttackStandingPed(CPed *ped, CWeaponInfo *ourWeapon)
+{
+	return !CGame::nastyGame || ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(ped, nil) < PED_ON_THE_FLOOR;
+}
+
 void
 CPed::Attack(void)
 {
@@ -287,7 +293,7 @@ CPed::Attack(void)
 		if (!weaponAnimAssoc) {
 			if (attackShouldContinue) {
 				if (CanStartAttackAnim(this, ourWeapon)) {
-					if (!CGame::nastyGame || ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(this, nil) < PED_ON_THE_FLOOR) {
+					if (CanAttackStandingPed(this, ourWeapon)) {
 						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
 					}
 					else {
