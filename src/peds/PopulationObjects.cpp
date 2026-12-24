@@ -107,6 +107,14 @@ GetFirstSectorX(CDummyObject *dummy, float radius)
 	return minX;
 }
 
+static int
+GetFirstSectorY(CDummyObject *dummy, float radius)
+{
+	int minY = CWorld::GetSectorIndexY(dummy->GetPosition().y - radius);
+	if (minY < 0) minY = 0;
+	return minY;
+}
+
 bool
 CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 {
@@ -115,8 +123,7 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 
 	float radius = dummyCol->boundingSphere.radius;
 	int minX = GetFirstSectorX(dummy, radius);
-	int minY = CWorld::GetSectorIndexY(dummy->GetPosition().y - radius);
-	if (minY < 0) minY = 0;
+	int minY = GetFirstSectorY(dummy, radius);
 	int maxX = CWorld::GetSectorIndexX(dummy->GetPosition().x + radius);
 #ifdef FIX_BUGS
 	if (maxX >= NUMSECTORS_X) maxX = NUMSECTORS_X - 1;
