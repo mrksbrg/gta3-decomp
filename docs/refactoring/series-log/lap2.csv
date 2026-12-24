@@ -210,3 +210,4 @@ lap2-208,src/control/PathLinks.cpp,smell PreparePathDataForType is nested,2026-1
 lap2-209,src/peds/PedStartAttack.cpp,smell SetAttack is nested,2026-12-24 16:52,7d1e5b04ce,7.85,1,2026-12-24 16:52,38602d1b67,7.91,kept
 lap2-210,src/peds/PlayerControl.cpp,smell ProcessWeaponSwitch is one long function with gotos,2026-12-24 16:54,eea8b158ec,8.41,5,2026-12-24 16:54,219e1b45f8,9.53,kept
 lap2-211,src/vehicles/CarInput.cpp,smell ProcessControlInputs does everything in one function,2026-12-24 16:55,748be61024,9.1,2,2026-12-24 16:55,187571c72a,9.25,kept
+lap2-212,src/peds/PedLineUp.cpp,smell LineUpPedWithCar is deeply nested,2026-12-24 16:57,c49cc2caf9,7.52,,,,,open
