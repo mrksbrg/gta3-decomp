@@ -62,6 +62,13 @@ MarkPedAsShooting(CPed *shooterPed, bool &isPlayer)
 }
 
 static void
+UseUpAmmo(CWeapon *weapon, bool isPlayer)
+{
+	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
+	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
+}
+
+static void
 RegisterShot(CWeapon *weapon, CEntity *shooter)
 {
 	bool isPlayer = false;
@@ -73,8 +80,7 @@ RegisterShot(CWeapon *weapon, CEntity *shooter)
 		MarkPedAsShooting(shooterPed, isPlayer);
 	}
 
-	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
-	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
+	UseUpAmmo(weapon, isPlayer);
 
 	if (IsReadyFlamethrower(weapon))
 		DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
