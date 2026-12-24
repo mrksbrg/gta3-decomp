@@ -733,6 +733,15 @@ FadeInRunningAnimation(CAnimBlendAssociation *anim, float delta)
 		anim->Start(0.0f);
 }
 
+static void
+FadeOutSameKind(bool isPartial, CAnimBlendAssociation *anim, float delta, int &removePrevAnim)
+{
+	if(isPartial == anim->IsPartial()){
+		FadeOutAndDelete(anim, delta, isPartial);
+		removePrevAnim = 1;
+	}
+}
+
 CAnimBlendAssociation*
 CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId animId, float delta)
 {
@@ -750,10 +759,7 @@ CAnimManager::BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId a
 		if(anim->animId == animId)
 			found = anim;
 		else{
-			if(isPartial == anim->IsPartial()){
-				FadeOutAndDelete(anim, delta, isPartial);
-				removePrevAnim = 1;
-			}
+			FadeOutSameKind(isPartial, anim, delta, removePrevAnim);
 		}
 	}
 	if(found){
