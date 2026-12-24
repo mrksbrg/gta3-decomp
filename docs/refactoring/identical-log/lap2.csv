@@ -1507,3 +1507,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPed::SetObjective,src/peds/PedSetObjective.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerTarget.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PlayerTarget.cpp: CanBeTarget is new; CPlayerPed::FindNextWeaponLockOnTarget differs; CPlayerPed::FindNextWeaponLockOnTarget is gone; CPlayerPed::FindWeaponLockOnTarget differs
 2026-12-24,,D,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCarGenerator::DoInternalProcessing,src/vehicles/CarGen.cpp,identical,19.44.35230,d06a7ceb3560,
