@@ -148,3 +148,4 @@ lap1-146,src/core/CamFree.cpp,function CCam::Process_FollowPed_Rotation,2026-12-
 lap1-147,src/core/CamFree.cpp,function CCam::Process_FollowCar_SA,2026-12-23 18:43,2967f1cd32,5.2,2,2026-12-23 18:44,14bb4dd52f,5.23,kept
 lap1-148,src/core/StreamingTraffic.cpp,function StreamLawEnforcement,2026-12-23 23:24,b7f4452d7d,7.93,3,2026-12-23 23:24,88c8924932,8.05,kept
 lap1-149,src/core/StreamingLoad.cpp,function CStreaming::ProcessLoadingChannel,2026-12-24 01:57,7b1eb552d5,5.64,3,2026-12-24 01:58,2c9ab050de,5.72,kept
+lap1-150,src/core/StreamingTraffic.cpp,function MakeRoomForVehicle,2026-12-24 02:18,297e04c309,8.48,,,,,open
