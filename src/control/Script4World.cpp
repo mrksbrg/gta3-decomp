@@ -63,13 +63,6 @@ void CTheScripts::RemoveScriptSphere(int32 index)
 }
 
 static void
-ClearBuildingSwap(tBuildingSwap &swap)
-{
-	swap.m_pBuilding = nil;
-	swap.m_nOldModel = swap.m_nNewModel = -1;
-}
-
-static void
 StoreBuildingSwap(tBuildingSwap &swap, CBuilding *pBuilding, int32 old_model, int32 new_model)
 {
 	swap.m_pBuilding = pBuilding;
@@ -89,7 +82,8 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, 
 	}
 	if (found) {
 		if (BuildingSwapArray[i].m_nOldModel == new_model) {
-			ClearBuildingSwap(BuildingSwapArray[i]);
+			BuildingSwapArray[i].m_pBuilding = nil;
+			BuildingSwapArray[i].m_nOldModel = BuildingSwapArray[i].m_nNewModel = -1;
 		}
 		else {
 			BuildingSwapArray[i].m_nNewModel = new_model;
@@ -141,7 +135,8 @@ void CTheScripts::UndoBuildingSwaps()
 	for (int i = 0; i < MAX_NUM_BUILDING_SWAPS; i++) {
 		if (BuildingSwapArray[i].m_pBuilding) {
 			BuildingSwapArray[i].m_pBuilding->ReplaceWithNewModel(BuildingSwapArray[i].m_nOldModel);
-			ClearBuildingSwap(BuildingSwapArray[i]);
+			BuildingSwapArray[i].m_pBuilding = nil;
+			BuildingSwapArray[i].m_nOldModel = BuildingSwapArray[i].m_nNewModel = -1;
 		}
 	}
 }
