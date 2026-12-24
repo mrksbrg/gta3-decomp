@@ -378,6 +378,15 @@ IsOutsideTank(CEntity *victim, CEntity *shooter, CEntity *driver)
 	return shooter != victim && driver != victim;
 }
 
+static void
+AimAtHeight(CEntity *victim, CVector *source, CVector *target)
+{
+	float distToTarget = (*target - *source).Magnitude2D();
+	float distToSource = (victim->GetPosition() - *source).Magnitude2D();
+
+	(*target).z = (distToTarget / distToSource) * (0.3f + victim->GetPosition().z - (*source).z) + (*source).z;
+}
+
 void
 CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CVector *target)
 {
@@ -438,10 +447,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 		CEntity *victim = entities[closestEntity];
 		ASSERT(victim!=nil);
 
-		float distToTarget = (*target - *source).Magnitude2D();
-		float distToSource = (victim->GetPosition() - *source).Magnitude2D();
-
-		(*target).z = (distToTarget / distToSource) * (0.3f + victim->GetPosition().z - (*source).z) + (*source).z;
+		AimAtHeight(victim, source, target);
 	}
 }
 
