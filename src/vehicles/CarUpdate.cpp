@@ -206,6 +206,23 @@ ReleaseControlsAndBrake(CAutomobile *car, float brakePedal, bool isHandbrakeOn)
 	car->m_nCarHornTimer = 0;
 }
 
+static void
+ResetCollision(CAutomobile *car)
+{
+	car->bHasContacted = false;
+	car->bIsInSafePosition = false;
+	car->bWasPostponed = false;
+	car->bHasHitWall = false;
+	car->m_nCollisionRecords = 0;
+	car->bHasCollided = false;
+	car->bVehicleColProcessed = false;
+	car->m_nDamagePieceType = 0;
+	car->m_fDamageImpulse = 0.0f;
+	car->m_pDamageEntity = nil;
+	car->m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
+	car->m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -487,18 +504,7 @@ CAutomobile::ProcessControl(void)
 	}
 
 	if(skipPhysics){
-		bHasContacted = false;
-		bIsInSafePosition = false;
-		bWasPostponed = false;
-		bHasHitWall = false;
-		m_nCollisionRecords = 0;
-		bHasCollided = false;
-		bVehicleColProcessed = false;
-		m_nDamagePieceType = 0;
-		m_fDamageImpulse = 0.0f;
-		m_pDamageEntity = nil;
-		m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
-		m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
+		ResetCollision(this);
 	}else{
 
 		// This has to be done if ProcessEntityCollision wasn't called
