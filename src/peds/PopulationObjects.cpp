@@ -167,11 +167,17 @@ HasExpired(CObject *obj)
 }
 
 static void
+DeleteObject(CObject *obj)
+{
+	CWorld::Remove(obj);
+	delete obj;
+}
+
+static void
 RemoveOldTempObject(CObject *obj)
 {
 	if (HasExpired(obj)) {
-		CWorld::Remove(obj);
-		delete obj;
+		DeleteObject(obj);
 	}
 }
 
@@ -189,8 +195,7 @@ ManageObject(CObject *obj, const CVector &playerPos)
 		RemoveOldTempObject(obj);
 	} else {
 		if (obj->ObjectCreatedBy == TEMP_OBJECT) {
-			CWorld::Remove(obj);
-			delete obj;
+			DeleteObject(obj);
 		} else if (obj->ObjectCreatedBy != CUTSCENE_OBJECT && CPopulation::TestRoomForDummyObject(obj)) {
 			CPopulation::ConvertToDummyObject(obj);
 		}
