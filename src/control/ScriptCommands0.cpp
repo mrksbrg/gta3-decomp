@@ -12,6 +12,15 @@
 extern float oldTargetX;
 extern float oldTargetY;
 
+static void
+LoadPlayerModel()
+{
+	if (!CStreaming::HasModelLoaded(MI_PLAYER)) {
+		CStreaming::RequestSpecialModel(MI_PLAYER, "player", STREAMFLAGS_DONT_REMOVE | STREAMFLAGS_DEPENDENCY);
+		CStreaming::LoadAllRequestedModels(false);
+	}
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -570,10 +579,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		int32 index = ScriptParams[0];
 		script_assert(index < 1); /* Constant? Also no more double player glitch */
 		printf("&&&&&&&&&&&&&Creating player: %d\n", index);
-		if (!CStreaming::HasModelLoaded(MI_PLAYER)) {
-			CStreaming::RequestSpecialModel(MI_PLAYER, "player", STREAMFLAGS_DONT_REMOVE | STREAMFLAGS_DEPENDENCY);
-			CStreaming::LoadAllRequestedModels(false);
-		}
+		LoadPlayerModel();
 		CPlayerPed::SetupPlayerPed(index);
 		CWorld::Players[index].m_pPed->CharCreatedBy = MISSION_CHAR;
 		CPlayerPed::DeactivatePlayerPed(index);
