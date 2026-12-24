@@ -579,6 +579,20 @@ class Settings(unittest.TestCase):
         self.assertEqual(settings.names("defined(A) || !defined B && GTA_VERSION < GTA3_PC_11"), ({"A", "B"}, {"GTA_VERSION", "GTA3_PC_11"}))
 
 
+class LongBlanks(unittest.TestCase):
+    def test_a_long_empty_stretch(self):
+        """Preprocessed code has tens of thousands of empty lines in a row; the search must not go back over them."""
+        import time
+        import settings
+        mark, blank = settings.MARK.encode(), b"\r\n" * 60000 + b" " * 60000 + b"\n"
+        began = time.time()
+        for end in (b"\n", b"\r\n", b" \t\r\n", b""):
+            self.assertTrue(settings.marked("ABC", blank + b"  " + mark + b"ABC" + end))
+        for line in (mark + b"ABCD", mark + b"AB", b"x " + mark + b"ABC", mark + b"ABC x"):
+            self.assertFalse(settings.marked("ABC", blank + line + b"\n" + blank))
+        self.assertLess(time.time() - began, 5)
+
+
 class FindBlocks(unittest.TestCase):
     def setUp(self):
         self.function, = cppscan.functions(BLOCKS)

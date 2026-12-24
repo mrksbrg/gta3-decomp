@@ -2,6 +2,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 17:31 SLOW `#if` CHECK REPAIRED, take the tools of campaign/win-01: `settings.py` needed minutes for long empty stretches of preprocessed code, so the steps in `re3DebugMenu.cpp` never ended. The same kind of search is changed in `splits.py` and `find_blocks.py`.
 - 2026-12-24 17:03 RECIPE E, POINT 5, HAS AN EXCEPTION now: a block with a jump that leaves it may become a helper, with the jump as a `return`, if the jump goes exactly to where the code goes on after the block, no other jump enters or leaves it, and the compiled code is identical (with an `#if`, under the other settings too). Replayed lines are not enough. `step.py` of campaign/win-01 checks this for every `goto`; for a `return` that leaves the block use `--identical`.
 - 2026-12-24 17:23 PASSED: campaign/lap1-04 at 109e90874aceb72ced0f90c3977353b977a1f50d, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 133 of 133, the merged src/ is tree 581fffab430c20d8bb06809c6fe1b0b5a03e433b
 - 2026-12-24 16:35 NEW RUNS AND A NEWER MAP, take them from campaign/win-01: 133 runs now. `zones` computes what cull zones hide, so the drafts for `ZoneCull.cpp` and `ZoneCullIndices.cpp` may go on: `CompressIndicesArray`, `PickRandomSetForGroup`, `DoWeHaveMoreThanXOccurencesOfSet`, `DoVisibilityTestCullZone`, `BuildListForBigBuildings`, `FindTestPoints`, `TestEntityVisibilityFromCullZone` and their helpers are executed. The check still looks at every single line. The newer map is that of master 363f68f9, used by every branch that contains it.

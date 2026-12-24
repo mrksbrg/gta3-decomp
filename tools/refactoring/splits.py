@@ -482,7 +482,7 @@ RESERVED = frozenset("""alignas alignof and and_eq asm auto bitand bitor bool br
 def used_names(text):
     """The identifiers in a text, without those in comments, strings and #include lines."""
     code = cppscan.blank(text.replace("\r\n", "\n"))
-    return set(IDENTIFIER.findall(re.sub(r"(?m)^\s*#\s*include\b.*$", "", code)))
+    return set(IDENTIFIER.findall(re.sub(r"(?m)^[ \t]*#[ \t]*include\b.*$", "", code)))
 
 
 def shared_header(path, text, old, parts):
@@ -578,7 +578,7 @@ def elsewhere(path, text, family, tip=None, find=grep, files=None):
     if twins:
         return "%s: there is another file of that name: %s" % (name, twins[0])
     for f, t in sorted(find(name, tip).items()):
-        for inc in re.findall(r'(?m)^\s*#\s*include\s*[<"]([^">]*)[">]', cppscan.blank(t, True)):
+        for inc in re.findall(r'(?m)^[ \t]*#[ \t]*include\s*[<"]([^">]*)[">]', cppscan.blank(t, True)):
             if os.path.basename(inc).lower() == name.lower() and (f not in family or inc != name):
                 return "%s: %s includes it%s" % (name, f, " as " + inc if f in family else ", and is not a file of this split")
     inner, macro = without_guard(text)
