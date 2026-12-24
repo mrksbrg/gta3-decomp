@@ -53,11 +53,17 @@ IsPedCullZoneVisible(CPed *ped)
 	return !(ped->m_pCurSurface && ped->m_pCurSurface->bZoneCulled2);
 }
 
+static bool
+IsObjectCullZoneVisible(CObject *obj)
+{
+	if(!obj->GetIsStatic())
+		return true;
+	return !(obj->m_pCurSurface && obj->m_pCurSurface->bZoneCulled2);
+}
+
 bool
 CRenderer::IsEntityCullZoneVisible(CEntity *ent)
 {
-	CObject *obj;
-
 	if(gbDisableZoneCull) return true;
 
 #ifndef MASTER
@@ -73,10 +79,7 @@ CRenderer::IsEntityCullZoneVisible(CEntity *ent)
 	case ENTITY_TYPE_PED:
 		return IsPedCullZoneVisible((CPed*)ent);
 	case ENTITY_TYPE_OBJECT:
-		obj = (CObject*)ent;
-		if(!obj->GetIsStatic())
-			return true;
-		return !(obj->m_pCurSurface && obj->m_pCurSurface->bZoneCulled2);
+		return IsObjectCullZoneVisible((CObject*)ent);
 	default: break;
 	}
 	return true;
