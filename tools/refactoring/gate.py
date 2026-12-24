@@ -44,9 +44,9 @@ sys.path.insert(0, HERE)
 import covmap  # noqa: E402
 import cppscan  # noqa: E402
 import dead  # noqa: E402
+import drawn  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
-import randoms  # noqa: E402
 import machine  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
@@ -595,11 +595,11 @@ def by_lines(commit):
     files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
     if not replayed.SWITCH or "\nRecipe: S\n" in identical.message(commit) or dead.is_one(identical.message(commit)):
         return None
-    if any(randoms.in_change(guard.git("show", "%s^:%s" % (commit, f)) or "", guard.git("show", "%s:%s" % (commit, f)) or "") for f in files):
-        return None
     # a step made before the lane had this rule is not measured by it
     rule = guard.git("cat-file", "-t", commit + ":tools/refactoring/unset.py") is not None
     problems, gone, new = replayed.check(files, commit + "^", commit, every_unset=rule)
+    if not problems and drawn.problems(files, commit + "^", commit):  # several random calls in one expression
+        return None
     return None if problems or not gone + new else "runs execute all its %d changed or added lines" % len(gone + new)
 
 

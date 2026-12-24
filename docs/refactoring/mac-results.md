@@ -17,6 +17,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 22:45 SEVERAL RANDOM CALLS IN ONE EXPRESSION no longer close a function, take the tools of campaign/win-01. `step.py` reads from the optimised code whether their order stays the same (`drawn.py`, see "Replayed lines" in the playbook). Keep the expression token by token, in its function or in one new helper; runs have to execute it only if it moves. Files only, no merge. On your computer such a step is still refused, as only Windows sees the order.
+- 2026-12-24 22:45 `step.py` counts what a new helper gives back: more than two values are refused. For Recipe D, calls that differ in more than one value are refused: use Recipe M. Steps that are already accepted stay.
 - 2026-12-24 22:10 TWO OUTPUTS ARE ALLOWED NOW, recipe E, point 4: a helper may write two outer variables that the function uses afterwards (both by reference, or one returned), a buffer to be filled counted as one. Its name has to say its one purpose in full, without "and". Three or more: skip the block. Accepted steps with two outputs stay. Copies that differ in two or three values are recipe M, not D; `RememberFirst` in the PedAttack files stays as it is.
 - 2026-12-24 21:38 NOT READY: campaign/mac-05 at e2161ee3ee2f1cccb432feca10d47ff9c6c9d837 passed 133 of 133, but holds the commits to undo above or below this line
 - 2026-12-24 21:27 FAILED: undo 767a47581aa980e360dd96a23db837557839bfc1, refused: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs
@@ -283,6 +285,9 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 22:51 IDENTICAL `13760c8ba1781fe8527ddb32f2cdaf1a5212c6a3` refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299
+- 2026-12-24 22:51 NOT IDENTICAL `118389e376a47417232c67f7486b5aa91d2044b5` refactor(Train): simplify CTrain::ProcessControl: not the same code in src/vehicles/Train.cpp: HitStuffInFront is new; CTrain::ProcessControl is gone; CTrain::ProcessControl differs
+- 2026-12-24 22:50 IDENTICAL `d6a9143aad45264633587927a75f876092be8f72` refactor(Script4World): simplify CTheScripts::AddToInvisibilitySwapArray
 - 2026-12-24 22:16 NOT IDENTICAL `29b4319a5430b7d065330d14b879cb5f98a8cf4d` refactor(custompipes): simplify ReadTweakValueLine: not the same code in src/extras/custompipes.cpp: CustomPipes::ReadTweakValueTable differs
 - 2026-12-24 22:16 NOT IDENTICAL `ee53d4fcc9ca2c7a68142ccbd4c83b5e032ea9e0` refactor(WaterLevel): simplify CWaterLevel::Initialise: not the same code in src/renderer/WaterLevel.cpp: CWaterLevel::Initialise differs; CWaterLevel::Initialise is new; IsWaterPointBlocked is new
 - 2026-12-24 22:16 IDENTICAL `6eaa02e7c229daf791c10bf0f1571163f312cd5a` refactor(events): simplify HandlePadButtonUp

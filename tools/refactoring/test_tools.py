@@ -22,11 +22,13 @@ import backlog  # noqa: E402
 import covmap  # noqa: E402
 import copies  # noqa: E402
 import cppscan  # noqa: E402
+import drawn  # noqa: E402
 import find_blocks  # noqa: E402
 import gate  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import order  # noqa: E402
+import outputs  # noqa: E402
 import machine  # noqa: E402
 import randoms  # noqa: E402
 import reach  # noqa: E402
@@ -1051,7 +1053,152 @@ class Plan(unittest.TestCase):
             gate.plan({"src/a_tick.cpp": (["CFoo::Tick"], False)}, self.COV)
 
 
+class Outputs(unittest.TestCase):
+    """What a new helper gives back, and in how many values its calls differ (outputs.py)."""
+    OLD = "void\nF(CPed *ped)\n{\n\tint a, b, c;\n\tCVector v;\n\tG(a, b, c);\n}\n"
+
+    def count(self, head, body, call, after="G(a, b, c);", old=None):
+        new = "static %s\n{\n\t%s\n}\n\nvoid\nF(CPed *ped)\n{\n\tint a, b, c;\n\tCVector v;\n\t%s\n\t%s\n}\n" % (head, body, call, after)
+        out = outputs.outputs(old or self.OLD, new)
+        self.assertEqual(list(out), ["H"])
+        return len(out["H"])
+
+    def test_counts(self):
+        three = "x = 1; y++; z += 2;"
+        self.assertEqual(self.count("void\nH(int &x, int &y, int &z)", three, "H(a, b, c);"), 3)
+        self.assertEqual(self.count("void\nH(int &x, int &y, int &z)", three, "H(a, b, c);", "G(a, b);"), 2, "c is not read afterwards")
+        self.assertEqual(self.count("void\nH(int &x, int &y, int &z)", three, "H(a, b, c);", "c = 5; G(a, b, c);"), 2, "c is set again first")
+        self.assertEqual(self.count("void\nH(int &x, int &y, int &z)", three, "for(;;) H(a, b, c);", ""), 3, "the next turn of the loop goes on from them")
+        self.assertEqual(self.count("void\nH(int &x, int &y, int &z)", "x = 1; y = z;", "H(a, b, c);"), 2, "z is only read")
+        self.assertEqual(self.count("void\nH(int &x, const int &y, int z)", "x = 1;", "H(a, b, c);"), 1)
+        self.assertEqual(self.count("int\nH(int &x, int &y)", "x = 1; y = 2; return 3;", "c = H(a, b);"), 3, "a returned value counts")
+        self.assertEqual(self.count("static int*\nH(int x)", "return &t[x];", "c = *H(a);"), 1)
+
+    def test_pointers(self):
+        self.assertEqual(self.count("void\nH(int *x, int *y)", "*x = 1; y[2] = 3;", "H(&a, m_buffer);"), 2, "a buffer to fill is one")
+        self.assertEqual(self.count("void\nH(CPed *p, int *y)", "p->m_x = 1; int n = *y;", "H(ped, &a);"), 0, "a member of an object, and a pointer that is only read")
+        self.assertEqual(self.count("void\nH(CVector *p)", "p->x = 1;", "H(&v);", "K(v);"), 1, "a member of the caller's own variable")
+        self.assertEqual(self.count("void\nH(CVector &p)", "p.x = 1;", "H(v);", "K(v);"), 1)
+        self.assertEqual(self.count("void\nH(CPed *&p)", "p = nil;", "H(ped);", "K(ped);"), 1)
+
+    def test_limits(self):
+        new = "static void\nH(int &x, int &y, int &z)\n{\n\tx = y = z = 1;\n}\n\n" + self.OLD.replace("\tG(", "\tH(a, b, c);\n\tG(")
+        self.assertIn("gives back 3 values (a, b, c)", outputs.problems(self.OLD, new, "E")[0])
+        self.assertEqual(outputs.problems(new, new.replace("G(a, b, c)", "G(a, b, c + 1)"), "E"), [], "only new helpers count")
+        self.assertEqual(outputs.problems(self.OLD, new.replace("int &z", "int z"), "E"), [])
+
+    def test_recipe_d(self):
+        def go(*calls):
+            return outputs.problems(self.OLD, "static void\nH(int x, int y, CPed *p)\n{\n\tG(x, y, p);\n}\n\n" + self.OLD.replace("\tG(", "\t%s\n\tG(" % "\n\t".join(calls)), "D")
+        self.assertEqual(go("H(a, 1, ped);", "H( a, 2, ped);"), [])
+        self.assertIn("differ in 2 values (x, y): Recipe D allows one, use Recipe M", go("H(a, 1, ped);", "H(b, 2, ped);")[0])
+        self.assertEqual(len(go("H(a, 1, ped);", "H(a, 2, ped);", "H(b, 1, ped);")), 1, "over all calls together")
+
+
+class Drawn(unittest.TestCase):
+    """The order of the random calls of one expression, read from the machine code (drawn.py)."""
+    HEAD = """typedef unsigned short uint16;
+int myrand(void);
+void Put(float, float, float); void Look(float *);
+struct CGeneral
+{
+	static uint16 GetRandomNumber(void)
+		{ return myrand() & 0xFFFF; }
+	static float GetRandomNumberInRange(float low, float high)
+		{ return low + (high - low)*(GetRandomNumber()/float(0xFFFF)); }
+};
+"""
+    TWO = "Put(CGeneral::GetRandomNumberInRange(-a, a), CGeneral::GetRandomNumberInRange(-a, a), a);"  # the same arguments
+    OLD = "void\nF(float a)\n{\n\tLook(&a);\n\t%s\n}\n" % TWO
+    HELPER = "%s void\nH(float a)\n{\n\t%s\n}\n\nvoid\nF(float a)\n{\n\tLook(&a);\n\tH(a);\n}\n"
+
+    def look(self, source):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        rel = "src/renderer/Sprite.cpp"
+        os.makedirs(os.path.join(root, "src", "renderer"))
+        with open(os.path.join(root, rel), "w") as f:
+            f.write(source)
+        text = '#line 1 "General.h"\n%s#line 1 "%s/%s"\n%s' % (self.HEAD, root.replace("\\", "/"), rel, source)
+        with mock.patch.object(identical, "preprocess", lambda *a, **k: text.encode()):
+            return drawn.look(compiler(), root, rel)
+
+    def judge(self, old, new, runs=True, names=("F", "H")):
+        return drawn.compare(self.look(old)[0], self.look(new)[0], set(names), lambda n: runs)
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_reads_the_order_from_the_machine_code(self):
+        (e,), _ = self.look(self.OLD)
+        self.assertEqual((e.function, e.first, len(e.calls), e.why, sorted(e.orders())), ("F", 5, 2, "", [(1, 0)]))
+        (e,), _ = self.look(self.OLD.replace(self.TWO, "a = CGeneral::GetRandomNumberInRange(0.0f, a)*CGeneral::GetRandomNumberInRange(1.0f, 2.0f);\n\tLook(&a);"))
+        self.assertEqual(sorted(e.orders()), [(0, 1)])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_helper(self):
+        for how in ("static", "__declspec(noinline) static"):  # filled in, and called
+            new = self.HELPER % (how, self.TWO)
+            self.assertEqual(self.judge(self.OLD, new), [], how)
+            self.assertIn("no run is known to execute it", self.judge(self.OLD, new, runs=False)[0])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_untouched_needs_no_run(self):
+        self.assertEqual(self.judge(self.OLD, self.OLD.replace("\tLook(&a);", "\tLook(&a);\n\tLook(&a);"), runs=False), [])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split_over_two_variables(self):
+        for names in ("xy", "yx"):
+            new = self.OLD.replace(self.TWO, "".join("float %s = CGeneral::GetRandomNumberInRange(-a, a);\n\t" % n for n in names) + "Put(x, y, a);")
+            self.assertIn("as many times as before", self.judge(self.OLD, new)[0])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_another_argument(self):
+        self.assertIn("as many times as before", self.judge(self.OLD, self.HELPER % ("static", self.TWO.replace("-a, a), CG", "a, -a), CG")))[0])
+
+    def test_another_order(self):
+        def e(function, orders, text="f(rand(), rand())"):
+            x = drawn.Expression(function, 5, 5, text, (1, 2))
+            x.places = orders
+            return x
+        go = lambda old, new, names=("F", "H"): drawn.compare(old, new, set(names), lambda n: True)  # noqa: E731
+        ab, ba = (0, 1), (1, 0)
+        self.assertEqual(go([e("F", {"F": [ab]})], [e("H", {"F": [ab]})]), [])
+        self.assertIn("another order", go([e("F", {"F": [ab]})], [e("H", {"F": [ba]})])[0], "the helper swaps them")
+        self.assertIn("another order", go([e("F", {"F": [ab]})], [e("F", {"F": [ba]})])[0], "a change beside it swaps them")
+        # filled in at one place, called at another: every copy counts
+        self.assertEqual(go([e("F", {"F": [ab]})], [e("H", {"F": [ab], "H": [ab]})]), [])
+        self.assertIn("another order", go([e("F", {"F": [ab]})], [e("H", {"F": [ab], "H": [ba]})])[0])
+        # already different before: only the very same places are the same
+        both = {"F": [ab], "G": [ba]}
+        self.assertEqual(go([e("K", both)], [e("K", dict(both))]), [])
+        self.assertIn("another order", go([e("K", both)], [e("K", {"F": [ba], "G": [ab]})])[0])
+        # a function beside the changed one is looked at too
+        self.assertIn("another order", go([e("K", {"K": [ab]})], [e("K", {"K": [ba]})])[0])
+        self.assertIn("not found in the compiled code", go([e("F", {"F": [ab]})], [e("F", {})])[0])
+        # two equal expressions with different orders: which became the helper is open
+        self.assertIn("several orders", go([e("F", {"F": [ab]}), e("F", {"F": [ba]})], [e("H", {"H": [ab]}), e("H", {"H": [ba]})])[0])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_the_real_faults(self):
+        import replayed  # noqa: F401
+        for commit, why in (("dac5aef8", "another number of random calls"), ("9dd344b4", "in another order")):
+            files = guard.git("diff", "--name-only", commit + "^", commit, "--", "src").split()
+            self.assertIn(why, drawn.problems(files, commit + "^", commit)[0])
+
+
 class Order(unittest.TestCase):
+    def test_commas_between_declarations_fix_the_order(self):
+        call = order.re.compile(r"\b%s\s*\(" % order.randoms.CALL)
+        for text, n in (("int a = rand(), b = rand();", 0), ("a = rand(), b = rand();", 0), ("int a = rand() + rand(), b = 1;", 2), ("V v = { rand(), rand() }", 2),
+                        ("f(rand(), rand());", 2)):
+            self.assertEqual(order.free(text, call), n, text)
+
+    def test_change(self):
+        b = "void\nf(void)\n{\n\tif(a && b)\n\t\tg(%s);\n}\nvoid\nh(void)\n{\n\tc();\n}\n"
+        for call, there in (("myrand(), myrand()", True), ("myrand() && myrand()", False), ("myrand() ? myrand() : 1", False)):
+            t = b % call
+            self.assertEqual(bool(order.in_change(t, t.replace("a && b", "both(a, b)"))), there, call)
+            self.assertFalse(order.in_change(t, t.replace("c()", "d()")))
+
     def test_what_the_language_fixes(self):
         call = order.re.compile(r"\b%s\s*\(" % order.randoms.CALL)
         for text, n in (("f(rand(), rand())", 2), ("rand() + x * rand()", 2), ("(a || rand() & 3) && rand() & 7", 0), ("rand() ? rand() : rand()", 0),
@@ -2675,7 +2822,7 @@ class Replayed(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y")):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y"), other=()):
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
@@ -2690,7 +2837,7 @@ class Step(unittest.TestCase):
                 mock.patch.object(step.splits, "check_split", lambda f: (None, "moved")), \
                 mock.patch.object(step, "splits_untested", lambda f: untested), \
                 mock.patch.multiple(step.reach, lines=lambda f: [], limits=lambda f: []), \
-                mock.patch.object(step.randoms, "in_change", lambda *a: list(random)), \
+                mock.patch.object(step.order, "in_change", lambda *a: list(random)), mock.patch.object(step.drawn, "problems", lambda *a: list(other)), \
                 mock.patch.object(step.copies, "in_files", lambda f: [(f[0], step.copies.Lost("A::B", 3, "Step", "n", "n"))] * lost), \
                 mock.patch.object(step.tested, "check", lambda f: (verdict, 0, 3, [(f, 1, 0, 3)])), \
                 mock.patch.multiple(step.identical, Compiler=mock.MagicMock(), log=mock.MagicMock(), prune=lambda: None,
@@ -2719,7 +2866,12 @@ class Step(unittest.TestCase):
             self.assertEqual(self.go(verdict, lines=(), **kw), (0, True, False))
             self.assertEqual(self.go(verdict, "it differs", lines=(), here=False, **kw), (0, True, False))
             self.assertIn("pending, sensitive (replayed lines)", self.said)
-            self.assertEqual(self.go(verdict, "it differs", lines=(), random=[("x", 1, 2, "x")], **kw), (1, True, False))
+            # several random calls in one expression: the machine code has to show the same order
+            two = dict(lines=(), random=[("x", 1, 2, "x")])
+            self.assertEqual(self.go(verdict, "it differs", other=["another order"], **two, **kw), (1, True, False))
+            self.assertIn("another order", self.said)
+            self.assertEqual(self.go(verdict, "it differs", **two, **kw), (0, True, True))
+            self.assertEqual(self.go(verdict, "it differs", lines=("a line",), random=two["random"], **kw), (1, True, False))
             self.assertEqual(self.go(verdict, lines=(), windows=False, **kw), (0, False, False))  # a Mac needs no compiler for it
             self.assertIn("pending, sensitive (replayed lines)", self.said)
             self.go(verdict, "it differs", lines=(), few="4 of 24 faults noticed in A::B", here=False, **kw)
