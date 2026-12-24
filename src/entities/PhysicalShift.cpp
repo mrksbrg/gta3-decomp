@@ -274,6 +274,17 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 	return true;
 }
 
+static bool
+ShiftOutOfSectors(CPhysical *A)
+{
+	CEntryInfoNode *node;
+
+	bool hasshifted = false;
+	for(node = A->m_entryInfoList.first; node; node = node->next)
+		hasshifted |= A->ProcessShiftSectorList(node->sector->m_lists);
+	return hasshifted;
+}
+
 void
 CPhysical::ProcessShift(void)
 {
@@ -294,9 +305,7 @@ CPhysical::ProcessShift(void)
 			m_bIsVehicleBeingShifted = true;
 
 		CEntryInfoNode *node;
-		bool hasshifted = false;
-		for(node = m_entryInfoList.first; node; node = node->next)
-			hasshifted |= ProcessShiftSectorList(node->sector->m_lists);
+		bool hasshifted = ShiftOutOfSectors(this);
 		m_bIsVehicleBeingShifted = false;
 		if(hasshifted){
 			CWorld::AdvanceCurrentScanCode();
