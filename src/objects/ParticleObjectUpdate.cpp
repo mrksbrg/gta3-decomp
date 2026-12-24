@@ -135,7 +135,7 @@ EmitSplashesAround(CParticleObject *pobj)
 }
 
 static bool
-IsParticleCreated(int8 creationChance, int32 randVal)
+IsParticleCreated(int8 creationChance, const int32 &randVal)
 {
 	return creationChance == 0
 		|| randVal == 0 && creationChance < 0
