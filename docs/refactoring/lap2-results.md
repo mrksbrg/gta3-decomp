@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 15:41 PASSED: campaign/lap1-05 at 0f8c2a33c0 and campaign/lap2-11 at a33a09efc3, merged together with master 363f68f9c2, 131 of 131, the merged src/ is tree f28ba0c67d0944f5023b861840f5d1dc8f3161e3 (with campaign/mac-04 at 05fcebf7bd as well it is fdca8394097dca9d56428bfa08a3e81f672edb1d, which passed at 15:28)
 - 2026-12-24 15:24 NEW CHECK, take the tools of campaign/win-01: `replayed.py` also compares the logic of old and new (`logic.py`, works without a compiler) and refuses a step where it is not certainly the same. A step that only this check refuses may still pass with identical code. The comparison by hand of conditions replaced by an existing helper is no longer needed.
 - 2026-12-24 15:28 PASSED: campaign/lap1-05 at 0f8c2a33c0 and campaign/mac-04 at 05fcebf7bd and campaign/lap2-11 at a33a09efc3, merged together with master 363f68f9c2, 131 of 131, the merged src/ is tree fdca8394097dca9d56428bfa08a3e81f672edb1d
 - 2026-12-24 15:17 PASSED: campaign/lap2-11 at a33a09efc31e0c77a4a26493c2b36740b2fb47dd, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131, the merged src/ is tree 479ab37485157391252524a8872407adf9dfe7b6
@@ -126,3 +127,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..546444fd1dec874229bb9d8c877485114f4c0010` | 181 commits | all 122 runs, merged with 8caa802a66, fe34dac1d5 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..a33a09efc31e0c77a4a26493c2b36740b2fb47dd` | 157 commits | all 131 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..a33a09efc31e0c77a4a26493c2b36740b2fb47dd` | 157 commits | all 131 runs, merged with 0f8c2a33c0, 05fcebf7bd | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..a33a09efc31e0c77a4a26493c2b36740b2fb47dd` | 157 commits | all 131 runs, merged with 0f8c2a33c0 | passed |
