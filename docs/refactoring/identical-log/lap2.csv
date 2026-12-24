@@ -2213,3 +2213,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CanAlwaysShift,src/entities/PhysicalShift.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/entities/PhysicalShift.cpp: CPhysical::ProcessShiftSectorList differs
 2026-12-24,,E,CAutomobile::PreRender,src/vehicles/CarPreRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarPreRender.cpp: CAutomobile::PreRender differs
 2026-12-24,,E,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,AttackAfterReload,src/peds/PedStartAttack.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStartAttack.cpp: CPed::SetAttack differs

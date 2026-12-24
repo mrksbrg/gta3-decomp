@@ -187,10 +187,16 @@ SeekVictim(CPed *ped, CEntity *victim)
 		ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
 }
 
+static bool
+MayStopAttack(CPed *ped)
+{
+	return !ped->IsPlayer() || ped->m_nPedState != PED_ATTACK || ((CPlayerPed*)ped)->m_bHaveTargetSelected;
+}
+
 static void
 AttackAfterReload(CPed *ped)
 {
-	if (!ped->IsPlayer() || ped->m_nPedState != PED_ATTACK || ((CPlayerPed*)ped)->m_bHaveTargetSelected)
+	if (MayStopAttack(ped))
 		ped->bIsAttacking = false;
 	else
 		ped->bIsAttacking = true;
