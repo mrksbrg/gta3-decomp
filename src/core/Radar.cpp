@@ -1312,9 +1312,15 @@ void CRadar::ShowRadarMarker(CVector pos, uint32 color, float radius) {
 	CTheScripts::ScriptDebugLine3D(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, color, color);
 }
 
+static bool
+IsHudHidden(void)
+{
+	return TheCamera.m_WideScreenOn || !CHud::m_Wants_To_Draw_Hud;
+}
+
 void CRadar::ShowRadarTrace(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha)
 {
-	if ((TheCamera.m_WideScreenOn || !CHud::m_Wants_To_Draw_Hud)
+	if (IsHudHidden()
 #ifdef MENU_MAP
 	   && !CMenuManager::bMenuMapActive
 #endif
@@ -1327,7 +1333,7 @@ void CRadar::ShowRadarTrace(float x, float y, uint32 size, uint8 red, uint8 gree
 
 void CRadar::ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha, uint8 mode)
 {
-	if ((TheCamera.m_WideScreenOn || !CHud::m_Wants_To_Draw_Hud)
+	if (IsHudHidden()
 #ifdef MENU_MAP
 		&& !CMenuManager::bMenuMapActive
 #endif
