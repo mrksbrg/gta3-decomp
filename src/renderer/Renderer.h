@@ -96,6 +96,7 @@ public:
 	static void ScanSectorList(CPtrList *lists);
 	static void ScanSectorEntity(CEntity *ent);
 	static void ScanSectorList_Priority(CPtrList *lists);
+	static void ScanSectorEntity_Priority(CEntity *ent);
 	static void ScanSectorList_Subway(CPtrList *lists);
 	static void ScanSectorList_RequestModels(CPtrList *lists);
 

@@ -159,6 +159,31 @@ AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 
 }
 
 void
+CRenderer::ScanSectorEntity_Priority(CEntity *ent)
+{
+	if(ent->m_scanCode == CWorld::GetCurrentScanCode())
+		return;	// already seen
+	ent->m_scanCode = CWorld::GetCurrentScanCode();
+
+	if(IsEntityCullZoneVisible(ent)){
+		AddEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
+#ifndef MASTER
+		// actually missing in game
+		EntitiesRendered++;
+		CountRenderedEntity(ent);
+#endif
+	}else if(IsStreamableRoad(ent)){
+		if(SetupEntityVisibility(ent) == VIS_STREAMME)
+			CStreaming::RequestModel(ent->GetModelIndex(), 0);
+	}else{
+#ifndef MASTER
+		// actually missing in game
+		EntitiesNotRendered++;
+#endif
+	}
+}
+
+void
 CRenderer::ScanSectorList_Priority(CPtrList *lists)
 {
 	CPtrNode *node;
@@ -170,26 +195,7 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 		list = &lists[i];
 		for(node = list->first; node; node = node->next){
 			ent = (CEntity*)node->item;
-			if(ent->m_scanCode == CWorld::GetCurrentScanCode())
-				continue;	// already seen
-			ent->m_scanCode = CWorld::GetCurrentScanCode();
-
-			if(IsEntityCullZoneVisible(ent)){
-				AddEntityToRenderLists(ent, ms_vecCameraPosition, ms_nNoOfInVisibleEntities, ms_aInVisibleEntityPtrs);
-#ifndef MASTER
-				// actually missing in game
-				EntitiesRendered++;
-				CountRenderedEntity(ent);
-#endif
-			}else if(IsStreamableRoad(ent)){
-				if(SetupEntityVisibility(ent) == VIS_STREAMME)
-					CStreaming::RequestModel(ent->GetModelIndex(), 0);
-			}else{
-#ifndef MASTER
-				// actually missing in game
-				EntitiesNotRendered++;
-#endif
-			}
+			ScanSectorEntity_Priority(ent);
 		}
 	}
 }
