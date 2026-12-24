@@ -176,6 +176,18 @@ release_existing()
 	_fEffectsLevel = 0.0f;
 }
 
+static void
+AllocateSamples3D(void)
+{
+	//obtain a 3D sample handles
+	for ( U32 i = 0; i < _maxSamples; ++i )
+	{
+		opened_samples[i] = AIL_allocate_3D_sample_handle(opened_provider);
+		if ( opened_samples[i] != NULL )
+			AIL_set_3D_sample_effects_level(opened_samples[i], 0.0f);
+	}
+}
+
 static bool8
 set_new_provider(S32 index)
 {
@@ -250,13 +262,7 @@ set_new_provider(S32 index)
 			
 			SampleManager.SetSpeakerConfig(speaker_type);
 			
-			//obtain a 3D sample handles
-			for ( U32 i = 0; i < _maxSamples; ++i )
-			{
-				opened_samples[i] = AIL_allocate_3D_sample_handle(opened_provider);
-				if ( opened_samples[i] != NULL )
-					AIL_set_3D_sample_effects_level(opened_samples[i], 0.0f);
-			}
+			AllocateSamples3D();
 			
 			return TRUE;
 		}	

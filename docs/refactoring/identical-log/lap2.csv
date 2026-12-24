@@ -2396,3 +2396,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,cSampleManager::StartStreamedFile,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,_FindMP3s,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,_FindMP3s,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,set_new_provider,src/audio/sampman_miles.cpp,identical,19.44.35230,d06a7ceb3560,
