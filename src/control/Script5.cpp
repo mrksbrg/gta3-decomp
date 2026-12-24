@@ -423,6 +423,12 @@ DeleteEntityInTheWay(CEntity *pFound)
 	}
 }
 
+static bool
+IsPedInVehicle(CEntity *pEntity)
+{
+	return pEntity->IsPed() && ((CPed*)pEntity)->bInVehicle;
+}
+
 void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntity)
 {
 	static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
@@ -432,7 +438,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 	if (entities <= 0)
 		return;
 	for (uint16 i = 0; i < entities; i++) {
-		if (aEntities[i] != pEntity && aEntities[i]->IsPed() && ((CPed*)aEntities[i])->bInVehicle)
+		if (aEntities[i] != pEntity && IsPedInVehicle(aEntities[i]))
 			aEntities[i] = nil;
 	}
 	for (uint16 i = 0; i < entities; i++) {
