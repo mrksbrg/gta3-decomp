@@ -213,14 +213,20 @@ CRubbish::BlowSheetBehindCar(COneSheet *sheet, CVehicle *veh, float speed, float
 	}
 }
 
+static bool
+IsNearCamera(CVehicle *veh)
+{
+	return Abs(veh->GetPosition().x - TheCamera.GetPosition().x) < 20.0f &&
+	       Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f;
+}
+
 void
 CRubbish::StirUp(CVehicle *veh)
 {
 	if((CTimer::GetFrameCounter() ^ (veh->m_randomSeed&3)) == 0)
 		return;
 
-	if(!(Abs(veh->GetPosition().x - TheCamera.GetPosition().x) < 20.0f &&
-	   Abs(veh->GetPosition().y - TheCamera.GetPosition().y) < 20.0f))
+	if(!IsNearCamera(veh))
 		return;
 	if(!(Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f))
 		return;
