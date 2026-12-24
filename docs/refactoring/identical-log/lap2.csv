@@ -2217,3 +2217,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::ProcessObjective,src/peds/PedObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedObjective.cpp: CPed::ProcessObjective differs
 2026-12-24,,E,CPed::ReactToPointGun,src/peds/PedReact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedReact.cpp: CPed::ReactToPointGun differs
+2026-12-24,,D,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CBoat::ProcessControl differs
+2026-12-24,,E,CBoat::ProcessControl,src/vehicles/Boat.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Boat.cpp: CGeneral::GetRandomNumberInRange is gone; CBoat::ProcessControl differs; CBoat::ProcessControl is gone; __real@3da147ae is new and 5 more
