@@ -71,6 +71,23 @@ IsSameLink(CPathFind *paths, CTempNode *tempnodes, int j, int k)
 		paths->m_carPathLinks[k].pos.y == tempnodes[j].pos.y;
 }
 
+static void
+CheckForDeadEnd(CPathFind *paths, int i, int &cont)
+{
+	int j, k;
+
+	if(!paths->m_pathNodes[i].bDeadEnd){
+		k = 0;
+		for(j = 0; j < paths->m_pathNodes[i].numLinks; j++)
+			if(!paths->m_pathNodes[paths->ConnectedNode(paths->m_pathNodes[i].firstLink + j)].bDeadEnd)
+				k++;
+		if(k < 2){
+			paths->m_pathNodes[i].bDeadEnd = true;
+			cont = 1;
+		}
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -381,16 +398,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				m_pathNodes[i].bDisabled = false;
 				m_pathNodes[i].bBetweenLevels = false;
 				// See if node is a dead end, if so, we're not done yet
-				if(!m_pathNodes[i].bDeadEnd){
-					k = 0;
-					for(j = 0; j < m_pathNodes[i].numLinks; j++)
-						if(!m_pathNodes[ConnectedNode(m_pathNodes[i].firstLink + j)].bDeadEnd)
-							k++;
-					if(k < 2){
-						m_pathNodes[i].bDeadEnd = true;
-						cont = 1;
-					}
-				}
+				CheckForDeadEnd(this, i, cont);
 			}
 		}while(cont);
 	}
