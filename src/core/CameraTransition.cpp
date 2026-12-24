@@ -68,13 +68,18 @@ IsRunaboutOrHelicannonCamActive(CCamera *camera)
 		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT;
 }
 
+static bool
+IsFirstPersonCamActive(CCamera *camera)
+{
+	return IsWeaponCamActive(camera) || IsRunaboutOrHelicannonCamActive(camera);
+}
+
 static void
 TurnPedWithCamera(CCamera *camera)
 {
 	camera->m_bUseTransitionBeta = false;
 
-	if((IsWeaponCamActive(camera) ||
-	    IsRunaboutOrHelicannonCamActive(camera)) &&
+	if(IsFirstPersonCamActive(camera) &&
 	   camera->pTargetEntity->IsPed()){
 		float angle = CGeneral::GetATanOfXY(camera->Cams[camera->ActiveCam].Front.x, camera->Cams[camera->ActiveCam].Front.y) - HALFPI;
 		((CPed*)camera->pTargetEntity)->m_fRotationCur = angle;
