@@ -155,6 +155,17 @@ IsSecondOrThirdZoneOfShoresideVale(uint32 sampleIndex, CZone *zone)
 	       (strcmp(zone->name, SubZo2Label) == 0 || strcmp(zone->name, SubZo3Label) == 0);
 }
 
+static int
+FindFirstCrime(const cAMCrime *crimes, uint32 numCrimes)
+{
+	int i;
+	for (i = 0; i < numCrimes; i++) {
+		if (crimes[i].type != CRIME_NONE)
+			break;
+	}
+	return i;
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -177,10 +188,7 @@ cAudioManager::SetupCrimeReport()
 		return TRUE;
 	}
 
-	for (i = 0; i < ARRAY_SIZE(m_aCrimes); i++) {
-		if (m_aCrimes[i].type != CRIME_NONE)
-			break;
-	}
+	i = FindFirstCrime(m_aCrimes, ARRAY_SIZE(m_aCrimes));
 
 	if (i == ARRAY_SIZE(m_aCrimes)) return FALSE;
 	audioZoneId = CTheZones::FindAudioZone(&m_aCrimes[i].position);
