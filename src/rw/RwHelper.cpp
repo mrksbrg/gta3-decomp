@@ -461,6 +461,65 @@ RestartMotionBlur(RwCamera *camera)
 }
 #endif
 
+static void
+ResizeCameraRasters(RwCamera *camera, RwRect *rect, RwRect &origSize)
+{
+	RwRaster           *raster;
+	RwRaster           *zRaster;
+
+	// BUG: game just changes camera raster's sizes, but this is a hack
+#if defined FIX_BUGS || defined LIBRW
+	/*
+	 * Destroy rasters...
+	 */
+
+	DestroyCameraRasters(camera);
+
+	/*
+	 * Create new rasters...
+	 */
+
+	raster = RwRasterCreate(rect->w, rect->h, 0, rwRASTERTYPECAMERA);
+	zRaster = RwRasterCreate(rect->w, rect->h, 0, rwRASTERTYPEZBUFFER);
+
+	if( raster && zRaster )
+	{
+		RwCameraSetRaster(camera, raster);
+		RwCameraSetZRaster(camera, zRaster);
+	}
+	else
+	{
+		DestroyRasters(raster, zRaster);
+
+		rect->x = origSize.x;
+		rect->y = origSize.y;
+		rect->w = origSize.w;
+		rect->h = origSize.h;
+
+		/*
+		 * Use default values...
+		 */
+		raster =
+			RwRasterCreate(rect->w, rect->h, 0, rwRASTERTYPECAMERA);
+
+		zRaster =
+			RwRasterCreate(rect->w, rect->h, 0, rwRASTERTYPEZBUFFER);
+
+		RwCameraSetRaster(camera, raster);
+		RwCameraSetZRaster(camera, zRaster);
+	}
+#else
+	raster = RwCameraGetRaster(camera);
+	zRaster = RwCameraGetZRaster(camera);
+
+	raster->width = zRaster->width = rect->w;
+	raster->height = zRaster->height = rect->h;
+#endif
+#ifdef FIX_BUGS
+	RestartMotionBlur(camera);
+#endif
+}
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -498,60 +557,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 
 		if (( origSize.w != rect->w ) || ( origSize.h != rect->h ))
 		{
-			RwRaster           *raster;
-			RwRaster           *zRaster;
-
-			// BUG: game just changes camera raster's sizes, but this is a hack
-#if defined FIX_BUGS || defined LIBRW
-			/*
-			 * Destroy rasters...
-			 */
-
-			DestroyCameraRasters(camera);
-
-			/*
-			 * Create new rasters...
-			 */
-
-			raster = RwRasterCreate(rect->w, rect->h, 0, rwRASTERTYPECAMERA);
-			zRaster = RwRasterCreate(rect->w, rect->h, 0, rwRASTERTYPEZBUFFER);
-
-			if( raster && zRaster )
-			{
-				RwCameraSetRaster(camera, raster);
-				RwCameraSetZRaster(camera, zRaster);
-			}
-			else
-			{
-				DestroyRasters(raster, zRaster);
-
-				rect->x = origSize.x;
-				rect->y = origSize.y;
-				rect->w = origSize.w;
-				rect->h = origSize.h;
-
-				/*
-				 * Use default values...
-				 */
-				raster =
-					RwRasterCreate(rect->w, rect->h, 0, rwRASTERTYPECAMERA);
-
-				zRaster =
-					RwRasterCreate(rect->w, rect->h, 0, rwRASTERTYPEZBUFFER);
-
-				RwCameraSetRaster(camera, raster);
-				RwCameraSetZRaster(camera, zRaster);
-			}
-#else
-			raster = RwCameraGetRaster(camera);
-			zRaster = RwCameraGetZRaster(camera);
-
-			raster->width = zRaster->width = rect->w;
-			raster->height = zRaster->height = rect->h;
-#endif
-#ifdef FIX_BUGS
-			RestartMotionBlur(camera);
-#endif
+			ResizeCameraRasters(camera, rect, origSize);
 		}
 
 		/* Figure out the view window */
