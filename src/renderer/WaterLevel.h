@@ -79,7 +79,6 @@ class CWaterLevel
 	static RpGeometry *apGeomArray[MAX_BOAT_WAKES];
 	static int16       nGeomUsed;
 
-	static bool    IsWaterInHugeSector(int32 x, int32 y);
 	static float   FindHeightOfHugeSector(int32 x, int32 y);
 	static void    RenderSmallSectors(int32 x, int32 y, const CVector2D &camPos, float fWavySectorMaxRenderDistSqr, RwRGBA const &color);
 
