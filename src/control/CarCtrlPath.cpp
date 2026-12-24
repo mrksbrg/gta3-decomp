@@ -407,6 +407,18 @@ IsOnTreadableWithNodes(CVehicle *pTarget)
 		((CTreadable*)pTarget->m_pCurGroundEntity)->m_nodeIndices[0][0] >= 0;
 }
 
+static void
+SwitchLaneByChance(CVehicle *pVehicle)
+{
+	/* 25% chance vehicle will try to switch lane */
+	/* No lane switching if following car from far away */
+	/* ...although it's always one of those. */
+	if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
+	  IsNotChasingFromFarAway(pVehicle)){
+		SwitchToRandomLane(pVehicle);
+	}
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -480,13 +492,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	if (lanesOnNextNode >= 0) {
 		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
 		if (dist.MagnitudeSqr() >= SQR(7.0f)){
-			/* 25% chance vehicle will try to switch lane */
-			/* No lane switching if following car from far away */
-			/* ...although it's always one of those. */
-			if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
-			  IsNotChasingFromFarAway(pVehicle)){
-				SwitchToRandomLane(pVehicle);
-			}
+			SwitchLaneByChance(pVehicle);
 		}
 		LimitNextLane(pVehicle, lanesOnNextNode);
 	}
