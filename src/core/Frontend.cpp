@@ -1199,12 +1199,18 @@ CMenuManager::Draw()
 
 }
 
+static bool
+IsProgressScreen(int screen)
+{
+	return screen == MENUPAGE_LOADING_IN_PROGRESS ||
+	       screen == MENUPAGE_SAVING_IN_PROGRESS ||
+	       screen == MENUPAGE_DELETING;
+}
+
 int
 CMenuManager::FadeIn(int alpha)
 {
-	if (m_nCurrScreen == MENUPAGE_LOADING_IN_PROGRESS ||
-		m_nCurrScreen == MENUPAGE_SAVING_IN_PROGRESS ||
-		m_nCurrScreen == MENUPAGE_DELETING)
+	if (IsProgressScreen(m_nCurrScreen))
 		return alpha;
 
 	return Min(m_nMenuFadeAlpha, alpha);
