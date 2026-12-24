@@ -225,6 +225,30 @@ MoveOrRemovePed(CPed *ped)
 	}
 }
 
+static void
+MoveCarsOutOfAbandonedZones()
+{
+	eLevelName level;
+	int zone;
+	int movedVehicleCount = 0;
+	int poolSize = CPools::GetVehiclePool()->GetSize();
+	for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
+
+		CVehicle* veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
+		if (IsCarOutsideZones(veh)) {
+
+			if(IsDrivenByRandomPed(veh)) {
+
+				CVector vehPos(veh->GetPosition());
+				CPopulation::FindCollisionZoneForCoors(&vehPos, &zone, &level);
+
+				// Level 0 is transition zones, and we don't wanna touch cars on transition zones.
+				MoveOrRemoveCar(vehPos, veh, movedVehicleCount, level);
+			}
+		}
+	}
+}
+
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -232,23 +256,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 	int zone;
 	int frame = CTimer::GetFrameCounter() & 7;
 	if (frame == 1) {
-		int movedVehicleCount = 0;
-		int poolSize = CPools::GetVehiclePool()->GetSize();
-		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
-
-			CVehicle* veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
-			if (IsCarOutsideZones(veh)) {
-
-				if(IsDrivenByRandomPed(veh)) {
-
-					CVector vehPos(veh->GetPosition());
-					CPopulation::FindCollisionZoneForCoors(&vehPos, &zone, &level);
-
-					// Level 0 is transition zones, and we don't wanna touch cars on transition zones.
-					MoveOrRemoveCar(vehPos, veh, movedVehicleCount, level);
-				}
-			}
-		}
+		MoveCarsOutOfAbandonedZones();
 	} else if (frame == 5) {
 		int poolSize = CPools::GetPedPool()->GetSize();
 		for (int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
