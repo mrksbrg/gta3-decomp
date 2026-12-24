@@ -683,28 +683,11 @@ LookBehindFromCar(CCam *cam)
 #endif
 }
 
-static float
-WorkOutOrientationBehind(CCam *cam)
-{
-	float TargetOrientation;
-	float DeltaBeta;
-	CVector TargetFwd;
-	TargetFwd = cam->CamTargetEntity->GetForward();
-	TargetFwd.Normalise();
-	TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
-	DeltaBeta = TargetOrientation - cam->Beta;
-	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
-	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
-	if(cam->DirectionWasLooking != LOOKING_BEHIND)
-		cam->LookBehindCamWasInFront = DeltaBeta <= -HALFPI || DeltaBeta >= HALFPI;
-	return TargetOrientation;
-}
-
 void
 CCam::LookBehind(void)
 {
-	float Dist, TargetOrientation;
-	CVector TargetCoors;
+	float Dist, DeltaBeta, TargetOrientation;
+	CVector TargetCoors, TargetFwd;
 	CColPoint colPoint;
 	CEntity *entity;
 
@@ -714,7 +697,14 @@ CCam::LookBehind(void)
 	if(IsStringOrBoatCam(this)){
 		LookingBehind = true;
 		Dist = Mode == MODE_CAM_ON_A_STRING ? CA_MAX_DISTANCE : 15.5f;
-		TargetOrientation = WorkOutOrientationBehind(this);
+		TargetFwd = CamTargetEntity->GetForward();
+		TargetFwd.Normalise();
+		TargetOrientation = CGeneral::GetATanOfXY(TargetFwd.x, TargetFwd.y);
+		DeltaBeta = TargetOrientation - Beta;
+		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
+		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
+		if(DirectionWasLooking != LOOKING_BEHIND)
+			LookBehindCamWasInFront = DeltaBeta <= -HALFPI || DeltaBeta >= HALFPI;
 		if(LookBehindCamWasInFront)
 			TargetOrientation += PI;
 		Source.x = Dist*Cos(TargetOrientation) + TargetCoors.x;
