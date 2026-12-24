@@ -240,20 +240,21 @@ CPed::SetDuck(uint32 time)
 	if (bIsDucking || CTimer::GetTimeInMilliseconds() <= m_duckTimer)
 		return;
 
-	if (bCrouchWhenShooting && IsAttackingOrAiming(this)) {
-		CAnimBlendAssociation *duckAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_LOW);
-		if (IsDuckAnimOver(duckAssoc)) {
-			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_LOW, 4.0f);
-			bIsDucking = true;
-			m_duckTimer = CTimer::GetTimeInMilliseconds() + time;
-		}
-	} else {
+	if (!bCrouchWhenShooting || !IsAttackingOrAiming(this)) {
 		CAnimBlendAssociation *duckAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_DOWN);
 		if (IsDuckAnimOver(duckAssoc)) {
 			CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_DOWN, 4.0f);
 			bIsDucking = true;
 			m_duckTimer = CTimer::GetTimeInMilliseconds() + time;
 		}
+		return;
+	}
+
+	CAnimBlendAssociation *duckAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_DUCK_LOW);
+	if (IsDuckAnimOver(duckAssoc)) {
+		CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_DUCK_LOW, 4.0f);
+		bIsDucking = true;
+		m_duckTimer = CTimer::GetTimeInMilliseconds() + time;
 	}
 }
 

@@ -1770,3 +1770,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,CObject::ObjectDamage,src/objects/ObjectDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,SelectClosestNodeForSeek,src/peds/PedAI.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CheckForPedsOnGroundToAttack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CPed::SetDuck,src/peds/PedCover.cpp,identical,19.44.35230,d06a7ceb3560,
