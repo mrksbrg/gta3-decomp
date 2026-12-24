@@ -827,6 +827,18 @@ FadeOldZoneNameOut(float &fZoneAlpha)
 	fZoneAlpha = CHud::m_ZoneFadeTimer / 1000.0f * 255.0f;
 }
 
+static void
+FillIntroRectangle(intro_script_rectangle &IntroRect)
+{
+	CRect rect (
+		IntroRect.m_sRect.left,
+		IntroRect.m_sRect.bottom,
+		IntroRect.m_sRect.right,
+		IntroRect.m_sRect.top );
+
+	CSprite2d::DrawRect(rect, IntroRect.m_sColor);
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1265,13 +1277,7 @@ void CHud::Draw()
 					CTheScripts::ScriptSprites[IntroRect.m_nTextureId].Draw(rect, IntroRect.m_sColor);
 				}
 				else {
-					CRect rect (
-						IntroRect.m_sRect.left,
-						IntroRect.m_sRect.bottom,
-						IntroRect.m_sRect.right,
-						IntroRect.m_sRect.top );
-
-					CSprite2d::DrawRect(rect, IntroRect.m_sColor);
+					FillIntroRectangle(IntroRect);
 				}
 			}
 		}
