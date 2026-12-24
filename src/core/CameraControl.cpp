@@ -382,6 +382,13 @@ IsTopDownBlocked(int16 ReqMode)
 	       (CCullZones::Cam1stPersonForPlayer() || CCullZones::CamNoRain() || CCullZones::PlayerNoRain());
 }
 
+static bool
+IsGarageCamPositionNeeded(CCamera *cam)
+{
+	return !cam->m_bGarageFixedCamPositionSet && cam->m_bLookingAtPlayer ||
+	       cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -465,8 +472,7 @@ CCamera::CamControl(void)
 				case VEHICLE_TYPE_CAR:
 				case VEHICLE_TYPE_BIKE:
 					if(CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition())){
-						if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer ||
-						   WhoIsInControlOfTheCamera == CAMCONTROL_OBBE){
+						if(IsGarageCamPositionNeeded(this)){
 							if(pToGarageWeAreIn){
 								float ground;
 								bool foundGround;
