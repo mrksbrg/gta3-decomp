@@ -1816,3 +1816,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CheckForPedsOnGroundToAttack,src/peds/PedFight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFight.cpp: CheckForPedsOnGroundToAttack differs
+2026-12-24,,P,CheckForPedsOnGroundToAttack,src/peds/PedFight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFight.cpp: CheckForPedsOnGroundToAttack differs
+2026-12-24,,P,CheckForPedsOnGroundToAttack,src/peds/PedFight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFight.cpp: CheckForPedsOnGroundToAttack differs
