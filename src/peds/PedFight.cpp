@@ -217,6 +217,15 @@ SetSpeedAfterStrike(CPed *ped, CAnimBlendAssociation *currentAssoc)
 		currentAssoc->speed = 0.8f;
 }
 
+static void
+SetSpeedOfMoveWithoutHit(CPed *ped, CAnimBlendAssociation *currentAssoc)
+{
+	if (ped->IsPlayer())
+		currentAssoc->speed = 1.3f;
+	else
+		currentAssoc->speed = 0.8f;
+}
+
 void
 CPed::Fight(void)
 {
@@ -316,10 +325,7 @@ CPed::Fight(void)
 			}
 		} else {
 			if (curMove.startFireTime > 0.0f && m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime) {
-				if (IsPlayer())
-					currentAssoc->speed = 1.3f;
-				else
-					currentAssoc->speed = 0.8f;
+				SetSpeedOfMoveWithoutHit(this, currentAssoc);
 			}
 		}
 	} else if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
