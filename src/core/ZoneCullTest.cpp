@@ -356,44 +356,28 @@ RemoveDuplicatePoints(void)
 }
 
 static void
+MarkIfReached(CCullZone *zone, bool inside, int x, int y, int z, const CVector &from, const CVector &to)
+{
+	if(inside && !(MEM(x, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
+	   !zone->TestLine(from, to))
+		MEM(x, y, z) |= FLAG_FREE;
+}
+
+static void
 MarkNeighbours(CCullZone *zone, int x, int y, int z)
 {
 	float pX = x*StepX + zone->minx;
 	float pY = y*StepY + zone->miny;
 	float pZ = z*StepZ + zone->minz;
 
-	if(x > 0){
-		if(!(MEM(x-1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ)))
-			MEM(x-1, y, z) |= FLAG_FREE;
-	}
-	if(x < ElementsX-1){
-		if(!(MEM(x+1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ)))
-			MEM(x+1, y, z) |= FLAG_FREE;
-	}
+	MarkIfReached(zone, x > 0, x-1, y, z, CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ));
+	MarkIfReached(zone, x < ElementsX-1, x+1, y, z, CVector(pX, pY, pZ), CVector(pX+StepX, pY, pZ));
 
-	if(y > 0){
-		if(!(MEM(x, y-1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ)))
-			MEM(x, y-1, z) |= FLAG_FREE;
-	}
-	if(y < ElementsY-1){
-		if(!(MEM(x, y+1, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
-		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ)))
-			MEM(x, y+1, z) |= FLAG_FREE;
-	}
+	MarkIfReached(zone, y > 0, x, y-1, z, CVector(pX, pY, pZ), CVector(pX, pY-StepY, pZ));
+	MarkIfReached(zone, y < ElementsY-1, x, y+1, z, CVector(pX, pY, pZ), CVector(pX, pY+StepY, pZ));
 
-	if(z > 0){
-		if(!(MEM(x, y, z-1) & (FLAG_FREE | FLAG_PROCESSED)) &&
-		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ)))
-			MEM(x, y, z-1) |= FLAG_FREE;
-	}
-	if(z < ElementsZ-1){
-		if(!(MEM(x, y, z+1) & (FLAG_FREE | FLAG_PROCESSED)) &&
-		   !zone->TestLine(CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ)))
-			MEM(x, y, z+1) |= FLAG_FREE;
-	}
+	MarkIfReached(zone, z > 0, x, y, z-1, CVector(pX, pY, pZ), CVector(pX, pY, pZ-StepZ));
+	MarkIfReached(zone, z < ElementsZ-1, x, y, z+1, CVector(pX, pY, pZ), CVector(pX, pY, pZ+StepZ));
 }
 
 static void
