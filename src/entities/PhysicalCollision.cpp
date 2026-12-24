@@ -146,6 +146,13 @@ GetStepsOfPed(CPed *ped, float distSq)
 	return n;
 }
 
+static bool
+IsMovingOrTurning(CPhysical *physical)
+{
+	return !physical->m_vecMoveSpeed.IsZero() ||
+		!physical->m_vecTurnSpeed.IsZero();
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -228,8 +235,7 @@ CPhysical::ProcessCollision(void)
 	GetMatrix().Reorthogonalise();
 	m_bIsVehicleBeingShifted = false;
 	bSkipLineCol = false;
-	if(!m_vecMoveSpeed.IsZero() ||
-	   !m_vecTurnSpeed.IsZero() ||
+	if(IsMovingOrTurning(this) ||
 #ifdef GTA_TRAIN
 	   bHitByTrain ||
 #endif
