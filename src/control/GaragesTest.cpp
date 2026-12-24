@@ -277,6 +277,13 @@ IsCentreOverFloor(CGarage *self, CVehicle *pVehicle)
 		pVehicle->GetPosition().y > self->m_fY1 && pVehicle->GetPosition().y < self->m_fY2;
 }
 
+static bool
+IsCentreInside(CGarage *garage, CVehicle *pVehicle)
+{
+	return IsCentreOverFloor(garage, pVehicle) &&
+	       pVehicle->GetPosition().z > garage->m_fZ1 && pVehicle->GetPosition().z < garage->m_fZ2;
+}
+
 int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 {
 	int32 total = 0;
@@ -285,8 +292,7 @@ int32 CGarage::CountCarsWithCenterPointWithinGarage(CEntity * pException)
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetSlot(i);
 		if (IsMissingOrException(pVehicle, pException))
 			continue;
-		if (IsCentreOverFloor(this, pVehicle) &&
-			pVehicle->GetPosition().z > m_fZ1 && pVehicle->GetPosition().z < m_fZ2)
+		if (IsCentreInside(this, pVehicle))
 			total++;
 	}
 	return total;
