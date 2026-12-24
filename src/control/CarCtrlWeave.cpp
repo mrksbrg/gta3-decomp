@@ -133,9 +133,15 @@ WidenWeaveAngles(float angleToObstacle, float lengthToEvade, float* pAngleToWeav
 	}
 }
 
+static bool
+IsRammedPlayer(CVehicle* pVehicle, CEntity* pOtherEntity)
+{
+	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerVehicle();
+}
+
 void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
-	if (pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerVehicle())
+	if (IsRammedPlayer(pVehicle, pOtherEntity))
 		return;
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_RAMCAR_CLOSE && pOtherEntity == pVehicle->AutoPilot.m_pTargetCar)
 		return;
