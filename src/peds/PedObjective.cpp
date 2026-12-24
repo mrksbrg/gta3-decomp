@@ -599,6 +599,23 @@ FindEntityInLineOfFire(CPed *ped, CWeaponInfo *wepInfo)
 	return foundEnt;
 }
 
+static void
+ShootAtTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep)
+{
+	ped->SetAttack(ped->m_pedInObjective);
+	ped->SetWeaponLockOnTarget(ped->m_pedInObjective);
+	ped->SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 2000.0f));
+
+	int time;
+	if (distWithTargetSc <= maxDistToKeep)
+		time = CGeneral::GetRandomNumberInRange(100.0f, 500.0f);
+	else
+		time = CGeneral::GetRandomNumberInRange(1500.0f, 3000.0f);
+
+	ped->SetAttackTimer(time);
+	ped->bObstacleShowedUpDuringKillObjective = false;
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -906,18 +923,7 @@ CPed::ProcessObjective(void)
 				} else {
 					CEntity *foundEnt = FindEntityInLineOfFire(this, wepInfo);
 					if (foundEnt == m_pedInObjective) {
-						SetAttack(m_pedInObjective);
-						SetWeaponLockOnTarget(m_pedInObjective);
-						SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 2000.0f));
-
-						int time;
-						if (distWithTargetSc <= maxDistToKeep)
-							time = CGeneral::GetRandomNumberInRange(100.0f, 500.0f);
-						else
-							time = CGeneral::GetRandomNumberInRange(1500.0f, 3000.0f);
-
-						SetAttackTimer(time);
-						bObstacleShowedUpDuringKillObjective = false;
+						ShootAtTarget(this, distWithTargetSc, maxDistToKeep);
 
 					} else {
 						if (foundEnt) {
