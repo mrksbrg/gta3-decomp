@@ -122,10 +122,10 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 	}
 }
 
-void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
+static bool
+Is3DLocateCollectiveCharCommand(int32 command)
 {
-	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	bool b3D;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_CHAR_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_CHAR_2D:
@@ -136,6 +136,14 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 		b3D = true;
 		break;
 	}
+	return b3D;
+}
+
+void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
+{
+	bool b3D, result, debug;
+	float X, Y, Z, dX, dY, dZ;
+	b3D = Is3DLocateCollectiveCharCommand(command);
 	CollectParameters(pIp, b3D ? 6 : 5);
 	CPed* pTarget = CPools::GetPedPool()->GetAt(ScriptParams[1]);
 	script_assert(pTarget);
