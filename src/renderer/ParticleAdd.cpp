@@ -162,6 +162,12 @@ AddParticlePositionError(CParticle *pParticle, tParticleSystemData *psystem)
 		pParticle->m_vecPosition.z += psystem->m_fPositionRandomError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE];
 }
 
+static bool
+IsTooFarToCreate(tParticleSystemData *psystem, CVector const &vecPos)
+{
+	return psystem->m_fCreateRange != 0.0f && psystem->m_fCreateRange < ( TheCamera.GetPosition() - vecPos ).MagnitudeSqr();
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -182,7 +188,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	tParticleSystemData *psystem = &mod_ParticleSystemManager.m_aParticles[type];
 	
-	if ( psystem->m_fCreateRange != 0.0f && psystem->m_fCreateRange < ( TheCamera.GetPosition() - vecPos ).MagnitudeSqr() )
+	if ( IsTooFarToCreate(psystem, vecPos) )
 		return nil;
 	
 	
