@@ -227,6 +227,12 @@ ChooseReloadAnim(int32 weaponAnim, AnimationId &reloadAnim)
 		reloadAnim = ANIM_STD_AK_RELOAD;
 }
 
+static bool
+CanStartAttackAnim(CPed *ped, CWeaponInfo *ourWeapon)
+{
+	return ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE || !ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected;
+}
+
 void
 CPed::Attack(void)
 {
@@ -280,7 +286,7 @@ CPed::Attack(void)
 
 		if (!weaponAnimAssoc) {
 			if (attackShouldContinue) {
-				if (ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE || !IsPlayer() || ((CPlayerPed*)this)->m_bHaveTargetSelected) {
+				if (CanStartAttackAnim(this, ourWeapon)) {
 					if (!CGame::nastyGame || ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(this, nil) < PED_ON_THE_FLOOR) {
 						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
 					}
