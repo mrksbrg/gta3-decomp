@@ -1635,9 +1635,7 @@ bool CGarages::IsPointWithinAnyGarage(Const CVector& point)
 		case GARAGE_NONE:
 			continue;
 		default:
-			if (point.x > aGarages[i].m_fX1 && point.x < aGarages[i].m_fX2 &&
-				point.y > aGarages[i].m_fY1 && point.y < aGarages[i].m_fY2 &&
-				point.z > aGarages[i].m_fZ1 && point.z < aGarages[i].m_fZ2)
+			if (IsPointInsideGarage(point, i))
 				return true;
 		}
 	}
