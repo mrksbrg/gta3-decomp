@@ -218,6 +218,21 @@ SetOffDetonator(CWeapon *weapon, CEntity *shooter)
 	weapon->m_nAmmoInClip = weapon->m_nAmmoTotal;
 }
 
+static bool
+HasToReload(CWeapon *weapon, CEntity *shooter)
+{
+	if (weapon->m_nAmmoInClip == 0)
+	{
+		if (weapon->m_nAmmoTotal == 0)
+			return true;
+
+		StartReload(weapon, shooter);
+
+		return true;
+	}
+	return false;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -333,15 +348,8 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 		{
 			RegisterShot(this, shooter);
 
-			if (m_nAmmoInClip == 0)
-			{
-				if (m_nAmmoTotal == 0)
-					return true;
-
-				StartReload(this, shooter);
-
+			if (HasToReload(this, shooter))
 				return true;
-			}
 
 			CountShotOfPlayer(this, shooter);
 		}
