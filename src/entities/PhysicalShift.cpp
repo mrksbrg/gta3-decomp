@@ -188,6 +188,19 @@ CannotShift(CPhysical *A, CPhysical *B, bool canshift)
 		(A->bHasHitWall && !canshift);
 }
 
+static void
+PassesThroughObject(CObject *Bobj, CPhysical *A, CPhysical *B, bool &skipShift)
+{
+	if(IsUntouchedObject(Bobj)){
+		if(Bobj->m_pCollidingEntity == A)
+			Bobj->m_pCollidingEntity = nil;
+	}else if(Bobj->m_pCollidingEntity != A){
+		if(LiesBelow(B, A))
+			skipShift = true;
+	} else
+		skipShift = true;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -239,14 +252,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				PassesThroughVehicle(Aobj, A, B, skipShift);
 			}else if(B->IsObject() && A->IsVehicle()){
 				CObject *Bobj = (CObject*)B;
-				if(IsUntouchedObject(Bobj)){
-					if(Bobj->m_pCollidingEntity == A)
-						Bobj->m_pCollidingEntity = nil;
-				}else if(Bobj->m_pCollidingEntity != A){
-					if(LiesBelow(B, A))
-						skipShift = true;
-				} else
-					skipShift = true;
+				PassesThroughObject(Bobj, A, B, skipShift);
 			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed())
 				skipShift = true;
 			else if(A->IsPed() && IsBodyPart(B->GetModelIndex()))
