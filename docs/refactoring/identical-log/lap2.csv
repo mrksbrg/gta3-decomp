@@ -2467,3 +2467,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CWeapon::FireProjectile,src/weapons/WeaponProjectile.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,FireOneInstantHitRound,src/weapons/WeaponRound.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CExplosion::AddExplosion,src/weapons/ExplosionAdd.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/ExplosionAdd.cpp: CExplosion::AddExplosion differs; AddFlashNearCamera is new; IsNearCamera is gone
+2026-12-24,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedInvestigate.cpp: CPed::InvestigateEvent differs
