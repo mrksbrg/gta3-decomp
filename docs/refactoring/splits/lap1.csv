@@ -75,3 +75,5 @@ src/core/PoolsSave.cpp,src/core/Pools.cpp,542c1758ba
 src/core/StreamingDelete.cpp,src/core/StreamingSectors.cpp,64ab9e5aba
 src/core/CameraObbe.cpp,src/core/Camera.cpp,281438906c
 src/core/CameraShared.h,src/core/Camera.cpp,281438906c
+src/core/WorldFindInCube.cpp,src/core/WorldFind.cpp,86ebf22808
+src/core/WorldTestSphere.cpp,src/core/WorldFind.cpp,86ebf22808
