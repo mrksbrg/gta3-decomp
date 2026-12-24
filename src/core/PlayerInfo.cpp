@@ -333,6 +333,54 @@ HasJustLostRemoteCar(CPlayerInfo *info, uint32 timeWithoutRemoteCar)
 	return CTimer::GetPreviousTimeInMilliseconds() - info->m_nTimeLostRemoteCar < 1000 && timeWithoutRemoteCar >= 1000 && info->m_WBState == WBSTATE_PLAYING;
 }
 
+static void
+ProcessRemoteMode(CPlayerInfo *info)
+{
+	uint32 timeWithoutRemoteCar = CTimer::GetTimeInMilliseconds() - info->m_nTimeLostRemoteCar;
+	if (HasJustLostRemoteCar(info, timeWithoutRemoteCar)) {
+		TheCamera.SetFadeColour(0, 0, 0);
+		TheCamera.Fade(1.0f, FADE_OUT);
+	}
+	if (timeWithoutRemoteCar > 2000) {
+		if (info->m_WBState == WBSTATE_PLAYING) {
+			ShowPlayerAgain();
+		}
+		info->m_bInRemoteMode = false;
+		CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle = nil;
+		if (FindPlayerVehicle()) {
+			FindPlayerVehicle()->SetStatus(STATUS_PLAYER);
+		}
+	}
+}
+
+static void
+EnterClosestCar(CPlayerInfo *info, CVehicle *carBelow, float lastCloseness, bool weAreOnBoat)
+{
+	if (!weAreOnBoat) {
+		FindClosestCar(info, lastCloseness, carBelow);
+	}
+	// carBelow is now closest vehicle
+	EnterCar(info, carBelow, weAreOnBoat);
+}
+
+static bool
+IsSurfaceSteady(CEntity *surfaceBelowVeh)
+{
+	return !surfaceBelowVeh || !CBridge::ThisIsABridgeObjectMovingUp(surfaceBelowVeh->GetModelIndex());
+}
+
+static bool
+IsVehicleSurface(CEntity *surfaceBelow)
+{
+	return surfaceBelow && surfaceBelow->IsVehicle();
+}
+
+static bool
+CanEnterOrExitVehicle(CPlayerInfo *info, bool enterOrExitVeh)
+{
+	return enterOrExitVeh && IsNotAiming(info->m_pPed);
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -351,11 +399,11 @@ CPlayerInfo::Process(void)
 	bool enterOrExitVeh;
 	enterOrExitVeh = WantsToEnterOrExitVehicle(m_pPed);
 
-	if (enterOrExitVeh && IsNotAiming(m_pPed)) {
+	if (CanEnterOrExitVehicle(this, enterOrExitVeh)) {
 		if (m_pPed->bInVehicle) {
 			if (!m_pRemoteVehicle) {
 				CEntity *surfaceBelowVeh = m_pPed->m_pMyVehicle->m_pCurGroundEntity;
-				if (!surfaceBelowVeh || !CBridge::ThisIsABridgeObjectMovingUp(surfaceBelowVeh->GetModelIndex())) {
+				if (IsSurfaceSteady(surfaceBelowVeh)) {
 					CVehicle *veh = m_pPed->m_pMyVehicle;
 					if (!veh->IsBoat() || veh->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE) {
 
@@ -384,7 +432,7 @@ CPlayerInfo::Process(void)
 				float lastCloseness = 0.0f;
 				CVehicle *carBelow = nil;
 				CEntity *surfaceBelow = m_pPed->m_pCurrentPhysSurface;
-				if (surfaceBelow && surfaceBelow->IsVehicle()) {
+				if (IsVehicleSurface(surfaceBelow)) {
 					carBelow = (CVehicle*)surfaceBelow;
 					if (carBelow->IsBoat()) {
 						weAreOnBoat = true;
@@ -398,30 +446,12 @@ CPlayerInfo::Process(void)
 					}
 				}
 				// Find closest car
-				if (!weAreOnBoat) {
-					FindClosestCar(this, lastCloseness, carBelow);
-				}
-				// carBelow is now closest vehicle
-				EnterCar(this, carBelow, weAreOnBoat);
+				EnterClosestCar(this, carBelow, lastCloseness, weAreOnBoat);
 			}
 		}
 	}
 	if (m_bInRemoteMode) {
-		uint32 timeWithoutRemoteCar = CTimer::GetTimeInMilliseconds() - m_nTimeLostRemoteCar;
-		if (HasJustLostRemoteCar(this, timeWithoutRemoteCar)) {
-			TheCamera.SetFadeColour(0, 0, 0);
-			TheCamera.Fade(1.0f, FADE_OUT);
-		}
-		if (timeWithoutRemoteCar > 2000) {
-			if (m_WBState == WBSTATE_PLAYING) {
-				ShowPlayerAgain();
-			}
-			m_bInRemoteMode = false;
-			CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle = nil;
-			if (FindPlayerVehicle()) {
-				FindPlayerVehicle()->SetStatus(STATUS_PLAYER);
-			}
-		}
+		ProcessRemoteMode(this);
 	}
 	ProcessUpsideDownCar(this);
 	UpdateDistanceTravelled();
@@ -483,26 +513,38 @@ CanCarBeEntered(CVehicle *car)
 		&& (car->GetUp().z > 0.3f || (car->IsVehicle() && ((CVehicle*)car)->m_vehType == VEHICLE_TYPE_BIKE));
 }
 
+static bool
+IsCarInReach(CVehicle *car, float dist)
+{
+	return dist <= 10.0f && !CCranes::IsThisCarBeingCarriedByAnyCrane(car);
+}
+
+static bool
+IsUnusableCar(CVehicle *car)
+{
+	return !car->bUsesCollision || !car->IsVehicle();
+}
+
 void
 CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, float unk2, float unk3, float unk4, float* lastCloseness, CVehicle** closestCarOutput)
 {
 	for (CPtrNode* node = carList.first; node; node = node->next) {
 		CVehicle *car = (CVehicle*)node->item;
-		if(car->m_scanCode != CWorld::GetCurrentScanCode()) {
-			if (!car->bUsesCollision || !car->IsVehicle())
-				continue;
+		if(car->m_scanCode == CWorld::GetCurrentScanCode())
+			continue;
+		if (IsUnusableCar(car))
+			continue;
 
-			car->m_scanCode = CWorld::GetCurrentScanCode();
-			if (CanCarBeEntered(car)) {
-				CVector carCentre = car->GetBoundCentre();
+		car->m_scanCode = CWorld::GetCurrentScanCode();
+		if (!CanCarBeEntered(car))
+			continue;
 
-				if (Abs(ped->GetPosition().z - carCentre.z) < 2.0f) {
-					float dist = (ped->GetPosition() - carCentre).Magnitude2D();
-					if (dist <= 10.0f && !CCranes::IsThisCarBeingCarriedByAnyCrane(car)) {
-						EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
-					}
-				}
-			}
+		CVector carCentre = car->GetBoundCentre();
+		if(!(Abs(ped->GetPosition().z - carCentre.z) < 2.0f))
+			continue;
+		float dist = (ped->GetPosition() - carCentre).Magnitude2D();
+		if (IsCarInReach(car, dist)) {
+			EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
 		}
 	}
 }

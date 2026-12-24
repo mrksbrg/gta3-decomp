@@ -39,6 +39,28 @@
 
 #define STREAM_DIST 80.0f
 
+static int
+FindMaxSectorX(float xmax)
+{
+	int ixmax = CWorld::GetSectorIndexX(xmax);
+	if(ixmax >= NUMSECTORS_X) ixmax = NUMSECTORS_X-1;
+	return ixmax;
+}
+
+static int
+FindMaxSectorY(float ymax)
+{
+	int iymax = CWorld::GetSectorIndexY(ymax);
+	if(iymax >= NUMSECTORS_Y) iymax = NUMSECTORS_Y-1;
+	return iymax;
+}
+
+static bool
+AreEnoughModelsRequested(void)
+{
+	return CRenderer::m_loadingPriority && CStreaming::ms_numModelsRequested > 5;
+}
+
 void
 CStreaming::AddModelsToRequestList(const CVector &pos)
 {
@@ -55,12 +77,10 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 
 	ixmin = CWorld::GetSectorIndexX(xmin);
 	if(ixmin < 0) ixmin = 0;
-	ixmax = CWorld::GetSectorIndexX(xmax);
-	if(ixmax >= NUMSECTORS_X) ixmax = NUMSECTORS_X-1;
+	ixmax = FindMaxSectorX(xmax);
 	iymin = CWorld::GetSectorIndexY(ymin);
 	if(iymin < 0) iymin = 0;
-	iymax = CWorld::GetSectorIndexY(ymax);
-	if(iymax >= NUMSECTORS_Y) iymax = NUMSECTORS_Y-1;
+	iymax = FindMaxSectorY(ymax);
 
 	CWorld::AdvanceCurrentScanCode();
 
@@ -68,7 +88,7 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 		dy = iy - CWorld::GetSectorIndexY(pos.y);
 		for(ix = ixmin; ix <= ixmax; ix++){
 
-			if(CRenderer::m_loadingPriority && ms_numModelsRequested > 5)
+			if(AreEnoughModelsRequested())
 				return;
 
 			dx = ix - CWorld::GetSectorIndexX(pos.x);
@@ -89,6 +109,25 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 	}
 }
 
+static bool
+IsNotTemporaryObject(CEntity *e)
+{
+	return !e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT;
+}
+
+static bool
+IsShownAtThisTime(CTimeModelInfo *mi)
+{
+	return mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff());
+}
+
+static bool
+IsStreamable(CEntity *e)
+{
+	return !e->bStreamingDontDelete && !e->bIsSubway &&
+		(IsNotTemporaryObject(e));
+}
+
 void
 CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax)
 {
@@ -104,21 +143,29 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 			continue;
 
 		e->m_scanCode = CWorld::GetCurrentScanCode();
-		if(!e->bStreamingDontDelete && !e->bIsSubway &&
-		   (!e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT)){
-			CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
-			if (mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff())) {
-				lodDistSq = sq(mi->GetLargestLodDistance());
-				lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
-				pos = CVector2D(e->GetPosition());
-				if(xmin < pos.x && pos.x < xmax &&
-				   ymin < pos.y && pos.y < ymax &&
-				   (CVector2D(x, y) - pos).MagnitudeSqr() < lodDistSq)
-					if(CRenderer::IsEntityCullZoneVisible(e))
-						RequestModel(e->GetModelIndex(), 0);
-			}
-		}
+		if(!IsStreamable(e))
+			continue;
+		CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
+		if (!IsShownAtThisTime(mi))
+			continue;
+		lodDistSq = sq(mi->GetLargestLodDistance());
+		lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
+		pos = CVector2D(e->GetPosition());
+		if(xmin < pos.x && pos.x < xmax &&
+		   ymin < pos.y && pos.y < ymax &&
+		   (CVector2D(x, y) - pos).MagnitudeSqr() < lodDistSq)
+			if(CRenderer::IsEntityCullZoneVisible(e))
+				RequestModel(e->GetModelIndex(), 0);
 	}
+}
+
+static void
+RequestVisibleEntity(CEntity *e)
+{
+	CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
+	if (mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff()))
+		if(CRenderer::IsEntityCullZoneVisible(e))
+			CStreaming::RequestModel(e->GetModelIndex(), 0);
 }
 
 void
@@ -135,11 +182,8 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list)
 
 		e->m_scanCode = CWorld::GetCurrentScanCode();
 		if(!e->bStreamingDontDelete && !e->bIsSubway &&
-		   (!e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT)){
-			CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
-			if (mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff()))
-				if(CRenderer::IsEntityCullZoneVisible(e))
-					RequestModel(e->GetModelIndex(), 0);
+		   (IsNotTemporaryObject(e))){
+			RequestVisibleEntity(e);
 		}
 	}
 }
@@ -479,6 +523,12 @@ CStreaming::DeleteRwObjectsInSectorList(CPtrList &list)
 	}
 }
 
+static bool
+IsObjectUnused(CEntity *e)
+{
+	return e->m_rwObject && !e->bStreamingDontDelete && !e->bImBeingRendered;
+}
+
 void
 CStreaming::DeleteRwObjectsInOverlapSectorList(CPtrList &list, int32 x, int32 y)
 {
@@ -487,7 +537,7 @@ CStreaming::DeleteRwObjectsInOverlapSectorList(CPtrList &list, int32 x, int32 y)
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(e->m_rwObject && !e->bStreamingDontDelete && !e->bImBeingRendered){
+		if(IsObjectUnused(e)){
 			// Now this is pretty weird...
 			if(Abs(CWorld::GetSectorIndexX(e->GetPosition().x) - x) >= 2.0f)
 //			{
@@ -501,6 +551,13 @@ CStreaming::DeleteRwObjectsInOverlapSectorList(CPtrList &list, int32 x, int32 y)
 	}
 }
 
+static bool
+CanDeleteObject(CEntity *e)
+{
+	return !e->bStreamingDontDelete && !e->bImBeingRendered &&
+		e->m_rwObject && CStreaming::ms_aInfoForModel[e->GetModelIndex()].m_next;
+}
+
 bool
 CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
 {
@@ -509,17 +566,23 @@ CStreaming::DeleteRwObjectsBehindCameraInSectorList(CPtrList &list, size_t mem)
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(!e->bStreamingDontDelete && !e->bImBeingRendered &&
-		   e->m_rwObject && ms_aInfoForModel[e->GetModelIndex()].m_next){
-			e->DeleteRwObject();
-			if (CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() == 0) {
-				RemoveModel(e->GetModelIndex());
-				if(ms_memoryUsed < mem)
-					return true;
-			}
-		}
+		if(!CanDeleteObject(e))
+			continue;
+		e->DeleteRwObject();
+		if(CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() != 0)
+			continue;
+		RemoveModel(e->GetModelIndex());
+		if(ms_memoryUsed < mem)
+			return true;
 	}
 	return false;
+}
+
+static bool
+CanDeleteHiddenObject(CEntity *e)
+{
+	return !e->bStreamingDontDelete && !e->bImBeingRendered &&
+		e->m_rwObject && !e->IsVisible() && CStreaming::ms_aInfoForModel[e->GetModelIndex()].m_next;
 }
 
 bool
@@ -530,15 +593,14 @@ CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, size_t mem)
 
 	for(node = list.first; node; node = node->next){
 		e = (CEntity*)node->item;
-		if(!e->bStreamingDontDelete && !e->bImBeingRendered &&
-		   e->m_rwObject && !e->IsVisible() && ms_aInfoForModel[e->GetModelIndex()].m_next){
-			e->DeleteRwObject();
-			if (CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() == 0) {
-				RemoveModel(e->GetModelIndex());
-				if(ms_memoryUsed < mem)
-					return true;
-			}
-		}
+		if(!CanDeleteHiddenObject(e))
+			continue;
+		e->DeleteRwObject();
+		if(CModelInfo::GetModelInfo(e->GetModelIndex())->GetNumRefs() != 0)
+			continue;
+		RemoveModel(e->GetModelIndex());
+		if(ms_memoryUsed < mem)
+			return true;
 	}
 	return false;
 }

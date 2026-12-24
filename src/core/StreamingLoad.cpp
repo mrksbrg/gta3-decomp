@@ -86,6 +86,18 @@ ModelNotLoaded(int32 modelId)
 inline bool TxdNotLoaded(int32 txdId) { return ModelNotLoaded(txdId + STREAM_OFFSET_TXD); }
 
 // Find stream id of next requested file in cdimage
+static bool
+ShouldSkipModel(bool priority, CStreamingInfo *si)
+{
+	return priority && CStreaming::ms_numPriorityRequests != 0 && !si->IsPriority();
+}
+
+static bool
+IsNextOnDisc(int32 lastPosn, uint32 posn, uint32 posnNext)
+{
+	return posn < posnNext && posn >= (uint32)lastPosn;
+}
+
 int32
 CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 {
@@ -105,7 +117,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 		streamId = si - ms_aInfoForModel;
 
 		// only priority requests if there are any
-		if(priority && ms_numPriorityRequests != 0 && !si->IsPriority())
+		if(ShouldSkipModel(priority, si))
 			continue;
 
 		// request Txd if necessary
@@ -123,7 +135,7 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 				streamIdFirst = streamId;
 				posnFirst = posn;
 			}
-			if(posn < posnNext && posn >= (uint32)lastPosn){
+			if(IsNextOnDisc(lastPosn, posn, posnNext)){
 				// find first requested file after last read position
 				streamIdNext = streamId;
 				posnNext = posn;
@@ -150,6 +162,36 @@ CStreaming::GetNextFileOnCd(int32 lastPosn, bool priority)
 }
 
 // Make channel read from disc
+static bool
+MustModelWait(int haveBigFile, int havePed, int streamId)
+{
+	return havePed && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED ||
+		haveBigFile && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE ||
+		TxdNotLoaded(CModelInfo::GetModelInfo(streamId)->GetTxdSlot());
+}
+
+static void
+NoteKindOfModel(int streamId, int &haveBigFile, int &havePed)
+{
+	if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED)
+		havePed = 1;
+	if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE)
+		haveBigFile = 1;
+}
+
+static void
+ClearSlotsFrom(int32 ch, int i)
+{
+	for(; i < 4; i++)
+		CStreaming::ms_channel[ch].streamIds[i] = -1;
+}
+
+static bool
+IsSecondBigFile(int haveBigFile, uint32 size)
+{
+	return haveBigFile && size > 200;
+}
+
 void
 CStreaming::RequestModelStream(int32 ch)
 {
@@ -204,12 +246,10 @@ CStreaming::RequestModelStream(int32 ch)
 
 		// Can't load certain combinations of files together
 		if(streamId < STREAM_OFFSET_TXD){
-			if (havePed && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED ||
-			    haveBigFile && CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE ||
-			    TxdNotLoaded(CModelInfo::GetModelInfo(streamId)->GetTxdSlot()))
+			if (MustModelWait(haveBigFile, havePed, streamId))
 				break;
 		}else{
-			if(haveBigFile && size > 200)
+			if(IsSecondBigFile(haveBigFile, size))
 				break;
 		}
 
@@ -224,10 +264,7 @@ CStreaming::RequestModelStream(int32 ch)
 			break;
 		}
 		if(streamId < STREAM_OFFSET_TXD){
-			if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_PED)
-				havePed = 1;
-			if (CModelInfo::GetModelInfo(streamId)->GetModelType() == MITYPE_VEHICLE)
-				haveBigFile = 1;
+			NoteKindOfModel(streamId, haveBigFile, havePed);
 		}else{
 			if(size > 200)
 				haveBigFile = 1;
@@ -240,8 +277,7 @@ CStreaming::RequestModelStream(int32 ch)
 	}
 
 	// clear remaining slots
-	for(; i < 4; i++)
-		ms_channel[ch].streamIds[i] = -1;
+	ClearSlotsFrom(ch, i);
 	// Now read the data
 	assert(!(ms_bLoadingBigModel && ch == 1));	// this would clobber the buffer
 	if(CdStreamRead(ch, ms_pStreamingBuffer[ch], imgOffset+posn, totalSize) == STREAM_NONE)
@@ -251,6 +287,55 @@ CStreaming::RequestModelStream(int32 ch)
 	ms_channel[ch].size = totalSize;
 	ms_channel[ch].position = imgOffset+posn;
 	ms_channel[ch].numTries = 0;
+}
+
+static void
+ResetBigModelChannel(void)
+{
+	for(int i = 0; i < 4; i++)
+		CStreaming::ms_channel[1].streamIds[i] = -1;
+	CStreaming::ms_channel[1].state = CHANNELSTATE_IDLE;
+}
+
+static void
+NoteChannelError(int32 ch, int status)
+{
+	if(status != STREAM_READING && status != STREAM_WAITING){
+		CStreaming::ms_channelError = ch;
+		CStreaming::ms_channel[ch].state = CHANNELSTATE_ERROR;
+		CStreaming::ms_channel[ch].status = status;
+	}
+}
+
+static void
+ReleaseSlotOrQueueSecondPart(int32 ch, int i, int id)
+{
+	if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_STARTED){
+		// queue for second part
+		CStreaming::ms_channel[ch].state = CHANNELSTATE_STARTED;
+		CStreaming::ms_channel[ch].offsets[0] = CStreaming::ms_channel[ch].offsets[i];
+		CStreaming::ms_channel[ch].streamIds[0] = id;
+		if(i != 0)
+			CStreaming::ms_channel[ch].streamIds[i] = -1;
+	}else
+		CStreaming::ms_channel[ch].streamIds[i] = -1;
+}
+
+static void
+DropVehicle(int id)
+{
+	// can't load vehicle
+	CStreaming::RemoveModel(id);
+	if(CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE)
+		CStreaming::ReRequestModel(id);
+	else if(CTxdStore::GetNumRefs(CModelInfo::GetModelInfo(id)->GetTxdSlot()) == 0)
+		CStreaming::RemoveTxd(CModelInfo::GetModelInfo(id)->GetTxdSlot());
+}
+
+static bool
+IsVehicleDroppable(int32 id)
+{
+	return (CStreaming::ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 || CStreaming::GetAvailableVehicleSlot() == -1;
 }
 
 // Load data previously read from disc
@@ -263,11 +348,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 	status = CdStreamGetStatus(ch);
 	if(status != STREAM_NONE){
 		// busy
-		if(status != STREAM_READING && status != STREAM_WAITING){
-			ms_channelError = ch;
-			ms_channel[ch].state = CHANNELSTATE_ERROR;
-			ms_channel[ch].status = status;
-		}
+		NoteChannelError(ch, status);
 		return false;
 	}
 
@@ -287,26 +368,13 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 			if(id < STREAM_OFFSET_TXD && CModelInfo::GetModelInfo(id)->GetModelType() == MITYPE_VEHICLE &&
 			   ms_numVehiclesLoaded >= desiredNumVehiclesLoaded &&
 			   !RemoveLoadedVehicle() &&
-			   ((ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE) == 0 || GetAvailableVehicleSlot() == -1)){
-				// can't load vehicle
-				RemoveModel(id);
-				if(ms_aInfoForModel[id].m_flags & STREAMFLAGS_CANT_REMOVE)
-					ReRequestModel(id);
-				else if(CTxdStore::GetNumRefs(CModelInfo::GetModelInfo(id)->GetTxdSlot()) == 0)
-					RemoveTxd(CModelInfo::GetModelInfo(id)->GetTxdSlot());
+			   IsVehicleDroppable(id)){
+				DropVehicle(id);
 			}else{
 				MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
 				ConvertBufferToObject(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[i]*CDSTREAM_SECTOR_SIZE],
 					id);
-				if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_STARTED){
-					// queue for second part
-					ms_channel[ch].state = CHANNELSTATE_STARTED;
-					ms_channel[ch].offsets[0] = ms_channel[ch].offsets[i];
-					ms_channel[ch].streamIds[0] = id;
-					if(i != 0)
-						ms_channel[ch].streamIds[i] = -1;
-				}else
-					ms_channel[ch].streamIds[i] = -1;
+				ReleaseSlotOrQueueSecondPart(ch, i, id);
 			}
 		}
 	}
@@ -314,12 +382,31 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 	if(ms_bLoadingBigModel && ms_channel[ch].state != CHANNELSTATE_STARTED){
 		ms_bLoadingBigModel = false;
 		// reset channel 1 after loading a big model
-		for(i = 0; i < 4; i++)
-			ms_channel[1].streamIds[i] = -1;
-		ms_channel[1].state = CHANNELSTATE_IDLE;
+		ResetBigModelChannel();
 	}
 
 	return true;
+}
+
+static void
+ContinueRetry(int32 ch)
+{
+	switch(CStreaming::ms_channel[ch].state){
+	case CHANNELSTATE_ERROR:
+		CStreaming::ms_channel[ch].numTries++;
+		if (CdStreamGetStatus(ch) == STREAM_READING || CdStreamGetStatus(ch) == STREAM_WAITING) break;
+	case CHANNELSTATE_IDLE:
+		CdStreamRead(ch, CStreaming::ms_pStreamingBuffer[ch], CStreaming::ms_channel[ch].position, CStreaming::ms_channel[ch].size);
+		CStreaming::ms_channel[ch].state = CHANNELSTATE_READING;
+		CStreaming::ms_channel[ch].field24 = -600;
+		break;
+	case CHANNELSTATE_READING:
+		if(CStreaming::ProcessLoadingChannel(ch)){
+			CStreaming::ms_channelError = -1;
+			CTimer::SetCodePause(false);
+		}
+		break;
+	}
 }
 
 void
@@ -340,22 +427,7 @@ CStreaming::RetryLoadFile(int32 ch)
 		CTimer::SetCodePause(true);
 	}
 
-	switch(ms_channel[ch].state){
-	case CHANNELSTATE_ERROR:
-		ms_channel[ch].numTries++;
-		if (CdStreamGetStatus(ch) == STREAM_READING || CdStreamGetStatus(ch) == STREAM_WAITING) break;
-	case CHANNELSTATE_IDLE:
-		CdStreamRead(ch, ms_pStreamingBuffer[ch], ms_channel[ch].position, ms_channel[ch].size);
-		ms_channel[ch].state = CHANNELSTATE_READING;
-		ms_channel[ch].field24 = -600;
-		break;
-	case CHANNELSTATE_READING:
-		if(ProcessLoadingChannel(ch)){
-			ms_channelError = -1;
-			CTimer::SetCodePause(false);
-		}
-		break;
-	}
+	ContinueRetry(ch);
 }
 
 void
@@ -508,13 +580,49 @@ CStreaming::LoadAllRequestedModels(bool priority)
 }
 
 #else
+static void
+ConvertLoadedModel(int streamId)
+{
+	CStreaming::ConvertBufferToObject(CStreaming::ms_pStreamingBuffer[0], streamId);
+	if(CStreaming::ms_aInfoForModel[streamId].m_loadState == STREAMSTATE_STARTED)
+		CStreaming::FinishLoadingLargeFile(CStreaming::ms_pStreamingBuffer[0], streamId);
+
+	if(streamId < STREAM_OFFSET_TXD){
+		CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(streamId);
+		if(mi->IsSimple())
+			mi->m_alpha = 255;
+	}
+}
+
+static void
+LoadModelAtOnce(int imgOffset, int streamId)
+{
+	uint32 posn;
+	uint32 size;
+	int status;
+	CStreaming::ms_aInfoForModel[streamId].RemoveFromList();
+	CStreaming::DecrementRef(streamId);
+
+	if(CStreaming::ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
+		do
+			status = CdStreamRead(0, CStreaming::ms_pStreamingBuffer[0], imgOffset+posn, size);
+		while(CdStreamSync(0) || status == STREAM_NONE);
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
+
+		CStreaming::MakeSpaceFor(size * CDSTREAM_SECTOR_SIZE);
+		ConvertLoadedModel(streamId);
+	}else{
+		// empty
+		CStreaming::ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
+	}
+}
+
 void
 CStreaming::LoadAllRequestedModels(bool priority)
 {
 	static bool bInsideLoadAll = false;
-	int imgOffset, streamId, status;
+	int imgOffset, streamId;
 	int i;
-	uint32 posn, size;
 
 	if(bInsideLoadAll)
 		return;
@@ -527,29 +635,7 @@ CStreaming::LoadAllRequestedModels(bool priority)
 		if(streamId == -1)
 			break;
 
-		ms_aInfoForModel[streamId].RemoveFromList();
-		DecrementRef(streamId);
-
-		if(ms_aInfoForModel[streamId].GetCdPosnAndSize(posn, size)){
-			do
-				status = CdStreamRead(0, ms_pStreamingBuffer[0], imgOffset+posn, size);
-			while(CdStreamSync(0) || status == STREAM_NONE);
-			ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_READING;
-
-			MakeSpaceFor(size * CDSTREAM_SECTOR_SIZE);
-			ConvertBufferToObject(ms_pStreamingBuffer[0], streamId);
-			if(ms_aInfoForModel[streamId].m_loadState == STREAMSTATE_STARTED)
-				FinishLoadingLargeFile(ms_pStreamingBuffer[0], streamId);
-
-			if(streamId < STREAM_OFFSET_TXD){
-				CSimpleModelInfo *mi = (CSimpleModelInfo*)CModelInfo::GetModelInfo(streamId);
-				if(mi->IsSimple())
-					mi->m_alpha = 255;
-			}
-		}else{
-			// empty
-			ms_aInfoForModel[streamId].m_loadState = STREAMSTATE_LOADED;
-		}
+		LoadModelAtOnce(imgOffset, streamId);
 	}
 
 	ms_bLoadingBigModel = false;

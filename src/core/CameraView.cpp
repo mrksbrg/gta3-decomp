@@ -115,6 +115,14 @@ CCamera::CalculateDerivedValues(void)
 	}
 }
 
+static bool
+IsBetweenTopAndBottom(CCamera *camera, const CVector &c)
+{
+	if(c.y*camera->m_vecFrustumNormals[2].y + c.z*camera->m_vecFrustumNormals[2].z > 0.0f) return false;
+	if(c.y*camera->m_vecFrustumNormals[3].y + c.z*camera->m_vecFrustumNormals[3].z > 0.0f) return false;
+	return true;
+}
+
 bool
 CCamera::IsPointVisible(const CVector &center, const CMatrix *mat)
 {
@@ -133,9 +141,7 @@ CCamera::IsPointVisible(const CVector &center, const CMatrix *mat)
 	if(c.y > CDraw::GetFarClipZ()) return false;
 	if(c.x*m_vecFrustumNormals[0].x + c.y*m_vecFrustumNormals[0].y > 0.0f) return false;
 	if(c.x*m_vecFrustumNormals[1].x + c.y*m_vecFrustumNormals[1].y > 0.0f) return false;
-	if(c.y*m_vecFrustumNormals[2].y + c.z*m_vecFrustumNormals[2].z > 0.0f) return false;
-	if(c.y*m_vecFrustumNormals[3].y + c.z*m_vecFrustumNormals[3].z > 0.0f) return false;
-	return true;
+	return IsBetweenTopAndBottom(this, c);
 }
 
 bool
@@ -174,6 +180,15 @@ CCamera::IsSphereVisible(const CVector &center, float radius)
 #endif
 }
 
+static bool
+IsPartlyInsideAllPlanes(const int *frustumTests)
+{
+	for(int i = 0; i < 6; i++)
+		if(frustumTests[i] == 8)
+			return false;		// Box is completely outside of one plane
+	return true;
+}
+
 bool
 CCamera::IsBoxVisible(CVUVECTOR *box, const CMatrix *mat)
 {
@@ -199,8 +214,5 @@ CCamera::IsBoxVisible(CVUVECTOR *box, const CMatrix *mat)
 //		if(box[i].y*m_vecFrustumNormals[2].y + box[i].z*m_vecFrustumNormals[2].z > 0.0f) frustumTests[4]++;
 //		if(box[i].y*m_vecFrustumNormals[3].y + box[i].z*m_vecFrustumNormals[3].z > 0.0f) frustumTests[5]++;
 	}
-	for(i = 0; i < 6; i++)
-		if(frustumTests[i] == 8)
-			return false;		// Box is completely outside of one plane
-	return true;
+	return IsPartlyInsideAllPlanes(frustumTests);
 }

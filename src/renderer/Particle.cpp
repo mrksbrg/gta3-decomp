@@ -287,50 +287,32 @@ void CParticle::ReloadConfig()
 	}
 }
 
+template<int32 N, int32 LEN> static void
+LoadTextures(RwTexture *(&textures)[N], RwRaster *(&rasters)[N], const char (&files)[N][LEN])
+{
+	for ( int32 i = 0; i < N; i++ )
+	{
+		textures[i] = RwTextureRead(files[i], nil);
+		rasters[i] = RwTextureGetRaster(textures[i]);
+	}
+}
+
 static void
 LoadParticleTextureSequences(void)
 {
-	for ( int32 i = 0; i < MAX_SMOKE2_FILES; i++ )
-	{
-		gpSmoke2Tex[i] = RwTextureRead(Smoke2Files[i], nil);
-		gpSmoke2Raster[i] = RwTextureGetRaster(gpSmoke2Tex[i]);
-	}
+	LoadTextures(gpSmoke2Tex, gpSmoke2Raster, Smoke2Files);
 	
-	for ( int32 i = 0; i < MAX_RUBBER_FILES; i++ )
-	{
-		gpRubberTex[i] = RwTextureRead(RubberFiles[i], nil);
-		gpRubberRaster[i] = RwTextureGetRaster(gpRubberTex[i]);
-	}
+	LoadTextures(gpRubberTex, gpRubberRaster, RubberFiles);
 	
-	for ( int32 i = 0; i < MAX_RAINSPLASH_FILES; i++ )
-	{
-		gpRainSplashTex[i] = RwTextureRead(RainSplashFiles[i], nil);
-		gpRainSplashRaster[i] = RwTextureGetRaster(gpRainSplashTex[i]);
-	}
+	LoadTextures(gpRainSplashTex, gpRainSplashRaster, RainSplashFiles);
 	
-	for ( int32 i = 0; i < MAX_WATERSPRAY_FILES; i++ )
-	{
-		gpWatersprayTex[i] = RwTextureRead(WatersprayFiles[i], nil);
-		gpWatersprayRaster[i] = RwTextureGetRaster(gpWatersprayTex[i]);
-	}
+	LoadTextures(gpWatersprayTex, gpWatersprayRaster, WatersprayFiles);
 	
-	for ( int32 i = 0; i < MAX_EXPLOSIONMEDIUM_FILES; i++ )
-	{
-		gpExplosionMediumTex[i] = RwTextureRead(ExplosionMediumFiles[i], nil);
-		gpExplosionMediumRaster[i] = RwTextureGetRaster(gpExplosionMediumTex[i]);
-	}
+	LoadTextures(gpExplosionMediumTex, gpExplosionMediumRaster, ExplosionMediumFiles);
 	
-	for ( int32 i = 0; i < MAX_GUNFLASH_FILES; i++ )
-	{
-		gpGunFlashTex[i] = RwTextureRead(GunFlashFiles[i], NULL);
-		gpGunFlashRaster[i] = RwTextureGetRaster(gpGunFlashTex[i]);
-	}
+	LoadTextures(gpGunFlashTex, gpGunFlashRaster, GunFlashFiles);
 	
-	for ( int32 i = 0; i < MAX_RAINDROP_FILES; i++ )
-	{
-		gpRainDropTex[i] = RwTextureRead(RaindropFiles[i], nil);
-		gpRainDropRaster[i] = RwTextureGetRaster(gpRainDropTex[i]);
-	}
+	LoadTextures(gpRainDropTex, gpRainDropRaster, RaindropFiles);
 }
 
 void CParticle::Initialise()
@@ -359,37 +341,17 @@ void CParticle::Initialise()
 	CTxdStore::PushCurrentTxd();
 	CTxdStore::SetCurrentTxd(slot);
 	
-	for ( int32 i = 0; i < MAX_SMOKE_FILES; i++ )
-	{
-		gpSmokeTex[i] = RwTextureRead(SmokeFiles[i], nil);
-		gpSmokeRaster[i] = RwTextureGetRaster(gpSmokeTex[i]);
-	}
+	LoadTextures(gpSmokeTex, gpSmokeRaster, SmokeFiles);
 	
 	LoadParticleTextureSequences();
 	
-	for ( int32 i = 0; i < MAX_RAINSPLASHUP_FILES; i++ )
-	{
-		gpRainSplashupTex[i] = RwTextureRead(RainSplashupFiles[i], nil);
-		gpRainSplashupRaster[i] = RwTextureGetRaster(gpRainSplashupTex[i]);
-	}
+	LoadTextures(gpRainSplashupTex, gpRainSplashupRaster, RainSplashupFiles);
 	
-	for ( int32 i = 0; i < MAX_BIRDFRONT_FILES; i++ )
-	{
-		gpBirdfrontTex[i] = RwTextureRead(BirdfrontFiles[i], NULL);
-		gpBirdfrontRaster[i] = RwTextureGetRaster(gpBirdfrontTex[i]);
-	}
+	LoadTextures(gpBirdfrontTex, gpBirdfrontRaster, BirdfrontFiles);
 	
-	for ( int32 i = 0; i < MAX_CARDEBRIS_FILES; i++ )
-	{
-		gpCarDebrisTex[i] = RwTextureRead(CardebrisFiles[i], nil);
-		gpCarDebrisRaster[i] = RwTextureGetRaster(gpCarDebrisTex[i]);
-	}
+	LoadTextures(gpCarDebrisTex, gpCarDebrisRaster, CardebrisFiles);
 	
-	for ( int32 i = 0; i < MAX_CARSPLASH_FILES; i++ )
-	{
-		gpCarSplashTex[i] = RwTextureRead(CarsplashFiles[i], nil);
-		gpCarSplashRaster[i] = RwTextureGetRaster(gpCarSplashTex[i]);
-	}
+	LoadTextures(gpCarSplashTex, gpCarSplashRaster, CarsplashFiles);
 
 	gpFlame1Tex = RwTextureRead("flame1", NULL);
 	gpFlame1Raster = RwTextureGetRaster(gpFlame1Tex);

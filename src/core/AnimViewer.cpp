@@ -336,6 +336,27 @@ PrepareObject(CBaseModelInfo *modelInfo)
 	CAnimViewer::pTarget->SetStatus(STATUS_ABANDONED);
 }
 
+static void
+ChooseEarlierAnim(int &animId)
+{
+	animId--;
+	if (animId < 0) {
+		animId = ANIM_STD_NUM - 1;
+	}
+}
+
+static void
+SwitchModelOrUpdateWorld(int &modelId, int nextModelId)
+{
+	if (nextModelId != modelId) {
+		modelId = nextModelId;
+		RemoveTarget();
+		return;
+	}
+
+	UpdateWorld();
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -418,10 +439,7 @@ CAnimViewer::Update(void)
 				ShowMessage("Idle animation playing");
 
 			} else if (pad->GetDPadUpJustDown()) {
-				animId--;
-				if (animId < 0) {
-					animId = ANIM_STD_NUM - 1;
-				}
+				ChooseEarlierAnim(animId);
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
 
 				sprintf(gString, "Current anim: %d", animId);
@@ -460,13 +478,7 @@ CAnimViewer::Update(void)
 	ChangeModel(pad, modelId, nextModelId);
 	// There were extra codes here to let us change model id by 50, but xbox CPad struct is different, so I couldn't port.
 
-	if (nextModelId != modelId) {
-		modelId = nextModelId;
-		RemoveTarget();
-		return;
-	}
-
-	UpdateWorld();
+	SwitchModelOrUpdateWorld(modelId, nextModelId);
 }
 
 void

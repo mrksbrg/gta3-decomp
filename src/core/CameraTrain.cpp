@@ -33,6 +33,19 @@
 #include "MemoryCard.h"
 #include "Camera.h"
 
+static void
+ClearTrainCamNodes(CCamera *camera)
+{
+	int i;
+	for(i = 0; i < MAX_NUM_OF_NODES; i++){
+		camera->m_arrTrainCamNode[i].m_cvecPointToLookAt = CVector(0.0f, 0.0f, 0.0f);
+		camera->m_arrTrainCamNode[i].m_cvecMinPointInRange = CVector(0.0f, 0.0f, 0.0f);
+		camera->m_arrTrainCamNode[i].m_cvecMaxPointInRange = CVector(0.0f, 0.0f, 0.0f);
+		camera->m_arrTrainCamNode[i].m_fDesiredFOV = 0.0f;
+		camera->m_arrTrainCamNode[i].m_fNearClip = 0.0f;
+	}
+}
+
 void
 CCamera::LoadTrainCamNodes(char const *name)
 {
@@ -45,7 +58,6 @@ CCamera::LoadTrainCamNodes(char const *name)
 	int field = 0;
 	int tokpos = 0;
 	char c;
-	int i;
 	ssize_t len;
 
 	strcpy(filename, name);
@@ -60,13 +72,7 @@ CCamera::LoadTrainCamNodes(char const *name)
 	buf = new uint8[20000];
 	len = CFileMgr::LoadFile(filename, buf, 20000, "r");
 
-	for(i = 0; i < MAX_NUM_OF_NODES; i++){
-		m_arrTrainCamNode[i].m_cvecPointToLookAt = CVector(0.0f, 0.0f, 0.0f);
-		m_arrTrainCamNode[i].m_cvecMinPointInRange = CVector(0.0f, 0.0f, 0.0f);
-		m_arrTrainCamNode[i].m_cvecMaxPointInRange = CVector(0.0f, 0.0f, 0.0f);
-		m_arrTrainCamNode[i].m_fDesiredFOV = 0.0f;
-		m_arrTrainCamNode[i].m_fNearClip = 0.0f;
-	}
+	ClearTrainCamNodes(this);
 
 	while(bufpos <= len){
 		c = buf[bufpos];
@@ -143,6 +149,44 @@ CCamera::LoadTrainCamNodes(char const *name)
 	CFileMgr::SetDir("");
 }
 
+static void
+CheckTrainCamNode(CCamera *camera, CTrain *target, bool &found, uint32 &node)
+{
+	if(target->IsWithinArea(camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.x,
+	                        camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.y,
+	                        camera->m_arrTrainCamNode[node].m_cvecMinPointInRange.z,
+	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.x,
+	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.y,
+	                        camera->m_arrTrainCamNode[node].m_cvecMaxPointInRange.z)){
+		camera->m_iCurrentTrainCamNode = node;
+		found = true;
+	}
+	node++;
+	if(node >= camera->m_uiNumberOfTrainCamNodes)
+		node = 0;
+}
+
+static void
+LoadNodesOfTrainLine(CCamera *camera, CTrain *target, bool &OKtoGoBackToNodeCam)
+{
+	if(target->m_nTrackId == TRACK_ELTRAIN && !camera->m_bAboveGroundTrainNodesLoaded){
+		camera->m_bAboveGroundTrainNodesLoaded = true;
+		camera->m_bBelowGroundTrainNodesLoaded = false;
+		camera->LoadTrainCamNodes("Train");
+		camera->m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
+		OKtoGoBackToNodeCam = true;
+		camera->m_iCurrentTrainCamNode = 0;
+	}
+	if(target->m_nTrackId == TRACK_SUBWAY && !camera->m_bBelowGroundTrainNodesLoaded){
+		camera->m_bBelowGroundTrainNodesLoaded = true;
+		camera->m_bAboveGroundTrainNodesLoaded = false;
+		camera->LoadTrainCamNodes("Train2");
+		camera->m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
+		OKtoGoBackToNodeCam = true;
+		camera->m_iCurrentTrainCamNode = 0;
+	}
+}
+
 void
 CCamera::Process_Train_Camera_Control(void)
 {
@@ -152,38 +196,12 @@ CCamera::Process_Train_Camera_Control(void)
 	static bool OKtoGoBackToNodeCam = true;	// only ever set to true
 	uint32 i;
 
-	if(target->m_nTrackId == TRACK_ELTRAIN && !m_bAboveGroundTrainNodesLoaded){
-		m_bAboveGroundTrainNodesLoaded = true;
-		m_bBelowGroundTrainNodesLoaded = false;
-		LoadTrainCamNodes("Train");
-		m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
-		OKtoGoBackToNodeCam = true;
-		m_iCurrentTrainCamNode = 0;
-	}
-	if(target->m_nTrackId == TRACK_SUBWAY && !m_bBelowGroundTrainNodesLoaded){
-		m_bBelowGroundTrainNodesLoaded = true;
-		m_bAboveGroundTrainNodesLoaded = false;
-		LoadTrainCamNodes("Train2");
-		m_uiTimeLastChange = CTimer::GetTimeInMilliseconds();
-		OKtoGoBackToNodeCam = true;
-		m_iCurrentTrainCamNode = 0;
-	}
+	LoadNodesOfTrainLine(this, target, OKtoGoBackToNodeCam);
 
 	m_bTargetJustBeenOnTrain = true;
 	uint32 node = m_iCurrentTrainCamNode;
 	for(i = 0; i < m_uiNumberOfTrainCamNodes && !found; i++){
-		if(target->IsWithinArea(m_arrTrainCamNode[node].m_cvecMinPointInRange.x,
-		                        m_arrTrainCamNode[node].m_cvecMinPointInRange.y,
-		                        m_arrTrainCamNode[node].m_cvecMinPointInRange.z,
-		                        m_arrTrainCamNode[node].m_cvecMaxPointInRange.x,
-		                        m_arrTrainCamNode[node].m_cvecMaxPointInRange.y,
-		                        m_arrTrainCamNode[node].m_cvecMaxPointInRange.z)){
-			m_iCurrentTrainCamNode = node;
-			found = true;
-		}
-		node++;
-		if(node >= m_uiNumberOfTrainCamNodes)
-			node = 0;
+		CheckTrainCamNode(this, target, found, node);
 	}
 #ifdef FIX_BUGS
 	// Not really a bug but be nice and respect the debug mode

@@ -95,13 +95,19 @@ CStreaming::RequestIslands(eLevelName level)
 	}
 }
 
+static void
+RemoveBuildingsOfFirstIslands(eLevelName level)
+{
+	if(level != LEVEL_INDUSTRIAL)
+		CStreaming::RemoveBuildings(LEVEL_INDUSTRIAL);
+	if(level != LEVEL_COMMERCIAL)
+		CStreaming::RemoveBuildings(LEVEL_COMMERCIAL);
+}
+
 void
 CStreaming::RemoveUnusedBuildings(eLevelName level)
 {
-	if(level != LEVEL_INDUSTRIAL)
-		RemoveBuildings(LEVEL_INDUSTRIAL);
-	if(level != LEVEL_COMMERCIAL)
-		RemoveBuildings(LEVEL_COMMERCIAL);
+	RemoveBuildingsOfFirstIslands(level);
 	if(level != LEVEL_SUBURBAN)
 		RemoveBuildings(LEVEL_SUBURBAN);
 }
@@ -114,34 +120,23 @@ RemoveEntityModel(CEntity *e, CBaseModelInfo *mi)
 		CStreaming::RemoveModel(e->GetModelIndex());
 }
 
-void
-CStreaming::RemoveBuildings(eLevelName level)
+static void
+RemoveEntityOfLevel(CEntity *e, eLevelName level)
+{
+	if(e && e->m_level == level){
+		CBaseModelInfo *mi = CModelInfo::GetModelInfo(e->GetModelIndex());
+		if(!e->bImBeingRendered){
+			RemoveEntityModel(e, mi);
+		}
+	}
+}
+
+static void
+RemoveObjectsOfLevel(eLevelName level)
 {
 	int i, n;
 	CEntity *e;
 	CBaseModelInfo *mi;
-
-	n = CPools::GetBuildingPool()->GetSize()-1;
-	for(i = n; i >= 0; i--){
-		e = CPools::GetBuildingPool()->GetSlot(i);
-		if(e && e->m_level == level){
-			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
-			if(!e->bImBeingRendered){
-				RemoveEntityModel(e, mi);
-			}
-		}
-	}
-
-	n = CPools::GetTreadablePool()->GetSize()-1;
-	for(i = n; i >= 0; i--){
-		e = CPools::GetTreadablePool()->GetSlot(i);
-		if(e && e->m_level == level){
-			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
-			if(!e->bImBeingRendered){
-				RemoveEntityModel(e, mi);
-			}
-		}
-	}
 
 	n = CPools::GetObjectPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
@@ -153,16 +148,32 @@ CStreaming::RemoveBuildings(eLevelName level)
 			}
 		}
 	}
+}
+
+void
+CStreaming::RemoveBuildings(eLevelName level)
+{
+	int i, n;
+	CEntity *e;
+
+	n = CPools::GetBuildingPool()->GetSize()-1;
+	for(i = n; i >= 0; i--){
+		e = CPools::GetBuildingPool()->GetSlot(i);
+		RemoveEntityOfLevel(e, level);
+	}
+
+	n = CPools::GetTreadablePool()->GetSize()-1;
+	for(i = n; i >= 0; i--){
+		e = CPools::GetTreadablePool()->GetSlot(i);
+		RemoveEntityOfLevel(e, level);
+	}
+
+	RemoveObjectsOfLevel(level);
 
 	n = CPools::GetDummyPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetDummyPool()->GetSlot(i);
-		if(e && e->m_level == level){
-			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
-			if(!e->bImBeingRendered){
-				RemoveEntityModel(e, mi);
-			}
-		}
+		RemoveEntityOfLevel(e, level);
 	}
 }
 
@@ -232,25 +243,57 @@ CStreaming::RemoveIslandsNotUsed(eLevelName level)
 	}
 }
 
+static void
+RemoveBigBuilding(CEntity *e)
+{
+	CBaseModelInfo *mi;
+	mi = CModelInfo::GetModelInfo(e->GetModelIndex());
+	if(!e->bImBeingRendered){
+		e->DeleteRwObject();
+		if (mi->GetNumRefs() == 0)
+			CStreaming::RemoveModel(e->GetModelIndex());
+	}
+}
+
+static bool
+IsBigBuildingOfLevel(CEntity *e, eLevelName level)
+{
+	return e && e->bIsBIGBuilding && e->m_level == level;
+}
+
 void
 CStreaming::RemoveBigBuildings(eLevelName level)
 {
 	int i, n;
 	CEntity *e;
-	CBaseModelInfo *mi;
 
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetBuildingPool()->GetSlot(i);
-		if(e && e->bIsBIGBuilding && e->m_level == level){
-			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
-			if(!e->bImBeingRendered){
-				e->DeleteRwObject();
-				if (mi->GetNumRefs() == 0)
-					RemoveModel(e->GetModelIndex());
-			}
+		if(IsBigBuildingOfLevel(e, level)){
+			RemoveBigBuilding(e);
 		}
 	}
+}
+
+static bool
+IsBigBuildingMissing(CEntity *e, eLevelName level)
+{
+	return e && e->bIsBIGBuilding && e->m_level == level &&
+		CStreaming::ms_aInfoForModel[e->GetModelIndex()].m_loadState != STREAMSTATE_LOADED;
+}
+
+static bool
+AreIslandsLoaded(eLevelName level)
+{
+	if(level == LEVEL_INDUSTRIAL){
+		return CStreaming::HasModelLoaded(islandLODcomInd) && CStreaming::HasModelLoaded(islandLODsubInd);
+	}else if(level == LEVEL_COMMERCIAL){
+		return CStreaming::HasModelLoaded(islandLODindust) && CStreaming::HasModelLoaded(islandLODsubCom);
+	}else if(level == LEVEL_SUBURBAN){
+		return CStreaming::HasModelLoaded(islandLODindust) && CStreaming::HasModelLoaded(islandLODcomSub);
+	}
+	return true;
 }
 
 void
@@ -262,25 +305,13 @@ CStreaming::HaveAllBigBuildingsLoaded(eLevelName level)
 	if(ms_hasLoadedLODs)
 		return;
 
-	if(level == LEVEL_INDUSTRIAL){
-		if(ms_aInfoForModel[islandLODcomInd].m_loadState != STREAMSTATE_LOADED ||
-		   ms_aInfoForModel[islandLODsubInd].m_loadState != STREAMSTATE_LOADED)
-			return;
-	}else if(level == LEVEL_COMMERCIAL){
-		if(ms_aInfoForModel[islandLODindust].m_loadState != STREAMSTATE_LOADED ||
-		   ms_aInfoForModel[islandLODsubCom].m_loadState != STREAMSTATE_LOADED)
-			return;
-	}else if(level == LEVEL_SUBURBAN){
-		if(ms_aInfoForModel[islandLODindust].m_loadState != STREAMSTATE_LOADED ||
-		   ms_aInfoForModel[islandLODcomSub].m_loadState != STREAMSTATE_LOADED)
-			return;
-	}
+	if(!AreIslandsLoaded(level))
+		return;
 
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		e = CPools::GetBuildingPool()->GetSlot(i);
-		if(e && e->bIsBIGBuilding && e->m_level == level &&
-		   ms_aInfoForModel[e->GetModelIndex()].m_loadState != STREAMSTATE_LOADED)
+		if(IsBigBuildingMissing(e, level))
 			return;
 	}
 
