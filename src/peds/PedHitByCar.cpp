@@ -65,6 +65,12 @@ IsAlreadyFalling(CPed *ped)
 	return ped->m_nPedState == PED_FALL || ped->m_nPedState == PED_DIE;
 }
 
+static bool
+HitsFrontOfCar(float carFrontAndDistDotProd, uint8 randVal)
+{
+	return (carFrontAndDistDotProd <= 0.1 || randVal == 1) && randVal != 0;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -139,7 +145,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 				float carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
 
 				// carFrontAndDistDotProd <= 0.0 car looks to us
-				if ((carFrontAndDistDotProd <= 0.1 || randVal == 1) && randVal != 0) {
+				if (HitsFrontOfCar(carFrontAndDistDotProd, randVal)) {
 					killMethod = WEAPONTYPE_RUNOVERBYCAR;
 					nodeToDamage = PED_HEAD;
 					m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
