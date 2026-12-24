@@ -683,6 +683,12 @@ IsCrusherGarageArea(float fX1, float fX2, float fY1, float fY2)
 		fY1 == CRUSHER_GARAGE_Y1 && fY2 == CRUSHER_GARAGE_Y2;
 }
 
+static bool
+IsCrusherGarageHeight(float fZ1, float fZ2)
+{
+	return fZ1 == CRUSHER_GARAGE_Z1 && fZ2 == CRUSHER_GARAGE_Z2;
+}
+
 uint8
 GetSaveType(char *savename)
 {
@@ -736,7 +742,7 @@ GetSaveType(char *savename)
 	ReadBuf(buf, fZ2);
 
 	if (IsCrusherGarageArea(fX1, fX2, fY1, fY2) &&
-		fZ1 == CRUSHER_GARAGE_Z1 && fZ2 == CRUSHER_GARAGE_Z2)
+		IsCrusherGarageHeight(fZ1, fZ2))
 		save_type |= SAVE_TYPE_MSVC;
 	else
 		save_type |= SAVE_TYPE_GCC;
