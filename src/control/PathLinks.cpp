@@ -449,6 +449,17 @@ SetNumberOfLanes(CPathFind *paths)
 	SetDefaultLanes(paths);
 }
 
+static void
+KeepOneWayRoad(CTempNode *tempnodes, int nearestId, CPathInfoForObject *objectpathinfo, int start, int j)
+{
+	if(tempnodes[nearestId].numLeftLanes != 0 && tempnodes[nearestId].numRightLanes != 0 &&
+	   (objectpathinfo[start + j].numLeftLanes == 0 || objectpathinfo[start + j].numRightLanes == 0)){
+		// why switch left and right here?
+		tempnodes[nearestId].numLeftLanes = objectpathinfo[start + j].numRightLanes;
+		tempnodes[nearestId].numRightLanes = objectpathinfo[start + j].numLeftLanes;
+	}
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -519,12 +530,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				MergeWithNearestNode(this, tempnodes, nearestId, CoorsXFormed);
 				// do something when number of lanes doesn't agree
 				if(type == PATH_CAR)
-					if(tempnodes[nearestId].numLeftLanes != 0 && tempnodes[nearestId].numRightLanes != 0 &&
-					   (objectpathinfo[start + j].numLeftLanes == 0 || objectpathinfo[start + j].numRightLanes == 0)){
-						// why switch left and right here?
-						tempnodes[nearestId].numLeftLanes = objectpathinfo[start + j].numRightLanes;
-						tempnodes[nearestId].numRightLanes = objectpathinfo[start + j].numLeftLanes;
-					}
+					KeepOneWayRoad(tempnodes, nearestId, objectpathinfo, start, j);
 			}
 		}
 	}
