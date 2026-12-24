@@ -114,6 +114,25 @@ IsSameCollision(cAudioManager *manager, int index, int j)
 		&& (manager->m_sCollisionManager.m_asCollisions1[index].m_bSurface2 == manager->m_sCollisionManager.m_asCollisions2[j].m_bSurface2);
 }
 
+static void
+ForgetEndedCollisions(cAudioManager *manager, bool8 *abRepeatedCollision2)
+{
+	int i;
+
+	for (i = 0; i < NUMAUDIOCOLLISIONS; i++) {
+		if (!abRepeatedCollision2[i]) {
+			manager->m_sCollisionManager.m_asCollisions2[i].m_pEntity1 = nil;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_pEntity2 = nil;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_bSurface1 = SURFACE_DEFAULT;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_bSurface2 = SURFACE_DEFAULT;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_fIntensity2 = 0.0f;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_fIntensity1 = 0.0f;
+			manager->m_sCollisionManager.m_asCollisions2[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
+			manager->m_sCollisionManager.m_asCollisions2[i].m_fDistance = 0.0f;
+		}
+	}
+}
+
 void
 cAudioManager::ServiceCollisions()
 {
@@ -140,18 +159,7 @@ cAudioManager::ServiceCollisions()
 		}
 	}
 
-	for (i = 0; i < NUMAUDIOCOLLISIONS; i++) {
-		if (!abRepeatedCollision2[i]) {
-			m_sCollisionManager.m_asCollisions2[i].m_pEntity1 = nil;
-			m_sCollisionManager.m_asCollisions2[i].m_pEntity2 = nil;
-			m_sCollisionManager.m_asCollisions2[i].m_bSurface1 = SURFACE_DEFAULT;
-			m_sCollisionManager.m_asCollisions2[i].m_bSurface2 = SURFACE_DEFAULT;
-			m_sCollisionManager.m_asCollisions2[i].m_fIntensity2 = 0.0f;
-			m_sCollisionManager.m_asCollisions2[i].m_fIntensity1 = 0.0f;
-			m_sCollisionManager.m_asCollisions2[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
-			m_sCollisionManager.m_asCollisions2[i].m_fDistance = 0.0f;
-		}
-	}
+	ForgetEndedCollisions(this, abRepeatedCollision2);
 
 	for (i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++) {
 		int index = m_sCollisionManager.m_bIndicesTable[i];

@@ -1738,3 +1738,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CColModel::operator=,src/collision/ColModel.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,cAudioManager::ReportCollision,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioCollision.cpp: cAudioManager::ServiceCollisions differs; ForgetEndedCollisions is new
