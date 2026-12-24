@@ -120,4 +120,4 @@ lap2-118,src/peds/PlayerProcess.cpp,smell Small functions for looking around and
 lap2-119,src/text/MessagesClear.cpp,smell Small functions for adding and removing messages,2026-12-24 03:24,16458d6ffb,9.24,2,2026-12-24 03:24,be619c3332,9.84,kept
 lap2-120,src/collision/ColModel.cpp,smell complex method,2026-12-24 04:21,30545165a5,9.53,2,2026-12-24 04:21,ce233addf5,10.0,kept
 lap2-121,src/audio/AudioCollision.cpp,smell complex methods,2026-12-24 04:21,74abad52f8,8.67,3,2026-12-24 04:22,527dc99c2f,9.38,kept
-lap2-122,src/peds/PlayerFirstPerson.cpp,smell code duplication,2026-12-24 04:29,ffe5029ca6,9.68,,,,,open
+lap2-122,src/peds/PlayerFirstPerson.cpp,smell code duplication,2026-12-24 04:29,ffe5029ca6,9.68,3,2026-12-24 04:29,c03434cdca,10.0,kept
