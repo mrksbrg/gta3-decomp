@@ -312,6 +312,28 @@ DrawWantedLevel(wchar *sPrintIcon)
 	}
 }
 
+static void
+DrawClock(char *sTemp, wchar *sPrint)
+{
+	CFont::SetJustifyOff();
+	CFont::SetCentreOff();
+	CFont::SetBackgroundOff();
+	CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
+	CFont::SetBackGroundOnlyTextOff();
+	CFont::SetPropOff();
+	CFont::SetFontStyle(FONT_HEADING);
+	CFont::SetRightJustifyOn();
+	CFont::SetRightJustifyWrap(0.0f);
+
+	sprintf(sTemp, "%02d:%02d", CClock::GetHours(), CClock::GetMinutes());
+	AsciiToUnicode(sTemp, sPrint);
+
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CLOCK_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
+	CFont::SetColor(CLOCK_COLOR);
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CLOCK_X), SCREEN_SCALE_Y(22.0f), sPrint);
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -762,23 +784,7 @@ void CHud::Draw()
 		/*
 			DrawClock
 		*/
-		CFont::SetJustifyOff();
-		CFont::SetCentreOff();
-		CFont::SetBackgroundOff();
-		CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
-		CFont::SetBackGroundOnlyTextOff();
-		CFont::SetPropOff();
-		CFont::SetFontStyle(FONT_HEADING);
-		CFont::SetRightJustifyOn();
-		CFont::SetRightJustifyWrap(0.0f);
-
-		sprintf(sTemp, "%02d:%02d", CClock::GetHours(), CClock::GetMinutes());
-		AsciiToUnicode(sTemp, sPrint);
-
-		CFont::SetColor(CRGBA(0, 0, 0, 255));
-		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CLOCK_X) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
-		CFont::SetColor(CLOCK_COLOR);
-		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(CLOCK_X), SCREEN_SCALE_Y(22.0f), sPrint);
+		DrawClock(sTemp, sPrint);
 
 		/*
 			DrawOnScreenTimer
