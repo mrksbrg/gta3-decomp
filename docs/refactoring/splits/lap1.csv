@@ -67,3 +67,5 @@ src/core/FrontEndControlsPage.cpp,src/core/FrontEndControls.cpp,6e352a32a9
 src/core/FrontEndControlsPictured.cpp,src/core/FrontEndControls.cpp,6e352a32a9
 src/core/FrontEndControlsSlider.cpp,src/core/FrontEndControls.cpp,6e352a32a9
 src/core/FrontEndControlsTwoLines.cpp,src/core/FrontEndControls.cpp,6e352a32a9
+src/core/ZoneCullIndices.cpp,src/core/ZoneCull.cpp,8a15e68d2f
+src/core/ZoneCullTest.cpp,src/core/ZoneCull.cpp,8a15e68d2f

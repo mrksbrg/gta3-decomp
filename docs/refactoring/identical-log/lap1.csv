@@ -863,3 +863,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,LoadingScreen,src/core/main.cpp src/core/mainDebug.cpp src/core/mainRender.cpp src/core/mainSplash.cpp,refused,19.44.35230,d06a7ceb3560,the split would change when globals are set up: ZonePrint is set up before main with the help of ??0CRect@@QEAA@MMMM@Z
 2026-12-24,,S,LoadingScreen,src/core/main.cpp src/core/mainMemory.cpp src/core/mainPS2.cpp src/core/mainRender.cpp src/core/mainSplash.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CMenuSlider::Draw,src/core/FrontEndControls.cpp src/core/FrontEndControlsChoice.cpp src/core/FrontEndControlsOnOff.cpp src/core/FrontEndControlsPage.cpp src/core/FrontEndControlsPictured.cpp src/core/FrontEndControlsSlider.cpp src/core/FrontEndControlsTwoLines.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CCullZone::FindTestPoints,src/core/ZoneCull.cpp src/core/ZoneCullIndices.cpp src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
