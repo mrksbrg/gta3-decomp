@@ -108,6 +108,12 @@ IsSwitchingToMp3Player(cMusicManager *manager)
 	return manager->m_nNextTrack == STREAMED_SOUND_RADIO_MP3_PLAYER && manager->m_nPlayingTrack != STREAMED_SOUND_RADIO_MP3_PLAYER;
 }
 
+static bool
+HasJustEnteredCar(cMusicManager *manager)
+{
+	return manager->m_bPlayerInCar && !manager->m_bPreviousPlayerInCar;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -119,7 +125,7 @@ cMusicManager::DisplayRadioStationName()
 
 	if(CanShowStationName(this) &&
 	   !CReplay::IsPlayingBack()) {
-		if(m_bPlayerInCar && !m_bPreviousPlayerInCar)
+		if(HasJustEnteredCar(this))
 			pCurrentStation = nil;
 
 #ifdef FIX_BUGS
