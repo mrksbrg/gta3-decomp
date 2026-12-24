@@ -273,6 +273,13 @@ IsWalkingSomewhere(CPed *ped)
 	return ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL;
 }
 
+static void
+FleeFromPlayer(CPed *ped, CPed *collideWith)
+{
+	bool isRunning = ped->m_nMoveState == PEDMOVE_RUN || ped->m_nMoveState == PEDMOVE_SPRINT;
+	ped->SetFindPathAndFlee(collideWith, 5000, !isRunning);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -285,8 +292,7 @@ CPed::CollideWithPed(CPed *collideWith)
 	int waitTime = 0;
 
 	if (!weAreMissionChar && collideWith->IsPlayer() && collideWith->m_nPedState == PED_MAKE_CALL) {
-		bool isRunning = m_nMoveState == PEDMOVE_RUN || m_nMoveState == PEDMOVE_SPRINT;
-		SetFindPathAndFlee(collideWith, 5000, !isRunning);
+		FleeFromPlayer(this, collideWith);
 		return;
 	}
 
