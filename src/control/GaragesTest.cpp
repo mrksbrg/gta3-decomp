@@ -232,12 +232,8 @@ bool CGarage::IsAnyOtherPedTouchingGarage(CPed * pException)
 		if (!IsEntityTouching3D(pPed))
 			continue;
 		CColModel* pColModel = pException->GetColModel();
-		for (int i = 0; i < pColModel->numSpheres; i++) {
-			CVector pos = pPed->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
-			if (IsSphereTouching(this, pos, radius))
-				return true;
-		}
+		if (IsAnySphereTouching(this, pPed, pColModel))
+			return true;
 	}
 	return false;
 }
