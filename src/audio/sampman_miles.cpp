@@ -472,6 +472,16 @@ StartReport(FILE *f, const char *filename)
 }
 
 static void
+FinishReport(FILE *f)
+{
+	if ( f )
+	{
+		fprintf(f, "\nTOTAL SUPPORTED MP3s: %d\n", nNumMP3s);
+		fclose(f);
+	}
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -760,11 +770,7 @@ _FindMP3s(void)
 		}
 	}
 	
-	if ( f )
-	{
-		fprintf(f, "\nTOTAL SUPPORTED MP3s: %d\n", nNumMP3s);
-		fclose(f);
-	}
+	FinishReport(f);
 	
 	FindClose(hFind);
 }
