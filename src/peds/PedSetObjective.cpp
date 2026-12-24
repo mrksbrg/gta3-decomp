@@ -58,6 +58,23 @@ IsGettingInOrOutOfCar(CPed *ped)
 	return ped->m_objective == OBJECTIVE_LEAVE_CAR || ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER;
 }
 
+static void
+PrepareForObjective(CPed *ped, eObjective newObj)
+{
+	switch (newObj) {
+		case OBJECTIVE_NONE:
+			ped->m_prevObjective = OBJECTIVE_NONE;
+			break;
+		case OBJECTIVE_HAIL_TAXI:
+			ped->m_nWaitTimer = 0;
+			ped->SetIdle();
+			ped->SetMoveState(PEDMOVE_STILL);
+			break;
+		default:
+			break;
+	}
+}
+
 void
 CPed::SetObjective(eObjective newObj)
 {
@@ -96,18 +113,7 @@ CPed::SetObjective(eObjective newObj)
 		ReplaceSimpleObjective(this, newObj);
 		bObjectiveCompleted = false;
 
-		switch (newObj) {
-			case OBJECTIVE_NONE:
-				m_prevObjective = OBJECTIVE_NONE;
-				break;
-			case OBJECTIVE_HAIL_TAXI:
-				m_nWaitTimer = 0;
-				SetIdle();
-				SetMoveState(PEDMOVE_STILL);
-				break;
-			default:
-				break;
-		}
+		PrepareForObjective(this, newObj);
 	}
 }
 
