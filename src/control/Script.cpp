@@ -418,6 +418,16 @@ CountDownToMakePlayerUnsafe()
 	}
 }
 
+static void
+ResetTextCommands()
+{
+	if (CTheScripts::UseTextCommands){
+		ResetIntroTextsAndRectangles();
+		if (CTheScripts::UseTextCommands == 1)
+			CTheScripts::UseTextCommands = 0;
+	}
+}
+
 void CTheScripts::Process()
 {
 	if (CReplay::IsPlayingBack())
@@ -431,11 +441,7 @@ void CTheScripts::Process()
 	if (FailCurrentMission)
 		--FailCurrentMission;
 	CountDownToMakePlayerUnsafe();
-	if (UseTextCommands){
-		ResetIntroTextsAndRectangles();
-		if (UseTextCommands == 1)
-			UseTextCommands = 0;
-	}
+	ResetTextCommands();
 
 #ifdef MISSION_REPLAY
 	static uint32 TimeToWaitTill;
