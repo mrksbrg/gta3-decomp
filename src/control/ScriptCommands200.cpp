@@ -578,8 +578,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		CollectParameters(&m_nIp, 4);
 		CVector pos = *(CVector*)&ScriptParams[1];
 		CPlayerInfo* pPlayer = &CWorld::Players[ScriptParams[0]];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+		PutOnGroundIfNoHeight(pos);
 		if (pPlayer->m_pPed->bInVehicle){
 			script_assert(pPlayer->m_pPed->m_pMyVehicle);
 			if (pPlayer->m_pPed->m_pMyVehicle->bIsBus)
