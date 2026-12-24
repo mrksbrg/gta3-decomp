@@ -54,6 +54,13 @@ IsWeaponToFallBackTo(CPlayerPed *player)
 	return player->m_nSelectedWepSlot == WEAPONTYPE_BASEBALLBAT && player->HasWeapon(WEAPONTYPE_BASEBALLBAT) || player->GetWeapon(player->m_nSelectedWepSlot).m_nAmmoTotal > 0 && player->m_nSelectedWepSlot != WEAPONTYPE_MOLOTOV && player->m_nSelectedWepSlot != WEAPONTYPE_GRENADE;
 }
 
+static void
+TakeSelectedWeapon(CPlayerPed *player)
+{
+	if (IsNotFighting(player->m_nPedState))
+		player->MakeChangesForNewWeapon(player->m_nSelectedWepSlot);
+}
+
 // I think R* also used goto in here.
 void
 CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
@@ -109,8 +116,7 @@ CPlayerPed::ProcessWeaponSwitch(CPad *padUsed)
 
 switchDetectDone:
 	if (m_nSelectedWepSlot != m_currentWeapon) {
-		if (IsNotFighting(m_nPedState))
-			MakeChangesForNewWeapon(m_nSelectedWepSlot);
+		TakeSelectedWeapon(this);
 	}
 }
 
