@@ -70,6 +70,13 @@ GetSpeedAfterHit(CPhysical *A, CPhysical *B, float speedA, float speedSum)
 	return eA;
 }
 
+static bool
+IsPlayerPushingWreck(CPhysical *A, CPhysical *B)
+{
+	return A->IsPed() && ((CPed*)A)->IsPlayer() && B->IsVehicle() &&
+	       (B->GetStatus() == STATUS_ABANDONED || B->GetStatus() == STATUS_WRECKED || A->bHasHitWall);
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -90,8 +97,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 
 	float massFactorB;
 	if(A->bPedPhysics){
-		if(A->IsPed() && ((CPed*)A)->IsPlayer() && B->IsVehicle() &&
-		   (B->GetStatus() == STATUS_ABANDONED || B->GetStatus() == STATUS_WRECKED || A->bHasHitWall))
+		if(IsPlayerPushingWreck(A, B))
 			massFactorB = 2200.0f / B->m_fMass;
 		else
 			massFactorB = 10.0f;
