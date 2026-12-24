@@ -40,11 +40,22 @@ PrintSingleNode(CPathFind *paths, CPathNode *node, uint8 type)
 			node->GetX(), node->GetY(), node->GetZ());
 }
 
+static void
+AddNeighboursToGroup(CPathFind *paths, CPathNode *prev, uint16 n, CPathNode *&node)
+{
+	int i, l;
+
+	for(i = 0; i < prev->numLinks; i++){
+		l = paths->ConnectedNode(prev->firstLink + i);
+		AddNodeToGroup(paths, l, n, node);
+	}
+}
+
 void
 CPathFind::CountFloodFillGroups(uint8 type)
 {
 	int start, end;
-	int i, l;
+	int i;
 	uint16 n;
 	CPathNode *node, *prev;
 
@@ -86,10 +97,7 @@ CPathFind::CountFloodFillGroups(uint8 type)
 		while(node){
 			prev = node;
 			node = node->GetNext();
-			for(i = 0; i < prev->numLinks; i++){
-				l = ConnectedNode(prev->firstLink + i);
-				AddNodeToGroup(this, l, n, node);
-			}
+			AddNeighboursToGroup(this, prev, n, node);
 		}
 	}
 
