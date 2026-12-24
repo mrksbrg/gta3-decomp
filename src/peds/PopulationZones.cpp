@@ -358,20 +358,6 @@ MoveOrRemoveCar(const CVector &vehPos, CVehicle *veh, int &movedVehicleCount, eL
 	}
 }
 
-static void
-PlaceOnGround(CPed *ped)
-{
-	bool foundGround;
-	float groundZ = CWorld::FindGroundZFor3DCoord(ped->GetPosition().x, ped->GetPosition().y,
-		ped->GetPosition().z + 2.0f, &foundGround);
-
-	if (foundGround) {
-		ped->GetMatrix().GetPosition().z = 1.0f + groundZ;
-		//ped->GetPosition().z += 0.0f;
-		CTheScripts::ClearSpaceForMissionEntity(ped->GetPosition(), ped);
-	}
-}
-
 void
 CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 {
@@ -414,7 +400,15 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 					} else if (ped->m_nPedType != PEDTYPE_PLAYER1 && ped->m_nPedType != PEDTYPE_PLAYER2) {
 						ped->SetPosition(RegenerationPoint_a);
 
-						PlaceOnGround(ped);
+						bool foundGround;
+						float groundZ = CWorld::FindGroundZFor3DCoord(ped->GetPosition().x, ped->GetPosition().y,
+							ped->GetPosition().z + 2.0f, &foundGround);
+
+						if (foundGround) {
+							ped->GetMatrix().GetPosition().z = 1.0f + groundZ;
+							//ped->GetPosition().z += 0.0f;
+							CTheScripts::ClearSpaceForMissionEntity(ped->GetPosition(), ped);
+						}
 					}
 				}
 			}
