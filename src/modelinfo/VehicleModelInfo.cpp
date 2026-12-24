@@ -1025,6 +1025,14 @@ IsBlankOrComment(char *line, int start)
 	return line[start] == '#' || line[start] == '\0';
 }
 
+static void
+FindStartOfText(int &start, char *line)
+{
+	for(start = 0; ; start++)
+		if(IsStartOfText(line, start))
+			break;
+}
+
 void
 CVehicleModelInfo::LoadVehicleColours(void)
 {
@@ -1051,9 +1059,7 @@ CVehicleModelInfo::LoadVehicleColours(void)
 	numCols = 0;
 	while(CFileMgr::ReadLine(fd, line, sizeof(line))){
 		// find first valid character in line
-		for(start = 0; ; start++)
-			if(IsStartOfText(line, start))
-				break;
+		FindStartOfText(start, line);
 		CleanColourLine(line, start);
 
 		// empty line
