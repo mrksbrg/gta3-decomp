@@ -147,6 +147,15 @@ AimUpOrDown(CWeapon *weapon, CEntity *shooter, CVector *fireSource, CVector &tar
 	}
 }
 
+static void
+ReportShotAtPed(CPed *victimPed, CEntity *victim, CEntity *shooter)
+{
+	if ( victimPed->m_nPedType == PEDTYPE_COP )
+		CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+	else
+		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -253,10 +262,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 				victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point.pieceB, localDir);
 
-				if ( victimPed->m_nPedType == PEDTYPE_COP )
-					CEventList::RegisterEvent(EVENT_SHOOT_COP, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
-				else
-					CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
+				ReportShotAtPed(victimPed, victim, shooter);
 
 				if ( CGame::nastyGame )
 				{
