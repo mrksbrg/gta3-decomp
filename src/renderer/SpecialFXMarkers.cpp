@@ -234,6 +234,12 @@ IsMarkerOf(const C3dMarker *pMarker, uint32 identifier, uint16 type)
 	return pMarker->m_nIdentifier == identifier && pMarker->m_nType == type;
 }
 
+static bool
+StandsOnGround(uint16 type)
+{
+	return type == MARKERTYPE_CYLINDER || type == MARKERTYPE_0 || type == MARKERTYPE_2;
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
@@ -294,7 +300,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 		pMarker->DeleteMarkerObject();
 
 	pMarker->AddMarker(identifier, type, size, r, g, b, a, pulsePeriod, pulseFraction, rotateRate);
-	if (type == MARKERTYPE_CYLINDER || type == MARKERTYPE_0 || type == MARKERTYPE_2) {
+	if (StandsOnGround(type)) {
 		PutOnGround(pos, size);
 	}
 	pMarker->m_Matrix.SetTranslate(pos.x, pos.y, pos.z);
