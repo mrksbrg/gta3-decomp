@@ -142,6 +142,29 @@ StorePedComment(uint32 nComment)
 		nCurrentPedSlot = 0;
 }
 
+static bool
+IsModeWithoutPedComments()
+{
+	switch ( MusicManager.GetMusicMode() )
+	{
+		case MUSICMODE_CUTSCENE:
+		{
+			return true;
+
+			break;
+		}
+		
+		case MUSICMODE_FRONTEND:
+		{
+			if ( MusicManager.GetNextTrack() == STREAMED_SOUND_GAME_COMPLETED )
+				return true;
+
+			break;
+		}
+	}
+	return false;
+}
+
 bool8
 cSampleManager::LoadPedComment(uint32 nComment)
 {
@@ -153,23 +176,8 @@ cSampleManager::LoadPedComment(uint32 nComment)
 	// no talking peds during cutsenes or the game end
 	if ( MusicManager.IsInitialised() )
 	{
-		switch ( MusicManager.GetMusicMode() )
-		{
-			case MUSICMODE_CUTSCENE:
-			{
-				return FALSE;
-
-				break;
-			}
-			
-			case MUSICMODE_FRONTEND:
-			{
-				if ( MusicManager.GetNextTrack() == STREAMED_SOUND_GAME_COMPLETED )
-					return FALSE;
-
-				break;
-			}
-		}
+		if(IsModeWithoutPedComments())
+			return FALSE;
 	}
 
 #ifdef OPUS_SFX
