@@ -408,6 +408,13 @@ MustLoadGun(CPed *ped, AnimationId reloadAnim)
 	return ped->GetWeapon()->m_eWeaponState == WEAPONSTATE_RELOADING && reloadAnim != ANIM_STD_NUM /* && !reloadAnimAssoc*/;
 }
 
+static void
+FindReloadAnim(CPed *ped, AnimationId reloadAnim, CAnimBlendAssociation *&reloadAnimAssoc)
+{
+	if (reloadAnim != ANIM_STD_NUM)
+		reloadAnimAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), reloadAnim);
+}
+
 void
 CPed::Attack(void)
 {
@@ -432,8 +439,7 @@ CPed::Attack(void)
 
 	ChooseReloadAnim(weaponAnim, reloadAnim);
 
-	if (reloadAnim != ANIM_STD_NUM)
-		reloadAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), reloadAnim);
+	FindReloadAnim(this, reloadAnim, reloadAnimAssoc);
 
 	if (bIsDucking)
 		return;
