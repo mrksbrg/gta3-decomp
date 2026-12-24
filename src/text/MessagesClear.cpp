@@ -62,6 +62,21 @@ MoveBriefMessagesUp(uint16 &i)
 }
 
 static void
+RememberFirstBriefMessage()
+{
+	if (CMessages::BriefMessages[0].m_pText != nil)
+		CMessages::AddToPreviousBriefArray(
+			CMessages::BriefMessages[0].m_pText,
+			CMessages::BriefMessages[0].m_nNumber[0],
+			CMessages::BriefMessages[0].m_nNumber[1],
+			CMessages::BriefMessages[0].m_nNumber[2],
+			CMessages::BriefMessages[0].m_nNumber[3],
+			CMessages::BriefMessages[0].m_nNumber[4],
+			CMessages::BriefMessages[0].m_nNumber[5],
+			CMessages::BriefMessages[0].m_pString);
+}
+
+static void
 RemoveBriefMessage(uint16 i)
 {
 	if (i != 0) {
@@ -71,16 +86,7 @@ RemoveBriefMessage(uint16 i)
 		CMessages::BriefMessages[0].m_pText = nil;
 		MoveBriefMessagesUp(i);
 		CMessages::BriefMessages[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
-		if (CMessages::BriefMessages[0].m_pText != nil)
-			CMessages::AddToPreviousBriefArray(
-				CMessages::BriefMessages[0].m_pText,
-				CMessages::BriefMessages[0].m_nNumber[0],
-				CMessages::BriefMessages[0].m_nNumber[1],
-				CMessages::BriefMessages[0].m_nNumber[2],
-				CMessages::BriefMessages[0].m_nNumber[3],
-				CMessages::BriefMessages[0].m_nNumber[4],
-				CMessages::BriefMessages[0].m_nNumber[5],
-				CMessages::BriefMessages[0].m_pString);
+		RememberFirstBriefMessage();
 	}
 }
 
