@@ -135,6 +135,21 @@ DrawBackButton(CMenuManager *menu)
 	}
 }
 
+static void
+AddSkin(CMenuManager *menu, WIN32_FIND_DATA &FindFileData, int &nextSkinId)
+{
+	SYSTEMTIME SystemTime;
+	menu->m_pSelectedSkin->nextSkin = new tSkinInfo;
+	menu->m_pSelectedSkin = menu->m_pSelectedSkin->nextSkin;
+	menu->m_pSelectedSkin->skinId = nextSkinId;
+	strcpy(menu->m_pSelectedSkin->skinNameOriginal, FindFileData.cFileName);
+	strcpy(menu->m_pSelectedSkin->skinNameDisplayed, FindFileData.cFileName);
+	FileTimeToSystemTime(&FindFileData.ftLastWriteTime, &SystemTime);
+	GetDateFormat(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &SystemTime, 0, menu->m_pSelectedSkin->date, 255);
+	++nextSkinId;
+	menu->m_pSelectedSkin->nextSkin = nil;
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -159,19 +174,10 @@ CMenuManager::DrawPlayerSetupScreen()
 		m_pSelectedSkin->nextSkin = nil;
 
 		WIN32_FIND_DATA FindFileData;
-		SYSTEMTIME SystemTime;
 		HANDLE handle = FindFirstFile("skins\\*.bmp", &FindFileData);
 		for (int i = 1; handle != INVALID_HANDLE_VALUE && i; i = FindNextFile(handle, &FindFileData)) {
 			if (strcmp(FindFileData.cFileName, DEFAULT_SKIN_NAME) != 0) {
-				m_pSelectedSkin->nextSkin = new tSkinInfo;
-				m_pSelectedSkin = m_pSelectedSkin->nextSkin;
-				m_pSelectedSkin->skinId = nextSkinId;
-				strcpy(m_pSelectedSkin->skinNameOriginal, FindFileData.cFileName);
-				strcpy(m_pSelectedSkin->skinNameDisplayed, FindFileData.cFileName);
-				FileTimeToSystemTime(&FindFileData.ftLastWriteTime, &SystemTime);
-				GetDateFormat(LOCALE_USER_DEFAULT, DATE_SHORTDATE, &SystemTime, 0, m_pSelectedSkin->date, 255);
-				++nextSkinId;
-				m_pSelectedSkin->nextSkin = nil;
+				AddSkin(this, FindFileData, nextSkinId);
 			}
 		}
 		FindClose(handle);
