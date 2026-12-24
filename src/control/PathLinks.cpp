@@ -232,6 +232,17 @@ int j;
 }
 
 static void
+RenumberConnections(CPathFind *paths, int i, int oldNumLinks)
+{
+int j;
+	for(j = oldNumLinks; j < paths->m_numConnections; j++){
+		int node = paths->ConnectedNode(j);
+		if(node >= i)
+			paths->m_connections[j] = node-1;
+	}
+}
+
+static void
 RemovePedNode(CPathFind *paths, int i, int oldNumLinks)
 {
 	int j, k;
@@ -240,11 +251,7 @@ RemovePedNode(CPathFind *paths, int i, int oldNumLinks)
 	CloseGapInNodes(paths, i);
 
 	// Fix links
-	for(j = oldNumLinks; j < paths->m_numConnections; j++){
-		int node = paths->ConnectedNode(j);
-		if(node >= i)
-			paths->m_connections[j] = node-1;
-	}
+	RenumberConnections(paths, i, oldNumLinks);
 
 	// Also in treadables
 	for(j = 0; j < paths->m_numMapObjects; j++)
