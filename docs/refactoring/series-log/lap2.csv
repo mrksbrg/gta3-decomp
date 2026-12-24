@@ -177,3 +177,4 @@ lap2-175,src/renderer/HudDraw.cpp,smell smaller parts of the vehicle name and th
 lap2-176,src/peds/PedCollide.cpp,smell CollideWithPed asks too much at once,2026-12-24 15:48,1bb9570365,4.81,6,2026-12-24 15:50,d000f188f6,5.05,kept
 lap2-177,src/peds/PedDamage.cpp,smell one way to tell the others in the car,2026-12-24 15:57,5882223489,5.22,1,2026-12-24 15:57,508b775efe,5.29,kept
 lap2-178,src/renderer/HudDraw.cpp,smell conditions of what the HUD shows have names,2026-12-24 15:57,15db3017d2,4.04,5,2026-12-24 15:59,221a373f9d,4.89,kept
+lap2-179,src/peds/PlayerWeapon.cpp,smell conditions about the camera and the weapon have no names,2026-12-24 16:03,0d8f0457c7,6.39,,,,,open
