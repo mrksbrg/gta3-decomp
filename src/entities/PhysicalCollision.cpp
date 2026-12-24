@@ -191,6 +191,17 @@ DivideStepOfObject(CPhysical *physical, float distSq, float savedTimeStep, int8 
 	}
 }
 
+static int8
+GetStepsOfVehicle(CPhysical *physical, float distSq)
+{
+	int8 n;
+	if(physical->GetStatus() == STATUS_PLAYER)
+		n = NUMSTEPS(0.2f);
+	else
+		n = distSq > 0.32f ? NUMSTEPS(0.3f) : NUMSTEPS(0.4f);
+	return n;
+}
+
 void
 CPhysical::ProcessCollision(void)
 {
@@ -224,10 +235,7 @@ CPhysical::ProcessCollision(void)
 		n = GetStepsOfPed(ped, distSq);
 		step = savedTimeStep / n;
 	}else if(IsFastVehicle(this, distSq)){
-		if(GetStatus() == STATUS_PLAYER)
-			n = NUMSTEPS(0.2f);
-		else
-			n = distSq > 0.32f ? NUMSTEPS(0.3f) : NUMSTEPS(0.4f);
+		n = GetStepsOfVehicle(this, distSq);
 		step = savedTimeStep / n;
 	}else if(IsObject()){
 		DivideStepOfObject(this, distSq, savedTimeStep, n, step);
