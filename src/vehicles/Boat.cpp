@@ -218,6 +218,16 @@ IsFarFromPlayer(CBoat *boat)
 	return (boat->GetPosition() - CWorld::Players[CWorld::PlayerInFocus].GetPos()).Magnitude() > 150.0f;
 }
 
+static void
+FloatOnWater(CBoat *boat, const CVector &buoyanceImpulse, const CVector &buoyancePoint, bool onLand)
+{
+	boat->m_fVolumeUnderWater = mod_Buoyancy.m_volumeUnderWater;
+	boat->m_vecBuoyancePoint = buoyancePoint;
+	boat->ApplyMoveForce(buoyanceImpulse);
+	if(!onLand)
+		boat->ApplyTurnForce(buoyanceImpulse, buoyancePoint);
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -357,11 +367,7 @@ CBoat::ProcessControl(void)
 		// Process boat in water
 		SetWhetherInWater(this, buoyanceImpulse);
 
-		m_fVolumeUnderWater = mod_Buoyancy.m_volumeUnderWater;
-		m_vecBuoyancePoint = buoyancePoint;
-		ApplyMoveForce(buoyanceImpulse);
-		if(!onLand)
-			ApplyTurnForce(buoyanceImpulse, buoyancePoint);
+		FloatOnWater(this, buoyanceImpulse, buoyancePoint, onLand);
 
 		if(FloatsUpright(this, onLand)){
 			LiftWithSpeed(this, buoyanceImpulse, buoyancePoint);
