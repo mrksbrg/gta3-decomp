@@ -773,9 +773,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 	case COMMAND_MARK_MODEL_AS_NO_LONGER_NEEDED:
 	{
 		CollectParameters(&m_nIp, 1);
-		int model = ScriptParams[0];
-		if (model < 0)
-			model = CTheScripts::UsedObjectArray[-model].index;
+		int model = GetModelFromParam(ScriptParams[0]);
 		CStreaming::SetMissionDoesntRequireModel(model);
 		return 0;
 	}
