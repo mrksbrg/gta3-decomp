@@ -286,6 +286,14 @@ SpeedUp(CPlayerPed *player, float padMoveInGameUnit)
 	player->m_fMoveSpeed = Min(padMoveInGameUnit, player->m_fMoveSpeed + maxAcc);
 }
 
+#ifdef FREE_CAM
+static bool
+IsFreeMouseCam()
+{
+	return CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam();
+}
+#endif
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -304,7 +312,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	}
 
 #ifdef FREE_CAM
-	if(CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam() && doSmoothSpray) {
+	if(IsFreeMouseCam() && doSmoothSpray) {
 		padMoveInGameUnit = 0.0f;
 		smoothSprayWithoutMove = false;
 	}
