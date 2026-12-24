@@ -232,6 +232,26 @@ FlinchWhenShot(CPed *victimPed, int32 localDir, CWeapon *weapon)
 	}
 }
 
+static void
+HitVehicle(CWeapon *weapon, CEntity *shooter, CEntity *victim, CVector *source, CColPoint *point, CVector2D ahead, CWeaponInfo *info)
+{
+		((CVehicle *)victim)->InflictDamage(shooter, weapon->m_eWeaponType, info->m_nDamage);
+
+		AddSparks(point, 16);
+
+#ifndef FIX_BUGS
+		CVector dist = point->point - (*source);
+		CVector offset = dist - Max(0.2f*dist.Magnitude(), 0.5f) * CVector(ahead.x, ahead.y, 0.0f);
+	    CVector smokePos = *source + offset;
+#else
+	    CVector smokePos = point->point;
+#endif // !FIX_BUGS
+
+		CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
+
+		LeaveCoverSpot(shooter, victim);
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -360,21 +380,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				}
 				case ENTITY_TYPE_VEHICLE:
 				{
-					((CVehicle *)victim)->InflictDamage(shooter, m_eWeaponType, info->m_nDamage);
-
-					AddSparks(point, 16);
-
-#ifndef FIX_BUGS
-					CVector dist = point->point - (*source);
-					CVector offset = dist - Max(0.2f*dist.Magnitude(), 0.5f) * CVector(ahead.x, ahead.y, 0.0f);
-				    CVector smokePos = *source + offset;
-#else
-				    CVector smokePos = point->point;
-#endif // !FIX_BUGS
-
-					CParticle::AddParticle(PARTICLE_BULLETHIT_SMOKE, smokePos, CVector(0.0f, 0.0f, 0.0f));
-
-					LeaveCoverSpot(shooter, victim);
+				HitVehicle(this, shooter, victim, source, point, ahead, info);
 
 					break;
 				}
