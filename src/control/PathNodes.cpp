@@ -164,6 +164,12 @@ IsEitherDisabled(CPathFind *paths, int32 node1, int32 node2)
 	return paths->m_pathNodes[node1].bDisabled || paths->m_pathNodes[node2].bDisabled;
 }
 
+static bool
+IsBetween(float dist, float minDist, float maxDist)
+{
+	return minDist < dist && dist < maxDist;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -203,7 +209,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 					minDist = minDistOffScreen;
 					maxDist = maxDistOffScreen;
 				}
-				if(minDist < dist && dist < maxDist){
+				if(IsBetween(dist, minDist, maxDist)){
 					*pNode1 = node1;
 					*pNode2 = node2;
 					*pPosition = pos;
