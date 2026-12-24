@@ -1339,6 +1339,12 @@ AddEntityToRenderLists(CEntity *ent, const CVector &ms_vecCameraPosition, int32 
 	}
 }
 
+static bool
+IsStreamableRoad(CEntity *ent)
+{
+	return IsRoad(ent) && !CStreaming::ms_disableStreaming;
+}
+
 void
 CRenderer::ScanSectorList_Priority(CPtrList *lists)
 {
@@ -1362,7 +1368,7 @@ CRenderer::ScanSectorList_Priority(CPtrList *lists)
 				EntitiesRendered++;
 				CountRenderedEntity(ent);
 #endif
-			}else if(IsRoad(ent) && !CStreaming::ms_disableStreaming){
+			}else if(IsStreamableRoad(ent)){
 				if(SetupEntityVisibility(ent) == VIS_STREAMME)
 					CStreaming::RequestModel(ent->GetModelIndex(), 0);
 			}else{
