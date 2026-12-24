@@ -52,6 +52,14 @@ GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
 		angleDiff = 2 * PI - angleDiff;
 }
 
+static void
+RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
+{
+	found = 1;
+	if (!firstPed)
+		firstPed = currentPed;
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -87,13 +95,9 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		if (currentPed->OnGroundOrGettingUp()) {
 			if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
 				if (currentPedState == PED_DEAD) {
-					foundDead = 1;
-					if (!deadPed)
-						deadPed = currentPed;
+					RememberFirst(foundDead, deadPed, currentPed);
 				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-					foundOnTheFloor = 1;
-					if (!pedOnTheFloor)
-						pedOnTheFloor = currentPed;
+					RememberFirst(foundOnTheFloor, pedOnTheFloor, currentPed);
 				}
 			}
 		} else if (IsInFront(distance, angleDiff)) {
@@ -104,9 +108,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 			break;
 		} else {
 			if (angleDiff < DEGTORAD(75.0f)) {
-				foundBelow = 1;
-				if (!pedBelow)
-					pedBelow = currentPed;
+				RememberFirst(foundBelow, pedBelow, currentPed);
 			}
 		}
 	}
