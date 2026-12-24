@@ -443,6 +443,12 @@ CountCollisions(CEntity *pEntity, CEntity *pFound, CColPoint *aTempColPoints)
 		pFound->GetMatrix(), *pFound->GetColModel(), aTempColPoints,tmp, lines);
 }
 
+static bool
+IsLeftOut(CEntity **aEntities, uint16 i, CEntity *pEntity)
+{
+	return aEntities[i] == pEntity || !aEntities[i];
+}
+
 void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntity)
 {
 	static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
@@ -456,7 +462,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 			aEntities[i] = nil;
 	}
 	for (uint16 i = 0; i < entities; i++) {
-		if (aEntities[i] == pEntity || !aEntities[i])
+		if (IsLeftOut(aEntities, i, pEntity))
 			continue;
 		CEntity* pFound = aEntities[i];
 		int cols;
