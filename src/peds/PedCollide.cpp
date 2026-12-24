@@ -244,18 +244,6 @@ PushWeakPedToTheLeft(CPed *ped, bool heLooksToUs)
 }
 
 static AnimationId
-PushWeakPedToTheRight(CPed *ped, bool heLooksToUs)
-{
-	AnimationId animToPlay;
-	PushSideways(ped, ped->GetRight());
-	if (heLooksToUs)
-		animToPlay = ANIM_STD_HIGHIMPACT_LEFT;
-	else
-		animToPlay = ANIM_STD_SPINFORWARD_LEFT;
-	return animToPlay;
-}
-
-static AnimationId
 PushWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksToUs)
 {
 	AnimationId animToPlay;
@@ -263,7 +251,11 @@ PushWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksTo
 	if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
 		animToPlay = PushWeakPedToTheLeft(ped, heLooksToUs);
 	} else {
-		animToPlay = PushWeakPedToTheRight(ped, heLooksToUs);
+		PushSideways(ped, ped->GetRight());
+		if (heLooksToUs)
+			animToPlay = ANIM_STD_HIGHIMPACT_LEFT;
+		else
+			animToPlay = ANIM_STD_SPINFORWARD_LEFT;
 	}
 	return animToPlay;
 }
