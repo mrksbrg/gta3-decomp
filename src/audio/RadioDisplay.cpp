@@ -127,6 +127,34 @@ CountStationsBack(int8 &pRetune, int8 gStreamedSound)
 }
 #endif
 
+static bool
+FindStationWithMP3s(int8 &gStreamedSound, const int curRadio, int8 &pRetune)
+{
+	gStreamedSound = curRadio;
+
+	if(gStreamedSound == STREAMED_SOUND_CITY_AMBIENT ||
+	   gStreamedSound == STREAMED_SOUND_WATER_AMBIENT) { // which means OFF
+		gStreamedSound = NUM_RADIOS;
+	} else if(gStreamedSound > STREAMED_SOUND_RADIO_MP3_PLAYER)
+		return true;
+
+	pRetune = gNumRetunePresses + gStreamedSound;
+
+#ifdef FIX_BUGS
+	while(pRetune > NUM_RADIOS)
+		pRetune -= (NUM_RADIOS + 1);
+#endif
+	if(pRetune == NUM_RADIOS) {
+		pRetune = RADIO_OFF;
+	}
+#ifndef FIX_BUGS
+	else if(pRetune > NUM_RADIOS) {
+		pRetune = pRetune - (NUM_RADIOS + 1);
+	}
+#endif
+	return false;
+}
+
 void
 cMusicManager::DisplayRadioStationName()
 {
@@ -156,28 +184,8 @@ cMusicManager::DisplayRadioStationName()
 	} else
 #endif
 	if(SampleManager.IsMP3RadioChannelAvailable()) {
-		gStreamedSound = curRadio;
-
-		if(gStreamedSound == STREAMED_SOUND_CITY_AMBIENT ||
-		   gStreamedSound == STREAMED_SOUND_WATER_AMBIENT) { // which means OFF
-			gStreamedSound = NUM_RADIOS;
-		} else if(gStreamedSound > STREAMED_SOUND_RADIO_MP3_PLAYER)
+		if(FindStationWithMP3s(gStreamedSound, curRadio, pRetune))
 			return;
-
-		pRetune = gNumRetunePresses + gStreamedSound;
-
-#ifdef FIX_BUGS
-		while(pRetune > NUM_RADIOS)
-			pRetune -= (NUM_RADIOS + 1);
-#endif
-		if(pRetune == NUM_RADIOS) {
-			pRetune = RADIO_OFF;
-		}
-#ifndef FIX_BUGS
-		else if(pRetune > NUM_RADIOS) {
-			pRetune = pRetune - (NUM_RADIOS + 1);
-		}
-#endif
 	} else {
 		FindRetunedStation(curRadio, pRetune, gStreamedSound);
 	}
