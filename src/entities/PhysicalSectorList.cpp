@@ -346,6 +346,13 @@ PassThroughSurrounding(CPhysical *A, CPed *Aped, bool &skipCollision)
 		A->bSkipLineCol = true;
 }
 
+static void
+PassThrough(CPhysical *A, bool &skipCollision)
+{
+	skipCollision = true;
+	A->bSkipLineCol = true;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -394,12 +401,10 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			if(B->IsBuilding())
 				skipCollision = false;
 			else if(IsFallenStreetLightHit(A, B)){
-				skipCollision = true;
-				A->bSkipLineCol = true;
+				PassThrough(A, skipCollision);
 				Aobj->m_pCollidingEntity = B;
 			}else if(IsPassingFallenStreetLight(A, B)){
-				skipCollision = true;
-				A->bSkipLineCol = true;
+				PassThrough(A, skipCollision);
 				Bobj->m_pCollidingEntity = A;
 			}else if(A->IsObject() && B->IsVehicle()){
 				SkipVehicleAtObject(A, B, Aobj, skipCollision);
@@ -408,16 +413,13 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(IsBodyPartAtPed(A, B)){
 				skipCollision = true;
 			}else if(IsPedAtBodyPart(A, B)){
-				skipCollision = true;
-				A->bSkipLineCol = true;
+				PassThrough(A, skipCollision);
 			}else if(IsPedInside(A, B, Aped)){
 				PassThroughSurrounding(A, Aped, skipCollision);
 			}else if(B->IsPed() && Bped->m_pCollidingEntity == A){
-				skipCollision = true;
-				A->bSkipLineCol = true;
+				PassThrough(A, skipCollision);
 			}else if(IsTouchingRcBandit(A, B)){
-				skipCollision = true;
-				A->bSkipLineCol = true;
+				PassThrough(A, skipCollision);
 			}else if(IsPedAtUprootableObject(A, B, Bobj))
 				altcollision = true;
 
