@@ -198,11 +198,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 								&tmp) < victim->GetBoundRadius()*3.0f )
 						{
 							float vehicleDist = Sqrt(SQR(distToVictim) + SQR(distToVictimZ));
-							if ( vehicleDist < closestEntityDist )
-							{
-								closestEntityDist = vehicleDist;
-								closestEntity = i;
-							}
+							KeepIfClosest(vehicleDist, i, closestEntityDist, closestEntity);
 						}
 					}
 				}
