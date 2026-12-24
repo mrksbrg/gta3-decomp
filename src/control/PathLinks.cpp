@@ -48,12 +48,26 @@ SetDefaultLanes(CPathFind *paths)
 		}
 }
 
+static void
+RemovePedNodeFromMapObject(CPathFind *path, int i, int j, int k)
+{
+	int l;
+
+	if(path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k] == i){
+		// remove this one
+		for(l = k; l < 12-1; l++)
+			path->m_mapObjects[j]->m_nodeIndices[PATH_PED][l] = path->m_mapObjects[j]->m_nodeIndices[PATH_PED][l+1];
+		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][11] = -1;
+	}else if(path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k] > i)
+		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k]--;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
 {
 	static CVector CoorsXFormed;
-	int i, j, k, l;
+	int i, j, k;
 	int l1, l2;
 	int start;
 	float posx, posy;
@@ -395,13 +409,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 			// Also in treadables
 			for(j = 0; j < m_numMapObjects; j++)
 				for(k = 0; k < 12; k++){
-					if(m_mapObjects[j]->m_nodeIndices[PATH_PED][k] == i){
-						// remove this one
-						for(l = k; l < 12-1; l++)
-							m_mapObjects[j]->m_nodeIndices[PATH_PED][l] = m_mapObjects[j]->m_nodeIndices[PATH_PED][l+1];
-						m_mapObjects[j]->m_nodeIndices[PATH_PED][11] = -1;
-					}else if(m_mapObjects[j]->m_nodeIndices[PATH_PED][k] > i)
-						m_mapObjects[j]->m_nodeIndices[PATH_PED][k]--;
+					RemovePedNodeFromMapObject(this, i, j, k);
 				}
 
 			i--;
