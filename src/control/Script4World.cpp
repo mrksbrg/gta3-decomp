@@ -69,6 +69,14 @@ ClearBuildingSwap(tBuildingSwap &swap)
 	swap.m_nOldModel = swap.m_nNewModel = -1;
 }
 
+static void
+StoreBuildingSwap(tBuildingSwap &swap, CBuilding *pBuilding, int32 old_model, int32 new_model)
+{
+	swap.m_pBuilding = pBuilding;
+	swap.m_nNewModel = new_model;
+	swap.m_nOldModel = old_model;
+}
+
 void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, int32 new_model)
 {
 	int i = 0;
@@ -96,9 +104,7 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, 
 				i++;
 		}
 		if (found) {
-			BuildingSwapArray[i].m_pBuilding = pBuilding;
-			BuildingSwapArray[i].m_nNewModel = new_model;
-			BuildingSwapArray[i].m_nOldModel = old_model;
+			StoreBuildingSwap(BuildingSwapArray[i], pBuilding, old_model, new_model);
 		}
 	}
 }
