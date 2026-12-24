@@ -128,6 +128,23 @@ SpreadNumberOfLanes(CPathFind *paths)
 	}
 }
 
+static void
+FindDeadEnds(CPathFind *paths)
+{
+	int i;
+	int cont;
+
+	do{
+		cont = 0;
+		for(i = 0; i < paths->m_numPathNodes; i++){
+			paths->m_pathNodes[i].bDisabled = false;
+			paths->m_pathNodes[i].bBetweenLevels = false;
+			// See if node is a dead end, if so, we're not done yet
+			CheckForDeadEnd(paths, i, cont);
+		}
+	}while(cont);
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -143,7 +160,6 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 	float dist;
 	int iseg, jseg;
 	int istart, jstart;
-	int cont;
 	int tileStart;
 	static CVector CoorsXFormed;
 
@@ -407,15 +423,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 
 	// Set flags for car nodes
 	if(type == PATH_CAR){
-		do{
-			cont = 0;
-			for(i = 0; i < m_numPathNodes; i++){
-				m_pathNodes[i].bDisabled = false;
-				m_pathNodes[i].bBetweenLevels = false;
-				// See if node is a dead end, if so, we're not done yet
-				CheckForDeadEnd(this, i, cont);
-			}
-		}while(cont);
+		FindDeadEnds(this);
 	}
 
 	// Remove isolated ped nodes
