@@ -163,11 +163,17 @@ RemoveOldTempObject(CObject *obj)
 	}
 }
 
+static bool
+IsNearPlayer(CObject *obj, const CVector &playerPos)
+{
+	return (obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
+		(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f;
+}
+
 static void
 ManageObject(CObject *obj, const CVector &playerPos)
 {
-	if ((obj->GetPosition() - playerPos).Magnitude() <= 80.0f ||
-		(obj->m_objectMatrix.GetPosition() - playerPos).Magnitude() <= 80.0f) {
+	if (IsNearPlayer(obj, playerPos)) {
 		RemoveOldTempObject(obj);
 	} else {
 		if (obj->ObjectCreatedBy == TEMP_OBJECT) {
