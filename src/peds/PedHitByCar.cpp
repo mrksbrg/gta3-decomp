@@ -111,6 +111,12 @@ MoveWithCarAndSplatter(CPed *ped, CVehicle *car, uint8 &damageDir)
 		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_SPLATTER, 0.0f);
 }
 
+static bool
+LiesFreely(CPed *ped)
+{
+	return ped->OnGround() && !ped->m_pCollidingEntity;
+}
+
 static void
 BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
 {
@@ -125,7 +131,7 @@ BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
 	ped->InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, fallDirection);
 	ped->SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
 
-	if (ped->OnGround() && !ped->m_pCollidingEntity &&
+	if (LiesFreely(ped) &&
 	    (!ped->IsPlayer() || ped->bHasHitWall || car->GetModelIndex() == MI_TRAIN || ped->m_vecDamageNormal.z < -0.8f)) {
 
 		ped->m_pCollidingEntity = car;
