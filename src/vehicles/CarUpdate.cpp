@@ -441,6 +441,36 @@ SetHornTimer(CAutomobile *car)
 		car->m_nCarHornTimer = 0;
 }
 
+static void
+StopIfStaticForLong(CAutomobile *car, bool &skipPhysics)
+{
+	if(IsAbandonedOrWreckedAndNotStuck(car)){
+		bool makeStatic = false;
+		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
+
+		if(ShouldMakeStatic(car))
+			makeStatic = true;
+
+		if(car->GetStatus() == STATUS_WRECKED){
+			moveSpeedLimit = 0.006f;
+			turnSpeedLimit = 0.0015f;
+			distanceLimit = 0.015f;
+		}else{
+			moveSpeedLimit = 0.003f;
+			turnSpeedLimit = 0.0009f;
+			distanceLimit = 0.005f;
+		}
+
+		car->m_vecMoveSpeedAvg = (car->m_vecMoveSpeedAvg + car->m_vecMoveSpeed)/2.0f;
+		car->m_vecTurnSpeedAvg = (car->m_vecTurnSpeedAvg + car->m_vecTurnSpeed)/2.0f;
+
+		if(IsAlmostStatic(car, moveSpeedLimit, turnSpeedLimit, distanceLimit, makeStatic)){
+			StopAfterStaticFrames(car, makeStatic, skipPhysics);
+		}else
+			car->m_nStaticFrames = 0;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -598,31 +628,7 @@ CAutomobile::ProcessControl(void)
 
 	// Skip physics if object is found to have been static recently
 	bool skipPhysics = false;
-	if(IsAbandonedOrWreckedAndNotStuck(this)){
-		bool makeStatic = false;
-		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
-
-		if(ShouldMakeStatic(this))
-			makeStatic = true;
-
-		if(GetStatus() == STATUS_WRECKED){
-			moveSpeedLimit = 0.006f;
-			turnSpeedLimit = 0.0015f;
-			distanceLimit = 0.015f;
-		}else{
-			moveSpeedLimit = 0.003f;
-			turnSpeedLimit = 0.0009f;
-			distanceLimit = 0.005f;
-		}
-
-		m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + m_vecMoveSpeed)/2.0f;
-		m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
-
-		if(IsAlmostStatic(this, moveSpeedLimit, turnSpeedLimit, distanceLimit, makeStatic)){
-			StopAfterStaticFrames(this, makeStatic, skipPhysics);
-		}else
-			m_nStaticFrames = 0;
-	}
+	StopIfStaticForLong(this, skipPhysics);
 
 	// Postpone
 	for(i = 0; i < 4; i++)
