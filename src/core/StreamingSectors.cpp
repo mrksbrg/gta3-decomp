@@ -108,6 +108,13 @@ IsShownAtThisTime(CTimeModelInfo *mi)
 	return mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff());
 }
 
+static bool
+IsStreamable(CEntity *e)
+{
+	return !e->bStreamingDontDelete && !e->bIsSubway &&
+		(IsNotTemporaryObject(e));
+}
+
 void
 CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax)
 {
@@ -123,8 +130,7 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 			continue;
 
 		e->m_scanCode = CWorld::GetCurrentScanCode();
-		if(!e->bStreamingDontDelete && !e->bIsSubway &&
-		   (IsNotTemporaryObject(e))){
+		if(IsStreamable(e)){
 			CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
 			if (IsShownAtThisTime(mi)) {
 				lodDistSq = sq(mi->GetLargestLodDistance());
