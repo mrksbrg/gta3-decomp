@@ -5,5 +5,3 @@ date,lane,base,tip,commits,runs,result
 2026-12-23,lap2,14de975a85,6fef8bef04,19,21,PASS
 2026-12-23,lap2,c861c75446,de1aad2e50,37,19,PASS
 2026-12-23,lap2,644e8a3d68,6ce924a042,62,21,PASS
-2026-12-23,lap2,6ce924a042,257f80fb66,12,9,PASS
-2026-12-23,lap2,257f80fb66,021a5add90,41,17,PASS

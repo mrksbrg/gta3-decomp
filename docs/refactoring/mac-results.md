@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 19:28 NEW IN THE PLAYBOOK, recipe E, point 5: a block or loop whose jumps out are all the same `return <constant>;`, or all a bare `return;`, may be extracted. The helper returns `bool`: true there and false at its end, and the call reads `if(Helper(...)) return <constant>;` or `if(Helper(...)) return;`. No other jump enters or leaves the block, and the compiled code has to be identical, under the other settings too if an `#if` is involved. Replayed lines are not enough: use `--identical`.
 - 2026-12-24 19:12 PASSED: campaign/lap2-11 at e6f944c432 and campaign/mac-04 at 05fcebf7bd and campaign/lap1-06 at c3cfe8af3b and campaign/lap2-12 at 6470e1e9e5, merged together with master 363f68f9c2, 133 of 133, the merged src/ is tree 7433386e0ce2485a0dfcf46af778ad18222024da
 - 2026-12-24 18:50 PASSED: campaign/lap2-11 at e6f944c432 and campaign/mac-04 at 05fcebf7bd and campaign/lap1-06 at c3cfe8af3b, merged together with master 363f68f9c2, 133 of 133, the merged src/ is tree a53727a110762db989faf940edee0db1974a4401
 - 2026-12-24 18:08 THE TRIAL BRANCH IS WATCHED: new commits of campaign/mac-try, campaign/mac-try-2 and so on are compared about every 15 minutes, but not while a replay round is going. The answers stand under "Trials, newest first", one line a commit: IDENTICAL, NOT IDENTICAL or "not compared" with the reason.
@@ -267,6 +268,32 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 - 2026-12-23 19:15 FAILED: undo 8af135ab0d5c81d5eaf360560ff9b2ed5afdab82, refused: not the same code in src/audio/AudioLogicVehicleNoise.cpp: cAudioManager::ProcessVehicleSkidding differs
 - 2026-12-23 19:15 FAILED: undo 4aaee729bf6621944fb8c2e6cc64888172615e37, refused: not the same code in src/audio/AudioLogicVehicleNoise.cpp: cAudioManager::ProcessTrainNoise differs; cAudioManager::ProcessTrainNoise is gone
 - 2026-12-23 19:15 FAILED: undo b62b1e63cd21d3e5da9367c47a13507b218e3c60, refused: not the same code in src/audio/AudioLogicVehicleNoise.cpp: cAudioManager::ProcessReverseGear differs; cAudioManager::ProcessReverseGear is gone
+
+## Trials, newest first
+
+- 2026-12-24 20:22 IDENTICAL `ab94fbc7a68a6ec63b58cfb99b8b2bae9132008b` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName
+- 2026-12-24 20:21 IDENTICAL `3d48882672df885a28a62bef9bd5a9cc0f5822c0` refactor(Script): simplify CTheScripts::Process
+- 2026-12-24 20:20 IDENTICAL `ffaf70c46bcc0289bcc0cd2647e8234d49ad12f9` refactor(AnimManager): simplify ReadSequence
+- 2026-12-24 20:20 NOT IDENTICAL `0ef7e27fefb7dba239fe5b9a1c4e3c4a63399d8d` refactor(Rubbish): simplify CRubbish::StirUp: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs
+- 2026-12-24 20:00 IDENTICAL `4aee4a22ed1aba58d9bec8aed383d2572107a3b7` refactor(RadioStation): simplify cMusicManager::GetNextCarTuning
+- 2026-12-24 19:59 NOT IDENTICAL `3f16c12637f70f5edcd373ba06de23352aa81d98` refactor(RwHelper): simplify CameraSize: not the same code in src/rw/RwHelper.cpp: CameraSize differs; CameraSize is gone; ResizeCameraRasters is new
+- 2026-12-24 19:58 IDENTICAL `ff7cb3cd61a83f84ccf24133992893f292d65a9a` refactor(ParticleRender): simplify CParticle::Render
+- 2026-12-24 19:57 IDENTICAL `7bd318d8660354c2f39e238c4b3e0cd332c19c80` refactor(Renderer): simplify CRenderer::ScanWorld
+- 2026-12-24 19:57 NOT IDENTICAL `287e446947a0cf0345dd74eab9f59884332736ed` refactor(RadioStation): simplify cMusicManager::GetRadioInCar: not the same code in src/audio/RadioStation.cpp: cMusicManager::GetRadioInCar differs; cMusicManager::GetRadioInCar is gone
+- 2026-12-24 19:56 NOT IDENTICAL `258081a72c1f57cbc822fcc333833e0bf1ccdf92` refactor(Restart): simplify CRestart::FindClosestPoliceRestartPoint: not the same code in src/control/Restart.cpp: CRestart::FindClosestPoliceRestartPoint differs
+- 2026-12-24 19:56 NOT IDENTICAL `2d0dff61ee6a07a1bb0fed35c6625ae7dfdf3f3e` Revert "refactor(Restart): simplify CRestart::FindClosestPoliceRestartPoint": not the same code in src/control/Restart.cpp: CRestart::FindClosestHospitalRestartPoint differs; CRestart::FindClosestHospitalRestartPoint is new; FindClosestPointOnLevel is gone; CRestart::FindClosestPoliceRestartPoint differs and 1 more
+- 2026-12-24 19:56 NOT IDENTICAL `5ae09b03bb11a994254ac3b443785c864edecce9` refactor(Restart): simplify CRestart::FindClosestPoliceRestartPoint: not the same code in src/control/Restart.cpp: CRestart::FindClosestHospitalRestartPoint differs; CRestart::FindClosestHospitalRestartPoint is gone; FindClosestPointOnLevel is new; CRestart::FindClosestPoliceRestartPoint differs and 1 more
+- 2026-12-24 19:55 IDENTICAL `b936aba52eedb2afa97f25099d2fd26a4a06b609` refactor(Script5): simplify CTheScripts::UpdateObjectIndices
+- 2026-12-24 19:55 NOT IDENTICAL `088346dc05faec7d0b2770b6c2cfa2642052d552` refactor(CollisionTestLine): simplify CCollision::TestVerticalLineBox: not the same code in src/collision/CollisionTestLine.cpp: CCollision::TestVerticalLineBox differs
+- 2026-12-24 19:54 NOT IDENTICAL `fafb6f2c65db206123864ee58f44d5597622c5b0` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-24 19:53 IDENTICAL `b21619ea73f9dfc763722a8b1570996f99161372` refactor(CameraControl): simplify CCamera::CamControl
+- 2026-12-24 19:52 NOT IDENTICAL `55eee8826ea20a82256beafdd151b12c891df798` refactor(CameraControl): simplify ChooseModeInVehicleInGarage: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-24 19:51 NOT IDENTICAL `8f8439e2a797cf9a042ee48107bf0fab2263c49f` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-24 19:50 NOT IDENTICAL `3e48344337c11edf3ac15b9580c96445cd92ccc8` refactor(CameraControl): simplify CCamera::CamControl: not the same code in src/core/CameraControl.cpp: CCamera::CamControl differs
+- 2026-12-24 19:48 NOT IDENTICAL `e6b021f2c14472e95cc535a953731b787f9cb559` refactor(Renderer): simplify CRenderer::RequestObjectsInFrustum: not the same code in src/renderer/Renderer.cpp: CRenderer::RequestObjectsInFrustum differs; CRenderer::RequestObjectsInFrustum is new; CRenderer::ScanWorld differs; CRenderer::ScanWorld is gone and 1 more
+- 2026-12-24 19:46 IDENTICAL `5d0a42e004904a4f39953f2ada3a6d4a7020c18a` refactor(Weather): simplify UpdateRain
+- 2026-12-24 19:44 IDENTICAL `40b9ed4cca2ecd38449258b78c6088ff0d8a41bc` refactor(VehicleModelInfo): simplify CVehicleModelInfo::PreprocessHierarchy
+- 2026-12-24 19:44 IDENTICAL `67a001c6f32eb0e525092bbc8f50f863fe26cbe1` refactor(Clouds): simplify CClouds::Render
 
 **New evidence "replayed lines"** (2026-12-23): where runs execute every line a step changes or adds,
 the compiled code need not stay identical. Copy `tools/` and `docs/refactoring/` from `origin/campaign/win-01` as files (never merge it); `step.py` then finds it out
