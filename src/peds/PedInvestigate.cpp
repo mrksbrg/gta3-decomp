@@ -22,6 +22,15 @@
 #include "WaterLevel.h"
 #include "World.h"
 
+static void
+StartLookingAtEvent(CPed *ped)
+{
+	if (ped->m_eventType >= EVENT_ICECREAM)
+		ped->m_lookTimer = 0;
+	else
+		CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSCOWER, 4.0f);
+}
+
 void
 CPed::SetInvestigateEvent(eEventType event, CVector2D pos, float distanceToCountDone, uint16 time, float angle)
 {
@@ -37,10 +46,7 @@ CPed::SetInvestigateEvent(eEventType event, CVector2D pos, float distanceToCount
 	m_distanceToCountSeekDone = distanceToCountDone;
 	m_fAngleToEvent = angle;
 
-	if (m_eventType >= EVENT_ICECREAM)
-		m_lookTimer = 0;
-	else
-		CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_HANDSCOWER, 4.0f);
+	StartLookingAtEvent(this);
 
 }
 
