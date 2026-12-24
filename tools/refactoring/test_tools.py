@@ -212,6 +212,19 @@ def compiler():
 class Identical(unittest.TestCase):
     OLD = "#ifdef A\nint\nF(int a)\n{\n\treturn a;\n}\n#else\nint x;\n#endif\n"
 
+    def test_static_variables_in_other_blocks(self):
+        """A block fewer before a static variable renames it; another variable's use still shows."""
+        try:
+            cc = identical.Compiler()
+        except (RuntimeError, OSError):
+            self.skipTest("no build with this compiler here")
+        old = "int g(int*);\nint f(int a)\n{\n\tif(a){ g(0); }\n\tif(a > 2){ static int n; g(&n); }\n\tif(a > 3){ static int n; return g(&n); }\n\treturn 1;\n}\n"
+        one, two = "\tif(a > 2){ static int n; g(&n); }\n", "\tif(a > 3){ static int n; return g(&n); }\n"
+        go = lambda text: identical.compile_text(cc, "src/core/World.cpp", text.encode())  # noqa: E731
+        self.assertEqual(identical.differences(go(old), go(old.replace("if(a){ g(0); }", "if(a) g(0);"))), [])
+        shared = old.replace(one, "\tstatic int n;\n" + one.replace("static int n; ", "")).replace(two, two.replace("static int n; ", ""))
+        self.assertNotEqual(identical.differences(go(old), go(shared)), [])
+
     def test_switched_off_code(self):
         a, seen = self.OLD, {2, 3, 4, 5, 6}
         self.assertIsNone(identical.first_change(identical.unseen(a, seen), identical.unseen(a.replace("return a", "return +a"), seen)))
