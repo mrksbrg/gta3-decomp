@@ -330,10 +330,16 @@ ClearMissionScripts(void)
 	CTheScripts::LargestMissionScriptSize = 0;
 }
 
-void CTheScripts::Init()
+static void
+ClearScriptSpace(void)
 {
 	for (int i = 0; i < SIZE_SCRIPT_SPACE; i++)
-		ScriptSpace[i] = 0;
+		CTheScripts::ScriptSpace[i] = 0;
+}
+
+void CTheScripts::Init()
+{
+	ClearScriptSpace();
 	pActiveScripts = pIdleScripts = nil;
 	for (int i = 0; i < MAX_NUM_SCRIPTS; i++){
 		ScriptsArray[i].Init();
