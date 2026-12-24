@@ -369,6 +369,12 @@ ContinueMove(CPed *ped, CAnimBlendAssociation *currentAssoc, float animTime, Fig
 	}
 }
 
+static bool
+IsInReach(float distance, float neededTurn, float maxDistance, float maxTurn)
+{
+	return distance < maxDistance && neededTurn < maxTurn;
+}
+
 void
 CPed::Fight(void)
 {
@@ -488,8 +494,7 @@ CPed::Fight(void)
 							canAffectMultiplePeople = false;
 						} else if (nearPedDist >= 1.3f || neededTurn >= DEGTORAD(55.0f) || hasShoppingBags) {
 
-							if (nearPedDist < 1.7f
-								&& neededTurn < DEGTORAD(35.0f)
+							if (IsInReach(nearPedDist, neededTurn, 1.7f, DEGTORAD(35.0f))
 								&& (canKick || hasShoppingBags)) {
 
 								ChooseKick(hasShoppingBags, canRoundhouse, nextFightMove);
