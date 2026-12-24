@@ -134,11 +134,17 @@ CCarCtrl::ChoosePoliceCarModel(void)
 	return MI_POLICE;
 }
 
+static bool
+AreGangCarsLoaded(int32 gang)
+{
+	return CStreaming::HasModelLoaded(MI_GANG01 + 2 * gang) &&
+		CStreaming::HasModelLoaded(MI_GANG02 + 2 * gang);
+}
+
 int32
 CCarCtrl::ChooseGangCarModel(int32 gang)
 {
-	if (CStreaming::HasModelLoaded(MI_GANG01 + 2 * gang) &&
-		CStreaming::HasModelLoaded(MI_GANG02 + 2 * gang))
+	if (AreGangCarsLoaded(gang))
 		return CGangs::GetGangVehicleModel(gang);
 	return -1;
 }
