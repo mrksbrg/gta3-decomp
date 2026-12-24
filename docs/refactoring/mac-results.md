@@ -277,6 +277,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 20:47 IDENTICAL `7994288482abb03b4af45708d9985d7b30bbf83c` refactor(RwHelper): simplify CameraSize
 - 2026-12-24 20:46 IDENTICAL `3628b32a895171142411f87685643ef652b56eff` Revert "refactor(RwHelper): simplify CameraSize"
 - 2026-12-24 20:45 IDENTICAL `0f863f6412749af5422e64fbe603d6c675b38562` refactor(CollisionTestLine): simplify CCollision::TestVerticalLineBox
 - 2026-12-24 20:44 NOT IDENTICAL `f0d8e121936e0a35fb221b74327ad10ad0cde3b8` refactor(Restart): simplify CRestart::FindClosestPoliceRestartPoint: not the same code in src/control/Restart.cpp: CRestart::FindClosestPoliceRestartPoint differs
