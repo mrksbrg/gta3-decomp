@@ -931,6 +931,18 @@ RedrawPlayingGame(void)
 	}
 }
 
+static void
+PressKey(const LPARAM &lParam, const WPARAM &wParam)
+{
+	RsKeyCodes ks;
+	
+	if ( _InputTranslateKey(&ks, lParam, wParam) )
+		RsKeyboardEventHandler(rsKEYDOWN, &ks);
+
+	if ( wParam == VK_SHIFT )
+		_InputTranslateShiftKeyUpDown(&ks);
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1049,13 +1061,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 
 		case WM_KEYDOWN:
 		{
-			RsKeyCodes ks;
-			
-			if ( _InputTranslateKey(&ks, lParam, wParam) )
-				RsKeyboardEventHandler(rsKEYDOWN, &ks);
-
-			if ( wParam == VK_SHIFT )
-				_InputTranslateShiftKeyUpDown(&ks);
+			PressKey(lParam, wParam);
 #ifdef FIX_BUGS
 			break;
 #else
