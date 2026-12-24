@@ -1093,6 +1093,19 @@ ScanSectorsInView(RwV2d *poly, CVector *vectors, float f)
 	}
 }
 
+static void
+ContainFarCorners(CRect &rect, CVector *vectors)
+{
+	LimitFrustumVector(vectors[CORNER_FAR_TOPLEFT], vectors[CORNER_CAM], -100.0f);
+	rect.ContainPoint(vectors[CORNER_FAR_TOPLEFT]);
+	LimitFrustumVector(vectors[CORNER_FAR_TOPRIGHT], vectors[CORNER_CAM], -100.0f);
+	rect.ContainPoint(vectors[CORNER_FAR_TOPRIGHT]);
+	LimitFrustumVector(vectors[CORNER_FAR_BOTRIGHT], vectors[CORNER_CAM], -100.0f);
+	rect.ContainPoint(vectors[CORNER_FAR_BOTRIGHT]);
+	LimitFrustumVector(vectors[CORNER_FAR_BOTLEFT], vectors[CORNER_CAM], -100.0f);
+	rect.ContainPoint(vectors[CORNER_FAR_BOTLEFT]);
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1141,14 +1154,7 @@ CRenderer::ScanWorld(void)
 	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
 		CRect rect;
 		int x1, x2, y1, y2;
-		LimitFrustumVector(vectors[CORNER_FAR_TOPLEFT], vectors[CORNER_CAM], -100.0f);
-		rect.ContainPoint(vectors[CORNER_FAR_TOPLEFT]);
-		LimitFrustumVector(vectors[CORNER_FAR_TOPRIGHT], vectors[CORNER_CAM], -100.0f);
-		rect.ContainPoint(vectors[CORNER_FAR_TOPRIGHT]);
-		LimitFrustumVector(vectors[CORNER_FAR_BOTRIGHT], vectors[CORNER_CAM], -100.0f);
-		rect.ContainPoint(vectors[CORNER_FAR_BOTRIGHT]);
-		LimitFrustumVector(vectors[CORNER_FAR_BOTLEFT], vectors[CORNER_CAM], -100.0f);
-		rect.ContainPoint(vectors[CORNER_FAR_BOTLEFT]);
+		ContainFarCorners(rect, vectors);
 		x1 = CWorld::GetSectorIndexX(rect.left);
 		if(x1 < 0) x1 = 0;
 		x2 = CWorld::GetSectorIndexX(rect.right);
