@@ -59,6 +59,12 @@ IsRunOver(CPed *ped, CVehicle *car, float impulse)
 	return (impulse > 12.0f || car->GetModelIndex() == MI_TRAIN) && !ped->IsPlayer();
 }
 
+static bool
+IsAlreadyFalling(CPed *ped)
+{
+	return ped->m_nPedState == PED_FALL || ped->m_nPedState == PED_DIE;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -68,7 +74,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 	PedNode nodeToDamage;
 	eWeaponType killMethod;
 
-	if (m_nPedState == PED_FALL || m_nPedState == PED_DIE) {
+	if (IsAlreadyFalling(this)) {
 		if (!this->m_pCollidingEntity || car->GetStatus() == STATUS_PLAYER)
 			this->m_pCollidingEntity = car;
 		return;
