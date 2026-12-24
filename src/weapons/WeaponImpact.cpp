@@ -66,6 +66,12 @@ PlayHitSound(CEntity *victim, CColPoint *point)
 	}
 }
 
+static bool
+CountsAsHit(CEntity *victim)
+{
+	return victim->IsPed() || victim->IsVehicle();
+}
+
 static void
 CountHitOfPlayer(CEntity *shooter, CEntity *victim)
 {
@@ -73,7 +79,7 @@ CountHitOfPlayer(CEntity *shooter, CEntity *victim)
 	{
 		if ( shooter == FindPlayerPed() )
 		{
-			if ( victim->IsPed() || victim->IsVehicle() )
+			if ( CountsAsHit(victim) )
 				CStats::InstantHitsHitByPlayer++;
 		}
 	}
