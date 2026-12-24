@@ -162,6 +162,14 @@ TiltUpVector(CCam *cam, float UpAngle)
 	return UpAngle;
 }
 
+static void
+MoveSourceAlongSpline(CCam *cam, uint32 &ArrayMarkerSource, uint32 uiTime)
+{
+	while(uiTime >= (TheCamera.m_arrPathArray[2].m_arr_PathData[ArrayMarkerSource] - TheCamera.m_arrPathArray[2].m_arr_PathData[1])*1000.0f)
+		ArrayMarkerSource += 10;
+	FindSplinePathPositionVector(&cam->Source, TheCamera.m_arrPathArray[2].m_arr_PathData, uiTime, ArrayMarkerSource);
+}
+
 void
 CCam::Process_FlyBy(const CVector&, float, float, float)
 {
@@ -195,9 +203,7 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 	if(uiTime < uiFinishTime){
 		TheCamera.m_fPositionAlongSpline = (float) uiTime / uiFinishTime;
 
-		while(uiTime >= (TheCamera.m_arrPathArray[2].m_arr_PathData[ArrayMarkerSource] - TheCamera.m_arrPathArray[2].m_arr_PathData[1])*1000.0f)
-			ArrayMarkerSource += 10;
-		FindSplinePathPositionVector(&Source, TheCamera.m_arrPathArray[2].m_arr_PathData, uiTime, ArrayMarkerSource);
+		MoveSourceAlongSpline(this, ArrayMarkerSource, uiTime);
 
 		while(uiTime >= (TheCamera.m_arrPathArray[3].m_arr_PathData[ArrayMarkerFront] - TheCamera.m_arrPathArray[3].m_arr_PathData[1])*1000.0f)
 			ArrayMarkerFront += 10;
