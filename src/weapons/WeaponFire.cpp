@@ -198,6 +198,14 @@ StartReload(CWeapon *weapon, CEntity *shooter)
 	}
 }
 
+static void
+SetOffDetonator(CWeapon *weapon, CEntity *shooter)
+{
+	CWorld::UseDetonator(shooter);
+	weapon->m_nAmmoTotal  = 1;
+	weapon->m_nAmmoInClip = weapon->m_nAmmoTotal;
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -289,9 +297,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_DETONATOR:
 			{
-				CWorld::UseDetonator(shooter);
-				m_nAmmoTotal  = 1;
-				m_nAmmoInClip = m_nAmmoTotal;
+				SetOffDetonator(this, shooter);
 				fired = true;
 
 				break;
