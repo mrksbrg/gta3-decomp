@@ -50,11 +50,11 @@ C_PcSave::SaveSlot(int32 slot)
 		if (!IsQuickSave)
 #endif
 			DoGameSpecificStuffBeforeSave();
-		if (GenericSave(file)) {
-			if (!!CFileMgr::CloseFile(file))
-				nErrorCode = SAVESTATUS_ERR_SAVE_CLOSE;
-			return true;
-		}
+		if (!GenericSave(file))
+			return false;
+		if (!!CFileMgr::CloseFile(file))
+			nErrorCode = SAVESTATUS_ERR_SAVE_CLOSE;
+		return true;
 
 		return false;
 	}
