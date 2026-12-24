@@ -219,15 +219,6 @@ CPostFX::Close(void)
 }
 
 static void
-SetScreenColour(int32 r, int32 g, int32 b, int32 a)
-{
-	RwIm2DVertexSetIntRGBA(&Vertex[0], r, g, b, a);
-	RwIm2DVertexSetIntRGBA(&Vertex[1], r, g, b, a);
-	RwIm2DVertexSetIntRGBA(&Vertex[2], r, g, b, a);
-	RwIm2DVertexSetIntRGBA(&Vertex[3], r, g, b, a);
-}
-
-static void
 SetUpOverlay(RwRaster *raster)
 {
 	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, raster);
@@ -248,7 +239,10 @@ CPostFX::RenderOverlayBlur(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 {
 	SetUpOverlay(pFrontBuffer);
 
-	SetScreenColour(r, g, b, a);
+	RwIm2DVertexSetIntRGBA(&Vertex[0], r, g, b, a);
+	RwIm2DVertexSetIntRGBA(&Vertex[1], r, g, b, a);
+	RwIm2DVertexSetIntRGBA(&Vertex[2], r, g, b, a);
+	RwIm2DVertexSetIntRGBA(&Vertex[3], r, g, b, a);
 
 	DrawOverlay();
 }
@@ -264,7 +258,10 @@ CPostFX::RenderOverlaySimple(RwCamera *cam, int32 r, int32 g, int32 b, int32 a)
 	b *= 0.6f;
 	a *= 0.6f;
 
-	SetScreenColour(r, g, b, a);
+	RwIm2DVertexSetIntRGBA(&Vertex[0], r, g, b, a);
+	RwIm2DVertexSetIntRGBA(&Vertex[1], r, g, b, a);
+	RwIm2DVertexSetIntRGBA(&Vertex[2], r, g, b, a);
+	RwIm2DVertexSetIntRGBA(&Vertex[3], r, g, b, a);
 
 	DrawOverlay();
 }
