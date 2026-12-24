@@ -257,6 +257,13 @@ StopFriction(CPhysical *physical)
 	physical->bHasContacted = false;
 }
 
+static void
+KeepHardestHit(float impulseA, float impulseB, float &maxImpulseA, float &maxImpulseB)
+{
+	if(impulseA > maxImpulseA) maxImpulseA = impulseA;
+	if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -428,8 +435,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
 							continue;
 
-						if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-						if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
@@ -451,8 +457,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
 							continue;
 
-						if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-						if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
@@ -478,8 +483,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
 							continue;
 
-						if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-						if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
@@ -501,8 +505,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
 							continue;
 
-						if(impulseA > maxImpulseA) maxImpulseA = impulseA;
-						if(impulseB > maxImpulseB) maxImpulseB = impulseB;
+						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
