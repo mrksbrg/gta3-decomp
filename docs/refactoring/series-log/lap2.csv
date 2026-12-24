@@ -135,4 +135,4 @@ lap2-133,src/weapons/WeaponSpread.cpp,smell FireShotgun does everything in one f
 lap2-134,src/weapons/WeaponInstantHit.cpp,smell FireInstantHit does everything in one function,2026-12-24 11:00,019abe2562,7.95,7,2026-12-24 11:03,c12bb9a6d3,8.05,kept
 lap2-135,src/weapons/ExplosionAdd.cpp,smell AddExplosion does everything in one function,2026-12-24 11:16,8b655062be,8.14,7,2026-12-24 11:19,b524689d78,8.36,kept
 lap2-136,src/renderer/HudDraw.cpp,smell CHud::Draw draws the whole screen in one function,2026-12-24 11:36,9b2acebf57,3.67,13,2026-12-24 11:45,7c043a801f,3.81,kept
-lap2-137,src/control/PathLinks.cpp,smell The functions that link the nodes have many branches,2026-12-24 11:46,f471b3418b,5.51,,,,,open
+lap2-137,src/control/PathLinks.cpp,smell The functions that link the nodes have many branches,2026-12-24 11:46,f471b3418b,5.51,13,2026-12-24 11:47,ac152716fd,6.93,kept
