@@ -294,6 +294,14 @@ IsAtEndOfAttackAnim(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime
 	return weaponAnimTime > animLoopEnd || !weaponAnimAssoc->IsRunning() && ourWeapon->m_eWeaponFire != WEAPON_FIRE_PROJECTILE;
 }
 
+static bool
+KeepsAttacking(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime, float animLoopEnd)
+{
+	return weaponAnimTime - 2.0f * weaponAnimAssoc->timeStep <= animLoopEnd
+		&& (ped->bIsAttacking || CTimer::GetTimeInMilliseconds() < ped->m_shootTimer)
+		&& ped->GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING;
+}
+
 void
 CPed::Attack(void)
 {
@@ -418,9 +426,7 @@ CPed::Attack(void)
 	// Anim loop end, either start the loop again or finish the attack
 	if (IsAtEndOfAttackAnim(weaponAnimAssoc, weaponAnimTime, animLoopEnd, ourWeapon)) {
 
-		if (weaponAnimTime - 2.0f * weaponAnimAssoc->timeStep <= animLoopEnd
-			&& (bIsAttacking || CTimer::GetTimeInMilliseconds() < m_shootTimer)
-			&& GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING) {
+		if (KeepsAttacking(this, weaponAnimAssoc, weaponAnimTime, animLoopEnd)) {
 
 			weaponAnim = weaponAnimAssoc->animId;
 			if (ourWeapon->m_eWeaponFire != WEAPON_FIRE_MELEE || CheckForPedsOnGroundToAttack(this, nil) < PED_ON_THE_FLOOR) {
