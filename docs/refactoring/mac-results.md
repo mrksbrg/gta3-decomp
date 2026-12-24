@@ -18,6 +18,25 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 ## Rounds, newest first
 
 - 2026-12-24 06:24 NOT PROVEN: undo 7facb43116c12576a803087be32602e80f2139ac (screendroplets, ScreenDroplets::MoveDrop, AddTraceIfMovedFar). No fault is known and all runs passed, but the proof is missing: the lines are executed by no run of the new measurement of master, or only by runs that the coverage build plays otherwise than the game's build. The compiled code differs as well. Undo it in your newest branch that is not frozen, or do it again so that the code stays identical
+- 2026-12-24 06:32 NOT READY: campaign/mac-04 at dafd4874e9c60fd0d1964037ce6e6a9603c2e0e1 passed 112 of 112, but holds the commits to undo above or below this line
+- 2026-12-24 06:32 PASSED: campaign/lap2-07 at 7dae04fc08 and campaign/mac-04 at dafd4874e9, merged together with master b8e6ab6d70, 112 of 112
+- 2026-12-24 06:22 FAILED: undo f155d71b1b8572f449490d0d313bb66ead389b03, refused: not the same code in src/renderer/Renderer.cpp: RequestOrHide is new; CRenderer::SetupEntityVisibility differs
+- 2026-12-24 06:22 FAILED: undo 81af40a15032dcb7c6f0685ce0eba2b6f1951328, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-24 06:22 FAILED: undo d3db39903545bc8bce089bc4a8940e7c4d7fed88, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; CPlaceable::SetOrientation is new
+- 2026-12-24 06:22 FAILED: undo bcfefc93e212395063c2fd01a056ac9cbfc0ea14, refused: not the same code in src/extras/custompipes.cpp: CustomPipes::ReadTweakValueTable differs
+- 2026-12-24 06:22 FAILED: undo 9464d79a0edd1a25f04acfc758ca3d44393b6bb0, refused: not the same code in src/control/SceneEditSelect.cpp: GiveSelectedWeapon is new; CSceneEdit::SelectWeapon differs
+- 2026-12-24 06:22 FAILED: undo 2e97404d97d8d351cf8420cadf35340c3526cef4, refused: not the same code in src/extras/postfx.cpp: CPostFX::Render differs; CPostFX::Render is gone; CPostFX::RenderOverlayBlur differs; CPostFX::RenderOverlaySimple differs and 1 more
+- 2026-12-24 06:22 FAILED: undo f4b3d6cc205283300e3fd8098c6fdd35b47def14, refused: not the same code in src/control/Script4World.cpp: CTheScripts::AddToBuildingSwapArray differs; CTheScripts::AddToInvisibilitySwapArray differs
+- 2026-12-24 06:22 FAILED: undo 888db782944a4b71aeaead57393f50c1f47b5236, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; CPlaceable::SetOrientation is gone
+- 2026-12-24 06:22 FAILED: undo 8a77e50ec36e87972a45e2dfc16e75089b9f467c, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-24 06:22 FAILED: undo 2b745d5f76e5e6e20c8c386769d3b7aac8ada742, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
+- 2026-12-24 06:22 FAILED: undo 71e54865ca284b6f04e40e6472b9bd178cbceafe, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ReInitialise differs; ClearMovieCommands is new
+- 2026-12-24 06:22 FAILED: undo c1fae8bcb9ec909a1dcdae73d2cae38d4b1c07c3, refused: not the same code in src/renderer/ParticleAdd.cpp: CParticle::AddParticle differs; CParticle::AddParticle is gone; AddParticleErrors is new; CGeneral::GetRandomNumberInRange is gone
+- 2026-12-24 06:22 FAILED: undo bbb0a629d0ad6273faacf5bc2c6b54600bff9562, refused: not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead1 differs; RwTexDictionaryGtaStreamRead1 is gone; RwTexDictionaryGtaStreamRead2 differs; RwTexDictionaryGtaStreamRead differs and 1 more
+- 2026-12-24 06:22 FAILED: undo 630418592ae05f331e48b5c149a7bcf33e6dc64c, refused: not the same code in src/fakerw/fake.cpp: RwStreamOpen differs; ??_C@_0CJ@IEFBJLL@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is new; ??_C@_0CJ@KADKHOC@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is gone; ??_C@_0CJ@LMBMNNF@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is new and 1 more
+- 2026-12-24 06:22 FAILED: undo 7f17bf45dcb140d291f1fcafbdfba78d527716b3, refused: not the same code in src/fakerw/fake.cpp: ??_C@_0CJ@KADKHOC@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is new; ??_C@_0CJ@MCNKCNOK@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is gone; ??_C@_0CJ@MJIGGKNH@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is new; ??_C@_0CJ@PKHCGCGC@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is gone and 1 more
+- 2026-12-24 06:22 FAILED: undo e445ffd8b83b4481640ac900695e806930b09f8a, refused: not the same code in src/renderer/RendererCull.cpp: CRenderer::IsEntityCullZoneVisible differs
+- 2026-12-24 06:22 FAILED: undo 669d9a7f15da1f8a5054ccfdbc9a359a17264f9c, refused: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessGarages differs
 - 2026-12-24 05:37 FAULT IN MASTER: undo dfc83c7ff3240db4f2a6a2c92cd7ce1d0ae154ae (Clouds, CClouds::Render) in your newest branch. `hilight` is only set when a cloud is on the screen. The old code read it only then; the new helper RenderCloudHighlights gets it handed over always, which is undefined behaviour. No run crashes from it. If the revert conflicts, hand `hilight` over by reference
 - 2026-12-24 05:12 NOT READY: campaign/mac-04 at 5aebb5df75b1eecc3e78cef4a002930d79adfef4 passed 112 of 112, but holds the commits to undo above or below this line
 - 2026-12-24 05:02 FAILED: undo 1829647de8bbff0b022491f1a81dfacdb9cfdb58, refused: src/animation/CutsceneMgr.cpp:400 is outside functions and no plain declaration: enum {
@@ -681,3 +700,69 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `cc59f5fe1dad9556446feeb11f269c47f4c73ba6` | refactor(RendererCull): simplify CRenderer::IsEntityCullZoneVisible | text and compiled code | refused: not the same code in src/renderer/RendererCull.cpp: CRenderer::IsEntityCullZoneVisible differs |
 | `1829647de8bbff0b022491f1a81dfacdb9cfdb58` | refactor(CutsceneMgr): simplify CCutsceneMgr::Update | text and compiled code | refused: src/animation/CutsceneMgr.cpp:400 is outside functions and no plain declaration: enum { |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..5aebb5df75b1eecc3e78cef4a002930d79adfef4` | 478 commits | all 112 runs, merged with master only; s57_seed1 differed once: diverged at frame 1239; again 0 of 20, base 0 of 20 | passed |
+| `ec657ac790a4e7c034a5f203db1f9bbc939e6437` | refactor(Garages): split src/control/GaragesControl.cpp, src/control/GaragesSetup.cpp off | identical code | passed |
+| `b68afab701ae687fe35354fe6ebc4dc068d20ba1` | refactor(Script5): simplify SendPedInCarOnTheirWay | identical code | passed |
+| `a521d14759eabbeba45163f5a37f95f147f850e2` | refactor(GaragesSave): simplify CGarage::StoreAndRemoveCarsForThisHideout | identical code | passed |
+| `b2132f530ba57ec1ae27ad5d05baa35b5c17dc77` | refactor(AnimBlendNode): simplify CAnimBlendNode::Update | identical code | passed |
+| `c06221e21cd07dc2b9ac1e49338765afb450a9f8` | refactor(SceneEditSelect): simplify CSceneEdit::SelectWeapon | identical code | passed |
+| `85c847806581f02db51f67dcf5b806c54ccf6704` | refactor(SceneEditSelect): simplify CSceneEdit::SelectWeapon | identical code | passed |
+| `b127002fa111ff8dd7ca7bcc6fa7e69027f76792` | refactor(Restart): simplify CRestart::FindClosestPoliceRestartPoint | identical code | passed |
+| `37a282c172481a6daa34763865f3989ce4396cd7` | refactor(Script4World): simplify CTheScripts::AddScriptSphere | identical code | passed |
+| `05e82bce4f5f0bda7e6c9cc23dd604877e7051ed` | refactor(GaragesTest): simplify CGarage::CountCarsWithCenterPointWithinGarage | identical code | passed |
+| `f2bcd9587bae565fc524f743fd604eb6b22904b3` | refactor(GaragesTest): simplify CGarage::IsAnyOtherCarTouchingGarage | identical code | passed |
+| `f43f052c4edf2f9fa564041565539a8acd2e274b` | refactor(GaragesSave): simplify CGarage::TidyUpGarageClose | identical code | passed |
+| `3749635ad3bc82eb27ce46d304dea95684beaa84` | refactor(SceneEdit): simplify CSceneEdit::ReInitialise | identical code | passed |
+| `691999bd92f3d31cb786a8eec11f80f244b1c2cd` | refactor(SceneEdit): simplify CSceneEdit::ReInitialise | identical code | passed |
+| `dec54d6230412ef91ca21220989c2a319d85109d` | refactor(SceneEdit): simplify NextValidModelId | identical code | passed |
+| `966ac92ca07166e809dd2f8000ad6badd6048f7a` | refactor(ClumpRead): simplify GeometryListStreamRead1 | identical code | passed |
+| `5e94fc181ffd7029ed50ae45185c73dc52b907cd` | refactor(Weather): simplify UpdateWetRoads | identical code | passed |
+| `be121c8c6be1b76f724fc90bd901c2bdee8b9166` | refactor(Renderer): simplify CRenderer::SetupEntityVisibility | identical code | passed |
+| `652abf097621c97bbcc1a910c5fdded5f35a40fe` | refactor(Script): simplify CTheScripts::Process | identical code | passed |
+| `1cba29e732de517a079e7679ec064213221a949d` | refactor(Script5): simplify CRunningScript::DoDeatharrestCheck | identical code | passed |
+| `543aa1b2026099f82b721af8ced1c7194232ab6b` | refactor(SceneEditSelect): simplify CSceneEdit::SelectWeapon | identical code | passed |
+| `317683ccfad7c81cec755e88c992d7f115a508c9` | refactor(SceneEditSelect): simplify CSceneEdit::SelectActor2 | identical code | passed |
+| `26d91cb34042ccface5d4d3533b502090d68ee02` | refactor(OnscreenTimer): simplify COnscreenTimer::AddCounter | identical code | passed |
+| `675982684665a76f1e634d52f917d79c05c8c779` | refactor(OnscreenTimer): simplify COnscreenTimer::ClearCounter | identical code | passed |
+| `9356913ab8cf249abe8baf16d03671d99a50d582` | refactor(OnscreenTimer): simplify COnscreenTimer::ClearClock | identical code | passed |
+| `80e34f3926bbd7fc30f18661c497bdb03cbec076` | refactor(OnscreenTimer): simplify COnscreenTimer::AddClock | identical code | passed |
+| `8bee4d2183426cfc833c181e96a84675c6f8532e` | refactor(OnscreenTimer): simplify COnscreenTimer::AddCounter | identical code | passed |
+| `12a27eb0abefa8d3e80d49be60fea77ff34b61d4` | refactor(custompipes): simplify ReadTweakValueTable | identical code | passed |
+| `81bc471868e625bea9d04aa916a138daeb214ea9` | refactor(TexRead): simplify CreateTxdImageForVideoCard | identical code | passed |
+| `1a99630dd068acc995fd9bc94429f767d6c0e730` | refactor(TexRead): simplify CreateTxdImageForVideoCard | identical code | passed |
+| `af5f0251c1bda2354f6b00907c34236b507ccb42` | refactor(postfx): simplify CPostFX::Render | identical code | passed |
+| `156f252911f79fffa08975c4284a104f83473e52` | refactor(ParticleAdd): simplify CParticle::AddParticle | identical code | passed |
+| `7aa55e5fe7f352760f7bac7465e77784d9541762` | refactor(ParticleAdd): simplify CParticle::AddParticle | identical code | passed |
+| `d0c2c7856643e65343f40a5271bc9f6c14b4184d` | refactor(ParticleAdd): simplify CParticle::AddParticle | identical code | passed |
+| `f04d0bcf6f0817a65be0611bb6bed09b2fa91810` | refactor(ParticleRender): simplify CParticle::Render | identical code | passed |
+| `587cffc9f8813adece674f0b6130e15bedaa9ec0` | refactor(SceneEdit): simplify CSceneEdit::Draw | identical code | passed |
+| `f8c7717cc1abe6344f33eebc2fc34afa83a93665` | refactor(Renderer): simplify CRenderer::SetupEntityVisibility | identical code | passed |
+| `d00efecf356dd7fbbda3ce5535212739c0f7e313` | refactor(Renderer): simplify CRenderer::RenderRoads | identical code | passed |
+| `37b0b9e3302788a43c4d135f83cc1b4bd2bda517` | refactor(Renderer): simplify CRenderer::SetupBigBuildingVisibility | identical code | passed |
+| `a0af2da8fd54fa63053ba036de6480ef5bf12ad9` | refactor(GaragesCollect): simplify CGarage::DoesCraigNeedThisCar | identical code | passed |
+| `748af4178531c3d6f4409710449720b0d0c70163` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::PreprocessHierarchy | identical code | passed |
+| `13e0cbd3f942b477ff57d900bca0a39988e10b22` | refactor(PCSave): simplify C_PcSave::PopulateSlotInfo | identical code | passed |
+| `559ff3420408ab0eff9ea80bb609fad2539a64be` | refactor(postfx): simplify CPostFX::RenderOverlayBlur | identical code | passed |
+| `82c77bd996edae7533cb8bc44d3ddd90462c5c9a` | refactor(postfx): simplify CPostFX::RenderOverlayBlur | identical code | passed |
+| `4389e38bddf62119e7223b7bba4a0d4fc934641d` | refactor(postfx): simplify CPostFX::RenderOverlaySimple | identical code | passed |
+| `0781ed186b9473fd5aa9aad76eaf139c9f429bc0` | refactor(ParticleAdd): simplify CParticle::AddParticle | identical code | passed |
+| `29eb298cf56a0c8633e10a3bba322568125050c2` | refactor(GaragesDoors): simplify CGarage::FindDoorsEntitiesSectorList | identical code | passed |
+| `826ae077f75fe4f421c38b4cb81dac6eb635249c` | refactor(ClumpModelInfo): simplify CClumpModelInfo::SetClump | identical code | passed |
+| `24f1353c0a3d183639619a701792f4c6b4c3c959` | refactor(GaragesSave): simplify CGarages::Load | identical code | passed |
+| `669d9a7f15da1f8a5054ccfdbc9a359a17264f9c` | refactor(AudioLogicWorld): simplify cAudioManager::ProcessGarages | text and compiled code | refused: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessGarages differs |
+| `e445ffd8b83b4481640ac900695e806930b09f8a` | refactor(RendererCull): simplify CRenderer::IsEntityCullZoneVisible | text and compiled code | refused: not the same code in src/renderer/RendererCull.cpp: CRenderer::IsEntityCullZoneVisible differs |
+| `7f17bf45dcb140d291f1fcafbdfba78d527716b3` | refactor(fake): simplify RwStreamOpen | text and compiled code | refused: not the same code in src/fakerw/fake.cpp: ??_C@_0CJ@KADKHOC@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is new; ??_C@_0CJ@MCNKCNOK@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is gone; ??_C@_0CJ@MJIGGKNH@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is new; ??_C@_0CJ@PKHCGCGC@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is gone and 1 more |
+| `630418592ae05f331e48b5c149a7bcf33e6dc64c` | refactor(fake): simplify RwStreamOpen | text and compiled code | refused: not the same code in src/fakerw/fake.cpp: RwStreamOpen differs; ??_C@_0CJ@IEFBJLL@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is new; ??_C@_0CJ@KADKHOC@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is gone; ??_C@_0CJ@LMBMNNF@file?3?5ROOT?2src?2fakerw?2fake?4cpp?5@ is new and 1 more |
+| `bbb0a629d0ad6273faacf5bc2c6b54600bff9562` | refactor(TexRead): simplify RwTexDictionaryGtaStreamRead | text and compiled code | refused: not the same code in src/rw/TexRead.cpp: RwTexDictionaryGtaStreamRead1 differs; RwTexDictionaryGtaStreamRead1 is gone; RwTexDictionaryGtaStreamRead2 differs; RwTexDictionaryGtaStreamRead differs and 1 more |
+| `c1fae8bcb9ec909a1dcdae73d2cae38d4b1c07c3` | refactor(ParticleAdd): simplify CParticle::AddParticle | text and compiled code | refused: not the same code in src/renderer/ParticleAdd.cpp: CParticle::AddParticle differs; CParticle::AddParticle is gone; AddParticleErrors is new; CGeneral::GetRandomNumberInRange is gone |
+| `71e54865ca284b6f04e40e6472b9bd178cbceafe` | refactor(SceneEdit): simplify CSceneEdit::ReInitialise | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ReInitialise differs; ClearMovieCommands is new |
+| `2b745d5f76e5e6e20c8c386769d3b7aac8ada742` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
+| `8a77e50ec36e87972a45e2dfc16e75089b9f467c` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
+| `888db782944a4b71aeaead57393f50c1f47b5236` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; CPlaceable::SetOrientation is gone |
+| `f4b3d6cc205283300e3fd8098c6fdd35b47def14` | refactor(Script4World): simplify CTheScripts::AddToBuildingSwapArray | text and compiled code | refused: not the same code in src/control/Script4World.cpp: CTheScripts::AddToBuildingSwapArray differs; CTheScripts::AddToInvisibilitySwapArray differs |
+| `2e97404d97d8d351cf8420cadf35340c3526cef4` | refactor(postfx): simplify CPostFX::RenderOverlayBlur | text and compiled code | refused: not the same code in src/extras/postfx.cpp: CPostFX::Render differs; CPostFX::Render is gone; CPostFX::RenderOverlayBlur differs; CPostFX::RenderOverlaySimple differs and 1 more |
+| `9464d79a0edd1a25f04acfc758ca3d44393b6bb0` | refactor(SceneEditSelect): simplify CSceneEdit::SelectWeapon | text and compiled code | refused: not the same code in src/control/SceneEditSelect.cpp: GiveSelectedWeapon is new; CSceneEdit::SelectWeapon differs |
+| `bcfefc93e212395063c2fd01a056ac9cbfc0ea14` | refactor(custompipes): simplify ReadTweakValueTable | text and compiled code | refused: not the same code in src/extras/custompipes.cpp: CustomPipes::ReadTweakValueTable differs |
+| `d3db39903545bc8bce089bc4a8940e7c4d7fed88` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs; CPlaceable::SetOrientation is new |
+| `81af40a15032dcb7c6f0685ce0eba2b6f1951328` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
+| `f155d71b1b8572f449490d0d313bb66ead389b03` | refactor(Renderer): simplify CRenderer::SetupEntityVisibility | text and compiled code | refused: not the same code in src/renderer/Renderer.cpp: RequestOrHide is new; CRenderer::SetupEntityVisibility differs |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..dafd4874e9c60fd0d1964037ce6e6a9603c2e0e1` | 588 commits | all 112 runs, merged with 7dae04fc08 | passed |
