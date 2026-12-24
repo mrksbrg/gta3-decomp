@@ -1015,6 +1015,15 @@ StartFast2DProvider(U32 &n, const uint8 &nNumberOfProviders)
 }
 #endif
 
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+KeepStreamLengths(const int32 *streamLength)
+{
+	for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
+		nStreamLength[i] = streamLength[i];
+}
+#endif
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1315,8 +1324,7 @@ cSampleManager::Initialise(void)
 		{
 			strcpy(m_szCDRomRootPath, rootpath);
 			
-			for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
-				nStreamLength[i] = streamLength[i];
+			KeepStreamLengths(streamLength);
 			
 			_bUseHDDAudio = TRUE;
 		}
