@@ -354,6 +354,17 @@ LoadTxdNow(int32 i)
 	CStreaming::FlushChannels();
 }
 
+static void
+PadToSector(int32 &size, int32 &num, RwStream *img, uint8 *buf)
+{
+	size /= CDSTREAM_SECTOR_SIZE;
+	if (num != 0) {
+		size++;
+		num = CDSTREAM_SECTOR_SIZE - num;
+		RwStreamWrite(img, buf, num);
+	}
+}
+
 bool
 CreateTxdImageForVideoCard()
 {
@@ -431,12 +442,7 @@ CreateTxdImageForVideoCard()
 			int32 size = STREAMTELL(img) - pos;
 			int32 num = size % CDSTREAM_SECTOR_SIZE;
 
-			size /= CDSTREAM_SECTOR_SIZE;
-			if (num != 0) {
-				size++;
-				num = CDSTREAM_SECTOR_SIZE - num;
-				RwStreamWrite(img, buf, num);
-			}
+			PadToSector(size, num, img, buf);
 
 			dirInfo.offset = pos / CDSTREAM_SECTOR_SIZE;
 			dirInfo.size = size;
