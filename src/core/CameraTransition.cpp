@@ -155,6 +155,16 @@ IsFollowOrSyphonCamActive(CCamera *camera)
 		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
 }
 
+static float
+FindBetaOffsetToEnterDoorUpsideDown(int door, float betaOffset)
+{
+	if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
+		betaOffset = -DEGTORAD(57.0f);
+	else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
+		betaOffset = DEGTORAD(57.0f);
+	return betaOffset;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -369,10 +379,7 @@ CCamera::StartTransition(int16 newMode)
 			Cams[ActiveCam].m_fTransitionBeta = targetBeta + betaOffset + PI;
 		}else{
 			if(((CVehicle*)pTargetEntity)->IsUpsideDown()){
-				if(door == CAR_DOOR_RF || door == CAR_DOOR_RR)
-					betaOffset = -DEGTORAD(57.0f);
-				else if(door == CAR_DOOR_LF || door == CAR_DOOR_LR)
-					betaOffset = DEGTORAD(57.0f);
+				betaOffset = FindBetaOffsetToEnterDoorUpsideDown(door, betaOffset);
 			}else{
 				betaOffset = FindBetaOffsetToEnterDoor(door, betaOffset);
 			}
