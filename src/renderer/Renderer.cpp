@@ -674,6 +674,13 @@ PrepareDistanceAndDamage(float &dist, CSimpleModelInfo *mi, CEntity *ent)
 		mi->m_isDamaged = true;
 }
 
+static bool
+IsPlayerVehicleInFirstPerson(CEntity *ent)
+{
+	return FindPlayerVehicle() == ent &&
+		TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON;
+}
+
 int32
 CRenderer::SetupEntityVisibility(CEntity *ent)
 {
@@ -700,8 +707,7 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 		}
 	}else{
 		if (mi->GetModelType() != MITYPE_SIMPLE) {
-			if(FindPlayerVehicle() == ent &&
-			   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON){
+			if(IsPlayerVehicleInFirstPerson(ent)){
 				// Player's vehicle in first person mode
 				if(IsHiddenInFirstPerson(ent)){
 					ent->bNoBrightHeadLights = true;
