@@ -81,25 +81,28 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 
 	for(node = list.first; node; node = node->next){
 		car = (CAutomobile*)node->item;
-		if(IsOtherCarToScan(this, car)){
-			car->m_scanCode = CWorld::GetCurrentScanCode();
+		if(!IsOtherCarToScan(this, car))
+			continue;
 
-			if(IsCarNearby(this, car)){
-				mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
+		car->m_scanCode = CWorld::GetCurrentScanCode();
 
-				for(i = 0; i < 4; i++){
-					if(HasWheelOnGround(car, i)){
-						CVector wheelPos;
-						CColSphere sph;
-						mi->GetWheelPosn(i, wheelPos);
-						matW2B = Invert(GetMatrix());
-						sph.center = matW2B * (car->GetMatrix() * wheelPos);
-						sph.radius = mi->m_wheelScale*0.25f;
-						if(CCollision::TestSphereBox(sph, colModel->boundingBox))
-							return 1;
-					}
-				}
-			}
+		if(!IsCarNearby(this, car))
+			continue;
+
+		mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
+
+		for(i = 0; i < 4; i++){
+			if(!HasWheelOnGround(car, i))
+				continue;
+
+			CVector wheelPos;
+			CColSphere sph;
+			mi->GetWheelPosn(i, wheelPos);
+			matW2B = Invert(GetMatrix());
+			sph.center = matW2B * (car->GetMatrix() * wheelPos);
+			sph.radius = mi->m_wheelScale*0.25f;
+			if(CCollision::TestSphereBox(sph, colModel->boundingBox))
+				return 1;
 		}
 	}
 	return 0;

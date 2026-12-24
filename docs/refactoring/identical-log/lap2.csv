@@ -1778,3 +1778,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,CheckForPedsOnGroundToAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPed::SetExitCar,src/peds/PedStartExitCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPopulation::AddToPopulation,src/peds/PopulationAdd.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CAutomobile::RcbanditCheck1CarWheels,src/vehicles/CarRcbandit.cpp,identical,19.44.35230,d06a7ceb3560,
