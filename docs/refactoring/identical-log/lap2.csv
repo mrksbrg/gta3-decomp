@@ -2297,3 +2297,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::ReactToPointGun,src/peds/PedReact.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAutomobile::RcbanditCheck1CarWheels,src/vehicles/CarRcbandit.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarRcbandit.cpp: ?$TSS0@?1??IsUnderWheel@@YA_NPEAVCAutomobile@@0PEAVCVehicleModelInfo@@H@Z@4HA is new; ?$TSS0@?1??RcbanditCheck1CarWheels@CAutomobile@@QEAAHAEAVCPtrList@@@Z@4HA is gone; matW2B in IsUnderWheel is new; matW2B in CAutomobile::RcbanditCheck1CarWheels is gone and 3 more
+2026-12-24,,E,CPhysical::ProcessControl,src/entities/Physical.cpp,identical,19.44.35230,d06a7ceb3560,
