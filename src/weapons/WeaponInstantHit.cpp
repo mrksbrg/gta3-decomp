@@ -162,6 +162,14 @@ PointsGunAtTarget(CPed *shooterPed)
 	return shooterPed->m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY;
 }
 
+static void
+AimAtFullRange(CVector *fireSource, CWeaponInfo *info, CVector &target)
+{
+	target -= *fireSource;
+	target *= info->m_fRange / target.Magnitude();
+	target += *fireSource;
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -204,9 +212,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 			AimAtThreat(shooter, shooterPed, target);
 
-			target -= *fireSource;
-			target *= info->m_fRange / target.Magnitude();
-			target += *fireSource;
+			AimAtFullRange(fireSource, info, target);
 
 			if ( inaccuracy != 0 )
 			{
