@@ -225,6 +225,27 @@ SmoothPedZoom(CCamera *cam)
 	}
 }
 
+static void
+SwitchToMode(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
+{
+	if(switchByJumpCut){
+		// PS2 just sets m_bCamDirectlyBehind here
+		if(!cam->m_bPlayerIsInGarage || cam->m_bJustCameOutOfGarage){
+			if(ReqMode != CCam::MODE_FOLLOWPED &&
+			   ReqMode != CCam::MODE_M16_1STPERSON &&
+			   ReqMode != CCam::MODE_SNIPER &&
+			   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
+			   !cam->m_bUseMouse3rdPerson)
+				cam->SetCameraDirectlyBehindForFollowPed_CamOnAString();
+		}
+		JumpCutToMode(cam, ReqMode);
+	}else if(!cam->m_bWaitForInterpolToFinish){
+		cam->StartTransition(ReqMode);
+		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -976,22 +997,7 @@ CCamera::CamControl(void)
 #endif
 
 		if((m_uiTransitionState == 0 || switchByJumpCut) && ReqMode != Cams[ActiveCam].Mode){
-			if(switchByJumpCut){
-				// PS2 just sets m_bCamDirectlyBehind here
-				if(!m_bPlayerIsInGarage || m_bJustCameOutOfGarage){
-					if(ReqMode != CCam::MODE_FOLLOWPED &&
-					   ReqMode != CCam::MODE_M16_1STPERSON &&
-					   ReqMode != CCam::MODE_SNIPER &&
-					   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
-					   !m_bUseMouse3rdPerson)
-						SetCameraDirectlyBehindForFollowPed_CamOnAString();
-				}
-				JumpCutToMode(this, ReqMode);
-			}else if(!m_bWaitForInterpolToFinish){
-				StartTransition(ReqMode);
-				pTargetEntity->RegisterReference(&pTargetEntity);
-				Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-			}
+			SwitchToMode(this, ReqMode, switchByJumpCut);
 		}else if(m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode){
 			bool startTransition = true;
 
