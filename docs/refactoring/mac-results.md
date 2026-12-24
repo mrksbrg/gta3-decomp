@@ -288,6 +288,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-25 00:05 NOT IDENTICAL `a3a7349bb09dc8009af66710570a4d012e27cc8a` refactor(AudioLogicWorld): simplify cAudioManager::ProcessGarages: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessGarages differs
 - 2026-12-25 00:05 IDENTICAL `6b84a579f09c53f3a7dc7f311c63e08ea0f49079` refactor(Train): simplify ProcessTrainAnnouncements
 - 2026-12-24 23:56 NOT IDENTICAL `907ec6ae39088b84863863c9586e095c640ebeb3` refactor(Skidmarks): simplify CSkidmarks::Render: not the same code in src/renderer/Skidmarks.cpp: CSkidmarks::Render differs
 - 2026-12-24 23:56 NOT IDENTICAL `0fcb78006c61c30e2bce850294c7031fc2b0b569` refactor(custompipes): simplify ReadTweakValueLine: not the same code in src/extras/custompipes.cpp: CustomPipes::ReadTweakValueTable differs
