@@ -932,3 +932,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: CCamera::UpdateSoundDistances differs
 2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: CCamera::UpdateSoundDistances differs
+2026-12-24,,E,CPad::UpdateMouse,src/core/PadRead.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PadRead.cpp:100 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: line 100 is outside the changed functions: #endif"
+2026-12-24,,E,CPad::UpdateMouse,src/core/PadRead.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/PadRead.cpp:100 is a preprocessor line or switched off in this build, so the comparison cannot see the change: #endif. Other settings do not prove it either: line 100 is outside the changed functions: #endif"
