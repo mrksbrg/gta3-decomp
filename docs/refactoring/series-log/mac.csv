@@ -43,4 +43,4 @@ mac-041,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399
 mac-042,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,308352e9cf,6.88,2,2026-12-24 02:43,52ba9d2f6d,6.89,kept
 mac-043,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,cf470e85a2,6.89,3,2026-12-24 02:43,37278c49c7,6.9,kept
 mac-044,src/control/Script3Commands600.cpp,function CRunningScript::ProcessCommands600To699,2026-12-24 02:44,dc78edfc9b,7.04,2,2026-12-24 02:44,4bdff0b394,7.05,kept
-mac-045,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,2026-12-24 02:47,a45339a59d,6.04,,,,,open
+mac-045,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,2026-12-24 02:47,a45339a59d,6.04,0,2026-12-24 02:47,1c770e4f4b,6.04,undone
