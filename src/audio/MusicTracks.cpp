@@ -182,6 +182,16 @@ StartAmbience(cMusicManager *manager)
 		manager->m_nNextTrack = NO_TRACK;
 }
 
+static void
+StopPlayingTrack(cMusicManager *manager)
+{
+	if (manager->m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
+		manager->m_aTracks[manager->m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+		manager->m_aTracks[manager->m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+		SampleManager.StopStreamedFile();
+	}
+}
+
 void
 cMusicManager::ServiceAmbience()
 {
@@ -217,11 +227,7 @@ cMusicManager::ServiceAmbience()
 				m_bVerifyAmbienceTrackStartedToPlay = FALSE;
 		} else ServiceTrack();
 	} else {
-		if (m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
-			m_aTracks[m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-			m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-			SampleManager.StopStreamedFile();
-		}
+		StopPlayingTrack(this);
 		StartAmbience(this);
 	}
 }
