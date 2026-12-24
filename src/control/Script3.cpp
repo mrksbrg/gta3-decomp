@@ -212,13 +212,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CVector2D sourcePos = pSourcePed->bInVehicle ? pVehicle->GetPosition() : pSourcePed->GetPosition();
 		CVector2D targetPos = pTargetPed->bInVehicle ? pTargetPed->m_pMyVehicle->GetPosition() : pTargetPed->GetPosition();
 		float angle = CGeneral::GetATanOfXY(sourcePos.x - targetPos.x, sourcePos.y - targetPos.y) + HALFPI;
-		if (angle > TWOPI)
-			angle -= TWOPI;
-		if (!pVehicle) {
-			pSourcePed->m_fRotationCur = angle;
-			pSourcePed->m_fRotationDest = angle;
-			pSourcePed->SetHeading(angle);
-		}
+		TurnPedIfOnFoot(pSourcePed, pVehicle, angle);
 		return 0;
 	}
 	case COMMAND_TURN_PLAYER_TO_FACE_CHAR:
