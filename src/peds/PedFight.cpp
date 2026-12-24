@@ -353,6 +353,22 @@ CheckIdleFight(CPed *ped)
 	}
 }
 
+static void
+ContinueMove(CPed *ped, CAnimBlendAssociation *currentAssoc, float animTime, FightMove &curMove)
+{
+	if (curMove.hitLevel != HITLEVEL_NULL) {
+		if (animTime > curMove.endFireTime) {
+			SetSpeedAfterStrike(ped, currentAssoc);
+		}
+
+		ContinueCombo(ped, animTime, curMove);
+	} else {
+		if (IsMoveUnderWay(ped, animTime, curMove)) {
+			SetSpeedOfMoveWithoutHit(ped, currentAssoc);
+		}
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -422,17 +438,7 @@ CPed::Fight(void)
 			return;
 		}
 
-		if (curMove.hitLevel != HITLEVEL_NULL) {
-			if (animTime > curMove.endFireTime) {
-				SetSpeedAfterStrike(this, currentAssoc);
-			}
-
-			ContinueCombo(this, animTime, curMove);
-		} else {
-			if (IsMoveUnderWay(this, animTime, curMove)) {
-				SetSpeedOfMoveWithoutHit(this, currentAssoc);
-			}
-		}
+		ContinueMove(this, currentAssoc, animTime, curMove);
 	} else if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
 		EndFight(ENDFIGHT_FAST);
 
