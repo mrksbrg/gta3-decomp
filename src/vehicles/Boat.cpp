@@ -238,6 +238,16 @@ GetPropellerForce(CBoat *boat, float propellerDepth, float steerSin, float steer
 	return force;
 }
 
+static CVector
+GetSternOffset(CBoat *boat)
+{
+	CVector sternPos = boat->GetColModel()->boundingBox.min;
+	sternPos.x = 0.0f;
+	sternPos.z = 0.0f;
+	sternPos = Multiply3x3(boat->GetMatrix(), sternPos);
+	return sternPos;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -414,10 +424,7 @@ CBoat::ProcessControl(void)
 					if(m_fGasPedal > 0.0f){
 						if(GetStatus() == STATUS_PLAYER){
 							bool cameraHack = IsSeenFromAbove();
-							CVector sternPos = GetColModel()->boundingBox.min;
-							sternPos.x = 0.0f;
-							sternPos.z = 0.0f;
-							sternPos = Multiply3x3(GetMatrix(), sternPos);
+							CVector sternPos = GetSternOffset(this);
 
 							CVector jetPos = GetPosition() + sternPos;
 							if(cameraHack)
