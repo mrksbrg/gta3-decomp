@@ -81,45 +81,43 @@ UpdateReflectionAbove(cAudioManager *manager)
 		manager->m_afReflectionsDistances[4] = 50.0f;
 }
 
+static void
+MeasureReflection(cAudioManager *manager, const CVector &camPos, int32 side)
+{
+	CColPoint colpoint;
+	CEntity *ent;
+
+	if (CWorld::ProcessLineOfSight(camPos, manager->m_avecReflectionsPos[side], colpoint, ent, true, false, false, true, false, true, true))
+		manager->m_afReflectionsDistances[side] = Distance(camPos, colpoint.point);
+	else
+		manager->m_afReflectionsDistances[side] = 50.0f;
+}
+
 void
 cAudioManager::UpdateReflections()
 {
 	CVector camPos;
-	CColPoint colpoint;
-	CEntity *ent;
 
 	if (m_FrameCounter % 8 == 0) {
 		camPos = TheCamera.GetPosition();
 		m_avecReflectionsPos[0] = camPos;
 		m_avecReflectionsPos[0].y += 50.0f;
-		if (CWorld::ProcessLineOfSight(camPos, m_avecReflectionsPos[0], colpoint, ent, true, false, false, true, false, true, true))
-			m_afReflectionsDistances[0] = Distance(camPos, colpoint.point);
-		else
-			m_afReflectionsDistances[0] = 50.0f;
+		MeasureReflection(this, camPos, 0);
 	} else if ((m_FrameCounter + 1) % 8 == 0) {
 		camPos = TheCamera.GetPosition();
 		m_avecReflectionsPos[1] = camPos;
 		m_avecReflectionsPos[1].y -= 50.0f;
-		if (CWorld::ProcessLineOfSight(camPos, m_avecReflectionsPos[1], colpoint, ent, true, false, false, true, false, true, true))
-			m_afReflectionsDistances[1] = Distance(camPos, colpoint.point);
-		else
-			m_afReflectionsDistances[1] = 50.0f;
+		MeasureReflection(this, camPos, 1);
 	} else if ((m_FrameCounter + 2) % 8 == 0) {
 		camPos = TheCamera.GetPosition();
 		m_avecReflectionsPos[2] = camPos;
 		m_avecReflectionsPos[2].x -= 50.0f;
-		if (CWorld::ProcessLineOfSight(camPos, m_avecReflectionsPos[2], colpoint, ent, true, false, false, true, false, true, true))
-			m_afReflectionsDistances[2] = Distance(camPos, colpoint.point);
-		else
-			m_afReflectionsDistances[2] = 50.0f;
+		MeasureReflection(this, camPos, 2);
 	} else if ((m_FrameCounter + 3) % 8 == 0) {
 		camPos = TheCamera.GetPosition();
 		m_avecReflectionsPos[3] = camPos;
 		m_avecReflectionsPos[3].x += 50.0f;
-		if (CWorld::ProcessLineOfSight(camPos, m_avecReflectionsPos[3], colpoint, ent, true, false, false, true, false, true, true))
-			m_afReflectionsDistances[3] = Distance(camPos, colpoint.point);
-		else
-			m_afReflectionsDistances[3] = 50.0f;
+		MeasureReflection(this, camPos, 3);
 	} else if ((m_FrameCounter + 4) % 8 == 0) {
 		UpdateReflectionAbove(this);
 	}
