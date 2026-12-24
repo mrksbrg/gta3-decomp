@@ -17,6 +17,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 16:13 SPLIT OF `sampman_oal.cpp` MAY BE RETRIED with the tools of campaign/win-01: the shared header may be included under `#ifdef AUDIO_OAL`, as that encloses the whole file. In each `.cpp` file of the split everything but comments stands inside `#ifdef AUDIO_OAL` ... `#endif`, with the header as the last `#include` at the top and under no further condition. The header is spelled: `#pragma once`, `#ifdef AUDIO_OAL`, the includes it needs, the declarations word for word, `#endif`. Tried only with small examples, not with this file.
+- 2026-12-24 16:13 INSTEAD OF 04849406 (`EventList.cpp`, RegisterEvent), after undoing it: identical code if the loop variable is handed over by reference. `ProlongSameEvent(eEventType type, eEventEntity entityType, int ref, int32 timeout, int &i)` with `for(i = 0; ...)`, called as `ProlongSameEvent(type, entityType, ref, timeout, i)`. For 767a4758 (`Rubbish.cpp`, StirUp) four other spellings of `IsMoving` were tried, none is identical code: undo it and leave that condition. Everything else on campaign/mac-05 at 2d3810f8 passed.
 - 2026-12-24 16:05 NOT READY: campaign/mac-05 at 2d3810f87b948d2935f8f82d0f4cfe0e03c36fb2 passed 131 of 131, but holds the commits to undo above or below this line
 - 2026-12-24 16:05 PLAYED, BUT NOT READY: campaign/lap1-06 at 00c0220513 and campaign/mac-05 at 2d3810f87b, merged together with master 363f68f9c2, 131 of 131
 - 2026-12-24 15:57 FAILED: undo 04849406d799262b3c2f826a4f799b1e58648a3e, refused: not the same code in src/core/EventList.cpp: CEventList::RegisterEvent differs

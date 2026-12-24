@@ -2,6 +2,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 16:13 `#if` CHECK REPAIRED, take the tools of campaign/win-01: an older `#endif` was taken for that of the new helper ("line 100 is outside the changed functions: #endif"). `SetMouseWheel(CMouseControllerState &mouse, LONG wheel)` in `PadRead.cpp`, inside `#if defined RW_D3D9 || defined RWLIBS`, is now identical code at campaign/lap1-06 00c02205. The setting with RW_D3D9 off cannot be compiled on Windows, so `step.py` writes a "Not-compared" line: read that the helper and its call stand under the same `#if`.
+- 2026-12-24 16:13 `everyswitch.py`: campaign/lap1-05 at 0f8c2a33 (686 compilations) and campaign/lap1-06 at 00c02205 (701): nothing broken. `GameStart.cpp` on campaign/lap1-05 uses `MessageScreen` without a declaration when PS2_MENU is on. That setting did not compile before either, and campaign/lap1-06 has the declaration.
 - 2026-12-24 16:12 PASSED: campaign/lap1-04 at 109e90874aceb72ced0f90c3977353b977a1f50d, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131, the merged src/ is tree 581fffab430c20d8bb06809c6fe1b0b5a03e433b
 - 2026-12-24 16:05 PASSED: campaign/lap1-06 at 00c0220513 and campaign/mac-05 at 2d3810f87b, merged together with master 363f68f9c2, 131 of 131
 - 2026-12-24 15:41 PASSED: campaign/lap1-05 at 0f8c2a33c0 and campaign/lap2-11 at a33a09efc3, merged together with master 363f68f9c2, 131 of 131, the merged src/ is tree f28ba0c67d0944f5023b861840f5d1dc8f3161e3 (with campaign/mac-04 at 05fcebf7bd as well it is fdca8394097dca9d56428bfa08a3e81f672edb1d, which passed at 15:28)

@@ -351,7 +351,7 @@ def main():
             say("settings", "FAIL: " + why)
             return 1
         if there:
-            say("settings", "ok, the same under the other settings of the #if" if machine.WINDOWS
+            say("settings", "ok, no difference under the other settings of the #if that compile here" if machine.WINDOWS
                 else "pending: a Windows computer compares the other settings of the #if later")
 
     if evidence in ("", identical.PENDING):  # the compiled code does not show that it is harmless

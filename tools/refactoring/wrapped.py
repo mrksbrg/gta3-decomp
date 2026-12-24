@@ -89,6 +89,18 @@ def lines(before, after):
     return {n for g in found(before, after) for n in g[:2]}
 
 
+def only_these(texts, seen):
+    """Are the new #if lines all that the normal build does not see of the step, and does it compile the
+    helpers? Then the step is like any other in code that is switched on, and a setting that cannot be
+    compiled here (another platform's) does not count against it. `seen`: lines of both texts."""
+    import identical
+    there = found(*texts)
+    if not there or any(not seen[1] & set(range(f.start, f.end + 1)) for g in there for f in g[2]):
+        return False
+    own = {n for g in there for n in g[:2]}
+    return not identical.first_change(identical.unseen(texts[0], seen[0]), [(n, t) for n, t in identical.unseen(texts[1], seen[1]) if n not in own])
+
+
 def compare(cc, old, new, rel, texts):
     """Why the other settings do not allow this step, or "". For a step without identical code."""
     import identical
@@ -100,7 +112,7 @@ def compare(cc, old, new, rel, texts):
         normal = [identical.visible(identical.preprocess(cc, r, rel), r)[rel.upper()] for r in (old, new)]
         # no run can vouch for a helper that the normal build leaves out: the same code everywhere
         helpers = {n for f in inside for n in range(f.start, f.end + 1) if normal[1] & set(range(f.start, f.end + 1))}
-        return settings.check(cc, old, new, rel, texts, normal, how=lambda *a: settings.compare(*a, helpers=helpers))[0]
+        return settings.check(cc, old, new, rel, texts, normal, only_these(texts, normal), how=lambda *a: settings.compare(*a, helpers=helpers))[0]
     except (Refused, identical.Refused) as e:
         return str(e)
 
