@@ -40,4 +40,4 @@ mac-038,src/renderer/SpecialFXLights.cpp,smell nested and complex functions,2026
 mac-039,src/rw/TexRead.cpp,smell nested and complex functions,2026-12-24 02:41,088f12d161,8.01,0,2026-12-24 02:41,e7d1c3adba,8.01,undone
 mac-040,src/rw/TexRead.cpp,smell nested and complex functions,2026-12-24 02:43,ce30cba449,8.01,3,2026-12-24 02:43,359f4da042,8.52,kept
 mac-041,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,0af0a580f4,6.87,2,2026-12-24 02:43,1ddef18e61,6.88,kept
-mac-042,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,308352e9cf,6.88,,,,,open
+mac-042,src/control/Script2.cpp,function CRunningScript::ProcessCommands300To399,2026-12-24 02:43,308352e9cf,6.88,2,2026-12-24 02:43,52ba9d2f6d,6.89,kept
