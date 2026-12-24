@@ -1623,3 +1623,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPedStats::LoadPedStats,src/peds/PedStats.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CWeapon::MakePedsJumpAtShot,src/weapons/WeaponShotAt.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CWeapon::MakePedsJumpAtShot,src/weapons/WeaponShotAt.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,RemoveBriefMessage,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
