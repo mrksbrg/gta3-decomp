@@ -617,15 +617,21 @@ ShootAtTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep)
 }
 
 static void
+StopToAim(CPed *ped)
+{
+	if (ped->m_nPedState != PED_AIM_GUN && !ped->bDuckAndCover) {
+		ped->m_attackTimer = CTimer::GetTimeInMilliseconds();
+		ped->SetIdle();
+	}
+}
+
+static void
 AimOrFollowTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool killPlayerInNoPoliceZone)
 {
 	if (distWithTargetSc <= maxDistToKeep) {
 		ped->SetMoveState(PEDMOVE_STILL);
 		ped->bIsPointingGunAt = true;
-		if (ped->m_nPedState != PED_AIM_GUN && !ped->bDuckAndCover) {
-			ped->m_attackTimer = CTimer::GetTimeInMilliseconds();
-			ped->SetIdle();
-		}
+		StopToAim(ped);
 	} else {
 		if (CanStartSeekingTarget(ped, killPlayerInNoPoliceZone)) {
 			ped->Say(SOUND_PED_ATTACK);
