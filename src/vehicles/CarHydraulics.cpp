@@ -67,6 +67,16 @@ SwitchHeight(CAutomobile *car)
 	}
 }
 
+static void
+TakeSpecialColModel(CAutomobile *car, CPlayerInfo *playerInfo, CColModel *normalColModel)
+{
+	if(playerInfo->m_pVehicleEx && playerInfo->m_pVehicleEx == car)
+		playerInfo->m_pVehicleEx->bUsingSpecialColModel = false;
+	playerInfo->m_pVehicleEx = car;
+	playerInfo->m_ColModel = *normalColModel;
+	car->bUsingSpecialColModel = true;
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -118,11 +128,7 @@ CAutomobile::HydraulicControl(void)
 	if(!bUsingSpecialColModel){
 		// Init special col model
 
-		if(playerInfo->m_pVehicleEx && playerInfo->m_pVehicleEx == this)
-			playerInfo->m_pVehicleEx->bUsingSpecialColModel = false;
-		playerInfo->m_pVehicleEx = this;
-		playerInfo->m_ColModel = *normalColModel;
-		bUsingSpecialColModel = true;
+		TakeSpecialColModel(this, playerInfo, normalColModel);
 		specialColModel = &playerInfo->m_ColModel;
 
 		if(m_fVelocityChangeForAudio > 0.1f)
