@@ -92,3 +92,4 @@ src/control/PathWander.cpp,src/control/PathNodes.cpp,fd4e585994
 src/peds/PedAttack.cpp,src/peds/PedFight.cpp,e692a84bfe
 src/renderer/GlassPane.cpp,src/renderer/Glass.cpp,adc5425c40
 src/renderer/GlassPolys.cpp,src/renderer/Glass.cpp,adc5425c40
+src/vehicles/CarHit.cpp,src/vehicles/CarDamage.cpp,16723983d7
