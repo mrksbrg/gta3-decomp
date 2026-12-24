@@ -78,6 +78,16 @@ FindFreeStaticShadowSlot(void)
 	return nSlot;
 }
 
+static void
+SetStaticShadowPlace(CStaticShadow &shadow, const CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY)
+{
+	shadow.m_vecPosn          = *pPosn;
+	shadow.m_vecFront.x       = fFrontX;
+	shadow.m_vecFront.y       = fFrontY;
+	shadow.m_vecSide.x        = fSideX;
+	shadow.m_vecSide.y        = fSideY;
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -137,11 +147,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 			aStaticShadows[nSlot].m_nId              = nID;
 			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-			aStaticShadows[nSlot].m_vecPosn          = *pPosn;
-			aStaticShadows[nSlot].m_vecFront.x       = fFrontX;
-			aStaticShadows[nSlot].m_vecFront.y       = fFrontY;
-			aStaticShadows[nSlot].m_vecSide.x        = fSideX;
-			aStaticShadows[nSlot].m_vecSide.y        = fSideY;
+			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
 			aStaticShadows[nSlot].m_bJustCreated     = true;
 			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
 			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
@@ -157,11 +163,7 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 		{
 			aStaticShadows[nSlot].m_nId              = nID;
 			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-			aStaticShadows[nSlot].m_vecPosn          = *pPosn;
-			aStaticShadows[nSlot].m_vecFront.x       = fFrontX;
-			aStaticShadows[nSlot].m_vecFront.y       = fFrontY;
-			aStaticShadows[nSlot].m_vecSide.x        = fSideX;
-			aStaticShadows[nSlot].m_vecSide.y        = fSideY;
+			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
 			aStaticShadows[nSlot].m_bJustCreated     = true;
 			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
 			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
