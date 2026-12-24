@@ -190,3 +190,4 @@ lap2-188,src/peds/PedReact.cpp,smell conditions of a hold-up have no names,2026-
 lap2-189,src/vehicles/Boat.cpp,smell conditions of a floating boat have no names,2026-12-24 16:09,11c1daf1df,5.38,0,2026-12-24 16:09,b5158473f7,5.38,undone
 lap2-190,src/peds/PedCollide.cpp,smell conditions when two peds meet have no names,2026-12-24 16:10,056d02cf30,5.05,2,2026-12-24 16:11,94b46c299b,5.34,kept
 lap2-191,src/peds/PedDamage.cpp,smell conditions about who did the damage have no names,2026-12-24 16:11,47304ed936,5.29,2,2026-12-24 16:12,3175b3cd52,5.47,kept
+lap2-192,src/peds/PedCollide.cpp,smell the same choices stand in several places,2026-12-24 16:17,2f12f2146e,5.34,,,,,open
