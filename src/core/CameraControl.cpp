@@ -488,6 +488,12 @@ IsBigVehicleInTunnel(CCamera *camera)
 	       camera->pToGarageWeAreInForHackAvoidFirstPerson == nil;
 }
 
+static bool
+IsScriptInterruptingTransition(CCamera *camera)
+{
+	return camera->m_uiTransitionState != 0 && camera->m_bStartInterScript && camera->m_iTypeOfSwitch == INTERPOLATION;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -1189,7 +1195,7 @@ CCamera::CamControl(void)
 			StartTransition(ReqMode);
 			pTargetEntity->RegisterReference(&pTargetEntity);
 			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-		}else if(m_uiTransitionState != 0 && m_bStartInterScript && m_iTypeOfSwitch == INTERPOLATION){
+		}else if(IsScriptInterruptingTransition(this)){
 			ReqMode = m_iModeToGoTo;
 			StartTransitionWhenNotFinishedInter(ReqMode);
 			pTargetEntity->RegisterReference(&pTargetEntity);
