@@ -551,17 +551,25 @@ SetCarZoomOfScript(CCamera *camera, int16 dist)
 	}
 }
 
+#ifdef FREE_CAM
+static void
+SetCarZoomOfFreeCam(CCamera *camera, int16 dist)
+{
+	switch (dist) {
+	case 0: camera->m_fCarZoomValueScript = ((CVehicle*)camera->Cams[camera->ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_1 : FREE_CAR_ZOOM_VALUE_1; break;
+	case 1: camera->m_fCarZoomValueScript = ((CVehicle*)camera->Cams[camera->ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_2 : FREE_CAR_ZOOM_VALUE_2; break;
+	case 2: camera->m_fCarZoomValueScript = ((CVehicle*)camera->Cams[camera->ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_3 : FREE_CAR_ZOOM_VALUE_3; break;
+	default: break;
+	}
+}
+#endif
+
 void
 CCamera::SetZoomValueCamStringScript(int16 dist)
 {
 #ifdef FREE_CAM
 	if (bFreeCam) {
-		switch (dist) {
-		case 0: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_1 : FREE_CAR_ZOOM_VALUE_1; break;
-		case 1: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_2 : FREE_CAR_ZOOM_VALUE_2; break;
-		case 2: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_3 : FREE_CAR_ZOOM_VALUE_3; break;
-		default: break;
-		}
+		SetCarZoomOfFreeCam(this, dist);
 	} else
 #endif
 	SetCarZoomOfScript(this, dist);
