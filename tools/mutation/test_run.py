@@ -5,6 +5,7 @@ import argparse
 import glob
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -56,6 +57,32 @@ class Worker(unittest.TestCase):
         rows = [json.loads(l) for l in open(p)] if os.path.exists(p) else []
         self.assertNotIn("-", open(self.path).read())  # always restored
         return rc, [r["status"] for r in rows]
+
+    def test_only_its_own_game_is_stopped(self):
+        """Another program of the same name goes on. On 2026-12-24 a kill by name ended every python.exe."""
+        other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        try:
+            self.assertTrue(run.run_game_once(sys.executable, self.tree, ["-c", "import time; time.sleep(60)"], 1)[0])
+            self.saved[2](0.5)  # time.sleep, which setUp() replaced
+            self.assertIsNone(other.poll())
+        finally:
+            other.kill()
+            other.wait()
+
+    @unittest.skipIf(os.name != "nt", "a limit of Windows")
+    def test_a_game_gets_only_so_much_memory(self):
+        saved, run.MEMORY = run.limit_memory.__defaults__, 200 << 20
+        run.limit_memory.__defaults__ = (run.MEMORY,)
+        try:
+            done = os.path.join(self.tree, "done")
+            for size, fine in ((50, True), (600, False)):
+                run.run_game_once(sys.executable, self.tree, ["-c", "a = bytearray(%d << 20); open(%r, 'w').close()" % (size, done)], 60)
+                self.assertEqual(os.path.exists(done), fine)
+                if fine:
+                    os.remove(done)
+            self.assertTrue(run.run_game_once(sys.executable, self.tree, ["-c", "import time; time.sleep(30)"], 1)[0])
+        finally:
+            run.limit_memory.__defaults__, run.MEMORY = saved, saved[0]
 
     def test_pause(self):
         """The run stops between two mutants, says so, and goes on without losing one."""
