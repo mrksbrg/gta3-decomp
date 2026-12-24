@@ -23,6 +23,12 @@
 #include "World.h"
 
 static bool
+HasEnded(CAnimBlendAssociation *animAssoc)
+{
+	return !animAssoc || animAssoc->blendDelta < 0.0f;
+}
+
+static bool
 IsDuckingOrGettingDown(CPed *ped)
 {
 	return ped->bIsDucking || ped->m_nWaitState == WAITSTATE_PLAYANIM_DUCK;
@@ -57,7 +63,7 @@ CPed::SetPointGunAt(CEntity *to)
 	else
 		aimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), curWeapon->m_AnimToPlay);
 
-	if (!aimAssoc || aimAssoc->blendDelta < 0.0f) {
+	if (HasEnded(aimAssoc)) {
 		if (bCrouchWhenShooting)
 			aimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_Anim2ToPlay, 4.0f);
 		else
@@ -75,7 +81,7 @@ CPed::PointGunAt(void)
 {
 	CWeaponInfo *weaponInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
 	CAnimBlendAssociation *weaponAssoc = RpAnimBlendClumpGetAssociation(GetClump(), weaponInfo->m_AnimToPlay);
-	if (!weaponAssoc || weaponAssoc->blendDelta < 0.0f)
+	if (HasEnded(weaponAssoc))
 		weaponAssoc = RpAnimBlendClumpGetAssociation(GetClump(), weaponInfo->m_Anim2ToPlay);
 
 	if (weaponAssoc && weaponAssoc->currentTime > weaponInfo->m_fAnimLoopStart) {
@@ -97,7 +103,7 @@ FadeOutAimAnim(CPed *ped)
 
 	weaponInfo = CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType);
 	animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), weaponInfo->m_AnimToPlay);
-	if (!animAssoc || animAssoc->blendDelta < 0.0f) {
+	if (HasEnded(animAssoc)) {
 		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), weaponInfo->m_Anim2ToPlay);
 	}
 	if (animAssoc) {
