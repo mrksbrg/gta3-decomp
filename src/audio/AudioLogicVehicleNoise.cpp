@@ -512,13 +512,19 @@ cAudioManager::GetVehicleNonDriveWheelSkidValue(uint8 wheel, CAutomobile *automo
 	return Max(relativeVelChange, Min(1.0f, Abs(automobile->m_vecTurnSpeed.z) * 20.0f));
 }
 
+static bool
+IsBackingUp(CVehicle *veh)
+{
+	return veh->bEngineOn && veh->m_fGasPedal < 0.0f;
+}
+
 bool8
 cAudioManager::ProcessVehicleReverseWarning(cVehicleParams& params)
 {
 	CVehicle *veh = params.m_pVehicle;
 
 	if (params.m_fDistance < SQR(VEHICLE_REVERSE_WARNING_MAX_DIST)) {
-		if (veh->bEngineOn && veh->m_fGasPedal < 0.0f) {
+		if (IsBackingUp(veh)) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			m_sQueueSample.m_nVolume = ComputeVolume(VEHICLE_REVERSE_WARNING_VOLUME, VEHICLE_REVERSE_WARNING_MAX_DIST, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
