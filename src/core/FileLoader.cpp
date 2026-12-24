@@ -278,6 +278,22 @@ IsVertexTooFar(uint8 *buf)
 	       Abs(*(float*)(buf+8)) >= 256.0f;
 }
 
+static void
+LoadColVertices(uint8 *&buf, CColModel &model, int32 numVertices, char *modelname)
+{
+	if(numVertices > 0){
+		model.vertices = (CompressedVector*)RwMalloc(numVertices*sizeof(CompressedVector));
+		REGISTER_MEMPTR(&model.vertices);
+		for(int i = 0; i < numVertices; i++){
+			model.vertices[i].Set(*(float*)buf, *(float*)(buf+4), *(float*)(buf+8));
+			if(IsVertexTooFar(buf))
+				printf("%s:Collision volume too big\n", modelname);
+			buf += 12;
+		}
+	}else
+		model.vertices = nil;
+}
+
 void
 CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 {
@@ -307,17 +323,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 
 	int32 numVertices = *(int16*)buf;
 	buf += 4;
-	if(numVertices > 0){
-		model.vertices = (CompressedVector*)RwMalloc(numVertices*sizeof(CompressedVector));
-		REGISTER_MEMPTR(&model.vertices);
-		for(i = 0; i < numVertices; i++){
-			model.vertices[i].Set(*(float*)buf, *(float*)(buf+4), *(float*)(buf+8));
-			if(IsVertexTooFar(buf))
-				printf("%s:Collision volume too big\n", modelname);
-			buf += 12;
-		}
-	}else
-		model.vertices = nil;
+	LoadColVertices(buf, model, numVertices, modelname);
 
 	model.numTriangles = *(int16*)buf;
 	buf += 4;
