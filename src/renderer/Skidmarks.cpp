@@ -143,6 +143,17 @@ DrawSkidmarkVertices(const CSkidmark &skidmark)
 	}
 }
 
+static void
+SetSkidmarkVertices(const CSkidmark &skidmark, int j, uint32 alpha)
+{
+	CVector p1 = skidmark.m_pos[j] + skidmark.m_side[j];
+	CVector p2 = skidmark.m_pos[j] - skidmark.m_side[j];
+	RwIm3DVertexSetRGBA(&SkidmarkVertices[j*2+0], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&SkidmarkVertices[j*2+0], p1.x, p1.y, p1.z+0.1f);
+	RwIm3DVertexSetRGBA(&SkidmarkVertices[j*2+1], 255, 255, 255, alpha);
+	RwIm3DVertexSetPos(&SkidmarkVertices[j*2+1], p2.x, p2.y, p2.z+0.1f);
+}
+
 void
 CSkidmarks::Render(void)
 {
@@ -180,12 +191,7 @@ CSkidmarks::Render(void)
 				alpha = 0;
 			alpha = alpha*fade/256;
 
-			CVector p1 = aSkidmarks[i].m_pos[j] + aSkidmarks[i].m_side[j];
-			CVector p2 = aSkidmarks[i].m_pos[j] - aSkidmarks[i].m_side[j];
-			RwIm3DVertexSetRGBA(&SkidmarkVertices[j*2+0], 255, 255, 255, alpha);
-			RwIm3DVertexSetPos(&SkidmarkVertices[j*2+0], p1.x, p1.y, p1.z+0.1f);
-			RwIm3DVertexSetRGBA(&SkidmarkVertices[j*2+1], 255, 255, 255, alpha);
-			RwIm3DVertexSetPos(&SkidmarkVertices[j*2+1], p2.x, p2.y, p2.z+0.1f);
+			SetSkidmarkVertices(aSkidmarks[i], j, alpha);
 		}
 
 		DrawSkidmarkVertices(aSkidmarks[i]);
