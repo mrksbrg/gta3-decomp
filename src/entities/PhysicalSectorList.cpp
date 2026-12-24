@@ -313,6 +313,13 @@ RecordDamageToFirst(CPhysical *A, CPhysical *B, const CColPoint &colpoint, float
 		A->SetDamagedPieceRecord(colpoint.pieceA, impulseA, B, colpoint.normal);
 }
 
+static void
+RecordDamageToSecond(CPhysical *A, CPhysical *B, const CColPoint &colpoint, float impulseB)
+{
+	if(impulseB > B->m_fDamageImpulse)
+		B->SetDamagedPieceRecord(colpoint.pieceB, impulseB, A, colpoint.normal);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -476,8 +483,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
-						if(impulseB > B->m_fDamageImpulse)
-							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
 
 						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 					}
@@ -494,8 +500,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
-						if(impulseB > B->m_fDamageImpulse)
-							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
 
 						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
@@ -516,8 +521,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
-						if(impulseB > B->m_fDamageImpulse)
-							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
 
 						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
@@ -534,8 +538,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
-						if(impulseB > B->m_fDamageImpulse)
-							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
+						RecordDamageToSecond(A, B, aColPoints[i], impulseB);
 
 						ReportCollisionSound(A, B, aColPoints[i], impulseA);
 
