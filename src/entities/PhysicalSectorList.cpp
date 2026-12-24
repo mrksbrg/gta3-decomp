@@ -273,6 +273,13 @@ ReportCollisionSound(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impu
 	DMAudio.ReportCollision(A, B, colpoint.surfaceA, colpoint.surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 }
 
+static bool
+IsTouchingRcBandit(CPhysical *A, CPhysical *B)
+{
+	return A->GetModelIndex() == MI_RCBANDIT && (B->IsPed() || B->IsVehicle()) ||
+		B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle());
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -354,8 +361,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 			}else if(B->IsPed() && Bped->m_pCollidingEntity == A){
 				skipCollision = true;
 				A->bSkipLineCol = true;
-			}else if(A->GetModelIndex() == MI_RCBANDIT && (B->IsPed() || B->IsVehicle()) ||
-			         B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle())){
+			}else if(IsTouchingRcBandit(A, B)){
 				skipCollision = true;
 				A->bSkipLineCol = true;
 			}else if(IsPedAtUprootableObject(A, B, Bobj))
