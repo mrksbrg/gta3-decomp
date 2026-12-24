@@ -186,10 +186,16 @@ NeedsUnderarmThrow(CAnimBlendAssociation *weaponAssoc, CWeaponInfo *weapon)
 	return !weaponAssoc && weapon->IsFlagSet(WEAPONFLAG_THROW);
 }
 
+static bool
+CannotStopAttack(CPed *ped)
+{
+	return ped->m_nPedState != PED_ATTACK || ped->bIsDucking;
+}
+
 void
 CPed::ClearAttackByRemovingAnim(void)
 {
-	if (m_nPedState != PED_ATTACK || bIsDucking)
+	if (CannotStopAttack(this))
 		return;
 
 	CWeaponInfo *weapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);

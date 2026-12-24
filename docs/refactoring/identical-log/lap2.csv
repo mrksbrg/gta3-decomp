@@ -1857,3 +1857,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::ClearAttackByRemovingAnim,src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::FinishedAttackCB,src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPed::ClearAttackByRemovingAnim,src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::ClearAttackByRemovingAnim,src/peds/PedPointGun.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPointGun.cpp: CPed::ClearAttackByRemovingAnim differs; CPed::ClearAttackByRemovingAnim is gone
