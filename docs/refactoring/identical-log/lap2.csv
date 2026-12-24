@@ -1696,3 +1696,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CWeapon::FireFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPopulation::AddPed,src/peds/PopulationAddPed.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPopulation::MoveCarsAndPedsOutOfAbandonedZones,src/peds/PopulationZones.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCollision::DrawColModel,src/collision/CollisionDraw.cpp,identical,19.44.35230,d06a7ceb3560,

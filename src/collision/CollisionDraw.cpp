@@ -55,6 +55,27 @@ DrawTriangles(const CMatrix &mat, const CColModel &colModel, CVector *verts)
 	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
 
+static void
+DrawLeftSideOfBox(const CVector *verts)
+{
+	CLines::RenderLineWithClipping(
+		verts[0].x, verts[0].y, verts[0].z,
+		verts[1].x, verts[1].y, verts[1].z,
+		0xFFFFFFFF, 0xFFFFFFFF);
+	CLines::RenderLineWithClipping(
+		verts[1].x, verts[1].y, verts[1].z,
+		verts[3].x, verts[3].y, verts[3].z,
+		0xFFFFFFFF, 0xFFFFFFFF);
+	CLines::RenderLineWithClipping(
+		verts[3].x, verts[3].y, verts[3].z,
+		verts[2].x, verts[2].y, verts[2].z,
+		0xFFFFFFFF, 0xFFFFFFFF);
+	CLines::RenderLineWithClipping(
+		verts[2].x, verts[2].y, verts[2].z,
+		verts[0].x, verts[0].y, verts[0].z,
+		0xFFFFFFFF, 0xFFFFFFFF);
+}
+
 void
 CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 {
@@ -197,22 +218,7 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 		verts[6] = mat * CVector(max.x, max.y, min.z);
 		verts[7] = mat * CVector(max.x, max.y, max.z);
 
-		CLines::RenderLineWithClipping(
-			verts[0].x, verts[0].y, verts[0].z,
-			verts[1].x, verts[1].y, verts[1].z,
-			0xFFFFFFFF, 0xFFFFFFFF);
-		CLines::RenderLineWithClipping(
-			verts[1].x, verts[1].y, verts[1].z,
-			verts[3].x, verts[3].y, verts[3].z,
-			0xFFFFFFFF, 0xFFFFFFFF);
-		CLines::RenderLineWithClipping(
-			verts[3].x, verts[3].y, verts[3].z,
-			verts[2].x, verts[2].y, verts[2].z,
-			0xFFFFFFFF, 0xFFFFFFFF);
-		CLines::RenderLineWithClipping(
-			verts[2].x, verts[2].y, verts[2].z,
-			verts[0].x, verts[0].y, verts[0].z,
-			0xFFFFFFFF, 0xFFFFFFFF);
+		DrawLeftSideOfBox(verts);
 
 		CLines::RenderLineWithClipping(
 			verts[4].x, verts[4].y, verts[4].z,
