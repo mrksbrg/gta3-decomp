@@ -796,6 +796,22 @@ IsNonLODMissingOrVisible(CSimpleModelInfo *nonLOD)
 	       nonLOD->GetRwObject() && nonLOD->m_alpha == 255;
 }
 
+static void
+FadeBigBuilding(CEntity *ent, CSimpleModelInfo *mi, float dist)
+{
+	// get faded atomic
+	RpAtomic *a = mi->GetAtomicFromDistance(dist - FADE_DISTANCE);
+	if(a == nil){
+		ent->DeleteRwObject();
+		return;
+	}
+
+	// Fade...
+	SetEntityGeometry(ent, a);
+	if (ent->IsVisible() && ent->GetIsOnScreenComplex())
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -854,17 +870,7 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 	}
 
 
-	// get faded atomic
-	a = mi->GetAtomicFromDistance(dist - FADE_DISTANCE);
-	if(a == nil){
-		ent->DeleteRwObject();
-		return VIS_INVISIBLE;
-	}
-
-	// Fade...
-	SetEntityGeometry(ent, a);
-	if (ent->IsVisible() && ent->GetIsOnScreenComplex())
-		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+	FadeBigBuilding(ent, mi, dist);
 	return VIS_INVISIBLE;
 }
 
