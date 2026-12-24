@@ -77,6 +77,20 @@ IsPlayerPushingWreck(CPhysical *A, CPhysical *B)
 	       (B->GetStatus() == STATUS_ABANDONED || B->GetStatus() == STATUS_WRECKED || A->bHasHitWall);
 }
 
+static float
+GetMassFactorAgainst(CPhysical *A, CPhysical *B, bool &ispedcontactA)
+{
+	float massFactorA;
+
+	if(B->bPedPhysics){
+		massFactorA = 10.0f;
+		if(B->IsPed() && ((CPed*)B)->m_pCurrentPhysSurface == A)
+			ispedcontactA = true;
+	}else
+		massFactorA = A->bIsHeavy ? 2.0f : 1.0f;
+	return massFactorA;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -88,12 +102,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 	bool ispedcontactB = false;
 
 	float massFactorA;
-	if(B->bPedPhysics){
-		massFactorA = 10.0f;
-		if(B->IsPed() && ((CPed*)B)->m_pCurrentPhysSurface == A)
-			ispedcontactA = true;
-	}else
-		massFactorA = A->bIsHeavy ? 2.0f : 1.0f;
+	massFactorA = GetMassFactorAgainst(A, B, ispedcontactA);
 
 	float massFactorB;
 	if(A->bPedPhysics){
