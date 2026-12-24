@@ -72,6 +72,7 @@ int main(int c, char **v) {
 	if (NOSTART) { FILE *n = fopen("starts.txt", "a+"); int k = 0; fseek(n, 0, 0); while (fgetc(n) != EOF) k++; fputc('x', n); fclose(n); if (k < NOSTART) return 1; }
 	int bug = BUG;
 	if (ONCE) { FILE *n = fopen("odd.txt", "a+"); int k = 0; fseek(n, 0, 0); while (fgetc(n) != EOF) k++; fputc('x', n); fclose(n); bug = ONCE == 1 ? k == 0 : k % 7 == 0; }
+	if (!NODRAWS) { char name[600]; sprintf(name, "%s.draws.csv", trace); FILE *d = fopen(name, "w"); fprintf(d, "frame,state2d\n0,%d\n", OTHERDRAWS); fclose(d); }
 	FILE *t = fopen(trace, "w"), *e = expect ? fopen(expect, "r") : 0;
 	for (i = 0; i < 10; i++) {
 		char line[64], want[64];
@@ -1742,8 +1743,9 @@ class Gate(unittest.TestCase):
             def write(path, text):
                 with open(path + gate.DRAWS, "w") as f:
                     f.write(head + text)
-            self.assertIsNone(gate.draws_differ(old, new))  # an older harness writes none
+            self.assertIn("the baseline has no draws file", gate.draws_differ(old, new))
             write(old, "0,a,b,c,1\n1,a,b,c,1\n")
+            self.assertIn("this build wrote no draws file", gate.draws_differ(old, new))  # an older harness proves nothing
             write(new, "0,a,b,c,1\n1,a,b,c,1\n")
             self.assertIsNone(gate.draws_differ(old, new))
             write(new, "0,a,b,c,1\n1,x,b,y,1\n")
@@ -1779,8 +1781,8 @@ class Gate(unittest.TestCase):
             f.write(STUB)
         env = dict(os.environ, PATH=r"C:\msys64\mingw64\bin;" + os.environ["PATH"])
         for name, bug, crash, nostart in (("good", 0, 0, 0), ("bad", 1, 0, 0), ("crash", 0, 1, 0), ("flaky", 0, 0, 2),
-                                          ("dead", 0, 0, 99), ("once", 0, 0, 0), ("rarely", 0, 0, 0)):
-            subprocess.run([GCC, "-w", "-static", "-DONCE=%d" % {"once": 1, "rarely": 2}.get(name, 0), "-DBUG=%d" % bug, "-DCRASH=%d" % crash, "-DNOSTART=%d" % nostart,
+                                          ("dead", 0, 0, 99), ("once", 0, 0, 0), ("rarely", 0, 0, 0), ("nodraws", 0, 0, 0), ("otherdraws", 0, 0, 0)):
+            subprocess.run([GCC, "-w", "-static", "-DNODRAWS=%d" % (name == "nodraws"), "-DOTHERDRAWS=%d" % (name == "otherdraws"), "-DONCE=%d" % {"once": 1, "rarely": 2}.get(name, 0), "-DBUG=%d" % bug, "-DCRASH=%d" % crash, "-DNOSTART=%d" % nostart,
                             os.path.join(cls.tmp, "stub.c"), "-o", os.path.join(cls.tmp, name + ".exe")], check=True, env=env)
 
     @classmethod
@@ -1813,6 +1815,13 @@ class Gate(unittest.TestCase):
         v, res = self.go("bad")
         self.assertEqual(v, "FAIL")
         self.assertIn("frame 6", res[0][2])
+
+    def test_draws_are_a_part_of_the_verdict(self):
+        self.go("good")
+        for exe, why in (("nodraws", "this build wrote no draws file"), ("otherdraws", "draws otherwise at frame 0 (state2d)")):
+            v, res = self.go(exe)
+            self.assertEqual(v, "FAIL")
+            self.assertIn(why, res[0][2])
 
     def test_a_difference_has_to_come_back(self):
         self.cov = {"runs": {"s1_seed1": "newgame"}}
