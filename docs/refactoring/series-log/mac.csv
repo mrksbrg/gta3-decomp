@@ -90,3 +90,4 @@ mac-088,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 
 mac-089,src/extras/postfx.cpp,smell nested and complex functions,2026-12-24 05:10,13e0cbd3f9,8.06,3,2026-12-24 05:11,4389e38bdd,8.58,kept
 mac-090,src/audio/AudioLogicScriptObject.cpp,function cAudioManager::ProcessOneShotScriptObject,2026-12-24 10:22,5871d3f017,4.81,4,2026-12-24 10:23,3a25235651,4.82,kept
 mac-091,src/control/SceneEditSelect.cpp,smell nested and complex functions,2026-12-24 10:23,6db995b300,9.38,2,2026-12-24 10:24,ae504bd927,10.0,kept
+mac-092,src/renderer/Sprite2d.cpp,function CSprite2d::SetVertices,2026-12-24 11:23,64f96ced33,8.54,,,,,open
