@@ -123,17 +123,6 @@ PutCloserNodeInList(CPathFind *paths, int next, int dist, int &numNodesToBeClear
 }
 
 static void
-SetFirstNode(CPathNode *curNode, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes)
-{
-	if(maxNumNodes == 0){
-		*pNumNodes = 0;
-	}else{
-		nodes[0] = curNode;
-		*pNumNodes = 1;
-	}
-}
-
-static void
 AddLinkedNodeToList(CPathFind *paths, CPathNode *node, int j, int &numNodesToBeCleared)
 {
 	int next = paths->ConnectedNode(node->firstLink + j);
@@ -283,7 +272,12 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 				curNode = &m_pathNodes[startObj->m_nodeIndices[type][i]];
 			}
 		}
-		SetFirstNode(curNode, nodes, pNumNodes, maxNumNodes);
+		if(maxNumNodes == 0){
+			*pNumNodes = 0;
+		}else{
+			nodes[0] = curNode;
+			*pNumNodes = 1;
+		}
 		StoreDistance(pDist, minDist);
 	}else
 	{
