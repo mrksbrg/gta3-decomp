@@ -134,6 +134,12 @@ ChooseSwatCarModel(void)
 	return ((CGeneral::GetRandomNumber() & 0xF) == 0) ? MI_ENFORCER : MI_POLICE;
 }
 
+static int32
+ChooseArmyCarModel(void)
+{
+	return CGeneral::GetRandomTrueFalse() ? MI_BARRACKS : MI_RHINO;
+}
+
 int32
 CCarCtrl::ChoosePoliceCarModel(void)
 {
@@ -142,7 +148,7 @@ CCarCtrl::ChoosePoliceCarModel(void)
 	if (CanSendFbi())
 		return MI_FBICAR;
 	if (CanSendArmy())
-		return CGeneral::GetRandomTrueFalse() ? MI_BARRACKS : MI_RHINO;
+		return ChooseArmyCarModel();
 	return MI_POLICE;
 }
 
