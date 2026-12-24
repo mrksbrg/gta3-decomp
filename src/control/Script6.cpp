@@ -766,6 +766,12 @@ int8 CRunningScript::ProcessCommands1000To1099(int32 command)
 	return -1;
 }
 
+static bool
+IsPedLeavingOrInGroup(CPed *pPed)
+{
+	return pPed->bRemoveFromWorld || pPed->bFadeOut || pPed->bIsLeader || pPed->m_leader;
+}
+
 int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 {
 	char tmp[48];
@@ -1113,11 +1119,7 @@ int8 CRunningScript::ProcessCommands1100To1199(int32 command)
 				continue;
 			if (!pPed->IsPedInControl() && pPed->GetPedState() != PED_DRIVING)
 				continue;
-			if (pPed->bRemoveFromWorld)
-				continue;
-			if (pPed->bFadeOut)
-				continue;
-			if (pPed->bIsLeader || pPed->m_leader)
+			if (IsPedLeavingOrInGroup(pPed))
 				continue;
 			if (!pPed->IsWithinArea(x1, y1, x2, y2))
 				continue;
