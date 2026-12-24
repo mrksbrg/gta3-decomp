@@ -156,101 +156,102 @@ cAudioManager::AddReleasingSounds()
 
 		toProcess[i] = FALSE;
 		FindInActiveQueue(this, sample, toProcess, i);
-		if (!toProcess[i]) {
+		if (toProcess[i])
+			continue;
+
 #ifdef AUDIO_REFLECTIONS
-			if (sample.m_nCounter <= 255 || sample.m_nReflectionDelay == 0) // check if not delayed reflection
+		if (sample.m_nCounter <= 255 || sample.m_nReflectionDelay == 0) // check if not delayed reflection
 #endif
-			{
+		{
 #ifdef ATTACH_RELEASING_SOUNDS_TO_ENTITIES
-				if (sample.m_nCounter <= 255 && !sample.m_bIs2D) { // check if not reflection and is a 3D sound
-					CEntity* entity = (CEntity*)GetEntityPointer(sample.m_nEntityIndex);
-					if (entity && m_asAudioEntities[sample.m_nEntityIndex].m_nType == AUDIOTYPE_PHYSICAL) {
-						sample.m_vecPos = entity->GetPosition();
-						float oldDistance = sample.m_fDistance;
-						sample.m_fDistance = Sqrt(GetDistanceSquared(sample.m_vecPos));
-						if (sample.m_nSampleIndex >= SAMPLEBANK_PED_START && sample.m_nSampleIndex <= SAMPLEBANK_PED_END) { // check if it's ped comment
-							uint8 vol;
-							if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), sample.m_vecPos, true, false, false, false, false, false))
-								vol = PED_COMMENT_VOLUME;
-							else
-								vol = PED_COMMENT_VOLUME_BEHIND_WALL;
+			if (sample.m_nCounter <= 255 && !sample.m_bIs2D) { // check if not reflection and is a 3D sound
+				CEntity* entity = (CEntity*)GetEntityPointer(sample.m_nEntityIndex);
+				if (entity && m_asAudioEntities[sample.m_nEntityIndex].m_nType == AUDIOTYPE_PHYSICAL) {
+					sample.m_vecPos = entity->GetPosition();
+					float oldDistance = sample.m_fDistance;
+					sample.m_fDistance = Sqrt(GetDistanceSquared(sample.m_vecPos));
+					if (sample.m_nSampleIndex >= SAMPLEBANK_PED_START && sample.m_nSampleIndex <= SAMPLEBANK_PED_END) { // check if it's ped comment
+						uint8 vol;
+						if (CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), sample.m_vecPos, true, false, false, false, false, false))
+							vol = PED_COMMENT_VOLUME;
+						else
+							vol = PED_COMMENT_VOLUME_BEHIND_WALL;
 #ifdef EXTERNAL_3D_SOUND
-							sample.m_nEmittingVolume = vol;
+						sample.m_nEmittingVolume = vol;
 #endif
-							sample.m_nVolume = ComputeVolume(vol, sample.m_MaxDistance, sample.m_fDistance);
-						} else {
-							// calculate new volume with changed distance
-							float volumeDiff = sq((sample.m_MaxDistance - sample.m_fDistance) / (sample.m_MaxDistance - oldDistance));
-							if (volumeDiff > 0.0f) {
-								uint8 newVolume = volumeDiff * sample.m_nVolume;
-								if (sample.m_nVolumeChange > 0)
-									sample.m_nVolumeChange = volumeDiff * sample.m_nVolumeChange;
+						sample.m_nVolume = ComputeVolume(vol, sample.m_MaxDistance, sample.m_fDistance);
+					} else {
+						// calculate new volume with changed distance
+						float volumeDiff = sq((sample.m_MaxDistance - sample.m_fDistance) / (sample.m_MaxDistance - oldDistance));
+						if (volumeDiff > 0.0f) {
+							uint8 newVolume = volumeDiff * sample.m_nVolume;
+							if (sample.m_nVolumeChange > 0)
+								sample.m_nVolumeChange = volumeDiff * sample.m_nVolumeChange;
 #if defined(FIX_BUGS) && defined(EXTERNAL_3D_SOUND)
-								if (sample.m_nEmittingVolumeChange > 0)
-									sample.m_nEmittingVolumeChange = volumeDiff * sample.m_nEmittingVolumeChange;
+							if (sample.m_nEmittingVolumeChange > 0)
+								sample.m_nEmittingVolumeChange = volumeDiff * sample.m_nEmittingVolumeChange;
 #endif
-								sample.m_nVolume = Min(MAX_VOLUME, newVolume);
-							}
+							sample.m_nVolume = Min(MAX_VOLUME, newVolume);
 						}
-						if (sample.m_nVolume == 0)
-							sample.m_nFramesToPlay = 0;
 					}
+					if (sample.m_nVolume == 0)
+						sample.m_nFramesToPlay = 0;
 				}
+			}
 #endif
 #ifdef FIX_BUGS
-				// fixing emitting volume not being lowered and high fps bugs
-				if (sample.m_nFramesToPlay <= 0)
-					continue;
-				if (sample.m_nLoopCount == 0) {
-					if (sample.m_nVolumeChange == -1) {
-						sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
-						if (sample.m_nVolumeChange <= 0)
-							sample.m_nVolumeChange = 1;
+			// fixing emitting volume not being lowered and high fps bugs
+			if (sample.m_nFramesToPlay <= 0)
+				continue;
+			if (sample.m_nLoopCount == 0) {
+				if (sample.m_nVolumeChange == -1) {
+					sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
+					if (sample.m_nVolumeChange <= 0)
+						sample.m_nVolumeChange = 1;
 #ifdef EXTERNAL_3D_SOUND
-						sample.m_nEmittingVolumeChange = sample.m_nEmittingVolume / sample.m_nFramesToPlay;
-						if (sample.m_nEmittingVolumeChange <= 0)
-							sample.m_nEmittingVolumeChange = 1;
-#endif
-					}
-					if (sample.m_nVolume <= sample.m_nVolumeChange * CTimer::GetTimeStepFix()) {
-						sample.m_nFramesToPlay = 0;
-						continue;
-					}
-					sample.m_nVolume -= sample.m_nVolumeChange * CTimer::GetTimeStepFix();
-#ifdef EXTERNAL_3D_SOUND
-					if (sample.m_nEmittingVolume <= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix()) {
-						sample.m_nFramesToPlay = 0;
-						continue;
-					}
-					sample.m_nEmittingVolume -= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix();
+					sample.m_nEmittingVolumeChange = sample.m_nEmittingVolume / sample.m_nFramesToPlay;
+					if (sample.m_nEmittingVolumeChange <= 0)
+						sample.m_nEmittingVolumeChange = 1;
 #endif
 				}
-				sample.m_nFramesToPlay -= CTimer::GetTimeStepFix();
-				if (sample.m_nFramesToPlay < 0)
+				if (sample.m_nVolume <= sample.m_nVolumeChange * CTimer::GetTimeStepFix()) {
 					sample.m_nFramesToPlay = 0;
-#else
-				if (sample.m_nFramesToPlay == 0)
 					continue;
-				if (sample.m_nLoopCount == 0) {
-					if (sample.m_nVolumeChange == -1) {
-						sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
-						if (sample.m_nVolumeChange <= 0)
-							sample.m_nVolumeChange = 1;
-					}
-					if (sample.m_nVolume <= sample.m_nVolumeChange) {
-						sample.m_nFramesToPlay = 0;
-						continue;
-					}
-					sample.m_nVolume -= sample.m_nVolumeChange;
 				}
-				sample.m_nFramesToPlay--;
+				sample.m_nVolume -= sample.m_nVolumeChange * CTimer::GetTimeStepFix();
+#ifdef EXTERNAL_3D_SOUND
+				if (sample.m_nEmittingVolume <= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix()) {
+					sample.m_nFramesToPlay = 0;
+					continue;
+				}
+				sample.m_nEmittingVolume -= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix();
 #endif
-				LowerReleasingPriority(this, sample);
-				sample.m_bStatic = FALSE;
 			}
-			memcpy(&m_sQueueSample, &sample, sizeof(tSound));
-			AddSampleToRequestedQueue();
+			sample.m_nFramesToPlay -= CTimer::GetTimeStepFix();
+			if (sample.m_nFramesToPlay < 0)
+				sample.m_nFramesToPlay = 0;
+#else
+			if (sample.m_nFramesToPlay == 0)
+				continue;
+			if (sample.m_nLoopCount == 0) {
+				if (sample.m_nVolumeChange == -1) {
+					sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
+					if (sample.m_nVolumeChange <= 0)
+						sample.m_nVolumeChange = 1;
+				}
+				if (sample.m_nVolume <= sample.m_nVolumeChange) {
+					sample.m_nFramesToPlay = 0;
+					continue;
+				}
+				sample.m_nVolume -= sample.m_nVolumeChange;
+			}
+			sample.m_nFramesToPlay--;
+#endif
+			LowerReleasingPriority(this, sample);
+			sample.m_bStatic = FALSE;
 		}
+		memcpy(&m_sQueueSample, &sample, sizeof(tSound));
+		AddSampleToRequestedQueue();
 	}
 }
 
