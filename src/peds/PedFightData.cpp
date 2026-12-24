@@ -60,6 +60,19 @@ ReadLine(char *line, size_t &bp, size_t buflen)
 	line[linelen] = '\0';
 }
 
+static void
+FindFightAnim(FightMove &move, const char *animName)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	if (strcmp(animName, "null") != 0) {
+		animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, animName);
+		move.animId = (AnimationId)animAssoc->animId;
+	} else {
+		move.animId = ANIM_STD_WALK;
+	}
+}
+
 void
 CPed::LoadFightData(void)
 {
@@ -67,8 +80,6 @@ CPed::LoadFightData(void)
 	int damage, flags;
 	char line[256], moveName[32], animName[32], hitLevel;
 	int moveId = 0;
-
-	CAnimBlendAssociation *animAssoc;
 
 	size_t bp, buflen;
 	int lp;
@@ -111,12 +122,7 @@ CPed::LoadFightData(void)
 
 		ReadHitLevel(tFightMoves[moveId], hitLevel);
 
-		if (strcmp(animName, "null") != 0) {
-			animAssoc = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, animName);
-			tFightMoves[moveId].animId = (AnimationId)animAssoc->animId;
-		} else {
-			tFightMoves[moveId].animId = ANIM_STD_WALK;
-		}
+		FindFightAnim(tFightMoves[moveId], animName);
 		moveId++;
 	}
 }
