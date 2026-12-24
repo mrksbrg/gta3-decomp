@@ -218,3 +218,4 @@ lap2-216,src/peds/PlayerAnim.cpp,smell ProcessAnimGroups is deeply nested,2026-1
 lap2-217,src/peds/PlayerTarget.cpp,smell The searches for a target are deeply nested,2026-12-24 17:52,dbea03abc2,8.35,2,2026-12-24 17:52,e5cc5e67b9,8.84,kept
 lap2-218,src/weapons/ProjectileInfo.cpp,smell The range check is one long condition,2026-12-24 18:00,cb53205c08,8.41,1,2026-12-24 18:00,e4ef153434,8.81,kept
 lap2-219,src/peds/PedCarDoor.cpp,smell Conditions about doors have no name,2026-12-24 18:00,561a9d853d,8.67,1,2026-12-24 18:00,30ba20811e,8.95,kept
+lap2-220,src/objects/ObjectDamage.cpp,smell The strength of a hit has no name,2026-12-24 18:00,859c6b6343,8.87,,,,,open
