@@ -1627,3 +1627,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CAutomobile::SetDoorDamage,src/vehicles/CarDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarDamage.cpp: CAutomobile::BlowUpCar differs; CAutomobile::SetDoorDamage differs; CAutomobile::SetupDamageAfterLoad differs
 2026-12-24,,E,GetSectorList,src/entities/Entity.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,cAudioManager::UpdateReflections,src/audio/AudioReflections.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/audio/AudioReflections.cpp: cAudioManager::UpdateReflections differs
+2026-12-24,,E,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerFirstPerson.cpp,identical,19.44.35230,d06a7ceb3560,
