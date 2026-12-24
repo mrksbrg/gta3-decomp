@@ -401,6 +401,26 @@ ReportHitOnFixed(CPhysical *A, CPhysical *B, CColPoint &colpoint, float impulseA
 	ReportSoundOnFixed(A, B, colpoint, imp);
 }
 
+static void
+HurtByHit(CPhysical *A, CPhysical *B, float maxImpulseA, float maxImpulseB)
+{
+	CObject *Aobj = (CObject*)A;
+	CObject *Bobj = (CObject*)B;
+	CPed *Aped = (CPed*)A;
+	CPed *Bped = (CPed*)B;
+
+	if(IsPedHitByVehicle(A, B, Bped))
+		Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
+	else if(IsPedHitByTrain(A, B, Aped))
+		Aped->KillPedWithCar((CVehicle*)B, maxImpulseA*2.0f);
+	else if(IsObjectHitByVehicle(A, B)){
+		// BUG? not impulseA?
+		DamageObjectHitHard(Bobj, maxImpulseB);
+	}else if(IsObjectHitByVehicle(B, A)){
+		DamageObjectHitHard(Aobj, maxImpulseB);
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -586,16 +606,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 					}
 				}
 
-				if(IsPedHitByVehicle(A, B, Bped))
-					Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
-				else if(IsPedHitByTrain(A, B, Aped))
-					Aped->KillPedWithCar((CVehicle*)B, maxImpulseA*2.0f);
-				else if(IsObjectHitByVehicle(A, B)){
-					// BUG? not impulseA?
-					DamageObjectHitHard(Bobj, maxImpulseB);
-				}else if(IsObjectHitByVehicle(B, A)){
-					DamageObjectHitHard(Aobj, maxImpulseB);
-				}
+				HurtByHit(A, B, maxImpulseA, maxImpulseB);
 
 				LeaveSimplePhysics(B);
 
