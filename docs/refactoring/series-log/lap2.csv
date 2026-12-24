@@ -128,4 +128,4 @@ lap2-126,src/objects/ParticleObjectUpdate.cpp,smell overall code complexity,2026
 lap2-127,src/peds/PedPointGun.cpp,smell overall code complexity,2026-12-24 06:33,42c54900e9,8.41,5,2026-12-24 06:34,b0c27f71c6,8.95,kept
 lap2-128,src/vehicles/VehiclePhysics.cpp,smell overall code complexity,2026-12-24 06:44,c56f81aecd,7.92,2,2026-12-24 06:44,f7a17e76ed,8.45,kept
 lap2-129,src/control/PathNodes.cpp,smell Complex Method: leave early where no ped can appear,2026-12-24 07:54,785a9a5039,7.04,2,2026-12-24 07:54,f4eb81f11e,7.11,kept
-lap2-130,src/control/PathLinks.cpp,smell Brain Method: PreparePathDataForType does one thing per helper,2026-12-24 09:22,d964569a39,4.58,,,,,open
+lap2-130,src/control/PathLinks.cpp,smell Brain Method: PreparePathDataForType does one thing per helper,2026-12-24 09:22,d964569a39,4.58,20,2026-12-24 09:30,3d4e5a3408,5.51,kept
