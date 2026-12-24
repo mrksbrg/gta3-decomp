@@ -1624,3 +1624,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CWeapon::MakePedsJumpAtShot,src/weapons/WeaponShotAt.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CWeapon::MakePedsJumpAtShot,src/weapons/WeaponShotAt.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,RemoveBriefMessage,src/text/Messages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CAutomobile::SetDoorDamage,src/vehicles/CarDamage.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarDamage.cpp: CAutomobile::BlowUpCar differs; CAutomobile::SetDoorDamage differs; CAutomobile::SetupDamageAfterLoad differs
