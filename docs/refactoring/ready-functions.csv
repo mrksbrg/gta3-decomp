@@ -94,8 +94,8 @@ src/control/CarCtrl.cpp,CCarCtrl::FindSpeedMultiplier,8,7,0.88,0
 src/control/CarCtrl.cpp,CCarCtrl::JoinCarWithRoadSystemGotoCoors,7,7,1.00,0
 src/control/Curves.cpp,CCurves::CalcCurvePoint,33,33,1.00,0
 src/control/Curves.cpp,CCurves::CalcSpeedScaleFactor,14,13,0.93,0
-src/control/GameLogic.cpp,CGameLogic::Update,16,11,0.69,0
-src/control/GameLogic.cpp,CGameLogic::RestorePlayerStuffDuringResurrection,6,4,0.67,0
+src/control/GameLogic.cpp,CGameLogic::Update,45,30,0.67,0
+src/control/GameLogic.cpp,CGameLogic::PassTime,9,6,0.67,0
 src/control/PathFind.cpp,CPathFind::PreparePathDataForType,40,30,0.75,0
 src/control/PathFind.cpp,CPathFind::DoPathSearch,21,17,0.81,0
 src/control/PathFind.cpp,CPathFind::NewGenerateCarCreationCoors,7,4,0.57,0
@@ -143,8 +143,8 @@ src/entities/Physical.cpp,CPhysical::ProcessCollision,14,11,0.79,0
 src/entities/Physical.cpp,CPhysical::ProcessCollisionSectorList_SimpleCar,13,7,0.54,0
 src/entities/Physical.cpp,CPhysical::ProcessShiftSectorList,11,9,0.82,0
 src/entities/Physical.cpp,CPhysical::ProcessControl,5,4,0.80,0
-src/math/Matrix.cpp,operator*,35,35,1.00,0
-src/math/Matrix.cpp,CMatrix::RotateZ,16,10,0.62,0
+src/math/Matrix.cpp,operator*,37,37,1.00,0
+src/math/Matrix.cpp,CMatrix::RotateZ,18,11,0.61,0
 src/math/Matrix.cpp,CMatrix::SetRotate,12,9,0.75,0
 src/math/Matrix.cpp,Invert,6,6,1.00,0
 src/objects/ObjectData.cpp,CObjectData::Initialise,22,19,0.86,0
