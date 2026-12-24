@@ -268,6 +268,43 @@ class Identical(unittest.TestCase):
 
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split_with_lambdas_of_the_library(self):
+        cc = compiler()
+        whole = "#include <string>\n%s"
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", (whole % t).encode(), identical.pieces, " /Od")  # noqa: E731
+        types = "typedef std::string S; int use(int (*)(int)); "
+        f = "void F(S &s) { s.append(\"abc\", 3); s.push_back('x'); } "
+        g = "void G(S &s) { s.append(\"abcd\", 4); } "
+        own = "int H(int n) { return use([](int a) { return a * 3; }) + n; } "
+        # the numbers are those of one compiled file: another lambda before it changes them
+        first = "inline int Before(int n) { return use([](int a) { return a + 1; }) + n; } int B(int n) { return Before(n); } "
+        whole = "#include <stddef.h>\nint use(int (*)(int)); " + first + "\n#include <string>\n%s"
+        old = see(types + f + g + own)
+        whole = "#include <string>\n%s"
+        new = see(types + g + own)
+        lambdas = lambda x: sorted(set(identical.LAMBDA.findall(" ".join(x))))  # noqa: E731
+        self.assertTrue([n for n in new if "basic_string" in n and lambdas([n])])
+        self.assertNotEqual([n for n in new if "Reallocate_grow" in n and n not in old], [])
+        a, b = identical.library_lambdas(old), identical.library_lambdas(new)
+        shared = [n for n in b if "lambda_std_" in n]
+        self.assertTrue(shared)
+        for n in shared:
+            self.assertEqual(a[n], b[n])
+        # a lambda of the game keeps its number, also in a function that takes a type of std::
+        game = identical.library_lambdas(see(types + "void K(S &s) { use([](int a) { return a * 7; }); } "))
+        self.assertTrue([n for n in game if n.startswith("??R<lambda_") and "std_" not in n])
+        self.assertFalse(identical.in_std("?K@@YAXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z"))
+        # other code in the lambda: another name, so the function that uses it is refused
+        l = "??R" + lambdas([next(n for n in new if "Reallocate_grow_by" in n)])[0]
+        l = next(n for n in new if n.startswith(l))
+        p = new[l]
+        broken = dict(new)
+        broken[l] = p._replace(value={k: (v[0], v[1][:-1] + b"\x90") + tuple(v[2:]) for k, v in p.value.items()})
+        self.assertFalse(any(d.startswith("lambda") for d in identical.split_differences(new, {"b.cpp": new})))
+        self.assertEqual(identical.split_differences(new, {"b.cpp": new}), [])
+        self.assertNotEqual(identical.split_differences(new, {"b.cpp": broken}), [])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_split(self):
         cc = compiler()
         see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731
@@ -2194,6 +2231,52 @@ class Reach(unittest.TestCase):
                             (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { S(int a, int b, int c, int d, int e) {} };\nvoid\nC::Draw")), "constructor"),
                             (((head, "S s"), (call, "Draw(s)"), ("void\nC::Draw", "struct S { int a; void f() { if(a) a = 1; } };\nvoid\nC::Draw")), "only store")):
             self.assertIn(why, " ".join(self.limits(*change)), change)
+
+
+class Enums(unittest.TestCase):
+    OLD = "#include \"a.h\"\nvoid\nf(int s)\n{\n\tenum { NONE, OBJS = 4, LAST = OBJS };\n\tif(s == NONE)\n\t\tone(OBJS);\n}\n\nvoid\ng(void)\n{\n\ttwo();\n}\n"
+    ENUM = "enum { NONE, OBJS = 4, LAST = OBJS };\n"
+
+    def go(self, new, old=None, header="int two();"):
+        import enums
+        return enums.hoisted(old or self.OLD, new, lambda text: header + text)
+
+    def moved(self, enum=None, old=None):
+        return (old or self.OLD).replace("\tenum { NONE, OBJS = 4, LAST = OBJS };\n", "").replace("void\nf(int s)", (enum or self.ENUM) + "\nvoid\nf(int s)")
+
+    def test_a_moved_enum_is_no_change(self):
+        self.assertNotIn("enum", self.go(self.moved()))
+        self.assertEqual(len(self.moved()), len(self.go(self.moved())))
+        # a new enum that comes from no function is for the other checks
+        self.assertIn("MORE", self.go(self.OLD.replace("void\ng", "enum { MORE };\nvoid\ng")))
+
+    def refused(self, why, *a, **k):
+        import enums
+        with self.assertRaisesRegex(enums.Refused, why):
+            self.go(*a, **k)
+
+    def test_another_value_or_order(self):
+        self.refused("not the same", self.moved(self.ENUM.replace("4", "5")))
+        self.refused("not the same", self.moved("enum { OBJS = 4, NONE, LAST = OBJS };\n"))
+        old = self.OLD.replace("= 4", "= FOUR")
+        self.refused("depends on FOUR", self.moved(self.ENUM.replace("= 4", "= FOUR"), old).replace("\tenum { NONE, OBJS = FOUR, LAST = OBJS };\n", ""), old)
+
+    def test_a_name_that_exists_elsewhere(self):
+        self.refused("OBJS exists elsewhere", self.moved(), header="struct S { int OBJS; };")
+        old = self.OLD.replace("two();", "two(NONE);")
+        self.refused("NONE exists elsewhere", self.moved(old=old), old)
+        self.assertNotIn("enum", self.go(self.moved(), header='char *s = "NONE";'))
+
+    def test_two_functions_with_the_same_enum(self):
+        old = self.OLD.replace("\ttwo();", "\tenum { NONE, OBJS = 4, LAST = OBJS };\n\ttwo(NONE);")
+        both = self.moved(old=old)
+        self.assertNotIn("enum", self.go(both, old))
+        one = both.replace("\ttwo(NONE);", "\tenum { NONE, OBJS = 4, LAST = OBJS };\n\ttwo(NONE);")
+        self.assertEqual(1, self.go(one, old).count("enum"))
+        self.refused("still in the function", self.ENUM + self.OLD)
+
+    def test_conditions(self):
+        self.refused("other #if conditions", self.moved("#ifdef X\n" + self.ENUM + "#endif\n"))
 
 
 class EverySwitch(unittest.TestCase):
