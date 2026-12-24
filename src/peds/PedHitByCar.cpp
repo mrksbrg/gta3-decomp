@@ -100,6 +100,17 @@ TurnDamageAround(uint8 &damageDir)
 		damageDir = damageDir - 4;
 }
 
+static void
+MoveWithCarAndSplatter(CPed *ped, CVehicle *car, uint8 &damageDir)
+{
+	ped->m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
+	ped->m_vecMoveSpeed.z = 0.0f;
+	if (damageDir == 1 || damageDir == 3)
+		damageDir = 2;
+	if (CGame::nastyGame)
+		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_SPLATTER, 0.0f);
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -142,12 +153,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		if (car->GetModelIndex() == MI_TRAIN) {
 			killMethod = WEAPONTYPE_RUNOVERBYCAR;
 			nodeToDamage = PED_HEAD;
-			m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
-			m_vecMoveSpeed.z = 0.0f;
-			if (damageDir == 1 || damageDir == 3)
-				damageDir = 2;
-			if (CGame::nastyGame)
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_SPLATTER, 0.0f);
+			MoveWithCarAndSplatter(this, car, damageDir);
 
 		// Car doesn't look to us
 		} else if (DotProduct(car->m_vecMoveSpeed, car->GetForward()) >= 0.0f){
@@ -162,12 +168,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 				if (Abs(DotProduct(distVec, car->GetForward())) < 0.85f * vehColModel->boundingBox.max.y) {
 					killMethod = WEAPONTYPE_RUNOVERBYCAR;
-					m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
-					m_vecMoveSpeed.z = 0.0f;
-					if (damageDir == 1 || damageDir == 3)
-						damageDir = 2;
-					if (CGame::nastyGame)
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_SPLATTER, 0.0f);
+					MoveWithCarAndSplatter(this, car, damageDir);
 
 				}
 			} else {
@@ -177,13 +178,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 				if (HitsFrontOfCar(carFrontAndDistDotProd, randVal)) {
 					killMethod = WEAPONTYPE_RUNOVERBYCAR;
 					nodeToDamage = PED_HEAD;
-					m_vecMoveSpeed = 0.9f * car->m_vecMoveSpeed;
-					m_vecMoveSpeed.z = 0.0f;
-					if (damageDir == 1 || damageDir == 3)
-						damageDir = 2;
-
-					if (CGame::nastyGame)
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_SPLATTER, 0.0f);
+					MoveWithCarAndSplatter(this, car, damageDir);
 
 				} else {
 					nodeToDamage = PED_MID;
