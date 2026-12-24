@@ -210,6 +210,14 @@ SetGlassSmashSample(cAudioManager *audio)
 	audio->m_sQueueSample.m_bIs2D = FALSE;
 }
 
+static void
+SetShellOnHardGroundSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_BULLET_SHELL_HIT_GROUND_1;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(750) + 18000;
+	audio->m_sQueueSample.m_nPriority = 15;
+}
+
 void
 cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
@@ -271,15 +279,11 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 			case SURFACE_WATER:
 				return;
 			default:
-				m_sQueueSample.m_nSampleIndex = SFX_BULLET_SHELL_HIT_GROUND_1;
-				m_sQueueSample.m_nFrequency = RandomDisplacement(750) + 18000;
-				m_sQueueSample.m_nPriority = 15;
+				SetShellOnHardGroundSample(this);
 				break;
 			}
 		} else {
-			m_sQueueSample.m_nSampleIndex = SFX_BULLET_SHELL_HIT_GROUND_1;
-			m_sQueueSample.m_nFrequency = RandomDisplacement(750) + 18000;
-			m_sQueueSample.m_nPriority = 15;
+			SetShellOnHardGroundSample(this);
 		}
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GUNSHELL_MAX_DIST;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
