@@ -55,34 +55,43 @@ static rw::RWDEVICE::Im2DVertex EnvScreenQuad[4];
 static int16 QuadIndices[6] = { 0, 1, 2, 0, 2, 3 };
 
 static rw::Camera*
+CreateEnvMapCamWithFrame(rw::World *world, rw::Raster *fbuf, rw::Raster *zbuf)
+{
+	rw::Frame *frame = rw::Frame::create();
+	if(frame){
+		rw::Camera *cam = rw::Camera::create();
+		if(cam){
+			cam->frameBuffer = fbuf;
+			cam->zBuffer = zbuf;
+			cam->setFrame(frame);
+			cam->setNearPlane(0.1f);
+			cam->setFarPlane(250.0f);
+			rw::V2d vw = { 2.0f, 2.0f };
+			cam->setViewWindow(&vw);
+			world->addCamera(cam);
+			EnvMapTex = rw::Texture::create(fbuf);
+			EnvMapTex->setFilter(rw::Texture::LINEAR);
+
+			frame->matrix.right.x = -1.0f;
+			frame->matrix.up.y = -1.0f;
+			frame->matrix.update();
+			return cam;
+		}
+		frame->destroy();
+	}
+	return nil;
+}
+
+static rw::Camera*
 CreateEnvMapCam(rw::World *world)
 {
 	rw::Raster *fbuf = rw::Raster::create(EnvMapSize, EnvMapSize, 0, rw::Raster::CAMERATEXTURE);
 	if(fbuf){
 		rw::Raster *zbuf = rw::Raster::create(EnvMapSize, EnvMapSize, 0, rw::Raster::ZBUFFER);
 		if(zbuf){
-			rw::Frame *frame = rw::Frame::create();
-			if(frame){
-				rw::Camera *cam = rw::Camera::create();
-				if(cam){
-					cam->frameBuffer = fbuf;
-					cam->zBuffer = zbuf;
-					cam->setFrame(frame);
-					cam->setNearPlane(0.1f);
-					cam->setFarPlane(250.0f);
-					rw::V2d vw = { 2.0f, 2.0f };
-					cam->setViewWindow(&vw);
-					world->addCamera(cam);
-					EnvMapTex = rw::Texture::create(fbuf);
-					EnvMapTex->setFilter(rw::Texture::LINEAR);
-
-					frame->matrix.right.x = -1.0f;
-					frame->matrix.up.y = -1.0f;
-					frame->matrix.update();
-					return cam;
-				}
-				frame->destroy();
-			}
+			rw::Camera *cam = CreateEnvMapCamWithFrame(world, fbuf, zbuf);
+			if(cam)
+				return cam;
 			zbuf->destroy();
 		}
 		fbuf->destroy();
