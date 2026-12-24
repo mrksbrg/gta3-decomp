@@ -313,10 +313,9 @@ RestoreRenderStates(void)
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 }
 
-void CParticle::Render()
+static void
+SetParticleRenderStates(void)
 {
-	PUSH_RENDERGROUP("CParticle::Render");
-
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
 	RwRenderStateSet(rwRENDERSTATETEXTUREPERSPECTIVE, (void *)TRUE);
 	RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
@@ -324,6 +323,13 @@ void CParticle::Render()
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
 	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
 	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
+void CParticle::Render()
+{
+	PUSH_RENDERGROUP("CParticle::Render");
+
+	SetParticleRenderStates();
 	
 	CSprite::InitSpriteBuffer2D();
 	
