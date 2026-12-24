@@ -133,9 +133,15 @@ EvadeOrJump(CPlayerPed *player)
 }
 
 static bool
+HasHeavyWeapon(CPlayerPed *player)
+{
+	return CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY);
+}
+
+static bool
 CanStartJump(CPlayerPed *player, CPad *padUsed)
 {
-	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown();
+	return !HasHeavyWeapon(player) && padUsed->JumpJustDown();
 }
 
 static void
@@ -172,7 +178,7 @@ CPlayerPed::PlayerControlFighter(CPad *padUsed)
 static bool
 CanJumpNow(CPlayerPed *player, CPad *padUsed)
 {
-	return !player->bIsInTheAir && !(CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY))
+	return !player->bIsInTheAir && !(HasHeavyWeapon(player))
 		&& padUsed->JumpJustDown() && player->m_nPedState != PED_JUMP;
 }
 
@@ -205,7 +211,7 @@ IsStuckInJump(CPlayerPed *player)
 static bool
 CanSprintNow(CPlayerPed *player, CPad *padUsed)
 {
-	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint();
+	return !HasHeavyWeapon(player) && padUsed->GetSprint();
 }
 
 static bool
