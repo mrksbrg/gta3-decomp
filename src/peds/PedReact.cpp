@@ -163,6 +163,14 @@ DropMoneyAround(CPed *ped, int money)
 	}
 }
 
+static bool
+PutsHandsUp(CPed *ped, CPed *pedWithGun)
+{
+	return ped->m_nPedType != PEDTYPE_COP
+		&& CanReactToGun(ped, pedWithGun)
+		&& IsNotAimingYet(ped);
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -204,9 +212,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 			}
 		}
 
-		if (m_nPedType != PEDTYPE_COP
-			&& CanReactToGun(this, pedWithGun)
-			&& IsNotAimingYet(this)) {
+		if (PutsHandsUp(this, pedWithGun)) {
 
 			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
