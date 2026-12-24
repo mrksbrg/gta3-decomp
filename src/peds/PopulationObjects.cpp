@@ -268,6 +268,18 @@ ManageDummy(CDummy *dummy, const CVector &playerPos)
 		CPopulation::ConvertToRealObject((CDummyObject*)dummy);
 }
 
+static void
+ManageDummies(int frameMod32, const CVector &playerPos)
+{
+	int dummyPoolSize = CPools::GetDummyPool()->GetSize();
+	for (int i = dummyPoolSize * frameMod32 / 32; i < dummyPoolSize * (frameMod32 + 1) / 32; i++) {
+		CDummy *dummy = CPools::GetDummyPool()->GetSlot(i);
+		if (dummy) {
+			ManageDummy(dummy, playerPos);
+		}
+	}
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -284,13 +296,7 @@ CPopulation::ManagePopulation(void)
 	}
 
 	// Convert them back to real objects. Dummy objects don't have collisions, so they need to be converted.
-	int dummyPoolSize = CPools::GetDummyPool()->GetSize();
-	for (int i = dummyPoolSize * frameMod32 / 32; i < dummyPoolSize * (frameMod32 + 1) / 32; i++) {
-		CDummy *dummy = CPools::GetDummyPool()->GetSlot(i);
-		if (dummy) {
-			ManageDummy(dummy, playerPos);
-		}
-	}
+	ManageDummies(frameMod32, playerPos);
 
 	int pedPoolSize = CPools::GetPedPool()->GetSize();
 #ifndef SQUEEZE_PERFORMANCE
