@@ -318,6 +318,12 @@ ProcessAdrenaline(CPlayerPed *player, CAnimBlendAssociation *curWalkStartAssoc, 
 	}
 }
 
+static bool
+HasRecovered(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc)
+{
+	return player->m_fCurrentStamina > 0.0f && curIdleAssoc->animId == ANIM_STD_IDLE_TIRED;
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -366,7 +372,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
 			}
 
-			if (m_fCurrentStamina > 0.0f && curIdleAssoc->animId == ANIM_STD_IDLE_TIRED) {
+			if (HasRecovered(this, curIdleAssoc)) {
 				CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_IDLE, 4.0f);
 
 			} else if (m_nPedState != PED_FIGHT) {
