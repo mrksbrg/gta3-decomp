@@ -279,6 +279,21 @@ SetInitialMotion(CParticle *pParticle, const CVector &vecPos, const CVector &vec
 	pParticle->m_nTimeWhenColorWillBeChanged = 0;
 }
 
+static void
+FinishParticle(tParticleType type, CParticle *pParticle, tParticleSystemData *psystem, float fSize)
+{
+	VaryParticleByType(type, pParticle, psystem);
+	
+	if ( fSize != 0.0f )
+		pParticle->m_fSize = fSize;
+	
+	CParticle::m_pUnusedListHead = pParticle->m_pNext;
+
+	pParticle->m_pNext = psystem->m_pParticles;
+
+	psystem->m_pParticles = pParticle;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -373,16 +388,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		pParticle->m_fZGround = Z_Ground;
 	}
 	
-	VaryParticleByType(type, pParticle, psystem);
-	
-	if ( fSize != 0.0f )
-		pParticle->m_fSize = fSize;
-	
-	m_pUnusedListHead = pParticle->m_pNext;
-
-	pParticle->m_pNext = psystem->m_pParticles;
-
-	psystem->m_pParticles = pParticle;
+	FinishParticle(type, pParticle, psystem, fSize);
 	
 	return pParticle;
 }
