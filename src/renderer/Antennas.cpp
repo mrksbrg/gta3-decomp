@@ -29,13 +29,19 @@ CAntennas::Update(void)
 }
 
 // Add a new one or update an old one
+static bool
+IsAntennaWithId(const CAntenna &antenna, uint32 id)
+{
+	return antenna.active && antenna.id == id;
+}
+
 void
 CAntennas::RegisterOne(uint32 id, CVector dir, CVector position, float length)
 {
 	int i, j;
 
 	for(i = 0; i < NUMANTENNAS; i++)
-		if(aAntennas[i].active && aAntennas[i].id == id)
+		if(IsAntennaWithId(aAntennas[i], id))
 			break;
 
 	if(i >= NUMANTENNAS){
