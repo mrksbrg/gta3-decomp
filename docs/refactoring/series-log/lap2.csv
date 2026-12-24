@@ -215,3 +215,4 @@ lap2-213,src/peds/PedReact.cpp,smell ReactToAttack is nested,2026-12-24 16:57,42
 lap2-214,src/peds/PedFight.cpp,smell CheckForPedsOnGroundToAttack is written like its other copies,2026-12-24 17:37,f3704bb583,5.74,2,2026-12-24 17:38,b2f443d7ca,5.8,kept
 lap2-215,src/audio/AudioEntities.cpp,smell CreateEntity searches its lists in place,2026-12-24 17:42,66a57481b8,8.35,3,2026-12-24 17:42,1628192533,8.78,kept
 lap2-216,src/peds/PlayerAnim.cpp,smell ProcessAnimGroups is deeply nested,2026-12-24 17:51,43df09e98e,8.54,2,2026-12-24 17:52,80d225fb49,9.38,kept
+lap2-217,src/peds/PlayerTarget.cpp,smell The searches for a target are deeply nested,2026-12-24 17:52,dbea03abc2,8.35,,,,,open
