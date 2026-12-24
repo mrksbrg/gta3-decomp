@@ -871,6 +871,22 @@ SetupLoadedBigBuilding(CEntity *ent, CSimpleModelInfo *mi, float dist)
 	return VIS_VISIBLE;
 }
 
+static bool
+IsNonLODDrawnInstead(CSimpleModelInfo *nonLOD)
+{
+	// No non-LOD or non-LOD is completely visible.
+	if(IsNonLODMissingOrVisible(nonLOD))
+		return true;
+
+	// But if it is a time object, we'd rather draw the wrong
+	// non-LOD than the right LOD.
+	if (nonLOD->GetModelType() == MITYPE_TIME) {
+		if(IsOtherTimeModelLoaded((CTimeModelInfo*)nonLOD))
+			return true;
+	}
+	return false;
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -896,16 +912,8 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 	// This is only the case if there is a non-LOD which is either not
 	// loaded or not completely faded in yet.
 	if(dist < mi->GetNearDistance() && dist < LOD_DISTANCE + STREAM_DISTANCE){
-		// No non-LOD or non-LOD is completely visible.
-		if(IsNonLODMissingOrVisible(nonLOD))
+		if(IsNonLODDrawnInstead(nonLOD))
 			return VIS_INVISIBLE;
-
-		// But if it is a time object, we'd rather draw the wrong
-		// non-LOD than the right LOD.
-		if (nonLOD->GetModelType() == MITYPE_TIME) {
-			if(IsOtherTimeModelLoaded((CTimeModelInfo*)nonLOD))
-				return VIS_INVISIBLE;
-		}
 	}
 
 	RpAtomic *a = mi->GetAtomicFromDistance(dist);
