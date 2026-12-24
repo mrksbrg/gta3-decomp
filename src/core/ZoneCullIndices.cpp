@@ -131,6 +131,26 @@ LinkTreadableIfClose(CBuilding *building, int i, int j, CTreadable *treadable)
 	}
 }
 
+static void
+LinkCloseEntities(CBuilding *building, CSimpleModelInfo *nonlod, int i)
+{
+	for (int j = CPools::GetBuildingPool()->GetSize()-1; j >= 0; j--) {
+		CBuilding *building2 = CPools::GetBuildingPool()->GetSlot(j);
+		if (building2 == nil || building2->bIsBIGBuilding) continue;
+		if (CModelInfo::GetModelInfo(building2->GetModelIndex()) == nonlod) {
+			LinkBuildingIfClose(building, building2, i, j);
+		}
+	}
+
+	for (int j = CPools::GetTreadablePool()->GetSize()-1; j >= 0; j--) {
+		CTreadable *treadable = CPools::GetTreadablePool()->GetSlot(j);
+		if (treadable == nil || treadable->bIsBIGBuilding) continue;
+		if (CModelInfo::GetModelInfo(treadable->GetModelIndex()) == nonlod) {
+			LinkTreadableIfClose(building, i, j, treadable);
+		}
+	}
+}
+
 void
 CCullZones::BuildListForBigBuildings()
 {
@@ -140,21 +160,7 @@ CCullZones::BuildListForBigBuildings()
 		CSimpleModelInfo *nonlod = ((CSimpleModelInfo *)CModelInfo::GetModelInfo(building->GetModelIndex()))->GetRelatedModel();
 		if (nonlod == nil) continue;
 
-		for (int j = CPools::GetBuildingPool()->GetSize()-1; j >= 0; j--) {
-			CBuilding *building2 = CPools::GetBuildingPool()->GetSlot(j);
-			if (building2 == nil || building2->bIsBIGBuilding) continue;
-			if (CModelInfo::GetModelInfo(building2->GetModelIndex()) == nonlod) {
-				LinkBuildingIfClose(building, building2, i, j);
-			}
-		}
-
-		for (int j = CPools::GetTreadablePool()->GetSize()-1; j >= 0; j--) {
-			CTreadable *treadable = CPools::GetTreadablePool()->GetSlot(j);
-			if (treadable == nil || treadable->bIsBIGBuilding) continue;
-			if (CModelInfo::GetModelInfo(treadable->GetModelIndex()) == nonlod) {
-				LinkTreadableIfClose(building, i, j, treadable);
-			}
-		}
+		LinkCloseEntities(building, nonlod, i);
 	}
 }
 
