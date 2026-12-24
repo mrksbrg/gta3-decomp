@@ -394,6 +394,16 @@ AddShinyTextQuad(const CShinyText &text, uint8 r, uint8 g, uint8 b)
 	AddQuadIndices();
 }
 
+static void
+SwitchToWalkDontTexture(RwTexture *&lastTex)
+{
+	if(lastTex != gpWalkDontTex){
+		CShinyTexts::RenderOutGeometryBuffer();
+		RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpWalkDontTex));
+		lastTex = gpWalkDontTex;
+	}
+}
+
 void
 CShinyTexts::Render(void)
 {
@@ -418,11 +428,7 @@ CShinyTexts::Render(void)
 
 		switch(aShinyTexts[i].m_type){
 		case SHINYTEXT_WALK:
-			if(lastTex != gpWalkDontTex){
-				RenderOutGeometryBuffer();
-				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpWalkDontTex));
-				lastTex = gpWalkDontTex;
-			}
+			SwitchToWalkDontTexture(lastTex);
 	quad:
 			AddShinyTextQuad(aShinyTexts[i], r, g, b);
 			break;
