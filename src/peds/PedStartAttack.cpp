@@ -290,6 +290,12 @@ GetVictimPed(CEntity *victim)
 	return victimPed;
 }
 
+static void
+AimWithMouse(CPlayerPed *player)
+{
+	player->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -356,7 +362,7 @@ CPed::SetAttack(CEntity *victim)
 			SetAimFlag(m_fRotationCur);
 
 			if (IsPlayerAimingWithMouse(this))
-				((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+				AimWithMouse((CPlayerPed*)this);
 		}
 	}
 #ifdef FIX_BUGS
