@@ -417,6 +417,15 @@ MeasureTrack(S32 *total_ms)
 }
 
 static void
+ReportInvalidMP3(char *filepath, FILE *f)
+{
+	strcat(filepath, " - NOT A VALID MP3");
+	OutputDebugString(filepath);
+	
+	if ( f ) fprintf(f, " - not an MP3 or supported MP3 type\n");
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -539,11 +548,7 @@ _FindMP3s(void)
 	}
 	else
 	{
-		strcat(filepath, " - NOT A VALID MP3");
-		
-		OutputDebugString(filepath);
-
-		if ( f ) fprintf(f, " - not an MP3 or supported MP3 type\n");
+		ReportInvalidMP3(filepath, f);
 		
 		bInitFirstEntry = TRUE;
 	}
@@ -632,10 +637,7 @@ _FindMP3s(void)
 				}
 				else
 				{
-					strcat(filepath, " - NOT A VALID MP3");
-					OutputDebugString(filepath);
-					
-					if ( f ) fprintf(f, " - not an MP3 or supported MP3 type\n");
+					ReportInvalidMP3(filepath, f);
 				}
 			}
 		}
@@ -710,10 +712,7 @@ _FindMP3s(void)
 				}
 				else
 				{
-					strcat(filepath, " - NOT A VALID MP3");
-					OutputDebugString(filepath);
-					
-					if ( f ) fprintf(f, " - not an MP3 or supported MP3 type\n");
+					ReportInvalidMP3(filepath, f);
 				}
 			}
 		}
