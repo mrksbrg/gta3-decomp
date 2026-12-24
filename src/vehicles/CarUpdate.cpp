@@ -160,6 +160,16 @@ PushUpWithSprings(CAutomobile *car, CColModel *colModel, CVector *springDirectio
 	}
 }
 
+static float
+SetWheelSurfaceAndFindAdhesion(CAutomobile *car, int32 wheel, float traction)
+{
+	car->m_aWheelColPoints[wheel].surfaceA = SURFACE_WHEELBASE;
+	float adhesion = CSurfaceTable::GetAdhesiveLimit(car->m_aWheelColPoints[wheel])*traction;
+	if(car->GetStatus() == STATUS_PLAYER)
+		adhesion *= CSurfaceTable::GetWetMultiplier(car->m_aWheelColPoints[wheel].surfaceB);
+	return adhesion;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -678,10 +688,7 @@ CAutomobile::ProcessControl(void)
 				else
 					fThrust = 0.0f;
 
-				m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_FRONT_LEFT])*traction;
-				if(GetStatus() == STATUS_PLAYER)
-					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceB);
+				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_LEFT, traction);
 				WheelState[CARWHEEL_FRONT_LEFT] = m_aWheelState[CARWHEEL_FRONT_LEFT];
 
 				if(Damage.GetWheelStatus(CARWHEEL_FRONT_LEFT) == WHEEL_STATUS_BURST)
@@ -712,10 +719,7 @@ CAutomobile::ProcessControl(void)
 				else
 					fThrust = 0.0f;
 
-				m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_FRONT_RIGHT])*traction;
-				if(GetStatus() == STATUS_PLAYER)
-					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceB);
+				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_FRONT_RIGHT, traction);
 				WheelState[CARWHEEL_FRONT_RIGHT] = m_aWheelState[CARWHEEL_FRONT_RIGHT];
 
 				if(Damage.GetWheelStatus(CARWHEEL_FRONT_RIGHT) == WHEEL_STATUS_BURST)
@@ -793,10 +797,7 @@ CAutomobile::ProcessControl(void)
 				else
 					fThrust = 0.0f;
 
-				m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_REAR_LEFT])*traction;
-				if(GetStatus() == STATUS_PLAYER)
-					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceB);
+				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_LEFT, traction);
 				WheelState[CARWHEEL_REAR_LEFT] = m_aWheelState[CARWHEEL_REAR_LEFT];
 
 				if(Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
@@ -827,10 +828,7 @@ CAutomobile::ProcessControl(void)
 				else
 					fThrust = 0.0f;
 
-				m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_REAR_RIGHT])*traction;
-				if(GetStatus() == STATUS_PLAYER)
-					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceB);
+				float adhesion = SetWheelSurfaceAndFindAdhesion(this, CARWHEEL_REAR_RIGHT, traction);
 				WheelState[CARWHEEL_REAR_RIGHT] = m_aWheelState[CARWHEEL_REAR_RIGHT];
 
 				if(Damage.GetWheelStatus(CARWHEEL_REAR_RIGHT) == WHEEL_STATUS_BURST)
