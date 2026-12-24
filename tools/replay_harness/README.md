@@ -68,7 +68,11 @@ re3.exe -harness [-harness-seed=N] [-harness-frames=N] [-harness-trace=PATH]
     `views`: look behind from eight directions with the camera behind and in front of the player,
     then give the camera to a script and back; `roofs`: the car on roads where the camera has only
     a roof above it; `garage`: in and out of six garages added behind doors of the map;
-    `carview=cinema`: the cinematic camera. The settings file is never written and saves go to the run's own folder
+    `carview=cinema`: the cinematic camera;
+    `ambulance` (without `freeroam`): the first story mission is ended, and the ambulance mission of
+    the story script started as a player does, with the button in an ambulance; the ambulance is then
+    put beside every patient and at the hospital; `zones`: the game computes what three pairs of
+    neighbouring cull zones hide, as it does without its finished zone file. The settings file is never written and saves go to the run's own folder
 
   Teleports run first. Each modifier's result and the player's resulting position are
   written as `#` comment lines in the trace. `scenarios.txt` is the standard suite.
