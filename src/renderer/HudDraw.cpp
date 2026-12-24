@@ -616,6 +616,18 @@ IsTextBeforeFade(int i)
 }
 
 static void
+SetStyleOfSubtitles()
+{
+	CFont::SetJustifyOff();
+	CFont::SetBackgroundOff();
+	CFont::SetBackgroundColor(CRGBA(0, 0, 0, 128));
+	CFont::SetScale(SCREEN_SCALE_X_PC(0.48f), SCREEN_SCALE_Y_PC(1.12f));
+	CFont::SetCentreOn();
+	CFont::SetPropOn();
+	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -1136,13 +1148,7 @@ void CHud::Draw()
 			DrawSubtitles
 		*/
 		if (m_Message[0] && !m_BigMessage[2][0] && (FrontEndMenuManager.m_PrefsShowSubtitles == 1 || !TheCamera.m_WideScreenOn)) {
-			CFont::SetJustifyOff();
-			CFont::SetBackgroundOff();
-			CFont::SetBackgroundColor(CRGBA(0, 0, 0, 128));
-			CFont::SetScale(SCREEN_SCALE_X_PC(0.48f), SCREEN_SCALE_Y_PC(1.12f));
-			CFont::SetCentreOn();
-			CFont::SetPropOn();
-			CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
+			SetStyleOfSubtitles();
 
 #ifdef XBOX_SUBTITLES
 			float radarBulge = SCREEN_SCALE_X(45.0f) + SCREEN_SCALE_X(16.0f);
