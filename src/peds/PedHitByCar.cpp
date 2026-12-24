@@ -190,6 +190,16 @@ ReportHitAndRun(CPed *ped, CVehicle *car)
 	}
 }
 
+static void
+LoseFooting(CPed *ped, CVehicle *car, uint8 &damageDir)
+{
+	if (car == FindPlayerVehicle()) {
+		ShakePadOfDriver(car);
+	}
+	ped->bIsStanding = false;
+	damageDir = ped->GetLocalDirection(-ped->m_vecMoveSpeed);
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -220,11 +230,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		killMethod = WEAPONTYPE_RAMMEDBYCAR;
 		uint8 randVal = CGeneral::GetRandomNumber() & 3;
 
-		if (car == FindPlayerVehicle()) {
-			ShakePadOfDriver(car);
-		}
-		bIsStanding = false;
-		damageDir = GetLocalDirection(-m_vecMoveSpeed);
+		LoseFooting(this, car, damageDir);
 		vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex());
 		vehColModel = vehModel->GetColModel();
 		float carRightAndDistDotProd = DotProduct(distVec, car->GetRight());
