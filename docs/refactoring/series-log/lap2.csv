@@ -212,4 +212,4 @@ lap2-210,src/peds/PlayerControl.cpp,smell ProcessWeaponSwitch is one long functi
 lap2-211,src/vehicles/CarInput.cpp,smell ProcessControlInputs does everything in one function,2026-12-24 16:55,748be61024,9.1,2,2026-12-24 16:55,187571c72a,9.25,kept
 lap2-212,src/peds/PedLineUp.cpp,smell LineUpPedWithCar is deeply nested,2026-12-24 16:57,c49cc2caf9,7.52,2,2026-12-24 16:57,6b44fa416e,7.6,kept
 lap2-213,src/peds/PedReact.cpp,smell ReactToAttack is nested,2026-12-24 16:57,42d97bed7d,8.5,1,2026-12-24 16:57,543c5eca36,8.66,kept
-lap2-214,src/peds/PedFight.cpp,smell CheckForPedsOnGroundToAttack is written like its other copies,2026-12-24 17:37,f3704bb583,5.74,,,,,open
+lap2-214,src/peds/PedFight.cpp,smell CheckForPedsOnGroundToAttack is written like its other copies,2026-12-24 17:37,f3704bb583,5.74,2,2026-12-24 17:38,b2f443d7ca,5.8,kept
