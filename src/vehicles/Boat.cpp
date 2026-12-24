@@ -128,6 +128,17 @@ SteerWithoutGas(CBoat *boat, float propellerDepth, float steerSin, const CVector
 	boat->ApplyTurnForce(propellerForce * CTimer::GetTimeStep()*0.5f, propeller);
 }
 
+static float
+GetPropellerDepth(float waterLevel, const CVector &propellerWorld)
+{
+	float propellerDepth = waterLevel - (propellerWorld.z - 0.5f);
+	if(propellerDepth > 1.0f)
+		propellerDepth = 1.0f;
+	else
+		propellerDepth = SQR(propellerDepth);
+	return propellerDepth;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -313,11 +324,7 @@ CBoat::ProcessControl(void)
 			float waterLevel;
 			CWaterLevel::GetWaterLevel(propellerWorld, &waterLevel, true);
 			if(propellerWorld.z-0.5f < waterLevel){
-				float propellerDepth = waterLevel - (propellerWorld.z - 0.5f);
-				if(propellerDepth > 1.0f)
-					propellerDepth = 1.0f;
-				else
-					propellerDepth = SQR(propellerDepth);
+				float propellerDepth = GetPropellerDepth(waterLevel, propellerWorld);
 				bPropellerInWater = true;
 
 				if(Abs(m_fGasPedal) > 0.05f){
