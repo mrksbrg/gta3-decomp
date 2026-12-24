@@ -150,6 +150,25 @@ AddSkin(CMenuManager *menu, WIN32_FIND_DATA &FindFileData, int &nextSkinId)
 	menu->m_pSelectedSkin->nextSkin = nil;
 }
 
+static void
+ClickRow(CMenuManager *menu, int rowIdx)
+{
+	if (rowIdx == menu->m_nSelectedListRow) {
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+		if (menu->m_nSkinsTotal > 0) {
+			DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+			strcpy(menu->m_PrefsSkinFile, menu->m_aSkinName);
+			CWorld::Players[0].SetPlayerSkin(menu->m_PrefsSkinFile);
+			menu->SaveSettings();
+		}
+	} else {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
+		menu->m_nCurrExLayer = HOVEROPTION_LIST;
+		menu->m_nSelectedListRow = rowIdx;
+		menu->m_nHoverOption = HOVEROPTION_NOT_HOVERING;
+	}
+}
+
 void
 CMenuManager::DrawPlayerSetupScreen()
 {
@@ -271,20 +290,7 @@ CMenuManager::DrawPlayerSetupScreen()
 						m_nCurrExLayer = HOVEROPTION_LIST;
 					}
 					if (m_nHoverOption == HOVEROPTION_SKIN) {
-						if (rowIdx == m_nSelectedListRow) {
-							m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-							if (m_nSkinsTotal > 0) {
-								DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-								strcpy(m_PrefsSkinFile, m_aSkinName);
-								CWorld::Players[0].SetPlayerSkin(m_PrefsSkinFile);
-								SaveSettings();
-							}
-						} else {
-							DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_NAVIGATION, 0);
-							m_nCurrExLayer = HOVEROPTION_LIST;
-							m_nSelectedListRow = rowIdx;
-							m_nHoverOption = HOVEROPTION_NOT_HOVERING;
-						}
+						ClickRow(this, rowIdx);
 					}
 				}
 			}

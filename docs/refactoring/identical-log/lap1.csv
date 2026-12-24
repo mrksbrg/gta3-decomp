@@ -1114,3 +1114,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CPopulation::FindClosestZoneForCoors,src/peds/PopulationZones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationZones.cpp: CPopulation::FindClosestZoneForCoors differs
 2026-12-24,,E,CMenuManager::InitialiseChangedLanguageSettings,src/core/FrontendSettings.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::LoadSettings,src/core/FrontendSettings.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendPlayerSetup.cpp: CMenuManager::DrawPlayerSetupScreen differs
+2026-12-24,,E,CMenuManager::DrawPlayerSetupScreen,src/core/FrontendPlayerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
