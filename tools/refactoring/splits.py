@@ -72,6 +72,16 @@ def root(rel, tip=None):
     return rel
 
 
+def nearest(rel, known, tip=None):
+    """`rel` or the closest file it was split off from, directly or in steps, that is in `known`;
+    so parts of ShadowsStatic.cpp go with it, not with Shadows.cpp. None if there is none."""
+    rows, seen = load(tip), set()
+    while rel not in known and rel in rows and rel not in seen:
+        seen.add(rel)
+        rel = rows[rel]["original"]
+    return rel if rel in known else None
+
+
 def text_of(rel, tip=None):
     return guard.git("show", "%s:%s" % (tip, rel)) or "" if tip else guard.before_after(rel)[1]
 
