@@ -1553,6 +1553,15 @@ CFileLoader::Load2dEffect(const char *line)
 	CTxdStore::PopCurrentTxd();
 }
 
+static void
+SkipPathNode(int &pathIndex)
+{
+	// nodes not loaded
+	pathIndex++;
+	if(pathIndex == 12)
+		pathIndex = -1;
+}
+
 void
 CFileLoader::LoadScene(const char *filename)
 {
@@ -1609,10 +1618,7 @@ CFileLoader::LoadScene(const char *filename)
 				// type not set
 				pathIndex = 0;
 			}else{
-				// nodes not loaded
-				pathIndex++;
-				if(pathIndex == 12)
-					pathIndex = -1;
+				SkipPathNode(pathIndex);
 			}
 			break;
 		}
