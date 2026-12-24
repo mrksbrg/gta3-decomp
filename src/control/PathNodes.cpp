@@ -119,6 +119,12 @@ GetDotWithDirection(CVector2D dist2d, const CVector2D &dir)
 	return DotProduct2D(dist2d, dir);
 }
 
+static bool
+AreOnDifferentSides(float d1, float d2)
+{
+	return d1*d2 < 0.0f;
+}
+
 bool
 CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
 {
@@ -144,7 +150,7 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 				continue;
 			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
 			d2 = dist2 - spawnDist;
-			if(d1*d2 < 0.0f){
+			if(AreOnDifferentSides(d1, d2)){
 				// nodes are on different sides of spawn distance
 				float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
 				*pPositionBetweenNodes = f2;
