@@ -140,6 +140,20 @@ AddBuilding(int id, CSimpleModelInfo *mi, RwMatrix *xform)
 	CWorld::Add(entity);
 }
 
+static void
+AddDummyObject(int id, RwMatrix *xform)
+{
+	CEntity *entity;
+
+	entity = new CDummyObject;
+	entity->SetModelIndexNoCreate(id);
+	entity->GetMatrix() = CMatrix(xform);
+	CWorld::Add(entity);
+	if(IsGlass(entity->GetModelIndex()))
+		entity->bIsVisible = false;
+	entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
+}
+
 void
 CFileLoader::LoadObjectInstance(const char *line)
 {
@@ -149,7 +163,6 @@ CFileLoader::LoadObjectInstance(const char *line)
 	float angle;
 	CSimpleModelInfo *mi;
 	RwMatrix *xform;
-	CEntity *entity;
 	if(sscanf(line, "%d %s %f %f %f %f %f %f %f %f %f %f",
 	          &id, name,
 	          &trans.x, &trans.y, &trans.z,
@@ -167,17 +180,10 @@ CFileLoader::LoadObjectInstance(const char *line)
 	RwMatrixRotate(xform, &axis, angle, rwCOMBINEREPLACE);
 	RwMatrixTranslate(xform, &trans, rwCOMBINEPOSTCONCAT);
 
-	if(mi->GetObjectID() == -1){
+	if(mi->GetObjectID() == -1)
 		AddBuilding(id, mi, xform);
-	}else{
-		entity = new CDummyObject;
-		entity->SetModelIndexNoCreate(id);
-		entity->GetMatrix() = CMatrix(xform);
-		CWorld::Add(entity);
-		if(IsGlass(entity->GetModelIndex()))
-			entity->bIsVisible = false;
-		entity->m_level = CTheZones::GetLevelFromPosition(&entity->GetPosition());
-	}
+	else
+		AddDummyObject(id, xform);
 
 	RwMatrixDestroy(xform);
 }
