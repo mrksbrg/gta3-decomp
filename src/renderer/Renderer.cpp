@@ -247,21 +247,23 @@ CRenderer::RenderEverythingBarRoads(void)
 			continue;
 #endif
 
-		if(IsDrawnSorted(e)){
-			if(IsBoat(e)){
-				ei.ent = e;
-				dist = ms_vecCameraPosition - e->GetPosition();
-				ei.sort = dist.MagnitudeSqr();
-				gSortedVehiclesAndPeds.InsertSorted(ei);
-			}else{
-				dist = ms_vecCameraPosition - e->GetPosition();
-				if(!CVisibilityPlugins::InsertEntityIntoSortedList(e, dist.Magnitude())){
-					printf("Ran out of space in alpha entity list");
-					RenderOneNonRoad(e);
-				}
-			}
-		}else
+		if(!IsDrawnSorted(e)){
 			RenderOneNonRoad(e);
+			continue;
+		}
+
+		if(IsBoat(e)){
+			ei.ent = e;
+			dist = ms_vecCameraPosition - e->GetPosition();
+			ei.sort = dist.MagnitudeSqr();
+			gSortedVehiclesAndPeds.InsertSorted(ei);
+		}else{
+			dist = ms_vecCameraPosition - e->GetPosition();
+			if(!CVisibilityPlugins::InsertEntityIntoSortedList(e, dist.Magnitude())){
+				printf("Ran out of space in alpha entity list");
+				RenderOneNonRoad(e);
+			}
+		}
 	}
 	POP_RENDERGROUP();
 }
