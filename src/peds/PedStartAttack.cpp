@@ -331,6 +331,15 @@ PunchOrFight(CPed *ped, CWeaponInfo *curWeapon)
 	}
 }
 
+static void
+AimAhead(CPed *ped)
+{
+	ped->SetAimFlag(ped->m_fRotationCur);
+
+	if (IsPlayerAimingWithMouse(ped))
+		AimWithMouse((CPlayerPed*)ped);
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -379,10 +388,7 @@ CPed::SetAttack(CEntity *victim)
 #else
 		} else {
 #endif
-			SetAimFlag(m_fRotationCur);
-
-			if (IsPlayerAimingWithMouse(this))
-				AimWithMouse((CPlayerPed*)this);
+			AimAhead(this);
 		}
 	}
 #ifdef FIX_BUGS
