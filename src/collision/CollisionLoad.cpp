@@ -214,6 +214,16 @@ RemoveOtherIslands()
 	}
 }
 
+static void
+RequestIsland()
+{
+	if (CGame::currLevel != LEVEL_GENERIC)
+		LoadSplash(GetLevelSplashScreen(CGame::currLevel));
+	CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
+	CStreaming::RemoveUnusedBuildings(CGame::currLevel);
+	CStreaming::RequestBigBuildings(CGame::currLevel);
+}
+
 void
 CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 {
@@ -281,11 +291,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 		CReplay::EmptyReplayBuffer();
 		ISLAND_LOADING_IS(LOW)
 		{
-			if (CGame::currLevel != LEVEL_GENERIC)
-				LoadSplash(GetLevelSplashScreen(CGame::currLevel));
-			CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
-			CStreaming::RemoveUnusedBuildings(CGame::currLevel);
-			CStreaming::RequestBigBuildings(CGame::currLevel);
+			RequestIsland();
 		}
 #ifdef NO_ISLAND_LOADING
 		else if (CMenuManager::m_PrefsIslandLoading == CMenuManager::ISLAND_LOADING_MEDIUM)
