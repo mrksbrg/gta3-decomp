@@ -261,6 +261,14 @@ FightAtPointBlank(CPed *ped, CPed *victimPed, uint8 pointBlankStatus)
 		ped->StartFightAttack(200);
 }
 
+static bool
+IsFacingWall(CPed *ped)
+{
+	CVector aimPos = ped->GetRight() * 0.1f + ped->GetForward() * 0.2f + ped->GetPosition();
+	CEntity *obstacle = CWorld::TestSphereAgainstWorld(aimPos, 0.2f, nil, true, false, false, true, false, false);
+	return obstacle != nil;
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -314,9 +322,7 @@ CPed::SetAttack(CEntity *victim)
 	SeekVictim(this, victim);
 
 	if (curWeapon->IsFlagSet(WEAPONFLAG_CANAIM)) {
-		CVector aimPos = GetRight() * 0.1f + GetForward() * 0.2f + GetPosition();
-		CEntity *obstacle = CWorld::TestSphereAgainstWorld(aimPos, 0.2f, nil, true, false, false, true, false, false);
-		if (obstacle)
+		if (IsFacingWall(this))
 			return;
 
 		LookAtVictim(this, victim);
