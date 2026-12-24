@@ -98,6 +98,15 @@ PlaceInFrontOfThrower(CMatrix &matrix, CPed *ped, const CVector &pos)
 	return angle;
 }
 
+static float
+GetMolotovScale(float speed)
+{
+	float scale = 0.22f * speed + 0.15f;
+	if (scale < 0.2f)
+		scale = 0.2f;
+	return scale;
+}
+
 bool
 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
 {
@@ -137,9 +146,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	case WEAPONTYPE_MOLOTOV:
 	{
 		time = CTimer::GetTimeInMilliseconds() + 2000;
-		float scale = 0.22f * speed + 0.15f;
-		if (scale < 0.2f)
-			scale = 0.2f;
+		float scale = GetMolotovScale(speed);
 		float angle = PlaceInFrontOfThrower(matrix, ped, pos);
 		velocity.x = -1.0f * scale * Sin(angle);
 		velocity.y = scale * Cos(angle);
