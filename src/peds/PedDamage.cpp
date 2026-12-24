@@ -245,10 +245,16 @@ RememberDamage(CPed *ped, CPlayerPed *player, eWeaponType method)
 	ped->m_lastWepDam = method;
 }
 
+static bool
+IsKillByPlayer(CPlayerPed *player, CEntity *damagedBy)
+{
+	return damagedBy == player || damagedBy && damagedBy == FindPlayerVehicle();
+}
+
 static void
 RegisterDeath(CPed *ped, CEntity *damagedBy, CPlayerPed *player, eWeaponType method, bool headShot)
 {
-	if (damagedBy == player || damagedBy && damagedBy == FindPlayerVehicle()) {
+	if (IsKillByPlayer(player, damagedBy)) {
 
 		// There are PlayerInfo stuff here in VC
 		CDarkel::RegisterKillByPlayer(ped, method, headShot);
