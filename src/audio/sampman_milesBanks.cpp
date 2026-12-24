@@ -31,14 +31,19 @@ extern int32 nPedSlotSfx[MAX_PEDSFX];
 extern int32 nPedSlotSfxAddr[MAX_PEDSFX];
 extern uint8 nCurrentPedSlot;
 
+static bool
+IsCutsceneMusicPlaying(void)
+{
+	return MusicManager.IsInitialised() && MusicManager.GetMusicMode() == MUSICMODE_CUTSCENE;
+}
+
 bool8
 cSampleManager::LoadSampleBank(uint8 nBank)
 {
 	if ( CTimer::GetIsCodePaused() )
 		return FALSE;
 	
-	if ( MusicManager.IsInitialised()
-		&& MusicManager.GetMusicMode() == MUSICMODE_CUTSCENE
+	if ( IsCutsceneMusicPlaying()
 		&& nBank != SFX_BANK_0 )
 	{
 		return FALSE;
