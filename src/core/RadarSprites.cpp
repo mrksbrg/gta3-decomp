@@ -95,6 +95,14 @@ IsWaypointPixelClear(int x2, int y2)
 }
 #endif
 
+#ifdef MENU_MAP
+static bool
+IsWaypointPixelColored(int x2, int y2)
+{
+	return (x2 == 2 && y2 >= 2) || (y2 == 2 && x2 >= 2);
+}
+#endif
+
 void
 CRadar::LoadTextures()
 {
@@ -138,7 +146,7 @@ CRadar::LoadTextures()
 				int y2 = y < 8 ? y : 7 - (y & 7);
 				if (IsWaypointPixelClear(x2, y2))
 					pixels[x + y * 16] = 0;
-				else if((x2 == 2 && y2 >= 2)|| (y2 == 2 && x2 >= 2) )// colored square inside
+				else if(IsWaypointPixelColored(x2, y2))// colored square inside
 #ifdef RW_GL3
 					pixels[x + y * 16] = WAYPOINT_R | (WAYPOINT_G << 8) | (WAYPOINT_B << 16) | (255 << 24);
 #else
