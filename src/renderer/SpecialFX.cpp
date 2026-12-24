@@ -109,6 +109,13 @@ LookForBatCB(RwObject *object, void *data)
 	return nil;
 }
 
+static bool
+IsPlayerSwingingBat(void)
+{
+	return FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT &&
+		FindPlayerPed()->GetWeapon()->m_eWeaponState == WEAPONSTATE_FIRING;
+}
+
 void
 CSpecialFX::Update(void)
 {
@@ -116,8 +123,7 @@ CSpecialFX::Update(void)
 	CBulletTraces::Update();
 
 	if(FindPlayerPed() &&
-	   FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT &&
-	   FindPlayerPed()->GetWeapon()->m_eWeaponState == WEAPONSTATE_FIRING){
+	   IsPlayerSwingingBat()){
 #ifdef PED_SKIN
 		if(IsClumpSkinned(FindPlayerPed()->GetClump())){
 			LookForBatCB((RwObject*)FindPlayerPed()->m_pWeaponModel, CModelInfo::GetModelInfo(MI_BASEBALL_BAT));
