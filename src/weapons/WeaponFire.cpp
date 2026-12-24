@@ -179,6 +179,19 @@ MoveSourceSideways(CEntity *shooter, CVector *source)
 	(*source).y +=  Cos(angle) * 0.15f;
 }
 
+static void
+StartReload(CWeapon *weapon, CEntity *shooter)
+{
+	weapon->m_eWeaponState = WEAPONSTATE_RELOADING;
+	weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + weapon->GetInfo()->m_nReload;
+
+	if (shooter == FindPlayerPed())
+	{
+		if (CWorld::Players[CWorld::PlayerInFocus].m_bFastReload)
+			weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + weapon->GetInfo()->m_nReload / 4;
+	}
+}
+
 bool
 CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 {
@@ -301,14 +314,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 				if (m_nAmmoTotal == 0)
 					return true;
 
-				m_eWeaponState = WEAPONSTATE_RELOADING;
-				m_nTimer = CTimer::GetTimeInMilliseconds() + GetInfo()->m_nReload;
-
-				if (shooter == FindPlayerPed())
-				{
-					if (CWorld::Players[CWorld::PlayerInFocus].m_bFastReload)
-						m_nTimer = CTimer::GetTimeInMilliseconds() + GetInfo()->m_nReload / 4;
-				}
+				StartReload(this, shooter);
 
 				return true;
 			}
