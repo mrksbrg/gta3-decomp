@@ -72,3 +72,6 @@ src/weapons/WeaponProjectile.cpp,src/weapons/WeaponSpread.cpp,2ba7ebfa5c
 src/collision/CollisionTestLine.cpp,src/collision/CollisionTest.cpp,30dcccbb76
 src/audio/MusicFrontEnd.cpp,src/audio/MusicManager.cpp,78610600ac
 src/audio/MusicInGame.cpp,src/audio/MusicManager.cpp,78610600ac
+src/peds/PlayerAnim.cpp,src/peds/PlayerPed.cpp,0785ef80fd
+src/peds/PlayerArea.cpp,src/peds/PlayerPed.cpp,0785ef80fd
+src/peds/PlayerProcess.cpp,src/peds/PlayerPed.cpp,0785ef80fd
