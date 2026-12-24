@@ -87,6 +87,19 @@ SetThrowVelocity(CVector &velocity, float scale, float angle, float lift)
 	velocity.z = lift * scale;
 }
 
+static int
+FindFreeProjectile()
+{
+	int i = 0;
+#ifdef FIX_BUGS
+	while (i < ARRAY_SIZE(gaProjectileInfo) && gaProjectileInfo[i].m_bInUse) i++;
+#else
+	// array overrun is UB
+	while (gaProjectileInfo[i].m_bInUse && i < ARRAY_SIZE(gaProjectileInfo)) i++;
+#endif
+	return i;
+}
+
 bool
 CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
 {
@@ -144,13 +157,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	default: break;
 	}
 
-	int i = 0;
-#ifdef FIX_BUGS
-	while (i < ARRAY_SIZE(gaProjectileInfo) && gaProjectileInfo[i].m_bInUse) i++;
-#else
-	// array overrun is UB
-	while (gaProjectileInfo[i].m_bInUse && i < ARRAY_SIZE(gaProjectileInfo)) i++;
-#endif
+	int i = FindFreeProjectile();
 	if (i == ARRAY_SIZE(gaProjectileInfo))
 		return false;
 
