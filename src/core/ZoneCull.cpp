@@ -368,6 +368,12 @@ CCullZones::FindZoneWithStairsAttributeForPlayer(void)
 	return nil;
 }
 
+static bool
+IsSubwayTrain(CVehicle *v)
+{
+	return v && v->IsTrain() && ((CTrain*)v)->m_nTrackId != TRACK_ELTRAIN;
+}
+
 void
 CCullZones::MarkSubwayAsInvisible(bool visible)
 {
@@ -392,7 +398,7 @@ CCullZones::MarkSubwayAsInvisible(bool visible)
 	n = CPools::GetVehiclePool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
 		v = CPools::GetVehiclePool()->GetSlot(i);
-		if(v && v->IsTrain() && ((CTrain*)v)->m_nTrackId != TRACK_ELTRAIN)
+		if(IsSubwayTrain(v))
 			v->bIsVisible = visible;
 	}
 }
