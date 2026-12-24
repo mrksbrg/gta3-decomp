@@ -212,6 +212,24 @@ PushWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksTo
 	return animToPlay;
 }
 
+static void
+TurnAwayFromPed(CPed *ped, CPed *collideWith, const CVector &posDiff)
+{
+	if (collideWith->IsPlayer()) {
+		// He's on our right side
+		if (DotProduct(posDiff,ped->GetRight()) <= 0.0f)
+			ped->m_fRotationCur -= ped->m_headingRate;
+		else
+			ped->m_fRotationCur += ped->m_headingRate;
+	} else {
+		// He's on our right side
+		if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f)
+			collideWith->m_fRotationCur -= collideWith->m_headingRate;
+		else
+			collideWith->m_fRotationCur += collideWith->m_headingRate;
+	}
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -296,19 +314,7 @@ CPed::CollideWithPed(CPed *collideWith)
 #endif						
 							) {
 
-							if (collideWith->IsPlayer()) {
-								// He's on our right side
-								if (DotProduct(posDiff,GetRight()) <= 0.0f)
-									m_fRotationCur -= m_headingRate;
-								else
-									m_fRotationCur += m_headingRate;
-							} else {
-								// He's on our right side
-								if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f)
-									collideWith->m_fRotationCur -= collideWith->m_headingRate;
-								else
-									collideWith->m_fRotationCur += collideWith->m_headingRate;
-							}
+							TurnAwayFromPed(this, collideWith, posDiff);
 						} else {
 							SetLookFlag(collideWith, false);
 							TurnBody();
