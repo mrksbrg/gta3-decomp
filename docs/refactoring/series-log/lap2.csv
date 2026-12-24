@@ -107,4 +107,4 @@ lap2-105,src/peds/PedEnterCar.cpp,smell complex conditional,2026-12-24 01:31,34a
 lap2-106,src/peds/PedSetObjective.cpp,smell complex conditional,2026-12-24 01:32,29d5c3277a,5.46,2,2026-12-24 01:32,eb34e1d7a2,5.51,kept
 lap2-107,src/entities/PhysicalSimpleCar.cpp,smell complex conditional,2026-12-24 01:34,d11ee69868,7.79,3,2026-12-24 01:35,ede52776bb,7.99,kept
 lap2-108,src/audio/MusicTracks.cpp,smell bumpy road,2026-12-24 01:36,f7142fda3e,9.38,2,2026-12-24 01:36,277ba68095,9.53,kept
-lap2-109,src/vehicles/CarRender.cpp,smell large method,2026-12-24 01:36,5b58918e29,8.32,,,,,open
+lap2-109,src/vehicles/CarRender.cpp,smell large method,2026-12-24 01:36,5b58918e29,8.32,2,2026-12-24 01:37,fb0d120aa2,7.98,undone
