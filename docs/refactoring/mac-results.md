@@ -279,6 +279,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 21:54 NOT IDENTICAL `687b15e0ccfab97f322dfa5fad94dbe0d910875a` refactor(GaragesSave): simplify CGarage::RestoreCarsForThisHideout: not the same code in src/control/GaragesSave.cpp: CGarage::RestoreCarsForThisHideout differs; CGarage::RestoreCarsForThisHideout is gone
 - 2026-12-24 21:52 NOT IDENTICAL `e5ece6b3286f830c9417f40d4780f549c7824884` refactor(AudioLogicBoatAndPlane): simplify cAudioManager::ProcessBoatEngine: not the same code in src/audio/AudioLogicBoatAndPlane.cpp: cAudioManager::ProcessBoatEngine differs; SetBoatEngineSample is new
 - 2026-12-24 21:50 NOT IDENTICAL `7be8005b00de908bc0b869e8f61da5753530b919` refactor(GaragesSave): simplify CGarage::TidyUpGarageClose: not the same code in src/control/GaragesSave.cpp: CGarage::TidyUpGarageClose differs
 - 2026-12-24 21:49 NOT IDENTICAL `946f9163801e792690481e4d19cb6b5bb51712d8` refactor(GaragesTest): simplify CGarage::IsAnyOtherPedTouchingGarage: not the same code in src/control/GaragesTest.cpp: CGarage::IsAnyOtherCarTouchingGarage differs; CGarage::IsAnyOtherPedTouchingGarage differs; IsAnySphereTouching is new
