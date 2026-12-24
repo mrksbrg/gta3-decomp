@@ -179,6 +179,14 @@ LightMolotov(const CVector &pos, bool &bDontExplode)
 	StartFireOnGround(found, posGround, bDontExplode);
 }
 
+static void
+BurnCarOnLand(CEntity *victim, bool isBoat, const RwRGBA &color)
+{
+	if (IsCarOnLand(victim, isBoat)) {
+		AddCarExplosionParticles(victim, color);
+	}
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -260,9 +268,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
 		ReportCarExplosion(explosion.m_pVictimEntity, pos, explosion.m_bIsBoat);
 
-		if (IsCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat)) {
-			AddCarExplosionParticles(explosion.m_pVictimEntity, color);
-		}
+		BurnCarOnLand(explosion.m_pVictimEntity, explosion.m_bIsBoat, color);
 		break;
 	case EXPLOSION_HELI:
 		explosion.m_fRadius = 6.0f;
