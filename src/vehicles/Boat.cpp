@@ -239,6 +239,15 @@ GetSternOffset(CBoat *boat)
 	return sternPos;
 }
 
+static void
+SlowDownAtWorldLimits(CBoat *boat)
+{
+	boat->m_vecMoveSpeed.x = Min(boat->m_vecMoveSpeed.x, -(boat->GetPosition().x - 1900.0f)*0.01f);	// east
+	boat->m_vecMoveSpeed.x = Max(boat->m_vecMoveSpeed.x, -(boat->GetPosition().x - -1515.0f)*0.01f);	// west
+	boat->m_vecMoveSpeed.y = Min(boat->m_vecMoveSpeed.y, -(boat->GetPosition().y - 600.0f)*0.01f);	// north
+	boat->m_vecMoveSpeed.y = Max(boat->m_vecMoveSpeed.y, -(boat->GetPosition().y - -1900.0f)*0.01f);	// south
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -473,10 +482,7 @@ CBoat::ProcessControl(void)
 		}
 
 		// Slow down or push down boat as it approaches the world limits
-		m_vecMoveSpeed.x = Min(m_vecMoveSpeed.x, -(GetPosition().x - 1900.0f)*0.01f);	// east
-		m_vecMoveSpeed.x = Max(m_vecMoveSpeed.x, -(GetPosition().x - -1515.0f)*0.01f);	// west
-		m_vecMoveSpeed.y = Min(m_vecMoveSpeed.y, -(GetPosition().y - 600.0f)*0.01f);	// north
-		m_vecMoveSpeed.y = Max(m_vecMoveSpeed.y, -(GetPosition().y - -1900.0f)*0.01f);	// south
+		SlowDownAtWorldLimits(this);
 
 		if(!onLand && bBoatInWater)
 			ApplyWaterResistance();
