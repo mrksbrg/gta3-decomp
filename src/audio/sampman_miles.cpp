@@ -1729,20 +1729,19 @@ cSampleManager::UpdateReverb(void)
 	return FALSE;
 }
 
+#ifdef EXTERNAL_3D_SOUND
+static bool8
+IsPoliceRadioChannel(uint32 nChannel)
+{
+	return nChannel == CHANNEL_POLICE_RADIO;
+}
+#endif
+
 void
 cSampleManager::SetChannelReverbFlag(uint32 nChannel, bool8 nReverbFlag)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-	
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
 	
 	if ( usingEAX )
 	{
@@ -1764,16 +1763,7 @@ bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
 #endif
 	
 	int32 addr;
@@ -1940,16 +1930,7 @@ void
 cSampleManager::SetChannelFrequency(uint32 nChannel, uint32 nFreq)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
 
 	if ( b2d )
 	{
@@ -1970,16 +1951,7 @@ void
 cSampleManager::SetChannelLoopPoints(uint32 nChannel, uint32 nLoopStart, int32 nLoopEnd)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
 	
 	if ( b2d )
 	{
@@ -2000,16 +1972,7 @@ void
 cSampleManager::SetChannelLoopCount(uint32 nChannel, uint32 nLoopCount)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
 	
 	if ( b2d )
 	{
@@ -2030,16 +1993,7 @@ bool8
 cSampleManager::GetChannelUsedFlag(uint32 nChannel)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
 	
 	if ( b2d )
 	{
@@ -2065,16 +2019,7 @@ void
 cSampleManager::StartChannel(uint32 nChannel)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
 
 	if ( b2d )
 	{
@@ -2095,16 +2040,7 @@ void
 cSampleManager::StopChannel(uint32 nChannel)
 {
 #ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
+	bool8 b2d = IsPoliceRadioChannel(nChannel);
 	
 	if ( b2d )
 	{
