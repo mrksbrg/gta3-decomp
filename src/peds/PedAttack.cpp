@@ -340,6 +340,19 @@ StartOrFinishAttack(CPed *ped, CWeaponInfo *ourWeapon, bool attackShouldContinue
 		CPed::FinishedAttackCB(nil, ped);
 }
 
+static void
+FindSecondAttackAnim(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *&weaponAnimAssoc, float &delayBetweenAnimAndFire)
+{
+	weaponAnimAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ourWeapon->m_Anim2ToPlay);
+	delayBetweenAnimAndFire = ourWeapon->m_fAnim2FrameFire;
+
+	// Long throw granade, molotov
+	if (!weaponAnimAssoc && ourWeapon->IsFlagSet(WEAPONFLAG_THROW)) {
+		weaponAnimAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_THROW_UNDER);
+		delayBetweenAnimAndFire = 0.2f;
+	}
+}
+
 void
 CPed::Attack(void)
 {
@@ -381,14 +394,7 @@ CPed::Attack(void)
 		attackShouldContinue = true;
 
 	if (!weaponAnimAssoc) {
-		weaponAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ourWeapon->m_Anim2ToPlay);
-		delayBetweenAnimAndFire = ourWeapon->m_fAnim2FrameFire;
-
-		// Long throw granade, molotov
-		if (!weaponAnimAssoc && ourWeapon->IsFlagSet(WEAPONFLAG_THROW)) {
-			weaponAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_THROW_UNDER);
-			delayBetweenAnimAndFire = 0.2f;
-		}
+		FindSecondAttackAnim(this, ourWeapon, weaponAnimAssoc, delayBetweenAnimAndFire);
 
 		if (!weaponAnimAssoc) {
 			StartOrFinishAttack(this, ourWeapon, attackShouldContinue);
