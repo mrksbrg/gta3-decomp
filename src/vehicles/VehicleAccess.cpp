@@ -152,11 +152,29 @@ IsNeededInCar(CPed *ped)
 	return ped->CharCreatedBy == MISSION_CHAR || IsNotDrivingOrDead(ped);
 }
 
-bool
-CVehicle::CanBeDeleted(void)
+static bool
+IsAnyPassengerNeeded(CVehicle *vehicle)
 {
 	int i;
 
+	for(i = 0; i < ARRAY_SIZE(vehicle->pPassengers); i++){
+		// Same check as above
+		if(vehicle->pPassengers[i]){
+			if(IsNeededInCar(vehicle->pPassengers[i]))
+				return true;
+		}
+		// and then again... probably because something was inlined
+		if(vehicle->pPassengers[i]){
+			if(IsNotDrivingOrDead(vehicle->pPassengers[i]))
+				return true;
+		}
+	}
+	return false;
+}
+
+bool
+CVehicle::CanBeDeleted(void)
+{
 	if(IsSomeoneGettingInOrOut(this))
 		return false;
 
@@ -166,18 +184,8 @@ CVehicle::CanBeDeleted(void)
 			return false;
 	}
 
-	for(i = 0; i < ARRAY_SIZE(pPassengers); i++){
-		// Same check as above
-		if(pPassengers[i]){
-			if(IsNeededInCar(pPassengers[i]))
-				return false;
-		}
-		// and then again... probably because something was inlined
-		if(pPassengers[i]){
-			if(IsNotDrivingOrDead(pPassengers[i]))
-				return false;
-		}
-	}
+	if(IsAnyPassengerNeeded(this))
+		return false;
 
 	switch(VehicleCreatedBy){
 	case RANDOM_VEHICLE: return true;
