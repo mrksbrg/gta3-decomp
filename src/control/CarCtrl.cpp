@@ -129,15 +129,23 @@ FindOldestCarToKeep()
 	return oldestCarWeKeepIndex;
 }
 
-void
-CCarCtrl::RegisterVehicleOfInterest(CVehicle* pVehicle)
+static bool
+KeepRegisteredCar(CVehicle* pVehicle)
 {
 	for (int i = 0; i < MAX_CARS_TO_KEEP; i++) {
 		if (apCarsToKeep[i] == pVehicle) {
 			aCarsToKeepTime[i] = CTimer::GetTimeInMilliseconds();
-			return;
+			return true;
 		}
 	}
+	return false;
+}
+
+void
+CCarCtrl::RegisterVehicleOfInterest(CVehicle* pVehicle)
+{
+	if (KeepRegisteredCar(pVehicle))
+		return;
 	for (int i = 0; i < MAX_CARS_TO_KEEP; i++) {
 		if (!apCarsToKeep[i]) {
 			apCarsToKeep[i] = pVehicle;
