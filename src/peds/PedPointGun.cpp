@@ -232,33 +232,34 @@ CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 	for (int i = 0; i < m_numNearPeds; i++)	{
 		CPed *nearPed = m_nearPeds[i];
 
-		if (!pedToVerify || pedToVerify == nearPed) {
+		if (pedToVerify && pedToVerify != nearPed)
+			continue;
 
-			CVector diff = nearPed->GetPosition() - GetPosition();
-			if (diff.Magnitude() < pbDistance) {
+		CVector diff = nearPed->GetPosition() - GetPosition();
+		if (!(diff.Magnitude() < pbDistance))
+			continue;
 
-				float neededAngle = CGeneral::GetRadianAngleBetweenPoints(
-					nearPed->GetPosition().x, nearPed->GetPosition().y,
-					GetPosition().x, GetPosition().y);
-				neededAngle = CGeneral::LimitRadianAngle(neededAngle);
-				m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
+		float neededAngle = CGeneral::GetRadianAngleBetweenPoints(
+			nearPed->GetPosition().x, nearPed->GetPosition().y,
+			GetPosition().x, GetPosition().y);
+		neededAngle = CGeneral::LimitRadianAngle(neededAngle);
+		m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 
-				float neededTurn = Abs(neededAngle - m_fRotationCur);
+		float neededTurn = Abs(neededAngle - m_fRotationCur);
 
-				if (neededTurn > PI)
-					neededTurn = 2*PI - neededTurn;
+		if (neededTurn > PI)
+			neededTurn = 2*PI - neededTurn;
 
-				if (nearPed->OnGroundOrGettingUp() || nearPed->m_nPedState == PED_DIVE_AWAY)
-					return NO_POINT_BLANK_PED;
+		if (nearPed->OnGroundOrGettingUp() || nearPed->m_nPedState == PED_DIVE_AWAY)
+			return NO_POINT_BLANK_PED;
 
-				if (neededTurn < CAN_SEE_ENTITY_ANGLE_THRESHOLD) {
-					if (pedToVerify == nearPed)
-						return POINT_BLANK_FOR_WANTED_PED;
-					else
-						return POINT_BLANK_FOR_SOMEONE_ELSE;
-				}
-			}
-		}
+		if (!(neededTurn < CAN_SEE_ENTITY_ANGLE_THRESHOLD))
+			continue;
+
+		if (pedToVerify == nearPed)
+			return POINT_BLANK_FOR_WANTED_PED;
+		else
+			return POINT_BLANK_FOR_SOMEONE_ELSE;
 	}
 	return NO_POINT_BLANK_PED;
 }
