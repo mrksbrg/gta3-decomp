@@ -115,6 +115,16 @@ LimitHookAngle(CCrane *pCrane)
 		pCrane->m_fHookAngle -= TWOPI;
 }
 
+static void
+ResetCrane(CCrane *pCrane)
+{
+	pCrane->m_fHookOffset = DEFAULT_OFFSET;
+	pCrane->m_fHookHeight = DEFAULT_OFFSET;
+	pCrane->m_nTimeForNextCheck = 0;
+	pCrane->m_nCraneState = CCrane::IDLE;
+	pCrane->m_bWasMilitaryCrane = false;
+}
+
 void CCranes::AddThisOneCrane(CEntity* pEntity)
 {
 	pEntity->GetMatrix().ResetOrientation();
@@ -126,11 +136,7 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	pCrane->m_nCraneStatus = CCrane::NONE;
 	pCrane->m_fHookAngle = NumCranes; // lol wtf
 	LimitHookAngle(pCrane);
-	pCrane->m_fHookOffset = DEFAULT_OFFSET;
-	pCrane->m_fHookHeight = DEFAULT_OFFSET;
-	pCrane->m_nTimeForNextCheck = 0;
-	pCrane->m_nCraneState = CCrane::IDLE;
-	pCrane->m_bWasMilitaryCrane = false;
+	ResetCrane(pCrane);
 	pCrane->m_nAudioEntity = DMAudio.CreateEntity(AUDIOTYPE_CRANE, &aCranes[NumCranes]);
 	if (pCrane->m_nAudioEntity >= 0)
 		DMAudio.SetEntityStatus(pCrane->m_nAudioEntity, TRUE);
