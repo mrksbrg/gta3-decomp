@@ -146,6 +146,15 @@ FindAngleBetween(float targetBeta, float camBeta)
 	return Abs(deltaBeta);
 }
 
+static bool
+IsFollowOrSyphonCamActive(CCamera *camera)
+{
+	return camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SYPHON ||
+		camera->Cams[camera->ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON;
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -163,10 +172,7 @@ CCamera::StartTransition(int16 newMode)
 	m_fFractionInterToStopMoving = 0.25f;
 	m_fFractionInterToStopCatchUp = 0.75f;
 
-	if(Cams[ActiveCam].Mode == CCam::MODE_SYPHON_CRIM_IN_FRONT ||
-	   Cams[ActiveCam].Mode == CCam::MODE_FOLLOWPED ||
-	   Cams[ActiveCam].Mode == CCam::MODE_SYPHON ||
-	   Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON){
+	if(IsFollowOrSyphonCamActive(this)){
 		if(IsFollowPedMode(newMode))
 			m_bItsOkToLookJustAtThePlayer = true;
 		if(newMode == CCam::MODE_CAM_ON_A_STRING)
