@@ -580,6 +580,14 @@ LeaveFight(CPed *ped)
 	ped->RestorePreviousState();
 }
 
+static void
+RestartStep(CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->SetCurrentTime(0.0f);
+	animAssoc->blendDelta = 4.0f;
+	animAssoc->SetRun();
+}
+
 void
 CPed::Fight(void)
 {
@@ -752,9 +760,7 @@ CPed::Fight(void)
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId);
 
 		if (animAssoc) {
-			animAssoc->SetCurrentTime(0.0f);
-			animAssoc->blendDelta = 4.0f;
-			animAssoc->SetRun();
+			RestartStep(animAssoc);
 		} else {
 			animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, tFightMoves[m_curFightMove].animId, 32.0f);
 		}
