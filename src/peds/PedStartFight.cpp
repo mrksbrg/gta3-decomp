@@ -215,6 +215,15 @@ StartCombo(CPed *ped)
 		nPlayerInComboMove = 0;
 }
 
+static CAnimBlendAssociation*
+FindRunStop(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP1);
+	if (!animAssoc)
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_RUNSTOP2);
+	return animAssoc;
+}
+
 void
 CPed::StartFightAttack(uint8 buttonPressure)
 {
@@ -235,9 +244,7 @@ CPed::StartFightAttack(uint8 buttonPressure)
 		FadeOutAtOnce(animAssoc);
 	}
 
-	animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
-	if (!animAssoc)
-		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
+	animAssoc = FindRunStop(this);
 
 	if (animAssoc) {
 		FadeOutAtOnce(animAssoc);
