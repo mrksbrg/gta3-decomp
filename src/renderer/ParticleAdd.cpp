@@ -177,6 +177,16 @@ SetParticleFrame(CParticle *pParticle, tParticleSystemData *psystem, int32 nCurF
 		pParticle->m_nCurrentFrame = psystem->m_nStartAnimationFrame;
 }
 
+static void
+ClearParticleTimers(CParticle *pParticle)
+{
+	pParticle->m_nFadeToBlackTimer = 0;
+	pParticle->m_nFadeAlphaTimer = 0;
+	pParticle->m_nZRotationTimer = 0;
+	pParticle->m_nZRadiusTimer = 0;
+	pParticle->m_nAnimationSpeedTimer = 0;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -216,11 +226,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	SetParticleFrame(pParticle, psystem, nCurFrame);
 	
-	pParticle->m_nFadeToBlackTimer = 0;
-	pParticle->m_nFadeAlphaTimer = 0;
-	pParticle->m_nZRotationTimer = 0;
-	pParticle->m_nZRadiusTimer = 0;
-	pParticle->m_nAnimationSpeedTimer = 0;
+	ClearParticleTimers(pParticle);
 	pParticle->m_fZGround = 0.0f;
 	pParticle->m_vecPosition = vecPos;
 	pParticle->m_vecVelocity = vecDir;
