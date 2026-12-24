@@ -68,6 +68,12 @@ MakePedEvadeCar(CPed* pPed, CVehicle* pVehicle, float dotVelocity, float distanc
 	}
 }
 
+static bool
+DoesPedNoticeCar(CVehicle* pVehicle, float visibilityAngle)
+{
+	return visibilityAngle < HALFPI || pVehicle->m_nCarHornTimer;
+}
+
 static void
 MakePedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 {
@@ -80,7 +86,7 @@ MakePedFleeFromCar(CPed* pPed, CVehicle* pVehicle)
 	float visibilityAngle = ABS(angleCarToPed - pPed->m_headingRate);
 	if (visibilityAngle > PI)
 		visibilityAngle = TWOPI - visibilityAngle;
-	if (visibilityAngle < HALFPI || pVehicle->m_nCarHornTimer){
+	if (DoesPedNoticeCar(pVehicle, visibilityAngle)){
 		/* if ped sees the danger or if car horn is on */
 		pPed->SetFlee(pVehicle, 2000);
 		pPed->bUsePedNodeSeek = false;
