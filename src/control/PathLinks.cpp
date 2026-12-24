@@ -62,6 +62,15 @@ RemovePedNodeFromMapObject(CPathFind *path, int i, int j, int k)
 		path->m_mapObjects[j]->m_nodeIndices[PATH_PED][k]--;
 }
 
+static bool
+IsSameLink(CPathFind *paths, CTempNode *tempnodes, int j, int k)
+{
+	return paths->m_carPathLinks[k].dir.x == tempnodes[j].dirX &&
+		paths->m_carPathLinks[k].dir.y == tempnodes[j].dirY &&
+		paths->m_carPathLinks[k].pos.x == tempnodes[j].pos.x &&
+		paths->m_carPathLinks[k].pos.y == tempnodes[j].pos.y;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
@@ -235,10 +244,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				// IMPROVE: use a goto here
 				// Find existing car path link
 				for(k = 0; k < m_numCarPathLinks; k++){
-					if(m_carPathLinks[k].dir.x == tempnodes[j].dirX &&
-					   m_carPathLinks[k].dir.y == tempnodes[j].dirY &&
-					   m_carPathLinks[k].pos.x == tempnodes[j].pos.x &&
-					   m_carPathLinks[k].pos.y == tempnodes[j].pos.y){
+					if(IsSameLink(this, tempnodes, j, k)){
 						m_carPathConnections[m_numConnections] = k;
 						k = m_numCarPathLinks;
 					}
