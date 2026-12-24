@@ -219,11 +219,17 @@ CanAttackVictim(CPed *ped, CPed *victimPed)
 }
 
 static void
+RewindFinishedAnim(CAnimBlendAssociation *animAssoc)
+{
+	if (animAssoc->currentTime == animAssoc->hierarchy->totalLength)
+		animAssoc->SetCurrentTime(0.0f);
+}
+
+static void
 RunAttackAnim(CPed *ped, CAnimBlendAssociation *animAssoc)
 {
 	animAssoc->SetRun();
-	if (animAssoc->currentTime == animAssoc->hierarchy->totalLength)
-		animAssoc->SetCurrentTime(0.0f);
+	RewindFinishedAnim(animAssoc);
 
 	animAssoc->SetFinishCallback(CPed::FinishedAttackCB, ped);
 }
@@ -339,8 +345,7 @@ CPed::SetAttack(CEntity *victim)
 				bIsAttacking = false;
 				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, 8.0f);
 				animAssoc->SetRun();
-				if (animAssoc->currentTime == animAssoc->hierarchy->totalLength)
-					animAssoc->SetCurrentTime(0.0f);
+				RewindFinishedAnim(animAssoc);
 
 				animAssoc->SetFinishCallback(FinishedAttackCB, this);
 			}

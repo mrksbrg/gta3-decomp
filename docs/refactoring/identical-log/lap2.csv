@@ -2133,3 +2133,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::CollideWithPed,src/peds/PedCollide.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::Fight,src/peds/PedFight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedFight.cpp: CPed::Fight differs
 2026-12-24,,E,CPed::Fight,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPed::SetAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
