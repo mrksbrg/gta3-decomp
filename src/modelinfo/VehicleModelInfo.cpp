@@ -549,6 +549,19 @@ IsRearComponent(uint32 flags, tHandlingData *handling)
 	return flags & VEHICLE_FLAG_REAR && (handling->Flags & HANDLING_IS_VAN || (flags & (VEHICLE_FLAG_LEFT|VEHICLE_FLAG_RIGHT)) == 0);
 }
 
+static void
+SetSideFlags(RwFrame *frame, uint32 flags, tHandlingData *handling)
+{
+	if(flags & VEHICLE_FLAG_FRONT)
+		RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_FRONT);
+	else if(IsRearComponent(flags, handling))
+		RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_REAR);
+	else if(flags & VEHICLE_FLAG_LEFT)
+		RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_LEFT);
+	else if(flags & VEHICLE_FLAG_RIGHT)
+		RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_RIGHT);
+}
+
 void
 CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *frame, uint32 flags)
 {
@@ -567,14 +580,7 @@ CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *frame, uint32 flags)
 	if(flags & VEHICLE_FLAG_ANGLECULL)
 		SETFLAGS(ATOMIC_FLAG_ANGLECULL);
 
-	if(flags & VEHICLE_FLAG_FRONT)
-		SETFLAGS(ATOMIC_FLAG_FRONT);
-	else if(IsRearComponent(flags, handling))
-		SETFLAGS(ATOMIC_FLAG_REAR);
-	else if(flags & VEHICLE_FLAG_LEFT)
-		SETFLAGS(ATOMIC_FLAG_LEFT);
-	else if(flags & VEHICLE_FLAG_RIGHT)
-		SETFLAGS(ATOMIC_FLAG_RIGHT);
+	SetSideFlags(frame, flags, handling);
 
 	if(flags & VEHICLE_FLAG_REARDOOR)
 		SETFLAGS(ATOMIC_FLAG_REARDOOR);
