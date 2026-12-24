@@ -339,6 +339,20 @@ ChooseModeOnFootInGarage(CCamera *cam, int16 &ReqMode, bool stairs)
 	}
 }
 
+static void
+RestoreAfterTrain(CCamera *cam)
+{
+	if(cam->m_bTargetJustBeenOnTrain){
+		// Getting off train
+		if(!cam->pTargetEntity->IsVehicle() || !((CVehicle*)cam->pTargetEntity)->IsTrain()){
+			cam->Restore();
+			cam->m_bTargetJustCameOffTrain = true;
+			cam->m_bTargetJustBeenOnTrain = false;
+			cam->SetWideScreenOff();
+		}
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -390,15 +404,7 @@ CCamera::CamControl(void)
 		float CloseInCarHeightTarget = 0.0f;
 		float CloseInPedHeightTarget = 0.0f;
 
-		if(m_bTargetJustBeenOnTrain){
-			// Getting off train
-			if(!pTargetEntity->IsVehicle() || !((CVehicle*)pTargetEntity)->IsTrain()){
-				Restore();
-				m_bTargetJustCameOffTrain = true;
-				m_bTargetJustBeenOnTrain = false;
-				SetWideScreenOff();
-			}
-		}
+		RestoreAfterTrain(this);
 
 		// Vehicle target
 		if(pTargetEntity->IsVehicle()){
