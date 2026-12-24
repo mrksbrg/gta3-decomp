@@ -358,6 +358,15 @@ AddShinyTextQuad(const CShinyText &text, uint8 r, uint8 g, uint8 b)
 	TempBufferIndicesStored += 6;
 }
 
+static void
+SetShinyTextRenderStates(void)
+{
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+}
+
 void
 CShinyTexts::Render(void)
 {
@@ -367,10 +376,7 @@ CShinyTexts::Render(void)
 	if(NumShinyTexts == 0)
 		return;
 
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+	SetShinyTextRenderStates();
 
 	TempBufferVerticesStored = 0;
 	TempBufferIndicesStored = 0;
