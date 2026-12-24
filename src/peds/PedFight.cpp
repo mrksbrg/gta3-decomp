@@ -573,6 +573,13 @@ StepOrPunch(bool goForward, int &nextFightMove)
 	}
 }
 
+static void
+LeaveFight(CPed *ped)
+{
+	ped->m_curFightMove = FIGHTMOVE_NULL;
+	ped->RestorePreviousState();
+}
+
 void
 CPed::Fight(void)
 {
@@ -586,8 +593,7 @@ CPed::Fight(void)
 		case FIGHTMOVE_NULL:
 			return;
 		case FIGHTMOVE_IDLE2NORM:
-			m_curFightMove = FIGHTMOVE_NULL;
-			RestorePreviousState();
+			LeaveFight(this);
 
 			// FIX: Uninitialized
 			currentAssoc = nil;
