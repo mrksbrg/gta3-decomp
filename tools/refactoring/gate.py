@@ -535,6 +535,14 @@ def check_texts(lane, commits):
             if c not in differ and c not in known(lane):
                 note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
         bad += list(differ.items())
+    # the lane may have used an older version of the tools: again with this one
+    doubtful = [c for c in commits if c not in same and replayed.rests_on_it(identical.message(c)) and not by_lines(c)]
+    if doubtful:
+        differ = dict(identical.check_commits(identical.Compiler(), doubtful))
+        for c in doubtful:
+            if c not in differ:
+                note(lane, c, one_line(c).split(" ", 1)[1], "identical code", "passed")
+        bad += [(c, "it is not certain that runs execute all its lines (replayed.py %s), and %s" % (c[:10], why)) for c, why in differ.items()]
     for c in commits:
         if "\nRecipe: S\n" in identical.message(c):
             why = splits.recheck(c)
@@ -659,6 +667,7 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
     for b, l in lanes.items():
         gone = guard.git("log", "--format=%B", l["base"] + ".." + l["tip"]) or ""
         waiting = l["waiting"] = set(pending(l["tip"], shared))
+        waiting = waiting | {c for c, r in known(l["lane"]).items() if not r.startswith("passed")}  # refused after its range had passed
         for c, why in check_texts(l["lane"], [c for c in l["commits"] if "This reverts commit " + c not in gone and
                                               (c in waiting or identical.PENDING in identical.message(c))]):
             print("  REFUSED %s: %s\n    git revert --no-edit %s" % (one_line(c), why, c))
@@ -730,9 +739,9 @@ def combine(branches, worktree, shared=SHARED, texts_only=False):
             if len(together) > 1:
                 master = (guard.git("rev-parse", "--verify", "--quiet", MAIN) or "?").strip()
                 all_of_them = " and ".join("%s at %s" % (re.sub("^origin/", "", b), lanes[b]["tip"][:10]) for b in together)
-                for b in together:
-                    announce(lanes[b]["lane"], "PASSED: %s, merged together with master %s, %d of %d" % (
-                        all_of_them, master[:10], len(everything), len(everything)))
+                for b in together:  # a lane may open its pull request from a line that says PASSED
+                    announce(lanes[b]["lane"], "%s: %s, merged together with master %s, %d of %d" % (
+                        "PLAYED, BUT NOT READY" if lanes[b]["refused"] else "PASSED", all_of_them, master[:10], len(everything), len(everything)))
             for b in together:
                 passed(b, "all %d runs, merged with %s" % (len(everything), ", ".join(
                     lanes[o]["tip"][:10] for o in together if o != b) or "master only"), len(together) == 1)

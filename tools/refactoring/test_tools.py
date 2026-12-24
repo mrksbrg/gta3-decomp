@@ -238,6 +238,9 @@ class Identical(unittest.TestCase):
     def test_asserts_keep_their_text(self):
         text = b'#line 5 "x.cpp"\nre3_assert("a == \\"b\\"", "f:\\\\x.cpp", 5, __FUNCTION__), n = 5;\n'
         self.assertEqual(identical.neutral(text), b're3_assert("a == \\"b\\"", "",0, __FUNCTION__), n = 5;\n')
+        # the line number that librw puts into a text; another text with a number stays as it is
+        text = b'm = New(3, 4, "file: " "R\\\\a.cpp" " line: " "369");\nf("line: " "12");\n'
+        self.assertEqual(identical.neutral(text), text.replace(b"369", b"0"))
 
     def test_visible_lines(self):
         text = b'#line 3 "C:\\\\t\\\\src\\\\a.h"\nint a;\n\nint b;\n#line 1 "C:\\\\other.h"\nint c;\n'
@@ -878,6 +881,33 @@ class Replayed(unittest.TestCase):
         back = "static int\nk(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n\treturn d;\n}\n"
         self.assertEqual(len(go(old, "int g(int);\n" + back + "int f(int a)\n{\n\tint d = k(a);\n\treturn a > 1 && g(d);\n}\n")), 1)
 
+    def test_guards_in_one_line(self):
+        """No run executes all of `if(b) return 2;`: that says nothing about the guard before it."""
+        old = "int\nf(int a)\n{\n\tone(a);\n\tif(a) return 1;\n\tif(b) return 2;\n\tfour(a);\n\treturn 3;\n}\n"
+        runs = {n: "" if n in (5, 6) else "r1" for n in range(1, 10)}
+        got = self.go(old.replace("a) return 1", "c) return 1"), runs, old)
+        self.assertEqual(got["if(c) return 1;"], "")
+
+    def test_statements_become_a_call(self):
+        """A helper that two branches call: each call is executed when the lines it replaces were."""
+        two = "\tif(a > %d){\n\t\ttwo(a, %d);\n\t\tif(a)\n\t\t\tsix(%d);\n\t\ttwo(a, %d);\n\t}\n"
+        old = "void\nf(int a)\n{\n\tone(a);\n" + two % (1, 1, 1, 3) + two % (2, 2, 2, 4) + "\tfour(a);\n}\n"
+        helper = "static void\nh(int a, int x, int y)\n{\n\ttwo(a, x);\n\tif(a)\n\t\tsix(x);\n\ttwo(a, y);\n}\n\n"
+        call = "\tif(a > %d){\n\t\th(a, %d, %d);\n\t}\n"
+        new = helper + "void\nf(int a)\n{\n\tone(a);\n" + call % (1, 1, 3) + call % (2, 2, 4) + "\tfour(a);\n}\n"
+        runs = {n: "r1 r2" for n in range(1, 20)}
+        runs.update({n: "r1" for n in range(6, 10)})
+        runs.update({n: "r2" for n in range(12, 16)})
+        got = self.go(new, runs, old)
+        self.assertEqual((got["h(a, 1, 3);"], got["h(a, 2, 4);"], got["two(a, x);"]), ("r1", "r2", "r1 r2"))
+        never = self.go(new, {**runs, **{n: "" for n in range(12, 16)}}, old)
+        self.assertEqual((never["h(a, 1, 3);"], never["h(a, 2, 4);"]), ("r1", ""))  # one branch without a run
+        # the line before it stands twice, or changed: then it is not certain where the call stands
+        self.assertEqual(self.go(new.replace("a > 2", "a > 1"), runs, old.replace("a > 2", "a > 1"))["h(a, 2, 4);"], "")
+        self.assertEqual(self.go(new.replace("a > 2", "a > 9"), runs, old)["h(a, 2, 4);"], "")
+        # one of the statements leaves
+        self.assertEqual(self.go(new, runs, old.replace("six(2);", "return;"))["h(a, 2, 4);"], "")
+
     def test_new_plain_struct(self):
         """A new struct that only stores is no obstacle; everything else about types still is."""
         import replayed
@@ -1386,6 +1416,32 @@ class Lanes(unittest.TestCase):
         self.assertEqual(self.combine("campaign/mac-01", differ=[(c, "f differs")], lines="runs execute all its 3 lines")[0], 0)
         self.assertIn("not identical, but runs execute all its 3 lines | passed", self.results("mac"))
         self.assertIn(" PASSED: campaign/mac-01", self.results("mac"))
+
+    def test_replayed_lines_are_checked_again(self):
+        """With the tools of this round, not those the lane had; and nothing says PASSED then."""
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: pending\nEvidence: replayed lines, 3 changed or added lines, x")
+        self.assertEqual(self.combine("campaign/lap1-01", lines="runs execute all its 3 lines")[0], 0)
+        self.assertFalse(self.compared.called)
+        self.assertIn(" PASSED: campaign/lap1-01", self.results("lap1"))
+        # its range has passed, and a step in it is refused later: the next round knows
+        gate.note("lap1", c, "refactor(a): x", "replayed lines, checked again", "refused: no run")
+        before = self.results("lap1").count(" PASSED: ")
+        self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01")[0], 1)
+        self.assertEqual(self.results("lap1").count(" PASSED: "), before)
+        self.assertIn(" PLAYED, BUT NOT READY: campaign/lap1-01", self.results("lap1"))
+        self.assertIn(" NOT READY: campaign/lap1-01", self.results("lap1"))
+        self.assertIn(" PASSED: ", self.results("lap2"))
+
+    def test_replayed_lines_that_no_longer_hold(self):
+        self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: pending\nEvidence: replayed lines, 3 changed or added lines, x")
+        self.assertEqual(self.combine("campaign/lap1-01", differ=[(c, "f differs")])[0], 1)
+        self.assertNotIn("PASSED", self.results("lap1"))
+        self.assertIn("it is not certain that runs execute all its lines", self.results("lap1"))
 
     def test_split_lists_of_two_lanes_merge(self):
         self.write("docs/refactoring/splits.csv", "new_file,original,before\nsrc/old.cpp,src/a.cpp,1\n")

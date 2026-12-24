@@ -25,6 +25,8 @@ follow from the lines around them, run by run:
     before, or if it has only `&&` and what depends on it is executed
   - it also counts, in a helper or a caller, where the same condition stood before the step and
     the run evaluated all of it, each operand, not just the first; and it is reached now
+  - whole statements that became one call: it is executed when the first of them was, if it stands
+    right after the same line, and that line stands only once
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
   - a helper is executed when its call is, and the other way around
@@ -526,7 +528,20 @@ def match(old, new, state):
         elif op == "replace" and i2 - i == j2 - j == 1 and OFF not in old[a[i]] + new[b[j]] and 0 < i and i2 < len(a) and 0 < j and j2 < len(b) \
                 and bool(reach.JUMPS.search(old[a[i]])) == bool(reach.JUMPS.search(new[b[j]])):
             out[b[j]] = Known(state.get(a[i], NOTHING).runs, False)
+        elif op == "replace" and i2 - i > 1 and j2 - j == 1 and 0 < i and 0 < j and one_call(new[b[j]], [old[k] for k in a[i:i2]]) \
+                and n_old[x[i - 1]] == n_new[y[j - 1]] == 1 and state.get(a[i - 1], NOTHING).runs:
+            # whole statements became one call, right after the same line, which stands only once: the
+            # call is reached exactly when the first of them was
+            out[b[j]] = Known(state.get(a[i], NOTHING).runs, False)
     return out
+
+
+def one_call(line, gone):
+    """Is the line one plain call, and were these lines whole statements that cannot leave their block?"""
+    text = "\n".join(gone)
+    return bool(re.fullmatch(r"\s*[\w:.>\-]+\(.*\);\s*", line)) and not SHORT.search(line) and OFF not in text \
+        and not re.match(r"\s*([{}]|(else|case|default)\b|\w+\s*:(?!:))", gone[0]) and not re.search(r"\b(return|goto|break|continue|case|default)\b", text) \
+        and text.count("{") == text.count("}") and text.count("(") == text.count(")") and text.rstrip().endswith((";", "}"))
 
 
 def settle(trees, known, calls):
@@ -541,7 +556,8 @@ def settle(trees, known, calls):
                 some = [known[n.first]] if n.first in known and n.first != n.last else []
         if some and n.kind not in ("block", "off"):
             claims[id(n)] = set.intersection(*[set(k.runs) for k in some])
-            if n.first == n.last and some[0].exact:
+            # `if(x) return;` in one line: its runs are those that return, not all that get there
+            if n.first == n.last and some[0].exact and not any(p.first <= n.last for p in n.parts):
                 n.exact = claims[id(n)]
     for n in nodes:
         group = []  # statements that are executed together
