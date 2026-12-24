@@ -198,6 +198,22 @@ SetShadowCorners(CVector *List, const CVector *Points)
 	List[3].y = Points[3].y;
 }
 
+static void
+SetTextureCorners(CVector *Texture)
+{
+	Texture[0].x = 0.0f;
+	Texture[0].y = 0.0f;
+
+	Texture[1].x = 1.0f;
+	Texture[1].y = 0.0f;
+
+	Texture[2].x = 1.0f;
+	Texture[2].y = 1.0f;
+
+	Texture[3].x = 0.0f;
+	Texture[3].y = 1.0f;
+}
+
 void
 CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY, CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -279,17 +295,7 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		{
 			SetShadowCorners(List, Points);
 
-			Texture[0].x = 0.0f;
-			Texture[0].y = 0.0f;
-
-			Texture[1].x = 1.0f;
-			Texture[1].y = 0.0f;
-
-			Texture[2].x = 1.0f;
-			Texture[2].y = 1.0f;
-
-			Texture[3].x = 0.0f;
-			Texture[3].y = 1.0f;
+			SetTextureCorners(Texture);
 
 
 			CVector2D start;
