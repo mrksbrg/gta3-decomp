@@ -199,6 +199,13 @@ IsNotWreckInGarage(CGarage *garage, CVehicle *pVehicle)
 	return !pVehicle->IsCar() || pVehicle->GetStatus() != STATUS_WRECKED || !garage->IsEntityTouching3D(pVehicle);
 }
 
+static bool
+IsSphereBesideGarage(CGarage *self, CVector &pos, float radius)
+{
+	return pos.x + radius < self->m_fX1 || pos.x - radius > self->m_fX2 ||
+		pos.y + radius < self->m_fY1 || pos.y - radius > self->m_fY2;
+}
+
 void CGarage::TidyUpGarageClose()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -218,8 +225,7 @@ void CGarage::TidyUpGarageClose()
 			for (int i = 0; i < pColModel->numSpheres; i++) {
 				CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
 				float radius = pColModel->spheres[i].radius;
-				if (pos.x + radius < m_fX1 || pos.x - radius > m_fX2 ||
-					pos.y + radius < m_fY1 || pos.y - radius > m_fY2 ||
+				if (IsSphereBesideGarage(this, pos, radius) ||
 					pos.z + radius < m_fZ1 || pos.z - radius > m_fZ2) {
 					bRemove = true;
 				}
