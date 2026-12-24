@@ -456,6 +456,17 @@ WaitForNewKey(CMenuManager *menu)
 	pControlEdit = &menu->m_KeyPressedCode;
 }
 
+static void
+ApplyVideoMode(CMenuManager *menu)
+{
+	if (menu->m_nDisplayVideoMode != menu->m_nPrefsVideoMode) {
+		menu->m_nPrefsVideoMode = menu->m_nDisplayVideoMode;
+		_psSelectScreenVM(menu->m_nPrefsVideoMode);
+		menu->SetHelperText(0);
+		menu->SaveSettings();
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -832,12 +843,7 @@ CMenuManager::ProcessButtonPresses(void)
 						GetPreviousPageOption(), true, true);
 					break;
 				case MENUACTION_SCREENRES:
-					if (m_nDisplayVideoMode != m_nPrefsVideoMode) {
-						m_nPrefsVideoMode = m_nDisplayVideoMode;
-						_psSelectScreenVM(m_nPrefsVideoMode);
-						SetHelperText(0);
-						SaveSettings();
-					}
+					ApplyVideoMode(this);
 				    break;
 				case MENUACTION_AUDIOHW:
 				{
