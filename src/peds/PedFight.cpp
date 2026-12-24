@@ -360,14 +360,20 @@ CheckIdleFight(CPed *ped)
 }
 
 static void
+ContinueStrike(CPed *ped, CAnimBlendAssociation *currentAssoc, float animTime, FightMove &curMove)
+{
+	if (animTime > curMove.endFireTime) {
+		SetSpeedAfterStrike(ped, currentAssoc);
+	}
+
+	ContinueCombo(ped, animTime, curMove);
+}
+
+static void
 ContinueMove(CPed *ped, CAnimBlendAssociation *currentAssoc, float animTime, FightMove &curMove)
 {
 	if (curMove.hitLevel != HITLEVEL_NULL) {
-		if (animTime > curMove.endFireTime) {
-			SetSpeedAfterStrike(ped, currentAssoc);
-		}
-
-		ContinueCombo(ped, animTime, curMove);
+		ContinueStrike(ped, currentAssoc, animTime, curMove);
 	} else {
 		if (IsMoveUnderWay(ped, animTime, curMove)) {
 			SetSpeedOfMoveWithoutHit(ped, currentAssoc);
