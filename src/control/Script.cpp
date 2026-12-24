@@ -315,6 +315,15 @@ ClearScriptSpheres(void)
 	}
 }
 
+static void
+ClearMissionScripts(void)
+{
+	for (int i = 0; i < MAX_NUM_MISSION_SCRIPTS; i++)
+		CTheScripts::MultiScriptArray[i] = 0;
+	CTheScripts::NumberOfMissionScripts = 0;
+	CTheScripts::LargestMissionScriptSize = 0;
+}
+
 void CTheScripts::Init()
 {
 	for (int i = 0; i < SIZE_SCRIPT_SPACE; i++)
@@ -352,10 +361,7 @@ void CTheScripts::Init()
 	UpdateObjectIndices();
 	bAlreadyRunningAMissionScript = false;
 	bUsingAMultiScriptFile = true;
-	for (int i = 0; i < MAX_NUM_MISSION_SCRIPTS; i++)
-		MultiScriptArray[i] = 0;
-	NumberOfMissionScripts = 0;
-	LargestMissionScriptSize = 0;
+	ClearMissionScripts();
 	MainScriptSize = 0;
 	ReadMultiScriptFileOffsetsFromScript();
 	FailCurrentMission = 0;
