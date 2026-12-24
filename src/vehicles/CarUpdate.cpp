@@ -303,6 +303,16 @@ CountWheelOnGround(CAutomobile *car, int i)
 	}
 }
 
+static void
+BurnUntilExplosion(CAutomobile *car)
+{
+	car->m_fFireBlowUpTimer += CTimer::GetTimeStepInMilliseconds();
+	if(car->m_fFireBlowUpTimer > 5000.0f){
+		CWorld::Players[CWorld::PlayerInFocus].AwardMoneyForExplosion(car);
+		car->BlowUpCar(car->m_pSetOnFireEntity);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -1062,11 +1072,7 @@ CAutomobile::ProcessControl(void)
 		CParticle::AddParticle(PARTICLE_ENGINE_SMOKE2, damagePos, CVector(0.0f, 0.0f, 0.0f), nil, 0.5f);
 
 		// Blow up car after 5 seconds
-		m_fFireBlowUpTimer += CTimer::GetTimeStepInMilliseconds();
-		if(m_fFireBlowUpTimer > 5000.0f){
-			CWorld::Players[CWorld::PlayerInFocus].AwardMoneyForExplosion(this);
-			BlowUpCar(m_pSetOnFireEntity);
-		}
+		BurnUntilExplosion(this);
 	}else
 		m_fFireBlowUpTimer = 0.0f;
 
