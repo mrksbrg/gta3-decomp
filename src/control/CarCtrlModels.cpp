@@ -11,10 +11,16 @@
 #include "Streaming.h"
 #include "Zones.h"
 
+static bool
+IsModelMissing(int32 model)
+{
+	return model == -1 || !CStreaming::HasModelLoaded(model);
+}
+
 int32
 CCarCtrl::ChooseModel(CZoneInfo* pZone, CVector* pPos, int* pClass) {
 	int32 model = -1;
-	while (model == -1 || !CStreaming::HasModelLoaded(model)){
+	while (IsModelMissing(model)){
 		int rnd = CGeneral::GetRandomNumberInRange(0, 1000);
 		if (rnd < pZone->carThreshold[0])
 			model = CCarCtrl::ChooseCarModel((*pClass = POOR));
