@@ -883,6 +883,45 @@ PauseOrResumeMovie(const WPARAM &wParam, const HWND &window)
 	}
 }
 
+static void
+ResizeCamera(const LPARAM &lParam, BOOL &noMemory, const HWND &window)
+{
+	RwRect r;
+
+	r.x = 0;
+	r.y = 0;
+	r.w = LOWORD(lParam);
+	r.h = HIWORD(lParam);
+
+	if (CanDrawInWindow(r))
+	{
+		RsEventHandler(rsCAMERASIZE, &r);
+
+		if (r.w != LOWORD(lParam) && r.h != HIWORD(lParam))
+		{
+			WINDOWPLACEMENT		wp;
+
+			/* failed to create window of required size */
+			noMemory = TRUE;
+
+			/* stop re-sizing */
+			ReleaseCapture();
+
+			/* handle maximised window */
+			GetWindowPlacement(window, &wp);
+			if (wp.showCmd == SW_SHOWMAXIMIZED)
+			{
+				SendMessage(window, WM_WINDOWPOSCHANGED, 0, 0);
+			}
+		}
+		else
+		{
+			noMemory = FALSE;
+		}
+
+	}
+}
+
 LRESULT CALLBACK
 MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -907,40 +946,7 @@ MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 		
 		case WM_SIZE:
 		{
-			RwRect r;
-
-			r.x = 0;
-			r.y = 0;
-			r.w = LOWORD(lParam);
-			r.h = HIWORD(lParam);
-
-			if (CanDrawInWindow(r))
-			{
-				RsEventHandler(rsCAMERASIZE, &r);
-
-				if (r.w != LOWORD(lParam) && r.h != HIWORD(lParam))
-				{
-					WINDOWPLACEMENT		wp;
-
-					/* failed to create window of required size */
-					noMemory = TRUE;
-
-					/* stop re-sizing */
-					ReleaseCapture();
-
-					/* handle maximised window */
-					GetWindowPlacement(window, &wp);
-					if (wp.showCmd == SW_SHOWMAXIMIZED)
-					{
-						SendMessage(window, WM_WINDOWPOSCHANGED, 0, 0);
-					}
-				}
-				else
-				{
-					noMemory = FALSE;
-				}
-
-			}
+			ResizeCamera(lParam, noMemory, window);
 
 			return 0L;
 		}
