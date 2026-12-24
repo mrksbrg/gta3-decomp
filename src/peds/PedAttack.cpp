@@ -269,6 +269,15 @@ StartAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
 }
 
 static void
+ChooseArmForAiming(CPed *ped, CWeaponInfo *ourWeapon)
+{
+	if (ourWeapon->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
+		ped->m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
+	else
+		ped->m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
+}
+
+static void
 RaiseArmWhenAiming(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, float &weaponAnimTime, CWeaponInfo *ourWeapon)
 {
 	float animStart;
@@ -276,10 +285,7 @@ RaiseArmWhenAiming(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, float &wea
 	animStart = ourWeapon->m_fAnimLoopStart;
 	weaponAnimTime = weaponAnimAssoc->currentTime;
 	if (weaponAnimTime > animStart && weaponAnimTime - weaponAnimAssoc->timeStep <= animStart) {
-		if (ourWeapon->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
-			ped->m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
-		else
-			ped->m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
+		ChooseArmForAiming(ped, ourWeapon);
 	}
 }
 
