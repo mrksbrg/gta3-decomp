@@ -52,6 +52,13 @@ CountShotOfPlayer(CWeapon *weapon, CAutomobile *shooter)
 		CStats::RoundsFiredByPlayer++;
 }
 
+static void
+StartReload(CWeapon *weapon)
+{
+	weapon->m_eWeaponState = WEAPONSTATE_RELOADING;
+	weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + weapon->GetInfo()->m_nReload;
+}
+
 bool
 CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 {
@@ -76,8 +83,7 @@ CWeapon::FireFromCar(CAutomobile *shooter, bool left)
 			if ( m_nAmmoTotal == 0 )
 				return true;
 
-			m_eWeaponState = WEAPONSTATE_RELOADING;
-			m_nTimer = CTimer::GetTimeInMilliseconds() + GetInfo()->m_nReload;
+			StartReload(this);
 
 			return true;
 		}

@@ -1693,3 +1693,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CWeapon::DoTankDoomAiming,src/weapons/WeaponAiming.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMessages::AddBigMessageQ,src/text/MessagesClear.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,RemoveBriefMessage,src/text/MessagesClear.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CWeapon::FireFromCar,src/weapons/WeaponCar.cpp,identical,19.44.35230,d06a7ceb3560,
