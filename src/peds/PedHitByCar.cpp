@@ -86,6 +86,12 @@ SlowsDownWithCar(CPed *ped, CVehicle *car)
 	return car->GetModelIndex() != MI_TRAIN && !ped->bHasHitWall;
 }
 
+static bool
+DiesUnderCar(CPed *ped)
+{
+	return ped->DyingOrDead() && ped->bIsPedDieAnimPlaying && !ped->m_pCollidingEntity;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -243,8 +249,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		}
 		InflictDamage(car, killMethod, 1000.0f, pieceToDamage, damageDir);
 
-		if (DyingOrDead()
-			&& bIsPedDieAnimPlaying && !m_pCollidingEntity) {
+		if (DiesUnderCar(this)) {
 			m_pCollidingEntity = car;
 		}
 		if (nodeToDamage == PED_MID)
