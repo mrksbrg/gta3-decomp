@@ -1805,3 +1805,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::SetAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPopulation::FindClosestZoneForCoors,src/peds/PopulationZones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationZones.cpp: CPopulation::FindClosestZoneForCoors differs
+2026-12-24,,E,MoveOrRemovePed,src/peds/PopulationZones.cpp,identical,19.44.35230,d06a7ceb3560,
