@@ -238,6 +238,9 @@ class Identical(unittest.TestCase):
     def test_asserts_keep_their_text(self):
         text = b'#line 5 "x.cpp"\nre3_assert("a == \\"b\\"", "f:\\\\x.cpp", 5, __FUNCTION__), n = 5;\n'
         self.assertEqual(identical.neutral(text), b're3_assert("a == \\"b\\"", "",0, __FUNCTION__), n = 5;\n')
+        # the line number that librw puts into a text; another text with a number stays as it is
+        text = b'm = New(3, 4, "file: " "R\\\\a.cpp" " line: " "369");\nf("line: " "12");\n'
+        self.assertEqual(identical.neutral(text), text.replace(b"369", b"0"))
 
     def test_visible_lines(self):
         text = b'#line 3 "C:\\\\t\\\\src\\\\a.h"\nint a;\n\nint b;\n#line 1 "C:\\\\other.h"\nint c;\n'
@@ -518,6 +521,22 @@ class Copies(unittest.TestCase):
         self.OLD, self.NEW = ("static " + x.replace("static ", "") for x in (self.OLD, self.NEW))  # says nothing about n
         self.assertEqual(self.lost("n++;\nLook(n);", "int n", "n++;\nLook(n);", "Step(ped, n);"), [])
 
+    def test_hidden(self):
+        """The function declares the variable again, and the caller reads its own afterwards."""
+        sight = "if(CWorld::ProcessLineOfSight(a, b, p, e, true))\n Look(ped);"
+        for want, *case in (
+                (["p"], "CColPoint p;\n%s\nLook(p.z);" % sight, "int k", "CColPoint p;\n" + sight, "CColPoint p;\nStep(ped, 1);\nLook(p.z);"),
+                ([], "CColPoint p;\n%s\nLook(ped);" % sight, "int k", "CColPoint p;\n" + sight, "CColPoint p;\nStep(ped, 1);\nLook(ped);"),
+                ([], "CColPoint p;\n%s\nLook(p.z);" % sight, "CColPoint &p", sight, "CColPoint p;\nStep(ped, p);\nLook(p.z);"),
+                ([], "CColPoint p;\n%s\nLook(ped);" % sight, "int k", "CColPoint p;\n" + sight, "Step(ped, 1);\nLook(ped);"),  # moved along
+                (["m"], "int m = 0;\nif(ped)\n m = 3;\nLook(m);", "int k", "int m = 3;", "int m = 0;\nif(ped)\n Step(ped, 1);\nLook(m);"),
+                ([], "int m;\nm = 3;\nLook(m);", "int k", "int m = 3; return m;", "int m;\nm = Step(ped, 1);\nLook(m);"),
+                ([], "int m;\nm = 3;\nm = 4;\nLook(m);", "int k", "int m = 3;", "int m;\nStep(ped, 1);\nm = 4;\nLook(m);"),
+                (["m"], "int m = 0;\nwhile(ped->Next()){\n Look(m);\n m = 3;\n}", "int k", "int m;\nm = 3;", "int m = 0;\nwhile(ped->Next()){\n Look(m);\n Step(ped, 1);\n}"),
+                (["total"], "total = 3;\nLook(ped);", "int k", "int total;\ntotal = 3;", "Step(ped, 1);\nLook(ped);"),  # no variable of the function
+                ([], "int m = 0;\nif(ped){\n m = 3;\n Look(m);\n return;\n}\nLook(m);", "int k", "int m = 3;\nLook(m);", "int m = 0;\nif(ped){\n Step(ped, 1);\n return;\n}\nLook(m);")):
+            self.assertEqual(self.lost(*case), want, case)
+
 
 
 class Series(unittest.TestCase):
@@ -593,6 +612,15 @@ class BacklogSplits(unittest.TestCase):
             rows = backlog.with_splits([t])
         self.assertEqual([(r["task"], r["file"], r["owner"], r["loc"]) for r in rows],
                          [("G005", t["file"], "lap2", str(4000 - loc)), ("G005a", new, "lap2", str(loc))])
+        with mock.patch.object(splits, "load", lambda tip=None: {"b.cpp": {"original": "a.cpp"}, "c.cpp": {"original": "b.cpp"}}):
+            self.assertEqual([splits.nearest("c.cpp", k) for k in ({"a.cpp"}, {"a.cpp", "b.cpp"}, {"d.cpp"})], ["a.cpp", "b.cpp", None])
+        # a row of its own gives a split-off file another owner; without the file it does not count
+        own = [dict(t, task="G005a", file=new, owner="mac", loc=str(loc)),
+               dict(t, task="G005b", file="src/vehicles/Gone.cpp", owner="mac", loc="7")]
+        with mock.patch.object(splits, "load", lambda tip=None: {new: {"original": t["file"]}}):
+            rows = backlog.with_splits([t] + own)
+        self.assertEqual([(r["task"], r["owner"], r["loc"]) for r in rows],
+                         [("G005", "lap2", str(4000 - loc)), ("G005a", "mac", str(loc))])
 
 
 class Plan(unittest.TestCase):
@@ -878,6 +906,33 @@ class Replayed(unittest.TestCase):
         back = "static int\nk(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n\treturn d;\n}\n"
         self.assertEqual(len(go(old, "int g(int);\n" + back + "int f(int a)\n{\n\tint d = k(a);\n\treturn a > 1 && g(d);\n}\n")), 1)
 
+    def test_guards_in_one_line(self):
+        """No run executes all of `if(b) return 2;`: that says nothing about the guard before it."""
+        old = "int\nf(int a)\n{\n\tone(a);\n\tif(a) return 1;\n\tif(b) return 2;\n\tfour(a);\n\treturn 3;\n}\n"
+        runs = {n: "" if n in (5, 6) else "r1" for n in range(1, 10)}
+        got = self.go(old.replace("a) return 1", "c) return 1"), runs, old)
+        self.assertEqual(got["if(c) return 1;"], "")
+
+    def test_statements_become_a_call(self):
+        """A helper that two branches call: each call is executed when the lines it replaces were."""
+        two = "\tif(a > %d){\n\t\ttwo(a, %d);\n\t\tif(a)\n\t\t\tsix(%d);\n\t\ttwo(a, %d);\n\t}\n"
+        old = "void\nf(int a)\n{\n\tone(a);\n" + two % (1, 1, 1, 3) + two % (2, 2, 2, 4) + "\tfour(a);\n}\n"
+        helper = "static void\nh(int a, int x, int y)\n{\n\ttwo(a, x);\n\tif(a)\n\t\tsix(x);\n\ttwo(a, y);\n}\n\n"
+        call = "\tif(a > %d){\n\t\th(a, %d, %d);\n\t}\n"
+        new = helper + "void\nf(int a)\n{\n\tone(a);\n" + call % (1, 1, 3) + call % (2, 2, 4) + "\tfour(a);\n}\n"
+        runs = {n: "r1 r2" for n in range(1, 20)}
+        runs.update({n: "r1" for n in range(6, 10)})
+        runs.update({n: "r2" for n in range(12, 16)})
+        got = self.go(new, runs, old)
+        self.assertEqual((got["h(a, 1, 3);"], got["h(a, 2, 4);"], got["two(a, x);"]), ("r1", "r2", "r1 r2"))
+        never = self.go(new, {**runs, **{n: "" for n in range(12, 16)}}, old)
+        self.assertEqual((never["h(a, 1, 3);"], never["h(a, 2, 4);"]), ("r1", ""))  # one branch without a run
+        # the line before it stands twice, or changed: then it is not certain where the call stands
+        self.assertEqual(self.go(new.replace("a > 2", "a > 1"), runs, old.replace("a > 2", "a > 1"))["h(a, 2, 4);"], "")
+        self.assertEqual(self.go(new.replace("a > 2", "a > 9"), runs, old)["h(a, 2, 4);"], "")
+        # one of the statements leaves
+        self.assertEqual(self.go(new, runs, old.replace("six(2);", "return;"))["h(a, 2, 4);"], "")
+
     def test_new_plain_struct(self):
         """A new struct that only stores is no obstacle; everything else about types still is."""
         import replayed
@@ -1021,6 +1076,55 @@ class Replayed(unittest.TestCase):
         out, new = replayed.carry("a.cpp", old, new or self.NAMED, known)
         self.out = {n: k for n, k in out.items()}
         return {l.text: " ".join(sorted(l.runs)) for l in new}
+
+    BLOCK = "\tdo{\n\t\tcont = false;\n\t\tfor(i = 0; i < 3; i++){\n\t\t\tif(i == m_n)\n\t\t\t\tcontinue;\n\t\t\ttwo(i);\n\t\t}\n\t}while(cont);\n"
+
+    def moved(self, body=None, call="\tHelp(this);\n", old=None, rest="\tfour(a);\n", state=None):
+        old = "void\nC::f(int a)\n{\n\tint i;\n\tone(a);\n%s\tfour(a);\n}\n" % (old or self.BLOCK)
+        body = body or self.BLOCK.replace("m_n", "c->m_n")
+        new = "static void\nHelp(C *c)\n{\n\tint i;\n\tbool cont;\n%s}\n\nvoid\nC::f(int a)\n{\n\tone(a);\n%s%s}\n" % (body, call, rest)
+        return self.go(new, state or {n: "r1 r2" if n < 6 or n > 13 else "r1" for n in range(1, 40)}, old)
+
+    def test_block_moved_whole(self):
+        found = self.moved()
+        self.assertEqual((found["continue;"], found["}while(cont);"], found["two(i);"], found["Help(this);"]), ("r1",) * 4)
+
+    def test_block_moved_out_of_a_long_function(self):
+        """The rest of the function is longer than the block: compared as one text, a `continue;`
+        in the helper can be matched with nothing (PathLinks.cpp)."""
+        block = "\tfor(i = 0; i < 3; i++){\n\t\tif(i == m_n)\n\t\t\tcontinue;\n\t\ttwo(i);\n\t}\n"
+        rest = "".join("\tthing%d(a);\n\tif(a == %d)\n\t\tother%d();\n" % (i, i, i) for i in range(9)) + "\tfor(;;){\n\t\tif(a)\n\t\t\tcontinue;\n\t\tten(a);\n\t}\n"
+        state = {n: "r1" for n in range(1, 90)}
+        args = dict(body=block.replace("m_n", "c->m_n"), old=block + rest, rest=rest + "\tfour(a);\n", state=state)
+        self.assertEqual(self.moved(**args)["continue;"], "r1")
+
+    def test_block_moved_but_not_whole(self):
+        import replayed
+        real = replayed.moved_blocks
+        same = self.BLOCK.replace("m_n", "c->m_n")
+        for case in (dict(body=same.replace("two(i);", "two(i + 1);")),       # a line changed
+                     dict(body=same.replace("\t\t\ttwo(i);\n", "")),          # one is missing
+                     dict(old=self.BLOCK * 2, rest="\tfour(a);\n"),           # stood there twice
+                     dict(rest=self.BLOCK + "\tfour(a);\n"),                  # still there
+                     dict(call="\tif(a)\n\t\tHelp(this);\n"),               # under a new condition
+                     dict(call="\tHelp(this);\n\tHelp(this);\n")):
+            with mock.patch.object(replayed, "moved_blocks") as rule:
+                found = []
+                rule.side_effect = lambda *a: found.append(real(*a)) or found[-1]
+                self.moved(**case)
+            self.assertEqual(found, [{}], case)
+        never = {n: "r1" if n != 10 else "" for n in range(1, 40)}
+        self.assertEqual(self.moved(state=never)["continue;"], "")
+
+    def test_block_with_a_jump_out_of_it(self):
+        for jump in ("return;", "break;", "continue;"):
+            block = "\t\tif(a){\n\t\t\ttwo(a);\n\t\t\t%s\n\t\t}\n" % jump
+            old = "void\nC::f(int a)\n{\n\twhile(one(a)){\n%s\t\tthree(a);\n\t}\n\tfour(a);\n}\n" % block
+            new = "static void\nHelp(C *c, int a)\n{\n%s}\n\n" % block + old.replace(block, "\t\tHelp(this, a);\n")
+            import replayed
+            fs, gs = replayed.splits.functions(old), replayed.splits.functions(new)
+            state = {n: replayed.Known(frozenset(["r1"]), True) for n in range(1, 40)}
+            self.assertEqual(replayed.moved_blocks(fs, gs, {id(g): g for g in gs}, state), {}, jump)
 
     def test_named_condition(self):
         """A helper that only returns a condition: executed where the runs evaluated every operand."""
@@ -1386,6 +1490,32 @@ class Lanes(unittest.TestCase):
         self.assertEqual(self.combine("campaign/mac-01", differ=[(c, "f differs")], lines="runs execute all its 3 lines")[0], 0)
         self.assertIn("not identical, but runs execute all its 3 lines | passed", self.results("mac"))
         self.assertIn(" PASSED: campaign/mac-01", self.results("mac"))
+
+    def test_replayed_lines_are_checked_again(self):
+        """With the tools of this round, not those the lane had; and nothing says PASSED then."""
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: pending\nEvidence: replayed lines, 3 changed or added lines, x")
+        self.assertEqual(self.combine("campaign/lap1-01", lines="runs execute all its 3 lines")[0], 0)
+        self.assertFalse(self.compared.called)
+        self.assertIn(" PASSED: campaign/lap1-01", self.results("lap1"))
+        # its range has passed, and a step in it is refused later: the next round knows
+        gate.note("lap1", c, "refactor(a): x", "replayed lines, checked again", "refused: no run")
+        before = self.results("lap1").count(" PASSED: ")
+        self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01")[0], 1)
+        self.assertEqual(self.results("lap1").count(" PASSED: "), before)
+        self.assertIn(" PLAYED, BUT NOT READY: campaign/lap1-01", self.results("lap1"))
+        self.assertIn(" NOT READY: campaign/lap1-01", self.results("lap1"))
+        self.assertIn(" PASSED: ", self.results("lap2"))
+
+    def test_replayed_lines_that_no_longer_hold(self):
+        self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: pending\nEvidence: replayed lines, 3 changed or added lines, x")
+        self.assertEqual(self.combine("campaign/lap1-01", differ=[(c, "f differs")])[0], 1)
+        self.assertNotIn("PASSED", self.results("lap1"))
+        self.assertIn("it is not certain that runs execute all its lines", self.results("lap1"))
 
     def test_split_lists_of_two_lanes_merge(self):
         self.write("docs/refactoring/splits.csv", "new_file,original,before\nsrc/old.cpp,src/a.cpp,1\n")

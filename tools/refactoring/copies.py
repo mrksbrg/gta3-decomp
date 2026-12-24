@@ -14,6 +14,10 @@ Reported is a call of a new function where
   - the caller can read it afterwards, also in the next turn of a loop around the call. What is no
     local variable of the caller counts as read.
 
+The same loss without a parameter: the moved lines set a variable that the function declares again,
+and the caller, which still has its own, reads the old value afterwards. Found on 2026-12-24 in a
+draft of lane lap1 (`colPoint` in Cam.cpp).
+
 This reads text, not types: it can report a call that is fine, for example if the value is set
 again on every path before it is read. Pass a reference then, or return the new value.
 """
@@ -254,17 +258,134 @@ def lost(before, after):
                     continue  # v = Helper(v)
                 if re.search(r"\breturn\b[^;]*$", text[begin:m.start()]) and is_local(text, v):
                     continue  # return Helper(v)
-                paths = [onwards(text, end, len(text))]
-                for head, start, stop in loops(text, m.start()):
-                    first = text[head:start]
-                    if first.startswith("for"):
-                        first = ";".join(first.split(";")[1:])
-                    paths.append(onwards(text, end, stop) + "\n" + first + "\n" + text[start:closing(text, m.end() - 1)])  # with the next call
-                # the rest of the statement of the call itself, such as `if(Helper(n) && n > 2)`
-                paths.append(text[closing(text, m.end() - 1):end])
-                if not is_local(text, v) or any(reads(p, v) for p in paths):
+                if not is_local(text, v) or any(reads(p, v) for p in paths_after(text, m, end)):
                     out.append(Lost(g.name, g.start + text.count("\n", 0, m.start()), h.name, name, v))
+            was = next((cppscan.blank(f.text) for f in fs if f.name == g.name), old)
+            for name in sorted(own_names(h)):
+                if re.search(use(name).pattern + r"\s*=(?!=)[^;]*$", text[begin:m.start()]):
+                    continue  # v = Helper()
+                if writes(was, name, refs) <= writes(text[body:], name, refs) or not writes(h.text[h.text.find("{"):], name, refs, True):
+                    continue
+                if declarations(was, name) > declarations(text, name):
+                    continue  # the declaration has moved along
+                if name in own_names(g) or is_local(text, name):
+                    gone = not re.search(r"\breturn\b[^;]*$", text[begin:m.start()]) and any(old_value_read(p, name) for p in paths_after(text, m, end))
+                else:  # a global variable or a member
+                    gone = not re.search(DECLARED % re.escape(name) + r"|[;{}]\s*\w+\s[^;()]*,\s*[*]*%s\s*[;,=]" % re.escape(name), was)
+                if gone:
+                    out.append(Lost(g.name, g.start + text.count("\n", 0, m.start()), h.name, name, name))
     return out
+
+
+def paths_after(text, m, end):
+    """The code that can run after the call `m`, whose statement ends at `end`."""
+    paths = [onwards(text, end, len(text))]
+    for head, start, stop in loops(text, m.start()):
+        first = text[head:start]
+        if first.startswith("for"):
+            first = ";".join(first.split(";")[1:])
+        paths.append(onwards(text, end, stop) + "\n" + first + "\n" + text[start:closing(text, m.end() - 1)])  # with the next call
+    # the rest of the statement of the call itself, such as `if(Helper(n) && n > 2)`
+    return paths + [text[closing(text, m.end() - 1):end]]
+
+
+# These only store in what they get as `&x` or as a reference
+OUT = r"\b(?:ProcessLineOfSight|ProcessVerticalLine|CalcScreenCoors|RwV3dAdd|RwV3dSub|RwV3dScale)\s*\([^;]*$"
+
+
+def old_value_read(path, name):
+    """Like reads(), but follows the statements: a `for` that sets it first, or both ways of an `if`,
+    make the old value unreadable."""
+    import replayed
+    if not reads(path, name):
+        return False
+    text, open_ = "", []
+    for c in path:  # it may begin and end within brackets
+        if c in "({":
+            open_.append(c)
+        elif c in ")}":
+            if not open_ or open_[-1] != {")": "(", "}": "{"}[c]:
+                text += ";" if c == ")" else ""
+                continue
+            open_.pop()
+        text += c
+    if "(" in open_:
+        return True
+    text += ";" + "}" * len(open_)
+    try:
+        tree = replayed.Parser("void F()\n{\n" + text + "\n;}", 1).body()
+    except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+        return True
+    word = use(name)
+
+    def look(text):
+        """"read", "set" or "" for one statement or head."""
+        for m in word.finditer(text):
+            before, after = text[:m.start()], text[m.end():]
+            if re.match(r"\s*=(?!=)", after):
+                if word.search(after.split(";")[0]):
+                    return "read"
+                if not re.search(r"&&|\|\||\?", before):
+                    return "set"
+            elif re.match(r"\s*[;,\[(]", after) and re.match(r"(?!return\b|else\b)[\w:<>]+(\s+|\s*[*&]+\s*)([^()=]*,\s*[*]*)?$", before):
+                return "set"  # another variable of this name
+            elif re.search(OUT, before) and re.match(r"\s*[,)]", after) and re.search(r"[(,]\s*&?\s*$", before):
+                return "set"
+            elif not re.match(r"\s*\.\s*\w+\s*=(?!=)", after):
+                return "read"
+        return ""
+
+    class Read(Exception):
+        pass
+
+    def go(n, fresh):
+        """Is the old value gone after this statement?"""
+        if n.kind == "off":
+            if word.search(path) and not fresh:
+                raise Read
+            return fresh
+        if n.kind != "block" and n.kind != "label" and not fresh:
+            what = look(n.text)
+            if what == "read":
+                raise Read
+            fresh = what == "set"
+        if n.kind == "block":
+            for p in n.parts:
+                new = go(p, fresh and p.kind != "label")
+                fresh = new if p.kind != "label" else fresh and new
+                if p.ends_away():
+                    return True
+            return fresh
+        after = [go(p, fresh) for p in n.parts]
+        return fresh or n.kind == "if" and len(after) == 2 and all(after)
+    try:
+        go(tree, False)
+    except Read:
+        return True
+    return False
+
+
+DECLARED = r"(?<![\w.>])(?!(?:return|else|delete|new|goto|case|throw)\b)[A-Za-z_][\w:<>]*(?:\s*[*&]+\s*|\s+)(?:\w+\s*(?:\[[^\]]*\]\s*)*,\s*[*&]*\s*)*%s\s*(?=[=;,()\[])"
+
+
+def own_names(function):
+    """The variables that a function's body declares. References are no variables of their own."""
+    body = cppscan.blank(function.text)
+    body = body[body.find("{"):]
+    names = {m.group(1) for m in re.finditer(r"[\w>*]\s*[\s*,]([A-Za-z_]\w*)\s*(?=[=;,(\[])", body)}
+    return {n for n in names if declarations(body, n) and not re.search(r"&\s*%s\s*=" % n, body)}
+
+
+def declarations(text, name):
+    """How many declarations of the variable begin a statement or a `for`."""
+    return len(re.findall(r"(?:[;{}():]|\belse\b)\s*(?:(?:const|static|unsigned|struct)\s+)*" + DECLARED % re.escape(name), text))
+
+
+def writes(text, name, refs, first=False):
+    """How often the text changes the variable; with `first` also a declaration that gives it a value."""
+    text = cppscan.blank(text)
+    pointer = bool(re.search(r"\w\s*\*+\s*%s\s*[=;,)]" % re.escape(name), text))
+    return changes(text, name, refs, pointer) + (first and bool(re.search(DECLARED % re.escape(name) + r"[=(]", text)))
 
 
 def in_files(files, *versions):
@@ -273,6 +394,8 @@ def in_files(files, *versions):
 
 
 def say(f, x):
+    if x.parameter == x.argument:
+        return "%s:%d %s: %s changes its own `%s`, and the `%s` here can be read afterwards" % (f, x.line, x.caller, x.helper, x.parameter, x.argument)
     return "%s:%d %s: %s changes its copy `%s`, and `%s` can be read afterwards" % (f, x.line, x.caller, x.helper, x.parameter, x.argument)
 
 
