@@ -44,6 +44,23 @@ IsPoliceRadioOff(void)
 	return CReplay::IsPlayingBack() || !FindPlayerPed() || !FindPlayerPed()->m_pWanted;
 }
 
+static void
+ReportLastSeen(cAudioManager *manager, int32 wantedLevel, uint32 &nLastSeen)
+{
+	if (wantedLevel != 0) {
+		if (nLastSeen != 0) {
+#ifdef FIX_BUGS
+			nLastSeen -= CTimer::GetLogicalFramesPassed();
+#else
+			nLastSeen--;
+#endif
+		} else {
+			nLastSeen = manager->m_anRandomTable[1] % 1000 + 2000;
+			manager->SetupSuspectLastSeenReport();
+		}
+	}
+}
+
 void
 cAudioManager::ServicePoliceRadio()
 {
@@ -60,18 +77,7 @@ cAudioManager::ServicePoliceRadio()
 #endif
 		wantedLevel = FindPlayerPed()->m_pWanted->GetWantedLevel();
 		if (!crimeReport) {
-			if (wantedLevel != 0) {
-				if (nLastSeen != 0) {
-#ifdef FIX_BUGS
-					nLastSeen -= CTimer::GetLogicalFramesPassed();
-#else
-					nLastSeen--;
-#endif
-				} else {
-					nLastSeen = m_anRandomTable[1] % 1000 + 2000;
-					SetupSuspectLastSeenReport();
-				}
-			}
+			ReportLastSeen(this, wantedLevel, nLastSeen);
 		}
 	}
 	ServicePoliceRadioChannel(wantedLevel);
