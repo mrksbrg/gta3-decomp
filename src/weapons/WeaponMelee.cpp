@@ -87,6 +87,12 @@ IsLyingLow(CPed *victimPed)
 	return victimPed->OnGround() || !victimPed->IsPedHeadAbovePos(-0.3f);
 }
 
+static bool
+IsTargetOfMelee(CPed *shooterPed, CPed *victimPed)
+{
+	return (victimPed->m_nPedType != shooterPed->m_nPedType || victimPed == shooterPed->m_pSeekTarget) && victimPed != shooterPed->m_leader || !(CGeneral::GetRandomNumber() & 31);
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -107,8 +113,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 		CPed *victimPed = shooterPed->m_nearPeds[i];
 		ASSERT(victimPed!=nil);
 
-		if ( (victimPed->m_nPedType != shooterPed->m_nPedType || victimPed == shooterPed->m_pSeekTarget)
-				&& victimPed != shooterPed->m_leader || !(CGeneral::GetRandomNumber() & 31) )
+		if ( IsTargetOfMelee(shooterPed, victimPed) )
 		{
 			bool collided = false;
 
