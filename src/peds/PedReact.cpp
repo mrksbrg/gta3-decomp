@@ -142,6 +142,14 @@ DropMoney(CPed *ped, float pickupX, float pickupY, int moneyPerPickup)
 	}
 }
 
+static void
+WarnGangOrColleagues(CPed *ped, CPed *pedWithGun)
+{
+	if (ped->IsGangMember() || IsMedicOrFireman(ped)) {
+		ped->RegisterThreatWithGangPeds(pedWithGun);
+	}
+}
+
 void
 CPed::ReactToPointGun(CEntity *entWithGun)
 {
@@ -171,9 +179,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		LookAtGunman(this, pedWithGun);
 
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
-		if (IsGangMember() || IsMedicOrFireman(this)) {
-			RegisterThreatWithGangPeds(pedWithGun);
-		}
+		WarnGangOrColleagues(this, pedWithGun);
 
 		if (m_nPedType == PEDTYPE_COP) {
 			if (pedWithGun->IsPlayer()) {
