@@ -73,14 +73,7 @@ cAudioManager::CreateEntity(eAudioType type, void *entity)
 		if (!m_asAudioEntities[i].m_bIsUsed) {
 #ifdef FIX_BUGS
 			// skip if ID is still used by queued sample
-			bool skip = false;
-			for (uint8 j = 0; j < stillUsedEntitiesCount; j++) {
-				if (stillUsedEntities[j] == i) {
-					//debug("audio entity %i still used, skipping\n", i);
-					skip = true;
-					break;
-				}
-			}
+			bool skip = IsInList(stillUsedEntities, stillUsedEntitiesCount, i);
 			if (skip)
 				continue;
 #endif
