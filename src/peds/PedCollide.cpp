@@ -280,6 +280,13 @@ FleeFromPlayer(CPed *ped, CPed *collideWith)
 	ped->SetFindPathAndFlee(collideWith, 5000, !isRunning);
 }
 
+static void
+HitWhileAttacking(CPed *ped)
+{
+	if (ped->m_nPedState == PED_ATTACK)
+		DMAudio.PlayOneShot(ped->m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -385,8 +392,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				animAssoc = CAnimManager::BlendAnimation(collideWith->GetClump(), ASSOCGRP_STD, animToPlay, 8.0f);
 				animAssoc->flags |= ASSOC_FADEOUTWHENDONE;
 				collideWith->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 1000;
-				if (m_nPedState == PED_ATTACK)
-					DMAudio.PlayOneShot(m_audioEntityId, SOUND_FIGHT_PUNCH_39, 0.0f);
+				HitWhileAttacking(this);
 			}
 		} else {
 			animToPlay = PushWeakPed(this, collideWith, posDiff, heLooksToUs);
