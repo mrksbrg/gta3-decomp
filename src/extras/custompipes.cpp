@@ -54,6 +54,18 @@ rw::Texture *EnvMaskTex;
 static rw::RWDEVICE::Im2DVertex EnvScreenQuad[4];
 static int16 QuadIndices[6] = { 0, 1, 2, 0, 2, 3 };
 
+static void
+SetUpEnvMapCam(rw::Camera *cam, rw::Raster *fbuf, rw::Raster *zbuf, rw::Frame *frame)
+{
+	cam->frameBuffer = fbuf;
+	cam->zBuffer = zbuf;
+	cam->setFrame(frame);
+	cam->setNearPlane(0.1f);
+	cam->setFarPlane(250.0f);
+	rw::V2d vw = { 2.0f, 2.0f };
+	cam->setViewWindow(&vw);
+}
+
 static rw::Camera*
 CreateEnvMapCamWithFrame(rw::World *world, rw::Raster *fbuf, rw::Raster *zbuf)
 {
@@ -61,13 +73,7 @@ CreateEnvMapCamWithFrame(rw::World *world, rw::Raster *fbuf, rw::Raster *zbuf)
 	if(frame){
 		rw::Camera *cam = rw::Camera::create();
 		if(cam){
-			cam->frameBuffer = fbuf;
-			cam->zBuffer = zbuf;
-			cam->setFrame(frame);
-			cam->setNearPlane(0.1f);
-			cam->setFarPlane(250.0f);
-			rw::V2d vw = { 2.0f, 2.0f };
-			cam->setViewWindow(&vw);
+			SetUpEnvMapCam(cam, fbuf, zbuf, frame);
 			world->addCamera(cam);
 			EnvMapTex = rw::Texture::create(fbuf);
 			EnvMapTex->setFilter(rw::Texture::LINEAR);
