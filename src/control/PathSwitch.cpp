@@ -128,6 +128,13 @@ IsAboveOrBelow(const CVector &pos, float z1, float z2)
 	return pos.z < z1 || pos.z > z2;
 }
 
+static void
+SwitchNodeIfNeeded(CPathFind *paths, int i, bool disable)
+{
+	if(paths->m_pathNodes[i].bDisabled != disable)
+		paths->SwitchOffNodeAndNeighbours(i, disable);
+}
+
 void
 CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
 {
@@ -162,8 +169,7 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 		dot = DotProduct2D(d, v23);
 		if(IsOutside(dot, length))
 			continue;
-		if(m_pathNodes[i].bDisabled != disable)
-			SwitchOffNodeAndNeighbours(i, disable);
+		SwitchNodeIfNeeded(this, i, disable);
 	}
 }
 
