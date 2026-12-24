@@ -287,6 +287,12 @@ AimLowerAtDuckingPed(CEntity *victim, float &victimZ)
 	}
 }
 
+static bool
+SeesOther(CPed *shooterPed, CEntity *victim)
+{
+	return (CEntity*)shooterPed != victim && shooterPed->CanSeeEntity(victim, DEGTORAD(22.5f));
+}
+
 void
 CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 {
@@ -314,7 +320,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 		CEntity *victim = entities[i];
 		ASSERT(victim!=nil);
 
-		if ( (CEntity*)shooterPed != victim && shooterPed->CanSeeEntity(victim, DEGTORAD(22.5f)) )
+		if ( SeesOther(shooterPed, victim) )
 		{
 			if ( !(victim->GetStatus() == STATUS_TRAIN_MOVING
 				|| IsParkedTrainHeliOrPlane(victim)) )
