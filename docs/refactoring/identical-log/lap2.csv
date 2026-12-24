@@ -2347,3 +2347,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,FinishInvestigating,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::InvestigateEvent,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,LookAtDeadPed,src/peds/PedInvestigate.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,GetAngleFromAttackerTo,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,

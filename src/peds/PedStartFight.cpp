@@ -35,6 +35,15 @@ IsInFront(float distance, float angleDiff)
 }
 
 static void
+GetSmallerAngle(CPed *attacker, float angleToFace, float &angleDiff)
+{
+	angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
+
+	if (angleDiff > PI)
+		angleDiff = 2 * PI - angleDiff;
+}
+
+static void
 GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
 {
 	float angleToFace;
@@ -46,10 +55,7 @@ GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
 	angleToFace = CGeneral::LimitRadianAngle(angleToFace);
 	attacker->m_fRotationCur = CGeneral::LimitRadianAngle(attacker->m_fRotationCur);
 
-	angleDiff = Abs(angleToFace - attacker->m_fRotationCur);
-
-	if (angleDiff > PI)
-		angleDiff = 2 * PI - angleDiff;
+	GetSmallerAngle(attacker, angleToFace, angleDiff);
 }
 
 static PedOnGroundState
