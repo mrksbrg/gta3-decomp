@@ -160,6 +160,16 @@ AimWithCamera(CPlayerPed *player)
 	player->m_bFreeAimActive = true;
 }
 
+static void
+MarkTargetPos(CPlayerPed *player, CVector &markPos)
+{
+	if (player->bCanPointGunAtTarget) {
+		CWeaponEffects::MarkTarget(markPos, 64, 0, 0, 255, 0.8f);
+	} else {
+		CWeaponEffects::MarkTarget(markPos, 64, 32, 0, 255, 0.8f);
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -320,11 +330,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 			markPos = m_pPointGunAt->GetPosition();
 		}
 #endif
-		if (bCanPointGunAtTarget) {
-			CWeaponEffects::MarkTarget(markPos, 64, 0, 0, 255, 0.8f);
-		} else {
-			CWeaponEffects::MarkTarget(markPos, 64, 32, 0, 255, 0.8f);
-		}
+		MarkTargetPos(this, markPos);
 	}
 	m_bHasLockOnTarget = m_pPointGunAt != nil;
 }
