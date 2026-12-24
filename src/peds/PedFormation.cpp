@@ -137,6 +137,15 @@ TryNextPlace(CVector &appropriatePos, const CVector &halfNormalizedDist, CVector
 	CPedPlacement::FindZCoorForPed(&zCorrectedPos);
 }
 
+static void
+WarpIfUnseen(CPed *ped, const CVector &appropriatePos, const CVector &warpToPos, bool &teleported)
+{
+	if (CanAppearAt(ped, appropriatePos, warpToPos)) {
+		teleported = true;
+		ped->Teleport(appropriatePos);
+	}
+}
+
 bool
 CPed::WarpPedToNearLeaderOffScreen(void)
 {
@@ -159,10 +168,7 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		if (CanAppearAt(this, appropriatePos, warpToPos)) {
-			teleported = true;
-			Teleport(appropriatePos);
-		}
+		WarpIfUnseen(this, appropriatePos, warpToPos, teleported);
 	}
 	WaitAfterWarp(this);
 	return teleported;
@@ -190,10 +196,7 @@ CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 			continue;
 
 		appropriatePos.z = zCorrectedPos.z;
-		if (CanAppearAt(this, appropriatePos, warpToPos)) {
-			teleported = true;
-			Teleport(appropriatePos);
-		}
+		WarpIfUnseen(this, appropriatePos, warpToPos, teleported);
 	}
 	WaitAfterWarp(this);
 	return teleported;
