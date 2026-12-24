@@ -252,6 +252,12 @@ StepTowardsTarget(CPathFind *paths, CPathNode *&curNode, CPathNode **nodes, int1
 	}
 }
 
+static bool
+IsTargetOnStart(CPathFind *paths, CTreadable *startObj, int32 startNodeId, int32 targetNodeId)
+{
+	return startNodeId < 0 && paths->m_mapObjects[paths->m_pathNodes[targetNodeId].objectIndex] == startObj;
+}
+
 void
 CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
 {
@@ -303,7 +309,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 	// Dijkstra's algorithm
 	// Find distances
 	int numPathsFound = 0;
-	if(startNodeId < 0 && m_mapObjects[m_pathNodes[targetNodeId].objectIndex] == startObj)
+	if(IsTargetOnStart(this, startObj, startNodeId, targetNodeId))
 		numPathsFound++;
 	for(i = 0; numPathsFound < numPathsToTry; i = (i+1) & 0x1FF){
 		CPathNode *node;
