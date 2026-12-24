@@ -534,6 +534,12 @@ FadeNameIn(uint32 &state, int32 &fadeTimer)
 	}
 }
 
+static bool
+IsRadarVisible()
+{
+	return CHud::m_ItemToFlash == ITEM_RADAR && FRAMECOUNTER & 8 || CHud::m_ItemToFlash != ITEM_RADAR;
+}
+
 static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
@@ -1008,7 +1014,7 @@ void CHud::Draw()
 		/*
 			DrawRadar
 		*/
-		if (m_ItemToFlash == ITEM_RADAR && FRAMECOUNTER & 8 || m_ItemToFlash != ITEM_RADAR) {
+		if (IsRadarVisible()) {
 			CRadar::DrawMap();
 			CRect rect(0.0f, 0.0f, SCREEN_SCALE_X(RADAR_WIDTH), SCREEN_SCALE_Y(RADAR_HEIGHT));
 			rect.Translate(SCREEN_SCALE_X_FIX(RADAR_LEFT), SCREEN_SCALE_FROM_BOTTOM(RADAR_BOTTOM + RADAR_HEIGHT));
