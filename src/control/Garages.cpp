@@ -191,6 +191,21 @@ void CGarages::Update(void)
 		aGarages[GarageToBeTidied].TidyUpGarage();
 }
 
+static void
+StoreDoorPositions(CGarage *pGarage)
+{
+	if (pGarage->m_pDoor1) {
+		pGarage->m_fDoor1Z = pGarage->m_pDoor1->GetPosition().z;
+		pGarage->m_fDoor1X = pGarage->m_pDoor1->GetPosition().x;
+		pGarage->m_fDoor1Y = pGarage->m_pDoor1->GetPosition().y;
+	}
+	if (pGarage->m_pDoor2) {
+		pGarage->m_fDoor2Z = pGarage->m_pDoor2->GetPosition().z;
+		pGarage->m_fDoor2X = pGarage->m_pDoor2->GetPosition().x;
+		pGarage->m_fDoor2Y = pGarage->m_pDoor2->GetPosition().y;
+	}
+}
+
 int16 CGarages::AddOne(CVector p1, CVector p2, uint8 type, int32 targetId)
 {
 	if (NumGarages >= NUM_GARAGES) {
@@ -213,16 +228,7 @@ int16 CGarages::AddOne(CVector p1, CVector p2, uint8 type, int32 targetId)
 	pGarage->m_bRotatedDoor = false;
 	pGarage->m_bCameraFollowsPlayer = false;
 	pGarage->RefreshDoorPointers(true);
-	if (pGarage->m_pDoor1) {
-		pGarage->m_fDoor1Z = pGarage->m_pDoor1->GetPosition().z;
-		pGarage->m_fDoor1X = pGarage->m_pDoor1->GetPosition().x;
-		pGarage->m_fDoor1Y = pGarage->m_pDoor1->GetPosition().y;
-	}
-	if (pGarage->m_pDoor2) {
-		pGarage->m_fDoor2Z = pGarage->m_pDoor2->GetPosition().z;
-		pGarage->m_fDoor2X = pGarage->m_pDoor2->GetPosition().x;
-		pGarage->m_fDoor2Y = pGarage->m_pDoor2->GetPosition().y;
-	}
+	StoreDoorPositions(pGarage);
 	pGarage->m_fDoorHeight = pGarage->m_pDoor1 ? FindDoorHeightForMI(pGarage->m_pDoor1->GetModelIndex()) : 4.0f;
 	pGarage->m_fDoorPos = 0.0f;
 	pGarage->m_eGarageState = GS_FULLYCLOSED;
