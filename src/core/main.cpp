@@ -1177,6 +1177,13 @@ ToggleDebugDisplays(bool &bDisplayPosn, bool &bDisplayRate)
 	}
 }
 
+static bool
+IsWithinWidthOfZone(const CVector &pos, int32 zone)
+{
+	return pos.x > ZonePrint[zone].rect.left
+		&& pos.x < ZonePrint[zone].rect.right;
+}
+
 void
 DisplayGameDebugText()
 {
@@ -1285,8 +1292,7 @@ DisplayGameDebugText()
 		
 		for ( int32 i = 0; i < ARRAY_SIZE(ZonePrint)-1; i++ )
 		{
-			if ( pos.x > ZonePrint[i].rect.left
-				&& pos.x < ZonePrint[i].rect.right
+			if ( IsWithinWidthOfZone(pos, i)
 				&& pos.y > ZonePrint[i].rect.bottom
 				&& pos.y < ZonePrint[i].rect.top )
 			{
