@@ -314,3 +314,4 @@ lap2-312,src/control/PathSearch.cpp,smell CPathFind::DoPathSearch is bumpy,2026-
 lap2-313,src/weapons/WeaponImpact.cpp,smell CWeapon::DoBulletImpact is a Brain Method,2026-12-24 22:09,dbf8ee4149,7.0,3,2026-12-24 22:09,4ade663119,7.06,kept
 lap2-314,src/control/PathWander.cpp,smell FindRoadObjectClosestToCoors is deeply nested,2026-12-24 22:11,bdaf00f652,8.41,2,2026-12-24 22:12,7cfe3984a3,9.09,kept
 lap2-315,src/vehicles/CraneSave.cpp,smell CCranes::Load is complex,2026-12-24 22:12,317978d616,9.68,1,2026-12-24 22:12,5e1e588f0c,10.0,kept
+lap2-316,src/peds/PedStartExitCar.cpp,smell CPed::SetExitCar is complex,2026-12-24 22:12,8907a2a38b,9.14,,,,,open
