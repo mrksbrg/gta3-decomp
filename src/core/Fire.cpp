@@ -125,10 +125,39 @@ CanPlayerCatchFire(CFire *fire)
 		&& ((FindPlayerPed()->GetPosition() - fire->m_vecPos).MagnitudeSqr() < 2.0f);
 }
 
+static bool
+BurnEntity(CFire *fire, CPed *ped, CVehicle *veh)
+{
+	float fDamageVehicle;
+
+	if (fire->m_pEntity) {
+		fire->m_vecPos = fire->m_pEntity->GetPosition();
+
+		if (((CPed *)fire->m_pEntity)->IsPed()) {
+			if (ped->m_pFire != fire) {
+				fire->Extinguish();
+				return true;
+			}
+			if (ped->m_nMoveState != PEDMOVE_RUN)
+				fire->m_vecPos.z -= 1.0f;
+			BurnPed(fire, ped);
+		} else if (fire->m_pEntity->IsVehicle()) {
+			if (veh->m_pCarFire != fire) {
+				fire->Extinguish();
+				return true;
+			}
+			if (!fire->m_bIsScriptFire) {
+				fDamageVehicle = 1.2f * CTimer::GetTimeStep();
+				veh->InflictDamage((CVehicle *)fire->m_pSource, WEAPONTYPE_FLAMETHROWER, fDamageVehicle);
+			}
+		}
+	}
+	return false;
+}
+
 void
 CFire::ProcessFire(void)
 {
-	float fDamageVehicle;
 	int16 nRandNumber;
 	float fGreen;
 	float fRed;
@@ -137,28 +166,8 @@ CFire::ProcessFire(void)
 	CPed *ped = (CPed *)m_pEntity;
 	CVehicle *veh = (CVehicle*)m_pEntity;
 
-	if (m_pEntity) {
-		m_vecPos = m_pEntity->GetPosition();
-
-		if (((CPed *)m_pEntity)->IsPed()) {
-			if (ped->m_pFire != this) {
-				Extinguish();
-				return;
-			}
-			if (ped->m_nMoveState != PEDMOVE_RUN)
-				m_vecPos.z -= 1.0f;
-			BurnPed(this, ped);
-		} else if (m_pEntity->IsVehicle()) {
-			if (veh->m_pCarFire != this) {
-				Extinguish();
-				return;
-			}
-			if (!m_bIsScriptFire) {
-				fDamageVehicle = 1.2f * CTimer::GetTimeStep();
-				veh->InflictDamage((CVehicle *)m_pSource, WEAPONTYPE_FLAMETHROWER, fDamageVehicle);
-			}
-		}
-	}
+	if (BurnEntity(this, ped, veh))
+		return;
 	if (CanPlayerCatchFire(this)) {
 		FindPlayerPed()->DoStuffToGoOnFire();
 		gFireManager.StartFire(FindPlayerPed(), m_pSource, 0.8f, 1);
