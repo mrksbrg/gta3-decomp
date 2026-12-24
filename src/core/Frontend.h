@@ -787,6 +787,7 @@ public:
 #ifdef PS2_SAVE_DIALOG
 	void DrawFrontEndSaveZone();
 #endif
+	bool IsMouseOnUseSkin();
 	void DrawPlayerSetupScreen();
 	int FadeIn(int alpha);
 	void FilterOutColorMarkersFromString(wchar*, CRGBA &);
