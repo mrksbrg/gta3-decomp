@@ -72,6 +72,12 @@ static const char* pCommandStrings[] = {
 static_assert(ARRAY_SIZE(pCommandStrings) == CSceneEdit::MOVIE_TOTAL_COMMANDS, "Scene edit: not all commands have names");
 #endif
 
+static bool
+IsCarOrBoat(CVehicleModelInfo *pVehicleInfo)
+{
+	return pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT;
+}
+
 static int32 NextValidModelId(int32 mi, int32 step)
 {
 	int32 result = -1;
@@ -92,7 +98,7 @@ static int32 NextValidModelId(int32 mi, int32 step)
 #endif
 			|| pInfo->GetModelType() == MITYPE_VEHICLE &&
 #ifdef FIX_BUGS
-			(pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT))
+			IsCarOrBoat(pVehicleInfo))
 #else // && and || priority failure it seems, also crashes on special models
 			pVehicleInfo->m_vehicleType == VEHICLE_TYPE_CAR || pVehicleInfo->m_vehicleType == VEHICLE_TYPE_BOAT)
 #endif
