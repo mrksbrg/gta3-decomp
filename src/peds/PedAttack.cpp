@@ -402,6 +402,12 @@ GetAnimLoopEnd(CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
 	return animLoopEnd;
 }
 
+static bool
+MustLoadGun(CPed *ped, AnimationId reloadAnim)
+{
+	return ped->GetWeapon()->m_eWeaponState == WEAPONSTATE_RELOADING && reloadAnim != ANIM_STD_NUM /* && !reloadAnimAssoc*/;
+}
+
 void
 CPed::Attack(void)
 {
@@ -464,7 +470,7 @@ CPed::Attack(void)
 		if (GetWeapon()->m_eWeaponState != WEAPONSTATE_MELEE_MADECONTACT) {
 			// If reloading just began, start the animation
 			// Last condition will always return true, even IDA hides it
-			if (GetWeapon()->m_eWeaponState == WEAPONSTATE_RELOADING && reloadAnim != ANIM_STD_NUM /* && !reloadAnimAssoc*/) {
+			if (MustLoadGun(this, reloadAnim)) {
 				StartReloading(this, reloadAnim);
 				return;
 			}
