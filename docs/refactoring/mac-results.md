@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 10:34 PASSED: campaign/lap1-04 at 109e90874a and campaign/lap2-10 at af173848ff and campaign/mac-04 at e933eeb6f7, merged together with master b8e6ab6d70, 120 of 120
 - 2026-12-24 09:25 PASSED: campaign/mac-pr-04 at b12c1326c1e48526ff3018426c86af46f04448d4, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
 - 2026-12-24 09:16 NOT READY: campaign/mac-04 at 0f21b1cb4e1357b1689356239ec836a280ec75d9 passed 112 of 112, but holds the commits to undo above or below this line
 - 2026-12-24 09:08 FAILED: undo 0f21b1cb4e1357b1689356239ec836a280ec75d9, refused: not the same code in src/control/Garages.cpp: CGarage::Update differs
@@ -787,3 +788,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `0f21b1cb4e1357b1689356239ec836a280ec75d9` | refactor(Garages): simplify CGarage::RemoveCarsBlockingDoorNotInside | text and compiled code | refused: not the same code in src/control/Garages.cpp: CGarage::Update differs |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..0f21b1cb4e1357b1689356239ec836a280ec75d9` | 610 commits | all 112 runs, merged with master only | passed |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..b12c1326c1e48526ff3018426c86af46f04448d4` | 605 commits | all 112 runs, merged with master only | passed |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..e933eeb6f7026f5deef887e9a6ea560ba959a5db` | 611 commits | all 120 runs, merged with 109e90874a, af173848ff | passed |
