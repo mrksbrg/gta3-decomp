@@ -255,6 +255,22 @@ FindOrTakeFreeMarker(C3dMarker *&pMarker, uint32 identifier)
 	}
 }
 
+static void
+TakeReplaceableArrow(C3dMarker *&pMarker, uint16 type, float dist)
+{
+	if (pMarker == nil && type == MARKERTYPE_ARROW) {
+		for (int i = 0; i < NUM3DMARKERS; i++) {
+			if (IsReplaceableArrow(C3dMarkers::m_aMarkerArray[i], dist, pMarker)) {
+				pMarker = &C3dMarkers::m_aMarkerArray[i];
+				break;
+			}
+		}
+
+		if (pMarker != nil)
+			pMarker->m_nType = MARKERTYPE_INVALID;
+	}
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
@@ -266,17 +282,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 
 	FindOrTakeFreeMarker(pMarker, identifier);
 
-	if (pMarker == nil && type == MARKERTYPE_ARROW) {
-		for (int i = 0; i < NUM3DMARKERS; i++) {
-			if (IsReplaceableArrow(m_aMarkerArray[i], dist, pMarker)) {
-				pMarker = &m_aMarkerArray[i];
-				break;
-			}
-		}
-
-		if (pMarker != nil)
-			pMarker->m_nType = MARKERTYPE_INVALID;
-	}
+	TakeReplaceableArrow(pMarker, type, dist);
 
 	if (pMarker == nil) return pMarker;
 
