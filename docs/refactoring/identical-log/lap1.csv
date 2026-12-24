@@ -648,3 +648,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,CStreaming::RemoveLeastUsedModel,src/core/Streaming.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CStreaming::ProcessEntitiesInSectorList,src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCamera::IsBoxVisible,src/core/CameraView.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,SaveINIControllerSettings,src/core/re3.cpp,identical,19.44.35230,d06a7ceb3560,

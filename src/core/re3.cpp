@@ -476,6 +476,19 @@ PrintBinding(int32 i, int32 k, char *next)
 	}
 }
 
+static void
+AppendBindingOfOrder(char *value, int32 i, int32 j)
+{
+	for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++){
+		if (ControlsManager.m_aSettings[i][k].m_ContSetOrder == j) {
+			char next[32];
+			PrintBinding(i, k, next);
+			strcat(value, next);
+			break;
+		}
+	}
+}
+
 void SaveINIControllerSettings()
 {
 #ifdef REPLAY_HARNESS
@@ -489,14 +502,7 @@ void SaveINIControllerSettings()
 		for (int32 j = SETORDER_1; j < MAX_SETORDERS; j++){
 
 			// We respect the m_ContSetOrder, and join/implode/order the bindings according to that; using comma as seperator.
-			for (int32 k = 0; k < MAX_CONTROLLERTYPES; k++){
-				if (ControlsManager.m_aSettings[i][k].m_ContSetOrder == j) {
-					char next[32];
-					PrintBinding(i, k, next);
-					strcat(value, next);
-					break;
-				}
-			}
+			AppendBindingOfOrder(value, i, j);
 		}
 		int len = strlen(value);
 		if (len > 0)
