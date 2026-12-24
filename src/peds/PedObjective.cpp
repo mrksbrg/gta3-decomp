@@ -647,6 +647,15 @@ FleeFromChar(CPed *ped)
 	ped->SetFindPathAndFlee(ped->m_pedInObjective, time);
 }
 
+static void
+RideWithFriend(CPed *ped)
+{
+	if (ped->m_carInObjective->pDriver->m_nPedType == ped->m_nPedType) {
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, ped->m_carInObjective);
+		ped->m_carInObjective->bIsBeingCarJacked = false;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1145,10 +1154,7 @@ CPed::ProcessObjective(void)
 							&& (CharCreatedBy != MISSION_CHAR || m_carInObjective->pDriver->CharCreatedBy != RANDOM_CHAR)
 #endif
 							) {
-							if (m_carInObjective->pDriver->m_nPedType == m_nPedType) {
-								SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_carInObjective);
-								m_carInObjective->bIsBeingCarJacked = false;
-							}
+							RideWithFriend(this);
 						}
 					}
 					if (m_carInObjective->IsUpsideDown() && m_carInObjective->m_vehType != VEHICLE_TYPE_BIKE) {
