@@ -183,6 +183,15 @@ GuessSafeZone(eLevelName newLevel, int &safeZone)
 	}
 }
 
+static void
+RegenerateAtSource(int safeZone)
+{
+	CPopulation::RegenerationPoint_a = aSafeZones[safeZone].srcPosA;
+	CPopulation::RegenerationPoint_b = aSafeZones[safeZone].srcPosB;
+	CPopulation::RegenerationFront = aSafeZones[safeZone].destPosA - aSafeZones[safeZone].srcPosA;
+	CPopulation::RegenerationFront.Normalise();
+}
+
 void
 CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool forceIndustrialZone)
 {
@@ -212,10 +221,7 @@ CPopulation::DealWithZoneChange(eLevelName oldLevel, eLevelName newLevel, bool f
 	}
 
 	if (aSafeZones[safeZone].srcLevel == newLevel) {
-		CPopulation::RegenerationPoint_a = aSafeZones[safeZone].srcPosA;
-		CPopulation::RegenerationPoint_b = aSafeZones[safeZone].srcPosB;
-		CPopulation::RegenerationFront = aSafeZones[safeZone].destPosA - aSafeZones[safeZone].srcPosA;
-		RegenerationFront.Normalise();
+		RegenerateAtSource(safeZone);
 	} else if (aSafeZones[safeZone].destLevel == newLevel) {
 		CPopulation::RegenerationPoint_a = aSafeZones[safeZone].destPosA;
 		CPopulation::RegenerationPoint_b = aSafeZones[safeZone].destPosB;
