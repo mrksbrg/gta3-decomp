@@ -589,7 +589,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				else if(IsObjectHitByVehicle(A, B)){
 					// BUG? not impulseA?
 					DamageObjectHitHard(Bobj, maxImpulseB);
-				}else if(A->IsObject() && A->bUsesCollision && B->IsVehicle()){
+				}else if(IsObjectHitByVehicle(B, A)){
 					DamageObjectHitHard(Aobj, maxImpulseB);
 				}
 
