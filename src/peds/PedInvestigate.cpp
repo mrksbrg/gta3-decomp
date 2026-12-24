@@ -114,15 +114,21 @@ FindIdleAnim(CPed *ped)
 }
 
 static void
+LookLongerAtEvent(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->blendDelta = -8.0f;
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	if (ped->m_pEventEntity)
+		ped->SetLookFlag(ped->m_pEventEntity, true);
+
+	ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1500, 4000));
+}
+
+static void
 LookAtDeadPed(CPed *ped, CAnimBlendAssociation *animAssoc)
 {
 	if (animAssoc) {
-		animAssoc->blendDelta = -8.0f;
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-		if (ped->m_pEventEntity)
-			ped->SetLookFlag(ped->m_pEventEntity, true);
-
-		ped->SetLookTimer(CGeneral::GetRandomNumberInRange(1500, 4000));
+		LookLongerAtEvent(ped, animAssoc);
 
 	} else if (CGeneral::GetRandomNumber() & 3) {
 		ped->ClearLookFlag();
