@@ -447,6 +447,15 @@ AddTestPointsAtX(int x)
 }
 
 static void
+GrowBoundsXZ(int x, int z)
+{
+	if(x < MinValX) MinValX = x;
+	if(z < MinValZ) MinValZ = z;
+	if(x > MaxValX) MaxValX = x;
+	if(z > MaxValZ) MaxValZ = z;
+}
+
+static void
 AddTestPointsAtY(int y)
 {
 	int x, z;
@@ -458,10 +467,7 @@ AddTestPointsAtY(int y)
 	for(x = 0; x < ElementsX; x++)
 		for(z = 0; z < ElementsZ; z++)
 			if(MEM(x, y, z) & FLAG_FREE){
-				if(x < MinValX) MinValX = x;
-				if(z < MinValZ) MinValZ = z;
-				if(x > MaxValX) MaxValX = x;
-				if(z > MaxValZ) MaxValZ = z;
+				GrowBoundsXZ(x, z);
 			}
 	// pick 4 points in the found bounds and add new test points
 	if(MaxValX != 0 && MaxValZ != 0)
