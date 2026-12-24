@@ -133,6 +133,16 @@ SetSkidTexture(RwTexture *const &tex, RwTexture *&lastTex)
 	}
 }
 
+static void
+DrawSkidmarkVertices(const CSkidmark &skidmark)
+{
+	LittleTest();
+	if(RwIm3DTransform(SkidmarkVertices, 2*(skidmark.m_last+1), nil, rwIM3D_VERTEXUV)){
+		RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList, 6*skidmark.m_last);
+		RwIm3DEnd();
+	}
+}
+
 void
 CSkidmarks::Render(void)
 {
@@ -178,11 +188,7 @@ CSkidmarks::Render(void)
 			RwIm3DVertexSetPos(&SkidmarkVertices[j*2+1], p2.x, p2.y, p2.z+0.1f);
 		}
 
-		LittleTest();
-		if(RwIm3DTransform(SkidmarkVertices, 2*(aSkidmarks[i].m_last+1), nil, rwIM3D_VERTEXUV)){
-			RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList, 6*aSkidmarks[i].m_last);
-			RwIm3DEnd();
-		}
+		DrawSkidmarkVertices(aSkidmarks[i]);
 	}
 
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
