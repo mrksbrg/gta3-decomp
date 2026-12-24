@@ -170,6 +170,15 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 }
 
 static void
+RestartFinishedMove(CPed *ped, CAnimBlendAssociation *animAssoc)
+{
+	if (ped->m_fightState == FIGHTSTATE_MOVE_FINISHED && animAssoc->currentTime != 0.0f) {
+		animAssoc->SetCurrentTime(0.0f);
+		animAssoc->SetRun();
+	}
+}
+
+static void
 StartFightMove(CPed *ped, int nextFightMove)
 {
 	CAnimBlendAssociation *animAssoc;
@@ -178,10 +187,7 @@ StartFightMove(CPed *ped, int nextFightMove)
 	animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[ped->m_curFightMove].animId, 4.0f);
 
 	animAssoc->SetFinishCallback(CPed::FinishFightMoveCB, ped);
-	if (ped->m_fightState == FIGHTSTATE_MOVE_FINISHED && animAssoc->currentTime != 0.0f) {
-		animAssoc->SetCurrentTime(0.0f);
-		animAssoc->SetRun();
-	}
+	RestartFinishedMove(ped, animAssoc);
 	ped->m_fightButtonPressure = 0;
 }
 
