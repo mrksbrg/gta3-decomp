@@ -150,6 +150,12 @@ AimAlongGun(CPed *shooterPed, CWeaponInfo *info, CVector &target)
 	shooterPed->TransformToNode(target, PED_HANDR);
 }
 
+static bool
+IsAimedWithMouse(CEntity *shooter)
+{
+	return shooter == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam();
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -222,7 +228,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 		ahead.Normalise();
 #endif
 	}
-	else if ( shooter == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam()  )
+	else if ( IsAimedWithMouse(shooter) )
 	{
 		CVector src, trgt;
 #ifdef FREE_CAM
