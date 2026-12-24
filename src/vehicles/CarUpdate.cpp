@@ -136,6 +136,30 @@ ShouldMakeStatic(CAutomobile *car)
 	       car->m_aSuspensionSpringRatioPrev[3] != 1.0f;
 }
 
+static void
+PushUpWithSprings(CAutomobile *car, CColModel *colModel, CVector *springDirections, CVector *contactPoints)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		if(car->m_aSuspensionSpringRatio[i] < 1.0f){
+			float bias = car->pHandling->fSuspensionBias;
+			if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
+				bias = 1.0f - bias;
+
+			car->ApplySpringCollision(car->pHandling->fSuspensionForceLevel,
+				springDirections[i], contactPoints[i],
+				car->m_aSuspensionSpringRatio[i], bias);
+			car->m_aWheelSkidmarkMuddy[i] =
+				car->m_aWheelColPoints[i].surfaceB == SURFACE_GRASS ||
+				car->m_aWheelColPoints[i].surfaceB == SURFACE_MUD_DRY ||
+				car->m_aWheelColPoints[i].surfaceB == SURFACE_SAND;
+		}else{
+			contactPoints[i] = Multiply3x3(car->GetMatrix(), colModel->lines[i].p1);
+		}
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -524,23 +548,7 @@ CAutomobile::ProcessControl(void)
 		}
 
 		// Make springs push up vehicle
-		for(i = 0; i < 4; i++){
-			if(m_aSuspensionSpringRatio[i] < 1.0f){
-				float bias = pHandling->fSuspensionBias;
-				if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
-					bias = 1.0f - bias;
-
-				ApplySpringCollision(pHandling->fSuspensionForceLevel,
-					springDirections[i], contactPoints[i],
-					m_aSuspensionSpringRatio[i], bias);
-				m_aWheelSkidmarkMuddy[i] =
-					m_aWheelColPoints[i].surfaceB == SURFACE_GRASS ||
-					m_aWheelColPoints[i].surfaceB == SURFACE_MUD_DRY ||
-					m_aWheelColPoints[i].surfaceB == SURFACE_SAND;
-			}else{
-				contactPoints[i] = Multiply3x3(GetMatrix(), colModel->lines[i].p1);
-			}
-		}
+		PushUpWithSprings(this, colModel, springDirections, contactPoints);
 
 		// Get speed at contact points
 		for(i = 0; i < 4; i++){
