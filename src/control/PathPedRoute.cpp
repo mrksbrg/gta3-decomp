@@ -191,13 +191,19 @@ CPedPath::AddNodeToList(CPedPathNode *pNode, int16 index, CPedPathNode *pList)
 	pNode->id = index;
 }
 
+static bool
+IsNewObstacle(CEntity *pEntity)
+{
+	return pEntity->m_scanCode != CWorld::GetCurrentScanCode() && pEntity->bUsesCollision;
+}
+
 void
 CPedPath::AddBlockadeSectorList(CPtrList& list, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
 	CPtrNode* listNode = list.first;
 	while (listNode) {
 		CEntity* pEntity = (CEntity*)listNode->item;
-		if (pEntity->m_scanCode != CWorld::GetCurrentScanCode() && pEntity->bUsesCollision) {
+		if (IsNewObstacle(pEntity)) {
 			pEntity->m_scanCode = CWorld::GetCurrentScanCode();
 			AddBlockade(pEntity, pathNodes, pPosition);
 		}
