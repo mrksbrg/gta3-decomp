@@ -488,6 +488,20 @@ StayCloseToPed(CPed *ped, float distWithTargetSc, float safeDistance)
 	}
 }
 
+static void
+FleeOnFoot(CPed *ped)
+{
+	if (ped->InVehicle()) {
+		ped->SetObjective(OBJECTIVE_LEAVE_CAR, ped->m_pMyVehicle);
+		ped->bFleeAfterExitingCar = true;
+	} else if (ped->m_nPedState != PED_FLEE_POS) {
+		CVector2D fleePos = ped->GetPosition();
+		ped->SetFlee(fleePos, 10000);
+		ped->bUsePedNodeSeek = true;
+		ped->m_pNextPathNode = nil;
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -531,15 +545,7 @@ CPed::ProcessObjective(void)
 			SetMoveState(PEDMOVE_STILL);
 			break;
 		case OBJECTIVE_FLEE_ON_FOOT_TILL_SAFE:
-			if (InVehicle()) {
-				SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
-				bFleeAfterExitingCar = true;
-			} else if (m_nPedState != PED_FLEE_POS) {
-				CVector2D fleePos = GetPosition();
-				SetFlee(fleePos, 10000);
-				bUsePedNodeSeek = true;
-				m_pNextPathNode = nil;
-			}
+			FleeOnFoot(this);
 			break;
 		case OBJECTIVE_GUARD_SPOT:
 		{
