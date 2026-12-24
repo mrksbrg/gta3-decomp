@@ -43,3 +43,5 @@ src/core/FrontendMap.cpp,src/core/Frontend.cpp,c734df76be
 src/core/FrontendControllerSetup.cpp,src/core/Frontend.cpp,b69f9644bb
 src/core/FrontendPages.cpp,src/core/Frontend.cpp,b69f9644bb
 src/core/FrontendPlayerSetup.cpp,src/core/Frontend.cpp,b69f9644bb
+src/rw/VisibilityData.cpp,src/rw/VisibilityPlugins.cpp,7f8ccf610b
+src/rw/VisibilityVehicles.cpp,src/rw/VisibilityPlugins.cpp,7f8ccf610b
