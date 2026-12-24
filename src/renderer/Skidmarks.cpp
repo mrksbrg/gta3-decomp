@@ -166,6 +166,18 @@ IsNothingToRender(CSkidmark &mark)
 	return mark.m_state == 0 || mark.m_last < 1;
 }
 
+static void
+SetTextureOfSkidmark(const CSkidmark &mark, RwTexture *&lastTex)
+{
+	if(mark.m_isBloody){
+		SetSkidTexture(gpSkidBloodTex, lastTex);
+	}else if(mark.m_isMuddy){
+		SetSkidTexture(gpSkidMudTex, lastTex);
+	}else{
+		SetSkidTexture(gpSkidTex, lastTex);
+	}
+}
+
 void
 CSkidmarks::Render(void)
 {
@@ -183,13 +195,7 @@ CSkidmarks::Render(void)
 		if(IsNothingToRender(aSkidmarks[i]))
 			continue;
 
-		if(aSkidmarks[i].m_isBloody){
-			SetSkidTexture(gpSkidBloodTex, lastTex);
-		}else if(aSkidmarks[i].m_isMuddy){
-			SetSkidTexture(gpSkidMudTex, lastTex);
-		}else{
-			SetSkidTexture(gpSkidTex, lastTex);
-		}
+		SetTextureOfSkidmark(aSkidmarks[i], lastTex);
 
 		uint32 fade, alpha;
 		if(aSkidmarks[i].m_state == 1 || CTimer::GetTimeInMilliseconds() < aSkidmarks[i].m_fadeStart)
