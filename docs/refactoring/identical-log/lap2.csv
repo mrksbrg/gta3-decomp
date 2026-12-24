@@ -2487,4 +2487,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPathFind::FindNodeClosestToCoors,src/control/PathSearch.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,FireOneInstantHitRound,src/weapons/WeaponRound.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponRound.cpp: BleedIfSeen is new; FireOneInstantHitRound differs; FireOneInstantHitRound is gone
 2026-12-24,,D,CheckForPedsOnGroundToAttack,src/peds/PedStartAttack.cpp,identical,19.44.35230,d06a7ceb3560,
-2026-12-24,,D,CheckForPedsOnGroundToAttack,src/peds/PedStartFight.cpp,identical,19.44.35230,d06a7ceb3560,
