@@ -99,6 +99,12 @@ IsPlayerGettingUp(CPed *victimPed)
 	return victimPed->IsPlayer() && victimPed->GetPedState() == PED_GETUP;
 }
 
+static bool
+IsHitByBat(CPed *victimPed, bool isBat)
+{
+	return victimPed->IsPlayer() && isBat;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -180,7 +186,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 									victimPed->InflictDamage(shooterPed, m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
 								else
 								{
-									if ( victimPed->IsPlayer() && isBat ) // wtf, it's not fair
+									if ( IsHitByBat(victimPed, isBat) ) // wtf, it's not fair
 										victimPed->InflictDamage(shooterPed, m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
 									else
 										victimPed->InflictDamage(shooterPed, m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
