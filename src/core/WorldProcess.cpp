@@ -319,6 +319,15 @@ CollideAgainOrMarkEntitiesStuck(CPtrList &list)
 	}
 }
 
+static void
+ProcessControlOfEntities(CPtrList &list)
+{
+	for(CPtrNode *node = list.first; node; node = node->next) {
+		CPhysical *movingEnt = (CPhysical *)node->item;
+		ProcessControlOfEntity(movingEnt);
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -343,10 +352,7 @@ CWorld::Process(void)
 				                                              : CTimer::GetTimeStepInSeconds());
 			}
 		}
-		for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-			CPhysical *movingEnt = (CPhysical *)node->item;
-			ProcessControlOfEntity(movingEnt);
-		}
+		ProcessControlOfEntities(ms_listMovingEntityPtrs);
 		ProcessPostponedEntities(ms_listMovingEntityPtrs);
 		if(CReplay::IsPlayingBack()) {
 			PlaceEntitiesOfReplay(ms_listMovingEntityPtrs);
