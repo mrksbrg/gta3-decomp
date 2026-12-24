@@ -460,6 +460,15 @@ def without_guard(text):
     return "\n".join(lines), macro
 
 
+# Nothing can declare these: a declaration that is not understood does not declare the words of its types.
+RESERVED = frozenset("""alignas alignof and and_eq asm auto bitand bitor bool break case catch char char16_t char32_t class compl
+    const constexpr const_cast continue decltype default delete do double dynamic_cast else enum explicit export extern false
+    float for friend goto if inline int long mutable namespace new noexcept not not_eq nullptr operator or or_eq private
+    protected public register reinterpret_cast return short signed sizeof static static_assert static_cast struct switch
+    template this thread_local throw true try typedef typeid typename union unsigned using virtual void volatile wchar_t
+    while xor xor_eq""".split())
+
+
 def used_names(text):
     """The identifiers in a text, without those in comments, strings and #include lines."""
     code = cppscan.blank(text.replace("\r\n", "\n"))
@@ -505,7 +514,7 @@ def shared_header(path, text, old, parts):
                 return "%s is in the header and still in %s" % (first(i), os.path.basename(f))
     # nothing that the header now sees or does earlier may make a difference
     declared = set().union(*[i.names for i in mine])
-    own = set().union(*[o.names for k, o in enumerate(before) if k not in taken]) - declared
+    own = set().union(*[o.names - (frozenset() if o.kind == "define" else RESERVED) for k, o in enumerate(before) if k not in taken]) - declared
     clash = sorted(own & used_names(inner))
     if clash:
         return "%s uses names that the original declares itself: %s" % (name, ", ".join(clash[:5]))

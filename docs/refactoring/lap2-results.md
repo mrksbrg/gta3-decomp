@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 15:24 NEW CHECK, take the tools of campaign/win-01: `replayed.py` also compares the logic of old and new (`logic.py`, works without a compiler) and refuses a step where it is not certainly the same. A step that only this check refuses may still pass with identical code. The comparison by hand of conditions replaced by an existing helper is no longer needed.
 - 2026-12-24 15:17 PASSED: campaign/lap2-11 at a33a09efc31e0c77a4a26493c2b36740b2fb47dd, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131, the merged src/ is tree 479ab37485157391252524a8872407adf9dfe7b6
 - 2026-12-24 14:05 NEW RUNS: 131 now, with arrests and deaths, cameras of scripts, roofs, garages, the cinematic camera, and saves (s68 to s75). They execute 2,043 more places, most in Garages, Camera, GenericGameStorage, Pools, Script5 and World. Both coverage maps have them: take the newest `tools/` and `docs/refactoring/` from campaign/win-01.
 - 2026-12-24 13:50 PASSED: campaign/lap1-05 at 8caa802a66 and campaign/lap2-10 at 546444fd1d and campaign/mac-04 at fe34dac1d5, merged together with master c2588d4d4a, 122 of 122

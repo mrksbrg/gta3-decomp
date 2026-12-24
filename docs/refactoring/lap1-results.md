@@ -2,6 +2,8 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 15:24 NEW CHECK, take the tools of campaign/win-01: `replayed.py` also compares the logic of old and new (`logic.py`, works without a compiler) and refuses a step where it is not certainly the same. A step that only this check refuses may still pass with identical code. The comparison by hand of conditions replaced by an existing helper is no longer needed.
+- 2026-12-24 15:24 `FindSection` in `FileLoaderObjects.cpp`: `docs/refactoring/find-section.patch` applies to campaign/lap1-06 at 00c02205. Checked with the functions that `step.py` uses, cl 19.44.35215 (toolset 14.44.35207): identical code, and by itself also replayed lines. The difference to your three spellings is that `section` is given by reference (`FindSection(const char *line, int &section)`). Those three compile to other code here as well, and replayed lines holds for none of them: with one return per section or a local variable it is not certain that runs execute the helper, and with the section passed in and returned `id` and `pathType` may be read before they are set, which needs identical code.
 - 2026-12-24 14:46 PASSED: campaign/lap1-05 at 9b68ff96376030c984586e6b385be07e257b7b97, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131, the merged src/ is tree 9d65329fde71f6febde76647cc056d335eeaa199
 - 2026-12-24 14:34 PASSED: campaign/lap1-04 at 109e90874aceb72ced0f90c3977353b977a1f50d, merged with master 363f68f9c2a91f592269dcf1bfc7fcb3a4ee0906, 131 of 131
 - 2026-12-24 14:11 PASSED: campaign/lap1-05 at 9b68ff96376030c984586e6b385be07e257b7b97, merged with master fb6f5b5934fc926d5af95e26c601283fa43322c6, 131 of 131
