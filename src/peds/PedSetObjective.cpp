@@ -52,6 +52,12 @@ ReplaceSimpleObjective(CPed *ped, eObjective newObj)
 	}
 }
 
+static bool
+IsGettingInOrOutOfCar(CPed *ped)
+{
+	return ped->m_objective == OBJECTIVE_LEAVE_CAR || ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER;
+}
+
 void
 CPed::SetObjective(eObjective newObj)
 {
@@ -59,7 +65,7 @@ CPed::SetObjective(eObjective newObj)
 		return;
 
 	if (newObj == OBJECTIVE_NONE) {
-		if ((m_objective == OBJECTIVE_LEAVE_CAR || m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER || m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER
+		if ((IsGettingInOrOutOfCar(this)
 #ifdef VC_PED_PORTS
 			|| m_objective == OBJECTIVE_LEAVE_CAR_AND_DIE)
 			&& !IsPlayer()
