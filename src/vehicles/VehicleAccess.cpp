@@ -85,6 +85,20 @@ MoveFromRightRear(CVehicle *vehicle)
 	return false;
 }
 
+static bool
+MoveFromRightFront(CVehicle *vehicle)
+{
+	if (IsSeatOpen(vehicle, 1, CAR_DOOR_FLAG_LR)) {
+		MovePassenger(vehicle, 0, 1, CAR_DOOR_LR);
+		return true;
+	}
+	if (IsSeatOpen(vehicle, 2, CAR_DOOR_FLAG_RR)) {
+		MovePassenger(vehicle, 0, 2, CAR_DOOR_RR);
+		return true;
+	}
+	return false;
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
@@ -94,17 +108,8 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		return MoveFromLeftRear(this);
 	if (CanLeaveRightRear(this))
 		return MoveFromRightRear(this);
-	if (CanLeaveRightFront(this)) {
-		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
-			MovePassenger(this, 0, 1, CAR_DOOR_LR);
-			return true;
-		}
-		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
-			MovePassenger(this, 0, 2, CAR_DOOR_RR);
-			return true;
-		}
-		return false;
-	}
+	if (CanLeaveRightFront(this))
+		return MoveFromRightFront(this);
 	return false;
 }
 
