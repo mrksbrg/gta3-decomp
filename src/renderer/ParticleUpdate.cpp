@@ -205,6 +205,19 @@ PullParticleDown(CParticle *particle, tParticleSystemData *psystem)
 		particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
 }
 
+static void
+BounceIfDebris(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( psystem->m_Type == PARTICLE_DEBRIS2 )
+	{
+		particle->m_vecVelocity.x *= 0.8f;
+		particle->m_vecVelocity.y *= 0.8f;
+		particle->m_vecVelocity.z *= -0.4f;
+		if ( particle->m_vecVelocity.z < 0.005f )
+			particle->m_vecVelocity.z = 0.0f;
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -369,14 +382,7 @@ void CParticle::Update()
 						if ( moveStep.z <= point.point.z )
 						{
 							moveStep.z = point.point.z;
-							if ( psystem->m_Type == PARTICLE_DEBRIS2 )
-							{
-								particle->m_vecVelocity.x *= 0.8f;
-								particle->m_vecVelocity.y *= 0.8f;
-								particle->m_vecVelocity.z *= -0.4f;
-								if ( particle->m_vecVelocity.z < 0.005f )
-									particle->m_vecVelocity.z = 0.0f;
-							}
+							BounceIfDebris(particle, psystem);
 						}
 					}
 				}
