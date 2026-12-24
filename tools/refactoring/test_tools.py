@@ -878,6 +878,33 @@ class Replayed(unittest.TestCase):
         back = "static int\nk(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n\treturn d;\n}\n"
         self.assertEqual(len(go(old, "int g(int);\n" + back + "int f(int a)\n{\n\tint d = k(a);\n\treturn a > 1 && g(d);\n}\n")), 1)
 
+    def test_guards_in_one_line(self):
+        """No run executes all of `if(b) return 2;`: that says nothing about the guard before it."""
+        old = "int\nf(int a)\n{\n\tone(a);\n\tif(a) return 1;\n\tif(b) return 2;\n\tfour(a);\n\treturn 3;\n}\n"
+        runs = {n: "" if n in (5, 6) else "r1" for n in range(1, 10)}
+        got = self.go(old.replace("a) return 1", "c) return 1"), runs, old)
+        self.assertEqual(got["if(c) return 1;"], "")
+
+    def test_statements_become_a_call(self):
+        """A helper that two branches call: each call is executed when the lines it replaces were."""
+        two = "\tif(a > %d){\n\t\ttwo(a, %d);\n\t\tif(a)\n\t\t\tsix(%d);\n\t\ttwo(a, %d);\n\t}\n"
+        old = "void\nf(int a)\n{\n\tone(a);\n" + two % (1, 1, 1, 3) + two % (2, 2, 2, 4) + "\tfour(a);\n}\n"
+        helper = "static void\nh(int a, int x, int y)\n{\n\ttwo(a, x);\n\tif(a)\n\t\tsix(x);\n\ttwo(a, y);\n}\n\n"
+        call = "\tif(a > %d){\n\t\th(a, %d, %d);\n\t}\n"
+        new = helper + "void\nf(int a)\n{\n\tone(a);\n" + call % (1, 1, 3) + call % (2, 2, 4) + "\tfour(a);\n}\n"
+        runs = {n: "r1 r2" for n in range(1, 20)}
+        runs.update({n: "r1" for n in range(6, 10)})
+        runs.update({n: "r2" for n in range(12, 16)})
+        got = self.go(new, runs, old)
+        self.assertEqual((got["h(a, 1, 3);"], got["h(a, 2, 4);"], got["two(a, x);"]), ("r1", "r2", "r1 r2"))
+        never = self.go(new, {**runs, **{n: "" for n in range(12, 16)}}, old)
+        self.assertEqual((never["h(a, 1, 3);"], never["h(a, 2, 4);"]), ("r1", ""))  # one branch without a run
+        # the line before it stands twice, or changed: then it is not certain where the call stands
+        self.assertEqual(self.go(new.replace("a > 2", "a > 1"), runs, old.replace("a > 2", "a > 1"))["h(a, 2, 4);"], "")
+        self.assertEqual(self.go(new.replace("a > 2", "a > 9"), runs, old)["h(a, 2, 4);"], "")
+        # one of the statements leaves
+        self.assertEqual(self.go(new, runs, old.replace("six(2);", "return;"))["h(a, 2, 4);"], "")
+
     def test_new_plain_struct(self):
         """A new struct that only stores is no obstacle; everything else about types still is."""
         import replayed
