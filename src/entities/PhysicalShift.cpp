@@ -60,6 +60,14 @@ IsFallenStreetLightOn(CPhysical *A, CPhysical *B)
 		A->GetUp().z < 0.66f;
 }
 
+static bool
+IsUnderFallenStreetLight(CPhysical *A, CPhysical *B)
+{
+	return (A->IsVehicle() || A->IsPed()) &&
+		B->GetUp().z < 0.66f &&
+		IsStreetLight(B->GetModelIndex());
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
@@ -112,9 +120,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				skipShift = false;
 			else if(IsFallenStreetLightOn(A, B))
 				skipShift = true;
-			else if((A->IsVehicle() || A->IsPed()) &&
-			  B->GetUp().z < 0.66f &&
-			  IsStreetLight(B->GetModelIndex()))
+			else if(IsUnderFallenStreetLight(A, B))
 				skipShift = true;
 			else if(A->IsObject() && B->IsVehicle()){
 				CObject *Aobj = (CObject*)A;
