@@ -830,6 +830,19 @@ CanClearObjective(CPed *ped)
 	return ped->bClearObjective && (ped->IsPedInControl() || ped->m_nPedState == PED_DRIVING);
 }
 
+static void
+LeaveVehicle(CPed *ped)
+{
+	if (ped->m_pMyVehicle->IsTrain())
+		ped->SetExitTrain(ped->m_pMyVehicle);
+#ifdef VC_PED_PORTS
+	else if (ped->m_pMyVehicle->IsBoat())
+		ped->SetExitBoat(ped->m_pMyVehicle);
+#endif
+	else
+		ped->SetExitCar(ped->m_pMyVehicle, 0);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1645,14 +1658,7 @@ CPed::ProcessObjective(void)
 							|| m_pMyVehicle->IsBoat()
 #endif
 							|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f))) {
-						if (m_pMyVehicle->IsTrain())
-							SetExitTrain(m_pMyVehicle);
-#ifdef VC_PED_PORTS
-						else if (m_pMyVehicle->IsBoat())
-							SetExitBoat(m_pMyVehicle);
-#endif
-						else
-							SetExitCar(m_pMyVehicle, 0);
+						LeaveVehicle(this);
 					}
 				} else {
 					RestorePreviousObjective();
