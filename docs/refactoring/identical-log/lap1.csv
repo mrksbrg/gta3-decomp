@@ -879,3 +879,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CCamera::IsItTimeForNewcam,src/core/Camera.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Camera.cpp: CCamera::IsItTimeForNewcam differs
 2026-12-24,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,refused,19.44.35230,d06a7ceb3560,src/core/CameraTransition.cpp:521 is outside functions and no plain declaration: #ifndef PS2_CAM_TRANSITION
 2026-12-24,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CCamera::IsItTimeForNewcam,src/core/Camera.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Camera.cpp: CCamera::IsItTimeForNewcam differs
+2026-12-24,,E,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
