@@ -73,8 +73,6 @@
 
 // Collect cars stuff
 #define MAX_SPEED_TO_SHOW_COLLECTED_MESSAGE (0.03f)
-#define IMPORT_REWARD (1000)
-#define IMPORT_ALLCARS_REWARD (200000)
 
 // Crusher stuff
 #define CRUSHER_VEHICLE_TEST_SPAN (8)
@@ -88,19 +86,6 @@
 #define MAX_STORED_CARS_IN_SUBURBAN (NUM_GARAGE_STORED_CARS)
 #define HIDEOUT_DOOR_SPEED_COEFFICIENT (1.7f)
 #define TIME_BETWEEN_HIDEOUT_MESSAGES (18000)
-
-// Camera stuff
-#define MARGIN_FOR_CAMERA_COLLECTCARS (1.3f)
-#define MARGIN_FOR_CAMERA_DEFAULT (4.0f)
-
-const int32 gaCarsToCollectInCraigsGarages[TOTAL_COLLECTCARS_GARAGES][TOTAL_COLLECTCARS_CARS] =
-{
-	{ MI_SECURICA, MI_MOONBEAM, MI_COACH,    MI_FLATBED,  MI_LINERUN,  MI_TRASH,    MI_PATRIOT,  MI_MRWHOOP,  MI_BLISTA,   MI_MULE,     MI_YANKEE,   MI_BOBCAT,   MI_DODO,     MI_BUS,      MI_RUMPO,    MI_PONY     },
-	{ MI_SENTINEL, MI_CHEETAH,  MI_BANSHEE,  MI_IDAHO,    MI_INFERNUS, MI_TAXI,     MI_KURUMA,   MI_STRETCH,  MI_PEREN,    MI_STINGER,  MI_MANANA,   MI_LANDSTAL, MI_STALLION, MI_BFINJECT, MI_CABBIE,   MI_ESPERANT },
-	{ MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_LANDSTAL, MI_CHEETAH,  MI_TAXI,     MI_ESPERANT, MI_SENTINEL, MI_IDAHO    }
-};
-
-const int32 gaCarsToCollectIn60Seconds[] = { MI_CHEETAH, MI_TAXI, MI_ESPERANT, MI_SENTINEL, MI_IDAHO };
 
 int32 CGarages::BankVansCollected;
 bool CGarages::BombsAreFree;
@@ -1330,16 +1315,6 @@ void CGarages::ActivateGarage(int16 garage)
 		aGarages[garage].m_eGarageState = GS_OPENING;
 }
 
-int32 CGarages::QueryCarsCollected(int16 garage)
-{
-	return 0;
-}
-
-bool CGarages::HasImportExportGarageCollectedThisCar(int16 garage, int8 car)
-{
-	return CarTypesCollected[GetCarsCollectedIndexForGarageType(aGarages[garage].m_eGarageType)] & (BIT(car));
-}
-
 bool CGarages::IsGarageOpen(int16 garage)
 {
 	return aGarages[garage].IsOpen();
@@ -1348,60 +1323,6 @@ bool CGarages::IsGarageOpen(int16 garage)
 bool CGarages::IsGarageClosed(int16 garage)
 {
 	return aGarages[garage].IsClosed();
-}
-
-bool CGarages::HasThisCarBeenCollected(int16 garage, uint8 id)
-{
-	return aGarages[garage].m_bCollectedCarsState & BIT(id);
-}
-
-bool CGarage::DoesCraigNeedThisCar(int32 mi)
-{
-	if (mi == MI_CORPSE)
-		mi = MI_MANANA;
-	int ct = CGarages::GetCarsCollectedIndexForGarageType(m_eGarageType);
-	for (int i = 0; i < TOTAL_COLLECTCARS_CARS; i++) {
-		if (mi == gaCarsToCollectInCraigsGarages[ct][i])
-			return (CGarages::CarTypesCollected[ct] & BIT(i)) == 0;
-	}
-	return false;
-}
-
-bool CGarage::HasCraigCollectedThisCar(int32 mi)
-{
-	if (mi == MI_CORPSE)
-		mi = MI_MANANA;
-	int ct = CGarages::GetCarsCollectedIndexForGarageType(m_eGarageType);
-	for (int i = 0; i < TOTAL_COLLECTCARS_CARS; i++) {
-		if (mi == gaCarsToCollectInCraigsGarages[ct][i])
-			return CGarages::CarTypesCollected[ct] & BIT(i);
-	}
-	return false;
-}
-
-bool CGarage::MarkThisCarAsCollectedForCraig(int32 mi)
-{
-	if (mi == MI_CORPSE)
-		mi = MI_MANANA;
-	int ct = CGarages::GetCarsCollectedIndexForGarageType(m_eGarageType);
-	int index;
-	for (index = 0; index < TOTAL_COLLECTCARS_CARS; index++) {
-		if (mi == gaCarsToCollectInCraigsGarages[ct][index])
-			break;
-	}
-	if (index >= TOTAL_COLLECTCARS_CARS)
-		return false;
-	CGarages::CarTypesCollected[ct] |= BIT(index);
-	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += IMPORT_REWARD;
-	for (int i = 0; i < TOTAL_COLLECTCARS_CARS; i++) {
-		if ((CGarages::CarTypesCollected[ct] & BIT(i)) == 0) {
-			CGarages::TriggerMessage("GA_13", -1, 5000, -1); // Delivered like a pro. Complete the list and there'll be a bonus for you.
-			return false;
-		}
-	}
-	CWorld::Players[CWorld::PlayerInFocus].m_nMoney += IMPORT_ALLCARS_REWARD;
-	CGarages::TriggerMessage("GA_14", -1, 5000, -1); // All the cars. NICE! Here's a little something.
-	return true;
 }
 
 void CGarage::OpenThisGarage()
@@ -1423,11 +1344,6 @@ bool CGarages::HasResprayHappened(int16 garage)
 	return result;
 }
 
-void CGarages::SetLeaveCameraForThisGarage(int16 garage)
-{
-	aGarages[garage].m_bCameraFollowsPlayer = true;
-}
-
 bool CGarages::IsThisCarWithinGarageArea(int16 garage, CEntity * pCar)
 {
 	return aGarages[garage].IsEntityEntirelyInside3D(pCar, 0.0f);
@@ -1436,50 +1352,6 @@ bool CGarages::IsThisCarWithinGarageArea(int16 garage, CEntity * pCar)
 bool CGarages::HasCarBeenCrushed(int32 handle)
 {
 	return CrushedCarId == handle;
-}
-
-static bool
-IsInCollectCarsCameraZone(int i, const CVector &point)
-{
-	return CGarages::aGarages[i].m_fX1 - MARGIN_FOR_CAMERA_COLLECTCARS <= point.x &&
-		CGarages::aGarages[i].m_fX2 + MARGIN_FOR_CAMERA_COLLECTCARS >= point.x &&
-		CGarages::aGarages[i].m_fY1 - MARGIN_FOR_CAMERA_COLLECTCARS <= point.y &&
-		CGarages::aGarages[i].m_fY2 + MARGIN_FOR_CAMERA_COLLECTCARS >= point.y;
-}
-
-static bool
-IsInDefaultCameraZone(int i, const CVector &point)
-{
-	return CGarages::aGarages[i].m_fX1 - MARGIN_FOR_CAMERA_DEFAULT <= point.x &&
-		CGarages::aGarages[i].m_fX2 + MARGIN_FOR_CAMERA_DEFAULT >= point.x &&
-		CGarages::aGarages[i].m_fY1 - MARGIN_FOR_CAMERA_DEFAULT <= point.y &&
-		CGarages::aGarages[i].m_fY2 + MARGIN_FOR_CAMERA_DEFAULT >= point.y;
-}
-
-bool CGarages::IsPointInAGarageCameraZone(CVector point)
-{
-	for (int i = 0; i < NUM_GARAGES; i++) {
-		switch (aGarages[i].m_eGarageType) {
-		case GARAGE_NONE:
-			break;
-		case GARAGE_COLLECTCARS_1:
-		case GARAGE_COLLECTCARS_2:
-		case GARAGE_COLLECTCARS_3:
-			if (IsInCollectCarsCameraZone(i, point))
-				return true;
-			break;
-		default:
-			if (IsInDefaultCameraZone(i, point))
-				return true;
-			break;
-		}
-	}
-	return false;
-}
-
-bool CGarages::CameraShouldBeOutside()
-{
-	return bCamShouldBeOutisde;
 }
 
 void CGarages::GivePlayerDetonator()
@@ -1680,32 +1552,6 @@ void CGarages::StopCarFromBlowingUp(CAutomobile* pCar)
 	pCar->m_fFireBlowUpTimer = 0.0f;
 	pCar->m_fHealth = Max(pCar->m_fHealth, 300.0f);
 	pCar->Damage.SetEngineStatus(Max(pCar->Damage.GetEngineStatus(), 275));
-}
-
-bool CGarage::Does60SecondsNeedThisCarAtAll(int mi)
-{
-	for (int i = 0; i < ARRAY_SIZE(gaCarsToCollectIn60Seconds); i++) {
-		if (gaCarsToCollectIn60Seconds[i] == mi)
-			return true;
-	}
-	return false;
-}
-
-bool CGarage::Does60SecondsNeedThisCar(int mi)
-{
-	for (int i = 0; i < ARRAY_SIZE(gaCarsToCollectIn60Seconds); i++) {
-		if (gaCarsToCollectIn60Seconds[i] == mi)
-			return m_bCollectedCarsState & BIT(i);
-	}
-	return false;
-}
-
-void CGarage::MarkThisCarAsCollectedFor60Seconds(int mi)
-{
-	for (int i = 0; i < ARRAY_SIZE(gaCarsToCollectIn60Seconds); i++) {
-		if (gaCarsToCollectIn60Seconds[i] == mi)
-			m_bCollectedCarsState |= BIT(i);
-	}
 }
 
 bool CGarage::IsPlayerEntirelyInsideGarage()
