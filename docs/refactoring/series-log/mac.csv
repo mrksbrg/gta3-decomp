@@ -95,3 +95,4 @@ mac-093,src/modelinfo/VehicleModelInfo.cpp,function CVehicleModelInfo::SetAtomic
 mac-094,src/renderer/WaterLevelWaves.cpp,smell many function arguments,2026-12-24 11:38,24824ba8bc,9.09,0,2026-12-24 11:38,80de399d36,9.09,undone
 mac-095,src/renderer/WaterLevelRender.cpp,smell many function arguments,2026-12-24 11:38,1528c1a4b7,7.73,0,2026-12-24 11:38,3439af2b06,7.73,undone
 mac-096,src/renderer/Clouds.cpp,smell many function arguments,2026-12-24 11:38,23b0df2508,8.46,0,2026-12-24 11:38,4a24ad3116,8.46,undone
+mac-097,src/renderer/ParticleRender.cpp,smell many function arguments,2026-12-24 11:38,0d97c7ac8d,8.63,,,,,open
