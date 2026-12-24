@@ -1547,4 +1547,3 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CGlass::RenderReflectionPolys,src/renderer/Glass.cpp src/renderer/GlassPane.cpp src/renderer/GlassPolys.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CParticleObject::Initialise,src/objects/ParticleObject.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPopulation::AddPedInCar,src/peds/PopulationInCar.cpp,identical,19.44.35230,d06a7ceb3560,
-2026-12-24,,P,CPlayerPed::ProcessAnimGroups,src/peds/PlayerAnim.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -39,12 +39,6 @@ ChooseAnimGroupOfWeapon(CPlayerPed *player, AssocGroupId &groupToSet)
 	}
 }
 
-static bool
-HasRocketLauncher(CPlayerPed *player)
-{
-	return player->GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER;
-}
-
 void
 CPlayerPed::ProcessAnimGroups(void)
 {
@@ -57,18 +51,18 @@ CPlayerPed::ProcessAnimGroups(void)
 
 		if (m_fWalkAngle >= -DEGTORAD(130.0f) && m_fWalkAngle <= DEGTORAD(130.0f)) {
 			if (m_fWalkAngle > 0.0f) {
-				if (HasRocketLauncher(this))
+				if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER)
 					groupToSet = ASSOCGRP_ROCKETLEFT;
 				else
 					groupToSet = ASSOCGRP_PLAYERLEFT;
 			} else {
-				if (HasRocketLauncher(this))
+				if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER)
 					groupToSet = ASSOCGRP_ROCKETRIGHT;
 				else
 					groupToSet = ASSOCGRP_PLAYERRIGHT;
 			}
 		} else {
-			if (HasRocketLauncher(this))
+			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER)
 				groupToSet = ASSOCGRP_ROCKETBACK;
 			else
 				groupToSet = ASSOCGRP_PLAYERBACK;
@@ -76,7 +70,7 @@ CPlayerPed::ProcessAnimGroups(void)
 	} else
 #endif
 	{
-		if (HasRocketLauncher(this)) {
+		if (GetWeapon()->m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
 			groupToSet = ASSOCGRP_PLAYERROCKET;
 		} else {
 			ChooseAnimGroupOfWeapon(this, groupToSet);
