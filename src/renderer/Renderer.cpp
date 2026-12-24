@@ -212,6 +212,12 @@ IsHiddenInEnvMap(CEntity *e)
 	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
 }
 
+static bool
+IsBoat(CEntity *e)
+{
+	return e->IsVehicle() && ((CVehicle*)e)->IsBoat();
+}
+
 void
 CRenderer::RenderEverythingBarRoads(void)
 {
@@ -236,7 +242,7 @@ CRenderer::RenderEverythingBarRoads(void)
 #endif
 
 		if(IsDrawnSorted(e)){
-			if(e->IsVehicle() && ((CVehicle*)e)->IsBoat()){
+			if(IsBoat(e)){
 				ei.ent = e;
 				dist = ms_vecCameraPosition - e->GetPosition();
 				ei.sort = dist.MagnitudeSqr();
