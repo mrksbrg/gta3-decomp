@@ -218,6 +218,14 @@ SetShellOnHardGroundSample(cAudioManager *audio)
 	audio->m_sQueueSample.m_nPriority = 15;
 }
 
+static void
+SetShellOnSoftGroundSample(cAudioManager *audio)
+{
+	audio->m_sQueueSample.m_nSampleIndex = SFX_BULLET_SHELL_HIT_GROUND_2;
+	audio->m_sQueueSample.m_nFrequency = audio->RandomDisplacement(500) + 11000;
+	audio->m_sQueueSample.m_nPriority = 18;
+}
+
 void
 cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
@@ -272,9 +280,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 			case SURFACE_SAND:
 			case SURFACE_RUBBER:
 			case SURFACE_HEDGE:
-				m_sQueueSample.m_nSampleIndex = SFX_BULLET_SHELL_HIT_GROUND_2;
-				m_sQueueSample.m_nFrequency = RandomDisplacement(500) + 11000;
-				m_sQueueSample.m_nPriority = 18;
+				SetShellOnSoftGroundSample(this);
 				break;
 			case SURFACE_WATER:
 				return;
@@ -292,9 +298,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 		Vol = m_anRandomTable[2] % 20 + SCRIPT_OBJECT_GUNSHELL_VOLUME;
 		break;
 	case SCRIPT_SOUND_GUNSHELL_DROP_SOFT:
-		m_sQueueSample.m_nSampleIndex = SFX_BULLET_SHELL_HIT_GROUND_2;
-		m_sQueueSample.m_nFrequency = RandomDisplacement(500) + 11000;
-		m_sQueueSample.m_nPriority = 18;
+		SetShellOnSoftGroundSample(this);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_GUNSHELL_MAX_DIST;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 		m_sQueueSample.m_fSpeedMultiplier = 0.0f;
