@@ -73,16 +73,22 @@ TurnGraduallyToDest(CPed *ped, CVector &neededPos)
 }
 
 static void
+KeepFalling(CPed *ped, CVector &neededPos, float nextZSpeed)
+{
+	ped->m_vecMoveSpeed.z = nextZSpeed;
+	ped->ApplyMoveSpeed();
+	// Removing below line breaks the animation
+	neededPos.z = ped->GetPosition().z;
+}
+
+static void
 FallTowardsGround(CPed *ped, CVector &neededPos, CVector &autoZPos)
 {
 	float nextZSpeed = ped->m_vecMoveSpeed.z - GRAVITY * CTimer::GetTimeStep();
 
 	// If we're not in ground at next step, apply animation
 	if (neededPos.z + nextZSpeed >= autoZPos.z) {
-		ped->m_vecMoveSpeed.z = nextZSpeed;
-		ped->ApplyMoveSpeed();
-		// Removing below line breaks the animation
-		neededPos.z = ped->GetPosition().z;
+		KeepFalling(ped, neededPos, nextZSpeed);
 	} else {
 		neededPos.z = autoZPos.z;
 		ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
