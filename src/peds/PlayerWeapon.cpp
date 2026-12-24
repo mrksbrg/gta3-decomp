@@ -170,6 +170,13 @@ MarkTargetPos(CPlayerPed *player, CVector &markPos)
 	}
 }
 
+static void
+LookWithCamera(CPlayerPed *player)
+{
+	player->m_fRotationCur = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+	player->SetHeading(player->m_fRotationCur);
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -182,8 +189,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				SetPedState(PED_SNIPER_MODE);
 #ifdef FREE_CAM
 				if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
-					m_fRotationCur = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-					SetHeading(m_fRotationCur);
+					LookWithCamera(this);
 				}
 #endif
 				SetFirstPersonCamera(this);
