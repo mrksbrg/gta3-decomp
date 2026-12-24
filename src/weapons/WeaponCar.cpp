@@ -119,6 +119,19 @@ FlashOrShake(const CVector &source)
 		CamShakeNoPos(&TheCamera, 0.01f);
 }
 
+static void
+ShowShotFromCar(CVehicle *shooter, const CVector &source)
+{
+	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, FindPlayerPed(), FindPlayerPed(), 1000);
+
+	FlashOrShake(source);
+
+	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_VEHICLE, shooter, FindPlayerPed(), 1000);
+
+	CPointLights::AddLight(CPointLights::LIGHT_POINT, source, CVector(0.0f, 0.0f, 0.0f), 5.0f,
+		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
+}
+
 bool
 CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 {
@@ -163,14 +176,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 
 	DoDriveByAutoAiming(FindPlayerPed(), &source, &target);
 
-	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_PED, FindPlayerPed(), FindPlayerPed(), 1000);
-
-	FlashOrShake(source);
-
-	CEventList::RegisterEvent(EVENT_GUNSHOT, EVENT_ENTITY_VEHICLE, shooter, FindPlayerPed(), 1000);
-
-	CPointLights::AddLight(CPointLights::LIGHT_POINT, source, CVector(0.0f, 0.0f, 0.0f), 5.0f,
-		1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
+	ShowShotFromCar(shooter, source);
 
 	CColPoint point;
 	CEntity *victim;
