@@ -81,6 +81,107 @@ extern bool bottomBarActive;
 			m_nMenuFadeAlpha = 0; \
 	} while(0)
 
+static void
+LoadChosenGame(CMenuManager *menu)
+{
+	if (CMenuManager::m_PrefsVsyncDisp != CMenuManager::m_PrefsVsync)
+		CMenuManager::m_PrefsVsync = CMenuManager::m_PrefsVsyncDisp;
+	DMAudio.Service();
+	menu->m_bWantToRestart = true;
+	CMenuManager::RequestFrontEndShutDown();
+	menu->m_bWantToLoad = true;
+	b_FoundRecentSavedGameWantToLoad = true;
+	DMAudio.SetEffectsFadeVol(0);
+	DMAudio.SetMusicFadeVol(0);
+	DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+}
+
+static void
+StopWaitingForKey(CMenuManager *menu)
+{
+	pControlEdit = nil;
+	menu->m_bWaitingForNewKeyBind = false;
+	menu->m_KeyPressedCode = -1;
+	menu->m_bStartWaitingForKeyBind = false;
+}
+
+static void
+FindClickedMouseButton()
+{
+	if (CPad::GetPad(0)->GetLeftMouseJustDown())
+		MouseButtonJustClicked = rsMOUSELEFTBUTTON;
+	else if (CPad::GetPad(0)->GetRightMouseJustUp())
+		MouseButtonJustClicked = rsMOUSERIGHTBUTTON;
+	else if (CPad::GetPad(0)->GetMiddleMouseJustUp())
+		MouseButtonJustClicked = rsMOUSMIDDLEBUTTON;
+	else if (CPad::GetPad(0)->GetMouseWheelUpJustUp())
+		MouseButtonJustClicked = rsMOUSEWHEELUPBUTTON;
+	else if (CPad::GetPad(0)->GetMouseWheelDownJustUp())
+		MouseButtonJustClicked = rsMOUSEWHEELDOWNBUTTON;
+	else if (CPad::GetPad(0)->GetMouseX1JustUp())
+		MouseButtonJustClicked = rsMOUSEX1BUTTON;
+	else if (CPad::GetPad(0)->GetMouseX2JustUp())
+		MouseButtonJustClicked = rsMOUSEX2BUTTON;
+}
+
+static void
+FinishEditingName(CMenuManager *menu)
+{
+	if (*pEditString == 0)
+		strcpy(pEditString, "NoName");
+	pEditString = nil;
+	menu->SaveSettings();
+}
+
+static void
+StopShakingInTime()
+{
+	if (TimeToStopPadShaking && TimeToStopPadShaking < CTimer::GetTimeInMillisecondsPauseMode()) {
+		CPad::StopPadsShaking();
+		TimeToStopPadShaking = 0;
+	}
+}
+
+static void
+ClearChangedKey(CMenuManager *menu)
+{
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	for (int i = 0; i < 4; i++)
+		ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)menu->m_CurrCntrlAction, (eControllerType)i);
+	menu->m_bKeyIsOK = false;
+	menu->m_bKeyChangeNotProcessed = false;
+	StopWaitingForKey(menu);
+}
+
+static int32
+FindTypeOfControl()
+{
+	int32 TypeOfControl = KEYBOARD;
+	if (JoyButtonJustClicked)
+		TypeOfControl = JOYSTICK;
+	if (MouseButtonJustClicked)
+		TypeOfControl = MOUSE;
+	if (*pControlEdit != rsNULL)
+		TypeOfControl = KEYBOARD;
+	return TypeOfControl;
+}
+
+static void
+UseNewKey(CMenuManager *menu, int32 TypeOfControl)
+{
+	if (!menu->m_bKeyIsOK) {
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
+		StopWaitingForKey(menu);
+	} else if (!menu->m_bKeyChangeNotProcessed) {
+		if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
+			menu->CheckCodesForControls(TypeOfControl);
+
+		menu->field_535 = true;
+	} else {
+		ClearChangedKey(menu);
+	}
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -141,16 +242,7 @@ CMenuManager::Process(void)
 #ifdef PC_PLAYER_CONTROLS
 				TheCamera.m_bUseMouse3rdPerson = m_ControlMethod == CONTROL_STANDARD;
 #endif
-				if (m_PrefsVsyncDisp != m_PrefsVsync)
-					m_PrefsVsync = m_PrefsVsyncDisp;
-				DMAudio.Service();
-				m_bWantToRestart = true;
-				RequestFrontEndShutDown();
-				m_bWantToLoad = true;
-				b_FoundRecentSavedGameWantToLoad = true;
-				DMAudio.SetEffectsFadeVol(0);
-				DMAudio.SetMusicFadeVol(0);
-				DMAudio.ResetTimers(CTimer::GetTimeInMilliseconds());
+				LoadChosenGame(this);
 			} else
 				SaveLoadFileError_SetUpErrorScreen();
 		}
@@ -159,10 +251,7 @@ CMenuManager::Process(void)
 
 		// Set binding keys.
 		if (pEditString && CPad::EditString(pEditString, 0) == nil) {
-			if (*pEditString == 0)
-				strcpy(pEditString, "NoName");
-			pEditString = nil;
-			SaveSettings();
+			FinishEditingName(this);
 		}
 
 		if (m_bWaitingForNewKeyBind) {
@@ -173,53 +262,13 @@ CMenuManager::Process(void)
 				JoyButtonJustClicked = false;
 				MouseButtonJustClicked = false;
 
-				if (CPad::GetPad(0)->GetLeftMouseJustDown())
-					MouseButtonJustClicked = rsMOUSELEFTBUTTON;
-				else if (CPad::GetPad(0)->GetRightMouseJustUp())
-					MouseButtonJustClicked = rsMOUSERIGHTBUTTON;
-				else if (CPad::GetPad(0)->GetMiddleMouseJustUp())
-					MouseButtonJustClicked = rsMOUSMIDDLEBUTTON;
-				else if (CPad::GetPad(0)->GetMouseWheelUpJustUp())
-					MouseButtonJustClicked = rsMOUSEWHEELUPBUTTON;
-				else if (CPad::GetPad(0)->GetMouseWheelDownJustUp())
-					MouseButtonJustClicked = rsMOUSEWHEELDOWNBUTTON;
-				else if (CPad::GetPad(0)->GetMouseX1JustUp())
-					MouseButtonJustClicked = rsMOUSEX1BUTTON;
-				else if (CPad::GetPad(0)->GetMouseX2JustUp())
-					MouseButtonJustClicked = rsMOUSEX2BUTTON;
+				FindClickedMouseButton();
 
 				JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
 
-				int32 TypeOfControl = KEYBOARD;
-				if (JoyButtonJustClicked)
-					TypeOfControl = JOYSTICK;
-				if (MouseButtonJustClicked)
-					TypeOfControl = MOUSE;
-				if (*pControlEdit != rsNULL)
-					TypeOfControl = KEYBOARD;
+				int32 TypeOfControl = FindTypeOfControl();
 
-				if (!m_bKeyIsOK) {
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_FAIL, 0);
-					pControlEdit = nil;
-					m_bWaitingForNewKeyBind = false;
-					m_KeyPressedCode = -1;
-					m_bStartWaitingForKeyBind = false;
-				} else if (!m_bKeyChangeNotProcessed) {
-					if (*pControlEdit != rsNULL || MouseButtonJustClicked || JoyButtonJustClicked)
-						CheckCodesForControls(TypeOfControl);
-
-					field_535 = true;
-				} else {
-					DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-					for (int i = 0; i < 4; i++)
-						ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)m_CurrCntrlAction, (eControllerType)i);
-					m_bKeyIsOK = false;
-					m_bKeyChangeNotProcessed = false;
-					pControlEdit = nil;
-					m_bWaitingForNewKeyBind = false;
-					m_KeyPressedCode = -1;
-					m_bStartWaitingForKeyBind = false;
-				}
+				UseNewKey(this, TypeOfControl);
 			}
 		}
 
@@ -229,10 +278,7 @@ CMenuManager::Process(void)
 		}
 
 		// Reset pad shaking.
-		if (TimeToStopPadShaking && TimeToStopPadShaking < CTimer::GetTimeInMillisecondsPauseMode()) {
-			CPad::StopPadsShaking();
-			TimeToStopPadShaking = 0;
-		}
+		StopShakingInTime();
 
 	} else {
 		UnloadTextures();
@@ -299,6 +345,15 @@ CMenuManager::ShutdownJustMenu()
 	CTimer::EndUserPause();
 }
 
+static void
+OpenOrCloseAsRequested(CMenuManager *menu)
+{
+	if (CMenuManager::m_bShutDownFrontEndRequested)
+		menu->m_bMenuActive = false;
+	if (CMenuManager::m_bStartUpFrontEndRequested)
+		menu->m_bMenuActive = true;
+}
+
 void
 CMenuManager::SwitchMenuOnAndOff()
 {
@@ -316,10 +371,7 @@ CMenuManager::SwitchMenuOnAndOff()
 		CPad::StopPadsShaking();
 #endif
 
-		if (m_bShutDownFrontEndRequested)
-			m_bMenuActive = false;
-		if (m_bStartUpFrontEndRequested)
-			m_bMenuActive = true;
+		OpenOrCloseAsRequested(this);
 
 		if (m_bMenuActive) {
 			CTimer::StartUserPause();

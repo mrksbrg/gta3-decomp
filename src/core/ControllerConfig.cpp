@@ -437,10 +437,6 @@ bool CControllerConfigManager::GetIsKeyBlank(int32 key, eControllerType type)
 		break;
 
 	case JOYSTICK:
-		if (key != 0)
-			return false;
-		break;
-
 	case MOUSE:
 		if (key != 0)
 			return false;
