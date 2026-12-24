@@ -252,6 +252,22 @@ AddParticleErrors(tParticleSystemData *psystem, CParticle *pParticle)
 	}
 }
 
+static void
+SetInitialLook(CParticle *pParticle, tParticleSystemData *psystem, int32 nLifeSpan, int32 nCurFrame)
+{
+	pParticle->m_fSize = psystem->m_fDefaultInitialRadius;
+	pParticle->m_fExpansionRate = psystem->m_fExpansionRate;
+	
+	SetParticleLifeSpan(pParticle, psystem, nLifeSpan);
+
+	pParticle->m_nColorIntensity = psystem->m_nFadeToBlackInitialIntensity;
+	pParticle->m_nAlpha = psystem->m_nFadeAlphaInitialIntensity;
+	pParticle->m_nCurrentZRotation = psystem->m_nZRotationInitialAngle;
+	pParticle->m_fCurrentZRadius = psystem->m_fInitialZRadius;
+	
+	SetParticleFrame(pParticle, psystem, nCurFrame);
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -276,17 +292,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 		return nil;
 	
 	
-	pParticle->m_fSize = psystem->m_fDefaultInitialRadius;
-	pParticle->m_fExpansionRate = psystem->m_fExpansionRate;
-	
-	SetParticleLifeSpan(pParticle, psystem, nLifeSpan);
-
-	pParticle->m_nColorIntensity = psystem->m_nFadeToBlackInitialIntensity;
-	pParticle->m_nAlpha = psystem->m_nFadeAlphaInitialIntensity;
-	pParticle->m_nCurrentZRotation = psystem->m_nZRotationInitialAngle;
-	pParticle->m_fCurrentZRadius = psystem->m_fInitialZRadius;
-	
-	SetParticleFrame(pParticle, psystem, nCurFrame);
+	SetInitialLook(pParticle, psystem, nLifeSpan, nCurFrame);
 	
 	ClearParticleTimers(pParticle);
 	pParticle->m_fZGround = 0.0f;
