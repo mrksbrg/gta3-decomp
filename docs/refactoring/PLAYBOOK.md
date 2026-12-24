@@ -136,6 +136,11 @@ if(ped != nil){                          if(ped == nil)
 nested block, or the function returns a value you cannot trace, skip it. Objects with
 destructors must be destroyed at the same point.
 
+**In a switch:** where every case does `x = 5; break;` and nothing but `return x;` follows the
+switch, a case may do `return 5;` instead. `x` must have the type that the function returns, and the
+`break` must be the switch's own. A case that sets nothing must still return the first value of
+`x`. The step needs the same proof as any other.
+
 ---
 
 ## Recipe P - Named Predicate

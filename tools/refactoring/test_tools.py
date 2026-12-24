@@ -521,6 +521,22 @@ class Copies(unittest.TestCase):
         self.OLD, self.NEW = ("static " + x.replace("static ", "") for x in (self.OLD, self.NEW))  # says nothing about n
         self.assertEqual(self.lost("n++;\nLook(n);", "int n", "n++;\nLook(n);", "Step(ped, n);"), [])
 
+    def test_hidden(self):
+        """The function declares the variable again, and the caller reads its own afterwards."""
+        sight = "if(CWorld::ProcessLineOfSight(a, b, p, e, true))\n Look(ped);"
+        for want, *case in (
+                (["p"], "CColPoint p;\n%s\nLook(p.z);" % sight, "int k", "CColPoint p;\n" + sight, "CColPoint p;\nStep(ped, 1);\nLook(p.z);"),
+                ([], "CColPoint p;\n%s\nLook(ped);" % sight, "int k", "CColPoint p;\n" + sight, "CColPoint p;\nStep(ped, 1);\nLook(ped);"),
+                ([], "CColPoint p;\n%s\nLook(p.z);" % sight, "CColPoint &p", sight, "CColPoint p;\nStep(ped, p);\nLook(p.z);"),
+                ([], "CColPoint p;\n%s\nLook(ped);" % sight, "int k", "CColPoint p;\n" + sight, "Step(ped, 1);\nLook(ped);"),  # moved along
+                (["m"], "int m = 0;\nif(ped)\n m = 3;\nLook(m);", "int k", "int m = 3;", "int m = 0;\nif(ped)\n Step(ped, 1);\nLook(m);"),
+                ([], "int m;\nm = 3;\nLook(m);", "int k", "int m = 3; return m;", "int m;\nm = Step(ped, 1);\nLook(m);"),
+                ([], "int m;\nm = 3;\nm = 4;\nLook(m);", "int k", "int m = 3;", "int m;\nStep(ped, 1);\nm = 4;\nLook(m);"),
+                (["m"], "int m = 0;\nwhile(ped->Next()){\n Look(m);\n m = 3;\n}", "int k", "int m;\nm = 3;", "int m = 0;\nwhile(ped->Next()){\n Look(m);\n Step(ped, 1);\n}"),
+                (["total"], "total = 3;\nLook(ped);", "int k", "int total;\ntotal = 3;", "Step(ped, 1);\nLook(ped);"),  # no variable of the function
+                ([], "int m = 0;\nif(ped){\n m = 3;\n Look(m);\n return;\n}\nLook(m);", "int k", "int m = 3;\nLook(m);", "int m = 0;\nif(ped){\n Step(ped, 1);\n return;\n}\nLook(m);")):
+            self.assertEqual(self.lost(*case), want, case)
+
 
 
 class Series(unittest.TestCase):
@@ -1051,6 +1067,55 @@ class Replayed(unittest.TestCase):
         out, new = replayed.carry("a.cpp", old, new or self.NAMED, known)
         self.out = {n: k for n, k in out.items()}
         return {l.text: " ".join(sorted(l.runs)) for l in new}
+
+    BLOCK = "\tdo{\n\t\tcont = false;\n\t\tfor(i = 0; i < 3; i++){\n\t\t\tif(i == m_n)\n\t\t\t\tcontinue;\n\t\t\ttwo(i);\n\t\t}\n\t}while(cont);\n"
+
+    def moved(self, body=None, call="\tHelp(this);\n", old=None, rest="\tfour(a);\n", state=None):
+        old = "void\nC::f(int a)\n{\n\tint i;\n\tone(a);\n%s\tfour(a);\n}\n" % (old or self.BLOCK)
+        body = body or self.BLOCK.replace("m_n", "c->m_n")
+        new = "static void\nHelp(C *c)\n{\n\tint i;\n\tbool cont;\n%s}\n\nvoid\nC::f(int a)\n{\n\tone(a);\n%s%s}\n" % (body, call, rest)
+        return self.go(new, state or {n: "r1 r2" if n < 6 or n > 13 else "r1" for n in range(1, 40)}, old)
+
+    def test_block_moved_whole(self):
+        found = self.moved()
+        self.assertEqual((found["continue;"], found["}while(cont);"], found["two(i);"], found["Help(this);"]), ("r1",) * 4)
+
+    def test_block_moved_out_of_a_long_function(self):
+        """The rest of the function is longer than the block: compared as one text, a `continue;`
+        in the helper can be matched with nothing (PathLinks.cpp)."""
+        block = "\tfor(i = 0; i < 3; i++){\n\t\tif(i == m_n)\n\t\t\tcontinue;\n\t\ttwo(i);\n\t}\n"
+        rest = "".join("\tthing%d(a);\n\tif(a == %d)\n\t\tother%d();\n" % (i, i, i) for i in range(9)) + "\tfor(;;){\n\t\tif(a)\n\t\t\tcontinue;\n\t\tten(a);\n\t}\n"
+        state = {n: "r1" for n in range(1, 90)}
+        args = dict(body=block.replace("m_n", "c->m_n"), old=block + rest, rest=rest + "\tfour(a);\n", state=state)
+        self.assertEqual(self.moved(**args)["continue;"], "r1")
+
+    def test_block_moved_but_not_whole(self):
+        import replayed
+        real = replayed.moved_blocks
+        same = self.BLOCK.replace("m_n", "c->m_n")
+        for case in (dict(body=same.replace("two(i);", "two(i + 1);")),       # a line changed
+                     dict(body=same.replace("\t\t\ttwo(i);\n", "")),          # one is missing
+                     dict(old=self.BLOCK * 2, rest="\tfour(a);\n"),           # stood there twice
+                     dict(rest=self.BLOCK + "\tfour(a);\n"),                  # still there
+                     dict(call="\tif(a)\n\t\tHelp(this);\n"),               # under a new condition
+                     dict(call="\tHelp(this);\n\tHelp(this);\n")):
+            with mock.patch.object(replayed, "moved_blocks") as rule:
+                found = []
+                rule.side_effect = lambda *a: found.append(real(*a)) or found[-1]
+                self.moved(**case)
+            self.assertEqual(found, [{}], case)
+        never = {n: "r1" if n != 10 else "" for n in range(1, 40)}
+        self.assertEqual(self.moved(state=never)["continue;"], "")
+
+    def test_block_with_a_jump_out_of_it(self):
+        for jump in ("return;", "break;", "continue;"):
+            block = "\t\tif(a){\n\t\t\ttwo(a);\n\t\t\t%s\n\t\t}\n" % jump
+            old = "void\nC::f(int a)\n{\n\twhile(one(a)){\n%s\t\tthree(a);\n\t}\n\tfour(a);\n}\n" % block
+            new = "static void\nHelp(C *c, int a)\n{\n%s}\n\n" % block + old.replace(block, "\t\tHelp(this, a);\n")
+            import replayed
+            fs, gs = replayed.splits.functions(old), replayed.splits.functions(new)
+            state = {n: replayed.Known(frozenset(["r1"]), True) for n in range(1, 40)}
+            self.assertEqual(replayed.moved_blocks(fs, gs, {id(g): g for g in gs}, state), {}, jump)
 
     def test_named_condition(self):
         """A helper that only returns a condition: executed where the runs evaluated every operand."""

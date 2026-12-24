@@ -27,6 +27,9 @@ follow from the lines around them, run by run:
     the run evaluated all of it, each operand, not just the first; and it is reached now
   - whole statements that became one call: it is executed when the first of them was, if it stands
     right after the same line, and that line stands only once
+  - a block that moved unchanged into a new helper: each of its lines is executed as before, also
+    single ones such as `continue;`, if the block stood there once and unbroken, no jump leaves it,
+    and the caller is the old function with one call in its place
   - a branch that leaves the block (a guard clause) is executed in a run that reaches its
     condition but never the statement after it
   - a helper is executed when its call is, and the other way around
@@ -639,6 +642,60 @@ def as_member(helper, texts):
     return text
 
 
+FREE = re.compile(r"(?:(?:const|unsigned|struct)\s+)*[A-Za-z_][\w:<>]*(?:\s*[*]+\s*|\s+)[*\s]*\w+(?:\[[^\]]*\])*(?:\s*,\s*[*]*\w+(?:\[[^\]]*\])*)*\s*;")
+
+
+def rows_of(function):
+    """[(line number, text without white space, `this->` and class names)] of a function's body, without
+    the declarations that set nothing at its top. Lines with only a bracket count."""
+    rows = cppscan.blank(function.text, True).split("\n")
+    head = next((i for i, l in enumerate(rows) if "{" in l), len(rows))
+    out = [(function.start + i, l.strip()) for i, l in enumerate(rows) if i > head and l.strip()]
+    while out and FREE.fullmatch(out[0][1]) and not re.match(r"(return|goto|delete)\b", out[0][1]):
+        out.pop(0)
+    return [(n, re.sub(r"\s+", "", re.sub(r"\bthis\s*->|\b(?:\w+::)+", "", re.sub(r"\b(else|return|case|new|delete|goto)\s+(?=\w)", r"\1~", l)))) for n, l in out]
+
+
+def moved_blocks(fs, changed, seen, state):
+    """{line: Known} for blocks that moved whole and unchanged into a new helper, and for the calls
+    that took their places."""
+    old, out = {f.name: f for f in fs}, {}
+    for h in changed:
+        short = h.name.split("::")[-1]
+        call = re.compile(r"(?:(?:\w+(?:->|\.))*\w+=)?%s\(.*\);" % re.escape(short))
+        places = [(g, len(re.findall(r"\b%s\s*\(" % re.escape(short), cppscan.blank(g.text)))) for g in changed if g is not h]
+        places = [(g, n) for g, n in places if n]
+        if h.name in old or len(places) != 1 or places[0][1] != 1 or places[0][0].name not in old:
+            continue
+        g = places[0][0]
+        block, a, b = rows_of(seen[id(h)]), rows_of(old[g.name]), rows_of(g)
+        if not block or block.pop()[1] != "}" or not block:
+            continue
+        if re.fullmatch(r"return~?[^;]*;", block[-1][1]):
+            block.pop()
+        try:
+            parts = Parser(h.text, h.start).body().parts
+        except (Unreadable, ValueError, StopIteration, IndexError):
+            continue
+        if not block or any(p.leaves() for p in parts if block[0][0] <= p.first <= block[-1][0]):
+            continue
+        texts, whole = [t for _, t in block], [t for _, t in a]
+        at = [i for i in range(len(whole)) if whole[i:i + len(texts)] == texts]
+        there = [i for i, (_, t) in enumerate(b) if call.fullmatch(t)]
+        if len(at) != 1 or len(there) != 1 or any(t.startswith("#") for t in texts):
+            continue
+        i, j = at[0], there[0]
+        if i != j or whole[:i] != [t for _, t in b[:j]] or whole[i + len(texts):] != [t for _, t in b[j + 1:]]:
+            continue
+        if i and whole[i - 1][-1] not in ";{}:":
+            continue  # `if(x)` without brackets, or the middle of a statement
+        first = state.get(a[i][0], NOTHING)
+        out[b[j][0]] = Known(first.runs, False)
+        for k, (n, _) in enumerate(block):
+            out[n] = state.get(a[i + k][0], NOTHING)
+    return out
+
+
 def carry(rel, before, after, state):
     """-> ({line of `after`: Known}, [Line] of the added lines). `state`: {line of `before`: Known}."""
     fs, gs = splits.functions(before), splits.functions(after)
@@ -679,6 +736,8 @@ def carry(rel, before, after, state):
             trees[g.name] = Parser(compiled_text(seen[id(g)].text, rel), g.start).body()
         except (Unreadable, ValueError, StopIteration, IndexError) as e:
             problems[g.name] = "its statements cannot be read (%s)" % e
+    moved = {n: k for n, k in moved_blocks(fs, changed, seen, state).items() if k.runs}
+    known.update(moved)
     heads = {}
     for g in changed:
         heads[g.name] = g.start + cppscan.blank(g.text).split("{")[0].count("\n")
@@ -725,6 +784,10 @@ def carry(rel, before, after, state):
             else:
                 r = by_line[n] if n in by_line else known.get(n, NOTHING).runs
             r, t = frozenset(r), t.lstrip(OFF)
+            if n in moved:
+                r = moved[n].runs
+                if SHORT.search(t):
+                    every[n] = moved[n].every
             out[n] = Known(r, n in known and known[n].exact and known[n].runs == r,
                            frozenset(every.get(n, ())) & r if SHORT.search(t) or n in every else r)
             if n not in kept:
