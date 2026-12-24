@@ -148,6 +148,23 @@ CannotEnterBoat(CPed *ped, void *entity)
 	return ((CVehicle*)entity)->m_vehType == VEHICLE_TYPE_BOAT && !ped->IsPlayer();
 }
 
+static void
+SetCarInObjective(CPed *ped, eObjective newObj, void *entity)
+{
+	ped->m_carInObjective = (CVehicle*)entity;
+	ped->m_carInObjective->RegisterReference((CEntity**)&ped->m_carInObjective);
+	ped->m_pSeekTarget = ped->m_carInObjective;
+	ped->m_pSeekTarget->RegisterReference((CEntity**)&ped->m_pSeekTarget);
+	ped->m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
+	if (newObj == OBJECTIVE_SOLICIT_VEHICLE) {
+		ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
+	} else if (IsWaitingForPlayer(ped)) {
+		ped->SetObjectiveTimer(14000);
+	} else {
+		ped->m_objectiveTimer = 0;
+	}
+}
+
 void
 CPed::SetObjective(eObjective newObj, void *entity)
 {
@@ -265,18 +282,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 		case OBJECTIVE_DESTROY_CAR:
 		case OBJECTIVE_SOLICIT_VEHICLE:
 		case OBJECTIVE_BUY_ICE_CREAM:
-			m_carInObjective = (CVehicle*)entity;
-			m_carInObjective->RegisterReference((CEntity**)&m_carInObjective);
-			m_pSeekTarget = m_carInObjective;
-			m_pSeekTarget->RegisterReference((CEntity**)&m_pSeekTarget);
-			m_vecSeekPos = CVector(0.0f, 0.0f, 0.0f);
-			if (newObj == OBJECTIVE_SOLICIT_VEHICLE) {
-				m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
-			} else if (IsWaitingForPlayer(this)) {
-				SetObjectiveTimer(14000);
-			} else {
-				m_objectiveTimer = 0;
-			}
+			SetCarInObjective(this, newObj, entity);
 			break;
 		case OBJECTIVE_SET_LEADER:
 			SetLeader((CEntity*)entity);
