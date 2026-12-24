@@ -129,16 +129,22 @@ AddToFreeInvisibilitySetting(int &i, bool &found, CEntity *pEntity)
 		CTheScripts::InvisibilitySettingArray[i] = pEntity;
 }
 
-void CTheScripts::AddToInvisibilitySwapArray(CEntity* pEntity, bool remove)
+static void
+FindInvisibilitySetting(int &i, bool &found, CEntity *pEntity)
 {
-	int i = 0;
-	bool found = false;
 	while (i < MAX_NUM_INVISIBILITY_SETTINGS && !found) {
-		if (InvisibilitySettingArray[i] == pEntity)
+		if (CTheScripts::InvisibilitySettingArray[i] == pEntity)
 			found = true;
 		else
 			i++;
 	}
+}
+
+void CTheScripts::AddToInvisibilitySwapArray(CEntity* pEntity, bool remove)
+{
+	int i = 0;
+	bool found = false;
+	FindInvisibilitySetting(i, found, pEntity);
 	if (found) {
 		if (remove)
 			InvisibilitySettingArray[i] = nil;
