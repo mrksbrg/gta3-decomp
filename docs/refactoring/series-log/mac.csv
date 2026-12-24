@@ -65,3 +65,4 @@ mac-063,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,202
 mac-064,src/renderer/ParticleAdd.cpp,function CParticle::AddParticle,2026-12-24 03:41,d346f735db,8.09,5,2026-12-24 03:41,abc64ff12b,8.78,kept
 mac-065,src/renderer/WaterLevelRender.cpp,smell nested and complex functions,2026-12-24 03:41,7e56c353cf,6.04,0,2026-12-24 03:41,7650473b24,6.04,undone
 mac-066,src/control/Script.cpp,smell nested and complex functions,2026-12-24 03:42,363aa0d8b0,8.03,5,2026-12-24 03:42,8756fb1b80,8.25,kept
+mac-067,src/renderer/Weather.cpp,smell nested and complex functions,2026-12-24 03:42,8261936d04,7.03,,,,,open
