@@ -150,4 +150,4 @@ lap2-148,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does everything in one fu
 lap2-149,src/peds/PlayerControl.cpp,smell ProcessWeaponSwitch has many branches,2026-12-24 12:46,ae26b99290,7.32,7,2026-12-24 12:47,b1f7e1b6b4,8.15,kept
 lap2-150,src/control/PathPedRoute.cpp,smell CalcPedRoute has many branches,2026-12-24 12:47,7d455fb277,7.41,5,2026-12-24 12:48,3abde03eba,8.16,kept
 lap2-151,src/peds/PedEnterCar.cpp,smell PlayAlignAnim does two things,2026-12-24 12:52,3f9b39c6f6,9.84,1,2026-12-24 12:53,218f034fd2,10.0,kept
-lap2-152,src/peds/PedLeader.cpp,smell UpdateFromLeader has many branches,2026-12-24 12:53,af1b5ad161,7.84,,,,,open
+lap2-152,src/peds/PedLeader.cpp,smell UpdateFromLeader has many branches,2026-12-24 12:53,af1b5ad161,7.84,2,2026-12-24 12:56,f5e401be48,7.84,undone
