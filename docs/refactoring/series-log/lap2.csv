@@ -327,3 +327,4 @@ lap2-325,src/control/PathPedRoute.cpp,smell AddNodesAround has the same block tw
 lap2-326,src/peds/PedFightStrike.cpp,smell FightStrike is complex,2026-12-24 22:53,587f769f21,7.47,0,2026-12-24 22:54,5764fcdc7c,7.47,undone
 lap2-327,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon has a complex condition,2026-12-24 22:54,5bcd2e0000,7.32,1,2026-12-24 22:54,8a37abd612,7.67,kept
 lap2-328,src/peds/PedAttack.cpp,smell Attack has a complex condition,2026-12-24 22:55,a263e1df38,7.1,1,2026-12-24 22:55,de218d74e1,7.32,kept
+lap2-329,src/weapons/WeaponInstantHit.cpp,smell FireInstantHit is long,2026-12-24 22:55,5479019863,8.05,,,,,open
