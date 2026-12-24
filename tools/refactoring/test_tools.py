@@ -1857,13 +1857,13 @@ class Replayed(unittest.TestCase):
 
 class Step(unittest.TestCase):
     """step.py from outside, with every tool it calls replaced."""
-    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0):
+    def go(self, verdict, reason="", recipe="G", windows=True, here=True, random=(), args=(), untested=None, lines=("a line",), few="", unready=(), lost=0, texts=("x", "y")):
         import step
         f = "src/a.cpp"
         same = mock.MagicMock(side_effect=step.identical.Refused(reason) if reason else None, return_value="")
         with mock.patch.multiple(step, check_scope=lambda *a: None, Scorer=mock.MagicMock(), fmt=str), \
                 mock.patch.multiple(step.guard, changed_files=lambda: [f], check=lambda *a, **k: (True, []),
-                                    before_after=lambda *a: ("x", "y"), git=lambda *a: ""), \
+                                    before_after=lambda *a: texts, git=lambda *a: ""), \
                 mock.patch.multiple(step.ready, blocked=lambda f: [], unready=lambda f: list(unready)), \
                 mock.patch.multiple(step.machine, WINDOWS=windows, REPLAYS_HERE=windows and here, build=lambda **k: (True, [], [])), \
                 mock.patch.object(step.series, "problem", lambda *a: None), \
@@ -1983,6 +1983,24 @@ class Step(unittest.TestCase):
                 self.go("no mutants", recipe="N", args=["--commit"])
                 commit = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0]
                 self.assertIn("Approval: the owner, " + block.approved, commit[-1])
+
+    def test_a_goto_that_becomes_a_return(self):
+        """It needs identical code, however good the tests of the function are."""
+        import replayed
+        old = "void\nf(int a)\n{\n\tif(a){\n\t\tif(a > 1) goto done;\n\t\tone();\n\t}\ndone:\n\ttwo();\n}\n"
+        new = "static void\ng(int a)\n{\n\tif(a > 1) return;\n\tone();\n}\n\nvoid\nf(int a)\n{\n\tif(a)\n\t\tg(a);\n\ttwo();\n}\n"
+        self.assertEqual(replayed.fewer_gotos(old, new), "goto done")
+        self.assertEqual(replayed.fewer_gotos(old, old.replace("one", "three") + "// goto x\n"), "")
+        self.assertEqual(replayed.fewer_gotos(old + "// goto x\n", old), "")
+        self.assertEqual(self.go("ok", "it differs", texts=(old, old)), (0, True, True))
+        self.assertEqual(self.go("ok", "it differs", texts=(old, new)), (1, True, False))
+        self.assertEqual(self.go("ok", texts=(old, new)), (0, True, False))
+        self.assertEqual(self.go("ok", texts=(old, new), windows=False), (0, False, False))
+        self.assertIn("pending: a Windows computer", self.said)
+        with mock.patch.object(replayed, "show", lambda c, f: old), mock.patch.object(replayed.splits, "text_of", lambda f, c: new), \
+                mock.patch.object(replayed, "state", lambda f, c: {n: replayed.Known(frozenset({"r1"}), True, frozenset({"r1"})) for n in range(1, 11)}), \
+                mock.patch.object(replayed, "folders", lambda *a: lambda: None), mock.patch.object(replayed, "used_elsewhere", lambda *a: False):
+            self.assertIn("src/a.cpp: `goto done` became something else, so it needs identical code", replayed.check(["src/a.cpp"])[0])
 
     def test_split_stays_refused(self):
         self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))
