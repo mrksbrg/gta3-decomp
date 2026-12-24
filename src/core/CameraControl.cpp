@@ -280,6 +280,23 @@ LeaveGarage(CCamera *cam)
 	}
 }
 
+static void
+RestoreByJumpCut(CCamera *cam, int16 &ReqMode)
+{
+	if(cam->m_bRestoreByJumpCut){
+		// PS2 just sets cam->m_bCamDirectlyBehind here
+		if(ReqMode != CCam::MODE_FOLLOWPED &&
+		   ReqMode != CCam::MODE_M16_1STPERSON &&
+		   ReqMode != CCam::MODE_SNIPER &&
+		   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
+		   !cam->m_bUseMouse3rdPerson)
+			cam->SetCameraDirectlyBehindForFollowPed_CamOnAString();
+
+		ReqMode = cam->m_iModeToGoTo;
+		JumpCutBack(cam, ReqMode);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -883,18 +900,7 @@ CCamera::CamControl(void)
 	}
 
 	// Restore with a jump cut
-	if(m_bRestoreByJumpCut){
-		// PS2 just sets m_bCamDirectlyBehind here
-		if(ReqMode != CCam::MODE_FOLLOWPED &&
-		   ReqMode != CCam::MODE_M16_1STPERSON &&
-		   ReqMode != CCam::MODE_SNIPER &&
-		   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
-		   !m_bUseMouse3rdPerson)
-			SetCameraDirectlyBehindForFollowPed_CamOnAString();
-
-		ReqMode = m_iModeToGoTo;
-		JumpCutBack(this, ReqMode);
-	}
+	RestoreByJumpCut(this, ReqMode);
 
 	if(gbModelViewer)
 		ReqMode = CCam::MODE_MODELVIEW;
