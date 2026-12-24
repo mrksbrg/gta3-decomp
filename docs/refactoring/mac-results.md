@@ -15,17 +15,6 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
-- 2026-12-24 03:52 NOT READY: campaign/mac-03 at 7812ee0a21a9b3c35467bde0eed1ecb04815c9a7 passed 112 of 112, but holds the commits to undo above or below this line
-- 2026-12-24 03:49 FAILED: undo 6ca626793a84336dcfc78e19f5089f4bb0881edb, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
-- 2026-12-24 03:49 FAILED: undo ee24a5c37262dad0e4c001e36e238193f5b9a8e1, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
-- 2026-12-24 03:49 FAILED: undo decda953d5025d3c0d352d4a27435760c85e5556, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
-- 2026-12-24 03:49 FAILED: undo 71804a388accb9bb8ba41eb706240d106faae800, refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs
-- 2026-12-24 03:49 FAILED: undo 7e2d993eeceef8deef51596a24f455a95a646ab6, refused: not the same code in src/control/Garages.cpp: CGarage::FindDoorsEntities differs
-- 2026-12-24 03:49 FAILED: undo 0b552def84584be62a22db6b6131510820c764f4, refused: not the same code in src/control/Garages.cpp: CGarage::TidyUpGarageClose differs; CGarages::Update differs
-- 2026-12-24 03:49 FAILED: undo fd5413bb7db7beefb2d4599187b89c8b10c164e2, refused: not the same code in src/control/Script.cpp: PassArgumentToNewScript is new; CRunningScript::ProcessCommands0To99 differs; CRunningScript::ProcessCommands0To99 is gone
-- 2026-12-24 03:49 FAILED: undo ec355a6c5f7ee4275788cc92d6e6877cfb2a2ee7, refused: not the same code in src/control/Script.cpp: CRunningScript::Process differs; CTheScripts::Process differs
-- 2026-12-24 03:49 FAILED: undo 5881027305a7c0a5e7354308f5e11d91a62ade82, refused: not the same code in src/control/Script.cpp: CTheScripts::Process differs; UpdateMissionCountersAndTexts is new
-- 2026-12-24 03:49 FAILED: undo baf56a3b09d5f4a90330b949ea4cecb76f5ab92c, refused: not the same code in src/control/Restart.cpp: CRestart::FindClosestPoliceRestartPoint differs; FindClosestPoliceStation is new
 - 2026-12-24 03:40 NOT READY: campaign/mac-04 at fe5fb6a8df32a7bcf3cdbd613a9ad2b087c79879 passed 112 of 112, but holds the commits to undo above or below this line
 - 2026-12-24 03:35 FAILED: undo bf155a2941abb545c578228597aa6c060350539b, refused: not the same code in src/animation/AnimBlendNode.cpp: CAnimBlendNode::Update differs; CAnimBlendNode::Update is new
 - 2026-12-24 03:35 FAILED: undo 1cccef22cf7f9a5ede832d85109916c92726d60d, refused: not the same code in src/control/Script4.cpp: CRunningScript::ProcessCommands800To899 differs

@@ -98,6 +98,14 @@ def frozen():
     return out
 
 
+def holds_refused(branch):
+    """Is a step in it that has to be undone first? Then nobody merges it as it is."""
+    results = gate.known(re.search(r"/([a-z]+\d*)", branch.split("campaign")[-1]).group(1))
+    gone = guard.git("log", "--format=%B", gate.MAIN + ".." + branch) or ""
+    commits = (guard.git("rev-list", "--no-merges", gate.MAIN + ".." + branch, "--", "src") or "").split()
+    return any(not results.get(c, "passed").startswith("passed") and "reverted" not in results[c] and "This reverts commit " + c not in gone for c in commits)
+
+
 def follow(tree):
     """Brings the copy to the newest tools."""
     git(tree, "fetch", "--quiet", "origin")
@@ -157,7 +165,7 @@ def one_round(tree, mutation_repo):
     new_main = bool(main) and not gate.tree_passed(main)  # merged in another way than it was tested
     for b, why in left.items():
         say("left out: %s %s" % (b, why))
-    owed = [b for b in frozen() if b not in left and not gate.alone(b)]
+    owed = [b for b in frozen() if b not in left and not gate.alone(b) and not holds_refused(b)]
     if len(todo) == 1:
         owed = [b for b in owed if b not in todo]  # it is played by itself anyway
     if not todo and not new_main and not owed:
