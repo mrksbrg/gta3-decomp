@@ -712,6 +712,12 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 	GetVectorsReadyForRW();
 }
 
+static bool
+IsStickMoved(float StickX, float StickY)
+{
+	return StickX != 0.0 || StickY != 0.0f;
+}
+
 void
 CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOrientation, float, float)
 {
@@ -744,7 +750,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 	float StickX = CPad::GetPad(0)->GetLeftStickX();
 	float StickY = CPad::GetPad(0)->GetLeftStickY();
 	float StickAngle;
-	if(StickX != 0.0 || StickY != 0.0f){
+	if(IsStickMoved(StickX, StickY)){
 		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
 		while(StickAngle >= PI) StickAngle -= 2*PI;
 		while(StickAngle < -PI) StickAngle += 2*PI;
