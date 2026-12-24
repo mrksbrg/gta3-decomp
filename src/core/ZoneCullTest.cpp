@@ -257,26 +257,27 @@ FindBoundPointsAtX(int x, bool &done)
 	int maxA = -10000;
 	int maxB = -10000;
 	for(int y = 0; y < ElementsY; y++)
-		for(int z = 0; z < ElementsZ; z++)
-			if(MEM(x, y, z) & FLAG_FREE){
-				if(y + z < minA){
-					minA = y + z;
-					SetTestPoint(NumTestPoints, x, y, z);
-				}
-				if(y + z > maxA){
-					maxA = y + z;
-					SetTestPoint(NumTestPoints+1, x, y, z);
-				}
-				if(y - z < minB){
-					minB = y - z;
-					SetTestPoint(NumTestPoints+2, x, y, z);
-				}
-				if(y - z > maxB){
-					maxB = y - z;
-					SetTestPoint(NumTestPoints+3, x, y, z);
-				}
-				done = true;
+		for(int z = 0; z < ElementsZ; z++){
+			if(!(MEM(x, y, z) & FLAG_FREE))
+				continue;
+			if(y + z < minA){
+				minA = y + z;
+				SetTestPoint(NumTestPoints, x, y, z);
 			}
+			if(y + z > maxA){
+				maxA = y + z;
+				SetTestPoint(NumTestPoints+1, x, y, z);
+			}
+			if(y - z < minB){
+				minB = y - z;
+				SetTestPoint(NumTestPoints+2, x, y, z);
+			}
+			if(y - z > maxB){
+				maxB = y - z;
+				SetTestPoint(NumTestPoints+3, x, y, z);
+			}
+			done = true;
+		}
 }
 
 static void
