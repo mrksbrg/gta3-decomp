@@ -117,36 +117,36 @@ cAudioManager::PreInitialiseGameSpecificSetup()
 	BankStartOffset[SFX_BANK_PED_COMMENTS] = SAMPLEBANK_PED_START;
 }
 
+static void
+ActivateEntity(cAudioManager *audio, int32 entity)
+{
+	if (entity >= 0)
+		audio->SetEntityStatus(entity, TRUE);
+}
+
 void
 cAudioManager::PostInitialiseGameSpecificSetup()
 {
 	m_nFireAudioEntity = CreateEntity(AUDIOTYPE_FIRE, &gFireManager);
-	if (m_nFireAudioEntity >= 0)
-		SetEntityStatus(m_nFireAudioEntity, TRUE);
+	ActivateEntity(this, m_nFireAudioEntity);
 
 	m_nCollisionEntity = CreateEntity(AUDIOTYPE_COLLISION, (void *)1);
-	if (m_nCollisionEntity >= 0)
-		SetEntityStatus(m_nCollisionEntity, TRUE);
+	ActivateEntity(this, m_nCollisionEntity);
 
 	m_nFrontEndEntity = CreateEntity(AUDIOTYPE_FRONTEND, (void *)1);
-	if (m_nFrontEndEntity >= 0)
-		SetEntityStatus(m_nFrontEndEntity, TRUE);
+	ActivateEntity(this, m_nFrontEndEntity);
 
 	m_nProjectileEntity = CreateEntity(AUDIOTYPE_PROJECTILE, (void *)1);
-	if (m_nProjectileEntity >= 0)
-		SetEntityStatus(m_nProjectileEntity, TRUE);
+	ActivateEntity(this, m_nProjectileEntity);
 
 	m_nWaterCannonEntity = CreateEntity(AUDIOTYPE_WATERCANNON, (void *)1);
-	if (m_nWaterCannonEntity >= 0)
-		SetEntityStatus(m_nWaterCannonEntity, TRUE);
+	ActivateEntity(this, m_nWaterCannonEntity);
 
 	m_nPoliceChannelEntity = CreateEntity(AUDIOTYPE_POLICERADIO, (void *)1);
-	if (m_nPoliceChannelEntity >= 0)
-		SetEntityStatus(m_nPoliceChannelEntity, TRUE);
+	ActivateEntity(this, m_nPoliceChannelEntity);
 
 	m_nBridgeEntity = CreateEntity(AUDIOTYPE_BRIDGE, (void *)1);
-	if (m_nBridgeEntity >= 0)
-		SetEntityStatus(m_nBridgeEntity, TRUE);
+	ActivateEntity(this, m_nBridgeEntity);
 
 	m_nMissionAudioSampleIndex = NO_SAMPLE;
 	m_nMissionAudioLoadingStatus = LOADING_STATUS_NOT_LOADED;
@@ -158,37 +158,25 @@ cAudioManager::PostInitialiseGameSpecificSetup()
 	ResetAudioLogicTimers(CTimer::GetTimeInMilliseconds());
 }
 
+static void
+DestroyEntityIfCreated(cAudioManager *audio, int32 &entity)
+{
+	if (entity >= 0) {
+		audio->DestroyEntity(entity);
+		entity = AEHANDLE_NONE;
+	}
+}
+
 void
 cAudioManager::PreTerminateGameSpecificShutdown()
 {
-	if (m_nBridgeEntity >= 0) {
-		DestroyEntity(m_nBridgeEntity);
-		m_nBridgeEntity = AEHANDLE_NONE;
-	}
-	if (m_nPoliceChannelEntity >= 0) {
-		DestroyEntity(m_nPoliceChannelEntity);
-		m_nPoliceChannelEntity = AEHANDLE_NONE;
-	}
-	if (m_nWaterCannonEntity >= 0) {
-		DestroyEntity(m_nWaterCannonEntity);
-		m_nWaterCannonEntity = AEHANDLE_NONE;
-	}
-	if (m_nFireAudioEntity >= 0) {
-		DestroyEntity(m_nFireAudioEntity);
-		m_nFireAudioEntity = AEHANDLE_NONE;
-	}
-	if (m_nCollisionEntity >= 0) {
-		DestroyEntity(m_nCollisionEntity);
-		m_nCollisionEntity = AEHANDLE_NONE;
-	}
-	if (m_nFrontEndEntity >= 0) {
-		DestroyEntity(m_nFrontEndEntity);
-		m_nFrontEndEntity = AEHANDLE_NONE;
-	}
-	if (m_nProjectileEntity >= 0) {
-		DestroyEntity(m_nProjectileEntity);
-		m_nProjectileEntity = AEHANDLE_NONE;
-	}
+	DestroyEntityIfCreated(this, m_nBridgeEntity);
+	DestroyEntityIfCreated(this, m_nPoliceChannelEntity);
+	DestroyEntityIfCreated(this, m_nWaterCannonEntity);
+	DestroyEntityIfCreated(this, m_nFireAudioEntity);
+	DestroyEntityIfCreated(this, m_nCollisionEntity);
+	DestroyEntityIfCreated(this, m_nFrontEndEntity);
+	DestroyEntityIfCreated(this, m_nProjectileEntity);
 }
 
 void
@@ -197,8 +185,17 @@ cAudioManager::PostTerminateGameSpecificShutdown()
 	;
 }
 
-void
-cAudioManager::ResetAudioLogicTimers(uint32 timer)
+static void
+ResetPedSoundTimers(cAudioManager *audio, CPed *ped, uint32 timer)
+{
+	if (ped->IsPed()) {
+		ped->m_lastSoundStart = timer;
+		ped->m_soundStart = timer + audio->m_anRandomTable[0] % 3000;
+	}
+}
+
+static void
+ResetNextSoundTimes(uint32 timer)
 {
 	gPornNextTime = timer;
 	gNextCryTime = timer;
@@ -209,13 +206,16 @@ cAudioManager::ResetAudioLogicTimers(uint32 timer)
 	gAirportNextTime = timer;
 	gDocksNextTime = timer;
 	gCinemaNextTime = timer;
+}
+
+void
+cAudioManager::ResetAudioLogicTimers(uint32 timer)
+{
+	ResetNextSoundTimes(timer);
 	for (uint32 i = 0; i < m_nAudioEntitiesCount; i++) {
 		if (m_asAudioEntities[m_aAudioEntityOrderList[i]].m_nType == AUDIOTYPE_PHYSICAL) {
 			CPed *ped = (CPed *)m_asAudioEntities[m_aAudioEntityOrderList[i]].m_pEntity;
-			if (ped->IsPed()) {
-				ped->m_lastSoundStart = timer;
-				ped->m_soundStart = timer + m_anRandomTable[0] % 3000;
-			}
+			ResetPedSoundTimers(this, ped, timer);
 		}
 	}
 	ClearMissionAudio();

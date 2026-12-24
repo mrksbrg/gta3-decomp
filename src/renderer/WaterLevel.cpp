@@ -47,6 +47,27 @@ RwTexture *gpWaterTex;
 RwRaster *gpWaterRaster;
 
 
+static bool
+IsWaterPointInsideMap(const CVector &worldPos)
+{
+	return (worldPos.x > WORLD_MIN_X && worldPos.x < WORLD_MAX_X) && (worldPos.y > WORLD_MIN_Y && worldPos.y < WORLD_MAX_Y);
+}
+
+static void
+LoadWaterTexture(void)
+{
+	CTxdStore::PushCurrentTxd();
+
+	int32 slot = CTxdStore::FindTxdSlot("particle");
+	CTxdStore::SetCurrentTxd(slot);
+	
+	if ( gpWaterTex == nil )
+		gpWaterTex = RwTextureRead("water_old", nil);
+	gpWaterRaster = RwTextureGetRaster(gpWaterTex);
+	
+	CTxdStore::PopCurrentTxd();
+}
+
 void
 CWaterLevel::Initialise(Const char *pWaterDat)
 {
@@ -141,30 +162,29 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 
 			for (int32 y = 0; y < MAX_SMALL_SECTORS; y++)
 			{
-				if (aWaterFineBlockList[x][y] >= 0)
+				if (!(aWaterFineBlockList[x][y] >= 0))
+					continue;
+				float worldY = WATER_START_Y + y * SMALL_SECTOR_SIZE;
+
+				int32 i;
+				for (i = 0; i <= 8; i++)
 				{
-					float worldY = WATER_START_Y + y * SMALL_SECTOR_SIZE;
-
-					int32 i;
-					for (i = 0; i <= 8; i++)
+					for (int32 j = 0; j <= 8; j++)
 					{
-						for (int32 j = 0; j <= 8; j++)
-						{
-							CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
+						CVector worldPos = CVector(worldX + i * (SMALL_SECTOR_SIZE / 8), worldY + j * (SMALL_SECTOR_SIZE / 8), ms_aWaterZs[aWaterFineBlockList[x][y]]);
 
-							if ((worldPos.x > WORLD_MIN_X && worldPos.x < WORLD_MAX_X) && (worldPos.y > WORLD_MIN_Y && worldPos.y < WORLD_MAX_Y) &&
-							    (!WaterLevelAccordingToRectangles(worldPos.x, worldPos.y) || TestVisibilityForFineWaterBlocks(worldPos)))
-								continue;
+						if (IsWaterPointInsideMap(worldPos) &&
+						    (!WaterLevelAccordingToRectangles(worldPos.x, worldPos.y) || TestVisibilityForFineWaterBlocks(worldPos)))
+							continue;
 
-							// at least one point in the tile wasn't blocked, so don't remove water
-							i = 1000;
-							break;
-						}
+						// at least one point in the tile wasn't blocked, so don't remove water
+						i = 1000;
+						break;
 					}
-
-					if (i < 1000)
-						aWaterFineBlockList[x][y] = NO_WATER;
 				}
+
+				if (i < 1000)
+					aWaterFineBlockList[x][y] = NO_WATER;
 			}
 		}
 
@@ -213,16 +233,7 @@ CWaterLevel::Initialise(Const char *pWaterDat)
 	}
 #endif
 	
-	CTxdStore::PushCurrentTxd();
-
-	int32 slot = CTxdStore::FindTxdSlot("particle");
-	CTxdStore::SetCurrentTxd(slot);
-	
-	if ( gpWaterTex == nil )
-		gpWaterTex = RwTextureRead("water_old", nil);
-	gpWaterRaster = RwTextureGetRaster(gpWaterTex);
-	
-	CTxdStore::PopCurrentTxd();
+	LoadWaterTexture();
 
 	CreateWavyAtomic();
 	FreeBoatWakeArray();
@@ -324,19 +335,18 @@ CWaterLevel::TestVisibilityForFineWaterBlocks(const CVector &worldPos)
 		lineEnd.y += tab[i].y;
 		lineEnd.z += 100.0f;
 
-		if (IsInsideWorld(lineEnd))
+		if (!IsInsideWorld(lineEnd))
+			continue;
+		if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
 		{
+			lineStart.x += 0.4f;
+			lineStart.y += 0.4f;
+			lineEnd.x += 0.4f;
+			lineEnd.y += 0.4f;
+
 			if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
 			{
-				lineStart.x += 0.4f;
-				lineStart.y += 0.4f;
-				lineEnd.x += 0.4f;
-				lineEnd.y += 0.4f;
-
-				if (!CWorld::ProcessLineOfSight(lineStart, lineEnd, col, entity, true, false, false, false, true, false))
-				{
-					return false;
-				}
+				return false;
 			}
 		}
 	}

@@ -103,6 +103,13 @@ IsReversing(CVehicle *veh)
 	return veh->bEngineOn && (veh->m_fGasPedal < 0.0f || veh->m_nCurrentGear == 0);
 }
 
+static void
+LowerGasPedalAudio(CAutomobile *automobile)
+{
+	if (automobile->m_nDriveWheelsOnGround > 0)
+		automobile->m_fGasPedalAudio *= 0.4f;
+}
+
 static float
 FindReverseModificator(cVehicleParams& params, CAutomobile *automobile)
 {
@@ -111,8 +118,7 @@ FindReverseModificator(cVehicleParams& params, CAutomobile *automobile)
 	if (automobile->m_nWheelsOnGround > 0)
 		modificator = params.m_fVelocityChange / params.m_pTransmission->fMaxReverseVelocity;
 	else {
-		if (automobile->m_nDriveWheelsOnGround > 0)
-			automobile->m_fGasPedalAudio *= 0.4f;
+		LowerGasPedalAudio(automobile);
 		modificator = automobile->m_fGasPedalAudio;
 	}
 
@@ -195,8 +201,7 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 	if (automobile->m_nWheelsOnGround > 0)
 		velocityChange = Abs(params.m_fVelocityChange);
 	else {
-		if (automobile->m_nDriveWheelsOnGround > 0)
-			automobile->m_fGasPedalAudio *= 0.4f;
+		LowerGasPedalAudio(automobile);
 		velocityChange = automobile->m_fGasPedalAudio * params.m_pTransmission->fMaxVelocity;
 	}
 	if (!(velocityChange > 0.001f))
@@ -229,6 +234,12 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 	AddSampleToRequestedQueue();
 }
 
+static bool
+HasDriveWheelsOnGround(cVehicleParams& params)
+{
+	return (params.m_pTransmission != nil) && (((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround > 0);
+}
+
 bool8
 cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params)
 {
@@ -241,7 +252,7 @@ cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params)
 	if (!(params.m_fDistance < SQR(VEHICLE_ROAD_NOISE_MAX_DIST)))
 		return FALSE;
 
-	if (!((params.m_pTransmission != nil) && (((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround > 0)))
+	if (!(HasDriveWheelsOnGround(params)))
 		return TRUE;
 
 	velocity = Abs(params.m_fVelocityChange);
@@ -291,7 +302,7 @@ cAudioManager::ProcessWetRoadNoise(cVehicleParams& params)
 	if (!(params.m_fDistance < SQR(WET_ROAD_NOISE_MAX_DIST)))
 		return FALSE;
 
-	if ((params.m_pTransmission != nil) && (((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround > 0)) {
+	if (HasDriveWheelsOnGround(params)) {
 		velChange = Abs(params.m_fVelocityChange);
 		if (velChange > 0.0f) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -355,6 +366,18 @@ SetSkidSampleForSurface(cAudioManager *audio, uint8 surface, float skidVal, uint
 	}
 }
 
+static bool
+IsFrontWheel(uint8 wheel)
+{
+	return wheel == CARWHEEL_FRONT_LEFT || wheel == CARWHEEL_FRONT_RIGHT;
+}
+
+static bool
+IsRearWheel(uint8 wheel)
+{
+	return wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT;
+}
+
 static float
 FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
 {
@@ -362,11 +385,11 @@ FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, c
 	case '4':
 		return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	case 'F':
-		if (wheel == CARWHEEL_FRONT_LEFT || wheel == CARWHEEL_FRONT_RIGHT)
+		if (IsFrontWheel(wheel))
 			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	case 'R':
-		if (wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT)
+		if (IsRearWheel(wheel))
 			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	default:
@@ -458,6 +481,18 @@ FindFixedWheelSkidValue(float gasPedalAudio, cTransmission *transmission, float 
 	return relativeVelChange;
 }
 
+static float
+FindTurnSkidValue(CAutomobile *automobile)
+{
+	return Min(1.0f, Abs(automobile->m_vecTurnSpeed.z) * 20.0f);
+}
+
+static float
+FindRelativeVelocityChange(cTransmission *transmission, float velocityChange)
+{
+	return Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
+}
+
 float
 cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
 {
@@ -471,7 +506,7 @@ cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobil
 			relativeVelChange = (gasPedalAudio - 0.4f) * (5.0f / 3.0f) * 0.75f;
 		break;
 	case WHEEL_STATE_SKIDDING:
-		relativeVelChange = Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
+		relativeVelChange = FindRelativeVelocityChange(transmission, velocityChange);
 		break;
 	case WHEEL_STATE_FIXED:
 		relativeVelChange = FindFixedWheelSkidValue(gasPedalAudio, transmission, velocityChange);
@@ -481,7 +516,7 @@ cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobil
 		break;
 	}
 
-	return Max(relativeVelChange, Min(1.0f, Abs(automobile->m_vecTurnSpeed.z) * 20.0f));
+	return Max(relativeVelChange, FindTurnSkidValue(automobile));
 }
 
 float
@@ -490,9 +525,15 @@ cAudioManager::GetVehicleNonDriveWheelSkidValue(uint8 wheel, CAutomobile *automo
 	float relativeVelChange = 0.0f;
 
 	if (automobile->m_aWheelState[wheel] == WHEEL_STATE_SKIDDING)
-		relativeVelChange = Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
+		relativeVelChange = FindRelativeVelocityChange(transmission, velocityChange);
 
-	return Max(relativeVelChange, Min(1.0f, Abs(automobile->m_vecTurnSpeed.z) * 20.0f));
+	return Max(relativeVelChange, FindTurnSkidValue(automobile));
+}
+
+static bool
+IsBackingUp(CVehicle *veh)
+{
+	return veh->bEngineOn && veh->m_fGasPedal < 0.0f;
 }
 
 bool8
@@ -501,7 +542,7 @@ cAudioManager::ProcessVehicleReverseWarning(cVehicleParams& params)
 	CVehicle *veh = params.m_pVehicle;
 
 	if (params.m_fDistance < SQR(VEHICLE_REVERSE_WARNING_MAX_DIST)) {
-		if (veh->bEngineOn && veh->m_fGasPedal < 0.0f) {
+		if (IsBackingUp(veh)) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			m_sQueueSample.m_nVolume = ComputeVolume(VEHICLE_REVERSE_WARNING_VOLUME, VEHICLE_REVERSE_WARNING_MAX_DIST, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
@@ -738,6 +779,12 @@ cAudioManager::ProcessTrainNoise(cVehicleParams& params)
 	return TRUE;
 }
 
+static bool
+IsMovingInWater(cVehicleParams& params, float velocityChange)
+{
+	return velocityChange > 0.0005f && ((CBoat*)params.m_pVehicle)->bBoatInWater;
+}
+
 bool8
 cAudioManager::ProcessBoatMovingOverWater(cVehicleParams& params)
 {
@@ -747,7 +794,7 @@ cAudioManager::ProcessBoatMovingOverWater(cVehicleParams& params)
 
 	if (params.m_fDistance < SQR(BOAT_MOVING_OVER_WATER_MAX_DIST)) {
 		velocityChange = Abs(params.m_fVelocityChange);
-		if (velocityChange > 0.0005f && ((CBoat*)params.m_pVehicle)->bBoatInWater) {
+		if (IsMovingInWater(params, velocityChange)) {
 			velocityChange = Min(0.75f, velocityChange);
 			multiplier = (velocityChange - 0.0005f) / (1499.0f / 2000.0f);
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);

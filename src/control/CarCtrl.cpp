@@ -115,22 +115,9 @@ void CCarCtrl::ReInit(void)
 		NextCarOfRating[i] = 0;
 }
 
-void
-CCarCtrl::RegisterVehicleOfInterest(CVehicle* pVehicle)
+static int
+FindOldestCarToKeep()
 {
-	for (int i = 0; i < MAX_CARS_TO_KEEP; i++) {
-		if (apCarsToKeep[i] == pVehicle) {
-			aCarsToKeepTime[i] = CTimer::GetTimeInMilliseconds();
-			return;
-		}
-	}
-	for (int i = 0; i < MAX_CARS_TO_KEEP; i++) {
-		if (!apCarsToKeep[i]) {
-			apCarsToKeep[i] = pVehicle;
-			aCarsToKeepTime[i] = CTimer::GetTimeInMilliseconds();
-			return;
-		}
-	}
 	uint32 oldestCarWeKeepTime = UINT32_MAX;
 	int oldestCarWeKeepIndex = 0;
 	for (int i = 0; i < MAX_CARS_TO_KEEP; i++) {
@@ -139,6 +126,34 @@ CCarCtrl::RegisterVehicleOfInterest(CVehicle* pVehicle)
 			oldestCarWeKeepIndex = i;
 		}
 	}
+	return oldestCarWeKeepIndex;
+}
+
+static bool
+KeepRegisteredCar(CVehicle* pVehicle)
+{
+	for (int i = 0; i < MAX_CARS_TO_KEEP; i++) {
+		if (apCarsToKeep[i] == pVehicle) {
+			aCarsToKeepTime[i] = CTimer::GetTimeInMilliseconds();
+			return true;
+		}
+	}
+	return false;
+}
+
+void
+CCarCtrl::RegisterVehicleOfInterest(CVehicle* pVehicle)
+{
+	if (KeepRegisteredCar(pVehicle))
+		return;
+	for (int i = 0; i < MAX_CARS_TO_KEEP; i++) {
+		if (!apCarsToKeep[i]) {
+			apCarsToKeep[i] = pVehicle;
+			aCarsToKeepTime[i] = CTimer::GetTimeInMilliseconds();
+			return;
+		}
+	}
+	int oldestCarWeKeepIndex = FindOldestCarToKeep();
 	apCarsToKeep[oldestCarWeKeepIndex] = pVehicle;
 	aCarsToKeepTime[oldestCarWeKeepIndex] = CTimer::GetTimeInMilliseconds();
 }

@@ -33,6 +33,15 @@ AddToBriefs(PagerMessage &message)
 		0);
 }
 
+static void
+ScrollFirstMessage(PagerMessage *messages)
+{
+	if (CTimer::GetTimeInMilliseconds() > messages[0].m_nTimeToChangePosition) {
+		messages[0].m_nCurrentPosition++;
+		messages[0].m_nTimeToChangePosition = CTimer::GetTimeInMilliseconds() + messages[0].m_nSpeedMs;
+	}
+}
+
 void
 CPager::Process()
 {
@@ -53,10 +62,7 @@ CPager::Process()
 		if (IsPagerHidden()) {
 			RestartCurrentMessage();
 		} else {
-			if (CTimer::GetTimeInMilliseconds() > m_messages[0].m_nTimeToChangePosition) {
-				m_messages[0].m_nCurrentPosition++;
-				m_messages[0].m_nTimeToChangePosition = CTimer::GetTimeInMilliseconds() + m_messages[0].m_nSpeedMs;
-			}
+			ScrollFirstMessage(m_messages);
 		}
 	}
 }

@@ -233,6 +233,47 @@ IsFogReduced(void)
 		!CWeather::bScriptsForceRain && (CCullZones::PlayerNoRain() || CCullZones::CamNoRain() || CCutsceneMgr::IsRunning());
 }
 
+static void
+UpdateSunDirection(CVector &sunPos)
+{
+	float sunAngle = 2*PI*(CClock::GetMinutes() + CClock::GetHours()*60)/(24*60);
+	sunPos.x = Sin(sunAngle);
+	sunPos.y = 1.0f;
+	sunPos.z = 0.2f - Cos(sunAngle);
+	sunPos.Normalise();
+}
+
+static void
+UpdateFogReduction(int32 &fogReduction)
+{
+	if(IsFogReduced())
+		fogReduction = Min(fogReduction+1, 64);
+	else
+		fogReduction = Max(fogReduction-1, 0);
+}
+
+static void
+NormaliseColour(float &red, float &green, float &blue)
+{
+	red /= 255.0f;
+	green /= 255.0f;
+	blue /= 255.0f;
+}
+
+static void
+LimitFarClip(float &farClip, int32 fogReduction)
+{
+	if(fogReduction != 0)
+		farClip = Max(farClip, fogReduction/64.0f * 650.0f);
+}
+
+static void
+UpdateMotionBlur(float red, float green, float blue, float alpha)
+{
+	if(TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE)
+		TheCamera.SetMotionBlur(red, green, blue, alpha, MOTION_BLUR_LIGHT_SCENE);
+}
+
 void
 CTimeCycle::Update(void)
 {
@@ -260,16 +301,12 @@ CTimeCycle::Update(void)
 	m_fCurrentAmbientRed = INTERP(m_nAmbientRed);
 	m_fCurrentAmbientGreen = INTERP(m_nAmbientGreen);
 	m_fCurrentAmbientBlue = INTERP(m_nAmbientBlue);
-	m_fCurrentAmbientRed /= 255.0f;
-	m_fCurrentAmbientGreen /= 255.0f;
-	m_fCurrentAmbientBlue /= 255.0f;
+	NormaliseColour(m_fCurrentAmbientRed, m_fCurrentAmbientGreen, m_fCurrentAmbientBlue);
 
 	m_fCurrentDirectionalRed = INTERP(m_nDirectionalRed);
 	m_fCurrentDirectionalGreen = INTERP(m_nDirectionalGreen);
 	m_fCurrentDirectionalBlue = INTERP(m_nDirectionalBlue);
-	m_fCurrentDirectionalRed /= 255.0f;
-	m_fCurrentDirectionalGreen /= 255.0f;
-	m_fCurrentDirectionalBlue /= 255.0f;
+	NormaliseColour(m_fCurrentDirectionalRed, m_fCurrentDirectionalGreen, m_fCurrentDirectionalBlue);
 
 	m_nCurrentSunCoreRed = INTERP(m_nSunCoreRed);
 	m_nCurrentSunCoreGreen = INTERP(m_nSunCoreGreen);
@@ -306,31 +343,22 @@ CTimeCycle::Update(void)
 	m_fCurrentBlurBlue = INTERP(m_fBlurBlue);
 	m_fCurrentBlurAlpha = INTERP(m_fBlurAlpha);
 
-	if(TheCamera.m_BlurType == MOTION_BLUR_NONE || TheCamera.m_BlurType == MOTION_BLUR_LIGHT_SCENE)
-		TheCamera.SetMotionBlur(m_fCurrentBlurRed, m_fCurrentBlurGreen, m_fCurrentBlurBlue, m_fCurrentBlurAlpha, MOTION_BLUR_LIGHT_SCENE);
+	UpdateMotionBlur(m_fCurrentBlurRed, m_fCurrentBlurGreen, m_fCurrentBlurBlue, m_fCurrentBlurAlpha);
 
-	if(m_FogReduction != 0)
-		m_fCurrentFarClip = Max(m_fCurrentFarClip, m_FogReduction/64.0f * 650.0f);
+	LimitFarClip(m_fCurrentFarClip, m_FogReduction);
 	m_nCurrentFogColourRed = (m_nCurrentSkyTopRed + 2*m_nCurrentSkyBottomRed) / 3;
 	m_nCurrentFogColourGreen = (m_nCurrentSkyTopGreen + 2*m_nCurrentSkyBottomGreen) / 3;
 	m_nCurrentFogColourBlue = (m_nCurrentSkyTopBlue + 2*m_nCurrentSkyBottomBlue) / 3;
 
 	m_CurrentStoredValue = (m_CurrentStoredValue+1)&0xF;
 
-	float sunAngle = 2*PI*(CClock::GetMinutes() + CClock::GetHours()*60)/(24*60);
 	CVector &sunPos = GetSunDirection();
-	sunPos.x = Sin(sunAngle);
-	sunPos.y = 1.0f;
-	sunPos.z = 0.2f - Cos(sunAngle);
-	sunPos.Normalise();
+	UpdateSunDirection(sunPos);
 
 	CShadows::CalcPedShadowValues(sunPos, 
 		&m_fShadowFrontX[m_CurrentStoredValue], &m_fShadowFrontY[m_CurrentStoredValue],
 		&m_fShadowSideX[m_CurrentStoredValue], &m_fShadowSideY[m_CurrentStoredValue],
 		&m_fShadowDisplacementX[m_CurrentStoredValue], &m_fShadowDisplacementY[m_CurrentStoredValue]);
 
-	if(IsFogReduced())
-		m_FogReduction = Min(m_FogReduction+1, 64);
-	else
-		m_FogReduction = Max(m_FogReduction-1, 0);
+	UpdateFogReduction(m_FogReduction);
 }

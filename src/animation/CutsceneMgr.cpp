@@ -391,6 +391,12 @@ IsSkipJustPressed(void)
 		;
 }
 
+static bool
+IsFlybyCutscene(const char *name)
+{
+	return CGeneral::faststricmp(name, "end") && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FLYBY;
+}
+
 void
 CCutsceneMgr::Update(void)
 {
@@ -423,7 +429,7 @@ CCutsceneMgr::Update(void)
 	if (!ms_running) return;
 
 	ms_cutsceneTimer += CTimer::GetTimeStepNonClippedInSeconds();
-	if (!(CGeneral::faststricmp(ms_cutsceneName, "end") && TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FLYBY && ms_cutsceneLoadStatus == CUTSCENE_LOADING_0))
+	if (!(IsFlybyCutscene(ms_cutsceneName) && ms_cutsceneLoadStatus == CUTSCENE_LOADING_0))
 		return;
 
 	if (IsSkipJustPressed())

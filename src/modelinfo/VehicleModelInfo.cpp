@@ -464,6 +464,50 @@ FindPositionInVehicle(RwFrame *frame, RwV3d *rwvec)
 		RwV3dTransformPoints(rwvec, rwvec, 1, RwFrameGetMatrix(f));
 }
 
+static void
+ProcessNamedComponents(CVehicleModelInfo *info, RwObjectNameIdAssocation *desc)
+{
+	for(int32 i = 0; desc[i].name; i++){
+		RwObjectNameAssociation assoc;
+
+		if((desc[i].flags & (VEHICLE_FLAG_COMP|VEHICLE_FLAG_POS)) == 0)
+			continue;
+		assoc.frame = nil;
+		assoc.name = desc[i].name;
+		RwFrameForAllChildren(RpClumpGetFrame(info->m_clump),
+			CClumpModelInfo::FindFrameFromNameWithoutIdCB, &assoc);
+		if(assoc.frame == nil)
+			continue;
+
+		if(desc[i].flags & VEHICLE_FLAG_DOOR)
+			info->m_numDoors++;
+
+		if(desc[i].flags & VEHICLE_FLAG_POS){
+			FindPositionInVehicle(assoc.frame, &info->m_positions[desc[i].hierId]);
+			RwFrameDestroy(assoc.frame);
+		}else{
+			RpAtomic *atomic = (RpAtomic*)GetFirstObject(assoc.frame);
+			RpClumpRemoveAtomic(info->m_clump, atomic);
+			RwFrameRemoveChild(assoc.frame);
+			info->SetVehicleComponentFlags(assoc.frame, desc[i].flags);
+			info->m_comps[info->m_numComps++] = atomic;
+		}
+	}
+}
+
+static void
+SetUpComponent(CVehicleModelInfo *self, RwObjectNameIdAssocation *desc, int32 i, RwObjectIdAssociation &assoc)
+{
+	if(desc[i].flags & VEHICLE_FLAG_DOOR)
+		self->m_numDoors++;
+
+	if(desc[i].flags & VEHICLE_FLAG_COLLAPSE){
+		CollapseComponentFrames(assoc.frame);
+	}
+
+	self->SetVehicleComponentFlags(assoc.frame, desc[i].flags);
+}
+
 void
 CVehicleModelInfo::PreprocessHierarchy(void)
 {
@@ -475,32 +519,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 	m_numDoors = 0;
 	m_numComps = 0;
 
-	for(i = 0; desc[i].name; i++){
-		RwObjectNameAssociation assoc;
-
-		if((desc[i].flags & (VEHICLE_FLAG_COMP|VEHICLE_FLAG_POS)) == 0)
-			continue;
-		assoc.frame = nil;
-		assoc.name = desc[i].name;
-		RwFrameForAllChildren(RpClumpGetFrame(m_clump),
-			FindFrameFromNameWithoutIdCB, &assoc);
-		if(assoc.frame == nil)
-			continue;
-
-		if(desc[i].flags & VEHICLE_FLAG_DOOR)
-			m_numDoors++;
-
-		if(desc[i].flags & VEHICLE_FLAG_POS){
-			FindPositionInVehicle(assoc.frame, &m_positions[desc[i].hierId]);
-			RwFrameDestroy(assoc.frame);
-		}else{
-			atomic = (RpAtomic*)GetFirstObject(assoc.frame);
-			RpClumpRemoveAtomic(m_clump, atomic);
-			RwFrameRemoveChild(assoc.frame);
-			SetVehicleComponentFlags(assoc.frame, desc[i].flags);
-			m_comps[m_numComps++] = atomic;
-		}
-	}
+	ProcessNamedComponents(this, desc);
 
 	for(i = 0; desc[i].name; i++){
 		RwObjectIdAssociation assoc;
@@ -514,31 +533,25 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 		if(assoc.frame == nil)
 			continue;
 
-		if(desc[i].flags & VEHICLE_FLAG_DOOR)
-			m_numDoors++;
+		SetUpComponent(this, desc, i, assoc);
 
-		if(desc[i].flags & VEHICLE_FLAG_COLLAPSE){
-			CollapseComponentFrames(assoc.frame);
-		}
+		if(!(desc[i].flags & VEHICLE_FLAG_ADD_WHEEL))
+			continue;
 
-		SetVehicleComponentFlags(assoc.frame, desc[i].flags);
-
-		if(desc[i].flags & VEHICLE_FLAG_ADD_WHEEL){
-			if(m_wheelId == -1)
-				RwFrameDestroy(assoc.frame);
-			else{
-				RwV3d scale;
-				atomic = (RpAtomic*)CModelInfo::GetModelInfo(m_wheelId)->CreateInstance();
-				RwFrameDestroy(RpAtomicGetFrame(atomic));
-				RpAtomicSetFrame(atomic, assoc.frame);
-				RpClumpAddAtomic(m_clump, atomic);
-				CVisibilityPlugins::SetAtomicRenderCallback(atomic,
-					CVisibilityPlugins::RenderWheelAtomicCB);
-				scale.x = m_wheelScale;
-				scale.y = m_wheelScale;
-				scale.z = m_wheelScale;
-				RwFrameScale(assoc.frame, &scale, rwCOMBINEPRECONCAT);
-			}
+		if(m_wheelId == -1)
+			RwFrameDestroy(assoc.frame);
+		else{
+			RwV3d scale;
+			atomic = (RpAtomic*)CModelInfo::GetModelInfo(m_wheelId)->CreateInstance();
+			RwFrameDestroy(RpAtomicGetFrame(atomic));
+			RpAtomicSetFrame(atomic, assoc.frame);
+			RpClumpAddAtomic(m_clump, atomic);
+			CVisibilityPlugins::SetAtomicRenderCallback(atomic,
+				CVisibilityPlugins::RenderWheelAtomicCB);
+			scale.x = m_wheelScale;
+			scale.y = m_wheelScale;
+			scale.z = m_wheelScale;
+			RwFrameScale(assoc.frame, &scale, rwCOMBINEPRECONCAT);
 		}
 	}
 }
@@ -547,6 +560,19 @@ static bool
 IsRearComponent(uint32 flags, tHandlingData *handling)
 {
 	return flags & VEHICLE_FLAG_REAR && (handling->Flags & HANDLING_IS_VAN || (flags & (VEHICLE_FLAG_LEFT|VEHICLE_FLAG_RIGHT)) == 0);
+}
+
+static void
+SetSideFlags(RwFrame *frame, uint32 flags, tHandlingData *handling)
+{
+	if(flags & VEHICLE_FLAG_FRONT)
+		RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_FRONT);
+	else if(IsRearComponent(flags, handling))
+		RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_REAR);
+	else if(flags & VEHICLE_FLAG_LEFT)
+		RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_LEFT);
+	else if(flags & VEHICLE_FLAG_RIGHT)
+		RwFrameForAllObjects(frame, CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_RIGHT);
 }
 
 void
@@ -567,14 +593,7 @@ CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *frame, uint32 flags)
 	if(flags & VEHICLE_FLAG_ANGLECULL)
 		SETFLAGS(ATOMIC_FLAG_ANGLECULL);
 
-	if(flags & VEHICLE_FLAG_FRONT)
-		SETFLAGS(ATOMIC_FLAG_FRONT);
-	else if(IsRearComponent(flags, handling))
-		SETFLAGS(ATOMIC_FLAG_REAR);
-	else if(flags & VEHICLE_FLAG_LEFT)
-		SETFLAGS(ATOMIC_FLAG_LEFT);
-	else if(flags & VEHICLE_FLAG_RIGHT)
-		SETFLAGS(ATOMIC_FLAG_RIGHT);
+	SetSideFlags(frame, flags, handling);
 
 	if(flags & VEHICLE_FLAG_REARDOOR)
 		SETFLAGS(ATOMIC_FLAG_REARDOOR);
@@ -727,6 +746,18 @@ struct editableMatCBData
 	int32 numMats2;
 };
 
+static bool
+IsFirstEditableColour(const RwRGBA *col)
+{
+	return col->red == 0x3C && col->green == 0xFF && col->blue == 0;
+}
+
+static bool
+IsSecondEditableColour(const RwRGBA *col)
+{
+	return col->red == 0xFF && col->green == 0 && col->blue == 0xAF;
+}
+
 RpMaterial*
 CVehicleModelInfo::GetEditableMaterialListCB(RpMaterial *material, void *data)
 {
@@ -736,10 +767,10 @@ CVehicleModelInfo::GetEditableMaterialListCB(RpMaterial *material, void *data)
 
 	cbdata = (editableMatCBData*)data;
 	col = RpMaterialGetColor(material);
-	if(col->red == 0x3C && col->green == 0xFF && col->blue == 0){
+	if(IsFirstEditableColour(col)){
 		cbdata->vehicle->m_materials1[cbdata->numMats1++] = material;
 		RpMaterialSetColor(material, &white);
-	}else if(col->red == 0xFF && col->green == 0 && col->blue == 0xAF){
+	}else if(IsSecondEditableColour(col)){
 		cbdata->vehicle->m_materials2[cbdata->numMats2++] = material;
 		RpMaterialSetColor(material, &white);
 	}
@@ -809,6 +840,12 @@ CVehicleModelInfo::SetVehicleColour(uint8 c1, uint8 c2)
 	}
 }
 
+static bool
+IsVehicleOfModel(CVehicle *veh, CBaseModelInfo *mi)
+{
+	return veh && CModelInfo::GetModelInfo(veh->GetModelIndex()) == mi;
+}
+
 void
 CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2)
 {
@@ -821,7 +858,7 @@ CVehicleModelInfo::ChooseVehicleColour(uint8 &col1, uint8 &col2)
 		col2 = m_colours2[m_lastColorVariation];
 		if(m_numColours > 1){
 			CVehicle *veh = FindPlayerVehicle();
-			if(veh && CModelInfo::GetModelInfo(veh->GetModelIndex()) == this &&
+			if(IsVehicleOfModel(veh, this) &&
 			   veh->m_currentColour1 == col1 &&
 			   veh->m_currentColour2 == col2){
 				m_lastColorVariation = (m_lastColorVariation+1) % m_numColours;

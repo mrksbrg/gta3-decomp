@@ -416,6 +416,16 @@ DestroyCameraRasters(RwCamera *camera)
 	}
 }
 
+static void
+GetOriginalSize(RwVideoMode &videoMode, RwRect &origSize, RwCamera *camera)
+{
+	RwEngineGetVideoModeInfo(&videoMode,
+							 RwEngineGetCurrentVideoMode());
+
+	origSize.w  = RwRasterGetWidth(RwCameraGetRaster(camera));
+	origSize.h = RwRasterGetHeight(RwCameraGetRaster(camera));
+}
+
 void
 CameraSize(RwCamera * camera, RwRect * rect,
 		   RwReal viewWindow, RwReal aspectRatio)
@@ -427,11 +437,7 @@ CameraSize(RwCamera * camera, RwRect * rect,
 		RwRect              origSize = { 0, 0, 0, 0 };	// FIX just to make the compier happy
 		RwV2d               vw;
 
-		RwEngineGetVideoModeInfo(&videoMode,
-								 RwEngineGetCurrentVideoMode());
-
-		origSize.w  = RwRasterGetWidth(RwCameraGetRaster(camera));
-		origSize.h = RwRasterGetHeight(RwCameraGetRaster(camera));
+		GetOriginalSize(videoMode, origSize, camera);
 
 		if (!rect)
 		{
@@ -597,6 +603,33 @@ CameraDestroy(RwCamera *camera)
 	return;
 }
 
+static bool
+HasValidZRaster(RwCamera *camera)
+{
+	return RwCameraGetZRaster(camera) &&
+		RwRasterGetParent(RwCameraGetZRaster(camera));
+}
+
+static bool
+HasValidRaster(RwCamera *camera)
+{
+	return RwCameraGetRaster(camera) &&
+		RwRasterGetParent(RwCameraGetRaster(camera));
+}
+
+static bool
+HasFrameAndRaster(RwCamera *camera)
+{
+	return RwCameraGetFrame(camera) &&
+		HasValidRaster(camera);
+}
+
+static bool
+HasNeededZRaster(RwBool zBuffer, RwCamera *camera)
+{
+	return !zBuffer || HasValidZRaster(camera);
+}
+
 RwCamera           *
 CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer)
 {
@@ -618,12 +651,8 @@ CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer)
 		}
 
 		/* now check that everything is valid */
-		if (RwCameraGetFrame(camera) &&
-			RwCameraGetRaster(camera) &&
-			RwRasterGetParent(RwCameraGetRaster(camera)) &&
-			(!zBuffer || (RwCameraGetZRaster(camera) &&
-						  RwRasterGetParent(RwCameraGetZRaster
-											(camera)))))
+		if (HasFrameAndRaster(camera) &&
+			HasNeededZRaster(zBuffer, camera))
 		{
 			/* everything OK */
 			return (camera);
