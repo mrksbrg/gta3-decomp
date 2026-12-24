@@ -312,6 +312,19 @@ ChooseModeInVehicleInGarage(CCamera *cam, int16 &ReqMode)
 	}
 }
 
+static void
+UpdateFirstPersonUse(CCamera *cam)
+{
+	if(CPad::GetPad(0)->LookAroundLeftRight() || CPad::GetPad(0)->LookAroundUpDown()){
+		cam->m_uiFirstPersonCamLastInputTime = CTimer::GetTimeInMilliseconds();
+		cam->m_bFirstPersonBeingUsed = true;
+	}else if(cam->m_bFirstPersonBeingUsed){
+		// Or if we want to go back to 3rd person
+		if(WantsToLeaveFirstPerson(cam))
+			cam->m_bFirstPersonBeingUsed = false;
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -592,14 +605,7 @@ CCamera::CamControl(void)
 #endif
 			   ){
 				// See if we want to enter first person mode
-				if(CPad::GetPad(0)->LookAroundLeftRight() || CPad::GetPad(0)->LookAroundUpDown()){
-					m_uiFirstPersonCamLastInputTime = CTimer::GetTimeInMilliseconds();
-					m_bFirstPersonBeingUsed = true;
-				}else if(m_bFirstPersonBeingUsed){
-					// Or if we want to go back to 3rd person
-					if(WantsToLeaveFirstPerson(this))
-						m_bFirstPersonBeingUsed = false;
-				}
+				UpdateFirstPersonUse(this);
 			}else
 				m_bFirstPersonBeingUsed = false;
 
