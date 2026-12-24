@@ -139,6 +139,18 @@ BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
 	distVec.Normalise();
 }
 
+static void
+StayUnderCar(CPed *ped, CVehicle *car, PedNode nodeToDamage)
+{
+	if (DiesUnderCar(ped)) {
+		ped->m_pCollidingEntity = car;
+	}
+	if (nodeToDamage == PED_MID)
+		ped->bKnockedUpIntoAir = true;
+	else
+		ped->bKnockedUpIntoAir = false;
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -278,13 +290,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		}
 		InflictDamage(car, killMethod, 1000.0f, pieceToDamage, damageDir);
 
-		if (DiesUnderCar(this)) {
-			m_pCollidingEntity = car;
-		}
-		if (nodeToDamage == PED_MID)
-			bKnockedUpIntoAir = true;
-		else
-			bKnockedUpIntoAir = false;
+		StayUnderCar(this, car, nodeToDamage);
 
 		distVec.Normalise();
 
