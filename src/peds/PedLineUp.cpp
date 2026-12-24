@@ -207,6 +207,17 @@ PlaceAtDoor(CPed *ped, CVehicle *veh)
 	ped->GetMatrix() = vehDoorMat;
 }
 
+static void
+SinkSmoothly(CPed *ped, CVector &neededPos, float currentZ)
+{
+	float adjustedTimeStep;
+
+	adjustedTimeStep = Max(ped->m_pVehicleAnim->timeStep, 0.1f);
+
+	// Smoothly change ped position
+	neededPos.z = currentZ - (currentZ - neededPos.z) / (ped->m_pVehicleAnim->GetTimeLeft() / adjustedTimeStep);
+}
+
 void
 CPed::LineUpPedWithCar(PedLineUpPhase phase)
 {
@@ -345,10 +356,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 				neededPos.z = autoZPos.z;
 				m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 			} else if (ShouldSinkSmoothly(this, neededPos, currentZ, vehAnim)) {
-				adjustedTimeStep = Max(m_pVehicleAnim->timeStep, 0.1f);
-
-				// Smoothly change ped position
-				neededPos.z = currentZ - (currentZ - neededPos.z) / (m_pVehicleAnim->GetTimeLeft() / adjustedTimeStep);
+				SinkSmoothly(this, neededPos, currentZ);
 			}
 #ifdef VC_PED_PORTS
 		}
