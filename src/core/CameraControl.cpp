@@ -466,6 +466,14 @@ IsAimingInFirstPerson(CCamera *camera)
 	       camera->Cams[camera->ActiveCam].GetWeaponFirstPersonOn();
 }
 
+static bool
+WantsPreviousCarZoom(CCamera *camera)
+{
+	return CPad::GetPad(0)->CycleCameraModeUpJustDown() && !CReplay::IsPlayingBack() &&
+	       (camera->m_bLookingAtPlayer || camera->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
+	       !camera->m_WideScreenOn;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -520,9 +528,7 @@ CCamera::CamControl(void)
 					boatTarget = true;
 
 				// Change user selected mode
-				if(CPad::GetPad(0)->CycleCameraModeUpJustDown() && !CReplay::IsPlayingBack() &&
-				   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
-				   !m_WideScreenOn)
+				if(WantsPreviousCarZoom(this))
 					CarZoomIndicator--;
 				if(CPad::GetPad(0)->CycleCameraModeDownJustDown() && !CReplay::IsPlayingBack() &&
 				   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
