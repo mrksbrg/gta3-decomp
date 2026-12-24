@@ -100,11 +100,17 @@ IsScannedOrWithoutCollision(CEntity* pEntity)
 	return pEntity->m_scanCode == CWorld::GetCurrentScanCode() || !pEntity->bUsesCollision;
 }
 
+static bool
+IsNoOtherCarToCheck(CVehicle* pVehicle, CVehicle* pTestVehicle)
+{
+	return pVehicle == pTestVehicle || IsScannedOrWithoutCollision(pTestVehicle);
+}
+
 void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
-		if (pVehicle == pTestVehicle || IsScannedOrWithoutCollision(pTestVehicle))
+		if (IsNoOtherCarToCheck(pVehicle, pTestVehicle))
 			continue;
 		pTestVehicle->m_scanCode = CWorld::GetCurrentScanCode();
 		CVector boundCenter = pTestVehicle->GetBoundCentre();
