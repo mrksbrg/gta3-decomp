@@ -2471,3 +2471,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::InflictDamage,src/peds/PedDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPhysical::ProcessCollision,src/entities/PhysicalCollision.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,cAudioManager::ServiceCollisions,src/audio/AudioCollision.cpp,identical,19.44.35230,d06a7ceb3560,

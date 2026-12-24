@@ -133,6 +133,21 @@ ForgetEndedCollisions(cAudioManager *manager, bool8 *abRepeatedCollision2)
 	}
 }
 
+static void
+StartNewCollisions(cAudioManager *manager, const bool8 *abRepeatedCollision1, bool8 *abRepeatedCollision2)
+{
+	int i, j;
+
+	for (i = 0; i < manager->m_sCollisionManager.m_bCollisionsInQueue; i++) {
+		int index = manager->m_sCollisionManager.m_bIndicesTable[i];
+		if (!abRepeatedCollision1[index]) {
+			AddToNewCollisions(manager, index, j, abRepeatedCollision2);
+			manager->SetUpOneShotCollisionSound(manager->m_sCollisionManager.m_asCollisions1[index]);
+			manager->SetUpLoopingCollisionSound(manager->m_sCollisionManager.m_asCollisions1[index], j);
+		}
+	}
+}
+
 void
 cAudioManager::ServiceCollisions()
 {
@@ -161,14 +176,7 @@ cAudioManager::ServiceCollisions()
 
 	ForgetEndedCollisions(this, abRepeatedCollision2);
 
-	for (i = 0; i < m_sCollisionManager.m_bCollisionsInQueue; i++) {
-		int index = m_sCollisionManager.m_bIndicesTable[i];
-		if (!abRepeatedCollision1[index]) {
-			AddToNewCollisions(this, index, j, abRepeatedCollision2);
-			SetUpOneShotCollisionSound(m_sCollisionManager.m_asCollisions1[index]);
-			SetUpLoopingCollisionSound(m_sCollisionManager.m_asCollisions1[index], j);
-		}
-	}
+	StartNewCollisions(this, abRepeatedCollision1, abRepeatedCollision2);
 
 	for (int i = 0; i < NUMAUDIOCOLLISIONS; i++)
 		m_sCollisionManager.m_bIndicesTable[i] = NUMAUDIOCOLLISIONS;
