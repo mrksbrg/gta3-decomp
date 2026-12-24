@@ -122,10 +122,16 @@ CPed::ClearPointGunAt(void)
 #endif
 }
 
+static bool
+IsDuckingOrGettingDown(CPed *ped)
+{
+	return ped->bIsDucking || ped->m_nWaitState == WAITSTATE_PLAYANIM_DUCK;
+}
+
 void
 CPed::ClearAttack(void)
 {
-	if (m_nPedState != PED_ATTACK || bIsDucking || m_nWaitState == WAITSTATE_PLAYANIM_DUCK)
+	if (m_nPedState != PED_ATTACK || IsDuckingOrGettingDown(this))
 		return;
 
 #ifdef VC_PED_PORTS
