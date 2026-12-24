@@ -1019,12 +1019,6 @@ IsVehicleOutside(CGarage *garage, CVehicle *pVehicle)
 		pVehicle->GetPosition().z < garage->m_fZ1 || pVehicle->GetPosition().z > garage->m_fZ2;
 }
 
-static bool
-IsUnlockedAndDeletable(CVehicle *pVehicle)
-{
-	return !pVehicle->bIsLocked && pVehicle->CanBeDeleted();
-}
-
 void CGarage::RemoveCarsBlockingDoorNotInside()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -1035,7 +1029,7 @@ void CGarage::RemoveCarsBlockingDoorNotInside()
 		if (!IsEntityTouching3D(pVehicle))
 			continue;
 		if (IsVehicleOutside(this, pVehicle)) {
-			if (IsUnlockedAndDeletable(pVehicle)) {
+			if (!pVehicle->bIsLocked && pVehicle->CanBeDeleted()) {
 				CWorld::Remove(pVehicle);
 				delete pVehicle;
 #ifndef FIX_BUGS
