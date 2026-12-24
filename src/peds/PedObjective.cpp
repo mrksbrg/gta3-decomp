@@ -766,6 +766,26 @@ StealNearestCar(CPed *ped)
 	}
 }
 
+static void
+RobVictim(CPed *ped, const CVector &distWithTarget)
+{
+	CAnimBlendAssociation *punchAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_PARTIAL_PUNCH, 8.0f);
+	punchAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	punchAssoc->flags |= ASSOC_FADEOUTWHENDONE;
+	CVector2D offset(distWithTarget.x, distWithTarget.y);
+	int dir = ped->m_pedInObjective->GetLocalDirection(offset);
+	ped->m_pedInObjective->StartFightDefend(dir, HITLEVEL_HIGH, 5);
+	ped->m_pedInObjective->ReactToAttack(ped);
+	ped->m_pedInObjective->Say(SOUND_PED_ROBBED);
+	ped->Say(SOUND_PED_MUGGING);
+	ped->bRichFromMugging = true;
+
+	// VC FIX: ClearObjective() clears m_pedInObjective in VC (also same with VC_PED_PORTS), so get it before call
+	CPed *victim = ped->m_pedInObjective;
+	ped->ClearObjective();
+	FleeFromVictim(ped, victim);
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1540,21 +1560,7 @@ CPed::ProcessObjective(void)
 
 						if (reloadAssoc || !m_pedInObjective->IsPedShootable()) {
 							if (IsReloadAlmostDone(reloadAssoc)) {
-								CAnimBlendAssociation *punchAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_PARTIAL_PUNCH, 8.0f);
-								punchAssoc->flags |= ASSOC_DELETEFADEDOUT;
-								punchAssoc->flags |= ASSOC_FADEOUTWHENDONE;
-								CVector2D offset(distWithTarget.x, distWithTarget.y);
-								int dir = m_pedInObjective->GetLocalDirection(offset);
-								m_pedInObjective->StartFightDefend(dir, HITLEVEL_HIGH, 5);
-								m_pedInObjective->ReactToAttack(this);
-								m_pedInObjective->Say(SOUND_PED_ROBBED);
-								Say(SOUND_PED_MUGGING);
-								bRichFromMugging = true;
-
-								// VC FIX: ClearObjective() clears m_pedInObjective in VC (also same with VC_PED_PORTS), so get it before call
-								CPed *victim = m_pedInObjective;
-								ClearObjective();
-								FleeFromVictim(this, victim);
+								RobVictim(this, distWithTarget);
 							}
 						} else {
 							PutGunAway(this);
