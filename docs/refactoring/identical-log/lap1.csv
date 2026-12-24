@@ -653,3 +653,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CStreaming::ConvertBufferToObject,src/core/StreamingConvert.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CFileLoader::LoadScene,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CStreaming::ProcessLoadingChannel,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CStreaming::ProcessLoadingChannel,src/core/StreamingLoad.cpp,identical,19.44.35230,d06a7ceb3560,

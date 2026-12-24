@@ -289,6 +289,20 @@ NoteChannelError(int32 ch, int status)
 	}
 }
 
+static void
+ReleaseSlotOrQueueSecondPart(int32 ch, int i, int id)
+{
+	if(CStreaming::ms_aInfoForModel[id].m_loadState == STREAMSTATE_STARTED){
+		// queue for second part
+		CStreaming::ms_channel[ch].state = CHANNELSTATE_STARTED;
+		CStreaming::ms_channel[ch].offsets[0] = CStreaming::ms_channel[ch].offsets[i];
+		CStreaming::ms_channel[ch].streamIds[0] = id;
+		if(i != 0)
+			CStreaming::ms_channel[ch].streamIds[i] = -1;
+	}else
+		CStreaming::ms_channel[ch].streamIds[i] = -1;
+}
+
 // Load data previously read from disc
 bool
 CStreaming::ProcessLoadingChannel(int32 ch)
@@ -330,15 +344,7 @@ CStreaming::ProcessLoadingChannel(int32 ch)
 				MakeSpaceFor(cdsize * CDSTREAM_SECTOR_SIZE);
 				ConvertBufferToObject(&ms_pStreamingBuffer[ch][ms_channel[ch].offsets[i]*CDSTREAM_SECTOR_SIZE],
 					id);
-				if(ms_aInfoForModel[id].m_loadState == STREAMSTATE_STARTED){
-					// queue for second part
-					ms_channel[ch].state = CHANNELSTATE_STARTED;
-					ms_channel[ch].offsets[0] = ms_channel[ch].offsets[i];
-					ms_channel[ch].streamIds[0] = id;
-					if(i != 0)
-						ms_channel[ch].streamIds[i] = -1;
-				}else
-					ms_channel[ch].streamIds[i] = -1;
+				ReleaseSlotOrQueueSecondPart(ch, i, id);
 			}
 		}
 	}
