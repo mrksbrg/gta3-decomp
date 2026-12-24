@@ -272,6 +272,15 @@ enum
 	BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT = 105,
 };
 
+static void
+LeaveFrontEndMusicAfterPause(cAudioManager *audio)
+{
+	if (audio->m_bWasPaused) {
+		MusicManager.StopFrontEndTrack();
+		MusicManager.ChangeMusicMode(MUSICMODE_GAME);
+	}
+}
+
 void
 cAudioManager::ProcessSpecial()
 {
@@ -294,10 +303,7 @@ cAudioManager::ProcessSpecial()
 		}
 #endif
 	} else {
-		if (m_bWasPaused) {
-			MusicManager.StopFrontEndTrack();
-			MusicManager.ChangeMusicMode(MUSICMODE_GAME);
-		}
+		LeaveFrontEndMusicAfterPause(this);
 		CPlayerPed *playerPed = FindPlayerPed();
 		if (playerPed) {
 			if(!playerPed->EnteringCar() && !playerPed->bInVehicle)
