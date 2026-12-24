@@ -61,19 +61,15 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
 {
 	bool readingFile = false;
-	int bp, lp;
+	int bp;
 	int i, tmp;
 
 	if(*nodes == nil){
 		readingFile = true;
 
 		CFileMgr::LoadFile(filename, work_buff, sizeof(work_buff), "r");
-		*gString = '\0';
-		for(bp = 0, lp = 0; work_buff[bp] != '\n'; bp++, lp++)
-			gString[lp] = work_buff[bp];
-		bp++;
-		// BUG: game doesn't terminate string and uses numNodes in sscanf directly
-		gString[lp] = '\0';
+		bp = 0;
+		ReadLineOfTrack(bp);
 		sscanf(gString, "%d", &tmp);
 		*numNodes = tmp;
 		*nodes = new CTrainNode[*numNodes];
