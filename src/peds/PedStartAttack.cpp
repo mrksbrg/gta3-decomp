@@ -275,12 +275,19 @@ IsFacingWall(CPed *ped)
 	return obstacle != nil;
 }
 
-void
-CPed::SetAttack(CEntity *victim)
+static CPed *
+GetVictimPed(CEntity *victim)
 {
 	CPed *victimPed = nil;
 	if (victim && victim->IsPed())
 		victimPed = (CPed*)victim;
+	return victimPed;
+}
+
+void
+CPed::SetAttack(CEntity *victim)
+{
+	CPed *victimPed = GetVictimPed(victim);
 
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_BIGGUN);
 	FadeOutAnim(animAssoc);
