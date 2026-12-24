@@ -153,6 +153,21 @@ StartHelpMessageFade(void)
 }
 
 static void
+SlideOddJobResultIn(void)
+{
+	float fStep;
+
+	if (OddJob2XOffset <= 2.0f) {
+		OddJob2Timer = 0;
+		OddJob2On = 2;
+	}
+	else {
+		fStep = Min(40.0f, OddJob2XOffset / 6.0f);
+		OddJob2XOffset = OddJob2XOffset - fStep;
+	}
+}
+
+static void
 StepOddJobResult(void)
 {
 	float fStep;
@@ -163,14 +178,7 @@ StepOddJobResult(void)
 			OddJob2XOffset = 380.0f;
 			break;
 		case 1:
-			if (OddJob2XOffset <= 2.0f) {
-				OddJob2Timer = 0;
-				OddJob2On = 2;
-			}
-			else {
-				fStep = Min(40.0f, OddJob2XOffset / 6.0f);
-				OddJob2XOffset = OddJob2XOffset - fStep;
-			}
+			SlideOddJobResultIn();
 			break;
 		case 2:
 			OddJob2Timer += CTimer::GetTimeStepInMilliseconds();
