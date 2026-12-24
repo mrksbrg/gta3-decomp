@@ -690,14 +690,6 @@ IsTemporaryObject(CEntity *ent)
 }
 
 static int32
-RequestOrHide(float dist, CSimpleModelInfo *mi, bool request)
-{
-	if(dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
-		return VIS_STREAMME;
-	return VIS_INVISIBLE;
-}
-
-static int32
 SetupTemporaryObject(CEntity *ent)
 {
 	if(IsInvisible(ent))
@@ -799,7 +791,9 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	if(mi->m_noFade){
 		mi->m_isDamaged = false;
 		// request model
-		return RequestOrHide(dist, mi, request);
+		if(dist - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
+			return VIS_STREAMME;
+		return VIS_INVISIBLE;
 	}
 
 	// We might be fading
@@ -808,7 +802,9 @@ CRenderer::SetupEntityVisibility(CEntity *ent)
 	mi->m_isDamaged = false;
 	if(a == nil){
 		// request model
-		return RequestOrHide(dist - FADE_DISTANCE, mi, request);
+		if(dist - FADE_DISTANCE - STREAM_DISTANCE < mi->GetLargestLodDistance() && request)
+			return VIS_STREAMME;
+		return VIS_INVISIBLE;
 	}
 
 	SetEntityGeometry(ent, a);
