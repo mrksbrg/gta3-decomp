@@ -868,6 +868,19 @@ IsHiddenOrOffScreen(CEntity *ent)
 	return !ent->IsVisible() || !ent->GetIsOnScreenComplex();
 }
 
+static int32
+SetupLoadedBigBuilding(CEntity *ent, CSimpleModelInfo *mi, float dist)
+{
+	if (IsHiddenOrOffScreen(ent))
+		return VIS_INVISIBLE;
+	if(mi->m_drawLast){
+		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
+		ent->bDistanceFade = false;
+		return VIS_INVISIBLE;
+	}
+	return VIS_VISIBLE;
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -908,14 +921,7 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 	RpAtomic *a = mi->GetAtomicFromDistance(dist);
 	if(a){
 		SetEntityGeometry(ent, a);
-		if (IsHiddenOrOffScreen(ent))
-			return VIS_INVISIBLE;
-		if(mi->m_drawLast){
-			CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
-			ent->bDistanceFade = false;
-			return VIS_INVISIBLE;
-		}
-		return VIS_VISIBLE;
+		return SetupLoadedBigBuilding(ent, mi, dist);
 	}
 
 	if(mi->m_noFade){
