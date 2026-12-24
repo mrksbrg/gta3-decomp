@@ -495,6 +495,19 @@ ProcessNamedComponents(CVehicleModelInfo *info, RwObjectNameIdAssocation *desc)
 	}
 }
 
+static void
+SetUpComponent(CVehicleModelInfo *self, RwObjectNameIdAssocation *desc, int32 i, RwObjectIdAssociation &assoc)
+{
+	if(desc[i].flags & VEHICLE_FLAG_DOOR)
+		self->m_numDoors++;
+
+	if(desc[i].flags & VEHICLE_FLAG_COLLAPSE){
+		CollapseComponentFrames(assoc.frame);
+	}
+
+	self->SetVehicleComponentFlags(assoc.frame, desc[i].flags);
+}
+
 void
 CVehicleModelInfo::PreprocessHierarchy(void)
 {
@@ -520,14 +533,7 @@ CVehicleModelInfo::PreprocessHierarchy(void)
 		if(assoc.frame == nil)
 			continue;
 
-		if(desc[i].flags & VEHICLE_FLAG_DOOR)
-			m_numDoors++;
-
-		if(desc[i].flags & VEHICLE_FLAG_COLLAPSE){
-			CollapseComponentFrames(assoc.frame);
-		}
-
-		SetVehicleComponentFlags(assoc.frame, desc[i].flags);
+		SetUpComponent(this, desc, i, assoc);
 
 		if(!(desc[i].flags & VEHICLE_FLAG_ADD_WHEEL))
 			continue;
