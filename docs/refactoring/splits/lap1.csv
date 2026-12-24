@@ -85,3 +85,5 @@ src/core/CamLook.cpp,src/core/Cam.cpp,d5bd257244
 src/core/RadarBlips.cpp,src/core/Radar.cpp,a353af6e8b
 src/core/RadarCoords.cpp,src/core/Radar.cpp,a353af6e8b
 src/core/RadarMap.cpp,src/core/Radar.cpp,a353af6e8b
+src/core/RadarMarkers.cpp,src/core/Radar.cpp,300fae31ce
+src/core/RadarSprites.cpp,src/core/Radar.cpp,300fae31ce

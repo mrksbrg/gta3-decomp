@@ -1169,3 +1169,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,LinkCloseEntities,src/core/ZoneCullIndices.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/ZoneCullIndices.cpp: LinkCloseEntities differs; LinkCloseEntities is new; LinkCloseTreadables is new
 2026-12-24,,D,CCullZones::DoVisibilityTestCullZone,src/core/ZoneCullIndices.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CWorld::FindObjectsOfTypeInRangeSectorList,src/core/WorldFind.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldFind.cpp: CWorld::FindObjectsOfTypeInRange differs; CWorld::FindObjectsOfTypeInRangeSectorList differs
+2026-12-24,,S,CRadar::ShowRadarTrace,src/core/Radar.cpp src/core/RadarMarkers.cpp src/core/RadarSprites.cpp,identical,19.44.35230,d06a7ceb3560,
