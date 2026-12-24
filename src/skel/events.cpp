@@ -434,6 +434,13 @@ ReleaseButtonKeys(RwInt32 c, CPad *pad1)
 	if ( c == '/' ) pad1->PCTempKeyState.Circle = 0;
 }
 
+static void
+ReleaseShockKeys(RwInt32 c, CPad *pad1)
+{
+	if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 0;
+	if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 0;
+}
+
 static RsEventStatus 
 HandleKeyUp(RsKeyStatus *keyStatus)
 {
@@ -744,8 +751,7 @@ HandleKeyUp(RsKeyStatus *keyStatus)
 			ReleaseShoulderKeys(c, pad1);
 			ReleaseDPadKeys(c, pad1);
 			ReleaseButtonKeys(c, pad1);
-			if ( c == rsRSHIFT ) pad1->PCTempKeyState.LeftShock = 0;
-			if ( c == rsRCTRL ) pad1->PCTempKeyState.RightShock = 0;
+			ReleaseShockKeys(c, pad1);
 		}
 	}
 	
