@@ -327,6 +327,13 @@ IsPlayerOnPhone(CPed *ped)
 	return ped->IsPlayer() && ped->m_nPedState == PED_MAKE_CALL;
 }
 
+static bool
+WantsNoFight(CPed *ped, CPed *collideWith, bool weAreMissionChar)
+{
+	return ped->m_pedStats->m_temper <= ped->m_pedStats->m_fear
+		|| HasReasonToAvoidFight(ped, collideWith, weAreMissionChar);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -375,8 +382,7 @@ CPed::CollideWithPed(CPed *collideWith)
 							WalkAroundOrStepAside(this, collideWith, weAreMissionChar);
 						}
 					} else {
-						if (m_pedStats->m_temper <= m_pedStats->m_fear
-							|| HasReasonToAvoidFight(this, collideWith, weAreMissionChar)) {
+						if (WantsNoFight(this, collideWith, weAreMissionChar)) {
 							GoAroundPed(this, collideWith);
 						} else {
 							AttackPedInWay(this, collideWith);
