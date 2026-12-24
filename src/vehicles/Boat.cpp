@@ -278,6 +278,14 @@ GetPropellerOffset(CBoat *boat)
 	return propeller;
 }
 
+#ifdef FIX_BUGS
+static bool
+IsDamagedByCollision(CBoat *boat, float collisionDamage)
+{
+	return collisionDamage > 25.0f && boat->GetStatus() != STATUS_WRECKED && boat->m_fHealth >= 150.0f;
+}
+#endif
+
 void
 CBoat::ProcessControl(void)
 {
@@ -330,7 +338,7 @@ CBoat::ProcessControl(void)
 
 	float collisionDamage = pHandling->fCollisionDamageMultiplier * m_fDamageImpulse;
 #ifdef FIX_BUGS
-	if (collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f && !bCollisionProof) {
+	if (IsDamagedByCollision(this, collisionDamage) && !bCollisionProof) {
 #else
 	if(collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f){
 #endif
