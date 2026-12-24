@@ -53,14 +53,26 @@ HasLeftSuburbs(const CVector &playerCoors)
 		playerCoors.x > -450.0f && playerCoors.y < -1400.0f;
 }
 
+static bool
+IsOtherLevel(eLevelName level)
+{
+	return level != LEVEL_GENERIC && level != CGame::currLevel;
+}
+
 static void
 LoadCollisionOfLevel(eLevelName level, bool forceLevelChange)
 {
-	if(level != LEVEL_GENERIC && level != CGame::currLevel)
+	if(IsOtherLevel(level))
 		CGame::currLevel = level;
 	if(CCollision::ms_collisionInMemory != CGame::currLevel)
 		CCollision::LoadCollisionWhenINeedIt(forceLevelChange);
 	CStreaming::HaveAllBigBuildingsLoaded(CGame::currLevel);
+}
+
+static bool
+IsTooEarlyToLoad()
+{
+	return CTimer::GetTimeInMilliseconds() < 2000 || CCutsceneMgr::IsCutsceneProcessing();
 }
 
 void
@@ -71,7 +83,7 @@ CCollision::Update(void)
 	eLevelName level = CTheZones::m_CurrLevel;
 	bool forceLevelChange = false;
 
-	if(CTimer::GetTimeInMilliseconds() < 2000 || CCutsceneMgr::IsCutsceneProcessing())
+	if(IsTooEarlyToLoad())
 		return;
 
 	// hardcode a level if there are no zones
@@ -133,9 +145,15 @@ GetCollisionInSector(CSector &sect)
 }
 
 static bool
+IsInBoat(CVehicle *veh)
+{
+	return veh && veh->IsBoat();
+}
+
+static bool
 IsBoatBetweenLevels(bool multipleLevels, CVehicle *veh)
 {
-	return multipleLevels && veh && veh->IsBoat();
+	return multipleLevels && IsInBoat(veh);
 }
 
 static void
@@ -149,6 +167,21 @@ FindLevelOfSectors(eLevelName &level, bool multipleLevels, CVehicle *veh)
 			if(level != LEVEL_GENERIC)
 				break;
 		}
+}
+
+static bool
+IsInTrain(CVehicle *veh)
+{
+	return veh && veh->IsTrain();
+}
+
+static void
+AddLevelOfSector(eLevelName l, eLevelName &level, bool &multipleLevels)
+{
+	if(level == LEVEL_GENERIC)
+		level = l;
+	if(level != l)
+		multipleLevels = true;
 }
 
 void
@@ -170,7 +203,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 	multipleLevels = false;
 
 	veh = FindPlayerVehicle();
-	if(veh && veh->IsTrain()){
+	if(IsInTrain(veh)){
 		if(((CTrain*)veh)->m_nDoorState != TRAIN_DOOR_OPEN)
 			return;
 	}else if(playerCoors.z < -4.0f && !CCullZones::DoINeedToLoadCollision())
@@ -178,7 +211,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 
 	// Figure out whose level's collisions we're most likely to be interested in
 	if(!forceChange){
-		if(veh && veh->IsBoat()){
+		if(IsInBoat(veh)){
 			// on water we expect to be between levels
 			multipleLevels = true;
 		}else{
@@ -191,10 +224,7 @@ CCollision::LoadCollisionWhenINeedIt(bool forceChange)
 				for(y = ymin; y <= ymax; y++){
 					l = GetCollisionInSector(*CWorld::GetSector(x, y));
 					if(l != LEVEL_GENERIC){
-						if(level == LEVEL_GENERIC)
-							level = l;
-						if(level != l)
-							multipleLevels = true;
+						AddLevelOfSector(l, level, multipleLevels);
 					}
 				}
 		}

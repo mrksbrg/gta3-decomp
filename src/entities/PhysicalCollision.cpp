@@ -84,14 +84,66 @@ RestoreState(CPhysical *physical, CPed *ped, CMatrix &savedMatrix, float savedTi
 	CTimer::SetTimeStep(savedTimeStep);
 }
 
+static bool
+IsInSimplePhysics(CPhysical *physical)
+{
+	return physical->CheckCollision_SimpleCar() && physical->GetStatus() == STATUS_SIMPLE;
+}
+
 static void
 LeaveSimplePhysicsOnCollision(CPhysical *physical)
 {
-	if(physical->CheckCollision_SimpleCar() && physical->GetStatus() == STATUS_SIMPLE){
+	if(IsInSimplePhysics(physical)){
 		physical->SetStatus(STATUS_PHYSICS);
 		if(physical->IsVehicle())
 			CCarCtrl::SwitchVehicleToRealPhysics((CVehicle*)physical);
 	}
+}
+
+static void
+SettleInSafePosition(CPhysical *physical)
+{
+	physical->bIsStuck = false;
+	physical->bIsInSafePosition = true;
+	physical->RemoveAndAdd();
+}
+
+static void
+SetLamppostDistSq(CPhysical *physical, float &distSq)
+{
+	CVector speedUp = CVector(0.0f, 0.0f, 0.0f);
+	CVector speedDown = CVector(0.0f, 0.0f, 0.0f);
+	speedUp.z = physical->GetBoundRadius();
+	speedDown.z = -speedUp.z;
+	speedUp = Multiply3x3(physical->GetMatrix(), speedUp);
+	speedDown = Multiply3x3(physical->GetMatrix(), speedDown);
+	speedUp = physical->GetSpeed(speedUp);
+	speedDown = physical->GetSpeed(speedDown);
+	distSq = Max(speedUp.MagnitudeSqr(), speedDown.MagnitudeSqr()) * sq(CTimer::GetTimeStep());
+}
+
+static bool
+IsLightThing(int responsecase)
+{
+	return responsecase == COLLRESPONSE_SMALLBOX || responsecase == COLLRESPONSE_FENCEPART;
+}
+
+static bool
+IsFastVehicle(CPhysical *physical, float distSq)
+{
+	return physical->IsVehicle() && distSq >= sq(0.4f);
+}
+
+static int8
+GetStepsOfPed(CPed *ped, float distSq)
+{
+	int8 n;
+
+	if(ped->IsPlayer())
+		n = Max(NUMSTEPS(0.2f), 2.0f);
+	else
+		n = NUMSTEPS(0.3f);
+	return n;
 }
 
 void
@@ -105,17 +157,13 @@ CPhysical::ProcessCollision(void)
 	bSkipLineCol = false;
 
 	if(!bUsesCollision){
-		bIsStuck = false;
-		bIsInSafePosition = true;
-		RemoveAndAdd();
+		SettleInSafePosition(this);
 		return;
 	}
 
 	if(GetStatus() == STATUS_SIMPLE){
 		LeaveSimplePhysicsOnCollision(this);
-		bIsStuck = false;
-		bIsInSafePosition = true;
-		RemoveAndAdd();
+		SettleInSafePosition(this);
 		return;
 	}
 
@@ -128,12 +176,9 @@ CPhysical::ProcessCollision(void)
 	float distSq = m_vecMoveSpeed.MagnitudeSqr() * sq(CTimer::GetTimeStep());
 
 	if(MovesInSteps(this, ped, distSq)){
-		if(ped->IsPlayer())
-			n = Max(NUMSTEPS(0.2f), 2.0f);
-		else
-			n = NUMSTEPS(0.3f);
+		n = GetStepsOfPed(ped, distSq);
 		step = savedTimeStep / n;
-	}else if(IsVehicle() && distSq >= sq(0.4f)){
+	}else if(IsFastVehicle(this, distSq)){
 		if(GetStatus() == STATUS_PLAYER)
 			n = NUMSTEPS(0.2f);
 		else
@@ -142,15 +187,7 @@ CPhysical::ProcessCollision(void)
 	}else if(IsObject()){
 		int responsecase = ((CObject*)this)->m_nSpecialCollisionResponseCases;
 		if(responsecase == COLLRESPONSE_LAMPOST){
-			CVector speedUp = CVector(0.0f, 0.0f, 0.0f);
-			CVector speedDown = CVector(0.0f, 0.0f, 0.0f);
-			speedUp.z = GetBoundRadius();
-			speedDown.z = -speedUp.z;
-			speedUp = Multiply3x3(GetMatrix(), speedUp);
-			speedDown = Multiply3x3(GetMatrix(), speedDown);
-			speedUp = GetSpeed(speedUp);
-			speedDown = GetSpeed(speedDown);
-			distSq = Max(speedUp.MagnitudeSqr(), speedDown.MagnitudeSqr()) * sq(CTimer::GetTimeStep());
+			SetLamppostDistSq(this, distSq);
 			if(distSq >= sq(0.3f)){
 				n = NUMSTEPS(0.3f);
 				step = savedTimeStep / n;
@@ -160,7 +197,7 @@ CPhysical::ProcessCollision(void)
 				n = NUMSTEPS(0.09f);
 				step = savedTimeStep / n;
 			}
-		}else if(responsecase == COLLRESPONSE_SMALLBOX || responsecase == COLLRESPONSE_FENCEPART){
+		}else if(IsLightThing(responsecase)){
 			if(distSq >= sq(0.15f)){
 				n = NUMSTEPS(0.15f);
 				step = savedTimeStep / n;
@@ -208,7 +245,5 @@ CPhysical::ProcessCollision(void)
 	m_fDistanceTravelled = (GetPosition() - savedMatrix.GetPosition()).Magnitude();
 	bSkipLineCol = false;
 
-	bIsStuck = false;
-	bIsInSafePosition = true;
-	RemoveAndAdd();
+	SettleInSafePosition(this);
 }

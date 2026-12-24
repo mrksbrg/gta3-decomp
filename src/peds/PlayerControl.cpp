@@ -102,16 +102,22 @@ switchDetectDone:
 }
 
 static void
+EvadeOrJump(CPlayerPed *player)
+{
+	if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
+		player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
+		player->m_nEvadeAmount = 0;
+		player->m_pEvadingFrom = nil;
+	} else {
+		player->SetJump();
+	}
+}
+
+static void
 JumpOrDive(CPlayerPed *player, CPad *padUsed)
 {
 	if (!CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->JumpJustDown()) {
-		if (player->m_nEvadeAmount != 0 && player->m_pEvadingFrom) {
-			player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
-			player->m_nEvadeAmount = 0;
-			player->m_pEvadingFrom = nil;
-		} else {
-			player->SetJump();
-		}
+		EvadeOrJump(player);
 	}
 }
 
@@ -146,6 +152,19 @@ IsSprayWeapon(CPlayerPed *player)
 		|| player->GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI;
 }
 
+static void
+TurnWhileSpraying(CPlayerPed *player, bool doSmoothSpray, float leftRight, float neededTurn)
+{
+	if (doSmoothSpray) {
+		if (IsSprayWeapon(player))
+			player->m_fRotationDest = player->m_fRotationCur - leftRight / 128.0f * (PI / 80.0f) * CTimer::GetTimeStep();
+		else
+			player->m_fRotationDest = player->m_fRotationCur - leftRight / 128.0f * (PI / 128.0f) * CTimer::GetTimeStep();
+	} else {
+		player->m_fRotationDest = neededTurn;
+	}
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -173,14 +192,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	if (padMoveInGameUnit > 0.0f || smoothSprayWithoutMove) {
 		float padHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown);
 		float neededTurn = CGeneral::LimitRadianAngle(padHeading - camOrientation);
-		if (doSmoothSpray) {
-			if (IsSprayWeapon(this))
-				m_fRotationDest = m_fRotationCur - leftRight / 128.0f * (PI / 80.0f) * CTimer::GetTimeStep();
-			else
-				m_fRotationDest = m_fRotationCur - leftRight / 128.0f * (PI / 128.0f) * CTimer::GetTimeStep();
-		} else {
-			m_fRotationDest = neededTurn;
-		}
+		TurnWhileSpraying(this, doSmoothSpray, leftRight, neededTurn);
 
 		float maxAcc = 0.07f * CTimer::GetTimeStep();
 		m_fMoveSpeed = Min(padMoveInGameUnit, m_fMoveSpeed + maxAcc);
@@ -212,12 +224,6 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	if (CanJumpNow(this, padUsed)) {
 		ClearAttack();
 		ClearWeaponTarget();
-		if (m_nEvadeAmount != 0 && m_pEvadingFrom) {
-			SetEvasiveDive((CPhysical*)m_pEvadingFrom, 1);
-			m_nEvadeAmount = 0;
-			m_pEvadingFrom = nil;
-		} else {
-			SetJump();
-		}
+		EvadeOrJump(this);
 	}
 }

@@ -30,6 +30,15 @@ AddNodeToGroup(CPathFind *paths, int l, uint16 n, CPathNode *&node)
 	}
 }
 
+static int
+FindUnvisitedNode(CPathFind *paths, int start, int end)
+{
+	int i;
+
+	for(i = start; paths->m_pathNodes[i].group && i < end; i++);
+	return i;
+}
+
 void
 CPathFind::CountFloodFillGroups(uint8 type)
 {
@@ -56,12 +65,12 @@ CPathFind::CountFloodFillGroups(uint8 type)
 	for(;;){
 		n++;
 		if(n > 1500){
-			for(i = start; m_pathNodes[i].group && i < end; i++);
+			i = FindUnvisitedNode(this, start, end);
 			printf("NumNodes:%d Accounted for:%d\n", end - start, i - start);
 		}
 
 		// Look for unvisited node
-		for(i = start; m_pathNodes[i].group && i < end; i++);
+		i = FindUnvisitedNode(this, start, end);
 		if(i == end)
 			break;
 

@@ -11,6 +11,21 @@
 #include "World.h"
 #include "Entity.h"
 
+static void
+InitEntity(cAudioManager *manager, uint32 i, eAudioType type, void *entity)
+{
+	manager->m_asAudioEntities[i].m_bIsUsed = TRUE;
+	manager->m_asAudioEntities[i].m_bStatus = FALSE;
+	manager->m_asAudioEntities[i].m_nType = type;
+	manager->m_asAudioEntities[i].m_pEntity = entity;
+	manager->m_asAudioEntities[i].m_awAudioEvent[0] = SOUND_NO_SOUND;
+	manager->m_asAudioEntities[i].m_awAudioEvent[1] = SOUND_NO_SOUND;
+	manager->m_asAudioEntities[i].m_awAudioEvent[2] = SOUND_NO_SOUND;
+	manager->m_asAudioEntities[i].m_awAudioEvent[3] = SOUND_NO_SOUND;
+	manager->m_asAudioEntities[i].m_AudioEvents = 0;
+	manager->m_aAudioEntityOrderList[manager->m_nAudioEntitiesCount++] = i;
+}
+
 int32
 cAudioManager::CreateEntity(eAudioType type, void *entity)
 {
@@ -61,16 +76,7 @@ cAudioManager::CreateEntity(eAudioType type, void *entity)
 				continue;
 #endif
 
-			m_asAudioEntities[i].m_bIsUsed = TRUE;
-			m_asAudioEntities[i].m_bStatus = FALSE;
-			m_asAudioEntities[i].m_nType = type;
-			m_asAudioEntities[i].m_pEntity = entity;
-			m_asAudioEntities[i].m_awAudioEvent[0] = SOUND_NO_SOUND;
-			m_asAudioEntities[i].m_awAudioEvent[1] = SOUND_NO_SOUND;
-			m_asAudioEntities[i].m_awAudioEvent[2] = SOUND_NO_SOUND;
-			m_asAudioEntities[i].m_awAudioEvent[3] = SOUND_NO_SOUND;
-			m_asAudioEntities[i].m_AudioEvents = 0;
-			m_aAudioEntityOrderList[m_nAudioEntitiesCount++] = i;
+			InitEntity(this, i, type, entity);
 			return i;
 		}
 	}
@@ -136,10 +142,16 @@ static Const uint8 OneShotPriority[] = {
 										1, 1, 1, 0, 0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 										};
 
+static bool
+CanAddEvent(tAudioEntity &entity)
+{
+	return entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS;
+}
+
 static void
 AddAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
 {
-	if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS) {
+	if (CanAddEvent(entity)) {
 		entity.m_awAudioEvent[i] = sound;
 		entity.m_afVolume[i] = vol;
 		entity.m_AudioEvents++;
@@ -147,32 +159,56 @@ AddAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
 }
 
 static void
-InsertAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
+MoveAudioEvents(int32 i, tAudioEntity &entity)
 {
 	if (i < NUM_AUDIOENTITY_EVENTS - 1) {
 		memmove(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(int16));
 		memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(float));
 	}
+}
+
+static void
+InsertAudioEvent(uint16 sound, float vol, int32 i, tAudioEntity &entity)
+{
+	MoveAudioEvents(i, entity);
 	entity.m_awAudioEvent[i] = sound;
 	entity.m_afVolume[i] = vol;
-	if (entity.m_AudioEvents < NUM_AUDIOENTITY_EVENTS)
+	if (CanAddEvent(entity))
 		entity.m_AudioEvents++;
+}
+
+static bool
+IsEntityIndex(int32 index)
+{
+	return index >= 0 && index < NUM_AUDIOENTITIES;
+}
+
+static void
+AddScriptObjectSound(cAudioManager *manager, tAudioEntity &entity, int32 index, uint16 sound)
+{
+	if (manager->m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal < ARRAY_SIZE(manager->m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices)) {
+		entity.m_awAudioEvent[0] = sound;
+		entity.m_AudioEvents = 1;
+		manager->m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices[manager->m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal++] = index;
+	}
+}
+
+static bool
+HasLessPriority(uint16 other, uint16 sound)
+{
+	return OneShotPriority[other] > OneShotPriority[sound];
 }
 
 void
 cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 {
 	if (m_bIsInitialised) {
-		if (index >= 0 && index < NUM_AUDIOENTITIES) {
+		if (IsEntityIndex(index)) {
 			tAudioEntity &entity = m_asAudioEntities[index];
 			if (entity.m_bIsUsed) {
 				if (sound < SOUND_TOTAL_SOUNDS) {
 					if (entity.m_nType == AUDIOTYPE_SCRIPTOBJECT) {
-						if (m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal < ARRAY_SIZE(m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices)) {
-							entity.m_awAudioEvent[0] = sound;
-							entity.m_AudioEvents = 1;
-							m_sAudioScriptObjectManager.m_anScriptObjectEntityIndices[m_sAudioScriptObjectManager.m_nScriptObjectEntityTotal++] = index;
-						}
+						AddScriptObjectSound(this, entity, index, sound);
 					} else {
 						int32 i = 0;
 						while (TRUE) {
@@ -180,7 +216,7 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 								AddAudioEvent(sound, vol, i, entity);
 								return;
 							}
-							if (OneShotPriority[entity.m_awAudioEvent[i]] > OneShotPriority[sound])
+							if (HasLessPriority(entity.m_awAudioEvent[i], sound))
 								break;
 							i++;
 						}
@@ -189,6 +225,15 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 				}
 			}
 		}
+	}
+}
+
+static void
+DeleteScriptObject(cAudioManager *manager, uint32 i, cAudioScriptObject *entity)
+{
+	if (entity) {
+		delete entity;
+		manager->m_asAudioEntities[i].m_pEntity = nil;
 	}
 }
 
@@ -208,10 +253,7 @@ DestroyGameCreatedEntity(cAudioManager *manager, uint32 i)
 		break;
 	case AUDIOTYPE_SCRIPTOBJECT:
 		entity = (cAudioScriptObject *)manager->m_asAudioEntities[i].m_pEntity;
-		if (entity) {
-			delete entity;
-			manager->m_asAudioEntities[i].m_pEntity = nil;
-		}
+		DeleteScriptObject(manager, i, entity);
 		manager->DestroyEntity(i);
 		break;
 	default:

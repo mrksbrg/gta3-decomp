@@ -24,6 +24,15 @@
 
 extern FightMove tFightMoves[NUM_FIGHTMOVES];
 
+static void
+StopWaiting(CPed *ped)
+{
+	if (ped->m_nWaitState != WAITSTATE_FALSE) {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+		ped->RestoreHeadingRate();
+	}
+}
+
 void
 CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 {
@@ -241,10 +250,7 @@ CPed::StartFightDefend(uint8 direction, uint8 hitLevel, uint8 unk)
 				if (m_nPedState != PED_AIM_GUN && m_nPedState != PED_ATTACK)
 					SetStoredState();
 
-				if (m_nWaitState != WAITSTATE_FALSE) {
-					m_nWaitState = WAITSTATE_FALSE;
-					RestoreHeadingRate();
-				}
+				StopWaiting(this);
 				SetPedState(PED_FIGHT);
 				m_fightButtonPressure = 0;
 				RpAnimBlendClumpRemoveAssociations(GetClump(), ASSOC_REPEAT);

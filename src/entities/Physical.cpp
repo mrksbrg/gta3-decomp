@@ -17,11 +17,19 @@
 #include "Automobile.h"
 #include "Physical.h"
 #include "Bike.h"
-
-CPhysical::CPhysical(void)
+static void
+ClearCollisionRecords(CPhysical *physical)
 {
 	int i;
 
+	physical->m_nCollisionRecords = 0;
+	for(i = 0; i < 6; i++)
+		physical->m_aCollisionRecords[i] = nil;
+}
+
+
+CPhysical::CPhysical(void)
+{
 #ifdef FIX_BUGS
 	m_nLastTimeCollided = 0;
 #endif
@@ -37,9 +45,7 @@ CPhysical::CPhysical(void)
 	m_movingListNode = nil;
 	m_nStaticFrames = 0;
 
-	m_nCollisionRecords = 0;
-	for(i = 0; i < 6; i++)
-		m_aCollisionRecords[i] = nil;
+	ClearCollisionRecords(this);
 
 	m_bIsVehicleBeingShifted = false;
 
@@ -308,16 +314,24 @@ CPhysical::GetHasCollidedWith(CEntity *ent)
 	return false;
 }
 
+static void
+RemoveCollisionRecord(CPhysical *physical, int i)
+{
+	int j;
+
+	for(j = i; j < physical->m_nCollisionRecords-1; j++)
+		physical->m_aCollisionRecords[j] = physical->m_aCollisionRecords[j+1];
+	physical->m_nCollisionRecords--;
+}
+
 void
 CPhysical::RemoveRefsToEntity(CEntity *ent)
 {
-	int i = 0, j;
+	int i = 0;
 
 	while(i < m_nCollisionRecords) {
 		if(m_aCollisionRecords[i] == ent){
-			for(j = i; j < m_nCollisionRecords-1; j++)
-				m_aCollisionRecords[j] = m_aCollisionRecords[j+1];
-			m_nCollisionRecords--;
+			RemoveCollisionRecord(this, i);
 		} else
 			i++;
 	}

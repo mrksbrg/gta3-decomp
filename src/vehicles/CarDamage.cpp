@@ -256,10 +256,27 @@ DamageRearBumper(CAutomobile *car, float impulse, float impulseMult, bool &doubl
 	}
 }
 
+static void
+PlayCrackOfWindscreen(CAutomobile *car, uint8 oldStatus, bool &doubleMoney)
+{
+	if(oldStatus != car->Damage.GetPanelStatus(VEHPANEL_WINDSCREEN)){
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_WINDSHIELD_CRACK, 0.0f);
+		doubleMoney = true;
+	}
+}
+
+static void
+StoreLightStatus(CAutomobile *car, int *oldLightStatus)
+{
+	int i;
+
+	for(i = 0; i < 4; i++)
+		oldLightStatus[i] = car->Damage.GetLightStatus((eLights)i);
+}
+
 void
 CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 {
-	int i;
 	float damageMultiplier = 0.2f;
 	bool doubleMoney = false;
 
@@ -298,8 +315,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		}
 
 		int oldLightStatus[4];
-		for(i = 0; i < 4; i++)
-			oldLightStatus[i] = Damage.GetLightStatus((eLights)i);
+		StoreLightStatus(this, oldLightStatus);
 
 		if(IsUprightOrMoving(this)){
 			float impulseMult = bMoreResistantToDamage ? 0.5f : 4.0f;
@@ -403,10 +419,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 				if(Damage.ApplyDamage(COMPONENT_PANEL_WINDSCREEN, impulse*impulseMult, pHandling->fCollisionDamageMultiplier)){
 					uint8 oldStatus = Damage.GetPanelStatus(VEHPANEL_WINDSCREEN);
 					SetPanelDamage(CAR_WINDSCREEN, VEHPANEL_WINDSCREEN);
-					if(oldStatus != Damage.GetPanelStatus(VEHPANEL_WINDSCREEN)){
-						DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_WINDSHIELD_CRACK, 0.0f);
-						doubleMoney = true;
-					}
+					PlayCrackOfWindscreen(this, oldStatus, doubleMoney);
 				}
 				break;
 			}
@@ -566,6 +579,28 @@ KillOccupantInExplosion(CPed *occupant)
 	}
 }
 
+static void
+EndDuty(CAutomobile *car)
+{
+	if(car->bIsAmbulanceOnDuty){
+		car->bIsAmbulanceOnDuty = false;
+		CCarCtrl::NumAmbulancesOnDuty--;
+	}
+	if(car->bIsFireTruckOnDuty){
+		car->bIsFireTruckOnDuty = false;
+		CCarCtrl::NumFiretrucksOnDuty--;
+	}
+}
+
+static void
+AddExplosionOfCar(CAutomobile *car, CEntity *culprit)
+{
+	if(car->GetModelIndex() == MI_RCBANDIT)
+		CExplosion::AddExplosion(car, culprit, EXPLOSION_CAR_QUICK, car->GetPosition(), 0);
+	else
+		CExplosion::AddExplosion(car, culprit, EXPLOSION_CAR, car->GetPosition(), 0);
+}
+
 void
 CAutomobile::BlowUpCar(CEntity *culprit)
 {
@@ -613,27 +648,26 @@ CAutomobile::BlowUpCar(CEntity *culprit)
 	bLightsOn = false;
 	m_bSirenOrAlarm = false;
 	bTaxiLight = false;
-	if(bIsAmbulanceOnDuty){
-		bIsAmbulanceOnDuty = false;
-		CCarCtrl::NumAmbulancesOnDuty--;
-	}
-	if(bIsFireTruckOnDuty){
-		bIsFireTruckOnDuty = false;
-		CCarCtrl::NumFiretrucksOnDuty--;
-	}
+	EndDuty(this);
 	ChangeLawEnforcerState(false);
 
 	gFireManager.StartFire(this, culprit, 0.8f, true);
 	CDarkel::RegisterCarBlownUpByPlayer(this);
-	if(GetModelIndex() == MI_RCBANDIT)
-		CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR_QUICK, GetPosition(), 0);
-	else
-		CExplosion::AddExplosion(this, culprit, EXPLOSION_CAR, GetPosition(), 0);
+	AddExplosionOfCar(this, culprit);
 }
 
 float fBurstForceMult = 0.03f;
 
 // this isn't used in III yet
+static void
+SwitchToRealPhysics(CAutomobile *car)
+{
+	if(car->GetStatus() == STATUS_SIMPLE){
+		car->SetStatus(STATUS_PHYSICS);
+		CCarCtrl::SwitchVehicleToRealPhysics(car);
+	}
+}
+
 void
 CAutomobile::BurstTyre(uint8 wheel)
 {
@@ -648,10 +682,7 @@ CAutomobile::BurstTyre(uint8 wheel)
 	if(status == WHEEL_STATUS_OK){
 		Damage.SetWheelStatus(wheel, WHEEL_STATUS_BURST);
 
-		if(GetStatus() == STATUS_SIMPLE){
-			SetStatus(STATUS_PHYSICS);
-			CCarCtrl::SwitchVehicleToRealPhysics(this);
-		}
+		SwitchToRealPhysics(this);
 
 		ApplyMoveForce(GetRight() * m_fMass * CGeneral::GetRandomNumberInRange(-fBurstForceMult, fBurstForceMult));
 		ApplyTurnForce(GetRight() * m_fTurnMass * CGeneral::GetRandomNumberInRange(-fBurstForceMult, fBurstForceMult), GetForward());
@@ -678,30 +709,42 @@ CAutomobile::BlowUpCarsInPath(void)
 				((CVehicle*)m_aCollisionRecords[i])->BlowUpCar(this);
 }
 
-void
-CAutomobile::Fix(void)
+static void
+RemoveDoorsOfDoorlessCar(CAutomobile *car)
+{
+	if(car->pHandling->Flags & HANDLING_NO_DOORS){
+		car->Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
+		car->Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
+	}
+}
+
+static void
+StraightenComponents(CAutomobile *car)
 {
 	int component;
 
-	Damage.ResetDamageStatus();
-
-	if(pHandling->Flags & HANDLING_NO_DOORS){
-		Damage.SetDoorStatus(DOOR_FRONT_LEFT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_FRONT_RIGHT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_REAR_LEFT, DOOR_STATUS_MISSING);
-		Damage.SetDoorStatus(DOOR_REAR_RIGHT, DOOR_STATUS_MISSING);
-	}
-
-	bIsDamaged = false;
-	RpClumpForAllAtomics((RpClump*)m_rwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void*)ATOMIC_FLAG_DAM);
-
 	for(component = CAR_BUMP_FRONT; component < NUM_CAR_NODES; component++){
-		if(m_aCarNodes[component]){
-			CMatrix mat(RwFrameGetMatrix(m_aCarNodes[component]));
+		if(car->m_aCarNodes[component]){
+			CMatrix mat(RwFrameGetMatrix(car->m_aCarNodes[component]));
 			mat.SetTranslate(mat.GetPosition());
 			mat.UpdateRW();
 		}
 	}
+}
+
+void
+CAutomobile::Fix(void)
+{
+	Damage.ResetDamageStatus();
+
+	RemoveDoorsOfDoorlessCar(this);
+
+	bIsDamaged = false;
+	RpClumpForAllAtomics((RpClump*)m_rwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void*)ATOMIC_FLAG_DAM);
+
+	StraightenComponents(this);
 }
 
 static void
@@ -843,6 +886,41 @@ PushComponentAway(CAutomobile *car, CObject *obj, int32 component)
 	obj->ApplyMoveForce(dist);
 }
 
+static void
+SpinFlyingWheel(CObject *obj, uint32 type)
+{
+	if(type == COMPGROUP_WHEEL){
+		obj->m_fTurnMass = 5.0f;
+		obj->m_vecTurnSpeed.x = 0.5f;
+		obj->m_fAirResistance = 0.99f;
+	}
+}
+
+static void
+MarkOverlapWithCar(CAutomobile *car, CObject *obj)
+{
+	if(CCollision::ProcessColModels(obj->GetMatrix(), *obj->GetColModel(),
+			car->GetMatrix(), *car->GetColModel(),
+			aTempPedColPts, nil, nil) > 0)
+		obj->m_pCollidingEntity = car;
+}
+
+static void
+InitFlyingComponent(CAutomobile *car, CObject *obj)
+{
+	obj->m_fMass = 10.0f;
+	obj->m_fTurnMass = 25.0f;
+	obj->m_fAirResistance = 0.97f;
+	obj->m_fElasticity = 0.1f;
+	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
+	obj->ObjectCreatedBy = TEMP_OBJECT;
+	obj->SetIsStatic(false);
+	obj->bIsPickup = false;
+	obj->bUseVehicleColours = true;
+	obj->m_colour1 = car->m_currentColour1;
+	obj->m_colour2 = car->m_currentColour2;
+}
+
 CObject*
 CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 {
@@ -878,17 +956,7 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 	obj->AttachToRwObject((RwObject*)atomic);
 
 	// init object
-	obj->m_fMass = 10.0f;
-	obj->m_fTurnMass = 25.0f;
-	obj->m_fAirResistance = 0.97f;
-	obj->m_fElasticity = 0.1f;
-	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
-	obj->ObjectCreatedBy = TEMP_OBJECT;
-	obj->SetIsStatic(false);
-	obj->bIsPickup = false;
-	obj->bUseVehicleColours = true;
-	obj->m_colour1 = m_currentColour1;
-	obj->m_colour2 = m_currentColour2;
+	InitFlyingComponent(this, obj);
 
 	// life time - the more objects the are, the shorter this one will live
 	CObject::nNoTempObjects++;
@@ -903,16 +971,9 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 
 	PushComponentAway(this, obj, component);
 
-	if(type == COMPGROUP_WHEEL){
-		obj->m_fTurnMass = 5.0f;
-		obj->m_vecTurnSpeed.x = 0.5f;
-		obj->m_fAirResistance = 0.99f;
-	}
+	SpinFlyingWheel(obj, type);
 
-	if(CCollision::ProcessColModels(obj->GetMatrix(), *obj->GetColModel(),
-			this->GetMatrix(), *this->GetColModel(),
-			aTempPedColPts, nil, nil) > 0)
-		obj->m_pCollidingEntity = this;
+	MarkOverlapWithCar(this, obj);
 
 	if(bRenderScorched)
 		obj->bRenderScorched = true;

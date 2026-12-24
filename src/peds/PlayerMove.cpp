@@ -222,6 +222,12 @@ IsNotSprinting(CPlayerPed *player)
 	return player->m_nMoveState != PEDMOVE_SPRINT || player->m_fMoveSpeed < 0.4f;
 }
 
+static bool
+IsStillSprinting(CAnimBlendAssociation *curSprintAssoc)
+{
+	return curSprintAssoc->blendDelta >= 0.0f || curSprintAssoc->blendAmount >= 0.8f;
+}
+
 static void
 StopSprinting(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc, CAnimBlendAssociation *curSprintAssoc)
 {
@@ -229,7 +235,7 @@ StopSprinting(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlen
 		curSprintAssoc->blendDelta = -1000.0f;
 		curSprintAssoc->flags |= ASSOC_DELETEFADEDOUT;
 
-	} else if (curSprintAssoc->blendDelta >= 0.0f || curSprintAssoc->blendAmount >= 0.8f) {
+	} else if (IsStillSprinting(curSprintAssoc)) {
 		if (player->m_fMoveSpeed < 0.4f) {
 			AnimationId runStopAnim;
 			runStopAnim = GetRunStopAnim(curSprintAssoc);
@@ -256,6 +262,39 @@ StopSprinting(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlen
 		curSprintAssoc->blendDelta = -8.0f;
 		curRunAssoc->blendDelta = 8.0f;
 	}
+}
+
+static bool
+HasStopped(CPlayerPed *player, CAnimBlendAssociation *curSprintAssoc)
+{
+	return player->m_fMoveSpeed == 0.0f && !curSprintAssoc;
+}
+
+static void
+FadeInIdle(CAnimBlendAssociation *curIdleAssoc)
+{
+	curIdleAssoc->blendAmount = 0.0f;
+	curIdleAssoc->blendDelta = 8.0f;
+}
+
+static void
+DeleteIdleAnims(CPlayerPed *player, CAnimBlendAssociation *curIdleAssoc, CAnimBlendAssociation *curSprintAssoc)
+{
+	delete curIdleAssoc;
+	delete RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_IDLE_TIRED);
+	delete RpAnimBlendClumpGetAssociation(player->GetClump(), ANIM_STD_FIGHT_IDLE);
+	delete curSprintAssoc;
+}
+
+static CAnimBlendAssociation*
+StartRunFromSprint(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAnimBlendAssociation *curRunAssoc)
+{
+	CAnimBlendAssociation *curSprintAssoc;
+
+	curWalkAssoc->blendAmount = 0.0f;
+	curRunAssoc->blendAmount = 1.0f;
+	curSprintAssoc = CAnimManager::BlendAnimation(player->GetClump(), player->m_animGroup, ANIM_STD_RUNFAST, 2.0f);
+	return curSprintAssoc;
 }
 
 void
@@ -291,10 +330,9 @@ CPlayerPed::SetRealMoveAnim(void)
 				}
 				m_nWaitTimer = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(2500, 4000);
 			}
-			curIdleAssoc->blendAmount = 0.0f;
-			curIdleAssoc->blendDelta = 8.0f;
+			FadeInIdle(curIdleAssoc);
 
-		} else if (m_fMoveSpeed == 0.0f && !curSprintAssoc) {
+		} else if (HasStopped(this, curSprintAssoc)) {
 			if (!curIdleAssoc) {
 				if (m_fCurrentStamina < 0.0f && !CWorld::TestSphereAgainstWorld(GetPosition(), 0.5f,
 						nil, true, false, false, false, false, false)) {
@@ -330,10 +368,7 @@ CPlayerPed::SetRealMoveAnim(void)
 				}
 				RestartWalkAndRun(curWalkAssoc, curRunAssoc);
 
-				delete curIdleAssoc;
-				delete RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_IDLE_TIRED);
-				delete RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FIGHT_IDLE);
-				delete curSprintAssoc;
+				DeleteIdleAnims(this, curIdleAssoc, curSprintAssoc);
 
 				curSprintAssoc = nil;
 				m_nMoveState = PEDMOVE_WALK;
@@ -364,9 +399,7 @@ CPlayerPed::SetRealMoveAnim(void)
 					BlendRunIntoSprint(curRunAssoc, curSprintAssoc);
 				} else {
 					// Transition between run-sprint
-					curWalkAssoc->blendAmount = 0.0f;
-					curRunAssoc->blendAmount = 1.0f;
-					curSprintAssoc = CAnimManager::BlendAnimation(GetClump(), m_animGroup, ANIM_STD_RUNFAST, 2.0f);
+					curSprintAssoc = StartRunFromSprint(this, curWalkAssoc, curRunAssoc);
 				}
 				UseSprintEnergy();
 			} else {

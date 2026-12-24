@@ -424,6 +424,49 @@ PlaceStolenCar(CPed *ped, CAutomobile *newVeh)
 	}
 }
 
+static void
+RunAfterLeader(CPed *ped, float distWithTargetSc)
+{
+	if (distWithTargetSc >= 5.0f) {
+		if (ped->m_leader && ped->m_leader->m_nMoveState == PEDMOVE_SPRINT)
+			ped->SetMoveState(PEDMOVE_SPRINT);
+		else
+			ped->SetMoveState(PEDMOVE_RUN);
+	} else {
+		MatchSpeedOfLeader(ped, distWithTargetSc);
+	}
+}
+
+static void
+FleeFromVictim(CPed *ped, CPed *victim)
+{
+	if (victim->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT
+		|| victim->m_pedInObjective != ped) {
+		ped->SetFindPathAndFlee(victim, 15000, true);
+		ped->m_nLastPedState = PED_WANDER_PATH;
+	} else {
+		ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, victim);
+		ped->SetMoveState(PEDMOVE_SPRINT);
+		ped->m_nLastPedState = PED_WANDER_PATH;
+	}
+}
+
+static void
+PutGunAway(CPed *ped)
+{
+	eWeaponType weaponType = ped->GetWeapon()->m_eWeaponType;
+	if (weaponType != WEAPONTYPE_UNARMED && weaponType != WEAPONTYPE_BASEBALLBAT)
+		ped->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+}
+
+static void
+EndObjectiveIfOver(CPed *ped)
+{
+	if (IsObjectiveOver(ped)) {
+		EndObjective(ped);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -930,14 +973,7 @@ CPed::ProcessObjective(void)
 								SetMoveState(PEDMOVE_STILL);
 						} else {
 							SetSeek(m_pedInObjective, safeDistance);
-							if (distWithTargetSc >= 5.0f) {
-								if (m_leader && m_leader->m_nMoveState == PEDMOVE_SPRINT)
-									SetMoveState(PEDMOVE_SPRINT);
-								else
-									SetMoveState(PEDMOVE_RUN);
-							} else {
-								MatchSpeedOfLeader(this, distWithTargetSc);
-							}
+							RunAfterLeader(this, distWithTargetSc);
 						}
 					}
 				} else {
@@ -1405,20 +1441,10 @@ CPed::ProcessObjective(void)
 									// VC FIX: ClearObjective() clears m_pedInObjective in VC (also same with VC_PED_PORTS), so get it before call
 									CPed *victim = m_pedInObjective;
 									ClearObjective();
-									if (victim->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT
-										|| victim->m_pedInObjective != this) {
-										SetFindPathAndFlee(victim, 15000, true);
-										m_nLastPedState = PED_WANDER_PATH;
-									} else {
-										SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, victim);
-										SetMoveState(PEDMOVE_SPRINT);
-										m_nLastPedState = PED_WANDER_PATH;
-									}
+									FleeFromVictim(this, victim);
 								}
 							} else {
-								eWeaponType weaponType = GetWeapon()->m_eWeaponType;
-								if (weaponType != WEAPONTYPE_UNARMED && weaponType != WEAPONTYPE_BASEBALLBAT)
-									SetCurrentWeapon(WEAPONTYPE_UNARMED);
+								PutGunAway(this);
 
 								CAnimBlendAssociation *newReloadAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_AK_RELOAD, 8.0f);
 								newReloadAssoc->flags |= ASSOC_DELETEFADEDOUT;
@@ -1508,8 +1534,6 @@ CPed::ProcessObjective(void)
 			}
 #endif
 		}
-		if (IsObjectiveOver(this)) {
-			EndObjective(this);
-		}
+		EndObjectiveIfOver(this);
 	}
 }

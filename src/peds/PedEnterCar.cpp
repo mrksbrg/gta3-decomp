@@ -399,6 +399,29 @@ IsCarWithDoor(CVehicle *veh, eDoors door)
 	return !veh->IsDoorMissing(door) && veh->IsCar();
 }
 
+static void
+LeaveDoorOpen(CVehicle *veh, eDoors door)
+{
+	if (IsCarWithDoor(veh, door)) {
+		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
+	}
+}
+
+static void
+TreatFrontDoorOfVanAsCar(CPed *ped, bool &isVan)
+{
+	if (IsAtFrontDoor(ped))
+		isVan = false;
+}
+
+static void
+CancelEntering(CPed *ped)
+{
+	ped->QuitEnteringCar();
+	ped->RestorePreviousObjective();
+	ped->bCancelEnteringCar = false;
+}
+
 void
 CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -446,14 +469,10 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 			((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
 		}
 #endif
-		ped->QuitEnteringCar();
-		ped->RestorePreviousObjective();
-		ped->bCancelEnteringCar = false;
+		CancelEntering(ped);
 		return;
 	}
-	if (IsCarWithDoor(veh, door)) {
-		((CAutomobile*)veh)->Damage.SetDoorStatus(door, DOOR_STATUS_SWINGING);
-	}
+	LeaveDoorOpen(veh, door);
 
 	if (veh->m_vecMoveSpeed.Magnitude() > 0.2f) {
 		ped->QuitEnteringCar();
@@ -463,8 +482,7 @@ CPed::PedAnimDoorOpenCB(CAnimBlendAssociation* animAssoc, void* arg)
 	}
 	veh->ProcessOpenDoor(ped->m_vehDoor, ANIM_STD_CAR_OPEN_DOOR_LHS, 1.0f);
 
-	if (IsAtFrontDoor(ped))
-		isVan = false;
+	TreatFrontDoorOfVanAsCar(ped, isVan);
 
 	if (ped->m_nPedState != PED_CARJACK || isBus) {
 		AnimationId animToPlay;
@@ -577,23 +595,35 @@ PlayAlignAnim(CPed *ped, float zDiff)
 	}
 }
 
+static void
+StartEnteringCar(CPed *ped, CVehicle *car, uint32 doorNode)
+{
+	ped->m_pSeekTarget = car;
+	ped->m_pSeekTarget->RegisterReference((CEntity **) &ped->m_pSeekTarget);
+	ped->m_vehDoor = doorNode;
+	ped->SetPedState(PED_ENTER_CAR);
+	if (WillPullDriverOut(ped, car)) {
+		car->bIsBeingCarJacked = true;
+	}
+}
+
+static void
+PrepareToEnterCar(CPed *ped, CVehicle *car, uint32 doorFlag)
+{
+	ped->RemoveWeaponWhenEnteringVehicle();
+	car->m_nGettingInFlags |= doorFlag;
+	ped->bVehEnterDoorIsBlocked = false;
+	if (ped->m_nPedState != PED_SEEK_CAR && ped->m_nPedState != PED_SEEK_IN_BOAT)
+		ped->SetStoredState();
+}
+
 void
 CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 {
 	float zDiff = 0.0f;
-	RemoveWeaponWhenEnteringVehicle();
-	car->m_nGettingInFlags |= doorFlag;
-	bVehEnterDoorIsBlocked = false;
-	if (m_nPedState != PED_SEEK_CAR && m_nPedState != PED_SEEK_IN_BOAT)
-		SetStoredState();
+	PrepareToEnterCar(this, car, doorFlag);
 
-	m_pSeekTarget = car;
-	m_pSeekTarget->RegisterReference((CEntity **) &m_pSeekTarget);
-	m_vehDoor = doorNode;
-	SetPedState(PED_ENTER_CAR);
-	if (WillPullDriverOut(this, car)) {
-		car->bIsBeingCarJacked = true;
-	}
+	StartEnteringCar(this, car, doorNode);
 
 	m_pMyVehicle = (CVehicle*)m_pSeekTarget;
 	m_pMyVehicle->RegisterReference((CEntity**) &m_pMyVehicle);
@@ -630,22 +660,28 @@ CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 	}
 }
 
+static void
+OpenDoorAndLineUp(CPed *ped)
+{
+	CVehicle *veh = (CVehicle*)ped->m_pSeekTarget;
+
+	// Not used.
+	// CVector posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor);
+
+	if (veh->CanPedOpenLocks(ped)) {
+		if (ped->m_vehDoor && ped->m_pVehicleAnim) {
+			veh->ProcessOpenDoor(ped->m_vehDoor, ped->m_pVehicleAnim->animId, ped->m_pVehicleAnim->currentTime);
+		}
+	}
+	ped->bIsInTheAir = false;
+	ped->LineUpPedWithCar(LINE_UP_TO_CAR_START);
+}
+
 void
 CPed::EnterCar(void)
 {
 	if (IsNotInWreckedVehicle() && m_fHealth > 0.0f) {
-		CVehicle *veh = (CVehicle*)m_pSeekTarget;
-
-		// Not used.
-		// CVector posForDoor = GetPositionToOpenCarDoor(veh, m_vehDoor);
-
-		if (veh->CanPedOpenLocks(this)) {
-			if (m_vehDoor && m_pVehicleAnim) {
-				veh->ProcessOpenDoor(m_vehDoor, m_pVehicleAnim->animId, m_pVehicleAnim->currentTime);
-			}
-		}
-		bIsInTheAir = false;
-		LineUpPedWithCar(LINE_UP_TO_CAR_START);
+		OpenDoorAndLineUp(this);
 	} else {
 		QuitEnteringCar();
 		SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f);
@@ -728,6 +764,16 @@ CPed::QuitEnteringCar(void)
 	}
 }
 
+static void
+CloseRollingDoor(CAutomobile *veh)
+{
+	if (veh->bLowVehicle) {
+		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS, 1.0f);
+	} else {
+		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, 1.0f);
+	}
+}
+
 void
 CPed::PedAnimDoorCloseRollingCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -737,11 +783,7 @@ CPed::PedAnimDoorCloseRollingCB(CAnimBlendAssociation* animAssoc, void* arg)
 
 	StopAnim(animAssoc);
 
-	if (veh->bLowVehicle) {
-		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS, 1.0f);
-	} else {
-		veh->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, 1.0f);
-	}
+	CloseRollingDoor(veh);
 
 	veh->m_nGettingOutFlags &= ~CAR_DOOR_FLAG_LF;
 

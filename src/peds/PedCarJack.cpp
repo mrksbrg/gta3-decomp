@@ -16,9 +16,15 @@ extern CVector vecPedQuickDraggedOutCarAnimOffset;
 extern CVector vecPedDraggedOutCarAnimOffset;
 
 static bool
+IsPlayerOrKiller(CPed *ped)
+{
+	return ped->IsPlayer() || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS;
+}
+
+static bool
 CanCarJack(CPed *ped, CVehicle *car)
 {
-	return ped->m_fHealth > 0.0f && (ped->IsPlayer() || ped->m_objective == OBJECTIVE_KILL_CHAR_ON_FOOT || ped->m_objective == OBJECTIVE_KILL_CHAR_ANY_MEANS ||
+	return ped->m_fHealth > 0.0f && (IsPlayerOrKiller(ped) ||
 	       (car->VehicleCreatedBy != MISSION_VEHICLE && car->GetModelIndex() != MI_DODO));
 }
 
@@ -64,6 +70,19 @@ CanStartCarJack(CPed *ped, CVehicle *car, CPed *pedInSeat)
 	return IsFreeToCarJack(ped);
 }
 
+static void
+ChooseDriverOfBus(CVehicle *car, CPed *&pedInSeat)
+{
+	if(car->bIsBus)
+		pedInSeat = car->pDriver;
+}
+
+static bool
+IsDoorUsable(CVehicle *car, eDoors door)
+{
+	return car->IsDoorReady(door) || car->IsDoorFullyOpen(door);
+}
+
 void
 CPed::SetCarJack(CVehicle* car)
 {
@@ -100,16 +119,21 @@ CPed::SetCarJack(CVehicle* car)
 			break;
 	}
 
-	if(car->bIsBus)
-		pedInSeat = car->pDriver;
+	ChooseDriverOfBus(car, pedInSeat);
 
 	if (!CanStartCarJack(this, car, pedInSeat))
 		return;
-	if (!((car->IsDoorReady(door) || car->IsDoorFullyOpen(door))))
+	if (!((IsDoorUsable(car, door))))
 		return;
 	if (!IsDoorUnused(car, doorFlag))
 		return;
 	SetCarJack_AllClear(car, m_vehDoor, doorFlag);
+}
+
+static bool
+IsAtLeftDoor(CPed *ped)
+{
+	return ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR;
 }
 
 void
@@ -137,7 +161,7 @@ CPed::SetCarJack_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 	float zDiff = Max(0.0f, carEnterPos.z - GetPosition().z);
 	bUsesCollision = false;
 
-	if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR)
+	if (IsAtLeftDoor(this))
 		m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, zDiff > 4.4f ? ANIM_STD_CAR_ALIGNHI_DOOR_LHS : ANIM_STD_CAR_ALIGN_DOOR_LHS, 4.0f);
 	else
 		m_pVehicleAnim = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, zDiff > 4.4f ? ANIM_STD_CAR_ALIGNHI_DOOR_RHS : ANIM_STD_CAR_ALIGN_DOOR_RHS, 4.0f);
@@ -224,7 +248,7 @@ PlayDraggedOutAnim(CPed *ped)
 	AnimationId enterAnim;
 	bool dontRunAnim = false;
 
-	if (ped->m_vehDoor == CAR_DOOR_LF || ped->m_vehDoor == CAR_DOOR_LR) {
+	if (IsAtLeftDoor(ped)) {
 		enterAnim = ChooseLeftDraggedOutAnim(ped);
 	} else if (ped->m_vehDoor == CAR_DOOR_RF || ped->m_vehDoor == CAR_DOOR_RR) {
 		if (ped->m_pMyVehicle->bLowVehicle)
@@ -270,10 +294,16 @@ CPed::BeingDraggedFromCar(void)
 }
 
 static bool
+AreNotOfMission(CPed *ped, CVehicle *veh)
+{
+	return ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE;
+}
+
+static bool
 WillReclaimCarFromPlayer(CPed *ped, CVehicle *veh)
 {
 	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear
-	       && ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE
+	       && AreNotOfMission(ped, veh)
 	       && veh->pDriver && veh->pDriver->IsPlayer()
 	       && !CTheScripts::IsPlayerOnAMission();
 }
@@ -283,7 +313,7 @@ static bool
 WillReclaimDriverlessCar(CPed *ped, CVehicle *veh)
 {
 	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear
-	       && ped->CharCreatedBy != MISSION_CHAR && veh->VehicleCreatedBy != MISSION_VEHICLE
+	       && AreNotOfMission(ped, veh)
 	       && !veh->pDriver && FindPlayerPed()->m_carInObjective == veh
 	       && !CTheScripts::IsPlayerOnAMission();
 }
@@ -310,11 +340,17 @@ TakeCarBackOrFlee(CPed *ped, CVehicle *veh)
 	ped->Say(SOUND_PED_FLEE_RUN);
 }
 
+static bool
+WantsToFightBack(CPed *ped)
+{
+	return ped->m_pedInObjective && CGeneral::GetRandomNumber() & 1;
+}
+
 static void
 StandUpToCarJacker(CPed *ped, CVehicle *veh)
 {
 	ped->bGonnaKillTheCarJacker = false;
-	if (ped->m_pedInObjective && CGeneral::GetRandomNumber() & 1) {
+	if (WantsToFightBack(ped)) {
 		if (ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT)
 			ped->SetObjective(OBJECTIVE_KILL_CHAR_ON_FOOT, ped->m_pedInObjective);
 
@@ -366,6 +402,17 @@ ReactToQuickJack(CPed *ped, CVehicle *veh)
 	}
 }
 
+static void
+TurnFromCar(CPed *ped, CVehicle *veh)
+{
+	ped->m_fRotationDest = veh->GetForward().Heading() - HALFPI;
+	ped->m_fRotationCur = ped->m_fRotationDest;
+	ped->CalculateNewOrientation();
+
+	if (!veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, &vecPedQuickDraggedOutCarAnimOffset))
+		ped->PositionPedOutOfCollision();
+}
+
 void
 CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -389,12 +436,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 	ped->SetPosition(finalPos);
 
 	if (veh) {
-		ped->m_fRotationDest = veh->GetForward().Heading() - HALFPI;
-		ped->m_fRotationCur = ped->m_fRotationDest;
-		ped->CalculateNewOrientation();
-
-		if (!veh->IsRoomForPedToLeaveCar(ped->m_vehDoor, &vecPedQuickDraggedOutCarAnimOffset))
-			ped->PositionPedOutOfCollision();
+		TurnFromCar(ped, veh);
 	}
 
 	if (!ped->CanSetPedState())
@@ -412,8 +454,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 static bool
 WillReturnToDriverlessCar(CPed *ped, CPed *driver)
 {
-	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && ped->CharCreatedBy != MISSION_CHAR
-	       && ped->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE && !driver
+	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && AreNotOfMission(ped, ped->m_pMyVehicle) && !driver
 	       && FindPlayerPed()->m_carInObjective == ped->m_pMyVehicle && !CTheScripts::IsPlayerOnAMission();
 }
 #endif
@@ -421,8 +462,7 @@ WillReturnToDriverlessCar(CPed *ped, CPed *driver)
 static bool
 WillTakeCarBackFromPlayer(CPed *ped, CPed *driver)
 {
-	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && ped->CharCreatedBy != MISSION_CHAR
-		&& ped->m_pMyVehicle->VehicleCreatedBy != MISSION_VEHICLE && driver
+	return ped->m_pedStats->m_temper > ped->m_pedStats->m_fear && AreNotOfMission(ped, ped->m_pMyVehicle) && driver
 		&& driver->IsPlayer() && !CTheScripts::IsPlayerOnAMission();
 }
 
@@ -489,6 +529,12 @@ ReactToBeingDraggedOut(CPed *ped, CPed *driver)
 	}
 }
 
+static bool
+HasNoRoomToGetOut(CPed *ped)
+{
+	return ped->m_pMyVehicle && !ped->m_pMyVehicle->IsRoomForPedToLeaveCar(ped->m_vehDoor, &vecPedDraggedOutCarAnimOffset);
+}
+
 void
 CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 {
@@ -511,7 +557,7 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 	ped->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
 	ped->SetPosition(posAfterBeingDragged);
 
-	if (ped->m_pMyVehicle && !ped->m_pMyVehicle->IsRoomForPedToLeaveCar(ped->m_vehDoor, &vecPedDraggedOutCarAnimOffset)) {
+	if (HasNoRoomToGetOut(ped)) {
 		ped->PositionPedOutOfCollision();
 	}
 
@@ -530,6 +576,12 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 	ped->SetGetUp();
 }
 
+static bool
+IsDraggedOutSlowly(CPed *ped)
+{
+	return ped->m_pMyVehicle->bLowVehicle || ped->m_nPedType == PEDTYPE_COP;
+}
+
 bool
 CPed::IsRoomToBeCarJacked(void)
 {
@@ -537,7 +589,7 @@ CPed::IsRoomToBeCarJacked(void)
 		return false;
 
 	CVector offset;
-	if (m_pMyVehicle->bLowVehicle || m_nPedType == PEDTYPE_COP) {
+	if (IsDraggedOutSlowly(this)) {
 		offset = vecPedDraggedOutCarAnimOffset;
 	} else {
 		offset = vecPedQuickDraggedOutCarAnimOffset;

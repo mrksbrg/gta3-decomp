@@ -114,6 +114,12 @@ UsesUpAmmo(CWeapon *weapon, bool isPlayer)
 	return weapon->m_nAmmoTotal > 0 && (weapon->m_nAmmoTotal < 25000 || isPlayer);
 }
 
+static bool
+IsReadyFlamethrower(CWeapon *weapon)
+{
+	return weapon->m_eWeaponState == WEAPONSTATE_READY && weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER;
+}
+
 static void
 RegisterShot(CWeapon *weapon, CEntity *shooter)
 {
@@ -134,16 +140,22 @@ RegisterShot(CWeapon *weapon, CEntity *shooter)
 	if (weapon->m_nAmmoInClip > 0) weapon->m_nAmmoInClip--;
 	if (UsesUpAmmo(weapon, isPlayer)) weapon->m_nAmmoTotal--;
 
-	if (weapon->m_eWeaponState == WEAPONSTATE_READY && weapon->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+	if (IsReadyFlamethrower(weapon))
 		DMAudio.PlayOneShot(((CPhysical*)shooter)->m_audioEntityId, SOUND_WEAPON_FLAMETHROWER_FIRE, 0.0f);
 
 	weapon->m_eWeaponState = WEAPONSTATE_FIRING;
 }
 
+static bool
+HasSeekTarget(CEntity *shooter)
+{
+	return shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil;
+}
+
 static void
 FireAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
 {
-	if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
+	if ( HasSeekTarget(shooter) )
 	{
 		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
 
@@ -154,6 +166,87 @@ FireAtSeekTarget(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired
 	}
 	else
 		fired = weapon->FireProjectile(shooter, source, 0.0f);
+}
+
+static void
+ThrowProjectile(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( shooter == FindPlayerPed() )
+	{
+		fired = weapon->FireProjectile(shooter, source, ((CPlayerPed*)shooter)->m_fAttackButtonCounter*0.0375f);
+		if ( weapon->m_eWeaponType == WEAPONTYPE_GRENADE )
+			CStats::KgsOfExplosivesUsed++;
+	}
+	else if ( HasSeekTarget(shooter) )
+	{
+		float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+		float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
+
+		fired = weapon->FireProjectile(shooter, source, power);
+	}
+	else
+		fired = weapon->FireProjectile(shooter, source, 0.3f);
+}
+
+static bool
+IsPlayerAimingM16(CEntity *shooter)
+{
+	return TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON && shooter == FindPlayerPed();
+}
+
+static void
+FireM16(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( IsPlayerAimingM16(shooter) )
+		fired = weapon->FireM16_1stPerson(shooter);
+	else
+		fired = weapon->FireInstantHit(shooter, source);
+}
+
+static void
+StartMelee(CWeapon *weapon, CEntity *shooter, CVector *source)
+{
+	if ( weapon->m_eWeaponState != WEAPONSTATE_FIRING )
+	{
+		weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + weapon->GetInfo()->m_nReload;
+		weapon->m_eWeaponState = WEAPONSTATE_FIRING;
+	}
+
+	weapon->FireMelee(shooter, *source);
+}
+
+static void
+CountShotOfPlayer(CWeapon *weapon, CEntity *shooter)
+{
+	weapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
+	if (shooter == FindPlayerPed())
+		CStats::RoundsFiredByPlayer++;
+}
+
+static void
+FireHeliCannon(CWeapon *weapon, CEntity *shooter, CVector *source, bool &fired)
+{
+	if ( IsPlayerInFirstPerson(shooter) )
+	{
+		fired = weapon->FireM16_1stPerson(shooter);
+	}
+	else
+		fired = weapon->FireInstantHit(shooter, source);
+}
+
+static bool
+CannotFire(CWeapon *weapon)
+{
+	return weapon->m_eWeaponState != WEAPONSTATE_READY && weapon->m_eWeaponState != WEAPONSTATE_FIRING;
+}
+
+static void
+MoveSourceSideways(CEntity *shooter, CVector *source)
+{
+	float heading = RADTODEG(shooter->GetForward().Heading());
+	float angle   = DEGTORAD(heading);
+	(*source).x += -Sin(angle) * 0.15f;
+	(*source).y +=  Cos(angle) * 0.15f;
 }
 
 bool
@@ -178,13 +271,10 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 	}
 	if ( m_bAddRotOffset )
 	{
-		float heading = RADTODEG(shooter->GetForward().Heading());
-		float angle   = DEGTORAD(heading);
-		(*source).x += -Sin(angle) * 0.15f;
-		(*source).y +=  Cos(angle) * 0.15f;
+		MoveSourceSideways(shooter, source);
 	}
 
-	if ( m_eWeaponState != WEAPONSTATE_READY && m_eWeaponState != WEAPONSTATE_FIRING )
+	if ( CannotFire(this) )
 		return false;
 
 	bool fired;
@@ -221,10 +311,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_M16:
 			{
-				if ( TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON && shooter == FindPlayerPed() )
-					fired = FireM16_1stPerson(shooter);
-				else
-					fired = FireInstantHit(shooter, source);
+				FireM16(this, shooter, source, fired);
 
 				break;
 			}
@@ -239,21 +326,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 			case WEAPONTYPE_MOLOTOV:
 			case WEAPONTYPE_GRENADE:
 			{
-				if ( shooter == FindPlayerPed() )
-				{
-					fired = FireProjectile(shooter, source, ((CPlayerPed*)shooter)->m_fAttackButtonCounter*0.0375f);
-					if ( m_eWeaponType == WEAPONTYPE_GRENADE )
-						CStats::KgsOfExplosivesUsed++;
-				}
-				else if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
-				{
-					float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
-					float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
-
-					fired = FireProjectile(shooter, source, power);
-				}
-				else
-					fired = FireProjectile(shooter, source, 0.3f);
+				ThrowProjectile(this, shooter, source, fired);
 
 				break;
 			}
@@ -277,12 +350,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 
 			case WEAPONTYPE_HELICANNON:
 			{
-				if ( IsPlayerInFirstPerson(shooter) )
-				{
-					fired = FireM16_1stPerson(shooter);
-				}
-				else
-					fired = FireInstantHit(shooter, source);
+				FireHeliCannon(this, shooter, source, fired);
 
 				break;
 			}
@@ -315,26 +383,27 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 				return true;
 			}
 
-			m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
-			if (shooter == FindPlayerPed())
-				CStats::RoundsFiredByPlayer++;
+			CountShotOfPlayer(this, shooter);
 		}
 	}
 	else
 	{
-		if ( m_eWeaponState != WEAPONSTATE_FIRING )
-		{
-			m_nTimer = CTimer::GetTimeInMilliseconds() + GetInfo()->m_nReload;
-			m_eWeaponState = WEAPONSTATE_FIRING;
-		}
-
-		FireMelee(shooter, *source);
+		StartMelee(this, shooter, source);
 	}
 
 	if ( m_eWeaponType == WEAPONTYPE_UNARMED || m_eWeaponType == WEAPONTYPE_BASEBALLBAT )
 		return true;
 	else
 		return fired;
+}
+
+static void
+FillClip(CWeapon *weapon, CWeaponInfo *info)
+{
+	if (weapon->m_nAmmoTotal >= info->m_nAmountofAmmunition)
+		weapon->m_nAmmoInClip = info->m_nAmountofAmmunition;
+	else
+		weapon->m_nAmmoInClip = weapon->m_nAmmoTotal;
 }
 
 void
@@ -345,10 +414,13 @@ CWeapon::Reload(void)
 
 	CWeaponInfo *info = GetInfo();
 
-	if (m_nAmmoTotal >= info->m_nAmountofAmmunition)
-		m_nAmmoInClip = info->m_nAmountofAmmunition;
-	else
-		m_nAmmoInClip = m_nAmmoTotal;
+	FillClip(this, info);
+}
+
+static bool
+HasJustPassed(uint32 timePassed)
+{
+	return CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed;
 }
 
 static void
@@ -357,7 +429,7 @@ PlayShotgunReload(CWeapon *weapon, int32 audioEntity)
 	if ( weapon->m_eWeaponType == WEAPONTYPE_SHOTGUN && AEHANDLE_IS_OK(audioEntity) )
 	{
 		uint32 timePassed = weapon->m_nTimer - gReloadSampleTime[WEAPONTYPE_SHOTGUN];
-		if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
+		if ( HasJustPassed(timePassed) )
 			DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
 	}
 }
@@ -368,7 +440,7 @@ UpdateReloading(CWeapon *weapon, int32 audioEntity)
 	if  ( AEHANDLE_IS_OK(audioEntity) && weapon->m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE )
 	{
 		uint32 timePassed = weapon->m_nTimer - gReloadSampleTime[weapon->m_eWeaponType];
-		if ( CTimer::GetPreviousTimeInMilliseconds() < timePassed && CTimer::GetTimeInMilliseconds() >= timePassed )
+		if ( HasJustPassed(timePassed) )
 			DMAudio.PlayOneShot(audioEntity, SOUND_WEAPON_RELOAD, 0.0f);
 	}
 
@@ -427,10 +499,16 @@ CWeapon::IsType2Handed(void)
 	return m_eWeaponType >= WEAPONTYPE_SHOTGUN && m_eWeaponType <= WEAPONTYPE_FLAMETHROWER && m_eWeaponType != WEAPONTYPE_ROCKETLAUNCHER;
 }
 
+static bool
+DivesFromShot(CPed *ped)
+{
+	return ped != FindPlayerPed() && !((uint8)(ped->m_randomSeed ^ CGeneral::GetRandomNumber()) & 31);
+}
+
 static void
 MaybeDiveFromShot(CPed *ped, CPhysical *shooter)
 {
-	if ( ped != FindPlayerPed() && !((uint8)(ped->m_randomSeed ^ CGeneral::GetRandomNumber()) & 31) )
+	if ( DivesFromShot(ped) )
 		ped->SetEvasiveDive(shooter, 1);
 }
 
@@ -476,6 +554,12 @@ IsBuilding(CEntity *foundEnt)
 	return foundEnt && foundEnt->IsBuilding();
 }
 
+static bool
+IsJustBelow(float diff)
+{
+	return diff < 0.0f && diff > -3.0f;
+}
+
 bool
 CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 {
@@ -509,11 +593,36 @@ CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 	if (IsBuilding(foundEnt)) {
 		// That was supposed to be Magnitude, according to leftover code in assembly
 		float diff = (foundCol.point.z - source.z);
-		if (diff < 0.0f && diff > -3.0f)
+		if (IsJustBelow(diff))
 			return true;
 	}
 
 	return false;
+}
+
+static void
+StartMoving(CObject *object)
+{
+	if ( object->GetIsStatic())
+	{
+		object->SetIsStatic(false);
+		object->AddToMovingList();
+	}
+}
+
+static void
+ThrowUpwards(CObject *object, int32 mi)
+{
+	if ( MI_EXPLODINGBARREL == mi )
+		object->m_vecMoveSpeed.z += 0.75f;
+	else
+		object->m_vecMoveSpeed.z += 0.45f;
+}
+
+static bool
+ExplodesNow(CObject *object, int32 mi)
+{
+	return IsExplosiveThingModel(mi) && !object->bHasBeenDamaged;
 }
 
 void
@@ -527,25 +636,18 @@ CWeapon::BlowUpExplosiveThings(CEntity *thing)
 	{
 		CObject *object = (CObject*)thing;
 		int32 mi = object->GetModelIndex();
-		if ( IsExplosiveThingModel(mi) && !object->bHasBeenDamaged )
+		if ( ExplodesNow(object, mi) )
 		{
 			object->bHasBeenDamaged = true;
 
 			CExplosion::AddExplosion(object, FindPlayerPed(), EXPLOSION_BARREL, object->GetPosition()+CVector(0.0f,0.0f,0.5f), 100);
 
-			if ( MI_EXPLODINGBARREL == mi )
-				object->m_vecMoveSpeed.z += 0.75f;
-			else
-				object->m_vecMoveSpeed.z += 0.45f;
+			ThrowUpwards(object, mi);
 
 			object->m_vecMoveSpeed.x += float((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
 			object->m_vecMoveSpeed.y += float((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
 
-			if ( object->GetIsStatic())
-			{
-				object->SetIsStatic(false);
-				object->AddToMovingList();
-			}
+			StartMoving(object);
 		}
 	}
 }

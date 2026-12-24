@@ -85,6 +85,16 @@ bool CBulletInfo::AddBullet(CEntity* pSource, eWeaponType type, CVector vecPosit
 	return true;
 }
 
+static void
+RestartAnim(CAnimBlendAssociation *pAnim)
+{
+	if (pAnim) {
+		pAnim->SetCurrentTime(0.0f);
+		pAnim->flags |= ASSOC_RUNNING;
+		pAnim->flags &= ~ASSOC_FADEOUTWHENDONE;
+	}
+}
+
 static void PlayDeadPedHitAnim(CPed* pPed)
 {
 	if (pPed->GetPedState() == PED_DEAD) {
@@ -93,11 +103,7 @@ static void PlayDeadPedHitAnim(CPed* pPed)
 			pAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
 		else
 			pAnim = CAnimManager::BlendAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HIT_FLOOR, 8.0f);
-		if (pAnim) {
-			pAnim->SetCurrentTime(0.0f);
-			pAnim->flags |= ASSOC_RUNNING;
-			pAnim->flags &= ~ASSOC_FADEOUTWHENDONE;
-		}
+		RestartAnim(pAnim);
 	}
 }
 
@@ -112,24 +118,42 @@ static bool IsOutsideMap(const CVector& vecPosition)
 		vecPosition.y < -MAP_BORDER || vecPosition.y > MAP_BORDER;
 }
 
+static bool
+CanBeUprooted(CObject *pObject)
+{
+	return pObject->GetIsStatic() && pObject->m_fUprootLimit <= 0.0f;
+}
+
+static void
+PushObject(CObject *pObject, const CColPoint &point)
+{
+	if (CanBeUprooted(pObject)) {
+		pObject->SetIsStatic(false);
+		pObject->AddToMovingList();
+	}
+	if (!pObject->GetIsStatic())
+		pObject->ApplyMoveForce(-BULLET_HIT_FORCE * point.normal);
+}
+
 static void PushHitObject(CEntity* pHitEntity, const CColPoint& point)
 {
 	if (pHitEntity->IsObject()) {
 		CObject* pObject = (CObject*)pHitEntity;
 		if (!pObject->bInfiniteMass) {
-			if (pObject->GetIsStatic() && pObject->m_fUprootLimit <= 0.0f) {
-				pObject->SetIsStatic(false);
-				pObject->AddToMovingList();
-			}
-			if (!pObject->GetIsStatic())
-				pObject->ApplyMoveForce(-BULLET_HIT_FORCE * point.normal);
+			PushObject(pObject, point);
 		}
 	}
 }
 
+static bool
+CanFallDown(CPed *pPed)
+{
+	return pPed->IsPedInControl() && !pPed->bIsDucking;
+}
+
 static void PlayHitByGunAnim(CPed* pPed)
 {
-	if (pPed->IsPedInControl() && !pPed->bIsDucking) {
+	if (CanFallDown(pPed)) {
 		pPed->ClearAttackByRemovingAnim();
 		CAnimBlendAssociation* pAnim = CAnimManager::AddAnimation(pPed->GetClump(), ASSOCGRP_STD, ANIM_STD_HITBYGUN_FRONT);
 		pAnim->SetBlend(0.0f, 8.0f);
@@ -153,6 +177,48 @@ IsPedOrVehicle(CEntity *pHitEntity)
 	return pHitEntity->IsPed() || pHitEntity->IsVehicle();
 }
 
+static bool
+IsHitByPlayer(CEntity *pSource, CEntity *pHitEntity)
+{
+	return pSource && IsPedOrVehicle(pHitEntity);
+}
+
+static bool
+CanHurt(CPed *pPed, CEntity *pSource)
+{
+	return !pPed->DyingOrDead() && pPed != pSource;
+}
+
+static bool
+IsHeardOnHit(eWeaponType weaponType, bool bAddSound)
+{
+	return weaponType == WEAPONTYPE_SNIPERRIFLE && bAddSound;
+}
+
+static void
+AddSparks(const CColPoint &point)
+{
+	for (int j = 0; j < NUM_OTHER_SPARKS; j++)
+		CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal / 20);
+}
+
+static void
+RememberSniperBullet(eWeaponType weaponType, const CVector &vecStart, const CVector &vecEnd)
+{
+	if (weaponType == WEAPONTYPE_SNIPERRIFLE) {
+		bPlayerSniperBullet = true;
+		PlayerSniperBulletStart = vecStart;
+		PlayerSniperBulletEnd = vecEnd;
+	}
+}
+
+static void
+ForgetPedThatIsGone(CEntity *&pSource)
+{
+	if (IsPedGone(pSource))
+		pSource = nil;
+}
+
 void CBulletInfo::Update(void)
 {
 #ifdef SQUEEZE_PERFORMANCE
@@ -163,8 +229,7 @@ void CBulletInfo::Update(void)
 	bPlayerSniperBullet = false;
 	for (int i = 0; i < NUM_BULLETS; i++) {
 		CBulletInfo* pBullet = &gaBulletInfo[i];
-		if (IsPedGone(pBullet->m_pSource))
-			pBullet->m_pSource = nil;
+		ForgetPedThatIsGone(pBullet->m_pSource);
 		if (!pBullet->m_bInUse)
 			continue;
 		if (CTimer::GetTimeInMilliseconds() > pBullet->m_fTimer) {
@@ -181,11 +246,11 @@ void CBulletInfo::Update(void)
 		CColPoint point;
 		CEntity* pHitEntity;
 		if (CWorld::ProcessLineOfSight(vecOldPos, vecNewPos, point, pHitEntity, true, true, true, true, true, true)) {
-			if (pBullet->m_pSource && IsPedOrVehicle(pHitEntity))
+			if (IsHitByPlayer(pBullet->m_pSource, pHitEntity))
 				CStats::InstantHitsHitByPlayer++;
 			if (pHitEntity->IsPed()) {
 				CPed* pPed = (CPed*)pHitEntity;
-				if (!pPed->DyingOrDead() && pPed != pBullet->m_pSource) {
+				if (CanHurt(pPed, pBullet->m_pSource)) {
 					if (pPed->DoesLOSBulletHitPed(point)) {
 						PlayHitByGunAnim(pPed);
 						pPed->InflictDamage(pBullet->m_pSource, pBullet->m_eWeaponType, pBullet->m_nDamage, (ePedPieceTypes)point.pieceB, pPed->GetLocalDirection(pPed->GetPosition() - point.point));
@@ -228,8 +293,7 @@ void CBulletInfo::Update(void)
 #endif
 			}
 			else {
-				for (int j = 0; j < NUM_OTHER_SPARKS; j++)
-					CParticle::AddParticle(PARTICLE_SPARK, point.point, point.normal / 20);
+				AddSparks(point);
 				PushHitObject(pHitEntity, point);
 #ifdef FIX_BUGS
 				pBullet->m_bInUse = false;
@@ -239,7 +303,7 @@ void CBulletInfo::Update(void)
 				vecNewPos = point.point;
 #endif
 			}
-			if (pBullet->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE && bAddSound) {
+			if (IsHeardOnHit(pBullet->m_eWeaponType, bAddSound)) {
 				cAudioScriptObject* pAudio;
 				switch (pHitEntity->GetType()) {
 				case ENTITY_TYPE_BUILDING:
@@ -279,11 +343,7 @@ void CBulletInfo::Update(void)
 		CWorld::pIgnoreEntity = nil;
 		CWorld::bIncludeDeadPeds = false;
 		CWorld::bIncludeCarTyres = false;
-		if (pBullet->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE) {
-			bPlayerSniperBullet = true;
-			PlayerSniperBulletStart = pBullet->m_vecPosition;
-			PlayerSniperBulletEnd = vecNewPos;
-		}
+		RememberSniperBullet(pBullet->m_eWeaponType, pBullet->m_vecPosition, vecNewPos);
 		pBullet->m_vecPosition = vecNewPos;
 		if (IsOutsideMap(pBullet->m_vecPosition)) {
 			pBullet->m_bInUse = false;

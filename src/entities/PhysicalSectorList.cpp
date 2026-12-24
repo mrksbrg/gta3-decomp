@@ -178,6 +178,50 @@ SkipOtherObjectUnderOrBehindCar(CPhysical *A, CPhysical *B, bool &skipCollision)
 	}
 }
 
+static void
+SkipObjectAtVehicle(CPhysical *A, CPhysical *B, CObject *Bobj, bool &skipCollision)
+{
+	if(B->GetModelIndex() == MI_CAR_BUMPER || B->GetModelIndex() == MI_FILES)
+		skipCollision = true;
+	else if(IsTouchedObject(Bobj)){
+		if(Bobj->m_pCollidingEntity == A)
+			skipCollision = true;
+		else{
+			SkipOtherObjectUnderOrBehindCar(A, B, skipCollision);
+		}
+	}
+}
+
+static void
+SkipVehicleAtObject(CPhysical *A, CPhysical *B, CObject *Aobj, bool &skipCollision)
+{
+	if(A->GetModelIndex() == MI_CAR_BUMPER || A->GetModelIndex() == MI_FILES)
+		skipCollision = true;
+	else if(IsTouchedObject(Aobj)){
+		SkipObjectUnderOrBehindCar(A, B, Aobj, skipCollision);
+	}
+}
+
+static void
+SlowFastPlayerCar(CPhysical *A, const CVector &moveSpeed, const CVector &turnSpeed, int numCollisions)
+{
+	if(IsFastPlayerCar(A)){
+		A->m_vecMoveFriction.x += moveSpeed.x * -0.3f / numCollisions;
+		A->m_vecMoveFriction.y += moveSpeed.y * -0.3f / numCollisions;
+		A->m_vecTurnFriction += turnSpeed * -0.3f / numCollisions;
+	}
+}
+
+static void
+RestoreFriction(CPhysical *physical, const CVector &moveFriction, const CVector &turnFriction)
+{
+	if(!physical->bHasContacted){
+		physical->bHasContacted = true;
+		physical->m_vecMoveFriction = moveFriction;
+		physical->m_vecTurnFriction = turnFriction;
+	}
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -244,21 +288,9 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				A->bSkipLineCol = true;
 				Bobj->m_pCollidingEntity = A;
 			}else if(A->IsObject() && B->IsVehicle()){
-				if(A->GetModelIndex() == MI_CAR_BUMPER || A->GetModelIndex() == MI_FILES)
-					skipCollision = true;
-				else if(IsTouchedObject(Aobj)){
-					SkipObjectUnderOrBehindCar(A, B, Aobj, skipCollision);
-				}
+				SkipVehicleAtObject(A, B, Aobj, skipCollision);
 			}else if(B->IsObject() && A->IsVehicle()){
-				if(B->GetModelIndex() == MI_CAR_BUMPER || B->GetModelIndex() == MI_FILES)
-					skipCollision = true;
-				else if(IsTouchedObject(Bobj)){
-					if(Bobj->m_pCollidingEntity == A)
-						skipCollision = true;
-					else{
-						SkipOtherObjectUnderOrBehindCar(A, B, skipCollision);
-					}
-				}
+				SkipObjectAtVehicle(A, B, Bobj, skipCollision);
 			}else if(IsBodyPart(A->GetModelIndex()) && B->IsPed()){
 				skipCollision = true;
 			}else if(A->IsPed() && IsBodyPart(B->GetModelIndex())){
@@ -342,11 +374,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				if(numResponses){
 					m_vecMoveSpeed += moveSpeed / numResponses;
 					m_vecTurnSpeed += turnSpeed / numResponses;
-					if(IsFastPlayerCar(A)){
-						A->m_vecMoveFriction.x += moveSpeed.x * -0.3f / numCollisions;
-						A->m_vecMoveFriction.y += moveSpeed.y * -0.3f / numCollisions;
-						A->m_vecTurnFriction += turnSpeed * -0.3f / numCollisions;
-					}
+					SlowFastPlayerCar(A, moveSpeed, turnSpeed, numCollisions);
 					return true;
 				}
 			}else{
@@ -410,11 +438,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						}
 					}
 
-					if(!A->bHasContacted){
-						A->bHasContacted = true;
-						A->m_vecMoveFriction = savedMoveFriction;
-						A->m_vecTurnFriction = savedTurnFriction;
-					}
+					RestoreFriction(A, savedMoveFriction, savedTurnFriction);
 				}else if(B->bHasContacted){
 					CVector savedMoveFriction = B->m_vecMoveFriction;
 					CVector savedTurnFriction = B->m_vecTurnFriction;
@@ -446,11 +470,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						}
 					}
 
-					if(!B->bHasContacted){
-						B->bHasContacted = true;
-						B->m_vecMoveFriction = savedMoveFriction;
-						B->m_vecTurnFriction = savedTurnFriction;
-					}
+					RestoreFriction(B, savedMoveFriction, savedTurnFriction);
 				}else{
 					for(i = 0; i < numCollisions; i++){
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))

@@ -131,6 +131,19 @@ TurnDirection(int &direction)
 	}
 }
 
+static void
+MakePedDefend(CPed *ped, CPed *nearPed, uint8 direction, float damageMult)
+{
+	// Mostly unused. if > 5, ANIM_HIT_WALK will be run, that's it.
+	int unk2;
+	if (ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !nearPed->IsPlayer())
+		unk2 = 101;
+	else
+		unk2 = damageMult;
+
+	nearPed->StartFightDefend(direction, tFightMoves[ped->m_curFightMove].hitLevel, unk2);
+}
+
 bool
 CPed::FightStrike(CVector &touchedNodePos)
 {
@@ -222,14 +235,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		}
 		nearPed->ReactToAttack(this);
 
-		// Mostly unused. if > 5, ANIM_HIT_WALK will be run, that's it.
-		int unk2;
-		if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED && !nearPed->IsPlayer())
-			unk2 = 101;
-		else
-			unk2 = damageMult;
-
-		nearPed->StartFightDefend(direction, tFightMoves[m_curFightMove].hitLevel, unk2);
+		MakePedDefend(this, nearPed, direction, damageMult);
 		PlayHitSound(nearPed);
 		m_fightState = FIGHTSTATE_JUST_ATTACKED;
 		RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId)->speed = 0.6f;

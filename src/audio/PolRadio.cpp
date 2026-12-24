@@ -339,6 +339,17 @@ ReplaceCrimeForRadio(cAMCrime &crime)
 	}
 }
 
+static void
+AnnounceCrime(cAudioManager *manager, cAMCrime &crime)
+{
+	manager->m_sPoliceRadioQueue.Add(manager->m_anRandomTable[4] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
+	manager->m_sPoliceRadioQueue.Add(manager->m_anRandomTable[0] % 3 + SFX_WEVE_GOT);
+	manager->m_sPoliceRadioQueue.Add(manager->m_anRandomTable[1] % 2 + SFX_A_10_1);
+	ReplaceCrimeForRadio(crime);
+	manager->m_sPoliceRadioQueue.Add(crime.type + SFX_CRIME_1 - 1);
+	manager->m_sPoliceRadioQueue.Add(SFX_IN);
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -373,12 +384,7 @@ cAudioManager::SetupCrimeReport()
 		for (int j = 0; j < NUMAUDIOZONES; j++) {
 			if (strcmp(zone->name, ZoneSfx[j].m_aName) == 0) {
 				sampleIndex = ZoneSfx[j].m_nSampleIndex;
-				m_sPoliceRadioQueue.Add(m_anRandomTable[4] % 3 + SFX_POLICE_RADIO_MESSAGE_NOISE_1);
-				m_sPoliceRadioQueue.Add(m_anRandomTable[0] % 3 + SFX_WEVE_GOT);
-				m_sPoliceRadioQueue.Add(m_anRandomTable[1] % 2 + SFX_A_10_1);
-				ReplaceCrimeForRadio(m_aCrimes[i]);
-				m_sPoliceRadioQueue.Add(m_aCrimes[i].type + SFX_CRIME_1 - 1);
-				m_sPoliceRadioQueue.Add(SFX_IN);
+				AnnounceCrime(this, m_aCrimes[i]);
 				if (sampleIndex == SFX_POLICE_RADIO_SHORESIDE_VALE &&
 					(strcmp(zone->name, SubZo2Label) == 0 || strcmp(zone->name, SubZo3Label) == 0)) {
 					m_sPoliceRadioQueue.Add(SFX_NORTH);

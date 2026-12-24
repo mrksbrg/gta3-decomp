@@ -33,22 +33,34 @@ IsImmovable(CEntity *ent)
 }
 
 static void
-HitBodyCast(CAutomobile *car, CPhysical *phys)
+HurtBodyCast(CAutomobile *car, float speed)
 {
-	// damage body cast
-	float speed = car->m_vecMoveSpeed.MagnitudeSqr();
 	if(speed > 0.1f){
 		CObject::nBodyCastHealth -= 0.1f*car->m_fMass*speed;
 		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_PED_BODYCAST_HIT, 0.0f);
 	}
+}
 
-	// move body cast
+static void
+MoveBodyCast(CAutomobile *car, CPhysical *phys, float speed)
+{
 	if(phys->GetIsStatic()){
 		phys->SetIsStatic(false);
 		phys->m_nStaticFrames = 0;
 		phys->ApplyMoveForce(car->m_vecMoveSpeed / Sqrt(speed));
 		phys->AddToMovingList();
 	}
+}
+
+static void
+HitBodyCast(CAutomobile *car, CPhysical *phys)
+{
+	// damage body cast
+	float speed = car->m_vecMoveSpeed.MagnitudeSqr();
+	HurtBodyCast(car, speed);
+
+	// move body cast
+	MoveBodyCast(car, phys, speed);
 }
 
 static bool
@@ -108,6 +120,33 @@ ProcessWheelCollisions(CAutomobile *car, CEntity *ent, float *prevRatios)
 	return numWheelCollisions;
 }
 
+static bool
+HasHitAnything(int numCollisions, int numWheelCollisions)
+{
+	return numCollisions > 0 || numWheelCollisions > 0;
+}
+
+static void
+RestoreSpringRatios(CAutomobile *car, float *prevRatios)
+{
+	int i;
+
+	for(i = 0; i < 4; i++)
+		car->m_aSuspensionSpringRatio[i] = prevRatios[i];
+}
+
+static CColModel*
+GetColModelToTest(CAutomobile *car)
+{
+	CColModel *colModel;
+
+	if(car->bUsingSpecialColModel)
+		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
+	else
+		colModel = car->GetColModel();
+	return colModel;
+}
+
 int32
 CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 {
@@ -117,10 +156,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 	if(GetStatus() != STATUS_SIMPLE)
 		bVehicleColProcessed = true;
 
-	if(bUsingSpecialColModel)
-		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
-	else
-		colModel = GetColModel();
+	colModel = GetColModelToTest(this);
 
 	int numWheelCollisions = 0;
 	float prevRatios[4] = { 0.0f, 0.0f, 0.0f, 0.0f};
@@ -137,13 +173,12 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 
 	if(ShouldSkipWheelCollision(this, ent)){
 		// don't do line collision
-		for(i = 0; i < 4; i++)
-			m_aSuspensionSpringRatio[i] = prevRatios[i];
+		RestoreSpringRatios(this, prevRatios);
 	}else{
 		numWheelCollisions = ProcessWheelCollisions(this, ent, prevRatios);
 	}
 
-	if(numCollisions > 0 || numWheelCollisions > 0){
+	if(HasHitAnything(numCollisions, numWheelCollisions)){
 		RecordCollision(this, ent, numCollisions);
 	}
 
@@ -383,6 +418,12 @@ IsCarNearby(CAutomobile *rcBandit, CAutomobile *car)
 		Abs(rcBandit->GetPosition().y - car->GetPosition().y) < 10.0f;
 }
 
+static bool
+HasWheelOnGround(CAutomobile *car, int i)
+{
+	return car->m_aSuspensionSpringRatioPrev[i] < 1.0f || car->GetStatus() == STATUS_SIMPLE;
+}
+
 int32
 CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 {
@@ -402,7 +443,7 @@ CAutomobile::RcbanditCheck1CarWheels(CPtrList &list)
 				mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(car->GetModelIndex());
 
 				for(i = 0; i < 4; i++){
-					if(car->m_aSuspensionSpringRatioPrev[i] < 1.0f || car->GetStatus() == STATUS_SIMPLE){
+					if(HasWheelOnGround(car, i)){
 						CVector wheelPos;
 						CColSphere sph;
 						mi->GetWheelPosn(i, wheelPos);
@@ -464,6 +505,19 @@ CAutomobile::PlaceOnRoadProperly(void)
 	GetMatrix().GetPosition() = CVector((front.x + rear.x) / 2.0f, (front.y + rear.y) / 2.0f, (frontZ + rearZ) / 2.0f + GetHeightAboveRoad());
 }
 
+static void
+PlaceMiddleWheels(CAutomobile *car, CVehicleModelInfo *mi, CMatrix &mat, CColModel *colModel)
+{
+	if(car->m_aCarNodes[CAR_WHEEL_LM] != nil && car->m_aCarNodes[CAR_WHEEL_RM] != nil){
+		mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_LM]));
+		colModel->spheres[4].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_LR);
+		mat.Attach(RwFrameGetMatrix(car->m_aCarNodes[CAR_WHEEL_RM]));
+		colModel->spheres[5].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_RR);
+		colModel->numSpheres = 6;
+	}else
+		colModel->numSpheres = 4;
+}
+
 bool
 CAutomobile::SetUpWheelColModel(CColModel *colModel)
 {
@@ -483,14 +537,7 @@ CAutomobile::SetUpWheelColModel(CColModel *colModel)
 	mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RB]));
 	colModel->spheres[3].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_RR);
 
-	if(m_aCarNodes[CAR_WHEEL_LM] != nil && m_aCarNodes[CAR_WHEEL_RM] != nil){
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]));
-		colModel->spheres[4].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_LR);
-		mat.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RM]));
-		colModel->spheres[5].Set(mi->m_wheelScale, mat.GetPosition(), SURFACE_RUBBER, CAR_PIECE_WHEEL_RR);
-		colModel->numSpheres = 6;
-	}else
-		colModel->numSpheres = 4;
+	PlaceMiddleWheels(this, mi, mat, colModel);
 
 	return true;
 }
@@ -512,6 +559,26 @@ CAutomobile::ResetSuspension(void)
 		m_aWheelRotation[i] = 0.0f;
 		m_aWheelState[i] = WHEEL_STATE_NORMAL;
 	}
+}
+
+static void
+EnlargeRcBandit(CAutomobile *car, CColModel *colModel)
+{
+	int i;
+
+	if(car->GetModelIndex() == MI_RCBANDIT){
+		colModel->boundingSphere.radius = 2.0f;
+		for(i = 0; i < colModel->numSpheres; i++)
+			colModel->spheres[i].radius = 0.3f;
+	}
+}
+
+static void
+FitSphereAroundBox(CColModel *colModel)
+{
+	float radius = Max(colModel->boundingBox.min.Magnitude(), colModel->boundingBox.max.Magnitude());
+	if(colModel->boundingSphere.radius < radius)
+		colModel->boundingSphere.radius = radius;
 }
 
 void
@@ -552,15 +619,9 @@ CAutomobile::SetupSuspensionLines(void)
 	// adjust col model to include suspension lines
 	if(colModel->boundingBox.min.z > colModel->lines[0].p1.z)
 		colModel->boundingBox.min.z = colModel->lines[0].p1.z;
-	float radius = Max(colModel->boundingBox.min.Magnitude(), colModel->boundingBox.max.Magnitude());
-	if(colModel->boundingSphere.radius < radius)
-		colModel->boundingSphere.radius = radius;
+	FitSphereAroundBox(colModel);
 
-	if(GetModelIndex() == MI_RCBANDIT){
-		colModel->boundingSphere.radius = 2.0f;
-		for(i = 0; i < colModel->numSpheres; i++)
-			colModel->spheres[i].radius = 0.3f;
-	}
+	EnlargeRcBandit(this, colModel);
 }
 
 void
@@ -610,21 +671,33 @@ GetWheelOffset(CColModel *vehCol, int wheel)
 }
 
 static void
+MakeWheelBloody(CVehicle *veh, int wheel)
+{
+	if (CGame::nastyGame) {
+		((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel] = true;
+		DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_SPLATTER, 0.0f);
+	}
+}
+
+static void
+ShakePadOfDriver(CVehicle *veh)
+{
+	if (veh == FindPlayerVehicle()) {
+		CPad::GetPad(0)->StartShake(300, 70);
+	}
+}
+
+static void
 SplashWheel(CPed *ped, CVehicle *veh, int wheel, const CVector &wheelPos)
 {
 	if ((wheelPos - ped->GetPosition()).MagnitudeSqr2D() < 1.0f) {
-		if (CGame::nastyGame) {
-			((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel] = true;
-			DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_SPLATTER, 0.0f);
-		}
+		MakeWheelBloody(veh, wheel);
 		veh->ApplyMoveForce(CVector(0.0f, 0.0f, 50.0f));
 		
 		CVector vehAndWheelDist = wheelPos - veh->GetPosition();
 		veh->ApplyTurnForce(CVector(0.0f, 0.0f, 50.0f), vehAndWheelDist);
 
-		if (veh == FindPlayerVehicle()) {
-			CPad::GetPad(0)->StartShake(300, 70);
-		}
+		ShakePadOfDriver(veh);
 	}
 }
 
@@ -655,13 +728,19 @@ MakeTyresOfCarMuddy(CPed *ped, CVehicle *veh)
 	}
 }
 
+static bool
+PassesQuickly(CPed *ped, CVehicle *veh)
+{
+	return Abs(ped->GetPosition().y - veh->GetPosition().y) < 10.0f
+		&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f;
+}
+
 static void
 MakeTyresMuddyWhenNear(CPed *ped, CVehicle *veh)
 {
 	if (Abs(ped->GetPosition().x - veh->GetPosition().x) < 10.0f) {
 
-		if (Abs(ped->GetPosition().y - veh->GetPosition().y) < 10.0f
-			&& veh->m_vecMoveSpeed.MagnitudeSqr2D() > 0.05f) {
+		if (PassesQuickly(ped, veh)) {
 
 			MakeTyresOfCarMuddy(ped, veh);
 		}

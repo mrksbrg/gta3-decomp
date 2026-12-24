@@ -6,6 +6,25 @@
 #include "Ped.h"
 #include "Automobile.h"
 
+static bool
+HasOpened(CDoor &door, float wasClosed)
+{
+	return wasClosed && door.RetAngleWhenClosed() != door.m_fAngle;
+}
+
+static bool
+HasClosed(float wasClosed, float openRatio)
+{
+	return !wasClosed && openRatio == 0.0f;
+}
+
+static void
+StopSwinging(CAutomobile *car, eDoors door)
+{
+	if(car->Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING)
+		car->Damage.SetDoorStatus(door, DOOR_STATUS_OK);	// huh?
+}
+
 void
 CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 {
@@ -22,7 +41,7 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 
 	Doors[door].Open(openRatio);
 
-	if(wasClosed && Doors[door].RetAngleWhenClosed() != Doors[door].m_fAngle){
+	if(HasOpened(Doors[door], wasClosed)){
 		// door opened
 		HideAllComps();
 		// turn off angle cull for swinging door
@@ -30,10 +49,9 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_DOOR_OPEN_BONNET + door, 0.0f);
 	}
 
-	if(!wasClosed && openRatio == 0.0f){
+	if(HasClosed(wasClosed, openRatio)){
 		// door closed
-		if(Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING)
-			Damage.SetDoorStatus(door, DOOR_STATUS_OK);	// huh?
+		StopSwinging(this, door);
 		ShowAllComps();
 		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_DOOR_CLOSE_BONNET + door, 0.0f);
 	}
@@ -44,9 +62,15 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 	mat.UpdateRW();
 }
 
+static bool
+IsBetween(float time, float start, float end)
+{
+	return time > start && time < end;
+}
+
 inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
-	if(time > start && time < end){
+	if(IsBetween(time, start, end)){
 		float ratio = (time - start)/(end - start);
 		if(car->Doors[door].GetAngleOpenRatio() < ratio)
 			car->OpenDoor(component, door, ratio);
@@ -57,7 +81,7 @@ inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors 
 
 inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
 {
-	if(time > start && time < end){
+	if(IsBetween(time, start, end)){
 		float ratio = 1.0f - (time - start)/(end - start);
 		if(car->Doors[door].GetAngleOpenRatio() > ratio)
 			car->OpenDoor(component, door, ratio);
@@ -68,12 +92,12 @@ inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors
 
 inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float mid, float end)
 {
-	if(time > start && time < mid){
+	if(IsBetween(time, start, mid)){
 		// open
 		float ratio = (time - start)/(mid - start);
 		if(car->Doors[door].GetAngleOpenRatio() < ratio)
 			car->OpenDoor(component, door, ratio);
-	}else if(time > mid && time < end){
+	}else if(IsBetween(time, mid, end)){
 		// close
 		float ratio = 1.0f - (time - mid)/(end - mid);
 		if(car->Doors[door].GetAngleOpenRatio() > ratio)
@@ -160,11 +184,15 @@ CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
 	}
 }
 
-bool
-CAutomobile::IsDoorReady(eDoors door)
+static bool
+IsOutOfUse(CAutomobile *car, eDoors door)
 {
-	if(Doors[door].IsClosed() || IsDoorMissing(door))
-		return true;
+	return car->Doors[door].IsClosed() || car->IsDoorMissing(door);
+}
+
+static int
+FindDoorFlag(eDoors door)
+{
 	int doorflag = 0;
 	switch(door){
 	case DOOR_FRONT_LEFT: doorflag = CAR_DOOR_FLAG_LF; break;
@@ -173,6 +201,16 @@ CAutomobile::IsDoorReady(eDoors door)
 	case DOOR_REAR_RIGHT: doorflag = CAR_DOOR_FLAG_RR; break;
 	default: break;
 	}
+	return doorflag;
+}
+
+bool
+CAutomobile::IsDoorReady(eDoors door)
+{
+	if(IsOutOfUse(this, door))
+		return true;
+	int doorflag = 0;
+	doorflag = FindDoorFlag(door);
 	return (doorflag & m_nGettingInFlags) == 0;
 }
 
@@ -240,6 +278,15 @@ AddDoorOffset(CAutomobile *car, uint32 component, CVector *doorOffset, CVector &
 	}
 }
 
+static void
+RaiseForUpsideDownCar(CAutomobile *car, CVector &seatPos, CVector &doorPos)
+{
+	if(car->GetUp().z < 0.0f){
+		seatPos.z += 0.5f;
+		doorPos.z += 0.5f;
+	}
+}
+
 bool
 CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 {
@@ -254,10 +301,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	CVector doorPos = CPed::GetPositionToOpenCarDoor(this, component);
 	AddDoorOffset(this, component, doorOffset, doorPos);
 
-	if(GetUp().z < 0.0f){
-		seatPos.z += 0.5f;
-		doorPos.z += 0.5f;
-	}
+	RaiseForUpsideDownCar(this, seatPos, doorPos);
 
 	CVector dist = doorPos - seatPos;
 
@@ -281,11 +325,18 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	return true;
 }
 
-void
-CAutomobile::SetBusDoorTimer(uint32 timer, uint8 type)
+static uint32
+GetMinimumTimer(uint32 timer)
 {
 	if(timer < 1000)
 		timer = 1000;
+	return timer;
+}
+
+void
+CAutomobile::SetBusDoorTimer(uint32 timer, uint8 type)
+{
+	timer = GetMinimumTimer(timer);
 	if(type == 0)
 		// open and close
 		m_nBusDoorTimerStart = CTimer::GetTimeInMilliseconds();
@@ -318,10 +369,16 @@ FinishClosingBusDoors(CAutomobile *car)
 	car->m_nBusDoorTimerEnd = 0;
 }
 
+static bool
+IsTimeToCloseBusDoors(CAutomobile *car)
+{
+	return car->m_nBusDoorTimerEnd != 0 && CTimer::GetTimeInMilliseconds() > car->m_nBusDoorTimerEnd-500;
+}
+
 static void
 CloseBusDoorsAfterTimer(CAutomobile *car)
 {
-	if(car->m_nBusDoorTimerEnd != 0 && CTimer::GetTimeInMilliseconds() > car->m_nBusDoorTimerEnd-500){
+	if(IsTimeToCloseBusDoors(car)){
 		// close door
 		if(!car->IsDoorMissing(DOOR_FRONT_LEFT) && (car->m_nGettingInFlags & CAR_DOOR_FLAG_LF) == 0){
 			CloseBusDoor(car, CAR_DOOR_LF, DOOR_FRONT_LEFT);
@@ -333,6 +390,14 @@ CloseBusDoorsAfterTimer(CAutomobile *car)
 	}
 }
 
+static void
+FinishBusStop(CAutomobile *car)
+{
+	if(car->m_nBusDoorTimerStart){
+		FinishClosingBusDoors(car);
+	}
+}
+
 void
 CAutomobile::ProcessAutoBusDoors(void)
 {
@@ -340,9 +405,7 @@ CAutomobile::ProcessAutoBusDoors(void)
 		CloseBusDoorsAfterTimer(this);
 	}else{
 		// ended
-		if(m_nBusDoorTimerStart){
-			FinishClosingBusDoors(this);
-		}
+		FinishBusStop(this);
 	}
 }
 

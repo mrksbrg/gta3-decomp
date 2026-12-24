@@ -17,6 +17,47 @@
 #include "Physical.h"
 #include "Bike.h"
 
+static void
+PushBackPed(CPhysical *B, CVector &fB, float speedA, bool ispedcontactA)
+{
+	if(!B->bInfiniteMass){
+		if(fB.z < 0.0f){
+			fB.z = 0.0f;
+			if(Abs(speedA) < 0.01f)
+				fB *= 0.5f;
+		}
+		if(ispedcontactA){
+			fB.x *= 2.0f;
+			fB.y *= 2.0f;
+		}
+		B->ApplyMoveForce(fB);
+	}
+}
+
+static void
+PushOffObject(CPhysical *A, CColPoint &colpoint, const CVector &pointposA, float impulseA)
+{
+	CVector f = colpoint.GetNormal() * impulseA;
+	if(A->IsVehicle() && colpoint.normal.z < 0.7f)
+		f.z *= 0.3f;
+	if(!A->bInfiniteMass){
+		A->ApplyMoveForce(f);
+		if(!A->IsVehicle() || !CWorld::bNoMoreCollisionTorque)
+			A->ApplyTurnForce(f, pointposA);
+	}
+}
+
+static void
+PushBody(CPhysical *B, const CVector &fB, const CVector &pointposB)
+{
+	if(!B->bInfiniteMass){
+		if(B->bIsInSafePosition)
+			B->UnsetIsInSafePosition();
+		B->ApplyMoveForce(fB);
+		B->ApplyTurnForce(fB, pointposB);
+	}
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -117,14 +158,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					}else{
 						if(IsGlass(B->GetModelIndex()))
 							CGlass::WindowRespondsToSoftCollision(B, impulseA);
-						CVector f = colpoint.GetNormal() * impulseA;
-						if(A->IsVehicle() && colpoint.normal.z < 0.7f)
-							f.z *= 0.3f;
-						if(!A->bInfiniteMass){
-							A->ApplyMoveForce(f);
-							if(!A->IsVehicle() || !CWorld::bNoMoreCollisionTorque)
-								A->ApplyTurnForce(f, pointposA);
-						}
+						PushOffObject(A, colpoint, pointposA, impulseA);
 						return true;
 					}
 				}else if(!B->bInfiniteMass)
@@ -220,18 +254,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 				A->ApplyMoveForce(fA);
 				A->ApplyTurnForce(fA, pointposA);
 			}
-			if(!B->bInfiniteMass){
-				if(fB.z < 0.0f){
-					fB.z = 0.0f;
-					if(Abs(speedA) < 0.01f)
-						fB *= 0.5f;
-				}
-				if(ispedcontactA){
-					fB.x *= 2.0f;
-					fB.y *= 2.0f;
-				}
-				B->ApplyMoveForce(fB);
-			}
+			PushBackPed(B, fB, speedA, ispedcontactA);
 			return true;
 		}
 	}else{
@@ -288,16 +311,19 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 				A->ApplyMoveForce(fA);
 				A->ApplyTurnForce(fA, pointposA);
 			}
-			if(!B->bInfiniteMass){
-				if(B->bIsInSafePosition)
-					B->UnsetIsInSafePosition();
-				B->ApplyMoveForce(fB);
-				B->ApplyTurnForce(fB, pointposB);
-			}
+			PushBody(B, fB, pointposB);
 			return true;
 		}
 	}
 	return false;
+}
+
+static bool
+IsSlowerThan(CPhysical *body, float minspeed)
+{
+	return Abs(body->m_vecMoveSpeed.x) < minspeed &&
+	          Abs(body->m_vecMoveSpeed.y) < minspeed &&
+	          Abs(body->m_vecMoveSpeed.z) < minspeed*2.0f;
 }
 
 bool
@@ -327,9 +353,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 			if((IsObject() || IsVehicle() && GetUp().z < -0.3f) &&
 #endif
 			   !bHasContacted &&
-			   Abs(m_vecMoveSpeed.x) < minspeed &&
-			   Abs(m_vecMoveSpeed.y) < minspeed &&
-			   Abs(m_vecMoveSpeed.z) < minspeed*2.0f)
+			   IsSlowerThan(this, minspeed))
 				e = -1.0f;
 			else
 				e = -(m_fElasticity + 1.0f);

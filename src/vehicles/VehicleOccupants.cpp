@@ -43,19 +43,25 @@ CanLeaveRightFront(CVehicle *vehicle)
 		vehicle->IsRoomForPedToLeaveCar(CAR_DOOR_RF, nil);
 }
 
+static bool
+IsSeatOpen(CVehicle *vehicle, int seat, int32 doorFlag)
+{
+	return !vehicle->pPassengers[seat] && !(vehicle->m_nGettingInFlags & doorFlag);
+}
+
 bool
 CVehicle::ShufflePassengersToMakeSpace(void)
 {
 	if (m_nNumPassengers >= m_nNumMaxPassengers)
 		return false;
 	if (CanLeaveLeftRear(this)) {
-		if (!pPassengers[2] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RR)) {
+		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
 			pPassengers[2] = pPassengers[1];
 			pPassengers[1] = nil;
 			pPassengers[2]->m_vehDoor = CAR_DOOR_RR;
 			return true;
 		}
-		if (!pPassengers[0] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
+		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
 			pPassengers[0] = pPassengers[1];
 			pPassengers[1] = nil;
 			pPassengers[0]->m_vehDoor = CAR_DOOR_RF;
@@ -64,13 +70,13 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		return false;
 	}
 	if (CanLeaveRightRear(this)) {
-		if (!pPassengers[1] && !(m_nGettingInFlags & CAR_DOOR_FLAG_LR)) {
+		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
 			pPassengers[1] = pPassengers[2];
 			pPassengers[2] = nil;
 			pPassengers[1]->m_vehDoor = CAR_DOOR_LR;
 			return true;
 		}
-		if (!pPassengers[0] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RF)) {
+		if (IsSeatOpen(this, 0, CAR_DOOR_FLAG_RF)) {
 			pPassengers[0] = pPassengers[2];
 			pPassengers[2] = nil;
 			pPassengers[0]->m_vehDoor = CAR_DOOR_RF;
@@ -79,13 +85,13 @@ CVehicle::ShufflePassengersToMakeSpace(void)
 		return false;
 	}
 	if (CanLeaveRightFront(this)) {
-		if (!pPassengers[1] && !(m_nGettingInFlags & CAR_DOOR_FLAG_LR)) {
+		if (IsSeatOpen(this, 1, CAR_DOOR_FLAG_LR)) {
 			pPassengers[1] = pPassengers[0];
 			pPassengers[0] = nil;
 			pPassengers[1]->m_vehDoor = CAR_DOOR_LR;
 			return true;
 		}
-		if (!pPassengers[2] && !(m_nGettingInFlags & CAR_DOOR_FLAG_RR)) {
+		if (IsSeatOpen(this, 2, CAR_DOOR_FLAG_RR)) {
 			pPassengers[2] = pPassengers[0];
 			pPassengers[0] = nil;
 			pPassengers[2]->m_vehDoor = CAR_DOOR_RR;
@@ -134,12 +140,18 @@ IsNotDrivingOrDead(CPed *ped)
 		ped->GetPedState() != PED_DEAD;
 }
 
+static bool
+IsSomeoneGettingInOrOut(CVehicle *vehicle)
+{
+	return vehicle->m_nNumGettingIn || vehicle->m_nGettingOutFlags;
+}
+
 bool
 CVehicle::CanBeDeleted(void)
 {
 	int i;
 
-	if(m_nNumGettingIn || m_nGettingOutFlags)
+	if(IsSomeoneGettingInOrOut(this))
 		return false;
 
 	if(pDriver){
@@ -181,15 +193,27 @@ IsLockedForPeds(CVehicle *vehicle)
 		vehicle->m_nDoorLock == CARLOCK_LOCKED_PLAYER_INSIDE;
 }
 
+static bool
+IsLockedForAll(CVehicle *vehicle)
+{
+	return vehicle->m_nDoorLock == CARLOCK_LOCKED ||
+	   IsLockedForPeds(vehicle);
+}
+
 bool
 CVehicle::CanPedOpenLocks(CPed *ped)
 {
-	if(m_nDoorLock == CARLOCK_LOCKED ||
-	   IsLockedForPeds(this))
+	if(IsLockedForAll(this))
 		return false;
 	if(ped->IsPlayer() && m_nDoorLock == CARLOCK_LOCKOUT_PLAYER_ONLY)
 		return false;
 	return true;
+}
+
+static bool
+IsMovingFast(CVehicle *vehicle)
+{
+	return vehicle->m_vecMoveSpeed.MagnitudeSqr() > sq(0.2f);
 }
 
 bool
@@ -198,7 +222,7 @@ CVehicle::CanPedEnterCar(void)
 	// can't enter when car is on side
 	if(GetUp().z > 0.1f || GetUp().z < -0.1f){
 		// also when car is moving too fast
-		if(m_vecMoveSpeed.MagnitudeSqr() > sq(0.2f))
+		if(IsMovingFast(this))
 			return false;
 		if(m_vecTurnSpeed.MagnitudeSqr() > sq(0.2f))
 			return false;
@@ -215,6 +239,14 @@ IsTurningAtAll(CVehicle *vehicle)
 		Abs(vehicle->m_vecTurnSpeed.z) >= 0.01f;
 }
 
+static bool
+IsTurningFast(CVehicle *vehicle)
+{
+	return Abs(vehicle->m_vecTurnSpeed.x) > 0.01f ||
+	   Abs(vehicle->m_vecTurnSpeed.y) > 0.01f ||
+	   Abs(vehicle->m_vecTurnSpeed.z) > 0.01f;
+}
+
 bool
 CVehicle::CanPedExitCar(void)
 {
@@ -228,9 +260,7 @@ CVehicle::CanPedExitCar(void)
 		if(m_vecMoveSpeed.MagnitudeSqr() > 0.005f)
 			return false;
 		// if car is slow enough, check turn speed
-		if(Abs(m_vecTurnSpeed.x) > 0.01f ||
-		   Abs(m_vecTurnSpeed.y) > 0.01f ||
-		   Abs(m_vecTurnSpeed.z) > 0.01f)
+		if(IsTurningFast(this))
 			return false;
 		return true;
 	}else{
@@ -281,6 +311,12 @@ CVehicle::SetupPassenger(int n)
 	return pPassengers[n];
 }
 
+static bool
+IsOtherTaxi(CVehicle *veh)
+{
+	return veh->GetModelIndex() == MI_CABBIE || veh->GetModelIndex() == MI_BORGNINE;
+}
+
 static void
 GiveFreebie(CVehicle *veh, CPed *driver)
 {
@@ -292,8 +328,23 @@ GiveFreebie(CVehicle *veh, CPed *driver)
 		driver->GiveWeapon(WEAPONTYPE_SHOTGUN, 5);
 	else if(veh->GetModelIndex() == MI_ENFORCER)
 		driver->m_fArmour = Max(driver->m_fArmour, 100.0f);
-	else if(veh->GetModelIndex() == MI_CABBIE || veh->GetModelIndex() == MI_BORGNINE)
+	else if(IsOtherTaxi(veh))
 		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += 25;
+}
+
+static void
+PushDownBy(CVehicle *vehicle, CPed *ped)
+{
+	vehicle->ApplyTurnForce(0.0f, 0.0f, -0.2f*ped->m_fMass,
+		ped->GetPosition().x - vehicle->GetPosition().x,
+		ped->GetPosition().y - vehicle->GetPosition().y,
+		0.0f);
+}
+
+static bool
+IsPlayerInFreebieCar(CVehicle *vehicle, CPed *driver)
+{
+	return vehicle->bFreebies && driver == FindPlayerPed();
 }
 
 void
@@ -302,15 +353,19 @@ CVehicle::SetDriver(CPed *driver)
 	pDriver = driver;
 	pDriver->RegisterReference((CEntity**)&pDriver);
 
-	if(bFreebies && driver == FindPlayerPed()){
+	if(IsPlayerInFreebieCar(this, driver)){
 		GiveFreebie(this, driver);
 		bFreebies = false;
 	}
 
-	ApplyTurnForce(0.0f, 0.0f, -0.2f*driver->m_fMass,
-		driver->GetPosition().x - GetPosition().x,
-		driver->GetPosition().y - GetPosition().y,
-		0.0f);
+	PushDownBy(this, driver);
+}
+
+static void
+SeatPassenger(CVehicle *vehicle, CPed *passenger, int n)
+{
+	vehicle->pPassengers[n] = passenger;
+	vehicle->m_nNumPassengers++;
 }
 
 bool
@@ -318,15 +373,11 @@ CVehicle::AddPassenger(CPed *passenger)
 {
 	int i;
 
-	ApplyTurnForce(0.0f, 0.0f, -0.2f*passenger->m_fMass,
-		passenger->GetPosition().x - GetPosition().x,
-		passenger->GetPosition().y - GetPosition().y,
-		0.0f);
+	PushDownBy(this, passenger);
 
 	for(i = 0; i < m_nNumMaxPassengers; i++)
 		if(pPassengers[i] == nil){
-			pPassengers[i] = passenger;
-			m_nNumPassengers++;
+			SeatPassenger(this, passenger, i);
 			return true;
 		}
 	return false;
@@ -344,14 +395,10 @@ CVehicle::AddPassenger(CPed *passenger, uint8 n)
 	if(bIsBus)
 		return AddPassenger(passenger);
 
-	ApplyTurnForce(0.0f, 0.0f, -0.2f*passenger->m_fMass,
-		passenger->GetPosition().x - GetPosition().x,
-		passenger->GetPosition().y - GetPosition().y,
-		0.0f);
+	PushDownBy(this, passenger);
 
 	if(IsSeatFree(this, n)){
-		pPassengers[n] = passenger;
-		m_nNumPassengers++;
+		SeatPassenger(this, passenger, n);
 		return true;
 	}
 	return false;
@@ -367,14 +414,20 @@ CVehicle::RemoveDriver(void)
 	pDriver = nil;
 }
 
+static void
+ForgetPassenger(CVehicle *vehicle, int i)
+{
+	vehicle->pPassengers[i] = nil;
+	vehicle->m_nNumPassengers--;
+}
+
 void
 CVehicle::RemovePassenger(CPed *p)
 {
 	if (IsTrain()){
 		for (int i = 0; i < ARRAY_SIZE(pPassengers); i++){
 			if (pPassengers[i] == p) {
-				pPassengers[i] = nil;
-				m_nNumPassengers--;
+				ForgetPassenger(this, i);
 				return;
 			}
 		}
@@ -382,8 +435,7 @@ CVehicle::RemovePassenger(CPed *p)
 	}
 	for (int i = 0; i < m_nNumMaxPassengers; i++){
 		if (pPassengers[i] == p){
-			pPassengers[i] = nil;
-			m_nNumPassengers--;
+			ForgetPassenger(this, i);
 			return;
 		}
 	}

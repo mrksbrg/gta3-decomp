@@ -28,6 +28,18 @@
 extern uint32 TimerForCamInterpolation;
 
 static void
+GrabVehicle(CCrane *crane)
+{
+	crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT;
+	crane->m_vecHookVelocity *= 0.4f;
+	crane->m_pVehiclePickedUp->bLightsOn = false;
+	crane->m_pVehiclePickedUp->bUsesCollision = false;
+	if (crane->m_bIsCrusher)
+		crane->m_pVehiclePickedUp->bCollisionProof = true;
+	DMAudio.PlayOneShot(crane->m_nAudioEntity, SOUND_CRANE_PICKUP, 0.0f);
+}
+
+static void
 ReachForVehicle(CCrane *crane)
 {
 	float fAngle, fOffset, fHeight;
@@ -40,14 +52,17 @@ ReachForVehicle(CCrane *crane)
 		CVector distance = crane->m_pVehiclePickedUp->GetPosition() - crane->m_vecHookCurPos;
 		distance.z += crane->m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;
 		if (distance.MagnitudeSqr() < SQR(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
-			crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET_ONLY_HEIGHT;
-			crane->m_vecHookVelocity *= 0.4f;
-			crane->m_pVehiclePickedUp->bLightsOn = false;
-			crane->m_pVehiclePickedUp->bUsesCollision = false;
-			if (crane->m_bIsCrusher)
-				crane->m_pVehiclePickedUp->bCollisionProof = true;
-			DMAudio.PlayOneShot(crane->m_nAudioEntity, SOUND_CRANE_PICKUP, 0.0f);
+			GrabVehicle(crane);
 		}
+	}
+}
+
+static void
+RewardForVehicle()
+{
+	if (!CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()) {
+		CWorld::Players[CWorld::PlayerInFocus].m_nMoney += CAR_REWARD_MILITARY_CRANE;
+		CGarages::TriggerMessage("GA_10", CAR_REWARD_MILITARY_CRANE, MESSAGE_SHOW_DURATION, -1);
 	}
 }
 
@@ -59,10 +74,7 @@ DeliverVehicle(CCrane *crane)
 	++crane->m_nVehiclesCollected;
 	if (crane->m_bIsMilitaryCrane) {
 		CCranes::RegisterCarForMilitaryCrane(crane->m_pVehiclePickedUp->GetModelIndex());
-		if (!CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()) {
-			CWorld::Players[CWorld::PlayerInFocus].m_nMoney += CAR_REWARD_MILITARY_CRANE;
-			CGarages::TriggerMessage("GA_10", CAR_REWARD_MILITARY_CRANE, MESSAGE_SHOW_DURATION, -1);
-		}
+		RewardForVehicle();
 		CWorld::Remove(crane->m_pVehiclePickedUp);
 		delete crane->m_pVehiclePickedUp;
 	}
@@ -89,6 +101,13 @@ TurnHookForwards(CCrane *crane, float angle)
 }
 
 static void
+KeepHookAnglePositive(CCrane *crane)
+{
+	if (crane->m_fHookAngle < 0.0f)
+		crane->m_fHookAngle += TWOPI;
+}
+
+static void
 SwingHook(CCrane *crane)
 {
 	int16 rnd = (crane->m_pCraneEntity->m_randomSeed + (CTimer::GetTimeInMilliseconds() >> 11)) & 0xF;
@@ -96,8 +115,7 @@ SwingHook(CCrane *crane)
 	// a bit awkward: why there are 4 periods for -= and 6 for +=? is it a bug?
 	if (rnd < 4) {
 		crane->m_fHookAngle -= OSCILLATION_SPEED * CTimer::GetTimeStep();
-		if (crane->m_fHookAngle < 0.0f)
-			crane->m_fHookAngle += TWOPI;
+		KeepHookAnglePositive(crane);
 	}
 	else if (rnd > 5 && rnd < 12) {
 		TurnHookForwards(crane, OSCILLATION_SPEED * CTimer::GetTimeStep());
@@ -134,15 +152,36 @@ MoveHook(CCrane *crane, const CVector &vecHook)
 	}
 }
 
+static bool
+LeavesVehicleBehind(CCrane *crane, float fDistanceFromPlayer)
+{
+	return fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !crane->m_bWasMilitaryCrane;
+}
+
 static void
 DropWhenPlayerIsFarAway(CCrane *crane, float fDistanceFromPlayer)
 {
-	if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !crane->m_bWasMilitaryCrane) {
+	if (LeavesVehicleBehind(crane, fDistanceFromPlayer)) {
 		crane->m_nCraneState = CCrane::DROPPING_TARGET;
 		if (crane->m_pVehiclePickedUp) {
 			DeliverVehicle(crane);
 		}
 		crane->m_pVehiclePickedUp = nil;
+	}
+}
+
+static bool
+CarriesNoFreeVehicle(CCrane *crane)
+{
+	return !crane->m_pVehiclePickedUp || crane->m_pVehiclePickedUp->pDriver;
+}
+
+static void
+LetGoOfDrivenVehicle(CCrane *crane)
+{
+	if (CarriesNoFreeVehicle(crane)) {
+		crane->m_pVehiclePickedUp = nil;
+		crane->m_nCraneState = CCrane::IDLE;
 	}
 }
 
@@ -155,6 +194,31 @@ BringCarToDropoff(CCrane *crane)
 		float fDistanceFromPlayer = crane->m_pVehiclePickedUp ? ((CVector2D)FindPlayerCoors() - (CVector2D)crane->m_pVehiclePickedUp->GetPosition()).Magnitude() : 0.0f;
 		DropWhenPlayerIsFarAway(crane, fDistanceFromPlayer);
 	}
+}
+
+static bool
+HasLeftPickupArea(CCrane *crane)
+{
+	return crane->m_pVehiclePickedUp->GetPosition().x < crane->m_fPickupX1 ||
+		crane->m_pVehiclePickedUp->GetPosition().x > crane->m_fPickupX2 ||
+		crane->m_pVehiclePickedUp->GetPosition().y < crane->m_fPickupY1 ||
+		crane->m_pVehiclePickedUp->GetPosition().y > crane->m_fPickupY2;
+}
+
+static void
+SwingHookTowards(CCrane *crane, const CVector &vecHook)
+{
+	crane->m_vecHookVelocity += ((CVector2D)vecHook - (CVector2D)crane->m_vecHookCurPos) * CTimer::GetTimeStep() * CRANE_MOVEMENT_SPEED;
+	crane->m_vecHookVelocity *= Pow(0.98f, CTimer::GetTimeStep());
+	crane->m_vecHookCurPos.x += crane->m_vecHookVelocity.x * CTimer::GetTimeStep();
+	crane->m_vecHookCurPos.y += crane->m_vecHookVelocity.y * CTimer::GetTimeStep();
+}
+
+static void
+FinishDropoff(CCrane *crane)
+{
+	crane->m_nCraneState = CCrane::IDLE;
+	crane->m_nTimeForNextCheck = CTimer::GetTimeInMilliseconds() + 10000;
 }
 
 void CCrane::Update(void)
@@ -193,10 +257,7 @@ void CCrane::Update(void)
 			break;
 		case GOING_TOWARDS_TARGET:
 			if (m_pVehiclePickedUp){
-				if (m_pVehiclePickedUp->GetPosition().x < m_fPickupX1 ||
-					m_pVehiclePickedUp->GetPosition().x > m_fPickupX2 ||
-					m_pVehiclePickedUp->GetPosition().y < m_fPickupY1 ||
-					m_pVehiclePickedUp->GetPosition().y > m_fPickupY2 ||
+				if (HasLeftPickupArea(this) ||
 					m_pVehiclePickedUp->pDriver ||
 					Abs(m_pVehiclePickedUp->GetMoveSpeed().x) > CAR_MOVING_SPEED_THRESHOLD ||
 					Abs(m_pVehiclePickedUp->GetMoveSpeed().y) > CAR_MOVING_SPEED_THRESHOLD ||
@@ -220,20 +281,14 @@ void CCrane::Update(void)
 			RotateCarriedCarProperly();
 			if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, GetHeightToDropoff(), CRANE_SLOWDOWN_MULTIPLIER))
 				m_nCraneState = ROTATING_TARGET;
-			if (!m_pVehiclePickedUp || m_pVehiclePickedUp->pDriver) {
-				m_pVehiclePickedUp = nil;
-				m_nCraneState = IDLE;
-			}
+			LetGoOfDrivenVehicle(this);
 			break;
 		case GOING_TOWARDS_TARGET_ONLY_HEIGHT:
 			RotateCarriedCarProperly();
 			if (GoTowardsHeightTarget(GetHeightToPickupHeight(), CRANE_SLOWDOWN_MULTIPLIER))
 				m_nCraneState = LIFTING_TARGET;
 			TimerForCamInterpolation = CTimer::GetTimeInMilliseconds();
-			if (!m_pVehiclePickedUp || m_pVehiclePickedUp->pDriver) {
-				m_pVehiclePickedUp = nil;
-				m_nCraneState = IDLE;
-			}
+			LetGoOfDrivenVehicle(this);
 			break;
 		case ROTATING_TARGET:
 		{
@@ -242,8 +297,7 @@ void CCrane::Update(void)
 		}
 		case DROPPING_TARGET:
 			if (GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, GetHeightToDropoffHeight(), CRANE_SLOWDOWN_MULTIPLIER)) {
-				m_nCraneState = IDLE;
-				m_nTimeForNextCheck = CTimer::GetTimeInMilliseconds() + 10000;
+				FinishDropoff(this);
 			}
 			break;
 		default:
@@ -251,10 +305,7 @@ void CCrane::Update(void)
 		}
 		CVector vecHook;
 		CalcHookCoordinates(&vecHook.x, &vecHook.y, &vecHook.z);
-		m_vecHookVelocity += ((CVector2D)vecHook - (CVector2D)m_vecHookCurPos) * CTimer::GetTimeStep() * CRANE_MOVEMENT_SPEED;
-		m_vecHookVelocity *= Pow(0.98f, CTimer::GetTimeStep());
-		m_vecHookCurPos.x += m_vecHookVelocity.x * CTimer::GetTimeStep();
-		m_vecHookCurPos.y += m_vecHookVelocity.y * CTimer::GetTimeStep();
+		SwingHookTowards(this, vecHook);
 		MoveHook(this, vecHook);
 	}
 	else {
@@ -266,6 +317,16 @@ void CCrane::Update(void)
 	SetHookMatrix();
 }
 
+static float
+LimitToQuarterTurn(float fAngleDelta)
+{
+	while (fAngleDelta < -HALFPI)
+		fAngleDelta += PI;
+	while (fAngleDelta > HALFPI)
+		fAngleDelta -= PI;
+	return fAngleDelta;
+}
+
 bool CCrane::RotateCarriedCarProperly()
 {
 	if (m_fDropoffHeading <= 0.0f)
@@ -273,10 +334,7 @@ bool CCrane::RotateCarriedCarProperly()
 	if (!m_pVehiclePickedUp)
 		return true;
 	float fAngleDelta = m_fDropoffHeading - CGeneral::GetATanOfXY(m_pVehiclePickedUp->GetForward().x, m_pVehiclePickedUp->GetForward().y);
-	while (fAngleDelta < -HALFPI)
-		fAngleDelta += PI;
-	while (fAngleDelta > HALFPI)
-		fAngleDelta -= PI;
+	fAngleDelta = LimitToQuarterTurn(fAngleDelta);
 	float fDeltaThisFrame = CAR_ROTATION_SPEED * CTimer::GetTimeStep();
 	if (Abs(fAngleDelta) <= fDeltaThisFrame) // no rotation is actually applied?
 		return true;
@@ -284,15 +342,22 @@ bool CCrane::RotateCarriedCarProperly()
 	return false;
 }
 
+static float
+LimitToHalfTurn(float fHookAngleDelta)
+{
+	while (fHookAngleDelta > PI)
+		fHookAngleDelta -= TWOPI;
+	while (fHookAngleDelta < -PI)
+		fHookAngleDelta += TWOPI;
+	return fHookAngleDelta;
+}
+
 static bool
 TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 {
 	bool bAngleMovementFinished;
 	float fHookAngleDelta = fAngleToTarget - crane->m_fHookAngle;
-	while (fHookAngleDelta > PI)
-		fHookAngleDelta -= TWOPI;
-	while (fHookAngleDelta < -PI)
-		fHookAngleDelta += TWOPI;
+	fHookAngleDelta = LimitToHalfTurn(fHookAngleDelta);
 	float fHookAngleChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_ANGLE_MOVEMENT_SPEED;
 	if (Abs(fHookAngleDelta) < fHookAngleChangeThisFrame) {
 		crane->m_fHookAngle = fAngleToTarget;
@@ -300,8 +365,7 @@ TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 	} else {
 		if (fHookAngleDelta < 0.0f) {
 			crane->m_fHookAngle -= fHookAngleChangeThisFrame;
-			if (crane->m_fHookAngle < 0.0f)
-				crane->m_fHookAngle += TWOPI;
+			KeepHookAnglePositive(crane);
 		}
 		else {
 			TurnHookForwards(crane, fHookAngleChangeThisFrame);
@@ -310,6 +374,15 @@ TurnHook(CCrane *crane, float fAngleToTarget, float fSpeedMultiplier)
 	}
 
 	return bAngleMovementFinished;
+}
+
+static void
+MoveHookOffset(CCrane *crane, float fHookOffsetDelta, float fHookOffsetChangeThisFrame)
+{
+	if (fHookOffsetDelta < 0.0f)
+		crane->m_fHookOffset -= fHookOffsetChangeThisFrame;
+	else
+		crane->m_fHookOffset += fHookOffsetChangeThisFrame;
 }
 
 bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier)
@@ -322,14 +395,20 @@ bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, floa
 		m_fHookOffset = fDistanceToTarget;
 		bOffsetMovementFinished = true;
 	} else {
-		if (fHookOffsetDelta < 0.0f)
-			m_fHookOffset -= fHookOffsetChangeThisFrame;
-		else
-			m_fHookOffset += fHookOffsetChangeThisFrame;
+		MoveHookOffset(this, fHookOffsetDelta, fHookOffsetChangeThisFrame);
 		bOffsetMovementFinished = false;
 	}
 	bHeightMovementFinished = GoTowardsHeightTarget(fTargetHeight, fSpeedMultiplier);
 	return bAngleMovementFinished && bOffsetMovementFinished && bHeightMovementFinished;
+}
+
+static void
+MoveHookHeight(CCrane *crane, float fHookHeightDelta, float fHookHeightChangeThisFrame)
+{
+	if (fHookHeightDelta < 0.0f)
+		crane->m_fHookHeight -= fHookHeightChangeThisFrame;
+	else
+		crane->m_fHookHeight += fHookHeightChangeThisFrame;
 }
 
 bool CCrane::GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier)
@@ -341,10 +420,7 @@ bool CCrane::GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier)
 		m_fHookHeight = fTargetHeight;
 		bHeightMovementFinished = true;
 	} else {
-		if (fHookHeightDelta < 0.0f)
-			m_fHookHeight -= fHookHeightChangeThisFrame;
-		else
-			m_fHookHeight += fHookHeightChangeThisFrame;
+		MoveHookHeight(this, fHookHeightDelta, fHookHeightChangeThisFrame);
 		bHeightMovementFinished = false;
 	}
 	return bHeightMovementFinished;

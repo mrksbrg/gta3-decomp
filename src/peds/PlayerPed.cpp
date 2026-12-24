@@ -125,10 +125,16 @@ CPlayerPed::AnnoyPlayerPed(bool annoyedByPassingEntity)
 	}
 }
 
+static bool
+HasAdrenaline(CPlayerPed *player)
+{
+	return player->m_bAdrenalineActive && player->m_nAdrenalineTime != 0;
+}
+
 void
 CPlayerPed::ClearAdrenaline(void)
 {
-	if (m_bAdrenalineActive && m_nAdrenalineTime != 0) {
+	if (HasAdrenaline(this)) {
 		m_nAdrenalineTime = 0;
 		CTimer::SetTimeScale(1.0f);
 	}
@@ -170,6 +176,15 @@ CPlayerPed::ReactivatePlayerPed(int32 index)
 	CWorld::Add(CWorld::Players[index].m_pPed);
 }
 
+static void
+FinishWeaponAnim(CAnimBlendAssociation *weaponAnim)
+{
+	if (weaponAnim) {
+		weaponAnim->SetRun();
+		weaponAnim->flags |= ASSOC_FADEOUTWHENDONE;
+	}
+}
+
 void
 CPlayerPed::MakeChangesForNewWeapon(int8 weapon)
 {
@@ -185,10 +200,7 @@ CPlayerPed::MakeChangesForNewWeapon(int8 weapon)
 		ClearWeaponTarget();
 
 	CAnimBlendAssociation *weaponAnim = RpAnimBlendClumpGetAssociation(GetClump(), CWeaponInfo::GetWeaponInfo(WEAPONTYPE_SNIPERRIFLE)->m_AnimToPlay);
-	if (weaponAnim) {
-		weaponAnim->SetRun();
-		weaponAnim->flags |= ASSOC_FADEOUTWHENDONE;
-	}
+	FinishWeaponAnim(weaponAnim);
 	TheCamera.ClearPlayerWeaponMode();
 }
 
@@ -268,10 +280,16 @@ SendPedAway(CPlayerPed *player, CPed *nearPed)
 	}
 }
 
+static bool
+IsRandomAndAlive(CPed *ped)
+{
+	return ped->CharCreatedBy == RANDOM_CHAR && !ped->DyingOrDead();
+}
+
 static void
 MakePedLeaveArea(CPlayerPed *player, CPed *nearPed)
 {
-	if (nearPed->CharCreatedBy == RANDOM_CHAR && !nearPed->DyingOrDead()) {
+	if (IsRandomAndAlive(nearPed)) {
 		if (nearPed->GetIsOnScreen()) {
 			SendPedAway(player, nearPed);
 		} else {
@@ -291,11 +309,17 @@ DriveAwayFromPlayer(CVehicle *veh, const CVector &playerPos)
 	veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
 }
 
+static bool
+IsNotOfPlayer(CVehicle *veh)
+{
+	return veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != STATUS_PLAYER_DISABLED;
+}
+
 static void
 MakeVehicleLeaveArea(CVehicle *veh, const CVector &playerPos)
 {
 	if (veh->VehicleCreatedBy != MISSION_VEHICLE) {
-		if (veh->GetStatus() != STATUS_PLAYER && veh->GetStatus() != STATUS_PLAYER_DISABLED) {
+		if (IsNotOfPlayer(veh)) {
 			if ((veh->GetPosition() - playerPos).MagnitudeSqr() > 25.0f) {
 				veh->AutoPilot.m_nTempAction = TEMPACT_WAIT;
 				veh->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 5000;
@@ -328,12 +352,18 @@ CPlayerPed::KeepAreaAroundPlayerClear(void)
 	}
 }
 
+static bool
+HasNoSmallGun(CPlayerPed *player)
+{
+	return player->GetWeapon()->m_eWeaponType != WEAPONTYPE_COLT45 && player->GetWeapon()->m_eWeaponType != WEAPONTYPE_UZI;
+}
+
 static void
 ChooseAnimGroupOfWeapon(CPlayerPed *player, AssocGroupId &groupToSet)
 {
 	if (player->GetWeapon()->m_eWeaponType == WEAPONTYPE_BASEBALLBAT) {
 		groupToSet = ASSOCGRP_PLAYERBBBAT;
-	} else if (player->GetWeapon()->m_eWeaponType != WEAPONTYPE_COLT45 && player->GetWeapon()->m_eWeaponType != WEAPONTYPE_UZI) {
+	} else if (HasNoSmallGun(player)) {
 		if (!player->GetWeapon()->IsType2Handed()) {
 			groupToSet = ASSOCGRP_PLAYER;
 		} else {
@@ -388,15 +418,21 @@ CPlayerPed::ProcessAnimGroups(void)
 	}
 }
 
+static bool
+IsBetween(float angle, float minAngle, float maxAngle)
+{
+	return angle > minAngle && angle < maxAngle;
+}
+
 static void
 LookWhereCameraLooks(CPlayerPed *player)
 {
 	player->m_lookTimer = 0;
 	float camAngle = CGeneral::LimitRadianAngle(TheCamera.Cams[TheCamera.ActiveCam].Front.Heading());
 	float angleBetweenPlayerAndCam = Abs(camAngle - player->m_fRotationCur);
-	if (player->m_nPedState != PED_ATTACK && angleBetweenPlayerAndCam > DEGTORAD(30.0f) && angleBetweenPlayerAndCam < DEGTORAD(330.0f)) {
+	if (player->m_nPedState != PED_ATTACK && IsBetween(angleBetweenPlayerAndCam, DEGTORAD(30.0f), DEGTORAD(330.0f))) {
 
-		if (angleBetweenPlayerAndCam > DEGTORAD(150.0f) && angleBetweenPlayerAndCam < DEGTORAD(210.0f)) {
+		if (IsBetween(angleBetweenPlayerAndCam, DEGTORAD(150.0f), DEGTORAD(210.0f))) {
 			float rightTurnAngle = CGeneral::LimitRadianAngle(player->m_fRotationCur - DEGTORAD(150.0f));
 			float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + player->m_fRotationCur);
 			if (player->m_fLookDirection == 999999.0f)
@@ -432,15 +468,27 @@ SetSpeedOfMoveState(CPlayerPed *player)
 	}
 }
 
+static bool
+IsStandingOnBoat(CPlayerPed *player)
+{
+	return player->m_pCurrentPhysSurface && player->m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)player->m_pCurrentPhysSurface)->IsBoat();
+}
+
+static bool
+IsBoat(CVehicle *veh)
+{
+	return veh && veh->IsBoat();
+}
+
 static void
 LookForBoatNearby(CPlayerPed *player)
 {
-	if (player->m_pCurrentPhysSurface && player->m_pCurrentPhysSurface->IsVehicle() && ((CVehicle*)player->m_pCurrentPhysSurface)->IsBoat()) {
+	if (IsStandingOnBoat(player)) {
 		player->bTryingToReachDryLand = true;
 	} else if (!(((uint8)CTimer::GetFrameCounter() + player->m_randomSeed) & 0xF)) {
 		CVehicle *nearVeh = (CVehicle*)CWorld::TestSphereAgainstWorld(player->GetPosition(), 7.0f, nil,
 								false, true, false, false, false, false);
-		if (nearVeh && nearVeh->IsBoat())
+		if (IsBoat(nearVeh))
 			player->bTryingToReachDryLand = true;
 		else
 			player->bTryingToReachDryLand = false;
@@ -463,10 +511,16 @@ CheckHowLongPlayerStandsStill(CPlayerPed *player)
 	}
 }
 
+static bool
+FiresOutsideScope(CPlayerPed *player, CPad *padUsed)
+{
+	return padUsed && padUsed->WeaponJustDown() && player->m_nPedState != PED_SNIPER_MODE;
+}
+
 static void
 PlaySoundOfWeaponWithoutZoom(CPlayerPed *player, CPad *padUsed)
 {
-	if (padUsed && padUsed->WeaponJustDown() && player->m_nPedState != PED_SNIPER_MODE) {
+	if (FiresOutsideScope(player, padUsed)) {
 
 		// ...Really?
 		eWeaponType playerWeapon = FindPlayerPed()->GetWeapon()->m_eWeaponType;
@@ -510,6 +564,12 @@ IsDoorBusy(CPlayerPed *player, CAnimBlendAssociation *rollDoorAssoc)
 	return player->m_pMyVehicle->m_nGettingOutFlags & CAR_DOOR_FLAG_LF || rollDoorAssoc;
 }
 
+static bool
+WantsToEnterCar(CPlayerPed *player)
+{
+	return player->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || player->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 static void
 StopGettingInOnRequest(CPlayerPed *player, CPad *padUsed)
 {
@@ -517,33 +577,51 @@ StopGettingInOnRequest(CPlayerPed *player, CPad *padUsed)
 		if (GivesUpGettingIn(padUsed)) {
 
 			player->RestorePreviousState();
-			if (player->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || player->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+			if (WantsToEnterCar(player)) {
 				player->RestorePreviousObjective();
 			}
 		}
 	}
 }
 
+static bool
+WasLookingBehind()
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
+		&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND;
+}
+
+static bool
+IsLookingWhileSprinting(CPlayerPed *player)
+{
+	return player->m_nMoveState == PEDMOVE_SPRINT && player->bIsLooking;
+}
+
 static void
 LookBehindOrStopLooking(CPlayerPed *player, CPad *padUsed)
 {
 	if (padUsed) {
-		if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_FOLLOWPED
-			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
+		if (WasLookingBehind()) {
 
 			LookWhereCameraLooks(player);
 		}
 	}
-	if (player->m_nMoveState == PEDMOVE_SPRINT && player->bIsLooking) {
+	if (IsLookingWhileSprinting(player)) {
 		player->ClearLookFlag();
 		player->SetLookTimer(250);
 	}
 }
 
+static bool
+CannotGetCloser(CPlayerPed *player)
+{
+	return player->bVehEnterDoorIsBlocked || player->bKindaStayInSamePlace;
+}
+
 static void
 SetSpeedToVehicle(CPlayerPed *player)
 {
-	if (player->bVehEnterDoorIsBlocked || player->bKindaStayInSamePlace) {
+	if (CannotGetCloser(player)) {
 		player->m_fMoveSpeed = 0.0f;
 	} else {
 		player->m_fMoveSpeed = Min(2.0f, 2.0f * (player->m_vecSeekPos - player->GetPosition()).Magnitude2D());
@@ -559,10 +637,16 @@ UpdateWeapon(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static bool
+IsNotRunning(CPlayerPed *player)
+{
+	return player->m_nMoveState != PEDMOVE_RUN && player->m_nMoveState != PEDMOVE_SPRINT;
+}
+
 static void
 RestoreEnergy(CPlayerPed *player)
 {
-	if (player->m_nMoveState != PEDMOVE_RUN && player->m_nMoveState != PEDMOVE_SPRINT)
+	if (IsNotRunning(player))
 		player->RestoreSprintEnergy(1.0f);
 	else if (player->m_nMoveState == PEDMOVE_RUN)
 		player->RestoreSprintEnergy(0.3f);
@@ -579,14 +663,78 @@ WalkToSeekPos(CPlayerPed *player)
 	}
 }
 
+static void
+UpdateEvading(CPlayerPed *player)
+{
+	if (player->m_nEvadeAmount != 0)
+		--player->m_nEvadeAmount;
+
+	if (player->m_nEvadeAmount == 0)
+		player->m_pEvadingFrom = nil;
+}
+
+static void
+StandStillOrLand(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->m_objective == OBJECTIVE_NONE)
+		player->m_nMoveState = PEDMOVE_STILL;
+	if (player->bIsLanding)
+		player->RunningLand(padUsed);
+}
+
+static void
+WalkToVehicle(CPlayerPed *player, CPad *padUsed)
+{
+	SetSpeedToVehicle(player);
+	StopGettingInOnRequest(player, padUsed);
+	if (padUsed && padUsed->GetSprint())
+		player->m_nMoveState = PEDMOVE_SPRINT;
+	player->SetRealMoveAnim();
+}
+
+static void
+UseWeaponIfInControl(CPlayerPed *player, CPad *padUsed)
+{
+	if (player->IsPedInControl() && padUsed)
+		player->ProcessPlayerWeapon(padUsed);
+}
+
+static bool
+WasPulledOutOfCar(CPlayerPed *player)
+{
+	return player->m_nLastPedState == PED_DRAG_FROM_CAR && player->m_pVehicleAnim;
+}
+
+static void
+BeDraggedWhenArrested(CPlayerPed *player)
+{
+	if (WasPulledOutOfCar(player))
+		player->BeingDraggedFromCar();
+}
+
+static void
+MoveRollingDoor(CPlayerPed *player, CAnimBlendAssociation *rollDoorAssoc)
+{
+	if (rollDoorAssoc)
+		player->m_pMyVehicle->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, rollDoorAssoc->currentTime);
+}
+
+static bool
+IsStayingInCar(CPlayerPed *player)
+{
+	return player->m_nPedState == PED_DRIVING && player->m_objective != OBJECTIVE_LEAVE_CAR;
+}
+
+static bool
+IsDriverDoorOpen(CPlayerPed *player)
+{
+	return player->m_pMyVehicle->IsCar() && ((CAutomobile*)player->m_pMyVehicle)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) == DOOR_STATUS_SWINGING;
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
-	if (m_nEvadeAmount != 0)
-		--m_nEvadeAmount;
-
-	if (m_nEvadeAmount == 0)
-		m_pEvadingFrom = nil;
+	UpdateEvading(this);
 
 	LookForBoatNearby(this);
 	CPed::ProcessControl();
@@ -609,19 +757,17 @@ CPlayerPed::ProcessControl(void)
 			SetDead();
 		return;
 	}
-	if (m_nPedState == PED_DRIVING && m_objective != OBJECTIVE_LEAVE_CAR) {
-		if (m_pMyVehicle->IsCar() && ((CAutomobile*)m_pMyVehicle)->Damage.GetDoorStatus(DOOR_FRONT_LEFT) == DOOR_STATUS_SWINGING) {
+	if (IsStayingInCar(this)) {
+		if (IsDriverDoorOpen(this)) {
 			CAnimBlendAssociation *rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS);
 
 			if (IsDoorBusy(this, rollDoorAssoc) || (rollDoorAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LO_LHS))) {
-				if (rollDoorAssoc)
-					m_pMyVehicle->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, rollDoorAssoc->currentTime);
+				MoveRollingDoor(this, rollDoorAssoc);
 
 			} else {
 				// These comparisons are wrong, they return uint16
 				if (IsDrivingAway(padUsed)) {
-					if (rollDoorAssoc)
-						m_pMyVehicle->ProcessOpenDoor(CAR_DOOR_LF, ANIM_STD_CAR_CLOSE_DOOR_ROLLING_LHS, rollDoorAssoc->currentTime);
+					MoveRollingDoor(this, rollDoorAssoc);
 
 				} else {
 					m_pMyVehicle->m_nGettingOutFlags |= CAR_DOOR_FLAG_LF;
@@ -636,10 +782,7 @@ CPlayerPed::ProcessControl(void)
 		}
 		return;
 	}
-	if (m_objective == OBJECTIVE_NONE)
-		m_nMoveState = PEDMOVE_STILL;
-	if (bIsLanding)
-		RunningLand(padUsed);
+	StandStillOrLand(this, padUsed);
 	PlaySoundOfWeaponWithoutZoom(this, padUsed);
 
 	switch (m_nPedState) {
@@ -667,8 +810,7 @@ CPlayerPed::ProcessControl(void)
 					PlayerControlZelda(padUsed);
 				}
 			}
-			if (IsPedInControl() && padUsed)
-				ProcessPlayerWeapon(padUsed);
+			UseWeaponIfInControl(this, padUsed);
 			break;
 		case PED_SEEK_ENTITY:
 			m_vecSeekPos = m_pSeekTarget->GetPosition();
@@ -682,11 +824,7 @@ CPlayerPed::ProcessControl(void)
 			break;
 		case PED_SEEK_CAR:
 		case PED_SEEK_IN_BOAT:
-			SetSpeedToVehicle(this);
-			StopGettingInOnRequest(this, padUsed);
-			if (padUsed && padUsed->GetSprint())
-				m_nMoveState = PEDMOVE_SPRINT;
-			SetRealMoveAnim();
+			WalkToVehicle(this, padUsed);
 			break;
 		case PED_JUMP:
 			if (padUsed)
@@ -708,8 +846,7 @@ CPlayerPed::ProcessControl(void)
 			ClearWeaponTarget();
 			break;
 		case PED_ARRESTED:
-			if (m_nLastPedState == PED_DRAG_FROM_CAR && m_pVehicleAnim)
-				BeingDraggedFromCar();
+			BeDraggedWhenArrested(this);
 			break;
 		default:
 			break;

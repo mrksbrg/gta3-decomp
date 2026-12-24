@@ -148,6 +148,14 @@ KeepOpeningDoors(CTrain *train)
 }
 
 static void
+ShakePadInTrain(CTrain *train)
+{
+	if(train->m_fWagonPosition == 20.0f && train->m_fSpeed > 0.0001f)
+		if(Abs(TheCamera.GetPosition().z - train->GetPosition().z) < 15.0f)
+			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
+}
+
+static void
 PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, const CVector &posFront)
 {
 	train->SetPosition((posRear + posFront)/2.0f);
@@ -169,9 +177,7 @@ PlaceOnTrack(CTrain *train, float *engineTrackSpeed, const CVector &posRear, con
 
 	train->m_isFarAway = !((posFront - TheCamera.GetPosition()).Magnitude2D() < sq(250.0f));
 
-	if(train->m_fWagonPosition == 20.0f && train->m_fSpeed > 0.0001f)
-		if(Abs(TheCamera.GetPosition().z - train->GetPosition().z) < 15.0f)
-			CPad::GetPad(0)->StartShake_Train(train->GetPosition().x, train->GetPosition().y);
+	ShakePadInTrain(train);
 }
 
 static void
@@ -201,6 +207,32 @@ PlaceOnTrackAndMoveDoors(CTrain *train, float *engineTrackSpeed, const CVector &
 			CloseDoorsSlowly(train);
 			break;
 		}
+}
+
+static void
+RequestModelOnSameLevel(CTrain *train)
+{
+	if(FindPlayerCoors().z * train->GetPosition().z >= 0.0f)
+		CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
+}
+
+static void
+DeleteModelOfFarWagon(CTrain *train)
+{
+	if(train->m_rwObject)
+		train->DeleteRwObject();
+}
+
+static void
+RequestOrRemoveModel(CTrain *train)
+{
+	if(train->m_isFarAway){
+		DeleteModelOfFarWagon(train);
+	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
+		SetModelAgain(train);
+	}else{
+		RequestModelOnSameLevel(train);
+	}
 }
 
 void
@@ -296,15 +328,7 @@ CTrain::ProcessControl(void)
 	UpdatePositionInWorld(this);
 
 	// request/remove model
-	if(m_isFarAway){
-		if(m_rwObject)
-			DeleteRwObject();
-	}else if(CStreaming::HasModelLoaded(MI_TRAIN)){
-		SetModelAgain(this);
-	}else{
-		if(FindPlayerCoors().z * GetPosition().z >= 0.0f)
-			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
-	}
+	RequestOrRemoveModel(this);
 
 	// Hit stuff
 	if(m_bIsFirstWagon && GetStatus()== STATUS_TRAIN_MOVING){
@@ -479,7 +503,7 @@ CTrain::OpenTrainDoor(float ratio)
 
 
 static void
-StoreStationCoors()
+StoreElTrainStationCoors()
 {
 	int i, j;
 
@@ -487,10 +511,24 @@ StoreStationCoors()
 		for(j = 0; pTrackNodes[j].t < StationDist[i]; j++);
 		CTrain::aStationCoors[i] = pTrackNodes[j].p;
 	}
+}
+
+static void
+StoreSubwayStationCoors()
+{
+	int i, j;
+
 	for(i = 0; i < 4; i++){
 		for(j = 0; pTrackNodes_S[j].t < StationDist_S[i]; j++);
 		CTrain::aStationCoors_S[i] = pTrackNodes_S[j].p;
 	}
+}
+
+static void
+StoreStationCoors()
+{
+	StoreElTrainStationCoors();
+	StoreSubwayStationCoors();
 }
 
 void
@@ -712,6 +750,13 @@ PlayAnnouncement(uint8 sound, uint8 station)
 	DMAudio.CreateOneShotScriptObject(obj);
 }
 
+static void
+WrapAtStartOfTrack(float &preDist)
+{
+	if (preDist < 0.0f)
+		preDist += TotalLengthOfTrack;
+}
+
 void
 ProcessTrainAnnouncements(void)
 {
@@ -719,8 +764,7 @@ ProcessTrainAnnouncements(void)
 		for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
 			if (!bTrainArrivalAnnounced[i]) {
 				float preDist = StationDist[i] - 100.0f;
-				if (preDist < 0.0f)
-					preDist += TotalLengthOfTrack;
+				WrapAtStartOfTrack(preDist);
 				if (EngineTrackPosition[j] > preDist && EngineTrackPosition[j] < StationDist[i]) {
 					bTrainArrivalAnnounced[i] = true;
 					PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);

@@ -176,6 +176,12 @@ AddBarrelExplosionParticles(const CVector &pos, const RwRGBA &color)
 	}
 }
 
+static bool
+IsBoat(CEntity *entity)
+{
+	return entity->IsVehicle() && ((CVehicle*)entity)->IsBoat();
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -262,7 +268,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fPropagationRate = 0.5f;
 		explosion.m_fStartTime = CTimer::GetTimeInMilliseconds();
 		if (explosion.m_pVictimEntity != nil) {
-			if (explosion.m_pVictimEntity->IsVehicle() && ((CVehicle*)explosion.m_pVictimEntity)->IsBoat())
+			if (IsBoat(explosion.m_pVictimEntity))
 				explosion.m_bIsBoat = true;
 			CEventList::RegisterEvent(EVENT_EXPLOSION, EVENT_ENTITY_VEHICLE, explosion.m_pVictimEntity, nil, 1000);
 		} else 

@@ -234,6 +234,15 @@ ShowMovingThing(CMovingThing *self)
 }
 
 // ---------- CMovingThing ----------
+static void
+HideMovingThing(CMovingThing *self)
+{
+	if (self->m_nHidden == 0) {
+		self->RemoveFromList();
+		self->m_nHidden = 1;
+	}
+}
+
 void CMovingThing::Update()
 {
 	m_pEntity->GetMatrix().UpdateRW();
@@ -242,10 +251,7 @@ void CMovingThing::Update()
 	if (SQR(m_pEntity->GetPosition().x - TheCamera.GetPosition().x) + SQR(m_pEntity->GetPosition().y - TheCamera.GetPosition().y) < 40000.0f) {
 		ShowMovingThing(this);
 	} else {
-		if (m_nHidden == 0) {
-			RemoveFromList();
-			m_nHidden = 1;
-		}
+		HideMovingThing(this);
 	}
 }
 
@@ -310,27 +316,39 @@ const char* FindTimeMessage()
 }
 
 char String_DigitalClock[] = "12:34";
+static void
+ShowTemperature()
+{
+	// they didn't use rad2deg here because of 3.14
+	int temperature = 13.0f - 6.0f * Cos((CClock::GetMinutes() + 60.0f * CClock::GetHours()) / (4.0f * 180.0f / 3.14f) - 1.0f);
+	String_DigitalClock[0] = '0' + temperature / 10;
+	if (String_DigitalClock[0] == '0')
+		String_DigitalClock[0] = ' ';
+	String_DigitalClock[1] = '0' + temperature % 10;
+	String_DigitalClock[2] = ' ';
+	String_DigitalClock[3] = '@';
+	String_DigitalClock[4] = 'C';
+}
+
+static void
+ShowTime()
+{
+	String_DigitalClock[0] = '0' + CClock::GetHours() / 10;
+	String_DigitalClock[1] = '0' + CClock::GetHours() % 10;
+	String_DigitalClock[2] = CTimer::GetTimeInMilliseconds() & 0x200 ? ':' : ' ';
+	String_DigitalClock[3] = '0' + CClock::GetMinutes() / 10;
+	String_DigitalClock[4] = '0' + CClock::GetMinutes() % 10;
+}
+
 const char* FindDigitalClockMessage()
 {
 	if (((CTimer::GetTimeInMilliseconds() >> 10) & 7) < 6)
 	{
-		String_DigitalClock[0] = '0' + CClock::GetHours() / 10;
-		String_DigitalClock[1] = '0' + CClock::GetHours() % 10;
-		String_DigitalClock[2] = CTimer::GetTimeInMilliseconds() & 0x200 ? ':' : ' ';
-		String_DigitalClock[3] = '0' + CClock::GetMinutes() / 10;
-		String_DigitalClock[4] = '0' + CClock::GetMinutes() % 10;
+		ShowTime();
 	}
 	else
 	{
-		// they didn't use rad2deg here because of 3.14
-		int temperature = 13.0f - 6.0f * Cos((CClock::GetMinutes() + 60.0f * CClock::GetHours()) / (4.0f * 180.0f / 3.14f) - 1.0f);
-		String_DigitalClock[0] = '0' + temperature / 10;
-		if (String_DigitalClock[0] == '0')
-			String_DigitalClock[0] = ' ';
-		String_DigitalClock[1] = '0' + temperature % 10;
-		String_DigitalClock[2] = ' ';
-		String_DigitalClock[3] = '@';
-		String_DigitalClock[4] = 'C';
+		ShowTemperature();
 	}
 	return String_DigitalClock;
 }
@@ -626,6 +644,13 @@ SetScrollBarIntensity(float distanceFromCamera, float &intensity)
 		intensity = 1.0f - 4.0f * (distanceFromCamera - 75.0f) / 100.0f;
 }
 
+static void
+ScrollMessageBar(uint8 *messageBar, int size)
+{
+	for (int i = 0; i < size-1; i++)
+		messageBar[i] = messageBar[i + 1];
+}
+
 void CScrollBar::Update()
 {
 	float distanceFromCamera = (TheCamera.GetPosition() - m_Position).Magnitude();
@@ -704,8 +729,7 @@ void CScrollBar::Update()
 	}
 
 	// Scroll
-	for (int i = 0; i < ARRAY_SIZE(m_MessageBar)-1; i++)
-		m_MessageBar[i] = m_MessageBar[i + 1];
+	ScrollMessageBar(m_MessageBar, ARRAY_SIZE(m_MessageBar));
 	m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = m_Counter < 5 ? ScrollCharSet[m_pMessage[m_MessageCurrentChar] - ' '][m_Counter] : 0;
 
 	// Introduce some random displaying glitches; signs aren't supposed to be perfect :P
@@ -715,6 +739,18 @@ void CScrollBar::Update()
 	case 0xE3: m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = 0xE3;              break;
 	case 0x64: m_MessageBar[ARRAY_SIZE(m_MessageBar)-1] = ~m_MessageBar[ARRAY_SIZE(m_MessageBar)-1]; break;
 	}
+}
+
+static void
+SetScrollBarRenderStates()
+{
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)FALSE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDONE);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RwTextureGetRaster(gpCoronaTexture[0]));
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
 }
 
 void CScrollBar::Render()
@@ -730,13 +766,7 @@ void CScrollBar::Render()
 	uint8 b = m_fIntensity * m_uBlue;
 
 	// Set render states
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)FALSE);
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDONE);
-	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
-	RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     RwTextureGetRaster(gpCoronaTexture[0]));
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
+	SetScrollBarRenderStates();
 
 	CVector coronaCoord, screenCoord;
 	float screenW, screenH;
@@ -812,6 +842,29 @@ void CTowerClock::Update()
 }
 
 RwIm3DVertex TempV[4];
+static void
+DrawClockHands()
+{
+	if (RwIm3DTransform(TempV, 4, nil, 0))
+	{
+		RwIm3DRenderLine(0, 1);
+		RwIm3DRenderLine(2, 3);
+		RwIm3DEnd();
+	}
+}
+
+static void
+SetClockRenderStates()
+{
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDINVSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     nil);
+}
+
 void CTowerClock::Render()
 {
 	if (TheCamera.IsSphereVisible(m_Position, m_fScale))
@@ -821,13 +874,7 @@ void CTowerClock::Render()
 		float angleMinute = 2.0f * (float)PI * (CClock::GetSeconds() + 60.0f * CClock::GetMinutes()) / 3600.0f;
 
 		// Prepare render states
-		RwRenderStateSet(rwRENDERSTATEZWRITEENABLE,      (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATEZTESTENABLE,       (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-		RwRenderStateSet(rwRENDERSTATESRCBLEND,          (void*)rwBLENDSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATEDESTBLEND,         (void*)rwBLENDINVSRCALPHA);
-		RwRenderStateSet(rwRENDERSTATETEXTUREFILTER,     (void*)rwFILTERLINEAR);
-		RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     nil);
+		SetClockRenderStates();
 
 		// Set vertices colors
 		RwIm3DVertexSetRGBA(&TempV[0], m_uRed, m_uGreen, m_uBlue, (uint8)(m_fIntensity * 255.0f));
@@ -854,12 +901,7 @@ void CTowerClock::Render()
 		LittleTest();
 
 		// Draw lines
-		if (RwIm3DTransform(TempV, 4, nil, 0))
-		{
-			RwIm3DRenderLine(0, 1);
-			RwIm3DRenderLine(2, 3);
-			RwIm3DEnd();
-		}
+		DrawClockHands();
 	}
 }
 

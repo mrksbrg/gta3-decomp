@@ -64,35 +64,82 @@ WillCower(CPed *ped)
 }
 
 static bool
+HasHandsUp(CPed *ped)
+{
+	return ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSUP ||
+	       ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSCOWER;
+}
+
+static bool
 HasReactedOrIsTooFar(CPed *ped, CPed *pedWithGun)
 {
-	return ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSUP || ped->m_nWaitState == WAITSTATE_PLAYANIM_HANDSCOWER ||
+	return HasHandsUp(ped) ||
 		(ped->GetPosition() - pedWithGun->GetPosition()).MagnitudeSqr2D() > 225.0f;
 }
 
 static void
-StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
+LookAtGunman(CPed *ped, CPed *pedWithGun)
 {
 	ped->m_pLookTarget = pedWithGun;
 	ped->m_pLookTarget->RegisterReference((CEntity **) &ped->m_pLookTarget);
 	ped->SetMoveState(PEDMOVE_NONE);
+}
+
+static void
+FleeFromGunman(CPed *ped, CPed *pedWithGun)
+{
 	if (ped->m_nPedState == PED_FLEE_ENTITY) {
 		ped->m_fleeFrom = pedWithGun;
 		ped->m_fleeFrom->RegisterReference((CEntity **) &ped->m_fleeFrom);
 	}
 }
 
+static void
+StopAndLookAtGunman(CPed *ped, CPed *pedWithGun)
+{
+	LookAtGunman(ped, pedWithGun);
+	FleeFromGunman(ped, pedWithGun);
+}
+
+static bool
+IsNewThreatFromPlayer(CPed *ped, CPed *pedWithGun)
+{
+	return pedWithGun->IsPlayer() && ped->m_fleeFrom != pedWithGun;
+}
+
 static bool
 CanReactToGun(CPed *ped, CPed *pedWithGun)
 {
 	return (ped->m_nPedState != PED_ATTACK || ped->GetWeapon()->IsTypeMelee())
-		&& (ped->m_nPedState != PED_FLEE_ENTITY || pedWithGun->IsPlayer() && ped->m_fleeFrom != pedWithGun);
+		&& (ped->m_nPedState != PED_FLEE_ENTITY || IsNewThreatFromPlayer(ped, pedWithGun));
 }
 
 static bool
 IsMedicOrFireman(CPed *ped)
 {
 	return ped->m_nPedType == PEDTYPE_EMERGENCY || ped->m_nPedType == PEDTYPE_FIREMAN;
+}
+
+static bool
+DropsMoneyFor(CPed *ped, CPed *pedWithGun)
+{
+	return FindPlayerPed() == pedWithGun && ped->bRichFromMugging;
+}
+
+static bool
+IsNotAimingYet(CPed *ped)
+{
+	return ped->m_nPedState != PED_AIM_GUN && ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT;
+}
+
+static void
+DropMoney(CPed *ped, float pickupX, float pickupY, int moneyPerPickup)
+{
+	bool found = false;
+	float groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, ped->GetPosition().z, &found) + 0.5f;
+	if (found) {
+		CPickups::GenerateNewOne(CVector(pickupX, pickupY, groundZ), MI_MONEY, PICKUP_MONEY, moneyPerPickup + (CGeneral::GetRandomNumber() & 7));
+	}
 }
 
 void
@@ -121,9 +168,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 		waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 		SetWaitState(WAITSTATE_PLAYANIM_HANDSCOWER, &waitTime);
 		Say(SOUND_PED_HANDS_COWER);
-		m_pLookTarget = pedWithGun;
-		m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
-		SetMoveState(PEDMOVE_NONE);
+		LookAtGunman(this, pedWithGun);
 
 	} else if (m_nPedType != pedWithGun->m_nPedType) {
 		if (IsGangMember() || IsMedicOrFireman(this)) {
@@ -142,14 +187,14 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 
 		if (m_nPedType != PEDTYPE_COP
 			&& CanReactToGun(this, pedWithGun)
-			&& m_nPedState != PED_AIM_GUN && m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT) {
+			&& IsNotAimingYet(this)) {
 
 			waitTime = CGeneral::GetRandomNumberInRange(3000, 6000);
 			SetWaitState(WAITSTATE_PLAYANIM_HANDSUP, &waitTime);
 			Say(SOUND_PED_HANDS_UP);
 			StopAndLookAtGunman(this, pedWithGun);
 
-			if (FindPlayerPed() == pedWithGun && bRichFromMugging) {
+			if (DropsMoneyFor(this, pedWithGun)) {
 				int money = CGeneral::GetRandomNumberInRange(100, 300);
 				int pickupCount = money / 40 + 1;
 				int moneyPerPickup = money / pickupCount;
@@ -157,11 +202,7 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 				for (int i = 0; i < pickupCount; i++) {
 					float pickupX = 1.5f * Sin((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().x;
 					float pickupY = 1.5f * Cos((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().y;
-					bool found = false;
-					float groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, GetPosition().z, &found) + 0.5f;
-					if (found) {
-						CPickups::GenerateNewOne(CVector(pickupX, pickupY, groundZ), MI_MONEY, PICKUP_MONEY, moneyPerPickup + (CGeneral::GetRandomNumber() & 7));
-					}
+					DropMoney(this, pickupX, pickupY, moneyPerPickup);
 				}
 				bRichFromMugging = false;
 			}
@@ -210,10 +251,16 @@ FleeFromAttacker(CPed *ped, CPed *attackerPed)
 		ped->Say(SOUND_PED_FLEE_RUN);
 }
 
+static bool
+IsAttackedByGunman(CPed *ped, CPed *attackerPed)
+{
+	return !attackerPed->GetWeapon()->IsTypeMelee() && ped->GetWeapon()->IsTypeMelee();
+}
+
 static void
 FightOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 {
-	if (!attackerPed->GetWeapon()->IsTypeMelee() && ped->GetWeapon()->IsTypeMelee()) {
+	if (IsAttackedByGunman(ped, attackerPed)) {
 		ped->SetObjective(OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE, attacker);
 		ped->SetMoveState(PEDMOVE_RUN);
 	} else {
@@ -223,13 +270,19 @@ FightOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 }
 
 static void
+WarnGangOfAttacker(CPed *ped, CPed *attackerPed)
+{
+	if (ShouldRegisterThreatWithGang(ped)) {
+		ped->RegisterThreatWithGangPeds(attackerPed);
+	}
+}
+
+static void
 FaceOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 {
 	if (ped->m_pedStats->m_fear <= 100 - attackerPed->m_pedStats->m_temper) {
 		if (ped->m_pedStats != attackerPed->m_pedStats) {
-			if (ShouldRegisterThreatWithGang(ped)) {
-				ped->RegisterThreatWithGangPeds(attackerPed);
-			}
+			WarnGangOfAttacker(ped, attackerPed);
 			FightOrFleeAttacker(ped, attacker, attackerPed);
 		}
 	} else {
@@ -237,13 +290,25 @@ FaceOrFleeAttacker(CPed *ped, CEntity *attacker, CPed *attackerPed)
 	}
 }
 
+static bool
+IsPlayerHitByPed(CPed *ped, CEntity *attacker)
+{
+	return ped->IsPlayer() && attacker->IsPed();
+}
+
+static void
+AttackAsPlayer(CPed *ped, CEntity *attacker)
+{
+	ped->InformMyGangOfAttack(attacker);
+	ped->SetLookFlag(attacker, true);
+	ped->SetLookTimer(700);
+}
+
 void
 CPed::ReactToAttack(CEntity *attacker)
 {
-	if (IsPlayer() && attacker->IsPed()) {
-		InformMyGangOfAttack(attacker);
-		SetLookFlag(attacker, true);
-		SetLookTimer(700);
+	if (IsPlayerHitByPed(this, attacker)) {
+		AttackAsPlayer(this, attacker);
 		return;
 	}
 

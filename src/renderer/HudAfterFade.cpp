@@ -96,10 +96,16 @@ DrawOddJobMessage(void)
 	}
 }
 
+static bool
+HasOddJobMessageAlone()
+{
+	return !CHud::m_BigMessage[1][0] && CHud::m_BigMessage[4][0];
+}
+
 static void
 DrawOddJobMessage2(void)
 {
-	if (!CHud::m_BigMessage[1][0] && CHud::m_BigMessage[4][0]) {
+	if (HasOddJobMessageAlone()) {
 		CFont::SetJustifyOff();
 		CFont::SetBackgroundOff();
 		CFont::SetScale(SCREEN_SCALE_X_PC(1.2f), SCREEN_SCALE_Y_PC(1.5f));
@@ -115,6 +121,13 @@ DrawOddJobMessage2(void)
 }
 
 static void
+PlayHelpMessageSound()
+{
+	if (TheCamera.m_ScreenReductionPercentage == 0.0f)
+		DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
+}
+
+static void
 StartHelpMessageFade(void)
 {
 	switch (CHud::m_HelpMessageState) {
@@ -125,8 +138,7 @@ StartHelpMessageFade(void)
 		CMessages::WideStringCopy(CHud::m_HelpMessageToPrint, CHud::m_HelpMessage, HELP_MSG_LENGTH);
 		CHud::m_HelpMessageDisplayTime = CMessages::GetWideStringLength(CHud::m_HelpMessage) / 20.0f + 3.0f;
 
-		if (TheCamera.m_ScreenReductionPercentage == 0.0f)
-			DMAudio.PlayFrontEndSound(SOUND_HUD, 0);
+		PlayHelpMessageSound();
 		break;
 	case 1:
 	case 2:
@@ -181,10 +193,16 @@ StepOddJobResult(void)
 	}
 }
 
+static bool
+IsShownAfterFade(const intro_script_rectangle &rectangle)
+{
+	return rectangle.m_bIsUsed && !rectangle.m_bBeforeFade;
+}
+
 static void
 DrawScriptRectangle(const intro_script_rectangle &rectangle)
 {
-	if (rectangle.m_bIsUsed && !rectangle.m_bBeforeFade) {
+	if (IsShownAfterFade(rectangle)) {
 
 		// Yeah, top and bottom changed place. R* vision
 		if (rectangle.m_nTextureId >= 0) {
@@ -198,6 +216,15 @@ DrawScriptRectangle(const intro_script_rectangle &rectangle)
 }
 
 static void
+ClearFadedTitle()
+{
+	if (BigMessageAlpha[1] <= 0) {
+		CHud::m_BigMessage[1][0] = 0;
+		BigMessageAlpha[1] = 0.0f;
+	}
+}
+
+static void
 FadeOutMissionTitle(void)
 {
 	BigMessageInUse[1] += CTimer::GetTimeStep();
@@ -206,10 +233,7 @@ FadeOutMissionTitle(void)
 		BigMessageInUse[1] = 120.0f;
 		BigMessageAlpha[1] -= (CTimer::GetTimeStepInMilliseconds() * 0.3f);
 	}
-	if (BigMessageAlpha[1] <= 0) {
-		CHud::m_BigMessage[1][0] = 0;
-		BigMessageAlpha[1] = 0.0f;
-	}
+	ClearFadedTitle();
 }
 
 static void
@@ -261,6 +285,13 @@ SetScriptTextBackground(intro_text_line &line)
 		CFont::SetPropOff();
 }
 
+static bool
+HasBeenReadLongEnough()
+{
+	return CHud::m_HelpMessageTimer > CHud::m_HelpMessageDisplayTime * 1000.0f ||
+	       CHud::m_HelpMessageQuick && CHud::m_HelpMessageTimer > 1500.0f;
+}
+
 static void
 StepHelpMessageFade(float &fAlpha)
 {
@@ -268,7 +299,7 @@ StepHelpMessageFade(float &fAlpha)
 	case 1:
 		fAlpha = 225.0f;
 		CHud::m_HelpMessageFadeTimer = 600;
-		if (CHud::m_HelpMessageTimer > CHud::m_HelpMessageDisplayTime * 1000.0f || CHud::m_HelpMessageQuick && CHud::m_HelpMessageTimer > 1500.0f) {
+		if (HasBeenReadLongEnough()) {
 			CHud::m_HelpMessageFadeTimer = 600;
 			CHud::m_HelpMessageState = 3;
 		}
@@ -323,9 +354,28 @@ FadeMissionTitle()
 	}
 }
 
+static bool
+IsHidden()
+{
+	return CTimer::GetIsUserPaused() || CReplay::IsPlayingBack();
+}
+
+static bool
+HasOddJobResult()
+{
+	return CHud::m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f;
+}
+
+static void
+CountDownOddJobPause()
+{
+	if (OddJob2OffTimer > 0)
+		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
+}
+
 void CHud::DrawAfterFade()
 {
-	if (CTimer::GetIsUserPaused() || CReplay::IsPlayingBack())
+	if (IsHidden())
 		return;
 
 	if (m_HelpMessage[0]) {
@@ -408,10 +458,9 @@ void CHud::DrawAfterFade()
 	DrawOddJobMessage2();
 
 	// Oddjob result
-	if (OddJob2OffTimer > 0)
-		OddJob2OffTimer -= CTimer::GetTimeStepInMilliseconds();
+	CountDownOddJobPause();
 
-	if (m_BigMessage[5][0] && OddJob2OffTimer <= 0.0f) {
+	if (HasOddJobResult()) {
 		StepOddJobResult();
 
 		if (!m_BigMessage[1][0]) {
