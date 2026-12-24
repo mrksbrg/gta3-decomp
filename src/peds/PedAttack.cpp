@@ -391,6 +391,17 @@ RestoreAnimSpeed(CAnimBlendAssociation *weaponAnimAssoc)
 		weaponAnimAssoc->speed = 1.0f;
 }
 
+static float
+GetAnimLoopEnd(CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *ourWeapon)
+{
+	float animLoopEnd;
+
+	animLoopEnd = ourWeapon->m_fAnimLoopEnd;
+	if (ourWeapon->m_eWeaponFire == WEAPON_FIRE_MELEE && weaponAnimAssoc->animId == ourWeapon->m_Anim2ToPlay)
+		animLoopEnd = 3.4f/6.0f;
+	return animLoopEnd;
+}
+
 void
 CPed::Attack(void)
 {
@@ -480,9 +491,7 @@ CPed::Attack(void)
 		}
 	}
 #endif
-	animLoopEnd = ourWeapon->m_fAnimLoopEnd;
-	if (ourWeapon->m_eWeaponFire == WEAPON_FIRE_MELEE && weaponAnimAssoc->animId == ourWeapon->m_Anim2ToPlay)
-		animLoopEnd = 3.4f/6.0f;
+	animLoopEnd = GetAnimLoopEnd(weaponAnimAssoc, ourWeapon);
 
 	weaponAnimTime = weaponAnimAssoc->currentTime;
 
