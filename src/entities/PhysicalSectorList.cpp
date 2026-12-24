@@ -353,6 +353,27 @@ PassThrough(CPhysical *A, bool &skipCollision)
 	A->bSkipLineCol = true;
 }
 
+static void
+PassThroughPed(CPhysical *A, CPhysical *B, bool &skipCollision, bool &altcollision)
+{
+	CObject *Bobj = (CObject*)B;
+	CPed *Aped = (CPed*)A;
+	CPed *Bped = (CPed*)B;
+
+	if(IsBodyPartAtPed(A, B)){
+		skipCollision = true;
+	}else if(IsPedAtBodyPart(A, B)){
+		PassThrough(A, skipCollision);
+	}else if(IsPedInside(A, B, Aped)){
+		PassThroughSurrounding(A, Aped, skipCollision);
+	}else if(IsPedInside(B, A, Bped)){
+		PassThrough(A, skipCollision);
+	}else if(IsTouchingRcBandit(A, B)){
+		PassThrough(A, skipCollision);
+	}else if(IsPedAtUprootableObject(A, B, Bobj))
+		altcollision = true;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -410,18 +431,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				SkipVehicleAtObject(A, B, Aobj, skipCollision);
 			}else if(B->IsObject() && A->IsVehicle()){
 				SkipObjectAtVehicle(A, B, Bobj, skipCollision);
-			}else if(IsBodyPartAtPed(A, B)){
-				skipCollision = true;
-			}else if(IsPedAtBodyPart(A, B)){
-				PassThrough(A, skipCollision);
-			}else if(IsPedInside(A, B, Aped)){
-				PassThroughSurrounding(A, Aped, skipCollision);
-			}else if(IsPedInside(B, A, Bped)){
-				PassThrough(A, skipCollision);
-			}else if(IsTouchingRcBandit(A, B)){
-				PassThrough(A, skipCollision);
-			}else if(IsPedAtUprootableObject(A, B, Bobj))
-				altcollision = true;
+			}else
+				PassThroughPed(A, B, skipCollision, altcollision);
 
 
 			if(!A->bUsesCollision || skipCollision){
