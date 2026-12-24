@@ -60,6 +60,18 @@ SetSecondAnim(int weaponType, char *animToPlay, char *anim2ToPlay, AnimationId &
 	}
 }
 
+static void
+ReadLine(char *line, size_t &bp, size_t buflen)
+{
+	int linelen;
+
+	for (linelen = 0; work_buff[bp] != '\n' && bp < buflen; bp++) {
+		line[linelen++] = work_buff[bp];
+	}
+	bp++;
+	line[linelen] = '\0';
+}
+
 void
 CWeaponInfo::LoadWeaponData(void)
 {
@@ -74,7 +86,7 @@ CWeaponInfo::LoadWeaponData(void)
 	AnimationId animId;
 
 	size_t bp, buflen;
-	int lp, linelen;
+	int lp;
 		
 	CFileMgr::SetDir("DATA");
 	buflen = CFileMgr::LoadFile("WEAPON.DAT", work_buff, sizeof(work_buff), "r");
@@ -82,11 +94,7 @@ CWeaponInfo::LoadWeaponData(void)
 
 	for (bp = 0; bp < buflen; ) {
 		// read file line by line
-		for (linelen = 0; work_buff[bp] != '\n' && bp < buflen; bp++) {
-			line[linelen++] = work_buff[bp];
-		}
-		bp++;
-		line[linelen] = '\0';
+		ReadLine(line, bp, buflen);
 
 		// skip white space
 		for (lp = 0; line[lp] <= ' ' && line[lp] != '\0'; lp++);
