@@ -271,6 +271,19 @@ ShakePad(CAutomobile *car, float suspShake, float surfShake)
 	}
 }
 
+static void
+RescaleSpringRatios(CAutomobile *car)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		// wheel radius in relation to suspension line
+		float wheelRadius = 1.0f - car->m_aSuspensionSpringLength[i]/car->m_aSuspensionLineLength[i];
+		// rescale such that 0.0 is fully compressed and 1.0 is fully extended
+		car->m_aSuspensionSpringRatio[i] = (car->m_aSuspensionSpringRatio[i]-wheelRadius)/(1.0f-wheelRadius);
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -582,12 +595,7 @@ CAutomobile::ProcessControl(void)
 		ProcessBuoyancy();
 
 		// Rescale spring ratios, i.e. subtract wheel radius
-		for(i = 0; i < 4; i++){
-			// wheel radius in relation to suspension line
-			float wheelRadius = 1.0f - m_aSuspensionSpringLength[i]/m_aSuspensionLineLength[i];
-			// rescale such that 0.0 is fully compressed and 1.0 is fully extended
-			m_aSuspensionSpringRatio[i] = (m_aSuspensionSpringRatio[i]-wheelRadius)/(1.0f-wheelRadius);
-		}
+		RescaleSpringRatios(this);
 
 		float fwdSpeed = Abs(DotProduct(m_vecMoveSpeed, GetForward()));
 		CVector contactPoints[4];	// relative to model
