@@ -268,6 +268,43 @@ class Identical(unittest.TestCase):
 
 
     @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_split_with_lambdas_of_the_library(self):
+        cc = compiler()
+        whole = "#include <string>\n%s"
+        see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", (whole % t).encode(), identical.pieces, " /Od")  # noqa: E731
+        types = "typedef std::string S; int use(int (*)(int)); "
+        f = "void F(S &s) { s.append(\"abc\", 3); s.push_back('x'); } "
+        g = "void G(S &s) { s.append(\"abcd\", 4); } "
+        own = "int H(int n) { return use([](int a) { return a * 3; }) + n; } "
+        # the numbers are those of one compiled file: another lambda before it changes them
+        first = "inline int Before(int n) { return use([](int a) { return a + 1; }) + n; } int B(int n) { return Before(n); } "
+        whole = "#include <stddef.h>\nint use(int (*)(int)); " + first + "\n#include <string>\n%s"
+        old = see(types + f + g + own)
+        whole = "#include <string>\n%s"
+        new = see(types + g + own)
+        lambdas = lambda x: sorted(set(identical.LAMBDA.findall(" ".join(x))))  # noqa: E731
+        self.assertTrue([n for n in new if "basic_string" in n and lambdas([n])])
+        self.assertNotEqual([n for n in new if "Reallocate_grow" in n and n not in old], [])
+        a, b = identical.library_lambdas(old), identical.library_lambdas(new)
+        shared = [n for n in b if "lambda_std_" in n]
+        self.assertTrue(shared)
+        for n in shared:
+            self.assertEqual(a[n], b[n])
+        # a lambda of the game keeps its number, also in a function that takes a type of std::
+        game = identical.library_lambdas(see(types + "void K(S &s) { use([](int a) { return a * 7; }); } "))
+        self.assertTrue([n for n in game if n.startswith("??R<lambda_") and "std_" not in n])
+        self.assertFalse(identical.in_std("?K@@YAXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z"))
+        # other code in the lambda: another name, so the function that uses it is refused
+        l = "??R" + lambdas([next(n for n in new if "Reallocate_grow_by" in n)])[0]
+        l = next(n for n in new if n.startswith(l))
+        p = new[l]
+        broken = dict(new)
+        broken[l] = p._replace(value={k: (v[0], v[1][:-1] + b"\x90") + tuple(v[2:]) for k, v in p.value.items()})
+        self.assertFalse(any(d.startswith("lambda") for d in identical.split_differences(new, {"b.cpp": new})))
+        self.assertEqual(identical.split_differences(new, {"b.cpp": new}), [])
+        self.assertNotEqual(identical.split_differences(new, {"b.cpp": broken}), [])
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
     def test_split(self):
         cc = compiler()
         see = lambda t: identical.compile_text(cc, "src/renderer/Sprite.cpp", t.encode(), identical.pieces, " /Od")  # noqa: E731

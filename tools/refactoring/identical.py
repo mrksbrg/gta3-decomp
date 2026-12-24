@@ -36,10 +36,12 @@ import argparse
 import collections
 import concurrent.futures
 import csv
+import ctypes
 import datetime
 import difflib
 import hashlib
 import io
+import itertools
 import os
 import re
 import shutil
@@ -406,11 +408,71 @@ def pieces(b):
     return {n: Piece(kind[n][0], v, kind[n][1], kind[n][2]) for n, v in found.items()}
 
 
+LAMBDA = re.compile(r"<lambda_\w+>")
+
+
+def strings(value):
+    """The strings anywhere in a value of pieces()."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from strings(k)
+            yield from strings(v)
+    elif isinstance(value, tuple):
+        for v in value:
+            yield from strings(v)
+
+
+def with_names(value, new):
+    """The value with every string s replaced by new(s)."""
+    if isinstance(value, str):
+        return new(value)
+    if isinstance(value, dict):
+        return {with_names(k, new): with_names(v, new) for k, v in value.items()}
+    return tuple(with_names(v, new) for v in value) if isinstance(value, tuple) else value
+
+
+def in_std(name):
+    """Whether a compiled name is that of a function of the namespace std (not one that takes such a type)."""
+    out = ctypes.create_string_buffer(65536)
+    ctypes.windll.dbghelp.UnDecorateSymbolName(name.encode("latin-1"), out, len(out), 0x1000)  # UNDNAME_NAME_ONLY
+    return out.value.startswith(b"std::")
+
+
+def library_lambdas(found):
+    """The pieces of an object, where a lambda of the standard library's own headers is named by its
+    code and not by its number in the file: a file that was split off counts from one again. Only
+    lambdas that nothing but functions of std:: mentions. One whose code is not there, or is the
+    same as another one's, keeps its number, and so do all of the game's own lambdas."""
+    users, own = collections.defaultdict(set), collections.defaultdict(list)
+    for name, p in found.items():
+        for l in set(LAMBDA.findall(name)):
+            own[l].append(name)
+        for s in itertools.chain([name], strings(p.value)):
+            for l in LAMBDA.findall(s):
+                users[l].add(name)
+
+    def library(name, l):
+        # the lambda's own operator() belongs to no namespace
+        return found[name].what == "code" and (name.startswith("??R" + l + "@@") or in_std(name))
+    codes = {}
+    for l, who in users.items():
+        if own[l] and all(library(n, l) for n in who) and any(n.startswith("??R" + l + "@@") for n in own[l]):
+            hide = lambda s, l=l: LAMBDA.sub(lambda m: "<this>" if m.group(0) == l else "<other>", s)  # noqa: E731
+            text = sorted((hide(n), repr(sorted(with_names(found[n].value, hide).items(), key=repr)), found[n].anywhere, found[n].static) for n in own[l])
+            codes[l] = hashlib.sha1(repr(text).encode()).hexdigest()
+    count = collections.Counter(codes.values())
+    new = lambda s: LAMBDA.sub(lambda m: "<lambda_std_%s>" % codes[m.group(0)] if count[codes.get(m.group(0))] == 1 else m.group(0), s)  # noqa: E731
+    return {new(n): p._replace(value=with_names(p.value, new)) for n, p in found.items()}
+
+
 def split_differences(old, parts, names=(), constants=()):
     """['CPed::Wait differs' ...]: what of the object `old` is not once and unchanged in
     `parts` ({file: pieces}). `names`: functions of the original text. `constants`: names of those
     that may be in several files, see splits.may_be_copied()."""
     out = []
+    old, parts = library_lambdas(old), {f: library_lambdas(p) for f, p in parts.items()}
     say = lambda name, what: out.append("%s %s" % (readable(("", name)), what))  # noqa: E731
     for name in sorted(set(old).union(*parts.values())):
         copies = {f: p[name] for f, p in parts.items() if name in p}
