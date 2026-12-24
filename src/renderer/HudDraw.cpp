@@ -665,6 +665,17 @@ StartMissionResult()
 }
 
 static void
+DrawM16Sight(CRect &rect)
+{
+	rect.left = (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(32.0f);
+	rect.top = (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(32.0f);
+	rect.right = (SCREEN_WIDTH / 2) + SCREEN_SCALE_X(32.0f);
+	rect.bottom = (SCREEN_HEIGHT / 2) + SCREEN_SCALE_Y(32.0f);
+	CHud::Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
+		0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+}
+
+static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
 	fadeTimer -= CTimer::GetTimeStepInMilliseconds();
@@ -770,12 +781,7 @@ void CHud::Draw()
 #endif
 					)
 				{
-					rect.left = (SCREEN_WIDTH / 2) - SCREEN_SCALE_X(32.0f);
-					rect.top = (SCREEN_HEIGHT / 2) - SCREEN_SCALE_Y(32.0f);
-					rect.right = (SCREEN_WIDTH / 2) + SCREEN_SCALE_X(32.0f);
-					rect.bottom = (SCREEN_HEIGHT / 2) + SCREEN_SCALE_Y(32.0f);
-					Sprites[HUD_SITEM16].Draw(CRect(rect), CRGBA(255, 255, 255, 255),
-						0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,  1.0f, 1.0f);
+					DrawM16Sight(rect);
 				}
 #ifdef GTA_PC
 				else if (Mode == CCam::MODE_1STPERSON_RUNABOUT) {
