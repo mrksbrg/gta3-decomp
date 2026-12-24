@@ -184,6 +184,12 @@ HitWithMeleeWeapon(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc)
 	}
 }
 
+static bool
+IsMomentOfPumping(CAnimBlendAssociation *weaponAnimAssoc, float weaponAnimTime)
+{
+	return weaponAnimTime > 1.0f && weaponAnimTime - weaponAnimAssoc->timeStep <= 1.0f && weaponAnimAssoc->IsRunning();
+}
+
 static void
 EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weaponAnimAssoc)
 {
@@ -193,7 +199,7 @@ EjectShotgunShell(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *weap
 	weaponAnimTime = weaponAnimAssoc->currentTime;
 	firePos = ourWeapon->m_vecFireOffset;
 
-	if (weaponAnimTime > 1.0f && weaponAnimTime - weaponAnimAssoc->timeStep <= 1.0f && weaponAnimAssoc->IsRunning()) {
+	if (IsMomentOfPumping(weaponAnimAssoc, weaponAnimTime)) {
 		ped->TransformToNode(firePos, PED_HANDR);
 
 		CVector gunshellPos(
