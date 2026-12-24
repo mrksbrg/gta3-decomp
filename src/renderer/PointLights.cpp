@@ -57,6 +57,14 @@ CPointLights::AddLight(uint8 type, CVector coors, CVector dir, float radius, flo
 	}
 }
 
+static bool
+IsWithinBoxOfLight(const CVector &dist, float radius)
+{
+	return Abs(dist.x) < radius &&
+	   Abs(dist.y) < radius &&
+	   Abs(dist.z) < radius;
+}
+
 float
 CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 {
@@ -73,9 +81,7 @@ CPointLights::GenerateLightsAffectingObject(Const CVector *objCoors)
 		// same weird distance calculation. simplified here
 		dist = aLights[i].coors - *objCoors;
 		radius = aLights[i].radius;
-		if(!(Abs(dist.x) < radius &&
-		   Abs(dist.y) < radius &&
-		   Abs(dist.z) < radius))
+		if(!IsWithinBoxOfLight(dist, radius))
 			continue;
 
 		distance = dist.Magnitude();
