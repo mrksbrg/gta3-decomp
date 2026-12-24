@@ -51,9 +51,15 @@ CPed::ClearLeader(void)
 }
 
 static bool
+IsLeaderDriving(CPed *ped)
+{
+	return ped->m_leader->bInVehicle && ped->m_leader->m_nPedState == PED_DRIVING;
+}
+
+static bool
 IsLeaderDrivingAway(CPed *ped)
 {
-	return !ped->bInVehicle && ped->m_leader->bInVehicle && ped->m_leader->m_nPedState == PED_DRIVING;
+	return !ped->bInVehicle && IsLeaderDriving(ped);
 }
 
 static bool

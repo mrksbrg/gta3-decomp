@@ -1368,3 +1368,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,HasLeaderLeftCar,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,refused,19.44.35230,d06a7ceb3560,"src/peds/PedLeader.cpp:268 is a preprocessor line or switched off in this build, so the comparison cannot see the change: if (m_leader->m_objective == OBJECTIVE_NONE && m_objective == OBJECTIVE_NONE"
 2026-12-24,,P,CanLookAtTargetOfLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,IsLeaderDrivingAway,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
