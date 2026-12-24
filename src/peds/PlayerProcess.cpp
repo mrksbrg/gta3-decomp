@@ -388,6 +388,15 @@ LieDying(CPlayerPed *player)
 		player->SetDead();
 }
 
+static void
+MoveAndAttackOnFoot(CPlayerPed *player, CPad *padUsed)
+{
+	if (!RpAnimBlendClumpGetFirstAssociation(player->GetClump(), ASSOC_BLOCK)) {
+		MoveOnFoot(player, padUsed);
+	}
+	UseWeaponIfInControl(player, padUsed);
+}
+
 void
 CPlayerPed::ProcessControl(void)
 {
@@ -448,10 +457,7 @@ CPlayerPed::ProcessControl(void)
 		case PED_ATTACK:
 		case PED_FIGHT:
 		case PED_AIM_GUN:
-			if (!RpAnimBlendClumpGetFirstAssociation(GetClump(), ASSOC_BLOCK)) {
-				MoveOnFoot(this, padUsed);
-			}
-			UseWeaponIfInControl(this, padUsed);
+			MoveAndAttackOnFoot(this, padUsed);
 			break;
 		case PED_SEEK_ENTITY:
 			m_vecSeekPos = m_pSeekTarget->GetPosition();
