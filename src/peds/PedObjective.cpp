@@ -559,6 +559,15 @@ GetCloserToTarget(CPed *ped, float maxDistToKeep)
 	}
 }
 
+static void
+TakeGunForSpeedingPlayer(CPed *ped)
+{
+	if (NeedsGunForSpeedingPlayer(ped)) {
+		ped->GiveWeapon(WEAPONTYPE_COLT45, 1000);
+		ped->SetCurrentWeapon(WEAPONTYPE_COLT45);
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -839,10 +848,7 @@ CPed::ProcessObjective(void)
 					bCrouchWhenShooting = false;
 					if (m_pedInObjective->m_pCurrentPhysSurface && distWithTargetSc < 5.0f) {
 						if (wepRange <= 5.0f) {
-							if (NeedsGunForSpeedingPlayer(this)) {
-								GiveWeapon(WEAPONTYPE_COLT45, 1000);
-								SetCurrentWeapon(WEAPONTYPE_COLT45);
-							}
+							TakeGunForSpeedingPlayer(this);
 						} else {
 							bStopAndShoot = true;
 						}
