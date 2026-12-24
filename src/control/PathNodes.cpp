@@ -301,6 +301,36 @@ LeadsToClosedNode(CPathFind *paths, CPathNode *node, int next)
 	return !node->bDisabled && paths->m_pathNodes[next].bDisabled;
 }
 
+static void
+FindDirectionOfNode(const CVector2D &nodeDir, uint8 *nextDir)
+{
+	// direction is 0, 2, 4, 6 for north, east, south, west
+	// this could be done simpler...
+	if(nodeDir.x < 0.0f){
+		if(2.0f*Abs(nodeDir.y) < -nodeDir.x)
+			*nextDir = 6;	// west
+		else if(-2.0f*nodeDir.x < nodeDir.y)
+			*nextDir = 0;	// north
+		else if(2.0f*nodeDir.x > nodeDir.y)
+			*nextDir = 4;	// south
+		else if(nodeDir.y > 0.0f)
+			*nextDir = 7;	// north west
+		else
+			*nextDir = 5;	// south west`
+	}else{
+		if(2.0f*Abs(nodeDir.y) < nodeDir.x)
+			*nextDir = 2;	// east
+		else if(2.0f*nodeDir.x < nodeDir.y)
+			*nextDir = 0;	// north
+		else if(-2.0f*nodeDir.x > nodeDir.y)
+			*nextDir = 4;	// south
+		else if(nodeDir.y > 0.0f)
+			*nextDir = 1;	// north east
+		else
+			*nextDir = 3;	// south east`
+	}
+}
+
 void
 CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode, CPathNode **nextNode, uint8 curDir, uint8 *nextDir)
 {
@@ -333,31 +363,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 			*nextNode = &m_pathNodes[next];
 			bestDot = dot;
 
-			// direction is 0, 2, 4, 6 for north, east, south, west
-			// this could be done simpler...
-			if(nodeDir.x < 0.0f){
-				if(2.0f*Abs(nodeDir.y) < -nodeDir.x)
-					*nextDir = 6;	// west
-				else if(-2.0f*nodeDir.x < nodeDir.y)
-					*nextDir = 0;	// north
-				else if(2.0f*nodeDir.x > nodeDir.y)
-					*nextDir = 4;	// south
-				else if(nodeDir.y > 0.0f)
-					*nextDir = 7;	// north west
-				else
-					*nextDir = 5;	// south west`
-			}else{
-				if(2.0f*Abs(nodeDir.y) < nodeDir.x)
-					*nextDir = 2;	// east
-				else if(2.0f*nodeDir.x < nodeDir.y)
-					*nextDir = 0;	// north
-				else if(-2.0f*nodeDir.x > nodeDir.y)
-					*nextDir = 4;	// south
-				else if(nodeDir.y > 0.0f)
-					*nextDir = 1;	// north east
-				else
-					*nextDir = 3;	// south east`
-			}
+			FindDirectionOfNode(nodeDir, nextDir);
 		}
 	}
 	if(*nextNode == nil){
