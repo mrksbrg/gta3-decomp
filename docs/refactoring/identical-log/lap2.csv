@@ -1783,3 +1783,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,CProjectileInfo::IsProjectileInRange,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CWeapon::FireMelee,src/weapons/WeaponMelee.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CWeapon::FireProjectile,src/weapons/WeaponProjectile.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponProjectile.cpp: CWeapon::FireProjectile differs
+2026-12-24,,G,CWeapon::FireShotgun,src/weapons/WeaponSpread.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponSpread.cpp: CWeapon::FireShotgun differs
