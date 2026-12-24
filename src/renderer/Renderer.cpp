@@ -1124,6 +1124,16 @@ ScanSubwayOrSectorsInView(RwV2d *poly, CVector *vectors, float f)
 	}
 }
 
+static bool
+IsLookingFromAbove(void)
+{
+	return TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
+#ifdef FIX_BUGS
+	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_GTACLASSIC ||
+#endif
+	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED;
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1165,11 +1175,7 @@ CRenderer::ScanWorld(void)
 	RwV3dTransformPoints(vectors, vectors, 9, cammatrix);
 
 	m_loadingPriority = false;
-	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-#ifdef FIX_BUGS
-	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_GTACLASSIC ||
-#endif
-	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
+	if(IsLookingFromAbove()){
 		CRect rect;
 		int x1, x2, y1, y2;
 		ContainFarCorners(rect, vectors);
@@ -1230,11 +1236,7 @@ CRenderer::RequestObjectsInFrustum(void)
 	SetPriorityCorners(vectors);
 	RwV3dTransformPoints(vectors, vectors, 9, cammatrix);
 
-	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-#ifdef FIX_BUGS
-	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_GTACLASSIC ||
-#endif
-	   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
+	if(IsLookingFromAbove()){
 		CRect rect;
 		int x1, x2, y1, y2;
 		LimitFrustumVector(vectors[CORNER_FAR_TOPLEFT], vectors[CORNER_CAM], -100.0f);
