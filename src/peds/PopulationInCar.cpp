@@ -40,6 +40,12 @@ ChooseCivilianForCar(CVehicleModelInfo *carModelInfo, int defaultModel, const CZ
 		preferredModel = defaultModel;
 }
 
+static bool
+IsModelMissing(bool imSureThatModelIsLoaded, int model)
+{
+	return !imSureThatModelIsLoaded && !((CPedModelInfo*)CModelInfo::GetModelInfo(model))->GetRwObject();
+}
+
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -108,7 +114,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 			}
 			break;
 	}
-	if (!imSureThatModelIsLoaded && !((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->GetRwObject()) {
+	if (IsModelMissing(imSureThatModelIsLoaded, preferredModel)) {
 		preferredModel = defaultModel;
 		pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(defaultModel))->m_pedType;
 	}
