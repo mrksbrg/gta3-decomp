@@ -12,6 +12,13 @@
 extern float oldTargetX;
 extern float oldTargetY;
 
+static void
+PutOnGroundIfNoHeight(CVector &pos)
+{
+	if (pos.z <= MAP_Z_LOW_LIMIT)
+		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+}
+
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
 	float *fScriptVar1;
@@ -578,8 +585,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		CWorld::Players[index].m_pPed->CharCreatedBy = MISSION_CHAR;
 		CPlayerPed::DeactivatePlayerPed(index);
 		CVector pos = *(CVector*)&ScriptParams[1];
-		if (pos.z <= MAP_Z_LOW_LIMIT)
-			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+		PutOnGroundIfNoHeight(pos);
 		pos.z += CWorld::Players[index].m_pPed->GetDistanceFromCentreOfMassToBaseOfModel();
 		CWorld::Players[index].m_pPed->SetPosition(pos);
 		CTheScripts::ClearSpaceForMissionEntity(pos, CWorld::Players[index].m_pPed);
