@@ -194,6 +194,18 @@ IsMissingOrException(CEntity *pEntity, CEntity *pException)
 	return !pEntity || pEntity == pException;
 }
 
+static bool
+IsAnySphereTouching(CGarage *garage, CEntity *pEntity, CColModel *pColModel)
+{
+	for (int i = 0; i < pColModel->numSpheres; i++) {
+		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
+		float radius = pColModel->spheres[i].radius;
+		if (IsSphereTouching(garage, pos, radius))
+			return true;
+	}
+	return false;
+}
+
 bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -204,12 +216,8 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
 		if (!IsEntityTouching3D(pVehicle))
 			continue;
 		CColModel* pColModel = pVehicle->GetColModel();
-		for (int i = 0; i < pColModel->numSpheres; i++) {
-			CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
-			if (IsSphereTouching(this, pos, radius))
-				return true;
-		}
+		if (IsAnySphereTouching(this, pVehicle, pColModel))
+			return true;
 	}
 	return false;
 }
