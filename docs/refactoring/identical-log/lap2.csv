@@ -2265,3 +2265,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,G,CPlayerPed::FindNextWeaponLockOnTarget,src/peds/PlayerTarget.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,G,CPlayerPed::FindWeaponLockOnTarget,src/peds/PlayerTarget.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CProjectileInfo::IsProjectileInRange,src/weapons/ProjectileInfo.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CPed::GetLocalPositionToOpenCarDoor,src/peds/PedCarDoor.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedCarDoor.cpp: CPed::GetNearestDoor differs; CPed::GetNearestPassengerDoor differs
