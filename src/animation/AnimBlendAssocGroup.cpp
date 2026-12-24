@@ -106,6 +106,12 @@ strcmpIgnoringDigits(const char *s1, const char *s2)
 	}
 }
 
+static bool
+HasClump(CBaseModelInfo *mi)
+{
+	return mi->GetRwObject() && RwObjectGetType(mi->GetRwObject()) == rpCLUMP;
+}
+
 CBaseModelInfo*
 GetModelFromName(const char *name)
 {
@@ -114,7 +120,7 @@ GetModelFromName(const char *name)
 
 	for(i = 0; i < MODELINFOSIZE; i++){
 		mi = CModelInfo::GetModelInfo(i);
-		if(mi && mi->GetRwObject() && RwObjectGetType(mi->GetRwObject()) == rpCLUMP &&
+		if(mi && HasClump(mi) &&
 		   strcmpIgnoringDigits(mi->GetModelName(), name))
 			return mi;
 	}
