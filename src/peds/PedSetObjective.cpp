@@ -111,6 +111,12 @@ CPed::SetObjective(eObjective newObj)
 	}
 }
 
+static bool
+IsAlreadyGoingTo(CPed *ped, const CVector &dest, float safeDist)
+{
+	return ped->m_nextRoutePointPos == dest && ped->m_distanceToCountSeekDone == safeDist;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 {
@@ -123,7 +129,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	SetObjectiveTimer(0);
 	if (m_objective == newObj) {
 		if (newObj == OBJECTIVE_GOTO_AREA_ANY_MEANS || newObj == OBJECTIVE_GOTO_AREA_ON_FOOT || newObj == OBJECTIVE_RUN_TO_AREA) {
-			if (m_nextRoutePointPos == dest && m_distanceToCountSeekDone == safeDist)
+			if (IsAlreadyGoingTo(this, dest, safeDist))
 				return;
 		} else if (newObj == OBJECTIVE_GUARD_SPOT) {
 			if (m_vecSeekPosEx == dest && m_distanceToCountSeekDoneEx == safeDist)
