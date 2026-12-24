@@ -149,6 +149,22 @@ ResetFade(CCamera *camera)
 	camera->m_fFLOATingFadeMusic = 0.0f;
 }
 
+static void
+ResetIdleAndTarget(CCamera *camera)
+{
+	camera->m_bTargetJustBeenOnTrain = false;
+	camera->m_bInitialNoNodeStaticsSet = false;
+	camera->m_uiLongestTimeInMill = 5000;
+	camera->m_uiTimeLastChange = 0;
+	camera->m_uiTimeWeEnteredIdle = 0;
+	camera->m_bIdleOn = false;
+	camera->LODDistMultiplier = 1.0f;
+	camera->m_bCamDirectlyBehind = false;
+	camera->m_bCamDirectlyInFront = false;
+	camera->m_motionBlur = 0;
+	camera->m_bGarageFixedCamPositionSet = false;
+}
+
 void
 CCamera::Init(void)
 {
@@ -211,17 +227,7 @@ CCamera::Init(void)
 	m_bJust_Switched = false;
 	m_bUseTransitionBeta = false;
 	GetMatrix().SetScale(1.0f);
-	m_bTargetJustBeenOnTrain = false;
-	m_bInitialNoNodeStaticsSet = false;
-	m_uiLongestTimeInMill = 5000;
-	m_uiTimeLastChange = 0;
-	m_uiTimeWeEnteredIdle = 0;
-	m_bIdleOn = false;
-	LODDistMultiplier = 1.0f;
-	m_bCamDirectlyBehind = false;
-	m_bCamDirectlyInFront = false;
-	m_motionBlur = 0;
-	m_bGarageFixedCamPositionSet = false;
+	ResetIdleAndTarget(this);
 	SetMotionBlur(255, 255, 255, 0, 0);
 	InitChecksAndSpeed(this);
 #if GTA_VERSION < GTA3_PC_11 && !defined(FIX_BUGS)
