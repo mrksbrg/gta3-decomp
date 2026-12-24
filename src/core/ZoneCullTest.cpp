@@ -249,6 +249,24 @@ AddHardcodedPoints(CCullZone *zone)
 }
 
 static void
+NoteSmallest(int value, int &smallest, int point, int x, int y, int z)
+{
+	if(value < smallest){
+		smallest = value;
+		SetTestPoint(point, x, y, z);
+	}
+}
+
+static void
+NoteLargest(int value, int &largest, int point, int x, int y, int z)
+{
+	if(value > largest){
+		largest = value;
+		SetTestPoint(point, x, y, z);
+	}
+}
+
+static void
 FindBoundPointsAtX(int x, bool &done)
 {
 	done = false;
@@ -260,22 +278,10 @@ FindBoundPointsAtX(int x, bool &done)
 		for(int z = 0; z < ElementsZ; z++){
 			if(!(MEM(x, y, z) & FLAG_FREE))
 				continue;
-			if(y + z < minA){
-				minA = y + z;
-				SetTestPoint(NumTestPoints, x, y, z);
-			}
-			if(y + z > maxA){
-				maxA = y + z;
-				SetTestPoint(NumTestPoints+1, x, y, z);
-			}
-			if(y - z < minB){
-				minB = y - z;
-				SetTestPoint(NumTestPoints+2, x, y, z);
-			}
-			if(y - z > maxB){
-				maxB = y - z;
-				SetTestPoint(NumTestPoints+3, x, y, z);
-			}
+			NoteSmallest(y + z, minA, NumTestPoints, x, y, z);
+			NoteLargest(y + z, maxA, NumTestPoints+1, x, y, z);
+			NoteSmallest(y - z, minB, NumTestPoints+2, x, y, z);
+			NoteLargest(y - z, maxB, NumTestPoints+3, x, y, z);
 			done = true;
 		}
 }
@@ -292,22 +298,10 @@ FindBoundPointsAtY(int y, bool &done)
 		for(int z = 0; z < ElementsZ; z++){
 			if(!(MEM(x, y, z) & FLAG_FREE))
 				continue;
-			if(x + z < minA){
-				minA = x + z;
-				SetTestPoint(NumTestPoints, x, y, z);
-			}
-			if(x + z > maxA){
-				maxA = x + z;
-				SetTestPoint(NumTestPoints+1, x, y, z);
-			}
-			if(x - z < minB){
-				minB = x - z;
-				SetTestPoint(NumTestPoints+2, x, y, z);
-			}
-			if(x - z > maxB){
-				maxB = x - z;
-				SetTestPoint(NumTestPoints+3, x, y, z);
-			}
+			NoteSmallest(x + z, minA, NumTestPoints, x, y, z);
+			NoteLargest(x + z, maxA, NumTestPoints+1, x, y, z);
+			NoteSmallest(x - z, minB, NumTestPoints+2, x, y, z);
+			NoteLargest(x - z, maxB, NumTestPoints+3, x, y, z);
 			done = true;
 		}
 }
@@ -323,22 +317,10 @@ FindBoundPointsAtZ(int z, bool &done)
 	for(int x = 0; x < ElementsX; x++)
 		for(int y = 0; y < ElementsY; y++)
 			if(MEM(x, y, z) & FLAG_FREE){
-				if(x + y < minA){
-					minA = x + y;
-					SetTestPoint(NumTestPoints, x, y, z);
-				}
-				if(x + y > maxA){
-					maxA = x + y;
-					SetTestPoint(NumTestPoints+1, x, y, z);
-				}
-				if(x - y < minB){
-					minB = x - y;
-					SetTestPoint(NumTestPoints+2, x, y, z);
-				}
-				if(x - y > maxB){
-					maxB = x - y;
-					SetTestPoint(NumTestPoints+3, x, y, z);
-				}
+				NoteSmallest(x + y, minA, NumTestPoints, x, y, z);
+				NoteLargest(x + y, maxA, NumTestPoints+1, x, y, z);
+				NoteSmallest(x - y, minB, NumTestPoints+2, x, y, z);
+				NoteLargest(x - y, maxB, NumTestPoints+3, x, y, z);
 				done = true;
 			}
 }
