@@ -550,6 +550,12 @@ IsCameraMovingForward(void)
 	return ScreenDroplets::ms_screenMoveDelta.z > 0.0f && ScreenDroplets::ms_camMoveDist > 0.3f;
 }
 
+static bool
+IsThirdPersonCameraTurning(void)
+{
+	return ScreenDroplets::ms_screenMoveDist > 0.5f && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON;
+}
+
 void
 ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 {
@@ -562,7 +568,7 @@ ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 		return;
 	}
 	if(IsCameraMovingForward()){
-		if(ms_screenMoveDist > 0.5f && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_1STPERSON){
+		if(IsThirdPersonCameraTurning()){
 			// movement when camera turns
 			moving->dist += ms_screenMoveDist;
 			if(moving->dist > 20.0f && drop->color.a > 100)
