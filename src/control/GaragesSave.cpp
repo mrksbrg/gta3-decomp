@@ -395,6 +395,14 @@ LoadCarTypesCollected(uint8 *&buf)
 		ReadSaveBuf(&CGarages::CarTypesCollected[i], buf);
 }
 
+static void
+LoadCollectedCounters(uint8 *&buf)
+{
+	ReadSaveBuf(&CGarages::CarsCollected, buf);
+	ReadSaveBuf(&CGarages::BankVansCollected, buf);
+	ReadSaveBuf(&CGarages::PoliceCarsCollected, buf);
+}
+
 void CGarages::Load(uint8* buf, uint32 size)
 {
 #ifdef FIX_GARAGE_SIZE
@@ -407,9 +415,7 @@ void CGarages::Load(uint8* buf, uint32 size)
 	ReadSaveBuf(&NumGarages, buf);
 	BombsAreFree = LoadFlag(buf);
 	RespraysAreFree = LoadFlag(buf);
-	ReadSaveBuf(&CarsCollected, buf);
-	ReadSaveBuf(&BankVansCollected, buf);
-	ReadSaveBuf(&PoliceCarsCollected, buf);
+	LoadCollectedCounters(buf);
 	LoadCarTypesCollected(buf);
 	ReadSaveBuf(&LastTimeHelpMessage, buf);
 	LoadCarsInSafeHouses(buf);
