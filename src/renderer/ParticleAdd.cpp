@@ -228,31 +228,6 @@ SetParticleRotationStep(CParticle *pParticle, tParticleSystemData *psystem, int3
 }
 
 static void
-AddParticleErrors(tParticleSystemData *psystem, CParticle *pParticle)
-{
-	if ( psystem->m_fPositionRandomError != 0.0f )
-	{
-		AddParticlePositionError(pParticle, psystem);
-	}
-	
-	if ( psystem->m_fVelocityRandomError != 0.0f )
-	{
-		AddParticleVelocityError(pParticle, psystem);
-	}
-	
-	if ( psystem->m_fExpansionRateError != 0.0f )
-		pParticle->m_fExpansionRate += psystem->m_fExpansionRateError * CParticle::ms_afRandTable[CGeneral::GetRandomNumber() % CParticle::RAND_TABLE_SIZE] + psystem->m_fExpansionRateError;
-	
-	if ( psystem->m_nRotationRateError != 0 )
-		pParticle->m_nRotationStep += CGeneral::GetRandomNumberInRange(-psystem->m_nRotationRateError, psystem->m_nRotationRateError);
-
-	if ( psystem->m_nLifeSpanErrorShape != 0 )
-	{
-		AddParticleLifeSpanError(pParticle, psystem);
-	}
-}
-
-static void
 SetInitialLook(CParticle *pParticle, tParticleSystemData *psystem, int32 nLifeSpan, int32 nCurFrame)
 {
 	pParticle->m_fSize = psystem->m_fDefaultInitialRadius;
@@ -339,7 +314,26 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	pParticle->m_vecScreenPosition.x = 0.0f; // bug ?
 	
-	AddParticleErrors(psystem, pParticle);
+	if ( psystem->m_fPositionRandomError != 0.0f )
+	{
+		AddParticlePositionError(pParticle, psystem);
+	}
+	
+	if ( psystem->m_fVelocityRandomError != 0.0f )
+	{
+		AddParticleVelocityError(pParticle, psystem);
+	}
+	
+	if ( psystem->m_fExpansionRateError != 0.0f )
+		pParticle->m_fExpansionRate += psystem->m_fExpansionRateError * ms_afRandTable[CGeneral::GetRandomNumber() % RAND_TABLE_SIZE] + psystem->m_fExpansionRateError;
+	
+	if ( psystem->m_nRotationRateError != 0 )
+		pParticle->m_nRotationStep += CGeneral::GetRandomNumberInRange(-psystem->m_nRotationRateError, psystem->m_nRotationRateError);
+
+	if ( psystem->m_nLifeSpanErrorShape != 0 )
+	{
+		AddParticleLifeSpanError(pParticle, psystem);
+	}
 	
 	if ( psystem->Flags & ZCHECK_FIRST )
 	{
