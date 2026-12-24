@@ -297,6 +297,12 @@ RenderPointFog(const CRegisteredPointLight &light, float fogginess)
 	}
 }
 
+static bool
+HasPointFog(const CRegisteredPointLight &light)
+{
+	return light.type == CPointLights::LIGHT_POINT || light.type == CPointLights::LIGHT_FOGONLY || light.type == CPointLights::LIGHT_FOGONLY_ALWAYS;
+}
+
 void
 CPointLights::RenderFogEffect(void)
 {
@@ -321,7 +327,7 @@ CPointLights::RenderFogEffect(void)
 
 		if(aLights[i].type == LIGHT_DIRECTIONAL){
 			RenderDirectionalFog(aLights[i], fogginess);
-		}else if(aLights[i].type == LIGHT_POINT || aLights[i].type == LIGHT_FOGONLY || aLights[i].type == LIGHT_FOGONLY_ALWAYS){
+		}else if(HasPointFog(aLights[i])){
 			RenderPointFog(aLights[i], fogginess);
 		}
 	}
