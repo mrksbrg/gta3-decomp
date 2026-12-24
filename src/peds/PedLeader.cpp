@@ -131,6 +131,12 @@ IsRandomProstitute(CPed *ped)
 	return ped->m_nPedType == PEDTYPE_PROSTITUTE && ped->CharCreatedBy == RANDOM_CHAR;
 }
 
+static bool
+IsInCarOfLeader(CPed *ped)
+{
+	return ped->m_pMyVehicle == ped->m_leader->m_pMyVehicle || ped->m_pMyVehicle == ped->m_leader->m_carInObjective;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -248,7 +254,7 @@ CPed::UpdateFromLeader(void)
 			switch (m_leader->m_objective) {
 				case OBJECTIVE_ENTER_CAR_AS_PASSENGER:
 				case OBJECTIVE_ENTER_CAR_AS_DRIVER:
-					if (m_pMyVehicle == m_leader->m_pMyVehicle || m_pMyVehicle == m_leader->m_carInObjective)
+					if (IsInCarOfLeader(this))
 						break;
 
 					// fall through
