@@ -82,3 +82,6 @@ src/core/WorldVerticalLine.cpp,src/core/WorldLineOfSight.cpp,7e1a765839
 src/core/CamFight.cpp,src/core/Cam.cpp,d5bd257244
 src/core/CamHeight.cpp,src/core/Cam.cpp,d5bd257244
 src/core/CamLook.cpp,src/core/Cam.cpp,d5bd257244
+src/core/RadarBlips.cpp,src/core/Radar.cpp,a353af6e8b
+src/core/RadarCoords.cpp,src/core/Radar.cpp,a353af6e8b
+src/core/RadarMap.cpp,src/core/Radar.cpp,a353af6e8b
