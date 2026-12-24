@@ -408,6 +408,24 @@ ShowHeadlights(CTrain *train, CVehicleModelInfo *mi, float behindness, float cam
 	}
 }
 
+static void
+ShowTailLights(CTrain *train, CVehicleModelInfo *mi)
+{
+	CVector lightPos = mi->m_positions[TRAIN_POS_LIGHT_REAR];
+	CVector lightR = train->GetMatrix() * lightPos;
+	CVector lightL = lightR;
+	lightL -= train->GetRight()*2.0f*lightPos.x;
+
+	CCoronas::RegisterCorona((uintptr)train + 12, 255, 0, 0, 255,
+		lightL, 1.0f, 80.0f,
+		CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+	CCoronas::RegisterCorona((uintptr)train + 13, 255, 0, 0, 255,
+		lightR, 1.0f, 80.0f,
+		CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
+		CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+}
+
 void
 CTrain::PreRender(void)
 {
@@ -425,19 +443,7 @@ CTrain::PreRender(void)
 	}
 
 	if(m_bIsLastWagon){
-		CVector lightPos = mi->m_positions[TRAIN_POS_LIGHT_REAR];
-		CVector lightR = GetMatrix() * lightPos;
-		CVector lightL = lightR;
-		lightL -= GetRight()*2.0f*lightPos.x;
-
-		CCoronas::RegisterCorona((uintptr)this + 12, 255, 0, 0, 255,
-			lightL, 1.0f, 80.0f,
-			CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
-		CCoronas::RegisterCorona((uintptr)this + 13, 255, 0, 0, 255,
-			lightR, 1.0f, 80.0f,
-			CCoronas::TYPE_NORMAL, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
-			CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, 0.0f);
+		ShowTailLights(this, mi);
 	}
 }
 
