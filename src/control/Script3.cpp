@@ -46,6 +46,17 @@ IsPlayerTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
 	return isTouching;
 }
 
+static bool
+IsCharTouchingObjectOnFoot(CPed *pPed, CObject *pObject)
+{
+	bool isTouching = false;
+	if (pPed->InVehicle())
+		isTouching = false;
+	else if (pPed->GetHasCollidedWith(pObject))
+		isTouching = true;
+	return isTouching;
+}
+
 int8 CRunningScript::ProcessCommands500To599(int32 command)
 {
 	switch (command) {
@@ -662,11 +673,7 @@ int8 CRunningScript::ProcessCommands500To599(int32 command)
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
 		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[1]);
-		bool isTouching = false;
-		if (pPed->InVehicle())
-			isTouching = false;
-		else if (pPed->GetHasCollidedWith(pObject))
-			isTouching = true;
+		bool isTouching = IsCharTouchingObjectOnFoot(pPed, pObject);
 		UpdateCompareFlag(isTouching);
 		return 0;
 	}
