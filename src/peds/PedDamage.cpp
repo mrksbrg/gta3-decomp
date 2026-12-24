@@ -74,6 +74,27 @@ TakeDamageFromArmour(CPed *ped, float &healthImpact)
 	}
 }
 
+static void
+FindAnimOfHit(uint8 direction, AnimationId &dieAnim)
+{
+	switch (direction) {
+		case 0:
+			dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
+			break;
+		case 1:
+			dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
+			break;
+		case 2:
+			dieAnim = ANIM_STD_HIGHIMPACT_BACK;
+			break;
+		case 3:
+			dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+			break;
+		default:
+			break;
+	}
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -141,22 +162,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 						dieSpeed = 0.5f;
 					}
 				} else {
-					switch (direction) {
-						case 0:
-							dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-							break;
-						case 1:
-							dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-							break;
-						case 2:
-							dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-							break;
-						case 3:
-							dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-							break;
-						default:
-							break;
-					}
+					FindAnimOfHit(direction, dieAnim);
 				}
 				break;
 			case WEAPONTYPE_BASEBALLBAT:
@@ -175,22 +181,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 						dieSpeed = 0.5f;
 					}
 				} else {
-					switch (direction) {
-						case 0:
-							dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-							break;
-						case 1:
-							dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-							break;
-						case 2:
-							dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-							break;
-						case 3:
-							dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-							break;
-						default:
-							break;
-					}
+					FindAnimOfHit(direction, dieAnim);
 				}
 				break;
 			case WEAPONTYPE_COLT45:
@@ -207,22 +198,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 
 				if (dontRemoveLimb) {
 					if (method == WEAPONTYPE_SHOTGUN) {
-						switch (direction) {
-							case 0:
-								dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-								break;
-							case 1:
-								dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-								break;
-							case 2:
-								dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-								break;
-							case 3:
-								dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-								break;
-							default:
-								break;
-						}
+						FindAnimOfHit(direction, dieAnim);
 					} else
 						dieAnim = ANIM_STD_KO_FRONT;
 
@@ -285,22 +261,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bExplosionProof)
 					return false;
 
-				switch (direction) {
-					case 0:
-						dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-						break;
-					case 1:
-						dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-						break;
-					case 2:
-						dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-						break;
-					case 3:
-						dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-						break;
-					default:
-						break;
-				}
+				FindAnimOfHit(direction, dieAnim);
 				break;
 			case WEAPONTYPE_FLAMETHROWER:
 				if (bFireProof)
@@ -374,22 +335,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (bCollisionProof)
 					return false;
 
-				switch (direction) {
-					case 0:
-						dieAnim = ANIM_STD_HIGHIMPACT_FRONT;
-						break;
-					case 1:
-						dieAnim = ANIM_STD_HIGHIMPACT_LEFT;
-						break;
-					case 2:
-						dieAnim = ANIM_STD_HIGHIMPACT_BACK;
-						break;
-					case 3:
-						dieAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-						break;
-					default:
-						break;
-				}
+				FindAnimOfHit(direction, dieAnim);
 				break;
 			default:
 				break;
