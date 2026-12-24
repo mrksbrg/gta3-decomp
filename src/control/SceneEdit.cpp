@@ -214,6 +214,15 @@ void CSceneEdit::Update(void)
 	}
 }
 
+static void
+SetCommandColour(int16 nCommandDrawn)
+{
+	if (nCommandDrawn == CSceneEdit::m_nCurrentCommand)
+		CFont::SetColor(CRGBA(156, 91, 40, 255));
+	else
+		CFont::SetColor(CRGBA(193, 164, 120, 255));
+}
+
 void CSceneEdit::Draw(void)
 {
 	char str[200];
@@ -292,10 +301,7 @@ void CSceneEdit::Draw(void)
 #else
 		CFont::PrintString(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH-COMMAND_NAME_X_RIGHT) + SHADOW_OFFSET, SCREEN_SCALE_FROM_BOTTOM(DEFAULT_SCREEN_HEIGHT-COMMAND_NAME_Y) + SHADOW_OFFSET + i * COMMAND_NAME_HEIGHT, wstr);
 #endif
-		if (nCommandDrawn == m_nCurrentCommand)
-			CFont::SetColor(CRGBA(156, 91, 40, 255));
-		else
-			CFont::SetColor(CRGBA(193, 164, 120, 255));
+		SetCommandColour(nCommandDrawn);
 #ifdef FIX_BUGS
 		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(COMMAND_NAME_X_RIGHT), SCREEN_SCALE_Y(COMMAND_NAME_Y + i * COMMAND_NAME_HEIGHT), wstr);
 #else
