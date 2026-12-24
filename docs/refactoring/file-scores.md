@@ -4,14 +4,14 @@ Written by `tools/refactoring/ready.py` from `function-scores.csv`. Tested: faul
 executes. Noticed: the replay differed. The replays here did not compare pictures, so faults that only
 change a drawing count as not noticed.
 
-81 files, 12729 faults tested, 7840 noticed (61%), 27 files under 50%.
+82 files, 12810 faults tested, 7882 noticed (61%), 27 files under 50%.
 
 | File | Tested | Noticed | Share |
 | --- | ---: | ---: | ---: |
 | src/control/Bridge.cpp | 24 | 0 | 0% |
 | src/rw/VisibilityPlugins.cpp | 50 | 3 | 6% |
-| src/renderer/SpecialFX.cpp | 52 | 4 | 7% |
 | src/renderer/Shadows.cpp | 75 | 6 | 8% |
+| src/renderer/SpecialFX.cpp | 75 | 6 | 8% |
 | src/renderer/Skidmarks.cpp | 131 | 15 | 11% |
 | src/extras/custompipes.cpp | 111 | 13 | 11% |
 | src/rw/Lights.cpp | 42 | 6 | 14% |
@@ -22,7 +22,7 @@ change a drawing count as not noticed.
 | src/renderer/WaterLevel.cpp | 75 | 21 | 28% |
 | src/modelinfo/ModelInfo.cpp | 96 | 27 | 28% |
 | src/core/Accident.cpp | 10 | 3 | 30% |
-| src/renderer/Rubbish.cpp | 37 | 12 | 32% |
+| src/renderer/Rubbish.cpp | 47 | 15 | 31% |
 | src/extras/screendroplets.cpp | 150 | 52 | 34% |
 | src/core/Streaming.cpp | 150 | 55 | 36% |
 | src/core/References.cpp | 19 | 7 | 36% |
@@ -49,8 +49,8 @@ change a drawing count as not noticed.
 | src/rw/TxdStore.cpp | 14 | 8 | 57% |
 | src/renderer/Renderer.cpp | 75 | 43 | 57% |
 | src/control/GameLogic.cpp | 108 | 62 | 57% |
-| src/core/Radar.cpp | 26 | 15 | 57% |
 | src/core/CdStream_win.cpp | 22 | 13 | 59% |
+| src/core/Radar.cpp | 37 | 22 | 59% |
 | src/control/PathFind.cpp | 150 | 91 | 60% |
 | src/peds/PlayerPed.cpp | 150 | 92 | 61% |
 | src/core/World.cpp | 150 | 93 | 62% |
@@ -76,6 +76,7 @@ change a drawing count as not noticed.
 | src/rw/ClumpRead.cpp | 20 | 15 | 75% |
 | src/animation/AnimBlendAssociation.cpp | 50 | 38 | 76% |
 | src/animation/AnimBlendNode.cpp | 44 | 34 | 77% |
+| src/core/FileLoader.cpp | 37 | 30 | 81% |
 | src/renderer/ParticleMgr.cpp | 16 | 13 | 81% |
 | src/vehicles/HandlingMgr.cpp | 48 | 39 | 81% |
 | src/renderer/Sprite2d.cpp | 75 | 62 | 82% |
