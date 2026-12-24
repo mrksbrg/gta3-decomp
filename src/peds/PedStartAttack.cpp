@@ -230,6 +230,12 @@ HasToWaitWithAttack(CPed *ped)
 	return ped->m_attackTimer > CTimer::GetTimeInMilliseconds() || ped->m_nWaitState == WAITSTATE_SURPRISE;
 }
 
+static bool
+IsPlayerAimingWithMouse(CPed *ped)
+{
+	return FindPlayerPed() == ped && TheCamera.Cams[0].Using3rdPersonMouseCam();
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -299,7 +305,7 @@ CPed::SetAttack(CEntity *victim)
 #endif
 			SetAimFlag(m_fRotationCur);
 
-			if (FindPlayerPed() == this && TheCamera.Cams[0].Using3rdPersonMouseCam())
+			if (IsPlayerAimingWithMouse(this))
 				((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
 		}
 	}
