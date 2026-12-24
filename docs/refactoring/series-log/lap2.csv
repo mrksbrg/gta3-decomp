@@ -273,4 +273,4 @@ lap2-271,src/peds/PedFight.cpp,smell Fight is long and complex,2026-12-24 20:15,
 lap2-272,src/peds/PedFormation.cpp,smell Two functions repeat each other,2026-12-24 20:17,84e24589bb,8.33,4,2026-12-24 20:18,41588cb090,8.87,kept
 lap2-273,src/peds/PedAttack.cpp,smell Attack is long and bumpy,2026-12-24 20:18,492bfd8af3,7.06,2,2026-12-24 20:19,75c697d02f,7.1,kept
 lap2-274,src/peds/PedSetObjective.cpp,smell Two functions ask the same question,2026-12-24 20:19,a03b2b0877,8.15,1,2026-12-24 20:19,22d5289bcb,8.2,kept
-lap2-275,src/peds/PedInvestigate.cpp,smell InvestigateEvent is long and deeply nested,2026-12-24 20:22,68874eb5de,7.83,,,,,open
+lap2-275,src/peds/PedInvestigate.cpp,smell InvestigateEvent is long and deeply nested,2026-12-24 20:22,68874eb5de,7.83,1,2026-12-24 20:22,b45b9313e0,7.9,kept
