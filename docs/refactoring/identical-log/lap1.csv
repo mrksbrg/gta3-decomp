@@ -940,3 +940,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CControllerConfigManager::DeleteMatchingCommonControls,src/core/ControllerConfig.cpp src/core/ControllerConfigConflicts.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPools::SaveVehiclePool,src/core/Pools.cpp src/core/PoolsSave.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CCamera::TryToStartNewCamMode,src/core/Camera.cpp src/core/CameraObbe.cpp src/core/CameraShared.h,identical,19.44.35230,d06a7ceb3560,

@@ -73,3 +73,5 @@ src/core/re3DebugMenu.cpp,src/core/re3.cpp,e0b32a6fb6
 src/core/ControllerConfigConflicts.cpp,src/core/ControllerConfig.cpp,dbecc31e9e
 src/core/PoolsSave.cpp,src/core/Pools.cpp,542c1758ba
 src/core/StreamingDelete.cpp,src/core/StreamingSectors.cpp,64ab9e5aba
+src/core/CameraObbe.cpp,src/core/Camera.cpp,281438906c
+src/core/CameraShared.h,src/core/Camera.cpp,281438906c
