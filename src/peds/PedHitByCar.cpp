@@ -163,6 +163,25 @@ IsHitFromAbove(CPed *ped, float impulse)
 	return ped->m_vecDamageNormal.z < -0.8f && impulse > 3.0f;
 }
 
+static void
+FindPieceToDamage(PedNode nodeToDamage, ePedPieceTypes &pieceToDamage)
+{
+	switch (nodeToDamage) {
+		case PED_HEAD:
+			pieceToDamage = PEDPIECE_HEAD;
+			break;
+		case PED_UPPERARML:
+			pieceToDamage = PEDPIECE_LEFTARM;
+			break;
+		case PED_UPPERARMR:
+			pieceToDamage = PEDPIECE_RIGHTARM;
+			break;
+		default:
+			pieceToDamage = PEDPIECE_MID;
+			break;
+	}
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -286,20 +305,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		}
 
 		ePedPieceTypes pieceToDamage;
-		switch (nodeToDamage) {
-			case PED_HEAD:
-				pieceToDamage = PEDPIECE_HEAD;
-				break;
-			case PED_UPPERARML:
-				pieceToDamage = PEDPIECE_LEFTARM;
-				break;
-			case PED_UPPERARMR:
-				pieceToDamage = PEDPIECE_RIGHTARM;
-				break;
-			default:
-				pieceToDamage = PEDPIECE_MID;
-				break;
-		}
+		FindPieceToDamage(nodeToDamage, pieceToDamage);
 		InflictDamage(car, killMethod, 1000.0f, pieceToDamage, damageDir);
 
 		StayUnderCar(this, car, nodeToDamage);
