@@ -816,6 +816,18 @@ struct IfpHeader {
 };
 
 static void
+ConvertTimesToDeltas(CAnimBlendSequence *seq)
+{
+	int l;
+
+	for(l = seq->numFrames-1; l > 0; l--){
+		KeyFrame *kf1 = seq->GetKeyFrame(l);
+		KeyFrame *kf2 = seq->GetKeyFrame(l-1);
+		kf1->deltaTime -= kf2->deltaTime;
+	}
+}
+
+static void
 ReadSequence(int fd, char *buf, CAnimBlendSequence *seq, IfpHeader &dgan)
 {
 	IfpHeader info, cpan, anim;
@@ -884,11 +896,7 @@ ReadSequence(int fd, char *buf, CAnimBlendSequence *seq, IfpHeader &dgan)
 	}
 
 	// convert absolute time to deltas
-	for(l = seq->numFrames-1; l > 0; l--){
-		KeyFrame *kf1 = seq->GetKeyFrame(l);
-		KeyFrame *kf2 = seq->GetKeyFrame(l-1);
-		kf1->deltaTime -= kf2->deltaTime;
-	}
+	ConvertTimesToDeltas(seq);
 }
 
 void
