@@ -10,15 +10,21 @@
 #include "PlayerPed.h"
 #include "World.h"
 
+static void
+AvoidLastPhrase(uint32 &phrase, uint32 prevPhrase, uint32 sample, uint32 maxOffset)
+{
+	// check if the same sfx like last time, if yes, then try use next one,
+	// if exceeded range, then choose first available sample
+	if (phrase == prevPhrase && ++phrase >= sample + maxOffset)
+		phrase = sample;
+}
+
 void
 cAudioManager::GetPhrase(uint32 &phrase, uint32 &prevPhrase, uint32 sample, uint32 maxOffset)
 {
 	phrase = sample + m_anRandomTable[m_sQueueSample.m_nEntityIndex & 3] % maxOffset;
 
-	// check if the same sfx like last time, if yes, then try use next one,
-	// if exceeded range, then choose first available sample
-	if (phrase == prevPhrase && ++phrase >= sample + maxOffset)
-		phrase = sample;
+	AvoidLastPhrase(phrase, prevPhrase, sample, maxOffset);
 	prevPhrase = phrase;
 }
 
