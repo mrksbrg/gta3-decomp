@@ -63,6 +63,42 @@ SprayBlood(const CVector &pos)
 	CParticle::AddParticle(PARTICLE_BLOOD, pos, dir);
 }
 
+static void
+ReportHitOfRound(CEntity *const &victim, const CColPoint &point)
+{
+	switch ( victim->GetType() )
+	{
+		case ENTITY_TYPE_BUILDING:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
+			CParticle::AddParticle(PARTICLE_SMOKE, point.point, CVector(0.0f, 0.0f, 0.01f));
+			break;
+		}
+		case ENTITY_TYPE_VEHICLE:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
+			break;
+		}
+		case ENTITY_TYPE_PED:
+		{
+			DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
+			((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
+			break;
+		}
+		case ENTITY_TYPE_OBJECT:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
+			break;
+		}
+		case ENTITY_TYPE_DUMMY:
+		{
+			PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
+			break;
+		}
+		default: break;
+	}
+}
+
 void
 FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 {
@@ -116,37 +152,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 			((CVehicle *)victim)->InflictDamage(nil, WEAPONTYPE_UZI, damage);
 		//BUG ? no CGlass::WasGlassHitByBullet
 
-		switch ( victim->GetType() )
-		{
-			case ENTITY_TYPE_BUILDING:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_1, point.point);
-				CParticle::AddParticle(PARTICLE_SMOKE, point.point, CVector(0.0f, 0.0f, 0.01f));
-				break;
-			}
-			case ENTITY_TYPE_VEHICLE:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_VEHICLE, 1.0f);
-				break;
-			}
-			case ENTITY_TYPE_PED:
-			{
-				DMAudio.PlayOneShot(((CPhysical*)victim)->m_audioEntityId, SOUND_WEAPON_HIT_PED, 1.0f);
-				((CPed*)victim)->Say(SOUND_PED_BULLET_HIT);
-				break;
-			}
-			case ENTITY_TYPE_OBJECT:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_2, point.point);
-				break;
-			}
-			case ENTITY_TYPE_DUMMY:
-			{
-				PlayOneShotScriptObject(SCRIPT_SOUND_BULLET_HIT_GROUND_3, point.point);
-				break;
-			}
-			default: break;
-		}
+		ReportHitOfRound(victim, point);
 	}
 	else
 	{
