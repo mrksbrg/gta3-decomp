@@ -274,6 +274,25 @@ IsBigBuildingMissing(CEntity *e, eLevelName level)
 		CStreaming::ms_aInfoForModel[e->GetModelIndex()].m_loadState != STREAMSTATE_LOADED;
 }
 
+static bool
+AreIslandsLoaded(eLevelName level)
+{
+	if(level == LEVEL_INDUSTRIAL){
+		if(CStreaming::ms_aInfoForModel[islandLODcomInd].m_loadState != STREAMSTATE_LOADED ||
+		   CStreaming::ms_aInfoForModel[islandLODsubInd].m_loadState != STREAMSTATE_LOADED)
+			return false;
+	}else if(level == LEVEL_COMMERCIAL){
+		if(CStreaming::ms_aInfoForModel[islandLODindust].m_loadState != STREAMSTATE_LOADED ||
+		   CStreaming::ms_aInfoForModel[islandLODsubCom].m_loadState != STREAMSTATE_LOADED)
+			return false;
+	}else if(level == LEVEL_SUBURBAN){
+		if(CStreaming::ms_aInfoForModel[islandLODindust].m_loadState != STREAMSTATE_LOADED ||
+		   CStreaming::ms_aInfoForModel[islandLODcomSub].m_loadState != STREAMSTATE_LOADED)
+			return false;
+	}
+	return true;
+}
+
 void
 CStreaming::HaveAllBigBuildingsLoaded(eLevelName level)
 {
@@ -283,19 +302,8 @@ CStreaming::HaveAllBigBuildingsLoaded(eLevelName level)
 	if(ms_hasLoadedLODs)
 		return;
 
-	if(level == LEVEL_INDUSTRIAL){
-		if(ms_aInfoForModel[islandLODcomInd].m_loadState != STREAMSTATE_LOADED ||
-		   ms_aInfoForModel[islandLODsubInd].m_loadState != STREAMSTATE_LOADED)
-			return;
-	}else if(level == LEVEL_COMMERCIAL){
-		if(ms_aInfoForModel[islandLODindust].m_loadState != STREAMSTATE_LOADED ||
-		   ms_aInfoForModel[islandLODsubCom].m_loadState != STREAMSTATE_LOADED)
-			return;
-	}else if(level == LEVEL_SUBURBAN){
-		if(ms_aInfoForModel[islandLODindust].m_loadState != STREAMSTATE_LOADED ||
-		   ms_aInfoForModel[islandLODcomSub].m_loadState != STREAMSTATE_LOADED)
-			return;
-	}
+	if(!AreIslandsLoaded(level))
+		return;
 
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
