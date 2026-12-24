@@ -78,6 +78,15 @@ AimThrow(CEntity *shooter, CVector *fireSource, CVector &source, CVector &target
 	source = *fireSource - DotProduct(source, shooter->GetForward()) * shooter->GetForward();
 }
 
+static bool
+CanAimRocket(int16 mode)
+{
+	return IsFirstPersonMode(mode)
+		|| mode == CCam::MODE_M16_1STPERSON_RUNABOUT
+		|| mode == CCam::MODE_SNIPER_RUNABOUT
+		|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT;
+}
+
 bool
 CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 {
@@ -93,10 +102,7 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 		if ( shooter->IsPed() && ((CPed*)shooter)->IsPlayer() )
 		{
 			int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
-			if (!( IsFirstPersonMode(mode)
-				|| mode == CCam::MODE_M16_1STPERSON_RUNABOUT
-				|| mode == CCam::MODE_SNIPER_RUNABOUT
-				|| mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT) )
+			if (!( CanAimRocket(mode)) )
 			{
 				return false;
 			}
