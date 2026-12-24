@@ -222,6 +222,12 @@ PutOnGround(CVector &pos, float size)
 		pos.z = z - 0.05f * size;
 }
 
+static bool
+IsMarkerOf(const C3dMarker *pMarker, uint32 identifier, uint16 type)
+{
+	return pMarker->m_nIdentifier == identifier && pMarker->m_nType == type;
+}
+
 C3dMarker *
 C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate)
 {
@@ -257,7 +263,7 @@ C3dMarkers::PlaceMarker(uint32 identifier, uint16 type, CVector &pos, float size
 	if (pMarker == nil) return pMarker;
 
 	pMarker->m_fCameraRange = dist;
-	if (pMarker->m_nIdentifier == identifier && pMarker->m_nType == type) {
+	if (IsMarkerOf(pMarker, identifier, type)) {
 		SetMarkerSizeAndAlpha(pMarker, type, dist, size, a);
 		float someSin = Sin(TWOPI * (float)((pMarker->m_nPulsePeriod - 1) & (CTimer::GetTimeInMilliseconds() - pMarker->m_nStartTime)) / (float)pMarker->m_nPulsePeriod);
 		pMarker->m_fSize = pMarker->m_fStdSize - pulseFraction * pMarker->m_fStdSize * someSin;
