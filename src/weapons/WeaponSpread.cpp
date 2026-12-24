@@ -117,6 +117,22 @@ ShowShot(CEntity *shooter, CVector *fireSource)
 							1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
 }
 
+static float
+FindShooterAngle(CEntity *shooter, CVector *fireSource)
+{
+	float shooterAngle;
+
+	if ( shooter->IsPed() && ((CPed*)shooter)->m_pPointGunAt != nil )
+	{
+		CEntity *threatAttack = ((CPed*)shooter)->m_pPointGunAt;
+		shooterAngle = CGeneral::GetAngleBetweenPoints(threatAttack->GetPosition().x, threatAttack->GetPosition().y,
+														(*fireSource).x, (*fireSource).y);
+	}
+	else
+		shooterAngle = RADTODEG(shooter->GetForward().Heading());
+	return shooterAngle;
+}
+
 bool
 CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 {
@@ -129,14 +145,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 	float shooterAngle;
 
-	if ( shooter->IsPed() && ((CPed*)shooter)->m_pPointGunAt != nil )
-	{
-		CEntity *threatAttack = ((CPed*)shooter)->m_pPointGunAt;
-		shooterAngle = CGeneral::GetAngleBetweenPoints(threatAttack->GetPosition().x, threatAttack->GetPosition().y,
-														(*fireSource).x, (*fireSource).y);
-	}
-	else
-		shooterAngle = RADTODEG(shooter->GetForward().Heading());
+	shooterAngle = FindShooterAngle(shooter, fireSource);
 
 
 	for ( int32 i = 0; i < 5; i++ ) // five shoots at once
