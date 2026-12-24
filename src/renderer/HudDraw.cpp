@@ -802,6 +802,19 @@ PrintArmour(wchar *sPrint, wchar *sPrintIcon)
 	}
 }
 
+static void
+FadeOldVehicleNameOut(float &fVehicleAlpha)
+{
+	CHud::m_VehicleFadeTimer -= CTimer::GetTimeStepInMilliseconds();
+	if (CHud::m_VehicleFadeTimer < 0) {
+		CHud::m_VehicleFadeTimer = 0;
+		CHud::m_pVehicleNameToPrint = CHud::m_pLastVehicleName;
+		CHud::m_VehicleNameTimer = 0;
+		CHud::m_VehicleState = 2;
+	}
+	fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1101,14 +1114,7 @@ void CHud::Draw()
 					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 4:
-					m_VehicleFadeTimer -= CTimer::GetTimeStepInMilliseconds();
-					if (m_VehicleFadeTimer < 0) {
-						m_VehicleFadeTimer = 0;
-						m_pVehicleNameToPrint = m_pLastVehicleName;
-						m_VehicleNameTimer = 0;
-						m_VehicleState = 2;
-					}
-					fVehicleAlpha = m_VehicleFadeTimer / 1000.0f * 255.0f;
+					FadeOldVehicleNameOut(fVehicleAlpha);
 					break;
 				default:
 					break;
