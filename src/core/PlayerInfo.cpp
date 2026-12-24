@@ -375,6 +375,12 @@ IsVehicleSurface(CEntity *surfaceBelow)
 	return surfaceBelow && surfaceBelow->IsVehicle();
 }
 
+static bool
+CanEnterOrExitVehicle(CPlayerInfo *info, bool enterOrExitVeh)
+{
+	return enterOrExitVeh && IsNotAiming(info->m_pPed);
+}
+
 void
 CPlayerInfo::Process(void)
 {
@@ -393,7 +399,7 @@ CPlayerInfo::Process(void)
 	bool enterOrExitVeh;
 	enterOrExitVeh = WantsToEnterOrExitVehicle(m_pPed);
 
-	if (enterOrExitVeh && IsNotAiming(m_pPed)) {
+	if (CanEnterOrExitVehicle(this, enterOrExitVeh)) {
 		if (m_pPed->bInVehicle) {
 			if (!m_pRemoteVehicle) {
 				CEntity *surfaceBelowVeh = m_pPed->m_pMyVehicle->m_pCurGroundEntity;
