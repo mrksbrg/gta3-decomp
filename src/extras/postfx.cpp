@@ -185,17 +185,20 @@ CPostFX::Open(RwCamera *cam)
 #endif
 }
 
+static void
+DestroyRasterIfSet(RwRaster *&raster)
+{
+	if(raster){
+		RwRasterDestroy(raster);
+		raster = nil;
+	}
+}
+
 void
 CPostFX::Close(void)
 {
-	if(pFrontBuffer){
-		RwRasterDestroy(pFrontBuffer);
-		pFrontBuffer = nil;
-	}
-	if(pBackBuffer){
-		RwRasterDestroy(pBackBuffer);
-		pBackBuffer = nil;
-	}
+	DestroyRasterIfSet(pFrontBuffer);
+	DestroyRasterIfSet(pBackBuffer);
 #ifdef RW_D3D9
 	if(colourfilterIII_PS){
 		rw::d3d::destroyPixelShader(colourfilterIII_PS);

@@ -47,6 +47,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -443,6 +444,18 @@ def pause_wanted(now=None):
         return False
 
 
+LEAST_SPACE = 5.0  # GB
+
+
+def nearly_full(*paths):
+    """Text for the log if a drive that the run writes to has too little space left, or None."""
+    for path in paths:
+        free = shutil.disk_usage(path).free / 2.0 ** 30
+        if free < LEAST_SPACE:
+            return "only %.1f GB free on the drive of %s, and the run stops below %g GB" % (free, path, LEAST_SPACE)
+    return None
+
+
 def wait_while_paused(tag, step=2):
     """Between two mutants. The file PAUSED<tag> says that this lane is quiet."""
     if not pause_wanted():
@@ -502,6 +515,10 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
         if args.hours and time.time() - start > args.hours * 3600:
             print("time budget reached")
             break
+        full = nearly_full(out, args.game_dir, tempfile.gettempdir())
+        if full:
+            print("STOPPED before %s: %s. Start again when there is room; nothing is lost." % (m["id"], full))
+            return 5
         runs = [r for r in cover[m["file"]].get(m["line"], [])[lo:hi] if r in base_time]
         rec = dict(m)
         rec.update(status=None, by=None, runs=[list(r) for r in runs], seconds=0)

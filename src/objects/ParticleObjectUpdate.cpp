@@ -242,6 +242,31 @@ EmitGunflash(CParticleObject *object)
 	CParticle::AddParticle(PARTICLE_GUNSMOKE2, smokepos, smokevel, NULL, 0.005f*size);
 }
 
+static void
+AddFireWithSmoke(CParticleObject *self)
+{
+	CVector pos = self->GetPosition();
+	CVector vel = self->m_vecTarget;
+	float size  = self->m_fSize;
+
+	CVector flamevel;
+
+	flamevel.x = vel.x;
+	flamevel.y = vel.y;
+	flamevel.z = CGeneral::GetRandomNumberInRange(0.0125f*size, 0.1f*size);
+	
+	CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, size);
+
+
+	CVector possmoke = pos;
+
+	possmoke.x += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
+	possmoke.y += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
+	possmoke.z += CGeneral::GetRandomNumberInRange(0.625f* size, size*2.5f);
+
+	CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, possmoke, vel);
+}
+
 void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
@@ -267,26 +292,7 @@ void CParticleObject::UpdateClose(void)
 			{
 				case POBJECT_SMALL_FIRE:
 				{
-					CVector pos = this->GetPosition();
-					CVector vel = this->m_vecTarget;
-					float size  = this->m_fSize;
-					
-					CVector flamevel;
-					
-					flamevel.x = vel.x;
-					flamevel.y = vel.y;
-					flamevel.z = CGeneral::GetRandomNumberInRange(0.0125f*size, 0.1f*size);
-						
-					CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, size);
-					
-					
-					CVector possmoke = pos;
-					
-					possmoke.x += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
-					possmoke.y += CGeneral::GetRandomNumberInRange(0.625f*-size, size*0.625f);
-					possmoke.z += CGeneral::GetRandomNumberInRange(0.625f* size, size*2.5f);
-					
-					CParticle::AddParticle(PARTICLE_CARFLAME_SMOKE, possmoke, vel);
+					AddFireWithSmoke(this);
             
 					break;
 				}

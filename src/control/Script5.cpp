@@ -56,6 +56,12 @@ AddMessageOfContact(int16 contact, int16 &messageId, bool &found)
 	}
 }
 
+static bool
+IsRestarting(CPlayerInfo* pPlayer)
+{
+	return pPlayer->IsRestartingAfterDeath() || pPlayer->IsRestartingAfterArrest();
+}
+
 void CRunningScript::DoDeatharrestCheck()
 {
 	if (!m_bDeatharrestEnabled)
@@ -63,7 +69,7 @@ void CRunningScript::DoDeatharrestCheck()
 	if (!CTheScripts::IsPlayerOnAMission())
 		return;
 	CPlayerInfo* pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
-	if (!pPlayer->IsRestartingAfterDeath() && !pPlayer->IsRestartingAfterArrest() && !CTheScripts::UpsideDownCars.AreAnyCarsUpsideDown())
+	if (!IsRestarting(pPlayer) && !CTheScripts::UpsideDownCars.AreAnyCarsUpsideDown())
 		return;
 #ifdef MISSION_REPLAY
 	if (AllowMissionReplay != MISSION_RETRY_STAGE_NORMAL)

@@ -32,18 +32,34 @@ lines, so a helper is only accepted when the compiled code stays identical.
 | --- | --- |
 | `src/collision/Collision.cpp`, `CollisionLine.cpp`, `CollisionLineModel.cpp`, `CollisionVertical.cpp`, `CollisionModels.cpp`, `CollisionTestLine.cpp` | the code stands in the `#else` of `VU_COLLISION`; the guard counts what each branch holds, so nothing can leave it |
 | `src/renderer/HudAfterFade.cpp`, `src/audio/MusicManager.cpp`, `src/audio/AudioActive.cpp`, `src/text/MessageText.cpp`, `src/peds/PedLineUp.cpp`, `src/weapons/BulletInfo.cpp` | long functions with `#ifdef` blocks inside; code is not moved into or out of those |
-| `src/renderer/Fluff.cpp` | several loops that look alike; the file has to be split first |
+| `src/renderer/FluffScrollBar.cpp` | the messages of the signs are chosen in long `switch` blocks; helpers for them compile differently, and most messages are not executed |
 | `src/peds/PedObjective.cpp` | the large functions wait until a series of steps can be larger |
 | `src/entities/PhysicalImpact.cpp` and other callers with many arguments | long argument lists wait for the mutation results |
 | `src/vehicles/VehicleDamage.cpp` | the doors compile differently when their four blocks become one |
-| `src/animation/FrameUpdate.cpp`, `src/peds/PlayerAnim.cpp`, `src/audio/MusicInGame.cpp`, `src/audio/RadioDisplay.cpp`, `src/text/MessageInsert.cpp`, `src/peds/PlayerWeapon.cpp`, `src/peds/PedRestoreObjective.cpp` | the next steps would need a new `#if` around a helper, which the checks refuse |
-| `src/peds/PedCloseCarDoor.cpp` | one more helper brings the file to seven functions, and then its average complexity counts against it; it needs many steps at once, or a split |
+| `src/peds/PedCloseCarDoor.cpp` | a helper that finds the door (8.67 to 9.24) changes only the function name in the text of an `assert`, and no run executes that line |
 | `src/vehicles/CarPreRender.cpp`, `src/vehicles/Boat.cpp`, `src/weapons/WeaponCar.cpp`, `src/objects/ObjectDamage.cpp`, `src/peds/PedFightHit.cpp` | expressions with several random numbers; the checks refuse every step in such a function that compiles differently |
 | `src/peds/PedFight.cpp` | `Fight` chooses the next move in one block of 200 lines; a helper for the parts that only scripted fights use compiles differently, and no run executes them |
+| `src/peds/PlayerControl.cpp` | the three loops of `CPlayerPed::ProcessWeaponSwitch` end with a `goto`; they stay out unless the owner asks for them |
+| `src/audio/sampman_miles.cpp` | stands inside `AUDIO_MSS`; waits for a check that can compile it |
+| `src/peds/PedAttack.cpp`, `src/peds/PedStartAttack.cpp`, `src/peds/PedFight.cpp`, `src/peds/PedStartFight.cpp` | each has its own copy of `CheckForPedsOnGroundToAttack`; it waits for a step that lets them share one |
+| `src/vehicles/CarHit.cpp` | one helper for the four doors compiles differently, and it needs a new `struct` for its arguments |
+| `src/weapons/WeaponProjectile.cpp` | a name for the camera modes in first person (8.54 to 9.24) compiles differently, and not all modes are executed |
 | `src/peds/PedStartFight.cpp`, `src/peds/PedFightStrike.cpp`, `src/peds/PedFormation.cpp` | what is left are conditions that only a comparison could name, and pairs of helpers that would look alike |
-| `src/vehicles/Boat.cpp`, `src/vehicles/Heli.cpp`, `src/vehicles/Plane.cpp`, `src/renderer/Fluff.cpp` | a split is blocked by random numbers or by names that only this file knows |
+| `src/vehicles/Heli.cpp`, `src/vehicles/Plane.cpp` | a split is blocked by random numbers or by names that only this file knows |
 | `src/entities/PhysicalSectors.cpp`, `src/peds/PedRoute.cpp` | every helper tried compiles differently, and no run is known to execute the lines |
 | `src/peds/PedCollide.cpp` | the next helpers bring the file to seven functions, and then its average complexity counts against it |
 | `src/vehicles/Plane.cpp` | nothing: the end of `CPlane::ProcessControl` (lines 588 to 592) can become a helper, +0.01 |
 | `src/peds/PopulationManage.cpp` | nothing: lines 152 to 161 of `CPopulation::ManagePopulation` can become a helper, +0.07 |
 | `src/collision/TempColModels.cpp` | nothing: many blocks of `CTempColModels::Initialise` can become helpers |
+| `src/peds/PedInvestigate.cpp`, `src/peds/PedLeader.cpp`, `src/peds/PedAlignToCar.cpp`, `src/peds/PedFightHit.cpp`, `src/vehicles/CarHydraulics.cpp`, `src/vehicles/CarDoorAnim.cpp`, `src/objects/ParticleObjectUpdate.cpp`, `src/renderer/GlassPane.cpp`, `src/entities/PhysicalSectorList.cpp` | the helpers that can be proved lower the score, because each is still complicated itself |
+| `src/peds/PlayerMove.cpp`, `src/peds/PlayerProcess.cpp`, `src/peds/PedAttack.cpp`, `src/peds/PedStartAttack.cpp`, `src/weapons/WeaponImpact.cpp`, `src/peds/PedHitByCar.cpp`, `src/control/PathLinks.cpp` | the larger blocks compile differently and hold lines that no run executes |
+
+## Steps that stay in
+
+These change how a value is written, and the result is the same.
+
+| Step | What is different | Why it does no harm |
+| --- | --- | --- |
+| c5e4c631 in `src/renderer/HudDraw.cpp` | the transparency of a name at the bottom becomes a whole number once, and both colours use it | before, it became the same whole number twice |
+| 2211bcb8 in `src/vehicles/CarDamage.cpp` | `doubleMoney` is also written when a wing is not damaged, with `false` | it is still `false` there: one hit damages one part |
+| 85da33e8 in `src/vehicles/CarHit.cpp` | the same step, on the code after the split | the same |

@@ -347,6 +347,15 @@ StartWalking(CPlayerPed *player, CAnimBlendAssociation *&curWalkStartAssoc)
 	}
 }
 
+static void
+AddMissingMoveAnim(CPlayerPed *player, CAnimBlendAssociation *&moveAssoc, AnimationId anim)
+{
+	if (!moveAssoc) {
+		moveAssoc = CAnimManager::AddAnimation(player->GetClump(), player->m_animGroup, anim);
+		moveAssoc->blendAmount = 0.0f;
+	}
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -419,14 +428,8 @@ CPlayerPed::SetRealMoveAnim(void)
 				m_nMoveState = PEDMOVE_WALK;
 			}
 			DeleteRunStops(this, curRunStopAssoc, curRunStopRAssoc);
-			if (!curWalkAssoc) {
-				curWalkAssoc = CAnimManager::AddAnimation(GetClump(), m_animGroup, ANIM_STD_WALK);
-				curWalkAssoc->blendAmount = 0.0f;
-			}
-			if (!curRunAssoc) {
-				curRunAssoc = CAnimManager::AddAnimation(GetClump(), m_animGroup, ANIM_STD_RUN);
-				curRunAssoc->blendAmount = 0.0f;
-			}
+			AddMissingMoveAnim(this, curWalkAssoc, ANIM_STD_WALK);
+			AddMissingMoveAnim(this, curRunAssoc, ANIM_STD_RUN);
 			EndWalkStart(curWalkAssoc, curRunAssoc, curWalkStartAssoc);
 			StopSprintWhenTired(this, curSprintAssoc, curWalkStartAssoc);
 
@@ -463,12 +466,18 @@ KeepsRunning(CPlayerPed *player, CPad *padUsed)
 		&& padUsed && (padUsed->GetPedWalkLeftRight() != 0.0f || padUsed->GetPedWalkUpDown() != 0.0f);
 }
 
+static bool
+HasJustLanded(CAnimBlendAssociation *landAssoc)
+{
+	return landAssoc && landAssoc->currentTime == 0.0f;
+}
+
 // Cancels landing anim while running & jumping? I think
 void
 CPlayerPed::RunningLand(CPad *padUsed)
 {
 	CAnimBlendAssociation *landAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_FALL_LAND);
-	if (landAssoc && landAssoc->currentTime == 0.0f && KeepsRunning(this, padUsed)) {
+	if (HasJustLanded(landAssoc) && KeepsRunning(this, padUsed)) {
 
 		landAssoc->blendDelta = -1000.0f;
 		landAssoc->flags |= ASSOC_DELETEFADEDOUT;

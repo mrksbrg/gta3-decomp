@@ -12,8 +12,9 @@ On the computer that replays for all lanes, also while a mutation run is going. 
      Then each branch that waits for its merge by itself with the newest master, if it wasn't yet
   4. lets the mutation run go on
   5. commits <lane>-results.md and the replay log and pushes them to campaign/win-01
-Between the rounds, every 20 minutes, the mutation results so far are published the same way, with
-ready-functions.csv and function-scores.csv.
+Between the rounds, every 15 minutes, the mutation results so far are published the same way, with
+ready-functions.csv and function-scores.csv, and new commits of a trial branch (campaign/<lane>-try) are
+compared with their parents (trials.py); those branches are never played.
 A lane reads its results file and reverts what is `failed` or `refused` there. Such a commit is
 not searched for again; until its revert is pushed, the lane's branch is left out of the rounds.
 
@@ -69,7 +70,7 @@ def branches():
         name = re.search(r"/([a-z]+\d*)(-split)?-\d+$", b)
         if not name or b == "origin/" + SHARED or guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is not None:
             continue
-        newer = [o for o in refs if o != b and o.startswith("origin/campaign/%s-" % name.group(1)) and "-pr-" not in o and re.search(r"-\d+$", o) and int(o.split("-")[-1]) > int(b.split("-")[-1])]
+        newer = [o for o in refs if o != b and o.startswith("origin/campaign/%s-" % name.group(1)) and not re.search(r"-(pr|try)-", o) and re.search(r"-\d+$", o) and int(o.split("-")[-1]) > int(b.split("-")[-1])]
         if any(guard.git("merge-base", "--is-ancestor", b, o) is not None for o in newer):
             continue
         waiting = gate.pending(b)
@@ -167,6 +168,26 @@ def results_so_far(tree, mutation_repo):
         say("mutation results published")
 
 
+def trial_branches(tree):
+    """Compares the new commits of the trial branches; only compiles."""
+    follow(tree)
+    if not guard.git("for-each-ref", "--format=%(refname:short)", "refs/remotes/origin/campaign/*-try", "refs/remotes/origin/campaign/*-try-*"):
+        return
+    if subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "trials.py")], cwd=tree).returncode:
+        say("the trial branches could not be compared")
+    elif publish(tree, "Trial branches compared"):
+        say("trial results published")
+
+
+def between(tree, mutation_repo):
+    """What is done while no round is going."""
+    for job in (lambda: trial_branches(tree), lambda: results_so_far(tree, mutation_repo)):
+        try:
+            job()
+        except Exception as e:
+            say("ERROR %s" % e)
+
+
 def one_round(tree, mutation_repo):
     start = time.time()
     todo, left = branches()
@@ -229,6 +250,7 @@ def main():
         start = time.time()
         try:
             machine.need_space()
+            trial_branches(tree)
             follow(tree)
             subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "rounds.py"), "--in-copy", machine.REPO], cwd=tree)
         except Exception as e:  # no network, for example: the next round does it
@@ -240,12 +262,9 @@ def main():
             say("the next round would start after the end")
             return 0
         while time.time() < following:
-            time.sleep(max(0, min(1200, following - time.time())))
+            time.sleep(max(0, min(900, following - time.time())))
             if time.time() < following - 60:
-                try:
-                    results_so_far(tree, machine.REPO)
-                except Exception as e:
-                    say("ERROR %s" % e)
+                between(tree, machine.REPO)
 
 
 if __name__ == "__main__":

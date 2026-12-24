@@ -50,6 +50,52 @@ SetStaticShadowLook(CStaticShadow &shadow, uint8 ShadowType, RwTexture *pTexture
 	shadow.m_fScale = fScale;
 }
 
+static bool
+IsShadowWithId(int32 nSlot, uint32 nID)
+{
+	return nID == CShadows::aStaticShadows[nSlot].m_nId && CShadows::aStaticShadows[nSlot].m_pPolyBunch != NULL;
+}
+
+static int32
+FindStaticShadowSlot(uint32 nID)
+{
+	int32 nSlot;
+
+	nSlot = 0;
+	while ( nSlot < MAX_STATICSHADOWS && !(IsShadowWithId(nSlot, nID)) )
+		nSlot++;
+	return nSlot;
+}
+
+static int32
+FindFreeStaticShadowSlot(void)
+{
+	int32 nSlot;
+
+	nSlot = 0;
+	while ( nSlot < MAX_STATICSHADOWS && CShadows::aStaticShadows[nSlot].m_pPolyBunch != NULL )
+		nSlot++;
+	return nSlot;
+}
+
+static void
+SetStaticShadowPlace(CStaticShadow &shadow, const CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY)
+{
+	shadow.m_vecPosn          = *pPosn;
+	shadow.m_vecFront.x       = fFrontX;
+	shadow.m_vecFront.y       = fFrontY;
+	shadow.m_vecSide.x        = fSideX;
+	shadow.m_vecSide.y        = fSideY;
+}
+
+static void
+MarkStaticShadowAsNew(CStaticShadow &shadow, bool bTempShadow)
+{
+	shadow.m_bJustCreated     = true;
+	shadow.m_bTemp            = bTempShadow;
+	shadow.m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+}
+
 void
 CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn,
 							float fFrontX, float fFrontY, float fSideX, float fSideY,
@@ -77,73 +123,57 @@ CShadows::StoreStaticShadow(uint32 nID, uint8 ShadowType, RwTexture *pTexture, C
 
 	int32 nSlot;
 
-	nSlot = 0;
-	while ( nSlot < MAX_STATICSHADOWS && !(nID == aStaticShadows[nSlot].m_nId && aStaticShadows[nSlot].m_pPolyBunch != NULL) )
-		nSlot++;
+	nSlot = FindStaticShadowSlot(nID);
 
-	if ( nSlot < MAX_STATICSHADOWS )
+	if ( !( nSlot < MAX_STATICSHADOWS ) )
 	{
-		if (   Abs(pPosn->x - aStaticShadows[nSlot].m_vecPosn.x) < fUpDistance
-			&& Abs(pPosn->y - aStaticShadows[nSlot].m_vecPosn.y) < fUpDistance )
-		{
-			aStaticShadows[nSlot].m_bJustCreated     = true;
-			aStaticShadows[nSlot].m_nType            = ShadowType;
-			aStaticShadows[nSlot].m_pTexture         = pTexture;
-			aStaticShadows[nSlot].m_nIntensity       = nIntensity;
-			aStaticShadows[nSlot].m_nRed             = nRed;
-			aStaticShadows[nSlot].m_nGreen           = nGreen;
-			aStaticShadows[nSlot].m_nBlue            = nBlue;
-			aStaticShadows[nSlot].m_fZDistance       = fZDistance;
-			aStaticShadows[nSlot].m_fScale           = fScale;
-			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
-		}
-		else if ( IsStaticShadowUnchanged(pPosn, nSlot, fFrontX, fFrontY, fSideX, fSideY) )
-		{
-			aStaticShadows[nSlot].m_bJustCreated     = true;
-			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
-		}
-		else
-		{
-			aStaticShadows[nSlot].Free();
-
-			aStaticShadows[nSlot].m_nId              = nID;
-			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-			aStaticShadows[nSlot].m_vecPosn          = *pPosn;
-			aStaticShadows[nSlot].m_vecFront.x       = fFrontX;
-			aStaticShadows[nSlot].m_vecFront.y       = fFrontY;
-			aStaticShadows[nSlot].m_vecSide.x        = fSideX;
-			aStaticShadows[nSlot].m_vecSide.y        = fSideY;
-			aStaticShadows[nSlot].m_bJustCreated     = true;
-			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
-
-			GeneratePolysForStaticShadow(nSlot);
-		}
-	}
-	else
-	{
-		nSlot = 0;
-		while ( nSlot < MAX_STATICSHADOWS && aStaticShadows[nSlot].m_pPolyBunch != NULL )
-			nSlot++;
+		nSlot = FindFreeStaticShadowSlot();
 
 		if ( nSlot != MAX_STATICSHADOWS )
 		{
 			aStaticShadows[nSlot].m_nId              = nID;
 			SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
-			aStaticShadows[nSlot].m_vecPosn          = *pPosn;
-			aStaticShadows[nSlot].m_vecFront.x       = fFrontX;
-			aStaticShadows[nSlot].m_vecFront.y       = fFrontY;
-			aStaticShadows[nSlot].m_vecSide.x        = fSideX;
-			aStaticShadows[nSlot].m_vecSide.y        = fSideY;
-			aStaticShadows[nSlot].m_bJustCreated     = true;
-			aStaticShadows[nSlot].m_bTemp            = bTempShadow;
-			aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+			SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
+			MarkStaticShadowAsNew(aStaticShadows[nSlot], bTempShadow);
 
 			GeneratePolysForStaticShadow(nSlot);
 		}
+
+		return;
+	}
+
+	if (   Abs(pPosn->x - aStaticShadows[nSlot].m_vecPosn.x) < fUpDistance
+		&& Abs(pPosn->y - aStaticShadows[nSlot].m_vecPosn.y) < fUpDistance )
+	{
+		aStaticShadows[nSlot].m_bJustCreated     = true;
+		aStaticShadows[nSlot].m_nType            = ShadowType;
+		aStaticShadows[nSlot].m_pTexture         = pTexture;
+		aStaticShadows[nSlot].m_nIntensity       = nIntensity;
+		aStaticShadows[nSlot].m_nRed             = nRed;
+		aStaticShadows[nSlot].m_nGreen           = nGreen;
+		aStaticShadows[nSlot].m_nBlue            = nBlue;
+		aStaticShadows[nSlot].m_fZDistance       = fZDistance;
+		aStaticShadows[nSlot].m_fScale           = fScale;
+		aStaticShadows[nSlot].m_bTemp            = bTempShadow;
+		aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+	}
+	else if ( IsStaticShadowUnchanged(pPosn, nSlot, fFrontX, fFrontY, fSideX, fSideY) )
+	{
+		aStaticShadows[nSlot].m_bJustCreated     = true;
+		SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
+		aStaticShadows[nSlot].m_bTemp            = bTempShadow;
+		aStaticShadows[nSlot].m_nTimeCreated     = CTimer::GetTimeInMilliseconds();
+	}
+	else
+	{
+		aStaticShadows[nSlot].Free();
+
+		aStaticShadows[nSlot].m_nId              = nID;
+		SetStaticShadowLook(aStaticShadows[nSlot], ShadowType, pTexture, nIntensity, nRed, nGreen, nBlue, fZDistance, fScale);
+		SetStaticShadowPlace(aStaticShadows[nSlot], pPosn, fFrontX, fFrontY, fSideX, fSideY);
+		MarkStaticShadowAsNew(aStaticShadows[nSlot], bTempShadow);
+
+		GeneratePolysForStaticShadow(nSlot);
 	}
 }
 

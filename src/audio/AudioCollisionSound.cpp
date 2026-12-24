@@ -66,6 +66,15 @@ IsCarHittingPed(uint16 s1, uint16 s2)
 	return s1 == SURFACE_CAR && s2 == SURFACE_PED;
 }
 
+static void
+UseCarPanelForLightHit(uint16 &s1, float &ratio)
+{
+	if(s1 == SURFACE_CAR && ratio < 0.6f) {
+		s1 = SURFACE_CAR_PANEL;
+		ratio = Min(1.f, 2.f * ratio);
+	}
+}
+
 void
 cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 {
@@ -87,10 +96,7 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 		}
 		ratio = GetCollisionOneShotRatio(s1, col.m_fIntensity1);
 		if(IsCarHittingPed(s1, s2)) ratio /= 4.0f;
-		if(s1 == SURFACE_CAR && ratio < 0.6f) {
-			s1 = SURFACE_CAR_PANEL;
-			ratio = Min(1.f, 2.f * ratio);
-		}
+		UseCarPanelForLightHit(s1, ratio);
 		emittingVol = 40 * ratio;
 		if(!emittingVol)
 			continue;

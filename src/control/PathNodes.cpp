@@ -105,6 +105,38 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 	return RADTODEG(dir.Heading());
 }
 
+static CVector
+GetPositionBetween(CPathFind *paths, int32 node1, int32 node2, float f2)
+{
+	float f1 = 1.0f - f2;
+	return paths->m_pathNodes[node1].GetPosition()*f1 + paths->m_pathNodes[node2].GetPosition()*f2;
+}
+
+static float
+GetDotWithDirection(CVector2D dist2d, const CVector2D &dir)
+{
+	dist2d.Normalise();	// done manually in the game
+	return DotProduct2D(dist2d, dir);
+}
+
+static bool
+AreOnDifferentSides(float d1, float d2)
+{
+	return d1*d2 < 0.0f;
+}
+
+static float
+GetCrossingBetween(float d1, float d2)
+{
+	return Abs(d1)/(Abs(d1) + Abs(d2));
+}
+
+static int32
+PickCarNode(CPathFind *paths)
+{
+	return (CGeneral::GetRandomNumber()>>3) % paths->m_numCarPathNodes;
+}
+
 bool
 CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
 {
@@ -116,7 +148,7 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 		return false;
 
 	for(i = 0; i < 500; i++){
-		node1 = (CGeneral::GetRandomNumber()>>3) % m_numCarPathNodes;
+		node1 = PickCarNode(this);
 		if(m_pathNodes[node1].bDisabled && !ignoreDisabled)
 			continue;
 		dist1 = Distance2D(m_pathNodes[node1].GetPosition(), x, y);
@@ -130,15 +162,12 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 				continue;
 			dist2 = Distance2D(m_pathNodes[node2].GetPosition(), x, y);
 			d2 = dist2 - spawnDist;
-			if(d1*d2 < 0.0f){
+			if(AreOnDifferentSides(d1, d2)){
 				// nodes are on different sides of spawn distance
-				float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
-				float f1 = 1.0f - f2;
+				float f2 = GetCrossingBetween(d1, d2);
 				*pPositionBetweenNodes = f2;
-				CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
-				CVector2D dist2d(pos.x - x, pos.y - y);
-				dist2d.Normalise();	// done manually in the game
-				float dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
+				CVector pos = GetPositionBetween(this, node1, node2, f2);
+				float dot = GetDotWithDirection(CVector2D(pos.x - x, pos.y - y), CVector2D(dirX, dirY));
 				if(forward){
 					if(dot > angleLimit){
 						*pNode1 = node1;
@@ -181,6 +210,34 @@ SeesCreationCoors(const CVector &pos, CMatrix *camMatrix, bool &visible)
 		visible = TheCamera.IsSphereVisible(pos, 2.0f);
 }
 
+static void
+MoveABit(CVector &pos)
+{
+	pos.x += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
+	pos.y += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
+}
+
+static int32
+PickPedNode(CPathFind *paths)
+{
+	return paths->m_numCarPathNodes + CGeneral::GetRandomNumber() % paths->m_numPedPathNodes;
+}
+
+static int32
+PickLink(CPathNode &node)
+{
+	return node.firstLink + CGeneral::GetRandomNumber() % node.numLinks;
+}
+
+static CVector
+PickPositionBetween(CPathFind *paths, int32 node1, int32 node2, float *pPositionBetweenNodes)
+{
+	float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
+	*pPositionBetweenNodes = f2;
+	CVector pos = GetPositionBetween(paths, node1, node2, f2);
+	return pos;
+}
+
 bool
 CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
 {
@@ -191,26 +248,22 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 		return false;
 
 	for(i = 0; i < 400; i++){
-		node1 = m_numCarPathNodes + CGeneral::GetRandomNumber() % m_numPedPathNodes;
+		node1 = PickPedNode(this);
 		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), x, y) < sq(maxDist+30.0f)){
 			if(m_pathNodes[node1].numLinks == 0)
 				continue;
-			int link = m_pathNodes[node1].firstLink + CGeneral::GetRandomNumber() % m_pathNodes[node1].numLinks;
+			int link = PickLink(m_pathNodes[node1]);
 			if(ConnectionCrossesRoad(link))
 				continue;
 			node2 = ConnectedNode(link);
 			if(IsEitherDisabled(this, node1, node2))
 				continue;
 
-			float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
-			float f1 = 1.0f - f2;
-			*pPositionBetweenNodes = f2;
-			CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
+			CVector pos = PickPositionBetween(this, node1, node2, pPositionBetweenNodes);
 			if(!(Distance2D(pos, x, y) < maxDist+20.0f))
 				continue;
 
-			pos.x += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
-			pos.y += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
+			MoveABit(pos);
 			float dist = Distance2D(pos, x, y);
 
 			bool visible;

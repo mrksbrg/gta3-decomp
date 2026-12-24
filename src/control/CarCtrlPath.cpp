@@ -407,6 +407,36 @@ IsOnTreadableWithNodes(CVehicle *pTarget)
 		((CTreadable*)pTarget->m_pCurGroundEntity)->m_nodeIndices[0][0] >= 0;
 }
 
+static void
+SwitchLaneByChance(CVehicle *pVehicle)
+{
+	/* 25% chance vehicle will try to switch lane */
+	/* No lane switching if following car from far away */
+	/* ...although it's always one of those. */
+	if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
+	  IsNotChasingFromFarAway(pVehicle)){
+		SwitchToRandomLane(pVehicle);
+	}
+}
+
+static int
+FindLinkBetweenNodes(CPathNode *pCurNode, int node)
+{
+	int nextLink = 0;
+	for (int i = pCurNode->firstLink; ThePaths.ConnectedNode(i) != node; i++, nextLink++)
+		;
+	return nextLink;
+}
+
+static float
+FindAngleChangeToNode(CPathNode* pCurNode, int node, float currentAngle)
+{
+	CPathNode* pTestNode = &ThePaths.m_pathNodes[node];
+	float angle = CGeneral::GetATanOfXY(pTestNode->GetX() - pCurNode->GetX(), pTestNode->GetY() - pCurNode->GetY());
+	angle = CCarCtrl::LimitRadianAngle(angle - currentAngle);
+	return ABS(angle);
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -453,10 +483,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 			int conNode = ThePaths.ConnectedNode(i + pCurNode->firstLink);
 			if (conNode == prevNode && i > 1)
 				continue;
-			CPathNode* pTestNode = &ThePaths.m_pathNodes[conNode];
-			float angle = CGeneral::GetATanOfXY(pTestNode->GetX() - pCurNode->GetX(), pTestNode->GetY() - pCurNode->GetY());
-			angle = LimitRadianAngle(angle - currentAngle);
-			angle = ABS(angle);
+			float angle = FindAngleChangeToNode(pCurNode, conNode, currentAngle);
 			if (angle < lowestAngleChange){
 				lowestAngleChange = angle;
 				newNextNode = conNode;
@@ -464,10 +491,8 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 			}
 		}
 	}else{
-		nextLink = 0;
 		newNextNode = pTargetNode - ThePaths.m_pathNodes;
-		for (int i = pCurNode->firstLink; ThePaths.ConnectedNode(i) != newNextNode; i++, nextLink++)
-			;
+		nextLink = FindLinkBetweenNodes(pCurNode, newNextNode);
 	}
 	CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
 	CCarPathLink* pNextLink = GetConnectedCarLink(pCurNode, nextLink);
@@ -480,13 +505,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	if (lanesOnNextNode >= 0) {
 		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
 		if (dist.MagnitudeSqr() >= SQR(7.0f)){
-			/* 25% chance vehicle will try to switch lane */
-			/* No lane switching if following car from far away */
-			/* ...although it's always one of those. */
-			if ((CGeneral::GetRandomNumber() & 0x600) == 0 &&
-			  IsNotChasingFromFarAway(pVehicle)){
-				SwitchToRandomLane(pVehicle);
-			}
+			SwitchLaneByChance(pVehicle);
 		}
 		LimitNextLane(pVehicle, lanesOnNextNode);
 	}

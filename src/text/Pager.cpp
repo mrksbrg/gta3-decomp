@@ -58,12 +58,13 @@ CPager::Process()
 			AddToBriefs(m_messages[0]);
 	}
 	Display();
-	if (m_messages[0].m_pText != nil) {
-		if (IsPagerHidden()) {
-			RestartCurrentMessage();
-		} else {
-			ScrollFirstMessage(m_messages);
-		}
+	if (m_messages[0].m_pText == nil)
+		return;
+
+	if (IsPagerHidden()) {
+		RestartCurrentMessage();
+	} else {
+		ScrollFirstMessage(m_messages);
 	}
 }
 
@@ -87,13 +88,13 @@ CPager::Display()
 			outstr1);
 		for (; i < m_nNumDisplayLetters; i++) {
 			int pos = m_messages[0].m_nCurrentPosition + i;
-			if (pos >= 0) {
-				if (!outstr1[pos]) break;
-
-				outstr2[i] = outstr1[pos];
-			} else {
+			if (pos < 0) {
 				outstr2[i] = ' ';
+				continue;
 			}
+			if (!outstr1[pos]) break;
+
+			outstr2[i] = outstr1[pos];
 		}
 	}
 	outstr2[i] = '\0';

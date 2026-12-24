@@ -35,6 +35,217 @@
 
 #define PLAYER (CWorld::Players[CWorld::PlayerInFocus].m_pPed)
 
+static bool
+IsObbeCamForbidden(CCamera *cam, int16 ReqMode)
+{
+	return cam->m_bTargetJustBeenOnTrain ||
+	       ReqMode == CCam::MODE_SYPHON || ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON ||
+	       ReqMode == CCam::MODE_PED_DEAD_BABY || ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO ||
+	       ReqMode == CCam::MODE_FIGHT_CAM || ReqMode == CCam::MODE_PLAYER_FALLEN_WATER ||
+	       ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER || ReqMode == CCam::MODE_M16_1STPERSON ||
+	       ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT || ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
+	       cam->WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT ||
+	       cam->m_bJustCameOutOfGarage || cam->m_bPlayerIsInGarage;
+}
+
+static bool
+NeedsJumpCutToFollowPed(int16 mode)
+{
+	return mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_SNIPER ||
+	       mode == CCam::MODE_ROCKETLAUNCHER ||
+	       mode == CCam::MODE_ARRESTCAM_ONE ||
+	       mode == CCam::MODE_ARRESTCAM_TWO ||
+	       mode == CCam::MODE_M16_1STPERSON ||
+	       mode == CCam::MODE_PED_DEAD_BABY ||
+	       mode == CCam::MODE_PILLOWS_PAPS ||
+	       mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       mode == CCam::MODE_TOPDOWN ||
+	       mode == CCam::MODE_TOP_DOWN_PED;
+}
+
+static bool
+IsFirstPersonOrArrestMode(int16 ReqMode)
+{
+	return ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_M16_1STPERSON ||
+	       ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER ||
+	       ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
+	       ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO;
+}
+
+static bool
+IsAnyFirstPersonMode(int16 mode)
+{
+	return mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_SNIPER ||
+	       mode == CCam::MODE_ROCKETLAUNCHER ||
+	       mode == CCam::MODE_M16_1STPERSON ||
+	       mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_HELICANNON_1STPERSON;
+}
+
+static bool
+WantsToLeaveFirstPerson(CCamera *cam)
+{
+	return CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetPedWalkUpDown() ||
+	       CPad::GetPad(0)->GetSquare() || CPad::GetPad(0)->GetTriangle() ||
+	       CPad::GetPad(0)->GetCross() || CPad::GetPad(0)->GetCircle() ||
+	       CTimer::GetTimeInMilliseconds() - cam->m_uiFirstPersonCamLastInputTime > 2850.0f;
+}
+
+static bool
+IsTopDownPedModeWanted(CCamera *cam)
+{
+	return cam->PedZoomIndicator == CAM_ZOOM_TOPDOWN &&
+	       !CCullZones::Cam1stPersonForPlayer() &&
+	       !CCullZones::CamNoRain() &&
+	       !CCullZones::PlayerNoRain() &&
+	       !cam->m_bFirstPersonBeingUsed &&
+	       !cam->m_bPlayerIsInGarage;
+}
+
+static bool
+WantsNextPedZoom(CCamera *cam)
+{
+	return CPad::GetPad(0)->CycleCameraModeUpJustDown() && !CReplay::IsPlayingBack() &&
+	       (cam->m_bLookingAtPlayer || cam->WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
+	       !cam->m_WideScreenOn && !cam->m_bFailedCullZoneTestPreviously;
+}
+
+static bool
+IsTopDownOrFirstPersonMode(int16 mode)
+{
+	return mode == CCam::MODE_TOPDOWN ||
+	       mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_TOP_DOWN_PED;
+}
+
+static void
+JumpCutToMode(CCamera *cam, int16 ReqMode)
+{
+	cam->Cams[cam->ActiveCam].Mode = ReqMode;
+	cam->m_bJust_Switched = true;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
+	cam->Cams[cam->ActiveCam].CamTargetEntity = cam->pTargetEntity;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeSource = cam->m_vecFixedModeSource;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeUpOffSet = cam->m_vecFixedModeUpOffSet;
+	cam->Cams[cam->ActiveCam].m_bCamLookingAtVector = cam->m_bLookingAtVector;
+	cam->Cams[cam->ActiveCam].m_vecLastAboveWaterCamPosition = cam->Cams[(cam->ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
+	cam->CarZoomValueSmooth = cam->CarZoomValue;
+	cam->m_fPedZoomValueSmooth = cam->m_fPedZoomValue;
+	cam->m_uiTransitionState = 0;
+	cam->m_vecDoingSpecialInterPolation = false;
+	cam->m_bStartInterScript = false;
+	cam->Cams[cam->ActiveCam].ResetStatics = true;
+
+	cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+}
+
+static void
+JumpCutOfScript(CCamera *cam)
+{
+	cam->m_uiTransitionState = 0;
+	cam->m_vecDoingSpecialInterPolation = false;
+	cam->Cams[cam->ActiveCam].Mode = cam->m_iModeToGoTo;
+	cam->m_bJust_Switched = true;
+	cam->Cams[cam->ActiveCam].ResetStatics = true;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
+	cam->Cams[cam->ActiveCam].CamTargetEntity = cam->pTargetEntity;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeSource = cam->m_vecFixedModeSource;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeUpOffSet = cam->m_vecFixedModeUpOffSet;
+	cam->Cams[cam->ActiveCam].m_bCamLookingAtVector = cam->m_bLookingAtVector;
+	cam->Cams[cam->ActiveCam].m_vecLastAboveWaterCamPosition = cam->Cams[(cam->ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
+	cam->m_bJust_Switched = true;
+	cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	cam->CarZoomValueSmooth = cam->CarZoomValue;
+	cam->m_fPedZoomValueSmooth = cam->m_fPedZoomValue;
+}
+
+static void
+JumpCutBack(CCamera *cam, int16 ReqMode)
+{
+	cam->Cams[cam->ActiveCam].Mode = ReqMode;
+	cam->m_bJust_Switched = true;
+	cam->Cams[cam->ActiveCam].ResetStatics = true;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
+	cam->Cams[cam->ActiveCam].CamTargetEntity = cam->pTargetEntity;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeSource = cam->m_vecFixedModeSource;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeUpOffSet = cam->m_vecFixedModeUpOffSet;
+	// PS2 sets this to cam->m_bLookingAtVector
+	cam->Cams[cam->ActiveCam].m_bCamLookingAtVector = false;
+	cam->Cams[cam->ActiveCam].m_vecLastAboveWaterCamPosition = cam->Cams[(cam->ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
+	cam->m_bRestoreByJumpCut = false;
+	cam->Cams[cam->ActiveCam].ResetStatics = true;
+	cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	cam->CarZoomValueSmooth = cam->CarZoomValue;
+	cam->m_fPedZoomValueSmooth = cam->m_fPedZoomValue;
+	cam->m_uiTransitionState = 0;
+	cam->m_vecDoingSpecialInterPolation = false;
+}
+
+static void
+SetPlayerVisibility(CCamera *cam)
+{
+	if((cam->Cams[cam->ActiveCam].Mode == CCam::MODE_1STPERSON ||
+	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_SNIPER ||
+	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
+	    cam->Cams[cam->ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER) && cam->pTargetEntity->IsPed() ||
+	   cam->Cams[cam->ActiveCam].Mode == CCam::MODE_FLYBY)
+		FindPlayerPed()->bIsVisible = false;
+	else
+		FindPlayerPed()->bIsVisible = true;
+}
+
+static void
+SmoothPedZoom(CCamera *cam)
+{
+	if(cam->m_fPedZoomValueSmooth < cam->m_fPedZoomValue){
+		cam->m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
+		cam->m_fPedZoomValueSmooth = Min(cam->m_fPedZoomValueSmooth, cam->m_fPedZoomValue);
+	}else{
+		cam->m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
+		cam->m_fPedZoomValueSmooth = Max(cam->m_fPedZoomValueSmooth, cam->m_fPedZoomValue);
+	}
+}
+
+static void
+SwitchToMode(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
+{
+	if(switchByJumpCut){
+		// PS2 just sets m_bCamDirectlyBehind here
+		if(!cam->m_bPlayerIsInGarage || cam->m_bJustCameOutOfGarage){
+			if(ReqMode != CCam::MODE_FOLLOWPED &&
+			   ReqMode != CCam::MODE_M16_1STPERSON &&
+			   ReqMode != CCam::MODE_SNIPER &&
+			   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
+			   !cam->m_bUseMouse3rdPerson)
+				cam->SetCameraDirectlyBehindForFollowPed_CamOnAString();
+		}
+		JumpCutToMode(cam, ReqMode);
+	}else if(!cam->m_bWaitForInterpolToFinish){
+		cam->StartTransition(ReqMode);
+		cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+		cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+	}
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -293,9 +504,7 @@ CCamera::CamControl(void)
 		// Ped target
 		else if(pTargetEntity->IsPed()){
 			// Change user selected mode
-			if(CPad::GetPad(0)->CycleCameraModeUpJustDown() && !CReplay::IsPlayingBack() &&
-			   (m_bLookingAtPlayer || WhoIsInControlOfTheCamera == CAMCONTROL_OBBE) &&
-			   !m_WideScreenOn && !m_bFailedCullZoneTestPreviously){
+			if(WantsNextPedZoom(this)){
 #ifdef GTA_PC_CONTROLS
 				if(FrontEndMenuManager.m_ControlMethod == CONTROL_STANDARD){
 					if(PedZoomIndicator == CAM_ZOOM_TOPDOWN)
@@ -337,10 +546,7 @@ CCamera::CamControl(void)
 					m_bFirstPersonBeingUsed = true;
 				}else if(m_bFirstPersonBeingUsed){
 					// Or if we want to go back to 3rd person
-					if(CPad::GetPad(0)->GetPedWalkLeftRight() || CPad::GetPad(0)->GetPedWalkUpDown() ||
-					   CPad::GetPad(0)->GetSquare() || CPad::GetPad(0)->GetTriangle() ||
-					   CPad::GetPad(0)->GetCross() || CPad::GetPad(0)->GetCircle() ||
-					   CTimer::GetTimeInMilliseconds() - m_uiFirstPersonCamLastInputTime > 2850.0f)
+					if(WantsToLeaveFirstPerson(this))
 						m_bFirstPersonBeingUsed = false;
 				}
 			}else
@@ -381,13 +587,7 @@ CCamera::CamControl(void)
 					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, PedZoomedInVal);
 				}
 			}else{
-				if(m_fPedZoomValueSmooth < m_fPedZoomValue){
-					m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Min(m_fPedZoomValueSmooth, m_fPedZoomValue);
-				}else{
-					m_fPedZoomValueSmooth -= 0.12f * CTimer::GetTimeStep();
-					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, m_fPedZoomValue);
-				}
+				SmoothPedZoom(this);
 			}
 
 			WellBufferMe(CloseInPedHeightTarget, &Cams[ActiveCam].m_fCloseInPedHeightOffset, &Cams[ActiveCam].m_fCloseInPedHeightOffsetSpeed, 0.1f, 0.025f, false);
@@ -517,12 +717,7 @@ CCamera::CamControl(void)
 				ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
 
 			// Set top down
-			if(PedZoomIndicator == CAM_ZOOM_TOPDOWN &&
-			   !CCullZones::Cam1stPersonForPlayer() &&
-			   !CCullZones::CamNoRain() &&
-			   !CCullZones::PlayerNoRain() &&
-			   !m_bFirstPersonBeingUsed &&
-			   !m_bPlayerIsInGarage)
+			if(IsTopDownPedModeWanted(this))
 				ReqMode = CCam::MODE_TOP_DOWN_PED;
 
 			// Weapon mode
@@ -676,24 +871,7 @@ CCamera::CamControl(void)
 			SetCameraDirectlyBehindForFollowPed_CamOnAString();
 
 		ReqMode = m_iModeToGoTo;
-		Cams[ActiveCam].Mode = ReqMode;
-		m_bJust_Switched = true;
-		Cams[ActiveCam].ResetStatics = true;
-		Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-		Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-		Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-		Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-		// PS2 sets this to m_bLookingAtVector
-		Cams[ActiveCam].m_bCamLookingAtVector = false;
-		Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
-		m_bRestoreByJumpCut = false;
-		Cams[ActiveCam].ResetStatics = true;
-		pTargetEntity->RegisterReference(&pTargetEntity);
-		Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-		CarZoomValueSmooth = CarZoomValue;
-		m_fPedZoomValueSmooth = m_fPedZoomValue;
-		m_uiTransitionState = 0;
-		m_vecDoingSpecialInterPolation = false;
+		JumpCutBack(this, ReqMode);
 	}
 
 	if(gbModelViewer)
@@ -710,16 +888,7 @@ CCamera::CamControl(void)
 				m_bObbeCinematicPedCamOn = true;
 		}
 	}
-	if(m_bTargetJustBeenOnTrain ||
-	   ReqMode == CCam::MODE_SYPHON || ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || ReqMode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON ||
-	   ReqMode == CCam::MODE_PED_DEAD_BABY || ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO ||
-	   ReqMode == CCam::MODE_FIGHT_CAM || ReqMode == CCam::MODE_PLAYER_FALLEN_WATER ||
-	   ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER || ReqMode == CCam::MODE_M16_1STPERSON ||
-	   ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-	   ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-	   ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT || ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
-	   WhoIsInControlOfTheCamera == CAMCONTROL_SCRIPT ||
-	   m_bJustCameOutOfGarage || m_bPlayerIsInGarage)
+	if(IsObbeCamForbidden(this, ReqMode))
 		canUseObbeCam = false;
 
 	if(m_bObbeCinematicPedCamOn && canUseObbeCam)
@@ -736,14 +905,12 @@ CCamera::CamControl(void)
 	// Start the transition or do a jump cut
 	if(m_bLookingAtPlayer){
 		// Going into top down modes normally needs a jump cut (but see below)
-		if(ReqMode == CCam::MODE_TOPDOWN || ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_TOP_DOWN_PED){
+		if(IsTopDownOrFirstPersonMode(ReqMode)){
 			switchByJumpCut = true;
 		}
 		// Going from top down to vehicle
 		else if(ReqMode == CCam::MODE_CAM_ON_A_STRING || ReqMode == CCam::MODE_BEHINDBOAT){
-			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-			   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED)
+			if(IsTopDownOrFirstPersonMode(Cams[ActiveCam].Mode))
 				switchByJumpCut = true;
 		}else if(ReqMode == CCam::MODE_FIXED){
 			if(Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN)
@@ -759,13 +926,7 @@ CCamera::CamControl(void)
 				switchByJumpCut = false;
 		}
 
-		if(ReqMode == CCam::MODE_1STPERSON || ReqMode == CCam::MODE_M16_1STPERSON ||
-		   ReqMode == CCam::MODE_SNIPER || ReqMode == CCam::MODE_ROCKETLAUNCHER ||
-		   ReqMode == CCam::MODE_SNIPER_RUNABOUT || ReqMode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-		   ReqMode == CCam::MODE_1STPERSON_RUNABOUT || ReqMode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-		   ReqMode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-		   ReqMode == CCam::MODE_HELICANNON_1STPERSON ||
-		   ReqMode == CCam::MODE_ARRESTCAM_ONE || ReqMode == CCam::MODE_ARRESTCAM_TWO){
+		if(IsFirstPersonOrArrestMode(ReqMode)){
 			// Going into any 1st person mode is a jump cut
 			if(pTargetEntity->IsPed())
 				switchByJumpCut = true;
@@ -787,33 +948,9 @@ CCamera::CamControl(void)
 					switchByJumpCut = true;
 			}
 		}else if(ReqMode == CCam::MODE_FOLLOWPED){
-			if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ARRESTCAM_ONE ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ARRESTCAM_TWO ||
-			   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_PED_DEAD_BABY ||
-			   Cams[ActiveCam].Mode == CCam::MODE_PILLOWS_PAPS ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_TOPDOWN ||
-			   Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED){
+			if(NeedsJumpCutToFollowPed(Cams[ActiveCam].Mode)){
 				if(!m_bJustCameOutOfGarage){
-					if(Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-					   Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-					   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-					   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-					   Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-					   Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON){
+					if(IsAnyFirstPersonMode(Cams[ActiveCam].Mode)){
 						float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
 						((CPed*)pTargetEntity)->m_fRotationCur = angle;
 						((CPed*)pTargetEntity)->m_fRotationDest = angle;
@@ -860,38 +997,7 @@ CCamera::CamControl(void)
 #endif
 
 		if((m_uiTransitionState == 0 || switchByJumpCut) && ReqMode != Cams[ActiveCam].Mode){
-			if(switchByJumpCut){
-				// PS2 just sets m_bCamDirectlyBehind here
-				if(!m_bPlayerIsInGarage || m_bJustCameOutOfGarage){
-					if(ReqMode != CCam::MODE_FOLLOWPED &&
-					   ReqMode != CCam::MODE_M16_1STPERSON &&
-					   ReqMode != CCam::MODE_SNIPER &&
-					   ReqMode != CCam::MODE_ROCKETLAUNCHER ||
-					   !m_bUseMouse3rdPerson)
-						SetCameraDirectlyBehindForFollowPed_CamOnAString();
-				}
-				Cams[ActiveCam].Mode = ReqMode;
-				m_bJust_Switched = true;
-				Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-				Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-				Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-				Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-				Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-				Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
-				CarZoomValueSmooth = CarZoomValue;
-				m_fPedZoomValueSmooth = m_fPedZoomValue;
-				m_uiTransitionState = 0;
-				m_vecDoingSpecialInterPolation = false;
-				m_bStartInterScript = false;
-				Cams[ActiveCam].ResetStatics = true;
-
-				pTargetEntity->RegisterReference(&pTargetEntity);
-				Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-			}else if(!m_bWaitForInterpolToFinish){
-				StartTransition(ReqMode);
-				pTargetEntity->RegisterReference(&pTargetEntity);
-				Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-			}
+			SwitchToMode(this, ReqMode, switchByJumpCut);
 		}else if(m_uiTransitionState != 0 && ReqMode != Cams[ActiveCam].Mode){
 			bool startTransition = true;
 
@@ -948,22 +1054,7 @@ CCamera::CamControl(void)
 			pTargetEntity->RegisterReference(&pTargetEntity);
 			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
 		}else if(m_bStartInterScript && m_iTypeOfSwitch == JUMP_CUT){
-			m_uiTransitionState = 0;
-			m_vecDoingSpecialInterPolation = false;
-			Cams[ActiveCam].Mode = m_iModeToGoTo;
-			m_bJust_Switched = true;
-			Cams[ActiveCam].ResetStatics = true;
-			Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-			Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-			Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-			Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-			Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-			Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
-			m_bJust_Switched = true;
-			pTargetEntity->RegisterReference(&pTargetEntity);
-			Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
-			CarZoomValueSmooth = CarZoomValue;
-			m_fPedZoomValueSmooth = m_fPedZoomValue;
+			JumpCutOfScript(this);
 		}
 	}
 
@@ -973,14 +1064,7 @@ CCamera::CamControl(void)
 		Cams[ActiveCam].CamTargetEntity = pTargetEntity;
 
 	// Ped visibility
-	if((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-	    Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-	    Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER) && pTargetEntity->IsPed() ||
-	   Cams[ActiveCam].Mode == CCam::MODE_FLYBY)
-		FindPlayerPed()->bIsVisible = false;
-	else
-		FindPlayerPed()->bIsVisible = true;
+	SetPlayerVisibility(this);
 
 	if(!canUseObbeCam && WhoIsInControlOfTheCamera == CAMCONTROL_OBBE)
 		Restore();

@@ -1008,6 +1008,20 @@ SetUpSources(int index)
 	SetUpChannels();
 }
 
+static void
+SetUpReverb(void)
+{
+	if ( IsFXSupported() )
+	{
+		/**/
+		alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
+		/**/
+		
+		for ( int32 i = 0; i < MAXCHANNELS; i++ )
+			aChannel[i].SetReverbMix(ALEffectSlot, 0.0f);
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1064,15 +1078,7 @@ cSampleManager::Initialise(void)
 		
 		SetUpSources(index);
 		
-		if ( IsFXSupported() )
-		{
-			/**/
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			/**/
-			
-			for ( int32 i = 0; i < MAXCHANNELS; i++ )
-				aChannel[i].SetReverbMix(ALEffectSlot, 0.0f);
-		}
+		SetUpReverb();
 	}
 	
 	{	
@@ -1303,317 +1309,6 @@ cSampleManager::SetMonoMode(uint8 nMode)
 	m_nMonoMode = nMode;
 }
 
-static bool
-IsBankSkippedInCutscene(uint8 nBank)
-{
-	return MusicManager.IsInitialised()
-		&& MusicManager.GetMusicMode() == MUSICMODE_CUTSCENE
-		&& nBank != SFX_BANK_0;
-}
-
-bool8
-cSampleManager::LoadSampleBank(uint8 nBank)
-{
-	ASSERT( nBank < MAX_SFX_BANKS);
-	
-	if ( CTimer::GetIsCodePaused() )
-		return FALSE;
-	
-	if ( IsBankSkippedInCutscene(nBank) )
-	{
-		return FALSE;
-	}
-	
-#ifdef OPUS_SFX
-	int samplesRead = 0;
-	int samplesSize = nSampleBankSize[nBank] / 2;
-	op_pcm_seek(fpSampleDataHandle, 0);
-	while (samplesSize > 0) {
-		int size = op_read(fpSampleDataHandle, (opus_int16 *)(nSampleBankMemoryStartAddress[nBank] + samplesRead), samplesSize, NULL);
-		if (size <= 0) {
-			// huh?
-			//assert(0);
-			break;
-		}
-		samplesRead += size*2;
-		samplesSize -= size;
-	}
-#else
-	if ( fseek(fpSampleDataHandle, nSampleBankDiscStartOffset[nBank], SEEK_SET) != 0 )
-		return FALSE;
-	
-	if ( fread((void *)nSampleBankMemoryStartAddress[nBank], 1, nSampleBankSize[nBank], fpSampleDataHandle) != nSampleBankSize[nBank] )
-		return FALSE;
-#endif
-	gBankLoaded[nBank] = LOADING_STATUS_LOADED;
-	
-	return TRUE;
-}
-
-void
-cSampleManager::UnloadSampleBank(uint8 nBank)
-{
-	ASSERT( nBank < MAX_SFX_BANKS);
-	
-	gBankLoaded[nBank] = LOADING_STATUS_NOT_LOADED;
-}
-
-int8
-cSampleManager::IsSampleBankLoaded(uint8 nBank)
-{
-	ASSERT( nBank < MAX_SFX_BANKS);
-	
-	return gBankLoaded[nBank];
-}
-
-uint8
-cSampleManager::IsPedCommentLoaded(uint32 nComment)
-{
-	ASSERT( nComment < TOTAL_AUDIO_SAMPLES );
-	
-	for ( int32 i = 0; i < _TODOCONST(3); i++ )
-	{
-#ifdef FIX_BUGS
-		int8 slot = (int8)nCurrentPedSlot - i - 1;
-		if (slot < 0)
-			slot += ARRAY_SIZE(nPedSlotSfx);
-#else
-		uint8 slot = nCurrentPedSlot - i - 1;
-#endif
-		if ( nComment == nPedSlotSfx[slot] )
-			return LOADING_STATUS_LOADED;
-	}
-	
-	return LOADING_STATUS_NOT_LOADED;
-}
-
-
-int32
-cSampleManager::_GetPedCommentSlot(uint32 nComment)
-{
-	for (int32 i = 0; i < _TODOCONST(3); i++)
-	{
-#ifdef FIX_BUGS
-		int8 slot = (int8)nCurrentPedSlot - i - 1;
-		if (slot < 0)
-			slot += ARRAY_SIZE(nPedSlotSfx);
-#else
-		uint8 slot = nCurrentPedSlot - i - 1;
-#endif
-		if (nComment == nPedSlotSfx[slot])
-			return slot;
-	}
-
-	return -1;
-}
-
-static void
-StorePedComment(uint32 nComment)
-{
-	nPedSlotSfx[nCurrentPedSlot] = nComment;
-		
-	if ( ++nCurrentPedSlot >= MAX_PEDSFX )
-		nCurrentPedSlot = 0;
-}
-
-bool8
-cSampleManager::LoadPedComment(uint32 nComment)
-{
-	ASSERT( nComment < TOTAL_AUDIO_SAMPLES );
-	
-	if ( CTimer::GetIsCodePaused() )
-		return FALSE;
-	
-	// no talking peds during cutsenes or the game end
-	if ( MusicManager.IsInitialised() )
-	{
-		switch ( MusicManager.GetMusicMode() )
-		{
-			case MUSICMODE_CUTSCENE:
-			{
-				return FALSE;
-
-				break;
-			}
-			
-			case MUSICMODE_FRONTEND:
-			{
-				if ( MusicManager.GetNextTrack() == STREAMED_SOUND_GAME_COMPLETED )
-					return FALSE;
-
-				break;
-			}
-		}
-	}
-
-#ifdef OPUS_SFX
-	int samplesRead = 0;
-	int samplesSize = m_aSamples[nComment].nSize / 2;
-	op_pcm_seek(fpSampleDataHandle, m_aSamples[nComment].nOffset / 2);
-	while (samplesSize > 0) {
-		int size = op_read(fpSampleDataHandle, (opus_int16 *)(nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE * nCurrentPedSlot + samplesRead),
-		                   samplesSize, NULL);
-		if (size <= 0) {
-			return FALSE;
-		}
-		samplesRead += size * 2;
-		samplesSize -= size;
-	}
-#else
-	if ( fseek(fpSampleDataHandle, m_aSamples[nComment].nOffset, SEEK_SET) != 0 )
-		return FALSE;
-	
-	if ( fread((void *)(nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE*nCurrentPedSlot), 1, m_aSamples[nComment].nSize, fpSampleDataHandle) != m_aSamples[nComment].nSize )
-		return FALSE;
-
-#endif
-	StorePedComment(nComment);
-	
-	return TRUE;
-}
-
-int32
-cSampleManager::GetBankContainingSound(uint32 offset)
-{
-	if ( offset >= BankStartOffset[SFX_BANK_PED_COMMENTS] )
-		return SFX_BANK_PED_COMMENTS;
-	
-	if ( offset >= BankStartOffset[SFX_BANK_0] )
-		return SFX_BANK_0;
-	
-	return INVALID_SFX_BANK;
-}
-
-uint32
-cSampleManager::GetSampleBaseFrequency(uint32 nSample)
-{
-	ASSERT( nSample < TOTAL_AUDIO_SAMPLES );
-	return m_aSamples[nSample].nFrequency;
-}
-
-uint32
-cSampleManager::GetSampleLoopStartOffset(uint32 nSample)
-{
-	ASSERT( nSample < TOTAL_AUDIO_SAMPLES );
-	return m_aSamples[nSample].nLoopStart;
-}
-
-int32
-cSampleManager::GetSampleLoopEndOffset(uint32 nSample)
-{
-	ASSERT( nSample < TOTAL_AUDIO_SAMPLES );
-	return m_aSamples[nSample].nLoopEnd;
-}
-
-uint32
-cSampleManager::GetSampleLength(uint32 nSample)
-{
-	ASSERT( nSample < TOTAL_AUDIO_SAMPLES );
-	return m_aSamples[nSample].nSize / sizeof(uint16);
-}
-
-static void
-SetEffectsLevel(float fRatio)
-{
-	if ( _usingEFX )
-		_fEffectsLevel = (1.0f - fRatio) * 0.4f;
-	else
-		_fEffectsLevel = (1.0f - fRatio) * 0.7f;
-}
-
-static void
-BlendReverb(float fRatio)
-{
-	if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
-	{
-		EAX_SetAll(&EAX3Params);
-	
-		/*
-		if ( IsFXSupported() )
-		{
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-	
-			for ( int32 i = 0; i < MAXCHANNELS; i++ )
-				aChannel[i].UpdateReverb(ALEffectSlot);
-		}
-		*/
-	
-		_fEffectsLevel = 1.0f - fRatio * 0.5f;
-	}
-}
-
-bool8 cSampleManager::UpdateReverb(void)
-{
-	if ( !usingEAX && !_usingEFX )
-		return FALSE;
-
-	if ( AudioManager.m_FrameCounter & 15 )
-		return FALSE;
-
-#ifdef AUDIO_REFLECTIONS
-	float y = AudioManager.m_afReflectionsDistances[REFLECTION_TOP]  + AudioManager.m_afReflectionsDistances[REFLECTION_BOTTOM];
-	float x = AudioManager.m_afReflectionsDistances[REFLECTION_LEFT] + AudioManager.m_afReflectionsDistances[REFLECTION_RIGHT];
-	float z = AudioManager.m_afReflectionsDistances[REFLECTION_UP];
-#else
-	float x = 0.0f;
-	float y = 0.0f;
-	float z = 0.0f;
-#endif
-	
-	float normy = norm(y, 5.0f, 40.0f);
-	float normx = norm(x, 5.0f, 40.0f);
-	float normz = norm(z, 5.0f, 40.0f);
-	
-	#define ZR(v, a, b) (((v)==0)?(a):(b))
-	#define CALCRATIO(x,y,z,min,max,val) (ZR(y, ZR(x, ZR(z, min, max), min), ZR(x, ZR(z, min, max), ZR(z, min, val))))
-	
-	float fRatio = CALCRATIO(normx, normy, normz, 0.3f, 0.5f, (normy+normx+normz)/3.0f);
-	
-	#undef CALCRATIO
-	#undef ZR
-	
-	fRatio = Clamp(fRatio, usingEAX3==1 ? 0.0f : 0.30f, 1.0f);
-	
-	if ( fRatio == _fPrevEaxRatioDestination )
-		return FALSE;
-	
-#ifdef JUICY_OAL
-	if ( usingEAX3 || _usingEFX )
-#else
-	if ( usingEAX3 )
-#endif
-	{
-		BlendReverb(fRatio);
-	}
-	else
-	{
-		SetEffectsLevel(fRatio);
-	}
-
-	_fPrevEaxRatioDestination = fRatio;
-	
-	return TRUE;
-}
-
-void
-cSampleManager::SetChannelReverbFlag(uint32 nChannel, bool8 nReverbFlag)
-{
-	ASSERT( nChannel < NUM_CHANNELS );
-	
-	if ( usingEAX || _usingEFX )
-	{
-		if ( IsFXSupported() )
-		{
-			alAuxiliaryEffectSloti(ALEffectSlot, AL_EFFECTSLOT_EFFECT, ALEffect);
-			
-			if ( nReverbFlag != FALSE )
-				aChannel[nChannel].SetReverbMix(ALEffectSlot, _fEffectsLevel);
-			else
-				aChannel[nChannel].SetReverbMix(ALEffectSlot, 0.0f);
-		}
-	}
-}
-
 bool8
 cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 {
@@ -1672,6 +1367,14 @@ cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
 	return FALSE;
 }
 
+static bool
+IsVolumeLoweredByCutscene(void)
+{
+	return MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
+		&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
+		&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD;
+}
+
 void
 cSampleManager::SetChannelEmittingVolume(uint32 nChannel, uint32 nVolume)
 {
@@ -1683,9 +1386,7 @@ cSampleManager::SetChannelEmittingVolume(uint32 nChannel, uint32 nVolume)
 	nChannelVolume[nChannel] = vol;
 	
 	// reduce channel volume when JB.MP3 or S4_BDBD.MP3 playing
-	if (   MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
-		&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
-		&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD )
+	if ( IsVolumeLoweredByCutscene() )
 	{
 		nChannelVolume[nChannel] = vol / 4;
 	}
@@ -2176,55 +1877,5 @@ cSampleManager::Service(void)
 		if ( aChannel[i].Update() )
 			refCount--;
 	}
-}
-
-bool8
-cSampleManager::InitialiseSampleBanks(void)
-{
-	int32 nBank = SFX_BANK_0;
-	
-	fpSampleDescHandle = fcaseopen(SampleBankDescFilename, "rb");
-	if ( fpSampleDescHandle == NULL )
-		return FALSE;
-#ifndef OPUS_SFX
-	fpSampleDataHandle = fcaseopen(SampleBankDataFilename, "rb");
-	if ( fpSampleDataHandle == NULL )
-	{
-		fclose(fpSampleDescHandle);
-		fpSampleDescHandle = NULL;
-		
-		return FALSE;
-	}
-	
-	fseek(fpSampleDataHandle, 0, SEEK_END);
-	int32 _nSampleDataEndOffset = ftell(fpSampleDataHandle);
-	rewind(fpSampleDataHandle);
-#else
-	int e;
-	fpSampleDataHandle = op_open_file(SampleBankDataFilename, &e);
-#endif
-	fread(m_aSamples, sizeof(tSample), TOTAL_AUDIO_SAMPLES, fpSampleDescHandle);
-#ifdef OPUS_SFX
-	int32 _nSampleDataEndOffset = m_aSamples[TOTAL_AUDIO_SAMPLES - 1].nOffset + m_aSamples[TOTAL_AUDIO_SAMPLES - 1].nSize;
-#endif
-	fclose(fpSampleDescHandle);
-	fpSampleDescHandle = NULL;
-	
-	for ( int32 i = 0; i < TOTAL_AUDIO_SAMPLES; i++ )
-	{
-#ifdef FIX_BUGS
-		if (nBank >= MAX_SFX_BANKS) break;
-#endif
-		if ( BankStartOffset[nBank] == BankStartOffset[SFX_BANK_0] + i )
-		{
-			nSampleBankDiscStartOffset[nBank] = m_aSamples[i].nOffset;
-			nBank++;
-		}
-	}
-
-	nSampleBankSize[SFX_BANK_0] = nSampleBankDiscStartOffset[SFX_BANK_PED_COMMENTS] - nSampleBankDiscStartOffset[SFX_BANK_0];
-	nSampleBankSize[SFX_BANK_PED_COMMENTS]  = _nSampleDataEndOffset                      - nSampleBankDiscStartOffset[SFX_BANK_PED_COMMENTS];
-
-	return TRUE;
 }
 #endif

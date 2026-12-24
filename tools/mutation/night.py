@@ -359,6 +359,11 @@ def main():
         if a.until and time.time() > moment(a.until):
             break
         prepared, files, ids = ready[n]
+        try:
+            machine.need_space()
+        except RuntimeError as e:
+            print("STOPPED before %s: %s" % (n, e), flush=True)
+            return 5
         refresh(out[n], prepared)
         cmd = [sys.executable, "-u", os.path.join(tree, "tools", "mutation", "run.py"), "--game-dir", machine.GAME_DIR,
                "--prepared", prepared, "--sample", "0", "--file-by-file", "--lanes", str(max(a.lanes, 2)),

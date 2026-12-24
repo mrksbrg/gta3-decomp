@@ -18,92 +18,11 @@
 #include "Vehicle.h"
 #include "Weather.h"
 #include "sampman.h"
+#include "AudioLogicVehicleShared.h"
 
 #ifndef GTA_PS2
 #define CHANNEL_PLAYER_VEHICLE_ENGINE m_nActiveSamples
 #endif
-
-enum eVehicleModel {
-	LANDSTAL,
-	IDAHO,
-	STINGER,
-	LINERUN,
-	PEREN,
-	SENTINEL,
-	PATRIOT,
-	FIRETRUK,
-	TRASH,
-	STRETCH,
-	MANANA,
-	INFERNUS,
-	BLISTA,
-	PONY,
-	MULE,
-	CHEETAH,
-	AMBULAN,
-	FBICAR,
-	MOONBEAM,
-	ESPERANT,
-	TAXI,
-	KURUMA,
-	BOBCAT,
-	MRWHOOP,
-	BFINJECT,
-	CORPSE,
-	POLICE,
-	ENFORCER,
-	SECURICA,
-	BANSHEE,
-	PREDATOR,
-	BUS,
-	RHINO,
-	BARRACKS,
-	TRAIN,
-	CHOPPER,
-	DODO,
-	COACH,
-	CABBIE,
-	STALLION,
-	RUMPO,
-	RCBANDIT,
-	BELLYUP,
-	MRWONGS,
-	MAFIA,
-	YARDIE,
-	YAKUZA,
-	DIABLOS,
-	COLUMB,
-	HOODS,
-	AIRTRAIN,
-	DEADDODO,
-	SPEEDER,
-	REEFER,
-	PANLANT,
-	FLATBED,
-	YANKEE,
-	ESCAPE,
-	BORGNINE,
-	TOYZ,
-	GHOST,
-	CAR151,
-	CAR152,
-	CAR153,
-	CAR154,
-	CAR155,
-	CAR156,
-	CAR157,
-	CAR158,
-	CAR159,
-	MAX_CARS
-};
-
-enum
-{
-	OLD_DOOR = 0,
-	NEW_DOOR,
-	TRUCK_DOOR,
-	BUS_DOOR,
-};
 
 
 struct tVehicleSampleData {
@@ -189,88 +108,20 @@ Const static tVehicleSampleData aVehicleSettings[MAX_CARS] = {
     {SFX_CAR_REV_1, SFX_BANK_PACARD, SFX_CAR_HORN_JEEP, 21043, SFX_CAR_ALARM_1, 9935, OLD_DOOR}};
 
 
-enum
+static void
+LeaveFrontEndMusicAfterPause(cAudioManager *audio)
 {
-	VEHICLE_ENGINE_MAX_DIST = 50,
-	VEHICLE_ENGINE_BASE_VOLUME = 80,
-	VEHICLE_ENGINE_FULL_VOLUME = 120,
+	if (audio->m_bWasPaused) {
+		MusicManager.StopFrontEndTrack();
+		MusicManager.ChangeMusicMode(MUSICMODE_GAME);
+	}
+}
 
-	CESNA_IDLE_MAX_DIST = 200,
-	CESNA_REV_MAX_DIST = 90,
-	CESNA_VOLUME = 80,
-
-	PLAYER_VEHICLE_ENGINE_VOLUME = 85,
-
-	VEHICLE_HORN_MAX_DIST = 40,
-	VEHICLE_HORN_VOLUME = 80,
-
-	VEHICLE_SIREN_MAX_DIST = 110,
-	VEHICLE_SIREN_VOLUME = 80,
-
-	CAR_BOMB_TICK_MAX_DIST = 40,
-	CAR_BOMB_TICK_VOLUME = 60,
-
-	VEHICLE_ONE_SHOT_DOOR_MAX_DIST = 50,
-	VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME = 122,
-	VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME = 117,
-
-	VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST = 30,
-	VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_VOLUME = 60,
-
-	VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST = 35,
-	VEHICLE_ONE_SHOT_CAR_JUMP_VOLUME = 80,
-
-	VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST = 40,
-	VEHICLE_ONE_SHOT_CAR_ENGINE_START_VOLUME = 60,
-
-	VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME = 30,
-
-	VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST = 35,
-	VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME = 55,
-
-	VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST = 40,
-	VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME = 55,
-
-	VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST = 50,
-
-	VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST = 35,
-	VEHICLE_ONE_SHOT_TRAIN_DOOR_VOLUME = 70,
-
-	VEHICLE_ONE_SHOT_CAR_TANK_TURRET_MAX_DIST = 40,
-	VEHICLE_ONE_SHOT_CAR_TANK_TURRET_VOLUME = 90,
-
-	VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST = 30,
-	VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME = CAR_BOMB_TICK_VOLUME,
-
-	VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST = 180,
-	VEHICLE_ONE_SHOT_PLANE_ON_GROUND_VOLUME = 75,
-
-	VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST = 120,
-	VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_VOLUME = 65,
-
-	VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST = 40,
-	VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_VOLUME = 90,
-
-	VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST = 50,
-	VEHICLE_ONE_SHOT_BOMB_ARMED_VOLUME = 50,
-
-	VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST = 40,
-	VEHICLE_ONE_SHOT_WATER_FALL_VOLUME = 90,
-
-	VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST = 40,
-	VEHICLE_ONE_SHOT_SPLATTER_VOLUME = 55,
-
-	VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST = 40,
-
-	BOAT_ENGINE_MAX_DIST = 50,
-	BOAT_ENGINE_REEFER_IDLE_VOLUME = 50,
-	BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME = 15,
-	BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT = 100,
-
-	BOAT_ENGINE_LOW_ACCEL_VOLUME = 45,
-	BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME = 15,
-	BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT = 105,
-};
+static bool
+IsOnFootOutsideCar(CPlayerPed *playerPed)
+{
+	return !playerPed->EnteringCar() && !playerPed->bInVehicle;
+}
 
 void
 cAudioManager::ProcessSpecial()
@@ -294,13 +145,10 @@ cAudioManager::ProcessSpecial()
 		}
 #endif
 	} else {
-		if (m_bWasPaused) {
-			MusicManager.StopFrontEndTrack();
-			MusicManager.ChangeMusicMode(MUSICMODE_GAME);
-		}
+		LeaveFrontEndMusicAfterPause(this);
 		CPlayerPed *playerPed = FindPlayerPed();
 		if (playerPed) {
-			if(!playerPed->EnteringCar() && !playerPed->bInVehicle)
+			if(IsOnFootOutsideCar(playerPed))
 				SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 #ifdef GTA_PS2
 			else {
@@ -1774,184 +1622,5 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		m_sQueueSample.m_bReverb = TRUE;
 		m_sQueueSample.m_bIs2D = FALSE;
 		AddSampleToRequestedQueue();
-	}
-}
-
-static uint8
-SetReeferEngineFreqFromGas(CBoat *boat, cAudioManager *audio)
-{
-	float gasPedal;
-	uint8 Vol;
-	gasPedal = Abs(boat->m_fGasPedal);
-	if (gasPedal > 0.0f) {
-		Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-		audio->m_sQueueSample.m_nFrequency = (3000 * gasPedal) + 6000;
-		if (!boat->bPropellerInWater)
-			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
-	} else {
-		audio->m_sQueueSample.m_nFrequency = 6000;
-		Vol = BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-	}
-	return Vol;
-}
-
-static uint8
-SetReeferEngineFreq(cAudioManager *audio, cVehicleParams &params, CBoat *boat)
-{
-	float padRelativeAccerate;
-	float padAccelerate;
-	uint8 Vol;
-
-	if (FindPlayerVehicle() == params.m_pVehicle) {
-		padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
-		padRelativeAccerate = padAccelerate / 255.0f;
-		Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * padRelativeAccerate) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-		audio->m_sQueueSample.m_nFrequency = (3000 * padRelativeAccerate) + 6000;
-		if (!boat->bPropellerInWater)
-			audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
-	} else {
-		Vol = SetReeferEngineFreqFromGas(boat, audio);
-	}
-
-	return Vol;
-}
-
-static void
-SetBoatAccelSample(CBoat *boat, cAudioManager *audio)
-{
-	if (!boat->m_bIsAnchored)
-		audio->m_sQueueSample.m_nFrequency = 11 * audio->m_sQueueSample.m_nFrequency / 10;
-	audio->m_sQueueSample.m_nCounter = 40;
-	audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
-}
-
-static uint8
-SetOtherBoatEngineSample(cAudioManager *audio, CBoat *boat)
-{
-	float gasPedal;
-	uint8 Vol;
-
-	gasPedal = Abs(boat->m_fGasPedal);
-	if (gasPedal > 0.0f) {
-		Vol = (BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
-		audio->m_sQueueSample.m_nFrequency = (4000 * gasPedal) + 8000;
-		SetBoatAccelSample(boat, audio);
-	} else {
-		audio->m_sQueueSample.m_nFrequency = 11025;
-		Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME;
-		audio->m_sQueueSample.m_nCounter = 39;
-		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
-	}
-
-	return Vol;
-}
-
-static uint8
-SetPlayersBoatEngineSample(cAudioManager *audio, CBoat *boat)
-{
-	float padAccelerate;
-	uint8 Vol;
-	float oneShotVol;
-
-	static uint16 LastAccel = 0;
-	static uint8 LastVol = 0;
-
-	padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
-	if (padAccelerate <= 20) {
-		Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME - BOAT_ENGINE_LOW_ACCEL_VOLUME * padAccelerate / 40;
-		audio->m_sQueueSample.m_nFrequency = 100 * padAccelerate + 11025;
-		audio->m_sQueueSample.m_nCounter = 39;
-		audio->m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
-		if (LastAccel > 20) {
-			oneShotVol = LastVol;
-			audio->PlayOneShot(audio->m_sQueueSample.m_nEntityIndex, SOUND_BOAT_SLOWDOWN, oneShotVol);
-		}
-	} else {
-		Vol = BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * padAccelerate / 255 + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
-		audio->m_sQueueSample.m_nFrequency = 4000 * padAccelerate / 255 + 8000;
-		SetBoatAccelSample(boat, audio);
-	}
-	LastVol = Vol;
-	LastAccel = padAccelerate;
-
-	return Vol;
-}
-
-bool8
-cAudioManager::ProcessBoatEngine(cVehicleParams& params)
-{
-	CBoat *boat;
-	uint8 Vol;
-
-	if (!(params.m_fDistance < SQR(BOAT_ENGINE_MAX_DIST)))
-		return FALSE;
-
-	boat = (CBoat *)params.m_pVehicle;
-	if (params.m_nIndex == REEFER) {
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-		m_sQueueSample.m_nVolume = ComputeVolume(BOAT_ENGINE_REEFER_IDLE_VOLUME, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-		if (m_sQueueSample.m_nVolume > 0) {
-			m_sQueueSample.m_nCounter = 39;
-			m_sQueueSample.m_nSampleIndex = SFX_FISHING_BOAT_IDLE;
-			m_sQueueSample.m_nFrequency = 10386;
-			m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
-			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-			m_sQueueSample.m_bIs2D = FALSE;
-			m_sQueueSample.m_nPriority = 3;
-			m_sQueueSample.m_nLoopCount = 0;
-			SET_EMITTING_VOLUME(BOAT_ENGINE_REEFER_IDLE_VOLUME);
-			SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-			m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
-			m_sQueueSample.m_bStatic = FALSE;
-			m_sQueueSample.m_nFramesToPlay = 7;
-			m_sQueueSample.m_bReverb = TRUE;
-			SET_SOUND_REFLECTION(FALSE);
-			AddSampleToRequestedQueue();
-		}
-		Vol = SetReeferEngineFreq(this, params, boat);
-		m_sQueueSample.m_nCounter = 40;
-		m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
-	} else {
-		if (FindPlayerVehicle() == params.m_pVehicle) {
-			Vol = SetPlayersBoatEngineSample(this, boat);
-		} else {
-			Vol = SetOtherBoatEngineSample(this, boat);
-		}
-		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-	}
-	m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_ENGINE_MAX_DIST, m_sQueueSample.m_fDistance);
-	if (m_sQueueSample.m_nVolume > 0) {
-		m_sQueueSample.m_nFrequency += (m_sQueueSample.m_nEntityIndex << 16) % 1000;
-		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
-		m_sQueueSample.m_bIs2D = FALSE;
-		m_sQueueSample.m_nPriority = 3;
-		m_sQueueSample.m_nLoopCount = 0;
-		SET_EMITTING_VOLUME(Vol);
-		SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
-		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
-		m_sQueueSample.m_MaxDistance = BOAT_ENGINE_MAX_DIST;
-		m_sQueueSample.m_bStatic = FALSE;
-		m_sQueueSample.m_nFramesToPlay = 7;
-		m_sQueueSample.m_bReverb = TRUE;
-		SET_SOUND_REFLECTION(FALSE);
-		AddSampleToRequestedQueue();
-	}
-	return TRUE;
-}
-
-void
-cAudioManager::ProcessPlane(cVehicleParams& params)
-{
-	switch (params.m_nIndex) {
-	case AIRTRAIN:
-		ProcessJumbo(params);
-		break;
-	case DEADDODO:
-		ProcessCesna(params);
-		break;
-	default:
-		debug("Plane Model Id is %d\n, ", params.m_pVehicle->GetModelIndex());
-		break;
 	}
 }

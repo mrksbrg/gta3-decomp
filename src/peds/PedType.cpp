@@ -68,6 +68,21 @@ IsSeparator(char *buf, ssize_t bp)
 	return IsReturnOrComma(buf, bp) || buf[bp] == '\t';
 }
 
+static int
+ReadLine(char *buf, ssize_t buflen, ssize_t &bp, char *line)
+{
+	int linelen;
+	for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
+		if(IsSeparator(buf, bp))
+			line[linelen++] = ' ';
+		else
+			line[linelen++] = buf[bp];
+	}
+	bp++;
+	line[linelen] = '\0';
+	return linelen;
+}
+
 void
 CPedType::LoadPedData(void)
 {
@@ -89,14 +104,7 @@ CPedType::LoadPedData(void)
 
 	for(bp = 0; bp < buflen; ){
 		// read file line by line
-		for(linelen = 0; buf[bp] != '\n' && bp < buflen; bp++){
-			if(IsSeparator(buf, bp))
-				line[linelen++] = ' ';
-			else
-				line[linelen++] = buf[bp];
-		}
-		bp++;
-		line[linelen] = '\0';
+		linelen = ReadLine(buf, buflen, bp, line);
 
 		// skip white space
 		for(lp = 0; line[lp] <= ' '; lp++);

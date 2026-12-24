@@ -617,21 +617,33 @@ ShootAtTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep)
 }
 
 static void
+StopToAim(CPed *ped)
+{
+	if (ped->m_nPedState != PED_AIM_GUN && !ped->bDuckAndCover) {
+		ped->m_attackTimer = CTimer::GetTimeInMilliseconds();
+		ped->SetIdle();
+	}
+}
+
+static void
+FollowTarget(CPed *ped, float maxDistToKeep, bool killPlayerInNoPoliceZone)
+{
+	if (CanStartSeekingTarget(ped, killPlayerInNoPoliceZone)) {
+		ped->Say(SOUND_PED_ATTACK);
+		ped->SetSeek(ped->m_pedInObjective, maxDistToKeep);
+		ped->bIsRunning = true;
+	}
+}
+
+static void
 AimOrFollowTarget(CPed *ped, float distWithTargetSc, float maxDistToKeep, bool killPlayerInNoPoliceZone)
 {
 	if (distWithTargetSc <= maxDistToKeep) {
 		ped->SetMoveState(PEDMOVE_STILL);
 		ped->bIsPointingGunAt = true;
-		if (ped->m_nPedState != PED_AIM_GUN && !ped->bDuckAndCover) {
-			ped->m_attackTimer = CTimer::GetTimeInMilliseconds();
-			ped->SetIdle();
-		}
+		StopToAim(ped);
 	} else {
-		if (CanStartSeekingTarget(ped, killPlayerInNoPoliceZone)) {
-			ped->Say(SOUND_PED_ATTACK);
-			ped->SetSeek(ped->m_pedInObjective, maxDistToKeep);
-			ped->bIsRunning = true;
-		}
+		FollowTarget(ped, maxDistToKeep, killPlayerInNoPoliceZone);
 	}
 }
 
@@ -698,21 +710,27 @@ FollowRoute(CPed *ped)
 }
 
 static void
+SeekOrLeaveSolicitedCar(CPed *ped)
+{
+	if (ped->m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
+		if (!ped->bInVehicle) {
+			ped->SetObjective(OBJECTIVE_NONE);
+			ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
+			ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
+			if (ped->IsPedInControl())
+				ped->m_pMyVehicle = nil;
+		}
+	} else {
+		if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_SOLICIT)
+			ped->SetSeekCar(ped->m_carInObjective, 0);
+	}
+}
+
+static void
 SolicitVehicle(CPed *ped)
 {
 	if (ped->m_carInObjective) {
-		if (ped->m_objectiveTimer <= CTimer::GetTimeInMilliseconds()) {
-			if (!ped->bInVehicle) {
-				ped->SetObjective(OBJECTIVE_NONE);
-				ped->SetWanderPath(CGeneral::GetRandomNumber() & 7);
-				ped->m_objectiveTimer = CTimer::GetTimeInMilliseconds() + 10000;
-				if (ped->IsPedInControl())
-					ped->m_pMyVehicle = nil;
-			}
-		} else {
-			if (ped->m_nPedState != PED_FLEE_ENTITY && ped->m_nPedState != PED_SOLICIT)
-				ped->SetSeekCar(ped->m_carInObjective, 0);
-		}
+		SeekOrLeaveSolicitedCar(ped);
 	} else {
 		ped->RestorePreviousObjective();
 		ped->RestorePreviousState();
@@ -806,10 +824,29 @@ WalkToVictim(CPed *ped)
 		walkAssoc->speed = 1.3f;
 }
 
+static bool
+CanClearObjective(CPed *ped)
+{
+	return ped->bClearObjective && (ped->IsPedInControl() || ped->m_nPedState == PED_DRIVING);
+}
+
+static void
+LeaveVehicle(CPed *ped)
+{
+	if (ped->m_pMyVehicle->IsTrain())
+		ped->SetExitTrain(ped->m_pMyVehicle);
+#ifdef VC_PED_PORTS
+	else if (ped->m_pMyVehicle->IsBoat())
+		ped->SetExitBoat(ped->m_pMyVehicle);
+#endif
+	else
+		ped->SetExitCar(ped->m_pMyVehicle, 0);
+}
+
 void
 CPed::ProcessObjective(void)
 {
-	if (bClearObjective && (IsPedInControl() || m_nPedState == PED_DRIVING)) {
+	if (CanClearObjective(this)) {
 		ClearObjective();
 		bClearObjective = false;
 	}
@@ -1621,14 +1658,7 @@ CPed::ProcessObjective(void)
 							|| m_pMyVehicle->IsBoat()
 #endif
 							|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f))) {
-						if (m_pMyVehicle->IsTrain())
-							SetExitTrain(m_pMyVehicle);
-#ifdef VC_PED_PORTS
-						else if (m_pMyVehicle->IsBoat())
-							SetExitBoat(m_pMyVehicle);
-#endif
-						else
-							SetExitCar(m_pMyVehicle, 0);
+						LeaveVehicle(this);
 					}
 				} else {
 					RestorePreviousObjective();

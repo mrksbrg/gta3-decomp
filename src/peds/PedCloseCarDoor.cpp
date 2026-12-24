@@ -52,6 +52,18 @@ SitDownAndLeaveAgain(CPed *ped, CVehicle *veh)
 	ped->m_pNextPathNode = nil;
 }
 
+static bool
+IsDriverSeatTaken(CAutomobile *veh)
+{
+	return veh->m_nGettingInFlags & CAR_DOOR_FLAG_LF ||
+		(veh->pDriver != nil &&
+			(veh->pDriver->m_objective != OBJECTIVE_LEAVE_CAR
+#ifdef VC_PED_PORTS
+				&& veh->pDriver->m_objective != OBJECTIVE_LEAVE_CAR_AND_DIE
+#endif
+				|| !veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)));
+}
+
 void
 CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -80,14 +92,7 @@ CPed::PedAnimDoorCloseCB(CAnimBlendAssociation *animAssoc, void *arg)
 
 		if (CanSitDownAtOnce(ped, veh, door)) {
 			PedSetInCarCB(nil, ped);
-		} else if (ped->m_vehDoor == CAR_DOOR_RF
-				&& (veh->m_nGettingInFlags & CAR_DOOR_FLAG_LF ||
-					(veh->pDriver != nil && 
-						(veh->pDriver->m_objective != OBJECTIVE_LEAVE_CAR
-#ifdef VC_PED_PORTS
-							&& veh->pDriver->m_objective != OBJECTIVE_LEAVE_CAR_AND_DIE
-#endif
-							|| !veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil))))) {
+		} else if (ped->m_vehDoor == CAR_DOOR_RF && IsDriverSeatTaken(veh)) {
 
 			if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
 #if defined VC_PED_PORTS || defined FIX_BUGS

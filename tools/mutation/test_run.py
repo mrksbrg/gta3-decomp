@@ -58,6 +58,13 @@ class Worker(unittest.TestCase):
         self.assertNotIn("-", open(self.path).read())  # always restored
         return rc, [r["status"] for r in rows]
 
+    def test_a_nearly_full_drive_stops_the_run_and_loses_nothing(self):
+        saved, run.LEAST_SPACE = run.LEAST_SPACE, 10.0 ** 9
+        try:
+            self.assertEqual((5, []), self.work(lambda mutated, n: True, lambda n: ""))
+        finally:
+            run.LEAST_SPACE = saved
+
     def test_only_its_own_game_is_stopped(self):
         """Another program of the same name goes on. On 2026-12-24 a kill by name ended every python.exe."""
         other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])

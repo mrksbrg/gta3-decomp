@@ -114,116 +114,117 @@ cMusicManager::DisplayRadioStationName()
 	static wchar *pCurrentStation = nil;
 	static uint8 cDisplay = 0;
 
-	if(CanShowStationName(this) &&
-	   !CReplay::IsPlayingBack()) {
-		if(HasJustEnteredCar(this))
-			pCurrentStation = nil;
+	if(!(CanShowStationName(this) &&
+	     !CReplay::IsPlayingBack()))
+		return;
+
+	if(HasJustEnteredCar(this))
+		pCurrentStation = nil;
 
 #ifdef FIX_BUGS
-		const int curRadio = GetCarTuning();
+	const int curRadio = GetCarTuning();
 #else
-		const int curRadio = m_nNextTrack;
+	const int curRadio = m_nNextTrack;
 #endif
 
 #ifdef RADIO_SCROLL_TO_PREV_STATION
-		if(gNumRetunePresses < 0) {
-			gStreamedSound = curRadio;
+	if(gNumRetunePresses < 0) {
+		gStreamedSound = curRadio;
 
-			gRetuneCounter = gNumRetunePresses;
-			pRetune = gStreamedSound;
+		gRetuneCounter = gNumRetunePresses;
+		pRetune = gStreamedSound;
 
-			while(gRetuneCounter < 0) {
-				if(pRetune == HEAD_RADIO) {
-					pRetune = RADIO_OFF;
-				} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
-					pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
-				} else
-					pRetune--;
-
-				++gRetuneCounter;
-			}
-		} else
-#endif
-		if(SampleManager.IsMP3RadioChannelAvailable()) {
-			gStreamedSound = curRadio;
-
-			if(gStreamedSound == STREAMED_SOUND_CITY_AMBIENT ||
-			   gStreamedSound == STREAMED_SOUND_WATER_AMBIENT) { // which means OFF
-				gStreamedSound = NUM_RADIOS;
-			} else if(gStreamedSound > STREAMED_SOUND_RADIO_MP3_PLAYER)
-				return;
-
-			pRetune = gNumRetunePresses + gStreamedSound;
-
-#ifdef FIX_BUGS
-			while(pRetune > NUM_RADIOS)
-				pRetune -= (NUM_RADIOS + 1);
-#endif
-			if(pRetune == NUM_RADIOS) {
+		while(gRetuneCounter < 0) {
+			if(pRetune == HEAD_RADIO) {
 				pRetune = RADIO_OFF;
-			}
+			} else if(pRetune == RADIO_OFF || pRetune == NUM_RADIOS) {
+				pRetune =  SampleManager.IsMP3RadioChannelAvailable() ? USERTRACK : USERTRACK - 1;
+			} else
+				pRetune--;
+
+			++gRetuneCounter;
+		}
+	} else
+#endif
+	if(SampleManager.IsMP3RadioChannelAvailable()) {
+		gStreamedSound = curRadio;
+
+		if(gStreamedSound == STREAMED_SOUND_CITY_AMBIENT ||
+		   gStreamedSound == STREAMED_SOUND_WATER_AMBIENT) { // which means OFF
+			gStreamedSound = NUM_RADIOS;
+		} else if(gStreamedSound > STREAMED_SOUND_RADIO_MP3_PLAYER)
+			return;
+
+		pRetune = gNumRetunePresses + gStreamedSound;
+
+#ifdef FIX_BUGS
+		while(pRetune > NUM_RADIOS)
+			pRetune -= (NUM_RADIOS + 1);
+#endif
+		if(pRetune == NUM_RADIOS) {
+			pRetune = RADIO_OFF;
+		}
 #ifndef FIX_BUGS
-			else if(pRetune > NUM_RADIOS) {
-				pRetune = pRetune - (NUM_RADIOS + 1);
-			}
-#endif
-		} else {
-			FindRetunedStation(curRadio, pRetune, gStreamedSound);
-		}
-
-		wchar *string;
-
-		switch(pRetune) {
-		case HEAD_RADIO: string = TheText.Get("FEA_FM0"); break;
-		case DOUBLE_CLEF: string = TheText.Get("FEA_FM1"); break;
-		case JAH_RADIO: string = TheText.Get("FEA_FM2"); break;
-		case RISE_FM: string = TheText.Get("FEA_FM3"); break;
-		case LIPS_106: string = TheText.Get("FEA_FM4"); break;
-		case GAME_FM: string = TheText.Get("FEA_FM5"); break;
-		case MSX_FM: string = TheText.Get("FEA_FM6"); break;
-		case FLASHBACK: string = TheText.Get("FEA_FM7"); break;
-		case CHATTERBOX: string = TheText.Get("FEA_FM8"); break;
-		case USERTRACK:
-			if (!SampleManager.IsMP3RadioChannelAvailable())
-				return;
-			string = TheText.Get("FEA_FM9"); break;
-#ifdef RADIO_OFF_TEXT
-		case RADIO_OFF: {
-			extern wchar WideErrorString[];
-
-			string = TheText.Get("FEA_FMN");
-			if(string == WideErrorString) {
-				pCurrentStation = nil;
-				return;
-			}
-			break;
+		else if(pRetune > NUM_RADIOS) {
+			pRetune = pRetune - (NUM_RADIOS + 1);
 		}
 #endif
-		default: return;
-		};
-
-		if(IsNewStation(this, string, pCurrentStation)) {
-			pCurrentStation = string;
-			cDisplay = 60;
-		} else {
-			if(cDisplay == 0) return;
-#ifdef FIX_BUGS
-			cDisplay -= CTimer::GetLogicalFramesPassed();
-#else
-			cDisplay--;
-#endif
-		}
-
-		SetStationNameStyle();
-#ifdef FIX_BUGS
-		CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y(2.0f), pCurrentStation);
-#else
-		CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, SCREEN_SCALE_Y(22.0f) + 2.0f, pCurrentStation);
-#endif
-
-		SetStationNameColour();
-
-		CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
-		CFont::DrawFonts();
+	} else {
+		FindRetunedStation(curRadio, pRetune, gStreamedSound);
 	}
+
+	wchar *string;
+
+	switch(pRetune) {
+	case HEAD_RADIO: string = TheText.Get("FEA_FM0"); break;
+	case DOUBLE_CLEF: string = TheText.Get("FEA_FM1"); break;
+	case JAH_RADIO: string = TheText.Get("FEA_FM2"); break;
+	case RISE_FM: string = TheText.Get("FEA_FM3"); break;
+	case LIPS_106: string = TheText.Get("FEA_FM4"); break;
+	case GAME_FM: string = TheText.Get("FEA_FM5"); break;
+	case MSX_FM: string = TheText.Get("FEA_FM6"); break;
+	case FLASHBACK: string = TheText.Get("FEA_FM7"); break;
+	case CHATTERBOX: string = TheText.Get("FEA_FM8"); break;
+	case USERTRACK:
+		if (!SampleManager.IsMP3RadioChannelAvailable())
+			return;
+		string = TheText.Get("FEA_FM9"); break;
+#ifdef RADIO_OFF_TEXT
+	case RADIO_OFF: {
+		extern wchar WideErrorString[];
+
+		string = TheText.Get("FEA_FMN");
+		if(string == WideErrorString) {
+			pCurrentStation = nil;
+			return;
+		}
+		break;
+	}
+#endif
+	default: return;
+	};
+
+	if(IsNewStation(this, string, pCurrentStation)) {
+		pCurrentStation = string;
+		cDisplay = 60;
+	} else {
+		if(cDisplay == 0) return;
+#ifdef FIX_BUGS
+		cDisplay -= CTimer::GetLogicalFramesPassed();
+#else
+		cDisplay--;
+#endif
+	}
+
+	SetStationNameStyle();
+#ifdef FIX_BUGS
+	CFont::PrintString(SCREEN_WIDTH / 2 + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(22.0f) + SCREEN_SCALE_Y(2.0f), pCurrentStation);
+#else
+	CFont::PrintString(SCREEN_WIDTH / 2 + 2.0f, SCREEN_SCALE_Y(22.0f) + 2.0f, pCurrentStation);
+#endif
+
+	SetStationNameColour();
+
+	CFont::PrintString(SCREEN_WIDTH / 2, SCREEN_SCALE_Y(22.0f), pCurrentStation);
+	CFont::DrawFonts();
 }

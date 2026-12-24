@@ -43,9 +43,15 @@ bool CGarages::IsGarageClosed(int16 garage)
 	return aGarages[garage].IsClosed();
 }
 
+static bool
+IsClosedOrClosing(uint8 state)
+{
+	return state == GS_FULLYCLOSED || state == GS_CLOSING || state == GS_CLOSEDCONTAINSCAR;
+}
+
 void CGarage::OpenThisGarage()
 {
-	if (m_eGarageState == GS_FULLYCLOSED || m_eGarageState == GS_CLOSING || m_eGarageState == GS_CLOSEDCONTAINSCAR)
+	if (IsClosedOrClosing(m_eGarageState))
 		m_eGarageState = GS_OPENING;
 }
 

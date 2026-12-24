@@ -76,6 +76,18 @@ StoreBuildingSwap(tBuildingSwap &swap, CBuilding *pBuilding, int32 old_model, in
 	swap.m_nOldModel = old_model;
 }
 
+static void
+FindFreeBuildingSwap(int &i, bool &found)
+{
+	i = 0;
+	while (i < MAX_NUM_BUILDING_SWAPS && !found) {
+		if (CTheScripts::BuildingSwapArray[i].m_pBuilding == nil)
+			found = true;
+		else
+			i++;
+	}
+}
+
 void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, int32 new_model)
 {
 	int i = 0;
@@ -96,13 +108,7 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, 
 		}
 	}
 	else {
-		i = 0;
-		while (i < MAX_NUM_BUILDING_SWAPS && !found) {
-			if (BuildingSwapArray[i].m_pBuilding == nil)
-				found = true;
-			else
-				i++;
-		}
+		FindFreeBuildingSwap(i, found);
 		if (found) {
 			StoreBuildingSwap(BuildingSwapArray[i], pBuilding, old_model, new_model);
 		}

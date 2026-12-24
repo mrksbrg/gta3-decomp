@@ -22,6 +22,12 @@
 #include "Collision.h"
 #include "Frontend.h"
 
+static bool
+IsBetween(float f, float min, float max)
+{
+	return f > min && f < max;
+}
+
 bool
 CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &point, float &mindist)
 {
@@ -36,10 +42,10 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 		t = (box.min.x - line.p0.x) / (line.p1.x - line.p0.x);
 		// y of intersection
 		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(y > box.min.y && y < box.max.y){
+		if(IsBetween(y, box.min.y, box.max.y)){
 			// z of intersection
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(z > box.min.z && z < box.max.z)
+			if(IsBetween(z, box.min.z, box.max.z))
 				if(t < mint){
 					mint = t;
 					p = CVector(box.min.x, y, z);
@@ -52,9 +58,9 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	if((line.p1.x - box.max.x) * (line.p0.x - box.max.x) < 0.0f){
 		t = (line.p0.x - box.max.x) / (line.p0.x - line.p1.x);
 		y = line.p0.y + (line.p1.y - line.p0.y)*t;
-		if(y > box.min.y && y < box.max.y){
+		if(IsBetween(y, box.min.y, box.max.y)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(z > box.min.z && z < box.max.z)
+			if(IsBetween(z, box.min.z, box.max.z))
 				if(t < mint){
 					mint = t;
 					p = CVector(box.max.x, y, z);
@@ -67,9 +73,9 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	if((box.min.y - line.p0.y) * (box.min.y - line.p1.y) < 0.0f){
 		t = (box.min.y - line.p0.y) / (line.p1.y - line.p0.y);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(x > box.min.x && x < box.max.x){
+		if(IsBetween(x, box.min.x, box.max.x)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(z > box.min.z && z < box.max.z)
+			if(IsBetween(z, box.min.z, box.max.z))
 				if(t < mint){
 					mint = t;
 					p = CVector(x, box.min.y, z);
@@ -82,9 +88,9 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	if((line.p0.y - box.max.y) * (line.p1.y - box.max.y) < 0.0f){
 		t = (line.p0.y - box.max.y) / (line.p0.y - line.p1.y);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(x > box.min.x && x < box.max.x){
+		if(IsBetween(x, box.min.x, box.max.x)){
 			z = line.p0.z + (line.p1.z - line.p0.z)*t;
-			if(z > box.min.z && z < box.max.z)
+			if(IsBetween(z, box.min.z, box.max.z))
 				if(t < mint){
 					mint = t;
 					p = CVector(x, box.max.y, z);
@@ -97,9 +103,9 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	if((box.min.z - line.p0.z) * (box.min.z - line.p1.z) < 0.0f){
 		t = (box.min.z - line.p0.z) / (line.p1.z - line.p0.z);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(x > box.min.x && x < box.max.x){
+		if(IsBetween(x, box.min.x, box.max.x)){
 			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(y > box.min.y && y < box.max.y)
+			if(IsBetween(y, box.min.y, box.max.y))
 				if(t < mint){
 					mint = t;
 					p = CVector(x, y, box.min.z);
@@ -112,9 +118,9 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
 		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
-		if(x > box.min.x && x < box.max.x){
+		if(IsBetween(x, box.min.x, box.max.x)){
 			y = line.p0.y + (line.p1.y - line.p0.y)*t;
-			if(y > box.min.y && y < box.max.y)
+			if(IsBetween(y, box.min.y, box.max.y))
 				if(t < mint){
 					mint = t;
 					p = CVector(x, y, box.max.z);

@@ -6,6 +6,8 @@
 #include "CutsceneMgr.h"
 #include "Automobile.h"
 #include "Ped.h"
+#include "PlayerPed.h"
+#include "World.h"
 #include "ModelIndices.h"
 #ifdef FIX_BUGS
 #include "Replay.h"

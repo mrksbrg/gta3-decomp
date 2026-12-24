@@ -12,6 +12,10 @@
 #include "Weapon.h"
 #include "World.h"
 
+#ifdef SQUEEZE_PERFORMANCE
+extern uint32 projectileInUse;
+#endif
+
 static void
 PlaceThrownProjectile(CMatrix &matrix, float angle, const CVector &pos)
 {

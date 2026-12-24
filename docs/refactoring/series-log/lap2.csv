@@ -143,3 +143,81 @@ lap2-141,src/peds/PedObjective.cpp,smell ProcessObjective handles every objectiv
 lap2-142,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many branches,2026-12-24 12:09,1424bf50e7,6.23,2,2026-12-24 12:09,69aa3b7462,6.45,kept
 lap2-143,src/entities/PhysicalImpact.cpp,smell ApplyCollision does everything in one function,2026-12-24 12:10,cfb0f9158c,5.8,7,2026-12-24 12:14,45737c119a,5.96,kept
 lap2-144,src/entities/PhysicalSectorList.cpp,smell ProcessCollisionSectorList does everything in one function,2026-12-24 12:14,2fd4bc6f53,6.71,12,2026-12-24 12:18,b08589f74a,7.77,kept
+lap2-145,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon does everything in one function,2026-12-24 12:29,546444fd1d,6.17,6,2026-12-24 12:31,1955e07c20,6.39,kept
+lap2-146,src/peds/PedAttack.cpp,smell Attack does everything in one function,2026-12-24 12:36,685ac59afb,6.56,15,2026-12-24 12:38,d943488f43,7.06,kept
+lap2-147,src/peds/PedStartAttack.cpp,smell SetAttack does everything in one function,2026-12-24 12:39,ec95909fa1,6.87,9,2026-12-24 12:40,c6dbbbf2be,7.42,kept
+lap2-148,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does everything in one function,2026-12-24 12:41,a54d16b4c7,7.05,14,2026-12-24 12:44,80ac7c0518,7.52,kept
+lap2-149,src/peds/PlayerControl.cpp,smell ProcessWeaponSwitch has many branches,2026-12-24 12:46,ae26b99290,7.32,7,2026-12-24 12:47,b1f7e1b6b4,8.15,kept
+lap2-150,src/control/PathPedRoute.cpp,smell CalcPedRoute has many branches,2026-12-24 12:47,7d455fb277,7.41,5,2026-12-24 12:48,3abde03eba,8.16,kept
+lap2-151,src/peds/PedEnterCar.cpp,smell PlayAlignAnim does two things,2026-12-24 12:52,3f9b39c6f6,9.84,1,2026-12-24 12:53,218f034fd2,10.0,kept
+lap2-152,src/peds/PedLeader.cpp,smell UpdateFromLeader has many branches,2026-12-24 12:53,af1b5ad161,7.84,2,2026-12-24 12:56,f5e401be48,7.84,undone
+lap2-153,src/peds/PedReact.cpp,smell ReactToPointGun has many branches,2026-12-24 12:56,95f8f8c963,8.45,2,2026-12-24 12:57,3991e36127,8.45,undone
+lap2-154,src/peds/PlayerMove.cpp,smell SetRealMoveAnim has many branches,2026-12-24 12:57,a7d7cd3cc8,7.79,1,2026-12-24 12:58,490f300da2,7.83,kept
+lap2-155,src/peds/PlayerProcess.cpp,smell ProcessControl has many branches,2026-12-24 12:58,42484150fc,7.81,3,2026-12-24 12:59,23f2d37051,7.88,kept
+lap2-156,src/peds/PedSetObjective.cpp,smell The same objective code stands in several functions,2026-12-24 13:00,2f3f17f0d9,8.06,4,2026-12-24 13:00,b50c33ef03,8.11,kept
+lap2-157,src/control/PathNodes.cpp,smell Two functions pick random places on roads and pavements,2026-12-24 13:01,921612e61c,7.11,9,2026-12-24 13:04,af263f5225,7.79,kept
+lap2-158,src/peds/PedDamage.cpp,smell FindAnimOfCarHit is hard to read,2026-12-24 13:05,ce159b9f2d,4.16,9,2026-12-24 13:08,c6a6a5e7bb,5.06,kept
+lap2-159,src/peds/PedCollide.cpp,smell CollideWithPed has many branches,2026-12-24 13:15,d90eed83c3,4.24,10,2026-12-24 13:19,a549eb8a73,4.39,kept
+lap2-160,src/peds/PedFight.cpp,smell Fight has many branches,2026-12-24 13:23,a0a763107f,4.21,4,2026-12-24 13:25,a0ff5c4024,4.46,kept
+lap2-161,src/peds/PedStartAttack.cpp,smell SetAttack does everything in one function,2026-12-24 13:43,150ee29873,7.42,5,2026-12-24 13:45,364eca7e10,7.49,kept
+lap2-162,src/peds/PedType.cpp,smell LoadPedData does everything in one function,2026-12-24 13:45,327e15de78,7.72,1,2026-12-24 13:45,470a61055d,7.79,kept
+lap2-163,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many branches,2026-12-24 13:45,1a4f0031c2,6.45,3,2026-12-24 13:46,a68184ae4f,6.92,kept
+lap2-164,src/entities/PhysicalImpact.cpp,smell ApplyCollision has many branches,2026-12-24 13:48,7e5a0f4d2c,5.96,6,2026-12-24 13:51,838de9fd32,6.14,kept
+lap2-165,src/peds/PedFightStrike.cpp,smell FightStrike does everything in one function,2026-12-24 13:53,9cbfafe87f,7.47,2,2026-12-24 13:54,e64eaf4dad,7.47,undone
+lap2-166,src/entities/PhysicalSectors.cpp,smell RemoveAndAdd has many branches,2026-12-24 13:55,fdff31bfef,8.45,0,2026-12-24 13:56,c145f4a6d4,8.45,undone
+lap2-167,src/control/PathWander.cpp,smell The search for an object and the next node are long,2026-12-24 14:02,10857e3ff7,7.9,4,2026-12-24 14:03,69d4b3176d,8.41,kept
+lap2-168,src/weapons/ExplosionAdd.cpp,smell AddExplosion is long and has many branches,2026-12-24 14:10,9e6d98cad8,8.36,4,2026-12-24 14:11,5075d2d1de,8.97,kept
+lap2-169,src/renderer/HudDraw.cpp,smell Draw does every part of the HUD in one function,2026-12-24 14:23,9bc6afb28e,3.91,13,2026-12-24 14:33,62edd3929c,4.02,kept
+lap2-170,src/peds/PedFight.cpp,"smell Fight chooses, starts and ends every move in one function",2026-12-24 14:33,8b4de2e714,4.46,10,2026-12-24 14:35,549714d526,5.34,kept
+lap2-171,src/peds/PedCollide.cpp,"smell CollideWithPed decides, pushes and turns both people in one function",2026-12-24 15:08,49a2d8e966,4.39,8,2026-12-24 15:09,4eaa4c64d1,4.42,kept
+lap2-172,src/peds/PedDamage.cpp,smell InflictDamage holds every kind of damage and every way to die,2026-12-24 15:18,6ba3a3c712,5.06,1,2026-12-24 15:19,b7a7ca836e,5.22,kept
+lap2-173,src/peds/PedCollide.cpp,smell simpler questions when two peds meet,2026-12-24 15:38,d19b14b6b2,4.42,2,2026-12-24 15:39,72675232ff,4.81,kept
+lap2-174,src/weapons/WeaponImpact.cpp,smell one way to make sparks,2026-12-24 15:39,e2efea639b,6.99,1,2026-12-24 15:40,57f7693d5d,7.0,kept
+lap2-175,src/renderer/HudDraw.cpp,smell smaller parts of the vehicle name and the pager,2026-12-24 15:40,d60169692a,4.02,2,2026-12-24 15:40,7463b546d4,4.04,kept
+lap2-176,src/peds/PedCollide.cpp,smell CollideWithPed asks too much at once,2026-12-24 15:48,1bb9570365,4.81,6,2026-12-24 15:50,d000f188f6,5.05,kept
+lap2-177,src/peds/PedDamage.cpp,smell one way to tell the others in the car,2026-12-24 15:57,5882223489,5.22,1,2026-12-24 15:57,508b775efe,5.29,kept
+lap2-178,src/renderer/HudDraw.cpp,smell conditions of what the HUD shows have names,2026-12-24 15:57,15db3017d2,4.04,5,2026-12-24 15:59,221a373f9d,4.89,kept
+lap2-179,src/peds/PlayerWeapon.cpp,smell conditions about the camera and the weapon have no names,2026-12-24 16:03,0d8f0457c7,6.39,1,2026-12-24 16:03,7e62eedc78,6.68,kept
+lap2-180,src/peds/PlayerControl.cpp,smell conditions about the camera have no names,2026-12-24 16:04,3c549671c5,8.15,1,2026-12-24 16:04,a421a9040d,8.25,kept
+lap2-181,src/peds/PedFight.cpp,smell conditions of a fight have no names,2026-12-24 16:04,5f6ccb87bc,5.34,2,2026-12-24 16:04,0b42e75056,5.65,kept
+lap2-182,src/peds/PlayerMove.cpp,smell conditions of a landing have no names,2026-12-24 16:04,0449456311,7.83,1,2026-12-24 16:05,0b89aa28ac,8.08,kept
+lap2-183,src/entities/PhysicalShift.cpp,smell CanAlwaysShift asks too much at once,2026-12-24 16:05,d5fd899dba,6.88,2,2026-12-24 16:05,d78865e482,7.53,kept
+lap2-184,src/vehicles/CarPreRender.cpp,smell conditions about the wheels have no names,2026-12-24 16:05,06b8bbe251,5.47,0,2026-12-24 16:06,5995d2620c,5.47,undone
+lap2-185,src/control/PathLinks.cpp,smell conditions about double roads have no names,2026-12-24 16:06,1e23bf1338,6.93,1,2026-12-24 16:06,d73e74a47e,6.96,kept
+lap2-186,src/peds/PedStartAttack.cpp,smell conditions of an attack have no names,2026-12-24 16:06,f4dd04df0d,7.49,2,2026-12-24 16:07,f3375da60d,7.85,kept
+lap2-187,src/peds/PedObjective.cpp,smell conditions about objectives have no names,2026-12-24 16:07,1c0de04414,3.4,1,2026-12-24 16:08,cc60df56f7,3.43,kept
+lap2-188,src/peds/PedReact.cpp,smell conditions of a hold-up have no names,2026-12-24 16:09,c94f8a9b86,8.45,1,2026-12-24 16:09,d663c55e69,8.5,kept
+lap2-189,src/vehicles/Boat.cpp,smell conditions of a floating boat have no names,2026-12-24 16:09,11c1daf1df,5.38,0,2026-12-24 16:09,b5158473f7,5.38,undone
+lap2-190,src/peds/PedCollide.cpp,smell conditions when two peds meet have no names,2026-12-24 16:10,056d02cf30,5.05,2,2026-12-24 16:11,94b46c299b,5.34,kept
+lap2-191,src/peds/PedDamage.cpp,smell conditions about who did the damage have no names,2026-12-24 16:11,47304ed936,5.29,2,2026-12-24 16:12,3175b3cd52,5.47,kept
+lap2-192,src/peds/PedCollide.cpp,smell the same choices stand in several places,2026-12-24 16:17,2f12f2146e,5.34,3,2026-12-24 16:19,c42258c2b4,6.01,kept
+lap2-193,src/peds/PedObjective.cpp,smell helpers with nested blocks,2026-12-24 16:28,261e062c85,3.43,0,2026-12-24 16:28,29382b9d42,3.43,undone
+lap2-194,src/entities/PhysicalShift.cpp,smell nested blocks of a shift,2026-12-24 16:28,4c13721bca,7.53,0,2026-12-24 16:29,c1fbaeb60d,7.53,undone
+lap2-195,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose does everything in one function,2026-12-24 16:29,b15c719971,7.14,0,2026-12-24 16:29,ddfd247ee5,7.14,undone
+lap2-196,src/peds/PedFight.cpp,smell ContinueMove has two branches with blocks,2026-12-24 16:29,59fafd183e,5.65,0,2026-12-24 16:29,e18411be0d,5.65,undone
+lap2-197,src/peds/PlayerControl.cpp,smell PlayerControlZelda does everything in one function,2026-12-24 16:30,4d9e342a77,8.25,0,2026-12-24 16:30,57b1d90311,8.25,undone
+lap2-198,src/peds/PedSetObjective.cpp,smell SetObjective does everything in one function,2026-12-24 16:30,8ca85720bd,8.11,1,2026-12-24 16:31,c5f61a1c8a,8.15,kept
+lap2-199,src/peds/PedObjective.cpp,smell helpers with nested blocks,2026-12-24 16:31,175fbab27c,3.43,3,2026-12-24 16:32,b80ab1b328,3.56,kept
+lap2-200,src/entities/PhysicalShift.cpp,smell nested blocks of a shift,2026-12-24 16:32,671abbe54e,7.53,2,2026-12-24 16:32,bbe79e7368,7.77,kept
+lap2-201,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose does everything in one function,2026-12-24 16:32,a035ee2402,7.14,1,2026-12-24 16:33,4e5833d013,7.19,kept
+lap2-202,src/peds/PedFight.cpp,smell ContinueMove has two branches with blocks,2026-12-24 16:33,8343cbb65b,5.65,1,2026-12-24 16:34,46cacc841f,5.74,kept
+lap2-203,src/peds/PlayerControl.cpp,smell PlayerControlZelda does everything in one function,2026-12-24 16:34,d0c64dde07,8.25,1,2026-12-24 16:34,e105bfc60f,8.41,kept
+lap2-204,src/peds/PedSetObjective.cpp,smell SetObjective does everything in one function,2026-12-24 16:34,7c26224ee6,8.15,0,2026-12-24 16:34,b7ea86f9a8,8.15,undone
+lap2-205,src/peds/PedLeader.cpp,smell UpdateFromLeader is deeply nested,2026-12-24 16:50,e5e18e1ff8,7.84,2,2026-12-24 16:50,208e232911,8.49,kept
+lap2-206,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon does everything in one function,2026-12-24 16:50,5f94648ca7,6.68,5,2026-12-24 16:51,df62fd3e11,7.29,kept
+lap2-207,src/peds/PedObjective.cpp,smell ProcessObjective does everything in one function,2026-12-24 16:51,cca94037cd,3.56,1,2026-12-24 16:51,7c0daa6a7d,3.58,kept
+lap2-208,src/control/PathLinks.cpp,smell PreparePathDataForType is nested,2026-12-24 16:52,346b9af6d2,6.96,1,2026-12-24 16:52,94335ac135,7.02,kept
+lap2-209,src/peds/PedStartAttack.cpp,smell SetAttack is nested,2026-12-24 16:52,7d1e5b04ce,7.85,1,2026-12-24 16:52,38602d1b67,7.91,kept
+lap2-210,src/peds/PlayerControl.cpp,smell ProcessWeaponSwitch is one long function with gotos,2026-12-24 16:54,eea8b158ec,8.41,5,2026-12-24 16:54,219e1b45f8,9.53,kept
+lap2-211,src/vehicles/CarInput.cpp,smell ProcessControlInputs does everything in one function,2026-12-24 16:55,748be61024,9.1,2,2026-12-24 16:55,187571c72a,9.25,kept
+lap2-212,src/peds/PedLineUp.cpp,smell LineUpPedWithCar is deeply nested,2026-12-24 16:57,c49cc2caf9,7.52,2,2026-12-24 16:57,6b44fa416e,7.6,kept
+lap2-213,src/peds/PedReact.cpp,smell ReactToAttack is nested,2026-12-24 16:57,42d97bed7d,8.5,1,2026-12-24 16:57,543c5eca36,8.66,kept
+lap2-214,src/peds/PedFight.cpp,smell CheckForPedsOnGroundToAttack is written like its other copies,2026-12-24 17:37,f3704bb583,5.74,2,2026-12-24 17:38,b2f443d7ca,5.8,kept
+lap2-215,src/audio/AudioEntities.cpp,smell CreateEntity searches its lists in place,2026-12-24 17:42,66a57481b8,8.35,3,2026-12-24 17:42,1628192533,8.78,kept
+lap2-216,src/peds/PlayerAnim.cpp,smell ProcessAnimGroups is deeply nested,2026-12-24 17:51,43df09e98e,8.54,2,2026-12-24 17:52,80d225fb49,9.38,kept
+lap2-217,src/peds/PlayerTarget.cpp,smell The searches for a target are deeply nested,2026-12-24 17:52,dbea03abc2,8.35,2,2026-12-24 17:52,e5cc5e67b9,8.84,kept
+lap2-218,src/weapons/ProjectileInfo.cpp,smell The range check is one long condition,2026-12-24 18:00,cb53205c08,8.41,1,2026-12-24 18:00,e4ef153434,8.81,kept
+lap2-219,src/peds/PedCarDoor.cpp,smell Conditions about doors have no name,2026-12-24 18:00,561a9d853d,8.67,1,2026-12-24 18:00,30ba20811e,8.95,kept
+lap2-220,src/objects/ObjectDamage.cpp,smell The strength of a hit has no name,2026-12-24 18:00,859c6b6343,8.87,0,2026-12-24 18:00,f338c8d823,8.87,undone
+lap2-221,src/vehicles/CarDamage.cpp,smell The swinging boot has no name,2026-12-24 18:01,12710f5a1c,9.38,1,2026-12-24 18:01,286bd09f54,9.47,kept
+lap2-222,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB has a long condition,2026-12-24 18:01,fabce4fa09,8.54,1,2026-12-24 18:02,c485257280,8.67,kept

@@ -82,6 +82,20 @@ IsInReachOfKick(float angleDiff, float distance)
 		|| (distance < 2.0f && angleDiff < DEGTORAD(30.0f));
 }
 
+static void
+RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
+{
+	found = 1;
+	if (!firstPed)
+		firstPed = currentPed;
+}
+
+static bool
+LiesInReach(float angleDiff, float distance)
+{
+	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -115,15 +129,11 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		currentPedState = currentPed->m_nPedState;
 
 		if (currentPed->OnGroundOrGettingUp()) {
-			if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
+			if (LiesInReach(angleDiff, distance)) {
 				if (currentPedState == PED_DEAD) {
-					foundDead = 1;
-					if (!deadPed)
-						deadPed = currentPed;
+					RememberFirst(foundDead, deadPed, currentPed);
 				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-					foundOnTheFloor = 1;
-					if (!pedOnTheFloor)
-						pedOnTheFloor = currentPed;
+					RememberFirst(foundOnTheFloor, pedOnTheFloor, currentPed);
 				}
 			}
 		} else if (IsInReachOfKick(angleDiff, distance)) {
@@ -134,9 +144,7 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 			break;
 		} else {
 			if (angleDiff < DEGTORAD(75.0f)) {
-				foundBelow = 1;
-				if (!pedBelow)
-					pedBelow = currentPed;
+				RememberFirst(foundBelow, pedBelow, currentPed);
 			}
 		}
 	}
@@ -278,13 +286,19 @@ IsMoveUnderWay(CPed *ped, float animTime, FightMove &curMove)
 	return curMove.startFireTime > 0.0f && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F && animTime > curMove.startFireTime;
 }
 
+static bool
+WantsNextComboMove(CPed *ped, const FightMove &curMove, float animTime)
+{
+	return curMove.comboFollowOnTime > 0.0f && ped->m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime;
+}
+
 static void
 ContinueCombo(CPed *ped, float animTime, FightMove &curMove)
 {
 	CAnimBlendAssociation *animAssoc;
 
 	if (ped->IsPlayer() && !nPlayerInComboMove) {
-		if (curMove.comboFollowOnTime > 0.0f && ped->m_fightButtonPressure != 0 && animTime > curMove.comboFollowOnTime) {
+		if (WantsNextComboMove(ped, curMove, animTime)) {
 
 			// Notice that it increases fight move index, because we're in combo!
 			animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, tFightMoves[++ped->m_curFightMove].animId, 8.0f);
@@ -353,6 +367,121 @@ CheckIdleFight(CPed *ped)
 	}
 }
 
+static void
+ContinueStrike(CPed *ped, CAnimBlendAssociation *currentAssoc, float animTime, FightMove &curMove)
+{
+	if (animTime > curMove.endFireTime) {
+		SetSpeedAfterStrike(ped, currentAssoc);
+	}
+
+	ContinueCombo(ped, animTime, curMove);
+}
+
+static void
+ContinueMove(CPed *ped, CAnimBlendAssociation *currentAssoc, float animTime, FightMove &curMove)
+{
+	if (curMove.hitLevel != HITLEVEL_NULL) {
+		ContinueStrike(ped, currentAssoc, animTime, curMove);
+	} else {
+		if (IsMoveUnderWay(ped, animTime, curMove)) {
+			SetSpeedOfMoveWithoutHit(ped, currentAssoc);
+		}
+	}
+}
+
+static bool
+IsInReach(float distance, float neededTurn, float maxDistance, float maxTurn)
+{
+	return distance < maxDistance && neededTurn < maxTurn;
+}
+
+static void
+ChooseMoveByDistance(float fightingPedDist, bool canKick, bool canRoundhouse, int &nextFightMove)
+{
+	if (fightingPedDist >= 1.3f) {
+
+		ChooseKickOrStep(fightingPedDist, canKick, canRoundhouse, nextFightMove);
+	} else {
+		nextFightMove += 2; // Makes it 6 or 7
+	}
+}
+
+static bool
+IsSafeOnGround(CPed *ped, float distance)
+{
+	return !CGame::nastyGame
+		|| distance >= 1.3f
+		|| ped->m_pedInObjective->IsPlayer()
+		|| ped->m_pedInObjective->m_nPedState != PED_DEAD && ped->m_pedInObjective->IsPedHeadAbovePos(-0.3f);
+}
+
+static void
+GoForwardToPed(float nearPedDist, float neededTurn, bool &goForward)
+{
+	if (nearPedDist > 0.8f
+		&& nearPedDist < 3.0f
+		&& neededTurn < DEGTORAD(30.0f)) {
+		goForward = true;
+	}
+}
+
+static void
+HurtPedOnGround(CPed *nearPed, bool &canAffectMultiplePeople, int &nextFightMove)
+{
+	if (!nearPed->IsPedHeadAbovePos(-0.3f)) {
+		canAffectMultiplePeople = false;
+		nextFightMove = FIGHTMOVE_GROUNDKICK;
+	}
+}
+
+static void
+ChooseMoveNextToPed(bool punchOnly, int &nextFightMove)
+{
+	nextFightMove += 2; // Makes it 6 or 7
+	if (punchOnly)
+		nextFightMove = FIGHTMOVE_PUNCHJAB;
+}
+
+static bool
+FindsOwnVictim(CPed *ped)
+{
+	return ped->IsPlayer() || !ped->m_pedInObjective;
+}
+
+static bool
+IsReachableByKick(float nearPedDist, float neededTurn, bool canKick, bool hasShoppingBags)
+{
+	return IsInReach(nearPedDist, neededTurn, 1.7f, DEGTORAD(35.0f))
+		&& (canKick || hasShoppingBags);
+}
+
+static void
+StartChosenMove(CPed *ped, int nextFightMove)
+{
+	if (nextFightMove != FIGHTMOVE_IDLE) {
+		StartFightMove(ped, nextFightMove);
+	}
+	ped->m_fightState = FIGHTSTATE_NO_MOVE;
+}
+
+static bool
+IsPlayerNotAttacking(CPed *ped)
+{
+	return !ped->bIsAttacking && ped->IsPlayer();
+}
+
+static bool
+IsStriking(CPed *ped, float animTime, FightMove &curMove)
+{
+	return curMove.hitLevel != HITLEVEL_NULL && animTime > curMove.startFireTime && animTime <= curMove.endFireTime && ped->m_fightState >= FIGHTSTATE_NO_MOVE;
+}
+
+static bool
+ShouldStepAfterAttack(CPed *ped)
+{
+	return ped->m_takeAStepAfterAttack && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F;
+}
+
 void
 CPed::Fight(void)
 {
@@ -380,13 +509,13 @@ CPed::Fight(void)
 			break;
 	}
 
-	if (!bIsAttacking && IsPlayer()) {
+	if (IsPlayerNotAttacking(this)) {
 		StopFightOfPlayer(this, currentAssoc);
 
 	} else if (currentAssoc && m_fightState > FIGHTSTATE_MOVE_FINISHED) {
 		float animTime = currentAssoc->currentTime;
 		FightMove &curMove = tFightMoves[m_curFightMove];
-		if (curMove.hitLevel != HITLEVEL_NULL && animTime > curMove.startFireTime && animTime <= curMove.endFireTime && m_fightState >= FIGHTSTATE_NO_MOVE) {
+		if (IsStriking(this, animTime, curMove)) {
 
 			CVector touchingNodePos(0.0f, 0.0f, 0.0f);
 
@@ -422,17 +551,7 @@ CPed::Fight(void)
 			return;
 		}
 
-		if (curMove.hitLevel != HITLEVEL_NULL) {
-			if (animTime > curMove.endFireTime) {
-				SetSpeedAfterStrike(this, currentAssoc);
-			}
-
-			ContinueCombo(this, animTime, curMove);
-		} else {
-			if (IsMoveUnderWay(this, animTime, curMove)) {
-				SetSpeedOfMoveWithoutHit(this, currentAssoc);
-			}
-		}
+		ContinueMove(this, currentAssoc, animTime, curMove);
 	} else if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
 		EndFight(ENDFIGHT_FAST);
 
@@ -464,7 +583,7 @@ CPed::Fight(void)
 		}
 
 		// Attack isn't scripted, find the victim
-		if (IsPlayer() || !m_pedInObjective) {
+		if (FindsOwnVictim(this)) {
 
 			for (int i = 0; i < m_numNearPeds; i++) {
 
@@ -478,26 +597,22 @@ CPed::Fight(void)
 
 					if (!nearPed->OnGroundOrGettingUp()) {
 
-						if (nearPedDist < 0.8f && neededTurn < DEGTORAD(75.0f) && canKneeHead) {
+						if (IsInReach(nearPedDist, neededTurn, 0.8f, DEGTORAD(75.0f)) && canKneeHead) {
 							canAffectMultiplePeople = false;
 						} else if (nearPedDist >= 1.3f || neededTurn >= DEGTORAD(55.0f) || hasShoppingBags) {
 
-							if (nearPedDist < 1.7f
-								&& neededTurn < DEGTORAD(35.0f)
-								&& (canKick || hasShoppingBags)) {
+							if (IsReachableByKick(nearPedDist, neededTurn, canKick, hasShoppingBags)) {
 
 								ChooseKick(hasShoppingBags, canRoundhouse, nextFightMove);
 								canAffectMultiplePeople = false;
-							} else if (nearPedDist < 2.0f && neededTurn < DEGTORAD(30.0f) && canKick) {
+							} else if (IsInReach(nearPedDist, neededTurn, 2.0f, DEGTORAD(30.0f)) && canKick) {
 								canAffectMultiplePeople = false;
 								nextFightMove = FIGHTMOVE_LONGKICK;
 							} else if (neededTurn < DEGTORAD(30.0f)) {
 								goForward = true;
 							}
 						} else {
-							nextFightMove += 2; // Makes it 6 or 7
-							if (punchOnly)
-								nextFightMove = FIGHTMOVE_PUNCHJAB;
+							ChooseMoveNextToPed(punchOnly, nextFightMove);
 
 							canAffectMultiplePeople = false;
 						}
@@ -506,17 +621,10 @@ CPed::Fight(void)
 						|| neededTurn >= DEGTORAD(55.0f)
 						|| punchOnly) {
 
-						if (nearPedDist > 0.8f
-							&& nearPedDist < 3.0f
-							&& neededTurn < DEGTORAD(30.0f)) {
-							goForward = true;
-						}
+						GoForwardToPed(nearPedDist, neededTurn, goForward);
 
 					} else if (nearPed->m_nPedState != PED_DEAD || pedOnGround) {
-						if (!nearPed->IsPedHeadAbovePos(-0.3f)) {
-							canAffectMultiplePeople = false;
-							nextFightMove = FIGHTMOVE_GROUNDKICK;
-						}
+						HurtPedOnGround(nearPed, canAffectMultiplePeople, nextFightMove);
 
 					} else {
 						pedOnGround = nearPed;
@@ -552,17 +660,9 @@ CPed::Fight(void)
 
 					if (fightingPedDist >= 0.8f || !canKneeHead) {
 
-						if (fightingPedDist >= 1.3f) {
-
-							ChooseKickOrStep(fightingPedDist, canKick, canRoundhouse, nextFightMove);
-						} else {
-							nextFightMove += 2; // Makes it 6 or 7
-						}
+						ChooseMoveByDistance(fightingPedDist, canKick, canRoundhouse, nextFightMove);
 					}
-				} else if (!CGame::nastyGame
-					|| fightingPedDist >= 1.3f
-					|| m_pedInObjective->IsPlayer()
-					|| m_pedInObjective->m_nPedState != PED_DEAD && m_pedInObjective->IsPedHeadAbovePos(-0.3f)) {
+				} else if (IsSafeOnGround(this, fightingPedDist)) {
 					nextFightMove = FIGHTMOVE_IDLE;
 				} else {
 					nextFightMove = FIGHTMOVE_GROUNDKICK;
@@ -582,11 +682,8 @@ CPed::Fight(void)
 			}
 		}
 
-		if (nextFightMove != FIGHTMOVE_IDLE) {
-			StartFightMove(this, nextFightMove);
-		}
-		m_fightState = FIGHTSTATE_NO_MOVE;
-	} else if (m_takeAStepAfterAttack && m_curFightMove != FIGHTMOVE_SHUFFLE_F
+		StartChosenMove(this, nextFightMove);
+	} else if (ShouldStepAfterAttack(this)
 #ifndef FIX_BUGS
 		&& CheckForPedsOnGroundToAttack(this, nil) == 4) {
 #else
