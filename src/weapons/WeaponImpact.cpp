@@ -153,6 +153,12 @@ SprayBlood(CColPoint *point, uint8 bloodAmount, CVector &dir, CPed *victimPed)
 	}
 }
 
+static bool
+IsOfOtherType(CEntity *victim, CEntity *shooter)
+{
+	return victim->IsPed() && ((CPed*)shooter)->m_nPedType != ((CPed*)victim)->m_nPedType || ((CPed*)shooter)->m_nPedType == PEDTYPE_PLAYER2;
+}
+
 static void
 ShakePad()
 {
@@ -179,7 +185,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 		CountHitOfPlayer(shooter, victim);
 
-		if ( victim->IsPed() && ((CPed*)shooter)->m_nPedType != ((CPed*)victim)->m_nPedType || ((CPed*)shooter)->m_nPedType == PEDTYPE_PLAYER2 )
+		if ( IsOfOtherType(victim, shooter) )
 		{
 			CPed *victimPed = (CPed *)victim;
 			if ( CanBeHurtBy(victimPed, victim, shooter) )
