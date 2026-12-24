@@ -54,13 +54,19 @@ MakeOccupantsFlee(CVehicle *veh)
 }
 
 static void
+RememberWhoSetFire(CAutomobile *pThisCar, CEntity *damagedBy)
+{
+	pThisCar->m_pSetOnFireEntity = damagedBy;
+	if (damagedBy)
+		damagedBy->RegisterReference((CEntity**)&pThisCar->m_pSetOnFireEntity);
+}
+
+static void
 SetEngineOnFire(CVehicle *veh, CEntity *damagedBy)
 {
 	CAutomobile* pThisCar = (CAutomobile*)veh;
 	pThisCar->Damage.SetEngineStatus(ENGINE_STATUS_ON_FIRE);
-	pThisCar->m_pSetOnFireEntity = damagedBy;
-	if (damagedBy)
-		damagedBy->RegisterReference((CEntity**)&pThisCar->m_pSetOnFireEntity);
+	RememberWhoSetFire(pThisCar, damagedBy);
 }
 
 static bool
