@@ -98,4 +98,4 @@ lap2-096,src/text/MessageText.cpp,smell complex conditional,2026-12-24 01:23,dee
 lap2-097,src/peds/PedLineUp.cpp,smell complex conditional,2026-12-24 01:24,75899f2e58,6.61,6,2026-12-24 01:25,0f0ca42748,6.64,kept
 lap2-098,src/weapons/WeaponSpread.cpp,smell deep nesting,2026-12-24 01:25,0e50015bcf,7.43,1,2026-12-24 01:25,090895e160,7.22,undone
 lap2-099,src/peds/PedLeader.cpp,smell overall code complexity,2026-12-24 01:25,fe8d9505af,6.98,0,2026-12-24 01:26,a35a5904d7,6.98,undone
-lap2-100,src/peds/PopulationObjects.cpp,smell overall code complexity,2026-12-24 01:26,5553f6f61f,6.74,,,,,open
+lap2-100,src/peds/PopulationObjects.cpp,smell overall code complexity,2026-12-24 01:26,5553f6f61f,6.74,3,2026-12-24 01:26,7213f6ee76,7.19,kept
