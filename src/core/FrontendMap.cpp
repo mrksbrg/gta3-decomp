@@ -74,6 +74,20 @@ MoveCrosshair(CMenuManager *menu, CVector2D &crosshair)
 	}
 }
 
+static void
+PlaceMarker(CVector2D &crosshair)
+{
+	if (crosshair.y > CMenuManager::fMapCenterY - CMenuManager::fMapSize && crosshair.y < CMenuManager::fMapCenterY + CMenuManager::fMapSize &&
+		crosshair.x > CMenuManager::fMapCenterX - CMenuManager::fMapSize && crosshair.x < CMenuManager::fMapCenterX + CMenuManager::fMapSize) {
+
+		float diffX = CMenuManager::fMapCenterX - CMenuManager::fMapSize, diffY = CMenuManager::fMapCenterY - CMenuManager::fMapSize;
+		float x = ((crosshair.x - diffX) / (CMenuManager::fMapSize * 2)) * 4000.0f - 2000.0f;
+		float y = 2000.0f - ((crosshair.y - diffY) / (CMenuManager::fMapSize * 2)) * 4000.0f;
+		CRadar::ToggleTargetMarker(x, y);
+		DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	}
+}
+
 void
 CMenuManager::PrintMap(void)
 {
@@ -161,15 +175,7 @@ CMenuManager::PrintMap(void)
 	// Adding marker
 	if (m_nMenuFadeAlpha >= 255) {
 		if (CPad::GetPad(0)->GetRightMouseJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
-			if (mapCrosshair.y > fMapCenterY - fMapSize && mapCrosshair.y < fMapCenterY + fMapSize &&
-				mapCrosshair.x > fMapCenterX - fMapSize && mapCrosshair.x < fMapCenterX + fMapSize) {
-
-				float diffX = fMapCenterX - fMapSize, diffY = fMapCenterY - fMapSize;
-				float x = ((mapCrosshair.x - diffX) / (fMapSize * 2)) * 4000.0f - 2000.0f;
-				float y = 2000.0f - ((mapCrosshair.y - diffY) / (fMapSize * 2)) * 4000.0f;
-				CRadar::ToggleTargetMarker(x, y);
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-			}
+			PlaceMarker(mapCrosshair);
 		}
 	}
 
