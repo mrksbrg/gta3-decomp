@@ -262,6 +262,14 @@ NeedsOtherBlendState(tParticleSystemData *psystem, uint32 flags)
 }
 
 static void
+SwitchTexture(RwRaster *curFrame, RwRaster *&prevFrame)
+{
+	CSprite::FlushSpriteBuffer();
+	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)curFrame);
+	prevFrame = curFrame;
+}
+
+static void
 SwitchBlendStateAndTexture(tParticleSystemData *psystem, RwRaster **frames, uint32 &flags, RwRaster *&prevFrame)
 {
 	if ( NeedsOtherBlendState(psystem, flags) )
@@ -278,9 +286,7 @@ SwitchBlendStateAndTexture(tParticleSystemData *psystem, RwRaster **frames, uint
 		RwRaster *curFrame = *frames;
 		if ( curFrame != prevFrame )
 		{
-			CSprite::FlushSpriteBuffer();
-			RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)curFrame);
-			prevFrame = curFrame;
+			SwitchTexture(curFrame, prevFrame);
 		}
 	}
 }
@@ -351,9 +357,7 @@ void CParticle::Render()
 				RwRaster *curFrame = frames[particle->m_nCurrentFrame];
 				if ( prevFrame != curFrame )
 				{
-					CSprite::FlushSpriteBuffer();
-					RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)curFrame);
-					prevFrame = curFrame;
+					SwitchTexture(curFrame, prevFrame);
 				}
 			}
 			
