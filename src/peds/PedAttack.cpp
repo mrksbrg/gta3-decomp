@@ -366,6 +366,17 @@ StartReloading(CPed *ped, AnimationId reloadAnim)
 	ped->m_shootTimer = CTimer::GetTimeInMilliseconds();
 }
 
+static void
+AimFreely(CPlayerPed *player)
+{
+	float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+	player->SetLookFlag(limitedCam, true);
+	player->SetAimFlag(limitedCam);
+	player->SetLookTimer(INT32_MAX);
+	player->SetPointGunAt(nil);
+	player->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+}
+
 void
 CPed::Attack(void)
 {
@@ -489,12 +500,7 @@ CPed::Attack(void)
 #endif
 #ifdef FREE_CAM
 		} else if (IsPlayer() && ((CPlayerPed*)this)->m_bFreeAimActive && GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING) {
-			float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
-			SetLookFlag(limitedCam, true);
-			SetAimFlag(limitedCam);
-			SetLookTimer(INT32_MAX);
-			SetPointGunAt(nil);
-			((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
+			AimFreely((CPlayerPed*)this);
 #endif
 		} else {
 			FinishShooting(this, weaponAnimAssoc, ourWeapon);
