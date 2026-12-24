@@ -60,6 +60,16 @@ KeepWithinLimit(float limit, float &force)
 	}
 }
 
+static void
+PushCarAtWheel(CVehicle *veh, const CVector &direction, float speed, CVector &wheelContactPoint)
+{
+	float impulse = speed*veh->m_fMass;
+	float turnImpulse = speed*veh->GetMass(wheelContactPoint, direction);
+
+	veh->ApplyMoveForce(impulse * direction);
+	veh->ApplyTurnForce(turnImpulse * direction, wheelContactPoint);
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -156,11 +166,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		float speed = direction.Magnitude();
 		direction.Normalise();
 
-		float impulse = speed*m_fMass;
-		float turnImpulse = speed*GetMass(wheelContactPoint, direction);
-
-		ApplyMoveForce(impulse * direction);
-		ApplyTurnForce(turnImpulse * direction, wheelContactPoint);
+		PushCarAtWheel(this, direction, speed, wheelContactPoint);
 	}
 }
 
