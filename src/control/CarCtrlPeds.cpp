@@ -118,12 +118,18 @@ MakePedReactToCar(CPed* pPed, CVehicle* pVehicle, float dotDirection, float dotV
 	}
 }
 
+static bool
+DoesDriverBrakeForOthers(CVehicle* pVehicle)
+{
+	return pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS ||
+		pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_SLOW_DOWN_FOR_CARS;
+}
+
 static void
 BrakeForPedAhead(CVehicle* pVehicle, float distanceUntilHit, float* pSpeed, float curSpeed)
 {
 	if (distanceUntilHit < 10.0f){
-		if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_STOP_FOR_CARS ||
-		  pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_SLOW_DOWN_FOR_CARS){
+		if (DoesDriverBrakeForOthers(pVehicle)){
 			*pSpeed = Min(*pSpeed, ABS(distanceUntilHit - 1.0f) * 0.1f * curSpeed);
 			pVehicle->AutoPilot.m_bSlowedDownBecauseOfPeds = true;
 			if (distanceUntilHit < 2.0f){
