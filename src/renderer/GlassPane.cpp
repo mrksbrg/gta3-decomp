@@ -59,21 +59,27 @@ const CVector2D CoorsWithTriangle[NUM_GLASSTRIANGLES][3] =
 	}
 };
 
+static void
+MoveAndTurn(CFallingGlassPane *pane)
+{
+	// Apply MoveSpeed
+	pane->GetPosition()    += pane->m_vecMoveSpeed * CTimer::GetTimeStep();
+
+	// Apply Gravity
+	pane->m_vecMoveSpeed.z -= 0.02f         *  CTimer::GetTimeStep();
+
+	// Apply TurnSpeed
+	pane->GetRight()   += CrossProduct(pane->m_vecTurn, pane->GetRight());
+	pane->GetForward() += CrossProduct(pane->m_vecTurn, pane->GetForward());
+	pane->GetUp()      += CrossProduct(pane->m_vecTurn, pane->GetUp());
+}
+
 void
 CFallingGlassPane::Update(void)
 {
 	if ( CTimer::GetTimeInMilliseconds() >= m_nTimer )
 	{
-		// Apply MoveSpeed
-		GetPosition()    += m_vecMoveSpeed * CTimer::GetTimeStep();
-
-		// Apply Gravity
-		m_vecMoveSpeed.z -= 0.02f         *  CTimer::GetTimeStep();
-
-		// Apply TurnSpeed
-		GetRight()   += CrossProduct(m_vecTurn, GetRight());
-		GetForward() += CrossProduct(m_vecTurn, GetForward());
-		GetUp()      += CrossProduct(m_vecTurn, GetUp());
+		MoveAndTurn(this);
 
 		if ( GetPosition().z < m_fGroundZ )
 		{
