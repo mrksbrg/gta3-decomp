@@ -202,4 +202,4 @@ lap2-200,src/entities/PhysicalShift.cpp,smell nested blocks of a shift,2026-12-2
 lap2-201,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose does everything in one function,2026-12-24 16:32,a035ee2402,7.14,1,2026-12-24 16:33,4e5833d013,7.19,kept
 lap2-202,src/peds/PedFight.cpp,smell ContinueMove has two branches with blocks,2026-12-24 16:33,8343cbb65b,5.65,1,2026-12-24 16:34,46cacc841f,5.74,kept
 lap2-203,src/peds/PlayerControl.cpp,smell PlayerControlZelda does everything in one function,2026-12-24 16:34,d0c64dde07,8.25,1,2026-12-24 16:34,e105bfc60f,8.41,kept
-lap2-204,src/peds/PedSetObjective.cpp,smell SetObjective does everything in one function,2026-12-24 16:34,7c26224ee6,8.15,,,,,open
+lap2-204,src/peds/PedSetObjective.cpp,smell SetObjective does everything in one function,2026-12-24 16:34,7c26224ee6,8.15,0,2026-12-24 16:34,b7ea86f9a8,8.15,undone
