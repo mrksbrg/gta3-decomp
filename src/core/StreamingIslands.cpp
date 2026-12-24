@@ -131,12 +131,30 @@ RemoveEntityOfLevel(CEntity *e, eLevelName level)
 	}
 }
 
+static void
+RemoveObjectsOfLevel(eLevelName level)
+{
+	int i, n;
+	CEntity *e;
+	CBaseModelInfo *mi;
+
+	n = CPools::GetObjectPool()->GetSize()-1;
+	for(i = n; i >= 0; i--){
+		e = CPools::GetObjectPool()->GetSlot(i);
+		if(e && e->m_level == level){
+			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
+			if(!e->bImBeingRendered && ((CObject*)e)->ObjectCreatedBy == GAME_OBJECT){
+				RemoveEntityModel(e, mi);
+			}
+		}
+	}
+}
+
 void
 CStreaming::RemoveBuildings(eLevelName level)
 {
 	int i, n;
 	CEntity *e;
-	CBaseModelInfo *mi;
 
 	n = CPools::GetBuildingPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
@@ -150,16 +168,7 @@ CStreaming::RemoveBuildings(eLevelName level)
 		RemoveEntityOfLevel(e, level);
 	}
 
-	n = CPools::GetObjectPool()->GetSize()-1;
-	for(i = n; i >= 0; i--){
-		e = CPools::GetObjectPool()->GetSlot(i);
-		if(e && e->m_level == level){
-			mi = CModelInfo::GetModelInfo(e->GetModelIndex());
-			if(!e->bImBeingRendered && ((CObject*)e)->ObjectCreatedBy == GAME_OBJECT){
-				RemoveEntityModel(e, mi);
-			}
-		}
-	}
+	RemoveObjectsOfLevel(level);
 
 	n = CPools::GetDummyPool()->GetSize()-1;
 	for(i = n; i >= 0; i--){
