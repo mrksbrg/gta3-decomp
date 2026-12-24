@@ -127,3 +127,4 @@ lap2-125,src/peds/PedFight.cpp,smell overall code complexity,2026-12-24 05:20,a6
 lap2-126,src/objects/ParticleObjectUpdate.cpp,smell overall code complexity,2026-12-24 06:12,8e0c5f4591,7.13,2,2026-12-24 06:12,7c1c9682c9,7.14,kept
 lap2-127,src/peds/PedPointGun.cpp,smell overall code complexity,2026-12-24 06:33,42c54900e9,8.41,5,2026-12-24 06:34,b0c27f71c6,8.95,kept
 lap2-128,src/vehicles/VehiclePhysics.cpp,smell overall code complexity,2026-12-24 06:44,c56f81aecd,7.92,2,2026-12-24 06:44,f7a17e76ed,8.45,kept
+lap2-129,src/control/PathNodes.cpp,smell Complex Method: leave early where no ped can appear,2026-12-24 07:54,785a9a5039,7.04,,,,,open
