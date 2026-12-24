@@ -485,6 +485,15 @@ IsLeftOut(CEntity **aEntities, uint16 i, CEntity *pEntity)
 	return aEntities[i] == pEntity || !aEntities[i];
 }
 
+static void
+LeaveOutPedsInVehicles(int16 entities, CEntity **aEntities, CEntity *pEntity)
+{
+	for (uint16 i = 0; i < entities; i++) {
+		if (aEntities[i] != pEntity && IsPedInVehicle(aEntities[i]))
+			aEntities[i] = nil;
+	}
+}
+
 void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntity)
 {
 	static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
@@ -493,10 +502,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 	CWorld::FindObjectsKindaColliding(pos, pEntity->GetBoundRadius(), false, &entities, 16, aEntities, false, true, true, false, false);
 	if (entities <= 0)
 		return;
-	for (uint16 i = 0; i < entities; i++) {
-		if (aEntities[i] != pEntity && IsPedInVehicle(aEntities[i]))
-			aEntities[i] = nil;
-	}
+	LeaveOutPedsInVehicles(entities, aEntities, pEntity);
 	for (uint16 i = 0; i < entities; i++) {
 		if (IsLeftOut(aEntities, i, pEntity))
 			continue;
