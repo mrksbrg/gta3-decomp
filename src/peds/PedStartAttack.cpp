@@ -133,6 +133,18 @@ CanPunchWhileMoving(CPed *ped)
 	return ped->m_nPedState != PED_FIGHT && ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL && !(ped->m_pedStats->m_flags & STAT_SHOPPING_BAGS);
 }
 
+static void
+StartAttackState(CPed *ped, CWeaponInfo *curWeapon)
+{
+	if (!curWeapon->IsFlagSet(WEAPONFLAG_CANAIM))
+		ped->m_pSeekTarget = nil;
+
+	if (ped->m_nPedState != PED_AIM_GUN)
+		ped->SetStoredState();
+
+	ped->SetPedState(PED_ATTACK);
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -248,13 +260,7 @@ CPed::SetAttack(CEntity *victim)
 			if (pointBlankStatus == POINT_BLANK_FOR_WANTED_PED || !victimPed)
 				StartFightAttack(200);
 		} else {
-			if (!curWeapon->IsFlagSet(WEAPONFLAG_CANAIM))
-				m_pSeekTarget = nil;
-
-			if (m_nPedState != PED_AIM_GUN)
-				SetStoredState();
-
-			SetPedState(PED_ATTACK);
+			StartAttackState(this, curWeapon);
 			SetMoveState(PEDMOVE_NONE);
 			if (bCrouchWhenShooting) {
 				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
