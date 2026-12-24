@@ -604,6 +604,13 @@ HasValidZRaster(RwCamera *camera)
 		RwRasterGetParent(RwCameraGetZRaster(camera));
 }
 
+static bool
+HasValidRaster(RwCamera *camera)
+{
+	return RwCameraGetRaster(camera) &&
+		RwRasterGetParent(RwCameraGetRaster(camera));
+}
+
 RwCamera           *
 CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer)
 {
@@ -626,8 +633,7 @@ CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer)
 
 		/* now check that everything is valid */
 		if (RwCameraGetFrame(camera) &&
-			RwCameraGetRaster(camera) &&
-			RwRasterGetParent(RwCameraGetRaster(camera)) &&
+			HasValidRaster(camera) &&
 			(!zBuffer || (HasValidZRaster(camera))))
 		{
 			/* everything OK */
