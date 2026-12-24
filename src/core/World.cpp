@@ -483,11 +483,17 @@ IsStall(int16 modelId)
 }
 
 static bool
+IsKerbObject(int16 modelId)
+{
+	return modelId == MI_FIRE_HYDRANT || modelId == MI_BOLLARDLIGHT;
+}
+
+static bool
 IsStreetObject(int16 modelId)
 {
 	return IsStreetLight(modelId) || IsTreeModel(modelId) || IsPavementFurniture(modelId) ||
 		IsRoadworkObject(modelId) || IsSign(modelId) || IsStall(modelId) ||
-		modelId == MI_FIRE_HYDRANT || modelId == MI_BOLLARDLIGHT || modelId == MI_PARKTABLE;
+		IsKerbObject(modelId) || modelId == MI_PARKTABLE;
 }
 
 void
