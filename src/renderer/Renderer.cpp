@@ -1005,6 +1005,17 @@ SetPriorityCorners(CVector *vectors)
 	vectors[CORNER_PRIO_RIGHT].z = vectors[CORNER_LOD_RIGHT].z;
 }
 
+static void
+SetPolyToPriorityCorners(RwV2d *poly, CVector *vectors)
+{
+	poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
+	poly[0].y = CWorld::GetSectorY(vectors[CORNER_CAM].y);
+	poly[1].x = CWorld::GetSectorX(vectors[CORNER_PRIO_LEFT].x);
+	poly[1].y = CWorld::GetSectorY(vectors[CORNER_PRIO_LEFT].y);
+	poly[2].x = CWorld::GetSectorX(vectors[CORNER_PRIO_RIGHT].x);
+	poly[2].y = CWorld::GetSectorY(vectors[CORNER_PRIO_RIGHT].y);
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1080,12 +1091,7 @@ CRenderer::ScanWorld(void)
 		}else{
 			if(f > LOD_DISTANCE){
 				// priority
-				poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
-				poly[0].y = CWorld::GetSectorY(vectors[CORNER_CAM].y);
-				poly[1].x = CWorld::GetSectorX(vectors[CORNER_PRIO_LEFT].x);
-				poly[1].y = CWorld::GetSectorY(vectors[CORNER_PRIO_LEFT].y);
-				poly[2].x = CWorld::GetSectorX(vectors[CORNER_PRIO_RIGHT].x);
-				poly[2].y = CWorld::GetSectorY(vectors[CORNER_PRIO_RIGHT].y);
+				SetPolyToPriorityCorners(poly, vectors);
 				ScanSectorPoly(poly, 3, ScanSectorList_Priority);
 
 				// below LOD
