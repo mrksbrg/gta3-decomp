@@ -2,6 +2,9 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76de8f0372d10ea3a0b846fbc881786c, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 97 of 97
+- 2026-12-24 02:06 PASSED: campaign/lap2-05 at 30dcccbb76 and campaign/mac-04 at 578a99d0b4, merged together with master b8e6ab6d70, 97 of 97
+- 2026-12-24 01:30 PASSED: campaign/lap2-04 at c88ab694ffdd1010f0b99ce5b4d1c7c7083233f0, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
 - 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751ae5891111d35d37845f26e4566d1da, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
 - 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751 and campaign/mac-04 at 66d4cb321f, merged together with master b8e6ab6d70, 91 of 91
 - 2026-12-24 00:36 PASSED: campaign/lap2-04 at b91f5311663e36dcc765fb6fbff02277799e9ce1, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
@@ -61,3 +64,5 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..d5358aced930eca1ac1261935c17d7e9b03c3256` | 217 commits | all 91 runs, merged with 94b2f59c19 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..b91f5311663e36dcc765fb6fbff02277799e9ce1` | 260 commits | all 91 runs, merged with c4599a92d8 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..4c0b9a7751ae5891111d35d37845f26e4566d1da` | 169 commits | all 91 runs, merged with 66d4cb321f | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..c88ab694ffdd1010f0b99ce5b4d1c7c7083233f0` | 481 commits | all 91 runs, merged with master only | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..30dcccbb76de8f0372d10ea3a0b846fbc881786c` | 682 commits | all 97 runs, merged with 578a99d0b4 | passed |
