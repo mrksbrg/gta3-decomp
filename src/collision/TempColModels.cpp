@@ -108,22 +108,10 @@ SetPedOnGroundSpheres()
 	CTempColModels::ms_colModelPedGroundHit.boundingBox.Set(CVector(-0.4f, -1.0f, -1.25f), CVector(0.4f, 1.2f, -0.5f));
 }
 
-void
-CTempColModels::Initialise(void)
+static void
+SetPedSpheres()
 {
-#define SET_COLMODEL_SPHERES(colmodel, sphrs)\
-	colmodel.numSpheres = ARRAY_SIZE(sphrs);\
-	colmodel.spheres = sphrs;\
-	colmodel.level = LEVEL_GENERIC;\
-	colmodel.ownsCollisionVolumes = false;
-
 	int i;
-
-	InitBoundingBoxModel();
-
-	InitCutsceneObjects();
-
-	// Ped Spheres
 
 	for (i = 0; i < ARRAY_SIZE(s_aPedSpheres); i++)
 		s_aPedSpheres[i].radius = 0.35f;
@@ -141,8 +129,28 @@ CTempColModels::Initialise(void)
 		s_aPedSpheres[i].piece = 0;
 	}
 
-	ms_colModelPed1.boundingSphere.Set(1.25f, CVector(0.0f, 0.0f, 0.0f));
-	ms_colModelPed1.boundingBox.Set(CVector(-0.35f, -0.35f, -1.0f), CVector(0.35f, 0.35f, 0.9f));
+	CTempColModels::ms_colModelPed1.boundingSphere.Set(1.25f, CVector(0.0f, 0.0f, 0.0f));
+	CTempColModels::ms_colModelPed1.boundingBox.Set(CVector(-0.35f, -0.35f, -1.0f), CVector(0.35f, 0.35f, 0.9f));
+}
+
+void
+CTempColModels::Initialise(void)
+{
+#define SET_COLMODEL_SPHERES(colmodel, sphrs)\
+	colmodel.numSpheres = ARRAY_SIZE(sphrs);\
+	colmodel.spheres = sphrs;\
+	colmodel.level = LEVEL_GENERIC;\
+	colmodel.ownsCollisionVolumes = false;
+
+	int i;
+
+	InitBoundingBoxModel();
+
+	InitCutsceneObjects();
+
+	// Ped Spheres
+
+	SetPedSpheres();
 	SET_COLMODEL_SPHERES(ms_colModelPed1, s_aPedSpheres);
 
 	// Ped 2 Spheres
