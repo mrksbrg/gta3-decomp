@@ -245,4 +245,4 @@ lap2-243,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does several things,2026-
 lap2-244,src/peds/PedStartAttack.cpp,smell SetAttack does several things,2026-12-24 19:32,d69218609f,7.91,2,2026-12-24 19:32,2d78bd6c0d,8.36,kept
 lap2-245,src/peds/PedReact.cpp,smell ReactToPointGun is nested deeply,2026-12-24 19:32,fe4c741e84,8.88,1,2026-12-24 19:33,9d10a15267,8.93,kept
 lap2-246,src/vehicles/CarRcbandit.cpp,smell RcbanditCheck1CarWheels is nested deeply,2026-12-24 19:33,d9bdbcb77b,9.53,0,2026-12-24 19:33,7dfe8b9f75,9.53,undone
-lap2-247,src/entities/Physical.cpp,smell ProcessControl is nested deeply,2026-12-24 19:37,eac418a1b2,9.38,,,,,open
+lap2-247,src/entities/Physical.cpp,smell ProcessControl is nested deeply,2026-12-24 19:37,eac418a1b2,9.38,1,2026-12-24 19:37,41e8ba0e1c,10.0,kept
