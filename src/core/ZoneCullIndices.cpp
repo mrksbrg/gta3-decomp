@@ -372,6 +372,16 @@ CCullZones::DoWeHaveMoreThanXOccurencesOfSet(int32 count, uint16 *set)
 	return false;
 }
 
+static void
+ReplaceElement(int32 start, int j, uint16 setid, bool &insertedSet)
+{
+	if(!insertedSet)
+		pTempArrayIndices[start+j] = setid;
+	else
+		pTempArrayIndices[start+j] = 0xFFFF;
+	insertedSet = true;
+}
+
 void
 CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 {
@@ -395,11 +405,7 @@ CCullZones::ReplaceSetForAllGroups(uint16 *set, uint16 setid)
 					// replace first element by set, invalidate others
 					if(pTempArrayIndices[start+j] != set[k])
 						continue;
-					if(!insertedSet)
-						pTempArrayIndices[start+j] = setid;
-					else
-						pTempArrayIndices[start+j] = 0xFFFF;
-					insertedSet = true;
+					ReplaceElement(start, j, setid, insertedSet);
 				}
 			}
 		}
