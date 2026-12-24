@@ -553,6 +553,13 @@ IsMissionToFail(bool missionFlag)
 	return missionFlag && CTheScripts::FailCurrentMission == 1;
 }
 
+static void
+ExpireBriefMessage(void)
+{
+	if (CMessages::BriefMessages[0].m_pText != nil)
+		CMessages::BriefMessages[0].m_nStartTime = 0;
+}
+
 void CRunningScript::Process()
 {
 #ifdef USE_ADVANCED_SCRIPT_DEBUG_OUTPUT
@@ -573,8 +580,7 @@ void CRunningScript::Process()
 		return;
 	m_nWakeTime = 0;
 	ExpireBigMessages();
-	if (CMessages::BriefMessages[0].m_pText != nil)
-		CMessages::BriefMessages[0].m_nStartTime = 0;
+	ExpireBriefMessage();
 }
 
 int8 CRunningScript::ProcessOneCommand()
