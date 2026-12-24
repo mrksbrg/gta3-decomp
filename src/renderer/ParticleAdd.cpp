@@ -206,6 +206,15 @@ SetParticleColor(CParticle *pParticle, tParticleSystemData *psystem, RwRGBA cons
 	}
 }
 
+static void
+SetParticleLifeSpan(CParticle *pParticle, tParticleSystemData *psystem, int32 nLifeSpan)
+{
+	if ( nLifeSpan != 0 )
+		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + nLifeSpan;
+	else
+		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + psystem->m_nLifeSpan;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -233,10 +242,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	pParticle->m_fSize = psystem->m_fDefaultInitialRadius;
 	pParticle->m_fExpansionRate = psystem->m_fExpansionRate;
 	
-	if ( nLifeSpan != 0 )
-		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + nLifeSpan;
-	else
-		pParticle->m_nTimeWhenWillBeDestroyed = CTimer::GetTimeInMilliseconds() + psystem->m_nLifeSpan;
+	SetParticleLifeSpan(pParticle, psystem, nLifeSpan);
 
 	pParticle->m_nColorIntensity = psystem->m_nFadeToBlackInitialIntensity;
 	pParticle->m_nAlpha = psystem->m_nFadeAlphaInitialIntensity;
