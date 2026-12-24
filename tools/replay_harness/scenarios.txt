@@ -97,3 +97,6 @@ freeroam,car=taxi,carview=cinema
 # The ambulance mission of the story script.
 ambulance
 # leave out: s73_seed2 s73_seed3
+# The computation of what the cull zones hide.
+freeroam,zones
+# leave out: s74_seed2 s74_seed3

@@ -35,6 +35,7 @@
 #include "WeaponInfo.h"
 #include "ModelInfo.h"
 #include "PathFind.h"
+#include "ZoneCull.h"
 #include "Zones.h"
 #include "Collision.h"
 #include "Automobile.h"
@@ -485,10 +486,16 @@ HashCamera(void)
 	return hs.h;
 }
 
+// "zones": what the computed cull zones contain
+static Hasher gZoneHash;
+static bool gZones;
+
 static uint64
 HashWorld(void)
 {
 	Hasher hs;
+	if(gZones)
+		hs.U64(gZoneHash.h);
 	hs.U32(CClock::ms_nGameClockHours);
 	hs.U32(CClock::ms_nGameClockMinutes);
 	hs.U32(CClock::ms_nGameClockSeconds);
@@ -2125,6 +2132,131 @@ UpdateGarages(void)
 	TurnPlayer(0.0f);
 }
 
+// "zones": every 50 frames the game computes what two neighbouring cull zones hide, as it does when
+// data\cullzone.dat is missing. CCullZones::ResolveVisibilities is not called, because it writes that
+// file. The zones of the game are put back afterwards.
+enum { MAX_ZONE_CELLS = 6000, NUM_ZONE_PAIRS = 3, NUM_TEMP_INDICES = 140000 };
+extern uint16 *pTempArrayIndices;
+extern int TempEntityIndicesUsed;
+extern int32 NumTestPoints;
+extern CVector aTestPoints[100];
+
+struct SavedZones
+{
+	int32 numZones, indicesUsed;
+	CCullZone zones[NUMCULLZONES];
+	uint16 indices[NUMZONEINDICES];
+	int16 buildings[NUMBUILDINGS];
+	int16 treadables[NUMTREADABLES];
+};
+static SavedZones gSavedZones;
+
+static void
+SaveZones(void)
+{
+	gSavedZones.numZones = CCullZones::NumCullZones;
+	gSavedZones.indicesUsed = CCullZones::EntityIndicesUsed;
+	memcpy(gSavedZones.zones, CCullZones::aZones, sizeof(gSavedZones.zones));
+	memcpy(gSavedZones.indices, CCullZones::aIndices, sizeof(gSavedZones.indices));
+	memcpy(gSavedZones.buildings, CCullZones::aPointersToBigBuildingsForBuildings, sizeof(gSavedZones.buildings));
+	memcpy(gSavedZones.treadables, CCullZones::aPointersToBigBuildingsForTreadables, sizeof(gSavedZones.treadables));
+}
+
+static void
+RestoreZones(void)
+{
+	CCullZones::NumCullZones = gSavedZones.numZones;
+	CCullZones::EntityIndicesUsed = gSavedZones.indicesUsed;
+	memcpy(CCullZones::aZones, gSavedZones.zones, sizeof(gSavedZones.zones));
+	memcpy(CCullZones::aIndices, gSavedZones.indices, sizeof(gSavedZones.indices));
+	memcpy(CCullZones::aPointersToBigBuildingsForBuildings, gSavedZones.buildings, sizeof(gSavedZones.buildings));
+	memcpy(CCullZones::aPointersToBigBuildingsForTreadables, gSavedZones.treadables, sizeof(gSavedZones.treadables));
+}
+
+static float
+ZoneSide(float min, float max)
+{
+	return Clamp(max - min + 1.0f, 2.0f, 32.0f);
+}
+
+static bool
+IsSmallZoneHere(const CCullZone &z)
+{
+	CVector pos = z.position;
+	return ZoneSide(z.minx, z.maxx)*ZoneSide(z.miny, z.maxy)*ZoneSide(z.minz, z.maxz) <= MAX_ZONE_CELLS &&
+		CTheZones::GetLevelFromPosition(&pos) == CGame::currLevel;
+}
+
+static int32
+FindNeighbourZone(int32 zone)
+{
+	int32 best = -1;
+	float bestDist = 0.0f;
+	for(int32 i = 0; i < gSavedZones.numZones; i++){
+		float dist = (gSavedZones.zones[i].position - gSavedZones.zones[zone].position).Magnitude();
+		if(i != zone && IsSmallZoneHere(gSavedZones.zones[i]) && (best < 0 || dist < bestDist)){
+			best = i;
+			bestDist = dist;
+		}
+	}
+	return best;
+}
+
+static void
+ComputeZones(int32 a, int32 b)
+{
+	CCullZones::aZones[0] = gSavedZones.zones[a];
+	CCullZones::aZones[1] = gSavedZones.zones[b];
+	CCullZones::NumCullZones = 2;
+	CCullZones::EntityIndicesUsed = 0;
+	CCullZones::BuildListForBigBuildings();
+	pTempArrayIndices = new uint16[NUM_TEMP_INDICES];
+	TempEntityIndicesUsed = 0;
+	for(int32 i = 0; i < CCullZones::NumCullZones; i++){
+		CCullZones::DoVisibilityTestCullZone(i, true);
+		gZoneHash.Bytes(aTestPoints, NumTestPoints*sizeof(aTestPoints[0]));
+	}
+	CCullZones::CompressIndicesArray();
+	delete[] pTempArrayIndices;
+	pTempArrayIndices = nil;
+}
+
+static void
+HashZones(void)
+{
+	for(int32 i = 0; i < CCullZones::NumCullZones; i++){
+		const CCullZone &z = CCullZones::aZones[i];
+		gZoneHash.I32(z.m_indexStart);
+		gZoneHash.I32(z.m_numBuildings);
+		gZoneHash.I32(z.m_numTreadablesPlus10m);
+		gZoneHash.I32(z.m_numTreadables);
+	}
+	gZoneHash.Bytes(CCullZones::aIndices, CCullZones::EntityIndicesUsed*sizeof(CCullZones::aIndices[0]));
+	gZoneHash.Bytes(CCullZones::aPointersToBigBuildingsForBuildings, sizeof(gSavedZones.buildings));
+	gZoneHash.Bytes(CCullZones::aPointersToBigBuildingsForTreadables, sizeof(gSavedZones.treadables));
+}
+
+static void
+UpdateZones(void)
+{
+	static int32 zone, pair;
+	if(gFrame % 50 != 0 || pair == NUM_ZONE_PAIRS)
+		return;
+	SaveZones();
+	while(zone < gSavedZones.numZones && !IsSmallZoneHere(gSavedZones.zones[zone]))
+		zone++;
+	int32 other = zone < gSavedZones.numZones ? FindNeighbourZone(zone) : -1;
+	if(other < 0)
+		return;
+	ComputeZones(zone, other);
+	HashZones();
+	if(gTrace)
+		fprintf(gTrace, "# zones: %d and %d in frame %d hide %d\n", zone, other, gFrame, CCullZones::EntityIndicesUsed);
+	RestoreZones();
+	pair++;
+	zone += 40;
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -2511,6 +2643,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "garage") == 0){
 		gInGarages = true;
+		return true;
+	}
+	if(strcmp(tok, "zones") == 0){
+		gZones = true;
 		return true;
 	}
 	if(strcmp(tok, "ambulance") == 0){
@@ -3092,6 +3228,8 @@ CHarness::EndFrame(void)
 			UpdateGarages();
 		if(gAmbulance)
 			UpdateAmbulance();
+		if(gZones)
+			UpdateZones();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
