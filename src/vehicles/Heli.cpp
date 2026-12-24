@@ -383,6 +383,23 @@ TurnTowardsTarget(CHeli *heli, const CVector2D &vTargetDist, float fTargetDist)
 	heli->m_fRotation += heli->m_fAngularSpeed * CTimer::GetTimeStep();
 }
 
+static void
+ShootAtPlayer(CHeli *heli)
+{
+	CVector shotTarget = FindPlayerCoors();
+	// some inaccuracy
+	shotTarget.x += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
+	shotTarget.y += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
+	CVector direction = FindPlayerCoors() - heli->GetPosition();
+	direction.Normalise();
+	shotTarget += 3.0f * direction;
+	CVector shotSource = heli->GetPosition();
+	shotSource += 3.0f * direction;
+	FireOneInstantHitRound(&shotSource, &shotTarget, 20);
+	DMAudio.PlayOneShot(heli->m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
+	heli->m_nLastShotTime = CTimer::GetTimeInMilliseconds();
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -642,18 +659,7 @@ CHeli::ProcessControl(void)
 				// Shoot!
 				if (CTimer::GetTimeInMilliseconds() > m_nShootTimer + shootTimeout &&
 					CTimer::GetTimeInMilliseconds() > m_nLastShotTime + 200) {
-					CVector shotTarget = FindPlayerCoors();
-					// some inaccuracy
-					shotTarget.x += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
-					shotTarget.y += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
-					CVector direction = FindPlayerCoors() - GetPosition();
-					direction.Normalise();
-					shotTarget += 3.0f * direction;
-					CVector shotSource = GetPosition();
-					shotSource += 3.0f * direction;
-					FireOneInstantHitRound(&shotSource, &shotTarget, 20);
-					DMAudio.PlayOneShot(m_audioEntityId, SOUND_WEAPON_SHOT_FIRED, 0.0f);
-					m_nLastShotTime = CTimer::GetTimeInMilliseconds();
+					ShootAtPlayer(this);
 				}
 			}
 		}
