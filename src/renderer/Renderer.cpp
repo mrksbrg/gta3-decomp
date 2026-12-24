@@ -845,6 +845,12 @@ IsOtherTimeModelLoaded(CTimeModelInfo *ti)
 	return other != -1 && CModelInfo::GetModelInfo(other)->GetRwObject();
 }
 
+static bool
+IsHiddenOrOffScreen(CEntity *ent)
+{
+	return !ent->IsVisible() || !ent->GetIsOnScreenComplex();
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -885,7 +891,7 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 	RpAtomic *a = mi->GetAtomicFromDistance(dist);
 	if(a){
 		SetEntityGeometry(ent, a);
-		if (!ent->IsVisible() || !ent->GetIsOnScreenComplex())
+		if (IsHiddenOrOffScreen(ent))
 			return VIS_INVISIBLE;
 		if(mi->m_drawLast){
 			CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
