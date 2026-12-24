@@ -189,6 +189,15 @@ RotateRearRightWheel(CAutomobile *car, CMatrix &mat)
 		mat.SetRotateX(car->m_aWheelRotation[CARWHEEL_REAR_RIGHT]);
 }
 
+static void
+RotateRearLeftWheel(CAutomobile *car, CMatrix &mat)
+{
+	if(car->Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
+		mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT]));
+	else
+		mat.SetRotate(-car->m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
+}
+
 void
 CAutomobile::Render(void)
 {
@@ -209,10 +218,7 @@ CAutomobile::Render(void)
 
 	// Rear left wheel
 	PlaceWheel(m_aCarNodes[CAR_WHEEL_LB], m_aWheelPosition[CARWHEEL_REAR_LEFT], mat, pos);
-	if(Damage.GetWheelStatus(CARWHEEL_REAR_LEFT) == WHEEL_STATUS_BURST)
-		mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI+0.3f*Sin(-m_aWheelRotation[CARWHEEL_REAR_LEFT]));
-	else
-		mat.SetRotate(-m_aWheelRotation[CARWHEEL_REAR_LEFT], 0.0f, PI);
+	RotateRearLeftWheel(this, mat);
 	DrawWheel(m_aCarNodes[CAR_WHEEL_LB], mat, pos, mi);
 
 	DrawMiddleWheels(this, mat, mi);
