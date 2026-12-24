@@ -167,4 +167,4 @@ lap1-161,src/core/ZoneCullTest.cpp,function CCullZone::FindTestPoints,2026-12-24
 lap1-162,src/core/WorldLineOfSightClear.cpp,function CWorld::GetIsLineOfSightClear,2026-12-24 17:44,cb355aea5c,6.11,0,2026-12-24 17:50,8fdcdb1002,6.11,undone
 lap1-163,src/core/FrontendList.cpp,function CMenuManager::ProcessList,2026-12-24 23:19,9be887e440,6.82,4,2026-12-24 23:23,5acc0d5c8e,7.08,kept
 lap1-164,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:24,9f9c8b7ded,6.51,1,2026-12-24 23:25,d9fff1f1cc,6.32,undone
-lap1-165,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:25,57629624d7,6.51,,,,,open
+lap1-165,src/core/CamHeight.cpp,function CCam::ProcessSpecialHeightRoutines,2026-12-24 23:25,57629624d7,6.51,3,2026-12-24 23:26,961dbbc12d,6.67,kept
