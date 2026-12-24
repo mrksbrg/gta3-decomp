@@ -445,6 +445,17 @@ SwitchToNextPedZoom(CCamera *camera)
 	}
 }
 
+static void
+SetPedZoom(CCamera *camera)
+{
+	if(camera->PedZoomIndicator == CAM_ZOOM_1)
+		camera->m_fPedZoomValue = 0.25f;
+	else if(camera->PedZoomIndicator == CAM_ZOOM_2)
+		camera->m_fPedZoomValue = 1.5f;
+	else if(camera->PedZoomIndicator == CAM_ZOOM_3)
+		camera->m_fPedZoomValue = 2.9f;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -703,12 +714,7 @@ CCamera::CamControl(void)
 			ApplyFirstPersonUse(this, ReqMode);
 
 			// Zoom value
-			if(PedZoomIndicator == CAM_ZOOM_1)
-				m_fPedZoomValue = 0.25f;
-			else if(PedZoomIndicator == CAM_ZOOM_2)
-				m_fPedZoomValue = 1.5f;
-			else if(PedZoomIndicator == CAM_ZOOM_3)
-				m_fPedZoomValue = 2.9f;
+			SetPedZoom(this);
 
 			// Smooth zoom value - ugly code
 			if(m_bUseScriptZoomValuePed){
