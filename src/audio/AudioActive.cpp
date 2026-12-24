@@ -54,6 +54,17 @@ IsSampleToStart(cAudioManager *manager, tSound &sample)
 	return !sample.m_bIsBeingPlayed && !sample.m_bIsPlayingFinished && manager->m_asAudioEntities[sample.m_nEntityIndex].m_bIsUsed && sample.m_nSampleIndex < NO_SAMPLE;
 }
 
+#ifdef USE_TIME_SCALE_FOR_AUDIO
+static void
+ApplyTimeScale(cAudioManager *manager, float timeScale)
+{
+	for (uint8 i = 0; i < manager->m_nActiveSamples; i++) {
+		if (manager->m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && manager->m_asActiveSamples[i].m_bIsBeingPlayed)
+			SampleManager.SetChannelFrequency(i, manager->m_asActiveSamples[i].m_nFrequency * timeScale);
+	}
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -258,10 +269,7 @@ cAudioManager::ProcessActiveQueues()
 	}
 
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-	for (uint8 i = 0; i < m_nActiveSamples; i++) {
-		if (m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && m_asActiveSamples[i].m_bIsBeingPlayed)
-			SampleManager.SetChannelFrequency(i, m_asActiveSamples[i].m_nFrequency * timeScale);
-	}
+	ApplyTimeScale(this, timeScale);
 #endif
 
 	#undef WORKING_VOLUME_FIELD
