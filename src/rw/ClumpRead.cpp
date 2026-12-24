@@ -168,6 +168,14 @@ RpClumpGtaStreamRead1(RwStream *stream)
 	return true;
 }
 
+static void
+AbandonClump(RpClump *clump)
+{
+	GeometryListDeinitialize(&gGeomList);
+	rwFrameListDeinitialize(&gFrameList);
+	RpClumpDestroy(clump);
+}
+
 RpClump*
 RpClumpGtaStreamRead2(RwStream *stream)
 {
@@ -183,9 +191,7 @@ RpClumpGtaStreamRead2(RwStream *stream)
 	RwStreamSkip(stream, streamPosition - STREAMPOS(stream));
 
 	if(GeometryListStreamRead2(stream, &gGeomList) == nil){
-		GeometryListDeinitialize(&gGeomList);
-		rwFrameListDeinitialize(&gFrameList);
-		RpClumpDestroy(clump);
+		AbandonClump(clump);
 		return nil;
 	}
 
@@ -193,17 +199,13 @@ RpClumpGtaStreamRead2(RwStream *stream)
 
 	for(i = 0; i < gClumpInfo.numAtomics; i++){
 		if(!RwStreamFindChunk(stream, rwID_ATOMIC, nil, &version)){
-			GeometryListDeinitialize(&gGeomList);
-			rwFrameListDeinitialize(&gFrameList);
-			RpClumpDestroy(clump);
+			AbandonClump(clump);
 			return nil;
 		}
 
 		atomic = ClumpAtomicStreamRead(stream, &gFrameList, &gGeomList);
 		if(atomic == nil){
-			GeometryListDeinitialize(&gGeomList);
-			rwFrameListDeinitialize(&gFrameList);
-			RpClumpDestroy(clump);
+			AbandonClump(clump);
 			return nil;
 		}
 
