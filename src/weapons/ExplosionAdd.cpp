@@ -187,6 +187,12 @@ BurnCarOnLand(CEntity *victim, bool isBoat, const RwRGBA &color)
 	}
 }
 
+static uint32
+GetParticlesExpireTime(uint32 lifetime)
+{
+	return lifetime != 0 ? CTimer::GetTimeInMilliseconds() + lifetime : 0;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -229,7 +235,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 	explosion.m_nIteration = 1;
 	explosion.m_nActiveCounter = 1;
 	explosion.m_bIsBoat = false;
-	explosion.m_nParticlesExpireTime = lifetime != 0 ? CTimer::GetTimeInMilliseconds() + lifetime : 0;
+	explosion.m_nParticlesExpireTime = GetParticlesExpireTime(lifetime);
 	switch (type)
 	{
 	case EXPLOSION_GRENADE:
