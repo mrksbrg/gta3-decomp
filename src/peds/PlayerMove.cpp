@@ -297,6 +297,12 @@ StartRunFromSprint(CPlayerPed *player, CAnimBlendAssociation *curWalkAssoc, CAni
 	return curSprintAssoc;
 }
 
+static bool
+IsRunStopPlaying(CAnimBlendAssociation *curRunStopAssoc, CAnimBlendAssociation *curRunStopRAssoc)
+{
+	return (curRunStopAssoc && curRunStopAssoc->IsRunning()) || (curRunStopRAssoc && curRunStopRAssoc->IsRunning());
+}
+
 void
 CPlayerPed::SetRealMoveAnim(void)
 {
@@ -314,7 +320,7 @@ CPlayerPed::SetRealMoveAnim(void)
 
 	FindOtherIdleAnim(this, curIdleAssoc);
 
-	if (!((curRunStopAssoc && curRunStopAssoc->IsRunning()) || (curRunStopRAssoc && curRunStopRAssoc->IsRunning()))) {
+	if (!IsRunStopPlaying(curRunStopAssoc, curRunStopRAssoc)) {
 
 		if (IsStoppingRun(curRunStopAssoc, curRunStopRAssoc)) {
 			FadeOutRunStops(curRunStopAssoc, curRunStopRAssoc);
