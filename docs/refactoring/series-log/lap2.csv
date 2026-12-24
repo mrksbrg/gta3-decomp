@@ -185,4 +185,4 @@ lap2-183,src/entities/PhysicalShift.cpp,smell CanAlwaysShift asks too much at on
 lap2-184,src/vehicles/CarPreRender.cpp,smell conditions about the wheels have no names,2026-12-24 16:05,06b8bbe251,5.47,0,2026-12-24 16:06,5995d2620c,5.47,undone
 lap2-185,src/control/PathLinks.cpp,smell conditions about double roads have no names,2026-12-24 16:06,1e23bf1338,6.93,1,2026-12-24 16:06,d73e74a47e,6.96,kept
 lap2-186,src/peds/PedStartAttack.cpp,smell conditions of an attack have no names,2026-12-24 16:06,f4dd04df0d,7.49,2,2026-12-24 16:07,f3375da60d,7.85,kept
-lap2-187,src/peds/PedObjective.cpp,smell conditions about objectives have no names,2026-12-24 16:07,1c0de04414,3.4,,,,,open
+lap2-187,src/peds/PedObjective.cpp,smell conditions about objectives have no names,2026-12-24 16:07,1c0de04414,3.4,1,2026-12-24 16:08,cc60df56f7,3.43,kept
