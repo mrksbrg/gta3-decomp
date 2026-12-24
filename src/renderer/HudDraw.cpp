@@ -815,6 +815,18 @@ FadeOldVehicleNameOut(float &fVehicleAlpha)
 	fVehicleAlpha = CHud::m_VehicleFadeTimer / 1000.0f * 255.0f;
 }
 
+static void
+FadeOldZoneNameOut(float &fZoneAlpha)
+{
+	CHud::m_ZoneFadeTimer -= CTimer::GetTimeStepInMilliseconds();
+	if (CHud::m_ZoneFadeTimer < 0) {
+		CHud::m_ZoneFadeTimer = 0;
+		CHud::m_ZoneToPrint = CHud::m_pLastZoneName;
+		CHud::m_ZoneState = 2;
+	}
+	fZoneAlpha = CHud::m_ZoneFadeTimer / 1000.0f * 255.0f;
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -1054,13 +1066,7 @@ void CHud::Draw()
 					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
 					break;
 				case 4:
-					m_ZoneFadeTimer -= CTimer::GetTimeStepInMilliseconds();
-					if (m_ZoneFadeTimer < 0) {
-						m_ZoneFadeTimer = 0;
-						m_ZoneToPrint = m_pLastZoneName;
-						m_ZoneState = 2;
-					}
-					fZoneAlpha = m_ZoneFadeTimer / 1000.0f * 255.0f;
+					FadeOldZoneNameOut(fZoneAlpha);
 					break;
 				default:
 					break;
