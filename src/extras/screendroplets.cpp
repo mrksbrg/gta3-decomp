@@ -397,6 +397,12 @@ ScreenDroplets::RegisterSplash(CParticleObject *pobj)
 	}
 }
 
+static bool
+IsLookingAroundInCar(void)
+{
+	return CPad::GetPad(0)->GetLookBehindForCar() || CPad::GetPad(0)->GetLookLeft() || CPad::GetPad(0)->GetLookRight();
+}
+
 void
 ScreenDroplets::ProcessCameraMovement(void)
 {
@@ -418,7 +424,7 @@ ScreenDroplets::ProcessCameraMovement(void)
 	uint16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
 	bool isTopDown = mode == CCam::MODE_TOPDOWN || mode == CCam::MODE_GTACLASSIC || mode == CCam::MODE_TOP_DOWN_PED;
 	bool isLookingInDirection = FindPlayerVehicle() && mode == CCam::MODE_1STPERSON &&
-		(CPad::GetPad(0)->GetLookBehindForCar() || CPad::GetPad(0)->GetLookLeft() || CPad::GetPad(0)->GetLookRight());
+		(IsLookingAroundInCar());
 	ms_enabled = !isTopDown && !isLookingInDirection;
 	ms_movingEnabled = !isTopDown && !isLookingInDirection;
 
