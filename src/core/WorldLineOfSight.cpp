@@ -395,16 +395,6 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 							return false;
 				}
 			}
-
-			y1 = y2;
-			y2 = yend;
-			if(y1 < y2) {
-				for(y = y1; y <= y2; y++)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-			} else {
-				for(y = y1; y >= y2; y--)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-			}
 		} else {
 			// Step from right to left
 			float m = (point2.y - point1.y) / (point2.x - point1.x);
@@ -432,16 +422,16 @@ CWorld::GetIsLineOfSightClear(const CVector &point1, const CVector &point2, bool
 							return false;
 				}
 			}
+		}
 
-			y1 = y2;
-			y2 = yend;
-			if(y1 < y2) {
-				for(y = y1; y <= y2; y++)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-			} else {
-				for(y = y1; y >= y2; y--)
-					if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
-			}
+		y1 = y2;
+		y2 = yend;
+		if(y1 < y2) {
+			for(y = y1; y <= y2; y++)
+				if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
+		} else {
+			for(y = y1; y >= y2; y--)
+				if(!GetIsLineOfSightSectorClear(*GetSector(xend, y), LOSARGS)) return false;
 		}
 	}
 

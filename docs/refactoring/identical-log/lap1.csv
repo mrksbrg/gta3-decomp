@@ -738,3 +738,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CCam::Process_Sniper,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: PlaceCamAtHead is new; CCam::Process_Rocket differs; CCam::Process_Sniper differs
 2026-12-24,,D,CCam::Process_Sniper,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_Sniper differs; CCam::Process_Sniper is new
 2026-12-24,,D,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::ProcessLineOfSight differs
+2026-12-24,,D,CWorld::GetIsLineOfSightClear,src/core/WorldLineOfSight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::GetIsLineOfSightClear differs
