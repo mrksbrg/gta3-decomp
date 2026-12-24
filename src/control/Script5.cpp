@@ -62,6 +62,17 @@ IsRestarting(CPlayerInfo* pPlayer)
 	return pPlayer->IsRestartingAfterDeath() || pPlayer->IsRestartingAfterArrest();
 }
 
+static void
+ChooseFirstMessage(CPlayerInfo *pPlayer, int16 &messageId)
+{
+	if (pPlayer->IsRestartingAfterDeath())
+		messageId = 0;
+	else if (pPlayer->IsRestartingAfterArrest())
+		messageId = 5;
+	else
+		messageId = 10;
+}
+
 void CRunningScript::DoDeatharrestCheck()
 {
 	if (!m_bDeatharrestEnabled)
@@ -82,12 +93,7 @@ void CRunningScript::DoDeatharrestCheck()
 		--m_nStackPointer;
 	m_nIp = m_anStack[--m_nStackPointer];
 	int16 messageId;
-	if (pPlayer->IsRestartingAfterDeath())
-		messageId = 0;
-	else if (pPlayer->IsRestartingAfterArrest())
-		messageId = 5;
-	else
-		messageId = 10;
+	ChooseFirstMessage(pPlayer, messageId);
 	messageId += CGeneral::GetRandomNumberInRange(0, 5);
 	bool found = false;
 	for (int16 contact = 0; !found && contact < MAX_NUM_CONTACTS; contact++) {
