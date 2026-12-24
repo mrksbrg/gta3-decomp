@@ -482,6 +482,29 @@ FinishReport(FILE *f)
 }
 
 static void
+CheckShortcut(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE *f)
+{
+	if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
+	{
+		if ( _ResolveLink(filepath, filepath) )
+		{
+			OutputDebugString("Resolving Link");
+			OutputDebugString(filepath);
+			
+			if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
+		}
+		else
+		{
+			if ( f ) fprintf(f, " - couldn't resolve shortcut");
+		}
+		
+		bShortcut = TRUE;
+	}
+	else
+		bShortcut = FALSE;
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -535,24 +558,7 @@ _FindMP3s(void)
 
 	if ( filepathlen > 4 )
 	{
-		if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
-		{
-			if ( _ResolveLink(filepath, filepath) )
-			{
-				OutputDebugString("Resolving Link");
-				OutputDebugString(filepath);
-				
-				if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
-			}
-			else
-			{
-				if ( f ) fprintf(f, " - couldn't resolve shortcut");
-			}
-			
-			bShortcut = TRUE;
-		}
-		else
-			bShortcut = FALSE;
+		CheckShortcut(filepath, filepathlen, bShortcut, f);
 	}
 	
 	mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
@@ -706,26 +712,7 @@ _FindMP3s(void)
 			
 				if ( filepathlen > 4 )
 				{
-					if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
-					{
-						if ( _ResolveLink(filepath, filepath) )
-						{
-							OutputDebugString("Resolving Link");
-							OutputDebugString(filepath);
-							
-							if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
-						}
-						else
-						{
-							if ( f ) fprintf(f, " - couldn't resolve shortcut");
-						}
-						
-						bShortcut = TRUE;
-					}
-					else
-					{
-						bShortcut = FALSE;
-					}
+					CheckShortcut(filepath, filepathlen, bShortcut, f);
 				}
 				
 				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
