@@ -156,6 +156,12 @@ IsAimedWithMouse(CEntity *shooter)
 	return shooter == FindPlayerPed() && TheCamera.Cams[0].Using3rdPersonMouseCam();
 }
 
+static bool
+PointsGunAtTarget(CPed *shooterPed)
+{
+	return shooterPed->m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY;
+}
+
 bool
 CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 {
@@ -188,7 +194,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 	if ( shooter->IsPed() && ((CPed *)shooter)->m_pPointGunAt )
 	{
 		CPed *shooterPed = (CPed *)shooter;
-		if ( shooterPed->m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY )
+		if ( PointsGunAtTarget(shooterPed) )
 		{
 			int32 accuracy   = shooterPed->m_wepAccuracy;
 			int32 inaccuracy = 100-accuracy;
