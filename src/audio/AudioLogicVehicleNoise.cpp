@@ -229,6 +229,12 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 	AddSampleToRequestedQueue();
 }
 
+static bool
+HasDriveWheelsOnGround(cVehicleParams& params)
+{
+	return (params.m_pTransmission != nil) && (((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround > 0);
+}
+
 bool8
 cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params)
 {
@@ -241,7 +247,7 @@ cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params)
 	if (!(params.m_fDistance < SQR(VEHICLE_ROAD_NOISE_MAX_DIST)))
 		return FALSE;
 
-	if (!((params.m_pTransmission != nil) && (((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround > 0)))
+	if (!(HasDriveWheelsOnGround(params)))
 		return TRUE;
 
 	velocity = Abs(params.m_fVelocityChange);
@@ -291,7 +297,7 @@ cAudioManager::ProcessWetRoadNoise(cVehicleParams& params)
 	if (!(params.m_fDistance < SQR(WET_ROAD_NOISE_MAX_DIST)))
 		return FALSE;
 
-	if ((params.m_pTransmission != nil) && (((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround > 0)) {
+	if (HasDriveWheelsOnGround(params)) {
 		velChange = Abs(params.m_fVelocityChange);
 		if (velChange > 0.0f) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
