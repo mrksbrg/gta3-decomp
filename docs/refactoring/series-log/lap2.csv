@@ -251,4 +251,4 @@ lap2-249,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB is nested deeply,2026-1
 lap2-250,src/peds/PedLineUp.cpp,smell LineUpPedWithCar does several things,2026-12-24 19:38,c4906fa03f,7.6,1,2026-12-24 19:38,dceb5955e9,7.98,kept
 lap2-251,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB does several things,2026-12-24 19:44,ef1a7f82cd,8.67,1,2026-12-24 19:44,dab74a42fd,8.67,undone
 lap2-252,src/peds/PedAlignToCar.cpp,smell PedAnimAlignCB does several things,2026-12-24 19:44,83a9166a38,8.24,1,2026-12-24 19:45,a1a28852a4,8.24,undone
-lap2-253,src/vehicles/CarDamage.cpp,smell SetDoorDamage is nested deeply,2026-12-24 19:45,35bebb79fe,9.47,,,,,open
+lap2-253,src/vehicles/CarDamage.cpp,smell SetDoorDamage is nested deeply,2026-12-24 19:45,35bebb79fe,9.47,1,2026-12-24 19:45,dc2a2f2675,9.68,kept
