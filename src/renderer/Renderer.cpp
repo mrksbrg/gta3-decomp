@@ -1016,6 +1016,17 @@ SetPolyToPriorityCorners(RwV2d *poly, CVector *vectors)
 	poly[2].y = CWorld::GetSectorY(vectors[CORNER_PRIO_RIGHT].y);
 }
 
+static void
+SetPolyToFarCorners(RwV2d *poly, CVector *vectors)
+{
+	poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
+	poly[0].y = CWorld::GetSectorY(vectors[CORNER_CAM].y);
+	poly[1].x = CWorld::GetSectorX(vectors[CORNER_FAR_TOPLEFT].x);
+	poly[1].y = CWorld::GetSectorY(vectors[CORNER_FAR_TOPLEFT].y);
+	poly[2].x = CWorld::GetSectorX(vectors[CORNER_FAR_TOPRIGHT].x);
+	poly[2].y = CWorld::GetSectorY(vectors[CORNER_FAR_TOPRIGHT].y);
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1098,12 +1109,7 @@ CRenderer::ScanWorld(void)
 				SetPolyToLODCorners(poly, vectors);
 				ScanSectorPoly(poly, 3, ScanSectorList);
 			}else{
-				poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
-				poly[0].y = CWorld::GetSectorY(vectors[CORNER_CAM].y);
-				poly[1].x = CWorld::GetSectorX(vectors[CORNER_FAR_TOPLEFT].x);
-				poly[1].y = CWorld::GetSectorY(vectors[CORNER_FAR_TOPLEFT].y);
-				poly[2].x = CWorld::GetSectorX(vectors[CORNER_FAR_TOPRIGHT].x);
-				poly[2].y = CWorld::GetSectorY(vectors[CORNER_FAR_TOPRIGHT].y);
+				SetPolyToFarCorners(poly, vectors);
 				ScanSectorPoly(poly, 3, ScanSectorList);
 			}
 			ScanBigBuildings();
