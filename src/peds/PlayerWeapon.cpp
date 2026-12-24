@@ -191,6 +191,13 @@ AttackWithoutTarget(CPlayerPed *player, CPad *padUsed)
 	}
 }
 
+static bool
+TurnsWithCamera(CPlayerPed *player)
+{
+	return CCamera::m_bUseMouse3rdPerson && CCamera::bFreeCam &&
+		CanUseSelectedWeapon(player);
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -240,8 +247,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	if (pointedGun == 2) pointedGun = 1;
 
 	// Rotate player/arm when shooting. We don't have auto-rotation anymore
-	if (CCamera::m_bUseMouse3rdPerson && CCamera::bFreeCam &&
-		CanUseSelectedWeapon(this)) {
+	if (TurnsWithCamera(this)) {
 
 		// Weapons except throwable and melee ones
 		if (CanAimFreely(weaponInfo)) {
