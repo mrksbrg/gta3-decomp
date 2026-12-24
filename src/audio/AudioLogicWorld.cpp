@@ -269,6 +269,15 @@ StartWaitIfOver(uint32 frame, uint32 &nextFrame)
 	return TRUE;
 }
 
+static void
+SetFrontEndPan(cAudioManager *audio, bool8 stereo)
+{
+	if (stereo)
+		audio->m_sQueueSample.m_nPan = audio->m_anRandomTable[0] & 31;
+	else
+		audio->m_sQueueSample.m_nPan = 63;
+}
+
 void
 cAudioManager::ProcessFrontEnd()
 {
@@ -430,10 +439,7 @@ cAudioManager::ProcessFrontEnd()
 		m_sQueueSample.m_bIs2D = TRUE;
 		SET_EMITTING_VOLUME(m_sQueueSample.m_nVolume);
 		RESET_LOOP_OFFSETS
-		if (stereo)
-			m_sQueueSample.m_nPan = m_anRandomTable[0] & 31;
-		else
-			m_sQueueSample.m_nPan = 63;
+		SetFrontEndPan(this, stereo);
 		m_sQueueSample.m_bReverb = FALSE;
 		SET_SOUND_REFLECTION(FALSE);
 		AddSampleToRequestedQueue();
