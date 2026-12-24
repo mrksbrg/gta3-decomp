@@ -95,12 +95,6 @@ FindGroundOrWaterZ(CVehicle *veh, CVector &autoZPos)
 }
 
 static bool
-ShouldSinkSmoothly(CPed *ped, CVector &neededPos, float currentZ, int vehAnim)
-{
-	return neededPos.z < currentZ && ped->m_pVehicleAnim && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS;
-}
-
-static bool
 IsPlayingSitAnim(CPed *ped)
 {
 	if (RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_CAR_SIT))
@@ -344,7 +338,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 			if (ShouldSnapToGround(this, vehAnim)) {
 				neededPos.z = autoZPos.z;
 				m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-			} else if (ShouldSinkSmoothly(this, neededPos, currentZ, vehAnim)) {
+			} else if (neededPos.z < currentZ && m_pVehicleAnim && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_LHS && vehAnim != ANIM_STD_VAN_CLOSE_DOOR_REAR_RHS) {
 				adjustedTimeStep = Max(m_pVehicleAnim->timeStep, 0.1f);
 
 				// Smoothly change ped position
