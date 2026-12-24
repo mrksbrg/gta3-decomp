@@ -1225,6 +1225,17 @@ DrawSplashScreen(CSprite2d *splash)
 	splash->Draw(CRect(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT), CRGBA(255, 255, 255, 255));
 }
 
+static void
+SetFontOfMessage(CMenuManager *menuManager)
+{
+	CFont::SetBackgroundOff();
+	CFont::SetPropOn();
+	CFont::SetJustifyOn();
+	CFont::SetBackGroundOnlyTextOn();
+	CFont::SetWrapx(SCREEN_WIDTH - menuManager->StretchX(170.0f)); // unused
+	CFont::SetRightJustifyWrap(SCREEN_WIDTH - menuManager->StretchX(170.0f)); // unused
+}
+
 void
 CMenuManager::MessageScreen(const char *text)
 {
@@ -1234,12 +1245,7 @@ CMenuManager::MessageScreen(const char *text)
 
 	DrawSplashScreen(splash);
 
-	CFont::SetBackgroundOff();
-	CFont::SetPropOn();
-	CFont::SetJustifyOn();
-	CFont::SetBackGroundOnlyTextOn();
-	CFont::SetWrapx(SCREEN_WIDTH - StretchX(170.0f)); // unused
-	CFont::SetRightJustifyWrap(SCREEN_WIDTH - StretchX(170.0f)); // unused
+	SetFontOfMessage(this);
 	CSprite2d::DrawRect(CRect(StretchX(120.0f), StretchY(150.0f), SCREEN_WIDTH - StretchX(120.0f), SCREEN_HEIGHT - StretchY(220.0f)), CRGBA(50, 50, 50, 210));
 	CFont::SetFontStyle(FONT_LOCALE(FONT_BANK));
 	CFont::SetCentreSize(SCREEN_SCALE_X(380.0f));
