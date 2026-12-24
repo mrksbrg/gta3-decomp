@@ -106,3 +106,4 @@ mac-104,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-
 mac-105,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:07,1942d5baf2,5.47,5,2026-12-24 12:08,dd03ceaaf1,6.8,kept
 mac-106,src/renderer/ShadowsCast.cpp,smell nested and complex functions,2026-12-24 12:09,2103c1de38,6.8,3,2026-12-24 12:10,5d4571f161,7.19,kept
 mac-107,src/renderer/ShadowsStatic.cpp,function CShadows::StoreStaticShadow,2026-12-24 12:13,cb38031a6a,8.83,2,2026-12-24 12:13,ec4c5db821,9.24,kept
+mac-108,src/core/CameraControl.cpp,function CCamera::CamControl,2026-12-24 13:54,65fb1cd97e,1.55,,,,,open
