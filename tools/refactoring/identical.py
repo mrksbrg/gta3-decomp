@@ -202,6 +202,7 @@ CODE = 0x20
 COMDAT = 0x1000
 WRITABLE = 0x80000000
 EXTERNAL, STATIC = 2, 3
+SCOPE = re.compile(r"@\?(\d|[A-P]+@)\?\?")
 Symbol = collections.namedtuple("Symbol", "name value section kind aux")
 
 
@@ -232,6 +233,18 @@ def parse(b):
     for i in found:
         found[i] = found[i]._replace(name=re.sub(r"<lambda_[0-9a-f]{32}>", lambda m: lambdas.setdefault(
             m.group(0), "<lambda_%d>" % (len(lambdas) + 1)), found[i].name))
+    # A static variable of a function carries the number of the block it is in, which changes with any
+    # block before it. Here those of one name in one function are numbered in their order.
+    scopes = collections.defaultdict(set)
+    for i in found:
+        m = SCOPE.search(found[i].name)
+        if m:
+            scopes[SCOPE.sub("", found[i].name, 1)].add(m.group(1))
+    for i in found:
+        m = SCOPE.search(found[i].name)
+        if m:
+            order = sorted(scopes[SCOPE.sub("", found[i].name, 1)], key=lambda x: (len(x), x) if x[-1] == "@" else (0, x))
+            found[i] = found[i]._replace(name=SCOPE.sub(lambda m: "@?%d??" % (order.index(m.group(1)) + 1), found[i].name, 1))
     sections = []
     for k in range(count):
         h = b[at + 40 * k:at + 40 * k + 40]
@@ -536,11 +549,18 @@ def snapshot(commit):
     return root
 
 
+def age(folder):
+    try:
+        return os.path.getmtime(folder)
+    except OSError:  # another thread has just deleted it
+        return 0
+
+
 def prune(keep=6):
     """Deletes this tool's oldest source folders."""
     if os.path.isdir(WORK):
         dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(r"src_[0-9a-f]{16}$", d)]
-        for d in sorted(dirs, key=os.path.getmtime, reverse=True)[keep:]:
+        for d in sorted(dirs, key=age, reverse=True)[keep:]:
             shutil.rmtree(d, ignore_errors=True)
 
 

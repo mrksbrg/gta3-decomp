@@ -212,6 +212,19 @@ def compiler():
 class Identical(unittest.TestCase):
     OLD = "#ifdef A\nint\nF(int a)\n{\n\treturn a;\n}\n#else\nint x;\n#endif\n"
 
+    def test_static_variables_in_other_blocks(self):
+        """A block fewer before a static variable renames it; another variable's use still shows."""
+        try:
+            cc = identical.Compiler()
+        except (RuntimeError, OSError):
+            self.skipTest("no build with this compiler here")
+        old = "int g(int*);\nint f(int a)\n{\n\tif(a){ g(0); }\n\tif(a > 2){ static int n; g(&n); }\n\tif(a > 3){ static int n; return g(&n); }\n\treturn 1;\n}\n"
+        one, two = "\tif(a > 2){ static int n; g(&n); }\n", "\tif(a > 3){ static int n; return g(&n); }\n"
+        go = lambda text: identical.compile_text(cc, "src/core/World.cpp", text.encode())  # noqa: E731
+        self.assertEqual(identical.differences(go(old), go(old.replace("if(a){ g(0); }", "if(a) g(0);"))), [])
+        shared = old.replace(one, "\tstatic int n;\n" + one.replace("static int n; ", "")).replace(two, two.replace("static int n; ", ""))
+        self.assertNotEqual(identical.differences(go(old), go(shared)), [])
+
     def test_switched_off_code(self):
         a, seen = self.OLD, {2, 3, 4, 5, 6}
         self.assertIsNone(identical.first_change(identical.unseen(a, seen), identical.unseen(a.replace("return a", "return +a"), seen)))
@@ -669,6 +682,27 @@ class Order(unittest.TestCase):
         self.assertFalse(order.same_order(old, moved, 2), "a group that is not seen shows nothing")
         self.assertFalse(order.same_order(["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, ["call ?myrand@@YAHXZ", "call ?F@@YAXXZ"] * 2, 1))
 
+    def test_follows_the_numbers(self):
+        draw, end = "call ?myrand@@YAHXZ", "call ?F@@YAXXZ"
+        old = [draw, "mov ebx,eax", draw, "and eax,7Fh", "movd xmm0,ebx", "movd xmm2,eax", "addss xmm0,dword ptr [rdi+38h]", "addss xmm2,dword ptr [rdi+3Ch]",
+               "movss dword ptr [rbp-70h],xmm0", "movss dword ptr [rbp-6Ch],xmm2", end]
+        other = [draw, "and eax,7Fh", "movd xmm7,eax", draw, "addss xmm7,dword ptr [rsi+38h]", "movss dword ptr [rbp-60h],xmm7", "movd xmm0,eax",
+                 "addss xmm0,dword ptr [rsi+3Ch]", "movss dword ptr [rbp-5Ch],xmm0", end]
+        swapped = [l.replace("38h", "?").replace("3Ch", "38h").replace("?", "3Ch").replace("-60h", "?").replace("-5Ch", "-60h").replace("?", "-5Ch") for l in other]
+        self.assertTrue(order.same_order(old, other, 1))
+        self.assertFalse(order.same_order(old, swapped, 1))
+        self.assertFalse(order.same_order(old, other[:3] + ["pxor xmm7,xmm3"] + other[3:], 1), "an instruction it does not know")
+        self.assertFalse(order.same_order(old, other[:3] + ["jne @9"] + other[3:], 1))
+        self.assertTrue(order.same_order(old, other[:3] + ["jmp @5", "mov rax,1"] + other[3:], 1), "code of another path is skipped")
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_reads_past_the_labels_of_a_switch(self):
+        cases = "".join("case %d: g(%d); break; " % (i, i * i) for i in range(9))
+        text = "int g(int); int rand(); int f(int a) { switch(a) { %s} return g(rand() + g(rand())); }" % cases
+        code = identical.compile_text(compiler(), "src/renderer/Sprite.cpp", text.encode(), lambda b: order.instructions(compiler(), b))
+        f = next(v for k, v in code.items() if "?f@@" in k)
+        self.assertEqual(sum(bool(order.RANDOM.match(l)) for l in f), 2)
+
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_refused_only_if_nothing_plays_it(self):
         text = "void F()\n{\n\tG(rand(), rand());\n}\n"
@@ -725,6 +759,24 @@ class Names(unittest.TestCase):
             self.assertEqual(covmap.short_name(raw), name)
 
 
+class Frozen(unittest.TestCase):
+    """Which branches a round plays by themselves."""
+    def test_frozen(self):
+        import rounds
+        new = ("lap2-01", "lap2-02", "mac-01", "mac-02", "lap1-01", "win-01", "win-02")
+
+        def git(*a):
+            if a[0] == "for-each-ref":
+                return "\n".join("origin/campaign/" + b for b in new)
+            if a[0] == "ls-remote":
+                return "origin/campaign/mac-02\trefs/pull/7/head\n"
+            if a[0] == "rev-parse":
+                return a[1] + "\n"
+            return "" if "origin/campaign/mac-01" in a else None  # merge-base: that one is in master
+        with mock.patch.object(rounds.guard, "git", git):
+            self.assertEqual([b.split("/")[-1] for b in rounds.frozen()], ["lap2-01", "mac-02"])
+
+
 class Replayed(unittest.TestCase):
     """What follows about the lines of a step from what runs executed before it."""
     OLD = "void\nf(int a)\n{\n\tone(a);\n\tif(a > 1){\n\t\ttwo(a);\n\t\tthree(a);\n\t}\n\tfour(a);\n}\n"
@@ -758,6 +810,78 @@ class Replayed(unittest.TestCase):
         """The same line in two branches: no run is certain to execute both."""
         new = self.OLD.replace("\tone(a);\n\tif(a > 1){\n", "\tif(a > 1){\n\t\tone(a);\n").replace("\t}\n", "\t}else{\n\t\tone(a);\n\t}\n")
         self.assertEqual(self.go(new, {n: "" if n in (6, 7) else "r1" for n in range(1, 11)}).get("one(a);", ""), "")
+
+    def cannot_run(self, new, old=None, missed=(), code=False):
+        """The added lines that are fine without a run. All lines of `old` are executed, those of
+        `new` too, except the ones in `missed`; `code`: the compiler makes code for declarations."""
+        import replayed
+        import unset
+        old = old or self.OLD
+        rows, was = new.split("\n"), old.split("\n")
+        some = replayed.Known(frozenset(["r1"]), True)
+        now = {n: some for n in range(1, len(was) + 1)}
+        then = {n: some for n, l in enumerate(rows, 1) if l.strip() not in missed and l.strip() not in was
+                and not replayed.ELSE.match(l.strip()) and not unset.variables(l.strip())}
+        then.update({n: some for n, l in enumerate(rows, 1) if l in was and l.strip() not in missed and not unset.variables(l.strip())})
+        lines = [replayed.Line("a.cpp", n, "", then[n].runs if n in then else frozenset(), "", l.strip())
+                 for n, l in enumerate(rows, 1) if l.strip() not in ("", "{", "}") and (l not in was or n not in then)]
+        with mock.patch.object(unset, "idle", lambda *a: not code):
+            return {l.text for l in replayed.cannot_run("a.cpp", old, new, now, then, [], lines, lambda: (None, "", ""))}
+
+    def test_else_needs_both_ways(self):
+        new = self.OLD.replace("\t}\n\tfour(a);\n", "\t} else {\n\t\tfour(a);\n\t}\n")
+        self.assertEqual(self.cannot_run(new), {"} else {"})
+        self.assertEqual(self.cannot_run(new, missed=("four(a);",)), set())
+        self.assertEqual(self.cannot_run(new, missed=("three(a);",)), set())
+        self.assertEqual(self.cannot_run(new.replace("else {", "else if(a){")), set())
+
+    def test_declaration_without_a_value(self):
+        new = self.OLD.replace("\tone(a);\n", "\tint b;\n\tb = one(a);\n\tsix(b);\n")
+        self.assertEqual(self.cannot_run(new), {"int b;"})
+        self.assertEqual(self.cannot_run(new, code=True), set())  # a constructor
+        self.assertEqual(self.cannot_run(new, missed=("six(b);",)), set())
+        self.assertEqual(self.cannot_run(new.replace("b = one(a)", "one(b)")), set())  # reads it, for all we know
+        self.assertEqual(self.cannot_run(new.replace("int b;", "int b = 0;")), set())
+        self.assertEqual(self.cannot_run(new.replace("\tfour(a);", "\t{ int b = 1; four(b); }")), set())
+
+    def test_declaration_that_hides_another_variable(self):
+        old = self.OLD.replace("one(a)", "b = one(a)")
+        self.assertEqual(self.cannot_run(old.replace("\tb = ", "\tint b;\n\tb = "), old), set())
+
+    def test_declaration_moves(self):
+        old = "void\nf(int a)\n{\n\tint b;\n\twhile(a--){\n\t\tif(a > 3)\n\t\t\tb = a;\n\t\tone(b);\n\t}\n}\n"
+        self.assertEqual(self.cannot_run(old.replace("\tint b;\n", "").replace("(a--){\n", "(a--){\n\t\tint b;\n"), old), set())  # it kept its value
+        always = old.replace("\t\tif(a > 3)\n\t", "")
+        self.assertEqual(self.cannot_run(always.replace("\tint b;\n", "").replace("(a--){\n", "(a--){\n\t\tint b;\n"), always), {"int b;"})
+        self.assertEqual(self.cannot_run(old.replace("\tint b;\n", "\tone(a);\n\tint b;\n"), old), {"int b;"})
+        helper = "static void\nh(int a)\n{\n\tint b;\n\tif(a > 3)\n\t\tb = a;\n\tone(b);\n}\n\nvoid\nf(int a)\n{\n\twhile(a--)\n\t\th(a);\n}\n"
+        self.assertEqual(self.cannot_run(helper, old), set())
+        self.assertEqual(self.cannot_run(helper.replace("\tif(a > 3)\n\t", ""), always), {"int b;"})
+
+    def test_variables(self):
+        from unset import variables
+        self.assertEqual(variables("CVector source, target;"), ["source", "target"])
+        self.assertEqual(variables("char *a[3], b[N];"), ["a", "b"])
+        for line in ("static int a;", "return a;", "default: break;", "delete a;", "a = b;", "f(a);", "int a = 1;", "goto end;", "case A::B: x y;"):
+            self.assertEqual(variables(line), [], line)
+        self.assertEqual(variables("A::B c;"), ["c"])
+
+    def test_code_that_does_nothing(self):
+        import unset
+        code = {"??0A": [(0, "mov qword ptr [rsp+8],rcx"), (5, "mov rax,qword ptr [rsp+8]"), (10, "ret")],
+                "??0B": [(0, "lea rcx,[x]"), (5, "call ??0A"), (10, "ret")],
+                "??0C": [(0, "mov rax,qword ptr [rsp+8]"), (5, "mov dword ptr [rax],0"), (10, "ret")], "f": [(0, "ret")]}
+        self.assertEqual([unset.empty(code, n) for n in ("??0A", "??0B", "??0C", "f", "??0D")], [True, True, False, False, False])
+
+    def test_function_that_reads_unset(self):
+        import replayed
+        import unset
+        new = self.OLD.replace("one(a)", "six(a)")
+        with mock.patch.object(unset, "functions", lambda cc, root, f: {"f": "`x` may be read before it is set", "g": "other"}):
+            for code, bad in (({"old": 1, "new": 2}, 1), ({"old": 1, "new": 1}, 0)):
+                with mock.patch.object(unset, "code_of", lambda cc, root, f: {"f": [code[root]]}):
+                    self.assertEqual(len(replayed.reads_unset("a.cpp", self.OLD, new, lambda: (None, "old", "new"))), bad)
+        self.assertEqual(replayed.reads_unset("a.cpp", self.OLD, new, lambda: None), [])
 
     COND = "void\nf(CCar *c)\n{\n\tone(c);\n\tif(c->a > 1 || c->b){\n\t\ttwo(c);\n\t}\n}\n"
     NAMED = ("static bool\nh(CCar *c)\n{\n\treturn c->a > 1 || c->b;\n}\n\n" + COND).replace("if(c->a > 1 || c->b)", "if(h(c))")
@@ -1070,7 +1194,20 @@ class Lanes(unittest.TestCase):
                          (0, {"campaign/lap1-01": 0, "campaign/lap2-01": 0}, 1))  # docs conflict, src does not
         self.assertIn("passed", self.results("lap1"))
         tip = self.git("rev-parse", "campaign/lap1-01")
+        self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s and campaign/lap2-01 at \w+, merged together" % tip[:10])
+        self.assertNotIn(", merged with master", self.results("lap1"))  # that is for a branch played by itself
+        self.combine("campaign/lap1-01")
         self.assertRegex(self.results("lap1"), r"newest first\n\n- [-\d: ]+ PASSED: campaign/lap1-01 at %s, merged with master .*, 2 of 2\n" % tip)
+        self.assertIn(" and campaign/lap2-01 at ", self.results("lap1"))
+
+    def test_the_merged_code_is_remembered(self):
+        self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.combine("campaign/lap1-01", "campaign/lap2-01")
+        self.git("checkout", "-q", "--detach", "campaign/lap1-01")
+        self.git("merge", "-q", "--no-edit", "-s", "ort", "-X", "ours", "campaign/lap2-01")
+        self.assertTrue(gate.tree_passed(self.git("rev-parse", "HEAD:src")))
+        self.assertFalse(gate.tree_passed(self.git("rev-parse", "campaign/lap1-01:src")))
 
     def test_bad_commit_is_found_in_its_lane(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
