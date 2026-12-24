@@ -30,10 +30,16 @@ IsMouseAiming()
 	return CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam();
 }
 
+static bool
+IsFacingFreely(CPlayerPed *player)
+{
+	return player->m_nPedState == PED_ATTACK && !player->m_pPointGunAt;
+}
+
 bool
 CPlayerPed::DoWeaponSmoothSpray(void)
 {
-	if (m_nPedState == PED_ATTACK && !m_pPointGunAt) {
+	if (IsFacingFreely(this)) {
 		eWeaponType weapon = GetWeapon()->m_eWeaponType;
 #ifdef FREE_CAM
 		if(IsMouseAiming() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI))
