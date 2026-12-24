@@ -1576,3 +1576,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CWeapon::Fire,src/weapons/Weapon.cpp src/weapons/WeaponFire.cpp src/weapons/WeaponShotAt.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPhysical::RemoveAndAdd,src/entities/Physical.cpp src/entities/PhysicalSectors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPathFind::DoPathSearch,src/control/PathFind.cpp src/control/PathSearch.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CVehicle::CanPedEnterCar,src/vehicles/VehicleAccess.cpp src/vehicles/VehicleOccupants.cpp,identical,19.44.35230,d06a7ceb3560,
