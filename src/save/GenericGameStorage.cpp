@@ -575,28 +575,28 @@ RestoreForStartLoad()
 		if (!CloseFile(file))
 			PcSaveHelper.nErrorCode = SAVESTATUS_ERR_LOAD_CLOSE;
 		return false;
+	}
+
+	uint8 *_buf = buf + sizeof(int32) + sizeof(wchar[24]) + sizeof(SYSTEMTIME) + sizeof(SIZE_OF_ONE_GAME_IN_BYTES);
+	ReadDataFromBufferPointer(_buf, CGame::currLevel);
+	ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().x);
+	ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().y);
+	ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().z);
+	ISLAND_LOADING_IS(LOW)
+	{
+		CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
+		CStreaming::RemoveUnusedBuildings(CGame::currLevel);
+	}
+	CCollision::SortOutCollisionAfterLoad();
+	ISLAND_LOADING_IS(LOW)
+	{
+		LoadBigBuildingsOfLevel();
+	}
+	if (CloseFile(file)) {
+		return true;
 	} else {
-		uint8 *_buf = buf + sizeof(int32) + sizeof(wchar[24]) + sizeof(SYSTEMTIME) + sizeof(SIZE_OF_ONE_GAME_IN_BYTES);
-		ReadDataFromBufferPointer(_buf, CGame::currLevel);
-		ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().x);
-		ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().y);
-		ReadDataFromBufferPointer(_buf, TheCamera.GetMatrix().GetPosition().z);
-		ISLAND_LOADING_IS(LOW)
-		{
-			CStreaming::RemoveUnusedBigBuildings(CGame::currLevel);
-			CStreaming::RemoveUnusedBuildings(CGame::currLevel);
-		}
-		CCollision::SortOutCollisionAfterLoad();
-		ISLAND_LOADING_IS(LOW)
-		{
-			LoadBigBuildingsOfLevel();
-		}
-		if (CloseFile(file)) {
-			return true;
-		} else {
-			PcSaveHelper.nErrorCode = SAVESTATUS_ERR_LOAD_CLOSE;
-			return false;
-		}
+		PcSaveHelper.nErrorCode = SAVESTATUS_ERR_LOAD_CLOSE;
+		return false;
 	}
 }
 
