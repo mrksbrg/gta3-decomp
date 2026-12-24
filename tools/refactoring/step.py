@@ -65,6 +65,7 @@ import reach  # noqa: E402
 import ready  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
+import settings  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 from score import Scorer, fmt  # noqa: E402
@@ -339,6 +340,9 @@ def main():
         proven = not reason and a.recipe != "S"
         if evidence and identical.COPIED in detail:
             evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
+        if evidence and settings.NOT_COMPARED in detail:
+            evidence += "\nNot-compared: " + detail.split(settings.NOT_COMPARED, 1)[1]
+            print("Read the block behind the #if yourself: the compiler could not compare it.")
 
     if evidence in ("", identical.PENDING):  # the compiled code does not show that it is harmless
         gone = copies.in_files(files)
