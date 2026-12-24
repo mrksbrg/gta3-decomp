@@ -336,6 +336,15 @@ PrepareObject(CBaseModelInfo *modelInfo)
 	CAnimViewer::pTarget->SetStatus(STATUS_ABANDONED);
 }
 
+static void
+ChooseEarlierAnim(int &animId)
+{
+	animId--;
+	if (animId < 0) {
+		animId = ANIM_STD_NUM - 1;
+	}
+}
+
 void
 CAnimViewer::Update(void)
 {
@@ -418,10 +427,7 @@ CAnimViewer::Update(void)
 				ShowMessage("Idle animation playing");
 
 			} else if (pad->GetDPadUpJustDown()) {
-				animId--;
-				if (animId < 0) {
-					animId = ANIM_STD_NUM - 1;
-				}
+				ChooseEarlierAnim(animId);
 				PlayAnimation(pTarget->GetClump(), animGroup, (AnimationId)animId);
 
 				sprintf(gString, "Current anim: %d", animId);
