@@ -694,3 +694,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,LineRadarBoxCollision,src/core/Radar.cpp,refused,19.44.35230,d06a7ceb3560,"src/core/Radar.cpp:240 is a preprocessor line or switched off in this build, so the comparison cannot see the change: static bool"
 2026-12-24,,P,CRadar::CalculateCachedSinCos,src/core/Radar.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CFileLoader::ReloadObject,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CWorld::CallOffChaseForAreaSectorListVehicles,src/core/WorldArea.cpp,identical,19.44.35230,d06a7ceb3560,

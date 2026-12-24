@@ -105,6 +105,12 @@ RemoveCarWithPassengers(CVehicle *pVehicle)
 }
 
 static bool
+IsBetween(float value, float min, float max)
+{
+	return value > min && value < max;
+}
+
+static bool
 IsInRange(float value, float min, float max)
 {
 	return value >= min && value <= max;
@@ -227,8 +233,8 @@ CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float x1, float y1
 			pVehicle->m_scanCode = GetCurrentScanCode();
 			const CVector &vehiclePos = pVehicle->GetPosition();
 			uint8 carMission = pVehicle->AutoPilot.m_nCarMission;
-			if(pVehicle != FindPlayerVehicle() && vehiclePos.x > fStartX && vehiclePos.x < fEndX &&
-			   vehiclePos.y > fStartY && vehiclePos.y < fEndY && IsPoliceCarInChase(carMission, pVehicle)) {
+			if(pVehicle != FindPlayerVehicle() && IsBetween(vehiclePos.x, fStartX, fEndX) &&
+			   IsBetween(vehiclePos.y, fStartY, fEndY) && IsPoliceCarInChase(carMission, pVehicle)) {
 				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 2000;
 				CColModel *pColModel = pVehicle->GetColModel();
 				bool bInsideSphere = false;
@@ -286,8 +292,8 @@ CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float x1, float y1, fl
 		const CVector &pedPos = pPed->GetPosition();
 		if(pPed->m_scanCode != GetCurrentScanCode()) {
 			pPed->m_scanCode = GetCurrentScanCode();
-			if(IsNotWithPlayer(pPed) && pedPos.x > x1 &&
-			   pedPos.x < x2 && pedPos.y > y1 && pedPos.y < y2 &&
+			if(IsNotWithPlayer(pPed) && IsBetween(pedPos.x, x1, x2) &&
+			   IsBetween(pedPos.y, y1, y2) &&
 			   IsPedChasingPlayer(pPed)) {
 				StopChaseOfPed(pPed);
 			}
