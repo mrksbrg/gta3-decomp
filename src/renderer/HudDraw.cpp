@@ -287,6 +287,14 @@ DrawAmmo(int32 WeaponType, wchar *sPrint)
 	}
 }
 
+static bool
+IsStarLit(int i)
+{
+	return FindPlayerPed()->m_pWanted->GetWantedLevel() > i
+		&& (CTimer::GetTimeInMilliseconds() > FindPlayerPed()->m_pWanted->m_nLastWantedLevelChange
+			+ 2000 || FRAMECOUNTER & 4);
+}
+
 static void
 DrawWantedLevel(wchar *sPrintIcon)
 {
@@ -306,9 +314,7 @@ DrawWantedLevel(wchar *sPrintIcon)
 		CFont::SetColor(CRGBA(0, 0, 0, 255));
 		CFont::PrintString(fStarsX + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(87.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
 
-		if (FindPlayerPed()->m_pWanted->GetWantedLevel() > i
-			&& (CTimer::GetTimeInMilliseconds() > FindPlayerPed()->m_pWanted->m_nLastWantedLevelChange
-				+ 2000 || FRAMECOUNTER & 4)) {
+		if (IsStarLit(i)) {
 
 			CFont::SetColor(WANTED_COLOR);
 			CFont::PrintString(fStarsX, SCREEN_SCALE_Y(87.0f), sPrintIcon);
