@@ -146,8 +146,7 @@ FindAnimOfHitFromFront(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim
 static void
 FindAnimOfHitFromBack(ePedPieceTypes pedPiece, int random, AnimationId &dieAnim)
 {
-	if ((pedPiece != PEDPIECE_LEFTARM || random <= 1)
-		&& (pedPiece != PEDPIECE_MID || random != 1)) {
+	if (IsNotHitFromLeft(pedPiece, random)) {
 		if (IsNotHitFromRight(pedPiece, random)) {
 			dieAnim = ANIM_STD_HIGHIMPACT_BACK;
 		} else {
