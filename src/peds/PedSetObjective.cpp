@@ -193,6 +193,12 @@ IsWaitingForPlayer(CPed *ped)
 	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->CharCreatedBy == MISSION_CHAR && (ped->m_carInObjective->GetStatus() == STATUS_PLAYER_DISABLED || CPad::GetPad(CWorld::PlayerInFocus)->ArePlayerControlsDisabled());
 }
 
+static bool
+CannotEnterBoat(CPed *ped, void *entity)
+{
+	return ((CVehicle*)entity)->m_vehType == VEHICLE_TYPE_BOAT && !ped->IsPlayer();
+}
+
 void
 CPed::SetObjective(eObjective newObj, void *entity)
 {
@@ -302,7 +308,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 			if (m_nMoveState == PEDMOVE_STILL)
 				SetMoveState(PEDMOVE_RUN);
 
-			if (((CVehicle*)entity)->m_vehType == VEHICLE_TYPE_BOAT && !IsPlayer()) {
+			if (CannotEnterBoat(this, entity)) {
 				RestorePreviousObjective();
 				break;
 			}
