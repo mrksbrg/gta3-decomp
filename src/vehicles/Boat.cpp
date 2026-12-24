@@ -139,6 +139,25 @@ GetPropellerDepth(float waterLevel, const CVector &propellerWorld)
 	return propellerDepth;
 }
 
+static void
+PushWithPropeller(CBoat *boat, CVector &force, const CVector &propeller, bool onLand)
+{
+	if(onLand){
+		if(boat->m_fGasPedal < 0.0f){
+			force.x *= 5.0f;
+			force.y *= 5.0f;
+		}
+		if(force.z < 0.0f)
+			force.z = 0.0f;
+		boat->ApplyMoveForce(force * CTimer::GetTimeStep());
+	}else{
+		boat->ApplyMoveForce(force * CTimer::GetTimeStep());
+		boat->ApplyTurnForce(force * CTimer::GetTimeStep(), propeller - boat->pHandling->fTractionBias*boat->GetUp());
+		float rightForce = DotProduct(boat->GetRight(), force);
+		boat->ApplyTurnForce(-rightForce*boat->GetRight() * CTimer::GetTimeStep(), boat->GetUp());
+	}
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -332,20 +351,7 @@ CBoat::ProcessControl(void)
 					CVector force = propellerDepth * m_fGasPedal * 40.0f * pHandling->Transmission.fEngineAcceleration * pHandling->fMass * forceDir;
 					if(force.z > 0.2f)
 						force.z = SQR(1.2f - force.z) + 0.2f;
-					if(onLand){
-						if(m_fGasPedal < 0.0f){
-							force.x *= 5.0f;
-							force.y *= 5.0f;
-						}
-						if(force.z < 0.0f)
-							force.z = 0.0f;
-						ApplyMoveForce(force * CTimer::GetTimeStep());
-					}else{
-						ApplyMoveForce(force * CTimer::GetTimeStep());
-						ApplyTurnForce(force * CTimer::GetTimeStep(), propeller - pHandling->fTractionBias*GetUp());
-						float rightForce = DotProduct(GetRight(), force);
-						ApplyTurnForce(-rightForce*GetRight() * CTimer::GetTimeStep(), GetUp());
-					}
+					PushWithPropeller(this, force, propeller, onLand);
 
 					// Spray some particles
 					CVector jetDir = -0.04f * force;
