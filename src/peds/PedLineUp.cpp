@@ -145,6 +145,18 @@ IsAtRightDoor(CPed *ped)
 }
 
 static void
+SetRotationWithoutDoor(CPed *ped, CVehicle *veh, bool vehIsUpsideDown)
+{
+	if (vehIsUpsideDown) {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	} else if (veh->bIsBus) {
+		ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
+	} else {
+		ped->m_fRotationDest = veh->GetForward().Heading();
+	}
+}
+
+static void
 SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
 {
 	if (veh->GetUp().z <= -0.8f)
@@ -157,13 +169,7 @@ SetRotationAtDoor(CPed *ped, bool &vehIsUpsideDown, CVehicle *veh)
 	} else {
 		// I don't know will this part ever run(maybe boats?), but the game also handles that. I don't know is it intentional.
 
-		if (vehIsUpsideDown) {
-			ped->m_fRotationDest = veh->GetForward().Heading();
-		} else if (veh->bIsBus) {
-			ped->m_fRotationDest = 0.5f * PI + veh->GetForward().Heading();
-		} else {
-			ped->m_fRotationDest = veh->GetForward().Heading();
-		}
+		SetRotationWithoutDoor(ped, veh, vehIsUpsideDown);
 	}
 }
 
