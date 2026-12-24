@@ -46,15 +46,21 @@ COnscreenTimer::ProcessForDisplay()
 	}
 }
 
+static void
+ResetCounter(COnscreenTimerEntry &entry)
+{
+	entry.m_nCounterOffset = 0;
+	entry.m_aCounterText[0] = '\0';
+	entry.m_nType = COUNTER_DISPLAY_NUMBER;
+	entry.m_bCounterProcessed = false;
+}
+
 void
 COnscreenTimer::ClearCounter(uint32 offset)
 {
 	for(uint32 i = 0; i < NUMONSCREENTIMERENTRIES; i++) {
 		if(offset == m_sEntries[i].m_nCounterOffset) {
-			m_sEntries[i].m_nCounterOffset = 0;
-			m_sEntries[i].m_aCounterText[0] = '\0';
-			m_sEntries[i].m_nType = COUNTER_DISPLAY_NUMBER;
-			m_sEntries[i].m_bCounterProcessed = false;
+			ResetCounter(m_sEntries[i]);
 		}
 	}
 }
