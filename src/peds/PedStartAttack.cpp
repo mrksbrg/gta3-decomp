@@ -155,13 +155,19 @@ StartAttackState(CPed *ped, CWeaponInfo *curWeapon)
 }
 
 static bool
-IsAimedWithoutScope(CPed *ped, CWeaponInfo *curWeapon)
+IsCameraOutside()
 {
-	return (curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
-		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
+	return TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON
 		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_M16_1STPERSON_RUNABOUT
 		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER
 		&& TheCamera.PlayerWeaponMode.Mode != CCam::MODE_SNIPER_RUNABOUT;
+}
+
+static bool
+IsAimedWithoutScope(CPed *ped, CWeaponInfo *curWeapon)
+{
+	return (curWeapon->m_eWeaponFire == WEAPON_FIRE_INSTANT_HIT || ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER)
+		&& IsCameraOutside();
 }
 
 static void
