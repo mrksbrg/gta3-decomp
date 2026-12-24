@@ -36,6 +36,29 @@
 #include "FileLoader.h"
 #include "frontendoption.h"
 
+static void
+MarkLanguageOfGame(void)
+{
+	switch (CMenuManager::m_PrefsLanguage) {
+	case CMenuManager::LANGUAGE_FRENCH:
+		CGame::frenchGame = true;
+		break;
+	case CMenuManager::LANGUAGE_GERMAN:
+		CGame::germanGame = true;
+		break;
+#ifdef MORE_LANGUAGES
+	case CMenuManager::LANGUAGE_RUSSIAN:
+		CGame::russianGame = true;
+		break;
+	case CMenuManager::LANGUAGE_JAPANESE:
+		CGame::japaneseGame = true;
+		break;
+#endif
+	default:
+		break;
+	}
+}
+
 void
 CMenuManager::InitialiseChangedLanguageSettings()
 {
@@ -72,24 +95,7 @@ CMenuManager::InitialiseChangedLanguageSettings()
 		}
 #endif
 
-		switch (m_PrefsLanguage) {
-		case LANGUAGE_FRENCH:
-			CGame::frenchGame = true;
-			break;
-		case LANGUAGE_GERMAN:
-			CGame::germanGame = true;
-			break;
-#ifdef MORE_LANGUAGES
-		case LANGUAGE_RUSSIAN:
-			CGame::russianGame = true;
-			break;
-		case LANGUAGE_JAPANESE:
-			CGame::japaneseGame = true;
-			break;
-#endif
-		default:
-			break;
-		}
+		MarkLanguageOfGame();
 	}
 }
 

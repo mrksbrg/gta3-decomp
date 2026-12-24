@@ -1109,3 +1109,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CMenuManager::LoadAllTextures,src/core/FrontendTextures.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::LoadAllTextures,src/core/FrontendTextures.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CRadar::SetCoordBlip,src/core/RadarBlips.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,PrintMemoryUsage,src/core/mainMemory.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/mainMemory.cpp: PrintMemoryUsage differs; PrintMemoryUsage is gone; PrintPoolsUsage is new
+2026-12-24,,P,CPopulation::FindClosestZoneForCoors,src/peds/PopulationZones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationZones.cpp: CPopulation::FindClosestZoneForCoors differs
+2026-12-24,,P,CPopulation::FindClosestZoneForCoors,src/peds/PopulationZones.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationZones.cpp: CPopulation::FindClosestZoneForCoors differs
+2026-12-24,,E,CMenuManager::InitialiseChangedLanguageSettings,src/core/FrontendSettings.cpp,identical,19.44.35230,d06a7ceb3560,
