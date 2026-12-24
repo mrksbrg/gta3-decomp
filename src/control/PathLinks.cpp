@@ -282,11 +282,27 @@ FindNearestFreeNode(CTempNode *tempnodes, const CVector &CoorsXFormed, float max
 	return nearestId;
 }
 
+static int
+FindLinkedNode(CPathInfoForObject *objectpathinfo, int start, int j)
+{
+	int k;
+	int next;
+
+	next = objectpathinfo[start + j].next;
+	if(next < 0){
+		// no link from this node, find link to this node
+		next = 0;
+		for(k = start; j != objectpathinfo[k].next; k++)
+			next++;
+	}
+	return next;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
 {
-	int i, j, k;
+	int i, j;
 	int start;
 	float dx, dy, mag;
 	int nearestId;
@@ -365,13 +381,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 			if(nearestId < 0){
 				// None found, add this one to temp list
 				tempnodes[TempListLength].pos = CoorsXFormed;
-				next = objectpathinfo[start + j].next;
-				if(next < 0){
-					// no link from this node, find link to this node
-					next = 0;
-					for(k = start; j != objectpathinfo[k].next; k++)
-						next++;
-				}
+				next = FindLinkedNode(objectpathinfo, start, j);
 				// link to connecting internal node
 				tempnodes[TempListLength].link1 = m_mapObjects[i]->m_nodeIndices[type][next];
 				if(type == PATH_CAR){
@@ -380,13 +390,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				tempnodes[TempListLength++].linkState = 1;
 			}else{
 				// Found nearest, connect it to our neighbour
-				next = objectpathinfo[start + j].next;
-				if(next < 0){
-					// no link from this node, find link to this node
-					next = 0;
-					for(k = start; j != objectpathinfo[k].next; k++)
-						next++;
-				}
+				next = FindLinkedNode(objectpathinfo, start, j);
 				tempnodes[nearestId].link2 = m_mapObjects[i]->m_nodeIndices[type][next];
 				tempnodes[nearestId].linkState = 2;
 
