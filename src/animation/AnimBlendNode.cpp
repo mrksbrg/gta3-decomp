@@ -13,17 +13,6 @@ CAnimBlendNode::Init(void)
 	association = nil;
 }
 
-static bool
-AdvanceTime(CAnimBlendNode *node)
-{
-	if(node->association->IsRunning()){
-		node->remainingTime -= node->association->timeStep;
-		if(node->remainingTime <= 0.0f)
-			return node->NextKeyFrame();
-	}
-	return false;
-}
-
 bool
 CAnimBlendNode::Update(CVector &trans, CQuaternion &rot, float weight)
 {
@@ -32,7 +21,11 @@ CAnimBlendNode::Update(CVector &trans, CQuaternion &rot, float weight)
 	trans = CVector(0.0f, 0.0f, 0.0f);
 	rot = CQuaternion(0.0f, 0.0f, 0.0f, 0.0f);
 
-	looped = AdvanceTime(this);
+	if(association->IsRunning()){
+		remainingTime -= association->timeStep;
+		if(remainingTime <= 0.0f)
+			looped = NextKeyFrame();
+	}
 
 	float blend = association->GetBlendAmount(weight);
 	if (!(blend > 0.0f))
