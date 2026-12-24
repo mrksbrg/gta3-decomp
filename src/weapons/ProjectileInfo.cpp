@@ -120,15 +120,21 @@ AddRocketSmoke(int i)
 }
 
 static void
+FlyRocket(int i)
+{
+	CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+	CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
+	if (HasProjectileHit(pos, i)) {
+		CProjectileInfo::RemoveProjectile(&gaProjectileInfo[i], CProjectileInfo::ms_apProjectile[i]);
+	}
+	CWorld::pIgnoreEntity = nil;
+}
+
+static void
 FlyUntilHit(int i)
 {
 	if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
-		CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
-		CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
-		if (HasProjectileHit(pos, i)) {
-			CProjectileInfo::RemoveProjectile(&gaProjectileInfo[i], CProjectileInfo::ms_apProjectile[i]);
-		}
-		CWorld::pIgnoreEntity = nil;
+		FlyRocket(i);
 	} else if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV) {
 		CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
 		CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
