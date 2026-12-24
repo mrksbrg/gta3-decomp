@@ -303,6 +303,16 @@ DrawIfTop2D(tParticleSystemData *psystem, CParticle *particle, bool canDraw)
 	return canDraw;
 }
 
+static void
+RestoreRenderStates(void)
+{
+	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+}
+
 void CParticle::Render()
 {
 	PUSH_RENDERGROUP("CParticle::Render");
@@ -388,11 +398,7 @@ void CParticle::Render()
 
 	}
 	
-	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-	RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-	RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-	RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+	RestoreRenderStates();
 
 	POP_RENDERGROUP();
 }
