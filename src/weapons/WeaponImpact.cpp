@@ -180,6 +180,15 @@ ReportShotPed(CPed *victimPed, CEntity *victim, CEntity *shooter)
 		CEventList::RegisterEvent(EVENT_SHOOT_PED, EVENT_ENTITY_PED, victim, (CPed*)shooter, 10000);
 }
 
+static void
+DelayNextFlinch(CWeapon *weapon, CPlayerPed *victimPlayer)
+{
+	if ( weapon->m_eWeaponType == WEAPONTYPE_AK47 || weapon->m_eWeaponType == WEAPONTYPE_M16 )
+		victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 2500;
+	else
+		victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 1000;
+}
+
 void
 CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 		CVector *source, CVector *target, CColPoint *point, CVector2D ahead)
@@ -245,10 +254,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 									asoc->blendAmount = 0.0f;
 									asoc->blendDelta  = 8.0f;
 
-									if ( m_eWeaponType == WEAPONTYPE_AK47 || m_eWeaponType == WEAPONTYPE_M16 )
-										victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 2500;
-									else
-										victimPlayer->m_nHitAnimDelayTimer = CTimer::GetTimeInMilliseconds() + 1000;
+									DelayNextFlinch(this, victimPlayer);
 								}
 							}
 							else
