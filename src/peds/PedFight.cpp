@@ -405,6 +405,15 @@ GoForwardToPed(float nearPedDist, float neededTurn, bool &goForward)
 	}
 }
 
+static void
+HurtPedOnGround(CPed *nearPed, bool &canAffectMultiplePeople, int &nextFightMove)
+{
+	if (!nearPed->IsPedHeadAbovePos(-0.3f)) {
+		canAffectMultiplePeople = false;
+		nextFightMove = FIGHTMOVE_GROUNDKICK;
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -550,10 +559,7 @@ CPed::Fight(void)
 						GoForwardToPed(nearPedDist, neededTurn, goForward);
 
 					} else if (nearPed->m_nPedState != PED_DEAD || pedOnGround) {
-						if (!nearPed->IsPedHeadAbovePos(-0.3f)) {
-							canAffectMultiplePeople = false;
-							nextFightMove = FIGHTMOVE_GROUNDKICK;
-						}
+						HurtPedOnGround(nearPed, canAffectMultiplePeople, nextFightMove);
 
 					} else {
 						pedOnGround = nearPed;
