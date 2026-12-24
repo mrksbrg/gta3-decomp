@@ -997,6 +997,24 @@ MakeRootPath(char *rootPath, int32 drive)
 	strcat(rootPath, ":\\");
 }
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+StartFast2DProvider(U32 &n, const uint8 &nNumberOfProviders)
+{
+	n = 0;
+		
+	while ( n < nNumberOfProviders )
+	{
+		if ( !strcmp(providers[n].name, "Miles Fast 2D Positional Audio") )
+		{
+			set_new_provider(n);
+			break;
+		}
+		n++;
+	}
+}
+#endif
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1325,17 +1343,8 @@ cSampleManager::Initialise(void)
 		_bSampmanInitialised = TRUE;
 
 #ifdef EXTERNAL_3D_SOUND
-		U32 n = 0;
-		
-		while ( n < m_nNumberOfProviders )
-		{
-			if ( !strcmp(providers[n].name, "Miles Fast 2D Positional Audio") )
-			{
-				set_new_provider(n);
-				break;
-			}
-			n++;
-		}
+		U32 n;
+		StartFast2DProvider(n, m_nNumberOfProviders);
 		
 		if ( n == m_nNumberOfProviders )
 		{
