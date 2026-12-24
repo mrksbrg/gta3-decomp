@@ -55,3 +55,4 @@ mac-053,src/renderer/WaterCannon.cpp,smell nested and complex functions,2026-12-
 mac-054,src/control/CarCtrlRemove.cpp,smell nested and complex functions,2026-12-24 03:30,794a4f0583,9.07,3,2026-12-24 03:30,007d1a0e21,9.66,kept
 mac-055,src/control/Script4World.cpp,function CTheScripts::AddToBuildingSwapArray,2026-12-24 03:30,d1bbb19dc8,8.57,2,2026-12-24 03:30,9bc06a1f31,9.12,kept
 mac-056,src/control/CarCtrlTraffic.cpp,smell nested and complex functions,2026-12-24 03:31,8831ab4a9d,8.15,3,2026-12-24 03:31,a6d534960b,8.41,kept
+mac-057,src/control/CarCtrlWeave.cpp,smell nested and complex functions,2026-12-24 03:32,da15d21d8f,7.78,,,,,open
