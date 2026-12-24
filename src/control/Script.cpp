@@ -453,6 +453,13 @@ ProcessActiveScripts(float timeStep)
 	}
 }
 
+static void
+CountDownFailedMission(void)
+{
+	if (CTheScripts::FailCurrentMission)
+		--CTheScripts::FailCurrentMission;
+}
+
 void CTheScripts::Process()
 {
 	if (CReplay::IsPlayingBack())
@@ -463,8 +470,7 @@ void CTheScripts::Process()
 	UpsideDownCars.UpdateTimers();
 	StuckCars.Process();
 	DrawScriptSpheres();
-	if (FailCurrentMission)
-		--FailCurrentMission;
+	CountDownFailedMission();
 	CountDownToMakePlayerUnsafe();
 	ResetTextCommands();
 
