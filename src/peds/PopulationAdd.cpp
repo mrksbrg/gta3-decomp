@@ -218,12 +218,6 @@ CheckDistanceWhenVisible(bool &farEnoughToAdd, const CVector &generatedCoors, co
 	}
 }
 
-static bool
-IsCopChosen(bool addCop, int decisionThreshold, const CZoneInfo &zoneInfo)
-{
-	return decisionThreshold < zoneInfo.copDensity || addCop;
-}
-
 void
 CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
 {
@@ -251,7 +245,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 
 	if (ms_nTotalPeds < maxPossiblePedsForArea || addCop) {
 		int decisionThreshold = CGeneral::GetRandomNumberInRange(0, 1000);
-		if (IsCopChosen(addCop, decisionThreshold, zoneInfo)) {
+		if (decisionThreshold < zoneInfo.copDensity || addCop) {
 			pedTypeToAdd = PEDTYPE_COP;
 			modelToAdd = ChoosePolicePedOccupation();
 		} else {
