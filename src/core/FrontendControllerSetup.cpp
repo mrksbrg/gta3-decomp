@@ -228,6 +228,13 @@ IsLongGermanAction(int language, int action)
 	return language == CMenuManager::LANGUAGE_GERMAN && (action == 20 || action == 21);
 }
 
+bool
+CMenuManager::IsMouseOnControlsList()
+{
+	return m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_LIST_LEFT + 2.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X + CONTSETUP_BOUND_COLUMN_WIDTH)
+	       && m_nMousePosY > MENU_Y(CONTSETUP_LIST_TOP + CONTSETUP_LIST_HEADER_HEIGHT) && m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_LIST_BOTTOM + 5.0f);
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -355,8 +362,7 @@ CMenuManager::DrawControllerSetupScreen()
 		&& m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_BACK_BOTTOM - CONTSETUP_BACK_HEIGHT)) || m_nCurrExLayer == HOVEROPTION_BACK) {
 		m_nHoverOption = HOVEROPTION_BACK;
 
-	} else if (m_nMousePosX > MENU_X_LEFT_ALIGNED(CONTSETUP_LIST_LEFT + 2.0f) && m_nMousePosX < MENU_X_LEFT_ALIGNED(CONTSETUP_COLUMN_3_X + CONTSETUP_BOUND_COLUMN_WIDTH)
-		&& m_nMousePosY > MENU_Y(CONTSETUP_LIST_TOP + CONTSETUP_LIST_HEADER_HEIGHT) && m_nMousePosY < SCREEN_SCALE_FROM_BOTTOM(CONTSETUP_LIST_BOTTOM + 5.0f)) {
+	} else if (IsMouseOnControlsList()) {
 		m_nHoverOption = HOVEROPTION_LIST;
 
 	} else {
