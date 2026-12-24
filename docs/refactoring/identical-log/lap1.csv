@@ -1123,3 +1123,6 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::MessageScreen,src/core/Frontend.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::DrawFrontEndNormal,src/core/FrontendBackground.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CMenuManager::DrawControllerScreenExtraText,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerScreenExtraText differs
+2026-12-24,,E,CMenuManager::DrawControllerScreenExtraText,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerScreenExtraText differs
+2026-12-24,,D,CMenuManager::PrintStats,src/core/FrontendPages.cpp,identical,19.44.35230,d06a7ceb3560,

@@ -121,6 +121,15 @@ CMenuManager::PrintBriefs()
 #endif
 }
 
+static float
+GetAlphaMultiplier(float distance, float length)
+{
+	if (distance / length < 0.0f)
+		return 0.0f;
+	else
+		return distance / length;
+}
+
 void
 CMenuManager::PrintStats()
 {
@@ -159,17 +168,11 @@ CMenuManager::PrintStats()
 
 			// But about to dim from top
 			if (y - MENU_Y(STATS_BOTTOM_MARGIN) < MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH)) {
-				if ((y - MENU_Y(STATS_BOTTOM_MARGIN)) / MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH) < 0.0f)
-					alphaMult = 0.0f;
-				else
-					alphaMult = (y - MENU_Y(STATS_BOTTOM_MARGIN)) / MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH);
+				alphaMult = GetAlphaMultiplier(y - MENU_Y(STATS_BOTTOM_MARGIN), MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH));
 
 			// About to dim from bottom
 			} else if (y > SCREEN_SCALE_FROM_BOTTOM(STATS_TOP_DIMMING_AREA_LENGTH) - MENU_Y(STATS_BOTTOM_DIMMING_AREA_LENGTH)) {
-				if ((SCREEN_SCALE_FROM_BOTTOM(STATS_BOTTOM_DIMMING_AREA_LENGTH) - y) / MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH) < 0.0f)
-					alphaMult = 0.0f;
-				else
-					alphaMult = (SCREEN_SCALE_FROM_BOTTOM(STATS_BOTTOM_DIMMING_AREA_LENGTH) - y) / MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH);
+				alphaMult = GetAlphaMultiplier(SCREEN_SCALE_FROM_BOTTOM(STATS_BOTTOM_DIMMING_AREA_LENGTH) - y, MENU_Y(STATS_TOP_DIMMING_AREA_LENGTH));
 			} else
 				alphaMult = 1.0f;
 
