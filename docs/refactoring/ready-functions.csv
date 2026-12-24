@@ -132,13 +132,15 @@ src/core/Cam.cpp,CCam::Process_Cam_On_A_String,8,8,1.00,0
 src/core/Cam.cpp,CCam::FixCamWhenObscuredByVehicle,6,5,0.83,0
 src/core/Cam.cpp,CCam::Process_Player_Fallen_Water,6,6,1.00,0
 src/core/EventList.cpp,CEventList::ReportCrimeForEvent,5,5,1.00,0
-src/core/SurfaceTable.cpp,CSurfaceTable::Initialise,8,8,1.00,0
+src/core/SurfaceTable.cpp,CSurfaceTable::Initialise,16,16,1.00,0
 src/core/World.cpp,CWorld::GetIsLineOfSightClear,30,16,0.53,0
 src/core/World.cpp,CWorld::TriggerExplosionSectorList,19,14,0.74,0
 src/core/World.cpp,CWorld::Process,16,13,0.81,0
 src/core/World.cpp,CWorld::ClearExcitingStuffFromArea,8,6,0.75,0
 src/core/World.cpp,CWorld::RepositionOneObject,8,7,0.88,0
 src/core/World.cpp,CWorld::FindObjectsKindaColliding,5,5,1.00,0
+src/core/Zones.cpp,CTheZones::GetZoneInfoForTimeOfDay,26,17,0.65,0
+src/core/Zones.cpp,CTheZones::Init,5,5,1.00,0
 src/entities/Physical.cpp,CPhysical::ProcessCollisionSectorList,34,22,0.65,0
 src/entities/Physical.cpp,CPhysical::ApplyCollision,33,25,0.76,0
 src/entities/Physical.cpp,CPhysical::ApplyFriction,17,14,0.82,0
@@ -150,6 +152,7 @@ src/math/Matrix.cpp,operator*,37,37,1.00,0
 src/math/Matrix.cpp,CMatrix::RotateZ,18,11,0.61,0
 src/math/Matrix.cpp,CMatrix::SetRotate,12,9,0.75,0
 src/math/Matrix.cpp,Invert,6,6,1.00,0
+src/modelinfo/VehicleModelInfo.cpp,CVehicleModelInfo::LoadVehicleColours,14,12,0.86,0
 src/objects/ObjectData.cpp,CObjectData::Initialise,22,19,0.86,0
 src/peds/Ped.cpp,CPed::ProcessControl,325,188,0.58,93
 src/peds/Ped.cpp,CPed::SetDirectionToWalkAroundObject,125,77,0.62,19
@@ -230,6 +233,8 @@ src/peds/PedFight.cpp,CPed::FightStrike,10,5,0.50,0
 src/peds/PedFight.cpp,CPed::InvestigateEvent,9,5,0.56,0
 src/peds/PedFight.cpp,CPed::SetAttack,6,3,0.50,0
 src/peds/PedFight.cpp,CPed::SpawnFlyingComponent,6,4,0.67,0
+src/peds/PedIK.cpp,CPedIK::MoveLimb,5,3,0.60,0
+src/peds/PedIK.cpp,CPedIK::RotateTorso,5,4,0.80,0
 src/peds/PedObjective.cpp,CPed::ProcessObjective,193,140,0.73,293
 src/peds/PedType.cpp,CPedType::LoadPedData,43,31,0.72,0
 src/peds/PedType.cpp,CPedStats::LoadPedStats,21,15,0.71,0

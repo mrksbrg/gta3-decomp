@@ -4,12 +4,13 @@ Written by `tools/refactoring/ready.py` from `function-scores.csv`. Tested: faul
 executes. Noticed: the replay differed. The replays here did not compare pictures, so faults that only
 change a drawing count as not noticed.
 
-71 files, 12035 faults tested, 7523 noticed (62%), 24 files under 50%.
+76 files, 12319 faults tested, 7631 noticed (61%), 25 files under 50%.
 
 | File | Tested | Noticed | Share |
 | --- | ---: | ---: | ---: |
 | src/control/Bridge.cpp | 24 | 0 | 0% |
-| src/renderer/Shadows.cpp | 37 | 3 | 8% |
+| src/renderer/Shadows.cpp | 75 | 6 | 8% |
+| src/rw/VisibilityPlugins.cpp | 25 | 2 | 8% |
 | src/renderer/Skidmarks.cpp | 131 | 15 | 11% |
 | src/extras/custompipes.cpp | 111 | 13 | 11% |
 | src/rw/Lights.cpp | 42 | 6 | 14% |
@@ -17,9 +18,10 @@ change a drawing count as not noticed.
 | src/objects/CutsceneHead.cpp | 10 | 2 | 20% |
 | src/rw/RwHelper.cpp | 33 | 8 | 24% |
 | src/renderer/WaterCannon.cpp | 115 | 28 | 24% |
-| src/renderer/WaterLevel.cpp | 19 | 5 | 26% |
+| src/renderer/WaterLevel.cpp | 75 | 21 | 28% |
 | src/modelinfo/ModelInfo.cpp | 96 | 27 | 28% |
 | src/core/Accident.cpp | 10 | 3 | 30% |
+| src/renderer/Weather.cpp | 38 | 12 | 31% |
 | src/extras/screendroplets.cpp | 150 | 52 | 34% |
 | src/core/Streaming.cpp | 150 | 55 | 36% |
 | src/core/References.cpp | 19 | 7 | 36% |
@@ -28,14 +30,15 @@ change a drawing count as not noticed.
 | src/modelinfo/SimpleModelInfo.cpp | 31 | 13 | 41% |
 | src/modelinfo/ClumpModelInfo.cpp | 18 | 8 | 44% |
 | src/vehicles/Floater.cpp | 56 | 25 | 44% |
-| src/core/Zones.cpp | 38 | 17 | 44% |
 | src/core/User.cpp | 17 | 8 | 47% |
 | src/core/Camera.cpp | 150 | 71 | 47% |
 | src/core/Frontend.cpp | 330 | 158 | 47% |
 | src/modelinfo/PedModelInfo.cpp | 20 | 10 | 50% |
 | src/modelinfo/TimeModelInfo.cpp | 4 | 2 | 50% |
+| src/modelinfo/VehicleModelInfo.cpp | 51 | 26 | 50% |
 | src/math/Matrix.cpp | 150 | 77 | 51% |
 | src/animation/CutsceneMgr.cpp | 77 | 40 | 51% |
+| src/core/Zones.cpp | 75 | 39 | 52% |
 | src/core/EventList.cpp | 32 | 17 | 53% |
 | src/collision/ColTriangle.cpp | 13 | 7 | 53% |
 | src/peds/PedFight.cpp | 150 | 82 | 54% |
@@ -44,6 +47,8 @@ change a drawing count as not noticed.
 | src/rw/TxdStore.cpp | 14 | 8 | 57% |
 | src/control/GameLogic.cpp | 108 | 62 | 57% |
 | src/core/CdStream_win.cpp | 22 | 13 | 59% |
+| src/peds/PedIK.cpp | 25 | 15 | 60% |
+| src/renderer/Particle.cpp | 5 | 3 | 60% |
 | src/control/PathFind.cpp | 150 | 91 | 60% |
 | src/peds/PlayerPed.cpp | 150 | 92 | 61% |
 | src/core/World.cpp | 150 | 93 | 62% |
@@ -78,4 +83,4 @@ change a drawing count as not noticed.
 | src/peds/PedChat.cpp | 35 | 31 | 88% |
 | src/audio/AudioCollision.cpp | 93 | 83 | 89% |
 | src/control/Curves.cpp | 47 | 46 | 97% |
-| src/core/SurfaceTable.cpp | 9 | 9 | 100% |
+| src/core/SurfaceTable.cpp | 18 | 18 | 100% |
