@@ -40,6 +40,20 @@ GrowForLowWheels(CColModel *colModel, float minz)
 		colModel->boundingSphere.radius = radius;
 }
 
+static void
+PlayCreak(CAutomobile *car, float maxDelta, float limitDiff, bool &setPrevRatio)
+{
+	float f = (maxDelta + limitDiff)/2.0f/limitDiff;
+	f = Clamp(f, 0.0f, 1.0f);
+	DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_3, f);
+	if(f < 0.4f || f > 0.6f)
+		setPrevRatio = true;
+	if(f < 0.25f)
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
+	else if(f > 0.75f)
+		DMAudio.PlayOneShot(car->m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
+}
+
 void
 CAutomobile::HydraulicControl(void)
 {
@@ -297,15 +311,7 @@ CAutomobile::HydraulicControl(void)
 
 		float limitDiff = extendedLowerLimit - normalLowerLimit;
 		if(limitDiff != 0.0f && Abs(maxDelta/limitDiff) > 0.01f){
-			float f = (maxDelta + limitDiff)/2.0f/limitDiff;
-			f = Clamp(f, 0.0f, 1.0f);
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_3, f);
-			if(f < 0.4f || f > 0.6f)
-				setPrevRatio = true;
-			if(f < 0.25f)
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
-			else if(f > 0.75f)
-				DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_1, 0.0f);
+			PlayCreak(this, maxDelta, limitDiff, setPrevRatio);
 		}
 	}
 
