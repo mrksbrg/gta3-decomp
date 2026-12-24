@@ -84,6 +84,12 @@ IsAgainstOneWayRoad(CCarPathLink* pNextLink, int32 curNode)
 	return pNextLink->pathNodeIndex == curNode ? pNextLink->numRightLanes == 0 : pNextLink->numLeftLanes == 0;
 }
 
+static CCarPathLink*
+GetConnectedCarLink(CPathNode* pPathNode, int32 link)
+{
+	return &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[link + pPathNode->firstLink]];
+}
+
 static void
 PickFirstOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nextLink)
 {
@@ -92,7 +98,7 @@ PickFirstOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& next
 	/* If we failed again, remove no U-turn limitation and remove randomness */
 	for (nextLink = 0; nextLink < pCurPathNode->numLinks; nextLink++) {
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
-		CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
+		CCarPathLink* pNextLink = GetConnectedCarLink(pCurPathNode, nextLink);
 		bool goingAgainstOneWayRoad = IsAgainstOneWayRoad(pNextLink, curNode);
 		if (!goingAgainstOneWayRoad) {
 			CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
@@ -200,7 +206,7 @@ PickRandomOpenNode(CVehicle* pVehicle, int32 prevNode, int32 curNode, int16& nex
 			break;
 		nextLink = CGeneral::GetRandomNumber() % pCurPathNode->numLinks;
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
-		CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
+		CCarPathLink* pNextLink = GetConnectedCarLink(pCurPathNode, nextLink);
 		goingAgainstOneWayRoad = IsAgainstOneWayRoad(pNextLink, curNode);
 	}
 	return attempt;
@@ -287,7 +293,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 		nextLink = CGeneral::GetRandomNumber() % totalLinks;
 		pVehicle->AutoPilot.m_nNextRouteNode = ThePaths.ConnectedNode(nextLink + pCurPathNode->firstLink);
 		direction = FindPathDirection(prevNode, curNode, pVehicle->AutoPilot.m_nNextRouteNode);
-		pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
+		pNextLink = GetConnectedCarLink(pCurPathNode, nextLink);
 		goingAgainstOneWayRoad = IsAgainstOneWayRoad(pNextLink, curNode);
 	}
 	if (attempt >= ATTEMPTS_TO_FIND_NEXT_NODE) {
@@ -297,7 +303,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 		PickFirstOpenNode(pVehicle, prevNode, curNode, nextLink);
 	}
 	pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
-	pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurPathNode->firstLink]];
+	pNextLink = GetConnectedCarLink(pCurPathNode, nextLink);
 	if (prevNode == pVehicle->AutoPilot.m_nNextRouteNode){
 		/* We can no longer shift vehicle without physics if we have to turn it around. */
 		pVehicle->SetStatus(STATUS_PHYSICS);
@@ -466,7 +472,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 			;
 	}
 	CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
-	CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurNode->firstLink]];
+	CCarPathLink* pNextLink = GetConnectedCarLink(pCurNode, nextLink);
 	CCarPathLink* pCurLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
 	AdvanceRouteNode(pVehicle);
 	pVehicle->AutoPilot.m_nNextRouteNode = newNextNode;
@@ -522,7 +528,7 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 	pVehicle->AutoPilot.RemoveOnePathNode();
 	AdvanceToNextLink(pVehicle);
 	int nextLink = FindLinkToNode(pCurNode, pVehicle);
-	CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[ThePaths.m_carPathConnections[nextLink + pCurNode->firstLink]];
+	CCarPathLink* pNextLink = GetConnectedCarLink(pCurNode, nextLink);
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = ThePaths.m_carPathConnections[nextLink + pCurNode->firstLink];
 	int8 lanesOnNextNode = SetNextDirectionAndCountLanes(pVehicle, pNextLink, curNode);
 	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirX();
