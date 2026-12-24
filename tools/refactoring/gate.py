@@ -50,6 +50,7 @@ import randoms  # noqa: E402
 import machine  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
+import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 import wrapped  # noqa: E402
@@ -577,6 +578,10 @@ def check_texts(lane, commits):
             why = splits.recheck(c)
             if why:
                 bad.append((c, "not a pure move: " + why))
+        if shared.is_one(identical.message(c)):
+            why, _ = shared.check(guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split(), c + "^", c)
+            if why:
+                bad.append((c, "not a copied helper that may be shared: " + "; ".join(why[:4])))
         if dead.is_one(identical.message(c)) and c not in same:  # those are looked at with their compiled code
             try:
                 dead.check(guard.git("diff", "--name-only", c + "^", c, "--", "src").split(), c + "^", c)

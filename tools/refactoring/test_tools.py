@@ -88,6 +88,23 @@ int main(int c, char **v) {
 """
 
 
+def setUpModule():
+    """What the tools keep for their next call goes to a folder of the tests' own."""
+    import replayed
+    global kept
+    kept = replayed.KEPT, tempfile.mkdtemp()
+    for f in os.listdir(kept[0]) if os.path.isdir(kept[0]) else ():
+        if re.match(r"switches-\w+\.json$", f):  # the real table takes a minute to make
+            shutil.copy(os.path.join(kept[0], f), kept[1])
+    replayed.KEPT = kept[1]
+
+
+def tearDownModule():
+    import replayed
+    replayed.KEPT = kept[0]
+    shutil.rmtree(kept[1], ignore_errors=True)
+
+
 class Scan(unittest.TestCase):
     def test_functions(self):
         self.assertEqual([f.name for f in cppscan.functions(SRC)], ["CFoo::Tick", "CFoo::CFoo"])
@@ -227,6 +244,61 @@ class Identical(unittest.TestCase):
         self.assertEqual(identical.differences(go(old), go(old.replace("if(a){ g(0); }", "if(a) g(0);"))), [])
         shared = old.replace(one, "\tstatic int n;\n" + one.replace("static int n; ", "")).replace(two, two.replace("static int n; ", ""))
         self.assertNotEqual(identical.differences(go(old), go(shared)), [])
+
+    MILES = "src/audio/sampman_miles.cpp"
+    MSS = "#ifdef AUDIO_MSS\n#include <windows.h>\n#include \"mss.h\"\nint gTotal;\nint Load(int a, int b)\n{\n\tif(a > 1 && b > 2)\n\t\tgTotal += AIL_startup() * a - b;\n" \
+          "\treturn gTotal;\n}\nint Other(int a)\n{\n\treturn a * 7 + AIL_startup();\n}\n#endif\n"
+
+    def compared(self, old, new, rows=None, **patches):
+        """identical.check of {file: text} before and after; `rows`: the recorded splits."""
+        import splits
+        rows = {f: {"new_file": f, "original": o} for f, o in (rows or {}).items()}
+        with tempfile.TemporaryDirectory() as d:
+            for side, files in (("old", old), ("new", new)):
+                for f, text in files.items():
+                    os.makedirs(os.path.dirname(os.path.join(d, side, f)), exist_ok=True)
+                    identical.write(os.path.join(d, side, f), text)
+            with mock.patch.object(identical, "snapshot", lambda c: os.path.join(d, c)), mock.patch.object(splits, "load", lambda tip=None: rows), \
+                    mock.patch.object(splits, "split_problem", lambda *a: None):
+                return identical.check(compiler(), sorted(set(old) | set(new)), "old", "new")
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_a_file_the_played_build_leaves_empty(self):
+        """sampman_miles.cpp is compared as AUDIO_MSS sees it, and stays empty for the game."""
+        old, miles = self.MSS, self.MILES
+        helper = old.replace("int Load(", "static bool Both(int a, int b)\n{\n\treturn a > 1 && b > 2;\n}\nint Load(").replace("if(a > 1 && b > 2)", "if(Both(a, b))")
+        self.assertIn("AUDIO_MSS instead of AUDIO_OAL", self.compared({miles: old}, {miles: helper}))
+        wrong = {"another operator": old.replace("a > 1", "a >= 1"), "differs": helper.replace("b > 2;", "b < 2;"),
+                 "no longer empty": old + "int gLeft = 3;\n"}
+        for name, text in wrong.items():
+            with self.subTest(name), self.assertRaises(identical.Refused):
+                self.compared({miles: old}, {miles: text})
+        with self.assertRaisesRegex(identical.Refused, "does not compile with AUDIO_MSS"):
+            self.compared({miles: old.replace("AIL_startup() *", "AIL_none() *")}, {miles: old})
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_a_file_split_off_an_empty_one(self):
+        old, miles, new = self.MSS, self.MILES, "src/audio/sampman_miles_other.cpp"
+        i, j = old.index("int Other("), old.index("#endif")
+        other = "#ifdef AUDIO_MSS\n#include <windows.h>\n#include \"mss.h\"\n" + old[i:j] + "#endif\n"
+        self.assertIn("AUDIO_MSS", self.compared({miles: old}, {miles: old[:i] + old[j:], new: other}))
+        with self.assertRaisesRegex(identical.Refused, "Other differs"):
+            self.compared({miles: old}, {miles: old[:i] + old[j:], new: other.replace("* 7", "* 6")})
+        # a later step in the new file is known by the recorded split; without it, it counts as switched off
+        later = other.replace("a * 7 + AIL_startup()", "AIL_startup() * 0 + a")
+        with self.assertRaisesRegex(identical.Refused, "not the same code"):
+            self.compared({new: other}, {new: later}, {new: miles})
+        self.assertEqual((identical.other_home(miles), identical.other_home("src/audio/sampman_oal.cpp")), (miles, None))
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_options_of_every_other_file(self):
+        cc = compiler()
+        cc.learn([], None)
+        self.assertEqual(cc.options("src/audio/sampman_oal.cpp"), cc.options("src/audio/sampman_oal.cpp", True))
+        self.assertIn("AUDIO_OAL", cc.options("src/audio/sampman_oal.cpp"))
+        self.assertNotIn("AUDIO_OAL", cc.options(self.MILES))
+        self.assertIn("with AUDIO_MSS instead of AUDIO_OAL)", identical.trailer(cc, files=[self.MILES]))
+        self.assertNotIn("AUDIO", identical.trailer(cc, files=["src/audio/sampman_oal.cpp"]))
 
     def test_switched_off_code(self):
         a, seen = self.OLD, {2, 3, 4, 5, 6}
@@ -766,6 +838,61 @@ class Series(unittest.TestCase):
                      ("win-001", "CPed::Wait", ["src/peds/Ped.cpp"], []), ("win-001", "CPed::Wait", ["src/peds/Ped.cpp"], None, 20)):
             self.assertIsNotNone(self.ask(*args), args)
 
+    def test_better(self):
+        for start, now, fine in (([8.0], [8.1], 1), ([8.0], [8.0], 0), ([8.0, 9.0], [8.0, 9.5], 1), ([8.0, 9.0], [7.9, 9.9], 0), ([8.0, 9.0], [8.0, 9.0], 0), ([8.0, 9.0], [9.0], 0)):
+            self.assertEqual(series.better(start, now), bool(fine), (start, now))
+        self.assertEqual(series.scores_of(series.in_words([8.25, 10.0])), [8.25, 10.0])
+        self.assertEqual(series.in_words(8.25), "8.25")
+
+    def test_the_files_of_a_copied_helper(self):
+        text = {"a": Copied.A, "b": Copied.B, "c": "int x;\n"}.get
+        ask = lambda name, files: series.not_all_copies(name, files, [["a", "b", "c"]], text)  # noqa: E731
+        self.assertIsNone(ask("Twice", ["a", "b"]))
+        self.assertIn("have a copy of Twice: a, b", ask("Twice", ["a"]))
+        self.assertIn("have a copy of Twice: a, b", ask("Twice", ["a", "b", "c"]))
+        self.assertIn("no static function", ask("CPed::F", ["a", "b"]))
+
+    def test_a_series_over_several_files(self):
+        """Opened, stepped and closed in a repository of its own: kept, and undone."""
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t"] + list(a), cwd=d, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)  # noqa: E731
+            put = lambda f, t: (os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True), identical.write(os.path.join(d, f), t))  # noqa: E731
+            git("init", "-q")
+            for k, v in (("user.name", "t"), ("user.email", "t@t"), ("core.autocrlf", "false")):
+                git("config", k, v)
+            more = "static int\nOnce(int a)\n{\n\treturn a;\n}\n\n"
+            for f, t in (("a", Copied.A), ("b", Copied.B), ("c", "int x;\n")):
+                put("src/%s.cpp" % f, (more + t.replace("return a * 2", "return Once(a) * 2")))
+            git("add", ".")
+            git("commit", "-q", "-m", "start")
+            with mock.patch.object(machine, "REPO", d), mock.patch.object(guard, "REPO", d), mock.patch.object(machine, "LANE", "win"):
+                files = ["src/a.cpp", "src/b.cpp"]
+                for now, result in (([8.0, 9.5], "kept"), ([7.0, 9.5], "undone")):
+                    row = series.do_open(" ".join(files), "helper Twice", [8.0, 9.0])
+                    sid = row["id"]
+                    self.assertIn("is open in", series.problem(None, "X", ["src/b.cpp"]))
+                    self.assertIsNone(series.problem(None, "X", ["src/c.cpp"]))
+                    self.assertIsNone(series.problem(sid, "Twice", files))
+                    self.assertIsNone(series.problem(sid, "Once", files), "it calls this one")
+                    self.assertIn("not CPed::F", series.problem(sid, "CPed::F", files))
+                    self.assertIn("is for", series.problem(sid, "Twice", files + ["src/c.cpp"]))
+                    header = "src/aShared%s.h" % result
+                    put(header, "#pragma once\n")
+                    self.assertIn("is for", series.problem(sid, "Twice", files + [header]), "nobody includes it")
+                    before = {f: open(os.path.join(d, f)).read() for f in files}
+                    for f in files:
+                        put(f, "#include \"%s\"\n" % os.path.basename(header) + before[f])
+                    self.assertIsNone(series.problem(sid, "Twice", files + [header]))
+                    git("add", "src")
+                    git("commit", "-q", "-m", "step\n\nSeries: " + sid)
+                    row = series.do_close(now)
+                    self.assertEqual((row["result"], row["steps"], row["end_score"]), (result, "1", series.in_words(now)))
+                    self.assertEqual(open(os.path.join(d, files[0])).read() == before[files[0]], result == "undone")
+                    self.assertEqual(os.path.exists(os.path.join(d, header)), result == "kept")
+            for folder, _, names in os.walk(d):  # git's objects are read-only, and then Windows deletes none
+                for n in names:
+                    os.chmod(os.path.join(folder, n), 0o600)
+
 
 class PickRuns(unittest.TestCase):
     def test_greedy(self):
@@ -951,6 +1078,149 @@ class Order(unittest.TestCase):
                 self.assertIn("left to the replays: F", order.check(None, "", "", "a.cpp", text, ["b.cpp"], "HEAD"))
             with mock.patch.object(order, "runs_at", lambda *a: 0), self.assertRaises(identical.Refused):
                 order.check(None, "", "", "a.cpp", text, ["b.cpp"], "HEAD")
+
+
+class Copied(unittest.TestCase):
+    """Copies of a static helper that a split has made."""
+    A = "static int\nTwice(int a, CPed *ped)\n{\n\treturn a * 2; // both\n}\n\nvoid\nCPed::F(void)\n{\n\tg(Twice(1, this));\n}\n"
+    B = A.replace("CPed::F", "CPed::G")
+
+    def drifting(self, new, old=None):
+        import copied
+        old = old or {"a.cpp": self.A, "b.cpp": self.B}
+        with mock.patch.object(copied.guard, "git", lambda *a: old.get(a[1].split(":", 1)[1])), \
+                mock.patch.object(copied.splits, "text_of", lambda f, tip=None: new.get(f, old[f])):
+            return copied.drifting(sorted(new), among=[sorted(old)])
+
+    def test_one_copy_changes(self):
+        other = self.A.replace("a * 2", "a + a")
+        self.assertEqual(self.drifting({"a.cpp": other}), [("Twice", "a.cpp", ["b.cpp"])])
+        self.assertEqual(self.drifting({"a.cpp": other, "b.cpp": self.B.replace("a * 2", "a + a")}), [])
+        self.assertEqual(len(self.drifting({"a.cpp": other, "b.cpp": self.B.replace("a * 2", "2 * a")})), 2)
+
+    def test_what_is_no_drifting(self):
+        self.assertEqual(self.drifting({"a.cpp": self.A.replace("g(Twice", "h(Twice")}), [], "another function changed")
+        self.assertEqual(self.drifting({"a.cpp": self.A.replace("// both", "").replace("return a", "return  a")}), [], "comments and spaces")
+        self.assertEqual(self.drifting({"a.cpp": self.A[self.A.index("void\nCPed"):]}), [], "no longer there")
+        apart = {"a.cpp": self.A, "b.cpp": self.B.replace("a * 2", "a + a")}
+        self.assertEqual(self.drifting({"a.cpp": self.A.replace("a * 2", "a + a")}, apart), [], "back to the same text")
+        self.assertEqual(self.drifting({"a.cpp": self.A.replace("a * 2", "2 * a")}, apart), [], "they did not agree before")
+        three = dict(apart, **{"c.cpp": self.B})
+        self.assertEqual(self.drifting({"a.cpp": self.A.replace("a * 2", "a + a")}, three), [("Twice", "a.cpp", ["c.cpp"])], "one agreed")
+
+    def test_which_functions_are_copies(self):
+        import copied
+        text = lambda f: {"a": self.A, "b": self.B}[f]  # noqa: E731
+        self.assertEqual([k[0] for k in copied.copies(["a", "b"], text)], ["Twice"])
+        for old, new in (("static int", "int"), ("static int", "static inline int"), ("int a,", "float a,"), ("Twice", "CPed::Twice")):
+            self.assertFalse(copied.copies(["a", "b"], lambda f: text(f).replace(old, new) if f == "b" else text(f)), new)
+        self.assertTrue(copied.copies(["a", "b"], lambda f: text(f).replace("int a,", "int n,") if f == "b" else text(f)), "another parameter name")
+        self.assertEqual(copied.types(copied.cppscan.functions("static void\nF(CPed *p, float v[3], const CVector &a, void (*f)(int, int), int n = 3)\n{\n}\n")[0]),
+                         ["CPed *", "float [3]", "const CVector &", "void (*f)(int, int)", "int"])
+
+
+class Shared(unittest.TestCase):
+    """Recipe H: one copy loses `static`, the others go, a header declares it."""
+    COPY = "static int\nTwice(int a, CPed *ped)\n{\n\tif(ped)\n\t\treturn a * 2;\n\treturn 0;\n}\n\n"
+    TOP = "#include \"common.h\"\n"
+    F = "int\nF(CPed *p)\n{\n\treturn Twice(1, p);\n}\n"
+    HEADER = "#pragma once\n\nint Twice(int a, CPed *ped);\n"
+
+    def texts(self, **change):
+        """(before, after, header) of a proper step; `change`: the same change in both sides of a file."""
+        old = {"a.cpp": self.TOP + self.COPY + self.F, "b.cpp": self.TOP + self.COPY + self.F.replace("F(", "G(")}
+        inc = self.TOP + "#include \"aShared.h\"\n"
+        new = {"a.cpp": inc + self.COPY.replace("static ", "") + self.F, "b.cpp": inc + self.F.replace("F(", "G(")}
+        return old, new, self.HEADER
+
+    def problems(self, old, new, header, old_header=""):
+        import shared
+        found, there = shared.in_text(old, new, header, old_header)
+        return "; ".join(found or shared.rest(old, new, there, "aShared.h"))
+
+    def test_a_proper_step(self):
+        self.assertEqual(self.problems(*self.texts()), "")
+
+    def test_what_the_text_must_not_do(self):
+        both = lambda side, a, b: {f: t.replace(a, b) for f, t in side.items()}  # noqa: E731
+        old, new, header = self.texts()
+        one = lambda side, f, a, b: dict(side, **{f: side[f].replace(a, b)})  # noqa: E731
+        cases = [
+            ("copies are not the same", one(old, "b.cpp", "a * 2", "a + a"), new, header),
+            ("not the text of the copies", old, one(new, "a.cpp", "a * 2", "a + a"), header),
+            ("static variable", both(old, "{\n\tif(ped)", "{\n\tstatic int n;\n\tif(ped)"), both(new, "{\n\tif(ped)", "{\n\tstatic int n;\n\tif(ped)"), header),
+            ("default argument", both(old, "CPed *ped)", "CPed *ped = 0)"), both(new, "CPed *ped)", "CPed *ped = 0)"), header.replace("ped)", "ped = 0)")),
+            ("under an #if", both(old, self.COPY, "#ifdef X\n" + self.COPY + "#endif\n"), both(new, self.COPY.replace("static ", ""), "#ifdef X\n" + self.COPY.replace("static ", "") + "#endif\n"), header),
+            ("declares for itself: a", one(old, "b.cpp", self.TOP, self.TOP + "#define a 3\n"), one(new, "b.cpp", "#include \"aShared.h\"\n", "#include \"aShared.h\"\n#define a 3\n"), header),
+            ("declare each shared helper once", old, new, header.replace("int a", "float a")),
+            ("declare each shared helper once", old, new, header + "int Other(void);\n"),
+            ("may hold only declarations", old, new, header + "#define A 1\n"),
+            ("#pragma once", old, new, header.replace("#pragma once\n", "")),
+            ("left without `static`", old, one(new, "b.cpp", self.F.replace("F(", "G("), self.COPY.replace("static ", "") + self.F.replace("F(", "G(")), header),
+            ("something else changes", old, one(new, "b.cpp", "Twice(1", "Twice(2"), header),
+            ("has to include aShared.h once", old, one(new, "b.cpp", "#include \"aShared.h\"\n", ""), header),
+            ("after its other #includes", old, one(new, "b.cpp", self.TOP + "#include \"aShared.h\"\n", "#include \"aShared.h\"\n" + self.TOP), header),
+            ("other #defines", one(old, "b.cpp", self.TOP, "#define W\n" + self.TOP), one(new, "b.cpp", self.TOP, "#define W\n" + self.TOP), header),
+            ("a file without a copy", dict(old, **{"c.cpp": self.F}), dict(new, **{"c.cpp": self.F + self.F}), header),
+            ("no helper is shared", old, old, header)]
+        for why, a, b, h in cases:
+            with self.subTest(why):
+                self.assertIn(why, self.problems(a, b, h))
+
+    def test_a_helper_that_calls_another(self):
+        old, new, header = self.texts()
+        more = "static int\nOnce(int a)\n{\n\treturn a;\n}\n\n"
+        change = lambda side: {f: t.replace("return a * 2", "return Once(a) * 2") for f, t in side.items()}  # noqa: E731
+        old = {f: t.replace("static int\nTwice", more + "static int\nTwice") for f, t in change(old).items()}
+        kept = {f: t.replace("aShared.h\"\n", "aShared.h\"\n" + more) for f, t in change(new).items()}
+        self.assertIn("declares for itself: Once", self.problems(old, kept, header))
+        both = dict(change(new), **{"a.cpp": kept["a.cpp"].replace(more, more.replace("static ", ""))})
+        self.assertEqual(self.problems(old, both, header + "int Once(int a);\n"), "")
+        # one after the other works too, the header then grows
+        first = {"a.cpp": old["a.cpp"].replace(self.TOP, self.TOP + "#include \"aShared.h\"\n").replace(more, more.replace("static ", "")),
+                 "b.cpp": old["b.cpp"].replace(self.TOP, self.TOP + "#include \"aShared.h\"\n").replace(more, "")}
+        h = "#pragma once\n\nint Once(int a);\n"
+        self.assertEqual(self.problems(old, first, h), "")
+        self.assertEqual(self.problems(first, both, h + header.split("\n\n")[1], h), "")
+        self.assertIn("lost a declaration", self.problems(first, both, header, h))
+
+    def test_the_name_elsewhere(self):
+        import shared
+        look = lambda text: shared.elsewhere({"Twice"}, {"a.cpp"}, lambda n: {"a.cpp": "int Twice;", "c.cpp": text})  # noqa: E731
+        for text in ("static int Twice(float a);", "int Twice;", "#define Twice 2"):
+            self.assertTrue(look(text), text)
+        for text in ("int TwiceAsMuch;", "// Twice", "p->Twice();"):
+            self.assertFalse(look(text), text)
+
+    def test_every_line_and_call_is_executed(self):
+        import replayed
+        import shared
+        old, new, header = self.texts()
+        there = shared.in_text(old, new, header)[1]
+        ran = lambda lines: {n: replayed.Known(frozenset({"r1"}), True, frozenset({"r1"})) for n in lines}  # noqa: E731
+        go = lambda a, b: [x[:2] for x in shared.executed(old, there, lambda f: ran(a if f == "a.cpp" else b))[0]]  # noqa: E731
+        with mock.patch.object(replayed, "compiled_text", lambda t, rel: t):
+            everything = range(1, 20)
+            self.assertEqual(go(everything, everything), [])
+            self.assertEqual(go(set(everything) - {6}, everything), [], "the other copy runs this line")
+            self.assertEqual(go(set(everything) - {6}, set(everything) - {6}), [("a.cpp", 6)])
+            self.assertEqual(go(everything, set(everything) - {13}), [("b.cpp", 13)], "a call")
+
+    @unittest.skipUnless(compiler(), "no Windows build here")
+    def test_the_compiled_copies(self):
+        import shared
+        cc = compiler()
+        see = lambda t: identical.compile_text(cc, "src/peds/Ped.cpp", ("struct CPed { int m; };\n" + re.sub(r"#.*", "", t)).encode(), identical.pieces, " /Od")  # noqa: E731
+        declared = lambda t: "int Twice(int a, CPed *ped);\n" + t  # noqa: E731
+        old, new, header = self.texts()
+        there = shared.in_text(old, new, header)[1]
+        a, b = {f: see(t) for f, t in old.items()}, {f: see(declared(t)) for f, t in new.items()}
+        self.assertEqual(shared.compiled(a, b, there), [])
+        # the same words, but another type behind them in one file
+        other = dict(a, **{"b.cpp": see("typedef float R;\n" + old["b.cpp"].replace("static int", "static R"))})
+        self.assertTrue(shared.compiled(other, b, there))
+        self.assertIn("F differs in a.cpp", " ".join(shared.compiled(a, dict(b, **{"a.cpp": see(declared(new["a.cpp"].replace("Twice(1", "Twice(3")))}), there)))
+        self.assertIn("not one shared function", " ".join(shared.compiled(a, a, there)))
 
 
 class Splits(unittest.TestCase):
@@ -1217,10 +1487,36 @@ class Early(unittest.TestCase):
 
     def refused(self, *a):
         found = self.differ(*a)
-        self.assertTrue(found and "at its call, before" in found[0], found)
+        self.assertTrue(any("at its call, before" in f for f in found), found)
 
     def accepted(self, *a):
         self.assertEqual(self.differ(*a), [])
+
+    def test_read_where_it_was_skipped(self):
+        """A value that is given to a helper is read even where the helper does not use it."""
+        use = self.USE % ("CObj *a, int v, int n", "\tif(%s)\n\t\tShow(v);\n\tDone();\n")
+        for before, test, given, bad in (("", "n > 1", "a->b", "may be nil"), ("", "a", "a->b", "may be nil"), ("", "a && n > 1", "a->b->c", "may be nil"),
+                                         ("\tn += a->d;\n", "n > 1", "a->b", ""), ("\tif(!a)\n\t\treturn;\n", "n > 1", "a->b", ""), ("\tif(a == nil)\n\t\treturn;\n", "n > 1", "a->b", ""),
+                                         ("\tif(a)\n\t\treturn;\n", "n > 1", "a->b", "may be nil"), ("\tif(n && a->d)\n\t\tn++;\n", "n > 1", "a->b", "may be nil"),
+                                         ("\tn += a->d;\n\ta = Next(n);\n", "n > 1", "a->b", "may be nil"), ("", "a->d", "a->b", ""), ("", "n > 1", "*q", "may be nil"),
+                                         ("", "n > 0", "10 / n", "may be 0"), ("", "n > 0", "10 / 2", ""), ("", "n > 1", "aList[n]", "may be no index"), ("", "n > 1", "aList[2]", ""),
+                                         ("", "n > 1", "Random()", "is called"), ("", "n > 1", "p.x", ""), ("", "n > 1", "Abs(n)", "")):
+            before = "\tint *q = Get();\n" * ("q" in given) + before
+            old = before + "\tif(%s)\n\t\tShow(%s);\n\tDone();\n" % (test, given)
+            found = self.differ(old, before + "\tUse(a, %s, n);\n" % given, use % test)
+            self.assertEqual(bool(found), bool(bad), (before, test, given, found))
+            if bad:
+                self.assertIn(bad, found[0])
+
+    def test_a_new_variable_read_where_it_was_skipped(self):
+        self.assertTrue(self.differ("\tif(n > 1)\n\t\tShow(a->b);\n\tDone();\n", "\tint v = a->b;\n\tif(n > 1)\n\t\tShow(v);\n\tDone();\n", ""))
+
+    def test_the_old_helper_was_given_the_same(self):
+        import logic
+        helper = "static void\nUse(CObj *a, int v, int n)\n{\n\tif(n > 1)\n\t\tShow(v);\n\tDone();%s\n}\n"
+        body = self.F % "\tUse(a, a->b, n);\n%s"
+        both = "static void\nEnd(int n)\n{\n\tone(n);\n\ttwo(n);\n}\n"
+        self.assertEqual(logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (helper % "\n\tone(n);\n\ttwo(n);" + body % "", both + helper % "\n\tEnd(n);" + body % "")}), [])
 
     def test_an_object_built_once_for_all_rounds(self):
         old = "\tfor(int i = 0; i < n; i++)\n\t\tScan(i, CColLine(p, a->to), out);\n\tDone();\n"
@@ -1251,6 +1547,64 @@ class Early(unittest.TestCase):
                 (self.accepted if fine else self.refused)(between + "\tShow(a->b);\n", "\tUse(a, n, out, a->b);\n",
                                                           self.USE % ("CObj *a, int n, CVector &out, int b", between + "\tShow(b);\n"))
 
+    def test_a_function_that_only_reads(self):
+        """IsDebugOn() of ShowMarkerForDebugging: its definition says that it changes nothing."""
+        old, new = "\tif(IsOn())\n\t\tShow(a->Get());\n", "\tUse(a->Get());\n"
+        helper = self.USE % ("const CVector &v", "\tif(IsOn())\n\t\tShow(v);\n")
+        for define, fine in (("static bool IsOn() { return bOn; }\n", 1), ("static bool IsOn() { return bOn; }\nstatic bool IsOn(int n) { return n == 1; }\n", 1), ("", 0),
+                             ("bool IsOn();\n", 0), ("static bool IsOn() { nAsked++; return bOn; }\n", 0), ("static bool IsOn() { return Ask(); }\n", 0),
+                             ("struct S { virtual bool IsOn() { return bOn; } };\n", 0), ("static bool IsOn() { return bOn; }\nstatic bool IsOn(int n) { bOn = n; return n; }\n", 0),
+                             ("#ifdef A\nstatic bool IsOn() { return bOn; }\n#else\nstatic bool IsOn() { return bOn = true; }\n#endif\n", 0),
+                             ("#define IsOn() (bOn)\n", 1), ("#define IsOn() Ask()\n", 1), ("#ifdef A\n#define IsOn() Ask()\n#endif\nstatic bool IsOn() { return bOn; }\n", 0)):
+            import logic
+            f = define + "\n%s" + self.F
+            found = logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (f % ("", "\ta->c;\n\tn = a->d;\n" + old), f % (helper, "\ta->c;\n\tn = a->d;\n" + new))})
+            self.assertEqual(any("before IsOn()" in x for x in found), not fine, (define, found))
+
+    def test_a_store_to_another_name(self):
+        """CopyUsedIndices: EntityIndicesUsed++ cannot change TempEntityIndicesUsed. A store through a pointer or a
+        reference may, and so may one to anything whose type is not known to be a plain number."""
+        import logic
+        for declared, store, given, fine in (("int nQTemp;\nint nQUsed;\n", "nQUsed++;", "nQTemp", 1), ("int nQTemp, nQUsed;\n", "nQUsed = 1;", "nQTemp", 1), ("int nQTemp;\n", "nQUsed++;", "nQTemp", 0),
+                                             ("int nQTemp;\nint nQUsed;\n", "nQTemp++;", "nQTemp", 0), ("int nQTemp;\nint *nQUsed;\n", "*nQUsed = 1;", "nQTemp", 0),
+                                             ("int nQTemp;\nint *nQUsed;\n", "nQUsed[1] = 1;", "nQTemp", 0), ("int nQTemp;\nint nQUsed[9];\n", "nQUsed[n] = 1;", "nQTemp", 1),
+                                             ("int nQTemp;\nint &nQUsed;\n", "nQUsed = 1;", "nQTemp", 0), ("int nQTemp;\nCObj nQUsed;\n", "nQUsed = 1;", "nQTemp", 0),
+                                             ("int nQTemp;\nint nQUsed;\n", "nQUsed = Next();", "nQTemp", 0), ("int *nQTemp;\nint nQUsed;\n", "nQUsed = 1;", "*nQTemp", 0),
+                                             ("int nQTemp;\nunion { int nQUsed; int nQOther; };\n", "nQUsed = 1;", "nQTemp", 0), ("int nQTemp;\nint nQUsed;\n", "out.x = 1;", "nQTemp", 0),
+                                             ("int nQTemp[9];\nint nQUsed;\n", "nQUsed = 1;", "nQTemp[2]", 1), ("int *nQTemp;\nint nQUsed;\n", "nQUsed = 1;", "nQTemp", 1),
+                                             ("int *nQTemp;\nint nQUsed;\n", "nQUsed = 1;", "nQTemp[2]", 0), ("int nQTemp;\nint *nQUsed;\n", "nQUsed = nil;", "nQTemp", 0), ("int nQTemp[9];\nint nQUsed;\n", "nQTemp[n] = 1;", "nQTemp[2]", 0),
+                                             ("struct S { int nQTemp; };\nstruct T { int nQUsed; };\n", "nQUsed = 1;", "a->nQTemp", 1)):
+            f = declared + "\n%s" + self.F
+            body = "\t%s\n\tShow(%%s);\n" % store
+            found = logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (f % ("", "\tn = a->d;\n" + body % given), f % (self.USE % ("CObj *a, CVector &out, int n, int t", body % "t"), "\tn = a->d;\n\tUse(a, out, n, %s);\n" % given))})
+            self.assertEqual(not found, bool(fine), (declared, store, given, found))
+
+    def test_a_value_that_is_handed_on_in_time(self):
+        """MarkNeighbour(from, to) calls TestLine(CVector, CVector), which copies them, as it did before."""
+        import logic
+        for kind, given, by, before, fine in (("int v", "a->b + 1", "const int &w", "", 1), ("int v", "a->b + 1", "const int &w", "\tOther();\n", 0),
+                                              ("const int &v", "a->b + 1", "const int &w", "", 1), ("const int &v", "a->b", "const int &w", "", 1),
+                                              ("const int &v", "a->b", "int w", "", 0), ("int v", "a->b", "int w", "", 1)):
+            f = "static bool\nLine(%s, int n)\n{\n\tif(n > 1)\n\t\tOther();\n\treturn v > n;\n}\n\n" % kind + "%s" + self.F
+            start, use = "\tn = a->d;\n", before + "\tif(Line(%s, n))\n\t\tDone();\n"
+            new = f.replace("return v > n", "return (v) > n") % (self.USE % (by + ", int n", use % "w"), start + "\tUse(%s, n);\n" % given)
+            found = logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (f % ("", start + use % given), new)})
+            self.assertEqual(any("Use gets" in x and "before" in x for x in found), not fine, (kind, given, by, before, found))
+            self.assertTrue(found or fine)
+
+    def test_a_macro_of_the_file(self):
+        """MarkIfReached: MEM(x, y, z) is an element of an array, and it is written after the last use of the vector."""
+        import logic
+        for macro, fine in (("#define MEM(x) pMem[(x) + 1]\n", 1), ("", 0), ("#define MEM(x) Next(x)\n", 0), ("#ifdef A\n#define MEM(x) pMem[(x) + 1]\n#endif\n", 0)):
+            f = macro + "\n%s" + self.F
+            body = "\tif(!(MEM(n) & 1) && !Test(%s))\n\t\tMEM(n) |= 1;\n"
+            old = "".join(body % v for v in ("nStep + 1", "nStep + 2"))
+            for before, good in (("", fine), ("\tMEM(n) = 1;\n", 0)):
+                found = logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (f % ("", before + body % "nStep + 1"), f % (self.USE % ("int n, int s", before + body % "s"), "\tUse(n, nStep + 1);\n"))})
+                self.assertEqual(not found, bool(good), (macro, before, found))
+            found = logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (f % ("", old), f % (self.USE % ("int n, int s", body % "s"), "\tUse(n, nStep + 1);\n\tUse(n, nStep + 2);\n"))})
+            self.assertEqual(not found, bool(fine), (macro, found))
+
     def test_the_first_use_and_a_later_one(self):
         self.accepted("\tShow(a->b);\n", "\tUse(a->b);\n", self.USE % ("int b", "\tShow(b);\n"))
         self.refused("\tShow(a->b);\n\tShow(a->b);\n", "\tUse(a->b);\n", self.USE % ("int b", "\tShow(b);\n\tShow(b);\n"))
@@ -1276,7 +1630,9 @@ class Early(unittest.TestCase):
 
     def test_a_helper_that_only_returns(self):
         helper = "static bool\nIsSo(%s)\n{\n\treturn %s && b == 1;\n}\n"
-        self.accepted("\tif(n && a->b == 1)\n\t\tOther();\n", "\tif(IsSo(n, a->b))\n\t\tOther();\n", helper % ("int n, int b", "n"))
+        old, new = "\tif(n && a->b == 1)\n\t\tOther();\n", "\tif(IsSo(n, a->b))\n\t\tOther();\n"
+        self.accepted("\tShow(a->c);\n" + old, "\tShow(a->c);\n" + new, helper % ("int n, int b", "n"))
+        self.assertIn("may be nil", self.differ(old, new, helper % ("int n, int b", "n"))[0])
         self.refused("\tif(Find() && a->b == 1)\n\t\tOther();\n", "\tif(IsSo(a->b))\n\t\tOther();\n", helper % ("int b", "Find()"))
 
     def test_a_call_beside_it(self):
@@ -1331,6 +1687,27 @@ class Trials(unittest.TestCase):
         self.assertIn("^origin/campaign/mac-05", asked[0])
         self.assertIn("origin/campaign/mac-try-2", asked[0])
         self.assertNotIn("^origin/campaign/mac-try", asked[0])
+
+    def test_every_result_is_published_at_once(self):
+        import trials
+        done = []
+        with mock.patch.object(trials, "waiting", lambda: {"mac": ["a", "b"]}), mock.patch.object(trials.identical, "Compiler", lambda build: done.append(build)), \
+                mock.patch.object(trials, "compared", lambda cc, c: ""), mock.patch.object(trials, "write", lambda lane, c, why: done.append(c)):
+            self.assertEqual(trials.compare_all("X", lambda: done.append("push")), 2)
+        self.assertEqual(done, ["X", "a", "push", "b", "push"])
+
+    def test_the_watcher_goes_on(self):
+        import rounds
+        import trials
+        seen = []
+
+        def run(cmd, cwd=None):
+            seen.append((cwd, cmd[-1]))
+            raise OSError("once")
+        with mock.patch.object(rounds, "git"), mock.patch.object(gate, "copy_vendor"), mock.patch.object(rounds, "follow", lambda tree: None), \
+                mock.patch.object(rounds, "say"), mock.patch.object(trials.subprocess, "run", run), mock.patch.object(trials.time, "sleep"):
+            trials.watch(5, turns=3)
+        self.assertEqual(seen, [(machine.REPO + "-trials", machine.REPO)] * 3)
 
     def test_an_error_is_an_answer(self):
         import trials
@@ -1441,6 +1818,24 @@ class Logic(unittest.TestCase):
                 new = new.replace("(n)", "(m)")
             new = (both if "Both" in b else is_ if "Is" in b else "") + new
             self.assertEqual(self.differs(self.F, new), [], b)
+
+    def test_a_case_inside_an_if(self):
+        """The door cases of ProcessControl: `if(IsVan()) ... else { case DOOR: ... }`"""
+        old = "void\ng(int a, P *p)\n{\n\tswitch(a){\n\tcase 1:\n\t\tif(p){\n\t\t\tone(p);\n\t\t\tbreak;\n\tcase 2:\n\t\t\ttwo(p);\n\t\t\tthree(a);\n\t\t}\n\t\tfour(a);\n\t\tbreak;\n\tdefault:\n\t\tfive(a);\n\t}\n}\n"
+        helper = "static void\nBoth(P *q, int k)\n{\n\ttwo(q);\n\tthree(k);\n}\n\n"
+        new = old.replace("\t\t\ttwo(p);\n\t\t\tthree(a);\n", "\t\t\tBoth(p, a);\n")
+        self.assertEqual(self.differs(old, helper + new), [])
+        self.assertTrue(self.differs(old, helper.replace("three(k)", "three(1)") + new))
+        self.assertTrue(self.differs(old, helper + new.replace("case 2:\n\t\t\tBoth(p, a);\n", "\t\t\tBoth(p, a);\n\tcase 2:\n")))
+        self.assertTrue(self.differs(old, helper + new.replace("case 2", "case 3")))
+
+    def test_a_switch_without_braces(self):
+        old = "int\nPick(int a)\n{\n\tswitch(a)\n\tcase 1:\n\tcase 2:\n\t\treturn 1;\n\ttwo(a);\n\tthree(a);\n\treturn 0;\n}\n"
+        helper = "static void\nBoth(int k)\n{\n\ttwo(k);\n\tthree(k);\n}\n\n"
+        new = helper + old.replace("\ttwo(a);\n\tthree(a);\n", "\tBoth(a);\n")
+        self.assertEqual(self.differs(old, new), [])
+        for a, b in (("case 2", "case 3"), ("\tcase 2:\n", ""), ("return 1", "return 0"), ("\tcase 2:\n\t\treturn 1;\n", "\t\treturn 1;\n\tcase 2:\n")):
+            self.assertTrue(self.differs(old, new.replace(a, b)), b)
 
     def test_not_the_same(self):
         for a, b in (("p && a > 1", "a > 1 && p"), ("p && a > 1", "p"), ("p && a > 1", "p || a > 1"), ("a > 1", "a > 2"), ("a > 1", "a >= 1"),
@@ -1685,11 +2080,62 @@ class Replayed(unittest.TestCase):
             replayed.Parser(text, 1).body()
             for new, line in ((source.replace("three", "do_three"), "do_three();"), (source.replace("two()", "too()"), "if(too())"), (source.replace("one()", "won()"), "if(won())")):
                 state = {n: "r1" for n in (1, 2, 3, 4, 5, 6, 8, 9, 12, 13)}
-                self.assertEqual(self.go(new, state, source).get("\x01" + line, self.go(new, state, source).get(line)), "r1" if "three" in line else "")
+                self.assertEqual(self.go(new, state, source).get("\x01" + line, self.go(new, state, source).get(line)), "" if "too" in line else "r1")
         with mock.patch.object(replayed, "switches", lambda: ({}, {})):
             self.assertRaises(replayed.Unreadable, replayed.Parser(replayed.compiled_text(source, "a.cpp"), 1).body)
         nested = source.replace("\tif(two())\n", "#ifdef B\n\tif(two())\n#endif\n")
         self.assertNotIn("ifdef B", replayed.used("a.cpp", nested, {"f@3": [[[3, 1, 15, 2]], [[6, 1, 10, 7]]]}))
+
+    def test_a_branch_with_an_if_within_it(self):
+        """CHud::Draw, `#ifdef PS2_HUD ... #else ... #ifdef FIX_BUGS ... #else ... #endif #endif`: the lines of the
+        inner #if that are left out say nothing about the outer branch."""
+        import replayed
+        source = "int\nf()\n{\n#ifdef P\n\tone();\n#else\n\ttwo();\n#ifdef B\n\tthree();\n#else\n\tfour();\n#endif\n#endif\n\tfive();\n}\n"
+        regions = lambda *off: {"f@3": [[[3, 1, 15, 2]], [[a, 1, b, 9] for a, b in off]]}  # noqa: E731
+        self.assertEqual(replayed.used("a.cpp", source, regions((5, 5), (11, 11))),
+                         {"ifdef P": False, "else , after ifdef P": True, "ifdef B": True, "else , after ifdef B": False})
+        self.assertEqual(replayed.used("a.cpp", source, regions((7, 12)))["else , after ifdef P"], False)
+        bare = source.replace("\ttwo();\n", "\n")  # the outer branch holds nothing of its own
+        self.assertIs(replayed.used("a.cpp", bare, regions((5, 5), (11, 11)))["else , after ifdef P"], True)  # three() is
+        self.assertIsNone(replayed.used("a.cpp", bare, regions((5, 5), (9, 11))).get("else , after ifdef P"))
+
+    def test_a_line_that_is_certainly_compiled(self):
+        """HasCrossHair(WeaponType) within #ifdef GTA_PC: such a line is one like any other. Where it is not known
+        what the build compiles, or known that it leaves the line out, nothing follows."""
+        import replayed
+        old = "void\nf(int a)\n{\n\tone(a);\n#ifdef PC\n\tif(a == 1 || a == 2)\n\t\ttwo(a);\n#endif\n\tthree(a);\n}\n"
+        new = "static bool\nIsLow(int a)\n{\n\treturn a == 1 || a == 2;\n}\n\n" + old.replace("a == 1 || a == 2", "IsLow(a)", 1)
+        more = old.replace("\t\ttwo(a);", "\t\tBoth(a);")
+        state = {n: replayed.Known(frozenset({"r1"}), True, frozenset({"r1"})) for n in range(1, 11)}
+        for on, runs in ((True, "r1"), (False, ""), (None, "")):
+            here = {} if on is None else {"ifdef PC": on}
+            known = {n: (replayed.NOTHING if on is False and n in (6, 7) else k) for n, k in state.items()}
+            with mock.patch.object(replayed, "switches", lambda: ({"a.cpp": here}, {})):
+                got = {l.text.lstrip("\x01"): " ".join(l.runs) for x in (new, more) for l in replayed.carry("a.cpp", old, x, known)[1]}
+            self.assertEqual((got["if(IsLow(a))"], got["return a == 1 || a == 2;"]), (runs, runs), on)
+            self.assertEqual(got["Both(a);"], runs, on)
+
+    def test_the_reason_is_the_one_of_the_logic(self):
+        """`it is not certain` alone does not say what to change."""
+        import replayed
+        old = "void\nf(P *p, int a)\n{\n\tone(a);\n\tif(a > 1)\n\t\ttwo(p->b, a);\n\tif(a > 2)\n\t\ttwo(p->c, a);\n}\n"
+        new = "static void\nTwo(int v, int a, int least)\n{\n\tif(a > least)\n\t\ttwo(v, a);\n}\n\n" + old.replace("\tif(a > 1)\n\t\ttwo(p->b, a);\n\tif(a > 2)\n\t\ttwo(p->c, a);\n", "\tTwo(p->b, a, 1);\n\tTwo(p->c, a, 2);\n")
+        state = {n: replayed.Known(frozenset({"r1"} if n < 6 or n == 9 else ()), True, frozenset({"r1"} if n < 6 or n == 9 else ())) for n in range(1, 10)}
+        why = {l.why for l in replayed.carry("a.cpp", old, new, state)[1] if not l.runs}
+        self.assertTrue(any(w.startswith(replayed.UNCERTAIN + "; logic.py: f: ") and "`p` may be nil" in w for w in why), why)
+
+    def test_the_kept_table_of_switches(self):
+        """Without a map nothing is kept: an empty table under the key of the real one made replayed.py refuse good steps."""
+        import replayed
+        self.assertNotEqual(os.path.abspath(replayed.KEPT), os.path.abspath(os.path.join(guard.REPO, "build")))
+        try:
+            for commit, regions, table, files in (("", {}, ({}, {}), 0), ("c", {"a.cpp": {}}, ({"a.cpp": {}}, {}), 1)):
+                with tempfile.TemporaryDirectory() as d, mock.patch.multiple(replayed, KEPT=d, newer=lambda: (commit, {}, regions), show=lambda c, rel: ""):
+                    replayed.switches.cache_clear()
+                    self.assertEqual(replayed.switches(), table)
+                    self.assertEqual(len(os.listdir(d)), files)
+        finally:
+            replayed.switches.cache_clear()
 
     def test_condition_beside_an_endif(self):
         """Conditions of a function whose `else` stands apart from two #if branches with its `if` are found as this build
@@ -2226,6 +2672,11 @@ class Step(unittest.TestCase):
                 commit = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0]
                 self.assertIn("Approval: the owner, " + block.approved, commit[-1])
 
+    def test_a_file_the_played_build_leaves_empty(self):
+        import replayed
+        with mock.patch.object(replayed, "show", lambda c, f: "int a;\n"), mock.patch.object(splits, "text_of", lambda f, tip=None: "int b;\n"):
+            self.assertEqual(replayed.check(["src/audio/sampman_miles.cpp"])[0], ["src/audio/sampman_miles.cpp is empty in the played build: only identical code counts"])
+
     def test_a_goto_that_becomes_a_return(self):
         """It needs identical code, however good the tests of the function are."""
         import replayed
@@ -2609,7 +3060,7 @@ class Reach(unittest.TestCase):
                 return "\n".join(names[names.index(a[-3].split("..")[0]) + 1:])
             return texts[0] if a[0] == "show" else "" if a[0] == "merge-base" and newer else None
         second = (names[newer[0]], {"a.cpp": newer[1]}, {"a.cpp": self.REGIONS}) if newer else ("", {}, {})
-        caches = (replayed.state, replayed.start_of, replayed.history)
+        caches = (replayed.state, replayed.start_of, replayed.history, replayed.switches)
         for f in caches:
             f.cache_clear()
         try:

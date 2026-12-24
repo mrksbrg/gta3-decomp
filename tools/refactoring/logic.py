@@ -194,6 +194,8 @@ class Reader:
             self.i += 1
             head = self.named(self.bracket())
             body = self.scoped()
+            while x == "switch" and body and body[-1][0] == "case":
+                body = body + self.scoped()  # a switch without braces: its cases, then one statement
             if x == "while":
                 return [("loop", [], head, [], body)]
             if x == "switch":
@@ -578,7 +580,8 @@ def sets(tree, name):
 class Graph:
     """The graph of a function. `helpers`: {short name: Known} of the functions to fill in."""
 
-    def __init__(self, function, helpers, owners):
+    def __init__(self, function, helpers, owners, macros=None):
+        self.macros = macros or {}  # of the file (early.py)
         self.helpers, self.owners, self.types, self.number, self.notes = helpers, owners, dict(function.types), itertools.count(1), []
         self.size, self.deep = 0, 0  # deep: inside so many calls that are filled in
         self.nodes, self.refs, self.taken, self.free = [], set(function.refs), [], frozenset()
@@ -599,7 +602,7 @@ class Graph:
         return self.sequence(function.body, give([]), None, None, give, labels, stack)
 
     def sequence(self, statements, after, leave, again, give, labels, stack, cases=None):
-        go = lambda s, a, l=leave, c=again: self.sequence(s, a, l, c, give, labels, stack)  # noqa: E731
+        go = lambda s, a, l=leave, c=again: self.sequence(s, a, l, c, give, labels, stack, cases)  # noqa: E731
         for s in reversed(statements):
             what = s[0]
             if what == "do":
@@ -611,12 +614,12 @@ class Graph:
             elif what == "loop":
                 head = Node("pass")
                 step = go(s[3], head)
-                inside = self.sequence(s[4], step, after, step, give, labels, stack)
+                inside = self.sequence(s[4], step, after, step, give, labels, stack, cases)
                 head.next = (self.test(s[2], inside, after, stack) if s[2] else inside,)
                 after = go(s[1], head)
             elif what == "until":
                 head, tail = Node("pass"), Node("pass")
-                inside = self.sequence(s[1], tail, after, tail, give, labels, stack)
+                inside = self.sequence(s[1], tail, after, tail, give, labels, stack, cases)
                 tail.next = (self.test(s[2], head, after, stack),)
                 head.next = (inside,)
                 after = head
@@ -627,7 +630,7 @@ class Graph:
                 after = self.before(s[1], stack, lambda t, inner=inner: self.node("switch", t, inner))
             elif what == "case":
                 if cases is None:
-                    raise Unreadable("a case inside a block")
+                    raise Unreadable("a case without a switch")
                 cases[None if s[1] is None else tuple(tidy(s[1], self.owners))] = after
             elif what == "label":
                 labels[s[1]].next = (after,)
@@ -672,7 +675,7 @@ class Graph:
             if p is None:
                 continue
             p, g = p + mark, [like(x, x, given=True) for x in tidy(g, self.owners)]
-            what = early.taken(next(self.number), h.name, p, g, "&" in kind.split(), self.types, self.refs, self.free)
+            what = early.taken(next(self.number), h.name, p, g, "&" in kind.split(), self.types, self.refs, self.free, self.macros)
             if what:
                 g = [At(x, getattr(x, "at", None), True, getattr(x, "of", ()) + (what.number,)) for x in g]
                 self.arguments.append((what, p))
@@ -1107,13 +1110,16 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
     after)} instead of the commits; `runs_of` and `lines`: see executed(), whose result goes into `lines`."""
     import replayed
     old, new = {}, {}  # {(file, name, signature): Function}, all files of the step
-    whole = collections.defaultdict(list)
+    whole, macros, read_ = collections.defaultdict(list), collections.defaultdict(list), []
     for f in files:
         for commit, out in ((base, old), (tip, new)):
             text = texts_of[f][out is new] if texts_of else replayed.show(commit, f) if commit else replayed.clean(splits.text_of(f, None))
+            macros[f].append(early.macros_of(text))
+            read_.append(text)
             whole[f].append(" ".join(TOKEN.findall(cppscan.blank(text or ""))))
             for g in splits.functions(text or ""):
                 out[f, g.name, replayed.signature(g)] = g
+    source = early.Source(tip, read_)
     texts = lambda fs: collections.Counter((k[1], k[2], g.text) for k, g in fs.items())  # noqa: E731
     was, now = texts(old), texts(new)
     a = {k: g for k, g in old.items() if not now[k[1], k[2], g.text]}
@@ -1167,7 +1173,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
             name = lambda x: x.split("#")[0]  # noqa: E731
             same = [(p[0], q[0]) for p in f.parameters for q in g.parameters if p[0] and q[0] and name(p[0]) == name(q[0]) and p[1] == q[1]]
         try:
-            x, y = Graph(f, helpers(old, a, j), owners), Graph(g, helpers(new, b, k), owners)
+            x, y = Graph(f, helpers(old, a, j), owners, macros[j[0]][0]), Graph(g, helpers(new, b, k), owners, macros[k[0]][1])
             met_by = []
             d = compare(x, y, same, safe, met_by)
         except (Unreadable, RecursionError, IndexError, ValueError) as e:
@@ -1175,7 +1181,7 @@ def check(files, base="HEAD", tip=None, texts_of=None, runs_of=None, lines=None)
         if d:
             return "did `%s`, now `%s`" % d
         extra = [n for n in y.notes if n not in x.notes]
-        extra += early.differences(x, y, met_by, FREE, lambda t, i: may_set(t, i, safe))
+        extra += early.differences(x, y, met_by, FREE, lambda t, i: may_set(t, i, safe), source)
         if lines is not None and met_by and not extra:
             for l, r in executed(y, met_by, runs_of).items():
                 lines.setdefault(l, []).append(r)

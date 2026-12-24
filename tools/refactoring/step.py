@@ -52,6 +52,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import copied  # noqa: E402
 import copies  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
@@ -66,6 +67,7 @@ import ready  # noqa: E402
 import replayed  # noqa: E402
 import series  # noqa: E402
 import settings  # noqa: E402
+import shared  # noqa: E402
 import splits  # noqa: E402
 import tested  # noqa: E402
 import wrapped  # noqa: E402
@@ -73,8 +75,8 @@ from score import Scorer, fmt  # noqa: E402
 
 DOCS = os.path.join(machine.REPO, "docs", "refactoring")
 WARNINGS = os.path.join(DOCS, "warnings-%s.txt" % machine.PLATFORM)
-MANY_FUNCTIONS = {"D", "S", "A", "M", dead.RECIPE}  # recipes that touch several functions by nature
-REPLAYED = {"A", "M"}  # change the compiled code of several functions: only where runs execute all of it
+MANY_FUNCTIONS = {"D", "S", "A", "M", shared.RECIPE, dead.RECIPE}  # recipes that touch several functions by nature
+REPLAYED = {"A", "M", shared.RECIPE}  # change the compiled code of several functions: only where runs execute all of it
 COAUTHOR = os.environ.get("GTA3_COAUTHOR", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
 
 
@@ -178,6 +180,9 @@ def main():
     say("scope", "FAIL: " + problem if problem else "ok, " + ", ".join(files))
     if problem:
         return 1
+    for name, f, left in copied.drifting(files) if a.recipe not in ("S", shared.RECIPE) else ():
+        say("copied", "WARNING: %s in %s is a copy that a split has made, and %s still %s the old text. Change all copies the same way, or none "
+                      "(copied.py lists them)." % (name, os.path.basename(f), ", ".join(os.path.basename(g) for g in left), "has" if len(left) == 1 else "have"))
     if a.recipe == "S":
         problem, moved = splits.check_split(files)
         say("split", "FAIL: " + problem if problem else moved + ", all unchanged: a sensitive step")
@@ -194,8 +199,14 @@ def main():
             return 1
         say("dead", "ok, only never-compiled lines of %s, approved %s" % (block.function, block.approved))
 
-    found = []
-    if a.recipe in REPLAYED:
+    found, together = [], ""  # the second: what shared.py says of a helper that is shared
+    if a.recipe == shared.RECIPE:
+        problems, together = shared.check(files)
+        say("shared", "FAIL: " + "; ".join(problems[:6]) if problems else "ok, " + together + ": a sensitive step")
+        if problems:
+            return 1
+        sensitive = "recipe " + a.recipe
+    elif a.recipe in REPLAYED:
         found = reach.lines(files)
         out, bad = [l for l in found if not l.runs], reach.limits(files)
         say("reach", "FAIL" if out or bad else "ok, runs execute all %d changed lines: a sensitive step" % len(found))
@@ -211,7 +222,9 @@ def main():
     if untested:
         say("tests", untested + ", so every function has to compile to the same code after the split")
         low = []
-    unready = [] if a.recipe == "S" else ready.unready(files)
+    unready = [] if a.recipe in ("S", shared.RECIPE) else ready.unready(files)
+    if together:  # its own check has asked for runs that execute every line
+        low = []
     if a.recipe != "S":  # Recipe E, 5: a test that notices faults does not see where the jump went
         jumps = [(f, replayed.fewer_gotos(*guard.before_after(f))) for f in files]
         unready += [(f, a.function, "`%s` became something else" % j) for f, j in jumps if j]
@@ -254,7 +267,7 @@ def main():
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
         sensitive = "random numbers"
 
-    ok, lines = (True, []) if block else guard.check(files, together=a.recipe == "S", dedup=a.recipe in ("D", "M"))
+    ok, lines = (True, []) if block else guard.check(files, together=a.recipe == "S" or bool(together), dedup=a.recipe in ("D", "M") or bool(together))
     say("guard", "ok" if ok else "FAIL")
     if not ok:
         print("\n".join(l for l in lines if "removed" in l or "FAIL" in l))
@@ -280,7 +293,7 @@ def main():
         say("mutants", "FAIL: %s" % e)
         return 1
     say("mutants", "%s, %d of %d killed on the changed lines" % (verdict, killed, killed + survived))
-    if verdict == "FAIL" and not unready:
+    if verdict == "FAIL" and not unready and not together:
         print("\n".join("  %s:%d" % r[:2] for r in rows))
         unready = [] if a.recipe in REPLAYED and not by_lines() else unprotected_lines(a.recipe, a.function, files)
         print("no fault was noticed here" + (", so this needs identical code, or runs that execute every line" if unready
@@ -301,8 +314,8 @@ def main():
         print("\n".join(fresh[:10]))
         return 1
 
-    evidence, proven = "", False
-    needed = bool(unready or untested or a.identical)
+    evidence, proven = shared.EVIDENCE + together if together else "", False
+    needed = bool(unready or untested or a.identical or any(identical.other_home(f) for f in files))
     if unready and a.recipe in REPLAYED:
         pass  # these recipes change the compiled code
     elif unready and not machine.WINDOWS and by_lines() and not random:
@@ -340,7 +353,7 @@ def main():
                       "two random-number calls in one expression: their order is not checked by one replay")
             print("no test protects this function: revert, or try the step another way")
             return 1
-        evidence = "" if reason else identical.trailer(cc, a.recipe == "S")
+        evidence = "" if reason else identical.trailer(cc, a.recipe == "S", files)
         proven = not reason and a.recipe != "S"
         if evidence and identical.COPIED in detail:
             evidence += "\nCopied-helpers: " + detail.split(identical.COPIED, 1)[1]
@@ -406,7 +419,7 @@ def main():
 
     if a.commit:
         stem = os.path.splitext(os.path.basename(next((f for f in files if f in scores and scores[f][0]), files[0])))[0]
-        what = "split %s off" % ", ".join(sorted(splits.PENDING)) if a.recipe == "S" else "delete never-compiled code of " + a.function if block else "simplify " + a.function
+        what = "split %s off" % ", ".join(sorted(splits.PENDING)) if a.recipe == "S" else "share " + a.function if together else "delete never-compiled code of " + a.function if block else "simplify " + a.function
         extra = [splits.save()] if a.recipe == "S" else []
         if evidence and evidence != identical.PENDING:
             extra += [log] if log else []
