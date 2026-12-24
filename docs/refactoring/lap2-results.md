@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 07:42 UNBROKEN BLOCKS: replayed.py accepts each line of a block that moved unchanged into a new helper, also a single `continue;` or `}while(cont);`. The block must have stood in the old function once and unbroken, no jump may leave it, one call (`Help(...);` or `x = Help(...);`) must stand in its place, keep the brackets of an `if` around it, and nothing else in the function may change except declarations without a value at its top. So one block for each step. Each line still has to be measured. The helper may begin with such declarations and end with a `return`. Tried on PathLinks.cpp at 4d23a514 (the search for nearestId): accepted, refused before. Merge campaign/win-01
 - 2026-12-24 07:39 step.py now refuses a new function that sets its own copy of a variable (declared again in it) while the caller still reads the old one (the colPoint case). All 3529 steps of all lanes were searched: no accepted step loses a value. Merge campaign/win-01
 - 2026-12-24 07:39 switches.py is in campaign/win-01 and runs with Python 3.7 too. At 4d23a514 it names only the two known files, ShadowsEntity.cpp and PedModelInfo.cpp. Still to do: unbroken blocks moved into a helper (PathLinks.cpp), and whether a replay notices a wrong 2D drawing
 - 2026-12-24 07:36 PASSED: campaign/lap2-09 at 4d23a5141060222cbd75d99be09b35d7a7f36852, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 112 of 112
