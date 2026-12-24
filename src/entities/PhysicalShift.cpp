@@ -350,13 +350,19 @@ GoesBackAfterShift(CPhysical *physical, const CMatrix &matrix)
 	return false;
 }
 
+static void
+SetSafePosition(CPhysical *physical)
+{
+	physical->bIsStuck = false;
+	physical->bIsInSafePosition = true;
+}
+
 void
 CPhysical::ProcessShift(void)
 {
 	m_fDistanceTravelled = 0.0f;
 	if(GetStatus() == STATUS_SIMPLE){
-		bIsStuck = false;
-		bIsInSafePosition = true;
+		SetSafePosition(this);
 		RemoveAndAdd();
 	}else{
 		CMatrix matrix(GetMatrix());
@@ -372,8 +378,7 @@ CPhysical::ProcessShift(void)
 			if(GoesBackAfterShift(this, matrix))
 				return;
 		}
-		bIsStuck = false;
-		bIsInSafePosition = true;
+		SetSafePosition(this);
 		m_fDistanceTravelled = (GetPosition() - matrix.GetPosition()).Magnitude();
 		RemoveAndAdd();
 	}
