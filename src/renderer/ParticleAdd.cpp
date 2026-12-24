@@ -268,6 +268,17 @@ SetInitialLook(CParticle *pParticle, tParticleSystemData *psystem, int32 nLifeSp
 	SetParticleFrame(pParticle, psystem, nCurFrame);
 }
 
+static void
+SetInitialMotion(CParticle *pParticle, const CVector &vecPos, const CVector &vecDir)
+{
+	ClearParticleTimers(pParticle);
+	pParticle->m_fZGround = 0.0f;
+	pParticle->m_vecPosition = vecPos;
+	pParticle->m_vecVelocity = vecDir;
+	pParticle->m_vecParticleMovementOffset = CVector(0.0f, 0.0f, 0.0f);
+	pParticle->m_nTimeWhenColorWillBeChanged = 0;
+}
+
 CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed, int32 nRotation, int32 nCurFrame, int32 nLifeSpan)
 {
 	if ( CTimer::GetIsPaused() )
@@ -294,12 +305,7 @@ CParticle *CParticle::AddParticle(tParticleType type, CVector const &vecPos, CVe
 	
 	SetInitialLook(pParticle, psystem, nLifeSpan, nCurFrame);
 	
-	ClearParticleTimers(pParticle);
-	pParticle->m_fZGround = 0.0f;
-	pParticle->m_vecPosition = vecPos;
-	pParticle->m_vecVelocity = vecDir;
-	pParticle->m_vecParticleMovementOffset = CVector(0.0f, 0.0f, 0.0f);
-	pParticle->m_nTimeWhenColorWillBeChanged = 0;
+	SetInitialMotion(pParticle, vecPos, vecDir);
 	
 	SetParticleColor(pParticle, psystem, color);
 
