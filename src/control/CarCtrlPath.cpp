@@ -419,6 +419,15 @@ SwitchLaneByChance(CVehicle *pVehicle)
 	}
 }
 
+static int
+FindLinkBetweenNodes(CPathNode *pCurNode, int node)
+{
+	int nextLink = 0;
+	for (int i = pCurNode->firstLink; ThePaths.ConnectedNode(i) != node; i++, nextLink++)
+		;
+	return nextLink;
+}
+
 #ifdef FIX_PATHFIND_BUG
 void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
 #else
@@ -476,10 +485,8 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 			}
 		}
 	}else{
-		nextLink = 0;
 		newNextNode = pTargetNode - ThePaths.m_pathNodes;
-		for (int i = pCurNode->firstLink; ThePaths.ConnectedNode(i) != newNextNode; i++, nextLink++)
-			;
+		nextLink = FindLinkBetweenNodes(pCurNode, newNextNode);
 	}
 	CPathNode* pNextPathNode = &ThePaths.m_pathNodes[pVehicle->AutoPilot.m_nNextRouteNode];
 	CCarPathLink* pNextLink = GetConnectedCarLink(pCurNode, nextLink);
