@@ -121,3 +121,4 @@ src/objects/ObjectDamage.cpp,src/objects/Object.cpp,660dab06fa
 src/objects/ObjectDelete.cpp,src/objects/Object.cpp,660dab06fa
 src/vehicles/CarBusDoors.cpp,src/vehicles/CarDoors.cpp,6488b27838
 src/vehicles/CarDoorAnim.cpp,src/vehicles/CarDoors.cpp,6488b27838
+src/collision/CollisionDrawColoured.cpp,src/collision/CollisionDraw.cpp,95ae095249
