@@ -99,6 +99,14 @@ HasReasonToAvoidFight(CPed *ped, CPed *collideWith, bool weAreMissionChar)
 		|| collideWith->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED;
 }
 
+static bool
+CanStepAway(CPed *ped, CPed *collideWith)
+{
+	return collideWith->m_nPedState != PED_STEP_AWAY
+		&& ped->m_nPedState != PED_STEP_AWAY
+		&& CTimer::GetTimeInMilliseconds() > ped->m_nPedStateTimer;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -297,9 +305,7 @@ CPed::CollideWithPed(CPed *collideWith)
 					}
 				}
 			} else if (heLooksToUs
-				&& collideWith->m_nPedState != PED_STEP_AWAY
-				&& m_nPedState != PED_STEP_AWAY
-				&& CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
+				&& CanStepAway(this, collideWith)) {
 
 				SetEvasiveStep(collideWith, 1);
 				m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
