@@ -85,3 +85,4 @@ src/audio/PolRadioSuspect.cpp,src/audio/PolRadio.cpp,6c1322effe
 src/peds/PopulationInCar.cpp,src/peds/PopulationAdd.cpp,2bb7690125
 src/peds/PedStats.cpp,src/peds/PedType.cpp,671e30a8bf
 src/audio/RadioDisplay.cpp,src/audio/RadioStation.cpp,4f5480d5b0
+src/text/MessageInsert.cpp,src/text/MessageText.cpp,24ea7db1e1
