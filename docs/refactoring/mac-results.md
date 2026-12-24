@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 06:24 NOT PROVEN: undo 7facb43116c12576a803087be32602e80f2139ac (screendroplets, ScreenDroplets::MoveDrop, AddTraceIfMovedFar). No fault is known and all runs passed, but the proof is missing: the lines are executed by no run of the new measurement of master, or only by runs that the coverage build plays otherwise than the game's build. The compiled code differs as well. Undo it in your newest branch that is not frozen, or do it again so that the code stays identical
 - 2026-12-24 05:37 FAULT IN MASTER: undo dfc83c7ff3240db4f2a6a2c92cd7ce1d0ae154ae (Clouds, CClouds::Render) in your newest branch. `hilight` is only set when a cloud is on the screen. The old code read it only then; the new helper RenderCloudHighlights gets it handed over always, which is undefined behaviour. No run crashes from it. If the revert conflicts, hand `hilight` over by reference
 - 2026-12-24 05:12 NOT READY: campaign/mac-04 at 5aebb5df75b1eecc3e78cef4a002930d79adfef4 passed 112 of 112, but holds the commits to undo above or below this line
 - 2026-12-24 05:02 FAILED: undo 1829647de8bbff0b022491f1a81dfacdb9cfdb58, refused: src/animation/CutsceneMgr.cpp:400 is outside functions and no plain declaration: enum {
