@@ -374,6 +374,15 @@ CPed::SetObjective(eObjective newObj, int16 routePoint, int16 routeType)
 	StartRouteObjective(this, newObj, routePoint, routeType);
 }
 
+static void
+ChangeObjective(CPed *ped, eObjective newObj)
+{
+	if (ped->m_objective != newObj)
+		ped->SetStoredObjective();
+
+	ped->m_objective = newObj;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest)
 {
@@ -448,9 +457,6 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 	if (IsTemporaryObjective(m_objective)) {
 		m_prevObjective = newObj;
 	} else {
-		if (m_objective != newObj)
-			SetStoredObjective();
-
-		m_objective = newObj;
+		ChangeObjective(this, newObj);
 	}
 }
