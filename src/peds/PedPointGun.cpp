@@ -263,6 +263,12 @@ IsOutOfTheWay(CPed *nearPed)
 	return nearPed->OnGroundOrGettingUp() || nearPed->m_nPedState == PED_DIVE_AWAY;
 }
 
+static bool
+IsSomeoneElse(CPed *pedToVerify, CPed *nearPed)
+{
+	return pedToVerify && pedToVerify != nearPed;
+}
+
 uint8
 CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 {
@@ -273,7 +279,7 @@ CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 	for (int i = 0; i < m_numNearPeds; i++)	{
 		CPed *nearPed = m_nearPeds[i];
 
-		if (pedToVerify && pedToVerify != nearPed)
+		if (IsSomeoneElse(pedToVerify, nearPed))
 			continue;
 
 		CVector diff = nearPed->GetPosition() - GetPosition();
