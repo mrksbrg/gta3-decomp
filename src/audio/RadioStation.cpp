@@ -22,6 +22,12 @@
 extern int32 gNumRetunePresses;
 extern int32 gRetuneCounter;
 
+static bool
+IsLeavingCar(int32 State)
+{
+	return State == PED_DRAG_FROM_CAR || State == PED_EXIT_CAR || State == PED_ARRESTED;
+}
+
 bool8
 cMusicManager::PlayerInCar()
 {
@@ -30,7 +36,7 @@ cMusicManager::PlayerInCar()
 
 	int32 State = FindPlayerPed()->m_nPedState;
 
-	if(State == PED_DRAG_FROM_CAR || State == PED_EXIT_CAR || State == PED_ARRESTED)
+	if(IsLeavingCar(State))
 		return FALSE;
 
 	if (!FindPlayerVehicle())
