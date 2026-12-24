@@ -2234,3 +2234,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CParticleObject::UpdateClose,src/objects/ParticleObjectUpdate.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/objects/ParticleObjectUpdate.cpp: CGeneral::GetRandomNumberInRange is gone; CParticleObject::UpdateClose differs
 2026-12-24,,E,ContinueMove,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::UpdateFromLeader,src/peds/PedLeader.cpp,identical,19.44.35230,d06a7ceb3560,

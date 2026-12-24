@@ -255,6 +255,26 @@ LeaveCarWithLeader(CPed *ped)
 	}
 }
 
+static void
+WalkWithLeader(CPed *ped)
+{
+	if (ped->IsPedInControl() && ped->m_nPedState != PED_ATTACK) {
+#ifndef VC_PED_PORTS
+		ped->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, ped->m_leader);
+		ped->SetObjectiveTimer(0);
+#else
+		if (ped->m_leader->m_objective == OBJECTIVE_NONE && ped->m_objective == OBJECTIVE_NONE
+			&& ped->m_leader->m_nPedState == PED_CHAT && ped->m_nPedState == PED_CHAT) {
+
+			ped->SetObjective(OBJECTIVE_NONE);
+		} else {
+			ped->SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, ped->m_leader);
+			ped->SetObjectiveTimer(0);
+		}
+#endif
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -303,21 +323,7 @@ CPed::UpdateFromLeader(void)
 			if (m_leader->m_nPedState == PED_ATTACK) {
 				AttackTargetOfLeader(this);
 			} else {
-				if (IsPedInControl() && m_nPedState != PED_ATTACK) {
-#ifndef VC_PED_PORTS
-					SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, m_leader);
-					SetObjectiveTimer(0);
-#else
-					if (m_leader->m_objective == OBJECTIVE_NONE && m_objective == OBJECTIVE_NONE
-						&& m_leader->m_nPedState == PED_CHAT && m_nPedState == PED_CHAT) {
-
-						SetObjective(OBJECTIVE_NONE);
-					} else {
-						SetObjective(OBJECTIVE_GOTO_CHAR_ON_FOOT, m_leader);
-						SetObjectiveTimer(0);
-					}
-#endif
-				}
+				WalkWithLeader(this);
 				AttackThreatToLeader(this);
 			}
 		} else {
