@@ -730,3 +730,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,LookFromPedHead,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: LookFromPedHead differs; LookFromPedHead is gone; CCam::Process_M16_1stPerson differs; CCam::Process_M16_1stPerson is gone and 1 more
 2026-12-24,,E,CCam::Process_Sniper,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: CCam::Process_Sniper differs; CCam::Process_Sniper is new; TestSniperAimForWalls is new
 2026-12-24,,D,CCam::Process_Rocket,src/core/CamAim.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CamAim.cpp: FindAimTestPoint is gone; CCam::Process_Rocket differs; CCam::Process_Rocket is gone; TestAimForWalls differs
+2026-12-24,,E,CCamera::StartTransition,src/core/CameraTransition.cpp,identical,19.44.35230,d06a7ceb3560,

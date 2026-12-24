@@ -174,6 +174,24 @@ FaceSameWayAsPlayer(CCamera *camera)
 		camera->Cams[camera->ActiveCam].Beta = Atan2(PLAYER->GetForward().x, PLAYER->GetForward().y);
 }
 
+static void
+SetStartOfInterpolation(CCamera *camera)
+{
+	if(camera->m_vecDoingSpecialInterPolation){
+		camera->m_cvecStartingSourceForInterPol = camera->SourceDuringInter;
+		camera->m_cvecStartingTargetForInterPol = camera->TargetDuringInter;
+		camera->m_cvecStartingUpForInterPol = camera->UpDuringInter;
+		camera->m_fStartingAlphaForInterPol = camera->m_fAlphaDuringInterPol;
+		camera->m_fStartingBetaForInterPol = camera->m_fBetaDuringInterPol;
+	}else{
+		camera->m_cvecStartingSourceForInterPol = camera->Cams[camera->ActiveCam].Source;
+		camera->m_cvecStartingTargetForInterPol = camera->Cams[camera->ActiveCam].m_cvecTargetCoorsForFudgeInter;
+		camera->m_cvecStartingUpForInterPol = camera->Cams[camera->ActiveCam].Up;
+		camera->m_fStartingAlphaForInterPol = camera->Cams[camera->ActiveCam].m_fTrueAlpha;
+		camera->m_fStartingBetaForInterPol = camera->Cams[camera->ActiveCam].m_fTrueBeta;
+	}
+}
+
 void
 CCamera::StartTransition(int16 newMode)
 {
@@ -451,19 +469,7 @@ CCamera::StartTransition(int16 newMode)
 	m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
 	m_uiTransitionJUSTStarted = 1;
 #ifndef PS2_CAM_TRANSITION
-	if(m_vecDoingSpecialInterPolation){
-		m_cvecStartingSourceForInterPol = SourceDuringInter;
-		m_cvecStartingTargetForInterPol = TargetDuringInter;
-		m_cvecStartingUpForInterPol = UpDuringInter;
-		m_fStartingAlphaForInterPol = m_fAlphaDuringInterPol;
-		m_fStartingBetaForInterPol = m_fBetaDuringInterPol;
-	}else{
-		m_cvecStartingSourceForInterPol = Cams[ActiveCam].Source;
-		m_cvecStartingTargetForInterPol = Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter;
-		m_cvecStartingUpForInterPol = Cams[ActiveCam].Up;
-		m_fStartingAlphaForInterPol = Cams[ActiveCam].m_fTrueAlpha;
-		m_fStartingBetaForInterPol = Cams[ActiveCam].m_fTrueBeta;
-	}
+	SetStartOfInterpolation(this);
 	Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
 	Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
 	Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
