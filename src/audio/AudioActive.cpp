@@ -73,6 +73,20 @@ IsReflectionToDelay(tSound &sample)
 }
 #endif
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+SetXFromPan(const tSound &sample, float &x)
+{
+	uint8 offset = sample.m_nPan;
+	if (offset == 63)
+		x = 0.f;
+	else if (offset >= 63)
+		x = (offset - 63) * 1000.0f / 63;
+	else
+		x = -(63 - offset) * 1000.0f / 63;
+}
+#endif
+
 void
 cAudioManager::ProcessActiveQueues()
 {
@@ -245,13 +259,7 @@ cAudioManager::ProcessActiveQueues()
 							SampleManager.SetChannelReverbFlag(j, m_asActiveSamples[j].m_bReverb);
 #ifdef EXTERNAL_3D_SOUND
 							if (m_asActiveSamples[j].m_bIs2D) {
-								uint8 offset = m_asActiveSamples[j].m_nPan;
-								if (offset == 63)
-									x = 0.f;
-								else if (offset >= 63)
-									x = (offset - 63) * 1000.0f / 63;
-								else
-									x = -(63 - offset) * 1000.0f / 63;
+								SetXFromPan(m_asActiveSamples[j], x);
 								usedX = x;
 								usedY = 0.0f;
 								usedZ = 0.0f;
