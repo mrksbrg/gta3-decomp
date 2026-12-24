@@ -139,11 +139,17 @@ IsRammedPlayer(CVehicle* pVehicle, CEntity* pOtherEntity)
 	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerVehicle();
 }
 
+static bool
+IsRammedCar(CVehicle* pVehicle, CEntity* pOtherEntity)
+{
+	return pVehicle->AutoPilot.m_nCarMission == MISSION_RAMCAR_CLOSE && pOtherEntity == pVehicle->AutoPilot.m_pTargetCar;
+}
+
 void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
 {
 	if (IsRammedPlayer(pVehicle, pOtherEntity))
 		return;
-	if (pVehicle->AutoPilot.m_nCarMission == MISSION_RAMCAR_CLOSE && pOtherEntity == pVehicle->AutoPilot.m_pTargetCar)
+	if (IsRammedCar(pVehicle, pOtherEntity))
 		return;
 	CVehicle* pOtherCar = (CVehicle*)pOtherEntity;
 	CVector2D vecDiff = pOtherCar->GetPosition() - pVehicle->GetPosition();
