@@ -69,7 +69,7 @@ def branches():
         name = re.search(r"/([a-z]+\d*)(-split)?-\d+$", b)
         if not name or b == "origin/" + SHARED or guard.git("merge-base", "--is-ancestor", b, gate.MAIN) is not None:
             continue
-        newer = [o for o in refs if o != b and o.startswith("origin/campaign/%s-" % name.group(1)) and "-pr-" not in o and int(o.split("-")[-1]) > int(b.split("-")[-1])]
+        newer = [o for o in refs if o != b and o.startswith("origin/campaign/%s-" % name.group(1)) and "-pr-" not in o and re.search(r"-\d+$", o) and int(o.split("-")[-1]) > int(b.split("-")[-1])]
         if any(guard.git("merge-base", "--is-ancestor", b, o) is not None for o in newer):
             continue
         waiting = gate.pending(b)
@@ -110,9 +110,9 @@ def frozen():
 def holds_refused(branch):
     """Is a step in it that has to be undone first? Then nobody merges it as it is."""
     results = gate.known(re.search(r"/([a-z]+\d*)", branch.split("campaign")[-1]).group(1))
-    gone = guard.git("log", "--format=%B", gate.MAIN + ".." + branch) or ""
+    gone = guard.reverted(gate.MAIN + ".." + branch)
     commits = (guard.git("rev-list", "--no-merges", gate.MAIN + ".." + branch, "--", "src") or "").split()
-    return any(not results.get(c, "passed").startswith("passed") and "reverted" not in results[c] and "This reverts commit " + c not in gone for c in commits)
+    return any(not results.get(c, "passed").startswith("passed") and "reverted" not in results[c] and c not in gone for c in commits)
 
 
 def follow(tree):

@@ -25,6 +25,9 @@ follow from the lines around them, run by run:
     before, or if it has only `&&` and what depends on it is executed
   - it also counts, in a helper or a caller, where the same condition stood before the step and
     the run evaluated all of it, each operand, not just the first; and it is reached now
+  - it also counts in a helper whose parameters have other names (`return f > min && f < max;`), if
+    every call of it, with its arguments filled in, is word for word a condition that stood in the
+    same function before, as often as before, and at each of those places a run evaluated all of it
   - whole statements that became one call: it is executed when the first of them was, if it stands
     right after the same line, and that line stands only once
   - a block that moved unchanged into a new helper: each of its lines is executed as before, also
@@ -364,10 +367,14 @@ def says_nothing(line):
     return bool(DECLARATION.match(line) or re.match(r"(return|break|continue|goto|case|default|else|if|for|while|switch|do|[&|?:})])", line.lstrip("}{ ")))
 
 
-def condition(text):
+def condition(text, objects=False):
     """The condition in a statement (`if(...)`, `return ...;`, `x = ...;`), without spaces and
-    without the objects that members belong to, or "" if it has none that can be compared."""
-    text = re.sub(r"\b\w+(?:\[\w+\])?(?:->|\.)(?=[A-Za-z_])", "", re.sub(r"\bthis\b", "self", text))
+    without the objects that members belong to, or "" if it has none that can be compared.
+    `objects`: word for word, only without `this->`."""
+    if objects:
+        text = re.sub(r"\bthis\s*->\s*", "", text)
+    else:
+        text = re.sub(r"\b\w+(?:\[\w+\])?(?:->|\.)(?=[A-Za-z_])", "", re.sub(r"\bthis\b", "self", text))
     text = re.sub(r"\s+", " ", text).strip()
     m = re.match(r"(?:else )?(?:if|while) ?\((.*)\)$|return\b(.*);$|[^=<>!&|?]*[^=<>!&|?+*/%^-]=(?!=)([^;]*);$", text)
     text = next((g for g in m.groups() if g), "") if m else ""
@@ -496,6 +503,74 @@ def entered(node, before, trees, helpers):
         for l in range(places[i][0], places[i][1] + 1):
             lines[l] = lines.get(l, runs) & runs
     return lines, into
+
+
+def exact_conditions(function, state):
+    """{condition, word for word: [for each place the runs that evaluated all of it]}"""
+    out = collections.defaultdict(list)
+    try:
+        nodes = list(Parser(function.text, function.start).body().walk())
+    except (Unreadable, ValueError, StopIteration, IndexError):
+        return out
+    for n in nodes:
+        text = condition(n.text, True) if n.kind in ("simple", "if", "loop") else ""
+        if text:
+            out[text].append(frozenset.intersection(*[frozenset(state.get(l, NOTHING).every) for l in range(n.first, n.last + 1)]))
+    return out
+
+
+def with_arguments(helper, tree, text):
+    """A statement with the condition that `helper` returns in it instead of its one call, or None."""
+    name = r"(?<![\w.>:])%s\s*\(" % re.escape(helper.name)
+    calls = list(re.finditer(name, text))
+    if len(calls) != 1 or len(tree.parts) != 1 or tree.parts[0].kind != "simple":
+        return None
+    m = re.match(r"return\b(.*);$", tree.parts[0].text.strip(), re.S)
+    end = closes(text, calls[0].end() - 1)
+    try:
+        words = [re.search(r"(\w+)\s*$", p) for p in reach.parameters(helper)]
+        given = [g.strip() for g in reach.pieces(text, calls[0].end())]
+    except (ValueError, IndexError):
+        return None
+    if not m or end < 0 or not all(words) or len(words) != len(given) or not words:
+        return None
+    if not all(re.fullmatch(r"\w+(?:(?:->|\.)\w+|\[\w+\])*", g) for g in given):
+        return None  # a call or a sum as an argument is evaluated once now
+    put = {w.group(1): g for w, g in zip(words, given)}
+    inner = re.sub(r"(?<![\w.>:])(?:%s)\b" % "|".join(put), lambda w: put[w.group(0)], m.group(1).strip())
+    if any(re.search(r"->|\[", g) and not re.search(r"(?<![\w.>:])%s(?!\w)" % re.escape(g), SHORT.split(inner)[0]) for g in given):
+        return None  # `p && p->x > 1`: as an argument, p->x is read before p is tested
+    return text[:calls[0].start()] + "(" + inner + ")" + text[end + 1:]
+
+
+def renamed(helper, trees, before, old):
+    """The runs that evaluated all of the condition a new helper returns, where its parameters have
+    names of their own. `before`: {function: exact_conditions()}. Nothing, unless every call is one
+    of the old conditions, each stands as often as before, and a run evaluated all of each."""
+    short, out = helper.name, set()
+    used = False
+    for name, tree in trees.items():
+        nodes = [n for n in tree.walk() if n.kind not in ("block", "off")]
+        if not any(re.search(r"\b%s\b" % re.escape(short), n.text) for n in nodes):
+            continue
+        if name not in old:
+            return set()
+        now, wanted = collections.Counter(), set()
+        for n in nodes:
+            text = n.text
+            if re.search(r"\b%s\b" % re.escape(short), text):
+                text = with_arguments(helper, trees[helper.name], text) if n.kind in ("simple", "if") else None
+                if not text or not condition(text, True):
+                    return set()
+                wanted.add(condition(text, True))
+            now[condition(text, True)] += 1
+        for w in wanted:
+            places = before[name].get(w, [])
+            if len(places) != now[w] or not all(places):
+                return set()
+            out |= set().union(*places)
+            used = True
+    return out if used else set()
 
 
 def evaluated(node, before):
@@ -751,6 +826,7 @@ def carry(rel, before, after, state):
     now = {g.name for g in gs}
     theirs = [f for f in fs if f.name not in now or any(g.name == f.name for g in changed)]
     was, asked = {}, conditions(theirs, state)
+    exact = {f.name: exact_conditions(f, state) for f in theirs if count[f.name] == 1}
     for f in theirs:
         was.update(code_lines(f))
     known, trees, problems, kept, mine = {}, {}, {}, set(), {}
@@ -786,7 +862,7 @@ def carry(rel, before, after, state):
                 m = re.search(r"\b%s\s*\(" % re.escape(h.split("::")[-1]), n.text)
                 if m:
                     calls[h].append((n, not re.search(r"&&|\|\||\?", n.text[:m.start()]) and n.kind != "loop"))
-    behind = {}  # what is known of conditions that call the helpers
+    behind, known_already = {}, set()  # what is known of conditions that call the helpers
     for tree in trees.values():
         for n in tree.walk():
             if n.kind in ("simple", "if") and helpers:
@@ -794,6 +870,15 @@ def carry(rel, before, after, state):
                 behind.update({(id(n), l): r for l, r in lines.items()})
                 for h, r in into.items():
                     trees[h].runs |= r
+                    known_already.add(h)
+    for g in changed:
+        if g.name in helpers and g.name not in known_already and g.name in trees and "::" not in g.name and count[g.name] == 1 and \
+                len(trees[g.name].parts) == 1 and condition(trees[g.name].parts[0].text):
+            r = renamed(g, trees, exact, old) if len(trees) == len(changed) else set()
+            if r:
+                n = trees[g.name].parts[0]
+                trees[g.name].runs |= r
+                behind.update({(id(n), l): r for l in range(n.first, n.last + 1)})
     settle(trees, known, calls)
     reached = {}
     for g in changed:

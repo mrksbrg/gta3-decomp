@@ -29,6 +29,7 @@ Exit code 0 = pass, 1 = fail.
 import argparse
 import collections
 import os
+import re
 import subprocess
 import sys
 
@@ -57,6 +58,36 @@ def before_after(rel, base="HEAD"):
         with open(path, "rb") as f:
             after = f.read().decode("utf-8", "replace")
     return git("show", "%s:%s" % (base, rel)) or "", after
+
+
+def patch(commit, reverse=False):
+    """[(file, line)] that a commit adds and removes in src/, without blank ones; `reverse`: undone."""
+    out, name = [], ""
+    for l in (git("diff", "--no-renames", "--no-color", *(([commit, commit + "^"] if reverse else [commit + "^", commit]) + ["--", "src"])) or "").split("\n"):
+        if l.startswith(("diff ", "index ")):
+            name = l if l.startswith("diff ") else name
+            body = False
+        elif l.startswith("@@"):
+            body = True
+        elif body and l[:1] in ("+", "-") and l[1:].strip():
+            out.append((name, l.rstrip()))
+    return out
+
+
+def reverted(*spec):
+    """The commits that a commit in this range undoes: those it names in full, as git revert does, and
+    those it names in short, if it is their exact reverse. Blank lines do not count."""
+    out = set()
+    for entry in (git("log", "--format=%H%x00%B%x01", *spec) or "").split("\x01"):
+        by, _, text = entry.strip().partition("\0")
+        for name in re.findall(r"This reverts commit ([0-9a-f]{7,40})\b", text):
+            if len(name) == 40:
+                out.add(name)
+                continue
+            full = (git("rev-parse", "--verify", "--quiet", name + "^{commit}") or "").strip()
+            if full and patch(by) and patch(by) == patch(full, True):
+                out.add(full)
+    return out
 
 
 def signature(text):

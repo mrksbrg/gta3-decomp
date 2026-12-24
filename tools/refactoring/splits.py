@@ -635,6 +635,31 @@ def check_split(files):
     return None, ", ".join(text)
 
 
+def new_warnings(fresh, said, known, tip=None):
+    """Those of `fresh` that did not come along with a line that a split moved. A warning in a
+    split-off file is old if the original is listed with it, the line it points at stands word for
+    word in the original before the split, and both files together have no more of it than are
+    listed, which is one: the list has no line numbers. `said`: machine.SAID, `known`: the list."""
+    rows, out = load(tip), []
+    for w in fresh:
+        rel, _, message = w.partition(" ")
+        lines = {n for k, n in said if k == w}
+        files, old = {rel}, None
+        while rel in rows and rows[rel]["original"] not in files:
+            row = rows[rel]
+            rel = row["original"]
+            files.add(rel)
+            if rel + " " + message in known:
+                old = guard.git("show", "%s:%s" % (row["before"], rel))
+                break
+        total = sum(k.partition(" ")[0] in files and k.partition(" ")[2] == message for k, _ in said)
+        text = text_of(w.partition(" ")[0], tip).replace("\r\n", "\n").split("\n")
+        before = {l.strip() for l in (old or "").replace("\r\n", "\n").split("\n")}
+        if total != 1 or not all(n <= len(text) and text[n - 1].strip() in before for n in lines):
+            out.append(w)
+    return out
+
+
 def recheck(commit):
     """The pure-move check of a committed split: the problem, or None."""
     show = lambda ref, f: (guard.git("show", ref + ":" + f) or "").replace("\r\n", "\n")  # noqa: E731

@@ -78,8 +78,8 @@ def steps(row, tip="HEAD"):
 
 
 def not_reverted(row, commits):
-    log = guard.git("log", "--format=%B", row["start"] + "..HEAD") or ""
-    return [c for c in commits if "This reverts commit " + c not in log]
+    gone = guard.reverted(row["start"] + "..HEAD") if commits else set()
+    return [c for c in commits if c not in gone]
 
 
 def problem(series, function, files, rows=None, count=None):
