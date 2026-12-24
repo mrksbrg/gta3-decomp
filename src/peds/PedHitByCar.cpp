@@ -117,16 +117,25 @@ LiesFreely(CPed *ped)
 	return ped->OnGround() && !ped->m_pCollidingEntity;
 }
 
+static float
+FindDamageByCar(CPed *ped, CVehicle *car)
+{
+	float damage;
+
+	if (ped->IsPlayer() && car->GetModelIndex() == MI_TRAIN)
+		damage = 150.0f;
+	else
+		damage = 30.0f;
+	return damage;
+}
+
 static void
 BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
 {
 	ped->bIsStanding = false;
 	uint8 fallDirection = ped->GetLocalDirection(-car->m_vecMoveSpeed);
 	float damage;
-	if (ped->IsPlayer() && car->GetModelIndex() == MI_TRAIN)
-		damage = 150.0f;
-	else
-		damage = 30.0f;
+	damage = FindDamageByCar(ped, car);
 
 	ped->InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, fallDirection);
 	ped->SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
