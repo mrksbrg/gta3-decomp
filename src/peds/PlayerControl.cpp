@@ -127,12 +127,18 @@ HasToEvade(CPlayerPed *player)
 }
 
 static void
+Evade(CPlayerPed *player)
+{
+	player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
+	player->m_nEvadeAmount = 0;
+	player->m_pEvadingFrom = nil;
+}
+
+static void
 EvadeOrJump(CPlayerPed *player)
 {
 	if (HasToEvade(player)) {
-		player->SetEvasiveDive((CPhysical*)player->m_pEvadingFrom, 1);
-		player->m_nEvadeAmount = 0;
-		player->m_pEvadingFrom = nil;
+		Evade(player);
 	} else {
 		player->SetJump();
 	}
