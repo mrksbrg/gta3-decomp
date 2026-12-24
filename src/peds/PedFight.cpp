@@ -415,11 +415,16 @@ IsSafeOnGround(CPed *ped, float distance)
 		|| ped->m_pedInObjective->m_nPedState != PED_DEAD && ped->m_pedInObjective->IsPedHeadAbovePos(-0.3f);
 }
 
+static bool
+IsFewStepsAway(float distance)
+{
+	return distance > 0.8f && distance < 3.0f;
+}
+
 static void
 GoForwardToPed(float nearPedDist, float neededTurn, bool &goForward)
 {
-	if (nearPedDist > 0.8f
-		&& nearPedDist < 3.0f
+	if (IsFewStepsAway(nearPedDist)
 		&& neededTurn < DEGTORAD(30.0f)) {
 		goForward = true;
 	}
