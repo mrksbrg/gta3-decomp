@@ -41,17 +41,11 @@ CountTestedEntity(CEntity *ent)
 }
 #endif
 
-static bool
-IsObjectCullZoneVisible(CObject *obj)
-{
-	if(!obj->GetIsStatic())
-		return true;
-	return !(obj->m_pCurSurface && obj->m_pCurSurface->bZoneCulled2);
-}
-
 bool
 CRenderer::IsEntityCullZoneVisible(CEntity *ent)
 {
+	CObject *obj;
+
 	CPed *ped;
 	if(gbDisableZoneCull) return true;
 
@@ -75,7 +69,10 @@ CRenderer::IsEntityCullZoneVisible(CEntity *ent)
 		}
 		return !(ped->m_pCurSurface && ped->m_pCurSurface->bZoneCulled2);
 	case ENTITY_TYPE_OBJECT:
-		return IsObjectCullZoneVisible((CObject*)ent);
+		obj = (CObject*)ent;
+		if(!obj->GetIsStatic())
+			return true;
+		return !(obj->m_pCurSurface && obj->m_pCurSurface->bZoneCulled2);
 	default: break;
 	}
 	return true;
