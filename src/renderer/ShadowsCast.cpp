@@ -214,17 +214,26 @@ SetTextureCorners(CVector *Texture)
 	Texture[3].y = 1.0f;
 }
 
-static int32
-ClipShadowAtEdgeCA(CVector *List, CVector *Texture, const CVector &PointC, const CVector &PointA, int32 numVerts2)
+struct ShadowEdge
 {
-	const CVector2D start = PointC;
-	const CVector2D dist  = PointA - PointC;
+	CVector from;
+	CVector to;
+	int32 firstIn;
+	int32 firstOut;
+};
 
-	int32 numVerts3 = 0;
+// Keeps the part of the shadow on the inner side of an edge of the triangle
+static int32
+ClipShadowAtEdge(CVector *List, CVector *Texture, const ShadowEdge &edge, int32 numVertsIn)
+{
+	const CVector2D start = edge.from;
+	const CVector2D dist  = edge.to - edge.from;
+
+	int32 numVerts = 0;
 	int16 vertType3 = 0;
-	for ( int32 j = 0; j < numVerts2; j++ )
+	for ( int32 j = 0; j < numVertsIn; j++ )
 	{
-		int32 in = j;
+		int32 in = j + edge.firstIn;
 		float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
 
 		if ( cp > 0.0f )
@@ -233,7 +242,7 @@ ClipShadowAtEdgeCA(CVector *List, CVector *Texture, const CVector &PointC, const
 			{
 				case 0:
 				{
-					int32 out = numVerts3++ + 10;
+					int32 out = numVerts++ + edge.firstOut;
 
 					CopyShadowVertex(List, Texture, out, in);
 					
@@ -242,7 +251,7 @@ ClipShadowAtEdgeCA(CVector *List, CVector *Texture, const CVector &PointC, const
 
 				case 1:
 				{
-					int32 out = numVerts3++ + 10;
+					int32 out = numVerts++ + edge.firstOut;
 
 					CopyShadowVertex(List, Texture, out, in);
 					
@@ -256,8 +265,8 @@ ClipShadowAtEdgeCA(CVector *List, CVector *Texture, const CVector &PointC, const
 					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
 					float Compl = 1.0f - Scale;
 
-					int32 out1 = numVerts3++ + 10;
-					int32 out2 = numVerts3++ + 10;
+					int32 out1 = numVerts++ + edge.firstOut;
+					int32 out2 = numVerts++ + edge.firstOut;
 
 					MixShadowVertices(List, Texture, out1, in, Compl, Scale);
 
@@ -280,7 +289,7 @@ ClipShadowAtEdgeCA(CVector *List, CVector *Texture, const CVector &PointC, const
 					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
 					float Compl = 1.0f - Scale;
 
-					int32 out = numVerts3++ + 10;
+					int32 out = numVerts++ + edge.firstOut;
 
 					MixShadowVertices(List, Texture, out, in, Compl, Scale);
 					
@@ -292,122 +301,24 @@ ClipShadowAtEdgeCA(CVector *List, CVector *Texture, const CVector &PointC, const
 		}
 	}
 
-	float cp1 = CrossProduct2D(CVector2D(List[0]) - start, dist);
+	float cp1 = CrossProduct2D(CVector2D(List[edge.firstIn]) - start, dist);
 	if ( DoesClosingEdgeCross(cp1, vertType3) )
 	{
-		int32 in = numVerts2;
+		int32 in = numVertsIn + edge.firstIn;
 
 		float cp2 = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
 
 		float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
 		float Compl = 1.0f - Scale;
 
-		int32 out = numVerts3++ + 10;
+		int32 out = numVerts++ + edge.firstOut;
 
-		Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[0].x;
-		Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[0].y;
-		List[out].x    = Compl*List[in-1].x    + Scale*List[0].x;
-		List[out].y    = Compl*List[in-1].y    + Scale*List[0].y;
+		Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[edge.firstIn].x;
+		Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[edge.firstIn].y;
+		List[out].x    = Compl*List[in-1].x    + Scale*List[edge.firstIn].x;
+		List[out].y    = Compl*List[in-1].y    + Scale*List[edge.firstIn].y;
 	}
-	return numVerts3;
-}
-
-static int32
-ClipShadowAtEdgeBC(CVector *List, CVector *Texture, const CVector &PointB, const CVector &PointC, int32 numVerts1)
-{
-	const CVector2D start = PointB;
-	const CVector2D dist  = PointC - PointB;
-
-	int32 numVerts2 = 0;
-	int16 vertType2 = 0;
-	for ( int32 j = 0; j < numVerts1; j++ )
-	{
-		int32 in = j + 10;
-		float cp = CrossProduct2D(CVector2D(List[in]) - start, dist);
-
-		if ( cp > 0.0f )
-		{
-			switch ( vertType2 )
-			{
-				case 0:
-				{
-					int32 out = numVerts2++;
-
-					CopyShadowVertex(List, Texture, out, in);
-					
-					break;
-				}
-
-				case 1:
-				{
-					int32 out = numVerts2++;
-
-					CopyShadowVertex(List, Texture, out, in);
-					
-					break;
-				}
-
-				case 2:
-				{
-					float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-					float Compl = 1.0f - Scale;
-
-					int32 out1 = numVerts2++;
-					int32 out2 = numVerts2++;
-
-					MixShadowVertices(List, Texture, out1, in, Compl, Scale);
-
-					CopyShadowVertex(List, Texture, out2, in);
-					
-					break;
-				}
-			}
-
-			vertType2 = 1;
-		}
-		else
-		{
-			switch ( vertType2 )
-			{
-				case 1:
-				{
-					float prevcp = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-					float Scale = Abs(prevcp) / (Abs(prevcp) + Abs(cp));
-					float Compl = 1.0f - Scale;
-
-					int32 out = numVerts2++;
-
-					MixShadowVertices(List, Texture, out, in, Compl, Scale);
-					
-					break;
-				}
-			}
-
-			vertType2 = 2;
-		}
-	}
-
-	float cp1 = CrossProduct2D(CVector2D(List[10]) - start, dist);
-	if ( DoesClosingEdgeCross(cp1, vertType2) )
-	{
-		int32 in = numVerts1 + 10;
-
-		float cp2 = CrossProduct2D(CVector2D(List[in-1]) - start, dist);
-
-		float Scale = Abs(cp2) / (Abs(cp2) + Abs(cp1));
-		float Compl = 1.0f - Scale;
-
-		int32 out = numVerts2++;
-
-		Texture[out].x = Compl*Texture[in-1].x + Scale*Texture[10].x;
-		Texture[out].y = Compl*Texture[in-1].y + Scale*Texture[10].y;
-		List[out].x    = Compl*List[in-1].x    + Scale*List[10].x;
-		List[out].y    = Compl*List[in-1].y    + Scale*List[10].y;
-	}
-	return numVerts2;
+	return numVerts;
 }
 
 void
@@ -494,11 +405,13 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 			SetTextureCorners(Texture);
 
 
-			int32 numVerts1 = ClipShadowAtEdgeCA(List, Texture, PointA, PointB, 4);
+			const ShadowEdge edgeAB = { PointA, PointB, 0, 10 };
+			const ShadowEdge edgeBC = { PointB, PointC, 10, 0 };
+			const ShadowEdge edgeCA = { PointC, PointA, 0, 10 };
 
-			int32 numVerts2 = ClipShadowAtEdgeBC(List, Texture, PointB, PointC, numVerts1);
-
-			int32 numVerts3 = ClipShadowAtEdgeCA(List, Texture, PointC, PointA, numVerts2);
+			int32 numVerts1 = ClipShadowAtEdge(List, Texture, edgeAB, 4);
+			int32 numVerts2 = ClipShadowAtEdge(List, Texture, edgeBC, numVerts1);
+			int32 numVerts3 = ClipShadowAtEdge(List, Texture, edgeCA, numVerts2);
 				
 			if ( numVerts3 >= 3 )
 			{
