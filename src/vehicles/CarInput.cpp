@@ -104,13 +104,19 @@ StopForCutscene(CAutomobile *car)
 
 #ifdef GTA_PC_CONTROLS
 static void
+FollowMouse(CAutomobile *car, uint8 pad)
+{
+	car->m_fSteerInput += fMouseSteerSens*CPad::GetPad(pad)->GetMouseX();
+	nLastControlInput = 2;
+	if(Abs(car->m_fSteerInput) < fMouseCentreRange)
+		car->m_fSteerInput *= Pow(fMouseCentreMult, CTimer::GetTimeStep());
+}
+
+static void
 SteerWithMouse(CAutomobile *car, uint8 pad)
 {
 	if(CPad::GetPad(pad)->GetMouseX() != 0.0f){
-		car->m_fSteerInput += fMouseSteerSens*CPad::GetPad(pad)->GetMouseX();
-		nLastControlInput = 2;
-		if(Abs(car->m_fSteerInput) < fMouseCentreRange)
-			car->m_fSteerInput *= Pow(fMouseCentreMult, CTimer::GetTimeStep());
+		FollowMouse(car, pad);
 	}else if(CPad::GetPad(pad)->GetSteeringLeftRight() || nLastControlInput != 2){
 		// mouse hasn't move, steer with pad like below
 		car->m_fSteerInput += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - car->m_fSteerInput)*
