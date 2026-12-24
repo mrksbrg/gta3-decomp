@@ -886,6 +886,29 @@ HoldLookBehind(CControllerState &pad, CMouseControllerState &mouse)
 	pad.RightShock = 255; // on foot
 }
 
+// "ambulance": when the first story mission lets go of the player, it is ended and the player put into
+// an ambulance, where the button starts the ambulance mission of the story script. The ambulance is
+// then put beside every patient and at the hospital in turn.
+enum { AMBULANCE_WAIT = 150, AMBULANCE_DRIVE = 40 };
+static bool gAmbulance, gAskForCall, gOnCall;
+static int32 gCallAge;
+
+static void
+HoldAmbulance(CControllerState &pad, CMouseControllerState &mouse)
+{
+	if(!gAskForCall && !gOnCall)
+		return;
+	pad.RightShock = 0; // starts the mission, and ends it
+	pad.Triangle = 0; // gets out
+	if(gOnCall && gCallAge >= AMBULANCE_WAIT)
+		return;
+	pad.Clear();
+	mouse.Clear();
+	pad.RightShoulder1 = 255; // handbrake
+	if(gAskForCall && gFrame % 30 < 5)
+		pad.RightShock = 255;
+}
+
 static void
 GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 {
@@ -1007,6 +1030,7 @@ GenFrame(CControllerState &pad, CMouseControllerState &mouse)
 		break;
 	}
 	HoldLookBehind(pad, mouse);
+	HoldAmbulance(pad, mouse);
 }
 
 // ---------------------------------------------------------------------------
@@ -2101,6 +2125,112 @@ UpdateGarages(void)
 	TurnPlayer(0.0f);
 }
 
+static CRunningScript*
+RunningMission(void)
+{
+	for(CRunningScript *s = CTheScripts::pActiveScripts; s; s = s->next)
+		if(s->m_bMissionFlag)
+			return s;
+	return nil;
+}
+
+static bool
+PlayerIsFree(void)
+{
+	CPlayerPed *player = FindPlayerPed();
+	return player && !player->DyingOrDead() && !CPad::GetPad(0)->ArePlayerControlsDisabled() && !CCutsceneMgr::IsRunning();
+}
+
+// The mission goes to its own clean-up, as CRunningScript::DoDeatharrestCheck sends it after an arrest.
+static void
+FailMission(CRunningScript *s)
+{
+	if(!s->m_bDeatharrestEnabled || s->m_bDeatharrestExecuted || s->m_nStackPointer == 0)
+		return;
+	s->m_nStackPointer = 0;
+	s->m_nIp = s->m_anStack[0];
+	s->m_nWakeTime = 0;
+	s->m_bDeatharrestExecuted = true;
+	*(int32*)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] = 0;
+	if(gTrace)
+		fprintf(gTrace, "# ambulance: %.8s ends in frame %d\n", s->m_abScriptName, gFrame);
+}
+
+// Patients first, while there is a seat for them, then the hospital.
+static bool
+FindNextCall(CVehicle *veh, CVector &pos)
+{
+	bool found = false;
+	for(int32 i = 0; i < NUMRADARBLIPS; i++){
+		const sRadarTrace &blip = CRadar::ms_RadarTrace[i];
+		if(!blip.m_bInUse)
+			continue;
+		if(blip.m_eBlipType == BLIP_CHAR && veh->m_nNumPassengers < veh->m_nNumMaxPassengers){
+			CPed *patient = CPools::GetPedPool()->GetAt(blip.m_nEntityHandle);
+			if(patient && !patient->bInVehicle){
+				pos = patient->GetPosition();
+				return true;
+			}
+		}
+		if(blip.m_eBlipType == BLIP_COORD && blip.m_eRadarSprite == RADAR_SPRITE_NONE){
+			pos = blip.m_vecPos;
+			found = true;
+		}
+	}
+	return found;
+}
+
+static void
+AskForAmbulanceMission(void)
+{
+	CRunningScript *mission = RunningMission();
+	gAskForCall = mission == nil && FindPlayerVehicle();
+	if(mission && strcmp(mission->m_abScriptName, "ambulan") == 0){
+		gOnCall = true;
+		gCallAge = 0;
+		if(gTrace)
+			fprintf(gTrace, "# ambulance: starts in frame %d\n", gFrame);
+		return;
+	}
+	if(mission && !mission->m_bDeatharrestExecuted){
+		if(gFrame % 10 == 0 && PlayerIsFree())
+			FailMission(mission);
+		return;
+	}
+	// At once: the clean-up leaves the player on foot at the place where the story mission starts again.
+	CPlayerPed *player = FindPlayerPed();
+	if(!player->bInVehicle && !player->DyingOrDead())
+		ScenarioCar("ambulan");
+}
+
+static void
+UpdateAmbulance(void)
+{
+	CVehicle *veh = FindPlayerVehicle();
+	if(!gOnCall){
+		AskForAmbulanceMission();
+		return;
+	}
+	gAskForCall = false;
+	if(RunningMission() == nil || veh == nil){
+		gOnCall = false;
+		if(gTrace)
+			fprintf(gTrace, "# ambulance: over in frame %d\n", gFrame);
+		return;
+	}
+	if(++gCallAge < AMBULANCE_WAIT + AMBULANCE_DRIVE)
+		return;
+	CVector pos;
+	if(!FindNextCall(veh, pos))
+		return;
+	gCallAge = 0;
+	CStreaming::LoadScene(pos);
+	veh->Teleport(pos + CVector(4.0f, 0.0f, 1.0f));
+	TurnPlayer(0.0f);
+	if(gTrace)
+		fprintf(gTrace, "# ambulance: frame %d at %.1f,%.1f,%.1f with %d\n", gFrame, pos.x, pos.y, pos.z, veh->m_nNumPassengers);
+}
+
 // "ini=empty": the settings are read again from a file that has none of them.
 static void
 ReadEmptyIni(void)
@@ -2381,6 +2511,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "garage") == 0){
 		gInGarages = true;
+		return true;
+	}
+	if(strcmp(tok, "ambulance") == 0){
+		gAmbulance = true;
 		return true;
 	}
 	if(strcmp(tok, "carview=cinema") == 0){
@@ -2956,6 +3090,8 @@ CHarness::EndFrame(void)
 			UpdateRoofs();
 		if(gInGarages)
 			UpdateGarages();
+		if(gAmbulance)
+			UpdateAmbulance();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
