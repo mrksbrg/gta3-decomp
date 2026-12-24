@@ -76,6 +76,20 @@ IsDoorOpenAlready(CVehicle *veh, eDoors enterDoor)
 	return veh->IsDoorMissing(enterDoor) || veh->IsDoorFullyOpen(enterDoor);
 }
 
+static bool
+QuickJacksDriver(CPed *ped, CVehicle *veh)
+{
+	if (WantsSeatOfDriver(ped, veh)) {
+
+		if (CanQuickJackDriver(veh)) {
+
+			QuickJackDriver(ped, veh);
+			return true;
+		}
+	}
+	return false;
+}
+
 void
 CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 {
@@ -170,14 +184,8 @@ CPed::PedAnimAlignCB(CAnimBlendAssociation *animAssoc, void *arg)
 			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_COACH_OPEN_LHS);
 		} else {
 
-			if (WantsSeatOfDriver(ped, veh)) {
-
-				if (CanQuickJackDriver(veh)) {
-
-					QuickJackDriver(ped, veh);
-					return;
-				}
-			}
+			if (QuickJacksDriver(ped, veh))
+				return;
 			ped->m_pVehicleAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_CAR_OPEN_DOOR_LHS);
 		}
 		ped->m_pVehicleAnim->SetFinishCallback(PedAnimDoorOpenCB, ped);
