@@ -244,6 +244,26 @@ PrintAmmoToString(int32 WeaponType, char *sTemp)
 	}
 }
 
+static void
+DrawWeaponIcon(int32 WeaponType)
+{
+	CHud::Sprites[WeaponType].Draw(
+		CRect(
+			SCREEN_SCALE_FROM_RIGHT(WEAPON_X),
+			SCREEN_SCALE_Y(27.0f),
+			SCREEN_SCALE_FROM_RIGHT(WEAPON_X)+SCREEN_SCALE_X(64.0f),
+			SCREEN_SCALE_Y(27.0f)+SCREEN_SCALE_Y(64.0f)),
+		CRGBA(255, 255, 255, 255),
+		0.015f,
+		0.015f,
+		1.0f,
+		0.0f,
+		0.015f,
+		1.0f,
+		1.0f,
+		1.0f);
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -430,21 +450,7 @@ void CHud::Draw()
 		/*
 			DrawWeaponIcon
 		*/
-		Sprites[WeaponType].Draw(
-			CRect(
-				SCREEN_SCALE_FROM_RIGHT(WEAPON_X),
-				SCREEN_SCALE_Y(27.0f),
-				SCREEN_SCALE_FROM_RIGHT(WEAPON_X)+SCREEN_SCALE_X(64.0f),
-				SCREEN_SCALE_Y(27.0f)+SCREEN_SCALE_Y(64.0f)),
-			CRGBA(255, 255, 255, 255),
-			0.015f,
-			0.015f,
-			1.0f,
-			0.0f,
-			0.015f,
-			1.0f,
-			1.0f,
-			1.0f);
+		DrawWeaponIcon(WeaponType);
 		
 		CFont::SetBackgroundOff();
 		CFont::SetScale(SCREEN_SCALE_X(0.4f), SCREEN_SCALE_Y(0.6f));
