@@ -237,14 +237,20 @@ PushWeakPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooksTo
 }
 
 static void
+TurnToFreeSide(CPed *ped, const CVector &posDiff)
+{
+	if (DotProduct(posDiff, ped->GetRight()) <= 0.0f)
+		ped->m_fRotationCur -= ped->m_headingRate;
+	else
+		ped->m_fRotationCur += ped->m_headingRate;
+}
+
+static void
 TurnAwayFromPed(CPed *ped, CPed *collideWith, const CVector &posDiff)
 {
 	if (collideWith->IsPlayer()) {
 		// He's on our right side
-		if (DotProduct(posDiff,ped->GetRight()) <= 0.0f)
-			ped->m_fRotationCur -= ped->m_headingRate;
-		else
-			ped->m_fRotationCur += ped->m_headingRate;
+		TurnToFreeSide(ped, posDiff);
 	} else {
 		// He's on our right side
 		if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f)
