@@ -1223,6 +1223,37 @@ class Replayed(unittest.TestCase):
         self.assertEqual((got["return c->a > 1 ||"], got["c->b;"]), ("r1 r2", "r2"))
         self.assertEqual(self.named({}, None, old, {6: "", 7: "r1"})["return c->a > 1 || c->b;"], "")  # joined into one line
 
+    def renamed(self, call="In(%s, b.lo.%s, b.hi.%s)", body="f > lo && f < hi", every=None, edit=lambda t: t):
+        """The runs of the helper's line, which has names of its own for what it compares."""
+        import replayed
+        old = "int\nf(Box &b, float x, float y)\n{\n\tif(x > b.lo.x && x < b.hi.x)\n\t\tone();\n\tif(y > b.lo.y && y < b.hi.y)\n\t\ttwo();\n\treturn 0;\n}\n"
+        new = old.replace("x > b.lo.x && x < b.hi.x", call.replace("%s", "x")).replace("y > b.lo.y && y < b.hi.y", call.replace("%s", "y"))
+        helper = "static bool\nIn(float f, float lo, float hi)\n{\n\treturn %s;\n}\n\n" % body
+        every = {**{4: "r1", 6: "r2"}, **(every or {})}
+        state = {n: replayed.Known(frozenset({"r1", "r2"}), True, frozenset(every.get(n, "r1 r2").split())) for n in range(1, 10)}
+        lines = replayed.carry("a.cpp", old, helper + edit(new), state)[1]
+        return {l.text: " ".join(sorted(l.runs)) for l in lines}["return %s;" % body]
+
+    def test_condition_with_other_names(self):
+        self.assertEqual(self.renamed(), "r1 r2")
+        # one of the two conditions was evaluated by no run, or not to its end
+        self.assertEqual(self.renamed(every={6: ""}), "")
+        # another order, another comparison, the two ends mixed up: the last looks the same without the objects
+        self.assertEqual(self.renamed(body="f < hi && f > lo"), "")
+        self.assertEqual(self.renamed(body="f >= lo && f < hi"), "")
+        self.assertEqual(self.renamed("In(%s, b.hi.%s, b.lo.%s)"), "")
+        # a caller that had no such condition, one more call than there were conditions, a call in a loop
+        self.assertEqual(self.renamed(edit=lambda t: t + "\nint\ng(Box &b, float x)\n{\n\treturn In(x, b.lo.x, b.hi.x);\n}\n"), "")
+        self.assertEqual(self.renamed(edit=lambda t: t.replace("\treturn 0;", "\tif(In(x, b.lo.x, b.hi.x))\n\t\tthree();\n\treturn 0;")), "")
+        self.assertEqual(self.renamed(edit=lambda t: t.replace("\treturn 0;", "\twhile(In(x, b.lo.x, b.hi.x))\n\t\tthree();\n\treturn 0;")), "")
+        # an argument that is a call, or is read now before the condition in front of it
+        import replayed
+        helper = replayed.splits.functions("static bool\nIs(P *p, int n)\n{\n\treturn p && n > 1;\n}\n")[0]
+        tree = replayed.Parser(helper.text, 1).body()
+        self.assertIsNone(replayed.with_arguments(helper, tree, "if(Is(p, p->n))"))
+        self.assertIsNone(replayed.with_arguments(helper, tree, "if(Is(p, next()))"))
+        self.assertEqual(replayed.with_arguments(helper, tree, "if(Is(q, n))"), "if((q && n > 1))")
+
     def test_part_of_a_condition(self):
         from replayed import condition, part_of
         self.assertEqual(condition("return (veh->a  > 1 ||\n\t this->b );"), condition("if( a > 1 || b )"))

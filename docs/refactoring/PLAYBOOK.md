@@ -404,7 +404,10 @@ python tools/refactoring/replayed.py                       # only this check: wh
   a statement before or after an executed one in the same block, a helper whose call is executed,
   a guard's `return` that a run must have taken. **A named condition** counts where the same condition
   stood before and the runs evaluated all its operands: `a || b` where no run gets to `b` needs
-  identical code, and of a condition over several lines each line counts by itself. The rules are in `replayed.py`. When they decide
+  identical code, and of a condition over several lines each line counts by itself. A one-line helper
+  whose parameters have other names (`return f > min && f < max;`) counts if every call of it, with its arguments
+  filled in, is word for word a condition that stood in the same function before, as often as before,
+  and at each of those places a run evaluated all of it. The rules are in `replayed.py`. When they decide
   nothing, the answer is no. Compared with a new measurement of the code of 2026-12-23 17:55, on 6,287
   lines that the campaign had written: 4,043 called executed and right, none that no run executes
   (one template could not be compared), and 825 executed lines that it could not tell.
