@@ -288,6 +288,28 @@ PickInListScreen(CMenuManager *menu, bool &goBack)
 	}
 }
 
+static void
+ChangeRadioStation(CMenuManager *menu, int changeValueBy)
+{
+	menu->m_PrefsRadioStation += changeValueBy;
+	DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
+	if (DMAudio.IsMP3RadioChannelAvailable()) {
+		if (menu->m_PrefsRadioStation < HEAD_RADIO)
+			menu->m_PrefsRadioStation = USERTRACK;
+		if (menu->m_PrefsRadioStation > USERTRACK)
+			menu->m_PrefsRadioStation = HEAD_RADIO;
+	} else {
+		if (menu->m_PrefsRadioStation < HEAD_RADIO)
+			menu->m_PrefsRadioStation = CHATTERBOX;
+		if (menu->m_PrefsRadioStation > CHATTERBOX)
+			menu->m_PrefsRadioStation = HEAD_RADIO;
+	}
+	menu->SaveSettings();
+	DMAudio.SetRadioInCar(menu->m_PrefsRadioStation);
+	DMAudio.PlayFrontEndTrack(menu->m_PrefsRadioStation, TRUE);
+	OutputDebugString("FRONTEND RADIO STATION CHANGED");
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -1310,23 +1332,7 @@ CMenuManager::ProcessButtonPresses(void)
 				break;
 #endif
 			case MENUACTION_RADIO:
-				m_PrefsRadioStation += changeValueBy;
-				DMAudio.PlayFrontEndSound(SOUND_FRONTEND_MENU_SETTING_CHANGE, 0);
-				if (DMAudio.IsMP3RadioChannelAvailable()) {
-					if (m_PrefsRadioStation < HEAD_RADIO)
-						m_PrefsRadioStation = USERTRACK;
-					if (m_PrefsRadioStation > USERTRACK)
-						m_PrefsRadioStation = HEAD_RADIO;
-				} else {
-					if (m_PrefsRadioStation < HEAD_RADIO)
-						m_PrefsRadioStation = CHATTERBOX;
-					if (m_PrefsRadioStation > CHATTERBOX)
-						m_PrefsRadioStation = HEAD_RADIO;
-				}
-				SaveSettings();
-				DMAudio.SetRadioInCar(m_PrefsRadioStation);
-				DMAudio.PlayFrontEndTrack(m_PrefsRadioStation, TRUE);
-				OutputDebugString("FRONTEND RADIO STATION CHANGED");
+				ChangeRadioStation(this, changeValueBy);
 				break;
 #ifdef ASPECT_RATIO_SCALE
 			case MENUACTION_WIDESCREEN:
