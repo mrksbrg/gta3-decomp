@@ -487,6 +487,47 @@ ShouldStepAfterAttack(CPed *ped)
 	return ped->m_takeAStepAfterAttack && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F;
 }
 
+static bool
+StrikesDuringMove(CPed *ped, float animTime, FightMove &curMove)
+{
+	if (IsStriking(ped, animTime, curMove)) {
+
+		CVector touchingNodePos(0.0f, 0.0f, 0.0f);
+
+		switch (ped->m_curFightMove) {
+			case FIGHTMOVE_STDPUNCH:
+			case FIGHTMOVE_PUNCHHOOK:
+			case FIGHTMOVE_BODYBLOW:
+				ped->TransformToNode(touchingNodePos, PED_HANDR);
+				break;
+			case FIGHTMOVE_IDLE:
+			case FIGHTMOVE_SHUFFLE_F:
+				break;
+			case FIGHTMOVE_KNEE:
+				ped->TransformToNode(touchingNodePos, PED_LOWERLEGR);
+				break;
+			case FIGHTMOVE_HEADBUTT:
+				ped->TransformToNode(touchingNodePos, PED_HEAD);
+				break;
+			case FIGHTMOVE_PUNCHJAB:
+				ped->TransformToNode(touchingNodePos, PED_HANDL);
+				break;
+			case FIGHTMOVE_KICK:
+			case FIGHTMOVE_LONGKICK:
+			case FIGHTMOVE_ROUNDHOUSE:
+			case FIGHTMOVE_GROUNDKICK:
+				ped->TransformToNode(touchingNodePos, PED_FOOTR);
+				break;
+		}
+
+		ReachForward(ped, touchingNodePos);
+		ped->FightStrike(touchingNodePos);
+		ped->m_fightButtonPressure = 0;
+		return true;
+	}
+	return false;
+}
+
 void
 CPed::Fight(void)
 {
@@ -520,41 +561,8 @@ CPed::Fight(void)
 	} else if (currentAssoc && m_fightState > FIGHTSTATE_MOVE_FINISHED) {
 		float animTime = currentAssoc->currentTime;
 		FightMove &curMove = tFightMoves[m_curFightMove];
-		if (IsStriking(this, animTime, curMove)) {
-
-			CVector touchingNodePos(0.0f, 0.0f, 0.0f);
-
-			switch (m_curFightMove) {
-				case FIGHTMOVE_STDPUNCH:
-				case FIGHTMOVE_PUNCHHOOK:
-				case FIGHTMOVE_BODYBLOW:
-					TransformToNode(touchingNodePos, PED_HANDR);
-					break;
-				case FIGHTMOVE_IDLE:
-				case FIGHTMOVE_SHUFFLE_F:
-					break;
-				case FIGHTMOVE_KNEE:
-					TransformToNode(touchingNodePos, PED_LOWERLEGR);
-					break;
-				case FIGHTMOVE_HEADBUTT:
-					TransformToNode(touchingNodePos, PED_HEAD);
-					break;
-				case FIGHTMOVE_PUNCHJAB:
-					TransformToNode(touchingNodePos, PED_HANDL);
-					break;
-				case FIGHTMOVE_KICK:
-				case FIGHTMOVE_LONGKICK:
-				case FIGHTMOVE_ROUNDHOUSE:
-				case FIGHTMOVE_GROUNDKICK:
-					TransformToNode(touchingNodePos, PED_FOOTR);
-					break;
-			}
-
-			ReachForward(this, touchingNodePos);
-			FightStrike(touchingNodePos);
-			m_fightButtonPressure = 0;
+		if (StrikesDuringMove(this, animTime, curMove))
 			return;
-		}
 
 		ContinueMove(this, currentAssoc, animTime, curMove);
 	} else if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
