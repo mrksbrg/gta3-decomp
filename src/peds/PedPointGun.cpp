@@ -146,6 +146,15 @@ CPed::ClearPointGunAt(void)
 #endif
 }
 
+#ifdef VC_PED_PORTS
+static bool
+IsPlayerAimingInFirstPerson(CPed *ped)
+{
+	return FindPlayerPed() == ped && (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
+		TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER);
+}
+#endif
+
 void
 CPed::ClearAttack(void)
 {
@@ -154,8 +163,7 @@ CPed::ClearAttack(void)
 
 #ifdef VC_PED_PORTS
 	// VC uses CCamera::Using1stPersonWeaponMode
-	if (FindPlayerPed() == this && (TheCamera.PlayerWeaponMode.Mode == CCam::MODE_SNIPER ||
-		TheCamera.PlayerWeaponMode.Mode == CCam::MODE_M16_1STPERSON || TheCamera.PlayerWeaponMode.Mode == CCam::MODE_ROCKETLAUNCHER)) {
+	if (IsPlayerAimingInFirstPerson(this)) {
 		SetPointGunAt(nil);
 	} else
 #endif
