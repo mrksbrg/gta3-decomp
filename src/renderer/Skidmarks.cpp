@@ -154,6 +154,12 @@ SetSkidmarkVertices(const CSkidmark &skidmark, int j, uint32 alpha)
 	RwIm3DVertexSetPos(&SkidmarkVertices[j*2+1], p2.x, p2.y, p2.z+0.1f);
 }
 
+static bool
+IsEndOfSkidmark(CSkidmark &mark, int j)
+{
+	return j == 0 || j == mark.m_last && mark.m_state == 2;
+}
+
 void
 CSkidmarks::Render(void)
 {
@@ -187,7 +193,7 @@ CSkidmarks::Render(void)
 
 		for(j = 0; j <= aSkidmarks[i].m_last; j++){
 			alpha = 128;
-			if(j == 0 || j == aSkidmarks[i].m_last && aSkidmarks[i].m_state == 2)
+			if(IsEndOfSkidmark(aSkidmarks[i], j))
 				alpha = 0;
 			alpha = alpha*fade/256;
 
