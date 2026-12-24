@@ -462,6 +462,16 @@ ReportInvalidMP3(char *filepath, FILE *f)
 }
 
 static void
+StartReport(FILE *f, const char *filename)
+{
+	if ( f )
+	{
+		fprintf(f, "MP3 Report File\n\n");
+		fprintf(f, "\"%s\"", filename);
+	}
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -510,11 +520,7 @@ _FindMP3s(void)
 	
 	FILE *f = fopen("MP3\\MP3Report.txt", "w");
 	
-	if ( f )
-	{
-		fprintf(f, "MP3 Report File\n\n");
-		fprintf(f, "\"%s\"", fd.cFileName);
-	}
+	StartReport(f, fd.cFileName);
 	
 
 	if ( filepathlen > 4 )
