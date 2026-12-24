@@ -1493,6 +1493,20 @@ void CGarages::PlayerArrestedOrDied()
 	MessageStartTime = 0;
 }
 
+static void
+CloseDoorIfNotClosed(CGarage *garage)
+{
+	switch (garage->m_eGarageState) {
+	case GS_OPENED:
+	case GS_CLOSING:
+	case GS_OPENING:
+		garage->m_eGarageState = GS_CLOSING;
+		break;
+	default:
+		break;
+	}
+}
+
 void CGarage::PlayerArrestedOrDied()
 {
 	switch (m_eGarageType) {
@@ -1512,15 +1526,7 @@ void CGarage::PlayerArrestedOrDied()
 	case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
 	case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
 	case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
-		switch (m_eGarageState) {
-		case GS_OPENED:
-		case GS_CLOSING:
-		case GS_OPENING:
-			m_eGarageState = GS_CLOSING;
-			break;
-		default:
-			break;
-		}
+		CloseDoorIfNotClosed(this);
 		break;
 	case GARAGE_BOMBSHOP1:
 	case GARAGE_BOMBSHOP2:
