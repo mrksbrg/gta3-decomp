@@ -291,17 +291,25 @@ AddFireWithSmoke(CParticleObject *self)
 	AddSmokeAboveFire(pos, vel, size);
 }
 
-void CParticleObject::UpdateClose(void)
+static bool
+HasLeftCloseRange(CParticleObject *self)
 {
 	if ( !CGame::playingIntro )
 	{
-		if ( (this->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(100.0f) )
+		if ( (self->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(100.0f) )
 		{
-			LeaveCloseList(this);
+			LeaveCloseList(self);
 			
-			return;
+			return true;
 		}
 	}
+	return false;
+}
+
+void CParticleObject::UpdateClose(void)
+{
+	if ( HasLeftCloseRange(this) )
+		return;
 	
 	if ( ++this->m_nFrameCounter >= this->m_nSkipFrames )
     {
