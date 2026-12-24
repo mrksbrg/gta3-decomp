@@ -346,3 +346,4 @@ lap2-344,src/vehicles/CarPreRender.cpp,smell the coronas of the taillights stand
 lap2-345,src/vehicles/Boat.cpp,smell ProcessControl is very long and nested,2026-12-24 23:16,4f8cdabae0,5.7,18,2026-12-24 23:24,a57a3caa8c,6.4,kept
 lap2-346,src/vehicles/Boat.cpp,smell ProcessControl has complex conditions,2026-12-24 23:31,14cc7f768f,6.39,5,2026-12-24 23:34,5c8ebe19ca,7.37,kept
 lap2-347,src/vehicles/Boat.cpp,smell ProcessControl is long,2026-12-24 23:36,df42e43ee5,7.37,2,2026-12-24 23:37,24e8a5f484,7.42,kept
+lap2-348,src/renderer/HudDraw.cpp,smell Draw is long and has complex methods,2026-12-24 23:54,5245bd0a5c,5.66,,,,,open
