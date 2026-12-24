@@ -49,11 +49,11 @@ ListStillUsedEntities(cAudioManager *manager, int32 *stillUsedEntities, uint32 &
 		for (uint8 j = 0; j < manager->m_nRequestedCount[i]; j++) {
 			tSound &sound = manager->m_aRequestedQueue[i][manager->m_aRequestedOrderList[i][j]];
 			if (sound.m_nEntityIndex < 0) continue;
-			if (!manager->m_asAudioEntities[sound.m_nEntityIndex].m_bIsUsed) {
-				bool found = IsInList(stillUsedEntities, stillUsedEntitiesCount, sound.m_nEntityIndex);
-				if (!found)
-					stillUsedEntities[stillUsedEntitiesCount++] = sound.m_nEntityIndex;
-			}
+			if (manager->m_asAudioEntities[sound.m_nEntityIndex].m_bIsUsed) continue;
+
+			bool found = IsInList(stillUsedEntities, stillUsedEntitiesCount, sound.m_nEntityIndex);
+			if (!found)
+				stillUsedEntities[stillUsedEntitiesCount++] = sound.m_nEntityIndex;
 		}
 }
 #endif
