@@ -2208,3 +2208,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPlayerPed::DoWeaponSmoothSpray,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPlayerPed::PlayerControlZelda,src/peds/PlayerControl.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,ContinueCombo,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CPed::Fight,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,

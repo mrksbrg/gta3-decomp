@@ -462,6 +462,12 @@ IsStriking(CPed *ped, float animTime, FightMove &curMove)
 	return curMove.hitLevel != HITLEVEL_NULL && animTime > curMove.startFireTime && animTime <= curMove.endFireTime && ped->m_fightState >= FIGHTSTATE_NO_MOVE;
 }
 
+static bool
+ShouldStepAfterAttack(CPed *ped)
+{
+	return ped->m_takeAStepAfterAttack && ped->m_curFightMove != FIGHTMOVE_SHUFFLE_F;
+}
+
 void
 CPed::Fight(void)
 {
@@ -663,7 +669,7 @@ CPed::Fight(void)
 		}
 
 		StartChosenMove(this, nextFightMove);
-	} else if (m_takeAStepAfterAttack && m_curFightMove != FIGHTMOVE_SHUFFLE_F
+	} else if (ShouldStepAfterAttack(this)
 #ifndef FIX_BUGS
 		&& CheckForPedsOnGroundToAttack(this, nil) == 4) {
 #else
