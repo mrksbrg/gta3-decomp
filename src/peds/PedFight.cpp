@@ -540,6 +540,13 @@ StrikesDuringMove(CPed *ped, float animTime, FightMove &curMove)
 	return false;
 }
 
+static void
+TurnAtOnce(CPed *ped, float nextAngle)
+{
+	ped->m_fRotationDest = nextAngle;
+	ped->m_fRotationCur = ped->m_fRotationDest;
+}
+
 void
 CPed::Fight(void)
 {
@@ -679,8 +686,7 @@ CPed::Fight(void)
 
 			} else {
 				nextAngle = GetAngleTo(this, m_pedInObjective);
-				m_fRotationDest = nextAngle;
-				m_fRotationCur = m_fRotationDest;
+				TurnAtOnce(this, nextAngle);
 				if (!m_pedInObjective->OnGroundOrGettingUp()) {
 
 					if (fightingPedDist >= 0.8f || !canKneeHead) {
