@@ -248,6 +248,12 @@ SaveVehicle(uint8 *&buf, CVehicle *pVehicle)
 }
 #endif
 
+static bool
+IsVehicleEmpty(CVehicle *pVehicle, bool bHasPassenger)
+{
+	return !pVehicle->pDriver && !bHasPassenger;
+}
+
 void CPools::SaveVehiclePool(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -262,7 +268,7 @@ INITSAVEBUF
 #ifdef MISSION_REPLAY
 		bool bForceSaving = CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pMyVehicle == pVehicle && IsQuickSave;
 #ifdef FIX_BUGS
-		if ((!pVehicle->pDriver && !bHasPassenger) || bForceSaving) {
+		if ((IsVehicleEmpty(pVehicle, bHasPassenger)) || bForceSaving) {
 #else
 		if (!pVehicle->pDriver && !bHasPassenger) {
 #endif
