@@ -783,3 +783,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,N,CMenuManager::ProcessButtonPresses,src/core/FrontendButtons.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::Process,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CMenuManager::SwitchMenuOnAndOff,src/core/FrontendProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,G,CMenuManager::ScrollDownListByOne,src/core/FrontendList.cpp,identical,19.44.35230,d06a7ceb3560,

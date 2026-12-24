@@ -87,10 +87,11 @@ CMenuManager::ScrollDownListByOne()
 			m_nFirstVisibleRowOnList++;
 			m_nScrollbarTopMargin += SCROLLBAR_MAX_HEIGHT / m_nTotalListRow;
 		}
-	} else {
-		if (m_nSelectedListRow < m_nTotalListRow - 1) {
-			m_nSelectedListRow++;
-		}
+		return;
+	}
+
+	if (m_nSelectedListRow < m_nTotalListRow - 1) {
+		m_nSelectedListRow++;
 	}
 }
 
