@@ -193,6 +193,12 @@ GetParticlesExpireTime(uint32 lifetime)
 	return lifetime != 0 ? CTimer::GetTimeInMilliseconds() + lifetime : 0;
 }
 
+static bool
+IsNearCamera(const CVector &pos)
+{
+	return Distance(pos, TheCamera.GetPosition()) < 40.0f;
+}
+
 bool
 CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime)
 {
@@ -244,7 +250,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
 		ReportGrenade(pos);
-		if (Distance(explosion.m_vecPosition, TheCamera.GetPosition()) < 40.0f)
+		if (IsNearCamera(explosion.m_vecPosition))
 			CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
 		break;
 	case EXPLOSION_MOLOTOV:
@@ -262,7 +268,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		explosion.m_fStopTime = lifetime + CTimer::GetTimeInMilliseconds() + 750;
 		explosion.m_fPropagationRate = 0.5f;
 		CEventList::RegisterEvent(EVENT_EXPLOSION, pos, 250);
-		if (Distance(explosion.m_vecPosition, TheCamera.GetPosition()) < 40.0f)
+		if (IsNearCamera(explosion.m_vecPosition))
 			CParticle::AddParticle(PARTICLE_EXPLOSION_LFAST, explosion.m_vecPosition, CVector(0.0f, 0.0f, 0.0f), nil, 5.5f, color);
 		break;
 	case EXPLOSION_CAR:
