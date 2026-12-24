@@ -88,3 +88,4 @@ mac-086,src/extras/custompipes.cpp,function ReadTweakValueTable,2026-12-24 05:00
 mac-087,src/renderer/Rubbish.cpp,function RenderSheetsOfType,2026-12-24 05:00,2d39b2184b,9.38,2,2026-12-24 05:00,0f21be15ae,9.53,kept
 mac-088,src/control/SceneEdit.cpp,smell nested and complex functions,2026-12-24 05:04,fe695f17f9,5.48,3,2026-12-24 05:04,587cffc9f8,5.49,kept
 mac-089,src/extras/postfx.cpp,smell nested and complex functions,2026-12-24 05:10,13e0cbd3f9,8.06,3,2026-12-24 05:11,4389e38bdd,8.58,kept
+mac-090,src/audio/AudioLogicScriptObject.cpp,function cAudioManager::ProcessOneShotScriptObject,2026-12-24 10:22,5871d3f017,4.81,,,,,open
