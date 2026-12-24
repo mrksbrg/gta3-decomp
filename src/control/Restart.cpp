@@ -72,11 +72,11 @@ CRestart::CancelOverrideRestart()
 }
 
 static void
-FindClosestHospitalOnLevel(const CVector &pos, eLevelName curlevel, float &fMinDist, int &closestPoint)
+FindClosestPointOnLevel(const CVector *points, const uint16 &numPoints, const uint8 &overrideLevel, const CVector &pos, eLevelName curlevel, float &fMinDist, int &closestPoint)
 {
-	for (int i = 0; i < CRestart::NumberOfHospitalRestarts; i++) {
-		if (CTheZones::FindZoneForPoint(CRestart::HospitalRestartPoints[i]) == (CRestart::OverrideHospitalLevel != LEVEL_GENERIC ? CRestart::OverrideHospitalLevel : curlevel)) {
-			float dist = (pos - CRestart::HospitalRestartPoints[i]).MagnitudeSqr();
+	for (int i = 0; i < numPoints; i++) {
+		if (CTheZones::FindZoneForPoint(points[i]) == (overrideLevel != LEVEL_GENERIC ? overrideLevel : curlevel)) {
+			float dist = (pos - points[i]).MagnitudeSqr();
 			if (fMinDist >= dist) {
 				fMinDist = dist;
 				closestPoint = i;
@@ -100,7 +100,7 @@ CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, f
 	int closestPoint = NUM_RESTART_POINTS;
 
 	// find closest point on this level
-	FindClosestHospitalOnLevel(pos, curlevel, fMinDist, closestPoint);
+	FindClosestPointOnLevel(HospitalRestartPoints, NumberOfHospitalRestarts, OverrideHospitalLevel, pos, curlevel, fMinDist, closestPoint);
 
 	// if we didn't find anything, find closest point on any level
 	if (closestPoint == NUM_RESTART_POINTS) {
@@ -152,15 +152,8 @@ CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, flo
 	int closestPoint = NUM_RESTART_POINTS;
 
 	// find closest point on this level
-	for (int i = 0; i < NumberOfPoliceRestarts; i++) {
-		if (CTheZones::FindZoneForPoint(PoliceRestartPoints[i]) == (OverridePoliceStationLevel != LEVEL_GENERIC ? OverridePoliceStationLevel : curlevel)) {
-			float dist = (pos - PoliceRestartPoints[i]).MagnitudeSqr();
-			if (fMinDist >= dist) {
-				fMinDist = dist;
-				closestPoint = i;
-			}
-		}
-	}
+	FindClosestPointOnLevel(PoliceRestartPoints, NumberOfPoliceRestarts, OverridePoliceStationLevel, pos, curlevel, fMinDist, closestPoint);
+
 
 	// if we didn't find anything, find closest point on any level
 	if (closestPoint == NUM_RESTART_POINTS) {
