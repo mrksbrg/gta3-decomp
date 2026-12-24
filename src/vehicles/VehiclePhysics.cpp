@@ -48,6 +48,18 @@ HoldWithHandbrake(CVehicle *veh, float &brake)
 		brake = mod_HandlingManager.fWheelFriction / veh->pHandling->fMass;
 }
 
+static void
+KeepWithinLimit(float limit, float &force)
+{
+	if(force > 0.0f){
+		if(force > limit)
+			force = limit;
+	}else{
+		if(force < -limit)
+			force = -limit;
+	}
+}
+
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
 	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
@@ -131,13 +143,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 			if(Abs(contactSpeedFwd) > 0.005f)
 				*wheelState = WHEEL_STATE_FIXED;
 		}else {
-			if(fwd > 0.0f){
-				if(fwd > brake)
-					fwd = brake;
-			}else{
-				if(fwd < -brake)
-					fwd = -brake;
-			}
+			KeepWithinLimit(brake, fwd);
 		}
 	}
 
