@@ -65,6 +65,23 @@ SetSurface(CColSphere *spheres, int numSpheres, uint8 surface)
 	}
 }
 
+static void
+SetPed2Spheres()
+{
+	s_aPed2Spheres[0].radius = 0.3f;
+	s_aPed2Spheres[1].radius = 0.4f;
+	s_aPed2Spheres[2].radius = 0.3f;
+
+	s_aPed2Spheres[0].center = CVector(0.0f, 0.35f, -0.9f);
+	s_aPed2Spheres[1].center = CVector(0.0f, 0.0f, -0.9f);
+	s_aPed2Spheres[2].center = CVector(0.0f, -0.35f, -0.9f);
+
+	SetSurface(s_aPed2Spheres, ARRAY_SIZE(s_aPed2Spheres), SURFACE_PED);
+
+	CTempColModels::ms_colModelPed2.boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
+	CTempColModels::ms_colModelPed2.boundingBox.Set(CVector(-0.7f, -0.7f, -1.2f), CVector(0.7f, 0.7f, 0.0f));
+}
+
 void
 CTempColModels::Initialise(void)
 {
@@ -104,19 +121,7 @@ CTempColModels::Initialise(void)
 
 	// Ped 2 Spheres
 
-	s_aPed2Spheres[0].radius = 0.3f;
-	s_aPed2Spheres[1].radius = 0.4f;
-	s_aPed2Spheres[2].radius = 0.3f;
-
-	s_aPed2Spheres[0].center = CVector(0.0f, 0.35f, -0.9f);
-	s_aPed2Spheres[1].center = CVector(0.0f, 0.0f, -0.9f);
-	s_aPed2Spheres[2].center = CVector(0.0f, -0.35f, -0.9f);
-
-	SetSurface(s_aPed2Spheres, ARRAY_SIZE(s_aPed2Spheres), SURFACE_PED);
-
-	ms_colModelPed2.boundingSphere.Set(2.0f, CVector(0.0f, 0.0f, 0.0f));
-	ms_colModelPed2.boundingBox.Set(CVector(-0.7f, -0.7f, -1.2f), CVector(0.7f, 0.7f, 0.0f));
-
+	SetPed2Spheres();
 	SET_COLMODEL_SPHERES(ms_colModelPed2, s_aPed2Spheres);
 
 	// Ped ground collision
