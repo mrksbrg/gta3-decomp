@@ -652,6 +652,13 @@ enum
 	SAVE_TYPE_GCC = 8,
 };
 
+static bool
+IsCrusherGarageArea(float fX1, float fX2, float fY1, float fY2)
+{
+	return fX1 == CRUSHER_GARAGE_X1 && fX2 == CRUSHER_GARAGE_X2 &&
+		fY1 == CRUSHER_GARAGE_Y1 && fY2 == CRUSHER_GARAGE_Y2;
+}
+
 uint8
 GetSaveType(char *savename)
 {
@@ -704,8 +711,7 @@ GetSaveType(char *savename)
 	ReadBuf(buf, fZ1);
 	ReadBuf(buf, fZ2);
 
-	if (fX1 == CRUSHER_GARAGE_X1 && fX2 == CRUSHER_GARAGE_X2 &&
-		fY1 == CRUSHER_GARAGE_Y1 && fY2 == CRUSHER_GARAGE_Y2 &&
+	if (IsCrusherGarageArea(fX1, fX2, fY1, fY2) &&
 		fZ1 == CRUSHER_GARAGE_Z1 && fZ2 == CRUSHER_GARAGE_Z2)
 		save_type |= SAVE_TYPE_MSVC;
 	else
