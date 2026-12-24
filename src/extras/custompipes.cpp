@@ -304,12 +304,6 @@ InterpolatedLight::Read(char *s, int line, int field)
 }
 
 static bool
-HasMoreFields(int c, int field)
-{
-	return c != '\0' && c != '\n' && field < NUMWEATHERS;
-}
-
-static bool
 IsPartOfValue(int c)
 {
 	return c != '\0' && c != '\t' && c != '\n';
@@ -327,7 +321,7 @@ ReadTweakValueTable(char *fp, InterpolatedValue &interp)
 	while(c != '\0' && line < 24){
 		field = 0;
 		if(c != '\0' && c != '#'){
-			while(HasMoreFields(c, field)){
+			while(c != '\0' && c != '\n' && field < NUMWEATHERS){
 				p = buf;
 				while(c != '\0' && c == '\t')
 					c = *fp++;
