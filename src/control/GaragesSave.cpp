@@ -200,6 +200,24 @@ IsSphereBesideGarage(CGarage *self, CVector &pos, float radius)
 		pos.y + radius < self->m_fY1 || pos.y - radius > self->m_fY2;
 }
 
+static void
+CheckIfCarIsOutside(CGarage *self, CVehicle *pVehicle, bool &bRemove)
+{
+	if (self->m_eGarageState != GS_FULLYCLOSED) {
+		CColModel* pColModel = pVehicle->GetColModel();
+		for (int i = 0; i < pColModel->numSpheres; i++) {
+			CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
+			float radius = pColModel->spheres[i].radius;
+			if (IsSphereBesideGarage(self, pos, radius) ||
+				pos.z + radius < self->m_fZ1 || pos.z - radius > self->m_fZ2) {
+				bRemove = true;
+			}
+		}
+	}
+	else
+		bRemove = true;
+}
+
 void CGarage::TidyUpGarageClose()
 {
 	uint32 i = CPools::GetVehiclePool()->GetSize();
@@ -214,19 +232,7 @@ void CGarage::TidyUpGarageClose()
 		if (IsNotWreckInGarage(this, pVehicle))
 			continue;
 		bool bRemove = false;
-		if (m_eGarageState != GS_FULLYCLOSED) {
-			CColModel* pColModel = pVehicle->GetColModel();
-			for (int i = 0; i < pColModel->numSpheres; i++) {
-				CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-				float radius = pColModel->spheres[i].radius;
-				if (IsSphereBesideGarage(this, pos, radius) ||
-					pos.z + radius < m_fZ1 || pos.z - radius > m_fZ2) {
-					bRemove = true;
-				}
-			}
-		}
-		else
-			bRemove = true;
+		CheckIfCarIsOutside(this, pVehicle, bRemove);
 		if (bRemove) {
 			// no MISSION_VEHICLE check???
 			RemoveVehicle(pVehicle);
