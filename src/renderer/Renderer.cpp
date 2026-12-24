@@ -417,6 +417,12 @@ RenderBuildingsWithoutRoads(void)
 	}
 }
 
+static bool
+IsBigBuildingOrRoad(CEntity *e)
+{
+	return e->bIsBIGBuilding || IsRoad(e);
+}
+
 void
 CRenderer::RenderWorld(int pass)
 {
@@ -446,14 +452,14 @@ CRenderer::RenderWorld(int pass)
 		    node != &gSortedBuildings.head;
 		    node = node->prev){
 			e = node->item.ent;
-			if(e->bIsBIGBuilding || IsRoad(e))
+			if(IsBigBuildingOrRoad(e))
 				RenderOneBuilding(e);
 		}
 		for(node = CVisibilityPlugins::m_alphaBuildingList.tail.prev;
 		    node != &CVisibilityPlugins::m_alphaBuildingList.head;
 		    node = node->prev){
 			e = node->item.entity;
-			if(e->bIsBIGBuilding || IsRoad(e))
+			if(IsBigBuildingOrRoad(e))
 				RenderOneBuilding(e, node->item.sort);
 		}
 
