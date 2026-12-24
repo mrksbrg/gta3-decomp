@@ -169,6 +169,13 @@ FindNextPathNode(const CFlightPath &path, int curPathNode, int &nextTrackNode)
 	return pos2;
 }
 
+static CVector
+InterpolateNodes(const CPlaneNode &node, const CPlaneNode &nextNode, float pathPosition, float dist)
+{
+	float f = (pathPosition - node.t)/dist;
+	return (1.0f - f)*node.p + f*nextNode.p;
+}
+
 void
 CPlane::ProcessControl(void)
 {
@@ -334,8 +341,7 @@ CPlane::ProcessControl(void)
 			float dist = pPathNodes[nextTrackNode].t - pPathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			float f = (pathPositionRear - pPathNodes[m_nCurPathNode].t)/dist;
-			CVector posRear = (1.0f - f)*pPathNodes[m_nCurPathNode].p + f*pPathNodes[nextTrackNode].p;
+			CVector posRear = InterpolateNodes(pPathNodes[m_nCurPathNode], pPathNodes[nextTrackNode], pathPositionRear, dist);
 
 			// Same for the front
 			float pathPositionFront = pathPositionRear + 60.0f;
@@ -353,8 +359,7 @@ CPlane::ProcessControl(void)
 			dist = pPathNodes[nextPathNodeFront].t - pPathNodes[curPathNodeFront].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			f = (pathPositionFront - pPathNodes[curPathNodeFront].t)/dist;
-			CVector posFront = (1.0f - f)*pPathNodes[curPathNodeFront].p + f*pPathNodes[nextPathNodeFront].p;
+			CVector posFront = InterpolateNodes(pPathNodes[curPathNodeFront], pPathNodes[nextPathNodeFront], pathPositionFront, dist);
 
 			// And for another point 60 units in front of the plane, used to calculate roll
 			float pathPositionFront2 = pathPositionFront + 60.0f;
@@ -372,8 +377,7 @@ CPlane::ProcessControl(void)
 			dist = pPathNodes[nextPathNodeFront2].t - pPathNodes[curPathNodeFront2].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			f = (pathPositionFront2 - pPathNodes[curPathNodeFront2].t)/dist;
-			CVector posFront2 = (1.0f - f)*pPathNodes[curPathNodeFront2].p + f*pPathNodes[nextPathNodeFront2].p;
+			CVector posFront2 = InterpolateNodes(pPathNodes[curPathNodeFront2], pPathNodes[nextPathNodeFront2], pathPositionFront2, dist);
 
 			// Now set matrix
 			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
@@ -454,8 +458,7 @@ CPlane::ProcessControl(void)
 			float dist = pathNodes[nextTrackNode].t - pathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			float f = (pathPositionRear - pathNodes[m_nCurPathNode].t)/dist;
-			CVector posRear = (1.0f - f)*pathNodes[m_nCurPathNode].p + f*pathNodes[nextTrackNode].p;
+			CVector posRear = InterpolateNodes(pathNodes[m_nCurPathNode], pathNodes[nextTrackNode], pathPositionRear, dist);
 
 			// Same for the front
 			float pathPositionFront = pathPositionRear + 20.0f;
@@ -473,8 +476,7 @@ CPlane::ProcessControl(void)
 			dist = pathNodes[nextPathNodeFront].t - pathNodes[curPathNodeFront].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			f = (pathPositionFront - pathNodes[curPathNodeFront].t)/dist;
-			CVector posFront = (1.0f - f)*pathNodes[curPathNodeFront].p + f*pathNodes[nextPathNodeFront].p;
+			CVector posFront = InterpolateNodes(pathNodes[curPathNodeFront], pathNodes[nextPathNodeFront], pathPositionFront, dist);
 
 			// And for another point 30 units in front of the plane, used to calculate roll
 			float pathPositionFront2 = pathPositionFront + 30.0f;
@@ -492,8 +494,7 @@ CPlane::ProcessControl(void)
 			dist = pathNodes[nextPathNodeFront2].t - pathNodes[curPathNodeFront2].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			f = (pathPositionFront2 - pathNodes[curPathNodeFront2].t)/dist;
-			CVector posFront2 = (1.0f - f)*pathNodes[curPathNodeFront2].p + f*pathNodes[nextPathNodeFront2].p;
+			CVector posFront2 = InterpolateNodes(pathNodes[curPathNodeFront2], pathNodes[nextPathNodeFront2], pathPositionFront2, dist);
 
 			// Now set matrix
 			GetMatrix().SetTranslateOnly((posRear + posFront) / 2.0f);
