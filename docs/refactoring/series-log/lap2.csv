@@ -271,4 +271,4 @@ lap2-269,src/peds/PlayerWeapon.cpp,smell ProcessPlayerWeapon is long and bumpy,2
 lap2-270,src/peds/PlayerProcess.cpp,smell ProcessControl is long and bumpy,2026-12-24 20:15,eeab4829de,7.88,1,2026-12-24 20:15,76b6be87e5,7.9,kept
 lap2-271,src/peds/PedFight.cpp,smell Fight is long and complex,2026-12-24 20:15,ad8c51dea8,5.97,10,2026-12-24 20:17,1f50a17769,6.23,kept
 lap2-272,src/peds/PedFormation.cpp,smell Two functions repeat each other,2026-12-24 20:17,84e24589bb,8.33,4,2026-12-24 20:18,41588cb090,8.87,kept
-lap2-273,src/peds/PedAttack.cpp,smell Attack is long and bumpy,2026-12-24 20:18,492bfd8af3,7.06,,,,,open
+lap2-273,src/peds/PedAttack.cpp,smell Attack is long and bumpy,2026-12-24 20:18,492bfd8af3,7.06,2,2026-12-24 20:19,75c697d02f,7.1,kept
