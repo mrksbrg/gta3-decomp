@@ -372,6 +372,12 @@ IsFrontWheel(uint8 wheel)
 	return wheel == CARWHEEL_FRONT_LEFT || wheel == CARWHEEL_FRONT_RIGHT;
 }
 
+static bool
+IsRearWheel(uint8 wheel)
+{
+	return wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT;
+}
+
 static float
 FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
 {
@@ -383,7 +389,7 @@ FindWheelSkidValue(cAudioManager *audio, uint8 wheel, CAutomobile *automobile, c
 			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	case 'R':
-		if (wheel == CARWHEEL_REAR_LEFT || wheel == CARWHEEL_REAR_RIGHT)
+		if (IsRearWheel(wheel))
 			return audio->GetVehicleDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 		return audio->GetVehicleNonDriveWheelSkidValue(wheel, automobile, transmission, velocityChange);
 	default:
