@@ -887,6 +887,25 @@ IsNonLODDrawnInstead(CSimpleModelInfo *nonLOD)
 	return false;
 }
 
+static int32
+SetupBigBuildingModel(CEntity *ent, CSimpleModelInfo *mi, float dist)
+{
+	RpAtomic *a = mi->GetAtomicFromDistance(dist);
+	if(a){
+		SetEntityGeometry(ent, a);
+		return SetupLoadedBigBuilding(ent, mi, dist);
+	}
+
+	if(mi->m_noFade){
+		ent->DeleteRwObject();
+		return VIS_INVISIBLE;
+	}
+
+
+	FadeBigBuilding(ent, mi, dist);
+	return VIS_INVISIBLE;
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -916,20 +935,7 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 			return VIS_INVISIBLE;
 	}
 
-	RpAtomic *a = mi->GetAtomicFromDistance(dist);
-	if(a){
-		SetEntityGeometry(ent, a);
-		return SetupLoadedBigBuilding(ent, mi, dist);
-	}
-
-	if(mi->m_noFade){
-		ent->DeleteRwObject();
-		return VIS_INVISIBLE;
-	}
-
-
-	FadeBigBuilding(ent, mi, dist);
-	return VIS_INVISIBLE;
+	return SetupBigBuildingModel(ent, mi, dist);
 }
 
 void
