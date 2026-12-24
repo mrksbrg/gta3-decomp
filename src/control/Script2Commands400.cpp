@@ -38,6 +38,13 @@ SwapBoundsIfReversed(float &inf, float &sup, int32 infParam, int32 supParam)
 	}
 }
 
+static void
+CleanUpAfterMission(CRunningScript *script, int32 handle, uint8 type)
+{
+	if (script->m_bIsMissionScript)
+		CTheScripts::MissionCleanUp.AddEntityToList(handle, type);
+}
+
 int8 CRunningScript::ProcessCommands400To499(int32 command)
 {
 	switch (command) {
@@ -426,8 +433,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CWorld::Add(pPed);
 		ScriptParams[0] = CPools::GetPedPool()->GetIndex(pPed);
 		StoreParameters(&m_nIp, 1);
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
+		CleanUpAfterMission(this, ScriptParams[0], CLEANUP_CHAR);
 		return 0;
 	}
 	case COMMAND_SET_CHAR_OBJ_KILL_CHAR_ON_FOOT:
