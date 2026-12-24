@@ -33,3 +33,7 @@ src/core/PadCheats.cpp,src/core/Pad.cpp,3c50931054
 src/core/PadMenu.cpp,src/core/Pad.cpp,3c50931054
 src/core/PadOnFoot.cpp,src/core/Pad.cpp,3c50931054
 src/core/PadRead.cpp,src/core/Pad.cpp,3c50931054
+src/core/FrontendButtons.cpp,src/core/Frontend.cpp,0c3745cb93
+src/core/FrontendList.cpp,src/core/Frontend.cpp,0c3745cb93
+src/core/FrontendMessages.cpp,src/core/Frontend.cpp,0c3745cb93
+src/core/FrontendProcess.cpp,src/core/Frontend.cpp,0c3745cb93
