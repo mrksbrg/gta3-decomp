@@ -191,6 +191,26 @@ ServiceAudioWithoutGame(CMenuManager *menu)
 	}
 }
 
+static void
+WaitForNewKey(CMenuManager *menu)
+{
+	if (menu->m_bStartWaitingForKeyBind)
+		menu->m_bStartWaitingForKeyBind = false;
+	else {
+		pControlEdit = CPad::EditCodesForControls(pControlEdit, 1);
+		JoyButtonJustClicked = false;
+		MouseButtonJustClicked = false;
+
+		FindClickedMouseButton();
+
+		JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
+
+		int32 TypeOfControl = FindTypeOfControl();
+
+		UseNewKey(menu, TypeOfControl);
+	}
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -264,21 +284,7 @@ CMenuManager::Process(void)
 		}
 
 		if (m_bWaitingForNewKeyBind) {
-			if (m_bStartWaitingForKeyBind)
-				m_bStartWaitingForKeyBind = false;
-			else {
-				pControlEdit = CPad::EditCodesForControls(pControlEdit, 1);
-				JoyButtonJustClicked = false;
-				MouseButtonJustClicked = false;
-
-				FindClickedMouseButton();
-
-				JoyButtonJustClicked = ControlsManager.GetJoyButtonJustDown();
-
-				int32 TypeOfControl = FindTypeOfControl();
-
-				UseNewKey(this, TypeOfControl);
-			}
+			WaitForNewKey(this);
 		}
 
 		if ((m_nCurrScreen == MENUPAGE_NO_MEMORY_CARD || m_nCurrScreen == MENUPAGE_PS2_LOAD_FAILED) && CTimer::GetTimeInMillisecondsPauseMode() > field_558) {
