@@ -308,6 +308,15 @@ AimWithMouse(CPlayerPed *player)
 	player->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
 }
 
+static void
+StartPunch(CPed *ped, CWeaponInfo *curWeapon)
+{
+	ped->SetPedState(PED_ATTACK);
+	ped->bIsAttacking = false;
+	CAnimBlendAssociation *animAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, 8.0f);
+	RunAttackAnim(ped, animAssoc);
+}
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -341,10 +350,7 @@ CPed::SetAttack(CEntity *victim)
 			(CanPunchWhileMoving(this))) {
 
 			if (m_nPedState != PED_ATTACK) {
-				SetPedState(PED_ATTACK);
-				bIsAttacking = false;
-				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, curWeapon->m_AnimToPlay, 8.0f);
-				RunAttackAnim(this, animAssoc);
+				StartPunch(this, curWeapon);
 			}
 		} else {
 			StartFightAttack(CGeneral::GetRandomNumber() % 256);
