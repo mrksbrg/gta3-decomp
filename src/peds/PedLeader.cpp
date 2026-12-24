@@ -125,6 +125,12 @@ MustGetOut(CPed *ped)
 	return ped->m_objective != OBJECTIVE_WAIT_IN_CAR_THEN_GET_OUT && ped->m_objective != OBJECTIVE_LEAVE_CAR;
 }
 
+static bool
+IsRandomProstitute(CPed *ped)
+{
+	return ped->m_nPedType == PEDTYPE_PROSTITUTE && ped->CharCreatedBy == RANDOM_CHAR;
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -167,7 +173,7 @@ CPed::UpdateFromLeader(void)
 					RestorePreviousState();
 				}
 			}
-			if (m_nPedType == PEDTYPE_PROSTITUTE && CharCreatedBy == RANDOM_CHAR) {
+			if (IsRandomProstitute(this)) {
 				SetLeader(nil);
 				return;
 			}
