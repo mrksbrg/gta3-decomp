@@ -142,6 +142,20 @@ ChooseFirstMove(CPed *ped, CPed *&pedOnGround)
 	}
 }
 
+static void
+StartFightState(CPed *ped)
+{
+	if (ped->m_nPedState != PED_AIM_GUN)
+		ped->SetStoredState();
+
+	if (ped->m_nWaitState != WAITSTATE_FALSE) {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+		ped->RestoreHeadingRate();
+	}
+
+	ped->SetPedState(PED_FIGHT);
+}
+
 void
 CPed::StartFightAttack(uint8 buttonPressure)
 {
@@ -153,15 +167,7 @@ CPed::StartFightAttack(uint8 buttonPressure)
 		return;
 	}
 
-	if (m_nPedState != PED_AIM_GUN)
-		SetStoredState();
-
-	if (m_nWaitState != WAITSTATE_FALSE) {
-		m_nWaitState = WAITSTATE_FALSE;
-		RestoreHeadingRate();
-	}
-
-	SetPedState(PED_FIGHT);
+	StartFightState(this);
 	m_fightButtonPressure = 0;
 	RpAnimBlendClumpRemoveAssociations(GetClump(), ASSOC_REPEAT);
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_STARTWALK);
