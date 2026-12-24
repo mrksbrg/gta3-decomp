@@ -339,6 +339,19 @@ ShakeBySuspension(CAutomobile *car, int i, float &suspShake)
 	}
 }
 
+static float
+FindTraction(CAutomobile *car)
+{
+	float traction;
+	if(car->GetStatus() == STATUS_PHYSICS)
+		traction = 0.004f * car->m_fTraction;
+	else
+		traction = 0.004f;
+	traction *= car->pHandling->fTractionMultiplier / 4.0f;
+	traction /= car->m_fForceMultiplier;
+	return traction;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -739,13 +752,7 @@ CAutomobile::ProcessControl(void)
 			}
 		}
 
-		float traction;
-		if(GetStatus() == STATUS_PHYSICS)
-			traction = 0.004f * m_fTraction;
-		else
-			traction = 0.004f;
-		traction *= pHandling->fTractionMultiplier / 4.0f;
-		traction /= m_fForceMultiplier;
+		float traction = FindTraction(this);
 		if(CVehicle::bCheat3)
 			traction *= 4.0f;
 
