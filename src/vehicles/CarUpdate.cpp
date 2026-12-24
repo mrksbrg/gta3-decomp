@@ -284,6 +284,25 @@ RescaleSpringRatios(CAutomobile *car)
 	}
 }
 
+static void
+CountWheelOnGround(CAutomobile *car, int i)
+{
+	car->m_nWheelsOnGround++;
+	switch(car->pHandling->Transmission.nDriveType){
+	case '4':
+		car->m_nDriveWheelsOnGround++;
+		break;
+	case 'F':
+		if(i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
+			car->m_nDriveWheelsOnGround++;
+		break;
+	case 'R':
+		if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
+			car->m_nDriveWheelsOnGround++;
+		break;
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -687,20 +706,7 @@ CAutomobile::ProcessControl(void)
 				m_aWheelTimer[i] = Max(m_aWheelTimer[i]-CTimer::GetTimeStep(), 0.0f);
 
 			if(m_aWheelTimer[i] > 0.0f){
-				m_nWheelsOnGround++;
-				switch(pHandling->Transmission.nDriveType){
-				case '4':
-					m_nDriveWheelsOnGround++;
-					break;
-				case 'F':
-					if(i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
-						m_nDriveWheelsOnGround++;
-					break;
-				case 'R':
-					if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
-						m_nDriveWheelsOnGround++;
-					break;
-				}
+				CountWheelOnGround(this, i);
 			}
 		}
 
