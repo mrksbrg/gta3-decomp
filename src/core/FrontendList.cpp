@@ -137,6 +137,12 @@ IsUpPressed(void)
 	return CPad::GetPad(0)->GetUp() || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->GetDPadUpJustDown();
 }
 
+static bool
+IsDownPressed(void)
+{
+	return CPad::GetPad(0)->GetDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown();
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
@@ -224,7 +230,7 @@ CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 	}
 
 	pressed = false;
-	if (CPad::GetPad(0)->GetDown() || CPad::GetPad(0)->GetAnaloguePadDown() || CPad::GetPad(0)->GetDPadDownJustDown()) {
+	if (IsDownPressed()) {
 		m_bShowMouse = false;
 		pressed = true;
 	} else if (CPad::GetPad(0)->GetMouseWheelDownJustDown()) {
