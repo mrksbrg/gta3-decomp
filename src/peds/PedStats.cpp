@@ -45,6 +45,13 @@ IsSeparator(const char *buf, ssize_t bp)
 	return buf[bp] == '\r' || buf[bp] == ',' || buf[bp] == '\t';
 }
 
+static bool
+IsEmptyOrComment(const char *line, int lp, int linelen)
+{
+	return lp >= linelen ||		// FIX: game uses == here, but this is safer if we have empty lines
+	       line[lp] == '#';
+}
+
 void
 CPedStats::LoadPedStats(void)
 {
@@ -78,8 +85,7 @@ CPedStats::LoadPedStats(void)
 		// skip white space
 		for(lp = 0; line[lp] <= ' '; lp++);
 
-		if(lp >= linelen ||		// FIX: game uses == here, but this is safer if we have empty lines
-		   line[lp] == '#')
+		if(IsEmptyOrComment(line, lp, linelen))
 			continue;
 
 		sscanf(&line[lp], "%s %f %f %d %d %d %d %f %f %d",
