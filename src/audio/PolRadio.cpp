@@ -142,6 +142,12 @@ AnnounceCrime(cAudioManager *manager, cAMCrime &crime)
 	manager->m_sPoliceRadioQueue.Add(SFX_IN);
 }
 
+static bool
+IsKnownAudioZone(int16 audioZoneId)
+{
+	return audioZoneId >= 0 && audioZoneId < NUMAUDIOZONES;
+}
+
 bool8
 cAudioManager::SetupCrimeReport()
 {
@@ -171,7 +177,7 @@ cAudioManager::SetupCrimeReport()
 
 	if (i == ARRAY_SIZE(m_aCrimes)) return FALSE;
 	audioZoneId = CTheZones::FindAudioZone(&m_aCrimes[i].position);
-	if (audioZoneId >= 0 && audioZoneId < NUMAUDIOZONES) {
+	if (IsKnownAudioZone(audioZoneId)) {
 		zone = CTheZones::GetAudioZone(audioZoneId);
 		for (int j = 0; j < NUMAUDIOZONES; j++) {
 			if (strcmp(zone->name, ZoneSfx[j].m_aName) == 0) {
