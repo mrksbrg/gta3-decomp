@@ -346,6 +346,14 @@ AimAhead(CPed *ped)
 		AimWithMouse((CPlayerPed*)ped);
 }
 
+#ifdef FIX_BUGS
+static bool
+AimsFlamethrowerWithMouse(CPed *ped)
+{
+	return ped->GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && TheCamera.Cams[0].Using3rdPersonMouseCam() && ped == FindPlayerPed();
+}
+#endif
+
 void
 CPed::SetAttack(CEntity *victim)
 {
@@ -399,7 +407,7 @@ CPed::SetAttack(CEntity *victim)
 	}
 #ifdef FIX_BUGS
 	// fix aiming for flamethrower while using PC controls
-	else if (GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER && TheCamera.Cams[0].Using3rdPersonMouseCam() && this == FindPlayerPed())
+	else if (AimsFlamethrowerWithMouse(this))
 	{
 		SetAimFlag(m_fRotationCur);
 		((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
