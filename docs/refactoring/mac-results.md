@@ -287,6 +287,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 23:39 NOT IDENTICAL `f4c545708bc61e81145fdc6aaa1839a31faf5f1f` refactor(Skidmarks): simplify CSkidmarks::Render: not the same code in src/renderer/Skidmarks.cpp: CSkidmarks::Render differs; RenderSkidmark is new
 - 2026-12-24 23:38 NOT IDENTICAL `6d5ecd292e5bcb2f7af89d927f75d6d60a92a93a` refactor(RendererSectorLists): simplify CRenderer::ScanSectorList_Priority: not the same code in src/renderer/RendererSectorLists.cpp: CRenderer::ScanSectorList_Priority differs
 - 2026-12-24 23:35 IDENTICAL `11d398f558b49caa2e4acc7cc13418aac6ce6e7a` refactor(WaterLevelWaves): simplify CWaterLevel::AllocateBoatWakeArray
 - 2026-12-24 23:21 IDENTICAL `93b41438f8be1484ccb61741f847f26938fdd4ec` refactor(ParticleAdd): simplify CEntity::AddSteamsFromGround
