@@ -368,18 +368,6 @@ FindPositionOnLink(CCarPathLink* pLink, int8 lane, const CVector2D& linkForward)
 		pLink->GetY() - ((lane + pLink->OneWayLaneOffset()) * LANE_WIDTH) * linkForward.x);
 }
 
-static bool
-MustStopForLight(CVehicle *pVehicle)
-{
-	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
-	case DRIVINGSTYLE_STOP_FOR_CARS:
-	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
-		return CTrafficLights::ShouldCarStopForLight(pVehicle, false);
-	default:
-		return false;
-	}
-}
-
 static float
 FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 {
@@ -397,9 +385,16 @@ FindSpeedMultiplierForDrivingStyle(CVehicle* pVehicle)
 		speedStyleMultiplier = 1.0f;
 		break;
 	}
-	if (MustStopForLight(pVehicle)){
-		CCarAI::CarHasReasonToStop(pVehicle);
-		speedStyleMultiplier = 0.0f;
+	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
+	case DRIVINGSTYLE_STOP_FOR_CARS:
+	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
+		if (CTrafficLights::ShouldCarStopForLight(pVehicle, false)){
+			CCarAI::CarHasReasonToStop(pVehicle);
+			speedStyleMultiplier = 0.0f;
+		}
+		break;
+	default:
+		break;
 	}
 	if (CTrafficLights::ShouldCarStopForBridge(pVehicle)){
 		CCarAI::CarHasReasonToStop(pVehicle);
