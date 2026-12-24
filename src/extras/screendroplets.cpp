@@ -529,6 +529,27 @@ AddTraceIfMovedFar(ScreenDroplets::ScreenDropMoving *moving)
 		ScreenDroplets::NewTrace(moving);
 }
 
+static void
+MoveDropOutOfCenter(ScreenDroplets::ScreenDropMoving *moving, ScreenDroplets::ScreenDrop *drop, const CVector &moveDelta)
+{
+	float d = moveDelta.z*0.2f;
+	float dx, dy, sum;
+	dx = drop->x - SCREEN_WIDTH*0.5f + moveDelta.x;
+	if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON)
+		dy = drop->y - SCREEN_HEIGHT*1.2f - moveDelta.y;
+	else
+		dy = drop->y - SCREEN_HEIGHT*0.5f - moveDelta.y;
+	sum = fabs(dx) + fabs(dy);
+	if(sum > 0.001f){
+		dx /= sum;
+		dy /= sum;
+	}
+	moving->dist += d;
+	AddTraceIfMovedFar(moving);
+	drop->x += dx * d;
+	drop->y += dy * d;
+}
+
 void
 ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 {
@@ -550,22 +571,7 @@ ScreenDroplets::MoveDrop(ScreenDroplets::ScreenDropMoving *moving)
 			drop->y += ms_screenMoveDelta.y;
 		}else{
 			// movement out of center 
-			float d = ms_screenMoveDelta.z*0.2f;
-			float dx, dy, sum;
-			dx = drop->x - SCREEN_WIDTH*0.5f + ms_screenMoveDelta.x;
-			if(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON)
-				dy = drop->y - SCREEN_HEIGHT*1.2f - ms_screenMoveDelta.y;
-			else
-				dy = drop->y - SCREEN_HEIGHT*0.5f - ms_screenMoveDelta.y;
-			sum = fabs(dx) + fabs(dy);
-			if(sum > 0.001f){
-				dx /= sum;
-				dy /= sum;
-			}
-			moving->dist += d;
-			AddTraceIfMovedFar(moving);
-			drop->x += dx * d;
-			drop->y += dy * d;
+			MoveDropOutOfCenter(moving, drop, ms_screenMoveDelta);
 		}
 
 		if(IsDropOffScreen(drop)){
