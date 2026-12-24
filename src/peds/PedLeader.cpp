@@ -86,10 +86,16 @@ AttackThreatToLeader(CPed *ped)
 	}
 }
 
+static bool
+IsNotEnteringCar(CPed *ped)
+{
+	return ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER;
+}
+
 static void
 EnterCarOfLeader(CPed *ped)
 {
-	if (ped->m_objective != OBJECTIVE_ENTER_CAR_AS_PASSENGER && ped->m_objective != OBJECTIVE_ENTER_CAR_AS_DRIVER) {
+	if (IsNotEnteringCar(ped)) {
 		if (ped->m_leader->m_pMyVehicle->m_nNumPassengers < ped->m_leader->m_pMyVehicle->m_nNumMaxPassengers)
 			ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, ped->m_leader->m_pMyVehicle);
 	}
