@@ -369,6 +369,18 @@ HasNoLeaderNearby(CPed *ped)
 	return false;
 }
 
+static void
+ActWithLeader(CPed *ped)
+{
+	if (IsLeaderDrivingAway(ped)) {
+		EnterCarOfLeader(ped);
+	} else if (CanKeepObjective(ped)) {
+		SupportLeader(ped);
+	} else {
+		FollowObjectiveOfLeader(ped);
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -389,13 +401,7 @@ CPed::UpdateFromLeader(void)
 		}
 		if (GetsOutOrLeavesLeader(this))
 			return;
-		if (IsLeaderDrivingAway(this)) {
-			EnterCarOfLeader(this);
-		} else if (CanKeepObjective(this)) {
-			SupportLeader(this);
-		} else {
-			FollowObjectiveOfLeader(this);
-		}
+		ActWithLeader(this);
 	} else if (bInVehicle) {
 		LeaveCarWithLeader(this);
 	}
