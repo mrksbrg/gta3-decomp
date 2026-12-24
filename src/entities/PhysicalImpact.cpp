@@ -187,6 +187,13 @@ PushBackHeavyBody(CPhysical *A, CVector &fA, const CVector &pointposA, bool ispe
 	}
 }
 
+static bool
+IsTornLoose(CPhysical *A, CPhysical *B, CObject *Bobj, float impulseA)
+{
+	return (impulseA > Bobj->m_fUprootLimit || A->bIsStuck) &&
+		!B->bInfiniteMass;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -254,8 +261,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 						}
 					}
 
-					if((impulseA > Bobj->m_fUprootLimit || A->bIsStuck) &&
-					   !B->bInfiniteMass){
+					if(IsTornLoose(A, B, Bobj, impulseA)){
 						if(IsGlass(B->GetModelIndex()))
 							CGlass::WindowRespondsToCollision(B, impulseA, A->m_vecMoveSpeed, colpoint.point, false);
 						else
