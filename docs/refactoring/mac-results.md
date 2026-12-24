@@ -287,6 +287,10 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 23:56 NOT IDENTICAL `907ec6ae39088b84863863c9586e095c640ebeb3` refactor(Skidmarks): simplify CSkidmarks::Render: not the same code in src/renderer/Skidmarks.cpp: CSkidmarks::Render differs
+- 2026-12-24 23:56 NOT IDENTICAL `0fcb78006c61c30e2bce850294c7031fc2b0b569` refactor(custompipes): simplify ReadTweakValueLine: not the same code in src/extras/custompipes.cpp: CustomPipes::ReadTweakValueTable differs
+- 2026-12-24 23:55 NOT IDENTICAL `714998cf0b987611cce042472d3b098c8d507d50` refactor(Script3Commands700): simplify ProcessCommands700To799: not the same code in src/control/Script3Commands700.cpp: CRunningScript::ProcessCommands700To799 differs; TakePedForMission is new
+- 2026-12-24 23:55 IDENTICAL `a943abdc3f9a546571c5ff3c5b76a4b346017bb2` refactor(AudioLogicWorld): simplify cAudioManager::ProcessProjectiles
 - 2026-12-24 23:46 NOT IDENTICAL `1943589bb5d85226c6ad1ffbcb29aa1497f712b1` refactor(Skidmarks): simplify CSkidmarks::Render: not the same code in src/renderer/Skidmarks.cpp: CSkidmarks::Render differs
 - 2026-12-24 23:46 NOT IDENTICAL `3c695a13c30d0356c01d427909cb389e86706046` refactor(AudioLogicWorld): simplify cAudioManager::ProcessProjectiles: not the same code in src/audio/AudioLogicWorld.cpp: cAudioManager::ProcessProjectiles differs
 - 2026-12-24 23:46 IDENTICAL `a8ab07fbaed1b99d20b0e0716a21f8509ac5db0d` refactor(AudioLogicScriptPlaces): simplify cAudioManager::ProcessShopScriptObject
