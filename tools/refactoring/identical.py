@@ -827,9 +827,10 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
         if a is None or b is None:
             raise Refused("%s is new or deleted: only changes inside existing files can be compared" % f)
         import enums
+        import wrapped
         try:
-            plain = enums.hoisted(a, b, enums.reader(cc, old, f)) if f.endswith(".cpp") else b
-        except enums.Refused as e:
+            plain = enums.hoisted(a, wrapped.without(a, b), enums.reader(cc, old, f)) if f.endswith(".cpp") else b
+        except (enums.Refused, wrapped.Refused) as e:
             raise Refused("%s, %s" % (f, e))
         odd = first_change(outside(a), outside(plain))
         if odd:
@@ -877,7 +878,10 @@ def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
             diff = differences(a, objects[f])
             if diff:
                 raise Refused("not the same code in %s: %s" % (f, "; ".join(diff[:4]) + (" and %d more" % (len(diff) - 4) if len(diff) > 4 else "")))
-        probes = [(f, fn) for f, pair in texts.items() for fn in new_functions(*pair)]
+        def elsewhere(f, fn):
+            """Is all that changed in this function switched off here? Then settings.py leaves the trace."""
+            return f in dark and f in units and (f not in todo or not any(fn.start <= n <= fn.end for n in seen[1][f.upper()]))
+        probes = [(f, fn) for f, pair in texts.items() for fn in new_functions(*pair) if not elsewhere(f, fn)]
         list(pool.map(lambda p: probe(cc, new, p[0], texts[p[0]][1], p[1], objects), probes))
     more = ""
     if dark or moved:

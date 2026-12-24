@@ -470,7 +470,12 @@ python tools/refactoring/replayed.py                       # only this check: wh
   build (clang) plays otherwise than the game's build prove nothing and are left out.
 - **`#if` inside a function** is read as the build compiles it. A changed line between `#if` and
   `#endif` counts only if that very line was measured; nothing is concluded from its neighbours.
-  A step that adds, removes or changes a preprocessor line needs identical code.
+  A step that adds, removes or changes a preprocessor line needs identical code. The exception is an
+  `#if` around a new helper (`wrapped.py`): a `static` helper taken out of an `#if` block stands inside
+  the same `#if`, word for word, with nothing else in it but other new helpers, and is used only under
+  that condition. The file is then also compared under the other settings of the switches. If the normal
+  build does not compile the helper (`VC_PED_PORTS` is off), no run can prove it, so its code has to be
+  identical with the switch on.
 - **Outside functions** a step may add or remove prototypes, `extern` lines and forward declarations. A new
   struct is fine too if it only stores: `struct Name { ... };` with fields that are numbers, CVector,
   CVector2D, pointers or references, without functions, defaults, base class or static members, and with
@@ -575,3 +580,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 15:00 | win | Recipe S: in the check of a split, a lambda of the standard library's own headers is known by its code, not by its number in the file. The game's lambdas keep the strict check. | The compiler numbers lambdas per file, so functions of `std::string` seemed to differ, and a split of the debug menu off `re3.cpp` was refused. In `re3.cpp` this concerns six lambdas; its other 19 are the game's. Tried: renumbered is accepted, other code in the lambda is refused. |
 | 2026-12-24 15:20 | win | `replayed.py` also compares the logic of old and new, with the helpers filled in (`logic.py`), and refuses a step where it is not certainly the same. Older steps: `read-steps.csv`. | It accepted `while(!IsFieldSeparator(*line))` for a condition that also tested for the end of the line, because runs execute it. Of the 602 steps accepted before, 538 are the same by the new check and 64 by reading; none was wrong. |
 | 2026-12-24 15:20 | win | Recipe S, shared header: C++ keywords never count as names that the original declares, unless a `#define` replaces them. | `struct { ... } providers[N];` is not understood, so every word in it counted as declared, `char` and `struct` too. A split of `sampman_oal.cpp` was refused. |
+| 2026-12-24 15:45 | win | New `#if` and `#endif` lines outside functions are allowed around new `static` helpers, under exactly the conditions of the block they come from (`wrapped.py`, for `identical.py`, `replayed.py`, `step.py` and `gate.py`). The other settings are compared, too; on a Mac this waits for the Windows computer that replays. | The rule of 14:30 asks for such an `#if`, but the checks refused it. Tried on `PedDamage.cpp` at campaign/lap2-11: `ReactIfOther(driverOfVeh, this, damagedBy)` and `LetPassengersReact(this, damagedBy)` pass with `VC_PED_PORTS` off and on, two others compile to other code with it on. |

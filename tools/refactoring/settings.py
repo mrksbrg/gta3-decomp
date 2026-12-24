@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cppscan  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
+import wrapped  # noqa: E402
 
 MOST = 32  # combinations of one file
 VERSION = "GTA_VERSION"
@@ -102,7 +103,7 @@ def involved(texts, unseen):
     out = []
     for text, mine, lines in zip(plain, functions, changed_lines(*unseen)):
         rows = text.split("\n")
-        for n in sorted(lines):
+        for n in sorted(lines - (wrapped.lines(*texts) if text is plain[1] else set())):
             if not any(f.start <= n <= f.end for f in mine):
                 raise identical.Refused("line %d is outside the changed functions: %s" % (n, rows[n - 1].strip()))
             if (rows[n - 1].lstrip().startswith("#") and not CONDITION.match(rows[n - 1])) or n > 1 and rows[n - 2].rstrip().endswith("\\"):
@@ -208,8 +209,9 @@ def copy_of(root, name, rel, config):
     return there
 
 
-def compare(cc, roots, rel, texts, setting, on, normal, number):
-    """One setting: ({lines seen before}, {lines seen after}). `normal`: those of the normal build."""
+def compare(cc, roots, rel, texts, setting, on, normal, number, helpers=()):
+    """One setting: ({lines seen before}, {lines seen after}). `normal`: those of the normal build.
+    `helpers`: lines of new functions (wrapped.py). Where one of them is compiled, the code need not be the same."""
     config = [identical.read(r, "src/core/config.h") for r in roots]
     says = label(setting, on)
     made, seen, objects = [], [], []
@@ -228,6 +230,8 @@ def compare(cc, roots, rel, texts, setting, on, normal, number):
                 if odd:
                     raise Unknown("%s does not stay as set with %s: another line changes it again" % (", ".join(odd), says))
             seen.append(identical.visible(raw, made[side])[rel.upper()])
+        if any(n in seen[1] for n in helpers):
+            return seen
         diff = identical.differences(*objects)
         if diff:
             raise identical.Refused("not the same code in %s with %s: %s" % (rel, says, "; ".join(diff[:4])))
