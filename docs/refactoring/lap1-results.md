@@ -2,6 +2,9 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 06:24 NOT PROVEN, and in master: undo c5652e16cae38db9d70018fab3bf950278e75b0c (Cam, CCam::LookBehind, the line `while(DeltaBeta < -PI)`). No fault is known and all runs passed, but the proof is missing: the lines are executed by no run of the new measurement of master, or only by runs that the coverage build plays otherwise than the game's build. The compiled code differs as well. Undo it in your newest branch that is not frozen, or do it again so that the code stays identical
+- 2026-12-23 23:52 PASSED: campaign/lap1-02 at 5973128dadcac470ae789a3fcfb2957ae63d98b9, merged with master ffdc11d8 (tree 2d896ab3), 91 of 91, same files as the combined round
+- 2026-12-23 23:52 PASSED: campaign/lap2-03 at 4afb84b6d817d3e5f4ab50f307632837c2fe0347 and campaign/lap1-02 at 5973128d, merged together with master 85b9ed0b (tree 5d0be756), 91 of 91
 - 2026-12-23 21:47 PASSED: campaign/lap1-02 at 5973128d, campaign/lap2-02 at c9d081a6 and campaign/mac-03 at 7c40afd1, merged together with master d3956e22, 91 of 91
 - 2026-12-23 21:42 PASSED: campaign/lap1-02 at 5973128dadcac470ae789a3fcfb2957ae63d98b9, merged with master d3956e22f09fef43779ad7cc1d218b1af5413acc, 91 of 91
 
