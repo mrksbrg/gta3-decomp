@@ -82,10 +82,23 @@ CanAlwaysShift(CPhysical *A, CPhysical *B, CObject *Bobj)
 	return canshift;
 }
 
+static void
+ShiftOutOfAll(CVector &shift, CColPoint *colpoints, int numCollisions)
+{
+	int j;
+
+	if(CWorld::bSecondShift)
+		for(j = 0; j < numCollisions; j++)
+			shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.5f / numCollisions;
+	else
+		for(j = 0; j < numCollisions; j++)
+			shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.2f / numCollisions;
+}
+
 bool
 CPhysical::ProcessShiftSectorList(CPtrList *lists)
 {
-	int i, j;
+	int i;
 	CPtrList *list;
 	CPtrNode *node;
 	CPhysical *A, *B;
@@ -180,12 +193,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 
 			mostColliding = FindDeepestCollision(colpoints, numCollisions);
 
-			if(CWorld::bSecondShift)
-				for(j = 0; j < numCollisions; j++)
-					shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.5f / numCollisions;
-			else
-				for(j = 0; j < numCollisions; j++)
-					shift += colpoints[j].GetNormal() * colpoints[j].GetDepth() * 1.2f / numCollisions;
+			ShiftOutOfAll(shift, colpoints, numCollisions);
 
 			if(A->IsVehicle() && B->IsVehicle()){
 				CVector dir = A->GetPosition() - B->GetPosition();
