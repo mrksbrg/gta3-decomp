@@ -421,6 +421,19 @@ MoveDown(CMenuManager *menu, bool goDown)
 	}
 }
 
+static void
+MoveUp(CMenuManager *menu)
+{
+	if (menu->m_nCurrOption == (aScreens[menu->m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL)) {
+		while (menu->m_nCurrOption != NUM_MENUROWS - 1
+			&& aScreens[menu->m_nCurrScreen].m_aEntries[menu->m_nCurrOption + 1].m_Action != MENUACTION_NOTHING) {
+			menu->m_nCurrOption++;
+		}
+	} else {
+		menu->m_nCurrOption--;
+	}
+}
+
 void
 CMenuManager::ProcessButtonPresses(void)
 {
@@ -612,14 +625,7 @@ CMenuManager::ProcessButtonPresses(void)
 	int prevOption = m_nCurrOption;
 	MoveDown(this, goDown);
 	if (goUp && (m_nCurrScreen != MENUPAGE_MULTIPLAYER_FIND_GAME)) {
-		if (m_nCurrOption == (aScreens[m_nCurrScreen].m_aEntries[0].m_Action == MENUACTION_LABEL)) {
-			while (m_nCurrOption != NUM_MENUROWS - 1
-				&& aScreens[m_nCurrScreen].m_aEntries[m_nCurrOption + 1].m_Action != MENUACTION_NOTHING) {
-				m_nCurrOption++;
-			}
-		} else {
-			m_nCurrOption--;
-		}
+		MoveUp(this);
 	}
 
 	// Hide back button
