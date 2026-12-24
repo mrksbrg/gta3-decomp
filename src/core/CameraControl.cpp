@@ -107,6 +107,17 @@ WantsToLeaveFirstPerson(CCamera *cam)
 	       CTimer::GetTimeInMilliseconds() - cam->m_uiFirstPersonCamLastInputTime > 2850.0f;
 }
 
+static bool
+IsTopDownPedModeWanted(CCamera *cam)
+{
+	return cam->PedZoomIndicator == CAM_ZOOM_TOPDOWN &&
+	       !CCullZones::Cam1stPersonForPlayer() &&
+	       !CCullZones::CamNoRain() &&
+	       !CCullZones::PlayerNoRain() &&
+	       !cam->m_bFirstPersonBeingUsed &&
+	       !cam->m_bPlayerIsInGarage;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -586,12 +597,7 @@ CCamera::CamControl(void)
 				ReqMode = CCam::MODE_PLAYER_FALLEN_WATER;
 
 			// Set top down
-			if(PedZoomIndicator == CAM_ZOOM_TOPDOWN &&
-			   !CCullZones::Cam1stPersonForPlayer() &&
-			   !CCullZones::CamNoRain() &&
-			   !CCullZones::PlayerNoRain() &&
-			   !m_bFirstPersonBeingUsed &&
-			   !m_bPlayerIsInGarage)
+			if(IsTopDownPedModeWanted(this))
 				ReqMode = CCam::MODE_TOP_DOWN_PED;
 
 			// Weapon mode
