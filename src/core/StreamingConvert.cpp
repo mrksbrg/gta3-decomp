@@ -99,6 +99,26 @@ IsSmallSimpleModel(CBaseModelInfo *mi, CSimpleModelInfo *smi)
 	return mi->IsSimple() && !smi->m_isBigBuilding;
 }
 
+static void
+AddModelToLoadedList(CBaseModelInfo *mi, int32 streamId)
+{
+	// Vehicles and Peds not in loaded list
+	if (mi->GetModelType() != MITYPE_VEHICLE && mi->GetModelType() != MITYPE_PED) {
+		CSimpleModelInfo *smi = (CSimpleModelInfo*)mi;
+
+		// Set fading for some objects
+		if(IsSmallSimpleModel(mi, smi)){
+			if(CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_NOFADE)
+				smi->m_alpha = 255;
+			else
+				smi->m_alpha = 0;
+		}
+
+		if((CStreaming::ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
+			CStreaming::ms_aInfoForModel[streamId].AddToList(&CStreaming::ms_startLoadedList);
+	}
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -210,21 +230,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 
 	if(streamId < STREAM_OFFSET_TXD){
 		// Model
-		// Vehicles and Peds not in loaded list
-		if (mi->GetModelType() != MITYPE_VEHICLE && mi->GetModelType() != MITYPE_PED) {
-			CSimpleModelInfo *smi = (CSimpleModelInfo*)mi;
-
-			// Set fading for some objects
-			if(IsSmallSimpleModel(mi, smi)){
-				if(ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_NOFADE)
-					smi->m_alpha = 255;
-				else
-					smi->m_alpha = 0;
-			}
-
-			if((ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
-				ms_aInfoForModel[streamId].AddToList(&ms_startLoadedList);
-		}
+		AddModelToLoadedList(mi, streamId);
 	}else{
 		// Txd
 		if((ms_aInfoForModel[streamId].m_flags & STREAMFLAGS_CANT_REMOVE) == 0)
