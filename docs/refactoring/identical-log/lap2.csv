@@ -1383,3 +1383,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPopulation::ManagePopulation,src/peds/PopulationObjects.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PopulationObjects.cpp: CPopulation::ManagePopulation differs
 2026-12-24,,E,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPopulation::TestSafeForRealObject,src/peds/PopulationObjects.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CWeapon::DoBulletImpact,src/weapons/WeaponImpact.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponImpact.cpp: AddSparks is new; CWeapon::DoBulletImpact differs; CWeapon::DoBulletImpact is gone; CGeneral::GetRandomNumberInRange is new and 2 more

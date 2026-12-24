@@ -117,6 +117,13 @@ PushHitObject(CColPoint *point, CObject *victimObject)
 }
 
 static void
+AddSparks(CColPoint *point, int32 count)
+{
+	for ( int32 i = 0; i < count; i++ )
+		CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
+}
+
+static void
 SprayBlood(CColPoint *point, uint8 bloodAmount, CVector &dir, CPed *victimPed)
 {
 	dir.z = 0.01f;
@@ -267,8 +274,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 			{
 				case ENTITY_TYPE_BUILDING:
 				{
-					for ( int32 i = 0; i < 16; i++ )
-						CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
+					AddSparks(point, 16);
 
 #ifndef FIX_BUGS
 				    CVector dist = point->point - (*source);
@@ -290,8 +296,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				{
 					((CVehicle *)victim)->InflictDamage(shooter, m_eWeaponType, info->m_nDamage);
 
-					for ( int32 i = 0; i < 16; i++ )
-						CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
+					AddSparks(point, 16);
 
 #ifndef FIX_BUGS
 					CVector dist = point->point - (*source);
@@ -309,8 +314,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 				}
 				case ENTITY_TYPE_OBJECT:
 				{
-					for ( int32 i = 0; i < 8; i++ )
-						CParticle::AddParticle(PARTICLE_SPARK, point->point, point->normal*0.05f);
+					AddSparks(point, 8);
 
 					CObject *victimObject = (CObject *)victim;
 
