@@ -303,6 +303,12 @@ PushStrongPed(CPed *ped, CPed *collideWith, const CVector &posDiff, bool heLooks
 	}
 }
 
+static bool
+IsToldToGoToPed(CPed *ped)
+{
+	return ped->m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && ped->m_objective != OBJECTIVE_GOTO_CHAR_ON_FOOT;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -332,7 +338,7 @@ CPed::CollideWithPed(CPed *collideWith)
 #endif			
 				)) {
 
-			if (m_objective != OBJECTIVE_FOLLOW_CHAR_IN_FORMATION && m_objective != OBJECTIVE_GOTO_CHAR_ON_FOOT) {
+			if (IsToldToGoToPed(this)) {
 
 				if (CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 
