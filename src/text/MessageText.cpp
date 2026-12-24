@@ -172,12 +172,18 @@ CMessages::InsertNumberInString(wchar *str, int32 n1, int32 n2, int32 n3, int32 
 	*outstr = '\0';
 }
 
+static bool
+IsMissing(wchar *str1, wchar *str2)
+{
+	return !str1 || !str2;
+}
+
 void
 CMessages::InsertStringInString(wchar *str1, wchar *str2)
 {
 	wchar tempstr[256];
 
-	if (!str1 || !str2) return;
+	if (IsMissing(str1, str2)) return;
 
 	int32 str1_size = GetWideStringLength(str1);
 	int32 str2_size = GetWideStringLength(str2);
