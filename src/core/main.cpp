@@ -1655,6 +1655,23 @@ PrepareRenderList(void)
 	POP_MEMID();
 }
 
+static void
+FinishFrame(void)
+{
+	CCredits::Render();
+
+
+	if (gbShowTimebars)
+		tbDisplay();
+
+	DoRWStuffEndOfFrame();
+
+	POP_MEMID();	// MEMID_RENDER
+
+	if(g_SlowMode) 
+		ProcessSlowMode();
+}
+
 void
 Idle(void *arg)
 {
@@ -1837,18 +1854,7 @@ Idle(void *arg)
 	Render2dStuffAfterFade();
 	tbEndTimer("Render2dStuff-Fade");
 
-	CCredits::Render();
-
-
-	if (gbShowTimebars)
-		tbDisplay();
-
-	DoRWStuffEndOfFrame();
-
-	POP_MEMID();	// MEMID_RENDER
-
-	if(g_SlowMode) 
-		ProcessSlowMode();
+	FinishFrame();
 	return;
 
 popret:	POP_MEMID();	// MEMID_RENDER
