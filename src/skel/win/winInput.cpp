@@ -330,6 +330,24 @@ SetRangesOfRightStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num, DIDEVICEOBJECTINST
 	}
 }
 
+static void
+SetRangesFromAxisY(const LPDIRECTINPUTDEVICE8 &lpDevice, const INT &num, DIDEVICEOBJECTINSTANCE &objInst, DIPROPRANGE &range)
+{
+	range.diph.dwObj = DIJOFS_Y;
+	if ( lpDevice != nil )
+	{
+		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_Y, DIPH_BYOFFSET ) ) )
+		{
+			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
+				return;
+			else
+				;
+		}
+	}
+	
+	SetRangesOfRightStick(lpDevice, num, objInst, range);
+}
+
 void _InputAddJoyStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num)
 {
 	DIDEVICEOBJECTINSTANCE objInst;
@@ -357,19 +375,7 @@ void _InputAddJoyStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num)
 		}
 	}
 	
-	range.diph.dwObj = DIJOFS_Y;
-	if ( lpDevice != nil )
-	{
-		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_Y, DIPH_BYOFFSET ) ) )
-		{
-			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
-				return;
-			else
-				;
-		}
-	}
-	
-	SetRangesOfRightStick(lpDevice, num, objInst, range);
+	SetRangesFromAxisY(lpDevice, num, objInst, range);
 }
 
 HRESULT _InputAddJoys()
