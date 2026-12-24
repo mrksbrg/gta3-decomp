@@ -280,6 +280,14 @@ IsTouchingRcBandit(CPhysical *A, CPhysical *B)
 		B->GetModelIndex() == MI_RCBANDIT && (A->IsPed() || A->IsVehicle());
 }
 
+static bool
+IsPassingFallenStreetLight(CPhysical *A, CPhysical *B)
+{
+	return (A->IsVehicle() || A->IsPed()) &&
+		B->GetUp().z < 0.66f &&
+		IsStreetLight(B->GetModelIndex());
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -339,9 +347,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				skipCollision = true;
 				A->bSkipLineCol = true;
 				Aobj->m_pCollidingEntity = B;
-			}else if((A->IsVehicle() || A->IsPed()) &&
-			  B->GetUp().z < 0.66f &&
-			  IsStreetLight(B->GetModelIndex())){
+			}else if(IsPassingFallenStreetLight(A, B)){
 				skipCollision = true;
 				A->bSkipLineCol = true;
 				Bobj->m_pCollidingEntity = A;
