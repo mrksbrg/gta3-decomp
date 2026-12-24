@@ -93,6 +93,13 @@ CVehicle* CStoredCar::RestoreCar()
 	return pVehicle;
 }
 
+static void
+RemoveVehicle(CVehicle *pVehicle)
+{
+	CWorld::Remove(pVehicle);
+	delete pVehicle;
+}
+
 static bool
 IsVehicleInside(CGarage *garage, CVehicle *pVehicle)
 {
@@ -118,8 +125,7 @@ void CGarage::StoreAndRemoveCarsForThisHideout(CStoredCar* aCars, int32 nMax)
 		if (index < Max(NUM_GARAGE_STORED_CARS, nMax) && !EntityHasASphereWayOutsideGarage(pVehicle, 1.0f))
 			aCars[index++].StoreCar(pVehicle);
 		CWorld::Players[CWorld::PlayerInFocus].CancelPlayerEnteringCars(pVehicle);
-		CWorld::Remove(pVehicle);
-		delete pVehicle;
+		RemoveVehicle(pVehicle);
 	}
 	// why?
 	for (i = index; i < NUM_GARAGE_STORED_CARS; i++)
@@ -154,8 +160,7 @@ static void
 DeleteWreckedCar(CVehicle *pVehicle)
 {
 	if (pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->GetUp().z < 0.5f) {
-		CWorld::Remove(pVehicle);
-		delete pVehicle;
+		RemoveVehicle(pVehicle);
 	}
 }
 
@@ -212,8 +217,7 @@ void CGarage::TidyUpGarageClose()
 			bRemove = true;
 		if (bRemove) {
 			// no MISSION_VEHICLE check???
-			CWorld::Remove(pVehicle);
-			delete pVehicle;
+			RemoveVehicle(pVehicle);
 		}
 	}
 }
