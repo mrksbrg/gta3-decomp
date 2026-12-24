@@ -17,6 +17,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 23:45 PASSED: campaign/mac-05 at e46126c211807da267a739d8d5abc7ad69b714bb, merged with master 3c39672163e76173fe1caad9c44a78b0e9db6c04, 142 of 142, the merged src/ is tree b43454ae96d333692c76415290526073e63f2eaa
 - 2026-12-24 23:12 READY, take the tools of campaign/win-01: a split may share up to ten `static` variables through its new header (`extern` there, the definition stays at its place), and a helper that needs a private member or a macro such as `MENU_X` may be a member function (Recipe E, point 2). `step.py` checks both. Take names that nothing else in the program uses. Files only, no merge. A trial with the header of the skin list in `FrontendPlayerSetup.cpp` passed. Steps in `CameraControl.cpp` find their runs again.
 - 2026-12-24 22:45 SEVERAL RANDOM CALLS IN ONE EXPRESSION no longer close a function, take the tools of campaign/win-01. `step.py` reads from the optimised code whether their order stays the same (`drawn.py`, see "Replayed lines" in the playbook). Keep the expression token by token, in its function or in one new helper; runs have to execute it only if it moves. Files only, no merge. On your computer such a step is still refused, as only Windows sees the order.
 - 2026-12-24 22:45 `step.py` counts what a new helper gives back: more than two values are refused. For Recipe D, calls that differ in more than one value are refused: use Recipe M. Steps that are already accepted stay.
@@ -1070,3 +1071,11 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `842696a62f01ba791841525b66b284ade580a59f` | refactor(Clouds): simplify CClouds::Render | identical code | passed |
 | `4f75e9ce1ab240c625bbdd15ae2b01c6984ed59a` | refactor(events): simplify HandlePadButtonUp | identical code | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..4f75e9ce1ab240c625bbdd15ae2b01c6984ed59a` | 140 commits | all 142 runs, merged with dbf8ee4149 | passed |
+| `7b3cacb04b93f1cf645730bf6a03e55db014ace1` | refactor(Script4World): simplify CTheScripts::AddToInvisibilitySwapArray | identical code | passed |
+| `e5677df80f1c04f7b4a1ebb89589df30816b6fde` | refactor(ScriptCommands200): simplify CRunningScript::ProcessCommands200To299 | identical code | passed |
+| `69e169e2a627efda82e30106fee44ad5ad255452` | refactor(Weather): simplify CWeather::RenderRainStreaks | identical code | passed |
+| `4426dbffcce99045095719bf8e08e0e830b239c4` | refactor(Train): simplify CTrain::ProcessControl | identical code | passed |
+| `830c94d1069a8dfe3350beec4ecdb28a85a48e80` | refactor(Script4World): simplify CTheScripts::AddToInvisibilitySwapArray | identical code | passed |
+| `dcf3e82bebc1f6efbeb7172f99cf8435677e019a` | refactor(Weather): simplify UpdateRain | identical code | passed |
+| `e46126c211807da267a739d8d5abc7ad69b714bb` | refactor(ParticleAdd): simplify CEntity::AddSteamsFromGround | identical code | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..e46126c211807da267a739d8d5abc7ad69b714bb` | 149 commits | all 142 runs, merged with master only | passed |
