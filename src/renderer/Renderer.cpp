@@ -812,6 +812,13 @@ FadeBigBuilding(CEntity *ent, CSimpleModelInfo *mi, float dist)
 		CVisibilityPlugins::InsertEntityIntoSortedList(ent, dist);
 }
 
+static bool
+IsOtherTimeModelLoaded(CTimeModelInfo *ti)
+{
+	int32 other = ti->GetOtherTimeModel();
+	return other != -1 && CModelInfo::GetModelInfo(other)->GetRwObject();
+}
+
 int32
 CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 {
@@ -844,9 +851,7 @@ CRenderer::SetupBigBuildingVisibility(CEntity *ent)
 		// But if it is a time object, we'd rather draw the wrong
 		// non-LOD than the right LOD.
 		if (nonLOD->GetModelType() == MITYPE_TIME) {
-			ti = (CTimeModelInfo*)nonLOD;
-			other = ti->GetOtherTimeModel();
-			if(other != -1 && CModelInfo::GetModelInfo(other)->GetRwObject())
+			if(IsOtherTimeModelLoaded((CTimeModelInfo*)nonLOD))
 				return VIS_INVISIBLE;
 		}
 	}
