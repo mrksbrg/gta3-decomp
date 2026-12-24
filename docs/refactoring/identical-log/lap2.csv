@@ -2313,3 +2313,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,AddFlameAndSmoke,src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,StopForCutscene,src/vehicles/CarInput.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,SteerWithMouse,src/vehicles/CarInput.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CAutomobile::ProcessControlInputs,src/vehicles/CarInput.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarInput.cpp: CAutomobile::ProcessControlInputs differs; CAutomobile::ProcessControlInputs is gone; SteerAndPedal is new
+2026-12-24,,E,CAutomobile::ProcessControlInputs,src/vehicles/CarInput.cpp,identical,19.44.35230,d06a7ceb3560,

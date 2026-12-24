@@ -165,6 +165,14 @@ SteerAndPedal(CAutomobile *car, uint8 pad)
 	TurnFrontWheels(car);
 }
 
+static void
+StopWithoutControl(CAutomobile *car, uint8 pad)
+{
+	if(CPad::GetPad(pad)->ArePlayerControlsDisabled()){
+		StopForCutscene(car);
+	}
+}
+
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
@@ -208,7 +216,5 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 
 	// Brake if player isn't in control
 	// BUG: game always uses pad 0 here
-	if(CPad::GetPad(pad)->ArePlayerControlsDisabled()){
-		StopForCutscene(this);
-	}
+	StopWithoutControl(this, pad);
 }
