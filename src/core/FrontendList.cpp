@@ -181,18 +181,24 @@ ClickOnPage(CMenuManager *menuManager, bool &goBack)
 	}
 }
 
+static void
+CountRows(CMenuManager *menuManager)
+{
+	if (menuManager->m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
+		menuManager->m_nTotalListRow = menuManager->m_nSkinsTotal;
+	}
+	if (menuManager->m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
+		// GetNumOptionsCntrlConfigScreens would have been a better choice
+		menuManager->m_nTotalListRow = CMenuManager::m_ControlMethod == CONTROL_CLASSIC ? 30 : 25;
+		if (menuManager->m_nSelectedListRow > menuManager->m_nTotalListRow)
+			menuManager->m_nSelectedListRow = menuManager->m_nTotalListRow - 1;
+	}
+}
+
 void
 CMenuManager::ProcessList(bool &goBack, bool &optionSelected)
 {
-	if (m_nCurrScreen == MENUPAGE_SKIN_SELECT) {
-		m_nTotalListRow = m_nSkinsTotal;
-	}
-	if (m_nCurrScreen == MENUPAGE_KEYBOARD_CONTROLS) {
-		// GetNumOptionsCntrlConfigScreens would have been a better choice
-		m_nTotalListRow = m_ControlMethod == CONTROL_CLASSIC ? 30 : 25;
-		if (m_nSelectedListRow > m_nTotalListRow)
-			m_nSelectedListRow = m_nTotalListRow - 1;
-	}
+	CountRows(this);
 
 #ifndef TIDY_UP_PBP
 	if (CPad::GetPad(0)->GetEnterJustDown() || CPad::GetPad(0)->GetCrossJustDown()) {
