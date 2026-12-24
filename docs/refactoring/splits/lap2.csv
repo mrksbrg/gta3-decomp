@@ -82,3 +82,4 @@ src/vehicles/HeliRender.cpp,src/vehicles/Heli.cpp,9c0ff813d6
 src/objects/ParticleObjectUpdate.cpp,src/objects/ParticleObject.cpp,e5f295a0cb
 src/audio/PolRadioChannel.cpp,src/audio/PolRadio.cpp,6c1322effe
 src/audio/PolRadioSuspect.cpp,src/audio/PolRadio.cpp,6c1322effe
+src/peds/PopulationInCar.cpp,src/peds/PopulationAdd.cpp,2bb7690125

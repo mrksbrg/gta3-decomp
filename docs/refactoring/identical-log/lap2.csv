@@ -1536,3 +1536,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CHeli::PreRender,src/vehicles/Heli.cpp src/vehicles/HeliRender.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CParticleObject::UpdateClose,src/objects/ParticleObject.cpp src/objects/ParticleObjectUpdate.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,cAudioManager::ServicePoliceRadioChannel,src/audio/PolRadio.cpp src/audio/PolRadioChannel.cpp src/audio/PolRadioSuspect.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CPopulation::AddPedInCar,src/peds/PopulationAdd.cpp src/peds/PopulationInCar.cpp,identical,19.44.35230,d06a7ceb3560,
