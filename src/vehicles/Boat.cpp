@@ -255,6 +255,21 @@ ShowsDamage(CBoat *boat)
 		IsNearCamera(boat);
 }
 
+static void
+SetToDaylight(RwRGBA &color, float strength)
+{
+	int r, g, b;
+	r = strength*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed());
+	g = strength*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen());
+	b = strength*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue());
+	r = Clamp(r, 0, 255);
+	g = Clamp(g, 0, 255);
+	b = Clamp(b, 0, 255);
+	color.red = r;
+	color.green = g;
+	color.blue = b;
+}
+
 void
 CBoat::ProcessControl(void)
 {
@@ -265,28 +280,11 @@ CBoat::ProcessControl(void)
 
 	PruneWakeTrail();
 
-	int r, g, b;
 	RwRGBA splashColor, jetColor;
-	r = 114.75f*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed());
-	g = 114.75f*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen());
-	b = 114.75f*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue());
-	r = Clamp(r, 0, 255);
-	g = Clamp(g, 0, 255);
-	b = Clamp(b, 0, 255);
-	splashColor.red = r;
-	splashColor.green = g;
-	splashColor.blue = b;
+	SetToDaylight(splashColor, 114.75f);
 	splashColor.alpha = CGeneral::GetRandomNumberInRange(128, 150);
 
-	r = 242.25f*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed());
-	g = 242.25f*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen());
-	b = 242.25f*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue());
-	r = Clamp(r, 0, 255);
-	g = Clamp(g, 0, 255);
-	b = Clamp(b, 0, 255);
-	jetColor.red = r;
-	jetColor.green = g;
-	jetColor.blue = b;
+	SetToDaylight(jetColor, 242.25f);
 	jetColor.alpha = CGeneral::GetRandomNumberInRange(96, 128);
 
 	CGeneral::GetRandomNumber();	// unused
