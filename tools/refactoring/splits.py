@@ -91,9 +91,11 @@ def trace(rel, tip=None):
     """Checks that everything split off into `rel` came from its original."""
     row = load(tip)[rel]
     old = guard.git("show", "%s:%s" % (row["before"], row["original"]))
+    added = (guard.git("log", "--diff-filter=A", "--format=%H", tip or "HEAD", "--", rel) or "").split()
+    if old is None and added:  # the branch was rebased after the split
+        old = guard.git("show", "%s^:%s" % (added[-1], row["original"]))
     if old is None:
         raise Unmatched("%s: %s has no %s at commit %s" % (rel, REL, row["original"], row["before"]))
-    added = (guard.git("log", "--diff-filter=A", "--format=%H", tip or "HEAD", "--", rel) or "").split()
     born = text_of(rel, added[-1] if added else tip)
     lost = names(born) - names(old)
     if lost or not born:
