@@ -15,6 +15,7 @@ Runs already in --out are not played again. `--built`: the worktree holds the co
 import argparse
 import concurrent.futures
 import gzip
+import hashlib
 import json
 import os
 import subprocess
@@ -46,6 +47,15 @@ def play(job):
             return run, r
         os.replace(raw + ".tmp", raw + ".profraw")
     return run, "ok"
+
+
+def otherwise(runs, out):
+    """The runs that this build, made with clang, does not play as the baseline does."""
+    def rows(path):
+        with open(path, errors="replace") as f:
+            return [l for l in f if not l.startswith("#")]
+    base = {r: os.path.join(gate.BASE_DIR, "%s_%s_f%d.csv" % (r, hashlib.sha1(s.encode()).hexdigest()[:8], gate.FRAMES)) for r, s in runs.items()}
+    return sorted(r for r in runs if rows(os.path.join(out, "run_%s.csv" % r)) != rows(base[r]))
 
 
 def export(job):
@@ -85,6 +95,8 @@ def main():
     print("all %d runs played" % len(runs), flush=True)
     with concurrent.futures.ProcessPoolExecutor(6) as pool:
         list(pool.map(export, [(r, exe, out, worktree) for r in runs]))
+    odd = otherwise(runs, out)
+    print("%d runs play otherwise than the baseline, so they prove nothing: %s" % (len(odd), " ".join(odd)))
     files = {}
     for run in runs:
         for path, functions in json.load(open(os.path.join(out, run + ".json"))).items():
@@ -93,7 +105,7 @@ def main():
                 if mask != "0":
                     e["runs"][run] = mask
     regions = json.load(open(os.path.join(out, "regions.json")))
-    for path, data in ((replayed.NEWER[0], {"commit": commit, "patched": a.patched, "runs": runs, "files": files}), (replayed.NEWER[1], {"commit": commit, "files": regions})):
+    for path, data in ((replayed.NEWER[0], {"commit": commit, "patched": a.patched, "otherwise": odd, "runs": runs, "files": files}), (replayed.NEWER[1], {"commit": commit, "files": regions})):
         with open(path, "wb") as fh:
             fh.write(gzip.compress(json.dumps(data, sort_keys=True, separators=(",", ":")).encode(), 9))
     print("%d files, %d functions, %d executed" % (len(files), sum(map(len, files.values())), sum(bool(e["runs"]) for f in files.values() for e in f.values())))

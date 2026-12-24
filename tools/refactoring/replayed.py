@@ -702,7 +702,9 @@ def carry(rel, before, after, state):
     new = []
     for g in changed:
         for n, t in sorted(code_lines(g).items()):
-            if n <= heads[g.name] and not re.search(r"\{.*\w", t):  # its head: executed when it is entered
+            if t.startswith(OFF):  # between #if and #endif: only what is known of this very line
+                r = known.get(n, NOTHING).runs
+            elif n <= heads[g.name] and not re.search(r"\{.*\w", t):  # its head: executed when it is entered
                 r = trees[g.name].runs if g.name in trees else known.get(n, NOTHING).runs
             else:
                 r = by_line[n] if n in by_line else known.get(n, NOTHING).runs
@@ -726,10 +728,20 @@ def show(commit, rel):
     return clean(guard.git("show", "%s:%s" % (commit, rel)))
 
 
+# The coverage builds are made with clang, and in these runs the first one plays otherwise than the
+# build that is tested. What only they execute may never run there.
+OTHERWISE = frozenset("s5_seed1 s5_seed2 s5_seed3 s6_seed1 s6_seed2 s6_seed3 s22_seed1 s22_seed2 s22_seed3 s28_seed1 s29_seed1 s56_seed1".split())
+
+
+def without(files, runs):
+    """The files of a coverage map without some runs."""
+    return {f: {k: dict(e, runs={r: m for r, m in e["runs"].items() if r not in runs}) for k, e in fs.items()} for f, fs in files.items()}
+
+
 @functools.lru_cache(None)
 def coverage():
     import covmap
-    return covmap.load()["files"], reach.load()
+    return without(covmap.load()["files"], OTHERWISE), reach.load()
 
 
 @functools.lru_cache(None)
@@ -742,7 +754,7 @@ def newer():
     cov, regions = [json.load(gzip.open(p, "rt", encoding="utf-8")) for p in NEWER]
     if cov["commit"] != regions["commit"]:
         raise SystemExit("%s and %s belong to different commits" % NEWER)
-    return cov["commit"], cov["files"], regions["files"]
+    return cov["commit"], without(cov["files"], set(cov["otherwise"])), regions["files"]
 
 
 @functools.lru_cache(None)
@@ -796,10 +808,41 @@ def directives(text):
     return collections.Counter(" ".join(l.split()) for l in cppscan.blank(text).split("\n") if l.lstrip().startswith("#"))
 
 
+# A field that runs no code when the struct is made or copied: numbers, vectors, pointers and references.
+FIELD = re.compile(r"(?:const\s+)?(?:(?:(?:unsigned|signed)\s+)?(?:bool|char|short|int|long|float|double|u?int(?:8|16|32|64)|RwBool|RwReal|RwInt32|RwUInt32|CVector|CVector2D|unsigned)"
+                   r"(?:\s+\w+|\s*[*&]+\s*\w+)|\w+\s*[*&]+\s*\w+)(?:\[\w+\])*")
+STRUCT = re.compile(r"(?m)^struct\s+(\w+)\s*\{([^{}]*)\}\s*;[ \t]*\n?")
+
+
+def without_plain_structs(before, after, elsewhere):
+    """The text after a step without the new structs that only store: they make no code. `elsewhere`:
+    is this name used in another file? Two structs of one name in a program get mixed up."""
+    text = cppscan.blank(after)
+    for m in reversed(list(STRUCT.finditer(text))):
+        fields = [" ".join(x.split()) for x in m.group(2).split(";")]
+        if fields.pop() or not fields or not all(FIELD.fullmatch(x) for x in fields):
+            continue
+        if re.search(r"\b%s\b" % m.group(1), before) or elsewhere(m.group(1)):
+            continue
+        after = after[:m.start()] + "\n" * after[m.start():m.end()].count("\n") + after[m.end():]
+    return after
+
+
+def used_elsewhere(name, f, tip):
+    names = guard.git("grep", "-l", "-w", "-e", name, *([tip] if tip else []) + ["--", "src"]) or ""
+    return any(n.split(":", 1)[-1] != f for n in names.split())
+
+
 def outside(before, after):
-    """A changed line outside functions that is more than a declaration, or None."""
+    """A changed line outside functions that is more than a declaration, or None. A field of a struct
+    and a global variable are more: their type and order decide what the code does."""
     import identical
-    return identical.first_change(identical.outside(before), identical.outside(after))
+
+    def data(text):
+        inside = {n for f in cppscan.functions(text) for n in range(f.start, f.end + 1)}
+        lines = [(n, " ".join(l.split())) for n, l in enumerate(cppscan.blank(text).split("\n"), 1) if n not in inside]
+        return [(n, l) for n, l in lines if l.endswith(";") and "(" not in l and not re.match(r"extern\b|using\b|(class|struct|enum|union) \w+;", l)]
+    return identical.first_change(identical.outside(before), identical.outside(after)) or identical.first_change(data(before), data(after))
 
 
 ELSE = re.compile(r"[{}\s]*else[{}\s]*$")
@@ -916,7 +959,7 @@ def check(files, base="HEAD", tip=None, every_unset=True):
         if not before or not after:
             problems.append("%s is new or gone" % f)
             continue
-        odd = outside(before, after)
+        odd = outside(before, without_plain_structs(before, after, lambda name, f=f: used_elsewhere(name, f, tip)))
         if odd:
             problems.append("%s:%d is outside functions and no plain declaration: %s" % ((f,) + tuple(odd)))
         more = directives(after) - directives(before)

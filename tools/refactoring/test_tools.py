@@ -831,7 +831,7 @@ class Replayed(unittest.TestCase):
             self.assertIn("one()", text)
             self.assertNotIn("two()", text)
             replayed.Parser(text, 1).body()
-            for new, line in ((source.replace("three", "do_three"), "do_three();"), (source.replace("two()", "too()"), "if(too())")):
+            for new, line in ((source.replace("three", "do_three"), "do_three();"), (source.replace("two()", "too()"), "if(too())"), (source.replace("one()", "won()"), "if(won())")):
                 state = {n: "r1" for n in (1, 2, 3, 4, 5, 6, 8, 9, 12, 13)}
                 self.assertEqual(self.go(new, state, source).get("\x01" + line, self.go(new, state, source).get(line)), "r1" if "three" in line else "")
         with mock.patch.object(replayed, "switches", lambda: ({}, {})):
@@ -867,8 +867,53 @@ class Replayed(unittest.TestCase):
         self.assertEqual(go(old, new.replace("int d)", "int &d)")), [])  # by reference
         self.assertEqual(go(always, always.replace("int f", helper % "" + "int f").replace("return a > 1 && g(d);\n}\n", "return h(a, d);\n}\n").replace("h(a, d);\n}\nint f", "a > 1 && g(d);\n}\nint f")), [])
         self.assertEqual(go(old, old.replace("a > 1 && g(d)", "a >= 2 && g(d)")), [])  # hands it to nobody new
+        inside = head + "\tif(%s){\n\t\tg(a);\n\t\t%s\n\t}\n\treturn 0;\n}\n"
+        self.assertEqual(go(inside % ("d > 2", "g(d + 1);"), inside % ("d > 2", "p(d);")), [])  # read just before
+        self.assertEqual(len(go(inside % ("a && d > 2", "g(d + 1);"), inside % ("a && d > 2", "p(d);"))), 1)
+        # an earlier step hands it over already: that is no read (LineUpPedWithCar)
+        chain = "static bool\nh(int a, int d)\n{\n\treturn a > 1 && g(d);\n}\n" + head + "\tif(h(a, d)){\n\t\tg(a);\n\t}else if(%s){\n\t\tg(1);\n\t}\n\treturn 0;\n}\n"
+        second = "static bool\ni(int a, int d)\n{\n\treturn a > 5 && d > 2;\n}\n"
+        self.assertEqual(len(go(chain % "a > 5 && d > 2", second + chain % "i(a, d)")), 1)
+        self.assertEqual(go(chain.replace("h(a, d)", "d > 7") % "a > 5 && d > 2", second + chain.replace("h(a, d)", "d > 7") % "i(a, d)"), [])
         back = "static int\nk(int a)\n{\n\tint d;\n\tif(a > 1)\n\t\td = a;\n\treturn d;\n}\n"
         self.assertEqual(len(go(old, "int g(int);\n" + back + "int f(int a)\n{\n\tint d = k(a);\n\treturn a > 1 && g(d);\n}\n")), 1)
+
+    def test_new_plain_struct(self):
+        """A new struct that only stores is no obstacle; everything else about types still is."""
+        import replayed
+        old = "int table[] = { 1, 2 };\n\nvoid\nf()\n{\n\tone();\n}\n"
+        plain = "struct Args\n{\n\tconst CVector &from;\n\tCEntity *&entity;\n\tbool check, x;\n};\n\n".replace("check, x", "check")
+
+        def left(struct, elsewhere=False, before=old):
+            new = struct + old
+            return replayed.outside(before, replayed.without_plain_structs(before, new, lambda name: elsewhere))
+        self.assertIsNone(left(plain))
+        self.assertIsNotNone(left(plain, elsewhere=True))
+        self.assertIsNotNone(left(plain, before=old.replace("one", "Args")))
+        for bad in ("\tbool check = true;", "\tbool Is();", "\tArgs() {}", "\tstatic int n;", "\tvirtual void f();", "\tCMatrix mat;", "\tint a : 3;", "public:\n\tint a;"):
+            self.assertIsNotNone(left(plain.replace("\tbool check;", bad)), bad)
+        self.assertIsNotNone(left(plain.replace("struct Args", "struct Args : Base")))
+        self.assertIsNotNone(left(plain + "static int count = 3;\n"))  # what stands beside it counts
+        # declarations that make no code, and data, which does
+        self.assertIsNone(left("extern int count;\nclass CPed;\nstatic void g(int a);\n"))
+        self.assertIsNotNone(left("static int count;\n"))
+        # a struct that was there and changed
+        self.assertIsNotNone(replayed.outside(plain + old, replayed.without_plain_structs(plain + old, plain.replace("bool", "int") + old, lambda n: False)))
+
+    def test_long_block_moves_out(self):
+        """The block is longer than what stays above it: only its lines count as changed. A line that
+        changed next to it does too, and so does one of two equal lines that went."""
+        import reach
+        above, block, below = "\tone();\n\ttwo();\n", "".join("\tstep%d();\n" % i for i in range(9)), "\tlast();\n\tlast();\n"
+        old = "void\nf()\n{\n%s%s%s}\n" % (above, block, below)
+        new = "static void\nh()\n{\n%s}\n\nvoid\nf()\n{\n%s\th();\n%s}\n" % (block, above, below)
+        self.assertEqual([t for _, _, t in reach.changed_in_functions(old, new)], ["step%d();" % i for i in range(9)])
+        for a, b, gone in (("two();", "too();", ["two();"]), ("\tlast();\n\tlast();", "\tlast();", ["last();"]), ("\n\tone();\n\ttwo();", "\n\ttwo();\n\tone();", ["two();"])):
+            found = [t for _, _, t in reach.changed_in_functions(old, new.replace(a, b)) if not t.startswith("step")]
+            self.assertIn(found, (gone, ["one();"]) if "one" in b else (gone,))
+        # a line that went from its function, and stands in another one now, has changed
+        self.assertEqual([t for _, _, t in reach.changed_in_functions("void\nf()\n{\n\tone();\n\ttwo();\n}\n\nvoid\ng()\n{\n\tsix();\n}\n",
+                                                                       "void\nf()\n{\n\ttwo();\n}\n\nvoid\ng()\n{\n\tone();\n\tsix();\n}\n")], ["one();"])
 
     def test_helper(self):
         new = "static void\nh(int a)\n{\n\ttwo(a);\n\tthree(a);\n}\n\n" + self.OLD.replace("\t\ttwo(a);\n\t\tthree(a);\n", "\t\th(a);\n")

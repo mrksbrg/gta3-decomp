@@ -113,7 +113,54 @@ def by_value(text, name, takers):
     return out
 
 
-def always_read(text, name):
+def without_handing(text, name, own):
+    """The text without the variable where a function of the same file gets it: an earlier step may
+    have made that call, and then it is the fault and no excuse for the next one."""
+    import randoms
+    import reach
+    for m in reversed(list(re.finditer(r"\b(\w+)\s*\(", text))):
+        if m.group(1) in own:
+            parts = reach.pieces(text, m.end())
+            end = randoms.closing(text, m.end()) - 1
+            text = text[:m.end()] + ",".join("" if p.strip() == name else p for p in parts) + text[end:]
+    return text
+
+
+def reads_first(node, name, own=()):
+    """Does this statement, or the head of it, read the variable whenever it is reached?
+    `own`: the short names of the functions of this file."""
+    if node.kind not in ("simple", "if", "switch") or name in variables(" ".join(node.text.split())):
+        return False
+    first = re.sub(r"&\s*%s\b" % re.escape(name), "", re.split(r"&&|\|\||\?", without_handing(node.text, name, own))[0])
+    return bool(re.search(r"(?<![\w.>])%s\b(?!\s*(=(?!=)|\[|\())" % re.escape(name), first))
+
+
+def read_before(text, name, takers, own=()):
+    """Has every run that comes to one of these calls, or returns, read the variable before it?"""
+    import replayed
+    try:
+        tree = replayed.Parser(text, 1).body()
+    except (replayed.Unreadable, ValueError, StopIteration, IndexError):
+        return False
+    hands = re.compile("|".join([r"\b%s\s*\([^;]*\b%s\b" % (re.escape(t), re.escape(name)) for t in takers] + [r"^return\s*\(?\s*%s\b" % re.escape(name)]))
+
+    def go(node, read):
+        """Is every place in it fine, if the variable was read before (or not)?"""
+        if hands.search(node.text) and not read:
+            return False
+        if node.kind == "block":
+            for p in node.parts:
+                if p.kind == "label":
+                    read = False
+                if not go(p, read):
+                    return False
+                read = read or reads_first(p, name, own) and not hands.search(p.text)
+            return True
+        return all(go(p, read or reads_first(node, name, own)) for p in node.parts)
+    return go(tree, False)
+
+
+def always_read(text, name, own=()):
     """Does every run that comes to the variable's declaration also read it later in this function?
     Then a run that did not set it was at fault before."""
     import replayed
@@ -121,7 +168,6 @@ def always_read(text, name):
         tree = replayed.Parser(text, 1).body()
     except (replayed.Unreadable, ValueError, StopIteration, IndexError):
         return False
-    word = r"(?<![\w.>])%s\b(?!\s*(=(?!=)|\[|\())" % re.escape(name)
     for block in tree.walk():
         if block.kind != "block":
             continue
@@ -132,8 +178,7 @@ def always_read(text, name):
                 continue
             if n.kind == "label":
                 break
-            first = re.split(r"&&|\|\||\?", n.text)[0] if n.kind in ("simple", "if", "switch") else ""
-            if re.search(word, re.sub(r"&\s*%s\b" % re.escape(name), "", first)):
+            if reads_first(n, name, own):
                 return True
             if n.leaves():
                 break
@@ -149,17 +194,19 @@ def handed_over(cc, old, new, rel):
     fs, gs = cppscan.functions(a), cppscan.functions(b)
     same = {(f.name, f.text) for f in fs}
     changed = [g for g in gs if (g.name, g.text) not in same]
-    if not any(NO_VALUE.match(l.strip()) for g in changed for l in cppscan.blank(g.text).split("\n")):
-        return []
-    unsure, takers = warned(cc, new, rel), {g.name.split("::")[-1]: g for g in gs}
-    before, out = {f.name: f for f in fs}, []
+    takers, before, out = {g.name.split("::")[-1]: g for g in gs}, {f.name: f for f in fs}, []
+    own = {f.name.split("::")[-1] for f in fs + gs}
+    unsure = None  # asking the compiler takes a second or two, and few steps need it
     gone = [f for f in fs if (f.name, f.text) not in {(g.name, g.text) for g in gs}]
     for g in changed:
-        for v in unsure.get(g.name, ()):
+        for v in sorted({v for l in cppscan.blank(g.text).split("\n") for v in variables(l.strip())}):
             origins = [before[g.name]] if g.name in before else [f for f in gone if re.search(r"\b%s\b" % re.escape(v), f.text)]
             was = sum((by_value(f.text, v, {}) for f in origins), collections.Counter())
             more = by_value(g.text, v, takers) - was
-            if more and not (origins and all(always_read(f.text, v) for f in origins)):
+            if more and not (origins and all(always_read(f.text, v, own) for f in origins)) and not read_before(g.text, v, set(more) - {"return"}, own):
+                unsure = warned(cc, new, rel) if unsure is None else unsure
+                if v not in unsure.get(g.name, ()):
+                    continue
                 out.append("%s %s: `%s` may be unset where %s, and the code before did not read it in every case. "
                            "Set it first, hand it over by reference, or leave the condition that reads it where it was"
                            % (rel, g.name, v, "it is returned" if set(more) == {"return"} else "%s() gets it" % sorted(set(more) - {"return"})[0]))

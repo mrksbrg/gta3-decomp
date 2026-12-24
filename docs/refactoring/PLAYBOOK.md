@@ -359,6 +359,12 @@ python tools/refactoring/identical.py range BASE..TIP      # the commits of a ra
 - **Limit:** the proof holds for this compiler and this build only. Another compiler, or the
   other platforms of the project, may treat the two texts differently. A branch that the compiler
   drops inside a living function (`if(false)`) is not seen either: reread your diff.
+- **Handing over a variable that may be unset is refused, even when the code is identical.** The old
+  condition `a && x == 1` reads `x` only after `a`; a helper `Is(a, x)` that gets `x` by value reads it
+  always. That is undefined behaviour: one such step made
+  the clang build crash while the Windows code stayed the same. Leave the reading of `x` where it was,
+  hand it over by reference, or set it first. The same goes for `return x;` in a new helper. That an
+  earlier step already hands it to a helper of the same file is no excuse. (`unset.py`; Windows only.)
 - **A computer without the compiler** commits such steps as `Evidence: identical code, pending`.
   `gate.py range` and `identical.py range` on a Windows computer check them and list the ones to
   revert.
@@ -392,6 +398,16 @@ python tools/refactoring/replayed.py                       # only this check: wh
   code for it, all lines with the variable are executed, and, where it is new or moved into a helper
   or a loop, the next use sets it whole (`x = ...;`). Passing it to a function first is not enough.
   Declarations need the Windows compiler, so on a Mac they still need identical code.
+- **Measured again:** `covmap-newer.json.gz` holds the coverage of master b8e6ab6d. The tool starts from it
+  for every version that contains that commit, so merge master to profit. Runs that the coverage
+  build (clang) plays otherwise than the game's build prove nothing and are left out.
+- **`#if` inside a function** is read as the build compiles it. A changed line between `#if` and
+  `#endif` counts only if that very line was measured; nothing is concluded from its neighbours.
+  A step that adds, removes or changes a preprocessor line needs identical code.
+- **Outside functions** a step may add or remove prototypes, `extern` lines and forward declarations. A new
+  struct is fine too if it only stores: `struct Name { ... };` with fields that are numbers, CVector,
+  CVector2D, pointers or references, without functions, defaults, base class or static members, and with
+  a name that no other file under src uses. A changed field or global variable needs identical code.
 - **A function that may read a variable before it is set** needs identical code, because the value
   depends on the code around it. `python tools/refactoring/unset.py HEAD src/x.cpp` lists them: those the
   compiler warns about (C4700, C4701, C4703) and a short list by hand. Often it is only a `switch`
