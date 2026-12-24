@@ -640,8 +640,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 			CWorld::RemoveReferencesToDeletedObject(car);
 			delete car;
 		}
-		if (m_bIsMissionScript)
-			CTheScripts::MissionCleanUp.RemoveEntityFromList(ScriptParams[0], CLEANUP_CAR);
+		DontCleanUpAfterMission(this, ScriptParams[0], CLEANUP_CAR);
 		return 0;
 	}
 	case COMMAND_CAR_GOTO_COORDINATES:
