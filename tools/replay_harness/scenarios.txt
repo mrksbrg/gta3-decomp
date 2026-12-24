@@ -112,3 +112,6 @@ freeroam,car=rhino,helis
 # The memory for models is full: models behind the camera are removed.
 freeroam,memory
 # leave out: s78_seed2 s78_seed3
+# All positions of the cinematic camera.
+freeroam,car=taxi,obbe
+# leave out: s79_seed2 s79_seed3

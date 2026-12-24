@@ -495,10 +495,16 @@ static bool gZones;
 static Hasher gCubeHash;
 static bool gCubes;
 
+// "obbe": what the cinematic camera answers
+static Hasher gObbeHash;
+static bool gObbe;
+
 static uint64
 HashWorld(void)
 {
 	Hasher hs;
+	if(gObbe)
+		hs.U64(gObbeHash.h);
 	if(gZones)
 		hs.U64(gZoneHash.h);
 	if(gCubes)
@@ -2509,6 +2515,77 @@ UpdateMemory(void)
 	round++;
 }
 
+// "obbe": the player drives, and every 60 frames the cinematic camera is asked for the next of its 14 positions,
+// those that the game uses and those that it does not. A police car stands behind the player for the two that need
+// one. In every frame after that the camera is asked if it is time for another position: at first as it is, then with
+// a camera far behind, one too close, one below the ground, and at last when the time is up. Use it with 3000
+// frames and a car.
+static CVehicle *gObbePoliceCar;
+
+static void
+PlaceObbePoliceCar(CVehicle *veh)
+{
+	if(gObbePoliceCar == nil){
+		CStreaming::RequestModel(MI_POLICE, STREAMFLAGS_DONT_REMOVE);
+		CStreaming::LoadAllRequestedModels(false);
+		gObbePoliceCar = new CAutomobile(MI_POLICE, MISSION_VEHICLE);
+		gObbePoliceCar->SetStatus(STATUS_ABANDONED);
+		gObbePoliceCar->bIsLawEnforcer = true;
+		gObbePoliceCar->bExplosionProof = gObbePoliceCar->bFireProof = gObbePoliceCar->bBulletProof = true;
+		gObbePoliceCar->SetPosition(veh->GetPosition() + CVector(0.0f, 0.0f, 20.0f));
+		CWorld::Add(gObbePoliceCar);
+	}
+	gObbePoliceCar->Teleport(veh->GetPosition() - 12.0f*veh->GetForward() + CVector(0.0f, 0.0f, 1.0f));
+	gObbePoliceCar->SetHeading(veh->GetForward().Heading());
+	FindPlayerPed()->SetWantedLevel(1);
+}
+
+static void
+UpdateObbe(void)
+{
+	enum { NUM_MODES = 14, EVERY = 60, FAR_BEHIND = 40, TOO_CLOSE = 45, BELOW = 50, TIME_UP = 55 };
+	enum { COPCAR = 7, COPCAR_WHEEL = 8 };
+	static bool started;
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil || !player->bInVehicle)
+		return;
+	CVehicle *veh = player->m_pMyVehicle;
+	int32 mode = frame / EVERY % NUM_MODES;
+	int32 step = frame % EVERY;
+	int32 now = CTimer::GetTimeInMilliseconds();
+	veh->bBulletProof = veh->bFireProof = veh->bCollisionProof = veh->bMeleeProof = veh->bExplosionProof = true;
+	veh->m_nDoorLock = CARLOCK_LOCKED_PLAYER_INSIDE;
+	if(step == 0){
+		if(mode == COPCAR || mode == COPCAR_WHEEL)
+			PlaceObbePoliceCar(veh);
+		// Every other time from below the ground, where the game looks for a roof instead.
+		CVector pos = veh->GetPosition();
+		if(frame / (EVERY*NUM_MODES) & 1)
+			veh->SetPosition(pos - CVector(0.0f, 0.0f, 9.0f));
+		started = TheCamera.TryToStartNewCamMode(mode);
+		veh->SetPosition(pos);
+		gObbeHash.I32(started);
+		gObbeHash.I32(TheCamera.WhoIsInControlOfTheCamera);
+		gObbeHash.Vec(TheCamera.m_vecFixedModeSource);
+		if(gTrace)
+			fprintf(gTrace, "# obbe: frame %d, position %d: %s\n", gFrame, mode, started ? "yes" : "no");
+		return;
+	}
+	if(step == FAR_BEHIND){
+		veh->SetMoveSpeed(0.4f*veh->GetForward());
+		TheCamera.m_vecFixedModeSource = veh->GetPosition() - 32.0f*veh->GetForward() + CVector(0.0f, 0.0f, 4.0f);
+	}
+	if(step == TOO_CLOSE)
+		TheCamera.m_vecFixedModeSource = veh->GetPosition() + CVector(0.0f, 0.0f, 1.0f);
+	if(step == BELOW)
+		TheCamera.m_vecFixedModeSource = veh->GetPosition() - CVector(0.0f, 0.0f, 10.0f);
+	bool over = TheCamera.IsItTimeForNewcam(mode, step >= TIME_UP ? now - 6000 : now);
+	gObbeHash.I32(over);
+	if(gTrace && step % 5 == 0)
+		fprintf(gTrace, "# obbe: frame %d, position %d, step %d: %s\n", gFrame, mode, step, over ? "over" : "goes on");
+}
+
 static CRunningScript*
 RunningMission(void)
 {
@@ -2907,6 +2984,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "memory") == 0){
 		gMemory = true;
+		return true;
+	}
+	if(strcmp(tok, "obbe") == 0){
+		gObbe = true;
 		return true;
 	}
 	if(strcmp(tok, "helis") == 0){
@@ -3506,6 +3587,8 @@ CHarness::EndFrame(void)
 			UpdateHelis();
 		if(gMemory)
 			UpdateMemory();
+		if(gObbe)
+			UpdateObbe();
 		if(gBlasts && gFrame % 40 == 0)
 			NextBlast();
 		if(gActs && gFrame % 150 == 0)
