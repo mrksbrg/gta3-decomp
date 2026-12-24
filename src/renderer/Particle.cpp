@@ -322,27 +322,33 @@ LoadTexture(RwTexture *&texture, RwRaster *&raster, const char *name)
 	raster = RwTextureGetRaster(texture);
 }
 
+static void
+InitTables(void)
+{
+	float randVal = -1.0f;
+	for ( int32 i = 0; i < CParticle::RAND_TABLE_SIZE; i++ )
+	{
+		CParticle::ms_afRandTable[i] = randVal;
+		randVal += 0.1f;
+	}
+	
+	for ( int32 i = 0; i < CParticle::SIN_COS_TABLE_SIZE; i++ )
+	{		
+		float angle = DEGTORAD(float(i) * float(360.0f / CParticle::SIN_COS_TABLE_SIZE));
+
+		CParticle::m_SinTable[i] = ::Sin(angle);
+		CParticle::m_CosTable[i] = ::Cos(angle);
+	}
+}
+
 void CParticle::Initialise()
 {
 	ReloadConfig();
 
 	CParticleObject::Initialise();
 
-	float randVal = -1.0f;
-	for ( int32 i = 0; i < RAND_TABLE_SIZE; i++ )
-	{
-		ms_afRandTable[i] = randVal;
-		randVal += 0.1f;
-	}
-	
-	for ( int32 i = 0; i < SIN_COS_TABLE_SIZE; i++ )
-	{		
-		float angle = DEGTORAD(float(i) * float(360.0f / SIN_COS_TABLE_SIZE));
+	InitTables();
 
-		m_SinTable[i] = ::Sin(angle);
-		m_CosTable[i] = ::Cos(angle);
-	}
-	
 	int32 slot = CTxdStore::FindTxdSlot("particle");
 
 	CTxdStore::PushCurrentTxd();
