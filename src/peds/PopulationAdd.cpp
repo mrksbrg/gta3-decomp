@@ -401,12 +401,6 @@ GiveHiddenPistol(CPed *newPed)
 	newPed->RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(newPed->GetWeapon()->m_eWeaponType)->m_nModelId);
 }
 
-static bool
-IsModelMissing(bool imSureThatModelIsLoaded, int preferredModel)
-{
-	return !imSureThatModelIsLoaded && !((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->GetRwObject();
-}
-
 CPed*
 CPopulation::AddPedInCar(CVehicle* car)
 {
@@ -475,7 +469,7 @@ CPopulation::AddPedInCar(CVehicle* car)
 			}
 			break;
 	}
-	if (IsModelMissing(imSureThatModelIsLoaded, preferredModel)) {
+	if (!imSureThatModelIsLoaded && !((CPedModelInfo*)CModelInfo::GetModelInfo(preferredModel))->GetRwObject()) {
 		preferredModel = defaultModel;
 		pedType = ((CPedModelInfo*)CModelInfo::GetModelInfo(defaultModel))->m_pedType;
 	}
