@@ -1533,3 +1533,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CCollision::TestLineBox,src/collision/CollisionTest.cpp src/collision/CollisionTestLine.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,cMusicManager::ServiceGameMode,src/audio/MusicFrontEnd.cpp src/audio/MusicInGame.cpp src/audio/MusicManager.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CPlayerPed::ProcessControl,src/peds/PlayerAnim.cpp src/peds/PlayerArea.cpp src/peds/PlayerPed.cpp src/peds/PlayerProcess.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CHeli::PreRender,src/vehicles/Heli.cpp src/vehicles/HeliRender.cpp,identical,19.44.35230,d06a7ceb3560,
