@@ -101,9 +101,11 @@ def involved(texts, unseen):
     plain = [cppscan.blank(t, True) for t in texts]
     functions = identical.new_functions(texts[1], texts[0]), identical.new_functions(texts[0], texts[1])
     out = []
+    own = wrapped.lines(*texts)  # left out before the comparison, or an older #endif may pass for the new one
+    unseen = unseen[0], [(n, t) for n, t in unseen[1] if n not in own]
     for text, mine, lines in zip(plain, functions, changed_lines(*unseen)):
         rows = text.split("\n")
-        for n in sorted(lines - (wrapped.lines(*texts) if text is plain[1] else set())):
+        for n in sorted(lines):
             if not any(f.start <= n <= f.end for f in mine):
                 raise identical.Refused("line %d is outside the changed functions: %s" % (n, rows[n - 1].strip()))
             if (rows[n - 1].lstrip().startswith("#") and not CONDITION.match(rows[n - 1])) or n > 1 and rows[n - 2].rstrip().endswith("\\"):

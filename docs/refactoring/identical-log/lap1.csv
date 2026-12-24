@@ -941,3 +941,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CPools::SaveVehiclePool,src/core/Pools.cpp src/core/PoolsSave.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CStreaming::DeleteFarAwayRwObjects,src/core/StreamingDelete.cpp src/core/StreamingSectors.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CCamera::TryToStartNewCamMode,src/core/Camera.cpp src/core/CameraObbe.cpp src/core/CameraShared.h,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,7e1a765839,S,"split src/core/WorldFindInCube.cpp, src/core/WorldTestSphere.cpp off",src/core/WorldFind.cpp src/core/WorldFindInCube.cpp src/core/WorldTestSphere.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,335cb159a2,S,"split src/core/WorldLineOfSightClear.cpp, src/core/WorldVerticalLine.cpp off",src/core/WorldLineOfSight.cpp src/core/WorldLineOfSightClear.cpp src/core/WorldVerticalLine.cpp,identical,19.44.35230,d06a7ceb3560,

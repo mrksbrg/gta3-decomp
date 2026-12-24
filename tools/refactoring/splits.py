@@ -440,6 +440,16 @@ def items(text):
     return out
 
 
+def enclosing(text):
+    """The one #if condition around everything in a file, as items() gives it: (condition,), or () if
+    something stands outside it or it has an #else."""
+    its = items(text)
+    if len(its) < 3 or its[0].kind not in ("if", "ifdef", "ifndef") or its[-1].kind != "endif":
+        return ()
+    c = its[1].cond[:1]
+    return c if all(o.cond[:1] == c for o in its[1:]) else ()
+
+
 def without_guard(text):
     """(a header without its #pragma once or include guard, the guard's macro or None); the lines keep
     their numbers. (None, None) if it has neither."""
@@ -533,7 +543,9 @@ def shared_header(path, text, old, parts):
                 return "%s was used before it was declared in the original, line %d" % (sorted(early)[0], o.start)
         if before[k].kind == "define" and includes and before[k].start < includes[-1].start:
             return "%s stands before an #include in the original, which might see it" % first(before[k])
-    users = 0
+    users, around_all = 0, enclosing(old)  # a file that is one single #if keeps it: around the #include, too
+    if any(enclosing(t) != around_all for t in parts.values()):
+        around_all = ()
     for f, t in parts.items():
         its = items(t)
         here = [k for k, o in enumerate(its) if o.kind == "include" and re.search(r'"%s"' % re.escape(name), o.text)]
@@ -542,8 +554,9 @@ def shared_header(path, text, old, parts):
         users += 1
         k, code = here[0], [n for n, o in enumerate(its) if o.kind in ("function", "type", "other")]
         top = its[:code[0]] if code else its  # an #include further down, between functions, stays where it is
-        if len(here) > 1 or its[k].cond or k >= len(top) or any(o.kind == "include" for o in top[k + 1:]):
-            return "%s has to include %s once, after the other #includes at its top, before all code and under no #if" % (os.path.basename(f), name)
+        if len(here) > 1 or its[k].cond != around_all or k >= len(top) or any(o.kind == "include" for o in top[k + 1:]):
+            return "%s has to include %s once, after the other #includes at its top, before all code and under no #if%s" % (
+                os.path.basename(f), name, " but the one around the whole file" if around_all else "")
     if users < 2:
         return "%s is included by %d file of the split: leave the declarations in the .cpp file" % (name, users)
     return None
