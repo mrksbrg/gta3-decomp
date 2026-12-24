@@ -111,6 +111,23 @@ CMessages::ClearThisPrint(wchar *str)
 }
 
 static void
+RemoveFirstBigMessage(uint16 style)
+{
+	uint16 i;
+
+	CMessages::BIGMessages[style].m_Stack[0].m_pText = nil;
+	i = 0;
+	while (i < 3) {
+		if (CMessages::BIGMessages[style].m_Stack[i + 1].m_pText == nil)
+			break;
+		CMessages::BIGMessages[style].m_Stack[i] = CMessages::BIGMessages[style].m_Stack[i + 1];
+		i++;
+	}
+	CMessages::BIGMessages[style].m_Stack[i].m_pText = nil;
+	CMessages::BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+}
+
+static void
 RemoveBigMessage(uint16 style, uint16 i)
 {
 	if (i != 0) {
@@ -123,16 +140,7 @@ RemoveBigMessage(uint16 style, uint16 i)
 		}
 		CMessages::BIGMessages[style].m_Stack[i].m_pText = nil;
 	} else {
-		CMessages::BIGMessages[style].m_Stack[0].m_pText = nil;
-		i = 0;
-		while (i < 3) {
-			if (CMessages::BIGMessages[style].m_Stack[i + 1].m_pText == nil)
-				break;
-			CMessages::BIGMessages[style].m_Stack[i] = CMessages::BIGMessages[style].m_Stack[i + 1];
-			i++;
-		}
-		CMessages::BIGMessages[style].m_Stack[i].m_pText = nil;
-		CMessages::BIGMessages[style].m_Stack[0].m_nStartTime = CTimer::GetTimeInMilliseconds();
+		RemoveFirstBigMessage(style);
 	}
 }
 
