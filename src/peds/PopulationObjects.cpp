@@ -203,6 +203,12 @@ IsTooFarAway(float dist, CPed *ped)
 	return !ped->bCullExtraFarAway && CPopulation::PedCreationDistMultiplier() * PED_REMOVE_DIST * TheCamera.GenerationDistMultiplier < dist;
 }
 
+static bool
+IsObjectToManage(CObject *obj)
+{
+	return obj && obj->CanBeDeleted();
+}
+
 void
 CPopulation::ManagePopulation(void)
 {
@@ -213,7 +219,7 @@ CPopulation::ManagePopulation(void)
 	int objectPoolSize = CPools::GetObjectPool()->GetSize();
 	for (int i = objectPoolSize * frameMod32 / 32; i < objectPoolSize * (frameMod32 + 1) / 32; i++) {
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
-		if (obj && obj->CanBeDeleted()) {
+		if (IsObjectToManage(obj)) {
 			ManageObject(obj, playerPos);
 		}
 	}
