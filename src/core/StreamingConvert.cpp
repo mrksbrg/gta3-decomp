@@ -141,6 +141,15 @@ LoadTxd(RwStream *stream, int32 streamId, int cdsize)
 	return success;
 }
 
+static bool
+RequestAgain(int32 streamId, RwStream *stream, RwMemory &mem)
+{
+	CStreaming::RemoveModel(streamId);
+	CStreaming::ReRequestModel(streamId);
+	RwStreamClose(stream, &mem);
+	return false;
+}
+
 bool
 CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 {
@@ -204,10 +213,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 
 		if(!success){
 			debug("Failed to load %s\n", CModelInfo::GetModelInfo(streamId)->GetModelName());
-			RemoveModel(streamId);
-			ReRequestModel(streamId);
-			RwStreamClose(stream, &mem);
-			return false;
+			return RequestAgain(streamId, stream, mem);
 		}
 	}else{
 		// Txd
@@ -226,10 +232,7 @@ CStreaming::ConvertBufferToObject(int8 *buf, int32 streamId)
 
 		if(!success){
 			debug("Failed to load %s.txd\n", CTxdStore::GetTxdName(streamId - STREAM_OFFSET_TXD));
-			RemoveModel(streamId);
-			ReRequestModel(streamId);
-			RwStreamClose(stream, &mem);
-			return false;
+			return RequestAgain(streamId, stream, mem);
 		}
 	}
 
