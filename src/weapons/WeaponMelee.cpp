@@ -126,6 +126,15 @@ IsOnAdrenaline(CPed *shooterPed)
 	return shooterPed->IsPlayer() && ((CPlayerPed*)shooterPed)->m_bAdrenalineActive;
 }
 
+static void
+FallFromHit(CPed *victimPed, bool isBat, int32 localDir)
+{
+	if ( isBat && victimPed->IsPlayer() )
+		victimPed->SetFall(3000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+	else
+		victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -224,10 +233,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 									victimPed->bIsStanding = false;
 									victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
 
-									if ( isBat && victimPed->IsPlayer() )
-										victimPed->SetFall(3000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
-									else
-										victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
+									FallFromHit(victimPed, isBat, localDir);
 
 									shooterPed->m_pSeekTarget = victimPed;
 									shooterPed->m_pSeekTarget->RegisterReference(&shooterPed->m_pSeekTarget);
