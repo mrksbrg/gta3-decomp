@@ -211,6 +211,30 @@ WaitForNewKey(CMenuManager *menu)
 	}
 }
 
+static void
+LoadGameOfSlot(CMenuManager *menuManager)
+{
+	if (menuManager->m_nCurrScreen == MENUPAGE_LOADING_IN_PROGRESS) {
+#ifdef MISSION_REPLAY
+		if (doingMissionRetry) {
+			RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
+			menuManager->m_nCurrSaveSlot = SLOT_COUNT;
+			doingMissionRetry = false;
+		}
+#endif
+		if (CheckSlotDataValid(menuManager->m_nCurrSaveSlot)) {
+#ifdef USE_DEBUG_SCRIPT_LOADER
+			CTheScripts::ScriptToLoad = 0;
+#endif
+#ifdef PC_PLAYER_CONTROLS
+			TheCamera.m_bUseMouse3rdPerson = CMenuManager::m_ControlMethod == CONTROL_STANDARD;
+#endif
+			LoadChosenGame(menuManager);
+		} else
+			menuManager->SaveLoadFileError_SetUpErrorScreen();
+	}
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -256,25 +280,7 @@ CMenuManager::Process(void)
 			else
 				SaveLoadFileError_SetUpErrorScreen();
 		}
-		if (m_nCurrScreen == MENUPAGE_LOADING_IN_PROGRESS) {
-#ifdef MISSION_REPLAY
-			if (doingMissionRetry) {
-				RetryMission(MISSION_RETRY_TYPE_BEGIN_RESTARTING);
-				m_nCurrSaveSlot = SLOT_COUNT;
-				doingMissionRetry = false;
-			}
-#endif
-			if (CheckSlotDataValid(m_nCurrSaveSlot)) {
-#ifdef USE_DEBUG_SCRIPT_LOADER
-				CTheScripts::ScriptToLoad = 0;
-#endif
-#ifdef PC_PLAYER_CONTROLS
-				TheCamera.m_bUseMouse3rdPerson = m_ControlMethod == CONTROL_STANDARD;
-#endif
-				LoadChosenGame(this);
-			} else
-				SaveLoadFileError_SetUpErrorScreen();
-		}
+		LoadGameOfSlot(this);
 
 		ProcessButtonPresses();
 
