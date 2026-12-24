@@ -390,6 +390,14 @@ CloseBusDoorsAfterTimer(CAutomobile *car)
 	}
 }
 
+static void
+FinishBusStop(CAutomobile *car)
+{
+	if(car->m_nBusDoorTimerStart){
+		FinishClosingBusDoors(car);
+	}
+}
+
 void
 CAutomobile::ProcessAutoBusDoors(void)
 {
@@ -397,9 +405,7 @@ CAutomobile::ProcessAutoBusDoors(void)
 		CloseBusDoorsAfterTimer(this);
 	}else{
 		// ended
-		if(m_nBusDoorTimerStart){
-			FinishClosingBusDoors(this);
-		}
+		FinishBusStop(this);
 	}
 }
 

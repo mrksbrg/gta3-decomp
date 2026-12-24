@@ -1349,3 +1349,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,P,IsProtectedFrom,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,DoesDriverFlee,src/vehicles/VehicleDamage.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CAutomobile::SetBusDoorTimer,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CAutomobile::ProcessAutoBusDoors,src/vehicles/CarDoors.cpp,identical,19.44.35230,d06a7ceb3560,
