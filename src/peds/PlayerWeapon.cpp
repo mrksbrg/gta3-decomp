@@ -45,10 +45,16 @@ CPlayerPed::DoWeaponSmoothSpray(void)
 	return false;
 }
 
+static bool
+HasLostTarget(CPlayerPed *player)
+{
+	return player->m_bHasLockOnTarget && !player->m_pPointGunAt;
+}
+
 static void
 StopAimingWithoutTarget(CPlayerPed *player)
 {
-	if (player->m_bHasLockOnTarget && !player->m_pPointGunAt) {
+	if (HasLostTarget(player)) {
 		TheCamera.ClearPlayerWeaponMode();
 		CWeaponEffects::ClearCrossHair();
 		player->ClearPointGunAt();
