@@ -702,14 +702,17 @@ def check_split(cc, old, new, files, texts, base, tip):
         count["code"], count["data"] + count["constant"], original, len(together), "; headers: " + rest if rest else "", drawn + note)
 
 
-def check(cc, files, base="HEAD", tip=None, skip=()):
+def check(cc, files, base="HEAD", tip=None, skip=(), seen_as=None):
     """Raises Refused if the change of these files is not proven identical. Returns a summary.
-    `skip`: files of a split, which check_split() compares."""
+    `skip`: files of a split, which check_split() compares. `seen_as`: (file, text) -> the text without
+    never-compiled lines that Recipe N may delete (dead.py); the files themselves are compiled as they are."""
     old = snapshot(base)
     new = snapshot(tip) if tip else machine.REPO
     texts = {f: (read(old, f), read(new, f)) for f in files}
     if any(a is None and b is not None for a, b in texts.values()) and all(b is not None for _, b in texts.values()):
         return check_split(cc, old, new, files, texts, base, tip)
+    if seen_as and all(None not in t for t in texts.values()):
+        texts = {f: (seen_as(f, a), seen_as(f, b)) for f, (a, b) in texts.items()}
     for f, (a, b) in texts.items():
         if a is None or b is None:
             raise Refused("%s is new or deleted: only changes inside existing files can be compared" % f)
@@ -811,12 +814,15 @@ AT_ONCE = max(1, machine.JOBS // 3)  # commits; most of the time of one is spent
 
 def check_commits(cc, commits):
     """[(commit, reason)] of the commits that are not identical."""
+    import dead
+
     def one(c):
         files = guard.git("diff", "--name-only", "--no-renames", c + "^", c, "--", "src").split()
         try:
-            check(cc, files, c + "^", c)
+            seen_as = dead.reader(dead.check(files, c + "^", c)) if dead.is_one(message(c)) else None
+            check(cc, files, c + "^", c, seen_as=seen_as)
             return files, ""
-        except Refused as e:
+        except (Refused, dead.Refused) as e:
             return files, str(e)
         finally:
             prune(4 * AT_ONCE)

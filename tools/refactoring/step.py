@@ -14,6 +14,8 @@ Checks the uncommitted changes under src/, cheapest first, and stops at the firs
               and #if condition, and is replayed at once (splits.py)
               grouped arguments and merged near-duplicates (Recipes A and M) only where runs
               execute every changed line, and are replayed at once (reach.py)
+              never-compiled code is deleted (Recipe N) only from the blocks that the owner approved,
+              and only with identical code (dead.py)
   2. guard    no literal, operator or #if line removed (guard.py)
   3. score    the file's Code Health went up (score.py); with --series, only recorded
   4. mutants  where mutants were tested on the changed lines, some were killed (tested.py)
@@ -54,6 +56,7 @@ import copies  # noqa: E402
 import cppscan  # noqa: E402
 import gate  # noqa: E402
 import callcheck  # noqa: E402
+import dead  # noqa: E402
 import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
@@ -68,7 +71,7 @@ from score import Scorer, fmt  # noqa: E402
 
 DOCS = os.path.join(machine.REPO, "docs", "refactoring")
 WARNINGS = os.path.join(DOCS, "warnings-%s.txt" % machine.PLATFORM)
-MANY_FUNCTIONS = {"D", "S", "A", "M"}  # recipes that touch several functions by nature
+MANY_FUNCTIONS = {"D", "S", "A", "M", dead.RECIPE}  # recipes that touch several functions by nature
 REPLAYED = {"A", "M"}  # change the compiled code of several functions: only where runs execute all of it
 COAUTHOR = os.environ.get("GTA3_COAUTHOR", "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")
 
@@ -177,6 +180,15 @@ def main():
             return 1
         sensitive = "split"
 
+    block = None  # the approved never-compiled code that the step deletes from
+    if a.recipe == dead.RECIPE:
+        try:
+            block = dead.check(files, function=a.function)
+        except (dead.Refused, splits.Unmatched) as e:
+            say("dead", "FAIL: %s" % e)
+            return 1
+        say("dead", "ok, only never-compiled lines of %s, approved %s" % (block.function, block.approved))
+
     found = []
     if a.recipe in REPLAYED:
         found = reach.lines(files)
@@ -195,6 +207,8 @@ def main():
         say("tests", untested + ", so every function has to compile to the same code after the split")
         low = []
     unready = [] if a.recipe == "S" else ready.unready(files)
+    if block:
+        unready, low = [(files[0], a.function, "no run can execute what never was compiled")], []
     if a.recipe == "A":  # a caller may do with a test of its changed calls
         reasons = {u: callcheck.allowed(a.function, u[0], u[1], found) for u in unready if u[1] != a.function}
         for u in [u for u, why in reasons.items() if why is None]:
@@ -204,7 +218,7 @@ def main():
 
     def by_lines():
         nonlocal lines_ok, unread, found
-        if lines_ok is None and replayed.SWITCH and a.recipe != "S":
+        if lines_ok is None and replayed.SWITCH and a.recipe != "S" and not block:
             unread, gone, new = replayed.check(files)
             lines_ok = not unread and bool(gone + new)
             if lines_ok:
@@ -217,7 +231,7 @@ def main():
         return 1
     if unready:
         say("tests", "%s: %s, so %s" % (", ".join(u[1] for u in unready[:3]), unready[0][2], "the compiled code has to stay identical, or runs execute every line"
-                                        if replayed.SWITCH else "the compiled code has to stay identical"))
+                                        if replayed.SWITCH and not block else "the compiled code has to stay identical"))
     elif low:
         say("tests", "FAIL: the replay notices only %.1f%% of the tested faults in %s, the bar is %.0f%%"
             % (100 * low[0][1], low[0][0], 100 * ready.FILE_BAR))
@@ -232,7 +246,7 @@ def main():
               "(PLAYBOOK.md, Batches)." % (random[0][1], random[0][3][:110]))
         sensitive = "random numbers"
 
-    ok, lines = guard.check(files, together=a.recipe == "S", dedup=a.recipe in ("D", "M"))
+    ok, lines = (True, []) if block else guard.check(files, together=a.recipe == "S", dedup=a.recipe in ("D", "M"))
     say("guard", "ok" if ok else "FAIL")
     if not ok:
         print("\n".join(l for l in lines if "removed" in l or "FAIL" in l))
@@ -248,8 +262,8 @@ def main():
     old = [(b, n) for b, n in scores.values() if b is not None and n is not None]
     up = any(n > b for b, n in old) and not any(n < b for b, n in old)
     say("score", ("UP " if up else "judged with series %s: " % a.series if a.series
-                  else "FAIL (not better: revert, rule 2, or open a series) ") + text)
-    if not up and not a.series:
+                  else "no change, which is enough here " if block and not any(n < b for b, n in old) else "FAIL (not better: revert, rule 2, or open a series) ") + text)
+    if not up and not a.series and not (block and not any(n < b for b, n in old)):
         return 1
 
     try:
@@ -296,7 +310,7 @@ def main():
         reason = detail = ""
         try:
             cc = identical.Compiler()
-            detail = identical.check(cc, files)
+            detail = identical.check(cc, files, seen_as=dead.reader(block) if block else None)
         except identical.Refused as e:
             reason = str(e)
         except RuntimeError as e:
@@ -313,7 +327,7 @@ def main():
             print("nothing else protects this split: keep the functions together, or test the file first")
             return 1
         if reason and unready and (random or not by_lines()):
-            if replayed.SWITCH:
+            if replayed.SWITCH and not block:
                 print("\n".join(["not executed, or not known to be:"] + ["  " + u for u in unread[:10]]) if unread else
                       "two random-number calls in one expression: their order is not checked by one replay")
             print("no test protects this function: revert, or try the step another way")
@@ -372,14 +386,14 @@ def main():
 
     if a.commit:
         stem = os.path.splitext(os.path.basename(next((f for f in files if f in scores and scores[f][0]), files[0])))[0]
-        what = "split %s off" % ", ".join(sorted(splits.PENDING)) if a.recipe == "S" else "simplify " + a.function
+        what = "split %s off" % ", ".join(sorted(splits.PENDING)) if a.recipe == "S" else "delete never-compiled code of " + a.function if block else "simplify " + a.function
         extra = [splits.save()] if a.recipe == "S" else []
         if evidence and evidence != identical.PENDING:
             extra += [log] if log else []
         body = ("refactor(%s): %s\n\n%sRecipe: %s\nCode-Health: %s\nMutants: %d of %d killed\n"
                 "Replay: %s\n%sLane: %s\n%s%s\n") % (
             stem, what, a.note + "\n\n" if a.note else "", a.recipe, text, killed, killed + survived,
-            replay, evidence + "\n" if evidence else "", machine.LANE, "Series: %s\n" % a.series if a.series else "", COAUTHOR)
+            replay, (evidence + "\n" if evidence else "") + ("Approval: the owner, %s\n" % block.approved if block else ""), machine.LANE, "Series: %s\n" % a.series if a.series else "", COAUTHOR)
         subprocess.run(["git", "add", "--"] + files + extra, cwd=machine.REPO, check=True, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "commit", "--quiet", "-m", body], cwd=machine.REPO, check=True)
         say("commit", guard.git("log", "-1", "--format=%h %s").strip())
