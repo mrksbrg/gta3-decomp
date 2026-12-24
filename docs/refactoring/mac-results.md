@@ -17,6 +17,14 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 05:12 NOT READY: campaign/mac-04 at 5aebb5df75b1eecc3e78cef4a002930d79adfef4 passed 112 of 112, but holds the commits to undo above or below this line
+- 2026-12-24 05:02 FAILED: undo 1829647de8bbff0b022491f1a81dfacdb9cfdb58, refused: src/animation/CutsceneMgr.cpp:400 is outside functions and no plain declaration: enum {
+- 2026-12-24 05:02 FAILED: undo cc59f5fe1dad9556446feeb11f269c47f4c73ba6, refused: not the same code in src/renderer/RendererCull.cpp: CRenderer::IsEntityCullZoneVisible differs
+- 2026-12-24 05:02 FAILED: undo 10491190d76b6089f2a623b9f1d4ec34dce6700b, refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: CVehicleModelInfo::ChooseSecondComponent differs; CVehicleModelInfo::CreateInstance differs
+- 2026-12-24 05:02 FAILED: undo 7473bbf23655dec64eb5c0b619bc288992af8f37, refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: CVehicleModelInfo::ChooseComponent differs; CVehicleModelInfo::CreateInstance differs
+- 2026-12-24 05:02 FAILED: undo 9fee29d0c9f24a466d5a5d431e838749778d2a73, refused: not the same code in src/control/CarCtrlTraffic.cpp: FindProximityAlongAxis differs
+- 2026-12-24 05:02 FAILED: undo 00c2e0517ed071fc80433445b8c8dfee4348c509, refused: not the same code in src/control/GaragesSave.cpp: CGarages::Load differs
+- 2026-12-24 05:02 FAILED: undo 52ec86546d119e2d328bdedff4e06742b05661f8, refused: not the same code in src/control/GaragesSave.cpp: CGarage::RestoreCarsForThisHideout differs; CGarage::RestoreCarsForThisHideout is gone
 - 2026-12-24 04:12 KEEP: abc64ff1, 74fdb146, e1c4cb9a and 6c77ce94 (ParticleAdd.cpp) are identical code. The lines to undo them were a mistake of the check: a static variable only got another internal name
 - 2026-12-24 04:09 NOT READY: campaign/mac-04 at e815e5f42a7ff8f593f1efbe24bdc33ebc0fee58 passed 112 of 112, but holds the commits to undo above or below this line
 - 2026-12-24 04:09 PASSED: campaign/lap2-07 at 8af7085e8f and campaign/mac-04 at e815e5f42a, merged together with master b8e6ab6d70, 112 of 112
@@ -630,3 +638,44 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `98304ec1f7bf9a6a149b971bbfec677a26e2abda` | refactor(ClumpRead): simplify RpClumpGtaStreamRead2 | text and compiled code | refused: not the same code in src/rw/ClumpRead.cpp: AbandonClump is new; RpClumpGtaStreamRead2 differs |
 | `4119457786381e1f93b4450d5bbf1a0ed56f7ea4` | refactor(ClumpRead): simplify RpClumpGtaStreamRead2 | text and compiled code | refused: not the same code in src/rw/ClumpRead.cpp: AbandonClump is gone; DeinitializeLists is new; RpClumpGtaCancelStream differs; RpClumpGtaCancelStream is gone and 1 more |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..e815e5f42a7ff8f593f1efbe24bdc33ebc0fee58` | 402 commits | all 112 runs, merged with 8af7085e8f | passed |
+| `fbedf1012979f7132f7daaafb23d12826dbd5747` | refactor(PointLights): simplify CPointLights::GenerateLightsAffectingObject | identical code | passed |
+| `f5274b645f45eee81ba224fa4315a2d36b17e67d` | refactor(PointLights): simplify CPointLights::GenerateLightsAffectingObject | identical code | passed |
+| `e319939b86883803acfd0844fbe8f43332bd5a77` | refactor(ShadowsEntity): simplify CShadows::StoreShadowForCar | identical code | passed |
+| `34582b526cf6d9618095267a2858b5a5352b8d33` | refactor(GaragesSave): simplify CGarages::Load | identical code | passed |
+| `d492486186d672f39eb20abb19eb764a6556a156` | refactor(GaragesSave): simplify CGarages::Load | identical code | passed |
+| `1d95f40d073b5e629470672040638b74221456de` | refactor(Renderer): simplify CRenderer::SetupBigBuildingVisibility | identical code | passed |
+| `108cbe43bc95eb619cfe95de4a75c6f52b54c735` | refactor(ShadowsStatic): simplify CShadows::StoreStaticShadow | identical code | passed |
+| `341e6780fe4f2e9da8cd6d26dc9ebbf582e354bf` | refactor(SpecialFXLights): simplify CShinyTexts::Render | identical code | passed |
+| `78360ae491ec9dab047058edc659bf1039eb6ec9` | refactor(Timecycle): simplify CTimeCycle::Update | identical code | passed |
+| `138a773abe26923bfeca2edc80a3936fa82a194d` | refactor(GaragesSave): simplify CGarage::RestoreCarsForThisHideout | identical code | passed |
+| `2486fd5c6963e747e4421d9a8d7c5da559c5d06b` | refactor(GaragesSave): simplify CStoredCar::RestoreCar | identical code | passed |
+| `9869180dac1c2a61f3ceba88544fff26038dc0db` | refactor(GaragesSave): simplify CGarage::StoreAndRemoveCarsForThisHideout | identical code | passed |
+| `83cd03c2c83f6cab2ac9ca3473709339960f10d0` | refactor(GaragesSave): simplify CGarage::TidyUpGarage | identical code | passed |
+| `fa71fbb3906d0a5491f1e3dbcecfeb75dcad4dfc` | refactor(GaragesSave): simplify CGarages::Load | identical code | passed |
+| `0843ed978f7b3613624fef7d0cb963f8bab29902` | refactor(GaragesSave): simplify CGarages::Load | identical code | passed |
+| `24e7f5efb57eb5e33269ad01639c93ac69628d20` | refactor(GaragesSave): simplify CGarages::Save | identical code | passed |
+| `111095e7667ad0f6513f36b0b258eab49f30f6c4` | refactor(GaragesSave): simplify CGarages::Save | identical code | passed |
+| `0bae849ba6fd6bce776b6294a270501d1fcc72d8` | refactor(GaragesSave): simplify CGarages::Load | identical code | passed |
+| `aff88090d1982e8e6df8e8a5f764305c10d31bb4` | refactor(PCSave): simplify C_PcSave::PopulateSlotInfo | identical code | passed |
+| `d06867f1a558329ecaad1216e22f0d2b31275ea9` | refactor(GaragesMessages): simplify CGarages::TriggerMessage | identical code | passed |
+| `238756165b7312690b64af7824da835bd9204134` | refactor(GaragesCollect): simplify CGarage::MarkThisCarAsCollectedForCraig | identical code | passed |
+| `ef2d386c355e6b08d41ee0323ace2f8eed340ab3` | refactor(WaterLevelWaves): simplify CWaterLevel::AllocateBoatWakeArray | identical code | passed |
+| `446f03f34827db7487d9796aa6995d88305c9e1a` | refactor(SpecialFXLights): simplify CShinyTexts::Render | identical code | passed |
+| `e31943735638856cf45e347c39478e4187bbc9af` | refactor(Renderer): simplify CRenderer::RenderEverythingBarRoads | identical code | passed |
+| `99c094bc77fea65901f477e13ebf12559f7411b7` | refactor(GenericGameStorage): simplify RestoreForStartLoad | identical code | passed |
+| `da2c8fa4a45d4810d95e1f0750b0dde964a35de0` | refactor(Credits): simplify CCredits::Render | identical code | passed |
+| `a3d485f07b7c5e9ad1707de09f6217eb19f0c5e7` | refactor(Script2): simplify CRunningScript::ProcessCommands300To399 | identical code | passed |
+| `d2cedbe209ce500bfae67602e0b84f6467041885` | refactor(Script4): simplify CRunningScript::ProcessCommands800To899 | identical code | passed |
+| `5acef7529e5351df39636548b0731e9b5324ec7f` | refactor(GaragesCamera): simplify CGarages::IsPointInAGarageCameraZone | identical code | passed |
+| `a582163cac919ccdc4c44427ffecc3c18756fa3f` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::SetVehicleComponentFlags | identical code | passed |
+| `47dc029c22b05cd19efd50df3a7d415d6ec1f041` | refactor(Timecycle): simplify CTimeCycle::Update | identical code | passed |
+| `f55ee77476d625ef44ba8da8d46ffbe16ee02e11` | refactor(Timecycle): simplify CTimeCycle::Update | identical code | passed |
+| `5aebb5df75b1eecc3e78cef4a002930d79adfef4` | refactor(SceneEditPlay): simplify CSceneEdit::InitPlayback | identical code | passed |
+| `52ec86546d119e2d328bdedff4e06742b05661f8` | refactor(GaragesSave): simplify CGarage::RestoreCarsForThisHideout | text and compiled code | refused: not the same code in src/control/GaragesSave.cpp: CGarage::RestoreCarsForThisHideout differs; CGarage::RestoreCarsForThisHideout is gone |
+| `00c2e0517ed071fc80433445b8c8dfee4348c509` | refactor(GaragesSave): simplify CGarages::Load | text and compiled code | refused: not the same code in src/control/GaragesSave.cpp: CGarages::Load differs |
+| `9fee29d0c9f24a466d5a5d431e838749778d2a73` | refactor(CarCtrlTraffic): simplify FindProximityAlongAxis | text and compiled code | refused: not the same code in src/control/CarCtrlTraffic.cpp: FindProximityAlongAxis differs |
+| `7473bbf23655dec64eb5c0b619bc288992af8f37` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::ChooseComponent | text and compiled code | refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: CVehicleModelInfo::ChooseComponent differs; CVehicleModelInfo::CreateInstance differs |
+| `10491190d76b6089f2a623b9f1d4ec34dce6700b` | refactor(VehicleModelInfo): simplify CVehicleModelInfo::ChooseSecondComponent | text and compiled code | refused: not the same code in src/modelinfo/VehicleModelInfo.cpp: CVehicleModelInfo::ChooseSecondComponent differs; CVehicleModelInfo::CreateInstance differs |
+| `cc59f5fe1dad9556446feeb11f269c47f4c73ba6` | refactor(RendererCull): simplify CRenderer::IsEntityCullZoneVisible | text and compiled code | refused: not the same code in src/renderer/RendererCull.cpp: CRenderer::IsEntityCullZoneVisible differs |
+| `1829647de8bbff0b022491f1a81dfacdb9cfdb58` | refactor(CutsceneMgr): simplify CCutsceneMgr::Update | text and compiled code | refused: src/animation/CutsceneMgr.cpp:400 is outside functions and no plain declaration: enum { |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..5aebb5df75b1eecc3e78cef4a002930d79adfef4` | 478 commits | all 112 runs, merged with master only; s57_seed1 differed once: diverged at frame 1239; again 0 of 20, base 0 of 20 | passed |
