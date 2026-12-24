@@ -1595,3 +1595,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPathFind::PreparePathDataForType,src/control/PathLinks.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/control/PathLinks.cpp: CPathFind::PreparePathDataForType differs
 2026-12-24,,E,CWeapon::Fire,src/weapons/WeaponFire.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CCollision::ProcessSphereBox,src/collision/CollisionSphere.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/collision/CollisionSphere.cpp: CCollision::ProcessSphereBox differs
+2026-12-24,,E,CPathFind::CountFloodFillGroups,src/control/PathFloodFill.cpp,identical,19.44.35230,d06a7ceb3560,
