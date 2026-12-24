@@ -421,6 +421,13 @@ HurtByHit(CPhysical *A, CPhysical *B, float maxImpulseA, float maxImpulseB)
 	}
 }
 
+static void
+AddAverageSpeed(CPhysical *A, const CVector &moveSpeed, const CVector &turnSpeed, int numResponses)
+{
+	A->m_vecMoveSpeed += moveSpeed / numResponses;
+	A->m_vecTurnSpeed += turnSpeed / numResponses;
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -518,8 +525,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				}
 
 				if(numResponses){
-					m_vecMoveSpeed += moveSpeed / numResponses;
-					m_vecTurnSpeed += turnSpeed / numResponses;
+					AddAverageSpeed(this, moveSpeed, turnSpeed, numResponses);
 					SlowFastPlayerCar(A, moveSpeed, turnSpeed, numCollisions);
 					return true;
 				}
