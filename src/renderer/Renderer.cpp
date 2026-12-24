@@ -941,6 +941,17 @@ ScanBigBuildings(void)
 	CRenderer::ScanBigBuildingList(CWorld::GetBigBuildingList(LEVEL_GENERIC));
 }
 
+static void
+SetPolyToLODCorners(RwV2d *poly, const RwV3d *vectors)
+{
+	poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
+	poly[0].y = CWorld::GetSectorY(vectors[CORNER_CAM].y);
+	poly[1].x = CWorld::GetSectorX(vectors[CORNER_LOD_LEFT].x);
+	poly[1].y = CWorld::GetSectorY(vectors[CORNER_LOD_LEFT].y);
+	poly[2].x = CWorld::GetSectorX(vectors[CORNER_LOD_RIGHT].x);
+	poly[2].y = CWorld::GetSectorY(vectors[CORNER_LOD_RIGHT].y);
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1027,12 +1038,7 @@ CRenderer::ScanWorld(void)
 	}else{
 		CVehicle *train = FindPlayerTrain();
 		if(train && train->GetPosition().z < 0.0f){
-			poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
-			poly[0].y = CWorld::GetSectorY(vectors[CORNER_CAM].y);
-			poly[1].x = CWorld::GetSectorX(vectors[CORNER_LOD_LEFT].x);
-			poly[1].y = CWorld::GetSectorY(vectors[CORNER_LOD_LEFT].y);
-			poly[2].x = CWorld::GetSectorX(vectors[CORNER_LOD_RIGHT].x);
-			poly[2].y = CWorld::GetSectorY(vectors[CORNER_LOD_RIGHT].y);
+			SetPolyToLODCorners(poly, vectors);
 			ScanSectorPoly(poly, 3, ScanSectorList_Subway);
 		}else{
 			if(f > LOD_DISTANCE){
@@ -1046,12 +1052,7 @@ CRenderer::ScanWorld(void)
 				ScanSectorPoly(poly, 3, ScanSectorList_Priority);
 
 				// below LOD
-				poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
-				poly[0].y = CWorld::GetSectorY(vectors[CORNER_CAM].y);
-				poly[1].x = CWorld::GetSectorX(vectors[CORNER_LOD_LEFT].x);
-				poly[1].y = CWorld::GetSectorY(vectors[CORNER_LOD_LEFT].y);
-				poly[2].x = CWorld::GetSectorX(vectors[CORNER_LOD_RIGHT].x);
-				poly[2].y = CWorld::GetSectorY(vectors[CORNER_LOD_RIGHT].y);
+				SetPolyToLODCorners(poly, vectors);
 				ScanSectorPoly(poly, 3, ScanSectorList);
 			}else{
 				poly[0].x = CWorld::GetSectorX(vectors[CORNER_CAM].x);
