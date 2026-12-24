@@ -157,15 +157,21 @@ ChooseFirstMove(CPed *ped, CPed *&pedOnGround)
 }
 
 static void
+StopWaiting(CPed *ped)
+{
+	if (ped->m_nWaitState != WAITSTATE_FALSE) {
+		ped->m_nWaitState = WAITSTATE_FALSE;
+		ped->RestoreHeadingRate();
+	}
+}
+
+static void
 StartFightState(CPed *ped)
 {
 	if (ped->m_nPedState != PED_AIM_GUN)
 		ped->SetStoredState();
 
-	if (ped->m_nWaitState != WAITSTATE_FALSE) {
-		ped->m_nWaitState = WAITSTATE_FALSE;
-		ped->RestoreHeadingRate();
-	}
+	StopWaiting(ped);
 
 	ped->SetPedState(PED_FIGHT);
 }
