@@ -81,14 +81,20 @@ GeometryListStreamRead2(RwStream *stream, rpGeometryList *geomlist)
 	return geomlist;
 }
 
-void
-GeometryListDeinitialize(rpGeometryList *geomlist)
+static void
+DestroyGeometries(rpGeometryList *geomlist)
 {
 	int i;
 
 	for(i = 0; i < geomlist->numGeoms; i++)
 		if(geomlist->geometries[i])
 			RpGeometryDestroy(geomlist->geometries[i]);
+}
+
+void
+GeometryListDeinitialize(rpGeometryList *geomlist)
+{
+	DestroyGeometries(geomlist);
 
 	if(geomlist->numGeoms){
 		RwFree(geomlist->geometries);
