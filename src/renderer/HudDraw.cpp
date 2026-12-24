@@ -784,6 +784,24 @@ PrintHealth(wchar *sPrint, wchar *sPrintIcon)
 		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(HEALTH_X) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(56.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
 }
 
+static void
+PrintArmour(wchar *sPrint, wchar *sPrintIcon)
+{
+	CFont::SetColor(CRGBA(0, 0, 0, 255));
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
+
+	if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 4))
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
+
+	CFont::SetColor(ARMOUR_COLOR);
+
+	CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f), SCREEN_SCALE_Y(65.0f), sPrint);
+
+	if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 1)) {					
+		CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
+	}
+}
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -968,19 +986,7 @@ void CHud::Draw()
 #endif
 				AsciiToUnicode(sTemp, sPrint);
 
-				CFont::SetColor(CRGBA(0, 0, 0, 255));
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrint);
-
-				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 4))
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) + SCREEN_SCALE_X_FIX(2.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f) + SCREEN_SCALE_Y_FIX(2.0f), sPrintIcon);
-
-				CFont::SetColor(ARMOUR_COLOR);
-
-				CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f), SCREEN_SCALE_Y(65.0f), sPrint);
-
-				if (IsIconShownAfterLoss(CWorld::Players[CWorld::PlayerInFocus].m_nTimeLastArmourLoss, 1)) {					
-					CFont::PrintString(SCREEN_SCALE_FROM_RIGHT(182.0f) - SCREEN_SCALE_X(54.0f) + SCREEN_SCALE_X(2.0f), SCREEN_SCALE_Y(65.0f), sPrintIcon);
-				}
+				PrintArmour(sPrint, sPrintIcon);
 			}
 		}
 
