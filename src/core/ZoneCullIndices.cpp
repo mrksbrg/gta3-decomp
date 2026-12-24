@@ -411,6 +411,19 @@ CountIndicesOfZone(int i, int &j)
 			CCullZones::aZones[i].m_numTreadables++;
 }
 
+static void
+CopyUsedIndices(uint16 *indices, int32 numIndices, int numTempIndices)
+{
+	for(int i = 0; i < numIndices; i++)
+		if(indices[i] != 0xFFFF){
+			assert(CCullZones::EntityIndicesUsed < NUMZONEINDICES);
+			if(indices[i] < NUMUNCOMPRESSED)
+				CCullZones::aIndices[CCullZones::EntityIndicesUsed++] = indices[i];
+			else
+				CCullZones::aIndices[CCullZones::EntityIndicesUsed++] = indices[i] + numTempIndices;
+		}
+}
+
 void
 CCullZones::TidyUpAndMergeLists(uint16 *extraIndices, int32 numExtraIndices)
 {
@@ -430,20 +443,6 @@ CCullZones::TidyUpAndMergeLists(uint16 *extraIndices, int32 numExtraIndices)
 
 	// Now copy the actually used indices
 	EntityIndicesUsed = 0;
-	for(int i = 0; i < TempEntityIndicesUsed; i++)
-		if(pTempArrayIndices[i] != 0xFFFF){
-			assert(EntityIndicesUsed < NUMZONEINDICES);
-			if(pTempArrayIndices[i] < NUMUNCOMPRESSED)
-				aIndices[EntityIndicesUsed++] = pTempArrayIndices[i];
-			else
-				aIndices[EntityIndicesUsed++] = pTempArrayIndices[i] + numTempIndices;
-		}
-	for(int i = 0; i < numExtraIndices; i++)
-		if(extraIndices[i] != 0xFFFF){
-			assert(EntityIndicesUsed < NUMZONEINDICES);
-			if(extraIndices[i] < NUMUNCOMPRESSED)
-				aIndices[EntityIndicesUsed++] = extraIndices[i];
-			else
-				aIndices[EntityIndicesUsed++] = extraIndices[i] + numTempIndices;
-		}
+	CopyUsedIndices(pTempArrayIndices, TempEntityIndicesUsed, numTempIndices);
+	CopyUsedIndices(extraIndices, numExtraIndices, numTempIndices);
 }
