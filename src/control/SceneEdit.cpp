@@ -156,20 +156,6 @@ RemoveMovieVehicles(void)
 	}
 }
 
-static void
-ClearMovieCommands(void)
-{
-	for (int i = 0; i < CSceneEdit::NUM_COMMANDS_IN_MOVIE; i++) {
-		CSceneEdit::Movie[i].m_nCommandId = CSceneEdit::MOVIE_DO_NOTHING;
-		CSceneEdit::Movie[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
-		CSceneEdit::Movie[i].m_vecCamera = CVector(0.0f, 0.0f, 0.0f);
-		CSceneEdit::Movie[i].m_nActorId = -1;
-		CSceneEdit::Movie[i].m_nActor2Id = -1;
-		CSceneEdit::Movie[i].m_nVehicleId = -1;
-		CSceneEdit::Movie[i].m_nModelIndex = 0;
-	}
-}
-
 void CSceneEdit::ReInitialise(void)
 {
 	m_nVehiclemodelId = MI_INFERNUS;
@@ -192,7 +178,15 @@ void CSceneEdit::ReInitialise(void)
 	m_nNumVehicles = 0;
 	RemoveMovieActors();
 	RemoveMovieVehicles();
-	ClearMovieCommands();
+	for (int i = 0; i < NUM_COMMANDS_IN_MOVIE; i++) {
+		Movie[i].m_nCommandId = MOVIE_DO_NOTHING;
+		Movie[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
+		Movie[i].m_vecCamera = CVector(0.0f, 0.0f, 0.0f);
+		Movie[i].m_nActorId = -1;
+		Movie[i].m_nActor2Id = -1;
+		Movie[i].m_nVehicleId = -1;
+		Movie[i].m_nModelIndex = 0;
+	}
 	m_vecGotoPosition = CVector(0.0f, 0.0f, 0.0f);
 	m_bDrawGotoArrow = false;
 }
