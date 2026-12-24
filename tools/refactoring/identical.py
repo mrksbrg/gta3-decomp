@@ -405,9 +405,10 @@ def pieces(b):
     return {n: Piece(kind[n][0], v, kind[n][1], kind[n][2]) for n, v in found.items()}
 
 
-def split_differences(old, parts, names=()):
+def split_differences(old, parts, names=(), constants=()):
     """['CPed::Wait differs' ...]: what of the object `old` is not once and unchanged in
-    `parts` ({file: pieces}). `names`: functions of the original text."""
+    `parts` ({file: pieces}). `names`: functions of the original text. `constants`: names of those
+    that may be in several files, see splits.may_be_copied()."""
     out = []
     say = lambda name, what: out.append("%s %s" % (readable(("", name)), what))  # noqa: E731
     for name in sorted(set(old).union(*parts.values())):
@@ -427,7 +428,8 @@ def split_differences(old, parts, names=()):
         for f, p in sorted(copies.items()):
             if p.value != a.value or p.what != a.what:
                 say(name, "differs in " + f)
-        if len(copies) > 1 and not a.anywhere and not (a.what == "constant" or a.what == "code" and all(p.static for p in copies.values())):
+        if len(copies) > 1 and not a.anywhere and not (a.what == "constant" or a.what == "code" and all(p.static for p in copies.values())) \
+                and not (object_of(name, constants) and a.static and all(p.static for p in copies.values())):
             say(name, "is there %d times: %s" % (len(copies), ", ".join(sorted(copies))))
     return out
 
@@ -618,9 +620,17 @@ def runs(name, piece, code):
     return {n for n in names if n in called or n not in code}
 
 
-def early_objects(part):
+def object_of(name, constants):
+    """The constant (one of these names) that a piece holds or sets up, or None."""
+    m = re.match(r"(?:\?|\?\?__E\??)(\w+)@@", name.replace(START, "")) or re.match(r"(\w+)$", name)
+    return m.group(1) if m and m.group(1) in constants else None
+
+
+def early_objects(part, constants=()):
     """({initializer: the global it sets up}, problems) of the pieces of one file. Files are set
-    up in an order that the linker chooses, so moving one is safe only if it uses nothing else."""
+    up in an order that the linker chooses, so moving one is safe only if it uses nothing else.
+    `constants`: names of constants that may be in several files. One may use another, as the
+    file itself keeps their order."""
     graph = {n: refers(p) for n, p in part.items()}
     objects, problems = {}, []
     for start in sorted(n for n in part if START in n):
@@ -628,7 +638,10 @@ def early_objects(part):
         seen = reached(graph, [start]) - {start}
         outside = sorted(n for n in seen if n not in part and not RUNTIME.match(n))
         changed = sorted(n for n in seen if n in part and part[n].what == "data")
-        if outside or len(changed) != 1:
+        own = object_of(start, constants)
+        if own and not outside and changed and all(object_of(n, constants) and part[n].static for n in changed):
+            objects[start] = next(n for n in changed if object_of(n, constants) == own)
+        elif outside or len(changed) != 1:
             problems.append("%s is set up before main with the help of %s" % (name, ", ".join((outside or changed or ["nothing known"])[:3])))
         else:
             objects[start] = changed[0]
@@ -678,8 +691,11 @@ def check_split(cc, old, new, files, texts, base, tip):
         parts = dict(zip(together, pool.map(lambda f: job(new, f), together)))
         before = before.result()
         moved, problems = {}, []
-        for f in added:
-            objects, wrong = early_objects(parts[f])
+        fixed = splits.copied_constants(texts[original][0], [texts[f][1] for f in together])[0]
+        for f in together:
+            objects, wrong = early_objects(parts[f], fixed)
+            if f == original:  # what stays there is set up as before; of the constants with a copy, both count
+                objects, wrong = {s: o for s, o in objects.items() if object_of(s, fixed)}, []
             moved.update(objects)
             problems += wrong
         if moved and not problems:
@@ -688,13 +704,15 @@ def check_split(cc, old, new, files, texts, base, tip):
             problems = ["%s is used before main by other files" % readable(("", n)) for n in early_use(whole_graph(cc, pool, new, units), moved)]
     if problems:
         raise Refused("the split would change when globals are set up: " + "; ".join(problems[:4]))
-    diff = split_differences(before, parts, splits.names(texts[original][0]))
+    diff = split_differences(before, parts, splits.names(texts[original][0]), fixed)
     if diff:
         raise Refused("not the same code after the split of %s: %s%s" % (
             original, "; ".join(diff[:6]), " and %d more" % (len(diff) - 6) if len(diff) > 6 else ""))
     drawn = order.check(cc, old, new, original, texts[original][0], together, base)
     count = collections.Counter(p.what for p in before.values() if not p.anywhere)
     note = "; %d globals with a constructor moved, which nothing else uses before main" % len(moved) if moved else ""
+    if fixed:
+        note += "; %d of them are constants that more than one file has: %s" % (len(fixed), ", ".join(fixed))
     copied = [readable(("", n)) for n, p in before.items() if p.static and p.what == "code" and sum(n in q for q in parts.values()) > 1]
     if copied:  # pure_move() allows it for a helper that keeps no data
         note += "; %s%d: %s" % (COPIED, len(copied), ", ".join(sorted(copied)))
