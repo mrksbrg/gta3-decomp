@@ -36,13 +36,19 @@ CanCarBurn(CVehicle *veh)
 	return !veh->m_pCarFire && !veh->bFireProof;
 }
 
+static bool
+IsIntactCar(CVehicle *veh)
+{
+	return veh && veh->GetStatus() != STATUS_WRECKED;
+}
+
 void
 CWorld::SetCarsOnFire(float x, float y, float z, float radius, CEntity *reason)
 {
 	int poolSize = CPools::GetVehiclePool()->GetSize();
 	for(int poolIndex = poolSize - 1; poolIndex >= 0; poolIndex--) {
 		CVehicle *veh = CPools::GetVehiclePool()->GetSlot(poolIndex);
-		if(veh && veh->GetStatus() != STATUS_WRECKED && CanCarBurn(veh)) {
+		if(IsIntactCar(veh) && CanCarBurn(veh)) {
 			if(Abs(veh->GetPosition().z - z) < 5.0f && IsCarInRange(radius, veh, x, y))
 				gFireManager.StartFire(veh, reason, 0.8f, true);
 		}
