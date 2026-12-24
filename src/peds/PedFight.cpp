@@ -428,6 +428,13 @@ FindsOwnVictim(CPed *ped)
 	return ped->IsPlayer() || !ped->m_pedInObjective;
 }
 
+static bool
+IsReachableByKick(float nearPedDist, float neededTurn, bool canKick, bool hasShoppingBags)
+{
+	return IsInReach(nearPedDist, neededTurn, 1.7f, DEGTORAD(35.0f))
+		&& (canKick || hasShoppingBags);
+}
+
 void
 CPed::Fight(void)
 {
@@ -547,8 +554,7 @@ CPed::Fight(void)
 							canAffectMultiplePeople = false;
 						} else if (nearPedDist >= 1.3f || neededTurn >= DEGTORAD(55.0f) || hasShoppingBags) {
 
-							if (IsInReach(nearPedDist, neededTurn, 1.7f, DEGTORAD(35.0f))
-								&& (canKick || hasShoppingBags)) {
+							if (IsReachableByKick(nearPedDist, neededTurn, canKick, hasShoppingBags)) {
 
 								ChooseKick(hasShoppingBags, canRoundhouse, nextFightMove);
 								canAffectMultiplePeople = false;
