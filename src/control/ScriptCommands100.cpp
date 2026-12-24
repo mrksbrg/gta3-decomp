@@ -579,8 +579,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		if (CModelInfo::IsBoatModel(ScriptParams[0])) {
 			CBoat* boat = new CBoat(ScriptParams[0], MISSION_VEHICLE);
 			CVector pos = *(CVector*)&ScriptParams[1];
-			if (pos.z <= MAP_Z_LOW_LIMIT)
-				pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+			PutOnGroundIfNoHeight(pos);
 			pos.z += boat->GetDistanceFromCentreOfMassToBaseOfModel();
 			boat->SetPosition(pos);
 			CTheScripts::ClearSpaceForMissionEntity(pos, boat);
@@ -597,8 +596,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 			if (!CModelInfo::IsBikeModel(ScriptParams[0]))
 				car = new CAutomobile(ScriptParams[0], MISSION_VEHICLE);
 			CVector pos = *(CVector*)&ScriptParams[1];
-			if (pos.z <= MAP_Z_LOW_LIMIT)
-				pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
+			PutOnGroundIfNoHeight(pos);
 			pos.z += car->GetDistanceFromCentreOfMassToBaseOfModel();
 			car->SetPosition(pos);
 			CTheScripts::ClearSpaceForMissionEntity(pos, car);
