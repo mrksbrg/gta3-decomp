@@ -126,11 +126,20 @@ PreRenderBuildings(void)
 		((CEntity*)node->item.entity)->PreRender();
 }
 
+static void
+PreRenderAlphaEntities(void)
+{
+	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
+	for(node = CVisibilityPlugins::m_alphaEntityList.head.next;
+	    node != &CVisibilityPlugins::m_alphaEntityList.tail;
+	    node = node->next)
+		((CEntity*)node->item.entity)->PreRender();
+}
+
 void
 CRenderer::PreRender(void)
 {
 	int i;
-	CLink<CVisibilityPlugins::AlphaObjectInfo> *node;
 
 	for(i = 0; i < ms_nNoOfVisibleEntities; i++)
 		ms_aVisibleEntityPtrs[i]->PreRender();
@@ -153,10 +162,7 @@ CRenderer::PreRender(void)
 		ms_aInVisibleEntityPtrs[i]->PreRender();
 	}
 
-	for(node = CVisibilityPlugins::m_alphaEntityList.head.next;
-	    node != &CVisibilityPlugins::m_alphaEntityList.tail;
-	    node = node->next)
-		((CEntity*)node->item.entity)->PreRender();
+	PreRenderAlphaEntities();
 
 	CHeli::SpecialHeliPreRender();
 	CShadows::RenderExtraPlayerShadows();
