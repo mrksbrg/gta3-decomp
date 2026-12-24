@@ -408,6 +408,33 @@ AddCarMenu(void)
 	DebugMenuAddCmd("Game", "Toggle Comedy Controls", ToggleComedy);
 }
 
+#ifdef NEW_RENDERER
+static void
+AddRenderListMenu(void)
+{
+	extern bool gbRenderRoads;
+	extern bool gbRenderEverythingBarRoads;
+	//extern bool gbRenderFadingInUnderwaterEntities;
+	extern bool gbRenderFadingInEntities;
+	extern bool gbRenderWater;
+	extern bool gbRenderBoats;
+	extern bool gbRenderVehicles;
+	extern bool gbRenderWorld0;
+	extern bool gbRenderWorld1;
+	extern bool gbRenderWorld2;
+	DebugMenuAddVarBool8("Debug Render", "gbRenderRoads", &gbRenderRoads, nil);
+	DebugMenuAddVarBool8("Debug Render", "gbRenderEverythingBarRoads", &gbRenderEverythingBarRoads, nil);
+//	DebugMenuAddVarBool8("Debug Render", "gbRenderFadingInUnderwaterEntities", &gbRenderFadingInUnderwaterEntities, nil);
+	DebugMenuAddVarBool8("Debug Render", "gbRenderFadingInEntities", &gbRenderFadingInEntities, nil);
+	DebugMenuAddVarBool8("Debug Render", "gbRenderWater", &gbRenderWater, nil);
+	DebugMenuAddVarBool8("Debug Render", "gbRenderBoats", &gbRenderBoats, nil);
+	DebugMenuAddVarBool8("Debug Render", "gbRenderVehicles", &gbRenderVehicles, nil);
+	DebugMenuAddVarBool8("Debug Render", "gbRenderWorld0", &gbRenderWorld0, nil);
+	DebugMenuAddVarBool8("Debug Render", "gbRenderWorld1", &gbRenderWorld1, nil);
+	DebugMenuAddVarBool8("Debug Render", "gbRenderWorld2", &gbRenderWorld2, nil);
+}
+#endif
+
 void
 DebugMenuPopulate(void)
 {
@@ -420,26 +447,7 @@ DebugMenuPopulate(void)
 		AddRenderMenu();
 #ifdef NEW_RENDERER
 		DebugMenuAddVarBool8("Render", "New Renderer", &gbNewRenderer, nil);
-extern bool gbRenderRoads;
-extern bool gbRenderEverythingBarRoads;
-//extern bool gbRenderFadingInUnderwaterEntities;
-extern bool gbRenderFadingInEntities;
-extern bool gbRenderWater;
-extern bool gbRenderBoats;
-extern bool gbRenderVehicles;
-extern bool gbRenderWorld0;
-extern bool gbRenderWorld1;
-extern bool gbRenderWorld2;
-		DebugMenuAddVarBool8("Debug Render", "gbRenderRoads", &gbRenderRoads, nil);
-		DebugMenuAddVarBool8("Debug Render", "gbRenderEverythingBarRoads", &gbRenderEverythingBarRoads, nil);
-//		DebugMenuAddVarBool8("Debug Render", "gbRenderFadingInUnderwaterEntities", &gbRenderFadingInUnderwaterEntities, nil);
-		DebugMenuAddVarBool8("Debug Render", "gbRenderFadingInEntities", &gbRenderFadingInEntities, nil);
-		DebugMenuAddVarBool8("Debug Render", "gbRenderWater", &gbRenderWater, nil);
-		DebugMenuAddVarBool8("Debug Render", "gbRenderBoats", &gbRenderBoats, nil);
-		DebugMenuAddVarBool8("Debug Render", "gbRenderVehicles", &gbRenderVehicles, nil);
-		DebugMenuAddVarBool8("Debug Render", "gbRenderWorld0", &gbRenderWorld0, nil);
-		DebugMenuAddVarBool8("Debug Render", "gbRenderWorld1", &gbRenderWorld1, nil);
-		DebugMenuAddVarBool8("Debug Render", "gbRenderWorld2", &gbRenderWorld2, nil);
+		AddRenderListMenu();
 #endif
 
 #ifdef EXTENDED_COLOURFILTER
