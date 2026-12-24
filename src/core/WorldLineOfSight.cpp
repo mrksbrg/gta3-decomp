@@ -84,13 +84,6 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 				else
 					for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(x, y), LOSARGS);
 			}
-
-			y1 = y2;
-			y2 = yend;
-			if(y1 < y2)
-				for(y = y1; y <= y2; y++) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
-			else
-				for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
 		} else {
 			// Step from right to left
 			float m = (point2.y - point1.y) / (point2.x - point1.x);
@@ -110,14 +103,14 @@ CWorld::ProcessLineOfSight(const CVector &point1, const CVector &point2, CColPoi
 				else
 					for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(x, y), LOSARGS);
 			}
-
-			y1 = y2;
-			y2 = yend;
-			if(y1 < y2)
-				for(y = y1; y <= y2; y++) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
-			else
-				for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
 		}
+
+		y1 = y2;
+		y2 = yend;
+		if(y1 < y2)
+			for(y = y1; y <= y2; y++) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
+		else
+			for(y = y1; y >= y2; y--) ProcessLineOfSightSector(*GetSector(xend, y), LOSARGS);
 		return dist < 1.0f;
 	}
 
