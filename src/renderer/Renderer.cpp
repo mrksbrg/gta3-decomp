@@ -214,11 +214,13 @@ IsDrawnSorted(CEntity *e)
 	       e->IsPed() && CVisibilityPlugins::GetClumpAlpha((RpClump*)e->m_rwObject) != 255;
 }
 
+#ifdef EXTENDED_PIPELINES
 static bool
 IsHiddenInEnvMap(CEntity *e)
 {
 	return CustomPipes::bRenderingEnvMap && (e->IsPed() || e->IsVehicle());
 }
+#endif
 
 static bool
 IsBoat(CEntity *e)
