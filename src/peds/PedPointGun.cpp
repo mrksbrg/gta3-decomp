@@ -213,6 +213,14 @@ TakeNextGrenade(CPed *ped)
 	}
 }
 
+static void
+FadeOutPunch(CPed *ped, CAnimBlendAssociation *attackAssoc)
+{
+	attackAssoc->blendDelta = -8.0f;
+	attackAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	ped->ClearAttack();
+}
+
 void
 CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 {
@@ -235,9 +243,7 @@ CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 				return;
 
 			case ANIM_STD_PARTIAL_PUNCH:
-				attackAssoc->blendDelta = -8.0f;
-				attackAssoc->flags |= ASSOC_DELETEFADEDOUT;
-				ped->ClearAttack();
+				FadeOutPunch(ped, attackAssoc);
 				return;
 
 			case ANIM_STD_WEAPON_THROW:
