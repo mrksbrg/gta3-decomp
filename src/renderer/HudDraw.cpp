@@ -750,6 +750,13 @@ IsFirstPersonRunabout(int32 Mode)
 }
 #endif
 
+static bool
+IsLowHealthBlinking()
+{
+	return FindPlayerPed()->m_fHealth < 10 && FRAMECOUNTER & 8;
+}
+
+
 void CHud::Draw()
 {
 	// disable hud via second controller
@@ -907,8 +914,7 @@ void CHud::Draw()
 		SetStyleOfHealth();
 
 		if (IsItemShown(ITEM_HEALTH)
-			|| FindPlayerPed()->m_fHealth < 10
-			&& FRAMECOUNTER & 8) {
+			|| IsLowHealthBlinking()) {
 			if (IsHealthShown()) {
 
 				AsciiToUnicode("{", sPrintIcon);
