@@ -153,11 +153,10 @@ CMenuManager::DrawControllerScreenExtraText(int yStart, int xStart, int lineHeig
 	}
 }
 
-void
-CMenuManager::DrawControllerSetupScreen()
+static void
+FindRowHeight(int32 controlMethod, float &rowHeight)
 {
-	float rowHeight;
-	switch (m_ControlMethod) {
+	switch (controlMethod) {
 		case CONTROL_STANDARD:
 			rowHeight = CONTSETUP_STANDARD_ROW_HEIGHT;
 			break;
@@ -167,6 +166,13 @@ CMenuManager::DrawControllerSetupScreen()
 		default:
 			break;
 	}
+}
+
+void
+CMenuManager::DrawControllerSetupScreen()
+{
+	float rowHeight;
+	FindRowHeight(m_ControlMethod, rowHeight);
 	RESET_FONT_FOR_NEW_PAGE
 
 	SET_FONT_FOR_MENU_HEADER

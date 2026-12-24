@@ -1174,3 +1174,8 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CMenuManager::DrawControllerBound,src/core/FrontendControllerBound.cpp src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp src/core/CameraSound.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CCullZone::FindTestPoints,src/core/ZoneCullPoints.cpp src/core/ZoneCullTest.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
+2026-12-24,,E,CRadar::LoadTextures,src/core/RadarSprites.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/RadarSprites.cpp: CreateWaypointTexture is new; CRadar::LoadTextures differs; CRadar::LoadTextures is gone
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerSetupScreen differs; FindActionTexts is new
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontendControllerSetup.cpp: CMenuManager::DrawControllerSetupScreen differs
+2026-12-24,,E,CMenuManager::DrawControllerSetupScreen,src/core/FrontendControllerSetup.cpp,identical,19.44.35230,d06a7ceb3560,
