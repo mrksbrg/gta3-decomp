@@ -82,6 +82,25 @@ PickUpVehicle(CCrane *crane, CVehicle *pVehicle)
 	crane->m_nCraneState = CCrane::GOING_TOWARDS_TARGET;
 }
 
+static void
+PickUpIfUseful(CCrane *crane, CVehicle *pVehicle)
+{
+	if (IsOutsidePickupArea(crane, pVehicle))
+		return;
+	if (pVehicle->pDriver)
+		return;
+	if (IsMoving(pVehicle))
+		return;
+	if (IsNoUsableCar(pVehicle))
+		return;
+	if (IsCarOfNoUse(crane, pVehicle)) {
+		ExplainRefusal(crane, pVehicle);
+	}
+	else {
+		PickUpVehicle(crane, pVehicle);
+	}
+}
+
 void CCrane::FindCarInSectorList(CPtrList* pList)
 {
 	CPtrNode* node;
@@ -90,20 +109,7 @@ void CCrane::FindCarInSectorList(CPtrList* pList)
 		if (pVehicle->m_scanCode == CWorld::GetCurrentScanCode())
 			continue;
 		pVehicle->m_scanCode = CWorld::GetCurrentScanCode();
-		if (IsOutsidePickupArea(this, pVehicle))
-			continue;
-		if (pVehicle->pDriver)
-			continue;
-		if (IsMoving(pVehicle))
-			continue;
-		if (IsNoUsableCar(pVehicle))
-			continue;
-		if (IsCarOfNoUse(this, pVehicle)) {
-			ExplainRefusal(this, pVehicle);
-		}
-		else {
-			PickUpVehicle(this, pVehicle);
-		}
+		PickUpIfUseful(this, pVehicle);
 	}
 }
 
