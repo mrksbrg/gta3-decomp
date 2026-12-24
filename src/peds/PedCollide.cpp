@@ -253,6 +253,13 @@ PunchWhoIsInTheWay(CPed *collideWith, const CVector &posDiff, bool heIsMissionCh
 	}
 }
 
+static void
+GoAroundPed(CPed *ped, CPed *collideWith)
+{
+	ped->SetDirectionToWalkAroundObject(collideWith);
+	ped->Say(SOUND_PED_CHAT);
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -304,8 +311,7 @@ CPed::CollideWithPed(CPed *collideWith)
 					} else {
 						if (m_pedStats->m_temper <= m_pedStats->m_fear
 							|| HasReasonToAvoidFight(this, collideWith, weAreMissionChar)) {
-							SetDirectionToWalkAroundObject(collideWith);
-							Say(SOUND_PED_CHAT);
+							GoAroundPed(this, collideWith);
 						} else {
 							TurnBody();
 							SetAttack(collideWith);
