@@ -832,6 +832,12 @@ HandlePadButtonDown(RsPadButtonStatus *padButtonStatus)
 /*
  *****************************************************************************
  */
+static bool
+IsButtonForMenus(bool bPadTwo, bool bCam)
+{
+	return FrontEndMenuManager.m_bMenuActive || bPadTwo || bCam;
+}
+
 static RsEventStatus
 HandlePadButtonUp(RsPadButtonStatus *padButtonStatus)
 {
@@ -851,7 +857,7 @@ HandlePadButtonUp(RsPadButtonStatus *padButtonStatus)
 		if ( ControlsManager.m_aButtonStates[i] == FALSE )
 			btn = (RsPadButtons)(i + 1); // bug ?, cycle begins from 1(not zero), 1+1==2==rsPADBUTTON2, so we skip rsPADBUTTON1, right ?
 		
-		if ( FrontEndMenuManager.m_bMenuActive || bPadTwo || bCam )
+		if (IsButtonForMenus(bPadTwo, bCam))
 			ControlsManager.UpdateJoyInConfigMenus_ButtonUp(btn, padNumber);
 		else
 			ControlsManager.AffectControllerStateOn_ButtonUp(btn, JOYSTICK);
