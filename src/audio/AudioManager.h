@@ -504,6 +504,7 @@ public:
 	void ProcessProjectiles();
 	void PlayProjectileSound(uint8 i, uint8 Vol);
 	void ProcessGarages();
+	void PlayGarageMovingSound(uint32 i, uint8 &iSound);
 	void ProcessFireHydrant();
 
 	// bridge
