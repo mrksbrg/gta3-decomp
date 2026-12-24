@@ -113,6 +113,7 @@ CRenderer::Shutdown(void)
 #endif
 }
 
+#ifdef NEW_RENDERER
 static void
 PreRenderBuildings(void)
 {
@@ -126,6 +127,7 @@ PreRenderBuildings(void)
 	    node = node->next)
 		((CEntity*)node->item.entity)->PreRender();
 }
+#endif
 
 static void
 PreRenderAlphaEntities(void)
