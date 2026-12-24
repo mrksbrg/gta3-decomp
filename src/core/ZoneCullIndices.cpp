@@ -158,6 +158,25 @@ CCullZones::BuildListForBigBuildings()
 	}
 }
 
+static void
+AddHiddenTreadablesPlus10m(int zoneId)
+{
+	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
+		CBuilding* building = CPools::GetTreadablePool()->GetSlot(i);
+		if (building != nil && CCullZones::aZones[zoneId].IsEntityCloseEnoughToZone(building, CCullZones::aPointersToBigBuildingsForTreadables[i] != -1)) {
+			CBuilding *LODbuilding = nil;
+			if (CCullZones::aPointersToBigBuildingsForTreadables[i] != -1)
+				LODbuilding = CPools::GetBuildingPool()->GetSlot(CCullZones::aPointersToBigBuildingsForTreadables[i]);
+
+			if (!CCullZones::aZones[zoneId].TestEntityVisibilityFromCullZone(building, 10.0f, LODbuilding)) {
+				assert(TempEntityIndicesUsed < NUMTEMPINDICES);
+				pTempArrayIndices[TempEntityIndicesUsed++] = i;
+				CCullZones::aZones[zoneId].m_groupIndexCount[1]++;
+			}
+		}
+	}
+}
+
 void
 CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 {
@@ -184,20 +203,7 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 		}
 	}
 
-	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
-		CBuilding* building = CPools::GetTreadablePool()->GetSlot(i);
-		if (building != nil && aZones[zoneId].IsEntityCloseEnoughToZone(building, aPointersToBigBuildingsForTreadables[i] != -1)) {
-			CBuilding *LODbuilding = nil;
-			if (aPointersToBigBuildingsForTreadables[i] != -1)
-				LODbuilding = CPools::GetBuildingPool()->GetSlot(aPointersToBigBuildingsForTreadables[i]);
-
-			if (!aZones[zoneId].TestEntityVisibilityFromCullZone(building, 10.0f, LODbuilding)) {
-				assert(TempEntityIndicesUsed < NUMTEMPINDICES);
-				pTempArrayIndices[TempEntityIndicesUsed++] = i;
-				aZones[zoneId].m_groupIndexCount[1]++;
-			}
-		}
-	}
+	AddHiddenTreadablesPlus10m(zoneId);
 
 	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
 		CBuilding *building = CPools::GetTreadablePool()->GetSlot(i);
