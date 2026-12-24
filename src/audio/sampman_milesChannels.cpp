@@ -450,6 +450,18 @@ cSampleManager::StartChannel(uint32 nChannel)
 #endif
 }
 
+#ifdef EXTERNAL_3D_SOUND
+static void
+StopSample3D(uint32 nChannel)
+{
+	if ( opened_samples[nChannel] )
+	{
+		if ( AIL_3D_sample_status(opened_samples[nChannel]) == SMP_PLAYING )
+			AIL_end_3D_sample(opened_samples[nChannel]);
+	}
+}
+#endif
+
 void
 cSampleManager::StopChannel(uint32 nChannel)
 {
@@ -465,11 +477,7 @@ cSampleManager::StopChannel(uint32 nChannel)
 	}
 	else
 	{
-		if ( opened_samples[nChannel] )
-		{
-			if ( AIL_3D_sample_status(opened_samples[nChannel]) == SMP_PLAYING )
-				AIL_end_3D_sample(opened_samples[nChannel]);
-		}
+		StopSample3D(nChannel);
 	}
 #endif
 }
