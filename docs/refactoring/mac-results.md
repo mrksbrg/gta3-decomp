@@ -276,6 +276,7 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Trials, newest first
 
+- 2026-12-24 20:42 IDENTICAL `ed69bd5696c0baa3f06979a50863915f3ebc7c09` refactor(RwHelper): simplify CameraSize
 - 2026-12-24 20:41 NOT IDENTICAL `7b918911f31e23f3959c2d7c8ce58b60faf1fd97` refactor(Rubbish): simplify CRubbish::StirUp: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs
 - 2026-12-24 20:22 IDENTICAL `ab94fbc7a68a6ec63b58cfb99b8b2bae9132008b` refactor(RadioDisplay): simplify cMusicManager::DisplayRadioStationName
 - 2026-12-24 20:21 IDENTICAL `3d48882672df885a28a62bef9bd5a9cc0f5822c0` refactor(Script): simplify CTheScripts::Process
