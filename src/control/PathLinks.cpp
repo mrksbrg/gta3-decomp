@@ -298,13 +298,25 @@ FindLinkedNode(CPathInfoForObject *objectpathinfo, int start, int j)
 	return next;
 }
 
+static void
+MergeWithNearestNode(CPathFind *paths, CTempNode *tempnodes, int nearestId, const CVector &CoorsXFormed)
+{
+	float dx, dy, mag;
+
+	dx = paths->m_pathNodes[tempnodes[nearestId].link1].GetX() - paths->m_pathNodes[tempnodes[nearestId].link2].GetX();
+	dy = paths->m_pathNodes[tempnodes[nearestId].link1].GetY() - paths->m_pathNodes[tempnodes[nearestId].link2].GetY();
+	tempnodes[nearestId].pos = (tempnodes[nearestId].pos + CoorsXFormed)*0.5f;
+	mag = Sqrt(dx*dx + dy*dy);
+	tempnodes[nearestId].dirX = dx/mag;
+	tempnodes[nearestId].dirY = dy/mag;
+}
+
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
 	float maxdist, CTempDetachedNode *detachednodes, int numDetached)
 {
 	int i, j;
 	int start;
-	float dx, dy, mag;
 	int nearestId;
 	int next;
 	int oldNumPathNodes, oldNumLinks;
@@ -395,12 +407,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				tempnodes[nearestId].linkState = 2;
 
 				// collapse this node with nearest we found
-				dx = m_pathNodes[tempnodes[nearestId].link1].GetX() - m_pathNodes[tempnodes[nearestId].link2].GetX();
-				dy = m_pathNodes[tempnodes[nearestId].link1].GetY() - m_pathNodes[tempnodes[nearestId].link2].GetY();
-				tempnodes[nearestId].pos = (tempnodes[nearestId].pos + CoorsXFormed)*0.5f;
-				mag = Sqrt(dx*dx + dy*dy);
-				tempnodes[nearestId].dirX = dx/mag;
-				tempnodes[nearestId].dirY = dy/mag;
+				MergeWithNearestNode(this, tempnodes, nearestId, CoorsXFormed);
 				// do something when number of lanes doesn't agree
 				if(type == PATH_CAR)
 					if(tempnodes[nearestId].numLeftLanes != 0 && tempnodes[nearestId].numRightLanes != 0 &&
