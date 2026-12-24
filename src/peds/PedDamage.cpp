@@ -276,6 +276,12 @@ CalcHealthImpact(CPed *ped, float damage)
 	return healthImpact;
 }
 
+static bool
+IsUntouchable(CPed *ped, eWeaponType method)
+{
+	return !ped->bUsesCollision && method != WEAPONTYPE_DROWNING;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -297,7 +303,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 	if (DyingOrDead())
 		return false;
 
-	if (!bUsesCollision && method != WEAPONTYPE_DROWNING)
+	if (IsUntouchable(this, method))
 		return false;
 
 	if (bOnlyDamagedByPlayer && !IsPlayerOrCar(player, damagedBy) &&
