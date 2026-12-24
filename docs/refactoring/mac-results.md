@@ -17,6 +17,10 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 16:05 NOT READY: campaign/mac-05 at 2d3810f87b948d2935f8f82d0f4cfe0e03c36fb2 passed 131 of 131, but holds the commits to undo above or below this line
+- 2026-12-24 16:05 PLAYED, BUT NOT READY: campaign/lap1-06 at 00c0220513 and campaign/mac-05 at 2d3810f87b, merged together with master 363f68f9c2, 131 of 131
+- 2026-12-24 15:57 FAILED: undo 04849406d799262b3c2f826a4f799b1e58648a3e, refused: not the same code in src/core/EventList.cpp: CEventList::RegisterEvent differs
+- 2026-12-24 15:57 FAILED: undo 767a47581aa980e360dd96a23db837557839bfc1, refused: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs
 - 2026-12-24 15:39 A HELPER INSIDE ITS OWN #if IS ACCEPTED NOW, take the tools of campaign/win-01 (`wrapped.py`): `#ifdef X`, new `static` helpers, `#endif` outside functions, if everything that uses them stands under exactly the same conditions. No `#else`, `#define`, declaration or older function in between. The other settings of the switches are compared as well, which waits for the Windows computer: `step.py` says "pending". Where the normal build leaves the helper out, as with `VC_PED_PORTS`, its code has to be identical with the switch on: no run plays it.
 - 2026-12-24 15:24 NEW CHECK, take the tools of campaign/win-01: `replayed.py` also compares the logic of old and new (`logic.py`, works without a compiler) and refuses a step where it is not certainly the same. A step that only this check refuses may still pass with identical code. The comparison by hand of conditions replaced by an existing helper is no longer needed.
 - 2026-12-24 15:24 SPLIT OF `sampman_oal.cpp` MAY BE RETRIED: the rule for shared headers no longer counts C++ keywords as names that the original declares, so `char` and `struct` of `struct { ... } providers[MAXPROVIDERS];` no longer refuse `SampleMp3.h`. The words of that struct itself (`id`, `name`, `sources`, `bSupportsFx`) still count, so the header may not use them.
@@ -874,3 +878,6 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..1bfc7ad7cc0713f8d4950e252ef780c06c521463` | 148 commits | all 131 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..05fcebf7bdd4e6bdda140d280934600d333e6268` | 151 commits | all 131 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..05fcebf7bdd4e6bdda140d280934600d333e6268` | 151 commits | all 131 runs, merged with 0f8c2a33c0, a33a09efc3 | passed |
+| `767a47581aa980e360dd96a23db837557839bfc1` | refactor(Rubbish): simplify CRubbish::StirUp | text and compiled code | refused: not the same code in src/renderer/Rubbish.cpp: CRubbish::StirUp differs |
+| `04849406d799262b3c2f826a4f799b1e58648a3e` | refactor(EventList): simplify CEventList::RegisterEvent | text and compiled code | refused: not the same code in src/core/EventList.cpp: CEventList::RegisterEvent differs |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..2d3810f87b948d2935f8f82d0f4cfe0e03c36fb2` | 195 commits | all 131 runs, merged with 00c0220513 | passed |
