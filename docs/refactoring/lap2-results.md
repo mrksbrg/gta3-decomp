@@ -4,6 +4,7 @@
 
 ## Rounds, newest first
 
+- 2026-12-24 13:50 PASSED: campaign/lap1-05 at 8caa802a66 and campaign/lap2-10 at 546444fd1d and campaign/mac-04 at fe34dac1d5, merged together with master c2588d4d4a, 122 of 122
 - 2026-12-24 13:35 PASSED: campaign/lap1-03 at 54e260db32 and campaign/lap2-10 at 546444fd1d, merged together with master c2588d4d4a, 122 of 122; pictures compared; src tree of the merge 9f76052877a6903100de82e6916bfe0b7d1ea28a
 - 2026-12-24 13:12 PASSED: campaign/lap2-10 at 546444fd1dec874229bb9d8c877485114f4c0010, merged with master c2588d4d4a3e7a730f4bea400a952972b1e83d62, 122 of 122
 - 2026-12-24 12:28 MOVED to mac: these 11 files belong to lane mac now: `src/vehicles/CarUpdate.cpp`, `src/audio/sampman_oal.cpp`, `src/audio/oal/stream.cpp`, `src/animation/FrameUpdate.cpp`, `src/audio/AudioActive.cpp`, `src/extras/debugmenu.cpp`, `src/audio/AudioCollisionSound.cpp`, `src/vehicles/CraneUpdate.cpp`, `src/audio/AudioQueue.cpp`, `src/vehicles/Train.cpp`, `src/vehicles/CranePickUp.cpp`. The files already split off three of them stay yours: `TrainPassengers.cpp`, `TrainRender.cpp`, `TrainTrackFile.cpp`, `CraneMove.cpp` and `AudioReflections.cpp`.
@@ -118,3 +119,4 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..af173848ff1eb4ab90f58bb6f1af26bb044c2b2e` | 1082 commits | all 120 runs, merged with 109e90874a, e933eeb6f7 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..546444fd1dec874229bb9d8c877485114f4c0010` | 181 commits | all 122 runs, merged with master only | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..546444fd1dec874229bb9d8c877485114f4c0010` | 181 commits | all 122 runs, merged with 54e260db32 | passed |
+| `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..546444fd1dec874229bb9d8c877485114f4c0010` | 181 commits | all 122 runs, merged with 8caa802a66, fe34dac1d5 | passed |
