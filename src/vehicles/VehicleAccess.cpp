@@ -280,6 +280,18 @@ IsStandingStill(CVehicle *vehicle)
 	return true;
 }
 
+static bool
+IsSlowEnoughToExit(CVehicle *vehicle)
+{
+	// can't exit when car is moving too fast
+	if(vehicle->m_vecMoveSpeed.MagnitudeSqr() > 0.005f)
+		return false;
+	// if car is slow enough, check turn speed
+	if(IsTurningFast(vehicle))
+		return false;
+	return true;
+}
+
 bool
 CVehicle::CanPedExitCar(void)
 {
@@ -289,13 +301,7 @@ CVehicle::CanPedExitCar(void)
 		if (IsBoat())
 			return true;
 #endif
-		// can't exit when car is moving too fast
-		if(m_vecMoveSpeed.MagnitudeSqr() > 0.005f)
-			return false;
-		// if car is slow enough, check turn speed
-		if(IsTurningFast(this))
-			return false;
-		return true;
+		return IsSlowEnoughToExit(this);
 	}else{
 		// What is this? just > replaced by >= ??
 
