@@ -50,6 +50,12 @@ IsAtShotHeight(CPed *ped, float minz, float maxz)
 	return ped->GetPosition().z > minz && ped->GetPosition().z < maxz;
 }
 
+static bool
+IsBesideShotX(CPed *ped, float minx, float maxx)
+{
+	return ped->GetPosition().x > minx && ped->GetPosition().x < maxx;
+}
+
 void
 CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target)
 {
@@ -70,7 +76,7 @@ CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target
 
 		if ( ped )
 		{
-			if (   ped->GetPosition().x > minx && ped->GetPosition().x < maxx
+			if (   IsBesideShotX(ped, minx, maxx)
 				&& ped->GetPosition().y > miny && ped->GetPosition().y < maxy
 				&& IsAtShotHeight(ped, minz, maxz) )
 			{

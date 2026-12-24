@@ -1621,3 +1621,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPed::Fight,src/peds/PedFight.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,P,CPedStats::LoadPedStats,src/peds/PedStats.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedStats.cpp: CPedStats::Initialise differs; CPedStats::LoadPedStats differs
 2026-12-24,,P,CPedStats::LoadPedStats,src/peds/PedStats.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,P,CWeapon::MakePedsJumpAtShot,src/weapons/WeaponShotAt.cpp,identical,19.44.35230,d06a7ceb3560,
