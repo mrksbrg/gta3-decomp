@@ -164,6 +164,41 @@ SaveSizesOfScripts(uint8 *&buf, uint32 runningScripts)
 	WriteSaveBuf(buf, runningScripts);
 }
 
+static void
+SaveInvisibilitySettings(uint8 *&buf)
+{
+	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
+		CEntity* pEntity = CTheScripts::InvisibilitySettingArray[i];
+		uint32 type, handle;
+		if (!pEntity) {
+			type = 0;
+			handle = 0;
+		} else {
+			switch (pEntity->GetType()) {
+			case ENTITY_TYPE_BUILDING:
+				if (((CBuilding*)pEntity)->GetIsATreadable()) {
+					type = 1;
+					handle = CPools::GetTreadablePool()->GetJustIndex_NoFreeAssert((CTreadable*)pEntity) + 1;
+				} else {
+					type = 2;
+					handle = CPools::GetBuildingPool()->GetJustIndex_NoFreeAssert((CBuilding*)pEntity) + 1;
+				}
+				break;
+			case ENTITY_TYPE_OBJECT:
+				type = 3;
+				handle = CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)pEntity) + 1;
+				break;
+			case ENTITY_TYPE_DUMMY:
+				type = 4;
+				handle = CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)pEntity) + 1;
+			default: break;
+			}
+		}
+		WriteSaveBuf(buf, type);
+		WriteSaveBuf(buf, handle);
+	}
+}
+
 void CTheScripts::SaveAllScripts(uint8* buf, uint32* size)
 {
 INITSAVEBUF
@@ -205,36 +240,7 @@ INITSAVEBUF
 		WriteSaveBuf(buf, BuildingSwapArray[i].m_nNewModel);
 		WriteSaveBuf(buf, BuildingSwapArray[i].m_nOldModel);
 	}
-	for (uint32 i = 0; i < MAX_NUM_INVISIBILITY_SETTINGS; i++) {
-		CEntity* pEntity = InvisibilitySettingArray[i];
-		uint32 type, handle;
-		if (!pEntity) {
-			type = 0;
-			handle = 0;
-		} else {
-			switch (pEntity->GetType()) {
-			case ENTITY_TYPE_BUILDING:
-				if (((CBuilding*)pEntity)->GetIsATreadable()) {
-					type = 1;
-					handle = CPools::GetTreadablePool()->GetJustIndex_NoFreeAssert((CTreadable*)pEntity) + 1;
-				} else {
-					type = 2;
-					handle = CPools::GetBuildingPool()->GetJustIndex_NoFreeAssert((CBuilding*)pEntity) + 1;
-				}
-				break;
-			case ENTITY_TYPE_OBJECT:
-				type = 3;
-				handle = CPools::GetObjectPool()->GetJustIndex_NoFreeAssert((CObject*)pEntity) + 1;
-				break;
-			case ENTITY_TYPE_DUMMY:
-				type = 4;
-				handle = CPools::GetDummyPool()->GetJustIndex_NoFreeAssert((CDummy*)pEntity) + 1;
-			default: break;
-			}
-		}
-		WriteSaveBuf(buf, type);
-		WriteSaveBuf(buf, handle);
-	}
+	SaveInvisibilitySettings(buf);
 	SaveSizesOfScripts(buf, runningScripts);
 	for (CRunningScript* pScript = pActiveScripts; pScript; pScript = pScript->GetNext())
 		pScript->Save(buf);
