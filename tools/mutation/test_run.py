@@ -2,6 +2,7 @@
 """Tests of run.py's worker without a compiler or a game: python tools/mutation/test_run.py"""
 
 import argparse
+import glob
 import json
 import os
 import sys
@@ -135,7 +136,12 @@ class Retest(unittest.TestCase):
         import night
         folders = sorted(["2026-11-22-full", "2026-12-23-pilot", "2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
         self.assertEqual(folders[2:], ["2026-12-23-retest-cam", "2026-12-23-retest-hangs"])
-        measured = {json.loads(l)["file"] for l in night.earlier_results()}
+        # measured before these lists began: their own published results have the date of the lists
+        measured = set()
+        for path in glob.glob(os.path.join(night.HERE, "results", "*", "results.jsonl")):
+            if os.path.basename(os.path.dirname(path)) not in [night.DATE + "-" + n for n in ("queue", "calls", "cam", "hangs", "near10", "win", "lap1", "lap2")]:
+                with open(path) as f:
+                    measured |= {json.loads(l)["file"] for l in f}
         lists = [open(os.path.join(night.PLAN, n + ".txt")).read().split() for n in ("near10", "win", "lap1", "lap2", "all")]
         self.assertEqual(sorted(sum(lists[:4], [])), sorted(lists[4]))  # every file once
         self.assertEqual(len(set(lists[4])), 86)
