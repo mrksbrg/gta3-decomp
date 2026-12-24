@@ -176,6 +176,13 @@ StartFightState(CPed *ped)
 	ped->SetPedState(PED_FIGHT);
 }
 
+static void
+FadeOutAtOnce(CAnimBlendAssociation *animAssoc)
+{
+	animAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	animAssoc->blendDelta = -1000.0f;
+}
+
 void
 CPed::StartFightAttack(uint8 buttonPressure)
 {
@@ -193,8 +200,7 @@ CPed::StartFightAttack(uint8 buttonPressure)
 	CAnimBlendAssociation *animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_STARTWALK);
 
 	if (animAssoc) {
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-		animAssoc->blendDelta = -1000.0f;
+		FadeOutAtOnce(animAssoc);
 	}
 
 	animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP1);
@@ -202,8 +208,7 @@ CPed::StartFightAttack(uint8 buttonPressure)
 		animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_RUNSTOP2);
 
 	if (animAssoc) {
-		animAssoc->flags |= ASSOC_DELETEFADEDOUT;
-		animAssoc->blendDelta = -1000.0f;
+		FadeOutAtOnce(animAssoc);
 		RestoreHeadingRate();
 	}
 
