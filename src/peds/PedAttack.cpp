@@ -501,6 +501,14 @@ IsAimingFreely(CPed *ped)
 }
 #endif
 
+#ifdef VC_PED_PORTS
+static bool
+KeepsAimingAtTarget(CPed *ped)
+{
+	return ped->IsPlayer() && ped->m_pPointGunAt && ped->bIsAimingGun && ped->GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING;
+}
+#endif
+
 void
 CPed::Attack(void)
 {
@@ -598,7 +606,7 @@ CPed::Attack(void)
 					CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
 			}
 #ifdef VC_PED_PORTS
-		} else if (IsPlayer() && m_pPointGunAt && bIsAimingGun && GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING) {
+		} else if (KeepsAimingAtTarget(this)) {
 			weaponAnimAssoc->SetCurrentTime(ourWeapon->m_fAnimLoopEnd);
 			weaponAnimAssoc->flags &= ~ASSOC_RUNNING;
 			SetPointGunAt(m_pPointGunAt);
