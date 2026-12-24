@@ -180,6 +180,12 @@ FadeOutAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAssoc)
 	weaponAssoc->SetDeleteCallback(CPed::FinishedAttackCB, ped);
 }
 
+static bool
+NeedsUnderarmThrow(CAnimBlendAssociation *weaponAssoc, CWeaponInfo *weapon)
+{
+	return !weaponAssoc && weapon->IsFlagSet(WEAPONFLAG_THROW);
+}
+
 void
 CPed::ClearAttackByRemovingAnim(void)
 {
@@ -191,7 +197,7 @@ CPed::ClearAttackByRemovingAnim(void)
 	if (!weaponAssoc) {
 		weaponAssoc = RpAnimBlendClumpGetAssociation(GetClump(), weapon->m_Anim2ToPlay);
 
-		if (!weaponAssoc && weapon->IsFlagSet(WEAPONFLAG_THROW))
+		if (NeedsUnderarmThrow(weaponAssoc, weapon))
 			weaponAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_THROW_UNDER);
 
 		if (!weaponAssoc) {
