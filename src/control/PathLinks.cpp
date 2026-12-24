@@ -403,6 +403,13 @@ SetLinkLength(CPathFind *paths, int i, int node)
 }
 
 static void
+CountLink(CPathFind *paths, int i)
+{
+	paths->m_pathNodes[i].numLinks++;
+	paths->m_numConnections++;
+}
+
+static void
 LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpathinfo, int oldNumPathNodes, int i)
 {
 	int j;
@@ -439,8 +446,7 @@ LinkToInternalNodes(CPathFind *paths, uint8 type, CPathInfoForObject *objectpath
 					paths->m_connectionFlags[paths->m_numConnections].bCrossesRoad = false;
 			}
 
-			paths->m_pathNodes[i].numLinks++;
-			paths->m_numConnections++;
+			CountLink(paths, i);
 		}
 	}
 }
@@ -470,8 +476,7 @@ LinkToExternalNodes(CPathFind *paths, uint8 type, CTempNode *tempnodes, int i)
 			ConnectCarNodeToExternal(paths, tempnodes, i, j);
 		}
 
-		paths->m_pathNodes[i].numLinks++;
-		paths->m_numConnections++;
+		CountLink(paths, i);
 	}
 }
 
