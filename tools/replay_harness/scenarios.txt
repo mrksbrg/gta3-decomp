@@ -126,3 +126,6 @@ freeroam,islands=medium
 # leave out: s82_seed2 s82_seed3
 freeroam,islands=high
 # leave out: s83_seed2 s83_seed3
+# Attacks without a gun beside peds who lie on the ground, are dead, get up or stand.
+freeroam,armed,floor
+# leave out: s84_seed2 s84_seed3

@@ -2524,6 +2524,100 @@ UpdateMemory(void)
 	round++;
 }
 
+// "floor": every 100 frames somebody starts an attack without a gun beside others who lie on the ground, are dead,
+// get up or stand there. In turn it is the player with a bat, the player with bare hands and another ped with a
+// bat. First with the violence of the uncensored game, in the last rounds without it (in memory only).
+static bool gFloor;
+static CPed *gFloorPeds[4]; // the last one is the attacker of every third round
+
+static CPed*
+PlaceFloorPed(int32 i, ePedType type, int32 model, float angle)
+{
+	CPlayerPed *player = FindPlayerPed();
+	for(int32 k = 0; k < 8 && gFloorPeds[i] == nil; k++)
+		gFloorPeds[i] = SpawnPed(type, model, PlaceAround(player, 3.0f, angle + k*0.8f));
+	if(gFloorPeds[i])
+		gFloorPeds[i]->RegisterReference((CEntity**)&gFloorPeds[i]);
+	return gFloorPeds[i];
+}
+
+static void
+UpdateFloor(void)
+{
+	enum { EVERY = 100, ATTACK_AFTER = 72, LATEST_ATTACK = 90, NASTY_ROUNDS = 24 };
+	enum { STANDS, LIES, IS_DEAD, GETS_UP };
+	// who is there, how far away and at which angle from where the attacker looks
+	static const struct { int32 num; struct { int32 state; float dist, angle; } peds[3]; } groups[] = {
+		{ 1, { { LIES, 1.0f, 0.0f } } },
+		{ 1, { { IS_DEAD, 1.0f, 0.3f } } },
+		{ 3, { { IS_DEAD, 1.2f, -0.4f }, { LIES, 0.9f, 0.4f }, { LIES, 1.4f, 0.0f } } },
+		{ 1, { { STANDS, 0.7f, 0.0f } } },
+		{ 2, { { STANDS, 1.6f, 1.1f }, { LIES, 1.2f, PI } } },
+		{ 1, { { GETS_UP, 1.0f, 0.0f } } },
+		{ 3, { { STANDS, 1.8f, 1.2f }, { IS_DEAD, 1.0f, 0.0f }, { IS_DEAD, 1.3f, 0.5f } } },
+		{ 0 }
+	};
+	CPlayerPed *player = FindPlayerPed();
+	int32 frame = gFrame - gScenarioFrame - 1;
+	if(frame < 0 || player == nil)
+		return;
+	static bool attacked;
+	int32 round = frame / EVERY, who = round % 3;
+	int32 group = round / 3 % ARRAY_SIZE(groups);
+	if(frame % EVERY == 0){
+		attacked = false;
+		CGame::nastyGame = round < NASTY_ROUNDS;
+		for(int32 i = 0; i < ARRAY_SIZE(gFloorPeds); i++)
+			if(gFloorPeds[i] && !gFloorPeds[i]->bInVehicle)
+				CPopulation::RemovePed(gFloorPeds[i]);
+		if(player->bInVehicle)
+			return;
+		for(int32 i = 0; i < groups[group].num; i++){
+			CPed *ped = PlaceFloorPed(i, PEDTYPE_CIVMALE, MI_MALE01, i*2.0f);
+			if(ped == nil)
+				continue;
+			switch(groups[group].peds[i].state){
+			case LIES:
+			case GETS_UP: ped->SetFall(20000, ANIM_STD_KO_FRONT, true); break;
+			case IS_DEAD: ped->SetDie(ANIM_STD_KO_FRONT, 4.0f, 0.0f); break;
+			}
+		}
+		if(who == 2){
+			CPed *ped = PlaceFloorPed(3, PEDTYPE_CRIMINAL, MI_CRIMINAL01, 1.0f);
+			if(ped)
+				ped->SetCurrentWeapon(ped->GiveWeapon(WEAPONTYPE_BASEBALLBAT, 500));
+		}
+		return;
+	}
+	CPed *attacker = who == 2 ? gFloorPeds[3] : player;
+	if(attacked || frame % EVERY < ATTACK_AFTER || frame % EVERY > LATEST_ATTACK || attacker == nil ||
+	   attacker->bInVehicle || !attacker->IsPedInControl())
+		return;
+	attacked = true;
+	for(int32 i = 0; i < groups[group].num; i++){
+		CPed *ped = gFloorPeds[i];
+		if(ped == nil || ped->bInVehicle)
+			continue;
+		ped->SetPosition(PlaceAround(attacker, groups[group].peds[i].dist, groups[group].peds[i].angle));
+		if(groups[group].peds[i].state == GETS_UP)
+			ped->SetGetUp();
+	}
+	attacker->m_fRotationCur = attacker->m_fRotationDest = attacker->GetForward().Heading();
+	attacker->m_attackTimer = 0;
+	if(who == 1){
+		attacker->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+		attacker->StartFightAttack(200);
+	}else{
+		if(who == 0)
+			ScenarioWeapon("bat");
+		attacker->SetAttack(gFloorPeds[0]);
+		attacker->m_shootTimer = CTimer::GetTimeInMilliseconds() + 1200; // strikes again
+	}
+	if(gTrace)
+		fprintf(gTrace, "# floor: frame %d, attacker %d, group %d, near %d, state %d, move %d\n", gFrame, who, group,
+			attacker->m_numNearPeds, attacker->m_nPedState, attacker->m_curFightMove);
+}
+
 // "obbe": the player drives, and every 60 frames the cinematic camera is asked for the next of its 14 positions,
 // those that the game uses and those that it does not. A police car stands behind the player for the two that need
 // one. In every frame after that the camera is asked if it is time for another position: at first as it is, then with
@@ -3056,6 +3150,10 @@ ApplyModifier(const char *tok)
 	}
 	if(strcmp(tok, "memory") == 0){
 		gMemory = true;
+		return true;
+	}
+	if(strcmp(tok, "floor") == 0){
+		gFloor = true;
 		return true;
 	}
 	if(strcmp(tok, "cams") == 0){
@@ -3682,6 +3780,8 @@ CHarness::EndFrame(void)
 			UpdateHelis();
 		if(gMemory)
 			UpdateMemory();
+		if(gFloor)
+			UpdateFloor();
 		if(gObbe)
 			UpdateObbe();
 		if(gCams)
