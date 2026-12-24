@@ -198,6 +198,13 @@ AnimateParticle(CParticle *particle, tParticleSystemData *psystem)
 	}
 }
 
+static void
+PullParticleDown(CParticle *particle, tParticleSystemData *psystem)
+{
+	if ( -50.0f * psystem->m_fGravitationalAcceleration < particle->m_vecVelocity.z )
+		particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -289,8 +296,7 @@ void CParticle::Update()
 			
 			if ( psystem->m_fGravitationalAcceleration > 0.0f )
 			{
-				if ( -50.0f * psystem->m_fGravitationalAcceleration < particle->m_vecVelocity.z )
-					particle->m_vecVelocity.z -= psystem->m_fGravitationalAcceleration * CTimer::GetTimeStep();
+				PullParticleDown(particle, psystem);
 
 				if ( psystem->Flags & ZCHECK_FIRST )
 				{
