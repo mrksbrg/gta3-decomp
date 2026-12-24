@@ -102,3 +102,4 @@ src/collision/CollisionSphere.cpp,src/collision/Collision.cpp,177b6c8930
 src/collision/CollisionVerticalTriangle.cpp,src/collision/CollisionVertical.cpp,78558207f9
 src/collision/CollisionLineModel.cpp,src/collision/CollisionLine.cpp,6eb0444511
 src/peds/PedFormation.cpp,src/peds/PedLeader.cpp,e5125f8632
+src/control/PathFloodFill.cpp,src/control/PathLinks.cpp,908a0b2f58

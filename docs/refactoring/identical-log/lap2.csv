@@ -1569,3 +1569,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,S,CCollision::ProcessColModels,src/collision/Collision.cpp src/collision/CollisionModels.cpp src/collision/CollisionSphere.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CCollision::ProcessVerticalLineTriangle,src/collision/CollisionVertical.cpp src/collision/CollisionVerticalTriangle.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,S,CCollision::ProcessLineOfSight,src/collision/CollisionLine.cpp src/collision/CollisionLineModel.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,S,CPathFind::CountFloodFillGroups,src/control/PathFloodFill.cpp src/control/PathLinks.cpp,identical,19.44.35230,d06a7ceb3560,
