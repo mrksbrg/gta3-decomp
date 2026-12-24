@@ -222,6 +222,12 @@ FindStandardActionTexts(wchar *(&actionTexts)[31])
 	actionTexts[25] = nil;
 }
 
+static bool
+IsLongGermanAction(int language, int action)
+{
+	return language == CMenuManager::LANGUAGE_GERMAN && (action == 20 || action == 21);
+}
+
 void
 CMenuManager::DrawControllerSetupScreen()
 {
@@ -333,7 +339,7 @@ CMenuManager::DrawControllerSetupScreen()
 			CFont::SetColor(CRGBA(SELECTEDMENUOPTION_COLOR.r, SELECTEDMENUOPTION_COLOR.g, SELECTEDMENUOPTION_COLOR.b, FadeIn(255)));
 
 		CFont::SetRightJustifyOff();
-		if (m_PrefsLanguage == LANGUAGE_GERMAN && (i == 20 || i == 21))
+		if (IsLongGermanAction(m_PrefsLanguage, i))
 			CFont::SetScale(MENU_X(0.32f), MENU_Y(SMALLESTTEXT_Y_SCALE));
 		else
 			CFont::SetScale(MENU_X(SMALLESTTEXT_X_SCALE), MENU_Y(SMALLESTTEXT_Y_SCALE));
