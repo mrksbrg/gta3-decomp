@@ -115,6 +115,20 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding* pBuilding, int32 old_model, 
 	}
 }
 
+static void
+AddToFreeInvisibilitySetting(int &i, bool &found, CEntity *pEntity)
+{
+	i = 0;
+	while (i < MAX_NUM_INVISIBILITY_SETTINGS && !found) {
+		if (CTheScripts::InvisibilitySettingArray[i] == nil)
+			found = true;
+		else
+			i++;
+	}
+	if (found)
+		CTheScripts::InvisibilitySettingArray[i] = pEntity;
+}
+
 void CTheScripts::AddToInvisibilitySwapArray(CEntity* pEntity, bool remove)
 {
 	int i = 0;
@@ -130,15 +144,7 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity* pEntity, bool remove)
 			InvisibilitySettingArray[i] = nil;
 	}
 	else if (!remove) {
-		i = 0;
-		while (i < MAX_NUM_INVISIBILITY_SETTINGS && !found) {
-			if (InvisibilitySettingArray[i] == nil)
-				found = true;
-			else
-				i++;
-		}
-		if (found)
-			InvisibilitySettingArray[i] = pEntity;
+		AddToFreeInvisibilitySetting(i, found, pEntity);
 	}
 }
 
