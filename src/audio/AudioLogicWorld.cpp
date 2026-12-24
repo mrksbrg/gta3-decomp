@@ -596,6 +596,14 @@ FindCrushedCarSample(cAudioManager *audio)
 	return sampleIndex;
 }
 
+static void
+UseNextGarageCounter(cAudioManager *audio, uint8 &sound)
+{
+	audio->m_sQueueSample.m_nCounter = sound++;
+	if (sound < 32)
+		sound = 32;
+}
+
 void
 cAudioManager::ProcessGarages()
 {
@@ -636,9 +644,7 @@ cAudioManager::ProcessGarages()
 								m_sQueueSample.m_nFrequency += RandomDisplacement(m_sQueueSample.m_nFrequency >> 4);
 								m_sQueueSample.m_nLoopCount = 1;
 								m_sQueueSample.m_bStatic = TRUE;
-								m_sQueueSample.m_nCounter = iSound++;
-								if (iSound < 32)
-									iSound = 32;
+								UseNextGarageCounter(this, iSound);
 							} else
 								goto CheckGarageEvents; // premature exit to go straight to the for loop
 						} else {
@@ -693,9 +699,7 @@ CheckGarageEvents:
 						m_sQueueSample.m_bStatic = TRUE;
 						m_sQueueSample.m_nLoopCount = 1;
 						RESET_LOOP_OFFSETS
-						m_sQueueSample.m_nCounter = iSound++;
-						if (iSound < 32)
-							iSound = 32;
+						UseNextGarageCounter(this, iSound);
 						SET_SOUND_REFLECTION(TRUE);
 						AddSampleToRequestedQueue();
 					}
