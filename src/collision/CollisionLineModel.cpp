@@ -22,6 +22,12 @@
 #include "Collision.h"
 #include "Frontend.h"
 
+static bool
+IsSurfaceIgnored(bool ignoreSeeThrough, uint8 surface)
+{
+	return ignoreSeeThrough && IsSeeThrough(surface);
+}
+
 bool
 CCollision::ProcessLineOfSight(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
@@ -45,13 +51,13 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 
 	float coldist = 1.0f;
 	for(i = 0; i < model.numSpheres; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
 		if(ProcessLineSphere(*(CColLine*)newline, model.spheres[i], point, coldist))
 			point.Set(0, 0, model.spheres[i].surface, model.spheres[i].piece);
 	}
 
 	for(i = 0; i < model.numBoxes; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.boxes[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
 		if(ProcessLineBox(*(CColLine*)newline, model.boxes[i], point, coldist))
 			point.Set(0, 0, model.boxes[i].surface, model.boxes[i].piece);
 	}
@@ -60,7 +66,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	VuTriangle vutri;
 	CColTriangle *lasttri = nil;
 	for(i = 0; i < model.numTriangles; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.triangles[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
 
 		CColTriangle *tri = &model.triangles[i];
 		model.vertices[tri->a].Unpack(vutri.v0);
@@ -79,7 +85,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	CVuVector pnt, normal;
 	float dist;
 	for(; i < model.numTriangles; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.triangles[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
 
 		CColTriangle *tri = &model.triangles[i];
 		model.vertices[tri->a].Unpack(vutri.v0);
@@ -128,18 +134,18 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 
 	float coldist = mindist;
 	for(i = 0; i < model.numSpheres; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.spheres[i].surface)) continue;
 		ProcessLineSphere(newline, model.spheres[i], point, coldist);
 	}
 
 	for(i = 0; i < model.numBoxes; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.boxes[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.boxes[i].surface)) continue;
 		ProcessLineBox(newline, model.boxes[i], point, coldist);
 	}
 
 	CalculateTrianglePlanes(&model);
 	for(i = 0; i < model.numTriangles; i++){
-		if(ignoreSeeThrough && IsSeeThrough(model.triangles[i].surface)) continue;
+		if(IsSurfaceIgnored(ignoreSeeThrough, model.triangles[i].surface)) continue;
 		ProcessLineTriangle(newline, model.vertices, model.triangles[i], model.trianglePlanes[i], point, coldist);
 	}
 
