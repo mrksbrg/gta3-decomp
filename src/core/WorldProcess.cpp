@@ -287,6 +287,16 @@ ProcessPostponedEntities(CPtrList &list)
 	CWorld::bForceProcessControl = false;
 }
 
+static void
+CollideOnce(CPtrList &list)
+{
+	CWorld::bNoMoreCollisionTorque = false;
+	for(CPtrNode *node = list.first; node; node = node->next) {
+		CEntity *movingEnt = (CEntity *)node->item;
+		CollideIfNotSafe(movingEnt);
+	}
+}
+
 void
 CWorld::Process(void)
 {
@@ -319,11 +329,7 @@ CWorld::Process(void)
 		if(CReplay::IsPlayingBack()) {
 			PlaceEntitiesOfReplay(ms_listMovingEntityPtrs);
 		} else {
-			bNoMoreCollisionTorque = false;
-			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
-				CEntity *movingEnt = (CEntity *)node->item;
-				CollideIfNotSafe(movingEnt);
-			}
+			CollideOnce(ms_listMovingEntityPtrs);
 			bNoMoreCollisionTorque = true;
 			CollideFourTimes(ms_listMovingEntityPtrs);
 			for(CPtrNode *node = ms_listMovingEntityPtrs.first; node; node = node->next) {
