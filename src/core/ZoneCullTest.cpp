@@ -342,6 +342,17 @@ FindBoundPointsAtZ(int z, bool &done)
 }
 
 static void
+RemovePoint(int j)
+{
+	for(int k = j; k < NumTestPoints-1; k++){
+		aTestPointsX[k] = aTestPointsX[k+1];
+		aTestPointsY[k] = aTestPointsY[k+1];
+		aTestPointsZ[k] = aTestPointsZ[k+1];
+	}
+	NumTestPoints--;
+}
+
+static void
 RemoveDuplicatePoints(void)
 {
 	for(int i = 0; i < NumTestPoints; i++)
@@ -350,12 +361,7 @@ RemoveDuplicatePoints(void)
 			   aTestPointsY[j] == aTestPointsY[i] &&
 			   aTestPointsZ[j] == aTestPointsZ[i]){
 				// get rid of [j]
-				for(int k = j; k < NumTestPoints-1; k++){
-					aTestPointsX[k] = aTestPointsX[k+1];
-					aTestPointsY[k] = aTestPointsY[k+1];
-					aTestPointsZ[k] = aTestPointsZ[k+1];
-				}
-				NumTestPoints--;
+				RemovePoint(j);
 			}
 }
 
