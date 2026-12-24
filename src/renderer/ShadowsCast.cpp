@@ -389,35 +389,34 @@ CShadows::CastShadowEntity(CEntity *pEntity,  float fStartX, float fStartY, floa
 		pCol->GetTrianglePoint(PointB, pColTri[i].b);
 		pCol->GetTrianglePoint(PointC, pColTri[i].c);
 
-		if ( IsTriangleInShadowBox(PointA, PointB, PointC, MinX, MaxX, MinY, MaxY, MinZ, MaxZ) )
+		if ( !IsTriangleInShadowBox(PointA, PointB, PointC, MinX, MaxX, MinY, MaxY, MinZ, MaxZ) )
+			continue;
 
+		SetShadowCorners(List, Points);
+
+		SetTextureCorners(Texture);
+
+
+		const ShadowEdge edgeAB = { PointA, PointB, 0, 10 };
+		const ShadowEdge edgeBC = { PointB, PointC, 10, 0 };
+		const ShadowEdge edgeCA = { PointC, PointA, 0, 10 };
+
+		int32 numVerts1 = ClipShadowAtEdge(List, Texture, edgeAB, 4);
+		int32 numVerts2 = ClipShadowAtEdge(List, Texture, edgeBC, numVerts1);
+		int32 numVerts3 = ClipShadowAtEdge(List, Texture, edgeCA, numVerts2);
+			
+		if ( numVerts3 >= 3 )
 		{
-			SetShadowCorners(List, Points);
+			PlaceShadowPolyOnTriangle(pEntity, pColTriPlanes, i, PointA, numVerts3, List);
 
-			SetTextureCorners(Texture);
-
-
-			const ShadowEdge edgeAB = { PointA, PointB, 0, 10 };
-			const ShadowEdge edgeBC = { PointB, PointC, 10, 0 };
-			const ShadowEdge edgeCA = { PointC, PointA, 0, 10 };
-
-			int32 numVerts1 = ClipShadowAtEdge(List, Texture, edgeAB, 4);
-			int32 numVerts2 = ClipShadowAtEdge(List, Texture, edgeBC, numVerts1);
-			int32 numVerts3 = ClipShadowAtEdge(List, Texture, edgeCA, numVerts2);
-				
-			if ( numVerts3 >= 3 )
+			
+			if ( ppPolyBunch != NULL )
 			{
-				PlaceShadowPolyOnTriangle(pEntity, pColTriPlanes, i, PointA, numVerts3, List);
-
-				
-				if ( ppPolyBunch != NULL )
-				{
-					StoreShadowPolyBunch(ppPolyBunch, numVerts3, List, Texture);
-				}
-				else
-				{
-					AddShadowPolyToBuffer(numVerts3, List, Texture, nIntensity, nRed, nGreen, nBlue, fScale);
-				}
+				StoreShadowPolyBunch(ppPolyBunch, numVerts3, List, Texture);
+			}
+			else
+			{
+				AddShadowPolyToBuffer(numVerts3, List, Texture, nIntensity, nRed, nGreen, nBlue, fScale);
 			}
 		}
 	}
