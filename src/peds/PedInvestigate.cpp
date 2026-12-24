@@ -201,6 +201,15 @@ ChooseStallAnim(CPed *ped, AnimationId &animToPlay)
 		animToPlay = ANIM_STD_XPRESS_SCRATCH;
 }
 
+static void
+SeekEvent(CPed *ped)
+{
+	ped->m_vecSeekPos.x = ped->m_eventOrThreat.x;
+	ped->m_vecSeekPos.y = ped->m_eventOrThreat.y;
+	ped->m_vecSeekPos.z = ped->GetPosition().z;
+	ped->Seek();
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -316,10 +325,7 @@ CPed::InvestigateEvent(void)
 				return;
 		}
 	} else {
-		m_vecSeekPos.x = m_eventOrThreat.x;
-		m_vecSeekPos.y = m_eventOrThreat.y;
-		m_vecSeekPos.z = GetPosition().z;
-		Seek();
+		SeekEvent(this);
 
 		if (RunsToEvent(this, distSqr))
 			return;
