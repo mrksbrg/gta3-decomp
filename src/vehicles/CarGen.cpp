@@ -54,6 +54,13 @@ PlaceBoat(CBoat *pBoat, CVector &pos)
 }
 
 static void
+StopCountingIfUsedUp(uint32 usesRemaining)
+{
+	if (usesRemaining == 0)
+		--CTheCarGenerators::CurrentActiveCount;
+}
+
+static void
 PlaceOnGroundIfFound(CVector &pos, const CColPoint &cp, bool groundFound)
 {
 	if (groundFound)
@@ -64,8 +71,7 @@ void CCarGenerator::DoInternalProcessing()
 {
 	if (CheckForBlockage()) {
 		m_nTimer += 4;
-		if (m_nUsesRemaining == 0)
-			--CTheCarGenerators::CurrentActiveCount;
+		StopCountingIfUsedUp(m_nUsesRemaining);
 		return;
 	}
 	if (CCarCtrl::NumParkedCars >= 10)
@@ -142,8 +148,7 @@ void CCarGenerator::DoInternalProcessing()
 		--m_nUsesRemaining;
 #endif
 	m_nTimer = CalcNextGen();
-	if (m_nUsesRemaining == 0)
-		--CTheCarGenerators::CurrentActiveCount;
+	StopCountingIfUsedUp(m_nUsesRemaining);
 }
 
 void CCarGenerator::Process()
