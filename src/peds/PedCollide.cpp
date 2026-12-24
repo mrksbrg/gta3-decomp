@@ -236,6 +236,13 @@ TurnAwayFromPed(CPed *ped, CPed *collideWith, const CVector &posDiff)
 	}
 }
 
+static void
+StepOutOfWay(CPed *ped, CPed *collideWith)
+{
+	ped->SetEvasiveStep(collideWith, 1);
+	ped->m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -307,8 +314,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				if (m_pedInObjective && collideWith == m_pedInObjective && CTimer::GetTimeInMilliseconds() > m_nPedStateTimer) {
 #endif
 					if (heLooksToUs) {
-						SetEvasiveStep(collideWith, 1);
-						m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 3000;
+						StepOutOfWay(this, collideWith);
 					}
 				} else if (weDontLookToHim && IsPedInControl()) {
 
