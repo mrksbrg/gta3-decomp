@@ -124,6 +124,12 @@ IsAttackPressed(CPlayerPed *player, CPad *padUsed)
 	return padUsed->GetWeapon() && player->m_nMoveState != PEDMOVE_SPRINT;
 }
 
+static bool
+TurnsWhileAiming(CWeaponInfo *weaponInfo, CPad *padUsed)
+{
+	return (padUsed->GetTarget() && weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) || padUsed->GetWeapon();
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -185,7 +191,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 
 		// Weapons except throwable and melee ones
 		if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) || weaponInfo->IsFlagSet(WEAPONFLAG_1ST_PERSON) || weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS)) {
-			if ((padUsed->GetTarget() && weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) || padUsed->GetWeapon()) {
+			if (TurnsWhileAiming(weaponInfo, padUsed)) {
 				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
 				m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
