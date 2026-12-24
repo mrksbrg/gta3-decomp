@@ -410,6 +410,36 @@ MarkFreePoints(CCullZone *zone)
 	}while(notDoneYet);
 }
 
+static void
+AddTestPointsAtX(void)
+{
+	int y, z;
+
+	MinValY = 999999;
+	MinValZ = 999999;
+	MaxValY = 0;
+	MaxValZ = 0;
+	for(y = 0; y < ElementsY; y++)
+		for(z = 0; z < ElementsZ; z++)
+			if(MEM(0, y, z) & FLAG_FREE){
+				if(y < MinValY) MinValY = y;
+				if(z < MinValZ) MinValZ = z;
+				if(y > MaxValY) MaxValY = y;
+				if(z > MaxValZ) MaxValZ = z;
+			}
+	// pick 4 points in the found bounds and add new test points
+	if(MaxValY != 0 && MaxValZ != 0)
+		for(Point1 = 0; Point1 < 2; Point1++)
+			for(Point2 = 0; Point2 < 2; Point2++){
+				NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
+				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
+				if(MEM(0, NewPointY, NewPointZ) & FLAG_FREE){
+					SetTestPoint(NumTestPoints, 0, NewPointY, NewPointZ);
+					NumTestPoints++;
+				}
+			}
+}
+
 void
 CCullZone::FindTestPoints()
 {
@@ -490,29 +520,7 @@ CCullZone::FindTestPoints()
 	// divide the axis aligned bounding planes into 4 and place some test points
 
 	// x = 0 plane
-	MinValY = 999999;
-	MinValZ = 999999;
-	MaxValY = 0;
-	MaxValZ = 0;
-	for(y = 0; y < ElementsY; y++)
-		for(z = 0; z < ElementsZ; z++)
-			if(MEM(0, y, z) & FLAG_FREE){
-				if(y < MinValY) MinValY = y;
-				if(z < MinValZ) MinValZ = z;
-				if(y > MaxValY) MaxValY = y;
-				if(z > MaxValZ) MaxValZ = z;
-			}
-	// pick 4 points in the found bounds and add new test points
-	if(MaxValY != 0 && MaxValZ != 0)
-		for(Point1 = 0; Point1 < 2; Point1++)
-			for(Point2 = 0; Point2 < 2; Point2++){
-				NewPointY = (Point1 + 0.5f)*(MaxValY - MinValY)*0.5f + MinValY;
-				NewPointZ = (Point2 + 0.5f)*(MaxValZ - MinValZ)*0.5f + MinValZ;
-				if(MEM(0, NewPointY, NewPointZ) & FLAG_FREE){
-					SetTestPoint(NumTestPoints, 0, NewPointY, NewPointZ);
-					NumTestPoints++;
-				}
-			}
+	AddTestPointsAtX();
 
 	// x = ElementsX-1 plane
 	MinValY = 999999;
