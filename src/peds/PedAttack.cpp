@@ -353,6 +353,17 @@ FindSecondAttackAnim(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *&
 	}
 }
 
+static void
+StartReloading(CPed *ped, AnimationId reloadAnim)
+{
+	CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, reloadAnim, 8.0f);
+	ped->ClearLookFlag();
+	ped->ClearAimFlag();
+	ped->bIsAttacking = false;
+	ped->bIsPointingGunAt = false;
+	ped->m_shootTimer = CTimer::GetTimeInMilliseconds();
+}
+
 void
 CPed::Attack(void)
 {
@@ -418,12 +429,7 @@ CPed::Attack(void)
 			// If reloading just began, start the animation
 			// Last condition will always return true, even IDA hides it
 			if (GetWeapon()->m_eWeaponState == WEAPONSTATE_RELOADING && reloadAnim != ANIM_STD_NUM /* && !reloadAnimAssoc*/) {
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, reloadAnim, 8.0f);
-				ClearLookFlag();
-				ClearAimFlag();
-				bIsAttacking = false;
-				bIsPointingGunAt = false;
-				m_shootTimer = CTimer::GetTimeInMilliseconds();
+				StartReloading(this, reloadAnim);
 				return;
 			}
 		} else {
