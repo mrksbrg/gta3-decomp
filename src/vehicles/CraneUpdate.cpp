@@ -317,6 +317,16 @@ void CCrane::Update(void)
 	SetHookMatrix();
 }
 
+static float
+LimitToQuarterTurn(float fAngleDelta)
+{
+	while (fAngleDelta < -HALFPI)
+		fAngleDelta += PI;
+	while (fAngleDelta > HALFPI)
+		fAngleDelta -= PI;
+	return fAngleDelta;
+}
+
 bool CCrane::RotateCarriedCarProperly()
 {
 	if (m_fDropoffHeading <= 0.0f)
@@ -324,10 +334,7 @@ bool CCrane::RotateCarriedCarProperly()
 	if (!m_pVehiclePickedUp)
 		return true;
 	float fAngleDelta = m_fDropoffHeading - CGeneral::GetATanOfXY(m_pVehiclePickedUp->GetForward().x, m_pVehiclePickedUp->GetForward().y);
-	while (fAngleDelta < -HALFPI)
-		fAngleDelta += PI;
-	while (fAngleDelta > HALFPI)
-		fAngleDelta -= PI;
+	fAngleDelta = LimitToQuarterTurn(fAngleDelta);
 	float fDeltaThisFrame = CAR_ROTATION_SPEED * CTimer::GetTimeStep();
 	if (Abs(fAngleDelta) <= fDeltaThisFrame) // no rotation is actually applied?
 		return true;
