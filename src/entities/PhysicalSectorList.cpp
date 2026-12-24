@@ -306,6 +306,13 @@ ForgetCollidingEntity(CPhysical *A, CPhysical *B)
 		Bped->m_pCollidingEntity = nil;
 }
 
+static void
+RecordDamageToFirst(CPhysical *A, CPhysical *B, const CColPoint &colpoint, float impulseA)
+{
+	if(impulseA > A->m_fDamageImpulse)
+		A->SetDamagedPieceRecord(colpoint.pieceA, impulseA, B, colpoint.normal);
+}
+
 bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
@@ -407,8 +414,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						numResponses++;
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
 						float imp = impulseA;
 						WeakenOnRoof(A, imp);
@@ -425,8 +431,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						numResponses++;
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
 						float imp = impulseA;
 						WeakenOnRoof(A, imp);
@@ -469,8 +474,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
@@ -488,8 +492,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
@@ -511,8 +514,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
@@ -530,8 +532,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 
 						KeepHardestHit(impulseA, impulseB, maxImpulseA, maxImpulseB);
 
-						if(impulseA > A->m_fDamageImpulse)
-							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
+						RecordDamageToFirst(A, B, aColPoints[i], impulseA);
 
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
