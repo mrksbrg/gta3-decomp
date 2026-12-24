@@ -148,11 +148,18 @@ RwTexDictionaryGtaStreamRead1(RwStream *stream)
 RwTexDictionary*
 RwTexDictionaryGtaStreamRead2(RwStream *stream, RwTexDictionary *texDict)
 {
+	RwTexture *tex;
+
 	RwStreamSkip(stream, streamPosition - STREAMPOS(stream));
 
 	while(numberTextures--){
-		if(!ReadTextureIntoDictionary(stream, texDict))
+		tex = RwTextureGtaStreamRead(stream);
+		if(tex == nil){
+			RwTexDictionaryForAllTextures(texDict, destroyTexture, nil);
+			RwTexDictionaryDestroy(texDict);
 			return nil;
+		}
+		RwTexDictionaryAddTexture(texDict, tex);
 	}
 
 	return texDict;
