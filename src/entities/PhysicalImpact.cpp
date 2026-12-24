@@ -91,6 +91,24 @@ GetMassFactorAgainst(CPhysical *A, CPhysical *B, bool &ispedcontactA)
 	return massFactorA;
 }
 
+static float
+GetMassFactorOfHitBody(CPhysical *A, CPhysical *B, bool &ispedcontactB)
+{
+	float massFactorB;
+
+	if(A->bPedPhysics){
+		if(IsPlayerPushingWreck(A, B))
+			massFactorB = 2200.0f / B->m_fMass;
+		else
+			massFactorB = 10.0f;
+
+		if(A->IsPed() && ((CPed*)A)->m_pCurrentPhysSurface == B)
+			ispedcontactB = true;
+	}else
+		massFactorB = B->bIsHeavy ? 2.0f : 1.0f;
+	return massFactorB;
+}
+
 bool
 CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
 {
@@ -105,16 +123,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 	massFactorA = GetMassFactorAgainst(A, B, ispedcontactA);
 
 	float massFactorB;
-	if(A->bPedPhysics){
-		if(IsPlayerPushingWreck(A, B))
-			massFactorB = 2200.0f / B->m_fMass;
-		else
-			massFactorB = 10.0f;
-
-		if(A->IsPed() && ((CPed*)A)->m_pCurrentPhysSurface == B)
-			ispedcontactB = true;
-	}else
-		massFactorB = B->bIsHeavy ? 2.0f : 1.0f;
+	massFactorB = GetMassFactorOfHitBody(A, B, ispedcontactB);
 
 	float speedA, speedB;
 	if(B->GetIsStatic()){
