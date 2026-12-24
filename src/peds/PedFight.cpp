@@ -490,7 +490,7 @@ CPed::Fight(void)
 
 					if (!nearPed->OnGroundOrGettingUp()) {
 
-						if (nearPedDist < 0.8f && neededTurn < DEGTORAD(75.0f) && canKneeHead) {
+						if (IsInReach(nearPedDist, neededTurn, 0.8f, DEGTORAD(75.0f)) && canKneeHead) {
 							canAffectMultiplePeople = false;
 						} else if (nearPedDist >= 1.3f || neededTurn >= DEGTORAD(55.0f) || hasShoppingBags) {
 
