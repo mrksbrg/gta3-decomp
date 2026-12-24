@@ -25,6 +25,16 @@
 #include "Zones.h"
 #include "Cranes.h"
 
+static void
+GoOnWithoutLeader(CPed *ped)
+{
+	if (ped->CharCreatedBy == MISSION_CHAR) {
+		ped->SetIdle();
+	} else {
+		ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0,8));
+	}
+}
+
 void
 CPed::ClearLeader(void)
 {
@@ -34,11 +44,7 @@ CPed::ClearLeader(void)
 	m_leader = nil;
 	if (IsPedInControl()) {
 		SetObjective(OBJECTIVE_NONE);
-		if (CharCreatedBy == MISSION_CHAR) {
-			SetIdle();
-		} else {
-			SetWanderPath(CGeneral::GetRandomNumberInRange(0,8));
-		}
+		GoOnWithoutLeader(this);
 	} else if (m_objective != OBJECTIVE_NONE) {
 		bClearObjective = true;
 	}
