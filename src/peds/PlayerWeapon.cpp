@@ -24,13 +24,19 @@ CanSpray(eWeaponType weapon)
 		weapon == WEAPONTYPE_AK47 || weapon == WEAPONTYPE_M16;
 }
 
+static bool
+IsMouseAiming()
+{
+	return CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam();
+}
+
 bool
 CPlayerPed::DoWeaponSmoothSpray(void)
 {
 	if (m_nPedState == PED_ATTACK && !m_pPointGunAt) {
 		eWeaponType weapon = GetWeapon()->m_eWeaponType;
 #ifdef FREE_CAM
-		if(CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI))
+		if(IsMouseAiming() && (weapon == WEAPONTYPE_COLT45 || weapon == WEAPONTYPE_UZI))
 			return false;
 #endif
 		if (CanSpray(weapon) || weapon == WEAPONTYPE_HELICANNON)
@@ -188,7 +194,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 				SetStoredState();
 				SetPedState(PED_SNIPER_MODE);
 #ifdef FREE_CAM
-				if (CCamera::bFreeCam && TheCamera.Cams[0].Using3rdPersonMouseCam()) {
+				if (IsMouseAiming()) {
 					LookWithCamera(this);
 				}
 #endif
