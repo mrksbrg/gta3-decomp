@@ -298,4 +298,4 @@ lap2-296,src/entities/Entity.cpp,smell CEntity::PreRender is complex,2026-12-24 
 lap2-297,src/control/PathWander.cpp,smell FindRoadObjectClosestToCoors is deeply nested,2026-12-24 21:34,32b05cf0ae,8.41,2,2026-12-24 21:35,13f3ed6885,9.09,kept
 lap2-298,src/peds/PedPointGun.cpp,smell A complex condition,2026-12-24 21:35,fd481863e8,9.38,1,2026-12-24 21:35,6fa867edc0,9.68,kept
 lap2-299,src/vehicles/CraneSave.cpp,smell CCranes::Load is complex,2026-12-24 21:47,78e0f23065,9.68,1,2026-12-24 21:47,486cdb54e4,10.0,kept
-lap2-300,src/vehicles/CarDamage.cpp,smell SetFlyingComponentModel is complex,2026-12-24 21:47,0b0d8abdb7,9.68,,,,,open
+lap2-300,src/vehicles/CarDamage.cpp,smell SetFlyingComponentModel is complex,2026-12-24 21:47,0b0d8abdb7,9.68,1,2026-12-24 21:48,edc5db5b48,10.0,kept
