@@ -574,22 +574,29 @@ MustLookForObstacles(CCam *cam, bool LastObscured)
 	return cam->m_bCollisionChecksOn || LastObscured;
 }
 
+static bool
+RaiseTargetOfCamOnString(CCam *cam, CVector &Target, float TargetHeight, CVector &EntityPos)
+{
+	bool UseEntityPos = false;
+	if(cam->Mode == CCam::MODE_CAM_ON_A_STRING){
+		UseEntityPos = true;
+		Target.z += TargetHeight/2.0f;
+		EntityPos = cam->CamTargetEntity->GetPosition();
+	}
+	return UseEntityPos;
+}
+
 // Move the cam to avoid clipping through buildings
 bool
 CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
 {
 	CVector Target = TargetCoors;
-	bool UseEntityPos = false;
 	CVector EntityPos;
 	static CColPoint colPoint;
 	static bool LastObscured = false;
 
 	RaiseTargetBehindCar(this, Target, TargetHeight);
-	if(Mode == MODE_CAM_ON_A_STRING){
-		UseEntityPos = true;
-		Target.z += TargetHeight/2.0f;
-		EntityPos = CamTargetEntity->GetPosition();
-	}
+	bool UseEntityPos = RaiseTargetOfCamOnString(this, Target, TargetHeight, EntityPos);
 
 	CVector TempSource = Source;
 
