@@ -83,9 +83,15 @@ DoesDriverFlee(CVehicle *vehicle, bool bFrightensDriver)
 }
 
 static bool
+IsNotPlayer(CEntity *entity)
+{
+	return entity != FindPlayerPed() && entity != FindPlayerVehicle();
+}
+
+static bool
 IsProtectedFrom(CVehicle *vehicle, CEntity *damagedBy)
 {
-	return vehicle->bOnlyDamagedByPlayer && (damagedBy != FindPlayerPed() && damagedBy != FindPlayerVehicle());
+	return vehicle->bOnlyDamagedByPlayer && (IsNotPlayer(damagedBy));
 }
 
 static void
