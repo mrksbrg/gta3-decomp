@@ -10,6 +10,15 @@
 #define MIN_PED_ROUTE_DISTANCE 23.8f
 
 static void
+AddBlockadesOfSector(CSector *pSector, CPedPathNode (*pathNodes)[40], CVector &vecSectorStartPos)
+{
+	CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], pathNodes, &vecSectorStartPos);
+	CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pathNodes, &vecSectorStartPos);
+	CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], pathNodes, &vecSectorStartPos);
+	CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], pathNodes, &vecSectorStartPos);
+}
+
+static void
 AddBlockades(CPedPathNode (*pathNodes)[40], CVector &vecSectorStartPos, const CVector2D &vecSectorEndPos)
 {
 	const int32 nStartX = Max(CWorld::GetSectorIndexX(vecSectorStartPos.x), 0);
@@ -19,10 +28,7 @@ AddBlockades(CPedPathNode (*pathNodes)[40], CVector &vecSectorStartPos, const CV
 	for (int32 y = nStartY; y <= nEndY; y++) {
 		for (int32 x = nStartX; x <= nEndX; x++) {
 			CSector *pSector = CWorld::GetSector(x, y);
-			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES], pathNodes, &vecSectorStartPos);
-			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_VEHICLES_OVERLAP], pathNodes, &vecSectorStartPos);
-			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS], pathNodes, &vecSectorStartPos);
-			CPedPath::AddBlockadeSectorList(pSector->m_lists[ENTITYLIST_OBJECTS_OVERLAP], pathNodes, &vecSectorStartPos);
+			AddBlockadesOfSector(pSector, pathNodes, vecSectorStartPos);
 		}
 	}
 }
