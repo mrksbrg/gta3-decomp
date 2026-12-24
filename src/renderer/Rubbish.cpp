@@ -107,6 +107,14 @@ AddSheetToBuffer(COneSheet *sheet, const CVector &pos, uint32 alpha)
 }
 
 static void
+TakeLookOfRestingSheet(CVector &pos, COneSheet *sheet, uint32 &alpha)
+{
+	pos = sheet->m_basePos;
+	if(!sheet->m_isVisible)
+		alpha = 0;
+}
+
+static void
 RenderSheetsOfType(int type, COneSheet *sheets, int rubbishVisibility)
 {
 	COneSheet *sheet;
@@ -119,9 +127,7 @@ RenderSheetsOfType(int type, COneSheet *sheets, int rubbishVisibility)
 		uint32 alpha = 128;
 		CVector pos;
 		if(sheet->m_state == 1){
-			pos = sheet->m_basePos;
-			if(!sheet->m_isVisible)
-				alpha = 0;
+			TakeLookOfRestingSheet(pos, sheet, alpha);
 		}else{
 			pos = sheet->m_animatedPos;
 			// Not fully visible during animation, calculate current alpha
