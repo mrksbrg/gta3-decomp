@@ -374,6 +374,22 @@ CMenuManager::DrawFrontEndNormal()
 }
 #else
 
+static void
+DrawCurrentScreen(CMenuManager *menuManager)
+{
+	switch (menuManager->m_nCurrScreen) {
+		case MENUPAGE_SKIN_SELECT:
+			menuManager->DrawPlayerSetupScreen();
+			break;
+		case MENUPAGE_KEYBOARD_CONTROLS:
+			menuManager->DrawControllerSetupScreen();
+			break;
+		default:
+			menuManager->Draw();
+			break;
+	}
+}
+
 void
 CMenuManager::DrawFrontEndNormal()
 {
@@ -546,17 +562,7 @@ CMenuManager::DrawFrontEndNormal()
 	RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
 	RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-	switch (m_nCurrScreen) {
-		case MENUPAGE_SKIN_SELECT:
-			DrawPlayerSetupScreen();
-			break;
-		case MENUPAGE_KEYBOARD_CONTROLS:
-			DrawControllerSetupScreen();
-			break;
-		default:
-			Draw();
-			break;
-	}
+	DrawCurrentScreen(this);
 
 	CFont::DrawFonts();
 
