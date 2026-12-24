@@ -224,6 +224,49 @@ IsActiveSkidmarkOf(const CSkidmark &skidmark, uintptr id)
 	return skidmark.m_state == 1 && skidmark.m_id == id;
 }
 
+static void
+ContinueSkidmark(CSkidmark &skidmark, const CVector &pos, CVector2D &fwd, bool *isBloody)
+{
+	if(skidmark.m_isBloody != *isBloody){
+		// Blood-status changed, end this one
+		StartFadingSkidmark(skidmark);
+		return;
+	}
+
+	skidmark.m_wasUpdated = true;
+
+	if(CTimer::GetTimeInMilliseconds() - skidmark.m_lastUpdate <= 100){
+		// Last update was recently, just change last coords
+		skidmark.m_pos[skidmark.m_last] = pos;
+		return;
+	}
+	skidmark.m_lastUpdate = CTimer::GetTimeInMilliseconds();
+
+	if(skidmark.m_last >= SKIDMARK_LENGTH-1){
+		// No space to continue, end it
+		StartFadingSkidmark(skidmark);
+		*isBloody = false;	// stpo blood marks at end
+		return;
+	}
+	skidmark.m_last++;
+
+	skidmark.m_pos[skidmark.m_last] = pos;
+
+	CVector2D right(skidmark.m_pos[skidmark.m_last].y - skidmark.m_pos[skidmark.m_last - 1].y,
+	                skidmark.m_pos[skidmark.m_last - 1].x - skidmark.m_pos[skidmark.m_last].x);
+
+	right.NormaliseSafe();
+	fwd.NormaliseSafe();
+	float turn = DotProduct2D(fwd, right);
+	turn = Abs(turn) + 1.0f;
+	skidmark.m_side[skidmark.m_last] = CVector(right.x, right.y, 0.0f) * turn * 0.125f;
+	if(skidmark.m_last == 1)
+		skidmark.m_side[0] = skidmark.m_side[1];
+
+	if(skidmark.m_last > 8)
+		*isBloody = false;	// stop blood marks after 8
+}
+
 void
 CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *isMuddy, bool *isBloody)
 {
@@ -241,44 +284,7 @@ CSkidmarks::RegisterOne(uintptr id, CVector pos, float fwdX, float fwdY, bool *i
 	if(i < NUMSKIDMARKS){
 		// Continue this one
 
-		if(aSkidmarks[i].m_isBloody != *isBloody){
-			// Blood-status changed, end this one
-			StartFadingSkidmark(aSkidmarks[i]);
-			return;
-		}
-
-		aSkidmarks[i].m_wasUpdated = true;
-
-		if(CTimer::GetTimeInMilliseconds() - aSkidmarks[i].m_lastUpdate <= 100){
-			// Last update was recently, just change last coords
-			aSkidmarks[i].m_pos[aSkidmarks[i].m_last] = pos;
-			return;
-		}
-		aSkidmarks[i].m_lastUpdate = CTimer::GetTimeInMilliseconds();
-
-		if(aSkidmarks[i].m_last >= SKIDMARK_LENGTH-1){
-			// No space to continue, end it
-			StartFadingSkidmark(aSkidmarks[i]);
-			*isBloody = false;	// stpo blood marks at end
-			return;
-		}
-		aSkidmarks[i].m_last++;
-
-		aSkidmarks[i].m_pos[aSkidmarks[i].m_last] = pos;
-
-		CVector2D right(aSkidmarks[i].m_pos[aSkidmarks[i].m_last].y - aSkidmarks[i].m_pos[aSkidmarks[i].m_last - 1].y,
-		                aSkidmarks[i].m_pos[aSkidmarks[i].m_last - 1].x - aSkidmarks[i].m_pos[aSkidmarks[i].m_last].x);
-
-		right.NormaliseSafe();
-		fwd.NormaliseSafe();
-		float turn = DotProduct2D(fwd, right);
-		turn = Abs(turn) + 1.0f;
-		aSkidmarks[i].m_side[aSkidmarks[i].m_last] = CVector(right.x, right.y, 0.0f) * turn * 0.125f;
-		if(aSkidmarks[i].m_last == 1)
-			aSkidmarks[i].m_side[0] = aSkidmarks[i].m_side[1];
-
-		if(aSkidmarks[i].m_last > 8)
-			*isBloody = false;	// stop blood marks after 8
+		ContinueSkidmark(aSkidmarks[i], pos, fwd, isBloody);
 		return;
 	}
 
