@@ -313,6 +313,21 @@ BurnUntilExplosion(CAutomobile *car)
 	}
 }
 
+static void
+FindContactSpeedsAndLeaveGround(CAutomobile *car, CVector *contactPoints, CVector *contactSpeeds)
+{
+	int i;
+
+	for(i = 0; i < 4; i++){
+		contactSpeeds[i] = car->GetSpeed(contactPoints[i]);
+		if(car->m_aGroundPhysical[i]){
+			// subtract movement of physical we're standing on
+			contactSpeeds[i] -= car->m_aGroundPhysical[i]->GetSpeed(car->m_aGroundOffset[i]);
+			car->m_aGroundPhysical[i] = nil;
+		}
+	}
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -675,14 +690,7 @@ CAutomobile::ProcessControl(void)
 					springDirections[i], contactPoints[i], contactSpeeds[i]);
 
 		// Get speed at contact points again
-		for(i = 0; i < 4; i++){
-			contactSpeeds[i] = GetSpeed(contactPoints[i]);
-			if(m_aGroundPhysical[i]){
-				// subtract movement of physical we're standing on
-				contactSpeeds[i] -= m_aGroundPhysical[i]->GetSpeed(m_aGroundOffset[i]);
-				m_aGroundPhysical[i] = nil;
-			}
-		}
+		FindContactSpeedsAndLeaveGround(this, contactPoints, contactSpeeds);
 
 
 		bool gripCheat = true;
