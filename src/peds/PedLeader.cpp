@@ -342,6 +342,17 @@ GetsOutOrLeavesLeader(CPed *ped)
 	return false;
 }
 
+static void
+SupportLeader(CPed *ped)
+{
+	if (ped->m_leader->m_nPedState == PED_ATTACK) {
+		AttackTargetOfLeader(ped);
+	} else {
+		WalkWithLeader(ped);
+		AttackThreatToLeader(ped);
+	}
+}
+
 void
 CPed::UpdateFromLeader(void)
 {
@@ -373,13 +384,7 @@ CPed::UpdateFromLeader(void)
 		if (IsLeaderDrivingAway(this)) {
 			EnterCarOfLeader(this);
 		} else if (CanKeepObjective(this)) {
-
-			if (m_leader->m_nPedState == PED_ATTACK) {
-				AttackTargetOfLeader(this);
-			} else {
-				WalkWithLeader(this);
-				AttackThreatToLeader(this);
-			}
+			SupportLeader(this);
 		} else {
 			FollowObjectiveOfLeader(this);
 		}
