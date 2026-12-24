@@ -266,4 +266,4 @@ lap2-264,src/weapons/WeaponFire.cpp,smell Fire is long and bumpy,2026-12-24 20:0
 lap2-265,src/peds/PedInvestigate.cpp,smell InvestigateEvent is long and deeply nested,2026-12-24 20:10,b7328d24f1,7.58,16,2026-12-24 20:12,4459dbaae3,7.83,kept
 lap2-266,src/peds/PedStartFight.cpp,smell The mean complexity of the functions is high,2026-12-24 20:12,ef8fe8297c,8.54,8,2026-12-24 20:14,1e117100c0,8.78,kept
 lap2-267,src/vehicles/CarHit.cpp,smell VehicleDamage is long and bumpy,2026-12-24 20:14,8acce2eccc,7.96,1,2026-12-24 20:14,ba60fdbc17,8.0,kept
-lap2-268,src/peds/PedLineUp.cpp,smell LineUpPedWithCar is long,2026-12-24 20:14,c594f56a6e,7.98,,,,,open
+lap2-268,src/peds/PedLineUp.cpp,smell LineUpPedWithCar is long,2026-12-24 20:14,c594f56a6e,7.98,1,2026-12-24 20:14,6b72caa5d5,8.0,kept
