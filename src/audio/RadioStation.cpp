@@ -392,16 +392,22 @@ cMusicManager::GetNextCarTuning()
 	return veh->m_nRadioStation;
 }
 
+static void
+StopPlayingTrack(cMusicManager *manager)
+{
+	if (manager->m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
+		manager->m_aTracks[manager->m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
+		manager->m_aTracks[manager->m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
+		SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
+		SampleManager.StopStreamedFile();
+	}
+}
+
 bool8
 cMusicManager::ChangeRadioChannel()
 {
 	if (m_nNextTrack != m_nPlayingTrack) {
-		if (m_nPlayingTrack < TOTAL_STREAMED_SOUNDS) {
-			m_aTracks[m_nPlayingTrack].m_nPosition = SampleManager.GetStreamedFilePosition();
-			m_aTracks[m_nPlayingTrack].m_nLastPosCheckTimer = CTimer::GetTimeInMillisecondsPauseMode();
-			SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-			SampleManager.StopStreamedFile();
-		}
+		StopPlayingTrack(this);
 		if (SampleManager.IsStreamPlaying())
 			return FALSE;
 		if (!SampleManager.StartStreamedFile(m_nNextTrack, GetTrackStartPos(m_nNextTrack)))
