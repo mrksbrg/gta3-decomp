@@ -190,10 +190,20 @@ CPed::ClearAttackByRemovingAnim(void)
 	weaponAssoc->SetDeleteCallback(FinishedAttackCB, this);
 }
 
+static void
+TakeNextGrenade(CPed *ped)
+{
+	CWeaponInfo *currentWeapon;
+
+	if (ped->GetWeapon()->m_nAmmoTotal > 0) {
+		currentWeapon = CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType);
+		ped->AddWeaponModel(currentWeapon->m_nModelId);
+	}
+}
+
 void
 CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 {
-	CWeaponInfo *currentWeapon;
 	CAnimBlendAssociation *newAnim;
 	CPed *ped = (CPed*)arg;
 
@@ -220,10 +230,7 @@ CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 
 			case ANIM_STD_WEAPON_THROW:
 			case ANIM_STD_THROW_UNDER:
-				if (ped->GetWeapon()->m_nAmmoTotal > 0) {
-					currentWeapon = CWeaponInfo::GetWeaponInfo(ped->GetWeapon()->m_eWeaponType);
-					ped->AddWeaponModel(currentWeapon->m_nModelId);
-				}
+				TakeNextGrenade(ped);
 				break;
 			default:
 				break;
