@@ -141,14 +141,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	ClearPointGunAt();
 #endif
 	bObjectiveCompleted = false;
-	if (IsTemporaryObjective(m_objective)) {
-		m_prevObjective = newObj;
-	} else {
-		if (m_objective != newObj)
-			SetStoredObjective();
-
-		m_objective = newObj;
-	}
+	ReplaceSimpleObjective(this, newObj);
 	
 	if (newObj == OBJECTIVE_GUARD_SPOT) {
 		m_vecSeekPosEx = dest;
