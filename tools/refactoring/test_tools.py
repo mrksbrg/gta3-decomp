@@ -839,6 +839,32 @@ class Replayed(unittest.TestCase):
             for f in (replayed.state, replayed.start_of, replayed.history):
                 f.cache_clear()
 
+    KEYS = ("bool\nf(int k)\n{\n\tone(k);\n\tswitch (k)\n\t{\n\tcase A:\n\t\tif (two(k))\n\t\t\treturn true;\n\t\tbreak;\n"
+            "\tcase B:\n\t\tif (three(k))\n\t\t\treturn true;\n\t\tbreak;\n\t}\n\treturn false;\n}\n")
+
+    def test_case_labels(self):
+        """`return E;` in a case is executed as often as the case was entered, if nothing falls into it."""
+        state = {n: "r1" if n in (7, 8, 10) else "r2" if n in (11, 12, 14) else "" if n in (9, 13) else "r1 r2" for n in range(1, 18)}
+        first = "\t\tif (two(k))\n\t\t\treturn true;\n\t\tbreak;\n"
+        second = "\t\tif (three(k))\n\t\t\treturn true;\n\t\tbreak;\n"
+        a, b = "return two(k);", "return three(k);"
+        both = self.KEYS.replace(first, "\t\t%s\n" % a).replace(second, "\t\t%s\n" % b)
+        self.assertEqual(self.go(both, state, self.KEYS), {a: "r1", b: "r2"})
+        # a case that nobody entered stays unknown
+        self.assertEqual(self.go(both, {n: "" if n == 11 else r for n, r in state.items()}, self.KEYS)[b], "")
+        # falling through before the step, or after it
+        falls = self.KEYS.replace(first, first.replace("\t\tbreak;\n", "\t\tfour(k);\n"))
+        self.assertEqual(self.go(falls.replace(second, "\t\t%s\n" % b).replace("two(k))\n\t\t\treturn true", "six(k))\n\t\t\tseven(k)"), state, falls)[b], "")
+        self.assertEqual(self.go(falls.replace(second, "\t\t%s\n" % b), state, self.KEYS)[b], "")
+        # another switch expression, the same label in two switches, a second label in front of it
+        self.assertEqual(self.go(both.replace("switch (k)", "switch (k + 1)"), state, self.KEYS)[b], "")
+        twice = lambda t: t.replace("\treturn false;", "\tswitch (k) {\n\tcase B:\n\t\tbreak;\n\t}\n\treturn false;")  # noqa: E731
+        self.assertEqual(self.go(twice(both), state, twice(self.KEYS))[b], "")
+        two = lambda t: t.replace("\tcase B:", "\tcase C:\n\tcase B:")  # noqa: E731
+        self.assertEqual(self.go(two(both), state, two(self.KEYS))[b], "")
+        # nothing known to reach the switch any more
+        self.assertEqual(self.go(both.replace("\tone(k);\n", "\tif (five(k))\n\t\treturn false;\n"), state, self.KEYS)[b], "")
+
     def test_newer_map(self):
         """A version that contains the commit of the newer map is followed from there. Others are
         followed from the first one, where a function that was gone for a while is unknown."""
@@ -1317,8 +1343,78 @@ class Step(unittest.TestCase):
         self.assertEqual(self.go("ok", recipe="S", untested="no score", windows=False), (0, False, False))
         self.assertIn("pending: a Windows computer", self.said)
 
+    def test_never_compiled_code_needs_identical_code(self):
+        import step
+        block = step.dead.APPROVED[0]
+        with mock.patch.object(step.dead, "check", mock.MagicMock(side_effect=step.dead.Refused("not on the list"))):
+            self.assertEqual(self.go("no mutants", recipe="N"), (1, False, False))
+        with mock.patch.object(step.dead, "check", lambda *a, **k: block):
+            self.assertEqual(self.go("no mutants", recipe="N"), (0, True, False))
+            self.assertEqual(self.go("no mutants", "it differs", recipe="N", lines=()), (1, True, False))  # no replay instead
+            self.assertEqual(self.go("no mutants", recipe="N", windows=False, lines=()), (0, False, False))
+            self.assertIn("pending: a Windows computer", self.said)
+            with mock.patch.object(step.subprocess, "run") as run:
+                self.go("no mutants", recipe="N", args=["--commit"])
+                commit = [c[0][0] for c in run.call_args_list if c[0][0][:2] == ["git", "commit"]][0]
+                self.assertIn("Approval: the owner, " + block.approved, commit[-1])
+
     def test_split_stays_refused(self):
         self.assertEqual(self.go("FAIL", recipe="S"), (1, False, False))
+
+
+class Dead(unittest.TestCase):
+    """Recipe N: only approved lines that no build setting compiles may go."""
+    TEXT = ("#ifndef PS2\n#define TIDY // f\nvoid\ng()\n{\n#ifndef TIDY\n\tzero();\n#endif\n}\n\nvoid\nf(int a)\n{\n#ifndef TIDY\n\tone(a);\n"
+            "#else\n\ttwo(a);\n#endif\n#ifdef PC\n\tthree(a);\n#endif\n}\n#if 0 // old\nvoid\nh()\n{\n\tfour();\n}\n#endif\n#endif\n")
+
+    def go(self, old, new, macro="TIDY", text=None, count=1, before=None):
+        import dead
+        self.assertEqual((before or self.TEXT).count(old), count)
+        try:
+            dead.compare(before or self.TEXT, (before or self.TEXT).replace(old, new), dead.Block("f" if macro else "h", "a.cpp", macro, text, "x"))
+        except dead.Refused as e:
+            return str(e)
+        return ""
+
+    IF = "#ifndef TIDY\n\tone(a);\n#else\n\ttwo(a);\n#endif\n"
+    OLD = "#if 0 // old\nvoid\nh()\n{\n\tfour();\n}\n#endif\n"
+
+    def test_dead_lines(self):
+        self.assertEqual(self.go(self.IF, "\ttwo(a);\n"), "")
+        self.assertEqual(self.go(self.IF, "#ifdef TIDY\n\ttwo(a);\n#endif\n"), "")
+        self.assertEqual(self.go(self.OLD, "", None, "h()"), "")
+        import dead
+        lines = dead.reader(dead.Block("f", "a.cpp", "TIDY", None, "x"))("a.cpp", self.TEXT).split("\n")
+        self.assertEqual((len(lines), lines[14], lines[16]), (self.TEXT.count("\n") + 1, "", "\ttwo(a);"))
+
+    def test_everything_else(self):
+        self.assertIn("line 17 is compiled", self.go(self.IF, ""))  # the compiled half too
+        self.assertIn("is compiled", self.go("#ifdef PC\n\tthree(a);\n#endif\n", ""))  # another setting compiles it
+        self.assertIn("outside f", self.go("#ifndef TIDY\n\tzero();\n#endif\n", ""))
+        self.assertIn("a new line", self.go("\tone(a);\n", "\tfive(a);\n"))
+        self.assertIn("nothing is deleted", self.go("a", "a", count=self.TEXT.count("a")))
+        self.assertTrue(self.go(self.OLD, "", None, "k()"))  # another #if 0 than the approved one
+        self.assertTrue(self.go("#define TIDY // f\n", ""))  # still used
+        self.assertIn("may not be defined", self.go(self.IF, "\ttwo(a);\n", before="#ifdef X\n#define TIDY\n#endif\n" + self.TEXT.replace("#define TIDY // f\n", "")))
+        self.assertIn("more than a test", self.go("three", "x", before=self.TEXT.replace("#ifdef PC", "#if defined(PC) || defined(TIDY)")))
+
+    def test_list(self):
+        import dead
+        texts = {"HEAD": self.TEXT, "tip": self.TEXT.replace(self.IF, "\ttwo(a);\n")}
+        found = {}
+
+        def git(*a):
+            return texts[a[1].split(":")[0]] if a[0] == "show" else found.get(a[-3] if "include" not in " ".join(a) else "include", None)
+        with mock.patch.object(dead.guard, "git", git), mock.patch.object(dead.splits, "root", lambda f, tip=None: "old.cpp"):
+            with self.assertRaisesRegex(dead.Refused, "on the list"):
+                dead.check(["a.cpp"], tip="tip")
+            with mock.patch.object(dead, "APPROVED", (dead.Block("f", "old.cpp", "TIDY", None, "x"),)):
+                self.assertEqual(dead.check(["a.cpp"], tip="tip").function, "f")
+                with self.assertRaisesRegex(dead.Refused, "one file"):
+                    dead.check(["a.cpp", "b.cpp"], tip="tip")
+                with mock.patch.object(dead, "elsewhere", mock.MagicMock(side_effect=dead.Refused("TIDY is also in b.h"))):
+                    with self.assertRaisesRegex(dead.Refused, "also in b.h"):
+                        dead.check(["a.cpp"], tip="tip")
 
 
 class Calls(unittest.TestCase):

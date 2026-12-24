@@ -221,6 +221,26 @@ file. A file's 50% bar stays that of the original.
 
 ---
 
+## Recipe N - Never-Compiled Code
+
+**Use when:** a function is large because of code that no build setting compiles.
+
+**Only for blocks that the owner has approved.** They are listed in `APPROVED` in
+`tools/refactoring/dead.py`; at the moment two: the `#if 0` version of
+`CStreaming::LoadAllRequestedModels`, and what `TIDY_UP_PBP` switches off in
+`CMenuManager::ProcessButtonPresses`. Another block needs a new approval first.
+
+**How:** delete the lines, with the `#` lines of this one condition. Add nothing and change nothing
+else. Then `step.py --recipe N --function CMenuManager::ProcessButtonPresses --commit`.
+
+It passes only if the macro is defined in that same file and nothing else can decide it, if the file
+is the same line by line once the condition is decided, and if the compiled code is identical. A
+replay does not count instead. `python tools/refactoring/dead.py` says beforehand whether it fits.
+Delete within the approved function only: another function's `#ifdef TIDY_UP_PBP` stays, and so
+does the `#define` while something uses it.
+
+---
+
 ## Recipe A - Argument Structs
 
 **Use when:** *Excess Number of Function Arguments*: five or more.
@@ -496,3 +516,6 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 09:35 | win | Recipe G: `if(E) return true; break;` may become `return E;` under four conditions. | Asked for by a lane; the plain `return` is one path less to read. |
 | 2026-12-24 09:35 | win | One more short run (120 in all): everything that scripts put on the screen and the radar, from markers in all colours to the pager. | It executes 537 more places in the code (51,677 to 52,214 of 78,806), most of them in `Hud.cpp`, `Messages.cpp`, `Radar.cpp` and `Pager.cpp`. It repeats exactly, also with disturbed timing. |
 | 2026-12-24 09:42 | win | In the newer coverage map, a run counts when the clang build plays the same game, also if the hash of its 2D draws differs while their number is the same. | Clang rounds some coordinates otherwise. In 16 of the 17 runs left out so far, today's master and the original play exactly the same when both are built with clang. Eleven of them differ only in that hash and count now; six stay out. |
+| 2026-12-24 10:10 | win | `replayed.py`: a `case` label counts as reached as before if it is alone on its line and there once, its `switch` is the same and is reached, and nothing falls through into it. | `return E;` for `if(E) return true; break;` was refused although runs enter the case. Cases that no run enters are still refused. |
+| 2026-12-24 10:10 | win | Recipe N: delete never-compiled code, from a fixed list of approved blocks, with identical code only. | The owner approved two blocks. |
+| 2026-12-24 10:10 | win | In the first coverage map, the two cheat runs `s64` no longer prove that a line is executed. | They play otherwise when the original is built with clang, and were missing in the list of such runs since 09:31. |
