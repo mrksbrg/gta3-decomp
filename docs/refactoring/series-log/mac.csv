@@ -59,3 +59,4 @@ mac-057,src/control/CarCtrlWeave.cpp,smell nested and complex functions,2026-12-
 mac-058,src/renderer/ShadowsStatic.cpp,smell nested and complex functions,2026-12-24 03:33,55d450759f,7.93,3,2026-12-24 03:33,294f70a168,8.43,kept
 mac-059,src/control/CarCtrlPath.cpp,smell nested and complex functions,2026-12-24 03:33,806b0bae9a,8.42,3,2026-12-24 03:33,4eafc1f75d,8.45,kept
 mac-060,src/renderer/ParticleAdd.cpp,smell nested and complex functions,2026-12-24 03:36,17c0a286f5,8.07,1,2026-12-24 03:36,3a03c14a10,8.09,kept
+mac-061,src/renderer/ParticleRender.cpp,smell nested and complex functions,2026-12-24 03:36,a52d6dcf12,7.81,,,,,open
