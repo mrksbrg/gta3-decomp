@@ -88,19 +88,19 @@ CSkidmarks::Update(void)
 	for(i = 0; i < NUMSKIDMARKS; i++){
 		switch(aSkidmarks[i].m_state){
 		case 1:
-			if(!aSkidmarks[i].m_wasUpdated){
-				// Didn't continue this one last time, so finish it and set fade times
-				aSkidmarks[i].m_state = 2;
-				if(aSkidmarks[i].m_last < 4){
-					aSkidmarks[i].m_fadeStart = t1;
-					aSkidmarks[i].m_fadeEnd = t2;
-				}else if(aSkidmarks[i].m_last < 9){
-					aSkidmarks[i].m_fadeStart = t2;
-					aSkidmarks[i].m_fadeEnd = t3;
-				}else{
-					aSkidmarks[i].m_fadeStart = t3;
-					aSkidmarks[i].m_fadeEnd = t4;
-				}
+			if(aSkidmarks[i].m_wasUpdated)
+				break;
+			// Didn't continue this one last time, so finish it and set fade times
+			aSkidmarks[i].m_state = 2;
+			if(aSkidmarks[i].m_last < 4){
+				aSkidmarks[i].m_fadeStart = t1;
+				aSkidmarks[i].m_fadeEnd = t2;
+			}else if(aSkidmarks[i].m_last < 9){
+				aSkidmarks[i].m_fadeStart = t2;
+				aSkidmarks[i].m_fadeEnd = t3;
+			}else{
+				aSkidmarks[i].m_fadeStart = t3;
+				aSkidmarks[i].m_fadeEnd = t4;
 			}
 			break;
 		case 2:
