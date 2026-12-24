@@ -172,11 +172,17 @@ IsAfraidOfWalker(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heLoo
 	return !weAreMissionChar && heLooksToUs && ped->m_pedStats->m_fear > 100 - collideWith->m_pedStats->m_temper;
 }
 
+static bool
+MayDislikePed(CPed *ped, CPed *collideWith)
+{
+	return ped->m_nPedType != collideWith->m_nPedType || ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE;
+}
+
 static void
 ReactWhileStanding(CPed *ped, CPed *collideWith, bool weAreMissionChar, bool heLooksToUs)
 {
 	int waitTime;
-	if (ped->m_nPedType != collideWith->m_nPedType || ped->m_nPedType == PEDTYPE_CIVMALE || ped->m_nPedType == PEDTYPE_CIVFEMALE) {
+	if (MayDislikePed(ped, collideWith)) {
 
 		if (IsAfraidOfWalker(ped, collideWith, weAreMissionChar, heLooksToUs)) {
 
