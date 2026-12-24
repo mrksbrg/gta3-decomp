@@ -353,6 +353,19 @@ MoveTowardsSpeed(CHeli *heli, const CVector2D &targetSpeed)
 	heli->GetMatrix().GetPosition().y += heli->m_vecMoveSpeed.y*CTimer::GetTimeStep();
 }
 
+static void
+ChooseSpeed(CHeli *heli, float fTargetDist, float &speed)
+{
+	if(fTargetDist > 100.0f)
+		speed = 1.0f;
+	else if(fTargetDist > 75.0f)
+		speed = 0.7f;
+	else
+		speed = 0.4f;
+	if(IsHoldingPosition(heli))
+		speed = 0.0f;
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -502,14 +515,7 @@ CHeli::ProcessControl(void)
 
 	// Find xy speed
 	float speed;
-	if(fTargetDist > 100.0f)
-		speed = 1.0f;
-	else if(fTargetDist > 75.0f)
-		speed = 0.7f;
-	else
-		speed = 0.4f;
-	if(IsHoldingPosition(this))
-		speed = 0.0f;
+	ChooseSpeed(this, fTargetDist, speed);
 
 	if(fTargetDist != 0.0f)
 		vTargetDist /= fTargetDist;
