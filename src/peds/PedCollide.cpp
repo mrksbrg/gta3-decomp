@@ -89,6 +89,16 @@ LetNearestCrossFirst(CPed *ped, CPed *collideWith, float seekPosDist, int &waitT
 	}
 }
 
+static bool
+HasReasonToAvoidFight(CPed *ped, CPed *collideWith, bool weAreMissionChar)
+{
+	return ped->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED
+		|| weAreMissionChar
+		|| collideWith->m_nPedType == PEDTYPE_CIVFEMALE
+		|| collideWith->m_nPedType == ped->m_nPedType
+		|| collideWith->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -142,11 +152,7 @@ CPed::CollideWithPed(CPed *collideWith)
 							}
 						} else {
 							if (m_pedStats->m_temper <= m_pedStats->m_fear
-								|| GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED
-								|| weAreMissionChar
-								|| collideWith->m_nPedType == PEDTYPE_CIVFEMALE
-								|| collideWith->m_nPedType == m_nPedType
-								|| collideWith->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
+								|| HasReasonToAvoidFight(this, collideWith, weAreMissionChar)) {
 								SetDirectionToWalkAroundObject(collideWith);
 								Say(SOUND_PED_CHAT);
 							} else {
