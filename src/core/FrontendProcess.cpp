@@ -124,6 +124,15 @@ FindClickedMouseButton()
 		MouseButtonJustClicked = rsMOUSEX2BUTTON;
 }
 
+static void
+FinishEditingName(CMenuManager *menu)
+{
+	if (*pEditString == 0)
+		strcpy(pEditString, "NoName");
+	pEditString = nil;
+	menu->SaveSettings();
+}
+
 void
 CMenuManager::Process(void)
 {
@@ -193,10 +202,7 @@ CMenuManager::Process(void)
 
 		// Set binding keys.
 		if (pEditString && CPad::EditString(pEditString, 0) == nil) {
-			if (*pEditString == 0)
-				strcpy(pEditString, "NoName");
-			pEditString = nil;
-			SaveSettings();
+			FinishEditingName(this);
 		}
 
 		if (m_bWaitingForNewKeyBind) {
