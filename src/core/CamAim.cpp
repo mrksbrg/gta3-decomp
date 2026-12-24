@@ -106,7 +106,7 @@ ResetWeaponCam(CCam *cam, bool &FailedTestTwelveFramesAgo)
 }
 
 static void
-TestBesideAim(CCam *cam, bool &FailedTestTwelveFramesAgo)
+TestBothSidesOfAim(CCam *cam, bool &FailedTestTwelveFramesAgo)
 {
 	CVector TestPoint;
 	FindAimTestPoint(cam, TestPoint);
@@ -133,21 +133,7 @@ TestAimForWalls(CCam *cam, const CVector &TargetCoors, bool &FailedTestTwelveFra
 			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
 			FailedTestTwelveFramesAgo = true;
 		}else{
-			CVector TestPoint;
-			FindAimTestPoint(cam, TestPoint);
-			if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
-				RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-				FailedTestTwelveFramesAgo = true;
-			}else{
-				TestPoint.x = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Cos(cam->Beta - DEGTORAD(35.0f)) + cam->Source.x;
-				TestPoint.y = 3.0f * Cos(cam->Alpha - DEGTORAD(20.0f)) * Sin(cam->Beta - DEGTORAD(35.0f)) + cam->Source.y;
-				TestPoint.z = 3.0f * Sin(cam->Alpha - DEGTORAD(20.0f)) + cam->Source.z;
-				if(!CWorld::GetIsLineOfSightClear(TestPoint, cam->Source, true, true, false, true, false, true, true)){
-					RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-					FailedTestTwelveFramesAgo = true;
-				}else
-					FailedTestTwelveFramesAgo = false;
-			}
+			TestBothSidesOfAim(cam, FailedTestTwelveFramesAgo);
 		}
 	}
 }
@@ -201,14 +187,7 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	Front.Normalise();
 	Source += Front*0.4f;
 
-	if(m_bCollisionChecksOn){
-		if(!CWorld::GetIsLineOfSightClear(TargetCoors, Source, true, true, false, true, false, true, true)){
-			RwCameraSetNearClipPlane(Scene.camera, 0.4f);
-			FailedTestTwelveFramesAgo = true;
-		}else{
-			TestBesideAim(this, FailedTestTwelveFramesAgo);
-		}
-	}
+	TestAimForWalls(this, TargetCoors, FailedTestTwelveFramesAgo);
 
 	StepBackFromAim(this, FailedTestTwelveFramesAgo);
 }
