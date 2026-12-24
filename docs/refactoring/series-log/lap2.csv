@@ -278,4 +278,4 @@ lap2-276,src/objects/ParticleObjectUpdate.cpp,smell UpdateClose is long,2026-12-
 lap2-277,src/peds/PedLeader.cpp,smell UpdateFromLeader has many paths,2026-12-24 20:26,b29645be6b,9.28,2,2026-12-24 20:26,1573b71d72,9.58,kept
 lap2-278,src/peds/PedGang.cpp,smell RegisterThreatWithGangPeds is deeply nested,2026-12-24 20:36,c99a0f38ae,9.24,1,2026-12-24 20:36,5c76369ee1,9.84,kept
 lap2-279,src/peds/PedPointGun.cpp,smell ClearAttack and FinishedAttackCB are complex,2026-12-24 20:36,55ce8a9989,8.95,3,2026-12-24 20:38,bdf0186c67,9.38,kept
-lap2-280,src/peds/PedGetInCar.cpp,smell PedAnimGetInCB is bumpy,2026-12-24 20:38,13bbfe3456,9.43,,,,,open
+lap2-280,src/peds/PedGetInCar.cpp,smell PedAnimGetInCB is bumpy,2026-12-24 20:38,13bbfe3456,9.43,1,2026-12-24 20:38,43c42307e2,9.53,kept
