@@ -254,6 +254,23 @@ MarkTarget(CPlayerPed *player)
 	player->m_bHasLockOnTarget = player->m_pPointGunAt != nil;
 }
 
+static void
+AttackWithSelectedWeapon(CPlayerPed *player, CPad *padUsed, CWeaponInfo *weaponInfo)
+{
+	if (player->m_nSelectedWepSlot == player->m_currentWeapon) {
+		if (player->m_pPointGunAt) {
+#ifdef FREE_CAM
+			if (CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE && player->m_fMoveSpeed < 1.0f)
+				player->StartFightAttack(padUsed->GetWeapon());
+			else
+#endif
+				player->SetAttack(player->m_pPointGunAt);
+		} else {
+			AttackWithoutTarget(player, padUsed);
+		}
+	}
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -279,18 +296,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	}
 
 	if (IsAttackPressed(this, padUsed)) {
-		if (m_nSelectedWepSlot == m_currentWeapon) {
-			if (m_pPointGunAt) {
-#ifdef FREE_CAM
-				if (CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE && m_fMoveSpeed < 1.0f)
-					StartFightAttack(padUsed->GetWeapon());
-				else
-#endif
-					SetAttack(m_pPointGunAt);
-			} else {
-				AttackWithoutTarget(this, padUsed);
-			}
-		}
+		AttackWithSelectedWeapon(this, padUsed, weaponInfo);
 	} else {
 		StopAttacking(this);
 	}
