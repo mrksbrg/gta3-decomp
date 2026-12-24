@@ -25,13 +25,10 @@
 #include "Zones.h"
 #include "Cranes.h"
 
-void
-CPed::SetFormation(eFormation type)
+static void
+CheckFormation(CPed *ped)
 {
-	// FIX: Formations in GetFormationPosition were in range 1-8, whereas in here it's 0-7.
-	//      To not change the behaviour, range in here tweaked by 1 with the use of enum.
-
-	switch (m_pedFormation) {
+	switch (ped->m_pedFormation) {
 		case FORMATION_REAR:
 		case FORMATION_REAR_LEFT:
 		case FORMATION_REAR_RIGHT:
@@ -45,6 +42,15 @@ CPed::SetFormation(eFormation type)
 			Error("Unknown formation type, PedAI.cpp");
 			break;
 	}
+}
+
+void
+CPed::SetFormation(eFormation type)
+{
+	// FIX: Formations in GetFormationPosition were in range 1-8, whereas in here it's 0-7.
+	//      To not change the behaviour, range in here tweaked by 1 with the use of enum.
+
+	CheckFormation(this);
 	m_pedFormation = type;
 }
 
