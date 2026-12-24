@@ -308,15 +308,6 @@ PlayEcho(CPed *ped)
 	}
 }
 
-static void
-ReachWithArm(CPed *ped, CWeaponInfo *ourWeapon)
-{
-	if (ourWeapon->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
-		ped->m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
-	else
-		ped->m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
-}
-
 void
 CPed::Attack(void)
 {
@@ -402,7 +393,10 @@ CPed::Attack(void)
 	animStart = ourWeapon->m_fAnimLoopStart;
 	weaponAnimTime = weaponAnimAssoc->currentTime;
 	if (weaponAnimTime > animStart && weaponAnimTime - weaponAnimAssoc->timeStep <= animStart) {
-		ReachWithArm(this, ourWeapon);
+		if (ourWeapon->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM))
+			m_pedIK.m_flags |= CPedIK::AIMS_WITH_ARM;
+		else
+			m_pedIK.m_flags &= ~CPedIK::AIMS_WITH_ARM;
 	}
 
 	if (weaponAnimTime <= delayBetweenAnimAndFire || weaponAnimTime - weaponAnimAssoc->timeStep > delayBetweenAnimAndFire || !weaponAnimAssoc->IsRunning()) {
