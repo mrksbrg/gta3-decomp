@@ -246,6 +246,15 @@ FightWithShoppingBags(float fightingPedDist, int &nextFightMove)
 		nextFightMove = FIGHTMOVE_ROUNDHOUSE;
 }
 
+static void
+FightWithFistsOnly(float fightingPedDist, int &nextFightMove)
+{
+	if (fightingPedDist >= 1.3f)
+		nextFightMove = FIGHTMOVE_SHUFFLE_F;
+	else
+		nextFightMove = FIGHTMOVE_PUNCHJAB;
+}
+
 void
 CPed::Fight(void)
 {
@@ -460,10 +469,7 @@ CPed::Fight(void)
 				FightWithShoppingBags(fightingPedDist, nextFightMove);
 
 			} else if (punchOnly) {
-				if (fightingPedDist >= 1.3f)
-					nextFightMove = FIGHTMOVE_SHUFFLE_F;
-				else
-					nextFightMove = FIGHTMOVE_PUNCHJAB;
+				FightWithFistsOnly(fightingPedDist, nextFightMove);
 
 			} else if (fightingPedDist >= 3.0f) {
 				nextFightMove = FIGHTMOVE_STDPUNCH;
