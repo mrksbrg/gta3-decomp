@@ -238,6 +238,9 @@ class Identical(unittest.TestCase):
     def test_asserts_keep_their_text(self):
         text = b'#line 5 "x.cpp"\nre3_assert("a == \\"b\\"", "f:\\\\x.cpp", 5, __FUNCTION__), n = 5;\n'
         self.assertEqual(identical.neutral(text), b're3_assert("a == \\"b\\"", "",0, __FUNCTION__), n = 5;\n')
+        # the line number that librw puts into a text; another text with a number stays as it is
+        text = b'm = New(3, 4, "file: " "R\\\\a.cpp" " line: " "369");\nf("line: " "12");\n'
+        self.assertEqual(identical.neutral(text), text.replace(b"369", b"0"))
 
     def test_visible_lines(self):
         text = b'#line 3 "C:\\\\t\\\\src\\\\a.h"\nint a;\n\nint b;\n#line 1 "C:\\\\other.h"\nint c;\n'
