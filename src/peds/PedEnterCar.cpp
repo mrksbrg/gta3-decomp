@@ -37,6 +37,15 @@ IsCarJackedOrPedAnimated(CPed *ped, CVehicle *car)
 	return car->bIsBeingCarJacked || ped->m_pVehicleAnim;
 }
 
+static bool
+CannotEnterCar(CPed *ped, CVehicle *car, uint8 doorFlag, const eDoors &door)
+{
+	return IsUnableToEnterCar(ped)
+		|| IsDoorInUse(car, doorFlag)
+		|| IsCarJackedOrPedAnimated(ped, car)
+		|| doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door);
+}
+
 void
 CPed::SetEnterCar(CVehicle *car, uint32 unused)
 {
@@ -67,10 +76,7 @@ CPed::SetEnterCar(CVehicle *car, uint32 unused)
 				doorFlag = CAR_DOOR_FLAG_UNKNOWN;
 				break;
 		}
-		if (IsUnableToEnterCar(this)
-			|| IsDoorInUse(car, doorFlag)
-			|| IsCarJackedOrPedAnimated(this, car)
-			|| doorFlag && !car->IsDoorReady(door) && !car->IsDoorFullyOpen(door))
+		if (CannotEnterCar(this, car, doorFlag, door))
 			SetMoveState(PEDMOVE_STILL);
 		else
 			SetEnterCar_AllClear(car, m_vehDoor, doorFlag);
