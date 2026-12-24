@@ -165,6 +165,24 @@ ResetIdleAndTarget(CCamera *camera)
 	camera->m_bGarageFixedCamPositionSet = false;
 }
 
+static void
+InitFadeForRestart(CCamera *camera)
+{
+#ifdef PS2_MENU
+	if ( !TheMemoryCard.m_bWantToLoad && !FrontEndMenuManager.m_bWantToRestart )
+#else
+	if(!FrontEndMenuManager.m_bWantToRestart)
+#endif
+		ResetFade(camera);
+	camera->m_bMoveCamToAvoidGeom = false;
+#ifdef PS2_MENU
+	if ( TheMemoryCard.m_bWantToLoad || FrontEndMenuManager.m_bWantToRestart )
+#else
+	if(FrontEndMenuManager.m_bWantToRestart)
+#endif
+		camera->m_bMoveCamToAvoidGeom = true;
+}
+
 void
 CCamera::Init(void)
 {
@@ -202,19 +220,7 @@ CCamera::Init(void)
 	PlayerExhaustion = 1.0f;
 	DebugCamMode = CCam::MODE_NONE;
 	m_PedOrientForBehindOrInFront = 0.0f;
-#ifdef PS2_MENU
-	if ( !TheMemoryCard.m_bWantToLoad && !FrontEndMenuManager.m_bWantToRestart )
-#else
-	if(!FrontEndMenuManager.m_bWantToRestart)
-#endif
-		ResetFade(this);
-	m_bMoveCamToAvoidGeom = false;
-#ifdef PS2_MENU
-	if ( TheMemoryCard.m_bWantToLoad || FrontEndMenuManager.m_bWantToRestart )
-#else
-	if(FrontEndMenuManager.m_bWantToRestart)
-#endif
-		m_bMoveCamToAvoidGeom = true;
+	InitFadeForRestart(this);
 	m_bStartingSpline = false;
 	m_iTypeOfSwitch = INTERPOLATION;
 	m_bUseScriptZoomValuePed = false;
