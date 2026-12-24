@@ -87,3 +87,8 @@ Results only, oldest first. `passed`: keep. `refused` or `failed`: must be rever
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..8af7085e8fa8d5698d9f3781dbe6b2f1aedb9f81` | 862 commits | all 112 runs, merged with e815e5f42a | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..7dae04fc083120c44d883b309411a1b7ed1bdc13` | 976 commits | all 112 runs, merged with dafd4874e9 | passed |
 | `283cccdd2beefa80f0f9ba2864e6fc8966d82fb7..7dae04fc083120c44d883b309411a1b7ed1bdc13` | 976 commits | all 112 runs, merged with master only | passed |
+| `182393b354716537c0cc555d9fab584bba8f9d00` | refactor(WeaponImpact): simplify CWeapon::DoBulletImpact | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
+| `239413fd86a362c0016154dd2dcc1178271e0600` | refactor(VehicleDamage): simplify MakeOccupantsFlee | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
+| `32e3e8c7d1e6354f825bae0644e5eb8e8a1786be` | refactor(PedFightStrike): simplify CPed::FightStrike | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
+| `95b67f195681024a4b5e4cb6685680a0df9e3e62` | refactor(CarRender): simplify CAutomobile::Render | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |
+| `ae985a5828928b15f60b8b307ab332dee9e37d46` | refactor(CarRender): simplify CAutomobile::Render | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |

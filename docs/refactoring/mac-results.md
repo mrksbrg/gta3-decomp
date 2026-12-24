@@ -766,3 +766,4 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `81af40a15032dcb7c6f0685ce0eba2b6f1951328` | refactor(SceneEdit): simplify CSceneEdit::ProcessCommand | text and compiled code | refused: not the same code in src/control/SceneEdit.cpp: CSceneEdit::ProcessCommand differs |
 | `f155d71b1b8572f449490d0d313bb66ead389b03` | refactor(Renderer): simplify CRenderer::SetupEntityVisibility | text and compiled code | refused: not the same code in src/renderer/Renderer.cpp: RequestOrHide is new; CRenderer::SetupEntityVisibility differs |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..dafd4874e9c60fd0d1964037ce6e6a9603c2e0e1` | 588 commits | all 112 runs, merged with 7dae04fc08 | passed |
+| `7facb43116c12576a803087be32602e80f2139ac` | refactor(screendroplets): simplify ScreenDroplets::MoveDrop | replayed lines, checked again | refused: replayed lines, but no run that counts executes them, and the compiled code differs |

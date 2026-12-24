@@ -1417,6 +1417,32 @@ class Lanes(unittest.TestCase):
         self.assertIn("not identical, but runs execute all its 3 lines | passed", self.results("mac"))
         self.assertIn(" PASSED: campaign/mac-01", self.results("mac"))
 
+    def test_replayed_lines_are_checked_again(self):
+        """With the tools of this round, not those the lane had; and nothing says PASSED then."""
+        self.lane("campaign/lap2-01", "one\n\n\n\n\nL2\n")
+        self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: pending\nEvidence: replayed lines, 3 changed or added lines, x")
+        self.assertEqual(self.combine("campaign/lap1-01", lines="runs execute all its 3 lines")[0], 0)
+        self.assertFalse(self.compared.called)
+        self.assertIn(" PASSED: campaign/lap1-01", self.results("lap1"))
+        # its range has passed, and a step in it is refused later: the next round knows
+        gate.note("lap1", c, "refactor(a): x", "replayed lines, checked again", "refused: no run")
+        before = self.results("lap1").count(" PASSED: ")
+        self.assertEqual(self.combine("campaign/lap1-01", "campaign/lap2-01")[0], 1)
+        self.assertEqual(self.results("lap1").count(" PASSED: "), before)
+        self.assertIn(" PLAYED, BUT NOT READY: campaign/lap1-01", self.results("lap1"))
+        self.assertIn(" NOT READY: campaign/lap1-01", self.results("lap1"))
+        self.assertIn(" PASSED: ", self.results("lap2"))
+
+    def test_replayed_lines_that_no_longer_hold(self):
+        self.git("checkout", "-q", "-B", "campaign/lap1-01", "shared")
+        self.write("src/a.cpp", "L1\n\n\n\n\ntwo\n")
+        c = self.commit("refactor(a): x\n\nReplay: pending\nEvidence: replayed lines, 3 changed or added lines, x")
+        self.assertEqual(self.combine("campaign/lap1-01", differ=[(c, "f differs")])[0], 1)
+        self.assertNotIn("PASSED", self.results("lap1"))
+        self.assertIn("it is not certain that runs execute all its lines", self.results("lap1"))
+
     def test_split_lists_of_two_lanes_merge(self):
         self.write("docs/refactoring/splits.csv", "new_file,original,before\nsrc/old.cpp,src/a.cpp,1\n")
         self.commit("an old list")
