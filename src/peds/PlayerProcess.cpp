@@ -118,13 +118,19 @@ RunSpeedTimer(CPlayerPed *player)
 }
 
 static void
+StopSpeedTimer(CPlayerPed *player)
+{
+	player->m_nSpeedTimer = 0;
+	player->m_bSpeedTimerFlag = false;
+}
+
+static void
 CheckHowLongPlayerStandsStill(CPlayerPed *player)
 {
 	if (player->m_vecMoveSpeed.Magnitude2D() < 0.1f) {
 		RunSpeedTimer(player);
 	} else {
-		player->m_nSpeedTimer = 0;
-		player->m_bSpeedTimerFlag = false;
+		StopSpeedTimer(player);
 	}
 }
 
