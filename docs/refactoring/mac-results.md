@@ -15,6 +15,8 @@ Pickups, Replay, Darkel, Phones, Record and RoadBlocks. Lane win has steps in th
 
 ## Rounds, newest first
 
+- 2026-12-24 01:02 PASSED: campaign/mac-04 at 66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5, merged with master b8e6ab6d7039f75319cab05de28eb647f0b6339e, 91 of 91
+- 2026-12-24 01:02 PASSED: campaign/lap2-03 at 4c0b9a7751 and campaign/mac-04 at 66d4cb321f, merged together with master b8e6ab6d70, 91 of 91
 - 2026-12-24 00:36 NOT READY: campaign/mac-04 at c4599a92d8ebdbd7cb09f58992a15197a78f90cc passed 91 of 91, but holds the commits to undo above or below this line
 - 2026-12-24 00:36 PASSED: campaign/lap2-04 at b91f531166 and campaign/mac-04 at c4599a92d8, merged together with master b8e6ab6d70, 91 of 91
 - 2026-12-24 00:32 FAILED: undo b779e0cb8d60bec06f60c4ea72ada9ef4b9f96da, refused: not the same code in src/control/Script5.cpp: CTheScripts::SaveAllScripts differs; SaveContactsAndCollectives is new
@@ -409,3 +411,6 @@ the function is executed by some run. A passed replay says nothing about the oth
 | `1288638694ae9e0fa4003f68f5ea02d8ed2d626b` | refactor(Script5): simplify CTheScripts::LoadAllScripts | text and compiled code | refused: not the same code in src/control/Script5.cpp: CTheScripts::LoadAllScripts differs; LoadContactsAndCollectives is new |
 | `b779e0cb8d60bec06f60c4ea72ada9ef4b9f96da` | refactor(Script5): simplify CTheScripts::SaveAllScripts | text and compiled code | refused: not the same code in src/control/Script5.cpp: CTheScripts::SaveAllScripts differs; SaveContactsAndCollectives is new |
 | `7856e93a04ce985ad24860d1dfa06d93e644458d..c4599a92d8ebdbd7cb09f58992a15197a78f90cc` | 90 commits | all 91 runs, merged with b91f531166 | passed |
+| `5797605e71422a7c5724cce9579b8229cad4b2dd` | refactor(SceneEditSelect): simplify ChooseActorWithPad | identical code | passed |
+| `66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5` | refactor(SceneEditSelect): simplify ChooseVehicleWithPad | identical code | passed |
+| `7856e93a04ce985ad24860d1dfa06d93e644458d..66d4cb321f3fa12c0df2d341aa769e0fd36e3bc5` | 100 commits | all 91 runs, merged with 4c0b9a7751 | passed |
