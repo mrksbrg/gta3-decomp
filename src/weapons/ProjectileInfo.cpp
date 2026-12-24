@@ -119,6 +119,31 @@ AddRocketSmoke(int i)
 	}
 }
 
+static void
+FlyUntilHit(int i)
+{
+	if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
+		CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+		CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
+		if (HasProjectileHit(pos, i)) {
+			CProjectileInfo::RemoveProjectile(&gaProjectileInfo[i], CProjectileInfo::ms_apProjectile[i]);
+		}
+		CWorld::pIgnoreEntity = nil;
+	} else if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV) {
+		CVector pos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
+		CWorld::pIgnoreEntity = CProjectileInfo::ms_apProjectile[i];
+
+		if (gaProjectileInfo[i].m_pSource == nil 
+			|| ((gaProjectileInfo[i].m_vecPos - gaProjectileInfo[i].m_pSource->GetPosition()).MagnitudeSqr() >= 2.0f))
+		{
+			if (HasProjectileHit(pos, i)) {
+				CProjectileInfo::RemoveProjectile(&gaProjectileInfo[i], CProjectileInfo::ms_apProjectile[i]);
+			}
+		}
+		CWorld::pIgnoreEntity = nil;
+	}
+}
+
 void
 CProjectileInfo::Update()
 {
@@ -145,26 +170,7 @@ CProjectileInfo::Update()
 		AddRocketSmoke(i);
 
 		if (CTimer::GetTimeInMilliseconds() <= gaProjectileInfo[i].m_nExplosionTime) {
-			if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER) {
-				CVector pos = ms_apProjectile[i]->GetPosition();
-				CWorld::pIgnoreEntity = ms_apProjectile[i];
-				if (HasProjectileHit(pos, i)) {
-					RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
-				}
-				CWorld::pIgnoreEntity = nil;
-			} else if (gaProjectileInfo[i].m_eWeaponType == WEAPONTYPE_MOLOTOV) {
-				CVector pos = ms_apProjectile[i]->GetPosition();
-				CWorld::pIgnoreEntity = ms_apProjectile[i];
-
-				if (gaProjectileInfo[i].m_pSource == nil 
-					|| ((gaProjectileInfo[i].m_vecPos - gaProjectileInfo[i].m_pSource->GetPosition()).MagnitudeSqr() >= 2.0f))
-				{
-					if (HasProjectileHit(pos, i)) {
-						RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
-					}
-				}
-				CWorld::pIgnoreEntity = nil;
-			}
+			FlyUntilHit(i);
 		} else {
 			RemoveProjectile(&gaProjectileInfo[i], ms_apProjectile[i]);
 		}
