@@ -1393,11 +1393,9 @@ CloseStreams(void)
 	}
 }
 
-void
-cSampleManager::Terminate(void)
+static void
+ReleaseSamples2D(void)
 {
-	CloseStreams();
-	
 	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
 	{
 		if ( opened_2dsamples[i] )
@@ -1406,6 +1404,14 @@ cSampleManager::Terminate(void)
 			opened_2dsamples[i] = NULL;
 		}
 	}
+}
+
+void
+cSampleManager::Terminate(void)
+{
+	CloseStreams();
+	
+	ReleaseSamples2D();
 
 #ifdef EXTERNAL_3D_SOUND
 	release_existing();
