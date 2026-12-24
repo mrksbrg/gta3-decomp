@@ -21,7 +21,6 @@ fine if the same was read, or found not to be nil, on every way to the call, or 
 """
 
 import collections
-import functools
 import re
 
 import cppscan
@@ -127,9 +126,16 @@ def macros_of(text):
 PLAIN = "(?:(?:unsigned|signed|long|short)\\s+)*(?:int|float|double|char|bool|bool8|int8|int16|int32|uint8|uint16|uint32|uint|long|short|unsigned|wchar)"
 
 
-@functools.lru_cache(None)
-def kept(place):
-    return cppscan.blank((guard.git("show", place) or "").replace("\r", ""))
+KEPT = {}  # {(repository, "commit:path"): its text without comments}
+
+
+def kept(places):
+    """The texts of these files, read with one process."""
+    new = [p for p in places if (guard.REPO, p) not in KEPT]
+    if new:
+        found = guard.show_many(new)
+        KEPT.update(((guard.REPO, p), cppscan.blank(found.get(p, "").replace("\r", ""))) for p in new)
+    return [KEPT[guard.REPO, p] for p in places]
 
 
 class Source:
@@ -143,11 +149,11 @@ class Source:
         """The texts that hold a name, without comments."""
         if name not in self.found:
             out = guard.git("grep", "-l", "-w", name, *([self.tip] if self.tip else []), "--", "src") or ""
-            self.found[name] = [t for t in map(self.text, out.split("\n")) if t] + [cppscan.blank(t.replace("\r", "")) for t in self.texts if re.search(r"\b%s\b" % name, t)]
+            self.found[name] = [t for t in self.read(out.split("\n")) if t] + [cppscan.blank(t.replace("\r", "")) for t in self.texts if re.search(r"\b%s\b" % name, t)]
         return self.found[name]
 
-    def text(self, path):
-        return kept(path if self.tip else ":" + path) if path.endswith((".cpp", ".h", ".inc", ".def")) else ""
+    def read(self, paths):
+        return kept([p if self.tip else ":" + p for p in paths if p.endswith((".cpp", ".h", ".inc", ".def"))])
 
     def only_reads(self, name):
         """Do all definitions of this name in src/ have a body that sets nothing and calls nothing? Then it does not
@@ -638,7 +644,7 @@ def differences(old, new, met_by, free, may_set, source=None):
     if out and source:
         out = look(old, new, met_by, free, may_set, source)
     while out and source:
-        found = {x for t in out for x in re.findall(r"before (\w+)\(\) can change it$|`(\w+)` is called$|^$", t) for x in x if x}
+        found = {x for t in out for x in re.findall(r"before (\w+)\(\) can change it$|`(\w+)[^`]*` is called$|^$", t) for x in x if x}
         more = {x for x in found - free if source.only_reads(x)}
         if not more:
             break

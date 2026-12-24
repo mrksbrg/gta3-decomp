@@ -44,6 +44,22 @@ def git(*args):
     return p.stdout.decode("utf-8", "replace") if p.returncode == 0 else None
 
 
+def show_many(places):
+    """{"commit:path": its text}, those that exist, with one process instead of a `git show` for each."""
+    p = subprocess.run(["git", "cat-file", "--batch"], cwd=REPO, input="".join(x + "\n" for x in places).encode(), stdout=subprocess.PIPE)
+    out, at, data = {}, 0, p.stdout
+    for x in places:
+        end = data.index(b"\n", at)
+        head, at = data[at:end].decode("utf-8", "replace").rsplit(" ", 2), end + 1
+        if len(head) == 3 and head[1] == "blob":
+            size = int(head[2])
+            out[x] = data[at:at + size].decode("utf-8", "replace")
+            at += size + 1
+        elif len(head) == 3 and head[2].isdigit():  # a folder, for example
+            at += int(head[2]) + 1
+    return out
+
+
 def changed_files(base="HEAD"):
     """Changed, added and deleted source files under src/, including untracked ones."""
     names = (git("diff", "--name-only", "--no-renames", base, "--", "src") or "").split("\n")

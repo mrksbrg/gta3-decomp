@@ -355,7 +355,8 @@ back to the text of another one, or shares them. `step.py` warns about it.
 `step.py` refuses it if the copies are not the same token by token or stand under an `#if`; if the function has a
 `static` variable, a default argument, or uses what a file declares for itself; if the files have other `#define`s
 before their includes; if anything else in the program has that name; if the copies, or anything else in the files,
-do not compile to the same code without optimisation; or if no run executes one of its lines or one of its calls.
+do not compile to the same code without optimisation; or if no run executes the helper through one of the files that call it. Lines of the
+helper, and calls, that no run executes are fine: the identical code stands for them. The full replay is still needed.
 
 **A series for it:** `series.py open --file A.cpp --file B.cpp ... --helper <name>`, with every file that has a copy,
 may hold all these steps. It is kept if no file is lower than before and at least one is higher.
@@ -654,3 +655,4 @@ you already know a similar recipe from one, say so in the row.
 | 2026-12-24 18:40 | win | `early.py` also refuses arguments that the old text read only behind a condition. `logic.py` reads a `case` inside an `if` and a `switch` without braces, so 83 of the 85 steps that it could not compare can be; the other 2 are read by hand. `replayed.py`: lines in a branch that is known to be compiled count like others; an inner `#if` says nothing about the branch around it; an empty table of switches is never stored. | Asked by the lanes: a nil pointer there would crash the game in a situation no run has; CHud::Draw was refused although runs execute its lines; a test had stored an empty table. |
 | 2026-12-24 19:03 | win | `early.py` looks up in src/ what cannot write, and fills in macros. `replayed.py` gives the reason of `logic.py`. | Asked by the lanes: three false alarms in Radar.cpp, ZoneCullTest.cpp and ZoneCullIndices.cpp. |
 | 2026-12-24 19:36 | win | Recipe H: a helper that a split has copied may be shared through a small header, and a step may not change one copy alone (`step.py` warns). A series may cover all files with a copy. `sampman_miles.cpp` is compared with AUDIO_MSS. | Asked by lane lap2: four copies of `CheckForPedsOnGroundToAttack` had drifted apart; a file that the played build leaves empty could not be compared. |
+| 2026-12-24 20:50 | win | Recipe H: lines and calls that no run executes are accepted if the helper runs through every file that calls it, because the compiled code of all copies and callers is identical. `early.py`: a function that only reads may also be called with arguments. | `CheckForPedsOnGroundToAttack`: no run attacks a ped on the ground. False alarm for `GetSector(x, y)` in a step of lane lap1. |

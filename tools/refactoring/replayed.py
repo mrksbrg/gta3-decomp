@@ -209,7 +209,10 @@ def switches():
     os.makedirs(os.path.dirname(kept), exist_ok=True)
     with open("%s.%d" % (kept, os.getpid()), "w", encoding="utf-8") as f:
         json.dump(out, f)
-    os.replace("%s.%d" % (kept, os.getpid()), kept)
+    try:
+        os.replace("%s.%d" % (kept, os.getpid()), kept)
+    except OSError:  # Windows: another process reads or writes the same results just now
+        os.remove("%s.%d" % (kept, os.getpid()))
     return out
 
 

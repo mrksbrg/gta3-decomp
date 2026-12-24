@@ -85,8 +85,9 @@ def with_splits(tasks):
         if os.path.exists(os.path.join(machine.REPO, t["file"])):
             extra[next(f for f in of if of[f]["task"] == t["task"][:-1])].append(t)
         of[t["file"]] = t
-    for new in splits.load():
-        t, path = of.get(splits.root(new)), os.path.join(machine.REPO, new)
+    rows = splits.load()
+    for new in rows:
+        t, path = of.get(splits.root(new, rows=rows)), os.path.join(machine.REPO, new)
         if not t or new in of or not os.path.exists(path):
             continue
         with open(path, "rb") as f:
