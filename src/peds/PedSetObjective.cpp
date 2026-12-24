@@ -158,14 +158,7 @@ static void
 StartRouteObjective(CPed *ped, eObjective newObj, int16 routePoint, int16 routeType)
 {
 	ped->bObjectiveCompleted = false;
-	if (ped->IsTemporaryObjective(ped->m_objective)) {
-		ped->m_prevObjective = newObj;
-	} else {
-		if (ped->m_objective != newObj)
-			ped->SetStoredObjective();
-
-		ped->m_objective = newObj;
-	}
+	ReplaceSimpleObjective(ped, newObj);
 
 	if (newObj == OBJECTIVE_FOLLOW_ROUTE) {
 		ped->SetFollowRoute(routePoint, routeType);
