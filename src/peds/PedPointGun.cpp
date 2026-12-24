@@ -171,6 +171,15 @@ CPed::ClearAttack(void)
 	}
 }
 
+static void
+FadeOutAttackAnim(CPed *ped, CAnimBlendAssociation *weaponAssoc)
+{
+	weaponAssoc->blendDelta = -8.0f;
+	weaponAssoc->flags &= ~ASSOC_RUNNING;
+	weaponAssoc->flags |= ASSOC_DELETEFADEDOUT;
+	weaponAssoc->SetDeleteCallback(CPed::FinishedAttackCB, ped);
+}
+
 void
 CPed::ClearAttackByRemovingAnim(void)
 {
@@ -190,10 +199,7 @@ CPed::ClearAttackByRemovingAnim(void)
 			return;
 		}
 	}
-	weaponAssoc->blendDelta = -8.0f;
-	weaponAssoc->flags &= ~ASSOC_RUNNING;
-	weaponAssoc->flags |= ASSOC_DELETEFADEDOUT;
-	weaponAssoc->SetDeleteCallback(FinishedAttackCB, this);
+	FadeOutAttackAnim(this, weaponAssoc);
 }
 
 static void
