@@ -497,36 +497,42 @@ WrapAtStartOfTrack(float &preDist)
 		preDist += TotalLengthOfTrack;
 }
 
+static void
+ProcessAnnouncementsOfStation(int i)
+{
+	for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
+		if (!bTrainArrivalAnnounced[i]) {
+			float preDist = StationDist[i] - 100.0f;
+			WrapAtStartOfTrack(preDist);
+			if (EngineTrackPosition[j] > preDist && EngineTrackPosition[j] < StationDist[i]) {
+				bTrainArrivalAnnounced[i] = true;
+				PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
+				break;
+			}
+			continue;
+		}
+
+		float postDist = StationDist[i] + 10.0f;
+#ifdef FIX_BUGS
+		if (postDist > TotalLengthOfTrack)
+			postDist -= TotalLengthOfTrack;
+#else
+		if (postDist < 0.0f) // does this even make sense here?
+			postDist += TotalLengthOfTrack;
+#endif
+		if (EngineTrackPosition[j] > StationDist[i] && EngineTrackPosition[j] < postDist) {
+			bTrainArrivalAnnounced[i] = false;
+			PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
+			break;
+		}
+	}
+}
+
 void
 ProcessTrainAnnouncements(void)
 {
 	for (int i = 0; i < ARRAY_SIZE(StationDist); i++) {
-		for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
-			if (!bTrainArrivalAnnounced[i]) {
-				float preDist = StationDist[i] - 100.0f;
-				WrapAtStartOfTrack(preDist);
-				if (EngineTrackPosition[j] > preDist && EngineTrackPosition[j] < StationDist[i]) {
-					bTrainArrivalAnnounced[i] = true;
-					PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_1, i);
-					break;
-				}
-				continue;
-			}
-
-			float postDist = StationDist[i] + 10.0f;
-#ifdef FIX_BUGS
-			if (postDist > TotalLengthOfTrack)
-				postDist -= TotalLengthOfTrack;
-#else
-			if (postDist < 0.0f) // does this even make sense here?
-				postDist += TotalLengthOfTrack;
-#endif
-			if (EngineTrackPosition[j] > StationDist[i] && EngineTrackPosition[j] < postDist) {
-				bTrainArrivalAnnounced[i] = false;
-				PlayAnnouncement(SCRIPT_SOUND_TRAIN_ANNOUNCEMENT_2, i);
-				break;
-			}
-		}
+		ProcessAnnouncementsOfStation(i);
 	}
 }
 
