@@ -134,6 +134,28 @@ IsTopDownOrFirstPersonMode(int16 mode)
 	       mode == CCam::MODE_TOP_DOWN_PED;
 }
 
+static void
+JumpCutToMode(CCamera *cam, int16 ReqMode)
+{
+	cam->Cams[cam->ActiveCam].Mode = ReqMode;
+	cam->m_bJust_Switched = true;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeVector = cam->m_vecFixedModeVector;
+	cam->Cams[cam->ActiveCam].CamTargetEntity = cam->pTargetEntity;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeSource = cam->m_vecFixedModeSource;
+	cam->Cams[cam->ActiveCam].m_cvecCamFixedModeUpOffSet = cam->m_vecFixedModeUpOffSet;
+	cam->Cams[cam->ActiveCam].m_bCamLookingAtVector = cam->m_bLookingAtVector;
+	cam->Cams[cam->ActiveCam].m_vecLastAboveWaterCamPosition = cam->Cams[(cam->ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
+	cam->CarZoomValueSmooth = cam->CarZoomValue;
+	cam->m_fPedZoomValueSmooth = cam->m_fPedZoomValue;
+	cam->m_uiTransitionState = 0;
+	cam->m_vecDoingSpecialInterPolation = false;
+	cam->m_bStartInterScript = false;
+	cam->Cams[cam->ActiveCam].ResetStatics = true;
+
+	cam->pTargetEntity->RegisterReference(&cam->pTargetEntity);
+	cam->Cams[cam->ActiveCam].CamTargetEntity->RegisterReference(&cam->Cams[cam->ActiveCam].CamTargetEntity);
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -918,23 +940,7 @@ CCamera::CamControl(void)
 					   !m_bUseMouse3rdPerson)
 						SetCameraDirectlyBehindForFollowPed_CamOnAString();
 				}
-				Cams[ActiveCam].Mode = ReqMode;
-				m_bJust_Switched = true;
-				Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-				Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-				Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
-				Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
-				Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
-				Cams[ActiveCam].m_vecLastAboveWaterCamPosition = Cams[(ActiveCam+1)%2].m_vecLastAboveWaterCamPosition;
-				CarZoomValueSmooth = CarZoomValue;
-				m_fPedZoomValueSmooth = m_fPedZoomValue;
-				m_uiTransitionState = 0;
-				m_vecDoingSpecialInterPolation = false;
-				m_bStartInterScript = false;
-				Cams[ActiveCam].ResetStatics = true;
-
-				pTargetEntity->RegisterReference(&pTargetEntity);
-				Cams[ActiveCam].CamTargetEntity->RegisterReference(&Cams[ActiveCam].CamTargetEntity);
+				JumpCutToMode(this, ReqMode);
 			}else if(!m_bWaitForInterpolToFinish){
 				StartTransition(ReqMode);
 				pTargetEntity->RegisterReference(&pTargetEntity);
