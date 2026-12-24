@@ -81,13 +81,6 @@ FindHeightAbovePlayer(CPed *Ped, CPed *Player)
 	return PedZDist;
 }
 
-static bool
-IsPlayerOnBoat(void)
-{
-	return FindPlayerPed()->m_pCurSurface && FindPlayerPed()->m_pCurSurface->IsVehicle() &&
-	       ((CVehicle*)FindPlayerPed()->m_pCurSurface)->IsBoat();
-}
-
 void
 CCam::ProcessSpecialHeightRoutines(void)
 {
@@ -114,7 +107,8 @@ CCam::ProcessSpecialHeightRoutines(void)
 		DistOnGround = 10.0f;
 
 	if(CamTargetEntity && CamTargetEntity->IsPed()){
-		if(IsPlayerOnBoat())
+		if(FindPlayerPed()->m_pCurSurface && FindPlayerPed()->m_pCurSurface->IsVehicle() &&
+		   ((CVehicle*)FindPlayerPed()->m_pCurSurface)->IsBoat())
 			StandingOnBoat = true;
 
 		// Move up the camera if there is a ped close to it
