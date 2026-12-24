@@ -82,10 +82,16 @@ HasLeaderLeftCar(CPed *ped)
 }
 
 static bool
+IsOtherPed(CPed *ped, CEntity *lookTargetOfLeader)
+{
+	return lookTargetOfLeader->IsPed() && lookTargetOfLeader != ped;
+}
+
+static bool
 CanLookAtTargetOfLeader(CPed *ped, CEntity *lookTargetOfLeader)
 {
 	return lookTargetOfLeader && ped->m_objective != OBJECTIVE_KILL_CHAR_ON_FOOT
-		&& lookTargetOfLeader->IsPed() && lookTargetOfLeader != ped;
+		&& IsOtherPed(ped, lookTargetOfLeader);
 }
 
 static bool
