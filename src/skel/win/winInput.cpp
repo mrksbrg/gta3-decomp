@@ -318,16 +318,14 @@ SetRangesOfRightStick(LPDIRECTINPUTDEVICE8 lpDevice, INT num, DIDEVICEOBJECTINST
 	}
 	
 	range.diph.dwObj = DIJOFS_RZ;
-	if ( lpDevice != nil )
-	{
-		if ( SUCCEEDED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_RZ, DIPH_BYOFFSET ) ) )
-		{
-			if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
-				return;
-			else
-				AllValidWinJoys.m_aJoys[num].m_bHasAxisR = true; // r rightStickPos.y
-		}
-	}
+	if ( lpDevice == nil )
+		return;
+	if ( FAILED( lpDevice->GetObjectInfo( &objInst,	DIJOFS_RZ, DIPH_BYOFFSET ) ) )
+		return;
+	if( FAILED( lpDevice->SetProperty( DIPROP_RANGE, (LPCDIPROPHEADER)&range ) ) ) 
+		return;
+	else
+		AllValidWinJoys.m_aJoys[num].m_bHasAxisR = true; // r rightStickPos.y
 }
 
 static void
