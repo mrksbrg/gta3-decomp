@@ -550,6 +550,27 @@ MoveElTrain(int i, int j, float deltaT)
 	}
 }
 
+static void
+UpdateElTrain(void)
+{
+	int i, j;
+	uint32 time;
+	float t, deltaT;
+
+	time = CTimer::GetTimeInMilliseconds();
+	for(i = 0; i < 2; i++){
+		t = TotalDurationOfTrack * (float)(time & 0x1FFFF)/0x20000;
+		// find current frame
+		for(j = 0; t > aLineBits[j+1].time; j++);
+
+		deltaT = t - aLineBits[j].time;
+		MoveElTrain(i, j, deltaT);
+
+		// time offset for each train
+		time += 0x20000/2;
+	}
+}
+
 void
 CTrain::UpdateTrains(void)
 {
@@ -560,18 +581,7 @@ CTrain::UpdateTrains(void)
 	if(IsCameraNearElTrain()){
 		// Update El-Train
 
-		time = CTimer::GetTimeInMilliseconds();
-		for(i = 0; i < 2; i++){
-			t = TotalDurationOfTrack * (float)(time & 0x1FFFF)/0x20000;
-			// find current frame
-			for(j = 0; t > aLineBits[j+1].time; j++);
-
-			deltaT = t - aLineBits[j].time;
-			MoveElTrain(i, j, deltaT);
-
-			// time offset for each train
-			time += 0x20000/2;
-		}
+		UpdateElTrain();
 
 		ProcessTrainAnnouncements();
 	}
