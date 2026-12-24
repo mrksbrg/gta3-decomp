@@ -1024,3 +1024,7 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::ProcessLineOfSight differs; ScanColumn is new
 2026-12-24,,D,CWorld::ProcessLineOfSight,src/core/WorldLineOfSight.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/WorldLineOfSight.cpp: CWorld::ProcessLineOfSight differs; ScanColumn is new
 2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddNewRendererMenu is new; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: filternames in AddColourFilterMenu is new; filternames in DebugMenuPopulate is gone; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddDebugMenu is new; DebugMenuPopulate differs
+2026-12-24,,E,DebugMenuPopulate,src/core/re3DebugMenu.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/re3DebugMenu.cpp: AddNewRendererMenu is new; DebugMenuPopulate differs
