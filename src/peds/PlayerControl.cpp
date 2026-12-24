@@ -196,6 +196,12 @@ CanSprintNow(CPlayerPed *player, CPad *padUsed)
 	return !CWeaponInfo::GetWeaponInfo(player->GetWeapon()->m_eWeaponType)->IsFlagSet(WEAPONFLAG_HEAVY) && padUsed->GetSprint();
 }
 
+static bool
+WantsToMove(float padMoveInGameUnit, bool smoothSprayWithoutMove)
+{
+	return padMoveInGameUnit > 0.0f || smoothSprayWithoutMove;
+}
+
 void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
@@ -220,7 +226,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 	}
 #endif
 
-	if (padMoveInGameUnit > 0.0f || smoothSprayWithoutMove) {
+	if (WantsToMove(padMoveInGameUnit, smoothSprayWithoutMove)) {
 		float padHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown);
 		float neededTurn = CGeneral::LimitRadianAngle(padHeading - camOrientation);
 		TurnWhileSpraying(this, doSmoothSpray, leftRight, neededTurn);
