@@ -731,6 +731,41 @@ HailTaxi(CPed *ped)
 	}
 }
 
+static void
+StealNearestCar(CPed *ped)
+{
+	CVehicle *carToSteal = nil;
+	float closestCarDist = ENTER_CAR_MAX_DIST;
+	CVector pos = ped->GetPosition();
+	int16 lastVehicle;
+	CEntity *vehicles[8];
+
+	// NB: This should've been ENTER_CAR_MAX_DIST actually, and is fixed in VC.
+	CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
+	for(int i = 0; i < lastVehicle; i++) {
+		CVehicle *nearVeh = (CVehicle*)vehicles[i];
+		if (nearVeh->VehicleCreatedBy != MISSION_VEHICLE) {
+			if (nearVeh->m_vecMoveSpeed.Magnitude() <= 0.1f) {
+				if (nearVeh->CanPedOpenLocks(ped)) {
+					CVector vehDistVec = ped->GetPosition() - nearVeh->GetPosition();
+					float vehDist = vehDistVec.Magnitude();
+					if (vehDist < closestCarDist) {
+						carToSteal = nearVeh;
+						closestCarDist = vehDist;
+					}
+				}
+			}
+		}
+	}
+	if (carToSteal) {
+		ped->SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, carToSteal);
+		ped->m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
+	} else {
+		ped->RestorePreviousObjective();
+		ped->RestorePreviousState();
+	}
+}
+
 void
 CPed::ProcessObjective(void)
 {
@@ -1470,36 +1505,7 @@ CPed::ProcessObjective(void)
 				bScriptObjectiveCompleted = true;
 				RestorePreviousObjective();
 			} else if (m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
-				CVehicle *carToSteal = nil;
-				float closestCarDist = ENTER_CAR_MAX_DIST;
-				CVector pos = GetPosition();
-				int16 lastVehicle;
-				CEntity *vehicles[8];
-
-				// NB: This should've been ENTER_CAR_MAX_DIST actually, and is fixed in VC.
-				CWorld::FindObjectsInRange(pos, CHECK_NEARBY_THINGS_MAX_DIST, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
-				for(int i = 0; i < lastVehicle; i++) {
-					CVehicle *nearVeh = (CVehicle*)vehicles[i];
-					if (nearVeh->VehicleCreatedBy != MISSION_VEHICLE) {
-						if (nearVeh->m_vecMoveSpeed.Magnitude() <= 0.1f) {
-							if (nearVeh->CanPedOpenLocks(this)) {
-								CVector vehDistVec = GetPosition() - nearVeh->GetPosition();
-								float vehDist = vehDistVec.Magnitude();
-								if (vehDist < closestCarDist) {
-									carToSteal = nearVeh;
-									closestCarDist = vehDist;
-								}
-							}
-						}
-					}
-				}
-				if (carToSteal) {
-					SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, carToSteal);
-					m_carJackTimer = CTimer::GetTimeInMilliseconds() + 5000;
-				} else {
-					RestorePreviousObjective();
-					RestorePreviousState();
-				}
+				StealNearestCar(this);
 			}
 			break;
 		}
