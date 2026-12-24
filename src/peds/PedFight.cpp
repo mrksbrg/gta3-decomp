@@ -563,6 +563,16 @@ FightPedOnGround(CPed *ped, float fightingPedDist, int &nextFightMove)
 	}
 }
 
+static void
+StepOrPunch(bool goForward, int &nextFightMove)
+{
+	if (goForward) {
+		nextFightMove = FIGHTMOVE_SHUFFLE_F;
+	} else {
+		nextFightMove = FIGHTMOVE_STDPUNCH;
+	}
+}
+
 void
 CPed::Fight(void)
 {
@@ -720,10 +730,8 @@ CPed::Fight(void)
 				m_fRotationDest = angleForGroundKick;
 				nextFightMove = FIGHTMOVE_GROUNDKICK;
 				KickOnGround(this, pedOnGround, angleForGroundKick);
-			} else if (goForward) {
-				nextFightMove = FIGHTMOVE_SHUFFLE_F;
 			} else {
-				nextFightMove = FIGHTMOVE_STDPUNCH;
+				StepOrPunch(goForward, nextFightMove);
 			}
 		}
 
