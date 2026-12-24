@@ -1081,6 +1081,18 @@ ScanPriorityAndLodSectors(RwV2d *poly, CVector *vectors)
 	CRenderer::ScanSectorPoly(poly, 3, CRenderer::ScanSectorList);
 }
 
+static void
+ScanSectorsInView(RwV2d *poly, CVector *vectors, float f)
+{
+	if(f > LOD_DISTANCE){
+		// priority
+		ScanPriorityAndLodSectors(poly, vectors);
+	}else{
+		SetPolyToFarCorners(poly, vectors);
+		CRenderer::ScanSectorPoly(poly, 3, CRenderer::ScanSectorList);
+	}
+}
+
 void
 CRenderer::ScanWorld(void)
 {
@@ -1154,13 +1166,7 @@ CRenderer::ScanWorld(void)
 			SetPolyToLODCorners(poly, vectors);
 			ScanSectorPoly(poly, 3, ScanSectorList_Subway);
 		}else{
-			if(f > LOD_DISTANCE){
-				// priority
-				ScanPriorityAndLodSectors(poly, vectors);
-			}else{
-				SetPolyToFarCorners(poly, vectors);
-				ScanSectorPoly(poly, 3, ScanSectorList);
-			}
+			ScanSectorsInView(poly, vectors, f);
 			ScanBigBuildings();
 		}
 	}
