@@ -1747,3 +1747,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CPlayerPed::PlayerControl1stPersonRunAround,src/peds/PlayerFirstPerson.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CAutomobile::Render,src/vehicles/CarRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarRender.cpp: CAutomobile::Render differs
 2026-12-24,,D,CAutomobile::Render,src/vehicles/CarRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarRender.cpp: CAutomobile::Render differs
+2026-12-24,,E,CAutomobile::Render,src/vehicles/CarRender.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/CarRender.cpp: CAutomobile::Render differs; TurnWheels is new

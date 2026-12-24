@@ -72,10 +72,30 @@ PlaceWheel(RwFrame *wheel, float height, CMatrix &mat, CVector &pos)
 	pos.z = height;
 }
 
+static void
+TurnWheels(CAutomobile *car, CVehicleModelInfo *mi)
+{
+	int i;
+	CVector contactPoints[4];	// relative to model
+	CVector contactSpeeds[4];	// speed at contact points
+	CVector frontWheelFwd = Multiply3x3(car->GetMatrix(), CVector(-Sin(car->m_fSteerAngle), Cos(car->m_fSteerAngle), 0.0f));
+	CVector rearWheelFwd = car->GetForward();
+	for(i = 0; i < 4; i++){
+		if (car->m_aWheelTimer[i] > 0.0f) {
+			contactPoints[i] = car->m_aWheelColPoints[i].point - car->GetPosition();
+			contactSpeeds[i] = car->GetSpeed(contactPoints[i]);
+			if (i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
+				car->m_aWheelSpeed[i] = car->ProcessWheelRotation(car->m_aWheelState[i], frontWheelFwd, contactSpeeds[i], 0.5f*mi->m_wheelScale);
+			else
+				car->m_aWheelSpeed[i] = car->ProcessWheelRotation(car->m_aWheelState[i], rearWheelFwd, contactSpeeds[i], 0.5f*mi->m_wheelScale);
+			car->m_aWheelRotation[i] += car->m_aWheelSpeed[i];
+		}
+	}
+}
+
 void
 CAutomobile::Render(void)
 {
-	int i;
 	CMatrix mat;
 	CVector pos;
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
@@ -84,21 +104,7 @@ CAutomobile::Render(void)
 		RotateRhinoTurret(this);
 	}
 
-	CVector contactPoints[4];	// relative to model
-	CVector contactSpeeds[4];	// speed at contact points
-	CVector frontWheelFwd = Multiply3x3(GetMatrix(), CVector(-Sin(m_fSteerAngle), Cos(m_fSteerAngle), 0.0f));
-	CVector rearWheelFwd = GetForward();
-	for(i = 0; i < 4; i++){
-		if (m_aWheelTimer[i] > 0.0f) {
-			contactPoints[i] = m_aWheelColPoints[i].point - GetPosition();
-			contactSpeeds[i] = GetSpeed(contactPoints[i]);
-			if (i == CARWHEEL_FRONT_LEFT || i == CARWHEEL_FRONT_RIGHT)
-				m_aWheelSpeed[i] = ProcessWheelRotation(m_aWheelState[i], frontWheelFwd, contactSpeeds[i], 0.5f*mi->m_wheelScale);
-			else
-				m_aWheelSpeed[i] = ProcessWheelRotation(m_aWheelState[i], rearWheelFwd, contactSpeeds[i], 0.5f*mi->m_wheelScale);
-			m_aWheelRotation[i] += m_aWheelSpeed[i];
-		}
-	}
+	TurnWheels(this, mi);
 
 	// Rear right wheel
 	PlaceWheel(m_aCarNodes[CAR_WHEEL_RB], m_aWheelPosition[CARWHEEL_REAR_RIGHT], mat, pos);
