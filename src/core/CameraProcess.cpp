@@ -585,13 +585,19 @@ IsFirstPersonView(int16 mode)
 	       mode == CCam::MODE_ROCKETLAUNCHER;
 }
 
+static float
+BlendSoundDist(int n, float oldDist, float dist)
+{
+	float f = (n + 1) / 6.0f;
+	return (1.0f-f)*oldDist + f*dist;
+}
+
 void
 CCamera::UpdateSoundDistances(void)
 {
 	CVector center, end;
 	CEntity *entity;
 	CColPoint colPoint;
-	float f;
 	int n;
 
 	if(IsFirstPersonView(Cams[ActiveCam].Mode) && pTargetEntity->IsPed())
@@ -608,8 +614,7 @@ CCamera::UpdateSoundDistances(void)
 		else
 			SoundDistUpAsRead = SOUND_DIST;
 	}
-	f = (n + 1) / 6.0f;
-	SoundDistUp = (1.0f-f)*SoundDistUpAsReadOld + f*SoundDistUpAsRead;
+	SoundDistUp = BlendSoundDist(n, SoundDistUpAsReadOld, SoundDistUpAsRead);
 
 	// check left
 	n = (CTimer::GetFrameCounter()+2) % 12;
@@ -621,8 +626,7 @@ CCamera::UpdateSoundDistances(void)
 		else
 			SoundDistLeftAsRead = SOUND_DIST;
 	}
-	f = (n + 1) / 6.0f;
-	SoundDistLeft = (1.0f-f)*SoundDistLeftAsReadOld + f*SoundDistLeftAsRead;
+	SoundDistLeft = BlendSoundDist(n, SoundDistLeftAsReadOld, SoundDistLeftAsRead);
 
 	// check right
 	// end = center - SOUND_DIST*GetRight();	// useless
@@ -635,8 +639,7 @@ CCamera::UpdateSoundDistances(void)
 		else
 			SoundDistRightAsRead = SOUND_DIST;
 	}
-	f = (n + 1) / 6.0f;
-	SoundDistRight = (1.0f-f)*SoundDistRightAsReadOld + f*SoundDistRightAsRead;
+	SoundDistRight = BlendSoundDist(n, SoundDistRightAsReadOld, SoundDistRightAsRead);
 }
 
 void

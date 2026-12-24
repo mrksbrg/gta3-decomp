@@ -928,3 +928,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CStreaming::LoadCdDirectory,src/core/Streaming.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/Streaming.cpp: CStreaming::LoadCdDirectory differs
 2026-12-24,,E,CFileLoader::LoadCollisionModel,src/core/FileLoader.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: CCamera::UpdateSoundDistances differs
+2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraProcess.cpp: CCamera::UpdateSoundDistances differs
+2026-12-24,,D,CCamera::UpdateSoundDistances,src/core/CameraProcess.cpp,identical,19.44.35230,d06a7ceb3560,
