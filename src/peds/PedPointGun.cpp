@@ -241,13 +241,19 @@ FadeOutPunch(CPed *ped, CAnimBlendAssociation *attackAssoc)
 	ped->ClearAttack();
 }
 
+static bool
+IsPlayerWithTarget(CPed *ped)
+{
+	// what?!
+	return (!ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected) && ped->IsPlayer();
+}
+
 static void
 ThrowAfterRaisingArm(CPed *ped, CAnimBlendAssociation *attackAssoc)
 {
 	CAnimBlendAssociation *newAnim;
 
-	// what?!
-	if ((!ped->IsPlayer() || ((CPlayerPed*)ped)->m_bHaveTargetSelected) && ped->IsPlayer()) {
+	if (IsPlayerWithTarget(ped)) {
 		attackAssoc->blendDelta = -1000.0f;
 		newAnim = CAnimManager::AddAnimation(ped->GetClump(), ASSOCGRP_STD, ANIM_STD_THROW_UNDER);
 	} else {

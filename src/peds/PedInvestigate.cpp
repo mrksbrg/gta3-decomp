@@ -232,6 +232,18 @@ GoToEvent(CPed *ped, float distSqr)
 	ped->SetMoveState(PEDMOVE_WALK);
 }
 
+static void
+WatchDeadPed(CPed *ped)
+{
+	CAnimBlendAssociation *animAssoc;
+
+	if (CTimer::GetTimeInMilliseconds() > ped->m_lookTimer) {
+		animAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_ROADCROSS);
+
+		LookAtDeadPed(ped, animAssoc);
+	}
+}
+
 void
 CPed::InvestigateEvent(void)
 {
@@ -254,11 +266,7 @@ CPed::InvestigateEvent(void)
 			case EVENT_HIT_AND_RUN:
 			case EVENT_HIT_AND_RUN_COP:
 
-				if (CTimer::GetTimeInMilliseconds() > m_lookTimer) {
-					animAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_ROADCROSS);
-
-					LookAtDeadPed(this, animAssoc);
-				}
+				WatchDeadPed(this);
 				break;
 			case EVENT_FIRE:
 			case EVENT_EXPLOSION:

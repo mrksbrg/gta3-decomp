@@ -70,14 +70,20 @@ IsDriverSeatTaken(CAutomobile *veh)
 				|| !veh->IsRoomForPedToLeaveCar(CAR_DOOR_LF, nil)));
 }
 
-static void
-EndCarJacking(CPed *ped, CAutomobile *veh)
+static bool
+IsTakingOverCar(CPed *ped)
 {
-	if (ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
+	return ped->m_objective == OBJECTIVE_ENTER_CAR_AS_DRIVER
 #if defined VC_PED_PORTS || defined FIX_BUGS
 		|| ped->m_nPedState == PED_CARJACK
 #endif
-		)
+		;
+}
+
+static void
+EndCarJacking(CPed *ped, CAutomobile *veh)
+{
+	if (IsTakingOverCar(ped))
 		veh->bIsBeingCarJacked = false;
 }
 

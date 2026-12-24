@@ -123,6 +123,17 @@ static int __cdecl comp(const provider_stuff*s1,const provider_stuff*s2)
 }
 
 static void
+KeepProviders(const provider_stuff *pi, U32 n)
+{
+	for(U32 i=0;i<n;i++)
+	{
+		providers[i].id=pi[i].id;
+		strcpy(providers[i].name, pi[i].name);
+		SampleManager.Set3DProviderName(i, providers[i].name);
+	}
+}
+
+static void
 add_providers()
 {
 	provider_stuff pi[MAXPROVIDERS];
@@ -140,12 +151,7 @@ add_providers()
 	
 	qsort(pi,n,sizeof(pi[0]), (int(__cdecl*)(void const*, void const*))comp);
 	
-	for(i=0;i<n;i++)
-	{
-		providers[i].id=pi[i].id;
-		strcpy(providers[i].name, pi[i].name);
-		SampleManager.Set3DProviderName(i, providers[i].name);
-	}
+	KeepProviders(pi, n);
 	
 	SampleManager.SetNum3DProvidersAvailable(n);
 	
@@ -154,7 +160,7 @@ add_providers()
 }
 
 static void
-release_existing()
+ReleaseSamples3D(void)
 {
 	for ( U32 i = 0; i < _maxSamples; i++ )
 	{
@@ -164,6 +170,12 @@ release_existing()
 			opened_samples[i] = NULL;
 		}
 	}
+}
+
+static void
+release_existing()
+{
+	ReleaseSamples3D();
 
 	if ( opened_provider )
 	{
@@ -174,6 +186,70 @@ release_existing()
 	_fPrevEaxRatioDestination = 0.0f;
 	_usingMilesFast2D = FALSE;
 	_fEffectsLevel = 0.0f;
+}
+
+static void
+AllocateSamples3D(void)
+{
+	//obtain a 3D sample handles
+	for ( U32 i = 0; i < _maxSamples; ++i )
+	{
+		opened_samples[i] = AIL_allocate_3D_sample_handle(opened_provider);
+		if ( opened_samples[i] != NULL )
+			AIL_set_3D_sample_effects_level(opened_samples[i], 0.0f);
+	}
+}
+
+static void
+LimitSamples3D(S32 index)
+{
+	if ( !strcmp(providers[index].name, "Dolby Surround") )
+		_maxSamples = MAXCHANNELS_SURROUND;
+	else
+		_maxSamples = MAXCHANNELS;
+}
+
+static void
+PrepareProviderEffects(S32 index)
+{
+	if ( usingEAX3 )
+	{
+		OutputDebugString("DOING SPECIAL EAX 3 STUFF!");
+		AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &FinishEAX3);
+	}
+	else if ( usingEAX )
+	{
+		AIL_set_3D_room_type(opened_provider, ENVIRONMENT_CAVE);
+				
+		if ( !strcmp(providers[index].name, "Miles Fast 2D Positional Audio") )
+			_usingMilesFast2D = TRUE;
+	}
+}
+
+static void
+DetectEAX(S32 index, DWORD &result)
+{
+	if ( !strcmp(providers[index].name, "Creative Labs EAX 3 (TM)") )
+	{
+		usingEAX = 1;
+		usingEAX3 = 1;
+	}
+	else
+	{
+		usingEAX3 = 0;
+
+		result=AIL_3D_room_type(opened_provider);
+		usingEAX=(((S32)result)!=-1)?1:0; // will be something other than -1 on EAX				
+	}
+}
+
+static void
+ReadSampleLimit(void)
+{
+	AIL_3D_provider_attribute(opened_provider, "Maximum supported samples", &_maxSamples);
+			
+	if ( _maxSamples > MAXCHANNELS )
+		_maxSamples = MAXCHANNELS;
 }
 
 static bool8
@@ -191,10 +267,7 @@ set_new_provider(S32 index)
 	
 	if ( curprovider != -1 )
 	{
-		if ( !strcmp(providers[index].name, "Dolby Surround") )
-			_maxSamples = MAXCHANNELS_SURROUND;
-		else
-			_maxSamples = MAXCHANNELS;
+		LimitSamples3D(index);
 		
 		AIL_set_3D_provider_preference(providers[index].id, "Maximum supported samples", &_maxSamples);
 		
@@ -217,46 +290,15 @@ set_new_provider(S32 index)
 			
 			//see if we're running under an EAX compatible provider
 			
-			if ( !strcmp(providers[index].name, "Creative Labs EAX 3 (TM)") )
-			{
-				usingEAX = 1;
-				usingEAX3 = 1;
-			}
-			else
-			{
-				usingEAX3 = 0;
-
-				result=AIL_3D_room_type(opened_provider);
-				usingEAX=(((S32)result)!=-1)?1:0; // will be something other than -1 on EAX				
-			}
+			DetectEAX(index, result);
 			
-			if ( usingEAX3 )
-			{
-				OutputDebugString("DOING SPECIAL EAX 3 STUFF!");
-				AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &FinishEAX3);
-			}
-			else if ( usingEAX )
-			{
-				AIL_set_3D_room_type(opened_provider, ENVIRONMENT_CAVE);
-				
-				if ( !strcmp(providers[index].name, "Miles Fast 2D Positional Audio") )
-					_usingMilesFast2D = TRUE;
-			}
+			PrepareProviderEffects(index);
 			
-			AIL_3D_provider_attribute(opened_provider, "Maximum supported samples", &_maxSamples);
-			
-			if ( _maxSamples > MAXCHANNELS )
-				_maxSamples = MAXCHANNELS;
+			ReadSampleLimit();
 			
 			SampleManager.SetSpeakerConfig(speaker_type);
 			
-			//obtain a 3D sample handles
-			for ( U32 i = 0; i < _maxSamples; ++i )
-			{
-				opened_samples[i] = AIL_allocate_3D_sample_handle(opened_provider);
-				if ( opened_samples[i] != NULL )
-					AIL_set_3D_sample_effects_level(opened_samples[i], 0.0f);
-			}
+			AllocateSamples3D();
 			
 			return TRUE;
 		}	
@@ -408,6 +450,114 @@ _ResolveLink(char const *path, char *out)
 }
 
 static void
+MeasureTrack(S32 *total_ms)
+{
+	AIL_stream_ms_position(mp3Stream[0], total_ms, NULL);
+	
+	AIL_close_stream(mp3Stream[0]);
+	mp3Stream[0] = NULL;
+}
+
+static void
+ReportInvalidMP3(char *filepath, FILE *f)
+{
+	strcat(filepath, " - NOT A VALID MP3");
+	OutputDebugString(filepath);
+	
+	if ( f ) fprintf(f, " - not an MP3 or supported MP3 type\n");
+}
+
+static void
+StartReport(FILE *f, const char *filename)
+{
+	if ( f )
+	{
+		fprintf(f, "MP3 Report File\n\n");
+		fprintf(f, "\"%s\"", filename);
+	}
+}
+
+static void
+FinishReport(FILE *f)
+{
+	if ( f )
+	{
+		fprintf(f, "\nTOTAL SUPPORTED MP3s: %d\n", nNumMP3s);
+		fclose(f);
+	}
+}
+
+static void
+CheckShortcut(char *filepath, int32 filepathlen, bool8 &bShortcut, FILE *f)
+{
+	if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
+	{
+		if ( _ResolveLink(filepath, filepath) )
+		{
+			OutputDebugString("Resolving Link");
+			OutputDebugString(filepath);
+			
+			if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
+		}
+		else
+		{
+			if ( f ) fprintf(f, " - couldn't resolve shortcut");
+		}
+		
+		bShortcut = TRUE;
+	}
+	else
+		bShortcut = FALSE;
+}
+
+static void
+BeginMP3List(const WIN32_FIND_DATA &fd, const S32 &total_ms)
+{
+	nNumMP3s = 1;
+	
+	strcpy(_pMP3List->aFilename, fd.cFileName);
+	
+	_pMP3List->nTrackLength = total_ms;
+	_pMP3List->pNext = NULL;
+}
+
+static void
+KeepLinkOfFirstMP3(const bool8 &bShortcut, const char *filepath)
+{
+	if ( bShortcut )
+	{
+		_pMP3List->pLinkPath = new char[MAX_PATH*2];
+		strcpy(_pMP3List->pLinkPath, filepath);
+	}
+	else
+	{
+		_pMP3List->pLinkPath = NULL;
+	}
+}
+
+static void
+KeepLinkPath(tMP3Entry *e, const bool8 &bShortcut, const char *filepath)
+{
+	if ( bShortcut )
+	{
+		e->pLinkPath = new char [MAX_PATH*2];
+		strcpy(e->pLinkPath, filepath);
+	}
+	else
+	{
+		e->pLinkPath = NULL;
+	}
+}
+
+static void
+FillMP3(tMP3Entry *e, const WIN32_FIND_DATA &fd, const S32 &total_ms)
+{
+	strcpy(e->aFilename, fd.cFileName);
+	e->nTrackLength = total_ms;
+	e->pNext = NULL;
+}
+
+static void
 _FindMP3s(void)
 {
 	tMP3Entry *pList;
@@ -456,42 +606,18 @@ _FindMP3s(void)
 	
 	FILE *f = fopen("MP3\\MP3Report.txt", "w");
 	
-	if ( f )
-	{
-		fprintf(f, "MP3 Report File\n\n");
-		fprintf(f, "\"%s\"", fd.cFileName);
-	}
+	StartReport(f, fd.cFileName);
 	
 
 	if ( filepathlen > 4 )
 	{
-		if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
-		{
-			if ( _ResolveLink(filepath, filepath) )
-			{
-				OutputDebugString("Resolving Link");
-				OutputDebugString(filepath);
-				
-				if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
-			}
-			else
-			{
-				if ( f ) fprintf(f, " - couldn't resolve shortcut");
-			}
-			
-			bShortcut = TRUE;
-		}
-		else
-			bShortcut = FALSE;
+		CheckShortcut(filepath, filepathlen, bShortcut, f);
 	}
 	
 	mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 	if ( mp3Stream[0] )
 	{
-		AIL_stream_ms_position(mp3Stream[0], &total_ms, NULL);
-		
-		AIL_close_stream(mp3Stream[0]);
-		mp3Stream[0] = NULL;
+		MeasureTrack(&total_ms);
 		
 		OutputDebugString(fd.cFileName);
 		
@@ -507,25 +633,11 @@ _FindMP3s(void)
 			return;
 		}
 		
-		nNumMP3s = 1;
-		
-		strcpy(_pMP3List->aFilename, fd.cFileName);
-		
-		_pMP3List->nTrackLength = total_ms;
-		
-		_pMP3List->pNext = NULL;
+		BeginMP3List(fd, total_ms);
 		
 		pList = _pMP3List;
 		
-		if ( bShortcut )
-		{
-			_pMP3List->pLinkPath = new char[MAX_PATH*2];
-			strcpy(_pMP3List->pLinkPath, filepath);
-		}
-		else
-		{
-			_pMP3List->pLinkPath = NULL;
-		}
+		KeepLinkOfFirstMP3(bShortcut, filepath);
 		
 		if ( f ) fprintf(f, " - OK\n");
 		
@@ -533,11 +645,7 @@ _FindMP3s(void)
 	}
 	else
 	{
-		strcat(filepath, " - NOT A VALID MP3");
-		
-		OutputDebugString(filepath);
-
-		if ( f ) fprintf(f, " - not an MP3 or supported MP3 type\n");
+		ReportInvalidMP3(filepath, f);
 		
 		bInitFirstEntry = TRUE;
 	}
@@ -592,10 +700,7 @@ _FindMP3s(void)
 				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 				if ( mp3Stream[0] )
 				{
-					AIL_stream_ms_position(mp3Stream[0], &total_ms, NULL);
-					
-					AIL_close_stream(mp3Stream[0]);
-					mp3Stream[0] = NULL;
+					MeasureTrack(&total_ms);
 					
 					OutputDebugString(fd.cFileName);
 					
@@ -604,22 +709,9 @@ _FindMP3s(void)
 					if ( _pMP3List  == NULL)
 						break;
 					
-					nNumMP3s = 1;
+					BeginMP3List(fd, total_ms);
 					
-					strcpy(_pMP3List->aFilename, fd.cFileName);
-					
-					_pMP3List->nTrackLength = total_ms;
-					_pMP3List->pNext = NULL;
-					
-					if ( bShortcut )
-					{
-						_pMP3List->pLinkPath = new char [MAX_PATH*2];
-						strcpy(_pMP3List->pLinkPath, filepath);
-					}
-					else
-					{
-						_pMP3List->pLinkPath = NULL;
-					}
+					KeepLinkOfFirstMP3(bShortcut, filepath);
 					
 					pList = _pMP3List;
 					
@@ -629,10 +721,7 @@ _FindMP3s(void)
 				}
 				else
 				{
-					strcat(filepath, " - NOT A VALID MP3");
-					OutputDebugString(filepath);
-					
-					if ( f ) fprintf(f, " - not an MP3 or supported MP3 type\n");
+					ReportInvalidMP3(filepath, f);
 				}
 			}
 		}
@@ -649,35 +738,13 @@ _FindMP3s(void)
 			
 				if ( filepathlen > 4 )
 				{
-					if ( !strcmp(&filepath[filepathlen - 4], ".lnk") )
-					{
-						if ( _ResolveLink(filepath, filepath) )
-						{
-							OutputDebugString("Resolving Link");
-							OutputDebugString(filepath);
-							
-							if ( f ) fprintf(f, " - shortcut to \"%s\"", filepath);
-						}
-						else
-						{
-							if ( f ) fprintf(f, " - couldn't resolve shortcut");
-						}
-						
-						bShortcut = TRUE;
-					}
-					else
-					{
-						bShortcut = FALSE;
-					}
+					CheckShortcut(filepath, filepathlen, bShortcut, f);
 				}
 				
 				mp3Stream[0] = AIL_open_stream(DIG, filepath, 0);
 				if ( mp3Stream[0] )
 				{
-					AIL_stream_ms_position(mp3Stream[0], &total_ms, NULL);
-					
-					AIL_close_stream(mp3Stream[0]);
-					mp3Stream[0] = NULL;
+					MeasureTrack(&total_ms);
 					
 					pList->pNext = new tMP3Entry;
 					
@@ -688,19 +755,9 @@ _FindMP3s(void)
 					
 					pList = pList->pNext;
 					
-					strcpy(e->aFilename, fd.cFileName);
-					e->nTrackLength = total_ms;
-					e->pNext = NULL;
+					FillMP3(e, fd, total_ms);
 					
-					if ( bShortcut )
-					{
-						e->pLinkPath = new char [MAX_PATH*2];
-						strcpy(e->pLinkPath, filepath);
-					}
-					else
-					{
-						e->pLinkPath = NULL;
-					}
+					KeepLinkPath(e, bShortcut, filepath);
 					
 					nNumMP3s++;
 					
@@ -710,22 +767,29 @@ _FindMP3s(void)
 				}
 				else
 				{
-					strcat(filepath, " - NOT A VALID MP3");
-					OutputDebugString(filepath);
-					
-					if ( f ) fprintf(f, " - not an MP3 or supported MP3 type\n");
+					ReportInvalidMP3(filepath, f);
 				}
 			}
 		}
 	}
 	
-	if ( f )
-	{
-		fprintf(f, "\nTOTAL SUPPORTED MP3s: %d\n", nNumMP3s);
-		fclose(f);
-	}
+	FinishReport(f);
 	
 	FindClose(hFind);
+}
+
+static void
+DeleteLinkPath(tMP3Entry *e)
+{
+	if ( e->pLinkPath != NULL )
+	{
+#ifndef FIX_BUGS
+		delete   e->pLinkPath; // BUG: should be delete []
+#else
+		delete[] e->pLinkPath;
+#endif
+		e->pLinkPath = NULL;
+	}
 }
 
 static void
@@ -740,15 +804,7 @@ _DeleteMP3Entries(void)
 		if ( next == NULL )
 			next = NULL;
 		
-		if ( e->pLinkPath != NULL )
-		{
-#ifndef FIX_BUGS
-			delete   e->pLinkPath; // BUG: should be delete []
-#else
-			delete[] e->pLinkPath;
-#endif
-			e->pLinkPath = NULL;
-		}
+		DeleteLinkPath(e);
 		
 		delete e;
 		
@@ -848,6 +904,119 @@ cSampleManager::ReacquireDigitalHandle(void)
 #endif
 	}
 }
+
+static void
+ResetStreams(void)
+{
+	for ( int32 i = 0; i < MAX_STREAMS; i++ )
+	{
+		mp3Stream    [i] = NULL;
+		nStreamPan   [i] = 63;
+		nStreamVolume[i] = 100;
+	}
+}
+
+static void
+AllocateSamples2D(void)
+{
+	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
+	{
+		opened_2dsamples[i] = AIL_allocate_sample_handle(DIG);
+		if ( opened_2dsamples[i] )
+		{
+			AIL_init_sample(opened_2dsamples[i]);
+			AIL_set_sample_type(opened_2dsamples[i], DIG_F_MONO_16, DIG_PCM_SIGN);
+		}
+	}
+}
+
+static void
+PlaceMP3sInStream(void)
+{
+	for ( tMP3Entry *e = _pMP3List; e != NULL; e = e->pNext )
+	{
+		e->nTrackStreamPos = nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER];
+		nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] += e->nTrackLength;
+	}
+}
+
+static int32
+ChooseRandomNumber(const bool8 &bUseRandomTable, tm *const &localtm)
+{
+	int32 randval;
+	if ( bUseRandomTable )
+		randval = AudioManager.m_anRandomTable[1];
+	else
+		randval = localtm->tm_sec * localtm->tm_min;
+	
+	return randval;
+}
+
+static tMP3Entry *
+GetMP3AfterSteps(int32 randval)
+{
+	tMP3Entry *randmp3 = _pMP3List;
+	for ( int32 i = randval % nNumMP3s; i > 0; --i)
+		randmp3 = randmp3->pNext;
+	
+	return randmp3;
+}
+
+static void
+ChooseMP3Position(const bool8 &bUseRandomTable, tm *const &localtm, tMP3Entry *randmp3)
+{
+	if ( bUseRandomTable )
+		_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
+	else
+	{
+		if ( localtm->tm_sec > 0 )
+		{
+			int32 s = localtm->tm_sec;
+			_CurMP3Pos = s*s*s*s*s*s*s*s                 % randmp3->nTrackLength;
+		}
+		else
+			_CurMP3Pos = AudioManager.m_anRandomTable[0] % randmp3->nTrackLength;
+	}
+}
+
+static void
+MakeRootPath(char *rootPath, int32 drive)
+{
+	char latter[2];
+				
+	latter[0] = drive;
+	latter[1] = '\0';
+				
+	strcpy(rootPath, latter);
+	strcat(rootPath, ":\\");
+}
+
+#ifdef EXTERNAL_3D_SOUND
+static void
+StartFast2DProvider(U32 &n, const uint8 &nNumberOfProviders)
+{
+	n = 0;
+		
+	while ( n < nNumberOfProviders )
+	{
+		if ( !strcmp(providers[n].name, "Miles Fast 2D Positional Audio") )
+		{
+			set_new_provider(n);
+			break;
+		}
+		n++;
+	}
+}
+#endif
+
+#if GTA_VERSION >= GTA3_PC_11 || defined(NO_CDCHECK)
+static void
+KeepStreamLengths(const int32 *streamLength)
+{
+	for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
+		nStreamLength[i] = streamLength[i];
+}
+#endif
 
 bool8
 cSampleManager::Initialise(void)
@@ -994,13 +1163,7 @@ cSampleManager::Initialise(void)
 			
 			do
 			{
-				char latter[2];
-				
-				latter[0] = drive;
-				latter[1] = '\0';
-				
-				strcpy(m_szCDRomRootPath, latter);
-				strcat(m_szCDRomRootPath, ":\\");
+				MakeRootPath(m_szCDRomRootPath, drive);
 				
 				if ( GetDriveType(m_szCDRomRootPath) == DRIVE_CDROM )
 				{
@@ -1042,10 +1205,7 @@ cSampleManager::Initialise(void)
 
 							if ( mp3Stream[0] )
 							{
-								AIL_stream_ms_position(mp3Stream[0], &tatalms, NULL);
-								
-								AIL_close_stream(mp3Stream[0]);
-								mp3Stream[0] = NULL;
+								MeasureTrack(&tatalms);
 								
 								nStreamLength[i] = tatalms;
 							}
@@ -1139,10 +1299,7 @@ cSampleManager::Initialise(void)
 
 				if ( mp3Stream[0] )
 				{
-					AIL_stream_ms_position(mp3Stream[0], &tatalms, NULL);
-					
-					AIL_close_stream(mp3Stream[0]);
-					mp3Stream[0] = NULL;
+					MeasureTrack(&tatalms);
 					
 					streamLength[i] = tatalms;
 				}
@@ -1161,8 +1318,7 @@ cSampleManager::Initialise(void)
 		{
 			strcpy(m_szCDRomRootPath, rootpath);
 			
-			for ( int32 i = 0; i < TOTAL_STREAMED_SOUNDS; i++ )
-				nStreamLength[i] = streamLength[i];
+			KeepStreamLengths(streamLength);
 			
 			_bUseHDDAudio = TRUE;
 		}
@@ -1179,40 +1335,18 @@ cSampleManager::Initialise(void)
 
 	TRACE("stream");
 	{
-		for ( int32 i = 0; i < MAX_STREAMS; i++ )
-		{
-			mp3Stream    [i] = NULL;
-			nStreamPan   [i] = 63;
-			nStreamVolume[i] = 100;
-		}
+		ResetStreams();
 	}
 	
-	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
-	{
-		opened_2dsamples[i] = AIL_allocate_sample_handle(DIG);
-		if ( opened_2dsamples[i] )
-		{
-			AIL_init_sample(opened_2dsamples[i]);
-			AIL_set_sample_type(opened_2dsamples[i], DIG_F_MONO_16, DIG_PCM_SIGN);
-		}
-	}
+	AllocateSamples2D();
 	
 	TRACE("providerset");
 	{
 		_bSampmanInitialised = TRUE;
 
 #ifdef EXTERNAL_3D_SOUND
-		U32 n = 0;
-		
-		while ( n < m_nNumberOfProviders )
-		{
-			if ( !strcmp(providers[n].name, "Miles Fast 2D Positional Audio") )
-			{
-				set_new_provider(n);
-				break;
-			}
-			n++;
-		}
+		U32 n;
+		StartFast2DProvider(n, m_nNumberOfProviders);
 		
 		if ( n == m_nNumberOfProviders )
 		{
@@ -1239,11 +1373,7 @@ cSampleManager::Initialise(void)
 		{
 			nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] = 0;
 			
-			for ( tMP3Entry *e = _pMP3List; e != NULL; e = e->pNext )
-			{
-				e->nTrackStreamPos = nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER];
-				nStreamLength[STREAMED_SOUND_RADIO_MP3_PLAYER] += e->nTrackLength;
-			}
+			PlaceMP3sInStream();
 			
 			time_t t = time(NULL);
 			tm *localtm;
@@ -1257,30 +1387,13 @@ cSampleManager::Initialise(void)
 				localtm = localtime(&t);
 			}
 			
-			int32 randval;
-			if ( bUseRandomTable )
-				randval = AudioManager.m_anRandomTable[1];
-			else
-				randval = localtm->tm_sec * localtm->tm_min;
+			int32 randval = ChooseRandomNumber(bUseRandomTable, localtm);
 			
 			_CurMP3Index = randval % nNumMP3s;
 			
-			tMP3Entry *randmp3 = _pMP3List;
-			for ( int32 i = randval % nNumMP3s; i > 0; --i)
-				randmp3 = randmp3->pNext;
+			tMP3Entry *randmp3 = GetMP3AfterSteps(randval);
 			
-			if ( bUseRandomTable )
-				_CurMP3Pos = AudioManager.m_anRandomTable[0]     % randmp3->nTrackLength;
-			else
-			{
-				if ( localtm->tm_sec > 0 )
-				{
-					int32 s = localtm->tm_sec;
-					_CurMP3Pos = s*s*s*s*s*s*s*s                 % randmp3->nTrackLength;
-				}
-				else
-					_CurMP3Pos = AudioManager.m_anRandomTable[0] % randmp3->nTrackLength;
-			}
+			ChooseMP3Position(bUseRandomTable, localtm, randmp3);
 		}
 		else
 			_CurMP3Pos = 0;
@@ -1293,8 +1406,8 @@ cSampleManager::Initialise(void)
 	return TRUE;
 }
 
-void
-cSampleManager::Terminate(void)
+static void
+CloseStreams(void)
 {
 	for ( int32 i = 0; i < MAX_STREAMS; i++ )
 	{
@@ -1305,7 +1418,11 @@ cSampleManager::Terminate(void)
 			mp3Stream[i] = NULL;
 		}
 	}
-	
+}
+
+static void
+ReleaseSamples2D(void)
+{
 	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
 	{
 		if ( opened_2dsamples[i] )
@@ -1314,6 +1431,14 @@ cSampleManager::Terminate(void)
 			opened_2dsamples[i] = NULL;
 		}
 	}
+}
+
+void
+cSampleManager::Terminate(void)
+{
+	CloseStreams();
+	
+	ReleaseSamples2D();
 
 #ifdef EXTERNAL_3D_SOUND
 	release_existing();
@@ -1490,638 +1615,16 @@ cSampleManager::SetMonoMode(bool8 nMode)
 	m_nMonoMode = nMode;
 }
 
-bool8
-cSampleManager::LoadSampleBank(uint8 nBank)
+
+
+static void
+CloseStream(uint8 nStream)
 {
-	if ( CTimer::GetIsCodePaused() )
-		return FALSE;
-	
-	if ( MusicManager.IsInitialised()
-		&& MusicManager.GetMusicMode() == MUSICMODE_CUTSCENE
-		&& nBank != SFX_BANK_0 )
+	if ( mp3Stream[nStream] )
 	{
-		return FALSE;
+		AIL_pause_stream(mp3Stream[nStream], 1);
+		AIL_close_stream(mp3Stream[nStream]);
 	}
-	
-	if ( fseek(fpSampleDataHandle, nSampleBankDiscStartOffset[nBank], SEEK_SET) != 0 )
-		return FALSE;
-	
-	if ( fread((void *)nSampleBankMemoryStartAddress[nBank], 1, nSampleBankSize[nBank],fpSampleDataHandle) != nSampleBankSize[nBank] )
-		return FALSE;
-	
-	gBankLoaded[nBank] = LOADING_STATUS_LOADED;
-	
-	return TRUE;
-}
-
-void
-cSampleManager::UnloadSampleBank(uint8 nBank)
-{
-	gBankLoaded[nBank] = LOADING_STATUS_NOT_LOADED;
-}
-
-int8
-cSampleManager::IsSampleBankLoaded(uint8 nBank)
-{
-	return gBankLoaded[nBank];
-}
-
-uint8
-cSampleManager::IsPedCommentLoaded(uint32 nComment)
-{
-	int8 slot;
-
-	for ( int32 i = 0; i < _TODOCONST(3); i++ )
-	{
-		slot = nCurrentPedSlot - i - 1;
-#ifdef FIX_BUGS
-		if (slot < 0)
-			slot += ARRAY_SIZE(nPedSlotSfx);
-#endif
-		if ( nComment == nPedSlotSfx[slot] )
-			return LOADING_STATUS_LOADED;
-	}
-	
-	return LOADING_STATUS_NOT_LOADED;
-}
-
-int32
-cSampleManager::_GetPedCommentSlot(uint32 nComment)
-{
-	int8 slot;
-
-	for ( int32 i = 0; i < _TODOCONST(3); i++ )
-	{
-		slot = nCurrentPedSlot - i - 1;
-#ifdef FIX_BUGS
-		if (slot < 0)
-			slot += ARRAY_SIZE(nPedSlotSfx);
-#endif
-		if ( nComment == nPedSlotSfx[slot] )
-			return slot;
-	}
-	
-	return -1;
-}
-
-bool8
-cSampleManager::LoadPedComment(uint32 nComment)
-{
-	if ( CTimer::GetIsCodePaused() )
-		return FALSE;
-	
-	// no talking peds during cutsenes or the game end
-	if ( MusicManager.IsInitialised() )
-	{
-		switch ( MusicManager.GetMusicMode() )
-		{
-			case MUSICMODE_CUTSCENE:
-			{
-				return FALSE;
-
-				break;
-			}
-			
-			case MUSICMODE_FRONTEND:
-			{
-				if ( MusicManager.GetNextTrack() == STREAMED_SOUND_GAME_COMPLETED )
-					return FALSE;
-
-				break;
-			}
-		}
-	}
-	
-	if ( fseek(fpSampleDataHandle, m_aSamples[nComment].nOffset, SEEK_SET) != 0 )
-		return FALSE;
-	
-	if ( fread((void *)(nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE*nCurrentPedSlot), 1, m_aSamples[nComment].nSize, fpSampleDataHandle) != m_aSamples[nComment].nSize )
-		return FALSE;
-	
-	nPedSlotSfxAddr[nCurrentPedSlot] = nSampleBankMemoryStartAddress[SFX_BANK_PED_COMMENTS] + PED_BLOCKSIZE*nCurrentPedSlot;
-	nPedSlotSfx    [nCurrentPedSlot] = nComment;
-	
-	if ( ++nCurrentPedSlot >= MAX_PEDSFX )
-		nCurrentPedSlot = 0;
-	
-	return TRUE;
-}
-
-int32
-cSampleManager::GetBankContainingSound(uint32 offset)
-{
-	if ( offset >= BankStartOffset[SFX_BANK_PED_COMMENTS] )
-		return SFX_BANK_PED_COMMENTS;
-	
-	if ( offset >= BankStartOffset[SFX_BANK_0] )
-		return SFX_BANK_0;
-	
-	return INVALID_SFX_BANK;
-}
-
-uint32
-cSampleManager::GetSampleBaseFrequency(uint32 nSample)
-{
-	return m_aSamples[nSample].nFrequency;
-}
-
-uint32
-cSampleManager::GetSampleLoopStartOffset(uint32 nSample)
-{
-	return m_aSamples[nSample].nLoopStart;
-}
-
-int32
-cSampleManager::GetSampleLoopEndOffset(uint32 nSample)
-{
-	return m_aSamples[nSample].nLoopEnd;
-}
-
-uint32
-cSampleManager::GetSampleLength(uint32 nSample)
-{
-	return m_aSamples[nSample].nSize >> 1;
-}
-
-bool8
-cSampleManager::UpdateReverb(void)
-{
-#ifdef EXTERNAL_3D_SOUND
-	if ( !usingEAX )
-		return FALSE;
-	
-	if ( AudioManager.m_FrameCounter & 15 )
-		return FALSE;
-
-#ifdef AUDIO_REFLECTIONS
-	float y = AudioManager.m_afReflectionsDistances[REFLECTION_TOP]  + AudioManager.m_afReflectionsDistances[REFLECTION_BOTTOM];
-	float x = AudioManager.m_afReflectionsDistances[REFLECTION_LEFT] + AudioManager.m_afReflectionsDistances[REFLECTION_RIGHT];
-	float z = AudioManager.m_afReflectionsDistances[REFLECTION_UP];
-#else
-	float x = 0.0f;
-	float y = 0.0f;
-	float z = 0.0f;
-#endif
-	
-	float normy = norm(y, 5.0f, 40.0f);
-	float normx = norm(x, 5.0f, 40.0f);
-	float normz = norm(z, 5.0f, 40.0f);
-
-	float fRatio;
-	
-	if ( normy == 0.0f )
-	{
-		if ( normx == 0.0f )
-		{
-			if ( normz == 0.0f )
-				fRatio = 0.3f;
-			else
-				fRatio = 0.5f;
-		}
-		else
-		{
-			fRatio = 0.3f;
-		}
-	}
-	else
-	{
-		if ( normx == 0.0f )
-		{
-			if ( normz == 0.0f )
-				fRatio = 0.3f;
-			else
-				fRatio = 0.5f;
-		}
-		else
-		{
-			if ( normz == 0.0f )
-				fRatio = 0.3f;
-			else
-				fRatio = (normy+normx+normz) / 3.0f;
-		}
-	}
-	
-	fRatio = Clamp(fRatio, usingEAX3==1 ? 0.0f : 0.30f, 1.0f);
-	
-	if ( fRatio == _fPrevEaxRatioDestination )
-		return FALSE;
-	
-	if ( usingEAX3 )
-	{
-		if ( EAX3ListenerInterpolate(&StartEAX3, &FinishEAX3, fRatio, &EAX3Params, false) )
-		{
-			AIL_set_3D_provider_preference(opened_provider, "EAX all parameters", &EAX3Params);
-			_fEffectsLevel = 1.0f - fRatio * 0.5f;
-		}
-	}
-	else
-	{
-		if ( _usingMilesFast2D )
-			_fEffectsLevel = (1.0f - fRatio) * 0.4f;
-		else
-			_fEffectsLevel = (1.0f - fRatio) * 0.7f;
-	}
-
-	_fPrevEaxRatioDestination = fRatio;
-	
-	return TRUE;
-#endif
-	return FALSE;
-}
-
-void
-cSampleManager::SetChannelReverbFlag(uint32 nChannel, bool8 nReverbFlag)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-	
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
-	
-	if ( usingEAX )
-	{
-		if ( nReverbFlag != FALSE )
-		{
-			if ( !b2d )
-				AIL_set_3D_sample_effects_level(opened_samples[nChannel], _fEffectsLevel);
-		}
-		else
-		{
-			if ( !b2d )
-				AIL_set_3D_sample_effects_level(opened_samples[nChannel], 0.0f);
-		}
-	}
-#endif
-}
-
-bool8
-cSampleManager::InitialiseChannel(uint32 nChannel, uint32 nSfx, uint8 nBank)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
-#endif
-	
-	int32 addr;
-	
-	if ( nSfx < SAMPLEBANK_MAX )
-	{
-		if ( !IsSampleBankLoaded(nBank) )
-			return FALSE;
-		
-		addr = nSampleBankMemoryStartAddress[nBank] + m_aSamples[nSfx].nOffset - m_aSamples[BankStartOffset[nBank]].nOffset;
-	}
-	else
-	{	
-		int32 i;
-		for ( i = 0; i < _TODOCONST(3); i++ )
-		{
-			int32 slot = nCurrentPedSlot - i - 1;
-#ifdef FIX_BUGS
-			if (slot < 0)
-				slot += ARRAY_SIZE(nPedSlotSfx);
-#endif
-			if ( nSfx == nPedSlotSfx[slot] )
-			{
-				addr = nPedSlotSfxAddr[slot];
-				break;
-			}
-		}
-
-		if (i == _TODOCONST(3))
-			return FALSE;
-	}
-
-#ifdef EXTERNAL_3D_SOUND
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-		{
-			AIL_set_sample_address(opened_2dsamples[nChannel - MAXCHANNELS], (void *)addr, m_aSamples[nSfx].nSize);
-			return TRUE;
-		}
-		else
-			return FALSE;
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		AILSOUNDINFO info;
-		
-		info.format   = WAVE_FORMAT_PCM;
-		info.data_ptr = (void *)addr;
-		info.channels = 1;
-		info.data_len = m_aSamples[nSfx].nSize;
-		info.rate     = m_aSamples[nSfx].nFrequency;
-		info.bits     = 16;
-	
-		if ( AIL_set_3D_sample_info(opened_samples[nChannel], &info) == 0 )
-		{
-			OutputDebugString(AIL_last_error());
-			return FALSE;
-		}
-		
-		return TRUE;
-	}
-#endif
-}
-
-#ifdef EXTERNAL_3D_SOUND
-void
-cSampleManager::SetChannelEmittingVolume(uint32 nChannel, uint32 nVolume)
-{
-	uint32 vol = nVolume;
-	if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
-	
-	nChannelVolume[nChannel] = vol;
-	
-	// increase the volume for JB.MP3 and S4_BDBD.MP3
-	if (   MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
-		&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
-		&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD )
-	{
-		nChannelVolume[nChannel] >>= 2;
-	}
-
-	if ( opened_samples[nChannel] )
-		AIL_set_3D_sample_volume(opened_samples[nChannel], m_nEffectsFadeVolume*nChannelVolume[nChannel]*m_nEffectsVolume >> 14);
-
-}
-
-void
-cSampleManager::SetChannel3DPosition(uint32 nChannel, float fX, float fY, float fZ)
-{
-	if ( opened_samples[nChannel] )
-		AIL_set_3D_position(opened_samples[nChannel], -fX, fY, fZ);
-}
-
-void
-cSampleManager::SetChannel3DDistances(uint32 nChannel, float fMax, float fMin)
-{
-	if ( opened_samples[nChannel] )
-		AIL_set_3D_sample_distances(opened_samples[nChannel], fMax, fMin);
-}
-#endif
-
-void
-cSampleManager::SetChannelVolume(uint32 nChannel, uint32 nVolume)
-{
-	uint32 vol = nVolume;
-	if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
-
-#ifdef EXTERNAL_3D_SOUND
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-#endif
-			nChannelVolume[nChannel] = vol;
-			
-			// increase the volume for JB.MP3 and S4_BDBD.MP3
-			if (   MusicManager.GetMusicMode()    == MUSICMODE_CUTSCENE
-				&& MusicManager.GetNextTrack() != STREAMED_SOUND_NEWS_INTRO
-				&& MusicManager.GetNextTrack() != STREAMED_SOUND_CUTSCENE_SAL4_BDBD )
-			{
-				nChannelVolume[nChannel] >>= 2;
-			}
-
-			if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			{
-				AIL_set_sample_volume(opened_2dsamples[nChannel - MAXCHANNELS],
-						m_nEffectsFadeVolume*vol*m_nEffectsVolume >> 14);
-			}
-
-#ifdef EXTERNAL_3D_SOUND
-			break;
-		}
-	}
-#endif
-}
-
-void
-cSampleManager::SetChannelPan(uint32 nChannel, uint32 nPan)
-{
-#ifdef EXTERNAL_3D_SOUND
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-#endif
-#if !defined(FIX_BUGS) && defined(EXTERNAL_3D_SOUND)
-			if ( opened_samples[nChannel - MAXCHANNELS] ) // BUG
-#else
-			if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-#endif
-				AIL_set_sample_pan(opened_2dsamples[nChannel - MAXCHANNELS], nPan);
-
-#ifdef EXTERNAL_3D_SOUND
-			break;
-		}
-	}
-#endif
-}
-
-void
-cSampleManager::SetChannelFrequency(uint32 nChannel, uint32 nFreq)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
-
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_set_sample_playback_rate(opened_2dsamples[nChannel - MAXCHANNELS], nFreq);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		if ( opened_samples[nChannel] )
-			AIL_set_3D_sample_playback_rate(opened_samples[nChannel], nFreq);
-	}
-#endif
-}
-
-void
-cSampleManager::SetChannelLoopPoints(uint32 nChannel, uint32 nLoopStart, int32 nLoopEnd)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
-	
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_set_sample_loop_block(opened_2dsamples[nChannel - MAXCHANNELS], nLoopStart, nLoopEnd);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		if ( opened_samples[nChannel] )
-			AIL_set_3D_sample_loop_block(opened_samples[nChannel], nLoopStart, nLoopEnd);
-	}
-#endif
-}
-
-void
-cSampleManager::SetChannelLoopCount(uint32 nChannel, uint32 nLoopCount)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
-	
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_set_sample_loop_count(opened_2dsamples[nChannel - MAXCHANNELS], nLoopCount);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		if ( opened_samples[nChannel] )
-			AIL_set_3D_sample_loop_count(opened_samples[nChannel], nLoopCount);
-	}
-#endif
-}
-
-bool8
-cSampleManager::GetChannelUsedFlag(uint32 nChannel)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
-	
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			return AIL_sample_status(opened_2dsamples[nChannel - MAXCHANNELS]) == SMP_PLAYING;
-		else
-			return FALSE;
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		if ( opened_samples[nChannel] )
-			return AIL_3D_sample_status(opened_samples[nChannel]) == SMP_PLAYING;
-		else
-			return FALSE;
-	}
-#endif
-	
-}
-
-void
-cSampleManager::StartChannel(uint32 nChannel)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
-
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_start_sample(opened_2dsamples[nChannel - MAXCHANNELS]);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		if ( opened_samples[nChannel] )
-			AIL_start_3D_sample(opened_samples[nChannel]);
-	}
-#endif
-}
-
-void
-cSampleManager::StopChannel(uint32 nChannel)
-{
-#ifdef EXTERNAL_3D_SOUND
-	bool8 b2d = FALSE;
-
-	switch ( nChannel )
-	{
-		case CHANNEL_POLICE_RADIO:
-		{
-			b2d = TRUE;
-			break;
-		}
-	}
-	
-	if ( b2d )
-	{
-#endif
-		if ( opened_2dsamples[nChannel - MAXCHANNELS] )
-			AIL_end_sample(opened_2dsamples[nChannel - MAXCHANNELS]);
-#ifdef EXTERNAL_3D_SOUND
-	}
-	else
-	{
-		if ( opened_samples[nChannel] )
-		{
-			if ( AIL_3D_sample_status(opened_samples[nChannel]) == SMP_PLAYING )
-				AIL_end_3D_sample(opened_samples[nChannel]);
-		}
-	}
-#endif
 }
 
 void
@@ -2131,11 +1634,7 @@ cSampleManager::PreloadStreamedFile(uint8 nFile, uint8 nStream)
 	{
 		if ( nFile < TOTAL_STREAMED_SOUNDS )
 		{
-			if ( mp3Stream[nStream] )
-			{
-				AIL_pause_stream(mp3Stream[nStream], 1);
-				AIL_close_stream(mp3Stream[nStream]);
-			}
+			CloseStream(nStream);
 			
 			char filepath[MAX_PATH];
 #ifdef PS2_AUDIO_PATHS
@@ -2183,6 +1682,28 @@ cSampleManager::StartPreloadedStreamedFile(uint8 nStream)
 	}
 }
 
+static void
+OpenMP3(char *filename, tMP3Entry *mp3, uint8 nStream)
+{
+	if ( mp3->pLinkPath != NULL )
+		mp3Stream[nStream] = AIL_open_stream(DIG, mp3->pLinkPath, 0);
+	else
+	{
+		strcpy(filename, _mp3DirectoryPath);
+		strcat(filename, mp3->aFilename);
+
+		mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
+	}
+}
+
+static void
+GoToNextMP3(void)
+{
+	if(++_CurMP3Index >= nNumMP3s) _CurMP3Index = 0;
+
+	_CurMP3Pos = 0;
+}
+
 bool8
 cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 {
@@ -2193,11 +1714,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 	if ( !m_bInitialised || nFile >= TOTAL_STREAMED_SOUNDS )
 		return FALSE;
 
-	if ( mp3Stream[nStream] )
-	{
-		AIL_pause_stream(mp3Stream[nStream], 1);
-		AIL_close_stream(mp3Stream[nStream]);
-	}
+	CloseStream(nStream);
 	if ( nFile == STREAMED_SOUND_RADIO_MP3_PLAYER )
 	{
 		do
@@ -2235,14 +1752,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					return FALSE;
 
 				} else {
-					if ( e->pLinkPath != NULL )
-						mp3Stream[nStream] = AIL_open_stream(DIG, e->pLinkPath, 0);
-					else {
-						strcpy(filename, _mp3DirectoryPath);
-						strcat(filename, e->aFilename);
-					
-						mp3Stream[nStream] = AIL_open_stream(DIG, filename, 0);
-					}
+					OpenMP3(filename, e, nStream);
 										
 					if ( mp3Stream[nStream] ) {
 						AIL_set_stream_loop_count(mp3Stream[nStream], 1);
@@ -2256,9 +1766,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 					// fall through, start playing from another song
 				}
 			} else {
-				if(++_CurMP3Index >= nNumMP3s) _CurMP3Index = 0;
-
-				_CurMP3Pos = 0;
+				GoToNextMP3();
 
 				tMP3Entry *mp3 = _GetMP3EntryByIndex(_CurMP3Index);
 				if ( !mp3 )
@@ -2291,15 +1799,7 @@ cSampleManager::StartStreamedFile(uint8 nFile, uint32 nPos, uint8 nStream)
 						return FALSE;
 					}
 				}
-				if(mp3->pLinkPath != NULL)
-					mp3Stream[nStream] = AIL_open_stream(DIG, mp3->pLinkPath, 0);
-				else {
-					strcpy(filename, _mp3DirectoryPath);
-					strcat(filename, mp3->aFilename);
-
-					mp3Stream[nStream] =
-					    AIL_open_stream(DIG, filename, 0);
-				}
+				OpenMP3(filename, mp3, nStream);
 
 				if(mp3Stream[nStream]) {
 					AIL_set_stream_loop_count(mp3Stream[nStream], 1);
@@ -2391,6 +1891,15 @@ cSampleManager::GetStreamedFilePosition(uint8 nStream)
 	return 0;
 }
 
+static void
+LimitVolume(uint8 &vol)
+{
+	if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
+	if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
+		
+
+}
+
 void
 cSampleManager::SetStreamedVolumeAndPan(uint8 nVolume, uint8 nPan, bool8 nEffectFlag, uint8 nStream)
 {
@@ -2398,9 +1907,7 @@ cSampleManager::SetStreamedVolumeAndPan(uint8 nVolume, uint8 nPan, bool8 nEffect
 	
 	if ( m_bInitialised )
 	{
-		if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
-		if ( vol > MAX_VOLUME ) vol = MAX_VOLUME;
-		
+		LimitVolume(vol);
 		nStreamVolume[nStream] = vol;
 		nStreamPan[nStream]    = nPan;
 		
@@ -2442,49 +1949,5 @@ cSampleManager::IsStreamPlaying(uint8 nStream)
 	return FALSE;
 }
 
-bool8
-cSampleManager::InitialiseSampleBanks(void)
-{
-	int32 nBank = SFX_BANK_0;
-	
-	fpSampleDescHandle = fopen(SampleBankDescFilename, "rb");
-	if ( fpSampleDescHandle == NULL )
-		return FALSE;
-	
-	fpSampleDataHandle = fopen(SampleBankDataFilename, "rb");
-	if ( fpSampleDataHandle == NULL )
-	{
-		fclose(fpSampleDescHandle);
-		fpSampleDescHandle = NULL;
-		
-		return FALSE;
-	}
-	
-	fseek(fpSampleDataHandle, 0, SEEK_END);
-	_nSampleDataEndOffset = ftell(fpSampleDataHandle);
-	rewind(fpSampleDataHandle);
-	
-	fread(m_aSamples, sizeof(tSample), TOTAL_AUDIO_SAMPLES, fpSampleDescHandle);
-	
-	fclose(fpSampleDescHandle);
-	fpSampleDescHandle = NULL;
-	
-	for ( int32 i = 0; i < TOTAL_AUDIO_SAMPLES; i++ )
-	{
-#ifdef FIX_BUGS
-		if (nBank >= MAX_SFX_BANKS) break;
-#endif
-		if ( BankStartOffset[nBank] == BankStartOffset[SFX_BANK_0] + i )
-		{
-			nSampleBankDiscStartOffset[nBank] = m_aSamples[i].nOffset;
-			nBank++;
-		}
-	}
-
-	nSampleBankSize[SFX_BANK_0] = nSampleBankDiscStartOffset[SFX_BANK_PED_COMMENTS] - nSampleBankDiscStartOffset[SFX_BANK_0];
-	nSampleBankSize[SFX_BANK_PED_COMMENTS] = _nSampleDataEndOffset                       - nSampleBankDiscStartOffset[SFX_BANK_PED_COMMENTS];
-	
-	return TRUE;
-}
 
 #endif

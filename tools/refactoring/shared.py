@@ -13,7 +13,9 @@ the declaration. That is the same program only if all copies were the same funct
     copy, compiled without optimisation, which depends on every type, macro and declaration that is used;
   - nothing else in the program has the name;
   - nothing else changes: the rest of each file is what it was, and compiles, without optimisation, to the same code;
-  - replays run every line of the helper and every call of it.
+  - a run executes the helper through every file that calls it. One that no run executes is judged under its callers,
+    if only helpers shared in the same step call it: one of them has to run through that file. The other lines, and other calls, need no run: the
+    compiled code shows that they do the same.
 """
 
 import collections
@@ -194,17 +196,46 @@ def compiled(before, after, shared):
     return problems
 
 
+def callers(before, shared, name, f):
+    """The shared helpers that call `name` in file f, or None if anything else there mentions it. The text counts,
+    so under every #if. What other files say is seen by elsewhere()."""
+    out, plain = set(), before[f]
+    for k, (_, there) in shared.items():
+        if f in there:
+            if k[0] != name and re.search(WORD % re.escape(name), cppscan.blank(there[f].text)):
+                out.add(k)
+    left = cut(plain, [there[f] for _, there in shared.values() if f in there])
+    return None if re.search(WORD % re.escape(name), left) else out
+
+
 def executed(before, shared, known):
-    """[(file, line, why)] of the lines that no run is known to execute, and the number of lines looked at.
-    `known`: file -> {line: replayed.Known} of the text before."""
-    out, count = [], 0
+    """-> ([(file, line, why)] of the copies that no run is known to execute, the number of lines and calls looked at,
+    and how many of them no run executes). `known`: file -> {line: replayed.Known} of the text before. A copy is static,
+    so what runs it came through its file. The other lines need no run once compiled() has found that all copies
+    and all callers are the same code."""
+    out, count, without, ran, called = [], 0, 0, set(), set()
     for k, (keep, there) in sorted(shared.items()):
         rows = {f: sorted(replayed.code_lines(g, f)) for f, g in there.items()}
+        for f, r in sorted(rows.items()):
+            if re.search(WORD % re.escape(k[0]), cut(before[f], [there[f]])):
+                called.add((k, f))
+            if any(known(f).get(n, replayed.NOTHING).runs for n in r):
+                ran.add((k, f))
         for i, n in enumerate(rows[keep]):
             count += 1
             # the copies are one function: a run may execute the line in any of them, if they are laid out the same
             if not any(known(f).get(r[i], replayed.NOTHING).runs for f, r in rows.items() if len(r) == len(rows[keep])):
-                out.append((keep, n, "no run executes this line of %s" % k[0]))
+                without += 1
+
+    def stands(k, f, seen=()):
+        """Does a run reach it through this file, or a shared helper above it, if only shared helpers call it?"""
+        if (k, f) in ran:
+            return True
+        above = callers(before, shared, k[0], f)
+        return bool(above) and any(stands(c, f, seen + (k,)) for c in above if c not in seen)
+    for k, f in sorted(called):
+        if not stands(k, f):
+            out.append((f, shared[k][1][f].start, "no run executes %s through this file" % k[0]))
     names = "|".join(sorted(re.escape(k[0]) for k in shared))
     for f in sorted(before):
         mine = [there[f] for _, there in shared.values() if f in there]
@@ -212,8 +243,8 @@ def executed(before, shared, known):
             if re.search(r"\b(?:%s)\b" % names, l):
                 count += 1
                 if not known(f).get(n, replayed.NOTHING).runs:
-                    out.append((f, n, "no run executes this call"))
-    return out, count
+                    without += 1
+    return out, count, without
 
 
 def check(files, base="HEAD", tip=None, replay=True):
@@ -254,9 +285,12 @@ def check(files, base="HEAD", tip=None, replay=True):
     else:
         note += ", the comparison of the compiled code is pending"
     if replay and not problems:
-        out, count = executed(before, shared, lambda f: replayed.state(f, base))
+        out, count, without = executed(before, shared, lambda f: replayed.state(f, base))
         problems += ["%s:%d: %s" % x for x in out]
-        note += "" if out else ", runs execute all %d lines and calls" % count
+        if without and not roots:  # nothing stands for them
+            problems.append("no run executes %d of %d lines and calls, and here is no compiler to compare them" % (without, count))
+        note += "" if problems else ", runs execute it through every file and %s %d lines and calls" % (
+            "%d of" % (count - without) if without else "all", count)
     return problems, note
 
 

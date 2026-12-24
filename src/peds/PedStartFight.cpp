@@ -52,6 +52,20 @@ GetAngleFromAttackerTo(CPed *attacker, CPed *currentPed, float &angleDiff)
 		angleDiff = 2 * PI - angleDiff;
 }
 
+static void
+RememberFirst(bool &found, CPed *&firstPed, CPed *currentPed)
+{
+	found = 1;
+	if (!firstPed)
+		firstPed = currentPed;
+}
+
+static bool
+LiesInReach(float angleDiff, float distance)
+{
+	return distance < 2.0f && angleDiff < DEGTORAD(65.0f);
+}
+
 static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
@@ -77,35 +91,30 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 		CVector posDifference = currentPed->GetPosition() - attacker->GetPosition();
 		distance = posDifference.Magnitude();
 
-		if (distance < 2.0f) {
-			GetAngleFromAttackerTo(attacker, currentPed, angleDiff);
+		if (!(distance < 2.0f))
+			continue;
 
-			currentPedState = currentPed->m_nPedState;
+		GetAngleFromAttackerTo(attacker, currentPed, angleDiff);
 
-			if (currentPed->OnGroundOrGettingUp()) {
-				if (distance < 2.0f && angleDiff < DEGTORAD(65.0f)) {
-					if (currentPedState == PED_DEAD) {
-						foundDead = 1;
-						if (!deadPed)
-							deadPed = currentPed;
-					} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
-						foundOnTheFloor = 1;
-						if (!pedOnTheFloor)
-							pedOnTheFloor = currentPed;
-					}
+		currentPedState = currentPed->m_nPedState;
+
+		if (currentPed->OnGroundOrGettingUp()) {
+			if (LiesInReach(angleDiff, distance)) {
+				if (currentPedState == PED_DEAD) {
+					RememberFirst(foundDead, deadPed, currentPed);
+				} else if (!currentPed->IsPedHeadAbovePos(-0.6f)) {
+					RememberFirst(foundOnTheFloor, pedOnTheFloor, currentPed);
 				}
-			} else if (IsInFront(distance, angleDiff)) {
+			}
+		} else if (IsInFront(distance, angleDiff)) {
 
-				// Either this condition or below one was probably returning 4 early in development. See Fight().
-				foundBelow = 1;
-				pedBelow = currentPed;
-				break;
-			} else {
-				if (angleDiff < DEGTORAD(75.0f)) {
-					foundBelow = 1;
-					if (!pedBelow)
-						pedBelow = currentPed;
-				}
+			// Either this condition or below one was probably returning 4 early in development. See Fight().
+			foundBelow = 1;
+			pedBelow = currentPed;
+			break;
+		} else {
+			if (angleDiff < DEGTORAD(75.0f)) {
+				RememberFirst(foundBelow, pedBelow, currentPed);
 			}
 		}
 	}

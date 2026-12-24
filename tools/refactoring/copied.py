@@ -70,8 +70,9 @@ def helpers(text):
 def families(tip=None):
     """[files] of the split families: an original and everything split off it, directly or in steps."""
     out = collections.defaultdict(set)
-    for f in splits.load(tip):
-        top = splits.root(f, tip)
+    rows = splits.load(tip)
+    for f in rows:
+        top = splits.root(f, tip, rows)
         out[top] |= {f, top}
     return [sorted(f for f in x if f.endswith((".cpp", ".c"))) for _, x in sorted(out.items())]
 
@@ -132,8 +133,9 @@ def main():
     import step
     own = step.owners()
     lanes = collections.defaultdict(list)
+    rows = splits.load(tip)
     for k, there in everywhere(tip):
-        lane = own.get(splits.root(sorted(there)[0], tip), "win")
+        lane = own.get(splits.root(sorted(there)[0], tip, rows), "win")
         lanes[lane].append((k[0], same_groups(there), max(len(g.text.splitlines()) for g in there.values())))
     for lane, found in sorted(lanes.items()):
         apart = [x for x in found if len(x[1]) > 1]

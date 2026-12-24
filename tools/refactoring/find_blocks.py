@@ -39,7 +39,7 @@ import guard  # noqa: E402
 import identical  # noqa: E402
 import machine  # noqa: E402
 
-WORK = os.path.join(machine.REPO, "build", "find_blocks")
+WORK = machine.cache("find_blocks")
 LEAST, MOST, PARAMETERS = 4, 70, 4
 WORD = r"(?<![\w.])(?<!->)(?<!::)%s\b"  # a name that is not a member of something else
 ASSIGN = r"(?:\+\+|--|(?:[-+*/%|&^]|<<|>>)?=(?!=))"

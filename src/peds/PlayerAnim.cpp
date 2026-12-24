@@ -76,15 +76,23 @@ ChooseStrafeAnimGroup(CPlayerPed *player, AssocGroupId &groupToSet)
 }
 #endif
 
+#ifdef PC_PLAYER_CONTROLS
+static bool
+IsStrafing(CPlayerPed *player)
+{
+	return IsWalkingSideways(player)
+		&& TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam()
+		&& player->CanStrafeOrMouseControl();
+}
+#endif
+
 void
 CPlayerPed::ProcessAnimGroups(void)
 {
 	AssocGroupId groupToSet;
 
 #ifdef PC_PLAYER_CONTROLS
-	if (IsWalkingSideways(this)
-		&& TheCamera.Cams[TheCamera.ActiveCam].Using3rdPersonMouseCam()
-		&& CanStrafeOrMouseControl()) {
+	if (IsStrafing(this)) {
 
 		ChooseStrafeAnimGroup(this, groupToSet);
 	} else
