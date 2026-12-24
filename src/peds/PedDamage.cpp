@@ -282,6 +282,13 @@ IsUntouchable(CPed *ped, eWeaponType method)
 	return !ped->bUsesCollision && method != WEAPONTYPE_DROWNING;
 }
 
+static bool
+LoseLimb(CPed *ped, PedNode limb, uint8 direction)
+{
+	ped->RemoveBodyPart(limb, direction);
+	return true;
+}
+
 bool
 CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
 {
@@ -385,23 +392,19 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 							break;
 						case PEDPIECE_LEFTARM:
 							dieAnim = ANIM_STD_KO_SHOT_ARM_L;
-							RemoveBodyPart(PED_UPPERARML, direction);
-							willLinger = true;
+							willLinger = LoseLimb(this, PED_UPPERARML, direction);
 							break;
 						case PEDPIECE_RIGHTARM:
 							dieAnim = ANIM_STD_KO_SHOT_ARM_R;
-							RemoveBodyPart(PED_UPPERARMR, direction);
-							willLinger = true;
+							willLinger = LoseLimb(this, PED_UPPERARMR, direction);
 							break;
 						case PEDPIECE_LEFTLEG:
 							dieAnim = ANIM_STD_KO_SHOT_LEG_L;
-							RemoveBodyPart(PED_UPPERLEGL, direction);
-							willLinger = true;
+							willLinger = LoseLimb(this, PED_UPPERLEGL, direction);
 							break;
 						case PEDPIECE_RIGHTLEG:
 							dieAnim = ANIM_STD_KO_SHOT_LEG_R;
-							RemoveBodyPart(PED_UPPERLEGR, direction);
-							willLinger = true;
+							willLinger = LoseLimb(this, PED_UPPERLEGR, direction);
 							break;
 						case PEDPIECE_HEAD:
 							dieAnim = ANIM_STD_KO_SHOT_FACE;
