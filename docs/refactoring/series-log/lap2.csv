@@ -296,4 +296,4 @@ lap2-294,src/peds/PedCarDoor.cpp,smell A condition with an #if in it,2026-12-24 
 lap2-295,src/peds/PlayerAnim.cpp,smell A complex condition,2026-12-24 21:33,c080ab2ebf,9.53,1,2026-12-24 21:33,0d82ac18dd,9.84,kept
 lap2-296,src/entities/Entity.cpp,smell CEntity::PreRender is complex,2026-12-24 21:34,3ff616ed04,9.68,2,2026-12-24 21:34,4c172d3991,10.0,kept
 lap2-297,src/control/PathWander.cpp,smell FindRoadObjectClosestToCoors is deeply nested,2026-12-24 21:34,32b05cf0ae,8.41,2,2026-12-24 21:35,13f3ed6885,9.09,kept
-lap2-298,src/peds/PedPointGun.cpp,smell A complex condition,2026-12-24 21:35,fd481863e8,9.38,,,,,open
+lap2-298,src/peds/PedPointGun.cpp,smell A complex condition,2026-12-24 21:35,fd481863e8,9.38,1,2026-12-24 21:35,6fa867edc0,9.68,kept
