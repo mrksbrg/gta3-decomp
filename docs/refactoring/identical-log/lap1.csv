@@ -1101,3 +1101,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsSlider.cpp: CMenuSlider::Draw differs; CMenuSlider::DrawHighlighted differs; CMenuSlider::DrawNormal differs; DrawPercentage is new
 2026-12-24,,E,CMenuSlider::Draw,src/core/FrontEndControlsSlider.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/FrontEndControlsSlider.cpp: CMenuSlider::Draw differs; CMenuSlider::Draw is gone; CMenuSliderTriggered::Draw differs; CMenuSliderTriggered::Draw is new and 1 more
 2026-12-24,,E,CMenuManager::FilterOutColorMarkersFromString,src/core/FrontendMessages.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,FindSplinePathPositionVector,src/core/CamScene.cpp,identical,19.44.35230,d06a7ceb3560,
