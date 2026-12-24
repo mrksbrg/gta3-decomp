@@ -89,14 +89,20 @@ C_PcSave::PcClassSaveRoutine(int32 file, uint8 *data, uint32 size)
 	return true;
 }
 
-void
-C_PcSave::PopulateSlotInfo()
+static void
+ClearSlotInfo(void)
 {
 	for (int i = 0; i < SLOT_COUNT; i++) {
 		Slots[i + 1] = SLOT_EMPTY;
 		SlotFileName[i][0] = '\0';
 		SlotSaveDate[i][0] = '\0';
 	}
+}
+
+void
+C_PcSave::PopulateSlotInfo()
+{
+	ClearSlotInfo();
 	for (int i = 0; i < SLOT_COUNT; i++) {
 #ifdef FIX_BUGS
 		char savename[MAX_PATH];
