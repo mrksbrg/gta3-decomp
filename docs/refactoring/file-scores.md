@@ -4,7 +4,7 @@ Written by `tools/refactoring/ready.py` from `function-scores.csv`. Tested: faul
 executes. Noticed: the replay differed. The replays here did not compare pictures, so faults that only
 change a drawing count as not noticed.
 
-82 files, 12810 faults tested, 7882 noticed (61%), 27 files under 50%.
+88 files, 13204 faults tested, 8088 noticed (61%), 31 files under 50%.
 
 | File | Tested | Noticed | Share |
 | --- | ---: | ---: | ---: |
@@ -17,19 +17,23 @@ change a drawing count as not noticed.
 | src/rw/Lights.cpp | 42 | 6 | 14% |
 | src/core/Timer.cpp | 16 | 3 | 18% |
 | src/objects/CutsceneHead.cpp | 10 | 2 | 20% |
+| src/extras/postfx.cpp | 30 | 7 | 23% |
 | src/rw/RwHelper.cpp | 33 | 8 | 24% |
 | src/renderer/WaterCannon.cpp | 115 | 28 | 24% |
 | src/renderer/WaterLevel.cpp | 75 | 21 | 28% |
 | src/modelinfo/ModelInfo.cpp | 96 | 27 | 28% |
 | src/core/Accident.cpp | 10 | 3 | 30% |
-| src/renderer/Rubbish.cpp | 47 | 15 | 31% |
-| src/extras/screendroplets.cpp | 150 | 52 | 34% |
+| src/extras/screendroplets.cpp | 145 | 49 | 33% |
+| src/collision/Collision.cpp | 29 | 10 | 34% |
 | src/core/Streaming.cpp | 150 | 55 | 36% |
 | src/core/References.cpp | 19 | 7 | 36% |
 | src/fakerw/fake.cpp | 62 | 23 | 37% |
+| src/renderer/Rubbish.cpp | 75 | 28 | 37% |
 | src/renderer/Weather.cpp | 75 | 28 | 37% |
+| src/core/Wanted.cpp | 42 | 16 | 38% |
 | src/rw/NodeName.cpp | 5 | 2 | 40% |
 | src/modelinfo/SimpleModelInfo.cpp | 31 | 13 | 41% |
+| src/core/Game.cpp | 75 | 33 | 44% |
 | src/modelinfo/ClumpModelInfo.cpp | 18 | 8 | 44% |
 | src/vehicles/Floater.cpp | 56 | 25 | 44% |
 | src/core/User.cpp | 17 | 8 | 47% |
@@ -43,16 +47,18 @@ change a drawing count as not noticed.
 | src/modelinfo/VehicleModelInfo.cpp | 75 | 39 | 52% |
 | src/core/EventList.cpp | 32 | 17 | 53% |
 | src/collision/ColTriangle.cpp | 13 | 7 | 53% |
+| src/renderer/PointLights.cpp | 35 | 19 | 54% |
 | src/peds/PedFight.cpp | 150 | 82 | 54% |
 | src/audio/DMAudio.cpp | 30 | 17 | 56% |
 | src/control/TrafficLights.cpp | 171 | 97 | 56% |
+| src/core/CdStream_win.cpp | 21 | 12 | 57% |
 | src/rw/TxdStore.cpp | 14 | 8 | 57% |
 | src/renderer/Renderer.cpp | 75 | 43 | 57% |
 | src/control/GameLogic.cpp | 108 | 62 | 57% |
-| src/core/CdStream_win.cpp | 22 | 13 | 59% |
-| src/core/Radar.cpp | 37 | 22 | 59% |
+| src/core/Radar.cpp | 75 | 45 | 60% |
 | src/control/PathFind.cpp | 150 | 91 | 60% |
 | src/peds/PlayerPed.cpp | 150 | 92 | 61% |
+| src/core/PlayerInfo.cpp | 57 | 35 | 61% |
 | src/core/World.cpp | 150 | 93 | 62% |
 | src/vehicles/Automobile.cpp | 1398 | 881 | 63% |
 | src/peds/PedType.cpp | 128 | 81 | 63% |
@@ -62,6 +68,7 @@ change a drawing count as not noticed.
 | src/animation/RpAnimBlend.cpp | 37 | 24 | 64% |
 | src/core/Cam.cpp | 1166 | 766 | 65% |
 | src/renderer/Coronas.cpp | 297 | 202 | 68% |
+| src/rw/ClumpRead.cpp | 16 | 11 | 68% |
 | src/control/CarCtrl.cpp | 1066 | 734 | 68% |
 | src/vehicles/DamageManager.cpp | 49 | 34 | 69% |
 | src/renderer/Particle.cpp | 75 | 53 | 70% |
@@ -73,20 +80,19 @@ change a drawing count as not noticed.
 | src/animation/AnimManager.cpp | 87 | 64 | 73% |
 | src/vehicles/Transmission.cpp | 63 | 47 | 74% |
 | src/collision/TempColModels.cpp | 16 | 12 | 75% |
-| src/rw/ClumpRead.cpp | 20 | 15 | 75% |
 | src/animation/AnimBlendAssociation.cpp | 50 | 38 | 76% |
 | src/animation/AnimBlendNode.cpp | 44 | 34 | 77% |
-| src/core/FileLoader.cpp | 37 | 30 | 81% |
 | src/renderer/ParticleMgr.cpp | 16 | 13 | 81% |
 | src/vehicles/HandlingMgr.cpp | 48 | 39 | 81% |
-| src/renderer/Sprite2d.cpp | 75 | 62 | 82% |
+| src/renderer/Sprite2d.cpp | 71 | 58 | 81% |
 | src/animation/AnimBlendAssocGroup.cpp | 24 | 20 | 83% |
+| src/core/FileLoader.cpp | 74 | 62 | 83% |
 | src/objects/ObjectData.cpp | 25 | 21 | 84% |
 | src/renderer/Sprite.cpp | 589 | 497 | 84% |
 | src/core/FileMgr.cpp | 14 | 12 | 85% |
 | src/renderer/Draw.cpp | 7 | 6 | 85% |
 | src/peds/PedChat.cpp | 35 | 31 | 88% |
 | src/audio/AudioCollision.cpp | 93 | 83 | 89% |
-| src/renderer/Clouds.cpp | 38 | 37 | 97% |
+| src/renderer/Clouds.cpp | 75 | 67 | 89% |
 | src/control/Curves.cpp | 47 | 46 | 97% |
 | src/core/SurfaceTable.cpp | 18 | 18 | 100% |

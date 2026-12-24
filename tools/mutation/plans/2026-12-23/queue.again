@@ -1,0 +1,15 @@
+# tested on 2026-12-24 between 12:42 and 12:53, while the computer hardly moved
+src/rw/ClumpRead.cpp:1100:cxx_post_inc_to_post_dec
+src/rw/ClumpRead.cpp:797:cxx_gt_to_le
+src/rw/ClumpRead.cpp:1838:cxx_post_inc_to_post_dec
+src/core/CdStream_win.cpp:965:cxx_gt_to_ge
+src/renderer/Sprite2d.cpp:6116:cxx_remove_void_call
+src/renderer/Sprite2d.cpp:10108:cxx_remove_void_call
+src/renderer/Sprite2d.cpp:15939:cxx_remove_void_call
+src/renderer/Sprite2d.cpp:11571:cxx_add_to_sub
+src/rw/ClumpRead.cpp:736:cxx_div_to_mul
+src/extras/screendroplets.cpp:15517:cxx_sub_to_add
+src/extras/screendroplets.cpp:14254:cxx_mul_to_div
+src/extras/screendroplets.cpp:7541:cxx_remove_void_call
+src/extras/screendroplets.cpp:7986:cxx_add_to_sub
+src/extras/screendroplets.cpp:12978:cxx_lt_to_ge

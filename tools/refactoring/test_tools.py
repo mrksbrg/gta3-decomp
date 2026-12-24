@@ -3944,5 +3944,23 @@ class Gate(unittest.TestCase):
         self.assertEqual(gate.verdict([]), "UNPROTECTED")
 
 
+class FetchAtOnce(unittest.TestCase):
+    """The watcher and a round fetch into the same refs: 2026-12-24 a round passed and was not published."""
+    def fetch(self, *answers):
+        import rounds
+        left = [subprocess.CompletedProcess([], code, text) for code, text in answers]
+        with mock.patch.object(rounds.subprocess, "run", side_effect=lambda *a, **k: left.pop(0)), mock.patch.object(rounds.time, "sleep"):
+            try:
+                return rounds.git(".", "fetch", "origin"), len(left)
+            except RuntimeError:
+                return "refused", len(left)
+
+    def test_a_locked_ref_is_tried_again(self):
+        locked = (1, "error: cannot lock ref 'refs/remotes/origin/x': is at 1 but expected 2")
+        self.assertEqual(self.fetch(locked, locked, (0, "")), ("", 0))
+        self.assertEqual(self.fetch(*[locked] * 4), ("refused", 0))
+        self.assertEqual(self.fetch((1, "fatal: no such remote"), (0, "")), ("refused", 1))
+
+
 if __name__ == "__main__":
     unittest.main()

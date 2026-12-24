@@ -72,6 +72,16 @@ The runner stops itself, exit code 4 and nothing recorded for the mutants in dou
 unmutated source no longer builds (output in `build/msbuild_failed.log`) or when five mutants
 in a row leave no trace. The same command goes on where it stopped. `test_run.py` tests this.
 
+Every lane first checks that its unmutated build reproduces a baseline. If not, it compiles everything
+again, then tries twice more, five minutes apart, and stops with exit code 3. On 2026-12-24 two of
+four lanes stopped there and nobody noticed for ten hours: the run before had been stopped with a
+mutant built in, and the restored source had its old date, so the compiler kept that object file. Now
+restored files get a new date, and `night.py --status`, `--collect` and the replay rounds name every
+stopped lane (also in `results/<list>/stopped-lanes.txt`).
+
+Results that may be wrong, for example because the computer stood still, go into `plans/<date>/<list>.again`,
+one mutant id per line: they leave the scores at once, and the next start tests them again.
+
 ## A night's run on several machines
 
     git fetch origin

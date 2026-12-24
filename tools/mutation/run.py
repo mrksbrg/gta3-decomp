@@ -271,13 +271,38 @@ def lane_dir(k):
     return os.path.join(os.path.dirname(REPO), os.path.basename(REPO) + "-mutlane%d" % k)
 
 
+def replace_folder(source, dest):
+    """Copies a folder over an older copy. A file that was different there gets today's date: with
+    the old date of its source, the compiler keeps the object file of a mutant that was being
+    tested when the run was stopped (seen 2026-12-24: two of four lanes stood still for ten hours)."""
+    changed = []
+    for folder, _, names in os.walk(source):
+        for n in names:
+            path = os.path.join(folder, n)
+            old = os.path.join(dest, os.path.relpath(path, source))
+            if os.path.exists(old):
+                with open(path, "rb") as f, open(old, "rb") as g:
+                    if f.read() != g.read():
+                        changed.append(old)
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(source, dest)
+    for path in changed:
+        os.utime(path)
+
+
+def touch_sources(tree):
+    """Everything in src/ is compiled again by the next build."""
+    for folder, _, names in os.walk(os.path.join(tree, "src")):
+        for n in names:
+            os.utime(os.path.join(folder, n))
+
+
 def prepare_lane(k):
     """A byte-identical copy of the source tree with its own build."""
     lane = lane_dir(k)
     os.makedirs(lane, exist_ok=True)
     for d in ("src", "res", "autoconf"):
-        shutil.rmtree(os.path.join(lane, d), ignore_errors=True)
-        shutil.copytree(os.path.join(REPO, d), os.path.join(lane, d))
+        replace_folder(os.path.join(REPO, d), os.path.join(lane, d))
     if not os.path.isdir(os.path.join(lane, "vendor", "librw", "src")):
         shutil.rmtree(os.path.join(lane, "vendor"), ignore_errors=True)
         shutil.copytree(os.path.join(REPO, "vendor"), os.path.join(lane, "vendor"), ignore=shutil.ignore_patterns(".git"))
@@ -293,6 +318,25 @@ def prepare_lane(k):
     if not ok:
         raise RuntimeError("lane %d build failed: %s" % (k, errors[:3]))
     return lane
+
+
+def settled(results, again):
+    """Without the first result of the mutants in `again`: those are to be tested once more, for
+    example because the computer stood still. The new result counts as soon as there is one."""
+    waiting, kept = set(again), []
+    for r in results:
+        if r["id"] in waiting:
+            waiting.remove(r["id"])
+        else:
+            kept.append(r)
+    return kept
+
+
+def read_ids(path):
+    if not path or not os.path.exists(path):
+        return set()
+    with open(path) as f:
+        return {l.strip() for l in f if l.strip() and not l.startswith("#")}
 
 
 def results_files(out):
@@ -470,14 +514,54 @@ def wait_while_paused(tag, step=2):
     return time.time() - start
 
 
+CHECKS = 4  # of the clean build at the start of a lane
+CHECK_WAIT = 300  # seconds
+
+
+def clean_outcome(args, tree, game_exe, run, base_dir, base_time, runs_desc, last, userfiles):
+    """How the unmutated build of this tree compares with one baseline: "same" is right."""
+    k, seed = run
+    shutil.copyfile(exe_of(tree), game_exe)
+    if os.path.exists(last):
+        os.remove(last)
+    run_game(game_exe, args.game_dir, harness_args(runs_desc[str(k)], seed, args.frames, last,
+                                                   os.path.join(base_dir, "s%d_seed%d.csv" % (k, seed)), userfiles),
+             6 * base_time[run] + 60)
+    return trace_outcome(last)
+
+
+def reproduces(args, tree, tag, *rest):
+    """Checks the clean build. If it fails, everything is compiled again: an object file may be left
+    of a mutant. After that the computer may be at fault, so it waits before each further check."""
+    run = rest[1]
+    for attempt in range(1, CHECKS + 1):
+        wait_while_paused(tag)
+        outcome = clean_outcome(args, tree, *rest)
+        if outcome == "same":
+            print("lane%s: clean build reproduces baseline s%d seed %d" % ((tag,) + run), flush=True)
+            return True
+        print("lane%s: clean build does not reproduce baseline s%d seed %d (%s), check %d of %d"
+              % ((tag,) + run + (outcome, attempt, CHECKS)), flush=True)
+        if attempt == 1:
+            touch_sources(tree)
+            ok, errors = msbuild(tree)
+            if not ok:
+                print("clean build failed in %s: %s" % (tree, errors[:3]))
+                break
+        elif attempt < CHECKS:
+            for _ in range(CHECK_WAIT // 2):
+                wait_while_paused(tag)
+                time.sleep(2)
+    print("lane%s: STOPPED, the clean build is not that of the baselines" % tag, flush=True)
+    return False
+
+
 def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time, tree, tag):
     """Runs the plan in one source tree. tag names its exe, files and folders."""
     pending = os.path.join(out, "pending%s.json" % tag)
     recover(pending)
     results_path = os.path.join(out, "results%s.jsonl" % tag)
-    done = set()
-    for p in results_files(out):
-        done |= {json.loads(l)["id"] for l in open(p)}
+    done = {r["id"] for r in settled(load_results(out), read_ids(getattr(args, "again", None)))}
     exe = exe_of(tree)
     game_exe = os.path.join(args.game_dir, "re3_mutant%s.exe" % tag)
     userfiles = "mutation%s" % tag
@@ -486,23 +570,12 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
     if not ok:
         print("clean build failed in %s: %s" % (tree, errors[:3]))
         return 2
-    if args.lane is not None and base_time:
-        # this tree's clean build must reproduce a baseline exactly
-        shutil.copyfile(exe, game_exe)
-        (k, seed) = sorted(base_time)[0]
-        if os.path.exists(last):
-            os.remove(last)
-        run_game(game_exe, args.game_dir, harness_args(runs_desc[str(k)], seed, args.frames, last,
-                                                       os.path.join(base_dir, "s%d_seed%d.csv" % (k, seed)), userfiles),
-                 6 * base_time[(k, seed)] + 60)
-        if trace_outcome(last) != "same":
-            print("lane%s: clean build does not reproduce baseline s%d seed %d (%s); stopping"
-                  % (tag, k, seed, trace_outcome(last)))
-            return 3
-        print("lane%s: clean build reproduces baseline s%d seed %d" % (tag, k, seed))
-
     if os.path.exists("%sD%s" % (PAUSE, tag)):
         os.remove("%sD%s" % (PAUSE, tag))  # left by a run that was stopped while it paused
+    if args.lane is not None and base_time:
+        # this tree's clean build must reproduce a baseline exactly
+        if not reproduces(args, tree, tag, game_exe, sorted(base_time)[0], base_dir, base_time, runs_desc, last, userfiles):
+            return 3
     start = time.time()
     held = []  # results of games that wrote no trace: written once a later game runs normally
     todo = [m for m in plan if m["id"] not in done]
@@ -586,6 +659,7 @@ def worker(args, out, files, plan, cover, runs_desc, lo, hi, base_dir, base_time
     with open(results_path, "a") as f:
         f.write("".join(json.dumps(r) + "\n" for r in held))
     msbuild(tree)  # leave a clean, unmutated build behind
+    print("lane%s: finished" % tag)
     return 0
 
 
@@ -608,6 +682,7 @@ def main():
     p.add_argument("--retest-of", help="results.jsonl of an earlier run: rerun its survivors and no-coverage "
                    "mutants (after harness or scenario changes); its kills are copied over unchanged")
     p.add_argument("--only-ids", help="a file with one mutant id per line: run only these")
+    p.add_argument("--again", help="a file with one mutant id per line: their first result does not count")
     p.add_argument("--run-offset", type=int, default=0,
                    help="skip the first N covering runs of each mutant (with --only-survivors-of: the ones already tried)")
     p.add_argument("--until", type=float, default=0, help="stop at this time (seconds since 1970, 0 = no limit)")

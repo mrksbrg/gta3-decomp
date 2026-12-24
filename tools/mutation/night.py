@@ -29,6 +29,9 @@ when the unmutated source no longer builds or no game starts.
 
 A list name may carry a number: `queue:150 queue` tests at most 150 of the mutants on executed
 lines of every file, drawn at random, and then the rest of them. `queue` has all files of the plan.
+A file <list>.again in the plan names mutants whose first result does not count, for example because
+the computer stood still: they are left out of the scores and tested once more by the next start.
+--status and --collect name every lane that stopped before its list was done.
 --from and --until ("2026-12-25 08:00") wait for a time and stop at one.
 
 Pausing it for something that needs a quiet computer, such as a round of replays:
@@ -59,6 +62,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "refactoring"))
 import gate  # noqa: E402
 import machine  # noqa: E402
+import run  # noqa: E402
 
 DATE = "2026-12-23"
 SOURCE = "c00f8a95"
@@ -86,18 +90,53 @@ def git(*args, cwd=machine.REPO):
     return subprocess.run(["git"] + list(args), cwd=cwd, stdout=subprocess.PIPE, universal_newlines=True)
 
 
-def rows(out):
+def again_file(name):
+    return os.path.join(PLAN, name + ".again")
+
+
+def lane_commands(tree):
+    """The command lines of the run in this copy, or None if they cannot be read."""
+    text = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | "
+                           "ForEach-Object { $_.CommandLine }"], stdout=subprocess.PIPE, universal_newlines=True)
+    if text.returncode:
+        return None
+    return [l for l in text.stdout.replace("\\", "/").split("\n") if tree.replace("\\", "/") + "/tools/mutation/run.py" in l]
+
+
+def lanes_in(commands):
+    return {m.group(1) for m in (re.search(r"--lane (\d+)", l) for l in commands) if m}
+
+
+def stopped_lanes(out, commands):
+    """[text] for each lane of a list that stopped before it was done: its log says so, or the
+    list's other lanes are at work and it is not."""
+    here = [l for l in commands or [] if "--out %s " % out.replace("\\", "/") in l]
+    running, found = lanes_in(here), []
+    for path in sorted(glob.glob(os.path.join(out, "lane*.log"))):
+        k = re.search(r"(\d+)\.log$", path).group(1)
+        with open(path, errors="replace") as f:
+            lines = f.read().split("\n")
+        last = ([l for l in lines if l.strip()] or ["nothing in its log"])[-1]
+        said = re.search(r"STOPPED|; stopping$|^clean build failed", last)
+        if k not in running and (said or running and not last.endswith(": finished")):
+            when = time.strftime("%d %b %H:%M", time.localtime(os.path.getmtime(path)))
+            last = re.sub(r"\b[A-Za-z]:[\\/](?:[^\\/:*?\"<>|\r\n]+[\\/])*", "", last.strip())  # published: no folders of this computer
+            found.append("STOPPED LANE %s at %s: %s" % (k, when, last[:200]))
+    return found
+
+
+def rows(out, again=()):
     """The results so far, without mutants that no run reaches (they take no time)."""
     names = [n for n in sorted(os.listdir(out)) if re.match(r"results_lane\d+\.jsonl$", n)] if os.path.isdir(out) else []
     result = []
     for n in names:
         with open(os.path.join(out, n)) as f:
             result += [r for r in map(json.loads, f) if r["status"] != "no_coverage"]
-    return result
+    return run.settled(result, again)
 
 
 def progress(out, name, lanes):
-    done, total = rows(out), 0
+    done, total = rows(out, run.read_ids(again_file(name))), 0
     files, ids = open(os.path.join(PLAN, name + ".txt")).read().split(), only_ids(name)
     with zipfile.ZipFile(prepared_zip(name)) as z:
         cover = json.loads(z.read("coverage_map.json").decode())["files"]
@@ -130,7 +169,7 @@ def with_earlier(lines, earlier, files, moved=None):
     return [l for l in old if json.loads(l)["file"] in files and json.loads(l)["id"] not in again] + lines
 
 
-def collect(out, name):
+def collect(out, name, stopped=()):
     """Copies the results to tools/mutation/results/ of this copy, ready to commit."""
     # the last folder by name counts for a file: a retest after the results it completes
     dest = os.path.join(HERE, "results", "%s-%s%s" % (DATE, "" if only_ids(name) is None else "retest-", name))
@@ -141,6 +180,8 @@ def collect(out, name):
     for n in sorted(os.listdir(out)):
         if re.match(r"results_lane\d+\.jsonl$", n):
             lines += [l for l in open(os.path.join(out, n)).read().splitlines() if l.endswith("}")]  # it may be writing
+    text = {json.dumps(json.loads(l), sort_keys=True): l for l in lines}
+    lines = [text[json.dumps(r, sort_keys=True)] for r in run.settled(map(json.loads, lines), run.read_ids(again_file(name)))]
     if only_ids(name) is not None:
         lines = with_earlier(lines, earlier_results(), open(os.path.join(PLAN, name + ".txt")).read().split(),
                              earlier_ids(name))
@@ -149,6 +190,12 @@ def collect(out, name):
     for n in ("report.md", "baseline_drift.json"):
         if os.path.exists(os.path.join(out, n)):
             shutil.copyfile(os.path.join(out, n), os.path.join(dest, n))
+    note = os.path.join(dest, "stopped-lanes.txt")
+    if stopped:
+        with open(note, "w", newline="\n") as f:
+            f.write("".join(l + "\n" for l in stopped))
+    elif os.path.exists(note):
+        os.remove(note)
     print("copied to " + dest)
 
 
@@ -280,13 +327,10 @@ def pause(tree, wait=900):
 
 def lanes_running(tree):
     """The numbers of the lanes at work, "" for a coordinator without lanes (it is busy itself)."""
-    text = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | "
-                           "ForEach-Object { $_.CommandLine }"], stdout=subprocess.PIPE, universal_newlines=True)
-    if text.returncode:
+    mine = lane_commands(tree)
+    if mine is None:
         return None
-    mine = [l for l in text.stdout.replace("\\", "/").split("\n") if tree.replace("\\", "/") + "/tools/mutation/run.py" in l]
-    lanes = {m.group(1) for m in (re.search(r"--lane (\d+)", l) for l in mine) if m}
-    return lanes or ({""} if mine else set())
+    return lanes_in(mine) or ({""} if mine else set())
 
 
 def resume(tree):
@@ -324,16 +368,20 @@ def main():
         p.error("which list? There are " + ", ".join(known))
     out = {n: os.path.join(tree, "build", "mutation", "%s-%s" % (DATE, split_name(n)[0])) for n in a.lists}
     if a.status or a.collect:
-        tree = a.of or tree
+        tree = os.path.abspath(a.of or tree)
+        commands = lane_commands(tree)
         for n in dict.fromkeys(split_name(n)[0] for n in a.lists):
             out[n] = os.path.join(tree, "build", "mutation", "%s-%s" % (DATE, n))
             if not os.path.isdir(out[n]):
                 print(n + ": not begun")
                 continue
+            stopped = stopped_lanes(out[n], commands)
             if a.collect:
-                collect(out[n], n)
+                collect(out[n], n, stopped)
             print(n, end=": ")
             progress(out[n], n, a.lanes)
+            for text in stopped:
+                print("%s: %s" % (n, text))
         return 0
     if os.path.exists(tree):
         git("checkout", "--quiet", "--", "tools", DRIVER, cwd=tree)  # what bring_tools() and bring_driver() put there
@@ -367,7 +415,8 @@ def main():
         refresh(out[n], prepared)
         cmd = [sys.executable, "-u", os.path.join(tree, "tools", "mutation", "run.py"), "--game-dir", machine.GAME_DIR,
                "--prepared", prepared, "--sample", "0", "--file-by-file", "--lanes", str(max(a.lanes, 2)),
-               "--hours", str(a.minutes / 60), "--until", str(moment(a.until)), "--out", out[n]] + (["--only-ids", ids] if ids else []) + ["--files"] + files
+               "--hours", str(a.minutes / 60), "--until", str(moment(a.until)), "--out", out[n]] + (["--only-ids", ids] if ids else []) + (
+                   ["--again", again_file(split_name(n)[0])] if os.path.exists(again_file(split_name(n)[0])) else []) + ["--files"] + files
         # a list that stops early does not stop the next: each starts with a check of the clean build
         rc = subprocess.run(cmd, cwd=tree).returncode
         print("%s: exit code %d" % (n, rc), flush=True)
