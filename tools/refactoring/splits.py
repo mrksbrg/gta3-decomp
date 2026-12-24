@@ -333,18 +333,292 @@ def pure_move(old, parts, classes=class_text):
     return problem and "a constant with a constructor cannot be split like this: " + problem
 
 
+# ---------------------------------------------------------------------------
+# one new header with the declarations that the files of a split share
+
+Item = collections.namedtuple("Item", "kind text cond start end names")  # names: what it declares
+IFS = ("if", "ifdef", "ifndef", "elif", "else", "endif")
+TYPE = re.compile(r"(?:struct|union|enum)(?: (?P<tag>\w+))?(?: ?: ?[^{}=();]*)? ?\{")
+IDENTIFIER = re.compile(r"[A-Za-z_]\w*")
+INLINE = r"(static\s+)?(inline|__inline|__forceinline)\b"
+ONE_LINE = re.compile(r"[\w\s*&:<>,]*?(?P<name>[\w:~]+)\s*\([^;{}]*\)\s*(?:const\s*)?\{.*\}\s*$")  # a function on one line
+FORWARD = r"(struct|union|class) \w+ ?;$"
+
+
+def squeeze(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def closing(text, at):
+    """The place after the brace that closes the one at text[at], or None."""
+    depth = 0
+    for i in range(at, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        if not depth:
+            return i + 1
+    return None
+
+
+def declares(text):
+    """(whether the header may have this declaration, the names it declares). `text`: without comments
+    and strings. One that is not understood declares every name in it."""
+    code = squeeze("\n".join(l for l in text.split("\n") if not l.lstrip().startswith("#")))
+    typedef = code.startswith("typedef ")
+    rest = code[8:] if typedef else code
+    everything = set(IDENTIFIER.findall(code))
+    m = TYPE.match(rest)
+    if m:
+        end = closing(rest, m.end() - 1)
+        if end is None:
+            return False, everything
+        body, tail = rest[m.end():end - 1], rest[end:].strip()
+        found = {m.group("tag")} - {None}
+        if rest.startswith("enum"):
+            found |= {n for n in re.findall(r"(?:^|,)\s*([A-Za-z_]\w*)", re.sub(r"\([^()]*\)", "", body))}
+        alias = re.match(r"(\w+) ?;$", tail) if typedef else re.match(r";$", tail)
+        if not alias or not (typedef or found):
+            return False, everything
+        if typedef:
+            found.add(alias.group(1))
+        return not re.search(r"\b(static|virtual)\b", body), found
+    m = re.match(r"(?:struct|union|class) (\w+) ?;$", code)
+    if m:
+        return True, {m.group(1)}
+    if typedef and code.count(";") == 1 and "{" not in code:
+        m = re.search(r"\( ?(?:\w+ ?:: ?)?\* ?(\w+) ?\)|(\w+) ?(?:\[[^\]]*\] ?)*;$", code)
+        return (True, {m.group(1) or m.group(2)}) if m else (False, everything)
+    # a variable or a prototype: the names in front of [ = ; , and ( outside all brackets
+    flat, old = code, None
+    while flat != old:
+        flat, old = re.sub(r"\([^(){}]*\)|\{[^(){}]*\}", lambda m: "@" if m.group(0)[0] == "(" else "", flat), flat
+    return False, set(re.findall(r"(?<![:\w])([A-Za-z_]\w*)\s*(?=[\[=;,@({])", flat))
+
+
+def items(text):
+    """What a file consists of, from top to bottom: functions, declarations and preprocessor lines."""
+    text = text.replace("\r\n", "\n")
+    at, lines, bare = around(text), cppscan.blank(text, True).split("\n"), cppscan.blank(text).split("\n")
+    known, out, n = {f.start: f for f in functions(text)}, [], 1
+    while n <= len(lines):
+        if n in known:
+            f = known[n]
+            out.append(Item("function", f.text, at[n], n, f.end, frozenset([f.name] if "::" not in f.name else [])))
+            n = f.end + 1
+            continue
+        if not lines[n - 1].strip():
+            n += 1
+            continue
+        first, depth = n, 0
+        short = ONE_LINE.match(bare[n - 1])
+        if short and closing(bare[n - 1], bare[n - 1].index("{")) == len(bare[n - 1].rstrip()):
+            out.append(Item("function", squeeze(lines[n - 1]), at[n], n, n, frozenset([short.group("name")] if "::" not in short.group("name") else [])))
+            n += 1
+            continue
+        if lines[n - 1].lstrip().startswith("#"):
+            while lines[n - 1].rstrip().endswith("\\") and n < len(lines):
+                n += 1
+            whole = squeeze(re.sub(r"\\\n", " ", "\n".join(lines[first - 1:n])))
+            word = re.match(r"# ?(\w*) ?(\w*)", whole)
+            out.append(Item(word.group(1), re.sub(r"^# ", "#", whole), at[first], first, n,
+                            frozenset([word.group(2)] if word.group(1) == "define" else [])))
+        else:
+            while True:
+                if not lines[n - 1].lstrip().startswith("#"):
+                    depth += sum(bare[n - 1].count(c) for c in "{(") - sum(bare[n - 1].count(c) for c in "})")
+                    if depth <= 0 and bare[n - 1].rstrip().endswith(";"):
+                        break
+                if n == len(lines) or n + 1 in known:
+                    break
+                n += 1
+            whole = "\n".join(squeeze(l) for l in lines[first - 1:n] if l.strip())
+            fine, found = declares("\n".join(bare[first - 1:n]))
+            out.append(Item("type" if fine else "other", whole, at[first], first, n, frozenset(found)))
+        n += 1
+    return out
+
+
+def without_guard(text):
+    """(a header without its #pragma once or include guard, the guard's macro or None); the lines keep
+    their numbers. (None, None) if it has neither."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    seen = [(n, squeeze(l)) for n, l in enumerate(cppscan.blank("\n".join(lines), True).split("\n")) if l.strip()]
+    if seen and re.match(r"# ?pragma once$", seen[0][1]):
+        gone, macro = [seen[0][0]], None
+    else:
+        a, b = [re.match(r"# ?%s (\w+)$" % w, seen[k][1]) if len(seen) > 2 else None for k, w in enumerate(("ifndef", "define"))]
+        if not a or not b or a.group(1) != b.group(1) or not re.match(r"# ?endif$", seen[-1][1]):
+            return None, None
+        # the last line has to close the first, which has no #else
+        if any(not c or c[0] != "ifndef " + a.group(1) for n, c in around(text).items() if seen[0][0] + 1 < n <= seen[-1][0] + 1):
+            return None, None
+        gone, macro = [seen[0][0], seen[1][0], seen[-1][0]], a.group(1)
+    for n in gone:
+        lines[n] = ""
+    return "\n".join(lines), macro
+
+
+def used_names(text):
+    """The identifiers in a text, without those in comments, strings and #include lines."""
+    code = cppscan.blank(text.replace("\r\n", "\n"))
+    return set(IDENTIFIER.findall(re.sub(r"(?m)^\s*#\s*include\b.*$", "", code)))
+
+
+def shared_header(path, text, old, parts):
+    """What is wrong with the new header `path`, judged by the texts of the split alone, or None.
+    `old`: the original before; `parts`: {file: text} of the .cpp files after."""
+    name = os.path.basename(path)
+    inner, macro = without_guard(text)
+    if inner is None:
+        return "%s needs #pragma once, or an include guard around all of it" % name
+    before, mine = items(old), [i for i in items(inner) if i.kind not in ("include",) + IFS]
+    first = lambda i: squeeze(i.text)[:70]  # noqa: E731
+    if not mine:
+        return "%s declares nothing" % name
+    last, taken = -1, set()
+    for i in mine:
+        if i.kind == "function":
+            if not re.match(INLINE, i.text):
+                return "%s: only an inline function may be in the header: %s" % (name, first(i))
+            if not i.names or re.search(r"\bstatic\b", cppscan.blank(re.sub(r"^static\b", "", i.text))):
+                return "%s: a function with static data, or a member of a class, cannot be in the header: %s" % (name, first(i))
+        elif i.kind not in ("type", "define"):
+            return "%s may hold types, their #defines and inline functions without static data, not this: %s" % (name, first(i))
+        same = [k for k, o in enumerate(before) if (o.kind, o.text) == (i.kind, i.text)]
+        if not same:
+            return "%s: not word for word as it was in the original: %s" % (name, first(i))
+        same = [k for k in same if before[k].cond == i.cond]
+        if not same:
+            return "%s: under other #if conditions than in the original: %s" % (name, first(i))
+        same = [k for k in same if k > last]
+        if not same:
+            return "%s: not in the order of the original: %s" % (name, first(i))
+        last = same[0]
+        taken.add(last)
+    for i in mine:
+        if i.kind == "define" and not any(i.names & used_names(o.text) for o in mine if o is not i):
+            return "%s: nothing in the header uses this #define: %s" % (name, first(i))
+        for f, t in parts.items():
+            if any((o.kind, o.text) == (i.kind, i.text) or o.kind == "define" and o.names == i.names for o in items(t)):
+                return "%s is in the header and still in %s" % (first(i), os.path.basename(f))
+    # nothing that the header now sees or does earlier may make a difference
+    declared = set().union(*[i.names for i in mine])
+    own = set().union(*[o.names for k, o in enumerate(before) if k not in taken]) - declared
+    clash = sorted(own & used_names(inner))
+    if clash:
+        return "%s uses names that the original declares itself: %s" % (name, ", ".join(clash[:5]))
+    includes = [o for o in before if o.kind == "include"]
+    code = cppscan.blank(old.replace("\r\n", "\n")).split("\n")
+    for k, o in enumerate(before):
+        again = o.names if o.kind == "define" or o.kind == "type" and not re.match(FORWARD, o.text) else set(o.text.split()[1:2]) if o.kind == "undef" else set()
+        if k not in taken and again & declared:
+            return "%s is declared or changed a second time in the original, line %d" % (sorted(again & declared)[0], o.start)
+    for k in sorted(taken):
+        for j, o in enumerate(before[:k]):
+            if o.kind == "include" or j in taken:
+                continue
+            early = before[k].names & used_names("\n".join(code[o.start - 1:o.end]))
+            if early:
+                return "%s was used before it was declared in the original, line %d" % (sorted(early)[0], o.start)
+        if before[k].kind == "define" and includes and before[k].start < includes[-1].start:
+            return "%s stands before an #include in the original, which might see it" % first(before[k])
+    users = 0
+    for f, t in parts.items():
+        its = items(t)
+        here = [k for k, o in enumerate(its) if o.kind == "include" and re.search(r'"%s"' % re.escape(name), o.text)]
+        if not here:
+            continue
+        users += 1
+        k, code = here[0], [n for n, o in enumerate(its) if o.kind in ("function", "type", "other")]
+        top = its[:code[0]] if code else its  # an #include further down, between functions, stays where it is
+        if len(here) > 1 or its[k].cond or k >= len(top) or any(o.kind == "include" for o in top[k + 1:]):
+            return "%s has to include %s once, after the other #includes at its top, before all code and under no #if" % (os.path.basename(f), name)
+    if users < 2:
+        return "%s is included by %d file of the split: leave the declarations in the .cpp file" % (name, users)
+    return None
+
+
+def grep(word, tip=None):
+    """{file: text} of the files in src/, new ones too, that have this word in any case."""
+    args = ["grep", "-l", "-i", "-F", "-e", word] + ([tip] if tip else ["--untracked"]) + ["--", "src"]
+    found = [l[len(tip) + 1:] if tip else l for l in (guard.git(*args) or "").split("\n") if l]
+    return {f: text_of(f, tip) for f in found if f.endswith((".cpp", ".c", ".h"))}
+
+
+def elsewhere(path, text, family, tip=None, find=grep, files=None):
+    """What outside this split speaks against the new header, or None. `family`: the split's .cpp files."""
+    name = os.path.basename(path)
+    if files is None:
+        files = (guard.git(*(["ls-tree", "-r", "--name-only", tip] if tip else ["ls-files", "-co", "--exclude-standard"])) or "").split("\n")
+    twins = sorted(f for f in files if f != path and os.path.basename(f).lower() == name.lower())
+    if twins:
+        return "%s: there is another file of that name: %s" % (name, twins[0])
+    for f, t in sorted(find(name, tip).items()):
+        for inc in re.findall(r'(?m)^\s*#\s*include\s*[<"]([^">]*)[">]', cppscan.blank(t, True)):
+            if os.path.basename(inc).lower() == name.lower() and (f not in family or inc != name):
+                return "%s: %s includes it%s" % (name, f, " as " + inc if f in family else ", and is not a file of this split")
+    inner, macro = without_guard(text)
+    if macro:
+        others = sorted(f for f, t in find(macro, tip).items() if f != path and macro in used_names(t))
+        if others:
+            return "%s: its include guard %s is also used in %s" % (name, macro, others[0])
+    for i in items(inner or text):
+        if i.kind not in ("type", "function") or re.match(FORWARD, i.text):
+            continue
+        for n in sorted(i.names if i.kind == "function" else type_names(i)):
+            for f, t in sorted(find(n, tip).items()):
+                if f != path and (same_function(i, n, t) if i.kind == "function" else defines_type(n, t)):
+                    return "%s: %s is declared in %s, too" % (name, n, f)
+    return None
+
+
+def type_names(item):
+    """The names of the type itself, without the values of an enum."""
+    return item.names & set(IDENTIFIER.findall(re.sub(r"(?s)\{.*\}", " ", item.text)))
+
+
+def defines_type(name, text):
+    """Also a type inside a class or function counts: rather refuse one too many."""
+    code = cppscan.blank(text.replace("\r\n", "\n"))
+    return bool(re.search(r"\b(?:struct|union|class|enum)\s+%s\b[^;{}()=]*\{" % name, code)
+                or re.search(r"\btypedef\b[^;{}]*\b%s\s*(?:\[[^\]]*\]\s*)*;" % name, code)
+                or any(o.kind == "type" and name in type_names(o) and not re.match(FORWARD, o.text) for o in items(text)))
+
+
+def same_function(item, name, text):
+    """A static function that is not inline is another file's own business, if ours is static."""
+    return any(o.kind == "function" and name in o.names and (not item.text.startswith("static") or re.match(INLINE, o.text)) for o in items(text))
+
+
+def split_problem(original, before, after, new, tip=None):
+    """The whole check of one split. `new`: {new file: text}, at most one header among them."""
+    headers = [f for f in new if f.endswith(".h")]
+    parts = {original: after}
+    parts.update((f, t) for f, t in new.items() if f not in headers)
+    if len(headers) > 1 or len(parts) < 2:
+        return "a split makes new .cpp files and at most one new header"
+    inner = []
+    for h in headers:
+        if os.path.dirname(h) != os.path.dirname(original) or any(os.path.dirname(f) != os.path.dirname(h) for f in parts):
+            return "%s and the files of the split have to be in one folder" % h
+        problem = shared_header(h, new[h], before, parts) or elsewhere(h, new[h], set(parts), tip)
+        if problem:
+            return problem
+        inner.append(without_guard(new[h])[0])
+    return pure_move(before, list(parts.values()) + inner)
+
+
 def check_split(files):
     """-> (problem or None, summary). Sets PENDING when the changed files are a proper split."""
     new = [f for f in files if guard.git("cat-file", "-e", "HEAD:" + f) is None]
     old = [f for f in files if f not in new and f.endswith((".cpp", ".c"))]
-    if len(old) != 1 or not new or not all(f.endswith((".cpp", ".c")) for f in new):
-        return "Recipe S splits one .cpp file into itself and new .cpp files", None
+    if len(old) != 1 or not new or not all(f.endswith((".cpp", ".c", ".h")) for f in new):
+        return "Recipe S splits one .cpp file into itself and new .cpp files, with one new header if they share declarations", None
     for h in files:
-        if h.endswith(".h") and outside(guard.before_after(h)[0]) - outside(guard.before_after(h)[1]):
+        if h.endswith(".h") and h not in new and outside(guard.before_after(h)[0]) - outside(guard.before_after(h)[1]):
             return "%s: a split may only add lines to a header" % h, None
     before, after = guard.before_after(old[0])
     parts = [text_of(f) for f in new]
-    problem = pure_move(before, [after] + parts)
+    problem = split_problem(old[0], before, after, dict(zip(new, parts)))
     if problem:
         return problem, None
     head = guard.git("rev-parse", "--short=10", "HEAD").strip()
@@ -352,6 +626,9 @@ def check_split(files):
     kept = names(after)
     text = []
     for f, t in zip(new, parts):
+        if f.endswith(".h"):
+            text.append("%d shared declarations moved to %s" % (sum(i.kind in ("type", "define", "function") for i in items(without_guard(t)[0])), f))
+            continue
         both = sorted(names(t) & kept)
         text.append("%d functions moved to %s%s" % (len(functions(t)) - len(both), f,
                                                   " (in both files: %s)" % ", ".join(both) if both else ""))
@@ -367,10 +644,16 @@ def recheck(commit):
     if not new:
         return "it lists no new file in " + FOLDER
     for o in sorted(set(new.values())):
-        problem = pure_move(show(commit + "^", o), [show(commit, o)] + [show(commit, f) for f in new if new[f] == o])
+        problem = split_problem(o, show(commit + "^", o), show(commit, o), {f: show(commit, f) for f in new if new[f] == o}, commit)
         if problem:
             return problem
     return None
+
+
+def new_header(commit):
+    """Whether this commit is a split that made a header: its compiled code is always compared."""
+    added = (guard.git("diff", "--name-only", "--no-renames", "--diff-filter=A", commit + "^", commit, "--", "src") or "").split()
+    return any(f.endswith(".h") for f in added)
 
 
 def save():

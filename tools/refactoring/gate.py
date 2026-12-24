@@ -545,7 +545,7 @@ def check_texts(lane, commits):
     before = known(lane)
     bad = [(c, before[c]) for c in commits if c in before and not before[c].startswith("passed") and "reverted" not in before[c]]
     commits = [c for c in commits if c not in before]
-    same = [c for c in commits if identical.PENDING in identical.message(c)]
+    same = [c for c in commits if identical.PENDING in identical.message(c) or "\nRecipe: S\n" in identical.message(c) and splits.new_header(c)]
     if same:
         differ = dict(identical.check_commits(identical.Compiler(), same))
         for c in list(differ):
