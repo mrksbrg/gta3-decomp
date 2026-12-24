@@ -47,6 +47,12 @@ FindMaxSectorX(float xmax)
 	return ixmax;
 }
 
+static bool
+AreEnoughModelsRequested(void)
+{
+	return CRenderer::m_loadingPriority && CStreaming::ms_numModelsRequested > 5;
+}
+
 void
 CStreaming::AddModelsToRequestList(const CVector &pos)
 {
@@ -75,7 +81,7 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 		dy = iy - CWorld::GetSectorIndexY(pos.y);
 		for(ix = ixmin; ix <= ixmax; ix++){
 
-			if(CRenderer::m_loadingPriority && ms_numModelsRequested > 5)
+			if(AreEnoughModelsRequested())
 				return;
 
 			dx = ix - CWorld::GetSectorIndexX(pos.x);
