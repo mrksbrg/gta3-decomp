@@ -246,6 +246,23 @@ SwitchToMode(CCamera *cam, int16 ReqMode, bool switchByJumpCut)
 	}
 }
 
+static bool
+NeedsJumpCutToGarage(int16 mode, bool stairs)
+{
+	return mode == CCam::MODE_SNIPER ||
+	       mode == CCam::MODE_HELICANNON_1STPERSON ||
+	       mode == CCam::MODE_ROCKETLAUNCHER ||
+	       mode == CCam::MODE_M16_1STPERSON ||
+	       mode == CCam::MODE_TOP_DOWN_PED ||
+	       stairs ||
+	       mode == CCam::MODE_1STPERSON ||
+	       mode == CCam::MODE_SNIPER_RUNABOUT ||
+	       mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+	       mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
+	       mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
+	       mode == CCam::MODE_1STPERSON_RUNABOUT;
+}
+
 void
 CCamera::CamControl(void)
 {
@@ -932,18 +949,7 @@ CCamera::CamControl(void)
 				switchByJumpCut = true;
 		}else if(ReqMode == CCam::MODE_FIXED && m_bPlayerIsInGarage){
 			// Going from 1st peron mode into garage
-			if(Cams[ActiveCam].Mode == CCam::MODE_SNIPER ||
-			   Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-			   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED ||
-			   stairs ||
-			   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
-			   Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
-			   Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT){
+			if(NeedsJumpCutToGarage(Cams[ActiveCam].Mode, stairs)){
 				if(pTargetEntity && pTargetEntity->IsVehicle())
 					switchByJumpCut = true;
 			}
