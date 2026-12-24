@@ -129,6 +129,14 @@ FindDamageByCar(CPed *ped, CVehicle *car)
 	return damage;
 }
 
+static bool
+CanBeRunOver(CPed *ped, CVehicle *car)
+{
+	if (!ped->IsPlayer() || ped->bHasHitWall || car->GetModelIndex() == MI_TRAIN || ped->m_vecDamageNormal.z < -0.8f)
+		return true;
+	return false;
+}
+
 static void
 BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
 {
@@ -141,7 +149,7 @@ BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
 	ped->SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
 
 	if (LiesFreely(ped) &&
-	    (!ped->IsPlayer() || ped->bHasHitWall || car->GetModelIndex() == MI_TRAIN || ped->m_vecDamageNormal.z < -0.8f)) {
+	    CanBeRunOver(ped, car)) {
 
 		ped->m_pCollidingEntity = car;
 	}
