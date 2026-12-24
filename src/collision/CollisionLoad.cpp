@@ -75,6 +75,27 @@ IsTooEarlyToLoad()
 	return CTimer::GetTimeInMilliseconds() < 2000 || CCutsceneMgr::IsCutsceneProcessing();
 }
 
+static void
+ChooseLevelFromPosition(const CVector &playerCoors, eLevelName &level, bool &forceLevelChange)
+{
+	if(CGame::currLevel == LEVEL_INDUSTRIAL &&
+	   playerCoors.x < 400.0f){
+		level = LEVEL_COMMERCIAL;
+		forceLevelChange = true;
+	}else if(HasLeftSuburbs(playerCoors)){
+		level = LEVEL_COMMERCIAL;
+		forceLevelChange = true;
+	}else{
+		if(playerCoors.x > 800.0f){
+			level = LEVEL_INDUSTRIAL;
+			forceLevelChange = true;
+		}else if(playerCoors.x < -800.0f){
+			level = LEVEL_SUBURBAN;
+			forceLevelChange = true;
+		}
+	}
+}
+
 void
 CCollision::Update(void)
 {
@@ -88,22 +109,7 @@ CCollision::Update(void)
 
 	// hardcode a level if there are no zones
 	if(level == LEVEL_GENERIC){
-		if(CGame::currLevel == LEVEL_INDUSTRIAL &&
-		   playerCoors.x < 400.0f){
-			level = LEVEL_COMMERCIAL;
-			forceLevelChange = true;
-		}else if(HasLeftSuburbs(playerCoors)){
-			level = LEVEL_COMMERCIAL;
-			forceLevelChange = true;
-		}else{
-			if(playerCoors.x > 800.0f){
-				level = LEVEL_INDUSTRIAL;
-				forceLevelChange = true;
-			}else if(playerCoors.x < -800.0f){
-				level = LEVEL_SUBURBAN;
-				forceLevelChange = true;
-			}
-		}
+		ChooseLevelFromPosition(playerCoors, level, forceLevelChange);
 	}
 	LoadCollisionOfLevel(level, forceLevelChange);
 }
