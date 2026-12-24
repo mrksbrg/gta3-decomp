@@ -223,4 +223,4 @@ lap2-221,src/vehicles/CarDamage.cpp,smell The swinging boot has no name,2026-12-
 lap2-222,src/peds/PedCloseCarDoor.cpp,smell PedAnimDoorCloseCB has a long condition,2026-12-24 18:01,fabce4fa09,8.54,1,2026-12-24 18:02,c485257280,8.67,kept
 lap2-223,src/control/PathLinks.cpp,smell The comparison of car path links is hard to read,2026-12-24 18:29,83f091735d,7.02,1,2026-12-24 18:30,a79592fc13,7.35,kept
 lap2-224,src/peds/PedFight.cpp,smell The distance to a ped has no name,2026-12-24 18:30,6720065909,5.8,1,2026-12-24 18:30,fc4b3275c3,5.97,kept
-lap2-225,src/peds/PedReact.cpp,smell The peds that duck have no name,2026-12-24 18:30,d2851faed7,8.66,,,,,open
+lap2-225,src/peds/PedReact.cpp,smell The peds that duck have no name,2026-12-24 18:30,d2851faed7,8.66,1,2026-12-24 18:30,d3e9e059ac,8.88,kept
