@@ -73,3 +73,4 @@ mac-071,src/audio/AudioLogic.cpp,smell nested and complex functions,2026-12-24 0
 mac-072,src/audio/AudioLogicPedTalk.cpp,smell nested and complex functions,2026-12-24 03:45,d97b7bf66e,8.54,3,2026-12-24 03:46,71efed1f70,9.09,kept
 mac-073,src/renderer/Weather.cpp,smell nested and complex functions,2026-12-24 03:46,f249e4f25c,7.48,0,2026-12-24 03:46,de27d93f22,7.48,undone
 mac-074,src/control/CarCtrlTraffic.cpp,smell nested and complex functions,2026-12-24 03:46,83abd2dfc2,8.41,2,2026-12-24 03:46,e7fe009aea,8.95,kept
+mac-075,src/control/CarCtrlPath.cpp,smell nested and complex functions,2026-12-24 03:46,12ede9008e,8.45,,,,,open
