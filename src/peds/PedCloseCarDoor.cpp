@@ -39,23 +39,17 @@ SwingDoorWhileClosing(CPed *ped, CAutomobile *veh)
 }
 
 static void
-LeaveCarAgain(CPed *ped, CVehicle *veh)
+SitDownAndLeaveAgain(CPed *ped, CVehicle *veh)
 {
+	ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
+	CPed::PedSetInCarCB(nil, ped);
+
 	ped->SetObjective(OBJECTIVE_LEAVE_CAR, veh);
 	if (!ped->IsPlayer())
 		ped->bFleeAfterExitingCar = true;
 
 	ped->bUsePedNodeSeek = true;
 	ped->m_pNextPathNode = nil;
-}
-
-static void
-SitDownAndLeaveAgain(CPed *ped, CVehicle *veh)
-{
-	ped->m_objective = OBJECTIVE_ENTER_CAR_AS_PASSENGER;
-	CPed::PedSetInCarCB(nil, ped);
-
-	LeaveCarAgain(ped, veh);
 }
 
 static bool
