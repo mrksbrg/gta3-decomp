@@ -254,13 +254,21 @@ MarkTarget(CPlayerPed *player)
 	player->m_bHasLockOnTarget = player->m_pPointGunAt != nil;
 }
 
+#ifdef FREE_CAM
+static bool
+FightsWithFreeCam(CPlayerPed *player, CWeaponInfo *weaponInfo)
+{
+	return CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE && player->m_fMoveSpeed < 1.0f;
+}
+#endif
+
 static void
 AttackWithSelectedWeapon(CPlayerPed *player, CPad *padUsed, CWeaponInfo *weaponInfo)
 {
 	if (player->m_nSelectedWepSlot == player->m_currentWeapon) {
 		if (player->m_pPointGunAt) {
 #ifdef FREE_CAM
-			if (CCamera::bFreeCam && weaponInfo->m_eWeaponFire == WEAPON_FIRE_MELEE && player->m_fMoveSpeed < 1.0f)
+			if (FightsWithFreeCam(player, weaponInfo))
 				player->StartFightAttack(padUsed->GetWeapon());
 			else
 #endif

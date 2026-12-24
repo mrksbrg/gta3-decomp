@@ -2540,3 +2540,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: CWeapon::FireInstantHitFromCar differs; CWeapon::FireInstantHitFromCar is gone
 2026-12-24,,E,CWeapon::FireInstantHitFromCar,src/weapons/WeaponCar.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/weapons/WeaponCar.cpp: BleedFromShot is new; CWeapon::FireInstantHitFromCar differs; CWeapon::FireInstantHitFromCar is gone
 2026-12-25,,P,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-25,,P,AttackWithSelectedWeapon,src/peds/PlayerWeapon.cpp,identical,19.44.35230,d06a7ceb3560,
