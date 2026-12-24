@@ -118,6 +118,12 @@ CPed::SetObjective(eObjective newObj)
 }
 
 static bool
+HadObjectiveBefore(CPed *ped, eObjective newObj)
+{
+	return ped->m_prevObjective != OBJECTIVE_NONE && ped->m_prevObjective == newObj;
+}
+
+static bool
 IsAlreadyGoingTo(CPed *ped, const CVector &dest, float safeDist)
 {
 	return ped->m_nextRoutePointPos == dest && ped->m_distanceToCountSeekDone == safeDist;
@@ -129,7 +135,7 @@ CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
 	if (DyingOrDead())
 		return;
 
-	if (m_prevObjective != OBJECTIVE_NONE && m_prevObjective == newObj)
+	if (HadObjectiveBefore(this, newObj))
 		return;
 
 	SetObjectiveTimer(0);
@@ -233,7 +239,7 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 	if (DyingOrDead())
 		return;
 
-	if (m_prevObjective != OBJECTIVE_NONE && m_prevObjective == newObj)
+	if (HadObjectiveBefore(this, newObj))
 		return;
 
 	SetObjectiveTimer(0);

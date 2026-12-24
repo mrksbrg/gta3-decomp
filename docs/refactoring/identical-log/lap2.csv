@@ -2376,3 +2376,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CPed::WarpPedToNearLeaderOffScreen,src/peds/PedFormation.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::Attack,src/peds/PedAttack.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CPed::SetObjective,src/peds/PedSetObjective.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedSetObjective.cpp: ReplaceSimpleObjective is new; CPed::SetObjective differs
