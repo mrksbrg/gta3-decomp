@@ -305,6 +305,15 @@ CMenuManager::ShutdownJustMenu()
 	CTimer::EndUserPause();
 }
 
+static void
+OpenOrCloseAsRequested(CMenuManager *menu)
+{
+	if (CMenuManager::m_bShutDownFrontEndRequested)
+		menu->m_bMenuActive = false;
+	if (CMenuManager::m_bStartUpFrontEndRequested)
+		menu->m_bMenuActive = true;
+}
+
 void
 CMenuManager::SwitchMenuOnAndOff()
 {
@@ -322,10 +331,7 @@ CMenuManager::SwitchMenuOnAndOff()
 		CPad::StopPadsShaking();
 #endif
 
-		if (m_bShutDownFrontEndRequested)
-			m_bMenuActive = false;
-		if (m_bStartUpFrontEndRequested)
-			m_bMenuActive = true;
+		OpenOrCloseAsRequested(this);
 
 		if (m_bMenuActive) {
 			CTimer::StartUserPause();
