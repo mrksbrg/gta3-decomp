@@ -907,6 +907,18 @@ PlaceMP3sInStream(void)
 	}
 }
 
+static int32
+ChooseRandomNumber(const bool8 &bUseRandomTable, tm *const &localtm)
+{
+	int32 randval;
+	if ( bUseRandomTable )
+		randval = AudioManager.m_anRandomTable[1];
+	else
+		randval = localtm->tm_sec * localtm->tm_min;
+	
+	return randval;
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1292,11 +1304,7 @@ cSampleManager::Initialise(void)
 				localtm = localtime(&t);
 			}
 			
-			int32 randval;
-			if ( bUseRandomTable )
-				randval = AudioManager.m_anRandomTable[1];
-			else
-				randval = localtm->tm_sec * localtm->tm_min;
+			int32 randval = ChooseRandomNumber(bUseRandomTable, localtm);
 			
 			_CurMP3Index = randval % nNumMP3s;
 			
