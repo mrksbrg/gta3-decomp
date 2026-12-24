@@ -2385,3 +2385,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,IsAttackIgnored,src/peds/PedGang.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedGang.cpp: CPed::RegisterThreatWithGangPeds differs
 2026-12-24,,P,CPed::ClearAttack,src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,CPed::FinishedAttackCB,src/peds/PedPointGun.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/peds/PedPointGun.cpp: CPed::FinishedAttackCB differs; CPed::FinishedAttackCB is gone
+2026-12-24,,E,CPed::CheckForPointBlankPeds,src/peds/PedPointGun.cpp,identical,19.44.35230,d06a7ceb3560,

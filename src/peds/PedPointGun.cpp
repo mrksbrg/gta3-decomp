@@ -314,12 +314,19 @@ IsSomeoneElse(CPed *pedToVerify, CPed *nearPed)
 	return pedToVerify && pedToVerify != nearPed;
 }
 
+static float
+GetPointBlankDistance(CPed *ped)
+{
+	float pbDistance = 1.1f;
+	if (ped->GetWeapon()->IsType2Handed())
+		pbDistance = 1.6f;
+	return pbDistance;
+}
+
 uint8
 CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 {
-	float pbDistance = 1.1f;
-	if (GetWeapon()->IsType2Handed())
-		pbDistance = 1.6f;
+	float pbDistance = GetPointBlankDistance(this);
 
 	for (int i = 0; i < m_numNearPeds; i++)	{
 		CPed *nearPed = m_nearPeds[i];
