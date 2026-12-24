@@ -203,6 +203,16 @@ StartObjectiveNowOrLater(CPed *ped, eObjective newObj)
 	}
 }
 
+static void
+SeekArea(CPed *ped, CVector &dest)
+{
+	ped->m_pNextPathNode = nil;
+	ped->m_nextRoutePointPos = dest;
+	ped->m_vecSeekPos = ped->m_nextRoutePointPos;
+	ped->m_distanceToCountSeekDone = 0.5f;
+	ped->bUsePedNodeSeek = true;
+}
+
 void
 CPed::SetObjective(eObjective newObj, CVector dest)
 {
@@ -253,21 +263,13 @@ CPed::SetObjective(eObjective newObj, CVector dest)
 		case OBJECTIVE_GOTO_AREA_ANY_MEANS:
 		case OBJECTIVE_GOTO_AREA_ON_FOOT:
 			bIsRunning = false;
-			m_pNextPathNode = nil;
-			m_nextRoutePointPos = dest;
-			m_vecSeekPos = m_nextRoutePointPos;
-			m_distanceToCountSeekDone = 0.5f;
-			bUsePedNodeSeek = true;
+			SeekArea(this, dest);
 			if (sq(m_distanceToCountSeekDone) > (m_nextRoutePointPos - GetPosition()).MagnitudeSqr2D())
 				return;
 			break;
 		case OBJECTIVE_RUN_TO_AREA:
 			bIsRunning = true;
-			m_pNextPathNode = nil;
-			m_nextRoutePointPos = dest;
-			m_vecSeekPos = m_nextRoutePointPos;
-			m_distanceToCountSeekDone = 0.5f;
-			bUsePedNodeSeek = true;
+			SeekArea(this, dest);
 			if (sq(m_distanceToCountSeekDone) > (m_nextRoutePointPos - GetPosition()).MagnitudeSqr2D())
 				return;
 			break;
