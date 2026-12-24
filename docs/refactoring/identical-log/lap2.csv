@@ -2203,3 +2203,4 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,E,DrawAmmo,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,E,DrawWantedLevel,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
 2026-12-24,,D,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,
+2026-12-24,,D,CHud::Draw,src/renderer/HudDraw.cpp,identical,19.44.35230,d06a7ceb3560,

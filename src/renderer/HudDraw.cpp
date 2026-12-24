@@ -711,6 +711,12 @@ IsIconShownAfterLoss(uint32 timeOfLoss, uint32 blinkFrames)
 	return !timeOfLoss || CTimer::GetTimeInMilliseconds() > timeOfLoss + 2000 || FRAMECOUNTER & blinkFrames;
 }
 
+static bool
+IsItemShown(int32 item)
+{
+	return CHud::m_ItemToFlash == item && FRAMECOUNTER & 8 || CHud::m_ItemToFlash != item;
+}
+
 static void
 FadeNameOut(uint32 &state, int32 &fadeTimer)
 {
@@ -877,8 +883,7 @@ void CHud::Draw()
 		*/
 		SetStyleOfHealth();
 
-		if (m_ItemToFlash == ITEM_HEALTH && FRAMECOUNTER & 8
-			|| m_ItemToFlash != ITEM_HEALTH
+		if (IsItemShown(ITEM_HEALTH)
 			|| FindPlayerPed()->m_fHealth < 10
 			&& FRAMECOUNTER & 8) {
 			if (FindPlayerPed()->m_fHealth >= 10
@@ -909,7 +914,7 @@ void CHud::Draw()
 		/*
 			DrawArmour
 		*/
-		if (m_ItemToFlash == ITEM_ARMOUR && FRAMECOUNTER & 8 || m_ItemToFlash != ITEM_ARMOUR) {
+		if (IsItemShown(ITEM_ARMOUR)) {
 			CFont::SetScale(SCREEN_SCALE_X(0.8f), SCREEN_SCALE_Y(1.35f));
 			if (FindPlayerPed()->m_fArmour > 1.0f) {
 				AsciiToUnicode("[", sPrintIcon);
