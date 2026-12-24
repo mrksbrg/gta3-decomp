@@ -75,3 +75,6 @@ src/audio/MusicInGame.cpp,src/audio/MusicManager.cpp,78610600ac
 src/peds/PlayerAnim.cpp,src/peds/PlayerPed.cpp,0785ef80fd
 src/peds/PlayerArea.cpp,src/peds/PlayerPed.cpp,0785ef80fd
 src/peds/PlayerProcess.cpp,src/peds/PlayerPed.cpp,0785ef80fd
+src/vehicles/CarBuoyancy.cpp,src/vehicles/CarPhysics.cpp,86f6f07182
+src/vehicles/CarRcbandit.cpp,src/vehicles/CarPhysics.cpp,86f6f07182
+src/vehicles/CarTyres.cpp,src/vehicles/CarPhysics.cpp,86f6f07182
