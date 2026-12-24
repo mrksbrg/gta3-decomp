@@ -2168,6 +2168,48 @@ class Reach(unittest.TestCase):
             self.assertIn(why, " ".join(self.limits(*change)), change)
 
 
+class Space(unittest.TestCase):
+    def setUp(self):
+        self.base = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.base, ignore_errors=True)
+        self.code = "import sys,os,tempfile;sys.path.insert(0,%r);import machine;" % os.path.dirname(os.path.abspath(machine.__file__))
+
+    def python(self, code, **env):
+        kept = {k: v for k, v in os.environ.items() if k != "REFACTORING_TEMP"}
+        p = subprocess.run([sys.executable, "-c", self.code + code], env=dict(kept, **env), stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, universal_newlines=True)
+        self.assertEqual(0, p.returncode, p.stdout)
+        return p.stdout.strip()
+
+    def test_own_folder_also_for_what_we_start_and_gone_at_the_end(self):
+        out = self.python("import subprocess;os.environ.pop('REFACTORING_TEMP',None);own=machine.use_temp(%r);"
+                          "open(os.path.join(own,'x'),'w').close();os.chmod(os.path.join(own,'x'),0o400);print(own);print(tempfile.gettempdir(),flush=True);"
+                          "subprocess.run([sys.executable,'-c','import tempfile;print(tempfile.gettempdir())'])" % self.base).splitlines()
+        self.assertEqual(3, len(out), out)
+        self.assertEqual(1, len({os.path.normcase(l) for l in out}))
+        self.assertTrue(os.path.normcase(out[0]).startswith(os.path.normcase(self.base)), out)
+        self.assertEqual([], os.listdir(self.base))
+
+    def test_leftovers_of_dead_processes_go_and_others_stay(self):
+        dead = subprocess.Popen([sys.executable, "-c", ""])
+        dead.wait()
+        names = {"run_%d_a" % dead.pid, "run_%d_b" % os.getpid(), "other"}
+        for n in names:
+            os.makedirs(os.path.join(self.base, n))
+        del dead
+        self.python("os.environ.pop('REFACTORING_TEMP',None);machine.use_temp(%r)" % self.base)
+        self.assertEqual({n for n in names if not n.endswith("_a")}, set(os.listdir(self.base)))
+
+    def test_a_child_makes_no_second_folder(self):
+        self.assertEqual("None", self.python("print(machine.use_temp(%r))" % self.base, REFACTORING_TEMP="x"))
+        self.assertEqual([], os.listdir(self.base))
+
+    def test_nearly_full(self):
+        machine.need_space(0)
+        with self.assertRaisesRegex(RuntimeError, "GB free on the drive of"):
+            machine.need_space(10 ** 9)
+
+
 class Score(unittest.TestCase):
     def test_line_endings_do_not_count(self):
         import guard as g

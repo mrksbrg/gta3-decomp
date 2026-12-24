@@ -117,16 +117,25 @@ LiesFreely(CPed *ped)
 	return ped->OnGround() && !ped->m_pCollidingEntity;
 }
 
+static float
+FindDamageByCar(CPed *ped, CVehicle *car)
+{
+	float damage;
+
+	if (ped->IsPlayer() && car->GetModelIndex() == MI_TRAIN)
+		damage = 150.0f;
+	else
+		damage = 30.0f;
+	return damage;
+}
+
 static void
 BeKnockedOverByCar(CPed *ped, CVehicle *car, CVector &distVec)
 {
 	ped->bIsStanding = false;
 	uint8 fallDirection = ped->GetLocalDirection(-car->m_vecMoveSpeed);
 	float damage;
-	if (ped->IsPlayer() && car->GetModelIndex() == MI_TRAIN)
-		damage = 150.0f;
-	else
-		damage = 30.0f;
+	damage = FindDamageByCar(ped, car);
 
 	ped->InflictDamage(car, WEAPONTYPE_RAMMEDBYCAR, damage, PEDPIECE_TORSO, fallDirection);
 	ped->SetFall(1000, (AnimationId)(fallDirection + ANIM_STD_HIGHIMPACT_FRONT), true);
@@ -206,6 +215,33 @@ LoseFooting(CPed *ped, CVehicle *car, uint8 &damageDir)
 	damageDir = ped->GetLocalDirection(-ped->m_vecMoveSpeed);
 }
 
+static void
+FindThrowDirection(CVehicle *car, CVector &distVec, uint8 &damageDir, float unknown)
+{
+	// After this point, distVec isn't distVec anymore.
+	distVec = car->m_vecMoveSpeed;
+	distVec.Normalise();
+	distVec *= 0.2 * unknown;
+
+	JumpOverCar(distVec, damageDir, unknown);
+}
+
+static bool
+IsCarriedByVehicle(CPed *ped)
+{
+	return ped->m_pCurSurface->IsVehicle() && (((CVehicle*)ped->m_pCurSurface)->m_vehType == VEHICLE_TYPE_BOAT || ped->IsPlayer());
+}
+
+static void
+RiseAboveFront(CPed *ped, float &carHighestZ)
+{
+	float highestZDist = carHighestZ - ped->GetPosition().z;
+	if (highestZDist > 0.0f) {
+		ped->GetMatrix().GetPosition().z += 0.5f * highestZDist;
+		carHighestZ += highestZDist * 0.25f;
+	}
+}
+
 void
 CPed::KillPedWithCar(CVehicle *car, float impulse)
 {
@@ -225,7 +261,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		return;
 
 	if (m_pCurSurface) {
-		if (m_pCurSurface->IsVehicle() && (((CVehicle*)m_pCurSurface)->m_vehType == VEHICLE_TYPE_BOAT || IsPlayer()))
+		if (IsCarriedByVehicle(this))
 			return;
 	}
 
@@ -287,11 +323,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 					} else if (carFrontZ > 0.1f) {
 						// Highest point of car's front
 						carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMaxY, vehColMaxZ)).z;
-						float highestZDist = carHighestZ - GetPosition().z;
-						if (highestZDist > 0.0f) {
-							GetMatrix().GetPosition().z += 0.5f * highestZDist;
-							carHighestZ += highestZDist * 0.25f;
-						}
+						RiseAboveFront(this, carHighestZ);
 						carLength = vehColMaxY;
 
 					} else {
@@ -305,12 +337,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 					// TODO: What are we doing down here?
 					float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
 
-					// After this point, distVec isn't distVec anymore.
-					distVec = car->m_vecMoveSpeed;
-					distVec.Normalise();
-					distVec *= 0.2 * unknown;
-
-					JumpOverCar(distVec, damageDir, unknown);
+					FindThrowDirection(car, distVec, damageDir, unknown);
 
 					m_vecMoveSpeed = distVec;
 					TurnDamageAround(damageDir);

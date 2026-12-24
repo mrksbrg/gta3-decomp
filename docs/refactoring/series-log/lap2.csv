@@ -127,3 +127,19 @@ lap2-125,src/peds/PedFight.cpp,smell overall code complexity,2026-12-24 05:20,a6
 lap2-126,src/objects/ParticleObjectUpdate.cpp,smell overall code complexity,2026-12-24 06:12,8e0c5f4591,7.13,2,2026-12-24 06:12,7c1c9682c9,7.14,kept
 lap2-127,src/peds/PedPointGun.cpp,smell overall code complexity,2026-12-24 06:33,42c54900e9,8.41,5,2026-12-24 06:34,b0c27f71c6,8.95,kept
 lap2-128,src/vehicles/VehiclePhysics.cpp,smell overall code complexity,2026-12-24 06:44,c56f81aecd,7.92,2,2026-12-24 06:44,f7a17e76ed,8.45,kept
+lap2-129,src/control/PathNodes.cpp,smell Complex Method: leave early where no ped can appear,2026-12-24 07:54,785a9a5039,7.04,2,2026-12-24 07:54,f4eb81f11e,7.11,kept
+lap2-130,src/control/PathLinks.cpp,smell Brain Method: PreparePathDataForType does one thing per helper,2026-12-24 09:22,d964569a39,4.58,20,2026-12-24 09:30,3d4e5a3408,5.51,kept
+lap2-131,src/entities/PhysicalShift.cpp,smell Complex Method: ProcessShiftSectorList leaves conditions and pushes to helpers,2026-12-24 09:31,b2f81ed8ca,5.45,10,2026-12-24 09:33,44f9494c79,6.23,kept
+lap2-132,src/peds/PedHitByCar.cpp,smell smaller helpers for a ped hit by a car,2026-12-24 10:33,807c51f374,6.78,2,2026-12-24 10:33,c6b3ffa9b1,7.22,kept
+lap2-133,src/weapons/WeaponSpread.cpp,smell FireShotgun does everything in one function,2026-12-24 10:54,bde0bae023,7.67,11,2026-12-24 10:57,aa431c687b,7.81,kept
+lap2-134,src/weapons/WeaponInstantHit.cpp,smell FireInstantHit does everything in one function,2026-12-24 11:00,019abe2562,7.95,7,2026-12-24 11:03,c12bb9a6d3,8.05,kept
+lap2-135,src/weapons/ExplosionAdd.cpp,smell AddExplosion does everything in one function,2026-12-24 11:16,8b655062be,8.14,7,2026-12-24 11:19,b524689d78,8.36,kept
+lap2-136,src/renderer/HudDraw.cpp,smell CHud::Draw draws the whole screen in one function,2026-12-24 11:36,9b2acebf57,3.67,13,2026-12-24 11:45,7c043a801f,3.81,kept
+lap2-137,src/control/PathLinks.cpp,smell The functions that link the nodes have many branches,2026-12-24 11:46,f471b3418b,5.51,13,2026-12-24 11:47,ac152716fd,6.93,kept
+lap2-138,src/peds/PedFight.cpp,smell Fight does everything in one function,2026-12-24 11:48,b198629752,4.17,5,2026-12-24 11:50,2531856a8b,4.21,kept
+lap2-139,src/renderer/HudDraw.cpp,smell CHud::Draw draws the whole screen in one function,2026-12-24 11:50,ecd0d5818e,3.81,7,2026-12-24 11:52,15dcfe51dc,3.91,kept
+lap2-140,src/peds/PedDamage.cpp,smell InflictDamage does everything in one function,2026-12-24 12:02,e8de3a393a,4.04,10,2026-12-24 12:05,76e7e2f124,4.16,kept
+lap2-141,src/peds/PedObjective.cpp,smell ProcessObjective handles every objective in one function,2026-12-24 12:05,87b73117ec,3.37,20,2026-12-24 12:09,193004b2ed,3.4,kept
+lap2-142,src/entities/PhysicalShift.cpp,smell ProcessShiftSectorList has many branches,2026-12-24 12:09,1424bf50e7,6.23,2,2026-12-24 12:09,69aa3b7462,6.45,kept
+lap2-143,src/entities/PhysicalImpact.cpp,smell ApplyCollision does everything in one function,2026-12-24 12:10,cfb0f9158c,5.8,7,2026-12-24 12:14,45737c119a,5.96,kept
+lap2-144,src/entities/PhysicalSectorList.cpp,smell ProcessCollisionSectorList does everything in one function,2026-12-24 12:14,2fd4bc6f53,6.71,12,2026-12-24 12:18,b08589f74a,7.77,kept

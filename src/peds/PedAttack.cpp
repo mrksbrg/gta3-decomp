@@ -320,6 +320,50 @@ FinishShooting(CPed *ped, CAnimBlendAssociation *weaponAnimAssoc, CWeaponInfo *o
 	}
 }
 
+static void
+StartOrFinishAttack(CPed *ped, CWeaponInfo *ourWeapon, bool attackShouldContinue)
+{
+	CAnimBlendAssociation *weaponAnimAssoc;
+
+	if (attackShouldContinue) {
+		if (CanStartAttackAnim(ped, ourWeapon)) {
+			if (CanAttackStandingPed(ped, ourWeapon)) {
+				weaponAnimAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
+			}
+			else {
+				weaponAnimAssoc = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
+			}
+
+			StartAttackAnim(ped, weaponAnimAssoc);
+		}
+	} else
+		CPed::FinishedAttackCB(nil, ped);
+}
+
+static void
+FindSecondAttackAnim(CPed *ped, CWeaponInfo *ourWeapon, CAnimBlendAssociation *&weaponAnimAssoc, float &delayBetweenAnimAndFire)
+{
+	weaponAnimAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ourWeapon->m_Anim2ToPlay);
+	delayBetweenAnimAndFire = ourWeapon->m_fAnim2FrameFire;
+
+	// Long throw granade, molotov
+	if (!weaponAnimAssoc && ourWeapon->IsFlagSet(WEAPONFLAG_THROW)) {
+		weaponAnimAssoc = RpAnimBlendClumpGetAssociation(ped->GetClump(), ANIM_STD_THROW_UNDER);
+		delayBetweenAnimAndFire = 0.2f;
+	}
+}
+
+static void
+StartReloading(CPed *ped, AnimationId reloadAnim)
+{
+	CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD, reloadAnim, 8.0f);
+	ped->ClearLookFlag();
+	ped->ClearAimFlag();
+	ped->bIsAttacking = false;
+	ped->bIsPointingGunAt = false;
+	ped->m_shootTimer = CTimer::GetTimeInMilliseconds();
+}
+
 void
 CPed::Attack(void)
 {
@@ -361,29 +405,10 @@ CPed::Attack(void)
 		attackShouldContinue = true;
 
 	if (!weaponAnimAssoc) {
-		weaponAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ourWeapon->m_Anim2ToPlay);
-		delayBetweenAnimAndFire = ourWeapon->m_fAnim2FrameFire;
-
-		// Long throw granade, molotov
-		if (!weaponAnimAssoc && ourWeapon->IsFlagSet(WEAPONFLAG_THROW)) {
-			weaponAnimAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_THROW_UNDER);
-			delayBetweenAnimAndFire = 0.2f;
-		}
+		FindSecondAttackAnim(this, ourWeapon, weaponAnimAssoc, delayBetweenAnimAndFire);
 
 		if (!weaponAnimAssoc) {
-			if (attackShouldContinue) {
-				if (CanStartAttackAnim(this, ourWeapon)) {
-					if (CanAttackStandingPed(this, ourWeapon)) {
-						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_AnimToPlay, 8.0f);
-					}
-					else {
-						weaponAnimAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ourWeapon->m_Anim2ToPlay, 8.0f);
-					}
-
-					StartAttackAnim(this, weaponAnimAssoc);
-				}
-			} else
-				FinishedAttackCB(nil, this);
+			StartOrFinishAttack(this, ourWeapon, attackShouldContinue);
 
 			return;
 		}
@@ -404,12 +429,7 @@ CPed::Attack(void)
 			// If reloading just began, start the animation
 			// Last condition will always return true, even IDA hides it
 			if (GetWeapon()->m_eWeaponState == WEAPONSTATE_RELOADING && reloadAnim != ANIM_STD_NUM /* && !reloadAnimAssoc*/) {
-				CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, reloadAnim, 8.0f);
-				ClearLookFlag();
-				ClearAimFlag();
-				bIsAttacking = false;
-				bIsPointingGunAt = false;
-				m_shootTimer = CTimer::GetTimeInMilliseconds();
+				StartReloading(this, reloadAnim);
 				return;
 			}
 		} else {

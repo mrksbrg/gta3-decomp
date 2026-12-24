@@ -228,6 +228,7 @@ def main():
     while True:
         start = time.time()
         try:
+            machine.need_space()
             follow(tree)
             subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "rounds.py"), "--in-copy", machine.REPO], cwd=tree)
         except Exception as e:  # no network, for example: the next round does it
