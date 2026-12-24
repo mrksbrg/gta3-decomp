@@ -135,6 +135,13 @@ SpreadNumberOfLanes(CPathFind *paths)
 }
 
 static void
+EnableNode(CPathFind *paths, int i)
+{
+	paths->m_pathNodes[i].bDisabled = false;
+	paths->m_pathNodes[i].bBetweenLevels = false;
+}
+
+static void
 FindDeadEnds(CPathFind *paths)
 {
 	int i;
@@ -143,8 +150,7 @@ FindDeadEnds(CPathFind *paths)
 	do{
 		cont = 0;
 		for(i = 0; i < paths->m_numPathNodes; i++){
-			paths->m_pathNodes[i].bDisabled = false;
-			paths->m_pathNodes[i].bBetweenLevels = false;
+			EnableNode(paths, i);
 			// See if node is a dead end, if so, we're not done yet
 			CheckForDeadEnd(paths, i, cont);
 		}
