@@ -472,6 +472,12 @@ CountDownFailedMission(void)
 		--CTheScripts::FailCurrentMission;
 }
 
+static bool
+IsWaitingForSave(void)
+{
+	return WaitForSave && WaitForSave > CTimer::GetTimeInMilliseconds();
+}
+
 void CTheScripts::Process()
 {
 	if (CReplay::IsPlayingBack())
@@ -518,7 +524,7 @@ void CTheScripts::Process()
 		WaitForMissionActivate = 0;
 		WaitForSave = CTimer::GetTimeInMilliseconds() + 3000;
 	}
-	if (WaitForSave && WaitForSave > CTimer::GetTimeInMilliseconds())
+	if (IsWaitingForSave())
 		WaitForSave = 0;
 #endif
 
