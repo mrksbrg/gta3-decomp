@@ -43,7 +43,21 @@ def names(text):
     return {f.name for f in functions(text)}
 
 
+AT = {}  # {(repository, commit): its rows}; a commit does not change
+
+
 def rows_at(commit):
+    full = commit if re.match(r"[0-9a-f]{40}$", commit) else (guard.git("rev-parse", "--verify", "-q", commit + "^{commit}") or "").strip()
+    key = guard.REPO, full
+    if not full or key not in AT:
+        found = read_at(commit)
+        if not full:
+            return found
+        AT[key] = found
+    return AT[key]
+
+
+def read_at(commit):
     names = (guard.git("ls-tree", "-r", "--name-only", commit, "--", REL, FOLDER) or "").split()
     return [r for n in names for r in csv.DictReader(io.StringIO((guard.git("show", commit + ":" + n) or "").replace("\r\n", "\n")))]
 
@@ -62,9 +76,10 @@ def load(tip=None):
     return out
 
 
-def root(rel, tip=None):
-    """The file under which the evidence for `rel` was recorded: itself, unless it is split off."""
-    rows, seen = load(tip), {rel}
+def root(rel, tip=None, rows=None):
+    """The file under which the evidence for `rel` was recorded: itself, unless it is split off. For many files
+    hand over `rows`, the result of load(tip), or the table is read again for each."""
+    rows, seen = load(tip) if rows is None else rows, {rel}
     while rel in rows:
         rel = rows[rel]["original"]
         if rel in seen:

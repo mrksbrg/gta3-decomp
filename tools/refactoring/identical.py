@@ -58,7 +58,7 @@ import cppscan  # noqa: E402
 import guard  # noqa: E402
 import machine  # noqa: E402
 
-WORK = os.path.join(machine.REPO, "build", "identical")
+WORK = machine.cache("identical")
 LOG = "docs/refactoring/identical-log/%s.csv"
 FIELDS = ["date", "commit", "recipe", "function", "files", "result", "compiler", "flags", "reason"]
 TRAILER = "Evidence: identical code"
@@ -71,10 +71,10 @@ PENDING = TRAILER + ", pending"
 OTHER = {"src/audio/sampman_miles.cpp": (("AUDIO_OAL",), ("AUDIO_MSS",), ("vendor/milessdk/include",))}
 
 
-def other_home(rel, tip=None):
+def other_home(rel, tip=None, rows=None):
     """The file of OTHER that `rel` is or was split off from, or None."""
     import splits
-    top = rel if rel in OTHER else splits.root(rel, tip)
+    top = rel if rel in OTHER else splits.root(rel, tip, rows)
     return top if top in OTHER else None
 
 
@@ -143,7 +143,8 @@ class Compiler:
         """Finds out which files were split off one of OTHER: all recorded splits, and in the check of a new
         split of `original` all its `files`."""
         import splits
-        homes = {f: other_home(f, tip) for f in splits.load(tip)}
+        rows = splits.load(tip)
+        homes = {f: other_home(f, tip, rows) for f in rows}
         if original and (other_home(original, tip) or self.home(original)):
             homes.update((f, other_home(original, tip) or self.home(original)) for f in files)
         self.homes = {f: h for f, h in dict(self.homes, **homes).items() if h}
@@ -659,6 +660,7 @@ def snapshot(commit):
                     shutil.rmtree(new, ignore_errors=True)
                     raise
                 time.sleep(0.25)  # Windows, or a virus scanner, still holds a file that was just written
+        prune(40, 3600)  # also for a script that calls check() a thousand times
     os.utime(root)
     return root
 
@@ -670,11 +672,13 @@ def age(folder):
         return 0
 
 
-def prune(keep=6):
-    """Deletes this tool's oldest source folders."""
+def prune(keep=6, unused=0):
+    """Deletes this tool's oldest source folders, those that nothing has asked for in so many seconds."""
     if os.path.isdir(WORK):
         dirs = [os.path.join(WORK, d) for d in os.listdir(WORK) if re.match(r"src_[0-9a-f]{16}$", d)]
         for d in sorted(dirs, key=age, reverse=True)[keep:]:
+            if time.time() - age(d) < unused:
+                continue
             shutil.rmtree(d, ignore_errors=True)
 
 

@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import identical  # noqa: E402
 import machine  # noqa: E402
 
-WORK = os.path.join(machine.REPO, "build", "switches")
+WORK = machine.cache("switches")
 START = "c6cbc7f8d325923cc58fac69e95306f431d29767"  # the last commit before the campaign; every lane contains it
 END = "#endif // VANILLA_DEFINES"
 # name: (switches to turn off, switches to turn on)

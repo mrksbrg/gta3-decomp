@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -1198,13 +1199,19 @@ class Shared(unittest.TestCase):
         old, new, header = self.texts()
         there = shared.in_text(old, new, header)[1]
         ran = lambda lines: {n: replayed.Known(frozenset({"r1"}), True, frozenset({"r1"})) for n in lines}  # noqa: E731
-        go = lambda a, b: [x[:2] for x in shared.executed(old, there, lambda f: ran(a if f == "a.cpp" else b))[0]]  # noqa: E731
+        def go(a, b):
+            out, count, without = shared.executed(old, there, lambda f: ran(a if f == "a.cpp" else b))
+            return [x[:2] for x in out], without
         with mock.patch.object(replayed, "compiled_text", lambda t, rel: t):
             everything = range(1, 20)
-            self.assertEqual(go(everything, everything), [])
-            self.assertEqual(go(set(everything) - {6}, everything), [], "the other copy runs this line")
-            self.assertEqual(go(set(everything) - {6}, set(everything) - {6}), [("a.cpp", 6)])
-            self.assertEqual(go(everything, set(everything) - {13}), [("b.cpp", 13)], "a call")
+            self.assertEqual(go(everything, everything), ([], 0))
+            self.assertEqual(go(set(everything) - {6}, everything), ([], 0), "the other copy runs this line")
+            self.assertEqual(go(set(everything) - {6}, set(everything) - {6}), ([], 1), "the compiled code stands for it")
+            self.assertEqual(go(everything, set(everything) - {13}), ([], 1), "a call")
+            self.assertEqual(go(everything, {13})[0], [("b.cpp", 2)], "never through b.cpp")
+            self.assertEqual(go({13}, {13})[0], [("a.cpp", 2), ("b.cpp", 2)])
+            idle = {f: t.replace("return Twice(1, p)", "return 1") if f == "b.cpp" else t for f, t in old.items()}
+            self.assertEqual(shared.executed(idle, there, lambda f: ran(everything if f == "a.cpp" else ()))[0], [], "b.cpp never calls it")
 
     @unittest.skipUnless(compiler(), "no Windows build here")
     def test_the_compiled_copies(self):
@@ -1555,7 +1562,7 @@ class Early(unittest.TestCase):
                              ("bool IsOn();\n", 0), ("static bool IsOn() { nAsked++; return bOn; }\n", 0), ("static bool IsOn() { return Ask(); }\n", 0),
                              ("struct S { virtual bool IsOn() { return bOn; } };\n", 0), ("static bool IsOn() { return bOn; }\nstatic bool IsOn(int n) { bOn = n; return n; }\n", 0),
                              ("#ifdef A\nstatic bool IsOn() { return bOn; }\n#else\nstatic bool IsOn() { return bOn = true; }\n#endif\n", 0),
-                             ("#define IsOn() (bOn)\n", 1), ("#define IsOn() Ask()\n", 1), ("#ifdef A\n#define IsOn() Ask()\n#endif\nstatic bool IsOn() { return bOn; }\n", 0)):
+                             ("static bool IsOn(int n) { return aOn[n]; }\n", 1), ("#define IsOn() (bOn)\n", 1), ("#define IsOn() Ask()\n", 1), ("#ifdef A\n#define IsOn() Ask()\n#endif\nstatic bool IsOn() { return bOn; }\n", 0)):
             import logic
             f = define + "\n%s" + self.F
             found = logic.check(["src/a.cpp"], texts_of={"src/a.cpp": (f % ("", "\ta->c;\n\tn = a->d;\n" + old), f % (helper, "\ta->c;\n\tn = a->d;\n" + new))})
@@ -3004,6 +3011,17 @@ class Lanes(unittest.TestCase):
             self.assertEqual(sorted(splits.load()), every)
             self.git("checkout", "-q", "shared")
             self.assertEqual(sorted(splits.load("lap2")), every)
+            with mock.patch.object(guard, "git", wraps=self.quiet) as asked:  # it must not read a commit's table once per file
+                splits.AT.clear()
+                rows = splits.load("lap2")
+                first = asked.call_count
+                self.assertEqual({splits.root(f, "lap2", rows) for f in rows}, {"src/a.cpp"})
+                self.assertEqual(asked.call_count, first)
+                self.assertEqual({splits.root(f, "lap2") for f in rows}, {"src/a.cpp"})
+                self.assertFalse([c for c in asked.call_args_list[first:] if c[0][0] == "show"])
+                tip = self.git("rev-parse", "lap1").strip()
+                self.assertEqual(sorted(splits.load("lap1")), ["src/lap1.cpp", "src/old.cpp"])  # another commit, another table
+                self.assertEqual(sorted(splits.load(tip)), ["src/lap1.cpp", "src/old.cpp"])
 
     def test_conflict_is_replayed_alone(self):
         self.lane("campaign/lap1-01", "L1\n\n\n\n\ntwo\n")
@@ -3208,6 +3226,16 @@ class EverySwitch(unittest.TestCase):
         self.assertEqual([(9, "C2 y")], everyswitch.new_errors([(4, "C1 x"), (9, "C2 y")], [(70, "C1 x")]))
 
 
+class ReadMany(unittest.TestCase):
+    def test_the_same_as_git_show(self):
+        places = ["HEAD:src/core/World.h", "HEAD:src/no such file.h", "HEAD:src/core", "HEAD:src/peds/Ped.cpp", "HEAD:README.md"]
+        found = guard.show_many(places)
+        self.assertEqual({p for p in places if p in found}, {places[0], places[3], places[4]})
+        for p, text in found.items():
+            self.assertEqual(text, guard.git("show", p), p)
+        self.assertEqual({}, guard.show_many([]))
+
+
 class Space(unittest.TestCase):
     def setUp(self):
         self.base = tempfile.mkdtemp()
@@ -3243,6 +3271,22 @@ class Space(unittest.TestCase):
     def test_a_child_makes_no_second_folder(self):
         self.assertEqual("None", self.python("print(machine.use_temp(%r))" % self.base, REFACTORING_TEMP="x"))
         self.assertEqual([], os.listdir(self.base))
+
+    def test_caches_beside_the_temporary_files(self):
+        self.assertEqual(os.path.join(self.base, "cache", os.path.basename(machine.REPO), "x"), self.python("machine.TEMP=%r;print(machine.cache('x'))" % self.base))
+        self.assertEqual(os.path.join(machine.REPO, "build", "x"), self.python("machine.TEMP='';print(machine.cache('x'))"))
+
+    def test_old_copies_of_the_source_go(self):
+        for n in range(5):
+            d = os.path.join(self.base, "src_%016x" % n)
+            os.makedirs(d)
+            os.utime(d, (time.time() - 1000 * n,) * 2)
+        left = lambda: sorted(int(d[4:], 16) for d in os.listdir(self.base))  # noqa: E731
+        with mock.patch.object(identical, "WORK", self.base):
+            identical.prune(1, 2500)
+            self.assertEqual([0, 1, 2], left())
+            identical.prune(2)
+            self.assertEqual([0, 1], left())
 
     def test_nearly_full(self):
         machine.need_space(0)

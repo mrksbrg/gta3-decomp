@@ -247,7 +247,7 @@ def go_on(a, end, tree):
     while True:
         start = time.time()
         try:
-            machine.need_space()
+            machine.need_space(machine.LEAST_SPACE + 3)  # a round writes, too: better not start than stop in the middle
             follow(tree)
             subprocess.run([sys.executable, "-u", os.path.join(tree, "tools", "refactoring", "rounds.py"), "--in-copy", machine.REPO], cwd=tree)
         except Exception as e:  # no network, for example: the next round does it
