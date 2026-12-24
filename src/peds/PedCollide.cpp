@@ -267,6 +267,12 @@ AttackPedInWay(CPed *ped, CPed *collideWith)
 	ped->SetAttack(collideWith);
 }
 
+static bool
+IsWalkingSomewhere(CPed *ped)
+{
+	return ped->m_nMoveState != PEDMOVE_NONE && ped->m_nMoveState != PEDMOVE_STILL;
+}
+
 void
 CPed::CollideWithPed(CPed *collideWith)
 {
@@ -287,7 +293,7 @@ CPed::CollideWithPed(CPed *collideWith)
 	bool weDontLookToHim = DotProduct(posDiff, GetForward()) > 0.0f;
 	bool heLooksToUs = DotProduct(posDiff, collideWith->GetForward()) < 0.0f;
 
-	if (m_nMoveState != PEDMOVE_NONE && m_nMoveState != PEDMOVE_STILL) {
+	if (IsWalkingSomewhere(this)) {
 
 		if ((!IsPlayer() || ((CPlayerPed*)this)->m_fMoveSpeed <= 1.8f)
 			&& (IsPlayer() || heIsMissionChar && weAreMissionChar || m_nMoveState != PEDMOVE_RUN && m_nMoveState != PEDMOVE_SPRINT
