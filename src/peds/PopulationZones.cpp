@@ -196,11 +196,17 @@ IsPedOutsideZones(CPed *ped)
 	return ped && ped->m_nZoneLevel == LEVEL_GENERIC && !ped->bInVehicle;
 }
 
+static bool
+HasToKeepCar(CVehicle *veh)
+{
+	return veh->bIsLocked || !veh->CanBeDeleted();
+}
+
 static void
 MoveOrRemoveCar(const CVector &vehPos, CVehicle *veh, int &movedVehicleCount, eLevelName level)
 {
 	if (IsInAbandonedZone(level, vehPos)) {
-		if (veh->bIsLocked || !veh->CanBeDeleted()) {
+		if (HasToKeepCar(veh)) {
 			MoveVehicleToRegenerationPoint(veh, movedVehicleCount);
 			++movedVehicleCount;
 		} else {
