@@ -93,6 +93,12 @@ IsTargetOfMelee(CPed *shooterPed, CPed *victimPed)
 	return (victimPed->m_nPedType != shooterPed->m_nPedType || victimPed == shooterPed->m_pSeekTarget) && victimPed != shooterPed->m_leader || !(CGeneral::GetRandomNumber() & 31);
 }
 
+static bool
+IsPlayerGettingUp(CPed *victimPed)
+{
+	return victimPed->IsPlayer() && victimPed->GetPedState() == PED_GETUP;
+}
+
 bool
 CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 {
@@ -144,7 +150,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 						s++;
 					}
 
-					if ( !(victimPed->IsPlayer() && victimPed->GetPedState() == PED_GETUP) )
+					if ( !(IsPlayerGettingUp(victimPed)) )
 					{
 						if ( collided )
 						{
