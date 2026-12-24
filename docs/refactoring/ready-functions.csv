@@ -1,9 +1,13 @@
 file,function,tested,killed,covered_score,unreached
+src/animation/AnimBlendAssocGroup.cpp,CAnimBlendAssocGroup::CreateAssociations,8,8,1.00,0
 src/animation/AnimBlendAssociation.cpp,CAnimBlendAssociation::Init,13,11,0.85,0
 src/animation/AnimBlendAssociation.cpp,CAnimBlendAssociation::UpdateBlend,10,7,0.70,0
 src/animation/AnimBlendAssociation.cpp,CAnimBlendAssociation::SetCurrentTime,6,4,0.67,0
 src/animation/AnimBlendAssociation.cpp,CAnimBlendAssociation::UpdateTime,6,5,0.83,0
 src/animation/AnimBlendAssociation.cpp,CAnimBlendAssociation::AllocateAnimBlendNodeArray,5,5,1.00,0
+src/animation/AnimBlendNode.cpp,CAnimBlendNode::FindKeyFrame,6,5,0.83,0
+src/animation/AnimBlendNode.cpp,CAnimBlendNode::NextKeyFrame,6,5,0.83,0
+src/animation/CutsceneMgr.cpp,CCutsceneMgr::DeleteCutsceneData,6,5,0.83,0
 src/audio/AudioCollision.cpp,cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol,24,22,0.92,0
 src/audio/AudioCollision.cpp,cAudioManager::SetUpOneShotCollisionSound,23,22,0.96,0
 src/audio/AudioCollision.cpp,cAudioManager::ServiceCollisions,19,18,0.95,0
@@ -129,7 +133,7 @@ src/entities/Physical.cpp,CPhysical::ProcessCollision,14,11,0.79,0
 src/entities/Physical.cpp,CPhysical::ProcessCollisionSectorList_SimpleCar,13,7,0.54,0
 src/entities/Physical.cpp,CPhysical::ProcessShiftSectorList,11,9,0.82,0
 src/entities/Physical.cpp,CPhysical::ProcessControl,5,4,0.80,0
-src/objects/ObjectData.cpp,CObjectData::Initialise,18,17,0.94,0
+src/objects/ObjectData.cpp,CObjectData::Initialise,22,19,0.86,0
 src/peds/Ped.cpp,CPed::ProcessControl,325,188,0.58,93
 src/peds/Ped.cpp,CPed::SetDirectionToWalkAroundObject,125,77,0.62,19
 src/peds/Ped.cpp,CPed::Flee,73,60,0.82,2
@@ -224,6 +228,7 @@ src/renderer/Coronas.cpp,CCoronas::DoSunAndMoon,10,6,0.60,0
 src/renderer/Coronas.cpp,CCoronas::UpdateCoronaCoors,8,6,0.75,0
 src/renderer/Coronas.cpp,CCoronas::Update,7,6,0.86,0
 src/renderer/Draw.cpp,CDraw::ConvertFOV,6,6,1.00,0
+src/renderer/ParticleMgr.cpp,cParticleSystemMgr::LoadParticleData,5,5,1.00,0
 src/renderer/Sprite.cpp,CSprite::RenderBufferedOneXLUSprite_Rotate_2Colours,109,88,0.81,1
 src/renderer/Sprite.cpp,CSprite::Set6Vertices2D,96,84,0.88,0
 src/renderer/Sprite.cpp,CSprite::RenderOneXLUSprite_Rotate_Aspect,77,64,0.83,0
@@ -260,8 +265,9 @@ src/vehicles/CarPhysics.cpp,CAutomobile::ProcessEntityCollision,27,21,0.78,7
 src/vehicles/CarPhysics.cpp,CAutomobile::SetupSuspensionLines,25,23,0.92,3
 src/vehicles/CarRender.cpp,CAutomobile::AddWheelDirtAndWater,7,6,0.86,10
 src/vehicles/CarUpdate.cpp,CAutomobile::ProcessControl,342,219,0.64,108
-src/vehicles/DamageManager.cpp,CDamageManager::ApplyDamage,9,6,0.67,0
-src/vehicles/DamageManager.cpp,CDamageManager::GetComponentGroup,6,3,0.50,0
+src/vehicles/DamageManager.cpp,CDamageManager::ApplyDamage,10,7,0.70,0
+src/vehicles/DamageManager.cpp,CDamageManager::GetComponentGroup,8,5,0.62,0
+src/vehicles/DamageManager.cpp,CDamageManager::ProgressEngineDamage,6,3,0.50,0
 src/vehicles/HandlingMgr.cpp,cHandlingDataMgr::ConvertDataToGameUnits,27,22,0.81,0
 src/vehicles/HandlingMgr.cpp,cHandlingDataMgr::LoadHandlingData,12,10,0.83,0
 src/vehicles/Transmission.cpp,cTransmission::CalculateDriveAcceleration,41,30,0.73,0
