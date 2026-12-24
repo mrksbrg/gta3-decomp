@@ -92,6 +92,14 @@ PutOnGroundIfNoHeight(CVector &pos)
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 }
 
+static void
+TurnIntoMissionCar(CVehicle* pVehicle)
+{
+	pVehicle->VehicleCreatedBy = MISSION_VEHICLE;
+	++CCarCtrl::NumMissionCars;
+	--CCarCtrl::NumRandomCars;
+}
+
 int8 CRunningScript::ProcessCommands800To899(int32 command)
 {
 	CMatrix tmp_matrix;
@@ -197,9 +205,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 			if (!pVehicle->IsWithinArea(infX, infY, supX, supY))
 				continue;
 			handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
-			pVehicle->VehicleCreatedBy = MISSION_VEHICLE;
-			++CCarCtrl::NumMissionCars;
-			--CCarCtrl::NumRandomCars;
+			TurnIntoMissionCar(pVehicle);
 			if (m_bIsMissionScript)
 				CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR);
 		}
@@ -229,9 +235,7 @@ int8 CRunningScript::ProcessCommands800To899(int32 command)
 			if (!CTheZones::PointLiesWithinZone(&pVehicle->GetPosition(), pZone))
 				continue;
 			handle = CPools::GetVehiclePool()->GetIndex(pVehicle);
-			pVehicle->VehicleCreatedBy = MISSION_VEHICLE;
-			++CCarCtrl::NumMissionCars;
-			--CCarCtrl::NumRandomCars;
+			TurnIntoMissionCar(pVehicle);
 			if (m_bIsMissionScript)
 				CTheScripts::MissionCleanUp.AddEntityToList(handle, CLEANUP_CAR);
 		}
