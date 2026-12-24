@@ -235,6 +235,25 @@ KeepParticleAboveGround(CParticle *particle, tParticleSystemData *psystem, CVect
 	}
 }
 
+static void
+MoveAroundCentre(CParticle *particle, CVector &moveStep)
+{
+	if ( particle->m_fCurrentZRadius != 0.0f )
+	{
+		int32 nRot = particle->m_nCurrentZRotation % (CParticle::SIN_COS_TABLE_SIZE - 1);
+
+		float fX = (CParticle::Cos(nRot) - CParticle::Sin(nRot)) * particle->m_fCurrentZRadius;
+
+		float fY = (CParticle::Sin(nRot) + CParticle::Cos(nRot)) * particle->m_fCurrentZRadius;
+
+		moveStep -= particle->m_vecParticleMovementOffset;
+
+		moveStep += CVector(fX, fY, 0.0f);
+
+		particle->m_vecParticleMovementOffset = CVector(fX, fY, 0.0f);
+	}
+}
+
 void CParticle::Update()
 {
 	if ( CTimer::GetIsPaused() )
@@ -509,20 +528,7 @@ void CParticle::Update()
 			
 			AnimateParticle(particle, psystem);
 			
-			if ( particle->m_fCurrentZRadius != 0.0f )
-			{
-				int32 nRot = particle->m_nCurrentZRotation % (SIN_COS_TABLE_SIZE - 1);
-				
-				float fX = (Cos(nRot) - Sin(nRot)) * particle->m_fCurrentZRadius;
-				
-				float fY = (Sin(nRot) + Cos(nRot)) * particle->m_fCurrentZRadius;
-
-				moveStep -= particle->m_vecParticleMovementOffset;
-
-				moveStep += CVector(fX, fY, 0.0f);
-				
-				particle->m_vecParticleMovementOffset = CVector(fX, fY, 0.0f);
-			}
+			MoveAroundCentre(particle, moveStep);
 			
 			particle->m_vecPosition = moveStep;
 		}
