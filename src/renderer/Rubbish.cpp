@@ -226,6 +226,12 @@ IsMovingOnGround(CVehicle *veh)
 	return Abs(veh->GetMoveSpeed().x) > 0.05f || Abs(veh->GetMoveSpeed().y) > 0.05f;
 }
 
+static float
+FindSpeedToCheck(float distSide, const CVector2D &size, float speed)
+{
+	return distSide < size.x ? speed : speed*0.5f;
+}
+
 void
 CRubbish::StirUp(CVehicle *veh)
 {
@@ -254,7 +260,7 @@ CRubbish::StirUp(CVehicle *veh)
 			float distSide = Abs(DotProduct2D(carToSheet, veh->GetRight()));
 			if(distSide < 1.5*size.x){
 				// Check with higher speed for sheet directly behind car
-				float speedToCheck = distSide < size.x ? speed : speed*0.5f;
+				float speedToCheck = FindSpeedToCheck(distSide, size, speed);
 				BlowSheetBehindCar(sheet, veh, speed, speedToCheck);
 			}
 		}
