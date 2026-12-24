@@ -136,6 +136,12 @@ CanAimFreely(CWeaponInfo *weaponInfo)
 	return weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) || weaponInfo->IsFlagSet(WEAPONFLAG_1ST_PERSON) || weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS);
 }
 
+static bool
+IsNotPointingGun(CPlayerPed *player)
+{
+	return player->m_nPedState != PED_ATTACK && player->m_nPedState != PED_AIM_GUN;
+}
+
 void
 CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 {
@@ -214,7 +220,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 					SetLookTimer(INT32_MAX); // removing this makes head move for real, but I experinced some bugs.
 #endif
 					((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
-					if (m_nPedState != PED_ATTACK && m_nPedState != PED_AIM_GUN) {
+					if (IsNotPointingGun(this)) {
 						// This is a seperate ped state just for pointing gun. Used for target button
 						SetPointGunAt(nil);
 					}
