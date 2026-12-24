@@ -854,6 +854,17 @@ cSampleManager::ReacquireDigitalHandle(void)
 	}
 }
 
+static void
+ResetStreams(void)
+{
+	for ( int32 i = 0; i < MAX_STREAMS; i++ )
+	{
+		mp3Stream    [i] = NULL;
+		nStreamPan   [i] = 63;
+		nStreamVolume[i] = 100;
+	}
+}
+
 bool8
 cSampleManager::Initialise(void)
 {
@@ -1178,12 +1189,7 @@ cSampleManager::Initialise(void)
 
 	TRACE("stream");
 	{
-		for ( int32 i = 0; i < MAX_STREAMS; i++ )
-		{
-			mp3Stream    [i] = NULL;
-			nStreamPan   [i] = 63;
-			nStreamVolume[i] = 100;
-		}
+		ResetStreams();
 	}
 	
 	for ( int32 i = 0; i < MAX2DCHANNELS; i++ )
