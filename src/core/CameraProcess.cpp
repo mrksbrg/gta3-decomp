@@ -48,15 +48,21 @@ IsFreeToLookAtPlayer(CCamera *camera)
 	return !camera->m_bLookingAtVector && camera->m_bLookingAtPlayer && !CCullZones::CamStairsForPlayer() && !camera->m_bPlayerIsInGarage;
 }
 
+static bool
+HasPedLookedAround(CCamera *camera, int OtherCam)
+{
+	return camera->Cams[OtherCam].CamTargetEntity &&
+	       camera->pTargetEntity && camera->pTargetEntity->IsPed() &&
+	       !camera->Cams[OtherCam].CamTargetEntity->IsVehicle() &&
+	       camera->Cams[camera->ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED && camera->Cams[camera->ActiveCam].DirectionWasLooking != LOOKING_FORWARD;
+}
+
 static void
 TurnOtherCamBack(CCamera *camera)
 {
 	if(camera->m_uiTransitionState != 0){
 		int OtherCam = (camera->ActiveCam+1)%2;
-		if(camera->Cams[OtherCam].CamTargetEntity &&
-		   camera->pTargetEntity && camera->pTargetEntity->IsPed() &&
-		   !camera->Cams[OtherCam].CamTargetEntity->IsVehicle() &&
-		   camera->Cams[camera->ActiveCam].Mode != CCam::MODE_TOP_DOWN_PED && camera->Cams[camera->ActiveCam].DirectionWasLooking != LOOKING_FORWARD){
+		if(HasPedLookedAround(camera, OtherCam)){
 			camera->Cams[OtherCam].Source = camera->Cams[camera->ActiveCam%2].SourceBeforeLookBehind;
 			camera->Orientation += PI;
 		}
