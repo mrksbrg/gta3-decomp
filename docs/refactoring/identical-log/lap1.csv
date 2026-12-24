@@ -1193,3 +1193,5 @@ date,commit,recipe,function,files,result,compiler,flags,reason
 2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::IsItTimeForNewcam differs; IsPlayerInBoat is new; CCamera::TryToStartNewCamMode differs
 2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: CCamera::TryToStartNewCamMode differs
 2026-12-24,,D,CCamera::TryToStartNewCamMode,src/core/CameraObbe.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/core/CameraObbe.cpp: IsBehindPlayerSameWay is new; CCamera::TryToStartNewCamMode differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
+2026-12-24,,D,CPlane::ProcessControl,src/vehicles/Plane.cpp,refused,19.44.35230,d06a7ceb3560,not the same code in src/vehicles/Plane.cpp: CPlane::ProcessControl differs
