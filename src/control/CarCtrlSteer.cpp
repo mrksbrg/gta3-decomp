@@ -170,6 +170,12 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 	ApplyPedalsAndHandbrake(pVehicle, accel, brake, handbrake);
 }
 
+static bool
+CanTurnIntoPlayer(CVehicle* pVehicle, float targetSpeed, float distanceToTarget)
+{
+	return 12.0f * targetSpeed + 2.0f > distanceToTarget && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE;
+}
+
 static CVector2D
 FindPositionToRamPlayer(CVehicle* pVehicle, CVector2D targetPos)
 {
@@ -184,7 +190,7 @@ FindPositionToRamPlayer(CVehicle* pVehicle, CVector2D targetPos)
 			}
 			float targetSpeed = FindPlayerVehicle()->GetMoveSpeed().Magnitude();
 			float distanceToTarget = ((CVector2D)pVehicle->GetPosition() - targetPos).Magnitude();
-			if (12.0f * targetSpeed + 2.0f > distanceToTarget && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
+			if (CanTurnIntoPlayer(pVehicle, targetSpeed, distanceToTarget)){
 				pVehicle->AutoPilot.m_nTempAction = (pVehicle->m_randomSeed & 2) ? TEMPACT_TURNLEFT : TEMPACT_TURNRIGHT;
 				pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 250;
 			}
