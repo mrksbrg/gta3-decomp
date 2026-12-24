@@ -429,6 +429,27 @@ StayAboveGround(CHeli *heli)
 	heli->m_vecMoveSpeed.z = Clamp(heli->m_vecMoveSpeed.z, -0.3f, 0.3f);
 }
 
+static void
+SearchForPlayer(CHeli *heli)
+{
+	MoveSearchLight(heli);
+
+	float searchLightDist = (CVector2D(heli->m_fSearchLightX, heli->m_fSearchLightY) - heli->GetPosition()).Magnitude();
+	if (searchLightDist > 60.0f)
+		heli->m_fSearchLightIntensity = 0.0f;
+	else if (searchLightDist < 40.0f)
+		heli->m_fSearchLightIntensity = 1.0f;
+	else
+		heli->m_fSearchLightIntensity = 1.0f - (40.0f - searchLightDist) / (60.0f-40.0f);
+
+	if (heli->m_fSearchLightIntensity < 0.9f || sq(FindPlayerCoors().x - heli->m_fSearchLightX) + sq(FindPlayerCoors().y - heli->m_fSearchLightY) > sq(7.0f))
+		heli->m_nShootTimer = CTimer::GetTimeInMilliseconds();
+	else if (CTimer::GetTimeInMilliseconds() > heli->m_nPoliceShoutTimer) {
+		DMAudio.PlayOneShot(heli->m_audioEntityId, SOUND_PED_HELI_PLAYER_FOUND, 0.0f);
+		heli->m_nPoliceShoutTimer = CTimer::GetTimeInMilliseconds() + 4500 + (CGeneral::GetRandomNumber() & 0xFFF);
+	}
+}
+
 void
 CHeli::ProcessControl(void)
 {
@@ -621,22 +642,7 @@ CHeli::ProcessControl(void)
 	if(HasSearchLightOff(this))
 		m_fSearchLightIntensity = 0.0f;
 	else {
-		MoveSearchLight(this);
-
-		float searchLightDist = (CVector2D(m_fSearchLightX, m_fSearchLightY) - GetPosition()).Magnitude();
-		if (searchLightDist > 60.0f)
-			m_fSearchLightIntensity = 0.0f;
-		else if (searchLightDist < 40.0f)
-			m_fSearchLightIntensity = 1.0f;
-		else
-			m_fSearchLightIntensity = 1.0f - (40.0f - searchLightDist) / (60.0f-40.0f);
-
-		if (m_fSearchLightIntensity < 0.9f || sq(FindPlayerCoors().x - m_fSearchLightX) + sq(FindPlayerCoors().y - m_fSearchLightY) > sq(7.0f))
-			m_nShootTimer = CTimer::GetTimeInMilliseconds();
-		else if (CTimer::GetTimeInMilliseconds() > m_nPoliceShoutTimer) {
-			DMAudio.PlayOneShot(m_audioEntityId, SOUND_PED_HELI_PLAYER_FOUND, 0.0f);
-			m_nPoliceShoutTimer = CTimer::GetTimeInMilliseconds() + 4500 + (CGeneral::GetRandomNumber() & 0xFFF);
-		}
+		SearchForPlayer(this);
 #ifdef FIX_BUGS
 		if (!CReplay::IsPlayingBack())
 #endif
