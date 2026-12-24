@@ -195,6 +195,17 @@ ProcessSimpleCar(CAutomobile *car)
 	car->bVehicleColProcessed = false;
 }
 
+static void
+ReleaseControlsAndBrake(CAutomobile *car, float brakePedal, bool isHandbrakeOn)
+{
+	car->m_fBrakePedal = brakePedal;
+	car->bIsHandbrakeOn = isHandbrakeOn;
+
+	car->m_fSteerAngle = 0.0f;
+	car->m_fGasPedal = 0.0f;
+	car->m_nCarHornTimer = 0;
+}
+
 void
 CAutomobile::ProcessControl(void)
 {
@@ -351,30 +362,15 @@ CAutomobile::ProcessControl(void)
 		break;
 
 	case STATUS_ABANDONED:
-		m_fBrakePedal = 0.2f;
-		bIsHandbrakeOn = false;
-
-		m_fSteerAngle = 0.0f;
-		m_fGasPedal = 0.0f;
-		m_nCarHornTimer = 0;
+		ReleaseControlsAndBrake(this, 0.2f, false);
 		break;
 
 	case STATUS_WRECKED:
-		m_fBrakePedal = 0.05f;
-		bIsHandbrakeOn = true;
-
-		m_fSteerAngle = 0.0f;
-		m_fGasPedal = 0.0f;
-		m_nCarHornTimer = 0;
+		ReleaseControlsAndBrake(this, 0.05f, true);
 		break;
 
 	case STATUS_PLAYER_DISABLED:
-		m_fBrakePedal = 1.0f;
-		bIsHandbrakeOn = true;
-
-		m_fSteerAngle = 0.0f;
-		m_fGasPedal = 0.0f;
-		m_nCarHornTimer = 0;
+		ReleaseControlsAndBrake(this, 1.0f, true);
 		break;
 	default: break;
 	}
